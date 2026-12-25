@@ -14,6 +14,6 @@ def apply(S, api):
     S['verge']['markers'] = {}
     # each stretch its own trees: umbrella thorns on the plain, green-gold fever trees by the gorge and the water, candle trees on the hot hill, thorns again on the rim
     Z['stands'] = [{'fromM': a, 'toM': b, 'reachM': 420, 'share': .96, 'mix': m} for a, b, m in ((2100, 6400, {'umbrellathorn': 1}), (7250, 9300, {'fevertree': .7, 'umbrellathorn': .3}), (9500, 13900, {'euphorbia': .75, 'umbrellathorn': .25}), (14000, 17900, {'umbrellathorn': 1}), (18500, 20500, {'fevertree': 1}))]
-    S['landPaint'] = {'file': 'textures/land/hellsgate.webp', 'box': [-0.8515, -0.9045, 36.3165, 36.3835]}
+    S['landPaint'] = {'file': 'textures/land/hellsgate.webp', 'box': [-0.8515, -0.9045, 36.3165, 36.3835], 'dry': True}
     S['water'] = {'lakeReachM': 14000}; S['terrainBuild'].update(lakes=True)
     S['places']['none'] = [[-0.876993, 36.3502, 60000]]      # (white map houses stood about the empty park: python3 tools/drop_houses.py hellsgate)

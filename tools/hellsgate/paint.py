@@ -30,7 +30,7 @@ def main():
         P = np.array(line); d = np.r_[0, np.cumsum(np.hypot(*np.diff(P[:, :2], axis=0).T))]; u = np.arange(0, d[-1], 4.); q, i = cKDTree(np.c_[np.interp(u, d, P[:, 0]), np.interp(u, d, P[:, 1])]).query(np.c_[x.ravel(), z.ravel()]); q, h = q.reshape(x.shape), np.interp(u, d, P[:, 2])[i].reshape(x.shape); A = np.maximum(A, S(24, 9, q * (1 + .8 * (fbm(38, 8) - .5))) * S(4, 14, h))
     for t in (plan.FISCHER, plan.CENTRAL, *[{'m': m_, 'right': r_, 'wide': w_} for m_, r_, _h, w_, _d in plan.KOPJES]): X, Z = way.plan(t['m'], t['right']); A = np.maximum(A, S(t['wide'] * 1.25, t['wide'] * .7, np.hypot(x - X, z - Z) * (1 + .5 * (fbm(30, 9) - .5))))
     # trodden round the mud and the water, and bare red patches that break the grass here and there
-    for a, l, R in ((10175, -25, 19), (19060, 20, 31)): X, Z = way.plan(a, l); q = np.hypot(x - X, z - Z) * (1 + .6 * (fbm(24, 10) - .5)); A = np.maximum(A, S(R, R * .6, q) * .95); C = mix(C, rgb('#7a5038'), S(R * 1.2, R * .5, q))
+    for a, l, R in ((10175, -25, 19), (19060, 20, 34), (14338, -11, 17), (2445, 24, 13), (11280, 17, 14), (15240, 24, 14), (17760, 20, 15), (9180, 16, 13), (4140, 17, 14), (16420, -22, 14), (20620, 18, 14), (21930, 22, 13)): X, Z = way.plan(a, l); q = np.hypot(x - X, z - Z) * (1 + .6 * (fbm(24, 10) - .5)); A = np.maximum(A, S(R, R * .6, q) * .95); C = mix(C, rgb('#7a5038'), S(R * 1.2, R * .5, q))
     A = np.maximum(A, S(.655, .72, fbm(170, 11)) * S(420, 60, r) * .9)
     C = mix(C, rgb('#a56a48'), S(15, 7, r) * .8)      # (beside the road it takes the road's own dust: no dark ragged rim)
     A = A * S(6., 12., r)      # (the verge keeps its own ground: paint right against the gravel lay there like scales)

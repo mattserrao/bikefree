@@ -4,7 +4,7 @@ from . import plan, way
 
 def apply(S, api):
     walls = []
-    for i, (name, line) in enumerate(plan.walls()): walls.append({'line': [[*way.latlon(x, z), h] for x, z, h in line], 'seed': 5 + i * 13, 'clefts': (88, 104, 96, 82, 110, 60, 78, 84, 92, 70, 76)[i]})
+    for i, (name, line) in enumerate(plan.walls()): walls.append({'line': [[*way.latlon(x, z), h] for x, z, h in line], 'seed': 5 + i * 13, 'clefts': (88, 104, 96, 82, 110, 60, 78, 84, 92, 70, 76)[i % 11], 'rough': .9 if name.startswith('gorge') else .6, 'row': 1.5 if name.startswith('gorge') else 1.15})
     F, C = plan.FISCHER, plan.CENTRAL
     S['columnRock'] = {'walls': walls, 'towers': [
         {'at': list(way.at(F['m'], F['right'])), 'highM': F['high'], 'wideM': F['wide'], 'deepM': F['deep'], 'turnDeg': 60, 'tops': [[-.10, 0, 1, .62], [.44, .10, .80, .46], [-.66, -.08, .58, .44]], 'seed': 3},

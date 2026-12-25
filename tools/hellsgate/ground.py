@@ -62,8 +62,8 @@ LONGONOT = (-.9145, 36.4565); LAKE = 1881.0; RIM = (14560, 2214.)
 
 def longonot(h, la, lo):
     """Mount Longonot, ten kilometres off, twice as high over the plain as in life (the owner: larger than life): a broad cone, cut by gullies, its top a torn crater rim        pure, for the near land and the far"""
-    n, e = (np.asarray(la) - LONGONOT[0]) * way.K, (np.asarray(lo) - LONGONOT[1]) * way.KX; r = np.hypot(n, e); a = np.arctan2(n, e); foot = 2030.; R = 1350.
-    rim = 3430 + 130 * np.sin(a + 2.6) + 75 * np.sin(3 * a + .4) + 48 * np.sin(5 * a + 2) + 30 * np.sin(11 * a); out = np.maximum(0, r - R); gully = 62 * np.sin(a * 17 + r / 900) + 38 * np.sin(a * 31 - r / 1500); cone = foot + (rim - foot) * np.exp(-(out / 1900) ** 1.12) + gully * S(0, 700, out) * S(5200, 2200, out)
+    n, e = (np.asarray(la) - LONGONOT[0]) * way.K, (np.asarray(lo) - LONGONOT[1]) * way.KX; r = np.hypot(n, e); a = np.arctan2(n, e); foot = 2030.; R = 1550.
+    rim = 3820 + 130 * np.sin(a + 2.6) + 75 * np.sin(3 * a + .4) + 48 * np.sin(5 * a + 2) + 30 * np.sin(11 * a); out = np.maximum(0, r - R); gully = 62 * np.sin(a * 17 + r / 900) + 38 * np.sin(a * 31 - r / 1500); cone = foot + (rim - foot) * np.exp(-(out / 2250) ** 1.12) + gully * S(0, 700, out) * S(5200, 2200, out)
     inside = rim - 420 * S(R, R - 620, r); up = np.where(r < R, inside, cone); return h + np.maximum(0, up - h) * S(8600, 6200, r)
 
 
@@ -72,6 +72,11 @@ def rim_view(L):
     X, Z = way.plan(RIM[0]); d = np.hypot(L.x - X, L.z - Z); b = (np.degrees(np.arctan2(L.x - X, -(L.z - Z))) + 180) % 360 - 180; cap = RIM[1] - 6 - .050 * d; k = S(-78, -60, b) * S(52, 34, b) * S(16, 60, L.r) * S(7600, 6400, d) * S(60, 200, d); over = np.maximum(0, L.A - cap); print('rim: cut at most', (over * k).max().round(1)); L.A = L.A - over * k
     n = (way.LA - L.z / way.K + .8395) * way.K; shore = 420 * np.sin(L.x / 900 + 1) + 240 * np.sin(L.x / 370) + 110 * np.sin(L.x / 140 + 2); inn = n - shore; w = S(-900, 250, inn); bed = np.where(inn > 0, LAKE - 1.2 - np.minimum(6, inn / 90), LAKE + .004 * -inn); L.A = L.A + (np.minimum(L.A, bed + 60 * (1 - w)) - L.A) * S(-1000, -300, inn) * S(500, 900, L.r)
     return (L.A < LAKE - .2) & (n > -700)
+
+
+def brink(L):
+    """the rim is a brink: on the left of the road the ground breaks away twelve metres from the wheels, forty metres down, and goes on falling to the plain"""
+    k = S(14420, 14620, L.m) * S(15420, 15240, L.m) + S(15500, 15680, L.m) * S(16420, 16260, L.m); drop = 42 * S(11.5, 40, L.r) + .10 * np.maximum(0, L.r - 40); L.A = L.A + (np.minimum(L.A, L.e - .3 - drop) - L.A) * k * (L.side < 0) * S(1250, 850, L.r)
 
 
 def banks(L, D):
@@ -94,7 +99,7 @@ def far():
 
 def shape(G):
     L = Land(G); A0 = L.A.copy(); F, C = plan.FISCHER, plan.CENTRAL; L.A = longonot(L.A, way.LA - L.z / way.K, way.LO + L.x / way.KX); wet = rim_view(L); lakes(G, wet)
-    pad(L, F['m'], F['right'], 34, 95); pad(L, C['m'], C['right'], 44, 130); pad(L, 10175, -25, 26, 78, .012); pad(L, 19060, 22, 30, 95, -.034); pad(L, 3012, 12, 16, 48, .01)
+    brink(L); pad(L, 14350, -13, 13, 27, .0); pad(L, F['m'], F['right'], 34, 95); pad(L, C['m'], C['right'], 44, 130); pad(L, 10175, -25, 26, 78, .012); pad(L, 19060, 22, 30, 95, -.034); pad(L, 3012, 12, 16, 48, .01)
     for m, r, h, w, d in plan.KOPJES: pad(L, m, r, w * .6, w * 1.6, .012)
     for name, a, b, s, f, h in plan.ROADSIDE: wall(L, plan.roadside(a, b, s, f, h))
     gorge(L)

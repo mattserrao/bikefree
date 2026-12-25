@@ -19,7 +19,7 @@ test('only Hell\'s Gate asks for them', () => {
   assert.deepEqual(Object.entries(ENGINE_ROUTES).filter(([, r]) => r.road?.ruts).map(([id]) => id), ['hellsgate']);
 });
 test('Hell\'s Gate has its rock, its three great moments and no pipes', () => {
-  assert.equal(S.columnRock.towers.length, 21); assert.ok(S.columnRock.stones.length > 100); assert.ok(S.columnRock.walls.length >= 11); for (const w of S.columnRock.walls) assert.ok(w.line.every((p) => p.length === 3 && p[2] >= 0));
-  assert.ok(S.herdCrossing.some((h) => h.kind === 'giraffe')); assert.equal(S.groundSteam.bursts.length, 1); assert.ok(S.groundSteam.vents.length > 15); assert.ok(!/af_mvuke|af_kisima/.test(JSON.stringify(S.place))); assert.equal(S.paving.length, 0);
+  assert.equal(S.columnRock.towers.length, 23); assert.ok(S.columnRock.stones.length > 100); assert.ok(S.columnRock.walls.length >= 11); for (const w of S.columnRock.walls) assert.ok(w.line.every((p) => p.length === 3 && p[2] >= 0));
+  assert.ok(S.herdCrossing.some((h) => h.kind === 'giraffe')); assert.equal(S.groundSteam.bursts.length, 2); assert.ok(S.groundSteam.vents.length > 15); assert.ok(!/af_mvuke|af_kisima/.test(JSON.stringify(S.place))); assert.equal(S.paving.length, 0);
   assert.ok(S.place.length > 0, 'an empty list would hide every herd'); assert.ok(S.herdSpots.length >= 20);
 });

@@ -216,11 +216,29 @@ def pool(name, r, kind):
 pool('mudhole', 7.5, 'mud'); pool('waterhole', 11., 'water')
 
 
-@thing('dirt', 160, 0)
-def dirt(far):      # the track behind the start line, 14 m of it (the road itself begins at the line): two paler tracks in red dirt, the edges running out
-    m = M(99); X = np.linspace(-7.4, 7.4, 75); A, B = np.array([120, 70, 42.]), np.array([142, 88, 55.])
-    for a, b in zip(X, X[1:]): x = (a + b) / 2; c = A + (B - A) * np.exp(-((abs(x) - 1.1) / .55) ** 2); m.quad((a, .10, 14.5), (b, .10, 14.5), (b, .10, -1.7), (a, .10, -1.7), '#%02x%02x%02x' % tuple(int(v) for v in c))
-    return m
+def disc(m, s, x, z, prof, n, cols, y=.45):
+    """a wheel lying on its axle, its outer face on the side s; prof [(radius, out)]"""
+    A = np.linspace(0, 6.283, n + 1)
+    for (r0, o0), (r1, o1), c in zip(prof, prof[1:], cols):
+        for a, b in zip(A, A[1:]): v = lambda r, o, t: (s * (x + o), y + r * math.sin(t), z + r * math.cos(t)); m.quad(v(r0, o0, a), v(r0, o0, b), v(r1, o1, b), v(r1, o1, a), c, both=True)
+
+
+def safari(k, col, trim):
+    def f(far):      # an open game-drive car, long wheelbase: a canvas roof on hoops, three rows, people standing up to look
+        m = M(130 + k); n = N(far, 14, 8); W = .86; m.box(0, .62, .15, 1.74, .56, 3.5, col); m.box(0, .62, -1.98, 1.62, .50, .80, col); m.box(0, 1.10, -1.95, 1.50, .10, .86, trim); m.box(0, .50, .1, 1.30, .16, 4.0, DARK); m.box(0, .52, -2.46, 1.72, .17, .13, DARK); m.box(0, .54, 1.96, 1.66, .13, .10, DARK); m.box(0, 1.13, .15, 1.80, .07, 3.54, trim); m.box(0, .74, -2.40, 1.0, .30, .06, DARK)
+        for s in (-1, 1):
+            m.ball(s * .60, .90, -2.41, .115, CREAM, 8); m.box(s * .80, .78, -1.95, .20, .12, .95, trim)
+            for z in (-1.62, 1.18): disc(m, s, .64, z, [(0, 0), (.38, 0), (.45, .05), (.45, .21), (.39, .26), (.25, .27), (.24, .24), (.12, .24), (.10, .29), (0, .29)], n, ['#1c1a19'] * 5 + ['#9a968a'] * 5); m.rod((s * .872, .45, z - .56), (s * .872, .98, z - .34), .05, .05, 4, DARK); m.rod((s * .872, .98, z - .34), (s * .872, .98, z + .34), .05, .05, 4, DARK); m.rod((s * .872, .98, z + .34), (s * .872, .45, z + .56), .05, .05, 4, DARK); m.box(s * .868, .62, z, .02, .36, .86, '#15120f')
+            for z in (-1.42, -.25, .85, 1.86): m.rod((s * W, 1.15, z), (s * W, 2.28, z), .028, .028, 5, DARK)
+            m.rod((s * W, 1.55, -1.42), (s * W, 1.55, 1.86), .022, .022, 5, DARK)
+        m.quad((-W, 1.18, -1.44), (W, 1.18, -1.44), (W, 1.72, -1.34), (-W, 1.72, -1.34), '#9fb4b8', both=True); m.box(0, 2.28, .22, 1.92, .09, 3.5, '#c9b88f'); m.box(0, 2.36, .22, 1.70, .05, 3.3, '#d8c9a2')
+        for z in (-.62, .42, 1.42): m.box(0, 1.12, z, 1.5, .16, .42, '#4a4338'); m.box(0, 1.2, z + .24, 1.5, .42, .10, '#4a4338')
+        for x, z, a, sh, ht in ((-.42, -.72, 0, '#8a8560', '#38523a'), (.40, .30, 40, '#d9d2bd', '#c8a262'), (-.38, .38, 70, '#2f6a92', None), (.42, 1.32, 60, '#c8552f', '#e8dcc0')): person(m, far, x, .62, z, a, sh, '#4a4338', ht, k, arm=.5)
+        return m
+    return f
+
+
+thing('safari0', 240, .5)(safari(0, '#7d7a55', '#8f8c66')); thing('safari1', 240, .5)(safari(1, '#c9bd98', '#d6cbaa'))
 
 
 @thing('ranger', 220, .5)
