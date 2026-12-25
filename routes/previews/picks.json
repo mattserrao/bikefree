@@ -26,5 +26,6 @@
    "view": "The Point from Acrisure Stadium's rim",
    "name": "The Point from Acrisure Stadium's rim"
   }
- }
+ },
+ "kyoto": { "start": { "atM": 60, "name": "the vermilion gates" }, "highlight": { "atM": 2720, "name": "the pagoda lane" }, "third": { "atM": 14960, "name": "the lantern river" } }
 }
