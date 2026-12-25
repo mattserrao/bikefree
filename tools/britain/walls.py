@@ -19,7 +19,7 @@ def yaw(tx, tz): return round(math.degrees(math.atan2(-tz, tx)), 1)      # three
 
 
 def _held(way, c, t, asset, y, top):      # at the road's own height beside it, leaning as the road climbs
-    u = t / np.hypot(*t) * (L / 2); lo, hi = (float(way.near(*(c + s * u))[3]) for s in (-1, 1)); return {'y': round((lo + hi) / 2 + top, 2), 'leanDeg': round(math.degrees(math.atan2(hi - lo, L)), 1)}
+    u = t / np.hypot(*t) * (L / 2); lo, hi = (float(way.near(*(c + s * u))[3]) for s in (-1, 1)); return {'y': round((lo + hi) / 2 + top, 2), 'lean': round((hi - lo) / L, 3)}
 
 
 def lay(items, way, P, kinds, seed=1, gates=(), ruin=False, turn=1, up=0., clear=0., top=None):

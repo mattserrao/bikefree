@@ -7,22 +7,45 @@
    {
     "id": "hof",
     "name": "Hof",
-    "lat": 63.889858,
-    "lon": -16.625768,
+    "lat": 63.950349,
+    "lon": -16.445647,
     "r": 80
    },
    {
     "id": "fjallsarlon",
     "name": "Fjallsárlón",
-    "lat": 64.012114,
-    "lon": -16.357086,
+    "lat": 64.022942,
+    "lon": -16.302869,
     "r": 80
    },
    {
     "id": "lagoon",
     "name": "The lagoon bridge",
-    "lat": 64.04545,
-    "lon": -16.181065,
+    "lat": 64.045483,
+    "lon": -16.180929,
+    "r": 80
+   }
+  ],
+  "ice": [
+   {
+    "id": "svartifoss",
+    "name": "Svartifoss",
+    "lat": 63.968885,
+    "lon": -16.377116,
+    "r": 80
+   },
+   {
+    "id": "tunnel",
+    "name": "The ice tunnel",
+    "lat": 63.978683,
+    "lon": -16.347432,
+    "r": 80
+   },
+   {
+    "id": "wreck",
+    "name": "The wreck",
+    "lat": 64.004897,
+    "lon": -16.318883,
     "r": 80
    }
   ],
@@ -30,8 +53,8 @@
    {
     "id": "finish",
     "name": "Finish, Jökulsárlón",
-    "lat": 64.048035,
-    "lon": -16.180282,
+    "lat": 64.05384,
+    "lon": -16.169732,
     "r": 40
    }
   ]
@@ -50,6 +73,18 @@
    }
   },
   {
+   "id": "jokulsarlon-ice",
+   "name": "Into the blue",
+   "description": "Ride past Svartifoss, through the ice tunnel and on to the wreck",
+   "icon": "landmark",
+   "criteria": {
+    "type": "visit",
+    "sets": [
+     "ice"
+    ]
+   }
+  },
+  {
    "id": "jokulsarlon-stage",
    "name": "Jökulsárlón finisher",
    "description": "Finish at Jökulsárlón",
@@ -62,13 +97,13 @@
    }
   },
   {
-   "id": "jokulsarlon-ride-31",
+   "id": "jokulsarlon-ride-19",
    "name": "Big day out in Jökulsárlón",
-   "description": "Ride 31 km in Jökulsárlón in one ride",
+   "description": "Ride 19 km in Jökulsárlón in one ride",
    "icon": "distance",
    "criteria": {
     "type": "distance",
-    "km": 31,
+    "km": 19,
     "scope": "ride"
    }
   },
@@ -93,6 +128,14 @@
     "km": 500,
     "scope": "total"
    }
+  }
+ ],
+ "retired": [
+  {
+   "id": "jokulsarlon-ride-31",
+   "name": "Big day out in Jökulsárlón",
+   "description": "Ride 31 km in Jökulsárlón in one ride",
+   "icon": "distance"
   }
  ]
 }

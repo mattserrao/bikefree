@@ -8,7 +8,7 @@ const read = (f) => JSON.parse(readFileSync(new URL(`../${f}`, import.meta.url),
 
 test('every British tree has a crown and a bark', () => { for (const [k, [crown]] of Object.entries(BRITISH_KINDS)) assert.ok(typeof crown === 'string' && crown.length > 2, k); for (const k of Object.keys(BRITISH_BARK)) assert.ok(BRITISH_CROWNS[k] || Object.values(BRITISH_KINDS).some(([c]) => c === k), k); });
 test('the fell plants stand by name', () => assert.deepEqual(Object.keys(MORE_FELL).sort(), ['bracken', 'cottongrass', 'foxglove']));
-test('a wall held at a height leans as it is told, others do not', () => { const at = { frameAt: () => ({ x: 0, z: 0, fx: 1, fz: 0 }), heightAt: () => 5, toLocal: () => ({ x: 1, z: 2 }) }, [a, b] = planRoadKit([{ asset: 'w', ll: [0, 0], yaw: 0, y: 7, leanDeg: 9 }, { asset: 'w', atM: 0, side: 'left' }], at); assert.equal(a.leanDeg, 9); assert.equal(a.y, 7); assert.ok(!('leanDeg' in b) && b.y === 5); });
+test('a wall held at a height leans as it is told, others do not', () => { const at = { frameAt: () => ({ x: 0, z: 0, fx: 1, fz: 0 }), heightAt: () => 5, toLocal: () => ({ x: 1, z: 2 }) }, [a, b] = planRoadKit([{ asset: 'w', ll: [0, 0], yaw: 0, y: 7, lean: .16 }, { asset: 'w', atM: 0, side: 'left' }], at); assert.equal(a.lean, .16); assert.equal(a.y, 7); assert.ok(!('lean' in b) && b.y === 5); });
 test('everything the road kit asks for is in the kit', () => { for (const q of S.roadKit.items) assert.ok(kit.assets[q.asset], q.asset); });
 test('the ride: two stacks of hairpins, the gather in its valley, the fort, the becks', () => {
   assert.ok(S.herdRun.reduce((a, q) => a + (q.kind === 'collie' ? 0 : q.count), 0) >= 100); for (const q of S.herdRun) assert.ok(q.fromM === 13900 && q.toM === 15420);
