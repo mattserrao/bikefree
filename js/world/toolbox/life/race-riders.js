@@ -26,6 +26,8 @@ const RIDER_LANE_FRAC = 0.22;   // the rider's own line (× road width right of 
 export const RACE_NEAR = { low: 12, balanced: 16, high: 20, ultra: 24 };
 export const RACE_SHADOWS = { low: false, balanced: false, high: true, ultra: true };
 const NEAR_M = 140, HYST = 10;
+/** [central park, third round, 24 Dec 2026] Is a rider in the way: between the camera and one's own (behindM: how far behind him, acrossM: how far beside)? Then he fades out in a quarter of a second, and in again once he is level. was: he was already.        pure */
+export const inTheWay = (behindM, acrossM, was = false) => behindM > (was ? .75 : 1.1) || (behindM > (was ? .15 : .4) && Math.abs(acrossM) < (was ? 1.1 : .9));
 /** [1.3.2] Name plates over the nearest riders: how many, how far, how big (m) and how high over the road. */
 export const PLATES = { count: 8, farM: 60, w: 1.3, h: .26, y: 2.05 };   // full model within this of the camera (with hysteresis: no flicker at the edge)
 const _o = { pos: new THREE.Vector3(), fwd: new THREE.Vector3(), flat: new THREE.Vector3() };
@@ -88,7 +90,7 @@ export class RaceRiders {
     }
     // the nearest few get the full models (those already near keep theirs a little longer)
     const want = riders.map((r) => this.state.get(r.id)).filter((st) => st.d < NEAR_M + (st.near ? HYST : 0)).sort((a, b) => a.d - b.d).slice(0, this.pool.length);
-    const keep = new Set(want.map((st) => st.r.id));
+    const back = this.world.camBackM || 0, keep = new Set(want.map((st) => st.r.id));
     for (const slot of this.pool) if (slot.id != null && !keep.has(slot.id)) { slot.id = null; slot.model.group.visible = false; }
     for (const st of this.state.values()) st.near = false;
     for (const st of want) {
@@ -102,6 +104,7 @@ export class RaceRiders {
       }
       st.near = true;
       slot.model.group.visible = true;
+const behind = cam && back ? back - Math.hypot(st.pos.x - cam.x, st.pos.z - cam.z) : 0; st.hid = inTheWay(behind, st.r.x || 0, st.hid); st.gone = Math.max(0, Math.min(1, (st.gone ?? (st.hid ? 1 : 0)) + (st.hid ? 4 : -4) * step)); const ug = slot.model.mesh?.material?.userData?.uGone; if (ug) ug.value = st.gone; slot.model.group.visible = st.gone < 1;
       slot.model.update(st.pos, st.fwd, st.crank, st.r.speed || 0, step, { grade: st.r.grade || 0, power: st.r.power || 0, ftp: st.r.ftp || 250, cadence: st.r.cadence || 0 });
     }
     // the rest: one instanced draw

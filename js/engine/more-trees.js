@@ -9,6 +9,7 @@ import { PACIFIC_KINDS } from './pacific-trees.js';
 import { WIND_KINDS, WIND_FORMS, WIND_BARK, WIND_CROWNS } from './wind-trees.js';
 import { ANDES_KINDS } from './andes-trees.js';
 import { PARAMO_KINDS, PARAMO_FORMS, PARAMO_BARK, PARAMO_CROWNS } from './paramo-trees.js';
+import { PARK_KINDS, PARK_CROWNS, PARK_BARK } from './park-trees.js';
 import { RAIN_KINDS, RAIN_CROWNS, RAIN_BARK } from './rain-trees.js';
 import { PROVENCE_KINDS, PROVENCE_FORMS, PROVENCE_BARK, PROVENCE_CROWNS } from './provence-woods.js';
 import { APPALACHIA_KINDS, APPALACHIA_BARK, APPALACHIA_CROWNS } from './appalachian-trees.js';
@@ -164,6 +165,7 @@ Object.assign(KINDS, ANDES_KINDS);   // (Bogotá's streets and hills, by name on
 Object.assign(KINDS, PARAMO_KINDS); Object.assign(FORMS, PARAMO_FORMS); Object.assign(BARK_MORE, PARAMO_BARK); Object.assign(CROWNS_MORE, PARAMO_CROWNS);   // (the high Andes', by name only: paramo-trees.js)
 Object.assign(KINDS, RAIN_KINDS); Object.assign(BARK_MORE, RAIN_BARK); Object.assign(CROWNS_MORE, RAIN_CROWNS);   // (a temperate rainforest's, by name only: rain-trees.js)
 Object.assign(KINDS, PROVENCE_KINDS); Object.assign(FORMS, PROVENCE_FORMS); Object.assign(BARK_MORE, PROVENCE_BARK); Object.assign(CROWNS_MORE, PROVENCE_CROWNS);   // (a southern mountain's woods, by name only: provence-woods.js)
+Object.assign(KINDS, PARK_KINDS); Object.assign(BARK_MORE, PARK_BARK); Object.assign(CROWNS_MORE, PARK_CROWNS);   // (a city park's in October, by name only: park-trees.js)
 Object.assign(KINDS, APPALACHIA_KINDS); Object.assign(BARK_MORE, APPALACHIA_BARK); Object.assign(CROWNS_MORE, APPALACHIA_CROWNS);   // (the southern Appalachians in October, by name only: appalachian-trees.js)
 // Patagonia's lenga in autumn, tall in the valley and flat at the treeline: lenga-trees.js [castillo treatment]
 import { LENGA_KINDS, LENGA_FORMS, LENGA_BARK, LENGA_CROWNS } from './lenga-trees.js';
