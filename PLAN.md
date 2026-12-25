@@ -4149,15 +4149,25 @@ One damp road surface with about 200 junctions, PPG Place as mirrored glass, the
 - [x] Shared engine: distance to the road line for trees and poles, heights kept for things at sea, homes by their front door, rock, wet roads, own weather on five routes, Uyuni's gold and mirror
 - [ ] Still open: famous sights, repeated faults, the weakest routes (Project doc route-audit-fixes-2026-12-23)
 
-## v1.100.0 — Hetch Hetchy: the Pittsburgh treatment (branch `treat-hetchhetchy-test`, PR #351, 25 Dec)
+## v1.101.0 — Hetch Hetchy: the Pittsburgh treatment (branch `treat-hetchhetchy-test`, PR #351, 25 Dec)
 
 The day after a storm, both falls in spring flood and larger than life. Review agent 17/30 before its fixes; self-scored 26/30 after them (goal 27); accepted by the owner. Built by `tools/hetchhetchy_scenes.py` and `tools/hetchhetchy/`; the ground comes from the old survey in git, then `ground.py` and `cover.py`.
 
 - Start and finish on the dam: the lap's first point moved 370 m, so every kilometre figure is 0.37 lower. Distance, climbs, the Tunnel Ramp segment and the achievements are the same ground as before.
 - Sights: Tueeulala (km 2.8) and Wapama (km 3.4) with spray over the road and a rainbow, both again over the water from km 24. Km 6-28 pure wilderness: oak meadow, old burn, rapids, cedar woods, coves.
-- Toolbox, off unless asked: `ground.slab` (`js/engine/slab-granite.js`, clean ice-worn granite), `js/engine/sierra-trees.js`, `stepFalls` keys `flood`, `foamM`, `tuck` and `bow.footY`, `stillLake.whole`, `tunnels[].hewn.calm`, `bridges[].joined` for `haunch` rails, `road.seam`, `rideLight.round`.
+- Toolbox, off unless asked: `ground.slab` (`js/engine/slab-granite.js`, clean ice-worn granite), `js/engine/sierra-trees.js`, `stepFalls` keys `flood`, `foamM`, `tuck` and `bow.footY`, `stillLake.whole`, `tunnels[].hewn.hood`, `bridges[].joined` for `haunch` rails, `road.seam`, `rideLight.round`.
 - Cost on High: 114 draws and 1.32 M triangles on average without shadows; heaviest place measured 187 draws, 1.78 M with them.
 - Left: km 16-24 in the mountain's own shade; faint dotted cracks in the land near the falls (shared fault); frame rate, motion and a real phone not checked.
+
+## v1.100.0 — Going-to-the-Sun Road: the Pittsburgh treatment (branch `treat-goingtothesun-test`, PR #354, 25 Dec)
+
+One clear morning, from Apgar on Lake McDonald over Logan Pass to the shore of St. Mary Lake. Review agent 20/30 before its fixes, self-scored 27/30 after them. The route's parts are in `tools/goingtothesun/`, its script is `tools/goingtothesun_scenes.py`.
+
+- The owner's choice: the whole road is drawn together, from 151 km there and back to 32.9 km one way (690 m up, the pass at km 20.6). Segments are new and old times are not comparable; the line no longer follows the real road.
+- The Weeping Wall in flood with a rainbow (km 17.45-17.73), the Triple Arches (km 18.16), two tunnels of bare rock, snow at the pass, McDonald Creek with rapids, Wild Goose Island, a ranger station with horses (km 10.6), log lodges, red buses, moose, elk and goats.
+- Toolbox, off unless asked: `weepWall`, `snowPatches`; `rockCuts[].phone`, `tunnels[].hewn.calm`, `lookouts[].color` and `benches`, `arch: false` for climbs; in `routes.js` `bore.both` and `bore.lift`.
+- Cost at 22 places on High with shadows: about 195 draws on average, worst 263. Light reaches 221 draws in one place (limit 220). Smaller download than before.
+- Left: km 8-13 is mostly forest; the hills across the lake at km 31 are plain; "Over and Back" needs both climbs in one ride; frame rate, motion, Reverse and a real phone not checked.
 
 ## v1.99.0 — Venice and Burano, a new route (branch `new-venice-test`, PR #341, 24 Dec)
 

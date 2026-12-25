@@ -274,7 +274,7 @@ export class MountainRoad {
     for (let l = -UP; l <= HV + .01; l += open ? 1.625 : 3) lats.push(l);
     if (lats.at(-1) < HV) lats.push(HV);
     const lat = (k) => lats[k] * valley;   // lateral: the valley side at +HW·valley, uphill at −34·valley
-    const capY = (s, l) => { const p = this.F(s), w = at(s, l, 0); if (open && t.hewn.calm) return p.y + ROOF - .1 + .55 * Math.sin(l * .52 + s * .3) + .3 * Math.sin(l * 1.3 + s * .7) - .072 * l * l; if (open) return p.y + ROOF + .9 * Math.sin(l * .8 + s) + .6 * Math.sin(l * 1.9 + s * .6) - Math.max(0, Math.abs(l) - 6) * 1.15; return Math.max(L.baseHeight(w.x, w.z), p.y + ROOF); };
+    const capY = (s, l) => { const p = this.F(s), w = at(s, l, 0); if (open && t.hewn.hood) return p.y + ROOF - .1 + .55 * Math.sin(l * .52 + s * .3) + .3 * Math.sin(l * 1.3 + s * .7) - .072 * l * l; if (open && t.hewn.calm) return p.y + ROOF - .4 - .022 * l * l; if (open) return p.y + ROOF + .9 * Math.sin(l * .8 + s) + .6 * Math.sin(l * 1.9 + s * .6) - Math.max(0, Math.abs(l) - 6) * 1.15; return Math.max(L.baseHeight(w.x, w.z), p.y + ROOF); };
     const pt = (s, l) => { const w = at(s, l, 0); w.y = capY(s, l); return w; };
     const us = [];
     for (let s = t.fromM; s < t.toM; s += 3) us.push(s);
@@ -301,7 +301,7 @@ export class MountainRoad {
     // portals: the end faces, notched by the tunnel opening, and a ring of voussoirs
     const B = new Builder(), rand = randomSequence(311 + Math.floor(t.fromM));
     for (const [s, dir] of [[t.fromM, -1], [t.toM, 1]]) {
-      if (hewn) { hewnFace(at, s, dir, (l) => capY(s, l) - this.F(s).y, Math.min(lat(0), lat(lats.length - 1)), Math.max(lat(0), lat(lats.length - 1)), HW, WALL, (a, b, c, d, i) => T.quad(a, b, c, d, rock[t.hewn.calm ? 0 : i % 3]), t.hewn.calm ? .9 : 1); const R = this._hewnFrame ||= new Tris(); hewnFrame(at, s, dir, HW, WALL, (a, b, c, d) => R.quad(a, b, c, d, hewn.frame), .75, t.hewn.calm ? 1.9 : 1.1); continue; }
+      if (hewn) { hewnFace(at, s, dir, (l) => capY(s, l) - this.F(s).y, Math.min(lat(0), lat(lats.length - 1)), Math.max(lat(0), lat(lats.length - 1)), HW, WALL, (a, b, c, d, i) => T.quad(a, b, c, d, rock[t.hewn.hood ? 0 : i % 3]), t.hewn.hood ? .9 : 1); const R = this._hewnFrame ||= new Tris(); hewnFrame(at, s, dir, HW, WALL, (a, b, c, d) => R.quad(a, b, c, d, hewn.frame), .75, t.hewn.hood ? 1.9 : 1.1); continue; }
       const p = this.F(s), bottom = -1.6;
       // the face polygon: around the opening, up to the rock surface and back along it
       const left = Math.min(lat(0), lat(lats.length - 1)), right = Math.max(lat(0), lat(lats.length - 1));
@@ -332,7 +332,7 @@ export class MountainRoad {
         B.add(box(.95, .78, .85), M(c.x, c.y, c.z, 1, 1, 1, Math.atan2(p.fx, p.fz)), STONE[Math.floor(rand() * STONE.length)], .1, rand);
       }
     }
-    this._mesh(T.geometry(), t.hewn?.calm ? `${t.name}_wornrock` : t.name);
+    this._mesh(T.geometry(), t.hewn?.hood ? `${t.name}_wornrock` : t.name);
     if (hewn) this._mesh(this._hewnFrame.geometry(), 'Bore frame'); else this._mesh(B.build(), `${t.name} portals`);
   }
 

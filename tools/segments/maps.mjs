@@ -152,12 +152,13 @@ export const MAPS = {
   },
 
   goingtothesun: {
-    kind: 'scene', name: 'Going-to-the-Sun Road', banner: US,
+    // [goingtothesun treatment, 24 Dec 2026] the shorter road: new names, so that no time on the old one stands beside it
+    kind: 'scene', name: 'Going-to-the-Sun Road', banner: US, retired: 'retired-goingtothesun.json',
     climbs: [
-      { name: 'Logan Pass (west)', sub: 'from Avalanche Creek', fromM: 22320, toM: 47330, slackM: 150 },
-      { name: 'Logan Pass (east)', sub: 'from Rising Sun', fromM: 66400, toM: 47330, slackM: 150 },
+      { name: 'Logan Pass from the west', sub: 'from the valley floor', fromM: 11500, toM: 20620, slackM: 150 },
+      { name: 'Logan Pass from the east', sub: 'from Rising Sun', fromM: 28400, toM: 20620, slackM: 150, arch: false },
     ],
-    sprints: [{ name: 'Lake McDonald', sub: 'Time trial', a: 1000, b: 13000, lengthM: 3000 }],
+    sprints: [{ name: 'McDonald shore', sub: 'Time trial', a: 600, b: 4000, lengthM: 2000 }],
     achievements(ctx) {
       const A = [], { sets } = ctx, sc = ctx.scene;
       const wall = (sc.mountainRoad?.waterfalls || []).find((w) => w.name === 'Weeping Wall');
@@ -169,11 +170,11 @@ export const MAPS = {
       const arches = (sc.bridges || []).find((b) => /Triple Arches/.test(b.name || ''));
       if (arches) { sets['triple-arches'] = [ctx.atPoint('triple-arches', 'Triple Arches', arches.fromM + 30, 50)]; A.push({ id: 'triple-arches', name: 'Triple Arches', description: 'Cross the Triple Arches below the Garden Wall', icon: 'bridge', criteria: visit('triple-arches') }); }
       const sm = ctx.stop('St. Mary');
-      if (sm) { sets['st-mary'] = [ctx.atPoint('st-mary', 'St. Mary', Math.min(sm.atM, ctx.outM - 20), 120)]; A.push({ id: 'crossing', name: 'Sun Road Crossing', description: 'Ride the whole road from Apgar to St. Mary', icon: 'distance', criteria: visit('st-mary') }); }
-      const both = ['Logan Pass (west)', 'Logan Pass (east)'].map((n) => ctx.segments.find((s) => s.name === n)?.id).filter(Boolean);
+      if (sm) { sets['st-mary'] = [ctx.atPoint('st-mary', 'St. Mary', Math.min(sm.atM, ctx.outM - 20), 120)]; A.push({ id: 'crossing', name: 'Sun Road Crossing', description: 'Ride over the pass, all the way to St. Mary', icon: 'distance', criteria: visit('st-mary') }); }
+      const both = ['Logan Pass from the west', 'Logan Pass from the east'].map((n) => ctx.segments.find((s) => s.name === n)?.id).filter(Boolean);
       if (both.length === 2) A.push({ id: 'logan-both', name: 'Both Sides of the Divide', description: 'Climb Logan Pass from the west and from the east', icon: 'kom', criteria: { type: 'segments', ids: both } });
       if (both.length === 2) A.push({ id: 'logan-both-ride', name: 'Over and Back', description: 'Climb Logan Pass from the west and from the east in one ride', icon: 'kom', criteria: oneRide({ type: 'segments', ids: both }) });
-      return [...A, ...standardAchievements(ctx, { name: 'Glacier', ride: 75, total: [150, 500], allKoms: null })].filter((a) => a.id !== 'all-koms');
+      return [...A, ...standardAchievements(ctx, { name: 'Glacier', ride: 33, total: [100, 500], allKoms: null })].filter((a) => a.id !== 'all-koms');
     },
   },
 

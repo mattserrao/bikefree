@@ -1,8 +1,8 @@
 {
  "format": "bikefree-previews-1",
  "size": "480x270",
- "images": 211,
- "bytes": 3713974,
+ "images": 192,
+ "bytes": 3399300,
  "routes": {
   "alpedhuez": [
    {
@@ -34,20 +34,6 @@
     "role": "start",
     "atM": 20,
     "v": "db4b6da0"
-   },
-   {
-    "file": "amalfi-17400-atrani.webp",
-    "caption": "Highlight · Atrani",
-    "role": "highlight",
-    "atM": 17402,
-    "v": "65f61cf2"
-   },
-   {
-    "file": "amalfi-23070.webp",
-    "caption": "Summit · Ravello",
-    "role": "highlight",
-    "atM": 23070,
-    "v": "b0017368"
    }
   ],
   "angliru": [
@@ -149,13 +135,6 @@
     "role": "start",
     "atM": 20,
     "v": "ce38f981"
-   },
-   {
-    "file": "atlantic-19890.webp",
-    "caption": "Highlight · Storseisundet",
-    "role": "highlight",
-    "atM": 19890,
-    "v": "d9b08a68"
    },
    {
     "file": "atlantic-6960.webp",
@@ -280,20 +259,6 @@
     "role": "start",
     "atM": 20,
     "v": "2022d55d"
-   },
-   {
-    "file": "chalten-23110.webp",
-    "caption": "Highlight · Finish",
-    "role": "highlight",
-    "atM": 23110,
-    "v": "342aa53e"
-   },
-   {
-    "file": "chalten-10370.webp",
-    "caption": "Climb · Parque Nacional, 7 %",
-    "role": "climb",
-    "atM": 10370,
-    "v": "d55fa9c3"
    }
   ],
   "chapmans": [
@@ -487,20 +452,6 @@
     "role": "start",
     "atM": 20,
     "v": "7c8345e3"
-   },
-   {
-    "file": "falls-21350.webp",
-    "caption": "Highlight · The ash",
-    "role": "highlight",
-    "atM": 21350,
-    "v": "f7ad7a3f"
-   },
-   {
-    "file": "falls-15530.webp",
-    "caption": "Highlight · Fainter Creek",
-    "role": "highlight",
-    "atM": 15530,
-    "v": "12324330"
    }
   ],
   "flanders": [
@@ -510,13 +461,6 @@
     "role": "start",
     "atM": 20,
     "v": "79be2ac9"
-   },
-   {
-    "file": "flanders-12050.webp",
-    "caption": "Highlight · Oude Kwaremont",
-    "role": "highlight",
-    "atM": 12050,
-    "v": "c1e3a6e0"
    },
    {
     "file": "flanders-18760.webp",
@@ -595,20 +539,6 @@
     "role": "start",
     "atM": 20,
     "v": "46f45514"
-   },
-   {
-    "file": "ghisallo-6450.webp",
-    "caption": "Highlight · I tornanti",
-    "role": "highlight",
-    "atM": 6450,
-    "v": "eb029a38"
-   },
-   {
-    "file": "ghisallo-13270.webp",
-    "caption": "Highlight · Colle del Ghisallo",
-    "role": "highlight",
-    "atM": 13270,
-    "v": "964de1a2"
    }
   ],
   "glockner": [
@@ -640,14 +570,21 @@
     "caption": "Start · Apgar",
     "role": "start",
     "atM": 20,
-    "v": "4246a67e"
+    "v": "b74f2251"
    },
    {
-    "file": "goingtothesun-38090.webp",
+    "file": "goingtothesun-20640.webp",
+    "caption": "Highlight · Logan Pass",
+    "role": "highlight",
+    "atM": 20640,
+    "v": "8fd5e6fb"
+   },
+   {
+    "file": "goingtothesun-15630.webp",
     "caption": "Climb · 8 %",
     "role": "climb",
-    "atM": 38090,
-    "v": "e69b03ba"
+    "atM": 15630,
+    "v": "f0a33b3f"
    }
   ],
   "haleakala": [
@@ -657,13 +594,6 @@
     "role": "start",
     "atM": 20,
     "v": "a2147f1e"
-   },
-   {
-    "file": "haleakala-7070.webp",
-    "caption": "Highlight · Halemauʻu",
-    "role": "highlight",
-    "atM": 7070,
-    "v": "179016d8"
    },
    {
     "file": "haleakala-17030.webp",
@@ -680,13 +610,6 @@
     "role": "start",
     "atM": 20,
     "v": "4f5ea32b"
-   },
-   {
-    "file": "hetchhetchy-3250.webp",
-    "caption": "Highlight · Tueeulala Falls",
-    "role": "highlight",
-    "atM": 3250,
-    "v": "7d0b39c3"
    }
   ],
   "icefields": [
@@ -797,20 +720,6 @@
     "role": "start",
     "atM": 20,
     "v": "acd03340"
-   },
-   {
-    "file": "letras-25580.webp",
-    "caption": "Highlight · La Libia",
-    "role": "highlight",
-    "atM": 25580,
-    "v": "c66fb4bb"
-   },
-   {
-    "file": "letras-39150.webp",
-    "caption": "Highlight · Alto de Letras",
-    "role": "highlight",
-    "atM": 39150,
-    "v": "08db44a3"
    }
   ],
   "lofoten": [
@@ -960,15 +869,8 @@
     "v": "dc417df8"
    },
    {
-    "file": "milford-16550.webp",
-    "caption": "Highlight · Homer Tunnel",
-    "role": "highlight",
-    "atM": 16550,
-    "v": "b82924f5"
-   },
-   {
     "file": "milford-11320.webp",
-    "caption": "Climb · 12 %",
+    "caption": "Climb · Cleddau River Bridge, 12 %",
     "role": "climb",
     "atM": 11320,
     "v": "f43dc49b"
@@ -1127,13 +1029,6 @@
     "v": "4012b5f5"
    },
    {
-    "file": "picodeaguila-10440-puente-de-la-quebrada.webp",
-    "caption": "Highlight · Puente de la quebrada",
-    "role": "highlight",
-    "atM": 10439,
-    "v": "89a892ec"
-   },
-   {
     "file": "picodeaguila-11840.webp",
     "caption": "Climb · El Banqueo, 15 %",
     "role": "climb",
@@ -1240,13 +1135,6 @@
     "role": "start",
     "atM": 20,
     "v": "113a68cf"
-   },
-   {
-    "file": "shimanami-27610.webp",
-    "caption": "Highlight · Imabari",
-    "role": "highlight",
-    "atM": 27610,
-    "v": "a0e34bc3"
    },
    {
     "file": "shimanami-7490.webp",
@@ -1385,13 +1273,6 @@
     "role": "highlight",
     "atM": 2660,
     "v": "9184d3d4"
-   },
-   {
-    "file": "sydney-7070.webp",
-    "caption": "Highlight · Harbour Bridge",
-    "role": "highlight",
-    "atM": 7070,
-    "v": "371d30c3"
    }
   ],
   "tichka": [
@@ -1489,24 +1370,10 @@
   "trecime": [
    {
     "file": "trecime-20.webp",
-    "caption": "Start · Lago di Misurina",
+    "caption": "Start · Tre Cime",
     "role": "start",
     "atM": 20,
     "v": "70da8331"
-   },
-   {
-    "file": "trecime-2250.webp",
-    "caption": "Highlight · Lago d'Antorno",
-    "role": "highlight",
-    "atM": 2250,
-    "v": "3609a462"
-   },
-   {
-    "file": "trecime-6660.webp",
-    "caption": "Climb · Gli ultimi tornanti, 18 %",
-    "role": "climb",
-    "atM": 6660,
-    "v": "1b3e09af"
    }
   ],
   "tremola": [
