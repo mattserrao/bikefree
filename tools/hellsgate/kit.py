@@ -119,7 +119,7 @@ def banda(far):      # a thatched shelter with a table under it
 
 # -------------------------------------------------------------------------------------------------------------- trees that carry something
 def bough(m, pts, r, n, col=BARK):
-    for i, (a, b) in enumerate(zip(pts, pts[1:])): k = len(pts) - 1; m.rod(a, b, r * (1 - .75 * i / k), r * (1 - .75 * (i + 1) / k), n, col)
+    for i, (a, b) in enumerate(zip(pts, pts[1:])): k = len(pts) - 1; q = r * (1 - .75 * i / k); m.rod(a, b, q, r * (1 - .75 * (i + 1) / k), n, col); m.ball(*a, q * 1.0, col, n)      # (a knot at every joint, so that none stands open)
 
 
 def leopard(m, x, y, z, yaw, k, far):
@@ -213,11 +213,14 @@ def pool(name, r, kind):
         if kind != 'crust': [hull(m, math.cos(a) * r * 1.18, .1, math.sin(a) * r * 1.18, R.uniform(.25, .7), R.uniform(.2, .4), R.uniform(.25, .6), STONE, 80 + i, 12) for i, a in enumerate(R.uniform(0, 6.283, N(far, 9, 4)))]
         else: [hull(m, math.cos(a) * r * q, .06, math.sin(a) * r * q, R.uniform(.12, .4), R.uniform(.1, .26), R.uniform(.12, .4), ('#c9a06a', '#9a5a3a', '#e2cf9a')[i % 3], 120 + i, 10) for i, (a, q) in enumerate(zip(R.uniform(0, 6.283, N(far, 16, 5)), R.uniform(.3, 1.2, 16)))]
         return m
-pool('mudhole', 7.5, 'mud'); pool('crust_a', 5.5, 'crust'); pool('crust_b', 3.2, 'crust'); pool('waterhole', 11., 'water')
+pool('mudhole', 7.5, 'mud'); pool('waterhole', 11., 'water')
 
 
-for k, (s, col) in enumerate((((1.25, .8, 1.0), '#8a5a44'), ((.8, .62, .9), '#7c4e3c'), ((2.1, 1.35, 1.6), '#94634c'), ((.45, .34, .5), '#9a6a50'))):
-    thing(f'stone{k}', (420, 260, 700, 140)[k], .6)((lambda k, s, col: lambda far: (lambda m: (hull(m, 0, s[1] * .5, 0, *s, col, 90 + k, N(far, 44, 14), .16), k != 3 and hull(m, s[0] * .72, s[1] * .12, s[2] * .5, s[0] * .5, s[1] * .42, s[2] * .5, STONE2, 96 + k, N(far, 24, 10), .14), m)[2])(M(90 + k)))(k, s, col))
+@thing('dirt', 160, 0)
+def dirt(far):      # the track behind the start line, 14 m of it (the road itself begins at the line): two paler tracks in red dirt, the edges running out
+    m = M(99); X = np.linspace(-7.4, 7.4, 75); A, B = np.array([120, 70, 42.]), np.array([142, 88, 55.])
+    for a, b in zip(X, X[1:]): x = (a + b) / 2; c = A + (B - A) * np.exp(-((abs(x) - 1.1) / .55) ** 2); m.quad((a, .10, 14.5), (b, .10, 14.5), (b, .10, -1.7), (a, .10, -1.7), '#%02x%02x%02x' % tuple(int(v) for v in c))
+    return m
 
 
 @thing('ranger', 220, .5)

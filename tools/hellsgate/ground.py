@@ -94,7 +94,7 @@ def far():
 
 def shape(G):
     L = Land(G); A0 = L.A.copy(); F, C = plan.FISCHER, plan.CENTRAL; L.A = longonot(L.A, way.LA - L.z / way.K, way.LO + L.x / way.KX); wet = rim_view(L); lakes(G, wet)
-    pad(L, F['m'], F['right'], 34, 95); pad(L, C['m'], C['right'], 44, 130); pad(L, 10175, -25, 26, 78, .012); pad(L, 19060, 27, 32, 95, -.030); pad(L, 3012, 12, 16, 48, .01)
+    pad(L, F['m'], F['right'], 34, 95); pad(L, C['m'], C['right'], 44, 130); pad(L, 10175, -25, 26, 78, .012); pad(L, 19060, 22, 30, 95, -.034); pad(L, 3012, 12, 16, 48, .01)
     for m, r, h, w, d in plan.KOPJES: pad(L, m, r, w * .6, w * 1.6, .012)
     for name, a, b, s, f, h in plan.ROADSIDE: wall(L, plan.roadside(a, b, s, f, h))
     gorge(L)

@@ -2,6 +2,7 @@
 //
 //   scene "columnRock": { "walls": [{ "line": [[lat, lon, how high the rock stands there], …] along the wall's foot, the rock on the RIGHT hand of whoever walks it, "seed", "clefts": metres between two clefts, 90; "row": 0–1 how much broken ground lies at its foot, 1 }],
 //     "towers": [{ "at": [lat, lon], "highM", "wideM": its longer way across, "deepM": the shorter one, "turnDeg": how it stands (compass, the longer way), "tops": [[along −1…1, across −1…1, 0–1 of its height, 0–1 how broad], …] its summits, "seed" }],
+//     "stones": [[lat, lon, radius in metres], …] loose blocks of the same rock lying about, each with a few splinters beside it;
 //     "color", "color2": its two reds, "fresh": where it broke lately, "stain": the dark of old water, "dust": what lies on its foot, "grass": on its back, "reachM": drawn so far off, 3200, "phone": its paint's share of brightness on the phone renderer, .1 }
 //   const C = new ColumnRock(parent, cfg, { heightAt, toLocal, low, gain: how much brighter it is painted (a renderer without a stone skin of its own) })      C.group · C.tick(dt, camera) · C.dispose()
 // The land behind a wall is raised beforehand to about its height (example: tools/hellsgate/ground.py, which reads the same lines). One draw per 150 m of wall and per tower. The engine's skin for it: js/engine/column-skin.js.
@@ -57,12 +58,21 @@ function fallen(B, R, x, y, z, long, r, colA, colB) {
   for (let i = 0; i < n; i++) { const j = (i + 1) % n, c = i % 2 ? colA : colB; B.quad(P[i], P[j], Q[j], Q[i], c, c, c, c); B.tri(P[j], P[i], a, colA, colA, colA); B.tri(Q[i], Q[j], b, colB, colB, colB); }
 }
 
+/** a boulder: a ball cut flat on many sides, its edges a little worn, settled into the ground */
+const BALL = {}; const ball = (d) => { if (BALL[d]) return BALL[d]; const p = new THREE.IcosahedronGeometry(1, d).getAttribute('position'); return BALL[d] = Array.from({ length: p.count }, (_, i) => [p.getX(i), p.getY(i), p.getZ(i)]); };
+function boulder(B, R, x, y, z, r, col, detail) {
+  const cuts = Array.from({ length: 13 }, () => { const a = R() * 6.283, h = R() * 2 - 1, s = Math.sqrt(1 - h * h); return [Math.cos(a) * s, h, Math.sin(a) * s, .62 + .30 * R()]; }), sx = .85 + .45 * R(), sy = .62 + .25 * R(), yaw = R() * 6.283, c = Math.cos(yaw), s = Math.sin(yaw), V = ball(detail);
+  const at = (v) => { let q = 1.02; for (const [a, b, d, h] of cuts) { const k = v[0] * a + v[1] * b + v[2] * d; if (k > .05) q = Math.min(q, h / k); } const X = v[0] * q * r * sx, Z = v[2] * q * r; return [x + X * c - Z * s, y + v[1] * q * r * sy, z + X * s + Z * c]; }, paint = (p) => { const k = .78 + .30 * ss(-.4, .8, (p[1] - y) / r); return [col[0] * k, col[1] * k, col[2] * k]; };
+  for (let i = 0; i < V.length; i += 3) { const p = at(V[i]), q = at(V[i + 1]), o = at(V[i + 2]); B.tri(p, q, o, paint(p), paint(q), paint(o)); }
+}
+
 export class ColumnRock {
   constructor(parent, cfg, { heightAt, toLocal, low = false, gain = 1 }) {
     this.cfg = cfg; this.low = low; this.group = new THREE.Group(); this.group.name = 'Column rock'; parent.add(this.group); this.mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .9, metalness: 0 });
     const dim = gain > 1 ? gain * (cfg.phone ?? .1) : 1, C = (h, d) => new THREE.Color(h || d).multiplyScalar(dim); this.C = { a: C(cfg.color, '#8f4a30'), b: C(cfg.color2, '#a9714c'), fresh: C(cfg.fresh, '#c27a48'), stain: C(cfg.stain, '#3f2b25'), dust: C(cfg.dust, '#a5724c'), grass: C(cfg.grass, '#8f7a3c') };
     const lay = (la, lo) => { const p = toLocal(la, lo); return [p.x, p.z]; };
     (cfg.walls || []).forEach((w, i) => this._wall({ ...w, pts: w.line.map(([la, lo, h]) => [...lay(la, lo), h]) }, i, heightAt)); (cfg.towers || []).forEach((t, i) => this._tower({ ...t, p: lay(...t.at) }, i, heightAt));
+    if (cfg.stones?.length) { const R = randomSequence(8311), S = this.C, by = 9; for (let i = 0; i < cfg.stones.length; i += by) { const B = new Stone(); for (const [la, lo, r] of cfg.stones.slice(i, i + by)) { const [x, z] = lay(la, lo); for (let k = 0; k < (low ? 2 : 6); k++) { const a = R() * 6.283, d = k ? r * (.75 + 1.5 * R()) : 0, q = k ? r * (.16 + .42 * R() * R()) : r, X = x + Math.cos(a) * d, Z = z + Math.sin(a) * d, c = S.a.clone().lerp(S.b, R()).multiplyScalar(.80 + .36 * R()), e = c.clone().multiplyScalar(1.10); if (k % 3 === 2) fallen(B, R, X, heightAt(X, Z) + q * .28, Z, q * (1.3 + 1.1 * R()), q, [c.r, c.g, c.b], [e.r, e.g, e.b]); else boulder(B, R, X, heightAt(X, Z) + q * .30, Z, q, [c.r, c.g, c.b], low ? 1 : k ? 1 : 3); } } this._add(B, `Column rock stones ${i / by}`); } }
   }
   _add(B, name) { const m = B.mesh(name, this.mat); if (m) this.group.add(m); }
   /** a column's paint: one tone of its own, darker sides, water stains from the top, dust at the foot */
@@ -77,7 +87,7 @@ export class ColumnRock {
     for (const [back, hk, wide] of rows) {
       let u = 0, big = 0, G = null; while (u < end) {
         if (big <= 0) { big = back === 0 ? 2 + Math.floor(R() * 8) : 5 + Math.floor(R() * 11); G = { n: big, out: (R() - .5) * 3.6, k: back === 0 ? .38 + .56 * R() : .80 + .25 * R(), fall: (R() - .5) * (back === 0 ? .5 : .16) }; } const slim = wave(u / 23, seed + 11 + back) < 0, r = (slim ? .85 + .75 * R() : 1.35 + 1.75 * R() * R()) * wide, p = spot(u + r * .8), S = wallShape(p.u, seed, clefts), H0 = p.h * S.k * hk * G.k * (1 + G.fall * (big / G.n - .5)); u += r * (1.50 + .22 * R()); big--;
-        if (H0 < 4.5 || (H0 < 13 && R() < .5 - H0 * .025)) continue; const broke = R() < (back ? .05 : .16) ? .5 + .4 * R() : 1, H = Math.max(1.2, H0 * broke * (back === 0 ? .93 + .13 * R() : .975 + .05 * R())), d = -(S.back + back + G.out + (R() - .5) * 1.7), x = p.x + p.fx * d, z = p.z + p.fz * d, in_ = .055 + .05 * R(), side = S.lean + (R() - .5) * .035, t = [-p.fz, p.fx], y0 = base(p), top = C.b.clone().lerp(C.dust, .4).lerp(C.grass, back ? .35 * R() : .12).multiplyScalar(1.02);
+        if (H0 < 4.5 || (H0 < 9 && R() < .55 - H0 * .05)) continue; const broke = R() < (back ? .05 : .16) ? .5 + .4 * R() : 1, H = Math.max(1.2, H0 * broke * (back === 0 ? .93 + .13 * R() : .975 + .05 * R())), d = -(S.back + back + G.out + (R() - .5) * 1.7), x = p.x + p.fx * d, z = p.z + p.fz * d, in_ = .055 + .05 * R(), side = S.lean + (R() - .5) * .035, t = [-p.fz, p.fx], y0 = base(p), top = C.b.clone().lerp(C.dust, .4).lerp(C.grass, back ? .35 * R() : .12).multiplyScalar(1.02);
         column(into(p.u), R, { x, z, y0, H, r, face: [p.fx, p.fz], lean: [-p.fx * in_ + t[0] * side, -p.fz * in_ + t[1] * side], jointM: 4 + 7 * R(), paint: this._paint(R, S.tone, H), top: [top.r, top.g, top.b], sink: 4 }, low);
       }
     }
@@ -91,7 +101,7 @@ export class ColumnRock {
       fallen(into(p.u), R, x, y + r * .32, z, r * (1.6 + 2.6 * R()), r, [ca.r, ca.g, ca.b], [cb.r, cb.g, cb.b]);
     }
     // over its edge: turf and broken rock back to where the land takes over
-    was = null; for (let i = 0; i <= N; i++) { const p = spot(i * st), S = wallShape(p.u, seed, clefts), y = base(p) + p.h * S.k * .93, now = p.h > 1.6 ? [5, 10, 16, 24, 34].map((l, j) => { const x = p.x - p.fx * (l + S.back * .7), z = p.z - p.fz * (l + S.back * .7), g = heightAt(x, z); return [x, j === 4 ? g - 1 : Math.max(g + .15 - .12 * j, y + .06 * l + .5 * wave(p.u / 5 + j * 3, seed + 25)), z]; }) : null;
+    was = null; for (let i = 0; i <= N; i++) { const p = spot(i * st), S = wallShape(p.u, seed, clefts), y = base(p) + p.h * S.k * .86, now = p.h > 1.6 ? [low ? 7 : 11.5, 15, 20, 27, 36].map((l, j) => { const x = p.x - p.fx * (l + S.back * .7), z = p.z - p.fz * (l + S.back * .7), g = heightAt(x, z); return [x, j === 4 ? g - 1 : Math.max(g + .15 - .12 * j, Math.min(j ? g + 2.2 : 1e9, y + .06 * l + .5 * wave(p.u / 5 + j * 3, seed + 25))), z]; }) : null;
       if (was && now) { const Bk = into(i * st), tone = () => { const c = C.grass.clone().lerp(C.dust, .3 * R()).multiplyScalar(.85 + .25 * R()); return [c.r, c.g, c.b]; }; for (let j = 0; j < 4; j++) { const a = tone(), b = tone(); Bk.quad(was[j], was[j + 1], now[j + 1], now[j], a, b, b, a); } } was = now; }
     for (const [k, q] of B) this._add(q, `Column rock wall ${at} ${k}`);
   }
@@ -109,6 +119,6 @@ export class ColumnRock {
     for (let i = 0; i < (low ? 14 : 70); i++) { const g = R() * 6.283, w = 1.0 + .75 * R() ** 1.4, l = Math.cos(g) * a * w, m = Math.sin(g) * b * w, x = cx + ux * l + vx * m, z = cz + uz * l + vz * m, r = .4 + 1.6 * R() ** 3, up = Math.max(0, (1.72 - w) / .92) ** 1.5 * .15 * t.highM, c = C.a.clone().lerp(C.b, R()).multiplyScalar(.78 + .4 * R()), v = [c.r, c.g, c.b]; fallen(B, R, x, heightAt(x, z) + up + r * .3, z, r * (1.4 + 2.2 * R()), r, v, v); }
     this._add(B, `Column rock tower ${at}`);
   }
-  tick(dt, camera) { const c = camera?.position; if (!c) return; const far = this.cfg.reachM ?? 3200; for (const m of this.group.children) { const s = m.geometry.boundingSphere, d = Math.hypot(s.center.x - c.x, s.center.z - c.z) - s.radius; m.visible = d < far; m.castShadow = d < 420; } }
+  tick(dt, camera) { const c = camera?.position; if (!c) return; const far = this.cfg.reachM ?? 3200; for (const m of this.group.children) { const s = m.geometry.boundingSphere, d = Math.hypot(s.center.x - c.x, s.center.z - c.z) - s.radius; m.visible = d < (/stones/.test(m.name) ? 380 : far); m.castShadow = d < 420; } }
   dispose() { for (const m of this.group.children) m.geometry.dispose(); this.mat.dispose(); this.group.removeFromParent(); }
 }

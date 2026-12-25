@@ -8,9 +8,9 @@ const VERT = /* glsl */`#include <common>
 #include <logdepthbuf_pars_vertex>
 attribute vec3 aAt; attribute vec4 aK; attribute float aS; uniform float uT, uLife, uFar, uLoop; uniform vec2 uWind, uSpan; uniform vec3 uSun; varying vec2 vQ; varying float vA, vS, vB; varying vec2 vL;
 void main(){ float born = aK.x, t; if (uLoop > .5) { float k = uT / uLife + aK.x; t = fract(k); born = uT - t * uLife; } else t = (uT - born) / uLife;
-  float on = step(0., t) * step(t, 1.) * step(uSpan.x, born) * step(born, uSpan.y), up = 1. - pow(1. - clamp(t, 0., 1.), 1.7), a = aS * 6.283; vec3 p = aAt + vec3(uWind.x * t * t + sin(a * 3. + t * 2.) * aK.z * .50 * t, aK.y * up, uWind.y * t * t + cos(a * 5. + t * 2.) * aK.z * .50 * t);
-  float r = aK.z * mix(.30, 1., sqrt(clamp(t, 0., 1.))) * (.8 + .4 * aS); vec4 v = viewMatrix * vec4(p, 1.); float q = a + (aS - .5) * t * 1.4; vQ = mat2(cos(q), sin(q), -sin(q), cos(q)) * position.xy; vec3 sv = normalize((viewMatrix * vec4(uSun, 0.)).xyz); vL = vec2(dot(position.xy, normalize(sv.xy + 1e-4)), pow(max(dot(normalize(v.xyz), sv), 0.), 5.));
-  v.xyz += vec3(position.xy * r, r * .35); vS = aS * 19.; vB = clamp((position.y * r + aK.y * up + aK.z * .10) / (aK.z * .55), 0., 1.); vA = on * aK.w * smoothstep(0., .05, t) * (1. - smoothstep(.34, 1., t)) * smoothstep(uFar, uFar * .72, -v.z) * smoothstep(2., 9. + aK.z * .8, -v.z); if (vA <= 0.) { gl_Position = vec4(2., 2., 2., 1.); } else gl_Position = projectionMatrix * v; vec4 mvPosition = v;
+  float on = step(0., t) * step(t, 1.) * step(uSpan.x, born) * step(born, uSpan.y), up = 1. - pow(1. - clamp(t, 0., 1.), 1.7), a = aS * 6.283; vec3 p = aAt + vec3(uWind.x * t * t + sin(a * 3. + t * 2.) * aK.z * .80 * t, aK.y * up, uWind.y * t * t + cos(a * 5. + t * 2.) * aK.z * .80 * t);
+  float r = aK.z * mix(.20, 1., pow(clamp(t, 0., 1.), .7)) * (.55 + .8 * fract(aS * 7.3)); vec4 v = viewMatrix * vec4(p, 1.); float q = a + (aS - .5) * t * 1.4; vQ = mat2(cos(q), sin(q), -sin(q), cos(q)) * position.xy; vec3 sv = normalize((viewMatrix * vec4(uSun, 0.)).xyz); vL = vec2(dot(position.xy, normalize(sv.xy + 1e-4)), pow(max(dot(normalize(v.xyz), sv), 0.), 5.));
+  v.xyz += vec3(position.xy * r, r * .35); vS = aS * 19.; vB = clamp((position.y * r + aK.y * up + aK.z * .10) / (aK.z * .55), 0., 1.); vA = on * aK.w * smoothstep(0., .05, t) * (1. - smoothstep(.12, .95, t)) * smoothstep(uFar, uFar * .72, -v.z) * smoothstep(2., 9. + aK.z * .8, -v.z); if (vA <= 0.) { gl_Position = vec4(2., 2., 2., 1.); } else gl_Position = projectionMatrix * v; vec4 mvPosition = v;
 #include <logdepthbuf_vertex>
 }`;
 const FRAG = /* glsl */`#include <common>
@@ -18,8 +18,8 @@ const FRAG = /* glsl */`#include <common>
 uniform vec3 uColor, uLit, uSky; uniform float uAlpha; varying vec2 vQ, vL; varying float vA, vS, vB; ${HASH_GLSL}
 void main(){
 #include <logdepthbuf_fragment>
-  float d = length(vQ), n = vn2(vQ * 1.7 + vS) * .55 + vn2(vQ * 3.9 - vS * 1.7) * .30 + vn2(vQ * 8.3 + vS * 2.3) * .15, body = (1. - smoothstep(.22, 1., d + (n - .5) * 1.05)) * (1. - smoothstep(.72, 1., d)); float a = body * vA * uAlpha * smoothstep(0., 1., vB); if (a < .004) discard;
-  float lit = clamp(.42 + vL.x * .42 + (n - .5) * .7, 0., 1.) + vL.y * (1.5 - body); gl_FragColor = vec4(uColor * (uSky * (.75 + .25 * n) + uLit * lit), a);
+  float d = length(vQ), n = vn2(vQ * 1.7 + vS) * .55 + vn2(vQ * 3.9 - vS * 1.7) * .30 + vn2(vQ * 8.3 + vS * 2.3) * .15, body = (1. - smoothstep(.02, .92, d + (n - .5) * 1.35)) * (1. - smoothstep(.55, 1., d)); float a = body * vA * uAlpha * smoothstep(0., 1., vB); if (a < .004) discard;
+  float lit = clamp(.42 + vL.x * .42 + (n - .5) * .7, 0., 1.) + vL.y * (1.1 - body * .7); gl_FragColor = vec4(uColor * (uSky * (.75 + .25 * n) + uLit * lit), a);
 #include <tonemapping_fragment>
 #include <colorspace_fragment>
 }`;
