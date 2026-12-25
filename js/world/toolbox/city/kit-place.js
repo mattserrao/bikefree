@@ -123,7 +123,7 @@ export function placeKitAssets(kits, list = [], { toLocal = null, heightAt = () 
         founded.add(`${asset}|${Math.round(it.x)}|${Math.round(it.z)}`);
       } }
     const gg = kits.get(`${asset}-glow`);
-    if (gg) { glowMat ||= new THREE.MeshBasicMaterial({ vertexColors: true, color: new THREE.Color(glow, glow, glow) }); const im = new THREE.InstancedMesh(gg, glowMat, items.length); items.forEach((it, i) => im.setMatrixAt(i, it.m)); im.name = `Placed ${asset} glow`; im.computeBoundingSphere(); group.add(im); glows.push(im); }
+    if (gg) { glowMat ||= new THREE.MeshBasicMaterial({ vertexColors: true, color: new THREE.Color(glow, glow, glow) }); const im = new THREE.InstancedMesh(gg, glowMat, items.length); items.forEach((it, i) => im.setMatrixAt(i, it.m)); im.name = `Placed ${asset} glow`; im.computeBoundingSphere(); group.add(im); glows.push(im); if (sAt && items.every((q) => q.ride)) sets.at(-1).lamp = im; }
   }
   if (footings.length) {
     const g = new THREE.BoxGeometry(1, 1, 1), n = g.attributes.position.count, c = new Float32Array(n * 3), a = new Float32Array(n * 2);
@@ -138,6 +138,7 @@ export function placeKitAssets(kits, list = [], { toLocal = null, heightAt = () 
     if (camera) cam.copy(camera.position);
     if (some) { const m = sAt(cam.x, cam.z); if (m === m) at = m; }
     for (const s of sets) {
+      if (s.lamp) s.lamp.visible = s.items.some((q) => at >= q.ride[0] && at < q.ride[1] && Math.hypot(q.x - cam.x, q.z - cam.z) < s.reach);      // ([big sur treatment] the lit parts of a model that stands only at some hours go with it)
       const n = [0, 0, 0];
       for (const it of s.items) {
         const d = Math.hypot(it.x - cam.x, it.z - cam.z);

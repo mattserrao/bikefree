@@ -9,7 +9,9 @@ from bigsur import way as W
 from bigsur.kitlib import pack, SCALE, ROOT, mix
 # name: from, to, the arch's middle, half its span, how deep under the road it springs, the crown's depth, towers' half thickness, ribs' width, the piers' spacing
 ARCHES = {'bixby': dict(a=15606, b=15800, mid=15704, half=57, spring=50, crown=4.6, tower=3.4, rib=2.3, bay=7.6), 'rocky': dict(a=14538, b=14664, mid=14587, half=33, spring=27, crown=3.6, tower=2.3, rib=1.8, bay=6.6),
-          'granite': dict(a=7672, b=7772, mid=7714, half=27, spring=18.5, crown=3.2, tower=1.9, rib=1.6, bay=5.9), 'garrapata': dict(a=9900, b=9992, mid=9937, half=27, spring=17.5, crown=3.2, tower=1.9, rib=1.6, bay=5.9)}
+          'granite': dict(a=7672, b=7772, mid=7714, half=27, spring=18.5, crown=3.2, tower=1.9, rib=1.6, bay=5.9), 'garrapata': dict(a=9900, b=9992, mid=9937, half=27, spring=17.5, crown=3.2, tower=1.9, rib=1.6, bay=5.9),
+          # (the small ones, a deck on piers with the same rail)
+          'wildcat': dict(a=207, b=245, mid=226, bay=9.0), 'malpaso': dict(a=2031, b=2095, mid=2063, bay=10.5), 'soberanes': dict(a=5256, b=5309, mid=5282, bay=9.5), 'littlesur': dict(a=20965, b=21083, mid=21024, bay=13.0)}
 C1, C2, C3, DARK = '#e2dac8', '#d3cab6', '#ece5d5', '#b3a892'; HALF = 5.2
 
 
@@ -46,7 +48,7 @@ class Bridge:
         for i in range(n): t0, t1 = i / n, (i + 1) / n; a, b = u + (v - u) * t0, u + (v - u) * t1; ya, yb = s.p(a, 0, -1.7)[1], s.p(b, 0, -1.7)[1]; s.span(a, b, r - .4, r + .4, ya, yb, ya - f(t0) - .05, yb - f(t1) - .05, C2, top=False)
 
     def build(s, lod=0):
-        q = s.q; a, b, mid, H = q['a'], q['b'], q['mid'], q['half']; R = 3.15; y = lambda m, up=0: s.p(m, 0, up)[1]; step = (4, 8)[lod]; ms = np.append(np.arange(a - 5, b + 5, step), b + 5)
+        q = s.q; a, b, mid, H = q['a'], q['b'], q['mid'], q.get('half', 0); R = 3.15; y = lambda m, up=0: s.p(m, 0, up)[1]; step = (4, 8)[lod]; ms = np.append(np.arange(a - 5, b + 5, step), b + 5)
         for u, v in zip(ms[:-1], ms[1:]):
             s.span(u, v, -HALF, HALF, y(u, -.03), y(v, -.03), y(u, -.55), y(v, -.55), C1)
             for sd in (-1, 1):
@@ -56,6 +58,17 @@ class Bridge:
                 o = sd * (HALF - .12); lo, hi = o - .17, o + .17; s.span(u, v, lo, hi, y(u, .34), y(v, .34), y(u, -.1), y(v, -.1), C1, bottom=False); s.span(u, v, lo - .05, hi + .05, y(u, 1.12), y(v, 1.12), y(u, .90), y(v, .90), C3)
                 if lod: s.span(u, v, o - .04, o + .04, y(u, .9), y(v, .9), y(u, .3), y(v, .3), DARK, top=False, bottom=False); continue
                 for k in range(5): t = u + (v - u) * k / 5; s.post(t, o, .24 if k else .46, .30 if k else .62, y(t, .95 if k else 1.24), y(t, .2), C1 if k else C3)
+        for e, w in ((a - 5, 1), (b + 5, -1)):      # where the rail ends: a pillar, and a wall under it into the bank
+            for sd in (-1, 1):
+                o = sd * (HALF - .10); s.post(e + .4 * w, o, .62, .9, y(e, 1.34), y(e, -.4), C3); lo, hi = sorted((o - .24, o + .24)); s.span(*sorted((e, e + 7 * w)), lo, hi, y(min(e, e + 7 * w), .1), y(max(e, e + 7 * w), .1), y(e, -4.5), y(e, -4.5), C2, ends=True, top=False)
+        if not H:      # a deck on piers
+            n = max(1, round((b - a) / bay0)) if (bay0 := q['bay']) else 1
+            for i in range(1, n):
+                m = a + (b - a) * i / n; g = min(s.foot(m, r) for r in (-R, R)); top = y(m, -1.7)
+                if top - g < .6: continue
+                for sd in (-1, 1): s.post(m, sd * R, 1.2, 1.1, top, g - 2, C2)
+                s.span(m - .7, m + .7, -R - 1, R + 1, top, top, top - .9, top - .9, C2)
+            return s.m
         arch = lambda m: -q['spring'] + (q['spring'] - q['crown']) * (1 - abs((m - mid) / H) ** 2.15); base = y(mid); thick = lambda m: q['rib'] * (1.0 + .75 * abs((m - mid) / H) ** 1.6)
         A = np.linspace(mid - H, mid + H, (30, 16)[lod] + 1)
         for u, v in zip(A[:-1], A[1:]):

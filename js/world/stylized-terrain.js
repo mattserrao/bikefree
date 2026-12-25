@@ -179,7 +179,7 @@ export class StylizedTerrain {
     this.forestLayout = this.config.vegetation?.layout === 'forest-edge';
     // real buildings from the map (toolbox/structures/footprints.js): planned now so the trees keep clear of them
     this.footprintPlan = this.landscape.real && this.config.places?.buildings ? planFootprints(this.config, this.proj, routeIndex) : null;
-    if (!this.footprintPlan && this.config.braids && this.landscape.real) this.footprintPlan = { buildings: [], clearings: [] };      // [denali treatment] (a road without houses still has its clearings)
+    if (!this.footprintPlan && (this.config.braids || this.config.keepClear) && this.landscape.real) this.footprintPlan = { buildings: [], clearings: [] };      // [denali treatment] (a road without houses still has its clearings)
     // [ascenso polish, 12 Dec] a route kit's placed models (landmarks, stands, race furniture; scene "place"): where they
     // go, now — their clearM takes the map's buildings out, and the trees keep clear of them
     this._routePlace = this.config.kits?.length && this.config.place?.length && !this.config.city

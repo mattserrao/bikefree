@@ -424,12 +424,18 @@ KIT = {**{f'bs_rock_wornrock{k}': heap(80 + i, p) for i, (k, p) in enumerate(PAR
        'bs_skerry_wornrocka': heap(95, [(0, 0, 6.5, 9), (6.0, 1.0, 4.0, 5), (-5.2, -1.6, 3.6, 4.2), (2.0, -5.0, 2.6, 2.2)], 0), 'bs_skerry_wornrockb': heap(96, [(0, 0, 4.6, 14), (3.4, .8, 3.4, 8), (-3.4, -.5, 3.0, 6)], 0), 'bs_sealions_wornrock': sealions,
        'bs_iceplant': iceplant(100, '#d6418f'), 'bs_iceplantb': iceplant(103, '#e0a53a'), 'bs_poppies': bloom(101, ['#f08a1a', '#f7a024', '#e8761a'], 230, .30), 'bs_lupine': bloom(102, ['#5f55b8', '#7a6ad0', '#4a4a9a'], 210, .55), 'bs_calla': calla,
        'bs_highlands': highlands, 'bs_wall': wall, 'bs_lantern': lantern, 'bs_barn': barn, 'bs_barnred': lambda f: barn(f, '#8a4a38', '#77716a', 74), 'bs_ranch': ranch, 'bs_school': school, 'bs_mailrow': mailrow, 'bs_windmill': windmill, 'bs_fence': fence, 'bs_viewwall': viewwall, 'bs_light': light,
-       'bs_riverinn': riverinn, 'bs_store': store, 'bs_cabin': cabin(REDW, 63), 'bs_cabinb': cabin('#6f6a4c', 64), 'bs_chairs': chairs, 'bs_gate': gate, 'bs_giant': giant(67), 'bs_giantb': giant(69, 1.7, 14), 'bs_log': log, 'bs_piano': piano, 'bs_otters': otters, 'bs_boat': boat, 'bs_cabrio': cabrio, 'bs_highlands_lit': lambda f: highlands(f, 1)}
+       'bs_riverinn': riverinn, 'bs_store': store, 'bs_cabin': cabin(REDW, 63), 'bs_cabinb': cabin('#6f6a4c', 64), 'bs_chairs': chairs, 'bs_gate': gate, 'bs_giant': giant(67), 'bs_giantb': giant(69, 1.7, 14), 'bs_log': log, 'bs_piano': piano, 'bs_otters': otters, 'bs_boat': boat, 'bs_cabrio': cabrio, 'bs_highlands_lit': lambda f: highlands(f, 1), 'bs_cabin_lit': cabin(REDW, 63, 1)}
+
+
+def shine(m):
+    """a lit model's panes alone, a hand's breadth out: drawn as their own light (kit-place.js, <asset>-glow)"""
+    V, N, C, I = (np.array(q, float).reshape(-1, 3) for q in (m.V, m.N, m.C, m.I)); K = np.array(m.K)[:, 0]; T = I.astype(int); T = T[(K[T] > 40).all(1)]; o = M(1); n = T.reshape(-1); o.V = list(V[n] + N[n] * .05); o.N = list(N[n]); o.C = [np.array([255., 196., 118.])] * len(n); o.K = [(0, 0, 0, 0)] * len(n); o.I = list(range(len(n))); return o
 
 
 if __name__ == '__main__':
     A = {}
     for k, f in KIT.items():
         for l, tail in enumerate(('', '-lod1', '-lod2')): A[k + tail] = pack(f(l))
+        if k.endswith('_lit'): A[k + '-glow'] = pack(shine(f(2)))
     p = os.path.join(ROOT, 'models/bigsur/coast.json'); json.dump({'format': 'bikefree-scenery-1', 'positionScale': SCALE, 'note': "Big Sur: tools/bigsur/kit.py", 'assets': A}, open(p, 'w'), separators=(',', ':'))
     print(os.path.getsize(p) // 1024, 'kB,', len(gzip.compress(open(p, 'rb').read(), 6, mtime=0)) // 1024, 'zipped', {k: [A[k + t]['triangles'] for t in ('', '-lod1', '-lod2')] for k in KIT})
