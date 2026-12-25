@@ -274,7 +274,7 @@ export class MountainRoad {
     for (let l = -UP; l <= HV + .01; l += open ? 1.625 : 3) lats.push(l);
     if (lats.at(-1) < HV) lats.push(HV);
     const lat = (k) => lats[k] * valley;   // lateral: the valley side at +HW·valley, uphill at −34·valley
-    const capY = (s, l) => { const p = this.F(s), w = at(s, l, 0); if (open) return p.y + ROOF + .9 * Math.sin(l * .8 + s) + .6 * Math.sin(l * 1.9 + s * .6) - Math.max(0, Math.abs(l) - 6) * 1.15; return Math.max(L.baseHeight(w.x, w.z), p.y + ROOF); };
+    const capY = (s, l) => { const p = this.F(s), w = at(s, l, 0); if (open && t.hewn.calm) return p.y + ROOF - .4 - .022 * l * l; if (open) return p.y + ROOF + .9 * Math.sin(l * .8 + s) + .6 * Math.sin(l * 1.9 + s * .6) - Math.max(0, Math.abs(l) - 6) * 1.15; return Math.max(L.baseHeight(w.x, w.z), p.y + ROOF); };
     const pt = (s, l) => { const w = at(s, l, 0); w.y = capY(s, l); return w; };
     const us = [];
     for (let s = t.fromM; s < t.toM; s += 3) us.push(s);
