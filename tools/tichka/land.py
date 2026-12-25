@@ -13,6 +13,7 @@ def apply(S, api):
     S['relief'] = {'amount': 0, 'drama': .3, 'sharpen': .75, 'gullyM': 420, 'depth': .2, 'clearM': [45, 260]}
     S['place'][:] = [p for p in S['place'] if p['asset'] not in GONE and not (p['asset'] == 'ma_mosque' and p['atM'] < 1000)]
     for q in S['vegetation']['zones']['bands']: q['mix'] = {'genevrier': 1} if q.get('maxM', 9e9) > 1500 else {'genevrier': .74, 'olivo': .16, 'noyer': .10}      # (blossom and walnuts where people planted them, not all over the hills)
+    S['snowLineM'] = 2550      # (white on the peaks only: the hills round the pass stay brown)
     S['vista']['clouds'] = {**S['vista']['clouds'], 'count': 5}
     S['places'].update(none=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'none.json'))), lanes=False)
     flat = lambda m, sd: any(a - 8 < m < b + 8 and s == sd for a, b, s, *_ in BENCHES)

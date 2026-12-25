@@ -14,7 +14,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 S = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1))
 W = Road()
 from tichka.places import BENCHES, ROCK, STEPS, OPEN      # where things stand: one list for the ground and for the scripts that build on it
-PEAK = (137, 4700, 3330, 1500)      # from the finish: which way (compass), how far, how high, how broad its shoulders
+PEAK = (137, 4700, 3480, 1500)      # from the finish: which way (compass), how far, how high, how broad its shoulders
 
 
 def bank(r, soft):
@@ -26,9 +26,10 @@ def massif(x, y):
     """a broad mountain with three tops and long arms: height over the sea there, or very low"""
     ex, ey = W.pos(W.end); a = math.radians(PEAK[0]); cx, cy = ex + math.sin(a) * PEAK[1], ey + math.cos(a) * PEAK[1]; out = np.full(np.shape(x), -1e4)
     u = (x - cx) * math.cos(a) - (y - cy) * math.sin(a); v = (x - cx) * math.sin(a) + (y - cy) * math.cos(a)      # (u to the right as the rider sees it, v away from him)
-    wob = 90 * noise(x, y, 700, 31) + 42 * noise(x, y, 310, 32) + 16 * noise(x, y, 140, 33)
-    for du, dv, top, wide, sl in ((0, 0, PEAK[2], 1., .62), (-980, 260, PEAK[2] - 235, 1., .60), (1010, 340, PEAK[2] - 130, 1.1, .60), (1950, 700, PEAK[2] - 330, 1.2, .58), (-1850, 640, PEAK[2] - 420, 1.2, .56)):
-        th = np.arctan2(v - dv, u - du); r = np.hypot((u - du) / wide, v - dv); arm = 1 + .20 * np.cos(3 * th + du * .01) + .12 * np.cos(5 * th + 1.3 + du * .02); q = r * arm; out = np.maximum(out, top - sl * (np.sqrt(q * q + 90 ** 2) - 90) * (1 - .22 * S(700, 2600, q)) + wob * S(60, 500, q))
+    rid = lambda c, k: 1 - np.abs(noise(x + 60 * noise(x, y, 260, 40 + k), y + 60 * noise(x, y, 260, 50 + k), c, k)) * 2      # (sharp crests between rounded hollows)
+    wob = 210 * rid(900, 31) + 120 * rid(430, 32) + 55 * rid(210, 33) - 120
+    for du, dv, top, wide, sl in ((0, 0, PEAK[2], 1., .84), (-1050, 260, PEAK[2] - 250, .9, .80), (940, 340, PEAK[2] - 160, .95, .82), (1950, 700, PEAK[2] - 380, 1.2, .66), (-2000, 640, PEAK[2] - 470, 1.2, .64)):
+        th = np.arctan2(v - dv, u - du); r = np.hypot((u - du) / wide, v - dv); arm = 1 + .26 * np.cos(3 * th + du * .01) + .14 * np.cos(5 * th + 1.3 + du * .02); q = r * arm; out = np.maximum(out, top - sl * (np.sqrt(q * q + 30 ** 2) - 30) * (1 - .34 * S(500, 2600, q)) + wob * S(0, 420, q))
     return out
 
 
@@ -66,7 +67,7 @@ def main():
     G = Grid(PATH); assert NOTE not in G.H.get('provenance', {}).get('edits', []), 'already shaped: run tools/relief.py tichka first'
     G.each(lambda h, la, lo: shape(np.asarray(h, float), *(np.broadcast_to(q, np.shape(h)) for q in (la, lo)))); G.save(NOTE)
     d = json.load(open(FAR))
-    if NOTE in d.get('edits', []): return print('the far land has its massif already')
+    if NOTE in d.get('edits', []): return print('the far land has its massif already (git checkout origin/main -- its file to shape it anew)')
     n = d['n']; h = np.frombuffer(base64.b64decode(d['h']), '<i2').reshape(n, n).astype(float) + d['base']; q = (np.arange(n) - (n - 1) / 2) * d['cellM']; X, Z = np.meshgrid(q, q); la = d['center'][0] - Z / 110540; lo = d['center'][1] + X / (111320 * math.cos(math.radians(d['center'][0])))
     x, y = W.xy(la, lo); ex, ey = W.pos(W.end); r = W.near(la, lo)[0]; k = S(1500, 2700, np.hypot(x - ex, y - ey)) * S(250, 1100, r); h = np.where(k > 0, np.maximum(h, h + (np.maximum(h, massif(x, y)) - h) * k), h)
     d['h'] = base64.b64encode(np.clip(np.round(h - d['base']), 0, 32767).astype('<i2').tobytes()).decode(); d.setdefault('edits', []).append(NOTE); json.dump(d, open(FAR, 'w'), separators=(',', ':'))

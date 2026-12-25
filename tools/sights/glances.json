@@ -1881,7 +1881,7 @@
   {"name": "Football behind the school", "fromM": 10490, "toM": 10575, "lat": 31.378227, "lon": -7.408705, "topM": 0, "maxDeg": 32, "backM": 2, "wideDeg": 4, "easeM": 40},
   {"name": "The mill", "fromM": 13420, "toM": 13500, "lat": 31.369476, "lon": -7.393237, "topM": 2, "maxDeg": 32, "backM": 2, "wideDeg": 4, "easeM": 38},
   {"name": "Goats in a tree", "fromM": 19020, "toM": 19100, "lat": 31.335632, "lon": -7.383149, "topM": 4, "maxDeg": 30, "backM": 2, "wideDeg": 4, "easeM": 38},
-  {"name": "The bends of Tichka", "fromM": 25225, "toM": 25335, "lat": 31.320838, "lon": -7.376605, "topM": 0, "maxDeg": 34, "backM": 26, "wideDeg": 8, "easeM": 50, "riseM": 12.5},
+  {"name": "The bends of Tichka", "fromM": 25236, "toM": 25346, "lat": 31.320838, "lon": -7.376605, "topM": 0, "maxDeg": 34, "backM": 15, "wideDeg": 8, "easeM": 45, "riseM": 13},
   {"name": "The snow wall from the belvedere", "fromM": 25690, "toM": 25800, "lat": 31.305264, "lon": -7.43005, "topM": 900, "maxDeg": 48, "backM": 4, "wideDeg": 6, "easeM": 50},
   {"name": "The cloud over the ridge", "fromM": 29330, "toM": 29560, "lat": 31.279153, "lon": -7.399202, "topM": 200, "maxDeg": 30, "backM": 3, "wideDeg": 8, "easeM": 80}
  ]
