@@ -294,7 +294,7 @@ def light(far, lit=0):
 
 def riverinn(far, lit=0):
     """the inn at the turn: a long low redwood lodge, deep porch on peeled posts, a stone chimney, its name-less board, benches"""
-    m = M(61); W, D = 30, 12; m.box(0, -2, 0, W + .6, 2.35, D + .6, STONED); boards(m, 0, .35, 0, W, 3.5, D, REDW, far, .5); roof(m, 0, 0, W, D, 3.85, 3.6, SHAKE, .9, gable=REDW); m.box(0, .1, -D / 2 - 2.1, W, .25, 4.2, '#9a7452')
+    m = M(61); W, D = 30, 12; m.box(0, -2, 0, W + .6, 2.35, D + .6, STONED); boards(m, 0, .35, 0, W, 3.5, D, REDW, far, .5); roof(m, 0, 0, W, D, 3.85, 3.6, SHAKE, .9, gable=REDW); m.box(0, .1, -D / 2 - 2.1, W, .25, 4.2, '#9a7452'); m.box(0, -1.6, -D / 2 - 2.0, W - .3, 1.72, 3.9, STONED)
     T = [(-W / 2 - .4, 3.95, -D / 2 + .4), (W / 2 + .4, 3.95, -D / 2 + .4), (W / 2 + .4, 2.95, -D / 2 - 4.5), (-W / 2 - .4, 2.95, -D / 2 - 4.5)]; m.quad(*T, SHAKE, both=True); m.quad(*[(x, y - .16, z) for x, y, z in T], SHAKED, both=True)
     for i in range(9): x = -W / 2 + .3 + (W - .6) * i / 8; m.rod((x, .3, -D / 2 - 4.0), (x, 3.0, -D / 2 - 4.0), .16, .13, seg(far, 7, 5, 4), '#b98a5e'); far < 2 and i not in (3, 4) and i < 8 and [m.rod((x, y, -D / 2 - 4.0), (x + (W - .6) / 8, y, -D / 2 - 4.0), .06, .06, 4, '#b98a5e') for y in (.75, 1.2)]
     for i in range(8): x = -W / 2 + 2.2 + (W - 4.4) * i / 7; window(m, x, 1.0, -D / 2 - .02, 2.0, 1.8, -1, lit, 2, TRIM) if i != 3 else m.box(x, .4, -D / 2 - .06, 1.9, 2.5, .12, '#3f5a48')
@@ -310,7 +310,7 @@ def store(far, lit=0):
     m = M(62); W, D = 13, 10; m.box(0, -1.6, 0, W + .3, 1.95, D + .3, STONED); boards(m, 0, .35, 0, W, 3.6, D, '#8f4636', far, .5); roof(m, 0, .6, W - .4, D - 1.4, 3.9, 2.2, SHAKE, .3, gable='#8f4636'); m.box(0, .35, -D / 2 - .15, W + .5, 6.0, .3, '#a0523f'); m.box(0, 6.3, -D / 2 - .2, W + 1, .3, .6, TRIM); m.box(0, 4.7, -D / 2 - .36, 8.6, 1.1, .1, '#2f4a40'); m.box(0, 4.85, -D / 2 - .43, 8.1, .8, .04, '#e9dfca'); m.box(0, .1, -D / 2 - 1.6, W, .25, 3, '#9a7452')
     T = [(-W / 2 - .3, 3.8, -D / 2 - .2), (W / 2 + .3, 3.8, -D / 2 - .2), (W / 2 + .3, 3.1, -D / 2 - 3.1), (-W / 2 - .3, 3.1, -D / 2 - 3.1)]; m.quad(*T, '#6f7a78', both=True); [m.box(x, .3, -D / 2 - 2.95, .16, 2.85, .16, TRIM) for x in (-6.3, -2.1, 2.1, 6.3)]
     for x in (-4.1, 4.1): window(m, x, .95, -D / 2 - .3, 3.0, 1.9, -1, lit, 2, TRIM)
-    m.box(0, .35, -D / 2 - .34, 1.6, 2.4, .1, '#2f4a40'); m.box(8.6, -.4, -D / 2 - 5, .7, 1.7, .55, '#c0503a'); m.box(8.6, 1.3, -D / 2 - 5, .5, .8, .4, WHITE); m.lathe(8.6, 2.1, -D / 2 - 5, [(.10, 0), (.32, .2), (.32, .5), (.02, .65)], 8, WHITE, glow=.25); far < 2 and letters(m, 'GENERAL STORE', 0, 4.99, -D / 2 - .48, .54, '#2f4a40', -1); return m
+    m.box(0, -1.6, -D / 2 - 1.6, W + .4, 1.9, 3.1, STONED); m.box(0, .22, -D / 2 - 1.6, W + .6, .1, 3.3, '#9a7452'); m.box(0, .35, -D / 2 - .34, 1.6, 2.4, .1, '#2f4a40'); m.box(8.6, -.4, -D / 2 - 5, .7, 1.7, .55, '#c0503a'); m.box(8.6, 1.3, -D / 2 - 5, .5, .8, .4, WHITE); m.lathe(8.6, 2.1, -D / 2 - 5, [(.10, 0), (.32, .2), (.32, .5), (.02, .65)], 8, WHITE, glow=.25); far < 2 and letters(m, 'GENERAL STORE', 0, 4.99, -D / 2 - .48, .54, '#2f4a40', -1); return m
 
 
 def cabin(col, name, lit=0):
