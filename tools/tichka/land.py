@@ -35,6 +35,8 @@ def apply(S, api):
         if k < .50: it(f'banc_roche{R.randrange(4)}', m, 'right', R.uniform(17, 34), rot=R.randrange(-16, 17), scale=round(R.uniform(.6, 1.15), 2), up=-.6, foot=False)
         elif k < .72: [it(f'chevre{R.randrange(5)}', m + R.uniform(-7, 7), 'right', R.uniform(9, 19), rot=R.randrange(360)) for _ in range(5)]
         else: c = R.choice((.7, 1.0, 1.4)); it(f'bloc{R.randrange(3)}', m, 'right', 9.5 + c + R.uniform(0, 6), scale=c, rot=R.randrange(360), up=round(-.34 * c, 2))
+    holes = [(a - 16, b + 16) for a, b, sd, *_ in BENCHES if sd == 'right'] + [(a - 12, b + 12) for a, b, _ in RAISED] + [(a - 4, b + 4) for a, b, sd in ROCK if sd == 'right']
+    for k, (a, b) in enumerate(spans(260, 17240, holes)): S['treeRows'] += [row(a, b, l, 'right', ('genevrier0', 'genevrier1'), e, scale=c) for l, e, c in ((15 + 3 * (k % 3), 23, .8), (27 + 2 * (k % 4), 17, 1.0), (42, 21, 1.1))]      # (old junipers up the hill's side, thicker the higher)
     # ---- fields below the road: a wall along the edge of each step, barley on the nearest, almonds in flower and walnuts between
     for n, (a, b, sd, r0, r1, drop, slope) in enumerate(STEPS):
         for j, l in enumerate((r0 + 4, r0 + 15.5, r0 + 27)):
@@ -91,7 +93,7 @@ def apply(S, api):
     S['dryCreeks'] = [{'atM': m, 'widthM': 3.8, 'reachM': n, 'roadM': 3.7, 'turn': t, 'sides': [sd], 'bends': [[2.5, 23, k % 4]], 'color': '#b98e68', 'edge': '#94684a', 'liftM': .06} for k, (m, sd, n, t) in enumerate(((735, -1, 60, 14), (1020, -1, 70, -12), (2100, -1, 46, 10), (4285, -1, 70, 14), (5338, -1, 56, -10), (8492, 1, 60, 12), (10670, 1, 64, -10), (12712, -1, 60, 10), (17612, -1, 60, 12), (22120, 1, 40, -8), (27572, -1, 80, 12), (28168, -1, 60, 10), (29172, 1, 60, -12)))]
     # ---- the road's own furniture that got in the way of the new places
     S['poles']['gaps'] = [[a - 14, b + 14] for a, b, sd, *_ in BENCHES if sd == 'left' and a < 16000]
-    S['mountainRoad']['guardwalls'] = [{**S['mountainRoad']['guardwalls'][0], 'fromM': a, 'toM': b, 'openAtBuildingsM': 0, 'minRunM': 34} for a, b in spans(1500, api['FIN'] - 260, [(a - 6, b + 6) for a, b, *_ in BENCHES])]
+    S['mountainRoad']['guardwalls'] = [{**S['mountainRoad']['guardwalls'][0], 'fromM': a, 'toM': b, 'openAtBuildingsM': 0, 'minRunM': 60} for a, b in spans(1500, api['FIN'] - 260, [(a - 6, b + 6) for a, b, *_ in BENCHES])]
 
 
 LOOK = {'shirts': ['#d9c9a8', '#7a5a42', '#2c4a72', '#b23a2c', '#5f7a4a', '#8a8478', '#c8552f', '#efe4d0', '#3c5a5a'], 'skin': ['#c9966f', '#bd8a69', '#a87a58', '#d0a081'], 'hairs': [0, 0, 0, 1, 1], 'pants': ['#4c4540', '#6b5d4e', '#3a3f45', '#7a6a55'], 'jackets': .7, 'hoodies': .1, 'beanies': .4, 'caps': .1, 'skirts': 0, 'shorts': 0, 'sleeves': 1, 'packs': .08}

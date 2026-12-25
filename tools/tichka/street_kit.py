@@ -426,16 +426,25 @@ for k in range(3):      # drapeaux: plain cloths in the race's colours on tall p
 
 
 def rock(k):
-    """a shelf of the hill's own rock breaking out of the slope: a few tilted beds, thick in the middle and run out to nothing at both ends, broken by joints, in calm red-brown"""
-    L, n, th, tilt = ((11., 3, 1.0, .16), (17., 4, 1.1, .12), (8., 2, .9, .2), (23., 5, 1.2, .10))[k]
+    """a shelf of the hill's own rock worn out of the slope: a few beds with rounded noses, each stepped back over the one below, the soft seams between them dark; it swells in the middle, runs out into the earth at both ends and
+    rolls over at the back, so that it sits on flat ground as well as on a steep bank (one skin with soft normals: no loose slabs)"""
+    L, n, th, tilt = ((11., 3, .95, .10), (17., 4, 1.0, .07), (8., 2, .95, .12), (23., 4, 1.15, .06))[k]
     def f(far):
-        m = M(200 + k); R = np.random.default_rng(40 + k); C = ('#8f6858', '#9b7461', '#85604f', '#a27c66'); seg = N(far, round(L / 1.1), 6); X = np.sort(np.r_[-L / 2, R.uniform(-L / 2, L / 2, seg - 1), L / 2]); arch = np.clip(1 - np.abs(2 * X / L) ** 2.2, 0, 1); base = -1.3 * np.ones(seg + 1); z = R.uniform(-.2, .2, seg + 1)
-        for b in range(n):
-            t = th * R.uniform(.75, 1.25) * (.12 + .88 * arch) * R.uniform(.72, 1.2, seg + 1); top = base + t; back = 7. - .3 * b; o = R.uniform(-.34, .34, seg + 1); c = rgb(C[(b + k) % 4]); up = X * tilt
-            for i in range(seg):
-                q = (o[i] + z[i] + .75 * b, o[i] + z[i + 1] + .75 * b); h = c * R.uniform(.90, 1.09); u0, u1 = up[i], up[i + 1]; F0, F1, T0, T1 = (X[i], base[i] + u0, q[0]), (X[i + 1], base[i + 1] + u1, q[1]), (X[i], top[i] + u0, q[0] + .16), (X[i + 1], top[i + 1] + u1, q[1] + .16); m.quad(F1, F0, T0, T1, h); B0, B1 = (X[i], top[i] + u0 + .5, back), (X[i + 1], top[i + 1] + u1 + .5, back); m.quad(T1, T0, B0, B1, h * 1.08)
-                if i and not far: d = (o[i - 1] + z[i] + .75 * b, q[0]); m.quad((X[i], base[i] + u0, d[0]), (X[i], base[i] + u0, d[1]), (X[i], top[i] + u0, d[1] + .16), (X[i], top[i] + u0, d[0] + .16), c * .74, both=True)
-            base = top - .04
+        m = M(200 + k); R = np.random.default_rng(40 + k); nx = N(far, round(L / .8), 7); X = np.linspace(-L / 2, L / 2, nx + 1); C = [rgb(c) for c in ('#775647', '#836251', '#6e5040', '#8a6957')]; soil = rgb('#8c6d55')
+        wave = lambda a, *l: a * sum(np.sin(X * 2 * np.pi / w + R.uniform(0, 6.28)) / (i + 1) for i, w in enumerate(l)); arch = np.clip(1 - np.abs(2 * X / L) ** 2.4, 0, 1) ** .8 * (1 + wave(.10, L / 2.3, L / 5.1)); bow = 2.4 * (1 - arch) + wave(.30, 6.1, 2.7)
+        crack = [X[j] for j in R.choice(np.arange(2, nx - 1), min(3, nx - 3), replace=False)] if not far else []; notch = sum((np.exp(-((X - c) / .45) ** 2) for c in crack), np.zeros(nx + 1)); rows = []; h0 = 0.; z0 = 0.
+        for b_ in range(n):
+            t = th * R.uniform(.8, 1.2) * (1 + wave(.10, 5.3, 2.2)); w = wave(.16, 3.9, 1.9); c = C[(b_ + k) % 4]
+            for y, z, s_ in ((0, .20, .66), (.22, -.02, .95), (.72, .02, 1.05), (1., .34, 1.10)) if not far else ((0, .15, .8), (.9, .12, 1.08)): rows.append((h0 + t * y, z0 + z + w * (y > 0) + .30 * notch, c * s_))
+            h0 = h0 + t; z0 += .34 + R.uniform(.35, .8)
+        top = h0
+        for y, z in ((1.03, 1.1), (.92, 2.4), (.55, 4.0), (-.1, 5.4)): rows.append((top * y, z0 + z + wave(.2, 4.7), C[(n + k) % 4] * 1.04))
+        P_, K_ = [], []
+        for y, z, c in rows: P_.append(np.c_[X, y * arch - 1.25 + X * tilt * arch, bow + z]); q = np.clip(arch * 1.5 - .15, 0, 1)[:, None]; g = np.clip((np.broadcast_to(y, X.shape) * arch - .75) / .7, .25, 1)[:, None]; K_.append(soil + (c * (1 + wave(.05, 2.9, 1.3))[:, None] * (1 - .28 * notch[:, None]) - soil) * q * g)
+        P_, K_ = np.array(P_), np.array(K_); r_, c_ = P_.shape[:2]; V = P_.reshape(-1, 3); I = np.array([t for i in range(r_ - 1) for j in range(c_ - 1) for a in (i * c_ + j,) for t in ((a, a + c_, a + 1), (a + 1, a + c_, a + c_ + 1))])
+        fn = np.cross(V[I[:, 1]] - V[I[:, 0]], V[I[:, 2]] - V[I[:, 0]]); nn = np.zeros_like(V); [np.add.at(nn, I[:, i], fn) for i in range(3)]; nn /= np.linalg.norm(nn, axis=1)[:, None] + 1e-9
+        if nn[:, 1].mean() < 0: I, nn = I[:, ::-1], -nn
+        m.add(V, nn, K_.reshape(-1, 3), [int(j) for j in I.ravel()])
         return m
     return f
 for k in range(4): thing(f'banc_roche{k}', 700, .3)(rock(k))
