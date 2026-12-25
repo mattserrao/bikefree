@@ -37,6 +37,10 @@ at = {(l.get('label') or l['name']): l['center'] for l in D['landmarks'] + D['sk
 # the waters at the levels the drive can look down on (the Reservoir really stands a little above it, behind its bank; the Pond lies deep)
 LEVEL = {'Jacqueline Kennedy Onassis Reservoir': 29.4, 'The Lake': 16.3, 'Harlem Meer': 4.6, 'The Pond': 13.2, 'Turtle Pond': 31.9, 'Conservatory Water': 12.8, 'The Pool': 15.6}
 LK = math.cos(math.radians(40.782)) * 111320
+def here(m):
+    """(lat, lon, height) of the ridden metre m, as the game counts it (the GPX's points stand 9.92 m apart, not 10)."""
+    from centralpark import W
+    return (*W.at(m), W.ele(m))
 def poly(ring):
     from shapely.geometry import Polygon
     return Polygon([((lo + 73.966) * LK, (la - 40.782) * 111320) for la, lo in ring]).buffer(0)
@@ -45,6 +49,7 @@ def geo(x, y): return round(40.782 + y / 111320, 6), round(-73.966 + x / LK, 6)
 
 # (name, metre, parapet stones a side): Dalehead, Dipway, Playmates, the 65th Street Transverse twice, Willowdell, Trefoil, Greywacke, 79th twice, 86th twice, 97th twice, Huddlestone's neighbour, Glen Span, Winterdale, West 77th
 ARCHES = [(287, 5), (755, 4), (1189, 4), (1221, 5), (1534, 5), (2110, 4), (2587, 6), (2715, 4), (3087, 6), (4224, 6), (5254, 4), (6625, 6), (7093, 6), (8080, 6), (8444, 5), (8711, 6), (8917, 5)]
+RIDE = 6371008.8 / 6378137      # (the game counts a ride on a slightly smaller earth than its map lies on: tools/centralpark/__init__.py)
 def path_mouths():
     """The metres where a path of the map runs into the drive, each side."""
     from shapely.geometry import LineString, Point
@@ -53,16 +58,21 @@ def path_mouths():
         g = LineString([xy(q) for q in w])
         if g.distance(road) > 6: continue
         for side, lat in (('left', 10.95), ('right', 9.55)):
-            edge = road.parallel_offset(lat, side); x = g.intersection(edge)
+            edge = road.parallel_offset(lat, side); x = g.intersection(edge); at_ = [road.project(p) for p in getattr(x, 'geoms', [x]) if p.geom_type == 'Point' and not p.is_empty]
+            if len(at_) > 1 and max(at_) - min(at_) < 60: continue      # (a path that only brushes the verge: the fence goes on)
             for p in getattr(x, 'geoms', [x]):
-                if p.geom_type == 'Point' and not p.is_empty: out[side].add(round(road.project(p)))
+                if p.geom_type != 'Point' or p.is_empty: continue
+                run = g.buffer(2.1, cap_style=2).intersection(edge); run = [q for q in getattr(run, 'geoms', [run]) if q.length and q.distance(p) < .5]      # (a path that meets the drive aslant opens a longer piece)
+                ms = [road.project(p)] + [road.project(Point(c)) for q in run for c in (q.coords[0], q.coords[-1])]; a, b = min(ms), max(ms)
+                if b - a > 34: a = b = ms[0]
+                n = max(1, round((b - a) / 2.4)); out[side] |= {round((a + (b - a) * i / n) * RIDE, 1) for i in range(n + 1)}
     return {k: sorted(v) for k, v in out.items()}
 
 
-def view(m, la, lo, width=56, drop=2.2, start=24, until=None):
+def view(m, la, lo, width=56, drop=2.2, start=24, until=None, low=''):
     """The ground between the drive at metre m and a sight lowered to a gentle fall, so the sight is seen: two or three level steps (`sites`), and the trees out of the way (`viewLanes`)."""
     from shapely.geometry import LineString
-    a, b, e = line('centralpark')[m // 10]; ax, ay, bx, by = (b + 73.966) * LK, (a - 40.782) * 111320, (lo + 73.966) * LK, (la - 40.782) * 111320; L = math.hypot(bx - ax, by - ay); ux, uy = (bx - ax) / L, (by - ay) / L
+    a, b, e = here(m); ax, ay, bx, by = (b + 73.966) * LK, (a - 40.782) * 111320, (lo + 73.966) * LK, (la - 40.782) * 111320; L = math.hypot(bx - ax, by - ay); ux, uy = (bx - ax) / L, (by - ay) / L
     end = until or L - 10
     for p in D['pools']:
         hit = LineString([(ax, ay), (bx, by)]).intersection(poly(p['ring']).buffer(16))
@@ -71,7 +81,7 @@ def view(m, la, lo, width=56, drop=2.2, start=24, until=None):
     for k in range(n):
         s0, s1 = start + (end - start) * k / n, start + (end - start) * (k + 1) / n
         if s1 - s0 < 8: continue
-        x, y = ax + ux * (s0 + s1) / 2, ay + uy * (s0 + s1) / 2; steps.append(pad('view', *geo(x, y), width, round(s1 - s0, 1), angle=round(math.degrees(math.atan2(-uy, ux)), 1), levelM=round(e - .9 - drop * (k + 1), 2)))
+        x, y = ax + ux * (s0 + s1) / 2, ay + uy * (s0 + s1) / 2; steps.append(pad('view', *geo(x, y), width, round(s1 - s0, 1), angle=round(math.degrees(math.atan2(-uy, ux)), 1), levelM=round(max(e - .9 - drop * (k + 1), 16.75 if 'Lake' in str(low) else -99), 2)))
     return steps, [{'lat': geo(ax + ux * s, ay + uy * s)[0], 'lon': geo(ax + ux * s, ay + uy * s)[1], 'widthM': round(width * .72)} for s in range(14, int(L), 14)]
 
 
@@ -79,10 +89,10 @@ def shore(m, name, width=90):
     """The drive at metre m looking over a near water: the bank between eased down to just over the water, its trees out of the way. → (sites, viewLanes, the point looked at)"""
     from shapely.geometry import Point
     from shapely.ops import nearest_points
-    a, b, e = line('centralpark')[m // 10]; ax, ay = (b + 73.966) * LK, (a - 40.782) * 111320; q = nearest_points(poly(next(p for p in D['pools'] if p['name'] == name)['ring']), Point(ax, ay))[0]; L = math.hypot(q.x - ax, q.y - ay); ux, uy = (q.x - ax) / L, (q.y - ay) / L
+    a, b, e = here(m); ax, ay = (b + 73.966) * LK, (a - 40.782) * 111320; q = nearest_points(poly(next(p for p in D['pools'] if p['name'] == name)['ring']), Point(ax, ay))[0]; L = math.hypot(q.x - ax, q.y - ay); ux, uy = (q.x - ax) / L, (q.y - ay) / L
     w = LEVEL[name]; st = []; s0, s1 = 12.5, L - 1; mid = (s0 + s1) / 2
     for a0, a1, lv in ((s0, mid, max(w + 1.3, (e - .7 + w + 1) / 2)), (mid, s1, w + 1.0)):
-        c = (a0 + a1) / 2; st.append(pad('view', *geo(ax + ux * c, ay + uy * c), width, round(max(4, a1 - a0), 1), angle=round(math.degrees(math.atan2(-uy, ux)), 1), levelM=round(min(e - .5, lv), 2)))
+        c = (a0 + a1) / 2; st.append(pad('view', *geo(ax + ux * c, ay + uy * c), width, round(max(4, a1 - a0), 1), angle=round(math.degrees(math.atan2(-uy, ux)), 1), levelM=round(max(min(e - .5, lv), w + .5), 2)))
     return st, [{'lat': geo(ax + ux * t + uy * o, ay + uy * t - ux * o)[0], 'lon': geo(ax + ux * t + uy * o, ay + uy * t - ux * o)[1], 'widthM': 20} for t in range(14, int(L) + 8, 12) for o in (-28, -10, 10, 28)], geo(ax + ux * (L + 20), ay + uy * (L + 20))
 
 
@@ -99,18 +109,19 @@ def centralpark():
     S['terrainBuild'].update(padM=3500, lakes=True, osmWater=True, minLakeHa=.3, fineM=700, spotHeights=road_spots('centralpark', ((0, END),), 60), riverPools=[[*geo(*poly(p['ring']).representative_point().coords[0]), LEVEL[p['name']]] for p in D['pools'] if p['name'] in LEVEL]); S['terrainBuild'].pop('mapLakes', None); S['farLand'] = None; S.pop('farLand'); S['water'] = {'lakeReachM': 2500, 'mirror': .42}
     S['sound'] = {'note': 'the park’s birds, leaves underfoot, a band at the line, the city’s hum behind the wall', 'base': {'woods': .3, 'open': .25}}
     TOP, HOR = '#2f6cb4', '#f0d6b0'
-    S['timeOfDay'] = 'golden'; S['lighting'] = {'baked': 'golden', 'sun': {'elev': 22, 'az': 232}, 'windowM': 5000, 'shade': [.5, .34], 'tune': {'top': TOP, 'horizon': HOR, 'sun': '#ffd6a0', 'hemiSky': '#eeeae4', 'hemiGround': '#b39f7c', 'hemiI': 1.5, 'sunI': 1.75, 'exposure': 1.2}}
+    S['timeOfDay'] = 'golden'; S['lighting'] = {'baked': 'golden', 'sun': {'elev': 17, 'az': 238}, 'windowM': 5000, 'shade': [.5, .34], 'tune': {'top': TOP, 'horizon': HOR, 'sun': '#ffd6a0', 'hemiSky': '#eeeae4', 'hemiGround': '#b39f7c', 'hemiI': 1.5, 'sunI': 1.75, 'exposure': 1.2}}
     S['effects'] = {'canopyShade': {}, 'grade': {'saturation': 1.12, 'contrast': .08, 'warm': .12, 'lift': .015, 'sun': 1.08, 'sky': 1.0}}
     S['vista'] = {'rock': {'ribs': 0, 'ledges': 0, 'scree': 0, 'cuts': 0}, 'meadow': {'mottle': .5}, 'forest': {'crowns': .9, 'boost': 1.2}, 'haze': {'strength': .2, 'rangeM': 9000, 'falloffM': 600, 'blue': .4}, 'ridgeInk': {'strength': .1, 'thresh': .22, 'startM': 500}, 'clouds': {'count': 12, 'minM': 6000, 'maxM': 15000, 'spanM': 900}}
     S['atmosphere'] = {'fogNearM': 1500, 'fogFarM': 14000, 'airDensity': .00016, 'airFalloff': .0014}
     S['weather'] = {'presets': ['clear', 'clouds'], 'labels': {'clear': 'Golden afternoon', 'clouds': 'High cloud'}}
     S['groundMesh'] = {'fineCells': 32, 'easeM': [10, 24], 'riseM': [7.6, 12]}
+    S['placeReachM'] = {**{a: 450 for a in ('cq_picnica', 'cq_picnicb', 'cq_goal', 'cq_cannon', 'cq_scoreboard', 'cq_piano', 'cq_carta', 'cq_cartb', 'cq_band', 'cq_easel', 'cq_chess', 'cq_wornrockoa', 'cq_wornrockob', 'cq_wornrockoc', 'cq_wornrockod')}, 'cq_ballfield': 600, 'cq_tennis': 600, 'cq_pondbasin': 500, 'cq_cat_bronze': 450, 'cq_wornrockcat': 450, 'cp_boathouse': 600, 'cp_cottage': 500, 'cp_stand': 900, 'cq_bethesda': 900, 'cq_bow': 900, **{a: 800 for a in ('nyc_met', 'cq_metfront', 'cq_metattica', 'cq_metatticb', *('cq_metwall' + c for c in 'abcdefgh'))}}      # (small things in a wood: past this they are a few dots and still a draw each)
     S['verge'] = {'markers': {'units': 'km', 'climbs': []}, 'poles': [], 'posts': [], 'debris': [], 'reachM': 1300}; S['streetFurniture'] = False; S['placeGlow'] = .5; S['placeLodM'] = [260, 1200, 1300]; S['placeTrim'] = False
     # the drive: 13 m from kerb to kerb, two bike lanes on the ridden road, the runners' lane on the inside of the loop
     # where the park's paths meet the drive: openings in the fences, and (the busier ones, clear of the arches and the crowds) a crossing
-    mouths = path_mouths(); CROSS = [677, 1028, 1423, 1723, 1933, 2185, 3019, 4006, 4698, 4959, 5495, 6131, 6706, 7673, 8180, 8570, 8846, 9150]
+    mouths = path_mouths(); CROSS = [round(m * RIDE) for m in (677, 1028, 1423, 1723, 1933, 2185, 3019, 4006, 4698, 4959, 5495, 6131, 6706, 7673, 8180, 8570, 8846, 9150)]
     S['road'] = {'markings': 'fr', 'surface': 'fresh', 'tint': [1.3, 1.3, 1.25], 'zones': [{'fromM': 0, 'toM': END, 'surface': 'fresh', 'tone': 1.2, 'warm': 0, 'edges': False, 'centre': 0}]}
-    S['avenue'] = {'asphalt': '#8d867b', 'walk': '#a9a39a', 'kerb': '#a7a297', 'stone': '#958f85', 'lawn': '#5f7a3a', 'paint': 'park', 'bankM': 4.6, 'chunkM': 600, 'smooth': True, 'leaves': 1, 'leafFrom': 3.6, 'leafTo': 6.6,
+    S['avenue'] = {'asphalt': '#8d867b', 'walk': '#a9a39a', 'kerb': '#a7a297', 'stone': '#958f85', 'lawn': '#435628', 'paint': 'park', 'bankM': 4.6, 'chunkM': 1000, 'smooth': True, 'round': True, 'leaves': 1, 'leafFrom': 3.6, 'leafTo': 6.6,
                    'stretches': [{'fromM': 0, 'toM': END, 'left': 7, 'right': 5.4, 'walkL': .55, 'walkR': .55, 'beyond': 'bank'}], 'crossings': CROSS, 'junctions': []}
     # ---- the city: the map's outlines round the park, the named towers at their real places
     Q = lambda a, b, kind, **o: {'fromM': a, 'toM': b, 'kind': kind, **o}
@@ -142,12 +153,12 @@ def centralpark():
                      row(10, 330, 17, 'left', ('elm0', 'elm1'), 18, scale=.95), row(END - 420, END - 10, 15, 'both', ('elm0', 'sugar0', 'elm1', 'plane0'), 15, scale=.95)]
     # ---- the views the owner asked to open: from the drive to what lies off it
     def lane(label, *ms, w=18):
-        la, lo = at[label]; return [{'lat': round(P0[0] + (la - P0[0]) * t / 12, 6), 'lon': round(P0[1] + (lo - P0[1]) * t / 12, 6), 'widthM': w} for m in ms for P0 in [line('centralpark')[m // 10]] for t in range(1, 13)]
+        la, lo = at[label]; return [{'lat': round(P0[0] + (la - P0[0]) * t / 12, 6), 'lon': round(P0[1] + (lo - P0[1]) * t / 12, 6), 'widthM': w} for m in ms for P0 in [here(m)] for t in range(1, 13)]
     S['viewLanes'] = [*lane('USS Maine Monument', 510, 560, w=13), *lane('Gapstow Bridge', 880, 910, 950, w=22), *lane('Wollman Rink', 1000, w=16), *lane('Friedsam Memorial Carousel', 1150, 1200, w=13), *lane('The Dairy', 1290, w=12), *lane('Naumburg Bandshell', 1700, w=14),
                       *lane('Bethesda Terrace & Fountain', 2030, 2070, w=18), *lane('Loeb Boathouse', 2170, w=14), *lane('Alice in Wonderland', 2270, w=13), *lane("Cleopatra's Needle", 2740, w=13), *lane('The Metropolitan Museum of Art', 2800, 2880, w=20), *lane('Belvedere Castle', 8560, 8640, w=20), *lane('Bow Bridge', 9330, 9420, w=22), *lane('The Dakota', 9250, w=14), *lane('The San Remo', 9120, w=14)]
     S['sites'] = []
     for m, label, w, d in ((890, (40.76672, -73.97535), 80, 1.5), (2045, 'Bethesda Terrace & Fountain', 70, .12), (8330, (40.7838, -73.9650), 70, 1.6), (2120, 'Loeb Boathouse', 40, .5)):
-        st, ln = view(m, *(at[label] if isinstance(label, str) else label), w, d); S['sites'] += st; S['viewLanes'] += ln
+        st, ln = view(m, *(at[label] if isinstance(label, str) else label), w, d, low='Lake' if m in (2045, 2120) else ''); S['sites'] += st; S['viewLanes'] += ln
     RES = 'Jacqueline Kennedy Onassis Reservoir'; SEEN = []
     for m, n in ((3420, RES), (3540, RES), (3740, RES), (3850, RES), (7640, RES), (8060, RES), (5480, 'Harlem Meer'), (2160, 'The Lake'), (9130, 'The Lake'), (9240, 'The Lake'), (9330, 'The Lake'), (9420, 'The Lake'), (6690, 'The Pool')): st, ln, to = shore(m, n); S['sites'] += st; S['viewLanes'] += ln; SEEN.append((m, to))
     # no row tree stands in an opened view
@@ -163,7 +174,7 @@ def centralpark():
     G = lambda la, lo: N(la, lo)[0]
     S['raceDay'] = NY.race(FIN, END, [(0, 170, 1.3, 3, .97, 'Finish'), (170, 330, .7, 2, .9, 'Tavern on the Green'), (500, 600, .6, 2, .88, 'Merchants’ Gate'), (1330, 1400, .45, 2, .85, 'The Mall'), (2300, 2560, .4, 2, .9, 'Cat Hill'), (3570, 3650, .6, 2, .88, 'Engineers’ Gate'), (5620, 5850, .45, 2, .92, 'Harlem Hill'), (END - 420, END - 180, .7, 2, .9, 'West Drive'), (END - 180, END, 1.3, 3, .97, 'Finish straight')],
                            ['NYC ♥', 'CAT HILL', 'HARLEM HILL', 'ONE MORE LAP', 'SPRINT'], 101, start=None)
-    S['raceDay'].update(fromM=0, kmToGo=[], look=LOOK, flammeRouge=False, barriers=[{'fromM': 0, 'toM': 330}, {'fromM': 490, 'toM': 610}, {'fromM': 3560, 'toM': 3660}, {'fromM': END - 430, 'toM': END}], paint=[{'fromM': a, 'toM': b, 'perKm': 20, 'words': .85} for a, b in ((170, 300), (2320, 2600), (5600, 5880))])
+    S['raceDay'].update(fromM=0, kmToGo=[], look=LOOK, flammeRouge=False, barriers=[{'fromM': 0, 'toM': 332}, {'fromM': 490, 'toM': 612}, {'fromM': 3560, 'toM': 3660}, {'fromM': END - 430, 'toM': END}], paint=[{'fromM': a, 'toM': b, 'perKm': 20, 'words': .85} for a, b in ((170, 300), (2320, 2600), (5600, 5880))])
     for c in S['raceDay']['crowd']: c['lat'] = [7.95, 6.35]      # (behind the kerbs, not in the runners' lane; at the barriers as ever)
     S['raceDay']['crowd'].append({'fromM': 330, 'toM': END - 420, 'perM': .045, 'rows': 1, 'flags': .03, 'orange': .05, 'cheer': .6, 'lat': [8.1, 6.5], 'name': 'Along the drive'})      # (here and there someone stands and cheers)
     i = NY.info; S['boards'] = [i(100, 'Park Circuit', '3 laps · 9.8 km'), i(470, 'Columbus Circle'), i(1330, 'The Mall'), i(2290, 'Cat Hill'), i(3560, 'Engineers’ Gate'), i(5560, 'Harlem Hill'), i(9180, 'Strawberry Fields')]
@@ -191,7 +202,8 @@ def centralpark():
     S['life'].update(eagles=1, ravens=3)
     S['finishView'] = {**FINISH_VIEW, 'coastM': 36, 'brakeMps2': 2.8, 'side': 'left', 'lane': .2, 'bearingDeg': 206, 'pushM': -15, 'liftM': 5, 'pitchDeg': 0, 'arcM': 8, 'arcUpM': 4}
     S['preview'] = {'positionM': 820, 'camera': 'chase'}
-    return S
+    from centralpark import dress      # [central park treatment, 24 Dec 2026] sights, chapters, set pieces: tools/centralpark/
+    return dress(S, at)
 
 
 SCENES = {'centralpark': centralpark}

@@ -60,10 +60,25 @@ function duskSky(k) {
 }
 /** The sky's average, as the light things in the air take. */
 export function skyMean() { const h = G.uSky.value.image.data, f = THREE.DataUtils.fromHalfFloat; let r = 0, g = 0, b = 0, w = 0; for (let j = 8; j < 64; j++) for (let i = 0; i < 128; i++) { const q = (j * 128 + i) * 4, k = j; r += f(h[q]) * k; g += f(h[q + 1]) * k; b += f(h[q + 2]) * k; w += k; } G.uSkyAmb.value.setRGB(r / w, g / w, b / w); }
+/** [central park, second round, 24 Dec 2026] A golden hour's sky, a look's own (`amber`: 0–1; 0: the air as it is): amber low towards the sun, peach and rose round the rest of the horizon, a softer blue overhead, the sunlight itself warmer. The light keeps its strength. */
+export const amber = { k: 0 };
+export function amberAt(e, w) {      // (e: 0 the horizon, 1 overhead; w: 0 away from the sun, 1 towards it) → what red, green and blue are multiplied by, and how much of that colour there is        pure
+  const low = Math.exp(-e / .11), mid = Math.exp(-e / .34), g = w * w, warm = [1.30 + .34 * g, .97 - .01 * g, .70 - .36 * g], high = [1.0, .99, .93], c = [0, 1, 2].map((i) => high[i] + (warm[i] - high[i]) * Math.min(1, low + .35 * mid)); return { c, wash: Math.min(1, low * .92 + mid * .30) };
+}
+/** (h, s: another table and sunlight than the ones in use, the sun where SUN has it) */
+export function amberSky(k, h = G.uSky.value.image.data, s = G.uSunCol.value) {
+  const F = THREE.DataUtils.fromHalfFloat, T = THREE.DataUtils.toHalfFloat, W = 128, a0 = Math.atan2(SUN.z, SUN.x);
+  for (let j = 0; j < 64; j++) for (let i = 0; i < W; i++) {
+    const q = (j * W + i) * 4, r = F(h[q]), g = F(h[q + 1]), b = F(h[q + 2]), l = r * .3 + g * .59 + b * .11, { c, wash } = amberAt((j / 63) ** 2, .5 + .5 * Math.cos(((i + .5) / W) * Math.PI * 2 - a0)), n = c[0] * .3 + c[1] * .59 + c[2] * .11;
+    [r, g, b].forEach((v, m) => { const to = (v + (l - v) * wash) * c[m] / n * (1 - .10 * wash); h[q + m] = T(v + (to - v) * k); });
+  }
+  s.setRGB(s.r * (1 + .05 * k), s.g * (1 - .035 * k), s.b * (1 - .20 * k));
+}
 /** The table, the sun's colour and the sky's average, for where the sun is now. */
 export function lightSky() {
   G.uSky.value?.dispose();
   G.uSky.value = skyTable(); G.uSunCol.value.copy(sunColour()); if (G.uNight.value > 0) { const N = G.uNight.value, h = G.uSky.value.image.data, F = THREE.DataUtils.fromHalfFloat, T = THREE.DataUtils.toHalfFloat, W = 128; for (let j = 0; j < 64; j++) for (let i = 0; i < W; i++) { const q = (j * W + i) * 4, l = F(h[q]) * .3 + F(h[q + 1]) * .5 + F(h[q + 2]) * .2, e = 1 - j / 63; h[q] = T((l * .070 + .0045 + .012 * e ** 6) * N); h[q + 1] = T((l * .125 + .0085 + .022 * e ** 6) * N); h[q + 2] = T((l * .27 + .023 + .036 * e ** 6) * N); } G.uSunCol.value.setRGB(.80, 1.0, 1.42).multiplyScalar(N); }
+  if (amber.k > 0 && !(G.uDusk.value > 0) && !(G.uNight.value > 0)) amberSky(amber.k);
   if (G.uDusk.value > 0) duskSky(G.uDusk.value);
   skyMean();
 }
