@@ -8,7 +8,7 @@ GREY, RED = ('#77736c', '#928d84'), ('#7a5f55', '#94776a')
 
 
 def apply(S, api):
-    put = api['put']; P = S['place']; cut = lambda a, b, hi, c=GREY, sd='left', **o: dict(fromM=a, toM=b, side=sd, color=c[0], color2=c[1], maxM=hi, minM=3, footM=7.6, backM=8, bedM=1.25, jointM=4.6, deepM=.8, wet=.35, seed=a % 97) | o
+    put = api['put']; P = S['place']; cut = lambda a, b, hi, c=GREY, sd='left', **o: dict(fromM=a, toM=b, side=sd, color=c[0], color2=c[1], maxM=hi, minM=3, footM=7.6, backM=8, bedM=1.25, jointM=4.6, deepM=.8, wet=.35, seed=a % 97, phone=.45) | o
     S['rockCuts'] = [cut(LOOP + 160, WEST[0] - 14, 6), cut(WEST[1] + 14, 14880, 7), cut(15260, 15890, 8, RED), cut(16310, 16640, 7), cut(16700, 16915, 9), cut(16985, WALL[0] - 30, 9, wet=.6), cut(*WALL, 27, footM=8.6, backM=13, bedM=1.7, jointM=6, deepM=1.15, wet=1, color='#5d5b57', color2='#7d7871'), cut(WALL[1] + 30, 18230, 9, RED, wet=.6), cut(18330, ARCHES - 60, 9), cut(ARCHES + 50, 19480, 10, RED), cut(19560, OBERLIN - 60, 9),
                      cut(21370, EAST[0] - 14, 8, RED), cut(EAST[1] + 14, 22420, 8), cut(23350, 23800, 5, RED)]
     S['weepWall'] = [dict(fromM=WALL[0], toM=WALL[1], side='left', footM=8.6, highM=26, leanM=1.7, everyM=3.6, spray=1.1, seed=7, full=[dict(atM=17522, wideM=6, outM=4.4), dict(atM=17588, wideM=10, outM=6.6), dict(atM=17652, wideM=7, outM=5.2)], bow=dict(sun=[11, 262], atM=17690, lat=0, upM=16, size=120, strength=.5))]

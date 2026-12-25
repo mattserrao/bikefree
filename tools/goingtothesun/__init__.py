@@ -17,5 +17,9 @@ def dress(S, api):
     for l in S['lookouts']:
         for q in S['place']:
             if q.get('side') == l['side'] and q.get('atM') is not None and abs(q['atM'] - l['atM']) < l['lengthM'] / 2 and 3.4 < q['lateralM'] < 3.6 + l['widthM'] and not q['asset'].startswith(('gs_store', 'gs_cottage')): q.pop('y', None); q['roadYM'] = .1
+        for c in S['roadsidePeople']:
+            if c.get('side') == l['side'] and c.get('atM') is not None and abs(c['atM'] - l['atM']) < l['lengthM'] / 2 and c['lat'][0] < 3 + l['widthM']: c['lat'] = [min(c['lat'][0], 6 + l['widthM'] * .2), 2.7 + l['widthM']]; c['roadYM'] = .1
+        if l['style'] == 'gravel': l['color'] = '#8c8374'
+        if l['atM'] < JACKSON: l['benches'] = False
         if l['side'] == 'left': l['side'] = 'inland'      # (the yards' own word for it)
     return S
