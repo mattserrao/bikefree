@@ -17,12 +17,12 @@ IRON, STONE, PALE, WOOD, GILT, GREEN, RED, YEL, WHITE, WARM, SKIN = '#24302b', '
 
 
 # ---------------------------------------------------------------------------------------------------------------- light
-@thing('md_farola', 280, .5, [17, '#ffd498', 1, 4.6])
+@thing('md_farola', 280, .5, [17, '#ffe0b8', .72, 4.6])
 def farola(far):
     m = M(1); s = 10 if not far else 5; m.lathe(0, 0, 0, [(.34, 0), (.34, .3), (.24, .38), (.2, .95), (.26, 1.02), (.12, 1.2), (.085, 3.7), (.17, 3.8), (.06, 3.95)], s, IRON)
     for y in (.38, 1.02, 3.76): m.lathe(0, y, 0, [(.27 if y < 2 else .175, 0), (.28 if y < 2 else .185, .05), (.2 if y < 2 else .1, .09)], s, GILT, .06)
     m.lathe(0, 3.98, 0, [(.12, 0), (.2, .08), (.32, .74)], 6, '#ffecc4', 1); m.lathe(0, 4.7, 0, [(.38, 0), (.34, .08), (.14, .34), (.05, .4), (.05, .56)], 6, IRON); m.ball(0, 5.3, 0, .06, GILT, 5); far or [m.rod((math.cos(a) * .2, 4.06, math.sin(a) * .2), (math.cos(a) * .325, 4.72, math.sin(a) * .325), .016, .016, 3, IRON) for a in np.arange(0, 6.28, 1.047)]; return m
-@thing('md_candelabro', 320, .5, [20, '#ffd8a0', 1.1, 6.4])
+@thing('md_candelabro', 320, .5, [20, '#ffe2bc', .85, 6.4])
 def candelabro(far):
     m = M(2); s = 10 if not far else 5; m.lathe(0, 0, 0, [(.5, 0), (.5, .4), (.36, .5), (.28, 1.3), (.36, 1.4), (.15, 1.65), (.1, 5.2), (.22, 5.35), (.07, 5.6), (.06, 6.5)], s, IRON); [m.lathe(0, y, 0, [(r, 0), (r + .02, .06), (r - .06, .1)], s, GILT, .06) for y, r in ((.5, .38), (1.4, .37), (5.3, .23))]
     for a in np.arange(0, 6.28, math.pi / 2): c, d = math.cos(a), math.sin(a); p = [(0, 5.3, 0), (c * .4, 5.2, d * .4), (c * .8, 5.4, d * .8), (c * .85, 5.75, d * .85)]; [m.rod(u, v, .045, .04, 4, IRON) for u, v in zip(p, p[1:])]; m.lathe(c * .85, 5.72, d * .85, [(.06, 0), (.13, .08)], 6, GILT); m.ball(c * .85, 6.02, d * .85, .23, '#fff0cc', s, 1)
@@ -54,12 +54,12 @@ thing('md_libros', 200, .8, [7, WARM, .75, 1.9])(lambda far: libros(far, 0)); th
 def pabellon(far):      # a café in the garden: iron ribs, tall panes, a band of coloured glass, a fish-scale roof with a lantern
     m = M(5); W, D, H = 13.0, 6.4, 3.9; m.box(0, 0, 0, W, .55, D, '#a9512f'); m.box(0, .55, 0, W + .16, .12, D + .16, PALE); n, k = (9, 4) if not far else (5, 2); F = '#24463a'
     for q in (-1, 1):
-        for i in range(n): x0, x1 = -W / 2 + W * i / n, -W / 2 + W * (i + 1) / n; m.quad((x0, .67, q * D / 2), (x1, .67, q * D / 2), (x1, H - .8, q * D / 2), (x0, H - .8, q * D / 2), WARM, .78, .4, both=True); m.quad((x0, H - .8, q * D / 2), (x1, H - .8, q * D / 2), (x1, H, q * D / 2), (x0, H, q * D / 2), ('#d8623a', '#3f8a7a', '#e9b33a')[i % 3], .6, both=True); m.box(x0, .6, q * D / 2, .13, H - .5, .16, F)
-        for i in range(k): z0, z1 = -D / 2 + D * i / k, -D / 2 + D * (i + 1) / k; m.quad((q * W / 2, .67, z0), (q * W / 2, .67, z1), (q * W / 2, H, z1), (q * W / 2, H, z0), WARM, .7, .4, both=True); m.box(q * W / 2, .6, z0, .16, H - .5, .13, F)
+        for i in range(n): x0, x1 = -W / 2 + W * i / n, -W / 2 + W * (i + 1) / n; m.quad((x0, .67, q * D / 2), (x1, .67, q * D / 2), (x1, H - .8, q * D / 2), (x0, H - .8, q * D / 2), '#eec07c', .46, .4, both=True); m.quad((x0, H - .8, q * D / 2), (x1, H - .8, q * D / 2), (x1, H, q * D / 2), (x0, H, q * D / 2), ('#d8623a', '#3f8a7a', '#e9b33a')[i % 3], .4, both=True); m.box(x0, .6, q * D / 2, .13, H - .5, .16, F)
+        for i in range(k): z0, z1 = -D / 2 + D * i / k, -D / 2 + D * (i + 1) / k; m.quad((q * W / 2, .67, z0), (q * W / 2, .67, z1), (q * W / 2, H, z1), (q * W / 2, H, z0), '#eec07c', .42, .4, both=True); m.box(q * W / 2, .6, z0, .16, H - .5, .13, F)
     m.box(0, H, 0, W + .5, .22, D + .5, F); m.box(0, H + .02, 0, W + .62, .08, D + .62, GILT, glow=.1); T = [(W + .5, D + .5, H + .22), (W - 1.6, D - 1.8, H + 1.5), (W - 3.4, 1.9, H + 2.1), (W - 3.4, 1.9, H + 2.8), (W - 5.2, .3, H + 3.4)]
     for j, ((a, b, y), (c, d, z)) in enumerate(zip(T, T[1:])):
         p = [(-a / 2, y, -b / 2), (a / 2, y, -b / 2), (a / 2, y, b / 2), (-a / 2, y, b / 2)]; q = [(-c / 2, z, -d / 2), (c / 2, z, -d / 2), (c / 2, z, d / 2), (-c / 2, z, d / 2)]; [m.quad(p[(i + 1) % 4], p[i], q[i], q[(i + 1) % 4], ('#5d6f6a', '#6a7c76', '#ffe0a4', '#5d6f6a')[j], .7 if j == 2 else 0, both=True) for i in range(4)]
-    m.box(0, 0, -D / 2 - .1, 2.2, 3.3, .3, F); face(m, -.9, .9, .1, 3.0, -D / 2 - .27, '#ffeec8', .95); m.box(0, 3.15, -D / 2 - .3, 3.4, .62, .12, '#7a1f24', glow=.2); write(m, 'CAFÉ DEL PASEO', 0, 3.27, -D / 2 - .38, .36, '#ffe9b0', .95, 3.1)
+    m.box(0, 0, -D / 2 - .1, 2.2, 3.3, .3, F); face(m, -.9, .9, .1, 3.0, -D / 2 - .27, '#f6d090', .6); m.box(0, 3.15, -D / 2 - .3, 3.4, .62, .12, '#7a1f24', glow=.2); write(m, 'CAFÉ DEL PASEO', 0, 3.27, -D / 2 - .38, .36, '#ffe9b0', .95, 3.1)
     [pot(m, q * 1.6, -D / 2 - .7, .34, .5, far) or leaves(m, q * 1.6, .5, -D / 2 - .7, .5, GREEN, far, 6, 1.5) for q in (-1, 1)]; return m
 @thing('md_flores', 200, .8, [9, '#ffe6b8', .8, 2.3])
 def flores(far):      # a flower stall, buckets on steps

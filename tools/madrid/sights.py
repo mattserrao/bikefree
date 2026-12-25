@@ -20,7 +20,7 @@ def apply(S, api):
     def by(asset, s, lat, k=1.0, turn=0, up=.12): p = M.off(s, lat); put(asset, *p, look(s, 1 if lat > 0 else -1) + turn, M.y(s) + up, s, k)
     drop = CB['areas']; round_ = lambda x, z, r: drop.append({'drop': True, 'pts': [ll(x + math.sin(a) * r, z - math.cos(a) * r) for a in np.arange(0, 6.28, .4)]})
     # ---- Cibeles: the palace looks at the fountain, the fountain down Alcalá and half towards the finish
-    y = float(M.y(150)); put('mm_palacio', *PAL, 303, y + .1, 100, PALK); round_(505, -205, 92); put('mm_cibeles', *CIB, 222, y + .2, 150, CIBK)
+    y = float(M.y(150)); put('mm_palacio', *PAL, 268, y + .1, 100, PALK); round_(505, -205, 92); put('mm_cibeles', *CIB, 222, y + .2, 150, CIBK)
     put('mm_neptuno', *NEP, 262, float(M.y(4193)) + .2, 4193, 1.1); put('mm_colon', *COL, 196, float(M.y(900)) + .15, 900, .8); round_(*COL, 30)
     by('mm_biblioteca', 690, 38, .92); round_(*M.off(690, 60), 72)
     by('mm_museo', 5600, 46, .92); round_(*M.off(5600, 70), 110); round_(*M.off(5520, 70), 60); round_(*M.off(5680, 70), 60)
@@ -32,7 +32,7 @@ def apply(S, api):
         if 'asset' in q: q.pop('asset')
     # ---- water that moves
     ring = lambda n, r, to, high, thick=.16, **o: {'n': n, 'r': r, 'to': to, 'high': high, 'thick': thick, **o}; la = lambda p: dict(zip(('lat', 'lon'), ll(*p)))
-    S['fountainJets'] = [{**la(CIB), 'yM': round(y + .75, 2), 'rings': [ring(40, 15.4, 11.2, 3.0), ring(22, 9.9, 6.6, 4.4), ring(4, 7.0, 7.0, 6.2, .3, turn=45)], 'color': '#ffd08a', 'show': {'fromM': 5820, 'toM': 170, 'high': 2.5}},
+    S['fountainJets'] = [{**la(CIB), 'yM': round(y + .75, 2), 'rings': [ring(40, 15.4, 11.2, 3.0), ring(20, 9.9, 7.4, 2.6), ring(4, 8.4, 8.4, 5.0, .3, turn=45)], 'color': '#ffd08a', 'show': {'fromM': 5820, 'toM': 170, 'high': 2.5}},
                          {**la(NEP), 'yM': round(float(M.y(4193)) + .7, 2), 'rings': [ring(26, 11.2, 7.2, 2.8), ring(3, 5.0, 5.0, 5.0, .26, turn=20)], 'color': '#ffdca0'}, {**la(GLO), 'yM': round(float(M.y(4950)) + .6, 2), 'rings': [ring(28, 8.6, 5.0, 3.4)], 'color': '#ffdca0'},
                          {**la(COL), 'yM': round(float(M.y(900)) + .8, 2), 'rings': [ring(4, 6.6, 6.6, 3.6, .2, turn=45)], 'color': '#ffdca0'}]
     # ---- the signs. Roofs of the Gran Vía's rows: letters over the front; blades on the walls; the theatres' boards over their doors

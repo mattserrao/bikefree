@@ -11,9 +11,11 @@ import london.kit as L
 from london.kit import LITW, M, P, face, flood, keep, lx, pane, pinnacle, pyramid, rgb, turn
 from paris.champs_kit import archface, archring, fig, flagcloth, light
 for d in (L.ASSETS, L.REACH, L.FOOT, L.GLOW): d.clear()
-W0, W1, W2, SH = '#e2d7bf', '#d3c6aa', '#bbac8e', '#968870'; LEAD, GILT, IRON, GLASS, BRICK, BRICK2, GRAN = '#59636b', '#d9a83e', '#22282b', '#2c3a42', '#a4573d', '#8c4632', '#9c968c'; GOLD = '#ffd9a0'
+W0, W1, W2, SH = '#dacdb2', '#cabc9e', '#b0a183', '#8c7e66'; LEAD, GILT, IRON, GLASS, BRICK, BRICK2, GRAN = '#59636b', '#d9a83e', '#22282b', '#2c3a42', '#a4573d', '#8c4632', '#9c968c'; GOLD = '#ffd9a0'
 
 
+_light = light
+def light(m, f, *a, **o): _light(m, lambda x, y, z: f(x, y, z) * .5, *a, **o)      # (floodlight, not a lamp: by day it is hardly there)
 def ring(m, r, y, seg, col, h=.4, w=.5): m.lathe(0, y, 0, [(r, 0), (r + w * .2, h * .3), (r + w * .2, h), (r - w, h), (r - w, 0)], seg, col)
 def arcade(m, x0, x1, y, h, n, z, far, col=W1, glow=.5, deep=SH, w=.62):      # n round-headed windows in frames, on a wall that looks along −z
     s = (x1 - x0) / n
@@ -40,9 +42,13 @@ def palacio(far):
         arcade(m, -w / 2 + .6, w / 2 - .6, 18.6, 3.0, n * 2, 0, far, glow=.45); lx(m, -w / 2, w / 2, h - 1.0, h, -.8, 0, W1); rail(m, -w / 2, w / 2, h, -.4, far)
         for i in range(n + 1): x = -w / 2 + w * i / n; lx(m, x - .38, x + .38, 0, h, -.55, 0, W1); pinnacle(m, x, h, -.3, .8, 4.6, W1)
         pyramid(m, 0, h, 6.5, w - 1, 10, 3.4, w - 9, 1, LEAD)
+        for q in (-1, 1, 0):      # its two ends and its back
+            wd, off = (12, w / 2) if q else (w, 0)
+            def plain(): u = max(3, round(wd / 5)); arcade(m, -wd / 2 + 1, wd / 2 - 1, 1.6, 5.0, u, 0, far); arcade(m, -wd / 2 + 1, wd / 2 - 1, 8.8, 7.6, u, 0, far, glow=.5); arcade(m, -wd / 2 + .8, wd / 2 - .8, 18.6, 3.0, u * 2, 0, far, glow=.4); lx(m, -wd / 2, wd / 2, 7.3, 7.9, -.5, 0, W1); lx(m, -wd / 2, wd / 2, 17.2, 17.8, -.4, 0, W1); lx(m, -wd / 2, wd / 2, h - 1, h, -.6, 0, W1); rail(m, -wd / 2, wd / 2, h, -.3, far); [pinnacle(m, -wd / 2 + wd * i / u, h, -.2, .8, 4.2, W1) for i in range(u + 1)]
+            face(m, wd, 90 if q < 0 else -90 if q > 0 else 180, q * w / 2, 6 if q else 12, plain)
     H = 24.5; k = len(m.V); wing(34, H + 3, 5, 0)
     # the great doors under a deep porch
-    for x in (-6.8, 0, 6.8): lx(m, x - 2.7, x + 2.7, -.5, 9.6, -1.7, 0, W1); pane(m, x, 0, 3.8, 8.4, -1.75, '#ffe0a4', .8, arch=1); far or [lx(m, x + q * 1.0 - .07, x + q * 1.0 + .07, 0, 6.6, -1.84, -1.74, '#5a3f26') for q in (-1, 0, 1)]; lx(m, x - 3.0, x + 3.0, 9.6, 10.2, -2.0, 0, W0)
+    for x in (-6.8, 0, 6.8): lx(m, x - 2.7, x + 2.7, -.5, 9.6, -1.7, 0, W1); pane(m, x, 0, 3.8, 8.4, -1.75, '#ffd48e', .55, arch=1); far or [lx(m, x + q * 1.0 - .07, x + q * 1.0 + .07, 0, 6.6, -1.84, -1.74, '#5a3f26') for q in (-1, 0, 1)]; lx(m, x - 3.0, x + 3.0, 9.6, 10.2, -2.0, 0, W0)
     for q in (-1, 1):
         k = len(m.V); wing(33, H, 6, 1); turn(m, k, q * 33, q * 30.6, 0, 9.4)
         for x, z, h, r in ((q * 17.2, .8, 38, 3.7), (q * 45.4, 19.4, 33, 3.9)): m.lathe(x, -2, z, [(r * 1.12, 0), (r * 1.12, 3.2), (r, 3.4), (r, h - 7), (r * 1.1, h - 6.8), (r * 1.1, h - 6.2)], 8 if not far else 6, W0); turret(m, x, h - 8.2, z, r * .94, 6.4, far, cap=7.0)
@@ -72,13 +78,13 @@ def cibeles(far):      # the basin, a round pool in a stone kerb with a second o
     m = M(2); s = 48 if not far else 22; ring(m, 14.6, -.6, s, W2, 1.35, .9); ring(m, 14.0, .5, s, W1, .28, .5); m.lathe(0, .35, 0, [(14.0, 0, '#3b7f8c'), (9.5, .01, '#58a7ae'), (6.4, .02, '#a8dcd2')], s, W0, .5, .9); ring(m, 8.8, -.2, s // 2 * 2, W2, 1.1, .6); m.lathe(0, .72, 0, [(8.3, 0, '#6fb9bb'), (5.6, .02, '#f0e6b8')], s, W0, .6, .8)
     R = np.random.default_rng(4); n = len(m.V)
     for i in range(26 if not far else 12): a = R.uniform(0, 6.28); r = R.uniform(1.2, 4.6); m.ball(math.cos(a) * r * .85, .5 + (4.8 - r) * .2, math.sin(a) * r * 1.25 - .8, R.uniform(.9, 1.7), (W2, SH, W1)[i % 3], 6, sy=.62)
-    lx(m, -2.3, 2.3, .6, 2.1, -6.6, 4.4, W2); lx(m, -2.1, 2.1, 2.1, 2.4, -6.4, 4.2, W1); Y = 2.4
+    lx(m, -3.4, 3.4, .6, 2.9, -8.8, 5.4, W2); lx(m, -3.1, 3.1, 2.9, 3.3, -8.5, 5.1, W1); Y = 3.3
     k = len(m.V); lx(m, -1.5, 1.5, .8, 1.15, -1.6, 2.6, W0); lx(m, -1.6, 1.6, 1.15, 2.5, 2.2, 2.6, W0); [lx(m, q * 1.5 - .12, q * 1.5 + .12, 1.1, 2.1, -.6, 2.6, W0) for q in (-1, 1)]
     for q in (-1, 1): m.lathe(q * 1.75, 1.15, 1.2, [(1.15, -.1), (1.28, -.1), (1.28, .1), (1.15, .1), (1.15, -.1)], 14 if not far else 8, W0, axis=(q, 0, 0)); [m.rod((q * 1.75, 1.15, 1.2), (q * 1.75, 1.15 + math.sin(a) * 1.15, 1.2 + math.cos(a) * 1.15), .08, .06, 4, W0) for a in np.arange(0, 6.28, .785)]; m.ball(q * 1.86, 1.15, 1.2, .28, W1, 6)
     lx(m, -.95, .95, 1.1, 2.0, .3, 1.9, W1); lx(m, -.95, .95, 2.0, 3.9, 1.7, 2.0, W0)      # the throne
     m.lathe(0, 1.9, .9, [(.95, 0), (.85, .5), (.62, 1.0), (.5, 1.4), (.66, 2.1), (.6, 2.45), (.2, 2.75)], 10 if not far else 6, W0); m.lathe(0, 1.1, -.2, [(.8, 0), (.62, .7), (.72, 1.05)], 9 if not far else 6, W0); m.ball(0, 4.95, .85, .42, W0, 8 if not far else 5, sy=1.15); m.lathe(0, 5.2, .85, [(.44, 0), (.42, .3), (.5, .34), (.5, .62), (.36, .62)], 8, GILT, .3)
     m.rod((-.6, 4.1, .8), (-1.15, 3.2, .1), .18, .13, 5, W0); m.rod((-1.15, 3.2, .1), (-1.25, 3.5, -.9), .13, .1, 5, W0); m.rod((-1.25, 2.4, -.95), (-1.25, 6.1, -.75), .06, .05, 5, GILT); m.ball(-1.25, 6.15, -.75, .16, GILT, 5, .4); m.rod((.6, 4.1, .8), (1.1, 3.1, .0), .18, .12, 5, W0); m.rod((1.1, 3.1, .0), (.9, 3.0, -.8), .12, .1, 5, W0)
-    lion_(m, -1.05, -4.0, far, 1.0, 4); lion_(m, 1.05, -4.0, far, 1.0, -4); [m.rod((q * 1.05, 1.7, -3.2), (q * .9, 1.4, -.9), .05, .05, 4, GILT) for q in (-1, 1)]; turn(m, k, 0, 0, Y - .2, 0)
+    lion_(m, -1.05, -4.0, far, 1.0, 4); lion_(m, 1.05, -4.0, far, 1.0, -4); [m.rod((q * 1.05, 1.7, -3.2), (q * .9, 1.4, -.9), .05, .05, 4, GILT) for q in (-1, 1)]; turn(m, k, 0, 0, Y - .2, 0, (1.5, 1.5, 1.5))
     light(m, lambda x, y, z: .36 - .012 * y, n, warm='#ffca7e', tint=.25, high=9); light(m, lambda x, y, z: .2, 0, tint=.2, high=9)
     for i in range(16 if not far else 8): a = i / (16 if not far else 8) * 6.283; m.ball(math.cos(a) * 9.4, .5, math.sin(a) * 9.4, .16, '#fff0c8', 4, 1)
     return m
@@ -114,8 +120,11 @@ def museo(far):      # brick and granite: a porch of six columns with a carved a
         pyramid(m, (x0 + x1) / 2, 15.4, 9, x1 - x0, 18, 3.6, x1 - x0 - 6, 2, '#8d6a58')
     wing(-58, -13, 9); wing(13, 58, 9)
     lx(m, -13, 13, -1.5, 18, 0, 20, PL_); [col_(m, x, 1.2, -4.2, 1.0, 13.2, far, W1) for x in (-10.5, -6.3, -2.1, 2.1, 6.3, 10.5)]; lx(m, -12.4, 12.4, -1.5, 1.2, -5.8, 0, GRAN); [lx(m, -12.9, 12.9, -1.5, .9 - i * .3, -6.2 - i * .4, -5.8, GRAN) for i in range(4)]; lx(m, -12.2, 12.2, 14.4, 16.4, -5.4, 0, PL_); lx(m, -12.7, 12.7, 16.4, 17.0, -5.9, 0, W1); lx(m, -10, 10, 17.0, 21.4, -4.6, 6, PL_); lx(m, -10.6, 10.6, 21.4, 22.1, -5.2, 6.5, W1)
-    [pane(m, x, 1.4, 2.6, 7.4, -.06, '#ffe0a4', .8, arch=1) for x in (-8.4, -4.2, 0, 4.2, 8.4)]; [far or fig(m, x, 17.6, -4.9, 3.2, W0, ((-.2, .4, -.1), (.2, .2, -.1)), 0, (0, 1, 0), 5) for x in np.linspace(-8.4, 8.4, 11)]
+    [pane(m, x, 1.4, 2.6, 7.4, -.06, '#ffd48e', .55, arch=1) for x in (-8.4, -4.2, 0, 4.2, 8.4)]; [far or fig(m, x, 17.6, -4.9, 3.2, W0, ((-.2, .4, -.1), (.2, .2, -.1)), 0, (0, 1, 0), 5) for x in np.linspace(-8.4, 8.4, 11)]
     for q in (-1, 1): lx(m, q * 58, q * 76, -1.5, 18.5, -4, 22, BRICK); X = q * 67; lx(m, X - 9.3, X + 9.3, -1.5, 1.8, -4.4, -4, GRAN); lx(m, X - 9.4, X + 9.4, 17.4, 18.9, -4.9, 22.4, PL_); [col_(m, X + x, 1.8, -5.0, .62, 14.8, far, W1) for x in (-6.6, -2.4, 2.4, 6.6)]; lx(m, X - 8, X + 8, 16.4, 17.4, -5.9, -4, PL_); [pane(m, X + x, 2.4, 2.2, 6.2, -4.06, LITW, .6, arch=1) for x in (-4.5, 0, 4.5)]; [pane(m, X + x, 10.6, 1.8, 3.6, -4.06, LITW, .45) for x in (-4.5, 0, 4.5)]; m.lathe(X, 18.9, 9, [(7, 0), (7, 1.6), (6.2, 1.8), (5.4, 4.2), (3.2, 6.0), (.3, 6.8)], 16 if not far else 8, '#8d6a58')
+    for q in (-1, 1):      # the pavilions' outer walls
+        def outer(): arcade(m, -12, 12, 2.4, 6.0, 5, 0, far, PL_, .6); arcade(m, -12, 12, 10.6, 3.8, 5, 0, far, PL_, .45); lx(m, -13, 13, 8.8, 9.5, -.4, 0, PL_); lx(m, -13, 13, -1.5, 1.8, -.35, 0, GRAN); lx(m, -13, 13, 17.4, 18.9, -.5, 0, PL_); [lx(m, x - .5, x + .5, 1.8, 17.4, -.3, 0, PL_) for x in np.linspace(-12.4, 12.4, 6)]
+        face(m, 26, 90 if q < 0 else -90, q * 76, 9, outer)
     light(m, lambda x, y, z: .28 - .004 * y, warm='#ffbe78', tint=.28, high=22); return m
 
 
@@ -123,7 +132,7 @@ def biblioteca(far):      # the library: a wide stair between seated figures, a 
     m = M(6); lx(m, -48, 48, -1.5, 19, 0, 22, W0); lx(m, -48, 48, -1.5, 5.4, -.7, 0, W2); lx(m, -48, 48, 5.4, 6.0, -1.0, 0, W1); lx(m, -48.4, 48.4, 18, 19.6, -1.1, 0, W1); rail(m, -48, -16, 19.6, -.6, far); rail(m, 16, 48, 19.6, -.6, far)
     for a, b in ((-47, -17), (17, 47)): arcade(m, a, b, 1.2, 3.6, 8, -.7, far, glow=.55); arcade(m, a, b, 7.4, 5.0, 8, 0, far, glow=.6); arcade(m, a, b, 13.8, 2.9, 8, 0, far, glow=.42)
     lx(m, -16, 16, -1.5, 6.2, -7, 0, W1); [lx(m, -13 , 13, -1.5, 5.4 - i * .6, -8 - i * .9, -7, W2) for i in range(9)]; [col_(m, x, 6.2, -5.4, .85, 10.8, far) for x in np.linspace(-14, 14, 8)]; lx(m, -15.6, 15.6, 17, 19.6, -6.6, 0, W1); m.add([(-16.4, 19.6, -6.8), (16.4, 19.6, -6.8), (0, 25.4, -6.8)], [(0, 0, -1)] * 3, rgb(W0), [1, 0, 2]); [m.quad((q * 16.8, 19.5, -7.4), (0, 25.9, -7.4), (0, 25.9, 2), (q * 16.8, 19.5, 2), W1, both=True) for q in (-1, 1)]
-    [pane(m, x, 6.6, 2.6, 8.2, -.06, '#ffe0a4', .8, arch=1) for x in (-9, -3, 3, 9)]; [far or fig(m, x, 19.9, -7.1, 1.5 + 3.0 * (1 - abs(x) / 13), W1, ((-.2, .4, -.1), (.2, .3, -.1)), 0, (0, 1, 0), 5) for x in np.linspace(-11, 11, 11)]
+    [pane(m, x, 6.6, 2.6, 8.2, -.06, '#ffd48e', .55, arch=1) for x in (-9, -3, 3, 9)]; [far or fig(m, x, 19.9, -7.1, 1.5 + 3.0 * (1 - abs(x) / 13), W1, ((-.2, .4, -.1), (.2, .3, -.1)), 0, (0, 1, 0), 5) for x in np.linspace(-11, 11, 11)]
     for q in (-1, 1): lx(m, q * 14.4 - 1.3, q * 14.4 + 1.3, -1.5, 2.6, -15.4, -11.4, W1); fig(m, q * 14.4, 2.6, -13.2, 4.2, W0, ((-.22, .2, -.2), (.24, .1, -.25)), 0, (0, 1, 0), 8 if not far else 5)
     light(m, lambda x, y, z: .28 - .004 * y, warm='#ffc27e', tint=.26, high=24); return m
 
@@ -196,7 +205,7 @@ def invernadero(far):      # a glasshouse in the botanic garden, lit from inside
         a, b = A[i], A[i + 1]; f = lambda t: (1.2 + math.sin(t) * 6.4, -math.cos(t) * 5.0); (y0, z0), (y1, z1) = f(a), f(b); m.quad((16, y0, z0), (-16, y0, z0), (-16, y1, z1), (16, y1, z1), '#e9d79c' if i % 2 else '#b9cf96', .5, .4, both=True)
         if not far: [m.rod((x, y0, z0), (x, y1, z1), .09, .09, 4, '#e8efe6') for x in np.linspace(-16, 16, 9)]; m.rod((-16, y0, z0), (16, y0, z0), .06, .06, 4, '#e8efe6')
         for q in (-1, 1): m.add([(q * 16, y0, z0), (q * 16, y1, z1), (q * 16, 1.2, 0)], [(q, 0, 0)] * 3, rgb('#f0d998'), [0, 1, 2, 0, 2, 1], .55)
-    lx(m, -2.2, 2.2, 0, 5.4, -6.8, -4, '#e8efe6'); pane(m, 0, .2, 2.8, 4.6, -6.86, '#ffe0a4', .8, arch=1); R = np.random.default_rng(3); [m.ball(R.uniform(-14, 14), 1.2 + R.uniform(.8, 3.2), R.uniform(-2.6, 2.6), R.uniform(.8, 1.5), '#4f7a3a', 5, .1) for _ in range(12 if not far else 5)]; return m
+    lx(m, -2.2, 2.2, 0, 5.4, -6.8, -4, '#e8efe6'); pane(m, 0, .2, 2.8, 4.6, -6.86, '#ffd48e', .55, arch=1); R = np.random.default_rng(3); [m.ball(R.uniform(-14, 14), 1.2 + R.uniform(.8, 3.2), R.uniform(-2.6, 2.6), R.uniform(.8, 1.5), '#4f7a3a', 5, .1) for _ in range(12 if not far else 5)]; return m
 
 
 def main():

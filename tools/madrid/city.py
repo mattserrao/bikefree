@@ -15,7 +15,7 @@ ROWS = [
     (3500, 3728, 14.5, ['mdbanco', 'mdrosa', 'mdladrillo', 'mdhotel', 'mdmiradores'], PAINT),                # Alcalá, down: the long orange house is five now
     (3778, 4150, 11.0, ['mdladrillo', 'mdpalacete', 'mdrosa', 'mdbalcones', 'mdgaleria', 'mdcastizo'], PAINT),
     (4244, 4846, 13.0, OLD, OCHRE),                                                                           # the writers' quarter: iron balconies, green shutters
-    (5784, 6046, 30, ['mdritz', 'mdpalacete', 'mdrosa', 'mdmiradores', 'mdladrillo'], PAINT),               # the white hotel, then painted flats
+    (5784, 6078, 30, ['mdritz', 'mdpalacete', 'mdrosa', 'mdmiradores', 'mdladrillo', 'mdloggia'], PAINT),               # the white hotel, then painted flats
 ]
 
 
@@ -30,5 +30,5 @@ def apply(S, api):
     def strip(a, b, l0, l1):      # everything between two distances from the road goes off the map
         s = a
         while s < b: e = min(b, s + 40); drop.append({'drop': True, 'pts': [M.spot(s, l0), M.spot(e, l0), M.spot(e, l1), M.spot(s, l1)]}); s = e
-    strip(3500, 3730, 8, 60); strip(3770, 3920, 8, 40); strip(600, 780, 8, 40)
+    strip(3500, 3730, 8, 60); strip(3770, 3920, 8, 40); strip(600, 780, 8, 40); strip(5850, 6087, 26, 170); drop.append({'drop': True, 'pts': [M.ll(x, z)[:2] for x, z in ((535, -75), (610, -75), (610, 40), (535, 40))]})
     for b in S['boards']: b['front'] = True

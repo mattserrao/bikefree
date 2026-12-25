@@ -138,15 +138,123 @@
   }
  ],
  "castillo": [
-  {"name": "Cerro Castillo", "fromM": 1540, "toM": 1960, "lat": -46.04841, "lon": -72.06759, "topM": 930, "maxDeg": 20, "backM": 5, "clearM": 110, "wideDeg": 5, "easeM": 95},
-  {"name": "Cerro Castillo", "fromM": 3020, "toM": 3440, "lat": -46.04841, "lon": -72.06759, "topM": 930, "maxDeg": 42, "backM": 5, "clearM": 110, "wideDeg": 5, "easeM": 95},
-  {"name": "Cerro Castillo", "fromM": 4860, "toM": 5280, "lat": -46.04841, "lon": -72.06759, "topM": 930, "maxDeg": 37, "backM": 5, "clearM": 110, "wideDeg": 5, "easeM": 95},
-  {"name": "Cerro Castillo", "fromM": 6400, "toM": 6660, "lat": -46.04841, "lon": -72.06759, "topM": 930, "maxDeg": 64, "backM": 5, "clearM": 110, "wideDeg": 5, "easeM": 90},
-  {"name": "Cerro Castillo", "fromM": 9190, "toM": 9460, "lat": -46.04841, "lon": -72.06759, "topM": 930, "maxDeg": 57, "backM": 5, "clearM": 110, "wideDeg": 5, "easeM": 90},
-  {"name": "Down over the hairpins", "fromM": 10450, "toM": 10660, "lat": -46.118484, "lon": -72.05837, "topM": -40, "maxDeg": 50, "backM": 4, "clearM": 110, "wideDeg": 3, "easeM": 80},
-  {"name": "Cerro Castillo", "fromM": 12440, "toM": 12860, "lat": -46.04841, "lon": -72.06759, "topM": 930, "maxDeg": 24, "backM": 3, "clearM": 110, "wideDeg": 3, "easeM": 95},
-  {"name": "Cerro Castillo", "fromM": 13180, "toM": 13700, "lat": -46.04841, "lon": -72.06759, "topM": 930, "maxDeg": 14, "backM": 3, "clearM": 110, "wideDeg": 3, "easeM": 110},
-  {"name": "Cerro Castillo", "fromM": 14060, "toM": 14860, "lat": -46.04841, "lon": -72.06759, "topM": 930, "maxDeg": 52, "backM": 5, "clearM": 110, "wideDeg": 5, "easeM": 95}
+  {
+   "name": "Cerro Castillo",
+   "fromM": 1540,
+   "toM": 1960,
+   "lat": -46.04841,
+   "lon": -72.06759,
+   "topM": 930,
+   "maxDeg": 20,
+   "backM": 5,
+   "clearM": 110,
+   "wideDeg": 5,
+   "easeM": 95
+  },
+  {
+   "name": "Cerro Castillo",
+   "fromM": 3020,
+   "toM": 3440,
+   "lat": -46.04841,
+   "lon": -72.06759,
+   "topM": 930,
+   "maxDeg": 42,
+   "backM": 5,
+   "clearM": 110,
+   "wideDeg": 5,
+   "easeM": 95
+  },
+  {
+   "name": "Cerro Castillo",
+   "fromM": 4860,
+   "toM": 5280,
+   "lat": -46.04841,
+   "lon": -72.06759,
+   "topM": 930,
+   "maxDeg": 37,
+   "backM": 5,
+   "clearM": 110,
+   "wideDeg": 5,
+   "easeM": 95
+  },
+  {
+   "name": "Cerro Castillo",
+   "fromM": 6400,
+   "toM": 6660,
+   "lat": -46.04841,
+   "lon": -72.06759,
+   "topM": 930,
+   "maxDeg": 64,
+   "backM": 5,
+   "clearM": 110,
+   "wideDeg": 5,
+   "easeM": 90
+  },
+  {
+   "name": "Cerro Castillo",
+   "fromM": 9190,
+   "toM": 9460,
+   "lat": -46.04841,
+   "lon": -72.06759,
+   "topM": 930,
+   "maxDeg": 57,
+   "backM": 5,
+   "clearM": 110,
+   "wideDeg": 5,
+   "easeM": 90
+  },
+  {
+   "name": "Down over the hairpins",
+   "fromM": 10450,
+   "toM": 10660,
+   "lat": -46.118484,
+   "lon": -72.05837,
+   "topM": -40,
+   "maxDeg": 50,
+   "backM": 4,
+   "clearM": 110,
+   "wideDeg": 3,
+   "easeM": 80
+  },
+  {
+   "name": "Cerro Castillo",
+   "fromM": 12440,
+   "toM": 12860,
+   "lat": -46.04841,
+   "lon": -72.06759,
+   "topM": 930,
+   "maxDeg": 24,
+   "backM": 3,
+   "clearM": 110,
+   "wideDeg": 3,
+   "easeM": 95
+  },
+  {
+   "name": "Cerro Castillo",
+   "fromM": 13180,
+   "toM": 13700,
+   "lat": -46.04841,
+   "lon": -72.06759,
+   "topM": 930,
+   "maxDeg": 14,
+   "backM": 3,
+   "clearM": 110,
+   "wideDeg": 3,
+   "easeM": 110
+  },
+  {
+   "name": "Cerro Castillo",
+   "fromM": 14060,
+   "toM": 14860,
+   "lat": -46.04841,
+   "lon": -72.06759,
+   "topM": 930,
+   "maxDeg": 52,
+   "backM": 5,
+   "clearM": 110,
+   "wideDeg": 5,
+   "easeM": 95
+  }
  ],
  "centralpark": [
   {
@@ -164,13 +272,85 @@
   }
  ],
  "chalten": [
-  {"name": "First light on Fitz Roy", "fromM": 1500, "toM": 2250, "lat": -49.299, "lon": -72.9725, "topM": 4200, "maxDeg": 17, "backM": 1, "wideDeg": -15, "easeM": 170},
-  {"name": "Lago Viedma", "fromM": 3380, "toM": 3960, "lat": -49.44039, "lon": -72.70320, "topM": 0, "maxDeg": 30, "backM": 3, "wideDeg": 4, "easeM": 130},
-  {"name": "The lagoon", "fromM": 12640, "toM": 12990, "lat": -49.39346, "lon": -72.78581, "topM": 40, "maxDeg": 22, "backM": 3, "wideDeg": 4, "easeM": 100},
-  {"name": "Río de las Vueltas, far below", "fromM": 17380, "toM": 17900, "lat": -49.36075, "lon": -72.83153, "topM": 60, "maxDeg": 24, "backM": 3, "wideDeg": 5, "easeM": 120, "riseM": 1.6},
-  {"name": "Río de las Vueltas, far below", "fromM": 19500, "toM": 20020, "lat": -49.34761, "lon": -72.85383, "topM": 60, "maxDeg": 24, "backM": 3, "wideDeg": 5, "easeM": 120, "riseM": 1.6},
-  {"name": "Up to the heads of the wall", "fromM": 20300, "toM": 22860, "upDeg": 7, "backM": 2.5, "easeM": 420},
-  {"name": "Up to the heads of the wall, in the village", "fromM": 22860, "toM": 23075, "upDeg": 11, "backM": 2, "easeM": 40, "outM": 20}
+  {
+   "name": "First light on Fitz Roy",
+   "fromM": 1500,
+   "toM": 2250,
+   "lat": -49.299,
+   "lon": -72.9725,
+   "topM": 4200,
+   "maxDeg": 17,
+   "backM": 1,
+   "wideDeg": -15,
+   "easeM": 170
+  },
+  {
+   "name": "Lago Viedma",
+   "fromM": 3380,
+   "toM": 3960,
+   "lat": -49.44039,
+   "lon": -72.7032,
+   "topM": 0,
+   "maxDeg": 30,
+   "backM": 3,
+   "wideDeg": 4,
+   "easeM": 130
+  },
+  {
+   "name": "The lagoon",
+   "fromM": 12640,
+   "toM": 12990,
+   "lat": -49.39346,
+   "lon": -72.78581,
+   "topM": 40,
+   "maxDeg": 22,
+   "backM": 3,
+   "wideDeg": 4,
+   "easeM": 100
+  },
+  {
+   "name": "Río de las Vueltas, far below",
+   "fromM": 17380,
+   "toM": 17900,
+   "lat": -49.36075,
+   "lon": -72.83153,
+   "topM": 60,
+   "maxDeg": 24,
+   "backM": 3,
+   "wideDeg": 5,
+   "easeM": 120,
+   "riseM": 1.6
+  },
+  {
+   "name": "Río de las Vueltas, far below",
+   "fromM": 19500,
+   "toM": 20020,
+   "lat": -49.34761,
+   "lon": -72.85383,
+   "topM": 60,
+   "maxDeg": 24,
+   "backM": 3,
+   "wideDeg": 5,
+   "easeM": 120,
+   "riseM": 1.6
+  },
+  {
+   "name": "Up to the heads of the wall",
+   "fromM": 20300,
+   "toM": 22860,
+   "upDeg": 7,
+   "backM": 2.5,
+   "easeM": 420
+  },
+  {
+   "name": "Up to the heads of the wall, in the village",
+   "fromM": 22860,
+   "toM": 23075,
+   "upDeg": 11,
+   "backM": 2,
+   "easeM": 40,
+   "outM": 20
+  }
  ],
  "chapmans": [
   {
@@ -655,7 +835,85 @@
    "liftM": 4.2
   }
  ],
- "athens": [{"name": "The dig at Pikermi", "fromM": 22600, "toM": 22668, "lat": 37.9981682, "lon": 23.9309134, "topM": 3, "maxDeg": 26, "backM": 2, "easeM": 45}, {"name": "The soldiers' mound", "fromM": 4540, "toM": 4700, "lat": 38.1187601, "lon": 23.9782207, "topM": 11, "maxDeg": 30, "backM": 3, "easeM": 50}, {"name": "The sea", "fromM": 13940, "toM": 14420, "lat": 38.0475599, "lon": 23.9983019, "topM": 4, "maxDeg": 34, "backM": 3, "easeM": 80}, {"name": "Lycabettus", "fromM": 39870, "toM": 40085, "lat": 37.98195, "lon": 23.7431, "topM": 138, "maxDeg": 46, "backM": 4, "easeM": 60}, {"name": "The chapel hill", "fromM": 37120, "toM": 37320, "lat": 37.98195, "lon": 23.7431, "topM": 138, "maxDeg": 14, "backM": 2, "easeM": 55}, {"name": "The Acropolis", "fromM": 40420, "toM": 41180, "lat": 37.97245, "lon": 23.7296, "topM": 200, "maxDeg": 14, "backM": 3, "easeM": 90}, {"name": "The guards", "fromM": 41360, "toM": 41440, "lat": 37.9743277, "lon": 23.7404567, "topM": 3, "maxDeg": 22, "backM": 1, "easeM": 30}],
+ "athens": [
+  {
+   "name": "The dig at Pikermi",
+   "fromM": 22600,
+   "toM": 22668,
+   "lat": 37.9981682,
+   "lon": 23.9309134,
+   "topM": 3,
+   "maxDeg": 26,
+   "backM": 2,
+   "easeM": 45
+  },
+  {
+   "name": "The soldiers' mound",
+   "fromM": 4540,
+   "toM": 4700,
+   "lat": 38.1187601,
+   "lon": 23.9782207,
+   "topM": 11,
+   "maxDeg": 30,
+   "backM": 3,
+   "easeM": 50
+  },
+  {
+   "name": "The sea",
+   "fromM": 13940,
+   "toM": 14420,
+   "lat": 38.0475599,
+   "lon": 23.9983019,
+   "topM": 4,
+   "maxDeg": 34,
+   "backM": 3,
+   "easeM": 80
+  },
+  {
+   "name": "Lycabettus",
+   "fromM": 39870,
+   "toM": 40085,
+   "lat": 37.98195,
+   "lon": 23.7431,
+   "topM": 138,
+   "maxDeg": 46,
+   "backM": 4,
+   "easeM": 60
+  },
+  {
+   "name": "The chapel hill",
+   "fromM": 37120,
+   "toM": 37320,
+   "lat": 37.98195,
+   "lon": 23.7431,
+   "topM": 138,
+   "maxDeg": 14,
+   "backM": 2,
+   "easeM": 55
+  },
+  {
+   "name": "The Acropolis",
+   "fromM": 40420,
+   "toM": 41180,
+   "lat": 37.97245,
+   "lon": 23.7296,
+   "topM": 200,
+   "maxDeg": 14,
+   "backM": 3,
+   "easeM": 90
+  },
+  {
+   "name": "The guards",
+   "fromM": 41360,
+   "toM": 41440,
+   "lat": 37.9743277,
+   "lon": 23.7404567,
+   "topM": 3,
+   "maxDeg": 22,
+   "backM": 1,
+   "easeM": 30
+  }
+ ],
  "hanoi": [
   {
    "name": "Turtle Tower",
@@ -941,20 +1199,188 @@
   }
  ],
  "linncove": [
-  {"name":"Grandfather Mountain","fromM":160,"toM":460,"lat":36.1055,"lon":-81.818,"topM":1900,"maxDeg":16,"backM":9,"wideDeg":-18,"clearM":1500,"easeM":90},
-  {"name":"The bear in the apple tree","fromM":5130,"toM":5232,"lat":36.152408,"lon":-81.68613,"topM":5,"maxDeg":38,"backM":2,"clearM":0,"wideDeg":-24,"easeM":26},
-  {"name":"The manor at Moses Cone","fromM":5440,"toM":5730,"lat":36.150402,"lon":-81.692263,"topM":24,"maxDeg":26,"backM":5,"clearM":300,"wideDeg":-16,"easeM":70},
-  {"name":"The hill farm","fromM":6640,"toM":6765,"lat":36.14755,"lon":-81.701136,"topM":10,"maxDeg":24,"backM":4,"clearM":0,"wideDeg":-8,"easeM":45},
-  {"name":"A chapel in the beeches","fromM":7600,"toM":7690,"lat":36.144781,"lon":-81.709374,"topM":14,"maxDeg":26,"backM":3,"clearM":0,"wideDeg":-6,"easeM":36},
-  {"name":"The mill at Sims Pond","fromM":8545,"toM":8640,"lat":36.143026,"lon":-81.718588,"topM":10,"maxDeg":34,"backM":4,"clearM":0,"wideDeg":-10,"easeM":38},
-  {"name":"The dog in the red canoe","fromM":10290,"toM":10425,"lat":36.138411,"lon":-81.735212,"topM":3,"maxDeg":42,"backM":2,"riseM":2.6,"clearM":0,"wideDeg":-6,"easeM":42},
-  {"name":"Grandfather Mountain over Price Lake","fromM":10470,"toM":10780,"lat":36.100304,"lon":-81.797685,"topM":1920,"maxDeg":30,"backM":7,"clearM":1800,"wideDeg":-8,"easeM":90},
-  {"name":"A cascade in the hemlocks","fromM":12335,"toM":12405,"lat":36.131593,"lon":-81.754077,"topM":10,"maxDeg":30,"backM":3,"clearM":0,"wideDeg":-6,"easeM":30},
-  {"name":"The string band by the cabin","fromM":13430,"toM":13530,"lat":36.129888,"lon":-81.766035,"topM":3,"maxDeg":30,"backM":2,"clearM":0,"wideDeg":-28,"easeM":32},
-  {"name":"The fire tower","fromM":18090,"toM":18205,"lat":36.103621,"lon":-81.781925,"topM":30,"maxDeg":24,"backM":7,"clearM":0,"easeM":45},
-  {"name":"Linn Cove Viaduct","fromM":19340,"toM":19800,"lat":36.0949,"lon":-81.8118,"topM":1332,"maxDeg":36,"backM":12,"wideDeg":-43,"clearM":260,"easeM":90},
-  {"name":"Linn Cove Viaduct","fromM":21196,"toM":21590,"lat":36.0949,"lon":-81.8118,"topM":1420,"maxDeg":66,"backM":13,"wideDeg":-33,"clearM":420,"easeM":80},
-  {"name":"Linn Cove Viaduct","fromM":22660,"toM":22905,"lat":36.0944,"lon":-81.8127,"topM":1332,"maxDeg":30,"backM":6,"riseM":7,"clearM":0,"easeM":80}
+  {
+   "name": "Grandfather Mountain",
+   "fromM": 160,
+   "toM": 460,
+   "lat": 36.1055,
+   "lon": -81.818,
+   "topM": 1900,
+   "maxDeg": 16,
+   "backM": 9,
+   "wideDeg": -18,
+   "clearM": 1500,
+   "easeM": 90
+  },
+  {
+   "name": "The bear in the apple tree",
+   "fromM": 5130,
+   "toM": 5232,
+   "lat": 36.152408,
+   "lon": -81.68613,
+   "topM": 5,
+   "maxDeg": 38,
+   "backM": 2,
+   "clearM": 0,
+   "wideDeg": -24,
+   "easeM": 26
+  },
+  {
+   "name": "The manor at Moses Cone",
+   "fromM": 5440,
+   "toM": 5730,
+   "lat": 36.150402,
+   "lon": -81.692263,
+   "topM": 24,
+   "maxDeg": 26,
+   "backM": 5,
+   "clearM": 300,
+   "wideDeg": -16,
+   "easeM": 70
+  },
+  {
+   "name": "The hill farm",
+   "fromM": 6640,
+   "toM": 6765,
+   "lat": 36.14755,
+   "lon": -81.701136,
+   "topM": 10,
+   "maxDeg": 24,
+   "backM": 4,
+   "clearM": 0,
+   "wideDeg": -8,
+   "easeM": 45
+  },
+  {
+   "name": "A chapel in the beeches",
+   "fromM": 7600,
+   "toM": 7690,
+   "lat": 36.144781,
+   "lon": -81.709374,
+   "topM": 14,
+   "maxDeg": 26,
+   "backM": 3,
+   "clearM": 0,
+   "wideDeg": -6,
+   "easeM": 36
+  },
+  {
+   "name": "The mill at Sims Pond",
+   "fromM": 8545,
+   "toM": 8640,
+   "lat": 36.143026,
+   "lon": -81.718588,
+   "topM": 10,
+   "maxDeg": 34,
+   "backM": 4,
+   "clearM": 0,
+   "wideDeg": -10,
+   "easeM": 38
+  },
+  {
+   "name": "The dog in the red canoe",
+   "fromM": 10290,
+   "toM": 10425,
+   "lat": 36.138411,
+   "lon": -81.735212,
+   "topM": 3,
+   "maxDeg": 42,
+   "backM": 2,
+   "riseM": 2.6,
+   "clearM": 0,
+   "wideDeg": -6,
+   "easeM": 42
+  },
+  {
+   "name": "Grandfather Mountain over Price Lake",
+   "fromM": 10470,
+   "toM": 10780,
+   "lat": 36.100304,
+   "lon": -81.797685,
+   "topM": 1920,
+   "maxDeg": 30,
+   "backM": 7,
+   "clearM": 1800,
+   "wideDeg": -8,
+   "easeM": 90
+  },
+  {
+   "name": "A cascade in the hemlocks",
+   "fromM": 12335,
+   "toM": 12405,
+   "lat": 36.131593,
+   "lon": -81.754077,
+   "topM": 10,
+   "maxDeg": 30,
+   "backM": 3,
+   "clearM": 0,
+   "wideDeg": -6,
+   "easeM": 30
+  },
+  {
+   "name": "The string band by the cabin",
+   "fromM": 13430,
+   "toM": 13530,
+   "lat": 36.129888,
+   "lon": -81.766035,
+   "topM": 3,
+   "maxDeg": 30,
+   "backM": 2,
+   "clearM": 0,
+   "wideDeg": -28,
+   "easeM": 32
+  },
+  {
+   "name": "The fire tower",
+   "fromM": 18090,
+   "toM": 18205,
+   "lat": 36.103621,
+   "lon": -81.781925,
+   "topM": 30,
+   "maxDeg": 24,
+   "backM": 7,
+   "clearM": 0,
+   "easeM": 45
+  },
+  {
+   "name": "Linn Cove Viaduct",
+   "fromM": 19340,
+   "toM": 19800,
+   "lat": 36.0949,
+   "lon": -81.8118,
+   "topM": 1332,
+   "maxDeg": 36,
+   "backM": 12,
+   "wideDeg": -43,
+   "clearM": 260,
+   "easeM": 90
+  },
+  {
+   "name": "Linn Cove Viaduct",
+   "fromM": 21196,
+   "toM": 21590,
+   "lat": 36.0949,
+   "lon": -81.8118,
+   "topM": 1420,
+   "maxDeg": 66,
+   "backM": 13,
+   "wideDeg": -33,
+   "clearM": 420,
+   "easeM": 80
+  },
+  {
+   "name": "Linn Cove Viaduct",
+   "fromM": 22660,
+   "toM": 22905,
+   "lat": 36.0944,
+   "lon": -81.8127,
+   "topM": 1332,
+   "maxDeg": 30,
+   "backM": 6,
+   "riseM": 7,
+   "clearM": 0,
+   "easeM": 80
+  }
  ],
  "lofoten": [
   {
@@ -1075,6 +1501,19 @@
  ],
  "madrid": [
   {
+   "name": "The palace of Cibeles, far",
+   "fromM": 1330,
+   "toM": 1480,
+   "lat": 40.4189203,
+   "lon": -3.6923421,
+   "topM": 70,
+   "maxDeg": 12,
+   "backM": 6,
+   "clearM": 110,
+   "wideDeg": 5,
+   "easeM": 60
+  },
+  {
    "name": "The Alcala gate",
    "fromM": 3520,
    "toM": 3700,
@@ -1086,6 +1525,19 @@
    "clearM": 110,
    "wideDeg": 5,
    "easeM": 54
+  },
+  {
+   "name": "The palace of Cibeles",
+   "fromM": 5840,
+   "toM": 6040,
+   "lat": 40.4189203,
+   "lon": -3.6923421,
+   "topM": 70,
+   "maxDeg": 12,
+   "backM": 6,
+   "clearM": 110,
+   "wideDeg": 5,
+   "easeM": 60
   }
  ],
  "meteora": [
@@ -1186,10 +1638,58 @@
   }
  ],
  "paine": [
-  {"name":"The Towers and the Horns, first seen whole","fromM":11520,"toM":12060,"lat":-50.9665,"lon":-73.006,"topM":2100,"maxDeg":26,"backM":4,"clearM":130,"wideDeg":3,"easeM":110},
-  {"name":"The Towers and the Horns over Lake Nordenskjöld","fromM":19260,"toM":19760,"lat":-50.9665,"lon":-73.006,"topM":2100,"maxDeg":42,"backM":5,"clearM":130,"wideDeg":5,"easeM":95},
-  {"name":"The Horns at their nearest","fromM":21240,"toM":21740,"lat":-50.9665,"lon":-73.006,"topM":2100,"maxDeg":42,"backM":5,"clearM":130,"wideDeg":5,"easeM":95},
-  {"name":"The inn on Lake Pehoé","fromM":27090,"toM":27290,"lat":-51.06232,"lon":-72.99136,"topM":10,"maxDeg":7,"backM":3,"clearM":110,"wideDeg":2,"easeM":60}
+  {
+   "name": "The Towers and the Horns, first seen whole",
+   "fromM": 11520,
+   "toM": 12060,
+   "lat": -50.9665,
+   "lon": -73.006,
+   "topM": 2100,
+   "maxDeg": 26,
+   "backM": 4,
+   "clearM": 130,
+   "wideDeg": 3,
+   "easeM": 110
+  },
+  {
+   "name": "The Towers and the Horns over Lake Nordenskjöld",
+   "fromM": 19260,
+   "toM": 19760,
+   "lat": -50.9665,
+   "lon": -73.006,
+   "topM": 2100,
+   "maxDeg": 42,
+   "backM": 5,
+   "clearM": 130,
+   "wideDeg": 5,
+   "easeM": 95
+  },
+  {
+   "name": "The Horns at their nearest",
+   "fromM": 21240,
+   "toM": 21740,
+   "lat": -50.9665,
+   "lon": -73.006,
+   "topM": 2100,
+   "maxDeg": 42,
+   "backM": 5,
+   "clearM": 130,
+   "wideDeg": 5,
+   "easeM": 95
+  },
+  {
+   "name": "The inn on Lake Pehoé",
+   "fromM": 27090,
+   "toM": 27290,
+   "lat": -51.06232,
+   "lon": -72.99136,
+   "topM": 10,
+   "maxDeg": 7,
+   "backM": 3,
+   "clearM": 110,
+   "wideDeg": 2,
+   "easeM": 60
+  }
  ],
  "paris": [
   {
@@ -1498,78 +1998,78 @@
   }
  ],
  "sydney": [
-   {
-    "name": "The Opera House and the bridge, from the Point",
-    "fromM": 2320,
-    "toM": 2470,
-    "lat": -33.8567806,
-    "lon": 151.2152775,
-    "topM": 66,
-    "maxDeg": 40,
-    "backM": 4,
-    "wideDeg": 5,
-    "easeM": 60
-   },
-   {
-    "name": "The cathedral",
-    "fromM": 4010,
-    "toM": 4190,
-    "lat": -33.8721681,
-    "lon": 151.213259,
-    "topM": 92,
-    "maxDeg": 34,
-    "backM": 3,
-    "wideDeg": 5,
-    "easeM": 42
-   },
-   {
-    "name": "Town Hall",
-    "fromM": 4720,
-    "toM": 4870,
-    "lat": -33.8732361,
-    "lon": 151.2067848,
-    "topM": 64,
-    "maxDeg": 18,
-    "backM": 2,
-    "wideDeg": 3,
-    "easeM": 46
-   },
-   {
-    "name": "The Opera House, from the bridge",
-    "fromM": 7020,
-    "toM": 7210,
-    "lat": -33.8567806,
-    "lon": 151.2152775,
-    "topM": 66,
-    "maxDeg": 46,
-    "backM": 4,
-    "wideDeg": 5,
-    "easeM": 70
-   },
-   {
-    "name": "The Opera House",
-    "fromM": 12380,
-    "toM": 12520,
-    "lat": -33.8567806,
-    "lon": 151.2152775,
-    "topM": 66,
-    "maxDeg": 45,
-    "backM": 4,
-    "wideDeg": 5,
-    "easeM": 42
-   },
-   {
-    "name": "Fireworks over the cove",
-    "fromM": 13450,
-    "toM": 13640,
-    "lat": -33.8545708,
-    "lon": 151.2124865,
-    "topM": 150,
-    "maxDeg": 30,
-    "backM": 0,
-    "wideDeg": 6,
-    "easeM": 60
-   }
+  {
+   "name": "The Opera House and the bridge, from the Point",
+   "fromM": 2320,
+   "toM": 2470,
+   "lat": -33.8567806,
+   "lon": 151.2152775,
+   "topM": 66,
+   "maxDeg": 40,
+   "backM": 4,
+   "wideDeg": 5,
+   "easeM": 60
+  },
+  {
+   "name": "The cathedral",
+   "fromM": 4010,
+   "toM": 4190,
+   "lat": -33.8721681,
+   "lon": 151.213259,
+   "topM": 92,
+   "maxDeg": 34,
+   "backM": 3,
+   "wideDeg": 5,
+   "easeM": 42
+  },
+  {
+   "name": "Town Hall",
+   "fromM": 4720,
+   "toM": 4870,
+   "lat": -33.8732361,
+   "lon": 151.2067848,
+   "topM": 64,
+   "maxDeg": 18,
+   "backM": 2,
+   "wideDeg": 3,
+   "easeM": 46
+  },
+  {
+   "name": "The Opera House, from the bridge",
+   "fromM": 7020,
+   "toM": 7210,
+   "lat": -33.8567806,
+   "lon": 151.2152775,
+   "topM": 66,
+   "maxDeg": 46,
+   "backM": 4,
+   "wideDeg": 5,
+   "easeM": 70
+  },
+  {
+   "name": "The Opera House",
+   "fromM": 12380,
+   "toM": 12520,
+   "lat": -33.8567806,
+   "lon": 151.2152775,
+   "topM": 66,
+   "maxDeg": 45,
+   "backM": 4,
+   "wideDeg": 5,
+   "easeM": 42
+  },
+  {
+   "name": "Fireworks over the cove",
+   "fromM": 13450,
+   "toM": 13640,
+   "lat": -33.8545708,
+   "lon": 151.2124865,
+   "topM": 150,
+   "maxDeg": 30,
+   "backM": 0,
+   "wideDeg": 6,
+   "easeM": 60
+  }
  ],
  "tourmalet": [
   {
@@ -1754,11 +2254,69 @@
   }
  ],
  "ventoux": [
-  {"name": "The summit tower", "fromM": 19740, "toM": 20160, "lat": 44.17394, "lon": 5.27848, "topM": 70, "maxDeg": 27, "backM": 5, "clearM": 110, "wideDeg": 5, "easeM": 90},
-  {"name": "Wild boar in the glade", "fromM": 11574, "toM": 11630, "lat": 44.134126, "lon": 5.29654, "topM": 1, "maxDeg": 22, "backM": 0, "wideDeg": -8, "easeM": 20, "outM": 14},
-  {"name": "First sight of the tower", "fromM": 18290, "toM": 18560, "lat": 44.17394, "lon": 5.27848, "topM": 40, "maxDeg": 14, "backM": 0, "wideDeg": -14, "easeM": 70},
-  {"name": "The tower out of the cloud", "fromM": 20560, "toM": 20720, "lat": 44.17394, "lon": 5.27848, "topM": 84, "maxDeg": 12, "backM": 3, "wideDeg": 7, "easeM": 45},
-  {"name": "Under the tower", "fromM": 21122, "toM": 21196, "lat": 44.17394, "lon": 5.27848, "topM": 84, "maxDeg": 20, "backM": 3, "wideDeg": 27, "easeM": 24, "outM": 28}
+  {
+   "name": "The summit tower",
+   "fromM": 19740,
+   "toM": 20160,
+   "lat": 44.17394,
+   "lon": 5.27848,
+   "topM": 70,
+   "maxDeg": 27,
+   "backM": 5,
+   "clearM": 110,
+   "wideDeg": 5,
+   "easeM": 90
+  },
+  {
+   "name": "Wild boar in the glade",
+   "fromM": 11574,
+   "toM": 11630,
+   "lat": 44.134126,
+   "lon": 5.29654,
+   "topM": 1,
+   "maxDeg": 22,
+   "backM": 0,
+   "wideDeg": -8,
+   "easeM": 20,
+   "outM": 14
+  },
+  {
+   "name": "First sight of the tower",
+   "fromM": 18290,
+   "toM": 18560,
+   "lat": 44.17394,
+   "lon": 5.27848,
+   "topM": 40,
+   "maxDeg": 14,
+   "backM": 0,
+   "wideDeg": -14,
+   "easeM": 70
+  },
+  {
+   "name": "The tower out of the cloud",
+   "fromM": 20560,
+   "toM": 20720,
+   "lat": 44.17394,
+   "lon": 5.27848,
+   "topM": 84,
+   "maxDeg": 12,
+   "backM": 3,
+   "wideDeg": 7,
+   "easeM": 45
+  },
+  {
+   "name": "Under the tower",
+   "fromM": 21122,
+   "toM": 21196,
+   "lat": 44.17394,
+   "lon": 5.27848,
+   "topM": 84,
+   "maxDeg": 20,
+   "backM": 3,
+   "wideDeg": 27,
+   "easeM": 24,
+   "outM": 28
+  }
  ],
  "letras": [
   {
@@ -1878,11 +2436,77 @@
   }
  ],
  "tokyo": [
-  {"name": "The clock gate at the finish", "fromM": 7310, "toM": 7425, "lat": 35.674277, "lon": 139.768223, "topM": 60, "maxDeg": 8, "backM": 4, "wideDeg": 8, "easeM": 36},
-  {"name": "The dancers' square", "fromM": 1838, "toM": 1872, "lat": 35.685306, "lon": 139.763035, "topM": 12, "maxDeg": 30, "backM": 1, "wideDeg": 6, "easeM": 26},
-  {"name": "The pagoda", "fromM": 1960, "toM": 2052, "lat": 35.687212, "lon": 139.763803, "topM": 62, "maxDeg": 30, "backM": 2, "wideDeg": 6, "easeM": 34},
-  {"name": "The red-brick station", "fromM": 1196, "toM": 1292, "lat": 35.681237, "lon": 139.765975, "topM": 40, "maxDeg": 34, "backM": 1, "wideDeg": 4, "easeM": 34},
-  {"name": "The white keep and the double bridge", "fromM": 5765, "toM": 5902, "lat": 35.677676, "lon": 139.755821, "topM": 74, "maxDeg": 11, "backM": 2, "wideDeg": 8, "easeM": 40},
-  {"name": "The red tower down the avenue", "fromM": 4180, "toM": 4300, "lat": 35.65858, "lon": 139.74543, "topM": 680, "maxDeg": 16, "backM": 0, "wideDeg": -8, "easeM": 44}
+  {
+   "name": "The clock gate at the finish",
+   "fromM": 7310,
+   "toM": 7425,
+   "lat": 35.674277,
+   "lon": 139.768223,
+   "topM": 60,
+   "maxDeg": 8,
+   "backM": 4,
+   "wideDeg": 8,
+   "easeM": 36
+  },
+  {
+   "name": "The dancers' square",
+   "fromM": 1838,
+   "toM": 1872,
+   "lat": 35.685306,
+   "lon": 139.763035,
+   "topM": 12,
+   "maxDeg": 30,
+   "backM": 1,
+   "wideDeg": 6,
+   "easeM": 26
+  },
+  {
+   "name": "The pagoda",
+   "fromM": 1960,
+   "toM": 2052,
+   "lat": 35.687212,
+   "lon": 139.763803,
+   "topM": 62,
+   "maxDeg": 30,
+   "backM": 2,
+   "wideDeg": 6,
+   "easeM": 34
+  },
+  {
+   "name": "The red-brick station",
+   "fromM": 1196,
+   "toM": 1292,
+   "lat": 35.681237,
+   "lon": 139.765975,
+   "topM": 40,
+   "maxDeg": 34,
+   "backM": 1,
+   "wideDeg": 4,
+   "easeM": 34
+  },
+  {
+   "name": "The white keep and the double bridge",
+   "fromM": 5765,
+   "toM": 5902,
+   "lat": 35.677676,
+   "lon": 139.755821,
+   "topM": 74,
+   "maxDeg": 11,
+   "backM": 2,
+   "wideDeg": 8,
+   "easeM": 40
+  },
+  {
+   "name": "The red tower down the avenue",
+   "fromM": 4180,
+   "toM": 4300,
+   "lat": 35.65858,
+   "lon": 139.74543,
+   "topM": 680,
+   "maxDeg": 16,
+   "backM": 0,
+   "wideDeg": -8,
+   "easeM": 44
+  }
  ]
 }
