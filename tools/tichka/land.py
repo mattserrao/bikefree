@@ -1,5 +1,5 @@
 """The open land: how the mountains are cut, what is taken off the old scene, rock, fields, groves, herds, walls and the mule track."""
-import math
+import json, math, os
 import numpy as np
 from tichka.ground import ground_at
 from tichka.places import BENCHES, ROCK, STEPS
@@ -12,6 +12,8 @@ def apply(S, api):
     # the real shape of the ridges and valleys, but no ribs drawn on them: those were the combed plaster on every hillside
     S['relief'] = {'amount': 0, 'drama': .3, 'sharpen': .75, 'gullyM': 420, 'depth': .2, 'clearM': [45, 260]}
     S['place'][:] = [p for p in S['place'] if p['asset'] not in GONE and not (p['asset'] == 'ma_mosque' and p['atM'] < 1000)]
+    for q in S['vegetation']['zones']['bands']: q['mix'] = {'genevrier': 1} if q.get('maxM', 9e9) > 1500 else {'genevrier': .74, 'olivo': .16, 'noyer': .10}      # (blossom and walnuts where people planted them, not all over the hills)
+    S['places'].update(none=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'none.json'))), lanes=False)
     flat = lambda m, sd: any(a - 8 < m < b + 8 and s == sd for a, b, s, *_ in BENCHES)
     # ---- rock: long tilted beds where the road is cut in, the same rock breaking out of the slopes above, loose blocks at its foot
     TONES = (('#8c6555', '#a87f64'), ('#7d5f58', '#a08068'), ('#96705a', '#b48f70'))

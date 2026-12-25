@@ -262,9 +262,9 @@ for k, (h, L) in enumerate(((.85, 4.0), (1.5, 4.0), (2.3, 4.0))): thing(('mur', 
 
 @thing('orge', 260, 0)
 def barley(far):      # a bed of young barley, 4 by 5 m, in rows
-    m = M(125); R = np.random.default_rng(3); m.quad((-2, .03, -2.5), (-2, .03, 2.5), (2, .03, 2.5), (2, .03, -2.5), '#5f7a34')
+    m = M(125); R = np.random.default_rng(3); m.quad((-2, .03, -2.5), (-2, .03, 2.5), (2, .03, 2.5), (2, .03, -2.5), '#5a6a36')
     for z in np.arange(-2.3, 2.4, N(far, .42, 1.2)):
-        for x in np.arange(-1.9, 2, N(far, .5, 1.3)): h = R.uniform(.34, .5); a = R.uniform(0, 3.1); w = N(far, .30, .7); u, v = math.cos(a) * w, math.sin(a) * w; m.quad((x - u, 0, z - v), (x + u, 0, z + v), (x + u * .8, h, z + v * .8), (x - u * .8, h, z - v * .8), tint('#7f9c3e', R.uniform(.8, 1.15)), both=True)
+        for x in np.arange(-1.9, 2, N(far, .5, 1.3)): h = R.uniform(.34, .5); a = R.uniform(0, 3.1); w = N(far, .30, .7); u, v = math.cos(a) * w, math.sin(a) * w; m.quad((x - u, 0, z - v), (x + u, 0, z + v), (x + u * .8, h, z + v * .8), (x - u * .8, h, z - v * .8), tint('#738a3e', R.uniform(.8, 1.15)), both=True)
     return m
 
 

@@ -1,6 +1,7 @@
 """Where people live and trade beside the road: hamlets, shops, tea, pots, fossils, rugs, and the villages that stand in steps on the slopes across the valley."""
 import math
 from tichka.ground import ground_at
+from tichka.places import DOUARS, GREEN
 WIDE = (8.6, 7.0, 10.0, 7.8, 10.8, 7.4, 9.2, 6.4); SHOP = (8.0, 7.4, 8.8, 9.6, 7.6, 6.8, 8.2)
 
 
@@ -18,20 +19,16 @@ def apply(S, api):
 
     def tea(m, sd, lat): it('the', m, sd, lat); it('assis', m, sd, lat, rot=180)
 
-    def douar(m, sd, lat, n, seed, up=0):      # a village in steps on the far slope: houses along the contour, row above row, all looking to the valley
-        k = 0
-        for r in range(6):
-            x = -(n / 2) * 11 + r * 6 + R.uniform(-4, 4)
-            while x < (n / 2) * 11 - r * 7 and k < n * 4:
-                l = lat + r * 11.5 + R.uniform(-1.5, 1.5); X, Y = W.pos(m, sg(sd) * l); h = math.radians(W.head(m)); X += math.sin(h) * x; Y += math.cos(h) * x
-                near, _, _, _ = W.near(*W.ll(X, Y)); q = [ground_at(X + a, Y + b) for a, b in ((-5, 0), (5, 0), (0, -5), (0, 5))]
-                if near > 26 and max(q) - min(q) < 6.4:
-                    la, lo = W.ll(X, Y); a = (3, 0, 5, 2, 7, 1, 6, 4)[(k * 3 + seed) % 8]; g = math.atan2(q[3] - q[2], q[1] - q[0]); yaw = math.degrees(math.atan2(*reversed((math.cos(g), math.sin(g))))) if False else None
-                    dx, dy = q[1] - q[0], q[3] - q[2]; L = math.hypot(dx, dy) or 1; ux, uy = -dx / L, -dy / L      # (its front goes the way the slope falls)
-                    if max(q) - min(q) < 1: ux, uy = -math.cos(h) * sg(sd), math.sin(h) * sg(sd)
-                    it(f'dar{a}', m, sd, lat, ll=[round(float(la), 7), round(float(lo), 7)], yaw=round(math.degrees(math.atan2(-ux, uy)) + R.uniform(-9, 9), 1), foot=False, up=.3); k += 1
-                x += R.uniform(9.5, 13.5)
-        return k
+    def douar(cx, cy, n, seed):
+        """a village in steps on a slope: house by house along the contour, row above row, every front the way the hill falls; no two houses nearer than 9 m, none by the road"""
+        g = lambda x, y, d=14: ((ground_at(x + d, y) - ground_at(x - d, y)) / (2 * d), (ground_at(x, y + d) - ground_at(x, y - d)) / (2 * d)); gx, gy = g(cx, cy, 30); L = math.hypot(gx, gy) or 1; ux, uy = gx / L, gy / L; done = []      # (u: up the slope)
+        for r in (0, 1, -1, 2, -2, 3, -3, 4):
+            for q in (0, 1, -1, 2, -2, 3, -3, 4, -4):
+                if len(done) >= n: break
+                a, b = q * 10.6 + (r % 2) * 5 + R.uniform(-1.3, 1.3), r * 11.4 + R.uniform(-1, 1); x, y = cx - uy * a + ux * b, cy + ux * a + uy * b; la, lo = W.ll(x, y); near = float(W.near(la, lo)[0]); h = [ground_at(x + p, y + o) for p, o in ((-4.5, 0), (4.5, 0), (0, -4.5), (0, 4.5))]
+                if near < 27 or max(h) - min(h) > 5.4 or any(math.hypot(x - p, y - o) < 9 for p, o in done): continue
+                sx, sy = g(x, y); k = math.hypot(sx, sy); fx, fy = (-sx / k, -sy / k) if k > .04 else (-ux, -uy); done.append((x, y)); it(f'dar{(3, 0, 5, 2, 7, 1, 6, 4)[(len(done) * 3 + seed) % 8]}', float(W.near(la, lo)[1]), 'left', 50, ll=[round(float(la), 7), round(float(lo), 7)], yaw=round(math.degrees(math.atan2(-fx, fy)) + R.uniform(-8, 8), 1), foot=False, up=round((max(h) - min(h)) * .22, 2))
+        return len(done)
 
     # ---- Zerkten: the street goes on as a market outside the last houses
     line(212, 'left', ('h1', 'h5', '3', 'h2', '7')); it('stall3', 268, 'left', 7.6) if False else None; folk(250, 'left', 8.2, 6, 20); it('mule0', 296, 'left', 7.8, rot=70); it('potrow', 224, 'left', 8.4)
@@ -73,6 +70,6 @@ def apply(S, api):
     line(25564, 'left', ('h3', 'h0', '2', 'h2', 'h4', '6')); [it('banc', 25568 + 3.3 * k, 'left', 7.5) for k in range(3)]; [it('ligne', 25604 + 8 * k, 'right', 10.5) for k in range(2)]; [it('potrow', 25660 + 4.3 * k, 'right', 9.4) for k in range(4)]; folk(25620, 'left', 8.2, 8, 48)
     [it('ligne', 26268 + 8.2 * k, 'left', 9) for k in range(6)]; line(26316, 'left', ('1',)); folk(26290, 'left', 7.8, 2, 10)
     line(27406, 'left', ('h3', '0', 'h5')); line(27410, 'right', ('h4', '4', '1', '5')); [it('banc', 27411 + 3.3 * k, 'left', 7.6) for k in range(4)]; tea(27440, 'left', 8); folk(27430, 'left', 8.2, 5, 22); folk(27450, 'right', 8.6, 4, 25); it('mule0', 27500, 'right', 10, rot=60)
-    # ---- villages in steps across the valley, and on the slope over Imouzzer
-    for m, sd, lat, n, seed in ((1700, 'left', 118, 8, 1), (3050, 'left', 150, 9, 2), (4420, 'left', 150, 8, 3), (6050, 'left', 150, 9, 4), (8250, 'left', 105, 9, 5), (9330, 'left', 115, 8, 6), (10960, 'left', 135, 9, 7), (12900, 'left', 95, 7, 0), (14650, 'left', 105, 8, 3), (17420, 'left', 105, 8, 2), (20060, 'right', 92, 8, 4), (22330, 'left', 60, 0, 1), (27150, 'left', 62, 7, 5), (28650, 'right', 62, 6, 6)):
-        if n: print(f'  village across from km {m / 1000}: {douar(m, sd, lat, n, seed)} houses')
+    # ---- villages in steps on the slopes the road looks at, green terraces beside them
+    for k, (x, y, n, km) in enumerate(DOUARS): print(f'  village seen from km {km}: {douar(x, y, n, k)} houses')
+    S['vineTerraces'] = {'spots': [[*(round(float(v), 6) for v in W.ll(x, y)), r] for x, y, r in GREEN], 'topM': 1760, 'stepM': 2.5, 'leaf': '#66743a', 'leaf2': '#8a8748', 'wall': '#a98766', 'soil': '#9c7852'}
