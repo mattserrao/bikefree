@@ -6,7 +6,7 @@ import numpy as np
 from . import forest, places, ridge, village
 from .way import WAY, points, ridden
 
-PARTS = (places, forest, village, ridge)
+PARTS = (places, village, forest, ridge)
 
 
 def dress(S, put, R):

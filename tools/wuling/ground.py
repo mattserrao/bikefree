@@ -1,0 +1,65 @@
+#!/usr/bin/env python3
+"""[wuling treatment, 24 Dec 2026] The land shaped by hand, in the baked ground: banks beside the road laid back to grassy slopes, rock only at the cuts; a spur over the old tunnel; level places for the village, the lodge and the stops;
+the hillside of rhododendrons; the ground south-west of the pass let down, so that the finish looks over the cloud; peaks standing in it. The far land the phones draw gets the same, and the land cover: bare ridges, no plots.
+Run once on the built grid (it refuses a second time):   git checkout origin/main -- routes/scenes/wuling-terrain.grid.bin.gz routes/scenes/wuling-far.json routes/scenes/wuling-places.bin.gz && python3 tools/wuling/ground.py && python3 tools/drop_houses.py wuling"""
+import base64, json, math, os, sys
+import numpy as np
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from citylib.grid_edit import Grid
+from wuling.land import CUTS, FAN, PADS, PASS, SHIMEN, S, TUNNEL, noise, peaks, ridged
+from wuling.way import ROOT, WAY as W
+F = lambda q: os.path.join(ROOT, 'routes/scenes', q); GRID, FAR, PLACES, NOTE = F('wuling-terrain.grid.bin.gz'), F('wuling-far.json'), F('wuling-places.bin.gz'), 'tools/wuling/ground.py'
+
+
+def wide(h, x, y):
+    """What the far land gets too: the ground south-west of the pass, the peaks, a sharper crest on the ridge to the east."""
+    ox, oy = W.xy(PASS); d = np.hypot(x - ox, y - oy); b = np.degrees(np.arctan2(x - ox, y - oy)) % 360; k = S(FAN[0] - 12, FAN[0] + 6, b) * S(FAN[1] + 9, FAN[1] - 9, b) * S(30, 120, d) * S(4600, 3400, d)
+    cap = W.ele(PASS) - 5 - .135 * d - 46 * (noise(x, y, 420, 31) - .5) * S(80, 500, d); h = h - np.maximum(0, h - cap) * k
+    h = np.maximum(h, peaks(x, y)); east = S(2300, 3300, W_off(x, y)) * S(3060, 3380, h) * (x > oy * 0 + ox); return h + east * (190 * (ridged(x, y, 720, 41) - .55) + 90 * (ridged(x, y, 260, 42) - .55))
+def W_off(x, y): return np.hypot(x - np.clip(x, *_box[0]), y - np.clip(y, *_box[1])) + 900
+_box = [(float(W.q[:, i].min()), float(W.q[:, i].max())) for i in (0, 1)]
+
+
+def near(h, x, y, r, m, lat, road):
+    """Beside the road."""
+    s = np.sign(lat); up = np.zeros(h.shape); n = noise(x, y, 34, 5) - .5; n2 = noise(x, y, 12, 6) - .5
+    # the banks: no steeper than grass stands, a little uneven; rock where the road was blasted through
+    cap = road + .25 + (.60 + .22 * n) * np.maximum(r - 6.6, 0) + 1.6 * n2 * S(9, 20, r)
+    cut = np.zeros(h.shape); high = np.zeros(h.shape)
+    for a, b, sd, H in CUTS: k = S(a - 22, a + 14, m) * S(b + 22, b - 14, m) * (s == sd); cut = np.maximum(cut, k); high = np.maximum(high, k * H)
+    wall = road + .2 + np.minimum(2.6 * np.maximum(r - 7.6, 0), high) + (.62 + .2 * n) * np.maximum(r - 7.6 - high / 2.6, 0); cap = cap + (np.maximum(wall, cap) - cap) * cut; tun = S(TUNNEL[0] - 34, TUNNEL[0] - 6, m) * S(TUNNEL[1] + 34, TUNNEL[1] + 6, m); k = S(150, 60, r) * (1 - tun) * (r > 5.5)
+    h = h - np.maximum(0, h - cap) * k
+    foot = road - .5 - (.72 + .2 * n) * np.maximum(r - 6.8, 0); h = h + np.maximum(0, foot - h) * S(70, 26, r) * (r > 5.5) * (1 - tun)
+    # Mount Shimen's flank, from the verge up to its top in one slope
+    on = S(SHIMEN[0], SHIMEN[0] + 60, m) * S(SHIMEN[1], SHIMEN[1] - 60, m) * (s < 0) * S(260, 170, r); lay = road + .2 + (.47 + .10 * (noise(x, y, 60, 7) - .5)) * np.maximum(r - 7.5, 0) + 1.2 * (noise(x, y, 23, 8) - .5) * S(9, 22, r); h = h + (lay - h) * on * S(6, 9, r) * S(150, 70, r)
+    # the spur the tunnel goes through
+    i = W.i(sum(TUNNEL) / 2); dx, dy = x - W.q[i, 0], y - W.q[i, 1]; a = dx * W.d[i, 0] + dy * W.d[i, 1]; b = dx * W.d[i, 1] - dy * W.d[i, 0]; L = (TUNNEL[1] - TUNNEL[0]) / 2; d = np.sqrt((np.maximum(0, np.abs(a) - L * .62) / (L * .62)) ** 2 + (np.maximum(0, -b - 7) / 36) ** 2 + (np.maximum(0, b - 40) / 30) ** 2)
+    top = W.ele(sum(TUNNEL) / 2) + 15.5 + .28 * np.clip(b, -20, 60) + 3 * (noise(x, y, 24, 9) - .5); h = np.maximum(h, h + (top - h) * S(1, .22, d))
+    # level places
+    for m0, l0, ha, hb, lift in PADS:
+        k = S(ha + 9, ha, np.abs(m - m0)) * np.where(np.abs(lat) > abs(l0), S(hb + 10, hb, np.abs(lat - l0)), S(hb + 4, hb, np.abs(lat - l0))) * (s == np.sign(l0)) * (r > 5.2); h = h + (road + lift - h) * k
+    # the pass itself: nothing between the rider and the view on his left
+    k = S(13820, 13900, m) * (s < 0) * S(6, 11, r) * S(420, 200, r); open_ = road - .3 - .16 * np.maximum(r - 24, 0); return h - np.maximum(0, h - open_) * k
+
+
+def shape(h, la, lo):
+    la, lo = np.broadcast_to(la, h.shape), np.broadcast_to(lo, h.shape); x, y = W.local(la, lo); h = wide(np.array(h, float), x, y); r, m, lat, road = W.near(la, lo); return np.where(r < 430, near(h, x, y, r, m, lat, np.asarray(road).reshape(h.shape)), h)
+
+
+def cover(G):
+    """The land cover: no plots where the map says built, no wood above the treeline (its floor is darker)."""
+    from far_cover import read, write
+    magic, H, body = read(PLACES); L = H['landcover']; o, n = L['h']['$bin']; C = np.frombuffer(body, np.uint8, n, o).copy().reshape(L['ny'], L['nx']); K = H['landcoverClasses']; j, i = np.mgrid[0:L['ny'], 0:L['nx']]; la = L['north'] - (j + .5) * L['cellM'] / L['mlat']; lo = L['west'] + (i + .5) * L['cellM'] / L['mlon']
+    g = G.H; c = G.coarse; from scipy import ndimage as nd
+    h = nd.map_coordinates(c, [(g['north'] - la) / (g['north'] - g['south']) * (c.shape[0] - 1), (lo - g['west']) / (g['east'] - g['west']) * (c.shape[1] - 1)], order=1, mode='nearest'); x, y = W.local(la, lo); print(K, [int((C == q).sum()) for q in range(len(K))])
+    wood = [q for q, k in enumerate(K) if k in ('conifer', 'forest', 'broadleaf', 'mixed', 'wood')]; meadow = K.index('meadow'); top = 2950 + 70 * (noise(x, y, 260, 51) - .5); k = np.isin(C, wood) & (h > top); b = C == K.index('built'); C[k | b] = meadow; out = bytearray(body); out[o:o + n] = C.tobytes(); write(PLACES, magic, H, bytes(out), NOTE); print(int(k.sum()), 'cells of wood above the treeline,', int(b.sum()), 'built')
+
+
+def far():
+    d = json.load(open(FAR)); n = d['n']; h = np.frombuffer(base64.b64decode(d['h']), '<i2').reshape(n, n).astype(float) + d['base']; q = (np.arange(n) - (n - 1) / 2) * d['cellM']; X, Z = np.meshgrid(q, q); la = d['center'][0] - Z / 110540; lo = d['center'][1] + X / (111320 * math.cos(math.radians(d['center'][0]))); x, y = W.local(la, lo)
+    out = wide(h, x, y); d['h'] = base64.b64encode(np.clip(np.round(out - d['base']), 0, 32767).astype('<i2').tobytes()).decode(); d.setdefault('edits', []).append(NOTE); json.dump(d, open(FAR, 'w'), separators=(',', ':'))
+
+
+if __name__ == '__main__':
+    G = Grid(GRID); assert NOTE not in G.H.get('provenance', {}).get('edits', []), 'already shaped: check the three files out first'
+    G.each(shape); G.save(NOTE); far(); cover(G)

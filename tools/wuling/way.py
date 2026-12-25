@@ -6,7 +6,7 @@ from linncove.way import Way
 WAY = Way('wuling'); ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 KEYS = ('atM', 'fromM', 'toM', 'finishM', 'positionM')
 # which side the hill is on, written down (so that the scene builds offline): metres from which it lies on the right (1) or the left (-1)
-UP = [(0, 1)]
+UP = [(0, 1), (5030, -1), (5140, 1), (5360, -1), (5760, 1), (6380, -1), (6490, 1), (7070, -1), (7140, 1), (8710, -1), (8950, 1), (9800, -1), (10460, 1), (11440, -1), (12370, 1), (12840, -1), (14120, 1)]
 WAY.up = lambda m: [s for a, s in UP if a <= m or a == 0][-1]
 
 

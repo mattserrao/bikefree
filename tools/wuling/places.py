@@ -1,4 +1,5 @@
 """What was wrong and goes: loose crags, kerb blocks in the lane, buried decks and lodge, map houses that looked like Alpine barns; boards that face the rider, verges without a hard gravel edge."""
+APRONS = [(3963, 4101, 'right'), (3962, 4076, 'left'), (3192, 3252, 'left'), (7040, 7076, 'right'), (9132, 9162, 'left'), (9168, 9240, 'right'), (12336, 12360, 'left'), (12760, 12814, 'right'), (12804, 12840, 'left'), (14032, 14166, 'both'), (102, 114, 'left'), (86, 98, 'right'), (146, 170, 'right')]
 
 
 def apply(S, api):
@@ -7,3 +8,11 @@ def apply(S, api):
     for b in S['boards']: b['front'] = True
     S['treelineM'] = 2985
     S['weather'].update(labels={'clear': 'Late sun over a sea of cloud', 'clouds': 'Mist on the ridge', 'rain': 'Afternoon rain'}, mist={'fromM': -1500, 'rampM': 900, 'toM': 5200, 'fadeM': 1900, 'amount': .42, 'closeM': 160, 'grey': .25})
+    S['places'].update(none=[[24.1628, 121.3070, 12000]], lanes=False)      # (none of the map's plain blocks: every house here is one of the route's own)
+    # old concrete between the road and what stands beside it, slab by slab; nothing grows through it
+    put = api['put']; S['paving'] = []
+    for a, b, sd in APRONS:
+        n = max(1, round((b - a) / 6)); S['paving'].append({'fromM': a, 'toM': b, 'reachM': 8.4, 'color': '#8f8c82', 'pattern': 'plain', 'mesh': False, 'town': False})
+        for s in ('left', 'right') if sd == 'both' else (sd,): P += [put('wl_apron', round(a + (i + .5) * (b - a) / n, 1), s, 6.35, lean=True, roadYM=.05, clearM=0, unlessBuilt=0, keep=True) for i in range(n)]
+    from .land import CUTS
+    S['rockCuts'] = [{'fromM': a, 'toM': b, 'side': 'right' if s > 0 else 'left', 'footM': 7.4, 'maxM': h, 'backM': 8, 'bedM': .62, 'jointM': 4.6, 'deepM': .55, 'color': '#4a4c4e', 'color2': '#6c6d6a', 'wet': .35 if b < 6000 else .1, 'seed': i} for i, (a, b, s, h) in enumerate(CUTS)]
