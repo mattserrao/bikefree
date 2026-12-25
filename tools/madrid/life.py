@@ -62,6 +62,7 @@ def apply(S, api):
     # Colón: olives in stone rings outside the turn and in the loop, cones and beds
     for s in (790, 812, 878, 902, 926, 952, 978): it('md_olivo', s, 15.5, 2.2) and tree(s, 15.5, OL[int(s) % 2], .9, 0) or None
     for i, s in enumerate((800, 822, 890, 914, 939, 964)): it('md_parterre' if i % 2 else 'md_conos', s, 22, 4 if i % 2 else 1.4)
+    for i, a in enumerate(np.arange(.4, 6.6, math.pi / 3)): x, z = COL[0] + math.cos(a) * 13.5, COL[1] + math.sin(a) * 13.5; far_from_road(np.array([x, z]), 8.2) and items.append({'asset': 'md_conos' if i % 2 else 'md_urna', 'atM': 900, 'side': 'left', 'lat': 9, 'r': .1, 'xz': [round(x, 2), round(z, 2)], 'yaw': round(-math.degrees(a) - 90, 1), 'y': round(float(M.y(900)) + .14, 2), 'foot': False})
     dress(782, 996, 9.4, ['md_banco', 'md_urna', 'md_conos'], 15)
     # Alcalá: clipped cones, benches, taxis and a bus at the kerb
     for a, b in ((1702, 1950), (3498, 3736)): dress(a, b, 9.6, ['md_conos', 'md_terraza0', 'md_urna', 'md_banco', 'md_flores', 'md_conos'], 15)
@@ -106,6 +107,15 @@ def apply(S, api):
     # Cibeles: beds on the lawn round the fountain, on the palace's forecourt; nothing tall before either
     for i, a in enumerate(np.arange(.2, 6.4, math.pi / 5)): x, z = CIB[0] + math.cos(a) * 23.5, CIB[1] + math.sin(a) * 23.5; p = np.array([x, z]); far_from_road(p, 10.2) and items.append({'asset': ('md_parterre', 'md_parterreb')[i % 2], 'atM': 150, 'side': 'left', 'lat': 9, 'r': .1, 'xz': [round(x, 2), round(z, 2)], 'yaw': round(-math.degrees(a) - 90, 1), 'y': round(float(M.y(150)) + .14, 2), 'foot': False})
     dress(6, 236, 17, ['md_parterre', 'md_conos', 'md_parterreb', 'md_urna'], 10); dress(8, 232, 10.2, ['md_banco', 'md_urna', 'md_conos'], 16); dress(1540, 1690, 10.2, ['md_banco', 'md_urna', 'md_terraza0'], 13); dress(1540, 1690, 17, ['md_parterreb', 'md_conos', 'md_parterre'], 11)
+    # ---- trees that close the wide gaps: behind the library, north of Alcalá, at Neptuno, at the garden's two ends
+    def grove(a, b, l0, l1, sp, k, step=13):
+        i = 0
+        for l in np.arange(l0, l1, step):
+            for s in np.arange(a + (i % 2) * step / 2, b, step): tree(s + R.uniform(-2, 2), l + R.uniform(-2, 2), sp[i % len(sp)], k, 2.4); i += 1
+    grove(604, 800, 84, 124, (*PI, *PL, CI[0]), .95, 15); grove(606, 640, 34, 80, PI, .8, 15); grove(746, 790, 34, 80, PI, .8, 15); grove(1544, 1690, 25, 62, (*PL, MA[0]), .72); grove(4164, 4230, 18, 30, PL, .6, 12); dress(4164, 4232, 13.5, ['md_terraza1', 'md_parterre', 'md_terraza0'], 10)
+    grove(5100, 5146, 18, 38, (MA[0], *PL), .66, 12); grove(5442, 5470, 17, 60, (*PL, TI[0]), .8, 12); grove(796, 866, 30, 52, (*OL, CI[0]), 1.0, 11); grove(900, 1000, 29, 50, (*OL, CI[1]), 1.0, 11)
+    for s, p, gap in mids[::2]:      # lamps along the walk down the middle
+        if gap > 34: l = float((p - M.at(s)) @ M.right(s)); [it('md_farola', s + 6, l + q * 4.2, .5, up=.12) for q in (-1, 1)]
     # ---- taxis at the kerb, a bus in the side streets' mouths
     for a, n in ((640, 4), (1902, 3), (3536, 3), (4806, 3)): [it('md_taxi', a + i * 5.6, G(a) + .9, 1, free=False, face='along') for i in range(n) if not mouth(a + i * 5.6, 3)]
     for q in streets:

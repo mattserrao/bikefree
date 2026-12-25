@@ -12,19 +12,19 @@ ST = [
     (1000, 1536, 5.0, 7.0, 'stone', 't'),                   # Recoletos, back
     (1536, 1692, 5.2, 7.0, 'stone', 5.0, 3.2, 'lawn'),      # Cibeles, into Alcalá
     (1692, 1960, 5.2, 7.0, 'stone', 't'),                   # Alcalá, up
-    (1960, 2632, 5.0, 4.6, 'none', 't'),                    # the Gran Vía, up
+    (1960, 2632, 5.0, 4.6, 'stone', 't'),                    # the Gran Vía, up
     (2632, 2792, 5.0, 6.0, 'stone', 4.6, 1.6, 'stone'),     # Callao
-    (2792, 3488, 5.0, 4.6, 'none', 't'),                    # the Gran Vía, down
+    (2792, 3488, 5.0, 4.6, 'stone', 't'),                    # the Gran Vía, down
     (3488, 3742, 5.2, 7.0, 'stone', 't'),                   # Alcalá, down
-    (3742, 4236, 5.2, 5.6, 'none', 5.0, 3.2, 'lawn'),       # the Salón del Prado, Neptuno
-    (4236, 4856, 5.2, 7.0, 'none', 5.0, 3.2, 'lawn'),       # the Paseo del Prado
+    (3742, 4236, 5.2, 5.6, 'stone', 5.0, 3.2, 'lawn'),       # the Salón del Prado, Neptuno
+    (4236, 4856, 5.2, 7.0, 'stone', 5.0, 3.2, 'lawn'),       # the Paseo del Prado
     (4856, 5136, 5.2, 7.0, 'stone', 4.8, 1.8, 'lawn'),      # Atocha
     (5136, 6200, 5.2, 7.0, 'stone', 5.0, 3.2, 'lawn'),      # the Botanic Garden, the museum, home
 ]
 END = 6087
 def at(s): return next((q for q in ST if q[0] <= s < q[1]), ST[-1])
 def shared(s): return at(s)[5] == 't'
-def kerb(s, sd): q = at(s); return q[2] if sd > 0 else 7.0 if q[5] == 't' else q[5]
+def kerb(s, sd): q = at(s); return q[2] if sd > 0 else 9.0 if q[5] == 't' else q[5]
 def walk(s, sd): q = at(s); return q[3] if sd > 0 else 0 if q[5] == 't' else q[6]
 
 
@@ -45,7 +45,7 @@ def shut(s, sd):
 def stretches():
     out, stops = [], []
     for q in ST:
-        a, b = q[0], min(q[1], END + .5); l = (7.0, 0, 'none') if q[5] == 't' else q[5:8]; marks = [a]; was = None
+        a, b = q[0], min(q[1], END + .5); l = (9.0, 0, 'none') if q[5] == 't' else q[5:8]; marks = [a]; was = None
         for s in np.arange(a, b, 5.0):      # (a stretch that begins and ends on whole fives: or a kerb can spike)
             now = tuple(shut(min(s + 2.5, b), sd) for sd in (-1, 1))
             if was is not None and now != was: marks.append(float(round(s / 5) * 5))
@@ -75,7 +75,7 @@ def apply(S, api):
     S['road'].update(one=1, summer=1, wear=.86, damp=[[0, .05], [2600, .10], [3400, .34], [4300, .5], [END_, .55]], surface='fresh', markings='fr', zones=[z(0, END_, surface='fresh', tone=1.08, warm=.03, edges=False, centre=0)]); S['road'].pop('tint', None)
     dash = lambda a, b, lat, on=3, every=9, w=.12: {'fromM': a, 'toM': b, 'lat': lat, 'on': on, 'every': every, 'w': w}
     st, stops = stretches()
-    S['avenue'] = {'one': 1, 'summer': 1, 'smooth': 1, 'chunkM': 640, 'asphalt': '#75757a', 'walk': '#b9ae9b', 'kerb': '#d9d2c4', 'stone': '#b8ab95', 'lawn': '#5a7539', 'junctions': [], 'crossings': CROSS, 'streets': streets(), 'stretches': st, 'stops': [],
+    S['avenue'] = {'one': 1, 'summer': 1, 'smooth': 1, 'chunkM': 640, 'asphalt': '#75757a', 'walk': '#b9ae9b', 'kerb': '#d9d2c4', 'stone': '#b8ab95', 'lawn': '#5a7539', 'paint': '#fff2dc', 'cleanLawn': 1, 'junctions': [], 'crossings': CROSS, 'streets': streets(), 'stretches': st, 'stops': [],
                    'lines': [dash(a, b, -4.85, 10, 10.5, .13) for a, b in ((262, 752), (1012, 1512), (1710, 2622), (2806, 3722))] + [dash(a, b, l) for a, b, l in ((262, 752, .6), (1012, 1512, .6), (1710, 2622, .6), (2806, 3722, .6), (4, 220, 0), (3770, 4850, 0), (5146, END_ - 4, 0))]}
     pv = lambda a, b, r, c='#b0a48f', **o: {'fromM': a, 'toM': b, 'reachM': r, 'color': c, 'pattern': 'plain', 'cellM': 5, 'mesh': False, **o}
     sand = lambda a, b, r: pv(a, b, r, '#b59f78')      # (rolled sand, as in the city's gardens, where the avenue's own lawn and stone, 22 m wide, leave off: a walk down the middle of the Paseo)

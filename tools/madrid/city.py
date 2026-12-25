@@ -14,7 +14,9 @@ ROWS = [
     (2800, 3480, 9.7, ['mdcine', 'mdloggia', 'mdgaleria', 'mddeco', 'mdcolumnas', 'mdhotel', 'mdmiradores', 'mdtorre', 'mdcine'], PALE),
     (3500, 3728, 14.5, ['mdbanco', 'mdrosa', 'mdladrillo', 'mdhotel', 'mdmiradores'], PAINT),                # Alcalá, down: the long orange house is five now
     (3778, 4150, 11.0, ['mdladrillo', 'mdpalacete', 'mdrosa', 'mdbalcones', 'mdgaleria', 'mdcastizo'], PAINT),
+    (4162, 4230, 36, ['mdritz', 'mdpalacete', 'mdrosa'], PAINT),                                              # the great hotel by Neptuno
     (4244, 4846, 13.0, OLD, OCHRE),                                                                           # the writers' quarter: iron balconies, green shutters
+    (5068, 5130, 40, ['mdladrillo', 'mdrosa', 'mdmiradores'], PAINT),                                        # Atocha, by the garden's corner
     (5784, 6078, 30, ['mdritz', 'mdpalacete', 'mdrosa', 'mdmiradores', 'mdladrillo', 'mdloggia'], PAINT),               # the white hotel, then painted flats
 ]
 
@@ -22,13 +24,13 @@ ROWS = [
 def apply(S, api):
     M = lap(); O = S['oldTown']; O['kit'] = ['models/town/town-md.json', 'models/town/town-things.json']; O.update(dressed=True, wear=.05, reachM=560, thinShadow=True, seed=74, stretches=[], things=False, strings=[], busy=[])
     O['trims'] = [['#3a2a22', '#a3282c'], ['#2a3f38', '#2f6a4a'], ['#4a3226', '#b5862e'], ['#22303f', '#24507a'], ['#5a2420', '#7a1f2a'], ['#26443a', '#d9cdb0']]
-    gaps = [[q['s'] - q['hw'] - 2.4, q['s'] + q['hw'] + 2.4] for q in S['avenue']['streets']]
-    for a, b, lat, names, walls in ROWS: O['stretches'].append({'fromM': a, 'toM': b, 'sides': ['right'], 'roadM': kerb((a + b) / 2, 1), 'walkM': round(lat - kerb((a + b) / 2, 1), 2), 'slabs': False, 'pave': False, 'houses': names, 'walls': walls, 'gaps': [[round(max(a, x), 1), round(min(b, y), 1), 'right'] for x, y in gaps if y > a and x < b]})
+    gaps = [[q['s'] - q['hw'] - 2.4, q['s'] + q['hw'] + 2.4] for q in S['avenue']['streets']]      # (and the wall of plants, km 4.7)
+    for a, b, lat, names, walls in ROWS: O['stretches'].append({'fromM': a, 'toM': b, 'sides': ['right'], 'roadM': kerb((a + b) / 2, 1), 'walkM': round(lat - kerb((a + b) / 2, 1), 2), 'slabs': False, 'pave': False, 'houses': names, 'walls': walls, 'gaps': [[round(max(a, x), 1), round(min(b, y), 1), 'right'] for x, y in [*gaps, [4703, 4733]] if y > a and x < b]})
     CB = S['cityBlocks']; Q = lambda a, b, kind, **o: {'fromM': a, 'toM': b, 'kind': kind, **o}
-    CB.update(fine=True, live=True, dusk=.3, streetLight=1, keepStreets=True, reliefM=60, chunkM=420, reachM=700, zones=[Q(0, 1690, 'salamanca'), Q(1690, 3742, 'granvia'), Q(3742, 4860, 'castizo', minM=16, maxM=22), Q(4860, 5160, 'salamanca'), Q(5160, END + 1, 'salamanca')])
+    CB.update(fine=True, live=True, dusk=.3, streetLight=1, keepStreets=True, reliefM=60, chunkM=420, reachM=700, zones=[Q(0, 790, 'salamanca'), Q(790, 990, 'gr-office'), Q(990, 1690, 'salamanca'), Q(1690, 3742, 'granvia'), Q(3742, 4860, 'castizo', minM=16, maxM=22), Q(4860, 5160, 'salamanca'), Q(5160, END + 1, 'salamanca')])
     drop = CB.setdefault('areas', []); box = lambda s, lat, w, d: [M.spot(s + a, lat + b) for a, b in ((-w / 2, -d / 2), (w / 2, -d / 2), (w / 2, d / 2), (-w / 2, d / 2))]
     def strip(a, b, l0, l1):      # everything between two distances from the road goes off the map
         s = a
         while s < b: e = min(b, s + 40); drop.append({'drop': True, 'pts': [M.spot(s, l0), M.spot(e, l0), M.spot(e, l1), M.spot(s, l1)]}); s = e
-    strip(3500, 3730, 8, 60); strip(3770, 3920, 8, 40); strip(600, 780, 8, 40); strip(5850, 6087, 26, 170); drop.append({'drop': True, 'pts': [M.ll(x, z)[:2] for x, z in ((535, -75), (610, -75), (610, 40), (535, 40))]})
+    strip(3500, 3730, 8, 60); strip(3770, 3920, 8, 40); strip(596, 800, 8, 230); strip(4160, 4232, 14, 90); strip(5062, 5140, 14, 70); strip(5850, 6087, 26, 170); drop.append({'drop': True, 'pts': [M.ll(x, z)[:2] for x, z in ((535, -75), (610, -75), (610, 40), (535, 40))]})
     for b in S['boards']: b['front'] = True

@@ -131,6 +131,9 @@ def museo(far):      # brick and granite: a porch of six columns with a carved a
 def biblioteca(far):      # the library: a wide stair between seated figures, a porch of eight columns two floors up, a gable, long wings
     m = M(6); lx(m, -48, 48, -1.5, 19, 0, 22, W0); lx(m, -48, 48, -1.5, 5.4, -.7, 0, W2); lx(m, -48, 48, 5.4, 6.0, -1.0, 0, W1); lx(m, -48.4, 48.4, 18, 19.6, -1.1, 0, W1); rail(m, -48, -16, 19.6, -.6, far); rail(m, 16, 48, 19.6, -.6, far)
     for a, b in ((-47, -17), (17, 47)): arcade(m, a, b, 1.2, 3.6, 8, -.7, far, glow=.55); arcade(m, a, b, 7.4, 5.0, 8, 0, far, glow=.6); arcade(m, a, b, 13.8, 2.9, 8, 0, far, glow=.42)
+    for q in (-1, 1):
+        def end(): arcade(m, -10, 10, 1.2, 3.6, 5, 0, far, glow=.5); arcade(m, -10, 10, 7.4, 5.0, 5, 0, far, glow=.55); arcade(m, -10, 10, 13.8, 2.9, 5, 0, far, glow=.42); lx(m, -11, 11, 5.4, 6.0, -.6, 0, W1); lx(m, -11, 11, 18, 19.6, -.8, 0, W1); rail(m, -11, 11, 19.6, -.4, far)
+        face(m, 22, 90 if q < 0 else -90, q * 48, 11, end)
     lx(m, -16, 16, -1.5, 6.2, -7, 0, W1); [lx(m, -13 , 13, -1.5, 5.4 - i * .6, -8 - i * .9, -7, W2) for i in range(9)]; [col_(m, x, 6.2, -5.4, .85, 10.8, far) for x in np.linspace(-14, 14, 8)]; lx(m, -15.6, 15.6, 17, 19.6, -6.6, 0, W1); m.add([(-16.4, 19.6, -6.8), (16.4, 19.6, -6.8), (0, 25.4, -6.8)], [(0, 0, -1)] * 3, rgb(W0), [1, 0, 2]); [m.quad((q * 16.8, 19.5, -7.4), (0, 25.9, -7.4), (0, 25.9, 2), (q * 16.8, 19.5, 2), W1, both=True) for q in (-1, 1)]
     [pane(m, x, 6.6, 2.6, 8.2, -.06, '#ffd48e', .55, arch=1) for x in (-9, -3, 3, 9)]; [far or fig(m, x, 19.9, -7.1, 1.5 + 3.0 * (1 - abs(x) / 13), W1, ((-.2, .4, -.1), (.2, .3, -.1)), 0, (0, 1, 0), 5) for x in np.linspace(-11, 11, 11)]
     for q in (-1, 1): lx(m, q * 14.4 - 1.3, q * 14.4 + 1.3, -1.5, 2.6, -15.4, -11.4, W1); fig(m, q * 14.4, 2.6, -13.2, 4.2, W0, ((-.22, .2, -.2), (.24, .1, -.25)), 0, (0, 1, 0), 8 if not far else 5)

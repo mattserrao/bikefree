@@ -12,6 +12,7 @@
 //   const a = new Avenue(parent, landscape, route, index, cfg, { buildings, low })     a.topAt(s, lat) → y | null · a.profile(s) · a.sites (crossings, for signals) · a.dispose()
 //
 //               "tactile": [[from, to], …] [tokyo treatment, 24 Dec 2026] (with one) there the pavements keep the slabs and the yellow line for the blind that a Japanese street has, whatever lies beyond them
+//               "cleanLawn": 1 [madrid treatment, 24 Dec 2026] lawns without withered patches: a city's watered grass
 //               "apartM": m [sydney treatment, 23 Dec 2026] (with one) a road that passes this much higher or lower cuts nothing out of this one: a lap that rides under its own bridge
 //               "openEnd": 1 [sydney treatment] (with smooth) a street that ends where the ride ends, not a lap that closes: its last 10 m keep their way (they were drawn together into one point, a wedge of paving across the road)
 // Laid at the road's own height (the ground is 0.6 m lower). At a bend the strips meet along the line half way between the two legs: each piece of surface is
@@ -101,7 +102,7 @@ export function surfaceMaterial(cfg) {
         else if (vK < 2.5) c = uAv[2] * (.9 + .18 * vn2(w * 3.));
         else if (vK > 5.5) c = vec3(.1, .115, .13);
         else if (vK > 4.5) { float g = vn2(w * 31.), rake = sin((w.x * .8 + w.y * .6) * 21. + 2. * vn2(w * .3)); c = uAv[5] * (.86 + .26 * vn2(w * .5)) * (1. + ((g - .5) * .55 + rake * .06) * fine); }
-        else if (vK > 3.5) { float b = vn2(w * 19.), cl = vn2(w * .33), mow = step(.5, fract(dot(w, vec2(.6, .8)) / 3.2)); c = uAv[4] * (.78 + .34 * cl) * (.94 + .12 * mow); c *= 1. + (b - .5) * .7 * fine; c = mix(c, vec3(.36, .3, .12), .22 * smoothstep(.62, .8, vn2(w * .9))); }
+        else if (vK > 3.5) { float b = vn2(w * 19.), cl = vn2(w * .33), mow = step(.5, fract(dot(w, vec2(.6, .8)) / 3.2)); c = uAv[4] * (.78 + .34 * cl) * (.94 + .12 * mow); c *= 1. + (b - .5) * .7 * fine; ${cfg.cleanLawn ? 'c *= 1. - .10 * (cl - .5);' : 'c = mix(c, vec3(.36, .3, .12), .22 * smoothstep(.62, .8, vn2(w * .9)));'} }
         else { vec2 g = w / vec2(1.2, .6); g.x += .5 * mod(floor(g.y), 2.); float id = hw21(floor(g)); c = uAv[3] * (.9 + .16 * id) * (1. - .22 * avJ(g, .012)); c *= .92 + .14 * vn2(w * .2); }
         ${cfg.snow ? `if (vK > .5 && vK < 5.5${cfg.one ? ' && !(vK > 2.2 && vK < 2.4) && vK < 4.2' : ''}) { float sn = vn2(w * .21) * .62 + vn2(w * 1.3 + 4.) * .28 + vn2(w * 6.) * .1, tr = smoothstep(.36, .56, sn); c = mix(c * vec3(.6, .62, .68), vec3(.74, .78, .87) * (.93 + .1 * vn2(w * 9.) * fine), mix(tr, 1., max(step(1.5, vK) * step(vK, 2.5) * .7, step(3.5, vK) * step(vK, 4.5))) * ${(+cfg.snow).toFixed(2)}); }` : ''}      // [pittsburgh] trodden snow, the stone showing through it
         ${cfg.leaves ? `{ float lw = vK < .5 ? smoothstep(${(cfg.leafFrom ?? 4).toFixed(1)}, ${(cfg.leafTo ?? 7).toFixed(1)}, vL) * .5 : vK > 3.5 ? .34 : .16, pt = smoothstep(.34, .78, vn2(w * .13 + 3.)) * (.5 + vn2(w * .9)); lw *= pt * (vK > 1.5 && vK < 2.5 ? 0. : 1.) * ${Number(cfg.leaves).toFixed(2)}; vec2 q = w * 8.5, id = floor(q), o = fract(q) - .5; float h = hw21(id), a = h * 43.; o = mat2(cos(a), sin(a), -sin(a), cos(a)) * o; float px = fwidth(q.x) + fwidth(q.y), leaf = (1. - smoothstep(.34, .46, length(o * vec2(1., 1.7)))) * step(h, lw), b = hw21(id + 19.);
@@ -110,7 +111,7 @@ export function surfaceMaterial(cfg) {
         else if (vK > .5 && vK < 1.5) c = mix(c, c * .8, .5 * smoothstep(.35, .0, vL));` : ''}
         diffuseColor.rgb = c; }`);
   };
-  m.customProgramCacheKey = () => `bf-avenue-4${cfg.one ? 'o' : ''}${cfg.snow ? 's' : ''}${cfg.summer ? 'd' : ''}${cfg.upright ? 'u' : ''}${cfg.leaves ? `l${cfg.leaves}|${cfg.leafFrom}|${cfg.leafTo}` : ''}`; return m;
+  m.customProgramCacheKey = () => `bf-avenue-4${cfg.one ? 'o' : ''}${cfg.snow ? 's' : ''}${cfg.summer ? 'd' : ''}${cfg.upright ? 'u' : ''}${cfg.cleanLawn ? 'c' : ''}${cfg.leaves ? `l${cfg.leaves}|${cfg.leafFrom}|${cfg.leafTo}` : ''}`; return m;
 }
 
 export class Avenue {
