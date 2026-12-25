@@ -15,7 +15,7 @@ test('the lake lies at its own height, not at the lowest Finger Lake’s', () =>
 test('the pier, the docks and the boats lie on the water; the inn, the gazebo and the shops stand in the village', () => {
   const T = S.roadKit.items, at = (n) => T.filter((q) => q.asset === n); assert.equal(at('pier').length, 1); for (const n of ['pier', 'dock', 'dockb', 'boathouse', 'boathouseb', 'mooring', 'raft']) assert.ok(at(n).length && at(n).every((q) => Math.abs(q.y - 263.3) < .2), n);
   for (const n of ['inn', 'gazebo', 'icecream']) assert.ok(at(n).length === 1 && at(n)[0].atM < 300, n); assert.ok(T.filter((q) => /^shop/.test(q.asset) && q.atM < 460).length > 20, 'a closed row of shops'); assert.ok(S.boards.every((b) => b.front), 'the boards face the rider');
-  assert.ok(T.every((q) => q.y != null || q.lat >= 4.3), 'nothing stands in the lane'); assert.equal(S.lakeFleet.waterM, 263.3); assert.ok(S.terrainBuild.mapLakesSkip.includes('Finger Lakes'));
+  assert.ok(T.every((q) => q.y != null || q.lat >= 4.3), 'nothing stands in the lane'); assert.equal(S.lakeFleet.waterM, 263.3); assert.ok(S.place.length, 'without a placed model the game draws no animals, roadside people or boats'); assert.ok(S.terrainBuild.mapLakesSkip.includes('Finger Lakes'));
 });
 test('segments, achievements and a tour', () => {
   assert.deepEqual(J('routes/cities/skaneateles-segments.json').segments.filter((s) => s.kind === 'climb').map((s) => s.name), ['Nunnery Road', 'The ridge']);

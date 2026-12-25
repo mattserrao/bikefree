@@ -161,9 +161,9 @@ def mural(m, w, H, d, seed, far):      # both ends painted long ago: a racing sl
     navy, pale = '#24405e', '#efe6cf'
     for sd in (-1, 1):
         x = sd * (w / 2 + .02); f = lambda z0, z1, y0, y1, c, o=0: m.quad((x + sd * o, y0, z0), (x + sd * o, y0, z1), (x + sd * o, y1, z1), (x + sd * o, y1, z0), c, both=True); y0, y1 = 3.0, min(H - .5, 9.4); z0, z1 = -5.6, 3.2
-        f(z0 - .25, z1 + .25, y0 - .25, y1 + .25, pale); f(z0, z1, y0, y1, '#7fb0cc', .01); f(z0, z1, y0, y0 + (y1 - y0) * .34, '#2f6f94', .015); f(z0, z1, y0 + (y1 - y0) * .34, y0 + (y1 - y0) * .40, '#5a8a4a', .018); zc = -1.2; yb = y0 + (y1 - y0) * .2; T = lambda P, c: m.add([(x + sd * .03, b, a) for a, b in P], [(sd, 0, 0)] * 3, rgb(c), [0, 1, 2, 0, 2, 1])
+        f(z0 - .25, z1 + .25, y0 - .25, y1 + .25, pale); f(z0, z1, y0, y1, '#7fb0cc', .01); f(z0, z1, y0, y0 + (y1 - y0) * .34, '#2f6f94', .015); f(z0, z1, y0 + (y1 - y0) * .34, y0 + (y1 - y0) * .40, '#5a8a4a', .018); zc = -1.2; yb = y0 + (y1 - y0) * .36; T = lambda P, c: m.add([(x + sd * .03, b, a) for a, b in P], [(sd, 0, 0)] * 3, rgb(c), [0, 1, 2, 0, 2, 1])
         T([(zc - .1, yb + .3), (zc - .1, y1 - .5), (zc + 1.9, yb + .3)], '#fbf8ee'); T([(zc - .3, yb + .3), (zc - .25, y1 - 1.0), (zc - 1.7, yb + .3)], '#d8443a'); m.quad(*[(x + sd * .03, b, a) for a, b in ((zc - 1.7, yb + .2), (zc + 1.9, yb + .2), (zc + 1.4, yb - .3), (zc - 1.2, yb - .3))], '#f4efe0', both=True)
-        far or sidewrite(m, 'SKANEATELES', x, y0 + .22, (z0 + z1) / 2, .62, pale, sd, 7.4)
+        far or sidewrite(m, 'SKANEATELES', x, y0 + .30, (z0 + z1) / 2, 1.0, pale, sd, 8.0)
 def shop(w, floors, col, trim, awn, name, seed, d=13., roof='cornice', boards=False, end=False):
     def f(far):      # a shop of the brick row, finished on all four sides: a glazed front under an awning, tall windows above, a bracketed cornice
         m = M(seed); H1, H2 = 3.9, 3.35; H = H1 + H2 * (floors - 1); z = -d / 2; dk = tint(col, .80)
@@ -192,7 +192,7 @@ def shop(w, floors, col, trim, awn, name, seed, d=13., roof='cornice', boards=Fa
                 end or sidewin(m, sd * w / 2, y, (-d / 4, d / 4), 1.0, 1.9, far, sd)
                 end and sidewin(m, sd * w / 2, y, (d / 2.7,), 1.0, 1.9, far, sd)
             if fl == 1 and not far: [flowerbox(m, x, y - .16, z - .22, 1.2, far) for x in xs[::2]]
-        for sd in (-1, 1): sidewin(m, sd * w / 2, .9, (d / 6, d / 2.6), 1.0, 1.7, far, sd)
+        for sd in (-1, 1): sidewin(m, sd * w / 2, .9, (d / 2.6,) if end else (d / 6, d / 2.6), 1.0, 1.7, far, sd)
         if end: mural(m, w, H, d, seed, far)
         # behind: a deck toward the lake
         m.box(0, -1.6, d / 2 + 1.5, w - .4, 1.7, 3.0, '#8f8674'); rowwin(m, xs, .6, d / 2, 1.1, 2.1, far, 1); balustrade(m, (-w / 2 + .3, d / 2 + 2.9), (w / 2 - .3, d / 2 + 2.9), .1, max(1, far), .95)
@@ -502,7 +502,7 @@ def applecrates(far):
 @thing('sunflowers', 520, 0)
 def sunflowers(far):      # 6 × 3 m of sunflowers, their faces to −z
     m = M(44); R = m.R
-    nx, nz = (9, 4) if not far else (7, 2); m.box(0, .02, 0, 6.0, .03, 3.0, '#6a5a3a')
+    nx, nz = (8, 3) if not far else (7, 2); m.box(0, .02, 0, 6.0, .03, 3.0, '#6a5a3a')
     for i in range(nx):
         for j in range(nz):
             x, z = -3 + 6 * (i + .5 + .5 * (R.random() - .5)) / nx, -1.5 + 3 * (j + .5 + .5 * (R.random() - .5)) / nz; h = 1.75 + .4 * R.random(); k = 1 if not far else 1.55
@@ -515,12 +515,12 @@ def sunflowers(far):      # 6 × 3 m of sunflowers, their faces to −z
     return m
 @thing('corn', 420, 0)
 def corn(far):      # 6 × 3 m of standing corn, taller than a rider, its tassels gold
-    m = M(48); R = m.R; nx, nz = (12, 4) if not far else (8, 2); m.box(0, .02, 0, 6.0, .03, 3.0, '#5f5030')
+    m = M(48); R = m.R; nx, nz = (11, 3) if not far else (8, 2); m.box(0, .02, 0, 6.0, .03, 3.0, '#5f5030')
     for i in range(nx):
         for j in range(nz):
             x, z = -3 + 6 * (i + .5 + .4 * (R.random() - .5)) / nx, -1.5 + 3 * (j + .5 + .3 * (R.random() - .5)) / nz; h = 2.25 + .35 * R.random()
             if not far: m.rod((x, 0, z), (x, h, z), .028, .018, 3, '#6d8a3a')
-            for q in range(5 if not far else 2):
+            for q in range(4 if not far else 2):
                 a = (q * 3.1416 + R.random() * 1.1); y = h * (.24 + .15 * q) if not far else h * (.3 + .34 * q); w = (.62, 1.0)[far] * (.8 + .4 * R.random()); b = (.055, .17)[far]; c, s_ = math.cos(a), math.sin(a); P_ = [(x, y, z), (x + c * w * .5, y + .24, z + s_ * w * .5), (x + c * w, y - .06, z + s_ * w)]; col = rgb('#4f7a2c') * (.75 + .5 * R.random())
                 for (ax, ay, az), (bx, by, bz), k0, k1 in ((P_[0], P_[1], .7, 1), (P_[1], P_[2], 1, .1)): m.add([(ax - s_ * b * k0, ay, az + c * b * k0), (ax + s_ * b * k0, ay, az - c * b * k0), (bx + s_ * b * k1, by, bz - c * b * k1), (bx - s_ * b * k1, by, bz + c * b * k1)], [(0, 1, 0)] * 4, col, [0, 1, 2, 0, 2, 3, 0, 2, 1, 0, 3, 2])
             for a in (.4, 2.4, 4.6) if not far else (.4,): m.add([(x - .03, h, z), (x + .03, h, z), (x + math.cos(a) * .16, h + .36, z + math.sin(a) * .16)], [(0, .6, -.8)] * 3, rgb('#d8b45c'), [0, 1, 2, 0, 2, 1])

@@ -9,7 +9,7 @@ MAPLE, OAK, HEMLOCK, TULIP = ('amaple0', 'amaple1'), ('aoak0', 'aoak1'), ('aheml
 def apply(S, api):
     END = api['END']; it = kit(S); row = api['row']; big(it, 9500, END + 1); home = lambda a, b, sd: [(m, 3.4) for m, s, *_ in HOMES if s == sd and a < m < b]
     # 1 Nunnery Road
-    it('falls', FALLS[0], 'left', FALLS[2], rot=28, y=round(way().ele(FALLS[0]) - .35, 2), foot=False); edge(it, 'stonewall', 9640, 9760, 'right', 7.6); edge(it, 'stonewall', 9800, 10180, 'right', 7.6)
+    it('falls', FALLS[0], 'left', FALLS[2], rot=-28, y=round(way().ele(FALLS[0]) - .35, 2), foot=False); edge(it, 'stonewall', 9640, 9760, 'right', 7.6); edge(it, 'stonewall', 9800, 10180, 'right', 7.6)
     # 2 dairy farms: wire along the pastures, white boards at the farms
     for a, b, sd in ((10340, 10900, 'left'), (10340, 10550, 'right'), (10700, 12040, 'right'), (11020, 11450, 'left'), (11510, 11550, 'left'), (11870, 12580, 'left'), (12160, 12190, 'right'), (12530, 13090, 'right'), (12660, 12770, 'left'), (12970, 13090, 'left')): edge(it, 'postfence', a, b, sd, 8.2)
     edge(it, 'boardfence', 10900, 11020, 'left', 8.4, [(10940, 6)] + home(10900, 11020, 'left')); edge(it, 'boardfence', 12040, 12160, 'right', 8.4, [(12100, 6)] + home(12040, 12160, 'right')); edge(it, 'picket', 11455, 11505, 'left', 8.2, home(11450, 11510, 'left')); edge(it, 'picket', 12582, 12656, 'left', 8.2, home(12580, 12660, 'left'))

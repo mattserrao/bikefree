@@ -40,7 +40,8 @@ def main():
         # terraces: the overlook, the finish
         for a, b, wide, dy in ((VIEW - 34, VIEW + 40, 15, -.12), (21560, 21798, 15, -.15)): k = bay(m, a, b, 30) * (lat > 0) * S(wide + 17, wide, r); o = o + (road + dy - o) * k
         k = bay(m, 21500, 21798, 40) * (lat < 0) * S(26, 13, r); o = o + (road - .15 - o) * k
-        k = (m >= 21796) * S(34, 14, r); o = o + (road - .15 - o) * k
+        k = (m >= 21790) * S(260, 200, r); o = o + (np.minimum(o, road - .15 + .20 * np.maximum(r - 16, 0)) - o) * k; k = (m >= 21796) * S(34, 14, r); o = o + (road - .15 - o) * k
+        k = S(21480, 21620, m) * (lat < 0) * S(240, 190, r); o = o + (np.minimum(o, road - .15 + .24 * np.maximum(r - 14, 0)) - o) * k      # (and the hill behind it no steeper than a meadow)
         # the village street and its lake front: a lawn that falls evenly to the water
         k = bay(m, 0, 470, 20) * (lat > 0) * S(12, 20, r) * (~wet); o = o + (np.minimum(o, road - .3 - .055 * np.maximum(r - 12, 0)) - o) * k; k = S(1500, 1420, m) * S(11, 7.5, r) * ~wet; o = o + (road - .17 - o) * k
         # the brook's glen: a rock step across the uphill bank, a notch down its middle
