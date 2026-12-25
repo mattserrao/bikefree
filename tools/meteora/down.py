@@ -16,4 +16,9 @@ def apply(S, api):
     S['treeRows'] = [t for t in S['treeRows'] if not (9440 <= t['fromM'] <= 9960)]
     S['place'].append(api['put']('gr_xoklisi', 12030, 'right', 17, clearM=8)); I += [{'asset': 'karotsa', 'atM': 11975, 'side': 'left', 'lat': 12, 'rot': 80}, {'asset': 'vrysi', 'atM': 11330, 'side': 'right', 'lat': 9}]; people(S, (11850, 'left', [9, 16], 20, 6, 'mixed', 'around'), (12030, 'right', [7, 9], 6, 4, 'talk', 'around'))
     S['treeRows'] += [{'fromM': 12100, 'toM': 12240, 'lateralM': 8.8, 'everyM': 11, 'side': 'right', 'species': ['cipresso0', 'cipresso1'], 'gap': .05, 'scale': .9}]
+    cut = []      # (the wood stands back on the right where the mist and Saint Stephen show)
+    for t in S['treeRows']:
+        if t['fromM'] < 8740 and t['toM'] > 8960 and t.get('side', 'both') != 'left': cut += [{**t, 'toM': 8740}, {**t, 'fromM': 8960}, {**t, 'fromM': 8740, 'toM': 8960, 'side': 'left'}]
+        else: cut.append(t)
+    S['treeRows'] = cut
     for a, b, sd in ((9180, 9290, 'right'), (9500, 9640, 'left'), (10100, 10180, 'left'), (10380, 10480, 'right'), (11300, 11420, 'left'), (11840, 12000, 'right')): I += [{'asset': f'xerolithia{i % 2}', 'atM': m, 'side': sd, 'lat': 7.6, 'foot': False} for i, m in enumerate(range(a, b, 4))]

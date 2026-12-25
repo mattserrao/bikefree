@@ -26,7 +26,7 @@ def main():
         k = S(26, 105, r) * S(3600, 2700, np.hypot(x, y)); o, s = pick(opened, la, lo), pick(soft, la, lo); h = h + (o - h) * k; h = h + (s - h) * S(8, 30, r) * (1 - k) * here
         for a, b, sd, sl, far in OPEN: q = (side == sd) * S(a - 60, a + 20, m) * S(b + 60, b - 20, m) * S(far * 1.7, far, r); lid = road - .4 + sl * np.maximum(r - 8, 0); h = np.where(h > lid, h - (h - lid) * q * (r > 6.5), h)
         # level: the square on the bend past the line, the road's own height all over it
-        px, py = W.pos(*SQUARE); q = S(72, 46, np.hypot(x - px, y - py)) * (r > 5); h = h + (W.ele(SQUARE[0]) - .35 - h) * q
+        px, py = W.pos(*SQUARE); q = S(88, 61, np.hypot(x - px, y - py)) * (r > 5); h = h + (W.ele(SQUARE[0]) - .35 - h) * q
         # a shoulder of ground either side of the gate, so that the towers' feet stand near the road's height
         px, py = W.pos(2905); q = S(75, 38, np.hypot(x - px, y - py)) * (r > 6); h = h + (road - .5 - .03 * r - h) * q * .85
         return h

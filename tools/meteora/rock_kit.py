@@ -109,9 +109,9 @@ def flat(m): right(m); I = m.I; return np.array(m.V, float)[I], np.array(m.N, fl
 def paving(m):
     """the square's floor: rings of slabs, two tones, a dark band round the fountain; its edge keeps to the pavement of the road that runs round it (x east, z south: it is set down unturned)"""
     from meteora import Road, SQUARE
-    W = Road(); cx, cy = W.pos(*SQUARE); s = (96, 60, 36)[m.l]; far = np.arange(3, 43.1, .5); rim = []
-    for i in range(s): a = i / s * math.tau; r = np.array(W.near(*W.ll(cx + np.sin(a) * far, cy + np.cos(a) * far))[0]); ok = np.where(r < 6.1)[0]; rim.append(far[ok[0] - 1] if len(ok) else 43.)
-    for r0, r1, c in ((0, 5.6, '#94866c'), (5.6, 10, '#b3a588'), (10, 10.8, '#7a6e58'), (10.8, 19, '#ac9e82'), (19, 19.8, '#7a6e58'), (19.8, 43, '#a39579')):
+    W = Road(); cx, cy = W.pos(*SQUARE); s = (96, 60, 36)[m.l]; far = np.arange(3, 58.1, .5); rim = []
+    for i in range(s): a = i / s * math.tau; r = np.array(W.near(*W.ll(cx + np.sin(a) * far, cy + np.cos(a) * far))[0]); ok = np.where(r < 6.1)[0]; rim.append(far[ok[0] - 1] if len(ok) else 58.)
+    for r0, r1, c in ((0, 5.6, '#94866c'), (5.6, 10, '#b3a588'), (10, 10.8, '#7a6e58'), (10.8, 19, '#ac9e82'), (19, 19.8, '#7a6e58'), (19.8, 34, '#a39579'), (34, 34.8, '#7a6e58'), (34.8, 58, '#a89a7e')):
         for i in range(s):
             a, b = i / s * math.tau, (i + 1) / s * math.tau; p0, p1, q0, q1 = min(r0, rim[i]), min(r1, rim[i]), min(r0, rim[(i + 1) % s]), min(r1, rim[(i + 1) % s]); P = lambda t, r: (math.sin(t) * r, 0, -math.cos(t) * r)
             if p1 - p0 < .01 and q1 - q0 < .01: continue
