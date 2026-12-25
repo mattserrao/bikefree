@@ -53,6 +53,20 @@
    "easeM": 30
   },
   {
+   "name": "The Scafells beyond Cockley Beck",
+   "fromM": 15832,
+   "toM": 15896,
+   "lat": 54.440325,
+   "lon": -3.20488,
+   "topM": 1000,
+   "maxDeg": 26,
+   "backM": 3,
+   "liftM": 2,
+   "downDeg": -9,
+   "wideDeg": -18,
+   "easeM": 34
+  },
+  {
    "name": "The wall of hairpins",
    "fromM": 15930,
    "toM": 16090,

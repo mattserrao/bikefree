@@ -11,6 +11,7 @@ LOOKS = [
     ('The Three Shire Stone', 12250, 12298, way.at(12296, 5.2), 3, 24, dict(backM=1, wideDeg=-5, easeM=30)),
     ('The gather', 14020, 14420, way.at(14900, -26), 3, 20, dict(backM=4, liftM=2.0, downDeg=5, wideDeg=5, easeM=90)),
     ('The phone box in the bracken', 14856, 14896, way.at(14905, -7.4), 2, 30, dict(backM=1, wideDeg=-6, easeM=30)),
+    ('The Scafells beyond Cockley Beck', 15832, 15896, PIKE, 1000, 26, dict(backM=3, liftM=2, downDeg=-9, wideDeg=-18, easeM=34)),
     ('The wall of hairpins', 15930, 16090, STACK, 170, 22, dict(backM=3, liftM=7, downDeg=-6, wideDeg=-30, easeM=60)),
     ('Under the hairpins', 16210, 16500, STACK, 190, 16, dict(backM=6, liftM=10, downDeg=-2.5, wideDeg=-22, easeM=90)),
     ('Down over the bends', 17306, 17440, way.at(16840, 0), 0, 112, dict(backM=2, liftM=11, downDeg=15, wideDeg=8, easeM=46)),

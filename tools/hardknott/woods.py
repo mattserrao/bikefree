@@ -9,4 +9,5 @@ def apply(S, api):
                      row(8000, 8600, 7.6, ('ash0', 'hawthorn0', 'oak0'), 31, 'right'), row(9100, 9360, 7.6, BIR, 15), row(9960, 10560, 8.5, ('ash1', 'rowan0', 'hawthorn1'), 23),
                      row(12900, 13800, 15, ('hawthorn1', 'rowan0'), 95), row(16040, 16560, 13, ('hawthorn1', 'rowan0'), 70, 'right'), row(17480, 17900, 14, ('hawthorn1',), 110), row(18990, 19280, 15, ('hawthorn1', 'rowan0'), 65, 'left'), row(19440, 19950, 12, ('rowan0', 'hawthorn1', 'ash1'), 48),
                      row(20520, 21240, 7.4, ('hawthorn0', 'ash0', 'hawthorn0', 'oak0'), 19), row(21340, 22540, 7.4, ('hawthorn0', 'oak0', 'hawthorn1', 'ash0'), 24, 'right'), row(21900, 22540, 7.6, ('oak0', 'ash0'), 22, 'left'), row(22760, 23760, 7.4, ('oak0', 'hawthorn0', 'beech0', 'ash0'), 17), row(22760, 23700, 14, OAK, 15, 'left')]
-    S['treeTileM'] = 640; S['vegetation']['forestDensity'] = .62
+    S['treeTileM'] = 640; S['vegetation'].update(forestDensity=.62, bareAboveM=135, bareKeep=.02, treelineM=205, coverBoost=1.5)      # (the open fell begins at Fell Foot; what the version for phones plants stops there too)
+    S['viewLanes'] = [*(S.get('viewLanes') or []), {'fromM': 10750, 'toM': 15300, 'widthM': 62}, {'fromM': 16050, 'toM': 19680, 'widthM': 62}]      # (no wood on the open fell: the version for phones grew oaks over the gather and the fort)
