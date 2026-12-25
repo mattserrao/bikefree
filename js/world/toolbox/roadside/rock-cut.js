@@ -1,7 +1,7 @@
 // Where a mountain road is blasted into the hillside: a wall of bare rock in level beds, as high as the land behind it asks, water running down it here and there. [trollstigen treatment, 24 Dec 2026]
 //
 //   scene "rockCuts": [{ "fromM", "toM", "side": "left" | "right", "footM": how far from the road's middle its foot stands, 7.2; "maxM": no higher than this, 9; "minM": no wall where the land rises less, 1.5; "backM": how far behind the foot the land is asked for its height, 9;
-//     "bedM": a bed's thickness, 1.3; "jointM": 3.6; "deepM": how far blocks stand out, .8; "color", "color2": its two greys; "wet": 0–1 how much of it runs with water, .5; "seed"; "phone": its paint's share of brightness on the phone renderer, for pale rock that comes out white there, 1 }]
+//     "bedM": a bed's thickness, 1.3; "jointM": 3.6; "deepM": how far blocks stand out, .8; "color", "color2": its two greys; "wet": 0–1 how much of it runs with water, .5; "seed"; "phone": its paint's share of brightness on the phone renderer, for pale rock that comes out white there, 1; [hardknott treatment] "plain" (on the first): a finer stone picture, without the great cracks }]
 //   C.walls: [{ q, line(s) }]: each wall's outline, for water that runs over it (landscape/weep-wall.js)
 //   const C = new RockCuts(parent, list, { frameAt, heightAt, end, low, gain: how much brighter its rock is painted (a renderer without a stone skin of its own) })      C.group · C.dispose()
 // Its top leans back into the slope and ends under the grass; both ends run out into the ground. It keeps clear of every other leg of the road. One draw per 400 m.
@@ -52,7 +52,7 @@ export class RockCuts {
         for (const [t0, t1] of [[0, .18], [.18, .38], [.38, .58], [.58, .8], [.8, 1]]) { c.copy(A).lerp(B, .5 + .4 * wave(a.s / 1.7 + t0 * 5, o.seed + 6)); const p = t0 ? back2(a, t0) : edge(a), q2 = t0 ? back2(b, t0) : edge(b); q4(p, q2, back2(b, t1), back2(a, t1), c); }
       }
     }
-    for (const [k, F] of chunks) { const m = F.mesh(`Road_wornrock cut ${k}`, this.mat); if (m) this.group.add(m); }
+    for (const [k, F] of chunks) { const m = F.mesh(`${list?.[0]?.plain ? 'Road cut crag' : 'Road_wornrock cut'} ${k}`, this.mat); if (m) this.group.add(m); }
   }
   /** what is far from the eye is left out: from there the slope reads the same */
   tick(dt, camera) { const c = camera?.position; if (!c) return; for (const m of this.group.children) { const s = m.geometry.boundingSphere; m.visible = Math.hypot(s.center.x - c.x, s.center.z - c.z) < s.radius + 1100; } }

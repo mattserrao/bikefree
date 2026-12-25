@@ -1,0 +1,1 @@
+"""What any country road in Britain's north can use: kit.py (models for scene "roadKit"), walls.py (drystone walls that follow road and slope). Made for Hardknott, 25 Dec 2026; Bealach na Bà and Buttertubs are to use them too."""
