@@ -44,7 +44,9 @@ def apply(S, api):
     for q in S['streams']:
         for e in (0, -1):
             r, m, s, _ = (float(v) for v in way.near(*way.xz(*q['path'][e]))); near = [(a + b) / 2 for a, b, _ in BRIDGES if abs((a + b) / 2 - m) < 30]
-            if near and r < 16: more = [[round(v, 6) for v in way.at(near[0], s * o)] for o in (7.4, 5.4)]; q['path'] = more[::-1] + q['path'] if e == 0 else q['path'] + more
+            if near and r < 16 and near[0] != 6351 and not (near[0] == 21298 and s > 0):      # (there the river lies too deep under the road's edge)
+                more = [[round(v, 6) for v in way.at(near[0], s * o)] for o in (7.4, 5.4)]; q['path'] = more[::-1] + q['path'] if e == 0 else q['path'] + more
+            elif near: q['roadKeepM'] = 12
     from britain import walls; T = walls.kit(S)
     # stones in the becks: along both edges and a few in midstream, thickest where the water falls
     import random; R = random.Random(8)

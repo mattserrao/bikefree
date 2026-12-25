@@ -10,6 +10,7 @@ def apply(S, api):
     B = [(918, 962), (6322, 6380), (15752, 15806), (21270, 21326)]      # (the bridges have walls of their own)
     # 1 Ambleside to Skelwith: estate walls with moss, open where the river shows
     W(520, 1480, 'right', 5.6, MOSS, gates=(760, 1240), gaps=B); W(560, 900, 'left', 5.8, MOSS, gates=(700,), gaps=B); W(1010, 1290, 'left', 5.8, DRY, gaps=B); W(1640, 2380, 'right', 5.4, MOSS, gates=(2010,)); W(1660, 1930, 'left', 5.6, DRY); W(2520, 3420, 'right', 5.4, MOSS, gates=(2900,)); W(2300, 2760, 'left', 5.5, MOSS); W(3520, 4180, 'right', 5.4, DRY, gates=(3800,)); W(3480, 3900, 'left', 5.6, DRY, gates=(3700,))
+    W(338, 418, 'left', 5.6, DRY, gates=(372,), seed=5); W(430, 508, 'left', 5.6, DRY, gates=(470,), seed=6); W(338, 402, 'right', 5.6, DRY, gates=(362,), seed=7); W(414, 500, 'right', 5.6, MOSS, gates=(452,), seed=8)
     # 2 the oakwoods: close walls, thick with moss, both sides
     W(4460, 6320, 'right', 4.7, MOSS, gates=(4980, 5660), gaps=[(5200, 5260), (6080, 6140)]); W(4420, 6300, 'left', 4.8, MOSS, gates=(5300,), gaps=[(4800, 4850), (5580, 5760)]); W(6390, 7440, 'left', 4.7, MOSS, gates=(6900,), gaps=[(6560, 6640)]); W(6380, 7420, 'right', 4.7, MOSS, gates=(7100,), gaps=[(6720, 6760)])
     # 3 Little Langdale: dry walls round the fields, low towards the tarn
