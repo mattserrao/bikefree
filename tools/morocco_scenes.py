@@ -347,7 +347,8 @@ def marrakech():
     S['treeRows'] = S['treeRows'] + [N.row(a + 12, b - 10, 8.6, 'right', ('dattier0', 'dattier1', 'oranger0'), 17, scale=.9) for a, b in BY] + [N.row(a, b, 9, 'left', ('dattier0', 'olivo0', 'dattier1', 'oranger1'), 13) for a, b in BY]
     S['life'] = {'kit': 'wildlife', 'name': 'Marrakech', 'ravens': 0, 'eagles': 0, 'gulls': 0, 'moments': []}
     S['finishView'] = {**FINISH_VIEW, 'coastM': 40, 'bearingDeg': 222, 'side': 'left', 'pushM': 8, 'liftM': 6, 'pitchDeg': 9, 'arcM': 8, 'arcUpM': 4}
-    S.pop('roadStub', None); S['preview'] = {'positionM': 4700, 'camera': 'chase'}; return S
+    S.pop('roadStub', None); S['preview'] = {'positionM': 4700, 'camera': 'chase'}
+    import marrakech as MK; return MK.dress(S)      # [marrakech treatment, 25 Dec 2026] its own parts: tools/marrakech/
 
 
 from old_town import old_town      # [morocco finish, 19 Dec 2026]
