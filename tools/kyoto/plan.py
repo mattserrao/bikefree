@@ -28,7 +28,7 @@ P = [(0, 0, 0), (0, 290, 260), (92, 540, 240), (92, 740, 150), (30, 920, 170), (
      (-2000, 6346, 24), (-2008, 6076, 80), (-2210, 5930, 120), (-2520, 5920, 200), (-2760, 5830, 200), (-3100, 5780, 150),      # the golden pavilion; the temple road
      (-3290, 5620, 100), (-3300, 5230, 75), (-3180, 5110, 80), (-2790, 5160, 52), (-2776, 4990, 52), (-3260, 4930, 160), (-3520, 4830, 200),      # down to the pond, along it towards the moon, back among the farms
      (-3790, 4690, 240), (-4060, 4680, 240), (-4330, 4540, 110)]                                                        # the bamboo
-P += [(*river(-452, 118), 60), (*river(-430, 15), 34), (*river(0, 13), 20), (*river(0, -178), 20), (*river(-338, -181), 23), (*river(-338, -227), 23), (*river(-30, -227), 0)]      # the bank, the bridge, the far bank, the last straight
+P += [(*river(-452, 118), 60), (*river(-430, 15), 34), (*river(0, 13), 20), (*river(0, -178), 20), (*river(-392, -181), 23), (*river(-392, -227), 23), (*river(-96, -227), 0)]      # the bank, the bridge, the far bank, the last straight
 
 
 def arcs(P):
@@ -58,13 +58,13 @@ GATES = (100, 536); MARKET0 = (610, 1150); HALL = (find(218, 1400), find(224, 16
 HEIAN = (find(828, 3500), find(843, 4042)); TORII = find(834, 3740); PATH = (find(1130, 4120), find(1165, 5050)); NIGHT = (find(975, 5194), find(400, 5250)); BANK = (find(355, 5222), find(331, 5025)); KAMO = find(258, 4999); PALACE = (find(50, 5012), find(-636, 5048)); WEAVE = (find(-664, 5073), find(-764, 5540))
 TEA = (find(-890, 5740), find(-1578, 6300)); KIN0 = find(-1615, 6331); KINB = find(-2000, 6346); KIN1 = find(-2008, 6120); CEDAR = (find(-2190, 5945), find(-2560, 5905)); STONE = find(-2500, 5915); NINNA = find(-2900, 5809); CHERRY = (find(-2950, 5803), find(-3270, 5640))
 POND = (find(-3170, 5111), find(-2830, 5155)); FARMS = (find(-2830, 4983, POND[1]), find(-3700, 4737)); BAMBOO = (find(-3780, 4695), find(-4290, 4560)); END_U = lambda u, v: find(*river(u, v), 12500)
-QUAY = (END_U(-405, 14), END_U(-26, 13)); TOGE = END_U(0, -84); FARB = (END_U(-25, -179), END_U(-320, -181)); LAST = (END_U(-300, -227), END)
+QUAY = (END_U(-405, 14), END_U(-26, 13)); TOGE = END_U(0, -84); FARB = (END_U(-25, -179), END_U(-372, -181)); LAST = (END_U(-352, -227), END)
 FIN = END - 74      # the line
 
 # ---- the road's height: [metre, height]; the waters' levels
 W_KAMO, W_KIN, W_POND, W_OI, W_SHIRA, W_PATH = 41.6, 90.1, 60.4, 45.2, 49.3, 57.2
 _H = [(0, 40), (90, 40.3), (320, 48), (520, 56), (610, 57), (830, 50), (1080, 44.8), (1300, 44), (HALL[1], 44.4), (LANE[0] - 60, 45.4), (LANE[0], 46.2), (BENDP, 61), (BENDP + 100, 61.4), (GION[1], 52), (SHIRA[0] + 10, 51.4), (SHIRA[1], 51.6), (HEIAN[0], 51.8), (HEIAN[1], 52.4), (PATH[0], 57.6), (PATH[0] + 60, 59.2), (PATH[1], 59.6), (NIGHT[0], 58.6), (NIGHT[1], 47.8), (BANK[0], 46.6), (BANK[1], 46.2), (KAMO - 60, 46.6), (KAMO, 48.4), (KAMO + 70, 46.8), (PALACE[0], 46.8), (PALACE[1], 48.6),
-      (WEAVE[0], 48.9), (WEAVE[1], 54), (TEA[0], 58), (find(-1230, 5870), 71), (find(-1500, 6110), 87), (TEA[1], 92.6), (KIN0, 93.2), (KINB, 92.2), (KIN1, 92.0), (CEDAR[0], 95), (CEDAR[1], 98), (NINNA, 92), (CHERRY[1], 82), (find(-3300, 5260), 63.6), (POND[0], 62.2), (POND[1], 62.0), (FARMS[0], 62.4), (FARMS[1], 60), (BAMBOO[0], 60.6), (find(-4060, 4680), 69.5), (BAMBOO[1], 67.5), (END_U(-452, 118), 52.8), (QUAY[0], 48.2), (QUAY[1] - 20, 48.0), (TOGE - 78, 48.2), (TOGE, 50.6), (TOGE + 78, 48.4), (FARB[0], 48.2), (FARB[1] - 40, 48.6), (END_U(-338, -204), 51.6), (LAST[0], 53.8), (LAST[0] + 80, 55.0), (END + 1, 55.4)]
+      (WEAVE[0], 48.9), (WEAVE[1], 54), (TEA[0], 58), (find(-1230, 5870), 71), (find(-1500, 6110), 87), (TEA[1], 92.6), (KIN0, 93.2), (KINB, 92.2), (KIN1, 92.0), (CEDAR[0], 95), (CEDAR[1], 98), (NINNA, 92), (CHERRY[1], 82), (find(-3300, 5260), 63.6), (POND[0], 62.2), (POND[1], 62.0), (FARMS[0], 62.4), (FARMS[1], 60), (BAMBOO[0], 60.6), (find(-4060, 4680), 69.5), (BAMBOO[1], 67.5), (END_U(-452, 118), 52.8), (QUAY[0], 48.2), (QUAY[1] - 20, 48.0), (TOGE - 78, 48.2), (TOGE, 50.6), (TOGE + 78, 48.4), (FARB[0], 48.2), (FARB[1] - 40, 48.6), (END_U(-392, -204), 51.6), (LAST[0], 53.8), (LAST[0] + 80, 55.0), (END + 1, 55.4)]
 _f = PchipInterpolator(*zip(*sorted(_H))); _hs = np.arange(-100, END + 101, 2.0); _hv = _f(np.clip(_hs, 0, END)); _w = np.hanning(33)[1:-1]; _hv = np.convolve(np.pad(_hv, 15, mode='edge'), _w / _w.sum(), 'valid')
 def height(m): return float(np.interp(m, _hs, _hv))
 # ---- the bridges

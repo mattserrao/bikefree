@@ -47,7 +47,7 @@ def street(a, b, sd, names, SIZE, seed, more=.12, **k): return row(pts(a, b, sd,
 
 
 HOUSES = [f'ky_h{i}' for i in range(12)]; QUIET = ['ky_h9', 'ky_h3', 'ky_h6', 'ky_h1', 'ky_h11', 'ky_h0', 'ky_h9', 'ky_kura2']; SHOPS = ['ky_h0', 'ky_h2', 'ky_h4', 'ky_h5', 'ky_h7', 'ky_h8', 'ky_h10', 'ky_h1']; TEAH = [f'gi_t{i}' for i in range(5)]
-LINE = N8(np.array(at(LANE[1] - 40)) - np.array(at(LANE[0] + 60))); PAGODA = np.array(at(BENDP - 30)) + LINE * 82; AV = N8(np.array(at(HEIAN[1] - 60)) - np.array(at(HEIAN[0] + 60))); SHRINE = np.array(at(HEIAN[1] - 30)) + AV * 92
+LINE = N8(np.array(at(LANE[1] - 40)) - np.array(at(LANE[0] + 60))); PAGODA = np.array(at(BENDP - 30)) + LINE * 88; AV = N8(np.array(at(HEIAN[1] - 60)) - np.array(at(HEIAN[0] + 60))); SHRINE = np.array(at(HEIAN[1] - 30)) + AV * 92
 
 
 def lay():
@@ -60,7 +60,7 @@ def lay():
         if not 318 < m < 338: put(f'in_torii{(k * 3 + k // 5) % 4}', at(m), -way(m), height(m) - .02)
         m += 1.62; k += 1
     hm = (HALL[0] + HALL[1]) / 2; r = perp(way(hm)); c = off(hm, 42); put('ha_hall', c, -r, TOP(hm) + 1.0); reserve(Polygon([tuple(off(hm + a, l)) for a, l in ((-68, 5), (68, 5), (68, 62), (-68, 62))]))
-    put('ya_pagoda', PAGODA, -LINE, height(BENDP) + .4, scale=1.12); reserve(Point(*PAGODA).buffer(21))
+    put('ya_pagoda', PAGODA, -LINE, height(BENDP) + .4, scale=1.6); reserve(Point(*PAGODA).buffer(27))
     put('he_torii', at(TORII), -way(TORII), height(TORII) - .1); reserve(Polygon([tuple(off(m_, l)) for m_, l in ((HEIAN[0] + 6, -22), (HEIAN[1] - 14, -22), (HEIAN[1] - 14, 22), (HEIAN[0] + 6, 22))]))
     put('he_gate', SHRINE, -AV, height(HEIAN[1]) + .9); q = perp(AV); reserve(Polygon([tuple(SHRINE + q * a + AV * b) for a, b in ((-46, -70), (46, -70), (46, 16), (-46, 16))]))
     # the palace: its wall and gate stand back from the road over raked gravel
@@ -91,9 +91,9 @@ def lay():
     two('over the bridge', KAMO + 50, PALACE[0] + 12, HOUSES, 66); n['palace'] = street(PALACE[0] + 12, PALACE[1] + 6, -1, HOUSES + ['ky_kura'], seed=68, **kw); two('weavers', PALACE[1] + 34, WEAVE[1] + 26, ['ky_h3', 'ky_h6', 'ky_h9', 'ky_h0', 'ky_h11', 'ky_h10', 'ky_kura2'], 70); two('uphill', WEAVE[1] + 30, TEA[0] + 10, QUIET, 72)
     two('to the pavilion', TEA[1] - 20, KIN0 + 60, SHOPS, 76); two('to the river', BAMBOO[1] + 14, QUAY[0] - 60, QUIET + ['gi_t2', 'ky_h8'], 80); n['quay'] = street(QUAY[0] - 40, QUAY[1] + 2, -1, TEAH + ['ky_h8', 'ky_h4', 'ky_h2'], seed=84, **kw)
     # ---- gaps in the rows: a garden wall, a gate, a storehouse's side
-    town = [(12, 60), (MARKET0[0] + 8, HALL[0] - 56), (HALL[1] + 62, BENDP - 16), (BENDP + 12, HEIAN[0]), (HEIAN[1] + 30, PATH[0] + 44), (PATH[1] + 118, NIGHT[1] + 4), (NIGHT[1] + 30, KAMO - 52), (KAMO + 50, PALACE[1] + 6), (PALACE[1] + 34, TEA[0] + 14), (TEA[1] - 20, KIN0 + 62), (BAMBOO[1] + 14, QUAY[1] + 4)]; w = 0
+    town = [(12, 60), (MARKET0[0] + 8, HALL[0] - 56), (HALL[1] + 62, BENDP - 16), (BENDP + 12, HEIAN[0]), (HEIAN[1] + 30, PATH[0] + 44), (PATH[1] + 118, NIGHT[1] + 4), (NIGHT[1] + 30, KAMO - 52), (KAMO + 50, PALACE[1] + 6), (PALACE[1] + 34, TEA[0] + 14), (TEA[1] - 20, KIN0 + 62), (BAMBOO[1] + 14, QUAY[0] - 62), (QUAY[0] - 62, QUAY[1] + 4)]; w = 0
     for a, b in town:
-        for sd in (-1, 1):
+        for sd in ((-1,) if a in (QUAY[0] - 62, NIGHT[1] + 30) else (-1, 1)):
             for wide, more, name in ((4.2, .9, 'ky_gate'), (5.0, .6, 'ky_wall'), (5.0, 1.0, 'ky_fence'), (1.8, 1.6, 'ky_wall2')):
                 for m in np.arange(a + 1, b, 1.0 if wide > 2 else .5):
                     ex = 3.3 if NIGHT[0] < m < NIGHT[1] or m < 62 else 0; p = off(m, sd * (edge(m, sd) + more + ex)); f = -sd * perp(way(m)); g = foot(p, f, wide, .5 if name != 'ky_gate' else 3.0)

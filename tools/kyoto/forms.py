@@ -90,7 +90,7 @@ def machiya(W, D, bays, up, seed, wall=CLAY, h1=2.75, h2=1.95, wood=WOOD, lamps=
         y = h1 + .34; UPS[up](m, W, y, H - .24, far, 1) if up != 'm' else up_mushiko(m, W, y, H - .24, far, 1, wall); m.box(0, H - .24, -.02, W + .04, .18, .16, wood, glow=.06)
         tiles(m, W + .34, -.85, H - .16, D / 2, H + rise, far, roof); tiles(m, W + .34, D + .8, H - .16, D / 2, H + rise, True, roof); ot.gables(m, W, D, H, rise, wall); ridge(m, W + .3, H + rise, D / 2, far, roof)
         if lamps == 'two': [lantern(m, s * (W / 2 - .3), T - .28, -.62, .18, LAMP, far) for s in (-1, 1)]
-        elif lamps == 'red': [lantern(m, x, h1 + .1 - .42, -.92, .17, RED, far, 1.45) for x in np.linspace(-W / 2 + .5, W / 2 - .5, max(2, round(W / 1.5)))]
+        elif lamps == 'red': [lantern(m, x, h1 - .68, -.98, .16, RED, far, 1.45) for x in np.linspace(-W / 2 + .5, W / 2 - .5, max(2, round(W / 1.5)))]
         elif lamps == 'row': [lantern(m, x, T - .12, -.9, .15, RED if i % 2 == 0 else LAMP, far) for i, x in enumerate(np.linspace(-W / 2 + .4, W / 2 - .4, max(3, round(W / .8))))]
         elif lamps == 'one': lantern(m, W / 2 - .5, T - .5, -.7, .28, RED, far, 1.5)
         elif lamps == 'andon': m.box(-W / 2 + .5, .1, -.62, .36, .8, .36, '#ffdc9c', glow=.95); m.box(-W / 2 + .5, .88, -.62, .42, .06, .42, wood)
