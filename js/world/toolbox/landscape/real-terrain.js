@@ -484,6 +484,7 @@ export function makeRealCoastLandscape(config, proj, index, route) {
     const a = Math.max(0, i - 1), b = Math.min(end, i + 1), fx = index.xs[b] - index.xs[a], fz = index.zs[b] - index.zs[a], l = Math.hypot(fx, fz) || 1;
     const lat = (-(x - index.xs[i]) * fz + (z - index.zs[i]) * fx) / l, e = ledgeSide[i] * (lat < 0 ? -1 : 1);
     let k = smoothstep(.14, .4, Math.abs(ledgeSide[i])) * smoothstep(0, 30, s - g.fromM) * smoothstep(0, 30, g.toM - s); const bench = e > 0 ? g.benchM ?? 5 : g.outM ?? g.benchM ?? 5, off = Math.max(0, d - bench);   // ([deathroad treatment] outM: how far the bench reaches on the falling side; backM: where the mountain takes over again; even: no ribs in it; soft: [[fromM, toM], …] the falling side left as the mountain has it)
+    if (g.off) for (const [a, b] of g.off) k *= 1 - Math.min(smoothstep(a - 25, a, s), 1 - smoothstep(b, b + 25, s));      // (off: [[fromM, toM], …] both sides so)
     if (g.soft && e <= 0) for (const [a, b] of g.soft) k *= 1 - Math.min(smoothstep(a - 25, a, s), 1 - smoothstep(b, b + 25, s));
     if (k <= 0) return pressed;
     const back = smoothstep(g.backM?.[0] ?? 20, g.backM?.[1] ?? 34, d);

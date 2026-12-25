@@ -19,7 +19,7 @@ def apply(S, api):
     P += [edge(put, 'dr_balcon', m, 3.45, .02, rot=180) for m in DECKS] + [edge(put, 'dr_bicis', m + 1.6, 6.1, .02, rot=180) for m in (DECKS[0], DECKS[2], DECKS[5])]
     P += [put(a, m, 'left', 7.0, facing='along', rot=180, clearM=0, keep=True, overRoad=True) for m, a in BAYS]
     P += [put('an_izquierda', m, 'left', 4.0, facing='along', rot=180, clearM=0, keep=True, overRoad=True) for m in (5205, 10405, 15605, 20805, 25005)]
-    P += [edge(put, 'dr_gruta', 12330, 5.0, -.3, side='left', rot=0, scale=1.15), put('dr_chatarra', 4108, 'right', 12.0, rot=24, scale=1.6, y=-.25, clearM=5, keep=True), put('dr_oso', 22304, 'left', 5.2, y=.05, rot=35, scale=1.5, clearM=0, keep=True, overRoad=True)]
+    P += [edge(put, 'dr_gruta', 12330, 5.0, -.3, side='left', rot=0, scale=1.15), put('dr_chatarra', 4108, 'right', 12.0, rot=24, scale=1.6, y=-.25, clearM=5, keep=True), put('dr_oso', 22304, 'left', 5.5, y=.05, rot=70, scale=1.3, clearM=0, keep=True, overRoad=True)]
     P += [edge(put, 'dr_pretil_wornrock', m, 3.55, -.12, side=sd, rot=0) for sd in ('left', 'right') for m in range(22768, 22822, 3)]      # (the bridge over the Río Carmen: two low walls, the water under it)
     S['bridges'] = []
     S['ledgeRock']['bays'] = [[m - 8, m + 8, 9.0] for m, _ in BAYS] + [[12326, 12334, 6.0], [22299, 22309, 7.4]]; S['niches'] = [{'atM': m, 'side': 'left', 'halfM': 9, 'deepM': 9.6} for m, _ in BAYS] + [{'atM': 12330, 'side': 'left', 'halfM': 5, 'deepM': 7}, {'atM': 22304, 'side': 'left', 'halfM': 6, 'deepM': 8.2}]
@@ -31,3 +31,6 @@ def apply(S, api):
     P += [put(a, m, 'left', l, rot=r, scale=s, y=-.15, clearM=0, keep=True, overRoad=True) for a, m, l, r, s in (('dr_bloque_wornrock', 10596, 5.7, 20, 1.25), ('dr_bloqueb_wornrock', 10603, 6.4, 130, 1.7), ('dr_bloque_wornrock', 10609, 5.5, 250, .9), ('dr_bloqueb_wornrock', 19520, 5.6, 80, 1.2), ('dr_bloque_wornrock', 19527, 5.9, 200, 1.5))]
     P += [put('an_choza', 5560, 'right', 9.5, clearM=6, keep=True)]
     more = [(2874, 13, 11.5), (10602, 10, 8.4), (19524, 8, 7.8)]; S['ledgeRock']['bays'] += [[m - h, m + h, f] for m, h, f in more]; S['niches'] += [{'atM': m, 'side': 'left', 'halfM': h + 1, 'deepM': f + .6} for m, h, f in more] + [{'atM': 20004, 'side': 'right', 'halfM': 7, 'deepM': 13}, {'atM': 5560, 'side': 'right', 'halfM': 7, 'deepM': 14}]
+    import math
+    la, lo = way.at(way.END - 10, 0); S['places']['none'] = [[round(la + math.cos(math.radians(258)) * d / way.K, 6), round(lo + math.sin(math.radians(258)) * d / way.KX, 6), r] for d, r in ((45, 28), (95, 52), (170, 85))]      # (the pass beyond the finish; python3 tools/drop_houses.py deathroad)
+    S['finishView'].update(bearingDeg=250, turnDeg=40)

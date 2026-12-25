@@ -39,13 +39,28 @@ def opened(A, r, m, side, e, h):
     j = np.clip(np.round(m).astype(int), 0, len(way.M) - 1); line = e - np.minimum(1.55 * np.maximum(0, r - 5), np.maximum(8, -deep[j])); k = on[j] * (side > 0) * (r < 100) * S(100, 70, r); return np.where(k > 0, A + (np.minimum(A, line) - A) * k, A)
 
 
+def ribs(m, r, side):
+    """how deep the fall lines are cut into the valley side: spurs and gullies that run down the wall, none within 14 m of the road        pure"""
+    w = lambda l, q: .5 + .5 * np.sin(m / l * 2 * np.pi + q + 1.3 * np.sin(m / (l * 2.7) * 2 * np.pi + q * 2)); return (17 * w(47, .4) + 9 * w(19, 2.1)) * S(14, 34, r) * S(230, 130, r) * (side > 0)
+
+
+def notch(A, x, z, end):
+    """The road ends on a pass: the hill beyond the finish opens toward the valley and the cloud in it."""
+    j = len(way.M) - 11; a = np.radians(258); u, v = (x - way.X[j]) * np.sin(a) - (z - way.Z[j]) * np.cos(a), (x - way.X[j]) * np.cos(a) + (z - way.Z[j]) * np.sin(a)
+    line = way.Y[j] - .6 - .24 * np.maximum(0, u - 18) + .9 * np.maximum(0, np.abs(v) - 14 - .50 * u); k = S(7, 17, u) * S(900, 650, u); return np.where(k > 0, A + (np.minimum(A, line) - A) * k, A)
+
+
 def shape(G):
     H = G.H; A0 = A = full(G); ny, nx = A.shape; la = np.linspace(H['north'], H['south'], ny)[:, None]; lo = np.linspace(H['west'], H['east'], nx)[None]; x, z = way.xz(np.broadcast_to(la, A.shape), np.broadcast_to(lo, A.shape)); r, m, side, e = way.near(x, z)
     P = pull(way.M); k = P[np.clip(np.round(m).astype(int), 0, len(P) - 1)]; at = lambda X, Z: map_coordinates(A, [(H['north'] - (way.LA - Z / way.K)) / (H['north'] - H['south']) * (ny - 1), (way.LO + X / way.KX - H['west']) / (H['east'] - H['west']) * (nx - 1)], order=1, mode='nearest'); A = gaussian_filter(opened(A, r, m, side, e, at), .6); at = lambda X, Z: map_coordinates(A, [(H['north'] - (way.LA - Z / way.K)) / (H['north'] - H['south']) * (ny - 1), (way.LO + X / way.KX - H['west']) / (H['east'] - H['west']) * (nx - 1)], order=1, mode='nearest')
     i = np.clip(np.round(m).astype(int), 0, len(way.M) - 1); ux, uz = (x - way.X[i]) / np.maximum(r, 1), (z - way.Z[i]) / np.maximum(r, 1); far = r * (1 + (k - 1) * (1 - S(.25 * REACH, REACH, r)))      # (the place whose height it takes)
     low = at(way.X[i] + ux * far, way.Z[i] + uz * far); drop = np.minimum(0, low - A) * (r < REACH) * (r > 1); drop *= S(3, 11, r)
     # the hill's side stays: only ground that lies under the road goes down
-    drop *= S(3, -5, np.minimum(A, low) - e); return A0, gaussian_filter(drop, .8) + np.where(r < 110, A - A0, 0)
+    drop *= S(3, -5, np.minimum(A, low) - e); K = np.zeros(len(way.M))
+    for a, b in SHEER: K = np.maximum(K, np.minimum(S(a - 60, a, way.M), S(b + 60, b, way.M)))
+    B = A0 + gaussian_filter(drop, .8) + np.where(r < 110, A - A0, 0); B = B - ribs(m, r, side) * K[i] * S(-6, -22, B - e)
+    # the spine between the two legs at the river stood in teeth, half of each cut from either side: a round shoulder instead
+    cx, cz = way.plan(22775, 40); q = S(200, 140, np.hypot(x - cx, z - cz)) * S(9, 20, r); T = np.minimum(B, e + 3 + .75 * np.maximum(0, r - 9)); B = B + (gaussian_filter(T, 2.2) - B) * q; return A0, gaussian_filter(notch(B, x, z, way.END), .5) - A0
 
 
 if __name__ == '__main__':

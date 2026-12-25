@@ -2,7 +2,7 @@
 //
 //   scene "ledgeFalls": [{ "name", "atM", "side": "left" | "right": where the rock stands, "wideM": 5, "fromLat": metres from the road's middle toward the rock where it leaves the lip, 4; "highM": the lip over the road, 12;
 //     "toLat": where it comes down (toward the rock +, toward the drop −): between the road's two edges it breaks on it and runs across, beyond −edge it falls clear, 3; "downM": how far it goes on below the road, 24; "edgeM": 3.9,
-//     "deepM": how far out from the rock it reaches, so that it is broad seen from along the road too, 0; "under": true: it goes under the road, not over it; "thick": 0–1, how close the sheet is, .6; "spray": 0–2, 1; "mist": a lasting veil round its foot, 0–1; "aboveM": how far up the mountain over its lip it is seen coming down, 0; "seed" }]
+//     "deepM": how far out from the rock it reaches, so that it is broad seen from along the road too, 0; "under": true: it goes under the road, not over it; "thick": 0–1, how close the sheet is, .6; "spray": 0–2, 1; "mist": a lasting veil round its foot, 0–1; "aboveM": how far up the mountain over its lip it is seen coming down, 0; "straight": true: its face stays flat in a tight bend; "seed" }]
 //   const F = new LedgeFalls(parent, list, { frameAt, heightAt, uTime, low })      F.group · F.tick(dt, camera) · F.dispose()
 // Two draws a fall, only within 700 m. A lit material: it takes the light of whichever renderer draws it.
 import * as THREE from '../../../../vendor/three.js';
@@ -29,7 +29,7 @@ export class LedgeFalls {
         { /* vFall: across (m), run (m), steep, sheet + how far in from its edge; vHow: torn, how close it hangs */
           float sheet = floor(vFall.w), edge = fract(vFall.w), st = vFall.z, torn = vHow.x, u = vFall.x + (vn2(vec2(vFall.y / 7., sheet * 5.)) - .5) * .9 * torn, v = vFall.y - uFallT * 11.;      /* (one pace for the whole way: two would pull the threads apart where it lands) */
           float a = vn2(vec2(u * .8 + sheet * 13., v / 5.5)), b = vn2(vec2(u * 3.1 + sheet * 3., v / 1.9)), c = vn2(vec2(u * 11., v / .8)), thread = a * .46 + b * .34 + c * .20, close = mix(.30, .56, torn) - (vHow.y - .5) * .30 + sheet * .07;
-          float side = smoothstep(0., mix(.14, .42, torn), edge + (a - .5) * .30 + (b - .5) * .16), fall = side * smoothstep(close, close + .26, thread);
+          float side = smoothstep(0., mix(.26, .60, torn), edge + (a - .5) * .30 + (b - .5) * .16), fall = side * smoothstep(close, close + .26, thread);
           diffuseColor.rgb = mix(vec3(.50, .59, .60), vec3(.84, .885, .905), smoothstep(close + .05, close + .34, thread)); diffuseColor.a = fall * mix(.84, .50, min(1., sheet * .5)) * st; { vec3 gn = normalize(cross(dFdx(vViewPosition), dFdy(vViewPosition))); diffuseColor.a *= smoothstep(.03, .22, abs(dot(gn, normalize(vViewPosition)))); }   /* a sheet seen along its own edge would be a hard white line */ if (diffuseColor.a < .02) discard; }`);
     };
     const spray = this.spray = new THREE.MeshStandardMaterial({ color: '#eef4f6', roughness: 1, metalness: 0, transparent: true, depthWrite: false }); spray.customProgramCacheKey = () => 'ledge-falls-spray';
@@ -43,7 +43,7 @@ export class LedgeFalls {
     };
     for (const q of list || []) {
       const sd = q.side === 'right' ? 1 : -1, seed = q.seed ?? Math.round(q.atM), W = q.wideM ?? 5, top = this._above(q, sd, frameAt, heightAt), way = [...top, ...wayOf(q).slice(top.length ? 2 : 0)], M = low ? 6 : 14, P = [], N = [], F = [], H = [], I = [], here = new THREE.Group(), f0 = frameAt(q.atM);
-      const at = (u, l) => { const f = frameAt(q.atM + u); return [f.x - f.fz * sd * l, f.z + f.fx * sd * l, f.y]; };
+      const at = (u, l) => { if (q.straight) return [f0.x + f0.fx * u - f0.fz * sd * l, f0.z + f0.fz * u + f0.fx * sd * l, f0.y]; const f = frameAt(q.atM + u); return [f.x - f.fz * sd * l, f.z + f.fx * sd * l, f.y]; };
       const across = q.deepM ? (low ? [-.2] : [-.42, -.16, .12, .38]) : []; for (const sheet of [...(low ? [0] : [0, 1, 2]), ...across.map((_, i) => 3 + i)]) {
         const b0 = P.length / 3; let run = 0; way.forEach(([l, y, steep, torn], j) => {
           if (j) run += Math.hypot(l - way[j - 1][0], y - way[j - 1][1]); const half = W / 2 * (.72 + .5 * torn) * (1 + .12 * wave(run / 6, seed + sheet)) * (sheet === 2 ? 1.15 : 1);

@@ -87,11 +87,13 @@ def chatarra(far):      # an old lorry on its side among the ferns, rusted throu
     m.box(-.9, .15, 0, 4.4, .16, 2.1, F)
     for k in range(9): m.box(-3.0 + k * .52, .3, -1.02, .10, 1.35, .07, hexed(mix(B, RUST, (k % 3) / 3))); m.box(-3.0 + k * .52, .3, 1.02, .10, .8 + .5 * ((k * 7) % 5) / 5, .07, hexed(mix(B, RUST, (k % 4) / 4)))
     for y in (.55, .95, 1.4): m.box(-.95, y, -1.03, 4.2, .20, .05, B); m.box(-1.4, y - .1, 1.03, 3.2, .18, .05, B)
-    m.box(2.35, .1, 0, 1.75, .95, 2.0, RUST); m.box(2.05, 1.05, 0, 1.15, .85, 1.85, '#5f7a80'); m.box(2.64, 1.13, 0, .06, .62, 1.6, '#1e2424'); m.box(3.45, .2, 0, .75, .62, 1.7, RUST)
-    for x, z in ((2.9, -1.0), (2.9, 1.0), (-1.9, -1.02), (-2.8, 1.02)): m.ring(x, .12, z, .38, .13, s + 4, '#262523', (0, 0, 1), 5 if far < 2 else 3)
-    for k, (x, y, z, r) in enumerate(((2.0, 1.9, .1, .75), (3.4, .85, .2, .6), (-1.6, .35, .1, 1.1), (-.2, .35, -.3, .9), (-3.0, .9, -.9, .6))): lump(m, (x, y, z), (r, r * .34, r * .8), 60 + k, s, MOSS, MOSSL, .3, topfrom=.2)
+    CAB, OLD = '#8c4630', '#6a3a28'; m.box(2.15, .25, 0, 1.5, .95, 2.0, CAB); m.box(2.0, 1.2, 0, 1.2, .80, 1.86, CAB); m.box(2.0, 2.0, 0, 1.3, .09, 1.96, OLD); m.box(3.35, .25, 0, .95, .80, 1.5, OLD); m.box(3.84, .34, 0, .05, .56, 1.2, '#2a2b28'); m.box(3.9, .18, 0, .12, .16, 2.0, '#8b8d86')
+    m.box(2.62, 1.28, 0, .06, .58, 1.6, '#141a1b'); [m.box(2.05, 1.28, e * .94, .74, .56, .05, '#141a1b') for e in (-1, 1)]; [m.box(3.35, .22, e * .92, 1.15, .34, .42, CAB) for e in (-1, 1)]; [m.ball(3.86, .86, e * .62, .15, '#d8d3bc', s) for e in (-1, 1)]
+    for x, z in ((3.35, -1.02), (3.35, 1.02), (-1.6, -1.06), (-1.6, 1.06), (-2.6, -1.06)): m.lathe(x, .08, z, [(.05, -.13), (.24, -.14, '#77756a'), (.26, -.12), (.50, -.13), (.52, 0), (.50, .13), (.05, .13)], s + 4, '#1d1d1b', axis=(0, 0, 1))
+    for k, (x, y, z, r) in enumerate(((1.8, 2.05, .3, .5), (-1.6, .35, .1, 1.1), (-.2, .35, -.3, .9))): lump(m, (x, y, z), (r, r * .34, r * .8), 60 + k, s, MOSS, MOSSL, .3, topfrom=.2)
     if far < 2:
-        for k in range(16): a = k * 2.4; x, z = -3.2 + (k * .43) % 6.6, 1.15 * (1 if k % 2 else -1); [cards(m, [(x, .5, z), (x + math.cos(a + j) * .5, 1.05, z + math.sin(a + j) * .5), (x + math.cos(a + j) * .95, .8, z + math.sin(a + j) * .95)], [.10, .13, .02], hexed(mix(MOSS, MOSSL, (j % 3) / 3))) for j in range(5)]
+        for k, (x, z) in enumerate(((-3.1, -1.5), (.4, 1.4), (3.0, -1.6))): [cards(m, [(x, 0, z), (x + math.cos(j * 1.1 + k) * .5, .8, z + math.sin(j * 1.1 + k) * .5), (x + math.cos(j * 1.1 + k) * 1.1, .55, z + math.sin(j * 1.1 + k) * 1.1)], [.10, .14, .02], hexed(mix(MOSS, MOSSL, (j % 3) / 3))) for j in range(6)]
+    t = .30; R = np.array([[1, 0, 0], [0, math.cos(t), -math.sin(t)], [0, math.sin(t), math.cos(t)]]); m.V = list(np.array(m.V) @ R.T); m.N = list(np.array(m.N) @ R.T)      # (it leans into the slope)
     return m
 
 

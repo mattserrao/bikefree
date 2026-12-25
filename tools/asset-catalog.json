@@ -16178,9 +16178,9 @@
    "kit": "models/deathroad/ledge.json",
    "kind": "other",
    "lods": [
-    2930,
-    2210,
-    922
+    2184,
+    1544,
+    1080
    ],
    "format": "bikefree-scenery-1",
    "users": [

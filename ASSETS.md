@@ -2329,7 +2329,7 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 | `co_vacas` | colombia/letras.json | 312 / 264 / 168 | letras, patios |
 | `dr_balcon` | deathroad/ledge.json | 556 / 426 / 294 | deathroad |
 | `dr_bicis` | deathroad/ledge.json | 4040 / 2728 / 1240 | deathroad |
-| `dr_chatarra` | deathroad/ledge.json | 2930 / 2210 / 922 | deathroad |
+| `dr_chatarra` | deathroad/ledge.json | 2184 / 1544 / 1080 | deathroad |
 | `dr_cruz` | deathroad/ledge.json | 2470 / 1446 / 524 | deathroad |
 | `dr_cruzb` | deathroad/ledge.json | 1428 / 836 / 350 | deathroad |
 | `dr_cruzc` | deathroad/ledge.json | 2548 / 1540 / 570 | deathroad |
@@ -6895,7 +6895,7 @@ Every field a route's scene may have (`js/world/toolbox/scene-schema.js` has the
 | `riverFlow` |  | river flow directions | 10 |
 | `qcAccept` |  | course QC warnings reviewed and accepted: [{check, fromM, toM, why}] (reported as info) | 30 |
 | `niches` | atM, side, halfM, deepM | [amalfi treatment] level ground let into the bank beside the road, for a house in a cliff: halfM each way along, deepM from the road's middle | 2 |
-| `ledge` | fromM, toM, benchM, outM, even, soft, backM, wall, wallM, drop, dropM | [peru-bolivia] a road cut into a cliff: the ground rises straight from its inner edge and falls from its outer one | 5 |
+| `ledge` | fromM, toM, benchM, outM, even, soft, off, backM, wall, wallM, drop, dropM | [peru-bolivia] a road cut into a cliff: the ground rises straight from its inner edge and falls from its outer one | 5 |
 | `rideLight` | fromM, toM, to | [peru-bolivia] the light eased to another along the ride (metres ridden): to: { elev, az, top, horizon, sun, sunI, hemiSky, hemiGround, hemiI, exposure }; live light only | 2 |
 | `winterTrees` |  | [pittsburgh showcase] the engine draws the norge pack's bare oaks and dark spruces (js/engine/species.js WINTER); without it those names plant nothing there | 1 |
 | `treeTileM` |  | [pittsburgh showcase] how much ground one tile of the planted woods covers, m (192): larger, fewer draws; the engine only | 29 |
@@ -6941,7 +6941,7 @@ Every field a route's scene may have (`js/world/toolbox/scene-schema.js` has the
 | `stepFalls` | name, at, bearing, line, bedM, jointM, deepM, seed, color, color2, pool, foam, spray, bow | [trollstigen treatment] a great waterfall that comes down a mountainside in leaps: a bowl of bedded rock, water that jumps clear of the ledges, a pool, spray over the road, a rainbow in it | 1 |
 | `cliffFaces` | from, to, into, reachM, low, high, steep, stepM, bedM, jointM, deepM, dip, color, color2, rim, wet, roadM, bare, merge, seed | [trollstigen treatment] a great rock wall drawn as beds, joints and blocks wherever the hillside is steep, wet in streaks; the gentler ledges between stay grass | 1 |
 | `ledgeRock` | spans, footM, edgeM, maxM, tall, deepM, roofs, bare, gaps, bays, color, color2, green, plants, chapters, lip, level, seed | [deathroad treatment] a road hewn into a jungle cliff: living rock up from its inner edge and down from its outer one, ferns, vines and broad leaves rooted on it, overhangs across the road (roofs) | 1 |
-| `ledgeFalls` | name, atM, side, wideM, fromLat, highM, aboveM, toLat, downM, edgeM, deepM, under, thick, spray, mist, seed | [deathroad treatment] water that falls from the rock beside or over a road, breaks on it (or falls clear past its edge) and runs on down the cliff; spray where it lands | 1 |
+| `ledgeFalls` | name, atM, side, wideM, fromLat, highM, aboveM, toLat, downM, edgeM, deepM, under, thick, spray, mist, straight, seed | [deathroad treatment] water that falls from the rock beside or over a road, breaks on it (or falls clear past its edge) and runs on down the cliff; spray where it lands | 1 |
 | `rockCuts` | fromM, toM, side, footM, maxM, minM, backM, bedM, jointM, deepM, color, color2, wet, seed | [trollstigen treatment] bare rock in level beds where a mountain road is blasted into the hillside, as high as the land behind it asks, wet in places | 1 |
 | `bankWalls` | fromM, toM, side, offM, minM, maxM, parapetM, fallM, closeM, color, cap, bed | [patios treatment] low walls behind an avenue's pavements, as high as the hillside asks, with a planted bed up to the slope; a parapet where the land falls away | 2 |
 | `breach` | asset, atM, right, headDeg, scale, highM, fromM, toM, firstS, everyS, splashM, airS, restM | [chapmans treatment] a whale that leaps out of the sea beside the road as the ride comes by, with its own white water | 1 |
