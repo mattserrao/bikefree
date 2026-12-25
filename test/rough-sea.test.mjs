@@ -19,7 +19,7 @@ const read = (p) => JSON.parse(readFileSync(new URL(`../${p}`, import.meta.url),
 test('storm deck: laid over the sky\'s own text, the open sky still there under another name; a look sets it, none clears it', () => {
   const g = decked(SKY_GLSL); assert.equal(g.split('vec3 skyFull(').length, 2); assert.ok(g.includes('vec3 skyOpen(vec3 d, float lod){')); assert.throws(() => decked('void main(){}'));
   assert.ok(hideDisc('x * pow(1. - cov * .98, 3.);').includes('deckAt')); setDeck([.9, .1, .5, .2]); assert.deepEqual(DECK.value.toArray(), [.9, .1, .5, .2]); setDeck(null); assert.equal(DECK.value.x, 0);
-  assert.deepEqual(Object.keys(ENGINE_ROUTES).filter((k) => ENGINE_ROUTES[k].deck), ['atlantic']); for (const q of ENGINE_ROUTES.atlantic.rideLight.keys) if (q.look.deck) assert.ok(q.look.deck.length === 4 && q.look.deck.every((v) => v >= 0 && v <= 1));
+  assert.deepEqual(Object.keys(ENGINE_ROUTES).filter((k) => ENGINE_ROUTES[k].deck), ['atlantic', 'hetchhetchy']); for (const q of ENGINE_ROUTES.atlantic.rideLight.keys) if (q.look.deck) assert.ok(q.look.deck.length === 4 && q.look.deck.every((v) => v >= 0 && v <= 1));
 });
 
 test('wind-bent trees: their names are known, their forms grow, and all turn one way', () => { for (const [k, [form]] of Object.entries(WIND_KINDS)) { assert.equal(kindOf(k)[0], k); assert.ok(WIND_FORMS[form] && WINDWARD.test(form)); } assert.ok(!WINDWARD.test('birch')); });
@@ -44,15 +44,15 @@ test('only the Atlantic Road asks for them (Lofoten for the shore rocks, Central
   for (const q of S.swellBursts) assert.ok(q.everyS >= 2 * Math.sqrt(2 * q.highM / 7.5) + .6 && Math.abs(q.right) > 9, JSON.stringify(q)); const kit = read('models/atlantic/coast.json').assets; for (const q of S.afloat) if (q.asset) assert.ok(kit[q.asset], q.asset);
 });
 
-test('the guardrail joins only where asked; the road past the finish is kept by the engine for the routes that ask (this one, Going-to-the-Sun, Torres del Paine, Linn Cove, Hunza, the Grossglockner, Kotor)', () => {
+test('the guardrail joins only where asked; the road past the finish is kept by the engine for the routes that ask (this one, Skaneateles Lake, Going-to-the-Sun, Torres del Paine, Linn Cove, Hunza, the Grossglockner, Kotor)', () => {
   const S = JSON.parse(readFileSync(new URL('../routes/scenes/atlantic.json', import.meta.url))), src = (f) => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
   assert.ok(S.mountainRoad.guardwalls.every((g) => g.joined)); assert.ok(S.afloat.filter((q) => q.kind === 'rotor').length >= 3);
-  assert.match(src('js/world/toolbox/structures/mountain-road.js'), /whole \|\| c\.joined \? step/); assert.equal((src('js/engine/routes.js').match(/roadOn: true/g) || []).length, 7);
+  assert.match(src('js/world/toolbox/structures/mountain-road.js'), /whole \|\| c\.joined \? step/); assert.equal((src('js/engine/routes.js').match(/roadOn: true/g) || []).length, 8);
 });
 
 test('the soft verge, the quiet names and the herds\' reach are off unless a route asks', () => {
   const src = (f) => readFileSync(new URL('../js/engine/' + f, import.meta.url), 'utf8');
   assert.match(src('ground.js'), /o\.softVerge \?/); assert.match(src('adopt.js'), /own\?\.quiet\?\.test/); assert.match(src('props.js'), /own\?\.herdM/);
-  for (const [k, n] of [['softVerge:', 17], ['quiet:', 2]]) assert.equal(src('routes.js').split(k).length - 1, n, k);      // (softVerge: wuling, trecime, trollstigen, amalfi, atlantic, castillo, chalten, chapmans, denali, haleakala, lavaux; quiet: atlantic, centralpark, shimanami, siena, linncove, hunza, goingtothesun, kotor)
+  for (const [k, n] of [['softVerge:', 19], ['quiet:', 2]]) assert.equal(src('routes.js').split(k).length - 1, n, k);      // (softVerge: skaneateles, wuling, trecime, trollstigen, amalfi, atlantic, castillo, chalten, chapmans, denali, haleakala, lavaux; quiet: atlantic, centralpark, shimanami, siena, linncove, hunza, goingtothesun, kotor, hetchhetchy)
   assert.deepEqual(src('routes.js').split('\n').filter((l) => l.includes('herdM:')).map((l) => l.trim().split(':')[0]), ['atlantic', 'chicamocha']);      // (the routes that asked)
 });

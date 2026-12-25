@@ -1,5 +1,5 @@
 // A lake so still that it mirrors all that stands beyond it: the scene drawn once more from under the water (toolbox/core/mirror-view.js), only along the stretch of road that looks over it. A scene asks:
-// "stillLake": { lat, lon (a point of the lake), fromM, toM (where it is worth its price), easeM (60), ripple (1), strong (.9: how much of the water is mirror) }. Everywhere else, and in rain, the lake keeps its own water. The engine only. [trecime treatment, 24 Dec 2026]
+// "stillLake": { lat, lon (a point of the lake), fromM, toM (where it is worth its price), easeM (60), ripple (1), strong (.9: how much of the water is mirror), whole (true: a great lake drawn in several pieces, all of them) }. Everywhere else, and in rain, the lake keeps its own water. The engine only. [trecime treatment, 24 Dec 2026]
 import * as THREE from '../../vendor/three.js';
 import { MirrorView } from '../world/toolbox/core/mirror-view.js';
 
@@ -11,7 +11,11 @@ export class StillLake {
   /** The lake that holds the point, its water taught to use the picture. */
   find(lakes) {
     const v = new THREE.Vector3(); let best = null, d = 1e9; for (const m of lakes || []) if (m.name === 'Lake') { m.updateWorldMatrix(true, false); const P = m.geometry.attributes.position; for (let i = 0; i < P.count; i += 3) { v.fromBufferAttribute(P, i).applyMatrix4(m.matrixWorld); const e = Math.hypot(v.x - this.at.x, v.z - this.at.z); if (e < d) { d = e; best = m; this.level = v.y; } } }      // (one mesh may hold several lakes, each at its own height)
-    if (!best) return null; const own = best.material.clone(); for (const [k, v] of Object.entries(best.material.uniforms)) own.uniforms[k] = v;      // (the clock and the sun go on being shared)
+    if (!best) return null; const part = this._teach(best); if (part && this.q.whole) for (const m of lakes) if (m !== best && m.name === 'Lake' && m.material.uniforms) { const P = m.geometry.attributes.position; v.fromBufferAttribute(P, 0).applyMatrix4(m.matrixWorld); if (Math.abs(v.y - this.level) < .6) (this.more ||= []).push(this._teach(m)); }      // (whole: a great lake comes in several pieces: every one at this height)
+    return part;
+  }
+  _teach(best) {
+    const own = best.material.clone(); for (const [k, v] of Object.entries(best.material.uniforms)) own.uniforms[k] = v;      // (the clock and the sun go on being shared)
     Object.assign(own.uniforms, this.u); const line = 'refl = mix(refl, ssr.rgb, ssr.a);'; if (!own.fragmentShader.includes(line)) { console.warn('still lake: the water has changed'); return null; }
     own.fragmentShader = own.fragmentShader.replace('uniform float bfMirror;', 'uniform float bfMirror; uniform sampler2D uStillT; uniform mat4 uStillM; uniform float uStill, uStillR;').replace(line, `${line}
         if (uStill > .001) { vec4 q = uStillM * vec4(vBfLake, 1.); vec2 at = q.xy / q.w + g * vec2(.5, 1.4) * uStillR / (1. + dist * .02); refl = mix(refl, texture2D(uStillT, clamp(at, .002, .998)).rgb, uStill); ssr.a = mix(ssr.a, 1., uStill); }`).replace('* bfMirror;', '* mix(bfMirror, 1.12, uStill);');
@@ -23,5 +27,5 @@ export class StillLake {
     if (ok && (this.n = (this.n || 0) + 1) > 12) {      // (the first pictures after loading hold only the sky, until the graphics card knows every material this way up)
       this.u.uStillT.value = this.mirror.texture; this.u.uStill.value = k * (this.q.strong ?? .9); }
   }
-  dispose() { this.mirror.dispose(); this.lake?.material.dispose(); }
+  dispose() { this.mirror.dispose(); this.lake?.material.dispose(); for (const m of this.more || []) m?.material.dispose(); }
 }
