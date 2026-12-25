@@ -139,6 +139,8 @@ def main():
             A[n + ('' if not l else f'-lod{l}')] = q; T.append(q['triangles'])
             if l == 0 and getattr(m, 'glow', None): g = M(7); g.l = 0; m.glow(g); A[n + '-glow'] = right(g).out()
         print(f'{n:22}', *T)
+    # the chapels and olives of the first scene, taken over, so that its own kit (8 MB, most of it the old rocks) need not be loaded
+    old = json.load(open(os.path.join(ROOT, 'models/ellada/meteora.json')))['assets']; A.update({k: v for k, v in old.items() if k.split('-')[0] in ('gr_xoklisi', 'gr_naos', 'gr_elies')})
     out = os.path.join(ROOT, 'models/meteora/rock.json'); os.makedirs(os.path.dirname(out), exist_ok=True); json.dump({'format': 'bikefree-scenery-1', 'positionScale': SCALE, 'note': 'Meteora (meteora treatment, 25 Dec 2026) — tools/meteora/rock_kit.py', 'assets': A}, open(out, 'w'), separators=(',', ':'))
     print(os.path.getsize(out) // 1024, 'KB,', len(gzip.compress(open(out, 'rb').read(), 6, mtime=0)) // 1024, 'KB zipped')
 

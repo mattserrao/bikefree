@@ -30,6 +30,11 @@ def apply(S, api):
     for i, (m, r) in enumerate(((84, 34), (92, 38), (80, 42), (90, 46), (100, 42), (74, 36))): put_ll(S, ('kafe', 'pagkos2', 'kafe', 'pagkaki', 'kafe', 'pagkos1')[i], *W.at(m, r), W.head(m) + 90 + i * 40, y=y)
     for m, r, n in ((86, 38, 7), (80, 36, 6), (95, 44, 6)): folk(*W.at(m, r), W.head(m) + 90, n, 'talk')
     for m, r in ((88, 31), (98, 47)): put_ll(S, 'fanari', *W.at(m, r), 0, y=y)
+    # before the lap's finish view: what lies between the camera and the houses
+    x0, y0 = W.pos(76); V = lambda deg, r: W.ll(x0 + math.sin(math.radians(deg)) * r, y0 + math.cos(math.radians(deg)) * r)
+    for i, (d, r) in enumerate(((34, 47), (44, 44), (53, 47), (40, 56), (50, 57), (60, 53), (30, 55))): put_ll(S, ('pagkos0', 'kafe', 'pagkos1', 'kafe', 'pagkos2', 'kafe', 'kafe')[i], *V(d, r), d + 180, y=y)
+    for d, r, n in ((38, 42, 7), (49, 42, 8), (57, 45, 6), (45, 51, 7)): folk(*V(d, r), d, n, 'talk')
+    for d, r in ((47, 49), (36, 60), (58, 58)): put_ll(S, 'fanari', *V(d, r), 0, y=y)
     for d, r in ((-60, 21), (0, 22), (60, 20), (110, 20)): put_ll(S, 'fanari', *at(h0 + d, r), 0, y=y)
     for m, r in ((108, 31),): put_ll(S, 'platanos', *W.at(m, r), 0, y=y)
     la, lo = W.ll(cx, cy); S['place'].append({'asset': 'mt_squarepaving', 'lat': round(float(la), 7), 'lon': round(float(lo), 7), 'rot': 0, 'pinned': True, 'overRoad': True, 'yAbs': round(y - .02, 2), 'clearM': 58, 'scale': 1})

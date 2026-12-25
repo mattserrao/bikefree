@@ -59,4 +59,4 @@ def apply(S, api):
     P = S['place']; old = ('gr_rock', 'gr_mandilas', 'gr_megalo', 'gr_varlaam', 'gr_triada', 'gr_stefanos', 'gr_rousanou', 'gr_nikolaos', 'gr_skalia', 'gr_dichty'); S['place'] = P = [p for p in P if not p['asset'].startswith(old)]
     P += [model(t) for t in TOWERS]
     for t in HOUSES.values(): P += [model(t), {'asset': f"mt_moni{t['house']}", 'lat': t['lat'], 'lon': t['lon'], 'rot': round(-t['yaw'] % 360, 1), 'pinned': True, 'overRoad': True, 'yAbs': round(t['top'] - .5, 1), 'clearM': 1, 'scale': t['k']}]
-    S['kits'] = ['models/meteora/rock.json'] + S['kits']; S['placeLodM'] = [420, 1100]; S['placeReachM'] = {**S.get('placeReachM', {}), **{f'gr_vrachos{n}': 6000 for n in SHAPES}, **{f'mt_moni{n}': 6000 for n in ('megalo', 'broad', 'spire', 'keep')}}
+    S['kits'] = ['models/meteora/rock.json']; S['placeLodM'] = [420, 1100]; S['placeReachM'] = {**S.get('placeReachM', {}), **{f'gr_vrachos{n}': 6000 for n in SHAPES}, **{f'mt_moni{n}': 6000 for n in ('megalo', 'broad', 'spire', 'keep')}}
