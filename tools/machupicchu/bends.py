@@ -15,7 +15,7 @@ def apply(S, api):
     # rock and ferns
     legs = [(a + 30, b - 30) for a, b in zip([1822] + BENDS[1:], BENDS[1:] + [8560])]; S['ledgeRock'] = {'spans': [[a, b] for a, b in legs if b - a > 60], 'footM': 5.5, 'edgeM': 4.2, 'maxM': 7.5, 'tall': [[3130, 3420, 12], [4180, 4300, 11], [5000, 5100, 13], [5880, 6200, 11], [6660, 6900, 12], [8090, 8250, 11]], 'level': [[0, way.END]],
                        'gaps': [[m - 21, m + 21] for m in (c[2] for c in fall.CROSS)], 'color': '#3b3e37', 'color2': '#6b685c', 'green': ['#2a4716', '#6c8c32'], 'plants': 1, 'lip': 1.2,
-                       'chapters': [[0, {'tint': '#d8c8a4', 'grow': -.05, 'plants': .8, 'vines': .14}], [3300, {'tint': '#c2c8b4', 'grow': .10, 'plants': 1.3, 'vines': .3, 'red': .10}], [5100, {'tint': '#a9b0a4', 'grow': .24, 'plants': 1.5, 'vines': .42, 'red': .22}], [6900, {'tint': '#d6d2c2', 'grow': -.06, 'plants': .8, 'vines': .12, 'red': .30}]]}
+                       'chapters': [[0, {'tint': '#d8c8a4', 'grow': -.05, 'plants': .8, 'vines': .14}], [3300, {'tint': '#c2c8b4', 'grow': .10, 'plants': 1.3, 'vines': .3, 'red': .10}], [5100, {'tint': '#a9b0a4', 'grow': .24, 'plants': 1.5, 'vines': .42, 'red': .22}], [6900, {'tint': '#d6d2c2', 'grow': -.06, 'plants': .8, 'vines': .12, 'red': .30}], [7840, {'tint': '#d6d2c2', 'grow': -.06, 'plants': 0, 'vines': 0, 'red': 0}], [8020, {'tint': '#d6d2c2', 'grow': -.06, 'plants': .8, 'vines': .12, 'red': .30}]]}
     S['mountainRoad'].pop('chevrons', None); S['boards'] = [b for b in S['boards'] if b['kind'] != 'warn']; S['hairpinWalls'] = {'minDropM': 3, 'parapetM': .5, 'color': '#8f897b', 'courses': True}
     # the water goes under the road between low walls
     for s, y, m in fall.CROSS: [it('pretil', m, sd, 5.0, face='road') for sd in ('left', 'right')]
@@ -26,7 +26,7 @@ def apply(S, api):
     g('gallito', 4106, 'left' if valley(4106) < 0 else 'right', 5.9, rot=-20); g('nicho', FINDS['nicho'][0], FINDS['nicho'][1], 7.0, scale=1.45, tilt=False); g('gigante', FINDS['gigante'][0], FINDS['gigante'][1], 7.6, rot=4); S['roadKit']['lie'] = {**S['roadKit'].get('lie', {}), 'gigante': 13}
     m, sd = FINDS['oso']; rock(P, put, 2, m, sd, 8.6, 20, .62); P.append(put('mp_oso', m, sd, 7.6, y=1.35, rot=60, scale=1.35, clearM=3, keep=True, overRoad=True))
     for m in (6398, 7356): it('escobar', m, 'right' if valley(m) > 0 else 'left', 5.0, face='away')
-    S['ledgeRock']['gaps'] += [[m - h, m + h] for (m, _), h in ((FINDS['pena'], 7), (FINDS['nicho'], 4.5), (FINDS['gigante'], 9), (FINDS['oso'], 6))] + [[2655, 2790], [7005, 7095], [7870, 8030]]      # (no leaves before the raised camera)
+    S['ledgeRock']['gaps'] += [[m - h, m + h] for (m, _), h in ((FINDS['pena'], 7), (FINDS['nicho'], 4.5), (FINDS['gigante'], 9), (FINDS['oso'], 6))] + [[2655, 2790], [7005, 7095]]      # (no leaves before the raised camera)
     # a boulder or two inside most bends, so that each turns round something
     for k, m in enumerate(BENDS[1:]): rock(P, put, (k * 3) % 4, m, ins(m), 8.8, k * 77 % 360, (.7, .95, .62, .8)[k % 4])
     # the cut rock begins behind a boulder with ferns round it, not with a sawn end
