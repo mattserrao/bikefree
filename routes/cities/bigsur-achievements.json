@@ -16,22 +16,22 @@
    {
     "id": "malpaso-creek-bridge",
     "name": "Malpaso Creek Bridge",
-    "lat": 36.481753,
-    "lon": -121.937154,
+    "lat": 36.481663,
+    "lon": -121.937158,
     "r": 50
    },
    {
     "id": "garrapata-creek-bridge",
     "name": "Garrapata Creek Bridge",
-    "lat": 36.435771,
-    "lon": -121.919007,
+    "lat": 36.417308,
+    "lon": -121.91386,
     "r": 50
    },
    {
     "id": "rocky-creek-bridge",
     "name": "Rocky Creek Bridge",
-    "lat": 36.379671,
-    "lon": -121.902198,
+    "lat": 36.379602,
+    "lon": -121.902269,
     "r": 50
    },
    {
@@ -44,8 +44,8 @@
    {
     "id": "little-sur-river-bridge",
     "name": "Little Sur River Bridge",
-    "lat": 36.33243,
-    "lon": -121.885441,
+    "lat": 36.3326,
+    "lon": -121.885373,
     "r": 50
    }
   ],
