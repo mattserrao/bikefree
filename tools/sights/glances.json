@@ -1986,7 +1986,7 @@
    "topM": 0,
    "maxDeg": 24,
    "backM": 5.5,
-   "liftM": 2,
+   "liftM": 3.2,
    "clearM": 0,
    "easeM": 60
   },

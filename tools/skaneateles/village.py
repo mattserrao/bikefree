@@ -52,7 +52,7 @@ def apply(S, api):
     it('mailboxes', 905, 'left', 6.6); it('mailboxes', 1335, 'left', 6.6)
     # pavements
     av = [{'fromM': a, 'toM': b, 'left': 3.05, 'right': 3.05, 'walkL': l, 'walkR': r, 'beyondL': bl, 'beyondR': 'bank'} for a, b, l, r, bl in ((0, 215, 3.6, 2.8, 'bank'), (215, 315, 5.0, 2.8, 'none'), (315, 440, 5.0, 5.0, 'none'), (440, END_V, 2.2, 2.2, 'bank'))]
-    S['avenue'] = {'smooth': 1, 'chunkM': 640, 'openEnd': 1, 'asphalt': '#6f6e6b', 'walk': '#a86a54', 'kerb': '#c9c5ba', 'stone': '#b9b4a8', 'lawn': '#5f8236', 'junctions': [], 'crossings': [212, 318, 436, 604], 'streets': [], 'stops': [0, END_V, round(W.END)], 'stretches': av}
+    S['avenue'] = {'smooth': 1, 'chunkM': 640, 'openEnd': 1, 'asphalt': '#6f6e6b', 'walk': '#a86a54', 'kerb': '#c9c5ba', 'stone': '#b9b4a8', 'lawn': '#5f8236', 'junctions': [], 'crossings': [212, 318, 436, 604], 'streets': [], 'stops': [0, END_V, 21790], 'stretches': av}
     S.pop('oldTown', None); S['paving'] = []; S['frontRow'] = {'sets': []}; S['streetFurniture'] = False; S['andenes'] = {'zones': []}
     S['homes']['place'] = homes(0, 99999); S['homes'].pop('map', None); S['homes'].update(walls=['#f3f1ea', '#dfe6e6', '#efe4c4', '#b9c9d2', '#f6f3ea', '#c9d4c0', '#ecd9b0', '#f3f1ea', '#a9bcc6'], wear=.02, yards=False)
     row = api['row']; mp = ('amaple0', 'amaple1')

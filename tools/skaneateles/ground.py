@@ -29,12 +29,15 @@ def main():
     SE = seats(z); FX = W.xy(FALLS[0], -FALLS[2])
 
     def shape(h, la, lo):
-        la, lo = np.broadcast_to(la, h.shape), np.broadcast_to(lo, h.shape); out = np.array(h, float); r, m, lat, road = (np.asarray(q).reshape(h.shape) for q in W.near(la, lo)); near = r < 620
+        la, lo = np.broadcast_to(la, h.shape), np.broadcast_to(lo, h.shape); out = np.array(h, float); r, m, lat, road = (np.asarray(q).reshape(h.shape) for q in W.near(la, lo)); near = (r < 620) | (r < 1500) & (lat > 0) & ((m > VIEW - 400) & (m < VIEW + 900) | (m > 17300) & (m < 18900))
         if not near.any(): return out
         o, r, m, lat, road = out[near], r[near], m[near], lat[near], road[near]; x, y = W.local(la[near], lo[near]); wet = o < LAKE + .35; was = o.copy(); inland = 1 - S(9500, 9700, m) * 0
         free = 1 - np.max([bay(m, a, b, 60) for a, b in KEEP], axis=0)
         # toward the lake nothing stands higher than the line from the road's edge down
         fall = np.where(m < 1450, .03, np.where(m < 9500, .055, .05)); cap = road - .25 - fall * np.maximum(r - 7, 0); k = (lat > 0) * free * S(4.5, 9, r) * S(600, 420, r); o = o + (np.minimum(o, np.maximum(cap, LAKE + .5)) - o) * k * ~wet
+        # below the overlook, and below the sunflowers, the hill falls away at one in eight, or its own brow hid the lake
+        k = bay(m, VIEW - 170, VIEW + 640, 180) * (lat > 0) * S(12, 34, r) * S(1450, 1000, r); o = o + (np.minimum(o, np.maximum(road - .4 - .122 * np.maximum(r - 12, 0), LAKE + 2.5)) - o) * k * ~wet
+        k = bay(m, 17620, 18420, 220) * (lat > 0) * S(12, 40, r) * S(1450, 1000, r); o = o + (np.minimum(o, np.maximum(road - .4 - .115 * np.maximum(r - 12, 0), LAKE + 2.5)) - o) * k * ~wet
         # the banks beside the road: never steeper than one in three close by, both sides
         d = np.maximum(r - 5.0, 0); lim = .22 + .10 * np.minimum(d, 7) + .36 * np.maximum(d - 7, 0); lo_, hi_ = road - lim, road + lim * .9; q = S(46, 24, r) * ~wet; o = o + (np.clip(o, np.where(lat > 0, np.maximum(lo_, LAKE - .2), lo_), hi_) - o) * q
         # terraces: the overlook, the finish
@@ -42,6 +45,9 @@ def main():
         k = bay(m, 21500, 21798, 40) * (lat < 0) * S(26, 13, r); o = o + (road - .15 - o) * k
         k = (m >= 21790) * S(260, 200, r); o = o + (np.minimum(o, road - .15 + .20 * np.maximum(r - 16, 0)) - o) * k; k = (m >= 21796) * S(34, 14, r); o = o + (road - .15 - o) * k
         k = S(21480, 21620, m) * (lat < 0) * S(240, 190, r); o = o + (np.minimum(o, road - .15 + .24 * np.maximum(r - 14, 0)) - o) * k      # (and the hill behind it no steeper than a meadow)
+        # past the finish line the land turns evenly from the open side to the hill's, with no step on the road's own line
+        e = W.xy(21788, 0); hh = np.radians(W.head(21786)); al = (x - e[0]) * np.sin(hh) + (y - e[1]) * np.cos(hh); ac = (x - e[0]) * np.cos(hh) - (y - e[1]) * np.sin(hh); t = np.clip(-ac / np.maximum(r, 1) / .95, 0, 1); t = t * t * (3 - 2 * t)
+        k = S(-4, 14, al) * (ac < 0) * S(600, 420, r) * ~wet; o = o + (np.minimum(o, road - .2 + (.25 * t - .05) * np.maximum(r - 10, 0)) - o) * k
         # the village street and its lake front: a lawn that falls evenly to the water
         k = bay(m, 0, 470, 20) * (lat > 0) * S(12, 20, r) * (~wet); o = o + (np.minimum(o, road - .3 - .055 * np.maximum(r - 12, 0)) - o) * k; k = S(1500, 1420, m) * S(11, 7.5, r) * ~wet; o = o + (road - .17 - o) * k
         # the brook's glen: a rock step across the uphill bank, a notch down its middle
