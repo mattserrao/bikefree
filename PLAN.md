@@ -4149,16 +4149,26 @@ One damp road surface with about 200 junctions, PPG Place as mirrored glass, the
 - [x] Shared engine: distance to the road line for trees and poles, heights kept for things at sea, homes by their front door, rock, wet roads, own weather on five routes, Uyuni's gold and mirror
 - [ ] Still open: famous sights, repeated faults, the weakest routes (Project doc route-audit-fixes-2026-12-23)
 
-## v1.100.0 — Tizi n'Tichka: the Pittsburgh treatment (branch `treat-tichka-test`, PR #352, 25 Dec)
+## v1.101.0 — Tizi n'Tichka: the Pittsburgh treatment (branch `treat-tichka-test`, PR #352, 25 Dec)
 
 From a green valley of walnuts and earth villages up through red-brown rock to a busy pass. Review agent 20/30 before its fixes; own estimate about 24/30 after them, not scored again. The route's own parts are in `tools/tichka/`; the ride itself is not changed.
 
 - Faults gone: combed lines on the mountainsides, hills turning white in rain (km 17.1), two blank walls at km 11.4. The longest gap with nothing of size beside the road went from 4,150 m to 580 m (own count, which includes the street kit).
 - By the road: Berber villages, terraces, walnut groves, pottery and fossil stalls, mule tracks, a tea stop, a football field; at km 25.3 the camera looks down on the bends. The pass is larger than in life, with a snow peak set straight ahead of the finish.
 - Set piece: cloud pours over the ridge beside the pass. Light: low gold in the valley, clear white at the top.
-- Shared, off unless asked: `roadKit.bare` (trodden ground round stalls and houses), `rockCuts[].dim` (pale rock turned down on phones), `js/engine/atlas-trees.js` (almond, walnut, juniper).
+- Shared, off unless asked: `roadKit.bare` (trodden ground round stalls and houses), `js/engine/atlas-trees.js` (almond, walnut, juniper).
 - Cost at 11 places on High, with shadows: worst 227 draws (km 15.7) and 2.13 M triangles (km 30.7).
 - Left: km 26.7-27.7 is plain high pasture; the rider's shadow smears (shared fault); `ride_check` still reports a 3.4 km gap because it does not see `roadKit`; frame rate, motion, a real phone and a full ride in the app not checked.
+
+## v1.100.0 — Going-to-the-Sun Road: the Pittsburgh treatment (branch `treat-goingtothesun-test`, PR #354, 25 Dec)
+
+One clear morning, from Apgar on Lake McDonald over Logan Pass to the shore of St. Mary Lake. Review agent 20/30 before its fixes, self-scored 27/30 after them. The route's parts are in `tools/goingtothesun/`, its script is `tools/goingtothesun_scenes.py`.
+
+- The owner's choice: the whole road is drawn together, from 151 km there and back to 32.9 km one way (690 m up, the pass at km 20.6). Segments are new and old times are not comparable; the line no longer follows the real road.
+- The Weeping Wall in flood with a rainbow (km 17.45-17.73), the Triple Arches (km 18.16), two tunnels of bare rock, snow at the pass, McDonald Creek with rapids, Wild Goose Island, a ranger station with horses (km 10.6), log lodges, red buses, moose, elk and goats.
+- Toolbox, off unless asked: `weepWall`, `snowPatches`; `rockCuts[].phone`, `tunnels[].hewn.calm`, `lookouts[].color` and `benches`, `arch: false` for climbs; in `routes.js` `bore.both` and `bore.lift`.
+- Cost at 22 places on High with shadows: about 195 draws on average, worst 263. Light reaches 221 draws in one place (limit 220). Smaller download than before.
+- Left: km 8-13 is mostly forest; the hills across the lake at km 31 are plain; "Over and Back" needs both climbs in one ride; frame rate, motion, Reverse and a real phone not checked.
 
 ## v1.99.0 — Venice and Burano, a new route (branch `new-venice-test`, PR #341, 24 Dec)
 

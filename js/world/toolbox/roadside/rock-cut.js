@@ -1,7 +1,8 @@
 // Where a mountain road is blasted into the hillside: a wall of bare rock in level beds, as high as the land behind it asks, water running down it here and there. [trollstigen treatment, 24 Dec 2026]
 //
 //   scene "rockCuts": [{ "fromM", "toM", "side": "left" | "right", "footM": how far from the road's middle its foot stands, 7.2; "maxM": no higher than this, 9; "minM": no wall where the land rises less, 1.5; "backM": how far behind the foot the land is asked for its height, 9;
-//     "bedM": a bed's thickness, 1.3; "jointM": 3.6; "deepM": how far blocks stand out, .8; "color", "color2": its two greys; "wet": 0–1 how much of it runs with water, .5; "dim": pale rock turned down again where the renderer brightens it ([tichka treatment], off unless given); "seed" }]
+//     "bedM": a bed's thickness, 1.3; "jointM": 3.6; "deepM": how far blocks stand out, .8; "color", "color2": its two greys; "wet": 0–1 how much of it runs with water, .5; "seed"; "phone": its paint's share of brightness on the phone renderer, for pale rock that comes out white there, 1 }]
+//   C.walls: [{ q, line(s) }]: each wall's outline, for water that runs over it (landscape/weep-wall.js)
 //   const C = new RockCuts(parent, list, { frameAt, heightAt, end, low, gain: how much brighter its rock is painted (a renderer without a stone skin of its own) })      C.group · C.dispose()
 // Its top leans back into the slope and ends under the grass; both ends run out into the ground. It keeps clear of every other leg of the road. One draw per 400 m.
 import * as THREE from '../../../../vendor/three.js';
@@ -18,12 +19,12 @@ export function heights(rise, { min = 1.5, max = 9, ease = 5, least = 6 } = {}) 
 
 export class RockCuts {
   constructor(parent, list, { frameAt, heightAt, end, low = false, gain = 1 }) {
-    this.group = new THREE.Group(); this.group.name = 'Rock cuts'; parent.add(this.group); this.mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .78, metalness: 0 }); this.mat.color.setScalar(gain);
+    this.walls = []; this.group = new THREE.Group(); this.group.name = 'Rock cuts'; parent.add(this.group); this.mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .78, metalness: 0 }); this.mat.color.setScalar(gain);
     const step = low ? 3 : 1.6, road = new Map(), key = (x, z) => `${Math.floor(x / 20)},${Math.floor(z / 20)}`; for (let s = 0; s < end; s += 4) { const f = frameAt(s), k = key(f.x, f.z); (road.get(k) || road.set(k, []).get(k)).push([f.x, f.z, s]); }
     const other = (x, z, s) => { let d = 99; for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) for (const q of road.get(`${Math.floor(x / 20) + i},${Math.floor(z / 20) + j}`) || []) if (Math.abs(q[2] - s) > 45) d = Math.min(d, Math.hypot(q[0] - x, q[1] - z)); return d; };
     const chunks = new Map(), into = (s) => { const k = Math.floor(s / 400); return chunks.get(k) || chunks.set(k, new Faces()).get(k); }, c = new THREE.Color();
     for (const q of list || []) {
-      const sd = q.side === 'left' ? -1 : 1, foot = q.footM ?? 7.2, back = q.backM ?? 9, bed = (q.bedM ?? 1.3) * (low ? 1.7 : 1), o = { jointM: q.jointM ?? 3.6, deepM: q.deepM ?? .8, seed: q.seed ?? 0 }, A = new THREE.Color(q.color || '#43484a'), B = new THREE.Color(q.color2 || '#5b5f5e'), wet = q.wet ?? .5, R = []; if (gain !== 1 && q.dim) { A.multiplyScalar(q.dim); B.multiplyScalar(q.dim); }
+      const sd = q.side === 'left' ? -1 : 1, foot = q.footM ?? 7.2, back = q.backM ?? 9, bed = (q.bedM ?? 1.3) * (low ? 1.7 : 1), o = { jointM: q.jointM ?? 3.6, deepM: q.deepM ?? .8, seed: q.seed ?? 0 }, A = new THREE.Color(q.color || '#43484a'), B = new THREE.Color(q.color2 || '#5b5f5e'), dim = gain > 1 && q.phone ? [A, B].forEach((k) => k.multiplyScalar(q.phone)) : 0, wet = q.wet ?? .5, R = [];
       for (let s = Math.max(1, q.fromM); s <= Math.min(end - 1, q.toM); s += step) {
         const f = frameAt(s), at = (l) => [f.x - f.fz * sd * l, f.z + f.fx * sd * l]; let far = foot + 1; while (far < foot + back + 5 && other(...at(far + 1), s) > 7.6) far += 1;
         const l = Math.min(far, foot + back), g = heightAt(...at(l)); R.push({ s, f, at, far, rise: other(...at(foot + 1.5), s) < 8.4 ? 0 : g - f.y });
@@ -36,6 +37,8 @@ export class RockCuts {
         if (!H[i]) return null; const y0 = r.f.y - .7, h = -.6 + (H[i] + .6) * (1 + .10 * wave(r.s / 7, o.seed) + .05 * wave(r.s / 2.7, o.seed + 1)), P = []; return { ...r, y0, h, P };
       });
       const face = (r, y, b) => { const t = (y - r.f.y) / 9; return foot + .45 * wave(r.s / 11, o.seed + 5) + Math.max(0, t) * 1.7 - blockOut(b, r.s, o); };
+      // ([goingtothesun treatment] for water over it: the rock's own outline at metre s, top first: [[height over the road, how far from its middle]], the nearer of the two columns beside s; null where no wall stands)
+      this.walls.push({ q, line: (s) => { const u = (s - (R[0]?.s ?? 0)) / step, two = [COL[Math.floor(u)], COL[Math.ceil(u)]]; if (!two[0] || !two[1]) return null; const [m, n] = two.map((r) => bedRows(r.y0, r.f.y + r.h, bed, .04 * r.s).map(([y, b]) => [y - r.f.y, face(r, y, b)]).reverse()), at = (L, y) => { for (let i = 1; i < L.length; i++) if (y >= L[i][0]) { const e = (y - L[i][0]) / Math.max(.001, L[i - 1][0] - L[i][0]); return L[i][1] + (L[i - 1][1] - L[i][1]) * Math.min(1, e); } return L.at(-1)[1]; }; return [...m.map(([y]) => y), ...n.map(([y]) => y)].filter((y) => y <= Math.min(m[0][0], n[0][0]) + .01).sort((a, b) => b - a).map((y) => [y, Math.min(at(m, y), at(n, y))]); } });
       for (let i = 0; i + 1 < COL.length; i++) {
         const a = COL[i], b = COL[i + 1]; if (!a || !b) continue; const F = into(a.s), dip = .04 * a.s, top = Math.max(a.f.y + a.h, b.f.y + b.h), rows = bedRows(Math.min(a.y0, b.y0), top, bed, dip), V = (r, y, bd) => { const l = face(r, y, bd), [x, z] = r.at(Math.max(foot - .7, l)); return [x, y, z]; };
         const q4 = (p, k, m, n, col) => (sd > 0 ? F.quad(k, p, n, m, col) : F.quad(p, k, m, n, col)), run = wave(a.s / 5.3, o.seed + 9) * .6 + wave(a.s / 1.9, o.seed + 10) * .4, damp = Math.max(0, Math.min(1, (run - .55 + wet) * 2.2));

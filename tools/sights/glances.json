@@ -1884,5 +1884,27 @@
   {"name": "The bends of Tichka", "fromM": 25236, "toM": 25346, "lat": 31.320838, "lon": -7.376605, "topM": 0, "maxDeg": 34, "backM": 15, "wideDeg": 8, "easeM": 45, "riseM": 13},
   {"name": "The snow wall from the belvedere", "fromM": 25690, "toM": 25800, "lat": 31.305264, "lon": -7.43005, "topM": 900, "maxDeg": 48, "backM": 4, "wideDeg": 6, "easeM": 50},
   {"name": "The cloud over the ridge", "fromM": 29330, "toM": 29560, "lat": 31.279153, "lon": -7.399202, "topM": 200, "maxDeg": 30, "backM": 3, "wideDeg": 8, "easeM": 80}
+ ],
+ "goingtothesun": [
+  {"name": "The boats at Apgar", "fromM": 120, "toM": 270, "lat": 48.647777, "lon": -113.815361, "topM": 130, "maxDeg": 30, "backM": 1, "wideDeg": 4, "easeM": 60, "clearM": 60},
+  {"name": "Up Lake McDonald", "fromM": 900, "toM": 1240, "lat": 48.666485, "lon": -113.808409, "topM": 260, "maxDeg": 24, "backM": 1, "wideDeg": 4, "easeM": 60, "clearM": 60},
+  {"name": "The lodge", "fromM": 4000, "toM": 4146, "lat": 48.665971, "lon": -113.792366, "topM": 14, "maxDeg": 36, "backM": 1, "wideDeg": 4, "easeM": 46, "clearM": 60},
+  {"name": "The creek", "fromM": 5570, "toM": 5740, "lat": 48.676968, "lon": -113.780924, "topM": 2, "maxDeg": 24, "backM": 1, "wideDeg": 0, "easeM": 60, "clearM": 60, "liftM": 1, "downDeg": 2},
+  {"name": "Heavens Peak", "fromM": 7080, "toM": 7380, "lat": 48.70256, "lon": -113.7853, "topM": 420, "maxDeg": 30, "backM": 1, "wideDeg": 6, "easeM": 60, "clearM": 60},
+  {"name": "The creek again", "fromM": 7480, "toM": 7640, "lat": 48.692568, "lon": -113.772569, "topM": 2, "maxDeg": 22, "backM": 1, "wideDeg": 0, "easeM": 60, "clearM": 60, "liftM": 1, "downDeg": 2},
+  {"name": "The pass, far off", "fromM": 13980, "toM": 14290, "lat": 48.68442, "lon": -113.72114, "topM": 300, "maxDeg": 34, "backM": 1, "wideDeg": 4, "easeM": 60, "clearM": 60},
+  {"name": "Down the valley", "fromM": 14760, "toM": 15060, "lat": 48.71039, "lon": -113.733099, "topM": 60, "maxDeg": 32, "backM": 1, "wideDeg": 0, "easeM": 60, "clearM": 60, "riseM": 2, "downDeg": 2},
+  {"name": "Bird Woman Falls", "fromM": 15440, "toM": 15820, "lat": 48.70051, "lon": -113.72892, "topM": 260, "maxDeg": 32, "backM": 1, "wideDeg": 4, "easeM": 60, "clearM": 60},
+  {"name": "Clements Mountain", "fromM": 16560, "toM": 16900, "lat": 48.69443, "lon": -113.73147, "topM": 420, "maxDeg": 26, "backM": 1, "wideDeg": 4, "easeM": 60, "clearM": 60},
+  {"name": "The Weeping Wall", "fromM": 17440, "toM": 17600, "lat": 48.712247, "lon": -113.728049, "topM": 26, "maxDeg": 18, "backM": 1, "wideDeg": 8, "easeM": 50, "clearM": 60},
+  {"name": "The Triple Arches", "fromM": 17990, "toM": 18110, "lat": 48.713206, "lon": -113.721721, "topM": 0, "maxDeg": 26, "backM": 1, "wideDeg": 0, "easeM": 40, "clearM": 60, "downDeg": 2},
+  {"name": "Mount Reynolds", "fromM": 18960, "toM": 19400, "lat": 48.68442, "lon": -113.72114, "topM": 420, "maxDeg": 20, "backM": 1, "wideDeg": 4, "easeM": 60, "clearM": 60},
+  {"name": "The high meadow", "fromM": 20320, "toM": 20520, "lat": 48.69528, "lon": -113.67518, "topM": 300, "maxDeg": 28, "backM": 1, "wideDeg": 4, "easeM": 60, "clearM": 60},
+  {"name": "Going-to-the-Sun Mountain", "fromM": 21760, "toM": 22160, "lat": 48.69528, "lon": -113.67518, "topM": 480, "maxDeg": 30, "backM": 1, "wideDeg": 4, "easeM": 60, "clearM": 60},
+  {"name": "Jackson Glacier", "fromM": 23160, "toM": 23480, "lat": 48.65843, "lon": -113.70113, "topM": 480, "maxDeg": 20, "backM": 1, "wideDeg": 2, "easeM": 60, "clearM": 60},
+  {"name": "Little Chief", "fromM": 24420, "toM": 24760, "lat": 48.67494, "lon": -113.66206, "topM": 700, "maxDeg": 38, "backM": 1, "wideDeg": 6, "easeM": 60, "clearM": 60},
+  {"name": "Wild Goose Island", "fromM": 26990, "toM": 27170, "lat": 48.693049, "lon": -113.648234, "topM": 10, "maxDeg": 30, "backM": 1, "wideDeg": -6, "easeM": 60, "clearM": 60, "riseM": 2},
+  {"name": "Wild Goose Island, close", "fromM": 27890, "toM": 28010, "lat": 48.693049, "lon": -113.648234, "topM": 10, "maxDeg": 48, "backM": 1, "wideDeg": 0, "easeM": 60, "clearM": 60, "riseM": 2},
+  {"name": "Across the lake", "fromM": 32200, "toM": 32520, "lat": 48.67494, "lon": -113.66206, "topM": 500, "maxDeg": 30, "backM": 1, "wideDeg": 2, "easeM": 60, "clearM": 60}
  ]
 }

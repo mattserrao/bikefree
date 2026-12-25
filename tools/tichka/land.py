@@ -20,7 +20,7 @@ def apply(S, api):
     flat = lambda m, sd: any(a - 8 < m < b + 8 and s == sd for a, b, s, *_ in BENCHES)
     # ---- rock: long tilted beds where the road is cut in, the same rock breaking out of the slopes above, loose blocks at its foot
     TONES = (('#8c6555', '#a87f64'), ('#7d5f58', '#a08068'), ('#96705a', '#b48f70'))
-    S['rockCuts'] = [{'fromM': a, 'toM': b, 'side': sd, 'footM': 7.6, 'maxM': (7.5, 10, 6.5, 9)[k % 4], 'minM': 1.6, 'backM': 8, 'bedM': (1.5, 1.9, 1.3)[k % 3], 'jointM': 9, 'deepM': .7, 'color': TONES[k % 3][0], 'color2': TONES[k % 3][1], 'wet': 0, 'dim': .15, 'seed': k} for k, (a, b, sd) in enumerate(ROCK)]
+    S['rockCuts'] = [{'fromM': a, 'toM': b, 'side': sd, 'footM': 7.6, 'maxM': (7.5, 10, 6.5, 9)[k % 4], 'minM': 1.6, 'backM': 8, 'bedM': (1.5, 1.9, 1.3)[k % 3], 'jointM': 9, 'deepM': .7, 'color': TONES[k % 3][0], 'color2': TONES[k % 3][1], 'wet': 0, 'phone': .15, 'seed': k} for k, (a, b, sd) in enumerate(ROCK)]
     for k, (a, b, sd) in enumerate(ROCK):
         for m in np.arange(a + 20, b - 10, 95): it(f'banc_roche{R.randrange(4)}', m + R.uniform(-16, 16), sd, R.uniform(24, 44), rot=R.randrange(-14, 15), scale=round(R.uniform(.9, 1.5), 2), up=-.7, foot=False)
         for m in np.arange(a, b, 21): R.random() < .55 and it(f'bloc{R.randrange(3)}', m + R.uniform(-8, 8), sd, R.uniform(7.2, 8.4), scale=round(R.uniform(.25, .6), 2), rot=R.randrange(360), up=-.1)
