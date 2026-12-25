@@ -6823,7 +6823,7 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 | textures/ktx2/turf-albedo.ktx2 | 321 | amalfi, angliru, aoraki, apostles, athens, atlantic |
 | textures/ktx2/turf-nra.ktx2 | 316 | amalfi, angliru, aoraki, apostles, athens, atlantic |
 | textures/land/haleakala.webp | 55 | haleakala, js/app/place-hero.js, js/engine/cloud-fall.js, js/engine/glory.js, js/engine/land-paint.js, js/engine/more-trees.js |
-| textures/land/mapileng.webp | 64 | js/app/place-hero.js, js/engine/hagiang.js, js/engine/land-paint.js, js/engine/more-trees.js, js/engine/routes.js, js/kit/catalog.js |
+| textures/land/mapileng.webp | 65 | js/app/place-hero.js, js/engine/hagiang.js, js/engine/jungle-rock.js, js/engine/land-paint.js, js/engine/more-trees.js, js/engine/routes.js |
 | textures/nyc-decals.png | 97 | js/world/toolbox/effects/park-road-detail.js |
 | textures/surface-detail.png | 792 | js/app/route-ahead.js, js/world/endless-world.js, js/world/graph-city.js, js/world/graph-world.js, js/world/toolbox/materials/graph-ground.js, js/world/toolbox/materials/graph-road.js |
 | models/logos/schoeller.png | 43 | js/kit/catalog.js, longvalley, osnabrueck |
@@ -7479,7 +7479,7 @@ Every field a route's scene may have (`js/world/toolbox/scene-schema.js` has the
 | `streetPeople` | zones, look, seed, smooth, skate, spots, oldTown, kerbM, here, hereLook | ([km18 treatment] without an avenue: on the walks of oldTown and andenes; spots: people who stay at a place, roadside/walk-profile.js; andenes.apronFlat: no apron where the ground bends more than this many m) [tokyo marquee] the game's figures walking the pav… | 21 |
 | `farCity` | box, cellM, clearM, file, cores, maxBlocks, tiers, lowBlocks, landmarks, floorM, storeys, keepOut, mansard, walls, dusk | a distant city below the climb: WorldCover blocks (tools/build_far_city.py) and its hills' landmarks | 9 |
 | `viewLanes` | fromM, toM, widthM, lat, lon | [japan] stretches (or a point: lat, lon) where the trees stand back widthM from the road, for a view down it | 85 |
-| `finishView` | clearM, coastM, lane, turnDeg, bearingDeg, side, swingS, liftM, summaryDelayS, viewDeg, clear, pushM, pitchDeg, holdS, brakeMps2, arcM, arcUpM, keep, wideDeg, home | ([big sur treatment] home: { … } what differs when a ride there and back ends where it began) a point-to-point finish: the roll-out eases to a lane and turns the bike toward the view; once stopped the camera swings to it apart from the bike, then the summary | 106 |
+| `finishView` | clearM, coastM, lane, turnDeg, bearingDeg, side, swingS, liftM, summaryDelayS, viewDeg, clear, pushM, pitchDeg, holdS, brakeMps2, arcM, arcUpM, keep, wideDeg, home, lap | (lap: { … } what differs when laps end, which stop coastM past the lap line) ([big sur treatment] home: { … } what differs when a ride there and back ends where it began) a point-to-point finish: the roll-out eases to a lane and turns the bike toward the view… | 106 |
 | `roadStub` | lengthM, liftM, path, markings | the road drawn on past a one-way stage's end, its corridor cleared | 79 |
 | `coastRocks` |  | false: no shoreline rocks or sea stacks (an inland road) | 83 |
 | `seaStacks` | atM, offshoreM, widthM, heightM | coast: rocks offshore | 1 |

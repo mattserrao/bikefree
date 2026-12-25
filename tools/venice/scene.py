@@ -24,7 +24,7 @@ def dress(S):
     S['description'] = 'Along the lamplit Grand Canal, over the Rialto and past St Mark’s, out across the lagoon at sunrise to Burano’s painted houses, and home to a carnival finish.'
     from region_kit import sight; from .plan import ll, off
     S['sights'] = [sight(n, *(round(float(v), 6) for v in ll(*p)), topM=t, wideM=w) for n, p, t, w in (('Rialto Bridge', plan.at(land.RIALTO), 16, 50), ('Santa Maria della Salute', (-400, -385), 76, 96), ('The bell tower of St Mark’s', (0, 2), 98, 14), ('St Mark’s Basilica', (62, 62), 40, 60), ('The Doge’s Palace', (106, -114), 28, 74), ('Burano’s leaning tower', (3346, 2790), 48, 9))]
-    S['finishView'] = {**{k: v for k, v in FINISH_VIEW.items() if k != 'viewDeg'}, 'bearingDeg': 98, 'side': 'left', 'liftM': 3, 'pitchDeg': 4, 'clearM': 60}; S['preview'] = {'positionM': 3600, 'camera': 'chase'}
+    S['finishView'] = {**{k: v for k, v in FINISH_VIEW.items() if k != 'viewDeg'}, 'bearingDeg': 98, 'side': 'left', 'pushM': -15, 'liftM': 3, 'pitchDeg': 7, 'arcM': 4, 'arcUpM': 3, 'clearM': 60}; S['preview'] = {'positionM': 3600, 'camera': 'chase'}
     api = dict(END=END, FIN=FIN, m=m)
     import importlib
     for part in ('road', 'city', 'life'):

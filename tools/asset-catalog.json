@@ -100087,16 +100087,18 @@
   },
   {
    "file": "textures/land/mapileng.webp",
-   "kb": 64,
+   "kb": 65,
    "users": [
     "js/app/place-hero.js",
     "js/engine/hagiang.js",
+    "js/engine/jungle-rock.js",
     "js/engine/land-paint.js",
     "js/engine/more-trees.js",
     "js/engine/routes.js",
     "js/kit/catalog.js",
     "js/race/tours.js",
     "js/world/toolbox/city/home-models.js",
+    "js/world/toolbox/roadside/road-kit.js",
     "js/world/toolbox/scene-schema.js",
     "mapileng"
    ]
