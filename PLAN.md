@@ -4149,6 +4149,13 @@ One damp road surface with about 200 junctions, PPG Place as mirrored glass, the
 - [x] Shared engine: distance to the road line for trees and poles, heights kept for things at sea, homes by their front door, rock, wet roads, own weather on five routes, Uyuni's gold and mirror
 - [ ] Still open: famous sights, repeated faults, the weakest routes (Project doc route-audit-fixes-2026-12-23)
 
+## v1.110.1 — Finish views of Venice and Tokyo (branch `finish-views-test`, PR #361, 25 Dec)
+
+- Venice: the finish camera ended inside the Basilica's porch. It now stays 15 m behind the rider and shows the square and the façade.
+- Tokyo, laps: the bike stops 40 m past the lap line, beyond the clock gate; the camera now turns round to the gate. A ride that stops at the lap's end has the clock face in the picture.
+- New optional key `finishView.lap`: what differs when laps end (as `finishView.home` does for the way home). Only Tokyo uses it. Test: `test/finish-lap.test.mjs`.
+- Checked with simulated finishes, the swings included. Not checked: real frame rate, phones.
+
 ## v1.110.0 — Rio: the Pittsburgh treatment (branch `treat-rio-test`, PR #353, 25 Dec)
 
 One afternoon from the sand to a balcony over the city lights. Review agent 21/30 before its fixes, self-scored 26/30 after them. The route now starts about 1.5 km further up Copacabana and is 15.0 km long; the climb and its timed segment are the same road, their metres moved by 1,511 m. The route's own parts are in `tools/rio/`. No Christ the Redeemer statue, on purpose: the sculptor's work is still in copyright.
