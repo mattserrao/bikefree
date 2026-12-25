@@ -46,18 +46,18 @@ GATE = find(7600, 1110); QUAY = find(6990, 1032); BR0, BR1 = find(6830, -262) + 
 MOUTH = find(-40, -5775); PASS = find(38, -4040); TEMPLE0 = find(0, -2560); TEMPLE1 = find(0, -2330); AVENUE = TEMPLE1 + 60; SPHINXM = find(0, -1080)
 CHAPTERS = [('Old Cairo', 0), ('The Nile', QUAY), ('Green fields', BR1), ('Palms and mud-brick villages', find(4700, -1620)), ('The high dunes', EDGE), ('The Step Pyramid', VIEW + 330), ('Caravan and balloons', find(1960, -4760) - 60), ('The red canyon', MOUTH), ('Down to the temple', PASS), ('The temple', TEMPLE0), ('Avenue of sphinxes', AVENUE)]
 # ---- the sights: x, y, half the base, height, foot (m above the sea). About 1.4 times life size, side by side as seen from the road
-PYR = {'Khufu': (355, 140, 161, 205, 64), 'Khafre': (0, 170, 150, 202, 70), 'Menkaure': (-335, 60, 95, 118, 66)}
-STEP = (1560, -4560, 85, 88, 58); SPHINX = (50, -1085, 20, 34, 52); CITADEL = (8560, 2060, 90, 70, 78)      # (Citadel: foot is its hill's top; 70 m of dome and minarets)
+PYR = {'Khufu': (355, 140, 161, 205, 48), 'Khafre': (0, 170, 150, 202, 54), 'Menkaure': (-335, 60, 95, 118, 50)}
+STEP = (1560, -4560, 85, 88, 42); SPHINX = (50, -1085, 20, 34, 36); CITADEL = (8560, 2060, 90, 70, 62)      # (Citadel: foot is its hill's top; 70 m of dome and minarets)
 
 # ---- the road's heights: metre, height; straight between them, every knee rounded
-WATER = 16.0
+WATER = 0.0; UP = 16.0      # the Nile lies at the engine's sea level; _H and the shapes in land() are written 16 m higher
 _H = [(0, 27), (find(8060, 2134), 34), (find(8120, 1560), 30), (GATE, 27), (QUAY, 22), (BR0 - 30, 21.5), (BR0 + 230, 29.5), (BR1 - 230, 29.5), (BR1 + 20, 21), (find(4880, -2380), 21), (EDGE - 60, 22), (EDGE + 330, 46), (EDGE + 640, 41), (EDGE + 960, 57), (EDGE + 1260, 50), (VIEW - 120, 73), (VIEW + 260, 58), (VIEW + 560, 64), (VIEW + 900, 52),
       (VIEW + 1240, 63), (VIEW + 1600, 54), (VIEW + 2050, 55), (VIEW + 2420, 64), (VIEW + 2850, 53), (VIEW + 3300, 64), (VIEW + 3720, 54), (VIEW + 4180, 65), (VIEW + 4620, 56), (MOUTH - 330, 62), (MOUTH, 62)]
 def climb(a, b, h0, h1, G):      # the canyon: shares of its length at grades in proportion to G
     n = len(G); q = np.cumsum([0, *G]) / sum(G); return [(a + (b - a) * i / n, h0 + (h1 - h0) * q[i]) for i in range(1, n + 1)]
 _H += climb(MOUTH, PASS, 62, 184, [4.2, 6.2, 7.0, 4.6, 6.6, 7.4, 4.2, 6.6, 7.4, 6.0]); _H += [(PASS + 70, 185), (TEMPLE0 - 230, 71), (TEMPLE0 - 60, 63), (AVENUE + 200, 57), (SPHINXM - 200, 52), (SPHINXM + 60, 53), (END - 60, 62), (END + 60, 63)]
 _s = np.arange(-200, END + 201, 2.0); _w = np.hanning(61); _z = np.convolve(np.pad(np.interp(_s, *np.array(_H).T), 30, mode='edge'), _w / _w.sum(), 'valid')
-height = lambda m: np.interp(m, _s, _z)
+height = lambda m: np.interp(m, _s, _z) - UP
 
 
 # ---- the land
@@ -80,26 +80,38 @@ def near(X, Y):
 WIDE = [(0, 11), (120, 7.5), (420, 8.5), (560, 34), (700, 9), (930, 7.5), (1080, 24), (1210, 62), (1360, 26), (1500, 8), (1760, 7.5), (1900, 30), (2020, 9), (2600, 8)]      # the canyon floor's half width by metre from its mouth: slots, two courts open to the sky
 def land(x0, x1, y0, y1, cell):
     """heights on a grid, north row first"""
-    xs, ys = np.arange(x0, x1 + .1, cell), np.arange(y1, y0 - .1, -cell); X, Y = np.meshgrid(xs, ys); D, M = near(X, Y); Z = height(M); N = lambda seed, *z: noise(X.shape, cell, seed, x0, y1, z)
+    xs, ys = np.arange(x0, x1 + .1, cell), np.arange(y1, y0 - .1, -cell); X, Y = np.meshgrid(xs, ys); D, M = near(X, Y); Z = height(M) + UP; N = lambda seed, *z: noise(X.shape, cell, seed, x0, y1, z)
     # the valley: level, the river cut into it
-    c, w = nile(Y); H = 21 + .5 * N(3, (420, 1)); H = np.where(np.abs(X - c) < w + 40, np.minimum(H, WATER - 5.5 + 10.5 * ss(w - 26, w + 14, np.abs(X - c))), H)
-    H += np.where(X > 6900, 1, 0) * (6 * ss(7000, 7700, X) + 9 * ss(7700, 8250, X)); q = np.hypot(X - CITADEL[0], (Y - CITADEL[1]) * 1.1); H = np.maximum(H, H + (CITADEL[4] - 36) * (1 - ss(120, 330, q))); H += 90 * ss(9300, 10600, X) * (.7 + .3 * N(5, (500, 1)))
+    c, w = nile(Y); H = 21 + .5 * N(3, (420, 1)); H = np.where(np.abs(X - c) < w + 40, np.minimum(H, UP - 5.5 + 10.5 * ss(w - 26, w + 14, np.abs(X - c))), H)
+    H += np.where(X > 6900, 1, 0) * (6 * ss(7000, 7700, X) + 9 * ss(7700, 8250, X)); q = np.hypot(X - CITADEL[0], (Y - CITADEL[1]) * 1.1); H = np.maximum(H, H + (CITADEL[4] + UP - 36) * (1 - ss(120, 330, q))); H += 90 * ss(9300, 10600, X) * (.7 + .3 * N(5, (500, 1)))
     # (north of the road the sand lies low, so that the pyramids show over it)
     # the desert: a scarp out of the fields, dunes in long crests with a steep lee, higher away from the road
     e = shore(Y) - X; des = ss(-8, 75, e); base = 21 + des * (24 + 14 * ss(200, 2200, e)); u = (X * .80 + Y * .60) + 150 * N(11, (620, 1)); saw = (u / 430.0) % 1; crest = np.where(saw < .72, ss(0, .72, saw), 1 - ss(.72, 1, saw)); u2 = (X * .62 - Y * .78) + 90 * N(12, (380, 1)); s2 = (u2 / 210.0) % 1; c2 = np.where(s2 < .7, ss(0, .7, s2), 1 - ss(.7, 1, s2))
     high = .35 + .65 * ss(-.5, .7, N(13, (900, 1))); open_ = .16 + .84 * ss(-1750, -2650, Y); dunes = des * ss(60, 420, e) * open_ * (46 * crest * high + 13 * c2 * (.4 + .6 * crest)); H = np.where(e > -60, base + dunes, H)
     # quiet sand round the sights
-    for (px, py, half, *_), foot, r in ((STEP, STEP[4], 420), ((0, 60, 480), 66, 700), (SPHINX, SPHINX[4], 240), ((0, -1700, 60), 57, 330), ((0, -2450, 80), 62, 300)): k = 1 - ss(r, r * 1.75, np.hypot(X - px, Y - py)); H = H * (1 - k) + k * (foot + .12 * (H - base) * (H < 160))
+    for (px, py, half, *_), foot, r in ((STEP, STEP[4], 420), ((0, 60, 480), 50, 700), (SPHINX, SPHINX[4], 240), ((0, -1700, 60), 57, 330), ((0, -2450, 80), 62, 300)): k = 1 - ss(r, r * 1.75, np.hypot(X - px, Y - py)); H = H * (1 - k) + k * (foot + (UP if foot in (STEP[4], SPHINX[4], 50) else 0) + .12 * (H - base) * (H < 160))
     # the table mountain and the canyon through it
     my = Y + 90 * N(21, (520, 1)); mx = X + 120 * N(22, (430, 1)); inside = np.minimum.reduce([mx + 1500, 1230 - mx, my + 5560, -3560 - my]); T = 172 + 62 * ss(0, 700, inside) + 16 * N(23, (300, 1), (90, .3)); step = 58 + (T - 58) * (.22 * ss(-190, 10, inside) + .42 * ss(10, 46, inside) + .36 * ss(110, 150, inside)); H = np.where(inside > -190, np.maximum(H, step), H)
     # the road's own bed
     can = (M > MOUTH - 60) & (M < PASS + 140); f = np.interp(M - MOUTH, *np.array(WIDE).T); wall = Z + 1.2 * ss(f - 3, f, D) + 46 * ss(f, f + 13, D) + 30 * ss(f + 24, f + 40, D) + .25 * np.maximum(0, D - f - 40)
     H = np.where(can, np.minimum(np.maximum(H, Z + 26 * ss(f, f + 13, D) * ss(MOUTH - 60, MOUTH + 90, M) * (1 - ss(PASS - 30, PASS + 120, M))), wall), H)
     flat = np.where(X > 4500, 60, np.where(des > .5, 13, 20)); blend = ss(flat * .55, flat * .55 + np.where(des > .5, 95, 45), D); side = np.clip((H - Z) * blend, -np.maximum(0, D - 7) * .42, np.maximum(0, D - 7) * .62); water = np.abs(X - c) < w + 14
-    return xs, ys, np.where(can | (water & (D > 3)), H, Z + side)
+    return xs, ys, np.where(can | (water & (D > 3)), H, Z + side) - UP
+
+
+def write():
+    """the road into routes/catalog.json, as text: nothing else in that file is touched"""
+    import json
+    f = os.path.join(ROOT, 'routes/catalog.json'); T = open(f).read(); pts = np.r_[L[::3], L[-1:]] if np.hypot(*(L[-1] - L[::3][-1])) > 1 else L[::3]
+    e = {'id': 'cairo', 'name': 'Cairo and the Pyramids', 'park': 'Old Cairo \u2192 the Nile \u2192 the desert \u2192 the red canyon \u2192 the pyramids, Egypt', 'file': 'routes/parks/cairo.gpx', 'outAndBack': False, 'oneWay': True, 'expectedKm': [21, 24], 'eleSmoothM': 14,
+         'routing': {'profile': 'fastbike', 'expect_km': [21, 24], 'keepLoops': True, 'waypoints': [[round(v, 6) for v in ll(*L[0])], [round(v, 6) for v in ll(*L[-1])]], 'profile_opts': {}, 'jogDeg': 90, 'pois': {}, 'legs': [{'by': 'line', 'waypoints': [[round(v, 6) for v in ll(*p)] for p in pts]}],
+                     'ele_line': [[i * 10, round(float(height(i * 10 / K)), 2)] for i in range(int(END * K / 10) + 2)]}, 'scene': 'routes/scenes/cairo.json'}
+    t = '  ' + json.dumps(e, separators=(',', ':'), ensure_ascii=False); T = '\n'.join(q for q in T.split('\n') if not q.startswith('  {"id":"cairo"')); k = T.index('"id": "ghisallo"'); n = T.index('\n  },\n', k) + 6; open(f, 'w').write(T[:n] + t + ',\n' + T[n:]); json.load(open(f)); print('written', len(t) // 1024, 'KB')
 
 
 if __name__ == '__main__':
     print('length', round(END)); h = np.unwrap(np.arctan2(*(np.gradient(L, axis=0).T[::-1]))); c = np.abs(np.gradient(h)) / 2; print('tightest', [(int(S[i]), round(1 / c[i])) for i in range(5, len(S) - 5) if c[i] > 1 / 60 and c[i] == c[max(0, i - 40):i + 40].max()])
     for (n, a), (_, b) in zip(CHAPTERS, CHAPTERS[1:] + [('', END)]): z = height(np.arange(a, b, 10)); g = np.diff(height(np.arange(a, b, 50))) / 50 * 100; print(f'  {n:22s} km {a / 1000:5.2f}-{b / 1000:5.2f}  {b - a:5.0f} m  up {np.maximum(0, np.diff(z)).sum():4.0f}  heights {z.min():.0f}-{z.max():.0f}  grades {g.min():.1f}…{g.max():.1f} %')
     z = height(np.arange(0, END, 10)); print('climb', round(np.maximum(0, np.diff(z)).sum()), 'canyon', round(MOUTH), round(PASS), f'{(height(PASS) - height(MOUTH)) / (PASS - MOUTH) * 100:.1f} %'); D = np.hypot(L[::5, None, 0] - L[None, ::5, 0], L[::5, None, 1] - L[None, ::5, 1]); s = S[::5]; D[np.abs(s[:, None] - s[None]) < 400] = 1e9; i = np.unravel_index(D.argmin(), D.shape); print('the road comes nearest itself', round(D.min()), 'm at', s[i[0]], s[i[1]])
+    import sys
+    if 'write' in sys.argv: write()
