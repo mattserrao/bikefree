@@ -1,0 +1,40 @@
+"""What stands beside the road, from Hof's turf church to the café at the finish: houses, fences, bridges, rocks, boards, boats, and what of it is meant to be found."""
+from jokulsarlon import plan, way as W
+from jokulsarlon.ice import CAVE, ROLL
+
+STIGA, HRUTA, FJALLSA = (2528, 2592), (8944, 9016), (10536, 10584)      # the river bridges, by the ride's metres
+LAG = (18416, 18534)      # the lagoon's
+
+
+def apply(S, api):
+    put, at, along, END, R, IS, FJA = (api[k] for k in ('put', 'at', 'along', 'END', 'R', 'IS', 'FJA')); P = S['place']; S['kits'] = ['models/nextregions/island.json', 'models/island/land.json']; S['placeReachM'] = {'is_hengibru': 6000, 'is_torfkirkja': 1500, 'is_torfbaer': 1500, 'is_drangar': 2200, 'is_drangarb': 2200, 'is_bru': 900, 'is_stolpi': 900}
+    # bridges
+    deck = lambda a, b, n: [{**put('is_bru', round(a + (b - a) * (k + .5) / n, 2), 'right', 0, facing='along', overRoad=True, clearM=0), 'rot': 90, 'lean': True, 'roadYM': 0} for k in range(n)]; pier = lambda *M: [{**put('is_stolpi', m, 'right', 0, facing='along', overRoad=True, clearM=0), 'rot': 90, 'roadYM': 0} for m in M]
+    for a, b in (STIGA, HRUTA, FJALLSA): P += deck(a, b, round((b - a) / 4)) + pier(*[a + (b - a) * k / 3 for k in ((1, 2) if b - a > 50 else (1.5,))])
+    P.append({**put('is_hengibru', sum(LAG) / 2, 'right', 0, facing='along', overRoad=True, clearM=0), 'roadYM': 0})
+    S['bridges'] = [{'fromM': a, 'toM': b, 'name': n, 'style': 'placed', 'halfM': 5} for (a, b), n in ((STIGA, 'Stigá'), (HRUTA, 'Hrútá'), (FJALLSA, 'Fjallsá'), (LAG, 'Jökulsá'))]
+    # Hof: a village street, the turf church and the turf farm across from the mountain, hay
+    S['homes']['villages'] = []; S['homes']['place'] = [{'asset': a, 'atM': m, 'side': s, 'offM': o} for a, m, s, o in (('ih_hus', 235, 'left', 20), ('ih_tvilyft', 292, 'left', 24), ('ih_hus', 262, 'right', 22), ('ih_sumarhus', 330, 'right', 21), ('ih_tvilyft', 372, 'right', 26), ('ih_fjos', 640, 'right', 46), ('ih_skemma', 700, 'right', 40),
+        ('ih_fjos', 1360, 'left', 60), ('ih_hus', 1420, 'left', 42), ('ih_fjos', 4010, 'right', 44), ('ih_hus', 4075, 'right', 28), ('ih_fjos', 8290, 'left', 78), ('ih_hus', 8345, 'left', 60), ('ih_skemma', 8395, 'left', 84))]
+    S['homes']['fields'] = [{'fromM': a, 'toM': b, 'side': s, 'offM': [14, 90], 'asset': ['fm_rullur']} for a, b, s in ((560, 900, 'right'), (1220, 1700, 'right'), (1300, 1620, 'left'), (3880, 4220, 'right'))]
+    P += [put('is_torfkirkja', 470, 'left', 25, clearM=9, keep=True), put('is_torfbaer', 905, 'left', 30, clearM=14, keep=True), put('is_hlada', 962, 'left', 26, clearM=7, keep=True), put('is_hlada', 1010, 'left', 31, clearM=7, keep=True, rot=-14)]
+    # the foot of the mountains: what the old surf left standing, a fold, cairns that marked the way over the sands
+    P += [put(a, m, s, l, scale=k, rot=r, clearM=6, keep=True) for a, m, s, l, k, r in (('is_drangar', 3180, 'left', 34, 1.5, 0), ('is_drangarb', 3225, 'left', 62, 1.9, 60), ('is_drangarb', 3300, 'right', 40, 1.1, 120), ('is_drangar', 3420, 'left', 27, .9, 200), ('is_drangar', 4620, 'left', 44, 1.4, 150), ('is_drangarb', 4700, 'left', 24, .8, 20),
+        ('is_drangarb', 7360, 'left', 30, 1.0, 10), ('is_drangar', 7420, 'right', 34, 1.2, 80), ('is_drangar', 7760, 'left', 52, 1.7, 240), ('is_drangar', 9640, 'left', 36, .9, 40), ('is_drangarb', 13560, 'right', 38, 1.1, 90), ('is_drangar', 14760, 'left', 34, .9, 300))]
+    P += at('il_rett', (3700, 'left', 34), clear=12) + at('il_varda', (2920, 'right', 9), (4440, 'left', 9), (7200, 'right', 10), (8640, 'right', 9), (9880, 'left', 10), (13760, 'left', 9), (14600, 'right', 9), (15820, 'right', 9), clear=2)
+    # Fjallsárlón: a landing with boats, a hut, cars; Jökulsárlón: the wheeled boats, the café, cars on the gravel
+    P += at('il_skilti', (5480, 'right', 7), (FJA - 330, 'left', 7), (16560, 'right', 7), clear=2) + IS.parked(R, [(FJA - 96, 'right'), (FJA - 104, 'right'), (FJA + 104, 'right'), (5560, 'right'), (5568, 'right'), (18660, 'right'), (18669, 'right'), (18678, 'right'), (18690, 'right')])
+    P += [put('il_hjolabatur', m, 'right', l, facing='along', rot=r, clearM=3, keep=True) for m, l, r in ((19010, 20, 8), (19024, 24, -4), (19040, 19, 12))]
+    S['homes']['place'] += [{'asset': 'ih_sumarhus', 'atM': FJA - 180, 'side': 'right', 'offM': 20}, {'asset': 'ih_sjoppa', 'atM': 18750, 'side': 'right', 'offM': 30}, {'asset': 'ih_sumarhus', 'atM': 18800, 'side': 'right', 'offM': 34}]
+    # what lives on the water
+    J, F = plan.LAGOON, plan.FJALLS
+    S['afloat'] = [{'asset': a, 'kind': 'boat', 'atM': m, 'right': r, 'headDeg': h, 'y': y - .02, 'heaveM': .05, 'pitchDeg': .5, 'rollDeg': .6, 'everyS': 6, 'goM': g, 'phase': (m * .137) % 1, 'scale': k} for a, m, r, h, y, g, k in (
+        ('is_gummibatur', FJA - 60, -62, 330, F, 16, 1.35), ('is_gummibatur', FJA + 150, -120, 250, F, 22, 1.35), ('is_gummibatur', FJA - 260, -210, 290, F, 26, 1.35), ('is_gummibatur', 17240, -150, 60, J, 30, 1.35), ('is_gummibatur', 19260, -92, 340, J, 22, 1.35),
+        ('is_jaki', 17060, -47, 40, J, 0, 1.5), ('is_jakib', 17400, -52, 120, J, 0, 1.4), ('is_jaki', 18130, -44, 300, J, 0, 1.5), ('is_jakib', 18330, -34, 80, J, 0, 1.4), ('is_jaki', 18905, -46, 10, J, 0, 1.6), ('is_jakib', 19150, -52, 200, J, 0, 1.4))]
+    S['afloat'] += [{'asset': 'is_selhaus', 'kind': 'surface', 'atM': m, 'right': r, 'headDeg': h, 'y': J - .1, 'everyS': e, 'upS': 6, 'deepM': .8, 'goM': 3, 'phase': p, 'scale': 1.9} for m, r, h, e, p in ((17020, -36, 100, 13, 0), (17500, -38, 160, 16, .4), (18200, -36, 190, 12, .2), (18380, -30, 150, 11, .6), (18455, -22, 120, 14, .1), (18470, 26, 330, 12, .5), (18940, -40, 60, 15, .3))]
+    for b in S['boards']:
+        b['front'] = True
+        if b['title'] == 'Hof': b['atM'] = 205
+    S['boards'] += [{**next(b for b in S['boards'] if b['kind'] == 'town'), 'atM': m, 'title': n} for m, n in ((5380, 'Kvíárjökull'), (16480, 'Jökulsárlón'))]; S['boards'].sort(key=lambda b: b['atM'])
+    S['noGantryM'] = [18500, 6000, {'start': 6000}, {'start': 18500}]
+    S['paving'] = [{'fromM': 0, 'toM': 200, 'reachM': 9, 'color': '#8f8a80', 'pattern': 'slab'}, {'fromM': END - 90, 'toM': END, 'reachM': 9, 'color': '#6f6b66', 'pattern': 'slab'}]

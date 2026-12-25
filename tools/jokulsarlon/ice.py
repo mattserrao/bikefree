@@ -12,9 +12,9 @@ def xy(m, right=0.): la, lo = W.at(m, right); return (lo - LON0) * KX, (la - LAT
 
 
 def tongues():
-    look = {'Kvíárjökull': dict(reachM=2100, cellM=6.5, seracM=4.5, dirt=.24, ash=[[-.85, .16, .8], [.86, .14, .8], [.22, .05, .55]], openM=[CAVE[0], CAVE[1]]),
-            'Fjallsjökull': dict(reachM=2300, cellM=8.5, seracM=8, dirt=.12, edge=.40, ash=[[-.92, .10, .8], [.93, .09, .8], [.30, .035, .7]]),
-            'Breiðamerkurjökull': dict(reachM=2700, cellM=12, seracM=8, dirt=.12, edge=.40, ash=[[-.95, .07, .8], [-.18, .030, .85], [.36, .045, .85]])}
+    look = {'Kvíárjökull': dict(reachM=2100, cellM=6.5, seracM=6, dirt=.10, ash=[[-.85, .16, .8], [.86, .14, .8], [.22, .05, .55]], openM=[CAVE[0], CAVE[1]], wallM=620, pillarM=.8),
+            'Fjallsjökull': dict(reachM=2300, cellM=8.5, seracM=8, dirt=.05, edge=.40, ash=[[-.92, .10, .8], [.93, .09, .8], [.30, .035, .7]], wallM=900, pillarM=1.7),
+            'Breiðamerkurjökull': dict(reachM=2700, cellM=12, seracM=8, dirt=.05, edge=.40, ash=[[-.95, .07, .8], [-.18, .030, .85], [.36, .045, .85]], wallM=1300, pillarM=1.9)}
     return {'origin': [LAT0, LON0], 'list': [{'name': n, 'path': [[float(v) for v in p] for p in P], 'footM': FOOT[n], 'raggedM': RAG[n], **look[n]} for n, P in plan.TONGUES.items()]}
 
 
@@ -57,10 +57,10 @@ def bergs():
         L.append([round(x, 1), round(y, 1), round(s, 2), 6 if rg.random() < .8 else int(rg.choice([0, 3])), int(rg.integers(0, 360)), 0, 0, None]); k += 1
     # stranded on the plain, where the ice has just let go of the land: single blocks, each one an event
     for m, off, s, sh in ((13120, 24, 5.5, 0), (13290, -30, 3.2, 3), (14230, -26, 7.5, 5), (14520, 22, 4.2, 2), (15050, 30, 6.4, 0), (15120, 24, 2.4, 6), (15480, -24, 9.0, 4), (16010, 22, 5.0, 3), (16240, -34, 7.0, 1), (6420, 22, 4.6, 0), (6470, -20, 3.0, 3), (5790, 19, 3.6, 2), (5830, -21, 2.6, 0)): x, y = xy(m, off); L.append([round(x, 1), round(y, 1), s, sh, int(rg.integers(0, 360)), 0, 0, None])
-    run = [(-330, 330), (-210, 250), (-110, 170), (-20, 150), (30, 112), (55, 60), (80, -10), (105, -90), (150, -190), (215, -300)]
+    w = plan.LAGOON - .1; run = [(-330, 330, w), (-210, 250, w), (-110, 190, w), (-20, 160, w), (30, 118, w), (55, 60, w), (80, -10, w), (100, -70, w), (125, -130, .3), (165, -210, .1), (215, -300, 0)]
     return {'origin': [LAT0, LON0], 'list': L, 'drift': [{'path': [list(map(float, p)) for p in run], 'level': plan.LAGOON - .1, 'count': 26, 'sizes': [1.6, 9.5], 'speed': .9, 'wideM': 17, 'shapes': [0, 2, 3, 6, 5], 'seed': 4}],
             'rolls': [{**ROLL, 'level': plan.LAGOON, 'sizeM': 38, 'shape': 0, 'seed': 6, 'headDeg': 40, 'fromM': 18235, 'toM': 18900}]}
 
 
 def apply(S, api):
-    S['iceTongues'] = tongues(); S['iceCaves'] = [{'fromM': CAVE[0], 'toM': CAVE[1], 'halfM': 7.6, 'highM': 8.6, 'seed': 3, 'shafts': [CAVE[0] + 92, CAVE[1] - 88], 'archM': 10, 'ash': .55}]; S['icebergs'] = bergs()
+    S['iceTongues'] = tongues(); S['iceCaves'] = [{'fromM': CAVE[0], 'toM': CAVE[1], 'halfM': 7.6, 'highM': 8.6, 'seed': 3, 'shafts': [CAVE[0] + 92, CAVE[1] - 88], 'archM': 10, 'ash': .3}]; S['icebergs'] = bergs()

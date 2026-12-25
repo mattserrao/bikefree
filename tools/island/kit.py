@@ -1,0 +1,163 @@
+#!/usr/bin/env python3
+"""Iceland's own things, in numpy, for Jökulsárlón, Vík, Dynjandi and whatever else comes there: turf farm, turf church, turf barn, fold, the suspension bridge over a lagoon's mouth, a concrete river bridge, boats that go out among the ice, floes with seals, a signpost, rocks of basalt.
+Three levels each, in the placed models' format.   python3 tools/island/kit.py      → models/island/land.json [jokulsarlon treatment, 25 Dec 2026]
+Front −z, y up, metres. Names matter to the engine (js/engine/adopt.js): _drangar wears the ground's own rock, _bobil and _hjolabatur are painted metal. Turf is olive, not leaf green, or it is taken for leaves."""
+import json, math, os, sys
+import numpy as np
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); sys.path[:0] = [os.path.join(ROOT, 'tools'), os.path.join(ROOT, 'tools', 'falls')]
+from pittsburgh_kit import M
+from kit import lump, pack, SCALE      # Falls Creek's helpers (tools/falls/kit.py)
+TURF, TURF2, SOD, STONE, STONE2, TAR, WHITE, RED, GLASS, STEEL, CONC = '#7f7a3e', '#8f8648', '#6b5a40', '#6c6863', '#57534f', '#2b2623', '#ece8de', '#9c3226', '#27343c', '#8b949a', '#b4b0a7'
+mix = lambda a, b, k: '#%02x%02x%02x' % tuple(int(round(int(a[i:i + 2], 16) * (1 - k) + int(b[i:i + 2], 16) * k)) for i in (1, 3, 5))
+
+
+def turfwall(m, x0, x1, z0, z1, h, far, seed=1, batter=.22):
+    """A wall of stone and sod in slanting courses between x0–x1, z0–z1, leaning in, its top rounded with grass."""
+    r = np.random.default_rng(seed); n = (7, 4, 2)[far]
+    for k in range(n):
+        a, b = k / n, (k + 1) / n; g = batter * h; ia, ib = g * a, g * b; col = [STONE, STONE2, SOD, SOD, SOD, TURF, TURF][min(6, int(a * 7))] if far < 2 else SOD
+        for (p, q) in (((x0, z0), (x1, z0)), ((x1, z0), (x1, z1)), ((x1, z1), (x0, z1)), ((x0, z1), (x0, z0))):
+            cx, cz = (x0 + x1) / 2, (z0 + z1) / 2; L = math.hypot(q[0] - p[0], q[1] - p[1]); s = max(1, int(L / (.55 if far == 0 else 1.4))) if far < 2 else 1
+            inn = lambda P, d: (P[0] + np.sign(cx - P[0]) * d, P[1] + np.sign(cz - P[1]) * d)
+            for i in range(s):
+                u0, u1 = i / s, (i + 1) / s; A, B, C, D = inn(p, ia), inn(q, ia), inn(q, ib), inn(p, ib); l = lambda P, Q, t: (P[0] + (Q[0] - P[0]) * t, P[1] + (Q[1] - P[1]) * t); a0, a1, b0, b1 = l(A, B, u0), l(A, B, u1), l(D, C, u0), l(D, C, u1); c = mix(col, '#3c352c', r.uniform(0, .38)); m.quad((a1[0], h * a, a1[1]), (a0[0], h * a, a0[1]), (b0[0], h * b, b0[1]), (b1[0], h * b, b1[1]), c)
+    g = batter * h; m.quad((x0 + g, h, z0 + g), (x0 + g, h, z1 - g), (x1 - g, h, z1 - g), (x1 - g, h, z0 + g), TURF)
+
+
+def turfroof(m, x, w, z0, z1, eave, ridge, far, seed=2, thick=.42):
+    """A gabled roof of living turf: rounded ridge, shaggy edge, straw and green in patches."""
+    r = np.random.default_rng(seed); nz, nx = ((9, 6), (5, 4), (2, 2))[far]; P = []
+    for i in range(nz + 1):
+        z = z0 + (z1 - z0) * i / nz; row = []
+        for j in range(-nx, nx + 1): t = j / nx; y = eave + (ridge - eave) * (1 - abs(t) ** 1.12) - .10 * math.exp(-(t / .16) ** 2) + (.05 * r.uniform(-1, 1) if far < 2 else 0); row.append((x + w / 2 * t, y + thick, z))
+        P.append(row)
+    for i in range(nz):
+        for j in range(2 * nx): a, b, c, d = P[i][j], P[i][j + 1], P[i + 1][j + 1], P[i + 1][j]; m.quad(a, d, c, b, mix(TURF, (TURF2, '#a79a5c', '#66703a')[int(r.integers(0, 3))], r.uniform(.1, .7)))
+    for s in (0, nz):      # the cut edge at each gable
+        for j in range(2 * nx): a, b = P[s][j], P[s][j + 1]; m.quad((a[0], a[1] - thick, a[2]), (b[0], b[1] - thick, b[2]), b, a, SOD, both=True)
+    for j, e in ((0, -1), (2 * nx, 1)):
+        for i in range(nz): a, b = P[i][j], P[i + 1][j]; m.quad((a[0], a[1] - thick - .12, a[2]), (b[0], b[1] - thick - .12, b[2]), b, a, TURF, both=True)
+
+
+def gable(m, x, w, z, eave, ridge, far, wall=TAR, trim=WHITE, door='#33513f', base=.35, windows=1, loft=True):
+    """A boarded wooden front under the turf: door, small white-framed panes, bargeboards."""
+    W = w / 2; n = max(1, int(w / .24)) if far == 0 else 1
+    for i in range(n):
+        a, b = -W + w * i / n, -W + w * (i + 1) / n; top = lambda q: eave + (ridge - eave) * (1 - abs(q) / W); c = mix(wall, '#000000', .16 * (i % 2)); ya, yb = top(a), top(b); mid = (a < 0 < b)
+        if mid: m.quad((x + a, base, z), (x + a, ya, z), (x, ridge, z), (x, base, z), c, both=True); m.quad((x, base, z), (x, ridge, z), (x + b, yb, z), (x + b, base, z), c, both=True)
+        else: m.quad((x + a, base, z), (x + a, ya, z), (x + b, yb, z), (x + b, base, z), c, both=True)
+    m.box(x, 0, z + .1, w + .1, base, .3, STONE2)
+    for s in (-1, 1): L = math.hypot(W + .1, ridge - eave + .06); m.quad((x + s * (W + .12), eave - .14, z - .10), (x + s * (W + .12), eave + .10, z - .10), (x, ridge + .24, z - .10), (x, ridge - .02, z - .10), trim, both=True)
+    if door: m.box(x, base - .05, z - .06, .92, 1.86, .08, trim); m.box(x, base - .02, z - .10, .76, 1.76, .06, door)
+    if windows and w > 2.8:
+        for s in (-1, 1): X = x + s * w * .30; m.box(X, base + .62, z - .05, .78, .92, .07, trim); m.box(X, base + .69, z - .08, .62, .78, .06, GLASS, gloss=.8); m.box(X, base + .69, z - .11, .05, .78, .03, trim); m.box(X, base + 1.05, z - .11, .62, .05, .03, trim)
+    if loft: m.box(x, eave + (ridge - eave) * .22, z - .05, .60, .62, .07, trim); m.box(x, eave + (ridge - eave) * .22 + .07, z - .08, .46, .48, .06, GLASS, gloss=.8)
+
+
+def torfbaer(far):      # a turf farm: four fronts in a row, sod walls between them, a barn end behind
+    m = M(3); X = [(-7.4, 3.5, 2.15, 4.15, TAR), (-2.6, 4.1, 2.35, 4.75, '#6e2a22'), (2.7, 4.1, 2.35, 4.75, TAR), (7.6, 3.3, 2.05, 3.95, '#3f4a4a')]
+    for i, (x, w, e, r, c) in enumerate(X): gable(m, x, w, -4.0, e, r, far, wall=c, door='#33513f' if i in (1,) else ('#8a3a2a' if i == 2 else None)); turfroof(m, x, w + .5, -4.25, 5.2 - (i % 2) * .8, e, r, far, seed=10 + i)
+    for i, (a, b) in enumerate(((-11.3, -9.15), (-5.65, -4.65), (-.55, .65), (4.75, 5.95), (9.25, 11.4))): turfwall(m, a, b, -4.35, 5.4, 2.35, far, seed=20 + i, batter=.05 if 0 < i < 4 else .13)
+    turfwall(m, -11.0, 11.1, 4.5, 6.2, 2.4, far, seed=31); m.box(2.7, 4.7, 2.2, .7, 1.1, .7, STONE2); m.box(2.7, 5.8, 2.2, .5, .28, .5, TAR)
+    if far < 2: [m.box(x, 0, -4.9, .9, .16, .6, STONE) for x in (-2.6, 2.7)]; m.box(-9.9, 0, -5.0, 1.8, .5, .45, '#7a6a55'); m.box(-9.9, .5, -4.86, 1.8, .55, .08, '#7a6a55')
+    return m.shade(1.4, .72)
+
+
+def torfkirkja(far):      # a small turf church, white front, black door frame, a bell in its gable, a stone wall about the yard
+    m = M(5); gable(m, 0, 5.0, -5.6, 1.9, 5.2, far, wall=WHITE, trim='#d8d3c6', door=RED, windows=1, loft=True); turfroof(m, 0, 5.7, -5.9, 5.6, 1.75, 5.2, far, seed=5); gable(m, 0, 5.0, 5.3, 1.9, 5.2, far, wall=WHITE, trim='#d8d3c6', door=None, windows=0, loft=True)
+    for s in (-1, 1): turfwall(m, *sorted((s * 2.45, s * 4.2)), -5.6, 5.4, 2.1, far, seed=6 + s, batter=.12)
+    m.box(0, 0, -5.15, 6.9, 1.7, .3, SOD); m.box(0, 0, 5.0, 6.9, 1.7, .25, SOD); m.box(0, 5.0, -5.75, .9, .9, .5, WHITE); m.box(0, 5.12, -5.98, .5, .6, .06, TAR); m.lathe(0, 5.22, -5.86, [(.17, 0), (.13, .12), (.09, .24), (.02, .30)], 8 if far < 2 else 5, '#b08a3a', gloss=.5); m.quad((-.62, 5.9, -6.05), (0, 6.45, -6.05), (0, 6.45, -5.45), (-.62, 5.9, -5.45), TAR, both=True); m.quad((.62, 5.9, -6.05), (.62, 5.9, -5.45), (0, 6.45, -5.45), (0, 6.45, -6.05), TAR, both=True)
+    return m.shade(1.3, .74)
+
+
+def hlada(far):      # a turf barn, half in the ground
+    m = M(7); gable(m, 0, 4.4, -4.6, 1.7, 3.7, far, wall='#6a5b49', trim='#6a5b49', door='#4a3e32', windows=0, loft=False); turfroof(m, 0, 5.2, -4.8, 5.0, 1.55, 3.7, far, seed=8)
+    for s in (-1, 1): turfwall(m, *sorted((s * 2.15, s * 3.9)), -4.7, 5.0, 1.9, far, seed=9 + s)
+    m.box(0, 0, -4.2, 6.2, 1.5, .3, SOD); turfwall(m, -3.6, 3.6, 4.4, 5.9, 2.6, far, seed=12); return m.shade(1.2, .72)
+
+
+def hengibru(far):      # the lagoon's bridge along z, 118 m: two concrete gates, steel cables, a trussed deck under the road (the road itself is its floor, y 0)
+    m = M(4); L, SP, H, W = 118, 78, 15.0, 4.75; n = (26, 13, 7)[far]; sg = (8, 6, 4)[far]
+    for z in (-SP / 2, SP / 2):
+        for s in (-1, 1): m.box(s * (W + .35), -7.5, z, 1.15, H + 7.5, 1.5, CONC); m.box(s * (W + .35), H, z, 1.5, .45, 1.9, '#a5a198')
+        m.box(0, H - 2.0, z, 2 * W + 1.0, 1.35, 1.1, CONC); m.box(0, -8.2, z, 2 * W + 3.4, 5.6, 4.0, '#a5a198')
+    cab = lambda z: 1.7 + (H - 1.6) * (2 * z / SP) ** 2 if abs(z) <= SP / 2 else H + .1 - (H + .1 - .2) * (abs(z) - SP / 2) / (L / 2 - SP / 2)
+    zs = np.linspace(-L / 2, L / 2, 2 * n + 1)
+    for s in (-1, 1):
+        x = s * (W + .15)
+        for a, b in zip(zs, zs[1:]): m.rod((x, cab(a), a), (x, cab(b), b), .13, .13, sg, '#5a6266')
+        for z in zs:
+            if abs(z) < SP / 2 - 1 and far < 2: m.rod((x, .2, z), (x, cab(z), z), .035, .035, 4, '#737c81')
+            m.box(x, -.3, z, .12, 1.42, .12, STEEL)
+        for y in (.42, .78, 1.08): m.box(x - s * .02, y, 0, .06, .07, L, '#c9cdca', gloss=.4)
+        m.box(x, -.42, 0, .30, .34, L, STEEL); m.box(x, -2.1, 0, .26, .24, L, STEEL)
+        if far < 2: [m.rod((x, -.4 if i % 2 else -2.0, a), (x, -2.0 if i % 2 else -.4, b), .06, .06, 4, STEEL) for i, (a, b) in enumerate(zip(zs, zs[1:]))]
+        m.box(s * (W + .3), -5.5, -L / 2 + 1.2, 2.2, 6.3, 3.2, '#a5a198'); m.box(s * (W + .3), -5.5, L / 2 - 1.2, 2.2, 6.3, 3.2, '#a5a198')
+    m.box(0, -.52, 0, 2 * W + .2, .36, L, '#8d8f8c'); [m.box(0, -.95, z, 2 * W, .42, .24, STEEL) for z in zs[::2]]; return m
+
+
+def bru(far, L=4.45):      # four metres of a concrete river bridge along x, laid end over end; low steel rails, yellow marks
+    m = M(6); m.box(0, -.52, 0, L, .40, 9.2, CONC); [m.box(0, -1.55, z, L, 1.05, .5, '#a39f96') for z in (-2.8, 2.8)]
+    for z in (-4.35, 4.35):
+        m.box(0, -.12, z, L, .30, .5, CONC)
+        for x in (-1.1, 1.1): m.box(x, .18, z, .10, .86, .10, STEEL)
+        for y in (.52, .92): m.box(0, y, z, L, .08, .07, '#c9cdca', gloss=.4)
+    return m
+
+
+def stolpi(far): m = M(5); m.box(0, -9, 0, .9, 7.5, 7.4, '#a39f96'); m.box(0, -1.85, 0, 1.3, .32, 8.2, CONC); return m      # its pier
+
+
+def sel(m, x, y, z, yaw, k, far, col='#5d5a58'):
+    """A seal lying: a long drop, its head and tail lifted."""
+    P = [(-1.0, .20, .05), (-.86, .22, .16), (-.55, .24, .27), (-.1, .27, .33), (.32, .27, .30), (.62, .34, .20), (.80, .44, .155), (.95, .48, .13), (1.06, .46, .05)]; s = (10, 7, 5)[far]; ca, sa = math.cos(yaw), math.sin(yaw)
+    T = lambda a, b, c: (x + (a * ca + c * sa) * k, y + b * k, z + (-a * sa + c * ca) * k); V, N, C, I = [], [], [], []; c0 = np.array([int(col[i:i + 2], 16) for i in (1, 3, 5)], float)
+    for j, (a, h, r) in enumerate(P):
+        for i in range(s): q = i / s * 6.28318; n = (0, math.sin(q), math.cos(q)); V.append(T(a, h * .9 + r * .82 * math.sin(q), r * math.cos(q))); N.append((n[2] * sa, n[1], n[2] * ca)); C.append(c0 * (1.35 if math.sin(q) < -.2 else 1.) * (.86 + .22 * math.sin(a * 13 + q * 2)))
+    for j in range(len(P) - 1):
+        for i in range(s): a, b, c, d = j * s + i, j * s + (i + 1) % s, (j + 1) * s + i, (j + 1) * s + (i + 1) % s; I += [a, b, c, b, d, c, a, c, b, b, c, d]
+    m.add(V, N, np.array(C), I)
+    for q in (-1, 1): m.quad(T(-1.0, .22, 0), T(-1.32, .40, q * .20), T(-1.36, .46, q * .05), T(-1.05, .30, 0), col, both=True); m.quad(T(.28, .14, q * .26), T(.05, .02, q * .52), T(.18, .02, q * .56), T(.42, .14, q * .28), '#454240', both=True)
+    if far < 2: [m.ball(*T(1.0, .53, q * .07), .022 * k, '#0c0c0d', 5) for q in (-1, 1)]; m.ball(*T(1.07, .47, 0), .028 * k, '#141313', 5)
+
+
+def jaki(far, seed=3, seals=((-.6, .5, .5, 1.25), (1.7, -.7, 2.6, 1.05), (-2.3, -1.0, -.4, 1.1))):      # a flat floe, y 0 the water, seals asleep on it
+    m = M(seed); r = np.random.default_rng(seed); n = (22, 14, 9)[far]; R = [1 + .22 * math.sin(2 * a + seed) + .10 * math.sin(5 * a + seed * 2) + r.uniform(-.05, .05) for a in np.linspace(0, 6.28318, n, endpoint=False)]; ring = lambda k, y: [(4.6 * k * q * math.cos(i / n * 6.28318), y, 3.3 * k * q * math.sin(i / n * 6.28318)) for i, q in enumerate(R)]
+    A = [ring(.97, -.55), ring(1.06, -.02), ring(1.0, .10), ring(.97, .62), ring(.86, .74)]; cols = ['#3f8aa6', '#8fc6d6', '#a9d6e2', '#eef4f7']
+    for (p, q), c in zip(zip(A, A[1:]), cols):
+        for i in range(n): m.quad(p[(i + 1) % n], p[i], q[i], q[(i + 1) % n], c, gloss=.4)
+    for i in range(n): a, b = A[-1][i], A[-1][(i + 1) % n]; m.quad(a, (0, .80, 0), (0, .80, 0), b, '#eef4f7', both=True)
+    for x, z, yaw, k in seals: sel(m, x, .76, z, yaw, k, far, ('#5d5a58', '#77726c', '#4a4746')[int(k * 100) % 3])
+    return m
+
+
+def jakib(far): return jaki(far, 8, ((.4, -.3, 1.2, 1.3), (-1.9, .9, -2.4, 1.1)))
+def selhaus(far): m = M(3); s = (10, 7, 5)[far]; m.lathe(0, -.35, 0, [(.24, 0), (.23, .3), (.19, .5), (.13, .62), (.02, .68)], s, '#5c5856', axis=(0, 1, -.35)); m.ball(0, .24, -.24, .13, '#6b6662', 8); [m.ball(q * .055, .27, -.33, .02, '#0a0a0b', 5) for q in (-1, 1)]; return m      # a seal's head looking out of the water, front −z
+
+
+def gummibatur(far):      # an orange boat for the ice, front −z, y 0 the water; six people in red suits
+    m = M(4); s = (10, 7, 5)[far]; O = '#d2602a'
+    for q in (-1, 1): m.rod((q * .98, .34, 2.6), (q * .98, .34, -1.5), .27, .27, s, O); m.rod((q * .98, .34, -1.5), (q * .30, .52, -2.9), .27, .20, s, O); m.ball(q * .98, .34, 2.6, .27, '#2a2a2c', s)
+    m.rod((-.34, .53, -2.88), (.34, .53, -2.88), .2, .2, s, O); m.box(0, .10, .4, 1.6, .10, 4.4, '#34373a'); m.box(0, .3, 2.45, .5, .9, .36, '#1d1f22', gloss=.4); m.box(0, .2, 1.2, .6, .85, .5, '#e6e2d8')
+    for i, (x, z) in enumerate(((-.55, -1.2), (.55, -1.1), (-.55, -.1), (.55, 0), (-.55, .95), (.2, 1.75))): c = ('#b5281f', '#b5281f', '#1f3f6e')[i % 3]; m.lathe(x, .30, z, [(.20, 0), (.25, .3), (.22, .62), (.10, .74)], s, c); m.ball(x, 1.20, z, .15, '#d9a98a', s); m.ball(x, 1.26, z + .02, .155, ('#22262b', '#c9482a', '#e6e2d8')[i % 3], s, sy=.75)
+    return m
+
+
+def drang(far, seed=5):      # a rock tower of the old sea cliffs
+    m = M(seed); r = np.random.default_rng(seed); s = (18, 12, 8)[far]
+    for x, z, h, w in ((0, 0, 11, 3.2), (2.8, 1.0, 7, 2.4), (-2.7, -.8, 5.4, 2.6), (.6, -2.6, 3.4, 2.2)):
+        k = 7; prof = [(w * (1 - .62 * (j / k) ** 1.5) * r.uniform(.90, 1.08), h * j / k) for j in range(k)] + [(.05, h)]; V = len(m.V); m.lathe(x, -.8, z, prof, s, STONE2)
+        for i in range(V, len(m.V)): v = m.V[i]; q = .28 * math.sin(v[1] * 2.3 + seed + x) * math.sin(math.atan2(v[2] - z, v[0] - x) * 3 + v[1]) + .16 * math.sin(math.atan2(v[2] - z, v[0] - x) * 7 + v[1] * 3); m.V[i] = np.array([v[0] + q * (v[0] - x) * .8, v[1], v[2] + q * (v[2] - z) * .8])
+    return m.shade(2.0, .75)
+
+
+def drangb(far): return drang(far, 12)
+
+
+KIT = {'is_torfbaer': torfbaer, 'is_torfkirkja': torfkirkja, 'is_hlada': hlada, 'is_hengibru': hengibru, 'is_bru': bru, 'is_stolpi': stolpi, 'is_jaki': jaki, 'is_jakib': jakib, 'is_selhaus': selhaus, 'is_gummibatur': gummibatur, 'is_drangar': drang, 'is_drangarb': drangb}
+
+if __name__ == '__main__':
+    A = {}
+    for k, f in KIT.items():
+        for l, tail in enumerate(('', '-lod1', '-lod2')): A[k + tail] = pack(f(l))
+    p = os.path.join(ROOT, 'models', 'island', 'land.json'); os.makedirs(os.path.dirname(p), exist_ok=True); json.dump({'format': json.load(open(os.path.join(ROOT, 'models/nextregions/denali.json')))['format'], 'positionScale': SCALE, 'note': 'Iceland: turf houses, bridges, boats, seals — tools/island/kit.py', 'assets': A}, open(p, 'w'), ensure_ascii=False, separators=(',', ':')); print(os.path.getsize(p) // 1024, 'kB', {k: A[k]['triangles'] for k in KIT})

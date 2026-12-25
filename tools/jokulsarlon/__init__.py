@@ -3,6 +3,6 @@ The scene, called at the end of jokulsarlon() in tools/nextregions_scenes.py: gr
 
 
 def dress(S, api):
-    from . import base, ice
-    base.apply(S, api); ice.apply(S, api)
+    from . import base, ice, life, places
+    base.apply(S, api); ice.apply(S, api); places.apply(S, api); life.apply(S, api)
     return S

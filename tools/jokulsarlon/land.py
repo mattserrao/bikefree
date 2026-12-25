@@ -11,7 +11,7 @@ from jokulsarlon.squeeze import unsqueeze, ll, LAT0, LON0, KX, KY, ROOT
 from paine.ground import noise
 S = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((np.asarray(x, float) - a) / (b - a), 0, 1))
 W, E, SO, N = -22000., 8800., -19000., 9600.; CELL = 10.; CACHE = os.path.join(ROOT, 'tools/.cache')
-CFG = {'coarseM': 40, 'fineM': 900, 'fineCellM': 10, 'floorM': -45}
+CFG = {'coarseM': 40, 'fineM': 1300, 'fineCellM': 10, 'floorM': -45}
 
 
 class Line:
@@ -92,14 +92,14 @@ def _shape(X, Y, h):
     # glaciers: the bed under the ice, and moraine heaped before and beside it
     under = np.full(h.shape, -1e4)
     for n in plan.TONGUES:
-        z, into = ice(n, X, Y); up = Line(soft(plan.TONGUES[n], 30)).near(X, Y)[1]; top = S(250, 900, up); on = into > 0; under = np.maximum(under, into); foot = {'Kvíárjökull': 13., 'Fjallsjökull': plan.FJALLS, 'Breiðamerkurjökull': 10.}[n] - 1.5; bed = foot + (ndimage.gaussian_filter(z, 2) - 6. - foot) * S(8, 44, into);      # (never through the wall of ice)
+        z, into = ice(n, X, Y); up = Line(soft(plan.TONGUES[n], 30)).near(X, Y)[1]; top = S(250, 900, up); on = into > 0; under = np.maximum(under, into); foot = {'Kvíárjökull': 13., 'Fjallsjökull': plan.FJALLS, 'Breiðamerkurjökull': 10.}[n] - 1.5; bed = foot + (ndimage.gaussian_filter(z, 2) - 6. - foot) * (S(8, 44, into) if n[0] == 'K' else S(45, 130, into));      # (never through the wall of ice)
         h = np.where(on, np.where(top < 1, h + (bed - h) * top, bed), h)
         ridge = {'Kvíárjökull': 22, 'Fjallsjökull': 9, 'Breiðamerkurjökull': 8}[n]; w = {'Kvíárjökull': 46, 'Fjallsjökull': 60, 'Breiðamerkurjökull': 85}[n]; bank = ridge * np.exp(-((into + w * 1.25) / (w * .62)) ** 2) * (.65 + .5 * noise(X, Y, 120, 31)); h = np.where(~on & (sea < -60), h + np.maximum(bank, 0) * S(34, 120, r) * S(300, 900, up), h)
     ids = np.zeros(h.shape, np.uint8); rv = rivers(R)
     for i, (n, level, ring) in enumerate(lagoons(R)):
         far = S(60, 260, r); w = inside(X + far * (55 * noise(X, Y, 310, 51) + 22 * noise(X, Y, 90, 52)), Y + far * (55 * noise(X, Y, 310, 53) + 22 * noise(X, Y, 90, 54)), ring) & ~((r < 15.5) & ~((m > plan.BRIDGE[0] - 10) & (m < plan.BRIDGE[1] + 10))); w = w & (under <= 0); d = ndimage.distance_transform_edt(~w) * CELL; dw = ndimage.distance_transform_edt(w) * CELL; ids[w & ((sea < 0) | (i == 1))] = i + 1
-        bank = level + .25 + d * .055 + np.maximum(d - 40, 0) * .12; near = (d < 110) & ~w & (under <= 0); h = np.where(near & (r > 12), np.minimum(h, np.maximum(bank, level + .25)), h); h = np.where(near & (d < 90), np.maximum(h, level + .2), h); h = np.where(w, level - .6 - np.minimum(dw * .09, 5), h)
-    ids[sea > -4] = 0; h = np.where((sea >= -4) & (ids == 0) & (h < .5), np.minimum(h, floor), h)
+        bank = level + .25 + d * .055 + np.maximum(d - 40, 0) * .12; near = (d < 110) & ~w & (under <= 0); h = np.where(near & (r > 12), np.minimum(h, np.maximum(bank, level + .25)), h); h = np.where(near & (d < 90), np.maximum(h, level + .2), h); h = np.where(w, level - .55 - np.minimum(dw * .09, 5 if i == 0 else .55), h)      # (the great lagoon's bed lies over the sea, or the sea shows through it)
+    ids[sea > -2] = 0; h = np.where((sea >= -4) & (ids == 0) & (h < .5), np.minimum(h, floor), h)
     # rivers: a level floor of gravel, its banks falling to it; under the road only at the bridge
     for n, q in rv.items():
         L = Line(q); d, along, _, V = L.near(X, Y); half, z = V[..., 2], V[..., 3]; bed = z + .25 * noise(X, Y, 60, 41) + np.maximum(d - half * .8, 0) * .02; at = plan.RIVERS[n]['at']; free = np.abs(m - at) < half + 6; k = S(half + 46, half + 4, d) * np.where(free, 1, S(15, 42, r)); h = np.where((sea < -8) & (ids == 0), h + (np.minimum(bed, h) - h) * k + np.maximum(bed - h, 0) * k * .8, h)

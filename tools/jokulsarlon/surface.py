@@ -36,8 +36,8 @@ def paint(F):
     km = m / 1000; bare = np.interp(km, [0, 1.7, 2.2, 3.1, 4.3, 5.0, 5.7, 6.9, 7.6, 8.3, 9.6, 10.4, 11.0, 12.4, 13.0, 13.8, 15.3, 16.0, 16.8, 21], [-.75, -.7, -.05, .0, -.32, -.05, .45, .40, .05, .40, .42, .22, -.22, -.18, .06, .02, .06, .30, .62, .72]) + np.where(side > 0, .05, 0); low = S(170, 90, h) * S(.42, .26, sl)
     A = S(-.07, .13, bare + a * .9 + b * .55) * low
     # moss glows on old gravel (km 12.6–16), rust-red heath in drifts (km 2.6–5, 13–15.5)
-    old = S(12.5, 13.2, km) * S(16.3, 15.7, km); C = mix(C, rgb('#7d8240'), old * S(.02, .22, b + .35 * c) * .9); C = mix(C, rgb('#9a9a52'), old * S(.16, .30, b + .35 * c) * .7); A = np.maximum(A, old * low * S(-.10, .05, b + .35 * c) * .85)
-    red = (S(2.5, 3.0, km) * S(5.2, 4.7, km) + S(12.8, 13.4, km) * S(15.8, 15.2, km)) * S(.12, .32, wide + .4 * a) * low; C = mix(C, rgb('#6d4634'), red * .85); A = np.maximum(A, red * .75)
+    old = S(12.5, 13.2, km) * S(16.3, 15.7, km); A = A * (1 - .75 * old * S(-.06, .12, b + .35 * c))      # (its own lava and moss show through there)
+    red = (S(2.5, 3.0, km) * S(5.2, 4.7, km) + S(12.8, 13.4, km) * S(15.8, 15.2, km)) * S(.12, .32, wide + .4 * a) * low; C = mix(C, rgb('#584037'), red * .8); A = np.maximum(A, red * .55)
     # gold sedge by the still lagoon
     gold = S(10.75, 11.1, km) * S(12.9, 12.5, km) * S(420, 200, r) * low; C = mix(C, rgb('#8d7a3c'), gold * S(-.12, .14, b) * .9); A = np.maximum(A, gold * S(-.2, .05, b) * .6)
     # moraine: brown grit, darker on its steep faces
