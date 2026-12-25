@@ -42,13 +42,13 @@
    "atM": 15445,
    "side": "ocean",
    "label": "BIXBY CREEK BRIDGE",
-   "subtitle": "HIGHWAY 1 · BIG SUR"
+   "subtitle": "HIGHWAY 1 \u00b7 BIG SUR"
   },
   {
    "atM": 15190,
    "side": "ocean",
    "label": "COASTAL OVERLOOK",
-   "subtitle": "PACIFIC COAST · BIG SUR"
+   "subtitle": "PACIFIC COAST \u00b7 BIG SUR"
   },
   {
    "atM": 15870,
@@ -61,20 +61,20 @@
    "atM": 14470,
    "side": "ocean",
    "label": "ROCKY CREEK BRIDGE",
-   "subtitle": "HIGHWAY 1 · BIG SUR"
+   "subtitle": "HIGHWAY 1 \u00b7 BIG SUR"
   },
   {
    "atM": 17300,
    "side": "ocean",
    "label": "HURRICANE POINT",
-   "subtitle": "ELEV 550 FT · VISTA POINT",
+   "subtitle": "ELEV 550 FT \u00b7 VISTA POINT",
    "lateralM": 6.9
   },
   {
    "atM": 23450,
    "side": "ocean",
    "label": "POINT SUR",
-   "subtitle": "STATE HISTORIC PARK · LIGHTHOUSE"
+   "subtitle": "STATE HISTORIC PARK \u00b7 LIGHTHOUSE"
   },
   {
    "atM": 20900,
@@ -288,13 +288,6 @@
   "trunks": "v2",
   "nearM": 50,
   "note": "user, 26 Nov: the Zwift look rolled out (near grown trees, dappled canopy shade, grade)"
- },
- "roadAlign": {
-  "turns": {
-   "minRadiusM": 11,
-   "maxShiftM": 5,
-   "marginM": 25
-  }
  },
  "realHorizon": false,
  "assets": "models/scenery/coastal.json",
@@ -715,7 +708,7 @@
  "reflectorPosts": false,
  "suite": {
   "kit": "common",
-  "note": "the common suite with Australia’s grown trees",
+  "note": "the common suite with Australia\u2019s grown trees",
   "trees": {
    "olivo0": "olivo",
    "olivo1": "olivo",
