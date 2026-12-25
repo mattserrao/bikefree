@@ -4149,6 +4149,13 @@ One damp road surface with about 200 junctions, PPG Place as mirrored glass, the
 - [x] Shared engine: distance to the road line for trees and poles, heights kept for things at sea, homes by their front door, rock, wet roads, own weather on five routes, Uyuni's gold and mirror
 - [ ] Still open: famous sights, repeated faults, the weakest routes (Project doc route-audit-fixes-2026-12-23)
 
+## v1.113.0 — Mã Pí Lèng: the Pittsburgh treatment (branch `treat-mapileng-test`, PR #356, 25 Dec)
+
+- **The gorge** is shaped by `tools/mapileng/ground.py`: rock cut away on the valley side, sheer walls, the jade Nho Quế nearer and wider than life, with boats; 13 camera turns towards it, each from a lay-by where the cliff stands back. The ledge has whitewashed kerb blocks, a stone footing with a gutter, overhangs, two falls and tea houses.
+- **Before and after it:** Đồng Văn's old street and market hall, a limestone plateau of maize, mustard and pink buckwheat, hamlets, lanes, limestone towers, a valley with water wheels, Mèo Vạc's new town and market street, lanterns rising over the finish. One light all the way: clear after rain, a wet road (the owner's choice).
+- **New, off unless asked:** `landPaint.plots` (painted fields with their crops, `js/engine/hagiang.js`), `ledgeRock` keys `cushions` and `hang`, `roadKit.items[].lean`, `ground.jungle.steepTo`, `wood` on engine towers. Six other routes compared with main: unchanged.
+- Review agent 20/30 before its fixes, own score 25/30 after them. Heaviest places measured on High: 218 draws, 2.57 M triangles, shadows included. Distance, climbs, segments and race rules unchanged. Not checked: real frame rate, motion by eye, a real phone.
+
 ## v1.112.0 — Hell's Gate: the Pittsburgh treatment (branch `treat-hellsgate-test`, PR #357, 25 Dec)
 
 - Accepted by the owner on 25 Dec 2026. One golden morning on red dirt: walls of columns on both sides, Fischer's Tower (48 m) and Central Tower (80 m) close to the road, a zebra stampede, giraffes, gazelles and buffalo crossing, the gorge mouth, wild steam and two eruptions on the Buffalo Circuit, a rim that falls away to Lake Naivasha with a larger Longonot ahead. Line, distance and climbs as before.
