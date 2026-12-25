@@ -383,6 +383,45 @@ def tennis(far):
     return m
 
 
+def cart(c1, c2, word):
+    """A snack cart under a striped umbrella: a steel counter on two wheels, its board, a cool box and a crate beside. Front −z; y 0 the ground."""
+    def f(far):
+        m = M(41); n = (16, 10, 8)[far]; S, D = '#c9ccca', '#8b9090'; m.box(0, .42, 0, 2.1, .72, 1.05, S); m.box(0, 1.14, 0, 2.3, .07, 1.22, D); m.box(0, .52, -.54, 1.9, .50, .03, c1); m.box(-.55, 1.21, .10, .8, .34, .6, S); m.box(.50, 1.21, .15, .7, .20, .5, D)
+        for x in (-.75, .75): m.ring(x, .33, -.60, .29, .045, n, '#2a2a2c'); m.box(x, .30, -.60, .5, .05, .03, D); m.box(x, .05, -.60, .05, .55, .03, D)
+        for x, z in ((-.9, .45), (.9, .45)): m.rod((x, 0, z), (x, .45, z), .03, .03, 4, D)
+        m.rod((.2, 1.1, 0), (.2, 2.95, 0), .035, .03, 5, D)
+        for i in range(n): a, b = i / n * math.tau, (i + 1) / n * math.tau; r = 1.65; p, q = (.2 + math.cos(a) * r, 2.38, math.sin(a) * r), (.2 + math.cos(b) * r, 2.38, math.sin(b) * r); k = c1 if i % 2 else c2; m.quad(q, p, (.2, 3.0, 0), (.2, 3.0, 0), k, both=True); m.quad((q[0], 2.20, q[2]), (p[0], 2.20, p[2]), p, q, k, both=True)
+        m.box(1.75, 0, .2, .7, .45, .45, '#b93a30'); m.box(1.75, .45, .2, .74, .06, .48, '#f1ece0'); m.box(-1.6, 0, .3, .6, .32, .45, '#9a7450')
+        for i in range((6, 3, 0)[far]): ellipsoid(m, (-.85 + i * .11, 1.27, -.42), (.05, .05, .05), ('#d98a2b', '#b93a30', '#7f9a3a')[i % 3], 5)
+        for g in (-1, 1): m.quad((-1.15 - .42, 0, -1.25 + g * .24), (-1.15 + .42, 0, -1.25 + g * .24), (-1.15 + .42, 1.05, -1.25 + g * .03), (-1.15 - .42, 1.05, -1.25 + g * .03), '#26332c', both=True)
+        if far < 2: [m.box(-1.15, .38 + j * .16, -1.395 + (.38 + j * .16) * .2 - .012, (.5, .62, .4, .56)[j], .05, .02, '#f1ece0') for j in range(4)]
+        return m
+    return f
+
+
+def band(far):
+    """A small jazz band's things on a rug under the trees: a drum set, a double bass on its stand, a stool and an open case. Front −z."""
+    m = M(42); n = (18, 12, 7)[far]; WD, BR, CH = '#8a4b22', '#d0a53c', '#c9ccca'
+    m.quad((2.9, .03, -1.6), (-2.9, .03, -1.6), (-2.9, .03, 1.7), (2.9, .03, 1.7), '#7a2f2b'); m.quad((2.6, .07, -1.35), (-2.6, .07, -1.35), (-2.6, .07, 1.45), (2.6, .07, 1.45), '#b08a4a')
+    def drum(x, y, z, r, h, c): m.lathe(x, y, z, [(r, 0), (r, h), (.01, h + .005)], n, c); m.lathe(x, y + h - .03, z, [(r + .015, 0), (r + .015, .035), (r - .01, .04)], n, CH)
+    for i in range(n): a, b = i / n * math.tau, (i + 1) / n * math.tau; R = .34; P = lambda u, z: (1.35 + math.cos(u) * R, .36 + math.sin(u) * R, z); m.quad(P(a, .1), P(b, .1), P(b, .55), P(a, .55), '#a8322b', both=True); m.quad(P(b, .1), P(a, .1), (1.35, .36, .1), (1.35, .36, .1), '#f1ece0', both=True)
+    drum(.78, .55, .55, .20, .16, CH); drum(1.95, .30, .65, .24, .36, '#a8322b'); drum(1.15, .82, .42, .16, .18, '#a8322b'); drum(1.55, .82, .42, .16, .18, '#a8322b')
+    for x, y, z, r in ((.55, 1.15, .25, .24), (2.15, 1.35, .2, .27), (.55, 1.19, .25, .24)): m.lathe(x, y, z, [(r, 0), (r * .3, .03), (.01, .06)], n, BR); m.rod((x, 0, z), (x, y, z), .016, .016, 4, CH)
+    for x, z in ((.78, .55),): m.rod((x, 0, z), (x, .55, z), .02, .02, 4, CH)
+    # the bass: an hourglass body, neck, scroll, leaning a little
+    O = [(0, .20), (.30, .26), (.36, .48), (.27, .72), (.21, .86), (.27, 1.02), (.25, 1.18), (.10, 1.30)]; P = O + [(-x, y) for x, y in O[::-1]][:-1]; f = lambda x, y, z: (-1.35 + x, y, .25 + z + y * .14)
+    for (a, b), (c, d) in zip(P, P[1:] + P[:1]): m.quad(f(c, d, -.11), f(a, b, -.11), f(0, .75, -.15), f(0, .75, -.15), WD, both=True); m.quad(f(a, b, -.11), f(c, d, -.11), f(c, d, .11), f(a, b, .11), '#6a3517', both=True); m.quad(f(a, b, .11), f(c, d, .11), f(0, .75, .14), f(0, .75, .14), WD, both=True)
+    m.rod(f(0, .1, 0), f(0, .3, 0), .015, .015, 4, CH); m.rod(f(0, 1.0, -.16), f(0, 1.95, -.05), .035, .025, 5, '#241712'); m.box(*f(0, 1.93, -.05), .07, .12, .08, WD)
+    m.box(-.2, .04, -1.15, 1.0, .10, .36, '#241712'); m.box(-.2, .13, -1.15, .9, .03, .28, '#7a3f6a'); m.lathe(.62, .04, 1.15, [(.03, 0), (.03, .5), (.19, .52), (.01, .56)], 8, '#241712'); return m
+
+
+def easel(far):
+    """A painter's easel with a landscape on it, a stool, a box of paints. Front −z (the picture faces +z, to the painter)."""
+    m = M(43); T = '#a97c4a'; [m.rod((x, 0, z), (0, 1.75, 0), .022, .018, 4, T) for x, z in ((-.45, .25), (.45, .25), (0, -.65))]; m.box(0, .82, .16, .95, .05, .10, T)
+    m.box(0, .87, .15, .92, .66, .03, '#efe8d8'); m.quad((.42, .90, .200), (-.42, .90, .200), (-.42, 1.16, .200), (.42, 1.16, .200), '#4d7078', both=True); m.quad((.42, 1.16, .200), (-.42, 1.16, .200), (-.42, 1.28, .200), (.42, 1.28, .200), '#c4562a', both=True); m.quad((.42, 1.28, .200), (-.42, 1.28, .200), (-.42, 1.49, .200), (.42, 1.49, .200), '#e9c98a', both=True)
+    m.box(.75, 0, .5, .42, .40, .32, '#8a5a34'); m.box(.75, .42, .5, .36, .04, .24, '#d98a2b'); m.lathe(-.7, 0, .75, [(.16, 0), (.16, .42), (.01, .44)], 8, '#3f6f4c'); return m
+
+
 def blockhouse(far):
     """The old fort over the North Woods: walls of rough schist five feet thick, gun slits, a sunken door up its steps, the flag that still flies from the middle. Front −z; 10.6 m square."""
     m = M(28); r = np.random.default_rng(8); D, H = 5.3, 6.2; m.box(0, -4, 0, 2 * D, 4 + H, 2 * D, '#8d877c'); m.box(0, -4, 0, 2 * D + .5, 4.7, 2 * D + .5, '#77726a')
@@ -533,9 +572,12 @@ def pack(m):
 
 KIT = {'cq_bethesda': bethesda, 'cq_bow': bowbridge, 'cq_wornrockov': outcrop(31, 28, 20, 11.5, lean=.10, ledge=.92, shelf=True), 'cq_wornrockoa': outcrop(41, 11, 6.2, 4.6, ledge=.88), 'cq_wornrockob': outcrop(47, 15, 7, 6.4, lean=.55, ledge=.92), 'cq_wornrockoc': outcrop(53, 8.5, 5.2, 3.0, lean=.2, ledge=.85), 'cq_wornrockod': outcrop(59, 6.5, 5.4, 5.2, lean=.15, ledge=.95), 'cq_wornrockcat': outcrop(67, 7.2, 4.4, 3.1, lean=.12, ledge=.9, shelf=True), 'cq_pondbasin': pond, 'cq_metfront': metfront,  'cq_wornrocks': lambda far: crag(M(7), 77, 5.2, 4.0, 2.4, 2, far, 2.6, SCHISTL, .12), 'cq_wornrockp': fallrock, 'cq_ballfield': ballfield, 'cq_cat_bronze': stillhunt,
        'cq_sail': sailboat(1, '#f6f2e6', '#b7352c'), 'cq_sailb': sailboat(2, '#f3ead0', '#2f5f96'), 'cq_sailc': sailboat(3, '#fbf8ef', '#d98a2b'), 'cq_poolfall': poolfall, 'cq_cannon': cannon, 'cq_goal': goal, 'cq_metwalla': metwall(42, 20.4, 14), 'cq_metwallb': metwall(54, 20.4, 15), 'cq_metwallc': metwall(54, 14.4, 16), 'cq_metwalld': metwall(52, 11.9, 17), 'cq_metwalle': metwall(30, 11.9, 18), 'cq_metwallf': metwall(21, 14.4, 19), 'cq_metwallg': metwall(34, 14.4, 20),
-       'cq_blockhouse': blockhouse, 'cq_gatehouse': gatehouse, 'cq_tennis': tennis, 'cq_rowboata': rowboat('#2f6f5e', '#c8402f', '#f0ead8'), 'cq_rowboatb': rowboat('#b8452f', '#2f5f96', '#e0a43a'), 'cq_rowboatc': rowboat('#2f5f96', '#f0ead8', '#7a3f6a'), 'cq_picnica': picnic(26, '#c8402f', '#f6f0e2'), 'cq_picnicb': picnic(27, '#2f6fa8', '#f6f0e2'), 'cq_piano': piano, 'cq_scoreboard': scoreboard}
+       'cq_blockhouse': blockhouse, 'cq_gatehouse': gatehouse, 'cq_tennis': tennis, 'cq_rowboata': rowboat('#2f6f5e', '#c8402f', '#f0ead8'), 'cq_rowboatb': rowboat('#b8452f', '#2f5f96', '#e0a43a'), 'cq_rowboatc': rowboat('#2f5f96', '#f0ead8', '#7a3f6a'), 'cq_picnica': picnic(26, '#c8402f', '#f6f0e2'), 'cq_picnicb': picnic(27, '#2f6fa8', '#f6f0e2'), 'cq_piano': piano, 'cq_scoreboard': scoreboard, 'cq_carta': cart('#2f5f96', '#f4efe0', 1), 'cq_cartb': cart('#c8402f', '#f6d98a', 2), 'cq_band': band, 'cq_easel': easel}
 SEATS = [[-.5, 0, -.74, 0, 'c'], [.45, 0, -.74, 0, 'c'], [-.35, 0, .74, 180, 'c'], [.55, 0, .74, 180, 'c'], [1.5, 0, -1.1, -30, 's']]
-PEOPLE = {'cq_picnica': SEATS, 'cq_picnicb': SEATS[1:4], 'cq_piano': [[0, 0, -1.22, 0, 'c'], [-2.6, 0, -2.4, 40, 's'], [-3.3, 0, -.8, 75, 's'], [-1.4, 0, -3.3, 20, 's'], [1.9, 0, -3.0, -28, 's'], [3.0, 0, -1.9, -58, 's'], [3.2, 0, .1, -92, 's'], [-3.1, 0, .9, 105, 's']],
+PEOPLE = {'cq_carta': [[.1, 0, 1.0, 0, 's'], [.2, 0, -1.6, 180, 's'], [1.1, 0, -2.0, 160, 's'], [2.5, 0, -1.4, 60, 's']], 'cq_cartb': [[-.1, 0, 1.0, 0, 's'], [.3, 0, -1.7, 175, 's'], [-2.2, 0, -.9, -40, 's']],
+          'cq_band': [[1.35, .04, 1.15, 0, 's'], [-1.35, .04, .75, 0, 's'], [-.1, .04, .1, 0, 's'], [-3.4, 0, -2.6, 30, 's'], [-2.4, 0, -3.4, 15, 's'], [2.2, 0, -3.5, -20, 's'], [3.4, 0, -2.7, -40, 's'], [4.0, 0, -1.2, -65, 's'], [-4.2, 0, -1.0, 70, 's']],
+          'cq_easel': [[.05, 0, .95, 0, 's'], [-1.5, 0, 1.4, 20, 's']],
+          'cq_picnica': SEATS, 'cq_picnicb': SEATS[1:4], 'cq_piano': [[0, 0, -1.22, 0, 'c'], [-2.6, 0, -2.4, 40, 's'], [-3.3, 0, -.8, 75, 's'], [-1.4, 0, -3.3, 20, 's'], [1.9, 0, -3.0, -28, 's'], [3.0, 0, -1.9, -58, 's'], [3.2, 0, .1, -92, 's'], [-3.1, 0, .9, 105, 's']],
           'cq_tennis': [[-19.4, .1, -17.2, 0, 's'], [-20.6, .1, 9.3, 180, 's'], [.8, .1, -16.8, 0, 's'], [-.6, .1, 9.4, 180, 's'], [20.4, .1, -17.0, 0, 's'], [18.6, .1, 9.2, 180, 's'], [-11.4, .1, 3, -90, 'c'], [8.2, .1, 2.6, -90, 'c'], [-9, .5, 21.4, 180, 's'], [-7.9, .5, 21.2, 160, 's'], [6, .5, 21.3, 190, 's']],
           'cq_ballfield': [[11.2, .15, -11.6, 60, 's'], [-11.5, .15, -11.8, -60, 's'], [8.6, .15, -19.5, 20, 's'], [16.5, .1, -24, 30, 's'], [2, .1, -36, 5, 's'], [11.6, .1, -5.6, 330, 's'], [11.9, .1, -7.4, 320, 's'], [0, .15, 1.6, 180, 's'], [.95, .15, .1, 270, 's'], [0, .3, -13.5, 0, 's'], [12.2, .15, -14, 30, 's'], [3.6, .15, -23.5, 10, 's'], [-12.4, .15, -14.6, -30, 's'], [-14.6, .1, -4.6, 90, 'c'], [-14.6, .1, -3.3, 90, 'c'], [-14.6, .1, -.9, 90, 'c'], [14.6, .1, -4.4, 270, 'c'], [14.6, .1, -2.2, 270, 'c'], [-3, .45, 8.1, 180, 'c'], [-1.8, .87, 8.9, 180, 'c'], [1.4, .45, 8.1, 180, 'c'], [2.6, 1.29, 9.7, 180, 'c']],
           'cq_bethesda': [[-20, .15, -8, 200, 's'], [-19, .15, -7.2, 30, 's'], [-13.6, .15, -12, 40, 's'], [10, .15, -14.6, 330, 's'], [19, .15, 1, 260, 's'], [18.2, .15, 2, 80, 's'], [-22, .15, 6, 120, 's'], [22, .15, -14, 300, 's'], [-9.5, .15, -14.5, 20, 's'], [-8.6, .15, -14.9, 150, 's'], [6.5, .15, -16, 175, 's'], [14.5, .15, -6, 90, 's'], [15.3, .15, -5.4, 250, 's'], [-15, .15, 3, 100, 's'], [-3, 7.2, 19.2, 0, 's'], [2, 7.2, 19.2, 0, 's'], [2.9, 7.2, 19.3, 10, 's'], [8, 7.2, 19.2, 0, 's']]}

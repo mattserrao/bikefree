@@ -28,6 +28,8 @@ export const RACE_SHADOWS = { low: false, balanced: false, high: true, ultra: tr
 const NEAR_M = 140, HYST = 10;
 /** [central park, third round, 24 Dec 2026] A rider between the camera and one's own dissolves instead of filling the picture: within this share of the camera's own distance. */
 export const NEAR_CUT = .74;
+/** … and right behind one's own rider, on the same line, altogether: how much of the camera's distance, by how far behind (m) and across (m) he rides.        pure */
+export const cutShare = (behindM, acrossM) => NEAR_CUT + .28 * Math.max(0, Math.min(1, (behindM - .2) / .7)) * Math.max(0, Math.min(1, (1 - Math.abs(acrossM)) / .4));
 /** [1.3.2] Name plates over the nearest riders: how many, how far, how big (m) and how high over the road. */
 export const PLATES = { count: 8, farM: 60, w: 1.3, h: .26, y: 2.05 };   // full model within this of the camera (with hysteresis: no flicker at the edge)
 const _o = { pos: new THREE.Vector3(), fwd: new THREE.Vector3(), flat: new THREE.Vector3() };
@@ -90,7 +92,7 @@ export class RaceRiders {
     }
     // the nearest few get the full models (those already near keep theirs a little longer)
     const want = riders.map((r) => this.state.get(r.id)).filter((st) => st.d < NEAR_M + (st.near ? HYST : 0)).sort((a, b) => a.d - b.d).slice(0, this.pool.length);
-    const cut = (this.world.camBackM || 0) * NEAR_CUT, keep = new Set(want.map((st) => st.r.id));
+    const back = this.world.camBackM || 0, keep = new Set(want.map((st) => st.r.id));
     for (const slot of this.pool) if (slot.id != null && !keep.has(slot.id)) { slot.id = null; slot.model.group.visible = false; }
     for (const st of this.state.values()) st.near = false;
     for (const st of want) {
@@ -104,7 +106,7 @@ export class RaceRiders {
       }
       st.near = true;
       slot.model.group.visible = true;
-      const nc = slot.model.mesh?.material?.userData?.uNearCut; if (nc) nc.value = cut;
+      const nc = slot.model.mesh?.material?.userData?.uNearCut; if (nc) nc.value = back * cutShare(cam ? back - Math.hypot(st.pos.x - cam.x, st.pos.z - cam.z) : 0, st.r.x || 0);
       slot.model.update(st.pos, st.fwd, st.crank, st.r.speed || 0, step, { grade: st.r.grade || 0, power: st.r.power || 0, ftp: st.r.ftp || 250, cadence: st.r.cadence || 0 });
     }
     // the rest: one instanced draw

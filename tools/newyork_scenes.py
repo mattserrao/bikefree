@@ -110,7 +110,7 @@ def centralpark():
     S['atmosphere'] = {'fogNearM': 1500, 'fogFarM': 14000, 'airDensity': .00016, 'airFalloff': .0014}
     S['weather'] = {'presets': ['clear', 'clouds'], 'labels': {'clear': 'Golden afternoon', 'clouds': 'High cloud'}}
     S['groundMesh'] = {'fineCells': 32, 'easeM': [10, 24], 'riseM': [7.6, 12]}
-    S['placeReachM'] = {**{a: 450 for a in ('cq_picnica', 'cq_picnicb', 'cq_goal', 'cq_cannon', 'cq_scoreboard', 'cq_piano', 'cq_wornrockoa', 'cq_wornrockob', 'cq_wornrockoc', 'cq_wornrockod')}, 'cq_ballfield': 600, 'cq_tennis': 600}      # (small things in a wood: past this they are a few dots and still a draw each)
+    S['placeReachM'] = {**{a: 450 for a in ('cq_picnica', 'cq_picnicb', 'cq_goal', 'cq_cannon', 'cq_scoreboard', 'cq_piano', 'cq_carta', 'cq_cartb', 'cq_band', 'cq_easel', 'cq_wornrockoa', 'cq_wornrockob', 'cq_wornrockoc', 'cq_wornrockod')}, 'cq_ballfield': 600, 'cq_tennis': 600}      # (small things in a wood: past this they are a few dots and still a draw each)
     S['verge'] = {'markers': {'units': 'km', 'climbs': []}, 'poles': [], 'posts': [], 'debris': [], 'reachM': 1300}; S['streetFurniture'] = False; S['placeGlow'] = .5; S['placeLodM'] = [260, 1200, 1300]; S['placeTrim'] = False
     # the drive: 13 m from kerb to kerb, two bike lanes on the ridden road, the runners' lane on the inside of the loop
     # where the park's paths meet the drive: openings in the fences, and (the busier ones, clear of the arches and the crowds) a crossing
