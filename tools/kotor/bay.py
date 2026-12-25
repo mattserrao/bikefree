@@ -18,4 +18,4 @@ def apply(S, api):
     S['boatNight'] = {'asset': 'ko_fenjer_boat', 'rings': [{'lat': 42.4322, 'lon': 18.7602, 'a': 230, 'b': 75, 'headDeg': 335, 'count': 13, 'mps': 1.6, 'scale': 3.2}, {'lat': 42.4285, 'lon': 18.7635, 'a': 130, 'b': 60, 'headDeg': 320, 'count': 8, 'mps': -1.3, 'scale': 3.0}, {'lat': ISLAND[0], 'lon': ISLAND[1], 'a': 190, 'b': 130, 'headDeg': 335, 'count': 14, 'mps': 1.5, 'scale': 3.0}],
                       'shore': A, 'offM': [3400, 6400], 'sizeM': .95, 'k': .42, 'rockets': {'from': [[42.4303, 18.7618, 2], [42.4318, 18.7628, 2], [42.4295, 18.7606, 2]], 'high': [110, 250], 'sizeK': 4.2, 'during': [1190, 1500], 'seconds': 34, 'salvo': 2, 'sparkK': 2.4, 'waterM': 0}}
     S['sights'] = [q for q in S['sights'] if q['name'] != 'Lovćen']; by = {q['name']: q for q in S['sights']}; by['The Bay of Kotor, from the bends'].update(wideM=1500)
-    S['sights'].append({'name': 'Lovćen', 'lat': 42.3992, 'lon': 18.8184, 'topM': 2040, 'wideM': 2600})
+    S['sights'].append({'name': 'Lovćen', 'lat': 42.3992, 'lon': 18.8184, 'topM': 2260, 'wideM': 2600})

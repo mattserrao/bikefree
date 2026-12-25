@@ -18,4 +18,7 @@ def apply(S, api):
     S['roadsidePeople'] += [{'atM': m, 'side': sd, 'lat': l, 'alongM': al, 'count': n, 'pose': p, 'face': f} for m, sd, l, al, n, p, f in ((NJE - 210, 'left', 8.4, 7, 5, 'mixed', 'road'), (NJE + 260, 'right', 8.4, 7, 6, 'cheer', 'road'), (17700, 'left', 8.6, 7, 4, 'cheer', 'road'))]
     S['paving'] = [{**q, 'mesh': False, 'town': False, 'reachM': 7} if q['fromM'] > 15000 else q for q in S['paving']]
     S['fanSmoke'] = [{'atM': m, 'right': r, 'color': '#d8d6d0', 'highM': 26, 'wideM': 5, 'puffs': 14} for m, r in ((NJE - 260, -20), (NJE + 120, 20), (FIN - 240, -20))]
-    S['finishView'].update(bearingDeg=184, liftM=9, pushM=9, pitchDeg=5)
+    S['finishView'].update(bearingDeg=184, liftM=9, pushM=9, pitchDeg=5, clearM=170)
+    S['viewLanes'] += [{'fromM': END - 90, 'toM': END, 'widthM': 34}]
+    for q in S['raceDay']['crowd']:
+        if q['name'] == 'Njeguši': q['rows'] = 2
