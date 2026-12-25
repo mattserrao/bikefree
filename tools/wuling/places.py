@@ -1,6 +1,6 @@
 """What was wrong and goes: loose crags, kerb blocks in the lane, buried decks and lodge, map houses that looked like Alpine barns; boards that face the rider, verges without a hard gravel edge."""
 WIDE = {(3963, 'right'), (9168, 'right'), (12760, 'right')}      # (paved on to the houses)
-APRONS = [(3963, 4101, 'right'), (3962, 4076, 'left'), (3192, 3252, 'left'), (7040, 7076, 'right'), (9132, 9162, 'left'), (9168, 9240, 'right'), (12336, 12360, 'left'), (12760, 12814, 'right'), (12804, 12840, 'left'), (14032, 14166, 'both'), (86, 114, 'left'), (86, 98, 'right'), (146, 170, 'right')]
+APRONS = [(3963, 4101, 'right'), (3962, 4076, 'left'), (3192, 3252, 'left'), (9132, 9162, 'left'), (9168, 9240, 'right'), (12336, 12360, 'left'), (12760, 12814, 'right'), (12804, 12840, 'left'), (14032, 14166, 'both'), (86, 114, 'left'), (86, 98, 'right'), (146, 170, 'right')]
 
 
 def apply(S, api):
