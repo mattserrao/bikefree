@@ -22,7 +22,7 @@ def apply(S, api):
             run = None
         if sd and not run: run = (sd, m)
     print('  lava walls', [(q['fromM'], q['toM'], q['side']) for q in C])
-    S['hairpinWalls'] = {'minDropM': 1, 'parapetM': .7, 'color': '#efe9dc'}
+    S['hairpinWalls'] = {'minDropM': 1, 'parapetM': .7, 'color': '#efe9dc', 'skip': [[7380, 11740], [17700, 19600]]}
     # ---- the quay (road 2.7 m over the sea): the ferry's stern on the left, hall and café on the right, boats, nets, octopus on a line
     S['bridges'] = [{'fromM': 0, 'toM': 240, 'style': 'quay'}]; S['bridgeColors'] = {'structure': '#c4b9a6', 'rail': '#efe9dc'}
     I('stern', 84, -17.5, y=-W.ele(84), face='along', foot=False); [I('kai', m, 4.6, y=-.02, foot=False) for m in (6, 26, 46, 66, 86, 104)]; I('tick', 62, 11.6, y=.05)

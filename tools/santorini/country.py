@@ -39,6 +39,7 @@ def apply(S, api):
     for m in range(6560, 6790, 19): I('olive', m, -7.6, dy=-.1); I('olive', m + 9, 10.5, dy=-.1)
     for a, b in ((11770, 12130), (12250, 12400)): strip(put, 'pez', a, b, 7.2, step=4.9, y=-.35)
     for m in range(11790, 12400, 46): I('olive', m, 11, dy=-.1)
+    for k, m in enumerate(range(9616, 9700, 11)): I(('olive', 'bush')[k % 2], m, 7.5 + (k % 3), dy=-.1)
     for m in range(9536, 9600, 12): I('olive', m, 9.5 + (m % 5), dy=-.1); I('bush', m + 6, 7.4, dy=-.1)
     # ---- Skaros
     la, lo = W.at(11190, -235); I('skaros', 11190, 0, at=(la, lo), head=W.head(11190) + 180, yy=W.ele(11190) - 1, foot=False)

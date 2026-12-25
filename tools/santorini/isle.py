@@ -56,7 +56,12 @@ def skaros(far):      # the rock castle off Imerovigli, y 0 at the road's height
 def stone(name, seed, w, h, black=True):
     @thing(name, reach=500)
     def f(far):
-        m = V(seed); rock(m, lambda t, y: ((w / 2 - (y / h) * w * .20) * math.cos(t) * (1 + .16 * math.sin(2 * t + seed)), (w * .38 - (y / h) * w * .14) * math.sin(t) * (1 + .12 * math.cos(3 * t + seed))), [-1.6, h * .3, h * .62, h * .86, h], seed, .8, dy=(-59 if black else 11), n=14); return m
+        m = V(seed); from scipy.spatial import ConvexHull
+        c = rgb(BLACK2 if black else RED); R = np.random.default_rng(seed + 100); far_ = 1.
+        for cx, cz, k in ((0, 0, 1.), (w * .42, w * .10, .55), (-w * .38, w * .16, .42)):      # a big block and two smaller ones against it
+            P = R.normal(size=(15, 3)); P /= np.linalg.norm(P, axis=1)[:, None]; P = P * (w * .34 * k, h * .72 * k, w * .30 * k) * R.uniform(.86, 1.1, (15, 1)) + (cx, h * .22 * k, cz); H = ConvexHull(P)
+            for t, e in zip(H.simplices, H.equations): a, b, d = P[t]; a, b, d = (a, b, d) if np.dot(np.cross(b - a, d - a), e[:3]) > 0 else (a, d, b); m.add([a, b, d], [e[:3]] * 3, c * R.uniform(.78, 1.16), [0, 1, 2])
+        return m
 for a in (('lv1', 11, 4.4, 2.2), ('lv2', 12, 7, 3.4), ('lv3', 13, 3.2, 1.3), ('lr1', 14, 5, 2.4, False), ('lr2', 15, 8, 4, False)): stone(*a)
 
 
