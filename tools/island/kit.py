@@ -194,7 +194,7 @@ def basalt(far, half, front, high, hang, seed, step=1.15, rows=2, turf=16., wet=
         for i in range(n + 1):
             x = -half + (i + .5 * (row % 2)) * q + r.uniform(-.06, .06) * q; H = high(x) * (1 if turf else 1.08 - .16 * abs(row - 1)); z = front(x) + row * q * .84 + r.uniform(-.18, .18) * q; k = hang(x)
             if run <= 0: run, low = int(r.integers(3, 11)), (0. if r.random() < .55 or k > .05 else r.uniform(.08, .5))      # (they break off in stands, not one by one)
-            run -= 1; h = H * (1 - (low if row == 0 else 0) - r.uniform(0, .035)); lo = -1.5 if k < .05 else H * k * r.uniform(.72, 1.18); c = BAS[int(r.integers(0, 5))]; c = mix(c, '#55543a', .4 * (r.random() < .10)); w = math.exp(-(x / 8.) ** 2) * wet; c = mix(c, '#101113', w * .6)
+            run -= 1; h = H * (1 - (low if row == 0 else 0) - r.uniform(0, .035)); lo = -1.5 if k < .05 else H * k * r.uniform(.72, 1.18); c = BAS[int(r.integers(0, 5))]; c = mix(c, '#45452f', (.4 if turf else .15) * (r.random() < .10)); w = math.exp(-(x / 8.) ** 2) * wet; c = mix(c, '#101113', w * .6)
             column(m, x, z, q * .59, lo, h, c, turn=r.uniform(-.10, .10), tip=r.uniform(-.02, .03) * (h - max(lo, 0)) * .3, segs=(4 if h > 14 else 3, 2, 1)[far], rnd=r, whole=not turf)
     N = (44, 22, 9)[far] if turf else 0; X = [-half - 1 + (2 * half + 2) * i / max(N, 1) for i in range(N + 1)]; back = lambda x: front(x) + q * .84 + 1.1 + 2.2 * (hang(x) > .05); J = r.uniform(-.25, .35, N + 1) * (1 if wet else .4); lip = lambda i: high(X[i]) + J[i]
     for i in range(N):      # the hollow behind and under them; the grass that hangs over the edge and runs back
