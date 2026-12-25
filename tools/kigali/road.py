@@ -63,8 +63,8 @@ def stretches(END):
     return out, stops
 
 
-SKIP = {735.1, 742.6, 2247.0, 2266.9, 4202.5, 6876.2, 10190.7, 10201.5, 10242.2, 12716.0, 12745.1, 14131.9, 13617.4}      # (a street's other end, one that runs beside the ride, the market)
-CROSS = [150, 420, 690, 1020, 1350, 1600, 1900, 2150, 2390, 2690, 3160, 3700, 3990, 4320, 5830, 7110, 7480, 7690, 8060, 8300, 8620, 9000, 9390, 9760, 10090, 10340, 10730, 11180, 11620, 12180, 14110, 14300, 15130, 15380]
+SKIP = {735.1, 742.6, 2247.0, 2266.9, 4202.5, 6876.2, 10190.7, 10201.5, 10242.2, 12716.0, 12745.1, 14131.9, 13617.4, 4698.2}      # (a street's other end, one that runs beside the ride, the market)
+CROSS = [150, 420, 690, 1020, 1350, 1600, 1900, 2150, 2390, 2690, 3160, 3700, 3990, 4320, 5830, 7110, 7480, 7690, 8060, 8300, 8620, 9000, 9390, 9760, 10090, 10340, 10730, 11180, 11620, 12180, 14110, 14300, 15130, 15380]; CROSS = [s - 14 for s in CROSS]
 
 
 def streets():
@@ -72,6 +72,7 @@ def streets():
     for q in sorted(json.load(open(os.path.join(os.path.dirname(__file__), 'junctions.json'))), key=lambda q: -q['hw']):
         s, sd = round(q['s'] * RODE, 1), q['side']
         if q['s'] in SKIP or sd < 0 and shared(s) or shut(s, sd) or any(o['side'] == sd and abs(o['s'] - s) < 24 for o in out): continue
+        s = round(float(lap().find(*q['way'][0])[0]), 1)      # (measured again: the bend at the line took eight metres off the lap)
         out.append({'s': s, 'side': sd, 'name': q['name'], 'hw': min(q['hw'], 5.2), 'L': q['L'], 'way': q['way'], 'cars': 0, **({'one': 1} if q['one'] else {})})
     return sorted(out, key=lambda q: q['s'])
 

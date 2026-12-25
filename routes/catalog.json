@@ -566023,6 +566023,12 @@
         }
       ],
       "jogDeg": 20,
+      "seamBend": {
+        "before": 32,
+        "after": 60,
+        "radius": 14,
+        "on": 12
+      },
       "ele_lap": [
         [
           [

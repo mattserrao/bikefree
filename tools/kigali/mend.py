@@ -21,10 +21,10 @@ def apply(S, api):
                 elif q == 5: tree(u, sd, w, ('mango0', 'guamo0')[k % 2], R.uniform(.5, .75))
             s += 8.5
     # two open corners by KN 5: kiosks, tables and motorcycles on what was bare paving
-    for a, b, sd in ((10640, 10860, 1), (11020, 11150, -1)):
+    for a, b, sd in ((10640, 10860, 1), (11020, 11150, -1), (10120, 10330, -1)):
         s, k = a, 0
         while s < b:
-            for j, l in enumerate((3.4, 9.5, 15.5)):
+            for j, l in enumerate((3.4, 9.5, 15.5, 22)):
                 w = kerb(s, sd) + l; k += 1
                 if off(s, sd, 1.6) and clear(M.off(s, sd * w), 2.2) and (k + j) % 3 != 2: put(('kg_bed', 'kg_ikawa', 'kg_table0', 'kg_bed', 'kg_soko0', 'kg_table1', 'kg_cones', 'kg_salon')[k % 8], s, sd, w, R.uniform(-8, 8))
             s += 7.5

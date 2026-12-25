@@ -294,6 +294,19 @@ def fair_jogs(pts, min_turn=8.0, reach=3, rounds=20):
     return pts, fixed
 
 
+def seam_bend(pts, before, after, radius, on):
+    """[kigali treatment, 25 Dec 2026] A lap whose line lies in a sharp corner meets itself there at an angle on every lap. The road `before` m ahead of the line and `after` m past it are drawn on
+    to where they cross, that corner gets one arc of `radius` m, and the line lies `on` m past the arc, on the straight."""
+    la0, lo0 = pts[0][:2]; ky = 111195.; kx = ky * math.cos(math.radians(la0)); q = [((p[1] - lo0) * kx, (p[0] - la0) * ky) for p in pts]; D = [0.]
+    for a, b in zip(q, q[1:]): D.append(D[-1] + math.dist(a, b))
+    def at(s): i = max(1, next((i for i, d in enumerate(D) if d >= s), len(D) - 1)); k = (s - D[i - 1]) / (D[i] - D[i - 1] or 1); return tuple(a + (b - a) * k for a, b in zip(q[i - 1], q[i]))
+    def way(s): a, b = at(s - 6), at(s + 6); l = math.dist(a, b); return (b[0] - a[0]) / l, (b[1] - a[1]) / l
+    A, u, B, v = at(D[-1] - before), way(D[-1] - before), at(after), way(after); c = u[0] * v[1] - u[1] * v[0]; t = ((B[0] - A[0]) * v[1] - (B[1] - A[1]) * v[0]) / c; X = (A[0] + u[0] * t, A[1] + u[1] * t)
+    turn = math.atan2(c, u[0] * v[0] + u[1] * v[1]); T = radius * math.tan(abs(turn) / 2); sg = 1 if turn > 0 else -1; O = (X[0] - u[0] * T - u[1] * radius * sg, X[1] - u[1] * T + u[0] * radius * sg); a0 = math.atan2(X[1] - u[1] * T - O[1], X[0] - u[0] * T - O[0])
+    arc = [(O[0] + radius * math.cos(a0 + turn * k / 12), O[1] + radius * math.sin(a0 + turn * k / 12)) for k in range(13)]; S = (X[0] + v[0] * (T + on), X[1] + v[1] * (T + on))
+    new = [S] + [p for p, d in zip(q, D) if after <= d <= D[-1] - before] + arc + [S]; print(f'the line moves {math.hypot(*S):.1f} m; the bend turns {math.degrees(turn):.0f} degrees, {t:.0f} m on'); return [(la0 + y / ky, lo0 + x / kx) for x, y in new]
+
+
 def _window(vals, w, fn):
     n = len(vals)
     return [fn(vals[max(0, i - w):min(n, i + w + 1)]) for i in range(n)]
@@ -499,6 +512,7 @@ def build(key):
         pts, _ = fair_jogs(pts)
         if haversine(pts[0], pts[-1]) > 0.5:
             pts.append(pts[0])
+        if park.get('seamBend'): pts = seam_bend(pts, **park['seamBend'])
         pts = resample(pts, 10.0)
         print(f'{key}: pruned {removed/1000:.1f} km of spurs')
     total = sum(haversine(a, b) for a, b in zip(pts, pts[1:]))

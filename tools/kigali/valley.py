@@ -17,7 +17,7 @@ def apply(S, api):
         if 5080 < s < 5540 and R.random() < .55: tree(s, -1, 10.5 + R.uniform(0, 16), ('platano0', 'guamo0', 'platano1')[R.randrange(3)], R.uniform(.7, .95))
         if 6270 < s < GOLF and R.random() < .5: tree(s, -1, 9.5 + R.uniform(0, 14), ('guamo0', 'gualanday0', 'guamo1')[R.randrange(3)], R.uniform(.8, 1.05))
     # the lake: papyrus at its foot, a jetty, boats, cranes on the grass towards the road, lamps along the path
-    y = LAKE['level']; c = M.spot(LAKE['m'], LAKE['lat']); S['palette'].update(water='#14242c', shallowWater='#1f3238'); S['stillLake'] = {'lat': c[0], 'lon': c[1], 'fromM': 5480, 'toM': 6260, 'easeM': 60, 'ripple': 1.1, 'strong': .85}
+    y = LAKE['level']; c = M.spot(LAKE['m'], LAKE['lat']); S['palette'].update(water='#14242c', shallowWater='#1f3238'); S['stillLake'] = {'lat': c[0], 'lon': c[1], 'fromM': 5480, 'toM': 6260, 'easeM': 60, 'ripple': 1.1, 'strong': 1.0}; S['water']['mirror'] = .55
     for i, s in enumerate(range(5640, 6190, 11)):
         if not 5850 < s < 5950 and R.random() < .7: it('kg_papyrus', s, -1, 23.5 + R.uniform(-1.5, 2.5), y=y - .1, foot=False, scale=round(R.uniform(.7, 1.1), 2), rot=round(R.uniform(0, 360)))
     it('kg_jetty', 5905, -1, 31, y=y + .75, foot=False, keep=True, rot=180)
