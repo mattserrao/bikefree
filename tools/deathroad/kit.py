@@ -99,7 +99,15 @@ def bloque(far, seed=5):      # what has come off the wall: a block as high as a
     m = M(seed); s = (18, 11, 7)[far]; lump(m, (0, .55, 0), (1.15, .85, .95), seed, s, ROCK, MOSS, .24, topfrom=.25); lump(m, (1.25, .18, .35), (.52, .38, .45), seed + 3, s, ROCK, MOSSL, .22, topfrom=.3); lump(m, (-1.05, .12, -.42), (.40, .30, .36), seed + 6, s, '#6b6e62', MOSS, .22, topfrom=.4); return m
 
 
-KIT = {'dr_cruz': cruz, 'dr_cruzb': cruzb, 'dr_cruzc': cruzc, 'dr_gruta': gruta, 'dr_balcon': balcon, 'dr_bicis': bicis, 'dr_chatarra': chatarra, 'dr_bloque_wornrock': bloque, 'dr_bloqueb_wornrock': lambda f: bloque(f, 23)}
+def pretil(far, L=3.0):      # a low wall of river stones beside the road, three metres of it; along x
+    m = M(27); g = np.random.default_rng(5); m.box(0, -.7, 0, L, .95, .42, '#5a5c52')
+    for r in range(3):
+        n = (6, 5, 6)[r]
+        for k in range(n if far < 2 else 3): w = L / (n if far < 2 else 3); lump(m, (-L / 2 + (k + .5 + (.25 if r == 1 else 0)) * w, .10 + r * .25, 0), (w * .56, .17, .30), 70 + r * 9 + k, (9, 6, 4)[far], hexed(mix('#6a6c61', '#8f9084', g.random())), MOSS if r == 2 and k % 2 else None, .12)
+    return m
+
+
+KIT = {'dr_cruz': cruz, 'dr_cruzb': cruzb, 'dr_cruzc': cruzc, 'dr_gruta': gruta, 'dr_balcon': balcon, 'dr_bicis': bicis, 'dr_chatarra': chatarra, 'dr_pretil_wornrock': pretil, 'dr_bloque_wornrock': bloque, 'dr_bloqueb_wornrock': lambda f: bloque(f, 23)}
 
 if __name__ == '__main__':
     A = {}

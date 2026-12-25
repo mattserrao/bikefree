@@ -69,9 +69,9 @@ export class LedgeRock {
     for (let i = 1; i < W.length - 1; i++) {
       const w = W[i], { s, h, room } = w, H0 = wallH(i), seed = q.seed + (sd > 0 ? 50 : 0), roof = (q.roofs || []).map((r) => ({ ...r, k: held(s, r.fromM, r.toM, 16) })).find((r) => r.k > 0);
       if (H0 > 1.3) {
-        const H = Math.min(H0 * (.8 + .2 * near(wallH, i) / Math.max(.1, H0)), this._max(s)), P = [], bend = Math.min(1, (room - w.foot) / 6), R = roof && roof.k * ss(1, 1.3, H / roof.highM), N = R ? J + 9 : J; P.push([Math.min(room, w.foot - .62), -.52, .8]); let l0 = w.foot;
+        const H = Math.min(H0 * (.8 + .2 * near(wallH, i) / Math.max(.1, H0)), this._max(s)), P = [], bend = Math.min(1, (room - w.foot) / 6), R = roof && roof.k * ss(1, 1.3, H / roof.highM), N = R ? J + 9 : J; P.push([Math.min(room, w.foot - .62), -.46, .8]); let l0 = w.foot;
         for (let j = 0; j <= N; j++) {
-          const t = j / N, y = -.32 + (H + .32) * t; while (l0 < w.foot + 15 && h(l0) < y) l0 += .7;      // (where the land itself has this height)
+          const t = j / N, y = -.22 + (H + .22) * t; while (l0 < w.foot + 15 && h(l0) < y) l0 += .7;      // (where the land itself has this height)
           let l = w.foot + .5 + .20 * Math.max(0, y) - relief(s, y, seed) * ss(-.2, 2.8, y) * bend * .75; if (y < 5) l = Math.max(l, w.foot - .35); l = Math.max(Math.min(l, Math.max(w.foot - .2, l0 - .35)), w.foot - 1.2);
           if (R) { const hi = roof.highM, a = ss(hi * .42, hi * .96, y), b = Math.max(0, y - hi), over = mix(w.foot + .4, -roof.outM, a) + b * .55 + .35 * relief(s, y, seed + 9) * a; l = mix(l, y > hi ? Math.min(l, over) : over, R * ss(hi * .3, hi * .5, y)); }
           P.push([Math.min(l, room), y, 1 - .35 * ss(1.4, -.2, y)]);
