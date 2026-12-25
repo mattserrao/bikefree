@@ -8,9 +8,9 @@ GREY, RED = ('#77736c', '#928d84'), ('#7a5f55', '#94776a')
 
 
 def apply(S, api):
-    put = api['put']; P = S['place']; cut = lambda a, b, hi, c=GREY, sd='left', **o: dict(fromM=a, toM=b, side=sd, color=c[0], color2=c[1], maxM=hi, minM=1.6, footM=7.6, backM=8, bedM=1.25, jointM=4.6, deepM=.8, wet=.35, seed=a % 97) | o
+    put = api['put']; P = S['place']; cut = lambda a, b, hi, c=GREY, sd='left', **o: dict(fromM=a, toM=b, side=sd, color=c[0], color2=c[1], maxM=hi, minM=3, footM=7.6, backM=8, bedM=1.25, jointM=4.6, deepM=.8, wet=.35, seed=a % 97) | o
     S['rockCuts'] = [cut(LOOP + 160, WEST[0] - 14, 6), cut(WEST[1] + 14, 14880, 7), cut(15260, 15890, 8, RED), cut(16310, 16640, 7), cut(16700, 16915, 9), cut(16985, WALL[0] - 30, 9, wet=.6), cut(*WALL, 27, footM=8.6, backM=13, bedM=1.7, jointM=6, deepM=1.15, wet=1, color='#5d5b57', color2='#7d7871'), cut(WALL[1] + 30, 18230, 9, RED, wet=.6), cut(18330, ARCHES - 60, 9), cut(ARCHES + 50, 19480, 10, RED), cut(19560, OBERLIN - 60, 9),
-                     cut(21370, EAST[0] - 14, 8, RED), cut(EAST[1] + 14, 22420, 8), cut(23350, 23800, 5, RED), cut(26880, 27180, 5), cut(12000, 12600, 4.5, sd='right'), cut(13000, 13460, 5, sd='right')]
+                     cut(21370, EAST[0] - 14, 8, RED), cut(EAST[1] + 14, 22420, 8), cut(23350, 23800, 5, RED)]
     S['weepWall'] = [dict(fromM=WALL[0], toM=WALL[1], side='left', footM=8.6, highM=26, leanM=1.7, everyM=3.6, spray=1.1, seed=7, full=[dict(atM=17522, wideM=6, outM=4.4), dict(atM=17588, wideM=10, outM=6.6), dict(atM=17652, wideM=7, outM=5.2)], bow=dict(sun=[11, 262], atM=17690, lat=0, upM=16, size=120, strength=.8))]
     S['mountainRoad']['waterfalls'] = [dict(name='Haystack Falls', fromM=HAYSTACK - 14, toM=HAYSTACK + 14, heightM=34, widthM=6, spacingM=7), dict(name='East Side Tunnel falls', fromM=EAST[1] + 26, toM=EAST[1] + 40, heightM=20, widthM=3, spacingM=7)]
     f = lambda n, la, lo, up, dn, w: dict(name=n, lat=near(la, lo)[0], lon=near(la, lo)[1], upM=up, downM=dn, widthM=w, wetM=18, bold=.95, liftM=2.5)
@@ -34,7 +34,7 @@ def valley():
     for a, b in ((7900, 11300), (14700, 20000), (21000, 25200), (26300, 30500)):
         for m in range(a, b, 90):
             x0, y0 = W.xy(*W.at(m)); i = W._i(m); fx, fy = W.D[i]; e = W.ele(m)
-            for s in (1, -1):
+            for s in ((1,) if m > 26000 else (1, -1)):
                 for q in range(320, 1500, 60):
                     x, y = x0 + fy * s * q, y0 - fx * s * q; g = lambda u, v: float(h(*W.ll(u, v))); z = g(x, y); gx, gy = (g(x + 25, y) - g(x - 25, y)) / 50, (g(x, y + 25) - g(x, y - 25)) / 50; st = math.hypot(gx, gy)
                     if st < .85 or z < e + 10 and s < 0: continue

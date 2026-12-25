@@ -24088,9 +24088,9 @@
    "kit": "models/goingtothesun/park.json",
    "kind": "other",
    "lods": [
-    1786,
-    1338,
-    422
+    1674,
+    744,
+    252
    ],
    "format": "bikefree-scenery-1",
    "users": [
@@ -24103,9 +24103,9 @@
    "kit": "models/goingtothesun/park.json",
    "kind": "other",
    "lods": [
-    1786,
-    1338,
-    422
+    1674,
+    744,
+    252
    ],
    "format": "bikefree-scenery-1",
    "users": [
@@ -24223,9 +24223,9 @@
    "kit": "models/goingtothesun/park.json",
    "kind": "other",
    "lods": [
-    2704,
-    1024,
-    480
+    2028,
+    768,
+    360
    ],
    "format": "bikefree-scenery-1",
    "users": [

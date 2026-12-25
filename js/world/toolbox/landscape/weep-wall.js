@@ -3,7 +3,7 @@
 //   scene "weepWall": [{ "fromM", "toM", "side": "left" | "right", "footM": how far from the road's middle the rock's foot stands, 8.4 (as in rockCuts, which draws the rock), "highM": the wall's height, 24, "leanM": how far it leans back over 9 m of height, 1.7,
 //     "everyM": metres between two threads of water, 4.5, "full": [{ "atM", "wideM", "outM": how far out it leaps }] the great ones, "spray": 0–2, 1, "seed",
 //     "bow": { "sun": [height, compass way], "atM", "lat", "upM", "size", "fromM", "toM": seen while the camera is between, "strength" } }]
-//   const W = new WeepWall(parent, list, { frameAt, uTime, low, gain })      W.group · W.tick(dt, camera) · W.dispose()
+//   const W = new WeepWall(parent, list, { frameAt, uTime, low, gain, walls: the RockCuts' own walls: with them the water follows the drawn rock, ledge by ledge, and starts at its rim })      W.group · W.tick(dt, camera) · W.dispose()
 // Two draws for all walls, one more for a bow. The falls stand still in a picture and run in the ride: their threads move in the shader.
 import * as THREE from '../../../../vendor/three.js';
 import { anchor } from '../core/shader-patch.js';
@@ -24,17 +24,21 @@ export function falls(q) {
 export const highAt = (q, s) => (q.highM ?? 24) * ss(0, 26, Math.min(s - q.fromM, q.toM - s)) * (1 + .10 * wave(s / 17, q.seed ?? 1));
 
 export class WeepWall {
-  constructor(parent, list, { frameAt, uTime = { value: 0 }, low = false, gain = 1 }) {
+  constructor(parent, list, { frameAt, uTime = { value: 0 }, low = false, gain = 1, walls = [] }) {
     this.group = new THREE.Group(); this.group.name = 'Weeping wall'; parent.add(this.group); this.bows = []; this.mats = []; this.at = [];
     const P = [], N = [], W = [], I = [], puffs = { p: [], n: [], a: [], b: [], i: [] };
     for (const q of list) {
       const sd = q.side === 'left' ? -1 : 1, foot = q.footM ?? 8.4, lean = (q.leanM ?? 1.7) / 9, put = (s, l, y) => { const f = frameAt(s); return [f.x - f.fz * sd * l, f.y + y, f.z + f.fx * sd * l, f]; };
       const mid = put((q.fromM + q.toM) / 2, foot, 10); this.at.push({ x: mid[0], z: mid[2], r: (q.toM - q.fromM) / 2 });
       for (const w of falls(q)) {
-        const H = highAt(q, w.s) * w.top; if (H < 3) continue; const M = low ? 2 : w.w > 2 ? 10 : w.w > .8 ? 5 : 3, R = low ? 8 : 18, v = w.out / Math.sqrt(H), b0 = P.length / 3, ledge = w.out > .7 ? 1 : 0;
+        const own = walls.find((k) => k.q.side === q.side && k.q.fromM <= w.s && k.q.toM >= w.s), rim = own?.line(w.s)?.[0]?.[0], H = (own ? Math.max(0, (rim ?? 0) + .1) : highAt(q, w.s)) * w.top; if (H < 3) continue;
+        const M = low ? 2 : w.w > 2 ? 10 : w.w > .8 ? 5 : 3, R = low ? (own ? 14 : 8) : own ? 34 : 18, v = w.out / Math.sqrt(H), b0 = P.length / 3, ledge = w.out > .7 ? 1 : 0;
+        // the rock under each strand of it: water never lies behind a block it has run over
+        const over = !own ? null : Array.from({ length: M + 1 }, (_, i) => { const u = i / M * 2 - 1, L = [-.35, 0, .35].map((d) => own.line(w.s + u * w.w * 1.15 + d)).filter(Boolean); let near = 99, k = L.map(() => 0); return (y) => { L.forEach((l, n) => { while (k[n] < l.length && l[k[n]][0] >= y - .9) { if (l[k[n]][0] <= H + .6) near = Math.min(near, l[k[n]][1]); k[n]++; } }); return near; }; });
+        const lie = over?.map((f) => Array.from({ length: R + 1 }, (_, j) => f(H * (1 - j / R)))); if (lie) for (let j = R; j >= 0; j--) for (let i = 0; i <= M; i++) lie[i][j] = Math.min(lie[i][j], (lie[i][j + 1] ?? 99) + .4, (lie[i - 1]?.[j] ?? 99) + .3, (lie[i + 1]?.[j] ?? 99) + .3);      // (it bends over an edge, it does not step)
         for (let j = 0; j <= R; j++) {
           const t = j / R, y = H * (1 - t), drop = H * t, clear = ledge ? .5 + v * Math.sqrt(drop) : .55 + .5 * Math.abs(wave(y / 3.1, w.id)), hold = ledge ? foot + H * lean : foot + y * lean, wide = w.w * (1 + .30 * t) * (1 + .12 * wave(y / 4, w.id + 3));
-          for (let i = 0; i <= M; i++) { const u = i / M * 2 - 1, bow = clear * (1 - .30 * u * u * ledge), s = w.s + u * wide + .35 * wave(y / 5, w.id + 1), [x, yy, z, f] = put(s, hold - bow, y - (j === R ? .5 : 0)); P.push(x, yy, z); const nx = f.fz * sd, nz = -f.fx * sd; N.push(nx * .8, .6, nz * .8); W.push(u * wide + w.id * 3.7, drop * (1 + .1 * chance(w.id, 6)), w.k, (1 - Math.abs(u)) * .98 + (ledge ? 1 : 0)); }
+          for (let i = 0; i <= M; i++) { const u = i / M * 2 - 1, bow = clear * (1 - .30 * u * u * ledge), s = w.s + u * wide + .35 * wave(y / 5, w.id + 1), rock = lie ? lie[i][j] : 99, [x, yy, z, f] = put(s, lie ? Math.min(rock - .2, ledge ? hold + .8 - bow : 99) : hold - bow, y - (j === R ? .5 : 0)); P.push(x, yy, z); const nx = f.fz * sd, nz = -f.fx * sd; N.push(nx * .8, .6, nz * .8); W.push(u * wide + w.id * 3.7, drop * (1 + .1 * chance(w.id, 6)), w.k, (1 - Math.abs(u)) * .98 + (ledge ? 1 : 0)); }
         }
         for (let j = 0; j < R; j++) for (let i = 0; i < M; i++) { const a = b0 + j * (M + 1) + i; I.push(a, a + M + 1, a + 1, a + 1, a + M + 1, a + M + 2); }
         // where it lands: drops thrown up, and a mist that drifts over the road

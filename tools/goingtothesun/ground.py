@@ -7,7 +7,7 @@ from scipy import ndimage
 from scipy.spatial import cKDTree
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from citylib.grid_edit import Grid
-from goingtothesun import way as W, LODGE, AVALANCHE, LOOP, WEST, WEEPING, PASS, EAST, SIYEH, JACKSON, GOOSE, RISING, FOOT
+from goingtothesun import way as W, LODGE, AVALANCHE, LOOP, WEST, WEEPING, PASS, EAST, SIYEH, JACKSON, SUNPOINT, GOOSE, RISING, FOOT
 from goingtothesun.land import GRID, KEPT
 HERE = os.path.dirname(os.path.abspath(__file__)); NOTE = 'tools/goingtothesun/ground.py'
 S = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((np.asarray(x, float) - a) / (b - a), 0, 1))
@@ -20,7 +20,7 @@ BANK = [(0, .4, .3, .35, .3), (500, .4, .5, .42, .3), (4800, .4, .5, .42, .4), (
 bank = lambda k, m: np.interp(m, [q[0] for q in BANK], [q[k] for q in BANK])
 # level ground: metre, right of the road, level to, ends at, height over the road
 SEATS = [(120, 20, 13, 30, .1), (190, 22, 13, 30, .1), (260, 22, 13, 30, .1), (60, -24, 14, 30, -.3), (150, -26, 14, 30, -.5), (230, -26, 12, 26, -.5), (LODGE - 40, -30, 26, 46, -.4), (LODGE + 10, -32, 28, 48, -.4), (LODGE + 60, 24, 14, 32, .2), (AVALANCHE, 26, 20, 40, .2), (AVALANCHE + 40, 26, 20, 40, .2),
-         (PASS - 60, 34, 24, 50, .3), (PASS - 10, 40, 30, 60, .5), (PASS + 40, 34, 24, 50, .3), (JACKSON, 14, 10, 24, 0), (GOOSE, 15, 12, 26, -.2), (RISING + 60, -26, 18, 36, .3), (RISING + 110, -26, 18, 36, .3)]
+         (PASS - 60, 34, 24, 50, .3), (PASS - 10, 40, 30, 60, .5), (PASS + 40, 34, 24, 50, .3), (JACKSON, 14, 10, 24, 0), (SUNPOINT, 15, 11, 26, -.1), (GOOSE, 15, 12, 26, -.2), (RISING + 60, -26, 18, 36, .3), (RISING + 110, -26, 18, 36, .3)]
 
 
 def pieces(): return [(a, min(a + 240, W.END)) for a in range(0, W.END, 240)]
@@ -65,7 +65,7 @@ def shape(h0, la, lo):
     d, i = CT.query(np.c_[x, y]); near = d < 70
     if near.any(): lv = CL[i]; bed = lv - 1.1 + np.maximum(d - 6.5 - 1.5 * noise(x, y, 17, 1), 0) * .30; toward = (side < 0) & (r < np.interp(m, *zip(*CREEK)) + 4) & (r > 8); cap = np.where(toward, np.minimum(road - .5 - (road - lv - .4) * S(8, np.interp(m, *zip(*CREEK)) - 6, r), 1e9), 1e9); h = np.where(near, h + (np.minimum(np.minimum(h, bed + S(16, 60, d) * 40), cap) - h) * S(70, 40, d) * S(6, 10, r), h)
     # Logan Pass: a wide meadow in low swells, nothing beside the road that stands in front of the peaks
-    w = S(20180, 20380, m) * S(20980, 20800, m) * S(260, 120, r) * S(7, 14, r); cap = road + .4 + .085 * np.maximum(r - 14, 0) + 1.1 * noise(x, y, 37, 6) * S(14, 50, r); h = h + (np.minimum(h, cap) - h) * w
+    w = S(20180, 20380, m) * S(20980, 20800, m) * S(260, 120, r) * S(7, 14, r); cap = road + .4 + .085 * np.maximum(r - 14, 0) + 1.1 * noise(x, y, 37, 6) * S(14, 50, r); low = road - .35 - .05 * np.maximum(r - 24, 0); h = h + (np.maximum(np.minimum(h, cap), np.where(r < 90, low, -1e9)) - h) * w
     # the finish: a low green point running out beside the last straight, the shore a few metres from the road
     w = S(32480, 32600, m) * (side > 0) * (r < 90); sh = np.maximum(STM - 1.6, np.minimum(road - .45, STM + .8 - .15 * (r - 19 - 2 * noise(x, y, 27, 2)))); h = np.where(w > 0, h + (np.where(r < 42, sh, np.minimum(h, STM - 1.6)) - h) * w * S(5, 8, r), h)
     return h.reshape(shp)

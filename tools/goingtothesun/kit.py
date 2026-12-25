@@ -83,7 +83,7 @@ def lodge(far):      # three storeys of dark logs over a stone foot, four gables
 
 def cottage(roof, dark, trim='#cfc6b2'):
     def f(far):
-        was = LC.SHAKE, LC.SHAKED, LC.LOG, LC.LOGD; LC.SHAKE, LC.SHAKED, LC.LOG, LC.LOGD = roof, dark, '#7a5a41', '#553d2c'; m = LC.cabin(far); LC.SHAKE, LC.SHAKED, LC.LOG, LC.LOGD = was
+        was = LC.SHAKE, LC.SHAKED, LC.LOG, LC.LOGD; LC.SHAKE, LC.SHAKED, LC.LOG, LC.LOGD = roof, dark, '#7a5a41', '#553d2c'; heap, LC.lump = LC.lump, lambda *a, **k: None; m = LC.cabin(far); LC.lump = heap; field(m, 3.86, 4.86, -.62, .62, -1.3, 3.0, far, 5); field(m, 3.98, 4.72, -.46, .46, 3.0, 6.0, far, 6); m.box(4.35, 6.0, 0, .95, .14, 1.12, STONED); LC.SHAKE, LC.SHAKED, LC.LOG, LC.LOGD = was
         window(m, 0, .9, 2.75, 1.0, 1.0, far, 1, 0, trim); [window(m, s * 3.86, .9, .2, .9, .95, far, s, 1, trim) for s in (-1,)]; return m
     return f
 
@@ -199,10 +199,10 @@ def panel(far):      # a wayside board under its little roof
 
 
 def rock(kind):
-    def f(far):      # a: one grey block and its splinters; b: red argillite in slabs; c: a big grey one, split
+    def f(far):      # a: one grey block and its splinters; b: red argillite, a block with two broken from it; c: a big grey one, split
         s = (26, 16, 10)[far]; m = M(kind + 3)
         if kind == 0: block(m, (0, .7, 0), (1.7, 1.25, 1.4), 4, s, '#8f8b85'); block(m, (2.0, .1, .6), (.6, .42, .5), 34, max(8, s - 10), '#85817b')
-        elif kind == 1: [block(m, (dx, y, dz), (a, .34, b), 11 + i, s, c) for i, (dx, y, dz, a, b, c) in enumerate(((0, .15, 0, 1.9, 1.4, '#8d6a5e'), (.2, .62, .1, 1.6, 1.15, '#7f6158'), (-.1, 1.05, -.05, 1.15, .9, '#957267'), (2.1, .05, -.6, .7, .5, '#8d6a5e')))]
+        elif kind == 1: [block(m, (dx, y, dz), (a, h, b), 11 + i, s, c) for i, (dx, y, dz, a, h, b, c) in enumerate(((0, .6, 0, 1.75, 1.15, 1.35, '#86695f'), (1.75, .25, -.55, .95, .62, .75, '#7f6158'), (-1.9, .1, .5, .6, .4, .55, '#8d6f64')))]
         else: block(m, (-.5, 1.5, 0), (2.6, 2.4, 2.1), 21, s, '#8a867f'); block(m, (2.4, .7, .5), (1.4, 1.2, 1.3), 23, s, '#918c84'); block(m, (-3.2, .1, 1.0), (.8, .55, .7), 25, max(8, s - 10), '#86827a')
         return m.shade(1.0, .72)
     return f

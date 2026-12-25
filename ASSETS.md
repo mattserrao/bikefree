@@ -2818,14 +2818,14 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 | `gs_camp` | goingtothesun/park.json | 846 / 694 / 342 | goingtothesun |
 | `gs_canoe` | goingtothesun/park.json | 1670 / 890 / 642 | goingtothesun |
 | `gs_coach` | goingtothesun/park.json | 3504 / 3124 / 866 | goingtothesun |
-| `gs_cottage` | goingtothesun/park.json | 1786 / 1338 / 422 | goingtothesun |
-| `gs_cottageb` | goingtothesun/park.json | 1786 / 1338 / 422 | goingtothesun |
+| `gs_cottage` | goingtothesun/park.json | 1674 / 744 / 252 | goingtothesun |
+| `gs_cottageb` | goingtothesun/park.json | 1674 / 744 / 252 | goingtothesun |
 | `gs_jackleg` | goingtothesun/park.json | 112 / 80 / 64 | goingtothesun |
 | `gs_lodge` | goingtothesun/park.json | 34320 / 3232 / 1352 | goingtothesun |
 | `gs_panel` | goingtothesun/park.json | 96 / 72 / 56 | goingtothesun |
 | `gs_picnic` | goingtothesun/park.json | 100 / 100 / 100 | goingtothesun |
 | `gs_stonea` | goingtothesun/park.json | 932 / 352 / 216 | goingtothesun |
-| `gs_stoneb` | goingtothesun/park.json | 2704 / 1024 / 480 | goingtothesun |
+| `gs_stoneb` | goingtothesun/park.json | 2028 / 768 / 360 | goingtothesun |
 | `gs_stonec` | goingtothesun/park.json | 1608 / 608 / 336 | goingtothesun |
 | `gs_store` | goingtothesun/park.json | 4640 / 1228 / 804 | goingtothesun |
 | `gs_visitor` | goingtothesun/park.json | 12678 / 490 / 454 | goingtothesun |
