@@ -962,7 +962,7 @@ self.BIKEFREE_DATA_FILES = {
  "models/goingtothesun/park.json": "385e6eafec",
  "models/haleakala/haleakala.json": "d0a9e6b1e2",
  "models/hanoi/street.json": "405811b940",
- "models/hardknott/hardknott.json": "b4012eaebb",
+ "models/hardknott/hardknott.json": "ea7319635c",
  "models/hellsgate/street.json": "91a1175a8c",
  "models/hetchhetchy/shore.json": "ac76c1c694",
  "models/homes/homes-ah.json": "a124f9a214",

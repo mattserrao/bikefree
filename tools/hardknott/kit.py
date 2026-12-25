@@ -36,7 +36,7 @@ def course(m, a, b, h, w, far, seed, y=0., rough=.17, cope=True):
         m.quad(at(s[i], w / 2 + .03, T[i]), at(s[i + 1], w / 2 + .03, T[i + 1]), at(s[i + 1], -w / 2 - .03, T[i + 1]), at(s[i], -w / 2 - .03, T[i]), hue(COPE, TURF, .35 * R.random()))
         if cope and far == 0:
             for _ in range(1 if h > 2 else 0): q = R.uniform(s[i], s[i + 1]); p = at(q, R.uniform(-w * .3, w * .3), T[min(k, i + 1)] * .5 + T[i] * .5); lump(m, p, (R.uniform(.24, .46), R.uniform(.12, .26), R.uniform(.22, .4)), int(R.integers(999)), 5, hue(COPE, WALLD, R.random()), None, .12)
-    for q, o in ((0, -1), (L, 1)): m.quad(at(q, -w / 2 * o, -3.0), at(q, w / 2 * o, -3.0), at(q, w / 2 * o, T[0 if q == 0 else -1]), at(q, -w / 2 * o, T[0 if q == 0 else -1]), WALLD, both=True)
+    for q, o in ((0, -1), (L, 1)): m.quad(at(q, -w / 2 * o, -3.0), at(q, w / 2 * o, -3.0), at(q, w / 2 * o, T[0 if q == 0 else -1]), at(q, -w / 2 * o, T[0 if q == 0 else -1]), WALL, both=True)
 
 
 def fort(far):
@@ -50,7 +50,7 @@ def fort(far):
         c, s = round(math.cos(k * math.pi / 2)), round(math.sin(k * math.pi / 2)); T = lambda x, z: (x * c - z * s, x * s + z * c); h = 4.3 if k == 0 else 3.6
         wall(T(-H + R0, -H), T(-G, -H), h, 1.9, 1 + k); wall(T(G, -H), T(H - R0, -H), h, 1.9, 11 + k)
         n = (6, 3, 2)[far]
-        for i in range(n): a0, a1 = (-math.pi / 2 + math.pi / 2 * (i + q) / n for q in (0, 1)); wall(T(H - R0 + R0 * math.cos(a0), -H + R0 + R0 * math.sin(a0)), T(H - R0 + R0 * math.cos(a1), -H + R0 + R0 * math.sin(a1)), h, 1.9, 21 + k * 7 + i)
+        for i in range(n): a0, a1 = (-math.pi / 2 + math.pi / 2 * (i + q) / n for q in (0, 1)); wall(T(H - R0 + R0 * math.cos(a0), -H + R0 + R0 * math.sin(a0)), T(H - R0 + R0 * math.cos(a1), -H + R0 + R0 * math.sin(a1)), h, 1.9, 21 + k * 7 + i, rough=.05)
         for sd in (-1, 1):      # the gate's towers: two stout piers of dressed stone, standing a little higher
             x, z = T(sd * (G + 1.3), -H + .6); y = flat(z); rough_ = .5 + .5 * R01(k * 2 + sd); m.box(x, y - 1.5, z, 3.6, 1.5 + h + rough_, 3.6, WALL); m.box(x + .5, y + h + rough_, z - .4, 2.4, .45, 2.6, COPE)
             if far == 0:
