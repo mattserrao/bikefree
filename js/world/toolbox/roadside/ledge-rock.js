@@ -109,7 +109,7 @@ export class LedgeRock {
       } else out.wall.push(null);
       const D0 = deepH(i); if (D0 > 2.6) {
         const D = Math.min(q.deepM, D0 * 1.5) * (.6 + .4 * near(deepH, i) / D0), P = [[q.edgeM - .55, -.42, .9]], N = J - 2; let l0 = q.edgeM; for (let j = 0; j <= N; j++) { const y = -.75 - (D - .75) * (j / N) ** 1.25; while (l0 < q.edgeM + 16 && h(l0) > y) l0 += .7; let l = q.edgeM + .1 + .24 * -y + relief(s, y, seed + 20) * ss(-.6, -4, y) * 1.15; l = Math.max(l, l0 + .3 + 1.1 * ss(-1.5, -7, y) * (1 - ss(.70, 1, j / N))); P.push([Math.min(room, l), y, 1 - .25 * (j / N)]); }
-        P.push([Math.max(q.edgeM, P.at(-1)[0] - 3.5), -D - 1.5, .7]); out.drop.push({ ...w, i, P, H: -D });
+        P.push([Math.max(q.edgeM, P.at(-1)[0] - 1.6), -D - 6, .9]); out.drop.push({ ...w, i, P, H: -D });
       } else out.drop.push(null);
       if (i % 5 === 0) yield;
     }

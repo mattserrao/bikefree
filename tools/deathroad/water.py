@@ -1,6 +1,6 @@
 """The water: each fall another kind, and one that the whole ride is about."""
 FALLS = [      # metre, what it is
-    dict(atM=4200, wideM=3.2, fromLat=4.6, highM=11, toLat=3.0, thick=.5, spray=.9),
+    dict(atM=4200, aboveM=12, wideM=3.2, fromLat=4.6, highM=11, toLat=3.0, thick=.5, spray=.9),
     dict(atM=9538, wideM=6.5, fromLat=4.8, highM=9, toLat=3.4, thick=.42, spray=.8),
     dict(atM=11380, wideM=9, fromLat=-1.0, highM=8.6, toLat=-4.3, deepM=2.6, thick=.45, spray=1),
     dict(atM=13160, wideM=3.8, fromLat=4.6, highM=12, toLat=2.6, thick=.6, spray=.9),
