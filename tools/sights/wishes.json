@@ -589,16 +589,16 @@
  "hetchhetchy": [
   {
    "name": "Wapama Falls",
-   "lat": 37.957,
-   "lon": -119.75,
+   "lat": 37.96525,
+   "lon": -119.7661,
    "upM": 400,
    "wideM": 120,
    "wants": 2
   },
   {
    "name": "Kolana Rock",
-   "lat": 37.94,
-   "lon": -119.74,
+   "lat": 37.9525,
+   "lon": -119.7594,
    "upM": 600,
    "wideM": 700
   }

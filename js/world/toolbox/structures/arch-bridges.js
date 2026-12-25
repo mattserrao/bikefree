@@ -86,7 +86,7 @@ export class ArchBridges {
       if (b.style === 'haunch') {   // [norway] a box girder that deepens to its piers (Storseisundet), under thin steel rails
         const hh = (m) => 1.2 + 5.2 * Math.max(...(b.piers || []).map((q) => Math.max(0, 1 - Math.abs(m - q) / (b.haunchM || 62)) ** 1.8), 0), h = hh((s + e) / 2);
         this._beam(this.boxes, a.clone().addScaledVector(d, -.4).setY(a.y - .7 - h / 2), c.clone().addScaledVector(d, .4).setY(c.y - .7 - h / 2), 5.4, h, r);
-        for (const side of [-1, 1]) { const o = r.clone().multiplyScalar(side * (DECK_HALF - .25)); for (const [y, t] of [[.45, .07], [.8, .07], [1.15, .11]]) this._beam(this.rails, a.clone().add(o).setY(p.y + y), c.clone().add(o).setY(q.y + y), t, t, r); this._column(this.rails, a.x + o.x, a.z + o.z, p.y + 1.15, p.y - .1, .09, .09, f); }
+        for (const side of [-1, 1]) { const o = b.joined ? new THREE.Vector3(-p.fz, 0, p.fx).multiplyScalar(side * (DECK_HALF - .25)) : r.clone().multiplyScalar(side * (DECK_HALF - .25)), oq = b.joined ? new THREE.Vector3(-q.fz, 0, q.fx).multiplyScalar(side * (DECK_HALF - .25)) : o; for (const [y, t] of [[.45, .07], [.8, .07], [1.15, .11]]) this._beam(this.rails, a.clone().add(o).setY(p.y + y), c.clone().add(oq).setY(q.y + y), t, t, r); this._column(this.rails, a.x + o.x, a.z + o.z, p.y + 1.15, p.y - .1, .09, .09, f); }
         continue;
       }
       for (const side of [-1, 1]) {

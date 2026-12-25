@@ -7,7 +7,7 @@
    {
     "id": "dam",
     "name": "O'Shaughnessy Dam",
-    "lat": 37.946868,
+    "lat": 37.946867,
     "lon": -119.788259,
     "r": 60
    }
@@ -17,14 +17,14 @@
     "id": "tueeulala-falls",
     "name": "Tueeulala Falls",
     "lat": 37.96276,
-    "lon": -119.770919,
+    "lon": -119.77092,
     "r": 80
    },
    {
     "id": "wapama-falls",
     "name": "Wapama Falls",
     "lat": 37.96367,
-    "lon": -119.765354,
+    "lon": -119.765355,
     "r": 80
    }
   ],
@@ -33,7 +33,7 @@
     "id": "head",
     "name": "Head of the reservoir",
     "lat": 37.915887,
-    "lon": -119.663382,
+    "lon": -119.663381,
     "r": 100
    }
   ]
