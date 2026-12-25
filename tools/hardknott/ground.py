@@ -88,6 +88,10 @@ def shape(G):
     # the fort's own ground and the hairpins stay clean
     keep = np.maximum(S(130, 84, np.hypot(*(np.array(way.plan(FORT['m'], FORT['right']))[:, None, None] - np.stack((x, z))))), 0); B = B + (A - B) * keep
     for _ in range(5): sl = np.hypot(*np.gradient(B, 10.)); B = B + (gaussian_filter(B, 1.6) - B) * gaussian_filter(S(1.05, 1.5, sl) * S(14, 30, r) * (r < 900), 1.) * (z > -900)      # (no sheer facets beside the road: the grid's ten metres can't draw them)
+    # in the valleys the banks beside the road are grass, not cuttings: no steeper than a cow can stand on
+    for a, b, k in ((700, 9300, .42), (11230, 11580, .5), (12750, 14300, np.where(side > 0, .13, .40)), (14300, 16480, np.where(side > 0, .12, .28)), (20050, 24200, .36)):      # (beyond the Duddon lower still: a beck in a meadow, no gorge)
+        on = S(a, a + 160, m) * S(b, b - 160, m) * (r < 90); line = e + .4 + k * np.maximum(0, r - 7) + .0035 * np.maximum(0, r - 40) ** 2; over = np.maximum(0, B - line); B = B - over * on
+    B = np.where(r < 120, gaussian_filter(B, .7) * S(8, 16, r) * S(120, 80, r) + B * (1 - S(8, 16, r) * S(120, 80, r)), B)
     B = np.where(wet, A0, B); return A0, B, (x, z, r, m, e, blank)
 
 

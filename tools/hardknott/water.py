@@ -37,10 +37,26 @@ def build():
 
 def apply(S, api):
     S['terrainBuild'].update(lakes=True, osmWater=True, mapLakes=True, minLakeHa=1.0, lakeClearM=22); S['water'] = {'lakeReachM': 7000}
-    W = json.load(open(FILE)); down = lambda P: P if way.ele(way.near(*way.xz(*P[0]))[1].item()) >= way.ele(way.near(*way.xz(*P[-1]))[1].item()) else P[::-1]; o = {'color': '#2d4238', 'bank': '#6f716a'  }
+    W = json.load(open(FILE)); down = lambda P: P if way.ele(way.near(*way.xz(*P[0]))[1].item()) >= way.ele(way.near(*way.xz(*P[-1]))[1].item()) else P[::-1]; o = {'color': '#3a4436', 'bank': '#66685c', 'beck': .34}
     big = {'River Rothay': (11, 2.2), 'River Brathay': (13, 1.9), 'Colwith Beck': (8, 2.0), 'Brathay Head': (5, 1.5), 'Wrynose Beck': (3.4, 1.6), 'River Duddon': (5.5, 1.5), 'Hardknott Gill': (4, 2.0), 'River Esk': (11, 2.2)}
-    S['streams'] = [{'name': n + (' ' + 'ab'[i] if len(Q) > 1 else ''), 'path': down(P), 'widthM': big[n][0], 'minRoadM': 0, 'roadKeepM': 5, 'belowRoadM': big[n][1], 'bedM': .9, **o} for n, Q in W.items() for i, P in enumerate(Q)]
+    S['streams'] = [{'name': n + (' ' + 'ab'[i] if len(Q) > 1 else ''), 'path': down(P), 'widthM': big[n][0], 'minRoadM': 0, 'roadKeepM': 5, 'belowRoadM': big[n][1], 'bedM': .45, **o} for n, Q in W.items() for i, P in enumerate(Q)]
+    # each end at a bridge runs on, straight, to the mouth of the arch
+    for q in S['streams']:
+        for e in (0, -1):
+            r, m, s, _ = (float(v) for v in way.near(*way.xz(*q['path'][e]))); near = [(a + b) / 2 for a, b, _ in BRIDGES if abs((a + b) / 2 - m) < 30]
+            if near and r < 16: more = [[round(v, 6) for v in way.at(near[0], s * o)] for o in (7.4, 5.4)]; q['path'] = more[::-1] + q['path'] if e == 0 else q['path'] + more
     from britain import walls; T = walls.kit(S)
+    # stones in the becks: along both edges and a few in midstream, thickest where the water falls
+    import random; R = random.Random(8)
+    for n, Q in W.items():
+        for P in Q:
+            q = [way.xz(*p) for p in P]; w = big[n][0]; step = 9 if w < 6 else 17
+            for (x0, z0), (x1, z1) in zip(q, q[1:]):
+                l = math.hypot(x1 - x0, z1 - z0) or 1
+                for _ in range(int(l / step * 2.6 + R.random())):
+                    k = R.random(); mid = R.random() < .3; o_ = w * (R.uniform(-.34, .34) if mid else .52 * R.choice((-1, 1)) + .10 * R.uniform(-1, 1)); x, z = x0 + (x1 - x0) * k - (z1 - z0) / l * o_, z0 + (z1 - z0) * k + (x1 - x0) / l * o_
+                    if way.near(x, z)[0] < 5.5: continue
+                    la, lo = way.latlon(x, z); T.append({'asset': 'br_beck' + R.choice('abc'), 'll': [round(float(la), 7), round(float(lo), 7)], 'yaw': R.randrange(360), 'scale': round(R.uniform(.32, .95) * (1.4 if w > 6 else 1), 2), 'up': .95 if mid else .3, 'foot': False})
     for a, b, n in BRIDGES:
         for sd in ('left', 'right'): T.append({'asset': 'br_archside', 'atM': (a + b) // 2, 'side': sd, 'lat': 4.0 if a < 7630 or a > 23700 else 3.6, 'face': 'away', 'y': round(way.ele((a + b) // 2), 2), 'foot': False, 'scale': 1.0 if n != 'Wrynose Bridge' else .8})
 

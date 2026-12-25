@@ -81,6 +81,18 @@ def retain(far):      # 4 m of a retaining wall under the road on a hairpin: 2.6
     return m
 
 
+def _beck(seed, w, h, d):      # a boulder of a beck: broken faces with worn edges, paler on top, dark and wet at its foot
+    def f(far):
+        m = M(seed); R = np.random.default_rng(seed); U = R.normal(size=(11, 3)); U /= np.linalg.norm(U, axis=1)[:, None]; C = R.uniform(.62, .92, 11); T = np.linalg.qr(R.normal(size=(3, 3)))[0]; nu, nv = (12, 6) if not far else (7, 4)
+        def p(i, j):
+            a, b = 2 * math.pi * (i % nu) / nu, math.pi * (j / nv - .5); q = np.array([math.cos(a) * math.cos(b), math.sin(b), math.sin(a) * math.cos(b)]) @ T; k = min([1.] + [c / v for c, v in zip(C, U @ q) if v > .05]); return tuple(np.array([w, h, d]) * q * k + [0, h * .35, 0])
+        for j in range(nv):
+            for i in range(nu): a, b, c, e = p(i, j), p(i, j + 1), p(i + 1, j + 1), p(i + 1, j); y = (a[1] + c[1]) / 2 / h; m.quad(a, b, c, e, hue(tint(hue(SLATEL, SLATE, .4 + R.random() * .3), .62 + .34 * min(1, max(0, y + .3))), MOSS, .35 * R.random() ** 3))
+        return m
+    return f
+for _n, _q in {'br_becka': (31, 1.2, .75, .9), 'br_beckb': (32, .8, .55, .75), 'br_beckc': (33, 1.6, .6, 1.1)}.items(): thing(_n, 190, 0)(_beck(*_q))
+
+
 # ---------------------------------------------------------------------------------------------------------------- wood, iron, signs
 @thing('br_gate', 170, 0)
 def gate(far):      # a five-barred field gate between two slate stoops, 4 m along x
