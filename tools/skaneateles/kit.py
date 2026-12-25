@@ -311,6 +311,8 @@ def picket(far):
 @thing('hedge', 190, 0)
 def hedge(far):      # clipped privet
     m = M(16); m.box(0, -.4, 0, 5.02, 1.75, .86, '#4a6d30')
+    if not far:
+        for i in range(70): sx = -1 if i % 2 else 1; m.quad(*[(sx * (2.5 + .05 * m.R.random()), a, b) for a, b in (lambda y, z, s: ((y - s, z), (y, z + s), (y + s, z), (y, z - s)))(.08 + 1.2 * m.R.random(), -.38 + .76 * m.R.random(), .11)], tint('#587a38', .7 + .5 * m.R.random()), both=True)
     for i in range(300 if not far else 26):
         k = 1 if not far else 3.0; x = -2.5 + 5 * m.R.random(); q = m.R.random(); s0 = -1 if m.R.random() < .7 else 1; y, z, n = (1.37, -.4 + .8 * m.R.random(), (0, 1.2, 0)) if q < .4 else (.1 + 1.25 * m.R.random(), s0 * .45, (0, .35, s0 * 1.2)); n = np.array(n) + m.R.normal(size=3) * .3; n /= np.linalg.norm(n); u = np.cross(n, m.R.normal(size=3)); u /= np.linalg.norm(u); v = np.cross(n, u); s = .10 * k * (.7 + .6 * m.R.random()); c = np.array([x, y, z]); m.add([c - u * s, c - v * s * .7, c + u * s, c + v * s * .7], [n] * 4, rgb('#587a38' if not far else '#4a6d30') * ((.72 + .55 * m.R.random()) if not far else (.88 + .24 * m.R.random())), [0, 1, 2, 0, 2, 3, 0, 2, 1, 0, 3, 2])
     return m
@@ -418,7 +420,7 @@ def mooring(far):      # a small sloop at her buoy, sail furled
 def canoedog(far): return L.canoe(True)(far)
 @thing('heron', 260, 0)
 def heron(far):      # a great blue heron on a mooring post, well over life
-    m = M(27); g, d = '#8296a8', '#4a5a6c'; m.rod((0, -3, 0), (0, 1.6, 0), .22, .20, 8, '#8f8573'); s = 9 if not far else 6; [m.rod((x, 1.6, .02), (x * .6, 2.75, .05), .035, .045, 5, '#6a6050') for x in (-.09, .09)]; L.lump(m, (0, 3.1, .15), (.32, .36, .72), 31, s, g, None, .04); L.lump(m, (0, 3.0, .75), (.2, .18, .42), 33, s, d, None, .04); p = [(0, 3.3, -.42), (0, 3.75, -.66), (0, 4.2, -.42), (0, 4.65, -.55)]; [m.rod(a, b, .11 - .02 * i, .09 - .02 * i, s, g) for i, (a, b) in enumerate(zip(p, p[1:]))]; L.lump(m, (0, 4.72, -.68), (.10, .10, .20), 35, s, WHITE, None, .02); m.rod((0, 4.72, -.82), (0, 4.62, -1.5), .055, .012, 6, '#d8a83a'); m.rod((0, 4.80, -.7), (0, 4.72, -.05), .035, .01, 4, '#26303a'); return m
+    m = M(27); g, d = '#8296a8', '#4a5a6c'; L.lump(m, (0, 1.2, 0), (.9, .5, .7), 30, 8, '#77736a', None, .15); s = 9 if not far else 6; [m.rod((x, 1.6, .02), (x * .6, 2.75, .05), .035, .045, 5, '#6a6050') for x in (-.09, .09)]; L.lump(m, (0, 3.1, .15), (.32, .36, .72), 31, s, g, None, .04); L.lump(m, (0, 3.0, .75), (.2, .18, .42), 33, s, d, None, .04); p = [(0, 3.3, -.42), (0, 3.75, -.66), (0, 4.2, -.42), (0, 4.65, -.55)]; [m.rod(a, b, .11 - .02 * i, .09 - .02 * i, s, g) for i, (a, b) in enumerate(zip(p, p[1:]))]; L.lump(m, (0, 4.72, -.68), (.10, .10, .20), 35, s, WHITE, None, .02); m.rod((0, 4.72, -.82), (0, 4.62, -1.5), .055, .012, 6, '#d8a83a'); m.rod((0, 4.80, -.7), (0, 4.72, -.05), .035, .01, 4, '#26303a'); return m
 @thing('raft', 420, 0)
 def raft(far):      # a swimming raft, four swimmers sunning
     m = M(28); m.box(0, .18, 0, 4.6, .22, 4.6, DECK); [m.lathe(x, -.2, z, [(.4, 0), (.4, .4)], 8, '#2f5f9a') for x in (-1.8, 1.8) for z in (-1.8, 1.8)]; m.rod((2.3, -.4, 0), (2.3, 1.2, 0), .04, .04, 4, WHITE)
@@ -529,11 +531,11 @@ def corn(far):      # 6 × 3 m of standing corn, taller than a rider, its tassel
 def windpump(far):      # a farm's old wind pump over its trough
     m = M(49); H = 10.5
     for sx in (-1, 1):
-        for sz in (-1, 1): m.rod((sx * 1.3, -.3, sz * 1.3), (sx * .22, H, sz * .22), .06, .05, 4, '#8a8f8e')
+        for sz in (-1, 1): m.rod((sx * 1.4, -1.5, sz * 1.4), (sx * .22, H, sz * .22), .06, .05, 4, '#8a8f8e')
     for k in range(5 if not far else 3): y = 1.6 + k * (1.9 if not far else 3.4); w = 1.3 - (1.3 - .22) * y / H; [(m.box(0, y, sd * w, 2 * w, .06, .05, '#8a8f8e'), m.box(sd * w, y, 0, .05, .06, 2 * w, '#8a8f8e')) for sd in (-1, 1)]
     n = 16 if not far else 8
     for k in range(n): a, b = 6.283 * k / n, 6.283 * (k + .72) / n; m.quad((math.cos(a) * .5, H + .5 + math.sin(a) * .5, -.55), (math.cos(b) * .5, H + .5 + math.sin(b) * .5, -.45), (math.cos(b) * 1.9, H + .5 + math.sin(b) * 1.9, -.40), (math.cos(a) * 1.9, H + .5 + math.sin(a) * 1.9, -.6), '#c9cdc8' if k % 4 else '#b8322c', both=True)
-    m.quad((0, H + .1, .5), (0, H + .5, .5), (.0, H + 1.3, 2.4), (.0, H - .2, 2.4), '#b8322c', both=True); m.rod((0, H + .5, -.5), (0, H + .5, .6), .06, .05, 5, '#5a5e60'); m.box(2.6, 0, 0, 1.2, .6, 3.0, '#8f8b84'); m.box(2.6, .5, 0, 1.0, .06, 2.8, '#5f8aa0', gloss=.7); return m
+    m.quad((0, H + .1, .5), (0, H + .5, .5), (.0, H + 1.3, 2.4), (.0, H - .2, 2.4), '#b8322c', both=True); m.rod((0, H + .5, -.5), (0, H + .5, .6), .06, .05, 5, '#5a5e60'); m.box(2.0, -1.2, 0, 1.2, 1.7, 2.0, '#8f8b84'); m.box(2.0, .42, 0, 1.0, .06, 1.8, '#5f8aa0', gloss=.7); return m
 @thing('startroad', 60, 0)
 def startroad(far):      # the street behind the start line, 16 m of it (the road itself begins at the line): asphalt, the double line, kerbs and pavements
     m = M(1); m.box(0, -.32, 0, 7.0, .34, 20, '#4a4643'); [m.box(x, .025, 0, .11, .004, 20, '#c8871c') for x in (-.13, .13)]; [(m.box(sx * 3.17, -.3, 0, .22, .55, 20, '#c9c5ba'), m.box(sx * 5.1, -.3, 0, 3.65, .54, 20, '#bdb8ac')) for sx in (-1, 1)]; return m
@@ -552,28 +554,105 @@ def honeyhouse(far): return sugarhouse(far, 'HONEY')
 @thing('buckets', 130, 0)
 def buckets(far):      # a maple trunk as thick as a barrel with three sap buckets on it (the crown is the wood's own)
     m = M(46); [m.lathe(math.cos(a) * .5, 1.0 + .14 * k, math.sin(a) * .5, [(.13, 0), (.17, .36), (.18, .38), (.01, .42)], 9 if not far else 5, '#b9bfc0', gloss=.5) for k, a in enumerate((-2.2, -1.5, -.8))]; return m
-@thing('falls', 420, 0)
-def falls(far):      # the lake country's own kind of waterfall: a brook coming down a stair of thin shale beds, in many threads that part and meet again
-    m = M(61); R = m.R; n = 17; H, back = .72, .80; half = lambda k: 5.8 - .16 * k; mid = lambda k: .55 * math.sin(k * .9); cols = ('#6d6a63', '#7b766c', '#5f5d57', '#878071', '#696459')
-    for k in range(n):      # each bed runs right across, broken by joints, and juts out more or less
-        y, z = k * H - .35, k * back; x = -half(k) - 1.2
-        while x < half(k) + 1.2:
-            w = (1.1 + 1.9 * R.random()) * (1 if not far else 1.8); out = .30 * R.random() + (.28 if abs(x + w / 2 - mid(k)) > 1.9 else 0); hh = H * (.94 + .1 * R.random()) + (.55 * max(0, abs(x + w / 2 - mid(k)) - 2.2) * .5); m.box(x + w / 2, y - (.6 if k == 0 else .1), z - out + 1.6, w * .985, hh + (.6 if k == 0 else .1), 3.2, hexed_(cols[int(R.integers(5))], .82 + .30 * R.random()))
-            if not far and R.random() < .6: m.box(x + w / 2, y + hh * .45, z - out - .012, w * .97, .05, .03, '#45433e')
-            x += w
-        if R.random() < .55: q = (-1 if R.random() < .5 else 1) * (2.6 + 2.6 * R.random()); leafs(m, mid(k) + q, y + H + .1, z + .1, .7, .28, .4, 26, far, '#4f7434', .12)
-    for sd in (-1, 1):      # the bank on both sides: mossy humps that close over the ends of the beds
-        for k in range(0, n + 1, 2): L.lump(m, (sd * (half(k) + 1.5 + .5 * R.random()), k * H - .1, k * back + 1.0), (2.0, 1.75, 2.1), 200 + k * 2 + (sd > 0), 12 if not far else 6, '#5f5d50', '#46632b', .16, topfrom=.05); (k % 4 == 0) and leafs(m, sd * (half(k) + .9), k * H + 1.5, k * back + .2, .9, .42, .7, 40, far, '#4f7434', .13)
-    N = 26 if not far else 9
-    for k in range(n):      # the water: from the lip of a bed down to the next, thinner to the sides
-        y1 = k * H - .35 + H + .02; y0 = y1 - H; z = k * back; c0, c1 = mid(k), mid(max(0, k - 1)); wd = 1.25 + .5 * math.sin(k * 1.7) + .06 * (n - k)
-        for j in range(N):
-            u = -1 + 2 * (j + .5) / N; dense = 1 - abs(u) ** 1.5
-            if R.random() > .30 + .75 * dense: continue
-            a = c0 + u * wd + .05 * R.normal(); b = c1 + u * (wd + .1) + .10 * R.normal(); w = (wd / N) * (.55 + .8 * R.random()) * (1 if not far else 1.2); o = .10 + .16 * R.random(); c = hue('#eef4f4', '#a3bdc4', R.random() * .9); P_ = [(a, y1, z + .7), (a, y1 + .01, z - .28), ((a + b) / 2, (y1 + y0) / 2 + .12, z - .34 - o), (b, y0 + .02, z - .38 - o * 1.1)]
-            for (x0, h0, z0), (x1, h1, z1) in zip(P_, P_[1:]): m.quad((x0 - w, h0, z0), (x0 + w, h0, z0), (x1 + w, h1, z1), (x1 - w, h1, z1), c, glow=.03, gloss=.3, both=True)
-        for j in range(12 if not far else 3): m.ball(c1 + R.uniform(-wd, wd), y0 + .02, z - .5 + R.uniform(-.18, .15), R.uniform(.07, .17), '#f1f6f6', 5, glow=.04, sy=.4)
-    m.lathe(0, -.30, -1.4, [(.01, .10), (2.7, .10), (3.3, -.1)], 18 if not far else 9, '#58777a', gloss=.8); [L.lump(m, (x, -.15, z), (r, r * .6, r * .9), 70 + i, 9 if not far else 5, '#6d6a63', '#5f6b3c', .2, topfrom=.6) for i, (x, z, r) in enumerate(((-3.4, -1.6, .9), (3.3, -1.9, .8), (-2.2, -3.0, .5), (2.4, -3.1, .55), (4.4, -.6, 1.0)))]; return m
+@thing('culvert', 190, 0)
+def culvert(far):      # where the brook goes under the road: a low stone arch in a wall of fieldstones, boulders at its foot
+    m = M(62); R = m.R; n = 9; m.box(0, -2.2, .75, 5.6, 2.15, .5, '#6b675e')
+    for i in range(n): a = math.pi * (i + .5) / n; L.lump(m, (math.cos(a) * 1.25, -1.35 + math.sin(a) * 1.15, .42), (.27, .27, .3), 20 + i, 6 if not far else 4, '#8f8a7f', None, .1)
+    seg = [(math.cos(math.pi * k / 10) * 1.1, -1.35 + math.sin(math.pi * k / 10) * 1.0, .46) for k in range(11)]
+    for p, q in zip(seg, seg[1:]): m.quad((p[0], -2.2, .46), (q[0], -2.2, .46), q, p, '#14181a', both=True)
+    for j in range(3 if not far else 2):
+        for i in range(8): x = -2.6 + (i + .5) * .65 + .2 * (j % 2); y = -1.75 + j * .6; (math.hypot(x / 1.5, (y + 1.35) / 1.35) > 1) and L.lump(m, (x, y, .5), (.36, .30, .22), 60 + i + 9 * j, 6 if not far else 4, hue('#969186', '#6d695f', R.random()), None, .1)
+    for i in range(7): L.lump(m, (-2.7 + i * .9, .02, .74), (.5, .13, .42), 90 + i, 7 if not far else 5, hue('#a09b90', '#807b70', R.random()), '#5a7434', .08, topfrom=.7)
+    for i, (x, z, r) in enumerate(((-2.4, -.8, .7), (2.3, -1.0, .8), (-3.3, .2, .6), (3.2, .3, .65))): L.lump(m, (x, -1.0, z), (r, r * .75, r * .9), 110 + i, 9 if not far else 5, '#66635a', '#4f6a30', .2, topfrom=.5)
+    return m
+@thing('glen', 420, 0)
+def glen(far):      # the rock the brook falls over: two walls of dark shale in long unbroken beds, hollowed in the middle, moss on their brows; its water is the scene's "stepFalls"
+    m = M(71); R = m.R; cols = ('#4a4a43', '#3d3e39', '#57554c', '#44443d', '#504f47'); moss = ('#4c6b2c', '#3f5c27', '#5a7a34')
+    def wall(y0, y1, z0, half, n):
+        N = 26 if not far else 12; xs = [half * (2 * i / N - 1) for i in range(N + 1)]; ph = R.random(8) * 6.283; J = max(2, round((y1 - y0) / (.55 if not far else 1.1))); lip = lambda x: y1 + .9 * (1 - math.exp(-(x / 3.4) ** 2)) + .28 * math.sin(x * 1.3 + ph[0]) * (abs(x) > 2.6)
+        def z(x, j): e = max(0, abs(x) / half - .72) / .28; return z0 - .5 * math.exp(-((abs(x) - 5) / 2.2) ** 2) + .014 * x * x + .16 * math.sin(x * .8 + ph[1] + j * .5) + .10 * math.sin(x * 2.3 + ph[2] + j * 1.7) + 6.5 * e * e
+        out = [.26 * R.random() + .05 * (J - j) for j in range(J + 1)]; Y = lambda x, t: y0 + (lip(x) - y0) * t
+        for j in range(J):
+            c = rgb(cols[int(R.integers(5))]) * (.86 + .3 * R.random())
+            for a, b in zip(xs, xs[1:]):
+                t0, t1 = j / J, (j + 1) / J; k = 1.; wet = .72 if abs(a + b) < 7 else 1; za, zb = z(a, j) - out[j], z(b, j) - out[j]
+                m.quad((b, Y(b, t0), zb), (a, Y(a, t0), za), (a, Y(a, t1) - .06, za + .03), (b, Y(b, t1) - .06, zb + .03), c * k * wet, both=True)      # the bed's face
+                za1, zb1 = z(a, j + 1) - out[j + 1] + .06, z(b, j + 1) - out[j + 1] + .06; m.quad((a, Y(a, t1) - .06, za + .03), (b, Y(b, t1) - .06, zb + .03), (b, Y(b, t1), max(zb, zb1) + .25), (a, Y(a, t1), max(za, za1) + .25), c * .62 * wet if R.random() < .7 or wet < 1 else rgb(moss[1]) * .9, both=True)
+        for a, b in zip(xs, xs[1:]): m.quad((a, lip(a) - .05, z(a, J) - out[J] - .1), (b, lip(b) - .05, z(b, J) - out[J] - .1), (b, lip(b) + .1, z(b, J) + n), (a, lip(a) + .1, z(a, J) + n), rgb(moss[int(R.integers(3))]) * (.85 if abs(a + b) > 6 else .5), both=True)
+        for i in range(16 if not far else 7):
+            x = (3.0 + (half * .86 - 3.0) * R.random()) * (-1 if i % 2 else 1); r = .5 + .7 * R.random(); L.lump(m, (x, lip(x) + .05, z(x, J) + .5), (r * 1.3, r * .55, r), 300 + i + int(y0), 9 if not far else 5, '#45453f', moss[i % 3], .2, topfrom=-.2)
+    wall(5.2, 11.5, 15.9, 12, 5); wall(-2.6, 6.1, 7.9, 14, 7.6)
+    for i, (x, z, r) in enumerate(((-3.6, 5.6, 1.0), (3.9, 5.2, 1.15), (-4.8, 2.8, .8), (4.6, 1.6, .85), (-3.4, -.4, .6), (3.0, -1.6, .55), (1.5, 6.6, .55), (-2.0, 14.2, .7))): L.lump(m, (x, (6.1 if z > 12 else -.5), z), (r * 1.15, r * .8, r), 340 + i, 11 if not far else 6, '#44443e', '#46642a', .22, topfrom=.25)
+    for i in range(40 if not far else 12):      # ferns on the ledges
+        x = (3 + 6 * R.random()) * (-1 if i % 2 else 1); up = i % 3 == 0; y = (11.9 if up else 6.6); zz = (15.4 if up else 7.4) + .014 * x * x - .4
+        for q in range(6): a = 3.3 + 2.8 * q / 5; r = .6 + .4 * R.random(); m.quad((x - .06, y, zz), (x + .06, y, zz), (x + math.cos(a) * r + .03, y + .15 - .35 * R.random(), zz + math.sin(a) * r), (x + math.cos(a) * r - .03, y + .15, zz + math.sin(a) * r), hue('#5d8a35', '#42682a', R.random()), both=True)
+    return m
+@thing('mossrock', 190, .3)
+def mossrock(far):      # three mossy boulders with ferns between them
+    m = M(63); [L.lump(m, (x, .1, z), (r, r * .8, r * .95), 210 + i, 11 if not far else 6, '#45453f', '#3f5a28', .22, topfrom=.15) for i, (x, z, r) in enumerate(((0, 0, 1.25), (1.7, -.5, .75), (-1.4, .7, .9)))]
+    for x, z in ((1.0, -1.1), (-.7, -1.2), (-2.3, 0)):
+        for k in range(9 if not far else 4): a = k * 2.4; r = .8 + .3 * m.R.random(); m.quad((x - .1 * math.sin(a), .1, z + .1 * math.cos(a)), (x + .1 * math.sin(a), .1, z - .1 * math.cos(a)), (x + math.cos(a) * r + .03, .42 + .25 * m.R.random(), z + math.sin(a) * r), (x + math.cos(a) * r - .03, .45, z + math.sin(a) * r), hue('#5d8a35', '#42682a', m.R.random()), both=True)
+    return m
+FAIR = ['#c8433a', '#f0b93a', '#2f7fb0', '#f3f1ea', '#3f9a72', '#e2719a']
+@thing('ferrislegs', 900, 0)
+def ferrislegs(far):      # the Field Days' Ferris wheel, what stands still: four legs, the platform, a ticket box, strings of bulbs
+    m = M(64); H = 15.5
+    for sz in (-1, 1):
+        for sx in (-1, 1): m.rod((sx * 6.2, -2, sz * 2.9), (0, H, sz * 2.0), .26, .2, 7 if not far else 4, WHITE)
+        m.box(0, 5.2, sz * 2.55, 8.2, .22, .22, WHITE)
+        for k in range(16 if not far else 0):
+            for sx in (-1, 1): t = (k + .5) / 16; m.ball(sx * 6.2 * (1 - t), -2 + (H + 2) * t, sz * (2.9 - .9 * t) + sz * .28, .13, '#ffe9b0', 5, glow=.9)
+    m.box(0, -2, -2.6, 9, 2.5, 3.6, '#8a3a34'); m.box(0, .5, -2.6, 9.2, .1, 3.8, '#c9b48a'); m.rod((0, H, -2.4), (0, H, 2.4), .4, .4, 8, '#c8433a')
+    m.box(6.6, -1, -4.2, 1.9, 3.3, 1.9, '#f0b93a'); hip(m, 6.6, 2.4, -4.2, 1.9, 1.9, .9, '#c8433a', far, .3, rows=3); write(m, 'TICKETS', 6.6, 1.75, -5.17, .3, '#8a2a24', most=1.6); return m
+@thing('ferriswheel', 900, 0)
+def ferriswheel(far):      # and what turns: two rims, spokes, twelve round cars, a star of bulbs; it turns about its own middle
+    m = M(65); R0 = 12.8; n = 24 if not far else 12; p = lambda i, r, z, q=n: (math.sin(i / q * 6.28318) * r, math.cos(i / q * 6.28318) * r, z)
+    for z in (-1.55, 1.55):
+        for i in range(n): m.rod(p(i, R0, z), p(i + 1, R0, z), .13, .13, 5 if not far else 3, '#f3f1ea'); m.rod(p(i, R0 * .62, z), p(i + 1, R0 * .62, z), .08, .08, 3, '#2f7fb0')
+        for i in range(12): m.rod(p(i, .4, z * .8, 12), p(i, R0, z, 12), .10, .10, 4 if not far else 3, FAIR[i % 3])
+        for i in range(12 if not far else 0): [m.ball(*p(i, r, z * 1.09, 12), .15, '#ffe9b0', 5, glow=.9) for r in (3.4, 5.2, 7.0, 8.8, 10.6)]
+        for i in range(48 if not far else 0): m.ball(*p(i, R0 + .1, z * 1.09, 48), .14, '#ffe9b0', 5, glow=.9)
+    for i in range(12): x, y, _ = p(i + .5, R0, 0, 12); m.lathe(x, y, -1.15, [(.2, 0), (.95, .25), (1.1, .7), (1.1, 1.6), (.95, 2.05), (.2, 2.3)], 12 if not far else 6, FAIR[i % 6], axis=(0, 0, 1)); m.rod((x, y, -1.6), (x, y, 1.6), .09, .09, 4, '#5a5e60')
+    m.lathe(0, 0, -2.05, [(.05, 0), (1.5, .05), (1.5, .3), (.05, .35)], 16 if not far else 8, '#f0b93a', axis=(0, 0, 1)); return m
+@thing('carouseltop', 620, 0)
+def carouseltop(far):      # a carousel, what stands still: the step, the middle, the striped roof
+    m = M(66); s = 24 if not far else 12; m.lathe(0, -1.6, 0, [(6.1, 0), (6.1, 1.95), (.1, 1.96)], s, '#b8a88a'); m.lathe(0, .3, 0, [(1.5, 0), (1.5, 4.4)], 12, '#f3f1ea')
+    for k in range(12): a = k / 12 * 6.283; m.quad((math.cos(a) * 1.52, .9, math.sin(a) * 1.52), (math.cos(a + .42) * 1.52, .9, math.sin(a + .42) * 1.52), (math.cos(a + .42) * 1.52, 3.8, math.sin(a + .42) * 1.52), (math.cos(a) * 1.52, 3.8, math.sin(a) * 1.52), FAIR[k % 6], both=True)
+    for k in range(s):
+        a, b = k / s * 6.283, (k + 1) / s * 6.283; c = '#c8433a' if k % 2 else '#f3f1ea'; A, B = (math.cos(a) * 6.3, 4.6, math.sin(a) * 6.3), (math.cos(b) * 6.3, 4.6, math.sin(b) * 6.3); m.quad(A, B, (math.cos(b) * .3, 7.4, math.sin(b) * .3), (math.cos(a) * .3, 7.4, math.sin(a) * .3), c, both=True); m.quad((A[0], 3.9, A[2]), (B[0], 3.9, B[2]), B, A, '#f0b93a' if k % 2 else '#2f7fb0', both=True); (not far) and m.ball(A[0] * 1.01, 4.25, A[2] * 1.01, .12, '#ffe9b0', 5, glow=.9)
+    m.rod((0, 7.3, 0), (0, 9.2, 0), .06, .04, 5, '#c9b48a'); m.quad((0, 8.5, 0), (1.3, 8.7, .1), (1.3, 9.0, .1), (0, 9.2, 0), '#c8433a', both=True); return m
+@thing('carouselhorses', 420, 0)
+def carouselhorses(far):      # and what turns: the boards and twelve horses
+    m = M(67); m.lathe(0, .36, 0, [(5.8, 0), (5.8, .1), (1.6, .11)], 20 if not far else 10, '#9a6a3e'); s = 8 if not far else 5
+    for k in range(12):
+        r = 4.9 if k % 2 else 3.2; a = k / 12 * 6.283; x, z = math.cos(a) * r, math.sin(a) * r; t = (-math.sin(a), math.cos(a)); y = 1.45 + .35 * math.sin(k * 2.1); c = ('#f3f1ea', '#5a4030', '#b98a5a', '#d8d4cc')[k % 4]; f = lambda u, h, w=0: (x + t[0] * u + math.cos(a) * w, y + h, z + t[1] * u + math.sin(a) * w)
+        m.rod((x, .4, z), (x, 4.4, z), .05, .05, 5, '#d8b24a'); m.rod(f(-.6, 0), f(.55, .06), .32, .30, s, c); m.rod(f(.5, .1), f(.9, .72), .2, .13, s, c); m.rod(f(.86, .74), f(1.25, .55), .13, .08, s, c); m.rod(f(-.62, .1), f(-.95, -.35), .1, .04, 4, '#3a2c22'); m.box(*f(0, .28), .5, .1, .5, FAIR[k % 6])
+        for u, w, e in ((.45, .14, .4), (.45, -.14, .1), (-.5, .14, -.3), (-.5, -.14, -.05)): m.rod(f(u, -.1, w), f(u + e, -.85, w), .08, .05, 4, c)
+    return m
+@thing('booth', 260, .3)
+def booth(far, c='#c8433a', sign='CORN DOGS'):      # a striped stall of the fair, its counter to the road, bulbs along the eave
+    m = M(68); m.box(0, -.6, 0, 4.2, 1.6, 2.6, c); m.box(0, 1.0, -1.35, 4.4, .08, .5, '#c9b48a'); [m.rod((x, 0, z), (x, 2.7, z), .05, .05, 5, WHITE) for x in (-2, 2) for z in (-1.3, 1.3)]; m.box(0, 1.0, 1.2, 4.0, 1.7, .08, '#e8dcc0')
+    for k in range(8): a, b = -2.4 + k * .6, -1.8 + k * .6; q = c if k % 2 else '#f3f1ea'; m.quad((a, 2.6, -1.9), (b, 2.6, -1.9), (b, 3.7, 0), (a, 3.7, 0), q, both=True); m.quad((a, 2.6, 1.7), (b, 2.6, 1.7), (b, 3.7, 0), (a, 3.7, 0), q, both=True); m.quad((a, 2.28, -1.9), (b, 2.28, -1.9), (b, 2.6, -1.9), (a, 2.6, -1.9), q, both=True); (not far) and m.ball((a + b) / 2, 2.25, -1.93, .07, '#ffe9b0', 5, glow=.9)
+    [m.quad((x, 2.6, -1.9), (x, 2.6, 1.7), (x, 3.7, 0), (x, 3.7, .01), '#f3f1ea', both=True) for x in (-2.4, 2.4)]; m.box(0, 3.05, -1.95, 3.4, .62, .06, '#24405e'); write(m, sign, 0, 3.2, -2.03, .36, '#f4e6b8', most=3.1)
+    for i in range(9 if not far else 3): m.ball(-1.7 + i * .42, 1.2, -1.3, .12, FAIR[i % 6], 6)
+    return m
+@thing('boothb', 260, .3)
+def boothb(far): return booth(far, '#2f7fb0', 'LEMONADE')
+@thing('boothc', 260, .3)
+def boothc(far): return booth(far, '#3f9a72', 'RING TOSS')
+@thing('giantchair', 520, .3)
+def giantchair(far):      # an Adirondack chair as tall as a house's first floor, for a picture with the lake behind
+    m = M(69); c, d = '#c8382e', '#a52c24'; K = 5.2
+    def plank(a, b, w, t, col, ax=(1, 0, 0)):      # a board from a to b, w wide along ax
+        a, b, ax = np.array(a, float) * K, np.array(b, float) * K, np.array(ax, float); u = (b - a) / np.linalg.norm(b - a); n = np.cross(u, ax); s, h = ax * w * K / 2, n * t * K / 2
+        P_ = [e + i * s + j * h for e in (a, b) for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+        for q in ((0, 1, 2, 3), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)): m.quad(*[tuple(P_[i]) for i in q], col, both=True)
+    for sx in (-1, 1): plank((sx * .33, -.15, -.42), (sx * .33, .55, -.42), .11, .035, d, (0, 0, 1)); plank((sx * .36, .56, -.52), (sx * .36, .56, .34), .13, .03, c); plank((sx * .27, .36, -.46), (sx * .27, -.12, .62), .1, .035, d, (0, 1, 0)); plank((sx * .33, .55, .28), (sx * .33, .08, .30), .08, .03, d, (0, 0, 1))
+    for k in range(6): t = k / 5; plank((-.28, .40 - .19 * t, -.45 + .55 * t), (.28, .40 - .19 * t, -.45 + .55 * t), .095, .025, c if k % 2 else hexed_(c, 1.06), (0, -.33, .94))
+    for k in range(7): x = (k - 3) * .092; plank((x, .14, .18), (x * 1.18, 1.10 - .012 * (k - 3) ** 2 * 1.6, .52), .084, .022, c if k % 2 else hexed_(c, 1.06))
+    plank((-.32, .62, .38), (.32, .62, .38), .09, .03, d, (0, 1, 0)); return m
+@thing('scope', 150, .4)
+def scope(far): m = M(70); m.rod((0, -.2, 0), (0, 1.25, 0), .09, .07, 8, '#3f5a70'); m.box(0, 1.2, 0, .3, .3, .42, '#4f6f88'); m.rod((0, 1.42, -.45), (0, 1.5, .5), .10, .14, 9, '#4f6f88'); return m
 @thing('hamletchurch', 700, 0)
 def hamletchurch(far): return L.chapel(far)
 @thing('goldbale', 200, .7)

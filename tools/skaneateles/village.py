@@ -8,7 +8,7 @@ END_V = 1480
 
 
 def kit(S):
-    S.setdefault('roadKit', {'kit': 'models/skaneateles/street.json', 'items': []}); T = S['roadKit']['items']
+    S.setdefault('roadKit', {'kit': 'models/skaneateles/street.json', 'lie': {'stonewall': 5, 'picket': 5, 'boardfence': 5, 'postfence': 5, 'hedge': 5}, 'items': []}); T = S['roadKit']['items']
     return lambda a, m, sd, lat, **o: T.append({'asset': a, 'atM': round(m, 1), 'side': sd, 'lat': round(lat, 2), **o})
 
 
@@ -33,7 +33,7 @@ def apply(S, api):
     # the pier, its water at y 0; boats at their buoys round it
     it('pier', 224, 'right', shore(224) - 3, y=LAKE, foot=False)
     for m, l, r in ((20, 150, 40), (52, 190, -30), (120, 118, 65), (150, 168, 20), (176, 96, -50), (262, 128, 75), (300, 175, 10), (360, 148, -35), (430, 130, 50), (500, 118, 25)): it('mooring', m, 'right', l, y=LAKE, rot=r, foot=False)
-    it('heron', 184, 'right', shore(184) + 5, y=LAKE - .4, rot=100, foot=False, scale=1.2); it('dock', 480, 'right', shore(480) - 3, y=LAKE, foot=False); it('dockb', 700, 'right', shore(700) - 3, y=LAKE, foot=False)
+    it('heron', 196, 'right', shore(196) + 3, y=LAKE - .55, rot=100, foot=False, scale=.6); it('dock', 480, 'right', shore(480) - 3, y=LAKE, foot=False); it('dockb', 700, 'right', shore(700) - 3, y=LAKE, foot=False)
     from . import way
     W = way(); h = math.radians(W.head(4)); x, y = W.xy(0); la, lo = W.ll(x - math.sin(h) * 8.6, y - math.cos(h) * 8.6); it('startroad', 0, 'right', 0, ll=[la, lo], yaw=round(-math.degrees(h), 1), y=round(W.ele(0) - .02, 2), foot=False)
     # the park on the shore

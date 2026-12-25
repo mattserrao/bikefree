@@ -6,7 +6,7 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from citylib.grid_edit import Grid
 from skaneateles import LAKE, way
-from skaneateles.layout import BIG, FALLS, HOMES, SHOPS, VIEW
+from skaneateles.layout import BIG, FALLS, HOMES, SHOPS, VIEW, YARD
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); NOTE = 'tools/skaneateles/ground.py'; P = os.path.join(ROOT, 'routes/scenes/skaneateles-terrain.grid.bin.gz')
 S = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((np.asarray(x, float) - a) / (b - a), 0, 1)); bay = lambda m, a, b, e=40: S(a - e, a + 3, m) * S(b + e, b - 3, m); W = way()
 KEEP = [(9560, 10220)]      # the gully keeps its banks
@@ -19,6 +19,7 @@ def seats(z):
     for n, m, sd, lat, a, b, t, k in BIG: seat(m, sd, lat, a * k + 1.5, b * k + 1.5, -t if sd == 'left' else t, *((-60, 0) if lat > 100 else (-.9, 2.4) if sd == 'right' else ()))
     for m, sd, n, o in HOMES: seat(m, sd, o + 6.5, 8.5, 9, 0, -1.6, 1.2)
     for n, m, sd in SHOPS: seat(m, sd, 15.5, 6, 9.5, 0, -.25, -.15)
+    for (x, y, h), a, b in zip(YARD()['xy'], (17, 9), (20, 7)): r = W.ele(21788); out.append((x, y, np.sin(h), np.cos(h), b, a, r + .1))
     return out
 
 
@@ -29,7 +30,8 @@ def main():
     SE = seats(z); FX = W.xy(FALLS[0], -FALLS[2])
 
     def shape(h, la, lo):
-        la, lo = np.broadcast_to(la, h.shape), np.broadcast_to(lo, h.shape); out = np.array(h, float); r, m, lat, road = (np.asarray(q).reshape(h.shape) for q in W.near(la, lo)); near = (r < 620) | (r < 1500) & (lat > 0) & ((m > VIEW - 400) & (m < VIEW + 900) | (m > 17300) & (m < 18900))
+        la, lo = np.broadcast_to(la, h.shape), np.broadcast_to(lo, h.shape); out = np.array(h, float); out[np.abs(out - LAKE) < .32] = LAKE - 2.4; h = out.copy();      # (the lake's bed well under its water: it came through it in flat green patches)
+        r, m, lat, road = (np.asarray(q).reshape(h.shape) for q in W.near(la, lo)); near = (r < 620) | (r < 1500) & (lat > 0) & ((m > VIEW - 400) & (m < VIEW + 900) | (m > 17300) & (m < 18900))
         if not near.any(): return out
         o, r, m, lat, road = out[near], r[near], m[near], lat[near], road[near]; x, y = W.local(la[near], lo[near]); wet = o < LAKE + .35; was = o.copy(); inland = 1 - S(9500, 9700, m) * 0
         free = 1 - np.max([bay(m, a, b, 60) for a, b in KEEP], axis=0)
@@ -51,7 +53,7 @@ def main():
         # the village street and its lake front: a lawn that falls evenly to the water
         k = bay(m, 0, 470, 20) * (lat > 0) * S(12, 20, r) * (~wet); o = o + (np.minimum(o, road - .3 - .055 * np.maximum(r - 12, 0)) - o) * k; k = S(1500, 1420, m) * S(11, 7.5, r) * ~wet; o = o + (road - .17 - o) * k
         # the brook's glen: a rock step across the uphill bank, a notch down its middle
-        dm, u = np.abs(m - FALLS[0]), -lat; hill = road + 12.8 * np.clip((u - 14.5) / 13.6, 0, 1) + 1.5 * S(28, 60, u); k = S(58, 18, dm) * S(8, 12, u) * S(120, 60, u); o = o + (np.maximum(o, hill) - o) * k; notch = road - 1.2 + 11.6 * np.clip((u - 14.5) / 13.6, 0, 1); k = S(8.5, 5.5, dm) * S(9, 12, u) * S(60, 34, u); o = o + (notch - o) * k
+        dm, u = np.abs(m - FALLS[0]), -lat; hill = road + (12.8 + 2.2 * bay(m, FALLS[0] - 26, FALLS[0] - 7, 14)) * np.clip((u - 14.5) / 13.6, 0, 1) + 1.5 * S(28, 60, u); k = S(58, 18, dm) * S(8, 12, u) * S(120, 60, u); o = o + (np.maximum(o, hill) - o) * k; notch = road + np.interp(u, [13, 20, 23.5, 28.5, 31.5, 42], [-2.4, -2.4, 3.2, 3.9, 9.3, 10.6]); k = S(11, 5.5, np.abs(m - FALLS[0] - 3)) * S(8, 12, u) * S(60, 38, u); o = o + (notch - o) * k
         for sx, sy, ax, ay, a, b, t in SE:
             dx, dy = x - sx, y - sy; c = np.abs(dx) + np.abs(dy) < 90
             if c.any(): u, v = np.abs(dx[c] * ax + dy[c] * ay), np.abs(dx[c] * ay - dy[c] * ax); e = np.hypot(np.maximum(u - a, 0), np.maximum(v - b, 0)); k = S(13, 1, e) * S(4.6, 7.5, r[c]); o[c] += (t - o[c]) * k

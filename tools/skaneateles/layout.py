@@ -33,6 +33,8 @@ BIG = [
     # summer houses: the great ones down at the water, seen over their lawns; others across the road
     ('templehouse', 1770, 'right', 225, 15, 11, 0, 1.25), ('cupolahouse', 2420, 'right', 200, 8.5, 9, 0, 1.3), ('towerhouse', 2880, 'right', 190, 9, 9, 0, 1.3), ('cupolahouse', 3620, 'right', 170, 8.5, 9, 0, 1.2),
     ('cupolahouse', 1905, 'left', 32, 8.5, 9, 0, 1), ('templehouse', 2570, 'left', 36, 15, 11, 0, 1), ('towerhouse', 3010, 'left', 30, 9, 9, 0, 1), ('dairybarn', 3720, 'left', 44, 12, 16, 58, .72),
+    # Field Days: the village's fair on the lawn below the last houses
+    ('ferrislegs', 1672, 'right', 58, 9, 6, 62, 1), ('carouseltop', 1716, 'right', 40, 7, 7, 0, 1),
     # the water's edge
     ('dinghies', 4800, 'right', 17, 10, 3, 0, 1.15), ('dinghies', 4826, 'right', 27, 10, 3, 0, 1.15), ('marquee', 2130, 'right', 34, 12, 6, 0, 1.2), ('cottage', 4870, 'right', 32, 5, 7, 0, 1.1), ('cottage', 4620, 'left', 22, 5, 7, 0, 1), ('cottage', 4668, 'left', 23, 5, 7, 0, 1), ('cottage', 5130, 'right', 24, 5, 7, 0, 1), ('cottage', 5178, 'right', 24, 5, 7, 0, 1), ('towerhouse', 5290, 'left', 30, 9, 9, 0, 1), ('cottage', 5760, 'right', 26, 5, 7, 0, 1), ('cottage', 5806, 'right', 28, 5, 7, 0, 1), ('cottage', 6170, 'right', 26, 5, 7, 0, 1), ('cottage', 6290, 'left', 24, 5, 7, 0, 1), ('cupolahouse', 5985, 'left', 32, 8.5, 9, 0, 1),
     # vineyards
@@ -54,3 +56,9 @@ HOMES = [(m, 'left', n, o) for m, n, o in ((470, 'ne_victorian', 13), (498, 'ne_
 HOMES = [q for q in HOMES if q[3]]
 FALLS = (9785, 'left', 13.5)      # the brook's foot
 VIEW = 15010      # the overlook
+
+
+def YARD():
+    """the farm behind the finish line: where its barn and silos stand, which way they face (back to the rider)"""
+    import math; W = way(); E = 21788; x, y = W.xy(E, 0); h = math.radians(W.head(E)); s, c = math.sin(h), math.cos(h); la0, lo0 = W.at(E, 0); f = lambda a, r: (la0 + (a * c - r * s) / 111195, lo0 + (a * s + r * c) / 111195 / math.cos(math.radians(la0)))
+    return {'xy': [(x + a * s + r * c, y + a * c - r * s, h) for a, r in ((88, -6), (96, 17))], 'll': f(88, -6), 'silo': f(96, 17), 'mid': f(55, -3), 'near': f(28, 0), 'yaw': round(math.degrees(math.atan2(s, -c)), 1)}

@@ -1890,6 +1890,18 @@
    "easeM": 40
   },
   {
+   "name": "Field Days",
+   "fromM": 1500,
+   "toM": 1636,
+   "lat": 42.941419,
+   "lon": -76.414279,
+   "topM": 16,
+   "maxDeg": 20,
+   "backM": 2,
+   "clearM": 0,
+   "easeM": 50
+  },
+  {
    "name": "Down to the lake",
    "fromM": 1880,
    "toM": 2120,
