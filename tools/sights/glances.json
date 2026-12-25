@@ -845,32 +845,10 @@
   }
  ],
  "kotor": [
-  {
-   "name": "The Bay of Kotor",
-   "fromM": 7480,
-   "toM": 7800,
-   "lat": 42.433,
-   "lon": 18.762,
-   "topM": 24,
-   "maxDeg": 55,
-   "backM": 5,
-   "clearM": 110,
-   "wideDeg": 5,
-   "easeM": 90
-  },
-  {
-   "name": "The Bay of Kotor",
-   "fromM": 14140,
-   "toM": 14380,
-   "lat": 42.433,
-   "lon": 18.762,
-   "topM": 24,
-   "maxDeg": 53,
-   "backM": 5,
-   "clearM": 110,
-   "wideDeg": 5,
-   "easeM": 72
-  }
+  {"name":"The roofs of Kotor","fromM":1268,"toM":1412,"lat":42.429,"lon":18.7655,"topM":0,"maxDeg":56,"backM":4,"riseM":2.6,"clearM":420,"easeM":60},
+  {"name":"The first deep look","fromM":5340,"toM":5490,"lat":42.436,"lon":18.763,"topM":0,"maxDeg":44,"backM":4,"riseM":3,"clearM":300,"easeM":60},
+  {"name":"Two bays","fromM":9930,"toM":10095,"lat":42.433,"lon":18.754,"topM":0,"maxDeg":52,"backM":5,"riseM":3.6,"clearM":300,"easeM":60},
+  {"name":"The balcony of the bay","fromM":14930,"toM":15150,"lat":42.433,"lon":18.76,"topM":0,"maxDeg":54,"backM":7,"riseM":4.6,"clearM":400,"easeM":70}
  ],
  "kyoto": [
   {
