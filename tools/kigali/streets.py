@@ -132,8 +132,8 @@ def apply(S, api):
     Zn = lambda a, b, n, w, sd, **o: {'fromM': a, 'toM': b, 'per100': n, 'walk': list(w), 'side': name[sd], **o}; Z = []
     from old_town import cut
     for a, b, n, w, sides in ((184, GARDENS, 8, (1.0, 3.6), (1, -1)), (GARDENS, MARKET[0] - 60, 5, (.9, 2.7), (1, -1)), (MARKET[0] - 60, VILLAS, 15, (.9, 2.8), (1,)), (MARKET[0] + 4, MARKET[1] - 4, 22, (1.0, 3.8), (-1,)), (MARKET[0] + 8, MARKET[1] - 8, 60, (11, 52), (-1,)), (VILLAS, VALLEY, 4, (.7, 2.0), (1, -1)), (VALLEY, GOLF, 3, (.5, 1.5), (1, -1)), (TOP, 8460, 11, (.9, 2.9), (1, -1)), (8460, 9300, 7, (.9, 2.9), (1, -1)), (9300, KN5, 11, (.9, 2.9), (1, -1)),
-                              (KN5, LEAVE, 9, (.9, 2.9), (1,)), (LEAVE, FOOT, 4, (.7, 2.4), (1, -1)), (FOOT, COB - 10, 12, (.7, 2.5), (-1,)), (HEAD + 4, BACK, 12, (.7, 2.2), (1,)), (BACK, PART, 9, (.9, 2.9), (1,)), (PART, 14980, 8, (.9, 3.0), (1, -1))):
-        for sd in sides: Z += [Zn(round(u, 1), round(v, 1), n, w, sd) for u, v in cut(a, b, sorted((q['s'] - q['hw'] - 1.5, q['s'] + q['hw'] + 1.5) for q in streets if q['side'] == sd)) if v - u > 9 and not crowded((u + v) / 2)]
+                              (KN5, LEAVE, 9, (.9, 2.9), (1,)), (LEAVE, FOOT, 4, (.7, 2.4), (1, -1)), (FOOT, COB - 10, 12, (.7, 2.5), (-1,)), (HEAD + 4, BACK, 12, (.7, 2.2), (1,)), (BACK, PART, 9, (.9, 2.9), (1,)), (PART, 14980, 8, (.9, 3.0), (1, -1)), (15040, 15300, 34, (11, 62), (1,)), (15300, 15440, 26, (11, 44), (1,)), (FOOT + 10, COB - 14, 26, (9, 27), (1,))):
+        for sd in sides: Z += [Zn(round(u, 1), round(v, 1), n, w, sd) for u, v in cut(a, b, sorted((q['s'] - q['hw'] - 1.5, q['s'] + q['hw'] + 1.5) for q in streets if q['side'] == sd)) if v - u > 9 and (w[0] > 8 or not crowded((u + v) / 2))]
     S['streetPeople'] = {'seed': 65, 'smooth': 1, 'look': look, 'zones': Z}; api['look'] = look
     S['company'] = 5; S['life'] = {'kit': 'wildlife', 'name': 'Kigali', 'birds': {'low': 'gallinazo', 'high': 'gallinazo'}, 'ravens': 0, 'eagles': 0, 'moments': []}
     for b in S['boards']: b['front'] = True

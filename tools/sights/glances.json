@@ -2879,16 +2879,15 @@
   },
   {
    "name": "Under the dome",
-   "fromM": 15255,
-   "toM": 15345,
+   "fromM": 15235,
+   "toM": 15335,
    "lat": -1.9542,
    "lon": 30.093,
    "topM": 95,
-   "maxDeg": 78,
+   "maxDeg": 66,
    "backM": 5,
    "wideDeg": 8,
-   "upDeg": 3,
-   "easeM": 70
+   "easeM": 60
   }
  ]
 }

@@ -55,7 +55,7 @@ def dome(far):
             for a, b in zip(p, p[1:]): m.rod(a, b, .42, .42, 3, '#c9d2dc')
     m.lathe(0, 12.6 + HD - .6, 0, [(9, 0), (9.4, 1.0), (6, 1.8), (.1, 2.2)], 24, '#e8ecf0', .4); m.lathe(0, 12.6 + HD + 1, 0, [(.4, 0), (.12, 12)], 6, '#dfe5ea')
     # the low wings either side of it, and the hotel's long white block behind
-    for q in (-1, 1): m.box(q * 92, 0, 26, 44, 13, 34, '#ece5d6'); [m.quad((q * 92 - 21, 1 + j * 4.1, 8.9), (q * 92 + 21, 1 + j * 4.1, 8.9), (q * 92 + 21, 3.8 + j * 4.1, 8.9), (q * 92 - 21, 3.8 + j * 4.1, 8.9), '#ffdba6', .5, .4, both=True) for j in range(3)]
+    for q in (-1, 1): m.box(q * 92, 0, 26, 44, 13, 34, '#ece5d6'); [(m.quad((q * 92 - 21, 1 + j * 4.1, zz), (q * 92 + 21, 1 + j * 4.1, zz), (q * 92 + 21, 3.8 + j * 4.1, zz), (q * 92 - 21, 3.8 + j * 4.1, zz), '#e8b878', .42, .4, both=True), [m.box(q * 92 - 21 + 3.5 * i, 1 + j * 4.1, zz, .5, 2.8, .3, '#ece5d6') for i in range(13)]) for j in range(3) for zz in (8.9, 43.1)]; [(m.quad((xx, 1 + j * 4.1, 10.5), (xx, 1 + j * 4.1, 41.5), (xx, 3.8 + j * 4.1, 41.5), (xx, 3.8 + j * 4.1, 10.5), '#e8b878', .42, .4, both=True), [m.box(xx, 1 + j * 4.1, 10.5 + 3.4 * i, .3, 2.8, .5, '#ece5d6') for i in range(10)]) for j in range(3) for xx in (q * 92 - 22.1, q * 92 + 22.1)]
     return m
 @thing('kg_porte', 1200, 0, [30, WARM, 1.0, 6])
 def porte(far):      # the terrace's edge towards the road: a wide stair between two walls of flowers
