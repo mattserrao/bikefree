@@ -14,6 +14,9 @@ def apply(S, api):
     # slate standing out of the ridge, a shelter in the wind of Kenan Pass, the weather station
     P += [k(('wl_crag', 'wl_cragb', 'wl_cragc')[i % 3], m, sd, l, rot=r, scale=s, clearM=6) for i, (m, sd, l, r, s) in enumerate(((8980, up(8980), 17, 20, .9), (9420, 'right', 21, -30, 1.0), (9610, 'right', 14, 15, 1.1), (9880, 'left', 16, 35, .9), (10180, 'left', 24, -15, 1.0), (10420, 'left', 15, 25, 1.1), (10760, 'right', 17, 5, 1.0), (10930, 'right', 22, -25, 1.1), (11120, 'right', 14, 30, 1.2), (11290, 'right', 18, -10, 1.0), (12230, 'left', 15, 5, 1.1), (12500, 'right', 17, -20, 1.0), (13060, 'left', 18, 15, 1.0), (13280, 'left', 24, -30, 1.1)))]
     P += [k('wl_pavilion', 11436, 'left', 14, roadYM=.1, clearM=8), k('wl_weather', 12610, 'right', 25, roadYM=3.5, clearM=9)]
+    # a deck at the best place to look at Qilai, a stall before the last ramps
+    q = dn(10680); P += [k('wl_deckb', 10684, q, 12, rot=180, roadYM=.1, clearM=8), k('wu_scooters', 10660, q, 8.6), k('wu_karb', 10648, q, 9.4, facing='along', rot=180), k('wl_stallb', 13120, up(13120), 10.5, roadYM=0), k('wu_truck', 13108, up(13108), 9.4, facing='along', rot=180)]
+    S['roadsidePeople'] += [{'atM': m, 'side': sd, 'lat': l, 'count': n, 'alongM': a, 'pose': p, 'face': f} for m, sd, l, n, a, p, f in ((10684, q, 11.4, 7, 14, 'talk', 'away'), (11436, 'left', 10.5, 4, 8, 'talk', 'around'), (13126, up(13120), 8, 5, 12, 'cheer', 'road'))]
     # the lodge below the last ramp
     P += [k('wl_lodge', 12790, 'right', 27, roadYM=-.12, clearM=20), k('wl_yard', 12790, 'right', 14.6, roadYM=-.47, clearM=8, lean=True), k('wl_tea', 12829, 'left', 14, roadYM=0), k('wl_stallc', 12812, 'left', 10.5, roadYM=0), k('wu_coach', 12770, 'right', 10.5, facing='along', rot=180), k('wu_kar', 12808, 'right', 10.8, facing='along', rot=180), k('wu_taxi', 12848, 'left', 9.6, facing='along')]
     # the pass: the stone on the hill's side, the long deck over the cloud

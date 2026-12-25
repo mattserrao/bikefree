@@ -14,5 +14,5 @@ def apply(S, api):
     S['raceDay']['barriers'][0]['toM'] = 180
     # white trunks where the last wood burned
     row = lambda a, b, l, sides, sp, e, **o: {'fromM': a, 'toM': b, 'lateralM': l, 'everyM': e, 'species': list(sp), 'gap': .15, **({} if sides == 'both' else {'sides': sides}), **o}
-    S['viewLanes'] = [{'fromM': 3140, 'toM': 3280, 'widthM': 26}, {'fromM': 7090, 'toM': 7330, 'widthM': 60}, {'fromM': 5440, 'toM': 5600, 'widthM': 24}, {'fromM': 8640, 'toM': 8760, 'widthM': 60}]
+    S['viewLanes'] = [{'fromM': 3140, 'toM': 3280, 'widthM': 26}, {'fromM': 1130, 'toM': 1192, 'widthM': 15}, {'fromM': 2362, 'toM': 2394, 'widthM': 10}, {'fromM': 2394, 'toM': 2424, 'widthM': 17}, {'fromM': 2960, 'toM': 2992, 'widthM': 10}, {'fromM': 2992, 'toM': 3022, 'widthM': 17}, {'fromM': 6696, 'toM': 6726, 'widthM': 12}, {'fromM': 7090, 'toM': 7330, 'widthM': 60}, {'fromM': 5440, 'toM': 5600, 'widthM': 24}, {'fromM': 8640, 'toM': 8760, 'widthM': 60}]
     S['treeRows'] = [row(4500, 6900, 9, 'both', ('afir0', 'aspruce0'), 21, latToM=26, scale=.8, gap=.3), row(7250, 8950, 10, 'both', ('walnut0',), 34, latToM=60, scale=.95, gap=.25), row(7300, 8900, 9, 'both', ('afir1',), 26, latToM=34, scale=.62, gap=.3)]; S['treeTileM'] = 900

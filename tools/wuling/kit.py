@@ -285,11 +285,11 @@ def station(m):
     i = len(m.V); tin_roof(m, 3.6, 5.6, 4.2, 1.9, '#6b4438', .4); turn(m, i, math.pi / 2, 0, 0, -D / 2 - .5); m.box(0, 3.55, -D / 2 - 2.35, 4.6, .82, .12, '#3a2a20'); text(m, '合歡山管理站', 0, 3.96, -D / 2 - 2.42, .54, '#f2e6c8')
     for s in (-1, 1): i = len(m.V); [window(m, q, 1.75, 1.7, 1.45, -W / 2) for q in (-2, 1.6)]; turn(m, i, s * math.pi / 2, 0, 0, .4)
     i = len(m.V); [window(m, q, 1.75, 1.8, 1.3, -D / 2) for q in (-7, -3.5, 0, 3.5, 7)]; turn(m, i, math.pi, 0, 0, .4)
-def police(m):
+def police(m, name='關原'):
     """The post at Guanyuan: two storeys, pale tile, a porch, a green tin roof."""
     body(m, 10, 7.5, 6.3, '#d9d8c8'); tin_roof(m, 10, 7.5, 6.3, 1.9, TIN['green'], .6)
     for q in (-3.4, 3.4): window(m, q, 1.05, 1.9, 1.4, -3.75, grille=True); window(m, q, 4.1, 1.9, 1.4, -3.75, lit=q > 0)
-    window(m, 0, 4.1, 2.0, 1.4, -3.75); m.box(0, .1, -3.80, 2.6, 2.45, .08, WARM); m.box(0, 2.9, -4.7, 5.0, .22, 2.2, '#b9b4a4'); [m.box(x, -1.2, -5.55, .3, 4.1, .3, '#b9b4a4') for x in (-2.2, 2.2)]; m.box(0, 3.12, -5.7, 4.2, .72, .12, '#2f5a48'); text(m, '關原', 0, 3.48, -5.78, .54, '#f6e6b0'); m.box(0, -1.2, -4.8, 5.4, 1.3, 2.6, '#8b877d')
+    window(m, 0, 4.1, 2.0, 1.4, -3.75); m.box(0, .1, -3.80, 2.6, 2.45, .08, WARM); m.box(0, 2.9, -4.7, 5.0, .22, 2.2, '#b9b4a4'); [m.box(x, -1.2, -5.55, .3, 4.1, .3, '#b9b4a4') for x in (-2.2, 2.2)]; m.box(0, 3.12, -5.7, 4.2, .72, .12, '#2f5a48'); text(m, name, 0, 3.48, -5.78, .54, '#f6e6b0'); m.box(0, -1.2, -4.8, 5.4, 1.3, 2.6, '#8b877d')
 
 
 def deck(w):
@@ -412,7 +412,7 @@ def tea_break(m):
 
 S1 = ('山產水果', ('#a8322a', '#fff4dc'), ('#e0ab2a', '#7a1f18', '水果')); S2 = ('高山茶行', ('#2f5a48', '#f6e6b0'), ('#a8322a', '#fff4dc', '烏龍茶')); S3 = ('雲海民宿', ('#33598a', '#ffffff'), ('#efe6d2', '#a8322a', '民宿')); S4 = ('大禹嶺小吃', ('#e0ab2a', '#7a1f18'), ('#2f5a48', '#f6e6b0', '牛肉麵'))
 KIT = {'wl_shop': shop('a', 6.4, 2, '#d9cdb4', 'green', S1, 3, 'fruit'), 'wl_shopb': shop('b', 5.8, 3, '#cdd4cb', None, S2, 4), 'wl_shopc': shop('c', 7.0, 3, '#dcc3ac', 'red', S3, 5), 'wl_shopd': shop('d', 6.0, 2, '#cfcabf', 'blue', S4, 8, 'fruit'), 'wl_stall': stall('fruit', 3, 'green'), 'wl_stallb': stall('tea', 4, 'red'), 'wl_stallc': stall('soup', 5, 'blue'),
-       'wl_gate': gate, 'wl_temple': temple, 'wl_strings': strings, 'wl_tea': tea_house, 'wl_lodge': lodge, 'wl_station': station, 'wl_police': police, 'wl_deck': deck(9), 'wl_deckb': deck(18), 'wl_summit': summit, 'wl_three': stone3000, 'wl_crag': crag(3, 3.6, 7), 'wl_cragb': crag(8, 4.6, 9), 'wl_cragc': crag(14, 2.8, 6), 'wl_pavilion': pavilion, 'wl_weather': weather, 'wl_timber': timber, 'wl_block': blocks, 'wl_apron': apron, 'wl_plaza': plaza, 'wl_yard': yard, 'wl_tub': tub, 'wl_bench': bench, 'wl_cable': cableway, 'wl_mikado': pheasants, 'wl_break': tea_break}
+       'wl_gate': gate, 'wl_temple': temple, 'wl_strings': strings, 'wl_tea': tea_house, 'wl_lodge': lodge, 'wl_station': station, 'wl_police': police, 'wl_policeb': lambda m: police(m, '大禹嶺'), 'wl_deck': deck(9), 'wl_deckb': deck(18), 'wl_summit': summit, 'wl_three': stone3000, 'wl_crag': crag(3, 3.6, 7), 'wl_cragb': crag(8, 4.6, 9), 'wl_cragc': crag(14, 2.8, 6), 'wl_pavilion': pavilion, 'wl_weather': weather, 'wl_timber': timber, 'wl_block': blocks, 'wl_apron': apron, 'wl_plaza': plaza, 'wl_yard': yard, 'wl_tub': tub, 'wl_bench': bench, 'wl_cable': cableway, 'wl_mikado': pheasants, 'wl_break': tea_break}
 
 
 def main():

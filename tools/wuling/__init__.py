@@ -22,7 +22,7 @@ def dress(S, put, R):
     for p in S['place']:
         if not p.get('atM'): continue
         if p['asset'][:3] == 'wu_' and on(p['atM'], p['side']): p['lateralM'] = min(p['lateralM'], 7.6 if 'coach' not in p['asset'] else 7.4); p['roadYM'] = top(p['lateralM'])
-        elif p['asset'][:7] in ('wl_shop', 'wl_stal', 'wl_deck', 'wl_brea') or p['asset'] in ('wl_tea', 'wl_police', 'wl_temple') and p['lateralM'] < 17 and p['atM'] != 1702: p['roadYM'] = -.36 if p['asset'] != 'wl_break' else -.42
+        elif p['asset'][:7] in ('wl_shop', 'wl_stal', 'wl_deck', 'wl_brea') or p['asset'] in ('wl_tea', 'wl_police', 'wl_policeb', 'wl_temple') and p['lateralM'] < 17 and p['atM'] != 1702: p['roadYM'] = -.36 if p['asset'] != 'wl_break' else -.42
     for q in S['roadsidePeople']:
         q['look'] = {'shirts': ['#e8e2d4', '#c8402a', '#e0ab2a', '#3f8a86', '#5b86b4', '#e79ab4', '#7fa05a', '#d9dfe0'], 'pants': ['#6b7686', '#8a7a62', '#4f5a68', '#a39a86'], 'shorts': ['#7a8494', '#a08e70', '#5d6a78'], 'skirtCols': ['#b5483a', '#5b7d94', '#d9c79a']}      # (bright: against the low sun a dark coat is a black cut-out)
         if q.get('yM') is None and on(q['atM'], q['side']) and (q['lat'] < 9 or q['atM'] == 9205): q['roadYM'] = top(q['lat']) if q['lat'] < 9 else -.42
