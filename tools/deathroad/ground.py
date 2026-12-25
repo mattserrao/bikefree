@@ -11,8 +11,9 @@ from deathroad import way
 PATH = os.path.join(way.ROOT, 'routes/scenes/deathroad-terrain.grid.bin.gz'); NOTE = 'tools/deathroad/ground.py'
 # where nothing is left under the edge: the bends that look at the ledge ahead, and the great wall
 SHEER = [(3180, 3680), (6180, 6620), (8780, 9340), (9860, 10200), (11850, 12620), (13880, 14200), (15050, 16360), (17180, 19300), (21350, 22050), (23900, 25260), (25880, 26360)]
-KEEP = [(0, 2000), (22700, 22900), (26700, way.END)]      # the villages at both ends, the Río Carmen bridge
+KEEP = [(0, 2000), (4040, 4160), (5370, 5740), (8230, 8480), (11590, 11770), (19890, 20370), (22700, 22900), (26700, way.END)]      # the villages at both ends, the level wood in the cloud, the Río Carmen bridge
 REACH = 230.
+NEEDLES = [(18235, 18420), (25225, 25440)]      # thin spikes of the survey on the valley side
 
 
 def S(a, b, x): t = np.clip((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t)
@@ -34,7 +35,7 @@ def full(G):
 
 def opened(A, r, m, side, e, h):
     """Where the survey leaves the road in a slot (it lies some 20 m beside its own shelf there) the rock on the valley side is taken off, so that the drop begins at the road's edge."""
-    i = np.arange(len(way.M)); R = np.array([h(way.X - way.FZ * q, way.Z + way.FX * q) - way.Y for q in (45, 60, 80, 105)]); deep = gaussian_filter(np.min(R, 0), 14); on = gaussian_filter(((deep < -24) & (i > 2100) & (i < 26700)).astype(float), 9)
+    i = np.arange(len(way.M)); R = np.array([h(way.X - way.FZ * q, way.Z + way.FX * q) - way.Y for q in (45, 60, 80, 105)]); deep = gaussian_filter(np.min(R, 0), 14); spike = np.any([(i > a) & (i < b) for a, b in NEEDLES], 0); deep = np.where(spike, np.minimum(deep, -30), deep); on = gaussian_filter((((deep < -24) & (i > 2100) & (i < 26700)) | spike).astype(float), 9)
     j = np.clip(np.round(m).astype(int), 0, len(way.M) - 1); line = e - np.minimum(1.55 * np.maximum(0, r - 5), np.maximum(8, -deep[j])); k = on[j] * (side > 0) * (r < 100) * S(100, 70, r); return np.where(k > 0, A + (np.minimum(A, line) - A) * k, A)
 
 

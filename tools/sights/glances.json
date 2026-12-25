@@ -15,6 +15,20 @@
    "easeM": 46
   },
   {
+   "name": "The lorry that never came home",
+   "fromM": 4056,
+   "toM": 4096,
+   "lat": -16.222787,
+   "lon": -67.753761,
+   "topM": -2,
+   "maxDeg": 40,
+   "backM": 1,
+   "liftM": 0.8,
+   "downDeg": 5,
+   "wideDeg": 2,
+   "easeM": 26
+  },
+  {
    "name": "The ledge across the gulf",
    "fromM": 8870,
    "toM": 9010,
@@ -41,6 +55,18 @@
    "downDeg": 12,
    "wideDeg": 5,
    "easeM": 48
+  },
+  {
+   "name": "A roadhouse nobody keeps",
+   "fromM": 19940,
+   "toM": 19984,
+   "lat": -16.276007,
+   "lon": -67.791913,
+   "topM": 2,
+   "maxDeg": 34,
+   "backM": 1,
+   "wideDeg": -6,
+   "easeM": 24
   },
   {
    "name": "The great wall",

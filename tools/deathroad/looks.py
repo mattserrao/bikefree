@@ -7,8 +7,10 @@ from deathroad import way
 # name, from, to, (metre, right of the road) looked at, height over the ground there, turn at most, the rest
 LOOKS = [
     ('The first drop', 3270, 3390, (3900, 120), 40, 38, dict(backM=2, liftM=2.2, downDeg=9, wideDeg=4, easeM=46)),
+    ('The lorry that never came home', 4056, 4096, (4108, 12), -2, 40, dict(backM=1, liftM=.8, downDeg=5, wideDeg=2, easeM=26)),
     ('The ledge across the gulf', 8870, 9010, (9420, 60), 30, 34, dict(backM=3, liftM=2.4, downDeg=8, wideDeg=5, easeM=50)),
     ('Down into the gorge', 12470, 12610, (12640, 260), 0, 58, dict(backM=2, liftM=2.6, downDeg=12, wideDeg=5, easeM=48)),
+    ('A roadhouse nobody keeps', 19940, 19984, (20004, 9), 2, 34, dict(backM=1, wideDeg=-6, easeM=24)),
     ('The great wall', 17940, 18090, (18690, 0), 70, 30, dict(backM=3, wideDeg=2, easeM=50)),
     ('San Juan', 18560, 18640, (18672, 0), 40, 16, dict(backM=3, wideDeg=8, easeM=36)),
     ('Behind the water', 18662, 18690, (18690, 240), 60, 62, dict(backM=0, wideDeg=6, easeM=16)),

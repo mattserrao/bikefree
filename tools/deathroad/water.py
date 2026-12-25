@@ -6,7 +6,8 @@ FALLS = [      # metre, what it is
     dict(atM=13160, wideM=3.8, fromLat=4.6, highM=12, toLat=2.6, thick=.6, spray=.9),
     dict(name='San Juan', atM=18672, wideM=20, fromLat=-2.3, highM=12.4, aboveM=96, toLat=-3.4, downM=40, deepM=7, thick=.74, spray=1.7, mist=1),
     dict(atM=19004, wideM=6, fromLat=4.7, highM=12, toLat=2.0, deepM=2.2, thick=.6, spray=1.1, aboveM=30),
-    dict(name='Río Carmen', atM=22792, wideM=6, fromLat=9.5, highM=13, toLat=7.6, under=True, thick=.6, spray=1.2, aboveM=20),
+    dict(name='Río Carmen', atM=22792, wideM=6, fromLat=9.5, highM=13, toLat=7.6, under=True, thick=.6, spray=.5, aboveM=20),
+    dict(atM=21874, wideM=11, fromLat=-1.2, highM=9.2, aboveM=34, toLat=-3.2, deepM=3, thick=.34, spray=.9),
     dict(atM=24212, wideM=3.6, fromLat=4.7, highM=12, toLat=1.2, thick=.55, spray=1),
 ]
 

@@ -99,15 +99,33 @@ def bloque(far, seed=5):      # what has come off the wall: a block as high as a
     m = M(seed); s = (18, 11, 7)[far]; lump(m, (0, .55, 0), (1.15, .85, .95), seed, s, ROCK, MOSS, .24, topfrom=.25); lump(m, (1.25, .18, .35), (.52, .38, .45), seed + 3, s, ROCK, MOSSL, .22, topfrom=.3); lump(m, (-1.05, .12, -.42), (.40, .30, .36), seed + 6, s, '#6b6e62', MOSS, .22, topfrom=.4); return m
 
 
+def ruina(far):      # a roadhouse without a roof: two walls and a gable of rough stone, a doorway, ferns on its sills; front −z
+    m = M(33); g = np.random.default_rng(8); C = lambda: hexed(mix('#34392f', '#5d5f50', g.random())); W, D = 7.6, 5.0
+    def wall(x0, z0, x1, z1, tops, holes=()):      # courses of stone between two corners, as high as tops says along it
+        n = (15, 8, 4)[far]; L = math.hypot(x1 - x0, z1 - z0); yaw = -math.atan2(z1 - z0, x1 - x0)
+        for k in range(n):
+            t = (k + .5) / n; h = float(np.interp(t, *zip(*tops))); rows = max(1, int(h / (.42 if far < 2 else .9)))
+            for r in range(rows):
+                y = r * h / rows
+                if any(a < t < b and c < y + .2 < d for a, b, c, d in holes): continue
+                m.box(x0 + (x1 - x0) * t, y - (.6 if r == 0 else 0), z0 + (z1 - z0) * t, L / n * 1.02, h / rows + (.6 if r == 0 else 0), .52 + .10 * g.random(), C(), yaw)
+    wall(-W / 2, -D / 2, W / 2, -D / 2, [(0, 2.7), (.3, 2.9), (.62, 2.5), (.8, 1.3), (1, .7)], ((.40, .56, -1, 2.0), (.12, .26, .9, 2.0))); wall(-W / 2, D / 2, W / 2, D / 2, [(0, 2.8), (.5, 2.2), (1, 1.4)]); wall(-W / 2, -D / 2, -W / 2, D / 2, [(0, 2.7), (.5, 4.3), (1, 2.8)], ((.40, .60, 1.0, 2.1),)); wall(W / 2, -D / 2, W / 2, D / 2, [(0, .7), (.6, 1.2), (1, 1.4)])
+    m.box(-.15, 2.0, -D / 2, 1.7, .22, .62, WOODD)
+    for k, (x, y, z, r) in enumerate(((-3.0, 2.8, -D / 2, .6), (-1.4, 2.8, -D / 2, .5), (2.2, 1.2, -D / 2, .7), (-W / 2, 3.9, .2, .5), (1.5, .3, .5, 1.1), (3.6, .7, 1.2, .6))): lump(m, (x, y, z), (r, r * .42, r * .7), 80 + k, (12, 8, 5)[far], MOSS, MOSSL, .3, topfrom=.2)
+    if far < 2:
+        for k in range(12): a = k * 2.4; x, y, z = -3.4 + (k * .67) % 7, (2.6, .4, 1.2)[k % 3], (-D / 2, .8, D / 2)[k % 3]; [cards(m, [(x, y, z), (x + math.cos(a + j) * .45, y + .5, z + math.sin(a + j) * .45), (x + math.cos(a + j) * .9, y + .25, z + math.sin(a + j) * .9)], [.08, .12, .02], hexed(mix(MOSS, MOSSL, (j % 3) / 3))) for j in range(6)]
+    return m
+
+
 def pretil(far, L=3.0):      # a low wall of river stones beside the road, three metres of it; along x
     m = M(27); g = np.random.default_rng(5); m.box(0, -.7, 0, L, .95, .42, '#5a5c52')
     for r in range(3):
         n = (6, 5, 6)[r]
-        for k in range(n if far < 2 else 3): w = L / (n if far < 2 else 3); lump(m, (-L / 2 + (k + .5 + (.25 if r == 1 else 0)) * w, .10 + r * .25, 0), (w * .56, .17, .30), 70 + r * 9 + k, (9, 6, 4)[far], hexed(mix('#6a6c61', '#8f9084', g.random())), MOSS if r == 2 and k % 2 else None, .12)
+        for k in range(n if far < 2 else 3): w = L / (n if far < 2 else 3); lump(m, (-L / 2 + (k + .5 + (.25 if r == 1 else 0)) * w, .10 + r * .25, 0), (w * .56, .17, .30), 70 + r * 9 + k, (9, 6, 4)[far], hexed(mix('#3d4037', '#606357', g.random())), MOSS if r == 2 and k % 2 else None, .12)
     return m
 
 
-KIT = {'dr_cruz': cruz, 'dr_cruzb': cruzb, 'dr_cruzc': cruzc, 'dr_gruta': gruta, 'dr_balcon': balcon, 'dr_bicis': bicis, 'dr_chatarra': chatarra, 'dr_pretil_wornrock': pretil, 'dr_bloque_wornrock': bloque, 'dr_bloqueb_wornrock': lambda f: bloque(f, 23)}
+KIT = {'dr_cruz': cruz, 'dr_cruzb': cruzb, 'dr_cruzc': cruzc, 'dr_gruta': gruta, 'dr_balcon': balcon, 'dr_bicis': bicis, 'dr_chatarra': chatarra, 'dr_pretil_wornrock': pretil, 'dr_ruina_wornrock': ruina, 'dr_bloque_wornrock': bloque, 'dr_bloqueb_wornrock': lambda f: bloque(f, 23)}
 
 if __name__ == '__main__':
     A = {}
