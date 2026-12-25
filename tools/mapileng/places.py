@@ -77,10 +77,11 @@ def apply(S, api):
     for m in range(9764, 10330, 14): it('co', m, -1, 4.35, y=round(way.ele(m) - .1, 2), rot=(m * 7) % 40 - 20)
     # ---- village lanes
     for q in layout.LANES:
-        P = layout.lane(*q)
-        for k, ((x0, z0), (x1, z1)) in enumerate(zip(P, P[1:])): items.append({'asset': 'loi', 'll': list(way.latlon((x0 + x1) / 2, (z0 + z1) / 2)), 'yaw': round(math.degrees(math.atan2(-(z1 - z0), x1 - x0)), 1), **({'y': round(way.ele(q[0]) + max(-.05, G.over(q[0], q[1] * (5.7 + 4 * k)) + .08), 2)} if k < 3 else {'up': .14}), 'foot': False})
+        P = layout.lane(*q); end_ = float(G.h(*P[4])[0]) + .12 - way.ele(q[0])      # (its first 16 m are one ramp from the road down or up to the land)
+        for k, ((x0, z0), (x1, z1)) in enumerate(zip(P, P[1:])): items.append({'asset': 'loi', 'll': list(way.latlon((x0 + x1) / 2, (z0 + z1) / 2)), 'yaw': round(math.degrees(math.atan2(-(z1 - z0), x1 - x0)), 1), **({'y': round(way.ele(q[0]) - .10 + end_ * (k + .5) / 4, 2), 'lean': round(end_ / 16, 3)} if k < 4 else {'up': .14}), 'foot': False})
     # ---- the first thing seen of each town: a climber in flower over the blind end walls
     it('leo', 20439.6, -1, 15.2, face='along', rot=180, foot=False); it('leo', 20439.6, 1, 15.2, face='along', rot=180, foot=False)
+    for k, (m, sd, l) in enumerate(((20508, 1, 15.2), (20668, 1, 15.2), (20778, 1, 15.2), (20584, -1, 15.2), (20708, -1, 15.2), (20870, -1, 15.2), (346, 1, 13.2), (203, -1, 13.2), (477, 1, 13.2), (566, -1, 13.2))): it('leo', m - .2, sd, l, face='along', rot=180, foot=False, scale=(.92, .8, 1.0)[k % 3])
     # ---- tea over the gorge
     for m, sd in layout.TEA:
         it('dai', m, sd, 4.9, face='away', foot=False, y=round(way.ele(m) - .05, 2)); it('ngoi', m + 1.5, sd, 8.2, y=round(way.ele(m), 2)); [it(CAST[(k * 3 + int(m)) % 10], m - 3.6 + 1.9 * k, sd, 9.2, face='away', y=round(way.ele(m), 2), rot=15 * k - 20) for k in range(4)]
@@ -115,7 +116,7 @@ def apply(S, api):
         if q['asset'][:2] == 'le' and 'y' in q: q['lean'] = round((1 if q['side'] == 'right' else -1) * (way.ele(min(END, m + 6)) - way.ele(max(0, m - 6))) / (min(END, m + 6) - max(0, m - 6)), 4)
         elif 'y' not in q and 'up' not in q and 3.6 < lat < (15.6 if 294 < m < 346 and q['side'] == 'right' else 6.9 if m < 716 else 10.4) and q['asset'][:3] not in ('pho', 'ong', 'cho', 'nha', 'coc', 'tuo'): q['y'] = round(way.ele(m) + (.15 if lat < 6.95 else .18), 2)
     S['roadKit'] = {'kit': 'models/mapileng/street.json', 'items': items, 'lie': {'tuong': 4, 'tuong2': 4, 'le0': 4, 'le1': 4, 'le2': 4, 'loi': 4}, 'bare': [[m, sd * (lat + 1), 6.5] for a, m, sd, lat, _, _ in layout.HOUSES if 760 < m < 20380 and lat < 20] + [[m, sd * l, r] for m in range(0, 724, 4) for sd in (-1, 1) for l, r in ((4.6, 3.2), (9, 4.5))] + [[m, sd * l, r] for m in range(20436, int(END), 4) for sd in (-1, 1) for l, r in ((4.8, 3.2), (10, 5.5))]}
-    S['place'] = [q for q in S['place'] if q['asset'] == 'vk_moc']; put = api['at']; S['place'] += put('vk_xemay5', (150, 'left', 6.4), (640, 'right', 6.4), (20720, 'left', 7), (21040, 'right', 7), (11346, 'right', 9), (12312, 'right', 8.6), (13578, 'right', 9), (14092, 'right', 9), clear=1)
+    S['place'] = [q for q in S['place'] if q['asset'] == 'vk_moc']; put = api['at']; S['place'] += put('vk_xemay5', (150, 'left', 6.4), (640, 'right', 6.4), (20720, 'left', 7), (21040, 'right', 7), (11346, 'right', 9), (12312, 'right', 8.6), (13578, 'right', 9), (14084, 'right', 8), clear=1)
     S['company'] = 4
     # the map's own houses: out where the street, the seats and the fields are, and the great white blocks everywhere
     S['places']['none'] = none(); S['homes']['villages'] = []; S['homes']['fields'] = []; S['homes']['map'] = True
