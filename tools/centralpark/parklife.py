@@ -5,23 +5,31 @@ from . import sights
 def apply(S, api):
     W, pad, pinned, shift, lanes, R = (api[k] for k in ('W', 'pad', 'pinned', 'shift', 'lanes', 'R')); P = S['place']; V = S['viewLanes']; head = lambda m, lat: W.head(m) + (90 if lat < 0 else -90)
     put = lambda a, m, lat, turn=0, **o: P.append(pinned(a, *W.at(m, lat), head(m, lat) + turn, **{'clearM': 6, **o}))
+    # small things stand on the flattest ground near their place: (metre, m from the drive), looked for up to 14 m along and 5 m out
+    from polish.banks import Banks
+    B = Banks('centralpark')
+    def flat(m, lat, r=2.4):
+        sd = 1 if lat > 0 else -1; g = lambda a, b: W.ele(a) + float(B.off(a, b)); best = None
+        for dm in range(-14, 15, 2):
+            for dl in (0, 1, 2, 3, 4, 5):
+                a, b = m + dm, lat + sd * dl; h = [g(a + u, b + v) for u in (-r, 0, r) for v in (-r, 0, r)]; c = max(h) - min(h) + abs(dm) * .012 + dl * .03
+                if best is None or c < best[0]: best = (c, a, b)
+        return best[1:]
     # the Reservoir: the gate house on its wall over the water, and the great jet playing far out, seen along the whole shore
     put('cq_gatehouse', 3516, -47, 14, yAbs=30.0, scale=1.25, clearM=16); V += lanes(*W.at(3516, -47), (3330, 3365, 3400, 3440, 3480), 13)
     m, lat = 3650, -112; S['jets'] = [{'lat': W.at(m, lat)[0], 'lon': W.at(m, lat)[1], 'waterM': 29.4, 'highM': 31, 'ring': 8, 'ringM': 10, 'ringHighM': 8, 'drops': 6000, 'reachM': 1300}]
     # tennis at the head of the Reservoir
     m, lat = 4040, -40; S['sites'].append(pad('view', *W.at(m, lat - 6), 70, 70, angle=round(W.head(m) % 180, 1), levelM=30.3)); put('cq_tennis', m, lat, yAbs=30.35, clearM=44, boxM=[62, 62]); V += lanes(*W.at(m, lat), (3960, 3985, 4010, 4040, 4070), 15)
     # tables in the grass, and the board beside a ball game
-    for i, (m, lat, t) in enumerate(((4128, -15, 30), (4146, -21, -50), (4168, -15, 80), (4244, 15.5, 60), (4400, 15.5, 20), (4415, 21, -40), (4452, -15, 20), (4468, -20, 100), (4486, -14.5, 60), (4622, -15, 70), (4636, -21, 0), (4672, -14.5, 10), (4694, 15.5, 50), (4776, 16, -20), (6872, -16, 60), (6850, -22, 0), (2212, 17, 40), (8772, 15.5, 30), (9356, -16, 30))): put('cq_picnic' + 'ab'[i % 2], m, lat, t, clearM=5, y=.02, scale=1.25)
+    for i, (m, lat, t) in enumerate(((4128, -15, 30), (4146, -21, -50), (4168, -15, 80), (4244, 15.5, 60), (4400, 15.5, 20), (4415, 21, -40), (4452, -15, 20), (4468, -20, 100), (4486, -14.5, 60), (4622, -15, 70), (4636, -21, 0), (4672, -14.5, 10), (4694, 15.5, 50), (4776, 16, -20), (6872, -16, 60), (6850, -22, 0), (2212, 17, 40), (8772, 15.5, 30), (9356, -16, 30))): put('cq_picnic' + 'ab'[i % 2], *flat(m, lat), t, clearM=5, y=.02, scale=1.25)
     for m, h in S.pop('_h').items(): put('cq_scoreboard', m + 44, -62, 26, clearM=6, yAbs=h)
     # the pianist, on the grass by the boathouse, a ring of people round him
     put('cq_piano', 2097, -13.2, 6, clearM=9, y=.03, scale=1.35)
     # a jazz band by the Mall, snack carts where people stop, painters before the waters  [third round]
-    put('cq_band', 1716, 14.5, -14, clearM=9, y=.02, scale=1.3); V += lanes(*W.at(1716, 14.5), (1640, 1660, 1680, 1700), 9, start=11, step=6)
-    for a, m, lat, t in (('cq_carta', 1262, 13.4, -22), ('cq_cartb', 3240, -13.6, 20), ('cq_cartb', 6466, 13.6, -20), ('cq_carta', 7236, 13.6, -20), ('cq_cartb', 8690, -13.8, 20)): put(a, m, lat, t, clearM=6, y=.0, scale=1.25)
-    for m, lat, t in ((5372, 15, 150), (6618, 14.5, 160), (7850, -13.5, 170), (9330, -14, 170)): put('cq_easel', m, lat, t, clearM=4, scale=1.25)
-    # on a slope, level ground under what stands there
-    from polish.banks import Banks
-    B = Banks('centralpark'); S['sites'] += [pad('view', *W.at(m, lat), w, w, angle=round((W.head(m) + 90) % 180, 1), levelM=round(W.ele(m) + B.off(m, lat), 2)) for m, lat, w in ((1716, 14.5, 9), (2212, 17, 6), (4146, -21, 6), (4168, -15, 6), (4400, 15.5, 6), (4415, 21, 6), (5372, 15, 4), (6466, 13.6, 6), (6618, 14.5, 4), (9330, -14, 4))]
+    put('cq_band', *flat(1716, 14.5, 3.8), -14, clearM=9, y=.02, scale=1.3); V += lanes(*W.at(1716, 14.5), (1640, 1660, 1680, 1700), 9, start=11, step=6)
+    for a, m, lat, t in (('cq_carta', 1262, 13.4, -22), ('cq_cartb', 3240, -13.6, 20), ('cq_cartb', 6466, 13.6, -20), ('cq_carta', 7236, 13.6, -20), ('cq_cartb', 8690, -13.8, 20)): put(a, *flat(m, lat), t, clearM=6, y=.0, scale=1.25)
+    for m, lat, t in ((5372, 15, 150), (6618, 14.5, 160), (7850, -13.5, 170), (9330, -14, 170)): put('cq_easel', *flat(m, lat, 1.2), t, clearM=4, scale=1.25)
+    V += [{'lat': a, 'lon': o, 'widthM': 13} for m in (6596, 6610, 6624, 6638, 6652) for r in (15, 26) for a, o in [W.at(m, r)]]      # (no wild willow before the Pool)
     # rowers on the Lake
     S['afloat'] = [{'asset': 'cq_sail' + ('', 'b', 'c')[i % 3], 'kind': 'boat', 'lat': q[0], 'lon': q[1], 'y': y, 'headDeg': h, 'scale': 1.0, 'phase': round(i * .37 % 1, 2), 'heaveM': .02, 'pitchDeg': 1, 'rollDeg': 5, 'everyS': 3.8, 'goM': 3.2} for i, (q, h, y) in enumerate(S.pop('_boats'))] + [{'asset': 'cq_rowboat' + 'abc'[i % 3], 'kind': 'boat', 'lat': W.at(m, lat)[0], 'lon': W.at(m, lat)[1], 'y': sights.LAKE + .06, 'headDeg': h, 'scale': 1.5, 'phase': round(i * .29 % 1, 2), 'heaveM': .03, 'pitchDeg': .8, 'rollDeg': 1.6, 'everyS': 4.6, 'goM': 15}
                    for i, (m, lat, h) in enumerate(((9128, -46, 200), (9170, -38, 150), (9185, -74, 60), (9215, -40, 215), (9240, -96, 120), (9150, -118, 20), (9330, -62, 250)))]
