@@ -4149,7 +4149,6 @@ One damp road surface with about 200 junctions, PPG Place as mirrored glass, the
 - [x] Shared engine: distance to the road line for trees and poles, heights kept for things at sea, homes by their front door, rock, wet roads, own weather on five routes, Uyuni's gold and mirror
 - [ ] Still open: famous sights, repeated faults, the weakest routes (Project doc route-audit-fixes-2026-12-23)
 
-<<<<<<< ours
 ## v1.108.0 — Big Sur: the Pittsburgh treatment (branch `treat-bigsur-test`, PR #346, 24-25 Dec)
 
 An afternoon out along brown cliffs, a sunset and dusk home. Review agent 20/30 before its fixes, self-scored 27/30 after them (from still pictures). The scene, kept by hand until now, is made by `tools/bigsur_scenes.py` and `tools/bigsur/`; distance, climbs and segments are not changed.
@@ -4161,11 +4160,10 @@ An afternoon out along brown cliffs, a sunset and dusk home. Review agent 20/30 
 - The Garrapata bridge achievement stands at the real bridge now (km 9.9, was km 7.7).
 - Cost at 15 places on High: worst 262 draws, 2.5 M triangles with shadows; 1.5 MB of new models, zipped.
 - Left: km 1-2.5 the plainest part; no sunset in rain; a real phone, frame rate and motion not checked.
-=======
+
 ## v1.107.1 — Central Park gets its light back (branch `fix-centralpark-light`, PR #355, 25 Dec)
 
 - The last merge of v1.104.0 left Central Park's old one-line entry in `js/engine/routes.js` beside the new one. The later one counted, so the golden light, the fall trees and the lawns' look were gone. Removed; a test now fails if a route stands in that list twice.
->>>>>>> theirs
 
 ## v1.107.0 — Tizi n'Tichka: the Pittsburgh treatment (branch `treat-tichka-test`, PR #352, 25 Dec)
 
