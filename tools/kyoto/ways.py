@@ -1,6 +1,7 @@
 """The walls of the canals and rivers and the four bridges, laid along the road as models of their own, about 100 m each. A piece keeps the compass: x east, z south, y the height over the sea; PIECES says where each stands. (method: tools/venice/ways.py)"""
 import math
 import numpy as np
+from shapely.geometry import Point
 from .forms import V, tint, rgb
 from . import land, plan
 from .plan import at, find, height, off, river, way
@@ -79,7 +80,7 @@ def build():
     for s in (-1, 1): p = [np.array(land._b) + u * d + n * s * 5.1 for d in np.arange(0, 131, 10)]; keep = [q for q in p]; wall(keep, [max(T(b), 51.75)] * len(keep), plan.W_SHIRA - 1.2, -s)
     # the cherry canal
     a, b = land.PATH0 - 4, plan.PATH[1] - 10; ms = seg(a, b); wall([off(m, -6.3) for m in ms], [T(m) for m in ms], plan.W_PATH - 1.2, 1); wall([off(m, -16.5) for m in ms], [T(m) for m in ms], plan.W_PATH - 1.2, -1); p0, q0 = np.array(land._p), np.array(land._q); n = np.array((-q0[1], q0[0]))
-    for s in (-1, 1): p = [p0 + q0 * d + n * s * 5.1 for d in np.arange(0, 91, 10)]; wall(p, [59.85] * len(p), plan.W_PATH - 1.2, -s)
+    for s in (-1, 1): p = [p0 + q0 * d + n * s * 5.1 for d in np.arange(0, 91, 5)]; far_ = [q for q in p if land.ROAD.distance(Point(*q)) > 5.0]; k = next((i for i, (u_, v_) in enumerate(zip(far_, far_[1:]), 1) if np.hypot(*(v_ - u_)) > 5.5), len(far_)); [wall(g, [59.85] * len(g), plan.W_PATH - 1.2, -s) for g in (far_[:k], far_[k:]) if len(g) > 1]
     e = [off(a, -17), off(a, -5.9)]; wall(e, [T(a)] * 2, plan.W_PATH - 1.2, 1)
     # the Kamo beside its bank road, and the wall on the far shore by the bridge
     ms = seg(plan.BANK[0] - 14, plan.BANK[1] + 4); wall([off(m, 6.2) for m in ms], [T(m) for m in ms], plan.W_KAMO - 1.6, -1, batter=.16)

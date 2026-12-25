@@ -62,13 +62,13 @@ QUAY = (END_U(-405, 14), END_U(-26, 13)); TOGE = END_U(0, -84); FARB = (END_U(-2
 FIN = END - 74      # the line
 
 # ---- the road's height: [metre, height]; the waters' levels
-W_KAMO, W_KIN, W_POND, W_OI, W_SHIRA, W_PATH = 41.6, 90.1, 60.4, 45.2, 49.3, 57.2
+W_KAMO, W_KIN, W_POND, W_OI, W_SHIRA, W_PATH = 41.6, 90.1, 60.4, 45.0, 49.3, 57.2
 _H = [(0, 40), (90, 40.3), (320, 48), (520, 56), (610, 57), (830, 50), (1080, 44.8), (1300, 44), (HALL[1], 44.4), (LANE[0] - 60, 45.4), (LANE[0], 46.2), (BENDP, 61), (BENDP + 100, 61.4), (GION[1], 52), (SHIRA[0] + 10, 51.4), (SHIRA[1], 51.6), (HEIAN[0], 51.8), (HEIAN[1], 52.4), (PATH[0], 57.6), (PATH[0] + 60, 59.2), (PATH[1], 59.6), (NIGHT[0], 58.6), (NIGHT[1], 47.8), (BANK[0], 46.6), (BANK[1], 46.2), (KAMO - 60, 46.6), (KAMO, 48.4), (KAMO + 70, 46.8), (PALACE[0], 46.8), (PALACE[1], 48.6),
       (WEAVE[0], 48.9), (WEAVE[1], 54), (TEA[0], 58), (find(-1230, 5870), 71), (find(-1500, 6110), 87), (TEA[1], 92.6), (KIN0, 93.2), (KINB, 92.2), (KIN1, 92.0), (CEDAR[0], 95), (CEDAR[1], 98), (NINNA, 92), (CHERRY[1], 82), (find(-3300, 5260), 63.6), (POND[0], 62.2), (POND[1], 62.0), (FARMS[0], 62.4), (FARMS[1], 60), (BAMBOO[0], 60.6), (find(-4060, 4680), 69.5), (BAMBOO[1], 67.5), (END_U(-452, 118), 52.8), (QUAY[0], 48.2), (QUAY[1] - 20, 48.0), (TOGE - 78, 48.2), (TOGE, 50.6), (TOGE + 78, 48.4), (FARB[0], 48.2), (FARB[1] - 40, 48.6), (END_U(-392, -204), 51.6), (LAST[0], 53.8), (LAST[0] + 80, 55.0), (END + 1, 55.4)]
 _f = PchipInterpolator(*zip(*sorted(_H))); _hs = np.arange(-100, END + 101, 2.0); _hv = _f(np.clip(_hs, 0, END)); _w = np.hanning(33)[1:-1]; _hv = np.convolve(np.pad(_hv, 15, mode='edge'), _w / _w.sum(), 'valid')
 def height(m): return float(np.interp(m, _hs, _hv))
 # ---- the bridges
-BR = [dict(name='Kamo-Ōhashi', kind='stone', m=round(KAMO, 1), half=46), dict(name='Togetsukyō', kind='timber', m=round(TOGE, 1), half=80)]
+BR = [dict(name='Kamo-Ōhashi', kind='stone', m=round(KAMO - 2, 1), half=54), dict(name='Togetsukyō', kind='timber', m=round(TOGE - 2, 1), half=85)]
 
 
 def write():

@@ -1,6 +1,7 @@
 """What stands before the houses, on the water, in the gardens: lamps, lanterns, stalls, willows, decks, silk, bamboo, farms, boats, and the small finds. plan.py's metres."""
 import math, random
 import numpy as np
+from shapely.geometry import Point
 from shapely.geometry import LineString, Point
 from . import land, plan
 from .plan import END, BR, at, find, height, off, river, way
@@ -10,12 +11,12 @@ unit = lambda v: np.array(v, float) / np.hypot(*v)
 
 def stand(api):
     from . import city; put, beside, G, edge, TOP, ground, perp = city.put, city.beside, city.G, city.edge, city.TOP, city.ground, (lambda v: np.array((v[1], -v[0]))); R = random.Random(1200); spots = api.setdefault('spots', []); SKEW = lambda k: R.uniform(-k, k)
-    def lamp(m, d, a='la_post', **o): beside(a, m, d, 'road', **o)
+    def lamp(m, d, a='la_post', **o): beside(a, m, d, 'along' if a == 'la_post' else 'road', **o)
     def spot(p, r, k, col='#ffc890'): spots.append((p, r, k, col))
     def line(a, b, step, lat, kind, both=True, stagger=True, **o):
         for sd in ((-1, 1) if both is True else (both,)):
-            for m in np.arange(a + (step / 2 if stagger and sd > 0 else 0), b, step): beside(kind, m, sd * (lat(m, sd) if callable(lat) else lat), 'road', **o)
-    kerb = lambda m, sd: city.road.half(m)[0] + .45
+            for m in np.arange(a + (step / 2 if stagger and sd > 0 else 0), b, step): beside(kind, m, sd * (lat(m, sd) if callable(lat) else lat), 'along' if kind == 'la_post' else 'road', **o)
+    kerb = lambda m, sd: city.road.half(m)[0] + .62
     # ---- 0  the shrine's forecourt: foxes, stone lanterns, stalls along the houses
     for sd in (-1, 1):
         beside('in_fox', 66, sd * 6.3, 'back', scale=1.35); beside('in_fox', 26, sd * 6.6, 'back', scale=1.2); [beside('la_stone', m, sd * 7.0, 'road', scale=1.25) for m in (14, 34, 52, 78)]; beside('la_rack', 73, sd * 11.2, 'back')
@@ -52,7 +53,7 @@ def stand(api):
     beside('st_cat', 2476, 4.75, 'road', dy=1.42); beside('st_ricksha', BENDP + 34, 5.2, 'along')
     # ---- Gion: red lanterns are the houses' own; willows and low lamps at the canal
     line(GION[0] - 20, GION[1] - 8, 24, kerb, 'la_post')
-    for i, m in enumerate(np.arange(SHIRA[0] + 4, SHIRA[1] - 26, 23)): beside('gi_willow', m, -5.45, 'road', turn=40 * i, scale=.95); beside('la_andon', m + 7, -5.3, 'road'); beside('la_andon', m + 15, -5.3, 'road')
+    for i, m in enumerate(np.arange(SHIRA[0] + 4, SHIRA[1] - 26, 23)): beside('gi_willow', m, -6.3, 'road', turn=40 * i, scale=.9); beside('la_andon', m + 7, -5.3, 'road'); beside('la_andon', m + 15, -5.3, 'road')
     for m in (3440, 3560, 3650): put('ca_bridge', off(m, -5.9), perp(way(m)), TOP(m) - .02)
     beside('st_ricksha', 3486, 5.0, 'along'); beside('ka_heron', 3532, -11.4, 'along', y=plan.W_SHIRA - .12, scale=1.25)
     # ---- the great torii: stone lanterns in two rows, stalls behind them, braziers before the gate
@@ -61,7 +62,7 @@ def stand(api):
     for m in np.arange(HEIAN[0] + 8, HEIAN[1] - 34, 5.02): [beside('ky_wall', m, sd * 21.6, 'road') for sd in (-1, 1)]
     c, u = city.SHRINE, city.AV; n = perp(u)
     for s in (-1, 1): [put('pa_brazier', c - u * e + n * s * 13, -u, height(HEIAN[1]) + .1, scale=1.5) for e in (17, 34)]; [spot(c - u * 20 + n * s * e, 24, .8, '#ffb070') for e in (10, 28)]
-    spot(np.array(at(TORII)), 26, .5, '#ffc090'); [put('la_stone', c - u * e + n * s * 9, n * -s, height(HEIAN[1]) + .05, scale=1.8) for e in (24, 36, 48, 60) for s in (-1, 1)]; [spot(c - u * e + n * s * 9, 18, .6) for e in (32, 54) for s in (-1, 1)]
+    spot(np.array(at(TORII)), 26, .5, '#ffc090'); [put('la_stone', c - u * e + n * s * 9, n * -s, height(HEIAN[1]) + .05, scale=1.8) for e in (24, 36, 48, 60) for s in (-1, 1) if city.ROAD.distance(Point(*(c - u * e + n * s * 9))) > 6]; [spot(c - u * e + n * s * 9, 18, .6) for e in (32, 54) for s in (-1, 1)]
     # ---- the cherry canal: lamps between the trees, small bridges, a boat of petals
     line(land.PATH0 + 8, PATH[1] - 6, 21, 5.25, 'la_andon', -1); line(land.PATH0 + 14, PATH[1] - 6, 27, 4.7, 'la_post', 1)
     for m in np.arange(land.PATH0 + 70, PATH[1] - 60, 118): put('ca_bridge', off(m, -5.9), perp(way(m)), TOP(m) - .02)
@@ -151,7 +152,8 @@ def stand(api):
     lane(B + 16, QUAY[0] - 62, 23, 21); line(QUAY[0] - 30, QUAY[1] - 6, 22, kerb, 'la_post', -1)
     for i, m in enumerate(np.arange(QUAY[0] + 6, QUAY[1] - 14, 12.5)): i % 4 == 3 or beside('bo_yakata', m, 13.4 + (i % 2) * 1.2, 'along' if i % 3 else 'back', y=plan.W_OI - .1, turn=SKEW(4))
     b = next(q for q in BR if q['kind'] == 'timber')
-    for e in np.arange(-b['half'] + 5, b['half'], 10.4): [beside('br_lamp', b['m'] + e, sd * 4.72, 'road', y=height(b['m'] + e) + .3) for sd in (-1, 1)]
+    for e in np.arange(-b['half'] + 9, b['half'] - 7, 10.4): [beside('br_lamp', b['m'] + e, sd * 4.72, 'road', y=height(b['m'] + e) + .3) for sd in (-1, 1)]
+    for m in np.arange(FARB[1] + 6, LAST[0] + 16, 17): beside('la_andon', m, -5.0, 'road'); beside('la_stone', m + 8, 5.4, 'road', scale=1.4); spot(off(m, 11), 15, .7, '#ffc0b0')
     for m in np.arange(FARB[0] + 2, FARB[1], 21): beside('la_andon', m, 5.1, 'road'); beside('la_stone', m + 10, -5.4, 'road', scale=1.4)
     # ---- the last straight: the festival's towers at the line, walls of lanterns, stalls under the trees, and past the end a court that looks over the river
     put('fi_towers', at(FIN), -way(FIN), height(FIN) + .1)

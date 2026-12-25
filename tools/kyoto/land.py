@@ -35,7 +35,7 @@ WATERS = [('Kamo', KAMO, plan.W_KAMO), ('Shirakawa', SHIRA, plan.W_SHIRA), ('Sos
 WET = unary_union([w[1] for w in WATERS])
 _c = lambda geom, half: geom.intersection(ROAD.buffer(half)).centroid      # where a canal goes under the road
 CROSS = {'shira': find(*_c(SHIRA, .5).coords[0], plan.SHIRA[1] - 5, plan.HEIAN[0]), 'path': find(*_c(PATH, .5).coords[0], plan.PATH[1] - 20, plan.NIGHT[0])}
-plan.BR += [dict(name='Tatsumi-bashi', kind='slab', m=round(CROSS['shira'], 1), half=8.5), dict(name='Sakura-bashi', kind='slab', m=round(CROSS['path'], 1), half=8.5)]; plan.BR.sort(key=lambda b: b['m'])
+plan.BR += [dict(name='Tatsumi-bashi', kind='slab', m=round(CROSS['shira'], 1), half=13.5), dict(name='Sakura-bashi', kind='slab', m=round(CROSS['path'], 1), half=13.5)]; plan.BR.sort(key=lambda b: b['m'])
 # ---- the hills [x, y, radius along x, along y, height, how pointed]; none on the road (ground.py keeps them off)
 HILLS = [(640, 520, 540, 900, 170, 1.2), (1050, 1500, 640, 1100, 150, 1.1), (1500, 2700, 700, 1300, 170, 1.1), (1950, 4300, 760, 1500, 215, 1.1), (1980, 5900, 900, 1300, 260, 1.1), (1500, 7600, 1500, 1200, 280, 1.1),      # the eastern hills
          (-2230, 6890, 640, 420, 330, 1.15), (-1700, 7300, 900, 640, 210, 1.1), (-2900, 6780, 620, 480, 175, 1.1), (-3600, 7300, 1100, 900, 300, 1.1), (-200, 8200, 2000, 1000, 260, 1.1),      # the northern hills, one behind the golden pavilion

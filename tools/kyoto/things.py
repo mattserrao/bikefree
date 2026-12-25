@@ -79,8 +79,8 @@ def pots(far):      # azaleas and a small maple before a wall
 def willow(far):      # a willow in its first green, its strands hanging to the water
     m = V(426); R = R3(426); m.rod((0, -.5, 0), (.25, 2.6, 0), .26, .19, 8 if not far else 5, '#4f4334'); L = []
     for i in range(7): a = i * .9; e = np.array((.25 + 1.5 * math.cos(a), 4.6 + .5 * math.sin(i * 2.1), 1.5 * math.sin(a))); m.rod((.25, 2.5, 0), e, .12, .05, 5 if not far else 3, '#4f4334'); L.append(e)
-    for i in range(150 if not far else 46):
-        e = L[i % 7] + np.array((R.uniform(-1.0, 1.0), R.uniform(-.2, .9), R.uniform(-1.0, 1.0))); a = math.atan2(e[2], e[0] - .25) + R.uniform(-.5, .5); o = np.array((math.cos(a), 0, math.sin(a))); H = R.uniform(2.0, 4.6); H = min(H, e[1] - .5); w = np.array((-o[2], 0, o[0])) * (.075 if not far else .2); c = tint(['#8fa84a', '#7d9a40', '#a3b85c'][R.integers(3)], R.uniform(.75, 1.1)); k = 4 if not far else 2; P = [e + o * (.55 * math.sin(t * 1.6)) + np.array((0, .15 * (1 - (2 * t - .3) ** 2) - H * t ** 1.25, 0)) for t in np.linspace(0, 1, k + 1)]
+    for i in range(230 if not far else 60):
+        e = L[i % 7] + np.array((R.uniform(-1.0, 1.0), R.uniform(-.2, .9), R.uniform(-1.0, 1.0))); a = math.atan2(e[2], e[0] - .25) + R.uniform(-.5, .5); o = np.array((math.cos(a), 0, math.sin(a))); H = R.uniform(2.0, 4.6); H = min(H, e[1] - .5); w = np.array((-o[2], 0, o[0])) * (.052 if not far else .2); c = tint(['#7f9446', '#6d853c', '#93a758'][R.integers(3)], R.uniform(.75, 1.1)); k = 4 if not far else 2; P = [e + o * (.55 * math.sin(t * 1.6)) + np.array((0, .15 * (1 - (2 * t - .3) ** 2) - H * t ** 1.25, 0)) for t in np.linspace(0, 1, k + 1)]
         for p, q in zip(P, P[1:]): m.quad(p - w, p + w, q + w, q - w, c, .06, both=True)
     return m
 
