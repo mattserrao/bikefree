@@ -19,9 +19,9 @@ def apply(S, api):
             c = 'abecd'[(i * 3 + k) % 5]; P.append(put(rock(c), round(m, 1), 'right', round(max(r, 9.6 + (c == 'c') * 1.6), 1), rot=R.randrange(360), y=-.35, scale=round(R.uniform(.7, 1.05) if c == 'c' else R.uniform(.85, 1.3), 2), keep=True, overRoad=True, clearM=2))
     last = 0
     for m in range(1500, 24000, 20):      # crags: where the inland bank is steep
-        gap = 230 if 13000 < m < 20400 else 420
-        if m - last < gap or on_bridge(m, 30) or not (3.2 < rel(m, 'left', 13) < 13) or W.bend(m, 20) > 34 or any(a - 34 < m < b + 34 for a, b, sd, *_ in api['BENCHES'] if sd < 0): continue
-        c = 'abc'[(m // 20) % 3]; P.append(put(f'bs_crag_wornrock{c}', m, 'left', {'a': 12.4, 'b': 11.0, 'c': 15.0}[c], y=-.8, scale=round(R.uniform(.8, 1.05), 2), rot=R.randint(-8, 8), keep=True, clearM=8)); last = m
+        gap = 230 if 13000 < m < 20400 else 290
+        if m - last < gap or on_bridge(m, 30) or not (2.6 < rel(m, 'left', 13) < 13) or W.bend(m, 20) > 34 or any(a - 34 < m < b + 34 for a, b, sd, *_ in api['BENCHES'] if sd < 0): continue
+        c = 'abab'[(m // 20) % 4] if m < 13000 else 'abc'[(m // 20) % 3]; P.append(put(f'bs_crag_wornrock{c}', m, 'left', {'a': 12.4, 'b': 11.0, 'c': 15.0}[c], y=-.8, scale=round(R.uniform(.8, 1.05), 2), rot=R.randint(-8, 8), keep=True, clearM=8)); last = m
         [P.append(put(rock('bd'[k]), m + e * (13 + 4 * k), 'left', 8.2 + k, rot=R.randrange(360), y=-.25, scale=round(R.uniform(.6, .9), 2), keep=True, clearM=1.5)) for k, e in enumerate((-1, 1))]
     # ---- the surf: skerries off the points, white water on them
     B = []; n = 0
@@ -57,6 +57,6 @@ def apply(S, api):
     # ---- afloat: trollers, otters in the coves' kelp, sea lions on their rock
     boat = lambda m, r, hd, k=1.25, **o: {'asset': 'bs_boat', 'kind': 'boat', 'atM': m, 'right': r, 'headDeg': hd, 'heaveM': .45, 'pitchDeg': 4, 'rollDeg': 6, 'everyS': 5.6, 'phase': (m * .013) % 1, 'scale': k, **o}
     raft = lambda m, r, k=2.4: {'asset': 'bs_otters', 'kind': 'boat', 'atM': m, 'right': r, 'headDeg': (m * 5) % 360, 'heaveM': .28, 'pitchDeg': 3, 'rollDeg': 3, 'everyS': 6.4, 'phase': (m * .017) % 1, 'scale': k}
-    S['afloat'] = [boat(420, 420, 200), boat(2650, 390, 330), boat(5000, 340, 20), boat(8400, 420, 160), boat(9700, 460, 300), boat(12300, 360, 10), boat(15200, 330, 210), boat(18700, 460, 340), boat(20200, 420, 190)] + [raft(m, sea(m) + d) for m, d in ((3660, 14), (4330, 12), (7930, 9), (7960, 17), (7900, 20), (10600, 26), (12930, 14))]
-    P.append(put('bs_sealions_wornrock', 10545, 'right', sea(10545) + 9, yAbs=.35, rot=20, scale=1.9, keep=True, overRoad=True, clearM=0))
+    S['afloat'] = [boat(420, 420, 200), boat(2650, 390, 330), boat(5000, 340, 20), boat(8400, 420, 160), boat(9700, 460, 300), boat(12300, 360, 10), boat(15200, 330, 210), boat(18700, 460, 340), boat(20200, 420, 190)] + [raft(m, sea(m) + d) for m, d in ((3660, 14), (6800, 14), (6815, 22), (4330, 12), (7930, 9), (7960, 17), (7900, 20), (10600, 26), (12930, 14))]
+    P.append(put('bs_sealions_wornrock', 10545, 'right', sea(10545) + 27, yAbs=.2, rot=20, scale=2.3, keep=True, overRoad=True, clearM=0))
     S['placeReachM'].update({'bs_viewwall': 420, 'bs_iceplant': 260, 'bs_iceplantb': 260, 'bs_poppies': 210, 'bs_lupine': 210, 'bs_calla': 170, 'bs_light': 14000, **{rock(c): 620 for c in 'abcde'}, **{f'bs_crag_wornrock{c}': 1500 for c in 'abc'}, **{f'bs_skerry_wornrock{c}': 2600 for c in 'ab'}, 'bs_sealions_wornrock': 900})
