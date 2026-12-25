@@ -1,4 +1,5 @@
 // Painted land in the engine's ground (scene "landPaint", js/world/toolbox/materials/land-paint.js): loose cinder in the picture's colours, coarser close by, and young lava: black, broken, with pits between its blocks.
+// scene landPaint.dry: true — dust and earth that never shine, not even towards a low sun [hellsgate treatment].
 // under: { more: ['aa'] } sets the lava's own blocks on it (land-kinds.js MORE). A route without paint has the ground's shader as before, to the letter. [haleakala treatment, 24 Dec 2026]
 import { block } from './talus.js';
 import { rng, ss } from './plants.js';
@@ -18,8 +19,8 @@ const LATE = /* glsl */`
           s = mixS(s, a, lk); n = normalize(mix(n, bend(nW, a.n), lk)); bfRock = max(bfRock, lk * .8); rock *= 1. - lk; } } }`;
 /** [jokulsarlon treatment] landPaint "nearM": how near the road's middle the paint begins (4.7): with it the shoulder wears the paint too, so no strip of turf runs along a road over black sand. */
 const VERGE = /* glsl */` { vec2 pq = (p + (nz.rg - .5) * 24. - uPaintO.xy) * uPaintO.zw; if (pq.x > 0. && pq.y > 0. && pq.x < 1. && pq.y < 1.) { float k = smoothstep(.10, .45, texture2D(uPaintM, pq).r + (nz.b - .5) * .4) * smoothstep(3.55, 4.4, e + (nz.g - .5) * 1.1); Surf q = tint(flatS(p, .9, 3.), 3., texture2D(uPaintC, pq).rgb * .66 * (.84 + .32 * nz.g), .15); g = mixS(g, q, k * (1. - vL.w)); } }`;
-export const paintGround = (U) => (U.uPaintC ? U._paint?.value.nearM ? { ...PAINTED, key: `-paint${U._paint.value.nearM}`, late: LATE.replace('smoothstep(4.7, 6.8,', `smoothstep(${U._paint.value.nearM.toFixed(2)}, ${(U._paint.value.nearM + 1.2).toFixed(2)},`), roadPars: 'uniform sampler2D uPaintC, uPaintM; uniform vec4 uPaintO;', verge: VERGE } : PAINTED : { key: '', pars: '', late: '', wet: '' });
-const PAINTED = { key: '-paint', pars: PARS, late: LATE, wet: ' bfGloss *= mix(1., .22, uLook.y); s.r = mix(s.r, .9, uLook.y * .7);' };
+export const paintGround = (U) => (U.uPaintC ? U._paint?.value.nearM ? { ...painted(U), key: `${painted(U).key}${U._paint.value.nearM}`, late: painted(U).late.replace('smoothstep(4.7, 6.8,', `smoothstep(${U._paint.value.nearM.toFixed(2)}, ${(U._paint.value.nearM + 1.2).toFixed(2)},`), roadPars: 'uniform sampler2D uPaintC, uPaintM; uniform vec4 uPaintO;', verge: VERGE } : painted(U) : { key: '', pars: '', late: '', wet: '' });
+const painted = (U) => ({ key: '-paint' + (U.uPaintDry ? '-dry' : ''), pars: PARS, late: LATE + (U.uPaintDry ? ' bfGloss *= .35;' : ''), wet: ' bfGloss *= mix(1., .22, uLook.y); s.r = mix(s.r, .9, uLook.y * .7);' });
 
 /** The planting's word on it: nothing green on the lava, little on deep cinder; c.lava for the blocks. */
 export function barePaint(P, c) { const l = paintAt(P, c.x, c.z, 1), k = paintAt(P, c.x, c.z, 0), q = (1 - ss(.15, .5, l)) * (1 - .8 * k); c.lava = l; c.ok *= q; c.turf *= q; c.wild *= q; }
