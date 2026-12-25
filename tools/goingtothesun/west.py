@@ -1,5 +1,6 @@
 """Apgar, Lake McDonald and its lodge, the creek through the cedars, the camp at Avalanche Creek, the birch glades up to the Loop (0 to 13.8 km)."""
 import json, os
+import numpy as np
 from . import LODGE, AVALANCHE, LOOP, way as W
 from .base import near
 LAND = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'land.json')))
@@ -29,11 +30,14 @@ def apply(S, api):
     # ---- the camp
     for m, sd, l, t in ((AVALANCHE - 12, 'right', 21, 8), (AVALANCHE + 22, 'right', 26, -20), (AVALANCHE + 52, 'right', 20, 30), (AVALANCHE - 44, 'right', 24, -12), (5290, 'right', 21, 14)): P.append(put('gs_camp', m, sd, l, rot=t, clearM=6, **KEEP))
     P += [put('gs_panel', AVALANCHE + 8, 'right', 8.2, clearM=1.5, **KEEP), put('gs_picnic', AVALANCHE + 4, 'left', 13, rot=30, clearM=2)]
+    # ---- broken rock standing in the creek itself
+    for k, (la, lo, z) in enumerate(LAND['creek'][2:-2]):
+        r, m, _, road = (float(v[0]) for v in W.near(np.array([la]), np.array([lo]))); P.append(put('gs_wornrock' + 'abca'[k % 4], round(m, 1), 'left', round(r + (-3.4, 2.6, 4.2, -1.8)[k % 4], 1), rot=k * 67 % 360, scale=(1.15, 1.4, .72, 1.0)[k % 4], y=(.95, .8, 1.1, .75)[k % 4], overRoad=True, clearM=0, **KEEP))
     # ---- boulders along the creek and at the foot of the slopes, one thing of size every few hundred metres
     for k, (m, sd, l, a, s) in enumerate(((860, 'right', 10, 'gs_wornrockc', 1.0), (1500, 'right', 11, 'gs_wornrockb', 1.3), (2060, 'right', 10, 'gs_wornrocka', 1.5), (2700, 'right', 11, 'gs_wornrockc', .9), (3320, 'right', 10, 'gs_wornrockb', 1.4), (5560, 'left', 15, 'gs_wornrocka', 1.6), (5900, 'left', 17, 'gs_wornrockc', .8), (6240, 'left', 16, 'gs_wornrockb', 1.3), (6560, 'left', 14, 'gs_wornrocka', 1.7), (6900, 'left', 16, 'gs_wornrockc', .8), (7480, 'left', 16, 'gs_wornrocka', 1.5), (7760, 'left', 15, 'gs_wornrockb', 1.4),
                                           (8240, 'right', 11, 'gs_wornrockc', 1.0), (8660, 'left', 13, 'gs_wornrocka', 1.8), (9180, 'right', 10, 'gs_wornrockb', 1.6), (9660, 'left', 12, 'gs_wornrockc', 1.1), (10200, 'right', 10, 'gs_wornrocka', 1.8), (10640, 'left', 14, 'gs_wornrockc', 1.2), (11020, 'right', 12, 'gs_wornrockb', 1.7), (11560, 'left', 11, 'gs_wornrockc', 1.0), (12080, 'right', 9.6, 'gs_wornrocka', 1.6), (12500, 'right', 9.8, 'gs_wornrockc', .9), (12800, 'left', 11, 'gs_wornrockb', 1.5), (13240, 'right', 9.8, 'gs_wornrockc', 1.0))): P.append(put(a, m, sd, l, rot=k * 47 % 180 - 90, scale=s, clearM=3, y=-.2, **KEEP))
     P += [put('gs_cottage', m, sd, l, rot=t, clearM=7, **KEEP) for m, sd, l, t in ((1370, 'right', 23, 10), (5080, 'right', 22, -8), (8760, 'left', 26, 12), (10780, 'left', 24, -10))]
-    S['streams'] = [{'name': 'McDonald Creek', 'path': [q[:2] for q in LAND['creek']][::-1], 'widthM': 13, 'minRoadM': 15, 'belowRoadM': 2.6, 'bedM': .9, 'color': '#1f6f70', 'bank': '#8d8578', 'riffle': .55, 'foam': .35, 'roadKeepM': 10}]
+    S['streams'] = [{'name': 'McDonald Creek', 'path': [q[:2] for q in LAND['creek']][::-1], 'widthM': 13, 'minRoadM': 15, 'belowRoadM': 2.6, 'bedM': .9, 'color': '#1d5552', 'bank': '#8d8578', 'riffle': .85, 'foam': .7, 'roadKeepM': 10}]
     la, lo = near(48.6269, -113.8654); b0 = W.at(2700, 150); S['burns'] = [{'name': 'The burn above Lake McDonald', 'lat': b0[0], 'lon': b0[1], 'lengthM': 900, 'widthM': 300, 'angle': 90 - W.head(2700)}]
     S['viewLanes'] += [lane(0, 520, 60), lane(LODGE - 160, LODGE + 130, 60), lane(10380, 11050, 60), lane(5540, 5780, 36), lane(6170, 6420, 36), lane(6880, 7060, 36), lane(7440, 7640, 36), lane(8420, 8900, 44), lane(7640, 8080, 40)]
     CEDAR, FIR, BIRCH = ('cedar0', 'cedar1', 'whemlock0'), ('espruce0', 'subfir0'), ('aspen0', 'aspen1')

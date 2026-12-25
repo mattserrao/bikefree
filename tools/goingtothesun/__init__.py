@@ -11,7 +11,7 @@ def dress(S, api):
     for p in (base, west, wall, summit, east, finish, life): p.apply(S, api)
     # a boulder lies at the foot of its bank, not in it
     for q in S['place']:
-        if q['asset'].startswith('gs_wornrock'):
+        if q['asset'].startswith('gs_wornrock') and not q.get('overRoad'):
             while q['lateralM'] > (9.4 if q['asset'][-1] == 'c' and q.get('scale', 1) > .7 else 7.9) and west.rel(q['atM'], q['side'], q['lateralM']) > 1.2: q['lateralM'] = round(q['lateralM'] - .4, 1)
     # what stands on a parking yard stands on its paving, at the road's height (the ground under a yard lies lower)
     for l in S['lookouts']:
