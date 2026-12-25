@@ -9,7 +9,7 @@ function tolter(M, P, { coat, mane, socks = coat, patch = null, muzzle = '#4a3f3
   M.paint(muzzle, P.HEAD, ...H).blob([0, 1.55, 1.34], [.075, .075, .09], .6, 3, 6); M.paint(mane, P.HEAD, ...H).blob([0, 1.62, .74], [.165, .30, .13], .66, 4, 8).blob([0, 1.42, .58], [.17, .28, .12], .55, 4, 8).blob([0, 1.84, 1.08], [.075, .09, .13], .7, 3, 6);
   M.paint(coat, P.HEAD, ...H); for (const s of [1, -1]) M.blob([s * .065, 1.90, 1.00], [.028, .075, .028], 0, 2, 4);
   M.paint(mane, P.TAIL, 1.30, -.84, .4).blob([0, 1.02, -.92], [.10, .30, .10], -.25, 3, 6).blob([0, .62, -.98], [.105, .36, .10], -.05, 3, 6);
-  for (const [x, z, part] of [[.16, .50, P.FL], [-.16, .50, P.FR], [.16, -.56, P.BL], [-.16, -.56, P.BR]]) { M.paint(coat, part, .92, z, .3).rod([x, .95, z], [x, .42, z + .02], .085, 5); M.paint(socks, part, .92, z, .3).rod([x, .42, z + .02], [x, .08, z + .02], .062, 5); M.paint('#2f2925', part, .92, z, .3).rod([x, .08, z + .02], [x, 0, z + .04], .072, 5); }
+  for (const [x, z, part] of [[.16, .50, P.FL], [-.16, .50, P.FR], [.16, -.56, P.BL], [-.16, -.56, P.BR]]) { M.paint(coat, part, .92, z, .3).rod([x, .95, z], [x, .42, z + .02], .085, 5); M.paint(socks, part, .92, z, .3).rod([x, .42, z + .02], [x, .08, z + .02], .062, 5); M.paint('#2f2925', part, .92, z, .3).rod([x, .09, z + .02], [x, .004, z + .02], .072, 5); }
   M.paint = own;
 }
 export const islandicHorses = (P) => Object.fromEntries(Object.entries({

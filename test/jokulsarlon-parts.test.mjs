@@ -26,6 +26,6 @@ test('the kit: each model in three levels, each lighter than the last', () => {
 });
 test('six coats of the Icelandic horse, each a whole animal on four feet', async () => {
   const { animalParts, ANIMALS } = await import('../js/world/toolbox/life/figures/animals.js'); const K = Object.keys(ANIMALS).filter((k) => k.startsWith('tolter')); assert.equal(K.length, 6);
-  for (const k of K) { const P = animalParts(k); assert.ok(P.length > 20 && P.every((q) => q.part >= 40)); assert.equal(P.filter((q) => q.a && q.b[1] === 0).length, 4, k); }
+  for (const k of K) { const P = animalParts(k); assert.ok(P.length > 20 && P.every((q) => q.part >= 40)); assert.equal(P.filter((q) => q.a && q.b[1] < .01).length, 4, k); }
   for (const q of [...S.herdRun, ...S.herdSpots]) for (const k of [q.kind].flat()) assert.ok(ANIMALS[k], k);
 });
