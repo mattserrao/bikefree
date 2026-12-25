@@ -76,7 +76,7 @@ def apply(S, api):
     dash = lambda a, b, lat, on=3, every=9, w=.12: {'fromM': a, 'toM': b, 'lat': lat, 'on': on, 'every': every, 'w': w}
     st, stops = stretches()
     S['avenue'] = {'one': 1, 'summer': 1, 'smooth': 1, 'chunkM': 640, 'asphalt': '#75757a', 'walk': '#b9ae9b', 'kerb': '#d9d2c4', 'stone': '#b8ab95', 'lawn': '#5a7539', 'paintTone': '#e2d2b0', 'cleanLawn': 1, 'junctions': [], 'crossings': CROSS, 'streets': streets(), 'stretches': st, 'stops': [],
-                   'lines': [dash(a, b, -4.85, 10, 10.5, .13) for a, b in ((262, 752), (1012, 1512), (1710, 2622), (2806, 3722))] + [dash(a, b, l) for a, b, l in ((262, 752, .6), (1012, 1512, .6), (1710, 2622, .6), (2806, 3722, .6), (4, 220, 0), (3770, 4850, 0), (5146, END_ - 4, 0))]}
+                   'lines': [dash(a, b, -4.85, 10, 10.5, .13) for a, b in ((262, 752), (1012, 1512), (1710, 2622), (2806, 3722))] + [dash(a, b, l) for a, b, l in ((526, 752, .6), (1012, 1512, .6), (1710, 1994, .6), (2356, 2622, .6), (2806, 3722, .6), (4, 220, 0), (3770, 4850, 0), (5146, END_ - 4, 0))]}
     pv = lambda a, b, r, c='#b0a48f', **o: {'fromM': a, 'toM': b, 'reachM': r, 'color': c, 'pattern': 'plain', 'cellM': 5, 'mesh': False, **o}
     sand = lambda a, b, r: pv(a, b, r, '#b59f78')      # (rolled sand, as in the city's gardens, where the avenue's own lawn and stone, 22 m wide, leave off: a walk down the middle of the Paseo)
     S['paving'] = [sand(0, 236, 74), pv(236, 776, 40), sand(776, 1000, 60), pv(1000, 1536, 40), sand(1536, 1692, 60), pv(1692, 1960, 40), pv(1960, 2632, 22), pv(2632, 2792, 60), pv(2792, 3488, 22), pv(3488, 3742, 40), sand(3742, 6100, 62)]
@@ -87,25 +87,31 @@ def middle(S, keep):
     """The garden between the two carriageways of the Paseo: a walk of stone flags down its middle, a lawn with a granite edge on either hand, cut every 40 m by a cross path; and lawns under the trees of the library and the Botanic Garden. keep: round places left free [(x, z), r]."""
     M = lap(); A = S['avenue']; A['asides'], A['lawns'] = [], []; H = M.X; free = lambda s, l: all(np.hypot(*(M.off(s, l) - np.array(p))) > r for p, r in keep)
     def gap(s): d = np.hypot(*(H - M.at(s)).T); return float(np.where(np.abs(M.D - s) > 300, d, 1e9).min())
+    def out(s0, s1):      # how far out on the left a strip can be laid before the bend's inside folds it
+        l = 21.8
+        while l < 70 and (M.off(s1, -l - 2) - M.off(s0, -l - 2)) @ M.dir((s0 + s1) / 2) > .45 * (s1 - s0): l += 2
+        return l
     s = 3800
-    while s < 4500:
-        e = s + 20; g = min(gap(q) for q in (s, s + 10, e)); wide = g - 44
-        if wide > 5:
-            A['asides'].append({'fromM': s, 'toM': e, 'side': 'left', 'lat': [21.8, round(g - 21.8, 1)], 'kind': 'stone'})
-            for a, b in ((23.4, g / 2 - 3.2), (g / 2 + 3.2, g - 23.4)):
-                u, v = s + (1.8 if s % 40 == 0 else 0), e - (0 if s % 40 == 0 else 1.8)
-                if b - a > 3 and all(free(q, -l) for q in (u, v) for l in (a, (a + b) / 2, b)): A['lawns'].append({'fromM': u, 'toM': v, 'side': 'left', 'lat': [round(a, 1), round(b, 1)]})
+    while s < 4600:      # rooms of 40 m, each with one width from end to end: the lawns' edges run straight, and step only at a cross path
+        e = s + 40; Q = np.arange(s, e + 1, 5); g = min(gap(q) for q in Q); far = min(g - 21.8, min(out(a, a + 5) for a in Q[:-1]))
+        if g - 44 > .5 and far > 22:
+            [A['asides'].append({'fromM': float(q), 'toM': float(q) + 5, 'side': 'left', 'lat': [21.8, round(min(max(gap(q), gap(q + 5)) - 21.6, out(q, q + 5)), 1)], 'kind': 'stone', 'onGround': 1}) for q in Q[:-1] if min(max(gap(q), gap(q + 5)) - 21.6, out(q, q + 5)) > 22]
+            for a, b in ((23.4, min(far - 1.6, g / 2 - 3.2)), (g / 2 + 3.2, g - 23.4)):
+                u, v = s + 1.8, e - 1.8
+                if b - a > 3 and b < far and all(free(q, -l) for q in np.linspace(u, v, 6) for l in (a, (a + b) / 2, b)): A['lawns'].append({'fromM': u, 'toM': v, 'side': 'left', 'lat': [round(a, 1), round(b, 1)], 'onGround': 1})
         s = e
+    for a in (4480, 4520, 4560): A['lawns'].append({'fromM': a + 1.5, 'toM': a + 38.5, 'side': 'left', 'lat': [14.5, round(min(gap(q) for q in range(a, a + 41, 5)) - 14.5, 1)], 'onGround': 1})      # (where the two ways draw together: one raised lawn between them)
+    for a in range(5780, 5890, 5): A['asides'].append({'fromM': a, 'toM': a + 5, 'side': 'left', 'lat': [21.8, round(min(out(a, a + 5), gap(a) / 2 + 4), 1)], 'kind': 'stone', 'onGround': 1})      # (where the way down bends round Neptune its own side folds: the rest of the floor from the way home)
     lawn = lambda a, b, l0, l1: A['lawns'].append({'fromM': a, 'toM': b, 'side': 'right', 'lat': [l0, l1]})
     for a, b in ((612, 672), (708, 772)): lawn(a, b, 13.6, 27)
     for a, b in ((604, 634), (746, 790)): lawn(a, b, 30, 62)
     for a in range(5150, 5430, 32): b = a + 28; (b < 5284 or a > 5296) and (lawn(a, b, 14.4, 23), b < 5300 or a > 5360 or 1) and lawn(a, b, 48, 66); (b < 5300 or a > 5358) and lawn(a, b, 26, 45)
-    lawn(5700, 5752, 15, 30)
+    lawn(5700, 5752, 15, 30); lawn(5700, 5752, 33, 50); lawn(5440, 5478, 50, 74); lawn(5440, 5478, 77, 100)
     # the squares' floors on the right hand, flagged from the pavement out to the houses (the map's own dark setts begin 22 m out)
     st = [(q['s'] - q['hw'] - 3.5, q['s'] + q['hw'] + 3.5) for q in A['streets']]
-    for a, b, out in ((4, 236, 44), (1540, 1690, 62), (4160, 4232, 36), (5062, 5136, 40), (5444, 5700, 47), (5752, 5784, 34), (5784, 6080, 31)):
+    for a, b, wide in ((4, 236, 44), (780, 830, 40), (905, 996, 40), (1540, 1690, 62), (4160, 4232, 36), (5062, 5136, 40), (5444, 5700, 47), (5752, 5784, 34), (5784, 6080, 31)):
         s = a
         while s < b:
             e = min(b, s + 20)
-            if not any(u < e and v > s for u, v in st): A['asides'].append({'fromM': s, 'toM': e, 'side': 'right', 'lat': [21.8, out], 'kind': 'stone'})
+            if not any(u < e and v > s for u, v in st): A['asides'].append({'fromM': s, 'toM': e, 'side': 'right', 'lat': [21.8, wide], 'kind': 'stone'})
             s = e

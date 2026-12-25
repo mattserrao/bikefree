@@ -13,6 +13,8 @@ ROWS = [
     (1968, 2626, 9.7, GV, PALE),                                                                              # the Gran Vía, up
     (2638, 2680, 12.5, ['mddeco', 'mdloggia', 'mdhotel'], PALE), (2736, 2792, 12.5, ['mdcolumnas', 'mdtorre', 'mdgaleria', 'mdhotel'], PALE),      # round Callao
     (2800, 3480, 9.7, ['mdcine', 'mdloggia', 'mdgaleria', 'mddeco', 'mdcolumnas', 'mdhotel', 'mdmiradores', 'mdtorre', 'mdcine'], PALE),
+    (1946, 1982, 34, ['mdcolumnas', 'mdmiradores', 'mdgaleria'], PALE), (3470, 3512, 32, ['mdhotel', 'mdrosa', 'mdmiradores', 'mdgaleria'], PALE),      # closing the two corners of the Gran Vía
+    (5702, 5756, 100, ['mdrosa', 'mdladrillo', 'mdmiradores', 'mdgaleria', 'mdrosa'], PAINT),
     (3500, 3728, 14.5, ['mdbanco', 'mdrosa', 'mdladrillo', 'mdhotel', 'mdmiradores'], PAINT),                # Alcalá, down: the long orange house is five now
     (3778, 4150, 11.0, ['mdladrillo', 'mdpalacete', 'mdrosa', 'mdbalcones', 'mdgaleria', 'mdcastizo'], PAINT),
     (4162, 4230, 36, ['mdritz', 'mdpalacete', 'mdrosa'], PAINT),                                              # the great hotel by Neptuno
@@ -33,5 +35,5 @@ def apply(S, api):
     def strip(a, b, l0, l1):      # everything between two distances from the road goes off the map
         s = a
         while s < b: e = min(b, s + 40); drop.append({'drop': True, 'pts': [M.spot(s, l0), M.spot(e, l0), M.spot(e, l1), M.spot(s, l1)]}); s = e
-    strip(3500, 3730, 8, 60); strip(3770, 3920, 8, 40); strip(596, 800, 8, 230); strip(4160, 4232, 14, 90); strip(5062, 5140, 14, 70); strip(2636, 2682, 6, 44); strip(2734, 2796, 6, 44); strip(5850, 6087, 26, 170); drop.append({'drop': True, 'pts': [M.ll(x, z)[:2] for x, z in ((535, -75), (610, -75), (610, 40), (535, 40))]})
+    strip(3500, 3730, 8, 60); strip(3770, 3920, 8, 40); strip(596, 800, 8, 230); strip(4160, 4232, 14, 90); strip(5062, 5140, 14, 70); strip(1944, 1984, 24, 60); strip(3468, 3514, 24, 56); strip(5700, 5760, 14, 130); strip(5756, 5850, 48, 170); strip(2636, 2682, 6, 44); strip(2734, 2796, 6, 44); strip(5850, 6087, 26, 170); drop.append({'drop': True, 'pts': [M.ll(x, z)[:2] for x, z in ((535, -75), (610, -75), (610, 40), (535, 40))]})
     for b in S['boards']: b['front'] = True

@@ -158,6 +158,21 @@ def estacion(far):      # the end of a vault of iron and glass between two brick
         X = q * (R_ + 25); lx(m, X - 17, X + 17, -1.5, 11.6, 0, 16, BRICK); lx(m, X - 17.3, X + 17.3, 10.8, 12.2, -.6, 16, '#e2cfa8'); lx(m, X - 17, X + 17, -1.5, 1.0, -.3, 0, GRAN); arcade(m, X - 16, X + 16, 1.4, 6.6, 8, 0, far, '#e2cfa8', .66); pyramid(m, X, 12.2, 8, 34, 16, 3.6, 26, 2, LEAD); far or [pinnacle(m, X - 17 + i * 34 / 8, 12.2, -.2, .7, 2.0, '#e2cfa8') for i in range(9)]
     k = len(m.V); m.lathe(0, 0, 0, [(2.7, 0), (2.7, .5), (2.3, .5)], 20 if not far else 12, GILT, .4, axis=(0, 0, -1)); m.lathe(0, 0, -.5, [(2.3, 0), (.02, .02)], 20 if not far else 12, '#fff3d2', 1, axis=(0, 0, -1)); far or (m.rod((0, 0, -.6), (0, 1.8, -.6), .1, .06, 4, IRON), m.rod((0, 0, -.6), (-1.1, .5, -.6), .13, .08, 4, IRON)); turn(m, k, 0, 0, H + 1.6, -.4); lx(m, -4, 4, H - .8, H + .2, -.6, 1, '#8a3f30'); [fig(m, q * 5.4, H - 1.2, .2, 3.8, GILT, ((-.3, .5, -.1), (.3, .5, -.1)), .5, (0, 1, 0), 6 if not far else 4) for q in (-1, 1)]
     light(m, lambda x, y, z: .26 if z < 1 else .12, warm='#ffbe78', tint=.28, high=28); return m
+def rondel(far):      # a round floor of pale flags in a granite edge, a ring of flowers and clipped box cut by four ways in: what stands in the middle is put there by the scene
+    m = M(17); s = 48 if not far else 20; R = 17.4
+    m.lathe(0, 0, 0, [(R, -1.6), (R, .36), (R - .6, .36), (R - .6, .28)], s, W2); m.lathe(0, 0, 0, [(R - .6, .28), (15.9, .28)], s, '#c9bda6'); m.lathe(0, 0, 0, [(12.9, .28), (6, .29), (.1, .29)], s, '#cfc4ae')
+    n = 10 if not far else 4; at = lambda r, a, y: (math.sin(a) * r, y, math.cos(a) * r); C = ('#c8374a', '#e8b93c', '#e9e2d6', '#a94f9b')
+    for q in range(4):
+        a0, a1 = math.radians(q * 90 + 11), math.radians(q * 90 + 79)
+        for i in range(n):
+            u, v = a0 + (a1 - a0) * i / n, a0 + (a1 - a0) * (i + 1) / n
+            for r0, r1, y, col in ((12.9, 13.4, .85, '#3f6a35'), (13.4, 15.4, .62, C[(q + i // 2) % 4]), (15.4, 15.9, .85, '#3f6a35')):
+                m.quad(at(r0, u, y), at(r1, u, y), at(r1, v, y), at(r0, v, y), col)
+                m.quad(at(r0, v, .2), at(r0, u, .2), at(r0, u, y), at(r0, v, y), col); m.quad(at(r1, u, .2), at(r1, v, .2), at(r1, v, y), at(r1, u, y), col)
+        u, v = a1, a0 + math.pi / 2; m.quad(at(12.9, u, .28), at(15.9, u, .28), at(15.9, v, .28), at(12.9, v, .28), '#c9bda6')
+    return m
+
+
 def glorieta(far):      # in the roundabout: a stepped plinth in a ring of water, a tall shaft of rose granite, a winged figure of gilded bronze
     m = M(8); s = 36 if not far else 16; ring(m, 9.6, -.5, s, W2, 1.1, .7); m.lathe(0, .3, 0, [(9.1, 0, '#3b7f8c'), (5, .01, '#7cc0be')], s, W0, .5, .9); n = len(m.V); [lx(m, -a, a, y, y + .7, -a, a, W1) for a, y in ((4.2, .2), (3.4, .9), (2.7, 1.6))]; lx(m, -2.0, 2.0, 2.3, 6.6, -2.0, 2.0, W0); lx(m, -2.4, 2.4, 6.6, 7.2, -2.4, 2.4, W1); m.lathe(0, 7.2, 0, [(1.45, 0), (1.3, .6), (1.1, .9), (.92, 12.8), (1.3, 13.3), (1.7, 14.2), (1.7, 14.8), (.8, 14.8)], 12 if not far else 7, '#c79a8c')
     for q in range(4): a = math.radians(q * 90 + 45); fig(m, math.sin(a) * 3.5, 1.6, math.cos(a) * 3.5, 2.9, '#6f7f6a', ((-.25, .3, -.1), (.25, .35, -.1)), 0, (0, 1, 0), 7 if not far else 4)
@@ -213,7 +228,7 @@ def invernadero(far):      # a glasshouse in the botanic garden, lit from inside
 
 def main():
     keep('mm_palacio', palacio, 5200, [60, GOLD, 1.0]); keep('mm_cibeles', cibeles, 1500, [30, GOLD, 1.2, 4]); keep('mm_neptuno', neptuno, 1200, [24, GOLD, 1.1, 4]); keep('mm_colon', colon, 1600, [20, GOLD, 1.0, 6]); keep('mm_museo', museo, 1600, [60, GOLD, .9]); keep('mm_biblioteca', biblioteca, 1600, [50, GOLD, .9])
-    keep('mm_estacion', estacion, 2400, [55, GOLD, 1.0]); keep('mm_glorieta', glorieta, 1800, [24, GOLD, 1.1, 5]); keep('mm_proa', proa, 4200, [40, GOLD, 1.0]); keep('mm_cine', cine, 2400, [40, GOLD, 1.1]); keep('mm_ladrillo', ladrillo, 3200, [34, GOLD, .9]); keep('mm_verde', verde, 700, [18, '#ffe6b8', .7]); keep('mm_invernadero', invernadero, 900, [22, '#ffe6b8', .8])
+    keep('mm_estacion', estacion, 2400, [55, GOLD, 1.0]); keep('mm_glorieta', glorieta, 1800, [24, GOLD, 1.1, 5]); keep('mm_rondel', rondel, 900); keep('mm_proa', proa, 4200, [40, GOLD, 1.0]); keep('mm_cine', cine, 2400, [40, GOLD, 1.1]); keep('mm_ladrillo', ladrillo, 3200, [34, GOLD, .9]); keep('mm_verde', verde, 700, [18, '#ffe6b8', .7]); keep('mm_invernadero', invernadero, 900, [22, '#ffe6b8', .8])
     os.makedirs(P('models/madrid'), exist_ok=True); out = P('models/madrid/sights.json'); json.dump({'format': 'street-kit-2', 'note': 'Madrid, the landmarks: tools/madrid/sights_kit.py', 'assets': L.ASSETS, 'glow': L.GLOW, 'reach': L.REACH, 'foot': L.FOOT}, open(out, 'w'), separators=(',', ':'))
     for n, q in L.ASSETS.items(): print(f'{n:15}', *[len(base64.b64decode(w['i'])) // 6 for w in q], 'triangles', len(gzip.compress(json.dumps(q).encode(), mtime=0)) // 1024, 'KB')
     from pack_kit import pack; pack(out)

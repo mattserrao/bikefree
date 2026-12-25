@@ -20,11 +20,23 @@ def level(h, x, z, line, ele, wide):
     return out
 
 
+DISCS = [(325, 186, 4193, 0), (325, 146, 4140, 0), (393, -240, 115, .1)]      # the round floors in the gardens (tools/madrid/life.py): x, z, the metre whose height they take, and how much over it
+
+
+def discs(h, x, z, M):
+    """level ground under each round floor, easing back over 12 m        pure"""
+    out = np.array(h, float)
+    for a, b, s, up in DISCS: k = 1 - ease((np.hypot(x - a, z - b) - 18.5) / 12); out += (float(M.y(s)) + up - out) * k
+    return out
+
+
 def main():
-    G = Grid(os.path.join(ROOT, 'routes/scenes/madrid-terrain.grid.bin.gz')); assert NOTE not in G.H.get('provenance', {}).get('edits', []), 'already done: start from the built grid'
+    G = Grid(os.path.join(ROOT, 'routes/scenes/madrid-terrain.grid.bin.gz')); done = G.H.get('provenance', {}).get('edits', []); assert NOTE + ' discs' not in done, 'already done: start from the built grid'
     M = lap(); s = np.arange(0, M.end, 6.0); line = np.array([M.at(q) for q in s]); ele = np.array([float(M.y(q)) for q in s]); wide = np.array([not any(a <= q < b for a, b in NARROW) for q in s])
     def fn(h, la, lo): la, lo = np.broadcast_to(la, np.shape(h)).ravel(), np.broadcast_to(lo, np.shape(h)).ravel(); o = M.xy(M.la0, M.lo0); from city_lap import city; k = city('madrid').R_; return level(np.array(h, float).ravel(), (lo - M.lo0) * M.kx, (M.la0 - la) * k, line, ele, wide).reshape(np.shape(h))
-    G.each(fn); G.save(NOTE)
+    if NOTE not in done: G.each(fn); G.save(NOTE); G = Grid(os.path.join(ROOT, 'routes/scenes/madrid-terrain.grid.bin.gz'))
+    def fd(h, la, lo): from city_lap import city; k = city('madrid').R_; la, lo = np.broadcast_to(la, np.shape(h)).ravel(), np.broadcast_to(lo, np.shape(h)).ravel(); return discs(np.array(h, float).ravel(), (lo - M.lo0) * M.kx, (M.la0 - la) * k, M).reshape(np.shape(h))
+    G.each(fd); G.save(NOTE + ' discs')
 
 
 if __name__ == '__main__': main()

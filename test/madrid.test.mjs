@@ -22,3 +22,6 @@ test('the scene: its files are there, its signs run in the order of the ride', (
   for (const f of [...S.kits, S.street.kit, ...S.street.kits, ...S.oldTown.kit]) assert.ok(existsSync(f), f);
   assert.ok(S.signWave.items.length > 30 && S.signWave.items.every((q) => q.text && q.w > 0 && q.h > 0)); assert.ok(S.fountainJets.length >= 3);
 });
+test('the garden: strips of lawn and stone lie on the land, inside the ride, wider than nothing', () => {
+  const A = [...S.avenue.asides, ...S.avenue.lawns]; assert.ok(A.length > 40 && A.some((q) => q.onGround)); for (const q of A) assert.ok(q.toM > q.fromM && q.lat[1] > q.lat[0] && q.fromM >= 0 && q.toM <= 6100, JSON.stringify(q));
+});

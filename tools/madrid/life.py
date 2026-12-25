@@ -44,7 +44,7 @@ def apply(S, api):
     for s, l in ((420, 14.4), (1106, 14.6), (1318, 14.6), (3560, 10.6), (4420, 9.6), (5790, 14)): it('md_quiosco', s, l, 1.9)
     it('md_metro', 372, 14.6, 3.4, 90); it('md_metro', 2756, 14, 3.4, 90); it('md_metro', 4884, 14.5, 3.4, 90); it('md_metro', 1720, 10.0, 3.2, 90)
     # ---- the finds, each where a rider looks
-    it('md_gorriones', 1262, 9.4, 1.6); it('md_guitarra', 566, 8.8, 1.2); it('md_castanas', 2718, 12.2, 1.4); it('md_organillero', 4308, 8.6, 1.6); it('md_pintor', 4148, -9.4, 1.2, 200); it('md_churros', 5470, 9.6, 2.2)
+    it('md_gorriones', 1262, 9.4, 1.6); it('md_guitarra', 566, 8.8, 1.2); it('md_castanas', 3590, 9.2, 1.4); it('md_organillero', 4308, 8.6, 1.6); it('md_pintor', 4148, -9.4, 1.2, 200); it('md_churros', 5470, 9.6, 2.2)
     # ---- Recoletos, out: planes in two rows, books and cafés under them. Back: limes and chestnuts, terraces, flowers
     def dress(a, b, lat, seq, step, r=1.6, turn=0, sd=1):
         s, k = a, 0
@@ -74,12 +74,19 @@ def apply(S, api):
     # ---- the long garden between the two ways, from Cibeles to Atocha: hedge and lamps at each kerb, planes over the walks, and down its middle a line of rooms: beds, small fountains, olives, painters, a café
     def garden(a, b, sp, sp2, k):
         for i, s in enumerate(np.arange(a, b, 12.5)):
+            if 4010 < s < 4185 or 5806 < s < 5852: continue      # (the view to Neptune, from both ways)
             tree(s, -(kerb(s, -1) + 5.6), sp[i % len(sp)], k, 1.2)
             if i % 2: tree(s + 5, -(kerb(s, -1) + 15.5), sp2[i // 2 % len(sp2)], k * 1.05, 1.4)
         s = a
         while s < b:
             it('md_seto', s, -(kerb(s, -1) + walk(s, -1) + .7), 2.05); s += 4.06 if int(s / 26) % 3 else 8.2
-    from .road import middle; middle(S, [(NEP, 21), (CIB, 26)]); mids = []
+    from .road import middle; middle(S, [(NEP, 19), ((325, 146), 19)])
+    for (x, z), s in ((NEP, 4193), ((325, 146), 4140), ((393, -240), 115)):      # round floors: under Neptune, and in the middle of the two wide lawns
+        y = float(M.y(s)) + (0 if s > 4000 else .1); put = lambda a, dx, dz, up, r: (items.append({'asset': a, 'atM': s, 'side': 'left', 'lat': 9, 'r': .1, 'xz': [round(x + dx, 2), round(z + dz, 2)], 'yaw': round(-math.degrees(math.atan2(-dx, dz)), 1) if dx or dz else 0, 'y': round(y + up, 2), 'foot': False}), busy.append((x + dx, z + dz, r)))
+        put('mm_rondel', 0, 0, 0, 18)
+        if (x, z) != NEP: put('md_fuente', 0, 0, .28, 5); [put('md_banco', math.sin(a) * 10.6, math.cos(a) * 10.6, .29, 1) for a in (.8, 2.36, 3.93, 5.5)]
+        s > 4000 and [put('md_farola', math.sin(a) * 12.2, math.cos(a) * 12.2, .29, .5) for a in np.arange(0.12, 6, math.pi / 2)]
+    mids = []
     for s in np.arange(3790, 4850, 21.0):
         p = M.at(s); u = M.right(s); d = np.hypot(*(M.X - p).T); far = np.abs(M.D - s) > 300; j = int(np.where(far, d, 1e9).argmin()); q = M.X[j]; gap = float(d[j]); mids.append((s, (p + q) / 2, gap))
     for i, (s, p, gap) in enumerate(mids):
@@ -97,6 +104,7 @@ def apply(S, api):
     dress(4866, 5128, 9.6, ['md_urna', 'md_banco', 'md_conos', 'md_terraza1'], 12); dress(4870, 5126, 16, ['md_parterreb', 'md_conos', 'md_parterre'], 11)
     for i, s in enumerate((4958, 4972, 4998, 5012)): tree(s, 22, 'palmizio0', .9)
     for i in range(6): it('md_taxi', 5056 + i * 5.6, 14.2, 2.2, free=False, face='along')
+    for s in range(5160, 5436, 17): abs(s - 5290) > 14 and it('md_farola', s, 24.5, .5, up=.27)      # (lamps along the garden's own walk, inside the railing)
     # ---- the Botanic Garden behind its railing, its gate and glasshouse; then the museum's forecourt; the last straight's gardens
     for s in np.arange(5146, 5440, 4.05): abs(s - 5290) < 8.4 or it('md_verja', s, 12.8, .2, free=not mouth(s, 1), up=.1)
     it('md_puerta', 5290, 13.4, 6, free=False, up=.1); [it('md_pilar', s, 12.8, .5, free=False, up=.1) for s in (5144, 5281.4, 5298.6, 5440)]
@@ -115,8 +123,8 @@ def apply(S, api):
         for l in np.arange(l0, l1, step):
             for s in np.arange(a + (i % 2) * step / 2, b, step): tree(s + R.uniform(-2, 2), l + R.uniform(-2, 2), sp[i % len(sp)], k, 2.4); i += 1
     grove(604, 800, 84, 124, (*PI, *PL, CI[0]), .95, 15); grove(606, 640, 34, 80, PI, .8, 15); grove(746, 790, 34, 80, PI, .8, 15); grove(1544, 1690, 25, 62, (*PL, MA[0]), .72); grove(4164, 4230, 18, 30, PL, .6, 12); dress(4164, 4232, 13.5, ['md_terraza1', 'md_parterre', 'md_terraza0'], 10)
-    grove(5100, 5146, 18, 38, (MA[0], *PL), .66, 12); grove(5442, 5470, 17, 60, (*PL, TI[0]), .8, 12); grove(796, 866, 30, 52, (*OL, CI[0]), 1.0, 11); grove(900, 1000, 29, 50, (*OL, CI[1]), 1.0, 11)
-    grove(5704, 5750, 33, 78, (PI[0], PL[0], CI[0]), .9, 13)
+    grove(5100, 5146, 18, 38, (MA[0], *PL), .66, 12); grove(5442, 5476, 52, 98, (*PI, *PL), .95, 13); grove(5442, 5470, 17, 48, (*PL, TI[0]), .8, 12); grove(796, 866, 30, 52, (*OL, CI[0]), 1.0, 11); grove(900, 1000, 29, 50, (*OL, CI[1]), 1.0, 11)
+    grove(5704, 5750, 52, 90, (PI[0], PL[0], CI[0]), .9, 13)
     for a, b, l in ((1948, 1970, 15), (3478, 3500, 16), (3728, 3764, 17)):      # the street corners: a tree and a terrace
         tree((a + b) / 2, l + 4, PL[0], .62, 1.6); dress(a, b, l, ['md_terraza1', 'md_parterre', 'md_conos'], 7)
     for s, p, gap in mids[::2]:      # lamps along the walk down the middle
@@ -132,9 +140,9 @@ def apply(S, api):
         m = (q['fromM'] + q['toM']) / 2; q['lat'] = [round(kerb(m, -1) + .8, 2), round(kerb(m, 1) + .8, 2)]
         if shared(m): q['sides'] = 'right'
     RD['barriers'] = [{'fromM': a, 'toM': b, **({'sides': 'right'} if shared((a + b) / 2) else {})} for a, b in ((0, 110), (782, 996), (1986, 2110), (2250, 2374), (2590, 2632), (2634, 2790), (2794, 2834), (3126, 3250), (4900, 5064), (5800, 6086))]
-    RD['paint'] = [{'fromM': a, 'toM': b, 'perKm': 16, 'words': .8} for a, b in ((264, 520), (2000, 2350), (5800, 6060))]
+    RD['paint'] = [{'fromM': a, 'toM': b, 'perKm': 16, 'words': .8} for a, b in ((264, 520), (2000, 2350))]      # (none on the last straight, where the lane's dashes ran through them; the middle dashes leave off here: road.py)
     look = {'shorts': .12, 'skirts': .3, 'jackets': .35, 'packs': .1, 'caps': .05, 'skin': ['#e6b98c', '#dcab7c', '#efc79c', '#d6a070'], 'shirts': ['#f4f1e8', '#2b4a78', '#a5322c', '#e9c04c', '#4f7f6b', '#7fa6c9', '#23262d', '#d97a3a', '#c98aa0']}
     Z = [(4, 236, 1, 12, [1.6, 6]), (4, 230, -1, 5, [.8, 2.6]), (246, 770, 1, 20, [1.4, 6.4]), (782, 996, 1, 12, [1.4, 5.4]), (1004, 1530, 1, 20, [1.4, 6.4]), (1540, 1690, 1, 11, [1.4, 6.4]), (1700, 1956, 1, 17, [1.4, 6.4]), (1966, 2630, 1, 26, [1.3, 4.2]), (2636, 2790, 1, 24, [1.3, 5.6]), (2796, 3486, 1, 26, [1.3, 4.2]), (3494, 3740, 1, 17, [1.4, 6.4]),
-         (3750, 4232, 1, 12, [1.3, 5]), (3750, 4840, -1, 7, [.8, 2.6]), (4240, 4850, 1, 18, [1.4, 6.2]), (4862, 5130, 1, 15, [1.4, 6.2]), (5142, 5440, 1, 12, [1.4, 6.2]), (5142, 6080, -1, 7, [.8, 2.6]), (5444, 5756, 1, 15, [1.4, 6.2]), (5780, 6080, 1, 13, [1.4, 6.2])]
+         (3750, 4232, 1, 12, [1.3, 5]), (3750, 4840, -1, 7, [.8, 2.6]), (4240, 4850, 1, 18, [1.4, 6.2]), (4862, 5130, 1, 15, [1.4, 6.2]), (5142, 5440, 1, 22, [1.4, 6.2]), (5142, 6080, -1, 7, [.8, 2.6]), (5444, 5756, 1, 15, [1.4, 6.2]), (5780, 6080, 1, 13, [1.4, 6.2])]
     S['streetPeople'].update(smooth=1, look=look, zones=[{'fromM': a, 'toM': b, 'per100': n, 'walk': w, 'side': name[sd]} for a, b, sd, n, w in Z]); S['company'] = 5
     S['treeTileM'] = 640
