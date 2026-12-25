@@ -4149,6 +4149,18 @@ One damp road surface with about 200 junctions, PPG Place as mirrored glass, the
 - [x] Shared engine: distance to the road line for trees and poles, heights kept for things at sea, homes by their front door, rock, wet roads, own weather on five routes, Uyuni's gold and mirror
 - [ ] Still open: famous sights, repeated faults, the weakest routes (Project doc route-audit-fixes-2026-12-23)
 
+## v1.109.0 — Big Sur: the Pittsburgh treatment (branch `treat-bigsur-test`, PR #346, 24-25 Dec)
+
+An afternoon out along brown cliffs, a sunset and dusk home. Review agent 20/30 before its fixes, self-scored 27/30 after them (from still pictures). The scene, kept by hand until now, is made by `tools/bigsur_scenes.py` and `tools/bigsur/`; distance, climbs and segments are not changed.
+
+- Sights: Bixby seen from the side, with its wide arch; seven sister bridges in the same white rail; Point Sur a third higher than life; the redwood valley with a village and the turn.
+- Way home: its own light, fog under Bixby, lit houses and lanterns, camera turns, a finish view over the cove. Finds: a piano, sea lions, otters, chairs in the river.
+- Something of size beside the road 1 % -> 46 % of the ride; longest stretch without it 7,500 m -> 750 m; without change 11,250 m -> 2,000 m.
+- Toolbox, off unless asked: `rideM` and `coastLights` by the ride's own metre there and back, `finishView.home`, `keepClear`, `zones.evergreen`, `barePads`, `under.grazed`, beef cattle, Pacific trees (`js/engine/pacific-trees.js`).
+- The Garrapata bridge achievement stands at the real bridge now (km 9.9, was km 7.7).
+- Cost at 15 places on High: worst 262 draws, 2.5 M triangles with shadows; 1.5 MB of new models, zipped.
+- Left: km 1-2.5 the plainest part; no sunset in rain; a real phone, frame rate and motion not checked.
+
 ## v1.108.0 — Death Road: the Pittsburgh treatment (branch `treat-deathroad-test`, PR #348, 25 Dec)
 
 A one-lane ledge in wet green rock, from hot fruit gardens through thick cloud to a sea of cloud at the top. Review agent 17/30 before its fixes, self-scored 25/30 after them. The route's own parts are in `tools/deathroad/`; line, distance, climbs and segments are not changed.
