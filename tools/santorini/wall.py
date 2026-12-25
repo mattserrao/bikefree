@@ -22,7 +22,19 @@ def apply(S, api):
             run = None
         if sd and not run: run = (sd, m)
     print('  lava walls', [(q['fromM'], q['toM'], q['side']) for q in C])
-    S['hairpinWalls'] = {'minDropM': 1, 'parapetM': .7, 'color': '#efe9dc', 'skip': [[7380, 11740], [17700, 19600]]}
+    S.pop('hairpinWalls', None)
+    # ---- whitewashed parapets wherever the land falls away, open where something stands
+    from .towns import strip, grade
+    def put(q, m, right, face='road', slope=False, **o):
+        if slope: o['lean'] = round(grade(m, 6) * ({'road': 1, 'away': -1}[face] * (1 if right >= 0 else -1)), 4)
+        I(q, m, right, face=face, **o)
+    for sd in (-1, 1):
+        on = [(300 < m < 3480 or 4980 < m < 7390 and sd < 0 or 11720 < m < 15600 or 17330 < m < 17740) and rel(m, sd * 9) < -.9 and rel(m, sd * 20) < -2.4 for m in range(0, 17800, 10)]; on = [any(on[max(0, i - 3):i + 4]) for i in range(len(on))]; run = None
+        for i, v in enumerate(on + [False]):
+            if v and run is None: run = i
+            if not v and run is not None:
+                if i - run > 5: strip(put, 'wal', run * 10, i * 10, sd * 5.75, step=4.6, y=-.12)
+                run = None
     # ---- the quay (road 2.7 m over the sea): the ferry's stern on the left, hall and café on the right, boats, nets, octopus on a line
     S['bridges'] = [{'fromM': 0, 'toM': 240, 'style': 'quay'}]; S['bridgeColors'] = {'structure': '#c4b9a6', 'rail': '#efe9dc'}
     I('stern', 84, -17.5, y=-W.ele(84), face='along', foot=False); [I('kai', m, 4.6, y=-.02, foot=False) for m in (6, 26, 46, 66, 86, 104)]; I('tick', 62, 11.6, y=.05)

@@ -8,10 +8,10 @@ from .ground import MILLS, E_, F_, ll
 SAIL = 7.0
 
 
-def mill(I, la, lo, y, wind, k=1.25):
+def mill(I, la, lo, y, wind, k=1.25, dark=''):
     """a windmill with its wheel turning into the wind (degrees it faces)"""
     a = math.radians(wind); m = 19560
-    I('myl', m, 0, at=(la, lo), head=wind, yy=y, scale=k, foot=False); d = 4.55 * k; I('mylsail', m, 0, at=(la + math.cos(a) * d / W.R, lo + math.sin(a) * d / W.KX), head=wind, yy=y + SAIL * k, scale=k, spin={'rpm': 2.6, 'up': 0}, foot=False)
+    I('myl' + dark, m, 0, at=(la, lo), head=wind, yy=y, scale=k, foot=False); d = 4.55 * k; I('mylsail' + dark, m, 0, at=(la + math.cos(a) * d / W.R, lo + math.sin(a) * d / W.KX), head=wind, yy=y + SAIL * k, scale=k, spin={'rpm': 2.6, 'up': 0}, foot=False)
 
 
 def apply(S, api):
@@ -25,7 +25,7 @@ def apply(S, api):
         if from_ or ROAD.distance(g) < near: return False
         T.add(g); return True
     # ---- the vines
-    for a, b, sd in ((3300, 3590, -1), (3850, 4030, 1), (4310, 4540, -1), (4230, 4540, 1), (4680, 4930, -1), (15110, 15200, 1), (17480, 17740, -1), (4680, 4930, 1), (5030, 6340, 1), (6490, 7380, 1), (12640, 12980, 1), (14040, 14180, -1)):
+    for a, b, sd in ((3300, 3590, -1), (3850, 4030, 1), (4310, 4540, -1), (4230, 4540, 1), (4680, 4930, -1), (15110, 15200, 1), (17480, 17740, -1), (4680, 4930, 1), (5030, 6340, 1), (6490, 7255, 1), (12640, 12980, 1), (14040, 14180, -1)):
         strip(put, 'pez', a, b, sd * 6.6, step=4.9, y=-.35, skip=[(4590, 4610), (5560, 5590), (6900, 6930)])
         for m in range(a + 6, b - 4, 10):
             for k, r in enumerate((9.2, 16.4, 23.6, 31.0)):
@@ -34,13 +34,17 @@ def apply(S, api):
     for m in (4575, 4625, 6392, 6448, 5550, 5600, 6890, 6940): I('olive', m, 8.6)
     for m in range(4400, 7360, 170): I('tuna', m + 40, -7.4, dy=-.2)
     # the black mill on the hill, the first of them
-    y = W.ele(5400) + rel(5400, 40); la, lo = W.at(5400, 42); mill(I, la, lo, y - .6, 300, 1.1)
-    y = W.ele(4985) + rel(4985, -24); la, lo = W.at(4985, -25); mill(I, la, lo, y - .8, 60, 1.05); I('ch2', 5110, 9.5, yaw=10, dy=.1); [I('olive', m, r, dy=-.1) for m, r in ((4800, -9), (4840, -9), (4880, 9), (5040, -8.5), (5075, 9), (5150, 9), (5190, -8.6))]
-    for m in range(6560, 6790, 19): I('olive', m, -7.6, dy=-.1); I('olive', m + 9, 10.5, dy=-.1)
+    y = W.ele(5400) + rel(5400, 17); la, lo = W.at(5400, 17.5); mill(I, la, lo, y - .6, 300, 1.1)
+    y = W.ele(4985) + rel(4985, -16); la, lo = W.at(4985, -16); mill(I, la, lo, y - .8, 60, 1.05); I('ch2', 5110, 9.5, yaw=10, dy=.1); [I('olive', m, r, dy=-.1) for m, r in ((4800, -9), (4840, -9), (4880, 9), (5040, -8.5), (5075, 9), (5150, 9), (5190, -8.6))]
+    for m in range(6560, 6790, 19): I('olive', m, -7.6, dy=-.1)
     for a, b in ((11770, 12130), (12250, 12400)): strip(put, 'pez', a, b, 7.2, step=4.9, y=-.35)
     for m in range(11790, 12400, 46): I('olive', m, 11, dy=-.1)
     for k, m in enumerate(range(9616, 9700, 11)): I(('olive', 'bush')[k % 2], m, 7.5 + (k % 3), dy=-.1)
     for m in range(9536, 9600, 12): I('olive', m, 9.5 + (m % 5), dy=-.1); I('bush', m + 6, 7.4, dy=-.1)
+    # between the vines: a domed church at 5.85, a hamlet at 6.7, the last gardens of Imerovigli at 11.7
+    I('ch1', 5850, 10.5, y=-.3); T.add(foot(5850, 10.5, ('road', 0), 11, 15)); strip(put, 'wal', 5830, 5842, 7.0, y=0); strip(put, 'wal', 5858, 5872, 7.0, y=0)
+    for q, m in (('th5', 6702), ('gt1', 6709), ('st1', 6717), ('yd1', 6726), ('th6', 6736), ('sh4', 6745)): I(q, m, 8.4, y=.05); T.add(foot(m, 8.4, ('road', 0), *TS[q]))
+    strip(put, 'walb', 11644, 11770, 7.0, y=0); strip(put, 'walb', 3480, 3566, 7.0, y=-.1); strip(put, 'walb', 3480, 3566, -7.0, y=-.1); strip(put, 'wal', 3834, 3870, 7.0, y=-.1); la, lo = W.at(11712, 17); mill(I, la, lo, W.ele(11712) + rel(11712, 17) - .5, 320, 1.1); I('ch2', 11745, 11, yaw=8, dy=.1)
     # ---- Skaros
     la, lo = W.at(11190, -235); I('skaros', 11190, 0, at=(la, lo), head=W.head(11190) + 180, yy=W.ele(11190) - 1, foot=False)
     # three old mills in a row on the open rim, a shepherds' chapel in the bend beyond the pass
@@ -55,11 +59,11 @@ def apply(S, api):
     # ---- the red gorge: walls on both sides, white and painted fronts set in the rock, a chapel, lamps
     C += [cuts(12910, 13250, 'left', 11, seed=27), cuts(13290, 13560, 'left', 15, seed=28), cuts(13600, 13950, 'left', 9, seed=29), cuts(14750, 15090, 'left', 10, seed=31), cuts(15450, 15985, 'left', 14, 8.1, seed=32), cuts(15620, 15990, 'right', 11, 8.1, seed=33), cuts(16290, 16470, 'left', 10, seed=34), cuts(16500, 17330, 'left', 16, 8.1, seed=35), cuts(16520, 17310, 'right', 12, 8.1, seed=36)]
     fronts = ['cv1', 'cv2', 'cv4', 'cv3', 'cv1', 'cv4', 'cv2']; k = 0
-    for a, b, sd in ((15700, 15960, -1), (15690, 15950, 1), (16560, 17290, -1), (16600, 17270, 1)):
+    for a, b, sd in ((14790, 15060, -1), (15480, 15960, -1), (15690, 15950, 1), (16310, 16450, -1), (16560, 17290, -1), (16600, 17270, 1)):
         m = a + R.uniform(0, 8)
         while m < b:
-            q = 'cvk' if (sd, k) in ((-1, 3), (1, 17)) else fronts[k % 7]; w = IS[q][0]; r = 6.5
-            if rel(m, sd * 13) > 4: put(q, m, sd * r, y=.1); k += 1; m += w + R.choice((.6, 1.0, 9, 15, 22))
+            q = 'cvk' if (sd, k) in ((-1, 3), (1, 17)) else fronts[k % 7]; w = IS[q][0]; r = 7.5
+            if rel(m, sd * 13) > 4: put(q, m, sd * r, y=.1); k += 1; m += w + R.choice((.4, .6, .8, 5, 10))
             else: m += 6
         for m in range(int(a), int(b), 26): I('lamp', m + (sd > 0) * 13, sd * 4.9, y=.0)
     for k, m in enumerate(range(15650, 17300, 23)): (15960 < m < 16540) or I(('potw', 'potb', 'bush', 'tuna')[k % 4], m, (5.6, -5.6)[k % 2], y=.0)
@@ -69,7 +73,7 @@ def apply(S, api):
     # ---- far villages on the slopes to the open sea
     for m, r, q in VILLAGES: I(q, m, r, face='away', yaw=R.uniform(-40, 40), foot=False)
     # ---- the finish: windmills on their knolls against the sun, white houses stepping down below them
-    for i, (p, b, dist, wide, dy) in enumerate(MILLS): la, lo = ll(p[0] + math.sin(math.radians(b)) * dist, p[1] + math.cos(math.radians(b)) * dist); mill(I, la, lo, W.ele(W.END) + dy - .3, (320, 335, 300)[i], (1.35, 1.2, 1.3)[i])
+    for i, (p, b, dist, wide, dy) in enumerate(MILLS): la, lo = ll(p[0] + math.sin(math.radians(b)) * dist, p[1] + math.cos(math.radians(b)) * dist); mill(I, la, lo, W.ele(W.END) + dy - .3, (320, 335, 300)[i], (1.35, 1.2, 1.3)[i], 'd')
     # Oia below the finish: terraces and domes between the mills and all round, none higher than the sun's line
     from .towns import KD, ROAD, KX, KY
     from shapely.geometry import Polygon

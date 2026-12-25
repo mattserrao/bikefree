@@ -34,7 +34,7 @@ def townhouse(W, D, seed, floors=2, cols=3, col=WHITE, blue=BLUE, balcony=True, 
         if not far: lantern(m, dx + .95, 2.1, 0, far)
         sides(m, W, D, [1.0 + h * q if q == 0 else h0 + h * (q - 1) + .8 for q in range(floors)], far, blue); return m
     return f
-for n, W, D, a in (('th1', 8.4, 8.5, dict(seed=1, cols=3)), ('th2', 6.6, 8.5, dict(seed=2, cols=2, blue=TURQ, vaulted=True)), ('th3', 9.8, 9, dict(seed=3, cols=4, floors=2, blue='#2f6f9e')), ('th4', 7.4, 8.5, dict(seed=4, cols=3, floors=3, h=2.9, blue=BLUE2)), ('th5', 6.2, 8, dict(seed=5, cols=2, floors=1, vaulted=True, balcony=False))): thing(n, W, D)(townhouse(W, D, **a))
+for n, W, D, a in (('th1', 8.4, 8.5, dict(seed=1, cols=3)), ('th2', 6.6, 8.5, dict(seed=2, cols=2, blue=TURQ, vaulted=True)), ('th3', 9.8, 9, dict(seed=3, cols=4, floors=2, blue='#2f6f9e')), ('th4', 7.4, 8.5, dict(seed=4, cols=3, floors=3, h=2.9, blue=BLUE2)), ('th6', 9.2, 8.5, dict(seed=6, cols=3, floors=1, blue='#4c7f8c', vaulted=True, balcony=False)), ('th7', 8.0, 8.5, dict(seed=7, cols=3, floors=2, blue='#7a4a36', col='#f3e8d6')), ('th5', 6.2, 8, dict(seed=5, cols=2, floors=1, vaulted=True, balcony=False))): thing(n, W, D)(townhouse(W, D, **a))
 
 
 @thing('st1', 8.2, 8.5)
@@ -56,6 +56,11 @@ def shop(W, seed, goods, blue=BLUE, upper=True, awn='#f2ead8', D=8.5):
             if goods == 'pots':
                 for y in (.55, 1.15, 1.7): m.box(x, y, -.1, w * .9, .04, .2, '#8a6440', glow=.25); [m.lathe(x - w * .4 + j * w * .8 / 5, y + .04, -.14, [(.05, 0), (.10, .1), (.04, .2), (.08, .27)], 6, ['#2f6fb0', '#f4f0e6', '#c86a40', '#3f9aa4', '#e8c060'][m.R.integers(5)], .32, .4) for j in range(6)]
             elif goods == 'cloth': [m.quad((x - w * .42 + j * w * .28 + .24, 1.1, -.17), (x - w * .42 + j * w * .28, 1.1, -.17), (x - w * .42 + j * w * .28, 2.25, -.17), (x - w * .42 + j * w * .28 + .24, 2.25, -.17), ['#f8f4ea', '#3f7cc4', '#e8a0a0', '#f0d890'][j % 4], .3, both=True) for j in range(4)]
+            elif goods == 'hats':
+                for y in (.75, 1.35, 1.95): [m.lathe(x - w * .36 + j * w * .24, y, -.16, [(.24, 0), (.13, .02), (.12, .14), (.02, .17)], 9, ['#e8d8a8', '#f4f0e6', '#d8a860', '#7fb0de'][(j + int(y * 5)) % 4], .3) for j in range(4)]; m.box(x, y - .05, -.12, w * .9, .04, .22, '#8a6440', glow=.25)
+            elif goods == 'art':
+                for j in range(3):
+                    for y in (.7, 1.55): px = x - w * .30 + j * w * .30; m.box(px, y, -.09, w * .26, .7, .05, '#f8f4ea', glow=.3); m.F(px - w * .10, px + w * .10, y + .08, y + .36, -.125, ['#2f6fb0', '#e08a4a', '#2a5fae'][(j + int(y)) % 3], .35); m.F(px - w * .10, px + w * .10, y + .36, y + .62, -.125, ['#f0c070', '#7fb0de', '#f4e8d0'][(j + int(y)) % 3], .35)
             elif goods == 'food': m.box(x, .1, -.32, w * .9, .62, .46, WOOD); [m.box(x - w * .3 + j * w * .3, .72, -.32, w * .28, .10, .44, '#a8804f') or [m.ball(x - w * .3 + j * w * .3 + dx, .84 + .03 * ((dx > 0) + (dz > 0)), -.32 + dz, .062, ['#d8422f', '#f0a02c', '#7f9a3a', '#f2d050', '#8a3a5a'][(j + i * 3) % 5], 6) for dx in np.linspace(-w * .10, w * .10, 5) for dz in (-.14, 0, .14)] for j in range(3)]
         a, b = -W / 2 + .3, W / 2 - .3; m.quad((b, 3.05, -.1), (a, 3.05, -.1), (a, 2.65, -1.45), (b, 2.65, -1.45), awn, .04, both=True); m.quad((b, 2.45, -1.45), (a, 2.45, -1.45), (a, 2.65, -1.45), (b, 2.65, -1.45), blue, .02, both=True)
         far or [m.quad((a + (j + 1) * .55, 3.06, -.1), (a + j * .55 + .27, 3.06, -.1), (a + j * .55 + .27, 2.66, -1.46), (a + (j + 1) * .55, 2.66, -1.46), blue, .03) for j in range(int((b - a) / .55))]
@@ -63,7 +68,7 @@ def shop(W, seed, goods, blue=BLUE, upper=True, awn='#f2ead8', D=8.5):
         else: pergola(m, -W * .4, W * .4, .8, 4.2, H, far); far or [table(m, x, 2.2, H, far) for x in (-W * .22, W * .22)]
         sides(m, W, D, [1.0, H + .9] if upper else [1.0], far, blue); return m
     return f
-for n, W, a in (('sh1', 9.2, dict(seed=31, goods='pots')), ('sh2', 7.4, dict(seed=32, goods='cloth', blue=TURQ, upper=False)), ('sh3', 10.4, dict(seed=33, goods='food', blue='#2f6f9e')), ('sh4', 8.2, dict(seed=34, goods='pots', upper=False, awn='#dfe8ee'))): thing(n, W, 8.5)(shop(W, **a))
+for n, W, a in (('sh1', 9.2, dict(seed=31, goods='pots')), ('sh2', 7.4, dict(seed=32, goods='cloth', blue=TURQ, upper=False)), ('sh3', 10.4, dict(seed=33, goods='food', blue='#2f6f9e')), ('sh4', 8.2, dict(seed=34, goods='pots', upper=False, awn='#dfe8ee')), ('sh5', 8.8, dict(seed=35, goods='hats', blue='#4f8f7a', awn='#f0dcb0')), ('sh6', 9.6, dict(seed=36, goods='art', blue='#2a4f8a', upper=False, awn='#f6f2e8'))): thing(n, W, 8.5)(shop(W, **a))
 
 
 def captain(W, seed, col, blue, D=9):      # a sea captain's house: even, pilasters, fanlights, a colour of its own
@@ -154,7 +159,7 @@ def bal(far):      # a white balustrade, 5 m
     else: [m.lathe(x, .16, 0, [(.075, 0), (.10, .18), (.05, .36), (.075, .66)], 6, WHITE) for x in np.arange(-2.3, 2.4, .31)]
     m.box(-2.4, 0, 0, .34, 1.12, .4, WHITE); return m
 @thing('wal', 5, .4, 420)
-def wal(far): m = V(84); cube(m, 0, -.18, 5.02, .36, -3.5, .92, bev=.09); return m
+def wal(far): m = V(84); cube(m, 0, -.2, 5.06, .4, -4.5, .84, bev=.09); return m
 @thing('walb', 5, .4, 420)
 def walb(far): m = V(85); cube(m, 0, -.18, 5.02, .36, -3.5, .92, bev=.09); boug(m, [(-1.2, .95, 0, .6, .7), (-.3, 1.05, .05, .7, .75), (.7, .9, 0, .55, .7)], far, 260); return m
 @thing('lamp', reach=320, foot=.5, glow=[13, '#ffd08a', 1, 3.6])
@@ -167,7 +172,7 @@ def potw(far): m = V(88); pot(m, 0, 0, far, 1.5, col='#f0ebe0', plant=BOUG); pot
 @thing('bush', reach=300, foot=.8)
 def bush(far): m = V(89); boug(m, [(0, .9, 0, .95, .95), (.6, 1.6, 0, .8, .9), (-.5, 1.9, .1, .8, .9), (.1, 2.5, 0, .6, .8)], far, 480); m.lathe(0, 0, 0, [(.10, 0), (.07, .9)], 6, WOOD); return m
 @thing('olive', reach=420, foot=.8)
-def olive(far): m = V(90); m.lathe(0, 0, 0, [(.24, 0), (.17, .8), (.20, 1.7)], 7, '#7a6a55'); leaves(m, [(0, 2.9, 0, 1.25, .8), (.9, 2.5, .3, .85, .8), (-.85, 2.6, -.2, .9, .8), (.1, 3.5, .1, .8, .8)], 60 if far else 560, ['#7f8a62', '#8f9a70', '#6a7650', '#a0a884'], .36 if far else .19, '#5f6a48'); return m
+def olive(far): m = V(90); m.lathe(0, 0, 0, [(.24, 0), (.17, .8), (.20, 1.7)], 7, '#7a6a55'); leaves(m, [(0, 2.9, 0, 1.25, .8), (.5, 3.2, -.6, .7, .8), (-.5, 2.5, .7, .75, .8), (.9, 2.5, .3, .85, .8), (-.85, 2.6, -.2, .9, .8), (.1, 3.5, .1, .8, .8)], 80 if far else 900, ['#5a6644', '#68734e', '#485437', '#78815a'], .34 if far else .16, '#465236'); return m
 @thing('tables', reach=220, foot=.6)
 def tables(far): m = V(91); [table(m, x, 0, 0, far, c, 2) for x, c in ((-1.7, '#3f7cc4'), (1.7, '#f4f0e6'))]; parasol(m, 0, .1, 0, far, r=1.7); return m
 @thing('cat', reach=90, foot=0)
@@ -187,6 +192,15 @@ def village(seed, n, W):
             [m.F(x + q - .4, x + q + .4, h - 2.2, h - 1.0, z - .05, LIT if R.random() < .5 else GLASS, .8 if R.random() < .5 else 0) for q in (-w * .25, w * .25)]
         return m
     return f
+def slope(seed, W):      # a town's lower rows on the cliff, 40 m of it: always drawn, so that it is seen over the water
+    def f(far):
+        m = V(seed); R = np.random.default_rng(seed)
+        for k in range(4):
+            x = -W / 2
+            while x < W / 2: w = R.uniform(4, 7.5); h = R.choice((3, 3.2, 5.6)); z = 13 - k * 8 + R.uniform(-1, 1); y = -k * 6.2; cube(m, x + w / 2, z, w - .3, 6, y - 9, y + h, OCHRE if R.random() < .07 else WHITE, .02, False); R.random() < .3 and vault(m, x + w / 2, z, w - .5, 6, y + h, 1.5, n=5); R.random() < .09 and dome(m, x + w / 2, y + h, z + 3, 1.9, True); g = R.random() < .5; m.F(x + w * .3, x + w * .3 + .9, y + h - 2.3, y + h - 1.0, z - .05, LIT if g else GLASS, .85 if g else 0); m.F(x + w * .62, x + w * .62 + .9, y + h - 2.3, y + h - .6, z - .05, BLUE); x += w + R.choice((0, .2, 2.5))
+        return m
+    return f
+thing('slp1', 40, 26, reach=7000)(slope(121, 40)); thing('slp2', 40, 26, reach=7000)(slope(122, 40))
 thing('vil1', reach=6000)(village(101, 10, 19)); thing('vil2', reach=6000)(village(102, 14, 26)); thing('vil3', reach=6000)(village(103, 6, 13))
 
 

@@ -20,6 +20,11 @@ def myl(far):
         for i in range(30): a = i / 30 * 6.2832; m.quad((math.cos(a) * 3.52, 6.3, math.sin(a) * 3.52), (math.cos(a + .1) * 3.52, 6.3, math.sin(a + .1) * 3.52), (math.cos(a + .1) * 1.6, 8.3, math.sin(a + .1) * 1.6), (math.cos(a) * 1.6, 8.3, math.sin(a) * 1.6), tint(THATCH, .82 + .3 * m.R.random()), both=True)
     m.turned(lambda: door(m, 0, 1.1, 2.3, far, col=BLUE), .9, -3.5, -14); [m.turned(lambda: pane(m, 0, 0, .9, .6, far, g=.8), x, z, dg, y) for x, z, dg, y in ((-1.2, -3.2, 20, 3.4), (3.3, 0, -90, 3.4), (-3.3, .4, 90, 3.0), (0, 3.3, 180, 3.2))]
     m.rod((0, 7.0, 0), (0, 7.0, -4.7), .16, .13, 6, WOOD); return m
+@thing('myld', 7, 7, 2600)
+def myld(far):      # the same against the light, in its own shade
+    m = myl(far); m.C = [np.asarray(c, float) * (.30, .27, .33) if k[0] == 0 else c for c, k in zip(m.C, m.K)]; return m
+@thing('mylsaild', reach=2600)
+def mylsaild(far): m = mylsail(far); m.C = [np.asarray(c, float) * (.34, .28, .32) for c in m.C]; return m
 @thing('mylsail', reach=2600)
 def mylsail(far):      # its wheel: twelve spars, a ring, triangles of cloth furled to a half; turns about z
     m = V(2); R_ = 4.6; m.ball(0, 0, 0, .32, WOOD, 6)
@@ -74,7 +79,7 @@ def cave(W, seed, holes, blue=BLUE, col=WHITE, lamp=True, yard=True, bell=False)
         far or m.band([(-(r - .28) * math.cos(t), H - 1.0 + 1.42 * math.sin(t)) for t in T], [(-(r + .04) * math.cos(t), H - 1.0 + 1.76 * math.sin(t)) for t in T], -.14, blue if seed % 2 else WHITE2)
         for x, k in holes: door(m, x, 1.15, 2.4, far, col=blue, light=.85) if k == 'd' else pane(m, x, 1.0, 2.35, .95, far, g=.85, shut=None if far else blue) if k == 'w' else pane(m, x, 3.05, 4.05, .85, far, g=.85)
         cube(m, W * .30, 2.0, .9, .9, H, H + 1.9, col, .08, foot=False); lamp and not far and lantern(m, holes[0][0] + .95, 2.15, 0, far, 1.2)
-        if yard: m.box(0, -.5, -1.0, W + .6, .66, 2.0, '#d8cfc0'); (far or pot(m, -r + .5, -.8, far, 1.0), far or pot(m, r - .5, -.9, far, .8, plant=BOUG)); boug(m, [(-r + .3, 2.9, -.1, .8, .8), (-r + .9, 3.6, 0, .7, .7), (-r - .1, 2.0, -.1, .55, 1.1)], far, 230) if seed % 3 == 0 else None
+        if yard: m.box(0, -.6, -1.0, W + .6, .74, 2.0, '#d8cfc0'); (far or pot(m, -r + .5, -.8, far, 1.0), far or pot(m, r - .5, -.9, far, .8, plant=BOUG)); boug(m, [(-r + .3, 2.9, -.1, .8, .8), (-r + .9, 3.6, 0, .7, .7), (-r - .1, 2.0, -.1, .55, 1.1)], far, 230) if seed % 3 == 0 else None
         if bell: bells(m, 0, H + .6, .1, far, 1, 1.6, 1.0)
         return m
     return f
@@ -168,8 +173,8 @@ def wed(far):      # bride and groom, half as large again as life
     m.lathe(-.42 * k, 0, 0, [(.62 * k, 0), (.50 * k, .25 * k), (.26 * k, .85 * k), (.17 * k, 1.02 * k), (.21 * k, 1.28 * k), (.10 * k, 1.42 * k)], n, '#fbf8f2'); m.ball(-.42 * k, 1.60 * k, 0, .125 * k, '#e0b090', 10, sy=1.15); m.ball(-.42 * k, 1.66 * k, .04 * k, .14 * k, '#5a3a26', 9); m.quad((-.60 * k, 1.72 * k, .1 * k), (-.24 * k, 1.72 * k, .1 * k), (-.10 * k, .3 * k, .75 * k), (-.95 * k, .3 * k, .75 * k), '#fdfbf6', both=True)
     m.lathe(.28 * k, 0, 0, [(.15 * k, 0), (.16 * k, .85 * k), (.21 * k, 1.05 * k), (.23 * k, 1.36 * k), (.09 * k, 1.46 * k)], n, '#26303c'); m.ball(.28 * k, 1.66 * k, 0, .125 * k, '#d8a480', 10, sy=1.15); m.ball(.28 * k, 1.72 * k, .03 * k, .13 * k, '#2a201a', 9); m.F(.22 * k, .34 * k, 1.12 * k, 1.42 * k, -.215 * k, '#f4f0e6'); m.rod((-.24 * k, 1.28 * k, -.05), (.10 * k, 1.05 * k, -.22 * k), .05 * k, .04 * k, 6, '#e0b090'); m.rod((.10 * k, 1.32 * k, 0), (.0, 1.05 * k, -.22 * k), .06 * k, .05 * k, 6, '#26303c'); leaves(m, [(-.02, 1.12 * k, -.30 * k, .15 * k)], 10 if far else 60, ['#f4f0e6', '#e88aa0', '#d43a86', '#6f8f48'], .07, '#5c7a3c'); return m
 def donkey(m, x, z, far, c='#8f7f70', saddle=RED, k=1.25):
-    d = tint(c, .7); m.lathe(x, 1.02 * k, z + .62 * k, [(.05, 0), (.25 * k, .08 * k), (.30 * k, .45 * k), (.28 * k, .95 * k), (.20 * k, 1.22 * k), (.03, 1.28 * k)], 7 if far else 12, c, axis=(0, 0, -1)); [m.rod((x + a * k, .95 * k, z + b * k), (x + a * k, 0, z + (b + .04) * k), .075 * k, .05 * k, 5, d) for a in (-.15, .15) for b in (.45, -.42)]
-    m.rod((x, 1.18 * k, z - .55 * k), (x, 1.62 * k, z - .92 * k), .16 * k, .12 * k, 7, c); m.rod((x, 1.66 * k, z - .82 * k), (x, 1.42 * k, z - 1.30 * k), .13 * k, .075 * k, 7, c); m.ball(x, 1.40 * k, z - 1.30 * k, .085 * k, '#d8cfc4', 6); [m.rod((x + s * .06 * k, 1.72 * k, z - .84 * k), (x + s * .13 * k, 2.06 * k, z - .80 * k), .05 * k, .015 * k, 4, d) for s in (-1, 1)]; m.rod((x, 1.05 * k, z + .64 * k), (x + .04, .5 * k, z + .74 * k), .03 * k, .04 * k, 4, d)
+    d = tint(c, .7); m.lathe(x, 1.02 * k, z + .62 * k, [(.05, 0), (.25 * k, .08 * k), (.30 * k, .45 * k), (.28 * k, .95 * k), (.20 * k, 1.22 * k), (.03, 1.28 * k)], 7 if far else 12, c, axis=(0, 0, -1)); [(m.rod((x + a * k, 1.0 * k, z + b * k), (x + a * 1.05 * k, .48 * k, z + (b + (.07 if b > 0 else -.02)) * k), .125 * k, .062 * k, 6, c), m.rod((x + a * 1.05 * k, .50 * k, z + (b + (.07 if b > 0 else -.02)) * k), (x + a * 1.05 * k, .10 * k, z + b * k), .062 * k, .048 * k, 6, d), m.lathe(x + a * 1.05 * k, 0, z + b * k, [(.075 * k, 0), (.055 * k, .11 * k)], 6, '#2c2624')) for a in (-.15, .15) for b in (.45, -.42)]
+    m.rod((x, 1.18 * k, z - .55 * k), (x, 1.62 * k, z - .92 * k), .16 * k, .12 * k, 7, c); m.rod((x, 1.66 * k, z - .82 * k), (x, 1.42 * k, z - 1.30 * k), .13 * k, .075 * k, 7, c); m.ball(x, 1.40 * k, z - 1.30 * k, .085 * k, '#d8cfc4', 6); [m.lathe(x + s * .065 * k, 1.70 * k, z - .82 * k, [(.028 * k, 0), (.058 * k, .12 * k), (.045 * k, .24 * k), (.008, .31 * k)], 6, d, axis=(s * .32, 1, .12)) for s in (-1, 1)]; m.rod((x, 1.28 * k, z - .52 * k), (x, 1.74 * k, z - .86 * k), .05 * k, .035 * k, 4, tint(c, .5)); m.rod((x, 1.05 * k, z + .64 * k), (x + .04, .5 * k, z + .74 * k), .03 * k, .04 * k, 4, d)
     m.lathe(x, 1.05 * k, z + .30 * k, [(.33 * k, 0), (.34 * k, .55 * k)], 7 if far else 12, saddle, axis=(0, 0, -1)); far or [m.ball(x + s * .34 * k, .92 * k, z + .06 * k + .16 * j * k, .035 * k, ['#f0c23c', BLUE2][j % 2], 5) for s in (-1, 1) for j in range(-2, 3)]
 @thing('train', 3, 14, 420, .35)
 def train(far):      # four donkeys one behind the other, a man before them; they look along −z

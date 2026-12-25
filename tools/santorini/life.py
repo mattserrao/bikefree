@@ -9,18 +9,18 @@ def ahead(m, right, up=None): la, lo = W.at(m, right); return la, lo
 def apply(S, api):
     I = api['item']; END = api['END']; R = S['raceDay']
     crowd = lambda a, b, per, rows, name: {'fromM': a, 'toM': b, 'perM': per, 'rows': rows, 'flags': .1, 'orange': .1, 'cheer': .8, 'name': name}
-    R['crowd'] = [crowd(8, 140, .4, 2, 'Athinios'), crowd(4062, 4260, .5, 2, 'The rim'), crowd(8450, 8590, .45, 2, 'Fira'), crowd(10930, 11090, .45, 2, 'Imerovigli'), crowd(19350, 19470, 1.1, 3, 'Oia'), crowd(19470, 19620, 1.3, 3, 'Finish')]
-    R['barriers'] = [{'fromM': 19350, 'toM': 19620}]; R['paint'] = [q for q in R['paint'] if q['toM'] < 18600]
+    R['crowd'] = [crowd(8, 140, .4, 2, 'Athinios'), crowd(4062, 4260, .5, 2, 'The rim'), crowd(8450, 8590, .45, 2, 'Fira'), crowd(10930, 11090, .45, 2, 'Imerovigli'), {**crowd(19360, 19470, 1.1, 3, 'Oia'), 'sides': 'left'}, {**crowd(19470, 19620, 1.3, 3, 'Finish'), 'sides': 'left'}]
+    R['barriers'] = [{'fromM': 19355, 'toM': 19620, 'sides': 'left'}]; R['paint'] = [q for q in R['paint'] if q['toM'] < 18600]
     P = S.setdefault('roadsidePeople', [])
     def people(m, side, lat, n, pose='mixed', along=8, **o): P.append({'atM': m, 'side': side, 'lat': lat, 'alongM': along, 'count': n, 'pose': pose, **o})
-    for m in [3660, 3740, *range(7600, 11640, 118)]: people(m, 'right', 6.1, 3, 'talk' if m % 3 else 'mixed', 9)
-    for m in range(7440, 11700, 190): people(m, 'left', 4.6, 3, 'mixed', 8, face='away' if m % 2 else 'road')
+    for m in [3660, 3740, *range(7600, 11640, 62)]: people(m, 'right', 5.6, 3, 'talk' if m % 3 else 'mixed', 9, roadYM=.19)
+    for k, m in enumerate(range(7440, 11700, 104)): people(m, 'left', 4.6, 3, 'mixed', 8, face='away' if k % 2 else 'road', roadYM=.19)
     for m in range(18690, 19300, 52): people(m, 'left' if m % 4 else 'right', 4.1, 3, 'cheer', 9)
     for m, sd, lat, n, pose in ((44, 'right', 9, 4, 'talk'), (4600, 'right', 11, 4, 'talk'), (6420, 'right', 11, 4, 'talk'), (12222, 'left', 6.6, 3, 'mixed'), (14400, 'left', 6.6, 2, 'mixed'), (16210, 'left', 8.2, 5, 'talk'), (16700, 'right', 5.6, 2, 'talk'), (15800, 'left', 5.6, 2, 'talk'), (17100, 'left', 5.6, 3, 'cheer'), (17840, 'right', 6.0, 3, 'cheer')): people(m, sd, lat, n, pose)
     for m, lat in ((6660, 13), (6680, 15), (5700, 14), (17620, -14)): people(m, 'right' if lat > 0 else 'left', abs(lat), 3, 'mixed', 14, face='around', note='the harvest')
-    I('train', 6700, 13.5, face='along', dy=.0)
+    I('train', 6640, 13.5, face='along', dy=.0)
     # ---- small finds, each against a light background
-    I('octo', 96, 6.4, y=.05, yaw=30); I('cat', 7705, -5.0, y=1.04, face='road', scale=1.25); I('wed', 10984, -4.6, y=.08, face='back', yaw=25, scale=1.05); I('train', 14330, -6.8, face='back', y=-.15); I('cat', 16244, 5.6, y=1.0, face='road', scale=1.25); I('train', 1390, -7.2 if False else 7.4, face='back', dy=0)
+    I('octo', 96, 6.4, y=.05, yaw=30); I('cat', 7705, -5.0, y=1.04, face='road', scale=1.25); I('wed', 10984, -4.6, y=.08, face='back', yaw=25, scale=1.05); I('train', 14330, -8.2, face='back', y=-.15); I('cat', 16244, 5.6, y=1.0, face='road', scale=1.25); I('train', 1390, -7.2 if False else 7.4, face='back', dy=0)
     I('arch', 18668, 0, y=0, face='back'); I('arch2', 18846, 0, y=0, face='back'); I('arch', 19112, 0, y=0, face='back')
     # ---- boats: working sails under the bare rim, the evening's fleet off Oia, ferries out on the caldera
     def at(m, r): la, lo = W.at(m, r); return [round(la, 6), round(lo, 6)]

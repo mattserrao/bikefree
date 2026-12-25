@@ -10,11 +10,12 @@ KX, KY = W.KX, W.R; ROAD = LineString([(W.at(m)[1] * KX, W.at(m)[0] * KY) for m 
 def rel(m, right): """how high the land lies against the road there"""; L = LAND['right' if right > 0 else 'left']; q = min(max(m / 10, 0), len(L) - 1.001); i = int(q); f = q - i; return float(np.interp(abs(right), LATS, L[i]) * (1 - f) + np.interp(abs(right), LATS, L[i + 1]) * f)
 
 # the caldera side: from, to, what: "row" street houses, "open" a balustrade over the terraces
-LEFT = [(3610, 3810, 'row'), (7400, 7560, 'open'), (7560, 7650, 'row'), (7650, 7790, 'open'), (7790, 7930, 'row'), (7930, 8190, 'row'), (8190, 8330, 'open'), (8330, 8440, 'row'), (8440, 8660, 'open'), (8660, 8790, 'row'), (8790, 8930, 'open'), (8930, 9040, 'row'), (9040, 9200, 'open'), (9200, 9300, 'row'), (9300, 9420, 'open'), (9420, 9560, 'row'),
-        (9560, 9870, 'row'), (9870, 10010, 'open'), (10010, 10110, 'row'), (10110, 10260, 'open'), (10260, 10370, 'row'), (10370, 10540, 'open'), (10540, 10650, 'row'), (10650, 10800, 'open'), (10800, 10890, 'row'), (10890, 11130, 'open'), (11130, 11230, 'row'), (11230, 11420, 'open'), (11420, 11510, 'row'), (11510, 11700, 'open'),
+LEFT = [(3570, 3830, 'row'), (7400, 7560, 'open'), (7560, 7650, 'row'), (7650, 7790, 'open'), (7790, 7930, 'open'), (7930, 8190, 'row'), (8190, 8330, 'open'), (8330, 8440, 'row'), (8440, 8660, 'open'), (8660, 8790, 'open'), (8790, 8930, 'open'), (8930, 9040, 'row'), (9040, 9200, 'open'), (9200, 9300, 'row'), (9300, 9420, 'open'), (9420, 9560, 'row'),
+        (9560, 9760, 'row'), (9760, 9870, 'open'), (9870, 10010, 'open'), (10010, 10110, 'row'), (10110, 10260, 'open'), (10260, 10370, 'open'), (10370, 10540, 'open'), (10540, 10650, 'row'), (10650, 10800, 'open'), (10800, 10890, 'open'), (10890, 11130, 'open'), (11130, 11230, 'row'), (11230, 11420, 'open'), (11420, 11510, 'open'), (11510, 11700, 'open'),
         (17760, 17860, 'open'), (17860, 17930, 'row'), (17930, 18200, 'open'), (18200, 18330, 'row'), (18330, 18470, 'open'), (18470, 18650, 'row'), (18650, 18780, 'lane'), (18780, 18850, 'gap'), (18850, 19040, 'lane'), (19040, 19100, 'gap'), (19100, 19290, 'lane'), (19290, 19490, 'end')]
-RIGHT = [(3610, 3800, 'row'), (7405, 11640, 'row'), (17800, 18650, 'row'), (18650, 19310, 'lane')]
-STREET = ['th1', 'sh1', 'th2', 'st1', 'th5', 'sh2', 'th3', 'cp3', 'th4', 'sh4', 'gt1', 'th1', 'sh3', 'th2', 'yd1', 'st1', 'cp1']; LANE = ['sh1', 'th2', 'cp1', 'sh2', 'st1', 'cp2', 'th5', 'sh4', 'cp3', 'th1', 'gt1', 'sh3', 'th2']
+RIGHT = [(3570, 3830, 'row'), (7270, 11640, 'row'), (17800, 18650, 'row'), (18650, 19310, 'lane')]
+CALM = ['th5', 'gt1', 'th6', 'th2', 'st1', 'th1', 'yd1', 'th7', 'th6', 'cp2', 'sh6', 'th5', 'gt1', 'st1', 'th3']      # Imerovigli: low vaults, gates, gardens
+STREET = ['th1', 'sh1', 'th2', 'st1', 'th5', 'sh5', 'th3', 'cp3', 'th4', 'sh6', 'th7', 'sh2', 'sh4', 'gt1', 'th1', 'sh3', 'th2', 'yd1', 'st1', 'cp1']; LANE = ['sh1', 'th2', 'cp1', 'sh2', 'st1', 'cp2', 'th5', 'sh6', 'th7', 'sh5', 'cp3', 'th1', 'gt1', 'sh3', 'th2']
 KD = ['kd1', 'kd2', 'kd3', 'kd4', 'kd5']
 CHURCHES = [('ch1', 7472, 19, -4.6, 'back', 8), ('ch2', 7722, 12.5, -2.4, 'back', -8), ('ch1', 8268, 21, -5.2, 'back', -6), ('ch3', 8560, 33, -5.2, 'road', 0), ('ch1', 8862, 18.5, -4.4, 'back', 6), ('ch2', 9122, 12.5, -2.6, 'back', 4), ('ch2', 9356, 13, -2.6, 'back', 0), ('ch1', 9946, 19, -4.8, 'back', 10), ('ch2', 10186, 13, -2.8, 'back', 0), ('ch1', 10456, 19, -4.8, 'back', -8), ('ch2', 10722, 12.5, -2.5, 'back', 5),
             ('ch1', 11010, 19, -4.6, 'back', 4), ('ch2', 11320, 13, -2.8, 'back', -6), ('ch1', 11606, 19, -4.8, 'back', 0), ('ch2', 17812, 13, -2.6, 'back', 0), ('ch1', 18076, 19, -4.6, 'back', 6), ('ch2', 18402, 12.5, -2.4, 'back', 0), ('ch1', 18815, 16.5, -3.6, 'back', 8), ('ch1', 19070, 15.5, -3.6, 'back', 0)]
@@ -67,17 +68,17 @@ def strip(put, asset, a, b, right, step=4.7, y=0., face='road', skip=(), seed=0,
         n_ += 1; m += step / k
 
 
-def cascades(put, a, b, seed, r0=9.5, rows=5, keep=.97):
+def cascades(put, a, b, seed, r0=9.5, rows=5, keep=.97, sd=-1):
     """terraces down the cliff under the balustrade, each lower and farther out"""
     R = random.Random(seed); n = 0
     for k in range(rows):
         m = a + R.uniform(2, 9) + 8
         while m < b - 6:
             r = r0 + k * 15.2 + R.uniform(-1.0, 1.0); q = R.choice(KD); w, d = SIZE[q]; g = foot(m, -r, ('away', R.uniform(-7, 7)), w, d * .92, 0)
-            la = foot(m, -(r + d * .92), ('away', 0), w, d * .92)      # its back towards the road at r, its front out at r + d
+            la = foot(m, sd * (r + d * .92), ('away', 0), w, d * .92)      # its back towards the road at r, its front out at r + d
             hit_ = False
             if R.random() < keep and ROAD.distance(la) > 6.4 and not T.hit(la, 14):
-                top = min(-1.15 - .30 * (r - 9), rel(m, -(r + 3)) + 1.4); put(q, m, -r, y=round(top, 2), face='away', yaw=R.uniform(-5, 5)); T.add(la); n += 1; hit_ = True
+                top = min(-1.15 - .30 * (r - 9), rel(m, sd * (r + 3)) + 1.4); put(q, m, sd * r, y=round(top, 2), face='away', yaw=R.uniform(-5, 5)); T.add(la); n += 1; hit_ = True
             m += w * R.uniform(.92, 1.08) if hit_ else 4
     return n
 
@@ -95,15 +96,36 @@ def apply(S, api):
         put(q, m, -r, y=y, face=face, yaw=t); T.add(g)
     lane = lambda k: k in ('lane', 'gap')
     for i, (a, b, k) in enumerate(LEFT):
-        if k == 'row': n['left'] = n.get('left', 0) + row(put, a, b, -1, STREET, 7.0, 10 + i); strip(put, 'wk', a, b, -3.2); n['down'] = n.get('down', 0) + (a > 5000 and cascades(put, a, b, 40 + i, r0=16.5, rows=5))
+        if k == 'row': n['left'] = n.get('left', 0) + row(put, a, b, -1, CALM if a > 10200 and a < 12000 else STREET, 7.0, 10 + i); strip(put, 'wk', a, b, -3.2); n['down'] = n.get('down', 0) + (a > 5000 and cascades(put, a, b, 40 + i, r0=16.5, rows=5))
         elif k == 'lane': n['lane'] = n.get('lane', 0) + row(put, a, b, -1, LANE, 4.7, 10 + i, y=.0, clear=3.9); n['down'] = n.get('down', 0) + cascades(put, a, b, 40 + i, r0=13.8, rows=5)
         elif k == 'end': n['down'] += cascades(put, a, b, 40 + i, r0=8.5, rows=6)
         else:
             L = 5.05 if k == 'open' else 4.75; k == 'open' and strip(put, 'wkn', a, b, -3.2); strip(put, 'bal', a, b, -L, y=.16, seed=i); n['down'] = n.get('down', 0) + cascades(put, a, b, 40 + i, r0=7.2 if k == 'open' else 6.6, rows=5)
             for j, m in enumerate(np.arange(a + 6, b - 3, 21)): k == 'open' and put('lamp', m, -4.7, y=.18); put('potw' if j % 2 else 'potb', m + 9, -(L - .55), y=.18)
     for i, (a, b, k) in enumerate(RIGHT):
-        if k == 'row': n['right'] = n.get('right', 0) + row(put, a, b, 1, STREET, 7.0, 70 + i); strip(put, 'wk', a, b, 3.2)
+        if k == 'row': n['right'] = n.get('right', 0) + (row(put, a, 10200, 1, STREET, 7.0, 70 + i) + row(put, 10200, b, 1, CALM, 7.0, 90 + i) if a < 10200 < b else row(put, a, b, 1, STREET, 7.0, 70 + i)); strip(put, 'wk', a, b, 3.2)
         else: n['lane'] = n.get('lane', 0) + row(put, a, b, 1, LANE, 4.7, 70 + i, y=.0, clear=3.9)
+    # what lay open: the bank in Fira's bend, the last houses before Oia's square, terraces beside the gorge's gap
+    for m in np.arange(9525, 9640, 3):
+        for r in (7.5, 9.5, 12):
+            q = ('th5', 'th2', 'gt1', 'th6')[int(m) % 4]; w, d = SIZE[q]; g = foot(m, r, ('road', 0), w - .3, d)
+            if ROAD.distance(g) > 5.6 and not T.hit(g, .4): put(q, m, r, y=.17); T.add(g); break
+    n['lane'] += row(put, 19292, 19350, -1, LANE, 6.2, 201, y=0, clear=5.0) + row(put, 19372, 19470, -1, ['th1', 'cp2', 'th3', 'st1', 'th2', 'cp3'], 12.5, 202, y=.0, clear=9)
+    strip(put, 'wkn', 19300, 19566, 4.55, y=0); strip(put, 'wkn', 19286, 19352, -4.55, y=0); strip(put, 'bal', 19318, 19562, 6.2, y=.12); n['down'] += cascades(put, 19318, 19480, 203, r0=8.2, rows=4, sd=1)
+    for r in (7.6, 13.5, 20, 27):      # Fira's bend: the bank in walled terraces, houses and bougainvillea on them
+        for m in np.arange(9566, 9640, 5.2):
+            g = foot(m, r, ('road', 0), 5, .6)
+            if ROAD.distance(g) > 5.6 and not T.hit(g, .1): put('walb', m, r, y=round(rel(m, r) + (.0 if r < 8 else .3), 2))
+            g = foot(m, r + 2, ('road', 0), 5.5, 4.4); q = ('th5', 'olive', 'th6', 'bush', 'yd1')[(int(m) + int(r)) % 5]
+            if ROAD.distance(g) > 8 and not T.hit(g, .1): put(q, m, r + 1.6, y=round(rel(m, r + 2) + .1, 2)); T.add(g)
+    for r, h in ((15.4, 1.6), (17.6, 1.5), (19.8, 1.3), (22.0, 1.0)):
+        for k, m in enumerate(np.arange(9562, 9604, 4.7)):
+            if ROAD.distance(foot(m, r, ('road', 0), 5, .4)) > 5.4: put('walb', m, r, y=round(rel(m, r) + h - .92, 2)); k % 2 and put('bush', m + 2, r + .9, y=round(rel(m, r + 1) + .4, 2))
+    strip(put, 'walb', 14640, 14786, -6.4, y=-.05); [put(('olive', 'bush', 'olive', 'th5' if m > 14700 else 'olive')[k % 4], m, -(9.5 + 4 * (k % 2)), y=round(rel(m, -(9.5 + 4 * (k % 2))) - .1, 2)) for k, m in enumerate(range(14646, 14784, 12))]
+    strip(put, 'walb', 16008, 16270, -6.4, y=-.05); [put('olive' if k % 3 else 'bush', m, -(9 + 5 * (k % 2)), y=round(rel(m, -(9 + 5 * (k % 2))) - .1, 2)) for k, m in enumerate(range(16016, 16266, 13))]
+    strip(put, 'bal', 16012, 16180, 5.9, y=.02); strip(put, 'bal', 16260, 16500, 5.9, y=.02); n['down'] += cascades(put, 16030, 16480, 204, r0=8.0, rows=2, sd=1)
+    for a, b, r in ((7440, 9000, 84), (10000, 11680, 84), (17800, 19280, 80)):
+        for k, m in enumerate(range(a, b, 44)): put('slp1' if k % 2 else 'slp2', m, -r, y=round(rel(m, -78) + 1.0, 2), face='away')
     # behind the street on the land side: more roofs
     R = random.Random(5); k = 0
     for a, b, kind in RIGHT:
