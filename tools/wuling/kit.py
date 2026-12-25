@@ -329,6 +329,12 @@ def apron(m):
     for i in range(3):
         for j in range(2): c = rgb('#96938a') * (.93 + .10 * R.random()); m.box(-2 + 2 * i, -.05, -1.02 + 2.35 * j + .28, 1.97, .07 + .004 * ((i + j) % 2), 2.32, c)
     for k in range(10 if m.l == 0 else 3): n = 10 if m.l == 0 else 3; m.box(-3 + (k + .5) * 6 / n, -.05, -2.36, 6 / n * .94, .055, .40, '#77756d')
+def plaza(m):
+    """The place at the end of the road: thirty metres of pale slabs, a low wall along the drop with gaps to look through."""
+    n = (10, 5, 2)[m.l]; w, d = 30, 25; m.box(0, -1.6, 0, w, 1.52, d, '#7f7c73'); R = np.random.default_rng(5)
+    for i in range(n):
+        for j in range(n): m.box(-w / 2 + (i + .5) * w / n, -.09, -d / 2 + (j + .5) * d / n, w / n - (.05 if m.l < 2 else 0), .10, d / n - (.05 if m.l < 2 else 0), rgb('#a39f94') * (.92 + .12 * R.random()))
+    for k in range(9): x = -13.2 + k * 3.3; m.box(x, -.8, -d / 2 + .3, 2.7, 1.42, .5, '#8f8b80'); m.box(x, .62, -d / 2 + .3, 2.85, .12, .66, '#b0ab9d')
 def cableway(m):
     """A farmer's goods lift: a timber trestle, a drum engine under a tin roof, wires going off down the slope, a crate of cabbages on its hook."""
     for s in (-1, 1): limb(m, [(s * 1.5, -1.5, -.6), (s * .35, 5.6, 0)], [.13, .11], '#7a674f', 7); limb(m, [(s * 1.5, -1.5, 1.4), (s * .35, 5.6, .2)], [.13, .11], '#7a674f', 7)
@@ -359,7 +365,7 @@ def tea_break(m):
 
 S1 = ('山產水果', ('#a8322a', '#fff4dc'), ('#e0ab2a', '#7a1f18', '水果')); S2 = ('高山茶行', ('#2f5a48', '#f6e6b0'), ('#a8322a', '#fff4dc', '烏龍茶')); S3 = ('雲海民宿', ('#33598a', '#ffffff'), ('#efe6d2', '#a8322a', '民宿')); S4 = ('大禹嶺小吃', ('#e0ab2a', '#7a1f18'), ('#2f5a48', '#f6e6b0', '牛肉麵'))
 KIT = {'wl_shop': shop('a', 6.4, 2, '#d9cdb4', 'green', S1, 3, 'fruit'), 'wl_shopb': shop('b', 5.8, 3, '#cdd4cb', None, S2, 4), 'wl_shopc': shop('c', 7.0, 3, '#dcc3ac', 'red', S3, 5), 'wl_shopd': shop('d', 6.0, 2, '#cfcabf', 'blue', S4, 8, 'fruit'), 'wl_stall': stall('fruit', 3, 'green'), 'wl_stallb': stall('tea', 4, 'red'), 'wl_stallc': stall('soup', 5, 'blue'),
-       'wl_gate': gate, 'wl_temple': temple, 'wl_strings': strings, 'wl_tea': tea_house, 'wl_lodge': lodge, 'wl_station': station, 'wl_police': police, 'wl_deck': deck(9), 'wl_deckb': deck(18), 'wl_summit': summit, 'wl_three': stone3000, 'wl_block': blocks, 'wl_apron': apron, 'wl_cable': cableway, 'wl_mikado': pheasants, 'wl_break': tea_break}
+       'wl_gate': gate, 'wl_temple': temple, 'wl_strings': strings, 'wl_tea': tea_house, 'wl_lodge': lodge, 'wl_station': station, 'wl_police': police, 'wl_deck': deck(9), 'wl_deckb': deck(18), 'wl_summit': summit, 'wl_three': stone3000, 'wl_block': blocks, 'wl_apron': apron, 'wl_plaza': plaza, 'wl_cable': cableway, 'wl_mikado': pheasants, 'wl_break': tea_break}
 
 
 def main():

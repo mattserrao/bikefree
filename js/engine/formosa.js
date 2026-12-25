@@ -20,7 +20,7 @@ function canes(r, n, leaves, wide) {
 }
 /** A rhododendron: a round bush of small dark leaves, set all over with trusses of flowers (their vT.x is 2 and more). */
 function rhodo(r, trusses, petals, leaves, big = 1) {
-  const B = new Build(), on = (k, n, q) => { const y = 1 - (k + .5) / n * .95, a = k * 2.39996 + r() * .5, s = Math.sqrt(Math.max(0, 1 - y * y)), w = q * (.92 + .16 * Math.sin(a * 3 + 1)); return [v3(Math.cos(a) * s * .62 * w, y * .74 * w + .04, Math.sin(a) * s * .62 * w), v3(Math.cos(a) * s, y * .9 + .12, Math.sin(a) * s).normalize()]; };
+  const B = new Build(), on = (k, n, q) => { const y = 1 - (k + .5) / n * .95, a = k * 2.39996 + r() * .5, s = Math.sqrt(Math.max(0, 1 - y * y)), w = q * (.84 + .22 * Math.sin(a * 3 + 1) + .14 * Math.sin(a * 5 + y * 6)); return [v3(Math.cos(a) * s * .62 * w, y * .74 * w + .04, Math.sin(a) * s * .62 * w), v3(Math.cos(a) * s, y * .9 + .12, Math.sin(a) * s).normalize()]; };
   for (let k = 0; k < leaves; k++) { const [p, o] = on(k, leaves, .90), d = o.clone().add(v3(r() - .5, r() * .3, r() - .5)).normalize(), s = v3().crossVectors(d, UP).normalize(); leaf(B, p, d, s, .15 * big, .036 * big, .25 + .6 * p.y, r(), o); }
   for (let k = 0; k < trusses; k++) { const [p, o] = on(k, trusses, 1), c = r(), X = v3().crossVectors(o, Math.abs(o.y) > .9 ? v3(1, 0, 0) : UP).normalize(), Y = v3().crossVectors(o, X), L = (.070 + .03 * r()) * big; for (let j = 0; j < petals; j++) { const b = j / petals * 6.283 + c * 6, d = X.clone().multiplyScalar(Math.cos(b)).addScaledVector(Y, Math.sin(b)).addScaledVector(o, .45).normalize(), s = X.clone().multiplyScalar(-Math.sin(b)).addScaledVector(Y, Math.cos(b)); leaf(B, p, d, s, L, L * .42, 2 + .9 * Math.max(0, p.y), c, o); } }
   return B;
@@ -37,7 +37,7 @@ export const MORE_FORMOSA = {
   },
   dujuan(x, r) {
     const D = { spots: [], stray: .05, ...x.place.dujuan }, Y = { m: [2850, 2960], ...x.place.yushania }, at = (c) => { let k = 0; for (const [a, b, R] of D.spots) k = Math.max(k, ss(R, R * .62, Math.hypot(c.x - a, c.z - b) + (c.nz[2] - .5) * R * .5)); return k; };
-    const grow = (near, k) => (c) => { x.read(c); const q = at(c); c.s = k * (.85 + .9 * c.r) * (.75 + .5 * q) * (.7 + .3 * ss(near, near + 8, c.road)); return ss(near, near + 1, c.road) * (c.hard ? 0 : 1) * ss(1.7, 1.3, c.sl) * Math.max(q * ss(.30, .46, c.nz[1] * .55 + c.nz[0] * .45), D.stray * ss(Y.m[0], Y.m[1], c.h) * ss(.5, .62, c.nb[2])); };
-    return [{ name: 'rhodo1', title: 'Engine rhododendrons', shadow: true, build: rhodo(r, 120, 5, 90), far: { build: rhodo(r, 34, 3, 26, 2.05), from: 42 }, thinShade: .4, count: 5200, span: 330, seed: 83, wind: .03, road: 7, where: grow(7, 1.35), surface: BLOOM }];
+    const grow = (near, k) => (c) => { x.read(c); const q = at(c); c.s = k * (.85 + .9 * c.r) * (.75 + .5 * q) * (.7 + .3 * ss(near, near + 8, c.road)); return ss(near, near + 1, c.road) * (c.hard ? 0 : 1) * ss(1.7, 1.3, c.sl) * Math.max(q * ss(.24, .38, c.nz[1] * .55 + c.nz[0] * .45), D.stray * ss(Y.m[0], Y.m[1], c.h) * ss(.5, .62, c.nb[2])); };
+    return [{ name: 'rhodo1', title: 'Engine rhododendrons', shadow: true, build: rhodo(r, 210, 5, 170, .74), far: { build: rhodo(r, 40, 3, 26, 1.95), from: 26 }, thinShade: .4, count: 9000, span: 330, seed: 83, wind: .03, road: 7, where: grow(7, 1.35), surface: BLOOM }];
   },
 };

@@ -8,12 +8,13 @@ TUNNEL = (3822, 3926)
 CUTS = [(560, 760, 1, 6), (1230, 1400, 1, 8), (2370, 2500, 1, 8), (4760, 4860, 1, 9), (5320, 5440, -1, 9), (6120, 6220, 1, 7), (7460, 7580, 1, 7), (8440, 8560, 1, 7), (10560, 10660, 1, 7), (13420, 13640, -1, 9)]
 # level places for what stands beside the road: metres along, metres right (− left), half along, half across, height over the road
 PADS = [(44, 24, 20, 13, .1), (150, 15, 18, 8, .1), (3975, 14.5, 26, 9.5, .05), (4030, 15, 30, 10, .05), (3990, -13.5, 34, 7.5, .05), (4080, 15, 34, 10, .05), (4070, -12, 30, 7, .05), (4185, 13, 14, 7, .1), (3225, -12.5, 16, 6.5, .0), (7066, 17, 20, 10, .1), (8690, -13, 14, 6.5, .0),
-        (9205, 27, 34, 15, .5), (9150, -14, 22, 8, .0), (12350, -13.5, 16, 7, .0), (12790, 26, 30, 15, .4), (12830, -15, 24, 9, .0), (14080, 15, 60, 9, .1), (14070, -14, 70, 8, -.1), (1702, 13.5, 8, 5.5, .2), (10010, -12, 10, 5, .0)]
+        (9205, 27, 34, 15, .5), (9150, -14, 22, 8, .0), (12350, -13.5, 16, 7, .0), (12790, 26, 30, 15, .4), (12830, -15, 24, 9, .0), (14080, 15, 60, 9, .1), (14050, -14, 50, 8, -.1), (1702, 13.5, 8, 5.5, .2), (10010, -12, 10, 5, .0)]
 SHIMEN = (11440, 12260)      # (the hillside of rhododendrons, left of the road, laid back so that it is seen from the saddle)
 PASS = 14050      # (from here on the ground to the south-west falls away)
 FAN = (192, 274)
+LOOK = (236, 15, 19)      # (the place that looks over the cloud, from the end of the road: compass, metres off, how wide)
 # peaks that stand in the cloud: (seen from metre, compass, km away, top, half width at the cloud, seed)
-PEAKS = [(PASS, 214, 6.6, 3330, 1500, 1), (PASS, 232, 10.5, 3960, 2700, 2), (PASS, 266, 8.4, 3170, 1500, 3), (PASS, 200, 12.5, 3900, 2900, 4), (PASS, 281, 14.5, 4050, 3000, 5), (7080, 93, 10.5, 3280, 1900, 6), (7080, 79, 15.0, 3950, 2900, 7), (9900, 68, 12.0, 3560, 2100, 8)]
+PEAKS = [(PASS, 214, 6.6, 3420, 2100, 1), (PASS, 232, 10.5, 4060, 3600, 2), (PASS, 266, 8.4, 3230, 2000, 3), (PASS, 200, 12.5, 3980, 3900, 4), (PASS, 281, 14.5, 4150, 4000, 5), (7080, 93, 10.5, 3400, 2500, 6), (7080, 79, 15.0, 4000, 3800, 7), (9900, 68, 12.0, 3650, 2900, 8)]
 
 
 def noise(x, y, s, seed=0):
@@ -29,6 +30,6 @@ def peaks(x, y):
     out = np.full(np.shape(x), -1e9)
     for m, brg, km, top, wide, seed in PEAKS:
         ox, oy = W.xy(m); a = math.radians(brg); cx, cy = ox + math.sin(a) * km * 1000, oy + math.cos(a) * km * 1000; dx, dy = x - cx, y - cy; t = a + math.pi / 2 + (seed * 1.7) % 1.1 - .55; u, v = dx * math.sin(t) + dy * math.cos(t), dx * math.cos(t) - dy * math.sin(t)      # (its crest lies about square to the look)
-        th = np.arctan2(v, u); r = np.hypot(u / 1.45, v); spur = 1 + .20 * np.sin(th * 5 + seed) + .11 * np.sin(th * 9 + seed * 2.3); q = r / (wide * spur); h = top - (top - 2250) * (1 - (1 - np.clip(q, 0, 1.25)) * np.abs(1 - np.clip(q, 0, 1.25)) ** .38)
+        th = np.arctan2(v, u); r = np.hypot(u / 1.45, v); spur = 1 + .20 * np.sin(th * 5 + seed) + .11 * np.sin(th * 9 + seed * 2.3); q = r / (wide * spur); h = top - (top - 2150) * (1 - np.sign(1 - q) * np.abs(1 - np.clip(q, 0, 1.25)) ** 1.75)
         crest = 330 * (ridged(u, v, 900, seed) - .62) * S(.75, .1, q) + 150 * (ridged(u, v, 380, seed + 9) - .6); out = np.maximum(out, np.where(q < 1.25, h + crest * S(1.2, .8, q), -1e9))
     return out

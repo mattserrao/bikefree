@@ -12,7 +12,9 @@ def apply(S, api):
     # old concrete between the road and what stands beside it, slab by slab; nothing grows through it
     put = api['put']; S['paving'] = []
     for a, b, sd in APRONS:
-        n = max(1, round((b - a) / 6)); S['paving'].append({'fromM': a, 'toM': b, 'reachM': 8.4, 'color': '#8f8c82', 'pattern': 'plain', 'mesh': False, 'town': False})
+        n = max(1, round((b - a) / 6)); S['paving'].append({'fromM': a, 'toM': b, 'reachM': 8.4, 'color': '#8f8c82', 'pattern': 'gravel', 'mesh': False, 'town': False})
         for s in ('left', 'right') if sd == 'both' else (sd,): P += [put('wl_apron', round(a + (i + .5) * (b - a) / n, 1), s, 6.35, lean=True, roadYM=.05, clearM=0, unlessBuilt=0, keep=True) for i in range(n)]
+    la, lo = api['W'].at(4031, -11); S['pavedTown'] = [{'lat': la, 'lon': lo, 'r': 4}]      # (and no plots with pale joints in the grass round every stop)
+    S['mountainRoad']['culverts'] = None; S['mountainRoad'].pop('culverts')      # (their brick heads lay loose in the verge)
     from .land import CUTS
     S['rockCuts'] = [{'fromM': a, 'toM': b, 'side': 'right' if s > 0 else 'left', 'footM': 7.4, 'maxM': h, 'backM': 8, 'bedM': .62, 'jointM': 4.6, 'deepM': .55, 'color': '#4a4c4e', 'color2': '#6c6d6a', 'wet': .35 if b < 6000 else .1, 'seed': i} for i, (a, b, s, h) in enumerate(CUTS)]

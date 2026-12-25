@@ -1874,5 +1874,101 @@
   {"name": "The Bridge of Sighs", "fromM": 4168, "toM": 4205, "lat": 45.433186, "lon": 12.340786, "topM": 14, "maxDeg": 52, "backM": 2, "wideDeg": 3, "easeM": 18},
   {"name": "The glass furnace", "fromM": 6630, "toM": 6668, "lat": 45.442377, "lon": 12.367351, "topM": 6, "maxDeg": 34, "backM": 2, "wideDeg": 2, "easeM": 20},
   {"name": "The leaning tower of Burano", "fromM": 9950, "toM": 10062, "lat": 45.458963, "lon": 12.381734, "topM": 46, "maxDeg": 48, "backM": 4, "wideDeg": 4, "easeM": 50}
+ ],
+ "wuling": [
+  {
+   "name": "Through the gap",
+   "fromM": 3170,
+   "toM": 3250,
+   "lat": 24.12643,
+   "lon": 121.32788,
+   "topM": 0,
+   "maxDeg": 34,
+   "backM": 4,
+   "wideDeg": 6,
+   "easeM": 50,
+   "clearM": 90
+  },
+  {
+   "name": "Out of the wood, down on the cloud",
+   "fromM": 7120,
+   "toM": 7260,
+   "lat": 24.17097,
+   "lon": 121.38807,
+   "topM": 0,
+   "maxDeg": 62,
+   "backM": 4,
+   "wideDeg": 6,
+   "easeM": 70,
+   "clearM": 420,
+   "riseM": 1.5
+  },
+  {
+   "name": "The white sea below the ridge",
+   "fromM": 9330,
+   "toM": 9520,
+   "lat": 24.15173,
+   "lon": 121.3748,
+   "topM": 0,
+   "maxDeg": 66,
+   "backM": 4,
+   "wideDeg": 6,
+   "easeM": 70,
+   "clearM": 90,
+   "riseM": 1.2
+  },
+  {
+   "name": "Qilai over the cloud",
+   "fromM": 10560,
+   "toM": 10700,
+   "lat": 24.14189,
+   "lon": 121.35934,
+   "topM": 0,
+   "maxDeg": 60,
+   "backM": 4,
+   "wideDeg": 6,
+   "easeM": 70,
+   "clearM": 90
+  },
+  {
+   "name": "The hillside in flower",
+   "fromM": 11600,
+   "toM": 11760,
+   "lat": 24.15226,
+   "lon": 121.28476,
+   "topM": 26,
+   "maxDeg": 34,
+   "backM": 4,
+   "wideDeg": 6,
+   "easeM": 60,
+   "clearM": 90
+  },
+  {
+   "name": "East from Mount Shimen",
+   "fromM": 12320,
+   "toM": 12420,
+   "lat": 24.12861,
+   "lon": 121.3607,
+   "topM": 0,
+   "maxDeg": 56,
+   "backM": 4,
+   "wideDeg": 6,
+   "easeM": 55,
+   "clearM": 90
+  },
+  {
+   "name": "The peaks in the west",
+   "fromM": 13880,
+   "toM": 14000,
+   "lat": 24.09122,
+   "lon": 121.20468,
+   "topM": 0,
+   "maxDeg": 40,
+   "backM": 4,
+   "wideDeg": 6,
+   "easeM": 70,
+   "clearM": 90,
+   "riseM": 2.2
+  }
  ]
 }

@@ -6,18 +6,18 @@ import base64, json, math, os, sys
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from citylib.grid_edit import Grid
-from wuling.land import CUTS, FAN, PADS, PASS, SHIMEN, S, TUNNEL, noise, peaks, ridged
+from wuling.land import CUTS, FAN, LOOK, PADS, PASS, SHIMEN, S, TUNNEL, noise, peaks, ridged
 from wuling.way import ROOT, WAY as W
 F = lambda q: os.path.join(ROOT, 'routes/scenes', q); GRID, FAR, PLACES, NOTE = F('wuling-terrain.grid.bin.gz'), F('wuling-far.json'), F('wuling-places.bin.gz'), 'tools/wuling/ground.py'
 
 
-def wide(h, x, y):
-    """What the far land gets too: the ground south-west of the pass, the peaks, a sharper crest on the ridge to the east."""
-    ox, oy = W.xy(PASS); d = np.hypot(x - ox, y - oy); b = np.degrees(np.arctan2(x - ox, y - oy)) % 360; k = S(FAN[0] - 12, FAN[0] + 6, b) * S(FAN[1] + 9, FAN[1] - 9, b) * S(30, 120, d) * S(4600, 3400, d)
-    cap = W.ele(PASS) - 5 - .135 * d - 46 * (noise(x, y, 420, 31) - .5) * S(80, 500, d); h = h - np.maximum(0, h - cap) * k
-    h = np.maximum(h, peaks(x, y)); east = S(2300, 3300, W_off(x, y)) * S(3060, 3380, h) * (x > oy * 0 + ox); return h + east * (190 * (ridged(x, y, 720, 41) - .55) + 90 * (ridged(x, y, 260, 42) - .55))
-def W_off(x, y): return np.hypot(x - np.clip(x, *_box[0]), y - np.clip(y, *_box[1])) + 900
-_box = [(float(W.q[:, i].min()), float(W.q[:, i].max())) for i in (0, 1)]
+def wide(h, x, y, r):
+    """What the far land gets too: the ground south-west of the pass, low hills sunk under the cloud, the peaks, a sharper crest on the ridge to the east. r: metres off the road."""
+    ox, oy = W.xy(PASS); d = np.hypot(x - ox, y - oy); b = np.degrees(np.arctan2(x - ox, y - oy)) % 360
+    h = h - 420 * S(1500, 2700, r) * S(3000, 2620, h)      # (so that what is left stands out of the white as peaks)
+    ex, ey = W.xy(W.END); de = np.hypot(x - ex, y - ey); be = np.degrees(np.arctan2(x - ex, y - ey)) % 360; k = np.maximum(S(FAN[0] - 12, FAN[0] + 6, b) * S(FAN[1] + 9, FAN[1] - 9, b) * S(30, 120, d) * S(4600, 3400, d), S(196, 210, be) * S(300, 284, be) * S(12, 40, de) * S(340, 220, de))
+    cap = W.ele(PASS) - 4 - .20 * d - 60 * (noise(x, y, 420, 31) - .5) * S(120, 600, d); cap = np.where(de < 340, np.minimum(cap + 6, W.ele(W.END) - 1.5 - .19 * np.maximum(de - 26, 0)), cap); h = h - np.maximum(0, h - cap) * k
+    h = np.maximum(h, peaks(x, y)); east = S(1500, 2500, r) * S(3060, 3380, h) * (x > ox); return h + east * (190 * (ridged(x, y, 720, 41) - .55) + 90 * (ridged(x, y, 260, 42) - .55))
 
 
 def near(h, x, y, r, m, lat, road):
@@ -39,11 +39,13 @@ def near(h, x, y, r, m, lat, road):
     for m0, l0, ha, hb, lift in PADS:
         k = S(ha + 9, ha, np.abs(m - m0)) * np.where(np.abs(lat) > abs(l0), S(hb + 10, hb, np.abs(lat - l0)), S(hb + 4, hb, np.abs(lat - l0))) * (s == np.sign(l0)) * (r > 5.2); h = h + (road + lift - h) * k
     # the pass itself: nothing between the rider and the view on his left
-    k = S(13820, 13900, m) * (s < 0) * S(6, 11, r) * S(420, 200, r); open_ = road - .3 - .16 * np.maximum(r - 24, 0); return h - np.maximum(0, h - open_) * k
+    k = S(13820, 13900, m) * (s < 0) * S(6, 11, r) * S(420, 200, r); open_ = road - .3 - .16 * np.maximum(r - 24, 0); h = h - np.maximum(0, h - open_) * k
+    # the place at the end of the road, where the stone and the deck stand
+    ex, ey = W.xy(W.END); a = math.radians(LOOK[0]); d = np.hypot(x - ex - math.sin(a) * LOOK[1], y - ey - math.cos(a) * LOOK[1]); return h + (W.ele(W.END) - .1 - h) * S(LOOK[2] + 9, LOOK[2], d) * ((r > 5) | ((x - ex) * W.d[-1, 0] + (y - ey) * W.d[-1, 1] > 1))
 
 
 def shape(h, la, lo):
-    la, lo = np.broadcast_to(la, h.shape), np.broadcast_to(lo, h.shape); x, y = W.local(la, lo); h = wide(np.array(h, float), x, y); r, m, lat, road = W.near(la, lo); return np.where(r < 430, near(h, x, y, r, m, lat, np.asarray(road).reshape(h.shape)), h)
+    la, lo = np.broadcast_to(la, h.shape), np.broadcast_to(lo, h.shape); x, y = W.local(la, lo); r, m, lat, road = W.near(la, lo); h = wide(np.array(h, float), x, y, r); return np.where(r < 430, near(h, x, y, r, m, lat, np.asarray(road).reshape(h.shape)), h)
 
 
 def cover(G):
@@ -57,7 +59,7 @@ def cover(G):
 
 def far():
     d = json.load(open(FAR)); n = d['n']; h = np.frombuffer(base64.b64decode(d['h']), '<i2').reshape(n, n).astype(float) + d['base']; q = (np.arange(n) - (n - 1) / 2) * d['cellM']; X, Z = np.meshgrid(q, q); la = d['center'][0] - Z / 110540; lo = d['center'][1] + X / (111320 * math.cos(math.radians(d['center'][0]))); x, y = W.local(la, lo)
-    out = wide(h, x, y); d['h'] = base64.b64encode(np.clip(np.round(out - d['base']), 0, 32767).astype('<i2').tobytes()).decode(); d.setdefault('edits', []).append(NOTE); json.dump(d, open(FAR, 'w'), separators=(',', ':'))
+    out = wide(h, x, y, W.near(la, lo)[0]); d['h'] = base64.b64encode(np.clip(np.round(out - d['base']), 0, 32767).astype('<i2').tobytes()).decode(); d.setdefault('edits', []).append(NOTE); json.dump(d, open(FAR, 'w'), separators=(',', ':'))
 
 
 if __name__ == '__main__':
