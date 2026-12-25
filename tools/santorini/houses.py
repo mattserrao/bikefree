@@ -106,6 +106,8 @@ def cascade(W, seed, plan, blue=BLUE):
                 # the fronts, out over the water: seen from the next bend and from the sea
                 n = max(1, int(w / 2.6)); X = np.linspace(x - w / 2 + 1.1, x + w / 2 - 1.1, n) if n > 1 else [x]
                 for i, xx in enumerate(X): (door(m, xx, 1.0, 2.2, far, z=z0, y=y - 3.0, col=blue, step=False) if i == seed % n else pane(m, xx, y - 2.3, y - 1.1, .8, far, z=z0, g=lit(m, .55), shut=blue if not far else None))
+            if L == 0:      # its back, to the road: a door, small lit windows, a lamp
+                for j, (x, w, d, kind) in enumerate(row): m.turned(lambda: (door(m, -.9, .95, 2.1, far, y=-3.0, col=blue, step=False), pane(m, 1.0, -2.1, -1.0, .7, far, g=.85), far or lantern(m, 0, -.9, 0, far)), x, 0, 180)
             z1 -= dmax * .92; y -= 3.05
         return m
     return f

@@ -35,19 +35,19 @@ def band(y, t=0.):
     y = y + t; c = BANDS[0][1]
     for h, k in BANDS: c = k if y >= h else c
     return c
-def rock(m, P, levels, seed, jag=1.0, close=True, tone=1., dy=0.):
+def rock(m, P, levels, seed, jag=1.0, close=True, tone=1., dy=0., n=26, pal=None):
     """a stack of level beds: P(t, y) → (x, z) outline at height y; each bed stands out or back a little; flat faces, broken edges"""
-    R = np.random.default_rng(seed); n = 26; T = np.linspace(0, 2 * math.pi, n + 1)[:-1]; ring = []
+    R = np.random.default_rng(seed); T = np.linspace(0, 2 * math.pi, n + 1)[:-1]; ring = []
     for k, y in enumerate(levels):
         o = 1 + .05 * jag * R.uniform(-1, 1); ring.append([(lambda q: (q[0] * o * (1 + .045 * jag * R.uniform(-1, 1)), y + .35 * jag * R.uniform(-1, 1), q[1] * o * (1 + .045 * jag * R.uniform(-1, 1))))(P(t, y)) for t in T])
     for k in range(len(levels) - 1):
         for i in range(n):
-            j = (i + 1) % n; a, b, c, d = ring[k][j], ring[k][i], ring[k + 1][i], ring[k + 1][j]; col = band((a[1] + c[1]) / 2 + dy, 2.2 * math.sin(i * .5)); m.quad(a, b, c, d, tint(col, tone * R.uniform(.84, 1.12)))
-    if close: c = np.mean(ring[-1], 0) + (0, .6 * jag, 0); [m.add([c, ring[-1][i], ring[-1][(i + 1) % n]], [(0, 1, 0)] * 3, rgb(tint(band(levels[-1] + dy), 1.05)), [0, 1, 2]) for i in range(n)]
+            j = (i + 1) % n; a, b, c, d = ring[k][j], ring[k][i], ring[k + 1][i], ring[k + 1][j]; col = band((a[1] + c[1]) / 2 + dy, 1.6 * math.sin(i * .5)); col = '#%02x%02x%02x' % tuple(int(v) for v in (np.array(rgb(col)) * .62 + np.array(rgb('#8a4a38')) * .38)) if n > 30 else col; m.quad(a, b, c, d, tint(col, tone * R.uniform(.84, 1.12)))
+    if close: c = np.mean(ring[-1], 0) + (0, .6 * jag, 0); [m.add([c, ring[-1][(i + 1) % n], ring[-1][i]], [(0, 1, 0)] * 3, rgb(tint(band(levels[-1] + dy), 1.05)), [0, 1, 2]) for i in range(n)]
 @thing('skaros', 90, 90, 6000)
 def skaros(far):      # the rock castle off Imerovigli, y 0 at the road's height; its foot in the sea far below
     m = V(3); f = lambda t, a, b: (a * math.cos(t) * (1 + .12 * math.sin(3 * t + 1) + .07 * math.sin(5 * t)), b * math.sin(t) * (1 + .10 * math.cos(2 * t + .5) + .06 * math.sin(7 * t)))
-    rock(m, lambda t, y: f(t, 30 + (12 - y) * .33 + (6 if y < -40 else 0), 24 + (12 - y) * .30), [-300, -190, -140, -110, -88, -72, -58, -46, -38, -30, -24, -17, -10, -4], 5, .9); rock(m, lambda t, y: (f(t, 21 + (9 - y) * .22, 15 + (9 - y) * .2)[0] - 2, f(t, 21 + (9 - y) * .22, 15 + (9 - y) * .2)[1] + 1), [-8, -3, 2, 6, 10], 6, .8); rock(m, lambda t, y: (f(t, 12 + (22 - y) * .16, 9 + (22 - y) * .16)[0] - 4, f(t, 12 + (22 - y) * .16, 9 + (22 - y) * .16)[1] + 1.5), [8, 13, 17, 21, 24.5], 7, .7)
+    rock(m, lambda t, y: f(t, 30 + (12 - y) * .33 + (6 if y < -40 else 0), 24 + (12 - y) * .30), [-300, -215, *np.arange(-180, -100, 9), *np.arange(-100, -40, 5.5), *np.arange(-42, -3, 3.4)], 5, .55, n=20 if far else 46); rock(m, lambda t, y: (f(t, 21 + (9 - y) * .22, 15 + (9 - y) * .2)[0] - 2, f(t, 21 + (9 - y) * .22, 15 + (9 - y) * .2)[1] + 1), list(np.arange(-8, 10.5, 2.3)), 6, .5, n=18 if far else 40); rock(m, lambda t, y: (f(t, 12 + (22 - y) * .16, 9 + (22 - y) * .16)[0] - 4, f(t, 12 + (22 - y) * .16, 9 + (22 - y) * .16)[1] + 1.5), list(np.arange(8, 25, 2.4)), 7, .5, n=16 if far else 34)
     # what is left of the castle's walls, and a white chapel on its shoulder
     [m.box(x, y, z, w, h, d, tint('#a08a72', .9 + .2 * m.R.random()), yaw) for x, y, z, w, h, d, yaw in ((-9, 24, -3, 6, 3.4, 1.2, .2), (-2, 24, 5, 1.2, 2.6, 5, .1), (3, 24, -2, 3, 4.6, 3, .3), (-12, 23, 4, 1.4, 2.2, 6, -.2))]
     m.turned(lambda: (cube(m, 0, 0, 5, 7, -3, 3, foot=False), vault(m, 0, .1, 4.9, 6.8, 2.95, 1.6, BLUE), bells(m, 0, 4.4, .1, far, 1, 1.5, .9), door(m, 0, 1.1, 2.2, far)), 17, -6, 200, 9.4); return m
@@ -55,7 +55,7 @@ def stone(name, seed, w, h, black=True):
     @thing(name, reach=500)
     def f(far):
         m = V(seed); rock(m, lambda t, y: ((w / 2 - (y / h) * w * .20) * math.cos(t) * (1 + .16 * math.sin(2 * t + seed)), (w * .38 - (y / h) * w * .14) * math.sin(t) * (1 + .12 * math.cos(3 * t + seed))), [-1.6, h * .3, h * .62, h * .86, h], seed, .8, dy=(-55 if black else 12)); return m
-for a in (('lv1', 11, 5, 3.2), ('lv2', 12, 8, 4.6), ('lv3', 13, 3.4, 1.8), ('lr1', 14, 6, 3.6, False), ('lr2', 15, 9, 5.4, False)): stone(*a)
+for a in (('lv1', 11, 4.4, 2.2), ('lv2', 12, 7, 3.4), ('lv3', 13, 3.2, 1.3), ('lr1', 14, 5, 2.4, False), ('lr2', 15, 8, 4, False)): stone(*a)
 
 
 # ---------------------------------------------------------------------------------------------------------------- cave houses: the front stands 1.6 m before the rock, the rest lies in it

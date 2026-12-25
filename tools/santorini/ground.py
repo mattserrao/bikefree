@@ -23,7 +23,7 @@ RIM3 = [(17560, 420, .1), (17760, 48, .26), (18500, 56, .34), (19120, 60, .38), 
 TOWNS = [(7400, 11700), (18300, 19600)]      # there the first 40 m below the rim are gentle enough for houses
 OIA_OUT, OIA_FALL = 96, .43      # round the finish: how far the town goes out, how it falls
 E_, F_ = np.array(xy(*W.at(W.END))), np.array(xy(*W.at(19330)))
-MILLS = [(E_, 262, 74, 9, -2.2), (E_, 296, 88, 8, -5.0), (F_, 289, 118, 8, -4.5)]      # level knolls for the windmills: from where, bearing, metres, how wide, how high against the road
+MILLS = [(E_, 262, 74, 9, -5.5), (E_, 292, 92, 8, -8.5), (F_, 289, 118, 8, -7)]      # level knolls for the windmills: from where, bearing, metres, how wide, how high against the road
 # red walls on the right (the hill is on the left already): from, to, how high
 GORGE = [(15600, 16010, 11), (16500, 17330, 13)]
 # level ground: from, to, side, nearest and farthest from the road's middle, how high over the road
@@ -63,7 +63,7 @@ def shape(h0, la, lo, Q):
     face = edge - town * .75 * np.minimum(d, 34) - (1 - town) * st * np.minimum(d, 34) - st * np.maximum(d - 34, 0); foot = -5 + 6 * np.clip(noise(x, y, 23, 8), 0, 1) ** 2 * S(190, 130, d) - np.minimum(.12 * np.maximum(d - 150, 0), 26); face = np.maximum(face, foot)
     c = on * S(-9, 1, D) * (D > -9) + (D > 60) * (on < .5) * 0; old_sea = h0.ravel() < .3; h = np.where(old_sea, np.minimum(h, 0) - np.minimum(6, 6 * c), h + (np.minimum(h, face) - h) * np.clip(c, 0, 1))
     # knolls for the windmills
-    for p, b, dist, wide, dy in MILLS: cx, cy = p[0] + math.sin(math.radians(b)) * dist, p[1] + math.cos(math.radians(b)) * dist; d_ = np.hypot(x - cx, y - cy); top = W.ele(W.END) + dy; n = d_ < 70; h = np.where(n & (r > 9), np.maximum(h, top - np.maximum(d_ - wide, 0) * 1.0), h)
+    for p, b, dist, wide, dy in MILLS: cx, cy = p[0] + math.sin(math.radians(b)) * dist, p[1] + math.cos(math.radians(b)) * dist; d_ = np.hypot(x - cx, y - cy); top = W.ele(W.END) + dy; n = d_ < 70; h = np.where(n & (r > 9), np.maximum(h, top - np.maximum(d_ - wide, 0) * .62), h)
     # uphill of the climb and in the gorge the slope is cut back, so that a wall of lava stands before it (wall.py)
     for a, b in ((540, 3300), (14840, 15100), (15480, 16000), (16270, 17340)): k = S(a - 5, a + 30, m) * S(b + 5, b - 30, m) * (h > road + .3); cut = road - .4 + 1.25 * np.maximum(r - 9, 0); h = np.where(r < 40, h + (np.minimum(h, cut) - h) * k * S(30, 19, r), h)
     # the red walls
@@ -75,6 +75,8 @@ def shape(h0, la, lo, Q):
 def main():
     G = original(); h = sampler(G); Q = Rim(h); G.each(lambda a, la, lo: shape(a, la, lo, Q)); G.path = os.path.join(ROOT, GRID); G.save('tools/santorini/ground.py'); new = sampler(G)
     json.dump({n: [[round(new(*W.at(m, q * r)) - W.ele(m), 1) for r in (6.5, 9, 13, 20, 28, 40, 55, 70, 90)] for m in range(0, W.END + 1, 10)] for n, q in (('left', -1), ('right', 1))}, open(os.path.join(HERE, 'land.json'), 'w'), separators=(',', ':'))
+
+    x0, y0 = E_[0] - 220, E_[1] - 200; json.dump({'x0': round(x0, 1), 'y0': round(y0, 1), 'h': [[round(new(*ll(x0 + i * 5, y0 + j * 5)), 1) for i in range(100)] for j in range(100)]}, open(os.path.join(HERE, 'oia.json'), 'w'), separators=(',', ':'))
 
 
 if __name__ == '__main__': main()

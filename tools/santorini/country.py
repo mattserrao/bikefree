@@ -61,3 +61,18 @@ def apply(S, api):
     for m, r, q in VILLAGES: I(q, m, r, face='away', yaw=R.uniform(-40, 40), foot=False)
     # ---- the finish: windmills on their knolls against the sun, white houses stepping down below them
     for i, (p, b, dist, wide, dy) in enumerate(MILLS): la, lo = ll(p[0] + math.sin(math.radians(b)) * dist, p[1] + math.cos(math.radians(b)) * dist); mill(I, la, lo, W.ele(W.END) + dy - .3, (320, 335, 300)[i], (1.35, 1.2, 1.3)[i])
+    # Oia below the finish: terraces and domes between the mills and all round, none higher than the sun's line
+    from .towns import KD, ROAD, KX, KY
+    from shapely.geometry import Polygon
+    from .way import near
+    import json, os
+    H = json.load(open(os.path.join(os.path.dirname(__file__), 'oia.json'))); n = 0
+    def ground(x, y): i, j = int(round((x - H['x0']) / 5)), int(round((y - H['y0']) / 5)); return H['h'][min(max(j, 0), len(H['h']) - 1)][min(max(i, 0), len(H['h'][0]) - 1)]
+    top = W.ele(W.END); knolls = [(p[0] + math.sin(math.radians(b)) * d, p[1] + math.cos(math.radians(b)) * d) for p, b, d, _, _ in MILLS]
+    for ring in range(8):
+        for b in range(140, 336, 8):
+            d = 15 + ring * 13 + R.uniform(-2, 2); a = math.radians(b + (ring % 2) * 4.5); c = E_ if b < 285 else (E_ + F_) / 2; x, y = c[0] + math.sin(a) * d, c[1] + math.cos(a) * d; q = 'ch1' if (ring, b) in ((1, 213), (2, 312)) else R.choice(KD); w, dd = TS[q]; f = math.degrees(a) + R.uniform(-8, 8); fa = math.radians(f); fx, fy = math.sin(fa), math.cos(fa); la, lo = ll(x, y)
+            g0 = ground(x + fx * 4, y + fy * 4); g = Polygon([((lo - 0) * KX + (fy * u + fx * v), la * KY + (-fx * u + fy * v)) for u, v in ((-w / 2, 0), (w / 2, 0), (w / 2, dd * .9), (-w / 2, dd * .9))])
+            if g0 < 20 or ROAD.distance(g) < 7.5 or T.hit(g, 16) or any(math.hypot(x + fx * 6 - u, y + fy * 6 - v) < 9 for u, v in knolls): continue
+            y_ = min(g0 + 2.2, top - 1.0 - .10 * d) - (4.6 if q == 'ch1' else 0); T.add(g); n += 1; I(q, 19560, 0, at=(la, lo), head=f, yy=round(y_, 2), foot=False)
+    print('  Oia round the finish', n)

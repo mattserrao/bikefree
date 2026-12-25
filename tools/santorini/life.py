@@ -29,8 +29,12 @@ def apply(S, api):
     from .ground import E_, ll
     for b, d, t, k in ((262, 640, 200, 1.9), (268, 980, 20, 2.0), (274, 760, 160, 1.9), (283, 900, 340, 2.0), (290, 620, 210, 1.8), (277, 1500, 30, 2.2), (255, 1200, 190, 2.0)): la, lo = ll(E_[0] + math.sin(math.radians(b)) * d, E_[1] + math.cos(math.radians(b)) * d); I('ketch', 19560, 0, at=(la, lo), head=t, yy=0, scale=k, foot=False)
     la, lo = at(3000, -1500); I('stern', 3000, 0, at=(la, lo), head=200, yy=0, foot=False); la, lo = at(9000, -1900); I('stern', 9000, 0, at=(la, lo), head=30, yy=0, foot=False)
+    # the older kit's cars and a boat or two (an empty list of placed models would hide people, rock walls and boats: a shared fault)
+    from france_scenes import pinned as pin
+    car = lambda a, m, r, t: {**pin(a, *(round(v, 6) for v in W.at(m, r)), t), 'yAbs': round(W.ele(m) + .03, 2)} if False else pin(a, *(round(v, 6) for v in W.at(m, r)), round(t))
+    S['place'] = [pin('gr_kaiki', *(round(v, 6) for v in W.at(m, r)), t, yAbs=-.35) for m, r, t in ((214, -15, 60), (236, -19, 85))] + [car(a, m, r, W.head(m)) for a, m, r in (('gr_amaxi', 4300, 7.6), ('gr_agrotiko', 4570, 8.2), ('gr_amaxib', 6390, 8.2), ('gr_agrotiko', 16166, -7.4), ('gr_amaxi', 17720, 7.4))]
     # ---- the finish: the camera stays behind the rider and looks into the sunset between the mills
-    S['finishView'].update(bearingDeg=276, side='left', pushM=-6, liftM=7, pitchDeg=1.5, arcM=6, arcUpM=3); S['finishView'].pop('viewDeg', None); S['finishView'].pop('clear', None); S['finishView']['holdS'] = 34; S['finishView']['summaryDelayS'] = 36
+    S['finishView'].update(bearingDeg=276, side='left', pushM=-9, liftM=9, pitchDeg=4.5, arcM=6, arcUpM=3); S['finishView'].pop('viewDeg', None); S['finishView'].pop('clear', None); S['finishView']['holdS'] = 34; S['finishView']['summaryDelayS'] = 36
     S['company'] = 5
     from region_kit import sight
     S['sights'] = [sight('Oia’s windmills', 36.4626, 25.3752, topM=150, wideM=120), sight('Skaros rock', *W.at(11190, -235), topM=318, wideM=60), sight('Fira’s great church', *W.at(8560, -46), topM=232, wideM=30)]

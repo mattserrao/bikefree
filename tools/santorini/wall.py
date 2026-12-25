@@ -14,8 +14,8 @@ def apply(S, api):
     # uphill of every leg, broken off before each hairpin
     run = None
     for m in range(560, 4000, 10):
-        r, l = rel(m, 11), rel(m, -11); sd = 'right' if r > max(l, 2.2) else 'left' if l > 2.2 else None
-        turn = abs((W.head(m + 24) - W.head(m - 24) + 180) % 360 - 180) > 62
+        r, l = rel(m, 18), rel(m, -18); sd = 'right' if r > max(l, 3.5) else 'left' if l > 3.5 else None
+        turn = abs((W.head(m + 24) - W.head(m - 24) + 180) % 360 - 180) > 75
         if turn: sd = None
         if run and run[0] != sd:
             if m - run[1] >= 60: C.append(cuts(run[1], m - 10, run[0], 11 if len(C) % 3 else 15, seed=len(C)))
@@ -33,5 +33,5 @@ def apply(S, api):
     # ---- on the way up: rocks fallen on the shelf, prickly pears, a chapel in two bends, donkeys on the old steps
     for k, m in enumerate(range(640, 4000, 47)):
         for sd in (-1, 1):
-            if rel(m, sd * 11) < -1.5 and k % 2 == (sd > 0): I(('tuna', 'lv3', 'lr1', 'lv1')[k % 4], m, sd * (7.6 if k % 4 != 3 else 9.5), yaw=k * 47 % 360, dy=-.3)
+            if rel(m, sd * 11) < -1.5 and rel(m, sd * 20) < -3 and k % 2 == (sd > 0): I(('tuna', 'lv3', 'lr1', 'lv1')[k % 4], m, sd * (7.6 if k % 4 != 3 else 9.5), yaw=k * 47 % 360, dy=-.3)
     I('ch2', 1335, -9.5, yaw=20) if rel(1335, -11) > -3 else None
