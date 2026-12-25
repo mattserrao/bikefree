@@ -4149,6 +4149,10 @@ One damp road surface with about 200 junctions, PPG Place as mirrored glass, the
 - [x] Shared engine: distance to the road line for trees and poles, heights kept for things at sea, homes by their front door, rock, wet roads, own weather on five routes, Uyuni's gold and mirror
 - [ ] Still open: famous sights, repeated faults, the weakest routes (Project doc route-audit-fixes-2026-12-23)
 
+## v1.107.1 — Central Park gets its light back (branch `fix-centralpark-light`, PR #355, 25 Dec)
+
+- The last merge of v1.104.0 left Central Park's old one-line entry in `js/engine/routes.js` beside the new one. The later one counted, so the golden light, the fall trees and the lawns' look were gone. Removed; a test now fails if a route stands in that list twice.
+
 ## v1.107.0 — Tizi n'Tichka: the Pittsburgh treatment (branch `treat-tichka-test`, PR #352, 25 Dec)
 
 From a green valley of walnuts and earth villages up through red-brown rock to a busy pass. Review agent 20/30 before its fixes; own estimate about 24/30 after them, not scored again. The route's own parts are in `tools/tichka/`; the ride itself is not changed.

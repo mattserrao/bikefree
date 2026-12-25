@@ -23,3 +23,9 @@ test('the old map is gone; what it gave stays with who earned it', () => {
   assert.ok(!existsSync(new URL('../routes/cities/nyc.json', import.meta.url))); const A = read('routes/cities/centralpark-achievements.json'); assert.equal(A.retired.length, 11); assert.ok(A.retired.some((a) => a.id === 'nyc-bow-bridge'));
   const G = read('routes/general-achievements.json'); assert.ok(G.regions.US.includes('centralpark') && !G.regions.US.includes('nyc'));
 });
+
+test('no route has two entries in the engine\'s list: the later one would silently take the earlier one\'s light away (25 Dec 2026, a merge)', async () => {
+  const src = readFileSync(new URL('../js/engine/routes.js', import.meta.url), 'utf8'), { ENGINE_ROUTES } = await import('../js/engine/routes.js');
+  const ids = Object.keys(ENGINE_ROUTES), twice = ids.filter((id) => (src.match(new RegExp(`(?:^|[\\s,{])${id}: \\{ `, 'gm')) || []).length > 1); assert.deepEqual(twice.filter((id) => !['lemmon', 'windypoint'].includes(id)), []);      // (those two are named a second time in a table of their own)
+  for (const k of ['look', 'rideLight', 'flecks', 'trees']) assert.ok(ENGINE_ROUTES.centralpark[k], k);
+});
