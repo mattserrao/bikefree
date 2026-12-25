@@ -4149,7 +4149,7 @@ One damp road surface with about 200 junctions, PPG Place as mirrored glass, the
 - [x] Shared engine: distance to the road line for trees and poles, heights kept for things at sea, homes by their front door, rock, wet roads, own weather on five routes, Uyuni's gold and mirror
 - [ ] Still open: famous sights, repeated faults, the weakest routes (Project doc route-audit-fixes-2026-12-23)
 
-## v1.101.0 — Madrid: the Pittsburgh treatment (branch `treat-madrid-test`, PR #345, 25 Dec)
+## v1.102.0 — Madrid: the Pittsburgh treatment (branch `treat-madrid-test`, PR #345, 25 Dec)
 
 The last evening of a great stage race: late gold at the start, lit night by the finish; race laps 2-4 stay lit. Review agent 23/30 before its fixes, self-scored 27/30 after them. The route's own parts are in `tools/madrid/`; line, distance, climbs and segments are not changed.
 
@@ -4158,6 +4158,17 @@ The last evening of a great stage race: late gold at the start, lit night by the
 - Toolbox, off unless asked: `signWave`, `fountainJets`, `avenue.cleanLawn`, `avenue.paintTone`, `onGround` for `avenue` asides and lawns.
 - Cost on High at 13 places, with shadows: at most 201 draws (360 before) and 2.2 M triangles. New models 2.4 MB zipped (limit 2 MB); 1.7 MB of older ones are no longer loaded here.
 - Left: crossings look bluish in the rain; `ride_check` reports 2.6 km of empty paving because it does not see street items; frame rate, motion, the change from lap 1 to 2 and a real phone not checked.
+
+## v1.101.0 — Kotor: the Pittsburgh treatment (branch `treat-kotor-test`, PR #347, 24 Dec)
+
+Out of a walled town by its gate at first light, and up over a bay that opens four times. Review agent 16/30 before its fixes, self-scored 22/30 after them. The route's own parts are in `tools/kotor/`; the ride itself is not changed.
+
+- A stone lane inside the walls and a gate (km 0-0.42); views with a camera turn at km 1.3, 5.4, 10.0 and 15.0; Lovcen raised behind the finish. Town, walls and fort are larger than life.
+- Lantern boats and fireworks over the bay (km 1.3), a white ship that sails out during the climb, mist that clears.
+- Beside the once empty bends: a fort, a keeper's house, a spring, goats, beehives, a quarry, a lime kiln, an old bus, a cheese cave, a painter, a donkey with hams. Longest stretch without anything of size 5,950 to 1,000 m.
+- Toolbox, off unless asked: `rideBoats`, `boatNight` (`effects/ride-boats.js`, `effects/boat-night.js`), `oldTown.lit` in the scene schema, `oldTown.without`.
+- Cost over the same 26 pictures: 144 to 148 draws, 1.39 to 1.64 M triangles; worst measured with shadows 269 draws (km 5.2) and 2.21 M (km 20.9).
+- Left: km 5-7.6 is shaded and plain; the ship is small from high up; ribbed rock above km 11; about 100 m of empty paving; phones show daylight, not dawn; frame rate, motion and a real phone not checked.
 
 ## v1.100.0 — Going-to-the-Sun Road: the Pittsburgh treatment (branch `treat-goingtothesun-test`, PR #354, 25 Dec)
 
