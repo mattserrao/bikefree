@@ -2383,6 +2383,16 @@
   {"name": "The glass furnace", "fromM": 6630, "toM": 6668, "lat": 45.442377, "lon": 12.367351, "topM": 6, "maxDeg": 34, "backM": 2, "wideDeg": 2, "easeM": 20},
   {"name": "The leaning tower of Burano", "fromM": 9950, "toM": 10062, "lat": 45.458963, "lon": 12.381734, "topM": 46, "maxDeg": 48, "backM": 4, "wideDeg": 4, "easeM": 50}
  ],
+ "tichka": [
+  {"name": "The kasbah on its spur", "fromM": 5170, "toM": 5275, "lat": 31.414293, "lon": -7.391223, "topM": 12, "maxDeg": 34, "backM": 3, "wideDeg": 4, "easeM": 45},
+  {"name": "The threshing floor", "fromM": 4800, "toM": 4880, "lat": 31.41499, "lon": -7.394062, "topM": 0, "maxDeg": 26, "backM": 2, "wideDeg": 4, "easeM": 38},
+  {"name": "Football behind the school", "fromM": 10490, "toM": 10575, "lat": 31.378227, "lon": -7.408705, "topM": 0, "maxDeg": 32, "backM": 2, "wideDeg": 4, "easeM": 40},
+  {"name": "The mill", "fromM": 13420, "toM": 13500, "lat": 31.369476, "lon": -7.393237, "topM": 2, "maxDeg": 32, "backM": 2, "wideDeg": 4, "easeM": 38},
+  {"name": "Goats in a tree", "fromM": 19020, "toM": 19100, "lat": 31.335632, "lon": -7.383149, "topM": 4, "maxDeg": 30, "backM": 2, "wideDeg": 4, "easeM": 38},
+  {"name": "The bends of Tichka", "fromM": 25236, "toM": 25346, "lat": 31.320838, "lon": -7.376605, "topM": 0, "maxDeg": 34, "backM": 15, "wideDeg": 8, "easeM": 45, "riseM": 13},
+  {"name": "The snow wall from the belvedere", "fromM": 25690, "toM": 25800, "lat": 31.305264, "lon": -7.43005, "topM": 900, "maxDeg": 48, "backM": 4, "wideDeg": 6, "easeM": 50},
+  {"name": "The cloud over the ridge", "fromM": 29330, "toM": 29560, "lat": 31.279153, "lon": -7.399202, "topM": 200, "maxDeg": 30, "backM": 3, "wideDeg": 8, "easeM": 80}
+ ],
  "goingtothesun": [
   {"name": "The boats at Apgar", "fromM": 120, "toM": 270, "lat": 48.647777, "lon": -113.815361, "topM": 130, "maxDeg": 30, "backM": 1, "wideDeg": 4, "easeM": 60, "clearM": 60},
   {"name": "Up Lake McDonald", "fromM": 900, "toM": 1240, "lat": 48.666485, "lon": -113.808409, "topM": 260, "maxDeg": 24, "backM": 1, "wideDeg": 4, "easeM": 60, "clearM": 60},
