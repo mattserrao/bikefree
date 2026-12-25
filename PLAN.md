@@ -4149,7 +4149,7 @@ One damp road surface with about 200 junctions, PPG Place as mirrored glass, the
 - [x] Shared engine: distance to the road line for trees and poles, heights kept for things at sea, homes by their front door, rock, wet roads, own weather on five routes, Uyuni's gold and mirror
 - [ ] Still open: famous sights, repeated faults, the weakest routes (Project doc route-audit-fixes-2026-12-23)
 
-## v1.103.0 — Death Road: the Pittsburgh treatment (branch `treat-deathroad-test`, PR #348, 25 Dec)
+## v1.104.0 — Death Road: the Pittsburgh treatment (branch `treat-deathroad-test`, PR #348, 25 Dec)
 
 A one-lane ledge in wet green rock, from hot fruit gardens through thick cloud to a sea of cloud at the top. Review agent 17/30 before its fixes, self-scored 25/30 after them. The route's own parts are in `tools/deathroad/`; line, distance, climbs and segments are not changed.
 
@@ -4158,6 +4158,16 @@ A one-lane ledge in wet green rock, from hot fruit gardens through thick cloud t
 - Toolbox, off unless asked: `ledgeRock`, `ledgeFalls`; in `routes.js` `ground.jungle`; `road.narrow` and `road.soaked`; `ledge` keys `outM`, `even`, `backM`, `soft`, `off`; `cloudSea` keys `puff`, `cool`. `ride_check` now sees `ledgeRock` and `ledgeFalls`.
 - Cost on High: heaviest place measured, with shadows, 251 draws and 2.73 M triangles (km 19.99; limit 2.7 M). About 0.4 MB of new models to download.
 - Left: a straight seam under the bike on the start line, the great wall smooth from afar, km 6-8 much alike; frame rate, motion and a real phone not checked.
+
+## v1.103.0 — Madrid: the Pittsburgh treatment (branch `treat-madrid-test`, PR #345, 25 Dec)
+
+The last evening of a great stage race: late gold at the start, lit night by the finish; race laps 2-4 stay lit. Review agent 23/30 before its fixes, self-scored 27/30 after them. The route's own parts are in `tools/madrid/`; line, distance, climbs and segments are not changed.
+
+- Sights: a new Cibeles palace and moving fountain, Colon, the library, a 1920s Gran Via of 17 new houses, Callao, Neptune, a wall of plants, Atocha, the museum.
+- Set pieces: the Gran Via's signs come on ahead of the rider, then fireworks over the lit palace. The sunk orange building is now separate houses with doors; the squares are level and paved, with a garden between the two ways of the Paseo.
+- Toolbox, off unless asked: `signWave`, `fountainJets`, `avenue.cleanLawn`, `avenue.paintTone`, `onGround` for `avenue` asides and lawns.
+- Cost on High at 13 places, with shadows: at most 201 draws (360 before) and 2.2 M triangles. New models 2.4 MB zipped (limit 2 MB); 1.7 MB of older ones are no longer loaded here.
+- Left: crossings look bluish in the rain; `ride_check` reports 2.6 km of empty paving because it does not see street items; frame rate, motion, the change from lap 1 to 2 and a real phone not checked.
 
 ## v1.102.0 — Wuling Pass: the Pittsburgh treatment (branch `treat-wuling-test`, PR #350, 25 Dec)
 
