@@ -163,6 +163,16 @@ def rice(far):      # young rice set out in rows, 9 by 6 m of a flooded field
         for k in range(9):
             x, z, a, h = -4.4 + i * .8 + R.uniform(-.06, .06), -2.9 + k * .7 + R.uniform(-.05, .05), R.uniform(0, 3.1), R.uniform(.26, .4); c, s = math.cos(a) * .13, math.sin(a) * .13; m.quad((x - c, -.05, z - s), (x + c, -.05, z + s), (x + c * 1.7, h, z + s * 1.7), (x - c * 1.7, h, z - s * 1.7), tint('#7fa04a', R.uniform(.85, 1.15)), .06, both=True)
     return m
+@thing('fa_rape', 0, 0, 420, 0)
+def rape(far):      # rape in flower, 10 by 7 m of it
+    m = V(464); R = R3(464); n = 520 if not far else 60; k = .5 if not far else 1.7
+    if far: m.quad((5, .45, -3.5), (-5, .45, -3.5), (-5, .5, 3.5), (5, .5, 3.5), '#a8a02c', .05)
+    else: m.quad((5, .3, -3.5), (-5, .3, -3.5), (-5, .32, 3.5), (5, .32, 3.5), '#4f6a2c', .04)
+    for i in range(n):
+        x, z, a, h = R.uniform(-4.9, 4.9), R.uniform(-3.4, 3.4), R.uniform(0, 3.1), R.uniform(.7, 1.05); c, s = math.cos(a) * .24 * k, math.sin(a) * .24 * k
+        if not far: m.quad((x - c * .4, 0, z - s * .4), (x + c * .4, 0, z + s * .4), (x + c * .6, h - .2, z + s * .6), (x - c * .6, h - .2, z - s * .6), '#5f7a34', .05, both=True)
+        m.quad((x - c, h - (.17 if not far else .26), z - s), (x + c, h - (.17 if not far else .26), z + s), (x + c * .8, h, z + s * .8), (x - c * .8, h, z - s * .8), tint(['#e8c92c', '#f0d640', '#d8b820'][i % 3], R.uniform(.9, 1.08)), .12, both=True)
+    return m
 @thing('st_court', 0, 0, 260, 0)
 def court(far):      # a court of big flags, 12 by 8, round its middle
     m = V(462); R = R3(462); W, D = 12.0, 8.0; nx, nz = (8, 6) if not far else (1, 1)

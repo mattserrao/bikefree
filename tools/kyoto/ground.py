@@ -41,7 +41,7 @@ def field():
     # under a street's pavements and its houses' feet the ground lies a little lower than the road
     st = np.zeros_like(H, bool)
     for a, b in BANKED: st |= (metre >= a) & (metre <= b)
-    drop = np.where(st, .62 * np.clip((16 - d) / 5, 0, 1), .34 * np.clip((11 - d) / 4.5, 0, 1)); H = H - drop
+    drop = np.where(st, .62 * np.clip((16 - d) / 5, 0, 1), .52 * np.clip((11 - d) / 4.5, 0, 1)); H = H - drop
     # the waters: beds well below, banks that fall inside the walls
     ids = np.zeros((ny, nx), np.uint8)
     for n, (name, geom, lv) in enumerate(land.WATERS, 1):

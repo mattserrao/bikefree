@@ -34,7 +34,7 @@ def apply(S, api):
     [c(off(10540 + a, -d), 9) for a in np.arange(-34, 35, 11) for d in (10, 22)]; [c(off(10345 + a, d), 9) for a in (-6, 6) for d in (9, 20)]
     for P in land.PADDY: x0, y0, x1, y1 = P.bounds; [c(np.array((x, y)), 12) for x in np.arange(x0, x1, 11) for y in np.arange(y0, y1, 11) if P.buffer(5).contains(Point(x, y))]
     for q in city.ITEMS:
-        if q['asset'][:3] in ('fa_', 'st_') and q['asset'] != 'fa_wheel' and POND[0] - 100 < q['m'] < BAMBOO[0] or q['asset'] in ('fa_house0', 'fa_house1'): c(q['p'], 11 if 'house' in q['asset'] else 5)
+        if q['asset'][:3] in ('fa_', 'st_') and q['asset'] != 'fa_wheel' and POND[0] - 100 < q['m'] < BAMBOO[0] or q['asset'] in ('fa_house0', 'fa_house1', 'fa_rape'): c(q['p'], 11 if 'house' in q['asset'] else 8 if 'rape' in q['asset'] else 5)
     u = city.AV; v_ = np.array((u[1], -u[0])); [c(city.SHRINE - u * a + v_ * b, 15) for a in (0, 18, 36, 54) for b in (-32, -14, 0, 14, 32)]
     ring = lambda P, sp, e, **o: T.append({'ring': [api['ll'](p) for p in P], 'species': list(sp), 'spacingM': e, 'edgeM': 1, 'gap': .06, **o}); Q = lambda a0, a1, b0, b1: [city.SHRINE - u * a + v_ * b for a, b in ((a0, b0), (a0, b1), (a1, b1), (a1, b0))]
     ring(Q(12, 60, 20, 44), ('sakura0', 'sakura1'), 12); ring(Q(12, 60, -44, -20), ('sakura0', 'sakura1'), 12); ring([river(*q) for q in ((-70, -246), (210, -236), (230, -330), (-70, -330))], ('sakura0', 'yamazakura0', 'sakura1'), 10.5, scale=1.15)

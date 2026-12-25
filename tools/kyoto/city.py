@@ -93,7 +93,7 @@ def lay():
     two('over the bridge', KAMO + 50, PALACE[0] + 12, HOUSES, 66); n['palace'] = street(PALACE[0] + 12, PALACE[1] + 6, -1, HOUSES + ['ky_kura'], seed=68, **kw); two('weavers', PALACE[1] + 34, WEAVE[1] + 26, ['ky_h3', 'ky_h6', 'ky_h9', 'ky_h0', 'ky_h11', 'ky_h10', 'ky_kura2'], 70); two('uphill', WEAVE[1] + 30, TEA[0] + 10, QUIET, 72)
     two('to the pavilion', TEA[1] - 20, KIN0 + 60, SHOPS, 76); two('to the river', BAMBOO[1] + 14, QUAY[0] - 60, QUIET + ['gi_t2', 'ky_h8'], 80); n['quay'] = street(QUAY[0] - 40, QUAY[1] + 2, -1, TEAH + ['ky_h8', 'ky_h4', 'ky_h2'], seed=84, **kw)
     # ---- gaps in the rows: a garden wall, a gate, a storehouse's side
-    town = [(12, 60), (MARKET0[0] + 8, HALL[0] - 56), (HALL[1] + 62, BENDP - 16), (BENDP + 12, HEIAN[0]), (HEIAN[1] + 30, PATH[0] + 44), (PATH[1] + 4, PATH[1] + 73), (PATH[1] + 95, NIGHT[1] + 4), (NIGHT[1] + 30, KAMO - 52), (KAMO + 50, PALACE[1] + 6), (PALACE[1] + 34, TEA[0] + 14), (TEA[1] - 20, KIN0 + 62), (BAMBOO[1] + 14, QUAY[0] - 62), (QUAY[0] - 62, QUAY[1] + 4)]; w = 0
+    town = [(12, 60), (MARKET0[0] + 8, HALL[0] - 56), (HALL[1] + 4, HALL[1] + 60), (HALL[1] + 62, BENDP - 16), (BENDP + 12, HEIAN[0]), (HEIAN[1] + 30, PATH[0] + 44), (PATH[1] + 4, PATH[1] + 73), (PATH[1] + 95, NIGHT[1] + 4), (NIGHT[1] + 30, KAMO - 52), (KAMO + 50, PALACE[1] + 6), (PALACE[1] + 34, TEA[0] + 14), (TEA[1] - 20, KIN0 + 62), (BAMBOO[1] + 14, QUAY[0] - 62), (QUAY[0] - 62, QUAY[1] + 4)]; w = 0
     for a, b in town:
         for sd in ((-1,) if a in (QUAY[0] - 62, NIGHT[1] + 30) else (-1, 1)):
             for wide, more, name in ((4.2, .9, 'ky_gate'), (5.0, .6, 'ky_wall'), (5.0, 1.0, 'ky_fence'), (1.8, 1.6, 'ky_wall2')):

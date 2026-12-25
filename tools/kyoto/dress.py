@@ -115,6 +115,7 @@ def stand(api):
     beside('st_nodate', KINB + 70, -7.2, 'road'); beside('st_nodate', KINB + 78, -7.6, 'road'); P = land.PAV; [spot(P + np.array(v), 26, 1.0, '#ffd070') for v in ((14, -6), (0, 14), (-12, -10))]
     # ---- the temples: stone lanterns under the cedars, the garden behind its low fence, braziers at the gate
     for m in (PATH[1] + 22, PATH[1] + 46, PATH[1] + 66): beside('la_stone', m, 5.6, 'road', scale=1.3); beside('la_stone', m + 8, -5.6, 'road', scale=1.3); spot(off(m, 9), 14, .7); spot(off(m, -9), 14, .7)
+    for m in np.arange(NIGHT[0] + 6, NIGHT[1], 21): spot(off(m, 6.5), 15, .75, '#ffc48c'); spot(off(m + 10, -6.5), 15, .75, '#ffc48c')
     q0 = 10540; r = perp(way(q0)); y = ground(*off(q0, -14)) + .05; put('ky_gate', off(q0, -13.4), r, y, scale=1.5); [put('pa_wall', off(q0 + s * e, -14), r, y) for e in np.arange(6.4, 32, 6.0) for s in (-1, 1)]; [put('la_stone', off(q0 + a, -9.6), r, y, scale=1.7) for a in (-5, 5)]; spot(off(q0, -9), 20, .85); spot(off(q0 - 18, -10), 16, .6); spot(off(q0 + 18, -10), 16, .6)      # a temple's wall among the cedars
     q1 = 10345; r = perp(way(q1)); y = ground(*off(q1, 13)); put('in_torii0', off(q1, 11.5), -r, y, scale=1.3); put('in_torii0', off(q1, 14.5), -r, y, scale=1.3); [put('in_fox', off(q1 + a, 9.6), -r, y, scale=1.3) for a in (-3.4, 3.4)]; put('la_stone', off(q1 + 6, 9), -r, y, scale=1.5); spot(off(q1, 11), 15, .9, '#ffb080')      # a small shrine
     for m in np.arange(KIN1 + 70, NINNA - 60, 12.5):
@@ -140,6 +141,14 @@ def stand(api):
         lv = next(q[2] for q in land.WATERS if q[0] == f'Paddy {i}'); c = np.array(P.centroid.coords[0]); t = way(find(*c)); n = perp(t)
         for a in np.arange(-90, 91, 9.6):
             for b in np.arange(-24, 25, 6.6): Q = c + t * a + n * b; P.contains(city.foot(Q, n, 9, 6, 1.2)) and put('fa_rice', Q, n, lv)
+    for a, b, sd, l0, l1 in ((12470, 12700, -1, 8, 34), (12590, 12680, 1, 26, 46), (12708, 12830, 1, 8, 36), (12930, 12990, 1, 26, 46), (13585, 13690, 1, 8, 30), (13636, 13690, -1, 10, 30), (11640, 11720, 1, 12, 34), (11860, 11990, 1, 10, 34)):      # rape in flower beside the road
+        for m in np.arange(a, b, 10.2):
+            for l in np.arange(l0 + 3.5, l1, 7.1):
+                p = off(m, sd * l); f = -perp(way(m)) * sd; Q = city.foot(p, f, 10, 6, 1.1)
+                if not G.hit(Q) and land.WET.distance(Q) > 3 and city.ROAD.distance(Q) > 5.5: put('fa_rape', p, f, ground(*p) - .05); G.add(Q)
+        for m in np.arange(a + 10, b, 24): spot(off(m, sd * (l0 + 5)), 17, .6)
+    for i in range(70): m = R.uniform(FARB[0] + 6, FARB[1] - 30); l = R.uniform(8, 27); p = off(m, -l); land.WET.distance(Point(*p)) > 3 and put('la_andon', p, -way(m), ground(*p) - .04)      # little lamps up the slope below the last straight
+    for m in np.arange(FARB[0] + 14, FARB[1] - 30, 22): spot(off(m, -15), 17, .55)
     w = off(12990, -12.5); y = ground(*w); api['wheel'] = (w, y + 2.1); put('fa_wheel', w, unit(way(12990)), y); spot(w, 12, .7); beside('la_stone', 12982, -8.6, 'road', y=g(12982, -8.6), scale=1.3)
     # ---- the bamboo: five rows a side, their heads together over the road, a wall of leaves behind; lamps at their feet, a fence of twigs
     A, B = BAMBOO
@@ -163,4 +172,4 @@ def stand(api):
     for m in np.arange(LAST[0] + 20, FIN - 12, 17): beside('la_stone', m, -6.6, 'road', scale=1.5)
     for k, m in enumerate(np.arange(LAST[0] + 40, FIN - 20, 13)): beside(f'st_stall{k % 4}', m, 11.4, 'road', y=max(g(m, 11.4), TOP(m) - .1))
     [spot(np.array(river(a, -272)), 30, .8, '#ffc0b0') for a in (-60, 0, 60, 120, 180)]; e, u = np.array(at(END - 1)), way(END - 2); n = perp(u); y = height(END) + .2
-    [put('st_court', e + u * a + n * b, -u, y - .02) for a in (4.5, 12.5) for b in (-24, -12, 0, 12)]; [put('ga_fence', e + u * 17 + n * d, -u, y) for d in np.arange(-30, 15, 4.02)]; [put('la_stone', e + u * 15.5 + n * d, -u, y, scale=1.6) for d in (-13, -5, 5, 13)]; [put('la_rack', e + u * 14 + n * d, -u, y) for d in (13, 19)]; put('st_nodate', e + u * 9 + n * 9, -u, y); spot(e + u * 9, 20, .7); api['court'] = (e, u)
+    [put('st_court', e + u * a + n * b, -u, y - .02) for a in (4.5, 12.5) for b in (-12, 0, 12)]; [put('ga_fence', e + u * 17 + n * d, -u, y) for d in np.arange(-18, 15, 4.02)]; [put('la_stone', e + u * 15.5 + n * d, -u, y, scale=1.6) for d in (-13, -5, 5, 13)]; [put('la_rack', e + u * 14 + n * d, -u, y) for d in (13, 19)]; put('st_nodate', e + u * 9 + n * 9, -u, y); spot(e + u * 9, 20, .7); api['court'] = (e, u)
