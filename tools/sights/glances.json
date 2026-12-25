@@ -54,17 +54,17 @@
   },
   {
    "name": "The wall of hairpins",
-   "fromM": 15270,
-   "toM": 15460,
+   "fromM": 15930,
+   "toM": 16090,
    "lat": 54.403925,
    "lon": -3.17694,
    "topM": 170,
    "maxDeg": 22,
    "backM": 3,
-   "liftM": 6,
-   "downDeg": -8,
-   "wideDeg": -28,
-   "easeM": 70
+   "liftM": 7,
+   "downDeg": -6,
+   "wideDeg": -30,
+   "easeM": 60
   },
   {
    "name": "Under the hairpins",

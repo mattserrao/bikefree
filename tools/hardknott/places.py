@@ -15,4 +15,4 @@ def apply(S, api):
     for m, sd, l in ((5470, 'right', 34), (8560, 'left', 40), (9240, 'left', 60), (15560, 'right', 30), (20860, 'right', 44), (21900, 'left', 38), (22420, 'left', 52), (23180, 'right', 30)): it('br_barn', m, sd, l, up=-.2)
     it('br_phone', 7705, 'right', 5.0); it('br_postbox', 7716, 'right', 4.8); it('br_phone', 24020, 'left', 5.4); it('br_postbox', 236, 'right', 5.6)
     it('br_phone', 14905, 'left', 7.4, rot=-14)      # the one nobody can explain: a phone box up to its waist in bracken, miles from any house
-    it('br_threestone', 12436, 'right', 5.4); it('br_packhorse', 15838, 'right', 22, face='along', up=-.5)
+    it('br_threestone', 12296, 'right', 5.2); it('br_packhorse', 15838, 'right', 22, face='along', up=-.5)

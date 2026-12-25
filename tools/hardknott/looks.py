@@ -8,10 +8,10 @@ PIKE, STACK = P(-5710, -2990), P(-3900, 1062)
 # name, from, to, place, its height over the ground there, turn at most, the rest
 LOOKS = [
     ('Little Langdale Tarn', 8560, 8860, way.at(8980, -190), 6, 40, dict(backM=3, liftM=1.6, downDeg=2, wideDeg=5, easeM=70)),
-    ('The Three Shire Stone', 12396, 12440, way.at(12436, 5.4), 3, 24, dict(backM=1, wideDeg=-5, easeM=30)),
+    ('The Three Shire Stone', 12250, 12298, way.at(12296, 5.2), 3, 24, dict(backM=1, wideDeg=-5, easeM=30)),
     ('The gather', 14020, 14420, way.at(14900, -26), 3, 20, dict(backM=4, liftM=2.0, downDeg=5, wideDeg=5, easeM=90)),
     ('The phone box in the bracken', 14856, 14896, way.at(14905, -7.4), 2, 30, dict(backM=1, wideDeg=-6, easeM=30)),
-    ('The wall of hairpins', 15270, 15460, STACK, 170, 22, dict(backM=3, liftM=6, downDeg=-8, wideDeg=-28, easeM=70)),
+    ('The wall of hairpins', 15930, 16090, STACK, 170, 22, dict(backM=3, liftM=7, downDeg=-6, wideDeg=-30, easeM=60)),
     ('Under the hairpins', 16210, 16500, STACK, 190, 16, dict(backM=6, liftM=10, downDeg=-2.5, wideDeg=-22, easeM=90)),
     ('Down over the bends', 17306, 17440, way.at(16840, 0), 0, 112, dict(backM=2, liftM=11, downDeg=15, wideDeg=8, easeM=46)),
     ('Eskdale', 18030, 18200, way.at(19500, -200), 20, 24, dict(backM=3, liftM=3, downDeg=5, wideDeg=6, easeM=70)),
