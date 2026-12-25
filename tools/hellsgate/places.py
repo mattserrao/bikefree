@@ -41,6 +41,7 @@ def apply(S, api):
     S['place'] += api['at']('af_kichuguu', *[(m, sd, l) for m, sd, l in ((1040, 'left', 34), (2700, 'right', 38), (8480, 'left', 36), (15640, 'left', 40), (18700, 'right', 36), (20800, 'right', 38))], clear=3)
     # the race: crowds and barriers only at the gate, no grey slabs on the savanna
     S['paving'] = []; D = S['raceDay']; D['barriers'] = [{'fromM': 0, 'toM': 128}, {'fromM': END - 226, 'toM': END}]
+    D['paint'] = []      # (nobody paints words on a dirt road)
     for c in D['crowd']:
         if c['fromM'] > 20000: c.update(fromM=END - 222, toM=END, rows=2, perM=1.0)
         else: c.update(toM=122, perM=.55)
