@@ -11,6 +11,8 @@ from citylib.grid_edit import Grid
 from linncove.way import Way
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); NOTE = 'tools/rio/ground.py'
 ease = lambda k: (lambda q: q * q * (3 - 2 * q))(np.clip(k, 0, 1))
+# the Two Brothers as the beach knows them: a tall horn and a lower one towards the sea, a third higher than they are and 400 m nearer; the Sugarloaf, seen from the finish 10 km away, twice its height      [lat, lon, m, reach m, how blunt]
+PEAKS = [(-22.9893, -43.2402, 700, 640, 1.55), (-22.9938, -43.2362, 415, 430, 1.75), (-22.9493, -43.1546, 760, 640, 2.1), (-22.9512, -43.1622, 380, 520, 2.0)]
 SAND, EDGE = {'copa': 88., 'ipa': 78.}, 14.      # how far off the surf breaks; where the sand begins
 
 
@@ -29,6 +31,22 @@ def inside(x, y, X, Y):
     return c
 
 
+def peaks(W, o, x, y):
+    for la, lo, top, R, p in PEAKS:
+        X, Y = W.local(la, lo); dx, dy = x - X, y - Y; a = np.arctan2(dy, dx); r = np.hypot(dx, dy) * (1 + .10 * np.sin(3 * a + 1.1) + .05 * np.sin(7 * a + .4) + .025 * np.sin(13 * a)); q = r / R
+        o = np.maximum(o, np.where(q < 1.25, top * (1 - q ** p) - 30 * np.maximum(0, q - .1) * (np.sin(9 * a + r / 90.) + 1), -99))
+    return o
+
+
+def far():
+    """the same in the land beyond the grid, which phones draw"""
+    import base64
+    p = os.path.join(ROOT, 'routes/scenes/rio-far.json'); d = json.load(open(p))
+    if NOTE in d.get('edits', []): return
+    W = Way('rio'); n = d['n']; h = np.frombuffer(base64.b64decode(d['h']), '<i2').reshape(n, n).astype(float) + d['base']; q = (np.arange(n) - (n - 1) / 2) * d['cellM']; X, Z = np.meshgrid(q, q); la = d['center'][0] - Z / 110740; lo = d['center'][1] + X / (111320 * np.cos(np.radians(d['center'][0]))); x, y = W.local(la, lo)
+    o = np.where(h > 0, peaks(W, h, x, y), peaks(W, np.zeros_like(h), x, y)); d['h'] = base64.b64encode(np.clip(np.round(o - d['base']), 0, 32767).astype('<i2').tobytes()).decode(); d.setdefault('edits', []).append(NOTE); json.dump(d, open(p, 'w'), separators=(',', ':'))
+
+
 def main():
     path = os.path.join(ROOT, 'routes/scenes/rio-terrain.grid.bin.gz'); G = Grid(path); assert NOTE not in G.H.get('provenance', {}).get('edits', []), 'already done: start from the built grid'
     W = Way('rio'); J = json.load(open(os.path.join(ROOT, 'tools/rio/shore.json'))); copa, ipa = Front(W, J['copa']), Front(W, J['ipa']); LX, LY = W.local([p[0] for p in J['lagoa']], [p[1] for p in J['lagoa']])
@@ -43,16 +61,19 @@ def main():
         town = (m >= 8330) & (m < 11000); b = np.maximum(0, r - 15); o = np.where(town, np.clip(o, road - .3 - b * .42, road - .3 + b * .42), o)
         # the climb: a bench, the bank above and the slope below as they are but not sheer
         wood = m >= 11000; b = np.maximum(0, r - 6.5); o = np.where(wood, np.clip(o, road - .3 - b * .95, road - .3 + b * .8), o)
+        k = (lat > 5) & (np.abs(m - 12205) < 30) & (r < 34) & (r > 5); o = np.where(k, o + (road + .1 - o) * ease((30 - np.abs(m - 12205)) / 12) * ease((34 - r) / 8), o)      # (the hollow the waterfall falls into)
         # the terrace of the pavilion: level to its wall, then steeply down, so the city lies open under it
-        k = (m > 14915) & left & (r < 170) & (r > 4); e = ease((m - 14915) / 35); shelf = np.where(r < 34, road - .3, np.minimum(o, road - .3 - (r - 34) * .8)); o = np.where(k, o + (shelf - o) * e, o)
+        k = (m > 14915) & left & (r < 620) & (r > 4); e = ease((m - 14915) / 35) * ease((620 - r) / 120); shelf = np.where(r < 34, road - .3, np.minimum(o, road - .3 - (r - 34) * .62)); o = np.where(k, o + (shelf - o) * e, o)
+        # and the ridge ahead of the finish, between the terrace and the city: lower than the line of sight
+        X, Y = W.xy(W.END); d = np.hypot(x - X, y - Y); b = np.degrees(np.arctan2(x - X, y - Y)) % 360; e = ease((b - 25) / 14) * ease((102 - b) / 9) * ease((1000 - d) / 200) * (d > 24); o = o + (np.minimum(o, 413 - (d - 24) * .42) - o) * e
         # the lagoon
         o = np.where(inside(x, y, LX, LY), np.minimum(o, -2.5), o)
         # the two beaches, and the sea they fall into
         for F, d0, a, z in ((copa, SAND['copa'], -400, copa.L - 60), (ipa, SAND['ipa'], 40, ipa.L - 20)):
             q, s, sea = F.near(x, y); on = ease((s - a) / 70) * ease((z - s) / 90) * sea * (q > EDGE - 1) * ease((2600 - q) / 500); top = 5.55; u = np.clip((q - EDGE) / (d0 - EDGE), 0, 1)
             prof = np.where(q < d0, top * (1 - u) ** .9, np.maximum(-(q - d0) * .05, -7)); prof = np.where(q < d0 + 160, prof, np.minimum(o, -7)); o = o + (prof - o) * on
-        return o.reshape(np.shape(h))
-    G.each(fn); n = G.H['lakes']['nx'] * G.H['lakes']['ny']; G.H['lakes']['rle'] = [0, n]; G.save(NOTE)      # (no pond in a lawn: the lagoon is part of the sea here, at its height)
+        return peaks(W, o, x, y).reshape(np.shape(h))
+    G.each(fn); n = G.H['lakes']['nx'] * G.H['lakes']['ny']; G.H['lakes']['rle'] = [0, n]; G.save(NOTE); far()      # (no pond in a lawn: the lagoon is part of the sea here, at its height)
 
 
 if __name__ == '__main__': main()

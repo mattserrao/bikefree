@@ -22,12 +22,12 @@ def apply(S, api):
         s, k = a + step * .4, 0
         while s < b: near(kind, s, sides[k % len(sides)], kerb(s, sides[k % len(sides)]) + off, .4); s += step; k += 1
     for a, b, kind, step, sides in ((14, 1845, 'rj_farol', 34, (1,)), (1856, 2545, 'rj_farol', 20, (1, -1)), (2570, 5478, 'rj_farol', 34, (1,)), (5545, 8735, 'rj_farol', 21, (1, -1)), (8745, 10950, 'rj_farol', 27, (1, -1))): lamps(a, b, kind, step, sides)
-    for s, sd in ((620, 1), (1640, 1), (3080, 1), (4350, 1), (5380, 1), (6100, -1), (6900, 1), (7560, 1), (8250, 1)): near('rj_onibus', s, sd, kerb(s, sd) - 1.4, 7, face='along', rot=0 if sd < 0 else 180); near('rj_ponto', s + 10, sd, kerb(s, sd) + 1.7, 2.4)
+    for s, sd in ((620, 1), (1640, 1), (3080, 1), (4350, 1), (5380, 1), (6120, 1), (6900, 1), (8250, 1)): near('rj_onibus', s, sd, kerb(s, sd) - 1.4, 7, face='along', rot=0 if sd < 0 else 180); near('rj_ponto', s + 10, sd, kerb(s, sd) + 1.7, 2.4)
     CARS = [('sedan', TAXI, 2.6), ('hatch', '#c9ccce', 2), ('hatch', '#e9ebea', 2), ('suv', '#2b2e33', 1.3), ('sedan', '#8fa4b0', 1), ('hatch', '#a8322c', 1), ('suv', '#f1f2f0', 1.4)]
-    for a, b, sd, gap in ((210, 1840, 1, 6), (2590, 5470, 1, 6), (5560, 6980, 1, 8), (5560, 6980, -1, 10), (7120, 7690, -1, 8), (7710, 8350, 1, 9), (8370, 8730, 1, 9)):
+    for a, b, sd, gap in ((210, 1840, 1, 13), (2590, 3740, 1, 13), (4080, 5470, 1, 13), (5560, 6980, 1, 14), (7710, 8350, 1, 14), (8370, 8730, 1, 14)):
         s = a + 4
         while s < b:
-            if free(s, sd, 2.7) and not crowded(s): c, paint, _ = R.choices(CARS, [q[2] for q in CARS])[0]; it(c, s, sd, kerb(s, sd) - 1.1, 2.5, face='along', rot=(0 if sd < 0 else 180) + R.uniform(-1.5, 1.5), paint=paint); s += 5.2 + gap * R.random() ** 1.8
+            if free(s, sd, 2.7) and not crowded(s): c, paint, _ = R.choices(CARS, [q[2] for q in CARS])[0]; it(c, s, sd, kerb(s, sd) - 1.1, 2.5, face='along', rot=(0 if sd < 0 else 180) + R.uniform(-1.5, 1.5), paint=paint); s += 5.2 + gap * R.random() ** 1.3
             else: s += 2
     def ev(a, b, things, sd, off, step, r=1.1, turn=12):      # one after another, clear of side streets, crossings, crowds and each other
         s, k = a + step * .4, R.randrange(len(things))
@@ -37,7 +37,11 @@ def apply(S, api):
     shop = ['rj_mesas0', 'rj_canteiro0', 'rj_banca', 'rj_mesas1', 'rj_orelhao', 'rj_canteiro1', 'rj_guardasol', 'rj_canteiro2', 'scooter']
     for a, b, sd in ((20, 1840, 1), (2570, 5470, 1)): ev(a, b, shop, sd, 2.7, 13)
     for sd in (1, -1): ev(1862, 2540, shop, sd, 2.2, 13); ev(5550, 6980, shop, sd, 2.2, 14); ev(8370, 8730, shop, sd, 2.2, 15); ev(8750, 10940, ['rj_canteiro0', 'scooter', 'rj_canteiro2', 'bikes'], sd, 1.35, 44)
+    T['fences'].append({'fromM': 7116, 'toM': 7694, 'side': 'right', 'asset': 'rj_raia', 'back': .4, 'stepM': 4})
     ev(7120, 7690, shop, -1, 2.2, 14); ev(7705, 8350, shop, 1, 2.2, 14)
+    # wide corners where one chapter turns into the next: beds, tables and a news stand further back
+    for a, b, sd in ((1852, 1888, 1), (1852, 1888, -1), (5484, 5538, 1), (5496, 5538, -1), (6994, 7108, -1)):
+        for off, st in ((6.2, 7), (9.6, 9)): ev(a, b, ['rj_canteiro1', 'rj_mesas0', 'rj_guardasol', 'rj_canteiro0', 'rj_banca', 'rj_mesas1'], sd, off, st, r=1.4)
     # street trees
     def row(a, b, sd, off, e, sp, k=.8):
         s, i = a + 5, 0
@@ -46,7 +50,7 @@ def apply(S, api):
             s += e * R.uniform(.9, 1.12); i += 1
     row(20, 1840, 1, 1.0, 38, ('almendro0', 'cocotero0'), .72); row(2580, 5470, 1, 1.0, 36, ('almendro1', 'cocotero1'), .75)
     for sd in (1, -1): row(1870, 2540, sd, .9, 30, ('mango0',), .55); row(5550, 6980, sd, .9, 24, ('mango0', 'guamo0'), .62); row(8370, 8730, sd, .9, 28, ('guamo0',), .62)
-    row(7120, 7690, -1, .9, 26, ('mango0',), .62); row(7120, 7690, 1, 1.4, 17, ('guamo0', 'guayacan0'), .8); row(7705, 8350, 1, .9, 34, ('almendro0',), .72)
+    row(7120, 7690, -1, .9, 26, ('mango0',), .62); row(7120, 7690, 1, 1.4, 17, ('guamo0', 'guayacan0'), .8); row(7705, 8350, 1, .9, 46, ('almendro0',), .6)
     # ---- people
     look = {'hairs': [0, 0, 1, 1, 2], 'skin': ['#6b442e', '#8a5a3c', '#a9714a', '#c98f5e', '#dcab7c'], 'jackets': 0, 'sleeves': .06, 'shorts': .66, 'skirts': .22, 'caps': .2, 'packs': .04, 'hoodies': 0, 'shirts': ['#f7f3e8', '#e2433a', '#f7cf2c', '#24a7ae', '#e8559a', '#f0802a', '#1f9a4c', '#ffffff', '#1f55b0']}
     Zn = lambda a, b, n, w, sd, **o: {'fromM': a, 'toM': b, 'per100': n, 'walk': list(w), 'side': name[sd], **o}; Z = []

@@ -261,13 +261,29 @@ def estufa(far):      # a small white orchid house
     for q in (-1, 1): m.quad((-W / 2, H, q * D / 2), (W / 2, H, q * D / 2), (W / 2, H + 1.9, 0), (-W / 2, H + 1.9, 0), '#b9d2cc', 0, .8, both=True)
     for q in (-1, 1): sheet(m, (q * W / 2, H, -D / 2), (q * W / 2, H, D / 2), (q * W / 2, H + 1.9, 0), (q * W / 2, H + 1.9, 0), '#b9d2cc')
     m.box(0, H + 1.86, 0, W, .16, .2, WHITE); m.box(0, .1, -D / 2 - .1, 1.6, 2.6, .2, WHITE); m.box(0, .1, -D / 2 - .18, 1.2, 2.3, .06, '#2e5a4a'); return m
-@thing('rj_heliconia', 150, .6)
-def heliconia(far):      # tall leaves, red and yellow claws hanging among them
-    m = M(83)
-    for i in range(11 if not far else 5):
-        a, h = i * 2.4, m.R.uniform(1.5, 2.6); d = np.array((math.cos(a), 0, math.sin(a))); s = np.array((-d[2], 0, d[0])) * .24; b = d * .15; c, e = d * .45 + (0, h * .7, 0), d * 1.0 + (0, h, 0); g = tint([LEAF, LEAF2, '#2f6a34'][i % 3], float(m.R.uniform(.85, 1.15))); sheet(m, b - s * .15, b + s * .15, c + s, c - s, g); sheet(m, c - s, c + s, e + s * .15, e - s * .15, g)
-    for i in range(5 if not far else 2): a = i * 1.3 + .5; x, z = .5 * math.cos(a), .5 * math.sin(a); [m.lathe(x + (.1 if j % 2 else -.1), 1.75 - j * .2, z, [(.02, .16), (.08, .06), (.01, -.02)], 4, [RED, ORA][j % 2]) for j in range(5 if not far else 3)]
-    return m
+def heliconia(k):      # broad leaves on long stalks, arching over, a few red and yellow claws hanging among them
+    def f(far):
+        m = M(83 + k * 40); n = 15 if not far else 6
+        for i in range(n):
+            a, h = i * 2.4 + k, m.R.uniform(1.0, 2.5); d = np.array((math.cos(a), 0, math.sin(a))); s = np.array((-d[2], 0, d[0])); L, w = m.R.uniform(.9, 1.5), m.R.uniform(.17, .27) * (1 if not far else 1.5); g = tint([LEAF, LEAF2, '#2f6a34', '#4a8a3c'][i % 4], float(m.R.uniform(.8, 1.15))); foot = d * m.R.uniform(.05, .35); st = foot + d * .18 + (0, h * .62, 0); m.rod(foot, st, .018, .014, 3, '#6f8a3c')
+            P = [(st + d * L * t + (0, h * .38 * math.sin(min(1, t * 1.25) * 1.9) - .55 * t * t, 0), w * u) for t, u in ((0, .15), (.3, 1.0), (.68, .85), (1.0, .06))]
+            for (p, a_), (q, b_) in zip(P, P[1:]): sheet(m, p - s * a_, p + s * a_, q + s * b_, q - s * b_, g)
+        for i in range(3 if not far else 1): a = i * 2.1 + .5 + k; x, z = .45 * math.cos(a), .45 * math.sin(a); m.rod((x * .4, 0, z * .4), (x, 1.75, z), .014, .012, 3, '#6f8a3c'); [m.lathe(x + (.07 if j % 2 else -.07), 1.68 - j * .13, z, [(.01, .11), (.05, .04), (.008, -.02)], 4, [RED, ORA][j % 2]) for j in range(5 if not far else 3)]
+        return m
+    return f
+for k in range(3): thing(f'rj_heliconia{k}', 150, 0)(heliconia(k))
+def samambaia(k):      # ferns on a bank, three or four together
+    def f(far):
+        m = M(86 + k * 9); c = 4 if not far else 2
+        for q in range(c):
+            x, z = (q - 1.5) * 1.1 + m.R.uniform(-.3, .3), m.R.uniform(-.7, .7); n = 7 if not far else 4
+            for i in range(n): a = i / n * 6.28 + q; d = np.array((math.cos(a), 0, math.sin(a))); s = np.array((-d[2], 0, d[0])) * (.13 if not far else .2); L = m.R.uniform(.55, 1.0); p = np.array((x, 0, z)); u, v = p + d * L * .5 + (0, L * .55, 0), p + d * L + (0, L * .30, 0); g = tint(['#4f8a34', '#6aa040', '#3a7030'][(i + q) % 3], float(m.R.uniform(.8, 1.15))); sheet(m, p - s * .3, p + s * .3, u + s, u - s, g); sheet(m, u - s, u + s, v + s * .1, v - s * .1, g)
+        return m
+    return f
+for k in range(2): thing(f'rj_samambaia{k}', 110, 0)(samambaia(k))
+@thing('rj_raia', 240, 0)
+def raia(far):      # 4 m of a racecourse's white rail
+    m = M(85); [m.rod((x, -.4, 0), (x, 1.15, 0), .05, .05, 5, WHITE) for x in (-2, 0)]; m.rod((-2, 1.15, 0), (2, 1.15, 0), .06, .06, 5, WHITE); m.rod((-2, .65, 0), (2, .65, 0), .04, .04, 5, WHITE); return m
 
 
 # --------------------------------------------------------------------------------------------------------- the carnival

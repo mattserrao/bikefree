@@ -8,11 +8,11 @@ ST = [
     (1850, 2550, 4.6, 3.6, 'stone', 4.6, 3.6, 'stone'),           # the street through to Arpoador
     (2550, 5480, 4.8, 9.6, 'none', 6.6, 4.6, 'stone'),            # Ipanema and Leblon
     (5480, 5540, 4.8, 5.0, 'stone', 4.8, 4.6, 'stone'),
-    (5540, 6990, 4.7, 3.6, 'stone', 4.7, 3.6, 'stone'),           # Leblon's streets
+    (5540, 6990, 4.6, 3.8, 'stone', 6.4, 3.8, 'stone'),           # Leblon's streets
     (6990, 7110, 5.2, 4.4, 'stone', 5.2, 4.4, 'lawn'),            # the square at the racecourse
-    (7110, 7700, 4.8, 3.6, 'stone', 4.8, 3.8, 'lawn'),
-    (7700, 8360, 4.8, 5.4, 'lawn', 4.8, 3.6, 'stone'),            # along the Botanical Garden
-    (8360, 8740, 4.8, 3.6, 'stone', 4.8, 3.6, 'stone'),
+    (7110, 7700, 4.6, 3.8, 'stone', 4.8, 3.8, 'lawn'),
+    (7700, 8360, 4.8, 5.4, 'lawn', 6.4, 3.8, 'stone'),            # along the Botanical Garden
+    (8360, 8740, 4.6, 3.6, 'stone', 6.4, 3.8, 'stone'),
     (8740, 10960, 3.9, 2.2, 'stone', 3.9, 2.2, 'stone'),          # up and over to Horto
 ]
 CROSS = [8, 340, 735, 1110, 1500, 1840, 2210, 2740, 3200, 3640, 4070, 4505, 4905, 5270, 5560, 5895, 6330, 6990, 7470, 7985, 8330, 8900, 9500, 10515]
@@ -32,7 +32,7 @@ def apply(S, api):
         if any(abs(s - a) < 2.5 and sd == b for a, b in SKIP) or not k or s < 60 or s > 10900 or sd < 0 and (s < 1850 or 2550 < s < 5540 or 7700 < s < 8360) or any(a[1] == sd and abs(a[0] - s) < 17 for a in seen): continue
         seen.append((s, sd)); streets.append({'s': s, 'side': sd, 'name': q['name'], 'hw': min(q['hw'], 5.2), 'L': q['L'], 'way': q['way'], 'cars': 1 if s < 8400 else 0, **({'one': 1} if q['one'] else {})})
     tar = lambda a, b, tone=1.12, **o: {'fromM': a, 'toM': b, 'surface': 'fresh', 'tone': tone, 'warm': .02, 'edges': False, 'centre': 0, **o}
-    S['road'].update(one=1, summer=1, wear=1.10, damp=[[0, 0], [10800, 0], [11600, .34], [13300, .38], [14400, .16], [END, .2]], surface='fresh', markings='fr', zones=[tar(0, 8740), tar(8740, 10960, 1.06), tar(10960, END, 1.0, centre=.9, patches=.25)]); S['road'].pop('tint', None)
+    S['road'].update(one=1, oneToM=10960, summer=1, wear=1.10, damp=[[0, 0], [10800, 0], [11600, .34], [13300, .38], [14400, .16], [END, .2]], surface='fresh', markings='fr', zones=[tar(0, 8740), tar(8740, 10960, 1.06), tar(10960, END, 1.0, centre=.9, patches=.25)]); S['road'].pop('tint', None)
     dash = lambda a, b: {'fromM': a, 'toM': b, 'lat': 0, 'on': 3, 'every': 9, 'w': .13}
     S['avenue'] = {'one': 1, 'summer': 1, 'smooth': 1, 'chunkM': 640, 'asphalt': '#77756f', 'walk': '#cfc5b2', 'kerb': '#ddd6c6', 'stone': '#bdb19b', 'lawn': '#5f8a3f', 'gravel': '#d8c090', 'junctions': [], 'crossings': CROSS, 'streets': streets,
                    'lines': [dash(a + 14, b - 14) for a, b in ((0, 1850), (1850, 2550), (2550, 5480), (5540, 6990), (7110, 8360), (8360, 8740), (8740, 10960))], 'noPaint': [],

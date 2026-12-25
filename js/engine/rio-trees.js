@@ -14,7 +14,7 @@ export const RIO_KINDS = {
   embauba: ['cecropia', 15, 5.0, [.20, .27, .17]],                // pale among the dark crowns, seen from far off
   samambaiacu: ['softfern', 6.2, 3.7, [.085, .190, .040]],        // the tree fern
   submata: ['thicket', 4.4, 2.8, [.046, .104, .024]],             // what stands under them
-  quaresmeira: ['round', 9.5, 4.4, [.235, .070, .330], 'bloom'],
+  quaresmeira: ['round', 9.5, 4.4, [.190, .080, .270], 'bloom'],
   bambumata: ['guadual', 14, 5.6, [.110, .180, .045]],
 };
 export const RIO_BARK = { royalpalm: ['#c9c4b6', '#a19b8c'] };

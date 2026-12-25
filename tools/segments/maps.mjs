@@ -409,10 +409,10 @@ export const MAPS = {
   },
   rio: {
     kind: 'scene', name: "Rio de Janeiro", banner: { kom: 'KOM', summit: 'CUME', sprint: 'SPRINT', finish: 'CHEGADA' },
-    climbs: [{ name: "Vista Chinesa", sub: "Horto → the pavilion", fromM: 9200, toM: 13500, slackM: 300 }],
+    climbs: [{ name: "Vista Chinesa", sub: "Horto → the pavilion", fromM: 10711, toM: 15011, slackM: 300 }],
     achievements(ctx) {
       const A = [], { sets } = ctx;
-      sets.praias = [["arpoador", "Arpoador", 960], ["ipanema", "Ipanema", 2130], ["leblon", "Leblon", 3900], ["vista", "Vista Chinesa", 13400]].map(([i, n, m]) => ctx.atPoint(i, n, m, 80));
+      sets.praias = [["arpoador", "Arpoador", 2530], ["ipanema", "Ipanema", 3640], ["leblon", "Leblon", 5410], ["vista", "Vista Chinesa", 14910]].map(([i, n, m]) => ctx.atPoint(i, n, m, 80));
       A.push({ id: "praias", name: "Three beaches", description: "Ride Copacabana, Ipanema and Leblon and up to the Vista Chinesa", icon: 'landmark', criteria: visit("praias") });
       { const c = seg(ctx, "Vista Chinesa"); if (c) A.push({ id: "climb", name: "Wet green wall", description: "Climb through Tijuca to the Vista Chinesa", icon: 'kom', criteria: c }); }
       return [...A, ...japanStage(ctx, "Rio de Janeiro", "Finish at the Vista Chinesa"), ...standardAchievements(ctx, { name: "Rio de Janeiro", ride: 14, total: [100, 500], firstKom: 'First summit prize', allKoms: 'King of Rio de Janeiro' })];
