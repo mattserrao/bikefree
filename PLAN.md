@@ -4149,7 +4149,7 @@ One damp road surface with about 200 junctions, PPG Place as mirrored glass, the
 - [x] Shared engine: distance to the road line for trees and poles, heights kept for things at sea, homes by their front door, rock, wet roads, own weather on five routes, Uyuni's gold and mirror
 - [ ] Still open: famous sights, repeated faults, the weakest routes (Project doc route-audit-fixes-2026-12-23)
 
-## v1.106.0 — Big Sur: the Pittsburgh treatment (branch `treat-bigsur-test`, PR #346, 24-25 Dec)
+## v1.107.0 — Big Sur: the Pittsburgh treatment (branch `treat-bigsur-test`, PR #346, 24-25 Dec)
 
 An afternoon out along brown cliffs, a sunset and dusk home. Review agent 20/30 before its fixes, self-scored 27/30 after them (from still pictures). The scene, kept by hand until now, is made by `tools/bigsur_scenes.py` and `tools/bigsur/`; distance, climbs and segments are not changed.
 
@@ -4160,6 +4160,13 @@ An afternoon out along brown cliffs, a sunset and dusk home. Review agent 20/30 
 - The Garrapata bridge achievement stands at the real bridge now (km 9.9, was km 7.7).
 - Cost at 15 places on High: worst 262 draws, 2.5 M triangles with shadows; 1.5 MB of new models, zipped.
 - Left: km 1-2.5 the plainest part; no sunset in rain; a real phone, frame rate and motion not checked.
+
+## v1.106.0 — Skaneateles Lake, the Pittsburgh treatment (branch `treat-skaneateles-test`, PR #349, 25 Dec)
+- [x] A clear gold evening from a lakeside village to a hilltop that looks back down the lake: pier, bandstand and brick street, a fair with a turning Ferris wheel (km 1.6), balloons (km 3.5–5), a mail boat among racing sails (km 5–6.5), vineyards, a brook in a shale glen (km 9.8), dairy farms, an overlook with a giant chair (km 15), orchard, sunflowers and maple wood; shore fires and fireworks at the finish (`tools/skaneateles/`, `models/skaneateles/`)
+- [x] The torn paving at km 1.1 and at the finish is gone, 1,096 map houses taken out, the hills below the overlook and the sunflowers lowered so the lake shows. Line, distance, climbs, segments and the lake's level unchanged
+- [x] Toolbox, off unless a scene asks: `lakeFleet`, `shoreFires`; `roadKit.lie` (fences and walls that follow a slope) and `items[].spin` (things that turn)
+- [ ] Left: woods at km 16 and 19 in flat shade, meadows at km 19.5–21.4 look alike, the climb arch at km 9.4 not looked at close up; frame rate, motion and a real phone not checked
+- [ ] Shared faults found: an empty `place` list hides all people and animals; `ride_check` and `lane_check` don't see `roadKit`; rain turns the evening into day
 
 ## v1.105.0 — Hetch Hetchy: the Pittsburgh treatment (branch `treat-hetchhetchy-test`, PR #351, 25 Dec)
 
