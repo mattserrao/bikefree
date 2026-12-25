@@ -46,7 +46,7 @@ const PRESETS = {
     add: { mountainRoad: { tunnels: [], waterfalls: [] }, bridges: [], signs: [], lookouts: [] },
   },
   coast: {
-    from: 'bigsur',
+    from: 'bigsur', file: 'tools/bigsur/scene-before.json',      // (the real-coast scene it was before its treatment of 24 Dec 2026)
     name: 'Coast highway',
     description: 'Real coast: surf on the real shoreline, shallows from the sea floor, cliffs and golden grass, arch bridges over the gorges, marine-layer weather, sea birds, other cyclists, cars parked at the overlooks.',
     terrainTool: 'python3 tools/build_terrain_grid.py <id>  (real ground and sea floor out to the horizon)',
@@ -78,7 +78,7 @@ const PRESETS = {
 export function buildPresets() {
   const out = {};
   for (const [id, p] of Object.entries(PRESETS)) {
-    const src = scene(p.from);
+    const src = p.file ? JSON.parse(readFileSync(join(ROOT, p.file), 'utf8')) : scene(p.from);
     const s = { format: 'bikefree-scene-1', style: 'stylized', title: '', region: '', description: p.description, seed: 1101, ...pick(src, p.keys) };
     if (src.kitExtensions && !s.packs) s.packs = src.kitExtensions.map((k) => ({ adirondack: 'northeast', glacier: 'northern-rockies' }[k] || k));
     p.tidy?.(s);

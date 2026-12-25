@@ -3,6 +3,7 @@ import { cutRouteRibbon, junctionPlan } from './toolbox/city/junction-mesh.js'; 
 import * as THREE from '../../vendor/three.js';
 import { inView } from './toolbox/core/in-view.js';
 import { chunkAlong } from './toolbox/core/chunk-mesh.js';
+import { rider as rideSpot } from './toolbox/core/ride-spot.js';
 import { MOBILE, phoneLook } from './graph/device.js';
 import { createRenderer, pixelRatioFor, QualityGovernor, teardownWorld, cutoutsLast } from './render-core.js';
 import { litMaterial } from './toolbox/materials/lit.js';
@@ -928,7 +929,7 @@ export class World {
       // Rider placement: right-hand side of the road
       // ([km18 realism, 13 Dec] a scene's finishView: over the last coastM the rider eases across to the left and turns toward
       //  the view, and stops at the barriers; core: _finishView below)
-      const fv = this.route.scene?.finishView, LF = this._lapFinish, fEnd = LF ? LF.atM + (fv?.coastM ?? 45) : this.route.turnS || total;
+      const fv0 = this.route.scene?.finishView, homeward = fv0?.home && this.route.turnS && this._rideFinishM != null && Math.abs(this._rideFinishM - total) < 60, fv = this._fv = homeward ? { ...fv0, ...fv0.home } : fv0, LF = this._lapFinish, fEnd = LF ? LF.atM + (fv?.coastM ?? 45) : homeward ? total : this.route.turnS || total;   // ([big sur treatment] finishView.home: a view of its own for a ride there and back that ends where it began)
       // (a lap: the coast begins on the line, so the race is timed to it; every earlier crossing rides straight on)
       const fOn = fv && (LF ? !LF.over && (!!this._coast || src.ridden >= LF.ridden - 3) : this._rideFinishM != null && Math.abs(this._rideFinishM - fEnd) < 60);
       if (fOn) this._coastTo(fv, fEnd, src, dt);   // ([km18 finish, 13 Dec] past the line the bike coasts, then brakes to a stop: not the trainer's speed)
@@ -948,6 +949,7 @@ export class World {
 
     this._updateCamera(riderPos, this._fin?.camFlat || flat, this._fin?.camFwd || fwd, dt, C ? C.v : src.speed || 0);   // ([km18 realism] the finish view turns the camera, not the road)
     inView.frame(this.camera);   // [cull] the view the life pools test against (core/in-view.js)
+    rideSpot.ride = this.s ?? null;   // [big sur treatment] (what a toolbox part asks to tell the way home from the way out)
     this._updateRace(dt);   // [features, 12 Dec] (after the view: its far figures are culled against it)
     this._updateGhost(dt);   // [1.3.2]
     this.terrain.uniforms.uTime.value = now / 1000;
@@ -1221,14 +1223,14 @@ export class World {
     // from where it is, a curve round the rider's side away from them (never through them), rising, out to pushM along the
     // view, while its aim turns from the road to the view and tips to pitchDeg — all on one smootherstep clock
     const F = this._fin, prevRider = this._prevRider ||= riderPos.clone();
-    if (F?.t > 0 && this.route.scene?.finishView?.pushM && this._camInit && !F.p0) {
+    if (F?.t > 0 && (this._fv || this.route.scene?.finishView)?.pushM && this._camInit && !F.p0) {
       const d0 = new THREE.Vector3().subVectors(this.camTarget, this.camera.position).normalize();
       F.p0 = this.camera.position.clone().sub(prevRider);   // (the camera is last frame's: against last frame's rider, or it stalls a frame)
       F.yaw0 = Math.atan2(-d0.z, d0.x); F.pitch0 = Math.asin(Math.max(-1, Math.min(1, d0.y)));
     }
     prevRider.copy(riderPos);
-    if (F?.t > 0 && this.route.scene?.finishView?.pushM && this._camInit) {
-      const fv = this.route.scene.finishView, cam = this.camera;
+    if (F?.t > 0 && (this._fv || this.route.scene?.finishView)?.pushM && this._camInit) {
+      const fv = this._fv || this.route.scene.finishView, cam = this.camera;
       const u = F.u ?? 1, e = u * u * u * (u * (u * 6 - 15) + 10), ea = Math.min(1, u * 1.2), ee = ea * ea * ea * (ea * (ea * 6 - 15) + 10);
       const vx = Math.cos(F.view), vz = -Math.sin(F.view), R = fv.pushM, H = K.up + (fv.liftM ?? 2);
       const p0 = F.p0, p1x = vx * R, p1z = vz * R;

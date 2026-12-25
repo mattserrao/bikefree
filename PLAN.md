@@ -4149,7 +4149,7 @@ One damp road surface with about 200 junctions, PPG Place as mirrored glass, the
 - [x] Shared engine: distance to the road line for trees and poles, heights kept for things at sea, homes by their front door, rock, wet roads, own weather on five routes, Uyuni's gold and mirror
 - [ ] Still open: famous sights, repeated faults, the weakest routes (Project doc route-audit-fixes-2026-12-23)
 
-## v1.109.0 — Rio: the Pittsburgh treatment (branch `treat-rio-test`, PR #353, 25 Dec)
+## v1.110.0 — Rio: the Pittsburgh treatment (branch `treat-rio-test`, PR #353, 25 Dec)
 
 One afternoon from the sand to a balcony over the city lights. Review agent 21/30 before its fixes, self-scored 26/30 after them. The route now starts about 1.5 km further up Copacabana and is 15.0 km long; the climb and its timed segment are the same road, their metres moved by 1,511 m. The route's own parts are in `tools/rio/`. No Christ the Redeemer statue, on purpose: the sculptor's work is still in copyright.
 
@@ -4158,6 +4158,18 @@ One afternoon from the sand to a balcony over the city lights. Review agent 21/3
 - Toolbox, off unless asked: `road.oneToM`, `cityBlocks` kinds `rj-*` with `"boards": "carioca"`, `js/engine/rio-trees.js`.
 - Cost on High at the 24 places photographed before and after: average 180 to 137 draws, 1.60 to 1.26 M triangles without shadows (measured before the review's fixes); worst place 347 draws / 2.91 M to 297 / 2.64 M with shadows.
 - Left: km 5.5-7.7 are ordinary streets without a sight to ride towards; Sugarloaf shows only near the top; phones have golden light but no waterfall and no dusk; a real phone, frame rate and motion not checked.
+
+## v1.109.0 — Big Sur: the Pittsburgh treatment (branch `treat-bigsur-test`, PR #346, 24-25 Dec)
+
+An afternoon out along brown cliffs, a sunset and dusk home. Review agent 20/30 before its fixes, self-scored 27/30 after them (from still pictures). The scene, kept by hand until now, is made by `tools/bigsur_scenes.py` and `tools/bigsur/`; distance, climbs and segments are not changed.
+
+- Sights: Bixby seen from the side, with its wide arch; seven sister bridges in the same white rail; Point Sur a third higher than life; the redwood valley with a village and the turn.
+- Way home: its own light, fog under Bixby, lit houses and lanterns, camera turns, a finish view over the cove. Finds: a piano, sea lions, otters, chairs in the river.
+- Something of size beside the road 1 % -> 46 % of the ride; longest stretch without it 7,500 m -> 750 m; without change 11,250 m -> 2,000 m.
+- Toolbox, off unless asked: `rideM` and `coastLights` by the ride's own metre there and back, `finishView.home`, `keepClear`, `zones.evergreen`, `barePads`, `under.grazed`, beef cattle, Pacific trees (`js/engine/pacific-trees.js`).
+- The Garrapata bridge achievement stands at the real bridge now (km 9.9, was km 7.7).
+- Cost at 15 places on High: worst 262 draws, 2.5 M triangles with shadows; 1.5 MB of new models, zipped.
+- Left: km 1-2.5 the plainest part; no sunset in rain; a real phone, frame rate and motion not checked.
 
 ## v1.108.0 — Death Road: the Pittsburgh treatment (branch `treat-deathroad-test`, PR #348, 25 Dec)
 

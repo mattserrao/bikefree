@@ -51,7 +51,7 @@ export class ForestPlanner {
     this.zoneData = Z?.bands ? {
       maxSlope: Z.maxSlope, sinkM: Z.sinkM,   // [colombia 2] no tree on ground steeper than maxSlope; sinkM: a trunk set this much deeper per unit of slope (its downhill side hung in the air on a cut bank)
       bands: Z.bands.map((b) => ({ maxM: b.maxM ?? Infinity, mix: weighted(b.mix), shady: b.shady && weighted(b.shady), sunny: b.sunny && weighted(b.sunny), wet: b.wet && weighted(b.wet) })),
-      alpine: Z.alpine && weighted(Z.alpine), broadleaf: Z.broadleaf && weighted(Z.broadleaf), conifer: Z.conifer && weighted(Z.conifer),
+      alpine: Z.alpine && weighted(Z.alpine), broadleaf: Z.broadleaf && weighted(Z.broadleaf), conifer: Z.conifer && weighted(Z.conifer), evergreen: Z.evergreen && weighted(Z.evergreen),
       broadleafMaxM: Z.broadleafMaxM,   // [japan] above this height (m) no broadleaf or town trees, whatever the land cover says
       town: Z.town && weighted(Z.town),   // [ascenso polish, 12 Dec] built-up land cover: the yards' and streets' own trees
       // ([km18 feel, 13 Dec] stands: [{ fromM, toM, reachM, share, mix }] — a planted stand beside one stretch of road (KM 18's
@@ -99,6 +99,7 @@ export class ForestPlanner {
       // mapped woods (land cover) say broadleaf or conifer
       if (v.leaf === 1 && Z.broadleaf && !(y > (Z.broadleafMaxM ?? Infinity))) return pickFrom(Z.broadleaf, r);
       if (v.leaf === 2 && Z.conifer && y > 900) return pickFrom(Z.conifer, r);
+      if (v.leaf === 2 && Z.evergreen) return pickFrom(Z.evergreen, r);   // [big sur treatment] mapped conifer woods at any height (redwood canyons beside bare slopes), where a scene names them
       const b = Z.bands.find((band) => y < band.maxM) || Z.bands.at(-1);
       if (b.wet && v.valley > .45 && v.moist > .6) return pickFrom(b.wet, r);
       if (b.shady && v.north > .5) return pickFrom(b.shady, r);

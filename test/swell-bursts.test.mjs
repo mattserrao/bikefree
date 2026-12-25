@@ -18,7 +18,7 @@ test('one mesh for all of them, four corners a puff, half as many on low', () =>
 });
 
 test('only the routes that ask have it, and the field is in the schema', () => {
-  assert.ok(SCENE_FIELDS.swellBursts); for (const f of readdirSync(new URL('../routes/scenes/', import.meta.url)).filter((f) => f.endsWith('.json') && !['apostles.json', 'atlantic.json', 'paine.json', 'chapmans.json'].includes(f))) assert.ok(!readFileSync(new URL(`../routes/scenes/${f}`, import.meta.url), 'utf8').includes('"swellBursts"'), f);
+  assert.ok(SCENE_FIELDS.swellBursts); for (const f of readdirSync(new URL('../routes/scenes/', import.meta.url)).filter((f) => f.endsWith('.json') && !['apostles.json', 'atlantic.json', 'paine.json', 'chapmans.json', 'bigsur.json'].includes(f))) assert.ok(!readFileSync(new URL(`../routes/scenes/${f}`, import.meta.url), 'utf8').includes('"swellBursts"'), f);
 });
 
 test('a stack and its surf stand at one place', () => {
