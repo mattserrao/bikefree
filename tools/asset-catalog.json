@@ -24204,51 +24204,6 @@
    "landmark": false
   },
   {
-   "id": "gs_stonea",
-   "kit": "models/goingtothesun/park.json",
-   "kind": "other",
-   "lods": [
-    932,
-    352,
-    216
-   ],
-   "format": "bikefree-scenery-1",
-   "users": [
-    "goingtothesun"
-   ],
-   "landmark": false
-  },
-  {
-   "id": "gs_stoneb",
-   "kit": "models/goingtothesun/park.json",
-   "kind": "other",
-   "lods": [
-    2028,
-    768,
-    360
-   ],
-   "format": "bikefree-scenery-1",
-   "users": [
-    "goingtothesun"
-   ],
-   "landmark": false
-  },
-  {
-   "id": "gs_stonec",
-   "kit": "models/goingtothesun/park.json",
-   "kind": "other",
-   "lods": [
-    1608,
-    608,
-    336
-   ],
-   "format": "bikefree-scenery-1",
-   "users": [
-    "goingtothesun"
-   ],
-   "landmark": false
-  },
-  {
    "id": "gs_store",
    "kit": "models/goingtothesun/park.json",
    "kind": "other",
@@ -24271,6 +24226,51 @@
     12678,
     490,
     454
+   ],
+   "format": "bikefree-scenery-1",
+   "users": [
+    "goingtothesun"
+   ],
+   "landmark": false
+  },
+  {
+   "id": "gs_wornrocka",
+   "kit": "models/goingtothesun/park.json",
+   "kind": "rock",
+   "lods": [
+    248,
+    156,
+    76
+   ],
+   "format": "bikefree-scenery-1",
+   "users": [
+    "goingtothesun"
+   ],
+   "landmark": false
+  },
+  {
+   "id": "gs_wornrockb",
+   "kit": "models/goingtothesun/park.json",
+   "kind": "rock",
+   "lods": [
+    412,
+    232,
+    116
+   ],
+   "format": "bikefree-scenery-1",
+   "users": [
+    "goingtothesun"
+   ],
+   "landmark": false
+  },
+  {
+   "id": "gs_wornrockc",
+   "kit": "models/goingtothesun/park.json",
+   "kind": "rock",
+   "lods": [
+    420,
+    216,
+    120
    ],
    "format": "bikefree-scenery-1",
    "users": [

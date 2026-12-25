@@ -85,7 +85,7 @@ def beds(G):
     G.each(f)
 
 
-BUILT = {'gs_cottage': (12, 25), 'gs_cottageb': (12, 25), 'gs_store': (16, 30), 'gs_camp': (12, 24), 'gs_stonea': (3, 7), 'gs_stoneb': (3.4, 8), 'gs_stonec': (4, 9)}
+BUILT = {'gs_cottage': (12, 25), 'gs_cottageb': (12, 25), 'gs_store': (16, 30), 'gs_camp': (12, 24), 'gs_wornrocka': (3, 7), 'gs_wornrockb': (3.4, 8), 'gs_wornrockc': (4, 9)}
 
 
 def seats(G):

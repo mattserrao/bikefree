@@ -1363,7 +1363,7 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 | `vx_needles` | ventoux/mountain.json | 1288 / 1176 / 924 | ventoux |
 | `vx_tower` | ventoux/mountain.json | 12862 / 8226 / 760 | ventoux |
 
-### other (4277)
+### other (4274)
 
 | id | kit | triangles (LOD 0 / 1 / 2) | used by |
 |---|---|---|---|
@@ -2824,9 +2824,6 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 | `gs_lodge` | goingtothesun/park.json | 34320 / 3232 / 1352 | goingtothesun |
 | `gs_panel` | goingtothesun/park.json | 96 / 72 / 56 | goingtothesun |
 | `gs_picnic` | goingtothesun/park.json | 100 / 100 / 100 | goingtothesun |
-| `gs_stonea` | goingtothesun/park.json | 932 / 352 / 216 | goingtothesun |
-| `gs_stoneb` | goingtothesun/park.json | 2028 / 768 / 360 | goingtothesun |
-| `gs_stonec` | goingtothesun/park.json | 1608 / 608 / 336 | goingtothesun |
 | `gs_store` | goingtothesun/park.json | 4640 / 1228 / 804 | goingtothesun |
 | `gs_visitor` | goingtothesun/park.json | 12678 / 490 / 454 | goingtothesun |
 | `hk_bloom` | haleakala/haleakala.json | 2908 / 1446 / 616 | haleakala |
@@ -5949,7 +5946,7 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 | `vx_fence` | ventoux/mountain.json | 244 / 136 / 48 | ventoux |
 | `vx_sign` | ventoux/mountain.json | 130 / 124 / 64 | ventoux |
 
-### rock (136)
+### rock (139)
 
 | id | kit | triangles (LOD 0 / 1 / 2) | used by |
 |---|---|---|---|
@@ -6003,6 +6000,9 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 | `gr_rockg` | ellada/meteora.json | 6850 / 1114 / 439 | meteora |
 | `fc_mossrock` | falls/bush.json | 648 / 220 / 112 | falls, letras, milford |
 | `er_bridge` | fingerlakes/erie.json | 344 / 344 | eriecanal |
+| `gs_wornrocka` | goingtothesun/park.json | 248 / 156 / 76 | goingtothesun |
+| `gs_wornrockb` | goingtothesun/park.json | 412 / 232 / 116 | goingtothesun |
+| `gs_wornrockc` | goingtothesun/park.json | 420 / 216 / 120 | goingtothesun |
 | `hk_rock` | haleakala/haleakala.json | 564 / 244 / 122 | haleakala |
 | `hk_rockb` | haleakala/haleakala.json | 564 / 244 / 122 | haleakala |
 | `za_peakrock` | kaap/chapdrive.json | 1716 | chapmans |

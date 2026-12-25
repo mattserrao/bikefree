@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Glacier's own models, in numpy: the great log lodge on Lake McDonald, cabins and a camp store, a boathouse and a jetty with rowing boats, the red open buses, the stone visitor centre on the pass, a log portal, tents, rail fences, boulders of grey and red rock.
 Three levels each, in the placed models' format, front −z (toward the road).      python3 tools/goingtothesun/kit.py      → models/goingtothesun/park.json
-Names matter to the engine (js/engine/adopt.js): _coach is painted metal, _stone wears the ground's own rock."""
+Names matter to the engine (js/engine/adopt.js): _coach is painted metal, _wornrock wears the engine's stone."""
 import importlib.util, math, os, sys
 import numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); sys.path[:0] = [os.path.join(ROOT, 'tools')]
@@ -198,16 +198,26 @@ def panel(far):      # a wayside board under its little roof
     [slope(m, (s * 1.05 * -1, 2.05, s * .5), (s * 1.05, 2.05, s * .5), (s * 1.05, 2.45, 0), (s * -1.05, 2.45, 0), SHAKE, SHAKED, far, 3) for s in (-1, 1)]; return m
 
 
+def broken(m, at, size, seed, far, base):
+    """A block with flat broken faces: planes round a middle, every face its own light."""
+    from scipy.spatial import HalfspaceIntersection, ConvexHull
+    r = np.random.default_rng(seed); D = [np.array(d, float) for d in ((1, .1, .1), (-1, .15, -.1), (.1, 1, .15), (0, -1, 0), (.1, .1, 1), (-.1, .2, -1))] + [r.normal(size=3) * (1, .9, 1) for _ in range((44, 20, 7)[far])]; H = []
+    for k, d in enumerate(D): d = d / np.linalg.norm(d); H.append([*d, -(r.uniform(.74, .92) if k < 6 else r.uniform(.88, 1.06))])
+    P = HalfspaceIntersection(np.array(H), np.zeros(3)).intersections * size; h = ConvexHull(P); c0 = np.array([int(base[i:i + 2], 16) for i in (1, 3, 5)], float)
+    for s, e in zip(h.simplices, h.equations):
+        a, b, c = P[s]; n = e[:3]; w = [0, 1, 2] if np.dot(np.cross(b - a, c - a), n) > 0 else [0, 2, 1]; shade = .82 + .22 * max(0, n[1]) + .07 * math.sin(n[0] * 5 + n[2] * 7 + seed); m.add(P[s] + np.array(at, float), np.tile(n, (3, 1)), np.tile(c0 * shade, (3, 1)), w)
+
+
 def rock(kind):
     def f(far):      # a: one grey block and its splinters; b: red argillite, a block with two broken from it; c: a big grey one, split
-        s = (26, 16, 10)[far]; m = M(kind + 3)
-        if kind == 0: block(m, (0, .7, 0), (1.7, 1.25, 1.4), 4, s, '#8f8b85'); block(m, (2.0, .1, .6), (.6, .42, .5), 34, max(8, s - 10), '#85817b')
-        elif kind == 1: [block(m, (dx, y, dz), (a, h, b), 11 + i, s, c) for i, (dx, y, dz, a, h, b, c) in enumerate(((0, .6, 0, 1.75, 1.15, 1.35, '#86695f'), (1.75, .25, -.55, .95, .62, .75, '#7f6158'), (-1.9, .1, .5, .6, .4, .55, '#8d6f64')))]
-        else: block(m, (-.5, 1.5, 0), (2.6, 2.4, 2.1), 21, s, '#8a867f'); block(m, (2.4, .7, .5), (1.4, 1.2, 1.3), 23, s, '#918c84'); block(m, (-3.2, .1, 1.0), (.8, .55, .7), 25, max(8, s - 10), '#86827a')
+        m = M(kind + 3)
+        if kind == 0: broken(m, (0, .7, 0), (1.7, 1.25, 1.4), 4, far, '#8f8b85'); broken(m, (2.0, .1, .6), (.6, .42, .5), 34, far, '#85817b')
+        elif kind == 1: [broken(m, (dx, y, dz), (a, h, b), 11 + i, far, c) for i, (dx, y, dz, a, h, b, c) in enumerate(((0, .6, 0, 1.75, 1.15, 1.35, '#86695f'), (1.75, .25, -.55, .95, .62, .75, '#7f6158'), (-1.9, .1, .5, .6, .4, .55, '#8d6f64')))]
+        else: broken(m, (-.5, 1.5, 0), (2.6, 2.4, 2.1), 21, far, '#8a867f'); broken(m, (2.4, .7, .5), (1.4, 1.2, 1.3), 23, far, '#918c84'); broken(m, (-3.2, .1, 1.0), (.8, .55, .7), 25, far, '#86827a')
         return m.shade(1.0, .72)
     return f
 
 
 KIT = {'gs_lodge': lodge, 'gs_cottage': cottage(GREENR, GREEND), 'gs_cottageb': cottage('#7c4a3a', '#5a352a'), 'gs_store': store, 'gs_boathouse': boathouse, 'gs_jetty': jetty, 'gs_coach': bus, 'gs_visitor': visitor, 'gs_portal': portal, 'gs_camp': camp, 'gs_picnic': picnic, 'gs_jackleg': jackleg, 'gs_panel': panel, 'gs_canoe': LC.canoe(True),
-       'gs_stonea': rock(0), 'gs_stoneb': rock(1), 'gs_stonec': rock(2)}
+       'gs_wornrocka': rock(0), 'gs_wornrockb': rock(1), 'gs_wornrockc': rock(2)}
 if __name__ == '__main__': LC.write('goingtothesun/park.json', KIT, 'Going-to-the-Sun Road: the lodge, cabins, boats, red buses, the pass — tools/goingtothesun/kit.py')

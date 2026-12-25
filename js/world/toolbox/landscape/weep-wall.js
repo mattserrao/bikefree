@@ -48,7 +48,7 @@ export class WeepWall {
           for (const [a, c] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { puffs.p.push(x, y, z); puffs.n.push(dx, mist ? 6 : 2.6, dz); puffs.a.push(a, c, ph, size); puffs.b.push(mist ? .13 : .42, mist ? .13 : .42); } puffs.i.push(b, b + 1, b + 2, b, b + 2, b + 3);
         }
       }
-      if (q.bow && !low) { const [x, y, z] = put(q.bow.atM, q.bow.lat ?? foot, q.bow.upM ?? 6); this._bow(q.bow, x, y, z, frameAt, gain); }
+      if (q.bow && !low) { const [x, y, z] = put(q.bow.atM, q.bow.lat ?? foot, q.bow.upM ?? 6); this._bow({ fromM: q.fromM, toM: q.toM, ...q.bow }, x, y, z, frameAt, gain); }
     }
     const geo = (o, idx) => { const g = new THREE.BufferGeometry(); for (const [k, [v, n]] of Object.entries(o)) g.setAttribute(k, new THREE.Float32BufferAttribute(v, n)); g.setIndex(idx); g.computeBoundingSphere(); return g; };
     const water = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: .5, metalness: 0, transparent: true, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true, emissive: '#aebfc6', emissiveIntensity: .10 * gain }); water.customProgramCacheKey = () => 'weep-wall-water';
@@ -56,8 +56,8 @@ export class WeepWall {
       s.uniforms.uWeepT = uTime; s.vertexShader = s.vertexShader.replace(anchor('#include <common>'), '#include <common>\nattribute vec4 aWeep; varying vec4 vWeep;').replace(anchor('#include <begin_vertex>'), '#include <begin_vertex>\nvWeep = aWeep;');
       s.fragmentShader = s.fragmentShader.replace(anchor('#include <common>'), `#include <common>\nvarying vec4 vWeep; uniform float uWeepT;\n${HASH_GLSL}`).replace(anchor('#include <color_fragment>'), `#include <color_fragment>
         { float free = floor(vWeep.w), edge = fract(vWeep.w), u = vWeep.x, far = smoothstep(90., 500., length(vViewPosition)), v = vWeep.y - uWeepT * mix(7., 11., free), sway = (vn2(vec2(vWeep.y / 7., free * 5.)) - .5) * .9;
-          float a = vn2(vec2((u + sway) * .8, v / 7.)), b = vn2(vec2((u + sway) * 2.6, v / 3.1)), c = vn2(vec2(u * 7., v / 1.2)), thread = smoothstep(.30, .66, a * .45 + b * .35 + c * .20);
-          float age = smoothstep(2., 20., vWeep.y), torn = smoothstep(0., mix(.40, .62, age), edge + (a - .5) * .55 + (b - .5) * .30), start = smoothstep(0., 1.2, vWeep.y), gap = smoothstep(mix(.24, .40, age), mix(.46, .64, age), a * .5 + b * .32 + c * .18), cover = torn * start * mix(.30 + .62 * thread, mix(.92, .25 + .75 * gap, .35 + .5 * age), free);
+          float a = vn2(vec2((u + sway) * .8, v / 7.)), b = vn2(vec2((u + sway) * 2.6, v / 3.1)), c = vn2(vec2(u * 7., v / 1.2)), fine = vn2(vec2((u + sway * .4) * 4.6, v / 11.)), thread = smoothstep(.36, .62, a * .30 + b * .26 + c * .12 + fine * .32);
+          float age = smoothstep(2., 20., vWeep.y), torn = smoothstep(0., mix(.40, .62, age), edge + (a - .5) * .55 + (b - .5) * .30), start = smoothstep(0., 1.2, vWeep.y), gap = smoothstep(mix(.24, .40, age), mix(.46, .64, age), a * .5 + b * .32 + c * .18), cover = torn * start * mix(.16 + .74 * thread, mix(.92, .25 + .75 * gap, .35 + .5 * age), free);
           diffuseColor.rgb = mix(vec3(.56, .66, .70), vec3(.97, .99, 1.), max(thread, far * .6)); diffuseColor.a = mix(cover, torn * start * .62, far * .55) * mix(.55, 1., vWeep.z); if (diffuseColor.a < .02) discard; }`);
     };
     const m = new THREE.Mesh(geo({ position: [P, 3], normal: [N, 3], aWeep: [W, 4] }, I), water); m.name = 'Weeping wall water'; m.renderOrder = 8; m.receiveShadow = true; m.userData.engS = 1; m.userData.bake = false; this.group.add(m); this.mats.push(water);
