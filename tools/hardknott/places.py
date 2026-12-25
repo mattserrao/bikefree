@@ -5,7 +5,7 @@ from . import way
 
 
 def apply(S, api):
-    H = S['homes']; T = walls.kit(S); it = lambda asset, m, sd, lat, **o: T.append({'asset': asset, 'atM': m, 'side': sd, 'lat': lat, **o}); at = lambda a, m, sd, o, **k: {'asset': a, 'atM': m, 'side': sd, 'offM': o, **k}
+    H = S['homes']; H['slate'] = True; T = walls.kit(S); it = lambda asset, m, sd, lat, **o: T.append({'asset': asset, 'atM': m, 'side': sd, 'lat': lat, **o}); at = lambda a, m, sd, o, **k: {'asset': a, 'atM': m, 'side': sd, 'offM': o, **k}
     S['places'].update(none=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'none.json'))), lanes=False)
     row = ['lk_slate', 'lk_terrace', 'lk_white', 'lk_shop', 'lk_slate', 'lk_cottage']; out = ['lk_cottage', 'lk_white', 'lk_slate']
     H['villages'] = [{'fromM': 24, 'toM': 330, 'setbackM': 4, 'houses': row, 'sheds': 0, 'yards': 0}, {'fromM': 330, 'toM': 520, 'setbackM': 8, 'houses': out}, {'fromM': 1470, 'toM': 1630, 'setbackM': 6, 'houses': out}, {'fromM': 4240, 'toM': 4410, 'setbackM': 6, 'houses': ['lk_slate', 'lk_white']}, {'fromM': 7540, 'toM': 7890, 'setbackM': 6, 'houses': out}, {'fromM': 23800, 'toM': 24110, 'setbackM': 7, 'houses': row}]

@@ -1,5 +1,5 @@
 """What runs beside the lane, chapter by chapter: mossy walls through the oakwoods, dry ones round the intakes, a low kerb of stone and retaining walls on the hairpins, gates, posts, cattle grids. Models: tools/britain/kit.py."""
-import random
+import math, random
 from britain import walls
 from . import way
 
@@ -28,6 +28,10 @@ def apply(S, api):
     # grids where the fell begins and ends, with a wall that climbs away from them on either side
     for m, da, db in ((9370, 250, 160), (20170, 220, 120)):
         T.append({'asset': 'br_grid', 'atM': m, 'side': 'right', 'lat': 0, 'face': 'along', 'foot': False}); walls.over(T, way, [way.plan(m, 5.2), way.plan(m + 8, da * .5), way.plan(m - 10, da)], DRY, seed=m, clear=4.6); walls.over(T, way, [way.plan(m, -5.2), way.plan(m + 4, -db)], DRY, seed=m + 1, clear=4.6)
+    # sheepfolds, round and square, and old intake walls that climb straight up the fell from the road: they give the hills their size
+    ring = lambda m, l, r, k=9: walls.over(T, way, [way.plan(m + r * math.cos(6.283 * i / k), l + r * math.sin(6.283 * i / k)) for i in range(1, k + 1)], DRY, seed=m, clear=4.6)
+    for m, l, r in ((13560, -19, 7.5), (16080, 19, 8), (17560, 20, 7), (19030, -20, 8)): ring(m, l, r)
+    for m, l0, l1, lean in ((12930, -9, -190, 40), (13740, -9, -230, -50), (16190, -9, -170, 30), (17520, 30, 190, 60), (17600, -10, -150, -20), (18980, -30, -210, 30), (19560, -9, -180, -40), (15980, 30, 210, 20)): walls.over(T, way, [way.plan(m, l0), way.plan(m + lean * .5, (l0 + l1) / 2), way.plan(m + lean, l1)], DRY, seed=m, clear=5)
     # posts: places to pass on the single track, the warning at the foot of the climb, fingers at the lane ends
     for k, m in enumerate((8240, 8900, 9560, 10420, 10980, 11560, 12200, 12760, 13340, 13900, 14460, 15060, 16260, 17620, 18160, 19260, 19640)): it('br_passing', m, ('left', 'right')[k % 2], 3.1)
     it('br_steep', 16420, 'left', 3.6); it('br_steep', 10360, 'left', 3.6)

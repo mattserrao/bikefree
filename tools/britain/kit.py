@@ -61,7 +61,7 @@ S_ = (SLATE, SLATED, SLATEL); wall('br_wall', S_); wall('br_mosswall', S_, .85, 
 thing('br_wallend', 200, 0)(lambda far: _tumbled(far, S_, .3)); thing('br_kerbwall', 950, 0)(lambda far: drystone(M(9), 4.05, .62, far, S_, .25, W=.55, thru=False, seed=9))
 def _tumbled(far, st, moss):      # the last length of a wall that has come down: its stones lie about in the grass (it falls away toward +x)
     m = drystone(M(11), 4.05, 1.3, far, st, moss, top=lambda x: float(np.clip(1.02 - max(0, x + .9) * .36, .06, 1)), seed=11); R = np.random.default_rng(5)
-    for i in range(3 if far else 13): x = R.uniform(.2, 3.0); lump(m, (x, .08 + max(0, .5 - x * .25), R.uniform(-.9, .9)), (R.uniform(.16, .34), R.uniform(.10, .20), R.uniform(.14, .28)), 50 + i, 6 if not far else 4, hue(SLATE, SLATED, R.random()), MOSS if i % 3 == 0 else None, .14)
+    for i in range(4 if far else 15): x = R.uniform(.1, 3.0); w, h, d = R.uniform(.28, .62), R.uniform(.09, .18), R.uniform(.22, .40); m.box(x, max(0, .45 - x * .22) * R.random(), R.uniform(-.85, .85), w, h, d, hue(hue(SLATEL, SLATED, R.random()), MOSS, .4 * R.random() ** 2))
     return m
 @thing('br_retain', 1100, 0)
 def retain(far):      # 4 m of a retaining wall under the road on a hairpin: 2.6 m high, one face (−z looks down the hill), its foot sunk, big stones low down

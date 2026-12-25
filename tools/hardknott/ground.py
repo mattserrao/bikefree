@@ -15,7 +15,7 @@ from scipy.sparse import lil_matrix, csr_matrix, coo_matrix
 from scipy.sparse.linalg import spsolve
 from hardknott import way
 PATH = os.path.join(way.ROOT, 'routes/scenes/hardknott-terrain.grid.bin.gz'); FAR = os.path.join(way.ROOT, 'routes/scenes/hardknott-far.json'); NOTE = 'tools/hardknott/ground.py'
-FORT = dict(m=19360, right=101, half=66, up=6.5, tip=.05)      # where its middle lies: metre, metres right of the road, half its side, its south wall over the road, how it tips
+FORT = dict(m=19360, right=101, half=66, up=5.6, tip=.075)      # where its middle lies: metre, metres right of the road, half its side, its south wall over the road, how it tips
 
 
 def S(a, b, x): t = np.clip((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t)
@@ -89,8 +89,10 @@ def shape(G):
     keep = np.maximum(S(130, 84, np.hypot(*(np.array(way.plan(FORT['m'], FORT['right']))[:, None, None] - np.stack((x, z))))), 0); B = B + (A - B) * keep
     for _ in range(5): sl = np.hypot(*np.gradient(B, 10.)); B = B + (gaussian_filter(B, 1.6) - B) * gaussian_filter(S(1.05, 1.5, sl) * S(14, 30, r) * (r < 900), 1.) * (z > -900)      # (no sheer facets beside the road: the grid's ten metres can't draw them)
     # in the valleys the banks beside the road are grass, not cuttings: no steeper than a cow can stand on
-    for a, b, k in ((700, 9300, .42), (11230, 11580, .5), (12750, 14300, np.where(side > 0, .13, .40)), (14300, 16480, np.where(side > 0, .12, .28)), (20050, 24200, .36)):      # (beyond the Duddon lower still: a beck in a meadow, no gorge)
+    for a, b, k in ((700, 10350, .42), (12040, 12800, .30), (11230, 11580, .5), (12750, 14300, np.where(side > 0, .13, .40)), (14300, 16480, np.where(side > 0, .12, .28)), (20050, 24200, .36)):      # (beyond the Duddon lower still: a beck in a meadow, no gorge)
         on = S(a, a + 160, m) * S(b, b - 160, m) * (r < 90); line = e + .4 + k * np.maximum(0, r - 7) + .0035 * np.maximum(0, r - 40) ** 2; over = np.maximum(0, B - line); B = B - over * on
+    # before the fort the spur on its side of the road is a level meadow, so that its walls stand free from three hundred metres off
+    on = S(18890, 18990, m) * S(19420, 19320, m) * (side > 0) * S(330, 190, r); over = np.maximum(0, B - (e + .7 + .012 * r)) * S(60, 100, np.hypot(*(np.array(way.plan(FORT['m'], FORT['right']))[:, None, None] - np.stack((x, z))))); B = B - over * on
     B = np.where(r < 120, gaussian_filter(B, .7) * S(8, 16, r) * S(120, 80, r) + B * (1 - S(8, 16, r) * S(120, 80, r)), B)
     B = np.where(wet, A0, B); return A0, B, (x, z, r, m, e, blank)
 

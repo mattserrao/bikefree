@@ -69,7 +69,7 @@ def fort(far):
     return m
 
 
-KIT = {'hk_fort_stone': fort}
+KIT = {'hk_fort_arches': fort}
 
 
 def main():

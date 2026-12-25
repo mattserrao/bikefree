@@ -6,7 +6,7 @@
 export const BRITISH_KINDS = {
   felloak: ['crookoak', 15, 7.2, [.074, .122, .028]], mossoak: ['crookoak', 11.5, 5.4, [.086, .142, .030]], parkoak: ['crookoak', 18, 8.6, [.066, .112, .028]],
   fellash: ['airyash', 19, 5.6, [.112, .172, .046]], fellsycamore: ['greysyc', 17, 6.6, [.060, .110, .032]], silverbirch: ['birch', 13.5, 3.2, [.128, .205, .050]], beckalder: ['airyash', 11, 3.4, [.056, .098, .030]],
-  maythorn: ['fellthorn', 5.0, 3.0, [.44, .45, .35]], greenthorn: ['fellthorn', 4.6, 2.9, [.074, .130, .034]], windthorn: ['bentthorn', 4.2, 2.8, [.080, .128, .038]], intakelarch: ['spire', 21, 3.1, [.096, .160, .046]],
+  maythorn: ['fellthorn', 5.0, 3.0, [.66, .70, .54]], greenthorn: ['fellthorn', 4.6, 2.9, [.074, .130, .034]], windthorn: ['bentthorn', 4.2, 2.8, [.080, .128, .038]], intakelarch: ['spire', 21, 3.1, [.096, .160, .046]],
 };
 export const BRITISH_BARK = { crookoak: ['#7d8468', '#3c4130'], airyash: ['#8f8f82', '#5a5a4e'], greysyc: ['#8d897e', '#5c584e'], fellthorn: ['#75705f', '#423e33'], bentthorn: ['#7c7768', '#48443a'] };
 /** crowns drawn by trees.js' own clump grower */
