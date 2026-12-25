@@ -22,6 +22,7 @@ import { CARIBBEAN, CARIBBEAN_SHOPS, wideCo, uprightCo } from './caribbean-block
 import { CAPE, CAPE_SHOPS } from './kinds-cape.js';      // [chapmans treatment]
 import { ANDES, ANDES_SHOPS, wideBog, uprightBog } from './kinds-andes.js';      // [patios treatment]
 import { RIO, RIO_SHOPS, wideRio, uprightRio } from './kinds-rio.js';      // [rio treatment]
+import { RWANDA, RWANDA_SHOPS, wideKgl, uprightKgl } from './kinds-rwanda.js';      // [kigali treatment]
 import { signSource, shopSource } from './wet-mirror.js';      // [tokyo treatment]
 
 export const FACADE = { plain: 0, curtain: 1, punched: 2, ribbon: 3, fins: 4, skin: 5, flats: 6 };
@@ -105,6 +106,7 @@ Object.assign(KINDS, GREECE);      // [athens treatment, 24 Dec 2026] kinds-gree
 Object.assign(KINDS, AUSTRALIA);      // [sydney treatment, 23 Dec 2026] kinds-australia.js
 Object.assign(KINDS, LEMAN);      // [lavaux treatment, 24 Dec 2026] kinds-leman.js
 Object.assign(KINDS, RIO);      // [rio treatment, 24 Dec 2026] kinds-rio.js
+Object.assign(KINDS, RWANDA);      // [kigali treatment, 25 Dec 2026] kinds-rwanda.js
 const SNOW = new THREE.Color('#eef2fa');
 let spread = false;      // ([tokyo treatment] spreadNames: no shop's name twice within 90 m)
 let snowy = 0;      // (a build in the snow: what faces up is white; set by the city being built)
@@ -467,11 +469,11 @@ const LOOK = [['#f5f2ea', '#1c1d20'], ['#1b1d22', '#f7f3e8'], ['#b3202a', '#fff6
 function signSheet(low, lang = 'jp', fine = false) {
   const k = low ? .5 : 1, c = document.createElement('canvas'); c.width = c.height = 2048 * k; const x = c.getContext('2d'); x.scale(k, k); x.textAlign = 'center'; x.textBaseline = 'middle'; const F = '"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans CJK JP","Noto Sans JP","Yu Gothic",sans-serif', S = '"Hiragino Mincho ProN","Noto Serif CJK JP","Yu Mincho",serif';
   for (let i = 0; i < NU; i++) {
-    const X = (i % 32) * 64, Y = Math.floor(i / 32) * 320, [bg, fg] = LOOK[(i * 5 + Math.floor(i / 12)) % 12]; x.fillStyle = bg; x.fillRect(X, Y, 64, 320); const t = [...(lang === 'vn' ? uprightVn : lang === 'co' ? uprightCo : lang === 'bog' ? uprightBog : lang === 'carioca' ? uprightRio : upright)(i)], n = t.length, st = Math.min(58, 252 / n); x.fillStyle = fg;
+    const X = (i % 32) * 64, Y = Math.floor(i / 32) * 320, [bg, fg] = LOOK[(i * 5 + Math.floor(i / 12)) % 12]; x.fillStyle = bg; x.fillRect(X, Y, 64, 320); const t = [...(lang === 'vn' ? uprightVn : lang === 'co' ? uprightCo : lang === 'bog' ? uprightBog : lang === 'carioca' ? uprightRio : lang === 'kgl' ? uprightKgl : upright)(i)], n = t.length, st = Math.min(58, 252 / n); x.fillStyle = fg;
     if (i % 6 === 4) { x.beginPath(); x.arc(X + 32, Y + 40, 19, 0, 7); x.fill(); x.fillStyle = bg; x.font = `700 24px ${S}`; x.fillText(t[0], X + 32, Y + 42); x.fillStyle = fg; } else { x.font = `600 13px ${F}`; x.fillText(`${2 + i % 8}F`, X + 32, Y + 22); }
     x.font = `700 ${Math.min(46, st * .86)}px ${i % 3 ? F : S}`; t.forEach((ch, j) => x.fillText(ch, X + 32, Y + 180 + (j - (n - 1) / 2) * st)); x.globalAlpha = .75; x.fillRect(X + 6, Y + 6, 52, 2.5); x.fillRect(X + 6, Y + 311, 52, 2.5); x.globalAlpha = 1;
   }
-  for (let i = 0; i < NW; i++) { const X = (i % 8) * 256, Y = 960 + Math.floor(i / 8) * 64, [bg, fg] = LOOK[(i * 7 + 2) % 12], t = lang === 'vn' ? wideVn(i) : lang === 'co' ? wideCo(i) : lang === 'bog' ? wideBog(i) : lang === 'carioca' ? wideRio(i) : lang === 'en' ? wideEn(i, fine) : wide(i); x.fillStyle = bg; x.fillRect(X, Y, 256, 64); x.fillStyle = fg; let sz = 38; do x.font = `700 ${sz}px ${i % 4 === 1 ? S : F}`; while (x.measureText(t).width > 222 && (sz -= 2)); x.fillText(t, X + 128, Y + 34); }
+  for (let i = 0; i < NW; i++) { const X = (i % 8) * 256, Y = 960 + Math.floor(i / 8) * 64, [bg, fg] = LOOK[(i * 7 + 2) % 12], t = lang === 'vn' ? wideVn(i) : lang === 'co' ? wideCo(i) : lang === 'bog' ? wideBog(i) : lang === 'carioca' ? wideRio(i) : lang === 'kgl' ? wideKgl(i) : lang === 'en' ? wideEn(i, fine) : wide(i); x.fillStyle = bg; x.fillRect(X, Y, 256, 64); x.fillStyle = fg; let sz = 38; do x.font = `700 ${sz}px ${i % 4 === 1 ? S : F}`; while (x.measureText(t).width > 222 && (sz -= 2)); x.fillText(t, X + 128, Y + 34); }
   if (lang === 'gr') greekSheet(x, LOOK, NU, NW);      // [athens treatment]
   // the clock (256 px at 0,1792) and colour chips: red, white, amber, green
   x.save(); x.translate(0, 1792); x.scale(1, 1); x.translate(0, -1792); x.fillStyle = '#fff4d8'; x.beginPath(); x.arc(128, 1920, 122, 0, 7); x.fill(); x.strokeStyle = x.fillStyle = '#2a2420'; x.lineWidth = 8; x.stroke(); for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; x.lineWidth = i % 3 ? 6 : 13; x.beginPath(); x.moveTo(128 + Math.sin(a) * 84, 1920 - Math.cos(a) * 84); x.lineTo(128 + Math.sin(a) * 106, 1920 - Math.cos(a) * 106); x.stroke(); }
@@ -586,7 +588,7 @@ function building(S, N, b, y, low, light = null, cfg = {}, ht = null) {
   let side = 0; const first = shopId;
   for (const w of b.walls) {
     if (fine && shopAt && shopId < 13 && w.L > 8 && !w.party) shopId = fineRoom(first, side++ * 3);      // (round the corner another shop)
-    const n = Math.max(1, Math.round(w.L / bayM)), bw = w.L / n, blank = w.party, ty = blank ? (w.top >= top0 - 2 ? 0 : b.type >= 8 ? b.type : 2) : b.type, shop = shopAt && !blank && (w.front || b.near < 90 && w.L > 4) ? 1 : 0;
+    const n = Math.max(1, Math.round(w.L / bayM)), bw = w.L / n, blank = w.party && !K.noBlind, ty = blank ? (w.top >= top0 - 2 ? 0 : b.type >= 8 ? b.type : 2) : b.type, shop = shopAt && !blank && (w.front || b.near < 90 && w.L > 4) ? 1 : 0;
     const big = H > 13.5 || b.A > 700, foot = K.foot && !blank && H > 20 ? gh + fh * (H > 34 ? 2 : 1) : 0, BB = [fine && big && ty > 7.5 && ty !== 8.45 ? ty + .02 : ty, sd, fh, blank ? Math.max(bw, 4) : bw], GG = [blank ? 0 : gh, blank ? lit * .5 : lit, warm, shop ? 1 + shopId : 0];
     for (const q of w.steps || [{ u0: 0, u1: w.L, y, gh }]) {
       const a = q.u0 / w.L, e = q.u1 / w.L, ax = w.x + (w.u - w.x) * a, az = w.z + (w.w - w.z) * a, ex = w.x + (w.u - w.x) * e, ez = w.z + (w.w - w.z) * e, G2 = w.steps && !blank ? [q.gh, ...GG.slice(1)] : GG;
@@ -604,7 +606,8 @@ function building(S, N, b, y, low, light = null, cfg = {}, ht = null) {
     if (vis && K.tents) greekFront(S, b, w, { y, gh, fh, floors, n, bw, shop, low });      // [athens treatment] tents over the balconies, pots on the rails
     if (vis && shop && w.L > 4 && K.boards !== 0) { for (const q of w.steps || [{ u0: 0, u1: w.L, y, gh }]) S.out(w, Math.max(.1, q.u0), Math.min(w.L - .1, q.u1), q.y + q.gh - .34, q.y + q.gh - .16, w.front ? 1.1 : .6, t); if (w.front || b.near < 40 && h01(w.u, w.z) < .5) for (let u0 = 0, k = 0; u0 < w.L - 3; u0 += 14.4, k++) { const Lw = Math.min(14.4, w.L - u0); if (h01(w.x + k * 3.7, w.z) > .86) continue; const L = Math.min(4.8, Lw * .72), hh = Math.min(.82, L / 4), o = .07, u = (u0 + Lw / 2) / w.L, X = w.x + (w.u - w.x) * u + w.nx * o, Z = w.z + (w.w - w.z) * u + w.nz * o; const room = shopId === 13 ? 0 : fine ? fineRoom(shopId, k) : roomAt(shopId, k, sd); let j = Math.floor(h01(w.z + k * 9.1, w.x) * 8); const called = spread && !fine ? (r, n) => wide(r + 13 * n) : (r, n) => EN[((r + 13 * n) * 11 + n * 5) % 24]; if (fine || spread) { const seen = N.seen ||= []; if (spread && !fine) { const near = (n) => { let d = 90; for (const q of seen) if (q[2] === called(room, n)) d = Math.min(d, Math.hypot(q[0] - X, q[1] - Z)); return d; }; let top = near(j); for (let t9 = 1, j0 = j; t9 < 8 && top < 90; t9++) { const d = near((j0 + t9) % 8); if (d > top) { top = d; j = (j0 + t9) % 8; } } } else for (let t9 = 0; t9 < 8 && seen.some((q) => q[2] === called(room, j) && Math.hypot(q[0] - X, q[1] - Z) < 90); t9++) j = (j + 1) % 8; seen.push([X, Z, called(room, j)]); } N.board(X, sillAt(w, u * w.L, y, gh) - .64, Z, w.nx, w.nz, hh * 4, hh, .06, UV.wide(ownNames ? ownName(room + 13 * j, X, Z) : room + 13 * j), false); } }
   }
-  const cap = (pts, yy) => { S.flat(pts, yy, roof); if (!low && b.near < 120 && !b.gabled) { const inn = inset(pts, .35); if (inn) for (let i = 0; i < pts.length; i++) { const a = pts[i], e = pts[(i + 1) % pts.length], p = inn[i], q = inn[(i + 1) % pts.length]; S.wall(a[0], a[1], e[0], e[1], yy, yy + 1, yy, c, c, [0, sd, 1, 1], [0, 0, 0, 0]); S.wall(q[0], q[1], p[0], p[1], yy, yy + 1, yy, c, c, [0, sd, 1, 1], [0, 0, 0, 0]); S.flat([a, e, q, p], yy + 1, c); if (cfg.fine && b.near < 90) snowlip(S, a, e, yy + .93, sd); } } };
+  const box0 = K.noParapet && K.hip && !tower && box(b.pts), hipped = !!box0 && box0.w * box0.d < b.A * 1.22;      // [kigali treatment] a tiled roof with no parapet through it (only on a house that is nearly a rectangle)
+  const cap = (pts, yy) => { S.flat(pts, yy, roof); if (!low && b.near < 120 && !b.gabled && !(K.noParapet && hipped)) { const inn = inset(pts, .35); if (inn) for (let i = 0; i < pts.length; i++) { const a = pts[i], e = pts[(i + 1) % pts.length], p = inn[i], q = inn[(i + 1) % pts.length]; S.wall(a[0], a[1], e[0], e[1], yy, yy + 1, yy, c, c, [0, sd, 1, 1], [0, 0, 0, 0]); S.wall(q[0], q[1], p[0], p[1], yy, yy + 1, yy, c, c, [0, sd, 1, 1], [0, 0, 0, 0]); S.flat([a, e, q, p], yy + 1, c); if (cfg.fine && b.near < 90) snowlip(S, a, e, yy + .93, sd); } } };
   if (crown || E9 && K.tiles && !tower) {      // a steep roof to a flat one, or a low tiled one
     const inn = inset(b.pts, crown ? 1.5 : 3.2) || inset(b.pts, crown ? .9 : 1.8), rc = new THREE.Color(pick(crown || K.tiles, sd)), rh = crown ? 3.3 : 1.5, yy = y + top0 + (crown ? .3 : .25);
     if (inn) { b.pts.forEach((a, i) => { const e = b.pts[(i + 1) % b.pts.length], p = inn[i], q = inn[(i + 1) % b.pts.length]; if (Math.hypot(e[0] - a[0], e[1] - a[1]) > .3) S.slope(a, e, q, p, yy, yy + rh, rc); }); S.flat(inn, yy + rh, crown ? new THREE.Color('#8f969a') : rc); }
@@ -631,7 +634,7 @@ function building(S, N, b, y, low, light = null, cfg = {}, ht = null) {
   if (fine && !cfg.live && b.type > 8.4 && !shopAt && near && b.kind !== 'small' && b.near < 40) for (const w of b.walls) if (w.front && !w.party && w.L > 3.2) rowFront(S, b, w, { y, gh, fh, bw: w.L / Math.max(1, Math.round(w.L / bayM)), top0, c, t, lit, warm, bay: !(K.gable && b.gabled) });
   if (!b.lines.length && !b.party) for (const w of b.walls) if (w.front && !w.party && w.L > 2.5) { const e = K.cornice ? .82 * K.cornice : .12; b.lines.push([[w.x + w.nx * e, y + top0 + .3, w.z + w.nz * e], [w.u + w.nx * e, y + top0 + .3, w.w + w.nz * e]]); if (shopAt) for (const q of w.steps || [{ u0: 0, u1: w.L, y, gh }]) { const a = q.u0 / w.L, k = q.u1 / w.L; b.lines.push([[w.x + (w.u - w.x) * a + w.nx * .2, q.y + q.gh - .1, w.z + (w.w - w.z) * a + w.nz * .2], [w.x + (w.u - w.x) * k + w.nx * .2, q.y + q.gh - .1, w.z + (w.w - w.z) * k + w.nz * .2]]); } }
   if (K.hip && !tower) { const o = box(b.pts), w = o.w + 1.4, d = o.d + 1.4, rc = new THREE.Color(pick(K.hip, sd)), h = Math.min(5, Math.min(w, d) * .3), yy = y + H - .1, A = rect(o.x, o.z, o.ux, o.uz, w, d), long = w >= d, e = Math.abs(w - d) / 2, R = [-1, 1].map((q) => long ? [o.x + o.ux * e * q, o.z + o.uz * e * q] : [o.x - o.uz * e * q, o.z + o.ux * e * q]);
-    if (o.w * o.d < b.A * 1.5) { const E = long ? [[A[0], A[1], R[1], R[0]], [A[1], A[2], R[1]], [A[2], A[3], R[0], R[1]], [A[3], A[0], R[0]]] : [[A[1], A[2], R[1], R[0]], [A[2], A[3], R[1]], [A[3], A[0], R[0], R[1]], [A[0], A[1], R[0]]]; for (const q of E) S.slope(q[0], q[1], q[2], q[3], yy, yy + h, rc); S.flat(A, yy, c, false); } }
+    if (o.w * o.d < b.A * (K.noParapet ? 1.22 : 1.5)) { const E = long ? [[A[0], A[1], R[1], R[0]], [A[1], A[2], R[1]], [A[2], A[3], R[0], R[1]], [A[3], A[0], R[0]]] : [[A[1], A[2], R[1], R[0]], [A[2], A[3], R[1]], [A[3], A[0], R[0], R[1]], [A[0], A[1], R[0]]]; for (const q of E) S.slope(q[0], q[1], q[2], q[3], yy, yy + h, rc); S.flat(A, yy, c, false); } }
   if (K.saw && b.kind !== 'small') sawtooth(S, b, y + top0, K.saw, c);
   cap(b.pts, y + top0); let topPts = b.pts, yTop = y + top0;
   if (K.tents && !tower) yTop = greekRoof(S, b, yTop, { inset, box, c, t, fh, lit, warm, low });      // [athens treatment] the floors that stand back behind a terrace
@@ -644,7 +647,7 @@ function building(S, N, b, y, low, light = null, cfg = {}, ht = null) {
   }
   if (b.town) townlights(S, b, y, { gh, top0, topPts, yTop, shopAt, low });
   // on the roof: plant behind louvres, a lift tower, a tank; lights over the tall ones
-  const o = !E9 && box(topPts); if (o && b.kind !== 'small' && H > 11 && (b.near < 170 || H > 60)) {
+  const o = !E9 && !(K.noParapet && hipped) && box(topPts); if (o && b.kind !== 'small' && H > 11 && (b.near < 170 || H > 60)) {
     const grey = new THREE.Color('#8b8f91'), pl = (ox, oz, w, d, h, col = grey) => { const x = o.x + o.ux * ox - o.uz * oz, z = o.z + o.uz * ox + o.ux * oz, p = tidy(rect(x, z, o.ux, o.uz, w, d)); if (p.every(([a, e]) => inside(a, e, topPts))) S.prism(p, yTop, yTop + h, col); };
     pl(o.w * (sd - .5) * .25, 0, o.w * .42, o.d * .5, 2.6 + 2.4 * h01(sd, 12)); pl(o.w * .3, o.d * .22, Math.min(5, o.w * .22), Math.min(4, o.d * .25), 4.2, c); if (!low && b.near < 90) pl(-o.w * .32, -o.d * .25, 2.2, 2.2, 3, new THREE.Color('#d8d8d2'));
     if (H > 58) for (const [x, z] of topPts.filter((_, i) => i % 2 === 0)) N.board(x, yTop + 1.4, z, 1, 0, .7, .7, .7, UV.chip(CHIP.red));
@@ -687,6 +690,7 @@ const AWN = ['#8a2a2a', '#24453a', '#22344a', '#b5862e', '#d8cdb6', '#6b2f3a', '
 const SHOPS = { ginza: [0, 1, 6, 7, 8, 13, 0, 6, 1, 5], pencil: [2, 3, 4, 5, 9, 11, 7, 3, 2], marunouchi: [10, 12, 5, 0, 11, 4, 8, 1], hibiya: [10, 5, 12, 3, 11, 4, 0], quarter: [2, 5, 11, 9], government: [12], granvia: [0, 6, 8, 1, 10, 0], haussmann: [5, 4, 0, 6, 5, 10], castizo: [5, 4, 8, 0, 9], salamanca: [0, 8, 1, 5], donostia: [5, 4, 0, 8], faubourg: [5, 4, 10], gueliz: [5, 0, 8, 10], medina: [0, 8, 4], koto: [2, 3, 4, 5, 9, 7], kominka: [5, 7], ...TUBE_SHOPS, ...CARIBBEAN_SHOPS, ...ANDES_SHOPS }, SHOP_GLOW = ['#ffdcae', '#ffd09a', '#dcecff', '#ffa860', '#ffe0b8', '#ffc98a', '#ffe6cc', '#ffdca8', '#ffe2bc', '#e4f0ff', '#ffd9a4', '#ffe4c4', '#ffe0b4', '#fff0dc'];
 Object.assign(SHOPS, GREECE_SHOPS, CAPE_SHOPS);
 Object.assign(SHOPS, RIO_SHOPS);      // [rio treatment]
+Object.assign(SHOPS, RWANDA_SHOPS);      // [kigali treatment]
 for (const k of ['downtown', 'tower', 'market', 'main', 'shops', 'strip', 'shore', 'uptown', 'oakland', 'row', 'home', 'overlook', 'works', 'mill', 'south', 'bloom', 'hall', 'campus', 'law', 'ballpark']) SHOPS[`pgh-${k}`] = { market: [5, 7, 3, 11, 4, 5], tower: [10, 5, 12, 0], works: [2, 10], oakland: [4, 5, 9, 10, 3], strip: [2, 7, 5, 3, 11, 2], hall: [2, 7, 2, 3, 11, 5, 2], campus: [4, 5, 9, 10, 3], bloom: [7, 5, 2, 3, 7, 11, 8] }[k] || [3, 5, 4, 7, 11, 0, 9, 8, 2, 1];
 const fract1 = (x) => x - Math.floor(x);
 
