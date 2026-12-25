@@ -3407,12 +3407,12 @@
   }
  ],
  "cairo": [
-  {"name": "Sails on the Nile", "fromM": 2897, "toM": 3156, "lat": 29.980708, "lon": 31.201612, "topM": 14, "maxDeg": 40, "backM": 2, "wideDeg": 6, "easeM": 50},
+  {"name": "Sails on the Nile", "fromM": 2897, "toM": 3156, "lat": 29.981073, "lon": 31.201914, "topM": 16, "maxDeg": 48, "backM": 2, "wideDeg": 8, "easeM": 50},
   {"name": "A water wheel", "fromM": 5238, "toM": 5320, "lat": 29.973812, "lon": 31.188437, "topM": 3, "maxDeg": 16, "backM": 0, "wideDeg": -4, "easeM": 30},
   {"name": "A fallen king", "fromM": 10533, "toM": 10606, "lat": 29.954671, "lon": 31.1586, "topM": 58, "maxDeg": 24, "backM": 0, "wideDeg": -4, "easeM": 30},
   {"name": "The pyramids from the dunes", "fromM": 10728, "toM": 11018, "lat": 29.978027, "lon": 31.1313, "topM": 150, "maxDeg": 34, "backM": 0, "wideDeg": -8, "easeM": 70},
-  {"name": "The Step Pyramid", "fromM": 12972, "toM": 13401, "lat": 29.935537, "lon": 31.147478, "topM": 110, "maxDeg": 34, "backM": 1, "wideDeg": 2, "easeM": 80},
-  {"name": "First sight from the pass", "fromM": 18685, "toM": 18865, "lat": 29.978027, "lon": 31.1313, "topM": 60, "maxDeg": 30, "backM": 0, "wideDeg": -10, "easeM": 60, "riseM": 2.5},
+  {"name": "The Step Pyramid", "fromM": 13031, "toM": 13601, "lat": 29.935537, "lon": 31.148307, "topM": 118, "maxDeg": 44, "backM": 2, "wideDeg": 4, "easeM": 90},
+  {"name": "First sight from the pass", "fromM": 18685, "toM": 18865, "lat": 29.978027, "lon": 31.1313, "topM": 250, "maxDeg": 30, "backM": 0, "wideDeg": -10, "easeM": 60},
   {"name": "Somebody waves", "fromM": 20475, "toM": 20509, "lat": 29.954129, "lon": 31.1314, "topM": 48, "maxDeg": 20, "backM": 0, "wideDeg": -8, "easeM": 20},
   {"name": "A mummy in training", "fromM": 20595, "toM": 20623, "lat": 29.955081, "lon": 31.131351, "topM": 47, "maxDeg": 12, "backM": 0, "wideDeg": -8, "easeM": 18},
   {"name": "The Great Sphinx", "fromM": 21632, "toM": 21827, "lat": 29.966681, "lon": 31.131819, "topM": 60, "maxDeg": 24, "backM": 2, "wideDeg": 0, "easeM": 70}

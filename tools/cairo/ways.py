@@ -15,7 +15,7 @@ class Piece:
         for f, m in s.m.items():
             if far if f else near: m.quad(*Q, col, glow, gloss)
 def cell(kind, m, size=100):
-    k = (kind, int(m // size))
+    k = (kind, int(min(m, P.END) // size))
     if k not in pieces: p = at(min(P.END, (k[1] + .5) * size)); pieces[k] = Piece(f'{kind}{k[1]}', float(p[0]), float(p[1]))
     return pieces[k]
 UPW = (0, 1, 0)
@@ -88,8 +88,9 @@ def canals():
         for m in np.arange(a, b, 8.0):
             e = min(b, m + 8); C = cell('cl', m); Q = lambda l0, l1, z0, z1, c, g=0: C.q(UPW, C.P(off(m, l0), lo(m) + z0), C.P(off(e, l0), lo(e) + z0), C.P(off(e, l1), lo(e) + z1), C.P(off(m, l1), lo(m) + z1), c, 0, g); Q(l - w / 2, l + w / 2, 0, 0, '#46707a', .95); Q(l - w / 2 - 1.7, l - w / 2, 1.0, -.06, '#6a5a3a'); Q(l + w / 2, l + w / 2 + 1.7, -.06, 1.0, '#6a5a3a'); Q(l - w / 2 - 2.3, l - w / 2 - 1.7, .98, 1.0, '#5f7a36'); Q(l + w / 2 + 1.7, l + w / 2 + 2.3, 1.0, .98, '#5f7a36')
 def giza():
-    a, b = P.TEMPLE0 - 40, P.END + 60; f = lambda m: Y.apron(m)
-    for sd in (-1, 1): band('av', a, min(b, P.END), sd * 3.62, lambda m, sd=sd: sd * f(m), '#cfb68c', .06, 5, 1.7, .5, seed=8, tone=.09, edge='#e2cfa6')
+    a, b = P.TEMPLE0 - 40, P.END + 2; f = lambda m: Y.apron(m)
+    for sd in (-1, 1): band('av', a, b, sd * 3.62, lambda m, sd=sd: sd * f(m), '#cfb68c', .06, 5, 1.7, .5, seed=8, tone=.09, edge='#e2cfa6')
+    band('av', P.END + 2, P.END + 74, -24.5, 24.5, '#cfb68c', .06, 4, 1.7, seed=9, tone=.09); band('av', P.END + 74, P.END + 76, -25.2, 25.2, '#ead8b2', .14, 2, seed=10)      # the square goes on past the finish
 def build():
     PIECES.clear(); pieces.clear(); city(); river(); bridge(); canals(); giza(); A = {}; reach = {}
     for (k, i), q in pieces.items(): n = f'{k}{i}'; A[n] = [q.m[False].pack(), q.m[True].pack()]; reach[n] = {'fl': 420, 'rv': 1500, 'br': 3000, 'cl': 900, 'av': 900}[k]

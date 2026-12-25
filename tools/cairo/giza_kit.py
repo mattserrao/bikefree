@@ -53,7 +53,7 @@ def crossbeam(far):      # stone from column to column over the road, 18 m: only
     m = V(511); m.box(0, 0, 0, 18.6, 1.7, 2.2, C); m.box(0, 1.7, 0, 19.0, .4, 2.6, tint(C, 1.05)); m.box(0, .05, 0, 18.64, .3, 2.26, '#c9963a'); glyphs(m, -8.8, 8.8, .4, 1.7, -1.12, 6, far); return m
 @thing('tm_drum', K, reach=500, foot=1.5)
 def drum(far): m = V(512); [m.lathe(x, 1.15 * k, z, [(.02, -1.0 * k), (1.15 * k, -1.0 * k), (1.15 * k, 1.0 * k), (.02, 1.0 * k)], 10 if far else 20, tint(C, .95), axis=ax) for x, z, k, ax in ((0, 0, 1.1, (1, 0, .3)), (2.9, .8, 1.0, (.5, 0, 1)))]; m.box(-2.4, 0, .4, 1.5, 1.0, 1.2, C2, yaw=.5); return m
-@thing('tm_pylon', K, 56, 12, 6000, glow=[24, '#ffb060', 1.2, 8])
+@thing('tm_pylon', K, 56, 12, 6000, glow=[22, '#ffcf9a', .8, 8])
 def pylon(far):
     """the temple's front: two sloping towers 27 m high with a gate between, four masts with long pennants"""
     m = V(515); H = 27; t = 3.0; D = 11
@@ -74,15 +74,15 @@ def pylon(far):
         m.box(q * 5.6, -1, D / 2 - 1, 1.7, 15.4, D + 1.6, tint(C, .98)); far or [glyphs(m, q * 5.6 - .8, q * 5.6 + .8, .6, 12.8, -1.92, 21 + q, far, k=.9)]
     m.box(0, 12.2, D / 2 - 1, 11.6, 3.0, D + 1.7, C); m.box(0, 15.2, D / 2 - 1, 13.6, .9, D + 2.4, '#c9963a'); m.lathe(0, 13.7, -1.95, [(.02, 0), (.95, .05), (1.0, .25)], 10 if far else 24, '#e08a3a', .35, .5, axis=(0, 0, -1)); [m.quad((s * .9, 14.3, -2.0), (s * 5.0, 14.6, -2.0), (s * 5.2, 13.3, -2.0), (s * .9, 13.2, -2.0), '#3a6a8a', .06, both=True) for s in (-1, 1)]; [m.quad((s * .9, 13.6, -2.02), (s * 5.1, 13.8, -2.02), (s * 5.15, 13.5, -2.02), (s * .9, 13.3, -2.02), '#c9963a', .08, both=True) for s in (-1, 1)]
     return m
-@thing('tm_exit', K, 24, 6, 6000, glow=[18, '#ffb060', 1.0, 6])
+@thing('tm_exit', K, 24, 6, 6000, glow=[16, '#ffcf9a', .7, 6])
 def exitgate(far):      # the way out: one tall plain gate that frames the pyramid
     m = V(516); [m.box(q * 7.7, -1, 2, 4.4, 17.4, 4.6, C) for q in (-1, 1)]; [m.box(q * 7.7, 16.4, 2, 4.9, .8, 5.2, '#c9963a') for q in (-1, 1)]; [(glyphs(m, q * 7.7 - 2, q * 7.7 + 2, 1, 15.6, -.33, 31 + q, far, k=1.25), glyphs(m, q * 7.7 - 2, q * 7.7 + 2, 1, 15.6, -.33, 41 + q, True)) for q in (-1, 1)]; [m.box(q * 10.6, -1, 2, 1.6, 9 + 2 * q, 4.4, tint(C, .92)) for q in (-1, 1)]; return m
 @thing('tm_wall', K, 12, 2, 1500)
 def wall(far): m = V(517); m.box(0, -1, 1, 12.02, 8.0, 2, tint(C, .97)); m.box(-2.6, 7.0, 1, 6.8, 1.5, 2, C); m.box(1.8, 7, 1, 1.9, .8, 2, C); far or [m.box(0, y, .98, 12.04, .06, 2.02, tint(C, .68)) for y in np.arange(.6, 7, 1.15)]; glyphs(m, -5.6, 5.6, 1.0, 6.6, -.015, 51, far, k=1.25); return m
 @thing('tm_wallbike', K, 12, 2, 1500, glow=[9, '#ffb868', .9, 3])
 def wallbike(far): m = V(518); m.box(0, -1, 1, 12.02, 8.6, 2, tint(C, 1.02)); m.F(-3.6, 3.6, .9, 6.9, -.012, '#ecd8b0', .10); wheelman(m, 0, 1.2, -.03, 2.15, '#3a2c24'); m.box(0, 6.9, -.1, 7.4, .2, .3, '#c9963a'); glyphs(m, -5.8, -3.8, 1.0, 6.8, -.02, 57, far, k=1.1); glyphs(m, 3.8, 5.8, 1.0, 6.8, -.02, 58, far, k=1.1); return m
-@thing('tm_king', K, 6, 8, 3500, glow=[13, '#ffb868', 1.0, 3])
-def giant(far): m = V(520); statues.seated(m, 800 if far else 5200, .26 if far else .125, 1.18); return m
+@thing('tm_king', K, 6, 8, 3500, glow=[12, '#ffd0a0', .7, 3])
+def giant(far): m = V(520); statues.seated(m, 800 if far else 5200, .26 if far else .125, 1.18); return m.flood(.35, 7)
 @thing('tm_obelisk', K, 4, 4, 5000, glow=[13, '#ffc080', .9, 4])
 def obelisk(far): m = V(521); G = '#c98a6c'; m.box(0, -1, 0, 4.4, 2.4, 4.4, C2); P = [(1.35, 1.4), (.92, 23.0), (.02, 25.6)]; [m.lathe(0, 0, 0, [(a[0] * 1.414, a[1]), (b[0] * 1.414, b[1])], 4, c, g, .4) for a, b, c, g in ((P[0], P[1], G, 0), (P[1], P[2], GOLD, .3))]; m.V = [np.array((v[0] * .7071 - v[2] * .7071, v[1], v[0] * .7071 + v[2] * .7071)) if abs(v[1] - .2) > 1.21 else v for v in m.V]; m.N = [np.array((n[0] * .7071 - n[2] * .7071, n[1], n[0] * .7071 + n[2] * .7071)) for n in m.N]; far or [m.box(0, y, -1.36 + .43 * (y - 1.4) / 21.6 - .01, .5, .7, .05, ['#4a2a20', '#d9a84a'][i % 3 == 0]) for i, y in enumerate(np.arange(3, 21.5, 1.15))]; return m
 @thing('tm_falcon', K, 3, 3, 900)
@@ -110,12 +110,12 @@ def mummybike(far):
     [m.quad(*[(x, y, z) for x, y, z in ((.02, 1.42 + .05 * math.sin(i), -.16 + .16 * i), (.02, 1.36 + .05 * math.sin(i), -.16 + .16 * i), (.02 + .05 * math.sin(i * 1.3), 1.36 + .05 * math.sin(i + 1), .0 + .16 * i), (.02 + .05 * math.sin(i * 1.3), 1.42 + .05 * math.sin(i + 1), .0 + .16 * i))], '#e8dcc0', .02, both=True) for i in range(1, 7)]
     k = 1.35; m.V = [np.array(v) * k for v in m.V]; return m
 @thing('av_ram', K, 2, 5, 420, glow=[7, '#ffc27a', .75, .8])
-def ram(far): m = V(530); m.box(0, -1, 0, 1.7, 2.0, 4.6, C2); m.box(0, .9, 0, 1.9, .16, 4.8, C); far or glyphs(m, -.7, .7, .1, .85, -2.32, 60, far, k=.8); statues.ram(m, 170 if far else 1300, .10 if far else .052); m.lathe(1.15, 0, -2.2, [(.14, 0), (.17, .2), (.1, .24)], 6, '#ffd08a', .9); return m
+def ram(far): m = V(530); m.box(0, -1, 0, 1.7, 2.0, 4.6, C2); m.box(0, .9, 0, 1.9, .16, 4.8, C); far or glyphs(m, -.7, .7, .1, .85, -2.32, 60, far, k=.8); statues.ram(m, 170 if far else 1300, .10 if far else .052); m.flood(.42, 2.6); m.lathe(1.15, 0, -2.2, [(.14, 0), (.17, .2), (.1, .24)], 6, '#ffd08a', .9); return m
 @thing('av_ramcap', K, 2, 5, 420, glow=[7, '#ffc27a', .9, .8])
 def ramhelmet(far):      # one ram of the eighty wears a cyclist's helmet
     m = ram(far); m.lathe(0, 2.98, -.78, [(.36, 0), (.36, .10), (.26, .26), (.05, .33)], 8 if far else 16, '#e8542a', .05, .4); far or [m.box(x, 3.10, -.78, .05, .20, .56, '#2a2a2a') for x in (-.14, 0, .14)]; return m
 @thing('gz_sphinx', K, 40, 140, 9000, glow=[34, '#ffc890', 1.2, 6])
-def great(far): m = V(540); statues.sphinx(m, 2600 if far else 15500, .75 if far else .36, 1.62); return m
+def great(far): m = V(540); statues.sphinx(m, 2600 if far else 15500, .75 if far else .36, 1.62); return m.flood(.62, 30)
 @thing('gz_stela', K, 6, 3, 1200)
 def stela(far): m = V(541); P = outline('r', 0, 0, 4.6, 3.4, 4 if far else 10); m.poly(P, 0, '#b0765a'); [m.quad((*a, 0), (*a, .8), (*b, .8), (*b, 0), '#9a6448', both=True) for a, b in zip(P, P[1:])]; glyphs(m, -1.5, 1.5, .5, 4.6, -.02, 70, far, k=.7); return m
 @thing('gz_temple', K, 44, 30, 5000, glow=[20, '#ffb868', .9, 4])
@@ -127,6 +127,6 @@ def sunboat(far):      # the king's cedar boat, prow and stern like papyrus
     for a, b in zip(S, S[1:]):
         for q in (-1, 1): [m.quad(*(P if q > 0 else P[::-1]), c, 0, .3, both=True) for P, c in (([(q * a[1] * .4, a[2] - .9, a[0]), (q * b[1] * .4, b[2] - .9, b[0]), (q * b[1], b[2] + .3, b[0]), (q * a[1], a[2] + .3, a[0])], '#8a5230'), ([(q * a[1], a[2] + .3, a[0]), (q * b[1], b[2] + .3, b[0]), (q * b[1], b[3], b[0]), (q * a[1], a[3], a[0])], '#a8683c'))]
         m.quad((-a[1], a[3] - .3, a[0]), (a[1], a[3] - .3, a[0]), (b[1], b[3] - .3, b[0]), (-b[1], b[3] - .3, b[0]), '#c08a52', both=True)
-    m.lathe(0, 8.0, -20.8, [(.5, 0), (.7, .9), (1.0, 1.4), (.1, 1.5)], 10, GOLD, .1, .5); m.lathe(0, 8.0, 20.8, [(.5, 0), (.7, .9), (1.0, 1.4), (.1, 1.5)], 10, GOLD, .1, .5); m.box(0, 2.6, 2, 3.2, 2.6, 8.5, '#d9a93c'); m.box(0, 5.2, 2, 3.8, .3, 9.2, '#a8683c'); [m.rod((q * 2.3, 2.6, z), (q * 5.8, -.2, z + 2.6), .08, .06, 4, '#c08a52') for q in (-1, 1) for z in (-8, -5.5, -3)]; [m.box(0, -.8, z, 3, 1.7, 1, C2) for z in (-9, 0, 9)]; return m
+    m.lathe(0, 8.0, -20.8, [(.5, 0), (.7, .9), (1.0, 1.4), (.1, 1.5)], 10, GOLD, .1, .5); m.lathe(0, 8.0, 20.8, [(.5, 0), (.7, .9), (1.0, 1.4), (.1, 1.5)], 10, GOLD, .1, .5); m.box(0, 2.6, 2, 3.2, 2.6, 8.5, '#d9a93c'); m.box(0, 5.2, 2, 3.8, .3, 9.2, '#a8683c'); [m.rod((q * 2.3, 2.6, z), (q * 5.8, -.2, z + 2.6), .08, .06, 4, '#c08a52') for q in (-1, 1) for z in (-8, -5.5, -3)]; [m.box(0, -.8, z, 3, 1.7, 1, C2) for z in (-9, 0, 9)]; return m.flood(.5, 6)
 @thing('gz_lamp', K, reach=700, glow=[10, '#ffcf98', .8, .5])
 def uplight(far): m = V(547); m.box(0, -.3, 0, .7, .6, .6, '#4a4038'); m.quad((.3, .32, -.2), (-.3, .32, -.2), (-.3, .36, .2), (.3, .36, .2), '#ffe2b0', 1, both=True); return m

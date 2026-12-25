@@ -13,9 +13,9 @@ def tent(far):      # a long low tent of dark wool in broad stripes, open to the
     [m.rod((x, 0, z), (x, h, z), .06, .05, 4, WOOD) for x in X for z, h in ((-3.0, 2.05), (0, 2.8))]; [m.quad((s * 4.6, 0, 3.2), (s * 4.6, 0, -2.6), (s * 4.6, 2.0, -2.6), (s * 4.6, .5, 3.2), c[0], both=True) for s in (-1, 1)]; m.quad((4.6, 0, 3.15), (-4.6, 0, 3.15), (-4.6, 2.4, .6), (4.6, 2.4, .6), '#c9803a', .30, both=True)
     m.quad((4.2, .04, -2.6), (-4.2, .04, -2.6), (-4.2, .04, 2.8), (4.2, .04, 2.8), '#a8322a', .10, both=True); [m.quad((4.0, .06, z), (-4.0, .06, z), (-4.0, .06, z + .5), (4.0, .06, z + .5), k, .1, both=True) for z, k in ((-2.2, '#e0b050'), (-.6, '#2f5f7a'), (1.0, '#e0b050'))]
     [m.box(x, .06, 1.6, 1.2, .35, .7, k) for x, k in ((-3, '#d9942c'), (-1.2, '#2f6f8a'), (.8, '#c8452f'), (2.8, '#e8d4a8'))]; lantern(m, -1.5, 2.6, -.2, 1.0, far, '#ffb050'); lantern(m, 1.8, 2.6, -.2, 1.0, far, '#ffb050'); return m
-@thing('ds_fire', K, reach=900, glow=[14, '#ff9a4a', 1.2, 1])
+@thing('ds_fire', K, reach=900, glow=[13, '#ffb878', .9, 1])
 def campfire(far): m = V(401); [m.ball(.75 * math.cos(a), .05, .75 * math.sin(a), .2, tint('#8a6a50', .8 + .1 * (i % 4)), 5) for i, a in enumerate(np.linspace(0, 6.28, 10)[:-1])]; [m.rod((.5 * math.cos(a), .05, .5 * math.sin(a)), (-.1 * math.cos(a), .5, -.1 * math.sin(a)), .07, .05, 4, '#3a2618') for a in np.linspace(0, 6.28, 6)[:-1]]; fire(m, 0, .15, 0, .55, 1.6, far); return m
-@thing('ds_torch', K, reach=900, glow=[14, '#ffa050', 1.1, 2.4], foot=.4)
+@thing('ds_torch', K, reach=900, glow=[12, '#ffc488', .72, 2.4], foot=.4)
 def torch(far): m = V(402); [m.rod((.42 * math.cos(a), 0, .42 * math.sin(a)), (.12 * math.cos(a), 1.7, .12 * math.sin(a)), .045, .04, 4, DARK) for a in (0, 2.09, 4.19)]; m.lathe(0, 1.55, 0, [(.10, 0), (.40, .22), (.46, .5), (.38, .5)], 7 if far else 12, '#5a3a22'); fire(m, 0, 1.95, 0, .42, 1.35, far); return m
 @thing('ds_king', K, 14, 14, 2000)
 def king(far):

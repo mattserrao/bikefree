@@ -18,11 +18,11 @@ def apply(S, api):
     # the fallen king, half in the sand, where the road first looks at the pyramids
     k = P.VIEW - 330; spotland('ds_king', k, -15, turn=20); spotland('ds_dig', k + 34, -15); people(k + 30, -10.5, 4, 'talk', 9)
     # ---- the Step Pyramid: its niched wall toward the road, the gate, chapels with rounded roofs
-    x, y, half, h, ft = P.STEP; wx = x + 205
-    for i, yy in enumerate(np.arange(y - 260, y + 262, 12.0)): (abs(yy - (y - 20)) > 13) and put('sq_wall', (wx, yy), (1, 0), y=ft - .3)
+    x, y, half, h, ft = P.STEP; wx = x + 172
+    for i, yy in enumerate(np.arange(y - 216, y + 218, 12.0)): (abs(yy - (y - 20)) > 13) and put('sq_wall', (wx, yy), (1, 0), y=ft - .3)
     put('sq_gate', (wx + .5, y - 20), (1, 0), y=ft - .3)
-    for i, xx in enumerate(np.arange(wx - 7, x - 160, -12.0)): put('sq_wall', (xx, y + 262), (0, 1), y=ft - .3); put('sq_wall', (xx, y - 267), (0, -1), y=ft - .3)
-    for j in range(5): put('sq_chapel', (x + 130, y + 60 + 26 * j), (1, 0), y=ft - .2, scale=1.4); put('sq_chapel', (x + 120, y - 90 - 26 * j), (1, 0), y=ft - .2, scale=1.3)
+    for i, xx in enumerate(np.arange(wx - 7, x - 160, -12.0)): put('sq_wall', (xx, y + 218), (0, 1), y=ft - .3); put('sq_wall', (xx, y - 223), (0, -1), y=ft - .3)
+    for j in range(5): put('sq_chapel', (x + 138, y + 30 + 24 * j), (1, 0), y=ft - .2, scale=1.4); put('sq_chapel', (x + 134, y - 62 - 24 * j), (1, 0), y=ft - .2, scale=1.3)
     [put('ds_torch', (wx + 6, y - 20 + d), (1, 0), y=ground((wx + 6, y - 20 + d)), scale=1.4) for d in (-9, 9)]
     q0 = find(wx, y - 20, P.VIEW); people(q0 - 20, 8, 7, 'cheer', 14); spotland('ds_tent', q0 + 60, 18); spotland('ds_fire', q0 + 74, 12)
     # ---- the two companies that keep pace with the rider
