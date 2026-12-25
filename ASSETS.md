@@ -4118,8 +4118,8 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 | `pk_obelisk` | nyc/park.json | 108 | centralpark |
 | `pk_pulitzer` | nyc/park.json | 652 | centralpark |
 | `pk_wollman` | nyc/park.json | 903 | centralpark |
-| `ow_bales` | outwest/country-props.json | 312 / 312 / 312 | bigsur, buttevalley, kanab |
-| `ow_mailboxes` | outwest/country-props.json | 388 / 108 / 60 | bigsur, buttevalley, kanab |
+| `ow_bales` | outwest/country-props.json | 312 / 312 / 312 | buttevalley, kanab |
+| `ow_mailboxes` | outwest/country-props.json | 388 / 108 / 60 | buttevalley, kanab |
 | `ow_headframe` | outwest/country-sites.json | 680 / 228 / 108 | buttevalley, kanab |
 | `ow_hogan` | outwest/country-sites.json | 2172 / 750 / 308 | buttevalley, kanab |
 | `ow_lineshack` | outwest/country-sites.json | 1564 / 532 / 218 | buttevalley, kanab |
@@ -5190,10 +5190,10 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 | `os_west_laube` | osnabrueck/west.json | 60 / 20 / 14 | osnabrueck |
 | `os_west_shopsign` | osnabrueck/west.json | 76 / 76 / 40 | osnabrueck |
 | `os_west_tent` | osnabrueck/west.json | 1448 / 372 / 160 | osnabrueck |
-| `ow_fence` | outwest/country-props.json | 204 / 60 / 36 | bigsur, buttevalley, kanab |
-| `ow_milepost` | outwest/country-props.json | 24 / 12 / 12 | bigsur, buttevalley, kanab |
-| `ow_rangesign` | outwest/country-props.json | 24 / 12 / 12 | bigsur, buttevalley, kanab |
-| `ow_townsign` | outwest/country-props.json | 1036 / 328 / 132 | bigsur, buttevalley, kanab |
+| `ow_fence` | outwest/country-props.json | 204 / 60 / 36 | buttevalley, kanab |
+| `ow_milepost` | outwest/country-props.json | 24 / 12 / 12 | buttevalley, kanab |
+| `ow_rangesign` | outwest/country-props.json | 24 / 12 / 12 | buttevalley, kanab |
+| `ow_townsign` | outwest/country-props.json | 1036 / 328 / 132 | buttevalley, kanab |
 | `ow_kiosk` | outwest/country-sites.json | 1152 / 294 / 128 | buttevalley, kanab |
 | `ow_trailer` | outwest/country-sites.json | 916 / 310 / 194 | buttevalley, kanab |
 | `ch_lamp` | paris/champs.json | — | paris |
@@ -6092,43 +6092,43 @@ Every field a route's scene may have (`js/world/toolbox/scene-schema.js` has the
 |---|---|---|---|
 | `format` |  | always "bikefree-scene-1" | 118 |
 | `style` |  | "stylized" (scenery) or "wireframe" (road + wire terrain, no scenery) | 118 |
-| `title` |  | scene title | 117 |
+| `title` |  | scene title | 118 |
 | `region` |  | region name shown in the app | 118 |
 | `description` |  | one line about the look | 118 |
 | `note` |  | free note for builders | 8 |
 | `seed` |  | random seed for every scatter | 118 |
-| `biome` |  | forest \| alpine \| coast \| desert \| tropical \| city (informational; presets are by biome) | 117 |
+| `biome` |  | forest \| alpine \| coast \| desert \| tropical \| city (informational; presets are by biome) | 118 |
 | `preview` | positionM, camera, time | where the route picker preview looks | 117 |
 | `terrain` |  | authored-coast (default) \| authored-region \| real-coast \| real-mountain \| authored-city \| wireframe | 118 |
 | `terrainData` | file, format, north, south, west, east, width, height, baseM, sdfMaxM, lakes | baked USGS grid + lakes (tools/build_scene_terrain.py) | 0 |
 | `terrainGridFile` |  | real height grid (tools/build_terrain_grid.py) | 117 |
 | `terrainBuild` | waterFile, lakeClearM, padM, coarseM, fineM, fineCellM, lakes, minLakeHa, lakeNames, gpx, rivers, osmWater, coastline, osmCorridorM, box, lat0, lakeLevels, mapLakeLevels, nameRadiusM, bareEarthM, spotHeights, flatten, inland, despikeM, spotReachM, walledRiver, riverPools, moats, levels, coastlineAll, harbours, lakeOffRoadM, seaPoints, seaSpots, lagoonsAtSea, lowLandM, caps, openSides, mapLakes, given | ([grid replacements] given: the ground comes with the route (invented country): tools/new_region.py leaves it) ([region toolbox] mapLakes: every mapped lake laid flat at its own height, for countries whose elevation data is radar; coastline "points" with seaP… | 117 |
 | `buildingStyles` | fromM, toM, walls, roofs, trim, stone, pitch, eaveM, blockAreaM2, balconies | map-footprint buildings: wall, roof and shutter colours, stone plinths and roof pitch by stretch | 1 |
-| `buildings` | reachM, chunkM, landmarks | map-footprint buildings: draw reach, stretch size, landmark shapes by name ("tent") | 97 |
-| `buildingKit` | detailM, dressingM, chunkM, reachM, detailReachM, detailBudgetMs, lowKeepM, dusk, litShare, cityFacades, styles, style, centre, altstadtM, innerM, overrides, stoneGlassM, why | map-footprint buildings drawn by the building kit (cities: homes, and textured facades for the rest): archetypes, textured walls and roofs, windows, wings, balconies, dormers, chimneys, lean-tos and ground dressing, by regional style per stretch (presets.js);… | 103 |
-| `cables` | lifts, power, reachM, move, cabinK | (cabinK: moving gondola cabins that many times larger, so that they read from far off) ski lifts and power lines from the map (places file): pylons, stations, chairs, poles, wires | 103 |
+| `buildings` | reachM, chunkM, landmarks | map-footprint buildings: draw reach, stretch size, landmark shapes by name ("tent") | 98 |
+| `buildingKit` | detailM, dressingM, chunkM, reachM, detailReachM, detailBudgetMs, lowKeepM, dusk, litShare, cityFacades, styles, style, centre, altstadtM, innerM, overrides, stoneGlassM, why | map-footprint buildings drawn by the building kit (cities: homes, and textured facades for the rest): archetypes, textured walls and roofs, windows, wings, balconies, dormers, chimneys, lean-tos and ground dressing, by regional style per stretch (presets.js);… | 104 |
+| `cables` | lifts, power, reachM, move, cabinK | (cabinK: moving gondola cabins that many times larger, so that they read from far off) ski lifts and power lines from the map (places file): pylons, stations, chairs, poles, wires | 104 |
 | `gorgeRiver` | path, widthM, color, shallow, bar, foam, depthM, stepM, rafts | [chicamocha treatment] a river on a canyon's floor, seen from a kilometre above and from a bridge (its bed cut in the ground beforehand) | 2 |
 | `dams` | crestM, lines, centred, crestWidthM, model, modelLengthM, extendM, footprintM | dams from the map (places file), or the scene's own crest lines (lines: [{ name, pts: [[lat, lon], …] }]); concrete walls along the crest; crestM by name; centred: the line is the road over the crest | 2 |
 | `streetFurniture` |  | [route polish 4] country routes: benches, bins, post boxes, café tables … by region on the sidewalks (andenes) — on by itself; false: none | 15 |
 | `frontRow` | sets, skip | [route polish 4] country routes: the regions' own Blender houses (models/fronts) in the place of the map's buildings nearest the road — on by itself, by country; sets: other sets ([]: none); skip: [[fromM, toM], …] stretches that keep the map's own buildings | 38 |
 | `heroFronts` | fromM, toM, maxOffM, maxAreaM2, share, assets | [ascenso polish] the map's buildings fronting the road drawn as whole hero houses from the scene's kits (assets: name → [front width, depth] m), scaled, facing the road | 1 |
 | `andenes` | fromM, toM, widthM, frontM, reachM, streetsM, zones, forecourts, maxGrade, apronFlat | [ascenso polish] the street under a roadside town ([km18 feel] forecourts: [[fromM, toM]] gravel fronts, no walk): raised sidewalks on the built side, retaining walls, aprons up to each house front, the first stretch of each side street and stair alley (place… | 63 |
-| `placeLodM` |  | [km18 perf] the placed kit models' LOD distances [lod0M, lod1M] (default [180, 600]) | 101 |
+| `placeLodM` |  | [km18 perf] the placed kit models' LOD distances [lod0M, lod1M] (default [180, 600]) | 102 |
 | `placeReachM` |  | [ghisallo treatment] how far off a placed model is still drawn (m), by its name: walls, hedges and lamps that stand all along a road | 4 |
 | `kites` | atM, side, lat, upM, awayM, toDeg, sizeM, paints | [km18 treatment] paper kites on long strings over a hillside, each held at a metre beside the road; two draws for all | 1 |
 | `flagToss` | lat, lon, yM, turnDeg, count, rowM, upM, paints, sizeM | [siena treatment] flag throwers: rows of flags swung in figures of eight, thrown high, turning over, and caught again; two draws for all | 1 |
 | `murals` | fromM, toM, side, offM, heightM, footM, seed, words, paints, ends | [km18 treatment] ({ ends: true }: the bare end walls of oldTown's rows, all in one draw) a painted wall that follows the road: birds, leaves, hills and riders on a wall that stands there already (offM: m from the road's middle to its face); one picture and on… | 2 |
 | `roadWalls` | fromM, toM, side, offM, heightM, graffiti, seed | [km18 feel] retaining walls that follow the road between two distances on one side (side −1 the rider's left), graffiti 0–1 painted into the face | 1 |
-| `boards` | front, atM, kind, side, lateralM, number, alt, title, lines, auto, style, symbol, label | roadside boards in one atlas: bend (numbered hairpins), town / townEnd, col, info (tools/place_boards.py writes towns and cols) | 103 |
-| `placesFile` |  | real places from OpenStreetMap: land cover, buildings, lifts, power (tools/build_places.py) | 103 |
-| `places` | none, extra, buildingsM, liftsM, powerM, landcoverCellM, footprints, landcover, splitLots, streets, trimM, lawn, recast, reachCells, lanes | settings for tools/build_places.py (lanes: false: tools/drop_houses.py takes the map's side lanes out) ([italy] trimM: houses reaching into the road are trimmed back to this many metres from its centre line, not dropped — old towns with lanes narrower than th… | 103 |
-| `osm` | corridorM, tileDeg, buildingRelations | OpenStreetMap corridor for the real-place tools (tools/fetch_osm_corridor.py; [italy] buildingRelations: the buildings with courtyards too) | 114 |
-| `farLand` | file, nearM, holeM, visibilityM, why | [km18 open items] the land out to ~45 km beyond a route scene's ground (tools/far_terrain_route.py): far ridges across a valley; sunk under the ground inside nearM | 87 |
+| `boards` | front, atM, kind, side, lateralM, number, alt, title, lines, auto, style, symbol, label | roadside boards in one atlas: bend (numbered hairpins), town / townEnd, col, info (tools/place_boards.py writes towns and cols) | 104 |
+| `placesFile` |  | real places from OpenStreetMap: land cover, buildings, lifts, power (tools/build_places.py) | 104 |
+| `places` | none, extra, buildingsM, liftsM, powerM, landcoverCellM, footprints, landcover, splitLots, streets, trimM, lawn, recast, reachCells, lanes | settings for tools/build_places.py (lanes: false: tools/drop_houses.py takes the map's side lanes out) ([italy] trimM: houses reaching into the road are trimmed back to this many metres from its centre line, not dropped — old towns with lanes narrower than th… | 104 |
+| `osm` | corridorM, tileDeg, buildingRelations | OpenStreetMap corridor for the real-place tools (tools/fetch_osm_corridor.py; [italy] buildingRelations: the buildings with courtyards too) | 115 |
+| `farLand` | file, nearM, holeM, visibilityM, why | [km18 open items] the land out to ~45 km beyond a route scene's ground (tools/far_terrain_route.py): far ridges across a valley; sunk under the ground inside nearM | 88 |
 | `realHorizon` |  | false: the stylized ground reaches the horizon (no streamed real terrain) | 118 |
 | `reliefM` |  | authored relief height | 1 |
 | `baseElevationM` |  | authored base elevation | 0 |
-| `paving` | fromM, toM, reachM, color, pattern, mesh, cellM, town | [italy] ([pico de águila treatment] town false: a trodden place on a country road, without a town's kerbs and edge lines) ([france] pattern sett \| plain too; cellM: the mesh's cell) stretches whose ground is paved out to reachM of the road (an old town, a squ… | 101 |
-| `sea` |  | [italy] real-mountain: ground below 0 m is the sea (terrainBuild.coastline bakes it from the mapped coast) | 41 |
+| `paving` | fromM, toM, reachM, color, pattern, mesh, cellM, town | [italy] ([pico de águila treatment] town false: a trodden place on a country road, without a town's kerbs and edge lines) ([france] pattern sett \| plain too; cellM: the mesh's cell) stretches whose ground is paved out to reachM of the road (an old town, a squ… | 102 |
+| `sea` |  | [italy] real-mountain: ground below 0 m is the sea (terrainBuild.coastline bakes it from the mapped coast) | 42 |
 | `coastline` |  | authored coast or a regional scene by the sea: [[lat, lon], …] | 0 |
 | `oceanSide` |  | authored coast: which side the sea is | 27 |
 | `lakes` | name, lat, lon, radiusM, elevationM | authored lakes | 0 |
@@ -6136,8 +6136,8 @@ Every field a route's scene may have (`js/world/toolbox/scene-schema.js` has the
 | `formations` | name, lat, lon, radiusM, heightM, shape, island, color | authored buttes, domes, peaks | 0 |
 | `islands` | name, lat, lon, radiusM, heightM | authored islands | 0 |
 | `valley` | axis, widthM, heightM | authored canyon/valley | 0 |
-| `snowLineM` |  | snow above this elevation | 105 |
-| `treelineM` |  | trees thin out to krummholz here | 105 |
+| `snowLineM` |  | snow above this elevation | 106 |
+| `treelineM` |  | trees thin out to krummholz here | 106 |
 | `divide` |  | real-mountain: the continental divide (wet west / dry east planting) | 1 |
 | `glaciers` | name, lat, lon, radiusM, aspect, angle, dropM | ice fields on the real terrain | 4 |
 | `burns` | name, lat, lon, lengthM, widthM, angle | fire scars (snags, fireweed, burned ground) | 2 |
@@ -6162,9 +6162,9 @@ Every field a route's scene may have (`js/world/toolbox/scene-schema.js` has the
 | `lighting` | baked, sun, cellM, marginM, reachM, maxTexels, windowM, windowMoveM, tune, wet, night, shade, fine | fixed sun with baked shadows/AO: { "baked": "midday" }; [finish pilot] fine: { spanM, aheadM, zones: [[fromM, toM]] } — crisp sun shadows round the rider there (fine-sun.js; not on Light); tune: { elev, az, top, horizon, sun, hemiSky, hemiGround, sunI, hemiI,… | 117 |
 | `post` |  | hero post chain: bloom, grade, vignette | 117 |
 | `atmosphere` | fogNearM, fogFarM, fogFarRealM, lakeMist, air, airDensity, airFalloff, airFarM, haze, hazeM, hazeBaseM | fog distances and lake mist; haze: how much of the morning's low valley haze (1), hazeM its depth; [fidelity 2] the post air (pipeline.js drawFrame): air (strength, 0.35 on routes), airDensity, airFalloff (1 / scale height, m), airFarM | 107 |
-| `vista` | rock, snow, meadow, forest, haze, ridgeInk, clouds | distance detail, aerial haze, ridge ink, cartoon cumulus | 106 |
-| `weather` | presets, labels, bankTop, bank, bankBaseM, bankIn, bankFadeM, bankBurnM, bankSky, mist, fogInM, fogMinM | weather presets offered: clear \| marine \| clouds \| rain \| smoke; [km18 feel] fogMinM: the nearest the fog's far edge comes inside the bank (default 450 m); [km18] bankBaseM: the fog bank's floor (m above sea level), bankIn: the presets that keep the bank (a r… | 115 |
-| `season` |  | summer \| fall | 7 |
+| `vista` | rock, snow, meadow, forest, haze, ridgeInk, clouds | distance detail, aerial haze, ridge ink, cartoon cumulus | 107 |
+| `weather` | presets, labels, bankTop, bank, bankBaseM, bankIn, bankFadeM, bankBurnM, bankSky, mist, fogInM, fogMinM | weather presets offered: clear \| marine \| clouds \| rain \| smoke; [km18 feel] fogMinM: the nearest the fog's far edge comes inside the bank (default 450 m); [km18] bankBaseM: the fog bank's floor (m above sea level), bankIn: the presets that keep the bank (a r… | 116 |
+| `season` |  | summer \| fall | 8 |
 | `cityPaving` | stretches, reachM, cellM, liftM, note | [osn-k] an old town paved wall to wall: the paved, plaza and building land within reachM of the route over stretches [{ fromM, toM, reachM }] drawn as setts (lawns, woods and water keep their ground) | 1 |
 | `streetTrees` | crown, palette, engine, note | [osn-k] city street trees: crown "clumps" (three lumpy clumps, 68 triangles, in place of one 20-triangle ball), palette "autumn-de" (a German street-tree stock in mid-October: muted golds, rusts and coppers, a third still green); [osn-v3] engine {mix, turn, s… | 1 |
 | `fields` | list, meadows, why | [osn-v2b] a city: the map's farmland and meadows as fields in their autumn crop: list [{osm, crop: stubble\|ploughed\|maize\|sown\|pasture\|meadow\|orchard\|weltacker, ring: [[lat, lon]…]}] (tools/osnabrueck/west_osm.py); the ground's colour inside each ring, no kit… | 1 |
@@ -6179,19 +6179,19 @@ Every field a route's scene may have (`js/world/toolbox/scene-schema.js` has the
 | `petals` | zones, colors, count, light, snow, storm | [tokyo treatment] storm: { fromM, toM, count, wind, from }, a gust that drives them across the road in waves, lit by the lamps (effects/petal-storm.js); [pittsburgh] snow: true, round flakes falling straight; [japan] cherry petals on the wind round the rider:… | 7 |
 | `cloudSea` | topM, reliefM, cover, windMps, windDeg, lit, shade, rim, visibilityM, reachM, nearM, power, aboveM, riseM, nearGround | [iconic] a sea of cloud below a high road (aboveM [from, to]: it gathers as the camera climbs through these heights; riseM [from, to, top]: and lifts to a new top between these): its top (m above the sea), how tall its billows stand, its lit, shaded and sun-s… | 8 |
 | `aurora` | curtains, colors, strength | [norway] the northern lights, at night: curtains [{ bearingDeg, spanDeg, lowDeg, highDeg, k }], colors [low, high] | 1 |
-| `placeTrim` |  | [colombia 2] the placed models draw their kit's surface cells (clay tile, render, stone, brick, timber) from the trim-sheet atlas; off: plain colours. Light draws none | 13 |
+| `placeTrim` |  | [colombia 2] the placed models draw their kit's surface cells (clay tile, render, stone, brick, timber) from the trim-sheet atlas; off: plain colours. Light draws none | 14 |
 | `trimSheet` |  | the Osnabrück trim sheet (textures/ktx2/os-trim-*): kit pieces, the building kit's brick, render, sandstone, tile and slate, the city's sidewalks and setts read one atlas (a colour factor, one read; Ultra adds the normal/roughness/AO read, loaded lazily); Lig… | 5 |
 | `stoneBridges` | all, names, why | [osn pass 2] the route's bridges faced in sandstone: the slab's fascias in the trim sheet's river-wall cell (wet line and moss where water runs under) and a capped parapet (stopped for the deck's lamps); all: every route bridge, or names: [..] | 1 |
 | `heroReliefs` | why | [osn pass 2] baked masonry relief (Blender: tools/blender/osnabrueck/relief_bake.py) on the Dom's west front and SW tower and the Rathaus' front: wall-plane decals from one atlas (os-hero-*: albedo with the baked occlusion on every tier, the normal and roughn… | 1 |
 | `streetDressing` | why | [osn pass 2] the Altstadt's autumn street dressing: leaf drifts on kerbs and steps, lime trees on the Domhof, benches, bollards, cycle racks | 1 |
 | `packs` |  | procedural regional packs: northeast \| northern-rockies | 117 |
 | `vegetation` | maxSlope, coverBands, bareAboveM, bareKeep, bareBelowM, offRoad, offPaving, layout, species, trees, shrubs, cover, edge, canopyM, treeScale, coverScale, density, treeDensity, forestDensity, sliceScatter, vergeDensity, treelineM, rich, coverBoost, tierKeep, windows, yardTrees, zones, rocks, petalGlow, rockTint | planting: (maxSlope: nothing rooted on a face steeper than this rise over run) (rockTint: false — a desert pack's rocks keep their own colour, not the palette's over it) (petalGlow 0–1: blossom keeps its light in the shade) (rocks: false — no scattered rocks … | 118 |
-| `water` | style, lakeReachM, nearRouteM, mirror | "lake" style: ripples and treeline reflection, no surf | 117 |
-| `road` | surface, zones, markings, oneFromM, trail, centre, edges, pavedM, stretches, shoulder, coPassing, tint, soil, lines, one, damp, summer, sett, arch, wear, colour | ([chapmans treatment] oneFromM: with one, the metre from which the road is one surface with its lanes; before it a country road) road surface by stretch: ([london treatment] colour: [[from, to, "#hex"], …] asphalt of another colour there, with one) ([pittsbur… | 116 |
+| `water` | style, lakeReachM, nearRouteM, mirror | "lake" style: ripples and treeline reflection, no surf | 118 |
+| `road` | surface, zones, markings, oneFromM, trail, centre, edges, pavedM, stretches, shoulder, coPassing, tint, soil, lines, one, damp, summer, sett, arch, wear, colour | ([chapmans treatment] oneFromM: with one, the metre from which the road is one surface with its lanes; before it a country road) road surface by stretch: ([london treatment] colour: [[from, to, "#hex"], …] asphalt of another colour there, with one) ([pittsbur… | 117 |
 | `brickStreets` | osm, minGrade, classes, minLengthM, style, pedestrian | city: brick-paved streets — the ones OSM tags brick, sett or paving stones, and steep residential streets (minGrade); style "sett": light grey small setts instead of red brick; pedestrian: true — every pedestrian street too | 11 |
-| `roadAlign` | curve, streets, bankM, turns, loop | smooth the route (loop: the lap's last piece runs on into its first; curve: Catmull-Rom centre line; turns: { minRadiusM, maxShiftM, marginM, stepDeg } eases too-tight turns and cuts the road finer there) and, in a city, street profiles | 116 |
-| `roadside` | fromM, toM, side | post-and-rail guardrail stretches | 1 |
-| `verge` | markers, poles, posts, debris, reachM, rails | mile markers, snow poles, delineators, rockfall | 105 |
+| `roadAlign` | curve, streets, bankM, turns, loop | smooth the route (loop: the lap's last piece runs on into its first; curve: Catmull-Rom centre line; turns: { minRadiusM, maxShiftM, marginM, stepDeg } eases too-tight turns and cuts the road finer there) and, in a city, street profiles | 117 |
+| `roadside` | fromM, toM, side | post-and-rail guardrail stretches | 0 |
+| `verge` | markers, poles, posts, debris, reachM, rails | mile markers, snow poles, delineators, rockfall | 106 |
 | `signs` | atM, side, label, subtitle, direction, lateralM, kind, symbol | guide, warning, DEC and diamond signs | 117 |
 | `lookouts` | atM, side, widthM, lengthM, style | turnouts / overlooks beside the road (style 'concrete': a poured pad and balustrade; 'asphalt': a car park with painted bays) | 105 |
 | `cityBlocks` | leave, fromM, split, dusk, live, reachM, reachFree, litK, treeLight, roadFill, lightSpots, lightPaving, sparkle, chunkM, sky, zones, infill, special, landmarks, trains, far, streetLight, evenRoad, areas, sights, reliefM, shadows, skyline, oneSigns, snow, festive, boards, otherwise, baked, lightCellM, lightHighM, nightGlow, open, riverLights, downtown, mirror, spreadNames, seat, fine, keepStreets, closeStreets, glass, glassTree | ([chapmans treatment] fromM: the city begins at this metre, the houses before it stay the homes and building kit of the country) ([athens treatment] leave: { underM2, outside: [[from, to], …] }: a route of city and country: beyond the stretches of city, map h… | 16 |
@@ -6206,31 +6206,31 @@ Every field a route's scene may have (`js/world/toolbox/scene-schema.js` has the
 | `skyLanterns` | fromM, toM, areas, y, count, highM, mps, size, wind, colors, seed | [tokyo, round 2] paper lanterns that rise from a place as the rider comes near | 1 |
 | `streetPeople` | zones, look, seed, smooth, skate, spots, oldTown, kerbM, here, hereLook | ([km18 treatment] without an avenue: on the walks of oldTown and andenes; spots: people who stay at a place, roadside/walk-profile.js; andenes.apronFlat: no apron where the ground bends more than this many m) [tokyo marquee] the game's figures walking the pav… | 17 |
 | `farCity` | box, cellM, clearM, file, cores, maxBlocks, tiers, lowBlocks, landmarks, floorM, storeys, keepOut, mansard, walls, dusk | a distant city below the climb: WorldCover blocks (tools/build_far_city.py) and its hills' landmarks | 9 |
-| `viewLanes` | fromM, toM, widthM, lat, lon | [japan] stretches (or a point: lat, lon) where the trees stand back widthM from the road, for a view down it | 79 |
-| `finishView` | clearM, coastM, lane, turnDeg, bearingDeg, side, swingS, liftM, summaryDelayS, viewDeg, clear, pushM, pitchDeg, holdS, brakeMps2, arcM, arcUpM, keep, wideDeg | a point-to-point finish: the roll-out eases to a lane and turns the bike toward the view; once stopped the camera swings to it apart from the bike, then the summary | 102 |
-| `roadStub` | lengthM, liftM, path, markings | the road drawn on past a one-way stage's end, its corridor cleared | 76 |
-| `coastRocks` |  | false: no shoreline rocks or sea stacks (an inland road) | 80 |
+| `viewLanes` | fromM, toM, widthM, lat, lon | [japan] stretches (or a point: lat, lon) where the trees stand back widthM from the road, for a view down it | 80 |
+| `finishView` | clearM, coastM, lane, turnDeg, bearingDeg, side, swingS, liftM, summaryDelayS, viewDeg, clear, pushM, pitchDeg, holdS, brakeMps2, arcM, arcUpM, keep, wideDeg | a point-to-point finish: the roll-out eases to a lane and turns the bike toward the view; once stopped the camera swings to it apart from the bike, then the summary | 103 |
+| `roadStub` | lengthM, liftM, path, markings | the road drawn on past a one-way stage's end, its corridor cleared | 77 |
+| `coastRocks` |  | false: no shoreline rocks or sea stacks (an inland road) | 81 |
 | `seaStacks` | atM, offshoreM, widthM, heightM | coast: rocks offshore | 1 |
 | `poles` | side, spacingM, lateralM, fromM, toM, style, where, gaps | (gaps: [[fromM, toM]] none there) utility poles with wires, by houses and fields (where "all": all along); style: structures/utility-poles.js | 44 |
 | `towns` | name, fromM, toM, setbackM, spacingM, skip | villages facing the road (forest-edge layout) | 0 |
 | `camps` |  | lakeside camps, docks and boats | 1 |
 | `bridges` | sinkM, fromM, toM, name, creek, arch, style, side, halfM, towers, anchors, hangerM, colors, piers, haunchM, joined, girder, mainPiers | bridges by distance; joined: true: a parapet without gaps on a bend; [atlantic treatment] "girder" with style "haunch": cast in one curve, deep over mainPiers (structures/box-girder.js); [norway] style "haunch": a box girder deepening to its piers [atM] under… | 106 |
 | `bridgeRanges` | name, fromM, toM, depthM, lateralM | authored bridge decks | 0 |
-| `bridgeColors` | structure, rail | bridge colours (masonry for stone) | 105 |
+| `bridgeColors` | structure, rail | bridge colours (masonry for stone) | 106 |
 | `subway` | kit, note, tunnelLit, heads, platforms | a light-rail tunnel with a lit cycle path beside the tracks, platforms, escalators (assisted conveyors) and headhouses, along the city data's routeUnderground / routeConveyors / subway; or (heads, platforms: tools/bake_subway_heads.mjs) only the stations' hea… | 2 |
-| `mountainRoad` | culverts, chevrons, guardwalls, tunnels, waterfalls, buildings, parking, snowbanks, ploughed, snowWalls | mountain road structures: ([glockner treatment] snowWalls: walls of cut snow, their height by metre and side: roadside/snow-walls.js) ([lofoten treatment] ploughed: the plough's running snowbanks along both sides: roadside/snow-banks.js) ([lofoten treatment] … | 105 |
+| `mountainRoad` | culverts, chevrons, guardwalls, tunnels, waterfalls, buildings, parking, snowbanks, ploughed, snowWalls | mountain road structures: ([glockner treatment] snowWalls: walls of cut snow, their height by metre and side: roadside/snow-walls.js) ([lofoten treatment] ploughed: the plough's running snowbanks along both sides: roadside/snow-banks.js) ([lofoten treatment] … | 106 |
 | `traffic` | perMinute, mix | two-lane traffic; 4/min is light | 3 |
 | `life` | kit, lighthouses, cattle, moments, goats, bighorn, marmots, squirrels, bears, ducks, ravens, eagles, cows, sheep, deer, name, movers, birds, smallBirds, gulls | wildlife (mountains) or coast life (birds, cattle, lighthouse); "kit" picks one explicitly; deer: mule deer herds; movers: moving moments (toolbox/life/moments.js via life/map-life.js — ferry, boats, gliders, balloons, flock, spouts; points as [lat, lon] or {… | 106 |
 | `sound` |  | what should be heard where: { rules, base, sources } — kept as notes; nothing plays it since the synthesized soundscape was removed (19 Dec 2026) | 107 |
 | `crowdShadows` |  | [osn-v5] false: pedestrians, visitors and the race-day front row cast no live shadow (default true) | 1 |
 | `shaderWarm` |  | [osn-v5] true: while riding, compile the programs of streamed-in scenery ahead with compileAsync (core/shader-warm.js) instead of at their first draw | 1 |
 | `levelPads` |  | [osn-v5] [{ lat, lon, ring: [[east, north] m], y?, padM? }]: ground levelled under a hero's outline (to y, else the mean of its corners) and eased back over padM (not within 5-9 m of the route's road), so a rigid kit piece stands level on a slope | 1 |
-| `reflectorPosts` |  | false: no white reflector posts every 90 m (the verge kit has the road's own delineators) | 103 |
+| `reflectorPosts` |  | false: no white reflector posts every 90 m (the verge kit has the road's own delineators) | 104 |
 | `cliffRocks` | fromM, toM, everyM, reachM, minSlope, density, scale, color | outcrops set into the steep faces beside the road (a height field draws a sheer face as a few smooth triangles): every everyM, out to reachM, where steeper than minSlope | 0 |
-| `switchbacks` |  | real terrain: one bank between close legs of a switchback, the inside of tight turns at the lower level (Alpe d'Huez) | 103 |
+| `switchbacks` |  | real terrain: one bank between close legs of a switchback, the inside of tight turns at the lower level (Alpe d'Huez) | 104 |
 | `hairpinWalls` | minDropM, parapetM, color, skip, courses | dry-stone retaining walls under the upper leg of close switchbacks | 39 |
-| `groundMesh` | fineCells, easeM, riseM, fineRoad, fineRanges, pathsInBank, pathsInBankWhy | cells across the finest 96 m ground patch (16 = 6 m; 32 = 3 m for hairpin roads); a city: only along fineRanges [{fromM, toM, why}] of the route (a road cut into a steep hillside); pathsInBank: a city's paths and sidewalks beside the route's road (past its sh… | 106 |
-| `noHerds` |  | [milford treatment] true: none of the country’s own sheep, deer and cattle beside the road (a rainforest, a boulder valley) | 4 |
+| `groundMesh` | fineCells, easeM, riseM, fineRoad, fineRanges, pathsInBank, pathsInBankWhy | cells across the finest 96 m ground patch (16 = 6 m; 32 = 3 m for hairpin roads); a city: only along fineRanges [{fromM, toM, why}] of the route (a road cut into a steep hillside); pathsInBank: a city's paths and sidewalks beside the route's road (past its sh… | 107 |
+| `noHerds` |  | [milford treatment] true: none of the country’s own sheep, deer and cattle beside the road (a rainforest, a boulder valley) | 5 |
 | `noStartGantryM` |  | [denali treatment] metres (within 150) where a timed segment begins without a gantry of its own | 2 |
 | `noGantryM` |  | [paris treatment] metres (within 150) where a timed segment ends without a gantry of its own: a sight stands behind it, or the race has its gate elsewhere; [atlantic treatment] { "start": metres }: the same where one begins | 21 |
 | `raceDay` | winter, look, crowd, camps, barriers, barrierStyle, boardColors, boardRun, kom, kmToGo, flammeRouge, finishM, helicopter, noCrowd, paint, paintWords, paintMany, spray, paintSeed, paintInks, paintLogos, paintClean, fanShirts, tops, hats, ownLook, mild, labels, flags, startM, peopleReachM, cardReachM, campReachM, banners, perches, fromM, tentSide, bankM, trousers | [tokyo treatment] tops: what all the spectators wear, in place of the game's bright mix, mild: true, a cool evening's clothes (long sleeves and trousers), ownLook: true, the country's own skin and hair (life/regional-dress.js); race day: (bankM: how high over… | 103 |
@@ -6253,7 +6253,7 @@ Every field a route's scene may have (`js/world/toolbox/scene-schema.js` has the
 | `rideLight` | fromM, toM, to | [peru-bolivia] the light eased to another along the ride (metres ridden): to: { elev, az, top, horizon, sun, sunI, hemiSky, hemiGround, hemiI, exposure }; live light only | 2 |
 | `winterTrees` |  | [pittsburgh showcase] the engine draws the norge pack's bare oaks and dark spruces (js/engine/species.js WINTER); without it those names plant nothing there | 1 |
 | `treeTileM` |  | [pittsburgh showcase] how much ground one tile of the planted woods covers, m (192): larger, fewer draws; the engine only | 29 |
-| `treeRows` | clear, fromM, toM, everyM, lateralM, sides, species, scale, gap, rows, rowM, latToM, ring, spacingM, edgeM, squat, ground, note | [france] planted rows beside a route scene's road (an avenue's planes, poplars): species are the pack's tree names; never in a road or a house | 67 |
+| `treeRows` | clear, fromM, toM, everyM, lateralM, sides, species, scale, gap, rows, rowM, latToM, ring, spacingM, edgeM, squat, ground, note | [france] planted rows beside a route scene's road (an avenue's planes, poplars): species are the pack's tree names; never in a road or a house | 68 |
 | `routeTrees` | fromM, toM, spacingM, offsetM, sides | street trees along the route | 11 |
 | `bridgeFrames` |  | city bridge frames by name | 10 |
 | `bridgeDecks` | fullLength, lampGaps, why | [osn-g] a city: fullLength — a route bridge's deck reaches its mapped end (else it stops up to 5 m short); lampGaps — deck railings stop either side of the lamp posts standing on them | 1 |
