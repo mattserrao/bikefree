@@ -39,6 +39,12 @@ const FRAG = /* glsl */`
     #include <colorspace_fragment>
   }`;
 
+/** [deathroad treatment, 24 Dec 2026] "puff": 0–1: heaps like a cauliflower's, for a cloud seen from close above; "cool": 0–1: white and blue in the hollows where a low sun would paint it like sand. Off unless given: the plain sea's shader stays to the letter */
+const PUFF = (s) => s.replace('uniform vec3 uCam,', 'uniform float uPuff, uCool, uThin; uniform vec3 uCam,').replace('void main() {', `float heap(vec2 q) { q += 34. * (vec2(vn2(q * .006), vn2(q * .006 + 9.)) - .5); float a = vn2(q * .0052), b = vn2(q * .0125 + 3.), c = vn2(q * .031 + uT * .008); return sqrt(1. - abs(a * 2. - 1.)) * .56 + sqrt(1. - abs(b * 2. - 1.)) * .29 + (1. - abs(c * 2. - 1.)) * .15; }
+  void main() {`).replace('vec3 n = normalize(vN + vec3(-g.x, 0., -g.y));', 'float hp = heap(q), fp = exp(-d / 5200.) * uPuff; g += vec2(heap(q + vec2(14., 0.)) - hp, heap(q + vec2(0., 14.)) - hp) * fp * 9.; vec3 n = normalize(vN + vec3(-g.x, 0., -g.y));')
+  .replace('vec3 c = mix(uShade, uLit, clamp(wrap * (.25 + .95 * crown), 0., 1.));', 'float hollow = smoothstep(.38, .86, hp); vec3 c = mix(uShade, uLit, mix(clamp(wrap * mix(.25 + .95 * crown, .10 + 1.05 * hollow, fp), 0., 1.), .72, .14)); { float l = dot(c, vec3(.3, .59, .11)); c = mix(c, l * mix(vec3(.80, .98, 1.32), vec3(1.03, 1., .95), clamp(wrap * hollow * 1.3, 0., 1.)), uCool); }')
+  .replace('smoothstep(-10., 130., vRoom', 'smoothstep(-10. + 60. * (1. - uThin), 190. + 200. * (1. - uThin), vRoom + (hp - .6) * 90. * uPuff').replace('if (al < .012)', 'al *= uThin * mix(1., smoothstep(.45, .80, hp), 1. - uThin); if (al < .012)');
+
 export class CloudSea {
   /** cfg: the scene's "cloudSea"; at: { x, z } the disc's middle; heightAt(x, z): the ground, where it is known (else the cloud has all the room it wants). */
   constructor(cfg, at, heightAt = null, quality = 'balanced') {
@@ -49,9 +55,11 @@ export class CloudSea {
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('aRoom', new THREE.Float32BufferAttribute(room, 1)); g.setIndex(idx);
     const col = (c, d) => new THREE.Color(c || d), w = cfg.windMps ?? 5, b = (cfg.windDeg ?? 70) * Math.PI / 180;
     this.uniforms = { uT: { value: 0 }, uTop: { value: top }, uRelief: { value: cfg.reliefM ?? 190 }, uWind: { value: new THREE.Vector2(Math.sin(b) * w, -Math.cos(b) * w) }, uCam: { value: new THREE.Vector3() }, uSun: { value: new THREE.Vector3(0, 1, 0) },
-      uLit: { value: col(cfg.lit, '#fff4e6') }, uShade: { value: col(cfg.shade, '#8f9fba') }, uRim: { value: col(cfg.rim, '#ffd2a0') }, uHaze: { value: new THREE.Color(.7, .75, .82) }, uVis: { value: cfg.visibilityM ?? 60000 }, uCover: { value: cfg.cover ?? 1 }, uPower: { value: cfg.power ?? 1 } };
-    const m = new THREE.ShaderMaterial({ uniforms: this.uniforms, vertexShader: VERT, fragmentShader: FRAG, transparent: true, depthWrite: true, side: THREE.DoubleSide, fog: false });
+      uLit: { value: col(cfg.lit, '#fff4e6') }, uShade: { value: col(cfg.shade, '#8f9fba') }, uRim: { value: col(cfg.rim, '#ffd2a0') }, uHaze: { value: new THREE.Color(.7, .75, .82) }, uVis: { value: cfg.visibilityM ?? 60000 }, uCover: { value: cfg.cover ?? 1 }, uPower: { value: cfg.power ?? 1 }, ...(cfg.puff ? { uPuff: { value: cfg.puff }, uCool: { value: cfg.cool ?? 0 }, uUp: { value: 0 }, uThin: { value: 1 } } : {}) };
+    const m = new THREE.ShaderMaterial({ uniforms: this.uniforms, vertexShader: cfg.puff ? VERT.replace('uniform float uT,', 'uniform float uUp; uniform float uT,').replace('w.y = uTop +', 'w.y = uTop + uUp +') : VERT, fragmentShader: cfg.puff ? PUFF(FRAG) : FRAG, transparent: true, depthWrite: true, side: THREE.DoubleSide, fog: false });
     this.above = cfg.aboveM || null; this.power = cfg.power ?? 1; this.rise = cfg.riseM || null; this.top = top; this.cover = cfg.cover ?? 1; this.mesh = new THREE.Mesh(g, m); this.mesh.name = 'Sea of cloud'; this.mesh.frustumCulled = false; this.mesh.renderOrder = 6; this.mesh.castShadow = this.mesh.receiveShadow = false; this.mesh.raycast = () => {}; this.mesh.userData.bake = false;
+    // three thin veils over the heaps: where the cloud meets a slope it ends in shreds, not in a waterline
+    if (cfg.puff) for (const [up, thin] of [[14, .30], [30, .18], [48, .10]]) { const v = m.clone(); v.depthWrite = false; v.uniforms = { ...this.uniforms, uUp: { value: up }, uThin: { value: thin } }; const q = new THREE.Mesh(g, v); q.name = 'Sea of cloud veil'; q.frustumCulled = false; q.renderOrder = 6; q.raycast = () => {}; q.userData.bake = false; q.userData.engS = 1; this.mesh.add(q); }
   }
 
   /** Each frame: the camera, the wind's clock, the sun and the haze from the scene. */
@@ -59,5 +67,5 @@ export class CloudSea {
 
   setNight(on) { this.uniforms.uPower.value = on ? .12 : 1; }
 
-  dispose() { this.mesh.removeFromParent(); this.mesh.geometry.dispose(); this.mesh.material.dispose(); }
+  dispose() { this.mesh.children.forEach((q) => q.material.dispose()); this.mesh.removeFromParent(); this.mesh.geometry.dispose(); this.mesh.material.dispose(); }
 }
