@@ -27,6 +27,6 @@ test('the ring: opposite the sun, below the horizon, on its stretch only', () =>
   g.tick(a - 10, cam); assert.ok(!g.mesh.visible); g.tick((a + b) / 2, cam); assert.ok(g.mesh.visible); const v = g.u.uAt.value; assert.ok(v.x < 0 && v.y < 0); g.tick((a + b) / 2, cam, false); assert.ok(!g.mesh.visible); g.dispose();
 });
 test('only this route asks for them; the Canary Islands keep the scene they were made from', () => {
-  for (const f of ['landPaint', 'cloudFall', 'glory']) { assert.ok(SCENE_FIELDS[f], f); for (const n of readdirSync(new URL('../routes/scenes/', import.meta.url)).filter((n) => /^[a-z]+\.json$/.test(n) && n !== 'haleakala.json' && !(f === 'cloudFall' && (n === 'tichka.json' || n === 'bigsur.json')) && !(f === 'landPaint' && (n === 'hellsgate.json' || n === 'jokulsarlon.json')))) assert.ok(!(f in read(n.slice(0, -5))), `${n}: ${f}`); }
+  for (const f of ['landPaint', 'cloudFall', 'glory']) { assert.ok(SCENE_FIELDS[f], f); for (const n of readdirSync(new URL('../routes/scenes/', import.meta.url)).filter((n) => /^[a-z]+\.json$/.test(n) && n !== 'haleakala.json' && !(f === 'cloudFall' && (n === 'tichka.json' || n === 'bigsur.json')) && !(f === 'landPaint' && (n === 'hellsgate.json' || n === 'mapileng.json' || n === 'jokulsarlon.json')))) assert.ok(!(f in read(n.slice(0, -5))), `${n}: ${f}`); }
   const T = JSON.parse(readFileSync(new URL('../tools/haleakala/template.json', import.meta.url), 'utf8')); assert.equal(T.cloudSea.topM, 1760); assert.ok(!T.landPaint);
 });
