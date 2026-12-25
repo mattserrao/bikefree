@@ -10,7 +10,7 @@ from pittsburgh_kit import M, rgb
 SCALE = 100; SILVER, SILVERD, CHAR, CHARL = '#a8a196', '#7d766b', '#2a2725', '#6a625a'
 
 
-def stone(m, at, size, seed, far, cuts=13, soft=.045, col='#87837b', dark='#625f59', foot=.35):
+def stone(m, at, size, seed, far, cuts=13, soft=.045, col='#6f6c65', dark='#514f4a', foot=.35):
     """One block of granite: a ball cut flat on several sides, its edges rounded by ice, streaked darker down its sides."""
     n, k = ((30, 18), (16, 10), (9, 6))[far]; R = np.random.default_rng(seed); D = []
     for _ in range(cuts): v = R.normal(size=3); v[1] *= .75; v /= np.linalg.norm(v); D.append((v, R.uniform(.46, .78)))
@@ -82,7 +82,25 @@ def fallen(far):
     return m
 
 
-KIT = {'hh_a_wornrock': heap(1, [(0, 0, 1.9, 2.6), (2.3, .7, 1.1, 1.3), (-1.9, .9, .8, .9)]), 'hh_b_wornrock': heap(2, [(0, 0, 2.6, 2.2), (-2.7, -.6, 1.2, 1.5), (1.6, 2.0, .7, .7)]), 'hh_c_wornrock': heap(3, [(0, 0, 3.4, 4.3), (3.3, 1.1, 1.6, 2.0), (-3.0, 1.4, 1.2, 1.3), (1.2, -3.0, .8, .8)]), 'hh_d_wornrock': heap(4, [(0, 0, 1.3, 1.5), (1.6, .3, .7, .8)]), 'hh_e_wornrock': heap(5, [(-1.2, 0, 1.6, 3.2), (1.5, .4, 1.8, 2.3), (.2, 1.9, .9, 1.0)]),
+def mat(seed, kind):
+    """a patch of one flower: lupine (blue spikes over fingered leaves), poppies, or bracken"""
+    def f(far):
+        m = M(seed); R = np.random.default_rng(seed); n = (46, 26, 13)[far]; big = (1, 1.35, 1.9)[far]
+        for _ in range(n):
+            a, d = R.uniform(0, 6.28), 2.3 * math.sqrt(R.uniform(0, 1)); x, z = math.cos(a) * d * 1.35, math.sin(a) * d; h = R.uniform(.55, .95) * (1.15 - .3 * d / 2.3); q = R.uniform(0, 3.14); c, s_ = math.cos(q) * big, math.sin(q) * big
+            leaf = ('#4f6b3a', '#5d7a42', '#46603a')[R.integers(3)]; up = lambda A, B, C, D, col: m.add([A, B, C, D], [(0, 1, 0)] * 4, rgb(col), [0, 1, 2, 0, 2, 3, 0, 2, 1, 0, 3, 2])
+            if kind == 'lupine':
+                for e in (0, 1.57): cc, ss = math.cos(q + e) * big, math.sin(q + e) * big; up((x - cc * .22, .02, z - ss * .22), (x + cc * .22, .02, z + ss * .22), (x + cc * .16, h * .5, z + ss * .16), (x - cc * .16, h * .5, z - ss * .16), leaf)
+                col = ('#5a4bb0', '#6d5ac4', '#4a4a9e', '#8a6cc8')[R.integers(4)]
+                for e in (0, 1.57): cc, ss = math.cos(q + e) * big, math.sin(q + e) * big; up((x - cc * .062, h * .42, z - ss * .062), (x + cc * .062, h * .42, z + ss * .062), (x + cc * .022, h * 1.12, z + ss * .022), (x - cc * .022, h * 1.12, z - ss * .022), col)
+            else:
+                for k in range(3): b = q + k * 2.1; ex, ez = math.cos(b) * .62 * big, math.sin(b) * .62 * big; wx, wz = -math.sin(b) * .20 * big, math.cos(b) * .20 * big; up((x, .05, z), (x + ex * .5 + wx, h * .85, z + ez * .5 + wz), (x + ex, h * .7, z + ez), (x + ex * .5 - wx, h * .85, z + ez * .5 - wz), leaf if k else '#6f8a48')
+        return m
+    return f
+
+
+KIT = {'hh_lupine': mat(41, 'lupine'), 'hh_lupineb': mat(42, 'lupine'), 'hh_bracken': mat(43, 'bracken'),
+       'hh_a_wornrock': heap(1, [(0, 0, 1.9, 2.6), (2.3, .7, 1.1, 1.3), (-1.9, .9, .8, .9)]), 'hh_b_wornrock': heap(2, [(0, 0, 2.6, 2.2), (-2.7, -.6, 1.2, 1.5), (1.6, 2.0, .7, .7)]), 'hh_c_wornrock': heap(3, [(0, 0, 3.4, 4.3), (3.3, 1.1, 1.6, 2.0), (-3.0, 1.4, 1.2, 1.3), (1.2, -3.0, .8, .8)]), 'hh_d_wornrock': heap(4, [(0, 0, 1.3, 1.5), (1.6, .3, .7, .8)]), 'hh_e_wornrock': heap(5, [(-1.2, 0, 1.6, 3.2), (1.5, .4, 1.8, 2.3), (.2, 1.9, .9, 1.0)]),
        'hh_housea_wornrock': heap(6, [(0, 0, 6.2, 8.6), (6.4, 1.6, 3.0, 4.2), (-6.2, 1.0, 2.4, 2.8), (3.2, -5.4, 1.5, 1.6), (-3.4, -5.6, 1.1, 1.2)]), 'hh_houseb_wornrock': heap(7, [(0, 0, 5.2, 11.0), (-5.2, 1.4, 3.4, 5.4), (5.0, -.8, 2.2, 2.6), (.8, -4.8, 1.3, 1.4)]), 'hh_housec_wornrock': heap(8, [(0, 0, 7.4, 6.4), (7.6, .8, 2.6, 3.4), (-6.9, 2.0, 3.2, 4.4), (-4.6, -4.4, 1.4, 1.5)]),
        'hh_slaba_wornrock': slab(9, 17, 10), 'hh_slabb_wornrock': slab(10, 12, 8), 'hh_silverloga': silverlog(11, 8.5), 'hh_silverlogb': silverlog(12, 6), 'hh_charreda': charred(13, 5.2), 'hh_charredb': charred(14, 3.1), 'hh_fallen': fallen}
 

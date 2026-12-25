@@ -26,7 +26,16 @@ def _rapids():
 _r, _a, _y = _rapids()
 TUOLUMNE = dict(name='Tuolumne River', atM=15668, bearing=262, line=[(a, round(1157 + (y - _y) * (30 / (1187 - _y)), 2), w, l, r, b) for a, y, w, l, r, b in _r] + [(22, 1156.6, 14, 34, 34, 0), (27, 1154.6, 17, 34, 34, 0), (56, 1153.4, 18, 30, 30, 0), (84, 1152, 20, 26, 26, 0)])
 for _f, _k, _r in ((WAPAMA, 1.45, 14), (TUEEULALA, 1.6, 8)): _f['line'] = [(a, y, round(w * _k, 1), l + _r, r + _r, b) for a, y, w, l, r, b in _f['line']]      # (larger than life: the owner's choice)
-ALL = (WAPAMA, TUEEULALA, RANCHERIA, TUOLUMNE)
+
+
+def creek(name, m, k, wide):
+    """a creek that jumps down the slope beside the road, under it and on into the lake; k: how high it begins (1: 158 m over the road)"""
+    e = W.ele(m); lake = 1153 - e; up = [(-150, 158, .7), (-118, 142, 1), (-111, 112, 1.3), (-96, 108, 1.1), (-88, 76, 1.5), (-70, 71, 1.2), (-63, 44, 1.5), (-48, 38, 1.1), (-41, 19, 1.4), (-28, 14, 1.1), (-22, 4, 1.3)]; dn = [(-8, -2.6, 1), (9, -4.4, 1), (16, lake * .38, 1.2), (25, lake * .42, 1.1), (32, lake * .80, 1.3), (42, lake * .84, 1.1), (49, lake + 1.4, 1.3), (66, lake - 1, 1.4)]
+    return dict(name=name, atM=m, bearing=round(W.head(m) + 90) % 360, line=[(a, round(e + y * k, 1), round(wide * w, 1), 24, 24, 2 if a < -40 else 0) for a, y, w in up] + [(a, round(e + y, 1), round(wide * w, 1), 20, 20, 0) for a, y, w in dn])
+
+
+DOME, CEDAR = creek('Dome Creek', 4480, .86, 5.5), creek('Cedar Creek', 20360, 1., 6)
+ALL = (WAPAMA, TUEEULALA, RANCHERIA, TUOLUMNE, DOME, CEDAR)
 
 
 def frame(f):
@@ -53,4 +62,4 @@ def apply(S, api):
     tue = scene(TUEEULALA, seed=9, spray=[puff(-184, 1424, 14, 20, 8, 14, .10), puff(-165, 1306, 34, 30, 8, 20, .13, (14, 0)), puff(-128, 1277, 14, 18, 6, 10, .11), puff(-52, 1227, 12, 14, 5, 8, .10)])
     ran = scene(RANCHERIA, seed=14, spray=[puff(-130, 1362, 12, 24, 8, 14, .10), puff(-104, 1304, 14, 26, 8, 14, .10), puff(-77, 1256, 16, 28, 7, 12, .11), puff(-50, 1225, 16, 24, 6, 9, .11), puff(-24, 1206, 14, 22, 5, 7, .11), puff(21, 1188, 12, 22, 5, 8, .12), puff(42, 1169, 12, 22, 5, 8, .12)])
     tuo = scene(TUOLUMNE, seed=21, foam=1, bedM=2.4, jointM=5, deepM=1.7, spray=[puff(a, y, 7, 24, 3.5, 3, .10, (6, 0)) for a, y in [(q[0], q[1] + .6) for q in TUOLUMNE['line'][2::4]]])
-    S['stepFalls'] = [wap, tue, ran, tuo]; land = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'land.json'))); S['mountainRoad']['waterfalls'] = [dict(name=f'Storm thread {i + 1}', lat=a, lon=b, upM=u, downM=d, widthM=w, wetM=14, bold=.8, liftM=2.5) for i, (a, b, u, d, w) in enumerate(land['threads'])]      # (thin water down the hollows of every wall, for a day or two after rain)
+    more = [scene(f, seed=30 + i, spray=[puff(q[0] + 4, q[1] + 1, 9, 13, 5, 7, .10) for q in f['line'][2:12:2]]) for i, f in enumerate((DOME, CEDAR))]; S['stepFalls'] = [wap, tue, ran, tuo, *more]; land = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'land.json'))); S['mountainRoad']['waterfalls'] = [dict(name=f'Storm thread {i + 1}', lat=a, lon=b, upM=u, downM=d, widthM=w, wetM=14, bold=.8, liftM=2.5) for i, (a, b, u, d, w) in enumerate(land['threads'])]      # (thin water down the hollows of every wall, for a day or two after rain)
