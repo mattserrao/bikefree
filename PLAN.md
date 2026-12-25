@@ -4149,7 +4149,7 @@ One damp road surface with about 200 junctions, PPG Place as mirrored glass, the
 - [x] Shared engine: distance to the road line for trees and poles, heights kept for things at sea, homes by their front door, rock, wet roads, own weather on five routes, Uyuni's gold and mirror
 - [ ] Still open: famous sights, repeated faults, the weakest routes (Project doc route-audit-fixes-2026-12-23)
 
-## v1.105.0 — Rio: the Pittsburgh treatment (branch `treat-rio-test`, PR #353, 25 Dec)
+## v1.107.0 — Rio: the Pittsburgh treatment (branch `treat-rio-test`, PR #353, 25 Dec)
 
 One afternoon from the sand to a balcony over the city lights. Review agent 21/30 before its fixes, self-scored 26/30 after them. The route now starts about 1.5 km further up Copacabana and is 15.0 km long; the climb and its timed segment are the same road, their metres moved by 1,511 m. The route's own parts are in `tools/rio/`. No Christ the Redeemer statue, on purpose: the sculptor's work is still in copyright.
 
@@ -4158,6 +4158,26 @@ One afternoon from the sand to a balcony over the city lights. Review agent 21/3
 - Toolbox, off unless asked: `road.oneToM`, `cityBlocks` kinds `rj-*` with `"boards": "carioca"`, `js/engine/rio-trees.js`.
 - Cost on High at the 24 places photographed before and after: average 180 to 137 draws, 1.60 to 1.26 M triangles without shadows (measured before the review's fixes); worst place 347 draws / 2.91 M to 297 / 2.64 M with shadows.
 - Left: km 5.5-7.7 are ordinary streets without a sight to ride towards; Sugarloaf shows only near the top; phones have golden light but no waterfall and no dusk; a real phone, frame rate and motion not checked.
+
+## v1.106.0 — Death Road: the Pittsburgh treatment (branch `treat-deathroad-test`, PR #348, 25 Dec)
+
+A one-lane ledge in wet green rock, from hot fruit gardens through thick cloud to a sea of cloud at the top. Review agent 17/30 before its fixes, self-scored 25/30 after them. The route's own parts are in `tools/deathroad/`; line, distance, climbs and segments are not changed.
+
+- Rock wall above and drop below the road, in chapters by colour and growth; overhangs, lay-bys, waterfalls (one falls over the road at km 18.67), plain crosses at the bends, viewing decks.
+- Banana garden, palm grove, bamboo tunnel (km 11.6), roadhouse ruin (km 20.0), hall of tree ferns (km 20.8), a shrine, a bear, a wrecked lorry; a pass opened behind the finish.
+- Toolbox, off unless asked: `ledgeRock`, `ledgeFalls`; in `routes.js` `ground.jungle`; `road.narrow` and `road.soaked`; `ledge` keys `outM`, `even`, `backM`, `soft`, `off`; `cloudSea` keys `puff`, `cool`. `ride_check` now sees `ledgeRock` and `ledgeFalls`.
+- Cost on High: heaviest place measured, with shadows, 251 draws and 2.73 M triangles (km 19.99; limit 2.7 M). About 0.4 MB of new models to download.
+- Left: a straight seam under the bike on the start line, the great wall smooth from afar, km 6-8 much alike; frame rate, motion and a real phone not checked.
+
+## v1.105.0 — Hetch Hetchy: the Pittsburgh treatment (branch `treat-hetchhetchy-test`, PR #351, 25 Dec)
+
+The day after a storm, both falls in spring flood and larger than life. Review agent 17/30 before its fixes; self-scored 26/30 after them (goal 27); accepted by the owner. Built by `tools/hetchhetchy_scenes.py` and `tools/hetchhetchy/`; the ground comes from the old survey in git, then `ground.py` and `cover.py`.
+
+- Start and finish on the dam: the lap's first point moved 370 m, so every kilometre figure is 0.37 lower. Distance, climbs, the Tunnel Ramp segment and the achievements are the same ground as before.
+- Sights: Tueeulala (km 2.8) and Wapama (km 3.4) with spray over the road and a rainbow, both again over the water from km 24. Km 6-28 pure wilderness: oak meadow, old burn, rapids, cedar woods, coves.
+- Toolbox, off unless asked: `ground.slab` (`js/engine/slab-granite.js`, clean ice-worn granite), `js/engine/sierra-trees.js`, `stepFalls` keys `flood`, `foamM`, `tuck` and `bow.footY`, `stillLake.whole`, `tunnels[].hewn.hood`, `bridges[].joined` for `haunch` rails, `road.seam`, `rideLight.round`.
+- Cost on High: 114 draws and 1.32 M triangles on average without shadows; heaviest place measured 187 draws, 1.78 M with them.
+- Left: km 16-24 in the mountain's own shade; faint dotted cracks in the land near the falls (shared fault); frame rate, motion and a real phone not checked.
 
 ## v1.104.0 — Central Park: the Pittsburgh treatment (branch `treat-centralpark-test`, PR #326, 25 Dec)
 

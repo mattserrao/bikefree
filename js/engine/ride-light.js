@@ -1,7 +1,7 @@
 // The light of a ride that runs from late sun into the blue hour (routes.js "rideLight"), without a stutter: every sky it needs is worked out before the start,
 // a step only blends two of them (on logarithms, as the eye sees it), and the steps are small. The city's lamps follow the same clock (terrain.setDusk). [paris treatment, 23 Dec 2026]
 //
-//   rideLight: { turnAz: where the clouds' bright side is held, drift: how far they have moved round by every kilometre (degrees), keys: [{ atM, look }, …] }      each look goes on from the one before it; dusk 0–1: how far the sky has gone over to the blue hour; lamps 0–1; glow: that sky's strength; sunK: how much of the sun's strength is left where pale stone would burn out
+//   rideLight: { round: true for a lap whose last key is its first look again: every lap the same day [hetch hetchy treatment], turnAz: where the clouds' bright side is held, drift: how far they have moved round by every kilometre (degrees), keys: [{ atM, look }, …] }      each look goes on from the one before it; dusk 0–1: how far the sky has gone over to the blue hour; lamps 0–1; glow: that sky's strength; sunK: how much of the sun's strength is left where pale stone would burn out
 //   const L = new RideLight(world, cfg)      await L.prepare() · L.frame() once a frame · L.sky() in place of sky.js lightSky()
 import * as THREE from '../../vendor/three.js';
 import { G, SUN } from './lit.js';
@@ -25,7 +25,7 @@ export class RideLight {
     this.ready = true; this.frame(true);
   }
   /** The way along the ride; round again after its end it stays evening. */
-  _at() { const w = this.w, s = w.s || 0, end = w.route.turnS || w.route.dist.at(-1), last = this.keys.at(-1).atM; if (this.was > end - 400 && s < 400 && (w.source?.().ridden ?? 0) > end) this.lap = 1; else if (s > 400 && s < last && Math.abs(s - this.was) > 400) this.lap = 0; this.was = s; return this.lap ? last : s; }
+  _at() { const w = this.w, s = w.s || 0; if (this.cfg.round) return s; const end = w.route.turnS || w.route.dist.at(-1), last = this.keys.at(-1).atM; if (this.was > end - 400 && s < 400 && (w.source?.().ridden ?? 0) > end) this.lap = 1; else if (s > 400 && s < last && Math.abs(s - this.was) > 400) this.lap = 0; this.was = s; return this.lap ? last : s; }
   frame(force = false) {
     const w = this.w; if (!this.ready || w.lookKey2 !== 'own') { if (w.lookKey2 !== 'own') this.s = NaN; return; } const s = this._at(); if (!force && Math.abs(s - this.s) < STEP_M) return; const far = !(Math.abs(s - this.s) < 300); this.s = s;
     const drift = (this.cfg.drift || 0) * s / 360000; if (drift && !force) G.uSkyTurn.value = -Math.atan2(-Math.cos(this.cfg.turnAz * Math.PI / 180), Math.sin(this.cfg.turnAz * Math.PI / 180)) / (Math.PI * 2) + drift; const [i, k] = spanAt(this.keys, s), A = this.keys[i], B = this.keys[i + 1], n = this.n = [i, k], l = { ...A.look }; if (n[0] === this.n0 && n[1] === this.k0 && !force) return; this.n0 = i; this.k0 = k; for (const f in B.look) l[f] = between(A.look[f], B.look[f], k);

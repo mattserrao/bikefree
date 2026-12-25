@@ -72,7 +72,7 @@ FINISH = {
     'atlantic': F('fjord', 'afternoon', 246, snow=.5), 'dalsnibba': F('fjord', 'morning', 118, high=900, snow=.85), 'lofoten': F('fjord', 'day', no=('light',), scrub={'kinds': {'juniper': 3, 'heather': 1}, 'perHa': 45, 'stones': 1.1, 'tufts': 0, 'edge': {}}), 'trollstigen': F('fjord', 'late', 300, relief={'hold': [{'lat': 62.4618, 'lon': 7.65, 'radiusM': 420}, {'lat': 62.4726, 'lon': 7.6396, 'radiusM': 480}, {'lat': 62.4858, 'lon': 7.7176, 'radiusM': 520}, {'lat': 62.481, 'lon': 7.7306, 'radiusM': 520}, {'lat': 62.4726, 'lon': 7.6994, 'radiusM': 520}, {'lat': 62.4618, 'lon': 7.7514, 'radiusM': 520}, {'lat': 62.4498, 'lon': 7.7072, 'radiusM': 520}]}, snow=.8),
     'aoraki': F('tussockland', 'day', 30, snow=1.2, snowLineM=1500), 'crownrange': F('tussockland', 'afternoon', 318, snow=.8), 'milford': F('rainforest', 'day', 335, snow=.75), 'queenstown': F('tussockland', 'afternoon', 330, snow=.85),
     # the Andes and Colombia (the old streets keep their own light)
-    'deathroad': F('cloudforest', 'morning', 60, haze={'strength': .34, 'rangeM': 9000, 'blue': .6}, ground='#8c8a66', sat=.94, weather={'mist': {'fromM': 14500, 'rampM': 11500, 'amount': .5, 'closeM': 110, 'grey': .6}}), 'machupicchu': F('cloudforest', 'morning', 72), 'uyuni': F('lava', 'day', no=('light', 'scrub', 'relief')), 'vallesagrado': F('drycanyon', 'late', no=('light',), snow=.6),
+    'deathroad': F('cloudforest', 'afternoon', no=('light',)), 'machupicchu': F('cloudforest', 'morning', 72), 'uyuni': F('lava', 'day', no=('light', 'scrub', 'relief')), 'vallesagrado': F('drycanyon', 'late', no=('light',), snow=.6),
     'chicamocha': F('drycanyon', 'late', no=('light',)), 'cocora': F('cloudforest', 'morning', no=('light',)), 'letras': F('paramo', 'morning', no=('light',), snow=.95), 'km18': F('cloudforest', 'morning', no=('light',)), 'picodeaguila': F('cloudforest', 'morning', no=('light',)),
     # Italy (the old streets keep their light), Greece, Australia
     'cipressapoggio': F('maquis', 'late', no=('light',)), 'ghisallo': F('eastwoods', 'late', no=('light',)), 'siena': F('hills', 'morning', no=('light',), scrub={'perHa': 50}),
@@ -166,7 +166,7 @@ SNOWFIELD = {'stelvio': {'amount': 1}, 'glockner': {'amount': 1}}
 
 # where the camera turns at the finish: (compass bearing, side, more). The ones here looked at a wall, a roof, a tree or a bank (tools/sights/finish.mjs finds the bearings). [sights, 23 Dec 2026]
 FINISH_LOOK = {
-    'deathroad': (205, 'left', {'pushM': 24}), 'patios': (331, 'left', {'clearM': 300, 'liftM': 42, 'pushM': 14, 'pitchDeg': -9}), 'nuwaraeliya': (25, 'left', {'clearM': 90}), 'flanders': (195, 'left', {'liftM': 15}), 'haivan': (330, 'right', {'liftM': 14}), 'jaizkibel': (80, 'right', {'liftM': 12}),
+    'deathroad': (250, 'left', {'pushM': 24}), 'patios': (331, 'left', {'clearM': 300, 'liftM': 42, 'pushM': 14, 'pitchDeg': -9}), 'nuwaraeliya': (25, 'left', {'clearM': 90}), 'flanders': (195, 'left', {'liftM': 15}), 'haivan': (330, 'right', {'liftM': 14}), 'jaizkibel': (80, 'right', {'liftM': 12}),
     'paris': (295, 'left', {'turnDeg': 14, 'liftM': 1, 'pushM': -7, 'pitchDeg': 6, 'arcM': 3, 'arcUpM': .5, 'swingS': 5}), 'jebeljais': (90, 'right', {'liftM': 26, 'pitchDeg': -6}),
     'dades': (345, 'left', {}), 'letras': (183, 'left', {}),
     'tourmalet': (195, 'right', {}), 'icefields': (5, 'right', {'clearM': 150}), 'hanoi': (258, 'right', {'clearM': 150}),

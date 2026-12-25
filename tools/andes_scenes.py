@@ -284,6 +284,7 @@ def deathroad():
     S['roadStub'] = {'lengthM': 6, 'markings': 'it'}
     S['qcAccept'] = [{'check': c, 'fromM': 2000, 'toM': END, 'why': 'the ledge: a cut wall straight up from the road’s inner edge and a drop straight off its outer one are what this road is (scene "ledge"); no ground comes through the road (road-buried: none)'} for c in ('verge-wall', 'verge-step', 'mesh-coarse')]
     S['preview'] = {'positionM': 12500, 'camera': 'chase'}
+    importlib.import_module('deathroad').dress(S, dict(put=put, pinned=pinned, up=up, out=out, END=END, FIN=FIN))      # [deathroad treatment, 24 Dec 2026] (tools/deathroad/)
     return S
 
 
