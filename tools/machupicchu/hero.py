@@ -18,7 +18,7 @@ def apply(S, api):
     S['road'].update(one=1, oneFromM=GATE - 6, summer=1, sett=[.78, .52], arch=0, wear=1.1, damp=[[0, .35], [1800, .3], [4500, .55], [8500, .5], [8720, .16], [END, .08]])
     Z = [q for q in S['road']['zones'] if q['fromM'] < 8000]; Z[-1]['toM'] = GATE - 6; S['road']['zones'] = Z + [{'fromM': GATE - 6, 'toM': END, 'surface': 'cobble', 'tone': 1.5, 'warm': .16, 'centre': 0, 'edges': False}]
     S['paving'] = [q for q in S['paving'] if q['toM'] < 1000]
-    S['mountainRoad']['guardwalls'][0].update(toM=8490, footRock=True, minRunM=24, stones=['#8c8678', '#7b766a', '#999283']); S['noGantryM'] = [6390]; S['noStartGantryM'] = [2500]; S['road']['soaked'] = []
+    S['mountainRoad']['guardwalls'][0].update(toM=8490, footRock=True, minRunM=24, stones=['#8c8678', '#7b766a', '#999283']); W = S['mountainRoad']['guardwalls'][0]; S['mountainRoad']['guardwalls'] = [{**W, 'toM': 8028}, {**{k: v for k, v in W.items() if k != 'footRock'}, 'fromM': 8028, 'toM': 8112}, {**W, 'fromM': 8112}]; S['noGantryM'] = [6390]; S['noStartGantryM'] = [2500]; S['road']['soaked'] = []
     # what the map has standing on the hill beside the citadel goes (python3 tools/drop_houses.py machupicchu)
     S['places']['none'] += [[*land.latlon(e, n), r] for e, n, r in ((90, -150, 210), (0, 80, 190), (0, 260, 190), (230, -300, 120), (-60, 700, 330))]
     S['finishView'] = {**S['finishView'], 'coastM': 22, 'brakeMps2': 4, 'bearingDeg': 352, 'turnDeg': 12, 'side': 'left', 'lane': 0, 'pushM': 4, 'liftM': 15, 'pitchDeg': -3, 'arcM': 0, 'arcUpM': 0, 'swingS': 7, 'holdS': 6, 'viewDeg': None}
