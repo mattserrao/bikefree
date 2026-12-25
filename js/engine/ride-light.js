@@ -31,6 +31,7 @@ export class RideLight {
     const drift = (this.cfg.drift || 0) * s / 360000; if (drift && !force) G.uSkyTurn.value = -Math.atan2(-Math.cos(this.cfg.turnAz * Math.PI / 180), Math.sin(this.cfg.turnAz * Math.PI / 180)) / (Math.PI * 2) + drift; const [i, k] = spanAt(this.keys, s), A = this.keys[i], B = this.keys[i + 1], n = this.n = [i, k], l = { ...A.look }; if (n[0] === this.n0 && n[1] === this.k0 && !force) return; this.n0 = i; this.k0 = k; for (const f in B.look) l[f] = between(A.look[f], B.look[f], k);
     // the sun goes in steps of half a degree (each has the trees' shade worked out again), wider ones once its disc is gone
     l.cleared = true; const want = dir(l.sun[0], l.sun[1], new THREE.Vector3()), step = l.dusk > .6 ? .045 : .009; const held = !force && this.sunAt.distanceTo(want) < step; if (!held) { this.sunAt.copy(want); this.sunIs = l.sun; } l.sun = this.sunIs;
+    const O = w.terrain?.config?.oldTown, T = O?.litBy === 'lamps' && w.terrain.oldTown?.material?.userData.town?.uTnLit; if (T) T.value = O.lit * (l.lamps ?? 1);      // ([meteora treatment] the old street's windows go out as the day comes)
     w.looks.own = l; w._setLook('own'); G.uSkyTurn.value = -Math.atan2(-Math.cos(this.cfg.turnAz * Math.PI / 180), Math.sin(this.cfg.turnAz * Math.PI / 180)) / (Math.PI * 2) + drift;
     if (force || far || Math.abs(s - this.envS) >= ENV_M || k === 0 || k === 1) { this.envS = s; w._light(); } else { this.sky(); w._sunLight(); }
     if (this.landAt.distanceTo(SUN) > .035) { this.landAt.copy(SUN); w.land?.setSun(SUN.toArray()); }

@@ -221,6 +221,28 @@ def farack(far):      # sheaves hung over a pole
     m = V(465); [m.rod((x - s * .45, 0, 0), (x + s * .1, 1.75, 0), .04, .035, 4, '#7a5a38') for x in (-3, 0, 3) for s in (-1, 1)]; m.rod((-3.6, 1.6, 0), (3.6, 1.6, 0), .045, .045, 5, '#8a6a42'); n = 17 if not far else 7
     for i in range(n): x = -3.4 + 6.8 * i / (n - 1); [m.quad(*(((x + .22, .55, s * .34), (x - .22, .55, s * .34), (x - .1, 1.66, s * .04), (x + .1, 1.66, s * .04)) if s < 0 else ((x - .22, .55, s * .34), (x + .22, .55, s * .34), (x + .1, 1.66, s * .04), (x - .1, 1.66, s * .04))), tint('#c9a850', .82 + .3 * ((i * 7) % 5) / 5), .06, both=True) for s in (-1, 1)]
     return m
+# ---- the farms under the moon
+def farm(k, W, D):
+    def f(far):      # a farmhouse under a steep thatch
+        m = V(460 + k); ot.shell(m, W, D, 3.0, '#d8c49a', WOOD); footing(m, W, D); m.quad((W / 2, 0, 0), (-W / 2, 0, 0), (-W / 2, 3.0, 0), (W / 2, 3.0, 0), '#d8c49a', .1); n = 5; bw = W / n
+        for i in range(n): x0 = -W / 2 + i * bw; (i != 4 - k) and slats(m, x0 + .12, x0 + bw - .12, .35, 2.3, -.02, far, .34, WOOD, .85 if i % 2 == 0 else .55, '#ffd89a', 3); m.box(x0, 0, -.02, .2, 3.0, .2, WOOD, glow=.07)
+        m.box(0, .15, -.6, W, .16, 1.2, WOOD2, glow=.14); m.box(0, 2.4, -.02, W, .22, .2, WOOD, glow=.08); T, y, r, o = '#8a7450', 2.7, D * .62, 1.3
+        A, B = W / 2 + o, D / 2 + o; q = W / 2 - 1.2; C = lambda x, yy, z: (x, yy, z + D / 2); k_ = 3 if not far else 1
+        for j in range(k_):
+            t0, t1 = j / k_, (j + 1) / k_; P = lambda sx, sz, t: C(sx * (A + (q - A) * t), y + r * t, sz * B * (1 - t)); c = tint(T, .8 + .16 * j + .06 * (k_ == 1))
+            m.quad(P(1, -1, t0), P(-1, -1, t0), P(-1, -1, t1), P(1, -1, t1), c, .04); m.quad(P(-1, 1, t0), P(1, 1, t0), P(1, 1, t1), P(-1, 1, t1), c, .04); [m.quad(P(s, s, t0) if False else P(s, -1, t0), P(s, 1, t0), P(s, 1, t1), P(s, -1, t1), tint(c, .85), .04, both=True) for s in (-1, 1)]
+        m.quad(C(A, y, -B), C(-A, y, -B), C(-A, y + .5, -B + .02), C(A, y + .5, -B + .02), tint(T, 1.2), .1); m.quad(C(-A, y, -B), C(A, y, -B), C(W / 2, y + .1, -D / 2), C(-W / 2, y + .1, -D / 2), '#7a5638', .24, both=True); m.box(0, y + r - .1, D / 2, 2 * q + .5, .55, .9, tint(T, .72), glow=.04)
+        for i in range(6 if not far else 3): x = -q + 2 * q * i / (5 if not far else 2); [m.rod((x, y + r + .75, D / 2 - .1), (x + 0, y + r - .3, D / 2 + s * .85), .09, .07, 4, '#6a5638') for s in (-1, 1)]
+        lantern(m, W / 2 - bw * .5, 1.9, -.9, .2, LAMP, far)
+        if not far: [m.box(-W / 2 - 1.0, .1 + .22 * j, D * .3 + .28 * (i % 2), .4, .2, D * .5, tint('#8a6a42', .8 + .1 * j), glow=.04) for j in range(5) for i in (0,)]; [m.ball(-W / 2 + .8 + .17 * i, 2.2 - .16 * (i % 5), -.35, .07, '#e8822a', 5, .3) for i in range(22)]
+        return m
+    return f
+thing('fa_house0', 13, 8.5, 900, 0, [12, '#ffc684', .7, 1.8])(farm(0, 13, 8.5)); thing('fa_house1', 10.5, 7.5, 900, 0, [12, '#ffc684', .7, 1.8])(farm(1, 10.5, 7.5))
+@thing('fa_rack', 0, 0, 420, 0)
+def farack(far):      # sheaves hung over a pole
+    m = V(465); [m.rod((x - s * .45, 0, 0), (x + s * .1, 1.75, 0), .04, .035, 4, '#7a5a38') for x in (-3, 0, 3) for s in (-1, 1)]; m.rod((-3.6, 1.6, 0), (3.6, 1.6, 0), .045, .045, 5, '#8a6a42'); n = 17 if not far else 7
+    for i in range(n): x = -3.4 + 6.8 * i / (n - 1); [m.quad(*(((x + .22, .55, s * .34), (x - .22, .55, s * .34), (x - .1, 1.66, s * .04), (x + .1, 1.66, s * .04)) if s < 0 else ((x - .22, .55, s * .34), (x + .22, .55, s * .34), (x + .1, 1.66, s * .04), (x - .1, 1.66, s * .04))), tint('#c9a850', .82 + .3 * ((i * 7) % 5) / 5), .06, both=True) for s in (-1, 1)]
+    return m
 @thing('fa_wheel', 0, 0, 500, 0)
 def fawheel(far):      # a water wheel on its trestle, the trough that feeds it (turns: a mover of kind spin sets the wheel alone)
     m = V(466); [m.box(x, 0, z, .24, 2.6, .24, WOOD2, glow=.05) for x in (-.9, .9) for z in (-1.2, 1.2)]; [m.box(x, 2.0, 0, .22, .22, 2.8, WOOD2, glow=.05) for x in (-.9, .9)]; m.box(0, 4.4, 3.2, .7, .1, 4.6, WOOD2, glow=.05); [m.box(s * .35, 4.4, 3.2, .08, .4, 4.6, WOOD2, glow=.05) for s in (-1, 1)]; [m.box(0, 0, z, .3, 4.4, .2, WOOD2) for z in (2.8, 5.2)]; m.box(0, 4.52, 3.2, .6, .06, 4.6, '#8fb0c0', glow=.25, gloss=.6); m.quad((.3, .3, .8), (-.3, .3, .8), (-.3, 4.5, .85), (.3, 4.5, .85), '#cfe0ea', .3, both=True); return m
@@ -228,7 +250,7 @@ def fawheel(far):      # a water wheel on its trestle, the trough that feeds it 
 def farota(far):
     m = V(467); n = 14 if not far else 8; R_ = 2.0
     for s in (-1, 1): m.ring(s * .42, 0, 0, R_, .09, n * 2, WOOD2, axis=(1, 0, 0), sides=4); [m.rod((s * .42, 0, 0), (s * .42, R_ * math.sin(a), R_ * math.cos(a)), .05, .05, 4, WOOD2) for a in np.linspace(0, 6.283, n // 2 + 1)[:-1]]
-    [m.quad((-.42, (R_ - .4) * math.sin(a), (R_ - .4) * math.cos(a)), (.42, (R_ - .4) * math.sin(a), (R_ - .4) * math.cos(a)), (.42, (R_ + .15) * math.sin(a), (R_ + .15) * math.cos(a)), (-.42, (R_ + .15) * math.sin(a), (R_ + .15) * math.cos(a)), tint(WOOD2, 1.1), .06, both=True) for a in np.linspace(0, 6.283, n + 1)[:-1]]; m.rod((-1.0, 0, 0), (1.0, 0, 0), .1, .1, 6, WOOD); return m
+    [m.quad((-.42, (R_ - .4) * math.sin(a), (R_ - .4) * math.cos(a)), (.42, (R_ - .4) * math.sin(a), (R_ - .4) * math.cos(a)), (.42, (R_ + .15) * math.sin(a), (R_ + .15) * math.cos(a)), (-.42, (R_ + .15) * math.sin(a), (R_ + .15) * math.cos(a)), tint(WOOD2, 1.1), .06, both=True) for a in np.linspace(0, 6.283, n + 1)[:-1]]; m.rod((-1.0, 0, 0), (1.0, 0, 0), .1, .1, 6, WOOD); m.V = [np.array((v[2], v[1], -v[0])) for v in m.V]; m.N = [np.array((v[2], v[1], -v[0])) for v in m.N]; return m      # (a mover spins about its z)
 
 
 # ---- the river at Arashiyama: roofed pleasure boats, the cormorant fishers with their fire

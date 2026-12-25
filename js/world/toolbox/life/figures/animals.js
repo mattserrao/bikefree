@@ -320,6 +320,8 @@ export const ANIMALS = {
   horseBlanketGreen: { build: (M) => horse(M, { coat: '#7a4424', mane: '#2a1810', blanket: '#2f4a33' }), walk: 0.7 },
   sheep: { build: (M) => sheep(M), walk: 0.4 },
   sheepSuffolk: { build: (M) => sheep(M, { face: '#1f1b18' }), walk: 0.4 },
+  // [hardknott treatment, 25 Dec 2026] the Lake District's Herdwick: grey fleece, white face; its lambs are nearly black
+  herdwick: { build: (M) => sheep(M, { wool: '#8b8a86', face: '#ece8e0' }), walk: 0.4 }, herdlamb: { build: (M) => sheep(M, { wool: '#3d3733', face: '#6a625b' }), walk: 0.5 },
   goatWhite: { build: (M) => goat(M), walk: 0.4 },
   goatBrown: { build: (M) => goat(M, { coat: '#6b4a30', horn: '#5a5048' }), walk: 0.4 },
   chickenWhite: { build: (M) => chicken(M), walk: 0.25, peck: true },

@@ -37,7 +37,7 @@ def apply(S, api):
     def boat(kind, u0, u1, v, speed, offs, **o): p = [river(x, v + 3 * math.sin(x / 40)) for x in np.linspace(u0, u1, 24)]; M.append({'kind': 'line', 'cars': [kind], 'path': lane(p), 'y': W0, 'speed': speed, 'offsetM': offs, 'restM': 14, **o})
     for i in range(7): v = -36 - 17 * (i % 5); boat('bo_yakata', *((-470, 330) if i % 2 else (330, -470)), v, .8 + .12 * (i % 3), 118 * i)
     for i in range(4): boat('bo_ukai', *((-430, -30) if i % 2 else (-20, -440)), -58 - 22 * i, .7, 100 * i, scale=1.25)
-    p, y = api['wheel']; M.append({'kind': 'spin', 'asset': 'fa_rota', 'at': LL(p), 'y': round(float(y), 2), 'yaw': round(plan.head(12990) + 90, 1), 'rpm': 5})
+    p, y = api['wheel']; M.append({'kind': 'spin', 'asset': 'fa_rota', 'at': LL(p), 'y': round(float(y), 2), 'yaw': round(plan.head(12990), 1), 'rpm': 5})
     # ---- petals: a gust under the great torii, loose ones along the canal and over the last straight
     S['petals'] = {'zones': [{'fromM': m(a), 'toM': min(E, m(b)), 'k': k} for a, b, k in ((20, 90, .5), (HEIAN[0], HEIAN[1], .8), (land.PATH0, PATH[1] + 30, .9), (CHERRY[0], CHERRY[1], .8), (POND[0] - 40, POND[1] + 30, .5), (LAST[0], END, 1))], 'light': .9, 'storm': {'fromM': m(HEIAN[0] + 30), 'toM': m(HEIAN[1] - 20), 'count': 6200, 'wind': 5.5, 'from': 'left', 'colors': ['#ffd9e4', '#fff0f4', '#f7bccd'], 'size': 1.15, 'base': .42, 'calm': .3, 'nearM': 2.6}}
     S['life'] = {'kit': 'wildlife', 'name': 'Kyoto, Japan', 'ravens': 6, 'eagles': 0, 'moments': []}
