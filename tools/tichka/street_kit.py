@@ -74,7 +74,7 @@ def rug(m, x, y, z, w, h, k, far=False):
 # ---------------------------------------------------------------------------------------------------------------- houses
 def dar(k):
     #  w, d, storeys, earth, frame, wood, what: d door in the middle, s side door, t a tower at a corner, g a roofed gallery on top, h half a storey more
-    w, d, st, col, frame, wood, what = ((8.2, 7.0, 2, 0, LIME, BLUE, 'd'), (6.6, 6.4, 1, 2, None, WOOD, 's'), (9.6, 7.4, 2, 1, LIME, GREEN, 'dg'), (7.4, 6.8, 2, 3, None, WOOD, 'dh'), (10.4, 7.0, 1, 5, LIME, BLUE, 'dh'), (7.0, 7.0, 2, 4, LIME, WOOD, 'st'), (8.8, 6.6, 2, 2, LIME, GREEN, 'sg'), (6.0, 6.0, 1, 1, None, GREEN, 'd'))[k]; E = EARTHS[col]
+    w, d, st, col, frame, wood, what = ((8.2, 7.0, 2, 0, LIME, BLUE, 'd'), (6.6, 6.4, 1, 2, None, WOOD, 's'), (9.6, 7.4, 2, 1, LIME, GREEN, 'dt'), (7.4, 6.8, 2, 3, None, WOOD, 'dh'), (10.4, 7.0, 1, 5, LIME, BLUE, 'dh'), (7.0, 7.0, 2, 4, LIME, WOOD, 'st'), (8.8, 6.6, 2, 2, LIME, GREEN, 'sh'), (6.0, 6.0, 1, 1, None, GREEN, 'd'))[k]; E = EARTHS[col]
     def f(far):
         m = M(30 + k); foot(m, w, d); H = 2.95; z = d / 2
         for s in range(st):
@@ -84,7 +84,7 @@ def dar(k):
                 if not far: m.box(dx, .10, -.45, 1.7, .30, .9, STONE); [m.box(dx + q, 1.0, -.10, .05, 1.35, .03, tint(wood, .7)) for q in (-.28, 0, .28)]
             for x in ((-w * .33, w * .33) if s == 0 and what[0] == 'd' else (0., w * .32) if s == 0 else (-w * .32, 0., w * .32)): hole(m, 'f', x, y + 1.05 - .1 * s, fz + .03, .62, .86, frame, PANE, far)
             for sd, x in (('l', -lw / 2), ('r', lw / 2)):
-                for q in ((.32, .70) if s else (.5,)): hole(m, sd, x, y + 1.15, d * q, .55, .72, frame if s else None, PANE, far)
+                for q in ((.26, .52, .78) if s else (.34, .70)): hole(m, sd, x, y + 1.15, d * q, .55, .72, frame, PANE, far)
             hole(m, 'b', w * .15, y + 1.2, d - fz, .55, .7, None, PANE, far)
         y = .55 + st * H; tw = w - .22 * (st - 1); flat(m, 0, y, z, tw, d - .2, far)
         if 'h' in what: hw = w * .46; pise(m, -w * .24, y + .2, z + .3, hw, d * .7, 2.3, tint(E, 1.05), far, .05, k); hole(m, 'f', -w * .24, y + 1.0, z + .3 - d * .35, .6, .8, frame, PANE, far); hole(m, 'r', -w * .24 + hw / 2, y + .5, z + .3, .8, 1.6, None, wood, far); flat(m, -w * .24, y + 2.5, z + .3, hw, d * .7, far, .3)
@@ -107,6 +107,14 @@ def kasbah(far):      # a lord's house: four leaning towers round a high block, 
         for x in (-4.2, -1.6, 1.6, 4.2): hole(m, 'f', x, y, .16 + .02 * y, .6, .95, LIME if y > 5 else None, PANE, far, .1)
         for s in 'lr':
             for q in (.3, .5, .7): hole(m, s, (-1 if s == 'l' else 1) * (w / 2 - .12 - .02 * y), y, w * q, .6, .95, None, PANE, far, .1)
+    if not far:      # brickwork in relief: a band under the parapet, blind niches between the windows, beams over the gate, piers at its sides
+        for sd in 'flr':
+            for u in np.arange(-6.2, 6.3, .62):
+                q = (u, .30) if sd == 'f' else ((-1 if sd == 'l' else 1) * (w / 2 - .30), w / 2 + u); hole(m, sd, q[0], 8.75, q[1], .22, .62, None, tint(E, .55), far, .05)
+            for y in (8.45, 9.5): (m.box(0, y, .24, w - .5, .16, .20, tint(E, 1.12)) if sd == 'f' else m.box((-1 if sd == 'l' else 1) * (w / 2 - .24), y, w / 2, .20, .16, w - .5, tint(E, 1.12)))
+        for x in (-5.6, -2.9, 2.9, 5.6): m.box(x, 1.0, -.02, .42, 7.3, .34, tint(E, .90))
+        m.box(0, 4.5, -.12, 3.3, .24, .36, BEAM); [m.box(q * 1.55, 1.0, -.16, .42, 3.5, .5, tint(E, .82)) for q in (-1, 1)]; [m.box(q, 1.05, -.09, .07, 3.2, .06, tint(WOOD, .6)) for q in (-.75, -.38, 0, .38, .75)]
+        for x in np.arange(-7.4, 7.5, 1.06): m.box(x, 8.15, .02, .15, .15, .62, BEAM)
     for i, (x, z) in enumerate(((-w / 2, 0), (w / 2, 0), (-w / 2, w), (w / 2, w))):
         t = 4.6; h = 14.2 + (.0, .8, 1.3, .4)[i]; pise(m, x, .6, z, t, t, h, tint(E, 1.03 + .02 * i), far, .75, 7 + i, 1.15); q = t / 2 - .75
         for a in (-1, 1):
@@ -115,6 +123,7 @@ def kasbah(far):      # a lord's house: four leaning towers round a high block, 
         for y in (6.0, 8.8, 11.4):
             o = t / 2 - .75 * (y - .2) / h; [hole(m, s, x + (0 if s in 'fb' else (-o if s == 'l' else o)), y, z + (0 if s in 'lr' else (-o if s == 'f' else o)), .42, .8, LIME if y > 9 else None, PANE, far, .06) for s in ('f', 'l', 'r', 'b')[:N(far, 4, 3)]]
         if not far:
+            for y in (4.6, 10.1, 12.6): o = t / 2 - .75 * (y - .5) / h; m.box(x, y, z, 2 * o + .10, .15, 2 * o + .10, tint(E, 1.12))      # (string courses round each tower)
             for s, a in (('f', 0), ('l', 1), ('r', 1)):      # plain slots near the top, in shade
                 o = t / 2 - .75 * 12.9 / h
                 for u in (-.8, -.4, 0, .4, .8): hole(m, s, x + (u if s == 'f' else (-o if s == 'l' else o)), 13.0, z + (-o if s == 'f' else u), .18, .75, None, tint(E, .55), far, .03)
@@ -251,20 +260,21 @@ def cafe(far):      # a table and four stools of a roadside café under a paraso
 
 # ---------------------------------------------------------------------------------------------------------------- walls, fields, work
 def wall(m, L, h, far, seed, thick=.52, col=STONE, deep=.6):
-    R = np.random.default_rng(seed); rows = N(far, max(2, round((h + deep) / .3)), 2); hh = (h + deep) / rows
+    R = np.random.default_rng(seed); rows = N(far, max(2, round((h + deep) / .24)), 2); hh = (h + deep) / rows
     for r in range(rows):
         x = -L / 2 - (0 if far else R.uniform(0, .3)); y = -deep + r * hh
-        while x < L / 2: w = L if far else R.uniform(.38, .85); a, b = max(-L / 2, x), min(L / 2, x + w); (b - a > .05) and m.box((a + b) / 2, y, 0, b - a - (0 if far else .015), hh, thick - .05 * (r % 2) + (0 if far else R.uniform(-.05, .05)), tint(col, R.uniform(.84, 1.12))); x += w
+        while x < L / 2: w = L if far else R.uniform(.26, .74); a, b = max(-L / 2, x), min(L / 2, x + w); (b - a > .05) and m.box((a + b) / 2, y, 0, b - a - (0 if far else .015), hh, thick - .02 * (r % 2) + (0 if far else R.uniform(-.03, .03)), tint(col, R.uniform(.88, 1.09))); x += w
 
 
 for k, (h, L) in enumerate(((.85, 4.0), (1.5, 4.0), (2.3, 4.0))): thing(('mur', 'murhaut', 'soutien')[k], 420, 0)((lambda h, L, k: lambda far: (lambda m: (wall(m, L, h, far, 20 + k), m)[1])(M(120 + k)))(h, L, k))
 
 
 @thing('orge', 260, 0)
-def barley(far):      # a bed of young barley, 4 by 5 m, in rows
-    m = M(125); R = np.random.default_rng(3); m.quad((-2, .03, -2.5), (-2, .03, 2.5), (2, .03, 2.5), (2, .03, -2.5), '#5c6440')
-    for z in np.arange(-2.3, 2.4, N(far, .42, 1.2)):
-        for x in np.arange(-1.9, 2, N(far, .5, 1.3)): h = R.uniform(.34, .5); a = R.uniform(0, 3.1); w = N(far, .30, .7); u, v = math.cos(a) * w, math.sin(a) * w; m.quad((x - u, 0, z - v), (x + u, 0, z + v), (x + u * .8, h, z + v * .8), (x - u * .8, h, z - v * .8), tint('#76804a', R.uniform(.8, 1.15)), both=True)
+def barley(far):      # a bed of young barley, 4 by 5 m: rows of thin blades of uneven height, the earth between them
+    m = M(125); R = np.random.default_rng(3); m.quad((-2, .02, -2.5), (-2, .02, 2.5), (2, .02, 2.5), (2, .02, -2.5), '#6f6a40')
+    for i, z in enumerate(np.arange(-2.35, 2.45, N(far, .31, .8))):
+        x = -2.
+        while x < 2.: w = R.uniform(.10, .24) * N(far, 1, 2.6); h = R.uniform(.24, .50); d = R.uniform(-.07, .07); o = R.uniform(-.05, .05); c = tint('#7a8450', R.uniform(.74, 1.18)); m.quad((x, 0, z + o), (x + w * .8, 0, z + o + d), (x + w * .62, h, z + o + d + .08), (x + w * .22, h * R.uniform(.7, 1.), z + o + .08), c, both=True); x += w * R.uniform(.9, 1.35)
     return m
 
 
@@ -444,6 +454,27 @@ for k in range(3): thing(f'bloc{k}', 260, .4)(boulder(k))
 
 @thing('but', 260, 0)
 def goal(far): m = M(220); [m.rod((q * 2.4, 0, 0), (q * 2.4, 2.1, 0), .06, .06, 5, '#f0ece2') for q in (-1, 1)]; m.rod((-2.4, 2.1, 0), (2.4, 2.1, 0), .06, .06, 5, '#f0ece2'); return m
+
+
+@thing('terrain', 420, 0)
+def pitch(far):      # a village's football field: beaten earth, chalk lines, 34 by 20 m
+    m = M(222); m.quad((-17.5, .04, -10.5), (-17.5, .04, 10.5), (17.5, .04, 10.5), (17.5, .04, -10.5), '#c9a67c'); W_ = '#f4efe2'; q = lambda x0, z0, x1, z1: m.quad((x0, .06, z0), (x0, .06, z1), (x1, .06, z1), (x1, .06, z0), W_)
+    for z in (-10, 9.8): q(-17, z, 17, z + .2)
+    for x in (-17, -.1, 16.8): q(x, -10, x + .2, 10)
+    for e in (-1, 1): a, b = sorted((e * 17, e * 12.5)); q(a, -5, b, -4.8); q(a, 4.8, b, 5); q(e * 12.5 - .1, -5, e * 12.5 + .1, 5)
+    n = N(far, 28, 14); [m.quad(*[(math.cos(t) * r, .06, math.sin(t) * r) for t, r in ((i / n * 6.283, 2.9), (i / n * 6.283, 3.1), ((i + 1) / n * 6.283, 3.1), ((i + 1) / n * 6.283, 2.9))], W_, both=True) for i in range(n)]
+    return m
+
+
+def player(k):      # a boy or girl in a bright shirt, running or kicking
+    def f(far):
+        m = M(223 + k); n = N(far, 7, 4); C = ('#d8342c', '#2f6fb8', '#f0c230', '#d8342c', '#2f6fb8', '#f4f0e6')[k]; S_ = '#b98a68'; r = lambda a, b, r0, r1, c: m.rod(a, b, r0, r1, n, c); kick = k % 3 == 1
+        r((-.09, .72, 0), (-.12, .36, .10 if kick else .24), .08, .06, '#38342f'); r((-.12, .36, .10 if kick else .24), (-.12, .02, .16 if kick else .52), .055, .045, S_); r((.09, .72, 0), (.14, .46, -.30), .08, .06, '#38342f'); r((.14, .46, -.30), (.16, .28 if kick else .06, -.66 if kick else -.40), .055, .045, S_)
+        r((0, .68, .02), (0, 1.16, -.06), .15, .17, C); m.ball(0, 1.15, -.06, .175, C, n, sy=.45); m.rod((0, 1.15, -.06), (0, 1.32, -.08), .055, .05, 5, S_); m.ball(0, 1.36, -.08, .115, S_, n, sy=1.12); m.lathe(0, 1.38, -.07, [(.122, 0), (.118, .06), (.05, .12), (.001, .125)], n, '#241c18')
+        for q in (-1, 1): r((q * .17, 1.12, -.05), (q * .32, .92, -.10 * q), .05, .045, C); r((q * .32, .92, -.10 * q), (q * .28, .82, -.34 * q), .04, .035, S_)
+        return m
+    return f
+for k in range(6): thing(f'joueur{k}', 240, .6)(player(k))
 
 
 @thing('ballon', 160, 0)

@@ -66,7 +66,7 @@ def apply(S, api):
     line(20216, 'right', ('h2', 'h0', 'h1', '4')); line(20220, 'left', ('3', '1')); [it('ligne', 20262 + 8 * k, 'right', 8.6) for k in range(4)]; folk(20250, 'right', 8.0, 6, 28)
     it('stall1', 20880, 'right', 8.6); it('stall0', 20887, 'right', 8.6); it('ammonite', 20898, 'right', 9, rot=-14, scale=.85); line(20906, 'right', ('1',)); folk(20886, 'right', 7.5, 3, 6)
     # ---- Imouzzer
-    line(22026, 'right', ('5', 'h2', '0', '7', '3')); line(22184, 'left', ('6', 'h6', '1')); line(22188, 'right', ('h3', 'h1')); [it('potrow', 22222 + 4.3 * k, 'right', 8.2) for k in range(5)]; [it('banc', 22256 + 3.4 * k, 'right', 8.2) for k in range(5)]; tea(22250, 'right', 8.4); folk(22225, 'right', 8, 7, 34); folk(22070, 'right', 8.2, 4, 25)
+    line(22026, 'right', ('5', 'h2', '0', '7', '3')); line(22184, 'left', ('h6', '3', '1')); line(22188, 'right', ('h3', 'h1')); [it('potrow', 22222 + 4.3 * k, 'right', 8.2) for k in range(5)]; [it('banc', 22256 + 3.4 * k, 'right', 8.2) for k in range(5)]; tea(22250, 'right', 8.4); folk(22225, 'right', 8, 7, 34); folk(22070, 'right', 8.2, 4, 25)
     it('stall2', 22756, 'right', 8.4); it('stall3', 22763, 'right', 8.4); it('mule1', 22776, 'right', 8.8, rot=-70); line(22784, 'right', ('7',)); folk(22762, 'right', 7.4, 3, 6)
     line(23576, 'left', ('h0', '1')); it('stall1', 23608, 'left', 8.4); it('stall0', 23615, 'left', 8.4); it('ammonite', 23628, 'left', 9.2, rot=18); folk(23608, 'left', 7.4, 3, 8)
     # ---- the belvedere's own row
@@ -97,6 +97,32 @@ def apply(S, api):
     line(27166, 'left', ('4', '7')); it('puits', 27198, 'left', 9.8); it('mule0', 27206, 'left', 9.4, rot=70); folk(27200, 'left', 8.4, 3, 6)
     it('azib', 28376, 'left', 13, foot=False); [it('cairn', 28392 + 6 * k, 'left', 9.5 + k, scale=1 + .2 * k) for k in range(3)]; it('gens5', 28384, 'left', 9, rot=20)
     it('khaima', 30330, 'left', 15); it('mule1', 30346, 'left', 10, rot=60); it('mule2', 30351, 'left', 11.5, rot=20); line(30356, 'left', ('h5',), 12); folk(30342, 'left', 8.6, 3, 9)
+    line(2446, 'left', ('7',), 16) if False else None
+    line(17020, 'left', ('4', 'h5', '7', '0')); it('puits', 17076, 'left', 9.6); folk(17050, 'left', 8.2, 4, 20); it('mule2', 17070, 'left', 8.8, rot=60)
+    line(16276, 'right', ('3', '1', '5')); folk(16300, 'right', 8.4, 3, 18); it('laine', 16322, 'right', 8.4)
+    it('stall0', 22272, 'left', 8.6); it('stall1', 22279, 'left', 8.6); [it('ligne', 22290 + 8 * k, 'left', 8.8) for k in range(3)]; it('ammonite', 22318, 'left', 9.4, rot=16); folk(22290, 'left', 7.5, 5, 18)
+    line(24010, 'right', ('h3', '4')); it('stall3', 24042, 'right', 8.6); [it('banc', 24012 + 3.3 * k, 'right', 7.5) for k in range(3)]; it('mule0', 24056, 'right', 9, rot=60); folk(24028, 'right', 7.7, 4, 14)
+    # by the kasbahs: a low wall of earth, a well, people about their day
+    for c, l in ((5290, 24), (13024, 25)):
+        [it('mur', c + d, 'left', l - 8.5, foot=False) for d in (-14, -10, -6, 6, 10, 14)]; it('the', c + 9, 'left', l - 12); it('assis', c + 9, 'left', l - 12); it('mule0', c - 8, 'left', l - 11, rot=80); it('mule2', c - 4, 'left', l - 12.4, rot=100); folk(c, 'left', l - 13, 4, 9)
+    # walls along the contour on the terraces nearest the road, so that the steps are steps
+    from tichka import Road
+    for x, y, rad in GREEN:
+        z0 = ground_at(x, y); n = 0
+        for lv in (-15, -10, -5, 0, 5, 10, 15, 20):
+            gx, gy = ground_at(x + 12, y) - ground_at(x - 12, y), ground_at(x, y + 12) - ground_at(x, y - 12); L = math.hypot(gx, gy) or 1; ux, uy = gx / L, gy / L; t = lv / (L / 24 or 1)
+            if abs(t) > rad * .8: continue
+            for e in (-1, 1):
+                a, b = x + ux * t, y + uy * t
+                for _ in range(int(math.sqrt(max(0, (rad * .85) ** 2 - t * t)) / 4)):
+                    for _ in range(3):      # (down or up the slope to this wall's own height)
+                        hx, hy = (ground_at(a + 5, b) - ground_at(a - 5, b)) / 10, (ground_at(a, b + 5) - ground_at(a, b - 5)) / 10; g2 = hx * hx + hy * hy
+                        if g2 < .006: break
+                        d = (z0 + lv - ground_at(a, b)) / g2; a += hx * d * .7; b += hy * d * .7
+                    if g2 < .006: break
+                    k = math.sqrt(g2); vx, vy = -hy / k * e, hx / k * e; la, lo = W.ll(a, b); r = float(W.near(la, lo)[0])
+                    if 13 < r < 210: it('murhaut', 0, 'left', 50, ll=[round(float(la), 6), round(float(lo), 6)], yaw=round(math.degrees(math.atan2(hx / k, -hy / k)), 0), foot=False, up=-.3); n += 1
+                    a += vx * 4; b += vy * 4
     # ---- villages in steps on the slopes the road looks at, green terraces beside them
     for k, (x, y, n, km) in enumerate(DOUARS): print(f'  village seen from km {km}: {douar(x, y, n, k)} houses')
     S['vineTerraces'] = {'spots': [[*(round(float(v), 6) for v in W.ll(x, y)), r] for x, y, r in GREEN], 'topM': 1760, 'stepM': 2.5, 'leaf': '#66743a', 'leaf2': '#8a8748', 'wall': '#a98766', 'soil': '#9c7852'}

@@ -16,6 +16,7 @@ def apply(S, api):
     S['snowLineM'] = 2550      # (white on the peaks only: the hills round the pass stay brown)
     S['vista']['clouds'] = {**S['vista']['clouds'], 'count': 5}
     S['places'].update(none=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'none.json'))), lanes=False)
+    S['vegetation']['zones'].update(town={'noyer': .5, 'olivo': .5}, broadleaf={'noyer': .7, 'olivo': .3}); S['vegetation']['forestDensity'] = .26
     flat = lambda m, sd: any(a - 8 < m < b + 8 and s == sd for a, b, s, *_ in BENCHES)
     # ---- rock: long tilted beds where the road is cut in, the same rock breaking out of the slopes above, loose blocks at its foot
     TONES = (('#8c6555', '#a87f64'), ('#7d5f58', '#a08068'), ('#96705a', '#b48f70'))
@@ -27,13 +28,13 @@ def apply(S, api):
         sd = ('left', 'right')[(m // 46) % 2]
         if flat(m, sd): continue
         if R.random() < .42: it(f'banc_roche{R.randrange(4)}', m, sd, R.uniform(15, 30), rot=R.randrange(-20, 21), scale=round(R.uniform(.55, 1.1), 2), up=-.5, foot=False)
-        elif R.random() < .7: k = R.choice((.5, .8, 1.1, 1.5, 1.9)); it(f'bloc{R.randrange(3)}', m, sd, 8.5 + k + R.uniform(0, 7), scale=k, rot=R.randrange(360), up=round(-.12 * k, 2))
+        elif R.random() < .7: k = R.choice((.5, .8, 1.1, 1.5, 1.9)); it(f'bloc{R.randrange(3)}', m, sd, 8.5 + k + R.uniform(0, 7), scale=k, rot=R.randrange(360), up=round(-.34 * k, 2))
     for m in range(240, 17500, 58):      # (and on the hill's side of the valley road: shelves of rock on the slope, goats among them)
         if flat(m, 'right') or any(a - 12 < m < b + 12 for a, b, _ in RAISED) or any(a - 5 < m < b + 5 and sd == 'right' for a, b, sd in ROCK): continue
         k = R.random()
         if k < .50: it(f'banc_roche{R.randrange(4)}', m, 'right', R.uniform(17, 34), rot=R.randrange(-16, 17), scale=round(R.uniform(.6, 1.15), 2), up=-.6, foot=False)
         elif k < .72: [it(f'chevre{R.randrange(5)}', m + R.uniform(-7, 7), 'right', R.uniform(9, 19), rot=R.randrange(360)) for _ in range(5)]
-        else: c = R.choice((.7, 1.0, 1.4)); it(f'bloc{R.randrange(3)}', m, 'right', 9.5 + c + R.uniform(0, 6), scale=c, rot=R.randrange(360), up=round(-.15 * c, 2))
+        else: c = R.choice((.7, 1.0, 1.4)); it(f'bloc{R.randrange(3)}', m, 'right', 9.5 + c + R.uniform(0, 6), scale=c, rot=R.randrange(360), up=round(-.34 * c, 2))
     # ---- fields below the road: a wall along the edge of each step, barley on the nearest, almonds in flower and walnuts between
     for n, (a, b, sd, r0, r1, drop, slope) in enumerate(STEPS):
         for j, l in enumerate((r0 + 4, r0 + 15.5, r0 + 27)):
@@ -81,11 +82,13 @@ def apply(S, api):
     it('stall3', 29762, 'right', 8.8); it('ammonite', 29774, 'right', 9.4, rot=-20, scale=.8); it('gens6', 29764, 'right', 7.6)
     [it('cairn', m, sd, l, scale=s) for m, sd, l, s in ((26240, 'right', 10, 1.2), (30080, 'left', 11, 1.5), (30092, 'left', 15, 1.1), (30108, 'left', 12, 1.9), (27700, 'right', 11, 1.2), (23290, 'left', 9.6, 1.1))]
     S['kites'] = [{'atM': 6925, 'side': 'left', 'lat': 14, 'upM': 34, 'awayM': 26, 'toDeg': 200, 'sizeM': 1.5, 'paints': ['#c8302a', '#f0e6d2']}, {'atM': 10580, 'side': 'right', 'lat': 30, 'upM': 38, 'awayM': 22, 'toDeg': 190, 'sizeM': 1.6, 'paints': ['#d9a53a', '#2f6a92']}]
-    for k, (d, l) in enumerate(((-9, 17), (-5, 22), (-2, 19.5), (1, 25), (3, 20.5), (7, 17.5), (10, 23), (-13, 24), (14, 20))): it(f'gens{(k * 3 + 2) % 8}', 10583 + d, 'right', l, rot=k * 77, scale=.74)
-    it('ballon', 10584.4, 'right', 20.0, foot=False)
-    S['paving'] += [{'fromM': 10556, 'toM': 10612, 'reachM': 34, 'color': '#b08a66', 'pattern': 'plain', 'mesh': False, 'town': False}]
+    it('terrain', 10583, 'right', 22, face='along', rot=90, foot=False, up=.05)
+    for k, (d, l) in enumerate(((-9, 15.5), (-5, 21), (-2.4, 18), (1.6, 25), (3, 19), (7, 15), (10, 22.5), (-12.5, 24.5), (13.5, 19.5), (-15.6, 21), (15.7, 22.5), (.4, 14.6))): it(f'joueur{k % 6}', 10583 + d, 'right', l, rot=(110, -60, 200, 20, -120, 160, 70, -20, 240, 90, -90, 30)[k], scale=1.12)
+    it('ballon', 10581.6, 'right', 17.6, foot=False, up=.05, scale=1.5); [it(f'gens{k}', 10572 + 4.2 * k, 'right', 10.2, rot=180 + 12 * k) for k in range(5)]
     # ---- the stream of the high pastures, white over its stones, where the road follows it
-    S['streams'] = [{'name': 'Assif n’Tichka', 'fromM': 27620, 'toM': 29960, 'widthM': 3.4, 'minRoadM': 13, 'searchM': 70, 'bank': False, 'wild': .5, 'foam': .2, 'color': '#5f8c8e'}]
+    S['streams'] = [{'name': 'Assif n’Tichka', 'fromM': 27620, 'toM': 29960, 'widthM': 2.6, 'minRoadM': 13, 'searchM': 70, 'bank': '#8d7c68', 'wild': .75, 'riffle': .35, 'foam': 0, 'color': '#31585a'}]
+    # ---- dirt tracks that leave the road for the villages, the fields and the folds
+    S['dryCreeks'] = [{'atM': m, 'widthM': 3.8, 'reachM': n, 'roadM': 3.7, 'turn': t, 'sides': [sd], 'bends': [[2.5, 23, k % 4]], 'color': '#b98e68', 'edge': '#94684a', 'liftM': .06} for k, (m, sd, n, t) in enumerate(((735, -1, 60, 14), (1020, -1, 70, -12), (2100, -1, 46, 10), (4285, -1, 70, 14), (5338, -1, 56, -10), (8492, 1, 60, 12), (10670, 1, 64, -10), (12712, -1, 60, 10), (17612, -1, 60, 12), (22120, 1, 40, -8), (27572, -1, 80, 12), (28168, -1, 60, 10), (29172, 1, 60, -12)))]
     # ---- the road's own furniture that got in the way of the new places
     S['poles']['gaps'] = [[a - 14, b + 14] for a, b, sd, *_ in BENCHES if sd == 'left' and a < 16000]
     S['mountainRoad']['guardwalls'] = [{**S['mountainRoad']['guardwalls'][0], 'fromM': a, 'toM': b, 'openAtBuildingsM': 0} for a, b in spans(1500, api['FIN'] - 260, [(a - 6, b + 6) for a, b, *_ in BENCHES])]
@@ -108,11 +111,12 @@ REACHES = {'banc_roche0': 5.5, 'banc_roche1': 8.5, 'banc_roche2': 4, 'banc_roche
 
 def clear(S, W):
     """on a road that doubles back a thing set beside one leg can lie on the next: whatever comes nearer to any leg than its own size allows goes"""
-    out, gone = [], 0
+    out, gone = [], 0; WALLS = [(q['atM'], q['side'], q['lat']) for q in S['roadKit']['items'] if q['asset'][:3] == 'mur' and q['lat'] < 9]
     for q in S['roadKit']['items']:
         L = REACHES.get(q['asset'])
         if L:
             la, lo = q.get('ll') or W.at(q['atM'], (-1 if q['side'] == 'left' else 1) * q['lat']); r = float(W.near(la, lo)[0])
+            if q['asset'][:2] in ('bl', 'ba') and any(s == q['side'] and abs(m - q['atM']) < 3 + L * q.get('scale', 1) and abs(l - q['lat']) < 1.4 + L * q.get('scale', 1) for m, s, l in WALLS): gone += 1; continue      # (none on a wall)
             if r < 5.6 + L * q.get('scale', 1) * (1.05 if q['asset'][:5] == 'banc_' else .8 if q['asset'][:4] == 'bloc' else 1) or r < q['lat'] * .72 and q['asset'][:5] == 'banc_': gone += 1; continue
         out.append(q)
     S['roadKit']['items'] = out; print('  taken off another leg of the road:', gone)
