@@ -60,5 +60,6 @@ test('Tokyo: a closed lap, ridden as laps, four in a race and in the tour', () =
 test('the petals\' light and the sight lines are off unless a scene asks', () => {
   const src = readFileSync(new URL('../js/world/toolbox/vegetation/tree-engine.js', import.meta.url), 'utf8');
   assert.match(src, /PETAL_GLOW = \{ value: 0 \}/);
-  for (const id of ['madrid', 'siena', 'km18']) { const s = read(`routes/scenes/${id}.json`); assert.ok(!s.vegetation?.petalGlow && !s.viewLanes, id); }
+  { const s = read('routes/scenes/madrid.json'); assert.ok(!s.vegetation?.petalGlow); }      // (its sights are kept in view since its own treatment)
+  for (const id of ['siena', 'km18']) { const s = read(`routes/scenes/${id}.json`); assert.ok(!s.vegetation?.petalGlow && !s.viewLanes, id); }
 });
