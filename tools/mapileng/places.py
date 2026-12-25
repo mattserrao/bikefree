@@ -1,0 +1,83 @@
+"""What stands beside the road, as one street kit (scene "roadKit", models: street_kit.py): the towns, the hamlets with their walls, gates and maize, stalls and people, the white kerb blocks on the edge of the drop, the small finds."""
+import math, random
+import numpy as np
+from . import layout, way
+
+CAST = [f'nguoi{k}' for k in range(10)]
+
+
+def apply(S, api):
+    R = random.Random(23); items = []; it = lambda a, m, sd, lat, **o: items.append({'asset': a, 'atM': round(m, 1), 'side': 'left' if sd < 0 else 'right', 'lat': round(lat, 2), **o})
+    END = way.END; G = __import__('mapileng.land', fromlist=['Land']).Land()
+
+    def folk(m, sd, lat, n, spread=7., face=None, deep=1.4):
+        for _ in range(n): it(R.choice(CAST), m + R.uniform(-spread, spread), sd, lat + R.uniform(-deep / 2, deep / 2), rot=R.randrange(-80, 80) if face is None else face + R.randrange(-25, 25))
+
+    def walls(a, b, sd, lat, kind='tuong', gaps=(), wave=.35):
+        for k in range(int((b - a) / 3.86)):
+            m = a + 3.86 * (k + .5)
+            if any(p < m < q for p, q in gaps): continue
+            it(kind, m, sd, lat + wave * math.sin(m / 17), face='road', foot=False)
+
+    # ---- houses
+    for a, m, sd, lat, rot, _ in layout.HOUSES: it(a, m, sd, lat, foot=False, **({'rot': rot} if rot else {}))
+    # ---- Đồng Văn: stalls before the houses, lanterns over the street, the market
+    for m in range(272, 700, 34): it('day', m, 1, 0, face='along', up=6.6, foot=False)
+    for k, m in enumerate((276, 283, 303, 311, 327, 335)): it(f'sap{k}', m, 1, 9.4)
+    for k, (m, sd) in enumerate(((352, -1), (376, 1), (408, -1), (436, 1), (455, -1), (497, 1), (520, -1), (548, 1), (580, -1), (640, 1), (668, -1))): it(f'sap{(k * 3 + 1) % 8}', m, sd, 5.9, scale=.86)
+    for m, sd in ((296, -1), (424, 1), (530, 1), (600, -1), (655, -1)): it('ngoi', m, sd, 6.4)
+    folk(318, 1, 7.6, 12, 26); [folk(m, sd, 5.7, 3, 11) for m in range(360, 700, 48) for sd in (-1, 1)]; it('nong', 470, -1, 6.1); it('ga', 706, 1, 7.5); it('nghe', 716, -1, 8, rot=70)
+    # ---- the country between: walls of broken limestone, posts where the bank falls, people on their way
+    keep = [(m - layout.W[a] / 2 - 2, m + layout.W[a] / 2 + 2, sd) for a, m, sd, lat, _, _ in layout.HOUSES if lat < 20] + [(t['atM'] - t['w'] * .75, t['atM'] + t['w'] * .75, 1 if t['side'] > 0 else -1) for t in layout.towers() if abs(t['side']) < 34]
+    clear = lambda m, sd: not any(a < m < b and s == sd for a, b, s in keep)
+    for a, b in ((760, 8060), (15460, 20390)):
+        for sd in (-1, 1):
+            m = a + R.uniform(0, 80)
+            while m < b - 60:
+                L = R.uniform(46, 170)
+                if R.random() < .62: walls(m, min(b, m + L), sd, R.choice((6.6, 6.9, 7.4)), R.choice(('tuong', 'tuong', 'tuong2')), [(p, q) for p, q, s in keep if s == sd] + [(m + L * .5, m + L * .5 + 5)])
+                m += L + R.uniform(20, 120)
+    for m, sd, lat, a, o in ((1310, -1, 9.5, 'cong', {}), (1341, -1, 9, 'rom', {}), (1378, 1, 9.6, 'gian', {}), (1412, -1, 9.5, 'trau1', {'rot': 80}), (2346, -1, 9.6, 'gian', {}), (2362, -1, 10, 'rom', {}), (3003, -1, 9.5, 'cong', {}), (3052, -1, 9.4, 'gian', {}), (3970, -1, 10, 'rom', {}), (4022, 1, 9, 'cong', {}), (4030, -1, 9.6, 'gian', {}), (4506, -1, 9.4, 'cong', {}), (4532, -1, 9.2, 'gian', {}), (4556, -1, 9.6, 'rom', {}), (4616, 1, 9.4, 'gian', {}), (4644, 1, 9.6, 'rom', {}), (4680, -1, 9.2, 'nong', {}), (4705, 1, 9.2, 'cong', {}), (4736, 1, 9.6, 'gian', {}), (5941, -1, 9, 'gian', {}), (7154, -1, 9.4, 'rom', {}),
+                             (16166, -1, 9.2, 'cong', {}), (16211, -1, 9.4, 'gian', {}), (16234, -1, 9.5, 'rom', {}), (16259, -1, 9.2, 'gian', {}), (16286, -1, 9.6, 'rom', {}), (16176, 1, 9.2, 'cong', {}), (16202, 1, 9.4, 'rom', {}), (16250, 1, 9.4, 'gian', {}), (16275, 1, 9.4, 'nong', {}), (16324, 1, 9.4, 'gian', {}), (17042, 1, 9.4, 'gian', {}), (17752, 1, 9.4, 'gian', {}), (17732, 1, 9.6, 'rom', {}), (18533, 1, 9.4, 'gian', {}), (18558, 1, 9.6, 'rom', {}), (19274, 1, 9.4, 'gian', {}), (19893, 1, 9.4, 'cong', {}), (19918, 1, 9.4, 'gian', {}), (19946, 1, 9.6, 'rom', {})): it(a, m, sd, lat, **o)
+    for m, sd, lat, n in ((1360, 1, 7, 3), (1770, -1, 6.4, 2), (2350, -1, 7.4, 2), (3030, -1, 7.4, 3), (3560, 1, 6.2, 2), (4000, -1, 7.4, 3), (4540, -1, 7.2, 5), (4640, 1, 7.4, 6), (4960, 1, 6.2, 2), (5560, -1, 6.4, 2), (5945, -1, 7.4, 2), (6620, -1, 6.2, 2), (7146, -1, 7.4, 2), (15800, 1, 6.2, 2), (16200, -1, 7.4, 6), (16250, 1, 7.4, 6), (16300, -1, 7.4, 4), (17046, 1, 7.4, 2), (17740, 1, 7.4, 3), (18550, 1, 7.4, 4), (19270, 1, 7.4, 2), (19920, 1, 7.4, 5)): folk(m, sd, lat, n, 12)
+    for m, sd, lat in ((4560, -1, 8.4), (4650, 1, 8.6), (16228, -1, 8.2), (16262, 1, 8.2), (18540, 1, 8.4), (19925, 1, 8.4)): it('ga', m, sd, lat); it('lon', m + 18, sd, lat + .6)
+    for m, sd, lat, k in ((2840, 1, 9, 0), (5480, 1, 9, 1), (6260, -1, 9, 2), (15640, 1, 9.6, 0), (17560, -1, 9, 2), (19380, 1, 10, 1)): [it(f'de{(k + j) % 4}', m + 3.1 * j, sd, lat + (j * 5 % 4) * .9, rot=57 * j) for j in range(5)]
+    # ---- the finds: a man asleep on his buffalo; goats on a rock over the ledge; the road builders' stone; boats far below
+    it('trau', 17905, 1, 8.6, rot=-20, scale=1.25); it('trau2', 17918, 1, 13, rot=50); it('trau1', 17930, 1, 10.5, rot=140); [it(f'trau{1 + k % 2}', m, sd, l, rot=60 * k) for k, (m, sd, l) in enumerate(((15930, 1, 12), (15943, 1, 15), (18860, 1, 13), (18872, 1, 10), (20210, 1, 12)))]
+    it('khoan', 8252, -1, 15.5, scale=1.15, rot=-18, foot=False); folk(8246, -1, 8.4, 4, 5)
+    from .ground import course
+    C, lev = course(); [items.append({'asset': f'thuyen{k % 3}', 'll': list(way.latlon(C[j][0] + o, C[j][1])), 'yaw': round(math.degrees(math.atan2(C[j + 3][0] - C[j][0], C[j + 3][1] - C[j][1])) + 90, 1), 'y': round(float(lev[j]) - 3 + 2.4 + .3, 2), 'scale': 1.9, 'foot': False}) for k, (j, o) in enumerate(((196, 6), (232, -10), (262, 8), (292, -6), (322, 10), (356, -8), (396, 5)))]
+    # ---- the edge of the drop: whitewashed kerb blocks, three and a gap; posts elsewhere where the bank falls away
+    from .ledge import ON
+    tea = [(m - 16, m + 16, sd) for m, sd in layout.TEA]
+    for k in range(int((ON[1] - ON[0] - 20) / 2.75)):
+        m = ON[0] + 10 + 2.75 * k
+        if k % 5 == 4: continue
+        for sd in (-1, 1):
+            if G.over(m, sd * 11) < -3.2 and G.over(m, sd * 15) < -5 and not any(a < m < b and s == sd for a, b, s in tea): it('khoi', m, sd, 3.72, foot=False, up=.02)
+    for m in range(1500, 20300, 4):
+        if ON[0] - 6 < m < ON[1] + 6: continue
+        for sd in (-1, 1):
+            if G.over(m, sd * 13) < -2.6 and clear(m, sd): it('coc', m, sd, 4.9, foot=False)
+    # ---- tea over the gorge
+    for m, sd in layout.TEA:
+        it('dai', m, sd, 4.9, face='away', foot=False, y=round(way.ele(m) - .05, 2)); it('ngoi', m + 1.5, sd, 8.2, y=round(way.ele(m), 2)); [it(CAST[(k * 3 + int(m)) % 10], m - 3.6 + 1.9 * k, sd, 9.2, face='away', y=round(way.ele(m), 2), rot=15 * k - 20) for k in range(4)]
+    # ---- Mèo Vạc: the market street
+    it('congcho', 21150, 1, 0, face='along', rot=180, foot=False, y=round(way.ele(21150) - .1, 2), scale=1.12)
+    for m in range(20462, 21140, 52): folk(m, -1, 6.8, 2, 14); folk(m + 20, 1, 6.8, 2, 14)
+    for k, (m, sd) in enumerate(((20572, -1), (20654, 1), (20856, -1), (20943, 1))): it(f'sap{k * 2 % 8}', m - 3, sd, 9.4); it(f'sap{(k * 2 + 3) % 8}', m + 3, sd, 9.4); it('ngoi', m, sd, 7.4)
+    k = 0
+    for m in range(21170, 21640, 8):
+        for sd in (-1, 1): k += 1; it('sapden' if k % 7 == 3 else f'sap{(k * 5) % 8}', m + (4 if sd > 0 else 0), sd, 9.0 if m > 21180 else 7.6)
+    for m in range(21176, 21640, 26): it('day', m, 1, 0, face='along', up=7.0, foot=False)
+    S['roadKit'] = {'kit': 'models/mapileng/street.json', 'items': items, 'lie': {'tuong': 4, 'tuong2': 4, 'khoi': 1.7}, 'bare': [[m, sd * (lat + 1), 6.5] for a, m, sd, lat, _, _ in layout.HOUSES if 760 < m < 20380 and lat < 20] + [[m, sd * 9, 4.5] for m in range(0, 720, 6) for sd in (-1, 1)] + [[m, sd * 10, 5.5] for m in range(20440, int(END), 7) for sd in (-1, 1)]}
+    S['place'] = [q for q in S['place'] if q['asset'] == 'vk_moc']; put = api['at']; S['place'] += put('vk_xemay5', (150, 'left', 6.4), (640, 'right', 6.4), (20720, 'left', 7), (21040, 'right', 7), clear=1)
+    # the map's own houses: out where the street, the seats and the fields are, and the great white blocks everywhere
+    S['places']['none'] = none(); S['homes']['villages'] = []; S['homes']['fields'] = []; S['homes']['map'] = True
+
+
+def none():
+    """circles without map houses: along the two towns and round every seat; and each big block of flats, wherever it stands"""
+    import gzip, json, os, struct, subprocess
+    out = [[*way.at(m), 62] for m in range(0, 760, 50)] + [[*way.at(m), 66] for m in range(20400, int(way.END) + 60, 50)] + [[*way.at(m, sd * lat), 26] for a, m, sd, lat, _, _ in layout.HOUSES if 760 < m < 20380] + [[*way.at(m), 30] for m in range(760, 20400, 25)]
+    f = os.path.join(way.ROOT, 'tools/mapileng/blocks.json'); return out + json.load(open(f))

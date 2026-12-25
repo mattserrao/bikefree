@@ -53,9 +53,28 @@ def shape(G, A):
     D = np.zeros_like(A); D[w] = T - O; return D, dict(w=w, x=x, z=z, O=O, T=T, d=d, r=r, C=C, lev=lev)
 
 
+def beside(G, A):
+    """The land close to the road: the two towns level from wall to wall, a level seat under every house, the banks of the valley's streams laid low, rock pushed back where a tower or a field needs its foot."""
+    from mapileng import layout
+    H = G.H; ny, nx = A.shape; la = np.linspace(H['north'], H['south'], ny); lo = np.linspace(H['west'], H['east'], nx); X, Z = way.xz(la, lo); w = (slice(*np.searchsorted(Z, (way.Z.min() - 300, way.Z.max() + 300))), slice(*np.searchsorted(X, (way.X.min() - 300, way.X.max() + 300)))); x, z = np.meshgrid(X[w[1]], Z[w[0]]); O = A[w].copy(); T = O.copy(); d, m, side, own = way.near(x, z); own_ = own
+    # 1. the plateau's and the valley's banks close to the road are eased, so that fields and walls find a foot: nothing steeper than 24° within 30 m, but on the ledge
+    k = np.interp(m, [0, 8080, 8300, 15150, 15400, way.END], [1, 1, 0, 0, 1, 1]) * S(64, 26, d); lim = .8 + .42 * np.maximum(0, d - 7) + .9 * np.maximum(0, d - 26); T = T + (np.clip(T, own - lim, own + lim) - T) * k
+    gate = S(7560, 7640, m) * S(7800, 7750, m); T += (O - T) * gate * S(10, 16, d)
+    # 2. the towns
+    for a, b, wide in layout.TOWN: q = S(a - 60, a, m) * S(b + 70, b, m) if a else S(b + 70, b, m); q = q * S(wide + 34, wide, d); T += (own - .05 - T) * q
+    # 3. streams: a low bank down to each
+    from scipy.spatial import cKDTree
+    for path in layout.STREAMS.values():
+        P = np.array([way.plan(*p) for p in path]); s = np.r_[0, np.cumsum(np.hypot(*np.diff(P, axis=0).T))]; q = np.arange(0, s[-1], 4.); C = ndimage.gaussian_filter1d(np.stack([np.interp(q, s, P[:, i]) for i in (0, 1)], 1), 5, axis=0, mode='nearest'); r, i = cKDTree(C).query(np.c_[x.ravel(), z.ravel()]); r = r.reshape(x.shape); lev = np.minimum.accumulate(ndimage.gaussian_filter1d(way.near(C[:, 0], C[:, 1])[3], 8)) - 1.7; lev = lev[i].reshape(x.shape); T += (np.minimum(T, lev + .10 * np.maximum(0, r - 6)) - T) * S(30, 16, r) * S(8, 13, d)
+    # 4. seats
+    for m0, sd, a, b, half, up in layout.seats():
+        j = way.idx(m0); cx, cz, fx, fz = way.X[j], way.Z[j], way.FX[j], way.FZ[j]; dx, dz = x - cx, z - cz; near_ = (np.abs(dx) < 90) & (np.abs(dz) < 90); u, v = dx * fx + dz * fz, (-dx * fz + dz * fx) * sd; e = np.hypot(np.maximum(0, np.abs(u) - half), np.maximum(0, np.maximum(a - v, v - b))); q = S(15, 0, e) * near_ * S(4.5, 7.5, d); T += (way.Y[j] + up - .1 - T) * q
+    D = np.zeros_like(A); D[w] = T - O; return D
+
+
 if __name__ == '__main__':
     G = Grid(PATH); assert NOTE not in G.H.get('provenance', {}).get('edits', []), 'already shaped: check the grid out first'
-    A = full(G); D, i = shape(G, A); H, F, st = G.H, G.H['fine'], G.H['coarse']['step']; ny, nx, B, R = F['ny'], F['nx'], F['block'], G.R; Z = A + D
+    A = full(G); D, i = shape(G, A); D = D + beside(G, A + D); H, F, st = G.H, G.H['fine'], G.H['coarse']['step']; ny, nx, B, R = F['ny'], F['nx'], F['block'], G.R; Z = A + D
     J, I = np.mgrid[0:G.coarse.shape[0], 0:G.coarse.shape[1]] * st; pick = lambda j, q: Z[np.minimum(j, ny - 1), np.minimum(q, nx - 1)]; dc = pick(J, I) - A[np.minimum(J, ny - 1), np.minimum(I, nx - 1)]; G.coarse = G.coarse + dc
     # more fine blocks where the gorge is looked at: its river and its walls
     near = np.full(A.shape, 1e9, np.float32); near[i['w']] = np.minimum(i['r'], np.where(np.abs(D[i['w']]) > 4, i['r'] * .5, 1e9)); have = set(F['blocks']); more = [b for b in range(F['bnx'] * F['bny']) if b not in have and (b // F['bnx'] + 1) * B < ny and (b % F['bnx'] + 1) * B < nx and near[b // F['bnx'] * B:(b // F['bnx'] + 1) * B, b % F['bnx'] * B:(b % F['bnx'] + 1) * B].min() < 260]
