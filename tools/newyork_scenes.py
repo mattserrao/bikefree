@@ -49,6 +49,7 @@ def geo(x, y): return round(40.782 + y / 111320, 6), round(-73.966 + x / LK, 6)
 
 # (name, metre, parapet stones a side): Dalehead, Dipway, Playmates, the 65th Street Transverse twice, Willowdell, Trefoil, Greywacke, 79th twice, 86th twice, 97th twice, Huddlestone's neighbour, Glen Span, Winterdale, West 77th
 ARCHES = [(287, 5), (755, 4), (1189, 4), (1221, 5), (1534, 5), (2110, 4), (2587, 6), (2715, 4), (3087, 6), (4224, 6), (5254, 4), (6625, 6), (7093, 6), (8080, 6), (8444, 5), (8711, 6), (8917, 5)]
+RIDE = 6371008.8 / 6378137      # (the game counts a ride on a slightly smaller earth than its map lies on: tools/centralpark/__init__.py)
 def path_mouths():
     """The metres where a path of the map runs into the drive, each side."""
     from shapely.geometry import LineString, Point
@@ -60,7 +61,11 @@ def path_mouths():
             edge = road.parallel_offset(lat, side); x = g.intersection(edge); at_ = [road.project(p) for p in getattr(x, 'geoms', [x]) if p.geom_type == 'Point' and not p.is_empty]
             if len(at_) > 1 and max(at_) - min(at_) < 60: continue      # (a path that only brushes the verge: the fence goes on)
             for p in getattr(x, 'geoms', [x]):
-                if p.geom_type == 'Point' and not p.is_empty: out[side].add(round(road.project(p)))
+                if p.geom_type != 'Point' or p.is_empty: continue
+                run = g.buffer(2.1, cap_style=2).intersection(edge); run = [q for q in getattr(run, 'geoms', [run]) if q.length and q.distance(p) < .5]      # (a path that meets the drive aslant opens a longer piece)
+                ms = [road.project(p)] + [road.project(Point(c)) for q in run for c in (q.coords[0], q.coords[-1])]; a, b = min(ms), max(ms)
+                if b - a > 34: a = b = ms[0]
+                n = max(1, round((b - a) / 2.4)); out[side] |= {round((a + (b - a) * i / n) * RIDE, 1) for i in range(n + 1)}
     return {k: sorted(v) for k, v in out.items()}
 
 
@@ -110,11 +115,11 @@ def centralpark():
     S['atmosphere'] = {'fogNearM': 1500, 'fogFarM': 14000, 'airDensity': .00016, 'airFalloff': .0014}
     S['weather'] = {'presets': ['clear', 'clouds'], 'labels': {'clear': 'Golden afternoon', 'clouds': 'High cloud'}}
     S['groundMesh'] = {'fineCells': 32, 'easeM': [10, 24], 'riseM': [7.6, 12]}
-    S['placeReachM'] = {**{a: 450 for a in ('cq_picnica', 'cq_picnicb', 'cq_goal', 'cq_cannon', 'cq_scoreboard', 'cq_piano', 'cq_carta', 'cq_cartb', 'cq_band', 'cq_easel', 'cq_wornrockoa', 'cq_wornrockob', 'cq_wornrockoc', 'cq_wornrockod')}, 'cq_ballfield': 600, 'cq_tennis': 600}      # (small things in a wood: past this they are a few dots and still a draw each)
+    S['placeReachM'] = {**{a: 450 for a in ('cq_picnica', 'cq_picnicb', 'cq_goal', 'cq_cannon', 'cq_scoreboard', 'cq_piano', 'cq_carta', 'cq_cartb', 'cq_band', 'cq_easel', 'cq_chess', 'cq_wornrockoa', 'cq_wornrockob', 'cq_wornrockoc', 'cq_wornrockod')}, 'cq_ballfield': 600, 'cq_tennis': 600}      # (small things in a wood: past this they are a few dots and still a draw each)
     S['verge'] = {'markers': {'units': 'km', 'climbs': []}, 'poles': [], 'posts': [], 'debris': [], 'reachM': 1300}; S['streetFurniture'] = False; S['placeGlow'] = .5; S['placeLodM'] = [260, 1200, 1300]; S['placeTrim'] = False
     # the drive: 13 m from kerb to kerb, two bike lanes on the ridden road, the runners' lane on the inside of the loop
     # where the park's paths meet the drive: openings in the fences, and (the busier ones, clear of the arches and the crowds) a crossing
-    mouths = path_mouths(); CROSS = [677, 1028, 1423, 1723, 1933, 2185, 3019, 4006, 4698, 4959, 5495, 6131, 6706, 7673, 8180, 8570, 8846, 9150]
+    mouths = path_mouths(); CROSS = [round(m * RIDE) for m in (677, 1028, 1423, 1723, 1933, 2185, 3019, 4006, 4698, 4959, 5495, 6131, 6706, 7673, 8180, 8570, 8846, 9150)]
     S['road'] = {'markings': 'fr', 'surface': 'fresh', 'tint': [1.3, 1.3, 1.25], 'zones': [{'fromM': 0, 'toM': END, 'surface': 'fresh', 'tone': 1.2, 'warm': 0, 'edges': False, 'centre': 0}]}
     S['avenue'] = {'asphalt': '#8d867b', 'walk': '#a9a39a', 'kerb': '#a7a297', 'stone': '#958f85', 'lawn': '#435628', 'paint': 'park', 'bankM': 4.6, 'chunkM': 1000, 'smooth': True, 'round': True, 'leaves': 1, 'leafFrom': 3.6, 'leafTo': 6.6,
                    'stretches': [{'fromM': 0, 'toM': END, 'left': 7, 'right': 5.4, 'walkL': .55, 'walkR': .55, 'beyond': 'bank'}], 'crossings': CROSS, 'junctions': []}

@@ -545,7 +545,7 @@ js/world/toolbox/
 | `effects/jet-fountain.js` | `jets` | [central park, second round, 24 Dec 2026] Water jets in a lake, a tall one with a ring of lower ones, falling back in drops. One draw a fountain |
 | `tools/centralpark/hills.py` | the pattern for low hills on a baked ground: smooth domes a set way off the road, each with a ring for its trees | [central park, third round, 24 Dec 2026] Gives flat lawns depth; the road, its banks and its metres stay. Copy it with the route's own list |
 | `js/engine/ride-light.js` (option) | `amber` in a key's look | [central park, third round, 24 Dec 2026] The golden hour's sky in a light that sinks along the ride |
-| `js/world/toolbox/life/race-riders.js` | `cutShare(behindM, acrossM)` | [central park, third round, 24 Dec 2026] Every route: another rider between the camera and one's own dissolves |
+| `js/world/toolbox/life/race-riders.js` | `inTheWay(behindM, acrossM)` | [central park, third round, 24 Dec 2026] Every route: another rider between the camera and one's own fades out and in again |
 | `js/engine/sky.js` (option) | `amber: 0–1` in a route's `look` in `js/engine/routes.js` | [central park, second round, 24 Dec 2026] A golden hour's sky: amber low towards the sun, peach round the horizon, warmer sunlight; the light keeps its strength |
 | `js/engine/lit.js` (option) | `flecks: 0–1` on a route's line in `js/engine/routes.js` | [central park, second round, 24 Dec 2026] Sun flecks through the crowns on the shaded road and verge; for routes whose shade is trees' |
 | `effects/leaf-waves.js` | `leafWaves` | [central park treatment, 24 Dec 2026] A stretch where the wind sweeps fallen leaves over the road in waves. One draw, only there; off on Light |

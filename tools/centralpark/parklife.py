@@ -26,9 +26,9 @@ def apply(S, api):
     # the pianist, on the grass by the boathouse, a ring of people round him
     put('cq_piano', 2097, -13.2, 6, clearM=9, y=.03, scale=1.35)
     # a jazz band by the Mall, snack carts where people stop, painters before the waters  [third round]
-    put('cq_band', *flat(1716, 14.5, 3.8), -14, clearM=9, y=.02, scale=1.3); V += lanes(*W.at(1716, 14.5), (1640, 1660, 1680, 1700), 9, start=11, step=6)
+    [put('cq_band', *flat(m, lat, 3.8), t, clearM=9, y=.02, scale=1.3) for m, lat, t in ((1716, 14.5, -14), (7070, 15, -14))]; [put('cq_chess', *flat(m, lat, 3), t, clearM=7, y=.0, scale=1.25) for m, lat, t in ((988, -14.5, 14), (3836, -14, 16), (7332, -15, 16))]; V += lanes(*W.at(1716, 14.5), (1640, 1660, 1680, 1700), 9, start=11, step=6)
     for a, m, lat, t in (('cq_carta', 1262, 13.4, -22), ('cq_cartb', 3240, -13.6, 20), ('cq_cartb', 6466, 13.6, -20), ('cq_carta', 7236, 13.6, -20), ('cq_cartb', 8690, -13.8, 20)): put(a, *flat(m, lat), t, clearM=6, y=.0, scale=1.25)
-    for m, lat, t in ((5372, 15, 150), (6618, 14.5, 160), (7850, -13.5, 170), (9330, -14, 170)): put('cq_easel', *flat(m, lat, 1.2), t, clearM=4, scale=1.25)
+    for m, lat, t in ((5372, 15, 150), (6618, 14.5, 160), (3905, -14, 160), (7850, -13.5, 170), (9330, -14, 170)): put('cq_easel', *flat(m, lat, 1.2), t, clearM=4, scale=1.25)
     V += [{'lat': a, 'lon': o, 'widthM': 13} for m in (6596, 6610, 6624, 6638, 6652) for r in (15, 26) for a, o in [W.at(m, r)]]      # (no wild willow before the Pool)
     # rowers on the Lake
     S['afloat'] = [{'asset': 'cq_sail' + ('', 'b', 'c')[i % 3], 'kind': 'boat', 'lat': q[0], 'lon': q[1], 'y': y, 'headDeg': h, 'scale': 1.0, 'phase': round(i * .37 % 1, 2), 'heaveM': .02, 'pitchDeg': 1, 'rollDeg': 5, 'everyS': 3.8, 'goM': 3.2} for i, (q, h, y) in enumerate(S.pop('_boats'))] + [{'asset': 'cq_rowboat' + 'abc'[i % 3], 'kind': 'boat', 'lat': W.at(m, lat)[0], 'lon': W.at(m, lat)[1], 'y': sights.LAKE + .06, 'headDeg': h, 'scale': 1.5, 'phase': round(i * .29 % 1, 2), 'heaveM': .03, 'pitchDeg': .8, 'rollDeg': 1.6, 'everyS': 4.6, 'goM': 15}

@@ -39,7 +39,7 @@ export class ParkPaths {
         const n3 = (across + 1) * 3, n4 = (across + 1) * 4; row.vals = { p: c.p.slice(row.at * 3, row.at * 3 + n3), n: c.n.slice(row.at * 3, row.at * 3 + n3), k: c.k.slice(row.at * 4, row.at * 4 + n4) }; last = row;
       }
     }
-    const col = (h) => new THREE.Color(h), m = this.material = new THREE.MeshStandardMaterial({ roughness: .95, metalness: 0, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -6 });
+    const col = (h) => new THREE.Color(h), m = this.material = new THREE.MeshStandardMaterial({ roughness: .95, metalness: 0, side: THREE.DoubleSide, transparent: true, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -10 });      // (drawn after the carpets of fallen leaves: they end at a path)
     m.onBeforeCompile = (s) => {
       s.uniforms.uPk = { value: [col(cfg.path || '#8f8b83'), col(cfg.bridle || '#9a8468'), col(cfg.plaza || '#a39b8c'), col(cfg.drive || '#83827e')] };
       s.vertexShader = s.vertexShader.replace(anchor('#include <common>'), '#include <common>\nattribute vec4 aP; varying vec4 vP; varying vec3 vPw;').replace(anchor('#include <begin_vertex>'), '#include <begin_vertex>\nvP = aP; vPw = (modelMatrix * vec4(position, 1.)).xyz;');
@@ -50,7 +50,7 @@ export class ParkPaths {
           float leaf = step(.965, hw21(floor(w * 5.))) * fine; c = mix(c, mix(vec3(.45, .16, .03), vec3(.55, .33, .05), hw21(floor(w * 5.) + 7.)), leaf); diffuseColor.rgb = c; }`);
     };
     m.customProgramCacheKey = () => 'bf-park-paths-1';
-    for (const [k, c] of chunks) if (c.i.length) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(c.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(c.n, 3)); g.setAttribute('aP', new THREE.Float32BufferAttribute(c.k, 4)); g.setIndex(c.i); g.computeBoundingSphere(); const q = new THREE.Mesh(g, m); q.name = `Park paths ${k}`; q.receiveShadow = true; q.userData.bake = false; this.group.add(q); }
+    for (const [k, c] of chunks) if (c.i.length) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(c.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(c.n, 3)); g.setAttribute('aP', new THREE.Float32BufferAttribute(c.k, 4)); g.setIndex(c.i); g.computeBoundingSphere(); const q = new THREE.Mesh(g, m); q.name = `Park paths ${k}`; q.receiveShadow = true; q.renderOrder = 4; q.userData.bake = false; this.group.add(q); }
   }
   dispose() { this.group.traverse((o) => o.isMesh && o.geometry.dispose()); this.group.parent?.remove(this.group); this.material.dispose(); }
 }
