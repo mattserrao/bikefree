@@ -18,6 +18,7 @@ def apply(S, api):
     for i, (s, l, n, r) in enumerate(((a + 28, -9.5, 7, 1.9), (a + 58, -10.5, 8, 2.2), (a + 84, -9.0, 6, 1.7), (a + 112, -10.6, 8, 2.2), (a + 196, -10.8, 8, 2.3), (a + 254, -10.4, 7, 2.0), (a + 290, -9.6, 7, 1.9))):
         x, z = (float(v) for v in M.off(s, l)); here += [{'x': round(x, 2), 'z': round(z, 2), 'r': r, 'w': .38 * (1 if i % 2 else -1), 'a': round(6.283 * k / n, 3), 'turn': 90, 'clip': 'cheer' if k % 2 else 'jump'} for k in range(n)]
     S['streetPeople']['here'] = here
+    S['raceDay']['crowd'] = [q for q in S['raceDay']['crowd'] if q.get('name') != 'Leblon']      # (a street like any other: the party has just passed)
     S['raceDay']['crowd'] += [{'fromM': u, 'toM': v, 'perM': 1.0, 'rows': 3, 'flags': .22, 'orange': .1, 'cheer': .97, 'name': 'Carnival'} for u, v in ((a + 8, a + 146), (a + 158, b - 9))]
     S['petals'] = {'zones': [{'fromM': a - 10, 'toM': b + 25, 'k': 1}], 'colors': ['#f7cf2c', '#e8559a', '#24a7ae', '#d8332e', '#f0802a', '#1f9a4c', '#ffffff'], 'count': 900}
     # midnight over the bay: from the lagoon, the end of Ipanema and Copacabana, seen from the last metres and the finish

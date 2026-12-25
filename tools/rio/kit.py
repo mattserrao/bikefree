@@ -371,6 +371,21 @@ def mico(far):      # a small grey monkey sitting, white tufts at its ears, a lo
     m = M(102); G, D = '#8f8070', '#6a5c50'; m.ball(0, .17, 0, .13, G, 8, sy=1.3); m.ball(0, .38, -.03, .085, G, 8); m.ball(0, .37, -.10, .045, '#4a3c34', 6); [m.ball(q * .085, .41, 0, .045, WHITE, 6) for q in (-1, 1)]; [m.rod((q * .07, .2, -.06), (q * .08, .02, -.16), .022, .018, 4, D) for q in (-1, 1)]
     for i in range(7): a, b = i / 7, (i + 1) / 7; T = lambda t: (.05 + .25 * t, .08 - .42 * t, .10 + .08 * math.sin(t * 3)); m.rod(T(a), T(b), .025, .024, 4, [D, '#b8aa98'][i % 2])
     return m
+def entrada(q):      # one side of the forest's gate: a stone pier with a lamp, a wall that goes on beside the road and curves away from it down into the bank (q: 1 left, -1 right)
+    def f(far):
+        m = M(121); ST = ['#a49a88', '#978c7a', '#b0a694', '#8d8373']; m.box(0, -2, 0, 1.5, 4.6, 1.5, ST[0]); m.box(0, 2.6, 0, 1.8, .22, 1.8, STONE); m.box(0, 2.82, 0, .5, .12, .5, IRON); m.lathe(0, 2.94, 0, [(.2, 0), (.27, .22), (.2, .46), (.03, .62)], 8 if not far else 5, '#ffe8b8', gloss=.4)
+        n = 7 if not far else 4
+        for i in range(n): a = (i + .5) / n * 1.15; x, z = .6 + 7.4 * math.sin(a), q * (-6.4 * (1 - math.cos(a)) - .1); m.box(x, -2.4, z, 7.4 * 1.15 / n + .12, 3.75 - .5 * i / n, .62, ST[i % 4], yaw=q * a); m.box(x, 1.35 - .5 * i / n, z, 7.4 * 1.15 / n + .16, .16, .8, STONE, yaw=q * a)
+        m.box(0, 1.05, q * .79, 1.0, .8, .06, '#2c4a34'); m.box(0, 1.42, q * .83, .7, .07, .02, WHITE); m.box(0, 1.24, q * .83, .5, .05, .02, WHITE); return m
+    return f
+for k, q in enumerate((1, -1)): thing(f'rj_entrada{k}', 420, 0, [3.1, '#ffd8a0', .5])(entrada(q))
+@thing('rj_poco', 260, 0)
+def poco(far):      # the pool a waterfall drops into: dark water, foam where it lands (+z, away from the road), boulders round it
+    m = M(122); R = m.R; n = 20 if not far else 10; rim = [1 + .13 * math.sin(i * 1.9) + .09 * math.cos(i * 3.1) for i in range(n)]; P = lambda i, k, y: (7.6 * k * rim[i % n] * math.cos(i / n * 6.283), y, 5.4 * k * rim[i % n] * math.sin(i / n * 6.283))
+    for i in range(n): flat3 = [P(i, 1, .22), (0, .22, 0), P(i + 1, 1, .22)]; m.add(flat3, [(0, 1, 0)] * 3, rgb('#24443f') * R.uniform(.95, 1.06), [0, 1, 2, 0, 2, 1], .95)
+    for i in range(16 if not far else 6): x, z, r = R.uniform(-3.4, 3.4), R.uniform(1.2, 4.4), R.uniform(.35, .95); m.lathe(x, .2, z, [(r, 0), (r * .8, .07), (.02, .1)], 7, ['#eef4f2', '#cfe0dc'][i % 2])
+    for i in range(n): x, _, z = P(i, 1.04, 0); r = R.uniform(.5, 1.05) * (1.25 if z < 0 and i % 3 == 0 else 1); c = ['#5d5a50', '#4c4a42', '#6a665a'][i % 3]; m.lathe(x, -.35, z, [(r, 0), (r * 1.05, r * .45), (r * .72, r * .95), (.02, r * 1.12)], 7 if not far else 5, c)
+    return m
 @thing('rj_bica', 260, .3)
 def bica(far):      # an old roadside spring: a tiled arch in a stone wall, water into a basin
     m = M(103); m.box(0, -.5, .35, 5.2, 3.0, .7, '#8f8578'); m.box(0, 2.5, .35, 5.5, .2, .9, STONE); m.lathe(0, 2.7, .35, [(1.3, 0), (1.2, .4), (.05, .9)], 12 if not far else 6, STONE); m.box(0, .4, -.02, 2.4, 2.0, .06, '#3f7fb0')

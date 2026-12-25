@@ -34,7 +34,13 @@ def apply(S, api):
     n = 21
     for i in range(n): b = math.radians(h - 90 + (i + .5) * 8.0); wall(X0 + 30.4 * math.sin(b), Z0 - 30.4 * math.cos(b), -math.degrees(b))
     S['roadsidePeople'] += [{'atM': 14985, 'side': 'left', 'lat': [27.6, 29.2], 'alongM': 34, 'count': 14, 'pose': 'talk', 'face': 'away', 'roadYM': -.04, 'note': 'at the balustrade'}, {'atM': 14996, 'side': 'left', 'lat': [21, 27], 'alongM': 28, 'count': 8, 'pose': 'mixed', 'face': 'around', 'roadYM': -.03, 'note': 'on the terrace'}]
+    q_ = (15, -30, 60, 100, -15, 40, 75)
     for s in (14950, 14972): T += [{'asset': 'rj_farol', 'atM': s, 'side': 'left', 'lat': 28.4, 'r': .5}, {'asset': 'rj_canteiro1', 'atM': s + 8, 'side': 'left', 'lat': 24, 'r': .5}, {'asset': 'rj_banco', 'atM': s + 14, 'side': 'left', 'lat': 26, 'r': .5, 'rot': 180}]
+    put = lambda a, s, l, **o: T.append({'asset': a, 'atM': s, 'side': 'left', 'lat': l, 'r': .5, **o})
+    put('rj_quiosque', 14962, 25.4); put('rj_coco', 14974, 24.6, rot=180)
+    for i, (s, l) in enumerate(((14949, 18.5), (14955, 22), (14968, 20.5), (14977, 17.6), (14986, 21.5), (14993, 18), (15001, 23))): put(('rj_mesas0', 'rj_guardasol', 'rj_mesas1')[i % 3], s, l, rot=q_[i])
+    for i, s in enumerate(range(14946, 15008, 9)): put(f'rj_canteiro{i % 3}', s, 15.4 if i % 2 else 27.2)
+    S['roadsidePeople'] += [{'atM': s, 'side': 'left', 'lat': [a, b], 'alongM': 12, 'count': n, 'pose': p, 'face': 'around', 'roadYM': -.03, 'note': 'at the kiosk and the tables'} for s, a, b, n, p in ((14952, 17, 23, 6, 'talk'), (14963, 21, 24, 6, 'mixed'), (14975, 16, 22, 7, 'talk'), (14990, 17, 24, 7, 'mixed'))]
     q = random.Random(77)
     for s in range(14900, int(END), 6):
         for l in (34, 41, 50, 60, 70): S['treeRows'].append({'fromM': s + q.randrange(5), 'toM': s + 5.5, 'lateralM': round(l + q.uniform(-3, 3), 1), 'everyM': 9, 'species': [q.choice(['encenillo0', 'encenillo1', 'sarro0', 'encenillo0'])], 'sides': 'left', 'scale': round(q.uniform(.45, .75), 2)})

@@ -13,7 +13,8 @@ ST = [
     (7110, 7700, 4.6, 3.8, 'stone', 4.8, 3.8, 'lawn'),
     (7700, 8360, 4.8, 5.4, 'lawn', 6.4, 3.8, 'stone'),            # along the Botanical Garden
     (8360, 8740, 4.6, 3.6, 'stone', 6.4, 3.8, 'stone'),
-    (8740, 10960, 3.9, 2.2, 'stone', 3.9, 2.2, 'stone'),          # up and over to Horto
+    (8740, 10900, 3.9, 2.2, 'stone', 3.9, 2.2, 'stone'),          # up and over to Horto
+    (10900, 10960, 3.9, 2.2, 'none', 3.9, 2.2, 'none'),           # its last houses, to the forest's gate
 ]
 CROSS = [8, 340, 735, 1110, 1500, 1840, 2210, 2740, 3200, 3640, 4070, 4505, 4905, 5270, 5560, 5895, 6330, 6990, 7470, 7985, 8330, 8900, 9500, 10515]
 SKIP = [(0, 1), (2544, -1), (7465, 1), (7919, 1), (8723, -1), (9573, 1), (11489, -1)]      # (a street's other end, one that runs beside the ride)
@@ -38,5 +39,5 @@ def apply(S, api):
                    'lines': [dash(a + 14, b - 14) for a, b in ((0, 1850), (1850, 2550), (2550, 5480), (5540, 6990), (7110, 8360), (8360, 8740), (8740, 10960))], 'noPaint': [],
                    'stretches': [{'fromM': a, 'toM': b, 'left': l, 'walkL': wl, 'beyondL': bl, 'right': r, 'walkR': wr, 'beyondR': br} for a, b, l, wl, bl, r, wr, br in ST], 'stops': sorted({a for a, *_ in ST} | {10960})}
     sand = lambda a, b, r: {'fromM': a, 'toM': b, 'reachM': r, 'color': '#f4e6c4', 'pattern': 'plain', 'cellM': 5, 'side': 'left'}
-    S['paving'] = [sand(0, 1850, 92), sand(2560, 5490, 82)] + [{'fromM': a, 'toM': b, 'reachM': 32, 'color': c, 'pattern': 'plain', 'cellM': 5} for a, b, c in ((1862, 2548, '#b9ac96'), (5500, 7690, '#b9ac96'), (8370, 10950, '#ab9f88'))]
+    S['paving'] = [sand(0, 1850, 92), sand(2560, 5490, 82)] + [{'fromM': a, 'toM': b, 'reachM': 32 if b - a > 300 or a < 8000 else 13, 'color': c, 'pattern': 'plain', 'cellM': 5} for a, b, c in ((1862, 2548, '#b9ac96'), (5500, 7690, '#b9ac96'), (8370, 8630, '#ab9f88'), (8830, 10904, '#ab9f88'))]
     S['andenes']['zones'] = []; S['streetFurniture'] = False; S['groundMesh'].update(easeM=[8, 18]); S['verge'].update(poles=[], posts=[]); S.pop('poles', None)

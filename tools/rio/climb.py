@@ -40,12 +40,25 @@ def apply(S, api):
             if not bamboo(s, 0) and not view(s, sd) and not (sd > 0 and 12150 < s < 12262): tree(s, sd, (8.6 if not cut(s, sd) else 15) + R.uniform(0, 1.2), ('roble0', 'roble1', 'guamo0')[k % 3], R.uniform(.95, 1.22)); tree(s + 11, sd, R.uniform(14.5, 19), ('guamo1', 'yarumo1', 'roble0')[k % 3], R.uniform(.9, 1.15))
             s += R.uniform(19, 27) * (1 if s < 14450 else 1.9); k += 1
     stand('rj_bica', SPRING, 6.4, foot=False)
-    for s, sd, l, k, sc in ((11050, 1, 9, 0, .9), (11900, 1, 9, 2, 1.2), (11960, -1, 9, 0, .8), (12186, 1, 8.4, 1, .8), (12222, 1, 8.6, 0, .9), (12700, 1, 10, 2, 1.3), (13050, 1, 9.5, 1, 1.0), (13800, 1, 9.5, 2, 1.2)): stand(f'rj_rocha{k}', s, sd * l, turn=R.randrange(360), foot=False, scale=sc, up=-.5 * sc)
+    # the forest's gate: a stone pier and a curved wall on each side where the street ends, the first trees close behind
+    for sd in (1, -1): stand(f'rj_entrada{int(sd > 0)}', WOODS + 4, sd * 6.7, foot=False, turn=0 if sd > 0 else 180)
+    for sd in (1, -1):
+        for i in range(18): s_ = WOODS + 10 + 11 * (i % 9) + R.uniform(-3, 3); tree(s_, sd, (11 if i < 9 else 19) + R.uniform(0, 4), ('encenillo0', 'roble0', 'sarro0', 'guayacan0', 'guamo0', 'encenillo1', 'platano0')[i % 7], R.uniform(.8, 1.1))
+    # the valley side: ferns and heliconias on the open grass, tree ferns in the mist
+    s, k = WOODS + 22, 0
+    while s < VISTA - 60:
+        if not bamboo(s, 0): stand(f'rj_samambaia{k % 2}' if k % 3 else f'rj_heliconia{k % 3}', s, -R.uniform(6.9, 8.6), foot=False, turn=R.uniform(150, 210), scale=1.2); stand(f'rj_samambaia{(k + 1) % 2}', s + 3, -R.uniform(9.5, 13), foot=False, turn=R.uniform(150, 210), scale=1.4)
+        if FERNS[0] - 80 < s < FERNS[1] and k % 2 == 0: tree(s + 2, -1, R.uniform(8, 13), ('sarro0', 'sarro1')[k % 4 // 2], R.uniform(.9, 1.2))
+        s += R.uniform(8, 13); k += 1
+    # the pool under the waterfall, its boulders, the beck that slips under the road
+    stand('rj_poco', 12205, 17.5, foot=False)
+    for s, sd, l, k, sc in ((11050, 1, 9.5, 0, .9), (11900, 1, 9, 2, 1.2), (11960, -1, 9, 0, .8), (12186, 1, 8.4, 1, .8), (12222, 1, 8.6, 0, .9), (12700, 1, 10, 2, 1.3), (13050, 1, 9.5, 1, 1.0), (13800, 1, 9.5, 2, 1.2)): stand(f'rj_rocha{k}', s, sd * l, turn=R.randrange(360), foot=False, scale=sc, up=-.5 * sc)
     for s, sd in ((WOODS + 45, 1), (OPEN - 30, -1)): stand('rj_placa', s, sd * 6.4)
     # the finds: monkeys on the wall, a toucan over the road, a kite in a palm by the sea
     for i in range(5): stand('rj_mico', 13583 + i * 2.3, -5.35, turn=R.uniform(-65, 25), up=.95, scale=2.3)
-    stand("rj_tucano", 12460, 4.6, turn=0, up=3.3, foot=False, scale=2.5); stand('rj_pipa', 3385, -16.2, turn=180, up=9.5, foot=False)
+    stand("rj_tucano", 12460, 4.6, turn=0, up=3.3, foot=False, scale=2.5); stand('rj_pipa', 3385, -12.4, turn=90, up=6.6, foot=False, scale=2.8)
+    for w in S['mountainRoad']['guardwalls']: w.update(dropM=1.7, footRock=True)      # (its foot dark like the bank, and it goes on where the slope is gentler)
     S['streams'] = []; V['forestDensity'] = 1.25; V['windows'] = {**V['windows'], 'everyM': 99999, 'at': VIEWS}
     # the map's houses that would stand in the forest or before its views
-    S['places']['none'] = [[-22.965323, -43.218364, 9]] + [[*M.spot(s, l), 26] for s in range(11240, 15060, 30) for l in (-95, -55, -18, 18, 55)]
+    S['places']['none'] = [[-22.965323, -43.218364, 9]] + [[*M.spot(s, l), 26] for s in range(10986, 15060, 30) for l in (-95, -55, -18, 18, 55)] + [[*M.spot(10223, -13), 4]]
 

@@ -24,7 +24,7 @@ def apply(S, api):
     for s in POSTO: stand('rj_posto', s, -34, turn=180)
     for s in NETS: stand('rj_rede', s, -44, foot=False); stand('rj_bola', s + 1.5, -42)
     for a, b in GOALS: stand('rj_trave', a, -36, face='along', turn=180, foot=False); stand('rj_trave', b, -36, face='along', foot=False)
-    for s in CASTLE: stand('rj_castelo', s, -18.5)
+    for s in CASTLE: stand('rj_castelo', s, -18.2, scale=1.5)
     clear = lambda s, l, r=5: not any(abs(s - q) < 9 + r and l < 24 for q in KIOSK) and not any(abs(s - q) < 5 + r and 28 < l < 41 for q in POSTO) and not any(abs(s - q) < 6 + r and 33 < l < 56 for q in NETS) and not any(a - r - 3 < s < b + r + 3 and 26 < l < 46 for a, b in GOALS) and not any(abs(s - q) < 5 + r and l < 24 for q in CASTLE)
     # the parasols: in camps round each keeper's tent, thinner between them, so that the water always shows past the next gap
     for a, b, _ in FRONTS:
@@ -46,6 +46,9 @@ def apply(S, api):
         while s < b: stand(('rj_banco', 'rj_lixeira', 'bikes')[k % 3], s, -(K + 6.7), turn=180 if k % 3 == 0 else 0); s += 21; k += 1
     # Arpoador: rounded granite out into the water, and at Copacabana's end under the fort
     for s, l, k, sc in ((2590, 40, 0, 1.6), (2604, 52, 1, 2.2), (2596, 68, 2, 2.6), (2612, 82, 0, 2.4), (2590, 92, 1, 3.0), (2640, 88, 2, 1.7), (2604, 108, 0, 2.6), (1838, 40, 1, 1.3), (1842, 54, 0, 1.8), (1836, 68, 2, 2.2), (1826, 82, 1, 2.0), (1840, 90, 0, 2.6), (5474, 60, 1, 1.4), (5482, 74, 2, 2.0)): stand(f'rj_rocha{k}', s, -l, turn=R.randrange(360), foot=False, scale=sc, up=-.6 * sc)
+    # where the sand ends against the lawn under the rock, and the promenade at the first corner: boulders, sea almonds and beds along the seam
+    for i, l in enumerate(range(24, 96, 8)): stand(f'rj_rocha{i % 3}', 2549 + (i * 5) % 7, -l, turn=R.randrange(360), foot=False, scale=round(R.uniform(.8, 1.35), 2)); S['treeRows'].append({'fromM': 2538 + (i * 3) % 8, 'toM': 2538.5 + (i * 3) % 8, 'lateralM': l + 4, 'everyM': 5, 'species': [('almendro0', 'encenillo0', 'cocotero0', 'encenillo1')[i % 4]], 'sides': 'left', 'scale': round(R.uniform(.7, 1.0), 2)})
+    for s, l, k in ((2555, 8.2, 1), (2555, 11.4, 0), (2555, 14.6, 2), (2548, 17.6, 1), (2543, 20.4, 0)): stand(f'rj_canteiro{k}', s, -l, turn=90, scale=1.25)
     # what sails
     for i, (s, l) in enumerate(((160, 210), (420, 330), (700, 250), (1010, 380), (1300, 240), (1560, 300), (2900, 260), (3260, 360), (3600, 230), (3980, 330), (4380, 270), (4760, 390), (5120, 250))): stand(f'rj_vela{i % 3}', s, -l, .1, turn=R.randrange(360), foot=False)
     P = lambda *q: [M.spot(s, l) for s, l in q]

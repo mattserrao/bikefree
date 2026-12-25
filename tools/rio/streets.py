@@ -81,7 +81,7 @@ def apply(S, api):
     row(20, 1840, 1, 1.0, 38, ('almendro0', 'cocotero0'), .72); row(2580, 5470, 1, 1.0, 36, ('almendro1', 'cocotero1'), .75)
     for s, l, sp in ((8694, 10, 'mango0'), (8702, 16, 'guamo0'), (8712, 10.5, 'guayacan0'), (8720, 17, 'mango0'), (8730, 10, 'guamo0'), (8740, 15, 'guayacan0'), (8752, 10.5, 'mango0')): S['treeRows'].append({'fromM': s, 'toM': s + .5, 'lateralM': l, 'everyM': 5, 'species': [sp], 'sides': 'left', 'scale': .66})      # (the square at the corner)
     for sd in (1, -1): row(1870, 2540, sd, .9, 30, ('mango0',), .55); row(5550, 6980, sd, .9, 24, ('mango0', 'guamo0'), .62); row(8370, 8730, sd, .9, 28, ('guamo0',), .62)
-    row(7120, 7690, -1, .9, 26, ('mango0',), .62); row(7120, 7690, 1, 1.4, 17, ('guamo0', 'guayacan0'), .8); row(7705, 8350, 1, .9, 46, ('almendro0',), .6)
+    row(7120, 7690, -1, .9, 26, ('mango0',), .62); row(7120, 7690, 1, 1.4, 34, ('guamo0', 'cocotero0', 'guamo0', 'guayacan0'), .55); row(7705, 8350, 1, .9, 46, ('almendro0',), .6)
     # ---- people
     look = {'hairs': [0, 0, 1, 1, 2], 'skin': ['#6b442e', '#8a5a3c', '#a9714a', '#c98f5e', '#dcab7c'], 'jackets': 0, 'sleeves': .06, 'shorts': .66, 'skirts': .22, 'caps': .2, 'packs': .04, 'hoodies': 0, 'shirts': ['#f7f3e8', '#e2433a', '#f7cf2c', '#24a7ae', '#e8559a', '#f0802a', '#1f9a4c', '#ffffff', '#1f55b0']}
     Zn = lambda a, b, n, w, sd, **o: {'fromM': a, 'toM': b, 'per100': n, 'walk': list(w), 'side': name[sd], **o}; Z = []

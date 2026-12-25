@@ -1370,6 +1370,26 @@
    "easeM": 60
   },
   {
+   "name": "A sandcastle",
+   "fromM": 452,
+   "toM": 496,
+   "lat": -22.9744372,
+   "lon": -43.1864717,
+   "topM": 8,
+   "maxDeg": 24,
+   "easeM": 26
+  },
+  {
+   "name": "A kite in a palm",
+   "fromM": 3318,
+   "toM": 3366,
+   "lat": -22.986689,
+   "lon": -43.202665,
+   "topM": 13,
+   "maxDeg": 14,
+   "easeM": 26
+  },
+  {
    "name": "The Two Brothers from Arpoador",
    "fromM": 2640,
    "toM": 2860,

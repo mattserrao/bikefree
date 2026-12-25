@@ -60,6 +60,12 @@ def main():
         k = (m >= 8330) & (m < 8800) & (r < 230); o = np.where(k, o + (road - .3 - o) * ease((230 - r) / 110) * ease((8800 - m) / 40), o)
         # Jardim Botânico to Horto: a street's width level, the hill beside it no steeper than a garden wall can hold
         town = (m >= 8330) & (m < 11000); b = np.maximum(0, r - 15); o = np.where(town, np.clip(o, road - .3 - b * .42, road - .3 + b * .42), o)
+        # the streets that leave the corner loop: the land level under them, or it comes through the asphalt
+        for q in json.load(open(os.path.join(ROOT, 'tools/rio/junctions.json'))):
+            if not 8600 < q['s'] < 8900: continue
+            P = np.array(q['way'], float); u = np.full(len(x), 1e9)
+            for a, c in zip(P, P[1:]): d = c - a; t = np.clip(((x - a[0]) * d[0] + (y + a[1]) * -d[1]) / max(1e-6, d @ d), 0, 1); u = np.minimum(u, np.hypot(x - a[0] - t * d[0], y + a[1] + t * d[1]))
+            level = float(W.ele(q['s'])) - .75; o = np.where(town, o + (np.minimum(o, level) - o) * ease((19 - u) / 7), o)
         # the climb: a bench, the bank above and the slope below as they are but not sheer
         wood = m >= 11000; b = np.maximum(0, r - 6.5); o = np.where(wood, np.clip(o, road - .3 - b * .95, road - .3 + b * .8), o)
         k = (lat > 5) & (np.abs(m - 12205) < 30) & (r < 34) & (r > 5); o = np.where(k, o + (road + .1 - o) * ease((30 - np.abs(m - 12205)) / 12) * ease((34 - r) / 8), o)      # (the hollow the waterfall falls into)
