@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The wild shore's own models, three levels each; front −z.
-  granite (the engine's own stone lies on them: "_rock" in the name): hh_rocka–e (boulders the ice left, 2–4 m), hh_rockhouse a–c (fallen blocks as big as houses, 9–13 m), hh_rockslab a b (low shells of it, one lying on the next)
+  granite (the engine's own stone lies on them: "_wornrock" in the name): hh_a_wornrock–e (boulders the ice left, 2–4 m), hh_rockhouse a–c (fallen blocks as big as houses, 9–13 m), hh_rockslab a b (low shells of it, one lying on the next)
   wood: hh_silverlog a b (trunks bleached by the lake), hh_charred a b (burned stubs), hh_fallen (a burned trunk across its own roots)
   python3 tools/hetchhetchy/kit.py      → models/hetchhetchy/shore.json"""
 import base64, json, math, os, sys
@@ -10,10 +10,10 @@ from pittsburgh_kit import M, rgb
 SCALE = 100; SILVER, SILVERD, CHAR, CHARL = '#a8a196', '#7d766b', '#2a2725', '#6a625a'
 
 
-def stone(m, at, size, seed, far, cuts=9, soft=.10, col='#9a958b', dark='#6f6b64', foot=.35):
+def stone(m, at, size, seed, far, cuts=13, soft=.045, col='#87837b', dark='#625f59', foot=.35):
     """One block of granite: a ball cut flat on several sides, its edges rounded by ice, streaked darker down its sides."""
     n, k = ((30, 18), (16, 10), (9, 6))[far]; R = np.random.default_rng(seed); D = []
-    for _ in range(cuts): v = R.normal(size=3); v[1] *= .75; v /= np.linalg.norm(v); D.append((v, R.uniform(.50, .82)))
+    for _ in range(cuts): v = R.normal(size=3); v[1] *= .75; v /= np.linalg.norm(v); D.append((v, R.uniform(.46, .78)))
     t = np.pi * np.arange(k + 1) / k; a = 2 * np.pi * np.arange(n) / n; V = np.stack([np.outer(np.sin(t), np.cos(a)), np.outer(np.cos(t), np.ones(n)), np.outer(np.sin(t), np.sin(a))], -1).reshape(-1, 3); q = np.ones(len(V))
     for c, d in D: e = V @ c; r = np.where(e > .05, d / np.maximum(e, .05), 9.); q = -soft * np.log(np.exp(-q / soft) + np.exp(-r / soft))
     P = V * q[:, None] * np.array(size); turn = R.uniform(0, 6.28); c, s = math.cos(turn), math.sin(turn); P = np.stack([P[:, 0] * c + P[:, 2] * s, P[:, 1], -P[:, 0] * s + P[:, 2] * c], 1); I = []
@@ -82,9 +82,9 @@ def fallen(far):
     return m
 
 
-KIT = {'hh_rocka': heap(1, [(0, 0, 1.9, 2.6), (2.3, .7, 1.1, 1.3), (-1.9, .9, .8, .9)]), 'hh_rockb': heap(2, [(0, 0, 2.6, 2.2), (-2.7, -.6, 1.2, 1.5), (1.6, 2.0, .7, .7)]), 'hh_rockc': heap(3, [(0, 0, 3.4, 4.3), (3.3, 1.1, 1.6, 2.0), (-3.0, 1.4, 1.2, 1.3), (1.2, -3.0, .8, .8)]), 'hh_rockd': heap(4, [(0, 0, 1.3, 1.5), (1.6, .3, .7, .8)]), 'hh_rocke': heap(5, [(-1.2, 0, 1.6, 3.2), (1.5, .4, 1.8, 2.3), (.2, 1.9, .9, 1.0)]),
-       'hh_rockhousea': heap(6, [(0, 0, 6.2, 8.6), (6.4, 1.6, 3.0, 4.2), (-6.2, 1.0, 2.4, 2.8), (3.2, -5.4, 1.5, 1.6), (-3.4, -5.6, 1.1, 1.2)]), 'hh_rockhouseb': heap(7, [(0, 0, 5.2, 11.0), (-5.2, 1.4, 3.4, 5.4), (5.0, -.8, 2.2, 2.6), (.8, -4.8, 1.3, 1.4)]), 'hh_rockhousec': heap(8, [(0, 0, 7.4, 6.4), (7.6, .8, 2.6, 3.4), (-6.9, 2.0, 3.2, 4.4), (-4.6, -4.4, 1.4, 1.5)]),
-       'hh_rockslaba': slab(9, 17, 10), 'hh_rockslabb': slab(10, 12, 8), 'hh_silverloga': silverlog(11, 8.5), 'hh_silverlogb': silverlog(12, 6), 'hh_charreda': charred(13, 5.2), 'hh_charredb': charred(14, 3.1), 'hh_fallen': fallen}
+KIT = {'hh_a_wornrock': heap(1, [(0, 0, 1.9, 2.6), (2.3, .7, 1.1, 1.3), (-1.9, .9, .8, .9)]), 'hh_b_wornrock': heap(2, [(0, 0, 2.6, 2.2), (-2.7, -.6, 1.2, 1.5), (1.6, 2.0, .7, .7)]), 'hh_c_wornrock': heap(3, [(0, 0, 3.4, 4.3), (3.3, 1.1, 1.6, 2.0), (-3.0, 1.4, 1.2, 1.3), (1.2, -3.0, .8, .8)]), 'hh_d_wornrock': heap(4, [(0, 0, 1.3, 1.5), (1.6, .3, .7, .8)]), 'hh_e_wornrock': heap(5, [(-1.2, 0, 1.6, 3.2), (1.5, .4, 1.8, 2.3), (.2, 1.9, .9, 1.0)]),
+       'hh_housea_wornrock': heap(6, [(0, 0, 6.2, 8.6), (6.4, 1.6, 3.0, 4.2), (-6.2, 1.0, 2.4, 2.8), (3.2, -5.4, 1.5, 1.6), (-3.4, -5.6, 1.1, 1.2)]), 'hh_houseb_wornrock': heap(7, [(0, 0, 5.2, 11.0), (-5.2, 1.4, 3.4, 5.4), (5.0, -.8, 2.2, 2.6), (.8, -4.8, 1.3, 1.4)]), 'hh_housec_wornrock': heap(8, [(0, 0, 7.4, 6.4), (7.6, .8, 2.6, 3.4), (-6.9, 2.0, 3.2, 4.4), (-4.6, -4.4, 1.4, 1.5)]),
+       'hh_slaba_wornrock': slab(9, 17, 10), 'hh_slabb_wornrock': slab(10, 12, 8), 'hh_silverloga': silverlog(11, 8.5), 'hh_silverlogb': silverlog(12, 6), 'hh_charreda': charred(13, 5.2), 'hh_charredb': charred(14, 3.1), 'hh_fallen': fallen}
 
 
 def pack(m):

@@ -1,6 +1,6 @@
 """Tueeulala and Wapama in spring flood. The survey's cliffs hold no water, and Wapama's own gorge hides it from everywhere but the bridge: here both come over the front of the wall, half as wide again as life, where the dam, the road to them and the road home can see them.
 Each LINE is the one shape that the drawing (js/world/toolbox/landscape/step-falls.js) and the ground under it (ground.py) share: along the water (m, 0 at the road), height over the sea, half its width, the rock's reach left and right, how far its rim curves forward."""
-import math
+import json, math, os
 import numpy as np
 from . import way as W
 
@@ -11,8 +11,22 @@ WAPAMA = dict(name='Wapama Falls', atM=3362, bearing=184, line=[
 TUEEULALA = dict(name='Tueeulala Falls', atM=2806, bearing=163, line=[
     (-262, 1566, 4, 26, 26, 0), (-196, 1556, 6, 44, 44, 5), (-187, 1424, 9, 50, 50, 10), (-178, 1420, 8, 50, 50, 10), (-170, 1306, 13, 52, 52, 12), (-156, 1303, 13, 50, 50, 10), (-138, 1296, 8, 46, 46, 8), (-130, 1276, 9, 42, 42, 6), (-104, 1266, 7, 38, 38, 4), (-96, 1251, 8, 34, 34, 4), (-62, 1238, 6, 30, 30, 2), (-54, 1226, 7, 28, 28, 2),
     (-22, 1212.5, 6, 24, 24, 0), (10, 1210.5, 6, 22, 22, 0), (22, 1203, 7, 22, 22, 0), (46, 1194, 6, 20, 20, 0), (54, 1182, 7, 20, 20, 0), (84, 1170, 6, 18, 18, 0), (92, 1158, 7, 18, 18, 0), (112, 1152, 7, 16, 16, 0)])
+RANCHERIA = dict(name='Rancheria Falls', atM=9960, bearing=184, line=[
+    (-190, 1448, 5, 24, 24, 0), (-142, 1424, 8, 40, 40, 4), (-133, 1362, 11, 46, 46, 8), (-116, 1356, 10, 46, 46, 8), (-107, 1304, 13, 46, 46, 8), (-88, 1297, 11, 44, 44, 8), (-80, 1256, 14, 42, 42, 6), (-60, 1249, 11, 38, 38, 4), (-53, 1225, 13, 34, 34, 3), (-34, 1218, 11, 30, 30, 2), (-27, 1206, 12, 28, 28, 0), (-10, 1202.5, 10, 24, 24, 0), (10, 1200, 10, 24, 24, 0),
+    (18, 1188, 12, 24, 24, 0), (32, 1184, 11, 22, 22, 0), (39, 1169, 12, 22, 22, 0), (52, 1163, 12, 20, 20, 0), (59, 1154.5, 13, 20, 20, 0), (78, 1152, 13, 18, 18, 0)])
+# the Tuolumne at the head of the lake: snowmelt over boulders, under the road, into still water
+def _rapids():
+    """many small drops, no two alike"""
+    out, a, y, k = [], -336., 1187., 0
+    while a < 10:
+        run, drop, w = (17, 27, 12, 33, 21, 14, 38)[k % 7], (1.9, .9, 2.6, 1.3, 3.0, 1.1, 2.2)[k % 7], (12, 15, 9.5, 13, 10.5, 16, 11.5)[k % 7]; out += [(a, round(y, 2), w, 34, 34, (k % 3 - 1) * 2), (a + run, round(y - .35, 2), w + 1.5, 34, 34, 0)]; a += run + 3.5 + drop; y -= .35 + drop; k += 1
+    return out, a, y
+
+
+_r, _a, _y = _rapids()
+TUOLUMNE = dict(name='Tuolumne River', atM=15668, bearing=262, line=[(a, round(1157 + (y - _y) * (30 / (1187 - _y)), 2), w, l, r, b) for a, y, w, l, r, b in _r] + [(22, 1156.6, 14, 34, 34, 0), (27, 1154.6, 17, 34, 34, 0), (56, 1153.4, 18, 30, 30, 0), (84, 1152, 20, 26, 26, 0)])
 for _f, _k, _r in ((WAPAMA, 1.45, 14), (TUEEULALA, 1.6, 8)): _f['line'] = [(a, y, round(w * _k, 1), l + _r, r + _r, b) for a, y, w, l, r, b in _f['line']]      # (larger than life: the owner's choice)
-BOTH = (WAPAMA, TUEEULALA)
+ALL = (WAPAMA, TUEEULALA, RANCHERIA, TUOLUMNE)
 
 
 def frame(f):
@@ -37,4 +51,6 @@ def apply(S, api):
         # the rainbow, in the sun's own place opposite it (js/engine/routes.js: 27 degrees high, 245): over the bridges, as the rider comes up to them
         bow={'sun': [27, 245], 'along': -40, 'y': 1212, 'across': -46, 'size': 240, 'from': list(W.at(3270)), 'nearM': 170, 'strength': .9})
     tue = scene(TUEEULALA, seed=9, spray=[puff(-184, 1424, 14, 20, 8, 14, .10), puff(-165, 1306, 34, 30, 8, 20, .13, (14, 0)), puff(-128, 1277, 14, 18, 6, 10, .11), puff(-52, 1227, 12, 14, 5, 8, .10)])
-    S['stepFalls'] = [wap, tue]; S['mountainRoad']['waterfalls'] = []
+    ran = scene(RANCHERIA, seed=14, spray=[puff(-130, 1362, 12, 24, 8, 14, .10), puff(-104, 1304, 14, 26, 8, 14, .10), puff(-77, 1256, 16, 28, 7, 12, .11), puff(-50, 1225, 16, 24, 6, 9, .11), puff(-24, 1206, 14, 22, 5, 7, .11), puff(21, 1188, 12, 22, 5, 8, .12), puff(42, 1169, 12, 22, 5, 8, .12)])
+    tuo = scene(TUOLUMNE, seed=21, foam=1, bedM=2.4, jointM=5, deepM=1.7, spray=[puff(a, y, 7, 24, 3.5, 3, .10, (6, 0)) for a, y in [(q[0], q[1] + .6) for q in TUOLUMNE['line'][2::4]]])
+    S['stepFalls'] = [wap, tue, ran, tuo]; land = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'land.json'))); S['mountainRoad']['waterfalls'] = [dict(name=f'Storm thread {i + 1}', lat=a, lon=b, upM=u, downM=d, widthM=w, wetM=14, bold=.8, liftM=2.5) for i, (a, b, u, d, w) in enumerate(land['threads'])]      # (thin water down the hollows of every wall, for a day or two after rain)

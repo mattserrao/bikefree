@@ -54,7 +54,7 @@ def main():
     for (m0, r0, dy), (f, s, y), half in SEEN:
         ex, ey = W.xy(*W.at(m0, r0)); tx, ty = FL.frame(f)[1](s, 0); dx, dy2 = tx - ex, ty - ey; L = math.hypot(dx, dy2); u = ((X - ex) * dx + (Y - ey) * dy2) / L; v = np.abs((X - ex) * dy2 - (Y - ey) * dx) / L; z = W.ele(m0) + dy; cap = z + (y - z) * u / L - 4 - .004 * u; on = (u > 12) & (u < L - 30) & ~wet; wide = 5 + half * u / L; t = S(wide + 45, wide, v) * on * S(5.5, 11, r); Z = Z + (np.minimum(Z, np.maximum(cap, LAKE + 1.5)) - Z) * t
     # the falls' beds: some metres under the rock that is drawn over them
-    for f in FL.BOTH:
+    for f in FL.ALL:
         s, u = FL.frame(f)[0](X, Y); L = np.array(f['line'], float); on = (s > L[0, 0]) & (s < L[-1, 0]) & (np.abs(u) < 90); low = np.full(Z.shape, 1e9)
         for d in (-13, -6, 0, 6, 13): low = np.minimum(low, np.interp(s + d, L[:, 0], L[:, 1]))
         reach = np.interp(s, L[:, 0], L[:, 3]); e = np.abs(u) / reach; want = low - 5 + .10 * np.maximum(0, np.abs(u) - 8); t = S(.94, .62, e) * S(L[0, 0], L[0, 0] + 30, s) * S(6.5, 12, r); Z = np.where(on, Z + (np.minimum(Z, want) - Z) * t, Z)
@@ -63,7 +63,13 @@ def main():
     Z = np.where(r < 5.5, Z0, Z); back(G, Z); G.path = GRID; G.save('tools/hetchhetchy/ground.py')
     # what lies beside the road, for the parts that stand things there: the land over the road every 10 m, both sides
     h = lambda q: float(ndimage.map_coordinates(Z, [[(la[0] - q[0]) / (la[0] - la[1])], [(q[1] - lo[0]) / (lo[1] - lo[0])]], order=1)[0]); rel = {n: [[round(h(W.at(a, k * b)) - W.ele(a), 1) for b in RS] for a in range(0, W.END, 10)] for n, k in (('left', -1), ('right', 1))}
-    json.dump({'rel': rel}, open(os.path.join(HERE, 'land.json'), 'w'), separators=(',', ':')); print('changed at most', round(float(np.abs(Z - Z0).max())), 'm'); return Z, la, lo
+    # where the walls run after rain: hollows in steep rock that the road can see over the water or beside it
+    z = ndimage.gaussian_filter(Z, 1.5); gy, gx = np.gradient(z, 10); sl = np.hypot(gx, gy); hol = ndimage.gaussian_filter(z, 6) - z; ok = (side < 0) & (r > 130) & (r < 620) & (sl > .95) & (z > road + 70) & (hol > -2); J, I = np.nonzero(ok); o = np.argsort(-(hol[J, I] + 3 * sl[J, I] - r[J, I] / 260)); T = []
+    for j, i in zip(J[o], I[o]):
+        if any(math.hypot(X[j, i] - x, Y[j, i] - y) < 900 for x, y, *_ in T) or any(abs(m[j, i] - f['atM']) < 380 for f in FL.ALL): continue
+        T.append((X[j, i], Y[j, i], round(float(la[j]), 6), round(float(lo[i]), 6), int(190 + (j * 7) % 90), int(z[j, i] - road[j, i] - 24), int(17 + (i * 3) % 12)))
+        if len(T) >= 15: break
+    json.dump({'threads': [q[2:] for q in T], 'rel': rel}, open(os.path.join(HERE, 'land.json'), 'w'), separators=(',', ':')); print('changed at most', round(float(np.abs(Z - Z0).max())), 'm'); return Z, la, lo
 
 
 RS = (6.5, 9, 13, 20, 28, 40, 55, 70, 90, 130)
