@@ -12,7 +12,7 @@ KEEP = ('es_puerta', 'es_metropolis', 'es_telefonica', 'es_bandera')
 
 def apply(S, api):
     M = lap(); T, CB = S['street'], S['cityBlocks']; items = T['items']; T['kits'].append('models/madrid/sights.json'); ll = lambda x, z: list(M.ll(x, z))[:2]
-    S['place'][:] = [q for q in S['place'] if q['asset'] in KEEP]
+    S['kits'] = ['models/madrid/older.json']; S['place'][:] = [q for q in S['place'] if q['asset'] in KEEP]
     for q in S['place']:
         if q['asset'] == 'es_bandera': q['lat'], q['lon'] = M.spot(846, 20)
     def put(asset, x, z, bearing, y, s, k=1.0, **o): items.append({'asset': asset, 'atM': s, 'side': 'right', 'lat': 0, 'r': .1, 'xz': [round(float(x), 2), round(float(z), 2)], 'yaw': round(-bearing % 360, 1), 'y': round(float(y), 2), 'scale': k, 'foot': False, **o})      # (bearing: the way its front looks)

@@ -217,6 +217,9 @@ def main():
     os.makedirs(P('models/madrid'), exist_ok=True); out = P('models/madrid/sights.json'); json.dump({'format': 'street-kit-2', 'note': 'Madrid, the landmarks: tools/madrid/sights_kit.py', 'assets': L.ASSETS, 'glow': L.GLOW, 'reach': L.REACH, 'foot': L.FOOT}, open(out, 'w'), separators=(',', ':'))
     for n, q in L.ASSETS.items(): print(f'{n:15}', *[len(base64.b64decode(w['i'])) // 6 for w in q], 'triangles', len(gzip.compress(json.dumps(q).encode(), mtime=0)) // 1024, 'KB')
     from pack_kit import pack; pack(out)
+    # the four older landmarks the route keeps, in a small file of their own: the rest of that kit is not drawn here any more
+    from madrid.sights import KEEP
+    d = json.load(open(P('models/espana/madrid.json'))); d['assets'] = {k: v for k, v in d['assets'].items() if k.split('-')[0] in KEEP}; d['note'] = 'Madrid: four landmarks out of models/espana/madrid.json (tools/madrid/sights_kit.py)'; json.dump(d, open(P('models/madrid/older.json'), 'w'), separators=(',', ':'))
 
 
 if __name__ == '__main__': main()

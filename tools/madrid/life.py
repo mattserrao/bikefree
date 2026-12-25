@@ -22,6 +22,8 @@ def apply(S, api):
         p = M.off(s, lat)
         if lat > 0 and mouth(s, 3.4) or not clear(p, r) or not far_from_road(p, 6.4): return
         busy.append((float(p[0]), float(p[1]), r)); rows.append({'fromM': round(float(s), 1), 'toM': round(float(s) + .5, 1), 'lateralM': round(abs(float(lat)), 1), 'everyM': 5, 'species': [sp], 'sides': name[1 if lat > 0 else -1], 'scale': round(k * (.92 + .16 * R.random()), 2)})
+    U = S['suite'] = {**S['suite']}; U['trees'] = {n: n[:-1] for n in (*PL, *MA, *TI, *OL, *CI, *PI)} | {'palmizio0': 'palm', 'hazel': 'hazel'}      # (its own list: the script's other routes rename the shared one)
+    U['vergeCards'] = {**U['vergeCards'], 'density': 0}; S['vegetation'] = {**S['vegetation'], 'vergeDensity': 0}      # (a street: nothing grows along the kerb)
     for p, r in ((CIB, 19), (NEP, 14.5), (COL, 9.5), (GLO, 12)): busy.append((*p, r))
     G = lambda s: kerb(s, 1) + walk(s, 1)      # the back of the pavement
     # ---- lamps
@@ -114,6 +116,9 @@ def apply(S, api):
             for s in np.arange(a + (i % 2) * step / 2, b, step): tree(s + R.uniform(-2, 2), l + R.uniform(-2, 2), sp[i % len(sp)], k, 2.4); i += 1
     grove(604, 800, 84, 124, (*PI, *PL, CI[0]), .95, 15); grove(606, 640, 34, 80, PI, .8, 15); grove(746, 790, 34, 80, PI, .8, 15); grove(1544, 1690, 25, 62, (*PL, MA[0]), .72); grove(4164, 4230, 18, 30, PL, .6, 12); dress(4164, 4232, 13.5, ['md_terraza1', 'md_parterre', 'md_terraza0'], 10)
     grove(5100, 5146, 18, 38, (MA[0], *PL), .66, 12); grove(5442, 5470, 17, 60, (*PL, TI[0]), .8, 12); grove(796, 866, 30, 52, (*OL, CI[0]), 1.0, 11); grove(900, 1000, 29, 50, (*OL, CI[1]), 1.0, 11)
+    grove(5704, 5750, 33, 78, (PI[0], PL[0], CI[0]), .9, 13)
+    for a, b, l in ((1948, 1970, 15), (3478, 3500, 16), (3728, 3764, 17)):      # the street corners: a tree and a terrace
+        tree((a + b) / 2, l + 4, PL[0], .62, 1.6); dress(a, b, l, ['md_terraza1', 'md_parterre', 'md_conos'], 7)
     for s, p, gap in mids[::2]:      # lamps along the walk down the middle
         if gap > 34: l = float((p - M.at(s)) @ M.right(s)); [it('md_farola', s + 6, l + q * 4.2, .5, up=.27) for q in (-1, 1)]
     # ---- taxis at the kerb, a bus in the side streets' mouths

@@ -101,3 +101,11 @@ def middle(S, keep):
     for a, b in ((604, 634), (746, 790)): lawn(a, b, 30, 62)
     for a in range(5150, 5430, 32): b = a + 28; (b < 5284 or a > 5296) and (lawn(a, b, 14.4, 23), b < 5300 or a > 5360 or 1) and lawn(a, b, 48, 66); (b < 5300 or a > 5358) and lawn(a, b, 26, 45)
     lawn(5700, 5752, 15, 30)
+    # the squares' floors on the right hand, flagged from the pavement out to the houses (the map's own dark setts begin 22 m out)
+    st = [(q['s'] - q['hw'] - 3.5, q['s'] + q['hw'] + 3.5) for q in A['streets']]
+    for a, b, out in ((4, 236, 44), (1540, 1690, 62), (4160, 4232, 36), (5062, 5136, 40), (5444, 5700, 47), (5752, 5784, 34), (5784, 6080, 31)):
+        s = a
+        while s < b:
+            e = min(b, s + 20)
+            if not any(u < e and v > s for u, v in st): A['asides'].append({'fromM': s, 'toM': e, 'side': 'right', 'lat': [21.8, out], 'kind': 'stone'})
+            s = e
