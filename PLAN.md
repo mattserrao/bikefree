@@ -4149,7 +4149,7 @@ One damp road surface with about 200 junctions, PPG Place as mirrored glass, the
 - [x] Shared engine: distance to the road line for trees and poles, heights kept for things at sea, homes by their front door, rock, wet roads, own weather on five routes, Uyuni's gold and mirror
 - [ ] Still open: famous sights, repeated faults, the weakest routes (Project doc route-audit-fixes-2026-12-23)
 
-## v1.100.0 — Big Sur: the Pittsburgh treatment (branch `treat-bigsur-test`, PR #346, 24-25 Dec)
+## v1.101.0 — Big Sur: the Pittsburgh treatment (branch `treat-bigsur-test`, PR #346, 24-25 Dec)
 
 An afternoon out along brown cliffs, a sunset and dusk home. Review agent 20/30 before its fixes, self-scored 27/30 after them (from still pictures). The scene, kept by hand until now, is made by `tools/bigsur_scenes.py` and `tools/bigsur/`; distance, climbs and segments are not changed.
 
@@ -4160,6 +4160,16 @@ An afternoon out along brown cliffs, a sunset and dusk home. Review agent 20/30 
 - The Garrapata bridge achievement stands at the real bridge now (km 9.9, was km 7.7).
 - Cost at 15 places on High: worst 262 draws, 2.5 M triangles with shadows; 1.5 MB of new models, zipped.
 - Left: km 1-2.5 the plainest part; no sunset in rain; a real phone, frame rate and motion not checked.
+
+## v1.100.0 — Going-to-the-Sun Road: the Pittsburgh treatment (branch `treat-goingtothesun-test`, PR #354, 25 Dec)
+
+One clear morning, from Apgar on Lake McDonald over Logan Pass to the shore of St. Mary Lake. Review agent 20/30 before its fixes, self-scored 27/30 after them. The route's parts are in `tools/goingtothesun/`, its script is `tools/goingtothesun_scenes.py`.
+
+- The owner's choice: the whole road is drawn together, from 151 km there and back to 32.9 km one way (690 m up, the pass at km 20.6). Segments are new and old times are not comparable; the line no longer follows the real road.
+- The Weeping Wall in flood with a rainbow (km 17.45-17.73), the Triple Arches (km 18.16), two tunnels of bare rock, snow at the pass, McDonald Creek with rapids, Wild Goose Island, a ranger station with horses (km 10.6), log lodges, red buses, moose, elk and goats.
+- Toolbox, off unless asked: `weepWall`, `snowPatches`; `rockCuts[].phone`, `tunnels[].hewn.calm`, `lookouts[].color` and `benches`, `arch: false` for climbs; in `routes.js` `bore.both` and `bore.lift`.
+- Cost at 22 places on High with shadows: about 195 draws on average, worst 263. Light reaches 221 draws in one place (limit 220). Smaller download than before.
+- Left: km 8-13 is mostly forest; the hills across the lake at km 31 are plain; "Over and Back" needs both climbs in one ride; frame rate, motion, Reverse and a real phone not checked.
 
 ## v1.99.0 — Venice and Burano, a new route (branch `new-venice-test`, PR #341, 24 Dec)
 

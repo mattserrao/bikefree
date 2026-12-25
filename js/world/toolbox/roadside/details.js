@@ -148,10 +148,11 @@ export class RoadsideDetails {
       const concrete = lookout.style === 'concrete', asphalt = lookout.style === 'asphalt';
       // the pad: one ribbon along the road's own curve and grade, flush with the road's edge, a skirt down into the ground all round
       // (it was a box every 4 m: gaps and steps on bends), its surface worn by paved-ground.js. Two draw calls a lookout, not three.
+      // ([goingtothesun treatment] color: the yard's own, where its gravel is not the coast's pale sand; benches: false: none)
       const pad = new Quads(), rail = new Quads(), top = .1, W0 = 3.42, W1 = 3.5 + width, N = Math.ceil(length / 4), L0 = lookout.atM - length / 2, C = (h) => new THREE.Color(h);
       const at = (s, lat, y = top) => { const v = roadFrame(this.route, this.index, s, side * lat).position; v.y += y; return v; };
       const flat = (q, a, b, c, d, col) => (side > 0 ? q.quad(a, d, c, b, col) : q.quad(a, b, c, d, col));
-      const base = C(concrete ? '#a9a59c' : asphalt ? '#85827e' : '#b3a78a'), edge = C(concrete ? '#8f8b82' : asphalt ? '#a9a59c' : '#8f8268');
+      const base = C(lookout.color || (concrete ? '#a9a59c' : asphalt ? '#85827e' : '#b3a78a')), edge = C(concrete ? '#8f8b82' : asphalt ? '#a9a59c' : '#8f8268');
       // (the near edge lies just under the road's, the pad climbing to its height over the first half metre)
       const lats = [W0, W0 + .6, (W0 + W1) / 2, W1], ys = [-.04, top, top, top];
       for (let k = 0; k < N; k++) {
@@ -176,7 +177,7 @@ export class RoadsideDetails {
         if (k < N) box(s, s + length / N, W1 - .3, .78, concrete ? .94 : .91, concrete ? .1 : .05);
       }
       add(rail, this._material('#ffffff', { vertexColors: true, side: THREE.DoubleSide }), concrete ? 'Mirador balustrade' : 'Overlook timber', true);
-      if (this.kit.assets.bench && !concrete) {
+      if (this.kit.assets.bench && !concrete && lookout.benches !== false) {
         const asset = this.kit.assets.bench;
         for (const along of [-7, 7]) {
           const bench = new THREE.Mesh(asset.geometry, asset.material); bench.name = 'Ocean-facing bench';
