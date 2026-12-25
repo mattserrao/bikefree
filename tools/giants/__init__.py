@@ -3,6 +3,6 @@ The scene, called at the end of giants() in tools/nextregions_scenes.py: each pa
 
 
 def dress(S, api):
-    from . import base, forest, light
-    for p in (base, forest, light): p.apply(S, api)
+    from . import base, forest, light, life
+    for p in (base, forest, light, life): p.apply(S, api)
     return S
