@@ -37,6 +37,6 @@ def apply(S, api):
     S['avenue'] = {'one': 1, 'summer': 1, 'smooth': 1, 'chunkM': 640, 'asphalt': '#77756f', 'walk': '#cfc5b2', 'kerb': '#ddd6c6', 'stone': '#bdb19b', 'lawn': '#5f8a3f', 'gravel': '#d8c090', 'junctions': [], 'crossings': CROSS, 'streets': streets,
                    'lines': [dash(a + 14, b - 14) for a, b in ((0, 1850), (1850, 2550), (2550, 5480), (5540, 6990), (7110, 8360), (8360, 8740), (8740, 10960))], 'noPaint': [],
                    'stretches': [{'fromM': a, 'toM': b, 'left': l, 'walkL': wl, 'beyondL': bl, 'right': r, 'walkR': wr, 'beyondR': br} for a, b, l, wl, bl, r, wr, br in ST], 'stops': sorted({a for a, *_ in ST} | {10960})}
-    sand = lambda a, b, r: {'fromM': a, 'toM': b, 'reachM': r, 'color': '#e2cda2', 'pattern': 'plain', 'cellM': 5, 'side': 'left'}
+    sand = lambda a, b, r: {'fromM': a, 'toM': b, 'reachM': r, 'color': '#f4e6c4', 'pattern': 'plain', 'cellM': 5, 'side': 'left'}
     S['paving'] = [sand(0, 1850, 92), sand(2560, 5490, 82)] + [{'fromM': a, 'toM': b, 'reachM': 32, 'color': c, 'pattern': 'plain', 'cellM': 5} for a, b, c in ((1862, 2548, '#b9ac96'), (5500, 7690, '#b9ac96'), (8370, 10950, '#ab9f88'))]
     S['andenes']['zones'] = []; S['streetFurniture'] = False; S['groundMesh'].update(easeM=[8, 18]); S['verge'].update(poles=[], posts=[]); S.pop('poles', None)

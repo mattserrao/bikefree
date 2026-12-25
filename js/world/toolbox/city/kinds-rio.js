@@ -10,7 +10,7 @@ export const RIO = {
   'rj-orla': { ...RJ, mix: [[6, .70], [3, .18], [1, .12]], walls: [...CLARO, ...CLARO, ...AREIA, '#b9c9cc'], minM: 32, maxM: 44, fh: 3.2, bay: 3.4, shop: .72, lit: .5, awn: .5, back: ['rj-predio', 46, 900] },
   'rj-predio': { ...RJ, mix: [[6, .60], [2, .22], [3, .18]], walls: [...CLARO, ...AREIA, ...PASTEL], minM: 18, maxM: 38, fh: 3.1, shop: .3 },
   'rj-loja': { ...RJ, mix: [[6, .56], [9.1, .10], [3, .20], [2, .14]], walls: [...CLARO, ...PASTEL, ...AREIA], minM: 11, maxM: 26, fh: 3.3, shop: 1, lit: .5, awn: 1, cornice: .6, back: ['rj-predio', 34, 900] },
-  'rj-casa': { ...RJ, mix: [[9.1, 1]], walls: [...VIVO, ...PASTEL, ...CLARO], minM: 6, maxM: 9.5, fh: 3.3, bay: 2.5, shop: .16, cornice: .8, flat: .15, tiles: ['#b0603f', '#a4553a', '#bd6f4d'] },
+  'rj-casa': { ...RJ, mix: [[9.1, 1]], walls: [...VIVO, ...VIVO, ...VIVO, ...PASTEL], minM: 6, maxM: 9.5, fh: 3.3, bay: 2.5, shop: .16, cornice: .8, flat: .15, tiles: ['#b0603f', '#a4553a', '#bd6f4d'] },
   'rj-morro': { ...RJ, mix: [[9.2, .42], [2, .28], [9.1, .30]], walls: [...TIJOLO, ...VIVO, ...TIJOLO], minM: 5, maxM: 11, fh: 2.8, bay: 2.2, shop: .06, cornice: .15 },
 };
 /** what each kind sells: rooms of the city's one sheet (tools/blender/nippon/tokyo_rooms.py) */

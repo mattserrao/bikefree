@@ -228,7 +228,7 @@ def muro(k):      # 4 m of garden wall: a plinth, iron bars or a painted top, a 
 for k in range(4): thing(f'rj_muro{k}', 230, 0)(muro(k))
 def mural(k):      # a painted wall, 9 by 5 m, flat: birds, leaves, hills and sea, invented
     def f(far):
-        m = M(76 + k); W, H, z = 4.5, 5.0, -.03; bg, c1, c2, c3 = [('#f0a040', '#1f6f5a', '#2f9f76', '#f6e0a0'), ('#2f8fa8', '#174f6a', '#f2c84a', '#e8583a'), ('#e8604a', '#5a2a5a', '#f7cf5c', '#2a9d8f')][k]; m.quad((W, 0, z), (-W, 0, z), (-W, H, z), (W, H, z), bg)
+        m = M(76 + k); W, H, z = 4.5, 5.0, -.03; m.box(0, -.6, .14, 9.3, 5.8, .3, CREAM); m.box(0, 5.2, .14, 9.6, .16, .44, WHITE); bg, c1, c2, c3 = [('#f0a040', '#1f6f5a', '#2f9f76', '#f6e0a0'), ('#2f8fa8', '#174f6a', '#f2c84a', '#e8583a'), ('#e8604a', '#5a2a5a', '#f7cf5c', '#2a9d8f')][k]; m.quad((W, 0, z), (-W, 0, z), (-W, H, z), (W, H, z), bg)
         def poly(pts, col, zz):
             pts = [(-x, y) for x, y in pts]; n = len(pts); area = sum(pts[i][0] * pts[(i + 1) % n][1] - pts[(i + 1) % n][0] * pts[i][1] for i in range(n)); pts = pts if area < 0 else pts[::-1]; m.add([(x, y, zz) for x, y in pts], [(0, 0, -1)] * n, rgb(col), [q for i in range(1, n - 1) for q in (0, i, i + 1)])
         disc = lambda x, y, r, col, zz, n=20: poly([(x + r * math.cos(a), y + r * math.sin(a)) for a in np.linspace(0, 6.28318, n, endpoint=False)], col, zz)
@@ -281,6 +281,22 @@ def samambaia(k):      # ferns on a bank, three or four together
         return m
     return f
 for k in range(2): thing(f'rj_samambaia{k}', 110, 0)(samambaia(k))
+@thing('rj_balaustrada', 260, 0)
+def balaustrada(far):      # 4 m of a terrace's white balustrade
+    m = M(84); m.box(0, -1.2, 0, 4.04, 1.35, .5, CREAM); m.box(0, .95, 0, 4.04, .14, .42, WHITE); m.box(-2, .1, 0, .4, 1.0, .46, WHITE); [m.lathe(-1.6 + i * .4, .15, 0, [(.07, 0), (.13, .22), (.05, .52), (.09, .8)], 7 if not far else 4, WHITE) for i in range(9 if not far else 5)]; return m
+FLAG = ['#c4baa6', '#b8ad98', '#cdc4b2', '#b0a591', '#c0b5a0']
+@thing('rj_lajes', 330, 0)
+def lajes(far):      # 8 by 20 m of a terrace's stone floor, two metres a flag, a dark joint between
+    m = M(87); flat(m, [(-4, -10), (4, -10), (4, 10), (-4, 10)], '#7d7464', .0); e = .025 if not far else 0
+    for i in range(4):
+        for j in range(10): x, z = -4 + 2 * i, -10 + 2 * j; flat(m, [(x + e, z + e), (x + 2 - e, z + e), (x + 2 - e, z + 2 - e), (x + e, z + 2 - e)], FLAG[(i * 3 + j * 2 + (i * j) % 3) % 5], .02)
+    return m
+@thing('rj_lequen', 330, 0)
+def lequen(far):      # the round end of that terrace: a fan of 100 degrees and 30.3 m, from straight ahead (−z) to the left (−x)
+    m = M(88); A = lambda r, d: (-r * math.sin(math.radians(d)), -r * math.cos(math.radians(d)))
+    for k in range(20):
+        for q, (r0, r1) in enumerate(((3.6, 9), (9, 14), (14, 19), (19, 24.5), (24.5, 30.3))): a, b = -8 + k * 5, -8 + k * 5 + 5; flat(m, [A(r0, a), A(r1, a), A(r1, b - .1), A(r0, b - .1)], FLAG[(k * 2 + q * 3) % 5] if q != 2 else '#4a4a4c', .02)
+    return m
 @thing('rj_raia', 240, 0)
 def raia(far):      # 4 m of a racecourse's white rail
     m = M(85); [m.rod((x, -.4, 0), (x, 1.15, 0), .05, .05, 5, WHITE) for x in (-2, 0)]; m.rod((-2, 1.15, 0), (2, 1.15, 0), .06, .06, 5, WHITE); m.rod((-2, .65, 0), (2, .65, 0), .04, .04, 5, WHITE); return m

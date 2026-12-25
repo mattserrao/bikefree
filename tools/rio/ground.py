@@ -57,15 +57,17 @@ def main():
         k = city * ease((420 - r) / 160) * (np.abs(o - road) < 9); o = o + (road - .3 - o) * k
         k = city & (r < 420) & (o < 4.5) & ~inside(x, y, LX, LY); o = np.where(k, road - .3, o)
         o = np.where(city, np.minimum(o, road - .3 + np.maximum(0, r - 42) * .55), o)
+        k = (m >= 8330) & (m < 8800) & (r < 230); o = np.where(k, o + (road - .3 - o) * ease((230 - r) / 110) * ease((8800 - m) / 40), o)
         # Jardim Botânico to Horto: a street's width level, the hill beside it no steeper than a garden wall can hold
         town = (m >= 8330) & (m < 11000); b = np.maximum(0, r - 15); o = np.where(town, np.clip(o, road - .3 - b * .42, road - .3 + b * .42), o)
         # the climb: a bench, the bank above and the slope below as they are but not sheer
         wood = m >= 11000; b = np.maximum(0, r - 6.5); o = np.where(wood, np.clip(o, road - .3 - b * .95, road - .3 + b * .8), o)
         k = (lat > 5) & (np.abs(m - 12205) < 30) & (r < 34) & (r > 5); o = np.where(k, o + (road + .1 - o) * ease((30 - np.abs(m - 12205)) / 12) * ease((34 - r) / 8), o)      # (the hollow the waterfall falls into)
         # the terrace of the pavilion: level to its wall, then steeply down, so the city lies open under it
-        k = (m > 14915) & left & (r < 620) & (r > 4); e = ease((m - 14915) / 35) * ease((620 - r) / 120); shelf = np.where(r < 34, road - .3, np.minimum(o, road - .3 - (r - 34) * .62)); o = np.where(k, o + (shelf - o) * e, o)
+        k = (m > 14915) & left & (r < 620) & (r > 4); e = ease((m - 14915) / 35) * ease((620 - r) / 400); shelf = np.where(r < 10.5, road - .15, np.where(r < 38, road - .95, np.minimum(o, road - .95 - (r - 38) * .62))); o = np.where(k, o + (shelf - o) * e, o)
+        X, Y = W.xy(W.END); d = np.hypot(x - X, y - Y); b = np.degrees(np.arctan2(x - X, y - Y)) % 360; e = ease((b + 6) / 14) * ease((118 - b) / 9) * ease((44 - d) / 7); o = o + (np.where((lat > -10.5) & (d < 10.5), 413.2, 412.4) - o) * e      # (the terrace goes round the end of the road)
         # and the ridge ahead of the finish, between the terrace and the city: lower than the line of sight
-        X, Y = W.xy(W.END); d = np.hypot(x - X, y - Y); b = np.degrees(np.arctan2(x - X, y - Y)) % 360; e = ease((b - 25) / 14) * ease((102 - b) / 9) * ease((1000 - d) / 200) * (d > 24); o = o + (np.minimum(o, 413 - (d - 24) * .42) - o) * e
+        X, Y = W.xy(W.END); d = np.hypot(x - X, y - Y); b = np.degrees(np.arctan2(x - X, y - Y)) % 360; e = ease((b - 25) / 14) * ease((102 - b) / 9) * ease((1000 - d) / 640) * (d > 38); o = o + (np.minimum(o, 413 - (d - 38) * .5) - o) * e
         # the lagoon
         o = np.where(inside(x, y, LX, LY), np.minimum(o, -2.5), o)
         # the two beaches, and the sea they fall into

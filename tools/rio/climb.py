@@ -13,10 +13,10 @@ def apply(S, api):
     Z['roles'].update(giants='|'.join(mix), broadCrowns='roble|guamo|mango', snag=['guamo0', 'roble0'], regrowth=['platano0', 'sarro0'])
     tree = lambda s, sd, l, sp, k=1.0: S['treeRows'].append({'fromM': round(s, 1), 'toM': round(s + .5, 1), 'lateralM': round(l, 1), 'everyM': 5, 'species': [sp], 'sides': 'right' if sd > 0 else 'left', 'scale': round(k, 2)})
     cut = lambda s, sd: sd > 0 and any(a - 4 < s < b + 4 for a, b in CUTS); bamboo = lambda s, p=8: BAMBOO[0] - p < s < BAMBOO[1] + p; view = lambda s, sd: sd < 0 and any(abs(s - q) < 42 for q in VIEWS) or s > VISTA - 40
-    S['rockCuts'] = [dict(fromM=a, toM=b, side='right', color='#262b20', color2='#42482f', deepM=1.1, bedM=1.7, jointM=4.6, backM=6, maxM=7, wet=.85, seed=31 + i) for i, (a, b) in enumerate(CUTS)]
+    S['rockCuts'] = [dict(fromM=a, toM=b, side='right', color='#14180f', color2='#2a3020', deepM=1.1, bedM=1.7, jointM=4.6, backM=6, maxM=7, wet=.85, seed=31 + i) for i, (a, b) in enumerate(CUTS)]
     # the bamboo tunnel: clumps on both sides leaning over the road until they meet
     s, k = BAMBOO[0], 0
-    while s < BAMBOO[1]: sd = 1 if k % 2 else -1; stand(f'rj_bambu{k % 3}', s, sd * R.uniform(6.4, 7.6), turn=R.uniform(-14, 14), foot=False); s += R.uniform(3.4, 5.0); k += 1
+    while s < BAMBOO[1]: sd = 1 if k % 2 else -1; stand(f'rj_bambu{k % 3}', s, sd * (R.uniform(6.6, 7.6) + (1.6 if s > 11460 else 0)), turn=R.uniform(-14, 14), foot=False); s += R.uniform(3.4, 5.0); k += 1
     # beside the road all the way: a wall of forest, one kind leading in each chapter
     lead = lambda s: ('platano0', 'encenillo0', 'mango0', 'yarumo0') if s < 11600 else ('encenillo0', 'roble0', 'sarro0', 'encenillo1') if s < FERNS[0] else ('sarro0', 'sarro1', 'encenillo0', 'sarro0', 'roble0') if s < FERNS[1] else ('guayacan0', 'encenillo0', 'yarumo0', 'roble0', 'encenillo1')
     for sd in (1, -1):
@@ -30,7 +30,8 @@ def apply(S, api):
             s += R.uniform(15, 30) if not FERNS[0] < s < FERNS[1] else R.uniform(26, 50); k += 1
     s, k = WOODS + 14, 0      # ferns up the bank
     while s < VISTA - 40:
-        if not cut(s, 1) and not bamboo(s, 0): stand(f'rj_samambaia{k % 2}', s, R.uniform(7.6, 9), foot=False, turn=R.uniform(-20, 20)); stand(f'rj_samambaia{(k + 1) % 2}', s + 2.4, R.uniform(10, 13.5), foot=False, turn=R.uniform(-20, 20))
+        if not cut(s, 1) and not bamboo(s, 0): stand(f'rj_samambaia{k % 2}', s, R.uniform(7.6, 9), foot=False, turn=R.uniform(-20, 20)); [stand(f'rj_samambaia{(k + q) % 2}', s + 2.4 * q, R.uniform(*l), foot=False, turn=R.uniform(-30, 30), scale=1.3) for q, l in ((1, (10, 13)), (2, (13, 17)), (0, (17, 21)))]
+        if cut(s, 1): stand(f'rj_samambaia{k % 2}', s, 6.7, foot=False, scale=.9); stand(f'rj_heliconia{k % 3}', s + 2, 6.9, foot=False, scale=.8) if k % 3 == 0 else None
         s += R.uniform(4.6, 7.2); k += 1
     # the roof of the forest: great crowns that reach over the road from both sides, and a second row up the bank
     for sd in (1, -1):
@@ -42,9 +43,9 @@ def apply(S, api):
     for s, sd, l, k, sc in ((11050, 1, 9, 0, .9), (11900, 1, 9, 2, 1.2), (11960, -1, 9, 0, .8), (12186, 1, 8.4, 1, .8), (12222, 1, 8.6, 0, .9), (12700, 1, 10, 2, 1.3), (13050, 1, 9.5, 1, 1.0), (13800, 1, 9.5, 2, 1.2)): stand(f'rj_rocha{k}', s, sd * l, turn=R.randrange(360), foot=False, scale=sc, up=-.5 * sc)
     for s, sd in ((WOODS + 45, 1), (OPEN - 30, -1)): stand('rj_placa', s, sd * 6.4)
     # the finds: monkeys on the wall, a toucan over the road, a kite in a palm by the sea
-    for i in range(5): stand('rj_mico', 13585 + i * 1.7, -5.05, turn=180 + R.uniform(-60, 60), up=.75)
-    stand("rj_tucano", 12460, 4.4, turn=0, up=3.6, foot=False); stand('rj_pipa', 3385, -16.2, turn=180, up=9.5, foot=False)
+    for i in range(5): stand('rj_mico', 13583 + i * 2.3, -5.35, turn=180 + R.uniform(-60, 60), up=.95, scale=2.3)
+    stand("rj_tucano", 12460, 4.6, turn=0, up=3.3, foot=False, scale=2.5); stand('rj_pipa', 3385, -16.2, turn=180, up=9.5, foot=False)
     S['streams'] = []; V['forestDensity'] = 1.25; V['windows'] = {**V['windows'], 'everyM': 99999, 'at': VIEWS}
     # the map's houses that would stand in the forest or before its views
-    S['places']['none'] = [[*M.spot(s, l), 26] for s in range(11240, 15060, 30) for l in (-95, -55, -18, 18, 55)]
+    S['places']['none'] = [[-22.965323, -43.218364, 9]] + [[*M.spot(s, l), 26] for s in range(11240, 15060, 30) for l in (-95, -55, -18, 18, 55)]
 

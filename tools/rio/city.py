@@ -8,13 +8,14 @@ def apply(S, api):
     M, END, R = api['M'], api['END'], api['R']; street = S['avenue']['streets']; mouth = lambda a, b, sd: any(q['side'] == sd and a - q['hw'] - 1.2 < q['s'] < b + q['hw'] + 1.2 for q in street)
     for k in ('buildingKit', 'homes', 'frontRow', 'buildings', 'farCity'): S.pop(k, None)
     import finish; finish.HOMES_ON.discard('rio')      # (for this run of the script: the city engine draws the map's houses)
+    LOOP = lambda s: 8645 < s < 8795      # (the corner where the ride turns back round one house: a little garden there)
     fill = []
     def houses(a, b, sd, kind, widths, gap, back=.4):      # one after another, none over a street's mouth
         s, k = a, 0
         while s < b:
             w = widths[k % len(widths)]; k += 1; e = s + w + .6
             if e > b: break
-            if not mouth(s, e, sd): fill.append({'fromM': round(s, 1), 'toM': round(e + 6.8, 1), 'side': 'left' if sd < 0 else 'right', 'lat': round(edge(s, sd) + (back(k) if callable(back) else back), 2), 'kind': kind, 'widths': [w, 99]}); s = e + gap(k)
+            if not mouth(s, e, sd) and not (LOOP(s) or LOOP(e)): fill.append({'fromM': round(s, 1), 'toM': round(e + 6.8, 1), 'side': 'left' if sd < 0 else 'right', 'lat': round(edge(s, sd) + (back(k) if callable(back) else back), 2), 'kind': kind, 'widths': [w, 99]}); s = e + gap(k)
             else: s += 3
     houses(6, 1845, 1, 'rj-orla', [24, 19, 30, 22, 27], lambda k: (0, 0, 2.5)[k % 3], 1.2); houses(2565, 5475, 1, 'rj-orla', [26, 20, 32, 23, 18, 28], lambda k: (0, 3, 0, 0, 5)[k % 5], lambda k: (1.2, 4.0, 1.2)[k % 3])
     for sd in (1, -1):

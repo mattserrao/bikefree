@@ -17,4 +17,8 @@ def apply(S, api):
         if abs(s - GATE) > 12: stand(f'rj_heliconia{i % 3}', s + R.uniform(-2, 2), -(e + 1.9 + R.uniform(0, .8)), turn=R.randrange(360)) if i % 2 else stand(f'rj_canteiro{i % 3}', s, -(e + 7.5), turn=R.uniform(-8, 8))
     for i, (s, l, sp) in enumerate([(WALL + 24 + 31 * i + R.uniform(-6, 6), 26 + 17 * (i % 3) + R.uniform(-3, 3), ('sarro0', 'mango0', 'guayacan0', 'guadua0', 'sarro1', 'guamo0')[i % 6]) for i in range(20)]):
         if abs(s - GATE) > 14 and not any(abs(s - q) < 15 and 20 < l < 48 for q in (GATE + 52, GATE - 74, GATE + 96, GATE - 130)): tree(s, l, sp, .85)
+    # the small round garden inside the loop at the corner of Rua Jardim Botânico
+    X, Z = (float(v) for v in (M.at(8700) + M.at(8740) + M.at(8725)) / 3); put = lambda a, dx, dz, **o: T['items'].append({'asset': a, 'atM': 8715, 'side': 'left', 'lat': 9, 'r': .1, 'xz': [round(X + dx, 2), round(Z + dz, 2)], 'yaw': o.pop('yaw', 0), **o})
+    for i, (dx, dz) in enumerate(((-3.2, 0), (1.6, 2.6), (1.4, -2.8), (-1, .4))): put(f'rj_heliconia{i % 3}', dx, dz, foot=False)
+    put('rj_canteiro0', -.5, 4.6, yaw=10); put('rj_canteiro2', .5, -4.8, yaw=-10)
     S['paving'] += [{'fromM': WALL + 6, 'toM': GATE - 9, 'reachM': 42, 'color': '#6f9a48', 'pattern': 'plain', 'cellM': 5, 'side': 'left', 'mesh': False}, {'fromM': GATE + 9, 'toM': WALL_END - 6, 'reachM': 42, 'color': '#6f9a48', 'pattern': 'plain', 'cellM': 5, 'side': 'left', 'mesh': False}]
