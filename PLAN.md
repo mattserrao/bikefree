@@ -4149,7 +4149,7 @@ One damp road surface with about 200 junctions, PPG Place as mirrored glass, the
 - [x] Shared engine: distance to the road line for trees and poles, heights kept for things at sea, homes by their front door, rock, wet roads, own weather on five routes, Uyuni's gold and mirror
 - [ ] Still open: famous sights, repeated faults, the weakest routes (Project doc route-audit-fixes-2026-12-23)
 
-## v1.105.0 — Big Sur: the Pittsburgh treatment (branch `treat-bigsur-test`, PR #346, 24-25 Dec)
+## v1.106.0 — Big Sur: the Pittsburgh treatment (branch `treat-bigsur-test`, PR #346, 24-25 Dec)
 
 An afternoon out along brown cliffs, a sunset and dusk home. Review agent 20/30 before its fixes, self-scored 27/30 after them (from still pictures). The scene, kept by hand until now, is made by `tools/bigsur_scenes.py` and `tools/bigsur/`; distance, climbs and segments are not changed.
 
@@ -4160,6 +4160,16 @@ An afternoon out along brown cliffs, a sunset and dusk home. Review agent 20/30 
 - The Garrapata bridge achievement stands at the real bridge now (km 9.9, was km 7.7).
 - Cost at 15 places on High: worst 262 draws, 2.5 M triangles with shadows; 1.5 MB of new models, zipped.
 - Left: km 1-2.5 the plainest part; no sunset in rain; a real phone, frame rate and motion not checked.
+
+## v1.105.0 — Hetch Hetchy: the Pittsburgh treatment (branch `treat-hetchhetchy-test`, PR #351, 25 Dec)
+
+The day after a storm, both falls in spring flood and larger than life. Review agent 17/30 before its fixes; self-scored 26/30 after them (goal 27); accepted by the owner. Built by `tools/hetchhetchy_scenes.py` and `tools/hetchhetchy/`; the ground comes from the old survey in git, then `ground.py` and `cover.py`.
+
+- Start and finish on the dam: the lap's first point moved 370 m, so every kilometre figure is 0.37 lower. Distance, climbs, the Tunnel Ramp segment and the achievements are the same ground as before.
+- Sights: Tueeulala (km 2.8) and Wapama (km 3.4) with spray over the road and a rainbow, both again over the water from km 24. Km 6-28 pure wilderness: oak meadow, old burn, rapids, cedar woods, coves.
+- Toolbox, off unless asked: `ground.slab` (`js/engine/slab-granite.js`, clean ice-worn granite), `js/engine/sierra-trees.js`, `stepFalls` keys `flood`, `foamM`, `tuck` and `bow.footY`, `stillLake.whole`, `tunnels[].hewn.hood`, `bridges[].joined` for `haunch` rails, `road.seam`, `rideLight.round`.
+- Cost on High: 114 draws and 1.32 M triangles on average without shadows; heaviest place measured 187 draws, 1.78 M with them.
+- Left: km 16-24 in the mountain's own shade; faint dotted cracks in the land near the falls (shared fault); frame rate, motion and a real phone not checked.
 
 ## v1.104.0 — Central Park: the Pittsburgh treatment (branch `treat-centralpark-test`, PR #326, 25 Dec)
 

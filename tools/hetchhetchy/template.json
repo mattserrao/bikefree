@@ -1,0 +1,693 @@
+{
+ "format": "bikefree-scene-1",
+ "style": "stylized",
+ "sound": {
+  "note": "the falls' roar (Tueeulala, Wapama — auto), the reservoir lapping, wind in the pines, ravens",
+  "base": {
+   "woods": 0.5
+  },
+  "sources": [
+   {
+    "kind": "lap",
+    "fromM": 130,
+    "toM": 28130,
+    "step": 150,
+    "r": 240,
+    "gain": 0.45
+   },
+   {
+    "kind": "ravens",
+    "atM": 3430,
+    "r": 1200,
+    "gain": 0.5
+   },
+   {
+    "kind": "ravens",
+    "atM": 13630,
+    "r": 1200,
+    "gain": 0.5
+   }
+  ]
+ },
+ "visitors": {
+  "spots": [
+   {
+    "atM": 60,
+    "side": 1,
+    "lateralM": 5,
+    "radiusM": 18,
+    "count": 8
+   },
+   {
+    "atM": 3430,
+    "side": -1,
+    "lateralM": 8,
+    "radiusM": 25,
+    "count": 6
+   },
+   {
+    "atM": 2873,
+    "side": -1,
+    "lateralM": 8,
+    "radiusM": 15,
+    "count": 3
+   },
+   {
+    "atM": 3420,
+    "side": 1,
+    "lateralM": 7,
+    "radiusM": 12,
+    "count": 5
+   }
+  ],
+  "walking": 0.6
+ },
+ "life": {
+  "kit": "wildlife",
+  "name": "Sierra wildlife",
+  "ravens": 4,
+  "eagles": 1,
+  "deer": [
+   {
+    "atM": 1830,
+    "radiusM": 260,
+    "count": 4,
+    "lateralM": 80
+   },
+   {
+    "atM": 8630,
+    "radiusM": 300,
+    "count": 5,
+    "lateralM": 120
+   },
+   {
+    "atM": 17130,
+    "radiusM": 300,
+    "count": 4,
+    "lateralM": 100
+   }
+  ]
+ },
+ "title": "Hetch Hetchy · Round the Reservoir",
+ "region": "sierra-nevada",
+ "description": "Hetch Hetchy Reservoir in late spring (user, 30 Nov 2026): Hetch Hetchy Road's last stretch, O'Shaughnessy Dam, the north-shore trail past Tueeulala and Wapama Falls in full flow, then an invented shore path round the head of the reservoir and back along the roadless south shore — ridden in laps. Real landform and water (AWS Terrain Tiles), stylized materials and vegetation.",
+ "biome": "alpine",
+ "seed": 1913,
+ "terrain": "real-mountain",
+ "terrainGridFile": "routes/scenes/hetchhetchy-terrain.grid.bin.gz",
+ "terrainBuild": {
+  "lakes": true,
+  "padM": 8000,
+  "coarseM": 40,
+  "fineM": 900,
+  "fineCellM": 10,
+  "minLakeHa": 3,
+  "lakeNames": [
+   [
+    "Hetch Hetchy Reservoir",
+    37.946,
+    -119.737
+   ],
+   [
+    "Lake Eleanor",
+    37.975,
+    -119.88
+   ]
+  ],
+  "lakeLevels": [
+   {
+    "lat": 37.952,
+    "lon": -119.775,
+    "level": 1153.0,
+    "belowM": 4,
+    "aboveM": 0.6,
+    "toLine": [
+     [
+      37.946576,
+      -119.788375
+     ],
+     [
+      37.947503,
+      -119.788007
+     ]
+    ],
+    "toLineM": 75,
+    "toLineAboveM": 6,
+    "gorge": {
+     "floorM": 1070,
+     "halfM": 14,
+     "wall": 1.55,
+     "lengthM": 320
+    },
+    "abutments": {
+     "crestM": 1161.5,
+     "flatM": 28,
+     "slope": 0.7
+    }
+   }
+  ]
+ },
+ "realHorizon": false,
+ "assets": "models/scenery/coastal.json",
+ "extraAssets": [
+  "models/scenery/regional.json",
+  "models/scenery/dams.json"
+ ],
+ "roadAlign": {
+  "curve": true
+ },
+ "trees": {
+  "look": "fine",
+  "trunks": "v2",
+  "nearM": 50,
+  "note": "near grown trees, dappled canopy shade (the maps' look)"
+ },
+ "effects": {
+  "canopyShade": {},
+  "grade": {
+   "saturation": 0.92,
+   "contrast": 0.07,
+   "warm": 0.2,
+   "lift": 0.02,
+   "sun": 1.14,
+   "sky": 0.95
+  },
+  "sky": {
+   "clouds": 0.22,
+   "glow": 0.42,
+   "burst": 1
+  }
+ },
+ "palette": {
+  "grass": "#6f8a4c",
+  "meadow": "#93a05c",
+  "rock": "#a8a397",
+  "cliff": "#958f83",
+  "snow": "#eef2f3",
+  "water": "#2f6f7c",
+  "shallowWater": "#4d8784",
+  "forest": "#3a5133",
+  "canopy": "#2e4430",
+  "sand": "#b7ab8e",
+  "farTint": "#8b979a",
+  "farTintAmount": 0.3,
+  "scree": "#b3ad9f",
+  "cutRock": "#a29d91",
+  "shrub": "#4f6a3d"
+ },
+ "snowLineM": 2900,
+ "treelineM": 2700,
+ "vegetation": {
+  "density": 1.0,
+  "rocks": false
+ },
+ "suite": {
+  "kit": "common",
+  "note": "Sierra mixed conifer and oak round Hetch Hetchy: ponderosa pine (the desert kit's), sugar pine (white pine), incense cedar (hemlock), California black oak (red oak), canyon live oak (Gambel oak)",
+  "clouds": 0.25,
+  "trees": {
+   "fir0": "incense",
+   "fir1": "sugarpine",
+   "pine0": "ponderosa",
+   "pine1": "incense",
+   "broadleaf0": "blackoak",
+   "broadleaf1": "liveoak"
+  },
+  "vergeCards": {
+   "density": 0.75,
+   "outM": 8,
+   "tint": [
+    "#7f9a4e",
+    "#8fa357",
+    "#6f8a45",
+    "#9aa35c"
+   ],
+   "flowers": 0.06
+  }
+ },
+ "timeOfDay": "midday",
+ "lighting": {
+  "windowM": 6000,
+  "baked": "midday",
+  "sun": {
+   "elev": 40,
+   "az": 150
+  },
+  "shade": [
+   1,
+   0.62
+  ],
+  "tune": {
+   "elev": 40,
+   "az": 150,
+   "top": "#3577c6",
+   "horizon": "#d2e0e8",
+   "sun": "#fff0d6",
+   "hemiSky": "#e9eef2",
+   "hemiGround": "#a09c84",
+   "hemiI": 1.6,
+   "sunI": 2.6,
+   "exposure": 1.06
+  }
+ },
+ "post": true,
+ "atmosphere": {
+  "fogNearM": 7000,
+  "fogFarM": 70000,
+  "airDensity": 6e-05,
+  "airFalloff": 0.002,
+  "air": 0.3
+ },
+ "vista": {
+  "rock": {
+   "ribs": 0.9,
+   "ledges": 0.6,
+   "scree": 0.4,
+   "cuts": 0.8
+  },
+  "meadow": {
+   "mottle": 0.6
+  },
+  "forest": {
+   "crowns": 0.8,
+   "boost": 1.4
+  },
+  "haze": {
+   "strength": 0.22,
+   "rangeM": 14000,
+   "falloffM": 900,
+   "blue": 0.3
+  },
+  "ridgeInk": {
+   "strength": 0.3,
+   "thresh": 0.22,
+   "startM": 450
+  },
+  "clouds": {
+   "count": 18,
+   "minM": 6000,
+   "maxM": 15000,
+   "spanM": 1200
+  }
+ },
+ "water": {
+  "lakeReachM": 7000
+ },
+ "road": {
+  "surface": "worn",
+  "centre": 0,
+  "edges": false,
+  "zones": [
+   {
+    "fromM": 28670,
+    "toM": 28950,
+    "surface": "worn",
+    "centre": 0.4,
+    "edges": true,
+    "warm": 0.06,
+    "tone": 1.26
+   },
+   {
+    "fromM": 0,
+    "toM": 160,
+    "surface": "fresh",
+    "centre": 0,
+    "edges": false,
+    "warm": 0.06,
+    "tone": 1.26
+   },
+   {
+    "fromM": 160,
+    "toM": 28550,
+    "surface": "alpine",
+    "pavedM": 0,
+    "centre": 0,
+    "edges": false,
+    "gravel": 1,
+    "runoff": 0,
+    "patches": 0.25,
+    "cracks": 0.3,
+    "warm": 0.06,
+    "tone": 1.26
+   },
+   {
+    "fromM": 285,
+    "toM": 368,
+    "surface": "tunnel",
+    "pavedM": 0,
+    "centre": 0,
+    "edges": false,
+    "gravel": 1,
+    "tone": 1.2,
+    "warm": 0.05
+   },
+   {
+    "fromM": 28550,
+    "toM": 28610,
+    "surface": "worn",
+    "centre": 0,
+    "edges": false,
+    "warm": 0.06,
+    "tone": 1.26
+   }
+  ]
+ },
+ "bridges": [
+  {
+   "fromM": 16,
+   "toM": 124,
+   "name": "O'Shaughnessy Dam",
+   "style": "dam"
+  },
+  {
+   "fromM": 3280,
+   "toM": 3420,
+   "name": "Wapama Falls bridges",
+   "creek": {
+    "name": "Falls Creek",
+    "widthM": 8
+   },
+   "style": "haunch"
+  },
+  {
+   "fromM": 9840,
+   "toM": 10100,
+   "name": "Rancheria Creek bridge",
+   "creek": {
+    "name": "Rancheria Creek",
+    "widthM": 6
+   },
+   "style": "haunch"
+  },
+  {
+   "fromM": 12810,
+   "toM": 13070,
+   "name": "North shore bridge",
+   "style": "haunch"
+  },
+  {
+   "fromM": 16320,
+   "toM": 16610,
+   "name": "Tuolumne River bridge",
+   "creek": {
+    "name": "Tuolumne River",
+    "widthM": 18
+   },
+   "style": "haunch"
+  },
+  {
+   "fromM": 26870,
+   "toM": 27260,
+   "name": "South shore bridge",
+   "style": "haunch"
+  }
+ ],
+ "bridgeColors": {
+  "structure": "#8f8a80",
+  "rail": "#5b5f63"
+ },
+ "dams": {
+  "centred": true,
+  "crestM": {
+   "O'Shaughnessy Dam": 1161.8
+  },
+  "lines": [
+   {
+    "name": "O'Shaughnessy Dam",
+    "pts": [
+     [
+      37.946576,
+      -119.788375
+     ],
+     [
+      37.947503,
+      -119.788007
+     ]
+    ]
+   }
+  ],
+  "crestWidthM": 11,
+  "model": "dam-oshaughnessy",
+  "modelLengthM": 108.2,
+  "extendM": 0
+ },
+ "mountainRoad": {
+  "culverts": {
+   "fromM": 440,
+   "toM": 28610,
+   "minDepthM": 3.5,
+   "maxCount": 40
+  },
+  "tunnels": [
+   {
+    "name": "Hetch Hetchy tunnel",
+    "fromM": 285,
+    "toM": 368,
+    "valleySide": -1
+   }
+  ],
+  "waterfalls": [
+   {
+    "name": "Tueeulala Falls",
+    "lat": 37.96417,
+    "lon": -119.77278,
+    "upM": 20,
+    "downM": 380,
+    "widthM": 28,
+    "wetM": 50,
+    "bold": 1,
+    "liftM": 8
+   },
+   {
+    "name": "Wapama Falls",
+    "lat": 37.9663,
+    "lon": -119.7655,
+    "upM": 160,
+    "downM": 300,
+    "widthM": 55,
+    "wetM": 95,
+    "bold": 1,
+    "liftM": 8
+   }
+  ]
+ },
+ "signs": [
+  {
+   "atM": 28600,
+   "side": "right",
+   "label": "HETCH HETCHY",
+   "subtitle": "O'SHAUGHNESSY DAM AHEAD",
+   "kind": "dec"
+  },
+  {
+   "atM": 420,
+   "side": "left",
+   "label": "WAPAMA FALLS 2.0",
+   "subtitle": "HEAD OF RESERVOIR 9.7",
+   "kind": "dec"
+  }
+ ],
+ "traffic": {
+  "perMinute": 0
+ },
+ "preview": {
+  "positionM": 70,
+  "camera": "chase",
+  "time": "midday"
+ },
+ "verge": {
+  "debris": [
+   {
+    "fromM": 420,
+    "toM": 3630,
+    "density": 0.8
+   },
+   {
+    "fromM": 3630,
+    "toM": 6130,
+    "density": 1.6
+   },
+   {
+    "fromM": 6130,
+    "toM": 9630,
+    "density": 0.4
+   },
+   {
+    "fromM": 9630,
+    "toM": 12630,
+    "density": 1.2
+   },
+   {
+    "fromM": 12630,
+    "toM": 16630,
+    "density": 0.5
+   },
+   {
+    "fromM": 16630,
+    "toM": 19130,
+    "density": 1.4
+   },
+   {
+    "fromM": 19130,
+    "toM": 23630,
+    "density": 0.3
+   },
+   {
+    "fromM": 23630,
+    "toM": 28450,
+    "density": 1.0
+   }
+  ],
+  "reachM": 1300
+ },
+ "rocks": {
+  "kind": "granite",
+  "amount": 1,
+  "sizeM": 13,
+  "veg": 0.4,
+  "crags": 0.8
+ },
+ "grade": {
+  "contact": 0,
+  "bloom": 0.12,
+  "temperature": 0.02,
+  "saturation": 1.0,
+  "highlights": [
+   0.53,
+   0.51,
+   0.48
+  ]
+ },
+ "sky": {
+  "shafts": 1,
+  "flare": 2
+ },
+ "sights": [
+  {
+   "name": "Wapama Falls",
+   "lat": 37.957,
+   "lon": -119.75,
+   "heightM": 400,
+   "wideM": 120,
+   "minDeg": 4
+  },
+  {
+   "name": "Kolana Rock",
+   "lat": 37.94,
+   "lon": -119.74,
+   "heightM": 600,
+   "wideM": 800
+  }
+ ],
+ "scrub": {
+  "kinds": {
+   "garrigue": 3,
+   "sage": 2,
+   "tussock": 2,
+   "bracken": 1
+  },
+  "perHa": 140,
+  "stones": 0.9,
+  "tufts": 0.6,
+  "tuftTint": [
+   0.64,
+   0.74,
+   0.38
+  ],
+  "edge": {
+   "bush": 2,
+   "sapling": 2,
+   "garrigue": 2
+  }
+ },
+ "relief": {
+  "amount": 0.8,
+  "drama": 0.25,
+  "sharpen": 0.9,
+  "gullyM": 440,
+  "depth": 0.2
+ },
+ "treeRows": [
+  {
+   "fromM": 6130,
+   "toM": 8830,
+   "lateralM": 9,
+   "latToM": 70,
+   "everyM": 5,
+   "species": [
+    "pine0",
+    "pine1",
+    "fir0"
+   ],
+   "gap": 0.25
+  },
+  {
+   "fromM": 12930,
+   "toM": 15430,
+   "lateralM": 9,
+   "latToM": 70,
+   "everyM": 6,
+   "species": [
+    "broadleaf0",
+    "broadleaf1",
+    "pine0"
+   ],
+   "gap": 0.25
+  },
+  {
+   "fromM": 23930,
+   "toM": 26730,
+   "lateralM": 9,
+   "latToM": 70,
+   "everyM": 5,
+   "species": [
+    "pine0",
+    "fir0",
+    "fir1"
+   ],
+   "gap": 0.25
+  }
+ ],
+ "packs": [],
+ "glances": [
+  {
+   "name": "Wapama Falls",
+   "fromM": 4670,
+   "toM": 4990,
+   "lat": 37.957,
+   "lon": -119.75,
+   "topM": 400,
+   "maxDeg": 14,
+   "backM": 5,
+   "clearM": 110,
+   "wideDeg": 5,
+   "easeM": 90
+  },
+  {
+   "name": "Kolana Rock",
+   "fromM": 21750,
+   "toM": 22170,
+   "lat": 37.94,
+   "lon": -119.74,
+   "topM": 600,
+   "maxDeg": 14,
+   "backM": 5,
+   "clearM": 110,
+   "wideDeg": 5,
+   "easeM": 90
+  },
+  {
+   "name": "Wapama Falls",
+   "fromM": 24610,
+   "toM": 25030,
+   "lat": 37.957,
+   "lon": -119.75,
+   "topM": 400,
+   "maxDeg": 55,
+   "backM": 5,
+   "clearM": 110,
+   "wideDeg": 5,
+   "easeM": 90
+  }
+ ]
+}
