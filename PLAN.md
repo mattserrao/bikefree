@@ -4149,7 +4149,7 @@ One damp road surface with about 200 junctions, PPG Place as mirrored glass, the
 - [x] Shared engine: distance to the road line for trees and poles, heights kept for things at sea, homes by their front door, rock, wet roads, own weather on five routes, Uyuni's gold and mirror
 - [ ] Still open: famous sights, repeated faults, the weakest routes (Project doc route-audit-fixes-2026-12-23)
 
-## v1.101.0 — Death Road: the Pittsburgh treatment (branch `treat-deathroad-test`, PR #348, 25 Dec)
+## v1.103.0 — Death Road: the Pittsburgh treatment (branch `treat-deathroad-test`, PR #348, 25 Dec)
 
 A one-lane ledge in wet green rock, from hot fruit gardens through thick cloud to a sea of cloud at the top. Review agent 17/30 before its fixes, self-scored 25/30 after them. The route's own parts are in `tools/deathroad/`; line, distance, climbs and segments are not changed.
 
@@ -4158,6 +4158,28 @@ A one-lane ledge in wet green rock, from hot fruit gardens through thick cloud t
 - Toolbox, off unless asked: `ledgeRock`, `ledgeFalls`; in `routes.js` `ground.jungle`; `road.narrow` and `road.soaked`; `ledge` keys `outM`, `even`, `backM`, `soft`, `off`; `cloudSea` keys `puff`, `cool`. `ride_check` now sees `ledgeRock` and `ledgeFalls`.
 - Cost on High: heaviest place measured, with shadows, 251 draws and 2.73 M triangles (km 19.99; limit 2.7 M). About 0.4 MB of new models to download.
 - Left: a straight seam under the bike on the start line, the great wall smooth from afar, km 6-8 much alike; frame rate, motion and a real phone not checked.
+
+## v1.102.0 — Wuling Pass: the Pittsburgh treatment (branch `treat-wuling-test`, PR #350, 25 Dec)
+
+Taiwan's highest road in late gold light, from a mossy forest out on to bare ridges and up to the summit stone over a sea of cloud. Review agent 18/30 before its fixes, self-scored 26/30 after them. The route's own parts are in `tools/wuling/`; the ride itself is not changed.
+
+- The old tunnel is ridden through (km 3.82-3.93), with a stone front and mossy walls; Dayuling has a gate, shops, stalls, lanterns and a temple. No European houses left.
+- Woods in turn: moss-hung oaks, slim firs, old hemlocks; three small waterfalls, a farmer's cable lift, a tea house, pheasants. Stone walls stand in place of the wavy rock.
+- Bare ridge from km 7 with knee-high bamboo, a hillside of pink rhododendrons (km 11.45-12.25), a station and a lodge in Taiwan's own style, a summit terrace whose finish view looks west over the cloud.
+- Toolbox, off unless asked: `js/engine/formosa.js` (Taiwan's mountain trees, bamboo, rhododendrons), `raceDay.floors` (crowds on placed slabs), `tunnels[].hewn.hillM` (where the hill stands over a tunnel).
+- Cost at ten places on High, with shadows, measured just before the last small changes: about 147 draws and 1.86 M triangles on average (limit 1.75 M), worst 225 draws and 2.56 M.
+- Left: km 9.9-11.1 is the plainest stretch; `ride_check` says 2.95 km without change (limit 2.5; it can't tell kinds of trees apart); crowds stand in even rows; frame rate, motion and a real phone not checked.
+
+## v1.101.0 — Kotor: the Pittsburgh treatment (branch `treat-kotor-test`, PR #347, 24 Dec)
+
+Out of a walled town by its gate at first light, and up over a bay that opens four times. Review agent 16/30 before its fixes, self-scored 22/30 after them. The route's own parts are in `tools/kotor/`; the ride itself is not changed.
+
+- A stone lane inside the walls and a gate (km 0-0.42); views with a camera turn at km 1.3, 5.4, 10.0 and 15.0; Lovcen raised behind the finish. Town, walls and fort are larger than life.
+- Lantern boats and fireworks over the bay (km 1.3), a white ship that sails out during the climb, mist that clears.
+- Beside the once empty bends: a fort, a keeper's house, a spring, goats, beehives, a quarry, a lime kiln, an old bus, a cheese cave, a painter, a donkey with hams. Longest stretch without anything of size 5,950 to 1,000 m.
+- Toolbox, off unless asked: `rideBoats`, `boatNight` (`effects/ride-boats.js`, `effects/boat-night.js`), `oldTown.lit` in the scene schema, `oldTown.without`.
+- Cost over the same 26 pictures: 144 to 148 draws, 1.39 to 1.64 M triangles; worst measured with shadows 269 draws (km 5.2) and 2.21 M (km 20.9).
+- Left: km 5-7.6 is shaded and plain; the ship is small from high up; ribbed rock above km 11; about 100 m of empty paving; phones show daylight, not dawn; frame rate, motion and a real phone not checked.
 
 ## v1.100.0 — Going-to-the-Sun Road: the Pittsburgh treatment (branch `treat-goingtothesun-test`, PR #354, 25 Dec)
 
