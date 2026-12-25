@@ -15,3 +15,8 @@ test('the sailing boats go round their course without a jump', () => {
 test('only routes that ask have them', () => {
   for (const f of readdirSync(new URL('../routes/scenes/', import.meta.url)).filter((f) => f.endsWith('.json') && f !== 'skaneateles.json')) { const t = readFileSync(new URL(`../routes/scenes/${f}`, import.meta.url), 'utf8'); if (!t.includes('bikefree-scene-1')) continue; const S = JSON.parse(t); assert.ok(!S.lakeFleet && !S.shoreFires, f); if (!S.cityBlocks) assert.ok(!S.avenue && !S.fireworks, f); }
 });
+test('a thing in the road kit may keep its first height; those that turn and those that lean are asked for by the scene', async () => {
+  const { planRoadKit } = await import('../js/world/toolbox/roadside/road-kit.js'), at = { frameAt: () => ({ x: 0, z: 0, fx: 0, fz: -1 }), heightAt: () => 5, toLocal: () => ({ x: 0, z: 0 }) };
+  const [a, b] = planRoadKit([{ asset: 'x', atM: 1, side: 'right', lat: 9, held: true }, { asset: 'x', atM: 1, side: 'right', lat: 9 }], at); assert.equal(a.held, true); assert.equal(b.held, undefined); assert.equal(a.y, 5);
+  const { readFileSync } = await import('node:fs'), S = JSON.parse(readFileSync(new URL('../routes/scenes/skaneateles.json', import.meta.url))).roadKit; assert.deepEqual(S.items.filter((q) => q.spin).map((q) => q.asset).sort(), ['carouselhorses', 'ferriswheel']); assert.equal(S.lie.stonewall, 5);
+});
