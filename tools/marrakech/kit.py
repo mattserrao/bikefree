@@ -67,8 +67,9 @@ def pavilion(far):      # two floors of rose plaster, three arches and a balcony
     for a, b in (((-7.9, -6.4), (7.9, -6.4)), ((7.9, -6.4), (7.9, 6.4)), ((7.9, 6.4), (-7.9, 6.4)), ((-7.9, 6.4), (-7.9, -6.4))): m.quad((a[0], 10.2, a[1]), (b[0], 10.2, b[1]), (np.sign(b[0]) * .5, 15.4, 0), (np.sign(a[0]) * .5, 15.4, 0), T, .06, .35, both=True)
     if not far: [m.rod((-7.9 + .6 * i, 10.26, q * 6.4), ((-7.9 + .6 * i) * .063, 15.4, 0), .07, .05, 3, tint(T, .8)) for i in range(27) for q in (-1, 1)]
     m.rod((0, 15.2, 0), (0, 17.4, 0), .08, .05, 5, BRASS); [m.ball(0, y, 0, r, '#ffd36a', 8, .4, .8) for y, r in ((15.9, .36), (16.6, .26), (17.2, .16))]; return m
-@thing('mk_rim', 420, 0)
-def rim(far): m = M(3); m.box(0, -1.6, 0, 6.05, 1.9, .9, '#c99a78'); m.box(0, .3, 0, 6.05, .14, 1.1, '#e0bd9c'); return m
+@thing('mk_rim', 620, 0)
+def rim(far):      # a quay of tiles fourteen metres deep; the water is on the −z side
+    m = M(3); m.box(0, -2.4, 7, 6.04, 2.4, 14, '#c9967a'); m.box(0, 0, .35, 6.04, .22, .9, '#ecd3b4'); m.box(0, -.02, 13.8, 6.04, .16, .5, '#ecd3b4'); [m.box(0, .0, z, 6.04, .025, .28, '#2f8a7a') for z in (1.6, 5.4)]; far or [m.box(-2 + 2 * i, 0, 3.5, 1.0, .03, 1.0, ('#2f8a7a', '#e8d8bc', '#2f6a9a')[i], yaw=45) for i in range(3)]; return m
 
 
 # ---------------------------------------------------------------------------------------------------------------- light
@@ -147,7 +148,14 @@ def basketsell(far):
 def olives(far):
     m = M(29); [m.box(0, 0, .55 - .5 * j, 3.2, .85 - .3 * j, .5, '#2f6a4a') for j in range(2)]
     for j in range(2): [heap(m, -1.3 + .52 * i, .86 - .3 * j, .55 - .5 * j, .24, ('#7a8a3a', '#3a2a3a', '#b5482a', '#c8a040', '#5a6a2a', '#e0b03a')[(i + j * 2) % 6], far, 16, .045) for i in range(6)]
-    [m.rod((q * 1.6, 0, .8), (q * 1.6, 2.5, .8), .035, .035, 4, WOOD) for q in (-1, 1)]; m.quad((-1.8, 2.3, -.8), (1.8, 2.3, -.8), (1.8, 2.6, 1.0), (-1.8, 2.6, 1.0), '#c8502e', .1, both=True); m.ball(0, 2.1, 0, .1, '#fff0c8', 6, 1); robe(m, .3, 1.2, 180, far, 1, arms='fwd'); return m
+    [m.rod((q * 1.6, 0, .8), (q * 1.6, 3.0, .8), .035, .035, 4, WOOD) for q in (-1, 1)]; m.quad((-1.8, 2.3, -.8), (1.8, 2.3, -.8), (1.8, 3.1, 1.0), (-1.8, 3.1, 1.0), '#c8502e', .1, both=True); [m.quad((-1.8 + .4 * i, 2.06, -.82), (-1.4 + .4 * i, 2.06, -.82), (-1.4 + .4 * i, 2.31, -.8), (-1.8 + .4 * i, 2.31, -.8), (CREAM, '#c8502e')[i % 2], .1, both=True) for i in range(9)]; m.ball(0, 2.1, 0, .1, '#fff0c8', 6, 1); robe(m, .3, 1.2, 180, far, 1, arms='fwd'); return m
+@thing('mk_vine', 330, 0)
+def vine(far):      # bougainvillea spilling over a garden wall, five metres of it (the wall's face at z = 0, its top at 4.4 m)
+    m = M(61); C = ('#c8246a', '#d8387e', '#b01e5a', '#e0559a', '#c8246a', '#3f7a3a')
+    for i in range(150 if not far else 46):
+        x = m.R.uniform(-2.7, 2.7); drop = (1 - abs(x) / 2.9) ** .6 * (2.2 + .9 * math.sin(x * 2.3)); y = 4.75 - drop * m.R.random() ** 1.15; r = (.26 if not far else .46) * m.R.uniform(.8, 1.25); a = m.R.uniform(0, 6.28); z = -.10 - .22 * m.R.random() * min(1, (4.9 - y))
+        p = [(x + r * math.cos(a + t), y + r * .8 * math.sin(a + t), z + (.10 if k % 2 else -.06)) for k, t in enumerate((0, 1.7, 3.2, 4.8))]; m.quad(*p, tint(C[i % 6], m.R.uniform(.85, 1.15)), .04, both=True)
+    return m
 @thing('mk_mint', 200, 0)
 def mint(far): m = M(30); m.box(0, .35, 0, 2.0, .3, 1.1, WOOD); [m.lathe(q * .8, .32, 0, [(.01, 0), (.32, 0), (.32, .06), (.01, .06)], 10 if not far else 6, DARK, axis=(1, 0, 0)) for q in (-1, 1)]; [leaves(m, -.7 + .47 * (i % 4), .66, -.28 + .5 * (i // 4), .28, ('#4f8a3a', '#5f9a42')[i % 2], far, 5, sy=.7) for i in range(8)]; robe(m, 1.5, .2, 90, far, 4); return m
 @thing('mk_band', 240, .6, [8, '#ffb060', .8, 1.0])
@@ -199,12 +207,12 @@ def wallrugs(far):      # six metres of great carpets over a wall's edge
         x, h = -2.0 + 2.0 * i, 4.6 - .5 * (i % 2); m.box(x, 6.2 - h, 0, 1.8, h, .06, a); m.box(x, 6.2 - h - .15, 0, 1.8, .15, .03, CREAM)
         if not far: [m.box(x, 6.2 - h * t, -.04, 1.5, .16, .02, b) for t in (.1, .2, .82, .92)]; [m.quad((x, 6.2 - h * t - .5, -.045), (x + .55, 6.2 - h * t, -.045), (x, 6.2 - h * t + .5, -.045), (x - .55, 6.2 - h * t, -.045), c, both=True) or m.quad((x, 6.2 - h * t - .26, -.055), (x + .28, 6.2 - h * t, -.055), (x, 6.2 - h * t + .26, -.055), (x - .28, 6.2 - h * t, -.055), b, both=True) for t in (.38, .64)]
     return m
-def vats(k):      # (they rise in steps away from the road, so that the colours show)
+def vats(k):      # (low, so that the colours show from a saddle)
     def f(far):      # the tanners' vats: a honeycomb of clay rims brim-full of colour, a man at work in one
-        m = M(45 + k); C = (('#e8b01e', '#f0c840', '#d8902a'), ('#b8301e', '#d8502a', '#8a1e1a'), ('#1f4f9a', '#e8e0d0', '#2f7a6a'))[k]; [m.box(0, 0, -2.7 + 1.75 * j + (.1 if j == 3 else 0), 9.6, .55 + .42 * j, 1.76 + (.2 if j == 3 else 0), '#c08a6a') for j in range(4)]
+        m = M(45 + k); C = (('#e8b01e', '#f0c840', '#d8902a'), ('#b8301e', '#d8502a', '#8a1e1a'), ('#1f4f9a', '#e8e0d0', '#2f7a6a'))[k]; [m.box(0, 0, -2.7 + 1.75 * j + (.1 if j == 3 else 0), 9.6, .28 + .10 * j, 1.76 + (.2 if j == 3 else 0), '#c79678') for j in range(4)]; not far and [m.box(-4.2 + 1.2 * i, .04, -3.6, .5 + .3 * (i % 2), .22, .03, C[i % 3]) for i in range(8)]
         for j in range(4):
-            for i in range(5 - j % 2): x, z = -3.7 + 1.85 * i + .92 * (j % 2), -2.7 + 1.75 * j; y = .55 + .42 * j; m.lathe(x, y - .02, z, [(.90, 0), (.90, .16), (.80, .17), (.79, .1)], 14 if not far else 7, '#c79a7e'); m.lathe(x, y + .10, z, [(.80, 0), (.01, .02)], 14 if not far else 7, C[(i * 2 + j) % 3], .10, .55)
-        person(m, .1, -.9, 200, '#8a4a2a', '#3a3a40', far, y=.97, skin=1, arms='fwd'); k != 1 and person(m, -2.8, 2.55, 30, WHITE, '#5a4a3a', far, y=1.81, skin=0, arms='fwd'); return m
+            for i in range(5 - j % 2): x, z = -3.7 + 1.85 * i + .92 * (j % 2), -2.7 + 1.75 * j; y = .28 + .10 * j; m.lathe(x, y - .02, z, [(.90, 0), (.90, .16), (.80, .17), (.79, .1)], 14 if not far else 7, '#c79a7e'); m.lathe(x, y + .13, z, [(.80, 0), (.01, .02)], 14 if not far else 7, C[(i * 2 + j) % 3], .22, .35)
+        person(m, .1, -.9, 200, '#8a4a2a', '#3a3a40', far, y=.38, skin=1, arms='fwd'); k != 1 and person(m, -2.8, 2.55, 30, WHITE, '#5a4a3a', far, y=.58, skin=0, arms='fwd'); return m
     return f
 for k in range(3): thing(f'mk_vats{k}', 330, 0)(vats(k))
 @thing('mk_hides', 300, 0)

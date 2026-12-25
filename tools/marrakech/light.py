@@ -20,9 +20,15 @@ def apply(S, api):
     for m in np.arange(10094, 10340, 14): spot(m, 1, 31, 15, .6, '#ffcb92')
     for m in np.arange(350, 760, 12): spot(m, 1, 13, 9, .45, '#ffc98a')
     for m in np.arange(3600, 4150, 16): spot(m, 1, 30, 13, .4)
+    for m in np.arange(4972, 5126, 15): spot(m, -1, 15, 12, .5, '#ffc98a'); spot(m, -1, 25, 12, .4, '#ffc98a')
+    for m in np.arange(8530, 8614, 14): [spot(m, s_, 12, 10, .45, '#ffc48a') for s_ in (-1, 1)]
+    for m in np.arange(5192, 5342, 18): spot(m, -1, 14, 11, .4, '#ffcf98')
+    for m in np.arange(5394, 5490, 18): spot(m, -1, 24, 16, .35, '#ffe0b0')
+    for m in np.arange(9452, 9536, 15): spot(m, -1, 14, 13, .5, '#ffc48a'); spot(m, -1, 30, 14, .35, '#ffc48a')
+    for m in np.arange(9696, 9910, 14): spot(m, -1, 6.6, 9, .55, '#ffc48a')
     for g in (NKO, DOU, KHE, DEB, AYL, HMA, *ROY, AGN): [spot(g + d, sd, 6.4, 13, .8, '#ffb878') for sd in (-1, 1) for d in (-6, 6)]
     # smoke over the kitchens and the kilns
-    S['fanSmoke'] = [{'atM': round(float(f[0]) % END, 1), 'right': round(float(f[1]), 1), 'color': '#3f3933', 'highM': 11, 'wideM': 6, 'puffs': 16} for p, f in api['smoke'][:16]] + [{'atM': m, 'right': l, 'color': '#6a6058', 'highM': 12, 'wideM': 5, 'puffs': 18} for m, l in ((3716, 19.5), (3930, 19.5), (4128, 19.5))]
+    S['fanSmoke'] = [{'atM': round(float(f[0]) % END, 1), 'right': round(float(f[1]), 1), 'color': '#5f574f', 'highM': 12, 'wideM': 4.6, 'puffs': 32} for p, f in api['smoke'][:16]] + [{'atM': m, 'right': l, 'color': '#6a6058', 'highM': 12, 'wideM': 4.4, 'puffs': 32} for m, l in ((3716, 19.5), (3930, 19.5), (4128, 19.5))]
     # swifts out of the walls into the last light
     e = lambda m, l, h: [*M.spot(m, l), round(float(M.y(m)) + h, 1)]
     S['eveningFlight'] = {'fromM': 7560, 'toM': 8500, 'path': [e(7700, -60, 14), e(7900, 30, 26), e(8150, -20, 34), e(8380, 24, 26), e(8480, 90, 40), e(8480, 300, 80)], 'count': 230, 'wingM': .55, 'mps': 11, 'spreadM': [26, 11], 'beat': 6, 'color': '#1a1416'}

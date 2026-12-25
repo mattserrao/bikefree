@@ -61,25 +61,36 @@ def apply(S, api):
     # ---- km 6.55-7.64: olive groves on red earth, each tree in its ring of soil; a window on the pool
     from .ground import POOL, pool
     c, u, v, wy = pool(); a0, w0 = POOL['long'] / 2, POOL['wide'] / 2
-    def off_pool(m, l, pad=9.): p = np.array(M.off(m, l)) - c; return abs(p @ u) > a0 + pad + (28 if p @ u > 0 else 0) or abs(p @ v) > w0 + pad
-    eye = np.array(M.at(POOL['m'])); lane = lambda m, l: (lambda p: not (-30 < p @ u < 40 and abs(p @ v) < 44))(np.array(M.off(m, l)) - eye)
+    def off_pool(m, l, pad=9.): p = np.array(M.off(m, l)) - c; return abs(p @ u) > a0 + 6 + pad + (26 if p @ u > 0 else 0) or abs(p @ v) > w0 + 6 + pad
+    eye = np.array(M.at(POOL['m'])); lane = lambda m, l: (lambda p: not (-30 < p @ u < 40 and -130 < p @ v < 80))(np.array(M.off(m, l)) - eye)
     for sd in (-1, 1): grove(6562, 7560, 10.5, 58, sd, OLIVE, 1.25, 11.5, bank=True, keep=lambda m, l: off_pool(m, l) and (l > 0 or lane(m, l)) and not (l > 0 and 7178 < m < 7262 and l < 34) and not (l < 0 and 7300 < m < 7350 and l > -26) and not 7520 < m)
     avenue(6570, 7600, 7.9, PALM, 41, 1.15, jig=2)
-    for q in np.arange(-a0 - 1, a0 + 2, 11.0):      # cypresses and palms by turns down both sides of the water
-        for s_ in (-1, 1): put.treeat(c + u * q + v * s_ * (w0 + 7.5), CYP[int(q / 11) % 2] if int(q / 11) % 2 else PALM[0], .95, .8)
-    # between the road and the water: a garden in terraces, roses and low hedges, an aisle of tiles down to the pool
+    for q in np.arange(-a0 + 6, a0 + 2, 11.0):      # cypresses and palms by turns down both ends of the water
+        for s_ in (-1, 1): put.treeat(c + u * q + v * s_ * (w0 + 16.5), CYP[int(q / 11) % 2] if int(q / 11) % 2 else PALM[0], .95, .8)
+    # between the road and the quay: roses, low hedges
     for m in np.arange(6702, 6880, 6.2):
-        for j, l in enumerate((9.4, 13.4, 17.4, 21.4)):
+        for j, l in enumerate((8.8, 12.0)):
             p = np.array(M.off(m, -l)); w_ = (p - c) @ v
-            if off_pool(m, -l, 2.5) and abs(w_) > 2.4: put(('mk_roses', 'mk_hedge', 'mk_agave', 'mk_hedge')[(int(m / 6.2) + j) % 4] if j % 2 == 0 else ('mk_hedge', 'mk_roses')[int(m / 6.2) % 2], m, -l, 2.0)
-    for m in (6700, 6890): put('mk_basin', m, -15, 3.8)
-    for q in np.arange(-a0 + 3, a0, 6.0): [put.at('mk_rim', c + u * q + v * s_ * w0, math.degrees(math.atan2(v[0], v[1])), 0, wy + .28) for s_ in (-1, 1)]
-    for q in np.arange(-w0 + 2.6, w0, 6.0): [put.at('mk_rim', c + v * q + u * s_ * a0, math.degrees(math.atan2(u[0], u[1])), 0, wy + .28) for s_ in (-1, 1)]
-    put.at('mk_pavilion', c + u * (a0 + 11.5), math.degrees(math.atan2(u[0], u[1])), 13, wy + .75, scale=1.35)
-    for s_ in (-1, 1): [put.at('mk_lamp', c + u * q + v * s_ * (w0 + 3.2), 0, .5) for q in np.arange(-a0, a0 + 1, 25)]
+            if off_pool(m, -l, 9.5) and abs(w_) > 2.4: put(('mk_roses', 'mk_hedge', 'mk_agave', 'mk_hedge')[(int(m / 6.2) + j) % 4] if j % 2 == 0 else ('mk_hedge', 'mk_roses')[int(m / 6.2) % 2], m, -l, 2.0)
+    for m in np.arange(6590, 6712, 5.2): put(('mk_roses', 'mk_hedge', 'mk_agave')[int(m / 5.2) % 3], m, -9.4, 2.0); put(('mk_hedge', 'mk_roses')[int(m / 5.2) % 2], m, -13.6, 2.0)
+    for s_ in (-1, 1): put.at('mk_basin', c - u * (a0 + 8.5) + v * s_ * 42, 0, 3.8, wy + .62)
+    for q in np.arange(-66, 67, 12): put.at('mk_tub', c - u * (a0 + 11.5) + v * q, 0, .6, wy + .62); q % 24 and put.at('mk_bench', c - u * (a0 + 10.6) + v * (q + 6), math.degrees(math.atan2(-u[0], -u[1])), 1.2, wy + .62)
+    for q in np.arange(-a0 + 3, a0, 6.0): [put.at('mk_rim', c + u * q + v * s_ * w0, math.degrees(math.atan2(v[0] * s_, v[1] * s_)), 0, wy + .6) for s_ in (-1, 1)]
+    for q in np.arange(-w0 - 12, w0 + 13, 6.0): [put.at('mk_rim', c + v * q + u * s_ * a0, math.degrees(math.atan2(u[0] * s_, u[1] * s_)), 0, wy + .6) for s_ in (-1, 1)]
+    put.at('mk_pavilion', c + u * (a0 + 13) + v * 40, math.degrees(math.atan2(u[0], u[1])), 13, wy + .75, scale=1.5)
+    for s_ in (-1, 1): [put.at('mk_lamp', c + u * q + v * s_ * (w0 + 3.2), 0, .5, wy + .62) for q in np.arange(-a0, a0 + 1, 23)]; [put.at('mk_lamp', c + v * q + u * s_ * (a0 + 3.2), 0, .5, wy + .62) for q in np.arange(-w0 + 15, w0, 24)]
+    # ---- km 7.45-7.7: the fields before Bab Ahmar, palms black against the sun; km 6.4-6.56 kitchen gardens, green rows on red earth
+    for sd in (-1, 1): grove(7566 if sd > 0 else 7540, 7706, 12, 70, sd, PALM, 1.25, 15, 1.7, keep=lambda m, l: not (l < 0 and m < 7600 and l > -26) and not (l > 0 and 7618 < m < 7668 and l < 34))
+    for m in np.arange(7566, 7700, 7.4): put('mk_agave', m, 9.2, 1.7); put('mk_cactus1', m + 3, -9.4, 1.7)
+    for j, l in enumerate(np.arange(11.5, 44, 3.6)):
+        for m in np.arange(6412, 6556, 4.4): put('mk_hedge' if j % 3 else 'mk_agave', m, -l, 1.6)
+    for m in np.arange(6420, 6560, 24): T(m, -9.3, ORANGE[int(m) % 2], 1.0); T(m + 9, -48, PALM[0], 1.15)
+    for sd in (-1, 1): [put('mk_rill', m, sd * 11.8, 3.0, rot=0) for a, b in ((2300, 2440), (2732, 2800), (2920, 3000)) for m in np.arange(a, b, 6.1)]
+    avenue(9452, 9532, 11.5, PALM, 14, 1.15, (-1,))
     # ---- km 7.7-8.4: palms by the royal walls, black against the sun
     avenue(7745, 8386, 11.4, PALM, 24, 1.3)
     for m in np.arange(7750, 8380, 8.2):
         if any(abs(m - g) < 9 for g in ROY): continue
         for sd in (-1, 1): k = int(m / 8.2) % 3; put(('mk_hedge', 'mk_roses', 'mk_hedge')[k], m, sd * 9.2, (2.0, 2.9, 2.0)[k])
-    grove(8522, 8618, 12, 40, 1, (*PALM, *ORANGE), 1.0, 10, 1.8); grove(8522, 8618, 12, 40, -1, (*PALM, *ORANGE), 1.0, 10, 1.8)
+    avenue(8528, 8614, 9.6, ORANGE, 9.5, 1.05)
+    for m in (8548, 8592): [put('mk_basin', m, sd * 10.6, 2.8, force=False) for sd in (-1, 1)]

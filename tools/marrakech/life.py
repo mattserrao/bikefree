@@ -36,11 +36,11 @@ def apply(S, api):
     for i, m in enumerate((3622, 3716, 3822, 3930, 4040, 4128)): put('mk_kiln', m, 17.5 + 2 * (i % 2), 3.4)
     put.line([('mk_pots', 4.2), ('mk_potstack', 1.2), ('mk_pots', 4.2), ('mk_potstack', 1.2), ('mk_tagines', 2.0)], 3576, 4160, 10.2, 9.2, R); put.line([('mk_pots', 4.2), ('mk_kar', 2.4), ('mk_potstack', 1.2), ('mk_pots', 4.2)], 3580, 4160, 24, 11, R)
     # ---- Bab Debbagh: the tanners' vats, yellow, red and blue; skins on poles
-    for j, l in enumerate((16.6, 25.4)):
+    for j, l in enumerate((13.0, 21.4)):
         for i, m in enumerate(np.arange(4978, 5118, 10.2)): put(f'mk_vats{(i + j) % 3}', m, -l, 4.4)
-    for m in np.arange(4972, 5124, 7.4): put('mk_hides', m, -31.5, 3.0)
+    for m in np.arange(4972, 5124, 7.4): put('mk_hides', m, -29.5, 3.0)
     for m in (4972, 4980, 5054, 5062, 5070, 5078, 5086, 5094, 5102, 5110, 5118): put('mk_hides', m, 12.2, 3.0)
-    put.line([('mk_basketsell', 2.2), ('mk_doors', 3.3), ('mk_rugs', 3.0), ('mk_moped', .8)], 4966, 5126, -10.8, 8.4, R)
+    put.line([('mk_basketsell', 2.2), ('mk_doors', 3.3), ('mk_rugs', 3.0), ('mk_moped', .8)], 4966, 5126, 16.4, 8.4, R)
     # ---- under the ramparts: dyed wool on its lines, a football pitch between two goals
     for m in np.arange(5188, 5342, 11.0): put('mk_wool', m, -14.5, 5.0); put('mk_wool', m + 5, -22.5, 5.0)
     put('mk_goal', 5402, -26, 1.8, face='along', rot=180); put('mk_goal', 5478, -26, 1.8, face='along')
@@ -48,16 +48,27 @@ def apply(S, api):
     # ---- Bab Aylan: great carpets hung over the wall
     for a, b in ((5640, 5688), (5794, 5852)):
         for m in np.arange(a, b, 6.4): put('mk_wallrugs', m, 16.55, 0, force=True, up=.5)
-    put.line([('mk_rugs', 3.0), ('mk_lampsell', 2.6), ('mk_rugs', 3.0), ('mk_brass', 2.0)], 5694, 5800, 10.6, 8.2); put.line([('mk_rugs', 3.0), ('mk_juice', 2.2), ('mk_basketsell', 2.2)], 5694, 5800, -10.6, 8.2)
+    put.line([('mk_rugs', 3.0), ('mk_lampsell', 2.6), ('mk_rugs', 3.0), ('mk_brass', 2.0)], 5694, 5800, 10.6, 8.2); put.line([('mk_rugs', 3.0), ('mk_juice', 2.2), ('mk_basketsell', 2.2)], 5694, 5800, -10.6, 8.2); put.line([('mk_doors', 3.3), ('mk_rugs', 3.0), ('mk_tagines', 2.0), ('mk_basketsell', 2.2), ('mk_kar', 2.4)], 5694, 5800, 17.4, 7.4, R)
     put('mk_mosque', 6486, 52, 12)
     # ---- the olive groves: a camp of white tents by the road, tea, camels
     for m, l in ((7192, 19), (7206, 25), (7220, 20)): put('mk_tent', m, l, 5.2)
     put('mk_torch', 7200, 10.6, .5); put('mk_torch', 7214, 10.6, .5); P.append({'atM': 7206, 'side': 'right', 'lat': [10, 14], 'alongM': 12, 'count': 9, 'pose': 'talk', 'face': 'around'}); put('mk_tent', 7324, -17, 5.2)
     # ---- Bab Ahmar and the royal gates: flags, fires, nothing for sale
     for g in (HMA, *ROY): [put('mk_torch', g + d, sd * (kerb(g, sd) + 1.4), .5) for sd in (-1, 1) for d in (-6, 6)]; [put('mk_flag', g + d, sd * 9.6, .4) for sd in (-1, 1) for d in (-9, 9)]
+    put.line([('mk_mint', 1.6), ('mk_bench', 1.2), ('mk_olives', 2.0), ('mk_potstack', 1.2), ('mk_bench', 1.2)], 8528, 8614, 11.6, 7.0, R); put.line([('mk_basketsell', 2.2), ('mk_bench', 1.2), ('mk_lampsell', 2.6), ('mk_bench', 1.2)], 8528, 8614, -11.6, 7.4, R)
+    # ---- each wall its own company: calèches and orange sellers in the west, olive men and donkeys in the north, kites in the south
+    put.line([('mk_oranges', 2.0), ('mk_caleche', 2.6), ('mk_flowers', 2.2), ('mk_bench', 1.2)], 930, 1525, 8.2, 36, R); put.line([('mk_olives', 2.0), ('mk_bench', 1.2), ('mk_cart', 2.6), ('mk_water', 1.0)], 4190, 4945, 8.0, 42, R)
+    S['kites'] = [{'atM': m, 'side': 'left', 'lat': l, 'upM': h, 'awayM': 16, 'toDeg': 40 + 9 * i, 'sizeM': 2.0} for i, (m, l, h) in enumerate(((5930, 20, 15), (5975, 30, 20), (6020, 16, 13), (6080, 28, 22), (6130, 18, 15), (6190, 30, 21), (6250, 18, 14), (6320, 28, 19)))]
+    P += [{'atM': m, 'side': 'left', 'lat': [9.6, 12], 'alongM': 14, 'count': 6, 'pose': 'cheer', 'face': 'around', 'kids': .8} for m in (5950, 6105, 6240)]
+    # ---- before Bab Agnaou, on the left: a lamp seller, a kitchen, calèches waiting
+    for i, m in enumerate(np.arange(9456, 9534, 9.6)): put(('mk_lampsell', 'mk_caleche', 'mk_food1', 'mk_rugs')[i % 4], m, -15.5, (2.6, 2.6, 3.6, 3.0)[i % 4])
+    H.append({'atM': 7642, 'side': 'right', 'lat': 20, 'kind': 'dromedarySaddle', 'count': 6, 'spreadM': 9})
+    for a, b, l in ((4186, 4946, 12.86), (7770, 8096, 14.86), (8124, 8276, 14.86), (8304, 8444, 14.86)):
+        for i, m in enumerate(np.arange(a, b, 31)): put('mk_vine', m + R.uniform(-7, 7), -l, 0, force=True, up=-.3 - .3 * (i % 2))
+    for m in np.arange(9698, 9908, 7.0): put('mk_wallrugs', m, -7.86, 0, force=True, up=-1.7)
     # ---- the lanes: lanterns across, wares at the doors
     for a, b in ((8478, 8518), (8626, 8868), (9322, 9436), (9566, 9688), (9920, 10062)):
-        for i, m in enumerate(np.arange(a + 6, b, 23)): put('mk_string' if i % 5 != 3 else 'mk_pennants', m, .01, 0, force=True, face='along', y=round(float(M.y(m)), 2))
+        for i, m in enumerate(np.arange(a + 6, b, 23)): put('mk_string' if i % 5 != 3 else 'mk_pennants', m, .01, 0, force=True, face='along', y=round(float(M.y(m)) + .7, 2))
         put.line([('mk_tub', .6), ('mk_moped', .6), ('mk_potstack', .7), ('mk_tub', .6), ('mk_bluepots', .7)], a, b, 5.35, 13, R); put.line([('mk_moped', .6), ('mk_tub', .6), ('mk_bluepots', .7), ('mk_potstack', .7)], a + 5, b, -5.35, 13, R)
     for m in np.arange(9700, 9908, 26): put('mk_string', m, .01, 0, force=True, face='along', y=round(float(M.y(m)) - .6, 2)) if False else put('mk_tub', m, -7.0, .6)
     # ---- the open court in the middle of the market: spices, a storyteller, a cat
@@ -74,8 +85,8 @@ def apply(S, api):
     S['streetPeople'].update(smooth=1, look=look, kerbM=.4, zones=[{'fromM': a, 'toM': b, 'per100': n, 'walk': [.5, max(1.2, edge((a + b) / 2, sd or 1) - kerb((a + b) / 2, sd or 1) - .5)], **({'side': name[sd]} if sd else {})} for a, b, sd, n, _ in Z]); S['company'] = 5
     # ---- the race's people: at each gate in a way of its own
     RD = S['raceDay']; q0 = {k: v for k, v in RD['crowd'][0].items() if k in ('cheer',)}; RD['noCrowd'] = []; RD['bankM'] = 2; C = []
-    for a, b, n, r, w, o in ((0, 176, 1.3, 3, 'Jemaa el-Fna', {}), (NKO - 52, NKO - 8, .8, 1, 'Bab Nkob', {'barrier': False}), (1546, 1702, 1.0, 2, 'Bab Doukkala', {}), (KHE - 44, KHE + 12, .5, 1, 'Bab el Khemis', {'barrier': False}), (DEB - 48, DEB + 64, .9, 2, 'Bab Debbagh', {'sides': 'right'}), (AYL - 46, AYL + 52, .9, 1, 'Bab Aylan', {'barrier': False}),
-                              (HMA - 44, HMA - 6, .7, 1, 'Bab Ahmar', {'barrier': False}), (MARKET[0][1] + 2, MARKET[1][0] - 2, 1.0, 1, 'Souk', {'barrier': False}), (AGN - 38, AGN - 8, 1.0, 1, 'Bab Agnaou', {'barrier': False}), (10084, END, 1.3, 3, 'Jemaa el-Fna', {})):
+    for a, b, n, r, w, o in ((0, 176, 1.3, 3, 'Jemaa el-Fna', {}), (NKO - 40, NKO - 8, .45, 1, 'Bab Nkob', {'barrier': False}), (1546, 1702, 1.0, 2, 'Bab Doukkala', {}), (KHE - 24, KHE + 6, .3, 1, 'Bab el Khemis', {'barrier': False}), (DEB - 48, DEB + 64, .9, 2, 'Bab Debbagh', {'sides': 'right'}), (AYL - 46, AYL + 52, .8, 1, 'Bab Aylan', {'barrier': False, 'sides': 'left'}),
+                              (HMA - 44, HMA - 6, .7, 1, 'Bab Ahmar', {'barrier': False}), (MARKET[0][1] + 2, MARKET[1][0] - 2, 1.0, 1, 'Souk', {'barrier': False, 'sides': 'left'}), (AGN - 38, AGN - 8, 1.0, 1, 'Bab Agnaou', {'barrier': False}), (10084, END, 1.3, 3, 'Jemaa el-Fna', {})):
         m = (a + b) / 2; C.append({**q0, 'fromM': a, 'toM': b, 'perM': n, 'rows': r, 'cheer': .94, 'name': w, 'lat': [round(kerb(m, -1) + .8, 2), round(kerb(m, 1) + .8, 2)], **o})
     RD['crowd'] = C; RD['barriers'] = [{'fromM': 0, 'toM': 250}, {'fromM': 1546, 'toM': 1702}, {'fromM': DEB - 50, 'toM': DEB + 66, 'sides': 'right'}, {'fromM': 10084, 'toM': END}]
     RD['paint'] = [{'fromM': a, 'toM': b, 'perKm': 20, 'words': .85} for a, b in ((1720, 1900), (5140, 5300))]
