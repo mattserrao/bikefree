@@ -1,8 +1,9 @@
 """The shorter Sun Road (owner, 24 Dec 2026: "very long, could be shrunk significantly"): one smooth function draws the whole of Glacier together, the two long lakes and the valley woods most, the climb least.
 Road, land, lakes and far mountains all go through it, so everything keeps its place beside everything else.
 squeeze(lat, lon) → (lat, lon) on the ride's map; unsqueeze is its way back; height(z) lowers the land so that the grades stay the road's own (6 % on the climb)."""
-import math
+import math, os
 import numpy as np
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 LAT0, LON0 = 48.6965, -113.718                       # Logan Pass stays where it is
 KY = 6378137 * math.pi / 180; KX = KY * math.cos(math.radians(LAT0))
 FOOT, LOWER = 960., .62                              # Lake McDonald's level, and how much of what stands above it is left

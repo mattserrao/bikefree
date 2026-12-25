@@ -53,7 +53,7 @@ def shape(h0, la, lo):
     if r.min() > 900: return h.reshape(shp)
     x, y = W.xy(la, lo); lat = r * side; h = conform(h, la, lo, r)
     # the hills over Lake McDonald and along the creek a little lower than the squeeze leaves them: the morning sun gets down to the road
-    w = np.interp(m, [250, 700, 3900, 4600, 5400, 8900, 9800], [0, .52, .52, .42, .42, .42, 0]) * (side > 0) * S(1900, 1100, r) * S(12, 60, r); h = h - np.maximum(h - road - 4, 0) * w
+    w = np.interp(m, [0, 700, 3900, 4600, 5400, 8900, 9800], [.62, .52, .52, .42, .42, .42, 0]) * (side > 0) * S(1900, 1100, r) * S(12, 60, r); h = h - np.maximum(h - road - 4, 0) * w
     # the Weeping Wall: a cliff beside the road, a shelf over it (the rock and the water are drawn: rockCuts, weepWall)
     w = S(WALL[0] - 14, WALL[0] + 22, m) * S(WALL[1] + 14, WALL[1] - 22, m) * (side < 0) * (r < 90); up = road + 25.5 * S(10, 19.5, r) + .55 * np.maximum(r - 20, 0); h = h + (np.maximum(up, np.where(r > 45, h, up)) - h) * w * S(8.6, 10.5, r) * S(90, 60, r)
     # Lake McDonald: a strip of grass, a pebble beach, then the water
@@ -68,7 +68,6 @@ def shape(h0, la, lo):
     w = S(20180, 20380, m) * S(20980, 20800, m) * S(260, 120, r) * S(7, 14, r); cap = road + .4 + .085 * np.maximum(r - 14, 0) + 1.1 * noise(x, y, 37, 6) * S(14, 50, r); h = h + (np.minimum(h, cap) - h) * w
     # the finish: a low green point running out beside the last straight, the shore a few metres from the road
     w = S(32480, 32600, m) * (side > 0) * (r < 90); sh = np.maximum(STM - 1.6, np.minimum(road - .45, STM + .8 - .15 * (r - 19 - 2 * noise(x, y, 27, 2)))); h = np.where(w > 0, h + (np.where(r < 42, sh, np.minimum(h, STM - 1.6)) - h) * w * S(5, 8, r), h)
-    for m0, l0, r0, r1, dy in SEATS: a, b = W.xy(*W.at(m0, l0)); d = np.hypot(x - a, y - b); h = h + (W.ele(m0) + dy - h) * S(r1, r0, d) * S(6.5, 9, r)
     return h.reshape(shp)
 
 
@@ -86,6 +85,25 @@ def beds(G):
     G.each(f)
 
 
+BUILT = {'gs_cottage': (12, 25), 'gs_cottageb': (12, 25), 'gs_store': (16, 30), 'gs_camp': (12, 24), 'gs_stonea': (3, 7), 'gs_stoneb': (3.4, 8), 'gs_stonec': (4, 9)}
+
+
+def seats(G):
+    """Level ground under every house, camp and boulder of the scene as it stands (tools/goingtothesun_scenes.py first), at the height the hillside has there; the yards of SEATS at the road's own."""
+    from amalfi.ground import sampler
+    P = json.load(open(os.path.join(os.path.dirname(GRID), 'goingtothesun.json')))['place']; h = sampler(G); L = [(*W.xy(*W.at(m, l)), r0, r1, W.ele(m) + dy) for m, l, r0, r1, dy in SEATS]
+    for q in P:
+        if q['asset'] in BUILT and q.get('atM') is not None: l = q['lateralM'] * (1 if q['side'] == 'right' else -1); a = W.at(q['atM'], l); r0, r1 = BUILT[q['asset']]; e = W.ele(q['atM']); k = max(1, q.get('scale', 1)); L.append((*W.xy(*a), r0 * k, r1 * k, min(max(float(h(*a)), e - 4), e + 6)))
+    T = cKDTree(np.array([q[:2] for q in L]))
+    def f(z, la, lo):
+        shp = z.shape; x, y = W.xy(np.broadcast_to(la, shp), np.broadcast_to(lo, shp)); cx, cy = float(np.mean(x)), float(np.mean(y)); reach = float(np.hypot(np.ptp(x), np.ptp(y))) / 2 + 60; near = T.query_ball_point((cx, cy), reach)
+        if not near: return z
+        r = np.asarray(W.near(np.broadcast_to(la, shp), np.broadcast_to(lo, shp))[0]).reshape(shp)
+        for i in near: a, b, r0, r1, lv = L[i]; z = z + (lv - z) * S(r1, r0, np.hypot(x - a, y - b)) * S(6.5, 8.5, r)
+        return z
+    G.each(f)
+
+
 def lakes(G):
     """The lakes' own cells follow the new shores."""
     H = G.H; L = H['lakes']; ids = np.repeat(L['rle'][0::2], L['rle'][1::2]).reshape(L['ny'], L['nx']); J, I = np.mgrid[0:L['ny'], 0:L['nx']]; la = H['north'] - (J + .5) / L['ny'] * (H['north'] - H['south']); lo = H['west'] + (I + .5) / L['nx'] * (H['east'] - H['west']); r, m, side, road = (np.asarray(q).reshape(ids.shape) for q in W.near(la, lo))
@@ -96,11 +114,12 @@ def lakes(G):
         z = G.fine[k][a % B, b % B]; n = 1 if 400 < m[j, i] < 4200 and side[j, i] < 0 else 2 if m[j, i] > 26800 and side[j, i] > 0 else 0
         if n: lv = (MCD, STM)[n - 1]; ids[j, i] = n if z < lv + .25 and r[j, i] > 13 else 0 if ids[j, i] == n else ids[j, i]
         elif ids[j, i] in (1, 2) and r[j, i] < 14: ids[j, i] = 0
+    ix, iy = W.xy(*ISLE[0]); a = np.radians(W.head(28010) + 40); x, y = W.xy(la, lo); dx, dy = x - ix, y - iy; ids[np.hypot((dx * np.sin(a) + dy * np.cos(a)) / (ISLE[1] + 9), (dx * np.cos(a) - dy * np.sin(a)) / (ISLE[2] + 9)) < 1] = 0
     f = ids.ravel(); cut = np.r_[0, np.flatnonzero(np.diff(f)) + 1, len(f)]; L['rle'] = [int(v) for a, b in zip(cut, cut[1:]) for v in (f[a], b - a)]
 
 
 PIECES = pieces(); CM, CP, CL = creek(); CT = cKDTree(CP)
 if __name__ == '__main__':
-    G = Grid(KEPT); G.path = GRID; G.each(shape); lakes(G); beds(G); G.save(NOTE)
+    G = Grid(KEPT); G.path = GRID; G.each(shape); seats(G); lakes(G); beds(G); G.save(NOTE)
     from amalfi.ground import sampler
     h = sampler(G); json.dump({'rel': {n: [[round(float(h(*W.at(m, k * r))) - W.ele(m), 1) for r in (6.5, 9, 13, 20, 28, 40, 55, 70, 90, 130)] for m in range(0, W.END + 1, 10)] for n, k in (('left', -1), ('right', 1))}, 'creek': [[*W.ll(*p), round(float(z), 1)] for p, z in zip(CP, CL)][::3]}, open(os.path.join(HERE, 'land.json'), 'w'), separators=(',', ':'))

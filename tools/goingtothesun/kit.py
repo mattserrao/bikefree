@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Glacier's own models, in numpy: the great log lodge on Lake McDonald, cabins and a camp store, a boathouse and a jetty with rowing boats, the red open buses, the stone visitor centre on the pass, a log portal, tents, rail fences, boulders of grey and red rock, old snow.
+"""Glacier's own models, in numpy: the great log lodge on Lake McDonald, cabins and a camp store, a boathouse and a jetty with rowing boats, the red open buses, the stone visitor centre on the pass, a log portal, tents, rail fences, boulders of grey and red rock.
 Three levels each, in the placed models' format, front −z (toward the road).      python3 tools/goingtothesun/kit.py      → models/goingtothesun/park.json
 Names matter to the engine (js/engine/adopt.js): _coach is painted metal, _stone wears the ground's own rock."""
 import importlib.util, math, os, sys
@@ -208,24 +208,6 @@ def rock(kind):
     return f
 
 
-def snow(kind):      # what is left of the winter: a smooth low back, a melted rim with grit in it; it goes down into the grass all round
-    A, B, H = ((9., 5., .42), (15., 6., .55), (6., 4., .34))[kind]
-    def f(far):
-        m = M(kind); n, k = (14, 8, 4)[far], (44, 24, 12)[far]; V, C = [], []; W = '#f3f7fb'
-        for j in range(n + 1):
-            t = j / n
-            for i in range(k):
-                a = 6.28318 * i / k; e = 1 + .16 * math.sin(3 * a + kind * 2) + .09 * math.sin(7 * a + 1.3) + .04 * math.sin(13 * a); x, z = A * t * e * math.cos(a), B * t * e * math.sin(a); y = H * (1 - t ** 2.4) ** .8 + .10 * math.sin(x * .55 + kind) * math.sin(z * .8) * (1 - t) - (.55 if t == 1 else 0) + .02 * math.sin(x * 2.3) * math.sin(z * 2.9)
-                V.append((x, y, z)); g = max(0, (t - .72) / .28) * (.5 + .5 * math.sin(9 * a + 2 * math.sin(5 * a))) * .55; C.append(rgb(hue(W, '#9b958c', min(.55, g))))
-        V = np.array(V); C = np.array(C); I = []
-        for j in range(n):
-            for i in range(k): a, b, c, d = j * k + i, j * k + (i + 1) % k, (j + 1) * k + i, (j + 1) * k + (i + 1) % k; I += [a, b, c, b, d, c]
-        N = np.zeros_like(V)
-        for a, b, c in np.array(I).reshape(-1, 3): q = np.cross(V[b] - V[a], V[c] - V[a]); q = q if q[1] > 0 else -q; N[[a, b, c]] += q
-        m.add(V, N / (np.linalg.norm(N, axis=1, keepdims=True) + 1e-9), C, I); return m
-    return f
-
-
 KIT = {'gs_lodge': lodge, 'gs_cottage': cottage(GREENR, GREEND), 'gs_cottageb': cottage('#7c4a3a', '#5a352a'), 'gs_store': store, 'gs_boathouse': boathouse, 'gs_jetty': jetty, 'gs_coach': bus, 'gs_visitor': visitor, 'gs_portal': portal, 'gs_camp': camp, 'gs_picnic': picnic, 'gs_jackleg': jackleg, 'gs_panel': panel, 'gs_canoe': LC.canoe(True),
-       'gs_stonea': rock(0), 'gs_stoneb': rock(1), 'gs_stonec': rock(2), 'gs_snowa': snow(0), 'gs_snowb': snow(1), 'gs_snowc': snow(2)}
+       'gs_stonea': rock(0), 'gs_stoneb': rock(1), 'gs_stonec': rock(2)}
 if __name__ == '__main__': LC.write('goingtothesun/park.json', KIT, 'Going-to-the-Sun Road: the lodge, cabins, boats, red buses, the pass — tools/goingtothesun/kit.py')

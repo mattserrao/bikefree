@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Writes the Going-to-the-Sun Road's scene (Pittsburgh treatment, 24 Dec 2026), which was kept by hand until now: 33 km from Apgar over Logan Pass to St. Mary, the real 75 drawn together (tools/goingtothesun/squeeze.py).
-What it still takes from the old scene stands in tools/goingtothesun/template.json. The route's parts live in tools/goingtothesun/, one file each. From nothing:
+What it still takes from the old scene stands in routes/presets/sources/goingtothesun.json (the "mountain" preset is made from it too). The route's parts live in tools/goingtothesun/, one file each. From nothing:
   python3 tools/goingtothesun/road.py && node tools/build_routes.mjs && python3 tools/goingtothesun/way.py      the road (only if the line changes)
   python3 tools/goingtothesun/land.py                                                                          the squeezed survey, near and far (needs the network)
-  python3 tools/goingtothesun/ground.py && python3 tools/goingtothesun/cover.py                                 the land shaped by hand, what grows where
-  python3 tools/goingtothesun_scenes.py"""
+  python3 tools/goingtothesun_scenes.py                                                                        the scene
+  python3 tools/goingtothesun/ground.py && python3 tools/goingtothesun/cover.py && python3 tools/goingtothesun_scenes.py      the land shaped by hand (level under the scene's houses), what grows where, the scene again"""
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from region_kit import *
