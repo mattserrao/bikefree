@@ -5,24 +5,31 @@
   python3 tools/hetchhetchy/kit.py      → models/hetchhetchy/shore.json"""
 import base64, json, math, os, sys
 import numpy as np
-ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); sys.path.insert(0, os.path.join(ROOT, 'tools'))
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); sys.path.insert(0, os.path.join(ROOT, 'tools')); sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from pittsburgh_kit import M, rgb
 SCALE = 100; SILVER, SILVERD, CHAR, CHARL = '#a8a196', '#7d766b', '#2a2725', '#6a625a'
 
 
-def stone(m, at, size, seed, far, cuts=13, soft=.045, col='#6f6c65', dark='#514f4a', foot=.35):
+def stone(m, at, size, seed, far, cuts=16, soft=.022, col='#6f6c65', dark='#514f4a', foot=.35):
     """One block of granite: a ball cut flat on several sides, its edges rounded by ice, streaked darker down its sides."""
-    n, k = ((30, 18), (16, 10), (9, 6))[far]; R = np.random.default_rng(seed); D = []
+    n, k = ((26, 16), (15, 9), (9, 6))[far]; R = np.random.default_rng(seed); D = []
     for _ in range(cuts): v = R.normal(size=3); v[1] *= .75; v /= np.linalg.norm(v); D.append((v, R.uniform(.46, .78)))
     t = np.pi * np.arange(k + 1) / k; a = 2 * np.pi * np.arange(n) / n; V = np.stack([np.outer(np.sin(t), np.cos(a)), np.outer(np.cos(t), np.ones(n)), np.outer(np.sin(t), np.sin(a))], -1).reshape(-1, 3); q = np.ones(len(V))
     for c, d in D: e = V @ c; r = np.where(e > .05, d / np.maximum(e, .05), 9.); q = -soft * np.log(np.exp(-q / soft) + np.exp(-r / soft))
     P = V * q[:, None] * np.array(size); turn = R.uniform(0, 6.28); c, s = math.cos(turn), math.sin(turn); P = np.stack([P[:, 0] * c + P[:, 2] * s, P[:, 1], -P[:, 0] * s + P[:, 2] * c], 1); I = []
     for j in range(k):
         for i in range(n): A, B, C, E = j * n + i, j * n + (i + 1) % n, (j + 1) * n + i, (j + 1) * n + (i + 1) % n; I += [(A, B, C), (B, E, C)]
-    N = np.zeros_like(P)
-    for x, y, z in I: f = np.cross(P[y] - P[x], P[z] - P[x]); N[[x, y, z]] += f
-    N /= np.linalg.norm(N, axis=1, keepdims=True) + 1e-9; N = np.where((N * P).sum(1, keepdims=True) < 0, -N, N); run = np.clip(np.sin(np.arctan2(P[:, 2], P[:, 0]) * 7 + seed) * .5 + np.sin(np.arctan2(P[:, 2], P[:, 0]) * 17 + seed * 2) * .4, 0, 1) * np.clip(1 - np.abs(N[:, 1]) * 1.4, 0, 1)
-    up = np.clip((P[:, 1] / size[1] + 1) / 1.1, 0, 1); K = (rgb(col)[None] * (1 - run[:, None] * .7) + rgb(dark)[None] * run[:, None] * .7) * (foot + (1 - foot) * up)[:, None]; I = [v for f in I for v in (f if np.cross(P[f[1]] - P[f[0]], P[f[2]] - P[f[0]]) @ N[f[0]] > 0 else (f[0], f[2], f[1]))]; m.add(P + np.array(at, float), N, K, I)
+    # broken faces, each its own light; a slow mottling and runs of water, lichen on the backs, damp at the foot
+    from kit_noise import mottle
+    q1, q2 = mottle(P / 1.3 + seed, seed), mottle(P / .42 + seed, seed + 1); ang = np.arctan2(P[:, 2], P[:, 0]); up = np.clip((P[:, 1] / size[1] + 1) / 1.1, 0, 1); run = np.clip(np.sin(ang * 5 + seed + q1) * .6 + np.sin(ang * 13 + seed * 2) * .4 - .2, 0, 1) * np.clip(1.15 - up, 0, 1)
+    K = rgb(col)[None] * (1 + .10 * q1 + .07 * q2)[:, None]; K = K + (rgb(dark)[None] - K) * (run * .8)[:, None]; K = K * (foot + (1 - foot) * np.clip(up * 1.5, 0, 1))[:, None]; V, N, C = [], [], []; mid = P.mean(0)
+    for a, b, c in I:
+        n = np.cross(P[b] - P[a], P[c] - P[a]); L = np.linalg.norm(n)
+        if L < 1e-7: continue
+        n = n / L
+        if n @ (P[a] + P[b] + P[c] - 3 * mid) < 0: n, b, c = -n, c, b
+        w = np.clip((n[1] - .55) * 1.6, 0, .55); t = (rgb('#7b7a5e') if (seed + a) % 5 else rgb('#8d8a78')); V += [P[a], P[b], P[c]]; N += [n] * 3; C += [K[v] * (1 - w * .55) + t * w * .55 for v in (a, b, c)]
+    m.add(np.array(V) + np.array(at, float), N, np.array(C), range(len(V)))
 
 
 def heap(seed, parts):
@@ -82,24 +89,41 @@ def fallen(far):
     return m
 
 
-def mat(seed, kind):
-    """a patch of one flower: lupine (blue spikes over fingered leaves), poppies, or bracken"""
+def mat(seed):
+    """a patch of one flower: lupine (blue spikes over fingered leaves)"""
     def f(far):
-        m = M(seed); R = np.random.default_rng(seed); n = (30, 17, 9)[far]; big = (1, 1.35, 1.9)[far]
+        m = M(seed); R = np.random.default_rng(seed); n = (58, 26, 11)[far]; big = (1, 1.5, 2.3)[far]
         for _ in range(n):
-            a, d = R.uniform(0, 6.28), 1.35 * math.sqrt(R.uniform(0, 1)); x, z = math.cos(a) * d * 1.15, math.sin(a) * d; h = R.uniform(.55, .95) * (1.15 -   .3 * d / 1.35); q = R.uniform(0, 3.14); c, s_ = math.cos(q) * big, math.sin(q) * big
+            a, d = R.uniform(0, 6.28), 1.35 * math.sqrt(R.uniform(0, 1)); x, z = math.cos(a) * d * 1.15, math.sin(a) * d; h = R.uniform(.34, .62) * (1.15 -   .3 * d / 1.35); q = R.uniform(0, 3.14); c, s_ = math.cos(q) * big, math.sin(q) * big
             leaf = ('#4f6b3a', '#5d7a42', '#46603a')[R.integers(3)]; up = lambda A, B, C, D, col: m.add([A, B, C, D], [(0, 1, 0)] * 4, rgb(col), [0, 1, 2, 0, 2, 3, 0, 2, 1, 0, 3, 2])
-            if kind == 'lupine':
-                for e in (0, 1.57): cc, ss = math.cos(q + e) * big, math.sin(q + e) * big; up((x - cc * .22, .02, z - ss * .22), (x + cc * .22, .02, z + ss * .22), (x + cc * .16, h * .5, z + ss * .16), (x - cc * .16, h * .5, z - ss * .16), leaf)
-                col = ('#5a4bb0', '#6d5ac4', '#4a4a9e', '#8a6cc8')[R.integers(4)]
-                for e in (0, 1.57): cc, ss = math.cos(q + e) * big, math.sin(q + e) * big; up((x - cc * .062, h * .42, z - ss * .062), (x + cc * .062, h * .42, z + ss * .062), (x + cc * .022, h * 1.12, z + ss * .022), (x - cc * .022, h * 1.12, z - ss * .022), col)
-            else:
-                for k in range(3): b = q + k * 2.1; ex, ez = math.cos(b) * .62 * big, math.sin(b) * .62 * big; wx, wz = -math.sin(b) * .20 * big, math.cos(b) * .20 * big; up((x, .05, z), (x + ex * .5 + wx, h * .85, z + ez * .5 + wz), (x + ex, h * .7, z + ez), (x + ex * .5 - wx, h * .85, z + ez * .5 - wz), leaf if k else '#6f8a48')
+            for e in (0, 1.57): cc, ss = math.cos(q + e) * big, math.sin(q + e) * big; up((x - cc * .15, .02, z - ss * .15), (x + cc * .15, .02, z + ss * .15), (x + cc * .11, h * .5, z + ss * .11), (x - cc * .11, h * .5, z - ss * .11), leaf)
+            col = ('#5a4bb0', '#6d5ac4', '#4a4a9e', '#8a6cc8')[R.integers(4)]
+            for e in (0, 1.57): cc, ss = math.cos(q + e) * big, math.sin(q + e) * big; up((x - cc * .034, h * .42, z - ss * .034), (x + cc * .034, h * .42, z + ss * .034), (x + cc * .010, h * 1.12, z + ss * .010), (x - cc * .010, h * 1.12, z - ss * .010), col)
         return m
     return f
 
 
-KIT = {'hh_lupine': mat(41, 'lupine'), 'hh_lupineb': mat(42, 'lupine'), 'hh_bracken': mat(43, 'bracken'),
+def bear(k, col, seed, eat):
+    """a black bear in its cinnamon coat, side on: one skin over back, neck and head, four thick legs; eat: its nose in the grass"""
+    def f(far):
+        m = M(seed); n = (16, 10, 6)[far]; dark, pale = '#3a251a', '#b08a62'
+        def skin(P, r, c):
+            P = np.array(P, float); V, N, C, I = [], [], [], []; T = np.gradient(P, axis=0); T /= np.linalg.norm(T, axis=1, keepdims=True)
+            for i, (p, t, (a, b)) in enumerate(zip(P, T, r)):
+                s = np.cross(t, (0, 1, 0)); s /= np.linalg.norm(s) + 1e-9; u = np.cross(s, t)
+                for j in range(n): q = 2 * math.pi * j / n; V.append(p + s * math.cos(q) * a + u * math.sin(q) * b); d = s * math.cos(q) / a + u * math.sin(q) / b; N.append(d / np.linalg.norm(d)); C.append(rgb(c[i]) * (.72 + .30 * (N[-1][1] * .5 + .5) + .05 * math.sin(q * 5 + i * 2.1)))
+            for i in range(len(P) - 1):
+                for j in range(n): A, B, D, E = i * n + j, i * n + (j + 1) % n, (i + 1) * n + j, (i + 1) * n + (j + 1) % n; g = np.cross(V[B] - V[A], V[D] - V[A]); I += [A, B, D, B, E, D] if g @ N[A] > 0 else [A, D, B, B, D, E]
+            m.add(V, N, np.array(C), I)
+        h = (.46, .30) if eat else (1.0, .98); X = [(-.98, .74, 0), (-.90, .80, 0), (-.62, .86, 0), (-.2, .84, 0), (.25, .88, 0), (.58, .88, 0), (.80, .5 * (.86 + h[0]) + .08, 0), (1.0, h[0] + .04, 0), (1.12, h[0] - .06, 0), (1.27, h[1] - .02, 0), (1.42, h[1] - .08, 0), (1.45, h[1] - .09, 0)]
+        skin([(x * k, y * k, z * k) for x, y, z in X], [(a * k, b * k) for a, b in ((.05, .05), (.27, .27), (.37, .36), (.36, .35), (.35, .36), (.29, .31), (.22, .23), (.19, .19), (.17, .17), (.10, .10), (.075, .07), (.02, .02))], [col] * 9 + [pale, pale, dark])
+        for x, z, a in ((-.72, .20, -.05), (-.66, -.20, .10), (.44, .19, .10), (.50, -.19, -.06)): skin([(x * k, .72 * k, z * k), ((x + a * .3) * k, .42 * k, z * 1.05 * k), ((x + a) * k, .12 * k, z * 1.05 * k), ((x + a + .06) * k, .02 * k, z * 1.05 * k)], [(.19 * k, .19 * k), (.13 * k, .13 * k), (.10 * k, .10 * k), (.12 * k, .13 * k)], [col, col, dark, dark])
+        for z in (-1, 1): m.ball(1.02 * k, (h[0] + .15) * k, z * .13 * k, .065 * k, col, max(5, n // 2))
+        return m
+    return f
+
+
+KIT = {'hh_bear': bear(1.15, '#6b4429', 51, True), 'hh_bearcub': bear(.55, '#5c3a24', 52, False), 'hh_bearcubb': bear(.5, '#4a2f1f', 53, True), 'hh_lupine': mat(41), 'hh_lupineb': mat(42),
        'hh_a_wornrock': heap(1, [(0, 0, 1.9, 2.6), (2.3, .7, 1.1, 1.3), (-1.9, .9, .8, .9)]), 'hh_b_wornrock': heap(2, [(0, 0, 2.6, 2.2), (-2.7, -.6, 1.2, 1.5), (1.6, 2.0, .7, .7)]), 'hh_c_wornrock': heap(3, [(0, 0, 3.4, 4.3), (3.3, 1.1, 1.6, 2.0), (-3.0, 1.4, 1.2, 1.3), (1.2, -3.0, .8, .8)]), 'hh_d_wornrock': heap(4, [(0, 0, 1.3, 1.5), (1.6, .3, .7, .8)]), 'hh_e_wornrock': heap(5, [(-1.2, 0, 1.6, 3.2), (1.5, .4, 1.8, 2.3), (.2, 1.9, .9, 1.0)]),
        'hh_housea_wornrock': heap(6, [(0, 0, 6.2, 8.6), (6.4, 1.6, 3.0, 4.2), (-6.2, 1.0, 2.4, 2.8), (3.2, -5.4, 1.5, 1.6), (-3.4, -5.6, 1.1, 1.2)]), 'hh_houseb_wornrock': heap(7, [(0, 0, 5.2, 11.0), (-5.2, 1.4, 3.4, 5.4), (5.0, -.8, 2.2, 2.6), (.8, -4.8, 1.3, 1.4)]), 'hh_housec_wornrock': heap(8, [(0, 0, 7.4, 6.4), (7.6, .8, 2.6, 3.4), (-6.9, 2.0, 3.2, 4.4), (-4.6, -4.4, 1.4, 1.5)]),
        'hh_slaba_wornrock': slab(9, 17, 10), 'hh_slabb_wornrock': slab(10, 12, 8), 'hh_silverloga': silverlog(11, 8.5), 'hh_silverlogb': silverlog(12, 6), 'hh_charreda': charred(13, 5.2), 'hh_charredb': charred(14, 3.1), 'hh_fallen': fallen}
