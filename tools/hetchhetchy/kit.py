@@ -153,7 +153,7 @@ def deer(k, seed, eat, col='#735843', velvet=0):
 def bear(k, col, seed, eat):
     """a black bear in its cinnamon coat, side on: one skin over back, neck and head, four thick legs; eat: its nose in the grass"""
     def f(far):
-        m = M(seed); n = (16, 10, 6)[far]; dark, pale = '#3a251a', '#b08a62'
+        m = M(seed); n = (16, 10, 6)[far]; dark, pale = '#2a1c14', '#94704e'
         def skin(P, r, c):
             P = np.array(P, float); V, N, C, I = [], [], [], []; T = np.gradient(P, axis=0); T /= np.linalg.norm(T, axis=1, keepdims=True)
             for i, (p, t, (a, b)) in enumerate(zip(P, T, r)):
@@ -162,10 +162,10 @@ def bear(k, col, seed, eat):
             for i in range(len(P) - 1):
                 for j in range(n): A, B, D, E = i * n + j, i * n + (j + 1) % n, (i + 1) * n + j, (i + 1) * n + (j + 1) % n; g = np.cross(V[B] - V[A], V[D] - V[A]); I += [A, B, D, B, E, D] if g @ N[A] > 0 else [A, D, B, B, D, E]
             m.add(V, N, np.array(C), I)
-        h = (.46, .30) if eat else (1.0, .98); X = [(-.98, .74, 0), (-.90, .80, 0), (-.62, .86, 0), (-.2, .84, 0), (.25, .88, 0), (.58, .88, 0), (.80, .5 * (.86 + h[0]) + .08, 0), (1.0, h[0] + .04, 0), (1.12, h[0] - .06, 0), (1.27, h[1] - .02, 0), (1.42, h[1] - .08, 0), (1.45, h[1] - .09, 0)]
-        skin([(x * k, y * k, z * k) for x, y, z in X], [(a * k, b * k) for a, b in ((.05, .05), (.27, .27), (.37, .36), (.36, .35), (.35, .36), (.29, .31), (.22, .23), (.19, .19), (.17, .17), (.10, .10), (.075, .07), (.02, .02))], [col] * 9 + [pale, pale, dark])
-        for x, z, a in ((-.72, .20, -.05), (-.66, -.20, .10), (.44, .19, .10), (.50, -.19, -.06)): skin([(x * k, .72 * k, z * k), ((x + a * .3) * k, .42 * k, z * 1.05 * k), ((x + a) * k, .12 * k, z * 1.05 * k), ((x + a + .06) * k, .02 * k, z * 1.05 * k)], [(.19 * k, .19 * k), (.13 * k, .13 * k), (.10 * k, .10 * k), (.12 * k, .13 * k)], [col, col, dark, dark])
-        for z in (-1, 1): m.ball(1.02 * k, (h[0] + .15) * k, z * .13 * k, .065 * k, col, max(5, n // 2))
+        h = (.50, .32) if eat else (1.06, 1.02); X = [(-.80, .62, 0), (-.76, .70, 0), (-.60, .80, 0), (-.36, .87, 0), (-.08, .85, 0), (.20, .90, 0), (.42, .93, 0), (.60, .5 * (.93 + h[0]) + .10, 0), (.76, h[0] + .10, 0), (.88, h[0] + .02, 0), (.98, h[0] - .07, 0), (1.10, h[1] - .02, 0), (1.21, h[1] - .07, 0), (1.24, h[1] - .08, 0)]
+        skin([(x * k, y * k, z * k) for x, y, z in X], [(a * k, b * k) for a, b in ((.05, .05), (.22, .24), (.35, .37), (.40, .41), (.40, .42), (.38, .41), (.31, .36), (.24, .27), (.205, .215), (.20, .20), (.165, .165), (.095, .095), (.07, .065), (.02, .02))], [col] * 11 + [pale, pale, dark])
+        for x, z, a in ((-.56, .21, -.06), (-.48, -.21, .12), (.34, .20, .13), (.42, -.20, -.07)): skin([(x * k, .72 * k, z * k), ((x + a * .3) * k, .42 * k, z * 1.05 * k), ((x + a) * k, .12 * k, z * 1.05 * k), ((x + a + .06) * k, .02 * k, z * 1.05 * k)], [(.19 * k, .19 * k), (.13 * k, .13 * k), (.10 * k, .10 * k), (.12 * k, .13 * k)], [col, col, dark, dark])
+        for z in (-1, 1): m.ball(.83 * k, (h[0] + .24) * k, z * .155 * k, .078 * k, dark, max(5, n // 2))
         return m
     return f
 
@@ -178,7 +178,7 @@ def bark(m, a, b, r0, r1, far, col, dark, seed, bend=0.):
         for i in range(n): q = 2 * math.pi * i / n; d = s * math.cos(q) + u * math.sin(q); f = .5 + .5 * math.sin(q * 11 + seed + 1.6 * math.sin(t * 9 + q * 2)); V.append(p + d * r * (.93 + .09 * f + .05 * math.sin(q * 3 + t * 5)) + T * (.9 * math.sin(q * 5 + seed) if j == k else 0)); N.append(d); w = max(0, d[1] - .55) * 1.6; c = rgb(dark) * (1 - f) + rgb(col) * f; C.append((c * (1 - w) + rgb('#5c6a34') * w) * (.55 + .45 * (d[1] + 1) / 2))
     for j in range(k):
         for i in range(n): A, B, E, F = j * n + i, j * n + (i + 1) % n, (j + 1) * n + i, (j + 1) * n + (i + 1) % n; g = np.cross(V[B] - V[A], V[E] - V[A]); I += [A, B, E, B, F, E] if g @ N[A] > 0 else [A, E, B, B, E, F]
-    m.add(V, N, np.array(C), I); m.ball(*(b - T * r1 * .75), r1 * .92, '#8f6c49', max(6, n // 2), sy=.9); m.ball(*a, r0 * .97, dark, max(6, n // 2), sy=.9)
+    m.add(V, N, np.array(C), I); m.ball(*(b - T * r1 * 1.25), r1 * .93, '#6b4e36', max(6, n // 2), sy=.9); m.ball(*a, r0 * .97, dark, max(6, n // 2), sy=.9)
 
 
 def roots(m, at, R0, far, seed):
@@ -200,7 +200,7 @@ def rootlog(far):
     return m
 
 
-KIT = {'hh_spanlog': spanlog, 'hh_rootlog': rootlog, 'hh_deera': deer(1.0, 61, True), 'hh_deerb': deer(1.0, 62, False, '#7a5e48'), 'hh_deerc': deer(1.12, 63, False, '#6a503c', 1), 'hh_bear': bear(1.15, '#6b4429', 51, True), 'hh_bearcub': bear(.55, '#5c3a24', 52, False), 'hh_bearcubb': bear(.5, '#4a2f1f', 53, True), 'hh_lupine': mat(41), 'hh_lupineb': mat(42),
+KIT = {'hh_spanlog': spanlog, 'hh_rootlog': rootlog, 'hh_deera': deer(1.0, 61, True), 'hh_deerb': deer(1.0, 62, False, '#7a5e48'), 'hh_deerc': deer(1.12, 63, False, '#6a503c', 1), 'hh_bear': bear(1.15, '#4e3426', 51, True), 'hh_bearcub': bear(.55, '#452d20', 52, False), 'hh_bearcubb': bear(.5, '#3a271c', 53, True), 'hh_lupine': mat(41), 'hh_lupineb': mat(42),
        'hh_a_wornrock': heap(1, [(0, 0, 1.9, 2.6), (2.3, .7, 1.1, 1.3), (-1.9, .9, .8, .9)]), 'hh_b_wornrock': heap(2, [(0, 0, 2.6, 2.2), (-2.7, -.6, 1.2, 1.5), (1.6, 2.0, .7, .7)]), 'hh_c_wornrock': heap(3, [(0, 0, 3.4, 4.3), (3.3, 1.1, 1.6, 2.0), (-3.0, 1.4, 1.2, 1.3), (1.2, -3.0, .8, .8)]), 'hh_d_wornrock': heap(4, [(0, 0, 1.3, 1.5), (1.6, .3, .7, .8)]), 'hh_e_wornrock': heap(5, [(-1.2, 0, 1.6, 3.2), (1.5, .4, 1.8, 2.3), (.2, 1.9, .9, 1.0)]),
        'hh_housea_wornrock': heap(6, [(0, 0, 6.2, 8.6), (6.4, 1.6, 3.0, 4.2), (-6.2, 1.0, 2.4, 2.8), (3.2, -5.4, 1.5, 1.6), (-3.4, -5.6, 1.1, 1.2)]), 'hh_houseb_wornrock': heap(7, [(0, 0, 5.2, 11.0), (-5.2, 1.4, 3.4, 5.4), (5.0, -.8, 2.2, 2.6), (.8, -4.8, 1.3, 1.4)]), 'hh_housec_wornrock': heap(8, [(0, 0, 7.4, 6.4), (7.6, .8, 2.6, 3.4), (-6.9, 2.0, 3.2, 4.4), (-4.6, -4.4, 1.4, 1.5)]),
        'hh_slaba_wornrock': slab(9, 17, 10), 'hh_slabb_wornrock': slab(10, 12, 8), 'hh_silverloga': silverlog(11, 8.5), 'hh_silverlogb': silverlog(12, 6), 'hh_charreda': charred(13, 5.2), 'hh_charredb': charred(14, 3.1), 'hh_fallen': fallen}

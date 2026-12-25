@@ -16,5 +16,5 @@ def apply(S, api):
             if best[0] < .4: S['place'].append(put(('hh_deera', 'hh_deerb', 'hh_deera', 'hh_deerc')[i % 4], round(best[1], 1), sd, round(best[2], 1), rot=R.randrange(360), y=-.03, scale=round(R.uniform(1.15, 1.35), 2), keep=True, clearM=2.5))
     S['life'] = {'kit': 'wildlife', 'name': 'Sierra wildlife', 'ravens': 4, 'eagles': 2, 'deer': [], 'bears': []}
     # a bear and her two cubs in the oak meadow, where the road bends towards them
-    S['place'] += [put('hh_bear', 6640, 'left', 11.5, rot=35, y=-.05, scale=1.4, keep=True, clearM=5), put('hh_bearcub', 6644.5, 'left', 10, rot=-20, y=-.03, scale=1.5, keep=True, clearM=3), put('hh_bearcubb', 6636, 'left', 9.6, rot=80, y=-.03, scale=1.5, keep=True, clearM=3)]
+    S['place'] += [put('hh_bear', 6640, 'left', 10.5, rot=-70, y=-.06, scale=1.8, keep=True, clearM=5), put('hh_bearcub', 6644.5, 'left', 10, rot=-20, y=-.03, scale=1.9, keep=True, clearM=3), put('hh_bearcubb', 6636, 'left', 9.6, rot=80, y=-.03, scale=1.9, keep=True, clearM=3)]
     S['life']['deer'] = [{'atM': 16000, 'radiusM': 200, 'count': 3, 'lateralM': 90}]

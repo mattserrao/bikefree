@@ -26,7 +26,7 @@ def apply(S, api):
             k = kinds[R.randrange(len(kinds))]; big = 'house' in k; w = 8 if big or 'slab' in k else 4; best = None
             for _ in range(10):      # (the flattest of ten places)
                 sd = sides[R.randrange(len(sides))]; x = m + R.uniform(-9, 9); r = R.uniform(near, far) + (8 if big else 3 if 'slab' in k else 0); q = level(x, sd, r, w)
-                if not bridge(x) and rel(x, sd, r) + W.ele(x) > 1155 and (best is None or q < best[0]): best = (q, x, sd, r)
+                if not bridge(x) and not (6595 < x < 6680 and sd == 'left') and rel(x, sd, r) + W.ele(x) > 1155 and (best is None or q < best[0]): best = (q, x, sd, r)
             if best and best[0] < min(steep, .24 if 'slab' in k else .5): q, x, sd, r = best; rock(k, x, sd, r, y=round((-1.05 if 'slab' in k else -.25) - q * {'a': 1.8, 'b': 2.4, 'd': 1.2, 'e': 2.0}.get(k, 5 if big else 3.), 2))
             m += gap * R.uniform(.55, 1.5)
     L, B = ('left',), ('left', 'left', 'right')

@@ -2879,9 +2879,9 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 | `xemay3` | hanoi/street.json | — | hanoi |
 | `xemay4` | hanoi/street.json | — | hanoi |
 | `xemay5` | hanoi/street.json | — | hanoi |
-| `hh_bear` | hetchhetchy/shore.json | 864 / 520 / 336 | hetchhetchy |
-| `hh_bearcub` | hetchhetchy/shore.json | 864 / 520 / 336 | hetchhetchy |
-| `hh_bearcubb` | hetchhetchy/shore.json | 864 / 520 / 336 | hetchhetchy |
+| `hh_bear` | hetchhetchy/shore.json | 928 / 560 / 360 | hetchhetchy |
+| `hh_bearcub` | hetchhetchy/shore.json | 928 / 560 / 360 | hetchhetchy |
+| `hh_bearcubb` | hetchhetchy/shore.json | 928 / 560 / 360 | hetchhetchy |
 | `hh_charreda` | hetchhetchy/shore.json | 580 / 276 / 90 | hetchhetchy |
 | `hh_charredb` | hetchhetchy/shore.json | 580 / 276 / 90 | hetchhetchy |
 | `hh_fallen` | hetchhetchy/shore.json | 668 / 364 / 90 | hetchhetchy |
