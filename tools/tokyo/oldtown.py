@@ -186,7 +186,7 @@ def apply(S, api):
     while m <= 5551:
         S['place'].append({**L[0], 'atM': round(m, 1), 'lateralM': round(lat(m), 2)}); q = np.array(M.off(m, -lat(m)), float); m += 9
         while np.hypot(*(np.array(M.off(m, -lat(m)), float) - q)) < 11.95: m += .1
-    # ---- the finish looks at the clock gate
-    q = np.array(M.off(60, 0), float) - M.off(8, 0); S['finishView'].update(bearingDeg=round(math.degrees(math.atan2(q[0], -q[1])) % 360), turnDeg=12, liftM=2.5, pitchDeg=-12, pushM=2, arcUpM=2)
+    # ---- the finish looks at the clock gate: ahead when a ride stops at the lap's end; laps stop 40 m past their line, beyond the gate, so there the camera turns round to it
+    q = np.array(M.off(60, 0), float) - M.off(8, 0); S['finishView'].update(bearingDeg=round(math.degrees(math.atan2(q[0], -q[1])) % 360), turnDeg=12, liftM=2.5, pitchDeg=12, pushM=-8, arcUpM=2); S['finishView']['lap'] = {'bearingDeg': (S['finishView']['bearingDeg'] + 180) % 360, 'pushM': -28, 'liftM': 3, 'pitchDeg': 14}
     T['fade'] = 1      # (a thing's two models dissolve into each other)
     api['old'] = n
