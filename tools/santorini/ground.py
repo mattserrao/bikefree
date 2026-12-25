@@ -30,6 +30,9 @@ GORGE = [(15600, 16010, 11), (16500, 17330, 13)]
 BENCHES = [(4560, 4640, 1, 8, 34, -.2), (6370, 6470, 1, 8, 34, -.2), (6000, 6040, -1, 8, 26, -.2), (16180, 16260, -1, 8, 24, .1)]
 
 
+PITS = [(5440, 6040, 1, 2.3)]      # the buried city: from, to, side, how deep its floor
+
+
 def original(): p = '/dev/shm/santorini-before.gz'; open(p, 'wb').write(subprocess.run(['git', 'show', f'{BASE}:{GRID}'], cwd=ROOT, capture_output=True, check=True).stdout); G = Grid(p); os.remove(p); return G
 def tab(T, m, i): return np.interp(m, [q[0] for q in T], [q[i] for q in T])
 
@@ -71,6 +74,8 @@ def shape(h0, la, lo, Q):
     # the red walls
     for a, b, H in GORGE: k = S(a - 6, a + 46, m) * S(b + 6, b - 46, m) * (side > 0); up = road + H * (1 + .22 * noise(x, y, 37, 2)) * S(9.5, 18, r) - .55 * np.maximum(r - 36, 0); h = np.where((k > 0) & (r < 80), h + (np.maximum(h, up) - h) * k * S(80, 60, r), h)
     for a, b, sd, r0, r1, dy in BENCHES: k = S(a - 14, a + 2, m) * S(b + 14, b - 2, m) * S(r0 - 3, r0, r) * S(r1 + 16, r1, r) * (side == sd); h = h + (road + dy - h) * k
+    # the buried city's pit, a scarp of ash behind it
+    for a, b, sd, deep in PITS: k = S(a - 1, a + 4, m) * S(b + 1, b - 4, m) * (side == sd) * S(6.9, 7.6, r) * S(130, 70, r); to = road - (deep + .9) * S(7.2, 9, r) + np.where(r > 36, (deep + .9 + 5.7) * S(39.5, 47, r), 0); h = h + (np.where(r < 50, to, np.maximum(h, to)) - h) * k
     return h.reshape(shp)
 
 

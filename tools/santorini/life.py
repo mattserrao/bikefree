@@ -17,7 +17,8 @@ def apply(S, api):
     for k, m in enumerate(range(7440, 11700, 104)): people(m, 'left', 4.6, 3, 'mixed', 8, face='away' if k % 2 else 'road', roadYM=.19)
     for m in range(18690, 19300, 52): people(m, 'left' if m % 4 else 'right', 4.1, 3, 'cheer', 9)
     for m, sd, lat, n, pose in ((44, 'right', 9, 4, 'talk'), (4600, 'right', 11, 4, 'talk'), (6420, 'right', 11, 4, 'talk'), (12222, 'left', 6.6, 3, 'mixed'), (14400, 'left', 6.6, 2, 'mixed'), (16210, 'left', 8.2, 5, 'talk'), (16700, 'right', 5.6, 2, 'talk'), (15800, 'left', 5.6, 2, 'talk'), (17100, 'left', 5.6, 3, 'cheer'), (17840, 'right', 6.0, 3, 'cheer')): people(m, sd, lat, n, pose)
-    for m, lat in ((6660, 13), (6680, 15), (5700, 14), (17620, -14)): people(m, 'right' if lat > 0 else 'left', abs(lat), 3, 'mixed', 14, face='around', note='the harvest')
+    for m, lat in ((6660, 13), (6680, 15), (6120, 14), (17620, -14)): people(m, 'right' if lat > 0 else 'left', abs(lat), 3, 'mixed', 14, face='around', note='the harvest')
+    for m, lat, n, pose in ((5466, 19, 2, 'talk'), (5512, 19.5, 3, 'mixed'), (5601, 17, 4, 'photo'), (5655, 19.5, 2, 'sit'), (5712, 12.5, 4, 'photo'), (5745, 12.5, 3, 'talk'), (5822, 19.5, 2, 'mixed'), (5890, 12, 3, 'talk'), (5975, 19.5, 3, 'mixed')): people(m, 'right', lat, n, pose, 5, roadYM=-2.25, note='the dig')
     I('train', 6640, 13.5, face='along', dy=.0)
     # ---- small finds, each against a light background
     I('octo', 96, 6.4, y=.05, yaw=30); I('cat', 7705, -5.0, y=1.04, face='road', scale=1.25); I('wed', 10984, -4.6, y=.08, face='back', yaw=25, scale=1.05); I('train', 14330, -8.2, face='back', y=-.15); I('cat', 16244, 5.6, y=1.0, face='road', scale=1.25); I('train', 1390, -7.2 if False else 7.4, face='back', dy=0)

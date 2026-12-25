@@ -3742,6 +3742,31 @@
    "easeM": 60
   },
   {
+   "name": "The buried city",
+   "fromM": 5500,
+   "toM": 5562,
+   "lat": 36.393774,
+   "lon": 25.43895,
+   "topM": 6,
+   "maxDeg": 24,
+   "backM": 1,
+   "riseM": 1.4,
+   "downDeg": 0,
+   "easeM": 40
+  },
+  {
+   "name": "The painted gallery",
+   "fromM": 5668,
+   "toM": 5712,
+   "lat": 36.395223,
+   "lon": 25.438652,
+   "topM": 1,
+   "maxDeg": 24,
+   "backM": 1,
+   "riseM": 0.6,
+   "easeM": 36
+  },
+  {
    "name": "Fira’s blue domes",
    "fromM": 8230,
    "toM": 8300,
@@ -3753,6 +3778,19 @@
    "riseM": 2.4,
    "downDeg": 2,
    "easeM": 45
+  },
+  {
+   "name": "Oia, white on its cliff",
+   "fromM": 10290,
+   "toM": 10350,
+   "lat": 36.4615,
+   "lon": 25.378,
+   "topM": 430,
+   "maxDeg": 34,
+   "backM": 0,
+   "wideDeg": -6,
+   "riseM": 0.8,
+   "easeM": 40
   },
   {
    "name": "Skaros rock",
@@ -3783,10 +3821,11 @@
    "toM": 12140,
    "lat": 36.4615,
    "lon": 25.378,
-   "topM": 60,
+   "topM": 330,
    "maxDeg": 74,
    "backM": 4,
-   "riseM": 3,
+   "wideDeg": -10,
+   "riseM": 1.5,
    "easeM": 60
   },
   {

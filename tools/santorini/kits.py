@@ -20,3 +20,4 @@ if __name__ == '__main__':
     try: from santorini import isle
     except ImportError: sys.exit()
     write('isle', isle.THINGS, 'Santorini: the quay, lava, vines, cave houses, windmills, boats, small finds (tools/santorini/isle.py)', isle.REACH, isle.FOOT, isle.GLOW)
+    from santorini import dig; write('dig', dig.THINGS, 'Santorini: the buried city, its ruins, painted walls and ash banks, our own pictures (tools/santorini/dig.py)', dig.REACH, dig.FOOT, dig.GLOW)

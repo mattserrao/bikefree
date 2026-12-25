@@ -25,6 +25,37 @@ def myld(far):      # the same against the light, in its own shade
     m = myl(far); m.C = [np.asarray(c, float) * (.30, .27, .33) if k[0] == 0 else c for c, k in zip(m.C, m.K)]; return m
 @thing('mylsaild', reach=2600)
 def mylsaild(far): m = mylsail(far); m.C = [np.asarray(c, float) * (.34, .28, .32) for c in m.C]; return m
+def edge(w, seed):
+    def f(far):      # a strip of pale flagstones at the foot of a wall, level with the road, 5 m of it
+        m = V(seed); i = .08 if far else .30; up(m, [(-2.53, 0, i), (2.53, 0, i), (2.53, 0, w), (-2.53, 0, w)], '#d3c8b5' if far else '#e4dccd')
+        if far: return m
+        z = .30
+        m.quad((2.53, -.10, .06), (-2.53, -.10, .06), (-2.53, .012, .08), (2.53, .012, .08), '#b9ab95'); up(m, [(-2.53, .012, .08), (2.53, .012, .08), (2.53, .012, .30), (-2.53, .012, .30)], '#ddd3c1')      # its inner edge: one plain line of kerb
+        for r, d in enumerate(((w - .3) * .36, (w - .3) * .30, (w - .3) * .34)):
+            x = -2.5
+            while x < 2.45: l = min(2.5 - x, m.R.uniform(.6, 1.25)); l = 2.5 - x if 2.5 - x - l < .4 else l; e = m.R.uniform(0, .07, 4); up(m, [(x + .03 + e[0], .012, z + .02), (x + l - .03 - e[1], .012, z + .02), (x + l - .03 - e[2], .012, z + d - .07), (x + .03 + e[3], .012, z + d - .07)], tint(['#cdbfa8', '#c2b39b', '#d6cab5', '#bbaa90'][int(m.R.integers(4))], m.R.uniform(.95, 1.05))); x += l
+            z += d
+        return m
+    return f
+thing('gut', 5, 2.2, 420)(edge(2.18, 141)); thing('gut2', 5, 2.2, 420)(edge(2.18, 142)); thing('gut3', 5, 2.2, 420)(edge(2.18, 143)); thing('gut4', 5, 2.2, 420)(edge(2.18, 144))
+def town(seed):      # Oia from half the island away: 120 m of it in large forms, for the eye at three to five kilometres only
+    def f(far):
+        m = V(seed); R = np.random.default_rng(seed)
+        for k in range(6):
+            x = -60.; z = 40 - k * 15; y = -k * 12.5
+            while x < 58:
+                w = R.uniform(9, 17); h = R.choice((8, 10, 14, 19 if k < 2 else 11)); c = OCHRE if R.random() < .07 else '#e8b9a4' if R.random() < .06 else (WHITE, WHITE2, WHITE)[int(R.integers(3))]; cube(m, x + w / 2, z, w - .6, 14, y - 18, y + h, c, .05, False); q = R.random()
+                if q < .22: vault(m, x + w / 2, z, w - 1, 14, y + h, 3.6, n=5)
+                elif q < .34: dome(m, x + w / 2, y + h - 1, z + 6, 5.2, True, cross=False)
+                for j in range(2):
+                    if R.random() < .8: g = R.random() < .6; a = x + w * (.2 + .42 * j); m.F(a, a + 2.4, y + h - 6.4, y + h - 3.2, z - .1, LIT if g else BLUE, .9 if g else 0)
+                x += w + R.choice((0, .5, 5))
+        return m
+    return f
+thing('oia1', reach=9000)(town(151)); thing('oia2', reach=9000)(town(152))
+@thing('oiam', reach=9000)
+def oiam(far):      # a mill to be seen over the water from half the island away, its wheel standing still
+    m = myl(True); m.turned(lambda: [m.rod((0, 0, 0), (math.cos(t) * 4.6, math.sin(t) * 4.6, 0), .12, .08, 4, WOOD) or m.poly([(math.cos(t) * 1.2, math.sin(t) * 1.2), (math.cos(t) * 4.4, math.sin(t) * 4.4), (math.cos(t + .38) * 3.6, math.sin(t + .38) * 3.6)], -.05, '#f4eee0') for t in np.arange(12) / 12 * 6.2832], 0, -4.6, 0, 7.0); return m
 @thing('mylsail', reach=2600)
 def mylsail(far):      # its wheel: twelve spars, a ring, triangles of cloth furled to a half; turns about z
     m = V(2); R_ = 4.6; m.ball(0, 0, 0, .32, WOOD, 6)
