@@ -48,6 +48,7 @@ KINDS.pavilion = { mix: [[2, 1]], walls: ['#a98d78', '#d8cdbb', '#8a6a58', '#e4d
 // Fifth Avenue's limestone fronts, brownstones in the side streets, Midtown's glass; no shop signs on the park's side
 const BRICK = ['#a8876a', '#b5977a', '#9a6f55', '#c4ab8c', '#8c5f4a', '#d0bd9f', '#ab8d74', '#bfa286'], LIME = ['#d8cdb6', '#cdc1a8', '#e0d7c3', '#c6b89d', '#d3c6ac'];
 KINDS.prewar = { mix: [[8, .94], [6, .06]], walls: [...BRICK, ...BRICK, ...LIME], minM: 40, maxM: 62, fh: 3.35, shop: 0, lit: .3, warm: .9, blades: 0, foot: '#d2c7b0', cornice: 1, step: [10, 3] };
+KINDS.parkside = { mix: [[8, 1]], walls: [...LIME, '#a4614a', '#8f523f', '#c99b70', '#b8835e', '#ddd0b4', '#7d5a49', '#c8b08c', '#9c6a4c'], minM: 24, maxM: 68, fh: 3.4, shop: 0, lit: .42, warm: .92, blades: 0, foot: '#dcd2be', cornice: 1, step: [9, 2.8] };      // ([central park, second round] no two neighbours alike)
 KINDS.fifth = { mix: [[8, .96], [3, .04]], walls: [...LIME, ...LIME, ...LIME, ...BRICK], minM: 38, maxM: 58, fh: 3.4, shop: 0, lit: .3, warm: .9, blades: 0, foot: '#dcd2be', cornice: 1, step: [9, 2.6] };
 KINDS.brownstone = { mix: [[8, 1]], walls: ['#6e4a3a', '#7d5845', '#8a6450', '#9a6a52', '#d8cdb6', '#a8876a'], minM: 14, maxM: 22, fh: 3.5, shop: 0, lit: .3, warm: .9, blades: 0, cornice: .8 };
 KINDS.harlem = { mix: [[8, .92], [6, .08]], walls: [...BRICK, '#8a5a44', '#7c5548', '#9a6f55'], minM: 18, maxM: 34, fh: 3.2, shop: 0, lit: .3, warm: .85, blades: 0, foot: '#c4b69c', cornice: .8 };
