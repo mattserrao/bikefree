@@ -6000,16 +6000,16 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 | `er_bridge` | fingerlakes/erie.json | 344 / 344 | eriecanal |
 | `hk_rock` | haleakala/haleakala.json | 564 / 244 / 122 | haleakala |
 | `hk_rockb` | haleakala/haleakala.json | 564 / 244 / 122 | haleakala |
-| `hh_a_wornrock` | hetchhetchy/shore.json | 1800 / 570 / 270 | hetchhetchy |
-| `hh_b_wornrock` | hetchhetchy/shore.json | 1800 / 570 / 270 | hetchhetchy |
-| `hh_c_wornrock` | hetchhetchy/shore.json | 2580 / 810 / 270 | hetchhetchy |
-| `hh_d_wornrock` | hetchhetchy/shore.json | 1020 / 330 / 180 | hetchhetchy |
-| `hh_e_wornrock` | hetchhetchy/shore.json | 2340 / 720 / 270 | hetchhetchy |
-| `hh_housea_wornrock` | hetchhetchy/shore.json | 3900 / 1200 / 270 | hetchhetchy |
-| `hh_houseb_wornrock` | hetchhetchy/shore.json | 3120 / 960 / 270 | hetchhetchy |
-| `hh_housec_wornrock` | hetchhetchy/shore.json | 3120 / 960 / 270 | hetchhetchy |
-| `hh_slaba_wornrock` | hetchhetchy/shore.json | 3120 / 960 / 180 | hetchhetchy |
-| `hh_slabb_wornrock` | hetchhetchy/shore.json | 3120 / 960 / 180 | hetchhetchy |
+| `hh_a_wornrock` | hetchhetchy/shore.json | 996 / 404 / 268 | hetchhetchy |
+| `hh_b_wornrock` | hetchhetchy/shore.json | 986 / 426 / 272 | hetchhetchy |
+| `hh_c_wornrock` | hetchhetchy/shore.json | 1556 / 578 / 264 | hetchhetchy |
+| `hh_d_wornrock` | hetchhetchy/shore.json | 629 / 256 / 184 | hetchhetchy |
+| `hh_e_wornrock` | hetchhetchy/shore.json | 1216 / 424 / 260 | hetchhetchy |
+| `hh_housea_wornrock` | hetchhetchy/shore.json | 2208 / 816 / 288 | hetchhetchy |
+| `hh_houseb_wornrock` | hetchhetchy/shore.json | 1602 / 586 / 252 | hetchhetchy |
+| `hh_housec_wornrock` | hetchhetchy/shore.json | 1846 / 692 / 304 | hetchhetchy |
+| `hh_slaba_wornrock` | hetchhetchy/shore.json | 1340 / 526 / 156 | hetchhetchy |
+| `hh_slabb_wornrock` | hetchhetchy/shore.json | 1368 / 536 / 152 | hetchhetchy |
 | `za_peakrock` | kaap/chapdrive.json | 1716 | chapmans |
 | `za_rockbank` | kaap/chapdrive.json | 2788 / 786 / 294 | chapmans |
 | `za_rockfort` | kaap/chapdrive.json | 842 / 230 | chapmans |
@@ -6939,7 +6939,7 @@ Every field a route's scene may have (`js/world/toolbox/scene-schema.js` has the
 | `cloudFall` | path, widthM, count, sizeM, mps, deepM, amount, keys, seed | [haleakala treatment] rivers of cloud pouring over a ridge and dissolving below: path [[lat, lon], …], widthM [at the head, at the foot], keys [[metre, how much 0-1], …]; the engine only | 1 |
 | `glory` | zones, ringDeg, downDeg, amount, topM, easeM | [haleakala treatment] the rider's shadow in rings of colour on a sea of cloud below, opposite a low sun (a Brocken spectre): zones [[fromM, toM], …]; the engine only | 1 |
 | `summitLight` | azDeg, upDeg, color, softM, assets, keys | [chalten treatment] first light on the summits while the road still lies in the shade: a red glow that comes down the rock (keys: [[metre, height of its lower edge above the sea, strength], …]; assets: the placed models that take it, besides the ground); the … | 2 |
-| `stillLake` | lat, lon, fromM, toM, easeM, ripple, strong | [trecime treatment] one lake that truly mirrors what stands beyond it, along a stretch of road that looks over it (the scene drawn a second time there: keep it short); the engine only | 2 |
+| `stillLake` | lat, lon, fromM, toM, easeM, ripple, strong, whole | [trecime treatment] one lake that truly mirrors what stands beyond it, along a stretch of road that looks over it (the scene drawn a second time there: keep it short); the engine only | 2 |
 | `cloudVeil` | along, dense, acrossM, lat, lon, reachM, highM, sizeM, count, windDeg, mps, keys | [castillo treatment] cloud hanging round a peak that closes in and tears open along the ride (keys: [[metre, how much 0-1], …]); the engine only | 2 |
 | `roadsidePeople` | atM, side, lat, alongM, count, pose, face, seatM, deepM, roadYM, kids, look, note, cap, at, yM, faceDeg | ([siena treatment] cap: more people at once, for a full square; at, yM, faceDeg: a place on the map) [pico de águila treatment] people at one place beside any road: pose mixed \| sit \| cheer \| talk \| swim (in a river, deepM); face road \| away \| around | 15 |
 | `groundFlocks` | atM, side, lat, count, spreadM, riseM, span, body, back, wing | [silverton treatment] birds feeding beside the road that go up as the rider comes and wheel over him | 11 |

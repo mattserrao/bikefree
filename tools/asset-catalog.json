@@ -25024,9 +25024,9 @@
    "kit": "models/hetchhetchy/shore.json",
    "kind": "rock",
    "lods": [
-    1800,
-    570,
-    270
+    996,
+    404,
+    268
    ],
    "format": "bikefree-scenery-1",
    "users": [
@@ -25039,9 +25039,9 @@
    "kit": "models/hetchhetchy/shore.json",
    "kind": "rock",
    "lods": [
-    1800,
-    570,
-    270
+    986,
+    426,
+    272
    ],
    "format": "bikefree-scenery-1",
    "users": [
@@ -25099,9 +25099,9 @@
    "kit": "models/hetchhetchy/shore.json",
    "kind": "rock",
    "lods": [
-    2580,
-    810,
-    270
+    1556,
+    578,
+    264
    ],
    "format": "bikefree-scenery-1",
    "users": [
@@ -25144,9 +25144,9 @@
    "kit": "models/hetchhetchy/shore.json",
    "kind": "rock",
    "lods": [
-    1020,
-    330,
-    180
+    629,
+    256,
+    184
    ],
    "format": "bikefree-scenery-1",
    "users": [
@@ -25204,9 +25204,9 @@
    "kit": "models/hetchhetchy/shore.json",
    "kind": "rock",
    "lods": [
-    2340,
-    720,
-    270
+    1216,
+    424,
+    260
    ],
    "format": "bikefree-scenery-1",
    "users": [
@@ -25234,9 +25234,9 @@
    "kit": "models/hetchhetchy/shore.json",
    "kind": "rock",
    "lods": [
-    3900,
-    1200,
-    270
+    2208,
+    816,
+    288
    ],
    "format": "bikefree-scenery-1",
    "users": [
@@ -25249,9 +25249,9 @@
    "kit": "models/hetchhetchy/shore.json",
    "kind": "rock",
    "lods": [
-    3120,
-    960,
-    270
+    1602,
+    586,
+    252
    ],
    "format": "bikefree-scenery-1",
    "users": [
@@ -25264,9 +25264,9 @@
    "kit": "models/hetchhetchy/shore.json",
    "kind": "rock",
    "lods": [
-    3120,
-    960,
-    270
+    1846,
+    692,
+    304
    ],
    "format": "bikefree-scenery-1",
    "users": [
@@ -25339,9 +25339,9 @@
    "kit": "models/hetchhetchy/shore.json",
    "kind": "rock",
    "lods": [
-    3120,
-    960,
-    180
+    1340,
+    526,
+    156
    ],
    "format": "bikefree-scenery-1",
    "users": [
@@ -25354,9 +25354,9 @@
    "kit": "models/hetchhetchy/shore.json",
    "kind": "rock",
    "lods": [
-    3120,
-    960,
-    180
+    1368,
+    536,
+    152
    ],
    "format": "bikefree-scenery-1",
    "users": [

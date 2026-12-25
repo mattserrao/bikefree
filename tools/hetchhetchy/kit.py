@@ -10,15 +10,28 @@ from pittsburgh_kit import M, rgb
 SCALE = 100; SILVER, SILVERD, CHAR, CHARL = '#a8a196', '#7d766b', '#2a2725', '#6a625a'
 
 
-def stone(m, at, size, seed, far, cuts=16, soft=.022, col='#6f6c65', dark='#514f4a', foot=.35):
+def stone(m, at, size, seed, far, cuts=20, soft=0, col='#6f6c65', dark='#514f4a', foot=.35):
     """One block of granite: a ball cut flat on several sides, its edges rounded by ice, streaked darker down its sides."""
-    n, k = ((26, 16), (15, 9), (9, 6))[far]; R = np.random.default_rng(seed); D = []
-    for _ in range(cuts): v = R.normal(size=3); v[1] *= .75; v /= np.linalg.norm(v); D.append((v, R.uniform(.46, .78)))
-    t = np.pi * np.arange(k + 1) / k; a = 2 * np.pi * np.arange(n) / n; V = np.stack([np.outer(np.sin(t), np.cos(a)), np.outer(np.cos(t), np.ones(n)), np.outer(np.sin(t), np.sin(a))], -1).reshape(-1, 3); q = np.ones(len(V))
-    for c, d in D: e = V @ c; r = np.where(e > .05, d / np.maximum(e, .05), 9.); q = -soft * np.log(np.exp(-q / soft) + np.exp(-r / soft))
-    P = V * q[:, None] * np.array(size); turn = R.uniform(0, 6.28); c, s = math.cos(turn), math.sin(turn); P = np.stack([P[:, 0] * c + P[:, 2] * s, P[:, 1], -P[:, 0] * s + P[:, 2] * c], 1); I = []
-    for j in range(k):
-        for i in range(n): A, B, C, E = j * n + i, j * n + (i + 1) % n, (j + 1) * n + i, (j + 1) * n + (i + 1) % n; I += [(A, B, C), (B, E, C)]
+    from scipy.spatial import HalfspaceIntersection, ConvexHull
+    R = np.random.default_rng(seed); D = [(v / np.linalg.norm(v), R.uniform(.62, .84)) for v in R.normal(size=(cuts, 3)) * (1, .8, 1)]
+    # its corners worn off by the ice: a second, looser set of cuts takes only the points
+    ball = [(math.sin(t) * math.cos(a), math.cos(t), math.sin(t) * math.sin(a)) for i in range(60) for t, a in ((math.acos(1 - 2 * (i + .5) / 60), i * 2.39996 + seed),)]; D += [(np.array(v), .90 + .05 * R.random()) for v in ball[::(1, 2, 3)[far]]]
+    P = ConvexHull(HalfspaceIntersection(np.array([[*c, -d] for c, d in D]), np.zeros(3)).intersections); P, I = P.points * np.array(size), [tuple(q) for q in P.simplices]
+    turn = R.uniform(0, 6.28); c, s = math.cos(turn), math.sin(turn); P = np.stack([P[:, 0] * c + P[:, 2] * s, P[:, 1], -P[:, 0] * s + P[:, 2] * c], 1)
+    for _ in range(60):      # (long sides halved, so that the colours have somewhere to change)
+        E = {}; new = []; lim = (.42, .8, 9)[far] * max(size)
+        def half(a, b):
+            nonlocal P
+            if (a, b) not in E: E[a, b] = E[b, a] = len(P); P = np.vstack([P, (P[a] + P[b]) / 2])
+            return E[a, b]
+        done = True
+        cut = {tuple(sorted((a, b))) for t in I for a, b in zip(t, t[1:] + t[:1]) if np.linalg.norm(P[a] - P[b]) > lim}
+        for t in I:
+            L = [(np.linalg.norm(P[t[k]] - P[t[(k + 1) % 3]]), k) for k in range(3)]; on = [k for _, k in sorted(L, reverse=True) if tuple(sorted((t[k], t[(k + 1) % 3]))) in cut]
+            if not on: new.append(t); continue
+            done = False; k = on[0]; a, b, c2 = t[k], t[(k + 1) % 3], t[(k + 2) % 3]; h = half(a, b); new += [(a, h, c2), (h, b, c2)]
+        I = new
+        if done: break
     # broken faces, each its own light; a slow mottling and runs of water, lichen on the backs, damp at the foot
     from kit_noise import mottle
     q1, q2 = mottle(P / 1.3 + seed, seed), mottle(P / .42 + seed, seed + 1); ang = np.arctan2(P[:, 2], P[:, 0]); up = np.clip((P[:, 1] / size[1] + 1) / 1.1, 0, 1); run = np.clip(np.sin(ang * 5 + seed + q1) * .6 + np.sin(ang * 13 + seed * 2) * .4 - .2, 0, 1) * np.clip(1.15 - up, 0, 1)
