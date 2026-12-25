@@ -208,16 +208,25 @@ def packhorse(far):      # a packhorse bridge, one steep arch over a beck, no ra
             for sd in (-1, 1): x, y = math.cos(t) * 4.62, math.sin(t) * 2.58 - .12; m.box(x, y - .05, sd * (W_ / 2 + .02), .30, .52 * (.6 + .4 * math.sin(t)), .10, hue(SLATEL, SLATE, R.random()))
     return m
 @thing('br_archside', 420, 0)
-def archside(far):      # one side of a stone road bridge, 14 m along x, seen from the beck (−z): a round arch with the dark under it, a parapet with a rounded top; y 0 is the road
-    m = M(23); R = m.R; n = 20 if not far else 10; X = lambda i: -7. + 14. * i / n; A = 2.9; low = -3.6; hump = lambda x: .92 + .30 * math.cos(x / 7 * math.pi / 2); arch = lambda x: -2.5 + 1.95 * math.sqrt(max(0, 1 - (x / A) ** 2)) if abs(x) < A else low
+def archside(far):      # one side of a stone road bridge, 14 m along x, seen from the beck (−z): a round arch with the dark under it, a parapet of coursed slate with stones on edge along its top; y 0 is the road
+    m = M(23); R = m.R; n = 28 if not far else 10; X = lambda i: -7. + 14. * i / n; A = 2.9; low = -3.6; hump = lambda x: .74 + .26 * math.cos(x / 7 * math.pi / 2); arch = lambda x: -2.5 + 1.95 * math.sqrt(max(0, 1 - (x / A) ** 2)) if abs(x) < A else low; stone = lambda: hue(hue(hue(SLATE, SLATED, R.random()), SLATEL, max(0, R.random() - .55) * 1.6), MOSS, .55 * R.random() ** 2)
     for i in range(n):
         a, b = X(i), X(i + 1); rows = 9 if not far else 1
         for j in range(rows):
-            f = lambda x, t: max(arch(x), low) + (hump(x) - max(arch(x), low)) * t; t0, t1 = j / rows, (j + 1) / rows; c = hue(hue(SLATE, SLATED, R.random()), SLATEL, max(0, R.random() - .7) * 1.5); c = hue(c, MOSS, .6 * R.random() ** 2); s = 0 if far else R.uniform(-.03, .03); m.quad((b, f(b, t0), s), (a, f(a, t0), s), (a, f(a, t1), s), (b, f(b, t1), s), c)
-        m.quad((a, 0, .5), (b, 0, .5), (b, hump(b), .5), (a, hump(a), .5), hue(SLATE, SLATED, R.random())); m.quad((b, hump(b), -.08), (a, hump(a), -.08), (a, hump(a), .56), (b, hump(b), .56), hue(SLATEL, MOSSL, .5 * R.random()))
+            f = lambda x, t: max(arch(x), low) + (0 - max(arch(x), low)) * t; t0, t1 = j / rows, (j + 1) / rows; s = 0 if far else R.uniform(-.03, .03); m.quad((b, f(b, t0), s), (a, f(a, t0), s), (a, f(a, t1), s), (b, f(b, t1), s), stone())
+    for sd, z in ((-1, 0.), (1, .5)):      # the parapet, both faces: thin courses, their joints broken
+        rows = 5 if not far else 1; m.quad(*([(7, 0, z), (-7, 0, z), (-7, .7, z), (7, .7, z)][::1 if sd < 0 else -1]), tint(SLATED, .6))
+        for j in range(rows):
+            x = -7. - .4 * R.random()
+            while x < 7:
+                w = (.35 + .6 * R.random()) * (4 if far else 1); x0, x1 = max(-7, x), min(7, x + w); x += w
+                if x1 - x0 < .05: continue
+                h = hump((x0 + x1) / 2); y0, y1 = h * j / rows + .012, h * (j + 1) / rows - .012; o = z + sd * R.uniform(.02, .06); P = [(x1 - .012, y0, o), (x0 + .012, y0, o), (x0 + .012, y1, o), (x1 - .012, y1, o)]; m.quad(*(P if sd < 0 else P[::-1]), stone())
+    x = -7.
+    while x < 7: w = (.14 + .16 * R.random()) * (4 if far else 1); m.box(x + w / 2, hump(x) - .04, .25, w - .015, .16 + .12 * R.random(), .60, stone()); x += w
     m.quad((A, low, .7), (-A, low, .7), (-A, -.4, .7), (A, -.4, .7), '#14181a')
     for i in range(0 if far else 15): t = math.pi * (i + .5) / 15; m.box(math.cos(t) * (A + .1), -2.5 + math.sin(t) * 2.05, -.05, .36, .46, .16, hue(SLATEL, SLATE, R.random()))
-    for sx in (-1, 1): m.box(sx * 7.1, low, .24, .8, 3.6 + 1.25, .8, SLATE); m.box(sx * 7.1, 1.25, .24, .95, .16, .95, SLATEL)
+    for sx in (-1, 1): m.box(sx * 7.05, low, .25, .5, 3.6 + .82, .66, stone())
     return m
 @thing('br_barn', 420, .3)
 def barn(far):      # a field barn of slate, a roof of big slates, a cart door

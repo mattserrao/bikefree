@@ -7,7 +7,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 from linncove.kit import M, SCALE, pack, lump, hue, mix, rgb, hexed, R01
 from hardknott import ground, scafell, way
 OUT = os.path.join(ROOT, 'models/hardknott/hardknott.json')
-WALL, WALLD, COPE, LICHEN, TURF, TURFD, GRAVEL = '#6b716f', '#535958', '#7f8580', '#84886f', '#5f7436', '#7c8048', '#8f8a7c'
+WALL, WALLD, COPE, LICHEN, TURF, TURFD, GRAVEL = '#62645a', '#3f4442', '#6f726a', '#7d7c5c', '#5f7436', '#7c8048', '#8f8a7c'
 
 
 def packed(V, N, C):
@@ -22,13 +22,13 @@ def scafells():
 
 
 # ---------------------------------------------------------------------------------------------------------------- the fort
-def course(m, a, b, h, w, far, seed, y=0., rough=.10, cope=True):
+def course(m, a, b, h, w, far, seed, y=0., rough=.17, cope=True):
     """a drystone wall from a to b (x, z), h high, w thick: courses of long and short stones on both faces, a ragged top"""
     a, b = np.array(a, float), np.array(b, float); L = float(np.hypot(*(b - a))); u = (b - a) / L; n = np.array([-u[1], u[0]]); R = np.random.default_rng(seed); at = lambda s, o, hh: (a[0] + u[0] * s + n[0] * o, y + hh, a[1] + u[1] * s + n[1] * o)
-    step = 1.9 if far == 0 else 4.5 if far == 1 else 12.; k = max(1, round(L / step)); T = h * (1 + rough * np.clip(R.normal(size=k + 1), -3.0, 1.2)); s = np.linspace(0, L, k + 1); low = y - 1.6
+    step = 1.7 if far == 0 else 2.8 if far == 1 else 12.; k = max(1, round(L / step)); T = h * (1 + rough * np.clip(R.normal(size=k + 1) - .5 * (R.random(k + 1) < .12) * 3, -3.4, .9)); s = np.linspace(0, L, k + 1); low = y - 1.6
     for i in range(k):
         for o in (-w / 2, w / 2):
-            bb = .92 if o < 0 else 1.08; rows = (max(2, int(h / .5)) if far == 0 else 1)
+            bb = .92 if o < 0 else 1.08; rows = (max(2, int(h / .42)) if far == 0 else max(1, round(h / 1.1)) if far == 1 else 1)
             for j in range(rows):
                 y0, y1 = -3.0 if j == 0 else T[i] * j / rows, T[i] * (j + 1) / rows; z1 = T[i + 1] * (j + 1) / rows; z0 = -3.0 if j == 0 else T[i + 1] * j / rows; mid = s[i] + (s[i + 1] - s[i]) * (.5 if (j % 2) else .32 + .36 * R.random())
                 for p, q in ((s[i], mid), (mid, s[i + 1])) if far == 0 else ((s[i], s[i + 1]),):
@@ -52,9 +52,9 @@ def fort(far):
         n = (6, 3, 2)[far]
         for i in range(n): a0, a1 = (-math.pi / 2 + math.pi / 2 * (i + q) / n for q in (0, 1)); wall(T(H - R0 + R0 * math.cos(a0), -H + R0 + R0 * math.sin(a0)), T(H - R0 + R0 * math.cos(a1), -H + R0 + R0 * math.sin(a1)), h, 1.9, 21 + k * 7 + i)
         for sd in (-1, 1):      # the gate's towers: two stout piers of dressed stone, standing a little higher
-            x, z = T(sd * (G + 1.3), -H + .6); y = flat(z); m.box(x, y - 1.5, z, 3.6, 1.5 + h + .9, 3.6, WALL); m.box(x, y + h + .9, z, 3.9, .35, 3.9, COPE)
+            x, z = T(sd * (G + 1.3), -H + .6); y = flat(z); rough_ = .5 + .5 * R01(k * 2 + sd); m.box(x, y - 1.5, z, 3.6, 1.5 + h + rough_, 3.6, WALL); m.box(x + .5, y + h + rough_, z - .4, 2.4, .45, 2.6, COPE)
             if far == 0:
-                for j in range(1, 9): m.box(x, y + (h + .9) * j / 9 - .02, z, 3.64, .05, 3.64, WALLD)
+                for j in range(1, 9): m.box(x, y + h * j / 9 - .02, z, 3.64, .05, 3.64, WALLD)
         x, z = T(H - 9.5, -H + 9.5); wall((x - 3, z - 3), (x + 3, z - 3), 1.5, .9, 60 + k, cope=False); wall((x + 3, z - 3), (x + 3, z + 3), 1.5, .9, 64 + k, cope=False); wall((x + 3, z + 3), (x - 3, z + 3), 1.5, .9, 68 + k, cope=False); wall((x - 3, z + 3), (x - 3, z - 3), 1.5, .9, 72 + k, cope=False)
     room = lambda x0, z0, x1, z1, h, sd: [wall(a, b, h, 1.0, sd + i, cope=far == 0) for i, (a, b) in enumerate((((x0, z0), (x1, z0)), ((x1, z0), (x1, z1)), ((x1, z1), (x0, z1)), ((x0, z1), (x0, z0))))]
     room(-14, -14, 14, 16, 1.5, 100); wall((-14, 4), (14, 4), 1.2, .9, 110); wall((-5, 4), (-5, 16), 1.2, .9, 112); wall((5, 4), (5, 16), 1.2, .9, 114)      # headquarters: a yard and three rooms

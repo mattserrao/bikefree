@@ -96,17 +96,17 @@
   },
   {
    "name": "Down over the bends",
-   "fromM": 17306,
-   "toM": 17440,
-   "lat": 54.40382,
-   "lon": -3.175637,
+   "fromM": 17278,
+   "toM": 17402,
+   "lat": 54.404173,
+   "lon": -3.175754,
    "topM": 0,
-   "maxDeg": 112,
-   "backM": 2,
-   "liftM": 11,
-   "downDeg": 15,
-   "wideDeg": 8,
-   "easeM": 46
+   "maxDeg": 125,
+   "backM": 3,
+   "liftM": 44,
+   "downDeg": 12,
+   "wideDeg": 4,
+   "easeM": 44
   },
   {
    "name": "Eskdale",

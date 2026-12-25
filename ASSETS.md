@@ -3089,7 +3089,7 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 | `xemay3` | hanoi/street.json | — | hanoi |
 | `xemay4` | hanoi/street.json | — | hanoi |
 | `xemay5` | hanoi/street.json | — | hanoi |
-| `hk_fort_arches` | hardknott/hardknott.json | 32208 / 2294 / 1330 | hardknott |
+| `hk_fort_arches` | hardknott/hardknott.json | 39482 / 4692 / 1330 | hardknott |
 | `hk_scafells` | hardknott/hardknott.json | 17057 | hardknott |
 | `banda` | hellsgate/street.json | — | hellsgate |
 | `board_animals` | hellsgate/street.json | — | hellsgate |
@@ -7555,7 +7555,7 @@ Every field a route's scene may have (`js/world/toolbox/scene-schema.js` has the
 | `farCity` | box, cellM, clearM, file, cores, maxBlocks, tiers, lowBlocks, landmarks, floorM, storeys, keepOut, mansard, walls, dusk | a distant city below the climb: WorldCover blocks (tools/build_far_city.py) and its hills' landmarks | 9 |
 | `viewLanes` | fromM, toM, widthM, lat, lon | [japan] stretches (or a point: lat, lon) where the trees stand back widthM from the road, for a view down it | 85 |
 | `finishView` | clearM, coastM, lane, turnDeg, bearingDeg, side, swingS, liftM, summaryDelayS, viewDeg, clear, pushM, pitchDeg, holdS, brakeMps2, arcM, arcUpM, keep, wideDeg, home, lap | (lap: { … } what differs when laps end, which stop coastM past the lap line) ([big sur treatment] home: { … } what differs when a ride there and back ends where it began) a point-to-point finish: the roll-out eases to a lane and turns the bike toward the view… | 106 |
-| `roadStub` | lengthM, liftM, path, markings | the road drawn on past a one-way stage's end, its corridor cleared | 80 |
+| `roadStub` | lengthM, liftM, path, markings | the road drawn on past a one-way stage's end, its corridor cleared | 81 |
 | `coastRocks` |  | false: no shoreline rocks or sea stacks (an inland road) | 83 |
 | `seaStacks` | atM, offshoreM, widthM, heightM | coast: rocks offshore | 1 |
 | `poles` | side, spacingM, lateralM, fromM, toM, style, where, gaps | (gaps: [[fromM, toM]] none there) utility poles with wires, by houses and fields (where "all": all along); style: structures/utility-poles.js | 44 |
@@ -7655,7 +7655,7 @@ Every field a route's scene may have (`js/world/toolbox/scene-schema.js` has the
 | `groundSteam` | vents, bursts, windDeg, sunDeg, color | [hellsgate treatment] hot ground that steams beside a road: vents that breathe all day, and one that blows while the rider is on its stretch | 1 |
 | `stampede` | fromM, toM, side, kind, count, lat, wideM, longM, awayM, dust, scale | [hellsgate treatment] a great herd that gallops beside the rider in its dust, draws ahead, crosses the road well in front of him and is gone | 1 |
 | `columnRock` | walls, towers, stones, color, color2, fresh, stain, dust, grass, reachM, phone | [hellsgate treatment] cliffs and towers of columnar lava: columns of every width that lean in groups, split and break off slanting, clefts, rubble and fallen drums; the land behind a wall is raised beforehand | 1 |
-| `rockCuts` | fromM, toM, side, footM, maxM, minM, backM, bedM, jointM, deepM, color, color2, wet, seed, phone | [trollstigen treatment] bare rock in level beds where a mountain road is blasted into the hillside, as high as the land behind it asks, wet in places | 7 |
+| `rockCuts` | fromM, toM, side, footM, maxM, minM, backM, bedM, jointM, deepM, color, color2, wet, seed, phone, plain | ([hardknott treatment] plain on the first: a finer stone picture, without the great cracks) [trollstigen treatment] bare rock in level beds where a mountain road is blasted into the hillside, as high as the land behind it asks, wet in places | 7 |
 | `bankWalls` | fromM, toM, side, offM, minM, maxM, parapetM, fallM, closeM, color, cap, bed | [patios treatment] low walls behind an avenue's pavements, as high as the hillside asks, with a planted bed up to the slope; a parapet where the land falls away | 2 |
 | `breach` | asset, atM, right, headDeg, scale, highM, fromM, toM, firstS, everyS, splashM, airS, restM | [chapmans treatment] a whale that leaps out of the sea beside the road as the ride comes by, with its own white water | 1 |
 | `redRock` | file | [grid replacements] red-rock country from a file of landmarks: canyon walls, hoodoos, arches, buttes, a bored tunnel | 2 |

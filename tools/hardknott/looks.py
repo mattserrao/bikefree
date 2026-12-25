@@ -14,7 +14,7 @@ LOOKS = [
     ('The Scafells beyond Cockley Beck', 15832, 15896, PIKE, 1000, 26, dict(backM=3, liftM=2, downDeg=-9, wideDeg=-18, easeM=34)),
     ('The wall of hairpins', 15930, 16090, STACK, 170, 22, dict(backM=3, liftM=7, downDeg=-6, wideDeg=-30, easeM=60)),
     ('Under the hairpins', 16210, 16500, STACK, 190, 16, dict(backM=6, liftM=10, downDeg=-2.5, wideDeg=-22, easeM=90)),
-    ('Down over the bends', 17306, 17440, way.at(16840, 0), 0, 112, dict(backM=2, liftM=11, downDeg=15, wideDeg=8, easeM=46)),
+    ('Down over the bends', 17278, 17402, way.at(16880, 0), 0, 125, dict(backM=3, liftM=44, downDeg=12, wideDeg=4, easeM=44)),
     ('Eskdale', 18030, 18200, way.at(19500, -200), 20, 24, dict(backM=3, liftM=3, downDeg=5, wideDeg=6, easeM=70)),
     ('The Scafells', 18346, 18420, PIKE, 1020, 22, dict(backM=3, wideDeg=4, easeM=36)),
     ('The Scafells again', 18606, 18680, PIKE, 1020, 22, dict(backM=3, wideDeg=4, easeM=36)),

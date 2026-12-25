@@ -37,9 +37,9 @@ def build():
 
 def apply(S, api):
     S['terrainBuild'].update(lakes=True, osmWater=True, mapLakes=True, minLakeHa=1.0, lakeClearM=22); S['water'] = {'lakeReachM': 7000}
-    W = json.load(open(FILE)); down = lambda P: P if way.ele(way.near(*way.xz(*P[0]))[1].item()) >= way.ele(way.near(*way.xz(*P[-1]))[1].item()) else P[::-1]; o = {'color': '#3a4436', 'bank': '#66685c', 'beck': .34}
+    W = json.load(open(FILE)); down = lambda P: P if way.ele(way.near(*way.xz(*P[0]))[1].item()) >= way.ele(way.near(*way.xz(*P[-1]))[1].item()) else P[::-1]; o = {'color': '#3a4436', 'bank': False, 'beck': .34}
     big = {'River Rothay': (11, 2.2), 'River Brathay': (13, 1.9), 'Colwith Beck': (8, 2.0), 'Brathay Head': (5, 1.5), 'Wrynose Beck': (3.4, 1.6), 'River Duddon': (5.5, 1.5), 'Hardknott Gill': (4, 2.0), 'River Esk': (11, 2.2)}
-    S['streams'] = [{'name': n + (' ' + 'ab'[i] if len(Q) > 1 else ''), 'path': down(P), 'widthM': big[n][0], 'minRoadM': 0, 'roadKeepM': 5, 'belowRoadM': big[n][1], 'bedM': .45, **o} for n, Q in W.items() for i, P in enumerate(Q)]
+    S['streams'] = [{'name': n + (' ' + 'ab'[i] if len(Q) > 1 else ''), 'path': down(P), 'widthM': big[n][0], 'minRoadM': 0, 'roadKeepM': 5, 'belowRoadM': big[n][1], 'bedM': .45, **o} for n, Q in W.items() if n != 'Hardknott Gill' for i, P in enumerate(Q)]
     # each end at a bridge runs on, straight, to the mouth of the arch
     for q in S['streams']:
         for e in (0, -1):
@@ -52,6 +52,7 @@ def apply(S, api):
     # stones in the becks: along both edges and a few in midstream, thickest where the water falls
     import random; R = random.Random(8)
     for n, Q in W.items():
+        if n == 'Hardknott Gill': continue      # (it cut a cliff out of the bank above the road)
         for P in Q:
             q = [way.xz(*p) for p in P]; w = big[n][0]; step = 9 if w < 6 else 17
             for (x0, z0), (x1, z1) in zip(q, q[1:]):
