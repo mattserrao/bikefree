@@ -3,43 +3,6 @@
   <metadata><name>Hetch Hetchy · Round the Reservoir</name><desc>Hetch Hetchy, Yosemite National Park. Routed with BRouter on OpenStreetMap data (© OpenStreetMap contributors, ODbL); elevation from AWS Terrain Tiles.</desc></metadata>
   <!-- bikefree-provenance {"tool":"tools/build_park_routes.py","toolSha256":"b23a4a7a01ed","sources":["BRouter (brouter.de) on OpenStreetMap, live at fetch time (ODbL)","AWS Terrain Tiles (terrarium z14; USGS 3DEP and others)"],"inputs":{"files":42,"bytes":4814345,"sha256":"84f8ff567525f73e873cc6c8aa3798f666d9a28d0f096eaffcfd6a28f98f15f0","fetched":["2026-11-30","2026-11-30"]}} -->
   <trk><name>Hetch Hetchy · Round the Reservoir</name><trkseg>
-    <trkpt lat="37.946762" lon="-119.784547"><ele>1166.1</ele></trkpt>
-    <trkpt lat="37.946787" lon="-119.784657"><ele>1165.9</ele></trkpt>
-    <trkpt lat="37.946816" lon="-119.784764"><ele>1165.8</ele></trkpt>
-    <trkpt lat="37.946850" lon="-119.784870"><ele>1165.6</ele></trkpt>
-    <trkpt lat="37.946885" lon="-119.784975"><ele>1165.5</ele></trkpt>
-    <trkpt lat="37.946919" lon="-119.785081"><ele>1165.3</ele></trkpt>
-    <trkpt lat="37.946952" lon="-119.785187"><ele>1165.2</ele></trkpt>
-    <trkpt lat="37.946979" lon="-119.785296"><ele>1165.0</ele></trkpt>
-    <trkpt lat="37.947001" lon="-119.785406"><ele>1164.9</ele></trkpt>
-    <trkpt lat="37.947015" lon="-119.785519"><ele>1164.7</ele></trkpt>
-    <trkpt lat="37.947023" lon="-119.785632"><ele>1164.5</ele></trkpt>
-    <trkpt lat="37.947025" lon="-119.785746"><ele>1164.4</ele></trkpt>
-    <trkpt lat="37.947022" lon="-119.785860"><ele>1164.2</ele></trkpt>
-    <trkpt lat="37.947014" lon="-119.785974"><ele>1164.0</ele></trkpt>
-    <trkpt lat="37.947001" lon="-119.786087"><ele>1163.8</ele></trkpt>
-    <trkpt lat="37.946982" lon="-119.786198"><ele>1163.7</ele></trkpt>
-    <trkpt lat="37.946956" lon="-119.786308"><ele>1163.5</ele></trkpt>
-    <trkpt lat="37.946925" lon="-119.786415"><ele>1163.3</ele></trkpt>
-    <trkpt lat="37.946889" lon="-119.786519"><ele>1163.2</ele></trkpt>
-    <trkpt lat="37.946850" lon="-119.786622"><ele>1163.0</ele></trkpt>
-    <trkpt lat="37.946808" lon="-119.786722"><ele>1162.9</ele></trkpt>
-    <trkpt lat="37.946761" lon="-119.786820"><ele>1162.7</ele></trkpt>
-    <trkpt lat="37.946714" lon="-119.786917"><ele>1162.6</ele></trkpt>
-    <trkpt lat="37.946668" lon="-119.787015"><ele>1162.5</ele></trkpt>
-    <trkpt lat="37.946623" lon="-119.787114"><ele>1162.4</ele></trkpt>
-    <trkpt lat="37.946579" lon="-119.787214"><ele>1162.3</ele></trkpt>
-    <trkpt lat="37.946538" lon="-119.787314"><ele>1162.3</ele></trkpt>
-    <trkpt lat="37.946499" lon="-119.787417"><ele>1162.2</ele></trkpt>
-    <trkpt lat="37.946464" lon="-119.787522"><ele>1162.2</ele></trkpt>
-    <trkpt lat="37.946433" lon="-119.787630"><ele>1162.1</ele></trkpt>
-    <trkpt lat="37.946406" lon="-119.787738"><ele>1162.1</ele></trkpt>
-    <trkpt lat="37.946379" lon="-119.787847"><ele>1162.1</ele></trkpt>
-    <trkpt lat="37.946351" lon="-119.787956"><ele>1162.0</ele></trkpt>
-    <trkpt lat="37.946322" lon="-119.788063"><ele>1162.0</ele></trkpt>
-    <trkpt lat="37.946296" lon="-119.788173"><ele>1162.0</ele></trkpt>
-    <trkpt lat="37.946296" lon="-119.788287"><ele>1162.0</ele></trkpt>
-    <trkpt lat="37.946349" lon="-119.788378"><ele>1162.0</ele></trkpt>
     <trkpt lat="37.946435" lon="-119.788411"><ele>1162.0</ele></trkpt>
     <trkpt lat="37.946524" lon="-119.788395"><ele>1162.0</ele></trkpt>
     <trkpt lat="37.946610" lon="-119.788362"><ele>1162.0</ele></trkpt>
@@ -2901,6 +2864,43 @@
     <trkpt lat="37.946730" lon="-119.784206"><ele>1166.7</ele></trkpt>
     <trkpt lat="37.946735" lon="-119.784320"><ele>1166.5</ele></trkpt>
     <trkpt lat="37.946742" lon="-119.784433"><ele>1166.4</ele></trkpt>
-    <trkpt lat="37.946747" lon="-119.784547"><ele>1166.2</ele></trkpt>
+    <trkpt lat="37.946762" lon="-119.784547"><ele>1166.1</ele></trkpt>
+    <trkpt lat="37.946787" lon="-119.784657"><ele>1165.9</ele></trkpt>
+    <trkpt lat="37.946816" lon="-119.784764"><ele>1165.8</ele></trkpt>
+    <trkpt lat="37.946850" lon="-119.784870"><ele>1165.6</ele></trkpt>
+    <trkpt lat="37.946885" lon="-119.784975"><ele>1165.5</ele></trkpt>
+    <trkpt lat="37.946919" lon="-119.785081"><ele>1165.3</ele></trkpt>
+    <trkpt lat="37.946952" lon="-119.785187"><ele>1165.2</ele></trkpt>
+    <trkpt lat="37.946979" lon="-119.785296"><ele>1165.0</ele></trkpt>
+    <trkpt lat="37.947001" lon="-119.785406"><ele>1164.9</ele></trkpt>
+    <trkpt lat="37.947015" lon="-119.785519"><ele>1164.7</ele></trkpt>
+    <trkpt lat="37.947023" lon="-119.785632"><ele>1164.5</ele></trkpt>
+    <trkpt lat="37.947025" lon="-119.785746"><ele>1164.4</ele></trkpt>
+    <trkpt lat="37.947022" lon="-119.785860"><ele>1164.2</ele></trkpt>
+    <trkpt lat="37.947014" lon="-119.785974"><ele>1164.0</ele></trkpt>
+    <trkpt lat="37.947001" lon="-119.786087"><ele>1163.8</ele></trkpt>
+    <trkpt lat="37.946982" lon="-119.786198"><ele>1163.7</ele></trkpt>
+    <trkpt lat="37.946956" lon="-119.786308"><ele>1163.5</ele></trkpt>
+    <trkpt lat="37.946925" lon="-119.786415"><ele>1163.3</ele></trkpt>
+    <trkpt lat="37.946889" lon="-119.786519"><ele>1163.2</ele></trkpt>
+    <trkpt lat="37.946850" lon="-119.786622"><ele>1163.0</ele></trkpt>
+    <trkpt lat="37.946808" lon="-119.786722"><ele>1162.9</ele></trkpt>
+    <trkpt lat="37.946761" lon="-119.786820"><ele>1162.7</ele></trkpt>
+    <trkpt lat="37.946714" lon="-119.786917"><ele>1162.6</ele></trkpt>
+    <trkpt lat="37.946668" lon="-119.787015"><ele>1162.5</ele></trkpt>
+    <trkpt lat="37.946623" lon="-119.787114"><ele>1162.4</ele></trkpt>
+    <trkpt lat="37.946579" lon="-119.787214"><ele>1162.3</ele></trkpt>
+    <trkpt lat="37.946538" lon="-119.787314"><ele>1162.3</ele></trkpt>
+    <trkpt lat="37.946499" lon="-119.787417"><ele>1162.2</ele></trkpt>
+    <trkpt lat="37.946464" lon="-119.787522"><ele>1162.2</ele></trkpt>
+    <trkpt lat="37.946433" lon="-119.787630"><ele>1162.1</ele></trkpt>
+    <trkpt lat="37.946406" lon="-119.787738"><ele>1162.1</ele></trkpt>
+    <trkpt lat="37.946379" lon="-119.787847"><ele>1162.1</ele></trkpt>
+    <trkpt lat="37.946351" lon="-119.787956"><ele>1162.0</ele></trkpt>
+    <trkpt lat="37.946322" lon="-119.788063"><ele>1162.0</ele></trkpt>
+    <trkpt lat="37.946296" lon="-119.788173"><ele>1162.0</ele></trkpt>
+    <trkpt lat="37.946296" lon="-119.788287"><ele>1162.0</ele></trkpt>
+    <trkpt lat="37.946349" lon="-119.788378"><ele>1162.0</ele></trkpt>
+    <trkpt lat="37.946435" lon="-119.788411"><ele>1162.0</ele></trkpt>
   </trkseg></trk>
 </gpx>
