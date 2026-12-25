@@ -1,0 +1,29 @@
+"""The way home as a ride of its own: where the camera turns out and home, the fog that comes in under Bixby at sunset, the lights of Carmel Highlands, the two finishes. The sky itself: js/engine/routes.js "bigsur" (rideLight, by the ride's own metre)."""
+import math
+
+
+def apply(S, api):
+    W, R = api['W'], api['R']; HOME = lambda m: round(W.TOTAL - m); at = lambda m, l: dict(zip(('lat', 'lon'), (round(v, 6) for v in W.at(m, l))))
+    BX = at(15700, 0); RC = at(14600, 0); PS = dict(lat=round(api['tower'][0], 6), lon=round(api['tower'][1], 6)); GR = at(7721, 0)
+    import finish
+    out = [dict(name='Bixby Creek Bridge', fromM=15320, toM=15590, **BX, topM=70, maxDeg=34, backM=3, liftM=1.5, riseM=4, wideDeg=3, easeM=70), dict(name='Point Sur from Hurricane Point', fromM=17330, toM=17560, **PS, topM=110, maxDeg=40, backM=3, wideDeg=-8, easeM=70), dict(name='Rocky Creek', fromM=14290, toM=14500, **RC, topM=60, maxDeg=30, backM=2, liftM=1, wideDeg=2, easeM=60),
+           dict(name='Granite Canyon', fromM=7480, toM=7650, **GR, topM=36, maxDeg=30, backM=2, riseM=2, wideDeg=0, easeM=55), dict(name='Garrapata Beach', fromM=9560, toM=9740, **at(9800, 160), topM=0, maxDeg=42, backM=2, liftM=2.5, downDeg=4, wideDeg=2, easeM=55), dict(name='Point Sur', fromM=22700, toM=22920, **PS, topM=112, maxDeg=44, backM=3, wideDeg=-10, easeM=70),
+           dict(name='The chairs in the river', fromM=32700, toM=32800, **at(32812, api['chairs'][1]), topM=2, maxDeg=36, backM=1, riseM=2.5, wideDeg=0, easeM=34)]
+    home = [dict(name='The lighthouse, home', fromM=HOME(23900), toM=HOME(23640), **PS, topM=112, maxDeg=34, backM=3, wideDeg=-10, easeM=70), dict(name='The sun over the sea', fromM=HOME(19300), toM=HOME(19000), **at(18800, 900), topM=20, maxDeg=62, backM=3, wideDeg=4, easeM=80), dict(name='Bixby with the fog in it', fromM=HOME(17600), toM=HOME(17190), **BX, topM=80, maxDeg=76, backM=3, liftM=2, wideDeg=-18, easeM=80),
+            dict(name='The last sun', fromM=HOME(14020), toM=HOME(13760), **at(13500, 700), topM=10, maxDeg=58, backM=3, wideDeg=4, easeM=75), dict(name='The coves at dusk', fromM=HOME(7860), toM=HOME(7790), **at(7700, 120), topM=0, maxDeg=40, backM=2, wideDeg=4, easeM=30), dict(name='Lamps on the bluff', fromM=HOME(4380), toM=HOME(4250), **at(4000, 260), topM=0, maxDeg=44, backM=2, wideDeg=2, easeM=50)]
+    finish.glances()['bigsur'] = sorted(out + home, key=lambda q: q['fromM'])
+    S['sights'] = [{'name': 'Bixby Creek Bridge', **BX, 'heightM': 85, 'wideM': 200, 'minDeg': 4}, {'name': 'Point Sur', **PS, 'heightM': 118, 'wideM': 300, 'minDeg': 4}, {'name': 'Rocky Creek Bridge', **RC, 'heightM': 46, 'wideM': 130, 'minDeg': 4}, {'name': 'Pico Blanco', 'lat': 36.3186, 'lon': -121.8122, 'heightM': 1130, 'wideM': 900, 'minDeg': 4}]
+    # ---- the fog: off the sea, up Bixby Creek, under the arch and into the canyon
+    way = [W.at(15700, r) for r in (900, 640, 420, 230, 90, -10, -120, -260, -430, -640)]; keys = [[HOME(19400), 0], [HOME(17700), 1], [HOME(15300), 1], [HOME(14400), 0]]
+    S['cloudFall'] = [{'path': [[round(a, 6), round(b, 6)] for a, b in way], 'widthM': [420, 150], 'count': 420, 'sizeM': [55, 130], 'mps': 6, 'deepM': 30, 'amount': 1, 'keys': keys}]
+    # ---- the lamps of Carmel Highlands, home by dusk
+    pts = [[*(round(v, 6) for v in W.at(m, l if sd == 'right' else -l)), 1.75] for m, sd, l in api['lamps'] if m < 2000]
+    for q in S['homes']['place']:
+        if q['atM'] < 3000 or q['atM'] == 12600: pts += [[*(round(v, 6) for v in W.at(q['atM'] + d, (q['offM'] - 5.6) * (1 if q['side'] == 'right' else -1))), 2.1] for d in (-3.4, 3.2)]
+    S['coastLights'] = {'fromM': HOME(14600), 'fullM': HOME(11200), 'points': pts, 'sizeM': 1.5, 'k': 1.9}
+    S['afloat'].append({'kind': 'lamp', **PS, 'y': 117, 'everyS': 7, 'sizeM': 15})
+    S['viewLanes'] = [{'fromM': a, 'toM': b, 'widthM': w} for a, b, w in ((13050, 14500, 60), (15150, 15604, 90), (17150, 17600, 70), (17600, 20400, 30), (22200, 23900, 40))]
+    # ---- two finishes: the turn under the redwoods, and home at Carmel Highlands, the last light over the sea
+    S['finishView'] = {'coastM': 26, 'brakeMps2': 2.6, 'lane': -.28, 'turnDeg': 0, 'side': 'left', 'swingS': 6, 'holdS': 4, 'arcM': 8, 'arcUpM': 3, 'liftM': 6, 'summaryDelayS': 30, 'pushM': 18, 'pitchDeg': 2, 'viewDeg': 70, 'bearingDeg': 100,
+                       'home': {'bearingDeg': 262, 'liftM': 9, 'pitchDeg': -2, 'viewDeg': 84, 'pushM': 24, 'arcUpM': 4}}
+    S['noGantryM'] = [{'start': 15830}]

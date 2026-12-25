@@ -2,10 +2,10 @@
 import importlib
 from . import way
 
-PARTS = ('base',)
+PARTS = ('base', 'bridges', 'coast', 'places', 'life', 'light')
 
 
 def dress(S, api):
-    api['W'] = way
+    from . import ground; api['W'] = way; api['BENCHES'] = ground.BENCHES
     for p in PARTS: importlib.import_module(f'bigsur.{p}').apply(S, api)
     return S
