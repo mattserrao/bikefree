@@ -6885,7 +6885,7 @@ Every field a route's scene may have (`js/world/toolbox/scene-schema.js` has the
 | `rideLight` | fromM, toM, to | [peru-bolivia] the light eased to another along the ride (metres ridden): to: { elev, az, top, horizon, sun, sunI, hemiSky, hemiGround, hemiI, exposure }; live light only | 2 |
 | `winterTrees` |  | [pittsburgh showcase] the engine draws the norge pack's bare oaks and dark spruces (js/engine/species.js WINTER); without it those names plant nothing there | 1 |
 | `treeTileM` |  | [pittsburgh showcase] how much ground one tile of the planted woods covers, m (192): larger, fewer draws; the engine only | 29 |
-| `treeRows` | clear, fromM, toM, everyM, lateralM, sides, species, scale, gap, rows, rowM, latToM, ring, spacingM, edgeM, squat, ground, note | [france] planted rows beside a route scene's road (an avenue's planes, poplars): species are the pack's tree names; never in a road or a house | 68 |
+| `treeRows` | clear, fromM, toM, everyM, lateralM, sides, species, scale, gap, rows, rowM, latToM, ring, spacingM, edgeM, squat, ground, note | [france] planted rows beside a route scene's road (an avenue's planes, poplars): species are the pack's tree names; never in a road or a house | 67 |
 | `routeTrees` | fromM, toM, spacingM, offsetM, sides | street trees along the route | 11 |
 | `bridgeFrames` |  | city bridge frames by name | 10 |
 | `bridgeDecks` | fullLength, lampGaps, why | [osn-g] a city: fullLength — a route bridge's deck reaches its mapped end (else it stops up to 5 m short); lampGaps — deck railings stop either side of the lamp posts standing on them | 1 |
