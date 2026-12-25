@@ -1,0 +1,63 @@
+"""Between the towns: basket vines behind black dry-stone walls (km 4.2-7.4), Skaros rock, the bare black rim (11.8-14.6), the red gorge with its cave houses (14.6-17.4), far villages; and the end of the ride at Oia's windmills."""
+import math, random
+from . import way as W
+from .towns import T, VILLAGES, foot, rel, strip, grade, SIZE as TS
+from .isle import SIZE as IS
+from .wall import cuts
+from .ground import MILLS, E_, F_, ll
+SAIL = 7.0
+
+
+def mill(I, la, lo, y, wind, k=1.25):
+    """a windmill with its wheel turning into the wind (degrees it faces)"""
+    a = math.radians(wind); m = 19560
+    I('myl', m, 0, at=(la, lo), head=wind, yy=y, scale=k, foot=False); d = 4.55 * k; I('mylsail', m, 0, at=(la + math.cos(a) * d / W.R, lo + math.sin(a) * d / W.KX), head=wind, yy=y + SAIL * k, scale=k, spin={'rpm': 2.6, 'up': 0}, foot=False)
+
+
+def apply(S, api):
+    I = api['item']; END = api['END']; R = random.Random(17); C = S['rockCuts']
+    def put(q, m, right, face='road', slope=False, **o):
+        if slope: o['lean'] = round(grade(m, 6) * ({'road': 1, 'away': -1}[face] * (1 if right >= 0 else -1)), 4)
+        I(q, m, right, face=face, **o)
+    def free(q, m, r, face='road', near=6.5):
+        w, d = IS.get(q) or TS[q]; g = foot(m, r, (face, 0), w, d); from_ = T.hit(g, .3)
+        from .towns import ROAD
+        if from_ or ROAD.distance(g) < near: return False
+        T.add(g); return True
+    # ---- the vines
+    for a, b, sd in ((4230, 4540, 1), (4680, 4930, 1), (5030, 6340, 1), (6490, 7380, 1), (12640, 12980, 1), (14040, 14180, -1)):
+        strip(put, 'pez', a, b, sd * 6.6, step=4.9, y=-.35, skip=[(5560, 5590), (6900, 6930)])
+        for m in range(a + 6, b - 4, 10):
+            for k, r in enumerate((9.2, 16.4, 23.6, 31.0)):
+                if abs(rel(m, sd * r) - rel(m, sd * (r + 6))) < 2.4 and R.random() < (.95, .9, .75, .5)[k]: I('amp', m, sd * r, scale=1.0, yaw=R.uniform(-4, 4))
+    free('oin', 4600, 9.5); I('oin', 4600, 9.5, y=.0); free('oin', 6420, 9.5); I('oin', 6420, 9.5, y=.0); I('alon', 6020, -9.0, y=-.1); I('ch2', 5575, 10.5, yaw=-20, dy=.2); I('ch2', 6915, 11, yaw=15, dy=.2)
+    for m in (4575, 4625, 6392, 6448, 5550, 5600, 6890, 6940): I('olive', m, 8.6)
+    for m in range(4400, 7360, 170): I('tuna', m + 40, -7.4, dy=-.2)
+    # the black mill on the hill, the first of them
+    y = W.ele(5400) + rel(5400, 40); la, lo = W.at(5400, 42); mill(I, la, lo, y - .6, 300, 1.1)
+    # ---- Skaros
+    la, lo = W.at(11190, -235); I('skaros', 11190, 0, at=(la, lo), head=W.head(11190) + 180, yy=W.ele(11190) - 1, foot=False)
+    # ---- the bare rim: black blocks, one chapel on the edge
+    for k, m in enumerate(range(11790, 14640, 34)):
+        for sd in (-1, 1):
+            v = rel(m, sd * 13)
+            if -7 < v < 4 and (12650 < m < 14180 and sd < 0) is False: q = ('lv1', 'lv3', 'lv2', 'tuna', 'lv3')[(k + (sd > 0) * 2) % 5]; r = {'lv2': 15, 'lv1': 11.5}.get(q, 8.8) + R.uniform(0, 5); I(q, m, sd * r, yaw=R.uniform(0, 360), dy=-.4)
+    I('ch1', 12180, -11.5, face='back', yaw=6, y=-2.4); strip(put, 'wal', 12150, 12215, -5.6, y=.0); I('ch2', 14420, -13, face='back', y=-1.8); [I('bnch', m, -6.4, y=-.1, face='away') for m in (12228, 14400)]; I('scope', 12236, -6.3, y=0, face='away')
+    # ---- the red gorge: walls on both sides, white and painted fronts set in the rock, a chapel, lamps
+    C += [cuts(14860, 15080, 'left', 9, seed=31), cuts(15500, 15985, 'left', 14, 8.1, seed=32), cuts(15620, 15990, 'right', 11, 8.1, seed=33), cuts(16290, 16470, 'left', 10, seed=34), cuts(16500, 17330, 'left', 16, 8.1, seed=35), cuts(16520, 17310, 'right', 12, 8.1, seed=36)]
+    fronts = ['cv1', 'cv2', 'cv4', 'cv3', 'cv1', 'cv4', 'cv2']; k = 0
+    for a, b, sd in ((15700, 15960, -1), (15690, 15950, 1), (16560, 17290, -1), (16600, 17270, 1)):
+        m = a + R.uniform(0, 8)
+        while m < b:
+            q = 'cvk' if (sd, k) in ((-1, 3), (1, 17)) else fronts[k % 7]; w = IS[q][0]; r = 6.5
+            if rel(m, sd * 13) > 4: put(q, m, sd * r, y=.0); k += 1; m += w + R.choice((.6, 1.0, 9, 15, 22))
+            else: m += 6
+        for m in range(int(a), int(b), 26): I('lamp', m + (sd > 0) * 13, sd * 4.9, y=.0)
+    for k, m in enumerate(range(15650, 17300, 23)): (15960 < m < 16540) or I(('potw', 'potb', 'bush', 'tuna')[k % 4], m, (5.6, -5.6)[k % 2], y=.0)
+    # between its two halves the land opens to the open sea: a terrace with a café
+    strip(put, 'bal', 16180, 16260, 5.6, y=.02); [I('tables', m, -9, y=.1) for m in (16196, 16214, 16232)]; I('oin', 16220, -12.5, y=.1); [I('olive', m, -8.4) for m in (16172, 16268)]
+    for m in range(14760, 17500, 90): I('tuna', m, 7.8 if rel(m, 10) < 3 else -7.8, dy=-.2)
+    # ---- far villages on the slopes to the open sea
+    for m, r, q in VILLAGES: I(q, m, r, face='away', yaw=R.uniform(-40, 40), foot=False)
+    # ---- the finish: windmills on their knolls against the sun, white houses stepping down below them
+    for i, (p, b, dist, wide, dy) in enumerate(MILLS): la, lo = ll(p[0] + math.sin(math.radians(b)) * dist, p[1] + math.cos(math.radians(b)) * dist); mill(I, la, lo, W.ele(W.END) + dy - .3, (320, 335, 300)[i], (1.35, 1.2, 1.3)[i])

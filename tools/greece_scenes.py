@@ -150,7 +150,8 @@ def santorini():
     S['farLand'] = None; S.pop('farLand')
     S['life'].update(eagles=2, ravens=3, movers=[{'kind': 'boats', 'kit': 'mv_sailboat', 'label': 'sails on the caldera', 'center': {'atM': 12100, 'side': -1, 'lateralM': 900}, 'count': 4, 'r': [150, 500], 'when': 'day'}, {'kind': 'boats', 'kit': 'mv_sailboat', 'label': 'sails off Athinios', 'center': {'atM': 1700, 'side': -1, 'lateralM': 700}, 'count': 3, 'r': [120, 350], 'when': 'day'}])
     S['finishView'] = {**FINISH_VIEW, 'coastM': 26, 'bearingDeg': 268, 'side': 'left', 'pushM': 8, 'liftM': 12, 'pitchDeg': 2, 'arcM': 8, 'arcUpM': 5, 'clear': {'fromDeg': -50, 'toDeg': 50, 'rM': 160, 'dipDeg': 4, 'buildM': 90, 'nearDeg': [-40, 40]}}
-    S['preview'] = {'positionM': IME + 400, 'camera': 'chase'}; return S
+    S['preview'] = {'positionM': IME + 400, 'camera': 'chase'}
+    from santorini import dress; return dress(S, {'END': END, 'FIN': FIN})      # [santorini treatment, 25 Dec 2026] tools/santorini/
 
 
 # ====================================================================================== Meteora

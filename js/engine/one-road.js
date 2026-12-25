@@ -65,8 +65,16 @@ export const ONE_LANE = /* glsl */`{ vec3 c1; vec2 n1; float r1, o1, w1, k1; vec
   oneRoadAt(vW.xz, vRd.x, vRd.y, vRd.z, 1.3, c1, n1, r1, o1, w1, k1); if (k1 > .5) n1 = oneTurn(n1, f1); diffuseColor.rgb = c1; ao *= o1; bfGn = vec3(n1.x, 0., n1.y); avRough = r1; bfDampK = w1; bfDampN = n1; bfGloss = .5 + .5 * w1; }`;
 /** [london treatment, 23 Dec 2026] "colour": [[from, to, "#hex", [x, z, r]?], …]: asphalt of another colour from kerb to kerb (a ceremonial avenue's red), if given only within r metres of x, z in the ride's own frame: a side street counts its metres in its own way. Only a scene that asks has it in its shader; the key keeps the two apart. */
 const own = (scene) => scene?.road?.colour || [];
-export const oneKey = (scene) => own(scene).length ? `-c${JSON.stringify(own(scene)).replace(/[^\w]/g, '')}` : '';
+/** [santorini treatment, 25 Dec 2026] "marble": 1 — the stretches laid in stone are a village lane of broad uneven slabs of pale marble with whitewashed joints, worn a little smooth (in place of setts). */
+const SETT_END = 'c *= .94 + .12 * nl.r;\n', MARBLE = /* glsl */`c *= .94 + .12 * nl.r;
+    vec2 mN; { vec2 mp = vec2(d, s) / vec2(.74, .92), m0 = floor(mp); float m1 = 9., m2 = 9.; vec2 mi = m0; for (int j = -1; j < 2; j++) for (int i = -1; i < 2; i++) { vec2 g = m0 + vec2(float(i), float(j)), a = mod(g, 211.), k = textureLod(uNoise, vec2(a.x * .1371 + a.y * .0719, a.y * .1733 + a.x * .0533), 0.).rg; float l = distance(mp, g + .5 + (clamp(k * 1.7 - .35, 0., 1.) - .5) * .62); if (l < m1) { m2 = m1; m1 = l; mi = g; } else m2 = min(m2, l); }
+      vec2 a = mod(mi, 193.); vec4 mh = textureLod(uNoise, vec2(a.x * .0913 + .3, a.y * .1117 + a.x * .037), 0.); float far2 = smoothstep(.05, .22, px), jw = (1. - smoothstep(.050, .085 + px, m2 - m1)); vec3 slab = mix(vec3(.300, .285, .262), vec3(.395, .370, .335), smoothstep(.3, .7, mh.r)); slab = mix(slab, vec3(.265, .262, .262), step(.62, mh.g) * .7) * (.90 + .20 * ns.r); slab *= 1. - .10 * smoothstep(.5, .8, texture2D(uNoise, p / 1.1 + mh.rg).b);
+      c = mix(mix(slab, vec3(.60, .585, .555) * (.9 + .16 * ns.g), jw * .88), vec3(.375, .358, .332), far2) * st.y; n = (mh.ba - .5) * .09 * (1. - far2) + (ns.rg - .5) * .05; joint = jw * .3; mN = n; }
+`;
+export const oneKey = (scene) => (scene?.road?.marble ? '-marble' : '') + coloured(scene);
+const coloured = (scene) => own(scene).length ? `-c${JSON.stringify(own(scene)).replace(/[^\w]/g, '')}` : '';
 export function onePars(scene) {
+  if (scene?.road?.marble) { if (!ONE_PARS.includes(SETT_END)) throw new Error('one-road: the setts have moved'); return ONE_PARS.replace(SETT_END, MARBLE).replace('r = .74; o = 1.', 'n = mN; r = .50; o = 1.'); }
   if (!own(scene).length) return ONE_PARS; const v = (h) => new THREE.Color(h).toArray().map((q) => q.toFixed(4)).join(', '), at = 'c = base * mix(vec3(1.), a.a / m, .62)'; if (!ONE_PARS.includes(at)) throw new Error('one-road: the asphalt line has moved');
   return ONE_PARS.replace(at, `${own(scene).map(([a, b, h, q]) => `base = mix(base, vec3(${v(h)}) * tone, step(${a.toFixed(1)}, s) * step(s, ${b.toFixed(1)})${q ? ` * step(distance(p, vec2(${q[0].toFixed(1)}, ${q[1].toFixed(1)})), ${q[2].toFixed(1)})` : ''});`).join(' ')} ${at}`);
 }

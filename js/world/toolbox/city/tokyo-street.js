@@ -39,7 +39,8 @@ export async function loadStreetKit(path = 'models/nippon/tokyo-street.json', mo
   return { get: (n) => out.get(n), names: [...out.keys()], tex, strings: d.strings || null, glow: d.glow || null, foot: d.foot || null };      // (strings, glow: how a kit's things are lit: city/festive.js)
 }
 
-/** [pittsburgh showcase, second polish] "fade" (a scene's street.fade): a thing's two models dissolve into each other over a band beyond its near distance, and what is seen from past 400 m dissolves in too. What the shader needs
+/** [santorini treatment] fade may be a number: how near its things stand in full, of their own distances (true: 1).
+ *  [pittsburgh showcase, second polish] "fade" (a scene's street.fade): a thing's two models dissolve into each other over a band beyond its near distance, and what is seen from past 400 m dissolves in too. What the shader needs
  *  goes with each point: the reach over FADE_M in the sway's place, which model it is beside the paint's mark. */
 const FADE_M = 1600, BAND = 1.24;
 const faded = (g, lod, reach) => { const o = new THREE.BufferGeometry(), a = g.attributes.aK, k = new Uint8Array(a.array); for (let i = 0; i < k.length; i += 4) { k[i + 1] = k[i + 1] > 127 ? (lod ? 255 : 160) : lod ? 64 : 0; k[i + 3] = Math.min(255, Math.round(reach / FADE_M * 255)); } for (const n in g.attributes) o.setAttribute(n, n === 'aK' ? new THREE.BufferAttribute(k, 4, true) : g.attributes[n]); o.setIndex(g.index); o.boundingBox = g.boundingBox; o.boundingSphere = g.boundingSphere; return o; };
@@ -69,13 +70,13 @@ export function streetKitMaterial(tex, sky = {}, fade = null) {
 export class StreetKit {
   constructor(parent, K, list, { low = false, sky = {}, name = 'Street kit', fade = false } = {}) {
     this.group = new THREE.Group(); this.group.name = name; parent.add(this.group); this.low = low; this.t = 0; this.fade = fade;
-    const items = this.items = list.filter((q) => K.get(q.asset)), names = [...new Set(items.map((q) => q.asset))]; this.material = streetKitMaterial(K.tex, sky, fade ? [low ? .7 : 1, low ? .5 : 1] : null); if (!items.length) return;
+    const items = this.items = list.filter((q) => K.get(q.asset)), names = [...new Set(items.map((q) => q.asset))]; this.material = streetKitMaterial(K.tex, sky, fade ? [low ? .7 : 1, (low ? .5 : 1) * (+fade || 1)] : null); if (!items.length) return;
     let V = 0, I = 0; for (const n of names) for (const g of K.get(n).geos) { V += g.attributes.position.count; I += g.index.count; }
     const B = this.mesh = new THREE.BatchedMesh(items.length + (fade ? TWINS : 0), V, I, this.material); B.name = name; B.userData.bake = false; B.castShadow = false; B.receiveShadow = true; B.sortObjects = false; B.frustumCulled = false; lightUploads(B); this.group.add(B);
     const id = new Map(); for (const n of names) id.set(n, K.get(n).geos.map((g, i) => B.addGeometry(fade ? faded(g, i, K.get(n).reach) : g)));
     for (const L of id.values()) for (const n of L) B.getBoundingSphereAt(n, new THREE.Sphere()); releaseAfterUpload(B.geometry, { index: false });   // (its own spheres first: they are read off the corners)
     const M = this._m = new THREE.Matrix4(), Q = this._q = new THREE.Quaternion(), E = this._e = new THREE.Euler(), S = new THREE.Vector3(), P = new THREE.Vector3(), white = new THREE.Color(1, 1, 1), c = new THREE.Color();
-    for (const q of items) { const a = K.get(q.asset), g = a.geos[0], bb = g.boundingBox; q.ids = id.get(q.asset); q.reach = a.reach * (low ? .7 : 1); q.nearM = Math.max(16, a.reach * .16) * (low ? .5 : 1); q.lod = 1; q.i = B.addInstance(q.ids[1]); B.setMatrixAt(q.i, M.compose(P.set(q.x, q.y, q.z), Q.setFromEuler(E.set(0, (q.rot || 0) * Math.PI / 180, 0)), S.setScalar(q.scale || 1))); B.setColorAt(q.i, q.paint ? c.set(q.paint) : white); B.setVisibleAt(q.i, false); q.on = false;
+    for (const q of items) { const a = K.get(q.asset), g = a.geos[0], bb = g.boundingBox; q.ids = id.get(q.asset); q.reach = a.reach * (low ? .7 : 1); q.nearM = Math.max(16, a.reach * .16) * (low ? .5 : 1) * (+fade || 1); q.lod = 1; q.i = B.addInstance(q.ids[1]); B.setMatrixAt(q.i, M.compose(P.set(q.x, q.y, q.z), Q.setFromEuler(E.set(0, (q.rot || 0) * Math.PI / 180, 0)), S.setScalar(q.scale || 1))); B.setColorAt(q.i, q.paint ? c.set(q.paint) : white); B.setVisibleAt(q.i, false); q.on = false;
       const k = K.foot?.[q.asset] ?? FOOT[q.asset] ?? 1; q.fw = Math.max(.5, (bb.max.x - bb.min.x)) * k; q.fd = Math.max(.5, (bb.max.z - bb.min.z)) * k; q.foot = k > 0 && q.foot !== false; }
     // the dark under things
     const cap = this.cap = Math.min(low ? 60 : 180, items.length), g = new THREE.PlaneGeometry(1, 1); g.rotateX(-Math.PI / 2); this.footMat = new THREE.MeshBasicMaterial({ color: '#05070a', transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -8, polygonOffsetUnits: -8 });
