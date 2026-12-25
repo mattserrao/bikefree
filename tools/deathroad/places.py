@@ -1,8 +1,8 @@
 """What people have left on the ledge: crosses at the bends, a shrine, decks over the drop, a lorry that never came home; and what lives there."""
 from . import way
 
-CROSSES = [(6040, 'dr_cruz'), (7380, 'dr_cruzb'), (9470, 'dr_cruz'), (12956, 'dr_cruz'), (13934, 'dr_cruzb'), (14712, 'dr_cruz'), (15922, 'dr_cruzc'), (17240, 'dr_cruz'), (17732, 'dr_cruzb'), (19116, 'dr_cruz'), (21046, 'dr_cruz'), (23130, 'dr_cruzc'), (24728, 'dr_cruz'), (25588, 'dr_cruzb')]      # just past the outside of a bend to the left: straight ahead of the rider, against the air
-DECKS = [6236, 9012, 14018, 17268, 21062, 26132]      # the viewpoints on the map
+CROSSES = [(6040, 'dr_cruz'), (7380, 'dr_cruzb'), (9470, 'dr_cruz'), (12956, 'dr_cruz'), (13934, 'dr_cruzb'), (14712, 'dr_cruz'), (15922, 'dr_cruzc'), (17240, 'dr_cruz'), (17732, 'dr_cruzb'), (19116, 'dr_cruz'), (21412, 'dr_cruz'), (23130, 'dr_cruzc'), (24728, 'dr_cruz'), (25588, 'dr_cruzb')]      # just past the outside of a bend to the left: straight ahead of the rider, against the air
+DECKS = [6236, 9012, 14018, 17268, 21306, 26132]      # the viewpoints on the map
 BAYS = [(6378, 'an_camion'), (9112, 'an_minibus'), (14078, 'an_camion'), (17318, 'an_minibus'), (20016, 'an_camion'), (25930, 'an_camion')]      # where the wall stands back: the one that comes down waits
 
 
