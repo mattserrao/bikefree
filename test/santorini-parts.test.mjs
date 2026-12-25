@@ -25,3 +25,9 @@ test('the scene: every model exists, the lane is stone to its end, the sun ends 
   const kits = Object.assign({}, ...[S.roadKit.kit, ...S.roadKit.kits].map((k) => JSON.parse(text(k)).assets)); for (const q of S.roadKit.items) assert.ok(kits[q.asset], q.asset);
   assert.equal(S.road.zones.at(-1).surface, 'cobble'); assert.equal(S.road.zones.at(-1).fromM, S.road.oneFromM); assert.ok(ENGINE_ROUTES.santorini.rideLight.keys.at(-1).look.sun[0] < 0);
 });
+test('a thing may be drawn only from afar; shadows come from the simple models and are put back; ground beside a road may be dug away', async () => {
+  const at = { frameAt: () => ({ x: 0, z: 0, fx: 0, fz: -1 }), heightAt: () => 5, toLocal: () => ({ x: 0, z: 0 }) }, [a, b] = planRoadKit([{ asset: 'x', atM: 1, beyondM: 900 }, { asset: 'x', atM: 1 }], at); assert.equal(a.beyondM, 900); assert.ok(!('beyondM' in b));
+  const { farShadows } = await import('../js/world/toolbox/roadside/road-kit.js'), geo = [], vis = []; let seen; const mesh = { onBeforeShadow() { seen = [[...geo], [...vis]]; }, setGeometryIdAt: (i, g) => { geo[i] = g; }, setVisibleAt: (i, v) => { vis[i] = v; } };
+  farShadows({ mesh, items: [{ asset: 'house', on: true, i: 0, lod: 0, ids: [7, 8] }, { asset: 'floor', on: true, i: 1, lod: 0, ids: [3, 4] }, { asset: 'house', on: false, i: 2, lod: 0, ids: [7, 8] }] }, { none: ['floor'] }); mesh.onBeforeShadow(); assert.equal(seen[0][0], 8); assert.equal(seen[1][1], false); assert.deepEqual([geo[0], geo[1], vis[0], vis[1], vis[2]], [7, 3, true, true, undefined]);
+  const { sunkLanes } = await import('../js/world/toolbox/landscape/sunk-lane.js'), dig = sunkLanes([{ fromM: 100, toM: 200, side: 'right', startM: 7, pitM: 3 }]); assert.ok(Math.abs(dig(150, 1, 12, 9.35, 10) - 7) < 1e-9); assert.equal(dig(150, -1, 12, 9.35, 10), 10); assert.equal(dig(150, 1, 6, 9.35, 10), 10); assert.equal(dig(250, 1, 12, 9.35, 10), 10);
+});

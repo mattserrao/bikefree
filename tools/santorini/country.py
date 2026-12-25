@@ -66,7 +66,7 @@ def apply(S, api):
     for q, m in (('th5', 6702), ('gt1', 6709), ('st1', 6717), ('yd1', 6726), ('th6', 6736), ('sh4', 6745)): I(q, m, 8.4, y=.05); T.add(foot(m, 8.4, ('road', 0), *TS[q]))
     strip(put, 'walb', 11644, 11770, 7.0, y=0); strip(put, 'walb', 3480, 3566, 7.0, y=-.1); strip(put, 'walb', 3480, 3566, -7.0, y=-.1); strip(put, 'wal', 3834, 3870, 7.0, y=-.1); la, lo = W.at(11712, 17); mill(I, la, lo, W.ele(11712) + rel(11712, 17) - .5, 320, 1.1); I('ch2', 11745, 11, yaw=8, dy=.1)
     # one large thing to every plain stretch: farmsteads in the vines, a second church, a walled garden before the gorge
-    for m0, sd, r, L in ((4330, 1, 9.5, ('th5', 'gt1', 'th6', 'yd1')), (4650, -1, 9.5, ('st1', 'th5', 'gt1')), (5240, 1, 10, ('yd1', 'th6', 'th5')), (6190, 1, 9.5, ('th3', 'gt1', 'th5', 'st1')), (12290, 1, 9.5, ('th6', 'gt1', 'th5')), (15225, 1, 9.5, ('th5', 'yd1', 'th6', 'gt1')), (15290, -1, 9.5, ('st1', 'th6', 'gt1'))):
+    for m0, sd, r, L in ((4330, 1, 9.5, ('th5', 'gt1', 'th6', 'yd1')), (4650, -1, 9.5, ('st1', 'th5', 'gt1')), (5240, 1, 10, ('yd1', 'th6', 'th5')), (6190, 1, 9.5, ('th3', 'gt1', 'th5', 'st1')), (12290, 1, 9.5, ('th6', 'gt1', 'th5')), (15225, 1, 9.5, ('th5', 'yd1', 'th6', 'gt1')), (15290, -1, 9.5, ('st1', 'th6', 'gt1')), (15392, 1, 9.0, ('gt1', 'th5', 'yd1')), (15402, -1, 9.0, ('th6', 'st1', 'th5'))):
         m = m0
         for q in L:
             w, d = TS[q]; m += w / 2; g = foot(m, sd * r, ('road', 0), w - .3, d)
@@ -75,7 +75,7 @@ def apply(S, api):
         strip(put, 'walb', m0 - 12, m0 - 1, sd * 6.9, y=-.05); strip(put, 'walb', m + 1, m + 13, sd * 6.9, y=-.05); [I('olive', q, sd * 9, dy=-.1) for q in (m0 - 8, m + 7)]
     I('ch1', 6330, 11, y=-.2); strip(put, 'pez', 4552, 4678, 6.6, step=4.9, y=-.35); [I('amp', m, r, scale=1.0) for m in range(4556, 4676, 10) for r in (16.4, 23.6) if abs(rel(m, r) - rel(m, r + 6)) < 2.4]
     # ---- pale flagstones along the walls where the ride is past the lava: no ragged gravel there
-    for p, q in ((3834, 7262), (11724, 14640), (17335, 17745)): [strip(put, 'gut', p, q, sd * 3.46, y=.035) for sd in (-1, 1)]
+    for p, q in ((3834, 7262), (11724, 14640), (15105, 15446), (17335, 17745)): [strip(put, 'gut', p, q, sd * 3.46, y=.075) for sd in (-1, 1)]
     for k, q in enumerate([q for q in api['items'] if q['asset'] == 'gut']): q['asset'] = ('gut', 'gut2', 'gut3', 'gut4')[k * 7 % 4]
     # ---- Oia as it is seen from Imerovigli, from the bare rim and before the gorge: a tall white crust on its cliff, mills on its skyline
     from .ground import E_, ll as LL

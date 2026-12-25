@@ -25,19 +25,19 @@ def myld(far):      # the same against the light, in its own shade
     m = myl(far); m.C = [np.asarray(c, float) * (.30, .27, .33) if k[0] == 0 else c for c, k in zip(m.C, m.K)]; return m
 @thing('mylsaild', reach=2600)
 def mylsaild(far): m = mylsail(far); m.C = [np.asarray(c, float) * (.34, .28, .32) for c in m.C]; return m
-def edge(w, seed):
+def edge(w, seed, L=2.5):
     def f(far):      # a strip of pale flagstones at the foot of a wall, level with the road, 5 m of it
-        m = V(seed); i = .08 if far else .30; up(m, [(-2.53, 0, i), (2.53, 0, i), (2.53, 0, w), (-2.53, 0, w)], '#d3c8b5' if far else '#e4dccd')
+        m = V(seed); i = .08 if far else .30; up(m, [(-L - .03, 0, i), (L + .03, 0, i), (L + .03, 0, w), (-L - .03, 0, w)], '#d3c8b5' if far else '#e4dccd')
         if far: return m
         z = .30
-        m.quad((2.53, -.10, .06), (-2.53, -.10, .06), (-2.53, .012, .08), (2.53, .012, .08), '#b9ab95'); up(m, [(-2.53, .012, .08), (2.53, .012, .08), (2.53, .012, .30), (-2.53, .012, .30)], '#ddd3c1')      # its inner edge: one plain line of kerb
+        m.quad((L + .03, -.16, .06), (-L - .03, -.16, .06), (-L - .03, .012, .08), (L + .03, .012, .08), '#b9ab95'); up(m, [(-L - .03, .012, .08), (L + .03, .012, .08), (L + .03, .012, .30), (-L - .03, .012, .30)], '#ddd3c1')      # its inner edge: one plain line of kerb
         for r, d in enumerate(((w - .3) * .36, (w - .3) * .30, (w - .3) * .34)):
-            x = -2.5
-            while x < 2.45: l = min(2.5 - x, m.R.uniform(.6, 1.25)); l = 2.5 - x if 2.5 - x - l < .4 else l; e = m.R.uniform(0, .07, 4); up(m, [(x + .03 + e[0], .012, z + .02), (x + l - .03 - e[1], .012, z + .02), (x + l - .03 - e[2], .012, z + d - .07), (x + .03 + e[3], .012, z + d - .07)], tint(['#cdbfa8', '#c2b39b', '#d6cab5', '#bbaa90'][int(m.R.integers(4))], m.R.uniform(.95, 1.05))); x += l
+            x = -L
+            while x < L - .05: l = min(L - x, m.R.uniform(.6, 1.25)); l = L - x if L - x - l < .4 else l; e = m.R.uniform(0, .07, 4); up(m, [(x + .03 + e[0], .012, z + .02), (x + l - .03 - e[1], .012, z + .02), (x + l - .03 - e[2], .012, z + d - .07), (x + .03 + e[3], .012, z + d - .07)], tint(['#cdbfa8', '#c2b39b', '#d6cab5', '#bbaa90'][int(m.R.integers(4))], m.R.uniform(.95, 1.05))); x += l
             z += d
         return m
     return f
-thing('gut', 5, 2.2, 420)(edge(2.18, 141)); thing('gut2', 5, 2.2, 420)(edge(2.18, 142)); thing('gut3', 5, 2.2, 420)(edge(2.18, 143)); thing('gut4', 5, 2.2, 420)(edge(2.18, 144))
+thing('gut', 5, 2.2, 420)(edge(2.18, 141)); thing('guth', 2.5, 2.2, 420)(edge(2.18, 145, 1.25)); thing('gut2', 5, 2.2, 420)(edge(2.18, 142)); thing('gut3', 5, 2.2, 420)(edge(2.18, 143)); thing('gut4', 5, 2.2, 420)(edge(2.18, 144))
 def town(seed):      # Oia from half the island away: 120 m of it in large forms, for the eye at three to five kilometres only
     def f(far):
         m = V(seed); R = np.random.default_rng(seed)

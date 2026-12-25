@@ -33,7 +33,7 @@ def apply(S, api):
         for i, v in enumerate(on + [False]):
             if v and run is None: run = i
             if not v and run is not None:
-                if i - run > 5: strip(put, 'wal', run * 10, i * 10, sd * 5.75, step=4.6, y=-.12)
+                if i - run > 5: strip(put, 'wal', run * 10, i * 10, sd * 5.75, step=4.6, y=-.12); [I('tuna', run * 10 - 1.5 if e == 0 else i * 10 + 1.5, sd * 6.1, dy=-.1) for e in (0, 1)]
                 run = None
     # ---- the quay (road 2.7 m over the sea): the ferry's stern on the left, hall and café on the right, boats, nets, octopus on a line
     S['bridges'] = [{'fromM': 0, 'toM': 240, 'style': 'quay'}]; S['bridgeColors'] = {'structure': '#c4b9a6', 'rail': '#efe9dc'}

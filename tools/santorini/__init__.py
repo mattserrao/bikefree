@@ -9,12 +9,12 @@ PARTS = ('base', 'wall', 'towns', 'country', 'life')
 
 
 def dress(S, api):
-    api['way'] = way; items = []; S['roadKit'] = {'kit': 'models/santorini/town.json', 'kits': KITS, 'live': True, 'fade': .5, 'shadow': {'none': ['wk', 'wkn', 'gut', 'gut2', 'gut3', 'gut4', 'dfl', 'dedge', 'kai']}, 'items': items}
+    api['way'] = way; items = []; S['roadKit'] = {'kit': 'models/santorini/town.json', 'kits': KITS, 'live': True, 'fade': .5, 'shadow': {'none': ['wk', 'wkn', 'wkh', 'wknh', 'guth', 'gut', 'gut2', 'gut3', 'gut4', 'dfl', 'dedge', 'kai']}, 'items': items}
     def item(asset, m, right=0., yaw=0., face='road', y=None, dy=0., at=None, head=None, yy=None, **o):
         """asset beside the road: right of its middle (minus: left), its front to the road, along it, or away; y over the road's own height there (else on the ground, dy more); at, head, yy: its own place on the map, the way it faces and its height over the sea"""
         la, lo = way.at(m, right); h = way.head(m); f = {'road': h - 90 * (1 if right >= 0 else -1), 'away': h + 90 * (1 if right >= 0 else -1), 'along': h, 'back': h + 180}[face] + yaw
         if at: la, lo, f = round(at[0], 7), round(at[1], 7), head + yaw; y = yy - way.ele(m)
-        items.append({'asset': asset, 'atM': round(float(m), 1), 'll': [la, lo], 'yaw': round(-f % 360, 1), **({'y': round(way.ele(m) + y, 2)} if y is not None else {'up': round(dy, 2)} if dy else {}), **o})
+        items.append({'asset': asset, 'atM': round(float(m), 1), 'll': [la, lo], 'yaw': round(-f % 360, 1), **({'y': round(way.ele(m) + y, 3)} if y is not None else {'up': round(dy, 2)} if dy else {}), **o})
     api['item'] = item; api['items'] = items
     for p in PARTS:
         try: q = importlib.import_module(f'santorini.{p}')

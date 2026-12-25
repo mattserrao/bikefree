@@ -205,15 +205,15 @@ thing('vil1', reach=6000)(village(101, 10, 19)); thing('vil2', reach=6000)(villa
 
 
 # ---------------------------------------------------------------------------------------------------------------- pavements, 5 m long, their kerb at z 0
-def walk(w, seed):
+def walk(w, seed, L=2.5):
     def f(far):
-        m = V(seed); m.box(0, -.9, w / 2, 5.06, 1.07, w, '#c9c1b3'); m.F(-2.53, 2.53, -.5, .17, -.004, '#efeae0'); y = .172
-        if far: up(m, [(-2.53, y, .0), (2.53, y, .0), (2.53, y, w), (-2.53, y, w)], '#c4b9a6'); return m
-        up(m, [(-2.53, y, .0), (2.53, y, .0), (2.53, y, w), (-2.53, y, w)], '#e6e0d4'); z = .16; k = 0
+        m = V(seed); m.box(0, -.9, w / 2, 2 * L + .06, 1.07, w, '#c9c1b3'); m.F(-L - .03, L + .03, -.5, .17, -.004, '#efeae0'); y = .172
+        if far: up(m, [(-L - .03, y, .0), (L + .03, y, .0), (L + .03, y, w), (-L - .03, y, w)], '#c4b9a6'); return m
+        up(m, [(-L - .03, y, .0), (L + .03, y, .0), (L + .03, y, w), (-L - .03, y, w)], '#e6e0d4'); z = .16; k = 0
         while z < w - .2:
-            d = min(w - .06 - z, (.72, .95, .82)[k % 3]); x = -2.5
-            while x < 2.45: l = min(2.5 - x, m.R.uniform(.7, 1.35)); l = 2.5 - x if 2.5 - x - l < .4 else l; up(m, [(x + .04, y + .012, z + .04), (x + l - .04, y + .012, z + .04), (x + l - .04, y + .012, z + d - .02), (x + .04, y + .012, z + d - .02)], tint(['#c2b6a2', '#b8ad9c', '#cbc0ad', '#b3a999'][m.R.integers(4)], .95 + .1 * m.R.random())); x += l
+            d = min(w - .06 - z, (.72, .95, .82)[k % 3]); x = -L
+            while x < L - .05: l = min(L - x, m.R.uniform(.7, 1.35)); l = L - x if L - x - l < .4 else l; up(m, [(x + .04, y + .012, z + .04), (x + l - .04, y + .012, z + .04), (x + l - .04, y + .012, z + d - .02), (x + .04, y + .012, z + d - .02)], tint(['#c2b6a2', '#b8ad9c', '#cbc0ad', '#b3a999'][m.R.integers(4)], .95 + .1 * m.R.random())); x += l
             z += d; k += 1
         return m
     return f
-thing('wk', 5, 3.8, 600)(walk(3.8, 111)); thing('wkn', 5, 1.95, 600)(walk(1.95, 112))
+thing('wk', 5, 3.8, 600)(walk(3.8, 111)); thing('wkn', 5, 1.95, 600)(walk(1.95, 112)); thing('wkh', 2.5, 3.8, 600)(walk(3.8, 113, 1.25)); thing('wknh', 2.5, 1.95, 600)(walk(1.95, 114, 1.25))

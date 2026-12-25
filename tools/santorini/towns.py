@@ -58,13 +58,20 @@ def bend(m, s=12):
     return math.radians((W.head(min(m + s, W.END)) - W.head(max(m - s, 0)) + 180) % 360 - 180) / (2 * s) * 1.0
 
 
+HALF = {'wk': 'wkh', 'wkn': 'wknh', 'gut': 'guth'}
 def strip(put, asset, a, b, right, step=4.7, y=0., face='road', skip=(), seed=0, alt=None):
     """pieces 5 m long that meet, leaning with the road"""
     m = a + step / 2; R = random.Random(seed); n_ = 0
     while m < b:
         k = 1 + (abs(right) + 4) * abs(bend(m, 8)); q = alt if alt and R.random() < .22 else asset      # (a piece on the outside of a bend covers less of the road's own metres)
         tight = bend(m, 8) * right > 0 and k > (1.16 if asset == 'wal' else 1.42)      # (no pavement on the inside of a hairpin: its pieces would lie over each other)
-        if not any(p <= m <= q_ for p, q_ in skip) and not tight: put(q, m, right, y=round(y + .006 * (n_ % 2), 3), face=face, slope=True)
+        if not any(p <= m <= q_ for p, q_ in skip) and not tight:
+            if q in HALF and face == 'road':      # along the line between its two ends, so that neighbours meet; in a bend in two short pieces
+                parts = 2 if abs(bend(m, 8)) > .005 else 1; e = step / k / 2
+                for d in range(parts):
+                    a_, b_ = m - e + 2 * e * d / parts, m - e + 2 * e * (d + 1) / parts; (la, lo), (la2, lo2) = W.at(a_, right), W.at(b_, right); dx, dy = (lo2 - lo) * KX, (la2 - la) * KY; h = math.degrees(math.atan2(dx, dy)); c = (a_ + b_) / 2
+                    put(HALF[q] if parts == 2 else q, c, right, at=((la + la2) / 2, (lo + lo2) / 2), head=h - 90 * (1 if right >= 0 else -1), yy=round((W.ele(a_) + W.ele(b_)) / 2 + y + .002 * ((n_ * parts + d) % 2), 3), lean=round((W.ele(b_) - W.ele(a_)) / max(.5, math.hypot(dx, dy)) * (1 if right >= 0 else -1), 4))
+            else: put(q, m, right, y=round(y + .006 * (n_ % 2), 3), face=face, slope=True)
         n_ += 1; m += step / k
 
 
