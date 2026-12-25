@@ -1628,32 +1628,14 @@
   }
  ],
  "trecime": [
-  {
-   "name": "Tre Cime di Lavaredo",
-   "fromM": 3300,
-   "toM": 3720,
-   "lat": 46.6186,
-   "lon": 12.3027,
-   "topM": 227,
-   "maxDeg": 34,
-   "backM": 5,
-   "clearM": 110,
-   "wideDeg": 5,
-   "easeM": 90
-  },
-  {
-   "name": "Tre Cime di Lavaredo",
-   "fromM": 5320,
-   "toM": 5500,
-   "lat": 46.6186,
-   "lon": 12.3027,
-   "topM": 227,
-   "maxDeg": 35,
-   "backM": 5,
-   "clearM": 110,
-   "wideDeg": 5,
-   "easeM": 54
-  }
+  {"name": "The towers over the lake", "fromM": 70, "toM": 340, "lat": 46.6206, "lon": 12.3050, "topM": 300, "maxDeg": 32, "backM": 1, "wideDeg": 5, "easeM": 60, "clearM": 90, "riseM": 1.4},
+  {"name": "The towers over the hotel", "fromM": 470, "toM": 640, "lat": 46.6206, "lon": 12.3050, "topM": 420, "maxDeg": 14, "backM": 1, "wideDeg": -8, "easeM": 60, "clearM": 70},
+  {"name": "Between the larches", "fromM": 1560, "toM": 1740, "lat": 46.6206, "lon": 12.3050, "topM": 420, "maxDeg": 18, "backM": 1, "wideDeg": -8, "easeM": 60, "clearM": 60},
+  {"name": "Over the small lake", "fromM": 2370, "toM": 2660, "lat": 46.6206, "lon": 12.3050, "topM": 620, "maxDeg": 16, "backM": 1, "wideDeg": -4, "easeM": 80, "clearM": 80},
+  {"name": "From the hay meadows", "fromM": 3110, "toM": 3330, "lat": 46.6206, "lon": 12.3050, "topM": 900, "maxDeg": 18, "backM": 2, "wideDeg": 0, "easeM": 80, "clearM": 90},
+  {"name": "Over the last meadow", "fromM": 3480, "toM": 3700, "lat": 46.6206, "lon": 12.3050, "topM": 900, "maxDeg": 22, "backM": 2, "wideDeg": 0, "easeM": 70, "clearM": 110},
+  {"name": "All at once", "fromM": 6620, "toM": 6980, "lat": 46.6206, "lon": 12.3050, "topM": 1100, "maxDeg": 34, "backM": 4, "wideDeg": 6, "easeM": 110, "outM": 60},
+  {"name": "Under the towers", "fromM": 7150, "toM": 7340, "lat": 46.6206, "lon": 12.3050, "topM": 1100, "maxDeg": 12, "upDeg": 6, "backM": 3, "wideDeg": 6, "easeM": 80}
  ],
  "tremola": [
   {
