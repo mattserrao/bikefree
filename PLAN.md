@@ -4149,6 +4149,10 @@ One damp road surface with about 200 junctions, PPG Place as mirrored glass, the
 - [x] Shared engine: distance to the road line for trees and poles, heights kept for things at sea, homes by their front door, rock, wet roads, own weather on five routes, Uyuni's gold and mirror
 - [ ] Still open: famous sights, repeated faults, the weakest routes (Project doc route-audit-fixes-2026-12-23)
 
+## v1.104.1 — Central Park gets its light back (branch `fix-centralpark-light`, 25 Dec)
+
+- The last merge of v1.104.0 left Central Park's old one-line entry in `js/engine/routes.js` beside the new one. The later one counted, so the golden light, the fall trees and the lawns' look were gone. Removed; a test now fails if a route stands in that list twice.
+
 ## v1.104.0 — Central Park: the Pittsburgh treatment (branch `treat-centralpark-test`, PR #326, 25 Dec)
 
 An October race day in low gold that sinks through the lap, deepest at the finish. Four independent reviews: 18, 23, 23 and 26/30, the last with nothing broken; its findings were then fixed, self-scored 28/30. The route's own parts are in `tools/centralpark/`; distance, climbs and race rules are not changed.
