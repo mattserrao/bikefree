@@ -230,6 +230,21 @@ def cong(far):      # a homestead's gate: two stone piers, a wooden door, a litt
     m = M(395); [m.box(q * 1.15, -1, 0, .8, 3.5, .8, STONE) for q in (-1, 1)]; [m.box(q * .4, 0, .1, .72, 2.1, .08, WOOD2) for q in (-1, 1)]; m.box(0, 2.35, 0, 2.6, .2, .3, WOOD3); roof(m, -1.7, 1.7, -.8, .8, 2.6, .75, far, over=.3, side=.25, seed=9); return m
 
 
+def flags(k):
+    """4 m of a town's footway: worn flagstones from the asphalt's edge to the houses, a low kerb"""
+    def f(far):
+        m = M(398 + k); R = np.random.default_rng(50 + k); D = 3.5; m.box(0, -.5, 0, 4.06, .56, D, '#6f6c64'); m.box(0, -.4, -D / 2 - .06, 4.06, .52, .16, '#a5a299')
+        if far: m.quad((-2.03, .075, -D / 2), (-2.03, .075, D / 2), (2.03, .075, D / 2), (2.03, .075, -D / 2), '#8f8c83'); return m
+        z = -D / 2
+        while z < D / 2 - .1:
+            w = min(D / 2 - z, R.uniform(.45, .75)); x = -2.03
+            while x < 2.0: L = min(2.03 - x, R.uniform(.6, 1.3)); y = .075 + R.uniform(0, .012); m.quad((x + .015, y, z + .015), (x + .015, y, z + w - .015), (x + L - .015, y, z + w - .015), (x + L - .015, y, z + .015), rgb('#8f8c83') * R.uniform(.82, 1.14)); x += L
+            z += w
+        return m
+    return f
+for k in range(3): thing(f'le{k}', 300, 0)(flags(k))
+
+
 @thing('khoi', 260, 0)
 def khoi(far):      # a kerb block on the edge of the drop: whitewashed stone, 1.7 m long, a red band
     m = M(396); m.box(0, -.7, 0, 1.7, 1.28, .42, '#d9d6cc'); m.box(0, .58, 0, 1.6, .06, .36, '#e6e3da'); m.box(0, .22, 0, 1.72, .16, .44, '#b8402e'); return m
@@ -242,7 +257,7 @@ def coc(far): m = M(397); m.box(0, -.4, 0, .16, 1.3, .16, '#e2dfd6'); m.box(0, .
 # ---------------------------------------------------------------------------------------------------------------- water
 @thing('guong', 700, 0)
 def wheel(far):      # a bamboo water wheel 7 m across, hub on its origin, facing −z: two rims, spokes that cross, scoops
-    m = M(400); n = N(far, 20, 10); R_ = 3.5; B = '#a08a5a'
+    m = M(400); n = N(far, 20, 10); R_ = 3.5; B = '#cdb272'
     for z in (-.45, .45):
         for i in range(n): a, b = i / n * 6.28318, (i + 1) / n * 6.28318; [m.rod((math.cos(a) * r, math.sin(a) * r, z), (math.cos(b) * r, math.sin(b) * r, z), .055, .055, N(far, 4, 3), B) for r in (R_, 2.75)]; m.rod((math.cos(a) * .15, math.sin(a) * .15, z * .6), (math.cos(a + .10) * R_, math.sin(a + .10) * R_, z), .035, .03, 3, tint(B, .85))
     for i in range(n): a = i / n * 6.28318; c, s = math.cos(a), math.sin(a); p = lambda r, z, o=0: (c * r - s * o, s * r + c * o, z); m.quad(p(2.95, -.5), p(3.75, -.5), p(3.75, .5), p(2.95, .5), tint(B, 1.12), both=True); m.rod(p(3.5, -.62, .1), p(3.5, .62, .3), .10, .10, N(far, 5, 3), '#7d8a4a')

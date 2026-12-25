@@ -3,7 +3,7 @@ from . import layout, way
 
 
 def apply(S, api):
-    S['streams'] = [{'name': n, 'path': [list(way.at(*p)) for p in P], 'widthM': 5.2, 'minRoadM': 9, 'belowRoadM': 2.0, 'bedM': .7, 'color': '#2f6a5c', 'bank': '#8d897c', 'riffle': .8, 'wild': .35, 'foam': .4, 'roadKeepM': 9} for n, P in layout.STREAMS.items()]
+    S['streams'] = [{'name': n, 'path': [list(way.at(*p)) for p in P], 'widthM': 5.2, 'minRoadM': 9, 'belowRoadM': 2.0, 'bedM': .7, 'color': '#2f6a5c', 'bank': '#8d897c', 'riffle': .35, 'wild': .3, 'foam': .12, 'roadKeepM': 9} for n, P in layout.STREAMS.items()]
     I = S['roadKit']['items']
     for k, (m, l) in enumerate(layout.WHEELS):
         sd = 'left' if l < 0 else 'right'; I.append({'asset': 'gia', 'atM': m, 'side': sd, 'lat': abs(l) - 3.2, 'foot': False}); I.append({'asset': 'guong', 'atM': m, 'side': sd, 'lat': abs(l) - 3.2, 'foot': False, 'spin': {'rpm': 2.2 + .3 * k, 'up': 3.7}})

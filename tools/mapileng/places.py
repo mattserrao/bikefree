@@ -20,7 +20,12 @@ def apply(S, api):
             it(kind, m, sd, lat + wave * math.sin(m / 17), face='road', foot=False)
 
     # ---- houses
-    for a, m, sd, lat, rot, _ in layout.HOUSES: it(a, m, sd, lat, foot=False, **({'rot': rot} if rot else {}))
+    for k, (a, m, sd, lat, rot, _) in enumerate(layout.HOUSES): it(a, m, sd, lat + (.5 * ((k * 37 % 10) / 10 - .3) if a[:3] == 'pho' else 0), foot=False, **({'rot': rot} if rot else {}), **({'scale': (.95, 1.0, 1.06, .98, 1.03)[k * 3 % 5]} if a[:3] == 'pho' else {}))
+    # ---- the towns' footways, from the asphalt's edge to the houses
+    for a, b, lat in ((2, 716, 5.2), (20436, 21150, 5.25), (21150, way.END - 1, 5.25)):
+        for k in range(int((b - a) / 4)): [it(f'le{(k * 7 + (sd > 0)) % 3}', a + 4 * k + 2, sd, lat, foot=False, up=.13) for sd in (-1, 1)]
+    if True:      # (the new town's houses stand further back: a second row of flags)
+        for k in range(int((way.END - 20437) / 4)): [it(f'le{(k * 5 + (sd > 0)) % 3}', 20438 + 4 * k, sd, 8.7, foot=False, up=.12) for sd in (-1, 1)]
     # ---- Đồng Văn: stalls before the houses, lanterns over the street, the market
     for m in range(272, 700, 34): it('day', m, 1, 0, face='along', up=6.6, foot=False)
     for k, m in enumerate((276, 283, 303, 311, 327, 335)): it(f'sap{k}', m, 1, 9.4)
@@ -54,7 +59,7 @@ def apply(S, api):
         m = ON[0] + 10 + 2.75 * k
         if k % 5 == 4: continue
         for sd in (-1, 1):
-            if G.over(m, sd * 11) < -3.2 and G.over(m, sd * 15) < -5 and not any(a < m < b and s == sd for a, b, s in tea): it('khoi', m, sd, 3.72, foot=False, up=.02)
+            if G.over(m, sd * 11) < -3.2 and G.over(m, sd * 15) < -5 and not any(a < m < b and s == sd for a, b, s in tea): it('khoi', m, sd, 3.55, foot=False, y=round(way.ele(m) - .04, 2))
     for m in range(1500, 20300, 4):
         if ON[0] - 6 < m < ON[1] + 6: continue
         for sd in (-1, 1):
@@ -70,7 +75,18 @@ def apply(S, api):
     for m in range(21170, 21640, 8):
         for sd in (-1, 1): k += 1; it('sapden' if k % 7 == 3 else f'sap{(k * 5) % 8}', m + (4 if sd > 0 else 0), sd, 9.0 if m > 21180 else 7.6)
     for m in range(21176, 21640, 26): it('day', m, 1, 0, face='along', up=7.0, foot=False)
-    S['roadKit'] = {'kit': 'models/mapileng/street.json', 'items': items, 'lie': {'tuong': 4, 'tuong2': 4, 'khoi': 1.7}, 'bare': [[m, sd * (lat + 1), 6.5] for a, m, sd, lat, _, _ in layout.HOUSES if 760 < m < 20380 and lat < 20] + [[m, sd * 9, 4.5] for m in range(0, 720, 6) for sd in (-1, 1)] + [[m, sd * 10, 5.5] for m in range(20440, int(END), 7) for sd in (-1, 1)]}
+    # ---- the market place behind the finish: the road runs into it, its hall across the end, stalls round it
+    def sq(a, ahead, right, turn=0, **o):
+        j = way.idx(way.END - 2); x, z = way.plan(way.END - 2, right); x += way.FX[j] * ahead; z += way.FZ[j] * ahead; h = way.head(way.END - 2); items.append({'asset': a, 'll': list(way.latlon(x, z)), 'yaw': round((-h + turn) % 360, 1), 'y': round(way.ele(way.END) + o.pop('up', 0), 2), 'foot': False, **o})
+    for i in range(-9, 10):
+        for j in range(2, 21): sq(f'le{(i * 3 + j * 5) % 3}', 3.45 * j - 2, 4.0 * i, 180)
+    sq('cho', 62, 0, 180); sq('congcho', 24, 0, 180, scale=1.25)
+    for k, (a, r) in enumerate(((30, -15), (37, -15), (44, -15), (51, -15), (30, 15), (37, 15), (44, 15), (51, 15))): sq(('sapden' if k % 3 == 0 else f'sap{(k * 3) % 8}'), a, r, 90 if r > 0 else -90)
+    for k, (a, r) in enumerate(((16, -20), (16, 20), (10, -28), (10, 28), (36, -33), (36, 33), (50, -33), (50, 33))): sq(f'pho{k % 6}' if k < 4 else f'ong{k % 6}', a, r, 90 if r > 0 else -90)
+    for k in range(26): sq(CAST[(k * 7) % 10], R.uniform(26, 56), R.uniform(-11, 11), R.randrange(360), up=.08)
+    for a, r in ((34, -7), (42, 7), (50, -5)): sq('ngoi', a, r, 40, up=.08)
+    for a in (33, 46): sq('day', a, 0, 180, up=6.6)
+    S['roadKit'] = {'kit': 'models/mapileng/street.json', 'items': items, 'lie': {'tuong': 4, 'tuong2': 4, 'le0': 4, 'le1': 4, 'le2': 4}, 'bare': [[m, sd * (lat + 1), 6.5] for a, m, sd, lat, _, _ in layout.HOUSES if 760 < m < 20380 and lat < 20] + [[m, sd * l, r] for m in range(0, 724, 4) for sd in (-1, 1) for l, r in ((4.6, 3.2), (9, 4.5))] + [[m, sd * l, r] for m in range(20436, int(END), 4) for sd in (-1, 1) for l, r in ((4.8, 3.2), (10, 5.5))]}
     S['place'] = [q for q in S['place'] if q['asset'] == 'vk_moc']; put = api['at']; S['place'] += put('vk_xemay5', (150, 'left', 6.4), (640, 'right', 6.4), (20720, 'left', 7), (21040, 'right', 7), clear=1)
     # the map's own houses: out where the street, the seats and the fields are, and the great white blocks everywhere
     S['places']['none'] = none(); S['homes']['villages'] = []; S['homes']['fields'] = []; S['homes']['map'] = True
@@ -79,5 +95,5 @@ def apply(S, api):
 def none():
     """circles without map houses: along the two towns and round every seat; and each big block of flats, wherever it stands"""
     import gzip, json, os, struct, subprocess
-    out = [[*way.at(m), 62] for m in range(0, 760, 50)] + [[*way.at(m), 66] for m in range(20400, int(way.END) + 60, 50)] + [[*way.at(m, sd * lat), 26] for a, m, sd, lat, _, _ in layout.HOUSES if 760 < m < 20380] + [[*way.at(m), 30] for m in range(760, 20400, 25)]
+    out = [[*way.at(m), 62] for m in range(0, 760, 50)] + [[*way.at(m), 66] for m in range(20400, int(way.END), 50)] + [[*way.at(way.END), 110]] + [[*way.at(m, sd * lat), 26] for a, m, sd, lat, _, _ in layout.HOUSES if 760 < m < 20380] + [[*way.at(m), 30] for m in range(760, 20400, 25)]
     f = os.path.join(way.ROOT, 'tools/mapileng/blocks.json'); return out + json.load(open(f))

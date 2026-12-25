@@ -42,6 +42,8 @@ def shape(G, A):
     Q = np.interp(q, [0, .05, .10, .20, .24, .38, .42, .56, .60, .74, .79, .90, 1], [0, .006, .05, .10, .20, .27, .38, .44, .55, .60, .70, .76, 1]); line = bed + 2 + (own_ - 1 - bed) * Q
     lip = own - .5 - 1.35 * np.maximum(0, d - 6.5); line = np.where(d < 90, np.minimum(line, np.maximum(lip, line - 60)), line)
     T += np.minimum(0, line - T) * ride * (side < 0) * (bank > 0)
+    # (at some bends the survey's shelf lies inside the road, which hung in the air there: the mountain comes up to its inner edge)
+    fill = own - .3 + 1.15 * np.maximum(0, d - 6); T += (np.maximum(T, fill) - T) * np.interp(m, *zip(*RIDE)) * (side > 0) * S(44, 24, d)
     # (downstream of the bend the road's bank lies low and open: fields on terraces, so that the river is seen running away to the east)
     east = S(-1900, -1500, kz) * (bank > 0); floor = bed + np.interp(np.maximum(0, r - WIDE / 2) * (1 + .12 * n2), [0, 20, 60, 130, 150, 320, 345, 640, 670, 1100, 1700], [0, 2, 8, 16, 34, 52, 84, 118, 160, 230, 420]); T += np.minimum(0, floor + np.maximum(0, 420 - d) * 1.1 - T) * east * low * S(250, 420, d)
     # 2. both walls of the slot, and a lower inner cliff along the rest
@@ -62,6 +64,7 @@ def beside(G, A):
     gate = S(7560, 7640, m) * S(7800, 7750, m); T += (O - T) * gate * S(10, 16, d)
     # 2. the towns
     for a, b, wide in layout.TOWN: q = S(a - 60, a, m) * S(b + 70, b, m) if a else S(b + 70, b, m); q = q * S(wide + 34, wide, d); T += (own - .05 - T) * q
+    ex, ez = way.X[-3] + way.FX[-3] * 36, way.Z[-3] + way.FZ[-3] * 36; q = S(86, 52, np.hypot(x - ex, z - ez)); T += (way.Y[-1] - .05 - T) * q      # (the market place behind the finish)
     # 3. streams: a low bank down to each
     from scipy.spatial import cKDTree
     for path in layout.STREAMS.values():
