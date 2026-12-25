@@ -37,4 +37,8 @@ def apply(S, api):
     for (px, py, half, h, ft), dx in ((P.PYR['Khufu'], 0), (P.PYR['Khafre'], 0), (P.PYR['Menkaure'], 0)): put('gz_temple', (px + dx, py - half - 34), (0, -1), y=ft - .4, scale=1.0 if half > 100 else .8)
     put('gz_boat', (-118, -330), (.3, -1), y=ground((-118, -330)) + 1.2, scale=1.2); put('gz_boat', (150, -300), (-.4, -1), y=ground((150, -300)) + 1.2)
     beside('ca_arch1', P.END - 58, .01, 'back', y=0)
+    # ---- the last square: lamps, palms, a fair of stalls behind the crowd
+    for i, q in enumerate(np.arange(P.SPHINXM - 60, P.END + 30, 17)): [beside('ca_lamp', q, sd * 12.6, 'road') for sd in (-1, 1)]
+    for i, q in enumerate(np.arange(P.SPHINXM + 40, P.END + 20, 12.5)): [beside(['st_lamps', 'st_tea', 'st_spice', 'st_fruit', 'st_cloth', 'st_tea', 'st_copper', 'st_bread'][(i + 3 * (sd > 0)) % 8], q, sd * 16.5, 'road') for sd in (-1, 1) if sd < 0 or q > P.SPHINXM + 120]
+    S.setdefault('treeRows', []).append({'fromM': m(P.SPHINXM + 70), 'toM': api['END'], 'everyM': 14, 'lateralM': 20.5, 'species': ['dattier0', 'dattier1'], 'gap': 0}); S['treeRows'].append({'fromM': m(P.AVENUE - 20), 'toM': m(P.SPHINXM - 90), 'everyM': 29, 'lateralM': 14, 'species': ['dattier0', 'dattier1'], 'gap': .1})
     S['skyLanterns'] = {'fromM': m(P.SPHINXM - 420), 'toM': api['END'] + 80, 'count': 900, 'areas': [{'lat': ll(px, py)[0], 'lon': ll(px, py)[1], 'r': r} for px, py, r in ((-60, -640, 34), (74, -640, 34), (-70, -470, 40), (80, -470, 40), (0, -330, 60), (-52, -900, 26), (58, -820, 22))], 'y': 40, 'highM': 230, 'mps': 3.0, 'size': 1.35, 'wind': [.35, .2], 'colors': ['#ffb35a', '#ffd08a', '#ff9a5a', '#ffe0b0']}

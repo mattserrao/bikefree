@@ -35,8 +35,9 @@ def even(P, step=2.0):
 def soft(L, m=16):      # (a rider doesn't turn from straight to round in one stroke)
     k = m // 2; w = np.hanning(2 * k + 3)[1:-1]; w /= w.sum(); q = np.pad(L, ((k, k), (0, 0)), mode='reflect', reflect_type='odd'); return np.c_[np.convolve(q[:, 0], w, 'valid'), np.convolve(q[:, 1], w, 'valid')]
 L, S = even(soft(soft(even(arcs(CITY + RIVER + FIELDS + DESERT + CANYON + DOWN + AXIS))[0]))); END = float(S[-1])
-at = lambda m: np.array([np.interp(m, S, L[:, 0]), np.interp(m, S, L[:, 1])])
-def way(m): a, b = at(max(0, m - 2)), at(min(END, m + 2)); u = b - a; return u / np.hypot(*u)
+def at(m):      # (past either end the line runs on straight)
+    p = np.array([np.interp(m, S, L[:, 0]), np.interp(m, S, L[:, 1])]); return p + (way(END) * (m - END) if m > END else way(0) * m if m < 0 else 0)
+def way(m): m = min(END, max(0, m)); a, b = at(max(0, m - 2)), at(min(END, m + 2)); u = b - a; return u / np.hypot(*u)
 def off(m, right=0, along=0): u = way(m); return at(m) + right * np.array((u[1], -u[0])) + along * u
 def find(x, y, a=0, b=1e9): k = np.flatnonzero((S >= a) & (S <= b)); return float(S[k[np.argmin(np.round(np.hypot(L[k, 0] - x, L[k, 1] - y), 3))]])
 heading = lambda m: math.degrees(math.atan2(*way(m))) % 360
@@ -73,7 +74,7 @@ _E = ([-7000, -1500, -600, -262, -180, -110, 60, 250, 700, 860, 960, 1040, 1300,
 def nile(y):
     """its middle and half its width: the east bank runs a few metres beside the road"""
     w = 6078 + 36 * np.sin(y / 1300.0 + 1); e = np.interp(y, *_E); return (e + w) / 2, (e - w) / 2
-def shore(y): return 4215 + 70 * np.sin(y / 520.0) + 34 * np.sin(y / 190.0 + 2)      # where the fields end
+def shore(y): return 4232 + 14 * np.sin(y / 420.0) + 7 * np.sin(y / 150.0 + 2)      # where the fields end
 
 
 def near(X, Y):

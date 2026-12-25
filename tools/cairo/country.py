@@ -19,7 +19,7 @@ def apply(S, api):
     # ---- the canals: reeds, lotus, egrets, wheels
     for a, b, l, w in Y.CANALS:
         sd = 1 if l > 0 else -1; wy = -1.12
-        for i, q in enumerate(np.arange(a + 8, b - 8, 11)): beside('gr_papyrus', q, l - sd * (w / 2 + .4), 'road', y=wy, turn=R.uniform(-60, 60), scale=R.uniform(.8, 1.15)) if i % 3 else beside('gr_papyrus', q, l + sd * (w / 2 + .4), 'road', y=wy, scale=1.1); i % 4 == 1 and beside('nl_lotus', q + 5, l, 'road', y=wy, turn=R.uniform(0, 180)); i % 3 == 0 and [beside('gr_egret', q + R.uniform(-4, 4), l - sd * (w / 2 + R.uniform(.9, 1.5)), 'along', y=-.1, turn=R.uniform(-180, 180), scale=1.5) for _ in range(2)]
+        for i, q in enumerate(np.arange(a + 8, b - 8, 11)): beside('gr_papyrus', q, l - sd * (w / 2 + .4), 'road', y=wy, turn=R.uniform(-60, 60), scale=R.uniform(.8, 1.15)) if i % 3 else beside('gr_papyrus', q, l + sd * (w / 2 + .4), 'road', y=wy, scale=1.1); i % 4 == 1 and beside('nl_lotus', q + 5, l, 'road', y=wy, turn=R.uniform(0, 180)); i % 3 == 0 and [beside('gr_egret', q + R.uniform(-4, 4), l - sd * (w / 2 + R.uniform(.9, 1.5)), 'along', y=-.1, turn=R.uniform(-180, 180), scale=1.15) for _ in range(2)]
         beside('vl_saqiya', a + 90, l - sd * (w / 2 + 2.4), 'road', y=-.15, turn=90); beside('vl_shaduf', (a + b) / 2, l - sd * (w / 2 + 2.6), 'away', y=-.15); beside('nl_moored', b - 60, l, 'along', y=wy - .1, scale=.55)
         spot(a + 76, l - sd * 9 if abs(l) > 17 else sd * 8.4, 'donkey', 1, 1); people(a + 100, l - sd * (w / 2 + 3.4), 2, 'talk', 4)
     # ---- cane in tall blocks right at the road, sheaves, carts, workers in the fields

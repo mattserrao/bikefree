@@ -54,7 +54,7 @@ def mudhouse(k):
         if k != 2: mud(m, W * .22, 4.2, W * .5, 5, 2.9, far, tint(c, 1.05), 3.55)
         if k in (1, 2): m.lathe(-W * .2, 3.5, 3.8, [(2.3, 0), (2.2, .8), (1.7, 1.7), (.9, 2.3), (.05, 2.5)], 8 if far else 18, tint(c, 1.08))
         dr = ['#2f7a9a', '#3a7a5a', '#2f6a9a', '#8a5a2a'][k]; P = outline('r', -W * .18, 0, 1.75, 1.25, 3 if far else 7); m.poly(P, .06, dr, .04); m.band(P, outline('r', -W * .18, 0, 1.75, 1.25, 3 if far else 7, .26), -.02, '#efe6d2')
-        for x, y, g in ((W * .12, 1.5, .8), (W * .34, 1.5, 0), (W * .22, 4.9, .7) if k != 2 else (W * .3, 1.6, .7)): m.F(x - .42, x + .42, y, y + .95, .10 if y < 3 else 1.72, LIT if g else '#3a2c22', g); far or m.box(x, y - .12, .08 if y < 3 else 1.68, 1.1, .12, .2, '#efe6d2')
+        for x, y, g in ((W * .12, 1.5, .8), (W * .34, 1.5, 0), (W * .22, 4.9, .7) if k != 2 else (W * .02, 1.5, .7)): m.F(x - .42, x + .42, y, y + .95, .10 if y < 3 else 1.72, LIT if g else '#3a2c22', g); far or m.box(x, y - .12, .08 if y < 3 else 1.68, 1.1, .12, .2, '#efe6d2')
         for s in (-1, 1): far or m.quad((s * (W / 2 - .02), 1.5, 3), (s * (W / 2 - .02), 1.5, 4), (s * (W / 2 - .02), 2.4, 4), (s * (W / 2 - .02), 2.4, 3), '#4a3626', both=True)
         if k in (0, 3) and not far: R = m.R; [m.rod((R.uniform(-W * .4, 0), 3.6 + .1 * j % .5, 5.5), (R.uniform(-W * .4, W * .05), 3.75 + .1 * j % .5, 1.6), .05, .03, 3, '#b79a58') for j in range(16)]
         if k == 0: [m.rod((x, 0, -2.6), (x, 2.5, -2.6), .07, .06, 4, WOOD) for x in (.6, 4.0)]; cloth(m, ((4.3, 2.45, -2.9), (.3, 2.45, -2.9), (.3, 2.75, .1), (4.3, 2.75, .1)), 7, 2, ['#b79a58', '#a98c4c'], .1)

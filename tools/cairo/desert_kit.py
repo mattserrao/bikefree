@@ -50,7 +50,7 @@ for k in range(3):
     @thing(f'cn_boulder{k}', K, reach=520, foot=1.5)
     def boulder(far, k=k):
         m = V(425 + k); R = np.random.default_rng(50 + k); D = R.normal(size=(13, 3)); D /= np.linalg.norm(D, axis=1)[:, None]; O = R.uniform(.95, 1.35, 13); S = np.array(((1.5, 1.0, 1.2), (1.1, 1.5, 1.0), (2.0, .8, 1.3))[k]); f = lambda p: np.max((p - np.array((0, .55 * S[1], 0))) / S @ D.T - O, -1) * S.min() * .9
-        skin(f, (-3, -.4, -2.2), (3, 3.0, 2.2), .24 if far else .15, 70 if far else 260, lambda V_, N: rgb('#b0603f')[None] * (.86 + .14 * np.sin(V_[:, 1] * 5))[:, None], m, ao=(.3, 2)); return m
+        skin(f, (-3, -.4, -2.2), (3, 3.0, 2.2), .24 if far else .15, 70 if far else 260, lambda V_, N: rgb('#d07a52')[None] * (.90 + .10 * np.sin(V_[:, 1] * 5))[:, None], m, ao=(.2, 1), dark=.7); return m
 for k in range(2):
     @thing(f'ds_tuft{k}', K, reach=170)
     def tuft(far, k=k):
