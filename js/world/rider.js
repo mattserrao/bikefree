@@ -215,17 +215,19 @@ function riderMaterial(map, kit = null, share = null) {
   // of the atlas per colour (kitAtlas, retired): the same HSL turn on the same sRGB values the canvas loop used
   const uKit = share?.uKit || { value: new THREE.Vector3(kit ? ((kit.hue / 360) % 1 + 1) % 1 : 0, kit?.light ?? 1, kit ? 1 : 0) };
   m.userData.uKit = uKit;
+  const uNearCut = m.userData.uNearCut = share?.uNearCut || { value: 0 };   // ([central park, third round] metres from the camera within which this rider dissolves: another rider between the camera and one's own; 0: never)
   m.onBeforeCompile = (sh) => {
     sh.uniforms.uRim = RIDER_RIM;
     sh.uniforms.uKit = uKit;
     sh.uniforms.uHide = uHide;
+    sh.uniforms.uNearCut = uNearCut;
     Object.assign(sh.uniforms, KU);
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', '#include <common>\nattribute vec2 aShade;\nvarying vec2 vShade;\nattribute float aPart;\nvarying float vPart;\nvarying vec3 vRest;\nuniform vec4 uHide;\n' + HIDE_GLSL)
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvShade = aShade; vPart = aPart; vRest = position;')
       .replace('#include <project_vertex>', '#include <project_vertex>\nif (bfHidden(aPart)) gl_Position = vec4(0., 0., 2., 1.);');   // ([1.3.0] a part a variant replaces: clipped away
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', `#include <common>\nvarying vec2 vShade;\nvarying float vPart;\nuniform vec3 uRim;\nuniform vec3 uKit;
+      .replace('#include <common>', `#include <common>\nvarying vec2 vShade;\nvarying float vPart;\nuniform vec3 uRim;\nuniform vec3 uKit;\nuniform float uNearCut;
         vec3 bfToSRGB(vec3 c) { return mix(c * 12.92, 1.055 * pow(c, vec3(1. / 2.4)) - .055, step(vec3(.0031308), c)); }
         vec3 bfToLin(vec3 c) { return mix(c / 12.92, pow((c + .055) / 1.055, vec3(2.4)), step(vec3(.04045), c)); }
         // the kit turn: saturated colours (chroma ≥ .32, max ≥ .25 in sRGB) get hue + uKit.x and lightness × uKit.y;
@@ -456,6 +458,7 @@ function riderMaterial(map, kit = null, share = null) {
           float near = 1. - smoothstep(4., 14., length(vViewPosition));
           diffuseColor.rgb *= 1. + ((knit - .5) * .07 + (dith - .5) * .035) * near;
         }`)
+      .replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\nif (uNearCut > 0. && vViewPosition.z < uNearCut * (.72 + .28 * fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))))) discard;')
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
 { float rim = pow(1. - clamp(dot(normal, normalize(vViewPosition)), 0., 1.), 3.); float rimB = .38;
           #if NUM_DIR_LIGHTS > 0
@@ -465,7 +468,7 @@ function riderMaterial(map, kit = null, share = null) {
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(.6, .28, smoothstep(.1, .6, vShade.y));')   // ([vivid] the fabric satin, not matte: Zwift kit catches the light)
       .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n#ifdef USE_CLEARCOAT\nmaterial.clearcoat *= smoothstep(.55, .8, vShade.y);\n#endif');
   };
-  m.customProgramCacheKey = () => 'bf-rider-12';
+  m.customProgramCacheKey = () => 'bf-rider-13';
   return m;
 }
 
@@ -798,7 +801,7 @@ export async function loadRider(opts = {}) {
     if (!name) return Promise.resolve();
     return loadVariant(name).then((v) => {
       if (gone || want[slot] !== name || shown[slot]) return;
-      const mat = riderMaterial(mesh.material.map, null, { kitU: mesh.material.userData.kitU, uKit: mesh.material.userData.uKit });
+      const mat = riderMaterial(mesh.material.map, null, { kitU: mesh.material.userData.kitU, uKit: mesh.material.userData.uKit, uNearCut: mesh.material.userData.uNearCut });
       const vm = new THREE.SkinnedMesh(v.geometry, mat);
       vm.name = `bike-${name}`; vm.boundingSphere = mesh.boundingSphere; vm.castShadow = true; vm.receiveShadow = true;
       vm.bind(mesh.skeleton, new THREE.Matrix4());

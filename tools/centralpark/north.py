@@ -13,8 +13,8 @@ def apply(S, api):
     # the same stone in the south and on the hills: real outcrops where the map has bare rock beside the drive
     for m, lat, a, k, turn in ((897, -24, 'cq_wornrockob', .95, 20), (941, -20, 'cq_wornrockoa', .9, -10), (1006, -35, 'cq_wornrockoc', 1.2, 12), (1483, -23, 'cq_wornrockoa', .85, 6), (1538, 23, 'cq_wornrockoc', 1.05, -8), (4427, 44, 'cq_wornrockoa', .8, 8), (4665, 33, 'cq_wornrockoc', 1, -6), (4906, -20, 'cq_wornrockob', .8, 5), (4964, 33, 'cq_wornrockoa', 1, 10), (5088, 31, 'cq_wornrockob', .9, -12), (7332, 23, 'cq_wornrockoa', .85, 0), (7350, -18, 'cq_wornrockoc', .8, 15)): put(a, m, lat, turn, y=-.4, scale=k, clearM=8)
     # the Blockhouse, on the brow over the drive, its knoll cleared: seen all the way up the hill
-    P[:] = [q for q in P if q['asset'] != 'pk_blockhouse']; m, lat = 5684, -25.5; la, lo = W.at(m, lat); b = bearing(la, lo, 5628); S['sites'].append(pad('view', la, lo, 21, 20, angle=round(b - 90, 1), levelM=15.9)); P.append(pinned('cq_blockhouse', la, lo, b, clearM=17, yAbs=15.8, scale=1.4))
-    S['viewLanes'] += lanes(la, lo, (5570, 5590, 5610, 5630, 5650, 5670, 5690), 8.5)
+    P[:] = [q for q in P if q['asset'] != 'pk_blockhouse']; m, lat = 5684, -26; la, lo = W.at(m, lat); b = bearing(la, lo, 5628); S['sites'].append(pad('view', la, lo, 26, 25, angle=round(b - 90, 1), levelM=15.9)); P.append(pinned('cq_blockhouse', la, lo, b, clearM=20, yAbs=15.8, scale=1.72))
+    S['viewLanes'] += lanes(la, lo, (5570, 5590, 5610, 5630, 5650, 5670, 5690), 10)
     # the Pool: the stream comes in over boulders on the far shore
     m, lat = 6682, 103; P += [pinned(a, *W.at(m, lat), W.head(m) - 90, clearM=12, yAbs=15.6, scale=1.5) for a in ('cq_poolfall', 'cq_wornrockp')]; S['viewLanes'] += lanes(*W.at(m, lat), (6590, 6620, 6650), 12)
     # Fort Clinton's two guns on the slope before the Meer

@@ -13,7 +13,7 @@ def apply(S, api):
     # the museum's bare park side: its own bays, windows and banners (the wall planes: models/nyc/museums.json, turned 29° with the streets)
     import math
     la, lo = at['The Metropolitan Museum of Art']; k = math.radians(29); put = lambda a, u, v, b=299: P.append(pinned(a, round(la + (math.cos(k) * u + math.sin(k) * v) / 111320, 6), round(lo + (math.sin(k) * u - math.cos(k) * v) / 84300, 6), b, yAbs=28.7))
-    S['viewLanes'] += lanes(la, lo, (2690, 2720, 2750, 2790), 12, upto=.6) + lanes(*W.at(2727, 45), (2670, 2690, 2710), 12); put('cq_metwalla', -57, 39.5); put('cq_metwallb', 51, 39.7); put('cq_metwallc', 111, 62.4); put('cq_metwalld', -114.5, 61.2); put('cq_metfront', -143.4, 45, 209); put('cq_metwallf', 86.8, 50.5, 209); put('cq_metwallg', 141.4, 43.5, 29)
+    S['viewLanes'] += lanes(la, lo, (2690, 2720, 2750, 2790), 12, upto=.6) + lanes(*W.at(2727, 45), (2670, 2690, 2710), 12) + lanes(40.778626, -73.964993, (2590, 2610, 2630, 2650, 2670, 2690), 16); put('cq_metwalla', -57, 39.5); put('cq_metwallb', 51, 39.7); put('cq_metwallc', 111, 62.4); put('cq_metwalld', -114.5, 61.2); put('cq_metfront', -143.4, 45, 209); put('cq_metwallf', 86.8, 50.5, 209); put('cq_metwallg', 141.4, 43.5, 29)
     # children's sailboats on the Conservatory Water
     # (the pond itself lies 100 m off: its basin stands here beside the drive, level with the lawn, and the boats sail on it)
     m, lat, y = 2166, 43, 14.9; ax = W.head(m); S['sites'] += [pad('view', *W.at(m, lat), 62, 40, angle=round((ax - 90) % 180, 1), levelM=y), pad('view', *W.at(m, 21), 56, 12, angle=round((ax - 90) % 180, 1), levelM=15.6)]; P.append(pinned('cq_pondbasin', *W.at(m, lat), ax + 90, clearM=30, yAbs=y + .06, boxM=[56, 34]))

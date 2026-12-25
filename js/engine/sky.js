@@ -65,13 +65,14 @@ export const amber = { k: 0 };
 export function amberAt(e, w) {      // (e: 0 the horizon, 1 overhead; w: 0 away from the sun, 1 towards it) → what red, green and blue are multiplied by, and how much of that colour there is        pure
   const low = Math.exp(-e / .11), mid = Math.exp(-e / .34), g = w * w, warm = [1.30 + .34 * g, .97 - .01 * g, .70 - .36 * g], high = [1.0, .99, .93], c = [0, 1, 2].map((i) => high[i] + (warm[i] - high[i]) * Math.min(1, low + .35 * mid)); return { c, wash: Math.min(1, low * .92 + mid * .30) };
 }
-function amberSky(k) {
-  const h = G.uSky.value.image.data, F = THREE.DataUtils.fromHalfFloat, T = THREE.DataUtils.toHalfFloat, W = 128, a0 = Math.atan2(SUN.z, SUN.x);
+/** (h, s: another table and sunlight than the ones in use, the sun where SUN has it) */
+export function amberSky(k, h = G.uSky.value.image.data, s = G.uSunCol.value) {
+  const F = THREE.DataUtils.fromHalfFloat, T = THREE.DataUtils.toHalfFloat, W = 128, a0 = Math.atan2(SUN.z, SUN.x);
   for (let j = 0; j < 64; j++) for (let i = 0; i < W; i++) {
     const q = (j * W + i) * 4, r = F(h[q]), g = F(h[q + 1]), b = F(h[q + 2]), l = r * .3 + g * .59 + b * .11, { c, wash } = amberAt((j / 63) ** 2, .5 + .5 * Math.cos(((i + .5) / W) * Math.PI * 2 - a0)), n = c[0] * .3 + c[1] * .59 + c[2] * .11;
     [r, g, b].forEach((v, m) => { const to = (v + (l - v) * wash) * c[m] / n * (1 - .10 * wash); h[q + m] = T(v + (to - v) * k); });
   }
-  const s = G.uSunCol.value; s.setRGB(s.r * (1 + .05 * k), s.g * (1 - .035 * k), s.b * (1 - .20 * k));
+  s.setRGB(s.r * (1 + .05 * k), s.g * (1 - .035 * k), s.b * (1 - .20 * k));
 }
 /** The table, the sun's colour and the sky's average, for where the sun is now. */
 export function lightSky() {

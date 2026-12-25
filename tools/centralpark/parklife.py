@@ -9,9 +9,9 @@ def apply(S, api):
     put('cq_gatehouse', 3516, -47, 14, yAbs=30.0, scale=1.25, clearM=16); V += lanes(*W.at(3516, -47), (3330, 3365, 3400, 3440, 3480), 13)
     m, lat = 3650, -112; S['jets'] = [{'lat': W.at(m, lat)[0], 'lon': W.at(m, lat)[1], 'waterM': 29.4, 'highM': 31, 'ring': 8, 'ringM': 10, 'ringHighM': 8, 'drops': 6000, 'reachM': 1300}]
     # tennis at the head of the Reservoir
-    m, lat = 4040, -53; S['sites'].append(pad('view', *W.at(m, lat - 6), 70, 70, angle=round(W.head(m) % 180, 1), levelM=30.3)); put('cq_tennis', m, lat, yAbs=30.35, clearM=44, boxM=[62, 62]); V += lanes(*W.at(m, lat), (3960, 3985, 4010, 4040, 4070), 15)
+    m, lat = 4040, -40; S['sites'].append(pad('view', *W.at(m, lat - 6), 70, 70, angle=round(W.head(m) % 180, 1), levelM=30.3)); put('cq_tennis', m, lat, yAbs=30.35, clearM=44, boxM=[62, 62]); V += lanes(*W.at(m, lat), (3960, 3985, 4010, 4040, 4070), 15)
     # tables in the grass, and the board beside a ball game
-    for i, (m, lat, t) in enumerate(((4152, -19, 30), (4168, -26, -50), (4183, -18, 80), (4462, -19, 20), (4478, -25, 100), (6872, -19, 60), (6846, -26, 0), (2212, 17, 40), (4600, -17, 70), (4672, -16, 10), (9356, -17, 30))): put('cq_picnic' + 'ab'[i % 2], m, lat, t, clearM=5, y=.02)
+    for i, (m, lat, t) in enumerate(((4128, -15, 30), (4146, -21, -50), (4168, -15, 80), (4244, 15.5, 60), (4400, 15.5, 20), (4415, 21, -40), (4452, -15, 20), (4468, -20, 100), (4486, -14.5, 60), (4622, -15, 70), (4636, -21, 0), (4672, -14.5, 10), (4694, 15.5, 50), (4776, 16, -20), (6872, -16, 60), (6850, -22, 0), (2212, 17, 40), (8772, 15.5, 30), (9356, -16, 30))): put('cq_picnic' + 'ab'[i % 2], m, lat, t, clearM=5, y=.02, scale=1.25)
     for m, h in S.pop('_h').items(): put('cq_scoreboard', m + 44, -62, 26, clearM=6, yAbs=h)
     # the pianist, on the grass by the boathouse, a ring of people round him
     put('cq_piano', 2097, -13.2, 6, clearM=9, y=.03, scale=1.35)

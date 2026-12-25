@@ -43,6 +43,8 @@ def apply(S, api):
          row(8115, 8385, 12, 'right', ('parkpine0', 'parkpine1', 'parkpine0', 'scarlet0'), 17), row(8115, 8385, 13.4, 'left', ('parkpine1', 'parkpine0'), 16), loose(8120, 8380, 20, 46, 9, ('parkpine0', 'parkpine1', 'parkpine0')), row(8385, END - 350, 12, 'right', ('elm0', 'pinoak0', 'sugar0', 'plane0', 'scarlet0', 'elm1'), 18, scale=.9), row(8385, END - 350, 13.4, 'left', ('redoak0', 'elm1', 'sugar1', 'late0', 'plane1'), 19, scale=.9),
          row(10, 330, 19, 'left', ('elm0', 'elm1'), 36, scale=.85), row(END - 340, END - 10, 17, 'left', ('elm0', 'sugar0', 'elm1', 'plane0'), 30, scale=.85), row(END - 340, END - 10, 17, 'right', ('elm0', 'sugar0', 'elm1', 'plane0'), 30, scale=.85)]
     S['treeRows'] = cut(T) + [row(3345, 3880, 14, 'left', ('cherry0', 'cherry1'), 88, scale=.9), row(7525, 8060, 14, 'left', ('cherry1', 'cherry0'), 92, scale=.9)]
+    from . import hills      # (the groups of trees on the low hills of km 4–5)
+    S['treeRows'] += hills.groups(api['W'])
     # the Mall's great elms, in their four rows beyond the lawn
     S['treeRows'].append({'ring': [[40.770150, -73.973180], [40.772420, -73.971700], [40.772290, -73.971310], [40.770020, -73.972790]], 'species': ['elm0', 'elm1'], 'spacingM': 10.5, 'scale': 1.05})
     # a few trees each on slopes that lay bare
