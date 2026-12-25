@@ -1,5 +1,5 @@
 // A tunnel cut through bare rock (23 Dec 2026, Milford Road's Homer Tunnel): walls left as the drills left them, wet, with a lamp now and then and the day falling in at both ends.
-// Scene field: mountainRoad.tunnels[].hewn: { lampM (metres between lamps, 70), rock ('#5c5f5b'), lamp ('#ffd9a0'), glow (1: how white the far mouth is from inside), frame ('#8f918b': the concrete round the mouths), groundBack (set by js/engine/world.js) }. Off unless a tunnel asks for it.
+// Scene field: mountainRoad.tunnels[].hewn: { lampM (metres between lamps, 70), rock ('#5c5f5b'), lamp ('#ffd9a0'), glow (1: how white the far mouth is from inside), calm (true: the rock over the mouths ends in one even curve under the grass, not in broken points), frame ('#8f918b': the concrete round the mouths), groundBack (set by js/engine/world.js) }. Off unless a tunnel asks for it.
 // The lining lights itself (it needs no sun and works in both renderers): uDay is the day's light at its mouths, uGain how bright the picture around it is.
 import * as THREE from '../../../../vendor/three.js';
 import { HASH_GLSL } from '../materials/glsl-noise.js';

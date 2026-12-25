@@ -4149,12 +4149,22 @@ One damp road surface with about 200 junctions, PPG Place as mirrored glass, the
 - [x] Shared engine: distance to the road line for trees and poles, heights kept for things at sea, homes by their front door, rock, wet roads, own weather on five routes, Uyuni's gold and mirror
 - [ ] Still open: famous sights, repeated faults, the weakest routes (Project doc route-audit-fixes-2026-12-23)
 
-## v1.100.0 — Skaneateles Lake, the Pittsburgh treatment (branch `treat-skaneateles-test`, PR #349, 25 Dec)
+## v1.101.0 — Skaneateles Lake, the Pittsburgh treatment (branch `treat-skaneateles-test`, PR #349, 25 Dec)
 - [x] A clear gold evening from a lakeside village to a hilltop that looks back down the lake: pier, bandstand and brick street, a fair with a turning Ferris wheel (km 1.6), balloons (km 3.5–5), a mail boat among racing sails (km 5–6.5), vineyards, a brook in a shale glen (km 9.8), dairy farms, an overlook with a giant chair (km 15), orchard, sunflowers and maple wood; shore fires and fireworks at the finish (`tools/skaneateles/`, `models/skaneateles/`)
 - [x] The torn paving at km 1.1 and at the finish is gone, 1,096 map houses taken out, the hills below the overlook and the sunflowers lowered so the lake shows. Line, distance, climbs, segments and the lake's level unchanged
 - [x] Toolbox, off unless a scene asks: `lakeFleet`, `shoreFires`; `roadKit.lie` (fences and walls that follow a slope) and `items[].spin` (things that turn)
 - [ ] Left: woods at km 16 and 19 in flat shade, meadows at km 19.5–21.4 look alike, the climb arch at km 9.4 not looked at close up; frame rate, motion and a real phone not checked
 - [ ] Shared faults found: an empty `place` list hides all people and animals; `ride_check` and `lane_check` don't see `roadKit`; rain turns the evening into day
+
+## v1.100.0 — Going-to-the-Sun Road: the Pittsburgh treatment (branch `treat-goingtothesun-test`, PR #354, 25 Dec)
+
+One clear morning, from Apgar on Lake McDonald over Logan Pass to the shore of St. Mary Lake. Review agent 20/30 before its fixes, self-scored 27/30 after them. The route's parts are in `tools/goingtothesun/`, its script is `tools/goingtothesun_scenes.py`.
+
+- The owner's choice: the whole road is drawn together, from 151 km there and back to 32.9 km one way (690 m up, the pass at km 20.6). Segments are new and old times are not comparable; the line no longer follows the real road.
+- The Weeping Wall in flood with a rainbow (km 17.45-17.73), the Triple Arches (km 18.16), two tunnels of bare rock, snow at the pass, McDonald Creek with rapids, Wild Goose Island, a ranger station with horses (km 10.6), log lodges, red buses, moose, elk and goats.
+- Toolbox, off unless asked: `weepWall`, `snowPatches`; `rockCuts[].phone`, `tunnels[].hewn.calm`, `lookouts[].color` and `benches`, `arch: false` for climbs; in `routes.js` `bore.both` and `bore.lift`.
+- Cost at 22 places on High with shadows: about 195 draws on average, worst 263. Light reaches 221 draws in one place (limit 220). Smaller download than before.
+- Left: km 8-13 is mostly forest; the hills across the lake at km 31 are plain; "Over and Back" needs both climbs in one ride; frame rate, motion, Reverse and a real phone not checked.
 
 ## v1.99.0 — Venice and Burano, a new route (branch `new-venice-test`, PR #341, 24 Dec)
 
