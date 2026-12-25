@@ -1,5 +1,5 @@
 // A tunnel cut through bare rock (23 Dec 2026, Milford Road's Homer Tunnel): walls left as the drills left them, wet, with a lamp now and then and the day falling in at both ends.
-// Scene field: mountainRoad.tunnels[].hewn: { lampM (metres between lamps, 70), rock ('#5c5f5b'), lamp ('#ffd9a0'), glow (1: how white the far mouth is from inside), calm (true: the rock over the mouths ends in one even curve under the grass, not in broken points), frame ('#8f918b': the concrete round the mouths), groundBack (set by js/engine/world.js) }. Off unless a tunnel asks for it.
+// Scene field: mountainRoad.tunnels[].hewn: { lampM (metres between lamps, 70), rock ('#5c5f5b'), lamp ('#ffd9a0'), glow (1: how white the far mouth is from inside), calm (true: the rock over the mouths ends in one even curve under the grass, not in broken points), frame ('#8f918b': the concrete round the mouths), groundBack (set by js/engine/world.js), hood (true: an uneven hood of rough rock over each mouth, in the engine's own stone [hetch hetchy treatment]) }. Off unless a tunnel asks for it.
 // The lining lights itself (it needs no sun and works in both renderers): uDay is the day's light at its mouths, uGain how bright the picture around it is.
 import * as THREE from '../../../../vendor/three.js';
 import { HASH_GLSL } from '../materials/glsl-noise.js';
@@ -43,9 +43,9 @@ export function hewnTunnel(road, t, section) {
 }
 
 /** The mountain's face round a mouth: a grid of broken rock leaning back, with the opening left out; capY(l): how high it reaches at lateral l above the road. push(a, b, c, d, i): one four-sided piece. */
-export function hewnFace(at, s, dir, capY, left, right, HW, WALL, push) {
+export function hewnFace(at, s, dir, capY, left, right, HW, WALL, push, rough = 1) {
   const arch = (l) => (Math.abs(l) < HW + .5 ? WALL + .8 * Math.sqrt(Math.max(0, (HW + .5) ** 2 - l * l)) + .2 : -1.6), X = []; for (let l = left; l < right; l += 1.5) X.push(l); X.push(right); for (const e of [-HW - .5, HW + .5]) if (!X.some((l) => Math.abs(l - e) < .02)) X.push(e); X.sort((a, b) => a - b);
-  const rows = 14, bump = (l, y) => (1.5 * Math.sin(l * .37 + y * .23) + 1.3 * Math.sin(l * .9 - y * .6 + 2) + .9 * Math.sin(y * 1.15 + l * .3) + .6 * Math.sin(l * 2.3 + y * 1.7)) * smooth(HW + .4, HW + 3, Math.hypot(l, Math.max(0, y - WALL) * 1.1)) + .5, pt = (l, k, lo) => { const hi = Math.max(lo + .3, capY(l)), y = lo + (hi - lo) * k / rows; return at(s - dir * (.05 + Math.max(-1.2, bump(l, y)) * -.55 + y * .30), l, y); };
+  const rows = 14, bump = (l, y) => rough * (1.5 * Math.sin(l * .37 + y * .23) + 1.3 * Math.sin(l * .9 - y * .6 + 2) + .9 * Math.sin(y * 1.15 + l * .3) + .6 * Math.sin(l * 2.3 + y * 1.7)) * smooth(HW + .4, HW + 3, Math.hypot(l, Math.max(0, y - WALL) * 1.1)) + .5, pt = (l, k, lo) => { const hi = Math.max(lo + .3, capY(l)), y = lo + (hi - lo) * k / rows; return at(s - dir * (.05 + Math.max(-1.2, bump(l, y)) * -.55 + y * .30), l, y); };
   for (let i = 0; i < X.length - 1; i++) { const a = X[i], b = X[i + 1], mid = (a + b) / 2, open = Math.abs(mid) < HW + .5, la = open ? arch(Math.max(-HW - .49, Math.min(HW + .49, a))) : -1.6, lb = open ? arch(Math.max(-HW - .49, Math.min(HW + .49, b))) : -1.6; for (let k = 0; k < rows; k++) push(pt(a, k, la), pt(b, k, lb), pt(b, k + 1, lb), pt(a, k + 1, la), i + k); }
 }
 /** The concrete round a mouth: [[quad corners…]] of a band `wide` across, standing `out` m proud of the rock. */

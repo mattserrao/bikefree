@@ -6,6 +6,7 @@ import json, math, os, random
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); P = lambda *a: os.path.join(ROOT, *a)
 import sys; sys.path.insert(0, P('tools'))
 from japan_scenes import line
+from centralpark import W as LAP, woods as CP      # [central park treatment, 24 Dec 2026] which trees grow in which part of the park
 KX, KY = 111320 * math.cos(math.radians(40.782)), 111320
 xy = lambda q: ((q[1] + 73.966) * KX, (q[0] - 40.782) * KY); ll = lambda x, y: (round(40.782 + y / KY, 6), round(-73.966 + x / KX, 6))
 SPECIES = [('elm0', 12), ('elm1', 11), ('redoak0', 9), ('redoak1', 8), ('pinoak0', 8), ('pinoak1', 6), ('sugar0', 10), ('sugar1', 9), ('scarlet0', 6), ('scarlet1', 6), ('plane0', 5), ('plane1', 4), ('tupelo0', 4), ('ginkgo0', 3), ('late0', 6), ('late1', 5)]
@@ -40,7 +41,9 @@ def main():
         if 'lat' in q: x, y = xy((q['lat'], q['lon'])); seg.setdefault((int(x // G), int(y // G)), []).append((x, y, min(22, q['widthM'] / 2 + 3)))
     for q in S['place']:
         if q.get('lat'): x, y = xy((q['lat'], q['lon'])); r = min(60, q.get('clearM', 8) + 5); [seg.setdefault((i, j), []).append((x, y, r)) for i in range(int((x - r) // G), int((x + r) // G) + 1) for j in range(int((y - r) // G), int((y + r) // G) + 1)]
-    trees, spots = [], {}
+    trees, spots, R3 = [], {}, random.Random(303)
+    def part(x, y):      # a chapter's own kinds within 190 m of its road
+        r, m, _, _ = LAP.near(*ll(x, y)); return CP.chapter(float(m[0])) if r[0] < 190 else (None, 1)
     def free(x, y, gap):
         i, j = int(x // G), int(y // G)
         for a in (i - 1, i, i + 1):
@@ -52,6 +55,9 @@ def main():
         w = [k * (1 + 1.4 * math.sin(x / 61 + i * 1.7) * math.sin(y / 53 + i * 2.3)) for i, (_, k) in enumerate(SPECIES)]; return R.choices([s for s, _ in SPECIES], [max(.1, v) for v in w])[0]
     def add(x, y, gap, sp=None, s=None):
         if not park.has(x, y) or not free(x, y, gap) or any(a.has(x, y) for a in shut): return
+        k, stay = part(x, y)
+        if stay < 1 and not any(w.has(x, y) for w in woods) and R3.random() > stay: return
+        if k: names, w = zip(*CP.KINDS[k]); sp = R3.choices(names, w)[0]
         spots.setdefault((int(x // G), int(y // G)), []).append((x, y)); trees.append([*ll(x, y), sp or clump(x, y), round(s or R.uniform(.72, 1.08), 2)])
     for l in F['lines']:
         if l['tags'].get('natural') == 'tree_row':
@@ -83,7 +89,7 @@ def main():
         for a, b in zip(pts, pts[1:]):
             n = max(1, int(math.dist(a, b) / 3)); [path.setdefault((int((a[0] + (b[0] - a[0]) * i / n) // G), int((a[1] + (b[1] - a[1]) * i / n) // G)), []).append((a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n, half)) for i in range(n + 1)]
     sights = [(*xy((q['lat'], q['lon'])), min(30, q.get('clearM', 8))) for q in S['place'] if q.get('lat')]; wet = [a for k, a in A if k == 'water']; dry = lambda x, y: not any(a.has(x, y) for a in wet) and not any((x - u) ** 2 + (y - v) ** 2 < r * r for u, v, r in sights)
-    ROCK = [('schist1', 3.3), ('schist3', 2.1), ('schist4', 5.1), ('schist5', 2.8), ('schist2', 1.3)]
+    ROCK = [('rock1', 3.3), ('rock3', 2.1), ('rock4', 5.1), ('rock5', 2.8), ('rock2', 1.3)]
     for a in F['areas']:      # Manhattan schist: long backs, all lying one way (north-north-east), the biggest in the middle
         if a['tags'].get('natural') != 'bare_rock': continue
         q = Polygon([xy(p) for p in a['ring']]).buffer(0); c = q.representative_point()
@@ -99,9 +105,10 @@ def main():
     ice = 0
     for _ in range(6000):      # boulders the ice left
         x, y = R2.uniform(park.x0, park.x1), R2.uniform(park.y0, park.y1)
-        if ice < 130 and park.has(x, y) and 11 < dist(x, y) < 70 and roomy(x, y, 1) and dry(x, y): rocks.append([R2.choice(['erratic1', 'erratic2', 'erratic3']), *ll(x, y), R2.randrange(360), round(R2.uniform(.5, 1.25), 2)]); ice += 1
+        if ice < 130 and park.has(x, y) and 11 < dist(x, y) < 70 and roomy(x, y, 1) and dry(x, y): rocks.append([R2.choice(['rock2', 'rock3', 'rock5']), *ll(x, y), R2.randrange(360), round(R2.uniform(.5, 1.25), 2)]); ice += 1
     lanes = [(*xy((q['lat'], q['lon'])), q['widthM'] / 2) for q in S['viewLanes'] if 'lat' in q]; seen = lambda x, y: any((x - u) ** 2 + (y - v) ** 2 < r * r for u, v, r in lanes)
     rocks = [q for q in rocks if not (q[4] > 1.2 and seen(*xy((q[1], q[2])))) ]      # (none so big that it stands in an opened view)
+    big = [xy((q['lat'], q['lon'])) for q in S['place'] if q['asset'] in ('cq_wornrockoa', 'cq_wornrockob', 'cq_wornrockoc', 'cq_wornrockod', 'cq_wornrockcat')]; rocks = [q for q in rocks if q[4] < .8 or not any(math.dist(xy((q[1], q[2])), c) < 24 for c in big)]      # (where an outcrop of the park's own stands: tools/centralpark/north.py)
     rk = [(*xy((q[1], q[2])), 2.2 * q[4]) for q in rocks]; put = {}
     def bush(kind, x, y, k, gap=.8, low=False):
         if not park.has(x, y) or dist(x, y) < 8.7 or not roomy(x, y, .5) or not dry(x, y) or (not low and seen(x, y)) or any((x - u) ** 2 + (y - v) ** 2 < r * r * .5 for u, v, r in rk): return
@@ -143,13 +150,24 @@ def main():
                 a, b = q.interpolate(t), q.interpolate(min(q.length, t + 1)); L = math.hypot(b.x - a.x, b.y - a.y) or 1
                 for o in (R2.choice((-.7, .9)),):
                     x, y = a.x + (b.y - a.y) / L * o + R2.uniform(-.5, .5), a.y - (b.x - a.x) / L * o + R2.uniform(-.5, .5)
-                    if not any((x - u) ** 2 + (y - v) ** 2 < r * r * .3 for u, v, r in sights): shrubs.append(['reeds', *ll(x, y), round(R2.uniform(.75, 1.1), 2)])
+                    if not any((x - u) ** 2 + (y - v) ** 2 < r * r * .3 for u, v, r in sights) and (not seen(x, y) or R2.random() < .22): shrubs.append(['reeds', *ll(x, y), round(R2.uniform(.75, 1.1), 2)])
             t += 1.9
     boats = []; lake = Polygon([xy(v) for v in next(p for p in D['pools'] if p['name'] == 'The Lake')['ring']]).buffer(-9)      # rowboats out on the Lake
     for _ in range(900):
         x0, y0, x1, y1 = lake.bounds; x, y = R2.uniform(x0, x1), R2.uniform(y0, y1)
         if len(boats) < 22 and lake.contains(Point(x, y)) and dist(x, y) < 330 and all((x - u) ** 2 + (y - v) ** 2 > 400 for u, v in [xy(b[:2]) for b in boats]): boats.append([*ll(x, y), R2.randrange(360), 16.3])
     ring = Polygon([xy(q) for q in D['outline']]).buffer(0).simplify(7); edge = {'ring': [ll(x, y) for x, y in list(ring.exterior.coords)[:-1]], 'gates': [g['at'] for g in D['gates']]}
+    from centralpark.sights import BARE
+    bare = [(*xy((la, lo)), r) for la, lo, r in BARE]; kept = []; wet2 = [Area(p['ring']) for p in D['pools']]
+    dense = lambda w: [w[0]] + [(a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n) for a, b in zip(w, w[1:]) for n in [max(1, round(math.dist(xy(a), xy(b)) / 5))] for i in range(1, n + 1)]
+    crosses = lambda w: any(a.has(*xy(q)) for q in dense(w) for a in wet2)      # (nor does it run on over the water)
+    for k, w in ((k, [(round(a, 6), round(b, 6)) for a, b in dense(w)] if crosses(w) else w) for k, w in W):      # (a path stops where the ground was cut away for a view)
+        run = []
+        for q in [*w, None]:
+            if q is not None and not any(math.dist(xy(q), (x, y)) < r for x, y, r in bare) and not any(a.has(*xy(q)) for a in wet2): run.append(q); continue
+            if len(run) > 1: kept.append([k, run])
+            run = []
+    W = kept
     json.dump({'format': 'bikefree-park-1', 'attribution': 'Map data © OpenStreetMap contributors (ODbL)', 'trees': trees, 'paths': [[k, w] for k, w in W], 'rocks': rocks, 'shrubs': shrubs, 'boats': boats, 'edge': edge}, open(P('routes/parks/centralpark-grounds.json'), 'w'), separators=(',', ':'))
     from collections import Counter
     print(f"{len(trees)} trees ({rows} in rows, {mapped} mapped), {len(W)} paths, {len(rocks)} rocks, {len(shrubs)} plants {dict(Counter(q[0] for q in shrubs))}, wall of {len(edge['ring'])} corners, {os.path.getsize(P('routes/parks/centralpark-grounds.json')) // 1024} KB")
