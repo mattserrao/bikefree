@@ -370,6 +370,8 @@ def plaza(m):
     n = (10, 5, 2)[m.l]; w, d = 30, 31; m.box(0, -5, 0, w, 4.92, d, '#7f7c73'); R = np.random.default_rng(5)
     for i in range(n):
         for j in range(n): m.box(-w / 2 + (i + .5) * w / n, -.09, -d / 2 + (j + .5) * d / n, w / n - (.05 if m.l < 2 else 0), .10, d / n - (.05 if m.l < 2 else 0), rgb('#a39f94') * (.92 + .12 * R.random()))
+    z0, z1 = d / 2, d / 2 + 3.4; m.quad((-w / 2, .008, z0), (-w / 2, -.55, z1), (w / 2, -.55, z1), (w / 2, .008, z0), '#8f8c82')      # (a ramp down to the road and the verge in place of a step)
+    [m.quad((x, .008, z0), (x, -.55, z1), (x, -1.6, z1), (x, -1.6, z0), '#7f7c73', both=True) for x in (-w / 2, w / 2)]
     for k in range(9): x = -13.2 + k * 3.3; m.box(x, -.8, -d / 2 + .3, 2.7, 1.42, .5, '#8f8b80'); m.box(x, .62, -d / 2 + .3, 2.85, .12, .66, '#b0ab9d')
 def tub(m):
     """A stone tub with a rhododendron in flower."""

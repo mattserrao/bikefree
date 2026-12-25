@@ -5645,7 +5645,7 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 | `wl_lodge` | wuling/wuling.json | 5736 / 4100 / 700 | wuling |
 | `wl_mikado` | wuling/wuling.json | 2280 / 948 / 616 | wuling |
 | `wl_pavilion` | wuling/wuling.json | 2378 / 1466 / 392 | wuling |
-| `wl_plaza` | wuling/wuling.json | 1190 / 440 / 230 | wuling |
+| `wl_plaza` | wuling/wuling.json | 1200 / 450 / 240 | wuling |
 | `wl_police` | wuling/wuling.json | 3142 / 1512 / 270 | wuling |
 | `wl_policeb` | wuling/wuling.json | 3190 / 1556 / 270 | wuling |
 | `wl_station` | wuling/wuling.json | 2646 / 1976 / 312 | wuling |

@@ -90464,9 +90464,9 @@
    "kit": "models/wuling/wuling.json",
    "kind": "other",
    "lods": [
-    1190,
-    440,
-    230
+    1200,
+    450,
+    240
    ],
    "format": "bikefree-scenery-1",
    "users": [
