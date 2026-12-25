@@ -27,7 +27,7 @@ export async function loadStreetKit(path = 'models/nippon/tokyo-street.json', mo
   for (const q of await Promise.all(more.map(async (p) => (await fetch(at(p))).json()))) for (const k of ['assets', 'reach', 'strings', 'glow', 'foot', 'fars']) if (q[k]) d[k] = { ...d[k], ...q[k] };
   for (const [n, L] of Object.entries(d.fars || {})) if (d.assets[n]) d.assets[n] = [d.assets[n][0], L];      // (a further kit's better far model for a thing another one has)
   for (const [name, lods] of Object.entries(d.assets)) {
-    const reach = d.reach?.[name] ?? REACH[name] ?? 95, geos = lods.map(plain).map((L) => {
+    const reach = d.reach?.[name] ?? REACH[name] ?? 95, geos = (lods.length > 1 ? lods : [lods[0], lods[0]]).map(plain).map((L) => {
       const P = bytes(L.p, Int16Array), p = new Float32Array(L.n * 3), g = new THREE.BufferGeometry(), k = bytes(L.k, Uint8Array), n = bytes(L.m, Int8Array), u = new Float32Array(L.n * 2); for (let i = 0; i < L.n; i++) { for (let j = 0; j < 3; j++) p[i * 3 + j] = P[i * 4 + j] / L.s; k[i * 4 + 3] = Math.min(255, Math.round(reach / 400 * 255)); }
       if (L.u) { const U = bytes(L.u, Uint16Array); for (let i = 0; i < u.length; i++) u[i] = U[i] / 65535; }
       for (let i = 0; i < L.n; i++) if (!u[i * 2] && !u[i * 2 + 1]) u[i * 2] = u[i * 2 + 1] = .003;

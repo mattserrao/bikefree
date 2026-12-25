@@ -508,7 +508,13 @@ def build(key):
         k = min(range(len(pts)), key=lambda i: (pts[i][0] - la) ** 2 + (pts[i][1] - lo) ** 2)
         assert abs(pts[k][0] - la) + abs(pts[k][1] - lo) < 8e-5, f'{key}: nudge finds no point at {la}, {lo}'
         pts[k] = (la2, lo2)
-    if one and park.get('ele_gpx'):
+    if one and park.get('ele_line'):
+        # [venice, 24 Dec 2026] an invented road: its heights given [[m, ele], …], no survey read
+        K = park['ele_line']; eles = []; j = 0
+        for m in (i * 10 for i in range(len(pts))):
+            while j < len(K) - 2 and K[j + 1][0] < m: j += 1
+            (a, x), (b, y) = K[j], K[j + 1]; eles.append(x + (y - x) * max(0, min(1, (m - a) / (b - a))))
+    elif one and park.get('ele_gpx'):
         # [km18 feel, 13 Dec] heights from a recorded GPX (routing.ele_gpx, routing.ele_opts)
         eles = profile_from_gpx(pts, park['ele_gpx'], **park.get('ele_opts', {}))
     elif one:
