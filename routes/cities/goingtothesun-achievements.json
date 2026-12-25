@@ -97,6 +97,33 @@
    }
   },
   {
+   "id": "goingtothesun-logan-both",
+   "name": "Both Sides of the Divide",
+   "description": "Climb Logan Pass from the west and from the east",
+   "icon": "kom",
+   "criteria": {
+    "type": "segments",
+    "ids": [
+     "goingtothesun-climb-logan-pass-from-the-west",
+     "goingtothesun-climb-logan-pass-from-the-east"
+    ]
+   }
+  },
+  {
+   "id": "goingtothesun-logan-both-ride",
+   "name": "Over and Back",
+   "description": "Climb Logan Pass from the west and from the east in one ride",
+   "icon": "kom",
+   "criteria": {
+    "type": "segments",
+    "ids": [
+     "goingtothesun-climb-logan-pass-from-the-west",
+     "goingtothesun-climb-logan-pass-from-the-east"
+    ],
+    "scope": "ride"
+   }
+  },
+  {
    "id": "goingtothesun-first-kom",
    "name": "First climb in Glacier",
    "description": "Complete any timed climb in Glacier",

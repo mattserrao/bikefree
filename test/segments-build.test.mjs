@@ -112,7 +112,7 @@ test('the reviews\' named climbs are there (or reported dropped): Pittsburgh, NY
   for (const n of ['Forbes Avenue', 'East Carson Street']) assert.ok(names('pghoakland').includes(n), n);
   for (const n of ['Harlem Hill', 'Cat Hill']) assert.ok(names('centralpark').includes(n), n);
   for (const n of ["Alpe d'Huez", 'Col du Noyer', 'Col Bayard', "Col d'Ornon"]) assert.ok(names('alpedhuez').includes(n), n);
-  for (const n of ['Logan Pass from the west', 'McDonald shore']) assert.ok(names('goingtothesun').includes(n), n);
+  for (const n of ['Logan Pass from the west', 'Logan Pass from the east', 'McDonald shore']) assert.ok(names('goingtothesun').includes(n), n);
   for (const n of ['Hurricane Point (south)', 'Hurricane Point (north)']) assert.ok(names('bigsur').includes(n), n);
   const alpe = read('routes/cities/alpedhuez-segments.json').segments.find((s) => s.name === "Alpe d'Huez");
   assert.ok(alpe.lengthM > 12500 && alpe.lengthM < 14500 && alpe.avgGradePct > 7.5, `${alpe.lengthM} m ${alpe.avgGradePct} %`);
