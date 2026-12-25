@@ -23,7 +23,7 @@ def apply(S, api):
     S['raceDay']['crowd'][0].update(fromM=0, toM=222); S['raceDay']['barriers'][0] = {'fromM': 0, 'toM': 226}
     P[:] = [q for q in P if not (300 < q.get('atM', -1) < 470)]
     P += [put('ko_vrata', GATE, 'right', 0, overRoad=True, keep=True, clearM=16, facing='along', rot=180)] + wall(1, [(48, -55), (48, 0)]) + wall(-1, [(48, -50), (60, 0)])
-    P += [put('ko_macke', 446, 'left', 6.6, keep=True, overRoad=True, clearM=5, rot=-14), put('ko_cvijece', 462, 'right', 8.6, keep=True, clearM=5)]
+    P += [put('ko_macke', 446, 'left', 6.6, keep=True, overRoad=True, clearM=5, rot=-14)]
     S['streetPeople'] = {'oldTown': True, 'seed': 4, 'look': {'shorts': .2, 'jackets': .4}, 'zones': [{'fromM': 236, 'toM': 398, 'per100': 9}]}
     # the gardens: walls with flowers over them, olive terraces, a vine arbour, cypresses by the bends
     P += [put('ko_ograda', m, sd, 7.4, keep=True, clearM=3) for m, sd in ((520, 'left'), (526, 'left'), (532, 'left'), (640, 'right'), (646, 'right'), (1010, 'right'), (1016, 'right'), (1690, 'left'), (1696, 'left'), (1702, 'left'), (2705, 'right'), (2711, 'right'))]

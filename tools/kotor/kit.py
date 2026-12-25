@@ -6,7 +6,7 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE)); sys.path.insert(0, os.path.join(ROOT, 'tools'))
 from amalfi import kit as AM
 from amalfi.kit import M, AX, UP, rgb, face, figure, pack, b64
-STONE = ['#c3bfb2', '#b1ad9f', '#cfcbbf', '#a39f92', '#bab5a6']; COPE = '#d6d2c6'; TILE = ['#b0623f', '#9c5236', '#c07350', '#8f4a32']; WOOD = '#6b4c32'; GREEN = '#2f5a40'; LEAF = AM.LEAF
+STONE = ['#c2bdae', '#b9b4a5', '#c8c3b5', '#b3ae9f', '#bdb8a9']; COPE = '#d6d2c6'; TILE = ['#b0623f', '#9c5236', '#c07350', '#8f4a32']; WOOD = '#6b4c32'; GREEN = '#2f5a40'; LEAF = AM.LEAF
 Rng = np.random.default_rng
 
 
@@ -17,7 +17,7 @@ def rough(m, x0, x1, y0, y1, z, seed, f, h=.42, w=.8, batter=0., hole=None):
         x = x0; ya, yb = y0 + i * hh, y0 + (i + 1) * hh
         while x < x1 - .02:
             e = min(x1, x + w * R.uniform(.6, 1.5)); e = x1 if x1 - e < w * .4 else e
-            if not (hole and hole((x + e) / 2, (ya + yb) / 2)): P = lambda a, y: r * a + f * (z - batter * (y - y0)) + UP * y; m.quad(P(x + .02, ya + .02), P(e - .02, ya + .02), P(e - .02, yb - .02), P(x + .02, yb - .02), rgb(STONE[R.integers(5)]) * R.uniform(.88, 1.06))
+            if not (hole and hole((x + e) / 2, (ya + yb) / 2)): P = lambda a, y: r * a + f * (z - batter * (y - y0)) + UP * y; m.quad(P(x + .015, ya + .015), P(e - .015, ya + .015), P(e - .015, yb - .015), P(x + .015, yb - .015), rgb(STONE[R.integers(5)]) * R.uniform(.88, 1.06))
             x = e
 
 
@@ -96,14 +96,15 @@ def cat(m, x, y, z, yaw, c, pose, k=1.):
         m.lathe(*T(0, 0, 0), [(.12 * k, 0), (.15 * k, .10 * k), (.10 * k, .30 * k), (.05 * k, .38 * k)], 8, c); m.ball(*T(0, .44, -.05), .095 * k, c2, 8); m.rod(T(.10, .03, .08), T(.34, .05, .02), .03 * k, .02 * k, 5, c); hx = (0, .52, -.05)
         for s in (-1, 1): m.rod(T(s * .05, .28, -.08), T(s * .055, 0, -.12), .03 * k, .03 * k, 5, c2)
     elif pose == 'loaf': m.ball(*T(0, .11, .02), .17 * k, c, 9, sy=.72); m.ball(*T(0, .22, -.17), .09 * k, c2, 8); m.rod(T(.10, .06, .16), T(.18, .05, -.10), .032 * k, .025 * k, 5, c); hx = (0, .30, -.17)
-    else:      # (stretched out, one paw over the edge)
-        m.rod(T(-.26, .09, 0), T(.18, .10, 0), .10 * k, .115 * k, 8, c); m.ball(*T(.18, .10, 0), .115 * k, c, 8); m.ball(*T(-.26, .09, 0), .10 * k, c, 8); m.ball(*T(-.40, .13, -.03), .088 * k, c2, 8); m.rod(T(.28, .10, 0), T(.55, -.08, -.10), .03 * k, .02 * k, 5, c); m.rod(T(-.20, .05, -.08), T(-.22, -.16, -.17), .03 * k, .028 * k, 5, c2); hx = (-.40, .21, -.03)
+    else:      # (stretched out along the wall, the head up, a paw and the tail over the edge)
+        for a, r, up in ((-.18, .125, .12), (-.04, .115, .10), (.10, .125, .11), (.22, .145, .13)): m.ball(*T(a, up, .02), r * k, c, 9, sy=.88)
+        m.ball(*T(-.33, .22, -.03), .095 * k, c2, 9); m.rod(T(-.22, .13, 0), T(-.31, .19, -.02), .075 * k, .07 * k, 7, c); m.rod(T(.33, .10, .02), T(.52, .02, -.10), .03 * k, .026 * k, 5, c); m.rod(T(.52, .02, -.10), T(.55, -.22, -.20), .026 * k, .016 * k, 5, c); m.rod(T(-.24, .07, -.08), T(-.26, -.16, -.19), .032 * k, .03 * k, 5, c2); m.rod(T(.20, .06, -.10), T(.02, .035, -.17), .035 * k, .03 * k, 5, c2); hx = (-.33, .30, -.03)
     for s in (-1, 1): m.rod(T(hx[0] + s * .05, hx[1] - .02, hx[2]), T(hx[0] + s * .06, hx[1] + .07, hx[2]), .035 * k, .004, 4, c)
 
 
 def macke(far):      # a low wall in the first sun, and Kotor's cats on it (a good deal over life size)
     m = M(8); block(m, 0, .35, 5.6, .7, -1.5, 1.02, 61, far, .3); m.box(0, 1.02, .35, 5.8, .14, .9, COPE); k = 2.0
-    for x, yaw, c, p in ((-2.2, .3, '#d8822e', 'sit'), (-1.0, .0, '#3a3634', 'loaf'), (.35, .1, '#e9e2d2', 'lie'), (1.75, -.4, '#8d8478', 'sit'), (2.45, .2, '#c77a34', 'loaf')): cat(m, x, 1.16, .3, yaw, c, p, k if far < 2 else k * 1.05)
+    for x, yaw, c, p in ((-2.2, .3, '#d8822e', 'sit'), (-1.0, .0, '#3a3634', 'loaf'), (.45, .1, '#cfc4ae', 'lie'), (1.75, -.4, '#8d8478', 'sit'), (2.45, .2, '#c77a34', 'loaf')): cat(m, x, 1.16, .3, yaw, c, p, k if far < 2 else k * 1.05)
     m.lathe(-.3, -.0, -.5, [(.18, 0), (.24, .06), (.22, .09), (.02, .05)], 10, '#7fa3b8'); cat(m, .25, .0, -.75, 1.3, '#d8822e', 'loaf', k); return m
 
 
@@ -157,7 +158,7 @@ def koliba(far):      # a shepherd's round hut of dry stone, its roof laid in ri
 
 def kosnice(far):      # beehives in many colours on a stone shelf
     m = M(18); block(m, 0, .3, 8.6, 1.5, -2, .42, 91, far, .28); R = Rng(2)
-    for i, c in enumerate(('#e0b33a', '#4a86b0', '#e9e2d0', '#6f9a5a', '#d0603a', '#7fb0c4', '#e9d27a', '#b04a3e')): x = -3.7 + i * 1.06; two = i % 3 != 1; m.box(x, .42, .3, .74, .62, .8, c); two and m.box(x, 1.06, .3, .74, .52, .8, tuple(rgb(c) * .93)); h = 1.58 if two else 1.04; m.box(x, h, .3, .9, .10, .96, '#9aa0a0'); m.box(x, .50, -.13, .42, .07, .04, '#241f1a'); far < 2 and R.random() < .6 and m.box(x + .1, h + .1, .3, .36, .18, .3, STONE[i % 5])
+    for i, c in enumerate(('#e0b33a', '#4a86b0', '#e9e2d0', '#8a7ab0', '#d0603a', '#7fb0c4', '#e9d27a', '#b04a3e')): x = -3.7 + i * 1.06; two = i % 3 != 1; m.box(x, .42, .3, .74, .62, .8, c); two and m.box(x, 1.06, .3, .74, .52, .8, tuple(rgb(c) * .93)); h = 1.58 if two else 1.04; m.box(x, h, .3, .9, .10, .96, '#9aa0a0'); m.box(x, .50, -.13, .42, .07, .04, '#241f1a'); far < 2 and R.random() < .6 and m.box(x + .1, h + .1, .3, .36, .18, .3, STONE[i % 5])
     return m
 
 

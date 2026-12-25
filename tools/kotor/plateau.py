@@ -11,5 +11,6 @@ def apply(S, api):
     S['treeRows'] += [row(16760, 17380, 11, 'right', B, 12, 1.1, rows=2, rowM=9), row(16820, 17360, 10, 'left', B, 15, 1.1), row(18160, 18420, 10, 'right', B, 16, 1.05), row(18900, 19120, 11, 'left', B, 14, 1.05, rows=2, rowM=9), row(19640, 19860, 10, 'right', B, 16, 1.05)]
     S['homes']['fields'] = S['homes']['fields'] + [{'fromM': a, 'toM': b, 'side': sd, 'offM': [9, 60], 'asset': ['fm_muro']} for a, b, sd in ((17800, 18560, 'right'), (17800, 18200, 'left'), (18660, 19300, 'right'), (19300, 19840, 'left'))]
     S['roadsidePeople'] += [{'atM': m, 'side': sd, 'lat': l, 'alongM': al, 'count': n, 'pose': p, 'face': f} for m, sd, l, al, n, p, f in ((NJE - 210, 'left', 8.4, 7, 5, 'mixed', 'road'), (NJE + 260, 'right', 8.4, 7, 6, 'cheer', 'road'), (17700, 'left', 8.6, 7, 4, 'cheer', 'road'))]
+    S['paving'] = [{**q, 'mesh': False, 'town': False, 'reachM': 7} if q['fromM'] > 15000 and q['fromM'] < 16000 else q for q in S['paving']]
     S['fanSmoke'] = [{'atM': m, 'right': r, 'color': '#d8d6d0', 'highM': 26, 'wideM': 5, 'puffs': 14} for m, r in ((NJE - 260, -20), (NJE + 120, 20), (FIN - 240, -20))]
     S['finishView'].update(bearingDeg=184, liftM=9, pushM=9, pitchDeg=5)
