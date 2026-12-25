@@ -65,7 +65,7 @@ def main():
         k = (lat > 5) & (np.abs(m - 12205) < 30) & (r < 34) & (r > 5); o = np.where(k, o + (road + .1 - o) * ease((30 - np.abs(m - 12205)) / 12) * ease((34 - r) / 8), o)      # (the hollow the waterfall falls into)
         # the terrace of the pavilion: level to its wall, then steeply down, so the city lies open under it
         k = (m > 14915) & left & (r < 620) & (r > 4); e = ease((m - 14915) / 35) * ease((620 - r) / 400); shelf = np.where(r < 12.5, road - .15, np.where(r < 38, road - .95, np.minimum(o, road - .95 - (r - 38) * .62))); o = np.where(k, o + (shelf - o) * e, o)
-        X, Y = W.xy(W.END); d = np.hypot(x - X, y - Y); b = np.degrees(np.arctan2(x - X, y - Y)) % 360; e = ease((b + 6) / 14) * ease((118 - b) / 9) * ease((44 - d) / 7); o = o + (np.where((lat > -12.5) & (d < 12.5), 413.2, 412.4) - o) * e      # (the terrace goes round the end of the road)
+        X, Y = W.xy(W.END); d = np.hypot(x - X, y - Y); b = np.degrees(np.arctan2(x - X, y - Y)) % 360; e = ease((b + 6) / 14) * ease((206 - b) / 9) * ease((40 - d) / 7); o = o + (np.where((b > 113) & (d > 30.5), np.minimum(o, 411.2), 413.12 - 3.4 * ease((d - 11) / 6)) - o) * e      # (the terrace goes round the end of the road)
         # and the ridge ahead of the finish, between the terrace and the city: lower than the line of sight
         X, Y = W.xy(W.END); d = np.hypot(x - X, y - Y); b = np.degrees(np.arctan2(x - X, y - Y)) % 360; e = ease((b - 25) / 14) * ease((102 - b) / 9) * ease((1000 - d) / 640) * (d > 38); o = o + (np.minimum(o, 413 - (d - 38) * .5) - o) * e
         # the lagoon

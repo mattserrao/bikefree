@@ -34,7 +34,7 @@ def apply(S, api):
     tar = lambda a, b, tone=1.12, **o: {'fromM': a, 'toM': b, 'surface': 'fresh', 'tone': tone, 'warm': .02, 'edges': False, 'centre': 0, **o}
     S['road'].update(one=1, oneToM=10960, summer=1, wear=1.10, damp=[[0, 0], [10800, 0], [11600, .34], [13300, .38], [14400, .16], [END, .2]], surface='fresh', markings='fr', zones=[tar(0, 8740), tar(8740, 10960, 1.06), tar(10960, END, 1.0, centre=.9, patches=.25)]); S['road'].pop('tint', None)
     dash = lambda a, b: {'fromM': a, 'toM': b, 'lat': 0, 'on': 3, 'every': 9, 'w': .13}
-    S['avenue'] = {'one': 1, 'summer': 1, 'smooth': 1, 'chunkM': 640, 'asphalt': '#77756f', 'walk': '#cfc5b2', 'kerb': '#ddd6c6', 'stone': '#bdb19b', 'lawn': '#5f8a3f', 'gravel': '#d8c090', 'junctions': [], 'crossings': CROSS, 'streets': streets,
+    S['avenue'] = {'one': 1, 'summer': 1, 'smooth': 1, 'openEnd': 1, 'chunkM': 640, 'asphalt': '#77756f', 'walk': '#cfc5b2', 'kerb': '#ddd6c6', 'stone': '#bdb19b', 'lawn': '#5f8a3f', 'gravel': '#d8c090', 'junctions': [], 'crossings': CROSS, 'streets': streets,
                    'lines': [dash(a + 14, b - 14) for a, b in ((0, 1850), (1850, 2550), (2550, 5480), (5540, 6990), (7110, 8360), (8360, 8740), (8740, 10960))], 'noPaint': [],
                    'stretches': [{'fromM': a, 'toM': b, 'left': l, 'walkL': wl, 'beyondL': bl, 'right': r, 'walkR': wr, 'beyondR': br} for a, b, l, wl, bl, r, wr, br in ST], 'stops': sorted({a for a, *_ in ST} | {10960})}
     sand = lambda a, b, r: {'fromM': a, 'toM': b, 'reachM': r, 'color': '#f4e6c4', 'pattern': 'plain', 'cellM': 5, 'side': 'left'}

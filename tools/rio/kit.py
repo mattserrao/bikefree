@@ -292,10 +292,10 @@ def lajes(far):      # 8 by 18 m of a terrace's stone floor, two metres a flag, 
         for j in range(9): x, z = -4 + 2 * i, -9 + 2 * j; flat(m, [(x + e, z + e), (x + 2 - e, z + e), (x + 2 - e, z + 2 - e), (x + e, z + 2 - e)], FLAG[(i * 3 + j * 2 + (i * j) % 3) % 5], .02)
     return m
 @thing('rj_lequen', 330, 0)
-def lequen(far):      # the round end of that terrace: a fan of 100 degrees and 30.3 m, from straight ahead (−z) to the left (−x)
+def lequen(far):      # the round end of that terrace: a fan of 170 degrees and 30.3 m, about straight ahead (−z)
     m = M(88); A = lambda r, d: (-r * math.sin(math.radians(d)), -r * math.cos(math.radians(d)))
-    for k in range(20):
-        for q, (r0, r1) in enumerate(((3.6, 9), (9, 14), (14, 19), (19, 24.5), (24.5, 30.3))): a, b = -8 + k * 5, -8 + k * 5 + 5; flat(m, [A(r0, a), A(r1, a), A(r1, b - .1), A(r0, b - .1)], FLAG[(k * 2 + q * 3) % 5] if q != 2 else '#4a4a4c', .02)
+    for k in range(34):
+        for q, (r0, r1) in enumerate(((.3, 9), (9, 14), (14, 19), (19, 24.5), (24.5, 30.3))): a, b = -78 + k * 5, -78 + k * 5 + 5; flat(m, [A(r0, a), A(r1, a), A(r1, b - .1), A(r0, b - .1)], FLAG[(k * 2 + q * 3) % 5] if q != 2 else '#4a4a4c', .02)
     return m
 @thing('rj_raia', 240, 0)
 def raia(far):      # 4 m of a racecourse's white rail

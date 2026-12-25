@@ -43,7 +43,7 @@ def apply(S, api):
     for s, sd, l, k, sc in ((11050, 1, 9, 0, .9), (11900, 1, 9, 2, 1.2), (11960, -1, 9, 0, .8), (12186, 1, 8.4, 1, .8), (12222, 1, 8.6, 0, .9), (12700, 1, 10, 2, 1.3), (13050, 1, 9.5, 1, 1.0), (13800, 1, 9.5, 2, 1.2)): stand(f'rj_rocha{k}', s, sd * l, turn=R.randrange(360), foot=False, scale=sc, up=-.5 * sc)
     for s, sd in ((WOODS + 45, 1), (OPEN - 30, -1)): stand('rj_placa', s, sd * 6.4)
     # the finds: monkeys on the wall, a toucan over the road, a kite in a palm by the sea
-    for i in range(5): stand('rj_mico', 13583 + i * 2.3, -5.35, turn=180 + R.uniform(-60, 60), up=.95, scale=2.3)
+    for i in range(5): stand('rj_mico', 13583 + i * 2.3, -5.35, turn=R.uniform(-65, 25), up=.95, scale=2.3)
     stand("rj_tucano", 12460, 4.6, turn=0, up=3.3, foot=False, scale=2.5); stand('rj_pipa', 3385, -16.2, turn=180, up=9.5, foot=False)
     S['streams'] = []; V['forestDensity'] = 1.25; V['windows'] = {**V['windows'], 'everyM': 99999, 'at': VIEWS}
     # the map's houses that would stand in the forest or before its views
