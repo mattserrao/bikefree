@@ -4149,6 +4149,18 @@ One damp road surface with about 200 junctions, PPG Place as mirrored glass, the
 - [x] Shared engine: distance to the road line for trees and poles, heights kept for things at sea, homes by their front door, rock, wet roads, own weather on five routes, Uyuni's gold and mirror
 - [ ] Still open: famous sights, repeated faults, the weakest routes (Project doc route-audit-fixes-2026-12-23)
 
+## v1.104.0 — Central Park: the Pittsburgh treatment (branch `treat-centralpark-test`, PR #326, 25 Dec)
+
+An October race day in low gold that sinks through the lap, deepest at the finish. Four independent reviews: 18, 23, 23 and 26/30, the last with nothing broken; its findings were then fixed, self-scored 28/30. The route's own parts are in `tools/centralpark/`; distance, climbs and race rules are not changed.
+
+- Sights nearer and larger than in life, turned to the drive: Bethesda Terrace, Bow Bridge, Belvedere Castle, the Blockhouse; the Met has a columned front and an upper storey.
+- Light: the sun goes from 17° to 7.5°, a misty North Woods, sun flecks, a golden sky. Low hills and tree groups at km 4-5 (`tools/centralpark/hills.py`).
+- Set pieces: geese off the Reservoir (km 7.5), leaves on Harlem Hill (km 5.6). Finds: a bronze cat, a pianist, a boat pond, jazz bands, painters, chess tables, kites, ball games.
+- **Changed for every route:** crowd and barrier stretches whose length divides by 6 m were never drawn and now stand (71 routes have some; looked at on Paris, Tokyo and Madrid only); another rider between the camera and one's own fades out.
+- Toolbox, off unless asked: `jets` (fountain), `skein` (geese), `leafWaves`, `avenue.skin` and `round`, `look.amber`, `flecks`, `lake.glitter` and `trees`, four fall tree kinds (`js/engine/park-trees.js`).
+- Cost: worst measured place with shadows 293 draws (km 2.48; limit 300), 2.46 M triangles (km 9.64; limit 2.7 M); Light at most 212 draws.
+- Left: the red maples at km 6.9-7.3 are the quietest stretch; frame rate, a real phone, and laps two and three beyond the crossings of the line not checked.
+
 ## v1.103.0 — Madrid: the Pittsburgh treatment (branch `treat-madrid-test`, PR #345, 25 Dec)
 
 The last evening of a great stage race: late gold at the start, lit night by the finish; race laps 2-4 stay lit. Review agent 23/30 before its fixes, self-scored 27/30 after them. The route's own parts are in `tools/madrid/`; line, distance, climbs and segments are not changed.
