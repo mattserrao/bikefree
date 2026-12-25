@@ -213,7 +213,7 @@ def meteora():
     S['road'] = {'markings': 'fr', 'surface': 'worn', 'zones': [w(0, 1300, surface='fresh', tone=1.16), w(1300, KAS + 500, pavedM=6.2, centre=.6), w(KAS + 500, DOWN, pavedM=6.4, centre=.8, patches=.25), w(DOWN, END, surface='fresh', tone=1.16)]}
     S['groundMesh'].update(easeM=[8, 30], fineRoad=True); S['switchbacks'] = True; S['hairpinWalls'] = {'minDropM': 1, 'parapetM': .6, 'color': '#b0a590'}
     S['verge']['markers']['climbs'] = [{'name': 'Meteora', 'fromM': 2400, 'toM': 6700}]
-    S['mountainRoad'].update(guardwalls=[{'fromM': 2400, 'toM': DOWN, 'dropM': 3.5, 'openAtBuildingsM': 14, 'stones': ['#b0a590', '#a2977f', '#beb39c']}], culverts={'fromM': 1800, 'toM': DOWN, 'minDepthM': 3, 'maxCount': 16}, chevrons={'fromM': 2000, 'chevronDeg': 60})
+    S['mountainRoad'].update(guardwalls=[{'fromM': 2400, 'toM': DOWN, 'dropM': 3.5, 'openAtBuildingsM': 14, 'footFlush': True, 'stones': ['#b0a590', '#a2977f', '#beb39c']}], culverts={'fromM': 1800, 'toM': DOWN, 'minDepthM': 3, 'maxCount': 16}, chevrons={'fromM': 2000, 'chevronDeg': 60})
     S['poles'] = {'side': 'left', 'spacingM': 42, 'lateralM': 6.2, 'toM': KAS + 600}
     S['buildingKit'] = kit([{'preset': 'thessalia'}], reachM=4200)
     S['andenes'] = {'fromM': 0, 'toM': END, 'widthM': 1.7, 'frontM': 26, 'reachM': 800, 'streetsM': 40, 'maxGrade': .3, 'zones': [[0, 1280], [KAS - 320, KAS + 420], [12100, END]], 'forecourts': []}

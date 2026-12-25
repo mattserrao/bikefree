@@ -178,7 +178,7 @@ export class MountainRoad {
         const depth = Math.min(c.footM ?? 7, Math.min(a.y, b.y) - ground + 1.3);
         if (depth < .2) continue;
         const fa = a.clone().addScaledVector(up, -depth + .06);
-        m.makeBasis(x.clone().multiplyScalar(width + .14), up.clone().multiplyScalar(depth), f).setPosition(fa);
+        m.makeBasis(x.clone().multiplyScalar(c.footFlush ? width * .7 : width + .14), up.clone().multiplyScalar(depth), f).setPosition(fa);   // ([meteora treatment] footFlush: the footing inside the wall's own faces; wider, its top lies level with the verge and shows through it in pale flakes)
         feet.push(m.clone()); footTints.push((.82 + rand() * .1) * (c.footRock ? .72 : 1));
       }
     }

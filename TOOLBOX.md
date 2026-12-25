@@ -543,6 +543,7 @@ js/world/toolbox/
 | `js/engine/wall-falls.js` | The scene's `mountainRoad.waterfalls` as white water that widens, tears and lies in the drawn rock at any distance; one draw: `wallFalls: { widthK, wet }` in `js/engine/routes.js` (Milford Road) |
 | `js/engine/routes.js` `road.mossy`, `seaToM` | `road: { mossy: true }`: the road's shoulder goes over into the wood's floor, no torn gravel band under trees; `seaToM`: no sea is drawn past this metre (Milford Road) |
 | `streams[].wild`, `bank: false` | A mountain stream: edges that come and go and run out into the ground, broken white water over its stones (`wild` 0–1); `bank: false` lays no strip of gravel beside it (Milford Road). A stream's name must not hold a word such as forest or tree: the engine hides meshes by such names |
+| `mountainRoad.guardwalls[].footFlush` | The footing kept inside the wall's own faces: no pale flakes along the wall's foot where the verge lies level with it (Meteora) |
 | `mountainRoad.guardwalls[].minRunM` | No guard rail shorter than this many metres; gaps under half of it are closed (Milford Road) |
 | `effects/cloud-sea.js` `aboveM`, `riseM` | For a road that climbs out of the cloud: `aboveM: [from, to]` lets it gather as the camera rises through these heights, `riseM: [from, to, top]` lifts it to a new top (Falls Creek) |
 | `life/regional-herds.js` off | `noHerds: true`: none of the country's own sheep, deer and cattle beside the road (Milford Road) |
