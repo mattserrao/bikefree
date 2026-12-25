@@ -1,6 +1,6 @@
 // Rio's houses for the city blocks: pale balconied flats along a beach, shops with flats over them, low painted houses on a hillside and hollow brick stepped up behind, their boards in Portuguese. [rio treatment, 24 Dec 2026]
 //
-//   "cityBlocks": { "boards": "rio", "zones": [{ fromM, toM, side?, "kind": "rj-orla" | "rj-loja" | "rj-predio" | "rj-casa" | "rj-morro" }] }      minM, maxM as for every kind
+//   "cityBlocks": { "boards": "carioca", "zones": [{ fromM, toM, side?, "kind": "rj-orla" | "rj-loja" | "rj-predio" | "rj-casa" | "rj-morro" }] }      minM, maxM as for every kind
 //   rj-orla: the front row on a beach, ten to thirteen floors · rj-predio: the flats behind it · rj-loja: a shopping street · rj-casa: a quiet street of painted houses · rj-morro: a hillside of small brick and plaster houses
 //
 // Only numbers, colours and words, as kinds-andes.js: city-blocks.js draws the walls (its types: 1 curtain wall, 2 punched, 3 ribbon windows, 6 flats with balconies, 9.1 painted plaster with shutters, 9.2 coursed brick). A route that names none of these is not touched. No words here are a real shop's.

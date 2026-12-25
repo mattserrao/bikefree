@@ -23,7 +23,7 @@ def apply(S, api):
         s, k = WOODS + (12 if sd > 0 else 18), 0
         while s < END:
             if not cut(s, sd) and not bamboo(s) and not view(s, sd) and abs(s - SPRING) > 9 and not (sd > 0 and 12172 < s < 12238): L = lead(s); sp = L[k % len(L)]; tree(s, sd, {'e': 7.6, 's': 7.4, 'p': 7.8}.get(sp[0], 9.2) + R.uniform(0, 2.4), sp, R.uniform(.75, 1.1))
-            s += R.uniform(8, 13); k += 1
+            s += R.uniform(8, 13) * (1 if s < 14450 else 2.6); k += 1
         s, k = WOODS + 20, 0
         while s < VISTA - 30:
             if not cut(s, sd) and not bamboo(s) and abs(s - SPRING) > 6: [stand(f'rj_heliconia{(k + q) % 3}', s + q * 1.3, sd * (R.uniform(6.6, 7.6) + (q % 2) * .8), turn=R.randrange(360), foot=False, up=-.15) for q in range(2 + k % 3)]
@@ -32,13 +32,13 @@ def apply(S, api):
     while s < VISTA - 40:
         if not cut(s, 1) and not bamboo(s, 0): stand(f'rj_samambaia{k % 2}', s, R.uniform(7.6, 9), foot=False, turn=R.uniform(-20, 20)); [stand(f'rj_samambaia{(k + q) % 2}', s + 2.4 * q, R.uniform(*l), foot=False, turn=R.uniform(-30, 30), scale=1.3) for q, l in ((1, (10, 13)), (2, (13, 17)), (0, (17, 21)))]
         if cut(s, 1): stand(f'rj_samambaia{k % 2}', s, 6.7, foot=False, scale=.9); stand(f'rj_heliconia{k % 3}', s + 2, 6.9, foot=False, scale=.8) if k % 3 == 0 else None
-        s += R.uniform(4.6, 7.2); k += 1
+        s += R.uniform(4.6, 7.2) * (1 if s < 14450 else 2); k += 1
     # the roof of the forest: great crowns that reach over the road from both sides, and a second row up the bank
     for sd in (1, -1):
         s, k = WOODS + (10 if sd > 0 else 24), 0
         while s < VISTA - 60:
             if not bamboo(s, 0) and not view(s, sd) and not (sd > 0 and 12150 < s < 12262): tree(s, sd, (8.6 if not cut(s, sd) else 15) + R.uniform(0, 1.2), ('roble0', 'roble1', 'guamo0')[k % 3], R.uniform(.95, 1.22)); tree(s + 11, sd, R.uniform(14.5, 19), ('guamo1', 'yarumo1', 'roble0')[k % 3], R.uniform(.9, 1.15))
-            s += R.uniform(19, 27); k += 1
+            s += R.uniform(19, 27) * (1 if s < 14450 else 1.9); k += 1
     stand('rj_bica', SPRING, 6.4, foot=False)
     for s, sd, l, k, sc in ((11050, 1, 9, 0, .9), (11900, 1, 9, 2, 1.2), (11960, -1, 9, 0, .8), (12186, 1, 8.4, 1, .8), (12222, 1, 8.6, 0, .9), (12700, 1, 10, 2, 1.3), (13050, 1, 9.5, 1, 1.0), (13800, 1, 9.5, 2, 1.2)): stand(f'rj_rocha{k}', s, sd * l, turn=R.randrange(360), foot=False, scale=sc, up=-.5 * sc)
     for s, sd in ((WOODS + 45, 1), (OPEN - 30, -1)): stand('rj_placa', s, sd * 6.4)

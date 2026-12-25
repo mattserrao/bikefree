@@ -286,10 +286,10 @@ def balaustrada(far):      # 4 m of a terrace's white balustrade
     m = M(84); m.box(0, -1.2, 0, 4.04, 1.35, .5, CREAM); m.box(0, .95, 0, 4.04, .14, .42, WHITE); m.box(-2, .1, 0, .4, 1.0, .46, WHITE); [m.lathe(-1.6 + i * .4, .15, 0, [(.07, 0), (.13, .22), (.05, .52), (.09, .8)], 7 if not far else 4, WHITE) for i in range(9 if not far else 5)]; return m
 FLAG = ['#c4baa6', '#b8ad98', '#cdc4b2', '#b0a591', '#c0b5a0']
 @thing('rj_lajes', 330, 0)
-def lajes(far):      # 8 by 20 m of a terrace's stone floor, two metres a flag, a dark joint between
-    m = M(87); flat(m, [(-4, -10), (4, -10), (4, 10), (-4, 10)], '#7d7464', .0); e = .025 if not far else 0
+def lajes(far):      # 8 by 18 m of a terrace's stone floor, two metres a flag, a dark joint between
+    m = M(87); flat(m, [(-4, -9), (4, -9), (4, 9), (-4, 9)], '#7d7464', .0); e = .025 if not far else 0
     for i in range(4):
-        for j in range(10): x, z = -4 + 2 * i, -10 + 2 * j; flat(m, [(x + e, z + e), (x + 2 - e, z + e), (x + 2 - e, z + 2 - e), (x + e, z + 2 - e)], FLAG[(i * 3 + j * 2 + (i * j) % 3) % 5], .02)
+        for j in range(9): x, z = -4 + 2 * i, -9 + 2 * j; flat(m, [(x + e, z + e), (x + 2 - e, z + e), (x + 2 - e, z + 2 - e), (x + e, z + 2 - e)], FLAG[(i * 3 + j * 2 + (i * j) % 3) % 5], .02)
     return m
 @thing('rj_lequen', 330, 0)
 def lequen(far):      # the round end of that terrace: a fan of 100 degrees and 30.3 m, from straight ahead (−z) to the left (−x)
