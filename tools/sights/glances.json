@@ -1939,7 +1939,7 @@
    "wideDeg": 6,
    "easeM": 70,
    "clearM": 420,
-   "riseM": 1.5
+   "riseM": 4
   },
   {
    "name": "The white sea below the ridge",
@@ -1953,7 +1953,7 @@
    "wideDeg": 6,
    "easeM": 70,
    "clearM": 90,
-   "riseM": 1.2
+   "riseM": 4
   },
   {
    "name": "Qilai over the cloud",
@@ -1966,7 +1966,8 @@
    "backM": 4,
    "wideDeg": 6,
    "easeM": 70,
-   "clearM": 90
+   "clearM": 90,
+   "riseM": 3.5
   },
   {
    "name": "The hillside in flower",
@@ -1992,7 +1993,8 @@
    "backM": 4,
    "wideDeg": 6,
    "easeM": 55,
-   "clearM": 90
+   "clearM": 90,
+   "riseM": 3.5
   },
   {
    "name": "The peaks in the west",

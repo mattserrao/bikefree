@@ -25,14 +25,14 @@ function rhodo(r, trusses, petals, leaves, big = 1) {
   for (let k = 0; k < trusses; k++) { const [p, o] = on(k, trusses, 1), c = r(), X = v3().crossVectors(o, Math.abs(o.y) > .9 ? v3(1, 0, 0) : UP).normalize(), Y = v3().crossVectors(o, X), L = (.070 + .03 * r()) * big; for (let j = 0; j < petals; j++) { const b = j / petals * 6.283 + c * 6, d = X.clone().multiplyScalar(Math.cos(b)).addScaledVector(Y, Math.sin(b)).addScaledVector(o, .45).normalize(), s = X.clone().multiplyScalar(-Math.sin(b)).addScaledVector(Y, Math.cos(b)); leaf(B, p, d, s, L, L * .42, 2 + .9 * Math.max(0, p.y), c, o); } }
   return B;
 }
-const CANE = `vec3 base = mix(cTurf, cDry, clamp(vI.z * .8 + (vT.z - .5) * .7, 0., 1.)); alb = mix(base * .42, base * vec3(1.55, 1.46, 1.02), smoothstep(.30, 1., vT.x)) * (.78 + .44 * vI.y); nW = normalize(mix(nW, vec3(0., 1., 0.), .55)); rough = .5; ao = mix(.24, 1., smoothstep(.35, .95, vT.x)); thru = alb * vec3(1.15, 1.15, .45) * ao * .7; bfGloss = .10;`;
+const CANE = `vec3 base = mix(cTurf, cDry, clamp(vI.z * .8 + (vT.z - .5) * .7, 0., 1.)); alb = mix(base * .42, base * vec3(1.80, 1.62, .98), smoothstep(.30, 1., vT.x)) * (.78 + .44 * vI.y); nW = normalize(mix(nW, vec3(0., 1., 0.), .55)); rough = .5; ao = mix(.24, 1., smoothstep(.35, .95, vT.x)); thru = alb * vec3(1.15, 1.15, .45) * ao * .7; bfGloss = .10;`;
 const BLOOM = `{ float fl = step(1.5, vT.x), y = clamp(vT.x - 2., 0., 1.); vec3 pk = vI.y > .62 ? mix(vec3(.62, .100, .255), vec3(.80, .27, .43), vT.z) : vI.y > .2 ? mix(vec3(.74, .215, .385), vec3(.88, .50, .61), vT.z) : mix(vec3(.86, .58, .66), vec3(.92, .80, .82), vT.z); vec3 lf = mix(vec3(.030, .050, .016), vec3(.085, .125, .036), clamp(vT.x * .9, 0., 1.)); alb = mix(lf, pk * (.62 + .42 * y), fl); rough = .72; ao = mix(.25 + .7 * min(vT.x, 1.), .55 + .45 * y, fl); thru = alb * .45; bfGloss = .18; }`;
 
 /** Names for under.more (land-kinds.js MORE): each returns the Patches it adds. */
 export const MORE_FORMOSA = {
   yushania(x, r) {
     const Y = { m: [2850, 2960], tallM: .8, ...x.place.yushania }, on = (c) => ss(Y.m[0], Y.m[1], c.h + (c.nz[1] - .5) * 90), grow = (k, near) => (c) => { x.read(c); c.s = Y.tallM * k * (.62 + .5 * ss(.30, .72, c.nz[0] * .5 + c.nb[1] * .5)) * (.8 + .4 * c.r) * (.42 + .58 * ss(near, near + 5.5, c.road)); return on(c) * ss(near - .5, near + 1.4, c.road) * c.ok * (1 - c.crop) * ss(1.6, 1.25, c.sl); };
-    return [{ name: 'cane1', title: 'Engine bamboo near', build: canes(r, 9, 4, .017), count: 7000, span: 62, seed: 81, wind: .22, uniforms: x.uni, pars: x.pars, where: grow(1, 5.0), surface: CANE },
+    return [{ name: 'cane1', title: 'Engine bamboo near', build: canes(r, 9, 4, .024), count: 7000, span: 62, seed: 81, wind: .22, uniforms: x.uni, pars: x.pars, where: grow(1, 5.0), surface: CANE },
       { name: 'cane2', title: 'Engine bamboo', build: canes(r, 5, 3, .046), far: { build: tuft(5, 1, .5, .11, r), from: 80 }, count: 21000, span: 250, seed: 82, wind: .18, uniforms: x.uni, pars: x.pars, where: (c) => { const k = grow(1.15, 5.6)(c); return k; }, surface: CANE }];
   },
   dujuan(x, r) {

@@ -15,7 +15,7 @@ def wide(h, x, y, r):
     """What the far land gets too: the ground south-west of the pass, low hills sunk under the cloud, the peaks, a sharper crest on the ridge to the east. r: metres off the road."""
     ox, oy = W.xy(PASS); d = np.hypot(x - ox, y - oy); b = np.degrees(np.arctan2(x - ox, y - oy)) % 360
     h = h - 420 * S(1500, 2700, r) * S(3000, 2620, h)      # (so that what is left stands out of the white as peaks)
-    ex, ey = W.xy(W.END); de = np.hypot(x - ex, y - ey); be = np.degrees(np.arctan2(x - ex, y - ey)) % 360; k = np.maximum(S(FAN[0] - 12, FAN[0] + 6, b) * S(FAN[1] + 9, FAN[1] - 9, b) * S(30, 120, d) * S(4600, 3400, d), S(196, 210, be) * S(300, 284, be) * S(12, 40, de) * S(340, 220, de))
+    ex, ey = W.xy(W.END); de = np.hypot(x - ex, y - ey); be = np.degrees(np.arctan2(x - ex, y - ey)) % 360; k = np.maximum(S(FAN[0] - 12, FAN[0] + 6, b) * S(FAN[1] + 9, FAN[1] - 9, b) * S(30, 120, d) * S(4600, 3400, d), S(196, 210, be) * S(338, 286, be) * S(12, 40, de) * S(340, 220, de))
     cap = W.ele(PASS) - 4 - .20 * d - 60 * (noise(x, y, 420, 31) - .5) * S(120, 600, d); cap = np.where(de < 340, np.minimum(cap + 6, W.ele(W.END) - 1.5 - .19 * np.maximum(de - 26, 0)), cap); h = h - np.maximum(0, h - cap) * k
     h = np.maximum(h, peaks(x, y)); east = S(1500, 2500, r) * S(3060, 3380, h) * (x > ox); return h + east * (190 * (ridged(x, y, 720, 41) - .55) + 90 * (ridged(x, y, 260, 42) - .55))
 
@@ -27,14 +27,15 @@ def near(h, x, y, r, m, lat, road):
     cap = road - .15 + .18 * np.clip(r - 5.5, 0, 1.6) + (.60 + .22 * n) * np.maximum(r - 7.1, 0) + 1.6 * n2 * S(9, 20, r)
     cut = np.zeros(h.shape); high = np.zeros(h.shape)
     for a, b, sd, H in CUTS: k = S(a - 22, a + 14, m) * S(b + 22, b - 14, m) * (s == sd); cut = np.maximum(cut, k); high = np.maximum(high, k * H)
-    wall = road + .2 + np.minimum(2.6 * np.maximum(r - 7.6, 0), high) + (.62 + .2 * n) * np.maximum(r - 7.6 - high / 2.6, 0); cap = cap + (np.maximum(wall, cap) - cap) * cut; tun = S(TUNNEL[0] - 34, TUNNEL[0] - 6, m) * S(TUNNEL[1] + 34, TUNNEL[1] + 6, m); k = S(150, 60, r) * (1 - tun) * (r > 5.5)
+    wall = road + .2 + np.minimum(2.6 * np.maximum(r - 7.6, 0), high) + (.62 + .2 * n) * np.maximum(r - 7.6 - high / 2.6, 0); cap = cap + (np.maximum(wall, cap) - cap) * cut; tun = S(TUNNEL[0] + 6, TUNNEL[0] + 18, m) * S(TUNNEL[1] - 6, TUNNEL[1] - 18, m); far = S(5030, 5090, m) * S(5350, 5290, m) * (s > 0); k = np.maximum(S(150, 60, r), S(330, 170, r) * far) * (1 - tun) * (r > 5.5)
     for a, sd in FALLS: q = S(34, 20, np.abs(m - a)) * (s == sd); bowl = road - .3 + np.minimum(2.4 * np.maximum(r - 13.5, 0), 17) + .55 * np.maximum(r - 21, 0); cap = cap + (np.maximum(bowl, 0 * cap) - cap) * q; h = np.where((q > .5) & (r > 13.5) & (r < 60), np.maximum(h, np.minimum(bowl, h + 9)), h)
+    q = np.maximum(S(3768, 3780, m) * S(TUNNEL[0] + 14, TUNNEL[0] + 8, m), S(TUNNEL[1] - 14, TUNNEL[1] - 8, m) * S(3956, 3946, m)); cap = cap + (np.minimum(cap, road - .2 + .62 * np.maximum(r - 12, 0)) - cap) * q      # (level up to the walls before the tunnel)
     h = h - np.maximum(0, h - cap) * k
     foot = road - .5 - (.72 + .2 * n) * np.maximum(r - 6.8, 0); h = h + np.maximum(0, foot - h) * S(70, 26, r) * (r > 5.5) * (1 - tun)
     # Mount Shimen's flank, from the verge up to its top in one slope
     on = S(SHIMEN[0], SHIMEN[0] + 60, m) * S(SHIMEN[1], SHIMEN[1] - 60, m) * (s < 0) * S(260, 170, r); lay = road + .2 + (.47 + .10 * (noise(x, y, 60, 7) - .5)) * np.maximum(r - 7.5, 0) + 1.2 * (noise(x, y, 23, 8) - .5) * S(9, 22, r); h = h + (lay - h) * on * S(6, 9, r) * S(150, 70, r)
     # the spur the tunnel goes through
-    i = W.i(sum(TUNNEL) / 2); dx, dy = x - W.q[i, 0], y - W.q[i, 1]; a = dx * W.d[i, 0] + dy * W.d[i, 1]; b = dx * W.d[i, 1] - dy * W.d[i, 0]; L = (TUNNEL[1] - TUNNEL[0]) / 2; d = np.sqrt((np.maximum(0, np.abs(a) - L * .62) / (L * .62)) ** 2 + (np.maximum(0, -b - 7) / 36) ** 2 + (np.maximum(0, b - 40) / 30) ** 2)
+    i = W.i(sum(TUNNEL) / 2); dx, dy = x - W.q[i, 0], y - W.q[i, 1]; a = dx * W.d[i, 0] + dy * W.d[i, 1]; b = dx * W.d[i, 1] - dy * W.d[i, 0]; L = (TUNNEL[1] - TUNNEL[0]) / 2; d = np.sqrt((np.maximum(0, np.abs(a) - L * .60) / (L * .24)) ** 2 + (np.maximum(0, -b - 7) / 36) ** 2 + (np.maximum(0, b - 40) / 30) ** 2)
     top = W.ele(sum(TUNNEL) / 2) + 15.5 + .28 * np.clip(b, -20, 60) + 3 * (noise(x, y, 24, 9) - .5); h = np.maximum(h, h + (top - h) * S(1, .22, d))
     # level places
     for m0, l0, ha, hb, lift in PADS:

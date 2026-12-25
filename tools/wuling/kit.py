@@ -253,28 +253,24 @@ def hip(m, w, d, y, h, col, cz=0., x=0., k=.36):
 
 
 def lodge(m):
-    """The great lodge below the pass: white walls on a stone foot, three wings, steep red roofs with dormers, a glass front to the view."""
-    WALL, RED = '#e4ded0', '#8e3f34'; m.box(0, -3, 0, 31, 3.5, 13, '#7d7a72'); m.box(0, .5, .6, 29, 6.0, 9.6, WALL)
-    i = len(m.V); tin_roof(m, 29, 9.6, 6.5, 4.6, RED, .8); turn(m, i, 0, 0, 0, .6)
-    for x in (-9.5, 9.5):      # the wings, gables to the front
-        m.box(x, .5, -2.2, 7.6, 7.0, 9.0, WALL); i = len(m.V); tin_roof(m, 9.0, 7.6, 7.5, 4.3, RED, .7); turn(m, i, math.pi / 2, x, 0, -2.2)
-        for y in (1.3, 4.3):
-            for q in (-1.9, 1.9): window(m, x + q, y, 1.9, 1.7, -6.72, lit=(q > 0) == (x > 0))
-            m.l < 2 and m.box(x, y + 2.3, -6.75, 7.7, .18, .12, '#6b4a30')
-        window(m, x, 8.0, 1.5, 1.5, -6.72, lit=True)
-        for s in (-1, 1):
-            if m.l < 2: limb(m, [(x + s * 4.4, 7.3, -7.0), (x, 11.9, -7.0)], [.13, .13], '#6b4a30', 5)
-    for y in (1.0, 4.0):
-        for q in (-4.0, -1.35, 1.35, 4.0): m.box(q, y, -4.24, 2.4, 2.35, .08, WARM if (q > 0) == (y > 2) else GLASS, gloss=.6); m.l < 2 and [m.box(q + p, y, -4.32, .08, 2.35, .08, '#6b4a30') for p in (-1.2, 0, 1.2)]
-    m.box(0, 3.5, -5.6, 10.6, .22, 2.8, '#8a6a4a'); [m.box(x, .5, -6.8, .22, 3.0, .22, '#6b4a30') for x in (-5, -1.7, 1.7, 5)]
-    if m.l < 2: m.box(0, 4.6, -6.9, 10.6, .10, .10, '#6b4a30'); [m.box(-5.2 + k * .52, 3.7, -6.9, .06, .95, .06, '#6b4a30') for k in range(21)]
-    for x in (-5.8, 0, 5.8):      # dormers
-        i = len(m.V); m.box(0, 0, 0, 2.6, 1.7, 2.2, WALL); tin_roof(m, 2.9, 2.2, 1.7, .9, RED, .25)
-        turn(m, i, math.pi / 2, x, 7.5, -1.9); window(m, x, 7.95, 1.2, 1.0, -3.02, lit=x == 0)
-    for s in (-1, 1): i = len(m.V); [window(m, q, y, 1.5, 1.5, -14.52) for q in (-1.5, 2.2) for y in (1.4, 4.4)]; turn(m, i, s * math.pi / 2, 0, 0, .8)
-    i = len(m.V); [window(m, q, y, 1.7, 1.5, -5.42) for q in (-12, -8, -4, 0, 4, 8, 12) for y in (1.4, 4.4)]; turn(m, i, math.pi)
-    m.box(0, 2.75, -7.05, 4.4, .72, .12, '#3a2a20'); text(m, '合歡山莊', 0, 3.11, -7.13, .56, '#f2e6c8')
-    for x in (-11, 6.5): m.box(x, 9.6, 1.6, 1.0, 2.6, 1.0, '#7d7a72')
+    """The great lodge below the pass: pale tile on a stone foot, red posts along two galleries, a middle hall and two lower wings under curved roofs of orange glazed tile."""
+    WALL, RED, TILE, TRIM = '#ddd8ca', '#a5382c', '#b8662c', '#2f6a5a'; m.box(0, -3, 0, 31, 3.5, 13, '#8b877d')
+    def block(x, w, d, h, z):
+        m.box(x, .5, z, w, h, d, WALL); n = max(3, round(w / 3.1)); zf = z - d / 2
+        for y in (.9, 4.0):
+            if y + 2.5 > h + .5: continue
+            for q in range(n): cx = x - w / 2 + (q + .5) * w / n; m.box(cx, y, zf - .04, w / n - .9, 2.0, .10, WARM if (q * 7 + int(y)) % 3 else GLASS, gloss=.5); m.l == 0 and [m.box(cx + p, y, zf - .10, .07, 2.0, .06, '#5a3a28') for p in (-.45, 0, .45)]
+        i = len(m.V); [window(m, q, y, 1.4, 1.4, -w / 2 - .02) for q in (-1.9, 1.9) for y in (1.4, 4.4) if y + 1.5 < h]; k = len(m.V); turn(m, i, math.pi / 2, x, 0, z)
+        i = len(m.V); [window(m, q, y, 1.4, 1.4, -w / 2 - .02) for q in (-1.9, 1.9) for y in (1.4, 4.4) if y + 1.5 < h]; turn(m, i, -math.pi / 2, x, 0, z)
+        i = len(m.V); [window(m, -w / 2 + (q + .5) * w / n, y, 1.5, 1.4, -d / 2 - .02) for q in range(n) for y in (1.4, 4.4) if y + 1.5 < h]; turn(m, i, math.pi, x, 0, z)
+        for q in range(n + 1): m.lathe(x - w / 2 + q * w / n, .5, zf - 1.7, [(.24, 0, '#c4bfb0'), (.24, .2, '#c4bfb0'), (.16, .25), (.16, h)], (10, 7, 5)[m.l], RED)
+        if h > 5: m.box(x, 3.55, zf - .95, w + .3, .2, 1.9, '#c4bfb0'); m.box(x, 4.55, zf - 1.72, w, .08, .08, RED); m.l < 2 and [m.box(x - w / 2 + (q + .5) * w / (n * 5), 3.75, zf - 1.72, .05, .8, .05, RED) for q in range(n * 5)]
+        beam_paint(m, x - w / 2 - .2, x + w / 2 + .2, h + .15, zf - 1.7, .42); m.box(x, h + .45, z - .85, w + .3, .16, d + 2.2, '#7a5a44'); swallow(m, w + 2.6, d + 4.2, h + .6, 2.6 if h > 5 else 2.0, TILE, TRIM, .7, z - .85, x)
+    block(-10.3, 9.4, 7.6, 3.5, .8); block(10.3, 9.4, 7.6, 3.5, .8); block(0, 11.6, 9.4, 6.6, .4)
+    m.box(0, 3.72, -6.25, 5.0, .78, .12, '#1f3a34'); text(m, '合歡山莊', 0, 4.11, -6.33, .58, '#f2cf72')
+    for k in range(3): m.box(0, -.25 + .25 * k - .6, -7.0 - .32 * (2 - k), 5.2, .85, .5, '#b6b0a2')
+
+
 def station(m):
     """The park's station at Xiaofengkou: a long stone-footed house under a brown hipped roof, a porch of round logs, a glazed corner."""
     W, D = 19, 9; m.box(0, -2, 0, W + 2, 2.4, D + 3, '#8b877d'); m.box(0, .4, .4, W, 3.5, D, '#d6cbb4'); m.box(0, .4, .4, W + .12, 1.15, D + .12, '#77736a')
@@ -359,12 +355,16 @@ def blocks(m):
         else: [m.box(x + q, -.02, 0, .30, .50, .36, c) for q, c in ((-.52, '#e0ab2a'), (-.21, '#26262a'), (.10, '#e0ab2a'), (.41, '#26262a'))]
 def apron(m):
     """Six metres of old concrete between the road and the houses, five wide, falling away from the road as the ground does there: slabs with joints, a covered drain along the road."""
-    R = np.random.default_rng(11); y = lambda z: -.02 - .068 * (z + 2.6); S = lambda x0, x1, z0, z1, up, c: m.quad((x0, y(z0) + up, z0), (x0, y(z1) + up, z1), (x1, y(z1) + up, z1), (x1, y(z0) + up, z0), c)
+    R = np.random.default_rng(11); y = lambda z: .035 - .068 * (z + 2.6); S = lambda x0, x1, z0, z1, up, c: m.quad((x0, y(z0) + up, z0), (x0, y(z1) + up, z1), (x1, y(z1) + up, z1), (x1, y(z0) + up, z0), c)
     S(-3.02, 3.02, -2.6, 2.6, 0, '#85827a'); [m.quad((s * 3.02, y(-2.6), -2.6), (s * 3.02, y(2.6), 2.6), (s * 3.02, -1.4, 2.6), (s * 3.02, -1.4, -2.6), '#7f7c73', both=True) for s in (-1, 1)]; [m.quad((-3.02, y(z), z), (3.02, y(z), z), (3.02, -1.4, z), (-3.02, -1.4, z), '#7f7c73', both=True) for z in (-2.6, 2.6)]
     if m.l == 2: return
     for i in range(3):
         for j in range(2): S(-2.985 + 2 * i, -1.015 + 2 * i, -2.13 + 2.35 * j, .19 + 2.35 * j, .022, rgb('#96938a') * (.93 + .10 * R.random()))
     for k in range(10 if m.l == 0 else 3): n = 10 if m.l == 0 else 3; S(-3 + (k + .03) * 6 / n, -3 + (k + .97) * 6 / n, -2.56, -2.18, .02, '#77756d')
+def floor(m):
+    """Level slabs from the old concrete on to the houses."""
+    R = np.random.default_rng(12); m.box(0, -1.4, 0, 6.04, 1.38, 4.4, '#85827a')
+    if m.l < 2: [m.quad((-2.985 + 2 * i, 0, -2.18 + 2.2 * j), (-2.985 + 2 * i, 0, -.02 + 2.2 * j), (-1.015 + 2 * i, 0, -.02 + 2.2 * j), (-1.015 + 2 * i, 0, -2.18 + 2.2 * j), rgb('#96938a') * (.93 + .10 * R.random())) for i in range(3) for j in range(2)]
 def plaza(m):
     """The place at the end of the road: thirty metres of pale slabs, a low wall along the drop with gaps to look through."""
     n = (10, 5, 2)[m.l]; w, d = 30, 31; m.box(0, -5, 0, w, 4.92, d, '#7f7c73'); R = np.random.default_rng(5)
@@ -372,6 +372,7 @@ def plaza(m):
         for j in range(n): m.box(-w / 2 + (i + .5) * w / n, -.09, -d / 2 + (j + .5) * d / n, w / n - (.05 if m.l < 2 else 0), .10, d / n - (.05 if m.l < 2 else 0), rgb('#a39f94') * (.92 + .12 * R.random()))
     z0, z1 = d / 2, d / 2 + 3.4; m.quad((-w / 2, .008, z0), (-w / 2, -.55, z1), (w / 2, -.55, z1), (w / 2, .008, z0), '#8f8c82')      # (a ramp down to the road and the verge in place of a step)
     [m.quad((x, .008, z0), (x, -.55, z1), (x, -1.6, z1), (x, -1.6, z0), '#7f7c73', both=True) for x in (-w / 2, w / 2)]
+    for sd in (-1, 1): m.box(sd * (w / 2 - .3), -.8, -2.5, .5, 1.42, d - 6, '#8f8b80'); m.box(sd * (w / 2 - .3), .62, -2.5, .66, .12, d - 5.8, '#b0ab9d')
     for k in range(9): x = -13.2 + k * 3.3; m.box(x, -.8, -d / 2 + .3, 2.7, 1.42, .5, '#8f8b80'); m.box(x, .62, -d / 2 + .3, 2.85, .12, .66, '#b0ab9d')
 def tub(m):
     """A stone tub with a rhododendron in flower."""
@@ -379,6 +380,38 @@ def tub(m):
     for k in range((90, 34, 10)[m.l]): a = k * 2.39996; y = 1 - 1.25 * (k + .5) / (90, 34, 10)[m.l]; r = math.sqrt(max(0, 1 - y * y)); q = (.13, .2, .38)[m.l]; blob(m, math.cos(a) * r * 1.03, 1.35 + y * .74, math.sin(a) * r * 1.03, q, q * .8, q, ('#d2577f', '#e48aa8', '#c23f6c', '#f0b8c8')[R.integers(4)], 5, 4)
 def bench(m):
     m.box(0, .42, 0, 2.2, .09, .52, '#8a7358'); [m.box(s * .8, -.1, 0, .22, .52, .46, '#a19c8f') for s in (-1, 1)]
+def portal(m):
+    """The old tunnel's front: a wall of cut stone with a moulding and a name plate, its arch as wide as the bore."""
+    H, X, R, SP = 11.0, 15.0, 4.75, 2.9; n = (18, 12, 8)[m.l]; A = [(R * math.cos(t), SP + R * math.sin(t)) for t in np.linspace(0, math.pi, n + 1)]; C = '#8d8a80'; rg = np.random.default_rng(3); row = (22, 11, 4)[m.l]; hh = (H + 1.5) / row
+    for r in range(row):      # courses of stone, cut to the arch
+        y0, y1 = -1.5 + r * hh, -1.5 + (r + 1) * hh; ym = (y0 + y1) / 2; w = R + .62 if ym < SP else math.sqrt(max(0, (R + .62) ** 2 - (ym - SP) ** 2)); cnt = (11, 5, 2)[m.l]
+        for sd in (-1, 1):
+            for q in range(cnt):
+                x0, x1 = w + (X - w) * q / cnt, w + (X - w) * (q + 1) / cnt; k = rgb(C) * (.84 + .26 * rg.random()) * (1 - .18 * (ym < .4) - .10 * (ym > 8.6)); k = k * np.array((.93, 1.0, .84)) if rg.random() < .16 + .3 * (ym < 1.5) else k; g = .025 if m.l == 0 else 0; a, b = sorted((sd * x0, sd * x1)); face(m, a + g, b - g, y0 + g, y1 - g, -.60, k)
+    for sd in (-1, 1): face(m, *sorted((sd * (R + .1), sd * X)), -1.5, SP, -.57, '#5f5d56')      # (the joints)
+    for i in range(n):
+        (x0, y0), (x1, y1) = A[i], A[i + 1]; o = lambda x, y, r: (x * r / R, SP + (y - SP) * r / R)
+        a0, a1, b0, b1 = o(x0, y0, R + .75), o(x1, y1, R + .75), (x0, y0), (x1, y1); m.quad((*b0, -.72), (*b1, -.72), (*a1, -.72), (*a0, -.72), rgb('#a8a498') * (.92 + .14 * (i % 2)), both=True); m.quad((*b0, -.72), (*b1, -.72), (*b1, 3.9), (*b0, 3.9), '#7c796f', both=True)
+        t0, t1 = max(a0[1], a1[1]), H; m.l < 9 and m.quad((a0[0], a0[1] - .1, -.575), (a1[0], a1[1] - .1, -.575), (a1[0], H, -.575), (a0[0], H, -.575), rgb(C) * .93, both=True)
+    for sd in (-1, 1): m.box(sd * (R + .375), -1.5, -.36, .75, SP + 1.5, .72, '#a8a498'); m.box(sd * (R + .375), -1.5, 1.95, .74, SP + 1.55, 3.9, '#7c796f')
+    m.box(0, H - .1, .3, 2 * X + .5, .55, 2.2, '#a8a498'); m.box(0, H - .5, -.5, 2 * X + .2, .4, .6, '#97948a'); m.box(0, 8.15, -.70, 6.2, 1.15, .22, '#d8d2c2'); text(m, '大禹嶺隧道', 0, 8.72, -.84, .80, '#7a2a20')
+    for sd in (-1, 1): m.box(sd * X, -1.5, 2.2, .8, H + 1.4, 6.0, '#8d8a80')      # (its ends, back into the hill)
+
+
+def retain(H, seed):
+    """Six metres of a retaining wall as Taiwan's mountain roads have them: cut stones laid on the slant, a cap, drain holes, moss."""
+    def f(m):
+        rg = np.random.default_rng(seed); L = 3.3; lean = .10; n, c = ((12, max(3, round(H / .55))), (6, max(2, round(H / 1.1))), (2, 1))[m.l]; z = lambda y: -.35 + lean * y; m.quad((-L, -1.4, z(-1.4) + .03), (-L, H, z(H) + .03), (L, H, z(H) + .03), (L, -1.4, z(-1.4) + .03), '#59574f', both=True)
+        for r in range(c):
+            y0, y1 = -.2 + (H + .2) * r / c, -.2 + (H + .2) * (r + 1) / c
+            for q in range(n):
+                off = .5 * (r % 2); x0, x1 = -L + 2 * L * (q + off) / n, -L + 2 * L * (q + 1 + off) / n; x1 = min(x1, L)
+                if x1 - x0 < .05: continue
+                k = rgb('#84827a') * (.80 + .30 * rg.random()); k = k * (np.array((.90, 1.0, .78)) if rg.random() < .5 * (1 - r / c) + .1 else 1) * (1 - .16 * (r == 0)); g = .03 if m.l == 0 else 0; m.quad((x0 + g, y0 + g, z(y0)), (x0 + g, y1 - g, z(y1)), (x1 - g, y1 - g, z(y1)), (x1 - g, y0 + g, z(y0)), k)
+        m.box(0, H, z(H) + .42, 2 * L, .22, 1.0, '#a19d92'); m.l == 0 and [m.box(x, 1.0, z(1.0) - .02, .12, .12, .10, '#2a2926') for x in (-2, 0, 2)]
+    return f
+
+
 def yard(m):
     """A forecourt of pale slabs, thirty metres by twelve."""
     n = (10, 5, 2)[m.l]; R = np.random.default_rng(9); m.box(0, -2.5, 0, 30, 2.42, 12, '#7f7c73')
@@ -414,7 +447,7 @@ def tea_break(m):
 
 S1 = ('山產水果', ('#a8322a', '#fff4dc'), ('#e0ab2a', '#7a1f18', '水果')); S2 = ('高山茶行', ('#2f5a48', '#f6e6b0'), ('#a8322a', '#fff4dc', '烏龍茶')); S3 = ('雲海民宿', ('#33598a', '#ffffff'), ('#efe6d2', '#a8322a', '民宿')); S4 = ('大禹嶺小吃', ('#e0ab2a', '#7a1f18'), ('#2f5a48', '#f6e6b0', '牛肉麵'))
 KIT = {'wl_shop': shop('a', 6.4, 2, '#d9cdb4', 'green', S1, 3, 'fruit'), 'wl_shopb': shop('b', 5.8, 3, '#cdd4cb', None, S2, 4), 'wl_shopc': shop('c', 7.0, 3, '#dcc3ac', 'red', S3, 5), 'wl_shopd': shop('d', 6.0, 2, '#cfcabf', 'blue', S4, 8, 'fruit'), 'wl_stall': stall('fruit', 3, 'green'), 'wl_stallb': stall('tea', 4, 'red'), 'wl_stallc': stall('soup', 5, 'blue'),
-       'wl_gate': gate, 'wl_temple': temple, 'wl_strings': strings, 'wl_tea': tea_house, 'wl_lodge': lodge, 'wl_station': station, 'wl_police': police, 'wl_policeb': lambda m: police(m, '大禹嶺'), 'wl_deck': deck(9), 'wl_deckb': deck(18), 'wl_summit': summit, 'wl_three': stone3000, 'wl_crag': crag(3, 3.6, 7), 'wl_cragb': crag(8, 4.6, 9), 'wl_cragc': crag(14, 2.8, 6), 'wl_pavilion': pavilion, 'wl_weather': weather, 'wl_timber': timber, 'wl_block': blocks, 'wl_apron': apron, 'wl_plaza': plaza, 'wl_yard': yard, 'wl_tub': tub, 'wl_bench': bench, 'wl_cable': cableway, 'wl_mikado': pheasants, 'wl_break': tea_break}
+       'wl_gate': gate, 'wl_temple': temple, 'wl_strings': strings, 'wl_tea': tea_house, 'wl_lodge': lodge, 'wl_station': station, 'wl_police': police, 'wl_policeb': lambda m: police(m, '大禹嶺'), 'wl_deck': deck(9), 'wl_deckb': deck(18), 'wl_summit': summit, 'wl_three': stone3000, 'wl_crag': crag(3, 3.6, 7), 'wl_cragb': crag(8, 4.6, 9), 'wl_cragc': crag(14, 2.8, 6), 'wl_pavilion': pavilion, 'wl_weather': weather, 'wl_timber': timber, 'wl_block': blocks, 'wl_apron': apron, 'wl_apronw': floor, 'wl_portal': portal, 'wl_ret': retain(4.4, 1), 'wl_retb': retain(4.4, 2), 'wl_retlow': retain(2.6, 3), 'wl_rettall': retain(7.4, 4), 'wl_plaza': plaza, 'wl_yard': yard, 'wl_tub': tub, 'wl_bench': bench, 'wl_cable': cableway, 'wl_mikado': pheasants, 'wl_break': tea_break}
 
 
 def main():

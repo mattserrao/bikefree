@@ -18,7 +18,7 @@ def dress(S, put, R):
     for p in PARTS: p.apply(S, api)
     # what stands on the old concrete stands on its top: it falls away from the road (kit.py apron, js/engine/shoulder.js bank)
     from .places import APRONS
-    on = lambda m, sd: any(a - 1 <= m <= b + 1 and s in (sd, 'both') for a, b, s in APRONS); top = lambda lat: round(.0 - .068 * max(0, min(lat, 9) - 3.75), 2)
+    on = lambda m, sd: any(a - 1 <= m <= b + 1 and s in (sd, 'both') for a, b, s in APRONS); top = lambda lat: round(.055 - .068 * max(0, min(lat, 9) - 3.75), 2)
     for p in S['place']:
         if not p.get('atM'): continue
         if p['asset'][:3] == 'wu_' and on(p['atM'], p['side']): p['lateralM'] = min(p['lateralM'], 7.6 if 'coach' not in p['asset'] else 7.4); p['roadYM'] = top(p['lateralM'])
