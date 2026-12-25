@@ -69,7 +69,10 @@ def noise(shape, cell, seed, x0, y1, sizes):
         g = np.random.default_rng(seed + i).standard_normal((160, 160)); o += a * ndimage.map_coordinates(g, [(Y / s) % 157, (X / s) % 157], order=3, mode='wrap'); t += a
     return np.tanh(o / t * 1.1)
 ss = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1))
-def nile(y): return 6450 + 60 * np.sin(y / 1900.0) , 372 + 26 * np.sin(y / 1300.0 + 1)      # its middle and half its width
+_E = ([-7000, -1500, -600, -262, -180, -110, 60, 250, 700, 860, 960, 1040, 1300, 2000, 7000], [6780, 6830, 6812, 6806, 6846, 6896, 6918, 6923, 6913, 6936, 6956, 6964, 6940, 6860, 6900])
+def nile(y):
+    """its middle and half its width: the east bank runs a few metres beside the road"""
+    w = 6078 + 36 * np.sin(y / 1300.0 + 1); e = np.interp(y, *_E); return (e + w) / 2, (e - w) / 2
 def shore(y): return 4215 + 70 * np.sin(y / 520.0) + 34 * np.sin(y / 190.0 + 2)      # where the fields end
 
 
@@ -82,7 +85,7 @@ def land(x0, x1, y0, y1, cell):
     """heights on a grid, north row first"""
     xs, ys = np.arange(x0, x1 + .1, cell), np.arange(y1, y0 - .1, -cell); X, Y = np.meshgrid(xs, ys); D, M = near(X, Y); Z = height(M) + UP; N = lambda seed, *z: noise(X.shape, cell, seed, x0, y1, z)
     # the valley: level, the river cut into it
-    c, w = nile(Y); H = 21 + .5 * N(3, (420, 1)); H = np.where(np.abs(X - c) < w + 40, np.minimum(H, UP - 5.5 + 10.5 * ss(w - 26, w + 14, np.abs(X - c))), H)
+    c, w = nile(Y); H = 21 + .5 * N(3, (420, 1)); b = np.where((X > c) & (Y > -330) & (Y < 1500), 1, 0); a_, z_ = np.where(b, -3, -26), np.where(b, 4, 14); q = np.abs(X - c) - w; H = np.where(q < 40, np.minimum(H, UP - 5.5 + 10.5 * (lambda t: t * t * (3 - 2 * t))(np.clip((q - a_) / (z_ - a_), 0, 1))), H)
     H += np.where(X > 6900, 1, 0) * (6 * ss(7000, 7700, X) + 9 * ss(7700, 8250, X)); q = np.hypot(X - CITADEL[0], (Y - CITADEL[1]) * 1.1); H = np.maximum(H, H + (CITADEL[4] + UP - 36) * (1 - ss(120, 330, q))); H += 90 * ss(9300, 10600, X) * (.7 + .3 * N(5, (500, 1)))
     # (north of the road the sand lies low, so that the pyramids show over it)
     # the desert: a scarp out of the fields, dunes in long crests with a steep lee, higher away from the road
@@ -95,8 +98,8 @@ def land(x0, x1, y0, y1, cell):
     # the road's own bed
     can = (M > MOUTH - 60) & (M < PASS + 140); f = np.interp(M - MOUTH, *np.array(WIDE).T); wall = Z + 1.2 * ss(f - 3, f, D) + 46 * ss(f, f + 13, D) + 30 * ss(f + 24, f + 40, D) + .25 * np.maximum(0, D - f - 40)
     H = np.where(can, np.minimum(np.maximum(H, Z + 26 * ss(f, f + 13, D) * ss(MOUTH - 60, MOUTH + 90, M) * (1 - ss(PASS - 30, PASS + 120, M))), wall), H)
-    flat = np.where(X > 4500, 60, np.where(des > .5, 13, 20)); blend = ss(flat * .55, flat * .55 + np.where(des > .5, 95, 45), D); side = np.clip((H - Z) * blend, -np.maximum(0, D - 7) * .42, np.maximum(0, D - 7) * .62); water = np.abs(X - c) < w + 14
-    return xs, ys, np.where(can | (water & (D > 3)), H, Z + side) - UP
+    flat = np.where(X > 4500, 60, np.where(des > .5, 13, 20)); blend = ss(flat * .55, flat * .55 + np.where(des > .5, 95, 45), D); side = np.clip((H - Z) * blend, -np.maximum(0, D - 7) * .42, np.maximum(0, D - 7) * .62); water = (q < np.where(b, 4, 14)) & (D > 5)
+    return xs, ys, np.where(can | water, H, Z + side) - UP
 
 
 def write():

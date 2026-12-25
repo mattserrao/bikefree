@@ -1,0 +1,40 @@
+"""[cairo, 25 Dec 2026] Km 18.7 to the finish: the way down, the temple the road runs through, the avenue of rams, the Great Sphinx, the pyramids and their show of light."""
+import math
+import numpy as np
+from . import plan as P
+from .place import R, beside, ground, put
+from .plan import at, height, off
+
+
+def apply(S, api):
+    m = api['m']; ll = lambda x, y: [round(float(v), 6) for v in P.ll(x, y)]; pyr = lambda q, **o: {'lat': ll(q[0], q[1])[0], 'lon': ll(q[0], q[1])[1], 'halfM': q[2], 'highM': q[3], 'footM': q[4], **o}
+    show = dict(show=True); beams = [{'lat': ll(x, y)[0], 'lon': ll(x, y)[1], 'y': 48, 'highM': 520, 'leanDeg': l, 'azDeg': a, 'color': c} for x, y, l, a, c in ((-520, -60, 16, 40, '#ffd9a0'), (-160, -30, 9, -30, '#a0e0ff'), (175, -30, 9, 20, '#ffb0d0'), (590, -50, 16, -40, '#ffd9a0'), (-240, 400, 5, 0, '#c0b0ff'), (180, 420, 6, 60, '#a0ffe0'))]
+    S['casedPyramids'] = {'list': [pyr(P.PYR['Khufu'], color='#efe2c6', **show), pyr(P.PYR['Khafre'], color='#f2e6cc', rider=True, **show), pyr(P.PYR['Menkaure'], color='#ead2b4', **show), pyr(P.STEP, steps=6, color='#dcbd8c'), *[pyr((x, y, 26, 34, 48), color='#e8d6b4', **show) for x, y in ((590, 120), (590, 200), (-335, -90), (-420, -90))]],
+        'show': {'fromM': m(P.TEMPLE1 - 60), 'fullM': m(P.TEMPLE1 + 520), 'k': .9}, 'beams': beams, 'far': [pyr((-2500, -8800, 170, 160, 30), color='#dcbf94', tip=0), pyr((-1500, -9900, 150, 150, 30), color='#dcbf94', tip=0)]}
+    # ---- the temple: pylons, kings and obelisks before them, columns on both hands, the open gate that frames the pyramid
+    a, b = P.TEMPLE0, P.TEMPLE1; H = lambda q: float(height(q))
+    beside('tm_pylon', a, .01, 'back', y=0)
+    for sd in (-1, 1): beside('tm_king', a - 9, sd * 10.6, 'back', y=0); beside('tm_king', a - 9, sd * 19.5, 'back', y=0); beside('tm_obelisk', a - 24, sd * 13.5, 'back', y=0); [beside('ds_torch', a - d, sd * 6.4, 'road') for d in (6, 40, 74, 108)]
+    rows = np.arange(a + 24, b - 14, 10.4)
+    for i, q in enumerate(rows):
+        for sd in (-1, 1):
+            stub = (i * 7 + (sd > 0) * 3) % 11 in (4, 8); beside('tm_stub1' if stub else 'tm_col0', q, sd * 6.5, 'road', y=0)
+            for j, d in enumerate((13.0,)): k = (i * 5 + j * 2 + (sd > 0)) % 7; beside('tm_stub0' if k in (2, 5) else 'tm_col1', q, sd * d, 'road', y=0)
+            if not stub and i % 3 != 2: beside('tm_beam', q + 5.2, sd * 6.5, 'road', y=17.95) if (((i + 1) * 7 + (sd > 0) * 3) % 11 not in (4, 8) and i < len(rows) - 1) else None
+            beside('ds_torch', q + 5.2, sd * 4.7, 'road', scale=.9) if i % 2 == 0 else None
+        if i % 4 == 1 and all((i * 7 + k * 3) % 11 not in (4, 8) for k in (0, 1)): beside('tm_cross', q, .01, 'back', y=18.0)
+    for i, q in enumerate(np.arange(a + 14, b - 4, 12.05)):
+        for sd in (-1, 1): beside('tm_wallbike' if (i == 6 and sd > 0) else 'tm_wall', q + 4, sd * 17.2, 'road', y=0)
+    beside('tm_exit', b, .01, 'back', y=0)
+    for q, d, k in ((a + 45, 9.6, 'tm_drum'), (a + 118, -9.4, 'tm_drum'), (a + 160, 9.9, 'tm_drum')): beside(k, q, d, 'road', y=0)
+    # the finds: who lives in the ruin
+    beside('tm_mummywave', a + 70, 9.6, 'road', y=0, turn=-30); beside('tm_mummy', a + 133, -9.0, 'road', y=0, turn=25); beside('tm_bike', a + 176, 4.9, 'along', y=.02); beside('tm_cat', a + 92, -9.4, 'road', y=0, turn=-20); [beside('tm_falcon', b - 9, sd * 5.4, 'back', y=0) for sd in (-1, 1)]
+    # ---- the avenue: eighty rams; one of them ready to ride
+    for i, q in enumerate(np.arange(P.AVENUE - 20, P.SPHINXM - 96, 14.5)): [beside('av_ramcap' if (i == 21 and sd < 0) else 'av_ram', q, sd * 8.6, 'road', y=0) for sd in (-1, 1)]; i % 4 == 2 and [beside('ds_torch', q + 7.2, sd * 5.6, 'road') for sd in (-1, 1)]
+    x, y, *_ = P.SPHINX; put('gz_sphinx', (x, y), (0, -1), y=ground((x, y - 20)) + .0); put('gz_stela', (x, y - 44), (0, -1), y=ground((x, y - 44)))
+    [put('gz_lamp', (x + dx, y + dy), (0, 1), y=ground((x + dx, y + dy))) for dx, dy in ((-14, -64), (14, -64), (-15, 0), (16, 0), (-15, 50), (16, 50))]
+    # ---- at the foot of the pyramids
+    for (px, py, half, h, ft), dx in ((P.PYR['Khufu'], 0), (P.PYR['Khafre'], 0), (P.PYR['Menkaure'], 0)): put('gz_temple', (px + dx, py - half - 34), (0, -1), y=ft - .4, scale=1.0 if half > 100 else .8)
+    put('gz_boat', (-118, -330), (.3, -1), y=ground((-118, -330)) + 1.2, scale=1.2); put('gz_boat', (150, -300), (-.4, -1), y=ground((150, -300)) + 1.2)
+    beside('ca_arch1', P.END - 58, .01, 'back', y=0)
+    S['skyLanterns'] = {'fromM': m(P.SPHINXM - 420), 'toM': api['END'] + 80, 'count': 900, 'areas': [{'lat': ll(px, py)[0], 'lon': ll(px, py)[1], 'r': r} for px, py, r in ((-60, -640, 34), (74, -640, 34), (-70, -470, 40), (80, -470, 40), (0, -330, 60), (-52, -900, 26), (58, -820, 22))], 'y': 40, 'highM': 230, 'mps': 3.0, 'size': 1.35, 'wind': [.35, .2], 'colors': ['#ffb35a', '#ffd08a', '#ff9a5a', '#ffe0b0']}
