@@ -2,7 +2,7 @@
 //
 //   scene "linesideTrain": { "fromM", "toM": the road's metres its line runs beside, "side", "lat": m from the road's middle, "inM" / "inLat", "outM" / "outLat": how it comes in and leaves,
 //     "setOutM": the rider's metre when it starts, "standM": where its nose stands until then, "leaveM": from here on it draws away, "leadM": how far ahead of him its nose is, "maxMps",
-//     "cars": [[asset of the scene's kits, its length m], …] engine first, noses −z; "chimney": [x, y, z] in the engine, "rods": [asset, throw m, wheel radius m], "gaugeM", "smoke", "bed", "sleeper", "rail": colours }
+//     "cars": [[asset of the scene's kits, its length m], …] engine first, noses −z; "chimney": [x, y, z] in the engine, "rods": [asset, throw m, wheel radius m], "gaugeM", "smoke", "bed", "sleeper", "rail": colours, "slope": the grown-over foot of its bank (the bed's own, darker) }
 //   const T = new LinesideTrain(parent, cfg, { frameAt, heightAt, kits, index, dist, low })      T.tick(dt, camera) · T.laid (what the engine keeps its land under) · T.dispose()
 // Silent. It never comes on the road: the line keeps its distance, and the train goes no faster than maxMps. About ten draws while it is near, none from two kilometres off.
 import * as THREE from '../../../../vendor/three.js';
@@ -30,7 +30,7 @@ export class LinesideTrain {
   _bed(heightAt) {
     const c = this.cfg, P = [], C = [], I = [], g = (c.gaugeM || 1.2) / 2, bed = new THREE.Color(c.bed || '#8f6b50'), dark = bed.clone().multiplyScalar(.74), rail = new THREE.Color(c.rail || '#8d7a6c'), R = this.R;
     const strip = (at, col) => { const n = at(R[0]).length, o = P.length / 3; R.forEach((p, i) => { at(p, i).forEach(([l, y], k) => { P.push(p.x - p.fz * l, y, p.z + p.fx * l); const q = typeof col === 'function' ? col(k, i) : col; C.push(q.r, q.g, q.b); }); if (i) for (let k = 0; k + 1 < n; k++) { const a = o + (i - 1) * n + k, b = o + i * n + k; I.push(a, a + 1, b, b, a + 1, b + 1); } }); };
-    const foot = (p, l) => Math.min(p.y - .5, heightAt(p.x - p.fz * l, p.z + p.fx * l) - .25), tone = [dark, bed, bed.clone().multiplyScalar(1.07), bed, dark];
+    const foot = (p, l) => Math.min(p.y - .5, heightAt(p.x - p.fz * l, p.z + p.fx * l) - .25), side = c.slope ? new THREE.Color(c.slope) : dark, brow = c.slope ? bed.clone().lerp(side, .7) : bed, tone = [side, brow, bed.clone().multiplyScalar(1.07), brow, side];
     strip((p) => [[-3.1, foot(p, -3.1)], [-1.55, p.y - .02], [0, p.y + .02], [1.55, p.y - .02], [3.1, foot(p, 3.1)]], (k) => tone[k]); const faces = I.length;
     for (const x of [-g, g]) strip((p) => [[x - .05, p.y + .06], [x - .04, p.y + .22], [x + .04, p.y + .22], [x + .05, p.y + .06]], rail);
     const geo = (P, C, I) => { const q = new THREE.BufferGeometry(); q.setAttribute('position', P); if (C) q.setAttribute('color', C); q.setIndex(I); q.computeVertexNormals(); return q; }, pos = new THREE.Float32BufferAttribute(P, 3);

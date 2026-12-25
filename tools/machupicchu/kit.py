@@ -152,20 +152,28 @@ def boca(far):      # the railway's tunnel: a mouth of dark stone in the hillsid
 
 
 # ------------------------------------------------------------------------------------------------ rock, plants and small finds
-def canto(k):      # a round boulder of pale granite the river once carried, moss on its back
-    def f(far):
-        r = (2.6, 1.7, 3.6)[k]; m = M(100 + k); s = N(far, 20, 9); lump(m, (0, r * .45, 0), (r * 1.15, r * .85, r), 41 + k, s, '#8d897e', MOSS, .13, topfrom=.42)
-        if k == 2: lump(m, (3.3, .7, .6), (1.6, 1.2, 1.4), 47, N(far, 14, 7), '#97938a', MOSS, .14, topfrom=.5); lump(m, (-3.1, .5, -.5), (1.2, .9, 1.1), 48, N(far, 12, 7), '#858176', MOSSL, .14, topfrom=.4)
-        for j in range(N(far, 6, 0)): a = j * 1.05; x, z = math.cos(a) * r * 1.1, math.sin(a) * r; [cards(m, [(x, .1, z), (x + math.cos(a + q) * .45, .75, z + math.sin(a + q) * .45), (x + math.cos(a + q) * .95, .45, z + math.sin(a + q) * .95)], [.07, .14, .02], FERN) for q in (-.9, -.3, .3, .9)]
-        return m
-    return f
-for k in range(3): thing(f'canto{k}', 700, .8)(canto(k))
+def canto(k, far):      # a round boulder of granite the river once carried, moss on its back (placed: the engine's stone)
+    m = M(100 + k); n = N(far, 26, 14) if far < 2 else 8; r = (2.6, 1.7, 3.4, 2.1)[k]; lump(m, (0, r * .42, 0), (r * 1.15, r * .85, r), 41 + k, n, '#77746b', '#4a6230', .20, topfrom=.55)
+    if k == 2: lump(m, (3.2, .7, .6), (1.6, 1.2, 1.4), 47, n, '#7d7a70', '#4a6230', .2, topfrom=.6); lump(m, (-3.0, .5, -.5), (1.2, .9, 1.1), 48, n, '#6d6b61', '#5c7a36', .2, topfrom=.5)
+    if k == 3: lump(m, (1.4, 2.6, -.2), (1.7, 1.1, 1.4), 51, n, '#807c72', '#4a6230', .2, topfrom=.5)
+    return m
+def pena(far):      # the rock the orchids hang on: 10 m wide, under a brow of moss
+    m = M(139); n = (30, 16, 9)[far]; lump(m, (0, 1.5, 1.4), (4.9, 3.3, 1.6), 71, n, '#4b4e43', '#40572a', .16, topfrom=.25); lump(m, (-3.6, .8, .9), (2.3, 1.7, 1.3), 72, n, '#55584b', '#4d6a30', .18, topfrom=.3); lump(m, (3.7, .7, .9), (2.2, 1.6, 1.2), 73, n, '#4f5344', '#40572a', .18, topfrom=.3); return m
 
 
-def curva(k):      # the bend's own stone, its number cut and painted; ferns at its foot
+@thing('hito', 200, .3)
+def hito(far):
+    m = M(149); m.lathe(0, -.4, 0, [(.23, 0), (.21, .9), (.15, 1.12), (.02, 1.2)], N(far, 9, 6), tint(STONED, .82)); m.ball(.03, .74, .02, .17, tint(MOSS, .85), N(far, 7, 5), sy=.55); return m      # (a post where the walkers' stair meets the road)
+
+
+def curva(k):      # the bend's own stone: hewn granite with a sloping head, its number in a dark red disc; ferns at its foot
     def f(far):
-        m = M(120 + k); lump(m, (0, .55, 0), (.62, .95, .42), 60 + k, N(far, 16, 8), '#a8a294', MOSS, .10, topfrom=.6); m.lathe(0, .82, -.36, [(.001, .06), (.34, .06), (.36, 0)], N(far, 20, 10), '#7a2f26', axis=(0, 0, -1)); write(m, str(k), 0, .62, -.45, .42, '#f6ecd6', most=.5)
-        for j in range(N(far, 9, 3)): a = j * .7; cards(m, [(math.cos(a) * .5, 0, math.sin(a) * .35), (math.cos(a) * .85, .5, math.sin(a) * .65), (math.cos(a) * 1.3, .28, math.sin(a) * 1.0)], [.06, .12, .02], FERN if j % 2 else MOSSL)
+        m = M(120 + k); W, D, H = .92, .46, 1.75; c = tint(STONE, .86 + .02 * (k % 4)); m.box(0, -.5, 0, W + .3, .72, D + .3, STONED); m.box(0, .2, 0, W, H - .5, D, c); e = .10
+        q = [(-W / 2, H - .3), (-W / 2 + e, H - .08), (0, H + .02), (W / 2 - e, H - .08), (W / 2, H - .3)]
+        for a, b in zip(q, q[1:]): m.quad((a[0], a[1], -D / 2), (a[0], a[1], D / 2), (b[0], b[1], D / 2), (b[0], b[1], -D / 2), MOSS if a[1] > H - .2 or b[1] > H - .2 else c, both=True)
+        for z in (-D / 2, D / 2): [m.quad((a[0], H - .31, z), (a[0], a[1], z), (b[0], b[1], z), (b[0], H - .31, z), c, both=True) for a, b in zip(q, q[1:])]
+        m.lathe(0, 1.08, -D / 2 - .01, [(.001, .05), (.34, .05), (.36, 0)], N(far, 20, 10), '#7a2f26', axis=(0, 0, -1)); write(m, str(k), 0, .86, -D / 2 - .07, .44, '#f6ecd6', most=.5)
+        for j in range(N(far, 9, 3)): a = j * .7; cards(m, [(math.cos(a) * .6, 0, math.sin(a) * .4), (math.cos(a) * .95, .5, math.sin(a) * .7), (math.cos(a) * 1.4, .28, math.sin(a) * 1.1)], [.06, .12, .02], FERN if j % 2 else MOSSL)
         return m
     return f
 for k in range(1, 15): thing(f'curva{k}', 200, .5)(curva(k))
@@ -176,15 +184,17 @@ def orchid(m, x, y, z, r, c0, c1, far, face_=(0, 0, -1)):
     m.ball(x, y - r * .12, z - r * .24, r * .26, c1, N(far, 6, 4))
 @thing('orquideas', 300, 0)
 def orquideas(far):      # a mossy face of rock hung with orchids, a hummingbird before the largest: 9 m wide, 4.5 m high, larger than life
-    m = M(140); g = np.random.default_rng(8); lump(m, (0, 1.5, 1.4), (4.9, 3.3, 1.6), 71, N(far, 26, 12), '#4b4f42', MOSS, .12, topfrom=-.2); lump(m, (-3.6, .8, .9), (2.3, 1.7, 1.3), 72, N(far, 18, 9), '#565a4b', MOSSL, .14, topfrom=0); lump(m, (3.7, .7, .9), (2.2, 1.6, 1.2), 73, N(far, 18, 9), '#50543f', MOSS, .14, topfrom=0)
-    for k in range(N(far, 26, 10)):
-        x = -4.2 + 8.4 * ((k * .618) % 1); y = .8 + 3.1 * ((k * .371 + .2) % 1) * (1 - (x / 6.2) ** 2); z = 1.4 - 1.75 * math.sqrt(max(.02, 1 - (x / 5.0) ** 2 - ((y - 1.5) / 3.4) ** 2)) - .1
+    m = M(140); g = np.random.default_rng(8)
+    q = pena(1); V, I_ = np.array(q.V), np.array(q.I).reshape(-1, 3); T_ = V[I_]; mid = T_.mean(1); nn = np.cross(T_[:, 1] - T_[:, 0], T_[:, 2] - T_[:, 0]); nn /= np.linalg.norm(nn, axis=1)[:, None] + 1e-9; ok = mid[(np.abs(nn[:, 2]) > .25) & (mid[:, 2] < 1.1) & (mid[:, 1] > .5) & (mid[:, 1] < 4.6)]; picks = [ok[0]]
+    while len(picks) < N(far, 30, 12): d = np.min([np.hypot(ok[:, 0] - p_[0], ok[:, 1] - p_[1]) for p_ in picks], 0); picks.append(ok[int(d.argmax())])
+    for k, (x, y, z) in enumerate(picks):
+        z -= .05
         for j in range(N(far, 6, 3)): a = j * 1.05 + k; cards(m, [(x, y, z), (x + math.cos(a) * .32, y + .22 * math.sin(a), z - .3), (x + math.cos(a) * .62, y - .22 + .3 * math.sin(a), z - .42)], [.05, .10, .02], (FERN, MOSSL, '#3a5a26')[k % 3], (0, .5, -1))
         C = (('#d8327a', '#f6d8a0'), ('#f3ead8', '#e8a21f'), ('#e2702a', '#8a2a1c'), ('#a04ab0', '#f6e6b0'))[k % 4]; q = 1 if k % 3 else 1.6
         if k % 5 != 4:
             for j in range(3 if q > 1 else 2): orchid(m, x + (j - 1) * .34 * q, y + .32 - .16 * j, z - .52 - .05 * j, .21 * q, *C, far)
     # the hummingbird: a green back, a throat of violet, wings a blur
-    X, Y, Z = 1.35, 2.35, -1.55; m.rod((X, Y, Z), (X - .30, Y - .20, Z + .06), .10, .05, 7, '#1f8a5a'); m.ball(X + .06, Y + .08, Z, .105, '#1f8a5a', 8); m.ball(X + .09, Y + .01, Z - .02, .07, '#7a3ac0', 7); m.rod((X + .14, Y + .09, Z), (X + .46, Y + .13, Z), .013, .006, 4, '#1c1c1c'); m.quad((X - .30, Y - .16, Z + .03), (X - .30, Y - .22, Z + .09), (X - .60, Y - .46, Z + .14), (X - .58, Y - .38, Z + .02), '#156a48', both=True)
+    X, Y, Z = 1.35, 2.35, -1.75; m.rod((X, Y, Z), (X - .30, Y - .20, Z + .06), .10, .05, 7, '#1f8a5a'); m.ball(X + .06, Y + .08, Z, .105, '#1f8a5a', 8); m.ball(X + .09, Y + .01, Z - .02, .07, '#7a3ac0', 7); m.rod((X + .14, Y + .09, Z), (X + .46, Y + .13, Z), .013, .006, 4, '#1c1c1c'); m.quad((X - .30, Y - .16, Z + .03), (X - .30, Y - .22, Z + .09), (X - .60, Y - .46, Z + .14), (X - .58, Y - .38, Z + .02), '#156a48', both=True)
     for e in (-1, 1): m.quad((X - .02, Y + .05, Z + e * .05), (X + .08, Y + .24, Z + e * .20), (X - .06, Y + .42, Z + e * .46), (X - .18, Y + .20, Z + e * .30), '#8fc8b0', both=True)
     return m
 
@@ -193,20 +203,32 @@ def orquideas(far):      # a mossy face of rock hung with orchids, a hummingbird
 def gallito(far):      # the cock-of-the-rock on a mossy branch over the road's edge: a scarlet head and breast, black wings, grey shoulders; twice as large as life
     m = M(141); s = N(far, 14, 7); m.rod((-2.4, 0, .2), (-1.9, 2.4, .1), .20, .15, s, '#5b4a36'); m.rod((-1.9, 2.4, .1), (1.7, 3.1, -.3), .14, .06, s, '#5b4a36'); m.rod((-1.95, 2.3, .1), (-2.6, 4.1, .4), .13, .05, s, '#5b4a36')
     for k in range(N(far, 13, 5)): x = -1.8 + k * 3.3 / N(far, 13, 5); y = 2.42 + .19 * (x + 1.9); m.ball(x, y + .10, -.02 - .09 * (x + 1.9), .14, MOSS, 5, sy=.6); cards(m, [(x, y, -.1), (x + .05, y - .45, -.14), (x, y - 1.0 - .3 * (k % 3), -.12)], [.07, .10, .02], MOSSL, (0, 0, -1))
-    R = '#e2341c'; x, y, z = .35, 2.98, -.18; m.ball(x, y + .42, z, .30, R, s, sy=1.15); m.ball(x + .16, y + .80, z, .24, R, s); m.ball(x + .30, y + .98, z, .20, '#ee4424', s, sy=1.1); m.rod((x + .42, y + .82, z), (x + .56, y + .78, z), .05, .015, 5, '#f0b23a'); [m.ball(x + .32, y + .86, z + e * .17, .045, '#f6e6b0', 6) for e in (-1, 1)]
-    [m.ball(x - .12, y + .42, z + e * .20, .22, '#1c1c20', s, sy=1.1) for e in (-1, 1)]; [m.ball(x - .20, y + .56, z + e * .18, .13, '#b9bcc0', s, sy=.6) for e in (-1, 1)]; m.box(x - .42, y + .06, z, .44, .14, .26, '#1c1c20'); [m.rod((x + .02, y + .2, z + e * .1), (x + .02, y - .02, z + e * .1), .03, .03, 4, '#e8a21f') for e in (-1, 1)]
+    # the bird, side on: a round scarlet body that leans forward, the half-moon crest that hides its bill, black wings and tail
+    R, B, G_ = '#e2341c', '#19191d', '#aeb2b6'; x, y, z = .35, 2.98, -.18; T = lambda a, b, c=0: (x + a, y + b, z + c); m.rod(T(-.16, .30), T(.14, .62), .30, .24, s, R); m.ball(*T(-.16, .30), .30, R, s); m.ball(*T(.16, .64), .245, R, s)
+    n = N(far, 9, 5); A = [2.75 - 2.9 * q / n for q in range(n + 1)]
+    for a, b in zip(A, A[1:]):      # (the crest: a disc set on edge)
+        P0, P1 = (.22 + .34 * math.cos(a), .86 + .34 * math.sin(a)), (.22 + .34 * math.cos(b), .86 + .34 * math.sin(b)); [m.quad(T(.20, .74, e * .10), T(*P0, e * .035), T(*P1, e * .035), T(.20, .74, e * .10), '#f0502c', both=True) for e in (-1, 1)]; m.quad(T(*P0, -.035), T(*P1, -.035), T(*P1, .035), T(*P0, .035), '#8c1f12', both=True)
+    [m.ball(*T(.27, .72, e * .19), .042, '#f4d27a', 6) for e in (-1, 1)]; [m.ball(*T(.28, .72, e * .215), .022, '#120c0a', 5) for e in (-1, 1)]
+    for e in (-1, 1): m.quad(T(.08, .62, e * .25), T(-.30, .46, e * .31), T(-.62, .02, e * .16), T(-.12, .20, e * .30), B, both=True); m.quad(T(-.02, .60, e * .27), T(-.28, .50, e * .32), T(-.34, .32, e * .31), T(-.08, .38, e * .31), G_, both=True)
+    m.quad(T(-.38, .16, -.10), T(-.38, .16, .10), T(-.86, -.18, .13), T(-.86, -.18, -.13), B, both=True); [m.rod(T(-.02, .06, e * .09), T(.02, -.10, e * .09), .028, .028, 4, '#e8a21f') for e in (-1, 1)]
     return m
 
 
 @thing('gigante', 420, .4)
-def gigante(far):      # a forest giant that came down along the road, half gone back to moss, bromeliads in flower on it
-    m = M(142); s = N(far, 16, 8); m.rod((-7.2, 1.0, .5), (6.6, .7, 0), 1.0, .66, s, '#4e4232'); lump(m, (-8.0, 1.5, .5), (1.2, 2.3, 2.2), 81, N(far, 16, 8), '#57452f', MOSS, .3, topfrom=.5); [m.rod((-7.9, 1.6, .5), (-8.6, 1.6 + 2.6 * math.sin(a), .5 + 2.6 * math.cos(a)), .20, .05, 5, '#5a4a36') for a in np.arange(.3, 6.2, .75)]
-    for k in range(N(far, 12, 5)): x = -6.3 + k * 12.4 / N(far, 12, 5); lump(m, (x, 1.62 - .03 * k, .35 - .03 * k), (.85, .26, .66), 90 + k, 8, MOSS, MOSSL, .2, topfrom=.1)
-    for k in range(N(far, 11, 4)):
-        x = -5.8 + k * 11.6 / N(far, 11, 4); y = 1.85 - .03 * k; z = -.15 + .35 * (k % 2)
-        for j in range(N(far, 9, 5)): a = j * 2.4; cards(m, [(x, y, z), (x + math.cos(a) * .4, y + .5, z + math.sin(a) * .4), (x + math.cos(a) * .85, y + .35, z + math.sin(a) * .85)], [.05, .09, .02], (FERN, '#7d9a3c')[k % 2])
-        for j in range(3): m.ball(x, y + .45 + .16 * j, z, .12 - .025 * j, '#d0301f' if k % 3 else '#e87a2a', 5)
-    m.rod((2.5, .9, 0), (3.3, 3.4, -.6), .28, .10, 7, '#57452f'); return m
+def gigante(far):      # a forest giant that came down along the road, half gone back to moss: its torn plate of roots, bromeliads in flower all along it. x along, the roots at +x
+    m = M(142); s = N(far, 16, 8); X = np.linspace(-7.4, 6.8, N(far, 13, 6)); r = lambda x: .52 + .030 * (x + 7.4); y = lambda x: .85 + .07 * math.sin(x * .9); z = lambda x: .22 * math.sin(x * .55)
+    for a, b in zip(X, X[1:]): m.rod((a, y(a), z(a)), (b, y(b), z(b)), r(a), r(b), s, ('#4a4032', '#53473a', '#433a2d')[int(a * 3) % 3])
+    g = np.random.default_rng(5)
+    for k in range(N(far, 17, 9)):      # the roots: a ragged fan, earth between them
+        a = k * 2 * math.pi / N(far, 17, 9); l = 1.7 + 1.1 * g.random(); c, q = math.cos(a), math.sin(a); m.rod((6.9, 1.1 + q * .5, c * .5), (7.15 + .3 * g.random(), 1.1 + q * l, c * l), .26, .05, 5, '#5b4a38'); b = a + math.pi / N(far, 17, 9)
+        for X0, col in ((6.75, '#3d3125'), (7.05, '#463829')): t = [(X0, 1.1, 0), (X0 * .5 + 3.45, 1.1 + q * l * .62, c * l * .62), (X0 * .5 + 3.45, 1.1 + math.sin(b) * 1.35, math.cos(b) * 1.35)]; m.quad(t[0], t[1], t[2], ((t[0][0] + t[2][0]) / 2, (t[0][1] + t[2][1]) / 2, (t[0][2] + t[2][2]) / 2), col, both=True)
+    for k in range(N(far, 22, 8)):      # moss in a long uneven saddle, hanging down its sides
+        x = -7.2 + k * 13.8 / N(far, 22, 8); R_ = r(x) + .04; [m.quad((x - .34, y(x) + R_ * math.cos(t0), z(x) - R_ * math.sin(t0)), (x + .34, y(x) + R_ * math.cos(t0), z(x) - R_ * math.sin(t0)), (x + .30, y(x) + R_ * math.cos(t1), z(x) - R_ * math.sin(t1)), (x - .30, y(x) + R_ * math.cos(t1), z(x) - R_ * math.sin(t1)), (MOSS, MOSSL, '#547236')[(k + i) % 3], both=True) for i, (t0, t1) in enumerate(((-1.1, -.5), (-.5, 0), (0, .5), (.5, 1.1), (1.1, 1.5 + .5 * g.random())))]
+    for k in range(N(far, 13, 5)):
+        x = -6.6 + k * 12.6 / N(far, 13, 5); Y, Z_ = y(x) + r(x) * .95, z(x) - .25 * ((k % 3) - .5)
+        for j in range(N(far, 11, 6)): a = j * 2.4; h = .42 + .2 * g.random(); cards(m, [(x, Y, Z_), (x + math.cos(a) * h, Y + .42, Z_ + math.sin(a) * h), (x + math.cos(a) * h * 1.9, Y + .30, Z_ + math.sin(a) * h * 1.9)], [.05, .085, .015], ('#5f8a3a', '#8aa246', '#4e7430')[k % 3])
+        for j in range(4): m.ball(x, Y + .42 + .15 * j, Z_, .115 - .02 * j, ('#d0301f', '#e2562a', '#c42a5a')[k % 3], 5)
+    m.rod((-1.5, 1.1, 0), (-2.4, 3.2, -.5), .22, .07, 7, '#53473a'); return m
 
 
 @thing('escobar', 300, .4)
@@ -258,8 +280,57 @@ def pretil(far, L=4.2):      # a low parapet of river stones where the water goe
 
 @thing('nicho', 200, .3)
 def nicho(far):      # a spring in a niche of Inca stone, water falling into a trough; three cups hang there
-    m = M(148); from inca import blocks; g = np.random.default_rng(5); blocks(m, -2.4, -.8, -.6, 2.5, 0, g, 1 if not far else 2, size=.72); blocks(m, .8, 2.4, -.6, 2.5, 0, g, 1 if not far else 2, size=.72); blocks(m, -.8, .8, 1.9, 2.5, 0, g, 1 if not far else 2, size=.72); m.box(0, -.6, .75, 1.7, 2.6, .3, STONED); [m.box(e * .85, -.6, .4, .12, 2.6, .7, STONED) for e in (-1, 1)]
+    m = M(148); from inca import blocks; g = np.random.default_rng(5); CO = ('#8a8476', '#7d776a', '#969081'); blocks(m, -2.4, -.8, -.6, 2.5, 0, g, far * 2, size=.72, cols=CO); blocks(m, .8, 2.4, -.6, 2.5, 0, g, far * 2, size=.72, cols=CO); blocks(m, -.8, .8, 1.9, 2.5, 0, g, far * 2, size=.72, cols=CO); m.box(0, -.6, .75, 1.7, 2.6, .3, STONED); [m.box(e * .85, -.6, .4, .12, 2.6, .7, STONED) for e in (-1, 1)]
     m.box(0, 1.25, .35, .34, .16, .6, STONEL); m.quad((-.12, 1.28, .06), (.12, 1.28, .06), (.16, .42, -.10), (-.16, .42, -.10), '#dfeef0', .25, both=True); m.box(0, -.3, -.35, 2.2, .68, .95, STONE); m.box(0, .36, -.35, 1.9, .04, .7, '#7fa8a0', gloss=.8); m.box(0, 2.5, .3, 5.0, .16, .9, MOSS); return m
+
+
+# ------------------------------------------------------------------------------------------------ what flowers beside the road: larger than life, in clumps, a kind to each height
+def _leaf(m, x, y, z, a, l, up, w, col, tip, droop=.5): ca, sa = math.cos(a), math.sin(a); cards(m, [(x, y, z), (x + ca * l * .35, y + up, z + sa * l * .35), (x + ca * l * .72, y + up * (1.1 - droop * .3), z + sa * l * .72), (x + ca * l, y + up * (1 - droop), z + sa * l)], [w * .35, w, w * .8, .02], [tint(col, .7), col, col, tip], (0, 1, 0))
+
+
+@thing('heliconia', 260, 0)
+def heliconia(far):      # broad leaves on tall stems, red and yellow claws hanging between them
+    m = M(161); g = np.random.default_rng(3)
+    for i in range(N(far, 11, 5)):
+        a = i * 2.4; r = .75 * math.sqrt((i + .3) / 11); x, z = math.cos(a) * r, math.sin(a) * r; h = 1.5 + 1.1 * g.random(); m.rod((x, -.1, z), (x * 1.3, h, z * 1.3), .045, .03, N(far, 5, 3), '#5f7d34')
+        for j in range(2): _leaf(m, x * 1.3, h - .25 * j, z * 1.3, a + j * 2.6 + g.random(), 1.3, .62, .24, ('#4f8230', '#5d9438', '#447328')[(i + j) % 3], '#7faa48', .8)
+    for i in range(N(far, 6, 3)):
+        a = i * 1.05 + .4; x, z = math.cos(a) * .85, math.sin(a) * .85; y = 1.75 + .35 * (i % 3); c = ('#d8342a', '#e25a22')[i % 2]; m.rod((x * .6, .4, z * .6), (x, y, z), .03, .025, 4, '#6d7d34')
+        for j in range(N(far, 6, 3)): e = 1 if j % 2 else -1; yy = y - .02 - j * N(far, .17, .3); q = .26 - .02 * j; t = (-math.sin(a), math.cos(a)); m.quad((x, yy, z), (x + t[0] * e * q, yy + .13, z + t[1] * e * q), (x + t[0] * e * q * 1.35, yy + .10, z + t[1] * e * q * 1.35), (x + t[0] * e * .03, yy - .11, z + t[1] * e * .03), c, both=True); m.ball(x + t[0] * e * q * 1.2, yy + .10, z + t[1] * e * q * 1.2, .045, '#f0c22e', 4)
+    return m
+
+
+def _orq(name, C, seed, tall):
+    @thing(name, 240, 0)
+    def f(far):      # a cushion of moss and stone with arching sprays of orchids
+        m = M(seed); g = np.random.default_rng(seed); m.ball(0, .02, 0, .62, '#4b6829', N(far, 10, 6), sy=.55); m.ball(.45, -.02, .2, .40, '#5b7a31', N(far, 8, 5), sy=.6)
+        for i in range(N(far, 14, 7)): a = i * 2.4; _leaf(m, .3 * math.cos(a), .22, .3 * math.sin(a), a, .75, .34, .07, ('#4f7d30', '#6a9440')[i % 2], '#7c9f48', .9)
+        for i in range(N(far, 9, 5)):
+            a = i * 2.4 + .5; l = .55 + .35 * g.random(); h = tall * (.75 + .5 * g.random()); P_ = [(.2 * math.cos(a), .25, .2 * math.sin(a)), (.2 * math.cos(a) + l * .4 * math.cos(a), h, .2 * math.sin(a) + l * .4 * math.sin(a)), (.2 * math.cos(a) + l * math.cos(a), h * .86, .2 * math.sin(a) + l * math.sin(a))]; cards(m, P_, .015, '#6b7d3a')
+            for j in range(N(far, 5, 3)):
+                k = .35 + .65 * j / N(far, 4, 2); k = min(k, 1); q = np.array(P_[1]) + (np.array(P_[2]) - P_[1]) * k if k > .35 else np.array(P_[1]); c = C[(i + j) % len(C)]; r = N(far, .115, .17); b = a + (j % 2 - .5) * 1.6; o = np.array((math.cos(b), .25, math.sin(b))); u = np.array((-math.sin(b), 0, math.cos(b))); q = q + o * .05
+                for e in range(5 if not far else 3): t = e * 6.283 / (5 if not far else 3) + 1.57; d = u * math.cos(t) + np.array((0, 1., 0)) * math.sin(t); v = u * -math.sin(t) + np.array((0, 1., 0)) * math.cos(t); m.quad(tuple(q), tuple(q + d * r * .6 + v * r * .42), tuple(q + d * r * 1.15), tuple(q + d * r * .6 - v * r * .42), c, both=True)
+                if not far: m.ball(*(q + o * .03), .035, C[-1], 4)
+        return m
+
+
+_orq('orqrosa', ('#d8327a', '#e85a9a', '#c42a86', '#f6d8a0'), 162, 1.05); _orq('orqfuego', ('#e2602a', '#f08a2c', '#d8402a', '#f6d24a'), 163, .95); _orq('zapatito', ('#f0c02a', '#f4d24a', '#e8a21f', '#a8381c'), 164, .70); _orq('orqlila', ('#8a4ab8', '#b06ad0', '#f1ecf6', '#f0c22e'), 165, 1.0)
+
+
+@thing('bromelia', 260, 0)
+def bromelia(far):      # stiff red-hearted rosettes on a mossy stump
+    m = M(166); m.lathe(0, -.3, 0, [(.42, 0), (.34, .5), (.30, .95), (.05, 1.02)], N(far, 9, 6), '#4a3c2a'); m.ball(0, .30, -.1, .42, '#4b6829', N(far, 8, 5), sy=.8)
+    for x, y, z, r in ((0, .70, 0, .85), (.55, .02, -.25, .62), (-.5, .12, .2, .70), (-.2, .42, -.42, .5)):
+        for i in range(N(far, 15, 7)): a = i * 2.4; k = i / N(far, 15, 7); _leaf(m, x, y, z, a, r * (1 - .45 * k), r * (.35 + .55 * k), .055 * N(far, 1, 1.7), ('#5c8a34', '#4c7a2e')[i % 2] if k < .55 else ('#c8322a', '#e0522c')[i % 2], '#a83a2a' if k < .55 else '#f0a02c', .35)
+        if not far: m.rod((x, y + r * .3, z), (x, y + r * 1.25, z), .05, .015, 5, '#e8432e')
+    return m
+
+
+@thing('mata', 200, 0)
+def mata(far):      # ferns that arch over the wall and out of the bank
+    m = M(167)
+    for i in range(N(far, 16, 8)): a = i * 2.4; k = i / 16; _leaf(m, 0, .02, 0, a, 1.25 - .4 * k, .45 + .5 * k, .13 * N(far, 1, 1.5), ('#4c7a2c', '#5e9036', '#3f6a26')[i % 3], '#86ad4c', .9)
+    return m
 
 
 # ------------------------------------------------------------------------------------------------ placed models: the train, the bridge
@@ -287,7 +358,7 @@ def truss(far):      # the bridge at Puente Ruinas: two trusses of riveted steel
 def main():
     T = json.load(open(P('models/nippon/tokyo-street.json'))); A = {n: two(f) for n, f in EXTRA.items()}; from pack_kit import pack as squeeze
     d = {'format': T['format'], 'note': 'Machu Picchu: tools/machupicchu/kit.py', 'sheet': T['sheet'], 'assets': A, 'reach': REACH, 'foot': FOOT}; f = P('models/machupicchu/street.json'); open(f, 'w').write(json.dumps(d, separators=(',', ':'))); squeeze(f); print(len(A), 'things')
-    B = json.load(open(P('models/silverton/outback.json')))['assets']; O = {}; paint = {'#7a2620': '#1f3f6a', '#7c3a2a': '#24508f', '#1f2324': '#1c2a3c', '#9c2a22': '#c9983e'}
+    BEAR = json.load(open(P('models/letras/road.json')))['assets']; B = json.load(open(P('models/silverton/outback.json')))['assets']; O = {}; paint = {'#7a2620': '#1f3f6a', '#7c3a2a': '#24508f', '#1f2324': '#1c2a3c', '#9c2a22': '#c9983e'}
     import base64; conv = {tuple(int(k[i:i + 2], 16) for i in (1, 3, 5)): np.array([int(v[i:i + 2], 16) for i in (1, 3, 5)], float) for k, v in paint.items()}
     for n in ('sv_loco', 'sv_tender', 'sv_coach', 'sv_rods'):      # Silverton's engine and carriages in this valley's blue and cream
         for q, a in B.items():
@@ -295,8 +366,8 @@ def main():
                 c = np.frombuffer(base64.b64decode(a['color']), np.uint8).reshape(-1, 3).astype(float).copy()
                 for old, new in conv.items(): old = np.array(old, float); k = (c @ old) / (old @ old); hit = (np.abs(c - k[:, None] * old).max(1) < 7) & (k > .3); c[hit] = k[hit, None] * new
                 O[q.replace('sv_', 'mp_')] = {**a, 'color': base64.b64encode(np.clip(c, 0, 255).astype(np.uint8).tobytes()).decode()}
-    for l, tail in enumerate(('', '-lod1', '-lod2')): O['mp_truss' + tail] = pack(truss(l))
-    f = P('models/machupicchu/line.json'); json.dump({'format': json.load(open(P('models/southern/falls.json')))['format'], 'positionScale': 50, 'note': 'Machu Picchu: the train and the bridge — tools/machupicchu/kit.py', 'assets': O}, open(f, 'w'), separators=(',', ':'))
+    for l, tail in enumerate(('', '-lod1', '-lod2')): O['mp_truss' + tail] = pack(truss(l)); O.update({f'mp_canto{k}_wornrock{tail}': pack(canto(k, l)) for k in range(4)}); O.update({'mp_oso' + tail: BEAR['lt_oso' + tail]}); O['mp_pena_wornrock' + tail] = pack(pena(l)); from machupicchu import stairs; O.update({f'mp_escalera{k}_cutstack{tail}': pack(stairs.model(k, l)) for k in range(stairs.GROUPS)} if os.path.exists(stairs.FILE) else {})
+    from inca import slim; f = P('models/machupicchu/line.json'); json.dump({'format': json.load(open(P('models/southern/falls.json')))['format'], 'positionScale': 50, 'note': 'Machu Picchu: the train and the bridge — tools/machupicchu/kit.py', 'assets': {k: slim(v) for k, v in O.items()}}, open(f, 'w'), separators=(',', ':'))
     print({os.path.basename(q): len(gzip.compress(open(q, 'rb').read())) // 1024 for q in (P('models/machupicchu/street.json'), f)}, 'kB zipped', sorted(O))
     if '-v' in sys.argv: print({n: [len(f(q).I) // 3 for q in (0, 1)] for n, f in EXTRA.items()})
 

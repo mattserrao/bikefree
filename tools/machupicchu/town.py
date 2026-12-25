@@ -6,6 +6,9 @@ from . import way
 def item(S): items = S.setdefault('roadKit', {'kit': 'models/machupicchu/street.json', 'items': []})['items']; return lambda a, m, sd, lat, **o: items.append({'asset': a, 'atM': round(m, 1), 'side': sd, 'lat': round(lat, 1), **o})
 
 
+def rock(P, put, a, m, sd, l, rot, s, **o): P.append(put(f'mp_canto{a}_wornrock', round(m, 1), sd, round(l, 1), rot=round(rot), scale=round(s, 2), clearM=0, keep=True, **{'y': -.25, **o} if 'yAbs' not in o else o))
+
+
 WIDTH = (6.8, 5.6, 7.6, 6.2, 5.2, 8.4, 6.0, 7.0); LINE = 10.6      # (LINE: the railway, metres right of the road)
 
 
@@ -32,14 +35,14 @@ def apply(S, api):
     haze(168, 13.5, .4, 9, 5, k=.5); haze(400, -14, -2, 14, 12, k=.35)
     S['cityHaze'] = {'glows': glow, 'beams': [], 'steam': steam}
     # the railway in the street and through the gorge; the train goes into the mountain before the bridge
-    S['linesideTrain'] = {'fromM': 4, 'toM': 1562, 'side': 'right', 'lat': LINE, 'inM': 1, 'inLat': LINE, 'outM': 210, 'outLat': 31, 'gaugeM': 1.1, 'setOutM': 66, 'standM': 176, 'leaveM': 1180, 'leadM': 66, 'maxMps': 17, 'cars': [['mp_loco', 9.6], ['mp_tender', 4.9], ['mp_coach', 11.4], ['mp_coach', 11.4], ['mp_coach', 11.4]], 'chimney': [0, 4.35, -3.55], 'rods': ['mp_rods', .24, .54], 'smoke': '#dfe3e6', 'bed': '#7c766a', 'sleeper': '#4d3c2e', 'rail': '#8d8378'}
+    S['linesideTrain'] = {'fromM': 4, 'toM': 1562, 'side': 'right', 'lat': LINE, 'inM': 1, 'inLat': LINE, 'outM': 210, 'outLat': 31, 'gaugeM': 1.1, 'setOutM': 66, 'standM': 176, 'leaveM': 1180, 'leadM': 66, 'maxMps': 17, 'cars': [['mp_loco', 9.6], ['mp_tender', 4.9], ['mp_coach', 11.4], ['mp_coach', 11.4], ['mp_coach', 11.4]], 'chimney': [0, 4.35, -3.55], 'rods': ['mp_rods', .24, .54], 'smoke': '#dfe3e6', 'slope': '#34481f', 'bed': '#6f685c', 'sleeper': '#4d3c2e', 'rail': '#8d8378'}
     it('boca', 1552, 'right', 30.6, face='along', rot=180)
     # granite the river has carried: beside the rails, along the bank, in the water
     for m, sd, l, a, s in ((470, 'left', 9.6, 0, 1), (522, 'right', 19, 2, 1), (585, 'left', 9.4, 1, 1.2), (640, 'right', 18, 0, 1.2), (705, 'left', 10, 2, .8), (790, 'right', 18.4, 2, 1.1), (850, 'left', 9.6, 0, .9), (905, 'right', 17.8, 0, 1.3), (985, 'left', 11, 2, 1), (1050, 'left', 9.8, 1, 1.1), (1075, 'right', 18.5, 0, 1.2), (1150, 'left', 10.5, 0, 1.2), (1210, 'right', 18.6, 2, 1.2), (1275, 'left', 10.2, 2, .9), (1360, 'right', 19, 0, 1.3), (1430, 'left', 11, 0, 1.1), (1500, 'left', 13, 2, 1.2), (1610, 'right', 11.5, 0, 1.1), (1660, 'left', 11, 1, 1.3), (1822, 'left', 9.5, 0, 1), (1880, 'right', 9.4, 1, 1.2)):
-        it(f'canto{a}', m, sd, l, rot=R.uniform(0, 360), scale=s)
+        rock(P, put, a, m, sd, l, R.uniform(0, 360), s)
     from .ground import river; _, own = river(way.X[:1], way.Z[:1])
     for m in range(470, 1660, 34):
-        l = float(own[m]); 16 < l < 60 and [it(f'canto{R.randrange(3)}', m + R.uniform(-9, 9), 'left', l + R.uniform(-9, 9), rot=R.uniform(0, 360), scale=R.uniform(.8, 1.5), y=round(way.ele(m) - 5.9, 1)) for _ in range(2)]
+        l = float(own[m]); 16 < l < 60 and rock(P, put, R.randrange(4), m + R.uniform(-9, 9), 'left', l + R.uniform(-9, 9), R.uniform(0, 360), R.uniform(.9, 1.6), yAbs=round(way.ele(m) - 5.9, 1))
     for m in (560, 960, 1330): it('traviesas', m, 'right', 14.9, face='along')
     # the bridge: the slab alone, the trusses a model of their own
     P[:] = [q for q in P if q['asset'] not in ('an_puente', 'an_puesto') and not (q['asset'] == 'an_bus' and q.get('atM', 0) < 400)]; S['bridges'] = [{**S['bridges'][0], 'style': 'quay'}]

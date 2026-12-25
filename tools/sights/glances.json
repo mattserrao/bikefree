@@ -1437,15 +1437,15 @@
   },
   {
    "name": "The orchids",
-   "fromM": 3452,
-   "toM": 3500,
-   "lat": -13.16144,
-   "lon": -72.541137,
-   "topM": 2.4,
-   "maxDeg": 34,
+   "fromM": 3352,
+   "toM": 3396,
+   "lat": -13.161979,
+   "lon": -72.540545,
+   "topM": 1.6,
+   "maxDeg": 30,
    "backM": 0,
-   "wideDeg": 2,
-   "easeM": 20
+   "wideDeg": 0,
+   "easeM": 18
   },
   {
    "name": "The bridge, smaller",
@@ -1474,6 +1474,18 @@
    "downDeg": 15,
    "wideDeg": 6,
    "easeM": 42
+  },
+  {
+   "name": "The bear",
+   "fromM": 6668,
+   "toM": 6708,
+   "lat": -13.165227,
+   "lon": -72.541355,
+   "topM": 1.8,
+   "maxDeg": 30,
+   "backM": 0,
+   "wideDeg": 0,
+   "easeM": 16
   },
   {
    "name": "The first walls",
@@ -1517,16 +1529,30 @@
   },
   {
    "name": "The cloud tears open",
-   "fromM": 8704,
-   "toM": 8800,
-   "lat": -13.160955,
-   "lon": -72.545092,
-   "topM": 60,
-   "maxDeg": 34,
+   "fromM": 8690,
+   "toM": 8776,
+   "lat": -13.160686,
+   "lon": -72.545185,
+   "topM": 90,
+   "maxDeg": 36,
    "backM": 4,
-   "riseM": 2.6,
-   "wideDeg": 6,
-   "easeM": 34
+   "riseM": 3.4,
+   "wideDeg": 8,
+   "easeM": 30
+  },
+  {
+   "name": "The citadel",
+   "fromM": 8778,
+   "toM": 8878,
+   "lat": -13.15826,
+   "lon": -72.545415,
+   "topM": 330,
+   "maxDeg": 14,
+   "backM": 5,
+   "riseM": 3.6,
+   "wideDeg": 9,
+   "easeM": 26,
+   "outM": 8
   }
  ],
  "madrid": [

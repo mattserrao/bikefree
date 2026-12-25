@@ -53,7 +53,7 @@ def rows():
             while n < 404:
                 w = 8.2 + 3.4 * g.random(); d = 5.6 + 1.5 * g.random(); k += 1
                 if k % 5 == 0: n += 6; continue      # (a lane, steps in it)
-                if g.random() < .9: put(axis(n) + sd * (pw(n) + o), -(n + w / 2), w, d, (-1 if sd < 0 else 1) * math.pi / 2 + (g.random() - .5) * .10, g.random() < (.42 if j < 2 else .25))
+                if g.random() < .9: put(axis(n) + sd * (pw(n) + o), -(n + w / 2), w, d, (-1 if sd < 0 else 1) * math.pi / 2 + (g.random() - .5) * .10, g.random() < (.66 if j < 2 else .42))
                 n += w + 1.4 + (2.5 if g.random() < .2 else 0)
     return out
 
@@ -75,8 +75,8 @@ def windows(stone, x, z, y, L, h, yaw, g, far, n=3):      # the temple of the th
 
 
 def piece(name, far):
-    part, (ox, oz) = PIECES[name]; soft, stone = M(1), M(2); g = np.random.default_rng(31); R = REG.intersection(part)
-    I.terraces(soft, stone, H, R, 0., land.STEP, far, 5, grid=(1., 1.5, 3.)[far], skip=None)
+    part, (ox, oz) = PIECES[name]; soft, stone, lawn = M(1), M(2), M(3); g = np.random.default_rng(31); R = REG.intersection(part)
+    I.terraces(lawn, stone, H, R, 0., land.STEP, far, 5, grid=(1., 1.5, 3.)[far], skip=None)
     for (x, z, y, w, d, yaw, roof) in HOUSES:
         if part.contains(Point(x, z)): I.house(soft, stone, x, z, y, w, d, yaw, g, far, roof, h=3.1, deep=5, floor=far < 2, wear=.12)
     if name == 'farm':
@@ -84,26 +84,30 @@ def piece(name, far):
         for m, r in ((8612, -13.5), (8624, -13.5), (8636, -13.5), (8650, -13.8), (8664, -14)):      # the storehouses, shoulder to shoulder over the road
             x, z = at(m, r); i = int(np.argmin(np.abs(land.RM - m))); yaw = math.atan2(-(land.RN[i + 3] - land.RN[i - 3]) * -1, land.RE[i + 3] - land.RE[i - 3]) ; I.qolqa(soft, stone, x, z, LV(x, z), yaw + math.pi, g, far, 8.6, 6)
         x, z = 4, 268; I.house(soft, stone, x, z, LV(x, z) + .1, 9.5, 6.4, 0, g, far, True, h=3.2, pitch=1.1, doors=3, deep=5)      # the guardian's house
-        stairway(stone, [(62, 128), (44, 160), (30, 200), (18, 240), (10, 258)], 2.6, g, far)
+        stairway(stone, [(31, 140), (25, 170), (17, 205), (9, 240), (5, 258)], 2.6, g, far)
         # the wall on the open side of the road, and the shelf's end
         Q = np.array(LineString(offset(RL, RIGHTM)).segmentize(4).coords); r_ = land.road(Q[:, 0], -Q[:, 1])[3] - BASE; s = (1, 2, 5)[far]
         for i in range(0, len(Q) - s, s): I.wallpiece(stone, tuple(Q[i]), tuple(Q[i + s]), (r_[i] - 6.5, r_[i + s] - 6.5), (r_[i] + .22, r_[i + s] + .22), .7, I.GRANITE, g)
-        p = platform(); I.flat(soft, p, ENDY - .06, ('#b9b09c', '#a99f8b'), 3, 4 if far < 2 else None); a, b, c, d = p.bounds
+        p = platform(); I.flat(stone, p, ENDY - .06, ('#b9b09c', '#a99f8b'), 3, 4 if far < 2 else None); a, b, c, d = p.bounds
         for A, B in (((a, d), (a, b)), ((a, b), (c, b)), ((c, b), (c, d))): I.wallpiece(stone, A, B, ENDY - 14, ENDY + .42, .7, I.GRANITEL, g)
         for A, B in (((c, d), (ENDX + RIGHTM, d)), ((ENDX - LEFTM, d), (a, d))): I.wallpiece(stone, A, B, ENDY - 14, ENDY - .05, .5, I.GRANITEL, g)
     if name == 'south':
         I.tower(stone, -60, -118, LV(-60, -118), 5.6, 5.4, g, far, 1.2, yaw=-math.pi / 2, deep=6); I.wallpiece(stone, (-68, -111), (-68, -127), LV(-66, -118) - 4, LV(-66, -118) + 4.2, 1, I.GRANITEL, g)
-        stairway(stone, [(-16, -22), (-20, -45), (-24, -75), (-27, -100)], 3.2, g, far); stairway(stone, [(46, -20), (40, -50), (28, -78)], 2.6, g, far)
         for n in (92, 140): stairway(stone, [(-24, -n), (-48, -n), (-74, -n)], 2.2, g, far)
     if name == 'north':
         tree(soft, 6, LV(6, -232), -232, 3.4, far); y = LV(-60, -226); windows(stone, -62, -224, y, 17, 4.6, -math.pi / 2, g, far); I.wallpiece(stone, (-62, -215.5), (-74, -215.5), y - 4, y + 4.4, 1.1, I.GRANITEL, g); I.wallpiece(stone, (-62, -232.5), (-74, -232.5), y - 4, y + 4.4, 1.1, I.GRANITEL, g)
         x, z = -90, -262; y = LV(x, z); stone.box(x, y - 1, z, 5.4, 1.7, 4.2, I.GRANITEL, .3); stone.box(x + .3, y + .7, z, 3.4, .7, 2.6, '#c4bba8', .3); stone.box(x + .4, y + 1.4, z, 1.1, 2.3, .95, I.GRANITEL, .3)
         stairway(stone, [(-34, -262), (-52, -262), (-72, -262), (-86, -262)], 2.6, g, far); stairway(stone, [(-24, -330), (-50, -332), (-72, -334)], 2.2, g, far); stairway(stone, [(34, -262), (52, -262), (78, -262)], 2.2, g, far)
-    for m in (soft, stone): m.V = [np.array(v) - (ox, 0, oz) for v in m.V]
-    return soft, stone
+    for m in (soft, stone, lawn): m.V = [np.round((np.array(v) - (ox, 0, oz)) * 12.5) / 12.5 for v in m.V]; m.C = [np.round(np.array(c) / 5) * 5 for c in m.C]
+    return soft, stone, lawn
 
 
 HOUSES = rows()
+
+
+def beds():      # the strips of crops beside the road, for hero.py
+    q = [fits(x, z, w + 2, d + 2, yaw) for x, z, y, w, d, yaw, r in HOUSES]; near = lambda x, z: float(land.road(x, -z)[0]) if land.road(x, -z)[1] > 8560 and -z < -ENDZ - 4 else 99
+    return [b for b in I.beds(REG.intersection(PIECES['farm'][0]), H, 0., land.STEP, near, 32) if not any(h.contains(Point(b[0], b[1])) for h in q) and Point(b[0], b[1]).distance(Point(31, 140)) > 5]
 
 
 def portal(far): soft, stone = M(1), M(2); I.gateway(stone, soft, np.random.default_rng(4), far, foot=9.4, h=6.6, wing=6.5, thick=2.4); return stone
@@ -113,7 +117,10 @@ if __name__ == '__main__':
     A = {}
     for l, tail in enumerate(('', '-lod1', '-lod2')):
         for n in PIECES:
-            a, b = piece(n, l); A[f'mp_{n}{tail}'] = pack(a); A[f'mp_{n}_retaining{tail}'] = pack(b)
-        A['mp_puerta_retaining' + tail] = pack(portal(l))
-    p = os.path.join(way.ROOT, 'models/machupicchu/city.json'); json.dump({'format': json.load(open(os.path.join(way.ROOT, 'models/southern/falls.json')))['format'], 'positionScale': SCALE, 'note': 'Machu Picchu: the citadel — tools/machupicchu/city.py on tools/inca', 'assets': A}, open(p, 'w'), separators=(',', ':'))
+            if n == 'north' and l == 0: continue      # (nobody comes closer than its middle level)
+            a, b, c = piece(n, l); t0 = tail; tail = '' if n == 'north' and l == 1 else tail; A[f'mp_{n}{tail}'] = pack(a); A[f'mp_{n}_ashlar{tail}'] = pack(b); A[f'mp_{n}_cesped{tail}'] = pack(c); tail = t0
+        A['mp_puerta_ashlar' + tail] = pack(portal(l))
+        for k in I.CROPS: A[f'mp_{k}{tail}'] = pack(I.crop(k, l))
+    json.dump([[round(v, 2) if not isinstance(v, str) else v for v in b] for b in beds()], open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'beds.json'), 'w'), separators=(',', ':'))
+    p = os.path.join(way.ROOT, 'models/machupicchu/city.json'); json.dump({'format': json.load(open(os.path.join(way.ROOT, 'models/southern/falls.json')))['format'], 'positionScale': SCALE, 'note': 'Machu Picchu: the citadel — tools/machupicchu/city.py on tools/inca', 'assets': {k: I.slim(v, 4 if k[3:8] in ('farm_', 'north', 'south') else 1) for k, v in A.items()}}, open(p, 'w'), separators=(',', ':'))
     import gzip; print(len(HOUSES), 'houses', len(gzip.compress(open(p, 'rb').read())) // 1024, 'kB zipped', {k: v['triangles'] for k, v in A.items()})

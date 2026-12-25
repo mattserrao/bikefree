@@ -10,15 +10,16 @@ def far(asset, e, n, y=land.PLAZA, clear=0, **o): la, lo = land.latlon(e, n); re
 def apply(S, api):
     P, put, END, FIN = S['place'], api['put'], api['END'], api['FIN']; old = ('an_ciudadela', 'an_ciudadelab', 'an_ciudadelac', 'an_ingreso', 'an_muroinca', 'an_llamas'); P[:] = [q for q in P if q['asset'] not in old and not (q['asset'] in ('an_bus', 'an_puesto') and q.get('atM', 0) > 400)]
     S['kits'] = S['kits'] + ['models/machupicchu/city.json']
-    P += [far(f'mp_{n}{t}', *m) for n, m in (('farm', (95, -150)), ('south', (0, 90)), ('north', (0, 300))) for t in ('', '_retaining')]
-    P += [put('mp_puerta_retaining', GATE, 'right', 0, facing='along', rot=0, overRoad=True, keep=True, clearM=12, yAbs=round(way.ele(GATE) - .1, 2))]
-    S['placeReachM'] = {f'mp_{n}{t}': 3200 for n in ('farm', 'south', 'north') for t in ('', '_retaining')}
-    S['groundMesh'].update(easeM=[7, 17], coreM=7)
+    P += [far(f'mp_{n}{t}', *m) for n, m in (('farm', (95, -150)), ('south', (0, 90)), ('north', (0, 300))) for t in ('', '_ashlar', '_cesped')]
+    P += [far(f'mp_{k}', x, -z, round(land.PLAZA + y - .02, 2)) | {'rot': yaw} for x, z, y, yaw, k in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'beds.json')))]
+    P += [put('mp_puerta_ashlar', GATE, 'right', 0, facing='along', rot=0, overRoad=True, keep=True, clearM=12, yAbs=round(way.ele(GATE) - .1, 2))]
+    S['placeReachM'] = {f'mp_{n}{t}': 3200 for n in ('farm', 'south', 'north') for t in ('', '_ashlar', '_cesped')}
+    S['placeReachM'].update({f'mp_{k}': 430 for k in ('maiz', 'quinua', 'kiwicha', 'papa')}); S['groundMesh'].update(easeM=[7, 17], coreM=7)
     S['road'].update(one=1, oneFromM=GATE - 6, summer=1, sett=[.78, .52], arch=0, wear=1.1, damp=[[0, .35], [1800, .3], [4500, .55], [8500, .5], [8720, .16], [END, .08]])
     Z = [q for q in S['road']['zones'] if q['fromM'] < 8000]; Z[-1]['toM'] = GATE - 6; S['road']['zones'] = Z + [{'fromM': GATE - 6, 'toM': END, 'surface': 'cobble', 'tone': 1.5, 'warm': .16, 'centre': 0, 'edges': False}]
     S['paving'] = [q for q in S['paving'] if q['toM'] < 1000]
-    S['mountainRoad']['guardwalls'][0]['toM'] = 8490; S['mountainRoad']['culverts']['toM'] = 8480; S['mountainRoad']['chevrons'].update(toM=8480)
+    S['mountainRoad']['guardwalls'][0].update(toM=8490, footRock=True, minRunM=24, stones=['#8c8678', '#7b766a', '#999283']); S['noGantryM'] = [6390]; S['noStartGantryM'] = [2500]; S['road']['soaked'] = []
     # what the map has standing on the hill beside the citadel goes (python3 tools/drop_houses.py machupicchu)
     S['places']['none'] += [[*land.latlon(e, n), r] for e, n, r in ((90, -150, 210), (0, 80, 190), (0, 260, 190), (230, -300, 120), (-60, 700, 330))]
-    S['finishView'] = {**S['finishView'], 'coastM': 22, 'brakeMps2': 4, 'bearingDeg': 352, 'turnDeg': 12, 'side': 'left', 'lane': 0, 'pushM': 4, 'liftM': 17, 'pitchDeg': -5, 'arcM': 0, 'arcUpM': 0, 'swingS': 7, 'holdS': 6, 'viewDeg': None}
+    S['finishView'] = {**S['finishView'], 'coastM': 22, 'brakeMps2': 4, 'bearingDeg': 352, 'turnDeg': 12, 'side': 'left', 'lane': 0, 'pushM': 4, 'liftM': 15, 'pitchDeg': -3, 'arcM': 0, 'arcUpM': 0, 'swingS': 7, 'holdS': 6, 'viewDeg': None}
     S['finishView'] = {k: v for k, v in S['finishView'].items() if v is not None}

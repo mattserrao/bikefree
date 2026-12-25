@@ -38,7 +38,7 @@ def top(e, n):
     e, n = np.asarray(e, float), np.asarray(n, float); k = S(-74, 34, n); h = hill(e, n) * (1 - k) + city(e, n) * k; r, m, side, y = road(e, n); on = (m > 8545)
     past = np.maximum(0, n - RN[-1])      # beyond the end of the road: down in steps to the plaza
     end = RY[-1] - .5 - .30 * np.maximum(0, past - 7) + .10 * np.maximum(0, np.abs(e - RE[-1]) - 26); near = S(74, 20, past) * S(62, 34, np.abs(e - RE[-1])) * (past > 0); h = np.where(past > 0, h + (np.maximum(np.minimum(h, end), PLAZA + .3) - h) * near, h)
-    left = y + 3.05 + 1.2 * np.maximum(0, r - 7.0); right = y - .35 - .62 * np.maximum(0, r - 11); c = np.where(side < 0, np.minimum(h, left), np.where(r < 60, right, np.minimum(h, right))); return np.where(on & (past <= 0), c, h)
+    left = y + 3.05 + .92 * np.maximum(0, r - 7.0); right = y - .35 - .62 * np.maximum(0, r - 11); c = np.where(side < 0, np.minimum(h, left), np.where(r < 60, right, np.minimum(h, right))); return np.where(on & (past <= 0), c, h)
 
 
 def level(e, n):

@@ -2,7 +2,7 @@
 the citadel by city.py out of the reusable Inca parts in tools/inca, other models by kit.py; way.py measures the road as the app does (line.json)."""
 from importlib import import_module
 
-PARTS = ('hero', 'light', 'town', 'fall', 'bends', 'forest', 'life')
+PARTS = ('hero', 'light', 'town', 'fall', 'bends', 'stairs', 'plants', 'forest', 'life')
 
 
 def dress(S, api):

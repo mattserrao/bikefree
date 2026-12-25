@@ -70,11 +70,11 @@ def origin(k): a, b = PIECES[k]; s = b - 18 if k < len(PIECES) - 1 else dict((m,
 
 def rock(k, far):
     """piece k of the rock as (corners, normals, colours), triangle by triangle; x east, y up, z south, from its own origin"""
-    a, b = PIECES[k]; L = np.array(LINE, float); step = (2.3, 3.6, 7.)[far]; g = np.random.default_rng(70 + k); P = []
+    a, b = PIECES[k]; L = np.array(LINE, float); step = (2.6, 4., 7.)[far]; g = np.random.default_rng(70 + k); P = []
     for p, q in zip(L, L[1:]): n = max(1, int(np.hypot(q[0] - p[0], q[1] - p[1]) / step)); P += [p + (q - p) * i / n for i in range(n)]
     P.append(L[-1]); P = np.array(P); P = P[(P[:, 0] >= a - .01) & (P[:, 0] <= b + .01)]; d = np.gradient(P[:, :2], axis=0); d /= np.hypot(*d.T)[:, None] + 1e-9
     for _ in range(2): d = (np.vstack([d[:1], d[:-1]]) + 2 * d + np.vstack([d[1:], d[-1:]])) / 4
-    d /= np.hypot(*d.T)[:, None]; out = np.c_[-d[:, 1], d[:, 0]]; steep = -d[:, 1]; K = (18, 12, 8)[far]; T = np.linspace(-1, 1, K + 1); half = np.maximum(P[:, 3] * 1.05, P[:, 2] + 3.5); near = np.min([np.abs(P[:, 0] - s) for s, y, m in CROSS], 0)
+    d /= np.hypot(*d.T)[:, None]; out = np.c_[-d[:, 1], d[:, 0]]; steep = -d[:, 1]; K = (16, 11, 8)[far]; T = np.linspace(-1, 1, K + 1); half = np.maximum(P[:, 3] * 1.05, P[:, 2] + 3.5); near = np.min([np.abs(P[:, 0] - s) for s, y, m in CROSS], 0)
     V = np.zeros((len(P), K + 1, 3)); W = np.zeros((len(P), K + 1))
     for j, p in enumerate(P):
         bedn = int(p[1] // 2.7) if steep[j] > .5 else int(p[0] // 4.5) + 1000
@@ -110,4 +110,4 @@ if __name__ == '__main__':
     A = {}; b64 = lambda a: base64.b64encode(a.tobytes()).decode(); fmt = json.load(open(os.path.join(way.ROOT, 'models/southern/falls.json')))['format']
     for k in range(len(PIECES)):
         for l, tail in enumerate(('', '-lod1', '-lod2')): V, N, C = rock(k, l); A[f'mp_salto{k}_wornrock{tail}'] = {'position': b64(np.round(V * 50).astype('<i2')), 'normal': b64(np.round(N * 127).astype('i1')), 'color': b64(np.clip(C, 0, 255).astype('u1')), 'triangles': len(V) // 3}; A[f'mp_verde{k}{tail}'] = pack(leaves(k, l))
-    p = os.path.join(way.ROOT, 'models/machupicchu/fall.json'); json.dump({'format': fmt, 'positionScale': 50, 'note': 'Machu Picchu: the rock of the great fall — tools/machupicchu/fall.py', 'assets': A}, open(p, 'w'), separators=(',', ':')); print(len(gzip.compress(open(p, 'rb').read())) // 1024, 'kB zipped', {k: v['triangles'] for k, v in A.items()})
+    from inca import slim; p = os.path.join(way.ROOT, 'models/machupicchu/fall.json'); json.dump({'format': fmt, 'positionScale': 50, 'note': 'Machu Picchu: the rock of the great fall — tools/machupicchu/fall.py', 'assets': {k: slim(v) for k, v in A.items()}}, open(p, 'w'), separators=(',', ':')); print(len(gzip.compress(open(p, 'rb').read())) // 1024, 'kB zipped', {k: v['triangles'] for k, v in A.items()})
