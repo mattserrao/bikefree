@@ -1335,35 +1335,39 @@
 "why": "start"
 },
 {
-"atM": 6800,
-"why": "emptiest stretch"
-},
-{
-"atM": 13370,
+"atM": 4100,
 "why": "a sight"
 },
 {
-"atM": 28820,
+"atM": 5650,
 "why": "between"
 },
 {
-"atM": 44270,
+"atM": 10500,
+"why": "between"
+},
+{
+"atM": 14390,
 "why": "a sight"
 },
 {
-"atM": 52030,
-"why": "between"
+"atM": 17560,
+"why": "a sight"
 },
 {
-"atM": 59800,
-"why": "between"
+"atM": 20560,
+"why": "a sight"
 },
 {
-"atM": 67560,
-"why": "between"
+"atM": 24600,
+"why": "a sight"
 },
 {
-"atM": 75320,
+"atM": 27960,
+"why": "a sight"
+},
+{
+"atM": 32880,
 "why": "finish"
 }
 ],
