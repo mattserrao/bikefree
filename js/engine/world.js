@@ -49,7 +49,7 @@ import { SummitCloud } from './summit-cloud.js';
 import { LeafGust } from './leaf-gust.js';
 import { TideRace } from './tide-race.js';
 import { SummitLight } from './summit-light.js';
-import { StillLake } from './still-lake.js';
+import { StillLake, StillLakes } from './still-lake.js';
 import { CloudVeil } from './cloud-veil.js';
 import { CloudFall } from './cloud-fall.js';
 import { Glory } from './glory.js';
@@ -141,7 +141,7 @@ export class EngineWorld extends World {
     if (S.leafGust && this.qualityKey !== 'low') { this.gust = new LeafGust(S.leafGust); this.scene.add(this.gust.mesh); } if (S.cloudVeil) { this.veil = new CloudVeil(S.cloudVeil, (la, lo) => this.proj.toLocal(la, lo)); this.scene.add(this.veil.mesh); }      // [castillo treatment]
     if (S.cloudFall) { this.falls3 = [].concat(S.cloudFall).map((q) => new CloudFall(q, (la, lo) => this.proj.toLocal(la, lo), this.qualityKey === 'low')); for (const f of this.falls3) this.scene.add(f.mesh); } if (S.glory) { this.glory = new Glory(S.glory, S.cloudSea?.topM); this.scene.add(this.glory.mesh); }      // [haleakala treatment]
     if (S.summitLight) this.summit = new SummitLight(S.summitLight);      // [chalten treatment]
-    if (S.stillLake) this.still = new StillLake(S.stillLake, this.proj.toLocal(S.stillLake.lat, S.stillLake.lon));      // [trecime treatment]
+    if (Array.isArray(S.stillLake)) this.still = new StillLakes(S.stillLake, (q) => this.proj.toLocal(q.lat, q.lon)); else if (S.stillLake) this.still = new StillLake(S.stillLake, this.proj.toLocal(S.stillLake.lat, S.stillLake.lon));      // [trecime treatment]
     this.beasts = new Beasts(this); this.props = new Props(this); this.scene.add(this.props.group);
     this._lightOld(); this.steps2.dress = 1;
   }
