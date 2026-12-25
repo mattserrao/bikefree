@@ -42,7 +42,7 @@ export class LedgeFalls {
         { float n = vn2(vPuff.xy * 1.6 + vPuff.w * 31. + uFallT * .12) * .6 + vn2(vPuff.xy * 3.7 + vPuff.w * 17.) * .4; diffuseColor.a = smoothstep(1., .1, length(vPuff.xy)) * vThick * smoothstep(.18, .8, n) * 1.5; if (diffuseColor.a < .004) discard; }`);
     };
     for (const q of list || []) {
-      const sd = q.side === 'right' ? 1 : -1, seed = q.seed ?? Math.round(q.atM), W = q.wideM ?? 5, way = [...this._above(q, sd, frameAt, heightAt), ...wayOf(q)], M = low ? 6 : 14, P = [], N = [], F = [], H = [], I = [], here = new THREE.Group(), f0 = frameAt(q.atM);
+      const sd = q.side === 'right' ? 1 : -1, seed = q.seed ?? Math.round(q.atM), W = q.wideM ?? 5, top = this._above(q, sd, frameAt, heightAt), way = [...top, ...wayOf(q).slice(top.length ? 2 : 0)], M = low ? 6 : 14, P = [], N = [], F = [], H = [], I = [], here = new THREE.Group(), f0 = frameAt(q.atM);
       const at = (u, l) => { const f = frameAt(q.atM + u); return [f.x - f.fz * sd * l, f.z + f.fx * sd * l, f.y]; };
       for (const sheet of low ? [0] : [0, 1, 2]) {
         const b0 = P.length / 3; let run = 0; way.forEach(([l, y, steep, torn], j) => {
@@ -63,8 +63,8 @@ export class LedgeFalls {
   }
   /** its way down the mountain above the lip, on the land as it is, from the top */
   _above(q, sd, frameAt, heightAt) {
-    if (!(q.aboveM > 0)) return []; const f = frameAt(q.atM), h = (l) => heightAt(f.x - f.fz * sd * l, f.z + f.fx * sd * l) - f.y, out = [], y0 = (q.highM ?? 12) + 5.5; let l = (q.fromLat ?? 4) + 3.6;
-    for (let y = y0; y < y0 + q.aboveM; y += 3) { while (l < 160 && h(l) < y) l += .8; if (l >= 160) break; out.push([l - 1.6 - .6 * wave(y / 9, 4), y, .95, .25 + .3 * (.5 + .5 * wave(y / 14, 7))]); } return out.reverse();
+    if (!(q.aboveM > 0)) return []; const f = frameAt(q.atM), h = (l) => heightAt(f.x - f.fz * sd * l, f.z + f.fx * sd * l) - f.y, out = [], y0 = (q.highM ?? 12) + .9, l0 = (q.fromLat ?? 4) + .8; let l = l0;
+    for (let y = y0; y < y0 + q.aboveM; y += 3) { while (l < 160 && h(l) < y) l += .8; if (l >= 160) break; out.push([Math.min(l - 1.6, l0 + .52 * (y - y0)) - .5 * wave(y / 9, 4), y, .95, .25 + .3 * (.5 + .5 * wave(y / 14, 7))]); } return out.reverse();
   }
   tick(dt, camera) { const c = camera?.position; if (c) for (const [x, z, g] of this.parts) g.visible = Math.hypot(x - c.x, z - c.z) < 700; }
   dispose() { for (const [, , g] of this.parts) for (const m of g.children) m.geometry.dispose(); this.water.dispose(); this.spray.dispose(); this.group.removeFromParent(); }

@@ -17,7 +17,7 @@ Surf jungleOn(Surf s, inout vec3 n, vec3 p, vec3 nG, float far){
   return s; }`;
 /** After the ground's own rock: s the surface, n its normal, rock how much of it is bare. */
 const LATE = /* glsl */`
-      if (rock > .01) { Surf jq = s; vec3 jn = n; jq = jungleOn(jq, jn, vW, nW, far); s = mixS(s, jq, rock); n = normalize(mix(n, jn, rock)); }`;
+      float jk = max(rock, smoothstep(1.15, 1.65, slm + (nz.r - .5) * .3) * (1. - smoothstep(300., 800., far) * .7)); if (jk > .01) { vec3 jn = rock > .3 ? n : nW; Surf jq = stone(vW, nW, far); jq = jungleOn(jq, jn, vW, nW, far); s = mixS(s, jq, jk); n = normalize(mix(n, jn, jk)); }   // (steep land under a mapped wood too: crowns seen from above would stretch down it in rows of dots)`;
 export const jungleGround = (U) => (U.cMossA ? { key: '-jungle', pars: JUNGLE_PARS, late: LATE } : { key: '', pars: '', late: '' });
 /** The ledge's own rock (vertex colours: its light and dark) in the ground's stone. */
 export const LEDGE_SKIN = /* glsl */`{ bfRock = 1.; vec3 nG = normalize(inverseTransformDirection(normalize(vNormal), viewMatrix)); float fr = distance(vW, uCam), own = dot(diffuseColor.rgb, vec3(.3, .59, .11)); Surf q = stone(vW, nG, fr); vec3 jn = q.n; q.a *= clamp(own / .055, .62, 1.35); q = jungleOn(q, jn, vW, nG, min(fr, 420.)); diffuseColor.rgb = q.a * mix(1., .62, uLook.y * .5); ao *= q.o; bfGn = jn - nG; bfGloss = mix(.45, 1., smoothstep(.6, .25, q.r)); }`;

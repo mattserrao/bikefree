@@ -1,7 +1,7 @@
 // A road hewn into a jungle cliff: living rock straight up from its inner edge and straight down from its outer one, ferns, hanging vines and broad leaves rooted on it, overhangs that reach across the road. [deathroad treatment, 24 Dec 2026]
 //
 //   scene "ledgeRock": { "spans": [[fromM, toM], …], "footM": how far from the road's middle the wall stands, 4.3; "edgeM": and the edge of the drop, 3.9; "maxM": the wall no higher than this, 13; "tall": [[fromM, toM, maxM], …] higher there;
-//     "deepM": how far down the rock below the road is drawn, 26; "roofs": [{ "fromM", "toM", "highM": 11, "outM": how far past the road's middle it reaches, 1.5 }]; "bare": [[fromM, toM], …] no plants there (falling water); "gaps": [[fromM, toM], …] no rock at all;
+//     "deepM": how far down the rock below the road is drawn, 26; "roofs": [{ "fromM", "toM", "highM": 11, "outM": how far past the road's middle it reaches, 1.5 }]; "bare": [[fromM, toM], …] no plants there (falling water); "gaps": [[fromM, toM], …] no rock at all; "bays": [[fromM, toM, footM], …] where the wall stands back for a lorry to wait;
 //     "color", "color2": the rock's two greys, "green": [two greens], "plants": how thick they grow, 1; "seed" }
 //   const R = new LedgeRock(parent, cfg, { frameAt, heightAt, end, low, gain: how much brighter it is painted (a renderer without a stone skin of its own) })      R.group · R.tick(dt, camera) · R.dispose()
 // Which side rises and which falls is read off the land. Pieces of 120 m are made as the rider comes near and let go behind him; one draw for the rock and one for its plants in each.
@@ -41,7 +41,7 @@ function vine(L, p, o, long, r, cols, fine) {
 /** broad leaves on stalks, each as long as a forearm */
 function broad(L, p, o, size, r, cols, fine) {
   const t = [-o[2], 0, o[0]], n = fine ? 7 : 4; for (let k = 0; k < n; k++) {
-    const a = (k + .5) / n * Math.PI, d = unit([t[0] * Math.cos(a) + o[0] * .8, .35 + .5 * r(), t[2] * Math.cos(a) + o[2] * .8]), h = add(p, d, size * (.35 + .4 * r())), f = unit([d[0], -.55 - .4 * r(), d[2]]), s = unit(cross(f, [0, 1, 0])), l = size * (.5 + .35 * r()), w = l * .36, c = cols[1].clone().lerp(cols[0], r() * .7), up = unit(cross(s, f)), N = up[1] < 0 ? [-up[0], -up[1], -up[2]] : up, tip = add(h, f, l), m = add(h, f, l * .32);
+    const a = (k + .5) / n * Math.PI, d = unit([t[0] * Math.cos(a) + o[0] * .8, .35 + .5 * r(), t[2] * Math.cos(a) + o[2] * .8]), h = add(p, d, size * (.35 + .4 * r())), f = unit([d[0], -.55 - .4 * r(), d[2]]), s = unit(cross(f, [0, 1, 0])), l = size * (.5 + .35 * r()), w = l * .36, c = cols[1].clone().lerp(cols[0], .6 + r() * .4), up = unit(cross(s, f)), N = up[1] < 0 ? [-up[0], -up[1], -up[2]] : up, tip = add(h, f, l), m = add(h, f, l * .32);
     for (const e of [-1, 1]) { const q = add(m, s, e * w), b = add(add(h, f, -l * .12), s, e * w * .55); L.tri(h, m, b, N, c, .8, .95); L.tri(b, m, q, N, c, .95, .85); L.tri(m, tip, q, N, c, .85, 1.05); }
     if (fine) L.tri(p, add(p, [0, .03, 0]), h, N, cols[0], .6, .7);
   }
@@ -55,10 +55,11 @@ export class LedgeRock {
   }
   _on(s) { const q = this.cfg; return q.spans.some(([a, b]) => s >= a && s <= b) && !(q.gaps || []).some(([a, b]) => s >= a && s <= b); }
   _max(s) { let m = this.cfg.maxM; for (const [a, b, v] of this.cfg.tall || []) m = Math.max(m, mix(this.cfg.maxM, v, held(s, a, b, 40))); return m; }
+  _foot(s) { const q = this.cfg; let f = q.footM; for (const [a, b, v] of q.bays || []) f = Math.max(f, mix(q.footM, v, held(s, a, b, 9))); return f; }
   /** what the land does beside metre s on one side: how high it stands (or how deep it lies) over the road */
   _land(s, sd) {
     const q = this.cfg, a = this.frameAt(Math.max(0, s - 6)), b = this.frameAt(Math.min(this.end, s + 6)), m = Math.hypot(a.fx + b.fx, a.fz + b.fz) || 1, f = { ...this.frameAt(s), fx: (a.fx + b.fx) / m, fz: (a.fz + b.fz) / m }, at = (l) => [f.x - f.fz * sd * l, f.z + f.fx * sd * l], turn = (a.fx * b.fz - a.fz * b.fx) * sd, room = turn > .02 ? Math.max(q.footM + 2, 12 / Math.asin(Math.min(1, turn)) * .82) : 99, h = (l) => this.heightAt(...at(Math.min(l, room))) - f.y;
-    return { s, f, at, room, h, rise: Math.max(h(q.footM + 5), h(q.footM + 8)), fall: Math.min(h(q.edgeM + 7), h(q.edgeM + 11)) };
+    const foot = this._foot(s); return { s, f, at, room, h, foot, rise: Math.max(h(foot + 5), h(foot + 8)), fall: Math.min(h(q.edgeM + 7), h(q.edgeM + 11)) };
   }
   /** one side's columns: each a line of [along the road's side, height, how it is painted] from the road up (or down) */
   *_side(s0, s1, sd) {
@@ -68,14 +69,14 @@ export class LedgeRock {
     for (let i = 1; i < W.length - 1; i++) {
       const w = W[i], { s, h, room } = w, H0 = wallH(i), seed = q.seed + (sd > 0 ? 50 : 0), roof = (q.roofs || []).map((r) => ({ ...r, k: held(s, r.fromM, r.toM, 16) })).find((r) => r.k > 0);
       if (H0 > 1.3) {
-        const H = Math.min(H0 * (.8 + .2 * near(wallH, i) / Math.max(.1, H0)), this._max(s)), P = [], bend = Math.min(1, (room - q.footM) / 6), R = roof && roof.k * ss(1, 1.3, H / roof.highM), N = R ? J + 9 : J; let l0 = q.footM;
+        const H = Math.min(H0 * (.8 + .2 * near(wallH, i) / Math.max(.1, H0)), this._max(s)), P = [], bend = Math.min(1, (room - w.foot) / 6), R = roof && roof.k * ss(1, 1.3, H / roof.highM), N = R ? J + 9 : J; P.push([Math.min(room, w.foot - .62), -.52, .8]); let l0 = w.foot;
         for (let j = 0; j <= N; j++) {
-          const t = j / N, y = -.7 + (H + .7) * t; while (l0 < q.footM + 15 && h(l0) < y) l0 += .7;      // (where the land itself has this height)
-          let l = q.footM + .5 + .20 * Math.max(0, y) - relief(s, y, seed) * ss(-.7, 2.5, y) * bend * .75; if (y < 5) l = Math.max(l, q.footM - .35); l = Math.max(Math.min(l, Math.max(q.footM - .2, l0 - .35)), q.footM - 1.2);
-          if (R) { const hi = roof.highM, a = ss(hi * .42, hi * .96, y), b = Math.max(0, y - hi), over = mix(q.footM + .4, -roof.outM, a) + b * .55 + .35 * relief(s, y, seed + 9) * a; l = mix(l, y > hi ? Math.min(l, over) : over, R * ss(hi * .3, hi * .5, y)); }
+          const t = j / N, y = -.32 + (H + .32) * t; while (l0 < w.foot + 15 && h(l0) < y) l0 += .7;      // (where the land itself has this height)
+          let l = w.foot + .5 + .20 * Math.max(0, y) - relief(s, y, seed) * ss(-.2, 2.8, y) * bend * .75; if (y < 5) l = Math.max(l, w.foot - .35); l = Math.max(Math.min(l, Math.max(w.foot - .2, l0 - .35)), w.foot - 1.2);
+          if (R) { const hi = roof.highM, a = ss(hi * .42, hi * .96, y), b = Math.max(0, y - hi), over = mix(w.foot + .4, -roof.outM, a) + b * .55 + .35 * relief(s, y, seed + 9) * a; l = mix(l, y > hi ? Math.min(l, over) : over, R * ss(hi * .3, hi * .5, y)); }
           P.push([Math.min(l, room), y, 1 - .35 * ss(1.4, -.2, y)]);
         }
-        const [lt, yt] = P[N]; for (const [d, k] of [[1.3, .6], [2.8, .35], [4.8, 0]]) { const l = Math.min(room, lt + d), g = h(l); P.push([l, k ? Math.max(g + .15, yt + .25 * d - .3) : g - .7, .8]); } out.wall.push({ ...w, i, P, H });
+        const [lt, yt] = P[N + 1]; for (const [d, k] of [[1.3, .6], [2.8, .35], [4.8, 0]]) { const l = Math.min(room, lt + d), g = h(l); P.push([l, k ? Math.max(g + .15, yt + .25 * d - .3) : g - .7, .8]); } out.wall.push({ ...w, i, P, H });
       } else out.wall.push(null);
       const D0 = deepH(i); if (D0 > 2.6) {
         const D = Math.min(q.deepM, D0 * 1.5) * (.6 + .4 * near(deepH, i) / D0), P = [[q.edgeM - .55, -.42, .9]], N = J - 2; let l0 = q.edgeM; for (let j = 0; j <= N; j++) { const y = -.75 - (D - .75) * (j / N) ** 1.25; while (l0 < q.edgeM + 16 && h(l0) > y) l0 += .7; let l = q.edgeM + .1 + .24 * -y + relief(s, y, seed + 20) * ss(-.6, -4, y) * .7; l = Math.max(l, l0 + .3); P.push([Math.min(room, l), y, 1 - .25 * (j / N)]); }
@@ -108,11 +109,11 @@ export class LedgeRock {
   *_grow(piece, fine) {
     const L = new Leaves(), q = this.cfg, bare = (s) => (q.bare || []).some(([a, b]) => s > a && s < b); let n = 0;
     for (const [w, sd, kind] of piece.roots) {
-      let z = (Math.imul(Math.round(w.s * 10), 2654435761) ^ (sd > 0 ? 77 : 13) ^ (kind === 'wall' ? 5 : 9)) >>> 0; const r = () => ((z = (Math.imul(z, 1664525) + 1013904223) >>> 0) / 4294967296), N = w.P.length, high = Math.abs(w.H), many = q.plants * this.step / 2 * Math.min(10, high) * (kind === 'wall' ? .62 : .40); if (bare(w.s)) continue;
+      let z = (Math.imul(Math.round(w.s * 10), 2654435761) ^ (sd > 0 ? 77 : 13) ^ (kind === 'wall' ? 5 : 9)) >>> 0; const r = () => ((z = (Math.imul(z, 1664525) + 1013904223) >>> 0) / 4294967296), N = w.P.length, high = Math.abs(w.H), many = q.plants * this.step / 2 * Math.min(10, high) * (kind === 'wall' ? .80 : .50); if (bare(w.s)) continue;
       for (let a = 0; a < Math.floor(many + r()); a++) {
         const u = (kind === 'wall' ? .9 + r() ** .9 * (N - 4.2) : .6 + r() ** 1.7 * (N - 3.5)), j = Math.floor(u), f = u - j, A = w.P[j], B = w.P[Math.min(N - 1, j + 1)], l = mix(A[0], B[0], f), y = mix(A[1], B[1], f); if (kind === 'wall' && (y < .35 || (l < 2.6 && y < 7))) { r(); r(); continue; }
         if (face2(w.s / 7, y / 6, q.seed + 6) + (r() - .5) * 1.1 < -.30) { r(); continue; } const [x, zz] = w.at(l + (kind === 'wall' ? .05 : -.05)), dir = kind === 'wall' ? -sd : sd, o = [-w.f.fz * dir, 0, w.f.fx * dir], p = [x, w.f.y + y, zz], under = B[0] < A[0] - .1 && kind === 'wall', pick = r();
-        if (under || pick < .22) vine(L, p, o, (under ? 1.2 : 2.2) * (.6 + .8 * r()), r, this.G, fine); else if (pick < .82) fern(L, p, o, .60 + .75 * r() * r(), r, this.G, fine); else broad(L, p, o, .55 + .45 * r(), r, this.G, fine);
+        if (under || pick < .22) vine(L, p, o, (under ? 1.2 : 2.2) * (.6 + .8 * r()), r, this.G, fine); else if (pick < .82) fern(L, p, o, .95 + 1.05 * r() * r(), r, this.G, fine); else broad(L, p, o, .38 + .34 * r(), r, this.G, fine);
       }
       if (++n % (fine ? 4 : 14) === 0) yield;
     }

@@ -14,3 +14,4 @@ FALLS = [      # metre, what it is
 def apply(S, api):
     S['mountainRoad']['waterfalls'] = []; S['ledgeFalls'] = [{'side': 'left', 'edgeM': 3.75, 'downM': 26, 'name': 'Cascada', **f} for f in FALLS]
     S['ledgeRock']['bare'] = [[f['atM'] - f['wideM'] * .62, f['atM'] + f['wideM'] * .62] for f in FALLS]
+    S['road']['soaked'] = [[13800, 23300, .42, 700]] + [[f['atM'] - f['wideM'] * .5, f['atM'] + f['wideM'] * .5, 1, 9] for f in FALLS]      # (black under each fall, ruts full of water in the cloud)
