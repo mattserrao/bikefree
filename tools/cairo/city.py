@@ -30,11 +30,11 @@ def apply(S, api):
                     if ROAD.distance(q) > 4.3 and not G.hit(q, 1.2): put('ca_wallv', p, fr, y=float(height(find(*p))) + .1, paint=R.choice(WALL))
                 t += 6.1
     # ---- roofs behind them
-    town = LineString([tuple(at(m)) for m in np.arange(0, b, 10)]).buffer(150); n = 0
+    town = LineString([tuple(at(m)) for m in np.arange(0, b, 10)]).buffer(82); n = 0
     for x in np.arange(6990, 8480, 21):
         for y in np.arange(800, 2520, 20):
             p = (x + R.uniform(-3, 3), y + R.uniform(-3, 3)); k = R.randrange(4); W, D = SIZE[f'ca_block{k}']; q = foot((p[0], p[1] + D / 2), (0, 1), W, D)
-            if not town.contains(Point(*p)) or ROAD.distance(q) < 9 or G.hit(q, 6) or p[0] < 7010: continue
+            if not town.contains(Point(*p)) or ROAD.distance(q) < 9 or G.hit(q, 25) or p[0] < 7010: continue
             put(f'ca_block{k}', p, (0, 1), y=ground(p) - .4, paint=R.choice(WALL)); G.add(q); n += 1
     for p in ((7560, 2080), (7760, 2330), (7930, 1960), (8000, 1700), (8330, 1720), (8330, 1500), (7700, 1330), (7960, 1250), (7480, 1240), (7330, 950), (7180, 1200), (7620, 980), (7900, 2290)): put(f'ca_minaret{R.randrange(2)}', p, (0, 1), y=ground(p) + 5)
     # ---- what hangs over the lanes and stands in them
@@ -61,10 +61,10 @@ def apply(S, api):
     for i, m in enumerate(np.arange(a + 20, e - 40, 58)): beside('nl_moored' if i % 5 != 3 else 'nl_house', m, Y.bank(m) + (4.6 if i % 5 != 3 else 8), 'along', y=None if 0 else -float(height(m)) + .02, turn=R.uniform(-5, 5))
     holes, ln = row(pts(P.QUAY + 40, e, lambda m: -15.5), 1, ['ca_h1', 'ca_h5', 'ca_h9', 'ca_h3', 'ca_h7'], WALL, SIZE, gap=7.5, seed=31, road=9)
     for m in np.arange(P.QUAY + 46, e, 23): beside('st_tree', m, -11.4, 'road')
-    for x in np.arange(6985, 7200, 23):
+    for x in np.arange(6985, 7060, 23):
         for y in np.arange(-260, 900, 22):
             p = (x + R.uniform(-3, 3), y + R.uniform(-3, 3)); k = R.randrange(4); W, D = SIZE[f'ca_block{k}']; q = foot((p[0], p[1] + D / 2), (0, 1), W, D)
-            if ROAD.distance(q) < 30 or G.hit(q, 6): continue
+            if ROAD.distance(q) < 30 or G.hit(q, 25): continue
             put(f'ca_block{k}', p, (0, 1), y=ground(p) - .4, paint=R.choice(WALL)); G.add(q); n += 1
     print('  blocks', n)
     # ---- the bridge: pylons with their lions, lamps
