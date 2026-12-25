@@ -1,0 +1,25 @@
+#!/usr/bin/env python3
+"""[hetch hetchy treatment, 24 Dec 2026] What grows where, painted by the land itself: bare slabs where it is steep or the noise says so, trees in the hollows and on the benches between, each chapter of the lap with a share of its own. No map data goes in: the route had none.
+  python3 tools/hetchhetchy/cover.py      (after ground.py) → routes/scenes/hetchhetchy-places.bin.gz"""
+import gzip, json, os, struct, sys
+import numpy as np
+from scipy import ndimage
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from citylib.grid_edit import Grid
+from hetchhetchy import way as W
+from hetchhetchy.ground import GRID, raster, noise, S
+OUT = os.path.join(W.ROOT, 'routes/scenes/hetchhetchy-places.bin.gz'); OAK, FIR, MIXED, GRASS, SCRUB, ROCK, SCREE, WATER = 1, 2, 3, 4, 6, 7, 8, 11
+# from, to, how much of the bench is wood (0–1), how much bare slab, what the wood is
+CHAPTERS = [(0, 2600, .20, .62, OAK), (2600, 3950, .06, .55, OAK), (3950, 6100, .10, .50, OAK), (6100, 9600, .34, .10, MIXED), (9600, 13550, .60, .16, FIR), (13550, 17250, .34, .20, FIR), (17250, 23500, .86, .10, FIR), (23500, 28970, .16, .58, MIXED)]
+
+if __name__ == '__main__':
+    G = Grid(GRID); Z, la, lo = raster(G); C = 20; mlat, mlon = 110540., 111320 * np.cos(np.radians(W.LA0)); n, w, s, e = la[0], lo[0], la[-1], lo[-1]; ny, nx = int((n - s) * mlat / C), int((e - w) * mlon / C); J, I = np.mgrid[0:ny, 0:nx]; LA, LO = n - (J + .5) * C / mlat, w + (I + .5) * C / mlon
+    h = ndimage.map_coordinates(ndimage.gaussian_filter(Z, 1.), [(n - LA) / (la[0] - la[1]), (LO - w) / (lo[1] - lo[0])], order=1, mode='nearest'); gy, gx = np.gradient(h, C); sl = np.hypot(gx, gy); hollow = np.clip((ndimage.uniform_filter(h, 9) - h) / 9, -1, 1); shade = np.clip(gy / .5, -1, 1)
+    r, m, side, _ = (np.asarray(q).reshape(LA.shape) for q in W.near(LA, LO)); X, Y = W.xy(LA, LO); rnd = np.random.default_rng(3); g = lambda k: (lambda q: q / q.std())(ndimage.gaussian_filter(rnd.normal(size=h.shape), k)); a, b = .5 + .28 * g(2.2) + .16 * g(6), .5 + .30 * g(3.0) + .12 * g(1.2)
+    wood, bare, kind = np.full(h.shape, .50), np.full(h.shape, .34), np.full(h.shape, FIR)
+    for i, (m0, m1, w0, b0, k0) in enumerate(CHAPTERS): on = (m + 160 * noise(X, Y, 170, i) >= m0) & (m + 160 * noise(X, Y, 170, i) < m1) & (r < 900) | (m >= m0) & (m < m1) & (r < 60); wood[on], bare[on], kind[on] = w0, b0, k0
+    out = np.where(b < bare + .25 * S(.25, .6, sl), ROCK, GRASS); out = np.where((out == GRASS) & (a > .72), SCRUB, out); out = np.where((a + .22 * hollow + .10 * shade > 1.02 - wood) & (sl < .85), kind, out); out = np.where((a + .15 * hollow > 1.30 - wood) & (sl < 1.1), kind, out)
+    out = np.where(sl > .95, ROCK, out); out = np.where((sl > .72) & (b > .35), ROCK, out); out = np.where((h > 1900) & (a < .75), ROCK, out); out = np.where(h < 1153.4, WATER, out)
+    H = {'format': 'bikefree-places-1', 'attribution': 'Land cover painted from the shape of the land', 'provenance': {'tool': 'tools/hetchhetchy/cover.py', 'sources': ['routes/scenes/hetchhetchy-terrain.grid.bin.gz'], 'edits': []}, 'kinds': ['house', 'farm', 'barn', 'shed', 'church', 'chapel', 'apartments', 'hotel', 'commercial', 'public', 'garage', 'industrial', 'chalet', 'ruin'], 'roofs': ['gabled', 'hipped', 'flat', 'pyramidal', 'skillion'],
+         'landcoverClasses': ['unknown', 'broadleaf', 'conifer', 'mixed', 'meadow', 'farmland', 'scrub', 'rock', 'scree', 'glacier', 'built', 'water', 'orchard', 'pasture'], 'landcover': {'north': n, 'south': n - ny * C / mlat, 'west': w, 'east': w + nx * C / mlon, 'cellM': C, 'nx': nx, 'ny': ny, 'mlat': mlat, 'mlon': float(mlon)}, 'buildings': [], 'lifts': [], 'power': [], 'dams': [], 'streets': []}
+    from far_cover import write; write(OUT, b'BFTG', H, out.astype(np.uint8).tobytes(), 'tools/hetchhetchy/cover.py'); near = r < 400; print(nx, ny, os.path.getsize(OUT) // 1024, 'KB', {k: round(float((out[near] == v).mean()), 2) for k, v in dict(oak=1, fir=2, mixed=3, grass=4, scrub=6, rock=7, water=11).items()})

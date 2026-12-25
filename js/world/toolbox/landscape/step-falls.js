@@ -4,7 +4,7 @@
 //     "line": [[along, height above the sea, half the water's width, the rock's reach to the left, to the right (as the water runs), how far its rim curves forward], …] from the top down: two places nearly above each other are a leap,
 //     "bedM": 2.6, "jointM": 6, "deepM": 1.6, "color", "color2": the rock's greys, "pool": the still water's colour, "deepWater": 0–1,
 //     "spray": [{ "along", "y", "across": 0, "wide", "n", "size", "rise", "rate", "drift": [m along, m across] }],
-//     "foam": 0–1, how white it lies in its pools, 1; "bow": { "sun": [height, compass way], "along", "y", "across", "size": metres, "from": [lat, lon], "nearM": seen from within so many metres of that place, 150; "eyeY": and about this high; "strength": 1 } }]
+//     "foam": 0–1, how white it lies in its pools, 1; "flood": 0–1, spring flood: the water denser and whiter, for all the falls of a scene (the first one's counts) [hetch hetchy treatment]; "bow": { "sun": [height, compass way], "along", "y", "across", "size": metres, "from": [lat, lon], "nearM": seen from within so many metres of that place, 150; "eyeY": and about this high; "strength": 1 } }]
 //   const F = new StepFalls(parent, list, { heightAt, toLocal, uTime, low, gain: how much brighter the rock is painted (a renderer without a stone skin of its own) })      F.group · F.tick(dt, camera) · F.dispose()
 // The ground under it is lowered beforehand (citylib/grid_edit.py; tools/trollstigen/ground.py for one): the rock stands over it, and its rim goes down into the hillside. Two draws, three with spray, one more with a bow.
 import * as THREE from '../../../../vendor/three.js';
@@ -60,7 +60,7 @@ export class StepFalls {
     }
     const geo = (o, idx) => { const g = new THREE.BufferGeometry(); for (const [k, [v, n]] of Object.entries(o)) g.setAttribute(k, new THREE.Float32BufferAttribute(v, n)); g.setIndex(idx); g.computeBoundingSphere(); return g; };
     // the water: threads that run down with it, torn at the edges; still and dark where it stands
-    const water = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .30, metalness: 0, transparent: true, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true }); water.customProgramCacheKey = () => 'step-falls-water';
+    const water = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .30, metalness: 0, transparent: true, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true }); const flood = Math.max(0, Math.min(1, list?.[0]?.flood || 0)); water.customProgramCacheKey = () => `step-falls-water${flood || ''}`;
     water.onBeforeCompile = (s) => {
       s.uniforms.uFallT = uTime; s.vertexShader = s.vertexShader.replace(anchor('#include <common>'), '#include <common>\nattribute vec4 aFall; varying vec4 vFall;').replace(anchor('#include <begin_vertex>'), '#include <begin_vertex>\nvFall = aFall;');
       s.fragmentShader = s.fragmentShader.replace(anchor('#include <common>'), `#include <common>\nvarying vec4 vFall; uniform float uFallT;\n${HASH_GLSL}`).replace(anchor('#include <color_fragment>'), `#include <color_fragment>
@@ -68,7 +68,7 @@ export class StepFalls {
           float v = vFall.y - uFallT * mix(2.2, 13., st), a = vn2(vec2((u + sway) * .55 + sheet * 11., v / 9.)), b = vn2(vec2((u + sway) * 1.9, v / 4.2)), c = vn2(vec2(u * 5.2, v / 1.7)), thread = smoothstep(.30, .68, a * .5 + b * .33 + c * .17);
           float torn = smoothstep(0., mix(.16, .34, sheet), edge + (a - .5) * .22 + (b - .5) * .12), fall = torn * mix(mix(.62, 1., thread), smoothstep(.36, .62, a * .55 + b * .45) * .85, sheet); fall = mix(fall, torn * .82, far * .6);
           float foam = clamp(dot(diffuseColor.rgb, vec3(.333)) * 1.15, 0., 1.), lace = smoothstep(.72 - foam * .62, .92 - foam * .5, vn2(vec2(u * .8, v * .7)) * .6 + vn2(vec2(u * 2.3, v * 1.9)) * .4), pool = smoothstep(0., .10, edge) * mix(.94, lace * .8, sheet);
-          vec3 run = mix(vec3(.42, .52, .55), vec3(.95, .98, 1.), thread), still = mix(diffuseColor.rgb, vec3(.86, .92, .94), lace * foam); diffuseColor.rgb = mix(still, run, st); diffuseColor.a = mix(pool, fall, st); if (diffuseColor.a < .02) discard; }`)
+          vec3 run = mix(vec3(.42, .52, .55), vec3(.95, .98, 1.), thread), still = mix(diffuseColor.rgb, vec3(.86, .92, .94), lace * foam); ${flood ? `run = mix(run, vec3(1.22, 1.26, 1.30) * (.74 + .30 * thread), ${flood.toFixed(2)}); fall = mix(fall, torn * (.80 + .20 * thread) * (1. - .45 * sheet), ${flood.toFixed(2)}); ` : ''}diffuseColor.rgb = mix(still, run, st); diffuseColor.a = mix(pool, fall, st); if (diffuseColor.a < .02) discard; }`)
         .replace(anchor('#include <roughnessmap_fragment>'), '#include <roughnessmap_fragment>\nroughnessFactor = mix(.46, .8, smoothstep(.1, .5, vFall.z));');
     };
     const w = new THREE.Mesh(geo({ position: [P, 3], normal: [N, 3], color: [C, 3], aFall: [W, 4] }, I), water); w.name = 'Step falls water'; w.renderOrder = 8; w.receiveShadow = true; w.userData.engS = 1; w.userData.bake = false; this.group.add(w); this.mats.push(water);

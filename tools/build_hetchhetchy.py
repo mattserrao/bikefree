@@ -31,6 +31,7 @@ from citylib import dem  # noqa: E402
 KEY = 'hetchhetchy'
 DAM_S = (37.94608, -119.78857)      # the road's end at the dam's south abutment (BRouter's last point)
 DAM_N = (37.94772, -119.78792)      # the trail's start at the north abutment
+START_I = 37                        # points of 10 m from there to the lap's first metre, at the dam's south end
 LAP_AT = (37.94212, -119.78600)     # where the lap starts and ends: the road's swing out over the south shore
 CREST_M = 1162.0                    # O'Shaughnessy Dam's crest (3,812 ft)
 SWITCH_M = 4000                     # off the real trail onto the shore path: just past Wapama Falls
@@ -249,6 +250,7 @@ def main():
     print(f'{KEY}: {total / 1000:.1f} km loop, climb {asc:.0f} m, ele {min(prof):.0f}–{max(prof):.0f} m; dam crest at {crest[0] * 10 / 1000:.2f}–{crest[-1] * 10 / 1000:.2f} km;'
           f' trail to {(len(road) + len(keep)) * 10 / 1000:.1f} km (approx.)')
     park = {'name': 'Hetch Hetchy · Round the Reservoir', 'park': "Hetch Hetchy, Yosemite National Park"}
+    pts, prof = [(list(q[:-1])[START_I:] + list(q[:START_I]) + [q[START_I]]) for q in (pts, prof)]   # [hetch hetchy treatment, 24 Dec 2026] the lap begins just before the dam, its START · FINISH line stands on it (the scene's raceDay.finishM)
     bpr.write_gpx(KEY, park, pts, prof, False)
     marks = {'start': pts[0], 'dam (south)': DAM_S, 'dam (north)': DAM_N, 'Tueeulala Falls': (37.9618, -119.7706),
              'Wapama Falls': (37.9663, -119.7655), 'head of the reservoir': (37.9170, -119.6631)}

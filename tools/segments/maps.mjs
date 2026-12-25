@@ -203,7 +203,7 @@ export const MAPS = {
 
   hetchhetchy: {
     kind: 'scene', name: 'Hetch Hetchy', banner: US,
-    climbs: [{ name: 'Tunnel Ramp', sub: "from O'Shaughnessy Dam", fromM: 1200, toM: 2050, slackM: 250, minGain: 30 }],
+    climbs: [{ name: 'Tunnel Ramp', sub: "from O'Shaughnessy Dam", fromM: 830, toM: 1680, slackM: 250, minGain: 30 }],
     sprints: [],
     achievements(ctx) {
       const A = [], { sets } = ctx, sc = ctx.scene;
