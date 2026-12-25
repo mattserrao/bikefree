@@ -77,6 +77,7 @@ def nile(y):
 def shore(y): return 4232 + 14 * np.sin(y / 420.0) + 7 * np.sin(y / 150.0 + 2)      # where the fields end
 
 
+F0 = BR1; CANALS = [(F0 + 330, F0 + 900, 12.5, 6.0), (F0 + 1040, F0 + 1800, -13.0, 6.5), (F0 + 2090, F0 + 2520, 13.0, 6.0)]      # from, to, middle (metres right of the road), width of water
 def near(X, Y):
     """each cell's distance from the road and the metre it is nearest to"""
     from scipy.spatial import cKDTree
@@ -87,20 +88,23 @@ def land(x0, x1, y0, y1, cell):
     xs, ys = np.arange(x0, x1 + .1, cell), np.arange(y1, y0 - .1, -cell); X, Y = np.meshgrid(xs, ys); D, M = near(X, Y); Z = height(M) + UP; N = lambda seed, *z: noise(X.shape, cell, seed, x0, y1, z)
     # the valley: level, the river cut into it
     c, w = nile(Y); H = 21 + .5 * N(3, (420, 1)); b = np.where((X > c) & (Y > -330) & (Y < 1500), 1, 0); a_, z_ = np.where(b, -3, -26), np.where(b, 4, 14); q = np.abs(X - c) - w; H = np.where(q < 40, np.minimum(H, UP - 5.5 + 10.5 * (lambda t: t * t * (3 - 2 * t))(np.clip((q - a_) / (z_ - a_), 0, 1))), H)
-    H += np.where(X > 6900, 1, 0) * (6 * ss(7000, 7700, X) + 9 * ss(7700, 8250, X)); q = np.hypot(X - CITADEL[0], (Y - CITADEL[1]) * 1.1); H = np.maximum(H, H + (CITADEL[4] + UP - 36) * (1 - ss(120, 330, q))); H += 90 * ss(9300, 10600, X) * (.7 + .3 * N(5, (500, 1)))
+    H += np.where(X > 6900, 1, 0) * (6 * ss(7000, 7700, X) + 9 * ss(7700, 8250, X)); hill = np.hypot(X - CITADEL[0], (Y - CITADEL[1]) * 1.1); H = np.maximum(H, H + (CITADEL[4] + UP - 36) * (1 - ss(120, 330, hill))); H += 90 * ss(9300, 10600, X) * (.7 + .3 * N(5, (500, 1)))
     # (north of the road the sand lies low, so that the pyramids show over it)
     # the desert: a scarp out of the fields, dunes in long crests with a steep lee, higher away from the road
     e = shore(Y) - X; des = ss(-8, 75, e); base = 21 + des * (24 + 14 * ss(200, 2200, e)); u = (X * .80 + Y * .60) + 150 * N(11, (620, 1)); saw = (u / 430.0) % 1; crest = np.where(saw < .72, ss(0, .72, saw), 1 - ss(.72, 1, saw)); u2 = (X * .62 - Y * .78) + 90 * N(12, (380, 1)); s2 = (u2 / 210.0) % 1; c2 = np.where(s2 < .7, ss(0, .7, s2), 1 - ss(.7, 1, s2))
     high = .35 + .65 * ss(-.5, .7, N(13, (900, 1))); open_ = .16 + .84 * ss(-1750, -2650, Y); dunes = des * ss(60, 420, e) * open_ * (46 * crest * high + 13 * c2 * (.4 + .6 * crest)); H = np.where(e > -60, base + dunes, H)
     # quiet sand round the sights
-    for (px, py, half, *_), foot, r in ((STEP, STEP[4], 400), ((0, 60, 480), 45, 700), (SPHINX, SPHINX[4], 240), ((0, -1700, 60), 57, 330), ((0, -2450, 80), 62, 300)): k = 1 - ss(r, r * 1.75, np.hypot(X - px, Y - py)); H = H * (1 - k) + k * (foot + (UP if foot in (STEP[4], SPHINX[4], 45) else 0) + .12 * (H - base) * (H < 160))
+    for (px, py, half, *_), foot, r in ((STEP, STEP[4], 400), ((0, 60, 480), 45, 700), (SPHINX, SPHINX[4], 240), ((0, -1700, 60), 57, 330), ((0, -2450, 80), 62, 300)): k = 1 - ss(r, r * 1.75, np.hypot(X - px, Y - py)); H = H * (1 - k) + k * (foot + (UP if foot in (STEP[4], SPHINX[4], 45) else 0) + (0 if foot == 45 else .12) * (H - base) * (H < 160))
     # the table mountain and the canyon through it
     my = Y + 90 * N(21, (520, 1)); mx = X + 120 * N(22, (430, 1)); inside = np.minimum.reduce([mx + 1500, 1230 - mx, my + 5560, -3560 - my]); T = 172 + 62 * ss(0, 700, inside) + 16 * N(23, (300, 1), (90, .3)); step = 58 + (T - 58) * (.22 * ss(-190, 10, inside) + .42 * ss(10, 46, inside) + .36 * ss(110, 150, inside)); H = np.where(inside > -190, np.maximum(H, step), H)
     # the road's own bed
     can = (M > MOUTH - 60) & (M < PASS + 140); f = np.interp(M - MOUTH, *np.array(WIDE).T); up = lambda a, b: 1 - (1 - np.clip((D - a) / (b - a), 0, 1)) ** 2.2; wall = Z + .8 * ss(f - 3, f, D) + 46 * up(f, f + 15) + 30 * ss(f + 24, f + 40, D) + .25 * np.maximum(0, D - f - 40)
     H = np.where(can, np.minimum(np.maximum(H, Z + 26 * up(f, f + 13) * ss(MOUTH - 60, MOUTH + 90, M) * (1 - ss(PASS - 30, PASS + 120, M))), wall), H)
     flat = np.where(X > 4500, 60, np.where(des > .5, 13, 20)); blend = ss(flat * .55, flat * .55 + np.where(des > .5, 95, 45), D); side = np.clip((H - Z) * blend, -np.maximum(0, D - 7) * .42, np.maximum(0, D - 7) * .62); water = (q < np.where(b, 4, 14)) & (D > 5)
-    return xs, ys, np.where(can | water, H, Z + side) - UP
+    O = np.where(can | water, H, Z + side)
+    for a, b, l, w_ in CANALS:      # the fields' canals, cut on one side of the road
+        k = np.clip((M / 2).round().astype(int), 0, len(L) - 1); u = np.gradient(L, axis=0)[k]; lat = (X - L[k, 0]) * u[..., 1] - (Y - L[k, 1]) * u[..., 0]; lat = lat / (np.hypot(u[..., 0], u[..., 1]) + 1e-9); O = np.where((M > a) & (M < b) & (np.abs(lat - l) < w_ / 2 + 2.6), np.minimum(O, Z - 2.6), O)
+    return xs, ys, O - UP
 
 
 def write():

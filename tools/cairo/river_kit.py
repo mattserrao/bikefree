@@ -43,6 +43,15 @@ def pylon(far):      # the bridge's end: a tapering tower of pale stone, a bronz
     m.lathe(0, 11.2, 0, [(.7, 0), (.95, .4), (.8, 1.9), (.1, 2.5)], 7 if far else 14, '#ffd48a', .95); m.box(0, -6, -5.2, 3.2, 8.2, 7.2, tint(C, .95)); m.box(0, 2.2, -5.2, 3.5, .3, 7.5, C); q = V(1); statues.lion(q, 420 if far else 1700, .09 if far else .06, 1.15); i = len(m.V); m.V += [v + np.array((0, 2.5, -5.0)) for v in q.V]; m.N += q.N; m.C += q.C; m.K += q.K; m.I += [i + j for j in q.I]; return m
 
 
+@thing('nl_rail', K, reach=260)
+def ironrail(far):      # 4.35 m of the bridge's railing: iron staves and gold rings
+    m = V(311); G = '#2f4a44'; [m.box(0, y, 0, 4.35, .1, w * 2, G) for y, w in ((1.0, .07), (.12, .05))]
+    if far: [m.box(-2.17 + .725 * (i + .5), .2, 0, .06, .82, .03, G) for i in range(6)]; return m
+    [m.box(-2.175 + 4.35 * (i + .5) / 12, .2, 0, .035, .82, .035, G) for i in range(12)]; [m.ring(-2.175 + 4.35 * (i + .5) / 4, .60, 0, .24, .022, 10, '#c9983a', axis=(0, 0, 1), sides=3) for i in range(4)]; return m
+@thing('nl_bal', K, reach=170)
+def balusters(far): m = V(312); [m.lathe(-2 + 4 * (i + .5) / 7, .18, 0, [(.07, 0), (.12, .2), (.06, .42), (.09, .68)], 4 if far else 7, tint('#e9dab8', .95)) for i in range(7)]; return m
+
+
 # ---------------------------------------------------------------- the villages
 def mud(m, x, z, w, d, h, far, col=MUD, y=0):
     lo, hi = tint(col, .80), tint(col, 1.06); X, Z = w / 2, d / 2; t = .10 * h / 3
@@ -94,7 +103,7 @@ def donkeycart(far):      # a cart of green clover (the donkey is one of the gam
 for k in range(2):
     @thing(f'gr_cane{k}', K, reach=520)
     def cane(far, k=k):      # a block of sugar cane, five metres of it, three high
-        m = V(340 + k); R = m.R; n = 16 if far else 46
+        m = V(340 + k); R = m.R; n = 14 if far else 34
         for i in range(n):
             x, z = R.uniform(-2.5, 2.5), R.uniform(-1.1, 1.1); h = R.uniform(2.5, 3.5); m.rod((x, -.2, z), (x + R.uniform(-.2, .2), h, z + R.uniform(-.2, .2)), .035, .025, 3, tint('#8a9a4a', R.uniform(.8, 1.2)))
             for j in range(2 if far else 4): a = R.uniform(0, 6.28); L = R.uniform(.8, 1.3); y = h * R.uniform(.55, 1); d = np.array((math.cos(a), 0, math.sin(a))); p = np.array((x, y, z)); s = np.array((-d[2], 0, d[0])) * .05; m.quad(p - s, p + s, p + d * L * .6 + s + (0, .45, 0), p + d * L * .6 - s + (0, .45, 0), tint('#6f9a3a', R.uniform(.8, 1.25)), both=True); m.quad(p + d * L * .6 - s + (0, .45, 0), p + d * L * .6 + s + (0, .45, 0), p + d * L + (0, .15, 0), p + d * L * .99 + (0, .16, 0), tint('#7fa844', R.uniform(.8, 1.25)), both=True)

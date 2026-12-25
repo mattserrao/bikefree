@@ -37,6 +37,11 @@ def apply(S, api):
     for (px, py, half, h, ft), dx in ((P.PYR['Khufu'], 0), (P.PYR['Khafre'], 0), (P.PYR['Menkaure'], 0)): put('gz_temple', (px + dx, py - half - 34), (0, -1), y=ft - .4, scale=1.0 if half > 100 else .8)
     put('gz_boat', (-118, -330), (.3, -1), y=ground((-118, -330)) + 1.2, scale=1.2); put('gz_boat', (150, -300), (-.4, -1), y=ground((150, -300)) + 1.2)
     beside('ca_arch1', P.END - 58, .01, 'back', y=0)
+    h = H(P.END)
+    for cx in (0, 355, -335):      # fires along the ways to the pyramids, camps, camels, a few who walked out there
+        for yy in np.arange(-470, -40, 34): [put('ds_torch', (cx + sd * 9, yy), (0, -1), y=h, scale=1.5) for sd in (-1, 1)]
+    for i, (px, py) in enumerate(((-120, -430), (-190, -380), (120, -440), (200, -390), (-240, -440), (270, -450), (-90, -250), (100, -230), (240, -250), (-220, -240))): put('ds_tent' if i % 3 else 'ca_lamp', (px, py), (R.uniform(-.4, .4), -1), y=h, scale=1.5); put('ds_fire', (px + 7, py - 11), (0, -1), y=h, scale=1.3)
+    for i, xx in enumerate(range(-150, 160, 30)): abs(xx) > 20 and put('av_ram', (xx, -150), (0, -1), y=h, scale=1.6)
     # ---- the last square: lamps, palms, a fair of stalls behind the crowd
     for i, q in enumerate(np.arange(P.SPHINXM - 60, P.END + 30, 17)): [beside('ca_lamp', q, sd * 12.6, 'road') for sd in (-1, 1)]
     for i, q in enumerate(np.arange(P.SPHINXM + 40, P.END + 20, 12.5)): [beside(['st_lamps', 'st_tea', 'st_spice', 'st_fruit', 'st_cloth', 'st_tea', 'st_copper', 'st_bread'][(i + 3 * (sd > 0)) % 8], q, sd * 16.5, 'road') for sd in (-1, 1) if sd < 0 or q > P.SPHINXM + 120]

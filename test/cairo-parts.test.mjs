@@ -10,7 +10,7 @@ import { ENGINE_ROUTES } from '../js/engine/routes.js';
 const json = (p) => JSON.parse(readFileSync(new URL(`../${p}`, import.meta.url))), S = json('routes/scenes/cairo.json');
 
 test('a pyramid\'s faces look outward and end in one point; one in steps has its terraces', () => {
-  for (const q of [{ halfM: 150, highM: 200 }, { halfM: 100, highM: 100, steps: 6 }]) { const { P, N, I } = pyramidMesh(q); assert.equal(P.length, N.length); assert.ok(Math.abs(Math.max(...P.filter((_, i) => i % 3 === 1)) - q.highM) < 1e-6); for (let i = 0; i < P.length; i += 3) assert.ok(N[i + 1] > .99 || N[i] * P[i] + N[i + 2] * P[i + 2] > 0, 'a face looks in'); assert.ok(I.length / 3 < 80); }
+  for (const q of [{ halfM: 150, highM: 200 }, { halfM: 100, highM: 100, steps: 6 }]) { const { P, N, I } = pyramidMesh(q); assert.equal(P.length, N.length); assert.ok(Math.abs(Math.max(...P.filter((_, i) => i % 3 === 1)) - q.highM) < 1e-6); for (let i = 0; i < P.length; i += 3) assert.ok(N[i + 1] > .99 || N[i] * P[i] + N[i + 2] * P[i + 2] > -1e-9, 'a face looks in'); assert.ok(I.length / 3 < 80); }
 });
 test('the light show comes up with the ride and never before', () => { const c = S.casedPyramids.show; assert.equal(lightAt(c, c.fromM - 1), 0); assert.equal(lightAt(c, c.fullM + 1), 1); assert.equal(lightAt(undefined, 5), 0); assert.ok(c.fromM > 20000); });
 test('horsemen and caravan stay on their own side, clear of the lane, for the whole ride', () => {

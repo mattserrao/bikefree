@@ -25,8 +25,7 @@ def _bank():      # metres right of the road to the river's edge
     o = np.minimum(np.array(o), 13.0); return np.convolve(np.pad(o, 8, mode='edge'), np.ones(17) / 17, 'valid')
 _bk = _bank()
 def bank(m): return float(np.interp(m, _sm, _bk))
-F0 = P.BR1
-CANALS = [(F0 + 330, F0 + 900, 13.5, 6.0), (F0 + 1040, F0 + 1800, -14.0, 6.5), (F0 + 2090, F0 + 2520, 14.0, 6.0)]      # from, to, middle (right of the road), width of water
+CANALS = P.CANALS
 V1, V2 = (find(4700, -1620) - 130, find(4700, -1620) + 260), (find(4880, -2380) + 20, find(4880, -2380) + 430)      # the two villages
 def apron(m):
     if m < P.TEMPLE0 - 8: return 9 + 9 * np.clip((m - P.TEMPLE0 + 40) / 32, 0, 1)

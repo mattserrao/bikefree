@@ -45,7 +45,7 @@ def rail(kind, a, b, lat, y=0.0, h=1.0, col='#e6d6b4', step=4.0, post=8.0):
 
 def city():
     for a, b, l, r in Y.floors():
-        band('fl', a, b, -3.62, lambda m, l=l: -Y.wide(m, -1), '#c9b190', .10, 4, 1.0, .5, seed=2, edge='#e6d8ba'); band('fl', a, b, 3.62, lambda m: Y.wide(m, 1), '#c9b190', .10, 4, 1.0, .5, seed=3, edge='#e6d8ba')
+        band('fl', a, b, -3.62, lambda m, l=l: -Y.wide(m, -1), '#c9b190', .10, 4, 1.4, .5, seed=2, edge='#e6d8ba'); band('fl', a, b, 3.62, lambda m: Y.wide(m, 1), '#c9b190', .10, 4, 1.4, .5, seed=3, edge='#e6d8ba')
 def river():
     a, b = P.QUAY - 18, P.BR0 - 6; edge = lambda m: Y.bank(m); band('rv', a, b, 3.62, lambda m: edge(m) - .1, '#d2bd98', .12, 4, 1.3, .5, seed=4, edge='#e6d8ba'); band('rv', a, b, -3.62, -9.5, '#cdb692', .12, 4, 1.3, .5, seed=5, edge='#e6d8ba')
     for m in np.arange(a, b, 4.0):      # the wall down into the water
@@ -55,7 +55,6 @@ def rail_at(kind, m, e, f):
     C = cell(kind, m); u = off(e, f(e)) - off(m, f(m)); L = np.hypot(*u); u = u / L; r = np.array((u[1], -u[0])); h0, h1 = float(height(m)) + .12, float(height(e)) + .12; p0, p1 = off(m, f(m) - .25), off(e, f(e) - .25); T = lambda k, d, z: C.P((p0 if k == 0 else p1) + r * d, (h0 if k == 0 else h1) + z); col = '#e9dab8'
     for z0, z1, w in ((.86, 1.02, .19), (0, .18, .16)): [C.q((s * r[0], 0, -s * r[1]), T(0, s * w, z0), T(1, s * w, z0), T(1, s * w, z1), T(0, s * w, z1), col) for s in (-1, 1)]; C.q(UPW, T(0, -w, z1), T(1, -w, z1), T(1, w, z1), T(0, w, z1), tint(col, 1.06))
     [C.q((s * r[0], 0, -s * r[1]), T(0, s * .02, .18), T(1, s * .02, .18), T(1, s * .02, .86), T(0, s * .02, .86), tint(col, .66), near=False) for s in (-1, 1)]
-    for i in range(7): q = p0 + (p1 - p0) * (i + .5) / 7; x, y, z = C.P(q, h0 + .18); C.m[False].lathe(x, y, z, [(.07, 0), (.12, .2), (.06, .42), (.09, .68)], 6, tint(col, .95))
     x, y, z = C.P(p0, h0 - .1); [q.box(x, y, z, .5, 1.36, .5, tint(col, 1.05), yaw=math.atan2(u[1], u[0])) for q in C.m.values()]
 
 
@@ -77,21 +76,27 @@ def bridge():
     for sd in (-1, 1):
         for m in np.arange(a, b - .1, 4.35):
             e = min(b, m + 4.35); C = cell('br', m); u = way(m); r = np.array((u[1], -u[0])); T = lambda q, d, z: C.P(off(q, sd * (W - .16) + d), float(height(q)) + .13 + z); yaw = math.atan2(u[1], u[0])
-            for z, w in ((1.0, .07), (.12, .05)): [C.q((s * r[0], 0, -s * r[1]), T(m, s * w, z), T(e, s * w, z), T(e, s * w, z + .1), T(m, s * w, z + .1), G) for s in (-1, 1)]; C.q(UPW, T(m, -w, z + .1), T(e, -w, z + .1), T(e, w, z + .1), T(m, w, z + .1), tint(G, 1.3))
-            for i in range(12): q = m + (e - m) * (i + .5) / 12; p = T(q, 0, .2); C.m[False].box(*p, .035, .82, .035, G, yaw=yaw)
-            for i in range(4): q = m + (e - m) * (i + .5) / 4; p = T(q, 0, .60); k = C.m[False]; k.ring(*p, .24, .022, 10, '#c9983a', axis=(r[0], 0, -r[1]), sides=3)
+            C.q((-sd * r[0], 0, sd * r[1]), T(m, 0, 1.0), T(e, 0, 1.0), T(e, 0, 1.1), T(m, 0, 1.1), G, near=False)      # (the iron itself is nl_rail, stood along it by country.py)
             p = T(m, 0, -.05); [q.box(*p, .34, 1.32, .34, tint(S, 1.08), yaw=yaw) for q in C.m.values()]
 def canals():
     """still water in straight cuts beside the road, mud banks, a stone sluice at each end"""
     for a, b, l, w in Y.CANALS:
-        lo = lambda m: float(height(m)) - 1.15
+        lo = lambda m: float(height(m)) - 1.15; rr = np.random.default_rng(int(a))
         for m in np.arange(a, b, 8.0):
-            e = min(b, m + 8); C = cell('cl', m); Q = lambda l0, l1, z0, z1, c, g=0: C.q(UPW, C.P(off(m, l0), lo(m) + z0), C.P(off(e, l0), lo(e) + z0), C.P(off(e, l1), lo(e) + z1), C.P(off(m, l1), lo(m) + z1), c, 0, g); Q(l - w / 2, l + w / 2, 0, 0, '#46707a', .95); Q(l - w / 2 - 1.7, l - w / 2, 1.0, -.06, '#6a5a3a'); Q(l + w / 2, l + w / 2 + 1.7, -.06, 1.0, '#6a5a3a'); Q(l - w / 2 - 2.3, l - w / 2 - 1.7, .98, 1.0, '#5f7a36'); Q(l + w / 2 + 1.7, l + w / 2 + 2.3, 1.0, .98, '#5f7a36')
+            e = min(b, m + 8); C = cell('cl', m); Q = lambda l0, l1, z0, z1, c, g=0: C.q(UPW, C.P(off(m, l0), lo(m) + z0), C.P(off(e, l0), lo(e) + z0), C.P(off(e, l1), lo(e) + z1), C.P(off(m, l1), lo(m) + z1), c, 0, g); Q(l - w / 2, l + w / 2, 0, 0, '#2f5a62', .95); Q(l - w / 2 - 1.7, l - w / 2, 1.0, -.06, tint('#7a6238', .9 + .2 * rr.random())); Q(l + w / 2, l + w / 2 + 1.7, -.06, 1.0, tint('#7a6238', .9 + .2 * rr.random())); Q(l - w / 2 - 2.3, l - w / 2 - 1.7, .98, 1.0, '#5f7a36'); Q(l + w / 2 + 1.7, l + w / 2 + 2.3, 1.0, .98, '#5f7a36')
 def giza():
     a, b = P.TEMPLE0 - 40, P.END + 2; f = lambda m: Y.apron(m)
     for sd in (-1, 1): band('av', a, b, sd * 3.62, lambda m, sd=sd: sd * f(m), '#cfb68c', .06, 5, 1.7, .5, seed=8, tone=.09, edge='#e2cfa6')
-    band('av', P.END + 2, P.END + 74, -24.5, 24.5, '#cfb68c', .06, 4, 1.7, seed=9, tone=.09); band('av', P.END + 74, P.END + 76, -25.2, 25.2, '#ead8b2', .14, 2, seed=10)      # the square goes on past the finish
+    band('av', P.END + 2, P.END + 74, -24.5, 24.5, '#cfb68c', .06, 4, 1.7, seed=9, tone=.09); R = np.random.default_rng(12); C = cell('ct', 0); C.o[:] = (0, -300); PIECES['ct0'] = (0, -300)      # and beyond it the great court at the pyramids' feet, softly lit from its own lamps: a paved way to each
+    def slab(x0, x1, y0, y1, h, col, glow): C.q(UPW, C.P((x0, y0), h), C.P((x1, y0), h), C.P((x1, y1), h), C.P((x0, y1), h), col, glow)
+    y0 = float(at(P.END + 74)[1]); h = float(height(P.END)) + .05
+    for x in np.arange(-440, 520, 20):
+        for y in np.arange(y0 - 90, -20, 20):
+            if y < y0 and abs(x + 10) < 40: continue
+            d = min(abs(x + 10), abs(x + 10 - 355), abs(x + 10 + 335)); slab(x, x + 19.7, y, y + 19.7, h - .02, tint('#c9ae82', R.uniform(.88, 1.08)), .13 + .16 * math.exp(-d / 26) + .10 * math.exp(-(-20 - y) / 60))
+    for cx in (0, 355, -335):
+        for y in np.arange(y0, -24, 8): slab(cx - 7, cx + 7, y, y + 7.8, h + .03, tint('#ead6ac', R.uniform(.94, 1.05)), .34)
 def build():
     PIECES.clear(); pieces.clear(); city(); river(); bridge(); canals(); giza(); A = {}; reach = {}
-    for (k, i), q in pieces.items(): n = f'{k}{i}'; A[n] = [q.m[False].pack(), q.m[True].pack()]; reach[n] = {'fl': 420, 'rv': 1500, 'br': 3000, 'cl': 900, 'av': 900}[k]
+    for (k, i), q in pieces.items(): n = f'{k}{i}'; A[n] = [q.m[False].pack()] + ([q.m[True].pack()] if k in ('fl', 'av') else []); reach[n] = {'ct': 2600, 'fl': 420, 'rv': 1500, 'br': 3000, 'cl': 900, 'av': 900}[k]
     json.dump({n: [round(v, 2) for v in p] for n, p in PIECES.items()}, open(os.path.join(ROOT, 'tools/cairo/pieces.json'), 'w'), separators=(',', ':')); return A, reach

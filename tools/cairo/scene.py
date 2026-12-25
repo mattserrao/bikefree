@@ -16,7 +16,7 @@ def dress(S):
     S['weather'] = {'presets': ['clear'], 'labels': {}}
     fresh = lambda a, b, **o: {'fromM': m(a) if a else 0, 'toM': m(b) if b < P.END else END, 'surface': 'fresh', 'edges': False, **o}; cob = lambda a, b, tone=1.0: {**fresh(a, b), 'surface': 'cobble', 'tone': tone, 'warm': .4, 'centre': 0}
     S['road'] = {'markings': 'fr', 'surface': 'fresh', 'zones': [cob(0, P.QUAY - 40, 1.25), fresh(P.QUAY - 40, P.BR0, tone=1.1, warm=.2, centre=0), fresh(P.BR0, P.TEMPLE0 - 120, tone=1.15, warm=.3, centre=1), cob(P.TEMPLE0 - 120, P.END, 1.3)]}
-    S['streetFurniture'] = False
+    S['shoreRocks'] = {'share': 0, 'color': '#b09a70'}; S['streetFurniture'] = False
     S['description'] = 'Out of old Cairo’s lantern-lit lanes, over the Nile and into the desert at sunset, up a red canyon and through an ancient temple to the foot of the pyramids by night.'
     from region_kit import sight
     S['sights'] = [sight(n, *(round(float(v), 6) for v in P.ll(*p)), topM=t, wideM=w) for n, p, t, w in (('The Great Pyramid', P.PYR['Khufu'][:2], 253, 322), ('The Pyramid of Khafre', P.PYR['Khafre'][:2], 256, 300), ('The Pyramid of Menkaure', P.PYR['Menkaure'][:2], 168, 190), ('The Step Pyramid', P.STEP[:2], 130, 170), ('The Great Sphinx', P.SPHINX[:2], 70, 30), ('The Citadel', P.CITADEL[:2], 132, 120))]

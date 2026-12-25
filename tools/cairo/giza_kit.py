@@ -115,7 +115,7 @@ def ram(far): m = V(530); m.box(0, -1, 0, 1.7, 2.0, 4.6, C2); m.box(0, .9, 0, 1.
 def ramhelmet(far):      # one ram of the eighty wears a cyclist's helmet
     m = ram(far); m.lathe(0, 2.98, -.78, [(.36, 0), (.36, .10), (.26, .26), (.05, .33)], 8 if far else 16, '#e8542a', .05, .4); far or [m.box(x, 3.10, -.78, .05, .20, .56, '#2a2a2a') for x in (-.14, 0, .14)]; return m
 @thing('gz_sphinx', K, 40, 140, 9000, glow=[34, '#ffc890', 1.2, 6])
-def great(far): m = V(540); statues.sphinx(m, 2600 if far else 15500, .75 if far else .36, 1.62); return m.flood(.62, 30)
+def great(far): m = V(540); statues.sphinx(m, 2600 if far else 11000, .75 if far else .36, 1.62); return m.flood(.62, 30)
 @thing('gz_stela', K, 6, 3, 1200)
 def stela(far): m = V(541); P = outline('r', 0, 0, 4.6, 3.4, 4 if far else 10); m.poly(P, 0, '#b0765a'); [m.quad((*a, 0), (*a, .8), (*b, .8), (*b, 0), '#9a6448', both=True) for a, b in zip(P, P[1:])]; glyphs(m, -1.5, 1.5, .5, 4.6, -.02, 70, far, k=.7); return m
 @thing('gz_temple', K, 44, 30, 5000, glow=[20, '#ffb868', .9, 4])

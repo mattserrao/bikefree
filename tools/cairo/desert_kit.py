@@ -4,6 +4,10 @@ from .town_kit import CLOTH
 from . import statues
 from .sculpt import ball, box, cut, limb, melt, mirror, skin, stone
 K = 'desert'
+def flat(m):      # broken rock: every face its own plane
+    I = list(m.I); V, C, Q = [m.V[i] for i in I], [m.C[i] for i in I], [m.K[i] for i in I]; N = []
+    for k in range(0, len(V), 3): n = np.cross(np.subtract(V[k + 1], V[k]), np.subtract(V[k + 2], V[k])); n = n / (np.linalg.norm(n) + 1e-9); N += [n] * 3; c = np.mean(C[k:k + 3], 0) * (.93 + .14 * ((k * 7) % 5) / 4); C[k] = C[k + 1] = C[k + 2] = c
+    m.V, m.N, m.C, m.K, m.I = V, N, C, Q, list(range(len(V))); return m
 
 
 @thing('ds_tent', K, 9, 7, 700, glow=[11, '#ffb060', .8, 2])
@@ -22,14 +26,44 @@ def king(far):
     """a fallen giant: a king's stone head and one hand, up to the chin in sand"""
     m = V(405); k = 1.25; f = lambda p: np.minimum.reduce(statues.king(mirror(p), p)); st = stone('#d8b088', .12, 7, 1.7)
     def col(V_, N): C = statues.kingcol(V_, 1, '#d0a078', 1); return .30 * C + .70 * st(V_, N)
-    skin(f, (-6.2, -1.2, -4.4), (6.2, 8.6, 4.8), .3 if far else .16, 1500 if far else 7000, col, m, ao=(.35, 4), scale=k, at=(0, .2, 0), yaw=-24, floor=False)
+    skin(f, (-6.2, -1.2, -4.4), (6.2, 8.6, 4.8), .3 if far else .16, 1300 if far else 5600, col, m, ao=(.35, 4), scale=k, at=(0, .2, 0), yaw=-24, floor=False)
     def hand(p): return melt(box(p, (0, 0, 0), (1.5, .45, 1.6), .35), *[limb(p, (x, .1, -1.4), (x * 1.05, -.1, -3.6 + abs(x - .2) * .5), .36, .28) for x in (-1.05, -.35, .35, 1.05)], limb(p, (1.5, 0, .4), (2.4, -.1, -1.2), .36, .28), k=.2)
-    skin(hand, (-2.4, -1, -4.4), (3.2, 1.2, 2.2), .3 if far else .14, 300 if far else 1100, st, m, ao=(.2, 3), scale=1.35, at=(-9, .5, -5), yaw=30); return m
+    skin(hand, (-2.4, -1, -4.4), (3.2, 1.2, 2.2), .3 if far else .14, 300 if far else 900, st, m, ao=(.2, 3), scale=1.35, at=(-9, .5, -5), yaw=30); return m
 @thing('ds_dig', K, 10, 8, 600, glow=[8, '#ffd08a', .7, 2])
 def dig(far):      # a dig: a string grid, a trench, a sieve, a table of finds
     m = V(406); m.box(0, .0, 0, 6, .06, 4.4, '#b88a58'); [m.box(x, .05, 0, .12, .12, 4.4, '#e8dcc0') for x in (-3, -1, 1, 3)]; [m.box(0, .05, z, 6, .12, .12, '#e8dcc0') for z in (-2.2, 0, 2.2)]; m.lathe(-2, .1, 1, [(.05, 0), (.4, .3), (.35, .7), (.16, .9), (.24, 1.0)], 7 if far else 14, '#c8743a'); m.lathe(2, .1, -1, [(.05, 0), (.3, .2), (.3, .5), (.1, .7)], 7 if far else 12, '#d98a4a')
     m.box(5, .75, 0, 2.6, .08, 1.2, WOOD); [m.rod((5 + a, 0, b), (5 + a, .75, b), .05, .05, 4, WOOD) for a in (-1.2, 1.2) for b in (-.5, .5)]; [m.box(4.2 + .5 * i, .83, .1 * (i % 3) - .1, .3, .14, .22, ['#c8743a', '#3a7a8a', '#e0b050', '#d8d0c0'][i % 4]) for i in range(4)]; lantern(m, 5.9, 1.45, .3, .9, far, '#ffc060')
     [m.rod((5 + a, 0, 1.4 + b), (5 + a, 2.7, 1.4 + b), .05, .05, 4, WOOD) for a in (-1.7, 1.7) for b in (-2.6, .3)]; cloth(m, ((7, 2.7, -1.5), (3, 2.7, -1.5), (3, 2.9, 2.0), (7, 2.9, 2.0)), 8, 2, ['#f0e6d0', '#f0e6d0'], .2); return m
+@thing('ds_feet', K, 14, 14, 2600)
+def feet(far):      # two vast legs of stone, and nothing above the knee
+    m = V(440)
+    def f(p):
+        q = mirror(p); return melt(limb(q, (2.3, 1.2, .8), (2.1, 9.6, 1.0), 1.55, 1.75), box(q, (2.3, 1.7, -1.6), (1.25, .9, 2.9), .7), k=.5)
+    toes = lambda p: np.minimum.reduce([limb(mirror(p), (1.25 + .70 * i, 1.38, -3.6), (1.22 + .72 * i, 1.22, -5.2 + .22 * i), .36 - .03 * i, .34 - .03 * i) for i in range(4)])
+    def g(p): d = np.minimum(f(p), toes(p)); x, y, z = p[..., 0], p[..., 1], p[..., 2]; top = y - np.where(x > 0, 8.6 + .5 * np.sin(x * 2.1 + z * 1.4), 6.3 + .7 * np.sin(x * 1.7 - z * 1.9)); return np.minimum(np.maximum(d, top), box(p, (0, -.2, -1.2), (4.9, .95, 5.0), .12))
+    skin(g, (-5.4, -1.3, -6.6), (5.4, 9.8, 4.2), .32 if far else .17, 700 if far else 4200, stone('#d6ab7e', .14, 5, 1.5), m, ao=(.4, 4), scale=1.45, floor=False); return m
+@thing('ds_whale', K, 24, 6, 700)
+def whale(far):      # the bones of a whale: there was a sea here once
+    m = V(441); C = '#f0e4c8'; n = 7 if far else 15; s = 4 if far else 7; at = lambda t: (-11 + 22 * t, .55 + .35 * math.sin(t * 5), .9 * math.sin(t * 3.4))
+    for i in range(26): t = i / 25; x, y, z = at(t); r = .42 * (1 - .75 * abs(t - .3) ** .9); m.lathe(x, y, z, [(r, -.28), (r * .8, 0), (r, .28)], s, tint(C, .94 + .08 * (i % 2)), axis=(1, 0, 0)); far or m.rod((x, y, z), (x, y + r * 2.1, z), .07, .04, 4, C)
+    for i in range(12):
+        t = .16 + .035 * i; x, y, z = at(t); h = 2.5 * math.sin(math.pi * (.18 + .064 * i)) + .5
+        for q in (-1, 1): P = [(x + .25 * a, y + h * math.sin(a * 1.9) * .92, z + q * (.2 + 1.9 * (1 - math.cos(a * 1.25)))) for a in np.linspace(0, 1.72, 4 if far else 7)]; [m.rod(a, b, .10, .09, 4, C) for a, b in zip(P, P[1:])]
+    x, y, z = at(0); [m.rod((x, .55, z + q * .5), (x - 4.6, .35, z + q * .12), .42, .14, s, C) for q in (-1, 1)]; m.ball(x - .4, .75, z, .95, C, s + 2, sy=.75); [m.rod((x - .2, .15, z + q * .9), (x - 4.4, .10, z + q * .5), .20, .10, s, tint(C, .92)) for q in (-1, 1)]; return m
+@thing('ds_boat', K, 26, 7, 1500)
+def ship(far):      # a king's boat of cedar, its planks gone, its ribs standing out of the dune
+    m = V(442); n = 15; W = 2.7; T = np.linspace(-1, 1, n); C = '#7a4a2c'; up = lambda t: .4 + 3.6 * abs(t) ** 3.2; b = lambda t: W * (1 - abs(t) ** 2.6) ** .7; X = 12.5
+    for a, c in zip(T, T[1:]): m.rod((X * a, up(a) - .5, 0), (X * c, up(c) - .5, 0), .26, .26, 5, C); [m.rod((X * a, up(a) + 1.35, q * b(a)), (X * c, up(c) + 1.35, q * b(c)), .13, .13, 4, tint(C, 1.12)) for q in (-1, 1) if not (q > 0 and .1 < a < .5)]
+    for i, t in enumerate(T[1:-1]):
+        for q in (-1, 1): h = 1 if (i * 3 + q) % 5 else .6; P = [(X * t, up(t) - .4 + 1.75 * h * math.sin(k) ** 1.4, q * b(t) * math.sin(k * .5 + .02) * 1.41 * h ** .5) for k in np.linspace(0, 1.55, 3 if far else 6)]; [m.rod(a, c, .13, .11, 4, tint(C, .86 + .06 * (i % 4))) for a, c in zip(P, P[1:])]
+    for q in (-1, 1): m.rod((X * q, 3.4, 0), (X * q * 1.05, 6.6, 0), .28, .20, 6, C); m.ball(X * q * 1.05, 6.8, 0, .55, '#c98a3a', 6 if far else 10)
+    for j, (y, k0, k1) in enumerate(((.05, 1, 13), (.35, 1, 13), (.65, 1, 8), (.95, 2, 5), (.65, 9, 12))): [m.quad((X * T[k], y + up(T[k]) - .4, -b(T[k]) * .92), (X * T[k + 1], y + up(T[k + 1]) - .4, -b(T[k + 1]) * .92), (X * T[k + 1], y + .32 + up(T[k + 1]) - .4, -b(T[k + 1]) * .99), (X * T[k], y + .32 + up(T[k]) - .4, -b(T[k]) * .99), tint(C, 1.05 + .06 * j), both=True) for k in range(k0, k1)]
+    return m
+@thing('ds_pool', K, 26, 18, 900)
+def pool(far):      # an oasis' water between green banks
+    m = V(443); n = 14 if far else 30; A = np.linspace(0, 6.2832, n + 1); r = lambda a: 1 + .14 * math.sin(a * 2 + 1) + .08 * math.sin(a * 3); P = lambda a, k, y: (12 * k * r(a) * math.cos(a), y, 7.5 * k * r(a) * math.sin(a))
+    for a, b in zip(A, A[1:]): m.poly([(0, 0)], 0, '#2f6a72') if 0 else m.add([(0, .1, 0), P(b, 1, .1), P(a, 1, .1)], [(0, 1, 0)] * 3, rgb('#2f6a72'), [0, 1, 2], 0, .95); m.quad(P(a, 1, .1), P(b, 1, .1), P(b, 1.12, .42), P(a, 1.12, .42), '#6a7a3a', both=True); m.quad(P(a, 1.12, .42), P(b, 1.12, .42), P(b, 1.5, -.5), P(a, 1.5, -.5), '#8a9444', both=True)
+    return m
 @thing('sq_wall', K, 12, 2.5, 2600)
 def niche(far):      # twelve metres of the Step Pyramid's enclosure: pale stone, deep niches
     m = V(410); C = '#e4cda2'; m.box(0, -2, 1.4, 12.02, 10.4, 1.6, tint(C, .86)); [m.box(-6 + (i + .5) * 12 / 6, -2, .45, 1.15, 10.2, .9, C) for i in range(6)]; m.box(0, 8.2, .9, 12.02, .5, 2.6, C); far or [m.box(-6 + (i + .5) * 12 / 6, y, .44, 1.17, .07, .92, tint(C, .72)) for i in range(6) for y in np.arange(.8, 8, 1.2)]; return m
@@ -45,12 +79,12 @@ def rockarch(far):
         x, y, z = p[..., 0], p[..., 1], p[..., 2]; w = np.sin(x * .33 + 1) * .9 + np.sin(y * .5 + z * .4) * .5; q = p + np.stack([0 * x, 0 * x, w * .8], -1); b = box(q, (0, 12, 0), (22, 15, 4.8), 2.5); b = b + 1.0 * np.exp(-((y - 21 - .05 * x) / 1.2) ** 2) + .16 * np.sign(np.sin(y * 1.55 + .12 * x)) + .25 * np.sin(x * .8) * np.sin(y * .9 + z * .7)
         top = y - (24.5 + 1.6 * np.sin(x * .21 + .6) - .010 * x * x); hole = np.sqrt((x / 9.6) ** 2 + (np.maximum(y - 1.5, 0) / 12.8) ** 2) - 1; hole = np.where(y < 1.5, np.abs(x) / 9.6 - 1, hole) * 8.5; return np.maximum(np.maximum(b, top), -hole)
     def col(V_, N): y = V_[:, 1] + .06 * V_[:, 0]; t = .5 + .5 * np.sin(y * 1.55); c = rgb('#b85c3e')[None] * (1 - t)[:, None] + rgb('#8e4030')[None] * t[:, None]; band = np.exp(-((y % 7.3 - 3) / .5) ** 2); return c + (rgb('#d99a70') - c) * .7 * band[:, None]
-    skin(f, (-25, -2, -8.5), (25, 28.5, 8.5), .95 if far else .55, 900 if far else 5200, col, m, ao=(1.2, 4), floor=False); return m
+    skin(f, (-25, -2, -8.5), (25, 28.5, 8.5), .95 if far else .55, 900 if far else 3600, col, m, ao=(1.2, 4), floor=False); return m
 for k in range(3):
     @thing(f'cn_boulder{k}', K, reach=520, foot=1.5)
     def boulder(far, k=k):
         m = V(425 + k); R = np.random.default_rng(50 + k); D = R.normal(size=(13, 3)); D /= np.linalg.norm(D, axis=1)[:, None]; O = R.uniform(.95, 1.35, 13); S = np.array(((1.5, 1.0, 1.2), (1.1, 1.5, 1.0), (2.0, .8, 1.3))[k]); f = lambda p: np.max((p - np.array((0, .55 * S[1], 0))) / S @ D.T - O, -1) * S.min() * .9
-        skin(f, (-3, -.4, -2.2), (3, 3.0, 2.2), .24 if far else .15, 70 if far else 260, lambda V_, N: rgb('#d07a52')[None] * (.90 + .10 * np.sin(V_[:, 1] * 5))[:, None], m, ao=(.2, 1), dark=.7); return m
+        skin(f, (-3, -.4, -2.2), (3, 3.0, 2.2), .24 if far else .15, 70 if far else 260, lambda V_, N: rgb('#d07a52')[None] * (.90 + .10 * np.sin(V_[:, 1] * 5))[:, None], m, ao=(.2, 1), dark=.7); return flat(m)
 for k in range(2):
     @thing(f'ds_tuft{k}', K, reach=170)
     def tuft(far, k=k):

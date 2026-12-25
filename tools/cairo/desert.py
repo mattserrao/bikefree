@@ -15,6 +15,13 @@ def apply(S, api):
     def spotland(k, q, d, f='road', **o): beside(k, q, d, f, y='land', **o)
     # the last palms and the first camp
     e = P.EDGE; spotland('ds_tent', e + 250, -17); spotland('ds_fire', e + 262, -12); spotland('ds_crate', e + 240, -11); spot(e + 285, -15, 'dromedarySaddle', 5, 5); people(e + 258, -11.5, 6, 'sit', 7)
+    # what the sand gives back: legs of a giant, a whale's bones, columns to their necks, a leaning needle, a king's boat, and water
+    def lost(k, q, d, f='road', dy=0., **o): p = off(q, d); u = way(q); r = np.array((u[1], -u[0])) * (-1 if d > 0 else 1); t = math.radians(o.pop('turn', 0)); put(k, p, (r[0] * math.cos(t) - r[1] * math.sin(t), r[0] * math.sin(t) + r[1] * math.cos(t)), y=ground(p) + dy, **o)
+    lost('ds_feet', e + 640, 30, turn=-25); lost('ds_whale', e + 1010, -15, turn=12); people(e + 1016, -9.5, 4, 'talk', 9)
+    for i in range(7): lost('tm_stub0' if i % 3 else 'tm_col1', e + 1330 + 13 * i, 21 + .3 * i, dy=-(3.4, 1.8, 9.5, 2.6, 1.2, 3.8, 10.5)[i], turn=9 * i)
+    lost('tm_obelisk', P.VIEW + 250, -26, dy=-7, turn=30); [lost('tm_drum', P.VIEW + 235 + 17 * i, -17 - 4 * i, dy=-.4, turn=50 * i) for i in range(3)]
+    o = P.VIEW + 1180; lost('ds_pool', o, -34); [lost('gr_papyrus', o + dx, -34 + dz, turn=40 * j) for j, (dx, dz) in enumerate(((-12, 5), (-9, 8), (10, 7), (13, 2), (2, 9.5), (-14, -4), (8, -8)))]; lost('ds_tent', o + 34, -24, turn=20); lost('ds_fire', o + 30, -16); people(o + 26, -15, 5, 'sit', 6); spot(o - 6, -21, 'dromedary', 5, 7); S['treeRows'].append({'fromM': m(o - 46), 'toM': m(o + 46), 'everyM': 7, 'lateralM': 46, 'latToM': 66, 'species': ['dattier0', 'dattier1'], 'gap': .1, 'sides': 'left'}); S['treeRows'].append({'fromM': m(o - 34), 'toM': m(o + 30), 'everyM': 13, 'lateralM': 20, 'species': ['dattier0', 'dattier1'], 'gap': .1, 'sides': 'left'})
+    lost('ds_boat', P.VIEW + 1880, -21, turn=14, dy=-.3); people(P.VIEW + 1886, -11, 5, 'mixed', 10); spot(e + 820, 34, 'gazelle', 9, 16); spot(P.VIEW - 90, 36, 'gazelle', 8, 14); spot(P.STEPM + 520, 40, 'ostrich', 7, 14)
     # the fallen king, half in the sand, where the road first looks at the pyramids
     k = P.VIEW - 330; spotland('ds_king', k, -15, turn=20); spotland('ds_dig', k + 34, -15); people(k + 30, -10.5, 4, 'talk', 9)
     # ---- the Step Pyramid: its niched wall toward the road, the gate, chapels with rounded roofs

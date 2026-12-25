@@ -16,6 +16,11 @@ def apply(S, api):
     palms(F + 20, F + 300, 7.2, 17, gap=.05); palms(F + 330, F + 900, 21, 13, 'right', 60, .2); palms(F + 1040, F + 1800, 22, 14, 'left', 64, .2); palms(F + 960, F + 1500, 8.2, 24, 'right'); palms(Y.V1[1] + 10, Y.V2[0] - 10, 8.5, 8, 'both', 40, .12); palms(Y.V2[1] + 10, P.EDGE - 130, 9, 11, 'both', 34, .15); palms(Y.V1[0] - 40, Y.V1[1], 26, 12, 'both', 60, .2); palms(Y.V2[0], Y.V2[1], 26, 12, 'both', 60, .2)
     spot = lambda q, d, kind, n, spread=5, **o: H.append({'atM': m(q), 'side': 'right' if d > 0 else 'left', 'lat': abs(d), 'kind': kind, 'count': n, 'spreadM': spread, 'walk': .12, **o})
     people = lambda q, d, n, pose='mixed', along=8, **o: Q.append({'atM': m(q), 'side': 'right' if d > 0 else 'left', 'lat': [abs(d) - 1.4, abs(d) + 1.4], 'alongM': along, 'count': n, 'pose': pose, 'face': 'road', **o}); api['people'] = people; api['spot'] = spot
+    # ---- the bridge's iron, the river wall's balusters
+    a, b = P.BR0 - 8, P.BR1 + 4
+    for q in np.arange(a, b - .1, 4.35): [beside('nl_rail', (q + min(b, q + 4.35)) / 2, sd * 5.19, 'road', y=.13) for sd in (-1, 1)]
+    for q in np.arange(P.QUAY - 18, P.BR0 - 6.1, 4.0):
+        p0, p1 = (off(k, Y.bank(k) - .25) for k in (q, min(P.BR0 - 6, q + 4))); u = p1 - p0; np.hypot(*u) > 3.2 and put('nl_bal', (p0 + p1) / 2, (-u[1], u[0]), y=float(height(q + 2)) + .12)
     # ---- the canals: reeds, lotus, egrets, wheels
     for a, b, l, w in Y.CANALS:
         sd = 1 if l > 0 else -1; wy = -1.12
@@ -25,8 +30,8 @@ def apply(S, api):
     # ---- cane in tall blocks right at the road, sheaves, carts, workers in the fields
     for a, b, d in ((F + 330, F + 620, -8.6), (F + 1040, F + 1330, 9.2), (F + 1560, F + 1800, 9.2), (F + 2110, F + 2240, -8.6)):
         for q in np.arange(a, b, 5.0): [beside(f'gr_cane{R.randrange(2)}', q, d + (2.4 if d > 0 else -2.4) * j, 'road', y=-.2, scale=R.uniform(.92, 1.12)) for j in range(3)]
-    for q, d in ((F + 700, -11), (F + 760, -15), (F + 820, -10), (F + 1420, 13), (F + 1470, 10), (F + 1900, -12), (F + 1960, 12), (F + 2300, -11), (F + 2380, -14), (F + 3350, 12), (F + 3420, -12)): beside('vl_sheaves', q, d, 'road', y=-.25)
-    for q, d in ((F + 230, 6.8), (F + 960, -6.9), (F + 1500, 7.2), (F + 2060, -6.8), (F + 3310, 7.0)): beside('vl_cart', q, d, 'along', y=-.1); spot(q + 5.6, d * 1.02, 'donkey', 1, .2)
+    for q, d in ((F + 700, -11), (F + 760, -15), (F + 820, -10), (F + 1420, 13), (F + 1470, 10), (F + 1900, -12), (F + 1960, 12), (F + 2300, -11), (F + 2380, -14), (F + 3350, 12), (F + 3420, -12)): beside('vl_sheaves', q, d, 'road', y='land')
+    for q, d in ((F + 230, 6.8), (F + 960, -6.9), (F + 1500, 7.2), (F + 2060, -6.8), (F + 3310, 7.0)): beside('vl_cart', q, d, 'along', y='land'); spot(q + 5.6, d * 1.02, 'donkey', 1, .2)
     for q, d, n in ((F + 740, -17, 5), (F + 1440, 18, 5), (F + 1930, -17, 4), (F + 2330, -18, 5)): people(q, d, n, 'mixed', 22)
     for q, d, k, n in ((F + 640, -20, 'sheep', 12), (F + 1480, 26, 'goatBrown', 10), (F + 2000, 20, 'waterbuffalo', 5), (F + 3380, -22, 'goatBrown', 12)): spot(q, d, k, n, 9)
     # ---- a lone farm and its pigeon towers between the villages, seen from far
