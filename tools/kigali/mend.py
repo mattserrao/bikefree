@@ -67,7 +67,7 @@ def apply(S, api):
     for i in range(14):
         for l in (6.3, 7.9, 9.6):
             u = 14786 + i * 4.1; d = min(float(math.dist(M.off(u, -l), M.at(v))) for v in range(10470, 10540, 2))
-            if d > 6.2: put('kg_hedge', u, -1, l)
+            if d > 6.2 and u > 14806: put('kg_hedge', u, -1, l)
     # the light of the forecourt: soft pools all over it, so that it is one lit square from the barriers to the terrace
     from .city import DOME; x, z = (float(v) for v in M.xy(*DOME)); spots = []
     for r, m in ((112, 26), (146, 34), (182, 42)):
