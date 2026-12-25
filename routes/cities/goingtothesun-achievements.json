@@ -32,8 +32,8 @@
    {
     "id": "triple-arches",
     "name": "Triple Arches",
-    "lat": 48.70688,
-    "lon": -113.718723,
+    "lat": 48.7132,
+    "lon": -113.721624,
     "r": 50
    }
   ],
@@ -94,33 +94,6 @@
     "sets": [
      "st-mary"
     ]
-   }
-  },
-  {
-   "id": "goingtothesun-logan-both",
-   "name": "Both Sides of the Divide",
-   "description": "Climb Logan Pass from the west and from the east",
-   "icon": "kom",
-   "criteria": {
-    "type": "segments",
-    "ids": [
-     "goingtothesun-climb-logan-pass-from-the-west",
-     "goingtothesun-climb-logan-pass-from-the-east"
-    ]
-   }
-  },
-  {
-   "id": "goingtothesun-logan-both-ride",
-   "name": "Over and Back",
-   "description": "Climb Logan Pass from the west and from the east in one ride",
-   "icon": "kom",
-   "criteria": {
-    "type": "segments",
-    "ids": [
-     "goingtothesun-climb-logan-pass-from-the-west",
-     "goingtothesun-climb-logan-pass-from-the-east"
-    ],
-    "scope": "ride"
    }
   },
   {

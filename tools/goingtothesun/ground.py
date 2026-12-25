@@ -64,10 +64,16 @@ def shape(h0, la, lo):
     # the creek: its bed, and banks low enough to see it over
     d, i = CT.query(np.c_[x, y]); near = d < 70
     if near.any(): lv = CL[i]; bed = lv - 1.1 + np.maximum(d - 6.5 - 1.5 * noise(x, y, 17, 1), 0) * .30; toward = (side < 0) & (r < np.interp(m, *zip(*CREEK)) + 4) & (r > 8); cap = np.where(toward, np.minimum(road - .5 - (road - lv - .4) * S(8, np.interp(m, *zip(*CREEK)) - 6, r), 1e9), 1e9); h = np.where(near, h + (np.minimum(np.minimum(h, bed + S(16, 60, d) * 40), cap) - h) * S(70, 40, d) * S(6, 10, r), h)
+    # the Triple Arches' gully under the bend, and Baring Creek's ravine: something for each bridge to cross
+    for c, hw, up, dn in ((18158, 19, 0, 12.5), (26239, 9, 6.5, 10)):
+        w = S(4.8, 9.5, r) * S(95, 55, r); wide = hw + .10 * r; far = np.maximum(np.abs(m - c) - wide, 0); left = side < 0
+        if (far < 40).any(): deep = np.where(left, up - .30 * np.maximum(r - 10, 0), dn + .30 * np.maximum(r - 12, 0)); h = np.where(np.where(left, up, dn) > 0, h + (np.minimum(h, road - deep + far * 1.15) - h) * w, h)
     # Logan Pass: a wide meadow in low swells, nothing beside the road that stands in front of the peaks
     w = S(20180, 20380, m) * S(20980, 20800, m) * S(260, 120, r) * S(7, 14, r); cap = road + .4 + .085 * np.maximum(r - 14, 0) + 1.1 * noise(x, y, 37, 6) * S(14, 50, r); low = road - .35 - .05 * np.maximum(r - 24, 0); h = h + (np.maximum(np.minimum(h, cap), np.where(r < 90, low, -1e9)) - h) * w
     # the finish: a low green point running out beside the last straight, the shore a few metres from the road
     w = S(32480, 32600, m) * (side > 0) * (r < 90); sh = np.maximum(STM - 1.6, np.minimum(road - .45, STM + .8 - .15 * (r - 19 - 2 * noise(x, y, 27, 2)))); h = np.where(w > 0, h + (np.where(r < 42, sh, np.minimum(h, STM - 1.6)) - h) * w * S(5, 8, r), h)
+    # past the finish the land lies low, so that the peaks stand over the arch
+    ex, ey = W.xy(*W.at(W.END - 4)); a = np.radians(W.head(W.END - 4)); fw, rt = (x - ex) * np.sin(a) + (y - ey) * np.cos(a), (x - ex) * np.cos(a) - (y - ey) * np.sin(a); w = S(8, 40, fw) * S(1100, 700, fw) * S(-150, -70, rt) * S(420, 300, rt); cap = STM + 1.4 + .012 * np.maximum(fw, 0); h = h + (np.minimum(h, cap) - h) * w
     return h.reshape(shp)
 
 

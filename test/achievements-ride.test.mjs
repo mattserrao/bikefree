@@ -69,7 +69,7 @@ test('a one-ride achievement\'s best is saved progress (with the ride\'s base fo
 test('the maps\' files: valid, with the reviews\' one-ride goals', () => {
   assert.deepEqual(validateAchievements({ ...doc, achievements: [{ id: 'x', criteria: { type: 'visit', sets: ['lakes'], scope: 'day' } }] }), ['x: scope day']);
   const want = { longvalley: ['lv-three-cols-ride', 'lv-pic-mur-ride'], pghoakland: ['pghoakland-bridges'], alpedhuez: ['alpedhuez-three-cols-ride'],
-    goingtothesun: ['goingtothesun-logan-both-ride'], bigsur: ['bigsur-hurricane-both-ride'] };
+    bigsur: ['bigsur-hurricane-both-ride'] };
   for (const [map, list] of Object.entries(want)) {
     const d = JSON.parse(readFileSync(new URL(`../routes/cities/${map}-achievements.json`, import.meta.url), 'utf8'));
     const segs = JSON.parse(readFileSync(new URL(`../routes/cities/${map}-segments.json`, import.meta.url), 'utf8')).segments;

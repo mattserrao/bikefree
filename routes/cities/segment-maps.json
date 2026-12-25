@@ -4,7 +4,7 @@
  "maps": [
   {"id":"longvalley","name":"Côte des Brumes","kind":"graph","segments":13,"achievements":25},
   {"id":"bigsur","name":"Big Sur","kind":"scene","segments":2,"achievements":10},
-  {"id":"goingtothesun","name":"Going-to-the-Sun Road","kind":"scene","segments":3,"achievements":11},
+  {"id":"goingtothesun","name":"Going-to-the-Sun Road","kind":"scene","segments":2,"achievements":9},
   {"id":"roubaix","name":"Roubaix","kind":"scene","segments":4,"achievements":7},
   {"id":"ventoux","name":"Mont Ventoux","kind":"scene","segments":3,"achievements":9},
   {"id":"alpedhuez","name":"Alpe d'Huez","kind":"scene","segments":5,"achievements":12},
