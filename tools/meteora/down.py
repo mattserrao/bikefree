@@ -1,12 +1,15 @@
 """Km 7.8-12.6: gold oak wood with falling leaves, a fold and its goats, a chapel in a glade, a threshing floor, red vines, then the plain: cypresses, cotton being picked, mist lying in the rows, the whole wall of rock to the right."""
 import random
-from meteora import kit, people
+from meteora import houses, kit, people
 
 
 def apply(S, api):
     I = kit(S); R = random.Random(5); S['leafGust'] = {'zones': [[7960, 8330], [8700, 9080], [9950, 10200]], 'colors': ['#c8872f', '#b8662a', '#d9a53a', '#96682e'], 'windDeg': 60, 'mps': 3.4, 'count': 260}
     I += [{'asset': 'mantri', 'atM': 9660, 'side': 'right', 'lat': 17, 'rot': 0, 'foot': False}, {'asset': 'aloni', 'atM': 9560, 'side': 'left', 'lat': 17, 'foot': False}, {'asset': 'vrysi', 'atM': 8960, 'side': 'left', 'lat': 8.6}, {'asset': 'aloni', 'atM': 12120, 'side': 'right', 'lat': 16, 'foot': False}, {'asset': 'vrysi', 'atM': 10560, 'side': 'left', 'lat': 8.6}, {'asset': 'karotsa', 'atM': 12210, 'side': 'left', 'lat': 13, 'rot': 80}, {'asset': 'karotsa', 'atM': 11560, 'side': 'right', 'lat': 15, 'rot': 70}, {'asset': 'simantro', 'atM': 9890, 'side': 'left', 'lat': 9.5}]
     S['herdSpots'] += [{'atM': 9630, 'side': 'right', 'lat': 13, 'kind': ['goatBrown', 'goatWhite', 'goatBrown'], 'count': 12, 'spreadM': 11, 'walk': .15}, {'atM': 9300, 'side': 'left', 'lat': 15, 'kind': 'sheep', 'count': 14, 'spreadM': 12, 'walk': .1}, {'atM': 12040, 'side': 'left', 'lat': 24, 'kind': 'sheep', 'count': 20, 'spreadM': 16, 'walk': .1}]
+    # a hamlet in the orchards: four houses, a threshing floor, people at the spring; lower down a chapel under its cypresses
+    houses(S, api['W'], 10400, 10470, 'left', lat=9.5, seed=41, gap=(3, 9)); houses(S, api['W'], 10490, 10540, 'right', lat=10, seed=43, gap=(3, 9)); people(S, (10556, 'left', [6.6, 8], 6, 4, 'talk', 'around'))
+    S['place'].append(api['put']('gr_xoklisi', 10905, 'left', 16, clearM=9)); S['treeRows'] += [{'fromM': 10880, 'toM': 10930, 'lateralM': 11, 'everyM': 9, 'side': 'left', 'species': ['cipresso0', 'cipresso1'], 'gap': 0, 'scale': .8}]; I += [{'asset': 'aloni', 'atM': 9150, 'side': 'right', 'lat': 15, 'foot': False}, {'asset': 'vrysi', 'atM': 4196, 'side': 'left', 'lat': 8.4}, {'asset': 'fanari', 'atM': 10480, 'side': 'left', 'lat': 6.6}]; people(S, (9150, 'right', [8, 10], 6, 3, 'talk', 'around'), (4196, 'left', [6, 7.4], 6, 4, 'cheer', 'road'), (10905, 'left', [7, 9], 6, 4, 'talk', 'around'))
     def rows(asset, a, b, side, lat0, n, step, kinds=1):
         for r in range(n): I.extend({'asset': f'{asset}{(r + i) % kinds}' if kinds > 1 else asset, 'atM': round(m, 1), 'side': side, 'lat': round(lat0 + r * step, 1), 'foot': False} for i, m in enumerate(range(a, b, 8)))
     rows('ampeli', 10180, 10330, 'left', 9, 4, 2.6, 2); rows('ampeli', 10660, 10790, 'left', 9, 4, 2.6, 2); rows('ampeli', 11100, 11230, 'right', 9.5, 7, 2.6, 2)
@@ -21,4 +24,4 @@ def apply(S, api):
         if t['fromM'] < 8740 and t['toM'] > 8960 and t.get('side', 'both') != 'left': cut += [{**t, 'toM': 8740}, {**t, 'fromM': 8960}, {**t, 'fromM': 8740, 'toM': 8960, 'side': 'left'}]
         else: cut.append(t)
     S['treeRows'] = cut
-    for a, b, sd in ((9180, 9290, 'right'), (9500, 9640, 'left'), (10100, 10180, 'left'), (10380, 10480, 'right'), (11300, 11420, 'left'), (11840, 12000, 'right')): I += [{'asset': f'xerolithia{i % 2}', 'atM': m, 'side': sd, 'lat': 7.6, 'foot': False} for i, m in enumerate(range(a, b, 4))]
+    for a, b, sd in ((9180, 9290, 'right'), (9500, 9640, 'left'), (10100, 10180, 'left'), (10560, 10640, 'right'), (11300, 11420, 'left'), (11840, 12000, 'right')): I += [{'asset': f'xerolithia{i % 2}', 'atM': m, 'side': sd, 'lat': 7.6, 'foot': False} for i, m in enumerate(range(a, b, 4))]

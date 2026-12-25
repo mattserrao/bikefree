@@ -18,7 +18,7 @@ def apply(S, api):
     I += [{'asset': 'vrysi', 'atM': 1212, 'side': 'left', 'lat': 9.5}, {'asset': 'vrysi', 'atM': 2628, 'side': 'left', 'lat': 9}, {'asset': 'pagkaki', 'atM': 1220, 'side': 'left', 'lat': 7.4}]
     people(S, (1214, 'left', [7.2, 8.6], 5, 4, 'talk', 'around'), (2628, 'left', [6.6, 7.6], 5, 3, 'talk', 'around'))
     S['streetPeople'] = {'seed': 17, 'oldTown': 1, 'smooth': 1, 'look': MONTH, 'zones': [{'fromM': 430, 'toM': 930, 'per100': 7, 'walk': [1., 2.2]}, {'fromM': 1510, 'toM': 1700, 'per100': 7, 'walk': [1., 2.2]}, {'fromM': 12860, 'toM': 12920, 'per100': 9, 'walk': [1., 2.2]}]}
-    R = S['raceDay']; R['look'] = MONTH; R['trousers'] = True; R['tops'] = MONTH['shirts']; R['settle'] = None; R.pop('settle'); R['tentSide'] = 'left'
+    R = S['raceDay']; R['look'] = MONTH; R['trousers'] = True; R['mild'] = True; R['tops'] = MONTH['shirts']; R['settle'] = None; R.pop('settle'); R['tentSide'] = 'left'
     C = lambda a, b, per, rows, name: {**R['crowd'][0], 'fromM': a, 'toM': b, 'perM': per, 'rows': rows, 'name': name}
     R['crowd'] = [C(0, 40, 1.2, 2, 'Kalambaka'), C(118, 422, .7, 1, 'Kalambaka'), C(KAS - 80, KAS + 70, .4, 1, 'Kastraki'), C(3010, 3044, .5, 1, 'The gate'), C(6566, 6762, .55, 2, 'The high road'), C(END - 610, END - 200, .7, 1, 'Kalambaka'), C(END - 198, END, 1.15, 2, 'The square')]
     R['barriers'] = [{'fromM': 0, 'toM': 40}, {'fromM': 118, 'toM': 422}, {'fromM': END - 560, 'toM': END}]
