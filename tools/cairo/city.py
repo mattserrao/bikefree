@@ -71,6 +71,7 @@ def apply(S, api):
     for m in (P.BR0 + 4, P.BR1 - 8):
         for sd in (-1, 1): beside('nl_pylon', m, sd * 8.4, 'back' if m < P.BR0 + 50 else 'along')
     for i, m in enumerate(np.arange(P.BR0 + 24, P.BR1 - 20, 21.75)): [beside('ca_lamp', m, sd * 4.95, 'road', scale=.95) for sd in (-1, 1)]
+    for i, m in enumerate(np.arange(P.BR0 + 24 + 10.9, P.BR1 - 30, 43.5)): beside('ca_strings', m, .01, 'back', y=.13)      # lanterns over the whole bridge
     ll = lambda p: [round(float(v), 6) for v in P.ll(*p)]; M = S['street']['movers']
     lane = lambda x, y0, y1: [ll((x + 18 * math.sin(y / 240), y)) for y in np.arange(y0, y1, 40 if y1 > y0 else -40)]
     for i, (x, v) in enumerate(((6872, 1.5), (6846, 1.9), (6800, 1.7), (6742, 2.1), (6680, 1.8), (6610, 2.2), (6530, 1.6), (6440, 2.0), (6330, 1.8), (6220, 2.2))):      # sails up and down the river, under and past the bridge only where it is open: north of it and south of it

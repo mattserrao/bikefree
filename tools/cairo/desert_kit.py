@@ -26,7 +26,7 @@ def king(far):
     """a fallen giant: a king's stone head and one hand, up to the chin in sand"""
     m = V(405); k = 1.25; f = lambda p: np.minimum.reduce(statues.king(mirror(p), p)); st = stone('#d8b088', .12, 7, 1.7)
     def col(V_, N): C = statues.kingcol(V_, 1, '#d0a078', 1); return .30 * C + .70 * st(V_, N)
-    skin(f, (-6.2, -1.2, -4.4), (6.2, 8.6, 4.8), .3 if far else .16, 1300 if far else 5600, col, m, ao=(.35, 4), scale=k, at=(0, .2, 0), yaw=-24, floor=False)
+    skin(f, (-6.2, -1.2, -4.4), (6.2, 8.6, 4.8), .3 if far else .16, 1200 if far else 4700, col, m, ao=(.35, 4), scale=k, at=(0, .2, 0), yaw=-24, floor=False)
     def hand(p): return melt(box(p, (0, 0, 0), (1.5, .45, 1.6), .35), *[limb(p, (x, .1, -1.4), (x * 1.05, -.1, -3.6 + abs(x - .2) * .5), .36, .28) for x in (-1.05, -.35, .35, 1.05)], limb(p, (1.5, 0, .4), (2.4, -.1, -1.2), .36, .28), k=.2)
     skin(hand, (-2.4, -1, -4.4), (3.2, 1.2, 2.2), .3 if far else .14, 300 if far else 900, st, m, ao=(.2, 3), scale=1.35, at=(-9, .5, -5), yaw=30); return m
 @thing('ds_dig', K, 10, 8, 600, glow=[8, '#ffd08a', .7, 2])

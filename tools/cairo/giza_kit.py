@@ -88,7 +88,7 @@ def wall(far): m = V(517); m.box(0, -1, 1, 12.02, 8.0, 2, tint(C, .97)); m.box(-
 @thing('tm_wallbike', K, 12, 2, 1500, glow=[9, '#ffb868', .9, 3])
 def wallbike(far): m = V(518); m.box(0, -1, 1, 12.02, 8.6, 2, tint(C, 1.02)); m.F(-3.6, 3.6, .9, 6.9, -.012, '#ecd8b0', .10); wheelman(m, 0, 1.2, -.03, 2.15, '#3a2c24'); m.box(0, 6.9, -.1, 7.4, .2, .3, '#c9963a'); glyphs(m, -5.8, -3.8, 1.0, 6.8, -.02, 57, far, k=1.1); glyphs(m, 3.8, 5.8, 1.0, 6.8, -.02, 58, far, k=1.1); return m
 @thing('tm_king', K, 6, 8, 3500, glow=[12, '#ffd0a0', .7, 3])
-def giant(far): m = V(520); statues.seated(m, 800 if far else 5200, .26 if far else .125, 1.18); return m.flood(.35, 7)
+def giant(far): m = V(520); statues.seated(m, 700 if far else 4000, .26 if far else .125, 1.18); return m.flood(.35, 7)
 @thing('tm_obelisk', K, 4, 4, 5000, glow=[13, '#ffc080', .9, 4])
 def obelisk(far): m = V(521); G = '#c98a6c'; m.box(0, -1, 0, 4.4, 2.4, 4.4, C2); P = [(1.35, 1.4), (.92, 23.0), (.02, 25.6)]; [m.lathe(0, 0, 0, [(a[0] * 1.414, a[1]), (b[0] * 1.414, b[1])], 4, c, g, .4) for a, b, c, g in ((P[0], P[1], G, 0), (P[1], P[2], GOLD, .3))]; m.V = [np.array((v[0] * .7071 - v[2] * .7071, v[1], v[0] * .7071 + v[2] * .7071)) if abs(v[1] - .2) > 1.21 else v for v in m.V]; m.N = [np.array((n[0] * .7071 - n[2] * .7071, n[1], n[0] * .7071 + n[2] * .7071)) for n in m.N]; far or [m.box(0, y, -1.36 + .43 * (y - 1.4) / 21.6 - .01, .5, .7, .05, ['#4a2a20', '#d9a84a'][i % 3 == 0]) for i, y in enumerate(np.arange(3, 21.5, 1.15))]; return m
 @thing('tm_falcon', K, 3, 3, 900)
@@ -97,7 +97,7 @@ def falcon(far): m = V(522); m.box(0, -1, .1, 2.6, 2.6, 3.4, C2); q = V(1); stat
 def catbig(far): m = V(523); m.box(0, -1, .1, 1.6, 2.0, 1.9, C2); q = V(1); statues.cat(q, 260 if far else 1300, .06 if far else .035, 1.15); q.V = [v + np.array((0, 1.0, 0)) for v in q.V]; join(m, q); m.lathe(0, 3.32, -.14, [(.36, 0), (.35, .10), (.20, .22), (.02, .25)], 8 if far else 14, '#f0ece0'); m.box(0, 3.33, -.52, .42, .03, .26, '#c8452f'); [m.box(0, 3.36 + .0, z, .66, .20, .05, '#c8452f') for z in (-.14,)]; return m      # (a racing cap)
 def join(m, q): i = len(m.V); m.V += q.V; m.N += q.N; m.C += q.C; m.K += q.K; m.I += [i + j for j in q.I]
 @thing('tm_mummy', K, 3, 2, 420, glow=[7, '#ffd08a', 1.0, 2])
-def mummywalk(far): m = V(524); statues.mummy(m, 500 if far else 3200, .035 if far else .018, 0, 1.22); return m
+def mummywalk(far): m = V(524); statues.mummy(m, 450 if far else 2600, .035 if far else .018, 0, 1.22); return m
 @thing('tm_mummywave', K, 3, 4, 420, glow=[7, '#ffd08a', 1.0, 2])
 def mummywave(far):      # sitting up is hard work: he stands in his open coffin and waves
     m = V(525); W = [(-.55, 0), (-.75, .8), (-.95, 1.7), (-.62, 2.3), (0, 2.5), (.62, 2.3), (.95, 1.7), (.75, .8), (.55, 0)]
@@ -119,9 +119,9 @@ def mummybike(far):
 def ram(far): m = V(530); m.box(0, -1, 0, 1.7, 2.0, 4.6, C2); m.box(0, .9, 0, 1.9, .16, 4.8, C); far or glyphs(m, -.7, .7, .1, .85, -2.32, 60, far, k=.8); statues.ram(m, 170 if far else 1300, .10 if far else .052); m.flood(.42, 2.6); m.lathe(1.15, 0, -2.2, [(.14, 0), (.17, .2), (.1, .24)], 6, '#ffd08a', .9); return m
 @thing('av_ramcap', K, 2, 5, 420, glow=[7, '#ffc27a', .9, .8])
 def ramhelmet(far):      # one ram of the eighty wears a cyclist's helmet
-    m = ram(far); m.lathe(0, 2.98, -.78, [(.36, 0), (.36, .10), (.26, .26), (.05, .33)], 8 if far else 16, '#e8542a', .05, .4); far or [m.box(x, 3.10, -.78, .05, .20, .56, '#2a2a2a') for x in (-.14, 0, .14)]; return m
+    m = V(531); m.lathe(0, 2.98, -.78, [(.36, 0), (.36, .10), (.26, .26), (.05, .33)], 8 if far else 16, '#e8542a', .05, .4); far or [m.box(x, 3.10, -.78, .05, .20, .56, '#2a2a2a') for x in (-.14, 0, .14)]; return m
 @thing('gz_sphinx', K, 40, 140, 9000, glow=[34, '#ffc890', 1.2, 6])
-def great(far): m = V(540); statues.sphinx(m, 2600 if far else 11000, .75 if far else .36, 1.62); return m.flood(.62, 30)
+def great(far): m = V(540); statues.sphinx(m, 2400 if far else 8800, .75 if far else .36, 1.62); return m.flood(.62, 30)
 @thing('gz_stela', K, 6, 3, 1200)
 def stela(far): m = V(541); P = outline('r', 0, 0, 4.6, 3.4, 4 if far else 10); m.poly(P, 0, '#b0765a'); [m.quad((*a, 0), (*a, .8), (*b, .8), (*b, 0), '#9a6448', both=True) for a, b in zip(P, P[1:])]; glyphs(m, -1.5, 1.5, .5, 4.6, -.02, 70, far, k=.7); return m
 @thing('gz_temple', K, 44, 30, 5000, glow=[20, '#ffb868', .9, 4])

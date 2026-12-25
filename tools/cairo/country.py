@@ -29,11 +29,13 @@ def apply(S, api):
         spot(a + 76, l - sd * 9 if abs(l) > 17 else sd * 8.4, 'donkey', 1, 1); people(a + 100, l - sd * (w / 2 + 3.4), 2, 'talk', 4)
     # ---- cane in tall blocks right at the road, sheaves, carts, workers in the fields
     for a, b, d in ((F + 330, F + 620, -8.6), (F + 1040, F + 1330, 9.2), (F + 1560, F + 1800, 9.2), (F + 2110, F + 2240, -8.6)):
-        for q in np.arange(a, b, 5.0): [beside(f'gr_cane{R.randrange(2)}', q, d + (2.4 if d > 0 else -2.4) * j, 'road', y=-.2, scale=R.uniform(.92, 1.12)) for j in range(3)]
+        for q in np.arange(a, b, 5.0): [beside('gr_cane0', q, d + (2.4 if d > 0 else -2.4) * j, 'road' if R.random() < .5 else 'away', y=-.2, scale=R.uniform(.92, 1.12)) for j in range(3)]
     for q, d in ((F + 700, -11), (F + 760, -15), (F + 820, -10), (F + 1420, 13), (F + 1470, 10), (F + 1900, -12), (F + 1960, 12), (F + 2300, -11), (F + 2380, -14), (F + 3350, 12), (F + 3420, -12)): beside('vl_sheaves', q, d, 'road', y='land')
     for q, d in ((F + 230, 6.8), (F + 960, -6.9), (F + 1500, 7.2), (F + 2060, -6.8), (F + 3310, 7.0)): beside('vl_cart', q, d, 'along', y='land'); spot(q + 5.6, d * 1.02, 'donkey', 1, .2)
     for q, d, n in ((F + 740, -17, 5), (F + 1440, 18, 5), (F + 1930, -17, 4), (F + 2330, -18, 5)): people(q, d, n, 'mixed', 22)
     for q, d, k, n in ((F + 640, -20, 'sheep', 12), (F + 1480, 26, 'goatBrown', 10), (F + 2000, 20, 'waterbuffalo', 5), (F + 3380, -22, 'goatBrown', 12)): spot(q, d, k, n, 9)
+    for q, d, n in ((F + 960, 17, 5), (F + 1900, -19, 6), (F + 700, -22, 5), (F + 2680, 15, 6), (F + 2640, -17, 5), (F + 1400, 24, 6), (F + 3480, 18, 5), (F + 2020, 16, 4)):      # the harvest: stooks in rows
+        [beside('vl_sheaves', q + 7 * (j % 3) + R.uniform(-1, 1), d + (6 if d > 0 else -6) * (j // 3) + R.uniform(-1, 1), 'road', y='land', turn=R.uniform(-60, 60), scale=R.uniform(.9, 1.25)) for j in range(n)]
     # ---- a lone farm and its pigeon towers between the villages, seen from far
     for q, d, k in ((F + 560, -34, 'vl_dove0'), (F + 1000, 30, 'vl_dove1'), (F + 1660, 34, 'vl_dove0'), (F + 2440, -30, 'vl_dove1'), (F + 3400, 30, 'vl_dove0'), (F + 1250, -52, 'vl_dove1')): p = off(q, d); put(k, p, at(q) - p, y=ground(p) - .1); G.add(Point(*p).buffer(8))
     for q, d in ((F + 590, -46), (F + 1020, 44), (F + 1690, 48), (F + 3370, 44)): p = off(q, d); put(f'vl_house{R.randrange(4)}', p, at(q) - p, y=ground(p) - .1)

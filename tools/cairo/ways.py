@@ -47,7 +47,7 @@ def city():
     for a, b, l, r in Y.floors():
         band('fl', a, b, -3.62, lambda m, l=l: -Y.wide(m, -1), '#c9b190', .10, 4, 1.4, .5, seed=2, edge='#e6d8ba'); band('fl', a, b, 3.62, lambda m: Y.wide(m, 1), '#c9b190', .10, 4, 1.4, .5, seed=3, edge='#e6d8ba')
 def river():
-    a, b = P.QUAY - 18, P.BR0 - 6; edge = lambda m: Y.bank(m); band('rv', a, b, 3.62, lambda m: edge(m) - .1, '#d2bd98', .12, 4, 1.3, .5, seed=4, edge='#e6d8ba'); band('rv', a, b, -3.62, -9.5, '#cdb692', .12, 4, 1.3, .5, seed=5, edge='#e6d8ba')
+    a, b = P.QUAY - 18, P.BR0 - 6; edge = lambda m: Y.bank(m); band('rv', a, b, 3.62, lambda m: edge(m) - .1, '#d2bd98', .12, 4, 2.0, .5, seed=4, edge='#e6d8ba'); band('rv', a, b, -3.62, -9.5, '#cdb692', .12, 4, 2.0, .5, seed=5, edge='#e6d8ba')
     for m in np.arange(a, b, 4.0):      # the wall down into the water
         e = min(b, m + 4); C = cell('rv', m); h0, h1 = float(height(m)) + .12, float(height(e)) + .12; u = way(m); r = (u[1], 0, u[0]); [C.q(r, C.P(off(m, edge(m)), z0 if z0 > 0 else z0), C.P(off(e, edge(e)), z0), C.P(off(e, edge(e)), z1 if z1 < 9 else h1), C.P(off(m, edge(m)), z1 if z1 < 9 else h0), c) for z0, z1, c in ((-1.6, .5, '#6a6a50'), (.5, 99, '#bfa680'))]
     for m in np.arange(a, b - .1, 4.0): rail_at('rv', m, min(b, m + 4), edge)
@@ -86,7 +86,7 @@ def canals():
             e = min(b, m + 8); C = cell('cl', m); Q = lambda l0, l1, z0, z1, c, g=0: C.q(UPW, C.P(off(m, l0), lo(m) + z0), C.P(off(e, l0), lo(e) + z0), C.P(off(e, l1), lo(e) + z1), C.P(off(m, l1), lo(m) + z1), c, 0, g); Q(l - w / 2, l + w / 2, 0, 0, '#2f5a62', .95); Q(l - w / 2 - 1.7, l - w / 2, 1.0, -.06, tint('#7a6238', .9 + .2 * rr.random())); Q(l + w / 2, l + w / 2 + 1.7, -.06, 1.0, tint('#7a6238', .9 + .2 * rr.random())); Q(l - w / 2 - 2.3, l - w / 2 - 1.7, .98, 1.0, '#5f7a36'); Q(l + w / 2 + 1.7, l + w / 2 + 2.3, 1.0, .98, '#5f7a36')
 def giza():
     a, b = P.TEMPLE0 - 40, P.END + 2; f = lambda m: Y.apron(m)
-    for sd in (-1, 1): band('av', a, b, sd * 3.62, lambda m, sd=sd: sd * f(m), '#cfb68c', .06, 5, 1.7, .5, seed=8, tone=.09, edge='#e2cfa6')
+    for sd in (-1, 1): band('av', a, b, sd * 3.62, lambda m, sd=sd: sd * f(m), '#cfb68c', .06, 5, 2.5, .5, seed=8, tone=.09, edge='#e2cfa6')
     band('av', P.END + 2, P.END + 74, -24.5, 24.5, '#cfb68c', .06, 4, 1.7, seed=9, tone=.09); R = np.random.default_rng(12); C = cell('ct', 0); C.o[:] = (0, -300); PIECES['ct0'] = (0, -300)      # and beyond it the great court at the pyramids' feet, softly lit from its own lamps: a paved way to each
     def slab(x0, x1, y0, y1, h, col, glow): C.q(UPW, C.P((x0, y0), h), C.P((x1, y0), h), C.P((x1, y1), h), C.P((x0, y1), h), col, glow)
     y0 = float(at(P.END + 74)[1]); h = float(height(P.END)) + .05

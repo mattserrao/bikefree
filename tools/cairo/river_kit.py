@@ -100,7 +100,7 @@ def oven(far): m = V(337); m.lathe(0, -.1, 0, [(1.1, 0), (1.12, .7), (.85, 1.25)
 @thing('vl_cart', K, 3, 5, 300, .9)
 def donkeycart(far):      # a cart of green clover (the donkey is one of the game's animals)
     m = V(338); [m.lathe(q * .85, .55, .3, [(.02, 0), (.55, 0), (.55, .08), (.02, .08)], 9 if far else 18, '#c8452f', axis=(1, 0, 0)) for q in (-1, 1)]; m.box(0, .7, .3, 1.5, .18, 2.8, '#2f7a9a'); [m.rod((q * .5, .8, -1.0), (q * .42, .9, -2.9), .05, .04, 4, WOOD) for q in (-1, 1)]; R = m.R; [m.ball(R.uniform(-.55, .55), 1.1 + R.uniform(0, .5), .3 + R.uniform(-1.1, 1.1), R.uniform(.28, .45), tint('#5f9a34', R.uniform(.8, 1.2)), 5 if far else 7, sy=.8) for _ in range(6 if far else 18)]; return m
-for k in range(2):
+for k in range(1):
     @thing(f'gr_cane{k}', K, reach=520)
     def cane(far, k=k):      # a block of sugar cane, five metres of it, three high
         m = V(340 + k); R = m.R; n = 14 if far else 34

@@ -4,13 +4,14 @@ import numpy as np
 from . import plan as P
 from .place import R, beside, ground, put
 from .plan import at, find, height, off
+from .way import scene_xz
 
 
 def apply(S, api):
     m = api['m']; ll = lambda x, y: [round(float(v), 6) for v in P.ll(x, y)]; pyr = lambda q, **o: {'lat': ll(q[0], q[1])[0], 'lon': ll(q[0], q[1])[1], 'halfM': q[2], 'highM': q[3], 'footM': q[4], **o}
     show = dict(show=True); beams = [{'lat': ll(x, y)[0], 'lon': ll(x, y)[1], 'y': 48, 'highM': 520, 'leanDeg': l, 'azDeg': a, 'color': c} for x, y, l, a, c in ((-520, -60, 16, 40, '#ffd9a0'), (-160, -30, 9, -30, '#a0e0ff'), (175, -30, 9, 20, '#ffb0d0'), (590, -50, 16, -40, '#ffd9a0'), (-240, 400, 5, 0, '#c0b0ff'), (180, 420, 6, 60, '#a0ffe0'))]
     S['casedPyramids'] = {'list': [pyr(P.PYR['Khufu'], color='#efe2c6', **show), pyr(P.PYR['Khafre'], color='#f2e6cc', rider=True, **show), pyr(P.PYR['Menkaure'], color='#ead2b4', **show), pyr(P.STEP, steps=6, color='#dcbd8c'), *[pyr((x, y, 26, 34, 48), color='#e8d6b4', **show) for x, y in ((590, 120), (590, 200), (-335, -90), (-420, -90))]],
-        'show': {'fromM': m(P.TEMPLE1 - 60), 'fullM': m(P.TEMPLE1 + 520), 'k': .9}, 'beams': beams, 'far': [pyr((-2500, -8800, 170, 160, 30), color='#dcbf94', tip=0), pyr((-1500, -9900, 150, 150, 30), color='#dcbf94', tip=0)]}
+        'show': {'fromM': m(P.TEMPLE0 + 40), 'fullM': m(P.TEMPLE1 + 40), 'k': .95}, 'beams': beams, 'far': [pyr((-2500, -8800, 170, 160, 30), color='#dcbf94', tip=0), pyr((-1500, -9900, 150, 150, 30), color='#dcbf94', tip=0)]}
     # ---- the temple: pylons, kings and obelisks before them, columns on both hands, the open gate that frames the pyramid
     a, b = P.TEMPLE0, P.TEMPLE1; H = lambda q: float(height(q))
     beside('tm_pylon', a, .01, 'back', y=0)
@@ -30,7 +31,7 @@ def apply(S, api):
     # the finds: who lives in the ruin
     beside('tm_mummywave', a + 70, 9.6, 'road', y=0, turn=-30); beside('tm_mummy', a + 133, -9.0, 'road', y=0, turn=25); beside('tm_bike', a + 176, 4.9, 'along', y=.02); beside('tm_cat', a + 92, -9.4, 'road', y=0, turn=-20); [beside('tm_falcon', b - 9, sd * 5.4, 'back', y=0) for sd in (-1, 1)]
     # ---- the avenue: eighty rams; one of them ready to ride
-    for i, q in enumerate(np.arange(P.AVENUE - 20, P.SPHINXM - 96, 14.5)): [beside('av_ramcap' if (i == 21 and sd < 0) else 'av_ram', q, sd * 8.6, 'road', y=0) for sd in (-1, 1)]; i % 4 == 2 and [beside('ds_torch', q + 7.2, sd * 5.6, 'road') for sd in (-1, 1)]
+    for i, q in enumerate(np.arange(P.AVENUE - 20, P.SPHINXM - 96, 14.5)): [beside('av_ram', q, sd * 8.6, 'road', y=0) for sd in (-1, 1)]; i == 21 and beside('av_ramcap', q, -8.6, 'road', y=0); i % 4 == 2 and [beside('ds_torch', q + 7.2, sd * 5.6, 'road') for sd in (-1, 1)]
     x, y, *_ = P.SPHINX; put('gz_sphinx', (x, y), (0, -1), y=ground((x, y - 20)) + .0); put('gz_stela', (x, y - 44), (0, -1), y=ground((x, y - 44)))
     [put('gz_lamp', (x + dx, y + dy), (0, 1), y=ground((x + dx, y + dy))) for dx, dy in ((-14, -64), (14, -64), (-15, 0), (16, 0), (-15, 50), (16, 50))]
     # ---- at the foot of the pyramids
@@ -52,4 +53,4 @@ def apply(S, api):
     for i, q in enumerate(np.arange(P.SPHINXM - 60, P.END + 30, 17)): [beside('ca_lamp', q, sd * 12.6, 'road') for sd in (-1, 1)]
     for i, q in enumerate(np.arange(P.SPHINXM + 40, P.END + 20, 12.5)): [beside(['st_lamps', 'st_tea', 'st_spice', 'st_fruit', 'st_cloth', 'st_tea', 'st_copper', 'st_bread'][(i + 3 * (sd > 0)) % 8], q, sd * 16.5, 'road') for sd in (-1, 1) if sd < 0 or q > P.SPHINXM + 120]
     S.setdefault('treeRows', []).append({'fromM': m(P.SPHINXM + 70), 'toM': api['END'], 'everyM': 14, 'lateralM': 20.5, 'species': ['dattier0', 'dattier1'], 'gap': 0}); S['treeRows'].append({'fromM': m(P.AVENUE - 20), 'toM': m(P.SPHINXM - 90), 'everyM': 29, 'lateralM': 14, 'species': ['dattier0', 'dattier1'], 'gap': .1})
-    S['skyLanterns'] = {'fromM': m(P.SPHINXM - 420), 'toM': api['END'] + 80, 'count': 900, 'areas': [{'lat': ll(px, py)[0], 'lon': ll(px, py)[1], 'r': r} for px, py, r in ((-60, -640, 34), (74, -640, 34), (-70, -470, 40), (80, -470, 40), (0, -330, 60), (-52, -900, 26), (58, -820, 22))], 'y': 40, 'highM': 230, 'mps': 3.0, 'size': 1.35, 'wind': [.35, .2], 'colors': ['#ffb35a', '#ffd08a', '#ff9a5a', '#ffe0b0']}
+    S['skyLanterns'] = {'fromM': m(P.TEMPLE1 - 120), 'toM': api['END'] + 80, 'count': 900, 'areas': [dict(zip('xz', (round(float(v), 1) for v in scene_xz(px, py)))) | {'r': r} for px, py, r in ((-60, -640, 34), (74, -640, 34), (-70, -470, 40), (80, -470, 40), (0, -330, 60), (-52, -900, 26), (58, -820, 22))], 'y': 40, 'highM': 230, 'mps': 3.0, 'size': 1.35, 'wind': [.35, .2], 'colors': ['#ffb35a', '#ffd08a', '#ff9a5a', '#ffe0b0']}

@@ -30,5 +30,5 @@ V1, V2 = (find(4700, -1620) - 130, find(4700, -1620) + 260), (find(4880, -2380) 
 def apron(m):
     if m < P.TEMPLE0 - 8: return 9 + 9 * np.clip((m - P.TEMPLE0 + 40) / 32, 0, 1)
     if m < P.TEMPLE1 + 12: return 17.5
-    if m < P.SPHINXM - 70: return 10.5
-    return 10.5 + 14 * np.clip((m - P.SPHINXM + 70) / 60, 0, 1)
+    if m < P.SPHINXM - 70: return 17.5 + 6.5 * np.clip((m - P.TEMPLE1 - 12) / 8, 0, 1)
+    return 24 + .5 * np.clip((m - P.SPHINXM + 70) / 60, 0, 1)
