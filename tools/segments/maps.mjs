@@ -389,12 +389,13 @@ export const MAPS = {
   },
   kigali: {
     kind: 'scene', name: "Kigali", banner: { kom: 'KOM', summit: 'SUMMIT', sprint: 'SPRINT', finish: 'FINISH' },
-    climbs: [{ name: "Kacyiru", sub: "Out of the valley", fromM: 6000, toM: 7500, slackM: 300 }],
+    climbs: [{ name: "Kigali Golf", sub: "Out of the valley", fromM: 6000, toM: 7500, slackM: 300 }, { name: "Kimihurura", sub: "The cobbles", fromM: 12740, toM: 13980, slackM: 60 }],      // [kigali treatment, 25 Dec 2026] (the owner: the whole real climb; what was called Kacyiru is the golf climb)
     achievements(ctx) {
       const A = [], { sets } = ctx;
-      sets.circuit = [["golf", "Kigali Golf", 3020], ["kimihurura", "Kimihurura", 12860]].map(([i, n, m]) => ctx.atPoint(i, n, m, 80));
+      sets.circuit = [["golf", "Kigali Golf", 7250], ["kimihurura", "Kimihurura", 13900]].map(([i, n, m]) => ctx.atPoint(i, n, m, 80));
       A.push({ id: "circuit", name: "The Worlds circuit", description: "Ride over the golf climb and the cobbles", icon: 'landmark', criteria: visit("circuit") });
-      { const c = seg(ctx, "Kacyiru"); if (c) A.push({ id: "climb", name: "Out of the valley", description: "Climb from the valley floor to Kacyiru", icon: 'kom', criteria: c }); }
+      { const c = seg(ctx, "Kigali Golf"); if (c) A.push({ id: "climb", name: "Out of the valley", description: "Climb from the valley floor up past the golf course", icon: 'kom', criteria: c }); }
+      { const c = seg(ctx, "Kimihurura"); if (c) A.push({ id: "cobbles", name: "Ten deep", description: "Climb the cobbles of Kimihurura", icon: 'kom', criteria: c }); }
       return [...A, ...japanStage(ctx, "Kigali", "Finish by the Convention Centre"), ...standardAchievements(ctx, { name: "Kigali", ride: 15, total: [100, 500], firstKom: 'First summit prize', allKoms: 'King of Kigali' })];
     },
   },

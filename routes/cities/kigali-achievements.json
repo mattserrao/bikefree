@@ -7,15 +7,15 @@
    {
     "id": "golf",
     "name": "Kigali Golf",
-    "lat": -1.934546,
-    "lon": 30.098662,
+    "lat": -1.940414,
+    "lon": 30.089807,
     "r": 80
    },
    {
     "id": "kimihurura",
     "name": "Kimihurura",
-    "lat": -1.951832,
-    "lon": 30.083992,
+    "lat": -1.951484,
+    "lon": 30.083468,
     "r": 80
    }
   ],
@@ -23,8 +23,8 @@
    {
     "id": "finish",
     "name": "Finish, Kigali",
-    "lat": -1.953884,
-    "lon": 30.095563,
+    "lat": -1.95389,
+    "lon": 30.095564,
     "r": 40
    }
   ]
@@ -45,12 +45,24 @@
   {
    "id": "kigali-climb",
    "name": "Out of the valley",
-   "description": "Climb from the valley floor to Kacyiru",
+   "description": "Climb from the valley floor up past the golf course",
    "icon": "kom",
    "criteria": {
     "type": "segments",
     "ids": [
-     "kigali-climb-kacyiru"
+     "kigali-climb-kigali-golf"
+    ]
+   }
+  },
+  {
+   "id": "kigali-cobbles",
+   "name": "Ten deep",
+   "description": "Climb the cobbles of Kimihurura",
+   "icon": "kom",
+   "criteria": {
+    "type": "segments",
+    "ids": [
+     "kigali-climb-kimihurura"
     ]
    }
   },
@@ -75,6 +87,17 @@
     "type": "segments",
     "kind": "climb",
     "count": 1
+   }
+  },
+  {
+   "id": "kigali-all-koms",
+   "name": "King of Kigali",
+   "description": "Complete every timed climb in Kigali (2)",
+   "icon": "kom",
+   "criteria": {
+    "type": "segments",
+    "kind": "climb",
+    "all": true
    }
   },
   {
