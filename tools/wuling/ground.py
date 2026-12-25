@@ -6,7 +6,7 @@ import base64, json, math, os, sys
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from citylib.grid_edit import Grid
-from wuling.land import CUTS, FAN, LOOK, PADS, PASS, TEA, SHIMEN, S, TUNNEL, noise, peaks, ridged
+from wuling.land import CUTS, FALLS, FAN, LOOK, PADS, PASS, TEA, SHIMEN, S, TUNNEL, noise, peaks, ridged
 from wuling.way import ROOT, WAY as W
 F = lambda q: os.path.join(ROOT, 'routes/scenes', q); GRID, FAR, PLACES, NOTE = F('wuling-terrain.grid.bin.gz'), F('wuling-far.json'), F('wuling-places.bin.gz'), 'tools/wuling/ground.py'
 
@@ -28,6 +28,7 @@ def near(h, x, y, r, m, lat, road):
     cut = np.zeros(h.shape); high = np.zeros(h.shape)
     for a, b, sd, H in CUTS: k = S(a - 22, a + 14, m) * S(b + 22, b - 14, m) * (s == sd); cut = np.maximum(cut, k); high = np.maximum(high, k * H)
     wall = road + .2 + np.minimum(2.6 * np.maximum(r - 7.6, 0), high) + (.62 + .2 * n) * np.maximum(r - 7.6 - high / 2.6, 0); cap = cap + (np.maximum(wall, cap) - cap) * cut; tun = S(TUNNEL[0] - 34, TUNNEL[0] - 6, m) * S(TUNNEL[1] + 34, TUNNEL[1] + 6, m); k = S(150, 60, r) * (1 - tun) * (r > 5.5)
+    for a, sd in FALLS: q = S(34, 20, np.abs(m - a)) * (s == sd); bowl = road - .3 + np.minimum(2.4 * np.maximum(r - 13.5, 0), 17) + .55 * np.maximum(r - 21, 0); cap = cap + (np.maximum(bowl, 0 * cap) - cap) * q; h = np.where((q > .5) & (r > 13.5) & (r < 60), np.maximum(h, np.minimum(bowl, h + 9)), h)
     h = h - np.maximum(0, h - cap) * k
     foot = road - .5 - (.72 + .2 * n) * np.maximum(r - 6.8, 0); h = h + np.maximum(0, foot - h) * S(70, 26, r) * (r > 5.5) * (1 - tun)
     # Mount Shimen's flank, from the verge up to its top in one slope

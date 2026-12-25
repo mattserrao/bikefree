@@ -9,7 +9,7 @@ P = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 's
 def look(name, a, b, brg, km, mx, **o):
     """From metre a to b towards a compass bearing, so far away (km), no more than mx degrees off the road."""
     x, y = W.xy((a + b) / 2); la, lo = W.ll(x + math.sin(math.radians(brg)) * km * 1000, y + math.cos(math.radians(brg)) * km * 1000); return {'name': name, 'fromM': a, 'toM': b, 'lat': round(la, 5), 'lon': round(lo, 5), 'topM': 0, 'maxDeg': mx, 'backM': 4, 'wideDeg': 6, 'easeM': 70, 'clearM': 90, **o}
-G = [look('Through the gap', 3170, 3250, 170, 6, 34, easeM=50), look('Out of the wood, down on the cloud', 7120, 7260, 92, 9, 62, riseM=1.5, clearM=420), look('The white sea below the ridge', 9330, 9520, 96, 9, 66, riseM=1.2), look('Qilai over the cloud', 10560, 10700, 105, 8, 60), look('The hillside in flower', 11600, 11760, 60, .12, 34, topM=26, easeM=60), look('East from Mount Shimen', 12320, 12420, 104, 8, 56, easeM=55), look('The peaks in the west', 13880, 14000, 236, 9, 40, riseM=2.2, easeM=70)]
+G = [look('Through the gap', 3170, 3250, 170, 6, 34, easeM=50), look('White between the firs', 5470, 5580, 95, 5, 44, easeM=55), look('Out of the wood, down on the cloud', 7120, 7260, 92, 9, 62, riseM=1.5, clearM=420), look('The white sea below the ridge', 9330, 9520, 96, 9, 66, riseM=1.2), look('Qilai over the cloud', 10560, 10700, 105, 8, 60), look('The hillside in flower', 11600, 11760, 60, .12, 34, topM=26, easeM=60), look('East from Mount Shimen', 12320, 12420, 104, 8, 56, easeM=55), look('The peaks in the west', 13880, 14000, 236, 9, 40, riseM=2.2, easeM=70)]
 
 
 def main():      # (only this route's lines: the rest of the file stays to the letter)

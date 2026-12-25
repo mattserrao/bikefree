@@ -323,7 +323,7 @@ def crag(seed, H, n):
         R = np.random.default_rng(seed); k = (n, max(3, n * 2 // 3), max(2, n // 2))[m.l]; tilt = .34
         for i in range(k):
             q = (i + .5) / k; x = (q - .5) * H * 1.5; h = H * (.35 + .65 * math.sin(math.pi * (.12 + .76 * q)) ** 1.2) * R.uniform(.74, 1.06); w = H * 1.5 / k * R.uniform(.8, 2.1); d = H * .62 * R.uniform(.5, 1.15); z = R.uniform(-.1, .1) * H; c = rgb(('#6a6c6a', '#5b5e5e', '#7a7a74', '#646662')[i % 4])
-            lo = [(x - w / 2, -6, z - d / 2), (x + w / 2, -6, z - d / 2 + R.uniform(-.2, .2)), (x + w / 2, -6, z + d / 2), (x - w / 2, -6, z + d / 2)]; hh = [h * R.uniform(.78, 1), h, h * R.uniform(.7, .95), h * R.uniform(.6, .9)]; hi = [(p[0] * .96 + tilt * a, a, p[2] * .80 + z * .2) for p, a in zip(lo, hh)]
+            lo = [(x - w / 2, -6, z - d / 2), (x + w / 2, -6, z - d / 2 + R.uniform(-.2, .2)), (x + w / 2, -6, z + d / 2), (x - w / 2, -6, z + d / 2)]; hh = [h * R.uniform(.78, 1), h, h * R.uniform(.7, .95), h * R.uniform(.6, .9)]; hi = [((p[0] - x) * .42 + x + tilt * a, a, (p[2] - z) * .34 + z) for p, a in zip(lo, hh)]
             for a in range(4): b = (a + 1) % 4; m.quad(lo[a], hi[a], hi[b], lo[b], c * (.86 + .10 * (a % 2)))
             m.quad(hi[0], hi[3], hi[2], hi[1], c * 1.12)
     return f

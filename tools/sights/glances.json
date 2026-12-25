@@ -1890,6 +1890,19 @@
    "clearM": 90
   },
   {
+   "name": "White between the firs",
+   "fromM": 5470,
+   "toM": 5580,
+   "lat": 24.17467,
+   "lon": 121.35218,
+   "topM": 0,
+   "maxDeg": 44,
+   "backM": 4,
+   "wideDeg": 6,
+   "easeM": 55,
+   "clearM": 90
+  },
+  {
    "name": "Out of the wood, down on the cloud",
    "fromM": 7120,
    "toM": 7260,
