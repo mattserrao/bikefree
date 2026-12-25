@@ -368,7 +368,7 @@ def main():
                 O[q.replace('sv_', 'mp_')] = {**a, 'color': base64.b64encode(np.clip(c, 0, 255).astype(np.uint8).tobytes()).decode()}
     for l, tail in enumerate(('', '-lod1', '-lod2')): O['mp_truss' + tail] = pack(truss(l)); O.update({f'mp_canto{k}_wornrock{tail}': pack(canto(k, l)) for k in range(4)}); O.update({'mp_oso' + tail: BEAR['lt_oso' + tail]}); O['mp_pena_wornrock' + tail] = pack(pena(l)); from machupicchu import stairs; O.update({f'mp_escalera{k}_cutstack{tail}': pack(stairs.model(k, l)) for k in range(stairs.GROUPS)} if os.path.exists(stairs.FILE) else {})
     from inca import slim; f = P('models/machupicchu/line.json'); json.dump({'format': json.load(open(P('models/southern/falls.json')))['format'], 'positionScale': 50, 'note': 'Machu Picchu: the train and the bridge — tools/machupicchu/kit.py', 'assets': {k: slim(v) for k, v in O.items()}}, open(f, 'w'), separators=(',', ':'))
-    print({os.path.basename(q): len(gzip.compress(open(q, 'rb').read())) // 1024 for q in (P('models/machupicchu/street.json'), f)}, 'kB zipped', sorted(O))
+    print({os.path.basename(q): len(gzip.compress(open(q, 'rb').read(), mtime=0)) // 1024 for q in (P('models/machupicchu/street.json'), f)}, 'kB zipped', sorted(O))
     if '-v' in sys.argv: print({n: [len(f(q).I) // 3 for q in (0, 1)] for n, f in EXTRA.items()})
 
 

@@ -123,4 +123,4 @@ if __name__ == '__main__':
         for k in I.CROPS: A[f'mp_{k}{tail}'] = pack(I.crop(k, l))
     json.dump([[round(v, 2) if not isinstance(v, str) else v for v in b] for b in beds()], open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'beds.json'), 'w'), separators=(',', ':'))
     p = os.path.join(way.ROOT, 'models/machupicchu/city.json'); json.dump({'format': json.load(open(os.path.join(way.ROOT, 'models/southern/falls.json')))['format'], 'positionScale': SCALE, 'note': 'Machu Picchu: the citadel — tools/machupicchu/city.py on tools/inca', 'assets': {k: I.slim(v, 4 if k[3:8] in ('farm_', 'north', 'south') else 1) for k, v in A.items()}}, open(p, 'w'), separators=(',', ':'))
-    import gzip; print(len(HOUSES), 'houses', len(gzip.compress(open(p, 'rb').read())) // 1024, 'kB zipped', {k: v['triangles'] for k, v in A.items()})
+    import gzip; print(len(HOUSES), 'houses', len(gzip.compress(open(p, 'rb').read(), mtime=0)) // 1024, 'kB zipped', {k: v['triangles'] for k, v in A.items()})
