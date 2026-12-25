@@ -1134,6 +1134,19 @@
  ],
  "madrid": [
   {
+   "name": "The palace of Cibeles, far",
+   "fromM": 1330,
+   "toM": 1480,
+   "lat": 40.4189203,
+   "lon": -3.6923421,
+   "topM": 70,
+   "maxDeg": 12,
+   "backM": 6,
+   "clearM": 110,
+   "wideDeg": 5,
+   "easeM": 60
+  },
+  {
    "name": "The Alcala gate",
    "fromM": 3520,
    "toM": 3700,
@@ -1145,6 +1158,19 @@
    "clearM": 110,
    "wideDeg": 5,
    "easeM": 54
+  },
+  {
+   "name": "The palace of Cibeles",
+   "fromM": 5840,
+   "toM": 6040,
+   "lat": 40.4189203,
+   "lon": -3.6923421,
+   "topM": 70,
+   "maxDeg": 12,
+   "backM": 6,
+   "clearM": 110,
+   "wideDeg": 5,
+   "easeM": 60
   }
  ],
  "meteora": [
