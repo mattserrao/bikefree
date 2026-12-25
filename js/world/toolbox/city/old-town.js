@@ -3,6 +3,7 @@
 //
 //   "oldTown": { "stretches": [{ "fromM", "toM", "sides": ["left","right"], "roadM": 3.5, "walkM": 3, "gaps": [[fromM, toM, "left"]], "houses": [names] }], "seed": 1, "strings": [[fromM, toM, everyM]], "things": true }
 //
+//                 "without": ["vespa"] [kotor treatment]: things that never stand there
 //                 "dressed": true [sydney treatment]: the houses' stone in clean dressed blocks, not its cloudy grain
 //                 a stretch with "even": true [sydney treatment]: all its houses of one height (lengths of one long building)
 //   const K = await loadTown('models/town/town-it.json')
@@ -212,7 +213,7 @@ export function planOldTown(cfg, { frameAt, index, dist, K, solid = [] }) {
   // what stands at the houses' feet
   const road = (z) => z.roadM ?? 3.5;
   /** at the model's own x (a share of its front) and `out` metres before its wall; things' fronts are −z, as the houses' */
-  const put = (asset, h, u, out, rot = 0, o = {}) => { const c = Math.cos(h.rot), q = Math.sin(h.rot), lx = u * h.L, dx = c * lx - q * out, dz = -q * lx - c * out, ds = dx * h.tx + dz * h.tz; things.push({ asset, x: h.x + dx, z: h.z + dz, y: frameAt(Math.max(0, h.s + ds)).y + ROAD_Y + WALK + .02, rot: h.rot + rot, scale: o.scale || 1, s: h.s + ds }); };
+  const put = (asset, h, u, out, rot = 0, o = {}) => { if (cfg.without?.includes(asset)) return; const c = Math.cos(h.rot), q = Math.sin(h.rot), lx = u * h.L, dx = c * lx - q * out, dz = -q * lx - c * out, ds = dx * h.tx + dz * h.tz; things.push({ asset, x: h.x + dx, z: h.z + dz, y: frameAt(Math.max(0, h.s + ds)).y + ROAD_Y + WALK + .02, rot: h.rot + rot, scale: o.scale || 1, s: h.s + ds }); };
   if (cfg.things !== false) for (const h of houses) {
     const r = h01(h.x, h.z), q = h01(h.z, h.x), busy = (cfg.busy || []).some(([a, b]) => h.s > a && h.s < b);
     if (cfg.weeds !== false) for (let i = 0; i < Math.round(h.L * .9); i++) { const t = h01(h.x + i * 3.1, h.z); put(t < .75 ? 'ciuffi' : 'ciuffo', h, t < .4 ? h01(i, h.x) - .5 : h01(i, h.z) - .5, .06, 0, { scale: .7 + .7 * h01(i, 9) }); }
