@@ -78,7 +78,7 @@ def lantern(m, x, y, z, r, h, far, col=LIT):
     if not far: [m.rod((x + math.cos(i / s * tau) * r * .72, y, z + math.sin(i / s * tau) * r * .72), (x + math.cos(i / s * tau) * r * 1.02, y + h * .8, z + math.sin(i / s * tau) * r * 1.02), .012, .012, 3, '#6b4a26') for i in range(s)]
 @thing('mk_lamp', 420, .4, [17, WARM, 1.0, 4.4])
 def lamp(far): m = M(10); s = 8 if not far else 5; m.lathe(0, 0, 0, [(.26, 0), (.26, .16), (.18, .24), (.13, .9), (.07, 1.0), (.055, 4.0), (.10, 4.06), (.05, 4.16)], s, '#3a2a20'); m.lathe(0, 1.0, 0, [(.1, 0), (.1, .1)], s, '#2f7a58'); lantern(m, 0, 4.2, 0, .25, .72, far); return m
-@thing('mk_torch', 420, .5, [16, '#ff9a48', 1.15, 1.5])
+@thing('mk_torch', 420, .5, [14, '#ffb070', .7, 1.5])
 def torch(far): m = M(11); [m.rod((math.cos(a) * .34, 0, math.sin(a) * .34), (math.cos(a) * .1, .8, math.sin(a) * .1), .03, .03, 4, DARK) for a in (0, 2.09, 4.19)]; m.lathe(0, .72, 0, [(.08, 0), (.30, .14), (.38, .34), (.33, .33)], 9 if not far else 5, '#4a3a30'); fire(m, 0, .96, 0, .3, .72, far); return m
 @thing('mk_string', 300, 0, [13, WARM, .75, 0])
 def string(far):      # across the lane, 12 m: seven lanterns on two sagging wires

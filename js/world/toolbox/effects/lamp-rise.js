@@ -1,9 +1,9 @@
 // The moment a square's lamps come on: a landmark lit from its foot to its top, then a hundred lamps one after the other ahead of the rider, and they stay on for the rest of the evening, later laps too. [marrakech treatment, 25 Dec 2026]
 //
 //   scene "lampRise": { "flood": [{ "kit": a street kit's file, "asset", "at": [lat, lon], "y": its foot, m above the sea, "yaw", "scale", "highM": how high it is, "fromM", "fullM": the ride's metres between which the light climbs it, "k": 1, "rest": .1 how much of it shows before }],
-//                       "lamps": { "fromM", "fullM", "points": [[lat, lon, m over the ground], …], "colors", "sizeM": .5, "k": 1 }, "pool": { "at": [lat, lon], "r": m, "k": .5 } (the ground under them; needs a scene with fireworks: street-light.js pool), "wakeAt": .5 }
+//                       "lamps": { "fromM", "fullM", "points": [[lat, lon, m over the ground], …], "colors", "sizeM": .5, "k": 1 }, "pool": { "at": [lat, lon], "r": m, "k": .5 } (the ground under them; needs a scene with fireworks: street-light.js pool), "wakeAt": .5, "seenToM": 6000 }
 //   const L = new LampRise(parent, cfg, { toLocal, heightAt, metre, dusk, light, low })      L.tick(dt, camera) · L.dispose()      riseAt(s, was, { fromM, fullM }) pure
-// "wakeAt": it is only evening enough from this level of the city's lamps on (cityBlocks.live); under it all is out, so a new ride begins in daylight again. A version of the game without that level has everything on. One draw for the lamps, one for each landmark.
+// "wakeAt": it is only evening enough from this level of the city's lamps on (cityBlocks.live); under it all is out, so a new ride begins in daylight again. "seenToM": a lap's metres up to which it is only dark when the lap has been ridden before: there all is on. A version of the game without that level has everything on. One draw for the lamps, one for each landmark.
 import * as THREE from '../../../../vendor/three.js';
 import { StreetKit, loadStreetKit } from '../city/tokyo-street.js';
 
@@ -33,7 +33,7 @@ export class LampRise {
   }
   tick(dt, camera) {
     const c = camera?.position || camera; if (!c) return; const s = this.o.metre(c), D = this.o.dusk?.(), all = D == null, up = all || D > (this.c.wakeAt ?? .5); if (s == null && !all) return;
-    const go = (q, k) => (all ? 1 : up ? riseAt(s, k, q) : 0);
+    const past = up && s < (this.c.seenToM ?? -1), go = (q, k) => (all || past ? 1 : up ? riseAt(s, k, q) : 0);
     for (const q of this.floods) { q.k = go(q.f, q.k); const e = q.k * q.k * (3 - 2 * q.k), H = (q.f.highM || 60) * (q.f.scale || 1); q.U.value.x = q.y - 1 + e * (H * 1.2 + 2); q.U.value.w = q.k > 0 ? q.f.k ?? 1 : 0; q.S.tick(dt, camera); }
     if (!this.p) return; this.k = go(this.c.lamps, this.k); this.m.uniforms.uK.value = this.k; this.p.visible = this.k > 0;
     if (camera?.projectionMatrix && globalThis.innerHeight) this.m.uniforms.uH.value = globalThis.innerHeight * camera.projectionMatrix.elements[5] / 2;

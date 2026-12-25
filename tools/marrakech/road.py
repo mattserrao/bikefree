@@ -46,7 +46,7 @@ def apply(S, api):
     END = api['END']
     for k in ('andenes', 'buildingKit', 'homes', 'frontRow', 'poles'): S.pop(k, None)
     z = lambda a, b, **o: {'fromM': a, 'toM': b, 'surface': 'fresh', 'tone': 1.06, 'warm': .08, 'edges': False, 'centre': 0, **o}
-    S['road'].update(one=1, summer=1, wear=.80, damp=[[0, .02], [7600, .04], [9000, .22], [9900, .34], [END, .40]], surface='fresh', markings='fr', zones=[z(0, END)]); S['road'].pop('tint', None)
+    S['road'].update(one=1, summer=1, wear=.80, damp=[[0, 0], [8380, 0], [9000, .22], [9900, .34], [END, .40]], surface='fresh', markings='fr', zones=[z(0, END)]); S['road'].pop('tint', None)
     dash = lambda a, b, lat=0, on=3, every=9, w=.12: {'fromM': a, 'toM': b, 'lat': lat, 'on': on, 'every': every, 'w': w}
     st = [dict(fromM=a, toM=min(b, END), right=r, walkR=wr, beyondR=br, left=l, walkL=wl, beyondL=bl) for a, b, r, wr, br, l, wl, bl in ST]
     S['avenue'] = {'one': 1, 'summer': 1, 'smooth': 1, 'chunkM': 640, 'asphalt': '#706b67', 'walk': '#b98a70', 'kerb': '#e0cdb6', 'stone': '#bd8f74', 'lawn': '#6d7c3c', 'paintTone': '#ead9ba', 'cleanLawn': 1, 'junctions': [], 'crossings': CROSS, 'streets': streets(), 'stretches': st, 'stops': [],

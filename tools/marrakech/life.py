@@ -69,6 +69,7 @@ def apply(S, api):
     # ---- colour at the feet of the wool lines; the olive harvest, baskets and people under the trees
     put.line([('mk_basketsell', 2.2), ('mk_mint', 1.6), ('mk_basketsell', 2.2), ('mk_potstack', 1.2)], 5188, 5344, -9.6, 13, R)
     for m, sd in ((6590, 1), (6660, 1), (6980, -1), (7060, 1), (7110, -1), (7400, 1), (7450, -1)): put('mk_basketsell', m, sd * 9.4, 2.2); put('mk_basketsell', m + 7, sd * 13.5, 2.2); P.append({'atM': m + 3, 'side': name[sd], 'lat': [9.4, 14], 'alongM': 14, 'count': 6, 'pose': 'mixed', 'face': 'around'})
+    put.line([('mk_pots', 4.2), ('mk_kar', 2.4), ('mk_potstack', 1.2), ('mk_tagines', 2.0)], 3566, 3640, -11, 8.6, R); put.line([('mk_juice', 2.2), ('mk_taxi', 2.4), ('mk_rugs', 3.0), ('mk_taxi', 2.4)], 856, 918, -9.2, 11, R)
     # ---- the lanes: lanterns across, wares at the doors
     for a, b in ((8478, 8518), (8626, 8868), (9322, 9436), (9566, 9688), (9920, 10062)):
         for i, m in enumerate(np.arange(a + 6, b, 23)): put('mk_string' if i % 5 != 3 else 'mk_pennants', m, .01, 0, force=True, face='along', y=round(float(M.y(m)) + .7, 2))

@@ -33,7 +33,7 @@ def apply(S, api):
     for m in (10130, 10190, 10250, 10310, 30, 90, 150, 210): put('mk_flag', m, 12.4, .4); put('mk_flag', m + 10, -12.4, .4)
     put('mk_caleche', 196, -13.4, 3, rot=90); put('mk_caleche', 204, -13.4, 3, rot=90); put('mk_caleche', 212, -13.4, 3, rot=90)
     # the tower, and the lamps in the order in which the rider meets them
-    S['lampRise'] = {'wakeAt': .55, 'flood': [{'kit': 'models/marrakech/street.json', 'asset': 'mk_tower', 'at': list(TOWER), 'y': round(y0 - .1, 2), 'yaw': round(yaw % 360, 1), 'scale': SCALE, 'highM': 80, 'fromM': 9730, 'fullM': 9860, 'k': 2.1, 'rest': .14}]}
+    S['lampRise'] = {'wakeAt': .55, 'seenToM': 6000, 'flood': [{'kit': 'models/marrakech/street.json', 'asset': 'mk_tower', 'at': list(TOWER), 'y': round(y0 - .1, 2), 'yaw': round(yaw % 360, 1), 'scale': SCALE, 'highM': 80, 'fromM': 9730, 'fullM': 9860, 'k': 2.1, 'rest': .14}]}
     for d in np.arange(20, 96, 7.6):
         for l in np.arange(-76, 77, 7.6):
             p = E + ax * d + sx * (l + 3.8 * (int(d / 7.6) % 2))

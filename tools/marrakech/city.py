@@ -1,5 +1,6 @@
 """Marrakech's houses and walls, all in one batch (scene "oldTown"): the ramparts where the road runs under them, a sunlit garden wall opposite, gates over the road, the red arcades, the lanes, the covered market, the cafés round the great square.
 Models: tools/blender/town/town_marrakech.py (mk…) and the Moroccan kit's own (town_medi.py). A gate is two halves that meet over the middle of the road: its stretch is as long as the model is wide."""
+import numpy as np
 from . import DOU, HMA, KHE, NKO, ROY, AGN, SQ0, SQ1, lap
 from .road import edge, kerb
 
@@ -50,7 +51,8 @@ def apply(S, api):
     def strip(a, b, l0, l1):
         s = a
         while s < b: e = min(b, s + 40); drop.append({'drop': True, 'pts': [M.spot(s, l0), M.spot(e, l0), M.spot(e, l1), M.spot(s, l1)]}); s = e
-    for a, b, l0, l1 in ((9440, 9545, -90, 20), (0, 250, -190, 60), (SQ0, END, -170, 60), (250, 830, -60, 34), (830, 1540, -40, 60), (1540, 1700, -40, 60), (2290, 3010, -90, 60), (3010, 3560, -60, 70), (3560, 4170, -150, 60), (4170, 4960, -70, 40), (4960, 5130, -70, 40), (5130, 5690, -90, 40), (5690, 6410, -90, 40), (6410, 7640, -240, 120), (7640, 8400, -60, 60), (9440, 9560, -40, 40), (9056, 9134, -34, 34), (9690, 9914, -44, 8), (6410, 6560, -60, 60)): strip(a, b, l0, l1)
+    for a, b, l0, l1 in ((852, 925, -230, -9), (2284, 3010, -170, -60), (9440, 9545, -90, 20), (0, 250, -190, 60), (SQ0, END, -170, 60), (250, 830, -60, 34), (830, 1540, -40, 60), (1540, 1700, -40, 60), (2290, 3010, -90, 60), (3010, 3560, -60, 70), (3560, 4170, -150, 60), (4170, 4960, -70, 40), (4960, 5130, -70, 40), (5130, 5690, -90, 40), (5690, 6410, -90, 40), (6410, 7640, -240, 120), (7640, 8400, -60, 60), (9440, 9560, -40, 40), (9056, 9134, -34, 34), (9690, 9914, -44, 8), (6410, 6560, -60, 60)): strip(a, b, l0, l1)
+    a, f = np.array(M.at(872)), np.array(M.at(872)) - np.array(M.at(862)); f = f / np.hypot(*f); g = np.array([-f[1], f[0]]); drop.append({'drop': True, 'pts': [[round(float(q), 6) for q in M.ll(*(a + f * d + g * l))[:2]] for d, l in ((24, -150), (24, 90), (380, 160), (380, -220))]})      # (what the rider looks at before the bend after Bab Nkob: palms, gardens.py)
     for b in S['boards']: b['front'] = True
     S['place'] = [q for q in S['place'] if q['asset'] in ('ma_rampart', 'ma_tower') and 'lat' in q]      # (the far walls stay: everything else stands in the street kit now)
     stray = lambda q: (lambda r: abs(r[1]) < 45 and any(a < r[0] < b for a, b in ((870, 890), (1540, 1570), (4975, 5065), (8598, 8724), (9440, 9500), (9800, 9830))))(M.find((q['lon'] - M.lo0) * M.kx, (M.la0 - q['lat']) * 111194.9)); S['place'] = [q for q in S['place'] if not stray(q)]      # (pieces of the far walls where the near ones stand now)

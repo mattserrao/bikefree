@@ -30,6 +30,19 @@ def apply(S, api):
         while m < b: k = int(m / 13) % 4; put(('mk_roses', 'mk_hedge', 'mk_agave', 'mk_hedge')[k], m, (10.0, 9.4, 9.6, 9.4)[k], (3.0, 2.1, 1.8, 2.1)[k]); m += 7.4
     avenue(918, 1530, 9.0, ORANGE, 11, 1.0, (-1,)); grove(918, 1530, 15, 52, -1, (*OLIVE, PALM[1], CYP[0]), 1.1, 13, bank=False)
     for m in np.arange(926, 1530, 15): put('mk_roses' if int(m / 15) % 2 else 'mk_agave', m, -11.6, 2.9)
+    # ---- the corner after Bab Nkob: a garden of palms ahead of the bend, fountains and flower beds in it
+    for m in np.arange(858, 916, 4.6):
+        for l in np.arange(13, 92, 11.5): R.random() < .62 and T(m, -l - R.uniform(0, 5), PALM[int(l) % 2], 1.2 * R.uniform(.85, 1.12), 3.4)
+    W_ = np.array(next(q for q in S['avenue']['streets'] if abs(q['s'] - 889) < 3)['way']); d_ = W_[-1] - W_[0]; d_ = d_ / np.hypot(*d_); n_ = np.array([-d_[1], d_[0]])
+    for q in np.arange(8, 84, 9.5):      # the boulevard that leaves here: two rows of palms, roses between them
+        for sd in (-1, 1): put.treeat(W_[0] + d_ * q + n_ * sd * 8.4, PALM[int(q) % 2], 1.25, 1.0); put.at('mk_roses', W_[0] + d_ * (q + 4.7) + n_ * sd * 8.4, math.degrees(math.atan2(n_[0], n_[1])), 1.6)
+    for q in np.arange(10, 210, 11.0):
+        for l in np.arange(-88, 89, 12.5): abs(l) > (14 if q < 88 else 0) and put.treeat(W_[0] + d_ * (q + R.uniform(-3, 3)) + n_ * (l + R.uniform(-3, 3)), (*OLIVE, PALM[0], ORANGE[1], CYP[0], PALM[1])[int(R.integers(6)) if hasattr(R, 'integers') else int(R.random() * 6)], 1.2, 3.0)
+    for m, l in ((866, 24), (884, 40), (900, 26), (892, 66)): put('mk_basin', m, -l, 3.8)
+    for m in np.arange(858, 916, 3.1): put('mk_roses', m, -11.6, 2.6); put(('mk_hedge', 'mk_roses')[int(m) % 2], m, -19 - 6 * (int(m) % 3), 2.4)
+    # ---- where one floor ends and the next begins
+    for l in np.arange(9, 44, 4.2): [put('mk_hedge', 2291.5, sd * l, 1.6, face='along') for sd in (-1, 1)]
+    for l in (12, 19, 26): T(6402, l, PALM[l % 2], 1.1); T(4170, -l - 3, PALM[l % 2], 1.1); T(3585 + l, -l, PALM[l % 2], 1.1)
     # ---- km 1.7-2.3: the arcades, a tall palm at the kerb every seventeen metres
     avenue(1712, 2284, 5.9, PALM, 17, 1.2); avenue(1552, 1596, 6.2, ORANGE, 9, .95); avenue(1652, 1698, 6.2, ORANGE, 9, .95)
     # ---- km 2.3-3.0: the palm grove, and in its middle the blue garden
