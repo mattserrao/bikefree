@@ -36,3 +36,4 @@ def apply(S, api):
     people(S, *((m, sd, [5.2, 6.8], 6, 4, p, 'around' if p == 'talk' else 'road') for m, sd, p in ((12440, 'left', 'talk'), (12486, 'right', 'mixed'), (12540, 'left', 'cheer'), (12592, 'right', 'talk'), (12650, 'left', 'mixed'), (12704, 'right', 'cheer'), (12760, 'left', 'talk'), (12816, 'right', 'mixed'))))
     I += [{'asset': 'kafe', 'atM': m, 'side': sd, 'lat': 8.6, 'rot': m} for m, sd in ((12512, 'right'), (12622, 'left'), (12738, 'right'))] + [{'asset': f'pagkos{i}', 'atM': m, 'side': sd, 'lat': 8.4} for i, (m, sd) in enumerate(((12566, 'left'), (12676, 'right'), (12790, 'left')))]
     S['treeRows'] += [{'fromM': a, 'toM': b, 'lateralM': 12.5, 'everyM': 31, 'side': sd, 'species': ['platane1'], 'gap': 0, 'scale': .7} for a, b, sd in ((12450, 12830, 'left'), (12480, 12830, 'right'))]
+    S['roadKit']['items'] = [q for q in I if not (q['asset'].startswith('xero') and 2085 < q.get('atM', 0) < 2150)]      # (none standing alone on the bend)

@@ -8,6 +8,6 @@ def apply(S, api):
     S['viewLanes'] = [{'fromM': 5690, 'toM': 7030, 'widthM': 58}, {'fromM': 8760, 'toM': 8930, 'widthM': 40}] + S['viewLanes']
     S['lookouts'] = [v for v in S['lookouts'] if v['atM'] > 6000]; I = kit(S)
     for a, b, sd in ((5380, 5560, 'left'), (6120, 6300, 'left'), (7040, 7170, 'left')): I += [{'asset': f'xerolithia{i % 2}', 'atM': m, 'side': sd, 'lat': 8.4, 'foot': False} for i, m in enumerate(range(a, b, 4))]
-    I += [{'asset': 'pagkaki', 'atM': m, 'side': 'right', 'lat': 13.5, 'rot': 180} for m in (6664, 6672, 6688)]; people(S, (6668, 'right', [12, 16], 14, 8, 'talk', 'away' if False else 'around'), (5840, 'left', [5.8, 7.4], 7, 5, 'cheer', 'road'), (7480, 'right', [6, 7.5], 6, 4, 'cheer', 'road'))
-    I += [{'asset': 'vrysi', 'atM': 5832, 'side': 'left', 'lat': 9}, {'asset': 'simantro', 'atM': 5868, 'side': 'left', 'lat': 9.4}]
+    I += [{'asset': 'pagkaki', 'atM': m, 'side': 'right', 'lat': 13.5, 'rot': 180} for m in (6664, 6672, 6688)]; people(S, (6668, 'right', [12, 16], 14, 8, 'talk', 'away' if False else 'around'), (5922, 'left', [5.8, 7.4], 7, 5, 'cheer', 'road'), (7480, 'right', [6, 7.5], 6, 4, 'cheer', 'road'))
+    I += [{'asset': 'vrysi', 'atM': 5916, 'side': 'left', 'lat': 9}, {'asset': 'simantro', 'atM': 5946, 'side': 'left', 'lat': 8.6}]
     S['herdSpots'] = [{'atM': 5760, 'side': 'right', 'lat': 15, 'kind': ['goatBrown', 'goatWhite', 'goatBrown'], 'count': 8, 'spreadM': 8, 'walk': .1}, {'atM': 5700, 'side': 'left', 'lat': 17, 'kind': ['goatBrown', 'goatWhite', 'goatBrown'], 'count': 9, 'spreadM': 9, 'walk': .1}]
