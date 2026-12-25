@@ -356,13 +356,15 @@ export const MAPS = {
     },
   },
   jokulsarlon: {
-    kind: 'scene', name: "Jökulsárlón", banner: { kom: 'KOM', summit: 'TOPPUR', sprint: 'SPRETTUR', finish: 'MARK' },
+    kind: 'scene', name: "Jökulsárlón", banner: { kom: 'KOM', summit: 'TOPPUR', sprint: 'SPRETTUR', finish: 'MARK' }, retired: 'retired-jokulsarlon.json',
     climbs: [],
     achievements(ctx) {
       const A = [], { sets } = ctx;
-      sets.road = [["hof", "Hof", 200], ["fjallsarlon", "Fjallsárlón", 20530], ["lagoon", "The lagoon bridge", 30250]].map(([i, n, m]) => ctx.atPoint(i, n, m, 80));
+      sets.road = [["hof", "Hof", 200], ["fjallsarlon", "Fjallsárlón", 11600], ["lagoon", "The lagoon bridge", 18480]].map(([i, n, m]) => ctx.atPoint(i, n, m, 80));
       A.push({ id: "road", name: "Under the ice cap", description: "Ride past Fjallsárlón to the lagoon bridge", icon: 'landmark', criteria: visit("road") });
-      return [...A, ...japanStage(ctx, "Jökulsárlón", "Finish at Jökulsárlón"), ...standardAchievements(ctx, { name: "Jökulsárlón", ride: 31, total: [100, 500], firstKom: 'First summit prize', allKoms: 'King of Jökulsárlón' })];
+      sets.ice = [["svartifoss", "Svartifoss", 4190], ["tunnel", "The ice tunnel", 6070], ["wreck", "The wreck", 9400]].map(([i, n, m]) => ctx.atPoint(i, n, m, 80));
+      A.push({ id: "ice", name: "Into the blue", description: "Ride past Svartifoss, through the ice tunnel and on to the wreck", icon: 'landmark', criteria: visit("ice") });
+      return [...A, ...japanStage(ctx, "Jökulsárlón", "Finish at Jökulsárlón"), ...standardAchievements(ctx, { name: "Jökulsárlón", ride: 19, total: [100, 500], firstKom: 'First summit prize', allKoms: 'King of Jökulsárlón' })];
     },
   },
   hellsgate: {

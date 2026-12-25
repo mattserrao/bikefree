@@ -1,12 +1,12 @@
-// A stretch of land painted by hand: a small picture of colours laid over the ground from above, for land whose colours are its fame (a crater of red, ochre and black cinder) and for a young flow of black lava. Scene field "landPaint": { file (a webp: the colours above; below them, the same size, how much of each: red the paint, green young lava), box: [north, south, west, east] in degrees }.
+// A stretch of land painted by hand: a small picture of colours laid over the ground from above, for land whose colours are its fame (a crater of red, ochre and black cinder) and for a young flow of black lava. Scene field "landPaint": { file (a webp: the colours above; below them, the same size, how much of each: red the paint, green young lava), box: [north, south, west, east] in degrees, nearM: how near the road's middle it begins (4.7; given, the road's shoulder is painted too) }.
 // This file reads the picture for both renderers and has the phones' shader chunk; the new engine's is js/engine/land-paint.js. A route without the field keeps its shaders as they were. [haleakala treatment, 24 Dec 2026]
 import * as THREE from '../../../../vendor/three.js';
 
 /** The paint before its picture has come: nothing anywhere. { x0, z0, w, h (metres), W, H (pixels), data (paint, lava: 0–255), col, mask: textures } */
 export function landPaint(cfg, toLocal, load = readPicture) {
-  if (!cfg?.file) return null; const [n, s, w, e] = cfg.box, a = toLocal(n, w), b = toLocal(s, e), P = { x0: a.x, z0: a.z, w: b.x - a.x, h: b.z - a.z, W: 1, H: 1, data: new Uint8Array(2), col: new THREE.DataTexture(new Uint8Array(4), 1, 1), mask: new THREE.DataTexture(new Uint8Array(4), 1, 1) };
+  if (!cfg?.file) return null; const [n, s, w, e] = cfg.box, a = toLocal(n, w), b = toLocal(s, e), P = { nearM: cfg.nearM, x0: a.x, z0: a.z, w: b.x - a.x, h: b.z - a.z, W: 1, H: 1, data: new Uint8Array(2), col: new THREE.DataTexture(new Uint8Array(4), 1, 1), mask: new THREE.DataTexture(new Uint8Array(4), 1, 1) };
   for (const t of [P.col, P.mask]) { t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; } P.col.colorSpace = THREE.SRGBColorSpace;
-  P.uniforms = { uPaintC: { value: P.col }, uPaintM: { value: P.mask }, uPaintO: { value: new THREE.Vector4(P.x0, P.z0, 1 / P.w, 1 / P.h) } };
+  P.plots = !!cfg.plots; P.uniforms = { uPaintC: { value: P.col }, uPaintM: { value: P.mask }, uPaintO: { value: new THREE.Vector4(P.x0, P.z0, 1 / P.w, 1 / P.h) } }; if (cfg?.plots) P.uniforms.uPaintPlots = { value: 1 }; if (cfg?.dry) P.uniforms.uPaintDry = { value: 1 };
   P.ready = Promise.resolve(load(new URL(`../../../../${cfg.file}`, import.meta.url).href)).then((q) => { if (q && !P.gone) fill(P, q); }).catch((err) => console.warn('land paint:', err.message));
   P.dispose = () => { P.gone = true; P.col.dispose(); P.mask.dispose(); }; return P;
 }

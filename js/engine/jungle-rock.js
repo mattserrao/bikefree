@@ -4,7 +4,7 @@
 import * as THREE from '../../vendor/three.js';
 
 const col = (c) => new THREE.Color(c);
-export const jungleUniforms = (p) => { const q = p.jungle; if (!q) return {}; const m = q.moss || ['#1f3510', '#5d7a26']; return { cMossA: { value: col(m[0]) }, cMossB: { value: col(m[1]) }, cFarWall: { value: col(q.far || '#2a3d1c') }, cScar: { value: col(q.scar || '#3a3b33') }, uJungle: { value: new THREE.Vector2(q.amount ?? .55, q.wet ?? .6) } }; };
+export const jungleUniforms = (p) => { const q = p.jungle; if (!q) return {}; const m = q.moss || ['#1f3510', '#5d7a26']; return { cMossA: { value: col(m[0]) }, cMossB: { value: col(m[1]) }, cFarWall: { value: col(q.far || '#2a3d1c') }, cScar: { value: col(q.scar || '#3a3b33') }, uJungle: { value: new THREE.Vector2(q.amount ?? .55, q.wet ?? .6) }, ...(q.steepTo ? { uJSteep: { value: q.steepTo } } : {}) }; };
 export const JUNGLE_PARS = /* glsl */`uniform vec3 cMossA, cMossB, cFarWall, cScar; uniform vec2 uJungle;
 // a noise laid on a wall whichever way it looks: across by x or by z, and up; never one coordinate mixed from both, which would ring round every bend of the slope
 float jFlat;      // (and laid flat on what lies flat: the moss at a wall's foot)
@@ -19,7 +19,8 @@ Surf jungleOn(Surf s, inout vec3 n, vec3 p, vec3 nG, float far, float grow){
 /** After the ground's own rock: s the surface, n its normal, rock how much of it is bare. */
 const LATE = /* glsl */`
       float jk = max(rock, smoothstep(1.15, 1.65, slm + (nz.r - .5) * .3) * (1. - smoothstep(260., 620., far))); if (jk > .01) { vec3 jn = rock > .3 ? n : nW; Surf jq = stone(vW, nW, far); jq = jungleOn(jq, jn, vW, nW, far, 0.); jq.a *= mix(.58, 1., smoothstep(150., 420., far)); s = mixS(s, jq, jk); n = normalize(mix(n, jn, jk)); }   // (steep land under a mapped wood too: crowns seen from above would stretch down it in rows of dots)`;
-export const jungleGround = (U) => (U.cMossA ? { key: '-jungle', pars: JUNGLE_PARS, late: LATE } : { key: '', pars: '', late: '' });
+export const jungleGround = (U) => (U.uJSteep ? { key: '-jungle-steep', pars: 'uniform float uJSteep;\n' + JUNGLE_PARS.replace('smoothstep(.34, .64, abs(nG.y))', 'smoothstep(uJSteep, uJSteep + .16, abs(nG.y))'), late: LATE } : U.cMossA ? { key: '-jungle', pars: JUNGLE_PARS, late: LATE } : { key: '', pars: '', late: '' });
+// (jungle.steepTo, [mapileng treatment, 25 Dec 2026]: how level the land must lie, as its normal's height, before its moss is laid from above; .34 smears it down a bank of 50–60°)
 /** The ledge's own rock (vertex colours: its light and dark) in the ground's stone. */
 export const LEDGE_SKIN = /* glsl */`{ bfRock = 1.; vec3 nG = normalize(inverseTransformDirection(normalize(vNormal), viewMatrix)); float fr = distance(vW, uCam), own = dot(diffuseColor.rgb, vec3(.3, .59, .11)) / max(dot(vLedge.yzw, vec3(.3, .59, .11)), .2); Surf q = stone(vW, nG, fr); vec3 jn = q.n; q.a *= clamp(own / .055, .74, 1.30); q.a *= vLedge.yzw; q = jungleOn(q, jn, vW, nG, min(fr, 420.), vLedge.x); diffuseColor.rgb = q.a * mix(1., .62, uLook.y * .5); ao *= q.o; bfGn = jn - nG; bfGloss = mix(.45, 1., smoothstep(.6, .25, q.r)); }`;
 export const ledgeSkin = (U) => ({ key: 'ad-ledge', uniforms: U, vpars: 'attribute vec4 aLedge; varying vec4 vLedge;', vertex: 'vLedge = aLedge;', pars: null, after: LEDGE_SKIN, normal: 'normal = normalize(normal + (viewMatrix * vec4(bfGn, 0.)).xyz);' });

@@ -1,8 +1,10 @@
 // Painted land in the engine's ground (scene "landPaint", js/world/toolbox/materials/land-paint.js): loose cinder in the picture's colours, coarser close by, and young lava: black, broken, with pits between its blocks.
+// scene landPaint.dry: true — dust and earth that never shine, not even towards a low sun [hellsgate treatment].
 // under: { more: ['aa'] } sets the lava's own blocks on it (land-kinds.js MORE). A route without paint has the ground's shader as before, to the letter. [haleakala treatment, 24 Dec 2026]
 import { block } from './talus.js';
 import { rng, ss } from './plants.js';
 import { paintAt } from '../world/toolbox/materials/land-paint.js';
+import { PLOT_GLSL } from './hagiang.js';
 
 const PARS = /* glsl */`uniform sampler2D uPaintC, uPaintM; uniform vec4 uPaintO;
   float aaH(vec2 p){ return texture2D(uNoise, p / 27.).r * 1.0 + texture2D(uNoise, p / 8.1).g * .60 + texture2D(uNoise, p / 2.9).b * .30; }`;
@@ -16,10 +18,13 @@ const LATE = /* glsl */`
         if (lk > .01) { float e = far < 160. ? .30 : 1.3, h0 = aaH(p), hx = aaH(p + vec2(e, 0.)), hy = aaH(p + vec2(0., e)); vec2 lg = vec2(h0 - hx, h0 - hy) / e * mix(1.5, .8, smoothstep(40., 400., far)); float pit = smoothstep(1.02, .62, h0);
           Surf a = tint(flatS(p, 2.4, 0.), 0., mix(vec3(.0225, .0200, .0205), vec3(.060, .030, .021), smoothstep(.60, .74, nm.g * .6 + nz.r * .4)) * (.55 + .72 * h0), .30); a.a = mix(a.a, vec3(.085, .088, .070), .42 * smoothstep(.56, .76, nz.a) * smoothstep(.9, 1.25, h0)); a.a *= 1. - .62 * pit; a.o *= 1. - .55 * pit; a.n = normalize(vec3(a.n.xy * 1.2 + lg, 1.)); a.r = .82;
           s = mixS(s, a, lk); n = normalize(mix(n, bend(nW, a.n), lk)); bfRock = max(bfRock, lk * .8); rock *= 1. - lk; } } }`;
-export const paintGround = (U) => (U.uPaintC ? { key: '-paint', pars: PARS, late: LATE, wet: ' bfGloss *= mix(1., .22, uLook.y); s.r = mix(s.r, .9, uLook.y * .7);' } : { key: '', pars: '', late: '', wet: '' });
+/** [jokulsarlon treatment] landPaint "nearM": how near the road's middle the paint begins (4.7): with it the shoulder wears the paint too, so no strip of turf runs along a road over black sand. */
+const VERGE = /* glsl */` { vec2 pq = (p + (nz.rg - .5) * 24. - uPaintO.xy) * uPaintO.zw; if (pq.x > 0. && pq.y > 0. && pq.x < 1. && pq.y < 1.) { float k = smoothstep(.10, .45, texture2D(uPaintM, pq).r + (nz.b - .5) * .4) * smoothstep(3.55, 4.4, e + (nz.g - .5) * 1.1); Surf q = tint(flatS(p, .9, 3.), 3., texture2D(uPaintC, pq).rgb * .66 * (.84 + .32 * nz.g), .15); g = mixS(g, q, k * (1. - vL.w)); } }`;
+export const paintGround = (U) => (U.uPaintPlots ? { key: '-plots', pars: 'uniform sampler2D uPaintC, uPaintM; uniform vec4 uPaintO;', late: PLOT_GLSL, wet: '' } : U.uPaintC ?      /* ([mapileng treatment] fields, hagiang.js) */ U._paint?.value.nearM ? { ...painted(U), key: `${painted(U).key}${U._paint.value.nearM}`, late: painted(U).late.replace('smoothstep(4.7, 6.8,', `smoothstep(${U._paint.value.nearM.toFixed(2)}, ${(U._paint.value.nearM + 1.2).toFixed(2)},`), roadPars: 'uniform sampler2D uPaintC, uPaintM; uniform vec4 uPaintO;', verge: VERGE } : painted(U) : { key: '', pars: '', late: '', wet: '' });
+const painted = (U) => ({ key: '-paint' + (U.uPaintDry ? '-dry' : ''), pars: PARS, late: LATE + (U.uPaintDry ? ' bfGloss *= .35;' : ''), wet: ' bfGloss *= mix(1., .22, uLook.y); s.r = mix(s.r, .9, uLook.y * .7);' });
 
 /** The planting's word on it: nothing green on the lava, little on deep cinder; c.lava for the blocks. */
-export function barePaint(P, c) { const l = paintAt(P, c.x, c.z, 1), k = paintAt(P, c.x, c.z, 0), q = (1 - ss(.15, .5, l)) * (1 - .8 * k); c.lava = l; c.ok *= q; c.turf *= q; c.wild *= q; }
+export function barePaint(P, c) { if (P.plots) { const k = c.paint = paintAt(P, c.x, c.z, 0), q = k > .55 ? 0 : 1; c.ok *= q; c.turf *= q; c.wild *= q; return; } const l = paintAt(P, c.x, c.z, 1), k = paintAt(P, c.x, c.z, 0), q = (1 - ss(.15, .5, l)) * (1 - .8 * k); c.lava = l; c.ok *= q; c.turf *= q; c.wild *= q; }
 /** Rough blocks of the lava's own crust, from a fist to a car. [how many, across how wide a square, smallest and largest (m), how near the road] */
 export const MORE_PAINT = { aa: (x) => [[3200, 80, .22, .62, 5.0], [3000, 230, .6, 2.3, 6.8], [420, 380, 1.9, 4.6, 11]].map(([n, span, s0, s1, near], i) => ({ name: `aa${i}`, title: ['Engine lava crust', 'Engine lava blocks', 'Engine lava slabs'][i], shadow: i > 0, stone: true, build: block(rng(81 + i), i ? 3 : 1), far: i ? { build: block(rng(81 + i), 1), from: i > 1 ? 80 : 34 } : null, count: n, span, seed: 81 + i, wind: 0, road: near, uniforms: x.uni, pars: x.sp,
   where: (c) => { x.read(c); c.s = s0 + (s1 - s0) * c.r ** 2.4; return (c.hard ? 0 : 1) * ss(.35, .7, c.lava || 0) * ss(near + c.s * .4, near + c.s * .4 + 1, c.road) * ss(1.5, 1.05, c.sl) * (.35 + .65 * ss(.40, .56, c.nz[0] * .5 + c.nz[2] * .5)); },
