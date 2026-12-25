@@ -4149,7 +4149,7 @@ One damp road surface with about 200 junctions, PPG Place as mirrored glass, the
 - [x] Shared engine: distance to the road line for trees and poles, heights kept for things at sea, homes by their front door, rock, wet roads, own weather on five routes, Uyuni's gold and mirror
 - [ ] Still open: famous sights, repeated faults, the weakest routes (Project doc route-audit-fixes-2026-12-23)
 
-## v1.102.0 — Central Park: the Pittsburgh treatment (branch `treat-centralpark-test`, PR #326, 25 Dec)
+## v1.103.0 — Central Park: the Pittsburgh treatment (branch `treat-centralpark-test`, PR #326, 25 Dec)
 
 An October race day in low gold that sinks through the lap, deepest at the finish. Four independent reviews: 18, 23, 23 and 26/30, the last with nothing broken; its findings were then fixed, self-scored 28/30. The route's own parts are in `tools/centralpark/`; distance, climbs and race rules are not changed.
 
@@ -4160,6 +4160,17 @@ An October race day in low gold that sinks through the lap, deepest at the finis
 - Toolbox, off unless asked: `jets` (fountain), `skein` (geese), `leafWaves`, `avenue.skin` and `round`, `look.amber`, `flecks`, `lake.glitter` and `trees`, four fall tree kinds (`js/engine/park-trees.js`).
 - Cost: worst measured place with shadows 293 draws (km 2.48; limit 300), 2.46 M triangles (km 9.64; limit 2.7 M); Light at most 212 draws.
 - Left: the red maples at km 6.9-7.3 are the quietest stretch; frame rate, a real phone, and laps two and three beyond the crossings of the line not checked.
+
+## v1.102.0 — Wuling Pass: the Pittsburgh treatment (branch `treat-wuling-test`, PR #350, 25 Dec)
+
+Taiwan's highest road in late gold light, from a mossy forest out on to bare ridges and up to the summit stone over a sea of cloud. Review agent 18/30 before its fixes, self-scored 26/30 after them. The route's own parts are in `tools/wuling/`; the ride itself is not changed.
+
+- The old tunnel is ridden through (km 3.82-3.93), with a stone front and mossy walls; Dayuling has a gate, shops, stalls, lanterns and a temple. No European houses left.
+- Woods in turn: moss-hung oaks, slim firs, old hemlocks; three small waterfalls, a farmer's cable lift, a tea house, pheasants. Stone walls stand in place of the wavy rock.
+- Bare ridge from km 7 with knee-high bamboo, a hillside of pink rhododendrons (km 11.45-12.25), a station and a lodge in Taiwan's own style, a summit terrace whose finish view looks west over the cloud.
+- Toolbox, off unless asked: `js/engine/formosa.js` (Taiwan's mountain trees, bamboo, rhododendrons), `raceDay.floors` (crowds on placed slabs), `tunnels[].hewn.hillM` (where the hill stands over a tunnel).
+- Cost at ten places on High, with shadows, measured just before the last small changes: about 147 draws and 1.86 M triangles on average (limit 1.75 M), worst 225 draws and 2.56 M.
+- Left: km 9.9-11.1 is the plainest stretch; `ride_check` says 2.95 km without change (limit 2.5; it can't tell kinds of trees apart); crowds stand in even rows; frame rate, motion and a real phone not checked.
 
 ## v1.101.0 — Kotor: the Pittsburgh treatment (branch `treat-kotor-test`, PR #347, 24 Dec)
 
