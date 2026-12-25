@@ -26,3 +26,4 @@ def apply(S, api):
                       {'path': [at(196, 2300), at(198, 1850), at(200, 1450), at(202, 1150), at(204, 900), at(207, 700)], 'widthM': [1100, 1000], 'count': 420, 'sizeM': [130, 280], 'mps': 11, 'deepM': 90, 'seed': 911, 'keys': [[28300, 0], [29300, 1]]}]
     S['raceDay'].update(look=LOOK, winter=True, trousers=True, tops=LOOK['shirts']); S['people'] = {'region': 'maghreb', 'tempC': 12}
     S['finishView'].update(bearingDeg=PEAK[0], side='right', liftM=4, pitchDeg=5, pushM=4)
+    from tichka.land import clear; clear(S, W)

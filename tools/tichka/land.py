@@ -78,3 +78,18 @@ def spans(a, b, holes):
         m = max(m, q)
         if m >= b: return out
     return out + ([(round(m), round(b))] if b > m + 30 else [])
+
+
+REACHES = {'banc_roche0': 5.5, 'banc_roche1': 8.5, 'banc_roche2': 4, 'banc_roche3': 11.5, 'bloc0': 1, 'bloc1': 1, 'bloc2': 1, 'mur': 2.1, 'orge': 2.6}
+
+
+def clear(S, W):
+    """on a road that doubles back a thing set beside one leg can lie on the next: whatever comes nearer to any leg than its own size allows goes"""
+    out, gone = [], 0
+    for q in S['roadKit']['items']:
+        L = REACHES.get(q['asset'])
+        if L:
+            la, lo = q.get('ll') or W.at(q['atM'], (-1 if q['side'] == 'left' else 1) * q['lat']); r = float(W.near(la, lo)[0])
+            if r < 5.6 + L * q.get('scale', 1) * (.35 if q['asset'][:5] == 'banc_' else .8 if q['asset'][:4] == 'bloc' else 1) or r < q['lat'] * .72 and q['asset'][:5] == 'banc_': gone += 1; continue
+        out.append(q)
+    S['roadKit']['items'] = out; print('  taken off another leg of the road:', gone)
