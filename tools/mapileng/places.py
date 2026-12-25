@@ -67,6 +67,10 @@ def apply(S, api):
     # ---- tea over the gorge
     for m, sd in layout.TEA:
         it('dai', m, sd, 4.9, face='away', foot=False, y=round(way.ele(m) - .05, 2)); it('ngoi', m + 1.5, sd, 8.2, y=round(way.ele(m), 2)); [it(CAST[(k * 3 + int(m)) % 10], m - 3.6 + 1.9 * k, sd, 9.2, face='away', y=round(way.ele(m), 2), rot=15 * k - 20) for k in range(4)]
+    # ---- the lay-bys of the ledge: a stall, a table, people who have stopped to look, their motorbikes
+    for k, (m, stall) in enumerate(((11362, True), (12296, False), (13592, True), (14072, True))):
+        if stall: it(('sap3', 'sap6', 'sap0')[k % 3], m + 3, 1, 9.6, y=round(way.ele(m + 3) - .1, 2)); it('ngoi', m - 4, 1, 8.8, y=round(way.ele(m - 4) - .1, 2))
+        [it(CAST[(k * 3 + q) % 10], m + 14 + 1.7 * q, -1, 4.6, face='away', y=round(way.ele(m + 14), 2), rot=20 * q - 30) for q in range(4)]
     # ---- Mèo Vạc: the market street
     it('congcho', 21150, 1, 0, face='along', rot=180, foot=False, y=round(way.ele(21150) - .1, 2), scale=1.12)
     for m in range(20462, 21140, 52): folk(m, -1, 6.8, 2, 14); folk(m + 20, 1, 6.8, 2, 14)
@@ -88,7 +92,8 @@ def apply(S, api):
     for a in (33, 46): sq('day', a, 0, 180, up=6.6)
     items.sort(key=lambda q: q['asset'][:2] != 'le')      # (the footways first: the things are set down on the drawn ground in this order)
     S['roadKit'] = {'kit': 'models/mapileng/street.json', 'items': items, 'lie': {'tuong': 4, 'tuong2': 4, 'le0': 4, 'le1': 4, 'le2': 4}, 'bare': [[m, sd * (lat + 1), 6.5] for a, m, sd, lat, _, _ in layout.HOUSES if 760 < m < 20380 and lat < 20] + [[m, sd * l, r] for m in range(0, 724, 4) for sd in (-1, 1) for l, r in ((4.6, 3.2), (9, 4.5))] + [[m, sd * l, r] for m in range(20436, int(END), 4) for sd in (-1, 1) for l, r in ((4.8, 3.2), (10, 5.5))]}
-    S['place'] = [q for q in S['place'] if q['asset'] == 'vk_moc']; put = api['at']; S['place'] += put('vk_xemay5', (150, 'left', 6.4), (640, 'right', 6.4), (20720, 'left', 7), (21040, 'right', 7), clear=1)
+    S['place'] = [q for q in S['place'] if q['asset'] == 'vk_moc']; put = api['at']; S['place'] += put('vk_xemay5', (150, 'left', 6.4), (640, 'right', 6.4), (20720, 'left', 7), (21040, 'right', 7), (11346, 'right', 9), (12312, 'right', 8.6), (13578, 'right', 9), (14092, 'right', 9), clear=1)
+    S['company'] = 4
     # the map's own houses: out where the street, the seats and the fields are, and the great white blocks everywhere
     S['places']['none'] = none(); S['homes']['villages'] = []; S['homes']['fields'] = []; S['homes']['map'] = True
 

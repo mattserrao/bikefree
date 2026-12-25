@@ -42,6 +42,7 @@ def shape(G, A):
     Q = np.interp(q, [0, .05, .10, .20, .24, .38, .42, .56, .60, .74, .79, .90, 1], [0, .006, .05, .10, .20, .27, .38, .44, .55, .60, .70, .76, 1]); line = bed + 2 + (own_ - 1 - bed) * Q
     lip = own - .5 - 1.35 * np.maximum(0, d - 6.5); line = np.where(d < 90, np.minimum(line, np.maximum(lip, line - 60)), line)
     T += np.minimum(0, line - T) * ride * (side < 0) * (bank > 0)
+    T += (ndimage.gaussian_filter(T, 1.0) - T) * ride * (side < 0) * (bank > 0) * S(10, 20, d)
     # (at some bends the survey's shelf lies inside the road, which hung in the air there: the mountain comes up to its inner edge)
     fill = own - .3 + 1.15 * np.maximum(0, d - 6); T += (np.maximum(T, fill) - T) * np.interp(m, *zip(*RIDE)) * (side > 0) * S(44, 24, d)
     ds = ndimage.gaussian_filter(d, 1.2); cone = ndimage.gaussian_filter(own, 3) + 1.55 * np.maximum(0, ds - 4.5) + 1.2 * np.maximum(0, ds - 34); T += np.minimum(0, cone - T) * np.interp(m, *zip(*RIDE)) * (side > 0) * S(150, 100, d)      # (a face no steeper than the game's own cut, or that cut stands in flat panels round every bend)
@@ -53,6 +54,7 @@ def shape(G, A):
     r1 = np.maximum(0, r - WIDE / 2 - 6) * (1 + .22 * n1 + .16 * n2 + .08 * n3); wall = bed + np.interp(r1, [0, 6, 30, 46, 74, 104, 118, 190, 214, 420, 700, 1300], [0, 5, 170, 196, 318, 336, 440, 480, 590, 660, 800, 1150]); near_ = np.minimum(wall, np.minimum(bed + 190 + 170 * S(-2250, -2500, kz) + .05 * r1, np.where(ride > .5, line + 60, 9e3))); T += (np.where(bank > 0, near_, wall) - T) * slot * np.where(bank > 0, S(190, 110, r1), S(520, 260, r1)) * S(40, 160, d)
     open_ = bed + np.interp(r1, [0, 12, 46, 76, 205, 236, 520, 566, 900, 1500], [0, 3, 20, 150, 225, 390, 480, 680, 800, 1300]); T += np.minimum(0, open_ - T) * (1 - slot) * (bank < 0) * S(1500, 900, r1)
     T += (np.maximum(T, open_ * .92 + T * .08) - T) * (1 - slot) * (bank < 0) * S(620, 420, r1) * S(300, 600, d)      # (the survey rounds the far bank off: its cliffs stand)
+    T += (np.minimum(T, own - .4) - T) * S(12, 8.8, d) * np.interp(m, *zip(*RIDE))      # (never through the road)
     # 3. the bed
     T += (np.minimum(T, bed - 3) - T) * S(WIDE / 2 + 14, WIDE / 2 + 2, r)
     D = np.zeros_like(A); D[w] = T - O; return D, dict(w=w, x=x, z=z, O=O, T=T, d=d, r=r, C=C, lev=lev)
