@@ -23,3 +23,4 @@ def apply(S, api):
     import math; from . import way
     la, lo = way.at(way.END - 10, 0); S['viewLanes'] += [{'lat': la + math.cos(math.radians(258)) * d / way.K, 'lon': lo + math.sin(math.radians(258)) * d / way.KX, 'widthM': w} for d, w in ((34, 24), (75, 42), (130, 62), (210, 95), (330, 140))]
     S['viewLanes'] += [{'lat': way.at(m, r)[0], 'lon': way.at(m, r)[1], 'widthM': w} for m, r, w in ((4090, 6, 9), (4100, 10, 9), (4110, 13, 9))]      # (the lorry seen from the saddle)
+    S['treeRows'] += [loose(20766, 20866, 5.4, 7.2, 4.6, ('sarro0', 'sarro1'), 'right', .06), loose(20766, 20866, 8, 15, 5, ('sarro1', 'sarro0'), 'right', .1), loose(22576, 22654, 6.4, 13, 8, ('encenillo1', 'sarro0'), 'right', .1)]      # (a hall of tree ferns; mossy trees before the river)
