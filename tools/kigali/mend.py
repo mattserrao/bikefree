@@ -1,6 +1,6 @@
 """The places that two rounds of looking found empty: slopes above a wall, open corners, a bare cutting. Everything here is tried against houses, streets and the road first (clear)."""
 from . import KABC, KN5, LEAVE, FOOT, COB, HEAD, viewed
-from .road import edge, kerb
+from .road import edge, kerb, shared
 import math
 import numpy as np
 
@@ -40,7 +40,7 @@ def apply(S, api):
         for l in (10, 15, 21):
             if clear(M.off(s, l), 1.8): tree(s + R.uniform(-2, 2), 1, l, ('platano0', 'gualanday0', 'guamo0')[(s + l) % 3], R.uniform(.5, .8))
     # behind the wide pavement of KN 5's start, and the green slope under the dome on the way home: gardens with lit porches and lamps, never higher than the view allows
-    for a, b, sd, l0, l1, low in ((10560, 10900, 1, 26, 74, 0), (14160, 14800, 1, 26, 66, 1), (13995, 14125, -1, 9, 34, 0), (10440, 10500, -1, 8, 45, 0), (14772, 14975, 1, 13, 48, 1)):
+    for a, b, sd, l0, l1, low in ((10560, 10900, 1, 26, 74, 0), (14160, 14800, 1, 26, 66, 1), (13995, 14125, -1, 9, 34, 0), (10440, 10500, -1, 8, 45, 0), (14772, 14975, 1, 13, 48, 1), (4540, 4790, -1, 11, 66, 1)):
         s, k = a, 0
         while s < b:
             for l in range(l0, l1, 9):
@@ -63,11 +63,28 @@ def apply(S, api):
     # where KN 5's two ways part: the flower strip right up to the point, two rows of hedge on the bank between them
     for i in range(6):
         u = KN5 + 13.5 + i * 5.2; o = M.other(u, 16)
-        if o and 9.2 < o[0] < 12.6: T.append({'asset': 'kg_strip', 'atM': round(u, 1), 'side': 'left', 'lat': round(o[0] / 2, 2), 'r': .1, 'foot': False, 'rot': 0})
-    for i in range(14):
-        for l in (6.3, 7.9, 9.6):
-            u = 14786 + i * 4.1; d = min(float(math.dist(M.off(u, -l), M.at(v))) for v in range(10470, 10540, 2))
-            if d > 6.2 and u > 14806: put('kg_hedge', u, -1, l)
+        if o and 9.2 < o[0] < 12.6: T.append(api['strip'](u, o))
+    for i in range(20):      # (by their own places on the ground: from the way home toward the way out)
+        u = 14784 + i * 3.2; H = M.at(u); O = min((M.at(v) for v in range(10440, 10540, 2)), key=lambda p: math.dist(p, H)); g = math.dist(H, O); r = ((O[0] - H[0]) / g, (O[1] - H[1]) / g)
+        for l in np.arange(6.1, min(g - 5.9, 22), 1.9):
+            x_, z_ = H[0] + r[0] * l, H[1] + r[1] * l
+            if u > 14836 or np.hypot(LINE[:, 0] - x_, LINE[:, 1] - z_).min() < 6: continue
+            T.append({'asset': 'kg_hedge' if (i + int(l)) % 4 or l < 7 else 'kg_bed', 'atM': round(u, 1), 'side': 'left', 'lat': round(float(l), 1), 'r': .1, 'foot': False, 'keep': True, 'xz': [round(float(H[0] + r[0] * l), 2), round(float(H[1] + r[1] * l), 2)], 'yaw': round(90 - math.degrees(math.atan2(r[1], r[0])), 1)})
+    for i in range(14):      # a stone wall at the foot of the bank, along the way out's bend
+        v = 10484 + i * 3.4; p = M.off(v, -6.3); t = math.atan2(M.dir(v)[1], M.dir(v)[0])
+        if np.hypot(*(np.array([M.at(u) for u in range(14760, 14860, 2)]) - p).T).min() < 6.4 or shared(v + 2) and v > 10515: continue
+        T.append({'asset': 'kg_wall2', 'atM': round(v, 1), 'side': 'left', 'lat': 6.3, 'r': .1, 'foot': False, 'keep': True, 'xz': [round(float(p[0]), 2), round(float(p[1]), 2)], 'yaw': round(90 - math.degrees(t) + 90, 1)})
+    for u, l in ((14800, 9), (14812, 13), (14826, 16)): tree(u, -1, l, 'guamo0', .55)
+    # nothing tall between the rider and the dome where the camera looks at it; the kiosks' backs away from the road
+    TALL = ('kg_ikawa', 'kg_salon', 'kg_amata', 'kg_soko0', 'kg_soko1', 'kg_soko2', 'kg_soko3', 'kg_tailleur', 'kg_stasi')
+    T[:] = [q for q in T if not (q['asset'] in TALL and q['side'] == 'right' and (9330 < q['atM'] < 9720 or 14230 < q['atM'] < 14500 or 14960 < q['atM'] < 15040))]
+    for s in (13642, 13668): put('kg_lampk', s, 1, 10)
+    # an avenue of flags across the forecourt to the dome, drummers and dancers at its foot, palms in pairs
+    for i, l in enumerate(range(20, 74, 7)):
+        for u in (15052, 15068): put('kg_flag' if i % 2 == 0 else 'kg_bed', u, 1, l)
+    for u, l in ((15060, 19), (15110, 22)): put('kg_ngoma', u, 1, l, 180)
+    for u in (15085, 15100, 15125, 15140): put('kg_soko%d' % (u % 3), u, 1, 27, R.uniform(-8, 8))
+    for u in range(15046, 15180, 22): tree(u, 1, 35, 'palma0', .7)
     # the light of the forecourt: soft pools all over it, so that it is one lit square from the barriers to the terrace
     from .city import DOME; x, z = (float(v) for v in M.xy(*DOME)); spots = []
     for r, m in ((112, 26), (146, 34), (182, 42)):

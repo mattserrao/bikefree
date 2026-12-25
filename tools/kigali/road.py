@@ -21,7 +21,7 @@ ST = [
     (LEAVE, FOOT, 4.8, 3.0, 'none', 4.8, 3.0, 'none'),                   # KN 5, falling to the wetland
     (FOOT, COB, 4.8, 3.0, 'stone', 4.8, 3.0, 'stone'),                   # round at the bottom
     (COB, 12870, 3.3, 6.6, 'none', 3.3, 6.6, 'none'),                     # Kimihurura: its foot, open for the crowd
-    (12870, 13880, 3.3, 1.7, 'none', 3.3, 1.7, 'none'),                   # between the walls
+    (12870, 13880, 3.3, 2.5, 'none', 3.3, 2.5, 'none'),                   # between the walls
     (13880, HEAD, 3.3, 6.2, 'none', 3.3, 6.2, 'none'),                    # and its head
     (HEAD, BACK, 4.6, 2.6, 'stone', 4.6, 2.6, 'stone'),
     (BACK, PART, 4.8, 3.4, 'stone', 't'),                                # KN 5, home
@@ -63,7 +63,7 @@ def stretches(END):
     return out, stops
 
 
-SKIP = {735.1, 742.6, 2247.0, 2266.9, 4202.5, 6876.2, 10190.7, 10201.5, 10242.2, 12716.0, 12745.1, 14131.9, 13617.4, 4698.2}      # (a street's other end, one that runs beside the ride, the market)
+SKIP = {735.1, 742.6, 2247.0, 2266.9, 4202.5, 6876.2, 10190.7, 10201.5, 10242.2, 12716.0, 12745.1, 14131.9, 13617.4, 4698.2, 13885.3}      # (a street's other end, one that runs beside the ride, the market)
 CROSS = [150, 420, 690, 1020, 1350, 1600, 1900, 2150, 2390, 2690, 3160, 3700, 3990, 4320, 5830, 7110, 7480, 7690, 8060, 8300, 8620, 9000, 9390, 9760, 10090, 10340, 10730, 11180, 11620, 12180, 14110, 14300, 15130, 15380]; CROSS = [s - 14 for s in CROSS]
 
 

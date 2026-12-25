@@ -588,7 +588,7 @@ function building(S, N, b, y, low, light = null, cfg = {}, ht = null) {
   let side = 0; const first = shopId;
   for (const w of b.walls) {
     if (fine && shopAt && shopId < 13 && w.L > 8 && !w.party) shopId = fineRoom(first, side++ * 3);      // (round the corner another shop)
-    const n = Math.max(1, Math.round(w.L / bayM)), bw = w.L / n, blank = w.party, ty = blank ? (w.top >= top0 - 2 ? 0 : b.type >= 8 ? b.type : 2) : b.type, shop = shopAt && !blank && (w.front || b.near < 90 && w.L > 4) ? 1 : 0;
+    const n = Math.max(1, Math.round(w.L / bayM)), bw = w.L / n, blank = w.party && !K.noBlind, ty = blank ? (w.top >= top0 - 2 ? 0 : b.type >= 8 ? b.type : 2) : b.type, shop = shopAt && !blank && (w.front || b.near < 90 && w.L > 4) ? 1 : 0;
     const big = H > 13.5 || b.A > 700, foot = K.foot && !blank && H > 20 ? gh + fh * (H > 34 ? 2 : 1) : 0, BB = [fine && big && ty > 7.5 && ty !== 8.45 ? ty + .02 : ty, sd, fh, blank ? Math.max(bw, 4) : bw], GG = [blank ? 0 : gh, blank ? lit * .5 : lit, warm, shop ? 1 + shopId : 0];
     for (const q of w.steps || [{ u0: 0, u1: w.L, y, gh }]) {
       const a = q.u0 / w.L, e = q.u1 / w.L, ax = w.x + (w.u - w.x) * a, az = w.z + (w.w - w.z) * a, ex = w.x + (w.u - w.x) * e, ez = w.z + (w.w - w.z) * e, G2 = w.steps && !blank ? [q.gh, ...GG.slice(1)] : GG;

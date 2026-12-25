@@ -1,4 +1,5 @@
 """What stands in Kigali's streets and who walks there: tall lamps, clean hedges and beds, garden walls, moto-taxis, buses, stalls, the market square, and what fills the gap between two houses."""
+import math
 import numpy as np
 from . import VIEWS, viewed, GARDENS, MARKET, VILLAS, VALLEY, GOLF, TOP, KABC, KN5, LEAVE, FOOT, COB, HEAD, BACK, PART
 from .city import DOME
@@ -29,10 +30,11 @@ def apply(S, api):
     lamps(6, GARDENS, 'kg_lamp', 27, (1, -1), ban=2); lamps(GARDENS, VILLAS, 'kg_lamp', 31, (1, -1), ban=3); lamps(VILLAS, VALLEY, 'kg_lamp', 34, (1, -1)); lamps(VALLEY, GOLF, 'kg_lamp', 42, (1,)); lamps(6270, GOLF, 'kg_lampk', 40, (-1,)); lamps(GOLF, 7440, 'kg_lamp', 34, (1, -1)); lamps(7490, TOP, 'kg_lamp', 34, (1, -1)); lamps(TOP, KN5, 'kg_lamp', 29, (1, -1), ban=2)
     lamps(KN5, LEAVE, 'kg_lamp', 30, (1,), ban=2); lamps(LEAVE, COB, 'kg_lamp', 38, (1, -1)); lamps(COB, HEAD, 'kg_lampk', 19, (1, -1), 1.45); lamps(HEAD, BACK, 'kg_lamp', 26, (1, -1)); lamps(BACK, PART, 'kg_lamp', 30, (1,), ban=2); lamps(PART, END - 6, 'kg_lamp', 27, (1, -1), ban=2)
     # KN 5's strip between its two ways, from the way out
-    from . import RODE
+    from . import way
+    W = way(); strip = api['strip'] = lambda s, o: {'asset': 'kg_strip', 'atM': round(s, 1), 'side': 'left', 'lat': round(o[0] / 2, 2), 'r': .1, 'foot': False, 'rot': 0, 'keep': True, 'xz': [round(float(v), 2) for v in M.off(s, -o[0] / 2)], 'y': round(max(float(W.ele(s)), float(W.ele(o[1]))) + .32, 2), 'yaw': round(90 - math.degrees(math.atan2(M.dir(s)[1], M.dir(s)[0])) + 90, 1)}      # (it lies on the higher of the two ways)
     for s in range(KN5 + 34, LEAVE - 34, 6):
         o = M.other(s, 16)
-        if o and 9.2 < o[0] < 12.6: items.append({'asset': 'kg_strip', 'atM': s, 'side': 'left', 'lat': round(o[0] / 2, 2), 'r': .1, 'foot': False, 'rot': 0})
+        if o and 9.2 < o[0] < 12.6: items.append(strip(s, o))
     for s in range(KN5 + 52, LEAVE - 40, 30):
         o = M.other(s, 16)
         if o and 9.2 < o[0] < 12.6: S['treeRows'].append({'fromM': s, 'toM': s + .5, 'lateralM': round(o[0] / 2, 2), 'everyM': 5, 'species': ['palma0'], 'sides': 'left', 'scale': .62, 'gap': 0})
@@ -74,8 +76,8 @@ def apply(S, api):
     for sd in (1, -1):
         kinds = ('kg_hedge', 'kg_wall1', 'kg_wall0', 'kg_hedge', 'kg_wall3', 'kg_wall2'); s, k = GARDENS + 4, sd > 0
         while s < MARKET[0] - 6: e = min(s + 52, MARKET[0] - 6); wall(s, e, sd, kinds[k % 6]); s = e; k += 1
-        kinds = ('kg_wall0', 'kg_wall2', 'kg_wall1', 'kg_wall3', 'kg_wall0', 'kg_hedge'); s, k = VILLAS + 4, 2 * (sd > 0)
-        while s < VALLEY - 6: e = min(s + 44, VALLEY - 6); wall(s, e, sd, kinds[k % 6]); s = e; k += 1
+        kinds = ('kg_wall2', 'kg_hedge', 'kg_wall1', 'kg_parapet', 'kg_wall3', 'kg_hedge', 'kg_wall0', 'kg_wall2'); s, k = VILLAS + 4, 3 * (sd > 0)
+        while s < VALLEY - 6: e = min(s + 44, VALLEY - 6); wall(s, e, sd, kinds[k % 8]); s = e; k += 1
         s, k = GOLF + 40, sd > 0
         while s < TOP - 6: e = min(s + 44, TOP - 6); wall(s, e, sd, ('kg_wall2', 'kg_hedge', 'kg_wall0', 'kg_wall3')[k % 4]); s = e; k += 1
         wall(TOP + 4, KN5 - 4, sd, 'kg_hedge', back=1.3)
@@ -125,7 +127,7 @@ def apply(S, api):
             if not mouth(s, sd, 3.5) and not off(s, sd) and not viewed(s, sd, 4): S['treeRows'].append({'fromM': round(s, 1), 'toM': round(s + .5, 1), 'lateralM': round((edge(s, sd) if edge_ else kerb(s, sd)) + off_, 2), 'everyM': 5, 'species': [sp[i % len(sp)]], 'sides': name[sd], 'gap': 0, 'scale': round(k * R.uniform(.88, 1.1), 2)})
             s += e * R.uniform(.9, 1.12); i += 1
     for sd in (1, -1):
-        row(190, GARDENS, sd, 5.8, 21, ('palma0', 'palma1'), .8); row(GARDENS + 4, MARKET[0] - 8, sd, 4.9, 19, ('gualanday0', 'gualanday0', 'roble0'), .95); row(VILLAS + 6, VALLEY - 6, sd, 4.6, 27, ('guamo0', 'guamo1', 'gualanday0'), .85)
+        row(190, GARDENS, sd, 5.8, 21, ('palma0', 'palma1'), .8); row(GARDENS + 4, MARKET[0] - 8, sd, 4.9, 19, ('gualanday0', 'gualanday0', 'roble0'), .95); row(VILLAS + 6, 3390, sd, 4.6, 27, ('guamo0', 'guamo1', 'mango0'), .85); row(3480, VALLEY - 6, sd, 4.6, 24, ('palma0', 'mango0', 'palma1'), .75)
         row(TOP + 6, 8600, sd, 5.2, 24, ('gualanday0', 'roble0'), .8); row(10080, KN5 - 4, sd, 5.0, 20, ('gualanday0',), .8)
     # ---- people
     look = {'hairs': [0, 0, 0, 1], 'skin': ['#4a2f20', '#5d3b28', '#6f4a33', '#3e271b', '#7a5238'], 'jackets': .1, 'sleeves': .3, 'shorts': .16, 'skirts': .36, 'caps': .12, 'packs': .12, 'hoodies': .04, 'shirts': ['#f7f3e8', '#e2433a', '#f7cf2c', '#0a8fd0', '#e8559a', '#f0802a', '#1f9a4c', '#ffffff', '#1f55b0', '#7a3a8a']}
