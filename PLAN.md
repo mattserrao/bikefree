@@ -4149,6 +4149,17 @@ One damp road surface with about 200 junctions, PPG Place as mirrored glass, the
 - [x] Shared engine: distance to the road line for trees and poles, heights kept for things at sea, homes by their front door, rock, wet roads, own weather on five routes, Uyuni's gold and mirror
 - [ ] Still open: famous sights, repeated faults, the weakest routes (Project doc route-audit-fixes-2026-12-23)
 
+## v1.107.0 — Tizi n'Tichka: the Pittsburgh treatment (branch `treat-tichka-test`, PR #352, 25 Dec)
+
+From a green valley of walnuts and earth villages up through red-brown rock to a busy pass. Review agent 20/30 before its fixes; own estimate about 24/30 after them, not scored again. The route's own parts are in `tools/tichka/`; the ride itself is not changed.
+
+- Faults gone: combed lines on the mountainsides, hills turning white in rain (km 17.1), two blank walls at km 11.4. The longest gap with nothing of size beside the road went from 4,150 m to 580 m (own count, which includes the street kit).
+- By the road: Berber villages, terraces, walnut groves, pottery and fossil stalls, mule tracks, a tea stop, a football field; at km 25.3 the camera looks down on the bends. The pass is larger than in life, with a snow peak set straight ahead of the finish.
+- Set piece: cloud pours over the ridge beside the pass. Light: low gold in the valley, clear white at the top.
+- Shared, off unless asked: `roadKit.bare` (trodden ground round stalls and houses), `js/engine/atlas-trees.js` (almond, walnut, juniper).
+- Cost at 11 places on High, with shadows: worst 227 draws (km 15.7) and 2.13 M triangles (km 30.7).
+- Left: km 26.7-27.7 is plain high pasture; phones show plain, blocky rock walls; the rider's shadow smears (shared fault); `ride_check` still reports a 3.4 km gap because it does not see `roadKit`; frame rate, motion, a real phone and a full ride in the app not checked.
+
 ## v1.106.0 — Skaneateles Lake, the Pittsburgh treatment (branch `treat-skaneateles-test`, PR #349, 25 Dec)
 - [x] A clear gold evening from a lakeside village to a hilltop that looks back down the lake: pier, bandstand and brick street, a fair with a turning Ferris wheel (km 1.6), balloons (km 3.5–5), a mail boat among racing sails (km 5–6.5), vineyards, a brook in a shale glen (km 9.8), dairy farms, an overlook with a giant chair (km 15), orchard, sunflowers and maple wood; shore fires and fireworks at the finish (`tools/skaneateles/`, `models/skaneateles/`)
 - [x] The torn paving at km 1.1 and at the finish is gone, 1,096 map houses taken out, the hills below the overlook and the sunflowers lowered so the lake shows. Line, distance, climbs, segments and the lake's level unchanged
