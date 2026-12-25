@@ -49,7 +49,7 @@ export class RockCuts {
           q4(V(a, Math.min(ya, ta), ba), V(b, Math.min(ya, tb), ba), V(b, Math.min(yb, tb), bb), V(a, Math.min(yb, ta), bb), c);
         }
         // over its edge: a strip of broken rock back to where the slope takes over, a little under the grass there
-        const bt = rows.at(-1)[1], edge = (r) => V(r, r.f.y + r.h, bt), back2 = (r, t) => { const y0 = r.f.y + r.h, l0 = Math.max(foot - .7, face(r, y0, bt)); let l = l0 + .8; while (l < r.far && heightAt(...r.at(l)) < y0 + .15 * (l - l0)) l += .5; const m = l0 + (l - l0) * t, [x, z] = r.at(m); return [x, t < 1 ? Math.max(heightAt(x, z) + .1, y0 + .15 * (m - l0) + .35 * wave(r.s / 2.1 + t * 9, o.seed + 4)) : heightAt(x, z) - .5, z]; };
+        const bt = rows.at(-1)[1], edge = (r) => V(r, r.f.y + r.h, bt), back2 = (r, t) => { const y0 = r.f.y + r.h, l0 = Math.max(foot - .7, face(r, y0, bt)); let l = l0 + .8; while (l < r.far && heightAt(...r.at(l)) < y0 + .15 * (l - l0)) l += .5; const m = l0 + (l - l0) * t, [x, z] = r.at(m); return [x, t < 1 ? Math.max(heightAt(x, z) + (bands ? .5 : .1), y0 + .15 * (m - l0) + .35 * wave(r.s / 2.1 + t * 9, o.seed + 4)) : heightAt(x, z) - .5, z]; };
         for (const [t0, t1] of [[0, .18], [.18, .38], [.38, .58], [.58, .8], [.8, 1]]) { if (bands) c.copy(rib(a.f.y + a.h, a.s)).multiplyScalar(.95 + .1 * wave(a.s / 1.7 + t0 * 5, o.seed + 6)); else c.copy(A).lerp(B, .5 + .4 * wave(a.s / 1.7 + t0 * 5, o.seed + 6)); const p = t0 ? back2(a, t0) : edge(a), q2 = t0 ? back2(b, t0) : edge(b); q4(p, q2, back2(b, t1), back2(a, t1), c); }
       }
     }

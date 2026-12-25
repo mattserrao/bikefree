@@ -35,6 +35,11 @@ def apply(S, api):
     for m in range(4400, 7360, 170): I('tuna', m + 40, -7.4, dy=-.2)
     # the black mill on the hill, the first of them
     y = W.ele(5400) + rel(5400, 40); la, lo = W.at(5400, 42); mill(I, la, lo, y - .6, 300, 1.1)
+    y = W.ele(4985) + rel(4985, -24); la, lo = W.at(4985, -25); mill(I, la, lo, y - .8, 60, 1.05); I('ch2', 5110, 9.5, yaw=10, dy=.1); [I('olive', m, r, dy=-.1) for m, r in ((4800, -9), (4840, -9), (4880, 9), (5040, -8.5), (5075, 9), (5150, 9), (5190, -8.6))]
+    for m in range(6560, 6790, 19): I('olive', m, -7.6, dy=-.1); I('olive', m + 9, 10.5, dy=-.1)
+    for a, b in ((11770, 12130), (12250, 12400)): strip(put, 'pez', a, b, 7.2, step=4.9, y=-.35)
+    for m in range(11790, 12400, 46): I('olive', m, 11, dy=-.1)
+    for m in range(9536, 9600, 12): I('olive', m, 9.5 + (m % 5), dy=-.1); I('bush', m + 6, 7.4, dy=-.1)
     # ---- Skaros
     la, lo = W.at(11190, -235); I('skaros', 11190, 0, at=(la, lo), head=W.head(11190) + 180, yy=W.ele(11190) - 1, foot=False)
     # three old mills in a row on the open rim, a shepherds' chapel in the bend beyond the pass

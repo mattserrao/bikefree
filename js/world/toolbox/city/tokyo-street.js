@@ -95,7 +95,8 @@ export class StreetKit {
   setReach(k) { if (!this.mesh) return; const f = k / (this.reachK ?? 1); this.reachK = k; this.material.userData.uKtR.value = k; for (const q of this.items) { q.reach *= f; q.nearM *= f; } this._sort(); for (const c of this.cells.values()) c.on = c.list.some((q) => q.on); this.t = 0; }
   move(q, x, y, z, rot) { if (!q.moves && !q.loose) { q.loose = true; this.cells = null; } q.x = x; q.y = y; q.z = z; q.rot = rot; this.mesh.setMatrixAt(q.i, this._m.compose(_P.set(x, y, z), this._q.setFromEuler(this._e.set(0, rot * Math.PI / 180, 0)), _S.setScalar(q.scale || 1))); if (q.twin != null) this.mesh.setMatrixAt(q.twin, this._m); }
   tick(dt, camera, force = false) {
-    if (!this.mesh || !force && this.t++ % 8) return; const c = camera.position || camera, near = this._near ||= []; near.length = 0;
+    const e = camera.position || camera, jump = typeof this.fade === 'number' && (this._at ? Math.hypot(e.x - this._at.x, e.z - this._at.z) > 6 : true);      // ([santorini treatment] after a jump everything is looked at again at once)
+    if (!this.mesh || !force && this.t++ % 8 && !jump) return; if (typeof this.fade === 'number') this._at = { x: e.x, z: e.z }; const c = camera.position || camera, near = this._near ||= []; near.length = 0;
     if (!this.cells) this._sort();
     const look = (q) => { const d = Math.hypot(q.x - c.x, q.z - c.z), on = d < q.reach && !q.hidden, band = this.fade && on && d > q.nearM - 3 && d < q.nearM * BAND + 3, k = band ? q.lod : d < q.nearM * (this.fade ? 1.1 : q.lod ? 1 : 1.15) ? 0 : 1; if (this.fade && !band) this._pair(q, false); if (on !== q.on) { q.on = on; this.mesh.setVisibleAt(q.i, on); } if (on && k !== q.lod) { q.lod = k; this.mesh.setGeometryIdAt(q.i, q.ids[k]); } if (band) this._pair(q, true); if (on && q.foot && d < (this.low ? 45 : 90)) near.push([d, q]); };
     for (const q of this.loose) look(q);

@@ -17,6 +17,8 @@ def apply(S, api):
     for m in range(7440, 11700, 190): people(m, 'left', 4.6, 3, 'mixed', 8, face='away' if m % 2 else 'road')
     for m in range(18690, 19300, 52): people(m, 'left' if m % 4 else 'right', 4.1, 3, 'cheer', 9)
     for m, sd, lat, n, pose in ((44, 'right', 9, 4, 'talk'), (4600, 'right', 11, 4, 'talk'), (6420, 'right', 11, 4, 'talk'), (12222, 'left', 6.6, 3, 'mixed'), (14400, 'left', 6.6, 2, 'mixed'), (16210, 'left', 8.2, 5, 'talk'), (16700, 'right', 5.6, 2, 'talk'), (15800, 'left', 5.6, 2, 'talk'), (17100, 'left', 5.6, 3, 'cheer'), (17840, 'right', 6.0, 3, 'cheer')): people(m, sd, lat, n, pose)
+    for m, lat in ((6660, 13), (6680, 15), (5700, 14), (17620, -14)): people(m, 'right' if lat > 0 else 'left', abs(lat), 3, 'mixed', 14, face='around', note='the harvest')
+    I('train', 6700, 13.5, face='along', dy=.0)
     # ---- small finds, each against a light background
     I('octo', 96, 6.4, y=.05, yaw=30); I('cat', 7705, -5.0, y=1.04, face='road', scale=1.25); I('wed', 10984, -4.6, y=.08, face='back', yaw=25, scale=1.05); I('train', 14330, -6.8, face='back', y=-.15); I('cat', 16244, 5.6, y=1.0, face='road', scale=1.25); I('train', 1390, -7.2 if False else 7.4, face='back', dy=0)
     I('arch', 18668, 0, y=0, face='back'); I('arch2', 18846, 0, y=0, face='back'); I('arch', 19112, 0, y=0, face='back')
@@ -34,7 +36,7 @@ def apply(S, api):
     car = lambda a, m, r, t: {**pin(a, *(round(v, 6) for v in W.at(m, r)), t), 'yAbs': round(W.ele(m) + .03, 2)} if False else pin(a, *(round(v, 6) for v in W.at(m, r)), round(t))
     S['place'] = [pin('gr_kaiki', *(round(v, 6) for v in W.at(m, r)), t, yAbs=-.35) for m, r, t in ((214, -15, 60), (236, -19, 85))] + [car(a, m, r, W.head(m)) for a, m, r in (('gr_amaxi', 4300, 7.6), ('gr_agrotiko', 4570, 8.2), ('gr_amaxib', 6390, 8.2), ('gr_agrotiko', 16166, -7.4), ('gr_amaxi', 17720, 7.4))]
     # ---- the finish: the camera stays behind the rider and looks into the sunset between the mills
-    S['finishView'].update(bearingDeg=276, side='left', pushM=-9, liftM=9, pitchDeg=4.5, arcM=6, arcUpM=3); S['finishView'].pop('viewDeg', None); S['finishView'].pop('clear', None); S['finishView']['holdS'] = 34; S['finishView']['summaryDelayS'] = 36
+    S['finishView'].update(bearingDeg=276, side='left', pushM=-9, liftM=9, pitchDeg=4.5, arcM=6, arcUpM=3); S['finishView'].pop('viewDeg', None); S['finishView'].pop('clear', None); S['finishView']['holdS'] = 13; S['finishView']['summaryDelayS'] = 21
     S['company'] = 5
     from region_kit import sight
     S['sights'] = [sight('Oia’s windmills', 36.4626, 25.3752, topM=150, wideM=120), sight('Skaros rock', *W.at(11190, -235), topM=318, wideM=60), sight('Fira’s great church', *W.at(8560, -46), topM=232, wideM=30)]

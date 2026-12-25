@@ -24,7 +24,7 @@ def myl(far):
 def mylsail(far):      # its wheel: twelve spars, a ring, triangles of cloth furled to a half; turns about z
     m = V(2); R_ = 4.6; m.ball(0, 0, 0, .32, WOOD, 6)
     for i in range(12):
-        a = i / 12 * 6.2832; c, s = math.cos(a), math.sin(a); m.rod((0, 0, 0), (c * R_, s * R_, 0), .055, .035, 3 if far else 5, '#5a4432'); b = a + .42; m.quad((c * .9, s * .9, .02), (c * R_ * .97, s * R_ * .97, .02), (math.cos(b) * R_ * .80, math.sin(b) * R_ * .80, .10), (c * .9, s * .9, .02), '#f7f1e2', .03, both=True) if i % 2 == 0 else None
+        a = i / 12 * 6.2832; c, s = math.cos(a), math.sin(a); m.rod((0, 0, 0), (c * R_, s * R_, 0), .055, .035, 3 if far else 5, '#5a4432'); b = a + .42; m.quad((c * .9, s * .9, .02), (c * R_ * .97, s * R_ * .97, .02), (math.cos(b) * R_ * .80, math.sin(b) * R_ * .80, .10), (c * .9, s * .9, .02), '#d9d0bc', 0, both=True) if i % 2 == 0 else None
         d = a + 6.2832 / 12; m.rod((c * R_, s * R_, 0), (math.cos(d) * R_, math.sin(d) * R_, 0), .02, .02, 3, '#4a3a2c')
     m.rod((0, 0, 0), (0, 0, -1.5), .07, .04, 5, '#5a4432'); far or [m.rod((math.cos(i / 6 * 6.2832) * R_, math.sin(i / 6 * 6.2832) * R_, 0), (0, 0, -1.5), .012, .012, 3, '#4a3a2c') for i in range(6)]; return m
 
@@ -42,8 +42,10 @@ def rock(m, P, levels, seed, jag=1.0, close=True, tone=1., dy=0., n=26, pal=None
         o = 1 + .05 * jag * R.uniform(-1, 1); ring.append([(lambda q: (q[0] * o * (1 + .045 * jag * R.uniform(-1, 1)), y + .35 * jag * R.uniform(-1, 1), q[1] * o * (1 + .045 * jag * R.uniform(-1, 1))))(P(t, y)) for t in T])
     for k in range(len(levels) - 1):
         for i in range(n):
-            j = (i + 1) % n; a, b, c, d = ring[k][j], ring[k][i], ring[k + 1][i], ring[k + 1][j]; col = band((a[1] + c[1]) / 2 + dy, 1.6 * math.sin(i * .5)); col = '#%02x%02x%02x' % tuple(int(v) for v in (np.array(rgb(col)) * .62 + np.array(rgb('#8a4a38')) * .38)) if n > 30 else col; m.quad(a, b, c, d, tint(col, tone * R.uniform(.84, 1.12)))
-    if close: c = np.mean(ring[-1], 0) + (0, .6 * jag, 0); [m.add([c, ring[-1][(i + 1) % n], ring[-1][i]], [(0, 1, 0)] * 3, rgb(tint(band(levels[-1] + dy), 1.05)), [0, 1, 2]) for i in range(n)]
+            j = (i + 1) % n; a, b, c, d = ring[k][j], ring[k][i], ring[k + 1][i], ring[k + 1][j]; col = band((a[1] + c[1]) / 2 + dy, 1.6 * math.sin(i * .5)); col = '#%02x%02x%02x' % tuple(int(v) for v in (np.array(rgb(col)) * .62 + np.array(rgb('#8a4a38')) * .38)) if n > 30 else col; a, b, c, d = (np.array(q, float) for q in (a, b, c, d)); mid = (a + b + c + d) / 4; hub = np.mean(ring[k] + ring[k + 1], 0); q4 = (a, b, c, d) if np.dot(np.cross(b - a, d - a), (mid - hub) * (1, 0, 1)) > 0 else (b, a, d, c); m.quad(*q4, tint(col, tone * R.uniform(.84, 1.12)))
+    if close:
+        c = np.mean(ring[-1], 0) + (0, .6 * jag, 0)
+        for i in range(n): p, q = np.array(ring[-1][i]), np.array(ring[-1][(i + 1) % n]); up_ = np.cross(p - c, q - c)[1] > 0; m.add([c, p, q] if up_ else [c, q, p], [(0, 1, 0)] * 3, rgb(tint(band(levels[-1] + dy), 1.05)), [0, 1, 2])
 @thing('skaros', 90, 90, 6000)
 def skaros(far):      # the rock castle off Imerovigli, y 0 at the road's height; its foot in the sea far below
     m = V(3); f = lambda t, a, b: (a * math.cos(t) * (1 + .12 * math.sin(3 * t + 1) + .07 * math.sin(5 * t)), b * math.sin(t) * (1 + .10 * math.cos(2 * t + .5) + .06 * math.sin(7 * t)))
@@ -54,7 +56,7 @@ def skaros(far):      # the rock castle off Imerovigli, y 0 at the road's height
 def stone(name, seed, w, h, black=True):
     @thing(name, reach=500)
     def f(far):
-        m = V(seed); rock(m, lambda t, y: ((w / 2 - (y / h) * w * .20) * math.cos(t) * (1 + .16 * math.sin(2 * t + seed)), (w * .38 - (y / h) * w * .14) * math.sin(t) * (1 + .12 * math.cos(3 * t + seed))), [-1.6, h * .3, h * .62, h * .86, h], seed, .8, dy=(-55 if black else 12)); return m
+        m = V(seed); rock(m, lambda t, y: ((w / 2 - (y / h) * w * .20) * math.cos(t) * (1 + .16 * math.sin(2 * t + seed)), (w * .38 - (y / h) * w * .14) * math.sin(t) * (1 + .12 * math.cos(3 * t + seed))), [-1.6, h * .3, h * .62, h * .86, h], seed, .8, dy=(-59 if black else 11), n=14); return m
 for a in (('lv1', 11, 4.4, 2.2), ('lv2', 12, 7, 3.4), ('lv3', 13, 3.2, 1.3), ('lr1', 14, 5, 2.4, False), ('lr2', 15, 8, 4, False)): stone(*a)
 
 
