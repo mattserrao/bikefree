@@ -148,9 +148,9 @@ def stand(api):
     put('st_pozzo', (30, -64), (0, -1), y=TOP - .1); api['lamps'] = lamps
     # the last metres: masks and banners in two half circles round the wind rose
     for i in range(18):
-        a = math.radians(38 + 104 * (i % 9) / 8) * (1 if i < 9 else -1); r = 15.4 + .9 * (i % 2); p = (X1 - 44 + r * math.cos(a), PY + r * math.sin(a)); put(f'ma_figure{(i * 5 + 1) % 6}', p, (X1 - 44 - p[0], PY - p[1]), y=TOP - .1, foot=True, scale=1.12)
+        a = math.radians(38 + 104 * (i % 9) / 8) * (1 if i < 9 else -1); r = 15.4 + .9 * (i % 2); p = (X1 - 50 + r * math.cos(a), PY + r * math.sin(a)); put(f'ma_figure{(i * 5 + 1) % 6}', p, (X1 - 50 - p[0], PY - p[1]), y=TOP - .1, foot=True, scale=1.12)
     for a in (50, 90, 130):
-        for s_ in (-1, 1): put('ba_gonfalon', (X1 - 44 + 18.6 * math.cos(math.radians(a)), PY + s_ * 18.6 * math.sin(math.radians(a))), (0, -s_), y=TOP - .1)
+        for s_ in (-1, 1): put('ba_gonfalon', (X1 - 50 + 18.6 * math.cos(math.radians(a)), PY + s_ * 18.6 * math.sin(math.radians(a))), (0, -s_), y=TOP - .1)
     # the Piazzetta by lamplight: cafes under the palace and the library, close to the road
     for i, x in enumerate(range(-40, 66, 13)): put('st_cafe' if i % 3 else 'st_oleander', (x, -121 if -14 < x < 68 else -124.5), (0, -1), y=TOP - .1, foot=True, paint=['#7a1f2e', '#f0e6d0', '#c9a03a'][i % 3])
     for x in (-34, -8, 28, 60): put('la_lamp', (x, -127.0 if x < 60 else -125), (0, -1), y=TOP - .1)
@@ -181,9 +181,9 @@ def apply(S, api):
     for i in range(8): line([f're_parade{i % 4}'], lane(a, b, 15 + 5 * (i % 2)), 2.6, offset=i * 105 + 20 * (i % 2), scale=1.25)
     for i in range(42): line([f're_racer{i % 6}'], lane(a, b, 22 + 5.5 * (i % 4)), 3.0 + .18 * (i % 5), offset=i * 20.5, scale=1.3)
     for i in range(5): line([f'sv_vela{i}'], lane(a, b, 62 + 9 * (i % 2)), 1.6, y=0, offset=i * 180, scale=1.1)
-    for i in range(9): line([f'sv_vela{(i * 5 + 1) % 6}'], lane(land.H_GI + 20, land.H1 - 20, 21 + 13 * (i % 4)), 1.5, y=0, offset=i * 92, scale=1.1)
-    for i in range(6): line([['bo_topo', 'bo_sandolo'][i % 2]], lane(land.H1 - 30, land.H_GI + 30, 15 + 6 * (i % 2)), 1.7, offset=i * 130, paints=[PAINT[i]])
-    for i in range(4): line([['bo_topo', 'bo_sandolo', 'bo_taxi', 'bo_topo'][i]], lane(land.G1 + 20, land.GI - 20, 58 + 9 * i), 1.8, offset=i * 200, paints=[PAINT[i]])
+    for i in range(9): line([f'sv_vela{(i * 5 + 1) % 6}'], lane(land.H_GI + 130, land.H1 - 40, 21 + 13 * (i % 4)), 1.5, y=0, offset=i * 92, scale=1.1)
+    for i in range(6): line([['bo_topo', 'bo_sandolo'][i % 2]], lane(land.H1 - 70, land.H_GI + 130, 15 + 6 * (i % 2)), 1.7, offset=i * 130, paints=[PAINT[i]])
+    for i in range(4): line([['bo_topo', 'bo_sandolo', 'bo_taxi', 'bo_topo'][i]], lane(land.G1 + 90, land.GI - 130, 58 + 9 * i), 1.8, offset=i * 200, paints=[PAINT[i]])
     # ---- people: walkers by stretch, a crowd at the start, along the regatta's quay and in the square
     z = lambda a, b, n, **o: {'fromM': m(a), 'toM': min(END_, m(b)), 'per100': n, **o}; QU = [1.0, 1.9]; HO = [1.2, 3.0]
     S['streetPeople'] = {'seed': 1204, 'smooth': True, 'kerbM': .5, 'look': {'shirts': ['#f2efe6', '#c9543a', '#2f5a8a', '#e2b04a', '#d9c3a0', '#7a9ab0', '#e8b0a0', '#3f6a5a', '#f4f1ea', '#a83a4a'], 'pants': ['#2c3446', '#8b7a5c', '#e4dccb', '#4a5060', '#3c3f45'], 'sleeves': .45, 'skirts': .3, 'jackets': .2, 'caps': .06, 'packs': .08},

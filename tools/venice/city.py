@@ -62,7 +62,7 @@ def squares():
     return {'piazza': PIAZZA, 'burano': BP}
 def floors_wanted(F):
     F.clear(); q = squares(); road = LineString(L[(S > END - 300) & (S < 15536)]).buffer(3.45, cap_style=2); P = q['piazza'].difference(road); bands = [box(x - .45, -140, x + .45, 101) for x in np.arange(X0 + 6, X1, 14.2)] + [box(X0, y - .45, X1 + 30, y + .45) for y in (30, 52.5, 71.5, 94)]
-    fine = [box(x - .035, -140, x + .035, 101) for x in np.arange(X0, 144, 2.37)] + [box(X0, y - .035, 144, y + .035) for y in np.arange(-139, 100, 1.9)]; keep = LineString(L[(S > END - 300)]).buffer(8.4, cap_style=2); cx, cy = X1 - 44, PY; bands = [b_.difference(keep) for b_ in bands]; wet = box(-60, -160, 160, 23.9)
+    fine = [box(x - .035, -140, x + .035, 101) for x in np.arange(X0, 144, 2.37)] + [box(X0, y - .035, 144, y + .035) for y in np.arange(-139, 100, 1.9)]; keep = LineString(L[(S > END - 300)]).buffer(8.4, cap_style=2); cx, cy = X1 - 50, PY; bands = [b_.difference(keep) for b_ in bands]; wet = box(-60, -160, 160, 23.9)
     F.append((P.difference(wet), QUAY + .085, '#aba292', ('#e6dfd0', bands, fine))); F.append((P.intersection(wet), QUAY + .085, '#a89a86', ('#e6dfd0', bands, fine), 'wet'))
     # before the basilica's doors: a sill of white stone where the road ends, and a wind rose in marble that the ride rolls out on
     ring = lambda r0, r1: Point(cx, cy).buffer(r1, 48).difference(Point(cx, cy).buffer(r0, 48)); star = lambda n, r0, r1, a0=0: Polygon([(cx + r * math.cos(a0 + math.pi * i / n), cy + r * math.sin(a0 + math.pi * i / n)) for i in range(2 * n) for r in ((r1, r0)[i % 2],)])
@@ -192,4 +192,4 @@ def walks():
     for a, b, sd in land.QUAYS: cut(k(a), k(b), *((land.EDGE - 4.2, None) if sd < 0 else (None, land.EDGE - 4.2)))
     cut(k(land.LEAVE - 20), k(land.G0), 2.35, 1.35); cut(k(land.G1), k(land.GI), 2.35, 1.35); cut(k(land.H_GI), k(land.H1), 2.35, 1.35); cut(k(land.H0), k(land.BACK + 20), 2.35, 1.35); cut(15070, 15325, 2.45, 2.45); cut(k(land.GI + 10), 8290, None, 2.1); cut(10700, k(land.H_GI - 8), None, 2.1)
     for b in BR: cut(k(b['m'] - reach(b)), k(b['m'] + reach(b)), 1.25 if b['kind'] != 'causeway' else 1.25, 1.25)
-    cut(k(find(X0 - 12, PY, 15000)), END + 9, 0, 0); return sorted(W)
+    cut(k(find(X0 - 12, PY, 15000)), END + 9, 0, 0); cut(0, 20, 0, 0); return sorted(W)      # (the first metres too: the street's end takes its shape from its beginning)
