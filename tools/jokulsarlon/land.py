@@ -103,6 +103,7 @@ def _shape(X, Y, h):
     ids = np.zeros(h.shape, np.uint8); rv = rivers(R)
     for i, (n, level, ring) in enumerate(lagoons(R)):
         far = S(60, 260, r); w = inside(X + far * (55 * noise(X, Y, 310, 51) + 22 * noise(X, Y, 90, 52)), Y + far * (55 * noise(X, Y, 310, 53) + 22 * noise(X, Y, 90, 54)), ring) & ~((r < 15.5) & ~((m > plan.BRIDGE[0] - 10) & (m < plan.BRIDGE[1] + 10))); w = w & (under <= 0); d = ndimage.distance_transform_edt(~w) * CELL; dw = ndimage.distance_transform_edt(w) * CELL; ids[w & ((sea < 0) | (i == 1))] = i + 1
+        if i == 1: h = np.where(~w & (under <= 0) & (d < 900) & (Y > 1500), np.minimum(h, level + 2 + d * .10 + 6 * np.maximum(noise(X, Y, 210, 57), 0) * S(20, 200, d)), h)      # (a stub of a hill the glacier's bed had cut off)
         bank = level + .25 + d * .055 + np.maximum(d - 40, 0) * .12; near = (d < 110) & ~w & (under <= 0); h = np.where(near & (r > 12), np.minimum(h, np.maximum(bank, level + .25)), h); h = np.where(near & (d < 90), np.maximum(h, level + .2), h); h = np.where(w, level - .55 - np.minimum(dw * .09, 5 if i == 0 else .55), h)      # (the great lagoon's bed lies over the sea, or the sea shows through it)
     ids[sea > -2] = 0; h = np.where((sea >= -4) & (ids == 0) & (h < .5), np.minimum(h, floor), h)
     # rivers: a level floor of gravel, its banks falling to it; under the road only at the bridge

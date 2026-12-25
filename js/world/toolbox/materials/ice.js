@@ -2,6 +2,7 @@
 // iceMaterial({ kind: 'berg' | 'tongue' | 'cave', gain, uTime }) → a standard material, so either renderer lights it. What its geometry brings: attribute aIce (vec4): how clear and blue the ice is (0 white and full of air, 1 deep blue), how much ash lies in it, how much light comes through it, a number of its own;
 // 'tongue' also aFlow (vec2): metres along the flow and across it. The patterns are worked out in the model's own space, so a berg that turns over takes them along.
 import * as THREE from '../../../../vendor/three.js';
+import { anchor } from '../core/shader-patch.js';
 import { HASH_GLSL } from './glsl-noise.js';
 
 const VPARS = (k) => `attribute vec4 aIce; ${k === 'tongue' ? 'attribute vec2 aFlow; varying vec2 vFlow;' : ''} varying vec4 vIce; varying vec3 vIceP, vIceN;`;
@@ -41,11 +42,11 @@ export const glowFor = (engine) => (engine ? 1 : .34);
 export function iceMaterial({ kind = 'berg', gain = 1, glow = 1, uTime = { value: 0 } } = {}) {
   const m = new THREE.MeshStandardMaterial({ roughness: .5, metalness: 0, side: kind === 'cave' ? THREE.DoubleSide : THREE.FrontSide }), U = { uIceGlow: { value: glow }, uIceT: uTime }; m.color.setScalar(gain); m.userData.uIceGlow = U.uIceGlow; if (kind === 'cave') m.forceSinglePass = true;
   m.onBeforeCompile = (sh) => {
-    Object.assign(sh.uniforms, U); sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>\n${VPARS(kind)}`).replace('#include <begin_vertex>', `#include <begin_vertex>\n${VERT(kind)}`);
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\n${PARS(kind)}`).replace('#include <color_fragment>', `#include <color_fragment>\n${COLOR[kind]}`)
-      .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>\n roughnessFactor = mix(${kind === 'cave' ? '.42, .16' : '.74, .13'}, iceClear * (1. - iceAsh));`)
-      .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n normal = iceBump(-vViewPosition, normal, iceH);')
-      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += iceGlowC * iceThru * uIceGlow;');
+    Object.assign(sh.uniforms, U); sh.vertexShader = sh.vertexShader.replace(anchor('#include <common>'), `#include <common>\n${VPARS(kind)}`).replace(anchor('#include <begin_vertex>'), `#include <begin_vertex>\n${VERT(kind)}`);
+    sh.fragmentShader = sh.fragmentShader.replace(anchor('#include <common>'), `#include <common>\n${PARS(kind)}`).replace(anchor('#include <color_fragment>'), `#include <color_fragment>\n${COLOR[kind]}`)
+      .replace(anchor('#include <roughnessmap_fragment>'), `#include <roughnessmap_fragment>\n roughnessFactor = mix(${kind === 'cave' ? '.42, .16' : '.74, .13'}, iceClear * (1. - iceAsh));`)
+      .replace(anchor('#include <normal_fragment_maps>'), '#include <normal_fragment_maps>\n normal = iceBump(-vViewPosition, normal, iceH);')
+      .replace(anchor('#include <emissivemap_fragment>'), '#include <emissivemap_fragment>\n totalEmissiveRadiance += iceGlowC * iceThru * uIceGlow;');
   };
   m.customProgramCacheKey = () => `ice-${kind}`; return m;
 }

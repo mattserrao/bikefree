@@ -6773,7 +6773,7 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 | textures/ktx2/turf-albedo.ktx2 | 321 | amalfi, angliru, aoraki, apostles, athens, atlantic |
 | textures/ktx2/turf-nra.ktx2 | 316 | amalfi, angliru, aoraki, apostles, athens, atlantic |
 | textures/land/haleakala.webp | 55 | haleakala, js/app/place-hero.js, js/engine/cloud-fall.js, js/engine/glory.js, js/engine/land-paint.js, js/engine/more-trees.js |
-| textures/land/jokulsarlon.webp | 334 | jokulsarlon, js/app/place-hero.js, js/engine/land-paint.js, js/engine/prop-models.js, js/engine/routes.js, js/engine/world.js |
+| textures/land/jokulsarlon.webp | 332 | jokulsarlon, js/app/place-hero.js, js/engine/land-paint.js, js/engine/prop-models.js, js/engine/routes.js, js/engine/world.js |
 | textures/nyc-decals.png | 97 | js/world/toolbox/effects/park-road-detail.js |
 | textures/surface-detail.png | 792 | js/app/route-ahead.js, js/world/endless-world.js, js/world/graph-city.js, js/world/graph-world.js, js/world/toolbox/materials/graph-ground.js, js/world/toolbox/materials/graph-road.js |
 | models/logos/schoeller.png | 43 | js/kit/catalog.js, longvalley, osnabrueck |
