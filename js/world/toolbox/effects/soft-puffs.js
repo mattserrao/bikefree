@@ -10,7 +10,7 @@ attribute vec3 aAt; attribute vec4 aK; attribute float aS; uniform float uT, uLi
 void main(){ float born = aK.x, t; if (uLoop > .5) { float k = uT / uLife + aK.x; t = fract(k); born = uT - t * uLife; } else t = (uT - born) / uLife;
   float on = step(0., t) * step(t, 1.) * step(uSpan.x, born) * step(born, uSpan.y), up = 1. - pow(1. - clamp(t, 0., 1.), 1.7), a = aS * 6.283; vec3 p = aAt + vec3(uWind.x * t * t + sin(a * 3. + t * 2.) * aK.z * .50 * t, aK.y * up, uWind.y * t * t + cos(a * 5. + t * 2.) * aK.z * .50 * t);
   float r = aK.z * mix(.30, 1., sqrt(clamp(t, 0., 1.))) * (.8 + .4 * aS); vec4 v = viewMatrix * vec4(p, 1.); float q = a + (aS - .5) * t * 1.4; vQ = mat2(cos(q), sin(q), -sin(q), cos(q)) * position.xy; vec3 sv = normalize((viewMatrix * vec4(uSun, 0.)).xyz); vL = vec2(dot(position.xy, normalize(sv.xy + 1e-4)), pow(max(dot(normalize(v.xyz), sv), 0.), 5.));
-  v.xyz += vec3(position.xy * r, r * .35); vS = aS * 19.; vB = clamp((position.y * r + aK.y * up + aK.z * .10) / (aK.z * .55), 0., 1.); vA = on * aK.w * smoothstep(0., .09, t) * (1. - smoothstep(.34, 1., t)) * smoothstep(uFar, uFar * .72, -v.z) * smoothstep(2., 9. + aK.z * .8, -v.z); if (vA <= 0.) { gl_Position = vec4(2., 2., 2., 1.); } else gl_Position = projectionMatrix * v; vec4 mvPosition = v;
+  v.xyz += vec3(position.xy * r, r * .35); vS = aS * 19.; vB = clamp((position.y * r + aK.y * up + aK.z * .10) / (aK.z * .55), 0., 1.); vA = on * aK.w * smoothstep(0., .05, t) * (1. - smoothstep(.34, 1., t)) * smoothstep(uFar, uFar * .72, -v.z) * smoothstep(2., 9. + aK.z * .8, -v.z); if (vA <= 0.) { gl_Position = vec4(2., 2., 2., 1.); } else gl_Position = projectionMatrix * v; vec4 mvPosition = v;
 #include <logdepthbuf_vertex>
 }`;
 const FRAG = /* glsl */`#include <common>

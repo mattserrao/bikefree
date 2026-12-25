@@ -217,7 +217,7 @@ pool('mudhole', 7.5, 'mud'); pool('crust_a', 5.5, 'crust'); pool('crust_b', 3.2,
 
 
 for k, (s, col) in enumerate((((1.25, .8, 1.0), '#8a5a44'), ((.8, .62, .9), '#7c4e3c'), ((2.1, 1.35, 1.6), '#94634c'), ((.45, .34, .5), '#9a6a50'))):
-    thing(f'stone{k}', (420, 260, 700, 140)[k], .6)((lambda k, s, col: lambda far: (lambda m: (hull(m, 0, s[1] * .5, 0, *s, col, 90 + k, N(far, 26, 12)), m)[1])(M(90 + k)))(k, s, col))
+    thing(f'stone{k}', (420, 260, 700, 140)[k], .6)((lambda k, s, col: lambda far: (lambda m: (hull(m, 0, s[1] * .5, 0, *s, col, 90 + k, N(far, 44, 14), .16), k != 3 and hull(m, s[0] * .72, s[1] * .12, s[2] * .5, s[0] * .5, s[1] * .42, s[2] * .5, STONE2, 96 + k, N(far, 24, 10), .14), m)[2])(M(90 + k)))(k, s, col))
 
 
 @thing('ranger', 220, .5)

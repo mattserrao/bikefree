@@ -1,4 +1,5 @@
 """What stands beside the road (kit.py), the race's dress and the finish: the scene's "roadKit", "paving", "raceDay", "finishView"."""
+import json, os
 import numpy as np
 from . import plan, way
 
@@ -9,7 +10,7 @@ def rock_free(m, side, lat):
     """does a thing stand clear of the red walls and towers?"""
     x, z = way.plan(m, lat if side == 'right' else -lat); ok = True
     for _, line in plan.walls(): P = np.array(line); ok &= np.hypot(P[:, 0] - x, P[:, 1] - z).min() > 13
-    for t in (plan.FISCHER, plan.CENTRAL): X, Z = way.plan(t['m'], t['right']); ok &= np.hypot(X - x, Z - z) > t['wide'] * .5 + 9
+    for t in (plan.FISCHER, plan.CENTRAL, *[{'m': m, 'right': r, 'wide': w} for m, r, _h, w, _d in plan.KOPJES]): X, Z = way.plan(t['m'], t['right']); ok &= np.hypot(X - x, Z - z) > t['wide'] * .5 + 9
     return ok
 
 
@@ -30,10 +31,11 @@ def apply(S, api):
     # people: walkers at Fischer's Tower and Central Tower, a few at the rim
     for m, s, l, k, r in ((668, 'right', 19, 0, 190), (671, 'right', 20.4, 1, 160), (712, 'right', 14, 2, 200), (7655, 'left', 20, 3, 175), (7658, 'left', 21.5, 0, 200), (7966, 'left', 19, 1, 0), (14304, 'right', 9.4, 2, 190), (14308, 'right', 8.2, 3, 170), (14330, 'right', 10.5, 1, 200)): put(f'walker{k}', m, s, l, rot=r)
     # loose red stones, in twos and threes, never two alike side by side
-    R = np.random.default_rng(1147); m = 820.
+    R = np.random.default_rng(1147); m = 820.; BANK = json.load(open(os.path.join(os.path.dirname(__file__), 'bank.json')))
     while m < END - 420:
         s = ('left', 'right')[int(R.integers(0, 2))]; l = R.uniform(8.5, 17); big = int(R.choice([0, 1, 2, 2])) if R.random() < .72 else 1
         if big == 2: l += 3
+        if abs(BANK[int(m) // 10][s == 'right']) > 2.6: m += R.uniform(20, 40); continue      # (none perched on a bank over the road)
         if rock_free(m, s, l) and not any(abs(q['atM'] - m) < 16 and q['side'] == s and q['asset'] not in ('gate',) for q in I): put(f'stone{big}', round(m, 1), s, round(l, 1), rot=int(R.integers(0, 360)), scale=round(R.uniform(.8, 1.25), 2)); [put(f'stone{int(R.choice([1, 3, 3]))}', round(m + R.uniform(-3.4, 3.4), 1), s, round(l + R.uniform(1.2, 3.4) * R.choice([-.6, 1]), 1), rot=int(R.integers(0, 360)), scale=round(R.uniform(.7, 1.2), 2)) for _ in range(int(R.integers(1, 4)))]
         m += R.uniform(70, 150)
     S['roadKit'] = {'kit': 'models/hellsgate/street.json', 'items': I, 'lie': {'drywall': 4}, 'bare': [[10175, -25, 11], [19060, 27, 15]]}

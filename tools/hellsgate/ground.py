@@ -74,6 +74,12 @@ def rim_view(L):
     return (L.A < LAKE - .2) & (n > -700)
 
 
+def banks(L, D):
+    """how high the land stands 13 m beside the road, left and right, every 10 metres (bank.json: places.py asks it, so that the scene builds without the ground's file)"""
+    import json
+    A = L.A; L.A = A if D is None else D; h = [np.round(L.at(way.X - way.FZ * q, way.Z + way.FX * q) - way.Y, 1) for q in (-13, 13)]; L.A = A; json.dump([[float(a), float(b)] for a, b in zip(*(q[::10] for q in h))], open(os.path.join(way.ROOT, 'tools/hellsgate/bank.json'), 'w'), separators=(',', ':'))
+
+
 def lakes(G, wet):
     """the lake's picture for the water: cells of 40 m, run lengths"""
     H = G.H; ny, nx = wet.shape; q = 4; a = wet[::q, ::q].astype(int); v = a.ravel(); cut = np.flatnonzero(np.diff(v)) + 1; s = np.r_[0, cut]; e = np.r_[cut, len(v)]; rle = [int(x) for i, j in zip(s, e) for x in (v[i], j - i)]; cell = (H['north'] - H['south']) * way.K / (a.shape[0] - 1)
@@ -89,11 +95,12 @@ def far():
 def shape(G):
     L = Land(G); A0 = L.A.copy(); F, C = plan.FISCHER, plan.CENTRAL; L.A = longonot(L.A, way.LA - L.z / way.K, way.LO + L.x / way.KX); wet = rim_view(L); lakes(G, wet)
     pad(L, F['m'], F['right'], 34, 95); pad(L, C['m'], C['right'], 44, 130); pad(L, 10175, -25, 26, 78, .012); pad(L, 19060, 27, 32, 95, -.030); pad(L, 3012, 12, 16, 48, .01)
+    for m, r, h, w, d in plan.KOPJES: pad(L, m, r, w * .6, w * 1.6, .012)
     for name, a, b, s, f, h in plan.ROADSIDE: wall(L, plan.roadside(a, b, s, f, h))
     gorge(L)
     for name, line in plan.GORGE: apron(L, line); wall(L, line, front=False, back=280.)
     gorge(L)
-    D = L.A - A0; D = np.where(L.r < 9, 0, D); return A0, D
+    D = L.A - A0; D = np.where(L.r < 9, 0, D); banks(L, A0 + D); return A0, D
 
 
 if __name__ == '__main__':
