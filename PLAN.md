@@ -4149,6 +4149,13 @@ One damp road surface with about 200 junctions, PPG Place as mirrored glass, the
 - [x] Shared engine: distance to the road line for trees and poles, heights kept for things at sea, homes by their front door, rock, wet roads, own weather on five routes, Uyuni's gold and mirror
 - [ ] Still open: famous sights, repeated faults, the weakest routes (Project doc route-audit-fixes-2026-12-23)
 
+## v1.113.0 — Jökulsárlón: the Pittsburgh treatment (branch `treat-jokulsarlon-test`, PR #359, 25 Dec)
+
+- Accepted by the owner on 25 Dec 2026. A cold clear morning from the green fields of Hof to the ice: turf farm and church, Icelandic horses, a waterfall over basalt, the road through a tunnel of blue ice, a field of cairns, a basalt gate, a wreck, Fjallsárlón before its wall of ice, lupins, and the lagoon, where an iceberg turns over beside the road, ice drifts under the bridge and lies on black sand.
+- The line has changed, with his agreement: drawn together from 30.8 to 19.65 km, about 38 m of climbing; the false pit at km 3 is gone. The badge for 31 km is retired, one for 19 km and "Into the blue" are new.
+- Built in `tools/jokulsarlon/`; Iceland's own models for Vík and Dynjandi in `tools/island/kit.py`. New parts, off unless a scene asks: `iceTongues`, `iceCaves`, `icebergs`, `veilFalls`, `landPaint.nearM`, six coats of Icelandic horse (`animals-iceland.js`), blue lupins (`is_lupina`); in `routes.js` `clearLakes`.
+- Review 19/30 before its fixes, own score 25 after them. Left: the tunnel's entrance is very bright in the sun; km 6.3–7.3 and 9.8–10.6 are plain; phones show the far mountains without the ice cap; the lupins pass the triangle limit on Light (1.7 M with shadows); frame rate, motion and a real phone not checked.
+
 ## v1.112.0 — Hell's Gate: the Pittsburgh treatment (branch `treat-hellsgate-test`, PR #357, 25 Dec)
 
 - Accepted by the owner on 25 Dec 2026. One golden morning on red dirt: walls of columns on both sides, Fischer's Tower (48 m) and Central Tower (80 m) close to the road, a zebra stampede, giraffes, gazelles and buffalo crossing, the gorge mouth, wild steam and two eruptions on the Buffalo Circuit, a rim that falls away to Lake Naivasha with a larger Longonot ahead. Line, distance and climbs as before.
