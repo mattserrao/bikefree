@@ -270,7 +270,8 @@ def tichka():
     S['preview'] = {'positionM': 23000, 'camera': 'chase'}
     # [tichka treatment, 24 Dec 2026] each part of the ride has a file of its own (tools/tichka/<part>.py: apply(S, api)); its models: tools/tichka/street_kit.py, its ground: tools/tichka/ground.py
     import importlib; from tichka import Road; api = dict(END=END, FIN=FIN, put=put, pinned=pinned, up=up, dn=dn, row=N.row, W=Road(), R=random.Random(524))
-    for part in ('land',): importlib.import_module(f'tichka.{part}').apply(S, api)
+    S['roadKit'] = {'kit': 'models/tichka/street.json', 'items': []}
+    for part in ('land', 'village', 'summit'): importlib.import_module(f'tichka.{part}').apply(S, api)
     return S
 
 

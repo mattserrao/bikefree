@@ -1,0 +1,78 @@
+"""Where people live and trade beside the road: hamlets, shops, tea, pots, fossils, rugs, and the villages that stand in steps on the slopes across the valley."""
+import math
+from tichka.ground import ground_at
+WIDE = (8.6, 7.0, 10.0, 7.8, 10.8, 7.4, 9.2, 6.4); SHOP = (8.0, 7.4, 8.8, 9.6, 7.6, 6.8, 8.2)
+
+
+def apply(S, api):
+    R, W, row = api['R'], api['W'], api['row']; items = S['roadKit']['items']; it = lambda a, m, sd, lat, **o: items.append({'asset': a, 'atM': round(m, 1), 'side': sd, 'lat': round(lat, 1), **o}); sg = lambda sd: -1 if sd == 'left' else 1
+
+    def line(a, sd, what, lat=10.4, gap=(1.2, 3.4)):      # houses ('3') and shops ('h0') side by side from metre a on; returns each middle and width
+        m, out = a, []
+        for q in what:
+            w = SHOP[int(q[1])] if q[0] == 'h' else WIDE[int(q)]; it(f'hanut{q[1]}' if q[0] == 'h' else f'dar{q}', m + w / 2, sd, lat + (R.uniform(0, 1.2) if q[0] != 'h' else 0), rot=0 if q[0] == 'h' else R.randrange(-5, 6), foot=False); out.append((m + w / 2, w)); m += w + R.uniform(*gap)
+        return out
+
+    def folk(m, sd, lat, n, spread=7, face=None):
+        for k in range(n): it(f'gens{R.randrange(8)}', m + R.uniform(-spread, spread), sd, lat + R.uniform(-.7, 1.6), rot=R.randrange(-70, 70) if face is None else face + R.randrange(-20, 20))
+
+    def tea(m, sd, lat): it('the', m, sd, lat); it('assis', m, sd, lat, rot=180)
+
+    def douar(m, sd, lat, n, seed, up=0):      # a village in steps on the far slope: houses along the contour, row above row, all looking to the valley
+        k = 0
+        for r in range(6):
+            x = -(n / 2) * 11 + r * 6 + R.uniform(-4, 4)
+            while x < (n / 2) * 11 - r * 7 and k < n * 4:
+                l = lat + r * 11.5 + R.uniform(-1.5, 1.5); X, Y = W.pos(m, sg(sd) * l); h = math.radians(W.head(m)); X += math.sin(h) * x; Y += math.cos(h) * x
+                near, _, _, _ = W.near(*W.ll(X, Y)); q = [ground_at(X + a, Y + b) for a, b in ((-5, 0), (5, 0), (0, -5), (0, 5))]
+                if near > 26 and max(q) - min(q) < 6.4:
+                    la, lo = W.ll(X, Y); a = (3, 0, 5, 2, 7, 1, 6, 4)[(k * 3 + seed) % 8]; g = math.atan2(q[3] - q[2], q[1] - q[0]); yaw = math.degrees(math.atan2(*reversed((math.cos(g), math.sin(g))))) if False else None
+                    dx, dy = q[1] - q[0], q[3] - q[2]; L = math.hypot(dx, dy) or 1; ux, uy = -dx / L, -dy / L      # (its front goes the way the slope falls)
+                    if max(q) - min(q) < 1: ux, uy = -math.cos(h) * sg(sd), math.sin(h) * sg(sd)
+                    it(f'dar{a}', m, sd, lat, ll=[round(float(la), 7), round(float(lo), 7)], yaw=round(math.degrees(math.atan2(-ux, uy)) + R.uniform(-9, 9), 1), foot=False, up=.3); k += 1
+                x += R.uniform(9.5, 13.5)
+        return k
+
+    # ---- Zerkten: the street goes on as a market outside the last houses
+    line(212, 'left', ('h1', 'h5', '3', 'h2', '7')); it('stall3', 268, 'left', 7.6) if False else None; folk(250, 'left', 8.2, 6, 20); it('mule0', 296, 'left', 7.8, rot=70); it('potrow', 224, 'left', 8.4)
+    # ---- hamlets by the road: (houses, then what makes each its own)
+    line(648, 'left', ('4', '1', 'h6')); it('mule3', 703, 'left', 9, rot=40); folk(690, 'left', 8.4, 3)
+    line(886, 'left', ('0', '7', 'h3', '2')); line(888, 'right', ('1', '5', '3'), 11); tea(921, 'left', 7.7); folk(930, 'right', 8.6, 4, 16); it('puits', 1004, 'left', 9.5)
+    line(1908, 'left', ('h4', 'h3', '6')); line(1905, 'right', ('0', 'h5', '4', '7')); [it('banc', m, 'left', 7.6) for m in (1946, 1952, 1958)]; folk(1935, 'left', 8, 6, 14); folk(1960, 'right', 8.6, 4, 18); it('mule0', 2050, 'right', 9, rot=90)
+    it('four', 3650, 'left', 13); line(3672, 'left', ('h1', '1'), 11); [it('potrow', 3616 + 4.2 * k, 'left', 8.0) for k in range(7)]; folk(3634, 'left', 9.8, 3, 10); it('mule2', 3704, 'left', 8.6, rot=80)
+    line(5256, 'left', ('5',), 24) if False else it('kasbah', 5290, 'left', 24, rot=8, foot=False); it('cairn', 5262, 'left', 9.5); folk(5312, 'left', 9, 2)
+    line(6328, 'left', ('h0', '1', 'h6')); it('stall0', 6392, 'left', 8.6); it('ammonite', 6406, 'left', 9.2, rot=20, scale=.7); folk(6388, 'left', 7.6, 3)
+    line(6888, 'left', ('3', '6', 'h3', '7')); tea(6931, 'left', 7.6); folk(6920, 'left', 8.2, 4, 20)
+    [it('ruche', 7372 + 11 * k, 'left', 9.0 + 3.4 * j) for k in range(5) for j in range(2)]; it('stall3', 7424, 'left', 8.8); folk(7420, 'left', 7.7, 2, 3)
+    it('puits', 8452, 'right', 12); line(8388, 'right', ('4',), 25); folk(8450, 'right', 9.6, 2, 4)
+    line(8990, 'left', ('1', '0')); [it('laine', 9022 + 7 * k, 'left', 8.2) for k in range(3)]; folk(9036, 'left', 9.8, 3)
+    line(9570, 'left', ('7', 'h2', '3')); [it('ligne', 9612 + 8 * k, 'left', 9.4) for k in range(3)]; folk(9616, 'left', 8, 3)
+    line(10096, 'left', ('2', 'h5', '5', '1')); it('mule3', 10178, 'left', 9.4, rot=60); folk(10140, 'left', 8.2, 4, 25)
+    # the school and its field: children at football
+    line(10506, 'right', ('4', '2'), 13); it('but', 10560, 'right', 24, face='along'); it('but', 10606, 'right', 24, face='along', rot=180)
+    line(11742, 'left', ('h1', '6', 'h1')); [it('potrow', 11780 + 4.3 * k, 'left', 8.2) for k in range(8)]; [it('potrow', 11780 + 4.3 * k, 'left', 10.2, scale=1.25) for k in range(8)]; folk(11795, 'left', 7.2, 3, 12)
+    line(12628, 'left', ('h3', 'h0', '3')); tea(12645, 'left', 7.7); [it('banc', 12660 + 3.4 * k, 'left', 7.4) for k in range(3)]; folk(12650, 'left', 8, 5, 18)
+    it('kasbah', 13024, 'left', 25, rot=-12, foot=False); line(13040, 'left', ('7',), 12); it('mule1', 12996, 'left', 9, rot=100)
+    it('moulin', 13512, 'left', 15, foot=False); it('mule2', 13496, 'left', 9.6, rot=90); folk(13500, 'left', 9, 2, 5)
+    it('ammonite', 13976, 'left', 9.6, rot=24, scale=1.15); it('stall2', 13990, 'left', 8.7); it('stall0', 13997, 'left', 8.7); line(14006, 'left', ('h6', '1')); folk(13994, 'left', 7.5, 4, 9)
+    # ---- Taddert's tea stop: before and behind the street
+    line(15503, 'left', ('h4',)); line(15944, 'left', ('h3', '5')); line(15946, 'right', ('h5', '3')); [it('banc', 15947 + 3.2 * k, 'left', 7.5) for k in range(3)]; tea(15963, 'left', 7.8); folk(15955, 'left', 8.2, 5, 9)
+    line(16588, 'right', ('0', '7', '4')); it('mule0', 16650, 'right', 9.4, rot=80); folk(16620, 'right', 8.6, 3, 15)
+    line(17496, 'left', ('h0', 'h3', '6', '1')); line(17498, 'right', ('h2', '3', 'h4', '7')); [it('ligne', 17548 + 8 * k, 'right', 8.4) for k in range(2)]; [it('banc', 17512 + 3.4 * k, 'left', 7.6) for k in range(4)]; folk(17530, 'left', 8, 5, 25); folk(17530, 'right', 8.3, 4, 25)
+    # ---- the corners of the bare climb, each with its own goods
+    it('stall0', 18590, 'right', 8.8); it('stall2', 18597, 'right', 8.8); line(18606, 'right', ('h6',), 11.5); it('mule2', 18636, 'right', 9.5, rot=70); folk(18597, 'right', 7.6, 3, 7)
+    it('arganier', 19112, 'right', 13.5, scale=1.15); it('gens5', 19122, 'right', 10, rot=30); [it(f'chevre{k}', 19098 + 5 * k, 'right', 9 + (k * 3) % 5, rot=70 * k) for k in range(5)]
+    line(19526, 'right', ('h3', '1')); tea(19556, 'right', 8); [it('banc', 19532 + 3.3 * k, 'right', 7.6) for k in range(3)]; folk(19540, 'right', 8.2, 4, 12); it('mule0', 19592, 'right', 9.2, rot=60)
+    line(20216, 'right', ('h2', 'h0', 'h1', '4')); line(20220, 'left', ('3', '1')); [it('ligne', 20262 + 8 * k, 'right', 8.6) for k in range(4)]; folk(20250, 'right', 8.0, 6, 28)
+    it('stall1', 20880, 'right', 8.6); it('stall0', 20887, 'right', 8.6); it('ammonite', 20898, 'right', 9, rot=-14, scale=.85); line(20906, 'right', ('1',)); folk(20886, 'right', 7.5, 3, 6)
+    # ---- Imouzzer
+    line(22026, 'right', ('5', 'h2', '0', '7', '3')); line(22184, 'left', ('6', 'h6', '1')); line(22188, 'right', ('h3', 'h1')); [it('potrow', 22222 + 4.3 * k, 'right', 8.2) for k in range(5)]; [it('banc', 22256 + 3.4 * k, 'right', 8.2) for k in range(5)]; tea(22250, 'right', 8.4); folk(22225, 'right', 8, 7, 34); folk(22070, 'right', 8.2, 4, 25)
+    it('stall2', 22756, 'right', 8.4); it('stall3', 22763, 'right', 8.4); it('mule1', 22776, 'right', 8.8, rot=-70); line(22784, 'right', ('7',)); folk(22762, 'right', 7.4, 3, 6)
+    line(23576, 'left', ('h0', '1')); it('stall1', 23608, 'left', 8.4); it('stall0', 23615, 'left', 8.4); it('ammonite', 23628, 'left', 9.2, rot=18); folk(23608, 'left', 7.4, 3, 8)
+    # ---- the belvedere's own row
+    line(25564, 'left', ('h3', 'h0', '2', 'h2', 'h4', '6')); [it('banc', 25568 + 3.3 * k, 'left', 7.5) for k in range(3)]; [it('ligne', 25604 + 8 * k, 'right', 10.5) for k in range(2)]; [it('potrow', 25660 + 4.3 * k, 'right', 9.4) for k in range(4)]; folk(25620, 'left', 8.2, 8, 48)
+    [it('ligne', 26268 + 8.2 * k, 'left', 9) for k in range(6)]; line(26316, 'left', ('1',)); folk(26290, 'left', 7.8, 2, 10)
+    line(27406, 'left', ('h3', '0', 'h5')); line(27410, 'right', ('h4', '4', '1', '5')); [it('banc', 27411 + 3.3 * k, 'left', 7.6) for k in range(4)]; tea(27440, 'left', 8); folk(27430, 'left', 8.2, 5, 22); folk(27450, 'right', 8.6, 4, 25); it('mule0', 27500, 'right', 10, rot=60)
+    # ---- villages in steps across the valley, and on the slope over Imouzzer
+    for m, sd, lat, n, seed in ((1700, 'left', 118, 8, 1), (3050, 'left', 150, 9, 2), (4420, 'left', 150, 8, 3), (6050, 'left', 150, 9, 4), (8250, 'left', 105, 9, 5), (9330, 'left', 115, 8, 6), (10960, 'left', 135, 9, 7), (12900, 'left', 95, 7, 0), (14650, 'left', 105, 8, 3), (17420, 'left', 105, 8, 2), (20060, 'right', 92, 8, 4), (22330, 'left', 60, 0, 1), (27150, 'left', 62, 7, 5), (28650, 'right', 62, 6, 6)):
+        if n: print(f'  village across from km {m / 1000}: {douar(m, sd, lat, n, seed)} houses')
