@@ -33,3 +33,10 @@ def apply(S, api):
             if R.random() < .72: it(f'gens{R.randrange(8)}', m + R.uniform(-2, 2), sd, R.uniform(6.7, 7.8), rot=R.randrange(-25, 26), scale=round(R.uniform(1.0, 1.1), 2)); S['people'] = {'region': 'maghreb', 'tempC': 12}
     S['finishView'].update(bearingDeg=PEAK[0], side='right', liftM=4, pitchDeg=5, pushM=4)
     from tichka.land import clear; clear(S, W)
+    # trodden ground: no bush grows up through a floor, a stall or a house
+    WIDE = {'dar': 5.2, 'han': 5.6, 'sta': 3.6, 'kas': 13, 'aub': 11, 'azi': 4, 'moi': 6, 'kha': 5.4, 'air': 5.8, 'the': 1.6, 'ass': 1.8, 'org': 2.6, 'pot': 2.4, 'ban': 0, 'ruc': 4.6, 'fou': 4, 'pui': 1.6}
+    bare = [[10583 + d, l, 5.6] for d in (-13, -4.5, 4.5, 13) for l in (16.5, 27)] + [[10583, 22, 7]]
+    for q in S['roadKit']['items']:
+        r = WIDE.get(q['asset'][:3], 0)
+        if r and 'll' not in q: sg = -1 if q['side'] == 'left' else 1; bare.append([q['atM'], round(sg * (q['lat'] + (r * .55 if q['asset'][:3] in ('dar', 'han', 'kas', 'aub', 'azi') else 0)), 1), round(r * q.get('scale', 1), 1)])
+    S['roadKit']['bare'] = bare

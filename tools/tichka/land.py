@@ -82,7 +82,7 @@ def apply(S, api):
     it('stall3', 29762, 'right', 8.8); it('ammonite', 29774, 'right', 9.4, rot=-20, scale=.8); it('gens6', 29764, 'right', 7.6)
     [it('cairn', m, sd, l, scale=s) for m, sd, l, s in ((26240, 'right', 10, 1.2), (30080, 'left', 11, 1.5), (30092, 'left', 15, 1.1), (30108, 'left', 12, 1.9), (27700, 'right', 11, 1.2), (23290, 'left', 9.6, 1.1))]
     S['kites'] = [{'atM': 6925, 'side': 'left', 'lat': 14, 'upM': 34, 'awayM': 26, 'toDeg': 200, 'sizeM': 1.5, 'paints': ['#c8302a', '#f0e6d2']}, {'atM': 10580, 'side': 'right', 'lat': 30, 'upM': 38, 'awayM': 22, 'toDeg': 190, 'sizeM': 1.6, 'paints': ['#d9a53a', '#2f6a92']}]
-    it('terrain', 10583, 'right', 22, face='along', rot=90, foot=False, up=.05)
+    it('terrain', 10583, 'right', 22, foot=False, up=.12)
     for k, (d, l) in enumerate(((-9, 15.5), (-5, 21), (-2.4, 18), (1.6, 25), (3, 19), (7, 15), (10, 22.5), (-12.5, 24.5), (13.5, 19.5), (-15.6, 21), (15.7, 22.5), (.4, 14.6))): it(f'joueur{k % 6}', 10583 + d, 'right', l, rot=(110, -60, 200, 20, -120, 160, 70, -20, 240, 90, -90, 30)[k], scale=1.12)
     it('ballon', 10581.6, 'right', 17.6, foot=False, up=.05, scale=1.5); [it(f'gens{k}', 10572 + 4.2 * k, 'right', 10.2, rot=180 + 12 * k) for k in range(5)]
     # ---- the stream of the high pastures, white over its stones, where the road follows it
@@ -91,7 +91,7 @@ def apply(S, api):
     S['dryCreeks'] = [{'atM': m, 'widthM': 3.8, 'reachM': n, 'roadM': 3.7, 'turn': t, 'sides': [sd], 'bends': [[2.5, 23, k % 4]], 'color': '#b98e68', 'edge': '#94684a', 'liftM': .06} for k, (m, sd, n, t) in enumerate(((735, -1, 60, 14), (1020, -1, 70, -12), (2100, -1, 46, 10), (4285, -1, 70, 14), (5338, -1, 56, -10), (8492, 1, 60, 12), (10670, 1, 64, -10), (12712, -1, 60, 10), (17612, -1, 60, 12), (22120, 1, 40, -8), (27572, -1, 80, 12), (28168, -1, 60, 10), (29172, 1, 60, -12)))]
     # ---- the road's own furniture that got in the way of the new places
     S['poles']['gaps'] = [[a - 14, b + 14] for a, b, sd, *_ in BENCHES if sd == 'left' and a < 16000]
-    S['mountainRoad']['guardwalls'] = [{**S['mountainRoad']['guardwalls'][0], 'fromM': a, 'toM': b, 'openAtBuildingsM': 0} for a, b in spans(1500, api['FIN'] - 260, [(a - 6, b + 6) for a, b, *_ in BENCHES])]
+    S['mountainRoad']['guardwalls'] = [{**S['mountainRoad']['guardwalls'][0], 'fromM': a, 'toM': b, 'openAtBuildingsM': 0, 'minRunM': 34} for a, b in spans(1500, api['FIN'] - 260, [(a - 6, b + 6) for a, b, *_ in BENCHES])]
 
 
 LOOK = {'shirts': ['#d9c9a8', '#7a5a42', '#2c4a72', '#b23a2c', '#5f7a4a', '#8a8478', '#c8552f', '#efe4d0', '#3c5a5a'], 'skin': ['#c9966f', '#bd8a69', '#a87a58', '#d0a081'], 'hairs': [0, 0, 0, 1, 1], 'pants': ['#4c4540', '#6b5d4e', '#3a3f45', '#7a6a55'], 'jackets': .7, 'hoodies': .1, 'beanies': .4, 'caps': .1, 'skirts': 0, 'shorts': 0, 'sleeves': 1, 'packs': .08}

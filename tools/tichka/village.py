@@ -49,7 +49,7 @@ def apply(S, api):
     line(9570, 'left', ('7', 'h2', '3')); [it('ligne', 9612 + 8 * k, 'left', 9.4) for k in range(3)]; folk(9616, 'left', 8, 3)
     line(10096, 'left', ('2', 'h5', '5', '1')); it('mule3', 10178, 'left', 9.4, rot=60); folk(10140, 'left', 8.2, 4, 25)
     # the school and its field: children at football
-    line(10506, 'right', ('4', '2'), 13); it('but', 10560, 'right', 24, face='along'); it('but', 10606, 'right', 24, face='along', rot=180)
+    line(10506, 'right', ('4', '2'), 13); it('but', 10566.2, 'right', 22, face='along', foot=False); it('but', 10599.8, 'right', 22, face='along', rot=180, foot=False)
     line(11742, 'left', ('h1', '6', 'h1')); [it('potrow', 11780 + 4.3 * k, 'left', 8.2) for k in range(8)]; [it('potrow', 11780 + 4.3 * k, 'left', 10.2, scale=1.25) for k in range(8)]; folk(11795, 'left', 7.2, 3, 12)
     line(12628, 'left', ('h3', 'h0', '3')); tea(12645, 'left', 7.7); [it('banc', 12660 + 3.4 * k, 'left', 7.4) for k in range(3)]; folk(12650, 'left', 8, 5, 18)
     it('kasbah', 13024, 'left', 25, rot=-12, foot=False); line(13040, 'left', ('7',), 12); it('mule1', 12996, 'left', 9, rot=100)
