@@ -5,7 +5,7 @@ from .town import item, rock
 FINDS = {}      # (name: its metre and side)
 BENDS = [1800, 2006, 2456, 2851, 3511, 4131, 4719, 5269, 5819, 6279, 6614, 7114, 7559, 8019]; TURN = {m: (1 if (way.head(m + 9) - way.head(m - 9)) % 360 < 180 else -1) for m in BENDS}      # +1: to the right
 VIEWS = [(2640, 2830), (4360, 4540), (5500, 5650), (6420, 6590), (7380, 7545)]      # where one looks straight down on the bridge and the river
-OPEN = [(7000, 7100), (7880, 8010), (8290, 8330)]      # where the citadel shows for the first time
+OPEN = [(7000, 7100), (7880, 8010)]      # where the citadel shows for the first time
 
 
 def apply(S, api):
@@ -13,10 +13,10 @@ def apply(S, api):
     up = lambda m: 'left' if valley(m) > 0 else 'right'
     for k, m in enumerate(BENDS): it(f'curva{k + 1}', m - 15, out(m) if k else 'left', 5.6, face='along', rot=180 + (12 if out(m) == 'right' else -12), scale=1.1)      # (its number to whoever comes)
     # rock and ferns
-    legs = [(a + 30, b - 15) for a, b in zip([1822] + BENDS[1:], BENDS[1:] + [8560])]; S['ledgeRock'] = {'spans': [[a, b] for a, b in legs if b - a > 60], 'footM': 5.5, 'edgeM': 4.2, 'maxM': 7.5, 'tall': [[3130, 3420, 12], [4180, 4300, 11], [5000, 5100, 13], [5880, 6200, 11], [6660, 6900, 12], [8090, 8250, 11]], 'level': [[0, way.END]],
-                       'gaps': [[m - 21, m + 21] for m in (c[2] for c in fall.CROSS)], 'color': '#3b3e37', 'color2': '#6b685c', 'green': ['#2a4716', '#6c8c32'], 'plants': 1, 'lip': 1.2,
+    legs = [(a + 30, b - 15) for a, b in zip([1880] + BENDS[1:], BENDS[1:] + [8560])]; S['ledgeRock'] = {'spans': [[a, b] for a, b in legs if b - a > 60], 'footM': 5.5, 'edgeM': 4.2, 'maxM': 7.5, 'tall': [[3130, 3420, 12], [4180, 4300, 11], [5000, 5100, 13], [5880, 6200, 11], [6660, 6900, 12], [8090, 8250, 11]], 'level': [[0, way.END]],
+                       'gaps': [[m - 21, m + 21] for m in (c[2] for c in fall.CROSS)], 'color': '#3b3e37', 'color2': '#6b685c', 'green': ['#2a4716', '#6c8c32'], 'plants': 0, 'lip': 0,
                        'chapters': [[0, {'tint': '#d8c8a4', 'grow': -.05, 'plants': .8, 'vines': .14}], [3300, {'tint': '#c2c8b4', 'grow': .10, 'plants': 1.3, 'vines': .3, 'red': .10}], [5100, {'tint': '#a9b0a4', 'grow': .24, 'plants': 1.5, 'vines': .42, 'red': .22}], [6900, {'tint': '#d6d2c2', 'grow': -.06, 'plants': .8, 'vines': .12, 'red': .30}]]}
-    S['mountainRoad'].pop('chevrons', None); S['boards'] = [b for b in S['boards'] if b['kind'] != 'warn']; S['hairpinWalls'] = {'minDropM': 3, 'parapetM': .5, 'color': '#8f897b', 'courses': True}
+    S['mountainRoad'].pop('chevrons', None); S['boards'] = [b for b in S['boards'] if b['kind'] not in ('warn', 'limit')]; S['hairpinWalls'] = {'minDropM': 3, 'parapetM': .5, 'color': '#8f897b', 'courses': True}
     # the water goes under the road between low walls
     for s, y, m in fall.CROSS: [it('pretil', m, sd, 5.0, face='road') for sd in ('left', 'right')]
     g = lambda a, m, sd, l, **o: it(a, m, sd, l, **{'face': 'road', **o})
@@ -32,3 +32,13 @@ def apply(S, api):
     # the cut rock begins behind a boulder with ferns round it, not with a sawn end
     for k, (a, b) in enumerate(S['ledgeRock']['spans']):
         m = a + 1; sd = up(a + 12); rock(P, put, (0, 2, 1)[k % 3], m, sd, 8.2, k * 61 % 360, .8 + .15 * (k % 3)); [it('mata', m + d, sd, l, rot=d * 40 + k * 50, face='road') for d, l in ((-3.2, 6.6), (2.4, 6.0))]
+    # what grows on the rock: ferns and rosettes in its cracks, thicker where the cloud hangs
+    import random; R = random.Random(21)
+    for a, b in S['ledgeRock']['spans']:
+        m = a + 6.
+        while m < b - 4:
+            wet = 1 - min(1, abs(m - 4700) / 2600)
+            if not any(p - 2 < m < q + 2 for p, q in S['ledgeRock']['gaps']):
+                y = R.choice((.5, 1.0, 1.7, 2.6, 3.4)); tall = any(p < m < q for p, q, _ in S['ledgeRock']['tall']); y += 2.5 * R.random() if tall else 0
+                it('bromelita' if R.random() < .22 + .2 * wet else 'mata', m, up(m) if m < 8200 else 'left', 5.75 + .19 * y, up=round(y, 1), scale=round(R.uniform(.55, .95), 2), rot=R.randrange(360), face='road')
+            m += R.uniform(3.2, 7.5) - 1.6 * wet

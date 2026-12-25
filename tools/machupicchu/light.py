@@ -9,5 +9,5 @@ def apply(S, api):
     S['weather'] = {'presets': ['clear', 'clouds', 'rain'], 'labels': {'clear': 'First light, then above the cloud', 'clouds': 'In and out of cloud', 'rain': 'Cloud-forest rain'}, 'mist': {'fromM': -900, 'rampM': 800, 'toM': OPEN + 14, 'fadeM': 58, 'amount': .8, 'closeM': 110, 'grey': .55}}
     S['atmosphere'] = {'fogNearM': 7000, 'fogFarM': 70000, 'airDensity': 6e-05, 'airFalloff': .0012, 'air': .35}; S['vista']['haze'] = {'strength': .34, 'rangeM': 9000, 'falloffM': 900, 'blue': .6}
     la, lo = land.latlon(10, 120)
-    S['cloudVeil'] = {'lat': la, 'lon': lo, 'along': [520, 330, 90], 'highM': [2420, 2560], 'sizeM': [70, 150], 'count': 170, 'dense': .95, 'windDeg': 62, 'mps': 15, 'acrossM': 700, 'keys': [[0, 0], [7900, 0], [8250, 1], [OPEN - 30, 1], [OPEN + 58, .12], [OPEN + 120, .05]]}
-    S['cloudShreds'] = {'fromM': 8330, 'toM': OPEN - 40, 'windDeg': 62, 'mps': 8, 'count': 130, 'sizeM': [20, 52], 'highM': [0, 48], 'acrossM': 320, 'amount': 1}
+    S['cloudVeil'] = {'lat': la, 'lon': lo, 'along': [520, 330, 90], 'highM': [2420, 2560], 'sizeM': [70, 150], 'count': 170, 'dense': .95, 'windDeg': 62, 'mps': 15, 'acrossM': 700, 'keys': [[0, 0], [8300, 0], [8540, 1], [OPEN - 30, 1], [OPEN + 58, .12], [OPEN + 120, .05]]}
+    S['cloudShreds'] = {'fromM': 8240, 'toM': OPEN - 40, 'windDeg': 62, 'mps': 8, 'count': 130, 'sizeM': [20, 52], 'highM': [0, 48], 'acrossM': 320, 'amount': 1}

@@ -12,9 +12,14 @@ def apply(S, api):
     S['kits'] = S['kits'] + ['models/machupicchu/city.json']
     P += [far(f'mp_{n}{t}', *m) for n, m in (('farm', (95, -150)), ('south', (0, 90)), ('north', (0, 300))) for t in ('', '_ashlar', '_cesped')]
     P += [far(f'mp_{k}', x, -z, round(land.PLAZA + y - .02, 2)) | {'rot': yaw} for x, z, y, yaw, k in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'beds.json')))]
+    import numpy as np; g = np.random.default_rng(17)      # tufts and flowers on the lawns before the last view, thickest along the feet of the walls
+    for _ in range(1500):
+        e, n = g.uniform(-78, 96), g.uniform(-70, 120); q = [float(land.level(e + a, n + b)) for a, b in ((0, 0), (2.4, 0), (-2.4, 0), (0, 2.4), (0, -2.4))]
+        if float(land.built(e, n)) < .95 or float(land.road(e, n)[0]) < 11 or q[0] > min(q) or (max(q) == q[0] and g.random() < .80): continue
+        P.append(far('mp_pasto', round(e, 1), round(n, 1), round(q[0] - .02, 2)) | {'rot': int(g.integers(360)), 'scale': round(float(g.uniform(.8, 1.5)), 2)})
     P += [put('mp_puerta_ashlar', GATE, 'right', 0, facing='along', rot=0, overRoad=True, keep=True, clearM=12, yAbs=round(way.ele(GATE) - .1, 2))]
     S['placeReachM'] = {f'mp_{n}{t}': 3200 for n in ('farm', 'south', 'north') for t in ('', '_ashlar', '_cesped')}
-    S['placeReachM'].update({f'mp_{k}': 430 for k in ('maiz', 'quinua', 'kiwicha', 'papa')}); S['groundMesh'].update(easeM=[8, 17], coreM=8)
+    S['placeReachM'].update({f'mp_{k}': 430 for k in ('maiz', 'quinua', 'kiwicha', 'papa', 'pasto')}); S['groundMesh'].update(easeM=[8, 17], coreM=8)
     S['road'].update(one=1, oneFromM=GATE - 6, summer=1, sett=[.78, .52], arch=0, wear=1.1, damp=[[0, .35], [1800, .3], [4500, .55], [8500, .5], [8720, .16], [END, .08]])
     Z = [q for q in S['road']['zones'] if q['fromM'] < 8000]; Z[-1]['toM'] = GATE - 6; S['road']['zones'] = Z + [{'fromM': GATE - 6, 'toM': END, 'surface': 'cobble', 'tone': 1.5, 'warm': .16, 'centre': 0, 'edges': False}]
     S['paving'] = [q for q in S['paving'] if q['toM'] < 1000]

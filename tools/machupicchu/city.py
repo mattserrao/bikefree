@@ -20,7 +20,7 @@ def offset(P, d):      # + right of the way it runs
 
 
 def corridor(): L, R = offset(RL, -LEFTM), offset(RL, RIGHTM); return Polygon(np.r_[L, R[::-1]]).buffer(0)
-def platform(): return box(ENDX - WIDE, ENDZ - PAST, ENDX + WIDE, ENDZ + 3)
+def platform(): return box(ENDX - WIDE, ENDZ - PAST - 4, ENDX + WIDE, ENDZ + 7)
 
 
 def region():
@@ -53,7 +53,7 @@ def rows():
             while n < 404:
                 w = 8.2 + 3.4 * g.random(); d = 5.6 + 1.5 * g.random(); k += 1
                 if k % 5 == 0: n += 6; continue      # (a lane, steps in it)
-                if g.random() < .9: put(axis(n) + sd * (pw(n) + o), -(n + w / 2), w, d, (-1 if sd < 0 else 1) * math.pi / 2 + (g.random() - .5) * .10, g.random() < (.66 if j < 2 else .42))
+                if g.random() < .9: put(axis(n) + sd * (pw(n) + o), -(n + w / 2), w, d, (-1 if sd < 0 else 1) * math.pi / 2 + (g.random() - .5) * .10, g.random() < (.80 if j < 2 else .62))
                 n += w + 1.4 + (2.5 if g.random() < .2 else 0)
     return out
 
@@ -78,7 +78,7 @@ def piece(name, far):
     part, (ox, oz) = PIECES[name]; soft, stone, lawn = M(1), M(2), M(3); g = np.random.default_rng(31); R = REG.intersection(part)
     I.terraces(lawn, stone, H, R, 0., land.STEP, far, 5, grid=(1., 1.5, 3.)[far], skip=None)
     for (x, z, y, w, d, yaw, roof) in HOUSES:
-        if part.contains(Point(x, z)): I.house(soft, stone, x, z, y, w, d, yaw, g, far, roof, h=3.1, deep=5, floor=far < 2, wear=.12)
+        if part.contains(Point(x, z)): I.house(soft, stone, x, z, y, w, d, yaw, g, far, roof, h=3.1, pitch=.66, deep=5, floor=far < 2, wear=.12)
     if name == 'farm':
         P = way.M; at = lambda m, r: tuple(offset(np.c_[land.RE, -land.RN], r)[int(np.argmin(np.abs(land.RM - m)))])
         for m, r in ((8612, -13.5), (8624, -13.5), (8636, -13.5), (8650, -13.8), (8664, -14)):      # the storehouses, shoulder to shoulder over the road
@@ -88,7 +88,7 @@ def piece(name, far):
         # the wall on the open side of the road, and the shelf's end
         Q = np.array(LineString(offset(RL, RIGHTM)).segmentize(4).coords); r_ = land.road(Q[:, 0], -Q[:, 1])[3] - BASE; s = (1, 2, 5)[far]
         for i in range(0, len(Q) - s, s): I.wallpiece(stone, tuple(Q[i]), tuple(Q[i + s]), (r_[i] - 6.5, r_[i + s] - 6.5), (r_[i] + .22, r_[i + s] + .22), .7, I.GRANITE, g)
-        p = platform(); I.flat(stone, p, ENDY - .06, ('#b9b09c', '#a99f8b'), 3, 4 if far < 2 else None); a, b, c, d = p.bounds
+        p = platform(); I.flat(stone, p, ENDY + .05, ('#a39c8d', '#938c7e'), 3, 4 if far < 2 else None); a, b, c, d = p.bounds
         for A, B in (((a, d), (a, b)), ((a, b), (c, b)), ((c, b), (c, d))): I.wallpiece(stone, A, B, ENDY - 14, ENDY + .42, .7, I.GRANITEL, g)
         for A, B in (((c, d), (ENDX + RIGHTM, d)), ((ENDX - LEFTM, d), (a, d))): I.wallpiece(stone, A, B, ENDY - 14, ENDY - .05, .5, I.GRANITEL, g)
     if name == 'south':
@@ -110,6 +110,15 @@ def beds():      # the strips of crops beside the road, for hero.py
     return [b for b in I.beds(REG.intersection(PIECES['farm'][0]), H, 0., land.STEP, near, 25) if not any(h.contains(Point(b[0], b[1])) for h in q) and Point(b[0], b[1]).distance(Point(31, 140)) > 5]
 
 
+def pasto(far):      # what the llamas leave: a few tufts, small flowers between them
+    m = M(6); g = np.random.default_rng(6)
+    for i in range((9, 6, 3)[far]):
+        a = i * 2.4; r = 1.5 * math.sqrt((i + .3) / 9); x, z = math.cos(a) * r, math.sin(a) * r; h = .30 + .28 * g.random(); w = (.035, .06, .12)[far]
+        for j in range((7, 4, 2)[far]): b = j * 2.4 + i; dx, dz = math.cos(b), math.sin(b); m.quad((x - dz * w, 0, z + dx * w), (x + dz * w, 0, z - dx * w), (x + dx * h * .6 + dz * .008, h, z + dz * h * .6 - dx * .008), (x + dx * h * .6 - dz * .008, h, z + dz * h * .6 + dx * .008), ('#7d8a45', '#8f9450', '#67783a')[(i + j) % 3], both=True)
+        if i % 3 == 0 and far < 2: m.ball(x + .2, .22, z, .05, ('#f2ead2', '#e8c23a')[i % 2], 4)
+    return m
+
+
 def portal(far): soft, stone = M(1), M(2); I.gateway(stone, soft, np.random.default_rng(4), far, foot=9.4, h=6.6, wing=6.5, thick=2.4); return stone
 
 
@@ -120,6 +129,7 @@ if __name__ == '__main__':
             if n == 'north' and l == 0: continue      # (nobody comes closer than its middle level)
             a, b, c = piece(n, l); t0 = tail; tail = '' if n == 'north' and l == 1 else tail; A[f'mp_{n}{tail}'] = pack(a); A[f'mp_{n}_ashlar{tail}'] = pack(b); A[f'mp_{n}_cesped{tail}'] = pack(c); tail = t0
         A['mp_puerta_ashlar' + tail] = pack(portal(l))
+        A[f'mp_pasto{tail}'] = pack(pasto(l))
         for k in I.CROPS: A[f'mp_{k}{tail}'] = pack(I.crop(k, l))
     json.dump([[round(v, 2) if not isinstance(v, str) else v for v in b] for b in beds()], open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'beds.json'), 'w'), separators=(',', ':'))
     p = os.path.join(way.ROOT, 'models/machupicchu/city.json'); json.dump({'format': json.load(open(os.path.join(way.ROOT, 'models/southern/falls.json')))['format'], 'positionScale': SCALE, 'note': 'Machu Picchu: the citadel — tools/machupicchu/city.py on tools/inca', 'assets': {k: I.slim(v, 4 if k[3:8] in ('farm_', 'north', 'south') else 1) for k, v in A.items()}}, open(p, 'w'), separators=(',', ':'))

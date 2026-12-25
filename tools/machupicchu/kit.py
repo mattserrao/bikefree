@@ -16,8 +16,16 @@ WOOD, WOODD, IRON, TIN, STONE, STONED, STONEL, WARM, GLASS = '#7a5534', '#553a24
 MOSS, MOSSL, FERN = '#456028', '#6d8a3a', '#4e7430'
 
 
+def whole(m):      # a face folded to a line has no normal, and the engine draws it as a white glare: it goes
+    V, Q = np.array(m.V, float), np.array(m.I).reshape(-1, 3); n = np.cross(V[Q[:, 1]] - V[Q[:, 0]], V[Q[:, 2]] - V[Q[:, 0]]); l = np.linalg.norm(n, axis=1); N_ = np.array(m.N, float); bad = np.linalg.norm(N_, axis=1) < .5
+    for t, k in zip(Q, n / (l[:, None] + 1e-12)):
+        for i in t:
+            if bad[i]: N_[i] = k
+    m.N = [q for q in N_]; m.I = Q[l > 1e-9].ravel().tolist(); return m
+
+
 def thing(name, reach=120, foot=.6):
-    def f(fn): EXTRA[name] = fn; REACH[name] = reach; FOOT[name] = foot; return fn
+    def f(fn): EXTRA[name] = lambda far: whole(fn(far)); REACH[name] = reach; FOOT[name] = foot; return fn
     return f
 
 
@@ -207,7 +215,7 @@ def gallito(far):      # the cock-of-the-rock on a mossy branch over the road's 
     R, B, G_ = '#e2341c', '#19191d', '#aeb2b6'; x, y, z = .35, 2.98, -.18; T = lambda a, b, c=0: (x + a, y + b, z + c); m.rod(T(-.16, .30), T(.14, .62), .30, .24, s, R); m.ball(*T(-.16, .30), .30, R, s); m.ball(*T(.16, .64), .245, R, s)
     n = N(far, 9, 5); A = [2.75 - 2.9 * q / n for q in range(n + 1)]
     for a, b in zip(A, A[1:]):      # (the crest: a disc set on edge)
-        P0, P1 = (.22 + .34 * math.cos(a), .86 + .34 * math.sin(a)), (.22 + .34 * math.cos(b), .86 + .34 * math.sin(b)); [m.quad(T(.20, .74, e * .10), T(*P0, e * .035), T(*P1, e * .035), T(.20, .74, e * .10), '#f0502c', both=True) for e in (-1, 1)]; m.quad(T(*P0, -.035), T(*P1, -.035), T(*P1, .035), T(*P0, .035), '#8c1f12', both=True)
+        P0, P1 = (.22 + .34 * math.cos(a), .86 + .34 * math.sin(a)), (.22 + .34 * math.cos(b), .86 + .34 * math.sin(b)); [m.quad(T(*P0, e * .035), T(*P1, e * .035), T(.20, .74, e * .10), T(.20, .74, e * .10), '#f0502c', both=True) for e in (-1, 1)]; m.quad(T(*P0, -.035), T(*P1, -.035), T(*P1, .035), T(*P0, .035), '#8c1f12', both=True)
     [m.ball(*T(.27, .72, e * .19), .042, '#f4d27a', 6) for e in (-1, 1)]; [m.ball(*T(.28, .72, e * .215), .022, '#120c0a', 5) for e in (-1, 1)]
     for e in (-1, 1): m.quad(T(.08, .62, e * .25), T(-.30, .46, e * .31), T(-.62, .02, e * .16), T(-.12, .20, e * .30), B, both=True); m.quad(T(-.02, .60, e * .27), T(-.28, .50, e * .32), T(-.34, .32, e * .31), T(-.08, .38, e * .31), G_, both=True)
     m.quad(T(-.38, .16, -.10), T(-.38, .16, .10), T(-.86, -.18, .13), T(-.86, -.18, -.13), B, both=True); [m.rod(T(-.02, .06, e * .09), T(.02, -.10, e * .09), .028, .028, 4, '#e8a21f') for e in (-1, 1)]
@@ -327,8 +335,16 @@ _orq('orqrosa', ('#d8327a', '#e85a9a', '#c42a86', '#f6d8a0'), 162, 1.05); _orq('
 def bromelia(far):      # stiff red-hearted rosettes on a mossy stump
     m = M(166); m.lathe(0, -.3, 0, [(.42, 0), (.34, .5), (.30, .95), (.05, 1.02)], N(far, 9, 6), '#4a3c2a'); m.ball(0, .30, -.1, .42, '#4b6829', N(far, 8, 5), sy=.8)
     for x, y, z, r in ((0, .70, 0, .85), (.55, .02, -.25, .62), (-.5, .12, .2, .70), (-.2, .42, -.42, .5)):
-        for i in range(N(far, 15, 7)): a = i * 2.4; k = i / N(far, 15, 7); _leaf(m, x, y, z, a, r * (1 - .45 * k), r * (.35 + .55 * k), .055 * N(far, 1, 1.7), ('#5c8a34', '#4c7a2e')[i % 2] if k < .55 else ('#c8322a', '#e0522c')[i % 2], '#a83a2a' if k < .55 else '#f0a02c', .35)
+        for i in range(N(far, 24, 9)): a = i * 2.4; k = i / N(far, 24, 9); _leaf(m, x, y, z, a, r * (1 - .45 * k), r * (.35 + .55 * k), .036 * N(far, 1, 1.7), ('#5c8a34', '#4c7a2e')[i % 2] if k < .55 else ('#c8322a', '#e0522c')[i % 2], '#a83a2a' if k < .55 else '#f0a02c', .35)
         if not far: m.rod((x, y + r * .3, z), (x, y + r * 1.25, z), .05, .015, 5, '#e8432e')
+    return m
+
+
+@thing('bromelita', 160, 0)
+def bromelita(far):      # one rosette, as it sits in a crack of the rock
+    m = M(168)
+    for i in range(N(far, 20, 9)): a = i * 2.4; q = i / N(far, 20, 9); _leaf(m, 0, 0, 0, a, .72 * (1 - .4 * q), .72 * (.3 + .5 * q), .036 * N(far, 1, 1.8), ('#5c8a34', '#4c7a2e')[i % 2] if q < .6 else ('#c8322a', '#e0522c')[i % 2], '#a83a2a' if q < .6 else '#f0a02c', .35)
+    if not far: m.rod((0, .2, 0), (.05, .85, 0), .04, .012, 5, '#e8432e')
     return m
 
 

@@ -28,3 +28,6 @@ def apply(S, api):
     # the valley side stands open where the ride looks down or up at the walls
     from .bends import OPEN, VIEWS
     S['viewLanes'] += [{'lat': way.at(m, sg * r)[0], 'lon': way.at(m, sg * r)[1], 'widthM': w} for a, b in VIEWS + OPEN for sg in [valley((a + b) // 2)] for m in range(a - 10, b + 30, 14) for r, w in ((13, 16), (28, 22), (48, 28))]
+    # two crowns that stood before a sight; and a wood on the valley side before the gate, where the cloud hung empty
+    S['viewLanes'] += [{'lat': way.at(m, r)[0], 'lon': way.at(m, r)[1], 'widthM': 14} for a, b, rs in ((6715, 6760, (-10, -16, -24)), (7300, 7345, (10, 17, 25))) for m in range(a, b, 9) for r in rs]
+    S['treeRows'] = S.get('treeRows', []) + [loose(8230, 8462, l, l + 5, 13, ('encenillo0', 'encenillo1', 'sarro0', 'roble1'), side='right', gap=.25) for l in (13, 21)]
