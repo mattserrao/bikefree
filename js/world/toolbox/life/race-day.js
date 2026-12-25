@@ -482,7 +482,7 @@ export class RaceDay {
     const mat = this._own(new THREE.MeshStandardMaterial({ map: tex, alphaTest: .5, side: THREE.DoubleSide, metalness: .5, roughness: .45 }));
     // ([race-day boards] style 'boards': solid branded boards, a colour every `boardRun` panels (scene raceDay.barrierStyle / boardColors / boardRun, or a stretch's own style / run))
     // ([race-day boards, 21 Dec] the place's own boards — race-boards.js: the route, its region, the flag and the country's cheers, the country's colours — one run in two a message)
-    const atlas = boardAtlas(this.cfg.place || {}, (f) => flagAtlas([f]).image, this.cfg.boardColors || null), NB = atlas.n, btex = this._own(new THREE.CanvasTexture(atlas.canvas)); btex.colorSpace = THREE.SRGBColorSpace; btex.anisotropy = 8;
+    const atlas = boardAtlas(this.cfg.cheers ? { ...(this.cfg.place || {}), cheers: this.cfg.cheers } : this.cfg.place || {}, (f) => flagAtlas([f]).image, this.cfg.boardColors || null), NB = atlas.n, btex = this._own(new THREE.CanvasTexture(atlas.canvas)); btex.colorSpace = THREE.SRGBColorSpace; btex.anisotropy = 8;
     const cellOf = (run) => (run % 2 === 0 || !atlas.messages ? (run / 2 | 0) % atlas.logos : atlas.logos + ((run - 1) / 2 | 0) % atlas.messages);
     const bmat = this._own(new THREE.MeshStandardMaterial({ map: btex, side: THREE.DoubleSide, metalness: 0, roughness: .7 }));
     // ([visual review, 21 Dec 2026] a board's back is its plain frame colour: seen from behind (Roubaix's avenue boards from the velodrome) the message read mirrored)

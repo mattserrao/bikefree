@@ -168,6 +168,7 @@ const CASES = {
   apostles: { maxStep: 6.5, minRadius: 6, maxRate: 7.5, maxAccel: 1.5, maxShift: 6, maxLength: .006 },
   silverton: { maxStep: 6.5, minRadius: 6, maxRate: 7.5, maxAccel: 1.5, maxShift: 6, maxLength: .006 },
   falls: { maxStep: 6.5, minRadius: 6, maxRate: 7.5, maxAccel: 1.5, maxShift: 6, maxLength: .006 },
+  venice: { maxStep: 6.5, minRadius: 6, maxRate: 8.5, maxAccel: 1.5, maxShift: 6, maxLength: .008 },
   sydney: { maxStep: 6.5, minRadius: 6, maxRate: 7.5, maxAccel: 1.5, maxShift: 6, maxLength: .006 },
   amalfi: { maxStep: 6.5, minRadius: 6, maxRate: 8.5, maxAccel: 1.5, maxShift: 6, maxLength: .008 },   // (real hairpins: Ravello's, the one above Luz)
   tourmalet: { maxStep: 6.5, minRadius: 6, maxRate: 8.5, maxAccel: 1.5, maxShift: 6, maxLength: .008 },   // (real hairpins: Ravello's, the one above Luz)

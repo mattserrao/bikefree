@@ -1305,6 +1305,22 @@ export const MAPS = {
       return [...A, ...japanStage(ctx, 'the Opera House', 'Ride the Harbour Lights Grand Prix to the line by the Opera House'), ...standardAchievements(ctx, { name: 'Sydney', ride: 14, total: [100, 500], firstKom: 'First climber’s prize', allSprints: 'Harbour sprinter' })];
     },
   },
+  // [venice, 24 Dec 2026] the canal, the causeway, Burano (the kit hangs on -stage, -canalazzo, -laguna: js/kit/catalog.js)
+  venice: {
+    kind: 'scene', name: 'Venice and Burano', banner: IT,
+    climbs: [],
+    sprints: [{ name: 'Canal Grande', sub: 'Lamps to the Rialto', a: 900, b: 1700, lengthM: 600, maxAvg: 2 }, { name: 'The Causeway', sub: 'Into the sunrise', a: 6550, b: 7450, lengthM: 600, maxAvg: 2 }, { name: 'Burano', sub: 'Between the painted houses', a: 9150, b: 10300, lengthM: 500, maxAvg: 2 }],
+    achievements(ctx) {
+      const A = [], { sets } = ctx, at = (i, n, m, r = 70) => ctx.atPoint(i, n, m, r);
+      sets.canalazzo = [at('rialto', 'Rialto Bridge', 1838), at('salute', 'Santa Maria della Salute', 3420), at('ducale', 'The Doge’s Palace', 4060), at('sospiri', 'Bridge of Sighs', 4180), at('sanmarco', 'St Mark’s Square', 15440)];
+      sets.laguna = [at('vetro', 'The glassmakers’ island', 6660), at('vigna', 'The garden island', 8130), at('burano', 'Burano’s leaning tower', 10156)];
+      sets.ponti = [at('frari', 'Ponte dei Frari', 773), at('polo', 'Ponte San Polo', 2553), at('corto', 'Ponte Corto', 4809), at('arsenale', 'Ponte dell’Arsenale', 5202), at('longo', 'Ponte Longo', 8367), at('merletto', 'Ponte del Merletto', 9723), at('widmann', 'Ponte Widmann', 14564)];
+      A.push({ id: 'canalazzo', name: 'La Serenissima', description: 'Ride past the Rialto, the Salute, the Doge’s Palace, the Bridge of Sighs and into St Mark’s Square', icon: 'landmark', criteria: visit('canalazzo') });
+      A.push({ id: 'laguna', name: 'Island hopper', description: 'Cross the lagoon to the glassmakers, the garden island and Burano’s leaning tower', icon: 'landmark', criteria: visit('laguna') });
+      A.push({ id: 'ponti', name: 'Seven bridges', description: 'Ride over seven of the small bridges of Venice and Burano', icon: 'landmark', criteria: visit('ponti') });
+      return [...A, ...japanStage(ctx, 'St Mark’s Square', 'Ride the Gran Premio della Laguna to the line before the basilica'), ...standardAchievements(ctx, { name: 'Venice', ride: 15, total: [100, 500], firstKom: 'First climber’s prize', allSprints: 'Lagoon sprinter' })];
+    },
+  },
   // [patagonia, 18 Dec] the Patagonia row (the kit hangs on -stage, -lakes, -steppe, -climb, -channel, -last: js/kit/catalog.js)
   paine: {
     kind: 'scene', name: 'Torres del Paine', banner: CAPE,
