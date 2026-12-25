@@ -45,8 +45,8 @@ def shape(G, A):
     # (downstream of the bend the road's bank lies low and open: fields on terraces, so that the river is seen running away to the east)
     east = S(-1900, -1500, kz) * (bank > 0); floor = bed + np.interp(np.maximum(0, r - WIDE / 2) * (1 + .12 * n2), [0, 20, 60, 130, 150, 320, 345, 640, 670, 1100, 1700], [0, 2, 8, 16, 34, 52, 84, 118, 160, 230, 420]); T += np.minimum(0, floor + np.maximum(0, 420 - d) * 1.1 - T) * east * low * S(250, 420, d)
     # 2. both walls of the slot, and a lower inner cliff along the rest
-    r1 = np.maximum(0, r - WIDE / 2 - 6) * (1 + .14 * n2 + .07 * n3); wall = bed + np.interp(r1, [0, 8, 34, 60, 110, 128, 210, 236, 420, 700, 1300], [0, 4, 150, 178, 215, 330, 372, 455, 540, 700, 1100]); near_ = np.minimum(wall, np.minimum(bed + 190 + .05 * r1, np.where(ride > .5, line + 60, 9e3))); T += (np.where(bank > 0, near_, wall) - T) * slot * np.where(bank > 0, S(150, 90, r1), S(430, 210, r1)) * S(40, 160, d)
-    open_ = bed + np.interp(r1, [0, 12, 40, 62, 150, 172, 330, 352, 560, 600, 900, 1500], [0, 3, 14, 95, 150, 250, 330, 430, 520, 620, 760, 1300]); T += np.minimum(0, open_ - T) * (1 - slot) * (bank < 0) * S(1500, 900, r1)
+    r1 = np.maximum(0, r - WIDE / 2 - 6) * (1 + .22 * n1 + .16 * n2 + .08 * n3); wall = bed + np.interp(r1, [0, 6, 30, 46, 74, 104, 118, 190, 214, 420, 700, 1300], [0, 5, 170, 196, 318, 336, 440, 480, 590, 660, 800, 1150]); near_ = np.minimum(wall, np.minimum(bed + 190 + 170 * S(-2250, -2500, kz) + .05 * r1, np.where(ride > .5, line + 60, 9e3))); T += (np.where(bank > 0, near_, wall) - T) * slot * np.where(bank > 0, S(190, 110, r1), S(520, 260, r1)) * S(40, 160, d)
+    open_ = bed + np.interp(r1, [0, 12, 46, 76, 205, 236, 520, 566, 900, 1500], [0, 3, 20, 150, 225, 390, 480, 680, 800, 1300]); T += np.minimum(0, open_ - T) * (1 - slot) * (bank < 0) * S(1500, 900, r1)
     T += (np.maximum(T, open_ * .92 + T * .08) - T) * (1 - slot) * (bank < 0) * S(620, 420, r1) * S(300, 600, d)      # (the survey rounds the far bank off: its cliffs stand)
     # 3. the bed
     T += (np.minimum(T, bed - 3) - T) * S(WIDE / 2 + 14, WIDE / 2 + 2, r)
@@ -55,3 +55,10 @@ def shape(G, A):
 
 if __name__ == '__main__':
     G = Grid(PATH); assert NOTE not in G.H.get('provenance', {}).get('edits', []), 'already shaped: check the grid out first'
+    A = full(G); D, i = shape(G, A); H, F, st = G.H, G.H['fine'], G.H['coarse']['step']; ny, nx, B, R = F['ny'], F['nx'], F['block'], G.R; Z = A + D
+    J, I = np.mgrid[0:G.coarse.shape[0], 0:G.coarse.shape[1]] * st; pick = lambda j, q: Z[np.minimum(j, ny - 1), np.minimum(q, nx - 1)]; dc = pick(J, I) - A[np.minimum(J, ny - 1), np.minimum(I, nx - 1)]; G.coarse = G.coarse + dc
+    # more fine blocks where the gorge is looked at: its river and its walls
+    near = np.full(A.shape, 1e9, np.float32); near[i['w']] = np.minimum(i['r'], np.where(np.abs(D[i['w']]) > 4, i['r'] * .5, 1e9)); have = set(F['blocks']); more = [b for b in range(F['bnx'] * F['bny']) if b not in have and (b // F['bnx'] + 1) * B < ny and (b % F['bnx'] + 1) * B < nx and near[b // F['bnx'] * B:(b // F['bnx'] + 1) * B, b % F['bnx'] * B:(b % F['bnx'] + 1) * B].min() < 260]
+    # (only as far down the river as the road sees it)
+    ok = lambda b: -3700 < i['z'][:, 0][np.clip((b // F['bnx']) * B + 32 - i['w'][0].start, 0, i['z'].shape[0] - 1)] < 500 and i['x'][0][np.clip((b % F['bnx']) * B + 32 - i['w'][1].start, 0, i['x'].shape[1] - 1)] < 5300; more = [b for b in more if ok(b)]
+    F['blocks'] = sorted(have | set(more)); jj, ii = np.mgrid[0:R, 0:R]; G.fine = np.stack([pick(jj + b // F['bnx'] * B, ii + b % F['bnx'] * B) for b in F['blocks']]).astype(float); print(len(have), 'fine blocks and', len(more), 'more'); G.save(NOTE); print('lowest', round(float(D.min())), 'highest', round(float(D.max())))

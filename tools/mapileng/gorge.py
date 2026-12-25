@@ -1,0 +1,8 @@
+"""The Nho Quế at the bottom of its gorge: jade water, small boats on it. (its bed and walls: ground.py)"""
+from . import way
+from .ground import WIDE, course
+
+
+def apply(S, api):
+    C, lev = course(); path = [list(way.latlon(*p)) for p in C[10:-20:4]]
+    S['gorgeRiver'] = [{'path': path, 'widthM': WIDE, 'color': '#0b7568', 'shallow': '#2f9d88', 'bar': '#b9b49c', 'foam': .12}]
