@@ -1,5 +1,5 @@
-"""Out West's built ground (routes/cities/outwest-ground.grid.bin.gz, the "BFTG" container of js/terrain-grid.js, rows
-delta-coded): heights at (lat, lon), for the placements (tools/outwest/landforms.py)."""
+"""Out West's built ground (tools/sources/outwest/outwest-ground.grid.bin.gz: the free-ride map is gone, the routes Kanab Canyon and Butte Valley stand on its country, the "BFTG" container of js/terrain-grid.js, rows
+delta-coded): heights at (lat, lon), for tools/kanab_source.py."""
 import gzip, json, os, struct
 import numpy as np
 
@@ -7,7 +7,7 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')
 
 
 class Ground:
-    def __init__(self, path='routes/cities/outwest-ground.grid.bin.gz'):
+    def __init__(self, path='tools/sources/outwest/outwest-ground.grid.bin.gz'):
         b = gzip.decompress(open(os.path.join(ROOT, path), 'rb').read())
         n = struct.unpack('<I', b[4:8])[0]; h = json.loads(b[8:8 + n]); pad = (4 - (8 + n) % 4) % 4
         c = h['coarse']; off, ln = c['h']['$bin']; nx, ny = c['nx'], c['ny']

@@ -120,7 +120,8 @@ def amalfi():
     S['finishView'].update(bearingDeg=150, liftM=20, pushM=10)
     S['rocks'] = {**S['rocks'], 'kind': 'karst', 'cutFace': .9}   # ([visual review, 21 Dec] the coast's cut limestone in ribs: bedded smeared as streaks on the cut faces)
     S['homes'] = {**S.get('homes', {'map': True, 'seed': 7}), 'set': 'campania'}      # [toolbox regions, 21 Dec 2026] the region's own houses (tools/blender/homes)
-    return S
+    import amalfi as parts      # [amalfi treatment, 24 Dec 2026] each part has a file of its own (tools/amalfi/<part>.py: apply(S, api))
+    return parts.dress(S, dict(END=END, FIN=FIN, PRA=PRA, FUR=FUR, CON=CON, AMA=AMA, ATR=ATR, RAV=RAV, put=put, pinned=pinned, crowd=crowd, IT=IT, zones=zones, old_town=old_town, R=R))
 
 
 # ====================================================================================== Col du Tourmalet

@@ -116,6 +116,10 @@ export const TOURS = [
   { id: 'tour-desert-tea-tundra', name: 'Desert, Tea and Tundra', where: 'The Emirates, Sri Lanka and Alaska · three climbs on three kinds of planet', region: 'World Classics', image: 'routes/places/nuwaraeliya.webp', field: { size: 30, mode: 'teams' },
     stages: [{ item: 'builtin-park-jebeljais', name: 'Jebel Jais', sub: 'The queen stage: 1,500 m up through bare rock' }, { item: 'builtin-park-nuwaraeliya', name: 'Tea Country', sub: 'Past the waterfalls and up through the tea' },
       { item: 'builtin-park-denali', name: 'Denali Park Road', sub: 'Gravel over Sable Pass to Polychrome, in autumn red' }] },
+  // [linncove, 24 Dec 2026] three roads at their reddest, one after another
+  { id: 'tour-fall-colors', name: 'Fall Colors Tour', where: 'New York, Alaska and North Carolina · three roads at their reddest', region: 'World Classics', image: 'routes/places/linncove.webp', field: { size: 30, mode: 'teams' },
+    stages: [{ item: 'builtin-park-centralpark', name: 'Central Park', sub: 'A fast lap under the elms' }, { item: 'builtin-park-denali', name: 'Denali Park Road', sub: 'Gravel over the crimson tundra' },
+      { item: 'builtin-park-linncove', name: 'Linn Cove Viaduct', sub: 'The queen stage: out of the fog and round Grandfather Mountain' }] },
   // [venice, 24 Dec 2026] owner: "New tour of water cities": four cities that live by their water, Venice last
   { id: 'tour-water-cities', name: 'Tour of the Water Cities', where: 'Vietnam, Australia, Britain and Italy · a lake, a harbour, a river and a lagoon', region: 'World Classics', image: 'routes/places/venice.webp', field: { size: 30, mode: 'teams' },
     stages: [{ item: 'builtin-park-hanoi', name: 'Hanoi', sub: 'A fast lap of West Lake as the lights come on' }, { item: 'builtin-park-sydney', name: 'Sydney', sub: 'Over the harbour bridge and home by the wharves' },
@@ -142,7 +146,7 @@ export const TOURS = [
 ];
 export const TOUR_BY_ID = Object.fromEntries(TOURS.map((t) => [t.id, t]));
 /** A stage on a map or route that is gone → the one that took its place (tours under way and tours of your own). */
-export const itemNow = (id) => { const s = String(id || ''); return /^builtin-graph-cny\b/.test(s) ? 'builtin-park-eriecanal' : /^builtin-graph-skan\b/.test(s) ? 'builtin-park-skaneateles' : s === 'builtin-park-pghchristmas' || /^builtin-graph-pgh\b/.test(s) ? 'builtin-park-pghoakland' : /^builtin-graph-nyc\b/.test(s) ? 'builtin-park-centralpark' : id; };
+export const itemNow = (id) => { const s = String(id || ''); return /^builtin-graph-cny\b/.test(s) ? 'builtin-park-eriecanal' : /^builtin-graph-skan\b/.test(s) ? 'builtin-park-skaneateles' : /^builtin-graph-(outwest|ow)\b/.test(s) ? (/butte-valley|johnson-canyon/.test(s) ? 'builtin-park-buttevalley' : 'builtin-park-kanab') : s === 'builtin-park-pghchristmas' || /^builtin-graph-pgh\b/.test(s) ? 'builtin-park-pghoakland' : /^builtin-graph-nyc\b/.test(s) ? 'builtin-park-centralpark' : id; };
 /** A rider's saved tours ({ active, mine }) with every stage on a route that is still there: a replaced one is ridden whole. */
 export function stagesNow(d) {
   for (const t of [d?.active, ...(d?.mine || [])]) for (const st of t?.stages || []) { const now = itemNow(st.item); if (now === st.item) continue; st.item = now; for (const k of ['startM', 'lengthM', 'km', 'climbM', 'part', 'name', 'sub']) delete st[k]; }

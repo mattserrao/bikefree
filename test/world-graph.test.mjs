@@ -22,7 +22,7 @@ test('the extracted planner, curves and road hash match GraphWorld\'s own before
   }, ROOT);
   assert.deepEqual(Object.keys(now), MAPS);
   for (const id of MAPS) assert.deepEqual(now[id], SNAP[id], id);
-  assert.ok(now.outwest.nodes > 100);
+  assert.ok(now.longvalley.nodes > 25);
 });
 
 test('GraphWorld keeps its methods as thin delegates (graph-life.js walks world._curvePoint)', () => {

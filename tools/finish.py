@@ -47,7 +47,7 @@ LIGHT = {
 # a sight that stands at a height of its own (place.yAbs, or a model with its own mountain in it): the land under it keeps the shape the model was made on, this many
 # metres round it. The relief had grown over them: Machu Picchu 49 m under the hill, Trollstigen's peaks and Cerro Castillo's turrets inside their mountains. [sights, 23 Dec 2026]
 HOLD = {
-    'machupicchu': {'an_ciudadela': 330}, 'vallesagrado': {'an_fortaleza': 260, 'an_colcas': 90}, 'trollstigen': {'no_bispen': 420, 'no_kongen': 480, 'no_trolltind': 520},
+    'machupicchu': {'an_ciudadela': 330}, 'vallesagrado': {'an_fortaleza': 260, 'an_colcas': 90},
     'olympus': {'gr_koryfes': 1350}, 'trecime': {'it_cime': 750}, 'chapmans': {'za_apostelpeaka': 520, 'za_apostelpeakb': 520, 'za_peakrock': 800},
     'meteora': {'gr_megalo': 170, 'gr_varlaam': 150, 'gr_triada': 130, 'gr_stefanos': 200},
 }
@@ -68,7 +68,7 @@ FINISH = {
     'bigsur': F('pacific', 'afternoon', 235, no=('relief',), rocks={'kind': 'granite', 'amount': .8, 'sizeM': 10, 'veg': .6, 'crags': .7, 'clear': [[14950, 15420], [17250, 17600]]}, ground='#9a9c78', elev=36, sat=.9, palette={'meadow': '#b3aa7c', 'grass': '#74824f'}), 'goingtothesun': F('alp', 'morning', 110, high=1600, snow=.8), 'hetchhetchy': F('sierra', 'day', 150, ground='#a09c84', elev=40),
     'haleakala': F('lava', 'morning', 95, ground='#93856f'),
     # Norway, New Zealand (the sun in the north there)
-    'atlantic': F('fjord', 'afternoon', 246, snow=.5), 'dalsnibba': F('fjord', 'morning', 118, high=900, snow=.85), 'lofoten': F('fjord', 'day', no=('light',), scrub={'kinds': {'juniper': 3, 'heather': 1}, 'perHa': 45, 'stones': 1.1, 'tufts': 0, 'edge': {}}), 'trollstigen': F('fjord', 'late', 300, snow=.8),
+    'atlantic': F('fjord', 'afternoon', 246, snow=.5), 'dalsnibba': F('fjord', 'morning', 118, high=900, snow=.85), 'lofoten': F('fjord', 'day', no=('light',), scrub={'kinds': {'juniper': 3, 'heather': 1}, 'perHa': 45, 'stones': 1.1, 'tufts': 0, 'edge': {}}), 'trollstigen': F('fjord', 'late', 300, relief={'hold': [{'lat': 62.4618, 'lon': 7.65, 'radiusM': 420}, {'lat': 62.4726, 'lon': 7.6396, 'radiusM': 480}, {'lat': 62.4858, 'lon': 7.7176, 'radiusM': 520}, {'lat': 62.481, 'lon': 7.7306, 'radiusM': 520}, {'lat': 62.4726, 'lon': 7.6994, 'radiusM': 520}, {'lat': 62.4618, 'lon': 7.7514, 'radiusM': 520}, {'lat': 62.4498, 'lon': 7.7072, 'radiusM': 520}]}, snow=.8),
     'aoraki': F('tussockland', 'day', 30, snow=1.2, snowLineM=1500), 'crownrange': F('tussockland', 'afternoon', 318, snow=.8), 'milford': F('rainforest', 'day', 335, snow=.75), 'queenstown': F('tussockland', 'afternoon', 330, snow=.85),
     # the Andes and Colombia (the old streets keep their own light)
     'deathroad': F('cloudforest', 'morning', 60, haze={'strength': .34, 'rangeM': 9000, 'blue': .6}, ground='#8c8a66', sat=.94, weather={'mist': {'fromM': 14500, 'rampM': 11500, 'amount': .5, 'closeM': 110, 'grey': .6}}), 'machupicchu': F('cloudforest', 'morning', 72), 'uyuni': F('lava', 'day', no=('light', 'scrub', 'relief')), 'vallesagrado': F('drycanyon', 'late', no=('light',), snow=.6),
@@ -78,7 +78,7 @@ FINISH = {
     'meteora': F('maquis', 'morning', 128, ground='#9c9474'), 'olympus': F('alp', 'morning', 132, high=1500, snow=.75), 'santorini': F('maquis', 'late', 275, ground='#a8997c', trees={}, scrub={'perHa': 90, 'tufts': .35}),
     'apostles': F('eucalypt', 'afternoon', 292, ground='#a2946c'), 'falls': F('eucalypt', 'morning', 62), 'silverton': F('outback', 'late', 285, no=('light',), ground='#a07a58', sat=.95),
     # Japan, Taiwan, the Isle of Man, the Cape, the Sahara
-    'fuji': F('eastwoods', 'morning', 112, snow=1), 'shimanami': F('eastwoods', 'day', 140), 'wuling': F('cloudforest', 'afternoon', 255), 'snaefell': F('moor', 'afternoon', 235, ground='#8c9468'),
+    'fuji': F('eastwoods', 'morning', 112, snow=1), 'shimanami': F('eastwoods', 'morning', 92, elev=30, no=('light',)), 'wuling': F('cloudforest', 'afternoon', 255), 'snaefell': F('moor', 'afternoon', 235, ground='#8c9468'),
     'chapmans': F('maquis', 'late', 285, ground='#a0927a'), 'merzouga': F('outback', 'late', ground='#b08a5c', sat=.95, scrub={'perHa': 30, 'stones': .25, 'tufts': .12, 'edge': {}}, no=('relief',)),
 }
 FINISH['castillo'] = F('steppe', 'morning', 68, snow=.8, high=900)      # [castillo treatment, 24 Dec 2026] (a line of its own: other sessions change the row above)

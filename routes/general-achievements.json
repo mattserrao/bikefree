@@ -15,7 +15,6 @@
    "kanab",
    "buttevalley",
    "centralpark",
-   "outwest",
    "lemmon",
    "giants"
   ],
@@ -162,6 +161,7 @@
    "nuwaraeliya",
    "jebeljais",
    "denali",
+   "linncove",
    "kotor"
   ]
  },
@@ -175,7 +175,6 @@
   "skan": "US",
   "centralpark": "US",
   "nyc": "US",
-  "outwest": "US",
   "alpedhuez": "FR",
   "roubaix": "FR",
   "ventoux": "FR",
@@ -272,6 +271,7 @@
   "nuwaraeliya": "LK",
   "jebeljais": "AE",
   "denali": "US",
+  "linncove": "US",
   "kotor": "ME",
   "skaneateles": "US",
   "eriecanal": "US",

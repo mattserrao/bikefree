@@ -1,6 +1,6 @@
 // Out West's landmarks (user, 26 Nov 2026: "a blend of many of the famous Utah and Arizona national parks (Arches,
-// Bryce, Monument Valley, Zion) … Moody landscapes and detailed hero structures"), placed by tools/outwest_heroes.py
-// (routes/cities/outwest-heroes.json) and built here with the other landmark models (pgh-landmarks.js):
+// Bryce, Monument Valley, Zion) … Moody landscapes and detailed hero structures"), made for that free-ride map
+// (gone since 24 Dec 2026); they stand in the routes Kanab Canyon and Butte Valley (toolbox/landscape/red-rock.js) and some on Côte des Brumes (pgh-landmarks.js):
 //
 //   ow_tunnel     the Kanab Creek tunnel: US 89 through a sandstone fin, three galleries in the downhill wall, the road
 //                 shaded inside (a dark film over it, faded at the portals)
@@ -14,13 +14,10 @@
 // (toolbox/landscape/redrock.js); the movie set's timber in the landmarks' solid builder (S).
 //   ow_landforms  (11 Dec) the canyon's walls, the Vermilion Cliffs, the Coral Pink dunes, blowing sand, dust devils
 //                 (outwest-landforms.js)
-//   ow_country    (11 Dec) the range country between them: windmills, corrals, ranch gates, line shacks, cattle guards,
-//                 mileposts… (outwest-country.js, the Blender kit models/outwest/country*.json)
-//   outwestLandmarkModels(ctx) → { models: { ow_*(l) }, finish(), tick(time) }   (finish: the rock meshes into the host's group)
+//   outwestLandmarkModels(ctx) → { models: { ow_*(l) }, finish() }   (finish: the rock meshes into the host's group)
 import * as THREE from '../../../../vendor/three.js';
 import { RockBuilder, redRockMaterial, ROCK } from '../landscape/redrock.js';
 import { makeFrame } from '../city/hero-geom.js';
-import { outwestCountryModels } from './outwest-country.js';   // ([11 Dec] ow_country: the range country's Blender kit between the heroes)
 import { outwestLandformModels } from './outwest-landforms.js';   // ([11 Dec] ow_landforms: the canyon walls, the Vermilion Cliffs, the Coral Pink dunes)
 
 export function outwestLandmarkModels({ S, glows, local, L, host }) {
@@ -261,16 +258,13 @@ export function outwestLandmarkModels({ S, glows, local, L, host }) {
     },
   };
 
-  const country = outwestCountryModels({ S, glows, local, L, host });
   const land = outwestLandformModels({ local, L, host });
   return {
-    models: { ...models, ...country.models, ...land.models },
+    models: { ...models, ...land.models },
     finish() {
       for (const m of meshes) { host.group.add(m); host.own?.(m.geometry); }
-      country.finish();
       land.finish();
       return meshes.reduce((s, m) => s + (m.userData.tris || 0), 0);
     },
-    tick(time) { country.tick(time); },
   };
 }
