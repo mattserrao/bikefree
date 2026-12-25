@@ -1,24 +1,30 @@
 """The shore no road ever reached: granite, trees, water. Boulders and slabs stand where the bank has room for them (land.json), each chapter with its own."""
 import json, math, os
-LAND = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'land.json'))); RS = (6.5, 9, 13, 20, 28, 40, 55, 70, 90, 130)
+LAND = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'land.json'))); RS, STEP = LAND['rs'], LAND['stepM']
 
 
 def rel(m, side, r):
-    row = LAND['rel'][side][int(round(m / 10)) % len(LAND['rel'][side])]
-    for (a, x), (b, y) in zip(zip(RS, row), zip(RS[1:], row[1:])):
-        if r <= b: return x + (y - x) * max(0, r - a) / (b - a)
-    return row[-1]
+    """the land over the road at metre m, r m out on that side"""
+    T = LAND['rel'][side]; i = int(m // STEP); t = m / STEP - i
+    def one(row):
+        for (a, x), (b, y) in zip(zip(RS, row), zip(RS[1:], row[1:])):
+            if r <= b: return x + (y - x) * max(0, r - a) / (b - a)
+        return row[-1]
+    return one(T[i % len(T)]) * (1 - t) + one(T[(i + 1) % len(T)]) * t
 
 
 def apply(S, api):
     W, put, R = api['W'], api['put'], api['R']; P = S['place']; bridge = lambda m, pad=14: any(b['fromM'] - pad < m < b['toM'] + pad for b in S['bridges']) or 270 < m < 385
-    level = lambda m, sd, r, w=5: max(abs(rel(m + d, sd, r + e) - rel(m, sd, r)) for d, e in ((-w, 0), (w, 0), (0, w), (0, -min(w, r - 6.5)))) / w
+    level = lambda m, sd, r, w=5: math.hypot((rel(m + w, sd, r) + W.ele(m + w) - rel(m - w, sd, r) - W.ele(m - w)) / (2 * w), (rel(m, sd, r + w) - rel(m, sd, max(6.5, r - w))) / (r + w - max(6.5, r - w)))      # the slope there
     def rock(kind, m, sd, r, **o): P.append(put(f'hh_{kind}_wornrock', round(m, 1), sd, round(r, 1), rot=R.randrange(360), y=o.pop('y', -.3), scale=round(o.pop('scale', 1) * R.uniform(.9, 1.12), 2), keep=True, clearM=o.pop('clearM', 3), **o))
     def strew(a, b, gap, kinds, sides, near, far, steep=.62):
         m = a + R.uniform(0, gap)
         while m < b:
-            sd = sides[R.randrange(len(sides))]; k = kinds[R.randrange(len(kinds))]; r = R.uniform(near, far) + (7 if 'house' in k else 3 if 'slab' in k else 0)
-            if not bridge(m) and level(m, sd, r) < steep and rel(m, sd, r) + W.ele(m) > 1155: rock(k, m, sd, r)
+            k = kinds[R.randrange(len(kinds))]; big = 'house' in k; w = 8 if big or 'slab' in k else 4; best = None
+            for _ in range(10):      # (the flattest of ten places)
+                sd = sides[R.randrange(len(sides))]; x = m + R.uniform(-9, 9); r = R.uniform(near, far) + (8 if big else 3 if 'slab' in k else 0); q = level(x, sd, r, w)
+                if not bridge(x) and rel(x, sd, r) + W.ele(x) > 1155 and (best is None or q < best[0]): best = (q, x, sd, r)
+            if best and best[0] < min(steep, .24 if 'slab' in k else .5): q, x, sd, r = best; rock(k, x, sd, r, y=round(-.25 - q * {'a': 1.8, 'b': 2.4, 'd': 1.2, 'e': 2.0}.get(k, 5 if big else 3.), 2))
             m += gap * R.uniform(.55, 1.5)
     L, B = ('left',), ('left', 'left', 'right')
     strew(400, 2500, 62, ('slaba', 'slabb', 'b', 'slaba', 'd', 'a'), B, 9, 17); strew(2550, 3900, 26, ('a', 'b', 'c', 'd', 'e', 'c'), B, 9, 26)
@@ -35,24 +41,26 @@ def apply(S, api):
         while m < b:
             sd = side if side != 'both' else R.choice(('left', 'left', 'right')); r0 = R.uniform(near, far)
             for k in range(R.randint(*num)):
-                x, r = m + k * 3.1 + R.uniform(-1, 1), r0 + R.uniform(-2.2, 2.2)
-                if not bridge(x) and r > 6.4 and level(x, sd, r, 3) < .55: P.append(put(R.choice(kinds), round(x, 1), sd, round(r, 1), rot=R.randrange(360), y=-.04, lean=True, scale=round(R.uniform(.85, 1.3), 2), keep=True, clearM=0))
+                x, r = m + k * 2.0 + R.uniform(-.8, .8), r0 + R.uniform(-1.9, 1.9)
+                if not bridge(x) and r > 7.0 and level(x, sd, r, 3) < .30: P.append(put(R.choice(kinds), round(x, 1), sd, round(r, 1), rot=R.randrange(360), y=-.04, lean=True, scale=round(R.uniform(.85, 1.3), 2), keep=True, clearM=0))
             m += gap * R.uniform(.6, 1.4)
-    LUP = ('hh_lupine', 'hh_lupineb'); drift(9640, 13500, 44, LUP, 'both', 7, 13, (4, 9)); drift(6300, 9300, 120, LUP, 'both', 7.5, 13, (3, 7)); drift(24100, 25400, 90, LUP, 'right', 7, 10, (3, 7)); drift(26300, 28600, 110, LUP, 'both', 7, 11, (3, 6)); drift(17300, 23400, 60, ('hh_bracken',), 'both', 6.8, 11, (4, 8)); drift(1150, 2300, 120, LUP, 'both', 7, 11, (3, 5))
+    LUP = ('hh_lupine', 'hh_lupineb'); drift(9640, 13500, 44, LUP, 'both', 7, 13, (6, 12)); drift(6300, 9300, 120, LUP, 'both', 7.5, 13, (3, 7)); drift(24100, 25400, 90, LUP, 'right', 7, 10, (3, 7)); drift(26300, 28600, 110, LUP, 'both', 7, 11, (3, 6)); drift(17300, 23400, 60, ('hh_bracken',), 'both', 6.8, 11, (4, 8)); drift(1150, 2300, 120, LUP, 'both', 7, 11, (3, 5))
     # two open coves in the cedar woods: slabs down to the water, trunks the lake left
     for a, b in ((18880, 19310), (21450, 22000)):
         strew(a, b, 34, ('slaba', 'slabb', 'c', 'b'), ('right', 'right', 'left'), 10, 22, .8)
-        for m in range(a, b, 70): P.append(put(R.choice(('hh_silverloga', 'hh_silverlogb')), m, 'right', round(R.uniform(12, 22), 1), rot=R.randrange(360), y=0, lean=True, scale=1.15, keep=True, clearM=1.5))
+        for m in range(a, b, 50):
+            r = min((R.uniform(11, 30) for _ in range(8)), key=lambda q: level(m, 'right', q))
+            if level(m, 'right', r) < .2: P.append(put(R.choice(('hh_silverloga', 'hh_silverlogb')), m, 'right', round(r, 1), rot=R.randrange(360), y=0, lean=True, scale=1.15, keep=True, clearM=1.5))
     # what the fire left
     for m in range(9650, 13350, 34):
         sd = 'left' if R.random() < .6 else 'right'; r = R.uniform(8, 20)
-        if not bridge(m) and level(m, sd, r) < .8: P.append(put(R.choice(('hh_charreda', 'hh_charredb', 'hh_charreda', 'hh_fallen')), m, sd, round(r + 1.5, 1), rot=R.randrange(360), y=-.1, scale=round(R.uniform(.9, 1.35), 2), keep=True, clearM=1.5))
+        if not bridge(m) and level(m, sd, r) < .4: P.append(put(R.choice(('hh_charreda', 'hh_charredb', 'hh_charreda', 'hh_fallen') if level(m, sd, r + 1.5, 7) < .13 else ('hh_charreda', 'hh_charredb')), m, sd, round(r + 2.5, 1), rot=R.randrange(360), y=-.25, scale=round(R.uniform(.9, 1.35), 2), keep=True, clearM=1.5))
     S['burns'] = []
     for a in range(9700, 13500, 700): la, lo = W.at(a + 350, -90); S['burns'].append({'name': 'The old burn', 'lat': la, 'lon': lo, 'lengthM': 900, 'widthM': 560, 'angle': round(W.head(a + 350)) - 90})
     # bleached trunks along the water at the head of the lake
-    for m in range(13600, 17200, 90):
-        r = R.uniform(14, 34)
-        if not bridge(m) and rel(m, 'right', r) + W.ele(m) > 1154 and level(m, 'right', r) < .5: P.append(put(R.choice(('hh_silverloga', 'hh_silverlogb')), m, 'right', round(r, 1), rot=R.randrange(360), y=0, scale=round(R.uniform(.9, 1.3), 2), keep=True, clearM=1.5))
+    for m in range(13600, 17200, 60):
+        r = min((R.uniform(12, 36) for _ in range(8)), key=lambda q: level(m, 'right', q))
+        if not bridge(m) and rel(m, 'right', r) + W.ele(m) > 1154 and level(m, 'right', r, 5) < .16: P.append(put(R.choice(('hh_silverloga', 'hh_silverlogb')), m, 'right', round(r, 1), rot=R.randrange(360), y=-.12, lean=True, scale=round(R.uniform(.9, 1.3), 2), keep=True, clearM=1.5))
     # boulders the Tuolumne breaks on, and those at the feet of the falls
     from . import falls as FL
     def wet(f, a, u, kind, k): la, lo = FL.point(f, a, u); y = float(FL.np.interp(a, [q[0] for q in f['line']], [q[1] for q in f['line']])); P.append(api['pinned'](f'hh_{kind}_wornrock', round(la, 6), round(lo, 6), R.randrange(360), yAbs=round(y - .9 * k, 2), scale=round(k, 2), clearM=0, keep=True))

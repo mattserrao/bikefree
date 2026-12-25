@@ -45,6 +45,7 @@ def main():
     # domes and slabs: the steeper, the rounder; the ribbed south shore most
     dry = np.where(wet, LAKE + 1, Z); s1, s2 = ndimage.gaussian_filter(dry, 2.4), ndimage.gaussian_filter(dry, 5.5); gy, gx = np.gradient(s1, 10); sl = np.hypot(gx, gy); k = S(.30, .75, sl) * S(26, 90, r); south = S(16700, 17200, m) * S(28700, 28300, m) * (r < 2600) * S(2600, 2000, r) * S(60, 170, r) * S(.25, .55, sl)
     Z = Z + (s1 - Z) * k * ~wet; Z = Z + (s2 - Z) * south * ~wet
+    kx, ky = W.xy(37.9525, -119.7594); k = S(420, 200, np.hypot(X - kx, Y - ky)); Z = Z + (ndimage.gaussian_filter(Z, 5) - Z) * k      # (Kolana Rock ended in a needle)
     # the bank beside the road: a foreground first, then the wall
     for a, b, flat, q, far in BANK:
         w = S(a - 45, a + 35, m) * S(b + 45, b - 35, m) * (side < 0) * (r > 5.5) * (r < far + 60)
@@ -61,16 +62,13 @@ def main():
     # the lake: deep from its shore on (its bed used to show through as yellow shoals)
     d = ndimage.distance_transform_edt(wet) * 10; Z = np.where(wet, LAKE - 1.2 - np.minimum(16, d * .22), Z); shore = ~wet & (ndimage.distance_transform_edt(~wet) * 10 < 14) & (Z < LAKE + .6) & (r > 6); Z = np.where(shore, LAKE + .6, Z)
     Z = np.where(r < 5.5, Z0, Z); back(G, Z); G.path = GRID; G.save('tools/hetchhetchy/ground.py')
-    # what lies beside the road, for the parts that stand things there: the land over the road every 10 m, both sides
-    h = lambda q: float(ndimage.map_coordinates(Z, [[(la[0] - q[0]) / (la[0] - la[1])], [(q[1] - lo[0]) / (lo[1] - lo[0])]], order=1)[0]); rel = {n: [[round(h(W.at(a, k * b)) - W.ele(a), 1) for b in RS] for a in range(0, W.END, 10)] for n, k in (('left', -1), ('right', 1))}
     # where the walls run after rain: hollows in steep rock that the road can see over the water or beside it
     z = ndimage.gaussian_filter(Z, 1.5); gy, gx = np.gradient(z, 10); sl = np.hypot(gx, gy); hol = ndimage.gaussian_filter(z, 6) - z; ok = (side < 0) & (r > 130) & (r < 620) & (sl > .95) & (z > road + 70) & (hol > -2); J, I = np.nonzero(ok); o = np.argsort(-(hol[J, I] + 3 * sl[J, I] - r[J, I] / 260)); T = []
     for j, i in zip(J[o], I[o]):
         if any(math.hypot(X[j, i] - x, Y[j, i] - y) < 900 for x, y, *_ in T) or any(abs(m[j, i] - f['atM']) < 380 for f in FL.ALL): continue
         T.append((X[j, i], Y[j, i], round(float(la[j]), 6), round(float(lo[i]), 6), int(190 + (j * 7) % 90), int(z[j, i] - road[j, i] - 24), int(17 + (i * 3) % 12)))
         if len(T) >= 15: break
-    json.dump({'threads': [q[2:] for q in T], 'rel': rel}, open(os.path.join(HERE, 'land.json'), 'w'), separators=(',', ':')); print('changed at most', round(float(np.abs(Z - Z0).max())), 'm'); return Z, la, lo
+    json.dump({'threads': [q[2:] for q in T]}, open(os.path.join(HERE, 'land.json'), 'w'), separators=(',', ':')); print('changed at most', round(float(np.abs(Z - Z0).max())), 'm'); return Z, la, lo
 
 
-RS = (6.5, 9, 13, 20, 28, 40, 55, 70, 90, 130)
-if __name__ == '__main__': main()
+if __name__ == '__main__': main(); subprocess.run(['node', os.path.join(HERE, 'land.mjs')], check=True)

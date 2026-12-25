@@ -85,9 +85,9 @@ def fallen(far):
 def mat(seed, kind):
     """a patch of one flower: lupine (blue spikes over fingered leaves), poppies, or bracken"""
     def f(far):
-        m = M(seed); R = np.random.default_rng(seed); n = (46, 26, 13)[far]; big = (1, 1.35, 1.9)[far]
+        m = M(seed); R = np.random.default_rng(seed); n = (30, 17, 9)[far]; big = (1, 1.35, 1.9)[far]
         for _ in range(n):
-            a, d = R.uniform(0, 6.28), 2.3 * math.sqrt(R.uniform(0, 1)); x, z = math.cos(a) * d * 1.35, math.sin(a) * d; h = R.uniform(.55, .95) * (1.15 - .3 * d / 2.3); q = R.uniform(0, 3.14); c, s_ = math.cos(q) * big, math.sin(q) * big
+            a, d = R.uniform(0, 6.28), 1.35 * math.sqrt(R.uniform(0, 1)); x, z = math.cos(a) * d * 1.15, math.sin(a) * d; h = R.uniform(.55, .95) * (1.15 -   .3 * d / 1.35); q = R.uniform(0, 3.14); c, s_ = math.cos(q) * big, math.sin(q) * big
             leaf = ('#4f6b3a', '#5d7a42', '#46603a')[R.integers(3)]; up = lambda A, B, C, D, col: m.add([A, B, C, D], [(0, 1, 0)] * 4, rgb(col), [0, 1, 2, 0, 2, 3, 0, 2, 1, 0, 3, 2])
             if kind == 'lupine':
                 for e in (0, 1.57): cc, ss = math.cos(q + e) * big, math.sin(q + e) * big; up((x - cc * .22, .02, z - ss * .22), (x + cc * .22, .02, z + ss * .22), (x + cc * .16, h * .5, z + ss * .16), (x - cc * .16, h * .5, z - ss * .16), leaf)
