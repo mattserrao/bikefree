@@ -2884,7 +2884,7 @@
    "lat": -1.9542,
    "lon": 30.093,
    "topM": 95,
-   "maxDeg": 66,
+   "maxDeg": 40,
    "backM": 5,
    "wideDeg": 8,
    "easeM": 60
