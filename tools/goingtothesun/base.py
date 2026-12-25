@@ -19,7 +19,6 @@ def apply(S, api):
     S['places'] = {'buildingsM': 0, 'liftsM': 0, 'powerM': 0, 'landcoverCellM': 20, 'trimM': 5.2};
     S['homes'] = {'set': 'rockies', 'map': False, 'seed': 51, 'yards': False, 'place': []}
     S['glaciers'] = [{**g, **dict(zip(('lat', 'lon'), near(g['lat'], g['lon']))), 'radiusM': round(g['radiusM'] * .62)} for g in OLD['glaciers']]
-    g = OLD['lakeIslands'][0]; S['lakeIslands'] = [{**g, **dict(zip(('lat', 'lon'), near(g['lat'], g['lon']))), 'lengthM': 66, 'widthM': 26, 'heightM': 5, 'trees': 9}]
     peak = lambda n, a, b, z, w: {'name': n, 'lat': near(a, b)[0], 'lon': near(a, b)[1], 'topM': top(z), 'wideM': w}
     S['sights'] = [peak('Clements Mountain', 48.693, -113.737, 2670, 900), peak('Mount Reynolds', 48.6735, -113.722, 2781, 900), peak('Going-to-the-Sun Mountain', 48.6905, -113.6397, 2939, 1300), peak('Little Chief Mountain', 48.658, -113.60, 2905, 1200)]
     # ---- the woods: cedar and hemlock at Lake McDonald, spruce and fir on the climb, lodgepole and aspen on the dry side

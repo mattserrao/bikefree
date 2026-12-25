@@ -209,7 +209,7 @@ def rock(kind):
 
 
 def snow(kind):      # what is left of the winter: a smooth low back, a melted rim with grit in it; it goes down into the grass all round
-    A, B, H = ((9., 5., .75), (15., 6., 1.0), (6., 4., .6))[kind]
+    A, B, H = ((9., 5., .42), (15., 6., .55), (6., 4., .34))[kind]
     def f(far):
         m = M(kind); n, k = (14, 8, 4)[far], (44, 24, 12)[far]; V, C = [], []; W = '#f3f7fb'
         for j in range(n + 1):

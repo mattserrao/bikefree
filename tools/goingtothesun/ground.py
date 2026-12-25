@@ -72,6 +72,20 @@ def shape(h0, la, lo):
     return h.reshape(shp)
 
 
+ISLE = (W.at(28010, 262), 34, 15, 5.2)      # Wild Goose Island: where, half its length and width, how high over the water
+
+
+def beds(G):
+    """Every lake's bed well under its water, falling away from the shore; Wild Goose Island on it."""
+    H = G.H; L = H['lakes']; ids = np.repeat(L['rle'][0::2], L['rle'][1::2]).reshape(L['ny'], L['nx']); deep = np.minimum(7, .5 + .10 * np.maximum(ndimage.distance_transform_edt(ids > 0) * 20 - 16, 0)) * (ids > 0); lev = np.zeros(max(ids.max(), 60) + 1)
+    for q in L['list']: lev[q['id']] = q['level']
+    want = np.where(ids > 0, lev[ids] - deep, 1e9); near = ndimage.minimum_filter(want, 3); ix, iy = W.xy(*ISLE[0]); a = np.radians(W.head(28010) + 40)
+    def f(h, la, lo):
+        shp = h.shape; la, lo = np.broadcast_to(la, shp), np.broadcast_to(lo, shp); j = np.clip((H['north'] - la) / (H['north'] - H['south']) * L['ny'], 0, L['ny'] - 1).astype(int); i = np.clip((lo - H['west']) / (H['east'] - H['west']) * L['nx'], 0, L['nx'] - 1).astype(int); w = want[j, i]; h = np.where(ids[j, i] > 0, np.minimum(h, w), h)
+        x, y = W.xy(la, lo); dx, dy = x - ix, y - iy; u, v = dx * np.sin(a) + dy * np.cos(a), dx * np.cos(a) - dy * np.sin(a); e = np.sqrt((u / ISLE[1]) ** 2 + (v / ISLE[2]) ** 2) * (1 + .10 * np.sin(3 * np.arctan2(v, u) + 1)); return np.maximum(h, np.where(e < 1.6, STM + ISLE[3] * (1 - e ** 1.6), -1e9))
+    G.each(f)
+
+
 def lakes(G):
     """The lakes' own cells follow the new shores."""
     H = G.H; L = H['lakes']; ids = np.repeat(L['rle'][0::2], L['rle'][1::2]).reshape(L['ny'], L['nx']); J, I = np.mgrid[0:L['ny'], 0:L['nx']]; la = H['north'] - (J + .5) / L['ny'] * (H['north'] - H['south']); lo = H['west'] + (I + .5) / L['nx'] * (H['east'] - H['west']); r, m, side, road = (np.asarray(q).reshape(ids.shape) for q in W.near(la, lo))
@@ -87,6 +101,6 @@ def lakes(G):
 
 PIECES = pieces(); CM, CP, CL = creek(); CT = cKDTree(CP)
 if __name__ == '__main__':
-    G = Grid(KEPT); G.path = GRID; G.each(shape); lakes(G); G.save(NOTE)
+    G = Grid(KEPT); G.path = GRID; G.each(shape); lakes(G); beds(G); G.save(NOTE)
     from amalfi.ground import sampler
     h = sampler(G); json.dump({'rel': {n: [[round(float(h(*W.at(m, k * r))) - W.ele(m), 1) for r in (6.5, 9, 13, 20, 28, 40, 55, 70, 90, 130)] for m in range(0, W.END + 1, 10)] for n, k in (('left', -1), ('right', 1))}, 'creek': [[*W.ll(*p), round(float(z), 1)] for p, z in zip(CP, CL)][::3]}, open(os.path.join(HERE, 'land.json'), 'w'), separators=(',', ':'))
