@@ -23,28 +23,12 @@
    "sha": "fa6896305f560f7e27209451951f716199ba33cccddebbc32b2debcc9a051be2",
    "bytes": 15784
   },
-  "amalfi-17400-atrani.webp": {
-   "park": "amalfi",
-   "s": 17400,
-   "subject": "Atrani",
-   "frac": 0.245,
-   "inputs": "cf9ed5b9246b2ee8",
-   "sha": "65f61cf2d89665269ea095b3a5d4246e68cdaa7baedb5112afecb1d514df7a87",
-   "bytes": 14942
-  },
   "amalfi-20.webp": {
    "park": "amalfi",
    "s": 20,
    "inputs": "6220786af7a3392a",
    "sha": "db4b6da08940639f2cc8134b92c6673ec49f811b928d905c399f25cf7a12a4fe",
    "bytes": 24234
-  },
-  "amalfi-23070.webp": {
-   "park": "amalfi",
-   "s": 23070,
-   "inputs": "fedf6a1fc4245f67",
-   "sha": "b00173684bc1d98f922c72c4ae7117173c3b543c1e22ee261e15cba183e79f46",
-   "bytes": 24368
   },
   "angliru-10400.webp": {
    "park": "angliru",
@@ -129,13 +113,6 @@
    "inputs": "586859c9702550b9",
    "sha": "6276458857ecf26154c7366bc4033481dc9b0e7852bbc195d1ac09557fe9c09a",
    "bytes": 13708
-  },
-  "atlantic-19890.webp": {
-   "park": "atlantic",
-   "s": 19890,
-   "inputs": "23645dfe9ba6239c",
-   "sha": "d9b08a687b5277edf85301d5502eb131117e306906f5e9a896e062416bd14fc5",
-   "bytes": 16296
   },
   "atlantic-20.webp": {
    "park": "atlantic",
@@ -251,26 +228,12 @@
    "sha": "e7cfb82462ad47728c6d80068a76c99c1cc3901a85fff22978498a10c2d2afbf",
    "bytes": 17514
   },
-  "chalten-10370.webp": {
-   "park": "chalten",
-   "s": 10370,
-   "inputs": "52d1793e06062a3c",
-   "sha": "d55fa9c368483d546fb935540c5be6a2322d95ea89ed423e2d352c0452e83203",
-   "bytes": 12224
-  },
   "chalten-20.webp": {
    "park": "chalten",
    "s": 20,
    "inputs": "b06a4a1d911e6b36",
    "sha": "2022d55df732a263587aa0370eeef11cde5bc56e85e32f75843a87f84483270a",
    "bytes": 16488
-  },
-  "chalten-23110.webp": {
-   "park": "chalten",
-   "s": 23110,
-   "inputs": "0ccc73cf3a96b5d3",
-   "sha": "342aa53ecc9d41d2c38af94ca1910c92196912b4a2107150b4b57493d1472a38",
-   "bytes": 17174
   },
   "chapmans-13570.webp": {
    "park": "chapmans",
@@ -442,33 +405,12 @@
    "sha": "c5dbfe26576e38401815cf9c3e5ff5419e6595efb0254baa55810aa05b45aea8",
    "bytes": 12456
   },
-  "falls-15530.webp": {
-   "park": "falls",
-   "s": 15530,
-   "inputs": "0bc6de5e15c3c8b6",
-   "sha": "1232433004272183e0f79084cf33512e3a223d37b1febb16a6bfdd490c5be1e5",
-   "bytes": 15296
-  },
   "falls-20.webp": {
    "park": "falls",
    "s": 20,
    "inputs": "87011dcbdd94c1a1",
    "sha": "7c8345e3580477338ef0ce9e0bdf68a5f12040c16231c5cafb607b45fca2a12f",
    "bytes": 22024
-  },
-  "falls-21350.webp": {
-   "park": "falls",
-   "s": 21350,
-   "inputs": "116eb823204f2b38",
-   "sha": "f7ad7a3fed826b619611db9cf86f494fb84658bd3306d01d1743de6d7bfb7be7",
-   "bytes": 15156
-  },
-  "flanders-12050.webp": {
-   "park": "flanders",
-   "s": 12050,
-   "inputs": "ba2bb63eda8ba127",
-   "sha": "c1e3a6e03d30ff6adb24407a4474b1ab8c4de6905717a39578bcce8e7ba4379b",
-   "bytes": 17526
   },
   "flanders-18760.webp": {
    "park": "flanders",
@@ -540,26 +482,12 @@
    "sha": "fed4a7b6b2380774715fd02d81edb21455e9190ce61e45f3b871a0dcdca0cdb2",
    "bytes": 13084
   },
-  "ghisallo-13270.webp": {
-   "park": "ghisallo",
-   "s": 13270,
-   "inputs": "556bbcbc8442a005",
-   "sha": "964de1a255cc5e3d9870ec17ea22de2f3ceeba225426220e4e17e035179edf09",
-   "bytes": 17066
-  },
   "ghisallo-20.webp": {
    "park": "ghisallo",
    "s": 20,
    "inputs": "88e23a2265a9f201",
    "sha": "46f455149d809282d09407a5fac4273ebbb9fd44f40899cb3656a130ea62bdf7",
    "bytes": 16838
-  },
-  "ghisallo-6450.webp": {
-   "park": "ghisallo",
-   "s": 6450,
-   "inputs": "a92c326efd5f29f6",
-   "sha": "eb029a388e7b001575d739063fc47c19568e3421dfde9a7f8ea3b886fbf8dd49",
-   "bytes": 15898
   },
   "glockner-10750.webp": {
    "park": "glockner",
@@ -582,19 +510,26 @@
    "sha": "a6b6e50a75e2dd88c2074dcd41dc8d49d3a230a3d3b19e074ed06cac5428da76",
    "bytes": 15402
   },
+  "goingtothesun-15630.webp": {
+   "park": "goingtothesun",
+   "s": 15630,
+   "inputs": "d12ff39e82f13083",
+   "sha": "f0a33b3fbdb0bca2b321394102a0b773b8099515fefd197d86b2c10a378a5e10",
+   "bytes": 14008
+  },
   "goingtothesun-20.webp": {
    "park": "goingtothesun",
    "s": 20,
-   "inputs": "5fdc9d6fbf937299",
-   "sha": "4246a67ec758d9959fb7f9954fbd5c8fa9012979c643b89120b9b314e2084fa2",
-   "bytes": 17950
+   "inputs": "f8167a9c1783d009",
+   "sha": "b74f22510361a52819c01ad64074881bc473531a903c06a853d98d54221abfa3",
+   "bytes": 23904
   },
-  "goingtothesun-38090.webp": {
+  "goingtothesun-20640.webp": {
    "park": "goingtothesun",
-   "s": 38090,
-   "inputs": "3e4e35dad4ea8855",
-   "sha": "e69b03bacd167c58ca6362d313e0ca36c97d195fb8e49668693e2891f0ed7f18",
-   "bytes": 16660
+   "s": 20640,
+   "inputs": "4653fea82cd0568d",
+   "sha": "8fd5e6fb0c9818bc65586692d9bb273b3cf0bf8e935fb03d447d71a847b0adae",
+   "bytes": 17806
   },
   "haleakala-17030.webp": {
    "park": "haleakala",
@@ -610,26 +545,12 @@
    "sha": "a2147f1e29a7f89da13586442946e121609cbec7c2a1e702139c1147eeb6f144",
    "bytes": 13774
   },
-  "haleakala-7070.webp": {
-   "park": "haleakala",
-   "s": 7070,
-   "inputs": "186adc2c8c7695a5",
-   "sha": "179016d84a76c81ffb0ba45eb18217b73957b8d68e3b6691a8277bd3032604b8",
-   "bytes": 9434
-  },
   "hetchhetchy-20.webp": {
    "park": "hetchhetchy",
    "s": 20,
    "inputs": "094284f7b88c3239",
    "sha": "4f5ea32baed8f2789f57a56c08db452e4b423dabcf3ff58314bab0d810f1b43d",
    "bytes": 23860
-  },
-  "hetchhetchy-3250.webp": {
-   "park": "hetchhetchy",
-   "s": 3250,
-   "inputs": "cd179581772329ae",
-   "sha": "7d0b39c399b62e8f5bb8b05865e7cbbe85820bcfcc08d238d84797a153b6d6af",
-   "bytes": 24012
   },
   "icefields-11300.webp": {
    "park": "icefields",
@@ -728,20 +649,6 @@
    "inputs": "c46d8847f45972af",
    "sha": "acd03340718028cd0c325b04c7593d622065f6126ef62ae4b3e15ba50122a5ca",
    "bytes": 24540
-  },
-  "letras-25580.webp": {
-   "park": "letras",
-   "s": 25580,
-   "inputs": "4b1fd889a95958b7",
-   "sha": "c66fb4bbe561224306de72b32e3a7e6b9eb9fee693cd4ac9c60d4c1cb70dbe00",
-   "bytes": 11956
-  },
-  "letras-39150.webp": {
-   "park": "letras",
-   "s": 39150,
-   "inputs": "b87f5e6b1906e676",
-   "sha": "08db44a3eeebd9882b969a8f1c33462405d3bad2c0567391150b6f91c48f4373",
-   "bytes": 19094
   },
   "lofoten-20.webp": {
    "park": "lofoten",
@@ -876,13 +783,6 @@
    "sha": "f43dc49b8fafff41396c0b67be791fd004e66f7fefa596cde3f25f3e8b23ab29",
    "bytes": 18720
   },
-  "milford-16550.webp": {
-   "park": "milford",
-   "s": 16550,
-   "inputs": "9a39fcc8d49ef947",
-   "sha": "b82924f5b74cbf546edca1ee84e4484bcacf60a19616acfddf7e12116caee4af",
-   "bytes": 20626
-  },
   "milford-20.webp": {
    "park": "milford",
    "s": 20,
@@ -975,15 +875,6 @@
    "inputs": "589258d40188f1ac",
    "sha": "20e65947ad8664e59b6a92101670b5e9d11a6e217011569119f067d1f8f55cd0",
    "bytes": 11212
-  },
-  "picodeaguila-10440-puente-de-la-quebrada.webp": {
-   "park": "picodeaguila",
-   "s": 10440,
-   "subject": "Puente de la quebrada",
-   "frac": 0.265,
-   "inputs": "9485c8c0f0c09a77",
-   "sha": "89a892ec9da917c69b23f8688763c67d5280dd9594b0d03f8e75f6f967b3b2fd",
-   "bytes": 18252
   },
   "picodeaguila-11840.webp": {
    "park": "picodeaguila",
@@ -1111,13 +1002,6 @@
    "sha": "113a68cfb6b55bb6647afffe9b056b9ccdf67d59699b86e20c62579278d364a4",
    "bytes": 18808
   },
-  "shimanami-27610.webp": {
-   "park": "shimanami",
-   "s": 27610,
-   "inputs": "60ae938f0f94ba05",
-   "sha": "a0e34bc3f0ac7c7062c935b254681d39321adff4c6e28646f4445028cc48d683",
-   "bytes": 17616
-  },
   "shimanami-7490.webp": {
    "park": "shimanami",
    "s": 7490,
@@ -1244,13 +1128,6 @@
    "sha": "9184d3d40e71361754d0288da11ba583e1937cea6d1845af40cbd162c01aa904",
    "bytes": 16570
   },
-  "sydney-7070.webp": {
-   "park": "sydney",
-   "s": 7070,
-   "inputs": "4a949fc1457f37fb",
-   "sha": "371d30c3a723d5cde8dccb084e356c48f1e19f39a504919ef94a35581503d50a",
-   "bytes": 15136
-  },
   "tichka-15810.webp": {
    "park": "tichka",
    "s": 15810,
@@ -1341,20 +1218,6 @@
    "inputs": "0af7badf3d9fba13",
    "sha": "70da833179eaa1153396743fd7fc835b2bc87c2f1f03184bc436ad88fb496505",
    "bytes": 21684
-  },
-  "trecime-2250.webp": {
-   "park": "trecime",
-   "s": 2250,
-   "inputs": "b017397aac20b5ef",
-   "sha": "3609a462d20eebe452b924c837a8c92506af0828bcad3aa8abbaf325c6372a84",
-   "bytes": 16168
-  },
-  "trecime-6660.webp": {
-   "park": "trecime",
-   "s": 6660,
-   "inputs": "231291cbac449b98",
-   "sha": "1b3e09afc922cb793bf927fdc74afedd638197f74859e045e836d2fed77a0fa7",
-   "bytes": 17542
   },
   "tremola-10160.webp": {
    "park": "tremola",
@@ -1491,82 +1354,13 @@
   }
  },
  "checks": {
-  "amalfi-10400-fiordo-di-furore.webp": {
-   "park": "amalfi",
-   "world": "95c8c1895210c0a7",
-   "ok": false,
-   "frac": 0.104,
-   "seen": "0/3",
-   "why": "too small (10 % of the frame)"
-  },
-  "amalfi-17400-atrani.webp": {
-   "park": "amalfi",
-   "world": "95c8c1895210c0a7",
-   "ok": true,
-   "frac": 0.245,
-   "seen": "1/3"
-  },
-  "bigsur-15390-bixby-creek-bridge.webp": {
-   "park": "bigsur",
-   "world": "a259c61c134e1e52",
-   "ok": true,
-   "frac": 0.24,
-   "seen": "3/3"
-  },
-  "castillo-4350-estero-parada.webp": {
-   "park": "castillo",
-   "world": "a4868ba6b816c5ba",
-   "ok": false,
-   "frac": 0.025,
-   "seen": "3/3",
-   "why": "too small (2 % of the frame)"
-  },
-  "deathroad-22700-puente-rio-carmen.webp": {
-   "park": "deathroad",
-   "world": "5b4a6c30d13317c2",
-   "ok": true,
-   "frac": 0.365,
-   "seen": "2/3"
-  },
-  "goingtothesun-59330-baring-creek-bridge.webp": {
+  "goingtothesun-26150-baring-creek-bridge.webp": {
    "park": "goingtothesun",
-   "world": "0716cf6375030a3a",
+   "world": "ed9a57aef67b3be5",
    "ok": false,
-   "frac": 0.119,
+   "frac": 0.09,
    "seen": "3/3",
-   "why": "too small (12 % of the frame)"
-  },
-  "hetchhetchy-3520-wapama-falls-bridges.webp": {
-   "park": "hetchhetchy",
-   "world": "5f03ada83c85d367",
-   "ok": false,
-   "frac": 0.049,
-   "seen": "3/3",
-   "why": "too small (5 % of the frame)"
-  },
-  "hetchhetchy-9980-rancheria-creek-bridge.webp": {
-   "park": "hetchhetchy",
-   "world": "5f03ada83c85d367",
-   "ok": false,
-   "frac": 0.055,
-   "seen": "3/3",
-   "why": "too small (5 % of the frame)"
-  },
-  "jaizkibel-26020-puente-de-la-zurriola.webp": {
-   "park": "jaizkibel",
-   "world": "7c62554d8b00853a",
-   "ok": false,
-   "frac": 0.029,
-   "seen": "3/3",
-   "why": "too small (3 % of the frame)"
-  },
-  "kyoto-10460-kamo-ohashi.webp": {
-   "park": "kyoto",
-   "world": "bd7f539e14e61b78",
-   "ok": false,
-   "frac": 0.032,
-   "seen": "3/3",
-   "why": "too small (3 % of the frame)"
+   "why": "too small (9 % of the frame)"
   },
   "osnabrueck-2220-eversburg-landwehr-bank-and-ditch.webp": {
    "park": "osnabrueck",
@@ -1574,61 +1368,6 @@
    "ok": true,
    "frac": 0.175,
    "seen": "3/3"
-  },
-  "picodeaguila-10440-puente-de-la-quebrada.webp": {
-   "park": "picodeaguila",
-   "world": "525931984ee805c6",
-   "ok": true,
-   "frac": 0.265,
-   "seen": "3/3"
-  },
-  "picodeaguila-5540-puente-rio-pance.webp": {
-   "park": "picodeaguila",
-   "world": "525931984ee805c6",
-   "ok": false,
-   "frac": 0.066,
-   "seen": "3/3",
-   "why": "too small (7 % of the frame)"
-  },
-  "sydney-6380-sydney-harbour-bridge.webp": {
-   "park": "sydney",
-   "world": "50d621be140b3391",
-   "ok": false,
-   "frac": 0.025,
-   "seen": "0/3",
-   "why": "too small (2 % of the frame)"
-  },
-  "sydney-7400-bradfield-highway.webp": {
-   "park": "sydney",
-   "world": "50d621be140b3391",
-   "ok": false,
-   "frac": 0.147,
-   "seen": "2/3",
-   "why": "too small (15 % of the frame)"
-  },
-  "sydney-8140-bradfield-highway.webp": {
-   "park": "sydney",
-   "world": "50d621be140b3391",
-   "ok": false,
-   "frac": 0.101,
-   "seen": "3/3",
-   "why": "too small (10 % of the frame)"
-  },
-  "sydney-8440-sydney-harbour-bridge.webp": {
-   "park": "sydney",
-   "world": "50d621be140b3391",
-   "ok": false,
-   "frac": 0.216,
-   "seen": "1/3",
-   "why": "too small (22 % of the frame)"
-  },
-  "ushuaia-17330-rio-ovando.webp": {
-   "park": "ushuaia",
-   "world": "ab275229af5ac14e",
-   "ok": false,
-   "frac": 0.036,
-   "seen": "3/3",
-   "why": "too small (4 % of the frame)"
   }
  }
 }

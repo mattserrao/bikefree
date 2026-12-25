@@ -189,7 +189,7 @@ function sceneSegments(id, cfg, ctx, log) {
   for (const spec of cfg.climbs || []) {
     const { a, b } = S.refineClimb(route, spec.fromM, Math.min(spec.toM, outM - S.STEP), spec.slackM ?? 400);
     const P = S.routeProfile(route, a, b);
-    const sg = P.length > 2 && S.makeSegment(id, { kind: 'climb', name: spec.name, sub: spec.sub }, P, { route: { fromM: a, toM: b } });
+    const sg = P.length > 2 && S.makeSegment(id, { kind: 'climb', name: spec.name, sub: spec.sub }, P, { route: { fromM: a, toM: b }, ...(spec.arch === false ? { arch: false } : {}) });
     const why = !sg ? 'empty' : S.verdict(sg, spec);
     if (why) { log(`  - drop climb  ${spec.name}: ${why}`); continue; }
     out.push(sg);
