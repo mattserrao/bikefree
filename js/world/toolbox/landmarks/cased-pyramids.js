@@ -36,7 +36,7 @@ const SHOW = /* glsl */`
   if (uShow > .002 && mod(vQ.w, 5.) > .5) {
     float T = uTime / 8.5, y = pyHigh * .85 + .05 * sin(along * .03 + uTime * .3), q = T - y, a = floor(q), f = smoothstep(.86, 1., fract(q)); vec3 A = uC[int(mod(a, 5.))], B = uC[int(mod(a + 1., 5.))], c = mix(A, B, f);
     float edge = exp(-pow((fract(q) - .93) / .035, 2.)), lines = pow(.5 + .5 * cos(vP.y * 6.2832 / 12.9), 24.), pulse = .5 + .5 * sin(along * .05 - uTime * 1.4 + row * .4);
-    float flood = .34 + .66 * exp(-max(0., vP.y) / (vQ.y * .42)); vec3 L = c * flood * (.62 + .22 * big) + mix(c, vec3(1., .92, .75), .5) * edge * .8 + c * lines * pulse * .55; L += vec3(1., .70, .34) * .30 * exp(-max(0., vP.y) / 16.);
+    float flood = .34 + .66 * exp(-max(0., vP.y) / (vQ.y * .42)); float wash = smoothstep(.30, .85, fract(q)) * .62 + .16; vec3 L = mix(vec3(1., .80, .54) * .62, c, wash) * flood * (.62 + .22 * big) + mix(c, vec3(1., .92, .75), .5) * edge * .8 + c * lines * pulse * .55; L += vec3(1., .70, .34) * .30 * exp(-max(0., vP.y) / 16.);
     if (mod(vQ.w, 5.) > 1.5 && side == 1.) {      // the rider of light, on the face that looks south
       vec2 p = vec2(along, vP.y - vQ.y * .20) / (vQ.y * .150); float w = .035 + fwidth(p.x) * .6, d = 9., spin = uTime * 2.6; vec2 r = p - vec2(-1.05, 0.), g = p - vec2(1.05, 0.);
       d = min(d, min(abs(length(r) - .72), abs(length(g) - .72))); for (int i = 0; i < 4; i++) { float s_ = spin + float(i) * .7854; vec2 n2 = vec2(-sin(s_), cos(s_)); d = min(d, max(abs(dot(r, n2)) + .02, length(r) - .70)); d = min(d, max(abs(dot(g, n2)) + .02, length(g) - .70)); }
@@ -65,7 +65,7 @@ export class CasedPyramids {
     const m = new THREE.ShaderMaterial({ uniforms: this.U, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, vertexShader: `attribute vec3 aK, aD, aO, aCol; uniform float uTime; varying vec3 vC; varying float vH, vF;
       void main() { float l = aD.x + .07 * sin(uTime * .23 + aD.z), z = aD.y + .22 * sin(uTime * .17 + aD.z * 2.); vec3 p = position, n = vec3(aK.y, 0., aK.z); float c = cos(l), s = sin(l), ca = cos(z), sa = sin(z); p = vec3(p.x, p.y * c - p.z * s, p.y * s + p.z * c); n = vec3(n.x, -n.z * s, n.z * c); p = vec3(p.x * ca + p.z * sa, p.y, -p.x * sa + p.z * ca); n = vec3(n.x * ca + n.z * sa, n.y, -n.x * sa + n.z * ca);
         vec4 w = modelMatrix * vec4(p + aO, 1.); vF = abs(dot(normalize(n), normalize(cameraPosition - w.xyz))); vH = aK.x; vC = aCol; gl_Position = projectionMatrix * viewMatrix * w; }`,
-      fragmentShader: 'uniform float uShow; varying vec3 vC; varying float vH, vF; void main() { float a = pow(vF, 2.2) * pow(1. - vH, 1.5) * .30 * uShow; gl_FragColor = vec4(vC * a, a); }' });
+      fragmentShader: 'uniform float uShow; varying vec3 vC; varying float vH, vF; void main() { float a = pow(clamp(vF, 0., 1.), 2.2) * pow(clamp(1. - vH, 0., 1.), 1.5) * .48 * uShow; gl_FragColor = vec4(vC * a, a); }' });
     m.forceSinglePass = true; const mesh = this.beams = new THREE.Mesh(g, m); mesh.name = 'Light beams'; mesh.frustumCulled = false; mesh.userData.bake = false; mesh.visible = false; mesh.renderOrder = 6; this.group.add(mesh);
   }
   tick(dt, camera) { this.U.uTime.value += Math.min(.1, dt || 0); const c = camera?.position, s = c && this.where ? this.where(c) : null; if (s != null) this.U.uShow.value = lightAt(this.cfg.show, s); if (this.beams) this.beams.visible = this.U.uShow.value > .01; }

@@ -104,6 +104,7 @@ def land(x0, x1, y0, y1, cell):
     O = np.where(can | water, H, Z + side)
     for a, b, l, w_ in CANALS:      # the fields' canals, cut on one side of the road
         k = np.clip((M / 2).round().astype(int), 0, len(L) - 1); u = np.gradient(L, axis=0)[k]; lat = (X - L[k, 0]) * u[..., 1] - (Y - L[k, 1]) * u[..., 0]; lat = lat / (np.hypot(u[..., 0], u[..., 1]) + 1e-9); O = np.where((M > a) & (M < b) & (np.abs(lat - l) < w_ / 2 + 2.6), np.minimum(O, Z - 2.6), O)
+    om = VIEW + 1180; c = off(om, -36); k = (1 - ss(19, 46, np.hypot(X - c[0], Y - c[1]))) * ss(7, 13, D); O = O * (1 - k) + k * (height(om) + UP - .5)      # the oasis' own hollow
     return xs, ys, O - UP
 
 

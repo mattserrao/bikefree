@@ -1,6 +1,7 @@
 """[cairo, 25 Dec 2026] Old Cairo's models: lane houses with wooden lattice windows, arcades of shops, the twin-towered gate, domes and minarets over the roofs, the Citadel, stalls, lanterns and shades."""
 from .models import *
 from . import statues
+from .wares import far_wares, wares
 K = 'town'; CLOTH = [['#c8452f', '#f0e2c4'], ['#2f6f8a', '#f0e2c4'], ['#d9942c', '#f0e2c4'], ['#4a7a4a', '#f0e2c4'], ['#8a3a4a', '#e8d4a8']]
 WORDS = ['قهوة', 'بهارات', 'فوانيس', 'خبز', 'عصير', 'نحاس', 'سجاد', 'شاي', 'كتب', 'فواكه', 'حلويات', 'عطور']      # coffee, spices, lanterns, bread, juice, copper, carpets, tea, books, fruit, sweets, perfumes
 BOARDS = ['#2f5a4a', '#7a2a2a', '#1f4a6a', '#6a4a1a', '#3a3a5a', '#2a5a5a']
@@ -25,13 +26,10 @@ def window(m, x, y0, y1, w, far, kind='r', lit=.6, z=0, frame=LIME, shut=None):
 def shop(m, x, w, h, far, i, lit=.9):
     """an open shop under the house: shelves of wares in lamplight, a cloth over it, its board"""
     R = m.R; c = CLOTH[i % 5]; m.F(x - w / 2, x + w / 2, 0, h, -.01, '#8a5a34', .42 * lit); m.box(x - w / 2 - .12, 0, -.08, .24, h + .1, .3, WOOD2); m.box(x + w / 2 + .12, 0, -.08, .24, h + .1, .3, WOOD2); m.box(x, h, -.08, w + .5, .22, .32, WOOD2)
-    if far: [m.F(x - w * .4, x + w * .4, y, y + .3, -.03, k, .5) for y, k in ((.9, '#d98a3a'), (1.6, '#b8583a'), (2.2, '#e0b050'))]
+    if far: [m.F(x - w * .4, x + w * .4, y, y + .3, -.03, k, .5) for y, k in far_wares(i % 12)]
     else:
-        W = [['#d98a3a', '#e0b050', '#b8482a', '#c9a23a'], ['#c8743a', '#e6c27a', '#8a4a2a', '#d9b46a'], ['#3a8a9a', '#e08a3a', '#c83a4a', '#e8c04a'], ['#d9a441', '#b97a2e', '#e8c878', '#a8642a']][i % 4]
-        for y in (.75, 1.35, 1.95, 2.5):
-            if y > h - .3: break
-            m.box(x, y - .06, -.16, w - .1, .05, .30, WOOD); n = int(w / .34); [m.lathe(x - w / 2 + (j + .7) * (w - .2) / n, y, -.18, [(.05, 0), (.13, .06), (.12, .22), (.05, .32)], 6, W[(j * 7 + int(y * 10)) % 4], .30) for j in range(n)]
-        lantern(m, x - w * .28, h - .1, -.55, .9, far, i=i); lantern(m, x + w * .28, h - .3, -.6, 1.05, far, i=i + 2)
+        wares(m, i % 12, x, w, h, i)
+        if i % 12 != 2: lantern(m, x - w * .28, h - .1, -.55, .9, far, i=i); lantern(m, x + w * .28, h - .3, -.6, 1.05, far, i=i + 2)
     awning(m, x, h + .30, -.12, w + .7, 1.35, .62, c, far); board(m, WORDS[i % 12], x, h + .78, -.14, min(w, 3.0), .74, far, BOARDS[i % 6])
 def top(m, W, D, H, far, i):
     """the roof and what lives on it: a stepped parapet, a pigeon loft, a tank, washing, a dish"""

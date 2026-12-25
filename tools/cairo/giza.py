@@ -3,7 +3,7 @@ import math
 import numpy as np
 from . import plan as P
 from .place import R, beside, ground, put
-from .plan import at, height, off
+from .plan import at, find, height, off
 
 
 def apply(S, api):
@@ -42,6 +42,12 @@ def apply(S, api):
         for yy in np.arange(-470, -40, 34): [put('ds_torch', (cx + sd * 9, yy), (0, -1), y=h, scale=1.5) for sd in (-1, 1)]
     for i, (px, py) in enumerate(((-120, -430), (-190, -380), (120, -440), (200, -390), (-240, -440), (270, -450), (-90, -250), (100, -230), (240, -250), (-220, -240))): put('ds_tent' if i % 3 else 'ca_lamp', (px, py), (R.uniform(-.4, .4), -1), y=h, scale=1.5); put('ds_fire', (px + 7, py - 11), (0, -1), y=h, scale=1.3)
     for i, xx in enumerate(range(-150, 160, 30)): abs(xx) > 20 and put('av_ram', (xx, -150), (0, -1), y=h, scale=1.6)
+    # ---- lit windows in the dark: a village on both sides of the avenue, fires out on the sand
+    for i in range(130):
+        q = P.TEMPLE1 + 90 + (P.END - P.TEMPLE1 - 60) * R.random(); d = (1 if i % 2 else -1) * (62 + 190 * R.random() ** 1.4); p = off(q, d); f = at(q) - p
+        if np.hypot(*(p - at(find(*p)))) < 55 or np.hypot(p[0] - P.SPHINX[0], (p[1] - P.SPHINX[1]) * .7) < 62 or p[1] > -500: continue
+        if i % 5 == 0: put('ds_fire', p, (0, -1), scale=1.6); put('ds_tent', p + np.array((8., 5.)), (0, -1))
+        else: put(f'vl_house{i % 4}', p, (f[0] + 30 * R.uniform(-1, 1), f[1] + 30 * R.uniform(-1, 1)), scale=1.1)
     # ---- the last square: lamps, palms, a fair of stalls behind the crowd
     for i, q in enumerate(np.arange(P.SPHINXM - 60, P.END + 30, 17)): [beside('ca_lamp', q, sd * 12.6, 'road') for sd in (-1, 1)]
     for i, q in enumerate(np.arange(P.SPHINXM + 40, P.END + 20, 12.5)): [beside(['st_lamps', 'st_tea', 'st_spice', 'st_fruit', 'st_cloth', 'st_tea', 'st_copper', 'st_bread'][(i + 3 * (sd > 0)) % 8], q, sd * 16.5, 'road') for sd in (-1, 1) if sd < 0 or q > P.SPHINXM + 120]

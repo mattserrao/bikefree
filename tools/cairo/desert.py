@@ -12,6 +12,8 @@ def apply(S, api):
     for q in np.arange(P.EDGE + 40, P.MOUTH - 40, 7.5):
         for sd in (-1, 1):
             if R.random() < .5 + .3 * math.sin(q / 170): d = 5.6 + 9 * R.random() ** 2; beside(f'ds_tuft{R.randrange(2)}', q + R.uniform(-3, 3), sd * d, 'road', y='land', scale=R.uniform(.7, 1.5))
+    for i, q in enumerate(np.arange(P.EDGE + 120, P.MOUTH - 60, 83)):      # small things close to the wheel: way marks, jars, worn walls
+        sd = 1 if i % 2 else -1; k = ('ds_cairn', 'ds_jars', 'ds_cairn', 'ds_ruin', 'ds_cairn', 'tm_drum')[i % 6]; d = {'ds_ruin': 13, 'tm_drum': 10}.get(k, 6.6); beside(k, q, sd * d, 'road', y='land', turn=R.uniform(-35, 35), scale=R.uniform(.85, 1.2))
     def spotland(k, q, d, f='road', **o): beside(k, q, d, f, y='land', **o)
     # the last palms and the first camp
     e = P.EDGE; spotland('ds_tent', e + 250, -17); spotland('ds_fire', e + 262, -12); spotland('ds_crate', e + 240, -11); spot(e + 285, -15, 'dromedarySaddle', 5, 5); people(e + 258, -11.5, 6, 'sit', 7)
@@ -20,7 +22,7 @@ def apply(S, api):
     lost('ds_feet', e + 640, 30, turn=-25); lost('ds_whale', e + 1010, -15, turn=12); people(e + 1016, -9.5, 4, 'talk', 9)
     for i in range(7): lost('tm_stub0' if i % 3 else 'tm_col1', e + 1330 + 13 * i, 21 + .3 * i, dy=-(3.4, 1.8, 9.5, 2.6, 1.2, 3.8, 10.5)[i], turn=9 * i)
     lost('tm_obelisk', P.VIEW + 250, -26, dy=-7, turn=30); [lost('tm_drum', P.VIEW + 235 + 17 * i, -17 - 4 * i, dy=-.4, turn=50 * i) for i in range(3)]
-    o = P.VIEW + 1180; lost('ds_pool', o, -34); [lost('gr_papyrus', o + dx, -34 + dz, turn=40 * j) for j, (dx, dz) in enumerate(((-12, 5), (-9, 8), (10, 7), (13, 2), (2, 9.5), (-14, -4), (8, -8)))]; lost('ds_tent', o + 34, -24, turn=20); lost('ds_fire', o + 30, -16); people(o + 26, -15, 5, 'sit', 6); spot(o - 6, -21, 'dromedary', 5, 7); S['treeRows'].append({'fromM': m(o - 46), 'toM': m(o + 46), 'everyM': 7, 'lateralM': 46, 'latToM': 66, 'species': ['dattier0', 'dattier1'], 'gap': .1, 'sides': 'left'}); S['treeRows'].append({'fromM': m(o - 34), 'toM': m(o + 30), 'everyM': 13, 'lateralM': 20, 'species': ['dattier0', 'dattier1'], 'gap': .1, 'sides': 'left'})
+    o = P.VIEW + 1180; lost('ds_pool', o, -36, dy=.1); [lost('gr_papyrus', o + dx, -36 + dz, turn=40 * j) for j, (dx, dz) in enumerate(((-12, 5), (-9, 8), (10, 7), (13, 2), (2, 9.5), (-14, -4), (8, -8)))]; lost('ds_tent', o + 34, -24, turn=20); lost('ds_fire', o + 30, -16); people(o + 26, -15, 5, 'sit', 6); spot(o - 6, -21, 'dromedary', 5, 7); S['treeRows'].append({'fromM': m(o - 46), 'toM': m(o + 46), 'everyM': 7, 'lateralM': 46, 'latToM': 66, 'species': ['dattier0', 'dattier1'], 'gap': .1, 'sides': 'left'}); S['treeRows'].append({'fromM': m(o - 34), 'toM': m(o + 30), 'everyM': 13, 'lateralM': 20, 'species': ['dattier0', 'dattier1'], 'gap': .1, 'sides': 'left'})
     lost('ds_boat', P.VIEW + 1880, -21, turn=14, dy=-.3); people(P.VIEW + 1886, -11, 5, 'mixed', 10); spot(e + 820, 34, 'gazelle', 9, 16); spot(P.VIEW - 90, 36, 'gazelle', 8, 14); spot(P.STEPM + 520, 40, 'ostrich', 7, 14)
     # the fallen king, half in the sand, where the road first looks at the pyramids
     k = P.VIEW - 330; spotland('ds_king', k, -15, turn=20); spotland('ds_dig', k + 34, -15); people(k + 30, -10.5, 4, 'talk', 9)
@@ -33,7 +35,7 @@ def apply(S, api):
     [put('ds_torch', (wx + 6, y - 20 + d), (1, 0), y=ground((wx + 6, y - 20 + d)), scale=1.4) for d in (-9, 9)]
     q0 = find(wx, y - 20, P.VIEW); people(q0 - 20, 8, 7, 'cheer', 14); spotland('ds_tent', q0 + 60, 18); spotland('ds_fire', q0 + 74, 12)
     # ---- the two companies that keep pace with the rider
-    S['stampede'] = [{'fromM': m(P.VIEW + 560), 'toM': m(P.VIEW + 1700), 'side': 'right', 'kind': ['horsemanWhite', 'horsemanBay', 'horsemanBlack', 'horsemanChestnut'], 'count': 22, 'lat': 8.5, 'wideM': 12, 'longM': 42, 'leadM': 20, 'awayM': 150, 'dust': '#d9b48a', 'scale': 1.12, 'stays': True},
+    S['stampede'] = [{'fromM': m(P.VIEW + 560), 'toM': m(P.VIEW + 1700), 'side': 'right', 'kind': ['horsemanBay', 'horsemanChestnut', 'horsemanBlack', 'horsemanWhite'], 'count': 22, 'lat': 8.5, 'wideM': 12, 'longM': 42, 'leadM': 20, 'awayM': 150, 'dust': '#d9b48a', 'scale': 1.12, 'stays': True},
                      {'fromM': m(P.STEPM + 330), 'toM': m(P.MOUTH - 760), 'side': 'left', 'kind': ['camelRider', 'camelLoad', 'camelRiderRed', 'camelLoad', 'camelShades', 'camelRider', 'camelLoad', 'camelRiderRed'], 'count': 16, 'lat': 8.0, 'wideM': 4, 'longM': 66, 'fileM': 4.6, 'leadM': 8, 'awayM': 120, 'dust': '#d9b48a', 'scale': 1.15, 'stays': True, 'gait': .30}]
     # a camp under the balloons, one more fire toward the canyon
     c = P.MOUTH - 560; spotland('ds_tent', c, 17); spotland('ds_tent', c + 14, 24, turn=-20); spotland('ds_fire', c + 6, 11.5); spotland('ds_crate', c - 10, 10); spot(c + 40, 16, 'dromedarySaddle', 6, 7); people(c + 6, 10.4, 9, 'sit', 9); people(c + 30, 7.5, 6, 'cheer', 12)

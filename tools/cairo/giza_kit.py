@@ -23,12 +23,17 @@ def glyphs(m, x0, x1, y0, y1, z, seed, far, col=None, k=1.0):
             elif t == 7: B(0, -.2, .5, .12); B(0, .12, .12, .6)
             else: B(0, .05, .5, .5)
             x += s * 1.05
-def wheelman(m, x, y, z, k, col):
+def wheelman(m, x, y, z, k, col, mono=False):
     """the find in the wall: a rider in the old style, from the side, on two spoked wheels"""
     ring = lambda cx, cy, r, w: [m.quad((x + (cx + (r - w) * math.cos(a)) * k, y + (cy + (r - w) * math.sin(a)) * k, z), (x + (cx + r * math.cos(a)) * k, y + (cy + r * math.sin(a)) * k, z), (x + (cx + r * math.cos(b)) * k, y + (cy + r * math.sin(b)) * k, z), (x + (cx + (r - w) * math.cos(b)) * k, y + (cy + (r - w) * math.sin(b)) * k, z), col, .12, both=True) for a, b in zip(np.linspace(0, 6.2832, 19), np.linspace(0, 6.2832, 19)[1:])]
-    def bar(a, b, w, c=col): a, b = np.array(a), np.array(b); d = (b - a) / np.hypot(*(b - a)); n = np.array((-d[1], d[0])) * w / 2; m.quad(*[(x + p[0] * k, y + p[1] * k, z - .004) for p in (a - n, a + n, b + n, b - n)], c, .12, both=True)
+    def bar(a, b, w, c=col): c = col if mono else c; a, b = np.array(a), np.array(b); d = (b - a) / np.hypot(*(b - a)); n = np.array((-d[1], d[0])) * w / 2; m.quad(*[(x + p[0] * k, y + p[1] * k, z - .004) for p in (a - n, a + n, b + n, b - n)], c, .12, both=True)
     [ring(cx, .5, .5, .06) for cx in (-.8, .8)]; [bar((-.8, .5), p, .05) for p in ((-.25, 1.1), (0, .5))]; bar((0, .5), (-.3, 1.2), .05); bar((-.25, 1.1), (.55, 1.1), .05); bar((0, .5), (.55, 1.1), .05); bar((.8, .5), (.5, 1.3), .05); bar((.5, 1.3), (.75, 1.35), .05)
     s = '#9a4a32'; bar((-.3, 1.28), (.15, 1.95), .30, '#e8dcc0'); bar((.1, 1.85), (.62, 1.42), .10, s); bar((-.25, 1.3), (.25, 1.0), .17, s); bar((.25, 1.0), (.05, .42), .12, s); bar((.18, 2.05), (.32, 2.32), .24, s); bar((.02, 2.22), (.30, 2.46), .22, '#3a6a8a'); bar((.05, 2.2), (-.12, 1.9), .16, '#3a6a8a')
+SIGNS = [[(.30 * math.cos(q), .30 * math.sin(q)) for q in np.linspace(0, 6.2832, 10)[:-1]], [(-.40, .02), (-.12, .30), (.04, .10), (.42, -.16), (.05, -.22), (.03, -.46), (-.05, -.46), (-.06, -.18), (-.2, .05)], [(-.46, .06), (-.30, -.20), (.30, -.20), (.46, .06), (.06, -.04), (.05, .40), (-.05, .40), (-.05, -.04)], [(-.42, 0), (0, .22), (.42, 0), (0, -.20)], [(-.07, -.48), (.07, -.48), (.08, .10), (.26, .30), (.06, .48), (-.08, .44)], [(-.45, -.08), (-.30, .12), (-.15, -.04), (0, .12), (.15, -.04), (.30, .12), (.45, -.08), (.45, -.20), (.30, 0), (.15, -.16), (0, 0), (-.15, -.16), (-.30, 0), (-.45, -.20)], [(-.34, -.42), (-.34, .30), (0, .46), (.34, .30), (.34, -.42), (.22, -.42), (.22, .22), (-.22, .22), (-.22, -.42)]]      # sun, bird, boat, eye, reed, water, shrine
+def sign(m, k, rr, a, y, s, c):
+    """a sign cut round a column of radius rr, its middle at angle a"""
+    import mapbox_earcut as ec
+    P = np.array(SIGNS[k]); T = ec.triangulate_float64(P, np.array([len(P)], np.uint32)).reshape(-1, 3); b = a - P[:, 0] * s / rr; V_ = np.c_[rr * np.cos(b), y + P[:, 1] * s, rr * np.sin(b)]; N = np.c_[np.cos(b), 0 * b, np.sin(b)]; q = np.einsum('ij,ij->i', np.cross(V_[T[:, 1]] - V_[T[:, 0]], V_[T[:, 2]] - V_[T[:, 0]]), N[T[:, 0]]); T = np.where(q[:, None] > 0, T, T[:, ::-1]); m.add(V_, N, rgb(c), T.ravel().tolist())
 def column(H, r, kind, broken=1.0, seed=0):
     """kind 0: closed papyrus bud, 1: open bell; broken: how much of it still stands"""
     def f(far):
@@ -42,7 +47,8 @@ def column(H, r, kind, broken=1.0, seed=0):
             R = np.random.default_rng(seed + 3)
             for y in np.arange(2.6, min(h - 1.2, H * .70), 1.25):
                 rr = np.interp(y, [1.9, H * .34, H * .74], [r * 1.02, r, r * .86]) + .015; m.lathe(0, y - .16, 0, [(rr, 0), (rr, .08)], s, tint(C, .66))
-                for i in range(11): a = i * .571 + y; c = OLD[int(R.integers(0, 4))] if R.random() < .45 else tint(C, .60); t = int(R.integers(0, 4)); q0, q1 = ((.10, .86), (.30, .62), (.10, .40), (.18, .80))[t]; w = (.07, .17, .20, .05)[t]; m.quad((rr * math.cos(a - w), y + q0, rr * math.sin(a - w)), (rr * math.cos(a - w), y + q1, rr * math.sin(a - w)), (rr * math.cos(a + w), y + q1, rr * math.sin(a + w)), (rr * math.cos(a + w), y + q0, rr * math.sin(a + w)), c, .01, both=True)
+                g = int(round((y - 2.6) / 1.25)); n = 9 if g % 3 else 18
+                for i in range(n): a = i * 6.2832 / n + g * .3; sign(m, int(R.integers(0, 7)) if g % 3 else 4, rr, a, y + .50, .82, (OLD[int(R.integers(0, 4))] if R.random() < .3 else tint(C, .58)) if g % 3 else ['#a8583a', '#4a6f7a', '#b98f42'][i % 3])      # (every third ring painted reeds)
         return m
     return f
 for n, a in (('tm_col0', (17, 1.55, 1)), ('tm_col1', (13.5, 1.25, 0)), ('tm_stub0', (13.5, 1.25, 0, .42, 5)), ('tm_stub1', (17, 1.55, 1, .66, 6))): thing(n, K, 4, 4, 1700)(column(*a))

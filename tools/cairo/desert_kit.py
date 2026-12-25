@@ -64,6 +64,39 @@ def pool(far):      # an oasis' water between green banks
     m = V(443); n = 14 if far else 30; A = np.linspace(0, 6.2832, n + 1); r = lambda a: 1 + .14 * math.sin(a * 2 + 1) + .08 * math.sin(a * 3); P = lambda a, k, y: (12 * k * r(a) * math.cos(a), y, 7.5 * k * r(a) * math.sin(a))
     for a, b in zip(A, A[1:]): m.poly([(0, 0)], 0, '#2f6a72') if 0 else m.add([(0, .1, 0), P(b, 1, .1), P(a, 1, .1)], [(0, 1, 0)] * 3, rgb('#2f6a72'), [0, 1, 2], 0, .95); m.quad(P(a, 1, .1), P(b, 1, .1), P(b, 1.12, .42), P(a, 1.12, .42), '#6a7a3a', both=True); m.quad(P(a, 1.12, .42), P(b, 1.12, .42), P(b, 1.5, -.5), P(a, 1.5, -.5), '#8a9444', both=True)
     return m
+@thing('ds_cairn', K, reach=520, foot=1)
+def cairn(far):      # a way mark: stones piled up, a pole, a rag of colour
+    m = V(446); R = m.R
+    for y, r, n in ((0, .75, 6), (.42, .52, 5), (.82, .32, 3), (1.12, .1, 1)): [m.ball(r * math.cos(a), y + .2, r * math.sin(a), R.uniform(.28, .38), tint('#b88a62', R.uniform(.82, 1.12)), 4 if far else 6, sy=.72) for a in np.linspace(0, 6.28, n + 1)[:-1] + y]
+    m.rod((0, 0, 0), (.1, 3.3, .1), .05, .035, 4, WOOD); m.quad((.1, 3.2, .1), (.1, 2.7, .1), (1.3, 2.62, .35), (1.25, 2.95, .3), '#c8452f', .04, both=True); return m
+@thing('ds_jars', K, reach=420, foot=1)
+def jars(far):      # great store jars, to their shoulders in sand
+    m = V(447); s = 7 if far else 14
+    for i, (x, z, k, a) in enumerate(((0, 0, 1.3, 0), (1.5, .3, 1.0, .1), (-1.3, .5, 1.1, -.15), (.5, -1.4, .9, .9))): m.lathe(x, -.5 * k, z, [(.3 * k, 0), (.72 * k, .55 * k), (.74 * k, .95 * k), (.42 * k, 1.45 * k), (.30 * k, 1.62 * k), (.40 * k, 1.78 * k), (.30 * k, 1.78 * k), (.24 * k, 1.5 * k)], s, ['#c0703f', '#b06238', '#cc8250', '#b86a3c'][i], axis=(math.sin(a), math.cos(a), 0))
+    return m
+@thing('ds_ruin', K, reach=700)
+def ruin(far):      # a corner of a mud-brick watch house, worn to steps by the wind
+    m = V(448); R = m.R
+    for i in range(9): h = max(.6, 3.9 - .42 * i + R.uniform(-.3, .3)); m.box(-3.2 + i * .82, -.6, 0, .83, h + .6, .7, tint('#b98a5a', R.uniform(.92, 1.06)))
+    for i in range(6): h = max(.5, 3.5 - .55 * i + R.uniform(-.2, .3)); m.box(-3.25, -.6, .75 + i * .8, .7, h + .6, .81, tint('#b08252', R.uniform(.92, 1.06)))
+    far or [m.box(-3.2 + i * .82, y, -.36, .76, .04, .03, '#8a6038') for i in range(6) for y in np.arange(.3, max(.6, 3.4 - .42 * i), .42)]; m.F(-1.35, -.75, .9, 1.9, -.365, '#4a3222'); return m
+@thing('cn_tomb', K, 18, 10, 1600, glow=[17, '#ffb060', 1.0, 4])
+def rocktomb(far):      # a hall cut into the canyon wall: columns, a doorway full of lamplight, a crown of steps
+    m = V(449); A, B, E = '#c26a48', '#d98a62', '#8e4532'; m.box(0, -2, 5.0, 19, 20, 8, tint(A, .92)); m.box(0, -2, .7, 17.4, 2.4, 2.4, B); m.box(0, 11.0, .6, 17.4, 1.2, 2.2, B); m.box(0, 12.2, .8, 16.4, .7, 1.8, tint(A, .85)); m.box(0, 12.9, .5, 17.8, .8, 2.4, B)
+    for q in (-1, 1): [m.box(q * (8.2 - 1.05 * j), 13.7, 1.0, 1.06, 4.6 - 1.05 * j, 1.8, tint(B, .97 + .02 * (j % 2))) for j in range(5)]
+    m.lathe(0, 13.6, 1.0, [(1.7, 0), (1.7, 1.9), (2.1, 2.1), (2.1, 2.5), (.2, 4.1), (.35, 4.4), (.02, 5.0)], 8 if far else 18, B); [m.lathe(x, .4, .5, [(1.0, 0), (1.0, .4), (.76, .7), (.66, 8.9), (.8, 9.1), (1.12, 10.1), (1.12, 10.6)], 8 if far else 18, B) for x in (-7.4, -3.9, 3.9, 7.4)]
+    m.F(-8.4, 8.4, .4, 11, .98, E, .12); m.box(0, .4, .75, 5.4, 8.4, .5, B); m.F(-1.75, 1.75, .4, 7.3, .48, '#a8553a', .3); m.F(-1.35, 1.35, .4, 6.6, .46, '#ffb45a', .9)
+    for q in (-1, 1): m.box(q * 5.65, 3.2, .8, 1.7, 4.4, .3, B); m.F(q * 5.65 - .55, q * 5.65 + .55, 3.7, 6.9, .63, '#ffa648', .55)
+    if not far: [m.box(0, 11.35 + .22 * k, -.52, 17.44, .06, .04, tint(A, .7)) for k in range(3)]; [m.box(x, 12.35, -.12, .5, .45, .05, tint(B, 1.1)) for x in np.arange(-7.6, 7.7, 1.1)]
+    [m.box(0, -.6 + .3 * j, -1.6 - .55 * (2 - j), 7.0 - .7 * j, .3, 2.0, tint(B, .94)) for j in range(3)]; return m
+@thing('cn_glyph', K, reach=400)
+def oldrider(far):      # a smooth red rock with very old drawings: goats, and somebody on two wheels
+    from .giza_kit import wheelman
+    m = V(450); A = '#a8553a'; T = [(-5.4, -1), (-5.0, 3.2), (-3.2, 5.0), (.6, 5.6), (4.0, 4.7), (5.6, 2.2), (5.2, -1)]; m.poly(T, 0, A); [m.quad((*a, 0), (a[0] * .8, a[1] * .9, 3.4), (b[0] * .8, b[1] * .9, 3.4), (*b, 0), tint(A, .9), both=True) for a, b in zip(T, T[1:])]
+    if far: m.F(-2.4, 2.4, 1, 3, -.03, '#e0b088'); return m
+    wheelman(m, 1.5, 1.0, -.04, 1.15, '#f0c8a0', True)
+    for x, y, k in ((-3.6, 2.5, .9), (-2.2, 1.2, 1.0), (-3.9, .7, .7), (-1.4, 3.6, .8)): [m.rod((x + a * k, y + b * k, -.05), (x + c * k, y + d * k, -.05), .045, .04, 4, '#eec39a') for a, b, c, d in ((-.5, .4, .5, .4), (-.4, .4, -.45, 0), (-.25, .4, -.2, 0), (.3, .4, .25, 0), (.45, .4, .5, 0), (.5, .4, .75, .7), (.75, .7, .5, 1.05), (.5, 1.05, .2, 1.0))]
+    return m
 @thing('sq_wall', K, 12, 2.5, 2600)
 def niche(far):      # twelve metres of the Step Pyramid's enclosure: pale stone, deep niches
     m = V(410); C = '#e4cda2'; m.box(0, -2, 1.4, 12.02, 10.4, 1.6, tint(C, .86)); [m.box(-6 + (i + .5) * 12 / 6, -2, .45, 1.15, 10.2, .9, C) for i in range(6)]; m.box(0, 8.2, .9, 12.02, .5, 2.6, C); far or [m.box(-6 + (i + .5) * 12 / 6, y, .44, 1.17, .07, .92, tint(C, .72)) for i in range(6) for y in np.arange(.8, 8, 1.2)]; return m
