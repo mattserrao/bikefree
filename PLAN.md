@@ -4149,6 +4149,12 @@ One damp road surface with about 200 junctions, PPG Place as mirrored glass, the
 - [x] Shared engine: distance to the road line for trees and poles, heights kept for things at sea, homes by their front door, rock, wet roads, own weather on five routes, Uyuni's gold and mirror
 - [ ] Still open: famous sights, repeated faults, the weakest routes (Project doc route-audit-fixes-2026-12-23)
 
+## v1.116.0 — Meteora: the Pittsburgh treatment (branch `treat-meteora-test`, PR #364, 25 Dec)
+
+- Accepted by the owner on 25 Dec 2026. From a dark Kalambaka through Kastraki as the first sun reaches one monastery after another; a gate of rock at km 2.9, a rope net going up a cliff, balloons over a sea of mist, oaks and planes in autumn, cotton and vines on the plain, and a finish in an open market square with a monastery on its tower above. Lap two of a race stays in gold morning. Line, distance, climbs and race rules as before.
+- Built in `tools/meteora/`; the pillars are smooth weathered rock of their own (`models/meteora/rock.json`), and the old 8 MB kit is no longer loaded. New parts, off unless asked: `js/engine/weathered-rock.js` (models named `…_vrachos…`), `hoists` (`effects/rope-hoist.js`), `summitLight.once`, `oldTown.litBy: 'lamps'`, `mountainRoad.guardwalls[].footFlush`.
+- Review 21/30 before its fixes, own score 26 after them. Heaviest place measured on High: 243 draws (was 392), 2.44 M triangles, shadows included. Left: km 7.8–9 is quiet; the road's edge is rough at km 4.6; no side road leads anywhere; phones show daylight and no mist; frame rate, motion, a full second lap, Reverse and a real phone not checked.
+
 ## v1.115.0 — Hardknott: the Pittsburgh treatment (branch `treat-hardknott-test`, PR #360, 25 Dec)
 - The owner chose: two real stacks of hairpins and a longer ride (24.2 km, the same climbing), the fort and the Scafells nearer, a green June day, a fell gather.
 - The land, the line, the becks, walls, villages, woods and life are built by `tools/hardknott/`; the British parts for Bealach na Bà and Buttertubs are in `tools/britain/`, `models/britain/`, `js/engine/british-trees.js` and `js/engine/fell-plants.js`.
