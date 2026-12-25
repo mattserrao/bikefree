@@ -153,7 +153,16 @@ def pier(far):      # 72 m of white pier, its water at y 0, running away from th
     return m
 
 
-def shop(w, floors, col, trim, awn, name, seed, d=13., roof='cornice', boards=False):
+def sidewrite(m, t, x, y, z, h, col, sd, most):      # letters on an end wall: it looks along ±x
+    q = M(1); write(q, t, 0, 0, 0, h, col, most=most); V = np.array(q.V); k = len(m.V); m.V += [np.array([x + sd * .03, y + v[1], z + sd * v[0]]) for v in V]; m.N += [np.array([sd, 0, 0])] * len(V); m.C += q.C; m.K += q.K; m.I += [k + i for i in q.I]
+def mural(m, w, H, d, seed, far):      # both ends painted long ago: a racing sloop on the lake under the name of the place, a border
+    navy, pale = '#24405e', '#efe6cf'
+    for sd in (-1, 1):
+        x = sd * (w / 2 + .02); f = lambda z0, z1, y0, y1, c, o=0: m.quad((x + sd * o, y0, z0), (x + sd * o, y0, z1), (x + sd * o, y1, z1), (x + sd * o, y1, z0), c, both=True); y0, y1 = 3.0, min(H - .5, 9.4); z0, z1 = -5.6, 3.2
+        f(z0 - .25, z1 + .25, y0 - .25, y1 + .25, pale); f(z0, z1, y0, y1, '#7fb0cc', .01); f(z0, z1, y0, y0 + (y1 - y0) * .34, '#2f6f94', .015); f(z0, z1, y0 + (y1 - y0) * .34, y0 + (y1 - y0) * .40, '#5a8a4a', .018); zc = -1.2; yb = y0 + (y1 - y0) * .2; T = lambda P, c: m.add([(x + sd * .03, b, a) for a, b in P], [(sd, 0, 0)] * 3, rgb(c), [0, 1, 2, 0, 2, 1])
+        T([(zc - .1, yb + .3), (zc - .1, y1 - .5), (zc + 1.9, yb + .3)], '#fbf8ee'); T([(zc - .3, yb + .3), (zc - .25, y1 - 1.0), (zc - 1.7, yb + .3)], '#d8443a'); m.quad(*[(x + sd * .03, b, a) for a, b in ((zc - 1.7, yb + .2), (zc + 1.9, yb + .2), (zc + 1.4, yb - .3), (zc - 1.2, yb - .3))], '#f4efe0', both=True)
+        far or sidewrite(m, 'SKANEATELES', x, y0 + .22, (z0 + z1) / 2, .62, pale, sd, 7.4)
+def shop(w, floors, col, trim, awn, name, seed, d=13., roof='cornice', boards=False, end=False):
     def f(far):      # a shop of the brick row, finished on all four sides: a glazed front under an awning, tall windows above, a bracketed cornice
         m = M(seed); H1, H2 = 3.9, 3.35; H = H1 + H2 * (floors - 1); z = -d / 2; dk = tint(col, .80)
         (clap if boards else lambda m, x, y, z_, ww, h, dd, c, fr: m.box(x, y, z_, ww, h, dd, c))(m, 0, -1.6, 0, w, H + 1.6, d, col, far)
@@ -167,7 +176,7 @@ def shop(w, floors, col, trim, awn, name, seed, d=13., roof='cornice', boards=Fa
             if door: face(m, x - .62, x + .62, .05, 2.75, z - .36, tint(trim, .7)); face(m, x - .45, x + .45, .85, 2.55, z - .38, '#33424c', gloss=.6)
             for s in ((-1, 1) if door else (0,)):
                 a, b = (x - gw / 2 + .15, x + gw / 2 - .15) if not s else (x + s * (gw / 2 + .52) / 2 - (gw / 2 - .8) / 2, x + s * (gw / 2 + .52) / 2 + (gw / 2 - .8) / 2)
-                if b - a > .2: face(m, a, b, .65, 2.85, z - .33, '#3c4a50', glow=.10, gloss=.6); not far and [m.box(a + (b - a) * (i + .5) / 4, .68, z - .345, .24, .3 + .35 * R01(seed + i + k * 4), .03, FLOW[(seed + i + k) % 6]) for i in range(4 if b - a > 1 else 0)]
+                if b - a > .2: face(m, a, b, .65, 2.85, z - .33, '#7a5f3e', glow=.16, gloss=.35); face(m, a, b, 1.95, 2.85, z - .332, '#53626a', glow=.05, gloss=.6); not far and [face(m, u - .03, u + .03, .65, 2.85, z - .36, trim) for u in np.linspace(a, b, max(2, round((b - a) / .9)) + 1)]; not far and [m.box(a + (b - a) * (i + .5) / 6, y, z - .335, (b - a) / 9, .16 + .30 * R01(seed + i + k * 4 + y), .02, (*FLOW, '#e8dcc0', '#c88a4a')[(seed + i * 3 + k + int(y * 3)) % 8], glow=.12) for y in (.68, 1.32) for i in range(6 if b - a > 1 else 0)]
         m.box(0, H1 - .62, z - .2, w - .1, .72, .42, tint(trim, .92)); write(m, name, 0, H1 - .45, z - .42, .40, '#f4ead0', most=w - 1.2)
         if awn:
             N = 10 if not far else 4; y0, y1 = 2.62, 3.25
@@ -178,9 +187,11 @@ def shop(w, floors, col, trim, awn, name, seed, d=13., roof='cornice', boards=Fa
             y = H1 + H2 * (fl - 1) + .7
             for sd in (-1, 1):
                 for x in xs: window(m, x, y, sd * d / 2, 1.05, 2.0, far, sd); m.box(x, y + 2.18, sd * (d / 2 + .06), 1.5, .24, .22, trim); m.box(x, y - .3, sd * (d / 2 + .06), 1.4, .13, .2, trim)
-                sidewin(m, sd * w / 2, y, (-d / 4, d / 4), 1.0, 1.9, far, sd)
+                end or sidewin(m, sd * w / 2, y, (-d / 4, d / 4), 1.0, 1.9, far, sd)
+                end and sidewin(m, sd * w / 2, y, (d / 2.7,), 1.0, 1.9, far, sd)
             if fl == 1 and not far: [flowerbox(m, x, y - .16, z - .22, 1.2, far) for x in xs[::2]]
         for sd in (-1, 1): sidewin(m, sd * w / 2, .9, (d / 6, d / 2.6), 1.0, 1.7, far, sd)
+        if end: mural(m, w, H, d, seed, far)
         # behind: a deck toward the lake
         m.box(0, -1.6, d / 2 + 1.5, w - .4, 1.7, 3.0, '#8f8674'); rowwin(m, xs, .6, d / 2, 1.1, 2.1, far, 1); balustrade(m, (-w / 2 + .3, d / 2 + 2.9), (w / 2 - .3, d / 2 + 2.9), .1, max(1, far), .95)
         if roof == 'cornice':
@@ -198,6 +209,7 @@ def shop(w, floors, col, trim, awn, name, seed, d=13., roof='cornice', boards=Fa
 SHOPS = [('shopa', 9.0, 3, '#a4543e', '#e6dcc4', '#2f6a4a', 'BAKERY', 'cornice', 0), ('shopb', 7.2, 2, '#8fa9b8', '#f3f1ea', '#24405e', 'BOOKS', 'gable', 1), ('shopc', 10.4, 3, '#8e4a38', '#d8cbb0', '#b8322c', 'GENERAL STORE', 'mansard', 0), ('shopd', 7.8, 3, '#d9c08a', '#5a3a2a', '#5a3a2a', 'TEA ROOM', 'cornice', 0),
          ('shope', 8.4, 2, '#f0ece0', '#2f5a4a', '#2f6a4a', 'BICYCLES', 'gable', 1), ('shopf', 9.6, 3, '#b0644a', '#f0e6d0', '#24405e', 'LAKE HOTEL', 'mansard', 0), ('shopg', 8.0, 2, '#9c4a36', '#e6dcc4', '#d8a02c', 'CANDY', 'cornice', 0), ('shoph', 7.4, 3, '#7f98a0', '#f3f1ea', '#b8322c', 'GALLERY', 'gable', 1)]
 for i, (n, w, fl, c, t, a, nm, rf, bd) in enumerate(SHOPS): thing(n, 620, 0)(shop(w, fl, c, t, a, nm, 20 + i, roof=rf, boards=bool(bd)))
+for n in ('shopa', 'shopf', 'shoph', 'shopg'): q = next((i, *e) for i, e in enumerate(SHOPS) if e[0] == n); thing(n + 'end', 620, 0)(shop(q[2], q[3], q[4], q[5], q[6], q[7], 20 + q[0], roof=q[8], boards=bool(q[9]), end=True))
 
 
 @thing('stjames', 1000, 0)
@@ -316,7 +328,7 @@ def postfence(far):      # weathered posts, three wires
 @thing('gate', 260, .3)
 def gate(far):      # a drive's two stone piers with lanterns, hydrangeas at their feet
     m = M(18)
-    for sx in (-1, 1): m.box(sx * 2.5, -.4, 0, .85, 2.2, .85, STONE); m.box(sx * 2.5, 1.8, 0, 1.05, .16, 1.05, CREAM); m.box(sx * 2.5, 1.96, 0, .30, .46, .30, '#ffe9b8', glow=.6); m.box(sx * 2.5, 2.42, 0, .42, .08, .42, '#2a2e30'); leafs(m, sx * 3.7, .5, -.1, 1.0, .75, .8, 90, far, LEAF, .12, ['#8fa8e0', '#a8b8ea', '#7a90d4'])
+    for sx in (-1, 1): m.box(sx * 2.5, -.4, 0, .85, 2.2, .85, '#7a756b'); m.box(sx * 2.5, 1.8, 0, 1.05, .16, 1.05, '#a49e92'); m.box(sx * 2.5, 1.96, 0, .30, .46, .30, '#ffe9b8', glow=.6); m.box(sx * 2.5, 2.42, 0, .42, .08, .42, '#2a2e30'); leafs(m, sx * 3.7, .5, -.1, 1.0, .75, .8, 90, far, LEAF, .12, ['#8fa8e0', '#a8b8ea', '#7a90d4'])
     return m
 @thing('hydrangeas', 150, .4)
 def hydrangeas(far): m = M(19); [leafs(m, x, .55, 0, .95, .75, .85, 90, far, LEAF, .12, (['#8fa8e0', '#a8b8ea', '#7a90d4'], ['#f2c3d0', '#e89ab2', '#f6f1e6'])[k % 2]) for k, x in enumerate((-1.7, 0, 1.7))]; return m
@@ -337,6 +349,7 @@ def icecream(far):      # the roadside stand, a cone as tall as a man on its roo
     m = M(21); W, D, H = 5.0, 3.6, 2.7; clap(m, 0, 0, 0, W, H, D, '#f6e3e2', far); corners(m, 0, 0, 0, W, H, D, WHITE, .2); z = -D / 2; face(m, -1.7, 1.7, 1.05, 2.2, z - .02, '#4a3a34', glow=.15); m.box(0, .95, z - .25, 3.8, .10, .55, WHITE); person(m, .6, z + .5, 0, far, '#f4f0e4', '#f4f0e4', '#e87a9a', arms=((-.2, 1.15, -.35), (.2, 1.15, -.35)))
     for k in range(10): a, b = -W / 2 + W * k / 10, -W / 2 + W * (k + 1) / 10; m.quad((b, 2.3, z - 1.3), (a, 2.3, z - 1.3), (a, 2.75, z - .05), (b, 2.75, z - .05), '#e87a9a' if k % 2 else '#fbf6ea', both=True)
     m.box(0, H, 0, W + .5, .22, D + .5, WHITE); m.box(0, H + .22, z + .2, 4.4, .75, .12, '#e87a9a'); write(m, 'ICE CREAM', 0, H + .37, z + .12, .46, '#fffaf0', most=4)
+    for sd in (-1, 1): m.box(sd * (W / 2 + .03), .95, 0, .06, 1.25, 1.9, '#4a3a34'); m.box(sd * (W / 2 + .06), .15, 0, .05, .62, D - .5, '#e87a9a'); m.box(sd * (W / 2 + .06), H + .22, 0, .12, .75, 3.0, '#e87a9a'); far or sidewrite(m, 'CONES', sd * (W / 2 + .12), H + .37, 0, .46, '#fffaf0', sd, 2.7); [m.quad((sd * (W / 2 + .05), 2.75, -1.6 + k * .4), (sd * (W / 2 + .05), 2.75, -1.2 + k * .4), (sd * (W / 2 + 1.0), 2.3, -1.2 + k * .4), (sd * (W / 2 + 1.0), 2.3, -1.6 + k * .4), '#e87a9a' if k % 2 else '#fbf6ea', both=True) for k in range(8)]
     s = 14 if not far else 7; m.lathe(0, H + .9, .4, [(.06, 0), (.72, 1.75), (.78, 1.8)], s, '#d9a45a'); m.lathe(0, H + 2.65, .4, [(.86, 0), (.95, .3), (.72, .75), (.66, .85), (.5, 1.2), (.4, 1.35), (.04, 1.8)], s, '#fbf0dc'); m.ball(.05, H + 4.5, .4, .17, '#c8322a', 7)
     for x in (-3.6, 3.7): m.rod((x, 0, -2.4), (x, 2.3, -2.4), .04, .04, 5, WHITE); m.lathe(x, 1.95, -2.4, [(1.35, 0), (.02, .55)], 8, '#e87a9a' if x < 0 else '#6fb0a0'); m.lathe(x, .7, -2.4, [(.6, 0), (.6, .05), (.02, .06)], 8, WHITE)
     return m
@@ -468,16 +481,16 @@ def applecrates(far):
 @thing('sunflowers', 520, 0)
 def sunflowers(far):      # 6 × 3 m of sunflowers, their faces to −z
     m = M(44); R = m.R
-    nx, nz = (11, 5) if not far else (7, 2); m.box(0, .02, 0, 6.0, .03, 3.0, '#6a5a3a')
+    nx, nz = (9, 4) if not far else (7, 2); m.box(0, .02, 0, 6.0, .03, 3.0, '#6a5a3a')
     for i in range(nx):
         for j in range(nz):
             x, z = -3 + 6 * (i + .5 + .5 * (R.random() - .5)) / nx, -1.5 + 3 * (j + .5 + .5 * (R.random() - .5)) / nz; h = 1.75 + .4 * R.random(); k = 1 if not far else 1.55
             if not far: m.rod((x, 0, z), (x, h, z), .03, .025, 3, '#5f7f34')
-            for q in range(4 if not far else 1): a = R.random() * 6.28; y = h * (.3 + .16 * q) if not far else h * (.35 + .35 * q); w = .30 * k; m.add([(x, y, z), (x + math.cos(a) * w - math.sin(a) * w * .45, y + .08, z + math.sin(a) * w + math.cos(a) * w * .45), (x + math.cos(a) * w * 1.9, y - .10, z + math.sin(a) * w * 1.9), (x + math.cos(a) * w + math.sin(a) * w * .45, y + .08, z + math.sin(a) * w - math.cos(a) * w * .45)], [(0, 1, -.3)] * 4, rgb('#557f34') * (.75 + .5 * R.random()), [0, 1, 2, 0, 2, 3, 0, 2, 1, 0, 3, 2])
-            tip = .35; r = .24 * k * (.85 + .3 * R.random()); s = 9 if not far else 6; yaw = (R.random() - .5) * .8; ax = np.array([math.sin(yaw), tip, -math.cos(yaw)]); ax /= np.linalg.norm(ax); c = np.array([x, h + .04, z]) + ax * .05; u = np.cross(ax, [0, 1, 0]); u /= np.linalg.norm(u); v = np.cross(u, ax)
-            col = hue('#f3bd22', '#e89a14', R.random()); m.add([c] + [c + (u * math.cos(t) + v * math.sin(t)) * r * (1 if q % 2 else .78) for q, t in enumerate(np.linspace(0, 6.283, s * 2 if not far else s, endpoint=False))], [ax] * (1 + (s * 2 if not far else s)), rgb(col), [w for q in range(s * 2 if not far else s) for w in (0, 1 + q, 1 + (q + 1) % (s * 2 if not far else s), 0, 1 + (q + 1) % (s * 2 if not far else s), 1 + q)])
+            for q in range(3 if not far else 1): a = R.random() * 6.28; y = h * (.3 + .16 * q) if not far else h * (.35 + .35 * q); w = .30 * k; m.add([(x, y, z), (x + math.cos(a) * w - math.sin(a) * w * .45, y + .08, z + math.sin(a) * w + math.cos(a) * w * .45), (x + math.cos(a) * w * 1.9, y - .10, z + math.sin(a) * w * 1.9), (x + math.cos(a) * w + math.sin(a) * w * .45, y + .08, z + math.sin(a) * w - math.cos(a) * w * .45)], [(0, 1, -.3)] * 4, rgb('#557f34') * (.75 + .5 * R.random()), [0, 1, 2, 0, 2, 3, 0, 2, 1, 0, 3, 2])
+            tip = .35; r = .27 * k * (.85 + .3 * R.random()); s = 6; yaw = (R.random() - .5) * .8; ax = np.array([math.sin(yaw), tip, -math.cos(yaw)]); ax /= np.linalg.norm(ax); c = np.array([x, h + .04, z]) + ax * .05; u = np.cross(ax, [0, 1, 0]); u /= np.linalg.norm(u); v = np.cross(u, ax)
+            col = hue('#eda712', '#df8a0c', R.random()); m.add([c] + [c + (u * math.cos(t) + v * math.sin(t)) * r * (1 if q % 2 else .78) for q, t in enumerate(np.linspace(0, 6.283, s * 2 if not far else s, endpoint=False))], [ax] * (1 + (s * 2 if not far else s)), rgb(col), [w for q in range(s * 2 if not far else s) for w in (0, 1 + q, 1 + (q + 1) % (s * 2 if not far else s), 0, 1 + (q + 1) % (s * 2 if not far else s), 1 + q)])
             if far and i % 2: continue
-            c2 = c + ax * .025; m.add([c2] + [c2 + (u * math.cos(t) + v * math.sin(t)) * r * .42 for t in np.linspace(0, 6.283, 6, endpoint=False)], [ax] * 7, rgb('#4a2f1c'), [w for q in range(6) for w in (0, 1 + q, 1 + (q + 1) % 6, 0, 1 + (q + 1) % 6, 1 + q)])
+            c2 = c + ax * .025; m.add([c2] + [c2 + (u * math.cos(t) + v * math.sin(t)) * r * .38 for t in np.linspace(0, 6.283, 6, endpoint=False)], [ax] * 7, rgb('#4a2f1c'), [w for q in range(6) for w in (0, 1 + q, 1 + (q + 1) % 6, 0, 1 + (q + 1) % 6, 1 + q)])
     return m
 @thing('sugarhouse', 420, 0)
 def sugarhouse(far):      # the sugarhouse in the maples: grey boards, a vented ridge, cordwood under the eaves, a tin sign

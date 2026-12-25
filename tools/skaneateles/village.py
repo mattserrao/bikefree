@@ -29,16 +29,16 @@ def homes(a, b): return [{'asset': n, 'atM': m, 'side': sd, 'offM': o, 'turn': 0
 def apply(S, api):
     it = kit(S); big(it, 0, END_V); [it(n, m, sd, 8.4 + 6.5, foot=False) for n, m, sd in SHOPS]
     # the pier, its water at y 0; boats at their buoys round it
-    it('pier', 66, 'right', shore(66) - 3, y=LAKE, rot=-14, foot=False)
-    for m, l, r in ((20, 150, 40), (52, 190, -30), (120, 118, 65), (150, 168, 20), (190, 128, -50), (240, 150, 75), (300, 175, 10), (360, 148, -35), (430, 130, 50), (500, 118, 25)): it('mooring', m, 'right', l, y=LAKE, rot=r, foot=False)
-    it('heron', 236, 'right', shore(236) + 5, y=LAKE - .4, rot=100, foot=False, scale=1.2); it('dock', 480, 'right', shore(480) - 3, y=LAKE, foot=False); it('dockb', 700, 'right', shore(700) - 3, y=LAKE, foot=False)
+    it('pier', 224, 'right', shore(224) - 3, y=LAKE, foot=False)
+    for m, l, r in ((20, 150, 40), (52, 190, -30), (120, 118, 65), (150, 168, 20), (176, 96, -50), (262, 128, 75), (300, 175, 10), (360, 148, -35), (430, 130, 50), (500, 118, 25)): it('mooring', m, 'right', l, y=LAKE, rot=r, foot=False)
+    it('heron', 184, 'right', shore(184) + 5, y=LAKE - .4, rot=100, foot=False, scale=1.2); it('dock', 480, 'right', shore(480) - 3, y=LAKE, foot=False); it('dockb', 700, 'right', shore(700) - 3, y=LAKE, foot=False)
     # the park on the shore
     it('flagpole', 104, 'right', 13); it('hydrangeas', 104, 'right', 11); [it('hydrangeas', m, 'right', 9.6) for m in (20, 180, 300, 458, 540)]
     for m in (28, 88, 172, 206, 300, 370, 470, 500, 530): it('bench', m, 'right', 10.2, rot=180)
     for m in (40, 120, 200, 455, 515, 545): it('adirondack', m, 'right', max(14, shore(m) - 9))
     # lamps with their flower baskets down both sides
-    for k, m in enumerate(range(16, 560, 24)): it('lamp', m, ('left', 'right')[k % 2], 5.0)
-    for k, m in enumerate(range(590, END_V, 44)): it('lamp', m, ('left', 'right')[k % 2], 5.0)
+    for k, m in enumerate(range(16, 560, 24)): it('lamp', m, ('left', 'right')[k % 2], 4.4)
+    for k, m in enumerate(range(590, END_V, 44)): it('lamp', m, ('left', 'right')[k % 2], 4.4)
     # the houses' edges: pickets and hedges on the left, hedges, walls and gates on the shore
     door = lambda sd: [(m, 2.6) for m, s, *_ in HOMES if s == sd]
     for a, b, k in ((444, 610, 'picket'), (650, 900, 'hedge'), (916, 1140, 'picket'), (1140, 1330, 'stonewall'), (1330, 1440, 'hedge')): edge(it, k, a, b, 'left', 8.6, door('left'))
@@ -47,7 +47,7 @@ def apply(S, api):
     edge(it, 'boardfence', 872, 964, 'right', 9.4)      # between them the lawn lies open: the lake
     it('mailboxes', 905, 'left', 6.6); it('mailboxes', 1335, 'left', 6.6)
     # pavements
-    av = [{'fromM': a, 'toM': b, 'left': 4.2, 'right': 4.2, 'walkL': l, 'walkR': r, 'beyondL': bl, 'beyondR': 'lawn'} for a, b, l, r, bl in ((0, 215, 4.2, 3.0, 'lawn'), (215, 315, 4.4, 3.0, 'none'), (315, 440, 4.4, 4.4, 'none'), (440, END_V, 2.2, 2.2, 'lawn'))]
+    av = [{'fromM': a, 'toM': b, 'left': 3.4, 'right': 3.4, 'walkL': l, 'walkR': r, 'beyondL': bl, 'beyondR': 'bank'} for a, b, l, r, bl in ((0, 215, 3.6, 2.8, 'bank'), (215, 315, 5.0, 2.8, 'none'), (315, 440, 5.0, 5.0, 'none'), (440, END_V, 2.2, 2.2, 'bank'))]
     S['avenue'] = {'smooth': 1, 'chunkM': 640, 'openEnd': 1, 'asphalt': '#6f6e6b', 'walk': '#a86a54', 'kerb': '#c9c5ba', 'stone': '#b9b4a8', 'lawn': '#5f8236', 'junctions': [], 'crossings': [212, 318, 436, 604], 'streets': [], 'stops': [0, END_V], 'stretches': av}
     S.pop('oldTown', None); S['paving'] = []; S['frontRow'] = {'sets': []}; S['streetFurniture'] = False; S['andenes'] = {'zones': []}
     S['homes']['place'] = homes(0, 99999); S['homes'].pop('map', None); S['homes'].update(walls=['#f3f1ea', '#dfe6e6', '#efe4c4', '#b9c9d2', '#f6f3ea', '#c9d4c0', '#ecd9b0', '#f3f1ea', '#a9bcc6'], wear=.02, yards=False)

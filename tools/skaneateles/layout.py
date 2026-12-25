@@ -19,6 +19,13 @@ def rowof(names, m0, m1, side):
 
 
 SHOPS = [(n, m, 'left') for n, m in rowof(['shopa', 'shopd', 'shopb', 'shopc', 'shoph', 'shopg', 'shopf', 'shope'], 224, 436, 'left')] + [(n, m, 'right') for n, m in rowof(['shopf', 'shope', 'shopa'], 318, 350, 'right') + rowof(['shoph', 'shopc', 'shopd', 'shopb', 'shopg'], 388, 440, 'right')]
+def _ends(q):      # the first and last house of a row show their painted end walls
+    out = []
+    for i, (n, m, sd) in enumerate(q): lone = any(j < 0 or j >= len(q) or q[j][2] != sd or abs(q[j][1] - m) > 14 for j in (i - 1, i + 1)); out.append((n + 'end' if lone and n in ('shopa', 'shopf', 'shoph', 'shopg') else n, m, sd))
+    return out
+
+
+SHOPS = _ends(SHOPS)
 BIG = [
     # the village
     ('inn', 112, 'left', 23, 16, 13, 0, 1), ('gazebo', 142, 'right', 17.5, 5.4, 6, 0, 1), ('icecream', 262, 'right', 13.5, 4, 4, 0, 1), ('stjames', 585, 'right', 25, 10, 13, 0, 1),
