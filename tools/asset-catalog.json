@@ -100087,7 +100087,7 @@
   },
   {
    "file": "textures/land/mapileng.webp",
-   "kb": 65,
+   "kb": 74,
    "users": [
     "js/app/place-hero.js",
     "js/engine/hagiang.js",
