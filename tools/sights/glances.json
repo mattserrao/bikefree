@@ -2935,8 +2935,8 @@
    "lat": 36.416503,
    "lon": 25.43146,
    "topM": 2,
-   "maxDeg": 46,
-   "backM": 3,
+   "maxDeg": 42,
+   "backM": 1,
    "riseM": 2.4,
    "downDeg": 2,
    "easeM": 45
@@ -2948,8 +2948,8 @@
    "lat": 36.435079,
    "lon": 25.424723,
    "topM": 20,
-   "maxDeg": 62,
-   "backM": 4,
+   "maxDeg": 40,
+   "backM": 0,
    "riseM": 2.5,
    "easeM": 55
   },
