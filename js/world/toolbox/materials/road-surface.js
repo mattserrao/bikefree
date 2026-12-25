@@ -186,6 +186,7 @@ export function decorateRoad(material, road, { widthM = 7, repeatM = 24, marks =
   // ([hetchhetchy] "edges": false — no edge lines on the stretch: neither the texture's nor the ones repainted inside a
   //  narrower paving)
   const params = (z) => { const zs = z.surface || road.surface; const k = { ...LOOK, ...(SURFACES[z.surface] || SURFACES.worn) }; for (const key of KEYS) if (z[key] != null) k[key] = z[key]; k.pavedM ??= widthM; k.noEdges = z.edges === false ? 1 : 0; if (region && zs === 'fresh') k.tone *= 1.12; return k; };   // ([route polish 3] "mismatched road materials": new asphalt is a shade darker than old, no longer another road)
+  const earth = road.earth ? new THREE.Color(road.earth) : null;      // [hellsgate treatment] "earth": the colour of an earth road (tierra), no weeds on it
   const base = params({ surface: road.surface || 'worn', edges: road.edges, centre: road.centre });
   const zones = (road.zones || []).slice(0, MAX_ZONES).map((z) => ({ ...z, p: params(z) }));
   // (unused slots all zero: w = 0 ends the shader's loop. [F12] THREE.Vector4() is (0, 0, 0, 1): the empty slots
@@ -483,7 +484,7 @@ ${region ? `          {
             vec3 mud = dry * vec3(.42, .4, .4); float pud = smoothstep(.66, .74, vn2(vec2(x * .9, s * .21)) * .62 + vn2(vec2(x * 2.3, s * .9)) * .22 + trk * .16) * wet;
             dry = mix(dry, mud, wet * (.55 + .3 * big)); dry = mix(dry, vec3(.17, .19, .2), pud * .75);
             float weed = smoothstep(.5, .72, vn2(vec2(x * 2.6, s * .55)) * .65 + vn2(vec2(x * 9., s * 6.)) * .35) * max(1. - smoothstep(.12, .42, abs(xc)), 0.) * .7 + smoothstep(pe - .55, pe + .25, abs(xc) + (vn2(vec2(x * 3., s * .9)) - .5) * .9);
-            asphalt = mix(dry, mix(vec3(.088, .1, .034), vec3(.15, .12, .06), vn2(vec2(x * 1.7, s * .37)) * .8) * (.6 + gr * .85), clamp(weed, 0., 1.) * .8); paint = 0.;
+            ${earth ? `dry = ${vec(earth.toArray())} * (dot(dry, vec3(.333)) / .20); asphalt = mix(dry, dry * vec3(.78, .74, .66), clamp(weed, 0., 1.) * .6); paint = 0.; if (false) ` : ''}asphalt = mix(dry, mix(vec3(.088, .1, .034), vec3(.15, .12, .06), vn2(vec2(x * 1.7, s * .37)) * .8) * (.6 + gr * .85), clamp(weed, 0., 1.) * .8); paint = 0.;
           } else if (gv < -.01) {   // [italy] a white road: pale packed gravel
             float near = 1. - smoothstep(.008, .035, px);
             float gr = mix(.5, vn2(vec2(x, s) * 24.) * .5 + vn2(vec2(x, s) * 61.) * .5, near);
@@ -506,7 +507,7 @@ ${region ? `          {
         }
         #endif`);
   };
-  material.customProgramCacheKey = () => `${prevKey}|road-surface-7${region ? `-${region.key}` : fr ? (marks?.co ? '-co2' : '-fr') : de ? '-de' : ''}`;
+  material.customProgramCacheKey = () => `${prevKey}|road-surface-7${earth ? `-e${road.earth}` : ''}${region ? `-${region.key}` : fr ? (marks?.co ? '-co2' : '-fr') : de ? '-de' : ''}`;
   material.needsUpdate = true;
   return material;
 }
