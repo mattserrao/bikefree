@@ -1993,9 +1993,9 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 | `bs_piano` | bigsur/coast.json | 542 / 506 / 360 | bigsur |
 | `bs_poppies` | bigsur/coast.json | 2152 / 340 / 100 | bigsur |
 | `bs_ranch` | bigsur/coast.json | 3810 / 800 / 370 | bigsur |
-| `bs_riverinn` | bigsur/coast.json | 5016 / 1310 / 576 | bigsur |
+| `bs_riverinn` | bigsur/coast.json | 5112 / 1406 / 576 | bigsur |
 | `bs_school` | bigsur/coast.json | 1228 / 390 / 378 | bigsur |
-| `bs_store` | bigsur/coast.json | 1280 / 320 / 320 | bigsur |
+| `bs_store` | bigsur/coast.json | 1464 / 504 / 320 | bigsur |
 | `bs_windmill` | bigsur/coast.json | 562 / 454 / 190 | bigsur |
 | `cafe` | cartagena/street.json | — | cartagena |
 | `ct_arbusto0` | cartagena/street.json | — | cartagena |

@@ -10871,8 +10871,8 @@
    "kit": "models/bigsur/coast.json",
    "kind": "other",
    "lods": [
-    5016,
-    1310,
+    5112,
+    1406,
     576
    ],
    "format": "bikefree-scenery-1",
@@ -11021,8 +11021,8 @@
    "kit": "models/bigsur/coast.json",
    "kind": "other",
    "lods": [
-    1280,
-    320,
+    1464,
+    504,
     320
    ],
    "format": "bikefree-scenery-1",
