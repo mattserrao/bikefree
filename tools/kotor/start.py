@@ -16,6 +16,8 @@ def wall(sd, legs, off=10.4):
 
 def apply(S, api):
     put = api['put']; P = S['place']; T = S['oldTown']
+    S['weather']['labels'].update(clear='A June morning')
+    S['description'] = 'Out of a walled town by its gate at first light, while the last lanterns of Boat Night burn on the water. The old carriage road folds itself twenty-five times into a bare limestone mountainside, and the bay below opens four times, larger each time, until a white ship is a speck between the mountains. Over the rim to the stone fields of the plateau and down to Njeguši, where hams hang in the smoke of beechwood under Lovćen.'
     # the lane: people in it stand where tables stood, so tables only where nobody cheers; lamps on; its last houses run up to the gate
     T['stretches'][0].update(fromM=2, toM=414); T['busy'] = [[0, 232]]; T['lit'] = .42; T['dressed'] = True; T['strings'] = [[40, 400, 19]]; T['thinShadow'] = True
     for q in S['paving']:
