@@ -24,7 +24,7 @@ def near(h, x, y, r, m, lat, road):
     """Beside the road."""
     s = np.sign(lat); up = np.zeros(h.shape); n = noise(x, y, 34, 5) - .5; n2 = noise(x, y, 12, 6) - .5
     # the banks: no steeper than grass stands, a little uneven; rock where the road was blasted through
-    cap = road + .25 + (.60 + .22 * n) * np.maximum(r - 6.6, 0) + 1.6 * n2 * S(9, 20, r)
+    cap = road - .15 + .18 * np.clip(r - 5.5, 0, 1.6) + (.60 + .22 * n) * np.maximum(r - 7.1, 0) + 1.6 * n2 * S(9, 20, r)
     cut = np.zeros(h.shape); high = np.zeros(h.shape)
     for a, b, sd, H in CUTS: k = S(a - 22, a + 14, m) * S(b + 22, b - 14, m) * (s == sd); cut = np.maximum(cut, k); high = np.maximum(high, k * H)
     wall = road + .2 + np.minimum(2.6 * np.maximum(r - 7.6, 0), high) + (.62 + .2 * n) * np.maximum(r - 7.6 - high / 2.6, 0); cap = cap + (np.maximum(wall, cap) - cap) * cut; tun = S(TUNNEL[0] - 34, TUNNEL[0] - 6, m) * S(TUNNEL[1] + 34, TUNNEL[1] + 6, m); k = S(150, 60, r) * (1 - tun) * (r > 5.5)
@@ -38,7 +38,7 @@ def near(h, x, y, r, m, lat, road):
     top = W.ele(sum(TUNNEL) / 2) + 15.5 + .28 * np.clip(b, -20, 60) + 3 * (noise(x, y, 24, 9) - .5); h = np.maximum(h, h + (top - h) * S(1, .22, d))
     # level places
     for m0, l0, ha, hb, lift in PADS:
-        k = S(ha + 9, ha, np.abs(m - m0)) * np.where(np.abs(lat) > abs(l0), S(hb + 10, hb, np.abs(lat - l0)), S(hb + 4, hb, np.abs(lat - l0))) * (s == np.sign(l0)) * (r > 5.2); h = h + (road + lift - h) * k
+        k = S(ha + 9, ha, np.abs(m - m0)) * np.where(np.abs(lat) > abs(l0), S(hb + 10, hb, np.abs(lat - l0)), S(hb + 4, hb, np.abs(lat - l0))) * (s == np.sign(l0)) * (r > 5.2); h = h + (road + lift - .2 * S(8.5, 6.5, r) - h) * k
     # the pass itself: nothing between the rider and the view on his left
     k = S(13820, 13900, m) * (s < 0) * S(6, 11, r) * S(420, 200, r); open_ = road - .3 - .16 * np.maximum(r - 24, 0); h = h - np.maximum(0, h - open_) * k
     # the place at the end of the road, where the stone and the deck stand

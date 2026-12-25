@@ -1,5 +1,5 @@
 """What was wrong and goes: loose crags, kerb blocks in the lane, buried decks and lodge, map houses that looked like Alpine barns; boards that face the rider, verges without a hard gravel edge."""
-APRONS = [(3963, 4101, 'right'), (3962, 4076, 'left'), (3192, 3252, 'left'), (7040, 7076, 'right'), (9132, 9162, 'left'), (9168, 9240, 'right'), (12336, 12360, 'left'), (12760, 12814, 'right'), (12804, 12840, 'left'), (14032, 14166, 'both'), (102, 114, 'left'), (86, 98, 'right'), (146, 170, 'right')]
+APRONS = [(3963, 4101, 'right'), (3962, 4076, 'left'), (3192, 3252, 'left'), (7040, 7076, 'right'), (9132, 9162, 'left'), (9168, 9240, 'right'), (12336, 12360, 'left'), (12760, 12814, 'right'), (12804, 12840, 'left'), (14032, 14166, 'both'), (86, 114, 'left'), (86, 98, 'right'), (146, 170, 'right')]
 
 
 def apply(S, api):
@@ -13,7 +13,8 @@ def apply(S, api):
     put = api['put']; S['paving'] = []
     for a, b, sd in APRONS:
         n = max(1, round((b - a) / 6)); S['paving'].append({'fromM': a, 'toM': b, 'reachM': 8.4, 'color': '#8f8c82', 'pattern': 'gravel', 'mesh': False, 'town': False})
-        for s in ('left', 'right') if sd == 'both' else (sd,): P += [put('wl_apron', round(a + (i + .5) * (b - a) / n, 1), s, 6.35, lean=True, roadYM=.05, clearM=0, overRoad=True, unlessBuilt=0, keep=True) for i in range(n)]
+        for s in ('left', 'right') if sd == 'both' else (sd,): P += [put('wl_apron', round(a + (i + .5) * (b - a) / n, 1), s, 6.35, lean=True, roadYM=.0, clearM=0, overRoad=True, unlessBuilt=0, keep=True) for i in range(n)]
+    S['paving'] += [{'fromM': a, 'toM': b, 'reachM': 21, 'color': '#8f8c82', 'pattern': 'gravel', 'mesh': False, 'town': False} for a, b in ((30, 58), (9191, 9219), (12776, 12804))]
     la, lo = api['W'].at(4031, -11); S['pavedTown'] = [{'lat': la, 'lon': lo, 'r': 4}]      # (and no plots with pale joints in the grass round every stop)
     S['mountainRoad']['culverts'] = None; S['mountainRoad'].pop('culverts'); S['mountainRoad']['waterfalls'] = []      # (their brick heads lay loose in the verge)
     from .land import CUTS

@@ -318,14 +318,14 @@ def stone3000(m):
     """The stone at 3,000 metres."""
     m.box(0, -1, 0, 2.8, 1.25, 1.5, '#8a867b'); m.solid(lambda u, v: (lambda a, k: (1.0 * k * np.sign(math.cos(a)) * abs(math.cos(a)) ** .4, .2 + 2.7 * v, .34 * k * np.sign(math.sin(a)) * abs(math.sin(a)) ** .4))(u * math.tau, 1 - .16 * v ** 3), 20, 9, '#a5a49c', .06, 5); m.box(0, .7, -.27, 1.5, 1.9, .16, '#e9e4d6'); text(m, '3000', 0, 1.95, -.355, .52, '#a8241c'); text(m, '公尺', 0, 1.18, -.355, .46, '#2a2522')
 def crag(seed, H, n):
-    """Slate standing out of a ridge: thin beds tilted one way, broken off at different heights."""
+    """Slate breaking out of a ridge: a pile of tilted plates, each with its own broken outline, the upper ones smaller, their feet deep in the ground."""
     def f(m):
-        R = np.random.default_rng(seed); k = (n, max(3, n * 2 // 3), max(2, n // 2))[m.l]; tilt = .34
+        R = np.random.default_rng(seed); k = (n, max(4, n * 2 // 3), max(3, n // 2))[m.l]; tilt = .42 + .1 * R.random(); tx, tz = math.cos(.5), math.sin(.5)
         for i in range(k):
-            q = (i + .5) / k; x = (q - .5) * H * 1.5; h = H * (.35 + .65 * math.sin(math.pi * (.12 + .76 * q)) ** 1.2) * R.uniform(.74, 1.06); w = H * 1.5 / k * R.uniform(.8, 2.1); d = H * .62 * R.uniform(.5, 1.15); z = R.uniform(-.1, .1) * H; c = rgb(('#6a6c6a', '#5b5e5e', '#7a7a74', '#646662')[i % 4])
-            lo = [(x - w / 2, -6, z - d / 2), (x + w / 2, -6, z - d / 2 + R.uniform(-.2, .2)), (x + w / 2, -6, z + d / 2), (x - w / 2, -6, z + d / 2)]; hh = [h * R.uniform(.78, 1), h, h * R.uniform(.7, .95), h * R.uniform(.6, .9)]; hi = [((p[0] - x) * .42 + x + tilt * a, a, (p[2] - z) * .34 + z) for p, a in zip(lo, hh)]
-            for a in range(4): b = (a + 1) % 4; m.quad(lo[a], hi[a], hi[b], lo[b], c * (.86 + .10 * (a % 2)))
-            m.quad(hi[0], hi[3], hi[2], hi[1], c * 1.12)
+            q = i / max(1, k - 1); g = np.random.default_rng(seed * 50 + round(q * 40)); r = H * (1.25 - .85 * q) * g.uniform(.8, 1.15); cx, cz = H * (.34 - .55 * q) + g.uniform(-.2, .2) * H, g.uniform(-.28, .28) * H; y = -H * .55 + H * 1.05 * q; th = H * g.uniform(.17, .27); N = 8 if m.l == 0 else 6; a0 = g.uniform(0, 6.28); c = rgb(('#6b6d6a', '#5a5c5b', '#7b7a72', '#636560', '#70706a')[i % 5])
+            P = [(cx + math.cos(a0 + j * math.tau / N) * r * g.uniform(.72, 1.12), cz + math.sin(a0 + j * math.tau / N) * r * .66 * g.uniform(.72, 1.12)) for j in range(N)]; up = lambda p, o: (p[0], y + o + tilt * (-(p[0] - cx) * tx + (p[1] - cz) * tz) * .75, p[1]); T = [up(p, th) for p in P]; F = [up(((p[0] - cx) * .93 + cx, (p[1] - cz) * .93 + cz), -.35 * th if i else -H * 1.6) for p in P]
+            for j in range(N): w = (j + 1) % N; m.quad(F[j], T[j], T[w], F[w], c * g.uniform(.74, .96), both=m.l < 1)
+            ct = up((cx, cz), th * 1.12); [m.quad(ct, T[(j + 1) % N], T[j], ct, c * g.uniform(1.0, 1.16)) if False else m.add([ct, T[(j + 1) % N], T[j]], [(tilt * tx * .6, .85, -tilt * tz * .6)] * 3, c * g.uniform(1.0, 1.14), [0, 1, 2]) for j in range(N)]
     return f
 def pavilion(m):
     """A six-sided shelter for walkers: red posts, a curved roof of green tile, benches between the posts."""
@@ -358,18 +358,30 @@ def blocks(m):
         if m.l == 2: m.box(x - .2, -.02, 0, .8, .50, .36, '#8a7430')
         else: [m.box(x + q, -.02, 0, .30, .50, .36, c) for q, c in ((-.52, '#e0ab2a'), (-.21, '#26262a'), (.10, '#e0ab2a'), (.41, '#26262a'))]
 def apron(m):
-    """Six metres of old concrete between the road and the houses, five wide: slabs with joints, a covered drain along the road, stains and a patch."""
-    R = np.random.default_rng(11); m.box(0, -.9, 0, 6.04, .88, 5.2, '#8a877e')
+    """Six metres of old concrete between the road and the houses, five wide, falling away from the road as the ground does there: slabs with joints, a covered drain along the road."""
+    R = np.random.default_rng(11); y = lambda z: -.02 - .068 * (z + 2.6); S = lambda x0, x1, z0, z1, up, c: m.quad((x0, y(z0) + up, z0), (x0, y(z1) + up, z1), (x1, y(z1) + up, z1), (x1, y(z0) + up, z0), c)
+    S(-3.02, 3.02, -2.6, 2.6, 0, '#85827a'); [m.quad((s * 3.02, y(-2.6), -2.6), (s * 3.02, y(2.6), 2.6), (s * 3.02, -1.4, 2.6), (s * 3.02, -1.4, -2.6), '#7f7c73', both=True) for s in (-1, 1)]; [m.quad((-3.02, y(z), z), (3.02, y(z), z), (3.02, -1.4, z), (-3.02, -1.4, z), '#7f7c73', both=True) for z in (-2.6, 2.6)]
     if m.l == 2: return
     for i in range(3):
-        for j in range(2): c = rgb('#96938a') * (.93 + .10 * R.random()); m.box(-2 + 2 * i, -.05, -1.02 + 2.35 * j + .28, 1.97, .07 + .004 * ((i + j) % 2), 2.32, c)
-    for k in range(10 if m.l == 0 else 3): n = 10 if m.l == 0 else 3; m.box(-3 + (k + .5) * 6 / n, -.05, -2.36, 6 / n * .94, .055, .40, '#77756d')
+        for j in range(2): S(-2.985 + 2 * i, -1.015 + 2 * i, -2.13 + 2.35 * j, .19 + 2.35 * j, .022, rgb('#96938a') * (.93 + .10 * R.random()))
+    for k in range(10 if m.l == 0 else 3): n = 10 if m.l == 0 else 3; S(-3 + (k + .03) * 6 / n, -3 + (k + .97) * 6 / n, -2.56, -2.18, .02, '#77756d')
 def plaza(m):
     """The place at the end of the road: thirty metres of pale slabs, a low wall along the drop with gaps to look through."""
     n = (10, 5, 2)[m.l]; w, d = 30, 31; m.box(0, -5, 0, w, 4.92, d, '#7f7c73'); R = np.random.default_rng(5)
     for i in range(n):
         for j in range(n): m.box(-w / 2 + (i + .5) * w / n, -.09, -d / 2 + (j + .5) * d / n, w / n - (.05 if m.l < 2 else 0), .10, d / n - (.05 if m.l < 2 else 0), rgb('#a39f94') * (.92 + .12 * R.random()))
     for k in range(9): x = -13.2 + k * 3.3; m.box(x, -.8, -d / 2 + .3, 2.7, 1.42, .5, '#8f8b80'); m.box(x, .62, -d / 2 + .3, 2.85, .12, .66, '#b0ab9d')
+def tub(m):
+    """A stone tub with a rhododendron in flower."""
+    m.lathe(0, -.3, 0, [(.75, 0), (.95, 1.0), (1.02, 1.05), (.86, 1.05), (.01, 1.0)], (12, 8, 6)[m.l], '#a9a497'); R = np.random.default_rng(4); blob(m, 0, 1.35, 0, 1.0, .72, 1.0, '#33492a', 14, 9, lump=.10)
+    for k in range((90, 34, 10)[m.l]): a = k * 2.39996; y = 1 - 1.25 * (k + .5) / (90, 34, 10)[m.l]; r = math.sqrt(max(0, 1 - y * y)); q = (.13, .2, .38)[m.l]; blob(m, math.cos(a) * r * 1.03, 1.35 + y * .74, math.sin(a) * r * 1.03, q, q * .8, q, ('#d2577f', '#e48aa8', '#c23f6c', '#f0b8c8')[R.integers(4)], 5, 4)
+def bench(m):
+    m.box(0, .42, 0, 2.2, .09, .52, '#8a7358'); [m.box(s * .8, -.1, 0, .22, .52, .46, '#a19c8f') for s in (-1, 1)]
+def yard(m):
+    """A forecourt of pale slabs, thirty metres by twelve."""
+    n = (10, 5, 2)[m.l]; R = np.random.default_rng(9); m.box(0, -2.5, 0, 30, 2.42, 12, '#7f7c73')
+    for i in range(n):
+        for j in range(max(1, n * 2 // 5)): k = max(1, n * 2 // 5); m.box(-15 + (i + .5) * 30 / n, -.09, -6 + (j + .5) * 12 / k, 30 / n - (.05 if m.l < 2 else 0), .10, 12 / k - (.05 if m.l < 2 else 0), rgb('#a39f94') * (.92 + .12 * R.random()))
 def cableway(m):
     """A farmer's goods lift: a timber trestle, a drum engine under a tin roof, wires going off down the slope, a crate of cabbages on its hook."""
     for s in (-1, 1): limb(m, [(s * 1.5, -1.5, -.6), (s * .35, 5.6, 0)], [.13, .11], '#7a674f', 7); limb(m, [(s * 1.5, -1.5, 1.4), (s * .35, 5.6, .2)], [.13, .11], '#7a674f', 7)
@@ -400,7 +412,7 @@ def tea_break(m):
 
 S1 = ('山產水果', ('#a8322a', '#fff4dc'), ('#e0ab2a', '#7a1f18', '水果')); S2 = ('高山茶行', ('#2f5a48', '#f6e6b0'), ('#a8322a', '#fff4dc', '烏龍茶')); S3 = ('雲海民宿', ('#33598a', '#ffffff'), ('#efe6d2', '#a8322a', '民宿')); S4 = ('大禹嶺小吃', ('#e0ab2a', '#7a1f18'), ('#2f5a48', '#f6e6b0', '牛肉麵'))
 KIT = {'wl_shop': shop('a', 6.4, 2, '#d9cdb4', 'green', S1, 3, 'fruit'), 'wl_shopb': shop('b', 5.8, 3, '#cdd4cb', None, S2, 4), 'wl_shopc': shop('c', 7.0, 3, '#dcc3ac', 'red', S3, 5), 'wl_shopd': shop('d', 6.0, 2, '#cfcabf', 'blue', S4, 8, 'fruit'), 'wl_stall': stall('fruit', 3, 'green'), 'wl_stallb': stall('tea', 4, 'red'), 'wl_stallc': stall('soup', 5, 'blue'),
-       'wl_gate': gate, 'wl_temple': temple, 'wl_strings': strings, 'wl_tea': tea_house, 'wl_lodge': lodge, 'wl_station': station, 'wl_police': police, 'wl_deck': deck(9), 'wl_deckb': deck(18), 'wl_summit': summit, 'wl_three': stone3000, 'wl_crag': crag(3, 6.4, 7), 'wl_cragb': crag(8, 9.0, 9), 'wl_cragc': crag(14, 4.4, 5), 'wl_pavilion': pavilion, 'wl_weather': weather, 'wl_timber': timber, 'wl_block': blocks, 'wl_apron': apron, 'wl_plaza': plaza, 'wl_cable': cableway, 'wl_mikado': pheasants, 'wl_break': tea_break}
+       'wl_gate': gate, 'wl_temple': temple, 'wl_strings': strings, 'wl_tea': tea_house, 'wl_lodge': lodge, 'wl_station': station, 'wl_police': police, 'wl_deck': deck(9), 'wl_deckb': deck(18), 'wl_summit': summit, 'wl_three': stone3000, 'wl_crag': crag(3, 3.6, 7), 'wl_cragb': crag(8, 4.6, 9), 'wl_cragc': crag(14, 2.8, 6), 'wl_pavilion': pavilion, 'wl_weather': weather, 'wl_timber': timber, 'wl_block': blocks, 'wl_apron': apron, 'wl_plaza': plaza, 'wl_yard': yard, 'wl_tub': tub, 'wl_bench': bench, 'wl_cable': cableway, 'wl_mikado': pheasants, 'wl_break': tea_break}
 
 
 def main():

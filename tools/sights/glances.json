@@ -1877,6 +1877,31 @@
  ],
  "wuling": [
   {
+   "name": "The farmer’s lift",
+   "fromM": 1945,
+   "toM": 1978,
+   "lat": 24.182961,
+   "lon": 121.326837,
+   "topM": 6,
+   "maxDeg": 30,
+   "backM": 2,
+   "wideDeg": 2,
+   "easeM": 40,
+   "clearM": 30
+  },
+  {
+   "name": "Mikado pheasants",
+   "fromM": 3262,
+   "toM": 3284,
+   "lat": 24.179731,
+   "lon": 121.316924,
+   "topM": 0,
+   "maxDeg": 14,
+   "backM": 0,
+   "wideDeg": 0,
+   "easeM": 30
+  },
+  {
    "name": "Through the gap",
    "fromM": 3170,
    "toM": 3250,
