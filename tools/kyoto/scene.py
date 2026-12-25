@@ -22,7 +22,7 @@ def dress(S, H):
     S['weather'] = {'presets': ['clear', 'clouds', 'rain'], 'labels': {'clear': 'Gold, then lanterns', 'clouds': 'Blossom cloud', 'rain': 'Spring rain by lamplight'}}
     S['title'], S['region'] = 'Kyoto', 'Kyoto, Japan'
     S['description'] = 'One evening in cherry week, from the vermilion gates of Fushimi Inari in the last gold to the pagoda lane and Gion as the lanterns come on; past the great torii, along the cherry canal and through the lantern market, up to the golden pavilion glowing in its pond, then bamboo, moonlight and the timber bridge at Arashiyama.'
-    S['keepClear'] = True; S['vegetation']['zones']['town'] = {}; S['streetFurniture'] = False; S['placeLodM'] = [110, 4000]; S['placeGlow'] = .95; S['place'] = []; S['signs'] = []; S['boards'] = []; S['company'] = 5
+    S['keepClear'] = True; S['streetFurniture'] = False; S['placeLodM'] = [110, 4000]; S['placeGlow'] = .95; S['place'] = []; S['signs'] = []; S['boards'] = []; S['company'] = 5
     api = dict(END=END, FIN=FIN, m=m, ll=ll, H=H, z=lambda a, b, **o: {'fromM': m(a) if a > 0 else 0, 'toM': min(END, m(b)), **o})
     for part in ('road', 'light', 'city', 'green', 'life', 'finish', 'after'):
         try: q = importlib.import_module(f'kyoto.{part}')

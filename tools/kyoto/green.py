@@ -27,6 +27,7 @@ def apply(S, api):
     for a, b, l0, l1, r in ((0, GATES[1] + 40, 0, 0, 7.6), (STONE - 34, STONE + 34, 8, 44, 9), (NINNA - 42, NINNA + 42, 8, 44, 9), (KINB - 330, KINB + 6, 0, 0, 9), (KINB, KIN1 + 50, 8, 8, 8), (BAMBOO[0] - 6, BAMBOO[1] + 6, -20, 20, 9), (LAST[0], END, -12, 13, 9), (LAST[0] - 20, END, 26, 46, 11), (CHERRY[0], CHERRY[1], -8, 8, 8), (POND[0] - 40, POND[1] + 30, -6, 9, 9), (QUAY[0] - 60, QUAY[1], 0, 8, 9)):
         for q in np.arange(a, b + 1, r * 1.5):
             for d in np.arange(l0, l1 + .1, r * 1.5): c(off(q, d), r)
+    V += [{'fromM': m(a) if a else 0, 'toM': m(b), 'widthM': 18} for a, b in ((0, 100), (600, PATH[0] + 60), (PATH[1] + 40, TEA[0] + 20), (TEA[1] - 30, KIN0 + 70), (BAMBOO[1] + 6, QUAY[1] + 4))]
     for q in city.ITEMS:
         if q['asset'][:3] in ('fa_', 'st_') and q['asset'] != 'fa_wheel' and POND[0] - 100 < q['m'] < BAMBOO[0] or q['asset'] in ('fa_house0', 'fa_house1'): c(q['p'], 11 if 'house' in q['asset'] else 5)
     e = land.PAV; [c(e + np.array(v), 14) for v in ((0, 0), (22, 4), (44, 0), (60, 0), (-20, 8), (10, 22), (30, 18))]
