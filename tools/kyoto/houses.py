@@ -72,10 +72,10 @@ def afar(seed, W=92, D=72):      # a quarter of the town far off: roofs in rows,
                 w = R.uniform(7, 14); h = R.uniform(3.4, 5.4); r = R.uniform(1.4, 2.0); e = 7.2; c = tint(['#b89a6a', '#a98c62', '#8f7350', '#d0c2a2'][R.integers(4)], .9); t = tint(TILE, .84 + .3 * R.random()); g = R.random(); zz = z + R.uniform(-.6, .6)
                 m.quad((x + w, -2, zz), (x, -2, zz), (x, h, zz), (x + w, h, zz), c, .05); m.quad((x, -2, zz + e), (x + w, -2, zz + e), (x + w, h, zz + e), (x, h, zz + e), c, .05)
                 for z0, s in ((zz - .6, 1), (zz + e + .6, -1)): P = [(x + w + .3, h - .2, z0), (x - .3, h - .2, z0), (x - .3, h + r, zz + e / 2), (x + w + .3, h + r, zz + e / 2)]; m.quad(*(P if s > 0 else [P[1], P[0], P[3], P[2]]), t, .02, .2)
-                for X, s in ((x, -1), (x + w, 1)): m.add([(X, -2, zz), (X, -2, zz + e), (X, h, zz + e), (X, h + r, zz + e / 2), (X, h, zz)], [(s, 0, 0)] * 5, rgb(tint(c, .82)), [0, 1, 2, 0, 2, 3, 0, 3, 4, 0, 2, 1, 0, 3, 2, 0, 4, 3], .04)
+                for X, s in ((x, -1), (x + w, 1)): m.add([(X, 0, zz), (X, 0, zz + e), (X, h + r, zz + e / 2)], [(s, 0, 0)] * 3, rgb(tint(c, .82)), [0, 2, 1] if s > 0 else [0, 1, 2], .04) if far else m.add([(X, -2, zz), (X, -2, zz + e), (X, h, zz + e), (X, h + r, zz + e / 2), (X, h, zz)], [(s, 0, 0)] * 5, rgb(tint(c, .82)), [0, 1, 2, 0, 2, 3, 0, 3, 4, 0, 2, 1, 0, 3, 2, 0, 4, 3], .04)
                 for q, zf, s in ((x + w * .3, zz - .05, 1), (x + w * .7, zz + e + .05, -1)):
-                    if g < .62: m.quad((q + .9 * s, 1.0, zf), (q - .9 * s, 1.0, zf), (q - .9 * s, 2.5, zf), (q + .9 * s, 2.5, zf), '#ffc071', .95)
+                    if g < .62 and (not far or s > 0) or far and g < .3: m.quad((q + .9 * s, 1.0, zf), (q - .9 * s, 1.0, zf), (q - .9 * s, 2.5, zf), (q + .9 * s, 2.5, zf), '#ffc071', .95)
                 x += w + R.uniform(.8, 5)
         return m
     return f
-for i in range(4): thing(f'ky_far{i}', 92, 72, 3200)(afar(60 + i))
+for i in range(4): thing(f'ky_far{i}', 92, 72, 1900)(afar(60 + i))
