@@ -20,7 +20,9 @@ ST = [
     (KN5, LEAVE, 4.8, 3.4, 'stone', 't'),                                # KN 5, out
     (LEAVE, FOOT, 4.8, 3.0, 'none', 4.8, 3.0, 'none'),                   # KN 5, falling to the wetland
     (FOOT, COB, 4.8, 3.0, 'stone', 4.8, 3.0, 'stone'),                   # round at the bottom
-    (COB, HEAD, 3.3, 1.7, 'none', 3.3, 1.7, 'none'),                     # Kimihurura
+    (COB, 12870, 3.3, 6.6, 'none', 3.3, 6.6, 'none'),                     # Kimihurura: its foot, open for the crowd
+    (12870, 13880, 3.3, 1.7, 'none', 3.3, 1.7, 'none'),                   # between the walls
+    (13880, HEAD, 3.3, 6.2, 'none', 3.3, 6.2, 'none'),                    # and its head
     (HEAD, BACK, 4.6, 2.6, 'stone', 4.6, 2.6, 'stone'),
     (BACK, PART, 4.8, 3.4, 'stone', 't'),                                # KN 5, home
     (PART, 15000, 5.0, 3.6, 'stone', 5.0, 3.6, 'stone'),
