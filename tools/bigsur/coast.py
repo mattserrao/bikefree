@@ -29,7 +29,7 @@ def apply(S, api):
         d = sea(m)
         if not (30 < d < 190) or n and m - n < (330 if m < 13000 else 420) or on_bridge(m, 60) and m < 15000: continue
         k = (m // 10) % 5; r = d + (16, 30, 22, 44, 26)[k]; n = m; sc = (.55, .8, .6, .95, .7)[k] * (1 if m < 13000 else 1.35); P.append(put(f'bs_skerry_wornrock{"ab"[k % 2]}', m, 'right', r, yAbs=-1.2, rot=(m * 7) % 360, scale=round(sc, 2), keep=True, overRoad=True, clearM=0)); P.append(put(rock('ce'[k % 2]), m + 24, 'right', r - 6, yAbs=-.6, rot=(m * 3) % 360, scale=round(1.7 * sc, 2), keep=True, overRoad=True, clearM=0))
-        B.append({'atM': m, 'right': r + 5, 'y': 0, 'highM': round(9 + 7 * sc + 2 * (k % 3)), 'wideM': round(9 + 6 * sc), 'everyS': round(9.2 + 1.3 * k, 1), 'phase': round((m * .0381) % 1, 2), 'puffs': 56, 'sizeM': 4.4})
+        if not 10430 < m < 10660: B.append({'atM': m, 'right': r + 5, 'y': 0, 'highM': round(9 + 7 * sc + 2 * (k % 3)), 'wideM': round(9 + 6 * sc), 'everyS': round(9.2 + 1.3 * k, 1), 'phase': round((m * .0381) % 1, 2), 'puffs': 56, 'sizeM': 4.4})
     S['swellBursts'] = B[:44]
     # ---- the parapet of 1932 along the drop
     walls = [(13800, 14080), (14900, 15110), (16960, 17170), (17480, 17800), (18000, 18130), (18420, 18760), (19060, 19300), (19480, 19720), (2120, 2180), (3600, 3700), (4290, 4380), (7780, 7830), (10440, 10516), (12880, 12980)]
