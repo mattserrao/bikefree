@@ -8,7 +8,7 @@ def apply(S, api):
     R, W, END, FIN = api['R'], api['W'], api['END'], api['FIN']; items = S['roadKit']['items']; it = lambda a, m, sd, lat, **o: items.append({'asset': a, 'atM': round(m, 1), 'side': sd, 'lat': round(lat, 1), **o})
     for sd in ('left', 'right'): it('arche', 30572, sd, 9.4, foot=False)
     for k, m in enumerate(range(30590, 30940, 24)): it(f'fanion{k % 3}', m, ('left', 'right')[k % 2], 8.6)
-    for m, a in zip((30602, 30614, 30627, 30641), ('hanut0', 'hanut1', 'dar3', 'hanut2')): it(a, m, 'left', 14, foot=False)
+    for m, a in zip((30602, 30614, 30627, 30647), ('hanut0', 'hanut1', 'dar3', 'hanut2')): it(a, m, 'left', 14, foot=False)
     for m, a in zip((30690, 30701, 30712, 30722, 30732), ('dar1', 'hanut6', 'hanut4', 'dar0', 'hanut5')): it(a, m, 'left', 14.5, foot=False)
     for m, a in zip((30606, 30617, 30628), ('dar4', 'hanut5', 'hanut1')): it(a, m, 'right', 14, foot=False)
     for m, a in zip((30822, 30834, 30846), ('hanut4', 'dar7', 'hanut5')): it(a, m, 'right', 15, foot=False)

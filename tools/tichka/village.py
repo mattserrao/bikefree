@@ -61,7 +61,7 @@ def apply(S, api):
     line(17496, 'left', ('h0', 'h3', '6', '1')); line(17498, 'right', ('h2', '3', 'h4', '7')); [it('ligne', 17548 + 8 * k, 'right', 8.4) for k in range(2)]; [it('banc', 17512 + 3.4 * k, 'left', 7.6) for k in range(4)]; folk(17530, 'left', 8, 5, 25); folk(17530, 'right', 8.3, 4, 25)
     # ---- the corners of the bare climb, each with its own goods
     it('stall0', 18590, 'right', 8.8); it('stall2', 18597, 'right', 8.8); line(18606, 'right', ('h6',), 11.5); it('mule2', 18636, 'right', 9.5, rot=70); folk(18597, 'right', 7.6, 3, 7)
-    it('arganier', 19112, 'right', 13.5, scale=1.15); it('gens5', 19122, 'right', 10, rot=30); [it(f'chevre{k}', 19098 + 5 * k, 'right', 9 + (k * 3) % 5, rot=70 * k) for k in range(5)]
+    it('arganier', 19112, 'right', 13, scale=1.4); it('gens5', 19122, 'right', 10, rot=30); [it(f'chevre{k}', 19098 + 5 * k, 'right', 9 + (k * 3) % 5, rot=70 * k) for k in range(5)]
     line(19526, 'right', ('h3', '1')); tea(19556, 'right', 8); [it('banc', 19532 + 3.3 * k, 'right', 7.6) for k in range(3)]; folk(19540, 'right', 8.2, 4, 12); it('mule0', 19592, 'right', 9.2, rot=60)
     line(20216, 'right', ('h2', 'h0', 'h1', '4')); line(20220, 'left', ('3', '1')); [it('ligne', 20262 + 8 * k, 'right', 8.6) for k in range(4)]; folk(20250, 'right', 8.0, 6, 28)
     it('stall1', 20880, 'right', 8.6); it('stall0', 20887, 'right', 8.6); it('ammonite', 20898, 'right', 9, rot=-14, scale=.85); line(20906, 'right', ('1',)); folk(20886, 'right', 7.5, 3, 6)

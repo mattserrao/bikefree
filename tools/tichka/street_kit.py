@@ -12,7 +12,7 @@ from hunza.small import person as figure
 from hunza.street_kit import EXTRA as HUNZA
 P = lambda *a: os.path.join(ROOT, *a)
 EXTRA, REACH, FOOT = {}, {}, {}
-EARTHS = ('#b9805a', '#a96c4c', '#c39069', '#b4754f', '#9f6a50', '#c79b74'); STONE, STONE2, BEAM, ROOFC, LIME, DARK, PANE = '#a08a74', '#8a7462', '#5a4330', '#b48f6c', '#efe4d0', '#2a221c', '#38434a'
+EARTHS = ('#b9805a', '#a96c4c', '#c39069', '#b4754f', '#9f6a50', '#c79b74'); STONE, STONE2, BEAM, ROOFC, LIME, DARK, PANE = '#937c67', '#826c5b', '#5a4330', '#b48f6c', '#efe4d0', '#2a221c', '#38434a'
 BLUE, GREEN, WOOD = '#2f6a92', '#3c7a58', '#7a5230'
 N = lambda far, a, b: b if far else a
 
@@ -59,7 +59,7 @@ def drying(m, w, d, y, far, k):
     """what lies on a roof: maize, peppers, a rug over the edge, hay"""
     R = np.random.default_rng(k + 50); y += .33
     if k % 4 == 0: m.box(-w * .2, y, d * .45, w * .34, .05, d * .4, '#d9a53a'); m.box(w * .22, y, d * .5, w * .26, .05, d * .3, '#b8402a')
-    if k % 4 == 1: rug(m, w * .18, y + .12, -.22, 1.5, 2.0, k)
+    if k % 4 == 1: rug(m, w * .16, y + .12, -.26, .95, 1.9, k)
     if k % 4 == 2: [m.ball(-w * .2 + R.uniform(-.8, .8), y + .3, d * .6 + R.uniform(-.7, .7), R.uniform(.55, .8), tint('#c9a95a', R.uniform(.9, 1.08)), N(far, 8, 5), sy=.7) for _ in range(N(far, 5, 2))]
 
 
@@ -262,9 +262,9 @@ for k, (h, L) in enumerate(((.85, 4.0), (1.5, 4.0), (2.3, 4.0))): thing(('mur', 
 
 @thing('orge', 260, 0)
 def barley(far):      # a bed of young barley, 4 by 5 m, in rows
-    m = M(125); R = np.random.default_rng(3); m.quad((-2, .03, -2.5), (-2, .03, 2.5), (2, .03, 2.5), (2, .03, -2.5), '#5a6a36')
+    m = M(125); R = np.random.default_rng(3); m.quad((-2, .03, -2.5), (-2, .03, 2.5), (2, .03, 2.5), (2, .03, -2.5), '#5c6440')
     for z in np.arange(-2.3, 2.4, N(far, .42, 1.2)):
-        for x in np.arange(-1.9, 2, N(far, .5, 1.3)): h = R.uniform(.34, .5); a = R.uniform(0, 3.1); w = N(far, .30, .7); u, v = math.cos(a) * w, math.sin(a) * w; m.quad((x - u, 0, z - v), (x + u, 0, z + v), (x + u * .8, h, z + v * .8), (x - u * .8, h, z - v * .8), tint('#738a3e', R.uniform(.8, 1.15)), both=True)
+        for x in np.arange(-1.9, 2, N(far, .5, 1.3)): h = R.uniform(.34, .5); a = R.uniform(0, 3.1); w = N(far, .30, .7); u, v = math.cos(a) * w, math.sin(a) * w; m.quad((x - u, 0, z - v), (x + u, 0, z + v), (x + u * .8, h, z + v * .8), (x - u * .8, h, z - v * .8), tint('#76804a', R.uniform(.8, 1.15)), both=True)
     return m
 
 
@@ -335,9 +335,9 @@ def goat_tree(far):      # an old thorny tree with goats standing on its boughs
     for i in range(6): a = i / 6 * 6.283 + R.uniform(-.2, .2); L = R.uniform(2.6, 3.6); b = (math.cos(a) * L * .5, 2.0 + R.uniform(0, .4), math.sin(a) * L * .5); e = (math.cos(a) * L, 2.75 + R.uniform(0, 1.1), math.sin(a) * L); m.rod((0, .8, 0), b, .30, .19, s, T); m.rod(b, e, .19, .09, s, T); P_.append((b, e, a)); up = (b[0] * .6, 4.3 + R.uniform(0, .6), b[2] * .6); m.rod(b, up, .13, .06, 5, T)
     m.rod((0, .8, 0), (.2, 4.6, .1), .3, .1, s, T)
     for b, e, a in P_ + [((0, 4, 0), (0, 5.0, 0), 0)]:
-        for j in range(N(far, 7, 3)): q = np.array(e) + R.normal(0, .62, 3) * (1, .42, 1) + (0, .35, 0); m.ball(*q, R.uniform(.42, .72), tint('#6b7a38', R.uniform(.8, 1.2)), N(far, 6, 5), sy=.62)
-    for i, (b, e, a) in enumerate(P_): t = .72; p = np.array(b) + (np.array(e) - b) * t; goat(m, p[0], p[1] + .12, p[2], 1.0, GOATS[i % 5], far, a + 1.4 * (i % 2))
-    goat(m, .1, 4.55, .1, 1.0, GOATS[2], far, .7); goat(m, 2.0, 0, -2.6, 1.05, GOATS[0], far, 2.2, .8); goat(m, -2.6, 0, -1.6, 1.05, GOATS[1], far, .4); return m
+        for j in range(N(far, 7, 3)): q = np.array(e) * (1.22, 1.0, 1.22) + R.normal(0, .55, 3) * (1, .40, 1) + (0, .1, 0); m.ball(*q, R.uniform(.42, .72), tint('#6b7a38', R.uniform(.8, 1.2)), N(far, 6, 5), sy=.62)
+    for i, (b, e, a) in enumerate(P_): t = .72; p = np.array(b) + (np.array(e) - b) * t; goat(m, p[0], p[1] + .12, p[2], 1.25, ('#efe6d6', '#c08a5e', '#e6dccb')[i % 3], far, a + 1.4 * (i % 2))
+    goat(m, .1, 5.25, .1, 1.25, '#f2eadc', far, .7); goat(m, 2.0, 0, -2.6, 1.05, GOATS[0], far, 2.2, .8); goat(m, -2.6, 0, -1.6, 1.05, GOATS[1], far, .4); return m
 
 
 WEAR = (('#d9c9a8', '#efe4d0', 0), ('#7a5a42', '#d8c8a8', 0), ('#2c4a72', '#efe4d0', 0), ('#b23a2c', '#d9a53a', 1), ('#5f7a4a', '#f0dfc0', 1), ('#8a8478', '#6a4a36', 0), ('#c8552f', '#2c5a78', 1), ('#efe4d0', '#c8552f', 0))
@@ -432,11 +432,11 @@ for k in range(4): thing(f'banc_roche{k}', 700, .3)(rock(k))
 
 
 def boulder(k):
+    """a block of the hill's rock with broken faces, half in the ground (the hull of a few points)"""
     def f(far):
-        m = M(210 + k); R = np.random.default_rng(60 + k); n = N(far, 8, 6); a = R.uniform(.8, 1.2, (4, n)); C = ('#97705e', '#a88068', '#84604f')[k]; ring = [[(math.cos(i / n * 6.283) * r * a[j, i], h, math.sin(i / n * 6.283) * r * a[j, i] * .8) for i in range(n)] for j, (r, h) in enumerate(((.95, -.3), (1.05, .35), (.8, .85), (.35, 1.15)))]
-        for j in range(3):
-            for i in range(n): q = (i + 1) % n; m.quad(ring[j][q], ring[j][i], ring[j + 1][i], ring[j + 1][q], rgb(C) * (.82 + .1 * j) * R.uniform(.94, 1.06))
-        for i in range(n): m.add([ring[3][(i + 1) % n], ring[3][i], (0, 1.2, 0)], [(0, 1, 0)] * 3, rgb(C) * 1.14, [0, 1, 2])
+        from scipy.spatial import ConvexHull
+        m = M(210 + k); R = np.random.default_rng(70 + k); n = N(far, 22, 12); v = R.normal(size=(n, 3)); v /= np.linalg.norm(v, axis=1)[:, None]; v = v * R.uniform(.82, 1.08, n)[:, None] * ((1.25, .78, .95), (1.0, 1.0, .85), (1.45, .66, 1.0))[k] + (0, .25, 0); v[:, 1] += v[:, 0] * (.18, -.12, .1)[k]; h = ConvexHull(v); C = ('#97705e', '#a5806a', '#8a6554')[k]
+        for q, e in zip(h.simplices, h.equations): p = v[q]; o = e[:3]; p = p if np.dot(np.cross(p[1] - p[0], p[2] - p[0]), o) > 0 else p[::-1]; m.add(list(p), [tuple(o)] * 3, rgb(C) * (.86 + .22 * max(0, o[1])) * R.uniform(.93, 1.07), [0, 1, 2])
         return m
     return f
 for k in range(3): thing(f'bloc{k}', 260, .4)(boulder(k))
@@ -444,6 +444,10 @@ for k in range(3): thing(f'bloc{k}', 260, .4)(boulder(k))
 
 @thing('but', 260, 0)
 def goal(far): m = M(220); [m.rod((q * 2.4, 0, 0), (q * 2.4, 2.1, 0), .06, .06, 5, '#f0ece2') for q in (-1, 1)]; m.rod((-2.4, 2.1, 0), (2.4, 2.1, 0), .06, .06, 5, '#f0ece2'); return m
+
+
+@thing('ballon', 160, 0)
+def ball_(far): m = M(221); m.ball(0, .17, 0, .17, '#f2ece0', N(far, 10, 6)); return m
 
 
 def main():

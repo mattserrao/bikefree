@@ -1,7 +1,7 @@
 // Where a mountain road is blasted into the hillside: a wall of bare rock in level beds, as high as the land behind it asks, water running down it here and there. [trollstigen treatment, 24 Dec 2026]
 //
 //   scene "rockCuts": [{ "fromM", "toM", "side": "left" | "right", "footM": how far from the road's middle its foot stands, 7.2; "maxM": no higher than this, 9; "minM": no wall where the land rises less, 1.5; "backM": how far behind the foot the land is asked for its height, 9;
-//     "bedM": a bed's thickness, 1.3; "jointM": 3.6; "deepM": how far blocks stand out, .8; "color", "color2": its two greys; "wet": 0–1 how much of it runs with water, .5; "seed" }]
+//     "bedM": a bed's thickness, 1.3; "jointM": 3.6; "deepM": how far blocks stand out, .8; "color", "color2": its two greys; "wet": 0–1 how much of it runs with water, .5; "dim": pale rock turned down again where the renderer brightens it ([tichka treatment], off unless given); "seed" }]
 //   const C = new RockCuts(parent, list, { frameAt, heightAt, end, low, gain: how much brighter its rock is painted (a renderer without a stone skin of its own) })      C.group · C.dispose()
 // Its top leans back into the slope and ends under the grass; both ends run out into the ground. It keeps clear of every other leg of the road. One draw per 400 m.
 import * as THREE from '../../../../vendor/three.js';
@@ -23,7 +23,7 @@ export class RockCuts {
     const other = (x, z, s) => { let d = 99; for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) for (const q of road.get(`${Math.floor(x / 20) + i},${Math.floor(z / 20) + j}`) || []) if (Math.abs(q[2] - s) > 45) d = Math.min(d, Math.hypot(q[0] - x, q[1] - z)); return d; };
     const chunks = new Map(), into = (s) => { const k = Math.floor(s / 400); return chunks.get(k) || chunks.set(k, new Faces()).get(k); }, c = new THREE.Color();
     for (const q of list || []) {
-      const sd = q.side === 'left' ? -1 : 1, foot = q.footM ?? 7.2, back = q.backM ?? 9, bed = (q.bedM ?? 1.3) * (low ? 1.7 : 1), o = { jointM: q.jointM ?? 3.6, deepM: q.deepM ?? .8, seed: q.seed ?? 0 }, A = new THREE.Color(q.color || '#43484a'), B = new THREE.Color(q.color2 || '#5b5f5e'), wet = q.wet ?? .5, R = [];
+      const sd = q.side === 'left' ? -1 : 1, foot = q.footM ?? 7.2, back = q.backM ?? 9, bed = (q.bedM ?? 1.3) * (low ? 1.7 : 1), o = { jointM: q.jointM ?? 3.6, deepM: q.deepM ?? .8, seed: q.seed ?? 0 }, A = new THREE.Color(q.color || '#43484a'), B = new THREE.Color(q.color2 || '#5b5f5e'), wet = q.wet ?? .5, R = []; if (gain !== 1 && q.dim) { A.multiplyScalar(q.dim); B.multiplyScalar(q.dim); }
       for (let s = Math.max(1, q.fromM); s <= Math.min(end - 1, q.toM); s += step) {
         const f = frameAt(s), at = (l) => [f.x - f.fz * sd * l, f.z + f.fx * sd * l]; let far = foot + 1; while (far < foot + back + 5 && other(...at(far + 1), s) > 7.6) far += 1;
         const l = Math.min(far, foot + back), g = heightAt(...at(l)); R.push({ s, f, at, far, rise: other(...at(foot + 1.5), s) < 8.4 ? 0 : g - f.y });

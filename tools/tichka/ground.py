@@ -13,7 +13,7 @@ from tichka import Road
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); PATH = os.path.join(ROOT, 'routes/scenes/tichka-terrain.grid.bin.gz'); FAR = os.path.join(ROOT, 'routes/scenes/tichka-far.json'); NOTE = 'tools/tichka/ground.py'
 S = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1))
 W = Road()
-from tichka.places import BENCHES, ROCK, STEPS, OPEN      # where things stand: one list for the ground and for the scripts that build on it
+from tichka.places import BENCHES, ROCK, STEPS, OPEN, RAISED      # where things stand: one list for the ground and for the scripts that build on it
 PEAK = (137, 4700, 3480, 1500)      # from the finish: which way (compass), how far, how high, how broad its shoulders
 
 
@@ -48,6 +48,8 @@ def shape(h, la, lo):
     # ---- fields in broad steps below the road, down to the stream
     for a, b, sd, r0, r1, drop, slope in STEPS:
         k = S(a - 50, a + 30, m) * S(b + 50, b - 30, m) * S(r1 + 45, r1, r) * S(r0 - 3, r0 + 5, r) * (side == (1 if sd == 'right' else -1)); plane = road - drop - slope * (r - r0) + .5 * noise(x, y, 60, 9); out = out + (np.clip(out, plane - 2.5, plane + .8) - out) * k
+    # ---- and terraces over it
+    for a, b, up in RAISED: k = S(a - 14, a + 6, m) * S(b + 14, b - 6, m) * S(40, 25, r) * S(3.6, 5, r) * (side > 0); out = out + (road + up * S(5, 11, r) + .03 * np.maximum(r - 11, 0) - out) * k
     # ---- level places
     for a, b, sd, r1, up in BENCHES:
         e = 24 if b - a > 60 else 12; soft = 16 if r1 < 30 else 34; k = S(a - e, a + 2, m) * S(b + e, b - 2, m) * S(r1 + soft, r1, r) * S(2.6, 4.4, r) * (side == (1 if sd == 'right' else -1)); out = out + (road + up - out) * k
