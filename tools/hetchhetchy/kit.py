@@ -59,7 +59,7 @@ def slab(seed, L, D):
     """shells of granite: broad thin plates, each set back on the one below, broken at the front"""
     def f(far):
         m = M(seed); R = np.random.default_rng(seed)
-        for k in range(4 if far < 2 else 2): stone(m, (R.uniform(-.6, .6), .25 + k * .85, D * .10 * k), (L * (.62 - .09 * k), .62, D * (.62 - .09 * k)), seed * 5 + k, far, 8, .07, foot=.6)
+        for k in range(4 if far < 2 else 2): stone(m, (R.uniform(-.5, .5), .1 + k * .52, D * .13 * k), (L * (.66 - .10 * k), 1.0, D * (.66 - .10 * k)), seed * 5 + k, far, 8, .07, foot=.6)
         return m
     return f
 
@@ -170,7 +170,37 @@ def bear(k, col, seed, eat):
     return f
 
 
-KIT = {'hh_deera': deer(1.0, 61, True), 'hh_deerb': deer(1.0, 62, False, '#7a5e48'), 'hh_deerc': deer(1.12, 63, False, '#6a503c', 1), 'hh_bear': bear(1.15, '#6b4429', 51, True), 'hh_bearcub': bear(.55, '#5c3a24', 52, False), 'hh_bearcubb': bear(.5, '#4a2f1f', 53, True), 'hh_lupine': mat(41), 'hh_lupineb': mat(42),
+def bark(m, a, b, r0, r1, far, col, dark, seed, bend=0.):
+    """a great trunk with its furrowed bark; its far end torn"""
+    n, k = ((30, 16), (14, 8), (7, 4))[far]; a, b = np.array(a, float), np.array(b, float); T = (b - a) / np.linalg.norm(b - a); s = np.cross(T, (0, 1, 0)); s /= np.linalg.norm(s); u = np.cross(s, T); V, N, C, I = [], [], [], []
+    for j in range(k + 1):
+        t = j / k; p = a + (b - a) * t + u * bend * math.sin(t * math.pi); r = r0 + (r1 - r0) * t ** .8
+        for i in range(n): q = 2 * math.pi * i / n; d = s * math.cos(q) + u * math.sin(q); f = .5 + .5 * math.sin(q * 11 + seed + 1.6 * math.sin(t * 9 + q * 2)); V.append(p + d * r * (.93 + .09 * f + .05 * math.sin(q * 3 + t * 5)) + T * (.9 * math.sin(q * 5 + seed) if j == k else 0)); N.append(d); w = max(0, d[1] - .55) * 1.6; c = rgb(dark) * (1 - f) + rgb(col) * f; C.append((c * (1 - w) + rgb('#5c6a34') * w) * (.55 + .45 * (d[1] + 1) / 2))
+    for j in range(k):
+        for i in range(n): A, B, E, F = j * n + i, j * n + (i + 1) % n, (j + 1) * n + i, (j + 1) * n + (i + 1) % n; g = np.cross(V[B] - V[A], V[E] - V[A]); I += [A, B, E, B, F, E] if g @ N[A] > 0 else [A, E, B, B, E, F]
+    m.add(V, N, np.array(C), I); m.ball(*(b - T * r1 * .75), r1 * .92, '#8f6c49', max(6, n // 2), sy=.9); m.ball(*a, r0 * .97, dark, max(6, n // 2), sy=.9)
+
+
+def roots(m, at, R0, far, seed):
+    r = np.random.default_rng(seed); x, y, z = at; m.ball(x, y, z, R0 * .62, '#5a4632', (14, 9, 6)[far], sy=1)
+    for i in range((22, 14, 7)[far]):
+        q = i * 2.399 + r.uniform(-.2, .2); L = R0 * r.uniform(.75, 1.15); e = (x - r.uniform(.3, 1.3), y + math.sin(q) * L, z + math.cos(q) * L); m.rod((x, y + math.sin(q) * R0 * .3, z + math.cos(q) * R0 * .3), e, .24, .05, (7, 5, 4)[far], ('#6b533b', '#54402d')[i % 2])
+
+
+def spanlog(far):
+    """a fallen cedar, 46 m long, lying over the road from bank to bank, 6 m over it; its foot along +x"""
+    m = M(71); bark(m, (-22, 8.2, 0), (24, 6.9, .8), 1.45, .72, far, '#8a5a3a', '#4a3022', 5, .5); roots(m, (-22.6, 8.0, 0), 3.4, far, 9)
+    for x, z in ((14, 1), (17, -1), (19.5, 1), (21.5, -1)): m.rod((x, 7.4, 0), (x + 1.2, 8.6, z * 2.0), .16, .05, 5, '#6b4a34')
+    return m
+
+
+def rootlog(far):
+    m = M(72); bark(m, (-11, 1.5, 0), (15, .85, .8), 1.5, .8, far, '#8a5a3a', '#4a3022', 8); roots(m, (-11.6, 1.7, 0), 3.0, far, 12)
+    for x, z in ((6, 1), (9, -1), (12, 1)): m.rod((x, 1.4, 0), (x + 1, 2.8, z * 1.6), .15, .04, 5, '#6b4a34')
+    return m
+
+
+KIT = {'hh_spanlog': spanlog, 'hh_rootlog': rootlog, 'hh_deera': deer(1.0, 61, True), 'hh_deerb': deer(1.0, 62, False, '#7a5e48'), 'hh_deerc': deer(1.12, 63, False, '#6a503c', 1), 'hh_bear': bear(1.15, '#6b4429', 51, True), 'hh_bearcub': bear(.55, '#5c3a24', 52, False), 'hh_bearcubb': bear(.5, '#4a2f1f', 53, True), 'hh_lupine': mat(41), 'hh_lupineb': mat(42),
        'hh_a_wornrock': heap(1, [(0, 0, 1.9, 2.6), (2.3, .7, 1.1, 1.3), (-1.9, .9, .8, .9)]), 'hh_b_wornrock': heap(2, [(0, 0, 2.6, 2.2), (-2.7, -.6, 1.2, 1.5), (1.6, 2.0, .7, .7)]), 'hh_c_wornrock': heap(3, [(0, 0, 3.4, 4.3), (3.3, 1.1, 1.6, 2.0), (-3.0, 1.4, 1.2, 1.3), (1.2, -3.0, .8, .8)]), 'hh_d_wornrock': heap(4, [(0, 0, 1.3, 1.5), (1.6, .3, .7, .8)]), 'hh_e_wornrock': heap(5, [(-1.2, 0, 1.6, 3.2), (1.5, .4, 1.8, 2.3), (.2, 1.9, .9, 1.0)]),
        'hh_housea_wornrock': heap(6, [(0, 0, 6.2, 8.6), (6.4, 1.6, 3.0, 4.2), (-6.2, 1.0, 2.4, 2.8), (3.2, -5.4, 1.5, 1.6), (-3.4, -5.6, 1.1, 1.2)]), 'hh_houseb_wornrock': heap(7, [(0, 0, 5.2, 11.0), (-5.2, 1.4, 3.4, 5.4), (5.0, -.8, 2.2, 2.6), (.8, -4.8, 1.3, 1.4)]), 'hh_housec_wornrock': heap(8, [(0, 0, 7.4, 6.4), (7.6, .8, 2.6, 3.4), (-6.9, 2.0, 3.2, 4.4), (-4.6, -4.4, 1.4, 1.5)]),
        'hh_slaba_wornrock': slab(9, 17, 10), 'hh_slabb_wornrock': slab(10, 12, 8), 'hh_silverloga': silverlog(11, 8.5), 'hh_silverlogb': silverlog(12, 6), 'hh_charreda': charred(13, 5.2), 'hh_charredb': charred(14, 3.1), 'hh_fallen': fallen}
