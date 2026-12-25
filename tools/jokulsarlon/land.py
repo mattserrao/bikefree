@@ -46,8 +46,11 @@ def rivers(R):
 
 
 def inside(x, y, ring):
-    from matplotlib.path import Path
-    return Path(ring).contains_points(np.c_[np.ravel(x), np.ravel(y)]).reshape(np.shape(x))
+    X, Y, Q = np.ravel(np.asarray(x, float)), np.ravel(np.asarray(y, float)), np.asarray(ring, float); hit = np.zeros(X.shape, bool)
+    for (ax, ay), (bx, by) in zip(Q, np.roll(Q, -1, 0)):      # (how often a line to the east crosses the ring)
+        if ay == by: continue
+        hit ^= ((ay > Y) != (by > Y)) & (X < (bx - ax) * (Y - ay) / (by - ay) + ax)
+    return hit.reshape(np.shape(x))
 
 
 def shore(R, a, b, off, side=-1, wob=9., seed=3):
