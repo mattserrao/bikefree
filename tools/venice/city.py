@@ -133,7 +133,7 @@ def lay():
                 p = off(m, d); c = foot(p, f, 9.6, 1.0)
                 if abs(m - conv) < 6 or not land.ISLA.buffer(-5).contains(c) or not clear(c, 8.6, .01): continue
                 put('gd_sun' if a > 9000 and m < conv - 26 else 'gd_vine', p, -np.array((way(m)[1], -way(m)[0])), y=TOP - .16)
-    reserve(land.ISLA.buffer(-2).intersection(ROAD.buffer(90)))
+    RI.append(land.ISLA.buffer(-2).intersection(ROAD.buffer(90))); reserve(RI[1])
     # ---- fronts, not backs, on every shore the rider looks at over the water
     n['shores'] = 0; done = unary_union([g.buffer(3) for g in land.SMALL])
     for i, l in enumerate(shore(unary_union([land.VENICE, land.DORSO, land.MURANO]).difference(land.WATER).boundary.difference(done), ROAD.buffer(230))):

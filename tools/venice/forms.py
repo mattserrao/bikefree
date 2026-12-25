@@ -118,6 +118,7 @@ def roof(m, W, D, H, far, rise=None, over=.55, col=TILE, hip=True):
             u = (j + .5) / k; e0 = A[0] + (A[1] - A[0]) * u; top = A[3] + (A[2] - A[3]) * u
             along = (A[1] - A[0]) / L; m.add([e0 - along * .16, e0 + along * .16, top + along * .10, top - along * .10, e0 + nn * .11, top + nn * .09], [nn - along * .7, nn + along * .7, nn + along * .7, nn - along * .7, nn, nn], rgb(tint(col, 1.10 + .12 * m.R.random())), [0, 4, 5, 0, 5, 3, 4, 1, 2, 4, 2, 5])
     m.box(0, H - .32, D / 2, W + .5, .32, D + .5, ISTRIA2)
+    far or m.box(0, H - .06, D / 2, W + 2 * over + .06, .07, D + 2 * over + .06, tint(col, .62))      # the eaves' underside
     if not far:
         for x in np.arange(-W / 2 + .3, W / 2, .62): m.box(x, H - .5, -.2, .16, .2, .4, tint(ISTRIA2, .92))
 def chimney(m, x, z, y, h, far, col='#d8c4a8'):

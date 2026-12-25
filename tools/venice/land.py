@@ -26,7 +26,7 @@ for b in BR: by.setdefault(b['name'], []).append(b)
 RII = {'Ponte dei Frari': (36, 170), 'Ponte San Polo': (190, 40), 'Ponte dei Sospiri': (330, 40), 'Ponte della Riva': (150, 40), 'Ponte Corto': (260, 230), "Ponte dell'Arsenale": (240, 300), 'Ponte dei Colori': (330, 180), 'Ponte Pescheria': (120, 160), 'Ponte Terranova': (170, 160), 'Ponte del Merletto': (200, 170), 'Ponte Storto': (140, 170),
        'Ponte dei Mendicanti': (260, 60), 'Ponte Widmann': (140, 170), 'Ponte dei Bareteri': (110, 120)}
 SMALL = [cross(by[k][0], *v) for k, v in RII.items()]
-ALONG = [(4596, 4752, -1, 5.5), (4880, 5130, 1, 6), (8470, 8630, -1, 5.5), (8760, 9080, -1, 5.5), (9206, 9360, -1, 5.5), (9490, 9670, -1, 5.5), (9800, 9905, -1, 5.5), (10400, 10500, 1, 5), (14644, 14950, -1, 5.0)]      # from, to, side, half width: a canal beside the street
+ALONG = [(4596, 4752, -1, 5.5), (4880, 5130, 1, 6), (8470, 8630, -1, 5.5), (8760, 9080, -1, 5.5), (9206, 9360, -1, 5.5), (9490, 9670, -1, 5.5), (9800, 9905, -1, 5.5), (10400, 10468, 1, 5), (14644, 14950, -1, 5.0)]      # from, to, side, half width: a canal beside the street
 SIDE = [strip(a, b, *sorted((sd * EDGE, sd * (EDGE + 2 * w)))) for a, b, sd, w in ALONG]
 # ---- the islands
 def around(P, r): return LineString(P).buffer(r)
@@ -48,7 +48,7 @@ ARCH = [LineString([tuple(off(b['m'], -26)), tuple(off(b['m'], 26))]).buffer(b['
 WATER = unary_union([GRAND, *SMALL, *SIDE, GLASSRIO, *GAPS])
 TOWNS = unary_union([VENICE, DORSO, GIORGIO, MURANO, ISLA, BURANO]).difference(WATER).buffer(-.6).buffer(.6)
 LAND = unary_union([TOWNS, *[k.difference(unary_union(ARCH)) for k in CAUSE]])
-LANDING = unary_union([strip(8292, 8364, -36, 36), strip(10594, 10700, -36, 36)])      # the hamlet at the garden island's two bridges: paved
+LANDING = unary_union([strip(8278, 8364, -36, 36), strip(10594, 10700, -36, 36)])      # the hamlet at the garden island's two bridges: paved
 CORNER = find(640, -92, 0, 5000)
 QUAYS = [(0, RIALTO - 92, -1), (RIALTO + 92, CORNER - 40, 1), (G0 + 26, G1 - 26, -1), (H1 + 26, H0 - 26, -1), (BACK + 60, INLAND + 20, 1)] + [(a, b, sd) for a, b, sd, w in ALONG]      # where the water lies at the pavement's edge: from, to, side
 def wet(m, sd): return any(a <= m <= b and s == sd for a, b, s in QUAYS)

@@ -71,7 +71,7 @@ def lace(c, A, B, y0, y1, h, col, kind):      # a railing between two points; A,
         c.look((0, 1, 0), P(t0, at_(t0) + hi, -w), P(t1, at_(t1) + hi, -w), P(t1, at_(t1) + hi, w), P(t0, at_(t0) + hi, w), tint(col, 1.04), far=far)
     if kind == 'brick': slab(0, 1, -.1, h - .14, .16, BRICK); slab(0, 1, h - .14, h + .04, .25, ISTRIA); return
     if kind in ('wood', 'timber'):
-        col = '#7a5638'; slab(0, 1, h - .1, h + .03, .09, col); slab(0, 1, .38, .46, .05, col); slab(0, 1, -.12, .08, .12, '#5e4430')
+        col = '#7a5638'; [slab(max(0, t - .09 / L_), min(1, t + .09 / L_), -.1, h + .14, .10, '#6a4a30') for t in (0, 1)]; slab(0, 1, h - .1, h + .03, .09, col); slab(0, 1, .38, .46, .05, col); slab(0, 1, -.12, .08, .12, '#5e4430')
         for i in range(max(1, round(L_ / 1.5))): t = (i + .5) / max(1, round(L_ / 1.5)); slab(t - .05 / L_, t + .05 / L_, 0, h - .05, .06, col, far=False)
         return
     slab(0, 1, h - .15, h + .03, .17, col); slab(0, 1, -.05, .12, .16, col); k = max(1, round(L_ / .38))
@@ -95,6 +95,7 @@ def ramps():
             for t0, t1 in zip(T, T[1:]):
                 a, e = q(t0), q(t1); o0, o1 = q(t0, .14), q(t1, .14); u0, u1 = under(t0 + 1e-6), under(t1 - 1e-6); P = c.P; rt = off(M_ + (t0 + t1) / 2, 1) - off(M_ + (t0 + t1) / 2, 0); face = (s * rt[0], 0, -s * rt[1]); Q = lambda A, B, C, D, col, **k: c.look(face, A, B, C, D, col, **k); inside = abs((t0 + t1) / 2) < g
                 h0, h1 = H[t0] + .02, H[t1] + .02
+                if max(h0, h1) < QUAY + .20 and not inside: continue      # (still level with the quay: its paving is enough)
                 if inside or kind != 'timber': Q(P(a, u0), P(e, u1), P(e, h1), P(a, h0), col if kind in ('stone', 'brick', 'causeway') else '#5e4430')
                 Q(P(o0, h0 - .28), P(o1, h1 - .28), P(o1, h1 + .1), P(o0, h0 + .1), ISTRIA if kind != 'timber' and kind != 'wood' else '#6a4a32')      # a white string at the road's level
                 i0, i1 = q(t0, -.75), q(t1, -.75); c.look((0, 1, 0), P(i0, h0 + .1), P(i1, h1 + .1), P(o1, h1 + .1), P(o0, h0 + .1), '#d8cfbd' if kind not in ('wood', 'timber') else '#8a6848')
@@ -130,21 +131,25 @@ def floors():
         if bands: [lay(c, poly.intersection(b), bands[0] if not how else '#cbbfa8', y + .012, **({'glow': .04, 'gloss': .1} if how else {})) for b in bands[1]]; [lay(c, poly.intersection(b), tint(col, .86), y + .006) for b in bands[2]]
 
 
+PAVED = unary_union([land.strip(a, b, -34, 34) for a, b in ((8292, 8364), (8410, 8470), (10480, 10540), (10594, 10700), (15286, 15345), (5230, 5262), (6338, 6376), (12676, 12716))])      # the open corners that carry a pattern of slabs
 def aprons():
     """the ground between the pavement and whatever comes next, where no house and no square lies: paved in the towns, grass on the garden island"""
-    from . import city; city.lay(); houses = [g for L_ in city.G.c.values() for g in L_ if g is not city.RI[0]]; tree = city.STRtree(houses); n = 0
+    from . import city; city.lay(); houses = [g for L_ in city.G.c.values() for g in L_ if not any(g is r_ for r_ in city.RI)]; tree = city.STRtree(houses); n = 0
     band = ROAD.buffer(34, cap_style=2).difference(ROAD.buffer(4.9, cap_style=2)).intersection(unary_union([land.TOWNS.difference(land.ISLA.difference(ROAD.buffer(13)).difference(land.LANDING)), land.WEDGE]).buffer(-.7)).union(land.WEDGE.difference(ROAD.buffer(5.8, cap_style=2)).buffer(0)); taken = unary_union([houses[i].buffer(.02) for i in sorted(set(tree.query(band)))] + [strip_ for strip_ in (Polygon(f[0].exterior) if f[0].geom_type == 'Polygon' else f[0] for f in FLOORS)]); ramps_ = unary_union([LineString([tuple(at(m)) for m in np.arange(b['m'] - reach(b), b['m'] + reach(b) + 1, 4)]).buffer(5.05 if b['kind'] != 'rialto' else 11.2, cap_style=2) for b in BR]); band = band.difference(taken).difference(ramps_).simplify(.15)
     x0, y0, x1, y1 = band.bounds
     for i in range(int(x0 // 110), int(x1 // 110) + 1):
         for j in range(int(y0 // 110), int(y1 // 110) + 1):
             q = band.intersection(box(i * 110, j * 110, i * 110 + 110, j * 110 + 110))
             for g in getattr(q, 'geoms', [q]):
-                if g.geom_type == 'Polygon' and g.area > 1.5: c = cell(g.representative_point().coords[0], 'ap'); green = land.ISLA.contains(g.representative_point()) and not land.LANDING.intersects(g.representative_point()) or land.WEDGE.contains(g.representative_point()); lay(c, g, '#5f7c38' if green else '#b9ad98', TOP - .05); n += 1
+                if g.geom_type != 'Polygon' or g.area <= 1.5: continue
+                c = cell(g.representative_point().coords[0], 'ap'); green = land.ISLA.contains(g.representative_point()) and not land.LANDING.intersects(g.representative_point()) or land.WEDGE.contains(g.representative_point()); lay(c, g, '#5f7c38' if green else '#b9ad98', TOP - .05); n += 1
+                pz = None if green else g.intersection(PAVED)
+                if pz is not None and pz.area > 2: x0_, y0_, x1_, y1_ = pz.bounds; lay(c, pz.intersection(unary_union([box(x - .03, y0_, x + .03, y1_) for x in np.arange(math.ceil(x0_ / 1.9) * 1.9, x1_, 1.9)] + [box(x0_, y - .03, x1_, y + .03) for y in np.arange(math.ceil(y0_ / 1.2) * 1.2, y1_, 1.2)])), '#9c917d', TOP - .03)
     print('  bare ground covered:', n, 'pieces')
 
 
 def build():
     pieces.clear(); PIECES.clear(); from . import city; city.floors_wanted(FLOORS); n = edges(); ramps(); floors(); aprons(); print(f'  {n} lengths of quay wall, {len(pieces)} pieces')
     for p in pieces.values():
-        if p.name[:2] in ('br', 'ed'): [setattr(m, 'fine', 100) for m in p.m.values()]
+        if p.name[:2] in ('br', 'ed', 'ap'): [setattr(m, 'fine', 100) for m in p.m.values()]
     return {p.name: (lambda far, p=p: p.m[bool(far)]) for p in pieces.values() if p.m[False].V}, {p.name: 2600 if p.name.startswith('ed') else 5000 if p.name.startswith(('fl',)) else 3200 for p in pieces.values()}

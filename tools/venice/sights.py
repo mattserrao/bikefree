@@ -95,6 +95,7 @@ def ducale(far):
         for i in range(n):
             x = -w + (i + .5) * p; P = outline('g' if far else 'g', x, 0, 3.4, p * .80, 4 if far else 10); lit = .85 if i % 2 else .6; m.poly(P, .7 if not far else -.02, '#d89a50', lit); T = [(x - p / 2, 0)] + [(x - p / 2 + p * k / (len(P) - 3), 6.0) for k in range(len(P) - 2)] + [(x + p / 2, 0)]; m.band(P, T, -.12, ISTRIA, -.12)
             if far: continue
+            m.F(x - p * .34, x + p * .34, 0, 2.1, .66, '#7a4a2a', .12); m.box(x, 0, .55, .34, 3.2, .1, '#a8743c', glow=.25); m.ball(x, 3.55, .2, .2, '#ffe6b0', 6, .95)      # what stands in the shade behind, a lamp in every arch
             for a, b in zip(P, P[1:]): m.quad((*a, .7), (*a, -.12), (*b, -.12), (*b, .7), tint(ISTRIA, .8), both=True)
             m.lathe(x - p / 2, 0, -.1, [(.55, 0), (.50, .15), (.44, .2), (.42, 2.5), (.72, 3.2), (.74, 3.5)], 10, MARBLE)
         m.box(0, 6.0, -.1, W, .5, .9, ISTRIA); 
@@ -108,7 +109,7 @@ def ducale(far):
         if not far:      # the rose and white lozenges
             s = 1.5
             for j in range(9):
-                for i in range(int(W / s / 2)): x, y = -w + s + i * 2 * s + (j % 2) * s, 12.9 + j * 1.35; y < H - .8 and x < w - .6 and m.poly([(x - .72, y), (x, y - .62), (x + .72, y), (x, y + .62)][::-1], -.02, PINK2)
+                for i in range(int(W / s / 2)): x, y = -w + s + i * 2 * s + (j % 2) * s, 12.9 + j * 1.35; y < H - .8 and x < w - .6 and not any(abs(x - (-w + W * (q_ + .5) / 7)) < (3.6 if q_ == 3 else 2.4) and y < (26 if q_ == 3 else 21.6) for q_ in range(7)) and m.poly([(x - .72, y), (x, y - .62), (x + .72, y), (x, y + .62)][::-1], -.02, PINK2)
         k = 7; 
         for i in range(k):
             x = -w + W * (i + .5) / k
@@ -240,10 +241,11 @@ def arsenal(far):
     m = V(108)
     for q in (-1, 1):
         x = q * 14; m.paint(lambda: None); m.box(x, -2, 0, 9, 25, 9, BRICK); m.box(x, -2, 0, 9.5, 4.2, 9.5, ISTRIA2); [m.box(x, y, 0, 9.35, .5, 9.35, ISTRIA) for y in (13.4, 20.8)]; m.box(x, 23, 0, 10.2, .9, 10.2, ISTRIA)
+        far or [m.box(x, y, 0, 9.08, .09, 9.08, tint(BRICK, .78)) for y in np.arange(3.2, 23, 1.15) if abs(y - 13.6) > .4 and abs(y - 21) > .4]
         for k in range(5): [m.box(x + (k - 2) * 2.2, 23.9, z, 1.2, 1.9, .7, ISTRIA) or m.lathe(x + (k - 2) * 2.2, 25.8, z, [(.7, 0), (.02, 1.0)], 4, ISTRIA) for z in (-4.7, 4.7)]; [m.box(x + s * 4.7, 23.9, (k - 2) * 2.2, .7, 1.9, 1.2, ISTRIA) for s in (-1, 1)]
         sides_ = [(x, -4.5, 0)]; window(m, x, 15.4, 17.6, 1.5, far, 'r', .4, z=-4.52, frame=ISTRIA); r = 1.75; k = 10 if far else 26
         if q < 0: m.turned(lambda: ([m.poly([(R * math.cos(t), 10.0 + R * math.sin(t)) for t in np.linspace(0, 6.2832, k + 1)[:-1]], z, c, g) for R, z, c, g in ((r * 1.18, -.08, ISTRIA, 0), (r, -.14, '#24365a', .1))], m.box(0, 10, -.2, .14, 1.3, .06, GOLD, glow=.3), m.box(.5, 9.93, -.2, 1.0, .14, .06, GOLD, glow=.3)), x, -4.5)
-        else: lion(m, x, 8.8, -4.9, .95, ISTRIA)
+        else: A_ = outline('r', x, 7.2, 10.6, 5.6, 5 if far else 14); m.poly(A_, -4.6, '#3f5a78', .05); m.band(A_, outline('r', x, 7.2, 10.6, 5.6, 5 if far else 14, .55), -4.8, ISTRIA); m.box(x, 6.6, -4.9, 7.2, .6, 1.0, ISTRIA); lion(m, x + .2, 7.2, -5.1, 1.35, GOLD)
     m.box(22 + 8, -2, 1.5, 24, 11, 3, BRICK); m.box(-22 - 8, -2, 1.5, 24, 11, 3, BRICK)
     for s in (-1, 1): [m.box(s * (19 + 2.4 * k), 9, 1.5, 1.4, 1.7, 1.2, tint(BRICK, 1.08)) for k in range(10)]; m.box(s * 30, 8.6, 1.5, 24.2, .4, 3.4, ISTRIA)
     return m
@@ -273,9 +275,12 @@ def rialto(far):
                 if i == n - 1: m.turned(lambda: (m.band(outline('r', 0, 0, 2.7, 2.5, 8), outline('r', 0, 0, 2.7, 2.5, 8, .32), -.14, MARBLE), m.poly(outline('r', 0, 0, 2.7, 2.5, 8), -.06, '#ffb868', .7), [m.box(q, 0, -.1, .09, 3.8, .06, '#5a3c26') for q in (-.42, .42)], [m.box(0, q, -.1, 2.5, .09, .06, '#5a3c26') for q in (.9, 1.8, 2.7)], [m.box(q * (w / 2 - .1), 0, -.1, .3, H, .24, ISTRIA) for q in (-1, 1)], m.box(0, H - .4, -.12, w, .3, .3, ISTRIA)), xm, zc + d * p / 2, 0 if d < 0 else 180, f)
                 fy = h(zc)
                 def shop(road):
-                    A = outline('r', 0, 0, 2.9, p * .7, 4 if far else 10); m.poly(A, -.05, '#ffb860', .95 if road else .5); far or not road or [(m.box(0, yy, -.09, p * .62, .07, .08, '#7a5030'), [m.box(xx, yy + .07, -.1, .16, .16 + .26 * m.R.random(), .06, ['#8a3a2a', '#3f6a6a', '#b8862e', '#6a3f6a', '#e8dcc0'][m.R.integers(5)], glow=.35) for xx in np.arange(-p * .26, p * .27, .56)]) for yy in (1.55, 2.35)]; m.band(A, outline('r', 0, 0, 2.9, p * .7, 4 if far else 10, .3), -.2, MARBLE)
+                    A = outline('r', 0, 0, 2.9, p * .7, 4 if far else 10); m.poly(A, -.05, '#f0a050' if road else '#ffb860', .74 if road else .5); far or not road or [(m.box(0, yy, -.09, p * .62, .07, .08, '#7a5030'), [m.box(xx, yy + .07, -.1, .16, .16 + .26 * m.R.random(), .06, ['#8a3a2a', '#3f6a6a', '#b8862e', '#6a3f6a', '#e8dcc0'][m.R.integers(5)], glow=.35) for xx in np.arange(-p * .26, p * .27, .56)]) for yy in (1.55, 2.35)]; m.band(A, outline('r', 0, 0, 2.9, p * .7, 4 if far else 10, .3), -.2, MARBLE)
                     if far or not road: return
-                    C = ['#c9543a', '#e2b04a', '#4f8a8a', '#d98aa0', '#7a9a58', '#e8dcc0', '#3f6aa0']; m.box(0, 0, -.35, p * .66, .8, .6, '#5a3c26'); [m.box(x, .8, -.35, .3, .2 + .3 * m.R.random(), .3, C[m.R.integers(7)], glow=.3) for x in np.arange(-p * .28, p * .3, .36)]; [m.ball(x, 2.3 + .3 * m.R.random(), -.3, .13, C[m.R.integers(7)], 6, .45) for x in np.arange(-p * .28, p * .3, .42)]
+                    C = ['#c9543a', '#e2b04a', '#4f8a8a', '#d98aa0', '#7a9a58', '#e8dcc0', '#3f6aa0']; m.box(0, 0, -.35, p * .66, .8, .6, '#5a3c26'); k_ = (i + (s > 0) + (d > 0)) % 3; m.box(0, .8, -.35, p * .7, .07, .72, '#8a5a36', glow=.1); m.box(0, .16, -.67, p * .58, .5, .04, ['#7a2438', '#2f5f6a', '#6a7a3a'][k_])
+                    if k_ == 0: [(m.ball(x, 1.14, -.42, .15, c_, 7, .34, sy=1.35), [m.box(x + e, 1.18, -.575, .05, .035, .02, '#1a1416') for e in (-.055, .055)], m.quad((x - .13, 1.3, -.42), (x + .13, 1.3, -.42), (x + .2, 1.6, -.4), (x - .2, 1.6, -.4), f_, .3, both=True)) for x, c_, f_ in zip(np.arange(-p * .27, p * .3, .5), ['#fbf7ee', GOLD, '#fbf7ee', '#c9b8e0', '#fbf7ee', GOLD, '#e8a0a0', '#fbf7ee'], [GOLD, '#b8322a', '#2f6a8a', GOLD, '#7a3a8a', '#2f7a5a', GOLD, '#b8322a'])]
+                    elif k_ == 1: [m.lathe(x, .87, -.38 + .12 * (n_ % 2), [(.05, 0), (.12, .16 + .04 * (n_ % 3)), (.045, .34), (.10, .46 + .05 * (n_ % 3))], 6, C[(n_ * 3) % 7], .45, .5) for n_, x in enumerate(np.arange(-p * .29, p * .3, .3))]
+                    else: [(m.box(x, .87, -.36, .56, .14, .5, '#b08a5a', glow=.1), [m.ball(x + e, 1.07, -.36 + z_, .105, c_, 5, .28) for e in (-.17, 0, .17) for z_ in (-.13, .1)]) for x, c_ in zip(np.arange(-p * .25, p * .3, .62), ['#e8903a', '#d8403a', '#8ab04a', '#f2d04a', '#7a3a6a', '#e8903a'])]
                     c = ['#a8442f', '#2f6a6a', '#c98a2f'][(i + (s > 0)) % 3]; m.quad((p * .4, 3.5, -.2), (-p * .4, 3.5, -.2), (-p * .4, 3.0, -1.15), (p * .4, 3.0, -1.15), c, .03, both=True)
                 m.turned(lambda: shop(True), x0, zc, 90 if s > 0 else -90, fy - .02); m.turned(lambda: shop(False), x1, zc, -90 if s > 0 else 90, f)
     if not far:      # garlands of lanterns from side to side, one before every pair of shops
@@ -291,7 +296,7 @@ def rialto(far):
             [m.box(q * 6.7, 0, -.15, .9, 11.6, .5, ISTRIA) for q in (-1, 1)]; [m.quad((*a_, 4.3), (*a_, 0), (*b_, 0), (*b_, 4.3), '#d8ccb6', .05, both=True) for a_, b_ in zip(A, A[1:])]
             if not far: m.lathe(0, 9.6, -.3, [(.05, 0), (.34, .15), (.4, .75), (.1, .95)], 8, '#ffe2ae', .95); lion(m, 0, 13.1, -.6, .55, GOLD)
         m.turned(ps, 0, z, 0 if k < 0 else 180, f0)
-        def bay(): A = outline('r', 0, 0, 2.7, 2.5, 4 if far else 10); m.poly(A, -.04, '#ffb860', .9); m.band(A, outline('r', 0, 0, 2.7, 2.5, 4 if far else 10, .3), -.16, MARBLE); far or ([m.box(q, 0, -.1, .08, 3.9, .06, '#5a3c26') for q in (-.42, .42)], m.box(0, 0, -.4, 2.3, .8, .6, '#5a3c26'), [m.box(e, .8, -.4, .3, .25 + .3 * m.R.random(), .3, c, glow=.3) for e, c in zip(np.arange(-.9, 1, .36), ['#c9543a', '#e2b04a', '#4f8a8a', '#d98aa0', '#7a9a58', '#e8dcc0'])], [m.box(q * 1.86, 0, -.12, .34, 5.0, .26, ISTRIA) for q in (-1, 1)])
+        def bay(): A = outline('r', 0, 0, 2.7, 2.5, 4 if far else 10); m.poly(A, -.04, '#f0a050', .74); m.band(A, outline('r', 0, 0, 2.7, 2.5, 4 if far else 10, .3), -.16, MARBLE); far or ([m.box(q, 0, -.1, .08, 3.9, .06, '#5a3c26') for q in (-.42, .42)], m.box(0, 0, -.4, 2.3, .8, .6, '#5a3c26'), [(m.box(e, .8, -.4, .62, .16, .5, '#b08a5a', glow=.1), [m.ball(e + x_, 1.02, -.4 + z_, .11, c, 6, .28) for x_ in (-.19, 0, .19) for z_ in (-.13, .11)]) for e, c in zip((-.72, 0, .72), ['#e8903a', '#d8403a', '#8ab04a'])], [m.box(q * 1.86, 0, -.12, .34, 5.0, .26, ISTRIA) for q in (-1, 1)])
         def flank(): m.F(-4.25, 4.25, 0, 11.7, 0, ISTRIA); m.box(0, 11.3, 0, 8.7, .4, .5, MARBLE); m.box(0, 0, 0, 8.7, .5, .4, ISTRIA2); m.poly(outline('r', 0, 3.4, 7.2, 3.2, 4 if far else 12), -.05, '#ffb860', .8); m.band(outline('r', 0, 3.4, 7.2, 3.2, 4 if far else 12), outline('r', 0, 3.4, 7.2, 3.2, 4 if far else 12, .45), -.2, MARBLE); far or ([m.box(q, 3.4, -.1, .1, 5.2, .08, '#5a3c26') for q in (-.55, .55)], m.box(0, 6.2, -.1, 3.1, .1, .08, '#5a3c26'), balcony(m, -2.4, 2.4, 3.1, far, 1.1))
         z < 0 and [m.turned(flank, s * 8.42, 0, -90 if s > 0 else 90, f0) for s in (-1, 1)]
         [m.turned(bay, s * 4.56, z / 2, 90 if s > 0 else -90, f0) for s in (-1, 1)]
