@@ -2,7 +2,7 @@
 //
 //   scene "ledgeRock": { "spans": [[fromM, toM], …], "footM": how far from the road's middle the wall stands, 4.3; "edgeM": and the edge of the drop, 3.9; "maxM": the wall no higher than this, 13; "tall": [[fromM, toM, maxM], …] higher there;
 //     "deepM": how far down the rock below the road is drawn, 26; "roofs": [{ "fromM", "toM", "highM": 11, "outM": how far past the road's middle it reaches, 1.5 }]; "bare": [[fromM, toM], …] no plants there (falling water); "gaps": [[fromM, toM], …] no rock at all; "level": [[fromM, toM], …] none below the road there, where the land beside it lies level; "bays": [[fromM, toM, footM], …] where the wall stands back for a lorry to wait;
-//     "color", "color2": the rock's two greys, "green": [two greens], "plants": how thick they grow, 1; "chapters": [[fromM, { "tint": the stone's cast, "grow": −.3….3 how much more moss, "plants": times as thick, "vines": their share, .22, "red": 0–1 how many bromeliads in flower }], …] each going over into the next in 300 m; "lip": tufts and small ferns per metre along the edge of the drop and the wall's foot, 0; "seed" }
+//     "color", "color2": the rock's two greys, "green": [two greens], "plants": how thick they grow, 1; "chapters": [[fromM, { "tint": the stone's cast, "grow": −.3….3 how much more moss, "plants": times as thick, "vines": their share, .22, "red": 0–1 how many bromeliads in flower }], …] each going over into the next in 300 m; "hang": 0 no vines under the overhangs (dry pale stone); "lip": tufts and small ferns per metre along the edge of the drop and the wall's foot, 0; "seed" }
 //   const R = new LedgeRock(parent, cfg, { frameAt, heightAt, end, low, gain: how much brighter it is painted (a renderer without a stone skin of its own) })      R.group · R.tick(dt, camera) · R.dispose()
 // Which side rises and which falls is read off the land. Pieces of 120 m are made as the rider comes near and let go behind him; one draw for the rock and one for its plants in each.
 import * as THREE from '../../../../vendor/three.js';
@@ -143,7 +143,7 @@ export class LedgeRock {
       for (let a = 0; a < Math.floor(many + r()); a++) {
         const u = (kind === 'wall' ? 1.9 + r() ** .9 * (N - 5.2) : .6 + r() ** 1.7 * (N - 3.5)), j = Math.floor(u), f = u - j, A = w.P[j], B = w.P[Math.min(N - 1, j + 1)], l = mix(A[0], B[0], f), y = mix(A[1], B[1], f); if (kind === 'wall' && (y < .35 || (l < 2.6 && y < 7))) { r(); r(); continue; }
         if (face2(w.s / 7, y / 6, q.seed + 6) + (r() - .5) * 1.1 < -.30 - ch.grow * 2) { r(); continue; } const [x, zz] = w.at(l + (kind === 'wall' ? .05 : -.05)), dir = kind === 'wall' ? -sd : sd, o = [-w.f.fz * dir, 0, w.f.fx * dir], p = [x, w.f.y + y, zz], under = B[0] < A[0] - .1 && kind === 'wall', pick = r();
-        if (!under && ch.red > 0 && r() < ch.red * .4) bromeliad(L, p, o, .42 + .3 * r(), r, this.G, fine); else if (under || pick < ch.vines) vine(L, p, o, (under ? 1.2 : 2.2) * (.6 + .8 * r()), r, this.G, fine); else if (pick < .82) fern(L, p, o, .95 + 1.05 * r() * r(), r, this.G, fine); else broad(L, p, o, .38 + .34 * r(), r, this.G, fine);
+        if (under && q.hang === 0) continue; if (!under && ch.red > 0 && r() < ch.red * .4) bromeliad(L, p, o, .42 + .3 * r(), r, this.G, fine); else if (under || pick < ch.vines) vine(L, p, o, (under ? 1.2 : 2.2) * (.6 + .8 * r()), r, this.G, fine); else if (pick < .82) fern(L, p, o, .95 + 1.05 * r() * r(), r, this.G, fine); else broad(L, p, o, .38 + .34 * r(), r, this.G, fine);
       }
       if (++n % (fine ? 4 : 14) === 0) yield;
     }
