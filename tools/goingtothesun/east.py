@@ -1,0 +1,17 @@
+"""Down the sunny side (21.7 to 32 km): Siyeh Bend, spruce, the Jackson Glacier Overlook, Baring Creek, then St. Mary Lake with Wild Goose Island, Rising Sun, aspen and grass."""
+from . import SIYEH, JACKSON, SUNPOINT, BARING, GOOSE, RISING, FOOT, way as W
+from .west import lane, board, loose, rel, KEEP
+
+
+def apply(S, api):
+    put = api['put']; P = S['place']
+    S['lookouts'] += [{'atM': JACKSON, 'side': 'right', 'widthM': 10, 'lengthM': 46, 'style': 'gravel'}, {'atM': GOOSE, 'side': 'right', 'widthM': 10, 'lengthM': 50, 'style': 'gravel'}]
+    P += [put('gs_coach', JACKSON - 10, 'right', 9.6, facing='along', rot=0, clearM=2, **KEEP), put('gs_panel', JACKSON + 12, 'right', 13.4, clearM=1.5, **KEEP), put('gs_coach', GOOSE - 14, 'right', 9.6, facing='along', rot=0, clearM=2, **KEEP), put('gs_panel', GOOSE + 6, 'right', 13.6, clearM=1.5, **KEEP)]
+    P += [put('gs_store', RISING + 66, 'left', 23, clearM=9, **KEEP), put('gs_cottage', RISING + 104, 'left', 21, rot=6, clearM=6, **KEEP), put('gs_cottageb', RISING + 134, 'left', 22, rot=-8, clearM=6, **KEEP), put('gs_cottage', RISING + 28, 'left', 22, rot=4, clearM=6, **KEEP), put('gs_jetty', RISING + 330, 'right', 14, y=-.4, clearM=2, overRoad=True, **KEEP)]
+    for k, (m, sd, l, a, s) in enumerate(((22860, 'left', 10, 'gs_stonec', 1.1), (23240, 'right', 10, 'gs_stoneb', 1.5), (23900, 'left', 9.8, 'gs_stonea', 1.7), (24300, 'left', 10, 'gs_stonec', 1.0), (25080, 'left', 10, 'gs_stoneb', 1.6), (25520, 'right', 10, 'gs_stonec', 1.0), (25980, 'left', 10, 'gs_stonea', 1.7), (26480, 'left', 10, 'gs_stonec', 1.0), (27300, 'left', 9.6, 'gs_stoneb', 1.5), (27700, 'left', 10, 'gs_stonec', 1.0), (29040, 'left', 10, 'gs_stonea', 1.7), (30060, 'left', 10, 'gs_stoneb', 1.6), (31120, 'left', 10, 'gs_stonec', 1.0))): P.append(put(a, m, sd, l, rot=k * 59 % 180 - 90, scale=s, y=-.2, clearM=3, **KEEP))
+    fence = lambda a, b, sd, l: [put('gs_jackleg', a + 6 * (k + .5), sd, l, facing='along', rot=90, lean=True, clearM=.5, **KEEP) for k in range(int((b - a) / 6))]; P += fence(29200, 29700, 'left', 8.6) + fence(30300, 30860, 'left', 8.6) + fence(31300, 31980, 'left', 8.6)
+    P += [put('gs_cottageb', 29520, 'left', 30, rot=8, clearM=8, **KEEP), put('gs_cottage', 30620, 'left', 28, rot=-6, clearM=8, **KEEP), put('gs_cottageb', 31560, 'left', 30, rot=4, clearM=8, **KEEP)]
+    FIR, BIRCH, PINE = ('espruce0', 'subfir0', 'espruce1'), ('aspen0', 'aspen1'), ('lodgepole0', 'lodgepole1')
+    S['treeRows'] += [loose(23060, 24460, 8.8, 24, 13, FIR, .1), loose(24920, 26130, 8.8, 24, 14, FIR + PINE, .12, 'left'), loose(24920, 25700, 8.8, 20, 16, FIR + PINE, .12, 'right'), loose(26440, 26860, 8.8, 24, 13, PINE, .1), loose(27480, 27780, 8.8, 24, 14, PINE, .1, 'left'), loose(28760, 29120, 9, 30, 13, BIRCH, .1, 'left'), loose(29160, 29760, 18, 60, 17, BIRCH, .1, 'left'), loose(29780, 30240, 9, 30, 13, BIRCH, .1, 'left'), loose(30260, 30900, 22, 70, 19, BIRCH, .1, 'left'), loose(30920, 31240, 9, 30, 13, BIRCH + PINE, .1, 'left'), loose(31260, 32000, 24, 80, 19, BIRCH, .1, 'left'), loose(28900, 31900, 9.5, 13, 210, BIRCH + PINE, .1, 'right', scale=.85)]
+    S['viewLanes'] += [lane(24480, 24900, 60), lane(27050, 27460, 60), lane(27860, 28400, 70), lane(28480, 32000, 34), lane(26150, 26420, 40)]
+    S['boards'] += [board(JACKSON - 120, 'info', 'Jackson Glacier', 'Overlook'), board(BARING - 100, 'info', 'Baring Creek'), board(GOOSE - 150, 'info', 'Wild Goose Island'), board(RISING - 60, 'info', 'Rising Sun')]

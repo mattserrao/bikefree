@@ -8,7 +8,7 @@ top = lambda z: round(float(Q.height(z)))
 
 def apply(S, api):
     END, FIN, zones, climbs = (api[k] for k in ('END', 'FIN', 'zones', 'climbs'))
-    S['kits'] = []; S['season'] = 'summer'; S['timeOfDay'] = 'morning'; S['switchbacks'] = False; S['placeTrim'] = True; S['placeLodM'] = [110, 340]; S['placeReachM'] = {}
+    S['kits'] = ['models/goingtothesun/park.json']; S['season'] = 'summer'; S['timeOfDay'] = 'morning'; S['switchbacks'] = False; S['placeTrim'] = True; S['placeLodM'] = [110, 340]; S['placeReachM'] = {}
     S['roadAlign'] = {'turns': {'minRadiusM': 14, 'maxShiftM': 4, 'marginM': 25}}; S['roadStub'] = {'lengthM': 4, 'markings': 'us'}; S['paving'] = []; S['treeRows'] = []; S['viewLanes'] = []; S['boards'] = []; S['lookouts'] = []; S['noHerds'] = True; S['cables'] = {'lifts': False, 'power': False, 'reachM': 4000}
     S['snowLineM'] = top(2230); S['treelineM'] = top(1960); S['sound'] = {k: v for k, v in OLD['sound'].items() if k != 'sources'}
     S['palette'] = {**S['palette'], 'grass': '#6f8a4c', 'meadow': '#8c9c58', 'rock': '#8b877f', 'cliff': '#857a72', 'argillite': '#7b7f74', 'cutRock': '#8a837a', 'scree': '#a29c92', 'snow': '#f4f7fa', 'water': '#1f6a78', 'shallowWater': '#4f9a98', 'forest': '#33482f', 'canopy': '#2c4029', 'farTint': '#96a9c0', 'farTintAmount': .3, 'ice': '#d2e6ee', 'sand': '#a39a86', 'turfNeutral': .3}
@@ -29,6 +29,6 @@ def apply(S, api):
     S['road'] = {'markings': 'us', 'surface': 'worn', 'zones': [{'fromM': 0, 'toM': END, 'surface': 'worn', 'tone': 1.08, 'warm': .03, 'pavedM': 6.6, 'centre': 1, 'edges': False, 'patches': .08}]}
     zones(S, (LOOP + 300, WEST[0], {'tone': 1.2, 'pavedM': 6.2}), (*WEST, {'surface': 'tunnel', 'tone': 1.15, 'pavedM': 6.2, 'centre': 1}), (WEST[1], EAST[0], {'tone': 1.2, 'pavedM': 6.2, 'patches': .15}), (*EAST, {'surface': 'tunnel', 'tone': 1.15, 'pavedM': 6.2, 'centre': 1}), (EAST[1], SIYEH, {'tone': 1.15, 'pavedM': 6.2, 'patches': .15}))
     S['bridgeColors'] = {'structure': '#928a7e', 'rail': '#9c9488'}; S['verge'].update(markers={'units': 'mi', 'climbs': [{'name': 'Logan Pass', 'fromM': 8600, 'toM': PASS}]}, rails=False, poles=[], posts=[], debris=[])
-    S['mountainRoad'] = {'tunnels': [{'name': 'West Side Tunnel', 'fromM': WEST[0], 'toM': WEST[1], 'windows': True, 'valleySide': 1}, {'name': 'East Side Tunnel', 'fromM': EAST[0], 'toM': EAST[1], 'valleySide': 1}], 'waterfalls': [], 'guardwalls': [{'fromM': LOOP - 600, 'toM': JACKSON, 'dropM': 3.5}], 'culverts': {'fromM': 8000, 'toM': 30000, 'minDepthM': 3, 'maxCount': 20}}
+    S['mountainRoad'] = {'tunnels': [{'name': 'West Side Tunnel', 'fromM': WEST[0], 'toM': WEST[1], 'windows': True, 'valleySide': 1}, {'name': 'East Side Tunnel', 'fromM': EAST[0], 'toM': EAST[1], 'valleySide': 1}], 'waterfalls': [], 'guardwalls': [], 'culverts': {'fromM': 8000, 'toM': 30000, 'minDepthM': 3, 'maxCount': 20}}
     S['raceDay'] = api['MT'].race(FIN, END, [(0, 120, .5, 2, .88, 'Apgar'), (PASS - 60, PASS + 60, .5, 2, .92, 'Logan Pass'), (FIN - 110, END, 1.0, 2, .97, 'St. Mary')], ['LOGAN PASS'], 1101, kom=[(PASS, 'Logan Pass')]); S['raceDay']['helicopter'] = False
     S['finishView'].update(bearingDeg=212, liftM=12, side='left')

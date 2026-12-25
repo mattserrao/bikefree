@@ -12,6 +12,7 @@ from goingtothesun.land import GRID, KEPT
 HERE = os.path.dirname(os.path.abspath(__file__)); NOTE = 'tools/goingtothesun/ground.py'
 S = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((np.asarray(x, float) - a) / (b - a), 0, 1))
 noise = lambda x, y, w, seed=0: np.sin(x / w + seed + 1.7 * np.sin(y / w * .7 + seed * 2)) * .5 + np.sin(y / w * 1.3 + 2 * np.sin(x / w * .6 + seed)) * .5
+WALL = (17450, 17725)
 MCD, STM = 961.35, 1212.98      # the two lakes
 # how steep a bank may be, by metre: up on the left, down on the left, up on the right, down on the right; between two lines they pass over into each other
 BANK = [(0, .4, .3, .35, .3), (500, .4, .5, .42, .3), (4800, .4, .5, .42, .4), (7700, .45, .4, .45, .4), (11800, .5, .5, .55, .5), (LOOP - 900, .5, .62, .62, .5), (LOOP - 80, .5, .6, .6, .5), (LOOP + 80, .62, .5, .5, .6), (LOOP + 560, .8, .5, .5, .7), (14600, 1.15, .6, .5, .85), (16800, 1.3, .6, .5, .95), (20050, 1.1, .6, .5, .9),
@@ -51,6 +52,10 @@ def shape(h0, la, lo):
     shp = np.shape(h0); h = np.array(h0, float).ravel(); la, lo = np.broadcast_to(la, shp).ravel(), np.broadcast_to(lo, shp).ravel(); r, m, side, road = W.near(la, lo)
     if r.min() > 900: return h.reshape(shp)
     x, y = W.xy(la, lo); lat = r * side; h = conform(h, la, lo, r)
+    # the hills over Lake McDonald and along the creek a little lower than the squeeze leaves them: the morning sun gets down to the road
+    w = np.interp(m, [250, 700, 3900, 4600, 5400, 8900, 9800], [0, .52, .52, .42, .42, .42, 0]) * (side > 0) * S(1900, 1100, r) * S(12, 60, r); h = h - np.maximum(h - road - 4, 0) * w
+    # the Weeping Wall: a cliff beside the road, a shelf over it (the rock and the water are drawn: rockCuts, weepWall)
+    w = S(WALL[0] - 14, WALL[0] + 22, m) * S(WALL[1] + 14, WALL[1] - 22, m) * (side < 0) * (r < 90); up = road + 25.5 * S(10, 19.5, r) + .55 * np.maximum(r - 20, 0); h = h + (np.maximum(up, np.where(r > 45, h, up)) - h) * w * S(8.6, 10.5, r) * S(90, 60, r)
     # Lake McDonald: a strip of grass, a pebble beach, then the water
     on = S(420, 560, m) * S(4120, 4040, m) * (side < 0) * (r < 90); shore = np.maximum(MCD - 1.6, np.minimum(road - .45 - .02 * np.maximum(r - 7, 0), MCD + .7 - .16 * (r - 17 - 2.2 * noise(x, y, 31, 3)))); h = np.where(on > 0, h + (np.where(r < 34, shore, np.minimum(h, MCD - 1.6)) - h) * on * S(5, 8, r), h)
     # St. Mary Lake, right of the road: the bank falls evenly to the water, no hump that hides it

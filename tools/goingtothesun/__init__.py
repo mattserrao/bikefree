@@ -7,10 +7,6 @@ TEXT = ('Glacier’s great road on a clear July morning, all its sights in one r
 
 
 def dress(S, api):
-    from . import base
-    parts = [base]
-    for n in ('rock', 'west', 'wall', 'summit', 'east', 'finish', 'woods', 'life'):
-        try: parts.append(__import__(f'goingtothesun.{n}', fromlist=['apply']))
-        except ModuleNotFoundError: pass
-    for p in parts: p.apply(S, api)
+    from . import base, west, wall, summit, east, finish, life
+    for p in (base, west, wall, summit, east, finish, life): p.apply(S, api)
     return S
