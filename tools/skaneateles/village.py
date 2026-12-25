@@ -57,4 +57,4 @@ def apply(S, api):
     S['homes']['place'] = homes(0, 99999); S['homes'].pop('map', None); S['homes'].update(walls=['#f3f1ea', '#dfe6e6', '#efe4c4', '#b9c9d2', '#f6f3ea', '#c9d4c0', '#ecd9b0', '#f3f1ea', '#a9bcc6'], wear=.02, yards=False)
     row = api['row']; mp = ('amaple0', 'amaple1')
     S['treeRows'] = [row(452, 1470, 10.6, 'left', mp, 27, scale=.8), row(620, 870, 12.5, 'right', ('aoak0', 'amaple0'), 39, scale=.85), row(975, 1470, 12.5, 'right', ('amaple1', 'aoak0'), 41, scale=.85), row(0, 210, 40, 'left', ('amaple0', 'aoak0', 'sycamore0'), 14), row(460, 1470, 46, 'left', ('amaple0', 'aoak0', 'tulip0'), 15), row(640, 1400, 62, 'right', ('sycamore0', 'amaple1'), 74),
-                     row(152, 212, 21, 'right', ('sycamore0',), 45, scale=.8), row(446, 560, 14, 'right', ('amaple0',), 54, scale=.7)]
+                     row(446, 560, 14, 'right', ('amaple0',), 54, scale=.7)]
