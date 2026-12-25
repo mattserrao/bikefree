@@ -483,13 +483,13 @@ export function makeRealCoastLandscape(config, proj, index, route) {
     const g = ledges.find((q) => s >= q.fromM && s <= q.toM); if (!g) return pressed;
     const a = Math.max(0, i - 1), b = Math.min(end, i + 1), fx = index.xs[b] - index.xs[a], fz = index.zs[b] - index.zs[a], l = Math.hypot(fx, fz) || 1;
     const lat = (-(x - index.xs[i]) * fz + (z - index.zs[i]) * fx) / l, e = ledgeSide[i] * (lat < 0 ? -1 : 1);
-    const k = smoothstep(.14, .4, Math.abs(ledgeSide[i])) * smoothstep(0, 30, s - g.fromM) * smoothstep(0, 30, g.toM - s), off = Math.max(0, d - (g.benchM ?? 5));
+    const k = smoothstep(.14, .4, Math.abs(ledgeSide[i])) * smoothstep(0, 30, s - g.fromM) * smoothstep(0, 30, g.toM - s), bench = e > 0 ? g.benchM ?? 5 : g.outM ?? g.benchM ?? 5, off = Math.max(0, d - bench);   // ([deathroad treatment] outM: how far the bench reaches on the falling side; backM: where the mountain takes over again; even: no ribs in it)
     if (k <= 0) return pressed;
-    const back = smoothstep(20, 34, d);
+    const back = smoothstep(g.backM?.[0] ?? 20, g.backM?.[1] ?? 34, d);
     // (buttresses, gullies and broken ledges: the cut's slope and the drop's vary along the road)
-    const n = .5 + .3 * Math.sin(s / 7.3 + Math.sin(s / 23) * 2.1) + .2 * Math.sin(s / 2.9 + x * .05), bump = Math.sin(x * .41 + Math.sin(z * .23) * 1.7) * Math.sin(z * .37) * Math.min(1.3, off * .35);
+    const n = g.even ? .5 : .5 + .3 * Math.sin(s / 7.3 + Math.sin(s / 23) * 2.1) + .2 * Math.sin(s / 2.9 + x * .05), bump = g.even ? 0 : Math.sin(x * .41 + Math.sin(z * .23) * 1.7) * Math.sin(z * .37) * Math.min(1.3, off * .35);
     const want = e > 0 ? Math.max(natural, road + Math.min(g.wallM ?? 12, off * (g.wall ?? 1.9) * (.62 + .7 * n)) + bump) : Math.min(natural, road - Math.min(g.dropM ?? 16, off * (g.drop ?? 1.6) * (.75 + .5 * n)) + bump * .6);
-    const y = d < (g.benchM ?? 5) ? road : Math.max(road - off * 2.8, Math.min(road + off * 2.3, want + (natural - want) * back));   // (never sheerer than the ground mesh can stand: a 60 m face at the road's edge closed over it)
+    const y = d < bench ? road : Math.max(road - off * 2.8, Math.min(road + off * 2.3, want + (natural - want) * back));   // (never sheerer than the ground mesh can stand: a 60 m face at the road's edge closed over it)
     return pressed + (y - pressed) * k;
   };
   // [amalfi treatment, 24 Dec 2026] a house let into a cliff beside the road (scene "niches": [{ atM, side, halfM, deepM }]): the ground is level with the road from its edge to deepM, halfM each way along it, and the rock stands up straight behind and beside it
@@ -594,6 +594,7 @@ export function makeRealCoastLandscape(config, proj, index, route) {
   };
   // ---- Vegetation: golden grass on ridges and south faces, coastal scrub on north faces,
   //      redwood and oak in the canyons (from the shape of the real ground) ----
+  const STEEP = config.vegetation?.zones?.steep || [1.05, 1.5];   // ([deathroad treatment] zones.steep: the slopes between which a mapped wood gives up)
   const vegetationAt = (x, z) => {
     const h0 = T.at(x, z);
     let ring = 0;
@@ -656,7 +657,7 @@ export function makeRealCoastLandscape(config, proj, index, route) {
     if (pavedAt?.(x, z) || glass?.sheltered(x, z, 3)) return { forest: 0, scrub: 0, valley, ridge, north, south, spray: 1, alpine: 0, east, moist, slope, ice: 0, leaf: 0, lc: 10 };
     if (landcoverAt) {
       lc = landcoverAt(x, z);
-      if (lc >= 1 && lc <= 3) { forest = Math.max(forest, .92 * (1 - smoothstep(1.05, 1.5, slope))); leaf = lc === 3 ? 0 : lc; }
+      if (lc >= 1 && lc <= 3) { forest = Math.max(forest, .92 * (1 - smoothstep(STEEP[0], STEEP[1], slope))); leaf = lc === 3 ? 0 : lc; }
       else if (lc === 4 || lc === 5 || lc === 13) { forest *= .05; sc *= .25; }
       else if (lc === 12) { forest = .22; leaf = 1; }
       else if (lc === 6) { forest *= .3; sc = Math.max(sc, .8); }

@@ -4,7 +4,7 @@
 import { makeRealCoastLandscape } from '../world/toolbox/landscape/real-terrain.js';
 import { makeProjection } from '../world/geo.js';
 import { makeRouteIndex } from '../world/toolbox/core/geo.js';
-import { bank, kerb, under } from './shoulder.js';
+import { bank, kerb, under, narrowAt } from './shoulder.js';
 import { denseRoad } from '../world/toolbox/core/road-align.js';
 
 let L = null, T = null, P = null, sun = [0, 1, 0], seg = null, segY = null, segT = null, segGrid = null, houses = null, crowd = null, city = false, far = null, O = null, sea = -1e9;
@@ -77,7 +77,7 @@ const rawAt = (gi, gj) => patch(gi >> 7, gj >> 7).h((gi & 127) + 1, (gj & 127) +
 // cells by the rider, 4, 8, 16, 32 and 64 m further off) bridges over a cut or a shelf in its own way, so each has its own
 // heights: a corner is let down just as far as the point under its triangles needs.
 class Laid { constructor() { this.p = []; this.g = new Map(); } add(x, y, z) { const k = Math.floor(x / 64) * 65536 + Math.floor(z / 64), n = this.p.length; this.p.push(x, y, z); (this.g.get(k) || this.g.set(k, []).get(k)).push(n); } }
-let fineLaid = null, farLaid = null, bored = [];
+let fineLaid = null, farLaid = null, bored = [], slim = null, segS = null;
 const CLEAR = { 2: .08, 4: .12, 8: .2, 16: .35, 32: .6, 64: 1 };
 /** How far each corner (i0 … i0 + nx, j0 … j0 + nz) of the lattice with cells of c m goes down; at(i, j): the land there. ox: the lattice's origin. */
 function letDown(set, c, i0, j0, nx, nz, at, ox = 0, oz = ox) {
@@ -102,7 +102,7 @@ function roadPast(n) {
 /** faces: three corners each, of what is laid beside the road (land.js laidFaces). */
 function layDown(n, faces) {
   fineLaid = new Laid(); farLaid = new Laid(); const both = (x, y, z) => { fineLaid.add(x, y, z); farLaid.add(x, y, z); };
-  const under = new Set(bored.map((q) => q[0])), N1 = seg.length / 4, on = N1 - (O.on ? O.on.length / 3 - 1 : 0); for (let k = 0; k < N1; k++) { if (k >= n && k < on || under.has(k)) continue; const a = k * 4, dx = seg[a + 2] - seg[a], dz = seg[a + 3] - seg[a + 1], l = Math.hypot(dx, dz); if (!(l > 0)) continue; const m = Math.max(1, Math.ceil(l / 2)); for (let q = 0; q < m; q++) { const t = q / m, y = segY[k * 2] + (segY[k * 2 + 1] - segY[k * 2]) * t + .12; for (const d of [-3.45, -1.75, 0, 1.75, 3.45]) both(seg[a] + dx * t - dz / l * d, y - .015 * Math.abs(d), seg[a + 1] + dz * t + dx / l * d); } }
+  const under = new Set(bored.map((q) => q[0])), N1 = seg.length / 4, on = N1 - (O.on ? O.on.length / 3 - 1 : 0); for (let k = 0; k < N1; k++) { if (k >= n && k < on || under.has(k)) continue; const a = k * 4, dx = seg[a + 2] - seg[a], dz = seg[a + 3] - seg[a + 1], l = Math.hypot(dx, dz); if (!(l > 0)) continue; const m = Math.max(1, Math.ceil(l / 2)); for (let q = 0; q < m; q++) { const t = q / m, y = segY[k * 2] + (segY[k * 2 + 1] - segY[k * 2]) * t + .12; const w = slim && k < n ? slim(segS[k]) : 1; for (const f of [-3.45, -1.75, 0, 1.75, 3.45]) { const d = f * w; both(seg[a] + dx * t - dz / l * d, y - .015 * Math.abs(d), seg[a + 1] + dz * t + dx / l * d); } } }
   if (!faces?.length) return; const seen = [new Map(), new Map()], once = (m, r, x, y, z) => { const k = Math.floor(x / r) * 1048576 + Math.floor(z / r), v = m.get(k); if (v !== undefined && v <= y + .04) return false; m.set(k, y); return true; };
   for (let f = 0; f < faces.length; f += 9) { const [ax, ay, az, bx, by, bz, cx, cy, cz] = faces.subarray(f, f + 9), m = Math.max(1, Math.ceil(Math.max(Math.hypot(bx - ax, bz - az), Math.hypot(cx - ax, cz - az), Math.hypot(cx - bx, cz - bz)) / 1.2)); for (let i = 0; i <= m; i++) for (let j = 0; j <= m - i; j++) { const u = i / m, v = j / m, w = 1 - u - v, x = ax * w + bx * u + cx * v, y = ay * w + by * u + cy * v, z = az * w + bz * u + cz * v; if (once(seen[0], .5, x, y, z)) fineLaid.add(x, y, z); if (once(seen[1], 1.2, x, y, z)) farLaid.add(x, y, z); } }
 }
@@ -140,7 +140,7 @@ globalThis.onmessage = ({ data: m }) => {
       const route = { ...m.route, scene: m.scene }, proj = makeProjection(m.origin[0], m.origin[1]), index = makeRouteIndex(route, proj); O = m.opts; city = !!m.scene.cityBlocks && !m.scene.cityBlocks.leave; P = proj; sun = m.sun; sea = m.sea;
       L = makeRealCoastLandscape(m.scene, proj, index, route); T = L.terrain; const [dr, di] = denseRoad(route, index), n = dr.dist.length - 1; seg = new Float64Array(n * 4); segY = new Float32Array(n * 2); segT = new Uint8Array(n); const towns = m.opts.towns || [], half = route.turnS || 1e12; segGrid = new Map(); bored = []; const bores = (m.scene.mountainRoad?.tunnels || []).filter((q) => q.hewn);
       for (let k = 0; k < n; k++) { seg.set([di.xs[k], di.zs[k], di.xs[k + 1], di.zs[k + 1]], k * 4); const s = dr.dist[k], t = s > half ? 2 * half - s : s; segT[k] = towns.some(([a, b]) => t >= a - 6 && t <= b + 6) ? 1 : 0; segY[k * 2] = dr.ele[k]; segY[k * 2 + 1] = dr.ele[k + 1]; { const b = bores.find((q) => t > q.fromM + 5 && t < q.toM - 5); if (b) { bored.push([k, t, b.fromM, b.toM]); continue; } } const key = Math.floor(di.xs[k] / 64) * 65536 + Math.floor(di.zs[k] / 64); (segGrid.get(key) || segGrid.set(key, []).get(key)).push(k); }
-      if (O.on?.length > 3) roadPast(n);
+      slim = narrowAt(m.scene.road?.narrow); segS = slim ? dr.dist : null; if (O.on?.length > 3) roadPast(n);
       if (bored.length) putBack();
       layDown(dr.turnIdx || n, m.faces); patches.clear(); houses = new Map(); crowd = new Map(); for (let i = 0; i < m.houses.length; i += 3) { const [x, z, r] = m.houses.subarray(i, i + 3), R = r + 22; { const a = Math.floor(x / 32), b = Math.floor(z / 32); for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) { const k = (a + i) * 65536 + b + j; crowd.set(k, (crowd.get(k) || 0) + 1); } } for (let a = Math.floor((x - R) / 32); a <= Math.floor((x + R) / 32); a++) for (let b = Math.floor((z - R) / 32); b <= Math.floor((z + R) / 32); b++) { const key = a * 65536 + b; (houses.get(key) || houses.set(key, []).get(key)).push([x, z, r]); } }
       if (m.farLand) { const f = m.farLand, H = new Int16Array(Uint8Array.from(atob(f.h), (c) => c.charCodeAt(0)).buffer), n = f.n, ky = 110540, kx = 111320 * Math.cos((f.center[0] * Math.PI) / 180), low = m.scene.sea;
