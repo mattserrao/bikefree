@@ -8,5 +8,5 @@ test('Tokyo: laps stop past the clock gate, so their view looks back at it', () 
 });
 test('finishView.lap is off for every route that does not ask', () => {
   assert.ok(SCENE_FIELDS.finishView.keys.includes('lap')); const all = readdirSync(new URL('../routes/scenes/', import.meta.url)).filter((f) => /^[a-z0-9]+\.json$/.test(f)).map((f) => f.slice(0, -5));
-  assert.deepEqual(all.filter((id) => scene(id).finishView?.lap), ['tokyo']);
+  assert.deepEqual(all.filter((id) => scene(id).finishView?.lap), ['marrakech', 'tokyo']);
 });
