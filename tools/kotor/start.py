@@ -17,7 +17,7 @@ def wall(sd, legs, off=10.4):
 def apply(S, api):
     put = api['put']; P = S['place']; T = S['oldTown']
     # the lane: people in it stand where tables stood, so tables only where nobody cheers; lamps on; its last houses run up to the gate
-    T['stretches'][0]['toM'] = 414; T['busy'] = [[0, 232]]; T['lit'] = .42; T['dressed'] = True; T['strings'] = [[40, 400, 19]]; T['thinShadow'] = True
+    T['stretches'][0].update(fromM=2, toM=414); T['busy'] = [[0, 232]]; T['lit'] = .42; T['dressed'] = True; T['strings'] = [[40, 400, 19]]; T['thinShadow'] = True
     for q in S['paving']:
         if q['toM'] in (400, 430): q['toM'] = 440 if q['toM'] == 430 else 400
     S['raceDay']['crowd'][0].update(fromM=0, toM=222); S['raceDay']['barriers'][0] = {'fromM': 0, 'toM': 226}
@@ -30,4 +30,6 @@ def apply(S, api):
     P += [put('ko_masline', m, sd, 9, keep=True, clearM=8) for m, sd in ((940, 'left'), (1225, 'right'), (1980, 'right'), (1993, 'right'), (2820, 'left'))] + [put('ko_pergola', m, sd, 10, keep=True, clearM=5) for m, sd in ((1840, 'left'), (1846, 'left'), (2440, 'right'), (2446, 'right'))]
     P += [put('ko_izvor', 1562, 'right', 7.6, keep=True, clearM=5)]
     C = ('cipresso0', 'cipresso1'); O = ('olivo0', 'olivo1'); row = lambda a, b, lat, sd, sp, e, k=1.05, g=.12: {'fromM': a, 'toM': b, 'everyM': e, 'lateralM': lat, 'sides': [sd], 'species': list(sp), 'scale': k, 'gap': g}
+    S['homes']['lit'] = .4
+    P += [put('ko_pergola', m, sd, 9.5, keep=True, clearM=5) for m, sd in ((3560, 'right'), (3566, 'right'))] + [put('ko_kosnice', 3640, 'right', 9, keep=True, clearM=5)]
     S['treeRows'] = (S.get('treeRows') or []) + [row(560, 760, 12, 'right', O, 13), row(880, 930, 9.5, 'right', C, 9, 1.15), row(1560, 1900, 11, 'right', O, 14), row(1740, 1830, 9.5, 'left', C, 11, 1.2), row(2720, 2920, 12, 'right', O, 13), row(3110, 3240, 9.5, 'left', C, 12, 1.2)]

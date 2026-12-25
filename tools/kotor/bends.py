@@ -6,7 +6,7 @@ ST = ['#c3bfb2', '#b1ad9f', '#cfcbbf', '#a39f92']
 
 def apply(S, api):
     put = api['put']; P = S['place']; L = json.load(open(os.path.join(W.HERE, 'land.json')))
-    S['rockCuts'] = [dict(fromM=a, toM=b, side=s, color='#a8a496', color2='#cac6b9', deepM=.7, bedM=1.35, jointM=4.6, backM=8, maxM=8 if a < 5000 else 11, footM=7.4, wet=.12, seed=i) for i, (a, b, s) in enumerate(L['cuts'])]
+    S['rockCuts'] = [dict(fromM=a, toM=b, side=s, color='#a8a496', color2='#cac6b9', deepM=.7, bedM=1.35, jointM=4.6, backM=8, maxM=(6, 8, 7)[i % 3] if a < 5000 else (8, 11, 6.5, 10)[i % 4], footM=7.4, wet=.12, seed=i) for i, (a, b, s) in enumerate(L['cuts']) if not (s == 'right' and 14900 < a < 15180)]
     S['groundMesh']['easeM'] = [7, 15]
     S['mountainRoad']['guardwalls'] = [{**g, 'stones': ST, 'minRunM': 18, 'segmentM': 2.6, 'openingM': .015, 'hairpins': False, 'footRock': True, 'footM': 4, 'fromM': max(g['fromM'], 470)} for g in S['mountainRoad']['guardwalls']]
     S['hairpinWalls'] = {'minDropM': 1, 'parapetM': .55, 'color': '#b9b5a8', 'courses': True, 'skip': [[0, 700], [15300, W.END]]}

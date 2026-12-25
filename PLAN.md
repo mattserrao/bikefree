@@ -4149,6 +4149,17 @@ One damp road surface with about 200 junctions, PPG Place as mirrored glass, the
 - [x] Shared engine: distance to the road line for trees and poles, heights kept for things at sea, homes by their front door, rock, wet roads, own weather on five routes, Uyuni's gold and mirror
 - [ ] Still open: famous sights, repeated faults, the weakest routes (Project doc route-audit-fixes-2026-12-23)
 
+## v1.98.0 — Tre Cime: the Pittsburgh treatment (branch `treat-trecime-test`, PR #344, 24 Dec)
+
+From a still lake in late sun up to three towers glowing rose. Review agent 19/30 before its fixes, self-scored 26/30 after them. The route's own parts are in `tools/trecime/`; the ride itself is not changed.
+
+- The three towers are new, their famous side to the road and all three apart, on scree of their own; they glow rose in the last kilometre.
+- Lake Misurina is opened and mirrors the towers (km 0-0.43), with boats, boathouses and the grand hotel.
+- Larches, hay huts, cows, a painter, the toll house, a sawmill (km 4.35), boulder fields, two gun galleries of 1915 (km 5.74, 6.26), climbers, a crowd from km 6.8 and a lit chapel in the finish picture.
+- Toolbox, off unless asked: `stillLake` (`js/engine/still-lake.js`, a true mirror on a lake).
+- Cost over the same 20 pictures: 120 to 111 draws, 1.18 to 1.63 M triangles; worst with shadows 273 draws (km 0.22) and 2.63 M (km 7.2). About 0.6 MB more to download.
+- Left: km 3.2-5.4 is mostly wood and meadow; something of size beside the road on 27 % of the ride (limit 40; boulders and forest are not counted); a streaky cliff at km 6.42 left; phones have neither the glow nor the mirror; frame rate, motion and a real phone not checked.
+
 ## v1.97.0 — Trollstigen: the Pittsburgh treatment (branch `treat-trollstigen-test`, PR #333, 24 Dec)
 
 A late evening under the troll peaks: Bispen ahead from km 3, a dark wet wall, the fall beside the bridge, sun again at the top. Review agent 22/30 before its fixes, self-scored 27/30 after them.
