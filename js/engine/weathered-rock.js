@@ -1,0 +1,26 @@
+// Towers of old conglomerate worn round by the weather: no cracks, no courses and no picture of stones on them, only what water and wind leave. Dark runs of water down from every top, a few long level beds,
+// rows of small hollows, a pebbled skin close by, dry turf where a head is flat. A placed model asks by its name: "…_vrachos", with letters after it (the towers of Meteora: tools/meteora/rock_kit.py). [meteora treatment, 25 Dec 2026]
+// Its colours are the model's own, so the version phones use shows the same rock without the grain.
+export const WEATHERED = /_vrachos[a-z]*( |$)/i;
+
+/** one look at the noise on an upright face, stretched as asked: x across (m), y up (m)        (r and g only: the noise's blue is a lace of cells) */
+const PARS = /* glsl */`vec4 wrN(vec3 w, vec2 wx, float x, float y){ return texture2D(uNoise, vec2(w.z / x, w.y / y)) * wx.x + texture2D(uNoise, vec2(w.x / x + .37, w.y / y)) * wx.y; }
+  /** rounded stones in a bed of sand, seen on a plane of cells s metres wide: x, y their slope, z how far a stone fills this spot, w its own tone */
+  vec4 wrStones(vec2 p, float s){ vec2 q = p / s, i = floor(q); vec4 o = vec4(0.); for (int a = -1; a < 2; a++) for (int b = -1; b < 2; b++) { vec2 c = i + vec2(float(a), float(b)); float h = hash12(c + 3.7), h2 = hash12(c + 41.3); if (h < .52) continue; vec2 d = q - c - .5 - (vec2(h2, hash12(c + 17.9)) - .5) * .7; float t = h2 * 3.1; d = vec2(d.x * cos(t) - d.y * sin(t), (d.x * sin(t) + d.y * cos(t)) * 1.35); float r = .16 + .30 * fract(h * 7.3), k = 1. - smoothstep(r * .72, r, length(d)); if (k > o.z) o = vec4(d / r * k, k, h2); } return o; }
+  vec4 wrBed(vec3 w, vec2 wx, float s){ return wx.x > wx.y ? wrStones(vec2(w.z, w.y), s) : wrStones(vec2(w.x, w.y) + 9.1, s); }`;
+const SKIN = /* glsl */`{ bfRock = 1.; vec3 nG = normalize(inverseTransformDirection(normalize(vNormal), viewMatrix)); float far = distance(vW, uCam); vec2 wx = nG.xz * nG.xz; wx = wx * wx; wx /= max(wx.x + wx.y, 1e-4); float up = smoothstep(.45, .80, nG.y), side = 1. - up; vec3 own = diffuseColor.rgb; float leaf = smoothstep(1.08, 1.25, own.g / max(own.r, .004));
+  vec4 big = wrN(vW, wx, 140., 190.), mid = wrN(vW, wx, 37., 83.), run = wrN(vW, wx, 13., 410.), thin = wrN(vW, wx, 4.1, 230.), bed = wrN(vW, wx, 520., 23.);
+  float near0 = 1. - smoothstep(18., 95., far); run = mix(run, wrN(vW + vec3(mid.r, 0., mid.g) * 7., wx, 23., 96.), near0 * .75); thin = mix(thin, wrN(vW, wx, 5.7, 31.), near0 * .8);
+  // water: broad dark curtains that start at the head and at the lips of the beds, thin ones among them
+  float wet = smoothstep(.50, .74, run.r * .62 + mid.g * .38), fine = smoothstep(.54, .78, thin.g * .7 + run.g * .3); vec3 c = own * .52 * (.80 + .40 * big.r) * (.93 + .16 * mid.r); c = mix(c, c * vec3(1.10, 1.0, .84), smoothstep(.50, .72, big.g) * .55);
+  c *= mix(vec3(1.), vec3(.42, .43, .46), side * (wet * .66 + fine * mix(.30, .12, near0))); c *= mix(1., .86 + .24 * bed.r, side * .8);
+  // near: a skin of pebbles set in sand, and hollows in rows along the beds
+  float n1 = 1. - smoothstep(26., 120., far), n0 = 1. - smoothstep(6., 34., far); vec4 peb = wrN(vW, wx, 1.9, 1.7), gr = wrN(vW, wx, .47, .45), hol = wrN(vW, wx, 15., 13.); if (up > .01) { peb = mix(peb, texture2D(uNoise, vW.xz / 1.9), up); gr = mix(gr, texture2D(uNoise, vW.xz / .47), up); }
+  float pit = smoothstep(.70, .90, hol.g) * smoothstep(.44, .66, bed.g) * side * (1. - smoothstep(160., 420., far)); c *= 1. - .34 * pit; ao *= 1. - .45 * pit; c *= mix(1., .92 + .16 * peb.r, n1) * mix(1., .88 + .24 * gr.g, n0 * .8); vec2 stN = vec2(0.); if (n1 > .01 && side > .1) { vec4 s1 = wrBed(vW, wx, 1.15), s2 = wrBed(vW + 5.3, wx, .42); float some = smoothstep(.40, .62, mid.g * .6 + big.r * .4); s1.z *= some; s2.z *= (1. - s1.z) * (.35 + .65 * some) * n0; c *= mix(vec3(1.), vec3(.84, .85, .88) + vec3(.34, .30, .24) * s1.w, s1.z * n1 * .75) * mix(1., .82 + .40 * s2.w, s2.z * .8); stN = s1.xy * s1.z * .42 * n1 + s2.xy * s2.z * .34; ao *= 1. - .16 * n1 * (1. - s1.z) * some; }
+  vec3 tU = normalize(cross(vec3(0., 1., 0.), nG) + vec3(1e-4, 0., 0.)), tV = cross(nG, tU); const float E = .22; vec4 pa = wrN(vW + tU * E, wx, 1.9, 1.7), pb = wrN(vW + tV * E, wx, 1.9, 1.7), ma = wrN(vW + tU * 1.6, wx, 13., 410.), mb = wrN(vW + tV * 1.2, wx, 520., 23.);
+  bfGn = ((peb.r - pa.r) * tU + (peb.r - pb.r) * tV) * .30 * n1 * side + (tU * stN.x + tV * stN.y) * side + ((run.r - ma.r) * tU * 1.9 + (bed.r - mb.r) * tV * 1.1) * side * (1. - smoothstep(300., 1200., far));
+  c = mix(c, mix(cDry, cTurf, .4) * (.7 + .6 * peb.r), up * smoothstep(.35, .62, mid.r + (nG.y - .8)) * .8);
+  if (leaf > .01) { vec4 l0 = texture2D(uNoise, (vW.xz + vW.y * .7) / 3.1), l1 = texture2D(uNoise, (vW.zx - vW.y) / .83); c = mix(c, own * (.45 + 1.0 * l0.r) * mix(1., .5 + l1.g, n1), leaf); bfGn = mix(bfGn, vec3(l0.g - .5, l1.r - .5, l0.r - .5) * 1.6, leaf); ao = mix(ao, .7 + .3 * l0.r, leaf); }
+  diffuseColor.rgb = c; bfGloss = .25; }`;
+/** what lit.js dresses the towers' material with (u: the ground's own colours and textures; pars: its helpers) */
+export const weathered = (uniforms, pars) => ({ key: 'ad-weathered', uniforms, pars: `vec3 bfGn = vec3(0.); ${pars}${PARS}`, after: SKIN, normal: 'normal = normalize(normal + (viewMatrix * vec4(bfGn, 0.)).xyz);' });
