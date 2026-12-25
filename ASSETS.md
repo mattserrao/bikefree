@@ -6899,7 +6899,7 @@ Every field a route's scene may have (`js/world/toolbox/scene-schema.js` has the
 | `reflectorPosts` |  | false: no white reflector posts every 90 m (the verge kit has the road's own delineators) | 104 |
 | `cliffRocks` | fromM, toM, everyM, reachM, minSlope, density, scale, color | outcrops set into the steep faces beside the road (a height field draws a sheer face as a few smooth triangles): every everyM, out to reachM, where steeper than minSlope | 0 |
 | `switchbacks` |  | real terrain: one bank between close legs of a switchback, the inside of tight turns at the lower level (Alpe d'Huez) | 104 |
-| `hairpinWalls` | minDropM, parapetM, color, skip, courses | dry-stone retaining walls under the upper leg of close switchbacks | 39 |
+| `hairpinWalls` | minDropM, parapetM, color, skip, courses | dry-stone retaining walls under the upper leg of close switchbacks | 38 |
 | `shoreCellM` |  | [venice] the cells of the shore field (m; 16 when not said): finer where a road runs on narrow quays | 1 |
 | `groundMesh` | fineCells, easeM, riseM, fineRoad, fineRanges, pathsInBank, pathsInBankWhy | cells across the finest 96 m ground patch (16 = 6 m; 32 = 3 m for hairpin roads); a city: only along fineRanges [{fromM, toM, why}] of the route (a road cut into a steep hillside); pathsInBank: a city's paths and sidewalks beside the route's road (past its sh… | 107 |
 | `noHerds` |  | [milford treatment] true: none of the country’s own sheep, deer and cattle beside the road (a rainforest, a boulder valley) | 5 |
