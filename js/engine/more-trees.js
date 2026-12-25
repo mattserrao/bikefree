@@ -176,6 +176,8 @@ Object.assign(KINDS, SIERRA_KINDS);   // (the Sierra's foothills, by name only: 
 import { FORMOSA_KINDS } from './formosa.js';
 import { ATLAS_KINDS, ATLAS_CROWNS, ATLAS_BARK } from './atlas-trees.js';
 Object.assign(KINDS, FORMOSA_KINDS);
+import { HAGIANG_KINDS } from './hagiang.js';
+Object.assign(KINDS, HAGIANG_KINDS);      // (Hà Giang's sa mộc, by name only: hagiang.js [mapileng treatment])
 Object.assign(KINDS, ATLAS_KINDS); Object.assign(CROWNS_MORE, ATLAS_CROWNS); Object.assign(BARK_MORE, ATLAS_BARK);      // (the High Atlas, by name only: atlas-trees.js)
 // Rio: royal palms, sea almonds and the Atlantic forest: rio-trees.js [rio treatment]
 import { RIO_KINDS, RIO_FORMS, RIO_BARK, RIO_CROWNS } from './rio-trees.js';

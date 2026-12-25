@@ -1790,42 +1790,15 @@
 }
 ],
 "jokulsarlon": [
-{
-"atM": 60,
-"why": "start"
-},
-{
-"atM": 6410,
-"why": "between"
-},
-{
-"atM": 9590,
-"why": "between"
-},
-{
-"atM": 12770,
-"why": "between"
-},
-{
-"atM": 15940,
-"why": "between"
-},
-{
-"atM": 19120,
-"why": "between"
-},
-{
-"atM": 22300,
-"why": "between"
-},
-{
-"atM": 25480,
-"why": "emptiest stretch"
-},
-{
-"atM": 30620,
-"why": "finish"
-}
+{"atM": 60, "why": "start"},
+{"atM": 4100, "why": "Svartifoss"},
+{"atM": 5850, "why": "ice tunnel"},
+{"atM": 8600, "why": "emptiest stretch"},
+{"atM": 11350, "why": "Fjallsárlón"},
+{"atM": 13850, "why": "lupins"},
+{"atM": 17000, "why": "between"},
+{"atM": 18250, "why": "iceberg"},
+{"atM": 19600, "why": "finish"}
 ],
 "kanab": [
 {

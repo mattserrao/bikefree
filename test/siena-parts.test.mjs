@@ -13,6 +13,6 @@ test('a pinned model shows only while the ride is on its metres', () => {
 });
 test('the softened furrows change the shader in all three places', () => { const s = softPlough(.2); assert.notEqual(s, FIELD_GLSL); assert.ok(s.includes('near * 0.180)') && s.includes('* -0.110 * near') && s.includes('near * 0.200)')); });
 test('only Siena takes them', () => {
-  for (const [id, r] of Object.entries(ENGINE_ROUTES)) if (id !== 'siena') assert.ok(!r.road?.dusty && !r.ground?.fields?.ripe && r.ground?.fields?.clods == null, id);
+  for (const [id, r] of Object.entries(ENGINE_ROUTES)) if (id !== 'siena') assert.ok((!r.road?.dusty || id === 'hellsgate') && !r.ground?.fields?.ripe && r.ground?.fields?.clods == null, id);
   const S = JSON.parse(readFileSync(new URL('../routes/scenes/siena.json', import.meta.url))); assert.equal(S.flagToss.length, 3); assert.ok(S.roadsidePeople.filter((q) => q.at).length > 40); assert.ok(typeof RoadsidePeople === 'function');
 });

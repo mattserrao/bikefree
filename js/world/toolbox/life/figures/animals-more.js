@@ -6,6 +6,14 @@ const HEAD = (P) => [P.HEAD, 1.18, 0.78, 0.95];   // (a cow's neck)
 function horns(M, P, color, pts, r0, pivot = HEAD(P)) { M.paint(color, ...pivot); for (const s of [1, -1]) for (let i = 0; i < pts.length - 1; i++) { const [a, b] = [pts[i], pts[i + 1]]; M.rod([s * a[0], a[1], a[2]], [s * b[0], b[1], b[2]], r0 * (1 - .8 * (i / (pts.length - 1))), 5); } }
 
 export const moreAnimals = (P, { cow, deer, horse }) => ({
+  // [hellsgate treatment, 25 Dec 2026] a plains zebra: short and round, a stiff crest, a black muzzle; its stripes (animals.js, a part + 60) follow the body: upright on the barrel, slanting back over the haunch, across the neck, rings down the legs
+  plainszebra: { walk: .6, size: 2.2, build: (M) => {
+    const coat = '#cdc3b0', dark = '#1d1815', H = [1.24, .52, 1.0], s = 60; M.shadow(.42, .95);
+    M.paint(coat, P.BODY + s).blob([0, 1.06, -.02], [.285, .305, .66], 0, 5, 9); M.paint(coat, P.BODY + s).blob([0, 1.12, -.52], [.285, .29, .31], 0, 4, 8); M.paint(coat, P.BODY + s).blob([0, 1.12, .44], [.245, .30, .28], 0, 4, 8);
+    M.paint(coat, P.HEAD + s, ...H).blob([0, 1.40, .72], [.115, .36, .175], .62, 4, 8); M.paint(coat, P.HEAD + s, ...H).blob([0, 1.64, 1.02], [.095, .125, .25], .62, 4, 7); M.paint(dark, P.HEAD, ...H).blob([0, 1.50, 1.215], [.074, .078, .085], .6, 3, 6);
+    M.paint(coat, P.HEAD + s, ...H).blob([0, 1.55, .60], [.028, .33, .085], .62, 4, 4); M.paint(dark, P.HEAD, ...H).blob([0, 1.62, .545], [.020, .30, .038], .62, 4, 4); M.paint(coat, P.HEAD, ...H); for (const q of [1, -1]) M.blob([q * .075, 1.82, .90], [.030, .085, .034], -.2, 3, 5); M.paint(dark, P.HEAD, ...H); for (const q of [1, -1]) M.blob([q * .086, 1.67, 1.05], [.014, .022, .024], 0, 2, 5);
+    M.paint(coat, P.TAIL, 1.24, -.80, .3).rod([0, 1.24, -.80], [0, .86, -.90], .024, 4); M.paint(dark, P.TAIL, 1.24, -.80, .3).blob([0, .72, -.90], [.036, .18, .036], 0, 3, 5);
+    for (const [x, z, part, y] of [[.145, .44, P.FL, .98], [-.145, .44, P.FR, .98], [.15, -.56, P.BL, 1.0], [-.15, -.56, P.BR, 1.0]]) { M.paint(coat, part + s, y, z, .34).rod([x, y, z], [x, .50, z + (z > 0 ? .02 : -.04)], .082, 6); M.paint(coat, part + s, y, z, .34).rod([x, .52, z + (z > 0 ? .02 : -.04)], [x, .10, z + .01], .043, 6); M.paint(dark, part, y, z, .34).rod([x, .11, z + .01], [x, .012, z + .04], .056, 6); } } },
   giraffe: { walk: .8, size: 3.4, build: (M) => {
     const coat = '#e3cfa2', hide = P.BODY + 30, N = [3.0, .62, .14], H = P.HEAD + 30; M.shadow(.75, 1.5);
     M.paint(coat, hide).blob([0, 2.55, 0], [.42, .50, .92], -.26, 7, 11); M.paint(coat, hide).blob([0, 2.86, .56], [.36, .46, .42], -.2, 5, 9); M.paint(coat, hide).blob([0, 2.42, -.66], [.36, .42, .36], 0, 5, 8);
