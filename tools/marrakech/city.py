@@ -16,7 +16,7 @@ ROWS = [
     # the ramparts, on the right hand of nearly the whole lap
     (912, 1530, 'r', 17.0, RAMP, WALL), (3040, 3290, 'r', 17.0, RAMP, WALL), (3354, 3384, 'r', 9.0, RAMP, WALL), (4170, 4960, 'r', 15.0, RAMP, WALL), (5070, 5690, 'r', 17.0, RAMP, WALL), (5792, 6400, 'r', 17.0, RAMP, WALL), (7766, 8100, 'r', 15.0, RAMP, SUN), (8120, 8280, 'r', 15.0, RAMP, SUN), (8300, 8448, 'r', 15.0, RAMP, SUN),
     (4966, 5060, 'r', 26.0, RAMP, WALL), (5698, 5786, 'r', 26.0, RAMP, WALL),
-    (5392, 5490, 'l', 46.0, GARDEN, SUN), (8526, 8614, 'lr', 14.0, LANE, ROSE),      # (a small square of orange trees before the lanes)
+    (9443, 9536, 'l', 30.0, RAMP, WALL), (5392, 5490, 'l', 46.0, GARDEN, SUN), (8526, 8614, 'lr', 14.0, LANE, ROSE),      # (a small square of orange trees before the lanes)
     # and what stands on the left: garden walls in the last sun
     (4180, 4950, 'l', 13.0, GARDEN, SUN), (7766, 8100, 'l', 15.0, GARDEN, SUN), (8120, 8280, 'l', 15.0, GARDEN, SUN), (8300, 8448, 'l', 15.0, GARDEN, SUN), (3354, 3384, 'l', 9.0, RAMP, WALL),
     # the red arcades
@@ -53,4 +53,5 @@ def apply(S, api):
     for a, b, l0, l1 in ((9440, 9545, -90, 20), (0, 250, -190, 60), (SQ0, END, -170, 60), (250, 830, -60, 34), (830, 1540, -40, 60), (1540, 1700, -40, 60), (2290, 3010, -90, 60), (3010, 3560, -60, 70), (3560, 4170, -150, 60), (4170, 4960, -70, 40), (4960, 5130, -70, 40), (5130, 5690, -90, 40), (5690, 6410, -90, 40), (6410, 7640, -240, 120), (7640, 8400, -60, 60), (9440, 9560, -40, 40), (9056, 9134, -34, 34), (9690, 9914, -44, 8), (6410, 6560, -60, 60)): strip(a, b, l0, l1)
     for b in S['boards']: b['front'] = True
     S['place'] = [q for q in S['place'] if q['asset'] in ('ma_rampart', 'ma_tower') and 'lat' in q]      # (the far walls stay: everything else stands in the street kit now)
+    stray = lambda q: (lambda r: abs(r[1]) < 45 and any(a < r[0] < b for a, b in ((870, 890), (1540, 1570), (4975, 5065), (8598, 8724), (9440, 9500), (9800, 9830))))(M.find((q['lon'] - M.lo0) * M.kx, (M.la0 - q['lat']) * 111194.9)); S['place'] = [q for q in S['place'] if not stray(q)]      # (pieces of the far walls where the near ones stand now)
     for q in S['place']: q['clearM'] = max(5, q.get('clearM') or 0)

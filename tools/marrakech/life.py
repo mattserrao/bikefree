@@ -58,14 +58,17 @@ def apply(S, api):
     put.line([('mk_mint', 1.6), ('mk_bench', 1.2), ('mk_olives', 2.0), ('mk_potstack', 1.2), ('mk_bench', 1.2)], 8528, 8614, 11.6, 7.0, R); put.line([('mk_basketsell', 2.2), ('mk_bench', 1.2), ('mk_lampsell', 2.6), ('mk_bench', 1.2)], 8528, 8614, -11.6, 7.4, R)
     # ---- each wall its own company: calèches and orange sellers in the west, olive men and donkeys in the north, kites in the south
     put.line([('mk_oranges', 2.0), ('mk_caleche', 2.6), ('mk_flowers', 2.2), ('mk_bench', 1.2)], 930, 1525, 8.2, 36, R); put.line([('mk_olives', 2.0), ('mk_bench', 1.2), ('mk_cart', 2.6), ('mk_water', 1.0)], 4190, 4945, 8.0, 42, R)
-    S['kites'] = [{'atM': m, 'side': 'left', 'lat': l, 'upM': h, 'awayM': 16, 'toDeg': 40 + 9 * i, 'sizeM': 2.0} for i, (m, l, h) in enumerate(((5930, 20, 15), (5975, 30, 20), (6020, 16, 13), (6080, 28, 22), (6130, 18, 15), (6190, 30, 21), (6250, 18, 14), (6320, 28, 19)))]
+    S['kites'] = [{'atM': m, 'side': 'left', 'lat': l, 'upM': h, 'awayM': 16, 'toDeg': 40 + 9 * i, 'sizeM': 3.6} for i, (m, l, h) in enumerate(((5930, 20, 15), (5975, 30, 20), (6020, 16, 13), (6080, 28, 22), (6130, 18, 15), (6190, 30, 21), (6250, 18, 14), (6320, 28, 19)))]
     P += [{'atM': m, 'side': 'left', 'lat': [9.6, 12], 'alongM': 14, 'count': 6, 'pose': 'cheer', 'face': 'around', 'kids': .8} for m in (5950, 6105, 6240)]
     # ---- before Bab Agnaou, on the left: a lamp seller, a kitchen, calèches waiting
     for i, m in enumerate(np.arange(9456, 9534, 9.6)): put(('mk_lampsell', 'mk_caleche', 'mk_food1', 'mk_rugs')[i % 4], m, -15.5, (2.6, 2.6, 3.6, 3.0)[i % 4])
     H.append({'atM': 7642, 'side': 'right', 'lat': 20, 'kind': 'dromedarySaddle', 'count': 6, 'spreadM': 9})
     for a, b, l in ((4186, 4946, 12.86), (7770, 8096, 14.86), (8124, 8276, 14.86), (8304, 8444, 14.86)):
-        for i, m in enumerate(np.arange(a, b, 31)): put('mk_vine', m + R.uniform(-7, 7), -l, 0, force=True, up=-.3 - .3 * (i % 2))
+        for i, m in enumerate(np.arange(a, b, 17)): put('mk_vine', m + R.uniform(-5, 5), -l, 0, force=True, up=-.3 - .3 * (i % 2))
     for m in np.arange(9698, 9908, 7.0): put('mk_wallrugs', m, -7.86, 0, force=True, up=-1.7)
+    # ---- colour at the feet of the wool lines; the olive harvest, baskets and people under the trees
+    put.line([('mk_basketsell', 2.2), ('mk_mint', 1.6), ('mk_basketsell', 2.2), ('mk_potstack', 1.2)], 5188, 5344, -9.6, 13, R)
+    for m, sd in ((6590, 1), (6660, 1), (6980, -1), (7060, 1), (7110, -1), (7400, 1), (7450, -1)): put('mk_basketsell', m, sd * 9.4, 2.2); put('mk_basketsell', m + 7, sd * 13.5, 2.2); P.append({'atM': m + 3, 'side': name[sd], 'lat': [9.4, 14], 'alongM': 14, 'count': 6, 'pose': 'mixed', 'face': 'around'})
     # ---- the lanes: lanterns across, wares at the doors
     for a, b in ((8478, 8518), (8626, 8868), (9322, 9436), (9566, 9688), (9920, 10062)):
         for i, m in enumerate(np.arange(a + 6, b, 23)): put('mk_string' if i % 5 != 3 else 'mk_pennants', m, .01, 0, force=True, face='along', y=round(float(M.y(m)) + .7, 2))
