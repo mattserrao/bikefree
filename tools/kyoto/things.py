@@ -206,32 +206,16 @@ def bafence(far):      # the grove's fence of bound twigs, 4 m
     if not far: [m.box(-2 + 4 * (i + .5) / 40, 0, -.08, .05, 1.32, .05, tint('#8d7448', R.uniform(.65, 1.15)), glow=.08) for i in range(40)]; [m.rod((-2, y, -.13), (2, y, -.13), .025, .025, 4, '#b09a58') for y in (.35, .85, 1.22)]
     return m
 @thing('te_row', 0, 0, 420, 0)
-def terow(far):      # a clipped row of tea, 9 m, new leaves on top
-    m = V(459); R = R3(459); n = 12 if not far else 3; W = 9.4; P = [(-.70, -.3), (-.84, .35), (-.74, .62), (-.42, .84), (0, .92), (.42, .84), (.74, .62), (.84, .35), (.70, -.3)]
-    if far: P = [(-.68, 0), (-.5, .85), (.5, .85), (.68, 0)]
-    for i in range(n):
-        x0, x1 = -W / 2 + W * i / n, -W / 2 + W * (i + 1) / n
-        for (z0, y0), (z1, y1) in zip(P, P[1:]): t = (y0 + y1) / 2; c = tint(['#2f4a22', '#3f5c28', '#577232', '#6d8838'][0 if t < .2 else 1 if t < .6 else 2 if t < .8 else 3], R.uniform(.92, 1.08)); m.quad((x1, y0, z0), (x0, y0, z0), (x0, y1, z1), (x1, y1, z1), c, .05)
+def terow(far):      # a clipped row of tea, 9 m, new leaves on top, its two ends rounded off
+    m = V(459); R = R3(459); W = 9.4; P = [(-.70, -.3), (-.84, .35), (-.74, .62), (-.42, .84), (0, .92), (.42, .84), (.74, .62), (.84, .35), (.70, -.3)] if not far else [(-.68, -.2), (-.5, .85), (.5, .85), (.68, -.2)]
+    X = [(-4.7, .55), (-4.55, .82), (-4.2, .97)] + [(x, 1) for x in np.linspace(-3.4, 3.4, 9)] + [(4.2, .97), (4.55, .82), (4.7, .55)] if not far else [(-4.7, .7), (-4.2, 1), (4.2, 1), (4.7, .7)]
+    col = lambda y: ['#2f4a22', '#3f5c28', '#577232', '#6d8838'][0 if y < .2 else 1 if y < .6 else 2 if y < .8 else 3]
+    for (x0, a), (x1, b) in zip(X, X[1:]):
+        for (z0, y0), (z1, y1) in zip(P, P[1:]): m.quad((x1, y0 * b, z0 * b), (x0, y0 * a, z0 * a), (x0, y1 * a, z1 * a), (x1, y1 * b, z1 * b), tint(col((y0 + y1) / 2), R.uniform(.93, 1.07)), .05)
+    for x, k, s in ((X[0][0], X[0][1], -1), (X[-1][0], X[-1][1], 1)):
+        for (z0, y0), (z1, y1) in zip(P[1:-1], P[2:]): m.add([(x, -.2, 0), (x, y0 * k, z0 * k), (x, y1 * k, z1 * k)], [(s, .2, 0)] * 3, rgb('#3a5526'), [0, 1, 2, 0, 2, 1], .05)
+        m.quad((x, -.3, P[1][0] * k), (x, -.3, -P[1][0] * k), (x, P[1][1] * k, -P[1][0] * k), (x, P[1][1] * k, P[1][0] * k), '#34501f', .05, both=True)
     return m
-
-
-# ---- the farms under the moon
-def farm(k, W, D):
-    def f(far):      # a farmhouse under a steep thatch
-        m = V(460 + k); ot.shell(m, W, D, 3.0, '#d8c49a', WOOD); footing(m, W, D); m.quad((W / 2, 0, 0), (-W / 2, 0, 0), (-W / 2, 3.0, 0), (W / 2, 3.0, 0), '#d8c49a', .1); n = 5; bw = W / n
-        for i in range(n): x0 = -W / 2 + i * bw; (i != 4 - k) and slats(m, x0 + .12, x0 + bw - .12, .35, 2.3, -.02, far, .34, WOOD, .85 if i % 2 == 0 else .55, '#ffd89a', 3); m.box(x0, 0, -.02, .2, 3.0, .2, WOOD, glow=.07)
-        m.box(0, .15, -.6, W, .16, 1.2, WOOD2, glow=.14); m.box(0, 2.4, -.02, W, .22, .2, WOOD, glow=.08); T, y, r, o = '#8a7450', 2.7, D * .62, 1.3
-        A, B = W / 2 + o, D / 2 + o; q = W / 2 - 1.2; C = lambda x, yy, z: (x, yy, z + D / 2); k_ = 3 if not far else 1
-        for j in range(k_):
-            t0, t1 = j / k_, (j + 1) / k_; P = lambda sx, sz, t: C(sx * (A + (q - A) * t), y + r * t, sz * B * (1 - t)); c = tint(T, .8 + .16 * j + .06 * (k_ == 1))
-            m.quad(P(1, -1, t0), P(-1, -1, t0), P(-1, -1, t1), P(1, -1, t1), c, .04); m.quad(P(-1, 1, t0), P(1, 1, t0), P(1, 1, t1), P(-1, 1, t1), c, .04); [m.quad(P(s, s, t0) if False else P(s, -1, t0), P(s, 1, t0), P(s, 1, t1), P(s, -1, t1), tint(c, .85), .04, both=True) for s in (-1, 1)]
-        m.quad(C(A, y, -B), C(-A, y, -B), C(-A, y + .5, -B + .02), C(A, y + .5, -B + .02), tint(T, 1.2), .1); m.quad(C(-A, y, -B), C(A, y, -B), C(W / 2, y + .1, -D / 2), C(-W / 2, y + .1, -D / 2), '#7a5638', .24, both=True); m.box(0, y + r - .1, D / 2, 2 * q + .5, .55, .9, tint(T, .72), glow=.04)
-        for i in range(6 if not far else 3): x = -q + 2 * q * i / (5 if not far else 2); [m.rod((x, y + r + .75, D / 2 - .1), (x + 0, y + r - .3, D / 2 + s * .85), .09, .07, 4, '#6a5638') for s in (-1, 1)]
-        lantern(m, W / 2 - bw * .5, 1.9, -.9, .2, LAMP, far)
-        if not far: [m.box(-W / 2 - 1.0, .1 + .22 * j, D * .3 + .28 * (i % 2), .4, .2, D * .5, tint('#8a6a42', .8 + .1 * j), glow=.04) for j in range(5) for i in (0,)]; [m.ball(-W / 2 + .8 + .17 * i, 2.2 - .16 * (i % 5), -.35, .07, '#e8822a', 5, .3) for i in range(22)]
-        return m
-    return f
-thing('fa_house0', 13, 8.5, 900, 0, [12, '#ffc684', .7, 1.8])(farm(0, 13, 8.5)); thing('fa_house1', 10.5, 7.5, 900, 0, [12, '#ffc684', .7, 1.8])(farm(1, 10.5, 7.5))
 @thing('fa_rack', 0, 0, 420, 0)
 def farack(far):      # sheaves hung over a pole
     m = V(465); [m.rod((x - s * .45, 0, 0), (x + s * .1, 1.75, 0), .04, .035, 4, '#7a5a38') for x in (-3, 0, 3) for s in (-1, 1)]; m.rod((-3.6, 1.6, 0), (3.6, 1.6, 0), .045, .045, 5, '#8a6a42'); n = 17 if not far else 7
