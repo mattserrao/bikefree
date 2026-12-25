@@ -197,6 +197,9 @@ def bed(far):
     return m
 @thing('kg_cones', 220, .5)
 def cones(far): m = M(38); [(m.box(x, 0, 0, .9, .62, .9, '#d8cfc0'), m.lathe(x, .62, 0, [(.4, 0), (.46, .3), (.3, 1.3), (.03, 2.3)], 10 if not far else 6, '#37642e')) for x in (-1.0, 1.0)]; return m
+@thing('kg_plint', 260, 0)
+def plint(far):      # two metres of a low bed, for a bend or a slope
+    m = M(40); m.box(0, -.4, 0, 2.04, .56, 1.5, '#e2ddd0'); m.box(0, .15, 0, 2.04, .04, 1.2, '#7a4430'); leaves(m, -.5, .16, 0, .34, '#4f8a3a', far, 2, .7); blooms(m, .5, .4, 0, .4, ['#f2c230', '#e8506a', '#f6d0d8'], 14, far); return m
 @thing('kg_strip', 340, 0)
 def strip(far):      # six metres of the strip between KN 5's two ways: a pale kerb, low flowers, an agave
     m = M(39); m.box(0, 0, 0, 6.02, .22, 1.2, '#e2ddd0'); m.box(0, .2, 0, 6.0, .05, .9, '#7a4430'); [leaves(m, x, .2, 0, .40, '#4f8a3a', far, 2, .8) for x in (-2.4, -1.1, 1.2, 2.5)]; [blooms(m, x, .55, 0, .4, c, 16, far) for x, c in ((-2.4, ['#f2c230']), (-1.1, ['#e8506a', '#f6d0d8']), (1.2, ['#f2c230']), (2.5, ['#f3efe6', '#e8506a']))]

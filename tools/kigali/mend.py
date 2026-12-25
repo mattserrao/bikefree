@@ -70,10 +70,17 @@ def apply(S, api):
             x_, z_ = H[0] + r[0] * l, H[1] + r[1] * l
             if u > 14836 or np.hypot(LINE[:, 0] - x_, LINE[:, 1] - z_).min() < 6: continue
             T.append({'asset': 'kg_hedge' if (i + int(l)) % 4 or l < 7 else 'kg_bed', 'atM': round(u, 1), 'side': 'left', 'lat': round(float(l), 1), 'r': .1, 'foot': False, 'keep': True, 'xz': [round(float(H[0] + r[0] * l), 2), round(float(H[1] + r[1] * l), 2)], 'yaw': round(90 - math.degrees(math.atan2(r[1], r[0])), 1)})
-    for i in range(14):      # a stone wall at the foot of the bank, along the way out's bend
+    for i in range(7):      # a stone wall at the foot of the bank, along the way out's bend
         v = 10484 + i * 3.4; p = M.off(v, -6.3); t = math.atan2(M.dir(v)[1], M.dir(v)[0])
         if np.hypot(*(np.array([M.at(u) for u in range(14760, 14860, 2)]) - p).T).min() < 6.4 or shared(v + 2) and v > 10515: continue
         T.append({'asset': 'kg_wall2', 'atM': round(v, 1), 'side': 'left', 'lat': 6.3, 'r': .1, 'foot': False, 'keep': True, 'xz': [round(float(p[0]), 2), round(float(p[1]), 2)], 'yaw': round(90 - math.degrees(t) + 90, 1)})
+    for l, n_ in ((5.75, 8), (7.3, 6)):      # and hedges before the cut earth from there to the point
+        for i in range(n_):
+            v = 10501.5 + i * 2.7; p = M.off(v, -l); t = math.atan2(M.dir(v)[1], M.dir(v)[0])
+            if np.hypot(*(np.array([M.at(u) for u in np.arange(14760, 14860, 1.)]) - p).T).min() < 5.7: continue
+            T.append({'asset': 'kg_hedge', 'atM': round(v, 1), 'side': 'left', 'lat': l, 'r': .1, 'foot': False, 'keep': True, 'xz': [round(float(p[0]), 2), round(float(p[1]), 2)], 'yaw': round(180 - math.degrees(t), 1)})
+    for i in range(17):      # the bed's near side, right along the way out, over the last wedge of bare earth: short pieces, so that it follows the fall of the road
+        v = 10503 + i * 2.0; q = api['strip'](v, (10.0, v)); q['y'] = round(q['y'] - .3, 2); q['asset'] = 'kg_plint'; T.append(q)
     for u, l in ((14800, 9), (14812, 13), (14826, 16)): tree(u, -1, l, 'guamo0', .55)
     # nothing tall between the rider and the dome where the camera looks at it; the kiosks' backs away from the road
     TALL = ('kg_ikawa', 'kg_salon', 'kg_amata', 'kg_soko0', 'kg_soko1', 'kg_soko2', 'kg_soko3', 'kg_tailleur', 'kg_stasi')
