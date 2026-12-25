@@ -34,7 +34,7 @@ def apply(S, api):
     SUGAR = ('sugarpineS0', 'sequoiaS1', 'sugarpineS1'); PINE, CEDAR, OAK, LIVE, SNAG = ('sequoiaS0', 'sequoiaS1'), ('incenseS0', 'redwoodS0', 'incenseS1'), ('blackoakS0', 'blackoakS1'), ('liveoakS0', 'liveoakS1'), ('snag0', 'snag1')
     S['treeRows'] = [row(430, 900, 12, 'left', 34, PINE), row(1150, 1500, 11, 'right', 38, LIVE), row(1560, 1980, 13, 'left', 24, PINE, latToM=40), row(4050, 4500, 13, 'left', 40, LIVE), row(3700, 4350, 13, 'left', 42, PINE, latToM=34), row(4800, 5500, 12, 'left', 34, PINE, latToM=30), row(5450, 6000, 12, 'left', 30, PINE, latToM=34), row(6250, 6900, 13, 'left', 26, OAK, latToM=44), row(7150, 7600, 11, 'both', 30, OAK, 1.1), row(8000, 8700, 14, 'left', 24, OAK, latToM=50), row(8750, 9400, 12, 'left', 34, PINE),
                      row(10150, 11600, 10, 'left', 15, SNAG, latToM=60), row(10150, 11600, 9, 'right', 24, SNAG, latToM=26), row(11650, 12780, 10, 'both', 17, SNAG, latToM=48), row(13100, 13500, 11, 'both', 22, SNAG, latToM=40), row(13650, 15590, 11, 'left', 17, PINE, latToM=55), row(13700, 15300, 10, 'right', 40, PINE), row(16700, 17300, 12, 'left', 22, PINE, latToM=40),
-                     row(17350, 18850, 10, 'left', 11, CEDAR, latToM=60), row(17350, 18700, 10, 'right', 19, CEDAR, latToM=24), row(19350, 20200, 10, 'left', 12, SUGAR, latToM=60), row(19400, 20100, 10, 'right', 26, SUGAR, latToM=24), row(20450, 21400, 10, 'left', 12, CEDAR, latToM=60), row(20600, 21350, 10, 'right', 24, CEDAR, latToM=22), row(22050, 23400, 10, 'left', 13, SUGAR, latToM=60), row(22100, 22700, 10, 'right', 25, CEDAR, latToM=24), row(23700, 24300, 13, 'left', 26, PINE, latToM=36), row(24700, 25300, 12, 'left', 34, LIVE), row(27400, 28500, 12, 'left', 26, PINE, latToM=40)]
+                     row(17350, 18850, 10, 'left', 11, CEDAR, latToM=60), row(17350, 18700, 10, 'right', 19, CEDAR, latToM=24), row(19350, 20200, 10, 'left', 12, SUGAR, latToM=60), row(19400, 20100, 10, 'right', 26, SUGAR, latToM=24), row(20450, 21400, 10, 'left', 12, CEDAR, latToM=60), row(20600, 21350, 10, 'right', 24, CEDAR, latToM=22), row(22050, 23400, 10, 'left', 13, SUGAR, latToM=60), row(22100, 22700, 10, 'right', 25, CEDAR, latToM=24), row(23700, 24300, 13, 'left', 26, PINE, latToM=36), row(24700, 25300, 12, 'left', 34, LIVE), row(25480, 25900, 11, 'left', 42, LIVE, latToM=24), row(26150, 26500, 12, 'left', 34, SUGAR, latToM=36), row(26750, 27100, 11, 'left', 40, PINE, latToM=30), row(27400, 28500, 12, 'left', 26, PINE, latToM=40)]
     # flowers in drifts: lupine through the burn and the meadows
     def drift(a, b, gap, kinds, side, near, far, num):
         m = a
@@ -52,7 +52,7 @@ def apply(S, api):
             r = min((R.uniform(11, 30) for _ in range(8)), key=lambda q: level(m, 'right', q))
             if level(m, 'right', r) < .2: P.append(put(R.choice(('hh_silverloga', 'hh_silverlogb')), m, 'right', round(r, 1), rot=R.randrange(360), y=0, lean=True, scale=1.15, keep=True, clearM=1.5))
     # a gate of fallen blocks in the last of the cedars, another under the great wall
-    for a, b in ((22180, 22520), (5020, 5380)): strew(a, b, 38, ('houseb', 'housea', 'c', 'housec'), ('left', 'right', 'left'), 8, 24, .5)
+    for a, b in ((22180, 22520), (5020, 5380), (25950, 26120), (26560, 26740)): strew(a, b, 38, ('houseb', 'housea', 'c', 'housec'), ('left', 'right', 'left'), 8, 24, .5)
     # what the fire left
     for m in range(9650, 13350, 34):
         sd = 'left' if R.random() < .6 else 'right'; r = R.uniform(8, 20)

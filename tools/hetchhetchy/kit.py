@@ -103,6 +103,40 @@ def mat(seed):
     return f
 
 
+def hide(m, n, P, r, c, belly=None):
+    """one skin over a line of rings (half width, half height, colour); belly: the colour underneath"""
+    P = np.array(P, float); V, N, C, I = [], [], [], []; T = np.gradient(P, axis=0); T /= np.linalg.norm(T, axis=1, keepdims=True)
+    for i, (p, t, (a, b)) in enumerate(zip(P, T, r)):
+        s = np.cross(t, (0, 1, 0)); L = np.linalg.norm(s); s = s / L if L > .05 else np.array((0, 0, 1.)); u = np.cross(s, t)
+        for j in range(n):
+            q = 2 * math.pi * j / n; V.append(p + s * math.cos(q) * a + u * math.sin(q) * b); d = s * math.cos(q) / a + u * math.sin(q) / b; d /= np.linalg.norm(d); N.append(d)
+            k = np.array(rgb(c[i])); w = min(1, max(0, (-d[1] - .35) * 2)) if belly else 0; C.append((k * (1 - w) + np.array(rgb(belly or c[i])) * w) * (.74 + .28 * (d[1] * .5 + .5)))
+    for i in range(len(P) - 1):
+        for j in range(n): A, B, D, E = i * n + j, i * n + (j + 1) % n, (i + 1) * n + j, (i + 1) * n + (j + 1) % n; g = np.cross(V[B] - V[A], V[D] - V[A]); I += [A, B, D, B, E, D] if g @ N[A] > 0 else [A, D, B, B, D, E]
+    m.add(V, N, np.array(C), I)
+
+
+def deer(k, seed, eat, col='#735843', velvet=0):
+    """a mule deer, a metre at the shoulder: deep chest, thin legs with their joints, big ears, a small pale rump; eat: its nose in the grass; velvet: a buck's young antlers"""
+    def f(far):
+        m = M(seed); n = (14, 9, 5)[far]; K = lambda P: [(x * k, y * k, z * k) for x, y, z in P]; Q = lambda r: [(a * k, b * k) for a, b in r]; pale, dark, leg = '#c9b494', '#3b2c22', '#76563c'
+        hide(m, n, K([(-.60, .86, 0), (-.57, .88, 0), (-.46, .90, 0), (-.25, .87, 0), (.02, .84, 0), (.26, .85, 0), (.42, .90, 0), (.50, .93, 0)]), Q([(.02, .02), (.09, .12), (.150, .175), (.165, .185), (.170, .195), (.150, .205), (.105, .165), (.05, .09)]), [pale, pale, col, col, col, col, col, col], pale)
+        neck = [(.36, .95, 0), (.50, .90, 0), (.64, .66, 0), (.75, .42, 0), (.80, .32, 0)] if eat else [(.36, .92, 0), (.46, 1.04, 0), (.54, 1.20, 0), (.58, 1.34, 0), (.60, 1.40, 0)]
+        hide(m, n, K(neck), Q([(.10, .15), (.085, .125), (.060, .085), (.052, .068), (.045, .05)]), [col] * 5, pale)
+        hx, hy, dx, dy = (.78, .36, .17, -.23) if eat else (.56, 1.40, .28, -.10); at = lambda t, up=0, z=0: (hx + dx * t - dy * up, hy + dy * t + dx * up, z)
+        hide(m, n, K([at(-.18), at(-.05), at(.22), at(.55), at(.88), at(1.0)]), Q([(.02, .02), (.055, .060), (.062, .070), (.040, .044), (.030, .030), (.010, .010)]), [col, col, col, pale, '#4a382c', dark], pale)
+        for z in (-1, 1):
+            hide(m, max(4, n // 2), K([at(-.02, .16, z * .045), at(-.12, .30, z * .10), at(-.24, .50, z * .165), at(-.32, .68, z * .20)]), Q([(.018, .012), (.042, .016), (.040, .014), (.006, .005)]), [col, '#7a5a40', '#7a5a40', dark])
+            m.ball(*[q * k for q in at(.20, .10, z * .058)], .013 * k, dark, 5)
+            if velvet: hide(m, 5, K([at(.0, .2, z * .03), at(-.1, .6, z * .09), at(-.05, 1.0, z * .15), at(.12, 1.25, z * .16)]), Q([(.015, .015), (.013, .013), (.011, .011), (.004, .004)]), ['#8d7252'] * 4); hide(m, 4, K([at(-.09, .75, z * .11), at(-.32, 1.05, z * .16), at(-.40, 1.2, z * .17)]), Q([(.011, .011), (.009, .009), (.003, .003)]), ['#8d7252'] * 3)
+        for x, z, hind, a in ((-.42, .095, 1, -.04), (-.36, -.095, 1, .10), (.30, .085, 0, .05), (.36, -.085, 0, -.05)):
+            pts = [(x, .84, z), (x + .05 + a * .3, .62, z), (x - .07 + a * .7, .42, z), (x - .03 + a, .12, z), (x + a, .02, z)] if hind else [(x, .80, z), (x + a * .3, .58, z), (x + a * .7 + .015, .38, z), (x + a, .12, z), (x + a + .015, .02, z)]
+            hide(m, max(4, n * 2 // 3), K(pts), Q([(.075, .13), (.050, .085), (.027, .036), (.017, .021), (.026, .032)] if hind else [(.055, .080), (.040, .050), (.026, .031), (.017, .020), (.025, .030)]), [col, col, leg, leg, dark])
+        hide(m, 5, K([(-.58, .92, 0), (-.64, .84, 0), (-.65, .74, 0)]), Q([(.022, .02), (.024, .02), (.012, .012)]), [pale, pale, dark])
+        return m
+    return f
+
+
 def bear(k, col, seed, eat):
     """a black bear in its cinnamon coat, side on: one skin over back, neck and head, four thick legs; eat: its nose in the grass"""
     def f(far):
@@ -123,7 +157,7 @@ def bear(k, col, seed, eat):
     return f
 
 
-KIT = {'hh_bear': bear(1.15, '#6b4429', 51, True), 'hh_bearcub': bear(.55, '#5c3a24', 52, False), 'hh_bearcubb': bear(.5, '#4a2f1f', 53, True), 'hh_lupine': mat(41), 'hh_lupineb': mat(42),
+KIT = {'hh_deera': deer(1.0, 61, True), 'hh_deerb': deer(1.0, 62, False, '#7a5e48'), 'hh_deerc': deer(1.12, 63, False, '#6a503c', 1), 'hh_bear': bear(1.15, '#6b4429', 51, True), 'hh_bearcub': bear(.55, '#5c3a24', 52, False), 'hh_bearcubb': bear(.5, '#4a2f1f', 53, True), 'hh_lupine': mat(41), 'hh_lupineb': mat(42),
        'hh_a_wornrock': heap(1, [(0, 0, 1.9, 2.6), (2.3, .7, 1.1, 1.3), (-1.9, .9, .8, .9)]), 'hh_b_wornrock': heap(2, [(0, 0, 2.6, 2.2), (-2.7, -.6, 1.2, 1.5), (1.6, 2.0, .7, .7)]), 'hh_c_wornrock': heap(3, [(0, 0, 3.4, 4.3), (3.3, 1.1, 1.6, 2.0), (-3.0, 1.4, 1.2, 1.3), (1.2, -3.0, .8, .8)]), 'hh_d_wornrock': heap(4, [(0, 0, 1.3, 1.5), (1.6, .3, .7, .8)]), 'hh_e_wornrock': heap(5, [(-1.2, 0, 1.6, 3.2), (1.5, .4, 1.8, 2.3), (.2, 1.9, .9, 1.0)]),
        'hh_housea_wornrock': heap(6, [(0, 0, 6.2, 8.6), (6.4, 1.6, 3.0, 4.2), (-6.2, 1.0, 2.4, 2.8), (3.2, -5.4, 1.5, 1.6), (-3.4, -5.6, 1.1, 1.2)]), 'hh_houseb_wornrock': heap(7, [(0, 0, 5.2, 11.0), (-5.2, 1.4, 3.4, 5.4), (5.0, -.8, 2.2, 2.6), (.8, -4.8, 1.3, 1.4)]), 'hh_housec_wornrock': heap(8, [(0, 0, 7.4, 6.4), (7.6, .8, 2.6, 3.4), (-6.9, 2.0, 3.2, 4.4), (-4.6, -4.4, 1.4, 1.5)]),
        'hh_slaba_wornrock': slab(9, 17, 10), 'hh_slabb_wornrock': slab(10, 12, 8), 'hh_silverloga': silverlog(11, 8.5), 'hh_silverlogb': silverlog(12, 6), 'hh_charreda': charred(13, 5.2), 'hh_charredb': charred(14, 3.1), 'hh_fallen': fallen}

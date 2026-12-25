@@ -771,6 +771,19 @@
    "easeM": 80
   },
   {
+   "name": "The bear and her cubs",
+   "fromM": 6560,
+   "toM": 6615,
+   "lat": 37.957215,
+   "lon": -119.732012,
+   "topM": 1,
+   "maxDeg": 26,
+   "backM": 1,
+   "clearM": 0,
+   "wideDeg": 4,
+   "easeM": 36
+  },
+  {
    "name": "The falls over the water",
    "fromM": 24220,
    "toM": 24560,
