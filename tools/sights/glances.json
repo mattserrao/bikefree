@@ -848,7 +848,9 @@
   {"name":"The roofs of Kotor","fromM":1268,"toM":1412,"lat":42.429,"lon":18.7655,"topM":0,"maxDeg":56,"backM":4,"riseM":3.4,"clearM":420,"easeM":60},
   {"name":"The first deep look","fromM":5340,"toM":5490,"lat":42.436,"lon":18.763,"topM":0,"maxDeg":44,"backM":4,"riseM":4.4,"clearM":300,"easeM":60},
   {"name":"Two bays","fromM":9930,"toM":10095,"lat":42.433,"lon":18.754,"topM":0,"maxDeg":52,"backM":5,"riseM":6,"downDeg":1,"clearM":300,"easeM":60},
-  {"name":"The balcony of the bay","fromM":14930,"toM":15150,"lat":42.433,"lon":18.76,"topM":0,"maxDeg":54,"backM":7,"riseM":7.5,"downDeg":2,"clearM":400,"easeM":70}
+  {"name":"The balcony of the bay","fromM":14930,"toM":15150,"lat":42.433,"lon":18.76,"topM":0,"maxDeg":54,"backM":7,"riseM":7.5,"downDeg":2,"clearM":400,"easeM":70},
+  {"name":"The cats on the wall","fromM":426,"toM":462,"lat":42.413474,"lon":18.766688,"topM":2,"maxDeg":24,"backM":1,"clearM":0,"easeM":14},
+  {"name":"The donkey and the hams","fromM":18560,"toM":18626,"lat":42.430165,"lon":18.806703,"topM":2,"maxDeg":26,"backM":1,"clearM":0,"easeM":24}
  ],
  "kyoto": [
   {

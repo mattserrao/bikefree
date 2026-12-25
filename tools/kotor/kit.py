@@ -6,7 +6,7 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE)); sys.path.insert(0, os.path.join(ROOT, 'tools'))
 from amalfi import kit as AM
 from amalfi.kit import M, AX, UP, rgb, face, figure, pack, b64
-STONE = ['#c2bdae', '#b9b4a5', '#c8c3b5', '#b3ae9f', '#bdb8a9']; COPE = '#d6d2c6'; TILE = ['#b0623f', '#9c5236', '#c07350', '#8f4a32']; WOOD = '#6b4c32'; GREEN = '#2f5a40'; LEAF = AM.LEAF
+STONE = ['#c2bdae', '#b9b4a5', '#c8c3b5', '#b3ae9f', '#bdb8a9']; COPE = '#d6d2c6'; TILE = ['#b0623f', '#9c5236', '#c07350', '#8f4a32']; WOOD = '#6b4c32'; GREEN = '#35557a'; LEAF = AM.LEAF
 Rng = np.random.default_rng
 
 
@@ -258,6 +258,18 @@ def terasa(far, seed=1):      # 14 m of old olive terraces: three dry walls one 
     return m
 
 
+def ograda(far):      # Amalfi's garden wall under its flowers, its two ends laid too
+    m = AM.KIT['am_muro'](far); far < 2 and [rough(m, *((0, .44) if s[0] < 0 else (-.44, 0)), -1.2, 2.18, 3.03, 5, s, .32, .4) for s in (AX[1], AX[3])]; return m
+
+
+def stog(far):      # a haystack round its pole, raked in layers, the weathered straw of last year on top
+    m = M(38); R = Rng(6); n = (18, 12, 8)[far]; P = [(1.75, -.3), (2.05, .5), (2.1, 1.3), (1.85, 2.2), (1.4, 3.1), (.85, 4.0), (.3, 4.7), (.05, 4.9)]; k = (4, 2, 1)[far]; Q = [(P[i][0] + (P[i + 1][0] - P[i][0]) * j / k + (.07 if j % 2 else 0), P[i][1] + (P[i + 1][1] - P[i][1]) * j / k) for i in range(len(P) - 1) for j in range(k)] + [P[-1]]
+    for (r0, y0), (r1, y1) in zip(Q, Q[1:]):
+        for i in range(n):
+            a, b = 2 * math.pi * i / n, 2 * math.pi * (i + 1) / n; m.quad(*[(math.sin(t) * r, y, -math.cos(t) * r) for t, r, y in ((a, r0, y0), (b, r0, y0), (b, r1, y1), (a, r1, y1))], rgb('#8f7f52') * (1.12 - .06 * y0) * R.uniform(.86, 1.1), both=True)
+    m.rod((0, 4.5, 0), (0, 5.9, 0), .07, .05, 5, '#6b4c32'); [m.rod((s * .5, 4.45, 0), (s * 1.35, 2.7, -.75), .05, .04, 4, '#6b4c32') for s in (-1, 1)]; return m
+
+
 def zastave(far):      # a string of small flags between two poles, over a crowded bend
     return AM.KIT['am_bandiere'](far)
 
@@ -284,7 +296,7 @@ def pec(far):      # a pile of firewood under a tin roof, a chopping block
 
 
 KIT = {'ko_zid': zid, 'ko_kula_tower': kula, 'ko_vrata': vrata, 'ko_macke': macke, 'ko_cestar': cestar, 'ko_kocija': kocija, 'ko_izvor': izvor, 'ko_koliba': koliba, 'ko_kosnice': kosnice, 'ko_slikar': slikar, 'ko_jarac': jarac, 'ko_magarac': magarac, 'ko_kafe': kafe, 'ko_otok': otok, 'ko_fenjer_boat': fenjer, 'ko_jedro_boat': jedro, 'ko_trpeza': trpezari, 'ko_drva': pec,
-       'ko_masline': terasa, 'ko_maslineb': lambda l: terasa(l, 4), 'ko_pergola': AM.KIT['am_pergola'], 'ko_ograda': AM.KIT['am_muro']}
+       'ko_masline': terasa, 'ko_maslineb': lambda l: terasa(l, 4), 'ko_pergola': AM.KIT['am_pergola'], 'ko_ograda': ograda, 'ko_stog': stog}
 if __name__ == '__main__':
     import gzip; A = {}; names = sys.argv[1:] or list(KIT)
     for k, f in KIT.items():

@@ -12,6 +12,8 @@ def apply(S, api):
     S['homes']['fields'] = [q for q in S['homes']['fields'] if q['fromM'] != 16300]
     S['raceDay']['tentSide'] = 'left'
     P[:] = [q for q in P if not (q['asset'] == 'kt_stog' and 17000 < q['atM'] < 17420)]
+    for q in P:
+        if q['asset'] == 'kt_stog': q['asset'] = 'ko_stog'
     P += [at('ko_koliba', 15740, 'right', 13), at('ko_izvor', 16240, 'right', 8)]
     S['homes']['villages'] = [{'fromM': 20040, 'toM': 20700, 'sides': ['left', 'right'], 'setbackM': 10.5, 'houses': ['mn_njegos', 'mn_njegos2', 'mn_stairhouse', 'mn_captain', 'mn_hut'], 'sheds': .5, 'yards': True}]
     S['homes']['fields'] = S['homes']['fields'] + [{'fromM': a, 'toM': b, 'side': sd, 'offM': [9, 60], 'asset': ['fm_muro']} for a, b, sd in ((17800, 18560, 'right'), (17800, 18200, 'left'), (18660, 19300, 'right'), (19300, 19840, 'left'))]
