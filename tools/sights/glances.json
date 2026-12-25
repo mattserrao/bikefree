@@ -49,6 +49,30 @@
    "backM": 2
   },
   {
+   "name": "Svartifoss",
+   "fromM": 4030,
+   "toM": 4200,
+   "lat": 63.969911,
+   "lon": -16.376729,
+   "topM": 44,
+   "maxDeg": 34,
+   "easeM": 50,
+   "wideDeg": -2,
+   "backM": 1
+  },
+  {
+   "name": "The wreck on the sands",
+   "fromM": 9230,
+   "toM": 9385,
+   "lat": 64.004805,
+   "lon": -16.317988,
+   "topM": 16,
+   "maxDeg": 20,
+   "easeM": 45,
+   "wideDeg": -4,
+   "backM": 0
+  },
+  {
    "name": "Over Fjallsárlón to the wall of ice",
    "fromM": 11020,
    "toM": 11420,
