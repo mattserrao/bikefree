@@ -61,7 +61,7 @@ def stand(api):
     for m in np.arange(HEIAN[0] + 8, HEIAN[1] - 34, 5.02): [beside('ky_wall', m, sd * 21.6, 'road') for sd in (-1, 1)]
     c, u = city.SHRINE, city.AV; n = perp(u)
     for s in (-1, 1): [put('pa_brazier', c - u * e + n * s * 13, -u, height(HEIAN[1]) + .1, scale=1.5) for e in (17, 34)]; [spot(c - u * 20 + n * s * e, 24, .8, '#ffb070') for e in (10, 28)]
-    spot(np.array(at(TORII)), 26, .5, '#ffc090')
+    spot(np.array(at(TORII)), 26, .5, '#ffc090'); [put('la_stone', c - u * e + n * s * 9, n * -s, height(HEIAN[1]) + .05, scale=1.8) for e in (24, 36, 48, 60) for s in (-1, 1)]; [spot(c - u * e + n * s * 9, 18, .6) for e in (32, 54) for s in (-1, 1)]
     # ---- the cherry canal: lamps between the trees, small bridges, a boat of petals
     line(land.PATH0 + 8, PATH[1] - 6, 21, 5.25, 'la_andon', -1); line(land.PATH0 + 14, PATH[1] - 6, 27, 4.7, 'la_post', 1)
     for m in np.arange(land.PATH0 + 70, PATH[1] - 60, 118): put('ca_bridge', off(m, -5.9), perp(way(m)), TOP(m) - .02)
@@ -80,6 +80,8 @@ def stand(api):
     for e in np.arange(-b['half'] + 5, b['half'] - 3, 2.7): put('ka_turtle', np.array(at(b['m'])) + u * e + n * (27 + 1.6 * math.sin(e / 7)), n if R.random() < .5 else -n, plan.W_KAMO + .02, scale=1.15)
     for e, d in ((-20, 20), (8, 35), (22, -24)): put('ka_heron', np.array(at(b['m'])) + u * e + n * d, u, plan.W_KAMO - .05, scale=1.4)
     for e in np.arange(-b['half'] + 6, b['half'], 14): [beside('br_lamp', b['m'] + e, sd * 4.72, 'road', y=height(b['m'] + e) + .3) for sd in (-1, 1)]
+    for y in np.arange(5022, 5410, 10.6): put('ka_yuka', (208 + (y - 4985) * .128 - 5.6, y), (-1, .128), height(KAMO - 60) + .1)
+    for y in np.arange(4730, 4966, 10.6): put('ka_yuka', (208 + (y - 4985) * .152 - 5.6, y), (-1, .152), height(KAMO - 60) + .1)
     # ---- along the palace: braziers at the gate, stone lanterns on the gravel
     pm = (PALACE[0] + PALACE[1]) / 2
     for s in (-1, 1): [put('pa_brazier', off(pm + s * e, d), -perp(way(pm)), TOP(pm) - .05, scale=1.35) for e, d in ((8, 12.5), (13, 15))]; spot(off(pm + s * 9, 14), 22, .9, '#ffa860')
@@ -114,7 +116,7 @@ def stand(api):
     for m in np.arange(KIN1 + 70, NINNA - 60, 12.5):
         for sd in (-1, 1): (abs(m - STONE) > 40 or sd < 0) and beside('la_stone', m + (sd > 0) * 6, sd * 6.0, 'road', y=g(m + (sd > 0) * 6, sd * 6.0) + .05, scale=1.55)
     for m in np.arange(STONE - 26, STONE + 27, 4.02): beside('ga_fence', m, 5.4, 'road')
-    [spot(off(STONE + a, 20), 18, .6) for a in (-16, 0, 16)]; r = perp(way(NINNA))
+    [spot(off(STONE + a, 20), 18, .8) for a in (-16, 0, 16)]; r = perp(way(NINNA))
     for s in (-1, 1): put('pa_brazier', off(NINNA + s * 13, 15), -r, TOP(NINNA) - .05, scale=1.5); spot(off(NINNA + s * 12, 15), 22, .9, '#ffa860'); [put('la_stone', off(NINNA + s * e, 10), -r, TOP(NINNA) - .05, scale=1.8) for e in (6, 20, 32)]
     # ---- down to the moon's pond: a red gate in the water, reed-side lamps, tea for moon viewers
     line(CHERRY[0] + 30, POND[0] - 40, 30, 5.2, 'la_stone', y=None); q = np.array(land.POND_ISLE.centroid.coords[0]); v = unit(np.array(at((POND[0] + POND[1]) / 2)) - q); put('in_torii0', q + v * 21, v, plan.W_POND - .7, scale=1.15); put('la_stone', q + v * 8, v, plan.W_POND + .5, scale=2.2); spot(q + v * 14, 14, .9)
@@ -146,5 +148,5 @@ def stand(api):
     put('fi_towers', at(FIN), -way(FIN), height(FIN) + .1)
     for m in np.arange(LAST[0] + 20, FIN - 12, 17): beside('la_stone', m, -6.6, 'road', scale=1.5)
     for k, m in enumerate(np.arange(LAST[0] + 40, FIN - 20, 13)): beside(f'st_stall{k % 4}', m, 11.4, 'road', y=max(g(m, 11.4), TOP(m) - .1))
-    e, u = np.array(at(END - 1)), way(END - 2); n = perp(u); y = height(END) + .2
-    [put('ga_fence', e + u * 17 + n * d, -u, y) for d in np.arange(-14, 15, 4.02)]; [put('la_stone', e + u * 15.5 + n * d, -u, y, scale=1.6) for d in (-13, -5, 5, 13)]; [put('la_rack', e + u * 14 + n * d, -u, y) for d in (9, 15)]; put('st_nodate', e + u * 12 - n * 9, -u, y); api['court'] = (e, u)
+    [spot(np.array(river(a, -272)), 30, .8, '#ffc0b0') for a in (-60, 0, 60, 120, 180)]; e, u = np.array(at(END - 1)), way(END - 2); n = perp(u); y = height(END) + .2
+    [put('ga_fence', e + u * 17 + n * d, -u, y) for d in np.arange(-14, 15, 4.02)]; [put('la_stone', e + u * 15.5 + n * d, -u, y, scale=1.6) for d in (-13, -5, 5, 13)]; [put('la_rack', e + u * 14 + n * d, -u, y) for d in (13, 19)]; put('st_nodate', e + u * 9 + n * 9, -u, y); spot(e + u * 9, 20, .7); api['court'] = (e, u)

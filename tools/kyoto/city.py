@@ -71,12 +71,12 @@ def lay():
     for s, e in ((-1, PALACE[0] + 15.2), (1, PALACE[1] - 7.4)):
         for d in np.arange(W0 + 3, 56, 6.0): put('pa_wall', off(e, d), way(e) * s, TOP(e))
     # the golden pavilion at the end of its straight, its long side to the rider who comes from the east
-    kf = N8(np.array(at(KINB - 60)) - np.array(at(KINB - 200))); put('ki_kinkaku', land.PAV, -kf + np.array((0, -.45)), plan.W_KIN + 1.0, scale=1.12); reserve(Polygon([(-2016, 6440), (-2240, 6440), (-2240, 6085), (-2016, 6085)]))
+    kf = N8(np.array(at(KINB - 60)) - np.array(at(KINB - 200))); put('ki_kinkaku', land.PAV, -kf + np.array((0, -.45)), plan.W_KIN + 1.0, scale=1.5); reserve(Polygon([(-2016, 6440), (-2240, 6440), (-2240, 6085), (-2016, 6085)]))
     for a, b in ((-2098, 6262), (-2142, 6238), (-2066, 6190), (-2136, 6312)): put(f'ga_rocks{int(-a) % 3}', (a, b), (1, 0), plan.W_KIN + .35, scale=1.25 if a != -2098 else 1.7)
     # the stone garden and the temple gate
     r = perp(way(STONE)); reserve(Polygon([tuple(off(STONE + a, l)) for a, l in ((-34, 4.8), (34, 4.8), (34, 46), (-34, 46))])); put('ga_hall', off(STONE, 26), -r, TOP(STONE) + .5)
     for a in (-18, -6, 6, 18):
-        for d in (8.4, 16.4): put('ga_gravel', off(STONE + a, d), -r, TOP(STONE) - .02)
+        for d in (8.4, 16.4): put('ga_gravel', off(STONE + a, d), -r, TOP(STONE) + .03)
     for i, (a, d) in enumerate(((-17, 13), (-8, 19), (1, 11.5), (10, 18), (19, 13.5))): put(f'ga_rocks{i % 3}', off(STONE + a, d), (1, i - 2), TOP(STONE) + .06, scale=1.3 if i % 2 else 1.0)
     r = perp(way(NINNA)); reserve(Polygon([tuple(off(NINNA + a, l)) for a, l in ((-44, 6), (44, 6), (44, 52), (-44, 52))])); put('ni_gate', off(NINNA, 27), -r, TOP(NINNA) + 1.0)
     for e in np.arange(16, 43, 6.0): [put('pa_wall', off(NINNA + s * e, 24), -r, TOP(NINNA)) for s in (-1, 1)]
@@ -87,7 +87,9 @@ def lay():
     n['shirakawa'] = street(GION[1] + 24, SHIRA[1] + 6, 1, TEAH + ['ky_h1'], seed=40, **kw) + row([tuple(off(m, -16.8)) for m in np.arange(SHIRA[0], SHIRA[1] - 30, 3)], 1, TEAH, SZ, seed=41, near=14, water=False)
     u = land._u; nl = np.array((-u[1], u[0])); n['shirakawa'] += row([tuple(np.array(land._a) - u * d + nl * 5.5) for d in range(62, -1, -3)], 1, TEAH, SZ, seed=42, near=9, water=False, y=TOP(SHIRA[0])) + row([tuple(np.array(land._a) - u * d - nl * 5.5) for d in range(62, 6, -3)], -1, TEAH, SZ, seed=43, near=4.2, water=False, y=TOP(SHIRA[0])) + row([tuple(np.array(land._b) + u * d + nl * 5.5) for d in range(4, 130, 3)], 1, TEAH, SZ, seed=44, near=6.2, water=False, y=TOP(SHIRA[1])) + row([tuple(np.array(land._b) + u * d - nl * 5.5) for d in range(4, 130, 3)], -1, TEAH, SZ, seed=45, near=6.2, water=False, y=TOP(SHIRA[1]))
     two('to the torii', SHIRA[1] + 50, HEIAN[0] + 2, HOUSES, 50); two('to the canal', HEIAN[1] + 30, PATH[0] + 40, QUIET + ['ky_h8'], 54); n['canal'] = row([tuple(off(m, -25)) for m in np.arange(land.PATH0 + 6, PATH[1] - 20, 3)], 1, QUIET + ['ky_h8', 'ky_h4'], SZ, seed=57, near=20)
-    two('to the night market', PATH[1] + 118, NIGHT[0], HOUSES, 60); two('night market', NIGHT[0] + 2, NIGHT[1] + 4, SHOPS, 62, more=3.3); n['bank'] = street(NIGHT[1] + 30, BANK[1] + 2, -1, TEAH + ['ky_h4', 'ky_h8'], seed=64, **kw)
+    two('to the night market', PATH[1] + 118, NIGHT[0], HOUSES, 60); two('night market', NIGHT[0] + 2, NIGHT[1] + 4, SHOPS, 62, more=3.3); kb = lambda P, sd, seed: row(P, sd, TEAH + ['ky_h4', 'ky_h8', 'ky_h1'], SZ, seed=seed, near=9, y=height(KAMO - 60) + .1)
+    n['kamo'] = kb([(208 + (y - 4985) * .128 - 7, y) for y in np.arange(5016, 5420, 4.)], 1, 92) + kb([(208 + (y - 4985) * .152 - 7, y) for y in np.arange(4720, 4972, 4.)], 1, 93) + kb([(306 + (y - 4990) * .14 + 7, y) for y in np.arange(4974, 4720, -4.)], 1, 94)
+    n['bank'] = street(NIGHT[1] + 30, BANK[1] + 2, -1, TEAH + ['ky_h4', 'ky_h8'], seed=64, **kw)
     two('over the bridge', KAMO + 50, PALACE[0] + 12, HOUSES, 66); n['palace'] = street(PALACE[0] + 12, PALACE[1] + 6, -1, HOUSES + ['ky_kura'], seed=68, **kw); two('weavers', PALACE[1] + 34, WEAVE[1] + 26, ['ky_h3', 'ky_h6', 'ky_h9', 'ky_h0', 'ky_h11', 'ky_h10', 'ky_kura2'], 70); two('uphill', WEAVE[1] + 30, TEA[0] + 10, QUIET, 72)
     two('to the pavilion', TEA[1] - 20, KIN0 + 60, SHOPS, 76); two('to the river', BAMBOO[1] + 14, QUAY[0] - 60, QUIET + ['gi_t2', 'ky_h8'], 80); n['quay'] = street(QUAY[0] - 40, QUAY[1] + 2, -1, TEAH + ['ky_h8', 'ky_h4', 'ky_h2'], seed=84, **kw)
     # ---- gaps in the rows: a garden wall, a gate, a storehouse's side
@@ -105,7 +107,7 @@ def lay():
 
 
 def flat(x, y, W, D): h = [ground(x + a * W / 2, y + b * D / 2) for a in (-1, 0, 1) for b in (-1, 0, 1)]; return max(h) - min(h), min(h)
-GREEN = unary_union([*land.WOODS, land.FIELDS, land.TEAFIELD, LineString([tuple(at(m)) for m in np.arange(CHERRY[0] + 40, BAMBOO[1], 20)]).buffer(150), LineString([tuple(at(m)) for m in np.arange(TEA[0] + 40, TEA[1] - 40, 20)]).buffer(110), LineString([tuple(at(m)) for m in np.arange(KIN0 + 80, NINNA - 60, 20)]).buffer(110), LineString([tuple(at(m)) for m in np.arange(FARB[0] - 60, END, 20)]).buffer(200), LineString([tuple(off(m, 60)) for m in np.arange(PATH[0] + 60, PATH[1], 20)]).buffer(58)])
+GREEN = land.GREEN
 def behind(SZ):
     k = 0; rr = random.Random(77); near = ROAD.buffer(92); inn = ROAD.buffer(12); x0, y0, x1, y1 = near.bounds
     for y in np.arange(y0, y1, 9):

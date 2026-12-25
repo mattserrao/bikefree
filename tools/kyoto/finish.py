@@ -20,14 +20,14 @@ def drape(c, pts, seen):      # points of a figure as it is seen from `seen`, la
 def apply(S, api):
     m, E, LL = api['m'], api['END'], api['ll']; q = lambda p: [round(float(v), 6) for v in plan.ll(*p)]
     S['waterLanterns'] = {'y': plan.W_OI + .14, 'size': 1.25, 'seed': 7, 'colors': ['#ff8a3a', '#ffb347', '#ff6a4a', '#ffd070', '#ff9ab0'], 'zones': [{'fromM': m(QUAY[0] - 20), 'toM': m(QUAY[1]), 'side': 'right', 'lat': [16, 120], 'per100': 85}, {'fromM': m(LAST[0] - 10), 'toM': E, 'side': 'left', 'lat': [62, 200], 'per100': 150}]}
-    see = at(FIN + 30); ring = [(98 * math.sin(a), 98 * math.cos(a)) for a in np.linspace(0, 2 * math.pi, 45)[:-1]]
-    def blossom(R=205):      # five petals, each notched at its tip
+    see = at(FIN + 30); ring = [(150 * math.sin(a), 150 * math.cos(a) * .62) for a in np.linspace(0, 2 * math.pi, 61)[:-1]]
+    def blossom(R=290):      # five petals, each notched at its tip
         P = []
         for k in range(5):
             a0 = k * 2 * math.pi / 5
-            for t in np.linspace(-1, 1, 10): r = R * (.34 + .66 * (1 - abs(t) ** 2.6) ** .55 - .13 * math.exp(-(t / .16) ** 2)); a = a0 + t * math.pi / 5 * .92; P.append((r * math.sin(a), r * math.cos(a)))
+            for t in np.linspace(-1, 1, 13): r = R * (.34 + .66 * (1 - abs(t) ** 2.6) ** .55 - .13 * math.exp(-(t / .16) ** 2)); a = a0 + t * math.pi / 5 * .92; P.append((r * math.sin(a), r * math.cos(a) * .72))
         return P
-    F = drape(land.FIRES[0], ring, see) + drape(land.FIRES[1], blossom(), see); print('  fires', len(F)); S['shoreFires'] = {'points': [[*q(p[:2]), round(float(p[2]) + 9, 1)] for p in F], 'waterM': 0, 'dry': True, 'fromM': m(LAST[0] - 60), 'fullM': m(FIN - 60), 'sizeM': 8, 'farK': .0042, 'smoke': 0, 'windDeg': 250}
+    F = drape(land.FIRES[0], ring, see) + drape(land.FIRES[1], blossom(), see); print('  fires', len(F)); S['shoreFires'] = {'points': [[*q(p[:2]), round(float(p[2]) + 9, 1)] for p in F], 'waterM': 0, 'dry': True, 'fromM': m(LAST[0] - 60), 'fullM': m(FIN - 60), 'sizeM': 10, 'farK': .0062, 'smoke': 0, 'windDeg': 250}
     S['fireworks'] = {'atM': m(FIN), 'side': 'left', 'lat': 120, 'reachM': 60, 'seconds': 34, 'from': [[*q(river(u, v)), plan.W_OI + 1] for u, v in ((70, -60), (120, -95), (170, -50), (30, -110), (230, -80))], 'high': [75, 135], 'sizeK': 1.9, 'sparkK': 1.5, 'during': [m(LAST[0] + 70), E]}
     see = np.array(at(END - 10)); br = np.array(river(20, -60)) - see; b = math.degrees(math.atan2(*br)) % 360
     S['finishView'] = {**{k: v for k, v in FINISH_VIEW.items() if k != 'viewDeg'}, 'coastM': 30, 'bearingDeg': round(b + 9), 'side': 'left', 'turnDeg': 30, 'pushM': -14, 'liftM': 5, 'pitchDeg': 6, 'arcM': 5, 'arcUpM': 2, 'clearM': 80}; S['preview'] = {'positionM': m(FIN - 40), 'camera': 'chase'}

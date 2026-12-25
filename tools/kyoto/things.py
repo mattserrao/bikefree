@@ -180,11 +180,11 @@ def bafence(far):      # the grove's fence of bound twigs, 4 m
     return m
 @thing('te_row', 0, 0, 420, 0)
 def terow(far):      # a clipped row of tea, 9 m, new leaves on top
-    m = V(459); R = R3(459); n = 8 if not far else 3; W = 9.0; P = [(-.62, 0), (-.72, .45), (-.45, .82), (0, .95), (.45, .82), (.72, .45), (.62, 0)]
+    m = V(459); R = R3(459); n = 12 if not far else 3; W = 9.4; P = [(-.70, -.3), (-.84, .35), (-.74, .62), (-.42, .84), (0, .92), (.42, .84), (.74, .62), (.84, .35), (.70, -.3)]
     if far: P = [(-.68, 0), (-.5, .85), (.5, .85), (.68, 0)]
     for i in range(n):
         x0, x1 = -W / 2 + W * i / n, -W / 2 + W * (i + 1) / n
-        for (z0, y0), (z1, y1) in zip(P, P[1:]): t = (y0 + y1) / 2; c = tint('#3f5f2a' if t < .6 else '#7d9c3e', R.uniform(.85, 1.15)); m.quad((x1, y0, z0), (x0, y0, z0), (x0, y1, z1), (x1, y1, z1), c, .05)
+        for (z0, y0), (z1, y1) in zip(P, P[1:]): t = (y0 + y1) / 2; c = tint(['#2f4a22', '#3f5c28', '#577232', '#6d8838'][0 if t < .2 else 1 if t < .6 else 2 if t < .8 else 3], R.uniform(.92, 1.08)); m.quad((x1, y0, z0), (x0, y0, z0), (x0, y1, z1), (x1, y1, z1), c, .05)
     return m
 
 

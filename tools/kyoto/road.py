@@ -10,7 +10,7 @@ WALKS = [(0, 95, 3.6, 5.0, 5.0), (95, 600, 3.3, .9, .9), (600, 1240, 3.4, 1.9, 1
 N, ST, LW, GR = 'none', 'stone', 'lawn', 'gravel'
 # what goes on beyond the pavement, left and right: flags in the streets, raked gravel before the shrines, grass, or the land itself
 BEYOND = [(0, 95, ST, ST), (95, 600, N, N), (600, HALL[0] - 45, ST, ST), (HALL[0] - 45, HALL[1] + 60, ST, GR), (HALL[1] + 60, GION[1], ST, ST), (GION[1], SHIRA[1] + 8, N, ST), (SHIRA[1] + 8, SHIRA[1] + 50, N, N), (SHIRA[1] + 50, HEIAN[0], ST, ST), (HEIAN[0], HEIAN[1], GR, GR), (HEIAN[1], PATH[0] + 50, ST, ST), (PATH[0] + 50, PATH[1] + 60, N, LW), (PATH[1] + 60, PATH[1] + 118, N, N),
-          (PATH[1] + 118, NIGHT[1] + 25, ST, ST), (NIGHT[1] + 25, KAMO - 50, ST, N), (KAMO - 50, KAMO + 50, N, N), (KAMO + 50, PALACE[0], ST, ST), (PALACE[0], PALACE[1] + 20, ST, GR), (PALACE[1] + 20, WEAVE[1] + 100, ST, ST), (WEAVE[1] + 100, TEA[1] - 30, N, N), (TEA[1] - 30, KIN0 + 60, ST, ST), (KIN0 + 60, KINB - 20, LW, LW), (KINB - 20, KIN1 + 60, LW, N), (KIN1 + 60, NINNA - 90, LW, LW), (NINNA - 90, CHERRY[0] + 40, LW, GR), (CHERRY[0] + 40, BAMBOO[1], N, N),
+          (PATH[1] + 118, NIGHT[1] + 25, ST, ST), (NIGHT[1] + 25, KAMO - 50, ST, N), (KAMO - 50, KAMO + 50, N, N), (KAMO + 50, PALACE[0], ST, ST), (PALACE[0], PALACE[1] + 20, ST, GR), (PALACE[1] + 20, WEAVE[1] + 100, ST, ST), (WEAVE[1] + 100, TEA[1] - 30, N, N), (TEA[1] - 30, KIN0 + 60, ST, ST), (KIN0 + 60, KINB - 20, LW, LW), (KINB - 20, KIN1 + 60, LW, N), (KIN1 + 60, plan.STONE - 36, LW, LW), (plan.STONE - 36, plan.STONE + 36, LW, GR), (plan.STONE + 36, NINNA - 90, LW, LW), (NINNA - 90, CHERRY[0] + 40, LW, GR), (CHERRY[0] + 40, BAMBOO[1], N, N),
           (BAMBOO[1], QUAY[0] - 60, ST, ST), (QUAY[0] - 60, QUAY[1] + 20, ST, N), (QUAY[1] + 20, LAST[0], N, N), (LAST[0], END + 9, N, LW)]
 def beyond(m):
     for a, b, l, r in BEYOND:
@@ -22,7 +22,7 @@ def half(m):
         if k5(a) <= m < k5(b): return h, l, r
     return WALKS[-1][2:]
 def edge(m, sd): h, l, r = half(m); return h + (l if sd < 0 else r)      # where the pavement ends
-STONE = [(600, 1240), (LANE[0] - 20, SHIRA[1] + 60), (NIGHT[0] - 60, NIGHT[1] + 25), (PALACE[1] + 20, WEAVE[1] + 30), (BAMBOO[1], QUAY[0] - 40)]
+STONE = [(95, 1240), (LANE[0] - 20, SHIRA[1] + 60), (NIGHT[0] - 60, NIGHT[1] + 25), (PALACE[1] + 20, WEAVE[1] + 30), (BAMBOO[1], QUAY[0] - 40)]
 
 
 def stretches(m, E):
@@ -35,7 +35,7 @@ def stretches(m, E):
 def apply(S, api):
     z, m, E = api['z'], api['m'], api['END']; Z = lambda a, b, **o: z(a, b, **{'surface': 'fresh', 'tone': 1.35, 'warm': .02, 'edges': False, 'centre': 0, **o})
     S['road'] = {'markings': 'fr', 'surface': 'fresh', 'one': 1, 'summer': 1, 'wear': 1.0, 'sett': [.62, .40], 'arch': 0, 'damp': [[0, 0], [m(LANE[0]), .1], [m(GION[0]), .45], [m(HEIAN[0]), .35], [m(NIGHT[0]), .55], [m(TEA[0]), .3], [m(BAMBOO[0]), .4], [E, .6]],
-                 'zones': [Z(0, END + 9)] + [Z(95, 600, tone=1.7, warm=.25)] + [Z(k5(a), k5(b), surface='cobble', tone=1.05) for a, b in STONE] + [Z(BAMBOO[0], BAMBOO[1], tone=1.45, warm=.12)]}
+                 'zones': [Z(0, END + 9)] + [Z(k5(a), k5(b), surface='cobble', tone=1.05) for a, b in STONE] + [Z(BAMBOO[0], BAMBOO[1], tone=1.45, warm=.12)]}
     S['avenue'] = {'one': 1, 'summer': 1, 'smooth': 1, 'openEnd': 1, 'asphalt': '#8a8680', 'walk': '#a59c8c', 'kerb': '#b9b0a0', 'stone': '#a59c8c', 'lawn': '#46582c', 'gravel': '#c4b89e', 'cleanLawn': 1, 'junctions': [], 'crossings': [], 'streets': [],
                    'stretches': stretches(m, E)}
     S['paving'] = [{'fromM': m(a) if a else 0, 'toM': min(E, m(b)), 'reachM': r, 'color': c, 'pattern': 'plain', 'cellM': 5, 'mesh': False} for a, b, r, c in ((0, 98, 40, '#b3a68e'), (606, 1250, 26, '#a59a86'), (1250, HALL[0] - 40, 26, '#a59a86'), (HALL[0] - 40, HALL[1] + 60, 46, '#bfb397'), (HALL[1] + 60, PATH[0] + 40, 26, '#a59a86'), (PATH[0] + 40, PATH[1] + 120, 26, '#a59a86'), (PATH[1] + 120, PALACE[0], 26, '#a59a86'), (PALACE[0], PALACE[1], 34, '#bfb397'), (PALACE[1], WEAVE[1] + 80, 26, '#a59a86'), (TEA[1] + 20, KINB - 10, 22, '#a59a86'), (NINNA - 100, CHERRY[0] + 30, 34, '#bfb397'), (BAMBOO[1] + 20, QUAY[0] - 30, 24, '#a59a86'), (QUAY[1] - 30, END + 9, 22, '#a59a86'))]

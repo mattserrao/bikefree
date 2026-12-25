@@ -45,7 +45,7 @@ def field():
     # the waters: beds well below, banks that fall inside the walls
     ids = np.zeros((ny, nx), np.uint8)
     for n, (name, geom, lv) in enumerate(land.WATERS, 1):
-        a = raster((ny, nx), x0, y1, geom); ins = a > .5; far = ndimage.distance_transform_edt(ins) * CELL; out = ndimage.distance_transform_edt(~ins) * CELL; canal = name in ('Shirakawa', 'Sosui')
+        a = raster((ny, nx), x0, y1, geom); ins = a > .5; far = ndimage.distance_transform_edt(ins) * CELL; out = ndimage.distance_transform_edt(~ins) * CELL; canal = name in ('Shirakawa', 'Sosui') or name[:5] == 'Paddy'
         H = np.where(ins, np.minimum(H, lv - .5 - np.minimum(far * .22, 2.2)), H); bank = lv + .30 + (out - 0) * (.55 if not canal else 3); near_ = (out > 0) & (out < 60)
         H = np.where(near_ & ~canal & (out < 22), np.minimum(H, np.maximum(bank, lv + .3)), H); H = np.where(near_, np.maximum(H, lv + .28), H); ids[(ndimage.binary_dilation(ins, iterations=3 if not canal else 1)) & (ids == 0)] = n
     br = np.zeros_like(st)
@@ -74,7 +74,9 @@ def cover(x0, x1, y0, y1, H, X, Y):
     """a map of places with one shed nobody sees (the city's builder wants a house on the map) and the land cover: town on the plain, woods on the hills, fields by the pond, water"""
     c = 20; nx, ny = int((x1 - x0) / c) + 1, int((y1 - y0) / c) + 1; k = c // CELL; h = H[::k, ::k][:ny, :nx]; gy, gx = np.gradient(ndimage.gaussian_filter(h, 1.2), c); steep = np.hypot(gx, gy); lc = np.full((ny, nx), 10, np.uint8); r = np.random.default_rng(3); n_ = ndimage.zoom(r.standard_normal((ny // 12 + 4, nx // 12 + 4)), 12, order=3)[:ny, :nx]
     lc[steep > .11] = 3; lc[(steep > .11) & (n_ > .55)] = 2; lc[(steep > .11) & (n_ < -.45)] = 1; lc = np.where(ndimage.binary_opening(lc != 10, iterations=2), lc, 10).astype(np.uint8); im = Image.fromarray(lc); d = ImageDraw.Draw(im); at = lambda P: [((x - x0) / c, (y1 - y) / c) for x, y in P]
-    for geom, v in [(land.TEAFIELD, 4), (land.FIELDS, 5), *[(g, 3) for g in land.WOODS[:1]], (land.WOODS[1], 2), (land.WOODS[2], 1), (land.WOODS[3], 3)] + [(w[1], 11) for w in land.WATERS if w[0] not in ('Shirakawa', 'Sosui')]:
+    for g in getattr(land.GREEN, 'geoms', [land.GREEN]): d.polygon(at(g.exterior.coords), fill=4)
+    im2 = np.asarray(im, np.uint8).copy(); w_ = lc != 10; im2[w_ & (im2 == 4)] = lc[w_ & (im2 == 4)]; im = Image.fromarray(im2); d = ImageDraw.Draw(im)      # (the hills keep their woods)
+    for geom, v in [(land.TEAFIELD, 4), (land.FIELDS, 5), *[(g, 3) for g in land.WOODS[:1]], (land.WOODS[1], 2), (land.WOODS[2], 1), (land.WOODS[3], 3)] + [(w[1], 11) for w in land.WATERS if w[0] not in ('Shirakawa', 'Sosui') and 'Paddy' not in w[0]]:
         for g in getattr(geom, 'geoms', [geom]): d.polygon(at(g.exterior.coords), fill=v)
     lc = np.asarray(im, np.uint8); north, west = plan.ll(x0, y1); south, east = plan.ll(x1, y0)
     J = {'format': 'bikefree-places-1', 'attribution': 'An invented place (tools/kyoto/plan.py)', 'kinds': ['house', 'farm', 'barn', 'shed', 'church', 'chapel', 'apartments', 'hotel', 'commercial', 'public', 'garage', 'industrial', 'chalet', 'ruin'], 'roofs': ['gabled', 'hipped', 'flat', 'pyramidal', 'skillion'],

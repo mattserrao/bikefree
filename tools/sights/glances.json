@@ -1235,19 +1235,12 @@
   {"name":"Lovćen","fromM":19330,"toM":19610,"lat":42.3992,"lon":18.8184,"topM":2215,"maxDeg":46,"backM":6,"clearM":500,"easeM":80}
  ],
  "kyoto": [
-  {
-   "name": "Ninna-ji",
-   "fromM": 16960,
-   "toM": 17100,
-   "lat": 35.02822,
-   "lon": 135.71378,
-   "topM": 19,
-   "maxDeg": 33,
-   "backM": 5,
-   "clearM": 110,
-   "wideDeg": 5,
-   "easeM": 42
-  }
+  {"name":"The long hall","fromM":1512,"toM":1603,"lat":34.981137,"lon":135.77341,"topM":13,"maxDeg":34,"backM":2,"wideDeg":8,"easeM":40},
+  {"name":"The palace gate","fromM":7405,"toM":7467,"lat":35.01282,"lon":135.767348,"topM":9,"maxDeg":30,"backM":2,"wideDeg":6,"easeM":30},
+  {"name":"The golden pavilion","fromM":9895,"toM":9969,"lat":35.024529,"lon":135.747815,"topM":30,"maxDeg":60,"backM":5,"wideDeg":8,"easeM":46,"riseM":1.2},
+  {"name":"The stone garden","fromM":10686,"toM":10722,"lat":35.020824,"lon":135.743073,"topM":6,"maxDeg":42,"backM":1,"wideDeg":8,"easeM":26,"riseM":1.4},
+  {"name":"Ninna-ji’s gate","fromM":11064,"toM":11130,"lat":35.019875,"lon":135.738706,"topM":18,"maxDeg":36,"backM":3,"wideDeg":6,"easeM":34},
+  {"name":"Togetsukyō","fromM":14853,"toM":15003,"lat":35.004821,"lon":135.726847,"topM":6,"maxDeg":26,"backM":2,"wideDeg":10,"easeM":50,"riseM":2.6}
  ],
  "lavaux": [
   {
