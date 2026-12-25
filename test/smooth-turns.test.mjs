@@ -101,6 +101,7 @@ function riderTurn(route, index) {
 }
 
 const CASES = {
+  goingtothesun: { maxStep: 6.5, minRadius: 12, maxRate: 5.5, maxAccel: 1.5, maxShift: 4.5, maxLength: .003 },      // [goingtothesun treatment, 24 Dec 2026]
   // the sharpest turns: Pittsburgh's city corners (53° in one 10 m sample at 3.74 km), the Alpe's 21 hairpins
   // (133° in one sample at 24.56 km). Main drew them with 19° and 85° steps between cross-sections.
   pittsburgh: { maxStep: 6.5, minRadius: 7.5, maxRate: 6, maxAccel: 1.5, maxShift: 2 },

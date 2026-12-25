@@ -58,84 +58,86 @@
   {
     "id": "goingtothesun",
     "name": "Going-to-the-Sun Road",
-    "park": "Glacier National Park, Montana",
+    "park": "Apgar → Logan Pass → St. Mary, Glacier National Park, Montana",
     "file": "routes/parks/goingtothesun.gpx",
-    "outAndBack": true,
+    "outAndBack": false,
+    "oneWay": true,
     "expectedKm": [
-      140,
-      175
+      32,
+      34
     ],
     "routing": {
+      "note": "drawn by tools/goingtothesun/road.py: the real road, squeezed",
       "profile": "fastbike",
       "expect_km": [
-        70,
-        87
+        32,
+        34
       ],
       "waypoints": [
         [
-          48.5297,
-          -113.98
+          48.63855,
+          -113.82591
         ],
         [
-          48.6178,
-          -113.877
+          48.66583,
+          -113.79193
         ],
         [
-          48.6797,
-          -113.8187
+          48.68819,
+          -113.77304
         ],
         [
-          48.6965,
-          -113.718
+          48.69653,
+          -113.71805
         ],
         [
-          48.6773,
-          -113.6529
+          48.68715,
+          -113.68179
         ],
         [
-          48.7449,
-          -113.4418
+          48.71771,
+          -113.62284
         ]
       ],
       "pois": {
-        "Avalanche Creek": [
-          48.6797,
-          -113.8187
-        ],
-        "Logan Pass": [
-          48.6965,
-          -113.718
-        ],
-        "Jackson Glacier Overlook": [
-          48.6773,
-          -113.6529
-        ],
-        "Sun Point": [
-          48.6765,
-          -113.611
-        ],
-        "Rising Sun": [
-          48.6946,
-          -113.519
-        ],
-        "St. Mary": [
-          48.7472,
-          -113.4389
+        "Apgar": [
+          48.63855,
+          -113.82591
         ],
         "Lake McDonald Lodge": [
-          48.617,
-          -113.878
+          48.66583,
+          -113.79193
         ],
-        "Apgar": [
-          48.528,
-          -113.984
+        "Avalanche Creek": [
+          48.68819,
+          -113.77304
+        ],
+        "The Loop": [
+          48.72781,
+          -113.7648
+        ],
+        "Weeping Wall": [
+          48.71246,
+          -113.72952
+        ],
+        "Logan Pass": [
+          48.69653,
+          -113.71805
+        ],
+        "Jackson Glacier Overlook": [
+          48.68715,
+          -113.68179
+        ],
+        "Wild Goose Island": [
+          48.69387,
+          -113.64489
+        ],
+        "St. Mary": [
+          48.72387,
+          -113.62301
         ]
       },
-      "profile_opts": {
-        "cliff_m": 200,
-        "bridge_m": 400,
-        "smooth_m": 400
-      }
+      "profile_opts": {}
     },
     "scene": "routes/scenes/goingtothesun.json",
     "stage": "production"
