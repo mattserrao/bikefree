@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Iceland's own things, in numpy, for Jökulsárlón, Vík, Dynjandi and whatever else comes there: turf farm, turf church, turf barn, fold, the suspension bridge over a lagoon's mouth, a concrete river bridge, boats that go out among the ice, floes with seals, a signpost, rocks of basalt.
 Three levels each, in the placed models' format.   python3 tools/island/kit.py      → models/island/land.json [jokulsarlon treatment, 25 Dec 2026]
-Front −z, y up, metres. Names matter to the engine (js/engine/adopt.js): _drangar wears the ground's own rock, _bobil and _hjolabatur are painted metal. Turf is olive, not leaf green, or it is taken for leaves."""
+Front −z, y up, metres. Names matter to the engine (js/engine/adopt.js): _drangar wears the ground's own rock, _auto, _bobil, _bilb and _hjolabatur are painted metal. Turf is olive, not leaf green, or it is taken for leaves."""
 import json, math, os, sys
 import numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); sys.path[:0] = [os.path.join(ROOT, 'tools'), os.path.join(ROOT, 'tools', 'falls')]
@@ -143,6 +143,20 @@ def gummibatur(far):      # an orange boat for the ice, front −z, y 0 the wate
     return m
 
 
+def jeppi(far, col='#d9dcdc'):      # a high four-wheel drive, front −z
+    m = M(3); s = (16, 10, 7)[far]; m.box(0, .62, 0, 1.92, .52, 4.7, col, gloss=.4); m.box(0, 1.12, -1.45, 1.80, .10, 1.7, col, gloss=.4); P = lambda y, w, a, b: [(-w, y, a), (w, y, a), (w, y, b), (-w, y, b)]; A, B = P(1.14, .90, -.72, 2.28), P(1.78, .76, -.28, 2.14)
+    for i in range(4): j = (i + 1) % 4; m.quad(A[j], A[i], B[i], B[j], GLASS, gloss=.9, both=True); m.rod(A[i], B[i], .045, .045, 4, col)
+    m.box(0, 1.76, .94, 1.60, .08, 2.52, col, gloss=.4); [m.rod((q * .83, 1.14, .75), (q * .76, 1.80, .75), .045, .045, 4, col) for q in (-1, 1)]; m.box(0, .60, 0, 1.98, .16, 4.75, '#2b2d2f'); m.box(0, .82, -2.37, 1.1, .20, .04, '#22282a'); m.box(0, 1.92, 1.0, 1.25, .16, 1.5, '#33383b')
+    for q in (-1, 1):
+        m.box(q * .72, .84, -2.36, .30, .16, .05, '#f2eedc', gloss=.8); m.box(q * .84, .86, 2.36, .16, .30, .04, '#a82a22')
+        for z in (-1.48, 1.46): m.rod((q * .72, .42, z), (q * 1.0, .42, z), .42, .42, s, '#1a1a1b'); m.lathe(q * 1.0, .42, z, [(.42, 0), (.26, .01), (.24, .03), (.001, .035)], s, '#b9bdbb', axis=(q, 0, 0))
+    return m.shade(.8, .8)
+
+
+def jeppib(far): return jeppi(far, '#8e2f2a')
+def jeppic(far): return jeppi(far, '#3b5566')
+
+
 def drang(far, seed=5):      # a rock tower of the old sea cliffs
     m = M(seed); r = np.random.default_rng(seed); s = (18, 12, 8)[far]
     for x, z, h, w in ((0, 0, 11, 3.2), (2.8, 1.0, 7, 2.4), (-2.7, -.8, 5.4, 2.6), (.6, -2.6, 3.4, 2.2)):
@@ -154,7 +168,7 @@ def drang(far, seed=5):      # a rock tower of the old sea cliffs
 def drangb(far): return drang(far, 12)
 
 
-KIT = {'is_torfbaer': torfbaer, 'is_torfkirkja': torfkirkja, 'is_hlada': hlada, 'is_hengibru': hengibru, 'is_bru': bru, 'is_stolpi': stolpi, 'is_jaki': jaki, 'is_jakib': jakib, 'is_selhaus': selhaus, 'is_gummibatur': gummibatur, 'is_drangar': drang, 'is_drangarb': drangb}
+KIT = {'is_torfbaer': torfbaer, 'is_torfkirkja': torfkirkja, 'is_hlada': hlada, 'is_hengibru': hengibru, 'is_bru': bru, 'is_stolpi': stolpi, 'is_jaki': jaki, 'is_jakib': jakib, 'is_selhaus': selhaus, 'is_gummibatur': gummibatur, 'is_auto': jeppi, 'is_bobil': jeppib, 'is_bilb': jeppic, 'is_drangar': drang, 'is_drangarb': drangb}
 
 if __name__ == '__main__':
     A = {}

@@ -15,3 +15,4 @@ def apply(S, api):
     S['places'] = {'buildingsM': 60, 'liftsM': 0, 'powerM': 0, 'landcoverCellM': 20, 'trimM': 5.4}; S.pop('osm', None); S.pop('relief', None)
     S['landPaint'] = {'file': 'textures/land/jokulsarlon.webp', 'box': BOX, 'nearM': 3.9}; S['braids'] = braids(); S['vegetation']['forestDensity'] = .6
     S['place'] = [p for p in S['place'] if p['asset'] == 'il_stika' and all(abs(p['atM'] - m) > 200 for m in (api['CAV'], api['LAG']))]; S['homes'].update(villages=[], place=[])
+    S['coastRocks'] = False      # (no sea stacks on a beach of black sand)

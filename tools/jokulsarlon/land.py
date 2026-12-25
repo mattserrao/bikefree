@@ -58,7 +58,7 @@ def shore(R, a, b, off, side=-1, wob=9., seed=3):
 def lagoons(R):
     """the rings of the two lagoons; where a glacier stands in one, the water runs on under the ice"""
     f = shore(R, 10700, 12700, [44, 34, 30, 34, 60]); L = shore(R, 16420, plan.BRIDGE[0] + 5, [130, 56, 36, 30, 32, 40]); e = shore(R, plan.BRIDGE[1] - 5, 19660, [40, 34, 34, 40, 46, 60])
-    mouth = [(-52, 105), (-30, 20), (10, -80), (60, -190), (170, -190), (140, -60), (108, 40), (96, 150)]      # (the river under the bridge, down to the surf)
+    mouth = [(-52, 105), (-30, 20), (8, -60), (50, -110), (170, -110), (142, -40), (108, 40), (96, 150)]      # (the river under the bridge, down to the surf)
     fj = np.r_[f, [(-5760, -1200), (-6100, -900), (-7100, -900), (-7900, -1500), (-7900, -3000), (-7000, -3420), (-6560, -3560), (-6330, -3500)]]
     return [('Fjallsárlón', plan.FJALLS, fj), ('Jökulsárlón', plan.LAGOON, np.r_[L, mouth, e, [(760, 1700), (1050, 2300), (700, 3200), (-200, 4200), (-1500, 4600), (-3300, 3000), (-3400, 1200), (-2750, 350), (-2420, -60)]])]
 
@@ -86,8 +86,10 @@ def _shape(X, Y, h):
     hump = 2.6 * np.maximum(0, noise(X, Y, 95, 1) + .15) ** 1.3 + 1.1 * noise(X, Y, 37, 2) + 3.2 * noise(X, Y, 330, 3); calm = np.interp(km, [0, 1.6, 2.4, 6.6, 7.2, 8, 8.6, 10.2, 12.8, 13.6, 15.7, 16.2, 21], [.3, .3, .5, .7, 1.7, .9, .35, .5, 1.1, 1.8, 1.6, .5, .3])
     tilt = np.where(side < 0, .010, -.012) * np.maximum(r - 25, 0); flat = np.maximum(road - .55 + tilt + hump * calm * S(14, 90, r), .9)
     k = S(out_ * 1.9 + 30, out_ * .55, r); h = h + (flat - h) * k
+    # beside the last kilometres the land drops from the road to the sands, so that the surf is seen from the saddle
+    fall = S(16300, 16900, m) * (side > 0); h = h - np.maximum(0, h - np.maximum(road - .6 - .085 * np.maximum(r - 9, 0), 1.7 + .25 * hump)) * fall * S(1200, 800, r)
     # the land falls to the beach, a low bar of black sand before the surf
-    beach = np.where(sea < 0, .15 + .034 * np.minimum(-sea, 95) + .9 * np.exp(-((-sea - 78) / 26) ** 2) + np.maximum(-sea - 130, 0) * .05 + np.maximum(-sea - 520, 0) * .8, 0); h = np.where(sea < 0, np.minimum(h, np.maximum(beach, .15)), h); h = np.where((r < 34) & (sea < 0), h + (road - .55 - h) * S(34, 15, r), h)
+    beach = np.where(sea < 0, .15 + .034 * np.minimum(-sea, 95) + .25 * np.exp(-((-sea - 78) / 26) ** 2) + np.maximum(-sea - 130, 0) * .05 + np.maximum(-sea - 520, 0) * .8, 0); h = np.where(sea < 0, np.minimum(h, np.maximum(beach, .15)), h); h = np.where((r < 34) & (sea < 0), h + (road - .55 - h) * S(34, 15, r), h)
     floor = -(1.0 + np.minimum(np.maximum(sea, 0) * .05, 30)); h = np.where(sea >= 0, floor, h)
     # glaciers: the bed under the ice, and moraine heaped before and beside it
     under = np.full(h.shape, -1e4)

@@ -23,7 +23,7 @@ def apply(S, api):
         ('is_drangarb', 7360, 'left', 30, 1.0, 10), ('is_drangar', 7420, 'right', 34, 1.2, 80), ('is_drangar', 7760, 'left', 52, 1.7, 240), ('is_drangar', 9640, 'left', 36, .9, 40), ('is_drangarb', 13560, 'right', 38, 1.1, 90), ('is_drangar', 14760, 'left', 34, .9, 300))]
     P += at('il_rett', (3700, 'left', 34), clear=12) + at('il_varda', (2920, 'right', 9), (4440, 'left', 9), (7200, 'right', 10), (8640, 'right', 9), (9880, 'left', 10), (13760, 'left', 9), (14600, 'right', 9), (15820, 'right', 9), clear=2)
     # Fjallsárlón: a landing with boats, a hut, cars; Jökulsárlón: the wheeled boats, the café, cars on the gravel
-    P += at('il_skilti', (5480, 'right', 7), (FJA - 330, 'left', 7), (16560, 'right', 7), clear=2) + IS.parked(R, [(FJA - 96, 'right'), (FJA - 104, 'right'), (FJA + 104, 'right'), (5560, 'right'), (5568, 'right'), (18660, 'right'), (18669, 'right'), (18678, 'right'), (18690, 'right')])
+    P += at('il_skilti', (5480, 'right', 7), (FJA - 330, 'left', 7), (16560, 'right', 7), clear=2) + [put(('is_auto', 'is_bobil', 'is_bilb')[int(m) % 3], m, s, 7.4, facing='along', rot=0 if s == 'right' else 180, clearM=2, unlessBuilt=0) for m, s in ((FJA - 96, 'right'), (FJA - 104, 'right'), (FJA + 104, 'right'), (5560, 'right'), (5568, 'right'), (18660, 'right'), (18669, 'right'), (18678, 'right'), (18690, 'right'))]
     P += [put('il_hjolabatur', m, 'right', l, facing='along', rot=r, clearM=3, keep=True) for m, l, r in ((19010, 20, 8), (19024, 24, -4), (19040, 19, 12))]
     S['homes']['place'] += [{'asset': 'ih_sumarhus', 'atM': FJA - 180, 'side': 'right', 'offM': 20}, {'asset': 'ih_sjoppa', 'atM': 18750, 'side': 'right', 'offM': 30}, {'asset': 'ih_sumarhus', 'atM': 18800, 'side': 'right', 'offM': 34}]
     # what lives on the water
@@ -38,3 +38,4 @@ def apply(S, api):
     S['boards'] += [{**next(b for b in S['boards'] if b['kind'] == 'town'), 'atM': m, 'title': n} for m, n in ((5380, 'Kvíárjökull'), (16480, 'Jökulsárlón'))]; S['boards'].sort(key=lambda b: b['atM'])
     S['noGantryM'] = [18500, 6000, {'start': 6000}, {'start': 18500}]
     S['paving'] = [{'fromM': 0, 'toM': 200, 'reachM': 9, 'color': '#8f8a80', 'pattern': 'slab'}, {'fromM': END - 90, 'toM': END, 'reachM': 9, 'color': '#6f6b66', 'pattern': 'slab'}]
+    S['finishView'] = {**{k: v for k, v in S['finishView'].items() if k != 'viewDeg'}, 'bearingDeg': 282, 'side': 'left', 'pushM': 6, 'liftM': 7, 'pitchDeg': 3}      # (over the lagoon to the ice front)

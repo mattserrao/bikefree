@@ -1,4 +1,152 @@
 {
+ "jokulsarlon": [
+  {
+   "name": "The turf church of Hof",
+   "fromM": 380,
+   "toM": 440,
+   "lat": 63.952308,
+   "lon": -16.442351,
+   "topM": 4,
+   "maxDeg": 20,
+   "easeM": 30,
+   "wideDeg": -6,
+   "backM": 0
+  },
+  {
+   "name": "Horses along the fence",
+   "fromM": 1160,
+   "toM": 1420,
+   "lat": 63.958022,
+   "lon": -16.425809,
+   "topM": 2,
+   "maxDeg": 16,
+   "easeM": 40,
+   "wideDeg": -6,
+   "backM": 0
+  },
+  {
+   "name": "Down the Stigá",
+   "fromM": 2470,
+   "toM": 2600,
+   "lat": 63.956165,
+   "lon": -16.405718,
+   "topM": 4,
+   "maxDeg": 20,
+   "easeM": 40,
+   "wideDeg": 8,
+   "backM": 2
+  },
+  {
+   "name": "The tongue of Kvíárjökull",
+   "fromM": 5080,
+   "toM": 5420,
+   "lat": 63.980779,
+   "lon": -16.364669,
+   "topM": 70,
+   "maxDeg": 24,
+   "easeM": 70,
+   "wideDeg": 4,
+   "backM": 2
+  },
+  {
+   "name": "Over Fjallsárlón to the wall of ice",
+   "fromM": 11020,
+   "toM": 11420,
+   "lat": 64.025335,
+   "lon": -16.31541,
+   "topM": 45,
+   "maxDeg": 40,
+   "easeM": 80,
+   "wideDeg": 6,
+   "backM": 3
+  },
+  {
+   "name": "The still lagoon",
+   "fromM": 11800,
+   "toM": 12080,
+   "lat": 64.028929,
+   "lon": -16.31541,
+   "topM": 45,
+   "maxDeg": 46,
+   "easeM": 70,
+   "wideDeg": 5,
+   "backM": 3
+  },
+  {
+   "name": "The front of Breiðamerkurjökull",
+   "fromM": 13180,
+   "toM": 13480,
+   "lat": 64.045098,
+   "lon": -16.257941,
+   "topM": 40,
+   "maxDeg": 26,
+   "easeM": 70,
+   "wideDeg": 5,
+   "backM": 2
+  },
+  {
+   "name": "First sight of the lagoon",
+   "fromM": 15800,
+   "toM": 16080,
+   "lat": 64.048692,
+   "lon": -16.212787,
+   "topM": 4,
+   "maxDeg": 22,
+   "easeM": 70,
+   "wideDeg": 5,
+   "backM": 2,
+   "riseM": 2.2
+  },
+  {
+   "name": "Ice beside the road",
+   "fromM": 17000,
+   "toM": 17320,
+   "lat": 64.046536,
+   "lon": -16.200472,
+   "topM": 6,
+   "maxDeg": 26,
+   "easeM": 70,
+   "wideDeg": 5,
+   "backM": 2
+  },
+  {
+   "name": "A berg turns over",
+   "fromM": 18120,
+   "toM": 18340,
+   "lat": 64.045781,
+   "lon": -16.184217,
+   "topM": 12,
+   "maxDeg": 40,
+   "easeM": 45,
+   "wideDeg": 5,
+   "backM": 2,
+   "riseM": 1.4
+  },
+  {
+   "name": "Seals on a floe",
+   "fromM": 18800,
+   "toM": 18890,
+   "lat": 64.047818,
+   "lon": -16.174521,
+   "topM": 1,
+   "maxDeg": 24,
+   "easeM": 30,
+   "wideDeg": -5,
+   "backM": 0
+  },
+  {
+   "name": "The lagoon and its glacier",
+   "fromM": 19080,
+   "toM": 19330,
+   "lat": 64.052285,
+   "lon": -16.208682,
+   "topM": 20,
+   "maxDeg": 42,
+   "easeM": 60,
+   "wideDeg": 6,
+   "backM": 3
+  }
+ ],
  "deathroad": [
   {
    "name": "The first drop",

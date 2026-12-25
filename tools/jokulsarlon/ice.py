@@ -4,7 +4,7 @@ import numpy as np
 from jokulsarlon import plan, land, way as W
 from jokulsarlon.squeeze import LAT0, LON0, KX, KY
 CAVE = plan.CAVE
-ROLL = dict(x=-95, y=205)      # where the great berg lies, just inside the lagoon, left of the bridge
+ROLL = dict(x=-108, y=176)      # where the great berg lies, just inside the lagoon, left of the bridge
 FOOT = {'Kvíárjökull': 13., 'Fjallsjökull': plan.FJALLS, 'Breiðamerkurjökull': 10.}; RAG = {'Kvíárjökull': 26, 'Fjallsjökull': 95, 'Breiðamerkurjökull': 170}      # (as in land.py ice())
 
 
@@ -34,19 +34,19 @@ def bergs():
             if s > 14 and r < 60 + s: continue
             a = np.linspace(0, 6.28, 9)[:-1]; px, py = x + np.cos(a) * s * .75, y + np.sin(a) * s * .75
             if not land.inside(px, py, ring).all() or max(land.ice(front, px, py)[1].max(), -1e9) > -8 or not free(x, y, s, gap): continue
-            if math.hypot(x - ROLL['x'], y - ROLL['y']) < 48 + s: continue
+            if math.hypot(x - ROLL['x'], y - ROLL['y']) < 62 + s: continue
             L.append([round(x, 1), round(y, 1), round(s, 1), int(rg.choice(kinds)), int(rg.integers(0, 360)), 0, 0, level]); k += 1
         return k
     # Fjallsárlón: a few, still, most of them far out under the wall
-    lay(rings['Fjallsárlón'], plan.FJALLS, 'Fjallsjökull', 26, (-7000, -5850, -3500, -1000), (2, 17), 40, 1100, [0, 1, 2, 3, 5, 0], 2.0)
+    lay(rings['Fjallsárlón'], plan.FJALLS, 'Fjallsjökull', 34, (-7000, -5850, -3500, -1000), (4, 26), 40, 1100, [0, 1, 2, 3, 5, 0], 2.0)
     lay(rings['Fjallsárlón'], plan.FJALLS, 'Fjallsjökull', 26, (-6300, -5750, -3400, -1100), (.8, 4), 32, 300, [2, 3, 6, 0], 1.6)
     # Jökulsárlón: big ones close to the road first, then a crowd of them out to the glacier's wall, and brash ice between
     J = rings['Jökulsárlón']
-    for m, off, s, sh, turn in ((16760, -92, 19, 0, 40), (16960, -70, 13, 5, 120), (17130, -118, 27, 1, 10), (17290, -66, 12, 2, 80), (17440, -96, 21, 4, 5), (17620, -62, 11, 3, 200), (17740, -104, 25, 5, 250), (17880, -66, 14, 0, 300), (18030, -90, 20, 2, 20), (18150, -60, 10, 1, 150), (18265, -96, 17, 3, 60),
-                                (18690, -78, 15, 5, 30), (18800, -110, 24, 0, 200), (18930, -72, 12, 2, 100), (19060, -98, 20, 1, 270), (19190, -70, 13, 3, 10), (19330, -120, 28, 4, 60), (19450, -76, 15, 0, 130), (19600, -92, 19, 5, 330)): x, y = xy(m, off); L.append([round(x, 1), round(y, 1), s, sh, turn, 0, 0, plan.LAGOON])
-    lay(J, plan.LAGOON, 'Breiðamerkurjökull', 60, (-2700, 700, -150, 1500), (5, 26), 80, 1300, [0, 1, 2, 3, 5, 0, 2, 4], 1.7)
-    lay(J, plan.LAGOON, 'Breiðamerkurjökull', 34, (-2700, 900, 900, 2600), (12, 38), 900, 2600, [0, 1, 2, 5], 1.4)
-    lay(J, plan.LAGOON, 'Breiðamerkurjökull', 150, (-2100, 700, -260, 1300), (.8, 5), 33, 330, [2, 3, 6, 0, 3], 1.5, 1.05)
+    for m, off, s, sh, turn in ((16760, -92, 19, 0, 40), (16960, -70, 13, 5, 120), (17130, -118, 27, 1, 10), (17290, -66, 12, 2, 80), (17440, -96, 21, 4, 5), (17620, -62, 11, 3, 200), (17740, -104, 25, 5, 250), (17880, -66, 14, 0, 300), (18030, -90, 20, 2, 20), (18150, -60, 10, 1, 150),
+                                (18690, -78, 15, 5, 30), (18800, -110, 24, 0, 200), (18930, -72, 12, 2, 100), (19060, -98, 20, 1, 270), (19190, -70, 13, 3, 10), (19330, -120, 28, 4, 60), (19450, -76, 15, 0, 130), (19600, -92, 19, 5, 330)): x, y = xy(m, off - s * .25); L.append([round(x, 1), round(y, 1), round(s * 1.4, 1), sh, turn, 0, 0, plan.LAGOON])
+    lay(J, plan.LAGOON, 'Breiðamerkurjökull', 95, (-2700, 700, -150, 1500), (6, 34), 80, 1300, [0, 1, 2, 3, 5, 0, 2, 4], 1.7)
+    lay(J, plan.LAGOON, 'Breiðamerkurjökull', 44, (-2700, 900, 900, 2600), (16, 52), 900, 2600, [0, 1, 2, 5], 1.4)
+    lay(J, plan.LAGOON, 'Breiðamerkurjökull', 240, (-2100, 700, -260, 1300), (.9, 7), 33, 330, [2, 3, 6, 0, 3], 1.5, 1.05)
     # the black beach: clear stones of ice where the surf left them, thickest by the river's mouth
     k = 0
     for _ in range(9000):
@@ -57,9 +57,9 @@ def bergs():
         L.append([round(x, 1), round(y, 1), round(s, 2), 6 if rg.random() < .8 else int(rg.choice([0, 3])), int(rg.integers(0, 360)), 0, 0, None]); k += 1
     # stranded on the plain, where the ice has just let go of the land: single blocks, each one an event
     for m, off, s, sh in ((13120, 24, 5.5, 0), (13290, -30, 3.2, 3), (14230, -26, 7.5, 5), (14520, 22, 4.2, 2), (15050, 30, 6.4, 0), (15120, 24, 2.4, 6), (15480, -24, 9.0, 4), (16010, 22, 5.0, 3), (16240, -34, 7.0, 1), (6420, 22, 4.6, 0), (6470, -20, 3.0, 3), (5790, 19, 3.6, 2), (5830, -21, 2.6, 0)): x, y = xy(m, off); L.append([round(x, 1), round(y, 1), s, sh, int(rg.integers(0, 360)), 0, 0, None])
-    w = plan.LAGOON - .1; run = [(-330, 330, w), (-210, 250, w), (-110, 190, w), (-20, 160, w), (30, 118, w), (55, 60, w), (80, -10, w), (100, -70, w), (125, -130, .3), (165, -210, .1), (215, -300, 0)]
-    return {'origin': [LAT0, LON0], 'list': L, 'drift': [{'path': [list(map(float, p)) for p in run], 'level': plan.LAGOON - .1, 'count': 26, 'sizes': [1.6, 9.5], 'speed': .9, 'wideM': 17, 'shapes': [0, 2, 3, 6, 5], 'seed': 4}],
-            'rolls': [{**ROLL, 'level': plan.LAGOON, 'sizeM': 38, 'shape': 0, 'seed': 6, 'headDeg': 40, 'fromM': 18235, 'toM': 18900}]}
+    w = plan.LAGOON - .1; run = [(-210, 300, w), (-120, 235, w), (-40, 185, w), (0, 158, w), (30, 118, w), (55, 60, w), (80, -10, w), (96, -45, w), (118, -90, .3), (160, -170, .1), (215, -260, 0)]
+    return {'origin': [LAT0, LON0], 'list': L, 'drift': [{'path': [list(map(float, p)) for p in run], 'level': plan.LAGOON - .1, 'count': 46, 'sizes': [1.4, 8.0], 'speed': .9, 'wideM': 17, 'shapes': [0, 2, 3, 6, 5], 'seed': 4}],
+            'rolls': [{**ROLL, 'level': plan.LAGOON, 'sizeM': 48, 'shape': 0, 'seed': 6, 'headDeg': 40, 'fromM': 18165, 'toM': 18900}]}
 
 
 def apply(S, api):
