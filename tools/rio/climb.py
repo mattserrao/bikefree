@@ -57,7 +57,7 @@ def apply(S, api):
     # the finds: monkeys on the wall, a toucan over the road, a kite in a palm by the sea
     for i in range(5): stand('rj_mico', 13583 + i * 2.3, -5.35, turn=R.uniform(-65, 25), up=.95, scale=2.3)
     stand("rj_tucano", 12460, 4.6, turn=0, up=3.3, foot=False, scale=2.5); stand('rj_pipa', 3385, -12.4, turn=90, up=6.6, foot=False, scale=2.8)
-    for w in S['mountainRoad']['guardwalls']: w.update(dropM=1.7, footRock=True)      # (its foot dark like the bank, and it goes on where the slope is gentler)
+    g = S['mountainRoad']['guardwalls'][0]; S['mountainRoad']['guardwalls'] = [{**g, 'fromM': a, 'toM': b, 'dropM': d, 'footRock': True, 'minRunM': 16} for a, b, d in ((11162, 11590, 1.9), (11590, 11880, 3.2), (11880, 14760, 1.9))]      # (its foot dark like the bank, and it goes on where the slope is gentler)
     S['streams'] = []; V['forestDensity'] = 1.25; V['windows'] = {**V['windows'], 'everyM': 99999, 'at': VIEWS}
     # the map's houses that would stand in the forest or before its views
     S['places']['none'] = [[-22.965323, -43.218364, 9]] + [[*M.spot(s, l), 26] for s in range(10986, 15060, 30) for l in (-95, -55, -18, 18, 55)] + [[*M.spot(10223, -13), 4]]

@@ -9,6 +9,8 @@ def apply(S, api):
     S['sights'] = [{'name': 'Dois Irmãos', **ll(-22.9893, -43.2402), 'topM': 700, 'wideM': 900}, {'name': 'Corcovado', **ll(-22.9519, -43.2105), 'topM': 710, 'wideM': 700}, {'name': 'Sugarloaf from the top', **ll(-22.9493, -43.1546), 'topM': 760, 'wideM': 900}, {'name': 'Vista Chinesa', **ll(*M.spot(V, -17)), 'heightM': 9, 'wideM': 14}]
     # Corcovado's lookout terrace on the summit (no statue: the sculptor's work is still in copyright)
     S['place'].append({'asset': 'bz_mirante', 'lat': -22.9517, 'lon': -43.2119, 'rot': 150, 'scale': 4, 'y': 8, 'keep': True})
+    # the version phones use takes its light from here: the same late gold
+    S['timeOfDay'] = 'golden'; S['lighting'] = {'baked': 'golden', 'sun': {'elev': 15, 'az': 260}, 'shade': [1, .66], 'windowM': 6000, 'tune': {'elev': 15, 'az': 260, 'top': '#3f78bc', 'horizon': '#ffd6a4', 'sun': '#ffce94', 'hemiSky': '#eae8ea', 'hemiGround': '#b0a184', 'hemiI': 1.6, 'sunI': 2.8, 'exposure': 1.1}}
     # the pavilion on its terrace; the slope before it kept low, so that the city lies open
     S['kits'] = ['models/nextregions/brasil.json']; S['place'].append({'asset': 'bz_vista', 'atM': round(V, 1), 'side': 'left', 'lateralM': 17, 'clearM': 14, 'keep': True})
     S['viewLanes'] = [{**ll(*M.spot(s, -l)), 'widthM': 60} for s in range(int(END) - 110, int(END) + 40, 30) for l in (20, 52)] + [{**ll(*M.spot(s, -l)), 'widthM': 46} for s in (13760, 14080, 14420, 14700) for l in (24, 60, 105)] + [{**ll(-22.973168 + d * math.cos(math.radians(b)) / 111320, -43.249669 + d * math.sin(math.radians(b)) / 102500), 'widthM': 56} for d in (45, 80) for b in (40, 62, 84, 100)] + [{**ll(*M.spot(s, l)), 'widthM': 30} for s in range(14740, 14960, 24) for l in (12, 34)] + [{**ll(*M.spot(s, -l)), 'widthM': 34} for s in (13650, 13690, 13720) for l in (17, 44, 80)] + [{**ll(*M.spot(s, l)), 'widthM': 26} for s in (12192, 12218) for l in (13, 25)]
@@ -44,7 +46,7 @@ def apply(S, api):
     q = random.Random(77)
     for s in range(14900, int(END), 6):
         for l in (34, 41, 50, 60, 70): S['treeRows'].append({'fromM': s + q.randrange(5), 'toM': s + 5.5, 'lateralM': round(l + q.uniform(-3, 3), 1), 'everyM': 9, 'species': [q.choice(['encenillo0', 'encenillo1', 'sarro0', 'encenillo0'])], 'sides': 'left', 'scale': round(q.uniform(.45, .75), 2)})
-    for s in range(14650, int(END) + 1, 9):      # the hill above the finish: bush up to its top, not a bare bank
+    for s in range(14470, int(END) + 1, 9):      # the hill above the finish: bush up to its top, not a bare bank
         for l, a, b in ((19, .7, 1.0), (31, .9, 1.25)): S['treeRows'].append({'fromM': s + q.randrange(5), 'toM': s + 6.5, 'lateralM': round(l + q.uniform(-2.5, 2.5), 1), 'everyM': 9, 'species': [q.choice(['encenillo0', 'encenillo1', 'sarro0', 'encenillo0', 'guayacan0'] if l > 20 else ['encenillo0', 'encenillo1', 'sarro1'])], 'sides': 'right', 'scale': round(q.uniform(a, b), 2)})
     # the lights of the city below: windows, the lamps of the two beaches and round the lagoon, coming on over the last bends
     R = random.Random(1501); J = json.load(open(os.path.join(api['ROOT'], 'tools/rio/shore.json'))); B = json.load(open(os.path.join(api['ROOT'], 'routes/scenes/rio-farcity.json')))['blocks']
