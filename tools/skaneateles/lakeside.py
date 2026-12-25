@@ -46,7 +46,7 @@ def apply(S, api):
         for k in range(n): s = a + (b - a) * k / (n - 1); it('rosepost', s, sd, 9.6) if k % 2 == 0 else None; it('vines', s, sd, 13.0, rot=90)
     for m, sd, l in ((7026, 'left', 13), (7098, 'left', 12)): it('goldbale', m, sd, l, rot=35 * (m % 3))
     for a, b in ((6980, 7034), (7072, 7125)): edge(it, 'stonewall', a, b, 'left', 8.4)
-    [it('rosepost', 7042 + 9 * k, 'left', l) for k in (0, 1, 2) for l in (10, 14, 18)]; [it('vines', 6985 + 5.8 * k, 'left', 13 + 3 * j, rot=0) for k in range(7) for j in range(4)]; it('gate', 7053, 'left', 8.6); it('hydrangeas', 7036, 'left', 20); it('hydrangeas', 7074, 'left', 20)
+    [it('vines', 7008 + 5.9 * k, 'left', 12.5 + 2.8 * j) for k in range(6) for j in range(6)]; [it('hydrangeas', 7046 + 13 * k, 'left', l) for k in (0, 1) for l in (13, 18.5, 24)]; it('gate', 7053, 'left', 8.6)
     edge(it, 'stonewall', 7690, 7780, 'left', 8.4, gate('left')); edge(it, 'postfence', 7180, 7440, 'right', 8.2); edge(it, 'stonewall', 8790, 8960, 'left', 8.2); edge(it, 'postfence', 9270, 9470, 'right', 8.2); it('hayrack', 8350, 'left', 11.5, rot=8); edge(it, 'picket', 8985, 9035, 'left', 8.2, [(9010, 2.6)]); edge(it, 'hedge', 9275, 9325, 'left', 8.4, home(9270, 9330))
     S['treeRows'] += [row(1500, 3090, 11, 'left', MAPLE, 25), row(1500, 4500, 60, 'left', MAPLE + OAK, 13, latToM=110), row(1500, 1590, 10.5, 'right', MAPLE, 46), row(1770, 1860, 10.5, 'right', MAPLE, 46), row(3400, 4500, 26, 'left', OAK, 62, latToM=46),
                       *clumps(row, ((1990, 44, 3), (2450, 60, 3), (2960, 50, 2), (3600, 70, 3), (4090, 40, 2), (4560, 46, 3)), MAPLE + OAK),
