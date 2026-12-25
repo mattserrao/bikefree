@@ -1,4 +1,5 @@
 // Painted land in the engine's ground (scene "landPaint", js/world/toolbox/materials/land-paint.js): loose cinder in the picture's colours, coarser close by, and young lava: black, broken, with pits between its blocks.
+// scene landPaint.dry: true — dust and earth that never shine, not even towards a low sun [hellsgate treatment].
 // under: { more: ['aa'] } sets the lava's own blocks on it (land-kinds.js MORE). A route without paint has the ground's shader as before, to the letter. [haleakala treatment, 24 Dec 2026]
 import { block } from './talus.js';
 import { rng, ss } from './plants.js';
@@ -17,7 +18,7 @@ const LATE = /* glsl */`
         if (lk > .01) { float e = far < 160. ? .30 : 1.3, h0 = aaH(p), hx = aaH(p + vec2(e, 0.)), hy = aaH(p + vec2(0., e)); vec2 lg = vec2(h0 - hx, h0 - hy) / e * mix(1.5, .8, smoothstep(40., 400., far)); float pit = smoothstep(1.02, .62, h0);
           Surf a = tint(flatS(p, 2.4, 0.), 0., mix(vec3(.0225, .0200, .0205), vec3(.060, .030, .021), smoothstep(.60, .74, nm.g * .6 + nz.r * .4)) * (.55 + .72 * h0), .30); a.a = mix(a.a, vec3(.085, .088, .070), .42 * smoothstep(.56, .76, nz.a) * smoothstep(.9, 1.25, h0)); a.a *= 1. - .62 * pit; a.o *= 1. - .55 * pit; a.n = normalize(vec3(a.n.xy * 1.2 + lg, 1.)); a.r = .82;
           s = mixS(s, a, lk); n = normalize(mix(n, bend(nW, a.n), lk)); bfRock = max(bfRock, lk * .8); rock *= 1. - lk; } } }`;
-export const paintGround = (U) => (U.uPaintPlots ? { key: '-plots', pars: 'uniform sampler2D uPaintC, uPaintM; uniform vec4 uPaintO;', late: PLOT_GLSL, wet: '' } : U.uPaintC ?      /* ([mapileng treatment] fields, hagiang.js) */ { key: '-paint', pars: PARS, late: LATE, wet: ' bfGloss *= mix(1., .22, uLook.y); s.r = mix(s.r, .9, uLook.y * .7);' } : { key: '', pars: '', late: '', wet: '' });
+export const paintGround = (U) => (U.uPaintPlots ? { key: '-plots', pars: 'uniform sampler2D uPaintC, uPaintM; uniform vec4 uPaintO;', late: PLOT_GLSL, wet: '' } : U.uPaintC ?      /* ([mapileng treatment] fields, hagiang.js) */ { key: '-paint' + (U.uPaintDry ? '-dry' : ''), pars: PARS, late: LATE + (U.uPaintDry ? ' bfGloss *= .35;' : ''), wet: ' bfGloss *= mix(1., .22, uLook.y); s.r = mix(s.r, .9, uLook.y * .7);' } : { key: '', pars: '', late: '', wet: '' });
 
 /** The planting's word on it: nothing green on the lava, little on deep cinder; c.lava for the blocks. */
 export function barePaint(P, c) { if (P.plots) { const k = c.paint = paintAt(P, c.x, c.z, 0), q = k > .55 ? 0 : 1; c.ok *= q; c.turf *= q; c.wild *= q; return; } const l = paintAt(P, c.x, c.z, 1), k = paintAt(P, c.x, c.z, 0), q = (1 - ss(.15, .5, l)) * (1 - .8 * k); c.lava = l; c.ok *= q; c.turf *= q; c.wild *= q; }

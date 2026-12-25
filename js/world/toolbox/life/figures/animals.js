@@ -364,7 +364,7 @@ export function animalStats() { return Object.fromEntries(Object.keys(ANIMALS).m
 
 // the vertex animation, shared by the colour and the shadow-depth materials
 const VERT_HEAD = `
-  attribute vec4 aAnim; uniform float uTime; uniform float uWalk; uniform float uPeck; uniform float uSwim;
+  attribute vec4 aAnim; uniform float uGallop; uniform float uTime; uniform float uWalk; uniform float uPeck; uniform float uSwim;
   varying vec3 vAnimP; varying float vAnimPart;
   vec3 aRotX(vec3 p, float py, float pz, float a) { float c = cos(a), s = sin(a), y = p.y - py, z = p.z - pz; return vec3(p.x, py + y * c - z * s, pz + y * s + z * c); }
   vec3 aRotY(vec3 p, float pz, float a) { float c = cos(a), s = sin(a), z = p.z - pz; return vec3(p.x * c + z * s, p.y, pz - p.x * s + z * c); }
@@ -381,17 +381,21 @@ const VERT_HEAD = `
       // head: grazing — down most of the time (a slow rhythm), a small chew; pecking birds bob quickly; up when walking
       float down = clamp(sin(t * .21) * 1.8 + .9, 0., 1.);
       if (uPeck > .5) down = step(.55, fract(t * .7)) * (.6 + .4 * sin(t * 9.));
-      down = mix(down, .15, walking * (1. - uPeck));
+      down = mix(down, .15, walking * (1. - uPeck)); down = mix(down, .30 + .09 * sin(t * abs(uWalk) * 8.976 + .6), uGallop);
       float a = aAnim.w * (down + sin(t * 2.3) * .03 * down);
       p = aRotX(p, aAnim.y, aAnim.z, a); n = aRotX(n, 0., 0., a);
     } else if (part > 1.5 && part < 2.5) {
       // tail: a swish now and then
+      if (uGallop > .01) { float up = uGallop * (1.05 + .18 * sin(t * abs(uWalk) * 8.976)); p = aRotX(p, aAnim.y, aAnim.z, up); n = aRotX(n, 0., 0., up); }
       float a = sin(t * 2.6) * aAnim.w * smoothstep(.2, .8, sin(t * .37 + ph * 5.));
       p = aRotY(p, aAnim.z, a); n = aRotY(n, 0., a);
     } else if (part > 2.5 && part < 6.5) {
       // legs: diagonal pairs (FL with BR, FR with BL) when walking
       float side = (part < 3.5 || part > 5.5) ? 0. : 3.1416;
       float a = sin(t * (uWalk / .35) * 3.1416 + side) * aAnim.w * walking;
+      if (uGallop > .01) {      // [hellsgate treatment] a gallop: the fore legs reach together, then the hind legs, each knee folded on its way forward
+        float f = t * abs(uWalk) * 8.976 + (part < 4.5 ? 0. : 2.5) + ((part > 3.5 && part < 4.5) || part > 5.5 ? .55 : 0.), g = sin(f) * (part < 4.5 ? .74 : .68) + (part < 4.5 ? -.10 : .10), fold = max(0., -cos(f)) * (part < 4.5 ? 1.35 : 1.0) * smoothstep(.06, -.06, p.y - aAnim.y * .52) * uGallop; p = aRotX(p, aAnim.y * .52, aAnim.z, fold); n = aRotX(n, 0., 0., fold); a = mix(a, g, uGallop);
+      }
       p = aRotX(p, aAnim.y, aAnim.z, a); n = aRotX(n, 0., 0., a);
     }
     if (uSwim > .5) p.y += sin(t * 1.3) * .012;
@@ -424,7 +428,7 @@ function inject(shader, uniforms, depth) {
  */
 export function animalMaterial(kind, uTime) {
   const info = ANIMALS[kind] || ANIMALS.holstein;
-  const uniforms = { uTime, uWalk: { value: info.walk || 0 }, uPeck: { value: info.peck ? 1 : 0 }, uSwim: { value: info.swim ? 1 : 0 } };
+  const uniforms = { uTime, uWalk: { value: info.walk || 0 }, uPeck: { value: info.peck ? 1 : 0 }, uSwim: { value: info.swim ? 1 : 0 }, uGallop: { value: 0 } };
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.88, metalness: 0 });
   m.onBeforeCompile = (shader) => {
     inject(shader, uniforms, false);
@@ -440,7 +444,12 @@ export function animalMaterial(kind, uTime) {
       .replace(anchor('#include <color_fragment>'), `#include <color_fragment>
         float ap = mod(vAnimPart, 10.);
         vec3 furN = vec3(0.); float furRim = 0.;
-        if (vAnimPart > 39.5) {   // fur (animals-north.js): strands that lie back along the body, in clumps, darker on the back's hollows
+        if (vAnimPart > 59.5) {   // [hellsgate treatment] a plains zebra's: read from the place on the body, so that no seam between two parts breaks a stripe
+          vec3 z = vAnimP; float hn = smoothstep(-.18, -.62, z.z), nk = smoothstep(.48, .72, z.z + (z.y - 1.15) * .55) * smoothstep(1.02, 1.2, z.y), lg = smoothstep(.92, .74, z.y), warp = (vn3(z * vec3(7., 5., 5.)) - .5) * 1.7;
+          float s = mix(z.z * 43. - (z.y - 1.) * 34. * hn, dot(z - vec3(0., 1.2, .6), vec3(0., .74, .67)) * 52. + 26., nk); s = mix(s, z.y * 66. + 4., lg) + warp; float w = fwidth(s), bias = mix(.12, -.30, lg) - .5 * smoothstep(1.02, .84, z.y) * (1. - lg);
+          float q = clamp(log2(max(w, .01) / .9), 0., 2.99), L = exp2(floor(q)), e = min(w / L, 2.) * .6 + .10, dk = mix(smoothstep(-e, e, sin(s / L) + bias), smoothstep(-e, e, sin(s / L * .5) + bias), smoothstep(.55, 1., fract(q)) * step(q, 2.98));      // (far off, where its stripes would melt into a pale horse, they are drawn broader)
+          diffuseColor.rgb = mix(diffuseColor.rgb * (.90 + .16 * vn3(z * 9.)), vec3(.030, .025, .022), mix(dk, .86, smoothstep(6., 12., w)));
+        } else if (vAnimPart > 39.5) {   // fur (animals-north.js): strands that lie back along the body, in clumps, darker on the back's hollows
           float fz = length(vViewPosition), f1 = vn3(vAnimP * vec3(74., 30., 26.) + vn3(vAnimP * 9.) * 2.5), f2 = vn3(vAnimP * vec3(17., 10., 8.)), f3 = vn3(vAnimP * 3.3 + 7.), near_ = smoothstep(26., 5., fz);
           diffuseColor.rgb *= mix(1., .50 + 1.0 * f1, .85 * near_) * mix(1., .74 + .52 * f2, smoothstep(70., 25., fz)) * (.80 + .40 * f3); furN = (vec3(f1, f2, vn3(vAnimP * vec3(60., 34., 30.) + 31.)) - .5) * (.55 * near_ + .20); furRim = 1.;
         } else if (vAnimPart > 29.5) {   // a giraffe's: brown patches with pale seams
@@ -458,10 +467,10 @@ export function animalMaterial(kind, uTime) {
         if (ap > 7.5 && ap < 8.5) { totalEmissiveRadiance = vec3(0.); }
         if (furRim > .5) { normal = normalize(normal + furN); diffuseColor.rgb *= 1. + 1.1 * pow(1. - clamp(dot(normal, normalize(vViewPosition)), 0., 1.), 3.); }`);
   };
-  m.customProgramCacheKey = () => 'bf-animals-3';
+  m.customProgramCacheKey = () => 'bf-animals-4';
   const d = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
   d.onBeforeCompile = (shader) => inject(shader, uniforms, true);
-  d.customProgramCacheKey = () => 'bf-animals-depth-1';
+  d.customProgramCacheKey = () => 'bf-animals-depth-2';
   m.userData.depth = d; m.userData.uniforms = uniforms;
   return m;
 }

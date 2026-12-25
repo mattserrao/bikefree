@@ -4149,6 +4149,12 @@ One damp road surface with about 200 junctions, PPG Place as mirrored glass, the
 - [x] Shared engine: distance to the road line for trees and poles, heights kept for things at sea, homes by their front door, rock, wet roads, own weather on five routes, Uyuni's gold and mirror
 - [ ] Still open: famous sights, repeated faults, the weakest routes (Project doc route-audit-fixes-2026-12-23)
 
+## v1.112.0 — Hell's Gate: the Pittsburgh treatment (branch `treat-hellsgate-test`, PR #357, 25 Dec)
+
+- Accepted by the owner on 25 Dec 2026. One golden morning on red dirt: walls of columns on both sides, Fischer's Tower (48 m) and Central Tower (80 m) close to the road, a zebra stampede, giraffes, gazelles and buffalo crossing, the gorge mouth, wild steam and two eruptions on the Buffalo Circuit, a rim that falls away to Lake Naivasha with a larger Longonot ahead. Line, distance and climbs as before.
+- Built in `tools/hellsgate/`. New parts, off unless a scene asks: `columnRock`, `groundSteam`, `stampede`, `landPaint.dry`, `road.earth`, the animal `plainszebra`; in `routes.js` `road.ruts`, `under.matte` and the grass `goldgrass`. `ride_check` now counts `columnRock`, steam vents and, on such routes, `roadKit`.
+- Review 17/30 before its fixes, own score 27 after them. Left: phones show greener grass, a few purple flowers and far trees without trunks; frame rate, motion and a real phone not checked.
+
 ## v1.111.0 — Kigali: the Pittsburgh treatment (branch `treat-kigali-test`, PR #358, 25 Dec)
 
 - Accepted by the owner on 25 Dec 2026. The green city of many hills at the blue hour, on both laps of a race: jacaranda avenues, an evening market, a lake that mirrors the hills, moto-taxis beside the rider, the Convention Centre dome far, near and lit, fireworks at the finish.
