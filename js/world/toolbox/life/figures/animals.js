@@ -11,6 +11,7 @@
 // in the shader). Per instance (instanceColor, as data): r phase 0–1, g walking 0/1, b walking circle radius / 20.
 // A walker goes slowly round a small circle about its spot (a pond bird drifts round it); the rest stand grazing.
 // Animation is all in the vertex shader (uTime): no per-frame CPU work.
+import { islandicHorses } from './animals-iceland.js';
 import * as THREE from '../../../../../vendor/three.js';
 import { VehBuilder } from './vehicles.js';
 import { vhash } from '../../core/random.js';
@@ -344,7 +345,7 @@ export const ANIMALS = {
   gooseShore: { build: (M) => goose(M, { swim: false }), walk: 0.3, peck: true },
   duckPekin: { build: (M) => duck(M), walk: 0.15, swim: true },
   duckMallard: { build: (M) => duck(M, { body: '#8a7a64', head: '#1f5a3a', bill: '#d8c040' }), walk: 0.15, swim: true },
-  ...northAnimals(P), ...moreAnimals(P, { cow, deer, horse }),   // (the new regions')
+  ...northAnimals(P), ...islandicHorses(P), ...moreAnimals(P, { cow, deer, horse }),   // (the new regions')
 };
 
 const CACHE = new Map();
