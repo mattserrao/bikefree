@@ -19,14 +19,14 @@ def thing(name, reach=120, foot=.6):
     return f
 def person(m, far, *a, **k): m.l = 2 if far else 1; figure(m, *a, **k); m.l = 1 if far else 0
 def glowing(m):
-    for q in m.lit: q = [np.array(v, float) for v in q]; n = np.cross(q[1] - q[0], q[3] - q[0]); n /= np.linalg.norm(n) + 1e-9; m.quad(*[v + n * .03 for v in q], (255, 190, 104), glow=.8)
+    for q in m.lit: q = [np.array(v, float) for v in q]; n = np.cross(q[1] - q[0], q[3] - q[0]); n /= np.linalg.norm(n) + 1e-9; m.quad(*[v + n * .03 for v in q], (255, 190, 104), glow=.42)
     return m
 
 
 # ------------------------------------------------------------------------------------------------ houses
 def shutter(m, x, y, w, h, col, z=-.07): [m.box(x + q * (w / 2 + w * .27), y, z, w * .5, h, .05, col) for q in (-1, 1)]
 def window(m, x, y, w, h, col, far, lit=False, z=0.):
-    face(m, x - w / 2 - .12, x + w / 2 + .12, y - .12, y + h + .12, z - .03, STONE2); face(m, x - w / 2, x + w / 2, y, y + h, z - .05, (255, 196, 112) if lit else PANE, glow=.75 if lit else 0, gloss=.4)
+    face(m, x - w / 2 - .12, x + w / 2 + .12, y - .12, y + h + .12, z - .03, STONE2); face(m, x - w / 2, x + w / 2, y, y + h, z - .05, (255, 196, 112) if lit else PANE, glow=.42 if lit else 0, gloss=.4)
     if not far: m.box(x, y, z - .06, .05, h, .04, CREAM); m.box(x, y + h * .5, z - .06, w, .05, .04, CREAM); m.box(x, y - .2, z - .1, w + .4, .1, .24, STONE2); shutter(m, x, y, w, h, col, z - .07)
 
 
@@ -37,9 +37,12 @@ def spiti(m, far, w, d, h1, h2, seed, col, shut, bay=0, door=0, shop=None, lit=(
         for i in range(26): a, y = R.uniform(-w / 2 + .3, w / 2 - .9), R.uniform(.1, h1 - .4); face(m, a, a + R.uniform(.35, .8), y, y + R.uniform(.18, .32), -.012, tint(STONE, R.uniform(.82, 1.12)))
         for i in range(int((h1 + h2) / .5)): q = .55 if i % 2 else .36; [face(m, s * w / 2 - (q if s > 0 else 0), s * w / 2 + (0 if s > 0 else q), i * .5, i * .5 + .47, -.022, tint(STONE2, 1.08)) for s in (-1, 1)]
     m.box(0, -.7, -1.35, w + .8, .74, 2.7, '#a3977f')      # (its own piece of pavement)
+    for sd in (-1, 1):      # (its end walls: the same stones, the same beam and corner stones)
+        m.box(sd * w / 2, h1 - .1, d / 2, .1, .22, d, WOOD); m.box(sd * w / 2, h1 + h2 - .25, d / 2, .1, .2, d, WOOD)
+        if not far: [m.box(sd * w / 2, y, z, .05, hh, ll, tint(STONE, k)) for y, z, hh, ll, k in zip(R.uniform(.1, h1 - .5, 30), R.uniform(.7, d - .7, 30), R.uniform(.18, .32, 30), R.uniform(.35, .85, 30), R.uniform(.80, 1.12, 30))]; [m.box(sd * w / 2, i * .5, q, .07, .47, .6 if i % 2 else .4, tint(STONE2, 1.08)) for i in range(int((h1 + h2) / .5)) for q in (.2, d - .2)]
     face(m, -w / 2, w / 2, h1 - .1, h1 + .12, -.04, WOOD); n = max(2, round(w / 2.7)); XS = [(i + .5) / n * w - w / 2 for i in range(n)]
     if shop:
-        face(m, -w * .36, w * .36, .25, h1 - .55, -.03, (255, 188, 104), glow=.62); [m.box(x, .25, -.06, .12, h1 - .8, .1, WOOD) for x in (-w * .36, -w * .12, w * .12, w * .36)]; m.box(0, .02, -.1, w * .74, .26, .16, WOOD); m.box(0, h1 - .55, -.10, w * .78, .46, .10, '#2f4a3c'); write(m, shop, 0, h1 - .42, -.17, .26, '#f0e2c0', most=w * .7)
+        face(m, -w * .36, w * .36, .25, h1 - .55, -.03, (255, 188, 104), glow=.40); [m.box(x, .25, -.06, .12, h1 - .8, .1, WOOD) for x in (-w * .36, -w * .12, w * .12, w * .36)]; m.box(0, .02, -.1, w * .74, .26, .16, WOOD); m.box(0, h1 - .55, -.10, w * .78, .46, .10, '#2f4a3c'); write(m, shop, 0, h1 - .42, -.17, .26, '#f0e2c0', most=w * .7)
         if not far:
             for r in range(3): [m.box(x, .75 + r * .55, -.05, .3, .2, .06, ('#b8743a', '#d9a55a', '#8a4a2c', '#e8cf9a')[(i + r) % 4]) for i, x in enumerate(np.arange(-w * .32, w * .33, .42))]
     else:
@@ -163,19 +166,28 @@ def floor(far):      # an old threshing floor: a round of slabs with a kerb, a h
     m.lathe(2.2, .1, 1.6, [(2.0, 0), (1.9, .7), (1.1, 1.7), (.1, 2.3)], N(far, 12, 7), '#cbaa58'); m.rod((.4, .1, .4), (1.0, 2.1, 1.2), .03, .03, 4, WOOD2); return m
 
 
+def gem(m, x, y, z, r, h, col):
+    """eight faces: the smallest round thing"""
+    P = [(x + r, y, z), (x, y, z + r), (x - r, y, z), (x, y, z - r)]; c = rgb(col)
+    for i in range(4): a, b = P[i], P[(i + 1) % 4]; [m.add([a, b, (x, y + q * h, z)], [((p[0] - x) / r * .8, q * .35, (p[2] - z) / r * .8) for p in (a, b)] + [(0, q, 0)], c * (1 if q > 0 else .7), [0, 2, 1] if q > 0 else [0, 1, 2]) for q in (1, -1)]
+
+
 def _vine(far, k):
-    m = M(far, k); R = np.random.default_rng(k + 11); K = ('#a8452a', '#c8772f', '#d8a03a', '#8a5a2a', '#96803a'); [m.box(x, 0, 0, .08, 1.5, .08, WOOD2) for x in (-4, 0, 4)]
-    for y in (.8, 1.25): m.box(0, y, 0, 8, .02, .02, IRON)
-    for i in range(N(far, 26, 7)): x = -4 + 8 * (i + .5) / N(far, 26, 7) + R.uniform(-.12, .12); r = R.uniform(.26, .42) * N(far, 1, 1.6); m.ball(x, R.uniform(.85, 1.25), R.uniform(-.1, .1), r, tint(K[R.integers(5)], R.uniform(.85, 1.1)), N(far, 6, 5), sy=.9)
-    if not far: [m.rod((x, 0, 0), (x + .1, .8, 0), .05, .035, 4, '#4a3524') for x in np.arange(-3.6, 4, 1.2)]
+    """eight metres of vines on their wires, thinning: rust, ochre and the last olive green, a gnarled foot every metre"""
+    m = M(far, k); R = np.random.default_rng(k + 11); K = ('#8f4a2a', '#a8622e', '#b9853a', '#7d5a2c', '#7c7436'); [m.box(x, 0, 0, .08, 1.55, .08, WOOD2) for x in (-4, 0, 4)]
+    for i in range(N(far, 62, 13)):
+        n = N(far, 62, 13); x = -4 + 8 * (i + .5) / n + R.uniform(-.1, .1); r = R.uniform(.13, .25) * N(far, 1, 2.3); c = K[int(np.clip(2 + 1.6 * math.sin(x * .9 + k * 2) + R.uniform(-.9, .9), 0, 4))]; gem(m, x, R.uniform(.70, 1.42) if not far else 1.05, R.uniform(-.17, .17), r, r * R.uniform(.75, 1.2), tint(c, R.uniform(.8, 1.12)))
+    if not far: [m.rod((x, 0, 0), (x + .1, .85, 0), .05, .035, 4, '#4a3524') for x in np.arange(-3.6, 4, 1.2)]
     return m
 for _k in range(2): thing(f'ampeli{_k}', 200, 0)(lambda far, k=_k: _vine(far, k))
 
 
 @thing('vamvaki', 220, 0)
-def cotton(far):      # a row of cotton ready to pick
-    m = M(far); R = np.random.default_rng(6); n = N(far, 20, 6)
-    for i in range(n): x = -4 + 8 * (i + .5) / n; m.ball(x, .38, R.uniform(-.06, .06), N(far, .33, .5), tint('#6e5f34', R.uniform(.85, 1.1)), 6, sy=1.1); [m.ball(x + R.uniform(-.3, .3), .38 + R.uniform(.0, .42), R.uniform(-.32, .32), .085 if not far else .15, '#f2ede0', 5) for _ in range(N(far, 6, 3))]
+def cotton(far):      # a row of cotton ready to pick: low brown plants, their bolls open
+    m = M(far); R = np.random.default_rng(6); n = N(far, 15, 5)
+    for i in range(n):
+        x = -4 + 8 * (i + .5) / n; gem(m, x, .36, R.uniform(-.06, .06), N(far, .40, .75), .40, tint('#6e5f34', R.uniform(.85, 1.1)))
+        for _ in range(N(far, 5, 3)): gem(m, x + R.uniform(-.3, .3), .42 + R.uniform(.0, .36), R.uniform(-.34, .34), N(far, .10, .19), N(far, .10, .16), '#f2ede0')
     return m
 
 

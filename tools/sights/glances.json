@@ -1479,7 +1479,7 @@
  "meteora": [
   {
    "name": "Three monasteries at once",
-   "fromM": 2990,
+   "fromM": 2950,
    "toM": 3130,
    "lat": 39.7258,
    "lon": 21.6257,
@@ -1543,6 +1543,33 @@
    "clearM": 110,
    "wideDeg": 5,
    "easeM": 72
+  },
+  {
+   "name": "Saint Stephen over the mist",
+   "fromM": 8770,
+   "toM": 8900,
+   "lat": 39.7094,
+   "lon": 21.6397,
+   "topM": 180,
+   "maxDeg": 50,
+   "backM": 4,
+   "clearM": 200,
+   "wideDeg": 5,
+   "easeM": 60,
+   "riseM": 2.5
+  },
+  {
+   "name": "Saint Stephen on its rock",
+   "fromM": 9850,
+   "toM": 10020,
+   "lat": 39.7094,
+   "lon": 21.6397,
+   "topM": 290,
+   "maxDeg": 44,
+   "backM": 4,
+   "clearM": 160,
+   "wideDeg": 5,
+   "easeM": 70
   },
   {
    "name": "The wall of rock",

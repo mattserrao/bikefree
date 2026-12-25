@@ -14,9 +14,9 @@ def spot(m, right, ahead=0): x, y = W.pos(m, right); h = math.radians(W.head(m))
 #  shape  size  (metre, right, ahead) or (lat, lon)      turned (degrees from facing the road, or a compass way for a place on the map)      top: a height of its own
 ROWS = [
     # Kastraki: straight up behind the roofs, the nearest over the lane itself
-    ('e', .92, (1200, 150, 0), 10), ('c', 1.05, (1440, 118, 0), -20), ('f', 1.10, (1640, 46, 0), 30), ('a', 1.00, (1800, 104, 0), 60), ('b', .95, (1720, -74, 0), 0), ('d', 1.05, (1965, 62, 0), 40), ('c', .80, (1960, -96, 0), 200),
-    ('a', 1.12, (2120, 8, 112), 0), ('b', 1.05, (2090, -34, 150), 90), ('f', 1.0, (2260, 40, 0), 10), ('d', 1.0, (2330, -58, 0), 150), ('e', .80, (2440, -112, 30), 170), ('b', 1.1, (2600, -66, 0), 20), ('f', 1.15, (2640, 52, 0), 100),
-    ('b', 1.25, (1950, 6, 205), 0), ('d', 1.25, (1690, -14, 330), 20),
+    ('e', .92, (1200, 150, 0), 10), ('c', 1.05, (1440, 118, 0), -20), ('f', 1.25, (1624, 40, 0), 30), ('a', 1.05, (1800, 66, 0), 60), ('b', 1.1, (1770, -58, 0), 0), ('d', 1.1, (1930, 48, 0), 40), ('c', .80, (1935, -82, 0), 200),
+    ('a', 1.12, (2120, 8, 112), 0), ('b', 1.05, (2090, -34, 150), 90), ('f', 1.1, (2275, 36, 0), 10), ('d', 1.0, (2330, -46, 0), 150), ('e', .80, (2440, -112, 30), 170), ('b', 1.1, (2600, -66, 0), 20), ('f', 1.15, (2640, 52, 0), 100),
+    ('a', 1.25, (1930, 4, 170), 90), ('e', 1.0, (1690, 4, 300), 20), ('b', .8, (5000, 20, 72), 0),
     # the rock gate
     ('e', .74, (2912, -39, 0), 6), ('e', .80, (2916, 41, 0), 172), ('f', .95, (2828, 36, 0), 60), ('b', .74, (2800, -44, 0), 10),
     # under the monasteries
@@ -34,7 +34,7 @@ ROWS = [
 MONKS = {
     'Megalo Meteoro': ('megalo', 'megalo', 1.32, (39.7258, 21.6257), 598, 200), 'Varlaam': ('broad', 'megalo', 1.02, (39.7246, 21.6296), 545, 150), 'Rousanou': ('keep', 'finger', .78, (4884, -48, 0), 476, 190), 'Agios Nikolaos': ('keep', 'finger', .70, (3322, -50, 0), 432, 150),
     'Agia Triada': ('spire', 'finger', 1.12, (39.7152, 21.6374), 588, 20), 'Agios Stefanos': ('broad', 'megalo', .85, (39.7094, 21.6397), 604, 190),
-    'Over the square': ('spire', 'finger', .86, (13520, 6, 415), 340, 192),
+    'Over the square': ('spire', 'finger', .86, (13520, 7, 345), 324, 192),
 }
 
 
@@ -42,7 +42,7 @@ def _tower(n, k, at, rot, floor=None):
     q = SHAPES[n]; la, lo = spot(*at) if len(at) == 3 else at; x, y = W.xy(la, lo); foot = max(v for h, v in q['out'] if h < .2); big = max(q['a'], q['b']) * k * foot
     yaw = rot if len(at) == 2 or floor else W.head(at[0]) + (90 if at[1] < 0 else -90) + rot      # (its front, −z, looks at the road)
     t = np.linspace(0, math.tau, 40, endpoint=False); p = q['p']; r0 = (np.abs(np.sin(t) / q['a']) ** p + np.abs(np.cos(t) / q['b']) ** p) ** (-1 / p) * k * foot; a = t + math.radians(yaw); X, Y = x + np.sin(a) * r0, y + np.cos(a) * r0
-    off = float(W.near(*W.ll(X, Y))[0].min()); g = [G.at(*W.ll(u, v)) for u, v in zip(X[::4], Y[::4])]; base = min(max(min(g) + 28 * k, np.mean(g) - 10 * k), np.mean(g)) if floor is None else floor - q['h'] * k
+    off = float(W.near(*W.ll(X, Y))[0].min()); g = [G.at(*W.ll(u, v)) for u, v in zip(X[::4], Y[::4])]; base = min(max(min(g) + 22 * k, np.mean(g) - 10 * k), np.mean(g)) if floor is None else floor - q['h'] * k
     return dict(n=n, k=k, lat=round(float(la), 6), lon=round(float(lo), 6), yaw=round(yaw % 360, 1), y=round(float(base), 1), top=round(float(base) + q['h'] * k, 1), r=big, off=off, low=float(min(g)), x=float(x), yy=float(y))
 
 
