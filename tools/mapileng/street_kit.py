@@ -113,7 +113,7 @@ def pho(k):
         for c in (-W / 4, W / 4): shutter(m, c, 4.0, D, .9, 1.1, far, True, WOOD, 1)
         return m
     return f
-for k in range(6): thing(f'pho{k}', 620, .2)(pho(k))
+for k in range(6): thing(f'pho{k}', 400, .2)(pho(k))
 
 
 @thing('cho', 900, .2)
@@ -151,7 +151,7 @@ def nha(k):
         if k in (0, 2): m.box(x1 + 1.6, -1.4, D * .45, 2.6, 1.45, 3.6, STONE); slab(m, [(x1 + .1, 2.2, D * .45 - 2.2), (x1 + 3.2, 1.7, D * .45 - 2.2), (x1 + 3.2, 1.7, D * .45 + 2.2), (x1 + .1, 2.2, D * .45 + 2.2)], .1, '#7d6a4a'); [m.box(x1 + 2.9, 0, D * .45 + q * 1.9, .14, 1.7, .14, WOOD) for q in (-1, 1)]
         return m
     return f
-for k in range(5): thing(f'nha{k}', 900, .2)(nha(k))
+for k in range(5): thing(f'nha{k}', 560, .2)(nha(k))
 
 
 PAINT = ('#8fb5a6', '#e0b866', '#d98f6a', '#a9c4c9', '#e6d9bd', '#c9d2b0')
@@ -173,7 +173,7 @@ def ong(k):
         slab(m, [(-w2 - .3, h + .5, -1.2), (w2 + .3, h + .5, -1.2), (w2 + .3, h + 1.5, D + .4), (-w2 - .3, h + 1.5, D + .4)], .07, ('#9a4a34', '#7d8a90', '#9a4a34', '#4f6f86', '#a35a3a', '#7d8a90')[k]); [m.box(x, h, z, .1, .6 + z * .08, .1, '#8a8a86') for x in (-w2 + .1, w2 - .1) for z in (-.9, D - .2)]
         m.box(0, h, D / 2, W, .35, D, tint(col, .9)); m.lathe(w2 - 1.2, h + .3, D - 2, [(.55, 0), (.55, 1.3), (.2, 1.6)], N(far, 10, 6), '#c9d2d6', gloss=.4); return m
     return f
-for k in range(6): thing(f'ong{k}', 900, .2)(ong(k))
+for k in range(6): thing(f'ong{k}', 460, .2)(ong(k))
 
 
 # ---------------------------------------------------------------------------------------------------------------- stalls, food, fields
@@ -195,7 +195,7 @@ def sap(k):
             for i, x in enumerate(np.arange(-1.4, 1.5, N(far, .5, 1.0))): (m.lathe(x, .6, .5, [(.13, 0), (.22, .16), (.20, .34), (.11, .42), (.14, .46)], N(far, 9, 5), ('#7a4a34', '#4a6a5a', '#8a5a3a')[i % 3]) if k == 2 else [m.lathe(x, .62 + .1 * j, .5, [(.30, 0), (.001, .22)], N(far, 9, 5), '#e2cfa0') for j in range(3)])
         return m
     return f
-for k in range(8): thing(f'sap{k}', 300, .5)(sap(k))
+for k in range(8): thing(f'sap{k}', 220, .5)(sap(k))
 
 
 @thing('gian', 420, .5)
@@ -215,10 +215,10 @@ def rom(far):      # a stack of maize straw round a pole
 def wall(L, h, thick, seed, top=0):
     """a dry-stone wall of broken grey limestone: every stone its own size and tone, no two rows level"""
     def f(far):
-        m = M(390 + seed); R = np.random.default_rng(seed); m.box(0, -.8, 0, L, .8 + h * .8, thick * .8, '#55544e'); rows = N(far, 4, 2); y = -.1
+        m = M(390 + seed); R = np.random.default_rng(seed); m.box(0, -.8, 0, L, .8 + h * .8, thick * .8, '#55544e'); rows = N(far, 5, 3); y = -.1
         for j in range(rows):
             t = h / rows * R.uniform(.9, 1.15); x = -L / 2
-            while x < L / 2 - .05: w = min(L / 2 - x, R.uniform(.3, .75) * (1 if not far else 1.9)); m.box(x + w / 2, y, R.uniform(-.04, .04), w * .97, t * R.uniform(.9, 1.12), thick * R.uniform(.92, 1.1), rgb((STONE, STONE2, STONE3)[R.integers(3)]) * R.uniform(.86, 1.12), yaw=R.uniform(-.05, .05)); x += w
+            while x < L / 2 - .05: w = min(L / 2 - x, R.uniform(.24, .56) * (1 if not far else 2.1)); m.box(x + w / 2, y, R.uniform(-.04, .04), w * .97, t * R.uniform(.9, 1.12), thick * R.uniform(.92, 1.1), rgb(('#75746c', '#64635c', '#817f75', '#6c6a5e')[R.integers(4)]) * R.uniform(.84, 1.12), yaw=R.uniform(-.09, .09)); x += w
             y += t * .96
         return m
     return f

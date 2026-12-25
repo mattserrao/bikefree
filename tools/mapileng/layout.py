@@ -4,7 +4,7 @@ from . import way
 
 W = {**{f'pho{k}': w for k, w in enumerate((7.8, 8.6, 7.2, 9.2, 8.0, 8.6))}, **{f'nha{k}': w for k, w in enumerate((10.5, 9., 11.5, 8.4, 10.))}, **{f'ong{k}': w for k, w in enumerate((5.4, 6.2, 5.0, 5.8, 6.4, 5.2))}, 'cho': 38.6, 'quan': 9.}
 DEEP = {'pho': 9., 'nha': 7., 'ong': 11., 'cho': 10., 'qua': 5.}
-TOWN = [(0, 742, 26), (20400, way.END, 30)]      # the two towns: level ground this far to both sides
+TOWN = [(0, 742, 34), (20400, way.END, 44)]      # the two towns: level ground this far to both sides
 HOUSES = []      # (asset, metre, side, lat of its front, turned by, seat's width beyond its walls)
 
 
@@ -37,7 +37,9 @@ for a, q in {'Xóm Mới': [('nha0', 1330, -1, 13, 0), ('nha3', 1352, -1, 15, 8)
 TEA = [(10872, -1), (12402, -1), (14236, -1)]
 # ---- Mèo Vạc: painted new houses, then the street of the market
 O_ = ('ong0', 'ong3', 'ong1', 'ong4', 'ong2', 'ong5'); rows(20440, 21150, -1, 9.6, O_, gap=.3, holes=[(20560, 20584), (20700, 20708), (20842, 20870), (20990, 20998)]); rows(20440, 21150, 1, 9.6, O_, gap=.3, first=3, holes=[(20500, 20508), (20640, 20668), (20770, 20778), (20930, 20956), (21060, 21068)])
-rows(21156, 21560, -1, 11.4, P_, holes=[(21240, 21248), (21400, 21408)]); rows(21156, 21560, 1, 11.4, P_, first=2, holes=[(21300, 21308), (21450, 21458)])
+rows(21156, 21652, -1, 11.4, P_, holes=[(21240, 21248), (21400, 21408), (21560, 21568)]); rows(21156, 21652, 1, 11.4, P_, first=2, holes=[(21300, 21308), (21450, 21458), (21600, 21608)])
+for sd, k in ((-1, 0), (1, 2)):      # what stands behind the two streets
+    rows(20470, 21140, sd, 29, ('ong1', 'nha3', 'ong4', 'ong5', 'nha0', 'ong0'), gap=3.2, first=k); rows(21170, 21650, sd, 30, ('pho2', 'ong5', 'nha2', 'pho4', 'ong1', 'nha3'), gap=2.6, first=k + 1); rows(21230, 21650, sd, 50, ('nha0', 'ong4', 'nha3', 'pho1', 'ong0'), gap=5.5, first=k + 2)
 
 BIG = [('khoan', 8252, -1, 15.5, 7.)]      # (asset, metre, side, lat, half its seat)
 # water that runs beside the road in the valley: (metre, lat) from its spring down; the wheels on it
@@ -63,16 +65,26 @@ def towers():
     import numpy as np
     from . import ground
     out, keep = [], [way.plan(m, sd * (lat + 5)) for _, m, sd, lat, _, _ in HOUSES] + [way.plan(m, l) for L in STREAMS.values() for m, l in L] + [way.plan(m, sd * lat) for _, m, sd, lat, _ in BIG]
-    fixed = [(7722, 23, 58, 24), (7716, -24, 66, 26), (2262, 26, 34, 20), (2660, -24, 30, 17), (3240, 24, 44, 22), (3420, -30, 26, 18), (3700, 27, 38, 20), (5120, -27, 40, 22), (5380, 26, 30, 18), (6080, -24, 36, 19), (6420, 27, 48, 24), (6900, -23, 28, 17), (7280, 25, 42, 21), (15560, 25, 46, 22), (15760, -30, 40, 22), (17330, -26, 52, 24), (17420, 27, 60, 26), (18080, -28, 46, 22), (18230, 29, 56, 26), (18960, 30, 44, 22), (19440, 28, 62, 27), (20120, 31, 54, 25)]
+    fixed = [(7722, 23, 58, 24), (7716, -24, 66, 26), (2262, 26, 34, 20), (2660, -24, 30, 17), (3240, 24, 44, 22), (3420, -30, 26, 18), (3700, 27, 38, 20), (5120, -27, 40, 22), (5380, 26, 30, 18), (6080, -24, 36, 19), (6420, 27, 48, 24), (6900, -23, 28, 17), (7280, 25, 42, 21), (15640, 26, 46, 22), (15760, -30, 40, 22), (17330, -26, 52, 24), (17420, 27, 60, 26), (18080, -28, 46, 22), (18230, 29, 56, 26), (18960, 30, 44, 22), (19440, 28, 62, 27), (20120, 31, 54, 25)]
 
     def ok(m, lat, w, h):
         x, z = way.plan(m, lat); r = float(way.near(np.array([x]), np.array([z]))[0][0]); return r > w * .66 + 6 and all(math.hypot(x - a, z - b) > w * .62 + 10 for a, b in keep) and all(math.hypot(x - a, z - b) > (w + v) * .5 for a, b, v in [(*way.plan(q['atM'], q['side']), q['w']) for q in out])
     for m, lat, h, w in fixed:
         if ok(m, lat, w, h): out.append({'atM': m, 'side': lat, 'h': h, 'w': w})
         else: print('no room for a tower at', m, lat)
-    for a, b, n, far in ((760, 2100, 9, 620), (2150, 7900, 40, 330), (15500, 20350, 38, 360)):
+    for a, b, n, far in ((760, 2100, 8, 620), (2150, 7900, 34, 330), (15660, 20350, 32, 360)):
         k = tries = 0
         while k < n and tries < 4000:
             tries += 1; m = R.uniform(a, b); w = R.uniform(18, 44); h = w * R.uniform(1.4, 2.4); lat = R.choice((-1, 1)) * (w * .66 + 8 + (far - 40) * R.random() ** 1.7 + (90 if a < 800 else 0))
             if ok(m, lat, w, h): out.append({'atM': round(m), 'side': round(lat), 'h': round(h), 'w': round(w)}); k += 1
+    return out
+
+
+def rooted(T):
+    """on a slope a tower stands on the lowest ground under it, and is so much taller: { …, y }"""
+    from .land import Land
+    G = Land(); out = []
+    for t in T:
+        x, z = way.plan(t['atM'], t['side']); r = t['w'] * .62; q = [float(G.h(x + r * math.cos(a * .5236), z + r * math.sin(a * .5236))[0]) for a in range(12)]; c = float(G.h(x, z)[0]); low = min(q + [c]) - 1.5
+        if c - low < 34: out.append({**t, 'y': round(low), 'h': round(t['h'] + (c - low) * .8)})
     return out

@@ -17,7 +17,7 @@ LOOKS = [
     ('Down to the boats', 12780, 12858, ('plan', 3300, -1410), 0, 58, dict(backM=4, liftM=3.6, riseM=0, downDeg=4, wideDeg=4, easeM=44)),
     ('Tu Sản', 13536, 13630, ('plan', 2640, -2300), 120, 68, dict(backM=5, liftM=5, riseM=0, downDeg=4, wideDeg=5, easeM=50)),
     ('The river runs east', 13980, 14150, ('plan', 4300, -1140), 0, 56, dict(backM=5, liftM=4.2, riseM=0, downDeg=4, wideDeg=5, easeM=60)),
-    ('A last look', 14690, 14750, ('plan', 4900, -800), 0, 56, dict(backM=4, liftM=3.6, riseM=0, downDeg=4, wideDeg=4, easeM=40)),
+    ('A last look', 14690, 14750, ('plan', 4900, -800), 0, 40, dict(backM=2, liftM=2.6, riseM=0, downDeg=2, wideDeg=4, easeM=40)),
     ('Asleep on a buffalo', 17866, 17894, ('road', 17906, 9), 1, 30, dict(backM=0, wideDeg=-9, easeM=20)),
     ('Water wheels', 18996, 19050, ('road', 19068, -22), 4, 40, dict(backM=2, wideDeg=-4, easeM=34)),
 ]
@@ -25,7 +25,7 @@ LOOKS = [
 
 def layby():
     """where the raised camera swings over the inner side of the ledge the rock stands back: (from, to)"""
-    return [(a - 12, b + 6) for _, a, b, t, _, deg, _ in LOOKS if t[0] == 'plan' and deg > 41]
+    return [(a - 12, b + 6) for _, a, b, t, _, deg, _ in LOOKS if t[0] == 'plan' and deg > 41 and a != 14690]
 
 
 if __name__ == '__main__':

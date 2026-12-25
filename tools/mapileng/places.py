@@ -23,9 +23,9 @@ def apply(S, api):
     for k, (a, m, sd, lat, rot, _) in enumerate(layout.HOUSES): it(a, m, sd, lat + (.5 * ((k * 37 % 10) / 10 - .3) if a[:3] == 'pho' else 0), foot=False, **({'rot': rot} if rot else {}), **({'scale': (.95, 1.0, 1.06, .98, 1.03)[k * 3 % 5]} if a[:3] == 'pho' else {}))
     # ---- the towns' footways, from the asphalt's edge to the houses
     for a, b, lat in ((2, 716, 5.2), (20436, 21150, 5.25), (21150, way.END - 1, 5.25)):
-        for k in range(int((b - a) / 4)): [it(f'le{(k * 7 + (sd > 0)) % 3}', a + 4 * k + 2, sd, lat, foot=False, up=.13) for sd in (-1, 1)]
+        for k in range(int((b - a) / 4)): [it(f'le{(k * 7 + (sd > 0)) % 3}', a + 4 * k + 2, sd, lat, foot=False, up=.30) for sd in (-1, 1)]
     if True:      # (the new town's houses stand further back: a second row of flags)
-        for k in range(int((way.END - 20437) / 4)): [it(f'le{(k * 5 + (sd > 0)) % 3}', 20438 + 4 * k, sd, 8.7, foot=False, up=.12) for sd in (-1, 1)]
+        for k in range(int((way.END - 20437) / 4)): [it(f'le{(k * 5 + (sd > 0)) % 3}', 20438 + 4 * k, sd, 8.7, foot=False, up=.36) for sd in (-1, 1)]
     # ---- Đồng Văn: stalls before the houses, lanterns over the street, the market
     for m in range(272, 700, 34): it('day', m, 1, 0, face='along', up=6.6, foot=False)
     for k, m in enumerate((276, 283, 303, 311, 327, 335)): it(f'sap{k}', m, 1, 9.4)
@@ -35,7 +35,7 @@ def apply(S, api):
     # ---- the country between: walls of broken limestone, posts where the bank falls, people on their way
     keep = [(m - layout.W[a] / 2 - 2, m + layout.W[a] / 2 + 2, sd) for a, m, sd, lat, _, _ in layout.HOUSES if lat < 20] + [(t['atM'] - t['w'] * .75, t['atM'] + t['w'] * .75, 1 if t['side'] > 0 else -1) for t in layout.towers() if abs(t['side']) < 34]
     clear = lambda m, sd: not any(a < m < b and s == sd for a, b, s in keep)
-    for a, b in ((760, 8060), (15460, 20390)):
+    for a, b in ((760, 8060), (15620, 20390)):
         for sd in (-1, 1):
             m = a + R.uniform(0, 80)
             while m < b - 60:
@@ -86,6 +86,7 @@ def apply(S, api):
     for k in range(26): sq(CAST[(k * 7) % 10], R.uniform(26, 56), R.uniform(-11, 11), R.randrange(360), up=.08)
     for a, r in ((34, -7), (42, 7), (50, -5)): sq('ngoi', a, r, 40, up=.08)
     for a in (33, 46): sq('day', a, 0, 180, up=6.6)
+    items.sort(key=lambda q: q['asset'][:2] != 'le')      # (the footways first: the things are set down on the drawn ground in this order)
     S['roadKit'] = {'kit': 'models/mapileng/street.json', 'items': items, 'lie': {'tuong': 4, 'tuong2': 4, 'le0': 4, 'le1': 4, 'le2': 4}, 'bare': [[m, sd * (lat + 1), 6.5] for a, m, sd, lat, _, _ in layout.HOUSES if 760 < m < 20380 and lat < 20] + [[m, sd * l, r] for m in range(0, 724, 4) for sd in (-1, 1) for l, r in ((4.6, 3.2), (9, 4.5))] + [[m, sd * l, r] for m in range(20436, int(END), 4) for sd in (-1, 1) for l, r in ((4.8, 3.2), (10, 5.5))]}
     S['place'] = [q for q in S['place'] if q['asset'] == 'vk_moc']; put = api['at']; S['place'] += put('vk_xemay5', (150, 'left', 6.4), (640, 'right', 6.4), (20720, 'left', 7), (21040, 'right', 7), clear=1)
     # the map's own houses: out where the street, the seats and the fields are, and the great white blocks everywhere

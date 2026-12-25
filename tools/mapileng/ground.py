@@ -15,7 +15,7 @@ COURSE = [(1560, -4200), (1900, -3860), (2300, -3690), (2560, -3480), (2650, -32
 WIDE = 74      # the river's width, m
 LEV = (452, 432)
 SLOT = (-3420, -2120)      # Tu Sản: between these (metres south) both walls stand sheer
-RIDE = [(8180, 0), (8420, 1), (15150, 1), (15420, 0)]      # how much of the new slope the land under the road takes, by metre
+RIDE = [(8180, 0), (8420, 1), (15420, 1), (15540, 0)]      # how much of the new slope the land under the road takes, by metre
 
 
 def course(step=10.):
@@ -36,7 +36,7 @@ def shape(G, A):
     slot = S(SLOT[0] - 120, SLOT[0] + 60, kz) * S(SLOT[1] + 60, SLOT[1] - 160, kz)
     # which bank: the road's or the other one. (cross product with the river's direction)
     t = np.gradient(C, axis=0); t /= np.hypot(*t.T)[:, None]; bank = np.where((x - C[k, 0]) * t[k, 1] - (z - C[k, 1]) * t[k, 0] < 0, 1, -1)      # 1: the road's side
-    ride = np.interp(m, *zip(*RIDE)) * S(1500, 1100, d); low = np.interp(m, *zip(*RIDE)) * (m < 14900)
+    ride = np.interp(m, *zip(*RIDE)) * S(1500, 1100, d); low = S(1700, 700, z + 90 * n1) * S(-250, 150, x)
     # 1. the road's bank: below the straight line from the road's edge to the water, in cliffs and terraces
     out = np.maximum(0, d - 7); q0 = r / np.maximum(r + out, 1); q = np.clip(q0 - (.035 * n1 + .022 * n2 + .010 * n3) * S(.05, .25, q0) * S(1, .85, q0), 0, 1); own_ = ndimage.gaussian_filter(own, 4)
     Q = np.interp(q, [0, .05, .10, .20, .24, .38, .42, .56, .60, .74, .79, .90, 1], [0, .006, .05, .10, .20, .27, .38, .44, .55, .60, .70, .76, 1]); line = bed + 2 + (own_ - 1 - bed) * Q
@@ -44,8 +44,11 @@ def shape(G, A):
     T += np.minimum(0, line - T) * ride * (side < 0) * (bank > 0)
     # (at some bends the survey's shelf lies inside the road, which hung in the air there: the mountain comes up to its inner edge)
     fill = own - .3 + 1.15 * np.maximum(0, d - 6); T += (np.maximum(T, fill) - T) * np.interp(m, *zip(*RIDE)) * (side > 0) * S(44, 24, d)
+    ds = ndimage.gaussian_filter(d, 1.2); cone = ndimage.gaussian_filter(own, 3) + 1.55 * np.maximum(0, ds - 4.5) + 1.2 * np.maximum(0, ds - 34); T += np.minimum(0, cone - T) * np.interp(m, *zip(*RIDE)) * (side > 0) * S(150, 100, d)      # (a face no steeper than the game's own cut, or that cut stands in flat panels round every bend)
+    hill = np.interp(m, *zip(*RIDE)) * (side > 0) * S(7, 12, d) * S(130, 80, d); T += (ndimage.gaussian_filter(T, 1.6) - T) * hill
     # (downstream of the bend the road's bank lies low and open: fields on terraces, so that the river is seen running away to the east)
-    east = S(-1900, -1500, kz) * (bank > 0); floor = bed + np.interp(np.maximum(0, r - WIDE / 2) * (1 + .12 * n2), [0, 20, 60, 130, 150, 320, 345, 640, 670, 1100, 1700], [0, 2, 8, 16, 34, 52, 84, 118, 160, 230, 420]); T += np.minimum(0, floor + np.maximum(0, 420 - d) * 1.1 - T) * east * low * S(250, 420, d)
+    east = S(-1900, -1500, kz) * (bank > 0); floor = bed + np.interp(np.maximum(0, r - WIDE / 2) * (1 + .12 * n2), [0, 20, 60, 130, 150, 320, 345, 640, 670, 1100, 1450, 1800, 2300, 3000], [0, 2, 8, 16, 34, 52, 84, 118, 160, 250, 420, 640, 900, 1300]) + 34 * n2 * S(700, 1300, r); T += np.minimum(0, floor + np.maximum(0, 420 - d) * 1.1 - T) * east * low * S(250, 420, d)
+    seam = S(3000, 3400, x) * S(-900, -600, z) * S(1700, 1300, z) * S(500, 800, r) * S(500, 800, d); T += (ndimage.gaussian_filter(T, 5) + 20 * n3 + 26 * n2 - T) * seam      # (the survey has a seam there: a wall 500 m high, dead straight)
     # 2. both walls of the slot, and a lower inner cliff along the rest
     r1 = np.maximum(0, r - WIDE / 2 - 6) * (1 + .22 * n1 + .16 * n2 + .08 * n3); wall = bed + np.interp(r1, [0, 6, 30, 46, 74, 104, 118, 190, 214, 420, 700, 1300], [0, 5, 170, 196, 318, 336, 440, 480, 590, 660, 800, 1150]); near_ = np.minimum(wall, np.minimum(bed + 190 + 170 * S(-2250, -2500, kz) + .05 * r1, np.where(ride > .5, line + 60, 9e3))); T += (np.where(bank > 0, near_, wall) - T) * slot * np.where(bank > 0, S(190, 110, r1), S(520, 260, r1)) * S(40, 160, d)
     open_ = bed + np.interp(r1, [0, 12, 46, 76, 205, 236, 520, 566, 900, 1500], [0, 3, 20, 150, 225, 390, 480, 680, 800, 1300]); T += np.minimum(0, open_ - T) * (1 - slot) * (bank < 0) * S(1500, 900, r1)
@@ -60,7 +63,7 @@ def beside(G, A):
     from mapileng import layout
     H = G.H; ny, nx = A.shape; la = np.linspace(H['north'], H['south'], ny); lo = np.linspace(H['west'], H['east'], nx); X, Z = way.xz(la, lo); w = (slice(*np.searchsorted(Z, (way.Z.min() - 300, way.Z.max() + 300))), slice(*np.searchsorted(X, (way.X.min() - 300, way.X.max() + 300)))); x, z = np.meshgrid(X[w[1]], Z[w[0]]); O = A[w].copy(); T = O.copy(); d, m, side, own = way.near(x, z); own_ = own
     # 1. the plateau's and the valley's banks close to the road are eased, so that fields and walls find a foot: nothing steeper than 24° within 30 m, but on the ledge
-    k = np.interp(m, [0, 8080, 8300, 15150, 15400, way.END], [1, 1, 0, 0, 1, 1]) * S(64, 26, d); lim = .8 + .42 * np.maximum(0, d - 7) + .9 * np.maximum(0, d - 26); T = T + (np.clip(T, own - lim, own + lim) - T) * k
+    k = np.interp(m, [0, 8080, 8300, 15420, 15560, way.END], [1, 1, 0, 0, 1, 1]) * S(64, 26, d); lim = .8 + .42 * np.maximum(0, d - 7) + .9 * np.maximum(0, d - 26); T = T + (np.clip(T, own - lim, own + lim) - T) * k
     gate = S(7560, 7640, m) * S(7800, 7750, m); T += (O - T) * gate * S(10, 16, d)
     # 2. the towns
     for a, b, wide in layout.TOWN: q = S(a - 60, a, m) * S(b + 70, b, m) if a else S(b + 70, b, m); q = q * S(wide + 34, wide, d); T += (own - .05 - T) * q

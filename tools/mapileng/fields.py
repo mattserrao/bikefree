@@ -10,9 +10,9 @@ from mapileng import ground, layout, way
 OUT = 'textures/land/mapileng.webp'; X0, X1, Z0, Z1, CELL = -2700., 3500., -6400., 6400., 6.
 BOX = [way.latlon(0, Z0)[0], way.latlon(0, Z1)[0], way.latlon(X0, 0)[1], way.latlon(X1, 0)[1]]
 RED = {'mustard': 179, 'maize': 204, 'rice': 230, 'buckwheat': 255}
-COL = {'mustard': ('#b89a1c', '#c4a82a', '#a08f24'), 'maize': ('#8a7a40', '#7c7a3a', '#94824a'), 'rice': ('#7c8a2c', '#a3942f', '#6a8230', '#b09a34'), 'buckwheat': ('#b0788c', '#a85a78', '#b896a0', '#9c4668', '#b57f94')}
+COL = {'mustard': ('#b89a1c', '#c4a82a', '#a08f24'), 'maize': ('#8a7a40', '#7c7a3a', '#94824a'), 'rice': ('#6f8a30', '#8f9432', '#5f7f2e', '#a6983a'), 'buckwheat': ('#b0788c', '#a85a78', '#b896a0', '#9c4668', '#b57f94')}
 # from, to, which crops (shares), how much of the land that would do, how far from the road
-PARTS = [(752, 2150, {'maize': .5, 'rice': .32, 'mustard': .18}, .86, 420), (2150, 4380, {'maize': .82, 'buckwheat': .18}, .66, 300), (4380, 8060, {'buckwheat': .84, 'maize': .16}, .88, 340), (15420, 17480, {'rice': .64, 'maize': .24, 'mustard': .12}, .84, 380), (17480, 18420, {'mustard': .86, 'rice': .14}, .9, 320), (18420, 20400, {'rice': .56, 'buckwheat': .26, 'maize': .18}, .86, 380)]
+PARTS = [(752, 2150, {'maize': .5, 'rice': .32, 'mustard': .18}, .86, 420), (2150, 4380, {'maize': .82, 'buckwheat': .18}, .66, 300), (4380, 8060, {'buckwheat': .84, 'maize': .16}, .88, 340), (15600, 17480, {'rice': .64, 'maize': .24, 'mustard': .12}, .84, 380), (17480, 18420, {'mustard': .86, 'rice': .14}, .9, 320), (18420, 20400, {'rice': .56, 'buckwheat': .26, 'maize': .18}, .86, 380)]
 rgb = lambda h: np.array([int(h[i:i + 2], 16) for i in (1, 3, 5)], float)
 h01 = lambda *k: (lambda v: v - np.floor(v))(np.sin(sum(np.asarray(q, float) * c for q, c in zip(k, (127.1, 311.7, 74.7, 53.3)))) * 43758.5453)
 
