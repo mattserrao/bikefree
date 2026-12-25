@@ -171,7 +171,7 @@ def tale(far):      # a storyteller in blue in the middle of his ring
 @thing('mk_water', 220, .7)
 def waterman(far):      # the water seller: red, brass cups, the great fringed hat
     m = M(33)
-    for x, z, a in ((-.7, 0, 15), (.7, .15, -20)):
+    for x, z, a in ((-1.35, 0, 15), (1.35, .25, -20)):
         person(m, x, z, a, '#c8202a', '#c8202a', far, skirt=1, skin=1, arms='fwd'); m.lathe(x, 1.68, z, [(.62, 0), (.6, .04), (.2, .16), (.13, .5), (.01, .56)], 12 if not far else 7, '#d8a83a'); [m.ball(x + math.cos(i * tau / 10) * .62, 1.64, z + math.sin(i * tau / 10) * .62, .05, ('#c8202a', '#2f7a4a', YEL)[i % 3], 5) for i in scat(m, 10, far)]
         [m.lathe(x - .16 + .08 * i, 1.0 + .05 * (i % 2), z - .22, [(.05, 0), (.06, .06), (.01, .07)], 6, BRASS, .2, .8) for i in range(5)]; m.ball(x + .3, .95, z + .12, .24, '#5a3a24', 8, sy=1.3)
     return m
@@ -212,7 +212,7 @@ def vats(k):      # (low, so that the colours show from a saddle)
         m = M(45 + k); C = (('#e8b01e', '#f0c840', '#d8902a'), ('#b8301e', '#d8502a', '#8a1e1a'), ('#1f4f9a', '#e8e0d0', '#2f7a6a'))[k]; [m.box(0, 0, -2.7 + 1.75 * j + (.1 if j == 3 else 0), 9.6, .28 + .10 * j, 1.76 + (.2 if j == 3 else 0), '#c79678') for j in range(4)]; not far and [m.box(-4.2 + 1.2 * i, .04, -3.6, .5 + .3 * (i % 2), .22, .03, C[i % 3]) for i in range(8)]
         for j in range(4):
             for i in range(5 - j % 2): x, z = -3.7 + 1.85 * i + .92 * (j % 2), -2.7 + 1.75 * j; y = .28 + .10 * j; m.lathe(x, y - .02, z, [(.90, 0), (.90, .16), (.80, .17), (.79, .1)], 14 if not far else 7, '#c79a7e'); m.lathe(x, y + .13, z, [(.80, 0), (.01, .02)], 14 if not far else 7, C[(i * 2 + j) % 3], .22, .35)
-        person(m, .1, -.9, 200, '#8a4a2a', '#3a3a40', far, y=.38, skin=1, arms='fwd'); k != 1 and person(m, -2.8, 2.55, 30, WHITE, '#5a4a3a', far, y=.58, skin=0, arms='fwd'); return m
+        person(m, .1, -.9, 200, '#8a4a2a', '#3a3a40', far, y=.38, skin=1, arms='fwd'); k != 1 and person(m, -2.8, 2.55, 30, WHITE, '#5a4a3a', far, y=.58, skin=0, arms='fwd'); m.V[:] = [np.array([v[0], v[1] + max(0., (v[2] + 3.6) * .17), v[2]]) for v in m.V]; return m
     return f
 for k in range(3): thing(f'mk_vats{k}', 330, 0)(vats(k))
 @thing('mk_hides', 300, 0)
@@ -267,15 +267,14 @@ def barrelc(m, x, z, r, far): s = 12 if not far else 6; m.lathe(x, 0, z, [(r * .
 @thing('mk_cactus0', 330, 0)
 def cactus0(far): m = M(66); [column(m, x, z, h, .24, far, a) for x, z, h, a in ((-1.4, .3, 5.2, 2), (-.4, .8, 3.6, 0), (.7, .1, 6.0, 1), (1.7, .7, 4.2, 2))]; [barrelc(m, x, z, r, far) for x, z, r in ((-1.9, -.9, .42), (-.7, -.8, .55), (.5, -1.0, .38), (1.5, -.7, .5))]; m.box(0, -.05, 0, 5.4, .16, 3.0, '#c8684a'); return m
 @thing('mk_cactus1', 300, 0)
-def cactus1(far):      # prickly pears: flat pads, red fruit
+def cactus1(far):      # prickly pears: a stem in the ground, each flat pad growing out of the rim of the one below, red fruit
     m = M(67); R = m.R
-    for x, z in ((-1.3, 0), (.2, .5), (1.4, -.1)):
-        L = [((x, .35, z), .42, 0)]
-        for g in range(3 if not far else 2):
-            N = []
-            for (px, py, pz), r, t in L:
-                a = R.uniform(-1.3, 1.3); m.lathe(px, py, pz, [(.01, -.06), (r, 0), (.01, .06)], 9 if not far else 5, tint('#5f8a50', R.uniform(.85, 1.15)), axis=(math.sin(a), .1, math.cos(a))); g and m.ball(px, py + r, pz, .06, '#d8304a', 5); N += [((px + q * r * .75, py + r * 1.35, pz + R.uniform(-.2, .2)), r * .86, 0) for q in (-1, 1)] if len(L) < 5 else [((px, py + r * 1.6, pz), r * .85, 0)]
-            L = N
+    def pad(x, y, z, r, a, lean, left):      # x, y, z: where it grows from; a: which way its face looks; lean: how far it leans in its own plane
+        cx, cy = x + math.cos(a) * math.sin(lean) * r * .92, y + math.cos(lean) * r * .92; cz = z - math.sin(a) * math.sin(lean) * r * .92
+        m.lathe(cx, cy, cz, [(.01, -.07), (r * .8, -.05), (r, 0), (r * .8, .05), (.01, .07)], 10 if not far else 6, tint('#5f8a50', R.uniform(.85, 1.15)), axis=(math.sin(a), 0, math.cos(a)))
+        if not left: [m.ball(cx + math.cos(a) * math.sin(b) * r, cy + math.cos(b) * r, cz - math.sin(a) * math.sin(b) * r, .055, '#d8304a', 5) for b in ((-.5, .1, .6) if not far else (0,))]; return
+        for q in (-1, 1): b = lean * .5 + q * R.uniform(.45, .75); pad(cx + math.cos(a) * math.sin(b) * r * .9, cy + math.cos(b) * r * .9, cz - math.sin(a) * math.sin(b) * r * .9, r * .84, a + R.uniform(-.3, .3), b, left - 1)
+    for x, z in ((-1.3, 0), (.2, .5), (1.4, -.1)): a = R.uniform(-.6, .6); m.lathe(x, -.1, z, [(.16, 0), (.12, .3)], 6, '#6f7a4a'); pad(x, .1, z, .42, a, R.uniform(-.2, .2), 2 if not far else 1)
     return m
 @thing('mk_agave', 220, 0)
 def agave(far):
@@ -305,7 +304,12 @@ def cart(far):      # a grey donkey in his shafts, a load of mint and melons, th
     m = M(80); C = '#8f8478'; m.lathe(0, .82, -1.0, [(.05, 0), (.27, .1), (.30, .5), (.26, 1.0), (.05, 1.15)], 9 if not far else 5, C, axis=(0, 0, -1)); m.rod((0, 1.0, -2.0), (0, 1.42, -2.35), .15, .1, 6, C); m.lathe(0, 1.5, -2.25, [(.03, 0), (.12, .08), (.09, .38), (.03, .44)], 7, C, axis=(0, -.5, -1)); [m.rod((q * .06, 1.52, -2.25), (q * .13, 1.86, -2.2), .035, .01, 4, C) for q in (-1, 1)]; [m.rod((q * .15, .75, z), (q * .15, 0, z), .06, .045, 5, C) for q in (-1, 1) for z in (-1.2, -1.95)]
     [m.rod((q * .42, .78, -2.0), (q * .42, .78, .1), .03, .03, 4, WOOD) for q in (-1, 1)]; m.box(0, .72, .95, 1.3, .1, 1.9, WOOD); [m.box(q * .65, .8, .95, .05, .3, 1.9, '#2f7a5a') for q in (-1, 1)]; [m.lathe(q * .72, .52, .95, [(.01, 0), (.5, 0), (.5, .08), (.01, .08)], 12 if not far else 7, DARK, axis=(1, 0, 0)) for q in (-1, 1)]; [heap(m, -.3 + .6 * (i % 2), .82, .6 + .6 * (i // 2), .38, ('#5f9a42', '#d8b02a')[i % 2], far, 14, .11) for i in range(4)]; robe(m, .1, .05, 0, far, 1, sit=1, y=.42, arms='fwd'); return m
 @thing('mk_moped', 200, .7)
-def moped(far): m = M(81); [m.lathe(-.04, .28, z, [(.01, 0), (.28, 0), (.28, .09), (.01, .09)], 12 if not far else 6, DARK, axis=(1, 0, 0)) for z in (-.6, .6)]; m.box(0, .35, .2, .24, .32, .7, '#a8322a', gloss=.6); m.box(0, .67, .25, .24, .1, .75, '#1f1a18'); m.rod((0, .35, -.6), (0, 1.0, -.38), .035, .035, 5, '#8a8d8c'); m.rod((-.3, 1.0, -.36), (.3, 1.0, -.36), .02, .02, 4, DARK); m.box(0, .82, -.5, .16, .16, .1, '#e8e0c8', gloss=.5); return m
+def moped(far):      # a red step-through: frame, fork, leg shield, long seat, a rack with a basket
+    m = M(81); S = 12 if not far else 6; R_, G = '#a8322a', '#9a9d9c'
+    for z in (-.66, .58): m.lathe(-.045, .3, z, [(.17, 0), (.30, 0), (.30, .09), (.17, .09), (.17, 0)], S, DARK, axis=(1, 0, 0)); m.lathe(-.03, .3, z, [(.01, 0), (.18, 0), (.18, .06), (.01, .06)], S, G, axis=(1, 0, 0))
+    for q in (-1, 1): m.rod((q * .07, .3, -.66), (q * .06, .98, -.42), .028, .028, 5, G); m.rod((q * .1, .3, .58), (q * .1, .7, .5), .025, .025, 4, G); m.rod((q * .08, .34, .58), (q * .08, .36, .05), .03, .03, 4, G)
+    m.rod((0, .95, -.44), (0, .38, -.12), .075, .085, 6, R_); m.rod((0, .38, -.14), (0, .42, .3), .085, .1, 6, R_); m.box(0, .3, .1, .22, .22, .3, G); m.box(0, .46, .33, .26, .26, .62, R_, gloss=.6); m.box(0, .72, .3, .25, .1, .78, '#1f1a18'); m.box(0, .4, -.3, .42, .46, .035, R_, gloss=.6); m.box(0, .62, -.66, .13, .035, .4, R_)
+    m.rod((-.33, 1.06, -.36), (.33, 1.06, -.36), .022, .022, 4, DARK); m.lathe(0, .93, -.5, [(.09, 0), (.1, .07), (.01, .1)], 8, '#e8e0c8', gloss=.5, axis=(0, 0, -1)); m.box(0, .8, .78, .34, .24, .3, '#b98a50'); return m
 @thing('mk_tent', 900, 0, [13, WARM, .9, 2.6])
 def tent(far):      # a white feast tent with dark blue shapes along its skirt, rugs and cushions in it
     m = M(82); W, D, h = 9., 6., 2.5; m.box(0, 0, 0, W - .4, .04, D - .4, '#8a2f2a')
@@ -314,7 +318,53 @@ def tent(far):      # a white feast tent with dark blue shapes along its skirt, 
     for i in range(12): x = -W / 2 + .4 + i * .74; m.quad((x, h - .5, -D / 2 - .02), (x + .26, h - .22, -D / 2 - .02), (x, h - .02, -D / 2 - .02), (x - .26, h - .22, -D / 2 - .02), '#1f2f5a', both=True)
     [m.rod((x, 0, -D / 2), (x, h, -D / 2), .05, .05, 5, SAF) for x in (-W / 2, -1.5, 1.5, W / 2)]; [m.box(-3.4 + 1.35 * i, .04, 1.9, 1.2, .4, .8, (RED, SAF, TURQ, '#7a2a4a')[i % 4]) for i in range(6)]; m.lathe(0, .3, 0, [(.02, 0), (.6, 0), (.6, .05), (.01, .06)], 12, BRASS, .2, .8); lantern(m, 0, 2.7, 0, .3, .8, far); [robe(m, x, 1.6, 0, far, i, sit=1) for i, x in enumerate((-2.4, -1.0, 1.4))]; return m
 @thing('mk_goal', 300, 0)
-def goal(far): m = M(83); [m.rod((q * 1.5, 0, 0), (q * 1.5, 2, 0), .05, .05, 4, WOOD) for q in (-1, 1)]; m.rod((-1.5, 2, 0), (1.5, 2, 0), .05, .05, 4, WOOD); m.ball(.4, .12, -2.6, .12, WHITE, 8); return m
+def goal(far):
+    m = M(83); [m.rod((q * 2.6, 0, 0), (q * 2.6, 2.5, 0), .08, .08, 5, WHITE) for q in (-1, 1)]; m.rod((-2.6, 2.5, 0), (2.6, 2.5, 0), .08, .08, 5, WHITE); N = '#cfc6b4'
+    if not far: [m.rod((-2.6 + .52 * i, 2.5, 0), (-2.6 + .52 * i, 0, 1.4), .014, .014, 3, N) for i in range(11)]; [m.rod((-2.6, 2.5 - .42 * i, .235 * i), (2.6, 2.5 - .42 * i, .235 * i), .014, .014, 3, N) for i in range(1, 6)]
+    m.ball(.4, .16, -2.6, .16, WHITE, 8); return m
+@thing('mk_pitch', 420, 0)
+def pitch(far):      # beaten earth and chalk, 60 m by 28; it follows the ground, which rises 22 cm away from the road (the road is on the −z side)
+    m = M(90); y = lambda z: (.0 if z < -2 else .11 * (z + 2) / 4 if z < 2 else .11 + .11 * (z - 2) / 4 if z < 6 else .22); Z = [-14, -2, 2, 6, 14]
+    for a, b in zip(Z, Z[1:]): m.quad((-30, y(a), a), (-30, y(b), b), (30, y(b), b), (30, y(a), a), '#c99467', both=True)
+    def line(x0, z0, x1, z1, w=.16):
+        n = max(1, int(abs(z1 - z0) / 2)); P = [(x0 + (x1 - x0) * k / n, z0 + (z1 - z0) * k / n) for k in range(n + 1)]; L = math.hypot(x1 - x0, z1 - z0); u, v = -(z1 - z0) / L * w, (x1 - x0) / L * w
+        for (a, b), (c, d) in zip(P, P[1:]): m.quad((a - u, y(b) + .035, b - v), (a + u, y(b) + .035, b + v), (c + u, y(d) + .035, d + v), (c - u, y(d) + .035, d - v), '#f6efe0', .06, both=True)
+    line(-29, -13, 29, -13); line(-29, 13, 29, 13); line(0, -13, 0, 13)
+    for q in (-1, 1): line(q * 29, -13, q * 29, 13); line(q * 29, -6, q * 21, -6); line(q * 29, 6, q * 21, 6); line(q * 21, -6, q * 21, 6)
+    C = [(5 * math.cos(i / 20 * tau), 5 * math.sin(i / 20 * tau)) for i in range(21)]; [line(*a, *b) for a, b in zip(C, C[1:])]; return m
+@thing('mk_noria', 700, 0)
+def noria(far):      # a great wooden water wheel, turning about its z axis: 12 m across, buckets on its rim
+    m = M(91); n = 24 if not far else 12; r = 6.; W_ = '#7a5236'; p = lambda q, a, z: (q * math.cos(a), q * math.sin(a), z)
+    for i in range(n):
+        a, b = i / n * tau, (i + 1) / n * tau
+        for z in (-.55, .55): m.rod(p(r, a, z), p(r, b, z), .13, .13, 4, W_); m.rod(p(r * .62, a, z), p(r * .62, b, z), .07, .07, 3, W_)
+        if i % 2 == 0: [m.rod(p(.3, a, z), p(r, a, z), .10, .08, 4, tint(W_, .9)) for z in (-.55, .55)]
+        m.rod(p(r, a, -.55), p(r, a, .55), .07, .07, 3, W_); c = p(r + .1, a, 0); m.box(c[0], c[1] - .25, 0, .42, .5, .95, '#a8693e')
+    m.lathe(0, 0, -.9, [(.02, 0), (.42, .05), (.42, 1.75), (.02, 1.8)], 10, '#5a3a26', axis=(0, 0, 1)); return m
+@thing('mk_noriabase', 700, 0, [16, WARM, .8, 5])
+def noriabase(far):      # its piers, its basin, and an aqueduct of four arches that carries the water off to the gardens (to +x)
+    m = M(92); C = '#c98564'; [m.box(0, -.5, q * 1.7, 2.2, 7.3, 1.1, C) for q in (-1, 1)]; [m.box(0, 6.8, q * 1.7, 2.6, .3, 1.4, CREAM) for q in (-1, 1)]
+    for a in ((0, -4.2, 17, .5), (0, 4.2, 17, .5)): m.box(a[0], -.3, a[1], a[2], 1.15, a[3], '#d9a486')
+    for q in (-1, 1): m.box(q * 8.4, -.3, 0, .5, 1.15, 8.6, '#d9a486')
+    m.quad((-8.2, .6, -4), (-8.2, .6, 4), (8.2, .6, 4), (8.2, .6, -4), '#4aa6b0', .12, .9, both=True); m.quad((5.4, 10.4, -.5), (5.4, 10.4, .5), (6.2, 12.2, .4), (6.2, 12.2, -.4), '#cfeaf0', .3, both=True)
+    for i in range(5): m.box(8.4 + 5.2 * i, -.5, 0, 1.4, 9.6, 1.5, C)
+    for i in range(4):
+        x0, x1 = 9.1 + 5.2 * i, 12.9 + 5.2 * i; n = 8 if not far else 4; A = [((x0 + x1) / 2 + 1.9 * math.cos(math.pi * k / n), 6.6 + 1.9 * math.sin(math.pi * k / n)) for k in range(n + 1)]
+        for z in (-.75, .75): [m.quad((a[0], a[1], z), (b[0], b[1], z), (b[0], 9.1, z), (a[0], 9.1, z), C, both=True) for a, b in zip(A, A[1:])]
+        [m.quad((a[0], a[1], -.75), (b[0], b[1], -.75), (b[0], b[1], .75), (a[0], a[1], .75), tint(C, .85), both=True) for a, b in zip(A, A[1:])]
+    m.box(17.5, 9.1, 0, 21.5, .5, 1.9, CREAM); [m.box(17.5, 9.6, q * .8, 21.5, .5, .25, CREAM) for q in (-1, 1)]
+    [leaves(m, -8 + 2.7 * i, 0, -4.9, .5, ('#4f8a3a', '#5f9a42')[i % 2], far, 7) for i in range(7)]; return m
+@thing('mk_builders', 520, 0, [13, WARM, .5, 3])
+def builders(far):      # men mending the rampart: 18 m of poles and planks up its face, fresh pale clay, ladders, a heap of red earth
+    m = M(93); X = np.linspace(-9, 9, 7); P_ = '#9a7248'
+    m.box(0, 0, 1.55, 17, 7.4, .1, '#e0a07a'); m.box(-3, 7.4, 1.55, 9, .7, .1, '#e8b08c')
+    for x in X: m.rod((x, 0, -.5), (x + .1, 8.6, -.5), .075, .06, 5, P_); [m.rod((x, h, -.9), (x, h, 1.5), .05, .05, 4, P_) for h in (2.3, 4.6, 6.9)]
+    for h in (2.3, 4.6, 6.9): m.rod((-9.5, h - .1, -.5), (9.5, h - .1, -.5), .06, .06, 4, P_); m.box(0, h, .45, 18.6, .09, 1.6, '#b98a5a'); m.rod((-9.5, h + 1.0, -.5), (9.5, h + 1.0, -.5), .045, .045, 4, P_)
+    if not far: [m.rod((X[i], h, -.52), (X[i + 1], h + 2.3, -.52), .04, .04, 3, P_) for i, h in ((0, 0), (5, 0), (1, 2.3), (4, 2.3), (2, 4.6))]
+    for x, h in ((-6, 0), (2.4, 2.3), (-1.6, 4.6)): [m.rod((x + q * .25, h, -1.35), (x + q * .25, h + 2.9, -.62), .04, .04, 4, WOOD) for q in (-1, 1)]; [m.rod((x - .25, h + .35 * k, -1.35 + .09 * k), (x + .25, h + .35 * k, -1.35 + .09 * k), .03, .03, 3, WOOD) for k in range(1, 8)]
+    for x, h, k in ((-7, 6.99, 0), (-3.2, 6.99, 1), (3.4, 4.69, 3), (6.6, 4.69, 0), (-5.2, 2.39, 5), (.6, 2.39, 1), (7.4, 2.39, 4)): person(m, x, .5, 180, ('#c8402a', '#e0b030', '#3a6aa0', '#e8e0d0', '#5a8a4a', '#d8803a')[k], '#4a4038', far, y=h, skin=k, hat=(CREAM, WHITE, RED)[k % 3], arms='up' if k % 2 else 'fwd')
+    heap_ = [(1.9, 0), (1.5, .55), (.7, 1.05), (.02, 1.25)]; m.lathe(5.6, 0, -2.6, heap_, 12 if not far else 6, '#b85a34'); m.lathe(-1.5, 0, -2.7, [(1.2, 0), (.8, .5), (.02, .75)], 10 if not far else 6, '#d9b48a'); person(m, 3.4, -2.6, 250, '#e8e0d0', '#4a5a6a', far, skin=1, arms='fwd'); person(m, .4, -2.7, 90, '#c8402a', '#4a4038', far, skin=2, arms='fwd')
+    [m.lathe(x, 0, -2.2, [(.2, 0), (.32, .3), (.26, .3)], 8, '#d8a860') for x in (-4.4, -3.7, 7.8)]; return m
 @thing('mk_parapet', 420, 0)
 def parapet(far): m = M(84); m.box(0, -2.2, 0, 5.05, 3.15, .5, '#c0805f'); m.box(0, .95, 0, 5.05, .16, .68, '#e0bd9c'); [m.box(-1.6 + 1.6 * i, .25, -.26, .8, .45, .04, '#9a5a40') for i in range(3)]; return m
 @thing('mk_cat', 200, 0)
@@ -323,7 +373,7 @@ def cat(far):      # asleep no longer: a ginger cat upright among the cones
     C = '#d8842e'; m.lathe(.02, .7, 0, [(.17, 0), (.19, .14), (.13, .36), (.09, .46)], 9, C); m.ball(.02, 1.26, -.06, .13, C, 9); [m.lathe(.02 + q * .075, 1.34, -.05, [(.045, 0), (.001, .10)], 4, C) for q in (-1, 1)]; [m.ball(.02 + q * .05, 1.28, -.175, .02, '#e8f07a', 5, .5) for q in (-1, 1)]; [m.rod((.02 + q * .07, .7, -.13), (.02 + q * .06, .95, -.1), .035, .04, 5, tint(C, 1.15)) for q in (-1, 1)]; m.rod((.16, .74, .1), (.36, .82, -.1), .035, .025, 5, C); return m
 @thing('mk_nest', 420, 0)
 def nest(far):
-    m = M(86); [m.rod((math.cos(a) * .7, .1 + .05 * (i % 4), math.sin(a) * .7), (math.cos(a + .9) * .75, .16 + .05 * (i % 5), math.sin(a + .9) * .75), .04, .03, 3, '#6b5640') for i, a in enumerate(np.linspace(0, 12.5, 26 if not far else 10))]; m.lathe(0, 0, 0, [(.8, 0), (.85, .3), (.6, .28)], 10 if not far else 6, '#7a6248')
+    m = M(86); [m.rod((math.cos(a) * .7, .1 + .05 * (i % 4), math.sin(a) * .7), (math.cos(a + .9) * .75, .16 + .05 * (i % 5), math.sin(a + .9) * .75), .04, .03, 3, '#6b5640') for i, a in enumerate(np.linspace(0, 12.5, 26 if not far else 10))]; m.lathe(0, -.9, 0, [(.35, 0), (.62, .5), (.84, .9), (.88, 1.2), (.62, 1.18), (.02, 1.12)], 12 if not far else 7, '#7a6248')
     for x, q in ((-.2, 1), (.35, -1)): m.rod((x, .3, 0), (x, .95, 0), .02, .02, 3, '#d8502a'); m.lathe(x, 1.0, .22 * q, [(.02, 0), (.17, .14), (.18, .36), (.03, .62)], 7, WHITE, axis=(0, .25, -q)); m.rod((x, 1.12, .3 * q), (x, 1.02, .52 * q), .13, .02, 5, DARK); m.rod((x, 1.2, -.24 * q), (x, 1.62, -.42 * q), .06, .045, 5, WHITE); m.ball(x, 1.68, -.46 * q, .08, WHITE, 6); m.rod((x, 1.68, -.5 * q), (x, 1.62, -.88 * q), .03, .006, 4, '#d8502a')
     return m
 @thing('mk_carpetline', 330, 0)

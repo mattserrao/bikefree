@@ -26,6 +26,7 @@ def apply(S, api):
     for m in np.arange(5394, 5490, 18): spot(m, -1, 24, 16, .35, '#ffe0b0')
     for m in np.arange(9452, 9536, 15): spot(m, -1, 14, 13, .5, '#ffc48a'); spot(m, -1, 30, 14, .35, '#ffc48a')
     for m in np.arange(9696, 9910, 14): spot(m, -1, 6.6, 9, .55, '#ffc48a')
+    for m, l in ((1206, 13), (1216, 14), (1226, 14), (1216, 26), (1216, 38)): spot(m, -1, l, 15, .8, '#ffc98a')
     for g in (NKO, DOU, KHE, DEB, AYL, HMA, *ROY, AGN): [spot(g + d, sd, 6.4, 13, .8, '#ffb878') for sd in (-1, 1) for d in (-6, 6)]
     # smoke over the kitchens and the kilns
     S['fanSmoke'] = [{'atM': round(float(f[0]) % END, 1), 'right': round(float(f[1]), 1), 'color': '#5f574f', 'highM': 12, 'wideM': 4.6, 'puffs': 32} for p, f in api['smoke'][:16]] + [{'atM': m, 'right': l, 'color': '#6a6058', 'highM': 12, 'wideM': 4.4, 'puffs': 32} for m, l in ((3716, 19.5), (3930, 19.5), (4128, 19.5))]

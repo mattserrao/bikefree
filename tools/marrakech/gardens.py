@@ -19,6 +19,12 @@ def apply(S, api):
             for i, m in enumerate(np.arange(a + (j % 2) * step / 2, b, step)):
                 m_, l_ = m + R.uniform(-1.4, 1.4), l + R.uniform(-1.4, 1.4)
                 if keep(m_, sd * l_) and T(m_, sd * l_, kinds[(i * 3 + j) % len(kinds)], k * R.uniform(.88, 1.14), r) and bank and l < 34: put('mk_olivebank', m_, sd * l_, .01, force=True)
+    # ---- one large thing for each wall: a water wheel and its aqueduct in the west, builders on their poles in the north (balloons in the south: life.py)
+    p = np.array(M.off(1216, -20)); f = np.array(M.at(1216)) - np.array(M.at(1206)); f = f / np.hypot(*f); n_ = np.array([-f[1], f[0]]); yaw = math.degrees(math.atan2(f[0], f[1])); y = float(M.y(1216)) - .3
+    put.at('mk_noriabase', p, yaw, 9.5, y); S['street'].setdefault('movers', []).append({'kind': 'spin', 'asset': 'mk_noria', 'at': [round(float(q), 7) for q in M.ll(*p)[:2]], 'y': round(y + 6.8, 2), 'yaw': round(yaw % 360, 1), 'rpm': 1.6}); noria = lambda m, l: 1156 < m < 1236 and l > -34 or 1200 < m < 1230 and l > -56
+    for m, l in ((4560, 13.2), (3170, 15.2)): put('mk_builders', m, l, 9.5)
+    for g in ROY:
+        for d in (-4.4, -7.0): [T(g + d, sd * 17.6, CYP[0], .8, .5, force=True) for sd in (-1, 1)]      # (where wall and gate meet)
     # ---- km 0.25-0.83: the gardens under the tower. On the left roses, a channel of water, clipped hedges, a star fountain every hundred metres; on the right a strip before the arcades
     for c in (330, 440, 560, 690): put('mk_basin', c, -15.0, 3.8); [put('mk_bench', c + d, -9.6, 1.2) for d in (-4, 4)]; [T(c + d, -15 - e, CYP[0], .8, 1) for d in (-7, 7) for e in (-4.6, 4.6)]
     for m in np.arange(262, 826, 12.1): put('mk_roses', m, -10.8, 3.0) and put('mk_rill', m, -14.6, 3.0, rot=0); put('mk_hedge', m + 1, -18.8, 2.1); put('mk_hedge', m + 6, -18.8, 2.1)
@@ -28,7 +34,7 @@ def apply(S, api):
     for a, b in ((918, 1530), (3040, 3280), (5134, 5660), (5830, 6396)):
         avenue(a, b, 12.4, PALM, 19, 1.12, (1,)); m = a + 4
         while m < b: k = int(m / 13) % 4; put(('mk_roses', 'mk_hedge', 'mk_agave', 'mk_hedge')[k], m, (10.0, 9.4, 9.6, 9.4)[k], (3.0, 2.1, 1.8, 2.1)[k]); m += 7.4
-    avenue(918, 1530, 9.0, ORANGE, 11, 1.0, (-1,)); grove(918, 1530, 15, 52, -1, (*OLIVE, PALM[1], CYP[0]), 1.1, 13, bank=False)
+    avenue(918, 1150, 9.0, ORANGE, 11, 1.0, (-1,)); avenue(1240, 1530, 9.0, ORANGE, 11, 1.0, (-1,)); grove(918, 1530, 15, 52, -1, (*OLIVE, PALM[1], CYP[0]), 1.1, 13, bank=False, keep=lambda m, l: not noria(m, l))
     for m in np.arange(926, 1530, 15): put('mk_roses' if int(m / 15) % 2 else 'mk_agave', m, -11.6, 2.9)
     # ---- the corner after Bab Nkob: a garden of palms ahead of the bend, fountains and flower beds in it
     for m in np.arange(858, 916, 4.6):
@@ -38,6 +44,12 @@ def apply(S, api):
         for sd in (-1, 1): put.treeat(W_[0] + d_ * q + n_ * sd * 8.4, PALM[int(q) % 2], 1.25, 1.0); put.at('mk_roses', W_[0] + d_ * (q + 4.7) + n_ * sd * 8.4, math.degrees(math.atan2(n_[0], n_[1])), 1.6)
     for q in np.arange(10, 210, 11.0):
         for l in np.arange(-88, 89, 12.5): abs(l) > (14 if q < 88 else 0) and put.treeat(W_[0] + d_ * (q + R.uniform(-3, 3)) + n_ * (l + R.uniform(-3, 3)), (*OLIVE, PALM[0], ORANGE[1], CYP[0], PALM[1])[int(R.integers(6)) if hasattr(R, 'integers') else int(R.random() * 6)], 1.2, 3.0)
+    e_ = W_[-1] + d_ * 13; put.at('mk_basin', e_, 0, 9, scale=3.4); [put.at('mk_flag', W_[0] + d_ * q + n_ * sd * 7.0, 0, .4) for q in (22, 40, 58, 76) for sd in (-1, 1)]
+    for k, q in enumerate(np.arange(13, 82, 8.6)):
+        for sd in (-1, 1): v_ = -n_ * sd; put.at(('mk_rugs', 'mk_juice', 'mk_lampsell', 'mk_oranges', 'mk_basketsell')[(k + (sd > 0) * 2) % 5], W_[0] + d_ * q + n_ * sd * 12.6, math.degrees(math.atan2(-v_[0], -v_[1])), 2.8)
+    for m, l, a in ((858, 13.5, 'mk_food1'), (866, 19, 'mk_food2'), (858, 22, 'mk_band'), (872, 13, 'mk_lampsell')): put(a, m, l, 3.4)
+    for m, l in ((854, 12), (862, 27), (870, 26), (876, 16)): T(m, l, PALM[m % 2], 1.2, 1.0)
+    for k, m in enumerate(np.arange(1510, 1546, 5.4)): put(('mk_oranges', 'mk_hedge', 'mk_flowers', 'mk_basketsell')[k % 4], m, 11.4, 2.2); put('mk_hedge', m, 17.5, 2.0); T(m + 2, 24, PALM[k % 2], 1.15)
     for m, l in ((866, 24), (884, 40), (900, 26), (892, 66)): put('mk_basin', m, -l, 3.8)
     for m in np.arange(858, 916, 3.1): put('mk_roses', m, -11.6, 2.6); put(('mk_hedge', 'mk_roses')[int(m) % 2], m, -19 - 6 * (int(m) % 3), 2.4)
     # ---- where one floor ends and the next begins
@@ -98,7 +110,8 @@ def apply(S, api):
     for j, l in enumerate(np.arange(11.5, 44, 3.6)):
         for m in np.arange(6412, 6556, 4.4): put('mk_hedge' if j % 3 else 'mk_agave', m, -l, 1.6)
     for m in np.arange(6420, 6560, 24): T(m, -9.3, ORANGE[int(m) % 2], 1.0); T(m + 9, -48, PALM[0], 1.15)
-    for sd in (-1, 1): [put('mk_rill', m, sd * 11.8, 3.0, rot=0) for a, b in ((2300, 2440), (2732, 2800), (2920, 3000)) for m in np.arange(a, b, 6.1)]
+    for sd in (-1, 1):
+        for a, b in ((2300, 2442), (2732, 3006)): [put(('mk_roses', 'mk_hedge', 'mk_flowers', 'mk_hedge')[k % 4], m, sd * (11.4 + 1.6 * (k % 3)), 1.9) for k, m in enumerate(np.arange(a, b, 6.4))]
     avenue(9452, 9532, 11.5, PALM, 14, 1.15, (-1,))
     # ---- km 7.7-8.4: palms by the royal walls, black against the sun
     avenue(7745, 8386, 11.4, PALM, 24, 1.3)

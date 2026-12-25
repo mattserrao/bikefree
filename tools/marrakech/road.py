@@ -15,7 +15,7 @@ ST = [
     (3290, 3560, 4.8, 2.2, 'stone', 4.8, 2.2, 'stone'),        # Bab el Khemis
     (3560, 4170, 4.4, 2.0, 'none', 4.4, 2.0, 'none'),          # the dry river, the potters
     (4170, 4960, 4.6, 3.0, 'lawn', 4.6, 2.4, 'none'),          # between two walls
-    (4960, 5130, 4.8, 5.0, 'stone', 4.8, 5.0, 'stone'),        # Bab Debbagh, the tanners
+    (4960, 5130, 4.8, 5.0, 'stone', 4.8, 2.6, 'stone'),        # Bab Debbagh, the tanners
     (5130, 5690, 4.6, 3.0, 'lawn', 4.6, 2.4, 'none'),          # under the ramparts
     (5690, 5800, 4.8, 5.0, 'stone', 4.8, 5.0, 'stone'),        # Bab Aylan
     (5800, 6410, 4.6, 3.0, 'lawn', 4.6, 2.4, 'lawn'),
@@ -29,7 +29,7 @@ def at(s): return next((q for q in ST if q[0] <= s < q[1]), ST[-1])
 def kerb(s, sd): q = at(s % 10346); return q[2] if sd > 0 else q[5]
 def walk(s, sd): q = at(s % 10346); return q[3] if sd > 0 else q[6]
 edge = lambda s, sd: kerb(s, sd) + walk(s, sd)
-KEEP = {335, 477, 889, 1538, 1649, 1843, 2058, 2243, 3444, 7529, 8480, 8589, 9478, 9788, 9956}      # (streets that leave; those that would break a wall or the market stay shut)
+KEEP = {335, 477, 889, 1538, 1649, 1843, 2058, 2243, 3444, 7529, 8589, 9478, 9788, 9956}      # (streets that leave; those that would break a wall or the market stay shut)
 CROSS = [320, 560, 800, 1000, 1300, 1580, 1760, 1960, 2170, 2400, 2700, 3060, 3300, 3400, 4960, 5090, 5700, 5790, 6400, 7650, 7760, 8420, 9450, 9560, 9900, 10110]
 
 

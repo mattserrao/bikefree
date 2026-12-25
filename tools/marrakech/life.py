@@ -36,15 +36,15 @@ def apply(S, api):
     for i, m in enumerate((3622, 3716, 3822, 3930, 4040, 4128)): put('mk_kiln', m, 17.5 + 2 * (i % 2), 3.4)
     put.line([('mk_pots', 4.2), ('mk_potstack', 1.2), ('mk_pots', 4.2), ('mk_potstack', 1.2), ('mk_tagines', 2.0)], 3576, 4160, 10.2, 9.2, R); put.line([('mk_pots', 4.2), ('mk_kar', 2.4), ('mk_potstack', 1.2), ('mk_pots', 4.2)], 3580, 4160, 24, 11, R)
     # ---- Bab Debbagh: the tanners' vats, yellow, red and blue; skins on poles
-    for j, l in enumerate((13.0, 21.4)):
-        for i, m in enumerate(np.arange(4978, 5118, 10.2)): put(f'mk_vats{(i + j) % 3}', m, -l, 4.4)
-    for m in np.arange(4972, 5124, 7.4): put('mk_hides', m, -29.5, 3.0)
+    for j, l in enumerate((11.4, 19.6)):
+        for i, m in enumerate(np.arange(4978, 5118, 10.2)): put(f'mk_vats{(i + j) % 3}', m, -l, 4.0, up=1.25 * j)
+    for m in np.arange(4972, 5124, 7.4): put('mk_hides', m, -27.5, 3.0)
     for m in (4972, 4980, 5054, 5062, 5070, 5078, 5086, 5094, 5102, 5110, 5118): put('mk_hides', m, 12.2, 3.0)
     put.line([('mk_basketsell', 2.2), ('mk_doors', 3.3), ('mk_rugs', 3.0), ('mk_moped', .8)], 4966, 5126, 16.4, 8.4, R)
     # ---- under the ramparts: dyed wool on its lines, a football pitch between two goals
     for m in np.arange(5188, 5342, 11.0): put('mk_wool', m, -14.5, 5.0); put('mk_wool', m + 5, -22.5, 5.0)
-    put('mk_goal', 5402, -26, 1.8, face='along', rot=180); put('mk_goal', 5478, -26, 1.8, face='along')
-    P += [{'atM': 5440, 'side': 'left', 'lat': [15, 36], 'alongM': 32, 'count': 15, 'pose': 'cheer', 'face': 'around', 'kids': .9}, {'atM': 5440, 'side': 'left', 'lat': [10, 12], 'alongM': 30, 'count': 14, 'pose': 'mixed', 'face': 'away'}]
+    put.at('mk_pitch', M.off(5440, -26), (lambda f: math.degrees(math.atan2(f[1], -f[0])))(np.array(M.at(5445)) - np.array(M.at(5435))), 0, float(M.y(5440)) - .22); put('mk_goal', 5411.5, -26, 1.8, face='along', rot=180); put('mk_goal', 5468.5, -26, 1.8, face='along')
+    P += [{'atM': 5440, 'side': 'left', 'lat': [14, 37], 'alongM': 46, 'count': 24, 'pose': 'cheer', 'face': 'around', 'kids': .9}, {'atM': 5440, 'side': 'left', 'lat': [10, 12], 'alongM': 30, 'count': 14, 'pose': 'mixed', 'face': 'away'}]
     # ---- Bab Aylan: great carpets hung over the wall
     for a, b in ((5640, 5688), (5794, 5852)):
         for m in np.arange(a, b, 6.4): put('mk_wallrugs', m, 16.55, 0, force=True, up=.5)
@@ -63,6 +63,9 @@ def apply(S, api):
         f = np.array(M.at(a)) - np.array(M.at(a - 2)); yaw = math.degrees(math.atan2(f[0], f[1])); y = float(M.y(a))
         for asset, off, up in ((('mk_wallrugs', 4.0, -.6),) if i % 3 != 2 else (('mk_vine', 3.0, 1.0), ('mk_vine', 6.0, 1.6))): put.at(asset, M.off(a - .28, sd * (l + off)), yaw, 0, y + up)
     print('end walls dressed:', len(starts), [q[:2] for q in starts])
+    S['balloons'] = {'glow': .8, 'list': [{'atM': 6120, 'side': 'left', 'latM': 46, 'upM': 26, 'r': 11, 'paints': ['#c8402a', '#f0b83a', '#f4ead2'], 'swayM': 8}, {'atM': 6330, 'side': 'left', 'latM': 120, 'upM': 48, 'r': 12, 'paints': ['#1f5f8a', '#f4ead2'], 'swayM': 10}, {'atM': 6560, 'side': 'left', 'latM': 40, 'upM': 40, 'r': 10, 'paints': ['#d8702a', '#7a2a3a'], 'swayM': 8}, {'atM': 6880, 'side': 'left', 'latM': 170, 'upM': 40, 'r': 12, 'paints': ['#c8402a', '#f4ead2'], 'swayM': 8}]}
+    S['noStartGantryM'] = [9750]      # (the tower lights up behind it)
+    for sd in (-1, 1): put.line([('mk_lampsell', 2.6), ('mk_bluepots', 1.8)], 9310, 9319, sd * 9.4, 5.2); put('mk_tub', 9315, sd * 13.4, .8)
     # ---- each wall its own company: calèches and orange sellers in the west, olive men and donkeys in the north, kites in the south
     put.line([('mk_oranges', 2.0), ('mk_caleche', 2.6), ('mk_flowers', 2.2), ('mk_bench', 1.2)], 930, 1525, 8.2, 36, R); put.line([('mk_olives', 2.0), ('mk_bench', 1.2), ('mk_cart', 2.6), ('mk_water', 1.0)], 4190, 4945, 8.0, 42, R)
     S['kites'] = [{'atM': m, 'side': 'left', 'lat': l, 'upM': h, 'awayM': 16, 'toDeg': 40 + 9 * i, 'sizeM': 3.6} for i, (m, l, h) in enumerate(((5930, 20, 15), (5975, 30, 20), (6020, 16, 13), (6080, 28, 22), (6130, 18, 15), (6190, 30, 21), (6250, 18, 14), (6320, 28, 19)))]
@@ -89,7 +92,7 @@ def apply(S, api):
     # ---- before Bab Agnaou: calèches in line, the storks up on their nest
     for m in (9500, 9510, 9520): put('mk_caleche', m, 9.0, 2.6, face='along')
     [put('mk_torch', AGN + d, sd * 5.4, .5, force=True) for sd in (-1, 1) for d in (-7, 7)]; put('mk_nest', AGN - 1, -8.4, 0, force=True, y=round(float(M.y(AGN)) + 11.6, 2), scale=1.7); put('mk_nest', AGN + 1.5, 9.0, 0, force=True, y=round(float(M.y(AGN)) + 11.6, 2), scale=1.7)
-    for m in (1610, 5030, 5750): put('mk_nest', m, 16.5, 0, force=True, y=round(float(M.y(m)) + 11.7, 2), scale=1.6)
+    for m, l in ((DOU, 17.2), (NKO, -11.8), (NKO, 11.8)): put('mk_nest', m, l, 0, force=True, y=round(float(M.y(m)) + 12.0, 2), scale=1.7)
     # ---- who walks where
     look = {'shirts': ['#f4f2ea', '#e8d8b8', '#8a6a4a', '#5d6d7e', '#3a5f8a', '#a8322a', '#7a3a2a', '#d99a2b', '#6b7a5a'], 'skirtCols': ['#f4f2ea', '#e8d8b8', '#8a6a4a', '#3a5f8a', '#5d4e37'], 'pants': ['#3a4048', '#5d4e37', '#2c3440', '#8a7a60'], 'skirts': .4, 'skin': ['#bd8a69', '#a06c4c', '#d0a081', '#83543a'], 'hairs': [0, 0, 0, 1], 'sleeves': .9, 'caps': .08, 'jackets': .12, 'shorts': 0}
     Z = [(4, 250, 0, 16, None), (256, 826, 0, 9, None), (832, 908, 0, 12, None), (914, 1536, 0, 7, None), (1544, 1698, 0, 24, None), (1704, 2286, 0, 24, None), (2294, 3006, 0, 7, None), (3014, 3286, 0, 6, None), (3292, 3558, 0, 20, None), (3564, 4166, 1, 9, None), (4174, 4956, 1, 8, None), (4964, 5126, 0, 16, None), (5134, 5686, 1, 9, None), (5694, 5798, 0, 18, None), (5804, 6404, 0, 6, None), (6414, 7630, 0, 3, None), (7644, 8386, 0, 5, None), (8394, 8880, 0, 18, None), (8886, 9306, 0, 44, None), (9310, 10074, 0, 20, None), (SQ0, END - 2, 0, 18, None)]
