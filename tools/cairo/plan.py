@@ -97,8 +97,8 @@ def land(x0, x1, y0, y1, cell):
     # the table mountain and the canyon through it
     my = Y + 90 * N(21, (520, 1)); mx = X + 120 * N(22, (430, 1)); inside = np.minimum.reduce([mx + 1500, 1230 - mx, my + 5560, -3560 - my]); T = 172 + 62 * ss(0, 700, inside) + 16 * N(23, (300, 1), (90, .3)); step = 58 + (T - 58) * (.22 * ss(-190, 10, inside) + .42 * ss(10, 46, inside) + .36 * ss(110, 150, inside)); H = np.where(inside > -190, np.maximum(H, step), H)
     # the road's own bed
-    can = (M > MOUTH - 60) & (M < PASS + 140); f = np.interp(M - MOUTH, *np.array(WIDE).T); wall = Z + 1.2 * ss(f - 3, f, D) + 46 * ss(f, f + 13, D) + 30 * ss(f + 24, f + 40, D) + .25 * np.maximum(0, D - f - 40)
-    H = np.where(can, np.minimum(np.maximum(H, Z + 26 * ss(f, f + 13, D) * ss(MOUTH - 60, MOUTH + 90, M) * (1 - ss(PASS - 30, PASS + 120, M))), wall), H)
+    can = (M > MOUTH - 60) & (M < PASS + 140); f = np.interp(M - MOUTH, *np.array(WIDE).T); up = lambda a, b: 1 - (1 - np.clip((D - a) / (b - a), 0, 1)) ** 2.2; wall = Z + .8 * ss(f - 3, f, D) + 46 * up(f, f + 15) + 30 * ss(f + 24, f + 40, D) + .25 * np.maximum(0, D - f - 40)
+    H = np.where(can, np.minimum(np.maximum(H, Z + 26 * up(f, f + 13) * ss(MOUTH - 60, MOUTH + 90, M) * (1 - ss(PASS - 30, PASS + 120, M))), wall), H)
     flat = np.where(X > 4500, 60, np.where(des > .5, 13, 20)); blend = ss(flat * .55, flat * .55 + np.where(des > .5, 95, 45), D); side = np.clip((H - Z) * blend, -np.maximum(0, D - 7) * .42, np.maximum(0, D - 7) * .62); water = (q < np.where(b, 4, 14)) & (D > 5)
     return xs, ys, np.where(can | water, H, Z + side) - UP
 
