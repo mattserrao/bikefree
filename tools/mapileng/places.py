@@ -68,7 +68,7 @@ def apply(S, api):
             if G.over(m, sd * 13) < -2.6 and clear(m, sd): it('coc', m, sd, 4.9, foot=False)
     # ---- the foot of the cliff: a gutter and a low wall of laid stone, higher and lower by turns, open at the lay-bys and under the falls
     from .looks import layby
-    free = [(a - 1, b + 1) for a, b in layby()] + [(10772, 10852), (9074, 9096), (14468, 14492)]; m = ON[0] + 16.
+    free = [(a - 1, b + 1) for a, b in layby()] + [(10772, 10852), (9074, 9096)]; m = ON[0] + 16.
     while m < ON[1] - 16:
         (x0, z0), (x1, z1) = way.plan(m, 3.85), way.plan(m + 1, 3.85); step = 3.98 / max(.35, min(1.9, math.hypot(x1 - x0, z1 - z0))); c = m + step / 2
         if not any(a < c < b for a, b in free):
