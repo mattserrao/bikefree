@@ -278,7 +278,7 @@ def fence(far):      # 6 m of split-post fence with three wires… boards on a r
 
 
 def viewwall(far):      # 4 m of the old Highway One parapet: a low wall of rubble with raised merlons
-    m = M(59); rubble(m, 0, -1.8, 0, 4.04, 2.35, .56, far, k=.48); [rubble(m, x, .55, 0, .92, .38, .56, far, k=.45) for x in (-1.5, .5)]; return m
+    m = M(59); rubble(m, 0, -1.8, 0, 4.04, 2.35, .56, far, k=.48); [rubble(m, x, .55, 0, 1.25 + d, .20, .56, far, k=.42) for x, d in ((-1.35, .1), (.7, -.15))]; return m
 
 
 def light(far, lit=0):
@@ -326,9 +326,20 @@ def chair(m, x, y, z, yaw, col):      # a broad slatted garden chair
     B(0, .36, 0, .62, .05, .62); B(0, .40, .30, .62, .72, .06); [B(q * .36, .56, -.02, .14, .05, .80) for q in (-1, 1)]; [B(q * .33, 0, d, .07, .56, .07) for q in (-1, 1) for d in (-.36, .30)]
 
 
+def sitter(m, x, y, z, yaw, shirt, skin, hair, far, hat=False, reach=.0):
+    """somebody sitting at ease, y the seat's height, facing −z before the turn"""
+    c, s = math.cos(yaw), math.sin(yaw); P = lambda u, v, w: (x + u * c + w * s, y + v, z - u * s + w * c); n = seg(far, 8, 6, 4)
+    tube(m, [P(0, .05, .14), P(0, .28, .17), P(0, .50, .20), P(0, .60, .19)], [.17, .165, .19, .09], n, shirt); m.ball(*P(0, .80, .15), .125, skin, n + 1); m.ball(*P(0, .84, .18), .128, hair, n)
+    for q in (-1, 1):
+        tube(m, [P(q * .10, .07, .12), P(q * .13, .10, -.32), P(q * .14, -.32, -.40)], [.085, .07, .05], n, skin if far else '#3c4a5a'); m.rod(P(q * .14, -.10, -.36), P(q * .14, -.40, -.42), .045, .04, n, skin)
+        tube(m, [P(q * .19, .50, .18), P(q * .27, .27, .08), P(q * (.24 - .14 * reach), .24 + .14 * reach, -.20 - .22 * reach)], [.055, .045, .035], n, skin)
+    if hat: m.lathe(*P(0, .87, .16), [(.24, 0), (.13, .02), (.11, .12), (.02, .14)], n + 2, '#d9c08c')
+
+
 def chairs(far):      # five of them standing in the shallows, a table between
     m = M(65)
     for x, z, a, c in ((-3.0, .2, 2.9, '#c0503a'), (-1.5, -.7, 3.3, '#e2c24a'), (.2, .3, 3.1, '#3f7a8a'), (1.8, -.5, 2.8, '#f0ece0'), (3.2, .4, 3.5, '#5f8a4c')): chair(m, x, 0, z, a, c)
+    for i, (x, z, a, sh) in enumerate(((-3.0, .2, 2.9, '#e8e2d2'), (-1.5, -.7, 3.3, '#2f6a8a'), (1.8, -.5, 2.8, '#c0503a'), (3.2, .4, 3.5, '#e2b23a'))): sitter(m, x, .42, z, a, sh, ('#d9a27c', '#8a5a3c', '#e2b592', '#b97f58')[i], ('#4a3323', '#1f1a18', '#c9a45c', '#2c2320')[i], far, hat=i in (0, 3))
     return m
 
 
@@ -338,7 +349,7 @@ def gate(far):
     for s in (-1, 1): m.lathe(s * 6.6, -1.5, 0, [(1.05, 0), (.85, 1.4), (.62, 2.2), (.55, 4.5), (.50, 8.0)], n, CEDAR); m.lathe(s * 6.6, -1.5, 0, [(1.3, 0), (1.1, 1.2), (.7, 1.9)], n, CEDARD); rubble(m, s * 6.6, -1.4, 0, 2.3, 1.75, 2.3, far, k=.5)
     m.rod((-8.4, 6.35, 0), (8.4, 6.35, 0), .42, .42, n, CEDAR); m.box(0, 4.75, 0, 10.4, 1.5, .28, CEDARD); m.box(0, 4.88, -.16, 10.0, 1.24, .05, '#e9dfca'); m.box(0, 4.88, .16, 10.0, 1.24, .05, '#e9dfca')
     for s in (-1, 1): m.rod((s * 6.4, 4.3, 0), (s * 4.6, 6.1, 0), .16, .16, 6, CEDAR); m.box(s * 5.0, 4.4, -.25, .24, .4, .24, '#ffe2ae', glow=.4)
-    letters(m, 'BIG SUR', 0, 5.0, -.20, 1.0, '#3f5a48', -1); letters(m, 'BIG SUR', 0, 5.0, .20, 1.0, '#3f5a48', 1); return m
+    letters(m, 'BIG SUR', 0, 5.04, -.20, .74, '#3f5a48', -1); letters(m, 'BIG SUR', 0, 5.04, .20, .74, '#3f5a48', 1); return m
 
 
 FONT = {'B': [(0, 0, 0, 1), (0, 0, .5, 0), (0, .5, .5, .5), (0, 1, .5, 1), (.5, 0, .55, .5), (.55, .5, .5, 1)], 'I': [(.3, 0, .3, 1)], 'G': [(0, 0, 0, 1), (0, 1, .6, 1), (0, 0, .6, 0), (.6, 0, .6, .45), (.3, .45, .6, .45)], 'S': [(0, 0, .6, 0), (.6, 0, .6, .5), (0, .5, .6, .5), (0, .5, 0, 1), (0, 1, .6, 1)], 'U': [(0, 0, 0, 1), (0, 0, .6, 0), (.6, 0, .6, 1)], 'R': [(0, 0, 0, 1), (0, 1, .55, 1), (.55, 1, .55, .5), (0, .5, .55, .5), (.2, .5, .6, 0)], 'E': [(0, 0, 0, 1), (0, 1, .55, 1), (0, .5, .45, .5), (0, 0, .55, 0)], 'N': [(0, 0, 0, 1), (0, 1, .6, 0), (.6, 0, .6, 1)], 'A': [(0, 0, .3, 1), (.3, 1, .6, 0), (.13, .38, .47, .38)], 'L': [(0, 0, 0, 1), (0, 0, .55, 0)], 'T': [(.3, 0, .3, 1), (0, 1, .6, 1)], 'O': [(0, 0, 0, 1), (0, 1, .6, 1), (.6, 1, .6, 0), (.6, 0, 0, 0)], 'V': [(0, 1, .3, 0), (.3, 0, .6, 1)], ' ': []}
@@ -381,7 +392,7 @@ def piano(far):
     for a, b in zip(L, L[1:] + L[:1]): m.quad(mid, a, b, mid, BL, gloss=.8, both=True); m.quad(a, b, (b[0], b[1] + .04, b[2]), (a[0], a[1] + .04, a[2]), BL, both=True)
     m.rod((1.0, y1, .35), (1.0, y1 + .72, .10), .02, .02, 4, BL); m.box(-.93, .74, 0, .36, .10, 1.42, BL, gloss=.6); m.box(-.95, .84, 0, .24, .03, 1.28, '#f6f2e6'); far < 2 and [m.box(-.90, .87, -.6 + .085 * i, .14, .025, .035, BL) for i in range(15) if i % 7 not in (2, 6)]; m.box(-.62, 1.02, 0, .05, .34, .8, BL); m.box(-.655, 1.06, 0, .02, .26, .5, '#f6f2e6')
     for x, z in ((-.55, -.6), (-.55, .6), (1.6, -.45)): m.lathe(x, 0, z, [(.05, 0), (.045, .1), (.07, .35), (.09, .70)], seg(far, 8, 6, 4), BL)
-    m.box(-1.55, .42, 0, .42, .10, .85, '#3a2320'); [m.box(-1.55 + a, 0, b, .05, .42, .05, BL) for a in (-.16, .16) for b in (-.36, .36)]; m.box(.3, -.06, 0, 5.2, .10, 3.0, '#8c3a34'); return m
+    m.box(-1.55, .42, 0, .42, .10, .85, '#3a2320'); [m.box(-1.55 + a, 0, b, .05, .42, .05, BL) for a in (-.16, .16) for b in (-.36, .36)]; m.box(.3, -.06, 0, 5.2, .10, 3.0, '#8c3a34'); sitter(m, -1.52, .52, 0, -math.pi / 2, '#23252b', '#d9a27c', '#6b6158', far, reach=1.); return m
 
 
 def otters(far):
@@ -418,18 +429,48 @@ def cabrio(far):
     [m.ball(s * .55, .60, -2.05, .10, '#f4f1e2', 6) for s in (-1, 1)]; [m.ball(s * .55, .56, 2.05, .06, '#c0302a', 5) for s in (-1, 1)]; return m
 
 
+def glass(far, lit=0):
+    """a low house of the fifties on the cliff: a flat roof far over glass walls, a stone core with its chimney, a redwood deck to the sea; both long sides are glass"""
+    m = M(90); W, D = 17, 8; m.box(0, -3, 0, W + 1, 3.3, D + .6, STONED); m.box(0, .22, -D / 2 - 1.6, W + 1, .16, 3.2, '#9a7452'); m.box(0, -2.4, -D / 2 - 1.5, W, 2.6, 2.7, STONED)
+    rubble(m, -4.2, -.2, .3, 2.6, 5.4, 4.2, far, k=.8); rubble(m, W / 2 - .3, -.2, 1.6, .7, 3.4, 5.0, far, k=.8); m.box(-4.2, 5.2, .3, 3.0, .25, 4.6, STONED)
+    for z, f in ((-D / 2, -1), (D / 2, 1)):
+        for i in range(8): x = -W / 2 + 1.06 + 2.125 * i; m.box(x, .35, z, 2.0, 2.75, .08, mix(GLASS, LIT, .55 * lit), glow=.55 * lit, gloss=.6); m.box(x - 1.06, .3, z, .18, 2.85, .36, CEDARD); m.box(x, 1.05, z, 2.0, .09, .30, CEDARD)
+    for x in (-W / 2, ): m.box(x, .35, 0, .08, 2.75, D - .4, mix(GLASS, LIT, .55 * lit), glow=.55 * lit, gloss=.6)
+    m.box(0, 3.15, -.4, W + 3.4, .34, D + 3.6, CEDARD); m.box(0, 3.49, -.4, W + 3.6, .10, D + 3.8, '#a89f8c'); m.box(0, .3, 0, W - .3, .06, D - .3, '#a3825c')
+    for i in range(seg(far, 13, 7, 3)): m.box(-W / 2 + W * i / (seg(far, 13, 7, 3) - 1), .38, -D / 2 - 3.1, .07, .95, .07, CEDARD)
+    m.box(0, 1.28, -D / 2 - 3.1, W + .6, .07, .12, CEDARD); return m
+
+
+def fire(far, lit=0):
+    """a ring of stones with a fire in it, three logs round it to sit on, four people"""
+    m = M(92); n = seg(far, 10, 7, 5)
+    for i in range(n): a = TAU * i / n; m.ball(.75 * math.cos(a), .08, .75 * math.sin(a), .19, STONED, 6)
+    for i in range(5): a = TAU * i / 5; m.rod((.5 * math.cos(a), .06, .5 * math.sin(a)), (0, .55, 0), .07, .05, 5, '#3a2a20')
+    for i in range(6 if lit else 0): a = TAU * i / 6 + .3; r = .34 - .05 * (i % 2); h = (1.25, .85)[i % 2]; b = (r * math.cos(a), .1, r * math.sin(a)); m.quad((b[0] - .2 * math.sin(a), .1, b[2] + .2 * math.cos(a)), (b[0] + .2 * math.sin(a), .1, b[2] - .2 * math.cos(a)), (.05, h, .02), (-.05, h, -.02), '#ff9a3a', glow=1, both=True)
+    for i, a in enumerate((.4, 2.4, 4.4)):
+        x, z = 2.5 * math.cos(a), 2.5 * math.sin(a); u, w = -math.sin(a), math.cos(a); m.rod((x - u, .28, z - w), (x + u, .28, z + w), .24, .22, n, '#6e5a48')
+        for q in ((-.45, .5) if i < 2 else (0,)): sitter(m, x + u * q, .50, z + w * q, math.atan2(x, z), ('#c0503a', '#e8e2d2', '#3f7a8a', '#e2b23a', '#7a5a8a')[(2 * i + (q > 0)) % 5], ('#d9a27c', '#8a5a3c', '#e2b592')[(i + (q > 0)) % 3], ('#2c2320', '#c9a45c', '#5a4030')[(i * 2 + (q > 0)) % 3], far)
+    return m
+
+
+def track(far):      # 5 m of two-rutted drive, a crown of grass between
+    m = M(93); n = 3; Z = np.linspace(-2.6, 2.6, n + 1)
+    for x0, x1, y, c in ((-1.75, -1.35, .02, '#8a7a55'), (-1.35, -.45, .05, '#a3906c'), (-.45, .45, .07, '#8b8450'), (.45, 1.35, .05, '#a3906c'), (1.35, 1.75, .02, '#8a7a55')): [m.quad((x0, y, a), (x1, y, a), (x1, y, b), (x0, y, b), c, both=True) for a, b in zip(Z, Z[1:])]
+    return m
+
+
 G = np.random.default_rng(9)
 PARTS = {'a': [(0, 0, 2.0, 2.4), (2.4, .5, 1.3, 1.5), (-2.0, -.6, 1.2, 1.1), (1.0, -1.7, .7, .7)], 'b': [(0, 0, 1.5, 1.6), (1.9, -.4, .9, 1.0), (-1.4, .7, .7, .6), (.5, -1.4, .5, .45)], 'c': [(0, 0, 2.9, 3.6), (-3.1, .6, 1.8, 2.0), (3.0, -.4, 1.6, 1.4), (1.2, -2.3, 1.0, .9), (-1.6, -2.0, .8, .7)], 'd': [(0, 0, .9, .8), (1.2, .3, .6, .5), (-.9, -.4, .5, .4)], 'e': [(0, 0, 2.4, 1.6), (2.6, .2, 1.7, 1.1), (-2.5, .1, 1.5, .9)]}
 KIT = {**{f'bs_rock_wornrock{k}': heap(80 + i, p) for i, (k, p) in enumerate(PARTS.items())}, 'bs_crag_wornrocka': crag(90, 17, 6.5, 6), 'bs_crag_wornrockb': crag(91, 12, 4.4, 5), 'bs_crag_wornrockc': crag(92, 24, 9.5, 8),
        'bs_skerry_wornrocka': heap(95, [(0, 0, 6.5, 9), (6.0, 1.0, 4.0, 5), (-5.2, -1.6, 3.6, 4.2), (2.0, -5.0, 2.6, 2.2)], 0), 'bs_skerry_wornrockb': heap(96, [(0, 0, 4.6, 14), (3.4, .8, 3.4, 8), (-3.4, -.5, 3.0, 6)], 0), 'bs_sealions_wornrock': sealions,
        'bs_iceplant': iceplant(100, '#d6418f'), 'bs_iceplantb': iceplant(103, '#e0a53a'), 'bs_poppies': bloom(101, ['#f08a1a', '#f7a024', '#e8761a'], 230, .30), 'bs_lupine': bloom(102, ['#5f55b8', '#7a6ad0', '#4a4a9a'], 210, .55), 'bs_calla': calla,
        'bs_highlands': highlands, 'bs_wall': wall, 'bs_lantern': lantern, 'bs_barn': barn, 'bs_barnred': lambda f: barn(f, '#8a4a38', '#77716a', 74), 'bs_ranch': ranch, 'bs_school': school, 'bs_mailrow': mailrow, 'bs_windmill': windmill, 'bs_fence': fence, 'bs_viewwall': viewwall, 'bs_light': light,
-       'bs_riverinn': riverinn, 'bs_store': store, 'bs_cabin': cabin(REDW, 63), 'bs_cabinb': cabin('#6f6a4c', 64), 'bs_chairs': chairs, 'bs_gate': gate, 'bs_giant': giant(67), 'bs_giantb': giant(69, 1.7, 14), 'bs_log': log, 'bs_piano': piano, 'bs_otters': otters, 'bs_boat': boat, 'bs_cabrio': cabrio, 'bs_highlands_lit': lambda f: highlands(f, 1), 'bs_cabin_lit': cabin(REDW, 63, 1)}
+       'bs_riverinn': riverinn, 'bs_store': store, 'bs_cabin': cabin(REDW, 63), 'bs_cabinb': cabin('#6f6a4c', 64), 'bs_chairs': chairs, 'bs_gate': gate, 'bs_giant': giant(67), 'bs_giantb': giant(69, 1.7, 14), 'bs_log': log, 'bs_piano': piano, 'bs_otters': otters, 'bs_boat': boat, 'bs_cabrio': cabrio, 'bs_glass': glass, 'bs_glass_lit': lambda f: glass(f, 1), 'bs_fire': fire, 'bs_fire_lit': lambda f: fire(f, 1), 'bs_track': track, 'bs_highlands_lit': lambda f: highlands(f, 1), 'bs_cabin_lit': cabin(REDW, 63, 1)}
 
 
 def shine(m):
     """a lit model's panes alone, a hand's breadth out: drawn as their own light (kit-place.js, <asset>-glow)"""
-    V, N, C, I = (np.array(q, float).reshape(-1, 3) for q in (m.V, m.N, m.C, m.I)); K = np.array(m.K)[:, 0]; T = I.astype(int); T = T[(K[T] > 40).all(1)]; o = M(1); n = T.reshape(-1); o.V = list(V[n] + N[n] * .05); o.N = list(N[n]); o.C = [np.array([255., 196., 118.])] * len(n); o.K = [(0, 0, 0, 0)] * len(n); o.I = list(range(len(n))); return o
+    V, N, C, I = (np.array(q, float).reshape(-1, 3) for q in (m.V, m.N, m.C, m.I)); K = np.array(m.K)[:, 0]; T = I.astype(int); T = T[(K[T] > 40).all(1)]; o = M(1); n = T.reshape(-1); o.V = list(V[n] + N[n] * .05); o.N = list(N[n]); q = V[T].mean(1); h = np.abs(np.sin(np.round(q[:, 0] / .9) * 12.9 + np.round(q[:, 1] / 1.5) * 7.7 + np.round(q[:, 2]) * 3.1) * 43.7) % 1; lo = V[n][:, 1] < np.repeat(q[:, 1], 3); o.C = list(np.array([255., 188., 108.]) * (.62 + .38 * np.repeat(h, 3))[:, None] * np.where(lo, .74, 1.)[:, None]); o.K = [(0, 0, 0, 0)] * len(n); o.I = list(range(len(n))); return o
 
 
 if __name__ == '__main__':

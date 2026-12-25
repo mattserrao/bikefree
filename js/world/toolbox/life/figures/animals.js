@@ -309,6 +309,9 @@ function zebu(M) { cow(M, { coat: '#ece7dc', patches: false, jersey: true, face:
 export const ANIMALS = {
   holstein: { build: (M) => cow(M), walk: 0.45 },
   jersey: { build: (M) => cow(M, { coat: '#b98552', patches: false, jersey: true }), walk: 0.45 },
+  // [big sur treatment, 24 Dec 2026] beef cattle, all one colour: black, and red with a white face
+  angus: { build: (M) => cow(M, { coat: '#2b2522', patches: false, jersey: true, face: '#241f1c' }), walk: 0.45 },
+  hereford: { build: (M) => cow(M, { coat: '#7c3b22', patches: false, jersey: true, face: '#efe6d6' }), walk: 0.45 },
   horseBay: { build: (M) => horse(M, { coat: '#6a3a20', mane: '#1b1310', socks: '#1b1310' }), walk: 0.7 },
   horseChestnut: { build: (M) => horse(M, { coat: '#9a5228', mane: '#7a3e1c', socks: '#e8e0d0' }), walk: 0.7 },
   horseGrey: { build: (M) => horse(M, { coat: '#bdb8ae', mane: '#8c877e' }), walk: 0.7 },

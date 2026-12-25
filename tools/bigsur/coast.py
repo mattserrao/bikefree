@@ -21,7 +21,7 @@ def apply(S, api):
     for m in range(1500, 24000, 20):      # crags: where the inland bank is steep
         gap = 230 if 13000 < m < 20400 else 290
         if m - last < gap or on_bridge(m, 30) or not ((1.5 if m > 15800 else 2.6) < rel(m, 'left', 13) < 13) or W.bend(m, 20) > 34 or 8840 < m < 9320 or any(a - 34 < m < b + 34 for a, b, sd, *_ in api['BENCHES'] if sd < 0): continue
-        c = 'abab'[(m // 20) % 4] if m < 13000 else 'abc'[(m // 20) % 3]; P.append(put(f'bs_crag_wornrock{c}', m, 'left', {'a': 12.4, 'b': 11.0, 'c': 15.0}[c], y=-.8, scale=round(R.uniform(.8, 1.05), 2), rot=R.randint(-8, 8), keep=True, clearM=8)); last = m
+        c = 'abab'[(m // 20) % 4] if m < 13000 else 'abc'[(m // 20) % 3]; P.append(put(f'bs_crag_wornrock{c}', m, 'left', {'a': 12.4, 'b': 11.0, 'c': 15.0}[c], y=round(-.8 - max(0, rel(m, 'left', 13) - rel(m, 'left', 9)) * .8, 1), scale=round(R.uniform(.8, 1.05), 2), rot=R.randint(-8, 8), keep=True, clearM=8)); last = m
         [P.append(put(rock('bd'[k]), m + e * (13 + 4 * k), 'left', 8.2 + k, rot=R.randrange(360), y=-.25, scale=round(R.uniform(.6, .9), 2), keep=True, clearM=1.5)) for k, e in enumerate((-1, 1))]
     # ---- the surf: skerries off the points, white water on them
     B = []; n = 0
@@ -32,7 +32,7 @@ def apply(S, api):
         B.append({'atM': m, 'right': r + 5, 'y': 0, 'highM': round(9 + 7 * sc + 2 * (k % 3)), 'wideM': round(9 + 6 * sc), 'everyS': round(9.2 + 1.3 * k, 1), 'phase': round((m * .0381) % 1, 2), 'puffs': 56, 'sizeM': 4.4})
     S['swellBursts'] = B[:44]
     # ---- the parapet of 1932 along the drop
-    walls = [(13800, 14080), (14900, 15110), (16960, 17170), (17480, 17800), (18000, 18130), (18420, 18760), (19060, 19300), (19480, 19720), (2120, 2180), (3600, 3700), (4290, 4380), (7780, 7830), (10500, 10620), (12880, 12980)]
+    walls = [(13800, 14080), (14900, 15110), (16960, 17170), (17480, 17800), (18000, 18130), (18420, 18760), (19060, 19300), (19480, 19720), (2120, 2180), (3600, 3700), (4290, 4380), (7780, 7830), (10440, 10516), (12880, 12980)]
     P += [put('bs_viewwall', a + 2 + 4 * k, 'right', 5.55, facing='along', rot=90, lean=True, roadYM=-.12, keep=True, overRoad=True, clearM=.5) for a, b in walls for k in range((b - a) // 4) if not on_bridge(a + 4 * k, 4)]
     api['walls'] = walls; walled = lambda m: any(a - 5 < m < b + 5 for a, b in walls)
     # ---- what flowers: ice plant hanging over the rims, poppies and lupine on the banks, callas in the wet hollow behind Garrapata beach
@@ -53,10 +53,10 @@ def apply(S, api):
     S['treeRows'] += [row(20, 200, 15, 'right', 19, k=.95), row(280, 420, 11, 'right', 17), row(540, 720, 10.5, 'left', 18), row(620, 700, 13, 'right', 20, k=1.1), row(880, 1130, 12, 'right', 21, k=1.05), row(900, 1100, 11, 'left', 19, k=.9), row(1420, 1560, 12, 'right', 18), row(1760, 1900, 11, 'left', 18), row(2520, 2660, 12.5, 'right', 17, k=1.05), row(3060, 3200, 13, 'right', 19, k=.9), row(3860, 3960, 12, 'right', 18), row(4540, 4680, 12.5, 'right', 16, k=1.1),
                       row(5560, 5760, 12, 'right', 13, k=1.1), row(5580, 5740, 20, 'right', 14, k=1.15), row(5600, 5720, 11, 'left', 15), row(5780, 5880, 14, 'left', 16), row(6320, 6420, 12, 'right', 18), row(7060, 7180, 13, 'right', 17), row(8280, 8480, 12, 'right', 17, k=1.05), row(8300, 8420, 12, 'left', 18), row(9020, 9200, 12, 'right', 19, k=.9), row(10180, 10320, 13, 'right', 17), row(11330, 11560, 12, 'right', 15, k=1.1), row(11380, 11520, 21, 'right', 16, k=1.1), row(11700, 11820, 12, 'left', 18), row(12700, 12800, 13, 'right', 19, k=.9), row(14140, 14260, 12, 'left', 19), row(20480, 20680, 12, 'left', 19), row(16360, 16450, 12, 'left', 20), row(16860, 16940, 12, 'left', 20, k=.9), row(19600, 19680, 12, 'left', 19), row(21900, 22040, 13, 'right', 18, k=1.05), row(22180, 22300, 12, 'left', 19), row(23020, 23140, 12.5, 'left', 18, k=1.05), row(21560, 21700, 13, 'right', 20), row(22640, 22760, 13, 'left', 19)]
     # ---- Point Sur
-    P.append(pinned('bs_light', LIGHT[0], LIGHT[1], 200, yAbs=LIGHT[2] + .1, scale=1.35, keep=True)); x, y = W.xy(*LIGHT[:2]); api['tower'] = W.ll(x + 7.2 * 1.35, y)      # (turned to the road, east: its lamp stands so far from the model's middle)
+    P.append(pinned('bs_light', LIGHT[0], LIGHT[1], 200, yAbs=LIGHT[2] + .1, scale=1.8, keep=True)); x, y = W.xy(*LIGHT[:2]); api['tower'] = W.ll(x + 7.2 * 1.8, y)      # (turned to the road, east: its lamp stands so far from the model's middle)
     # ---- afloat: trollers, otters in the coves' kelp, sea lions on their rock
     boat = lambda m, r, hd, k=1.25, **o: {'asset': 'bs_boat', 'kind': 'boat', 'atM': m, 'right': r, 'headDeg': hd, 'heaveM': .45, 'pitchDeg': 4, 'rollDeg': 6, 'everyS': 5.6, 'phase': (m * .013) % 1, 'scale': k, **o}
     raft = lambda m, r, k=2.4: {'asset': 'bs_otters', 'kind': 'boat', 'atM': m, 'right': r, 'headDeg': (m * 5) % 360, 'heaveM': .28, 'pitchDeg': 3, 'rollDeg': 3, 'everyS': 6.4, 'phase': (m * .017) % 1, 'scale': k}
     S['afloat'] = [boat(420, 420, 200), boat(2650, 390, 330), boat(5000, 340, 20), boat(8400, 420, 160), boat(9700, 460, 300), boat(12300, 360, 10), boat(15200, 330, 210), boat(18700, 460, 340), boat(20200, 420, 190)] + [raft(m, sea(m) + d) for m, d in ((3660, 14), (6800, 14), (6815, 22), (4330, 12), (7930, 9), (7960, 17), (7900, 20), (10600, 26), (12930, 14))]
-    P.append(put('bs_sealions_wornrock', 10545, 'right', sea(10545) + 27, yAbs=.2, rot=20, scale=2.3, keep=True, overRoad=True, clearM=0))
+    P.append(put('bs_sealions_wornrock', 10545, 'right', 118, yAbs=.2, rot=60, scale=2.6, keep=True, overRoad=True, clearM=0))
     S['placeReachM'].update({'bs_viewwall': 420, 'bs_iceplant': 260, 'bs_iceplantb': 260, 'bs_poppies': 210, 'bs_lupine': 210, 'bs_calla': 170, 'bs_light': 14000, **{rock(c): 620 for c in 'abcde'}, **{f'bs_crag_wornrock{c}': 1500 for c in 'abc'}, **{f'bs_skerry_wornrock{c}': 2600 for c in 'ab'}, 'bs_sealions_wornrock': 900})
