@@ -305,7 +305,9 @@ def madrid():
     S['finishView'] = {**FINISH_VIEW, 'coastM': 40, 'bearingDeg': 8, 'side': 'left', 'pushM': 8, 'liftM': 7, 'pitchDeg': 3, 'arcM': 8, 'arcUpM': 4}
     S.pop('roadStub')
     S['preview'] = {'positionM': 2000, 'camera': 'chase'}
-    return S
+    # [madrid treatment, 24 Dec 2026] each part of the ride has a file of its own (tools/madrid/<part>.py: apply(S, api)), the light last
+    import madrid as MD
+    return MD.dress(S, dict(END=END, FIN=FIN, ROOT=I.ROOT, put=put, pinned=pinned, R=random.Random(740)))
 
 
 SCENES = {'jaizkibel': jaizkibel, 'sacalobra': sacalobra, 'angliru': angliru, 'madrid': madrid}
