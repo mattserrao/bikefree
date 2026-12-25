@@ -14,9 +14,9 @@ def apply(S, api):
                       'roofs': [{'fromM': 11352, 'toM': 11408, 'highM': 8.5, 'outM': .6}, {'fromM': 18622, 'toM': 18722, 'highM': 12, 'outM': 1.9}]}
     # the stone changes with the height: dry and ochre over the fruit gardens, thick with fern in the gorge, black and bare at the great wall, soft with moss in the cloud, golden above it
     S['ledgeRock']['chapters'] = [[0, {'tint': '#d8b48a', 'grow': -.16, 'plants': .55, 'vines': .12}], [6150, {'tint': '#d6d4c8', 'grow': -.02, 'plants': .9}], [9450, {'tint': '#b9c4ae', 'grow': .15, 'plants': 1.45, 'vines': .36}], [13900, {'tint': '#a9b2b0', 'grow': .04, 'plants': 1.1, 'vines': .30}],
-                                  [17500, {'tint': '#8d9496', 'grow': -.13, 'plants': .6, 'vines': .30}], [19350, {'tint': '#b4bda6', 'grow': .24, 'plants': 1.5, 'vines': .42, 'red': .10}], [23500, {'tint': '#e0c49a', 'grow': -.08, 'plants': .8, 'vines': .10, 'red': .55}]]
+                                  [17500, {'tint': '#8d9496', 'grow': -.13, 'plants': .6, 'vines': .30}], [19350, {'tint': '#b4bda6', 'grow': .24, 'plants': 1.25, 'vines': .42, 'red': .10}], [23500, {'tint': '#e0c49a', 'grow': -.08, 'plants': .8, 'vines': .10, 'red': .55}]]
     S['ledgeRock']['roofs'] += [{'fromM': 7925, 'toM': 7985, 'highM': 9, 'outM': .3}, {'fromM': 16800, 'toM': 16846, 'highM': 9.5, 'outM': 3.1}, {'fromM': 21848, 'toM': 21900, 'highM': 9, 'outM': .8}]
     S['raceDay'].update(kmToGo=[], flammeRouge=False); S['noGantryM'] = [13860, 14000, 14220]; S['noStartGantryM'] = [13860, 14000]      # (their feet stood in the drop)
     S['qcAccept'].append({'check': 'road-floating', 'fromM': 2000, 'toM': END, 'why': 'one lane: the road that is drawn ends 2.2 m from its middle (scene road.narrow), on the ledge; the check looks for ground under a road of seven metres'})
     S['ledgeRock']['level'] = [[a - 14, b + 14] for a, b in S['ledge'][0]['soft']]
-    S['ledgeRock']['lip'] = 2.6
+    S['ledgeRock']['lip'] = 1.9

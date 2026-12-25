@@ -7,6 +7,8 @@
 // Which side rises and which falls is read off the land. Pieces of 120 m are made as the rider comes near and let go behind him; one draw for the rock and one for its plants in each.
 import * as THREE from '../../../../vendor/three.js';
 import { chance, wave } from '../landscape/bedrock.js';
+import { anchor } from '../core/shader-patch.js';
+import { HASH_GLSL } from '../materials/glsl-noise.js';
 
 const PIECE = 120, ss = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); }, mix = (a, b, t) => a + (b - a) * t;
 /** smooth noise −1…1 over a face        pure */
@@ -25,7 +27,7 @@ class Leaves {
 const add = (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k], unit = (a) => { const l = Math.hypot(...a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; }, cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 /** a fern rooted at p on a face that looks along o (level): fronds that rise out of the wall and bow down */
 function fern(L, p, o, size, r, cols, fine) {
-  const t = [-o[2], 0, o[0]], n = fine ? 10 : 6, steps = fine ? 12 : 3; for (let k = 0; k < n; k++) {
+  const t = [-o[2], 0, o[0]], n = fine ? 9 : 5, steps = fine ? 9 : 3; for (let k = 0; k < n; k++) {
     const a = (k + .5) / n * Math.PI * 1.25 - Math.PI * .125 + (r() - .5) * .3, len = size * (.7 + .5 * r()), d = unit([t[0] * Math.cos(a) + o[0] * (.55 + .5 * Math.sin(a)), .35 + .75 * Math.sin(a) * r(), t[2] * Math.cos(a) + o[2] * (.55 + .5 * Math.sin(a))]), s = unit(cross(d, [0, 1, 0])), c = cols[0].clone().lerp(cols[1], r()), up = unit(add([o[0] * .35, 1, o[2] * .35], d, .2));
     const at = (u) => add(add(p, d, len * u), [0, -1, 0], len * .85 * u * u), wide = (u) => len * (fine ? .21 : .24) * Math.sin(Math.min(1, u * .82 + .2) * Math.PI) ** .8; let q = at(0);
     for (let i = 1; i <= steps; i++) { const u = i / steps, m = at(u), w = wide((i - .5) / steps); for (const e of [-1, 1]) { const tip = add(add(q, s, e * w), [d[0] * len * .10, -w * .32, d[2] * len * .10]); L.tri(q, fine ? add(q, [m[0] - q[0], m[1] - q[1], m[2] - q[2]], .80) : m, tip, up, c, .55 + .35 * u, 1.05); } q = m; }
@@ -63,10 +65,16 @@ function tuft(L, p, o, size, r, cols, fine) {
   }
 }
 
+/** for a renderer without a stone skin of its own (the phones' plain world): beds, dark water stains and cushions of moss, painted from the place itself */
+const plainStone = (m) => { m.customProgramCacheKey = () => 'ledge-plain-stone'; m.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace(anchor('#include <common>'), '#include <common>\nvarying vec3 vLw;').replace(anchor('#include <begin_vertex>'), '#include <begin_vertex>\nvLw = (modelMatrix * vec4(position, 1.)).xyz;');
+  s.fragmentShader = s.fragmentShader.replace(anchor('#include <common>'), `#include <common>\nvarying vec3 vLw;\n${HASH_GLSL}`).replace(anchor('#include <color_fragment>'), `#include <color_fragment>
+    { vec3 fn = abs(cross(dFdx(vLw), dFdy(vLw))); float al = mix(vLw.x, vLw.z, smoothstep(.42, .58, fn.x / max(fn.x + fn.z, 1e-9))), y = vLw.y, w = vn2(vec2(al / 6., y / 5.)) * 1.4, bed = vn2(vec2(al / 7., y * 1.1 + w * 2.)), run = vn2(vec2(al * .9, y / 14.)), cr = vn2(vec2(al * 2.6, y * 3.1)), ms = vn2(vec2(al / 2.1, y / 1.7)) * .6 + vn2(vec2(al * 1.7, y * 1.9)) * .4; float k = smoothstep(.46, .60, ms + (vn2(vec2(al / 13., y / 9.)) - .5) * .5);
+      float l = dot(diffuseColor.rgb, vec3(.3, .59, .11)); vec3 st = mix(diffuseColor.rgb, vec3(l), .45) * (.42 + .75 * bed) * (.70 + .5 * cr) * mix(1., .5, smoothstep(.55, .75, run)); diffuseColor.rgb = mix(st, vec3(.036, .066, .017) * (.55 + 1.3 * cr) * (.7 + l * 2.), k * .85); }`); }; };
+
 export class LedgeRock {
   constructor(parent, cfg, { frameAt, heightAt, end, low = false, gain = 1 }) {
     this.cfg = { footM: 4.3, edgeM: 3.9, maxM: 13, deepM: 26, plants: 1, seed: 0, color: '#3b3f38', color2: '#5a5d50', green: ['#2c4a18', '#6f8f34'], ...cfg }; Object.assign(this, { frameAt, heightAt, end, low }); this.group = new THREE.Group(); this.group.name = 'Ledge rock'; parent.add(this.group);
-    this.rock = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .8, metalness: 0 }); this.leaf = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .62, metalness: 0, side: THREE.DoubleSide, forceSinglePass: true }); this.rock.color.setScalar(gain); this.leaf.color.setScalar(gain);
+    this.rock = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .8, metalness: 0 }); this.leaf = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .62, metalness: 0, side: THREE.DoubleSide, forceSinglePass: true }); this.rock.color.setScalar(gain); this.leaf.color.setScalar(gain); if (gain > 1) { this.leaf.color.multiplyScalar(.6); plainStone(this.rock); }
     this.step = low ? 4 : 2; this.pieces = new Map(); this.count = Math.ceil(end / PIECE); this.mid = Array.from({ length: this.count }, (_, k) => { const f = frameAt(Math.min(end, (k + .5) * PIECE)); return [f.x, f.z]; }); this.C = [new THREE.Color(this.cfg.color), new THREE.Color(this.cfg.color2)]; this.G = this.cfg.green.map((c) => new THREE.Color(c));
   }
   _on(s) { const q = this.cfg; let k = 0; for (const [a, b] of q.spans) k = Math.max(k, Math.min(ss(a, a + 16, s), ss(b, b - 16, s))); for (const [a, b] of q.gaps || []) k = Math.min(k, 1 - held(s, a, b, 16)); return k; }      // (0–1: it dies away toward a gap)
