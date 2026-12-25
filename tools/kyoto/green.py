@@ -15,6 +15,7 @@ def apply(S, api):
     G += [Z(PALACE[0] + 30, PALACE[1] - 20, 1, 25.5, 24, scale=1.2), Z(KINB + 30, KIN1 + 40, -1, 9.4, 19, scale=1.1)] + [Z(CHERRY[0] + 18, CHERRY[1] - 6, sd, 7.8, 10.5, scale=.95) for sd in (-1, 1)] + [Z(POND[0] - 40, POND[1] + 30, 1, 9.2, 19, scale=1.15)]
     G += [Z(QUAY[0] - 150, QUAY[0] - 74, sd, 10.5, 15) for sd in ()] + [Z(FARB[0] + 215, FARB[1] - 10, -1, 9.0, 15, scale=1.15), Z(LAST[0] + 6, FIN - 6, 1, 15.5, 11.5, scale=1.3), Z(LAST[0] + 10, FIN + 20, 1, 27, 13, scale=1.35, jitterM=3)]
     G += [Z(PATH[1] + 14, PATH[1] + 72, sd, 10.5, 11, scale=1.15) for sd in (-1, 1)] + [Z(10506, 10578, -1, 24, 12, scale=1.25), Z(10336, 10358, 1, 24, 11)]
+    G += [Z(15146, 15214, -1, 10.5, 11, scale=1.2), Z(15150, 15210, -1, 21, 12, scale=1.25)]
     G += [Z(FARB[1] - 24, LAST[0] + 4, 1, 9.0, 10.5, scale=1.2), Z(FARB[1] - 20, LAST[0], 1, 19, 12, scale=1.3, jitterM=3), Z(FARB[1] + 22, LAST[0] - 8, -1, 9.5, 13)]
     S['sakura'] = {'uplight': .62, 'rows': [q for q in G if q['toM'] - q['fromM'] > 4], 'carpet': [{'fromM': m(a), 'toM': min(E, m(b))} for a, b in ((HEIAN[0] + 10, HEIAN[1] - 20), (land.PATH0, PATH[1] + 20), (CHERRY[0], CHERRY[1]), (POND[0] - 30, POND[1] + 20), (LAST[0], END))], 'rafts': [{'fromM': m(land.PATH0 + 6), 'toM': m(PATH[1] - 20), 'side': 'left', 'lat': [7.2, 15.8], 'y': plan.W_PATH + .16}, {'fromM': m(SHIRA[0]), 'toM': m(SHIRA[1] - 34), 'side': 'left', 'lat': [7.2, 15.8], 'y': plan.W_SHIRA + .16}]}
     # the shrine's wood round the gates: cedar, cherry behind; the hall's old pines; the palace garden over its wall

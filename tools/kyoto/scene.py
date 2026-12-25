@@ -9,7 +9,7 @@ def dress(S, H):
     END = round(way.END, 1); FIN = round(END - 74, 1); m = way.m; ll = lambda p: [round(float(v), 6) for v in plan.ll(*p)]
     for k in ('osm', 'cables', 'buildings', 'mountainRoad', 'scrub', 'farCity', 'buildingKit', 'andenes', 'oldTown'): S.pop(k, None)
     S['biome'] = 'forest'; S['terrainBuild'] = {}; S['kits'] = []; S['places'] = {'buildingsM': 400, 'liftsM': 0, 'powerM': 0, 'landcoverCellM': 20, 'streets': True, 'trimM': 5}
-    S['shoreCellM'] = 5; S['shoreRocks'] = {'share': 0}; S['lipSlope'] = 0; S['groundMesh'] = {'fineCells': 32, 'easeM': [3.0, 4.6]}; S['roadAlign'] = {'turns': {'minRadiusM': 11, 'maxShiftM': 3, 'marginM': 25}}; S['noHerds'] = True; S['reflectorPosts'] = False
+    S['shoreCellM'] = 5; S['switchbacks'] = True; S['shoreRocks'] = {'share': 0}; S['lipSlope'] = 0; S['groundMesh'] = {'fineCells': 32, 'easeM': [3.0, 4.6]}; S['roadAlign'] = {'turns': {'minRadiusM': 11, 'maxShiftM': 3, 'marginM': 25}}; S['noHerds'] = True; S['reflectorPosts'] = False
     S['verge'] = {'markers': {'units': 'km', 'climbs': []}, 'poles': [], 'posts': [], 'debris': [], 'reachM': 1300, 'rails': False}
     S['bridges'] = [{'fromM': m(b['m'] - b['half']), 'toM': m(b['m'] + b['half']), 'name': b['name'], 'style': 'placed', 'halfM': 5} for b in BR]
     S['farLand'] = {'file': 'routes/scenes/kyoto-far.json', 'nearM': 5200, 'holeM': 3600, 'visibilityM': 60000}

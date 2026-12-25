@@ -3579,7 +3579,7 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 | `ky_h9` | kyoto/town.json | — | kyoto |
 | `ky_kura` | kyoto/town.json | — | kyoto |
 | `ky_kura2` | kyoto/town.json | — | kyoto |
-| `wy_br15302` | kyoto/ways.json | — | kyoto |
+| `wy_br15296` | kyoto/ways.json | — | kyoto |
 | `wy_br3716` | kyoto/ways.json | — | kyoto |
 | `wy_br5830` | kyoto/ways.json | — | kyoto |
 | `wy_br6928` | kyoto/ways.json | — | kyoto |

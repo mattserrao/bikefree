@@ -1954,39 +1954,47 @@
 ],
 "kyoto": [
 {
-"atM": 60,
-"why": "start"
+"atM": 300,
+"why": "the gates"
 },
 {
-"atM": 2760,
-"why": "between"
-},
-{
-"atM": 5470,
+"atM": 2720,
 "why": "a sight"
 },
 {
-"atM": 7480,
-"why": "between"
+"atM": 4100,
+"why": "a sight"
 },
 {
-"atM": 9500,
-"why": "longest without anything new"
+"atM": 5200,
+"why": "the canal"
 },
 {
-"atM": 12760,
-"why": "between"
+"atM": 6250,
+"why": "the night market"
 },
 {
-"atM": 16010,
-"why": "between"
+"atM": 8000,
+"why": "the silk street"
 },
 {
-"atM": 19260,
-"why": "between"
+"atM": 9900,
+"why": "a sight"
 },
 {
-"atM": 22520,
+"atM": 12250,
+"why": "the moon pond"
+},
+{
+"atM": 13900,
+"why": "the bamboo"
+},
+{
+"atM": 15280,
+"why": "a sight"
+},
+{
+"atM": 15980,
 "why": "finish"
 }
 ],

@@ -68,7 +68,7 @@ _H = [(0, 40), (90, 40.3), (320, 48), (520, 56), (610, 57), (830, 50), (1080, 44
 _f = PchipInterpolator(*zip(*sorted(_H))); _hs = np.arange(-100, END + 101, 2.0); _hv = _f(np.clip(_hs, 0, END)); _w = np.hanning(33)[1:-1]; _hv = np.convolve(np.pad(_hv, 15, mode='edge'), _w / _w.sum(), 'valid')
 def height(m): return float(np.interp(m, _hs, _hv))
 # ---- the bridges
-BR = [dict(name='Kamo-Ōhashi', kind='stone', m=round(KAMO - 2, 1), half=54), dict(name='Togetsukyō', kind='timber', m=round(TOGE - 2, 1), half=85)]
+BR = [dict(name='Kamo-Ōhashi', kind='stone', m=round(KAMO - 2, 1), half=54), dict(name='Togetsukyō', kind='timber', m=round(TOGE - 4, 1), half=88)]
 
 
 def write():

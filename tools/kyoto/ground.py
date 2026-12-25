@@ -41,7 +41,7 @@ def field():
     # under a street's pavements and its houses' feet the ground lies a little lower than the road
     st = np.zeros_like(H, bool)
     for a, b in BANKED: st |= (metre >= a) & (metre <= b)
-    drop = np.where(st, .62 * np.clip((16 - d) / 5, 0, 1), .52 * np.clip((11 - d) / 4.5, 0, 1)); H = H - drop
+    drop = np.where(st, .62 * np.clip((16 - d) / 5, 0, 1), (.52 + .3 * ((metre > plan.BAMBOO[0]) & (metre < plan.BAMBOO[1]) | (metre > plan.FARB[1] - 60) & (metre < plan.LAST[0]))) * np.clip((11 - d) / 4.5, 0, 1)); drop = np.where((metre > plan.FARB[1] - 70) & (metre < plan.LAST[0]), 1.2 * np.clip((13 - d) / 4, 0, 1), drop); H = H - drop
     # the waters: beds well below, banks that fall inside the walls
     ids = np.zeros((ny, nx), np.uint8)
     for n, (name, geom, lv) in enumerate(land.WATERS, 1):
@@ -49,9 +49,9 @@ def field():
         H = np.where(ins, np.minimum(H, lv - .5 - np.minimum(far * .22, 2.2)), H); bank = lv + .30 + (out - 0) * (.55 if not canal else 3); near_ = (out > 0) & (out < 60)
         H = np.where(near_ & ~canal & (out < 22), np.minimum(H, np.maximum(bank, lv + .3)), H); H = np.where(near_, np.maximum(H, lv + .28), H); ids[(ndimage.binary_dilation(ins, iterations=2 if not canal else 1)) & (ids == 0)] = n
     br = np.zeros_like(st)
-    for b in plan.BR: br |= (metre >= b['m'] - b['half'] - 2) & (metre <= b['m'] + b['half'] + 2)
-    ids[(d < 5.6) & ~br] = 0      # (the road's own strip is land, off the bridges)
-    H = np.where((d < 6.5) & (wet < .3), np.maximum(H, R_ - .7), H)
+    for b in plan.BR: br |= (metre >= b['m'] - b['half'] + (26 if b['half'] > 60 else 8)) & (metre <= b['m'] + b['half'] - 8)
+    ids[(d < np.where((metre > plan.TOGE - 120) & (metre < plan.TOGE), 15, 11.4)) & ~br] = 0      # (the road's own strip is land, off the bridges)
+    H = np.where((d < 6.5) & (wet < .3), np.maximum(H, R_ - 1.2), H)
     return H, ids, X, Y, x0, y1, nx, ny
 
 
