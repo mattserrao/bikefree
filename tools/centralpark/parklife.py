@@ -19,6 +19,9 @@ def apply(S, api):
     put('cq_band', 1716, 14.5, -14, clearM=9, y=.02, scale=1.3); V += lanes(*W.at(1716, 14.5), (1640, 1660, 1680, 1700), 9, start=11, step=6)
     for a, m, lat, t in (('cq_carta', 1262, 13.4, -22), ('cq_cartb', 3240, -13.6, 20), ('cq_cartb', 6466, 13.6, -20), ('cq_carta', 7236, 13.6, -20), ('cq_cartb', 8690, -13.8, 20)): put(a, m, lat, t, clearM=6, y=.0, scale=1.25)
     for m, lat, t in ((5372, 15, 150), (6618, 14.5, 160), (7850, -13.5, 170), (9330, -14, 170)): put('cq_easel', m, lat, t, clearM=4, scale=1.25)
+    # on a slope, level ground under what stands there
+    from polish.banks import Banks
+    B = Banks('centralpark'); S['sites'] += [pad('view', *W.at(m, lat), w, w, angle=round((W.head(m) + 90) % 180, 1), levelM=round(W.ele(m) + B.off(m, lat), 2)) for m, lat, w in ((1716, 14.5, 9), (2212, 17, 6), (4146, -21, 6), (4168, -15, 6), (4400, 15.5, 6), (4415, 21, 6), (5372, 15, 4), (6466, 13.6, 6), (6618, 14.5, 4), (9330, -14, 4))]
     # rowers on the Lake
     S['afloat'] = [{'asset': 'cq_sail' + ('', 'b', 'c')[i % 3], 'kind': 'boat', 'lat': q[0], 'lon': q[1], 'y': y, 'headDeg': h, 'scale': 1.0, 'phase': round(i * .37 % 1, 2), 'heaveM': .02, 'pitchDeg': 1, 'rollDeg': 5, 'everyS': 3.8, 'goM': 3.2} for i, (q, h, y) in enumerate(S.pop('_boats'))] + [{'asset': 'cq_rowboat' + 'abc'[i % 3], 'kind': 'boat', 'lat': W.at(m, lat)[0], 'lon': W.at(m, lat)[1], 'y': sights.LAKE + .06, 'headDeg': h, 'scale': 1.5, 'phase': round(i * .29 % 1, 2), 'heaveM': .03, 'pitchDeg': .8, 'rollDeg': 1.6, 'everyS': 4.6, 'goM': 15}
                    for i, (m, lat, h) in enumerate(((9128, -46, 200), (9170, -38, 150), (9185, -74, 60), (9215, -40, 215), (9240, -96, 120), (9150, -118, 20), (9330, -62, 250)))]

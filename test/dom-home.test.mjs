@@ -68,7 +68,7 @@ test('[france] Routes: the painted map on top, a row of cards a region; a card o
   assert.deepEqual(names('norway'), ['Atlantic Road', 'Trollstigen', 'Dalsnibba', 'Lofoten']);
   assert.deepEqual(names('greece'), ['Santorini', 'Meteora', 'Mount Olympus', 'Athens']);
   assert.deepEqual(names('japan'), ['Shimanami Kaidō', 'Kyoto', 'Mount Fuji', 'Tokyo']);
-  assert.deepEqual(names('italy'), ['Cipressa e Poggio', 'Siena', 'Ghisallo', 'Tre Cime', 'Stelvio', 'Amalfi Coast']);
+  assert.deepEqual(names('italy'), ['Cipressa e Poggio', 'Siena', 'Ghisallo', 'Venice and Burano', 'Tre Cime', 'Stelvio', 'Amalfi Coast']);
   assert.ok(['Osnabrück', 'Velodrome', 'Endless'].every((n) => names('other').includes(n)), names('other').join());
   assert.ok(names('brumes').length > 10 && names('us').includes('Central Park'));
   $('routeCarousels').querySelector('[data-id="builtin-park-siena"]').click();
