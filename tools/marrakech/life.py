@@ -56,6 +56,13 @@ def apply(S, api):
     # ---- Bab Ahmar and the royal gates: flags, fires, nothing for sale
     for g in (HMA, *ROY): [put('mk_torch', g + d, sd * (kerb(g, sd) + 1.4), .5) for sd in (-1, 1) for d in (-6, 6)]; [put('mk_flag', g + d, sd * 9.6, .4) for sd in (-1, 1) for d in (-9, 9)]
     put.line([('mk_mint', 1.6), ('mk_bench', 1.2), ('mk_olives', 2.0), ('mk_potstack', 1.2), ('mk_bench', 1.2)], 8528, 8614, 11.6, 7.0, R); put.line([('mk_basketsell', 2.2), ('mk_bench', 1.2), ('mk_lampsell', 2.6), ('mk_bench', 1.2)], 8528, 8614, -11.6, 7.4, R)
+    # ---- the blank end walls that the rider comes up to: carpets out to air, or a vine
+    from .city import GARDEN, RAMP, ROWS
+    starts = [(a, 1 if c == 'r' else -1, l) for a, b, sd, l, h, _ in ROWS for c in sd if h not in (GARDEN, RAMP, ['mkblue'], ['mkvilla'], ['mkclos']) and l < 20 and not any(b2 > a - 30 and a2 < a - 1 and c in s2 and abs(l2 - l) < 1.5 for a2, b2, s2, l2, *_ in ROWS)]
+    for i, (a, sd, l) in enumerate(starts):
+        f = np.array(M.at(a)) - np.array(M.at(a - 2)); yaw = math.degrees(math.atan2(f[0], f[1])); y = float(M.y(a))
+        for asset, off, up in ((('mk_wallrugs', 4.0, -.6),) if i % 3 != 2 else (('mk_vine', 3.0, 1.0), ('mk_vine', 6.0, 1.6))): put.at(asset, M.off(a - .28, sd * (l + off)), yaw, 0, y + up)
+    print('end walls dressed:', len(starts), [q[:2] for q in starts])
     # ---- each wall its own company: calèches and orange sellers in the west, olive men and donkeys in the north, kites in the south
     put.line([('mk_oranges', 2.0), ('mk_caleche', 2.6), ('mk_flowers', 2.2), ('mk_bench', 1.2)], 930, 1525, 8.2, 36, R); put.line([('mk_olives', 2.0), ('mk_bench', 1.2), ('mk_cart', 2.6), ('mk_water', 1.0)], 4190, 4945, 8.0, 42, R)
     S['kites'] = [{'atM': m, 'side': 'left', 'lat': l, 'upM': h, 'awayM': 16, 'toDeg': 40 + 9 * i, 'sizeM': 3.6} for i, (m, l, h) in enumerate(((5930, 20, 15), (5975, 30, 20), (6020, 16, 13), (6080, 28, 22), (6130, 18, 15), (6190, 30, 21), (6250, 18, 14), (6320, 28, 19)))]
