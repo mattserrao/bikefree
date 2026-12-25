@@ -3,7 +3,7 @@ way.py: the road as the ride counts it (road.json: tools/road_rows.mjs stelvio).
 After a change of the raw land: tools/build_terrain_grid.py stelvio → ground.py → tools/iconic_scenes.py stelvio."""
 import importlib
 
-PARTS = ('wall', 'snow')
+PARTS = ('sights', 'wall', 'snow')
 
 
 def dress(S, api):

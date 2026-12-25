@@ -5,44 +5,27 @@ the streams' beds; the falling side of the upper bends cut back to a terrace wal
 import base64, json, math, os, sys
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from stelvio import way, water
+from stelvio import ortler, way, water
 from citylib.grid_edit import Grid
 from scipy.spatial import cKDTree
 ROOT = way.ROOT; NOTE = 'tools/stelvio/ground.py'; K, KX = way.K, way.KX; GRID, FAR = (os.path.join(ROOT, 'routes/scenes', n) for n in ('stelvio-terrain.grid.bin.gz', 'stelvio-far.json'))
 S = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((np.asarray(x, float) - a) / (b - a), 0, 1))
-PEAK = (46.5098, 10.4993, 3990)      # really 46.5089 N 10.5430 E, 3,905 m
+PEAK = ortler.PEAK
 OLD = (46.5086, 10.5447); PX, PY = (PEAK[1] - way.LO0) * KX, (PEAK[0] - way.LA0) * K
 UPHILL = np.array([way.beside(m, 14) - way.beside(m, -14) for m in np.arange(len(way.A)) * way.STEP])      # (> 0: the hill is on the right)
 # level ground: from, to, metres right of the road from, to, over the road, how wide its slope
 PADS = []
 
 
-def noise(x, y, w, seed):
-    r = np.random.default_rng(seed); o = 0
-    for k in range(5): a = r.uniform(0, 6.28); o = o + np.sin((x * math.cos(a) + y * math.sin(a)) * 6.283 / (w / (1 + .7 * k)) + r.uniform(0, 6.28)) / (1 + .6 * k)
-    return o / 2.4
-
-
-# the ribs of dark rock that come down from the ice cap: compass way, how high they stand over the ice between them, how wide
-RIBS = [(348, 230, 300), (22, 250, 280), (52, 180, 260), (84, 200, 300), (118, 190, 300), (155, 190, 300), (196, 170, 300), (232, 190, 300), (268, 200, 280), (296, 220, 270), (322, 170, 220)]
-
-
-def ortler(x, y):
-    """the mountain's height at x east, y north of its summit: a white cap that hangs over steep faces, ribs of rock, ice between them        pure"""
-    wx, wy = x + 90 * noise(x, y, 1500, 5), y + 90 * noise(x, y, 1500, 6); r, a = np.hypot(wx, wy), np.arctan2(wx, wy); top = PEAK[2]
-    H = top - .26 * np.minimum(r, 330) - 1.30 * np.clip(r - 330, 0, 620) - .80 * np.clip(r - 950, 0, 900) - 1.0 * np.clip(r - 1850, 0, 1e9)
-    for deg, hi, wide in RIBS:
-        d = (a - math.radians(deg) + math.pi) % (2 * math.pi) - math.pi; off = np.abs(d) * r + 1e3 * (np.abs(d) > 1.2); H = H + hi * np.maximum(0, 1 - off / wide) * S(240, 620, r) * (1 - .55 * S(1300, 2300, r)) * (.82 + .36 * np.abs(noise(wx, wy, 520, int(deg))))
-    # a second, lower head to the east and a shoulder toward the pass, so its outline is no cone
-    for ex, ey, h, s in ((560, 120, top - 205, 1.05), (-620, -80, top - 330, 1.05), (980, 430, top - 640, 1.15)): H = np.maximum(H, h - s * np.maximum(0, np.hypot(wx - ex, wy - ey) - 60))
-    st = S(420, 700, r) * S(2300, 1700, r); z = H / 92.; f = z - np.floor(z); H = H + ((np.floor(z) + S(.30, .92, f)) * 92 - H) * .55 * st      # (beds of limestone: a face, a shelf, a face)
-    return H + 26 * noise(x, y, 260, 9) * S(350, 800, r)
-
-
 def mountain(h, lat, lon):
     x, y = (lon - way.LO0) * KX, (lat - way.LA0) * K; ox, oy = (OLD[1] - way.LO0) * KX, (OLD[0] - way.LA0) * K
     low = np.maximum(h - 2900, 0); h = h - low * .62 * S(3600, 1700, np.hypot(x - ox, y - oy))      # (the survey's Ortler: a shoulder of the new one)
-    H = ortler(x - PX, y - PY); k = 50.; m = H - h; up = np.where(m > k, m, np.where(m > -k, (m + k) ** 2 / (4 * k), 0)); return h + up
+    px, py = x - PX, y - PY; H = np.where((px > -2480) & (px < 2080) & (py > -880) & (py < 2880), SOFT(px, py), -1e9); return np.maximum(h, H)
+
+
+from scipy import ndimage
+def SOFT(px, py):      # the land under the mountain (ortler.py draws it): 45 m lower than its skin, smooth
+    X, Y, H, *_ = ortler.heights(); q = ndimage.gaussian_filter(H, 4) - 45 - 60 * S(.8, 1.6, ndimage.gaussian_filter(np.hypot(*np.gradient(H, ortler.CELL)), 3)); return ndimage.map_coordinates(q, [(py - ortler.BOX[2]) / ortler.CELL, (px - ortler.BOX[0]) / ortler.CELL], order=1, cval=-1e9)
 
 
 def view(h, lat, lon):
