@@ -47,7 +47,7 @@ LIGHT = {
 # a sight that stands at a height of its own (place.yAbs, or a model with its own mountain in it): the land under it keeps the shape the model was made on, this many
 # metres round it. The relief had grown over them: Machu Picchu 49 m under the hill, Trollstigen's peaks and Cerro Castillo's turrets inside their mountains. [sights, 23 Dec 2026]
 HOLD = {
-    'machupicchu': {'an_ciudadela': 330}, 'vallesagrado': {'an_fortaleza': 260, 'an_colcas': 90},
+    'vallesagrado': {'an_fortaleza': 260, 'an_colcas': 90},
     'olympus': {'gr_koryfes': 1350}, 'chapmans': {'za_apostelpeaka': 520, 'za_apostelpeakb': 520, 'za_peakrock': 800},
     'meteora': {'gr_megalo': 170, 'gr_varlaam': 150, 'gr_triada': 130, 'gr_stefanos': 200},
 }
@@ -72,7 +72,7 @@ FINISH = {
     'atlantic': F('fjord', 'afternoon', 246, snow=.5), 'dalsnibba': F('fjord', 'morning', 118, high=900, snow=.85), 'lofoten': F('fjord', 'day', no=('light',), scrub={'kinds': {'juniper': 3, 'heather': 1}, 'perHa': 45, 'stones': 1.1, 'tufts': 0, 'edge': {}}), 'trollstigen': F('fjord', 'late', 300, relief={'hold': [{'lat': 62.4618, 'lon': 7.65, 'radiusM': 420}, {'lat': 62.4726, 'lon': 7.6396, 'radiusM': 480}, {'lat': 62.4858, 'lon': 7.7176, 'radiusM': 520}, {'lat': 62.481, 'lon': 7.7306, 'radiusM': 520}, {'lat': 62.4726, 'lon': 7.6994, 'radiusM': 520}, {'lat': 62.4618, 'lon': 7.7514, 'radiusM': 520}, {'lat': 62.4498, 'lon': 7.7072, 'radiusM': 520}]}, snow=.8),
     'aoraki': F('tussockland', 'day', 30, snow=1.2, snowLineM=1500), 'crownrange': F('tussockland', 'afternoon', 318, snow=.8), 'milford': F('rainforest', 'day', 335, snow=.75), 'queenstown': F('tussockland', 'afternoon', 330, snow=.85),
     # the Andes and Colombia (the old streets keep their own light)
-    'deathroad': F('cloudforest', 'afternoon', no=('light',)), 'machupicchu': F('cloudforest', 'morning', 72), 'uyuni': F('lava', 'day', no=('light', 'scrub', 'relief')), 'vallesagrado': F('drycanyon', 'late', no=('light',), snow=.6),
+    'deathroad': F('cloudforest', 'afternoon', no=('light',)), 'machupicchu': F('cloudforest', 'morning', no=('light',), relief={'hold': [{'lat': -13.16365, 'lon': -72.545, 'radiusM': 330}]}), 'uyuni': F('lava', 'day', no=('light', 'scrub', 'relief')), 'vallesagrado': F('drycanyon', 'late', no=('light',), snow=.6),
     'chicamocha': F('drycanyon', 'late', no=('light',)), 'cocora': F('cloudforest', 'morning', no=('light',)), 'letras': F('paramo', 'morning', no=('light',), snow=.95), 'km18': F('cloudforest', 'morning', no=('light',)), 'picodeaguila': F('cloudforest', 'morning', no=('light',)),
     # Italy (the old streets keep their light), Greece, Australia
     'cipressapoggio': F('maquis', 'late', no=('light',)), 'ghisallo': F('eastwoods', 'late', no=('light',)), 'siena': F('hills', 'morning', no=('light',), scrub={'perHa': 50}),
@@ -131,7 +131,7 @@ SIGHTS = {
     'wuling': [g('Hehuanshan', 24.14, 121.27, 3422, w=3000)],
     'shimanami': [g('Kurushima-Kaikyō Bridge', 34.12, 132.99, h=180, w=4000, minDeg=4)],
     'snaefell': [g('Snaefell', 54.263, -4.462, 621, w=2500)],
-    'machupicchu': [g('Huayna Picchu', -13.1572, -72.5458, 2720, w=400), g('Putucusi', -13.153, -72.53, 2560, w=600)],
+    'machupicchu': [g('Huayna Picchu', -13.156086, -72.545535, 2806, w=260), g('The citadel', -13.16185, -72.5451, 2452, w=220), g('Putucusi', -13.153, -72.53, 2560, w=600)],
     'vallesagrado': [g('Ollantaytambo', -13.258, -72.265, h=60, w=300, minDeg=3)],
     'meteora': [g('Varlaam', 39.7275, 21.6297, h=300, w=300), g('The Great Meteoron', 39.7230, 21.6260, h=320, w=300)],
     'siena': [g('Torre del Mangia', 43.318, 11.3317, h=102, w=12, minDeg=3)],

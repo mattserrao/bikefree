@@ -15,9 +15,9 @@
   "finish": [
    {
     "id": "finish",
-    "name": "Meta, Puerta de Machu Picchu",
-    "lat": -13.166028,
-    "lon": -72.542581,
+    "name": "Meta, Machu Picchu",
+    "lat": -13.164111,
+    "lon": -72.544684,
     "r": 40
    }
   ]
@@ -62,8 +62,8 @@
   },
   {
    "id": "machupicchu-stage",
-   "name": "Subida Hiram Bingham finisher",
-   "description": "Ride the Subida Hiram Bingham to the line at the citadel’s gate",
+   "name": "Subida Hiram Bingham through the gate finisher",
+   "description": "Ride the Subida Hiram Bingham through the gate to the line in front of the citadel",
    "icon": "distance",
    "criteria": {
     "type": "visit",
