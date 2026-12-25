@@ -63,7 +63,7 @@ export function boardAtlas(place = {}, flagCanvas = null, colors = null) {
   if (title) msgs.push({ text: title.toUpperCase() });
   if (region && region.toLowerCase() !== title.toLowerCase()) msgs.push({ text: region.toUpperCase() });
   if (C?.flag && flagCanvas) msgs.push({ text: C.name || country.toUpperCase(), flag: C.flag });   // (the country in its own words)
-  for (const t of C?.cheers || ['ALLEZ ALLEZ', 'GO GO GO']) msgs.push({ text: t, flag: C?.flag && flagCanvas && msgs.length % 2 ? C.flag : null });
+  for (const t of place.cheers || C?.cheers || ['ALLEZ ALLEZ', 'GO GO GO']) msgs.push({ text: t, flag: C?.flag && flagCanvas && msgs.length % 2 ? C.flag : null });
   const cells = [...pal.map((col) => ({ col, logo: true })), ...msgs.map((m, i) => ({ col: pal[(i + 1) % pal.length], ...m }))];
   const c = document.createElement('canvas'); c.width = 256; c.height = 128 * cells.length; const x = c.getContext('2d');
   cells.forEach((cell, i) => {
