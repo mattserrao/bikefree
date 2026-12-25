@@ -166,6 +166,9 @@ Object.assign(KINDS, APPALACHIA_KINDS); Object.assign(BARK_MORE, APPALACHIA_BARK
 // Patagonia's lenga in autumn, tall in the valley and flat at the treeline: lenga-trees.js [castillo treatment]
 import { LENGA_KINDS, LENGA_FORMS, LENGA_BARK, LENGA_CROWNS } from './lenga-trees.js';
 Object.assign(KINDS, LENGA_KINDS); Object.assign(FORMS, LENGA_FORMS); Object.assign(BARK_MORE, LENGA_BARK); Object.assign(CROWNS_MORE, LENGA_CROWNS);
+// Taiwan's high forest: hemlock in level storeys, the treeline's fir: formosa.js [wuling treatment]
+import { FORMOSA_KINDS } from './formosa.js';
+Object.assign(KINDS, FORMOSA_KINDS);
 // Rio: royal palms, sea almonds and the Atlantic forest: rio-trees.js [rio treatment]
 import { RIO_KINDS, RIO_FORMS, RIO_BARK, RIO_CROWNS } from './rio-trees.js';
 Object.assign(KINDS, RIO_KINDS); Object.assign(FORMS, RIO_FORMS); Object.assign(BARK_MORE, RIO_BARK); Object.assign(CROWNS_MORE, RIO_CROWNS);

@@ -256,7 +256,8 @@ def wuling():
     P += parked(R, [(m, R.choice(('left', 'right'))) for m in (70, 150, 3200, DAY - 100, DAY + 88, DAY + 100, RED - 30, NOR - 40, NOR - 28, XIA - 100, XIA - 88, XIA + 20, XIA + 78, SHI - 34, HEH - 50, HEH + 10, HEH + 22, 13050, FIN - 160, FIN - 148)], 6.0, ('wu_kar', 'wu_karb', 'wu_taxi', 'wu_kar'))
     S['life'] = {'kit': 'wildlife', 'name': 'Hehuanshan', 'ravens': 3, 'eagles': 2, 'moments': []}
     S['finishView'] = {**FINISH_VIEW, 'brakeMps2': 4, 'bearingDeg': 95, 'side': 'left', 'pushM': 10, 'liftM': 18, 'pitchDeg': -9, 'arcM': 8, 'arcUpM': 5}
-    S['preview'] = {'positionM': 10050, 'camera': 'chase'}; return S
+    S['preview'] = {'positionM': 10050, 'camera': 'chase'}
+    import wuling as W; return W.dress(S, put, random.Random(1812))      # [wuling treatment, 24 Dec 2026] the route's own parts (tools/wuling/)
 
 
 # ====================================================================================== Snaefell Mountain
