@@ -11,7 +11,7 @@ test('only Santorini has them', () => {
   assert.deepEqual(Object.entries(ENGINE_ROUTES).filter(([, r]) => r.rideLight?.linger).map(([id]) => id), ['santorini']);
 });
 test('a road kit thing may lean along its length; without the word nothing is added', () => {
-  const at = { frameAt: () => ({ x: 0, z: 0, fx: 0, fz: -1 }), heightAt: () => 5, toLocal: () => ({ x: 0, z: 0 }) }, [a, b] = planRoadKit([{ asset: 'x', atM: 1, lean: .05 }, { asset: 'x', atM: 1 }], at);
+  const at = { frameAt: () => ({ x: 0, z: 0, fx: 0, fz: -1 }), heightAt: () => 5, toLocal: () => ({ x: 0, z: 0 }) }, [a, b] = planRoadKit([{ asset: 'x', atM: 1, y: 5, lean: .05 }, { asset: 'x', atM: 1 }], at);
   assert.equal(a.lean, .05); assert.ok(!('lean' in b));
 });
 test('marble takes the place of the setts, with a program of its own', () => {
