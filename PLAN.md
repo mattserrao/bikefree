@@ -4158,7 +4158,7 @@ From a green valley of walnuts and earth villages up through red-brown rock to a
 - Set piece: cloud pours over the ridge beside the pass. Light: low gold in the valley, clear white at the top.
 - Shared, off unless asked: `roadKit.bare` (trodden ground round stalls and houses), `js/engine/atlas-trees.js` (almond, walnut, juniper).
 - Cost at 11 places on High, with shadows: worst 227 draws (km 15.7) and 2.13 M triangles (km 30.7).
-- Left: km 26.7-27.7 is plain high pasture; the rider's shadow smears (shared fault); `ride_check` still reports a 3.4 km gap because it does not see `roadKit`; frame rate, motion, a real phone and a full ride in the app not checked.
+- Left: km 26.7-27.7 is plain high pasture; phones show plain, blocky rock walls; the rider's shadow smears (shared fault); `ride_check` still reports a 3.4 km gap because it does not see `roadKit`; frame rate, motion, a real phone and a full ride in the app not checked.
 
 ## v1.100.0 — Going-to-the-Sun Road: the Pittsburgh treatment (branch `treat-goingtothesun-test`, PR #354, 25 Dec)
 
