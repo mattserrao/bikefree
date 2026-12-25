@@ -81,7 +81,7 @@ def near(X, Y):
     """each cell's distance from the road and the metre it is nearest to"""
     from scipy.spatial import cKDTree
     d, i = cKDTree(L).query(np.c_[X.ravel(), Y.ravel()], workers=-1); return d.reshape(X.shape), S[i].reshape(X.shape)
-WIDE = [(0, 11), (120, 7.5), (420, 8.5), (560, 34), (700, 9), (930, 7.5), (1080, 24), (1210, 62), (1360, 26), (1500, 8), (1760, 7.5), (1900, 30), (2020, 9), (2600, 8)]      # the canyon floor's half width by metre from its mouth: slots, two courts open to the sky
+WIDE = [(0, 16), (120, 14), (420, 13.5), (560, 34), (700, 13.5), (930, 13), (1080, 24), (1210, 62), (1360, 26), (1500, 14), (1760, 13.5), (1900, 30), (2020, 13.5), (2400, 14.5), (2600, 14)]      # the canyon floor's half width by metre from its mouth: slots, two courts open to the sky
 def land(x0, x1, y0, y1, cell):
     """heights on a grid, north row first"""
     xs, ys = np.arange(x0, x1 + .1, cell), np.arange(y1, y0 - .1, -cell); X, Y = np.meshgrid(xs, ys); D, M = near(X, Y); Z = height(M) + UP; N = lambda seed, *z: noise(X.shape, cell, seed, x0, y1, z)

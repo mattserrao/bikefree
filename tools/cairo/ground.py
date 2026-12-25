@@ -13,7 +13,7 @@ def grid():
     x0, x1, y0, y1 = box(); nx, ny = int((x1 - x0) / CELL) + 1, int((y1 - y0) / CELL) + 1; x1, y0 = x0 + (nx - 1) * CELL, y1 - (ny - 1) * CELL
     xs, ys, H = P.land(x0, x1, y0, y1, CELL); H = np.round(H * 20) / 20; X, Y = np.meshgrid(xs, ys); D, _ = P.near(X, Y); c, w = P.nile(Y)
     k = np.abs(X - c) < w + 60; far = np.abs(H) < .4; H = np.where(far & ~k, .5, H)      # (dry land never dips under the river's level)
-    H = np.where(D < 5, H - .12, H); g = open(os.path.join(B.ROOT, 'routes/parks/cairo.gpx')).read(); pts = np.array([(float(a), float(b)) for a, b in re.findall(r'lat="([\d.-]+)" lon="([\d.-]+)"', g)])
+    H = H - .38 * np.clip((9.5 - D) / 3.5, 0, 1) * (np.abs(X - c) > w + 2); g = open(os.path.join(B.ROOT, 'routes/parks/cairo.gpx')).read(); pts = np.array([(float(a), float(b)) for a, b in re.findall(r'lat="([\d.-]+)" lon="([\d.-]+)"', g)])
     north, west = P.ll(x0, y1); south, east = P.ll(x1, y0); cfg = dict(padM=PAD, coarseM=40, fineM=420, fineCellM=CELL, floorM=-12)
     class Flat: sample = staticmethod(lambda la, lo: np.interp(np.arange(np.size(la)), [0, 1], [0, 0]).reshape(np.shape(la)))
     B.finish('cairo', cfg, pts, g, Flat, H[:ny, :nx], north, west, south, east, nx, ny, P.KY, P.KX, None)
