@@ -11,18 +11,19 @@ S = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((np.asarray(x, float
 # from, to (metres of the ride), the compass way it looks and how far to both sides, how fast the land has to fall away before it (rise per metre), how far out
 VIEWS = [(1270, 1410, 338, 40, .16, 260), (5350, 5470, 318, 34, .37, 800), (9930, 10080, 318, 44, .36, 800), (14950, 15140, 318, 48, .40, 900)]
 # level places on the bends: (metre, side −1 left / 1 right, from, to: metres off the road, half its length, how high over the road)
-SEATS = [(4030, -1, 6, 22, 15, .1), (4440, 1, 6, 12, 15, .1), (4785, 1, 6, 19, 19, .15), (5232, 1, 6, 20, 19, .2), (5905, 1, 6, 10.5, 7, .1), (6405, -1, 6, 20, 13, .2), (6940, -1, 6, 11, 9, .1), (7418, -1, 6, 12, 14, .1), (7905, 1, 6, 11, 8, .1), (8520, -1, 6, 19, 11, .2), (9045, -1, 6, 12, 14, .1), (9640, -1, 6, 11, 8, .1),
-         (10064, -1, 4.6, 9.5, 4.5, .05), (10885, -1, 6, 10.5, 7, .1), (11335, -1, 6, 19, 11, .2), (11775, 1, 6, 11, 8, .1), (12255, -1, 6, 19, 11, .2), (12650, -1, 6, 19, 15, .15), (13050, 1, 6, 11, 9, .1), (13465, -1, 6, 19, 12, .2), (14440, 1, 6, 12, 10, .1), (14800, 1, 6, 19, 11, .2), (18620, 1, 5, 11, 7, .05)]
+SEATS = [(4440, 1, 6, 12, 15, .1), (4785, 1, 6, 19, 19, .15), (5232, 1, 6, 20, 19, .2), (5905, 1, 6, 10.5, 7, .1), (6405, -1, 6, 20, 13, .2), (6940, -1, 6, 11, 9, .1), (7180, -1, 6, 13, 14, .1), (7905, 1, 6, 11, 8, .1), (8520, -1, 6, 19, 11, .2), (8780, -1, 6, 13, 14, .1), (9250, 1, 6, 11, 9, .1),
+         (10064, -1, 4.6, 9.5, 4.5, .05), (10690, 1, 6, 10.5, 7, .1), (11480, -1, 6, 19, 11, .2), (11900, 1, 6, 11, 8, .1), (12330, -1, 6, 19, 12, .2), (12720, 1, 6, 9, 5, .1), (13050, 1, 6, 11, 9, .1), (13465, -1, 6, 19, 12, .2), (14440, 1, 6, 12, 10, .1), (14800, 1, 6, 19, 11, .2), (18620, 1, 5, 11, 7, .05)]
 LOVCEN = (42.3992, 18.8184, 300, 1500)
 
 
 def views(x, y, h, r, e):
+    base, out = h, h
     for a, b, way, wide, fall, reach in VIEWS:
         for m in range(a, b + 1, 20):
             ex, ey = W.xy(m); z = W.ele(m); d = np.hypot(x - ex, y - ey); br = (np.degrees(np.arctan2(x - ex, y - ey)) - way + 180) % 360 - 180
             top = z - .9 - np.maximum(0, d - 7) * fall; k = S(wide + 10, wide, np.abs(br)) * S(reach, reach * .8, d) * S(5.5, 9, r) * S(a - 1, a + 25, m + 0.) ** 0
-            top = np.maximum(top, np.where(r < 26, e - .6 - np.maximum(0, r - 9) * .5, -1e9)); h = h + (np.minimum(h, top) - h) * k
-    return h
+            top = np.maximum(top, np.where(r < 26, e - .6 - np.maximum(0, r - 9) * .5, -1e9)); out = np.minimum(out, base - np.minimum(np.maximum(0, base - top), 9.) * k * S(z + 1, z - 7, base))      # (a shoulder below the eye comes down, by 9 m at most; the mountain itself stays)
+    return out
 
 
 def seats(x, y, h, r):
