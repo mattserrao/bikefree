@@ -15,9 +15,22 @@ import town_medi as T2
 T2.PL = T2.GR = T.IR
 from town import BR, GLASS, IR, IRON, O, OAK, SL, TI, WD, ZN, awning, body, door, glazing, house, lamp, surround
 from town_medi import iron, mansard, mirador, shop
-import town_leman      # (its flanks: windows on the ends of a row)
 W_, STONE, CUT, DEEP, FOOT, SLATE, GILT, BRICK = '#ffffff', '#efe5cf', '#ddcfb2', '#b9a988', '#cfc2a6', '#4f5a63', '#c9983a', '#a4583f'
 SETS = []
+def _ends(m, W, H, D):
+    """the ends of a row are seen at every side street: a stone foot, courses, three windows a floor in cut frames, some lit, a balcony on the lower ones"""
+    n = 3; fh = 3.3; F = max(1, int((H - 5.6) / fh)); z0 = 5.7
+    for s in (-1, 1):
+        q = lambda a, b, c, d, o, col, gloss=0, glow=0: m.face([(s * (W / 2 + o), a, c), (s * (W / 2 + o), b, c), (s * (W / 2 + o), b, d), (s * (W / 2 + o), a, d)], (s, 0, 0), col, IR, 0, gloss, glow, ao=.96)
+        box = lambda a, b, c, d, o, col: m.box(s * W / 2, s * (W / 2 + o), a, b, c, d, col, IR)
+        q(-D, 0, 0, 4.7, .02, FOOT); m.l < 2 and (box(-D, .0, 4.6, 4.95, .22, CUT), box(-D, 0, H - .5, H, .4, CUT), box(-D, 0, 0, .7, .1, DEEP)); m.l == 0 and [q(-D, 0, .75 + .55 * j, .79 + .55 * j, .03, DEEP) for j in range(7)]
+        for i in range(n):
+            y = -D * (i + .5) / n; q(y - .95, y + .95, .75, 3.9, .04, CUT); q(y - .75, y + .75, .85, 3.7, .06, GLASS, 1, .82 if (i + int(W * 7)) % 3 else 0); m.l < 2 and (q(y - .04, y + .04, .85, 3.7, .09, '#3a2c22'), q(y - .75, y + .75, 2.7, 2.78, .09, '#3a2c22'))
+            for f in range(F):
+                z = z0 + fh * f; lit = .74 if m.r.random() < .32 else 0; q(y - .84, y + .84, z - .14, z + 2.5, .05, CUT); q(y - .62, y + .62, z, z + 2.3, .07, GLASS, 1, lit)
+                if m.l < 2: q(y - .035, y + .035, z, z + 2.3, .10, '#efe9dc'); q(y - .62, y + .62, z + 1.5, z + 1.56, .10, '#efe9dc'); box(y - .95, y + .95, z - .26, z - .12, .26, CUT)
+                if m.l == 0 and f % 2 == 0: x = s * (W / 2 + .42); box(y - 1.05, y + 1.05, z - .2, z - .06, .5, CUT); [m.bar((x, y - 1.0, z + h), (x, y + 1.0, z + h), .022, IRON, 4) for h in (.08, .95)]; [m.bar((x, y - 1.0 + 2.0 * k / 9, z), (x, y - 1.0 + 2.0 * k / 9, z + .95), .012, IRON, 3) for k in range(10)]; [m.bar((s * W / 2, y + e, z + .95), (x, y + e, z + .95), .022, IRON, 4) for e in (-1.0, 1.0)]
+T.sides = _ends
 def kit(W, H, floors, **meta):
     def add(f): house(W, H, floors, **meta)(f); SETS.append(f.__name__); return f
     return add
@@ -253,6 +266,33 @@ def mdbanco(m):
     for s in (-1, 1): statue(m, s * 2.3, .75, 1.0, 4.6); m.box(s * 2.3 - .8, s * 2.3 + .8, 0, 1.5, -.4, 1.0, FOOT, IR, skip='bu')
     m.box(-3.3, 3.3, 0, 1.7, 5.6, 6.4, CUT, IR, skip='b'); cornice(m, W, H, 1.1); flatroof(m, W, H, D); m.box(-2.6, 2.6, -2.4, .3, H, H + 4.4, STONE, IR, skip='u'); band(m, 5.8, H + 4.4, .3, .7); n = 18 if m.l == 0 else 10
     m.face([(1.75 * math.cos(math.tau * i / n), .32, H + 2.5 + 1.75 * math.sin(math.tau * i / n)) for i in range(n)], (0, 1, 0), GILT, IR); m.face([(1.5 * math.cos(math.tau * i / n), .35, H + 2.5 + 1.5 * math.sin(math.tau * i / n)) for i in range(n)], (0, 1, 0), '#fff0cc', IR, glow=.95); m.l < 2 and (m.bar((0, .4, H + 2.5), (.0, .4, H + 3.6), .06, '#2a2420', 4), m.bar((0, .4, H + 2.5), (-.75, .4, H + 2.2), .08, '#2a2420', 4)); dome(m, 0, -1.05, H + 4.7, 1.9, 1.9); [statue(m, s * 3.9, -.2, H + 1.2, 2.6) for s in (-1, 1)]
+
+
+# ============================================================================================== the writers' quarter
+def castizo(m, W, H, n, gf, floors, gate, doors=(), box=(), col=W_, galleries=False):
+    D = 12; X, G = ground(m, W, n, gate, gf - .95, gw=1.7); fh = (H - gf - .3) / floors; F = [[O(x, gf + .35 + fh * f, 1.15, fh * (.76 if f < floors - 1 else .62), d=.3) for x in X] for f in range(floors)]; body(m, W, H, D, G + sum(F, []), col, IR, 1, ground=(gf, FOOT, IR, 0)); rustic(m, W, .1, gf - .2, G, .46)
+    for i, o in enumerate(G):
+        if i == gate: surround(m, o, 0, .22, .1, CUT, sill=False, key=True); door(m, o, 0, W_, True, False, 2)
+        else: shop(m, o, 0); i in doors and awning(m, o.x0 - .1, o.x1 + .1, o.z1 + .12, 1.4, .5, 8)
+    band(m, W, gf - .16, .24, .2)
+    for f, R in enumerate(F):
+        for i, o in enumerate(R):
+            surround(m, o, 0, .15, .05, STONE, sill=False); glazing(m, o, 0, '#efe9dc', 2, 2, .74 if m.r.random() < .36 else 0); T.shutters(m, o, 0, m.r.choice(('flat', 'flat', 'half')), True, .15)
+            if f < floors - 1 or galleries: iron(m, o.x - .95, o.x + .95, o.z - .02, .6, CUT, brackets=m.l == 0); (i + f * 2) % 3 in box and T.flowerbox(m, o.x, .66, o.z + .5, 1.3)
+        f and m.l < 2 and band(m, W, gf + fh * f, .12, .08)
+    return D
+@kit(9.6, 20.4, 5)
+def mdcastizo(m): D = castizo(m, 9.6, 17.4, 3, 4.2, 4, 0, (1, 2), (0, 1)); T.eaves(m, 9.6, 17.4, D, .85, .4, .5, col='#b06a48'); lamp(m, -1.6, 3.3, .7)
+@kit(12.8, 22.6, 5)
+def mdbalcones(m): D = castizo(m, 12.8, 19.2, 4, 4.4, 4, 2, (0, 3), (1,)); cornice(m, 12.8, 19.2, .7); mansard(m, 12.8, 19.2, D, [-4.8, -1.6, 1.6, 4.8], 2.6, '#8a5a48', '#a5694a'); lamp(m, 0, 3.4, .7)
+@kit(11.0, 19.0, 4, things=[['tavolini', -.3, 1.1], ['tavolini', .3, 1.1]])
+def mdtaberna(m):
+    """a tavern faced in painted tiles, its wooden front dark red"""
+    W = 11.0; D = castizo(m, W, 16.0, 3, 4.4, 3, 0, (), (2, 0)); m.box(X0 := -W / 2 + 3.6, W / 2 - .15, 0, .06, 3.55, 4.15, '#7a1f24', IR, skip='b'); n = 12 if m.l == 0 else 5
+    if m.l < 2: [m.box(X0 + .2 + i * 6.8 / n, X0 + .2 + (i + .8) * 6.8 / n, .06, .08, 3.68, 4.02, ('#2f5f8a', GILT, '#e9dcc0')[i % 3], IR, skip='b', gloss=.4, glow=.1) for i in range(n)]
+    T.eaves(m, W, 16.0, D, .85, .4, .5, col='#a85f45'); lamp(m, 1.9, 3.4, .8)
+@kit(8.4, 23.0, 5)
+def mdestrecha(m): D = castizo(m, 8.4, 20.0, 2, 4.2, 5, 0, (1,), (0,), galleries=True); T.eaves(m, 8.4, 20.0, D, .8, .4, .5, col='#b06a48')
 
 
 if __name__ == '__main__':

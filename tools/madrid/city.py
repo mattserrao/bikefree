@@ -1,10 +1,10 @@
-"""Madrid's houses. Where the rider passes close, rows of the town's own fronts (tools/blender/town/town_madrid.py, and the balconied houses of models/town/town-bc.json that stood on the Gran Vía before, now along the Paseo del Prado);
+"""Madrid's houses. Where the rider passes close, rows of the town's own fronts (tools/blender/town/town_madrid.py);
 the squares are closed in: on Recoletos the row stands 27 m out, not fifty (owner, 24 Dec: "larger sights, narrower squares"). Behind them the map's own houses, plain (cityBlocks)."""
 from . import lap
 from .road import END, kerb, walk
 
 PALE = ['#f2ead9', '#ece0c8', '#f4eee2', '#e9dcc4', '#efe6d6', '#e6d9c2']; PAINT = ['#eec9a8', '#f0dcb0', '#e6b49a', '#efe6d4', '#dfe0c8', '#e9c6b4', '#f2e2c0']; OCHRE = ['#e2bd8a', '#d9a684', '#e8d2a6', '#efe2c8', '#cf9474', '#e6c79a']
-GV = ['mdtorre', 'mdmiradores', 'mdcolumnas', 'mdhotel', 'mdgaleria', 'mdloggia', 'mddeco', 'mdcine']; BLV = ['mdrosa', 'mdladrillo', 'mdmiradores', 'mdrosa', 'mdpalacete', 'mdloggia', 'mdgaleria']; OLD = ['balcones', 'ensanche', 'hotelito', 'cafegran', 'balcones', 'granvia']
+GV = ['mdtorre', 'mdmiradores', 'mdcolumnas', 'mdhotel', 'mdgaleria', 'mdloggia', 'mddeco', 'mdcine']; BLV = ['mdrosa', 'mdladrillo', 'mdmiradores', 'mdrosa', 'mdpalacete', 'mdloggia', 'mdgaleria']; OLD = ['mdcastizo', 'mdbalcones', 'mdtaberna', 'mdestrecha', 'mdcastizo', 'mdrosa', 'mdbalcones', 'mdestrecha']
 # from, to, the front's metres from the road's middle, houses, wall colours
 ROWS = [
     (254, 592, 27, ['mdrosa', 'mdladrillo', 'mdgaleria', 'mdrosa', 'mdpalacete', 'mdmiradores'], PAINT),      # Recoletos, out: painted flats and brick
@@ -13,14 +13,14 @@ ROWS = [
     (1968, 2626, 9.7, GV, PALE),                                                                              # the Gran Vía, up
     (2800, 3480, 9.7, ['mdcine', 'mdloggia', 'mdgaleria', 'mddeco', 'mdcolumnas', 'mdhotel', 'mdmiradores', 'mdtorre', 'mdcine'], PALE),
     (3500, 3728, 14.5, ['mdbanco', 'mdrosa', 'mdladrillo', 'mdhotel', 'mdmiradores'], PAINT),                # Alcalá, down: the long orange house is five now
-    (3778, 4150, 11.0, ['mdladrillo', 'mdpalacete', 'ensanche', 'mdrosa', 'cafegran', 'balcones'], PAINT),
+    (3778, 4150, 11.0, ['mdladrillo', 'mdpalacete', 'mdrosa', 'mdbalcones', 'mdgaleria', 'mdcastizo'], PAINT),
     (4244, 4846, 13.0, OLD, OCHRE),                                                                           # the writers' quarter: iron balconies, green shutters
-    (5868, 6046, 30, ['mdpalacete', 'mdrosa', 'mdmiradores'], PAINT),                                        # by the navy's museum
+    (5784, 6046, 30, ['mdritz', 'mdpalacete', 'mdrosa', 'mdmiradores', 'mdladrillo'], PAINT),               # the white hotel, then painted flats
 ]
 
 
 def apply(S, api):
-    M = lap(); O = S['oldTown']; O['kit'] = ['models/town/town-md.json', 'models/town/town-bc.json', 'models/town/town-things.json']; O.update(dressed=True, wear=.05, reachM=560, thinShadow=True, seed=74, stretches=[], things=False, strings=[], busy=[])
+    M = lap(); O = S['oldTown']; O['kit'] = ['models/town/town-md.json', 'models/town/town-things.json']; O.update(dressed=True, wear=.05, reachM=560, thinShadow=True, seed=74, stretches=[], things=False, strings=[], busy=[])
     O['trims'] = [['#3a2a22', '#a3282c'], ['#2a3f38', '#2f6a4a'], ['#4a3226', '#b5862e'], ['#22303f', '#24507a'], ['#5a2420', '#7a1f2a'], ['#26443a', '#d9cdb0']]
     gaps = [[q['s'] - q['hw'] - 2.4, q['s'] + q['hw'] + 2.4] for q in S['avenue']['streets']]
     for a, b, lat, names, walls in ROWS: O['stretches'].append({'fromM': a, 'toM': b, 'sides': ['right'], 'roadM': kerb((a + b) / 2, 1), 'walkM': round(lat - kerb((a + b) / 2, 1), 2), 'slabs': False, 'pave': False, 'houses': names, 'walls': walls, 'gaps': [[round(max(a, x), 1), round(min(b, y), 1), 'right'] for x, y in gaps if y > a and x < b]})
