@@ -70,10 +70,10 @@ def side_holes(m, X, y0, y1, z0, z1):
     if m.l < 2: [m.box(s * X, s * (X + .012), y - .07, y + .07, z - .07, z + .07, '#241a14', IR, skip='bftu') for s in (-1, 1) for j, z in enumerate(T_range(z0, z1, 1.2)) for y in T_range(y0 + .3 * (j % 2), y1, 1.3)]
 
 
-def lantern(m, x, y, z, r=.2, h=.55, drop=.8, col='#ffcf7a', metal='#6b4a26'):
+def lantern(m, x, y, z, r=.2, h=.55, drop=.8, col='#ffa648', metal='#6b4a26'):
     """a brass lantern on its chain: six panes of coloured light"""
     n = 6 if m.l == 0 else 4; m.l < 2 and m.bar((x, y, z), (x, y, z - drop), .014, metal, 3); q = z - drop
-    m.bar((x, y, q - .16), (x, y, q), r * .95, metal, n, .03); m.bar((x, y, q - .16 - h), (x, y, q - .16), r * .7, col, n, r, glow=1); m.l < 2 and m.bar((x, y, q - .16 - h - .1), (x, y, q - .16 - h), .03, metal, n, r * .74)
+    m.bar((x, y, q - .16), (x, y, q), r * .95, metal, n, .03); m.bar((x, y, q - .16 - h), (x, y, q - .16), r * .7, col, n, r, glow=.55); m.l < 2 and m.bar((x, y, q - .16 - h - .1), (x, y, q - .16 - h), .03, metal, n, r * .74)
     if m.l == 0: [m.bar((x + math.cos(math.tau * i / n) * r * .72, y + math.sin(math.tau * i / n) * r * .72, q - .16 - h), (x + math.cos(math.tau * i / n) * r * 1.02, y + math.sin(math.tau * i / n) * r * 1.02, q - .16), .014, metal, 3) for i in range(n)]
 
 
@@ -168,7 +168,7 @@ def goods(m, o, k, D):
     m.face([(x0, -D + .03, .3), (x1, -D + .03, .3), (x1, -D + .03, 3.0), (x0, -D + .03, 3.0)], (0, 1, 0), '#6b4426', WD, 0, 0, .5)
     if m.l == 2: return
     if k == 0:
-        for i in range(12 if m.l == 0 else 5): x, z = x0 + R.random() * w, R.uniform(1.5, 3.0); m.ball((x, y + R.uniform(0, .7), z), R.uniform(.12, .22), R.choice(('#ffc45a', '#ff9a4a', '#ffd98a', '#e86a4a', '#6ac0b0')), 1.2, 6 if m.l == 0 else 4, 4, glow=1)
+        for i in range(12 if m.l == 0 else 5): x, z = x0 + R.random() * w, R.uniform(1.5, 3.0); m.ball((x, y + R.uniform(0, .7), z), R.uniform(.12, .22), R.choice(('#ffa63a', '#ff7f2a', '#ffc470', '#d84a2a', '#2aa898')), 1.2, 6 if m.l == 0 else 4, 4, glow=.5)
     elif k == 1:
         for i in range(3): a = x0 + w * i / 3; c = R.choice(('#a8322a', '#c9672f', '#7a2a3a', '#2a4a6a', '#d9a441')); m.box(a + .04, a + w / 3 - .04, y, y + .04, .35, 2.9, c, WD); m.l == 0 and [m.box(a + .1, a + w / 3 - .1, y + .04, y + .046, z, z + .1, R.choice(('#ead9bd', '#1f2a3a', '#d9a441')), skip='b') for z in (.6, 1.0, 1.5, 2.0, 2.45)]
     elif k == 2: [m.bar((x0 + .2 + i * w / 5, y + .1 + .3 * j, .05 + .5 * (2 - j)), (x0 + .2 + i * w / 5, y + .1 + .3 * j, .42 + .5 * (2 - j)), .13, R.choice(('#2f6f9a', '#b5653a', '#2f7a5a', '#e0d0b0', '#c9942a')), 8 if m.l == 0 else 5, .19, GR, caps=True, gloss=.4) for i in range(5) for j in range(3)]
@@ -181,8 +181,7 @@ def arcade(m, W, H, n, wares, up=2, col=W_):
     """n horseshoe arches with a walk under them and shops at its back; above, small windows, a wooden screen, a canopy of green tiles, merlons"""
     D = 9; b = W / n; X = [-W / 2 + (i + .5) * b for i in range(n)]; A = [O(x, .06, b - 1.0, 3.7, (b - 1.0) / 2, 'a', d=2.6) for x in X]; F = [O(x, 5.25, .85, 1.5, .42, 'a', d=.22) for x in X]; body(m, W, H, D, A + F, col, PL, 1); m.face([(-W / 2, -2.6, .06), (W / 2, -2.6, .06), (W / 2, 0, .06), (-W / 2, 0, .06)], (0, 0, 1), '#b98a70', SL)
     for i, o in enumerate(A): recess(m, o, W, '#c98f70', PL, 0); surround(m, o, 0, .2, .06, CREAM, sill=False, foot=True); goods(m, o, wares[i % len(wares)], 2.6); m.l < 2 and lantern(m, o.x, -.9, o.z1 - .1, .2, .5, .5)
-    if m.l < 2:
-        for i, x in enumerate(X): w = b * .36; n_ = 7 if m.l == 0 else 4; [m.face([(x - w + 2 * w * j / n_, .02, 4.35), (x - w + 2 * w * (j + 1) / n_, .02, 4.35), (x - w + 2 * w * (j + .5) / n_, .02, 4.62)], (0, 1, 0), (TURQ, SAF, DEEP)[j % 3], PL, gloss=.4) for j in range(n_)]
+    m.l < 2 and m.box(-W / 2, W / 2, 0, .05, 4.32, 4.5, TURQ, PL, skip='blr')      # (one plain line of tile)
     for i, o in enumerate(F):
         if i % 3 == 1: moucharabieh(m, O(o.x, 5.1, 1.5, 1.6), 0, .5)
         else: glazing(m, o, 0, '#6b4a36', lit=.7 if (i + n) % 2 else 0); surround(m, o, 0, .13, .04, CREAM); reja(m, o, .03)
@@ -216,7 +215,7 @@ def booth(m, k, S=6.0, W=6.0, reeds=True, h=5.4):
     m.box(-W / 2 + .3, W / 2 - .3, 0, .2, 3.25, 3.55, W_, WD, skip='b', paint=2)
     if l < 2:
         if k == 0:      # lamps
-            for i in range(26 if l == 0 else 9): x, z = R.uniform(-2.3, 2.3), R.uniform(1.0, 3.1); c = R.choice(('#ffc45a', '#ffb04a', '#ffe0a0', '#ff8a4a', '#e8584a', '#58c0b0', '#7a8af0')); m.ball((x, R.uniform(-1.8, .3), z), R.uniform(.12, .27), c, R.choice((1, 1.4, .8)), n, 4, glow=1)
+            for i in range(26 if l == 0 else 9): x, z = R.uniform(-2.3, 2.3), R.uniform(1.0, 3.1); c = R.choice(('#ffa63a', '#ff8f2a', '#ffc470', '#ff6a2a', '#d8382a', '#2aa898', '#4a5ae0')); m.ball((x, R.uniform(-1.8, .3), z), R.uniform(.12, .27), c, R.choice((1, 1.4, .8)), n, 4, glow=.5)
         elif k == 1:      # spices: cones in tubs
             for j in range(3):
                 for i in range(6): x = -2.1 + i * .84; q = (x, .28 - j * .62, .55 + j * .42); c = R.choice(('#c8401e', '#e0962a', '#8a5a2a', '#d9b82a', '#7a2a22', '#6a7a3a', '#e0c89a')); m.bar((q[0], q[1], q[2] - .5 if j == 0 else q[2] - .3), q, .3, '#8a6a42', n, .33, WD); m.bar(q, (q[0], q[1], q[2] + .46), .31, c, n, .01, GR)
@@ -232,15 +231,15 @@ def booth(m, k, S=6.0, W=6.0, reeds=True, h=5.4):
         elif k == 5:      # brass trays and teapots
             for i in range(9 if l == 0 else 5): x, z = -2.2 + i * (.55 if l == 0 else 1.1), 2.1 + .55 * (i % 2); m.bar((x, -.4, z), (x, -.34, z), .3, '#e0aa4a', 12 if l == 0 else 6, .3, caps=True, gloss=.85, glow=.3)
             [m.ball((-2.1 + i * .7, .1 - .5 * j, .8 + .45 * j), .19, '#d9a441', .9, n, 4, gloss=.85, glow=.25) for i in range(7) for j in range(2)]
-        for i in range(3 if l == 0 else 2): lantern(m, -1.6 + 1.6 * i, .75, 3.7, .19, .46, .3 + .2 * (i % 2), R.choice(('#ffc45a', '#ff9a4a', '#ffe0a0')))
+        for i in range(3 if l == 0 else 2): lantern(m, -1.6 + 1.6 * i, .75, 3.7, .19, .46, .3 + .2 * (i % 2), R.choice(('#ffa63a', '#ff7f2a', '#ffc470')))
     if reeds:      # trunks across the lane, reed mats on them with gaps where the light falls through; it rises to the middle
         zr = lambda y: H - .25 + 1.35 * y / S; [m.bar((x, -.4, zr(-.4) - .1), (x, S, zr(S) - .1), .1, LOG, 6 if l == 0 else 4, mat=WD) for x in (-W / 2 + .6, 0, W / 2 - .6)]; q = (22, 11, 6)[l]
         for i in range(q):
             y0 = .05 + (S - .05) * i / q; y1 = y0 + (S - .05) / q * (.74 if l < 2 else .8); c = R.choice((REED, '#957846', '#b99a64', '#8a6c3e')); a, b = -W / 2, W / 2
             if l == 0 and R.random() < .22: a, b = (a, R.uniform(-1, 1)) if R.random() < .5 else (R.uniform(-1, 1), b)
             m.face([(a, y0, zr(y0)), (b, y0, zr(y0)), (b, y1, zr(y1)), (a, y1, zr(y1))], (0, 0, 1), c, WD); m.face([(a, y0, zr(y0) - .03), (b, y0, zr(y0) - .03), (b, y1, zr(y1) - .03), (a, y1, zr(y1) - .03)], (0, 0, -1), '#7a6238', WD)
-        for x, d in ((-1.5, .9), (1.5, 1.5)): lantern(m, x, S - .7, zr(S) - .2, .3, .72, d, ('#ffc45a', '#ffb04a', '#ffdf9a')[k % 3])
-        l == 0 and lantern(m, 0, 2.6, zr(2.6) - .2, .2, .5, .5, '#ff9a5a')
+        for x, d in ((-1.5, .9), (1.5, 1.5)): lantern(m, x, S - .7, zr(S) - .2, .3, .72, d, ('#ffa040', '#ff8f30', '#ffbe68')[k % 3])
+        l == 0 and lantern(m, 0, 2.6, zr(2.6) - .2, .2, .5, .5, '#ff7a35')
     m.box(-W / 2, W / 2, -.5, .06, H - .2, H + .1, PALE, PL, skip='lr')
 for _k in range(6):
     def _f(m, k=_k): booth(m, k)
