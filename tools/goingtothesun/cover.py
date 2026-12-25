@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """What grows where, painted by rule on the shaped land (the survey's own land cover doesn't fit a squeezed map): conifers to the tree line, meadows and rock over it, avalanche meadows down the gullies, birch glades beside the creek, burnt slopes at Lake McDonald, aspen and grass where the mountains end at St. Mary.
-Writes routes/scenes/goingtothesun-places.bin.gz:      python3 tools/goingtothesun/cover.py      (after ground.py)"""
+(One small hut deep in the forest: the game plants its woods only where the map has a building.) Writes routes/scenes/goingtothesun-places.bin.gz:      python3 tools/goingtothesun/cover.py      (after ground.py)"""
 import os, sys
 import numpy as np
 from scipy import ndimage
@@ -29,7 +29,7 @@ def main():
         on = (m > a) & (m < b) & (r < reach * (1 + .22 * n2)) & (sl < 1.0); out = np.where(on, np.where(n1 > (np.quantile(n1, k)), tree, GRASS), out)
     out = np.where((out == GRASS) & (sl > .85) & (h > 1300), ROCK, out); L = H['lakes']; ids = np.repeat(L['rle'][0::2], L['rle'][1::2]).reshape(L['ny'], L['nx']); wet = ids[np.minimum((J * L['ny'] / ny).astype(int), L['ny'] - 1), np.minimum((I * L['nx'] / nx).astype(int), L['nx'] - 1)] > 0; out[wet] = WATER
     P = {'format': 'bikefree-places-1', 'attribution': 'Painted by tools/goingtothesun/cover.py', 'provenance': {'tool': 'tools/goingtothesun/cover.py'}, 'kinds': ['house'], 'roofs': ['gabled'], 'landcoverClasses': ['unknown', 'broadleaf', 'conifer', 'mixed', 'meadow', 'farmland', 'scrub', 'rock', 'scree', 'glacier', 'built', 'water', 'orchard', 'pasture'],
-         'landcover': {'north': H['north'], 'south': H['north'] - ny * c / mlat, 'west': H['west'], 'east': H['west'] + nx * c / mlon, 'cellM': 20, 'nx': nx, 'ny': ny, 'mlat': mlat, 'mlon': float(mlon), 'h': {}}, 'buildings': [], 'lifts': [], 'power': [], 'dams': [], 'streets': []}
+         'landcover': {'north': H['north'], 'south': H['north'] - ny * c / mlat, 'west': H['west'], 'east': H['west'] + nx * c / mlon, 'cellM': 20, 'nx': nx, 'ny': ny, 'mlat': mlat, 'mlon': float(mlon), 'h': {}}, 'buildings': [[*W.at(8300, 330), [-20, -20, 20, -20, 20, 20, -20, 20], 1, 0, 0, 3, 8300, 330]], 'lifts': [], 'power': [], 'dams': [], 'streets': []}
     blob = out.astype(np.uint8).tobytes(); blob += b'\0' * (-len(blob) % 4); write(OUT, b'BFTG', P, blob, 'tools/goingtothesun/cover.py'); K = P['landcoverClasses']; print(os.path.getsize(OUT) // 1024, 'KB', {K[k]: round(float((out == k).mean()), 3) for k in np.unique(out)})
 
 

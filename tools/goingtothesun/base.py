@@ -8,7 +8,7 @@ top = lambda z: round(float(Q.height(z)))
 
 def apply(S, api):
     END, FIN, zones, climbs = (api[k] for k in ('END', 'FIN', 'zones', 'climbs'))
-    S['kits'] = ['models/goingtothesun/park.json']; S['season'] = 'summer'; S['timeOfDay'] = 'morning'; S['switchbacks'] = False; S['placeTrim'] = True; S['placeLodM'] = [110, 340]; S['placeReachM'] = {}
+    S['kits'] = ['models/goingtothesun/park.json', 'models/vehicles/style.json']; S['season'] = 'summer'; S['timeOfDay'] = 'morning'; S['switchbacks'] = False; S['placeTrim'] = True; S['placeLodM'] = [110, 340]; S['placeReachM'] = {}
     S['roadAlign'] = {'turns': {'minRadiusM': 14, 'maxShiftM': 4, 'marginM': 25}}; S['roadStub'] = {'lengthM': 4, 'markings': 'us'}; S['paving'] = []; S['treeRows'] = []; S['viewLanes'] = []; S['boards'] = []; S['lookouts'] = []; S['noHerds'] = True; S['cables'] = {'lifts': False, 'power': False, 'reachM': 4000}
     S['snowLineM'] = top(2230); S['treelineM'] = top(1960); S['sound'] = {k: v for k, v in OLD['sound'].items() if k != 'sources'}
     S['palette'] = {**S['palette'], 'grass': '#6f8a4c', 'meadow': '#8c9c58', 'rock': '#8b877f', 'cliff': '#857a72', 'argillite': '#7b7f74', 'cutRock': '#8a837a', 'scree': '#a29c92', 'snow': '#f4f7fa', 'water': '#1f6a78', 'shallowWater': '#4f9a98', 'forest': '#33482f', 'canopy': '#2c4029', 'farTint': '#96a9c0', 'farTintAmount': .3, 'ice': '#d2e6ee', 'sand': '#a39a86', 'turfNeutral': .3}
@@ -16,7 +16,7 @@ def apply(S, api):
     S['lighting'].update(baked='morning', sun={'elev': 34, 'az': 118}, tune={**S['lighting']['tune'], 'elev': 34, 'az': 118})
     S['terrainBuild'] = {'lakes': True, 'padM': 8500, 'coarseM': 40, 'fineM': 900, 'fineCellM': 10, 'minLakeHa': 1.2, 'lat0': Q.LAT0, 'lakeNames': [[n, *near(a, b)] for n, a, b in OLD['terrainBuild']['lakeNames']]}
     S['relief'] = {'amount': .9, 'drama': .24, 'sharpen': .8, 'gullyM': 380, 'depth': .22, 'clearM': [40, 240]}
-    S['places'] = {'buildingsM': 0, 'liftsM': 0, 'powerM': 0, 'landcoverCellM': 20, 'trimM': 5.2}; S.pop('osm', None); S.pop('buildingKit', None); S.pop('buildings', None)
+    S['places'] = {'buildingsM': 0, 'liftsM': 0, 'powerM': 0, 'landcoverCellM': 20, 'trimM': 5.2};
     S['homes'] = {'set': 'rockies', 'map': False, 'seed': 51, 'yards': False, 'place': []}
     S['glaciers'] = [{**g, **dict(zip(('lat', 'lon'), near(g['lat'], g['lon']))), 'radiusM': round(g['radiusM'] * .62)} for g in OLD['glaciers']]
     g = OLD['lakeIslands'][0]; S['lakeIslands'] = [{**g, **dict(zip(('lat', 'lon'), near(g['lat'], g['lon']))), 'lengthM': 66, 'widthM': 26, 'heightM': 5, 'trees': 9}]
