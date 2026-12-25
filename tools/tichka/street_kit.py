@@ -415,16 +415,17 @@ for k in range(3):      # drapeaux: plain cloths in the race's colours on tall p
     thing(f'fanion{k}', 520, 0)((lambda k: lambda far: (lambda m: (m.rod((0, 0, 0), (0, 7.2, 0), .06, .04, 5, '#e8e0d0'), [m.quad((0, 7.1 - .0 * i, 0), (0, 5.6, 0), (0 + .02, 5.5, 1.9), (.02, 6.9, 2.0), ('#c8302a', '#3c7a58', '#d9a53a')[k], both=True) for i in range(1)], m)[2])(M(197 + k)))(k))
 
 
-def rock(k, bedded=True):
-    """a block or a shelf of the hill's own rock: a few tilted beds, broken at their ends, in calm red-brown"""
-    L, n, th, tilt = ((9., 3, 1.15, .16), (14., 4, 1.35, .13), (6., 2, .95, .2), (20., 5, 1.6, .12))[k]
+def rock(k):
+    """a shelf of the hill's own rock breaking out of the slope: a few tilted beds, thick in the middle and run out to nothing at both ends, broken by joints, in calm red-brown"""
+    L, n, th, tilt = ((11., 3, 1.0, .16), (17., 4, 1.1, .12), (8., 2, .9, .2), (23., 5, 1.2, .10))[k]
     def f(far):
-        m = M(200 + k); R = np.random.default_rng(40 + k); C = ('#92695a', '#a57c62', '#7f5c4e', '#b08a70')
+        m = M(200 + k); R = np.random.default_rng(40 + k); C = ('#8f6858', '#9b7461', '#85604f', '#a27c66'); seg = N(far, round(L / 1.1), 6); X = np.sort(np.r_[-L / 2, R.uniform(-L / 2, L / 2, seg - 1), L / 2]); arch = np.clip(1 - np.abs(2 * X / L) ** 2.2, 0, 1); base = -1.3 * np.ones(seg + 1); z = R.uniform(-.2, .2, seg + 1)
         for b in range(n):
-            y0 = -1.6 + b * th * .92; x0, x1 = -L / 2 + b * R.uniform(.3, 1.1), L / 2 - b * R.uniform(.5, 1.5); z0 = b * R.uniform(.55, .95); D = 5.5 - b * .4; seg = N(far, 7, 3); X = np.linspace(x0, x1, seg + 1); j = R.uniform(-.28, .28, seg + 1); t = R.uniform(-.10, .10, seg + 1); c = rgb(C[(b + k) % 4]); up = lambda x: x * tilt
-            F = [(x, y0 + up(x), z0 + q) for x, q in zip(X, j)]; T = [(x, y0 + th + up(x) + e, z0 + .12 + q) for x, q, e in zip(X, j, t)]; B = [(x, y0 + th + up(x) + .25, z0 + D) for x in X]
-            for i in range(seg): h = c * R.uniform(.93, 1.07); m.quad(F[i + 1], F[i], T[i], T[i + 1], h); m.quad(T[i + 1], T[i], B[i], B[i + 1], h * 1.12)
-            for i, sg in ((0, 1), (seg, -1)): p = [F[i], (X[i], y0 + up(X[i]), z0 + D), B[i], T[i]]; m.quad(*(p[::-1] if sg < 0 else p), c * .88, both=True)
+            t = th * R.uniform(.75, 1.25) * (.12 + .88 * arch) * R.uniform(.72, 1.2, seg + 1); top = base + t; back = 7. - .3 * b; o = R.uniform(-.34, .34, seg + 1); c = rgb(C[(b + k) % 4]); up = X * tilt
+            for i in range(seg):
+                q = (o[i] + z[i] + .75 * b, o[i] + z[i + 1] + .75 * b); h = c * R.uniform(.90, 1.09); u0, u1 = up[i], up[i + 1]; F0, F1, T0, T1 = (X[i], base[i] + u0, q[0]), (X[i + 1], base[i + 1] + u1, q[1]), (X[i], top[i] + u0, q[0] + .16), (X[i + 1], top[i + 1] + u1, q[1] + .16); m.quad(F1, F0, T0, T1, h); B0, B1 = (X[i], top[i] + u0 + .5, back), (X[i + 1], top[i + 1] + u1 + .5, back); m.quad(T1, T0, B0, B1, h * 1.08)
+                if i and not far: d = (o[i - 1] + z[i] + .75 * b, q[0]); m.quad((X[i], base[i] + u0, d[0]), (X[i], base[i] + u0, d[1]), (X[i], top[i] + u0, d[1] + .16), (X[i], top[i] + u0, d[0] + .16), c * .74, both=True)
+            base = top - .04
         return m
     return f
 for k in range(4): thing(f'banc_roche{k}', 700, .3)(rock(k))

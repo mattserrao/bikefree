@@ -30,6 +30,8 @@ def apply(S, api):
                 sx, sy = g(x, y); k = math.hypot(sx, sy); fx, fy = (-sx / k, -sy / k) if k > .04 else (-ux, -uy); done.append((x, y)); it(f'dar{(3, 0, 5, 2, 7, 1, 6, 4)[(len(done) * 3 + seed) % 8]}', float(W.near(la, lo)[1]), 'left', 50, ll=[round(float(la), 7), round(float(lo), 7)], yaw=round(math.degrees(math.atan2(-fx, fy)) + R.uniform(-8, 8), 1), foot=False, up=round((max(h) - min(h)) * .22, 2))
         return len(done)
 
+    # ---- a real house before each blank end wall of the old streets, its windows to the rider
+    for m, l, r in ((11380.5, 'dar3', 'dar2'), (15524.5, 'dar0', 'dar6'), (17270, 'dar6', 'dar3')): it(l, m, 'left', 6.3, foot=False, rot=0); it(r, m - .4, 'right', 6.3, foot=False)
     # ---- Zerkten: the street goes on as a market outside the last houses
     line(212, 'left', ('h1', 'h5', '3', 'h2', '7')); it('stall3', 268, 'left', 7.6) if False else None; folk(250, 'left', 8.2, 6, 20); it('mule0', 296, 'left', 7.8, rot=70); it('potrow', 224, 'left', 8.4)
     # ---- hamlets by the road: (houses, then what makes each its own)
@@ -53,7 +55,7 @@ def apply(S, api):
     it('moulin', 13512, 'left', 15, foot=False); it('mule2', 13496, 'left', 9.6, rot=90); folk(13500, 'left', 9, 2, 5)
     it('ammonite', 13976, 'left', 9.6, rot=24, scale=1.15); it('stall2', 13990, 'left', 8.7); it('stall0', 13997, 'left', 8.7); line(14006, 'left', ('h6', '1')); folk(13994, 'left', 7.5, 4, 9)
     # ---- Taddert's tea stop: before and behind the street
-    line(15503, 'left', ('h4',)); line(15944, 'left', ('h3', '5')); line(15946, 'right', ('h5', '3')); [it('banc', 15947 + 3.2 * k, 'left', 7.5) for k in range(3)]; tea(15963, 'left', 7.8); folk(15955, 'left', 8.2, 5, 9)
+    line(15944, 'left', ('h3', '5')); line(15946, 'right', ('h5', '3')); [it('banc', 15947 + 3.2 * k, 'left', 7.5) for k in range(3)]; tea(15963, 'left', 7.8); folk(15955, 'left', 8.2, 5, 9)
     line(16588, 'right', ('0', '7', '4')); it('mule0', 16650, 'right', 9.4, rot=80); folk(16620, 'right', 8.6, 3, 15)
     line(17496, 'left', ('h0', 'h3', '6', '1')); line(17498, 'right', ('h2', '3', 'h4', '7')); [it('ligne', 17548 + 8 * k, 'right', 8.4) for k in range(2)]; [it('banc', 17512 + 3.4 * k, 'left', 7.6) for k in range(4)]; folk(17530, 'left', 8, 5, 25); folk(17530, 'right', 8.3, 4, 25)
     # ---- the corners of the bare climb, each with its own goods

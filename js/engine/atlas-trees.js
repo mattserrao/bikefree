@@ -5,5 +5,5 @@
 export const ATLAS_KINDS = {
   atlasalmond: ['yoshino', 5.4, 3.1, [.80, .655, .665], 'bloom'], atlasalmondsmall: ['yoshino', 4.2, 2.5, [.84, .73, .72], 'bloom'],
   atlaswalnut: ['wideoak', 13, 6.0, [.098, .128, .046]], atlaswalnutold: ['wideoak', 15.5, 7.2, [.082, .110, .040]],
-  thurifer: ['round', 6.2, 2.7, [.066, .088, .044]], thuriferlow: ['round', 3.9, 2.4, [.075, .095, .048]],
+  thurifer: ['round', 6.2, 2.7, [.098, .112, .062]], thuriferlow: ['round', 3.9, 2.4, [.108, .120, .068]],
 };

@@ -13,18 +13,19 @@ def apply(S, api):
     S['relief'] = {'amount': 0, 'drama': .3, 'sharpen': .75, 'gullyM': 420, 'depth': .2, 'clearM': [45, 260]}
     S['place'][:] = [p for p in S['place'] if p['asset'] not in GONE and not (p['asset'] == 'ma_mosque' and p['atM'] < 1000)]
     for q in S['vegetation']['zones']['bands']: q['mix'] = {'genevrier': 1} if q.get('maxM', 9e9) > 1500 else {'genevrier': .74, 'olivo': .16, 'noyer': .10}      # (blossom and walnuts where people planted them, not all over the hills)
+    S['vista']['clouds'] = {**S['vista']['clouds'], 'count': 5}
     S['places'].update(none=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'none.json'))), lanes=False)
     flat = lambda m, sd: any(a - 8 < m < b + 8 and s == sd for a, b, s, *_ in BENCHES)
     # ---- rock: long tilted beds where the road is cut in, the same rock breaking out of the slopes above, loose blocks at its foot
     TONES = (('#8c6555', '#a87f64'), ('#7d5f58', '#a08068'), ('#96705a', '#b48f70'))
     S['rockCuts'] = [{'fromM': a, 'toM': b, 'side': sd, 'footM': 7.6, 'maxM': (7.5, 10, 6.5, 9)[k % 4], 'minM': 1.6, 'backM': 8, 'bedM': (1.5, 1.9, 1.3)[k % 3], 'jointM': 9, 'deepM': .7, 'color': TONES[k % 3][0], 'color2': TONES[k % 3][1], 'wet': 0, 'seed': k} for k, (a, b, sd) in enumerate(ROCK)]
     for k, (a, b, sd) in enumerate(ROCK):
-        for m in np.arange(a + 20, b - 10, 62): it(f'banc_roche{R.randrange(4)}', m + R.uniform(-16, 16), sd, R.uniform(24, 44), rot=R.randrange(-14, 15), scale=round(R.uniform(.9, 1.5), 2), up=-.5, foot=False)
+        for m in np.arange(a + 20, b - 10, 95): it(f'banc_roche{R.randrange(4)}', m + R.uniform(-16, 16), sd, R.uniform(24, 44), rot=R.randrange(-14, 15), scale=round(R.uniform(.9, 1.5), 2), up=-.7, foot=False)
         for m in np.arange(a, b, 21): R.random() < .55 and it(f'bloc{R.randrange(3)}', m + R.uniform(-8, 8), sd, R.uniform(7.2, 8.4), scale=round(R.uniform(.25, .6), 2), rot=R.randrange(360), up=-.1)
     for m in range(17800, 30400, 46):      # (the bare climb and the heights: a shelf or a block near the road every so often, both sides)
         sd = ('left', 'right')[(m // 46) % 2]
         if flat(m, sd): continue
-        if R.random() < .42: it(f'banc_roche{R.randrange(4)}', m, sd, R.uniform(15, 30), rot=R.randrange(-20, 21), scale=round(R.uniform(.55, 1.1), 2), up=-.4, foot=False)
+        if R.random() < .42: it(f'banc_roche{R.randrange(4)}', m, sd, R.uniform(15, 30), rot=R.randrange(-20, 21), scale=round(R.uniform(.55, 1.1), 2), up=-.5, foot=False)
         elif R.random() < .7: k = R.choice((.5, .8, 1.1, 1.6, 2.1)); it(f'bloc{R.randrange(3)}', m, sd, 8.5 + k + R.uniform(0, 7), scale=k, rot=R.randrange(360), up=round(-.12 * k, 2))
     # ---- fields below the road: a wall along the edge of each step, barley on the nearest, almonds in flower and walnuts between
     for n, (a, b, sd, r0, r1, drop, slope) in enumerate(STEPS):

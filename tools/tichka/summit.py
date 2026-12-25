@@ -11,14 +11,18 @@ def apply(S, api):
     for m, a in zip((30606, 30616, 30626.5, 30637), ('hanut0', 'hanut1', 'dar3', 'hanut2')): it(a, m, 'left', 14, foot=False)
     for m, a in zip((30690, 30701, 30712, 30722, 30732), ('dar1', 'hanut6', 'hanut4', 'dar0', 'hanut5')): it(a, m, 'left', 14.5, foot=False)
     for m, a in zip((30606, 30617, 30628), ('dar4', 'hanut5', 'hanut1')): it(a, m, 'right', 14, foot=False)
-    for m, a in zip((30776, 30787, 30798), ('hanut0', 'dar7', 'hanut2')): it(a, m, 'right', 15, foot=False)
+    for m, a in zip((30822, 30834, 30846), ('hanut4', 'dar7', 'hanut5')): it(a, m, 'right', 15, foot=False)
+    m = 30650      # the outer side of the bend: the row the road runs straight at
+    for a, w in (('hanut0', 8.0), ('dar5', 7.4), ('hanut3', 9.6), ('dar2', 10.0), ('hanut6', 8.2), ('dar0', 8.6), ('hanut2', 8.8), ('dar6', 9.2)): it(a, m + w / 2, 'right', 15.5, foot=False); m += w + 2.6
+    for m, a in zip((30806, 30818, 30830, 30842, 30854), ('dar4', 'hanut1', 'dar3', 'hanut6', 'dar1')): it(a, m, 'left', 15, foot=False)
     it('auberge', 30880, 'right', 17, foot=False); it('borne', 30962, 'left', 13.5, rot=-24, foot=False)
-    [it('ligne', 30652 + 8 * k, 'left', 13) for k in range(3)]; [it('potrow', 30640 + 4.4 * k, 'right', 13) for k in range(7)]; it('ammonite', 30680, 'left', 13, rot=16); [it(f'stall{k % 4}', 30744 + 7 * k, 'left', 13.5) for k in range(5)]; it('khaima', 30826, 'left', 21, rot=6)
+    [it('ligne', 30652 + 8 * k, 'left', 13) for k in range(3)]; [it('potrow', 30640 + 4.4 * k, 'right', 13) for k in range(7)]; it('ammonite', 30680, 'left', 13, rot=16); [it(f'stall{k % 4}', 30744 + 7 * k, 'left', 13.5) for k in range(5)]; it('khaima', 30900, 'left', 18, rot=6)
     # where the ride looks
     la, lo = W.ll(W.pos(W.end)[0] + math.sin(math.radians(PEAK[0])) * PEAK[1], W.pos(W.end)[1] + math.cos(math.radians(PEAK[0])) * PEAK[1])
     S['sights'] = [{'name': 'The peak behind the pass', 'lat': round(float(la), 6), 'lon': round(float(lo), 6), 'topM': PEAK[2], 'wideM': 3200}, {'name': 'The bends of Tichka', 'lat': round(float(W.at(24200)[0]), 6), 'lon': round(float(W.at(24200)[1]), 6), 'topM': 1950, 'wideM': 500}]
-    # the cloud: it comes up behind the ridge on the right of the last kilometres and spills down this side
-    ex, ey = W.pos(30700); at = lambda deg, d: [round(float(v), 5) for v in W.ll(ex + math.sin(math.radians(deg)) * d, ey + math.cos(math.radians(deg)) * d)]
-    S['cloudFall'] = [{'path': [at(176, 3900), at(180, 3300), at(186, 2700), at(194, 2100), at(204, 1650), at(216, 1300)], 'widthM': [900, 1300], 'count': 420, 'sizeM': [110, 270], 'mps': 11, 'deepM': 60, 'seed': 153, 'keys': [[27800, 0], [28800, 1]]}]
+    # the cloud: it banks up behind the ridges past the last bends and pours over the saddle between the two snow mountains, and over the long ridge left of it
+    ex, ey = W.pos(30500); at = lambda deg, d: [round(float(v), 5) for v in W.ll(ex + math.sin(math.radians(deg)) * d, ey + math.cos(math.radians(deg)) * d)]
+    S['cloudFall'] = [{'path': [at(252, 3300), at(248, 2700), at(245, 2150), at(242, 1700), at(239, 1300), at(234, 950), at(228, 720)], 'widthM': [800, 760], 'count': 520, 'sizeM': [130, 300], 'mps': 12, 'deepM': 120, 'seed': 153, 'keys': [[27600, 0], [28600, 1]]},
+                      {'path': [at(196, 2300), at(198, 1850), at(200, 1450), at(202, 1150), at(204, 900), at(207, 700)], 'widthM': [1100, 1000], 'count': 420, 'sizeM': [130, 280], 'mps': 11, 'deepM': 90, 'seed': 911, 'keys': [[28300, 0], [29300, 1]]}]
     S['raceDay'].update(look=LOOK, winter=True, trousers=True, tops=LOOK['shirts']); S['people'] = {'region': 'maghreb', 'tempC': 12}
     S['finishView'].update(bearingDeg=PEAK[0], side='right', liftM=4, pitchDeg=5, pushM=4)
