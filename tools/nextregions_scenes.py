@@ -287,13 +287,12 @@ def dynjandi():
     S['place'] += [put('il_dynjandi', 29420, 'left', 622, pinned=True, clearM=40)] + at('il_varda', *[(m, sd, 9) for m, sd in ((6200, 'left'), (8800, 'right'), (11200, 'left'), (14600, 'right'), (18900, 'left'))], clear=2) + at('il_skilti', (900, 'right', 6), (END - 900, 'right', 6), clear=2) + at('il_rett', (2600, 'left', 40), clear=14) + IS.parked(R, [(END - 160, 'right'), (END - 200, 'right')]); return S
 
 
-def jokulsarlon():
-    FJA, LAG = 20530, 30250
-    S, END, FIN, R = icel('jokulsarlon', 'Jökulsárlón', 'South Iceland', 'Flat, cold and strange. The Ring Road squeezed between the ice cap and the ocean: grey gravel plains, glacier tongues coming down between black mountains on the left, a glimpse of Fjallsárlón, and at the end a bridge, with blue icebergs drifting under it to the sea.', 32042,
-        [sight('Jökulsárlón', 64.0600, -16.2100, heightM=20, wideM=2500), sight('Öræfajökull', 63.9900, -16.6500, 1900, 9000)], sea='right', lakes=True, sun=(20, 128), preview=FJA)
-    S['snowLineM'] = 700; S['sound'] = {'note': 'wind over gravel, skuas, ice cracking, the river running out under the bridge', 'base': {'woods': .0, 'open': .55}}; climbs(S); race(S, IS, FIN, END, 32042, ['JÖKULSÁRLÓN', 'VATNAJÖKULL'], [(FJA, 'Fjallsárlón')], 'Hof', 'Jökulsárlón', (FJA, 'Fjallsárlón')); signs(S, IS, END, 'Hringvegurinn', 'Hof', 'Jökulsárlón', 5, (FJA - 200, 'Fjallsárlón'))
-    S['terrainBuild'].update(lagoonsAtSea=True, osmCorridorM=5200, waterFile='tools/sources/new-regions/jokulsarlon-lagoon.json', lakeLevels=[{'lat': 64.065, 'lon': -16.215, 'level': .9}], caps=[{'box': [64.0445, -16.305, 64.095, -16.150], 'm': 2.5}]); S['homes']['villages'] = [{'fromM': 150, 'toM': 450, 'setbackM': 14}]; S['homes']['place'] = [{'asset': 'ih_torfbaer', 'atM': 520, 'side': 'left', 'offM': 34}, {'asset': 'ih_fjos', 'atM': 5200, 'side': 'left', 'offM': 44}]
-    S['place'] += [put('il_hengibru', LAG, 'right', 0, facing='along', overRoad=True, pinned=True, clearM=8)] + at('il_tunga', (12500, 'left', 3200), (24500, 'left', 3600), clear=300, scale=10) + along('il_hjolabatur', (END - 180, 'left', 16), clear=4) + at('il_varda', (9000, 'right', 9), (16800, 'left', 9), clear=2) + IS.parked(R, [(LAG + 220, 'right'), (LAG + 250, 'right'), (FJA, 'left')]); return S
+def jokulsarlon():      # [jokulsarlon treatment, 25 Dec 2026] drawn together to 19.7 km; the road, the land, the ice and all that stands there: tools/jokulsarlon/
+    FJA, CAV, LAG = 11600, 6070, 18480
+    S, END, FIN, R = icel('jokulsarlon', 'Jökulsárlón', 'South Iceland', 'Out of the green fields of Hof, under black mountains, towards the ice. The road runs through the blue tip of a glacier, along the still water of Fjallsárlón and over a bare plain, and ends at the lagoon, where icebergs drift under the bridge to the sea and the surf lays them on black sand.', 32042,
+        [sight('Jökulsárlón', 64.0475, -16.1960, heightM=22, wideM=900), sight('Kvíárjökull', 63.9787, -16.3440, heightM=48, wideM=420), sight('Fjallsjökull', 64.0253, -16.3210, heightM=56, wideM=1700)], sea='right', lakes=True, sun=(15, 134), preview=18330)
+    S['snowLineM'] = 700; S['sound'] = {'note': 'wind over gravel, skuas, ice cracking, the river running out under the bridge', 'base': {'woods': .0, 'open': .55}}; climbs(S); race(S, IS, FIN, END, 32042, ['JÖKULSÁRLÓN', 'VATNAJÖKULL'], [(FJA, 'Fjallsárlón')], 'Hof', 'Jökulsárlón', (FJA, 'Fjallsárlón')); signs(S, IS, END, 'Hringvegurinn', 'Hof', 'Jökulsárlón', 5, (10650, 'Fjallsárlón'))
+    from jokulsarlon import dress; return dress(S, dict(END=END, FIN=FIN, R=R, put=put, at=at, along=along, IS=IS, FJA=FJA, CAV=CAV, LAG=LAG))
 
 
 # ---------------------------------------------------------------------------------- East Africa

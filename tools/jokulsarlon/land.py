@@ -92,7 +92,8 @@ def _shape(X, Y, h):
     # glaciers: the bed under the ice, and moraine heaped before and beside it
     under = np.full(h.shape, -1e4)
     for n in plan.TONGUES:
-        z, into = ice(n, X, Y); up = Line(soft(plan.TONGUES[n], 30)).near(X, Y)[1]; top = S(250, 900, up); on = into > 0; under = np.maximum(under, into); bed = ndimage.gaussian_filter(z, 2) - 5.; h = np.where(on, np.where(top < 1, h + (bed - h) * top, bed), h)
+        z, into = ice(n, X, Y); up = Line(soft(plan.TONGUES[n], 30)).near(X, Y)[1]; top = S(250, 900, up); on = into > 0; under = np.maximum(under, into); foot = {'Kvíárjökull': 13., 'Fjallsjökull': plan.FJALLS, 'Breiðamerkurjökull': 10.}[n] - 1.5; bed = foot + (ndimage.gaussian_filter(z, 2) - 6. - foot) * S(8, 44, into);      # (never through the wall of ice)
+         h = np.where(on, np.where(top < 1, h + (bed - h) * top, bed), h)
         ridge = {'Kvíárjökull': 22, 'Fjallsjökull': 9, 'Breiðamerkurjökull': 8}[n]; w = {'Kvíárjökull': 46, 'Fjallsjökull': 60, 'Breiðamerkurjökull': 85}[n]; bank = ridge * np.exp(-((into + w * 1.25) / (w * .62)) ** 2) * (.65 + .5 * noise(X, Y, 120, 31)); h = np.where(~on & (sea < -60), h + np.maximum(bank, 0) * S(34, 120, r) * S(300, 900, up), h)
     ids = np.zeros(h.shape, np.uint8); rv = rivers(R)
     for i, (n, level, ring) in enumerate(lagoons(R)):
@@ -104,6 +105,7 @@ def _shape(X, Y, h):
         L = Line(q); d, along, _, V = L.near(X, Y); half, z = V[..., 2], V[..., 3]; bed = z + .25 * noise(X, Y, 60, 41) + np.maximum(d - half * .8, 0) * .02; at = plan.RIVERS[n]['at']; free = np.abs(m - at) < half + 6; k = S(half + 46, half + 4, d) * np.where(free, 1, S(15, 42, r)); h = np.where((sea < -8) & (ids == 0), h + (np.minimum(bed, h) - h) * k + np.maximum(bed - h, 0) * k * .8, h)
     keep = S(17, 11.5, r) * (~((m > plan.BRIDGE[0] + 6) & (m < plan.BRIDGE[1] - 6))); 
     for n, q in plan.RIVERS.items(): keep = keep * ~(np.abs(m - q['at']) < 23)
+    a, b = plan.CAVE; keep = np.maximum(keep, S(29, 20, r) * (m > a - 40) * (m < b + 40))      # (room for the vault)
     h = h + (road - .5 - h) * keep; ids[(r < 13) & (keep > 0)] = 0
     return h, ids
 
