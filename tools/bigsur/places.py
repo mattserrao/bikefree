@@ -1,4 +1,5 @@
 """What people have built, chapter by chapter: the inn and garden walls of Carmel Highlands, the old barn at Soberanes, the mailboxes of Palo Colorado, the ranch and its school, the redwood valley with its cabins, the village and the River Inn at the turn."""
+import os
 from .coast import rel, LAND
 from .ground import river, SLOPES
 
@@ -21,7 +22,7 @@ def apply(S, api):
     P += [put('bs_school', 24210, 'right', 21, clearM=9, **K), put('bs_ranch', 24900, 'left', 25, clearM=11, **K), put('bs_barnred', 24962, 'left', 27, rot=6, clearM=15, **K), put('bs_barn', 25026, 'left', 30, rot=-14, clearM=15, **K), put('bs_windmill', 24868, 'left', 13.5, clearM=5, **K), put('bs_windmill', 26120, 'right', 26, clearM=5, **K), put('bs_barn', 27420, 'right', 34, rot=20, clearM=15, **K), put('bs_windmill', 27480, 'right', 21, clearM=5, **K), put('bs_mailrow', 28560, 'left', 7.8, clearM=3, **K), put('bs_barnred', 23760, 'left', 34, rot=-10, clearM=15, **K)]
     row = lambda a, b, l, sd, sp, e, k=1., **o: {'fromM': a, 'toM': b, 'lateralM': l, 'everyM': e, 'species': list(sp), 'gap': .08, 'sides': sd, 'scale': k, **o}; gum, cyp, red, oak = ('redgum0', 'redgum1'), ('mulga1',), ('giantredwood0', 'giantredwood1'), ('leccio0', 'leccio1')
     S['treeRows'] += [row(24040, 24160, 16, 'left', cyp, 12), row(24690, 24850, 13, 'left', cyp, 13), row(25100, 25260, 14, 'left', cyp, 14), row(25760, 26050, 13, 'left', gum, 17, 1.1), row(25780, 26030, 13, 'right', gum, 19, 1.0), row(26500, 26680, 12, 'left', oak, 21), row(26880, 27080, 13, 'right', cyp, 13), row(27200, 27400, 13, 'left', gum, 18, 1.1), row(27820, 28080, 12, 'left', oak, 20), row(28300, 28520, 12, 'right', oak, 18), row(28640, 28900, 12, 'left', oak, 19), row(29060, 29320, 12.5, 'right', oak, 19),
-                      row(12240, 12330, 11, 'left', red, 12, .8), row(12470, 12550, 12, 'left', red, 12, .85), row(12250, 12540, 24, 'left', red, 14, .9), row(29560, 29900, 12, 'left', red, 17, .75), row(29700, 30420, 10.5, 'right', red, 21, .85), row(29940, 30420, 11, 'left', red, 19, .9), row(30520, 31320, 10, 'left', red, 18, 1.0), row(30520, 30900, 10, 'right', red, 20, .95), row(31020, 32260, 9.6, 'right', red, 23, 1.0), row(31420, 31880, 9.6, 'left', red, 17, 1.05), row(31980, 32480, 9.6, 'left', red, 16, 1.1)]
+                      row(12240, 12330, 11, 'left', red, 12, .8), row(12470, 12550, 12, 'left', red, 12, .85), row(12250, 12540, 24, 'left', red, 14, .9), row(29560, 29900, 12, 'left', red, 17, .75), row(29700, 30420, 10.5, 'right', red, 21, .85), row(29940, 30420, 11, 'left', red, 19, .9), row(30520, 31320, 10, 'left', red, 34, 1.0), row(30520, 30900, 10, 'right', red, 38, .95), row(31020, 32260, 9.6, 'right', red, 41, 1.0), row(31420, 31880, 9.6, 'left', red, 33, 1.05), row(31980, 32480, 9.6, 'left', red, 31, 1.1)]
     # ---- 28.8 to 33: the redwood valley
     for i, m in enumerate((29980, 30260, 30640, 30860, 31130, 31290, 31520, 31700, 31820, 32040, 32160, 32250, 32450)):
         sd = ('left', 'right')[i % 2] if m < 32000 else 'left'
@@ -30,7 +31,7 @@ def apply(S, api):
     P += [put('bs_log', m, sd, 9.2, facing='along', rot=R.randint(80, 100), y=-.1, clearM=2, **K) for m, sd in ((30120, 'left'), (30760, 'right'), (31210, 'left'), (31600, 'right'), (32100, 'right'))]
     P += [put(a, m, sd, 17, rot=t, clearM=8, **K) for a, m, sd, t in (('bs_cabin', 30470, 'left', 8), ('bs_cabinb', 30960, 'right', -6), ('bs_cabinb', 31370, 'left', 0), ('bs_cabin', 31930, 'left', -8), ('bs_cabin', 32340, 'right', 6), ('bs_cabinb', 32590, 'right', 0), ('bs_cabin', 32625, 'right', 8), ('bs_cabinb', 32750, 'left', 0), ('bs_cabin', 32790, 'left', 6), ('bs_cabinb', 32935, 'left', 0))]
     P += [put('bs_store', 32690, 'right', 17.5, clearM=9, **K), put('bs_riverinn', 32885, 'right', 20.5, clearM=17, **K), put('bs_gate', 32966, 'right', 0, facing='along', rot=0, roadYM=0, overRoad=True, clearM=0, **K), put('bs_cabrio', 32715, 'right', 9.5, facing='along', rot=172, clearM=2, **K), put('bs_mailrow', 32660, 'left', 8.0, clearM=3, **K)]
-    riv = river(); S['streams'] = [{'name': 'Big Sur River', 'path': [q[:2] for q in LAND['river']], 'widthM': 10, 'minRoadM': 16, 'belowRoadM': 2.6, 'bedM': .8, 'color': '#2f4f46', 'riffle': .5, 'roadKeepM': 9}]
+    riv = river(); S['streams'] = [{'name': 'Big Sur River', 'path': [q[:2] for q in LAND['river']], 'widthM': 10, 'minRoadM': 16, 'belowRoadM': 2.6, 'bedM': .8, 'color': '#2f4f46', 'riffle': .5, 'roadKeepM': 9}] + creeks(S, api)
     chair = next(b for a, b in riv if a <= 32812); level = min(LAND['river'], key=lambda q: abs(W.off(q[0], q[1], 32812)[0] - chair))[2]; P.append(put('bs_chairs', 32812, 'right', round(chair - 2.6, 1), yAbs=round(level + .02, 2), scale=1.25, overRoad=True, clearM=0, **K)); api['chairs'] = (32812, chair - 2.6, level)
     P += run('bs_wall', 32500, 32560, 'left', 7.2, 4) + run('bs_wall', 32440, 32560, 'right', 7.2, 4); VL = [(m, sd, l) for sd, l, ms in (('right', 7.2, (32440, 32500, 32560, 32640, 32745, 32850, 32925)), ('left', 7.2, (32500, 32560, 32680, 32725, 32820, 32880))) for m in ms]; P += [put('bs_lantern', m, sd, l, keep=True, overRoad=True, clearM=.5) for m, sd, l in VL]; api['lamps'] = api['lamps'] + VL
     S['paving'] += [{'fromM': 60, 'toM': 150, 'reachM': 15, 'color': '#a2937c', 'pattern': 'plain', 'town': False}, {'fromM': 32670, 'toM': 32712, 'reachM': 12, 'color': '#8f8068', 'pattern': 'plain', 'town': False}, {'fromM': 32862, 'toM': 32912, 'reachM': 12, 'color': '#8f8068', 'pattern': 'plain', 'town': False}]
@@ -38,3 +39,22 @@ def apply(S, api):
     boards = lambda *q: [{'atM': m, 'kind': k, 'style': 'us', 'title': t, 'lines': list(l), 'side': sd, 'front': True} for m, k, t, l, sd in q]
     S['boards'] = boards((230, 'town', 'Carmel Highlands', (), 'right'), (1950, 'info', 'Highway 1', ('Big Sur 19 mi',), 'right'), (4800, 'info', 'Soberanes Point', (), 'right'), (9250, 'info', 'Garrapata Beach', (), 'right'), (12290, 'info', 'Palo Colorado', (), 'right'), (14420, 'info', 'Rocky Creek', (), 'right'), (16980, 'info', 'Hurricane Point', ('Elevation 550 ft',), 'right'), (20820, 'info', 'Little Sur River', (), 'right'), (23380, 'info', 'Point Sur Light Station', (), 'right'), (28700, 'info', 'Andrew Molera', ('Big Sur River',), 'right'), (32270, 'town', 'Big Sur', (), 'right'))
     S['signs'] = [{'atM': 15330, 'side': 'inland', 'label': 'BIXBY CREEK BRIDGE', 'subtitle': 'BUILT 1932'}]; S['lookouts'] = [{'atM': 15230, 'side': 'ocean', 'widthM': 9, 'lengthM': 36}, {'atM': 17420, 'side': 'ocean', 'widthM': 9, 'lengthM': 44}, {'atM': 9620, 'side': 'ocean', 'widthM': 8, 'lengthM': 60}, {'atM': 23240, 'side': 'ocean', 'widthM': 8, 'lengthM': 36}]
+
+
+def creeks(S, api):
+    """The creeks under the white bridges, followed down the shaped ground to the beach (the engine's own tracing ran on over the bay)."""
+    import math
+    from .ground import GRID, Grid, ROOT, sampler
+    W = api['W']; h = sampler(Grid(os.path.join(ROOT, GRID))); out = []
+    for name, a, b, up, wide in (('Granite Canyon', 7672, 7770, 200, 4), ('Garrapata Creek', 9898, 9990, 380, 5), ('Rocky Creek', 14536, 14664, 260, 5), ('Bixby Creek', 15604, 15796, 620, 7)):
+        m0 = min(range(a, b, 3), key=lambda m: h(*W.at(m, 0))); x0, y0 = W.xy(*W.at(m0, 0)); hx, hy = (lambda p: (p[0] - x0, p[1] - y0))(W.xy(*W.at(m0, 10)))
+
+        def trace(sg, L, down):
+            x, y = x0, y0; t = math.atan2(hy * sg, hx * sg); P = []
+            for _ in range(int(L / 9)):
+                best = min((h(*W.ll(x + 9 * math.cos(t + k * .17), y + 9 * math.sin(t + k * .17))) + abs(k) * .12, k) for k in range(-6, 7)); t += best[1] * .17; x += 9 * math.cos(t); y += 9 * math.sin(t); P.append((x, y))
+                if down and h(*W.ll(x, y)) < .5: break
+            return P
+        P = trace(-1, up, False)[::-1] + [(x0, y0)] + trace(1, 700, True); P = [P[0]] + [tuple((P[i - 1][j] + 2 * P[i][j] + P[i + 1][j]) / 4 for j in (0, 1)) for i in range(1, len(P) - 1)] + [P[-1]]
+        out.append({'name': name, 'path': [[round(v, 6) for v in W.ll(*p)] for p in P[::2] + ([P[-1]] if len(P) % 2 == 0 else [])], 'widthM': wide, 'minRoadM': 0, 'belowRoadM': 12, 'bedM': .5, 'color': '#3b5a50', 'riffle': .9, 'foam': .5, 'wild': .5, 'roadKeepM': 9})
+    return out
