@@ -53,17 +53,17 @@ def bergs():
     # the black beach: clear stones of ice where the surf left them, thickest by the river's mouth
     k = 0
     for _ in range(30000):
-        if k >= 460: break
-        m = rg.uniform(17350, 19250); side = 1; off = 13 + 217 * rg.random() ** 1.5; x, y = xy(m, off); r, _, _, _ = R.near(np.array([x]), np.array([y])); cr, _, cs, _ = C.near(np.array([x]), np.array([y])); sea = float(cr[0] * cs[0]); s = .5 + 3.6 * rg.random() ** 2.4
-        want = math.exp(-((m - (18480 if m < 18480 else min(m, 19050))) / 330) ** 2) * (1 if sea > -75 else .55)
+        if k >= 560: break
+        m = rg.uniform(17050, 19300); side = 1; off = 13 + 217 * rg.random() ** 1.5; x, y = xy(m, off); r, _, _, _ = R.near(np.array([x]), np.array([y])); cr, _, cs, _ = C.near(np.array([x]), np.array([y])); sea = float(cr[0] * cs[0]); s = .5 + 3.6 * rg.random() ** 2.4
+        want = math.exp(-((m - (18480 if m < 18480 else min(m, 19050))) / (620 if m < 18480 else 330)) ** 2) * (1 if sea > -75 else .55)
         if r[0] < 13 + s or sea > -6 or sea < -260 or (18725 < m < 18850 and off < 62) or (18990 < m < 19060 and off < 40) or rg.random() > want or land.inside(np.array([x]), np.array([y]), J)[0] or not free(x, y, s, 1.4): continue
         L.append([round(x, 1), round(y, 1), round(s, 2), 6 if rg.random() < .8 else int(rg.choice([0, 3])), int(rg.integers(0, 360)), 0, 0, None]); k += 1
     # stranded on the plain, where the ice has just let go of the land: single blocks, each one an event
-    for m, off, s, sh in ((13120, 24, 5.5, 0), (13290, -30, 3.2, 3), (14230, -26, 7.5, 5), (14520, 22, 4.2, 2), (15050, 30, 6.4, 0), (15120, 24, 2.4, 6), (15480, -24, 9.0, 4), (16010, 22, 5.0, 3), (16240, -34, 7.0, 1), (6420, 22, 4.6, 0), (6470, -20, 3.0, 3), (5790, 19, 3.6, 2), (5830, -21, 2.6, 0)): x, y = xy(m, off); L.append([round(x, 1), round(y, 1), s, sh, int(rg.integers(0, 360)), 0, 0, None])
+    for m, off, s, sh in ((13120, 24, 5.5, 0), (13290, -30, 3.2, 3), (14900, 27, 7.0, 2), (15010, -25, 11.0, 5), (15060, -40, 5.0, 3), (15140, 26, 13.0, 0), (15170, 17, 2.6, 6), (15250, -20, 4.0, 2), (15330, -34, 9.0, 1), (15400, 22, 6.0, 5), (15480, -27, 13.0, 4), (15540, -18, 3.0, 6), (15620, 30, 10.0, 1), (15700, -30, 8.0, 0), (15790, 21, 5.0, 3), (15880, -24, 7.5, 5), (15960, 34, 12.0, 0), (16080, -23, 6.0, 2), (16190, 24, 8.0, 5), (16260, -30, 9.0, 1), (16380, 20, 4.0, 3), (16700, 24, 6.0, 0), (16910, 30, 8.0, 5), (17130, 22, 5.0, 2), (17320, 27, 7.0, 1), (17560, 23, 4.5, 0), (6420, 22, 4.6, 0), (6470, -20, 3.0, 3), (5790, 19, 3.6, 2), (5830, -21, 2.6, 0)): x, y = xy(m, off); L.append([round(x, 1), round(y, 1), s, sh, int(rg.integers(0, 360)), 0, 0, None])
     w = plan.LAGOON - .1; run = [(-230, 370, w), (-110, 300, w), (-20, 238, w), (38, 182, w), (66, 140, w), (86, 90, w), (100, 30, w), (110, -40, w), (124, -95, .3), (162, -175, .1), (215, -260, 0)]
     return {'origin': [LAT0, LON0], 'list': L, 'drift': [{'path': [list(map(float, p)) for p in run], 'level': plan.LAGOON - .1, 'count': 72, 'sizes': [1.6, 9.0], 'speed': .9, 'wideM': 24, 'shapes': [0, 2, 3, 6, 5], 'seed': 4}],
             'rolls': [{**ROLL, 'level': plan.LAGOON, 'sizeM': 48, 'shape': 0, 'seed': 6, 'headDeg': 40, 'fromM': 18165, 'toM': 18900}]}
 
 
 def apply(S, api):
-    S['iceTongues'] = tongues(); S['iceCaves'] = [{'fromM': CAVE[0], 'toM': CAVE[1], 'halfM': 7.6, 'highM': 8.6, 'seed': 3, 'shafts': [CAVE[0] + 92, CAVE[1] - 88], 'archM': 10, 'ash': .3}]; S['icebergs'] = bergs()
+    S['iceTongues'] = tongues(); S['iceCaves'] = [{'fromM': CAVE[0], 'toM': CAVE[1], 'halfM': 7.6, 'highM': 8.6, 'seed': 3, 'shafts': [CAVE[0] + 92, CAVE[1] - 88], 'archM': 10, 'collarM': 18, 'ash': .3}]; S['icebergs'] = bergs()

@@ -27,19 +27,20 @@ def apply(S, api):
     P += [put('is_torfkirkja', 470, 'left', 25, clearM=9, keep=True), put('is_torfbaer', 905, 'left', 30, clearM=14, keep=True), put('is_hlada', 962, 'left', 26, clearM=7, keep=True), put('is_hlada', 1010, 'left', 31, clearM=7, keep=True, rot=-14)]
     # the foot of the mountains: what the old surf left standing, a fold, cairns that marked the way over the sands
     P += [put(a, m, s, l, scale=k, rot=r, clearM=6, keep=True) for a, m, s, l, k, r in (('is_drangar', 3180, 'left', 34, 1.5, 0), ('is_drangarb', 3225, 'left', 62, 1.9, 60), ('is_drangarb', 3300, 'right', 40, 1.1, 120), ('is_drangar', 3420, 'left', 27, .9, 200), ('is_drangar', 4620, 'left', 44, 1.4, 150), ('is_drangarb', 4700, 'left', 24, .8, 20),
-        ('is_drangar', 7240, 'left', 52, 1.7, 240), ('is_drangar', 9640, 'left', 36, .9, 40), ('is_drangarb', 13560, 'right', 38, 1.1, 90), ('is_drangar', 14760, 'left', 34, .9, 300))]
-    P += at('il_rett', (3700, 'left', 34), clear=12) + at('il_varda', (2920, 'right', 9), (4440, 'left', 9), (7200, 'right', 10), (8640, 'right', 9), (9880, 'left', 10), (13760, 'left', 9), (14600, 'right', 9), (15820, 'right', 9), clear=2)
+        ('is_drangar', 7240, 'left', 52, 1.7, 240), ('is_drangarb', 13560, 'right', 38, 1.1, 90), ('is_drangar', 14760, 'left', 34, .9, 300))]
+    P += at('il_rett', (3700, 'left', 34), clear=12) + at('is_steinmann', (2920, 'right', 9), (4440, 'left', 9), (7200, 'right', 10), (8640, 'right', 9), (9880, 'left', 10), (13760, 'left', 9), (14600, 'right', 9), (15820, 'right', 9), clear=2)
     # the black fall, its basalt, its water; more basalt by the road before and after it
     la, lo = ll(*plan.FALL['at']); bear = math.degrees(math.atan2(*plan.FALL['look'])) % 360; P.append(put('is_svartifoss', 4250, 'left', 96, rot=TURN, clearM=0, keep=True, unlessBuilt=0)); S['placeReachM'].update(is_svartifoss=5000, is_studlar=1500)
     S['veilFalls'] = [{'at': [round(float(la), 6), round(float(lo), 6)], 'bearing': round(bear, 1), 'sheets': [[0, 27.5, 2.5, 3.6, -6.9, -3.6], [-3.9, 27.2, .3, .7, -6.6, -4.8], [4.8, 27.1, .45, .9, -6.4, -4.4], [7.4, 26.8, .2, .5, -5.8, -4.4]], 'spray': 1}]
     P += [put('is_studlar', m, s, l, scale=k, rot=r, clearM=0, keep=True) for m, s, l, k, r in ((3930, 'left', 21, .8, -8), (4470, 'left', 24, 1., 6), (4502, 'left', 27, .7, 14), (4870, 'right', 20, .7, -10), (7090, 'left', 22, .85, 0), (9700, 'right', 22, .8, 8), (13030, 'left', 22, .75, -6))]
+    P.append(put('is_flak', 9420, 'right', 40, rot=24, clearM=0, keep=True)); S['placeReachM'].update(is_flak=3000, is_steinmann=420)      # (a trawler the sands took)
     # every traveller lays a stone here: a field of cairns on the black gravel
     rg = random.Random(785); cairns = []
     for _ in range(900):
         if len(cairns) >= 118: break
         m, s, l = rg.uniform(7380, 8060), rg.choice(('left', 'right')), 7.2 + 32 * rg.random() ** 1.7
         if all(abs(m - q[0]) + abs(l - q[2]) * (s == q[1]) + 9 * (s != q[1]) > 4.6 for q in cairns): cairns.append((m, s, l))
-    P += [put('il_varda', round(m, 1), s, round(l, 1), scale=round(rg.choice((.6, .8, .9, 1.1, 1.4, 1.9)), 2), rot=rg.randrange(360), clearM=1, keep=True) for m, s, l in cairns]
+    P += [put('is_steinmann', round(m, 1), s, round(l, 1), scale=round(rg.choice((.6, .8, .9, 1.1, 1.4, 1.9)), 2), rot=rg.randrange(360), clearM=1, keep=True) for m, s, l in cairns]
     # lupins: blue from the road to the foot of the hills
     for a, b, s, rows in LUPINS:
         for l, every in rows:

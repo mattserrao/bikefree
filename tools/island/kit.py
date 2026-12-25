@@ -215,7 +215,45 @@ def lupina(far):      # a drift of blue lupins, 14 m along x (the engine draws i
     return m
 
 
-KIT = {'is_torfbaer': torfbaer, 'is_torfkirkja': torfkirkja, 'is_hlada': hlada, 'is_hengibru': hengibru, 'is_bru': bru, 'is_stolpi': stolpi, 'is_jaki': jaki, 'is_jakib': jakib, 'is_selhaus': selhaus, 'is_gummibatur': gummibatur, 'is_auto': jeppi, 'is_bobil': jeppib, 'is_bilb': jeppic, 'is_drangar': drang, 'is_drangarb': drangb, 'is_svartifoss': svartifoss, 'is_studlar': studlar, 'is_lupina': lupina}
+def steinmann(far, seed=41):      # a cairn, 1.5 m: flat field stones laid one on another by hand
+    m = M(seed); r = np.random.default_rng(seed); y = -.12; ST = ('#4b4b4d', '#5f5f61', '#3d3d40', '#6e6d6b', '#52524e')
+    for w, n in ((.62, 6), (.55, 5), (.47, 4), (.40, 4), (.34, 3), (.28, 2), (.24, 2), (.19, 1), (.14, 1), (.09, 1)):
+        h = r.uniform(.17, .25)
+        for k in range(n):
+            a = 6.283 * k / n + r.uniform(-.3, .3); d = w * .62 if n > 1 else 0; s = (w * (.62 if n > 2 else .75) if n > 1 else w * 1.3) * r.uniform(.85, 1.15); x, z = d * math.cos(a), d * math.sin(a); K = (8, 6, 4)[far]; q = r.uniform(0, 6.28); g = [r.uniform(.8, 1.18) for _ in range(K)]; c = mix(ST[int(r.integers(0, 5))], '#8a8458', .3 * (r.random() < .25))
+            ring = lambda yy, f: [(x + s * f * g[i] * math.cos(q + 6.283 * i / K), yy, z + s * f * g[i] * math.sin(q + 6.283 * i / K)) for i in range(K)]; R = [ring(y, .72), ring(y + h * .45, 1.), ring(y + h * 1.05, .66)] if far < 2 else [ring(y, 1.), ring(y + h, .8)]
+            for A, B in zip(R, R[1:]):
+                for i in range(K): j = (i + 1) % K; m.quad(A[j], A[i], B[i], B[j], c)
+            T = R[-1]; mid = (x, y + h * 1.12, z)
+            for i in range(0, K, 2): m.quad(T[(i + 2) % K], T[(i + 1) % K], T[i], mid, mix(c, '#8d897f', .2))
+        y += h
+    return m.shade(.5, .72)
+
+
+def flak(far):      # a steel trawler the sea put on the sands long ago: 30 m along x, lying over on its side, ribs bare amidships
+    m = M(51); r = np.random.default_rng(51); RUST, RUST2, OLD = '#6b3a24', '#8a5030', '#3d3634'; N = (26, 14, 7)[far]; K = (8, 5, 3)[far]; L = 15.
+    def P(u, v):      # u −1 stern … 1 bow, v 0 keel … 1 rail
+        b = (1 - max(0, u) ** 2.6) * (1 - .35 * max(0, -u) ** 3); w = 3.5 * b * v ** (.45 + .5 * max(0, u)); y = 4.6 * v + 1.9 * v * max(0, u) ** 2 + .7 * v * max(0, -u) ** 2; return np.array([u * L + 1.6 * v * max(0, u) ** 3, y - .2, w])
+    H = {}
+    for s in (-1, 1):
+        for i in range(N):
+            for j in range(K):
+                u0, u1, v0, v1 = -1 + 2 * i / N, -1 + 2 * (i + 1) / N, .04 + .96 * j / K, .04 + .96 * (j + 1) / K; gone = (-.45 < (u0 + u1) / 2 < .12) and v0 > .42 + .22 * math.sin(i * 1.9) or r.random() < .035
+                if gone: continue
+                q = [P(u0, v0), P(u1, v0), P(u1, v1), P(u0, v1)]; q = [(a[0], a[1], a[2] * s) for a in q]; c = mix(mix(RUST, RUST2, .25 + .5 * (.5 + .5 * math.sin(i * .9 + j * 1.7)) * r.uniform(.6, 1)), OLD, max(0, .85 - 1.5 * v0) * r.uniform(.5, 1)); c = mix(c, '#c9c2b4', .30 * (v0 > .80) * (.5 + .5 * math.sin(i * 1.3))); m.quad(*(q if s < 0 else q[::-1]), c, both=True)
+    if far < 2:
+        for u in np.arange(-.46, .14, .055 if far == 0 else .11):      # the bare ribs
+            for s in (-1, 1):
+                for a, b in zip((.35, .55, .75), (.55, .75, .97)): p, q = P(u, a), P(u, b); m.quad((p[0] - .09, p[1], p[2] * s), (p[0] + .09, p[1], p[2] * s), (q[0] + .09, q[1], q[2] * s), (q[0] - .09, q[1], q[2] * s), RUST, both=True)
+        for u in (-.95, -.6, .3, .6, .85): p = P(u, 1.); m.box(p[0], p[1], 0, .12, 1.0, .12, OLD)
+    a, b = P(.16, .86), P(.94, .86); m.quad((a[0], a[1], -a[2]), (b[0], b[1], -b[2]), (b[0], b[1], b[2]), (a[0], a[1], a[2]), '#5a4a3c', both=True); a, b = P(-.97, .84), P(-.5, .84); m.quad((a[0], a[1], -a[2]), (b[0], b[1], -b[2]), (b[0], b[1], b[2]), (a[0], a[1], a[2]), '#5a4a3c', both=True)
+    m.box(-10.6, 3.9, 0, 4.6, 2.5, 3.6, '#8c7a66'); m.box(-10.2, 6.4, 0, 3.2, 1.9, 3.0, '#9c8c78'); m.box(-8.55, 7.0, 0, .08, .8, 2.4, '#14181a'); [m.box(-10.2 + k, 7.0, s * 1.52, .8, .75, .06, '#14181a') for s in (-1, 1) for k in (-.9, .3)]; m.lathe(-11.6, 8.3, 0, [(.55, 0), (.5, 1.7)], (10, 7, 5)[far], RUST); m.box(3.2, 4.2, 0, .32, 8.6, .32, RUST); m.box(3.2, 9.6, 0, .18, .18, 3.4, RUST)
+    c, s = math.cos(-.30), math.sin(-.30)      # it lies over to one side, half sunk in the sand
+    for i, v in enumerate(m.V): y, z = v[1] - .9, v[2]; m.V[i] = np.array([v[0], y * c - z * s - .25, y * s + z * c]); n = m.N[i]; m.N[i] = np.array([n[0], n[1] * c - n[2] * s, n[1] * s + n[2] * c])
+    return m
+
+
+KIT = {'is_torfbaer': torfbaer, 'is_torfkirkja': torfkirkja, 'is_hlada': hlada, 'is_hengibru': hengibru, 'is_bru': bru, 'is_stolpi': stolpi, 'is_jaki': jaki, 'is_jakib': jakib, 'is_selhaus': selhaus, 'is_gummibatur': gummibatur, 'is_auto': jeppi, 'is_bobil': jeppib, 'is_bilb': jeppic, 'is_drangar': drang, 'is_drangarb': drangb, 'is_svartifoss': svartifoss, 'is_studlar': studlar, 'is_lupina': lupina, 'is_steinmann': steinmann, 'is_flak': flak}
 
 if __name__ == '__main__':
     A = {}

@@ -49,7 +49,7 @@ def paint(F):
     # river beds: pale silt, and grey stones along it
     bed = S(-26, 6, riv + 26 * c); C = mix(C, mix(one * rgb('#6f6c69'), rgb('#8b8781'), S(-.1, .2, c + b * .4)), bed); A = np.maximum(A, bed)
     # black sand: the beach everywhere, and all the land about the lagoon's mouth
-    sand = np.maximum(S(-210, -90, sea + 120 * a), S(16.4, 17.3, km) * S(900, 500, r) * (.55 + .8 * S(-.25, .1, b + a)) * (side > 0)); sand = np.maximum(sand, S(17.0, 17.8, km) * S(500, 300, r)); blk = mix(one * rgb('#242325'), rgb('#38363a'), S(-.05, .3, c + .5 * b)); C = mix(C, blk, sand); A = np.maximum(A, S(.05, .5, sand) * low)
+    sand = np.maximum(S(-210, -90, sea + 120 * a), S(16.0, 16.5, km) * S(900, 500, r) * (.75 + .5 * S(-.25, .1, b + a)) * (side > 0)); sand = np.maximum(sand, S(17.0, 17.8, km) * S(500, 300, r)); blk = mix(one * rgb('#1a1b1e'), rgb('#2a2a2e'), S(-.05, .3, c + .5 * b)); C = mix(C, blk, sand); A = np.maximum(A, S(.05, .5, sand) * low)
     # shores of the lagoons: dark, wet stones
     dw = ndimage.distance_transform_edt(~F['wet']) * CELL; sh = S(46, 14, dw + 26 * c); C = mix(C, rgb('#33343a'), sh * .8); A = np.maximum(A, sh * .92)
     # the ice above the part that has a skin of its own, and under it: white with grey bands along the flow
