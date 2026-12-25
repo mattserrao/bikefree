@@ -1,0 +1,87 @@
+#!/usr/bin/env python3
+"""The land beside the road shaped by hand, on the squeezed survey that land.py keeps in tools/.cache (so it can be run again): banks a hillside can have, the Loop's two legs on ground of their own, a pebble shore between the road and Lake McDonald,
+the creek near enough to be seen, the wall of the Weeping Wall, open meadows on Logan Pass, and at St. Mary a low point of land in the lake for the finish.      python3 tools/goingtothesun/ground.py"""
+import json, os, sys
+import numpy as np
+from scipy import ndimage
+from scipy.spatial import cKDTree
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from citylib.grid_edit import Grid
+from goingtothesun import way as W, LODGE, AVALANCHE, LOOP, WEST, WEEPING, PASS, EAST, SIYEH, JACKSON, GOOSE, RISING, FOOT
+from goingtothesun.land import GRID, KEPT
+HERE = os.path.dirname(os.path.abspath(__file__)); NOTE = 'tools/goingtothesun/ground.py'
+S = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((np.asarray(x, float) - a) / (b - a), 0, 1))
+noise = lambda x, y, w, seed=0: np.sin(x / w + seed + 1.7 * np.sin(y / w * .7 + seed * 2)) * .5 + np.sin(y / w * 1.3 + 2 * np.sin(x / w * .6 + seed)) * .5
+MCD, STM = 961.35, 1212.98      # the two lakes
+# how steep a bank may be, by metre: up on the left, down on the left, up on the right, down on the right; between two lines they pass over into each other
+BANK = [(0, .4, .3, .35, .3), (500, .4, .5, .42, .3), (4800, .4, .5, .42, .4), (7700, .45, .4, .45, .4), (11800, .5, .5, .55, .5), (LOOP - 900, .5, .62, .62, .5), (LOOP - 80, .5, .6, .6, .5), (LOOP + 80, .62, .5, .5, .6), (LOOP + 560, .8, .5, .5, .7), (14600, 1.15, .6, .5, .85), (16800, 1.3, .6, .5, .95), (20050, 1.1, .6, .5, .9),
+        (20250, .30, .22, .28, .25), (20900, .30, .22, .28, .3), (21150, .8, .4, .5, .7), (22700, .9, .5, .5, .7), (23100, .5, .4, .5, .5), (25700, .5, .4, .5, .5), (27200, .55, .4, .4, .6), (28500, .42, .4, .4, .5), (31900, .4, .4, .4, .4), (32200, .2, .2, .2, .25), (W.END, .2, .2, .2, .25)]
+bank = lambda k, m: np.interp(m, [q[0] for q in BANK], [q[k] for q in BANK])
+# level ground: metre, right of the road, level to, ends at, height over the road
+SEATS = [(120, 20, 13, 30, .1), (190, 22, 13, 30, .1), (260, 22, 13, 30, .1), (60, -24, 14, 30, -.3), (150, -26, 14, 30, -.5), (230, -26, 12, 26, -.5), (LODGE - 40, -30, 26, 46, -.4), (LODGE + 10, -32, 28, 48, -.4), (LODGE + 60, 24, 14, 32, .2), (AVALANCHE, 26, 20, 40, .2), (AVALANCHE + 40, 26, 20, 40, .2),
+         (PASS - 60, 34, 24, 50, .3), (PASS - 10, 40, 30, 60, .5), (PASS + 40, 34, 24, 50, .3), (JACKSON, 14, 10, 24, 0), (GOOSE, 15, 12, 26, -.2), (RISING + 60, -26, 18, 36, .3), (RISING + 110, -26, 18, 36, .3)]
+
+
+def pieces(): return [(a, min(a + 240, W.END)) for a in range(0, W.END, 240)]
+
+
+def conform(h, la, lo, r):
+    """No bank steeper than BANK near the road, whichever leg of the road it belongs to; the survey's own land again from 150 m out."""
+    x, y = W.xy(la, lo); near = r < 170
+    if not near.any(): return h
+    X, Y, h0 = x[near], y[near], h[near]; top, bot = np.full(X.shape, 1e9), np.full(X.shape, -1e9); own = np.zeros(X.shape, int); pts = np.c_[X, Y]
+    for a, b in PIECES:
+        i0, i1 = a // 2, b // 2 + 1; q = W.Q[i0:i1]
+        if X.min() > q[:, 0].max() + 175 or X.max() < q[:, 0].min() - 175 or Y.min() > q[:, 1].max() + 175 or Y.max() < q[:, 1].min() - 175: continue
+        d, k = cKDTree(q).query(pts, distance_upper_bound=175.); ok = np.isfinite(d); k = np.where(ok, k, 0) + i0; v = pts - W.Q[k]; left = W.D[k, 0] * v[:, 1] - W.D[k, 1] * v[:, 0] > 0; m = k * 2.; z = W.H[k]; out = np.maximum(d - 7.2, 0)
+        up, dn = np.where(left, bank(1, m), bank(3, m)), np.where(left, bank(2, m), bank(4, m)); wob = 1 + .16 * noise(X, Y, 23, 2) + .08 * noise(X, Y, 9, 5)
+        t = z - .35 + out * up * wob + (out / 62) ** 2 * 12; l = z - .55 - out * dn * wob - (out / 62) ** 2 * 12
+        top = np.where(ok, np.minimum(top, t), top); bot = np.where(ok, np.maximum(bot, l), bot)
+    clash = bot > top; mid = (bot + top) / 2; new = np.where(clash, mid, np.clip(h0, bot, top)); far = S(165, 95, r[near]); out = h.copy(); out[near] = h0 + (new - h0) * np.where(clash, 1, far); return out
+
+
+CREEK = [(5000, 62), (5150, 48), (5300, 37), (5450, 31), (5600, 27), (5750, 25), (5900, 28), (6050, 33), (6200, 29), (6350, 25), (6500, 24), (6650, 26), (6800, 31), (6950, 27), (7100, 30), (7250, 40), (7400, 34), (7550, 28), (7700, 27), (7850, 33), (8000, 44), (8150, 60)]      # McDonald Creek, left of the road: metre, how far out
+
+
+def creek():
+    ms = np.arange(CREEK[0][0], CREEK[-1][0] + 1, 14.); rr = np.interp(ms, *zip(*CREEK)) + 2.2 * np.sin(ms / 61) + 1.4 * np.sin(ms / 23); p = np.array([W.xy(*W.at(m, -r)) for m, r in zip(ms, rr)]); lv = np.minimum.accumulate((np.array([W.ele(m) for m in ms]) - 4.2)[::-1])[::-1]; lv = np.maximum(ndimage.gaussian_filter1d(lv, 5), MCD + .3); return ms, p, lv
+
+
+def shape(h0, la, lo):
+    shp = np.shape(h0); h = np.array(h0, float).ravel(); la, lo = np.broadcast_to(la, shp).ravel(), np.broadcast_to(lo, shp).ravel(); r, m, side, road = W.near(la, lo)
+    if r.min() > 900: return h.reshape(shp)
+    x, y = W.xy(la, lo); lat = r * side; h = conform(h, la, lo, r)
+    # Lake McDonald: a strip of grass, a pebble beach, then the water
+    on = S(420, 560, m) * S(4120, 4040, m) * (side < 0) * (r < 90); shore = np.maximum(MCD - 1.6, np.minimum(road - .45 - .02 * np.maximum(r - 7, 0), MCD + .7 - .16 * (r - 17 - 2.2 * noise(x, y, 31, 3)))); h = np.where(on > 0, h + (np.where(r < 34, shore, np.minimum(h, MCD - 1.6)) - h) * on * S(5, 8, r), h)
+    # St. Mary Lake, right of the road: the bank falls evenly to the water, no hump that hides it
+    for a, b, k in ((26850, 27500, .5), (27780, 28330, .36), (28480, 31980, .34)):
+        w = S(a - 60, a + 60, m) * S(b + 60, b - 60, m) * (side > 0) * (r < 240); cap = np.maximum(road - .6 - k * np.maximum(r - 8, 0), STM + .5); h = np.where((w > 0) & (h > cap), h + (cap - h) * w, h)
+    # the creek: its bed, and banks low enough to see it over
+    d, i = CT.query(np.c_[x, y]); near = d < 70
+    if near.any(): lv = CL[i]; bed = lv - 1.1 + np.maximum(d - 6.5 - 1.5 * noise(x, y, 17, 1), 0) * .30; toward = (side < 0) & (r < np.interp(m, *zip(*CREEK)) + 4) & (r > 8); cap = np.where(toward, np.minimum(road - .5 - (road - lv - .4) * S(8, np.interp(m, *zip(*CREEK)) - 6, r), 1e9), 1e9); h = np.where(near, h + (np.minimum(np.minimum(h, bed + S(16, 60, d) * 40), cap) - h) * S(70, 40, d) * S(6, 10, r), h)
+    # Logan Pass: a wide meadow in low swells, nothing beside the road that stands in front of the peaks
+    w = S(20180, 20380, m) * S(20980, 20800, m) * S(260, 120, r) * S(7, 14, r); cap = road + .4 + .085 * np.maximum(r - 14, 0) + 1.1 * noise(x, y, 37, 6) * S(14, 50, r); h = h + (np.minimum(h, cap) - h) * w
+    # the finish: a low green point running out beside the last straight, the shore a few metres from the road
+    w = S(32480, 32600, m) * (side > 0) * (r < 90); sh = np.maximum(STM - 1.6, np.minimum(road - .45, STM + .8 - .15 * (r - 19 - 2 * noise(x, y, 27, 2)))); h = np.where(w > 0, h + (np.where(r < 42, sh, np.minimum(h, STM - 1.6)) - h) * w * S(5, 8, r), h)
+    for m0, l0, r0, r1, dy in SEATS: a, b = W.xy(*W.at(m0, l0)); d = np.hypot(x - a, y - b); h = h + (W.ele(m0) + dy - h) * S(r1, r0, d) * S(6.5, 9, r)
+    return h.reshape(shp)
+
+
+def lakes(G):
+    """The lakes' own cells follow the new shores."""
+    H = G.H; L = H['lakes']; ids = np.repeat(L['rle'][0::2], L['rle'][1::2]).reshape(L['ny'], L['nx']); J, I = np.mgrid[0:L['ny'], 0:L['nx']]; la = H['north'] - (J + .5) / L['ny'] * (H['north'] - H['south']); lo = H['west'] + (I + .5) / L['nx'] * (H['east'] - H['west']); r, m, side, road = (np.asarray(q).reshape(ids.shape) for q in W.near(la, lo))
+    F = H['fine']; B = F['block']; at = {b: k for k, b in enumerate(F['blocks'])}; pick = (r < 110)
+    for j, i in zip(*np.nonzero(pick)):
+        a = int((H['north'] - la[j, i]) / (H['north'] - H['south']) * (F['ny'] - 1)); b = int((lo[j, i] - H['west']) / (H['east'] - H['west']) * (F['nx'] - 1)); k = at.get(a // B * F['bnx'] + b // B)
+        if k is None: continue
+        z = G.fine[k][a % B, b % B]; n = 1 if 400 < m[j, i] < 4200 and side[j, i] < 0 else 2 if m[j, i] > 26800 and side[j, i] > 0 else 0
+        if n: lv = (MCD, STM)[n - 1]; ids[j, i] = n if z < lv + .25 and r[j, i] > 13 else 0 if ids[j, i] == n else ids[j, i]
+        elif ids[j, i] in (1, 2) and r[j, i] < 14: ids[j, i] = 0
+    f = ids.ravel(); cut = np.r_[0, np.flatnonzero(np.diff(f)) + 1, len(f)]; L['rle'] = [int(v) for a, b in zip(cut, cut[1:]) for v in (f[a], b - a)]
+
+
+PIECES = pieces(); CM, CP, CL = creek(); CT = cKDTree(CP)
+if __name__ == '__main__':
+    G = Grid(KEPT); G.path = GRID; G.each(shape); lakes(G); G.save(NOTE)
+    from amalfi.ground import sampler
+    h = sampler(G); json.dump({'rel': {n: [[round(float(h(*W.at(m, k * r))) - W.ele(m), 1) for r in (6.5, 9, 13, 20, 28, 40, 55, 70, 90, 130)] for m in range(0, W.END + 1, 10)] for n, k in (('left', -1), ('right', 1))}, 'creek': [[*W.ll(*p), round(float(z), 1)] for p, z in zip(CP, CL)][::3]}, open(os.path.join(HERE, 'land.json'), 'w'), separators=(',', ':'))
