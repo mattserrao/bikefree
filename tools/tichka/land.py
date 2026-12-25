@@ -91,6 +91,6 @@ def clear(S, W):
         L = REACHES.get(q['asset'])
         if L:
             la, lo = q.get('ll') or W.at(q['atM'], (-1 if q['side'] == 'left' else 1) * q['lat']); r = float(W.near(la, lo)[0])
-            if r < 5.6 + L * q.get('scale', 1) * (.35 if q['asset'][:5] == 'banc_' else .8 if q['asset'][:4] == 'bloc' else 1) or r < q['lat'] * .72 and q['asset'][:5] == 'banc_': gone += 1; continue
+            if r < 5.6 + L * q.get('scale', 1) * (.75 if q['asset'][:5] == 'banc_' else .8 if q['asset'][:4] == 'bloc' else 1) or r < q['lat'] * .72 and q['asset'][:5] == 'banc_': gone += 1; continue
         out.append(q)
     S['roadKit']['items'] = out; print('  taken off another leg of the road:', gone)

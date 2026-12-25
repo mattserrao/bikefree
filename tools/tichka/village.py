@@ -8,11 +8,12 @@ WIDE = (8.6, 7.0, 10.0, 7.8, 10.8, 7.4, 9.2, 6.4); SHOP = (8.0, 7.4, 8.8, 9.6, 7
 def apply(S, api):
     R, W, row = api['R'], api['W'], api['row']; items = S['roadKit']['items']; it = lambda a, m, sd, lat, **o: items.append({'asset': a, 'atM': round(m, 1), 'side': sd, 'lat': round(lat, 1), **o}); sg = lambda sd: -1 if sd == 'left' else 1
 
-    def line(a, sd, what, lat=10.4, gap=(1.2, 3.4)):      # houses ('3') and shops ('h0') side by side from metre a on; returns each middle and width
-        m, out = a, []
+    def line(a, sd, what, lat=10.4, gap=(1.2, 3.4)):      # houses ('3') and shops ('h0') side by side from metre a on, by the length of their own line (on the inside of a bend it is shorter than the road's)
+        m, last = a, None
         for q in what:
-            w = SHOP[int(q[1])] if q[0] == 'h' else WIDE[int(q)]; it(f'hanut{q[1]}' if q[0] == 'h' else f'dar{q}', m + w / 2, sd, lat + (R.uniform(0, 1.2) if q[0] != 'h' else 0), rot=0 if q[0] == 'h' else R.randrange(-5, 6), foot=False); out.append((m + w / 2, w)); m += w + R.uniform(*gap)
-        return out
+            w = SHOP[int(q[1])] if q[0] == 'h' else WIDE[int(q)]; l = lat + (R.uniform(0, 1.2) if q[0] != 'h' else 0); c = m + w / 2; need = last and (last[2] + w) / 2 + R.uniform(*gap)
+            while last and math.dist(W.pos(c, sg(sd) * l), last[:2]) < need: c += .5
+            it(f'hanut{q[1]}' if q[0] == 'h' else f'dar{q}', c, sd, l, rot=0 if q[0] == 'h' else R.randrange(-5, 6), foot=False); last = (*W.pos(c, sg(sd) * l), w); m = c + w / 2 + gap[0]
 
     def folk(m, sd, lat, n, spread=7, face=None):
         for k in range(n): it(f'gens{R.randrange(8)}', m + R.uniform(-spread, spread), sd, lat + R.uniform(-.7, 1.6), rot=R.randrange(-70, 70) if face is None else face + R.randrange(-20, 20))
