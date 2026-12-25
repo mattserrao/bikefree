@@ -845,32 +845,13 @@
   }
  ],
  "kotor": [
-  {
-   "name": "The Bay of Kotor",
-   "fromM": 7480,
-   "toM": 7800,
-   "lat": 42.433,
-   "lon": 18.762,
-   "topM": 24,
-   "maxDeg": 55,
-   "backM": 5,
-   "clearM": 110,
-   "wideDeg": 5,
-   "easeM": 90
-  },
-  {
-   "name": "The Bay of Kotor",
-   "fromM": 14140,
-   "toM": 14380,
-   "lat": 42.433,
-   "lon": 18.762,
-   "topM": 24,
-   "maxDeg": 53,
-   "backM": 5,
-   "clearM": 110,
-   "wideDeg": 5,
-   "easeM": 72
-  }
+  {"name":"The roofs of Kotor","fromM":1268,"toM":1412,"lat":42.4290,"lon":18.7655,"topM":0,"maxDeg":56,"backM":4,"riseM":3.4,"clearM":420,"easeM":60},
+  {"name":"The first deep look","fromM":5340,"toM":5490,"lat":42.436,"lon":18.763,"topM":0,"maxDeg":44,"backM":4,"riseM":4.4,"clearM":300,"easeM":60},
+  {"name":"Two bays","fromM":9930,"toM":10095,"lat":42.433,"lon":18.754,"topM":0,"maxDeg":52,"backM":5,"riseM":6,"downDeg":1,"clearM":300,"easeM":60},
+  {"name":"The balcony of the bay","fromM":14930,"toM":15150,"lat":42.433,"lon":18.76,"topM":0,"maxDeg":54,"backM":7,"riseM":7.5,"downDeg":2,"clearM":400,"easeM":70},
+  {"name":"The cats on the wall","fromM":426,"toM":462,"lat":42.413474,"lon":18.766688,"topM":2,"maxDeg":24,"backM":1,"clearM":0,"easeM":14},
+  {"name":"The donkey and the hams","fromM":18560,"toM":18626,"lat":42.430165,"lon":18.806703,"topM":2,"maxDeg":8,"backM":2,"wideDeg":0,"clearM":0,"easeM":24},
+  {"name":"Lovćen","fromM":19330,"toM":19610,"lat":42.3992,"lon":18.8184,"topM":2215,"maxDeg":46,"backM":6,"clearM":500,"easeM":80}
  ],
  "kyoto": [
   {
@@ -1906,5 +1887,141 @@
   {"name": "Wild Goose Island", "fromM": 26990, "toM": 27170, "lat": 48.693049, "lon": -113.648234, "topM": 10, "maxDeg": 30, "backM": 1, "wideDeg": -6, "easeM": 60, "clearM": 60, "riseM": 2},
   {"name": "Wild Goose Island, close", "fromM": 27890, "toM": 28010, "lat": 48.693049, "lon": -113.648234, "topM": 10, "maxDeg": 48, "backM": 1, "wideDeg": 0, "easeM": 60, "clearM": 60, "riseM": 2},
   {"name": "Across the lake", "fromM": 32200, "toM": 32520, "lat": 48.67494, "lon": -113.66206, "topM": 500, "maxDeg": 30, "backM": 1, "wideDeg": 2, "easeM": 60, "clearM": 60}
+ ],
+ "wuling": [
+  {
+   "name": "The farmer’s lift",
+   "fromM": 1945,
+   "toM": 1978,
+   "lat": 24.182961,
+   "lon": 121.326837,
+   "topM": 6,
+   "maxDeg": 30,
+   "backM": 2,
+   "wideDeg": 2,
+   "easeM": 40,
+   "clearM": 30
+  },
+  {
+   "name": "Mikado pheasants",
+   "fromM": 3262,
+   "toM": 3284,
+   "lat": 24.179731,
+   "lon": 121.316924,
+   "topM": 0,
+   "maxDeg": 14,
+   "backM": 0,
+   "wideDeg": 0,
+   "easeM": 30
+  },
+  {
+   "name": "Through the gap",
+   "fromM": 3170,
+   "toM": 3250,
+   "lat": 24.12643,
+   "lon": 121.32788,
+   "topM": 0,
+   "maxDeg": 34,
+   "backM": 4,
+   "wideDeg": 6,
+   "easeM": 50,
+   "clearM": 90
+  },
+  {
+   "name": "White between the firs",
+   "fromM": 5470,
+   "toM": 5580,
+   "lat": 24.17467,
+   "lon": 121.35218,
+   "topM": 0,
+   "maxDeg": 44,
+   "backM": 4,
+   "wideDeg": 6,
+   "easeM": 55,
+   "clearM": 90
+  },
+  {
+   "name": "Out of the wood, down on the cloud",
+   "fromM": 7120,
+   "toM": 7260,
+   "lat": 24.17097,
+   "lon": 121.38807,
+   "topM": 0,
+   "maxDeg": 62,
+   "backM": 4,
+   "wideDeg": 6,
+   "easeM": 70,
+   "clearM": 420,
+   "riseM": 4
+  },
+  {
+   "name": "The white sea below the ridge",
+   "fromM": 9330,
+   "toM": 9520,
+   "lat": 24.15173,
+   "lon": 121.3748,
+   "topM": 0,
+   "maxDeg": 66,
+   "backM": 4,
+   "wideDeg": 6,
+   "easeM": 70,
+   "clearM": 90,
+   "riseM": 4
+  },
+  {
+   "name": "Qilai over the cloud",
+   "fromM": 10560,
+   "toM": 10700,
+   "lat": 24.14189,
+   "lon": 121.35934,
+   "topM": 0,
+   "maxDeg": 60,
+   "backM": 4,
+   "wideDeg": 6,
+   "easeM": 70,
+   "clearM": 90,
+   "riseM": 3.5
+  },
+  {
+   "name": "The hillside in flower",
+   "fromM": 11600,
+   "toM": 11760,
+   "lat": 24.15226,
+   "lon": 121.28476,
+   "topM": 26,
+   "maxDeg": 34,
+   "backM": 4,
+   "wideDeg": 6,
+   "easeM": 60,
+   "clearM": 90
+  },
+  {
+   "name": "East from Mount Shimen",
+   "fromM": 12320,
+   "toM": 12420,
+   "lat": 24.12861,
+   "lon": 121.3607,
+   "topM": 0,
+   "maxDeg": 56,
+   "backM": 4,
+   "wideDeg": 6,
+   "easeM": 55,
+   "clearM": 90,
+   "riseM": 3.5
+  },
+  {
+   "name": "The peaks in the west",
+   "fromM": 13880,
+   "toM": 14000,
+   "lat": 24.09122,
+   "lon": 121.20468,
+   "topM": 0,
+   "maxDeg": 40,
+   "backM": 4,
+   "wideDeg": 6,
+   "easeM": 70,
+   "clearM": 90,
+   "riseM": 2.2
+  }
  ]
 }

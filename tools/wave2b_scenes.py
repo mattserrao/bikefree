@@ -143,7 +143,7 @@ def kotor():
     S['finishView'].update(bearingDeg=120, liftM=12)
     S.pop('relief', None)      # (the grid is used as surveyed: tools/relief.py is not run on it)
     S['qcAccept'] = [{'check': 'heading-jitter', 'fromM': 0, 'toM': 60, 'why': 'the turn out of the old town’s gate at the start, as mapped'}, {'check': 'path-jog', 'fromM': 800, 'toM': 900, 'why': 'a tight bend, as mapped (looked at: it rides as a corner)'}, {'check': 'path-jog', 'fromM': 12160, 'toM': 12260, 'why': 'a tight bend, as mapped (looked at: it rides as a corner)'}]      # (each spot looked at in the engine, 22 Dec 2026)
-    return S
+    import kotor as own; return own.dress(S, {'put': put, 'NJE': NJE, 'FIN': FIN, 'END': END})      # [kotor treatment, 24 Dec 2026] tools/kotor/
 def side_of(rid, m, off):
     """lat, lon of a place off metres to the right of the road at m"""
     L = line(rid); a, b = L[m // 10 - 1], L[m // 10 + 1]; kx = 111320 * math.cos(math.radians(a[0])); dx, dy = (b[1] - a[1]) * kx, (b[0] - a[0]) * 111320; n = math.hypot(dx, dy); return round(L[m // 10][0] - dx / n * off / 111320, 6), round(L[m // 10][1] + dy / n * off / kx, 6)
