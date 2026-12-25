@@ -16,7 +16,8 @@ import { makeEndlessTrees } from './toolbox/vegetation/endless-trees.js';   // [
 import { makeUpstateTrees } from './toolbox/vegetation/upstate-trees.js';   // [hetchhetchy] species the common kit lacks
 import { grassCard, grassMaterial, CARD } from './toolbox/landscape/grass-cards.js';   // [suite]
 import { MeshBuilder } from './toolbox/core/mesh-builder.js';   // [suite]
-import { planTreeRows } from './toolbox/vegetation/tree-rows.js';   // [france]
+import { planTreeRows } from './toolbox/vegetation/tree-rows.js';
+import { planGrandTrees } from './toolbox/vegetation/grand-trees.js';   // [france]
 import { recordsFromMatrices, plantTile } from './toolbox/vegetation/planting.js';   // [blocks]
 import { TREE_RULES, keepTree, plantHash } from './toolbox/vegetation/tree-rules.js';   // [tree-look 30 Nov]
 import { GroundBlocks, InstancePool, packMatrices, proxyGroup } from './toolbox/core/pools.js';
@@ -599,6 +600,7 @@ export class StylizedTerrain {
       // [people v2] and who stands at them (their places were in the models: life/scene-people.js)
       if (list.some((q) => this.routeKits.get?.(q.asset)?.userData.people)) { let m = null; yield { wait: import('./toolbox/life/scene-people.js').then((x) => { m = x; }) }; setClimate(climateOf(this.config, this.uniforms.bfWet?.value ?? 0)); setSheets({ half: this.qualityKey === 'low' }); const spots = m.sceneSpots(this.routeKits, list, (q) => q.yAbs != null ? q.yAbs : this.landscape.heightAt(q.x, q.z) + (q.y ?? 0)); if (spots.length) this.scenePeople = new m.ScenePeople(this.group, spots, this.uniforms.uTime, this.qualityKey); }
     }
+    if (this.config.grandTrees?.boles && this.landscape.frameAt) yield { wait: import('./toolbox/vegetation/grand-trees.js').then((x) => { (this.lineside ||= []).push(new x.GrandTrees(this.group, this.config.grandTrees, { frameAt: (s) => this.landscape.frameAt(s), heightAt: (a, b) => this.landscape.heightAt(a, b), low: this.qualityKey === 'low' })); }) };      // [giants treatment]
     if (this.config.columnRock) yield { wait: import('./toolbox/landscape/column-rock.js').then((x) => { (this.lineside ||= []).push(new x.ColumnRock(this.group, this.config.columnRock, { heightAt: (a, b) => this.landscape.heightAt(a, b), toLocal: (a, b) => this.proj.toLocal(a, b), low: this.qualityKey === 'low', gain: this.config.engine2 ? 1 : 10 })); }) };      // [hellsgate treatment]
     if ((this.config.groundSteam || this.config.stampede) && this.landscape.frameAt) { const o = { frameAt: (s) => this.landscape.frameAt(s), heightAt: (a, b) => this.landscape.heightAt(a, b), where: (c) => { const h = this.index.nearest(c.x, c.z, 90); return h ? this.route.dist[h.i] : null; }, low: this.qualityKey === 'low', land: () => this.drawnLand }; if (this.config.groundSteam) yield { wait: import('./toolbox/effects/ground-steam.js').then((x) => { (this.lineside ||= []).push(new x.GroundSteam(this.group, this.config.groundSteam, o)); }) }; if (this.config.stampede) yield { wait: import('./toolbox/life/stampede.js').then((x) => { (this.lineside ||= []).push(new x.Stampede(this.group, this.config.stampede, o)); }) }; }      // [hellsgate treatment]
     // [grid replacements, 24 Dec 2026] red-rock country: canyon walls, hoodoos, arches, a bored tunnel (toolbox/landscape/red-rock.js)
@@ -1974,6 +1976,7 @@ export class StylizedTerrain {
     this._te = new TreeEngine({ renderer: this.renderer, parent: this.group, quality: this.qualityKey, uTime: this.uniforms.uTime, lights, kit, shadows: !!this.quality.shadows, ...(({ reach, corridorM, swapS, sheen, nearRound, volume }) => (phone || this.qualityKey === 'low' ? { swapS, volume, nearRound } : { reach, corridorM, swapS, sheen, nearRound, volume }))(this.config.trees || {}), fine, ...(fine && !phone && this.qualityKey !== 'low' ? { fitCells: true, evenSpecies: true } : {}), near: (phone ? .6 : 1) * (this.config.trees?.nearM || this.config.routeWoods?.nearM || 0), nearMarked: !this.config.trees?.nearM && !!this.config.routeWoods?.nearM, scene: this.scene, releaseModels: true });   // ([vivid routes] the cards baked under the sky's light, as the maps')
     // [france, 15 Dec] planted rows beside the road (an avenue's planes, the North's poplars)
     if (this.config.treeRows?.length) for (const [key, list] of Object.entries(planTreeRows(this.config.treeRows, this.route, this.index, (x, z) => this.avenue?.groundAt(x, z) ?? this.heightAt(x, z), this.footprintPlan?.buildings, { avenue: this.config.avenue, toLocal: (la, lo) => this.proj.toLocal(la, lo) }))) plantTile(this._te, key, list.filter((t) => kit.species[t.sp]));
+    this._plantGrand(this._te, kit, true);
     this._plantPark();
     return this._te;
   }
@@ -1982,8 +1985,11 @@ export class StylizedTerrain {
     const te = this.config.engine2.trees(this); this._te = te; if (this.routeWoods) for (const n of this.routeWoods.species) this.routeWoods.stages[n] = 1;
     const TE = this.config.streetTrees?.engine; if (TE?.mix) { this._townStages = Object.fromEntries(Object.keys(TE.mix).map((n) => [`tt_${n}`, 1])); if (TE.scatter) this._townScatter = new TownTrees(TE); }
     if (this.config.treeRows?.length) for (const [key, list] of Object.entries(planTreeRows(this.config.treeRows, this.route, this.index, (x, z) => this.avenue?.groundAt(x, z) ?? this.heightAt(x, z), this.footprintPlan?.buildings, { toLocal: (la, lo) => this.proj.toLocal(la, lo), ...(this.config.treeTileM ? { tileM: this.config.treeTileM } : {}) }))) plantTile(te, key, list.filter((t) => te.kit.species[t.sp]));
+    this._plantGrand(te, te.kit, false);
     this._plantPark(); return te;
   }
+  /** [giants treatment] The scene's "grandTrees": trees set one by one, and the crowns of the great boles (toolbox/vegetation/grand-trees.js). */
+  _plantGrand(te, kit, phone) { const C = this.config.grandTrees; if (!C || !this.landscape.frameAt) return; const by = {}; for (const t of planGrandTrees(C, { frameAt: (s) => this.landscape.frameAt(s), heightAt: (x, z) => this.heightAt(x, z), phone })) (by[`grand:${Math.floor(t.x / 480)},${Math.floor(t.z / 480)}`] ||= []).push(t); for (const [key, list] of Object.entries(by)) plantTile(te, key, list.filter((t) => kit.species[t.sp])); }
   /** [central park] The park's own trees into the engine, once both are there. */
   _plantPark() { if (!this._te || !this._parkTiles) return; const T = this._parkTiles; this._parkTiles = null; for (const [key, list] of Object.entries(T)) plantTile(this._te, key, list.filter((t) => this._te.kit?.species ? this._te.kit.species[t.sp] : true)); }
 

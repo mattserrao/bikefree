@@ -7857,7 +7857,7 @@ Every field a route's scene may have (`js/world/toolbox/scene-schema.js` has the
 | `rideLight` | fromM, toM, to | [peru-bolivia] the light eased to another along the ride (metres ridden): to: { elev, az, top, horizon, sun, sunI, hemiSky, hemiGround, hemiI, exposure }; live light only | 2 |
 | `winterTrees` |  | [pittsburgh showcase] the engine draws the norge pack's bare oaks and dark spruces (js/engine/species.js WINTER); without it those names plant nothing there | 1 |
 | `treeTileM` |  | [pittsburgh showcase] how much ground one tile of the planted woods covers, m (192): larger, fewer draws; the engine only | 36 |
-| `treeRows` | clear, fromM, toM, everyM, lateralM, sides, species, scale, gap, rows, rowM, latToM, ring, spacingM, edgeM, squat, ground, note | [france] planted rows beside a route scene's road (an avenue's planes, poplars): species are the pack's tree names; never in a road or a house | 75 |
+| `treeRows` | clear, fromM, toM, everyM, lateralM, sides, species, scale, gap, rows, rowM, latToM, ring, spacingM, edgeM, squat, ground, note | [france] planted rows beside a route scene's road (an avenue's planes, poplars): species are the pack's tree names; never in a road or a house | 76 |
 | `routeTrees` | fromM, toM, spacingM, offsetM, sides | street trees along the route | 11 |
 | `bridgeFrames` |  | city bridge frames by name | 10 |
 | `bridgeDecks` | fullLength, lampGaps, why | [osn-g] a city: fullLength — a route bridge's deck reaches its mapped end (else it stops up to 5 m short); lampGaps — deck railings stop either side of the lamp posts standing on them | 1 |
@@ -7899,7 +7899,7 @@ Every field a route's scene may have (`js/world/toolbox/scene-schema.js` has the
 | `herdCrossing` | atM, from, kind, count, fromLat, toLat, leadM, clearM, fileM, slantM, scale | [denali treatment] a herd that crosses the road ahead of the rider and is over well before he is there | 2 |
 | `summitCloud` | lat, lon, fromM, toM, baseM, topM, wideM, count, sizeM, left | [denali treatment] a cloud that hides a far mountain and draws away from it between fromM and toM; the engine only | 1 |
 | `braidSheet` |  | [denali treatment] false: no sheet for the braids (the engine sets it: its ground draws them) | 1 |
-| `keepClear` |  | [big sur treatment] a road whose map houses are all taken out still keeps trees off its placed models, homes and viewLanes (without it such a route has no clearings at all) | 1 |
+| `keepClear` |  | [big sur treatment] a road whose map houses are all taken out still keeps trees off its placed models, homes and viewLanes (without it such a route has no clearings at all) | 2 |
 | `braids` | name, path, channels, seed, flow, colors, pools | [denali treatment] a gravel river in many channels: path [[lat, lon, m of bed left, m right]] downstream over a floor levelled beforehand; drawn in the engine's ground (js/engine/braid.js) | 3 |
 | `dryCreeks` | atM, widthM, reachM, bends, color, edge, roadM, turn, sides, stepM, liftM | [silverton treatment] a bed of pale sand winding across the road (its bed cut in the ground beforehand) | 5 |
 | `stepFalls` | name, at, bearing, line, bedM, jointM, deepM, seed, color, color2, pool, foam, flood, foamM, tuck, spray, bow | [trollstigen treatment] a great waterfall that comes down a mountainside in leaps: a bowl of bedded rock, water that jumps clear of the ledges, a pool, spray over the road, a rainbow in it | 3 |
