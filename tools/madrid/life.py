@@ -77,14 +77,14 @@ def apply(S, api):
         s = a
         while s < b:
             it('md_seto', s, -(kerb(s, -1) + walk(s, -1) + .7), 2.05); s += 4.06 if int(s / 26) % 3 else 8.2
-    mids = []
+    from .road import middle; middle(S, [(NEP, 21), (CIB, 26)]); mids = []
     for s in np.arange(3790, 4850, 21.0):
         p = M.at(s); u = M.right(s); d = np.hypot(*(M.X - p).T); far = np.abs(M.D - s) > 300; j = int(np.where(far, d, 1e9).argmin()); q = M.X[j]; gap = float(d[j]); mids.append((s, (p + q) / 2, gap))
     for i, (s, p, gap) in enumerate(mids):
         if gap < 30 or not clear(p, 5): continue
         l = float((p - M.at(s)) @ M.right(s)); kind = ('md_fuente', 'md_parterre', 'md_olivo', 'md_parterreb')[i % 4]
-        if it(kind, s, l, 4.6, 90, up=.12) and kind == 'md_olivo': tree(s, l, OL[i % 2], 1.0, 0)
-        if gap > 52: [it(('md_banco', 'md_urna', 'md_conos')[(i + q) % 3], s + 9 * q, l + 7.5 * q, 1.4, up=.12) for q in (-1, 1)]
+        if it(kind, s, l, 4.6, 90, up=.27) and kind == 'md_olivo': tree(s, l, OL[i % 2], 1.0, 0)
+        if gap > 52: [it(('md_banco', 'md_urna', 'md_conos')[(i + q) % 3], s + 9 * q, l + 7.5 * q, 1.4, up=.27) for q in (-1, 1)]
     for s in (4320, 4340, 4362, 4384): it('md_cuadros', s, -10.4, 2.9)      # (the painters' market, km 4.3)
     dress(4540, 4590, 10.6, ['md_terraza1', 'md_terraza2'], 6.5, sd=-1)
     garden(3776, 4236, PL, MA, .74); garden(4236, 4850, PL, PL, .78); garden(5150, 5420, MA, TI, .76); garden(5420, 5760, PL, PL, .72); garden(5880, 6076, PL, MA, .66)
@@ -115,7 +115,7 @@ def apply(S, api):
     grove(604, 800, 84, 124, (*PI, *PL, CI[0]), .95, 15); grove(606, 640, 34, 80, PI, .8, 15); grove(746, 790, 34, 80, PI, .8, 15); grove(1544, 1690, 25, 62, (*PL, MA[0]), .72); grove(4164, 4230, 18, 30, PL, .6, 12); dress(4164, 4232, 13.5, ['md_terraza1', 'md_parterre', 'md_terraza0'], 10)
     grove(5100, 5146, 18, 38, (MA[0], *PL), .66, 12); grove(5442, 5470, 17, 60, (*PL, TI[0]), .8, 12); grove(796, 866, 30, 52, (*OL, CI[0]), 1.0, 11); grove(900, 1000, 29, 50, (*OL, CI[1]), 1.0, 11)
     for s, p, gap in mids[::2]:      # lamps along the walk down the middle
-        if gap > 34: l = float((p - M.at(s)) @ M.right(s)); [it('md_farola', s + 6, l + q * 4.2, .5, up=.12) for q in (-1, 1)]
+        if gap > 34: l = float((p - M.at(s)) @ M.right(s)); [it('md_farola', s + 6, l + q * 4.2, .5, up=.27) for q in (-1, 1)]
     # ---- taxis at the kerb, a bus in the side streets' mouths
     for a, n in ((640, 4), (1902, 3), (3536, 3), (4806, 3)): [it('md_taxi', a + i * 5.6, G(a) + .9, 1, free=False, face='along') for i in range(n) if not mouth(a + i * 5.6, 3)]
     for q in streets:

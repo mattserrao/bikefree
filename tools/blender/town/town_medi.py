@@ -154,15 +154,16 @@ def estrechaeu(m):
     mirador(m, .95, 2.5, 3.7, 10.4); vigas(m, W, H, D, 1.0); lamp(m, -.5, 2.95, .5)
 
 
-def mirador(m, x, w, z0, z1, dp=.8, fh=3.2, col=W_, paint=2):
-    """a glazed wooden bay, floor over floor"""
-    m.box(x - w / 2, x + w / 2, 0, dp, z0, z1, col, WD, skip='b' + ('' if m.l == 2 else 'f'), paint=paint); n = max(1, round((z1 - z0) / fh)); h = (z1 - z0) / n; k = max(2, round(w / .62))
+def mirador(m, x, w, z0, z1, dp=.8, fh=3.2, col=W_, paint=2, mat=None):
+    """a glazed wooden bay, floor over floor (mat: its frame of another stuff)"""
+    mat = mat or WD
+    m.box(x - w / 2, x + w / 2, 0, dp, z0, z1, col, mat, skip='b' + ('' if m.l == 2 else 'f'), paint=paint); n = max(1, round((z1 - z0) / fh)); h = (z1 - z0) / n; k = max(2, round(w / .62))
     for i in range(n):
-        a = z0 + h * i; m.l < 2 and m.box(x - w / 2 - .05, x + w / 2 + .05, 0, dp + .06, a + h - .14, a + h, col, WD, skip='b', paint=paint); m.l < 2 and m.box(x - w / 2, x + w / 2, dp - .05, dp, a, a + .85, col, WD, skip='b', paint=paint); lit = .7 if m.r.random() < .25 else 0
+        a = z0 + h * i; m.l < 2 and m.box(x - w / 2 - .05, x + w / 2 + .05, 0, dp + .06, a + h - .14, a + h, col, mat, skip='b', paint=paint); m.l < 2 and m.box(x - w / 2, x + w / 2, dp - .05, dp, a, a + .85, col, mat, skip='b', paint=paint); lit = .7 if m.r.random() < .25 else 0
         m.face([(x - w / 2 + .05, dp - .04 if m.l < 2 else dp + .01, a + .85), (x + w / 2 - .05, dp - .04 if m.l < 2 else dp + .01, a + .85), (x + w / 2 - .05, dp - .04 if m.l < 2 else dp + .01, a + h - .14), (x - w / 2 + .05, dp - .04 if m.l < 2 else dp + .01, a + h - .14)], (0, 1, 0), GLASS, IR, 0, 1, lit)
         if m.l < 2:
-            for j in range(k + 1): q = x - w / 2 + .03 + (w - .06) * j / k; m.box(q - .03, q + .03, dp - .04, dp + .01, a + .85, a + h - .14, col, WD, skip='but', paint=paint)
-            m.l == 0 and m.box(x - w / 2, x + w / 2, dp - .04, dp, a + h * .74, a + h * .74 + .04, col, WD, skip='b', paint=paint)
+            for j in range(k + 1): q = x - w / 2 + .03 + (w - .06) * j / k; m.box(q - .03, q + .03, dp - .04, dp + .01, a + .85, a + h - .14, col, mat, skip='but', paint=paint)
+            m.l == 0 and m.box(x - w / 2, x + w / 2, dp - .04, dp, a + h * .74, a + h * .74 + .04, col, mat, skip='b', paint=paint)
             for s in (-1, 1): m.face([(x + s * (w / 2 + .004), .12, a + .9), (x + s * (w / 2 + .004), dp - .08, a + .9), (x + s * (w / 2 + .004), dp - .08, a + h - .2), (x + s * (w / 2 + .004), .12, a + h - .2)], (s, 0, 0), GLASS, IR, 0, 1, lit)
 
 

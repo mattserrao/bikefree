@@ -75,9 +75,29 @@ def apply(S, api):
     S['road'].update(one=1, summer=1, wear=.86, damp=[[0, .05], [2600, .10], [3400, .34], [4300, .5], [END_, .55]], surface='fresh', markings='fr', zones=[z(0, END_, surface='fresh', tone=1.08, warm=.03, edges=False, centre=0)]); S['road'].pop('tint', None)
     dash = lambda a, b, lat, on=3, every=9, w=.12: {'fromM': a, 'toM': b, 'lat': lat, 'on': on, 'every': every, 'w': w}
     st, stops = stretches()
-    S['avenue'] = {'one': 1, 'summer': 1, 'smooth': 1, 'chunkM': 640, 'asphalt': '#75757a', 'walk': '#b9ae9b', 'kerb': '#d9d2c4', 'stone': '#b8ab95', 'lawn': '#5a7539', 'paint': '#fff2dc', 'cleanLawn': 1, 'junctions': [], 'crossings': CROSS, 'streets': streets(), 'stretches': st, 'stops': [],
+    S['avenue'] = {'one': 1, 'summer': 1, 'smooth': 1, 'chunkM': 640, 'asphalt': '#75757a', 'walk': '#b9ae9b', 'kerb': '#d9d2c4', 'stone': '#b8ab95', 'lawn': '#5a7539', 'paintTone': '#e2d2b0', 'cleanLawn': 1, 'junctions': [], 'crossings': CROSS, 'streets': streets(), 'stretches': st, 'stops': [],
                    'lines': [dash(a, b, -4.85, 10, 10.5, .13) for a, b in ((262, 752), (1012, 1512), (1710, 2622), (2806, 3722))] + [dash(a, b, l) for a, b, l in ((262, 752, .6), (1012, 1512, .6), (1710, 2622, .6), (2806, 3722, .6), (4, 220, 0), (3770, 4850, 0), (5146, END_ - 4, 0))]}
     pv = lambda a, b, r, c='#b0a48f', **o: {'fromM': a, 'toM': b, 'reachM': r, 'color': c, 'pattern': 'plain', 'cellM': 5, 'mesh': False, **o}
     sand = lambda a, b, r: pv(a, b, r, '#b59f78')      # (rolled sand, as in the city's gardens, where the avenue's own lawn and stone, 22 m wide, leave off: a walk down the middle of the Paseo)
     S['paving'] = [sand(0, 236, 74), pv(236, 776, 40), sand(776, 1000, 60), pv(1000, 1536, 40), sand(1536, 1692, 60), pv(1692, 1960, 40), pv(1960, 2632, 22), pv(2632, 2792, 60), pv(2792, 3488, 22), pv(3488, 3742, 40), sand(3742, 6100, 62)]
     S['groundMesh'] = {'fineCells': 32, 'fineRoad': True, 'easeM': [10, 26]}; S['noGantryM'] = [120, 1700, 3480]; S['verge'].update(markers=None, poles=[], posts=[], debris=[]); S['streetFurniture'] = False
+
+
+def middle(S, keep):
+    """The garden between the two carriageways of the Paseo: a walk of stone flags down its middle, a lawn with a granite edge on either hand, cut every 40 m by a cross path; and lawns under the trees of the library and the Botanic Garden. keep: round places left free [(x, z), r]."""
+    M = lap(); A = S['avenue']; A['asides'], A['lawns'] = [], []; H = M.X; free = lambda s, l: all(np.hypot(*(M.off(s, l) - np.array(p))) > r for p, r in keep)
+    def gap(s): d = np.hypot(*(H - M.at(s)).T); return float(np.where(np.abs(M.D - s) > 300, d, 1e9).min())
+    s = 3800
+    while s < 4500:
+        e = s + 20; g = min(gap(q) for q in (s, s + 10, e)); wide = g - 44
+        if wide > 5:
+            A['asides'].append({'fromM': s, 'toM': e, 'side': 'left', 'lat': [21.8, round(g - 21.8, 1)], 'kind': 'stone'})
+            for a, b in ((23.4, g / 2 - 3.2), (g / 2 + 3.2, g - 23.4)):
+                u, v = s + (1.8 if s % 40 == 0 else 0), e - (0 if s % 40 == 0 else 1.8)
+                if b - a > 3 and all(free(q, -l) for q in (u, v) for l in (a, (a + b) / 2, b)): A['lawns'].append({'fromM': u, 'toM': v, 'side': 'left', 'lat': [round(a, 1), round(b, 1)]})
+        s = e
+    lawn = lambda a, b, l0, l1: A['lawns'].append({'fromM': a, 'toM': b, 'side': 'right', 'lat': [l0, l1]})
+    for a, b in ((612, 672), (708, 772)): lawn(a, b, 13.6, 27)
+    for a, b in ((604, 634), (746, 790)): lawn(a, b, 30, 62)
+    for a in range(5150, 5430, 32): b = a + 28; (b < 5284 or a > 5296) and (lawn(a, b, 14.4, 23), b < 5300 or a > 5360 or 1) and lawn(a, b, 48, 66); (b < 5300 or a > 5358) and lawn(a, b, 26, 45)
+    lawn(5700, 5752, 15, 30)

@@ -13,6 +13,7 @@
 //
 //               "tactile": [[from, to], …] [tokyo treatment, 24 Dec 2026] (with one) there the pavements keep the slabs and the yellow line for the blind that a Japanese street has, whatever lies beyond them
 //               "cleanLawn": 1 [madrid treatment, 24 Dec 2026] lawns without withered patches: a city's watered grass
+//               "paintTone": '#rrggbb' [madrid treatment, 24 Dec 2026] the colour of the lane paint: a little cream keeps it from turning blue under an evening sky
 //               "apartM": m [sydney treatment, 23 Dec 2026] (with one) a road that passes this much higher or lower cuts nothing out of this one: a lap that rides under its own bridge
 //               "openEnd": 1 [sydney treatment] (with smooth) a street that ends where the ride ends, not a lap that closes: its last 10 m keep their way (they were drawn together into one point, a wedge of paving across the road)
 // Laid at the road's own height (the ground is 0.6 m lower). At a bend the strips meet along the line half way between the two legs: each piece of surface is
@@ -239,7 +240,7 @@ export class Avenue {
     // [tokyo treatment] (one) the same where real streets meet: the two diagonals of the corner's square, scrambleM long
     if (cfg.scramble && cfg.one) { const c = F(cfg.scramble), half = (cfg.scrambleM || 24) / 2, o = cfg.scrambleOut || 0, cx = c.x - c.fz * o, cz = c.z + c.fx * o; for (const [ux, uz] of [[c.fx, c.fz], [-c.fz, c.fx]]) for (let t = -half; t < half; t += .95) { const X = (a, b) => { const x = cx + ux * a - uz * b, z = cz + uz * a + ux * b; return [x, (road(x, z)?.y ?? c.y) + Y, z]; }; put(X(t, -2.2), X(t + .48, -2.2), X(t + .48, 2.2), X(t, 2.2)); } }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); const n = new Float32Array(v.length); for (let i = 1; i < n.length; i += 3) n[i] = 1; g.setAttribute('normal', new THREE.BufferAttribute(n, 3)); g.computeBoundingSphere();
-    this.paint = new THREE.MeshStandardMaterial({ color: '#cfd0cc', roughness: .8, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -8 }); const m = new THREE.Mesh(g, this.paint); m.name = 'Avenue paint'; m.receiveShadow = true; m.userData.bake = false; m.renderOrder = 4; this.group.add(m);
+    this.paint = new THREE.MeshStandardMaterial({ color: cfg.paintTone || '#cfd0cc', roughness: .8, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -8 }); const m = new THREE.Mesh(g, this.paint); m.name = 'Avenue paint'; m.receiveShadow = true; m.userData.bake = false; m.renderOrder = 4; this.group.add(m);
   }
 
   /** "one": lane lines that go with the road's width (two lanes each way on the broad streets, a parking lane's line on the others), crossings and stop lines where there are signals, and the side streets' own. */

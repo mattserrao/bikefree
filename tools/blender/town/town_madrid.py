@@ -14,7 +14,9 @@ T.PL = T.GR = T.IR      # (clean stone: see town_leman.py)
 import town_medi as T2
 T2.PL = T2.GR = T.IR
 from town import BR, GLASS, IR, IRON, O, OAK, SL, TI, WD, ZN, awning, body, door, glazing, house, lamp, surround
+from functools import partial
 from town_medi import iron, mansard, mirador, shop
+mirador = partial(mirador, mat=IR)      # (painted iron and wood without a grain: white bays looked streaked)
 W_, STONE, CUT, DEEP, FOOT, SLATE, GILT, BRICK = '#ffffff', '#efe5cf', '#ddcfb2', '#b9a988', '#cfc2a6', '#4f5a63', '#c9983a', '#a4583f'
 SETS = []
 def _ends(m, W, H, D):
