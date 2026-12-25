@@ -30,12 +30,13 @@ BIG = [
     # the village
     ('inn', 112, 'left', 23, 16, 13, 0, 1), ('gazebo', 142, 'right', 17.5, 5.4, 6, 0, 1), ('icecream', 262, 'right', 13.5, 4, 4, 0, 1), ('stjames', 585, 'right', 25, 10, 13, 0, 1),
     ('templehouse', 672, 'right', 31, 15, 11, 0, 1), ('towerhouse', 752, 'right', 29, 9, 9, 0, 1), ('cupolahouse', 828, 'right', 30, 8.5, 9, 0, 1), ('towerhouse', 1006, 'right', 32, 9, 9, 0, 1.08), ('templehouse', 1096, 'right', 34, 15, 11, 0, 1), ('cupolahouse', 1282, 'right', 32, 8.5, 9, 0, 1.05),
-    # summer houses
+    # summer houses: the great ones down at the water, seen over their lawns; others across the road
+    ('templehouse', 1770, 'right', 225, 15, 11, 0, 1.25), ('cupolahouse', 2420, 'right', 200, 8.5, 9, 0, 1.3), ('towerhouse', 2880, 'right', 190, 9, 9, 0, 1.3), ('cupolahouse', 3620, 'right', 170, 8.5, 9, 0, 1.2),
     ('cupolahouse', 1905, 'left', 32, 8.5, 9, 0, 1), ('templehouse', 2570, 'left', 36, 15, 11, 0, 1), ('towerhouse', 3010, 'left', 30, 9, 9, 0, 1), ('dairybarn', 3720, 'left', 44, 12, 16, 58, .72),
     # the water's edge
-    ('cottage', 4620, 'left', 22, 5, 7, 0, 1), ('cottage', 4668, 'left', 23, 5, 7, 0, 1), ('cottage', 5130, 'right', 24, 5, 7, 0, 1), ('cottage', 5178, 'right', 24, 5, 7, 0, 1), ('towerhouse', 5290, 'left', 30, 9, 9, 0, 1), ('cottage', 5760, 'right', 26, 5, 7, 0, 1), ('cottage', 5806, 'right', 28, 5, 7, 0, 1), ('cottage', 6170, 'right', 26, 5, 7, 0, 1), ('cottage', 6290, 'left', 24, 5, 7, 0, 1), ('cupolahouse', 5985, 'left', 32, 8.5, 9, 0, 1),
+    ('dinghies', 4800, 'right', 17, 10, 3, 0, 1.15), ('dinghies', 4826, 'right', 27, 10, 3, 0, 1.15), ('marquee', 2130, 'right', 34, 12, 6, 0, 1.2), ('cottage', 4870, 'right', 32, 5, 7, 0, 1.1), ('cottage', 4620, 'left', 22, 5, 7, 0, 1), ('cottage', 4668, 'left', 23, 5, 7, 0, 1), ('cottage', 5130, 'right', 24, 5, 7, 0, 1), ('cottage', 5178, 'right', 24, 5, 7, 0, 1), ('towerhouse', 5290, 'left', 30, 9, 9, 0, 1), ('cottage', 5760, 'right', 26, 5, 7, 0, 1), ('cottage', 5806, 'right', 28, 5, 7, 0, 1), ('cottage', 6170, 'right', 26, 5, 7, 0, 1), ('cottage', 6290, 'left', 24, 5, 7, 0, 1), ('cupolahouse', 5985, 'left', 32, 8.5, 9, 0, 1),
     # vineyards
-    ('tasting', 7060, 'left', 38, 11, 17, 24, 1), ('cupolahouse', 7730, 'left', 40, 8.5, 9, 0, 1.1), ('sugarhouse', 8330, 'left', 26, 5, 7, 20, .9), ('cottage', 9010, 'left', 24, 5, 7, 0, 1),
+    ('tasting', 7060, 'left', 38, 11, 17, 24, 1), ('cupolahouse', 7730, 'left', 40, 8.5, 9, 0, 1.1), ('honeyhouse', 8330, 'left', 26, 5, 7, 20, .9), ('cottage', 9010, 'left', 24, 5, 7, 0, 1),
     # farms and Borodino
     ('dairybarn', 10960, 'left', 42, 14, 18, 40, 1), ('silos', 10986, 'left', 62, 9, 5, 0, 1), ('dairybarn', 12080, 'right', 46, 14, 18, -40, .9), ('silos', 12050, 'right', 62, 9, 5, 0, .9), ('hamletchurch', 13235, 'left', 23, 5, 8, 0, 1.25), ('shope', 13200, 'right', 17, 5, 8, 0, 1), ('shopb', 13290, 'right', 17, 4.5, 8, 0, 1),
     ('dairybarn', 14330, 'left', 44, 12, 16, 50, .8), ('silos', 14352, 'left', 60, 8, 5, 0, .8),

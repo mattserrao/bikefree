@@ -1,4 +1,6 @@
 """The village: the blue inn over the lake, a brick street wall to wall, a park with the gazebo and the long white pier, the stone church, columned houses behind hedges on the shore; opposite, houses in a row behind picket fences."""
+import math
+
 from . import LAKE, shore
 from .layout import BIG, HOMES, SHOPS
 
@@ -32,6 +34,8 @@ def apply(S, api):
     it('pier', 224, 'right', shore(224) - 3, y=LAKE, foot=False)
     for m, l, r in ((20, 150, 40), (52, 190, -30), (120, 118, 65), (150, 168, 20), (176, 96, -50), (262, 128, 75), (300, 175, 10), (360, 148, -35), (430, 130, 50), (500, 118, 25)): it('mooring', m, 'right', l, y=LAKE, rot=r, foot=False)
     it('heron', 184, 'right', shore(184) + 5, y=LAKE - .4, rot=100, foot=False, scale=1.2); it('dock', 480, 'right', shore(480) - 3, y=LAKE, foot=False); it('dockb', 700, 'right', shore(700) - 3, y=LAKE, foot=False)
+    from . import way
+    W = way(); h = math.radians(W.head(4)); x, y = W.xy(0); la, lo = W.ll(x - math.sin(h) * 8.6, y - math.cos(h) * 8.6); it('startroad', 0, 'right', 0, ll=[la, lo], yaw=round(-math.degrees(h), 1), y=round(W.ele(0) - .02, 2), foot=False)
     # the park on the shore
     it('flagpole', 104, 'right', 13); it('hydrangeas', 104, 'right', 11); [it('hydrangeas', m, 'right', 9.6) for m in (20, 180, 300, 458, 540)]
     for m in (28, 88, 172, 206, 300, 370, 470, 500, 530): it('bench', m, 'right', 10.2, rot=180)
@@ -47,7 +51,7 @@ def apply(S, api):
     edge(it, 'boardfence', 872, 964, 'right', 9.4)      # between them the lawn lies open: the lake
     it('mailboxes', 905, 'left', 6.6); it('mailboxes', 1335, 'left', 6.6)
     # pavements
-    av = [{'fromM': a, 'toM': b, 'left': 3.4, 'right': 3.4, 'walkL': l, 'walkR': r, 'beyondL': bl, 'beyondR': 'bank'} for a, b, l, r, bl in ((0, 215, 3.6, 2.8, 'bank'), (215, 315, 5.0, 2.8, 'none'), (315, 440, 5.0, 5.0, 'none'), (440, END_V, 2.2, 2.2, 'bank'))]
+    av = [{'fromM': a, 'toM': b, 'left': 3.05, 'right': 3.05, 'walkL': l, 'walkR': r, 'beyondL': bl, 'beyondR': 'bank'} for a, b, l, r, bl in ((0, 215, 3.6, 2.8, 'bank'), (215, 315, 5.0, 2.8, 'none'), (315, 440, 5.0, 5.0, 'none'), (440, END_V, 2.2, 2.2, 'bank'))]
     S['avenue'] = {'smooth': 1, 'chunkM': 640, 'openEnd': 1, 'asphalt': '#6f6e6b', 'walk': '#a86a54', 'kerb': '#c9c5ba', 'stone': '#b9b4a8', 'lawn': '#5f8236', 'junctions': [], 'crossings': [212, 318, 436, 604], 'streets': [], 'stops': [0, END_V], 'stretches': av}
     S.pop('oldTown', None); S['paving'] = []; S['frontRow'] = {'sets': []}; S['streetFurniture'] = False; S['andenes'] = {'zones': []}
     S['homes']['place'] = homes(0, 99999); S['homes'].pop('map', None); S['homes'].update(walls=['#f3f1ea', '#dfe6e6', '#efe4c4', '#b9c9d2', '#f6f3ea', '#c9d4c0', '#ecd9b0', '#f3f1ea', '#a9bcc6'], wear=.02, yards=False)

@@ -16,7 +16,7 @@ def seats(z):
     """(x, y, unit along, unit out, half along, half out, height): the ground's own height there, near the road's"""
     out = []; sg = lambda sd: 1 if sd == 'right' else -1
     def seat(m, sd, lat, a, b, turn=0, lo=-3.2, hi=2.4): la, lo_ = W.at(m, sg(sd) * lat); g = float(z(la, lo_)); r = W.ele(m); h = np.radians(W.head(m) + turn); out.append((*W.xy(m, sg(sd) * lat), np.sin(h), np.cos(h), a, b, float(np.clip(g, r + lo, r + hi))))
-    for n, m, sd, lat, a, b, t, k in BIG: seat(m, sd, lat, a * k + 1.5, b * k + 1.5, -t if sd == 'left' else t)
+    for n, m, sd, lat, a, b, t, k in BIG: seat(m, sd, lat, a * k + 1.5, b * k + 1.5, -t if sd == 'left' else t, *((-60, 0) if lat > 100 else (-.9, 2.4) if sd == 'right' else ()))
     for m, sd, n, o in HOMES: seat(m, sd, o + 6.5, 8.5, 9, 0, -1.6, 1.2)
     for n, m, sd in SHOPS: seat(m, sd, 15.5, 6, 9.5, 0, -.25, -.15)
     return out
@@ -44,7 +44,7 @@ def main():
         # the village street and its lake front: a lawn that falls evenly to the water
         k = bay(m, 0, 470, 20) * (lat > 0) * S(12, 20, r) * (~wet); o = o + (np.minimum(o, road - .3 - .055 * np.maximum(r - 12, 0)) - o) * k; k = S(1500, 1420, m) * S(11, 7.5, r) * ~wet; o = o + (road - .17 - o) * k
         # the brook's glen: a rock step across the uphill bank, a notch down its middle
-        dm, u = np.abs(m - FALLS[0]), -lat; hill = road + 12.5 * S(12, 28, u) + 1.5 * S(28, 60, u); k = S(62, 26, dm) * S(8, 12, u) * S(120, 60, u); o = o + (np.maximum(o, hill) - o) * k; notch = road - .5 + 11.6 * np.clip((u - 13.5) / 13.5, 0, 1); k = S(6.5, 3.0, dm + 1.2 * np.sin(u / 5)) * S(9, 12, u) * S(60, 34, u); o = o + (notch - o) * k
+        dm, u = np.abs(m - FALLS[0]), -lat; hill = road + 12.8 * np.clip((u - 14.5) / 13.6, 0, 1) + 1.5 * S(28, 60, u); k = S(58, 18, dm) * S(8, 12, u) * S(120, 60, u); o = o + (np.maximum(o, hill) - o) * k; notch = road - 1.2 + 11.6 * np.clip((u - 14.5) / 13.6, 0, 1); k = S(8.5, 5.5, dm) * S(9, 12, u) * S(60, 34, u); o = o + (notch - o) * k
         for sx, sy, ax, ay, a, b, t in SE:
             dx, dy = x - sx, y - sy; c = np.abs(dx) + np.abs(dy) < 90
             if c.any(): u, v = np.abs(dx[c] * ax + dy[c] * ay), np.abs(dx[c] * ay - dy[c] * ax); e = np.hypot(np.maximum(u - a, 0), np.maximum(v - b, 0)); k = S(13, 1, e) * S(4.6, 7.5, r[c]); o[c] += (t - o[c]) * k

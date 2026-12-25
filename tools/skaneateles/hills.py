@@ -1,4 +1,5 @@
 """km 9.5 to the finish, away from the lake and over it: a hemlock gully with a brook, dairy farms, Borodino, the overlook, an orchard, sunflowers, the maple wood with its sugarhouse, the open meadows of Bacon Hill."""
+from . import way
 from .layout import BIG, FALLS, HOMES, VIEW
 from .village import big, edge, kit
 
@@ -8,17 +9,22 @@ MAPLE, OAK, HEMLOCK, TULIP = ('amaple0', 'amaple1'), ('aoak0', 'aoak1'), ('aheml
 def apply(S, api):
     END = api['END']; it = kit(S); row = api['row']; big(it, 9500, END + 1); home = lambda a, b, sd: [(m, 3.4) for m, s, *_ in HOMES if s == sd and a < m < b]
     # 1 Nunnery Road
-    it('falls', FALLS[0], 'left', FALLS[2], rot=0, foot=False, scale=.92); edge(it, 'stonewall', 9640, 9760, 'right', 7.6); edge(it, 'stonewall', 9800, 10180, 'right', 7.6)
+    it('falls', FALLS[0], 'left', FALLS[2], rot=28, y=round(way().ele(FALLS[0]) - .35, 2), foot=False); edge(it, 'stonewall', 9640, 9760, 'right', 7.6); edge(it, 'stonewall', 9800, 10180, 'right', 7.6)
     # 2 dairy farms: wire along the pastures, white boards at the farms
-    for a, b, sd in ((10340, 10900, 'left'), (10340, 12040, 'right'), (11020, 11450, 'left'), (11510, 12580, 'left'), (12150, 13090, 'right'), (12660, 13090, 'left')): edge(it, 'postfence', a, b, sd, 8.2)
+    for a, b, sd in ((10340, 10900, 'left'), (10340, 10550, 'right'), (10700, 12040, 'right'), (11020, 11450, 'left'), (11510, 11550, 'left'), (11870, 12580, 'left'), (12160, 12190, 'right'), (12530, 13090, 'right'), (12660, 12770, 'left'), (12970, 13090, 'left')): edge(it, 'postfence', a, b, sd, 8.2)
     edge(it, 'boardfence', 10900, 11020, 'left', 8.4, [(10940, 6)] + home(10900, 11020, 'left')); edge(it, 'boardfence', 12040, 12160, 'right', 8.4, [(12100, 6)] + home(12040, 12160, 'right')); edge(it, 'picket', 11455, 11505, 'left', 8.2, home(11450, 11510, 'left')); edge(it, 'picket', 12582, 12656, 'left', 8.2, home(12580, 12660, 'left'))
-    for m, sd, l, r in ((10700, 'right', 16, 20), (10712, 'right', 24, 70), (10730, 'right', 15, 40), (10748, 'right', 28, 110), (11680, 'left', 14, 30), (11694, 'left', 22, 80), (11712, 'left', 15, 10), (12420, 'right', 15, 60), (12436, 'right', 24, 20), (12460, 'right', 17, 95)): it('goldbale', m, sd, l, rot=r, scale=1.15)
+    for m, sd, l, r in ((10740, 'right', 16, 20), (10752, 'right', 24, 70), (10770, 'right', 15, 40), (10788, 'right', 28, 110), (11900, 'left', 14, 30), (11914, 'left', 22, 80), (12560, 'right', 15, 60), (12576, 'right', 24, 20), (14520, 'right', 15, 30), (14534, 'right', 23, 80)): it('goldbale', m, sd, l, rot=r, scale=1.15)
     it('hayrack', 10936, 'left', 13, rot=-14); it('hayrack', 12106, 'right', 14, rot=24); it('farmstand', 11290, 'right', 10.5, rot=6); it('mailboxes', 11470, 'left', 6.4); it('mailboxes', 12622, 'left', 6.4)
+    for sd, a, b, n in (('left', 11560, 11860, 7), ('right', 12200, 12520, 7), ('right', 10560, 10690, 6), ('left', 12780, 12960, 6)):      # standing corn right up to the verge
+        for j in range(n):
+            m = a + 3 * (j % 2)
+            while m < b: it('corn', m, sd, 9.2 + 3.05 * j, foot=False, scale=1.02); m += 6.1
+    it('windpump', 11110, 'left', 17); it('windpump', 12230, 'left', 19, rot=30); it('windpump', 14590, 'right', 19, rot=-20); it('windpump', 20350, 'right', 19, rot=20)
     # 3 Borodino, a white hamlet on both sides of the road
     for a, b, sd, k in ((13112, 13178, 'left', 'picket'), (13210, 13260, 'left', 'stonewall'), (13262, 13336, 'left', 'picket'), (13118, 13188, 'right', 'picket'), (13300, 13340, 'right', 'hedge')): edge(it, k, a, b, sd, 7.8, home(a, b, sd) + [(13235, 3)])
     [it('lamp', m, ('left', 'right')[k % 2], 5.6) for k, m in enumerate(range(13116, 13345, 28))]; it('flagpole', 13212, 'left', 10); it('bench', 13226, 'right', 9.4); it('bench', 13262, 'right', 9.4); it('hydrangeas', 13244, 'right', 10.5); it('farmstand', 13258, 'right', 13.5)
     # 4 to the overlook: stone walls between open pastures
-    for a, b, sd in ((13480, 13860, 'right'), (13900, 14270, 'left'), (14060, 14500, 'right'), (14380, 14900, 'left'), (15140, 15600, 'left')): edge(it, 'stonewall', a, b, sd, 8.0)
+    for a, b, sd in ((13480, 13860, 'right'), (13900, 14270, 'left'), (14060, 14860, 'right'), (14380, 14900, 'left'), (15140, 15600, 'left')): edge(it, 'stonewall', a, b, sd, 8.0)
     edge(it, 'boardfence', 14296, 14376, 'left', 8.4, [(14316, 6)]); edge(it, 'picket', 13862, 13900, 'left', 8.2, home(13860, 13900, 'left')); edge(it, 'picket', 15400, 15440, 'left', 8.2, home(15400, 15440, 'left'))
     edge(it, 'stonewall', VIEW - 34, VIEW + 34, 'right', 17.5); [it('bench', VIEW + d, 'right', 15.6, rot=180) for d in (-22, -8, 8, 22)]; it('flagpole', VIEW + 30, 'right', 15); [it('hydrangeas', VIEW + d, 'right', 16.2) for d in (-30, 0)]
     # 5 the orchard, both sides
@@ -40,7 +46,7 @@ def apply(S, api):
     for a, b, sd in ((19580, 20180, 'right'), (20190, 20320, 'left'), (21420, 21560, 'left')): edge(it, 'boardfence', a, b, sd, 8.2, [(20240, 6), (21470, 6)] + home(a, b, sd))
     edge(it, 'postfence', 20180, 21400, 'right', 8.2); edge(it, 'stonewall', 20340, 21040, 'left', 8.0); edge(it, 'picket', 19600, 19640, 'left', 8.2, home(19600, 19640, 'left')); edge(it, 'picket', 21040, 21080, 'left', 8.2, home(21040, 21080, 'left')); it('hayrack', 20236, 'left', 13.5, rot=-10); it('mailboxes', 21090, 'left', 6.4)
     edge(it, 'stonewall', 21580, END - 4, 'right', 17.2)
-    V = S['vegetation']; S['scrub'].update(perHa=10, edge={'bush': 1, 'sapling': 1, 'bracken': 3}); V['zones']['stands'] = [{'fromM': 9480, 'toM': 10340, 'reachM': 320, 'share': .9, 'mix': {'ahemlock': 1}}, {'fromM': 15600, 'toM': 16430, 'reachM': 280, 'share': .85, 'mix': {'tulip': .8, 'aoak': .2}}, {'fromM': 18320, 'toM': 19570, 'reachM': 320, 'share': .92, 'mix': {'amaple': 1}}]
+    V = S['vegetation']; S['scrub'].update(perHa=2, tufts=.4, edge={'bracken': 3}); V['zones']['stands'] = [{'fromM': 9480, 'toM': 10340, 'reachM': 320, 'share': .9, 'mix': {'ahemlock': 1}}, {'fromM': 15600, 'toM': 16430, 'reachM': 280, 'share': .85, 'mix': {'tulip': .8, 'aoak': .2}}, {'fromM': 18320, 'toM': 19570, 'reachM': 320, 'share': .92, 'mix': {'amaple': 1}}]
     S['treeRows'] += [row(9560, 9690, 9, 'both', HEMLOCK, 11, latToM=22), row(9830, 10320, 9, 'both', HEMLOCK, 11, latToM=22), row(9690, 9830, 9, 'right', HEMLOCK, 12, latToM=20), row(9690, 9760, 27, 'left', HEMLOCK, 9, latToM=44), row(9760, 9830, 44, 'left', HEMLOCK, 8, latToM=62),
                       row(10360, 10860, 30, 'left', MAPLE, 70, latToM=60), row(11040, 11420, 12, 'left', OAK, 44, latToM=20), row(11520, 12560, 40, 'left', OAK + MAPLE, 60, latToM=80), row(10860, 11040, 74, 'left', MAPLE, 14, latToM=90), row(12000, 12180, 76, 'right', MAPLE, 15, latToM=90), row(12670, 13090, 11, 'left', MAPLE, 24), row(12800, 13090, 11, 'right', MAPLE, 24),
                       row(13100, 13360, 34, 'both', MAPLE + OAK, 17, latToM=52), row(13120, 13350, 10.4, 'left', MAPLE, 46, scale=.8), row(13500, 13860, 40, 'left', OAK, 40, latToM=70), row(14420, 14900, 24, 'left', OAK, 52, latToM=60), row(15100, 15600, 14, 'left', MAPLE, 36, latToM=50),
@@ -48,6 +54,5 @@ def apply(S, api):
                       row(18340, 18890, 9, 'both', MAPLE, 13, latToM=22), row(18980, 19550, 9, 'both', MAPLE, 13, latToM=22), row(18890, 18980, 9, 'right', MAPLE, 13, latToM=22), row(18880, 18990, 42, 'left', MAPLE, 9, latToM=60),
                       row(19660, 20170, 40, 'left', OAK, 60, latToM=80), row(20180, 20340, 78, 'left', MAPLE, 14, latToM=95), row(20360, 21030, 13, 'left', MAPLE, 48, latToM=22), row(21100, 21420, 16, 'left', OAK, 60, latToM=50), row(21420, 21560, 86, 'left', MAPLE, 14, latToM=100)]
     # what the rider is to see stays open: over the lawns, at the brook, at the overlook, from the sunflowers and down Bacon Hill
-    from . import way
     W = way(); spot = lambda m, r, w: (lambda q: {'lat': q[0], 'lon': q[1], 'widthM': w})(W.at(m, r)); V['zones'].update(bands=[{'mix': {'amaple': .42, 'aoak': .28, 'tulip': .12, 'awalnut': .1, 'sycamore': .08}}])
-    S['viewLanes'] = [q for q in S['viewLanes'] if 'lat' in q] + [spot(FALLS[0] + d, -l, w) for d, l, w in ((-70, 10, 12), (-50, 10, 13), (-32, 12, 14), (-14, 14, 15), (0, 12, 14), (0, 24, 12), (14, 12, 12))] + [spot(m, r, 60) for m in range(VIEW - 60, VIEW + 420, 80) for r in (50, 130, 220, 320)] + [spot(m, r, 55) for m in range(17660, 18240, 90) for r in (60, 150, 250)] + [spot(m, r, 60) for a, b in ((19600, 20940), (21240, 21800)) for m in range(a, b, 100) for r in (55, 150, 260)] + [spot(m, r, 45) for a, b in ((1500, 1960), (2120, 2430), (2620, 2920), (3050, 3580), (3760, 4070), (4170, 4540), (4640, 4780), (4860, 5040), (5250, 5460), (5520, 5840), (5900, 6200), (6300, 6540)) for m in range(a, b, 70) for r in (45, 120, 200)]  #      # (the rows of vines keep theirs; the woods stand where cover.py put them)
+    S['viewLanes'] = [q for q in S['viewLanes'] if 'lat' in q] + [spot(FALLS[0] + d, -l, w) for d, l, w in ((-70, 10, 12), (-50, 10, 13), (-32, 12, 14), (-14, 14, 15), (0, 12, 14), (0, 24, 12), (14, 12, 12))] + [spot(m, r, 60) for m in range(VIEW - 60, VIEW + 420, 80) for r in (50, 130, 220, 320, 450, 600, 780)] + [spot(m, -r, 9) for m in range(18868, 18970, 14) for r in (10, 18)] + [spot(m, r, 55) for m in range(17660, 18240, 90) for r in (60, 150, 250)] + [spot(m, r, 60) for a, b in ((19600, 20940), (21240, 21800)) for m in range(a, b, 100) for r in (55, 150, 260)] + [spot(m, r, 45) for a, b in ((1500, 1960), (2120, 2430), (2620, 2920), (3050, 3580), (3760, 4070), (4170, 4540), (4640, 4780), (4895, 5040), (5250, 5460), (5520, 5840), (5900, 6200), (6300, 6540)) for m in range(a, b, 70) for r in (45, 120, 200)]  #      # (the rows of vines keep theirs; the woods stand where cover.py put them)
