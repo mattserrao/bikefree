@@ -1743,6 +1743,126 @@
    "easeM": 90
   }
  ],
+ "rio": [
+  {
+   "name": "Copacabana, down to the water",
+   "fromM": 905,
+   "toM": 1075,
+   "lat": -22.979012,
+   "lon": -43.188107,
+   "topM": 4,
+   "maxDeg": 42,
+   "backM": 2,
+   "wideDeg": 4,
+   "liftM": 1.2,
+   "easeM": 60
+  },
+  {
+   "name": "A sandcastle",
+   "fromM": 452,
+   "toM": 496,
+   "lat": -22.9744372,
+   "lon": -43.1864717,
+   "topM": 8,
+   "maxDeg": 24,
+   "easeM": 26
+  },
+  {
+   "name": "A kite in a palm",
+   "fromM": 3318,
+   "toM": 3366,
+   "lat": -22.986689,
+   "lon": -43.202665,
+   "topM": 13,
+   "maxDeg": 14,
+   "easeM": 26
+  },
+  {
+   "name": "The Two Brothers from Arpoador",
+   "fromM": 2640,
+   "toM": 2860,
+   "lat": -22.9893,
+   "lon": -43.2402,
+   "topM": 700,
+   "maxDeg": 26,
+   "backM": 4,
+   "wideDeg": 4,
+   "upDeg": 2,
+   "easeM": 70
+  },
+  {
+   "name": "The avenue of palms",
+   "fromM": 7905,
+   "toM": 7985,
+   "lat": -22.9699,
+   "lon": -43.223777,
+   "topM": 24,
+   "maxDeg": 66,
+   "backM": 2,
+   "wideDeg": 6,
+   "upDeg": 5,
+   "easeM": 48
+  },
+  {
+   "name": "The waterfall",
+   "fromM": 12138,
+   "toM": 12206,
+   "lat": -22.966523,
+   "lon": -43.242179,
+   "topM": 165,
+   "maxDeg": 52,
+   "backM": 1,
+   "wideDeg": 6,
+   "upDeg": 6,
+   "easeM": 44
+  },
+  {
+   "name": "A toucan",
+   "fromM": 12398,
+   "toM": 12446,
+   "lat": -22.966759,
+   "lon": -43.24375,
+   "topM": 195,
+   "maxDeg": 22,
+   "easeM": 30
+  },
+  {
+   "name": "Monkeys on the wall",
+   "fromM": 13536,
+   "toM": 13570,
+   "lat": -22.967796,
+   "lon": -43.250786,
+   "topM": 297,
+   "maxDeg": 16,
+   "easeM": 24
+  },
+  {
+   "name": "The Two Brothers from behind",
+   "fromM": 13615,
+   "toM": 13705,
+   "lat": -22.9893,
+   "lon": -43.2402,
+   "topM": 700,
+   "maxDeg": 66,
+   "backM": 2,
+   "wideDeg": 5,
+   "liftM": 2.5,
+   "easeM": 50
+  },
+  {
+   "name": "Rio through the trees",
+   "fromM": 14370,
+   "toM": 14470,
+   "lat": -22.98,
+   "lon": -43.21,
+   "topM": 20,
+   "maxDeg": 62,
+   "backM": 2,
+   "wideDeg": 5,
+   "liftM": 2.5,
+   "easeM": 55
+  }
+ ],
  "sacalobra": [
   {
    "name": "The knot of sa Corbata",

@@ -177,3 +177,6 @@ import { FORMOSA_KINDS } from './formosa.js';
 import { ATLAS_KINDS, ATLAS_CROWNS, ATLAS_BARK } from './atlas-trees.js';
 Object.assign(KINDS, FORMOSA_KINDS);
 Object.assign(KINDS, ATLAS_KINDS); Object.assign(CROWNS_MORE, ATLAS_CROWNS); Object.assign(BARK_MORE, ATLAS_BARK);      // (the High Atlas, by name only: atlas-trees.js)
+// Rio: royal palms, sea almonds and the Atlantic forest: rio-trees.js [rio treatment]
+import { RIO_KINDS, RIO_FORMS, RIO_BARK, RIO_CROWNS } from './rio-trees.js';
+Object.assign(KINDS, RIO_KINDS); Object.assign(FORMS, RIO_FORMS); Object.assign(BARK_MORE, RIO_BARK); Object.assign(CROWNS_MORE, RIO_CROWNS);
