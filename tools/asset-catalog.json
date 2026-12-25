@@ -4,7 +4,7 @@
  "counts": {
   "models": 6640,
   "textures": 58,
-  "kits": 411
+  "kits": 412
  },
  "models": [
   {
@@ -98433,6 +98433,7 @@
     "js/app/terrain-map.js",
     "js/engine/adopt.js",
     "js/engine/braid.js",
+    "js/engine/column-skin.js",
     "js/engine/crown-mosaic.js",
     "js/engine/falls.js",
     "js/engine/far-crowns.js",
@@ -98489,6 +98490,7 @@
     "js/world/toolbox/landscape/bedrock.js",
     "js/world/toolbox/landscape/biomes.js",
     "js/world/toolbox/landscape/cliff-face.js",
+    "js/world/toolbox/landscape/column-rock.js",
     "js/world/toolbox/landscape/crags.js",
     "js/world/toolbox/landscape/far-terrain.js",
     "js/world/toolbox/landscape/park-grounds.js",
@@ -98681,6 +98683,7 @@
     "js/app/terrain-map.js",
     "js/engine/adopt.js",
     "js/engine/braid.js",
+    "js/engine/column-skin.js",
     "js/engine/crown-mosaic.js",
     "js/engine/falls.js",
     "js/engine/far-crowns.js",
@@ -98737,6 +98740,7 @@
     "js/world/toolbox/landscape/bedrock.js",
     "js/world/toolbox/landscape/biomes.js",
     "js/world/toolbox/landscape/cliff-face.js",
+    "js/world/toolbox/landscape/column-rock.js",
     "js/world/toolbox/landscape/crags.js",
     "js/world/toolbox/landscape/far-terrain.js",
     "js/world/toolbox/landscape/park-grounds.js",
@@ -98941,6 +98945,7 @@
     "js/world/toolbox/atmosphere/post.js",
     "js/world/toolbox/city/old-town.js",
     "js/world/toolbox/landscape/cliff-face.js",
+    "js/world/toolbox/landscape/column-rock.js",
     "js/world/toolbox/landscape/grass-cards.js",
     "js/world/toolbox/landscape/ground-cover.js",
     "js/world/toolbox/landscape/scrub.js",
@@ -99081,6 +99086,7 @@
     "js/world/toolbox/atmosphere/post.js",
     "js/world/toolbox/city/old-town.js",
     "js/world/toolbox/landscape/cliff-face.js",
+    "js/world/toolbox/landscape/column-rock.js",
     "js/world/toolbox/landscape/grass-cards.js",
     "js/world/toolbox/landscape/ground-cover.js",
     "js/world/toolbox/landscape/scrub.js",
@@ -101467,6 +101473,17 @@
     "CliffFaces"
    ],
    "desc": "A great rock wall as rock, not as steep ground with a pattern on it: beds, joints and blocks standing out of the hillside wherever it is steep, wet in long stre",
+   "mapOwned": false
+  },
+  {
+   "module": "landscape/column-rock.js",
+   "folder": "landscape",
+   "exports": [
+    "wallPath",
+    "wallShape",
+    "ColumnRock"
+   ],
+   "desc": "Cliffs and towers of columnar rock, as cooled lava leaves it: columns of every width that lean together in groups, split, break off slanting at all heights, wit",
    "mapOwned": false
   },
   {

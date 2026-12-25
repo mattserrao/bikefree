@@ -1,0 +1,12 @@
+"""The red rock: walls and towers for the scene's "columnRock" (js/world/toolbox/landscape/column-rock.js), from plan.py."""
+from . import plan, way
+
+
+def apply(S, api):
+    walls = []
+    for i, (name, line) in enumerate(plan.walls()): walls.append({'line': [[*way.latlon(x, z), h] for x, z, h in line], 'seed': 5 + i * 13, 'clefts': (88, 104, 96, 82, 110, 60, 78, 84, 92, 70, 76)[i]})
+    F, C = plan.FISCHER, plan.CENTRAL
+    S['columnRock'] = {'walls': walls, 'towers': [
+        {'at': list(way.at(F['m'], F['right'])), 'highM': F['high'], 'wideM': F['wide'], 'deepM': F['deep'], 'turnDeg': 60, 'tops': [[-.12, 0, 1, .52], [.42, .12, .74, .42], [-.62, -.1, .50, .40]], 'seed': 3},
+        {'at': list(way.at(C['m'], C['right'])), 'highM': C['high'], 'wideM': C['wide'], 'deepM': C['deep'], 'turnDeg': 100, 'tops': [[.10, .05, 1, .46], [-.38, .10, .82, .36], [.60, -.12, .56, .36], [-.74, -.2, .34, .34]], 'seed': 11}],
+        'color': '#7c4434', 'color2': '#9d6b50', 'fresh': '#b27a52', 'stain': '#3c2822', 'dust': '#8f6348', 'grass': '#7d6c38', 'reachM': 3600}
