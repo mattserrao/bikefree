@@ -40,8 +40,8 @@ def river(x, z):
 
 def gorge(A, x, z):
     """The gorge's floor: a level bench right of the road for the town, the railway and the train, the bank falling to the river on the left, the far shore's wall beyond it. The survey is off by up to thirty metres down here."""
-    r, m, side, e = way.near(x, z); q, R = river(x, z); i = np.clip(np.round(m).astype(int), 0, len(R) - 1); own = gaussian_filter(R, 25)[i]; bench = np.interp(m, [0, 420, 520, 1480, 1600, 1700], [40, 40, 17, 17, 10, 8]); on = (m < 1690) & (r < 170); lev = e - .45
-    right = np.clip(A, np.where(r < 60, lev, np.minimum(lev, A + S(110, 60, r) * 1e3)), lev + 1.25 * np.maximum(0, r - bench)); bank = lev - 5.2 * S(7.8, np.maximum(10, own - 12), r); over = np.clip(A, lev - 5.2, lev - 5.2 + 1.5 * np.maximum(0, q - 15)); left = np.where(r < own, bank, over); h = np.where(side > 0, right, left); k = S(170, 120, r) * S(1690, 1640, m); h = np.where(on, A + (h - A) * k, A)
+    r, m, side, e = way.near(x, z); q, R = river(x, z); i = np.clip(np.round(m).astype(int), 0, len(R) - 1); own = gaussian_filter(R, 25)[i]; bench = np.interp(m, [0, 420, 520, 1330, 1400, 1540, 1552, 1600, 1700], [44, 44, 17.5, 17.5, 26, 39, 12, 10, 8]); on = (m < 1690) & (r < 170); lev = e - .45
+    right = np.clip(A, np.where(r < 60, lev, np.minimum(lev, A + S(110, 60, r) * 1e3)), lev + 1.25 * np.maximum(0, r - bench)); edge = np.interp(m, [0, 280, 292, 332, 345, 440, 470], [11, 11, 20, 20, 11, 11, 7.8]); edge = np.minimum(edge, own - 13); bank = lev - 5.2 * S(edge, np.maximum(edge + 2.5, own - 12), r); over = np.clip(A, lev - 5.2, lev - 5.2 + 1.5 * np.maximum(0, q - 15)); left = np.where(r < own, bank, over); h = np.where(side > 0, right, left); k = S(170, 120, r) * S(1690, 1640, m); nose = lev + 15 * S(18, 27, r) * S(74, 52, r) * S(1545, 1553, m) * S(1690, 1650, m); h = np.where((side > 0) & (m > 1545), np.maximum(h, nose), h); h = np.where(on, A + (h - A) * k, A)
     h = np.where(q < 160, np.clip(h, 1988.5, 1e4), h); return h, q
 
 
