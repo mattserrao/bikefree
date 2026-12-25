@@ -73,7 +73,9 @@ def windows(A, x, z, r):
     """The legs of the lower stack that run north look at the Scafells: the shoulder of the hill in that line is taken down, wide and soft, a little under the eye"""
     B = A
     for m, a, b, rise in ((18420, 330., 357., .035), (18660, 331., 358., .03), (18905, 333., 358., .03)):
-        X, Z = way.plan(m); y = float(way.Y[way.idx(m)]) - 1.5; d = np.hypot(x - X, z - Z); g = (np.degrees(np.arctan2(x - X, -(z - Z))) + 360) % 360; w = np.degrees(np.arctan2(90., np.maximum(d, 60.))); on = S(a - w, a, g) * S(b + w, b, g) * S(24, 60, d) * S(1500, 1100, d) * S(9, 30, r); line = y + rise * d; over = np.maximum(0, B - line); B = B - over * on
+        X, Z = way.plan(m); y = float(way.Y[way.idx(m)]) - 1.5; d = np.hypot(x - X, z - Z); g = (np.degrees(np.arctan2(x - X, -(z - Z))) + 360) % 360; w = np.degrees(np.arctan2(90., np.maximum(d, 60.))); on = S(a - w, a, g) * S(b + 3.2 * w, b, g) * S(24, 60, d) * S(1500, 1100, d) * S(9, 30, r); line = y + rise * d; over = np.maximum(0, B - line); B = B - over * on
+    # from the finish at Boot the Scafells look over the low hill behind the village
+    X, Z = way.plan(way.END - 20); y = float(way.Y[-1]) + 16; d = np.hypot(x - X, z - Z); g = (np.degrees(np.arctan2(x - X, -(z - Z))) + 360) % 360; on = S(20, 30, g) * S(64, 54, g) * S(120, 420, d) * S(5200, 3600, d); over = np.maximum(0, B - (y + .058 * d)); B = B - over * on
     return np.where(np.abs(B - A) > .01, gaussian_filter(B, 1.4) * S(10, 40, r) + B * (1 - S(10, 40, r)), B)
 
 
@@ -84,7 +86,9 @@ def shape(G):
     A = skin(A, x, z, r, m, e, (J(300), J(2100), I(-6200), I(-3200)), [(16560, 17420), (17380, 18160), (18120, 19000), (18960, 19700)], (260, 380, 300, 150)); A = windows(A, x, z, r); A = fort(A, x, z)
     B = windows(crags(scafells(A, x, z), blank, r, wet, 0), x, z, r)
     # the fort's own ground and the hairpins stay clean
-    keep = np.maximum(S(130, 84, np.hypot(*(np.array(way.plan(FORT['m'], FORT['right']))[:, None, None] - np.stack((x, z))))), 0); B = B + (A - B) * keep; B = np.where(wet, A0, B); return A0, B, (x, z, r, m, e, blank)
+    keep = np.maximum(S(130, 84, np.hypot(*(np.array(way.plan(FORT['m'], FORT['right']))[:, None, None] - np.stack((x, z))))), 0); B = B + (A - B) * keep
+    for _ in range(5): sl = np.hypot(*np.gradient(B, 10.)); B = B + (gaussian_filter(B, 1.6) - B) * gaussian_filter(S(1.05, 1.5, sl) * S(14, 30, r) * (r < 900), 1.) * (z > -900)      # (no sheer facets beside the road: the grid's ten metres can't draw them)
+    B = np.where(wet, A0, B); return A0, B, (x, z, r, m, e, blank)
 
 
 if __name__ == '__main__':

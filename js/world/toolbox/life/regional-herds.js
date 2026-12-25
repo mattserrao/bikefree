@@ -44,6 +44,7 @@ const ROUTE = {
   capepoint: [{ k: ['ostrich'], n: [3, 6], w: 1.4 }, { k: ['zebra'], n: [3, 5] }, { k: ['springbok'], n: [4, 7] }, { k: ['penguin'], n: [10, 18], below: 12, w: 1.5, near: 12 }], swartberg: [{ k: ['ostrich'], n: [5, 10], w: 2 }, { k: ['springbok'], n: [5, 9] }, { k: ['sheep'], n: [8, 12] }],
   sacalobra: [{ k: ['goatBrown'], n: [4, 8], w: 2 }, { k: ['sheep'], n: [6, 10] }], santorini: [{ k: ['donkey', 'donkeyBrown'], n: [2, 4], w: 2 }, { k: ['goatWhite'], n: [4, 7] }], lofoten: [{ k: ['sheep', 'sheepSuffolk'], n: [5, 10] }, { k: ['reindeer'], n: [3, 6], w: .6 }],
   roubaix: [{ k: ['charolais', 'holstein'], n: [5, 9], w: 2 }, { k: ['ponyGrey', 'ponyBay'], n: [2, 4] }, { k: ['sheep'], n: [7, 12] }], falls: [{ k: ['kangaroo'], n: [4, 8], w: 2 }, { k: ['angus'], n: [4, 8] }, { k: ['emu'], n: [2, 4], w: .6 }],
+  hardknott: [{ k: ['herdwick'], n: [7, 13], w: 2 }],      // [hardknott treatment]
   denali: [],      // [denali treatment] (its animals have places of their own: herdSpots, herdCrossing)
   lavaux: [], paris: [], madrid: [], tokyo: [], sydney: [], marrakech: [{ k: ['dromedarySaddle'], n: [3, 4] }, { k: ['donkey'], n: [2, 3] }],
 };

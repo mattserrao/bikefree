@@ -1,0 +1,11 @@
+"""The trees by the road, each stretch its own: big park oaks by the Brathay, mossy oakwood arched over the lane at Colwith, birch and rowan where it thins, thorns white with may over Eskdale's walls, sycamores round every farm."""
+
+
+def apply(S, api):
+    row = lambda a, b, l, sp, e, sd='both', **o: {'fromM': a, 'toM': b, 'lateralM': l, 'everyM': e, 'species': list(sp), 'gap': .10, **({} if sd == 'both' else {'sides': sd}), **o}
+    OAK, ASH, SYC, BIR, THORN = ('oak0', 'oak1'), ('ash0', 'ash1'), ('beech0', 'beech0'), ('ash1', 'rowan1'), ('hawthorn0', 'hawthorn1')
+    S['treeRows'] = [row(620, 1440, 10.5, OAK, 19), row(1660, 4180, 10, ('oak0', 'beech0', 'oak0', 'ash0'), 21, 'right'), row(1900, 4100, 11, ('oak0', 'ash0'), 47, 'left'),
+                     row(4480, 6320, 7.4, OAK, 9.5), row(4490, 6300, 13.5, ('oak1', 'ash1', 'oak0'), 11, 'left'), row(4490, 5150, 13.5, ('oak1', 'oak0'), 11, 'right'), row(6390, 7420, 7.2, OAK, 9), row(6400, 7400, 13, ('oak1', 'ash1', 'oak0'), 10.5),
+                     row(8000, 8600, 7.6, ('ash0', 'hawthorn0', 'oak0'), 31, 'right'), row(9100, 9360, 7.6, BIR, 15), row(9960, 10560, 8.5, ('ash1', 'rowan0', 'hawthorn1'), 23),
+                     row(20520, 21240, 7.4, ('hawthorn0', 'ash0', 'hawthorn0', 'oak0'), 19), row(21340, 22540, 7.4, ('hawthorn0', 'oak0', 'hawthorn1', 'ash0'), 24, 'right'), row(21900, 22540, 7.6, ('oak0', 'ash0'), 22, 'left'), row(22760, 23760, 7.4, ('oak0', 'hawthorn0', 'beech0', 'ash0'), 17), row(22760, 23700, 14, OAK, 15, 'left')]
+    S['treeTileM'] = 640; S['vegetation']['forestDensity'] = .62

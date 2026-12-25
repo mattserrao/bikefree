@@ -170,7 +170,7 @@ FINISH_LOOK = {
     'paris': (295, 'left', {'turnDeg': 14, 'liftM': 1, 'pushM': -7, 'pitchDeg': 6, 'arcM': 3, 'arcUpM': .5, 'swingS': 5}), 'jebeljais': (90, 'right', {'liftM': 26, 'pitchDeg': -6}),
     'dades': (345, 'left', {}), 'letras': (183, 'left', {}),
     'tourmalet': (195, 'right', {}), 'icefields': (5, 'right', {'clearM': 150}), 'hanoi': (258, 'right', {'clearM': 150}),
-    'hardknott': (315, 'left', {}), 'lemmon': (280, 'left', {'clearM': 90}), 'cocora': (320, 'left', {'clearM': 110}),
+    'hardknott': (43, 'right', {'liftM': 24, 'clearM': 240, 'pushM': 6, 'pitchDeg': 1}), 'lemmon': (280, 'left', {'clearM': 90}), 'cocora': (320, 'left', {'clearM': 110}),
     'rastro': (30, 'right', {'clearM': 110}), 'transfagarasan': (325, 'left', {'pitchDeg': -8, 'pushM': 14}),
 }
 

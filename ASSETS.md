@@ -1245,7 +1245,7 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 | `vasi` | town/town-things.json | 594 / 252 / 132 | alpedhuez, amalfi, angliru, athens, buttevalley, capepoint, cartagena, chicamocha, cipressapoggio, cocora, dades, eriecanal, flanders, franschhoek, furka, ghisallo, glockner, jaizkibel, kanab, kotor, kyoto, lavaux, letras, madrid, marrakech, meteora, olympus, paris, picodeaguila, roubaix, routes/scenes/km18.json, shimanami, siena, snaefell, swartberg, sydney, tichka, tourmalet, transfagarasan, vallesagrado, ventoux |
 | `vespa` | town/town-things.json | 694 / 598 / 598 | alpedhuez, amalfi, angliru, athens, buttevalley, capepoint, cartagena, chicamocha, cipressapoggio, cocora, dades, eriecanal, flanders, franschhoek, furka, ghisallo, glockner, jaizkibel, kanab, kotor, kyoto, lavaux, letras, madrid, marrakech, meteora, olympus, paris, picodeaguila, roubaix, routes/scenes/km18.json, shimanami, siena, snaefell, swartberg, sydney, tichka, tourmalet, transfagarasan, vallesagrado, ventoux |
 
-### landmark (214)
+### landmark (213)
 
 | id | kit | triangles (LOD 0 / 1 / 2) | used by |
 |---|---|---|---|
@@ -1281,7 +1281,6 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 | `sf_fountain` | fronts/street.json | 58 / 58 / 58 | js/world/stylized-terrain.js, js/world/toolbox/city/street-models.js, js/world/toolbox/roadside/street-furniture.js |
 | `sf_kiosk_paris` | fronts/street.json | 193 / 82 / 82 | js/world/stylized-terrain.js, js/world/toolbox/city/street-models.js, js/world/toolbox/roadside/street-furniture.js |
 | `hk_gate` | haleakala/haleakala.json | 2734 / 1358 / 790 | haleakala |
-| `hk_fort` | hardknott/hardknott.json | 21702 / 2294 / 1330 | hardknott |
 | `ha_gate` | icone/haleakala.json | 860 / 860 / 92 | haleakala |
 | `ha_gate-glow` | icone/haleakala.json | 24 | haleakala |
 | `sn_gatem` | icone/snaefell.json | 72 / 72 / 72 | snaefell |
@@ -1464,7 +1463,7 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 | `vx_tower` | ventoux/mountain.json | 12862 / 8226 / 760 | ventoux |
 | `wl_gate` | wuling/wuling.json | 14292 / 4198 / 1022 | wuling |
 
-### other (4670)
+### other (4671)
 
 | id | kit | triangles (LOD 0 / 1 / 2) | used by |
 |---|---|---|---|
@@ -2111,10 +2110,6 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 | `bs_windmill` | bigsur/coast.json | 562 / 454 / 190 | bigsur |
 | `br_archside` | britain/fellroad.json | — | hardknott |
 | `br_collie` | britain/fellroad.json | — | hardknott |
-| `br_crag0` | britain/fellroad.json | — | hardknott |
-| `br_crag1` | britain/fellroad.json | — | hardknott |
-| `br_crag2` | britain/fellroad.json | — | hardknott |
-| `br_crag3` | britain/fellroad.json | — | hardknott |
 | `br_ewea` | britain/fellroad.json | — | hardknott |
 | `br_eweb` | britain/fellroad.json | — | hardknott |
 | `br_ewec` | britain/fellroad.json | — | hardknott |
@@ -2138,6 +2133,10 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 | `br_stile` | britain/fellroad.json | — | hardknott |
 | `br_threestone` | britain/fellroad.json | — | hardknott |
 | `br_walkers` | britain/fellroad.json | — | hardknott |
+| `br_craga` | britain/rocks.json | 1386 / 374 / 80 | hardknott |
+| `br_cragb` | britain/rocks.json | 1386 / 374 / 80 | hardknott |
+| `br_cragc` | britain/rocks.json | 1386 / 374 / 80 | hardknott |
+| `br_cragd` | britain/rocks.json | 1386 / 374 / 80 | hardknott |
 | `cafe` | cartagena/street.json | — | cartagena |
 | `ct_arbusto0` | cartagena/street.json | — | cartagena |
 | `ct_arbusto1` | cartagena/street.json | — | cartagena |
@@ -3076,7 +3075,8 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 | `xemay3` | hanoi/street.json | — | hanoi |
 | `xemay4` | hanoi/street.json | — | hanoi |
 | `xemay5` | hanoi/street.json | — | hanoi |
-| `hk_scafells` | hardknott/hardknott.json | 17024 | hardknott |
+| `hk_fort_stone` | hardknott/hardknott.json | 32208 / 2294 / 1330 | hardknott |
+| `hk_scafells` | hardknott/hardknott.json | 17057 | hardknott |
 | `hh_bear` | hetchhetchy/shore.json | 928 / 560 / 360 | hetchhetchy |
 | `hh_bearcub` | hetchhetchy/shore.json | 928 / 560 / 360 | hetchhetchy |
 | `hh_bearcubb` | hetchhetchy/shore.json | 928 / 560 / 360 | hetchhetchy |
@@ -6498,9 +6498,9 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 | `bs_sealions_wornrock` | bigsur/coast.json | 2048 / 1134 / 792 | bigsur |
 | `bs_skerry_wornrocka` | bigsur/coast.json | 896 / 360 / 144 | bigsur |
 | `bs_skerry_wornrockb` | bigsur/coast.json | 672 / 270 / 108 | bigsur |
-| `br_boulder0` | britain/fellroad.json | — | hardknott |
-| `br_boulder1` | britain/fellroad.json | — | hardknott |
-| `br_boulder2` | britain/fellroad.json | — | hardknott |
+| `br_rocka` | britain/rocks.json | 456 / 154 / 48 | hardknott |
+| `br_rockb` | britain/rocks.json | 456 / 154 / 48 | hardknott |
+| `br_rockc` | britain/rocks.json | 456 / 154 / 48 | hardknott |
 | `cq_wornrockcat` | centralpark/sights.json | 2464 / 720 / 224 | centralpark |
 | `cq_wornrockoa` | centralpark/sights.json | 2464 / 720 / 224 | centralpark |
 | `cq_wornrockob` | centralpark/sights.json | 2464 / 720 / 224 | centralpark |
@@ -7446,7 +7446,7 @@ Every field a route's scene may have (`js/world/toolbox/scene-schema.js` has the
 | `festive` | over, tall, zones, far, trees, clear, k | [pittsburgh] strings of lights: zones [{ fromM, toM, dress: plaza \| main \| homes \| slopes \| bridge \| view }]; eaves, gables, trees, lamps and stalls are strung wherever they stand; trees: a mast of light [{ lat, lon, h, r }] (bulbs: atmosphere/festive-lights.… | 1 |
 | `street` | movers, zones, lamps, cars, fences, items, roofs, signals, escort, drive, every, kit, kits, sets, fade, name | [venice] name: what the batch is called ("City houses": plaster grain and shadows, the water mirror finds it) ([paris treatment] a mover of kind spin: a mill's sails, turning where they stand) [tokyo, second pass] what stands in a city street, one draw for al… | 16 |
 | `sakura` | rows, carpet, rafts, uplight | [tokyo's park] old cherries in full flower over the road (trees and blossom sheet: tools/blender/nippon/tokyo_sakura.py), petals fallen on road and grass, rafts of them on the water | 1 |
-| `company` |  | [tokyo, second pass] how many riders share the road when no race is on (not on Light) | 15 |
+| `company` |  | [tokyo, second pass] how many riders share the road when no race is on (not on Light) | 16 |
 | `parkGrounds` | file, reachM, treeScale, path, bridle, plaza, drive, leaves, leafDensity, leafReachM, edgeReachM, tileM | [central park] a city park's own trees, one by one, and its paths over the lawns (the file: tools/centralpark_park.py) | 1 |
 | `avenue` | cleanLawn, paintTone, apartM, openEnd, tactile, link, stretches, junctions, crossings, scramble, scrambleM, scrambleOut, lawns, lawn, gravel, asphalt, walk, kerb, stone, paint, runLine, bankM, chunkM, smooth, round, skin, leaves, leafFrom, leafTo, banks, snow, snowbank, rails, one, streets, stops, sills, noPaint, summer, lines, asides | [tokyo marquee] the lanes, kerbs, pavements, crossings and junctions beside the ridden road | 17 |
 | `people` | region, tempC | [people v2] what is worn here when the region line does not say: a local dress and the day's warmth | 5 |
@@ -7502,15 +7502,15 @@ Every field a route's scene may have (`js/world/toolbox/scene-schema.js` has the
 | `ledge` | fromM, toM, benchM, outM, even, soft, off, backM, wall, wallM, drop, dropM | [peru-bolivia] a road cut into a cliff: the ground rises straight from its inner edge and falls from its outer one | 5 |
 | `rideLight` | fromM, toM, to | [peru-bolivia] the light eased to another along the ride (metres ridden): to: { elev, az, top, horizon, sun, sunI, hemiSky, hemiGround, hemiI, exposure }; live light only | 2 |
 | `winterTrees` |  | [pittsburgh showcase] the engine draws the norge pack's bare oaks and dark spruces (js/engine/species.js WINTER); without it those names plant nothing there | 1 |
-| `treeTileM` |  | [pittsburgh showcase] how much ground one tile of the planted woods covers, m (192): larger, fewer draws; the engine only | 33 |
-| `treeRows` | clear, fromM, toM, everyM, lateralM, sides, species, scale, gap, rows, rowM, latToM, ring, spacingM, edgeM, squat, ground, note | [france] planted rows beside a route scene's road (an avenue's planes, poplars): species are the pack's tree names; never in a road or a house | 73 |
+| `treeTileM` |  | [pittsburgh showcase] how much ground one tile of the planted woods covers, m (192): larger, fewer draws; the engine only | 34 |
+| `treeRows` | clear, fromM, toM, everyM, lateralM, sides, species, scale, gap, rows, rowM, latToM, ring, spacingM, edgeM, squat, ground, note | [france] planted rows beside a route scene's road (an avenue's planes, poplars): species are the pack's tree names; never in a road or a house | 74 |
 | `routeTrees` | fromM, toM, spacingM, offsetM, sides | street trees along the route | 11 |
 | `bridgeFrames` |  | city bridge frames by name | 10 |
 | `bridgeDecks` | fullLength, lampGaps, why | [osn-g] a city: fullLength — a route bridge's deck reaches its mapped end (else it stops up to 5 m short); lampGaps — deck railings stop either side of the lamp posts standing on them | 1 |
 | `lamps` | clearHeroesM, why, unlit | [osn-g] a city's lamp posts: clearHeroesM — none on a hero's plan or within this of its walls (the heroes list their plans: out.plans); [osn-v2a] unlit: [{ fromM, toM, why }] — no route lamps along these stretches (OSM lit=no: park and forest paths) | 1 |
 | `routeWoods` | areasFile, areas, stretches, reachM, cellM, vergeM, pathHalfM, keep, views, mix, turn, crowdVerge, floor, nearM, note | [osn-v2a] broadleaf woods along a route's park and forest paths from the map's land use (wood dense, the park lighter, never on open land), the water's edge alder and willow with view windows, tunnel stretches whose crowns meet over the path; grown models nea… | 1 |
 | `vineTerraces` | spots, topM, stepM, leaf, leaf2, wall, soil | [lavaux treatment] vineyard terraces painted on the slopes at any distance: pale stone walls along the contour, rows of vines between; spots: [[lat, lon, radius m], …] laid together, topM: none above, stepM: metres of height from wall to wall | 2 |
-| `glances` | name, fromM, toM, lat, lon, maxDeg, topM, backM, wideDeg, easeM, outM, clearM, upDeg, liftM, downDeg, riseM | (riseM: the camera climbs so far too, to look down over an edge) ([chicamocha treatment] liftM, downDeg: the camera rises that far and looks down that much more, into a canyon) (tools/sights/ finds them; clearM: the wood stands clear that far along the lines … | 68 |
+| `glances` | name, fromM, toM, lat, lon, maxDeg, topM, backM, wideDeg, easeM, outM, clearM, upDeg, liftM, downDeg, riseM | (riseM: the camera climbs so far too, to look down over an edge) ([chicamocha treatment] liftM, downDeg: the camera rises that far and looks down that much more, into a canyon) (tools/sights/ finds them; clearM: the wood stands clear that far along the lines … | 69 |
 | `greatTrees` | atM, side, lat, xz, h, r, up, k, seed, yaw, gifts, reach, moment | [pittsburgh showcase] tall lit firs; moment { wakeM, topM, holdM, seconds }: dim until the rider comes, then lit from the foot to the star | 1 |
 | `sunkLanes` | fromM, toM, leftM, rightM, startM, slope, topM, backM, easeM, wave | [flanders treatment] a road worn deep between two earth banks: the ground itself rises beside it (leftM, rightM: how high), so grass, trees and spectators stand on the banks | 1 |
 | `fanSmoke` | atM, right, color, highM, wideM, puffs | [flanders treatment] coloured smoke from fans' torches beside a climb | 3 |
@@ -7518,9 +7518,9 @@ Every field a route's scene may have (`js/world/toolbox/scene-schema.js` has the
 | `fireworks` | atM, side, lat, reachM, seconds, from, high, sizeK, during, salvo, sparkK, waterM | ([sydney treatment] from [[lat, lon, m]]: they rise from these places, high [m, m] over them, sizeK times as large; during [fromM, toM]: also while riding there) [pittsburgh showcase] fireworks from the roofs round a place when a ride or a race is finished (w… | 11 |
 | `waterLanterns` | zones, y, size, colors, seed | [hanoi treatment] paper lanterns afloat on a lake beside the road: zones [{ fromM, toM, side, lat: [near, far], per100 }], y: the water's height | 1 |
 | `linesideTrain` | fromM, toM, side, lat, inM, inLat, outM, outLat, setOutM, standM, leaveM, leadM, maxMps, cars, chimney, rods, gaugeM, smoke, bed, sleeper, rail | [silverton treatment] a railway beside the road with a steam train that waits for the rider, keeps his pace and turns away | 1 |
-| `herdSpots` | atM, side, lat, kind, count, spreadM, walk, faceDeg, scale | [ventoux treatment] a small group of one kind of animal at a place of its own beside the road (boar, chamois, a flock) | 17 |
+| `herdSpots` | atM, side, lat, kind, count, spreadM, walk, faceDeg, scale | [ventoux treatment] a small group of one kind of animal at a place of its own beside the road (boar, chamois, a flock) | 18 |
 | `rowFields` | kind, lat, lon, deg, longM, wideM | [ventoux treatment] lavender and vines in rows that follow the ground (tools/row_fields.py works them out from metres beside the road); the engine only | 4 |
-| `herdRun` | fromM, toM, side, lat, outLat, kind, count, leadM, spreadM, scale | [chalten treatment] a small herd that grazes until the rider is close, runs along beside him for a stretch and turns away over the plain (guanacos, ponies) | 1 |
+| `herdRun` | fromM, toM, side, lat, outLat, kind, count, leadM, spreadM, scale | [chalten treatment] a small herd that grazes until the rider is close, runs along beside him for a stretch and turns away over the plain (guanacos, ponies) | 2 |
 | `cloudShreds` | fromM, toM, windDeg, mps, count, sizeM, highM, acrossM, amount | [ventoux treatment] shreds of cloud torn over a ridge and across the road by a hard wind; the engine only | 4 |
 | `roadKit` | bare, kit, kits, items, sky, lie | ([tichka treatment] bare: [[metre, metres right of the road (minus: left), radius m], …]: trodden places where nothing grows, the engine only) [skaneateles treatment] lie: fences and walls that lean with the ground, items with spin turn (a Ferris wheel) [hunz… | 4 |
 | `lakeFleet` | waterM, pace, sails, windDeg, heelDeg | [skaneateles treatment] boats on a lake beside the ride: pace [{ asset, fromM, toM, side, leadM, scale, lat \| shore, shoreFromM, shoreStepM, clearM }] one that keeps the rider company, with its wake; sails [{ lat, lon, headDeg, longM, wideM, count, assets, sc… | 1 |
@@ -7537,7 +7537,7 @@ Every field a route's scene may have (`js/world/toolbox/scene-schema.js` has the
 | `summitLight` | azDeg, upDeg, color, softM, assets, keys | [chalten treatment] first light on the summits while the road still lies in the shade: a red glow that comes down the rock (keys: [[metre, height of its lower edge above the sea, strength], …]; assets: the placed models that take it, besides the ground); the … | 2 |
 | `stillLake` | lat, lon, fromM, toM, easeM, ripple, strong, whole | [trecime treatment] one lake that truly mirrors what stands beyond it, along a stretch of road that looks over it (the scene drawn a second time there: keep it short); the engine only | 2 |
 | `cloudVeil` | along, dense, acrossM, lat, lon, reachM, highM, sizeM, count, windDeg, mps, keys | [castillo treatment] cloud hanging round a peak that closes in and tears open along the ride (keys: [[metre, how much 0-1], …]); the engine only | 2 |
-| `roadsidePeople` | atM, side, lat, alongM, count, pose, face, seatM, deepM, roadYM, kids, look, note, cap, at, yM, faceDeg | ([siena treatment] cap: more people at once, for a full square; at, yM, faceDeg: a place on the map) [pico de águila treatment] people at one place beside any road: pose mixed \| sit \| cheer \| talk \| swim (in a river, deepM); face road \| away \| around | 22 |
+| `roadsidePeople` | atM, side, lat, alongM, count, pose, face, seatM, deepM, roadYM, kids, look, note, cap, at, yM, faceDeg | ([siena treatment] cap: more people at once, for a full square; at, yM, faceDeg: a place on the map) [pico de águila treatment] people at one place beside any road: pose mixed \| sit \| cheer \| talk \| swim (in a river, deepM); face road \| away \| around | 23 |
 | `groundFlocks` | atM, side, lat, count, spreadM, riseM, span, body, back, wing | [silverton treatment] birds feeding beside the road that go up as the rider comes and wheel over him | 11 |
 | `skein` | atM, side, lat, waterM, count, spreadM, riseM, size, gapM | [central park treatment] geese on the water beside the road that go up together as the rider comes, gather into a V and fly on along the shore | 1 |
 | `jets` | lat, lon, atM, right, waterM, highM, ring, ringM, ringHighM, drops, reachM | [central park, second round] water jets that play in a lake, a tall one with a ring of lower ones | 1 |
@@ -7554,7 +7554,7 @@ Every field a route's scene may have (`js/world/toolbox/scene-schema.js` has the
 | `ledgeFalls` | name, atM, side, wideM, fromLat, highM, aboveM, toLat, downM, edgeM, deepM, under, thick, spray, mist, straight, seed | [deathroad treatment] water that falls from the rock beside or over a road, breaks on it (or falls clear past its edge) and runs on down the cliff; spray where it lands | 1 |
 | `snowPatches` | atM, side, lat, longM, wideM, deepM, turn, seed | [goingtothesun treatment] old snow lying beside a road in early summer, each field following the slope under it, gritty at its melting edge | 1 |
 | `weepWall` | fromM, toM, side, footM, highM, leanM, everyM, full, spray, seed, bow | [goingtothesun treatment] snowmelt over a rock wall beside the road (rockCuts draws the rock): threads down its beds, great falls that leap onto the road's edge, spray, a rainbow | 1 |
-| `rockCuts` | fromM, toM, side, footM, maxM, minM, backM, bedM, jointM, deepM, color, color2, wet, seed, phone | [trollstigen treatment] bare rock in level beds where a mountain road is blasted into the hillside, as high as the land behind it asks, wet in places | 6 |
+| `rockCuts` | fromM, toM, side, footM, maxM, minM, backM, bedM, jointM, deepM, color, color2, wet, seed, phone | [trollstigen treatment] bare rock in level beds where a mountain road is blasted into the hillside, as high as the land behind it asks, wet in places | 7 |
 | `bankWalls` | fromM, toM, side, offM, minM, maxM, parapetM, fallM, closeM, color, cap, bed | [patios treatment] low walls behind an avenue's pavements, as high as the hillside asks, with a planted bed up to the slope; a parapet where the land falls away | 2 |
 | `breach` | asset, atM, right, headDeg, scale, highM, fromM, toM, firstS, everyS, splashM, airS, restM | [chapmans treatment] a whale that leaps out of the sea beside the road as the ride comes by, with its own white water | 1 |
 | `redRock` | file | [grid replacements] red-rock country from a file of landmarks: canyon walls, hoodoos, arches, buttes, a bored tunnel | 2 |

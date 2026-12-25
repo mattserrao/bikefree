@@ -7,7 +7,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 from linncove.kit import M, SCALE, pack, lump, hue, mix, rgb, hexed, R01
 from hardknott import ground, scafell, way
 OUT = os.path.join(ROOT, 'models/hardknott/hardknott.json')
-WALL, WALLD, COPE, LICHEN, TURF, TURFD, GRAVEL = '#7f8481', '#5f6563', '#959a94', '#a3a78c', '#5f7436', '#7c8048', '#8f8a7c'
+WALL, WALLD, COPE, LICHEN, TURF, TURFD, GRAVEL = '#6b716f', '#535958', '#7f8580', '#84886f', '#5f7436', '#7c8048', '#8f8a7c'
 
 
 def packed(V, N, C):
@@ -25,10 +25,10 @@ def scafells():
 def course(m, a, b, h, w, far, seed, y=0., rough=.10, cope=True):
     """a drystone wall from a to b (x, z), h high, w thick: courses of long and short stones on both faces, a ragged top"""
     a, b = np.array(a, float), np.array(b, float); L = float(np.hypot(*(b - a))); u = (b - a) / L; n = np.array([-u[1], u[0]]); R = np.random.default_rng(seed); at = lambda s, o, hh: (a[0] + u[0] * s + n[0] * o, y + hh, a[1] + u[1] * s + n[1] * o)
-    step = 2.5 if far == 0 else 4.5 if far == 1 else 12.; k = max(1, round(L / step)); T = h * (1 + rough * np.clip(R.normal(size=k + 1), -3.0, 1.2)); s = np.linspace(0, L, k + 1); low = y - 1.6
+    step = 1.9 if far == 0 else 4.5 if far == 1 else 12.; k = max(1, round(L / step)); T = h * (1 + rough * np.clip(R.normal(size=k + 1), -3.0, 1.2)); s = np.linspace(0, L, k + 1); low = y - 1.6
     for i in range(k):
         for o in (-w / 2, w / 2):
-            bb = .92 if o < 0 else 1.08; rows = (max(2, int(h / .62)) if far == 0 else 1)
+            bb = .92 if o < 0 else 1.08; rows = (max(2, int(h / .5)) if far == 0 else 1)
             for j in range(rows):
                 y0, y1 = -3.0 if j == 0 else T[i] * j / rows, T[i] * (j + 1) / rows; z1 = T[i + 1] * (j + 1) / rows; z0 = -3.0 if j == 0 else T[i + 1] * j / rows; mid = s[i] + (s[i + 1] - s[i]) * (.5 if (j % 2) else .32 + .36 * R.random())
                 for p, q in ((s[i], mid), (mid, s[i + 1])) if far == 0 else ((s[i], s[i + 1]),):
@@ -69,7 +69,7 @@ def fort(far):
     return m
 
 
-KIT = {'hk_fort': fort}
+KIT = {'hk_fort_stone': fort}
 
 
 def main():

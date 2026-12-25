@@ -37,9 +37,9 @@ def build():
 
 def apply(S, api):
     S['terrainBuild'].update(lakes=True, osmWater=True, mapLakes=True, minLakeHa=1.0, lakeClearM=22); S['water'] = {'lakeReachM': 7000}
-    W = json.load(open(FILE)); down = lambda P: P if way.ele(way.near(*way.xz(*P[0]))[1].item()) >= way.ele(way.near(*way.xz(*P[-1]))[1].item()) else P[::-1]; o = {'color': '#2d4238', 'bank': '#6f716a', 'riffle': .25, 'wild': .30, 'foam': .05}
+    W = json.load(open(FILE)); down = lambda P: P if way.ele(way.near(*way.xz(*P[0]))[1].item()) >= way.ele(way.near(*way.xz(*P[-1]))[1].item()) else P[::-1]; o = {'color': '#2d4238', 'bank': '#6f716a'  }
     big = {'River Rothay': (11, 2.2), 'River Brathay': (13, 1.9), 'Colwith Beck': (8, 2.0), 'Brathay Head': (5, 1.5), 'Wrynose Beck': (3.4, 1.6), 'River Duddon': (5.5, 1.5), 'Hardknott Gill': (4, 2.0), 'River Esk': (11, 2.2)}
-    S['streams'] = [{'name': n + (' ' + 'ab'[i] if len(Q) > 1 else ''), 'path': down(P), 'widthM': big[n][0], 'minRoadM': 0, 'roadKeepM': 5, 'belowRoadM': big[n][1], 'bedM': .9, **o, **({'wild': .55, 'foam': .12} if big[n][0] < 6 else {})} for n, Q in W.items() for i, P in enumerate(Q)]
+    S['streams'] = [{'name': n + (' ' + 'ab'[i] if len(Q) > 1 else ''), 'path': down(P), 'widthM': big[n][0], 'minRoadM': 0, 'roadKeepM': 5, 'belowRoadM': big[n][1], 'bedM': .9, **o} for n, Q in W.items() for i, P in enumerate(Q)]
     from britain import walls; T = walls.kit(S)
     for a, b, n in BRIDGES:
         for sd in ('left', 'right'): T.append({'asset': 'br_archside', 'atM': (a + b) // 2, 'side': sd, 'lat': 4.0 if a < 7630 or a > 23700 else 3.6, 'face': 'away', 'y': round(way.ele((a + b) // 2), 2), 'foot': False, 'scale': 1.0 if n != 'Wrynose Bridge' else .8})

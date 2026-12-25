@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """[hardknott treatment, 25 Dec 2026] The things of a British fell road as one street kit (scene "roadKit", js/world/toolbox/roadside/road-kit.js): drystone walls in three stones, mossy ones, tumbled ends, gates and stiles, sheep pens, a cattle grid,
-passing-place posts, warning boards, finger posts, a phone box, a boundary stone, crags and boulders, Herdwick sheep, a shepherd, his dog and his quad, a packhorse bridge, a stone barn. Two levels each. No real brands, no real badges.
+passing-place posts, warning boards, finger posts, a phone box, a boundary stone, Herdwick sheep, a shepherd, his dog and his quad, a packhorse bridge, a stone barn. Two levels each. No real brands, no real badges.
   python3 tools/britain/kit.py [-v]      → models/britain/fellroad.json
 Lengths of wall are 4 m along x (5 cm longer, so that they close): name them in roadKit.lie, { "br_wall": 4, … }; tools/britain/walls.py lays them."""
 import json, math, os, sys
@@ -58,12 +58,12 @@ def drystone(m, L, H, far, stones, moss=0., top=None, W=.62, thru=True, seed=1):
 def wall(name, stones, moss=0., H=1.32, seeds=(1, 2), **o):
     for i, s in enumerate(seeds): thing(name + 'ab'[i] if len(seeds) > 1 else name, 210, 0)(lambda far, s=s: drystone(M(s), 4.05, H, far, stones, moss, seed=s, **o))
 S_ = (SLATE, SLATED, SLATEL); wall('br_wall', S_); wall('br_mosswall', S_, .85, 1.25, (3, 4)); wall('br_limewall', (LIME, LIMED, '#a5a398'), .1, 1.4, (5, 6)); wall('br_gritwall', (GRIT, GRITD, '#857a68'), .2, 1.35, (7, 8))
-thing('br_wallend', 200, 0)(lambda far: _tumbled(far, S_, .3)); thing('br_kerbwall', 200, 0)(lambda far: drystone(M(9), 4.05, .62, far, S_, .25, W=.55, thru=False, seed=9))
+thing('br_wallend', 200, 0)(lambda far: _tumbled(far, S_, .3)); thing('br_kerbwall', 950, 0)(lambda far: drystone(M(9), 4.05, .62, far, S_, .25, W=.55, thru=False, seed=9))
 def _tumbled(far, st, moss):      # the last length of a wall that has come down: its stones lie about in the grass (it falls away toward +x)
     m = drystone(M(11), 4.05, 1.3, far, st, moss, top=lambda x: float(np.clip(1.02 - max(0, x + .9) * .36, .06, 1)), seed=11); R = np.random.default_rng(5)
     for i in range(3 if far else 13): x = R.uniform(.2, 3.0); lump(m, (x, .08 + max(0, .5 - x * .25), R.uniform(-.9, .9)), (R.uniform(.16, .34), R.uniform(.10, .20), R.uniform(.14, .28)), 50 + i, 6 if not far else 4, hue(SLATE, SLATED, R.random()), MOSS if i % 3 == 0 else None, .14)
     return m
-@thing('br_retain', 260, 0)
+@thing('br_retain', 1100, 0)
 def retain(far):      # 4 m of a retaining wall under the road on a hairpin: 2.6 m high, one face (−z looks down the hill), its foot sunk, big stones low down
     m = M(13); H, L = 2.6, 4.05; R = m.R; rows = 7 if not far else 2; m.quad((L / 2, -2.2, .02), (-L / 2, -2.2, .02), (-L / 2, H, .30), (L / 2, H, .30), tint(SLATED, .55)); m.quad((-L / 2, H, .3), (-L / 2, H, .9), (L / 2, H, .9), (L / 2, H, .3), hue(SLATEL, MOSS, .3))
     for j in range(rows + (3 if not far else 1)):
@@ -73,7 +73,10 @@ def retain(far):      # 4 m of a retaining wall under the road on a hairpin: 2.6
             if x1 - x0 < .05: continue
             f = lambda y: .02 + .28 * (y + 2.2) / (H + 2.2) - d; d = R.uniform(.02, .09); g = .016; m.quad((x1 - g, y0 + g, f(y0)), (x0 + g, y0 + g, f(y0)), (x0 + g, y1 - g, f(y1)), (x1 - g, y1 - g, f(y1)), hue(hue(hue(SLATE, SLATED, R.random()), SLATEL, max(0, R.random() - .7) * 1.4), MOSS, .5 * R.random() ** 2))
     x = -L / 2
-    while x < L / 2 and not far: w = .5 + .4 * R.random(); m.box(min(x + w / 2, L / 2 - w / 2), H - .02, .42, w - .02, .34 + .1 * R.random(), .52, hue(SLATEL, SLATE, R.random())); x += w
+    while x < L / 2 and not far:      # the stones along its top stand on edge, no two alike, moss in between
+        w = min(.15 + .22 * R.random(), L / 2 - x); h = .14 + .22 * R.random(); c = hue(hue(SLATEL, SLATE, R.random()), MOSS, .22 * R.random() ** 3)
+        if w > .06: m.box(x + w / 2, H - .10, .46 + .04 * R.random(), w - .02, h + .10, .44 + .08 * R.random(), c)
+        x += w
     if far: m.box(0, H, .42, L, .36, .5, SLATEL)
     return m
 
@@ -138,24 +141,6 @@ def threestone(far):      # where three counties met: one tall limestone, its fa
     return m
 def snowpole(far): m = M(1); m.rod((0, 0, 0), (0, 2.4, 0), .045, .04, 5, WHITE); [m.rod((0, y, 0), (0, y + .3, 0), .05, .05, 5, RED) for y in (.6, 1.3, 2.05)]; return m
 thing('br_snowpole', 170, .1)(snowpole)
-
-
-# ---------------------------------------------------------------------------------------------------------------- rock
-def crag(seed, L, H, D, blocks):
-    """a rib of volcanic rock that breaks out of the grass: angular blocks set back in steps, turf on their ledges; its back runs into the hill (+z), its foot far down"""
-    def f(far):
-        m = M(seed); R = np.random.default_rng(seed); n = blocks if not far else max(4, blocks // 3)
-        for i in range(n):
-            t = (i + .5) / n; tier = i % 3; w = L / n * R.uniform(2.0, 3.2) * (1 if not far else .8); h = H * (.95, .72, .46)[tier] * R.uniform(.72, 1.1) * (1 - .55 * abs(2 * t - 1) ** 2); x = (t - .5) * L * .86; z = (.30, -.02, -.32)[tier] * D + R.uniform(-.1, .1) * D; d = D * R.uniform(.55, .85)
-            k = 7 if not far else 5; a = np.sort(R.uniform(0, 6.283, k)) if False else np.arange(k) * 6.283 / k + R.uniform(-.28, .28, k); lean = np.array([R.uniform(-.12, .12), 0, R.uniform(.02, .20)]) * h; foot = np.stack([x + np.cos(a) * w / 2 * R.uniform(.86, 1.1, k), np.full(k, -2.2), z + np.sin(a) * d / 2 * R.uniform(.86, 1.1, k)], 1)
-            topy = h * (1 + .22 * np.cos(a - R.uniform(0, 6.283))); q = R.uniform(.70, .90, k); top = np.stack([x + (foot[:, 0] - x) * q + lean[0], topy, z + (foot[:, 2] - z) * q + lean[2]], 1); mid = foot + (top - foot) * .62; mid[:, 1] = h * .48; mid[:, [0, 2]] += (mid[:, [0, 2]] - [x, z]) * R.uniform(-.04, .10, (k, 1)); base = hue(SLATE, SLATED, R.random() * .8)
-            for j in range(k):
-                j1 = (j + 1) % k; c = hue(base, SLATEL, max(0, R.random() - .55)); m.quad(foot[j], mid[j], mid[j1], foot[j1], tint(c, .86)); m.quad(mid[j], top[j], top[j1], mid[j1], c)
-            c0 = top.mean(0) + [0, .10 * h * R.random(), 0]; green = R.random() < .62; [m.add([top[j], c0, top[(j + 1) % k]], [(0, 1, 0)] * 3, rgb(hue(MOSS, MOSSL, R.random()) if green else hue(SLATEL, LICH, R.random())), [0, 1, 2]) for j in range(k)]
-        return m
-    return f
-for i, (s, L, H, D, b) in enumerate(((21, 11., 3.6, 5.5, 13), (22, 7.5, 2.7, 4.2, 10), (23, 15., 5.2, 7., 16), (24, 5., 1.9, 3.4, 7))): thing(f'br_crag{i}', 420, .4)(crag(s, L, H, D, b))
-for i in range(3): thing(f'br_boulder{i}', 200, .6)(lambda far, i=i: (lambda m: (lump(m, (0, .5 + .1 * i, 0), (1.2 + .3 * i, .95 + .2 * i, 1.0 + .25 * i), 70 + i, 11 if not far else 6, hue(SLATE, SLATED, .3 * i), MOSSL if i != 1 else LICH, .20), m)[1])(M(30 + i)))
 
 
 # ---------------------------------------------------------------------------------------------------------------- sheep, people
