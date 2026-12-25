@@ -19,7 +19,7 @@ def apply(S, api):
     S['weather']['labels'].update(clear='A June morning')
     S['description'] = 'Out of a walled town by its gate at first light, while the last lanterns of Boat Night burn on the water. The old carriage road folds itself twenty-five times into a bare limestone mountainside, and the bay below opens four times, larger each time, until a white ship is a speck between the mountains. Over the rim to the stone fields of the plateau and down to Njeguši, where hams hang in the smoke of beechwood under Lovćen.'
     # the lane: people in it stand where tables stood, so tables only where nobody cheers; lamps on; its last houses run up to the gate
-    T['stretches'][0].update(fromM=2, toM=414, walkM=2.7); T['stretches'][0].pop('slabs', None); T['busy'] = [[0, 232]]; T['lit'] = .42; T['dressed'] = True; T['strings'] = [[40, 400, 19]]; T['thinShadow'] = True
+    T['stretches'][0].update(fromM=2, toM=414, walkM=2.7); T['stretches'][0].pop('slabs', None); T['busy'] = [[0, 232]]; T['lit'] = .42; T['dressed'] = True; T['without'] = ['vespa']; T['strings'] = [[40, 400, 19]]; T['thinShadow'] = True
     for q in S['paving']:
         if q['toM'] == 430: q.update(toM=430, reachM=5)
     S['raceDay']['crowd'][0].update(fromM=0, toM=222); S['raceDay']['barriers'][0] = {'fromM': 0, 'toM': 226}
