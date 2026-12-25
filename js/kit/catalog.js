@@ -542,7 +542,7 @@ export const KIT_ITEMS = [
   { id: 'glasses-berg', slot: 'glasses', name: 'Iceberg', how: 'Ride along the ice cap to the lagoon', unlock: [{ type: 'achievement', ids: ['jokulsarlon-road'] }], color: '#6fc0d8' },
   { id: 'gloves-reddust', slot: 'gloves', name: 'Red dust', how: 'Climb the Buffalo Circuit', unlock: [{ type: 'achievement', ids: ['hellsgate-climb'] }], color: '#b5522e' },
   { id: 'socks-kerio', slot: 'socks', name: 'Kerio', how: 'Climb out of the Kerio Valley', unlock: [{ type: 'achievement', ids: ['iten-climb'] }], color: '#e0a03a' },
-  { id: 'glasses-thousandhills', slot: 'glasses', name: 'Thousand hills', how: 'Climb out of the valley to Kacyiru', unlock: [{ type: 'achievement', ids: ['kigali-climb'] }], color: '#3f9a5a' },
+  { id: 'glasses-thousandhills', slot: 'glasses', name: 'Thousand hills', how: 'Climb out of the valley past the golf course', unlock: [{ type: 'achievement', ids: ['kigali-climb'] }], color: '#3f9a5a' },
   { id: 'socks-fern', slot: 'socks', name: 'Sword fern', how: 'Ride through every town on the Avenue', unlock: [{ type: 'achievement', ids: ['giants-road'] }], color: '#4f7a3a' },
   { id: 'gloves-calcadao', slot: 'gloves', name: 'Calçadão', how: 'Climb to the Vista Chinesa', unlock: [{ type: 'achievement', ids: ['rio-climb'] }], color: '#22242a' },
   { id: 'glasses-lamplight', slot: 'glasses', name: 'Lamplight', how: 'Climb the folded wall of the Serra', unlock: [{ type: 'achievement', ids: ['rastro-climb'] }], color: '#f0b040' },
