@@ -28,7 +28,7 @@ test('every planted species, building style and placed model exists', () => {
 
 test('the pack builds every model it lists, and its trees are its own', () => {
   const g = PACKS.maghreb.make({}); for (const k of Object.values(PACK_META.maghreb.models).flat()) assert.ok(g[k], k);
-  const want = new Set(Object.values(read('routes/scenes/marrakech.json').suite.trees).filter((k) => ['dattier', 'oranger', 'amandier', 'noyer', 'tamaris', 'genevrier'].includes(k))); assert.equal(want.size, 6);
+  const want = new Set(['dattier', 'oranger', 'amandier', 'noyer', 'tamaris', 'genevrier']);      // (named here: Marrakech now asks for only two of them) assert.equal(want.size, 6);
   const sp = makeUpstateTrees({ maghreb: true, only: want }).species; for (const k of want) assert.ok(sp[k], k);
   const others = makeUpstateTrees({ desert: true, andes: true, italia: true, japan: true, aotearoa: true, norge: true, kaap: true, southern: true, only: want }).species; assert.deepEqual(Object.keys(others), [], 'no other kit answers to their names');
 });
