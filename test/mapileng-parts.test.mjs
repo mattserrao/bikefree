@@ -19,3 +19,9 @@ test('every thing beside the road is in the kit, and none stands in the lane', (
   const kit = read('../models/mapileng/street.json').assets; for (const q of S.roadKit.items) { assert.ok(kit[q.asset], q.asset); if (q.lat != null && !['day', 'congcho'].includes(q.asset)) assert.ok(q.lat >= 3.5, `${q.asset} at ${q.atM}`); }
 });
 test('the towers stand clear of the road', () => { for (const t of ENGINE_ROUTES.mapileng.towers) assert.ok(Math.abs(t.side) > t.w * .6 + 4, `${t.atM}`); });
+
+test('the moss is laid from above only on level land where a route asks; a held slab leans with its street', async () => {
+  const { jungleGround, jungleUniforms } = await import('../js/engine/jungle-rock.js'), { planRoadKit } = await import('../js/world/toolbox/roadside/road-kit.js');
+  const plain = jungleGround(jungleUniforms({ jungle: {} })), own = jungleGround(jungleUniforms({ jungle: { steepTo: .74 } })); assert.ok(plain.pars.includes('smoothstep(.34, .64, abs(nG.y))')); assert.ok(own.pars.includes('uJSteep + .16') && own.key !== plain.key);
+  const at = { frameAt: (s) => ({ x: 0, y: 0, z: -s, fx: 0, fz: -1 }), heightAt: () => 5, toLocal: () => ({ x: 0, z: 0 }) }, [a, b] = planRoadKit([{ asset: 'a', atM: 0, y: 3, lean: .02 }, { asset: 'a', atM: 0, lean: .02 }], at); assert.equal(a.lean, .02); assert.ok(!('lean' in b));
+});

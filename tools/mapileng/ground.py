@@ -56,7 +56,7 @@ def shape(G, A):
     T += (np.maximum(T, open_ * .92 + T * .08) - T) * (1 - slot) * (bank < 0) * S(620, 420, r1) * S(300, 600, d)      # (the survey rounds the far bank off: its cliffs stand)
     T += (np.minimum(T, own - .4) - T) * S(12, 8.8, d) * np.interp(m, *zip(*RIDE))      # (never through the road)
     # 3. the bed
-    T += (np.minimum(T, bed - 3) - T) * S(WIDE / 2 + 14, WIDE / 2 + 2, r)
+    T += (np.minimum(T, bed - 16) - T) * S(WIDE / 2 + 12, WIDE / 2 - 4, r)      # (deep, so that the phones' wide cells don't cover the water)
     D = np.zeros_like(A); D[w] = T - O; return D, dict(w=w, x=x, z=z, O=O, T=T, d=d, r=r, C=C, lev=lev)
 
 

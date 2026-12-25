@@ -23,10 +23,10 @@ def apply(S, api):
     for k, (a, m, sd, lat, rot, _) in enumerate(layout.HOUSES): it(a, m, sd, lat + (.5 * ((k * 37 % 10) / 10 - .3) if a[:3] == 'pho' else 0), foot=False, **({'rot': rot} if rot else {}), **({'scale': (.95, 1.0, 1.06, .98, 1.03)[k * 3 % 5]} if a[:3] == 'pho' else {}))
     # ---- the towns' footways, from the asphalt's edge to the houses
     for a, b, lat in ((2, 716, 5.2), (20436, 21150, 5.25), (21150, way.END - 1, 5.25)):
-        for k in range(int((b - a) / 4)): [it(f'le{(k * 7 + (sd > 0)) % 3}', a + 4 * k + 2, sd, lat, foot=False, up=.30) for sd in (-1, 1)]
+        for k in range(int((b - a) / 4)): [it(f'le{(k * 7 + (sd > 0)) % 3}', a + 4 * k + 2, sd, lat, foot=False, y=round(way.ele(a + 4 * k + 2) + .07, 2)) for sd in (-1, 1)]
     if True:      # (the new town's houses stand further back: a second row of flags)
-        for k in range(int((way.END - 20437) / 4)): [it(f'le{(k * 5 + (sd > 0)) % 3}', 20438 + 4 * k, sd, 8.7, foot=False, up=.36) for sd in (-1, 1)]
-    for k in range(13): [it(f'le{(k * 3 + j) % 3}', 296 + 4 * k, 1, 8.7 + 3.5 * j, foot=False, up=.30 + .05 * j) for j in range(2)]
+        for k in range(int((way.END - 20437) / 4)): [it(f'le{(k * 5 + (sd > 0)) % 3}', 20438 + 4 * k, sd, 8.7, foot=False, y=round(way.ele(20438 + 4 * k) + .11, 2)) for sd in (-1, 1)]
+    for k in range(13): [it(f'le{(k * 3 + j) % 3}', 296 + 4 * k, 1, 8.7 + 3.5 * j, foot=False, y=round(way.ele(296 + 4 * k) + .11 + .04 * j, 2)) for j in range(2)]
     # ---- Đồng Văn: stalls before the houses, lanterns over the street, the market
     for m in range(272, 700, 34): it('day', m, 1, 0, face='along', up=6.6, foot=False)
     for k, m in enumerate((276, 283, 303, 311, 327, 335)): it(f'sap{k}', m, 1, 9.4)
@@ -52,14 +52,14 @@ def apply(S, api):
     it('trau', 17905, 1, 8.6, rot=-20, scale=1.25); it('trau2', 17918, 1, 13, rot=50); it('trau1', 17930, 1, 10.5, rot=140); [it(f'trau{1 + k % 2}', m, sd, l, rot=60 * k) for k, (m, sd, l) in enumerate(((15930, 1, 12), (15943, 1, 15), (18860, 1, 13), (18872, 1, 10), (20210, 1, 12)))]
     it('khoan', 8252, -1, 15.5, scale=1.15, rot=-18, foot=False); folk(8246, -1, 8.4, 4, 5)
     from .ground import course
-    C, lev = course(); [items.append({'asset': f'thuyen{k % 3}', 'll': list(way.latlon(C[j][0] + o, C[j][1])), 'yaw': round(math.degrees(math.atan2(C[j + 3][0] - C[j][0], C[j + 3][1] - C[j][1])) + 90, 1), 'y': round(float(lev[j]) - 3 + 2.4 + .3, 2), 'scale': 1.9, 'foot': False}) for k, (j, o) in enumerate(((196, 6), (232, -10), (262, 8), (292, -6), (322, 10), (356, -8), (396, 5)))]
+    C, lev = course(); [items.append({'asset': f'thuyen{k % 3}', 'll': list(way.latlon(C[j][0] + o, C[j][1])), 'yaw': round(math.degrees(math.atan2(C[j + 3][0] - C[j][0], C[j + 3][1] - C[j][1])) + 90, 1), 'y': round(float(lev[j]) - 1.75, 2), 'scale': 1.9, 'foot': False}) for k, (j, o) in enumerate(((196, 6), (232, -10), (262, 8), (292, -6), (322, 10), (356, -8), (396, 5)))]
     # ---- the edge of the drop: whitewashed kerb blocks, three and a gap; posts elsewhere where the bank falls away
     from .ledge import ON
     tea = [(m - 16, m + 16, sd) for m, sd in layout.TEA]
     for k in range(int((ON[1] - ON[0] - 20) / 2.75)):
         m = ON[0] + 10 + 2.75 * k
         if k % 5 == 4: continue
-        for sd in (-1, 1):
+        for sd in (-1,):
             if G.over(m, sd * 11) < -3.2 and G.over(m, sd * 15) < -5 and not any(a < m < b and s == sd for a, b, s in tea): it('khoi', m, sd, 3.55, foot=False, y=round(way.ele(m) - .04, 2))
     for m in range(1500, 20300, 4):
         if ON[0] - 6 < m < ON[1] + 6: continue
@@ -94,6 +94,12 @@ def apply(S, api):
     for q in items:      # (what stands on the footways stands on their stone)
         if 'll' not in q and 'y' not in q and 'up' not in q and 'spin' not in q and (q['atM'] < 716 or q['atM'] > 20436) and 3.5 < q['lat'] < (12.6 if 292 < q['atM'] < 346 else 10.4 if q['atM'] > 20436 else 6.9) and q['asset'][:2] not in ('le', 'ph', 'on', 'ch', 'nh'): q['up'] = .36
     items.sort(key=lambda q: q['asset'][:2] != 'le')      # (the footways first: the things are set down on the drawn ground in this order)
+    # the towns' flags lie in one plane with their street; who and what stands on them stands on top
+    for q in items:
+        m, lat = q.get('atM'), q.get('lat', 0)
+        if m is None or not (m < 716 or m > 20436): continue
+        if q['asset'][:2] == 'le' and 'y' in q: q['lean'] = round((1 if q['side'] == 'right' else -1) * (way.ele(min(END, m + 6)) - way.ele(max(0, m - 6))) / (min(END, m + 6) - max(0, m - 6)), 4)
+        elif 'y' not in q and 'up' not in q and 3.6 < lat < (15.6 if 294 < m < 346 and q['side'] == 'right' else 6.9 if m < 716 else 10.4) and q['asset'][:3] not in ('pho', 'ong', 'cho', 'nha', 'coc', 'tuo'): q['y'] = round(way.ele(m) + (.15 if lat < 6.95 else .18), 2)
     S['roadKit'] = {'kit': 'models/mapileng/street.json', 'items': items, 'lie': {'tuong': 4, 'tuong2': 4, 'le0': 4, 'le1': 4, 'le2': 4}, 'bare': [[m, sd * (lat + 1), 6.5] for a, m, sd, lat, _, _ in layout.HOUSES if 760 < m < 20380 and lat < 20] + [[m, sd * l, r] for m in range(0, 724, 4) for sd in (-1, 1) for l, r in ((4.6, 3.2), (9, 4.5))] + [[m, sd * l, r] for m in range(20436, int(END), 4) for sd in (-1, 1) for l, r in ((4.8, 3.2), (10, 5.5))]}
     S['place'] = [q for q in S['place'] if q['asset'] == 'vk_moc']; put = api['at']; S['place'] += put('vk_xemay5', (150, 'left', 6.4), (640, 'right', 6.4), (20720, 'left', 7), (21040, 'right', 7), (11346, 'right', 9), (12312, 'right', 8.6), (13578, 'right', 9), (14092, 'right', 9), clear=1)
     S['company'] = 4
