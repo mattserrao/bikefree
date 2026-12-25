@@ -26,6 +26,7 @@ def apply(S, api):
         for k in range(int((b - a) / 4)): [it(f'le{(k * 7 + (sd > 0)) % 3}', a + 4 * k + 2, sd, lat, foot=False, up=.30) for sd in (-1, 1)]
     if True:      # (the new town's houses stand further back: a second row of flags)
         for k in range(int((way.END - 20437) / 4)): [it(f'le{(k * 5 + (sd > 0)) % 3}', 20438 + 4 * k, sd, 8.7, foot=False, up=.36) for sd in (-1, 1)]
+    for k in range(13): [it(f'le{(k * 3 + j) % 3}', 296 + 4 * k, 1, 8.7 + 3.5 * j, foot=False, up=.30 + .05 * j) for j in range(2)]
     # ---- Đồng Văn: stalls before the houses, lanterns over the street, the market
     for m in range(272, 700, 34): it('day', m, 1, 0, face='along', up=6.6, foot=False)
     for k, m in enumerate((276, 283, 303, 311, 327, 335)): it(f'sap{k}', m, 1, 9.4)
@@ -90,6 +91,8 @@ def apply(S, api):
     for k in range(26): sq(CAST[(k * 7) % 10], R.uniform(26, 56), R.uniform(-11, 11), R.randrange(360), up=.08)
     for a, r in ((34, -7), (42, 7), (50, -5)): sq('ngoi', a, r, 40, up=.08)
     for a in (33, 46): sq('day', a, 0, 180, up=6.6)
+    for q in items:      # (what stands on the footways stands on their stone)
+        if 'll' not in q and 'y' not in q and 'up' not in q and 'spin' not in q and (q['atM'] < 716 or q['atM'] > 20436) and 3.5 < q['lat'] < (12.6 if 292 < q['atM'] < 346 else 10.4 if q['atM'] > 20436 else 6.9) and q['asset'][:2] not in ('le', 'ph', 'on', 'ch', 'nh'): q['up'] = .36
     items.sort(key=lambda q: q['asset'][:2] != 'le')      # (the footways first: the things are set down on the drawn ground in this order)
     S['roadKit'] = {'kit': 'models/mapileng/street.json', 'items': items, 'lie': {'tuong': 4, 'tuong2': 4, 'le0': 4, 'le1': 4, 'le2': 4}, 'bare': [[m, sd * (lat + 1), 6.5] for a, m, sd, lat, _, _ in layout.HOUSES if 760 < m < 20380 and lat < 20] + [[m, sd * l, r] for m in range(0, 724, 4) for sd in (-1, 1) for l, r in ((4.6, 3.2), (9, 4.5))] + [[m, sd * l, r] for m in range(20436, int(END), 4) for sd in (-1, 1) for l, r in ((4.8, 3.2), (10, 5.5))]}
     S['place'] = [q for q in S['place'] if q['asset'] == 'vk_moc']; put = api['at']; S['place'] += put('vk_xemay5', (150, 'left', 6.4), (640, 'right', 6.4), (20720, 'left', 7), (21040, 'right', 7), (11346, 'right', 9), (12312, 'right', 8.6), (13578, 'right', 9), (14092, 'right', 9), clear=1)
