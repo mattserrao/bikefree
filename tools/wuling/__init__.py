@@ -26,4 +26,5 @@ def dress(S, put, R):
     for q in S['roadsidePeople']:
         q['look'] = {'shirts': ['#e8e2d4', '#c8402a', '#e0ab2a', '#3f8a86', '#5b86b4', '#e79ab4', '#7fa05a', '#d9dfe0'], 'pants': ['#6b7686', '#8a7a62', '#4f5a68', '#a39a86'], 'shorts': ['#7a8494', '#a08e70', '#5d6a78'], 'skirtCols': ['#b5483a', '#5b7d94', '#d9c79a']}      # (bright: against the low sun a dark coat is a black cut-out)
         if q.get('yM') is None and on(q['atM'], q['side']) and (q['lat'] < 9 or q['atM'] == 9205): q['roadYM'] = top(q['lat']) if q['lat'] < 9 else -.42
+    S['raceDay']['floors'] = [[a, b, g, top(5.4)] for a, b, sd in APRONS for g, n in ((-1, 'left'), (1, 'right')) if sd in (n, 'both')]      # (phones: the crowd on the slabs too)
     return points(S)

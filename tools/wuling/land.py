@@ -5,7 +5,7 @@ from .way import WAY as W
 S = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((np.asarray(x, float) - a) / (b - a), 0, 1))
 TUNNEL = (3822, 3926)
 # rock cuts, from, to, side, how high: everywhere else the bank beside the road is no steeper than a grassy slope
-CUTS = [(560, 760, 1, 3.4), (1230, 1400, 1, 3.4), (5320, 5440, -1, 3.4), (6120, 6220, 1, 3.4), (3772, 3850, 1, 3.4), (3772, 3850, -1, 3.4), (3900, 3950, 1, 3.4), (3900, 3950, -1, 3.4), (7460, 7580, 1, 7), (8440, 8560, 1, 7), (10560, 10660, 1, 7), (13420, 13640, -1, 9)]
+CUTS = [(560, 760, 1, 3.4), (1230, 1400, 1, 3.4), (5320, 5440, -1, 3.4), (6120, 6220, 1, 3.4), (3772, 3850, 1, 3.4), (3772, 3850, -1, 3.4), (3900, 3950, 1, 3.4), (3900, 3950, -1, 3.4), (7460, 7580, 1, 3.4), (13420, 13640, -1, 9)]
 # small falls beside the road: metres, side. The bank stands back there in a bowl of rock
 FALLS = [(1180, 1), (2410, 1), (3010, 1)]
 # level places for what stands beside the road: metres along, metres right (− left), half along, half across, height over the road

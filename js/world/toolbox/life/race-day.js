@@ -248,7 +248,7 @@ export class RaceDay {
   constructor(parent, landscape, route, index, uniforms, config = {}, quality = 'balanced', renderer = null) {
     this.L = landscape; this.route = route; this.index = index; this.u = uniforms; this.cfg = config;
     // [ascenso polish, 12 Dec] fanShirts: the 'orange' share's colours (four; Ascenso: the national team's yellow and kit)
-    { const f = config.fanShirts?.length ? config.fanShirts : ORANGE; this.fanShirts = [0, 1, 2, 3].map((k) => f[k % f.length]); }
+    { const f = config.fanShirts?.length ? config.fanShirts : ORANGE; this.floors = config.floors; this.fanShirts = [0, 1, 2, 3].map((k) => f[k % f.length]); }
     this.group = new THREE.Group(); this.group.name = 'Race day'; parent.add(this.group);
     this.end = route.turnS || route.total;
     this.chunks = []; this.dispose_ = [];
@@ -649,7 +649,8 @@ export class RaceDay {
           const j = (rand() - .5) * .5, x = p.x - p.fz * side * lat + p.fx * j, z = p.z + p.fx * side * lat + p.fz * j;   // jitter along the road, never toward it
           // ([athens treatment] yAbs: a level floor that is a model's, not the ground's)
           // ([ascenso polish, 12 Dec] on a raised sidewalk, stand on its top, not the ground under it: andenes.js)
-          const y = c.yAbs ?? this.sidewalk?.topAt?.(s, side * lat) ?? L.padTopAt?.(x, z) ?? L.heightAt(x, z);
+          // ([wuling treatment] floors: [[fromM, toM, side −1 | 1, m over the road], …]: slabs that are placed models)
+          const slab = this.floors?.find((q) => s >= q[0] && s <= q[1] && side === q[2]), y = slab ? p.y + slab[3] : c.yAbs ?? this.sidewalk?.topAt?.(s, side * lat) ?? L.padTopAt?.(x, z) ?? L.heightAt(x, z);
           if (Math.abs(y - p.y) > 2.5 || !free(x, z, y, fenced ? .9 : .3)) continue;   // behind the barriers, also on the inside of a bend
           const yaw = Math.atan2(p.fz * side, -p.fx * side) + (rand() - .5) * .9;   // facing the road
           const orange = rand() < (c.orange ?? 0), flag = rand() < (c.flags ?? .08), mood = rand() < (c.cheer ?? .55) ? (rand() < .7 ? 1 : 2) : 0;

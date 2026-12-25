@@ -15,8 +15,9 @@ def wide(h, x, y, r):
     """What the far land gets too: the ground south-west of the pass, low hills sunk under the cloud, the peaks, a sharper crest on the ridge to the east. r: metres off the road."""
     ox, oy = W.xy(PASS); d = np.hypot(x - ox, y - oy); b = np.degrees(np.arctan2(x - ox, y - oy)) % 360
     h = h - 420 * S(1500, 2700, r) * S(3000, 2620, h)      # (so that what is left stands out of the white as peaks)
-    ex, ey = W.xy(W.END); de = np.hypot(x - ex, y - ey); be = np.degrees(np.arctan2(x - ex, y - ey)) % 360; k = np.maximum(S(FAN[0] - 12, FAN[0] + 6, b) * S(FAN[1] + 9, FAN[1] - 9, b) * S(30, 120, d) * S(4600, 3400, d), S(196, 210, be) * S(338, 286, be) * S(12, 40, de) * S(340, 220, de))
+    ex, ey = W.xy(W.END); de = np.hypot(x - ex, y - ey); be = np.degrees(np.arctan2(x - ex, y - ey)) % 360; k = np.maximum(S(FAN[0] - 12, FAN[0] + 6, b) * S(FAN[1] + 62, FAN[1] - 9, b) * S(30, 120, d) * S(4600, 3400, d), S(196, 210, be) * S(338, 286, be) * S(12, 40, de) * S(340, 220, de))
     cap = W.ele(PASS) - 4 - .20 * d - 60 * (noise(x, y, 420, 31) - .5) * S(120, 600, d); cap = np.where(de < 340, np.minimum(cap + 6, W.ele(W.END) - 1.5 - .19 * np.maximum(de - 26, 0)), cap); h = h - np.maximum(0, h - cap) * k
+    a = np.abs((be - 306 + 180) % 360 - 180); lay = W.ele(W.END) + .5 + (.50 + .12 * (noise(x, y, 60, 33) - .5)) * np.maximum(de - 27, 0) + 3 * (noise(x, y, 26, 34) - .5) * S(30, 60, de); h = h - np.maximum(0, h - lay) * S(84, 62, a) * S(420, 230, de)      # (the hill right of the terrace: a slope that flowers stand on, no slab)
     h = np.maximum(h, peaks(x, y)); east = S(1500, 2500, r) * S(3060, 3380, h) * (x > ox); return h + east * (190 * (ridged(x, y, 720, 41) - .55) + 90 * (ridged(x, y, 260, 42) - .55))
 
 

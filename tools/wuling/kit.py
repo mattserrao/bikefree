@@ -430,11 +430,11 @@ def pheasants(m):
     """A Mikado pheasant and his hen: he blue-black, white bars across a long tail, a red face; half over life size, or nobody sees them."""
     def bird(x, z, yaw, cock):
         i = len(m.V); B = '#1c2440' if cock else '#7a5c3e'; k = 1.55 if cock else 1.3
-        blob(m, 0, .36 * k, 0, .13 * k, .14 * k, .24 * k, B, 12, 9); limb(m, [(0, .42 * k, -.16 * k), (0, .56 * k, -.25 * k), (0, .66 * k, -.27 * k)], [.085 * k, .055 * k, .045 * k], B, 9); blob(m, 0, .69 * k, -.29 * k, .05 * k, .052 * k, .065 * k, '#b5241c' if cock else B, 9, 7); limb(m, [(0, .69 * k, -.34 * k), (0, .665 * k, -.41 * k)], [.018 * k, .004], '#c9b48a', 5)
-        n = 9 if cock else 5; L = .92 if cock else .42
-        for j in range(n): a, b = j / n, (j + 1) / n; w = lambda t: .085 * k * (1 - .8 * t); y = lambda t: (.40 - .10 * t + .22 * t * t) * k; q = lambda t: (.20 + L * t) * k; m.quad((-w(a), y(a), q(a)), (w(a), y(a), q(a)), (w(b), y(b), q(b)), (-w(b), y(b), q(b)), ('#eef0ee' if j % 2 else '#171c30') if cock else ('#8a6a48' if j % 2 else '#5a432e'), both=True)
-        if cock and m.l < 2: [m.box(s * .125 * k, .37 * k, .06 * k, .012, .025 * k, .20 * k, '#eef0ee') for s in (-1, 1)]
-        for s in (-1, 1): m.box(s * .05 * k, -.05, 0, .022, .30 * k, .022, '#8a8478')
+        blob(m, 0, .28 * k, 0, .14 * k, .15 * k, .25 * k, B, 12, 9); limb(m, [(0, .34 * k, -.13 * k), (0, .45 * k, -.22 * k), (0, .51 * k, -.24 * k)], [.105 * k, .062 * k, .05 * k], B, 9); blob(m, 0, .53 * k, -.26 * k, .05 * k, .052 * k, .065 * k, '#b5241c' if cock else B, 9, 7); limb(m, [(0, .53 * k, -.31 * k), (0, .505 * k, -.375 * k)], [.018 * k, .004], '#c9b48a', 5)
+        n = 9 if cock else 5; L = 1.1 if cock else .42
+        for j in range(n): a, b = j / n, (j + 1) / n; w = lambda t: .085 * k * (1 - .8 * t); y = lambda t: (.32 - .10 * t + .22 * t * t) * k; q = lambda t: (.20 + L * t) * k; m.quad((-w(a), y(a), q(a)), (w(a), y(a), q(a)), (w(b), y(b), q(b)), (-w(b), y(b), q(b)), ('#eef0ee' if j % 2 else '#171c30') if cock else ('#8a6a48' if j % 2 else '#5a432e'), both=True)
+        if cock and m.l < 2: [m.box(s * .135 * k, .29 * k, .06 * k, .012, .025 * k, .20 * k, '#eef0ee') for s in (-1, 1)]
+        for s in (-1, 1): m.box(s * .05 * k, -.08, 0, .022, .24 * k, .022, '#6a645a')
         turn(m, i, yaw, x, 0, z)
     bird(0, 0, 1.2, True); bird(.9, .8, .3, False); bird(-1.0, 1.1, 2.4, False)
 def tea_break(m):
