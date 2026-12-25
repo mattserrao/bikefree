@@ -30,4 +30,5 @@ if __name__ == '__main__':
     sun = (sl > .42) & (gy < -.16); out = np.where((valley > .5) & (r > 14) & (wood | (deep > .0) | (r < 1100)), np.where(sun & (rnd > -.2) & (r > 90), np.where(rnd > .8, OAK, SCRUB), REDWOOD), out)
     bixby = (m > 14900) & (m < 16600) & (r < 900) & ~((deep > .55) & (side < 0) & (r > 120)); out = np.where(bixby & np.isin(out, (OAK, REDWOOD, MIXED)), SCRUB, out)      # (the bridge stands between bare slopes)
     coast = (m < 24500) & (side > 0) & np.isin(out, (OAK, REDWOOD, MIXED)); out = np.where(coast, SCRUB, out); out = np.where(h < .5, 11, out)
+    for a, z, far in ((18190, 18370, 130), (19235, 19390, 120)): out = np.where((m > a) & (m < z) & (side < 0) & (r > 10) & (r < far) & (h > 1), REDWOOD, out)      # (redwoods in the two ravines the road bends into)
     b = bytearray(body); b[o:o + n] = out.astype(np.uint8).tobytes(); write(OUT, magic, H, bytes(b), 'tools/bigsur/cover.py'); K = ['?', 'oak', 'redwood', 'mixed', 'grass', 'farm', 'scrub', 'rock', 'scree', 'ice', 'built', 'water', 'orchard', 'pasture']; q = h > .5; print({K[k]: round(float((out[q] == k).mean()), 3) for k in np.unique(out[q])})

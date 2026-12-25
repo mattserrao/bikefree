@@ -56,7 +56,7 @@ class Bridge:
                 lo, hi = sd * R - .9, sd * R + .9; s.span(u, v, lo, hi, y(u, -.5), y(v, -.5), y(u, -1.75), y(v, -1.75), C2, top=False)
                 # the open rail: a kerb, a cap, a pillar at every second joint
                 o = sd * (HALF - .12); lo, hi = o - .17, o + .17; s.span(u, v, lo, hi, y(u, .34), y(v, .34), y(u, -.1), y(v, -.1), C1, bottom=False); s.span(u, v, lo - .05, hi + .05, y(u, 1.12), y(v, 1.12), y(u, .90), y(v, .90), C3)
-                if lod: s.span(u, v, o - .04, o + .04, y(u, .9), y(v, .9), y(u, .3), y(v, .3), DARK, top=False, bottom=False); continue
+                if lod: [s.post(u + (v - u) * k / 6, o, .24, .44, y(u + (v - u) * k / 6, .95), y(u + (v - u) * k / 6, .2), C1) for k in range(6)]; continue
                 for k in range(5): t = u + (v - u) * k / 5; s.post(t, o, .24 if k else .46, .30 if k else .62, y(t, .95 if k else 1.24), y(t, .2), C1 if k else C3)
         for e, w in ((a - 5, 1), (b + 5, -1)):      # where the rail ends: a pillar, and a wall under it into the bank
             for sd in (-1, 1):
@@ -87,7 +87,7 @@ class Bridge:
             for m in np.arange(mid - H + 5, mid + H - 4, 9.5): s.span(m - .6, m + .6, -R, R, base + arch(m) - .3, base + arch(m) - .3, base + arch(m) - 1.4, base + arch(m) - 1.4, C2)
         for e in (-1, 1):      # the two towers, from the canyon's wall to the deck
             m = mid + e * (H + q['tower'] * .55); t = q['tower']; g = min(s.foot(m, r) for r in (-4, 0, 4)) - 3; top = y(m, -.5)
-            for sd in (-1, 1): s.post(m, sd * (R + .55), 3.0, t * 2, top, g, C1, taper=.16); s.post(m, sd * (R + .55), 1.3, t * 2 + .7, top, g, C3, taper=.16); s.post(m, sd * (HALF + .25), 1.1, t * 1.7, y(m, 1.55), y(m, -3.4), C3)
+            for sd in (-1, 1): s.post(m, sd * (R + .55), 3.0, t * 2, top, g, C1, taper=.16); s.post(m, sd * (R + .55), 1.3, t * 2 + .7, top, g, C3, taper=.16); s.post(m, sd * (HALF + .16), .86, t * .8, y(m, 1.46), y(m, -3.4), C3); s.post(m, sd * (HALF + .16), 1.0, t * .8 + .16, y(m, 1.56), y(m, 1.42), C1)
             for yy in np.arange(top - 6, g + 6, -15): s.span(m - t * .7, m + t * .7, -R, R, yy, yy, yy - 2.2, yy - 2.2, C2)
         for side, lim in ((-1, a), (1, b)):      # the piers on the banks
             m = mid + side * (H + q['tower'] * 1.6 + bay * 1.1); was = mid + side * (H + q['tower'] * 1.4)

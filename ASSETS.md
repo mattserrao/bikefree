@@ -5344,14 +5344,14 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 | `at_wornrockb` | atlantic/coast.json | 2666 / 782 / 176 | atlantic |
 | `at_wornrockc` | atlantic/coast.json | 2666 / 782 / 176 | atlantic |
 | `at_wornrockd` | atlantic/coast.json | 2666 / 782 / 176 | atlantic |
-| `bs_bixby_bridge` | bigsur/bridges.json | 11552 / 3300 | bigsur |
-| `bs_garrapata_bridge` | bigsur/bridges.json | 6228 / 1808 | bigsur |
-| `bs_granite_bridge` | bigsur/bridges.json | 6548 / 1872 | bigsur |
-| `bs_littlesur_bridge` | bigsur/bridges.json | 5552 / 1456 | bigsur |
-| `bs_malpaso_bridge` | bigsur/bridges.json | 3336 / 940 | bigsur |
-| `bs_rocky_bridge` | bigsur/bridges.json | 7804 / 2232 | bigsur |
-| `bs_soberanes_bridge` | bigsur/bridges.json | 2844 / 796 | bigsur |
-| `bs_wildcat_bridge` | bigsur/bridges.json | 2132 / 596 | bigsur |
+| `bs_bixby_bridge` | bigsur/bridges.json | 11552 / 6212 | bigsur |
+| `bs_garrapata_bridge` | bigsur/bridges.json | 6228 / 3264 | bigsur |
+| `bs_granite_bridge` | bigsur/bridges.json | 6548 / 3440 | bigsur |
+| `bs_littlesur_bridge` | bigsur/bridges.json | 5552 / 3248 | bigsur |
+| `bs_malpaso_bridge` | bigsur/bridges.json | 3336 / 2060 | bigsur |
+| `bs_rocky_bridge` | bigsur/bridges.json | 7804 / 4136 | bigsur |
+| `bs_soberanes_bridge` | bigsur/bridges.json | 2844 / 1692 | bigsur |
+| `bs_wildcat_bridge` | bigsur/bridges.json | 2132 / 1268 | bigsur |
 | `bs_crag_wornrocka` | bigsur/coast.json | 2616 / 858 / 144 | bigsur |
 | `bs_crag_wornrockb` | bigsur/coast.json | 2616 / 858 / 144 | bigsur |
 | `bs_crag_wornrockc` | bigsur/coast.json | 2616 / 858 / 144 | bigsur |
