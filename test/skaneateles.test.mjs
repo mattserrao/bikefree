@@ -12,9 +12,10 @@ test('the lake lies at its own height, not at the lowest Finger Lake’s', () =>
   const L = head('routes/scenes/skaneateles-terrain.grid.bin.gz').lakes.list, near = L.filter((l) => l.areaHa > 2000 && l.lon > -76.45);
   assert.ok(near.length, 'the lake is there'); for (const l of near) assert.ok(Math.abs(l.level - 263.3) < .5, `${l.level} m`);
 });
-test('the pier and the boats stand on the water, the inn by the start', () => {
-  const pier = S.place.find((p) => p.asset === 'sk_pier'); assert.ok(pier.yAbs > 264 && pier.yAbs < 265.5); assert.ok(S.place.some((p) => p.asset === 'sk_inn'));
-  assert.ok(S.place.filter((p) => /^mv_/.test(p.asset)).every((p) => Math.abs(p.yAbs - 263.3) < .1)); assert.ok(S.boards.every((b) => b.front), 'the boards face the rider');
+test('the pier, the docks and the boats lie on the water; the inn, the gazebo and the shops stand in the village', () => {
+  const T = S.roadKit.items, at = (n) => T.filter((q) => q.asset === n); assert.equal(at('pier').length, 1); for (const n of ['pier', 'dock', 'dockb', 'boathouse', 'boathouseb', 'mooring', 'raft']) assert.ok(at(n).length && at(n).every((q) => Math.abs(q.y - 263.3) < .2), n);
+  for (const n of ['inn', 'gazebo', 'icecream']) assert.ok(at(n).length === 1 && at(n)[0].atM < 300, n); assert.ok(T.filter((q) => /^shop/.test(q.asset) && q.atM < 460).length > 20, 'a closed row of shops'); assert.ok(S.boards.every((b) => b.front), 'the boards face the rider');
+  assert.ok(T.every((q) => q.y != null || q.lat >= 4.3), 'nothing stands in the lane'); assert.equal(S.lakeFleet.waterM, 263.3); assert.ok(S.terrainBuild.mapLakesSkip.includes('Finger Lakes'));
 });
 test('segments, achievements and a tour', () => {
   assert.deepEqual(J('routes/cities/skaneateles-segments.json').segments.filter((s) => s.kind === 'climb').map((s) => s.name), ['Nunnery Road', 'The ridge']);

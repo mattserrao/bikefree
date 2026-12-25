@@ -31,7 +31,7 @@ def apply(S, api):
     e = at(END - 2); raft = lambda b, d: [round(e[0] + d * math.cos(math.radians(b)) / 111195, 6), round(e[1] + d * math.sin(math.radians(b)) / 111195 / math.cos(math.radians(e[0])), 6), LAKE + 1]
     S['fireworks'] = {'atM': END - 40, 'side': 'right', 'lat': 300, 'seconds': 32, 'from': [raft(b, d) for b, d in ((296, 1900), (302, 2100), (308, 1950), (314, 2150), (320, 2000))], 'high': [230, 420], 'sizeK': 8.5, 'salvo': 2, 'sparkK': 2.2, 'waterM': LAKE}
     # race day: the village, the overlook, the top of Nunnery Road, the finish
-    C = api['crowd']; S['raceDay']['crowd'] = [q for q in api['race']([C(0, 206, .45, 2, .85, 'Skaneateles'), C(10252, 10350, .6, 2, .9, 'The top of Nunnery Road'), C(FIN - 250, END, 1.0, 3, .95, 'Bacon Hill')])['crowd']]; S['raceDay']['barriers'] = [{'fromM': 0, 'toM': 60}, {'fromM': END - 320, 'toM': END}]; S['raceDay'].update(bankM=.7, camps=[])
+    C = api['crowd']; S['raceDay']['crowd'] = [q for q in api['race']([C(0, 206, .45, 2, .85, 'Skaneateles'), C(10252, 10350, .6, 2, .9, 'The top of Nunnery Road'), C(FIN - 250, END, 1.0, 3, .95, 'Bacon Hill')])['crowd']]; S['raceDay']['barriers'] = [{'fromM': 0, 'toM': 60}, {'fromM': END - 320, 'toM': END}]; S['raceDay'].update(camps=[])
     S['finishView'].update(bearingDeg=307, side='right', liftM=17, pushM=14, pitchDeg=1, clearM=300)
     pier, inn = at(224, shore(224) + 40), at(112, -23); far = at(20600, 1700)
     S['sights'] = [{'name': 'The long pier', 'lat': pier[0], 'lon': pier[1], 'heightM': 9, 'wideM': 72, 'minDeg': 3, 'footM': LAKE}, {'name': 'The inn by the lake', 'lat': inn[0], 'lon': inn[1], 'heightM': 19, 'wideM': 31, 'minDeg': 4}, {'name': 'Skaneateles Lake', 'lat': 42.8650, 'lon': -76.3900, 'topM': 400, 'wideM': 3000, 'minDeg': 1}]
