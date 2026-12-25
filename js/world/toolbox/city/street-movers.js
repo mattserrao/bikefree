@@ -5,6 +5,8 @@
 //                           { "kind": "shuttle", "asset", "path": [[lat, lon], …], "upM"?, "speed", "waitS", "phase"?, "trackM"? (m to its right) }                                                           to and fro, waiting at each end
 //                           { "kind": "sled", "asset", "atM", "side", "from", "to" (m out from the road's middle), "speed", "count" }] }                                             down, gone, and down again
 //                           { "kind": "spin", "asset", "at": [lat, lon], "y" (its hub, m above the sea), "yaw", "rpm" } [paris treatment, 23 Dec 2026]                                              a mill's sails: they turn about their own middle, in the plane they face; "axis": "y": a merry-go-round
+//                           { "kind": "escort", "asset", "fromM", "toM": the ride's metres it goes along with you, "off": [[metres before you (− behind), "asset"?, how far out of its line m], …], "lats": [[metre, m right of the road's middle (− left)], …], "phase"? }      [kigali treatment, 25 Dec 2026]
+//                             a company that comes up from behind at fromM, keeps your pace, dawdling and catching up a little, and pulls away after toM
 //   const M = new StreetMovers(parent, StreetKit, kitData, specs, { frameAt, heightAt, toLocal, low, sky })      M.tick(dt, camera) · M.light(fn) · M.dispose()
 // The street kit's own models, in a batch apart (what moves sends its places again every frame). Nothing here is ever on the ridden road.
 const D = 180 / Math.PI;
@@ -21,12 +23,17 @@ export function placeAt(m, t, L) {
 }
 /** how fast a thing's own clock should run to be in its place when the rider is in his: err s late (+) or early, tau s to go        pure */
 export const paceOf = (err, tau) => (tau > .5 ? Math.max(.45, Math.min(1.9, 1 + err / Math.max(4, tau * .8))) : 1);
+/** where one of an escort wants to be, at time t, when the rider is at s: ahead of its place or behind, never quite still; past the end of its stretch it pulls away        pure */
+export const escortAim = (m, off, s, t, seed) => (s < m.fromM ? s - 90 - 6 * seed : s > m.toM ? s + off + (s - m.toM) * 1.2 + 260 : s + off + 3.2 * Math.sin(t * .23 + seed * 2.4) + 1.6 * Math.sin(t * .61 + seed * 5.1));
+/** a value between [metre, value] pairs        pure */
+export const latAt = (L, s) => { if (s <= L[0][0]) return L[0][1]; for (let i = 1; i < L.length; i++) if (s <= L[i][0]) { const k = (s - L[i - 1][0]) / (L[i][0] - L[i - 1][0]), e = k * k * (3 - 2 * k); return L[i - 1][1] + (L[i][1] - L[i - 1][1]) * e; } return L.at(-1)[1]; };
 export class StreetMovers {
   constructor(parent, StreetKit, kit, specs, { frameAt, heightAt, toLocal, low = false, sky = {}, fade = false, roadAt = null }) {
     this.t = 0; this.items = []; this.roadAt = roadAt; this.met = new Map();
     const side = (m, lat) => { const f = frameAt(m), x = f.x - f.fz * lat, z = f.z + f.fx * lat; return { x, z, y: f.y }; };
     for (const m of specs) {
       if (m.kind === 'spin') { const p = toLocal(m.at[0], m.at[1]); this.items.push({ asset: m.asset, x: p.x, y: m.y, z: p.z, rot: m.yaw || 0, scale: m.scale || 1, moves: true, foot: false, m }); continue; }
+      if (m.kind === 'escort') { const p = side(m.fromM, latAt(m.lats, m.fromM)); (low ? m.off.filter((_, i) => i % 2 === 0) : m.off).forEach(([off, asset, out], i) => this.items.push({ asset: asset || m.asset, x: p.x, y: p.y, z: p.z, rot: 0, scale: m.scale || 1, moves: true, m, off, out: out || 0, seed: i + (m.phase || 0), u: null })); this.frameAt = frameAt; continue; }
       const sg = m.side === 'left' ? -1 : 1; let pts = [];
       if (m.path) pts = m.path.map(([la, lo]) => { const p = toLocal(la, lo); return { x: p.x, z: p.z, y: m.y ?? heightAt(p.x, p.z) + (m.upM || 0) }; });
       else if (m.kind === 'sled') { for (let l = m.from; l >= m.to; l -= 2) { const p = side(m.atM, sg * l); pts.push({ ...p, y: heightAt(p.x, p.z) + .04 }); } if (pts[0].y - pts.at(-1).y < (m.dropM ?? 2)) continue; }
@@ -40,17 +47,25 @@ export class StreetMovers {
   tick(dt, camera) {
     this.t += dt; const c = camera.position || camera, s = this.met.size || this._asks !== false ? this.roadAt?.(c.x, c.z)?.s : null;
     // (meetM: it sets out as you come past that metre, so that you meet it; and waits for you again after)
-    if (this._asks == null) this._asks = this.items.some((q) => q.m.meetM != null || q.m.meet); if (this._asks && s != null) for (const q of this.items) { const m = q.m.meetM; if (m == null) continue; const on = this.met.get(m); if (on == null ? s > m && s < m + 300 : s < m - 200 || s > m + 1500) this.met.set(m, on == null ? this.t : null); }
+    if (this._asks == null) this._asks = this.items.some((q) => q.m.meetM != null || q.m.meet || q.m.kind === 'escort'); if (this._asks && s != null) for (const q of this.items) { const m = q.m.meetM; if (m == null) continue; const on = this.met.get(m); if (on == null ? s > m && s < m + 300 : s < m - 200 || s > m + 1500) this.met.set(m, on == null ? this.t : null); }
     this._pace(dt, s ?? null);
-    for (const q of this.items) { const w = q.m.meet ? this._timed(q) : q.m.meetM != null ? this._meet(q) : placeAt(q.m, this.t, q.T.length), p = q.T.at(w.s); q.hidden = !w.on; if (q.hidden || Math.hypot(p.x - c.x, p.z - c.z) > q.reach + 80) { q.x = p.x; q.z = p.z; continue; } const d = q.m.turns === false ? 1 : w.dir; this.kit.move(q, p.x, p.y, p.z, Math.atan2(-p.fx * d, -p.fz * d) * D + (q.m.rot || 0)); }
+    for (const q of this.items) if (q.m.kind === 'escort') this._escort(q, dt, s ?? null);
+    for (const q of this.items) { if (q.m.kind === 'escort') continue; const w = q.m.meet ? this._timed(q) : q.m.meetM != null ? this._meet(q) : placeAt(q.m, this.t, q.T.length), p = q.T.at(w.s); q.hidden = !w.on; if (q.hidden || Math.hypot(p.x - c.x, p.z - c.z) > q.reach + 80) { q.x = p.x; q.z = p.z; continue; } const d = q.m.turns === false ? 1 : w.dir; this.kit.move(q, p.x, p.y, p.z, Math.atan2(-p.fx * d, -p.fz * d) * D + (q.m.rot || 0)); }
     for (const q of this.spins) if (Math.hypot(q.x - c.x, q.z - c.z) < q.reach) { this.kit.move(q, q.x, q.y, q.z, q.rot); this._put ||= this.kit._m.clone(); this._turn ||= this.kit._m.clone(); this._put.copy(this.kit._m).multiply(this._turn[q.m.axis === 'y' ? 'makeRotationY' : 'makeRotationZ'](this.t * (q.m.rpm || 4) * Math.PI / 30)); this.kit.mesh.setMatrixAt(q.i, this._put); if (q.twin != null) this.kit.mesh.setMatrixAt(q.twin, this._put); }
     this.kit.tick(dt, camera);
+  }
+  /** One of a company that rides along: it closes on its place with a rider's own haste, leans into the bends, and is gone once it is far ahead or far behind. */
+  _escort(q, dt, s) {
+    const m = q.m; if (s == null || s < m.fromM - 40 || s > m.toM + 420) { q.u = null; q.hidden = true; return; }
+    const aim = escortAim(m, q.off, s, this.t, q.seed), v = Math.max(3, this._v ?? 8); if (q.u == null || Math.abs(aim - q.u) > 420) q.u = s > m.fromM + 90 ? aim : s - 90 - 5 * q.seed; else if (dt > 0) q.u += Math.max(-3 * dt, Math.min((s < m.fromM + 20 ? v + 5 : v + 9) * dt, (aim - q.u) * Math.min(1, dt * .9) + (s < m.toM ? (this._ds || 0) : 0)));
+    const u = q.u, d = u - s; q.hidden = d < -70 || d > 240 || u < m.fromM - 60 || u > m.toM + 380; const f = this.frameAt(u), g = this.frameAt(u + 6), lat = latAt(m.lats, u) + q.out + .35 * Math.sin(this.t * .37 + q.seed * 1.9), x = f.x - f.fz * lat, z = f.z + f.fx * lat; if (q.hidden) { q.x = x; q.z = z; return; }
+    const turn = f.fx * g.fz - f.fz * g.fx; this.kit.move(q, x, f.y + .02, z, Math.atan2(-(f.fx + g.fx), -(f.fz + g.fz)) * D - turn * 20);
   }
   _meet(q) { const t0 = this.met.get(q.m.meetM); if (t0 == null) return { s: 0, dir: 1, on: false }; const s = (this.t - t0) * q.m.speed + (q.m.offsetM || 0) - (q.m.trainM || 0); return { s: Math.max(0, s), dir: 1, on: s > 0 && s < q.T.length }; }
   /** (meet) The rider's pace, and each such thing's clock. */
   _pace(dt, s) {
-    const M = this.clocks ||= [...new Set(this.items.filter((q) => q.m.meet).map((q) => q.m.meet))].map((m) => { const q = this.items.find((o) => o.m.meet === m); return { m, k: q.m, L: q.T.length, t: 0, on: q.m.kind === 'shuttle' }; }); if (!M.length || s == null || !(dt > 0)) return;
-    const d = s - (this._s0 ?? s); this._s0 = s; if (Math.abs(d) < 20) this._v = (this._v ?? 7) + (Math.max(0, d / dt) - (this._v ?? 7)) * Math.min(1, dt * .8); const v = Math.max(2.5, this._v ?? 7);
+    const M = this.clocks ||= [...new Set(this.items.filter((q) => q.m.meet).map((q) => q.m.meet))].map((m) => { const q = this.items.find((o) => o.m.meet === m); return { m, k: q.m, L: q.T.length, t: 0, on: q.m.kind === 'shuttle' }; }); if (!M.length && !this.frameAt || s == null || !(dt > 0)) { this._ds = 0; return; }
+    const d = s - (this._s0 ?? s); this._s0 = s; this._ds = Math.abs(d) < 20 ? d : 0; if (Math.abs(d) < 20) this._v = (this._v ?? 7) + (Math.max(0, d / dt) - (this._v ?? 7)) * Math.min(1, dt * .8); const v = Math.max(2.5, this._v ?? 7);
     for (const c of M) {
       const { m, k, L } = c, tau = (m.atM - s) / v, near = s > m.fromM && s < m.atM; if (k.kind === 'shuttle') { const P = 2 * (L / k.speed + (k.waitS ?? 12)); let e = 0; if (near) { e = L / k.speed / 2 - (c.t + tau); e = ((e % (P / 2)) + P / 2) % (P / 2); if (e > P / 4) e -= P / 2; } c.t += dt * (near ? paceOf(e, tau) : 1); continue; }
       if (near && (!c.on || tau > 15 && Math.abs(m.pathM / k.speed - c.t - tau) > 20)) { c.on = true; c.t = m.pathM / k.speed - tau; } else if (c.on && (s < m.fromM - 60 || s > m.atM + 1500)) c.on = false; if (c.on) c.t += dt * (near ? paceOf(m.pathM / k.speed - c.t - tau, tau) : 1);

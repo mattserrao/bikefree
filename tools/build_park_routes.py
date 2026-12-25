@@ -294,6 +294,19 @@ def fair_jogs(pts, min_turn=8.0, reach=3, rounds=20):
     return pts, fixed
 
 
+def seam_bend(pts, before, after, radius, on):
+    """[kigali treatment, 25 Dec 2026] A lap whose line lies in a sharp corner meets itself there at an angle on every lap. The road `before` m ahead of the line and `after` m past it are drawn on
+    to where they cross, that corner gets one arc of `radius` m, and the line lies `on` m past the arc, on the straight."""
+    la0, lo0 = pts[0][:2]; ky = 111195.; kx = ky * math.cos(math.radians(la0)); q = [((p[1] - lo0) * kx, (p[0] - la0) * ky) for p in pts]; D = [0.]
+    for a, b in zip(q, q[1:]): D.append(D[-1] + math.dist(a, b))
+    def at(s): i = max(1, next((i for i, d in enumerate(D) if d >= s), len(D) - 1)); k = (s - D[i - 1]) / (D[i] - D[i - 1] or 1); return tuple(a + (b - a) * k for a, b in zip(q[i - 1], q[i]))
+    def way(s): a, b = at(s - 6), at(s + 6); l = math.dist(a, b); return (b[0] - a[0]) / l, (b[1] - a[1]) / l
+    A, u, B, v = at(D[-1] - before), way(D[-1] - before), at(after), way(after); c = u[0] * v[1] - u[1] * v[0]; t = ((B[0] - A[0]) * v[1] - (B[1] - A[1]) * v[0]) / c; X = (A[0] + u[0] * t, A[1] + u[1] * t)
+    turn = math.atan2(c, u[0] * v[0] + u[1] * v[1]); T = radius * math.tan(abs(turn) / 2); sg = 1 if turn > 0 else -1; O = (X[0] - u[0] * T - u[1] * radius * sg, X[1] - u[1] * T + u[0] * radius * sg); a0 = math.atan2(X[1] - u[1] * T - O[1], X[0] - u[0] * T - O[0])
+    arc = [(O[0] + radius * math.cos(a0 + turn * k / 12), O[1] + radius * math.sin(a0 + turn * k / 12)) for k in range(13)]; S = (X[0] + v[0] * (T + on), X[1] + v[1] * (T + on))
+    new = [S] + [p for p, d in zip(q, D) if after <= d <= D[-1] - before] + arc + [S]; print(f'the line moves {math.hypot(*S):.1f} m; the bend turns {math.degrees(turn):.0f} degrees, {t:.0f} m on'); return [(la0 + y / ky, lo0 + x / kx) for x, y in new]
+
+
 def _window(vals, w, fn):
     n = len(vals)
     return [fn(vals[max(0, i - w):min(n, i + w + 1)]) for i in range(n)]
@@ -499,6 +512,7 @@ def build(key):
         pts, _ = fair_jogs(pts)
         if haversine(pts[0], pts[-1]) > 0.5:
             pts.append(pts[0])
+        if park.get('seamBend'): pts = seam_bend(pts, **park['seamBend'])
         pts = resample(pts, 10.0)
         print(f'{key}: pruned {removed/1000:.1f} km of spurs')
     total = sum(haversine(a, b) for a, b in zip(pts, pts[1:]))
@@ -576,6 +590,12 @@ def build(key):
         eles = e3 + e3[:1]
     else:
         eles = [max(park.get('min_ele', -1e9), elevation(lat, lon)) for lat, lon in pts]
+    if not one and not oab:      # [kigali treatment, 25 Dec 2026] a lap's heights given over a stretch [[m, ele], …], eased out of the model's over 60 m at either end (as above for one-way roads)
+        for K in park.get('ele_lap', []):
+            for i in range(max(0, K[0][0] // 10 - 6), min(len(eles), K[-1][0] // 10 + 7)):
+                m = i * 10; m2 = max(K[0][0], min(K[-1][0], m)); x = next(y0 + (y1 - y0) * (m2 - m0) / (m1 - m0) for (m0, y0), (m1, y1) in zip(K, K[1:]) if m2 <= m1); w = max(0, min(1, 1 + min(m - K[0][0], K[-1][0] - m) / 60)); eles[i] = x * w + eles[i] * (1 - w)
+            lo, hi = max(0, K[0][0] // 10 - 12), min(len(eles), K[-1][0] // 10 + 13); src = list(eles)
+            for i in range(lo, hi): eles[i] = sum(src[max(0, min(len(src) - 1, i + o))] * (9 - abs(o)) for o in range(-8, 9)) / 81
     ascent = 0.0
     # light smoothing for the ascent estimate only
     sm = [sum(eles[max(0, i - 4):i + 5]) / len(eles[max(0, i - 4):i + 5]) for i in range(len(eles))]
