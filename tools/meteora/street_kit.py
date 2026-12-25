@@ -172,11 +172,17 @@ def gem(m, x, y, z, r, h, col):
     for i in range(4): a, b = P[i], P[(i + 1) % 4]; [m.add([a, b, (x, y + q * h, z)], [((p[0] - x) / r * .8, q * .35, (p[2] - z) / r * .8) for p in (a, b)] + [(0, q, 0)], c * (1 if q > 0 else .7), [0, 2, 1] if q > 0 else [0, 1, 2]) for q in (1, -1)]
 
 
+def leaf(m, R, x, y, z, r, col):
+    """one ragged leaf, seen from both sides, lit as part of the row it hangs in"""
+    a, b = R.uniform(0, math.tau), R.uniform(-.7, .7); u = np.array([math.cos(a), b * .5, math.sin(a)]) * r; v = np.array([-math.sin(a) * b, 1, math.cos(a) * b]) * r; o = np.array([x, y, z]); P = [o - u - v * .2, o - v, o + u - v * .1, o + u * .6 + v * .8, o - u * .55 + v * .9]; n = [(math.copysign(.35, z), .75, 0)] * 5
+    m.add(P, n, rgb(col), [0, 1, 2, 0, 2, 3, 0, 3, 4, 0, 2, 1, 0, 3, 2, 0, 4, 3])
+
+
 def _vine(far, k):
     """eight metres of vines on their wires, thinning: rust, ochre and the last olive green, a gnarled foot every metre"""
     m = M(far, k); R = np.random.default_rng(k + 11); K = ('#8f4a2a', '#a8622e', '#b9853a', '#7d5a2c', '#7c7436'); [m.box(x, 0, 0, .08, 1.55, .08, WOOD2) for x in (-4, 0, 4)]
-    for i in range(N(far, 62, 13)):
-        n = N(far, 62, 13); x = -4 + 8 * (i + .5) / n + R.uniform(-.1, .1); r = R.uniform(.13, .25) * N(far, 1, 2.3); c = K[int(np.clip(2 + 1.6 * math.sin(x * .9 + k * 2) + R.uniform(-.9, .9), 0, 4))]; gem(m, x, R.uniform(.70, 1.42) if not far else 1.05, R.uniform(-.17, .17), r, r * R.uniform(.75, 1.2), tint(c, R.uniform(.8, 1.12)))
+    for i in range(N(far, 150, 26)):
+        n = N(far, 150, 26); x = -4 + 8 * (i + .5) / n + R.uniform(-.1, .1); r = R.uniform(.13, .25) * N(far, 1, 2.3); c = K[int(np.clip(2 + 1.6 * math.sin(x * .9 + k * 2) + R.uniform(-.9, .9), 0, 4))]; leaf(m, R, x, R.uniform(.62, 1.5) if not far else R.uniform(.85, 1.25), R.uniform(-.2, .2), r * 1.15, tint(c, R.uniform(.75, 1.18)))
     if not far: [m.rod((x, 0, 0), (x + .1, .85, 0), .05, .035, 4, '#4a3524') for x in np.arange(-3.6, 4, 1.2)]
     return m
 for _k in range(2): thing(f'ampeli{_k}', 200, 0)(lambda far, k=_k: _vine(far, k))
