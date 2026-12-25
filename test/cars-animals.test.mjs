@@ -50,7 +50,7 @@ test('parked cars: picks are deterministic and fit the place', () => {
 
 test('farm animals: budgets, standing on the ground, animation parts', () => {
   const s = animalStats();
-  for (const [k, n] of Object.entries(s)) assert.ok(n <= ({ giraffe: 1000, highland: 700, grizzly: 1200, caribouBull: 900, caribouCow: 800, moose: 820, mooseCalf: 800, grizzlyCub: 760, dallRam: 760, wolf: 760 }[k] || 650), `${k}: ${n}`)   /* (a giraffe's neck and patches, a Highland's coat: a few to a group; Denali's, antlers and all, stand close beside the road) */;
+  for (const [k, n] of Object.entries(s)) assert.ok(n <= ({ giraffe: 1000, highland: 700, grizzly: 1200, caribouBull: 900, caribouCow: 800, moose: 820, mooseCalf: 800, grizzlyCub: 760, dallRam: 760, wolf: 760, tolterPinto: 720 }[k] || 650), `${k}: ${n}`)   /* (a giraffe's neck and patches, a Highland's coat: a few to a group; Denali's, antlers and all, stand close beside the road) */;
   for (const k of Object.keys(ANIMALS)) {
     const g = animalGeometry(k), A = g.attributes.aAnim, P = g.attributes.position;
     g.computeBoundingBox();
