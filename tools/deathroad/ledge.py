@@ -20,3 +20,4 @@ def apply(S, api):
     S['qcAccept'].append({'check': 'road-floating', 'fromM': 2000, 'toM': END, 'why': 'one lane: the road that is drawn ends 2.2 m from its middle (scene road.narrow), on the ledge; the check looks for ground under a road of seven metres'})
     S['ledgeRock']['level'] = [[a - 14, b + 14] for a, b in S['ledge'][0]['soft']]
     S['ledgeRock']['lip'] = 1.9
+    S['ledgeRock']['gaps'] = [[22778, 22838]]      # (the Río Carmen's own hollow: grass and low walls)
