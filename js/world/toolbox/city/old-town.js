@@ -5,6 +5,7 @@
 //
 //                 "without": ["vespa"] [kotor treatment]: things that never stand there
 //                 "dressed": true [sydney treatment]: the houses' stone in clean dressed blocks, not its cloudy grain
+//                 "lamplit": { "k": 1, "up": .05 } [marrakech treatment]: in a scene with cityBlocks.streetLight its walls take the light of the whole city's lamps (stylized-terrain.js lightStreet) in place of its own few lanterns'; up: how fast that falls off with height, per m
 //                 a stretch with "even": true [sydney treatment]: all its houses of one height (lengths of one long building)
 //   const K = await loadTown('models/town/town-it.json')
 //   const plan = planOldTown(cfg, { frameAt, index, dist, K, solid = [] })              pure: { houses, things, walks, strings, clear(b) } — clear: the map's buildings that stand where the new ones do
@@ -240,7 +241,7 @@ export function planOldTown(cfg, { frameAt, index, dist, K, solid = [] }) {
 
 export class OldTown {
   constructor(parent, K, plan, { cfg = {}, low = false, sky = {} } = {}) {
-    this.group = new THREE.Group(); this.group.name = 'Old town'; parent.add(this.group); this.low = low; this.plan = plan; this.t = 0;
+    this.group = new THREE.Group(); this.group.name = 'Old town'; parent.add(this.group); this.lamplit = cfg.lamplit || null; this.low = low; this.plan = plan; this.t = 0;
     const M = this.material = townMaterial(K.tex, { sky: { ...sky, ...cfg.sky }, bounce: cfg.bounce?.color, bounceK: cfg.bounce?.k, trims: cfg.trims, under: cfg.under, wear: cfg.wear, dressed: !!cfg.dressed, slate: !!cfg.slate, snow: cfg.snow || 0, lit: cfg.lit || 0 }), items = this.items = [...plan.houses, ...plan.things].filter((q) => K.get(q.asset));
     const c = new THREE.Color(), m4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), S = new THREE.Vector3(), P = new THREE.Vector3(), make = (list, name, cast) => {
       let v = 0, i = 0; const used = [...new Set(list.map((q) => q.asset))]; for (const n of used) for (const g of new Set([...K.get(n).geos, ...(K.get(n).far || [])])) if (g) { v += g.attributes.position.count; i += g.index.count; } if (!list.length) return null;
@@ -276,7 +277,7 @@ export class OldTown {
   }
   /** The lanterns' light on the walls, the pavement and the street (street-light.js): faint in the shade of day, the only light at night. */
   _lamps(plan, K) {
-    const L = []; for (const h of plan.houses) for (const [x, out] of K.get(h.asset).lamps) { const c = Math.cos(h.rot), q = Math.sin(h.rot), lx = x * h.sx; L.push([h.x + c * lx - q * out, h.z - q * lx - c * out, h.y]); } if (!L.length) return;
+    if (this.lamplit) return; const L = []; for (const h of plan.houses) for (const [x, out] of K.get(h.asset).lamps) { const c = Math.cos(h.rot), q = Math.sin(h.rot), lx = x * h.sx; L.push([h.x + c * lx - q * out, h.z - q * lx - c * out, h.y]); } if (!L.length) return;
     const b = L.reduce((p, [x, z]) => ({ x0: Math.min(p.x0, x - 25), z0: Math.min(p.z0, z - 25), x1: Math.max(p.x1, x + 25), z1: Math.max(p.z1, z + 25) }), { x0: Infinity, z0: Infinity, x1: -Infinity, z1: -Infinity }), sl = this.light = new StreetLight(b, { cellM: 1, k: .3, y0: Math.min(...L.map((q) => q[2])) - 2 });
     const near = (x, z) => L.reduce((p, q) => { const d = (q[0] - x) ** 2 + (q[1] - z) ** 2; return d < p[0] ? [d, q[2]] : p; }, [Infinity, 0])[1]; for (const [x, z] of L) sl.spot(x, z, 7, '#ffb765', 1.5); sl.ground(near); sl.bake(); for (const m of [this.material, this.ground]) if (m) sl.light(m, { k: 1, up: .13 });
   }

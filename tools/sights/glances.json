@@ -3637,6 +3637,72 @@
    "easeM": 60
   }
  ],
+ "marrakech": [
+  {
+   "name": "The blue villa",
+   "fromM": 2540,
+   "toM": 2592,
+   "lat": 31.6416,
+   "lon": -7.996462,
+   "topM": 8,
+   "maxDeg": 46,
+   "backM": 1,
+   "wideDeg": 4,
+   "easeM": 36
+  },
+  {
+   "name": "The tanners' vats",
+   "fromM": 4972,
+   "toM": 5020,
+   "lat": 31.634157,
+   "lon": -7.978125,
+   "topM": 3,
+   "maxDeg": 44,
+   "backM": 1,
+   "liftM": 3.4,
+   "downDeg": 13,
+   "wideDeg": 4,
+   "easeM": 34
+  },
+  {
+   "name": "Dyed wool",
+   "fromM": 5196,
+   "toM": 5262,
+   "lat": 31.632884,
+   "lon": -7.9763,
+   "topM": 3,
+   "maxDeg": 26,
+   "backM": 1,
+   "wideDeg": 2,
+   "easeM": 30
+  },
+  {
+   "name": "The pavilion on the pool, the Atlas behind it",
+   "fromM": 6655,
+   "toM": 6800,
+   "lat": 31.620420,
+   "lon": -7.969943,
+   "topM": 20,
+   "maxDeg": 58,
+   "backM": 2,
+   "liftM": 2.4,
+   "downDeg": 2,
+   "wideDeg": 4,
+   "easeM": 60
+  },
+  {
+   "name": "The tower lights up",
+   "fromM": 9735,
+   "toM": 9880,
+   "lat": 31.62412,
+   "lon": -7.99352,
+   "topM": 112,
+   "maxDeg": 17,
+   "backM": 2,
+   "wideDeg": 6,
+   "easeM": 50
+  }
+ ],
  "santorini": [
   {
    "name": "The wall and its seven bends",

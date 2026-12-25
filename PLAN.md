@@ -4149,6 +4149,14 @@ One damp road surface with about 200 junctions, PPG Place as mirrored glass, the
 - [x] Shared engine: distance to the road line for trees and poles, heights kept for things at sea, homes by their front door, rock, wet roads, own weather on five routes, Uyuni's gold and mirror
 - [ ] Still open: famous sights, repeated faults, the weakest routes (Project doc route-audit-fixes-2026-12-23)
 
+## v1.117.0 — Marrakech: the Pittsburgh treatment (branch `treat-marrakech-test`, PR #362, 25 Dec)
+
+- Accepted by the owner on 25 Dec 2026. One evening long: lap 1 from gold to night, lap 2 all by lamplight. Red walls in the last sun, gates over the road, red arcades, a palm grove with a blue garden, a flea market, potters, the tanners' vats, balloons before the Atlas, a pool with its pavilion, straight into the sunset, the covered market, then the great square, where the tower lights from its foot to its top and the lamps come on one by one.
+- Liberties he agreed to: the tower 1.4 times life size with the square at its foot, the Atlas about twice as high, pool and pavilion beside the road. Distance, laps, segments and race rules are unchanged; the last sprint has no start arch, because it covered the tower.
+- Built in `tools/marrakech/` and `tools/blender/town/town_marrakech.py`. New parts, off unless a scene asks: `lampRise` (`effects/lamp-rise.js`), `oldTown.lamplit`.
+- Review 20/30 before its fixes, own score 27 after them. Left: the ramparts are long, the olive groves (km 6.9–7.5) plain, the Atlas snow pale on phones; frame rate, motion and a real phone not checked.
+- [ ] Shared fault, not fixed: `road.damp` tears the asphalt into pale patches under a low sun where its value crosses .02
+
 ## v1.116.0 — Meteora: the Pittsburgh treatment (branch `treat-meteora-test`, PR #364, 25 Dec)
 
 - Accepted by the owner on 25 Dec 2026. From a dark Kalambaka through Kastraki as the first sun reaches one monastery after another; a gate of rock at km 2.9, a rope net going up a cliff, balloons over a sea of mist, oaks and planes in autumn, cotton and vines on the plain, and a finish in an open market square with a monastery on its tower above. Lap two of a race stays in gold morning. Line, distance, climbs and race rules as before.
