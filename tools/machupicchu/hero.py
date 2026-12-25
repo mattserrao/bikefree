@@ -14,7 +14,7 @@ def apply(S, api):
     P += [far(f'mp_{k}', x, -z, round(land.PLAZA + y - .02, 2)) | {'rot': yaw} for x, z, y, yaw, k in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'beds.json')))]
     P += [put('mp_puerta_ashlar', GATE, 'right', 0, facing='along', rot=0, overRoad=True, keep=True, clearM=12, yAbs=round(way.ele(GATE) - .1, 2))]
     S['placeReachM'] = {f'mp_{n}{t}': 3200 for n in ('farm', 'south', 'north') for t in ('', '_ashlar', '_cesped')}
-    S['placeReachM'].update({f'mp_{k}': 430 for k in ('maiz', 'quinua', 'kiwicha', 'papa')}); S['groundMesh'].update(easeM=[7, 17], coreM=7)
+    S['placeReachM'].update({f'mp_{k}': 430 for k in ('maiz', 'quinua', 'kiwicha', 'papa')}); S['groundMesh'].update(easeM=[8, 17], coreM=8)
     S['road'].update(one=1, oneFromM=GATE - 6, summer=1, sett=[.78, .52], arch=0, wear=1.1, damp=[[0, .35], [1800, .3], [4500, .55], [8500, .5], [8720, .16], [END, .08]])
     Z = [q for q in S['road']['zones'] if q['fromM'] < 8000]; Z[-1]['toM'] = GATE - 6; S['road']['zones'] = Z + [{'fromM': GATE - 6, 'toM': END, 'surface': 'cobble', 'tone': 1.5, 'warm': .16, 'centre': 0, 'edges': False}]
     S['paving'] = [q for q in S['paving'] if q['toM'] < 1000]

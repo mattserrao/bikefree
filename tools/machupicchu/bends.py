@@ -23,9 +23,12 @@ def apply(S, api):
     FINDS.update(pena=(3398, up(3398)), nicho=(4640, up(4640)), gigante=(5742, up(5742)), oso=(6712, up(6712)))
     g('carreta', 2446, out(2456), 6.6, face='along', rot=160); g('frutas', 2438, ins(2456), 7.4, rot=0)
     m, sd = FINDS['pena']; P.append(put('mp_pena_wornrock', m, sd, 7.4, facing='road', clearM=7, keep=True, y=-.3)); g('orquideas', m, sd, 7.4)
-    g('gallito', 4106, 'left' if valley(4106) < 0 else 'right', 5.9, rot=-20); g('nicho', FINDS['nicho'][0], FINDS['nicho'][1], 7.0, scale=1.45, tilt=False); g('gigante', FINDS['gigante'][0], FINDS['gigante'][1], 7.9, rot=90 + 180)
+    g('gallito', 4106, 'left' if valley(4106) < 0 else 'right', 5.9, rot=-20); g('nicho', FINDS['nicho'][0], FINDS['nicho'][1], 7.0, scale=1.45, tilt=False); g('gigante', FINDS['gigante'][0], FINDS['gigante'][1], 7.6, rot=4); S['roadKit']['lie'] = {**S['roadKit'].get('lie', {}), 'gigante': 13}
     m, sd = FINDS['oso']; rock(P, put, 2, m, sd, 8.6, 20, .62); P.append(put('mp_oso', m, sd, 7.6, y=1.35, rot=60, scale=1.35, clearM=3, keep=True, overRoad=True))
     for m in (6398, 7356): it('escobar', m, 'right' if valley(m) > 0 else 'left', 5.0, face='away')
-    S['ledgeRock']['gaps'] += [[m - h, m + h] for (m, _), h in ((FINDS['pena'], 7), (FINDS['nicho'], 4.5), (FINDS['gigante'], 9), (FINDS['oso'], 6))]
+    S['ledgeRock']['gaps'] += [[m - h, m + h] for (m, _), h in ((FINDS['pena'], 7), (FINDS['nicho'], 4.5), (FINDS['gigante'], 9), (FINDS['oso'], 6))] + [[2655, 2790], [7005, 7095], [7870, 8030]]      # (no leaves before the raised camera)
     # a boulder or two inside most bends, so that each turns round something
     for k, m in enumerate(BENDS[1:]): rock(P, put, (k * 3) % 4, m, ins(m), 8.8, k * 77 % 360, (.7, .95, .62, .8)[k % 4])
+    # the cut rock begins behind a boulder with ferns round it, not with a sawn end
+    for k, (a, b) in enumerate(S['ledgeRock']['spans']):
+        m = a + 1; sd = up(a + 12); rock(P, put, (0, 2, 1)[k % 3], m, sd, 8.2, k * 61 % 360, .8 + .15 * (k % 3)); [it('mata', m + d, sd, l, rot=d * 40 + k * 50, face='road') for d, l in ((-3.2, 6.6), (2.4, 6.0))]

@@ -22,7 +22,7 @@ test('its model is in the route’s kit, and the kit’s rock is the engine’s 
 
 test('the seaboard’s houses are known to the city, with something to sell', () => { for (const k of Object.keys(CAPE)) { assert.equal(KINDS[k], CAPE[k]); assert.ok(CAPE_SHOPS[k].length); } for (const z of S.cityBlocks.zones) assert.ok(KINDS[z.kind], z.kind); });
 
-test('a town that begins partway: road, houses and pavements begin at one metre; only this route asks', () => {
+test('a town that begins partway: road, houses and pavements begin at one metre; only this route asks (and Machu Picchu, its paved last stretch)', () => {
   assert.ok(SCENE_FIELDS.breach && SCENE_FIELDS.cityBlocks.keys.includes('fromM') && SCENE_FIELDS.road.keys.includes('oneFromM')); assert.equal(S.road.oneFromM, S.cityBlocks.fromM); assert.equal(Math.min(...S.avenue.stretches.map((q) => q.fromM)), S.cityBlocks.fromM);
-  for (const f of readdirSync(new URL('../routes/scenes/', import.meta.url)).filter((f) => f.endsWith('.json') && f !== 'chapmans.json')) { const t = text(`routes/scenes/${f}`); assert.ok(!t.includes('"breach"') && !t.includes('"oneFromM"') && !/"cityBlocks":\s*\{\s*"fromM"/.test(t), f); }
+  for (const f of readdirSync(new URL('../routes/scenes/', import.meta.url)).filter((f) => f.endsWith('.json') && f !== 'chapmans.json')) { if (f === 'machupicchu.json') continue; const t = text(`routes/scenes/${f}`); assert.ok(!t.includes('"breach"') && !t.includes('"oneFromM"') && !/"cityBlocks":\s*\{\s*"fromM"/.test(t), f); }
 });

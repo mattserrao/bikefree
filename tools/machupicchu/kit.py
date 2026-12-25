@@ -215,20 +215,26 @@ def gallito(far):      # the cock-of-the-rock on a mossy branch over the road's 
 
 
 @thing('gigante', 420, .4)
-def gigante(far):      # a forest giant that came down along the road, half gone back to moss: its torn plate of roots, bromeliads in flower all along it. x along, the roots at +x
-    m = M(142); s = N(far, 16, 8); X = np.linspace(-7.4, 6.8, N(far, 13, 6)); r = lambda x: .52 + .030 * (x + 7.4); y = lambda x: .85 + .07 * math.sin(x * .9); z = lambda x: .22 * math.sin(x * .55)
-    for a, b in zip(X, X[1:]): m.rod((a, y(a), z(a)), (b, y(b), z(b)), r(a), r(b), s, ('#4a4032', '#53473a', '#433a2d')[int(a * 3) % 3])
-    g = np.random.default_rng(5)
-    for k in range(N(far, 17, 9)):      # the roots: a ragged fan, earth between them
-        a = k * 2 * math.pi / N(far, 17, 9); l = 1.7 + 1.1 * g.random(); c, q = math.cos(a), math.sin(a); m.rod((6.9, 1.1 + q * .5, c * .5), (7.15 + .3 * g.random(), 1.1 + q * l, c * l), .26, .05, 5, '#5b4a38'); b = a + math.pi / N(far, 17, 9)
-        for X0, col in ((6.75, '#3d3125'), (7.05, '#463829')): t = [(X0, 1.1, 0), (X0 * .5 + 3.45, 1.1 + q * l * .62, c * l * .62), (X0 * .5 + 3.45, 1.1 + math.sin(b) * 1.35, math.cos(b) * 1.35)]; m.quad(t[0], t[1], t[2], ((t[0][0] + t[2][0]) / 2, (t[0][1] + t[2][1]) / 2, (t[0][2] + t[2][2]) / 2), col, both=True)
-    for k in range(N(far, 22, 8)):      # moss in a long uneven saddle, hanging down its sides
-        x = -7.2 + k * 13.8 / N(far, 22, 8); R_ = r(x) + .04; [m.quad((x - .34, y(x) + R_ * math.cos(t0), z(x) - R_ * math.sin(t0)), (x + .34, y(x) + R_ * math.cos(t0), z(x) - R_ * math.sin(t0)), (x + .30, y(x) + R_ * math.cos(t1), z(x) - R_ * math.sin(t1)), (x - .30, y(x) + R_ * math.cos(t1), z(x) - R_ * math.sin(t1)), (MOSS, MOSSL, '#547236')[(k + i) % 3], both=True) for i, (t0, t1) in enumerate(((-1.1, -.5), (-.5, 0), (0, .5), (.5, 1.1), (1.1, 1.5 + .5 * g.random())))]
-    for k in range(N(far, 13, 5)):
-        x = -6.6 + k * 12.6 / N(far, 13, 5); Y, Z_ = y(x) + r(x) * .95, z(x) - .25 * ((k % 3) - .5)
-        for j in range(N(far, 11, 6)): a = j * 2.4; h = .42 + .2 * g.random(); cards(m, [(x, Y, Z_), (x + math.cos(a) * h, Y + .42, Z_ + math.sin(a) * h), (x + math.cos(a) * h * 1.9, Y + .30, Z_ + math.sin(a) * h * 1.9)], [.05, .085, .015], ('#5f8a3a', '#8aa246', '#4e7430')[k % 3])
-        for j in range(4): m.ball(x, Y + .42 + .15 * j, Z_, .115 - .02 * j, ('#d0301f', '#e2562a', '#c42a5a')[k % 3], 5)
-    m.rod((-1.5, 1.1, 0), (-2.4, 3.2, -.5), .22, .07, 7, '#53473a'); return m
+def gigante(far):      # a forest giant that came down along the road, half sunk and gone back to moss: its torn plate of roots, bromeliads in flower all along it. x along, the roots at +x
+    m = M(142); g = np.random.default_rng(5); n, X = N(far, 18, 9), np.linspace(-7.6, 6.9, N(far, 22, 8)); r = lambda x: (.50 + .032 * (x + 7.4)) * (.25 + .75 * min(1, (x + 7.62) / 1.2)); y = lambda x: .38 + .10 * math.sin(x * .7); z = lambda x: .25 * math.sin(x * .5); V, Ns, C, I = [], [], [], []; bark, moss, light = rgb('#4b3f31'), rgb(MOSS), rgb(MOSSL)
+    for x in X:
+        for k in range(n + 1):
+            a = k * 2 * math.pi / n; up = math.cos(a); lump_ = 1 + .05 * math.sin(k * 2.3 + x * 1.7) + .04 * math.sin(x * 3.1 + k); d = (0, up, math.sin(a)); w = min(1, max(0, (up + .15 + .35 * math.sin(x * 1.3 + k * .9)) / .7)); c = bark * (.8 + .3 * abs(math.sin(k * 1.9))) * (1 - w) + (moss * .82 * (1 - .5 * (1 + math.sin(x * 2.1 + k * .6)) * .6) + light * .62 * .5 * (1 + math.sin(x * 2.1 + k * .6)) * .6) * w
+            V.append((x, y(x) + d[1] * r(x) * lump_, z(x) + d[2] * r(x) * lump_)); Ns.append(d); C.append(c)
+    for i in range(len(X) - 1):
+        for k in range(n): a = i * (n + 1) + k; b = a + n + 1; I += [a, a + 1, b, b, a + 1, b + 1]
+    P0, P1, P2 = (np.array(V[q]) for q in I[:3])
+    if np.cross(P1 - P0, P2 - P0) @ np.array(Ns[I[0]]) < 0: I = [q for t in range(0, len(I), 3) for q in (I[t], I[t + 2], I[t + 1])]
+    m.add(V, Ns, np.array(C), I)
+    R_ = N(far, 15, 8)      # the roots: a ragged fan with the earth still in it
+    for k in range(7): a = k * .9; m.ball(6.95 + .12 * (k % 2), .72 + math.sin(a) * .62, math.cos(a) * .62, .62 + .1 * (k % 3), ('#46382a', '#3d3125', '#514130')[k % 3], N(far, 8, 5))
+    for k in range(R_):
+        a = k * 2 * math.pi / R_ + .3 * g.random(); l = 1.35 + .75 * g.random(); c, q = math.cos(a), math.sin(a); A, B, D = (6.9, .75 + q * .7, c * .7), (7.25 + .3 * g.random(), .75 + q * l, c * l), (7.1 + .7 * g.random(), .75 + q * l * 1.25 - .22, c * l * 1.45); m.rod(A, B, .19, .10, N(far, 6, 4), '#5b4a38'); m.rod(B, D, .10, .02, N(far, 5, 3), '#66543f')
+    for k in range(N(far, 12, 6)):      # what grows on it
+        x = -6.4 + k * 12.2 / N(far, 12, 6); Y, Z_ = y(x) + r(x) * .92, z(x) + .3 * (k % 3 - 1); R2 = .42 + .3 * g.random(); fl = k % 3 != 1
+        for i in range(N(far, 13, 7)):
+            a = i * 2.4; q = i / 13; _leaf(m, x, Y, Z_, a, R2 * (1.5 if not fl else 1) * (1 - .4 * q), R2 * (.35 + .5 * q), .055 * N(far, 1, 1.6), ('#5c8a34', '#4c7a2e')[i % 2] if q < .6 or not fl else '#d23a2a', '#86ad4c' if q < .6 or not fl else '#f0a02c', .4)
+    m.rod((-1.5, .6, 0), (-2.6, 2.6, -.5), .20, .06, 7, '#53473a'); return m
 
 
 @thing('escobar', 300, .4)

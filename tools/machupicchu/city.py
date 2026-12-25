@@ -107,7 +107,7 @@ HOUSES = rows()
 
 def beds():      # the strips of crops beside the road, for hero.py
     q = [fits(x, z, w + 2, d + 2, yaw) for x, z, y, w, d, yaw, r in HOUSES]; near = lambda x, z: float(land.road(x, -z)[0]) if land.road(x, -z)[1] > 8560 and -z < -ENDZ - 4 else 99
-    return [b for b in I.beds(REG.intersection(PIECES['farm'][0]), H, 0., land.STEP, near, 32) if not any(h.contains(Point(b[0], b[1])) for h in q) and Point(b[0], b[1]).distance(Point(31, 140)) > 5]
+    return [b for b in I.beds(REG.intersection(PIECES['farm'][0]), H, 0., land.STEP, near, 25) if not any(h.contains(Point(b[0], b[1])) for h in q) and Point(b[0], b[1]).distance(Point(31, 140)) > 5]
 
 
 def portal(far): soft, stone = M(1), M(2); I.gateway(stone, soft, np.random.default_rng(4), far, foot=9.4, h=6.6, wing=6.5, thick=2.4); return stone

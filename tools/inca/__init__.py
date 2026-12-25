@@ -72,10 +72,10 @@ CROPS = {'maiz': (('#4f7d28', '#7ba338'), 1.9, '#d8bd62', 5), 'quinua': (('#7d8a
 
 def crop(kind, far, L=5.2, rows=2):
     """a strip of one crop, L long on x, `rows` rows deep: narrow leaves that arch, a plume or tassel on each stem"""
-    m = M(4); (c0, c1), h, top, n = CROPS[kind]; g = np.random.default_rng(len(kind)); every = (.52, .95, 1.3)[far]
+    m = M(4); (c0, c1), h, top, n = CROPS[kind]; g = np.random.default_rng(len(kind)); every = (.70, .95, 1.3)[far]
     for r in range(rows):
         for i in range(int(L / every)):
-            x, z = -L / 2 + (i + .5) * every + g.normal(0, .05), (r - (rows - 1) / 2) * .75 + g.normal(0, .06); H = h * (.82 + .32 * g.random()); a0 = g.random() * 6.28; wide = (1.35, 1.9, 2.6)[far]
+            x, z = -L / 2 + (i + .5) * every + g.normal(0, .05), (r - (rows - 1) / 2) * .75 + g.normal(0, .06); H = h * (.82 + .32 * g.random()); a0 = g.random() * 6.28; wide = (1.6, 1.9, 2.6)[far]
             if far == 2: a = a0 % 1.5 - .7; dx, dz = math.cos(a) * .55, math.sin(a) * .55; m.quad((x - dx, -.1, z - dz), (x + dx, -.1, z + dz), (x + dx * .7, H * .8, z + dz * .7), (x - dx * .7, H * .8, z - dz * .7), mix(c0, c1, g.random()), both=True); m.rod((x, H * .7, z), (x, H, z), .22, .05, 3, top); continue
             k = (n, 4)[far]; far or m.rod((x, -.1, z), (x, H * .8, z), .03 * wide, .02 * wide, 3, c0)
             for q in range(k):
@@ -84,7 +84,7 @@ def crop(kind, far, L=5.2, rows=2):
             if kind == 'papa':
                 if g.random() < .5: m.ball(x, H * .95, z, .08 * wide, top, 4, sy=.7)
             elif kind == 'maiz': [m.rod((x, H * .78, z), (x + .14 * math.cos(a0 + e * 2.1), H, z + .14 * math.sin(a0 + e * 2.1)), .02 * wide, .012 * wide, 3, top) for e in range(3 if far == 0 else 1)]; m.rod((x + .06, H * .42, z), (x + .13, H * .60, z + .03), .045, .025, 5, '#c9c26a')
-            else: m.rod((x, H * .62, z), (x + .03, H * .86, z), .075 * wide, .10 * wide, 5, top); m.rod((x + .03, H * .86, z), (x + .06, H * 1.04, z), .10 * wide, .02, 5, hx(mix(top, '#ffffff', .12)))
+            else: m.rod((x, H * .62, z), (x + .03, H * .86, z), .06, .10, 5, top); m.rod((x + .03, H * .86, z), (x + .06, H * 1.12, z), .10, .02, 5, hx(mix(top, '#ffffff', .12)))
     return m
 
 

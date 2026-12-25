@@ -3671,14 +3671,14 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 | `mp_farm` | machupicchu/city.json | 372 / 276 / 60 | machupicchu |
 | `mp_farm_ashlar` | machupicchu/city.json | 28330 / 8074 / 4978 | machupicchu |
 | `mp_farm_cesped` | machupicchu/city.json | 4646 / 4492 / 1653 | machupicchu |
-| `mp_kiwicha` | machupicchu/city.json | 1000 / 360 / 80 | machupicchu |
-| `mp_maiz` | machupicchu/city.json | 1480 / 320 / 80 | machupicchu |
+| `mp_kiwicha` | machupicchu/city.json | 700 / 360 / 80 | machupicchu |
+| `mp_maiz` | machupicchu/city.json | 1036 / 320 / 80 | machupicchu |
 | `mp_north` | machupicchu/city.json | 3940 / 674 | machupicchu |
 | `mp_north_ashlar` | machupicchu/city.json | 10060 / 8228 | machupicchu |
 | `mp_north_cesped` | machupicchu/city.json | 2575 / 969 | machupicchu |
-| `mp_papa` | machupicchu/city.json | 792 / 280 / 80 | machupicchu |
+| `mp_papa` | machupicchu/city.json | 540 / 280 / 80 | machupicchu |
 | `mp_puerta_ashlar` | machupicchu/city.json | 1452 / 648 / 120 | machupicchu |
-| `mp_quinua` | machupicchu/city.json | 1000 / 360 / 80 | machupicchu |
+| `mp_quinua` | machupicchu/city.json | 700 / 360 / 80 | machupicchu |
 | `mp_south` | machupicchu/city.json | 2624 / 1968 / 328 | machupicchu |
 | `mp_south_ashlar` | machupicchu/city.json | 17578 / 6270 / 4888 | machupicchu |
 | `mp_south_cesped` | machupicchu/city.json | 2171 / 2025 / 708 | machupicchu |
@@ -3692,7 +3692,7 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 | `mp_escalera0_cutstack` | machupicchu/line.json | 7670 / 3310 / 680 | machupicchu |
 | `mp_escalera1_cutstack` | machupicchu/line.json | 7700 / 3330 / 680 | machupicchu |
 | `mp_escalera2_cutstack` | machupicchu/line.json | 7380 / 3190 / 660 | machupicchu |
-| `mp_escalera3_cutstack` | machupicchu/line.json | 2850 / 1240 / 250 | machupicchu |
+| `mp_escalera3_cutstack` | machupicchu/line.json | 2880 / 1240 / 250 | machupicchu |
 | `mp_loco` | machupicchu/line.json | 2164 / 1434 / 1050 | machupicchu |
 | `mp_loco-glow` | machupicchu/line.json | 68 | machupicchu |
 | `mp_oso` | machupicchu/line.json | 3046 / 1562 / 1114 | machupicchu |

@@ -49269,7 +49269,7 @@
    "kit": "models/machupicchu/city.json",
    "kind": "other",
    "lods": [
-    1000,
+    700,
     360,
     80
    ],
@@ -49284,7 +49284,7 @@
    "kit": "models/machupicchu/city.json",
    "kind": "other",
    "lods": [
-    1480,
+    1036,
     320,
     80
    ],
@@ -49344,7 +49344,7 @@
    "kit": "models/machupicchu/city.json",
    "kind": "other",
    "lods": [
-    792,
+    540,
     280,
     80
    ],
@@ -49374,7 +49374,7 @@
    "kit": "models/machupicchu/city.json",
    "kind": "other",
    "lods": [
-    1000,
+    700,
     360,
     80
    ],
@@ -49717,7 +49717,7 @@
    "kit": "models/machupicchu/line.json",
    "kind": "other",
    "lods": [
-    2850,
+    2880,
     1240,
     250
    ],

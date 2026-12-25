@@ -21,7 +21,7 @@ test('water always goes down: on the road and across it, or clear past its edge'
 test('one lane, but full width where it is kept', () => { const w = narrowAt({ k: .64, keep: [[0, 300]], easeM: 60 }); assert.equal(w(100), 1); assert.ok(Math.abs(w(1000) - .64) < 1e-9); assert.ok(w(330) > .64 && w(330) < 1); assert.equal(narrowAt(undefined), null); });
 test('a route that does not ask keeps its shader and its road', () => {
   assert.deepEqual(jungleUniforms({}), {}); assert.equal(jungleGround({}).key, ''); assert.equal(jungleGround({}).late, ''); assert.equal(jungleGround(jungleUniforms({ jungle: {} })).key, '-jungle');
-  for (const f of readdirSync(new URL('../routes/scenes/', import.meta.url)).filter((f) => /^[a-z0-9]+\.json$/.test(f) && f !== 'deathroad.json' && f !== 'mapileng.json')) { const t = readFileSync(new URL(`../routes/scenes/${f}`, import.meta.url), 'utf8'); if (/"ledgeRock"|"narrow": \{|"soaked"/.test(t)) assert.fail(`${f} uses Death Road's parts: name it here`); }
+  for (const f of readdirSync(new URL('../routes/scenes/', import.meta.url)).filter((f) => /^[a-z0-9]+\.json$/.test(f) && f !== 'deathroad.json' && f !== 'mapileng.json' && f !== 'machupicchu.json')) { const t = readFileSync(new URL(`../routes/scenes/${f}`, import.meta.url), 'utf8'); if (/"ledgeRock"|"narrow": \{|"soaked"/.test(t)) assert.fail(`${f} uses Death Road's parts: name it here`); }
 });
 test('the scene: the great wall, water over the road, plain crosses, no rail, nothing in the lane', () => {
   assert.ok(S.ledgeFalls.length >= 7 && S.ledgeFalls.some((f) => f.name === 'San Juan' && f.toLat < 0)); assert.equal(S.mountainRoad.guardwalls.length, 0); assert.ok(S.place.filter((q) => /^dr_cruz/.test(q.asset)).length >= 12);
