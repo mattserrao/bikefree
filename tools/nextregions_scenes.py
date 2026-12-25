@@ -243,7 +243,8 @@ def mapileng():
     S['palette'].update(grass='#7a8a4a', rock='#8a8a84', cliff='#86867e'); S['sound'] = {'note': 'wind in the gorge, goat bells, a flute from the maize fields, horns before the bends', 'base': {'woods': .2, 'open': .4}}
     zones(S, (0, END, {'surface': 'worn', 'tone': 1.12, 'pavedM': 5.6, 'edges': False, 'centre': .3, 'patches': .3})); climbs(S, ('Mã Pí Lèng', 4900, 8080)); rail(S, 1500, END - 1200, style=None, drop=2.5, stones=['#8a8a84', '#7c7c76', '#989890']); race(S, VN, FIN, END, 32032, ['HÀ GIANG', 'MÃ PÍ LÈNG'], [(8080, 'Mã Pí Lèng')], 'Đồng Văn', 'Mèo Vạc', (PASS, 'Mã Pí Lèng')); signs(S, VN, END, 'Con đường Hạnh Phúc', 'Đồng Văn', 'Mèo Vạc', 990, (PASS - 200, 'Mã Pí Lèng'))
     S['homes']['villages'] = [{'fromM': a, 'toM': b, 'setbackM': 8} for a, b in ((120, 700), (4600, 4900), (14300, 14700), (END - 900, END - 150))]
-    S['place'] += along('vk_xemay', (3000, 'right', 5.5), (8300, 'right', 5.5), (PASS + 60, 'right', 6), (16800, 'left', 5.5), clear=2) + at('vk_xemay5', (PASS + 20, 'right', 6.5), clear=2) + at('vk_moc', *[(m, 'right', 4.6) for m in range(1000, END - 500, 2000)], clear=1) + at('vk_ganh', (460, 'left', 5.5), clear=1); S['viewLanes'] = open_view((9000, 13000, 90)); S['qcAccept'] = [{'check': c, 'fromM': 8900, 'toM': 12300, 'why': 'the ledge cut into the cliff: rock straight up from the road’s inner edge is what this road is (looked at from the saddle; no ground comes through the road)'} for c in ('verge-wall', 'mesh-coarse')]; return S
+    S['place'] += along('vk_xemay', (3000, 'right', 5.5), (8300, 'right', 5.5), (PASS + 60, 'right', 6), (16800, 'left', 5.5), clear=2) + at('vk_xemay5', (PASS + 20, 'right', 6.5), clear=2) + at('vk_moc', *[(m, 'right', 4.6) for m in range(1000, END - 500, 2000)], clear=1) + at('vk_ganh', (460, 'left', 5.5), clear=1); S['viewLanes'] = open_view((9000, 13000, 90)); S['qcAccept'] = [{'check': c, 'fromM': 8900, 'toM': 12300, 'why': 'the ledge cut into the cliff: rock straight up from the road’s inner edge is what this road is (looked at from the saddle; no ground comes through the road)'} for c in ('verge-wall', 'mesh-coarse')]
+    import importlib; importlib.import_module('mapileng').dress(S, dict(END=END, FIN=FIN, put=put, at=at, pinned=pinned, ROOT=ROOT)); return S      # [mapileng treatment, 25 Dec 2026] (tools/mapileng/)
 
 
 def hanoi():
@@ -302,12 +303,12 @@ def rift(rid, title, where, desc, seed, sights, **o):
 
 
 def hellsgate():
-    FIS, CEN = 990, 7670
     S, END, FIN, R = rift('hellsgate', 'Hell’s Gate', 'Nakuru', 'The only national park in Kenya you can ride through, on dirt, with zebra on the road. In at Elsa Gate past Fischer’s Tower and between walls of red columns, to the mouth of the gorge; then the Buffalo Circuit climbs hard to the rim with steam drifting off the hill, and drops you back among the gazelles.', 32050,
         [sight('Fischer’s Tower', -.8620, 36.3610, heightM=25, wideM=20), sight('The red walls', -.8720, 36.3450, 2050, 1500), sight('Central Tower', -.8890, 36.3270, heightM=40, wideM=40)], forest=.10, preview=2600, tune={'sun': '#ffe0b0', 'horizon': '#ecdcc4'})
     S['sound'] = {'note': 'zebra barking, hoopoes, tyres on dirt, steam from the wells', 'base': {'woods': .1, 'open': .45}}; climbs(S, ('Buffalo Circuit', 9800, 14400)); zones(S, (0, END, {'surface': 'gravel', 'tone': 1.2, 'warm': .35, 'pavedM': 5, 'edges': False, 'centre': 0}))
-    race(S, KE, FIN, END, 32050, ['HELL’S GATE', 'NAIVASHA'], [(14200, 'Buffalo Circuit')], 'Elsa Gate', 'Elsa Gate', (CEN, 'Central Tower')); signs(S, KE, END, 'Rift Valley Gravel', 'Elsa Gate', 'Elsa Gate', 1947); S['homes']['map'] = False
-    S['place'] += over('af_lango', 240) + at('af_fischer', (FIS, 'left', 60), clear=20) + at('af_kati', (CEN, 'left', 110), clear=26) + at('af_genge', *[(m, sd, l) for m, sd, l in ((2300, 'left', 150), (2360, 'left', 152), (3400, 'right', 160), (4300, 'left', 170), (5600, 'right', 150))], clear=30) + along('af_mvuke', *[(m, 'right', 26) for m in range(12600, 13500, 30)], clear=3) + at('af_kisima', (12300, 'right', 40), (13700, 'left', 60), clear=10) + at('af_kichuguu', *[(m, sd, 12) for m, sd in ((1700, 'right'), (6300, 'left'), (10400, 'right'), (18200, 'left'), (20600, 'right'))], clear=3) + at('af_kilele', (14300, 'left', 14), clear=8); S['viewLanes'] = open_view((13800, 14800, 80)); return S
+    race(S, KE, FIN, END, 32050, ['HELL’S GATE', 'NAIVASHA'], [(14200, 'Buffalo Circuit')], 'Elsa Gate', 'Elsa Gate'); signs(S, KE, END, 'Rift Valley Gravel', 'Elsa Gate', 'Elsa Gate', 1947); S['homes']['map'] = False
+    S['viewLanes'] = open_view((13800, 14800, 80))
+    import hellsgate as own; own.dress(S, dict(put=put, at=at, along=along, END=END, FIN=FIN, KE=KE, R=R)); return S      # [hellsgate treatment, 25 Dec 2026] (tools/hellsgate/)
 
 
 def iten():
