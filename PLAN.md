@@ -4149,7 +4149,7 @@ One damp road surface with about 200 junctions, PPG Place as mirrored glass, the
 - [x] Shared engine: distance to the road line for trees and poles, heights kept for things at sea, homes by their front door, rock, wet roads, own weather on five routes, Uyuni's gold and mirror
 - [ ] Still open: famous sights, repeated faults, the weakest routes (Project doc route-audit-fixes-2026-12-23)
 
-## v1.106.0 — Death Road: the Pittsburgh treatment (branch `treat-deathroad-test`, PR #348, 25 Dec)
+## v1.107.0 — Death Road: the Pittsburgh treatment (branch `treat-deathroad-test`, PR #348, 25 Dec)
 
 A one-lane ledge in wet green rock, from hot fruit gardens through thick cloud to a sea of cloud at the top. Review agent 17/30 before its fixes, self-scored 25/30 after them. The route's own parts are in `tools/deathroad/`; line, distance, climbs and segments are not changed.
 
@@ -4158,6 +4158,13 @@ A one-lane ledge in wet green rock, from hot fruit gardens through thick cloud t
 - Toolbox, off unless asked: `ledgeRock`, `ledgeFalls`; in `routes.js` `ground.jungle`; `road.narrow` and `road.soaked`; `ledge` keys `outM`, `even`, `backM`, `soft`, `off`; `cloudSea` keys `puff`, `cool`. `ride_check` now sees `ledgeRock` and `ledgeFalls`.
 - Cost on High: heaviest place measured, with shadows, 251 draws and 2.73 M triangles (km 19.99; limit 2.7 M). About 0.4 MB of new models to download.
 - Left: a straight seam under the bike on the start line, the great wall smooth from afar, km 6-8 much alike; frame rate, motion and a real phone not checked.
+
+## v1.106.0 — Skaneateles Lake, the Pittsburgh treatment (branch `treat-skaneateles-test`, PR #349, 25 Dec)
+- [x] A clear gold evening from a lakeside village to a hilltop that looks back down the lake: pier, bandstand and brick street, a fair with a turning Ferris wheel (km 1.6), balloons (km 3.5–5), a mail boat among racing sails (km 5–6.5), vineyards, a brook in a shale glen (km 9.8), dairy farms, an overlook with a giant chair (km 15), orchard, sunflowers and maple wood; shore fires and fireworks at the finish (`tools/skaneateles/`, `models/skaneateles/`)
+- [x] The torn paving at km 1.1 and at the finish is gone, 1,096 map houses taken out, the hills below the overlook and the sunflowers lowered so the lake shows. Line, distance, climbs, segments and the lake's level unchanged
+- [x] Toolbox, off unless a scene asks: `lakeFleet`, `shoreFires`; `roadKit.lie` (fences and walls that follow a slope) and `items[].spin` (things that turn)
+- [ ] Left: woods at km 16 and 19 in flat shade, meadows at km 19.5–21.4 look alike, the climb arch at km 9.4 not looked at close up; frame rate, motion and a real phone not checked
+- [ ] Shared faults found: an empty `place` list hides all people and animals; `ride_check` and `lane_check` don't see `roadKit`; rain turns the evening into day
 
 ## v1.105.0 — Hetch Hetchy: the Pittsburgh treatment (branch `treat-hetchhetchy-test`, PR #351, 25 Dec)
 

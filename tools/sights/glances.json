@@ -2420,5 +2420,137 @@
    "clearM": 90,
    "riseM": 2.2
   }
+ ],
+ "skaneateles": [
+  {
+   "name": "The long pier",
+   "fromM": 84,
+   "toM": 190,
+   "lat": 42.945249,
+   "lon": -76.429177,
+   "topM": 4,
+   "maxDeg": 24,
+   "backM": 2,
+   "wideDeg": 4,
+   "clearM": 0,
+   "easeM": 40
+  },
+  {
+   "name": "Field Days",
+   "fromM": 1500,
+   "toM": 1636,
+   "lat": 42.941419,
+   "lon": -76.414279,
+   "topM": 16,
+   "maxDeg": 20,
+   "backM": 2,
+   "clearM": 0,
+   "easeM": 50
+  },
+  {
+   "name": "Down to the lake",
+   "fromM": 1880,
+   "toM": 2120,
+   "lat": 42.928393,
+   "lon": -76.417169,
+   "topM": 0,
+   "maxDeg": 24,
+   "backM": 5.5,
+   "liftM": 1.4,
+   "clearM": 0,
+   "easeM": 70
+  },
+  {
+   "name": "The mail boat",
+   "fromM": 5340,
+   "toM": 5740,
+   "lat": 42.905235,
+   "lon": -76.396115,
+   "topM": 4,
+   "maxDeg": 26,
+   "backM": 5.5,
+   "liftM": 1,
+   "wideDeg": 6,
+   "clearM": 0,
+   "easeM": 70
+  },
+  {
+   "name": "The tasting barn",
+   "fromM": 6950,
+   "toM": 7040,
+   "lat": 42.896989,
+   "lon": -76.388658,
+   "topM": 6,
+   "maxDeg": 22,
+   "backM": 2,
+   "clearM": 0,
+   "easeM": 36
+  },
+  {
+   "name": "Vines to the water",
+   "fromM": 8020,
+   "toM": 8260,
+   "lat": 42.879559,
+   "lon": -76.385187,
+   "topM": 0,
+   "maxDeg": 26,
+   "backM": 5.5,
+   "liftM": 2.2,
+   "clearM": 0,
+   "easeM": 70
+  },
+  {
+   "name": "The brook on Nunnery Road",
+   "fromM": 9700,
+   "toM": 9770,
+   "lat": 42.87699,
+   "lon": -76.371549,
+   "topM": 7,
+   "maxDeg": 36,
+   "backM": 2,
+   "clearM": 0,
+   "easeM": 26
+  },
+  {
+   "name": "The overlook",
+   "fromM": 14900,
+   "toM": 15080,
+   "lat": 42.824054,
+   "lon": -76.334104,
+   "topM": 0,
+   "maxDeg": 44,
+   "backM": 6,
+   "liftM": 2.6,
+   "wideDeg": 6,
+   "clearM": 0,
+   "easeM": 60
+  },
+  {
+   "name": "Over the sunflowers",
+   "fromM": 17640,
+   "toM": 17840,
+   "lat": 42.826419,
+   "lon": -76.312989,
+   "topM": 0,
+   "maxDeg": 24,
+   "backM": 5.5,
+   "liftM": 3.2,
+   "clearM": 0,
+   "easeM": 60
+  },
+  {
+   "name": "The lake from Bacon Hill",
+   "fromM": 20330,
+   "toM": 20640,
+   "lat": 42.79268,
+   "lon": -76.282833,
+   "topM": 0,
+   "maxDeg": 24,
+   "backM": 5.5,
+   "liftM": 2.4,
+   "wideDeg": 6,
+   "clearM": 0,
+   "easeM": 80
+  }
  ]
 }
