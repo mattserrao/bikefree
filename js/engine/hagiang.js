@@ -28,7 +28,7 @@ function corn(r, leaves, segs) {
 }
 const near = (c, a) => ss(a, a + .8, c.road) * (c.hard ? 0 : 1), flower = (cols) => `{ float fl = step(1.5, vT.x); vec3 lf = mix(vec3(.045, .075, .018), vec3(.115, .165, .045), clamp(vT.x * 1.2, 0., 1.)); float w = clamp(texture2D(uNoise, vW.xz / 53.).g * 1.9 - .45 + (vI.y - .5) * .5, 0., 1.); vec3 pk = ${cols}; alb = mix(lf, pk * (.72 + .5 * (vT.x - 2.)), fl); nW = normalize(mix(nW, vec3(0., 1., 0.), .45)); rough = .8; ao = mix(.35 + .5 * min(vT.x, 1.), .95, fl); thru = alb * .5; bfGloss = .1; }`;
 const PINK = 'mix(vec3(.86, .70, .74), mix(vec3(.80, .36, .52), vec3(.66, .13, .34), smoothstep(.45, 1., w)), smoothstep(.08, .5, w))', YELLOW = 'mix(vec3(.86, .66, .06), vec3(.92, .78, .16), w)';
-const at = (want, k, s0, s1, a, thin = 1) => (x) => (c) => { x.read(c); const p = c.paint || 0, on = cropOf(p) === want ? 1 : 0; c.s = s0 + (s1 - s0) * c.r; return on * k * near(c, a) * ss(1.35, 1.0, c.sl) * thin; };
+const at = (want, k, s0, s1, a, thin = 1) => (x) => (c) => { x.read(c); const p = c.paint || 0, on = cropOf(p) === want ? 1 : 0; c.s = s0 + (s1 - s0) * c.r; return on * k * near(c, a) * ss(1.62, 1.3, c.sl) * thin; };
 
 /** Names for under.more (land-kinds.js MORE): the crops of the painted plots. */
 export const MORE_HAGIANG = {
@@ -48,5 +48,5 @@ export const MORE_HAGIANG = {
 /** The plots themselves in the ground's shader (land-paint.js): the picture's colour as it is, in plants' grain, rows where one stands close; no cinder. */
 export const PLOT_GLSL = /* glsl */`
       { vec2 pq = (p + (nz.rg - .5) * 3.4 - uPaintO.xy) * uPaintO.zw; if (pq.x > 0. && pq.y > 0. && pq.x < 1. && pq.y < 1.) { float pr = texture2D(uPaintM, pq).r, ck = smoothstep(.40, .60, pr) * smoothstep(5.0, 6.1, road + (nz.r - .5) * 1.2) * (1. - rock * .92);
-        if (ck > .01) { vec3 c = texture2D(uPaintC, pq).rgb; float g1 = texture2D(uNoise, p / 3.1).r, g2 = texture2D(uNoise, p / 9.7).g, close = smoothstep(70., 18., far), rw = smoothstep(.16, .34, abs(fract(dot(p, vec2(.80, .60)) / .95 + (nz.g - .5) * .3) - .5)); vec3 soil = cSoil * (.62 + .5 * g1);
+        if (ck > .01) { vec3 c = texture2D(uPaintC, pq).rgb; if (pr > .955) c = mix(c, vec3(.13, .15, .05), smoothstep(75., 25., far) * .78); float g1 = texture2D(uNoise, p / 3.1).r, g2 = texture2D(uNoise, p / 9.7).g, close = smoothstep(70., 18., far), rw = smoothstep(.16, .34, abs(fract(dot(p, vec2(.80, .60)) / .95 + (nz.g - .5) * .3) - .5)); vec3 soil = cSoil * (.62 + .5 * g1);
           Surf q = tint(flatS(p, 1.2, 2.), 2., mix(c * (.62 + .50 * g1 + .28 * (g2 - .5)), soil, close * (pr > .85 && pr < .955 ? .12 : .30 + .40 * rw)), .4); q.r = .94; q.n.xy *= .7; s = mixS(s, q, ck); n = normalize(mix(n, bend(nW, q.n), ck * .8)); bfGloss = mix(bfGloss, .1, ck); } } }`;

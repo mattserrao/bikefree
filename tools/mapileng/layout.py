@@ -2,7 +2,7 @@
 import math, random
 from . import way
 
-W = {**{f'pho{k}': w for k, w in enumerate((7.8, 8.6, 7.2, 9.2, 8.0, 8.6))}, **{f'nha{k}': w for k, w in enumerate((10.5, 9., 11.5, 8.4, 10.))}, **{f'ong{k}': w for k, w in enumerate((5.4, 6.2, 5.0, 5.8, 6.4, 5.2))}, 'cho': 38.6, 'quan': 9.}
+W = {**{f'pho{k}': w for k, w in enumerate((7.8, 8.6, 7.2, 9.2, 8.0, 8.6))}, **{f'nha{k}': w for k, w in enumerate((10.5, 9., 11.5, 8.4, 10., 9.6, 8.8))}, **{f'ong{k}': w for k, w in enumerate((5.4, 6.2, 5.0, 5.8, 6.4, 5.2))}, 'cho': 38.6, 'quan': 9.}
 DEEP = {'pho': 9., 'nha': 7., 'ong': 11., 'cho': 10., 'qua': 5.}
 TOWN = [(0, 742, 34), (20400, way.END, 44)]      # the two towns: level ground this far to both sides
 HOUSES = []      # (asset, metre, side, lat of its front, turned by, seat's width beyond its walls)
@@ -33,6 +33,24 @@ for a, q in {'Xóm Mới': [('nha0', 1330, -1, 13, 0), ('nha3', 1352, -1, 15, 8)
              'f': [('nha4', 17030, 1, 13, 0), ('nha3', 17054, 1, 16, 6)], 'g': [('nha0', 17720, 1, 13, 0), ('nha1', 17742, 1, 17, -8), ('nha3', 17764, -1, 13, 0)], 'h': [('nha2', 18520, 1, 13, 0), ('nha4', 18546, 1, 15, 5), ('nha1', 18570, 1, 13, -4), ('nha3', 18590, 1, 18, 0)],
              'i': [('nha3', 19262, 1, 13, 0), ('nha0', 19286, 1, 16, 8)], 'j': [('nha1', 19880, 1, 13, 0), ('nha2', 19905, 1, 15, -6), ('nha4', 19932, 1, 13, 5), ('nha0', 19960, 1, 17, 0)]}.items():
     HOUSES += [(*h, 2) for h in q]
+# ---- the last house before each town, and the first after it
+HOUSES += [('nha3', 756, -1, 13, 6, 2), ('nha1', 770, 1, 13, -5, 2), ('nha0', 786, -1, 15, 0, 2), ('nha4', 20350, 1, 15, 5, 2), ('nha0', 20372, -1, 13, -4, 2), ('nha2', 20390, 1, 13, 0, 2), ('nha1', 20396, -1, 15, 6, 2)]
+# (a stone house and one with a gallery among the earth ones)
+_n = [i for i, h in enumerate(HOUSES) if h[0][:3] == 'nha' and h[3] < 20]
+for j, i in enumerate(_n):
+    if j % 5 == 2: HOUSES[i] = ('nha5', *HOUSES[i][1:])
+    elif j % 5 == 4: HOUSES[i] = ('nha6', *HOUSES[i][1:])
+# ---- lanes of worn concrete that leave the road between fields and houses: (metre, side, how far they turn, °), 60 m each, on ground that lies level enough
+LANES = [(1156, 1, 28), (1418, 1, 28), (4670, 1, 28), (5918, -1, -12), (16108, -1, 28), (16500, -1, 28), (17024, -1, -28), (17706, 1, 12), (18536, 1, -12), (19240, 1, 12), (19860, -1, -28)]
+
+
+def lane(m, sd, turn, step=4.):
+    """its middle line on the map, one point every 4 m"""
+    x, z = way.plan(m, sd * 3.7); h = math.radians(way.head(m) + 90 * sd); out = [(x, z)]
+    for k in range(15): q = h + math.radians(turn) * k / 14; x += step * math.sin(q); z -= step * math.cos(q); out.append((x, z))
+    return out
+
+
 # ---- the tea house over the river, and one more before the last look
 TEA = [(10872, -1), (12402, -1), (14236, -1)]
 # ---- Mèo Vạc: painted new houses, then the street of the market

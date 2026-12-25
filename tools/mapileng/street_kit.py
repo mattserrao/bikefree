@@ -134,9 +134,9 @@ def cho(far):      # the old market hall: 26 m of stone pillars under a long til
 # ---------------------------------------------------------------------------------------------------------------- the hamlets
 def nha(k):
     """a low earth house of the plateau: one floor and a loft, few openings, a deep roof of tiles or grass, maize under the eaves"""
-    W = (10.5, 9., 11.5, 8.4, 10.)[k]; col = EARTH[(k * 2 + 1) % 6]; thatch = k in (1, 4); D = 6.8
+    W = (10.5, 9., 11.5, 8.4, 10., 9.6, 8.8)[k]; col = '#8f8b7f' if k == 5 else EARTH[(k * 2 + 1) % 6]; thatch = k in (1, 4); D = 6.8
     def f(far):
-        m = M(330 + k); x0, x1 = -W / 2, W / 2; h = 3.3 + .2 * (k % 3); walls(m, x0, x1, 0, D, 0, h, col, far, 20 + k, .7); rise = 2.5 if thatch else 1.9; [gable(m, x, 0, D, h, rise, tint(col, .96), s) for x, s in ((x0, -1), (x1, 1))]
+        m = M(330 + k); x0, x1 = -W / 2, W / 2; h = 5.5 if k == 6 else 3.3 + .2 * (k % 3); walls(m, x0, x1, 0, D, 0, h, col, far, 20 + k, .7); rise = 2.5 if thatch else 1.9; [gable(m, x, 0, D, h, rise, tint(col, .96), s) for x, s in ((x0, -1), (x1, 1))]
         if thatch:
             c = '#8f7a4e'; a, b = x0 - .7, x1 + .7; zm = D / 2; e = 1.0; y0 = h - e * rise / zm; slab(m, [(a, y0, -e), (b, y0, -e), (b, h + rise + .1, zm), (a, h + rise + .1, zm)], .34, c, tint(c, .8)); slab(m, [(a, h + rise + .1, zm), (b, h + rise + .1, zm), (b, y0, D + e), (a, y0, D + e)], .34, c, tint(c, .8)); m.box(0, h + rise, zm, W + 1.5, .3, .7, tint(c, .85))
             if not far:
@@ -145,13 +145,16 @@ def nha(k):
         else: roof(m, x0, x1, 0, D, h, rise, far, over=1.0, side=.6, seed=30 + k, col=TILE if k != 3 else '#7a6a58')
         m.box(0, .1, -.03, 1.35, 2.15, .12, DARK); [m.box(q * .95, .1, -.12, .55, 2.1, .06, WOOD2) for q in (-1, 1)]; m.box(0, 2.25, -.06, 1.7, .16, .18, WOOD3); m.box(0, -.4, -.8, 2.2, .5, 1.2, STONE)
         for q in (-1, 1): shutter(m, q * W * .31, 1.15, 0, .75, .85, far)
+        if k == 6:      # an upper floor with a gallery along the front
+            m.box(0, 2.75, -.62, W, .14, 1.25, WOOD2); [m.box(x, -.6, -1.15, .16, 6.0, .16, WOOD) for x in np.linspace(x0 + .15, x1 - .15, 4)]; [m.box(0, y, -1.15, W - .2, .08, .08, WOOD) for y in (3.25, 3.75)]; [shutter(m, q * W * .29, 3.55, 0, .8, 1.0, far) for q in (-1, 1)]; m.box(0, 2.9, -.03, 1.0, 1.95, .1, DARK)
+            if not far: [m.box(x, 2.9, -1.15, .05, .85, .05, WOOD) for x in np.arange(x0 + .5, x1 - .3, .42)]
         maize(m, x0 + .5, -1.1, h - .15, -.55, far, k); maize(m, 1.1, x1 - .5, h - .15, -.55, far, k + 9)
         for q in (x0, x1): side_window(m, q, 1.3, D * .5, .7, .8); m.box(q, h + .3, D / 2, .12, .7, .7, DARK)
         shutter(m, W * .2, 1.3, D, .7, .8, far, True, WOOD, 1); shutter(m, -W * .25, 1.3, D, .7, .8, far, True, WOOD, 1)
         if k in (0, 2): m.box(x1 + 1.6, -1.4, D * .45, 2.6, 1.45, 3.6, STONE); slab(m, [(x1 + .1, 2.2, D * .45 - 2.2), (x1 + 3.2, 1.7, D * .45 - 2.2), (x1 + 3.2, 1.7, D * .45 + 2.2), (x1 + .1, 2.2, D * .45 + 2.2)], .1, '#7d6a4a'); [m.box(x1 + 2.9, 0, D * .45 + q * 1.9, .14, 1.7, .14, WOOD) for q in (-1, 1)]
         return m
     return f
-for k in range(5): thing(f'nha{k}', 560, .2)(nha(k))
+for k in range(7): thing(f'nha{k}', 560, .2)(nha(k))
 
 
 PAINT = ('#8fb5a6', '#e0b866', '#d98f6a', '#a9c4c9', '#e6d9bd', '#c9d2b0')
@@ -243,6 +246,48 @@ def flags(k):
         return m
     return f
 for k in range(3): thing(f'le{k}', 300, 0)(flags(k))
+
+
+def footing(k):
+    """4 m of the cliff's foot: a gutter of stone along the road and a low wall of laid blocks behind it, .95, .65 or .40 m high"""
+    H = (.95, .65, .40)[k]
+    def f(far):
+        m = M(420 + k); R = np.random.default_rng(70 + k); m.box(0, -.5, .08, 4.12, .60, .17, '#a09c90'); m.box(0, -.6, .36, 4.12, .53, .42, '#4a4a42'); m.box(0, -.5, 1.15, 4.12, .5 + H, 1.2, '#6b685e')
+        if far: m.quad((-2.06, H + .01, .56), (-2.06, H + .01, 1.75), (2.06, H + .01, 1.75), (2.06, H + .01, .56), '#7b8052'); return m
+        n = (3, 2, 1)[k]; h = H / n
+        for j in range(n):
+            x = -2.06
+            while x < 2.0: L = min(2.06 - x, R.uniform(.38, .85)); m.box(x + L / 2, j * h + .01, .53, L - .035, h - .035, R.uniform(.10, .18), rgb('#8b877b') * R.uniform(.80, 1.16)); x += L
+        x = -2.06
+        while x < 2.0: L = min(2.06 - x, R.uniform(.5, .9)); m.box(x + L / 2, H - .01, .70, L - .03, .09, .46, rgb('#9a968a') * R.uniform(.86, 1.12)); x += L
+        for _ in range(9): x, z = R.uniform(-1.9, 1.9), R.uniform(.98, 1.6); s = R.uniform(.10, .24); m.lathe(x, H - .02, z, [(s, 0), (s * .8, s * .7), (.001, s)], 6, tint('#5d7334', R.uniform(.75, 1.2)))
+        return m
+    return f
+for k in range(3): thing(f'ran{k}', 300, 0)(footing(k))
+
+
+@thing('loi', 280, 0)
+def lane(far):      # 4 m of a village lane: worn concrete with joints, 2.6 m wide
+    m = M(424); m.box(0, -.7, 0, 4.25, .72, 2.6, '#8d887c')
+    if not far: R = np.random.default_rng(9); [m.quad((x + .02, .035, z), (x + .02, .035, z + 1.28), (x + 2.09, .035, z + 1.28), (x + 2.09, .035, z), rgb('#99948a') * R.uniform(.88, 1.08)) for x in (-2.12, 0) for z in (-1.29, .01)]
+    return m
+
+
+@thing('co', 420, .2)
+def flagpole(far):      # a plain pennant on a pole of bamboo
+    m = M(425); m.rod((0, -.6, 0), (0, 4.6, 0), .045, .03, N(far, 6, 4), '#c9b070'); n = N(far, 5, 2)
+    for i in range(n):
+        a, b = i / n, (i + 1) / n; z = lambda u: .16 * math.sin(u * 5.2); m.quad((.03 + 1.5 * a, 4.5 - .30 * a, z(a)), (.03 + 1.5 * a, 3.55 + .30 * a, z(a)), (.03 + 1.5 * b, 3.55 + .30 * b, z(b)), (.03 + 1.5 * b, 4.5 - .30 * b, z(b)), '#cf3b28' if a < .7 else '#e8b53a', both=True)
+    return m
+
+
+@thing('leo', 420, 0)
+def climber(far):      # a flowering climber over a house's blind end wall, 9 by 7.5 m, thickest at one side
+    m = M(426); R = np.random.default_rng(15); n = N(far, 520, 120)
+    for i in range(n):
+        x = -4.4 + 8.8 * R.random() ** 1.35; top = 7.4 - 3.6 * ((x + 4.4) / 8.8) ** .8 + .7 * math.sin(x * 2.1); y = R.random() ** .8 * top; s = R.uniform(.16, .34) * (1 if not far else 2.0); z = -.10 - R.uniform(0, .30); a = R.uniform(0, 6.28); c, q = math.cos(a) * s, math.sin(a) * s; col = rgb('#c23a7a') * R.uniform(.8, 1.25) if R.random() < .34 else rgb('#46642a') * R.uniform(.65, 1.3)
+        m.quad((x - c, y - q, z + .05), (x + q, y - c, z - .05), (x + c, y + q, z - .02), (x - q, y + c, z + .06), col, both=True)
+    m.rod((-3.9, -.4, -.1), (-3.6, 3.4, -.12), .09, .05, 5, '#6a5236'); return m
 
 
 @thing('khoi', 260, 0)

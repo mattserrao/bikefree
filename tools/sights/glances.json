@@ -25,6 +25,36 @@
    "easeM": 26
   },
   {
+   "name": "Over the brow",
+   "fromM": 8500,
+   "toM": 8586,
+   "lat": 23.254976,
+   "lon": 105.410663,
+   "topM": 0,
+   "maxDeg": 58,
+   "backM": 5,
+   "liftM": 5.5,
+   "riseM": 0,
+   "downDeg": 6,
+   "wideDeg": 4,
+   "easeM": 40
+  },
+  {
+   "name": "The gorge opens",
+   "fromM": 9112,
+   "toM": 9172,
+   "lat": 23.255628,
+   "lon": 105.409405,
+   "topM": 0,
+   "maxDeg": 60,
+   "backM": 5,
+   "liftM": 5.5,
+   "riseM": 0,
+   "downDeg": 6,
+   "wideDeg": 4,
+   "easeM": 40
+  },
+  {
    "name": "First sight of the river",
    "fromM": 9540,
    "toM": 9690,
@@ -46,7 +76,7 @@
    "lat": 23.232759,
    "lon": 105.425007,
    "topM": 0,
-   "maxDeg": 40,
+   "maxDeg": 42,
    "backM": 4,
    "liftM": 4,
    "riseM": 0,
@@ -128,6 +158,21 @@
    "downDeg": 4,
    "wideDeg": 4,
    "easeM": 44
+  },
+  {
+   "name": "Under the overhang’s end",
+   "fromM": 12950,
+   "toM": 13030,
+   "lat": 23.236644,
+   "lon": 105.418323,
+   "topM": 0,
+   "maxDeg": 56,
+   "backM": 4,
+   "liftM": 4.2,
+   "riseM": 0,
+   "downDeg": 5,
+   "wideDeg": 4,
+   "easeM": 40
   },
   {
    "name": "Tu Sản",
