@@ -6,7 +6,7 @@ def apply(S, api):
     P = S['place']; gone = ('wu_block', 'wu_shimen', 'wu_shimenb', 'wu_deck', 'wu_bencht', 'wu_portal', 'wu_shrine', 'wu_memo', 'wu_tea', 'wu_truck', 'wu_scooters', 'wu_coach', 'wu_station', 'wu_lodge', 'wu_cafe', 'wu_mast', 'wu_stone', 'wu_kar', 'wu_karb', 'wu_taxi')
     P[:] = [p for p in P if p['asset'] not in gone]
     for b in S['boards']: b['front'] = True
-    S['treelineM'] = 2985; S['braids'] = []      # (an empty list: the wood keeps clear of the placed houses and the views although the map has no house left)
+    S['treelineM'] = 2985; S['braidSheet'] = False; S['braids'] = []      # (an empty list: the wood keeps clear of the placed houses and the views although the map has no house left)
     S['weather'].update(labels={'clear': 'Late sun over a sea of cloud', 'clouds': 'Mist on the ridge', 'rain': 'Afternoon rain'}, mist={'fromM': -1500, 'rampM': 900, 'toM': 5200, 'fadeM': 1900, 'amount': .52, 'closeM': 160, 'grey': .25})
     S['places'].update(none=[[24.1628, 121.3070, 12000]], lanes=False)      # (none of the map's plain blocks: every house here is one of the route's own)
     # old concrete between the road and what stands beside it, slab by slab; nothing grows through it
