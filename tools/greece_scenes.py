@@ -280,7 +280,10 @@ def meteora():
     if os.environ.get('POLISH_LOG'): print('\n'.join(log))
     S['life'].update(eagles=6, ravens=6)
     S['finishView'] = {**FINISH_VIEW, 'coastM': 30, 'bearingDeg': 12, 'side': 'left', 'pushM': 8, 'liftM': 14, 'pitchDeg': 9, 'arcM': 8, 'arcUpM': 5}
-    S.pop('roadStub', None); S['preview'] = {'positionM': ROU - 200, 'camera': 'chase'}; return S
+    S.pop('roadStub', None); S['preview'] = {'positionM': ROU - 200, 'camera': 'chase'}
+    # [meteora treatment, 25 Dec 2026] towers cut anew, sunrise over the mist, the rock gate, the square: tools/meteora/, on top of the scene above
+    import meteora as own
+    return own.dress(S, dict(END=END, FIN=FIN, put=put, pinned=pinned, row=row, R=random.Random(921), KAS=KAS))
 
 
 # ====================================================================================== Mount Olympus
