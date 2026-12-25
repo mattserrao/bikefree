@@ -46,7 +46,7 @@ GATE = find(7600, 1110); QUAY = find(6990, 1032); BR0, BR1 = find(6830, -262) + 
 MOUTH = find(-40, -5775); PASS = find(38, -4040); TEMPLE0 = find(0, -2560); TEMPLE1 = find(0, -2330); AVENUE = TEMPLE1 + 60; SPHINXM = find(0, -1080)
 CHAPTERS = [('Old Cairo', 0), ('The Nile', QUAY), ('Green fields', BR1), ('Palms and mud-brick villages', find(4700, -1620)), ('The high dunes', EDGE), ('The Step Pyramid', VIEW + 330), ('Caravan and balloons', find(1960, -4760) - 60), ('The red canyon', MOUTH), ('Down to the temple', PASS), ('The temple', TEMPLE0), ('Avenue of sphinxes', AVENUE)]
 # ---- the sights: x, y, half the base, height, foot (m above the sea). About 1.4 times life size, side by side as seen from the road
-PYR = {'Khufu': (355, 140, 161, 205, 48), 'Khafre': (0, 170, 150, 202, 54), 'Menkaure': (-335, 60, 95, 118, 50)}
+PYR = {'Khufu': (355, 140, 161, 205, 45), 'Khafre': (0, 170, 150, 202, 47), 'Menkaure': (-335, 60, 95, 118, 45)}
 STEP = (1560, -4560, 85, 88, 42); SPHINX = (50, -1085, 20, 34, 36); CITADEL = (8560, 2060, 90, 70, 62)      # (Citadel: foot is its hill's top; 70 m of dome and minarets)
 
 # ---- the road's heights: metre, height; straight between them, every knee rounded
@@ -92,7 +92,7 @@ def land(x0, x1, y0, y1, cell):
     e = shore(Y) - X; des = ss(-8, 75, e); base = 21 + des * (24 + 14 * ss(200, 2200, e)); u = (X * .80 + Y * .60) + 150 * N(11, (620, 1)); saw = (u / 430.0) % 1; crest = np.where(saw < .72, ss(0, .72, saw), 1 - ss(.72, 1, saw)); u2 = (X * .62 - Y * .78) + 90 * N(12, (380, 1)); s2 = (u2 / 210.0) % 1; c2 = np.where(s2 < .7, ss(0, .7, s2), 1 - ss(.7, 1, s2))
     high = .35 + .65 * ss(-.5, .7, N(13, (900, 1))); open_ = .16 + .84 * ss(-1750, -2650, Y); dunes = des * ss(60, 420, e) * open_ * (46 * crest * high + 13 * c2 * (.4 + .6 * crest)); H = np.where(e > -60, base + dunes, H)
     # quiet sand round the sights
-    for (px, py, half, *_), foot, r in ((STEP, STEP[4], 420), ((0, 60, 480), 50, 700), (SPHINX, SPHINX[4], 240), ((0, -1700, 60), 57, 330), ((0, -2450, 80), 62, 300)): k = 1 - ss(r, r * 1.75, np.hypot(X - px, Y - py)); H = H * (1 - k) + k * (foot + (UP if foot in (STEP[4], SPHINX[4], 50) else 0) + .12 * (H - base) * (H < 160))
+    for (px, py, half, *_), foot, r in ((STEP, STEP[4], 420), ((0, 60, 480), 45, 700), (SPHINX, SPHINX[4], 240), ((0, -1700, 60), 57, 330), ((0, -2450, 80), 62, 300)): k = 1 - ss(r, r * 1.75, np.hypot(X - px, Y - py)); H = H * (1 - k) + k * (foot + (UP if foot in (STEP[4], SPHINX[4], 45) else 0) + .12 * (H - base) * (H < 160))
     # the table mountain and the canyon through it
     my = Y + 90 * N(21, (520, 1)); mx = X + 120 * N(22, (430, 1)); inside = np.minimum.reduce([mx + 1500, 1230 - mx, my + 5560, -3560 - my]); T = 172 + 62 * ss(0, 700, inside) + 16 * N(23, (300, 1), (90, .3)); step = 58 + (T - 58) * (.22 * ss(-190, 10, inside) + .42 * ss(10, 46, inside) + .36 * ss(110, 150, inside)); H = np.where(inside > -190, np.maximum(H, step), H)
     # the road's own bed

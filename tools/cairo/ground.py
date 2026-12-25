@@ -22,7 +22,7 @@ def grid():
 def cover():
     """a map of places with one shed nobody sees (the builder wants a house on the map) and its land cover: town, farmland, bare sand, water"""
     import gzip, json, struct
-    c = 20; x0, x1, y0, y1 = box(); nx, ny = int((x1 - x0) / c) + 1, int((y1 - y0) / c) + 1; X, Y = np.meshgrid(x0 + np.arange(nx) * c, y1 - np.arange(ny) * c); n, w = P.nile(Y); lc = np.full(X.shape, 0, np.uint8)
+    c = 20; x0, x1, y0, y1 = box(); nx, ny = int((x1 - x0) / c) + 1, int((y1 - y0) / c) + 1; X, Y = np.meshgrid(x0 + np.arange(nx) * c, y1 - np.arange(ny) * c); n, w = P.nile(Y); lc = np.full(X.shape, 8, np.uint8)
     lc[X > P.shore(Y) + 10] = 5; lc[np.abs(X - n) < w - 6] = 11; lc[(X > 6990) & (X < 8900) & (Y > 640) & (Y < 2700)] = 10; north, west = P.ll(x0, y1); south, east = P.ll(x1, y0)
     H = {'format': 'bikefree-places-1', 'attribution': 'An invented place (tools/cairo/plan.py)', 'kinds': ['house', 'farm', 'barn', 'shed', 'church', 'chapel', 'apartments', 'hotel', 'commercial', 'public', 'garage', 'industrial', 'chalet', 'ruin'], 'roofs': ['gabled', 'hipped', 'flat', 'pyramidal', 'skillion'],
          'landcoverClasses': ['unknown', 'broadleaf', 'conifer', 'mixed', 'meadow', 'farmland', 'scrub', 'rock', 'scree', 'glacier', 'built', 'water', 'orchard', 'pasture'], 'landcover': {'north': north, 'south': south, 'west': west, 'east': east, 'cellM': c, 'nx': nx, 'ny': ny, 'mlat': P.KY, 'mlon': P.KX, 'h': {'$bin': [0, lc.size]}}}

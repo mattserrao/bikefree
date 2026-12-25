@@ -38,7 +38,7 @@ def row(line, side, names, colours, SIZE, gap=.04, road=5.0, seed=0, step=1.0, y
             if np.hypot(*(B - A)) < W * .6: continue
             u = N8(B - A); f = side * np.array((u[1], -u[0])); bow = max([0] + [-float((np.array(ln.interpolate(t + W * k).coords[0]) - A) @ f) for k in (.25, .5, .75)]); p = (A + B) / 2 - f * (bow + .02); g = foot(p, f, W - .1, D)
             if G.hit(g) or ROAD.distance(g) < road: continue
-            c = rr.choice([q for q in colours if q not in lc[-3:]]); m = find(*p); put(a, p, f, y=float(height(m)) + .1 if y is None else y, paint=c); G.add(g); last.append(a); lc.append(c)
+            c = rr.choice([q for q in colours if q not in lc[-3:]] or colours); m = find(*p); put(a, p, f, y=float(height(m)) + .1 if y is None else y, paint=c); G.add(g); last.append(a); lc.append(c)
             if g0 is not None: holes.append((g0, t)); g0 = None
             t += W + gap; done = True; break
         if not done:
