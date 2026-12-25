@@ -22,4 +22,5 @@ def apply(S, api):
     from .land import CUTS
     for a, b, sg, H in CUTS:
         if H > 4 or 3700 < a < 4000: continue
-        n = round((b - a + 12) / 6); P += [k(('wl_ret', 'wl_retb')[i % 2] if 0 < i < n - 1 else 'wl_retlow', a - 6 + 6 * i + 3, 'right' if sg > 0 else 'left', 7.5, roadYM=-.15, lean=True, clearM=2) for i in range(n)]
+        n = round((b - a + 12) / 4.9); P += [k(('wl_ret', 'wl_retb')[i % 2] if 0 < i < n - 1 else 'wl_retlow', round(a - 6 + 4.9 * i + 2.5, 1), 'right' if sg > 0 else 'left', 7.5, roadYM=-.15, lean=True, clearM=2) for i in range(n)]
+        S['viewLanes'].append({'fromM': a - 8, 'toM': b + 8, 'widthM': 9.5})      # (no tree between the road and the wall)
