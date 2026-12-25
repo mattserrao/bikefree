@@ -88,7 +88,7 @@ def piece(name, far):
         # the wall on the open side of the road, and the shelf's end
         Q = np.array(LineString(offset(RL, RIGHTM)).segmentize(4).coords); r_ = land.road(Q[:, 0], -Q[:, 1])[3] - BASE; s = (1, 2, 5)[far]
         for i in range(0, len(Q) - s, s): I.wallpiece(stone, tuple(Q[i]), tuple(Q[i + s]), (r_[i] - 6.5, r_[i + s] - 6.5), (r_[i] + .22, r_[i + s] + .22), .7, I.GRANITE, g)
-        p = platform(); I.flat(stone, p, ENDY + .05, ('#a39c8d', '#938c7e'), 3, 4 if far < 2 else None); a, b, c, d = p.bounds
+        p = platform(); I.flat(stone, p, ENDY + .11, ('#a39c8d', '#938c7e'), 3, 4 if far < 2 else None); a, b, c, d = p.bounds
         for A, B in (((a, d), (a, b)), ((a, b), (c, b)), ((c, b), (c, d))): I.wallpiece(stone, A, B, ENDY - 14, ENDY + .42, .7, I.GRANITEL, g)
         for A, B in (((c, d), (ENDX + RIGHTM, d)), ((ENDX - LEFTM, d), (a, d))): I.wallpiece(stone, A, B, ENDY - 14, ENDY - .05, .5, I.GRANITEL, g)
     if name == 'south':
