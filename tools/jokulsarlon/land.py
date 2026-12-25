@@ -90,7 +90,7 @@ def _shape(X, Y, h):
     q = plan.FALL; dx, dy = X - q['at'][0], Y - q['at'][1]; deep = -(dx * q['look'][0] + dy * q['look'][1]); t = np.abs(dx * q['look'][1] - dy * q['look'][0]); end = S(q['halfM'] + 62, q['halfM'] - 14, t + 14 * noise(X, Y, 90, 71)); foot = float(R.P[int(plan.RIVERS['Svartá']['at'] / 5), 2]) - 2.4
     spur = foot + (q['highM'] * S(9, 24, deep) + .42 * np.maximum(deep - 24, 0) + 10 * noise(X, Y, 150, 72) * S(40, 160, deep)) * end; h = np.where((deep > 4) & (deep < 420) & (r > 40), np.maximum(h, spur * S(420, 300, deep) + h * S(300, 420, deep)), h)
     # beside the last kilometres the land drops from the road to the sands, so that the surf is seen from the saddle
-    fall = S(16300, 16900, m) * (side > 0); h = h - np.maximum(0, h - np.maximum(road - .6 - .085 * np.maximum(r - 9, 0), 1.7 + .25 * hump)) * fall * S(1200, 800, r)
+    fall = S(16300, 16900, m) * (side > 0); h = h - np.maximum(0, h - np.maximum(road - .6 - .085 * np.maximum(r - np.where((m > 18630) & (m < 18850), 9 + 38 * S(18630, 18650, m) * S(18850, 18820, m), 9), 0), 1.7 + .25 * hump)) * fall * S(1200, 800, r)
     # the land falls to the beach, a low bar of black sand before the surf
     beach = np.where(sea < 0, .15 + .034 * np.minimum(-sea, 95) + .25 * np.exp(-((-sea - 78) / 26) ** 2) + np.maximum(-sea - 130, 0) * .05 + np.maximum(-sea - 520, 0) * .8, 0); h = np.where(sea < 0, np.minimum(h, np.maximum(beach, .15)), h); h = np.where((r < 34) & (sea < 0), h + (road - .55 - h) * S(34, 15, r), h)
     floor = -(1.0 + np.minimum(np.maximum(sea, 0) * .05, 30)); h = np.where(sea >= 0, floor, h)

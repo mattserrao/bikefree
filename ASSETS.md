@@ -3204,9 +3204,8 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 | `wu_tea` | icone/wuling.json | 589 / 445 / 360 | wuling |
 | `wu_tea-glow` | icone/wuling.json | 12 | wuling |
 | `wu_truck` | icone/wuling.json | 2668 / 1212 / 388 | wuling |
-| `is_auto` | island/land.json | 676 / 484 / 388 | jokulsarlon, js/world/toolbox/effects/veil-falls.js |
-| `is_bilb` | island/land.json | 676 / 484 / 388 | jokulsarlon, js/world/toolbox/effects/veil-falls.js |
-| `is_bobil` | island/land.json | 676 / 484 / 388 | jokulsarlon, js/world/toolbox/effects/veil-falls.js |
+| `is_auto` | island/land.json | 1228 / 844 / 652 | jokulsarlon, js/world/toolbox/effects/veil-falls.js |
+| `is_bilb` | island/land.json | 1228 / 844 / 652 | jokulsarlon, js/world/toolbox/effects/veil-falls.js |
 | `is_bru` | island/land.json | 130 / 130 / 130 | jokulsarlon, js/world/toolbox/effects/veil-falls.js |
 | `is_drangar` | island/land.json | 1008 / 672 / 448 | jokulsarlon, js/world/toolbox/effects/veil-falls.js |
 | `is_drangarb` | island/land.json | 1008 / 672 / 448 | jokulsarlon, js/world/toolbox/effects/veil-falls.js |
@@ -3224,6 +3223,7 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 | `is_svartifoss` | island/land.json | 10108 / 2124 / 456 | jokulsarlon, js/world/toolbox/effects/veil-falls.js |
 | `is_torfbaer` | island/land.json | 6268 / 2168 / 928 | jokulsarlon, js/world/toolbox/effects/veil-falls.js |
 | `is_torfkirkja` | island/land.json | 2108 / 732 / 370 | jokulsarlon, js/world/toolbox/effects/veil-falls.js |
+| `is_ute` | island/land.json | 1228 / 844 / 652 | jokulsarlon, js/world/toolbox/effects/veil-falls.js |
 | `it_ape` | italia/kit.json | 620 / 292 / 260 | amalfi, angliru, athens, bealach, buttertubs, cipressapoggio, dynjandi, ghisallo, giants, haivan, hardknott, hellsgate, iten, jaizkibel, kigali, kotor, lemmon, mapileng, masca, meteora, ninhbinh, olympus, rastro, sacalobra, santorini, siena, teide, timanfaya, trecime, ventoux, vik, windypoint |
 | `it_cabine` | italia/kit.json | 240 / 240 / 240 | amalfi, angliru, athens, bealach, buttertubs, cipressapoggio, dynjandi, ghisallo, giants, haivan, hardknott, hellsgate, iten, jaizkibel, kigali, kotor, lemmon, mapileng, masca, meteora, ninhbinh, olympus, rastro, sacalobra, santorini, siena, teide, timanfaya, trecime, ventoux, vik, windypoint |
 | `it_chiesa` | italia/kit.json | 588 / 516 / 461 | amalfi, angliru, athens, bealach, buttertubs, cipressapoggio, dynjandi, ghisallo, giants, haivan, hardknott, hellsgate, iten, jaizkibel, kigali, kotor, lemmon, mapileng, masca, meteora, ninhbinh, olympus, rastro, sacalobra, santorini, siena, teide, timanfaya, trecime, ventoux, vik, windypoint |

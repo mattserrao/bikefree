@@ -149,7 +149,7 @@ def jeppi(far, col='#d9dcdc'):      # a high four-wheel drive, front −z
     m.box(0, 1.76, .94, 1.60, .08, 2.52, col, gloss=.4); [m.rod((q * .83, 1.14, .75), (q * .76, 1.80, .75), .045, .045, 4, col) for q in (-1, 1)]; m.box(0, .60, 0, 1.98, .16, 4.75, '#2b2d2f'); m.box(0, .82, -2.37, 1.1, .20, .04, '#22282a'); m.box(0, 1.92, 1.0, 1.25, .16, 1.5, '#33383b')
     for q in (-1, 1):
         m.box(q * .72, .84, -2.36, .30, .16, .05, '#f2eedc', gloss=.8); m.box(q * .84, .86, 2.36, .16, .30, .04, '#a82a22')
-        for z in (-1.48, 1.46): m.rod((q * .72, .42, z), (q * 1.0, .42, z), .42, .42, s, '#1a1a1b'); m.lathe(q * 1.0, .42, z, [(.42, 0), (.26, .01), (.24, .03), (.001, .035)], s, '#b9bdbb', axis=(q, 0, 0))
+        for z in (-1.48, 1.46): m.rod((q * .72, .42, z), (q * 1.0, .42, z), .42, .42, s, '#1a1a1b'); m.lathe(q * .72, .42, z, [(.42, 0), (.001, .02)], s, '#141415', axis=(-q, 0, 0)); m.lathe(q * 1.0, .42, z, [(.42, 0), (.40, .012), (.26, .014), (.25, .02)], s, '#1f1f20', axis=(q, 0, 0)); m.lathe(q * 1.0, .42, z, [(.25, .015), (.21, .03), (.08, .035), (.001, .045)], s, '#8d9290', axis=(q, 0, 0)); m.box(q * .955, .84, z, .05, .16, 1.12, '#26282a')
     return m.shade(.8, .8)
 
 
@@ -253,7 +253,7 @@ def flak(far):      # a steel trawler the sea put on the sands long ago: 30 m al
     return m
 
 
-KIT = {'is_torfbaer': torfbaer, 'is_torfkirkja': torfkirkja, 'is_hlada': hlada, 'is_hengibru': hengibru, 'is_bru': bru, 'is_stolpi': stolpi, 'is_jaki': jaki, 'is_jakib': jakib, 'is_selhaus': selhaus, 'is_gummibatur': gummibatur, 'is_auto': jeppi, 'is_bobil': jeppib, 'is_bilb': jeppic, 'is_drangar': drang, 'is_drangarb': drangb, 'is_svartifoss': svartifoss, 'is_studlar': studlar, 'is_lupina': lupina, 'is_steinmann': steinmann, 'is_flak': flak}
+KIT = {'is_torfbaer': torfbaer, 'is_torfkirkja': torfkirkja, 'is_hlada': hlada, 'is_hengibru': hengibru, 'is_bru': bru, 'is_stolpi': stolpi, 'is_jaki': jaki, 'is_jakib': jakib, 'is_selhaus': selhaus, 'is_gummibatur': gummibatur, 'is_auto': jeppi, 'is_ute': jeppib, 'is_bilb': jeppic, 'is_drangar': drang, 'is_drangarb': drangb, 'is_svartifoss': svartifoss, 'is_studlar': studlar, 'is_lupina': lupina, 'is_steinmann': steinmann, 'is_flak': flak}
 
 if __name__ == '__main__':
     A = {}

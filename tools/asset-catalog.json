@@ -39201,9 +39201,9 @@
    "kit": "models/island/land.json",
    "kind": "other",
    "lods": [
-    676,
-    484,
-    388
+    1228,
+    844,
+    652
    ],
    "format": "bikefree-scenery-1",
    "users": [
@@ -39217,25 +39217,9 @@
    "kit": "models/island/land.json",
    "kind": "other",
    "lods": [
-    676,
-    484,
-    388
-   ],
-   "format": "bikefree-scenery-1",
-   "users": [
-    "jokulsarlon",
-    "js/world/toolbox/effects/veil-falls.js"
-   ],
-   "landmark": false
-  },
-  {
-   "id": "is_bobil",
-   "kit": "models/island/land.json",
-   "kind": "other",
-   "lods": [
-    676,
-    484,
-    388
+    1228,
+    844,
+    652
    ],
    "format": "bikefree-scenery-1",
    "users": [
@@ -39508,6 +39492,22 @@
     2108,
     732,
     370
+   ],
+   "format": "bikefree-scenery-1",
+   "users": [
+    "jokulsarlon",
+    "js/world/toolbox/effects/veil-falls.js"
+   ],
+   "landmark": false
+  },
+  {
+   "id": "is_ute",
+   "kit": "models/island/land.json",
+   "kind": "other",
+   "lods": [
+    1228,
+    844,
+    652
    ],
    "format": "bikefree-scenery-1",
    "users": [

@@ -36,11 +36,11 @@ def apply(S, api):
     P.append(put('is_flak', 9420, 'right', 40, rot=24, clearM=0, keep=True)); S['placeReachM'].update(is_flak=3000, is_steinmann=420)      # (a trawler the sands took)
     # every traveller lays a stone here: a field of cairns on the black gravel
     rg = random.Random(785); cairns = []
-    for _ in range(900):
-        if len(cairns) >= 118: break
-        m, s, l = rg.uniform(7380, 8060), rg.choice(('left', 'right')), 7.2 + 32 * rg.random() ** 1.7
-        if all(abs(m - q[0]) + abs(l - q[2]) * (s == q[1]) + 9 * (s != q[1]) > 4.6 for q in cairns): cairns.append((m, s, l))
-    P += [put('is_steinmann', round(m, 1), s, round(l, 1), scale=round(rg.choice((.6, .8, .9, 1.1, 1.4, 1.9)), 2), rot=rg.randrange(360), clearM=1, keep=True) for m, s, l in cairns]
+    for _ in range(2500):
+        if len(cairns) >= 210: break
+        m, s, l = rg.uniform(7380, 8060), rg.choice(('left', 'left', 'right')), 7.4 + 30 * rg.random() ** 1.5
+        if all(abs(m - q[0]) + abs(l - q[2]) * (s == q[1]) + 9 * (s != q[1]) > 3.0 for q in cairns): cairns.append((m, s, l))
+    P += [put('is_steinmann', round(m, 1), s, round(l, 1), scale=round(rg.choice((.8, 1.0, 1.1, 1.3, 1.6, 2.3)), 2), rot=rg.randrange(360), clearM=1, keep=True) for m, s, l in cairns]
     # lupins: blue from the road to the foot of the hills
     for a, b, s, rows in LUPINS:
         for l, every in rows:
@@ -49,7 +49,7 @@ def apply(S, api):
                 if rg.random() < .9 and min(m - a, b - m) > l * rg.uniform(.2, 1.6): P.append(put('is_lupina', round(m, 1), s, round(max(8.2, l + rg.uniform(-2, 2) * l / 14), 1), scale=round(rg.uniform(.9, 1.35), 2), rot=rg.randint(-14, 14), clearM=0, lean=True, unlessBuilt=2))
                 m += every
     # Fjallsárlón: a landing with boats, a hut, cars; Jökulsárlón: the wheeled boats, the café, cars on the gravel
-    P += at('il_skilti', (5480, 'right', 7), (FJA - 330, 'left', 7), (16560, 'right', 7), clear=2) + [put(('is_auto', 'is_bobil', 'is_bilb')[int(m) % 3], m, s, 7.4, facing='along', rot=0 if s == 'right' else 180, clearM=2, unlessBuilt=0) for m, s in ((FJA - 96, 'right'), (FJA - 104, 'right'), (FJA + 104, 'right'), (5560, 'right'), (5568, 'right'), (18660, 'right'), (18669, 'right'), (18678, 'right'), (18690, 'right'))]
+    P += at('il_skilti', (5480, 'right', 7), (FJA - 330, 'left', 7), (16560, 'right', 7), clear=2) + [put(('is_auto', 'is_ute', 'is_bilb')[i % 3], m, s, 14.5, facing='along', rot=0 if s == 'right' else 180, clearM=2, unlessBuilt=0) for i, (m, s) in enumerate(((FJA - 96, 'right'), (FJA - 104, 'right'), (FJA + 104, 'right'), (5560, 'right'), (5568, 'right'), (18660, 'right'), (18669, 'right'), (18678, 'right'), (18690, 'right')))]
     P += [put('il_hjolabatur', m, 'right', l, facing='along', rot=r, clearM=3, keep=True) for m, l, r in ((19010, 20, 8), (19024, 24, -4), (19040, 19, 12))]
     S['homes']['place'] += [{'asset': 'ih_sumarhus', 'atM': FJA - 180, 'side': 'right', 'offM': 20}, {'asset': 'ih_sjoppa', 'atM': 18750, 'side': 'right', 'offM': 30}, {'asset': 'ih_sumarhus', 'atM': 18800, 'side': 'right', 'offM': 34}]
     # what lives on the water
