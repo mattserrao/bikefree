@@ -6,7 +6,7 @@ import base64, json, math, os, sys
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from citylib.grid_edit import Grid
-from wuling.land import CUTS, FAN, LOOK, PADS, PASS, SHIMEN, S, TUNNEL, noise, peaks, ridged
+from wuling.land import CUTS, FAN, LOOK, PADS, PASS, TEA, SHIMEN, S, TUNNEL, noise, peaks, ridged
 from wuling.way import ROOT, WAY as W
 F = lambda q: os.path.join(ROOT, 'routes/scenes', q); GRID, FAR, PLACES, NOTE = F('wuling-terrain.grid.bin.gz'), F('wuling-far.json'), F('wuling-places.bin.gz'), 'tools/wuling/ground.py'
 
@@ -54,7 +54,9 @@ def cover(G):
     magic, H, body = read(PLACES); L = H['landcover']; o, n = L['h']['$bin']; C = np.frombuffer(body, np.uint8, n, o).copy().reshape(L['ny'], L['nx']); K = H['landcoverClasses']; j, i = np.mgrid[0:L['ny'], 0:L['nx']]; la = L['north'] - (j + .5) * L['cellM'] / L['mlat']; lo = L['west'] + (i + .5) * L['cellM'] / L['mlon']
     g = G.H; c = G.coarse; from scipy import ndimage as nd
     h = nd.map_coordinates(c, [(g['north'] - la) / (g['north'] - g['south']) * (c.shape[0] - 1), (lo - g['west']) / (g['east'] - g['west']) * (c.shape[1] - 1)], order=1, mode='nearest'); x, y = W.local(la, lo); print(K, [int((C == q).sum()) for q in range(len(K))])
-    wood = [q for q, k in enumerate(K) if k in ('conifer', 'forest', 'broadleaf', 'mixed', 'wood')]; meadow = K.index('meadow'); top = 2950 + 70 * (noise(x, y, 260, 51) - .5); k = np.isin(C, wood) & (h > top); b = C == K.index('built'); C[k | b] = meadow; out = bytearray(body); out[o:o + n] = C.tobytes(); write(PLACES, magic, H, bytes(out), NOTE); print(int(k.sum()), 'cells of wood above the treeline,', int(b.sum()), 'built')
+    wood = [q for q, k in enumerate(K) if k in ('conifer', 'forest', 'broadleaf', 'mixed', 'wood')]; meadow = K.index('meadow'); top = 2950 + 70 * (noise(x, y, 260, 51) - .5); k = np.isin(C, wood) & (h > top); b = C == K.index('built'); C[k | b] = meadow; r, m, lat, _ = W.near(la, lo); f = np.zeros(C.shape, bool)
+    for m0, m1, l0, l1 in TEA: f |= (m > m0) & (m < m1) & (lat > l0) & (lat < l1) & (r > 5)
+    C[f] = K.index('orchard'); C[~f & (C == K.index('orchard'))] = meadow; out = bytearray(body); out[o:o + n] = C.tobytes(); write(PLACES, magic, H, bytes(out), NOTE); print(int(k.sum()), 'cells of wood above the treeline,', int(b.sum()), 'built')
 
 
 def far():

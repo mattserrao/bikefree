@@ -16,4 +16,11 @@ def dress(S, put, R):
     up = lambda m: 'right' if W.up(m) > 0 else 'left'
     api = dict(put=put, up=up, dn=lambda m: 'left' if up(m) == 'right' else 'right', R=R, W=W, level=level, h=B.h, END=S['road']['zones'][-1]['toM'], FIN=S['raceDay']['finishM'])
     for p in PARTS: p.apply(S, api)
+    # what stands on the old concrete stands on its top, not on the ground under it
+    from .places import APRONS
+    on = lambda m, sd: any(a - 1 <= m <= b + 1 and s in (sd, 'both') for a, b, s in APRONS)
+    for p in S['place']:
+        if p['asset'][:3] == 'wu_' and p.get('atM') and on(p['atM'], p['side']): p['roadYM'] = .05; p['lateralM'] = min(p['lateralM'], 7.6 if 'coach' not in p['asset'] else 7.4)
+    for q in S['roadsidePeople']:
+        if q.get('yM') is None and on(q['atM'], q['side']) and q['lat'] < 9: q['roadYM'] = .06
     return points(S)
