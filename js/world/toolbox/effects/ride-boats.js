@@ -1,6 +1,6 @@
 // Ships and sails on far water that are further on their way at every bend: where each one lies is told by the ride's own metre, not by the clock, so a view higher up finds the ship further out. [kotor treatment, 24 Dec 2026]
 //
-//   scene "rideBoats": { "list": [{ "asset": a kit's model (bow at −z, y 0 the water), "path": [[metre, lat, lon], …] (at least two, metres rising), "scale": 1, "turnDeg": 0 (90 for a model whose bow is at +x), "off": [along, right] m from the path (a boat of an escort), "wakeM": how long its wake is, 0; "wakeWideM": 30, "phase": 0–1, "rollDeg": 2 }], "y": the water's height, 0, "foam": [[metre, how bright 0–1], …] as the day comes up }
+//   scene "rideBoats": { "list": [{ "asset": a kit's model (bow at −z, y 0 the water), "path": [[metre, lat, lon], …] (at least two, metres rising), "scale": 1, "turnDeg": 0 (90 for a model whose bow is at +x), "off": [along, right] m from the path (a boat of an escort), "wakeM": how long its wake is, 0; "wakeWideM": 30, "phase": 0–1, "rollDeg": 2, "lamps": [[x, y, z], …] in the model's own metres: its lights by night }], "y": the water's height, 0, "foam": [[metre, how bright 0–1], …] as the day comes up, "lit": [[metre, how much its lamps burn 0–1], …] }
 //   const B = new RideBoats(parent, cfg, { kits, toLocal, metre })      B.tick(dt, camera) · B.dispose()
 //   boatOn(path, s)      { x, z, dx, dz, go }: its place and way at metre s, go: how much of its speed it has        pure
 // One draw a kind of boat, one for all the wakes. While the rider stands still a boat only rides the water. Off unless a scene asks.
@@ -20,6 +20,9 @@ function foam() {
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 4)); g.setIndex(I); return g;
 }
 
+/** between [metre, value] pairs        pure */
+export const along = (F, v) => { let k = F[0][1]; for (let i = 1; i < F.length; i++) if (v > F[i - 1][0]) k = F[i - 1][1] + (F[i][1] - F[i - 1][1]) * Math.min(1, (v - F[i - 1][0]) / (F[i][0] - F[i - 1][0])); return k; };
+
 export class RideBoats {
   constructor(parent, cfg, { kits, toLocal, metre }) {
     this.cfg = cfg; this.metre = metre; this.y = cfg.y || 0; this.s = null; this.t = 0; this.group = new THREE.Group(); this.group.name = 'Boats on their way'; parent.add(this.group); this.mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .55, side: THREE.DoubleSide }); this.kinds = new Map(); this.wakes = [];
@@ -29,17 +32,18 @@ export class RideBoats {
     }
     for (const [name, k] of this.kinds) { k.mesh = new THREE.InstancedMesh(k.geo, this.mat, k.list.length); k.mesh.name = `Boat ${name}`; k.mesh.frustumCulled = false; k.mesh.castShadow = false; k.mesh.receiveShadow = false; k.mesh.userData.bake = false; this.group.add(k.mesh); }
     if (this.wakes.length) { this.foamMat = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, fog: false, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -60 }); this.foamGeo = foam(); this.foam = new THREE.InstancedMesh(this.foamGeo, this.foamMat, this.wakes.length); this.foam.name = 'Wakes'; this.foam.frustumCulled = false; this.foam.renderOrder = 6; this.foam.userData.bake = false; this.group.add(this.foam); }
+    this.lit = [...this.kinds.values()].flatMap((k) => k.list).filter((b) => b.q.lamps); if (this.lit.length) { this.lampMat = new THREE.PointsMaterial({ color: '#ffd49a', size: cfg.lampM || 9, sizeAttenuation: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }); for (const b of this.lit) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(b.q.lamps.flat(), 3)); b.lampsAt = new THREE.Points(g, this.lampMat); b.lampsAt.name = 'Lamps aboard'; b.lampsAt.frustumCulled = false; b.lampsAt.renderOrder = 6; b.lampsAt.userData.bake = false; b.lampsAt.matrixAutoUpdate = false; this.group.add(b.lampsAt); } }
     this.m = new THREE.Matrix4(); this.o = new THREE.Object3D(); this.o.rotation.order = 'YXZ'; this._set(0);
   }
   _set(s) {
     const o = this.o, t = this.t; for (const k of this.kinds.values()) { k.list.forEach((b, i) => {
       const q = b.q, p = boatOn(b.P, s), [al, ri] = q.off || [0, 0], w = (t / 6 + (q.phase || 0)) * 6.283, r = (q.rollDeg ?? 2) * Math.PI / 180; b.x = p.x + p.dx * al - p.dz * ri; b.z = p.z + p.dz * al + p.dx * ri; b.yaw = Math.atan2(-p.dx, -p.dz); b.go = p.go;
-      o.position.set(b.x, this.y + .12 * Math.sin(w), b.z); o.rotation.set(r * .4 * Math.cos(w * .8), b.yaw + (q.turnDeg || 0) * Math.PI / 180, r * Math.sin(w * .61)); o.scale.setScalar(q.scale || 1); o.updateMatrix(); k.mesh.setMatrixAt(i, o.matrix); }); k.mesh.instanceMatrix.needsUpdate = true; }
+      o.position.set(b.x, this.y + .12 * Math.sin(w), b.z); o.rotation.set(r * .4 * Math.cos(w * .8), b.yaw + (q.turnDeg || 0) * Math.PI / 180, r * Math.sin(w * .61)); o.scale.setScalar(q.scale || 1); o.updateMatrix(); k.mesh.setMatrixAt(i, o.matrix); if (b.lampsAt) { b.lampsAt.matrix.copy(o.matrix); b.lampsAt.matrixWorldNeedsUpdate = true; } }); k.mesh.instanceMatrix.needsUpdate = true; }
     this.wakes.forEach((b, i) => { const L = b.q.wakeM * Math.max(.02, b.go); o.position.set(b.x, this.y + 2.2, b.z); o.rotation.set(0, b.yaw, 0); o.scale.set((b.q.wakeWideM ?? 30) * (.3 + .7 * b.go), 1, L); o.updateMatrix(); this.foam.setMatrixAt(i, o.matrix); }); if (this.foam) this.foam.instanceMatrix.needsUpdate = true;
   }
   tick(dt, camera) {
     this.t += Math.min(.1, dt || 0); const c = camera?.position || camera, s = c ? this.metre?.(c) : null; if (s != null) { const d = this.s == null ? 1e9 : s - this.s; this.s = Math.abs(d) > 150 ? s : this.s + d * Math.min(1, (dt || .016) * 1.5); } this._set(this.s || 0);
-    const F = this.cfg.foam; if (F && this.foamMat) { const v = this.s || 0; let k = F[0][1]; for (let i = 1; i < F.length; i++) if (v > F[i - 1][0]) k = F[i - 1][1] + (F[i][1] - F[i - 1][1]) * Math.min(1, (v - F[i - 1][0]) / (F[i][0] - F[i - 1][0])); this.foamMat.color.setScalar(k); }
+    const v = this.s || 0; if (this.cfg.foam && this.foamMat) this.foamMat.color.setScalar(along(this.cfg.foam, v)); if (this.lampMat) { const k = along(this.cfg.lit || [[0, 0]], v); this.lampMat.opacity = k; for (const b of this.lit) b.lampsAt.visible = k > .01; }
   }
-  dispose() { for (const k of this.kinds.values()) k.mesh.dispose(); this.foam?.dispose(); this.foamGeo?.dispose(); this.foamMat?.dispose(); this.mat.dispose(); this.group.removeFromParent(); }
+  dispose() { for (const b of this.lit) b.lampsAt.geometry.dispose(); this.lampMat?.dispose(); for (const k of this.kinds.values()) k.mesh.dispose(); this.foam?.dispose(); this.foamGeo?.dispose(); this.foamMat?.dispose(); this.mat.dispose(); this.group.removeFromParent(); }
 }

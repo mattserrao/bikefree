@@ -105,7 +105,7 @@ def cat(m, x, y, z, yaw, c, pose, k=1.):
 def macke(far):      # a low wall in the first sun, and Kotor's cats on it (a good deal over life size)
     m = M(8); block(m, 0, .35, 5.6, .7, -1.5, 1.02, 61, far, .3); m.box(0, 1.02, .35, 5.8, .14, .9, COPE); k = 2.0
     for x, yaw, c, p in ((-2.2, .3, '#d8822e', 'sit'), (-1.0, .0, '#3a3634', 'loaf'), (.45, .1, '#cfc4ae', 'lie'), (1.75, -.4, '#8d8478', 'sit'), (2.45, .2, '#c77a34', 'loaf')): cat(m, x, 1.16, .3, yaw, c, p, k if far < 2 else k * 1.05)
-    m.lathe(-.3, -.0, -.5, [(.18, 0), (.24, .06), (.22, .09), (.02, .05)], 10, '#7fa3b8'); cat(m, .25, .0, -.75, 1.3, '#d8822e', 'loaf', k); return m
+    return m
 
 
 def cestar(far):      # the road-keeper's house: two rooms of grey stone, a hipped roof, an arched door, green shutters, a bench, his barrow
@@ -163,14 +163,17 @@ def kosnice(far):      # beehives in many colours on a stone shelf
 
 
 def slikar(far):      # a painter at his easel, and on the canvas the two bays as the rider sees them now
-    m = M(20); k = 1.55; E = lambda x, y, z: (x * k, y * k, z * k)
+    m = M(20); k = 1.25; E = lambda x, y, z: (x * k, y * k, z * k)
     for a, b in (((-.55, 0, -.25), (-.08, 2.15, .1)), ((.55, 0, -.25), (.08, 2.15, .1)), ((0, 0, .75), (0, 2.1, .12))): m.rod(E(*a), E(*b), .045, .035, 5, '#8a6440')
     m.box(0, .82 * k, -.17 * k, 1.5 * k, .06 * k, .12 * k, '#8a6440'); W, y0, H = .82, .88, 1.08; z = lambda y: -.17 + .16 * (y - .88) / 1.2      # (it leans back; its painted side −z, toward the road)
     Q = lambda x0, x1, ya, yb, c, d=.02: m.quad(E(x1, ya, z(ya) - d), E(x0, ya, z(ya) - d), E(x0, yb, z(yb) - d), E(x1, yb, z(yb) - d), c, both=True)
     Q(-W - .05, W + .05, y0 - .04, y0 + H + .04, '#f3efe4', 0); Q(-W, W, y0 + .62, y0 + H, '#8fc0e0'); Q(-W, W, y0 + .56, y0 + .64, '#f2dcae', .022); Q(-W, W, y0 + .20, y0 + .57, '#2f78a8', .024)
     tri = lambda a, b, c, col, d: m.quad(*[E(x, y0 + y, z(y0 + y) - d) for x, y in (a, b, c, c)], col, both=True)
     tri((-W, .56), (.1, .56), (-.42, .82), '#7d93ac', .026); tri((-.1, .56), (W, .56), (.45, .86), '#6f87a4', .027); tri((-W, .16), (-.05, .50), (-W, .60), '#4d7046', .03); tri((-.32, .24), (.40, .50), (-.02, .66), '#5f7f4a', .031); tri((.25, .16), (W, .16), (W, .74), '#b9b2a0', .032); Q(-W, W, y0, y0 + .20, '#c9b98e', .034); Q(-W, W, y0 + .13, y0 + .16, '#5d5348', .036); Q(.10, .26, y0 + .33, y0 + .36, '#ffffff', .036)
-    figure(m, .95 * k, 0, -.75 * k, math.pi * .80, '#e9e4d6', '#3d4a5c', far=min(far, 1), arm=.30); m.lathe(.95 * k, 1.74, -.75 * k, [(.30, 0), (.29, .03), (.16, .05), (.13, .17), (.01, .2)], 12, '#d9b86a'); m.box(-.95 * k, 0, -.2 * k, .5, .45, .4, '#7a5636'); [m.lathe(-.95 * k + x, .45, -.2 * k, [(.04, 0), (.04, .14)], 6, c) for x, c in ((-.14, '#c8322b'), (0, '#e0b33a'), (.14, '#2f78a8'))]; return m
+    x, z0, g = 1.42 * k, -.62 * k, 1.2; n = (9, 7, 5)[far]      # (he stands beside it, one arm out to the canvas with the brush, the palette in the other)
+    [m.lathe(x + s * .11 * g, 0, z0, [(.08 * g, 0), (.10 * g, .86 * g)], n, '#3d4a5c') for s in (-1, 1)]; m.lathe(x, .84 * g, z0, [(.17 * g, 0), (.22 * g, .40 * g), (.17 * g, .56 * g), (.06 * g, .62 * g)], n, '#4a78a8'); m.ball(x, 1.63 * g, z0, .13 * g, '#c9926c', n + 1); m.lathe(x, 1.68 * g, z0, [(.31 * g, 0), (.30 * g, .03 * g), (.16 * g, .05 * g), (.13 * g, .17 * g), (.01, .2 * g)], 12, '#d9b86a')
+    m.rod((x - .20 * g, 1.36 * g, z0), (x - .46 * g, 1.28 * g, z0 + .06), .055 * g, .05 * g, 6, '#4a78a8'); m.rod((x - .46 * g, 1.28 * g, z0 + .06), (x - .72 * g, 1.42 * g, z0 + .22), .045 * g, .04 * g, 6, '#c9926c'); m.rod((x - .72 * g, 1.42 * g, z0 + .22), (x - .93 * g, 1.50 * g, z0 + .34), .015, .012, 4, '#6b4c32')
+    m.rod((x + .20 * g, 1.36 * g, z0), (x + .30 * g, 1.02 * g, z0 - .10), .055 * g, .05 * g, 6, '#4a78a8'); m.rod((x + .30 * g, 1.02 * g, z0 - .10), (x + .10 * g, 1.02 * g, z0 - .36), .045 * g, .04 * g, 6, '#c9926c'); m.lathe(x + .05 * g, 1.03 * g, z0 - .42, [(.24 * g, 0), (.24 * g, .02), (.01, .021)], 10, '#c79a62'); [m.ball(x + dx, 1.06 * g, z0 - .42 + dz, .045, c, 5) for dx, dz, c in ((-.12, .05, '#c8322b'), (.05, .13, '#e0b33a'), (.18, 0, '#2f78a8'), (.04, -.13, '#ffffff'))]; m.box(-.95 * k, 0, -.2 * k, .5, .45, .4, '#7a5636'); [m.lathe(-.95 * k + x, .45, -.2 * k, [(.04, 0), (.04, .14)], 6, c) for x, c in ((-.14, '#c8322b'), (0, '#e0b33a'), (.14, '#2f78a8'))]; return m
 
 
 def beast(m, L, H, w, c, c2, legs, far, head, ears=.2, neck=(.5, .45)):
@@ -270,6 +273,69 @@ def stog(far):      # a haystack round its pole, raked in layers, the weathered 
     m.rod((0, 4.5, 0), (0, 5.9, 0), .07, .05, 5, '#6b4c32'); [m.rod((s * .5, 4.45, 0), (s * 1.35, 2.7, -.75), .05, .04, 4, '#6b4c32') for s in (-1, 1)]; return m
 
 
+def tvrdjava(far):      # the old fort over the road: two storeys of dressed stone with a drum at each end, gun ports, an arched gate, half its parapet gone
+    m = M(40); H = 9.5; block(m, 0, 5, 26, 10, -4, H, 111, far, .5); m.box(0, H, 5, 26.6, .4, 10.6, COPE); m.box(0, 4.7, -.12, 26, .32, .3, COPE)
+    for s, h in ((-1, H + 2.2), (1, H + .4)):
+        n = (26, 16, 10)[far]; r = 5.2; X = s * 13; m.lathe(X, -4, 3.2, [(r + .35, 0), (r, h + 4)], n, '#a7a294'); R = Rng(7 + s); rows = (22, 11, 0)[far]
+        for j in range(rows):
+            for i in range(n): a, b = 2 * math.pi * (i + .5 * (j % 2)) / n, 2 * math.pi * (i + .97 + .5 * (j % 2)) / n; y0, y1 = h * j / rows, h * (j + .96) / rows; m.quad(*[(X + math.sin(t) * (r + .30 - .28 * y / h), y, 3.2 - math.cos(t) * (r + .30 - .28 * y / h)) for t, y in ((a, y0), (b, y0), (b, y1), (a, y1))], rgb(STONE[R.integers(5)]) * R.uniform(.94, 1.05), both=True)
+        m.lathe(X, h, 3.2, [(r + .35, 0), (r + .35, .45), (r - .6, .46), (.05, .47)], n, COPE)
+        for t in (-.9, -.3, .3, .9): x, z = X + math.sin(t) * (r + .16), 3.2 - math.cos(t) * (r + .16); [m.box(x, y, z, 1.1, .75, .30, '#23221f', yaw=-t) for y in (2.4, 6.6)]
+        if s < 0: [m.box(X + math.sin(t) * (r - .1), h + .45, 3.2 - math.cos(t) * (r - .1), 1.5, 1.1, .8, STONE[i % 5], yaw=-t) for i, t in enumerate(np.linspace(-2.2, 1.6, 7))]; m.rod((X, h, 3.2), (X, h + 7.5, 3.2), .09, .06, 6, '#d8d4ca'); m.quad((X, h + 7.3, 3.2), (X + 3.4, h + 7.0, 2.9), (X + 3.4, h + 5.0, 2.9), (X, h + 5.2, 3.2), '#b8252a', both=True)
+    [m.box(x, H + .4, .5, 1.6, y, .9, STONE[i % 5]) for i, (x, y) in enumerate(((-6.5, 1.2), (-4.1, 1.2), (-1.7, .9), (.7, 1.2), (3.1, .5)))]; n = 14
+    m.box(0, -.5, -.10, 4.0, 3.6, .3, '#1f1e1b'); [m.quad((2.0 * math.cos(math.pi * i / n), 3.1 + 1.5 * math.sin(math.pi * i / n), -.26), (2.0 * math.cos(math.pi * (i + 1) / n), 3.1 + 1.5 * math.sin(math.pi * (i + 1) / n), -.26), (0, 3.1, -.26), (0, 3.1, -.26), '#1f1e1b', both=True) for i in range(n)]
+    for i in range(n): a, b = math.pi * i / n, math.pi * (i + 1) / n; m.quad(*[((2.0 + r) * math.cos(t), 3.1 + (1.5 + r) * math.sin(t), -.32) for t, r in ((a, 0), (b, 0), (b, .5), (a, .5))], rgb(COPE) * (.9 if i % 2 else 1), both=True)
+    [m.box(s * 2.25, -.5, -.2, .5, 3.6, .3, COPE) for s in (-1, 1)]; [m.box(x, 6.2, -.08, 1.2, 1.7, .25, '#23221f') for x in (-6.2, -3.1, 0, 3.1, 6.2)]; [m.box(x, 1.7, -.08, 1.5, .7, .25, '#23221f') for x in (-6.4, 6.4)]
+    if far < 2: R = Rng(12); [m.box(R.uniform(4, 11), -.2, R.uniform(-3.4, -.8), R.uniform(.5, 1.1), R.uniform(.35, .8), R.uniform(.5, .9), STONE[R.integers(5)], yaw=R.uniform(0, 3)) for _ in range(9)]
+    return m
+
+
+def dizalica(far):      # the quarry the parapets came from: a timber derrick over cut blocks, a saw frame, a cart on two rails
+    m = M(42); R = Rng(5); c = '#7a5636'; m.rod((0, -.5, 6), (0, 15, 6), .34, .22, 8, c); m.rod((0, 1.2, 6), (-9.5, 12.2, 2.4), .24, .14, 7, c); [m.rod((0, 14.8, 6), q, .035, .035, 4, '#3a3c3c') for q in ((-9.5, 12.2, 2.4), (9, 0, 9), (4, 0, -1), (-8, 1, 11))]; m.rod((-9.5, 12.2, 2.4), (-9.3, 4.4, 2.4), .03, .03, 4, '#3a3c3c'); m.box(-9.3, 2.9, 2.4, 2.4, 1.5, 1.5, STONE[2], yaw=.3); m.lathe(-1.1, .9, 5.6, [(.55, 0), (.55, 1.6)], 10, '#4a3626', axis=(1, 0, 0)); m.box(-.3, 0, 5.6, 2.6, .9, 1.1, c)
+    for x, y, z, w, h, d in ((4.0, 0, 3.0, 3.2, 1.7, 2.0), (7.4, 0, 3.4, 2.8, 1.5, 1.9), (5.4, 1.7, 3.2, 2.8, 1.4, 1.8), (-5.4, 0, 6.5, 3.4, 1.8, 2.2), (8.6, 0, 6.8, 3.4, 2.1, 2.4), (-9.6, 0, 7.4, 3.0, 1.5, 2.0), (2.8, 0, 8.4, 3.0, 1.6, 2.0), (9.6, 0, .6, 1.8, 1.1, 1.3)): m.box(x, y - .3, z, w, h + .3, d, rgb(STONE[R.integers(5)]) * R.uniform(.98, 1.08), yaw=R.uniform(-.14, .14))
+    [m.box(-3.5, .02, z, 13, .10, .10, '#5d5a55') for z in (-.4, .5)]; far < 2 and [m.box(x, -.02, .05, .22, .08, 1.7, c) for x in np.linspace(-9.5, 2.5, 13)]; m.box(-4.6, .55, .05, 2.6, .22, 1.3, c); [m.lathe(-4.6 + a, .32, .05 + b, [(.30, 0), (.30, .1)], 9, '#2c2722', axis=(0, 0, 1)) for a in (-.9, .9) for b in (-.55, .45)]; m.box(-4.6, .77, .05, 1.9, 1.0, 1.0, STONE[2])
+    return m
+
+
+def krecana(far):      # a lime kiln: a squat round tower of rough stone with a black mouth, wood stacked beside it
+    m = M(44); R = Rng(3); n = (24, 16, 9)[far]; k = (13, 7, 3)[far]; H = 6.4; r = lambda y: 4.2 - 1.05 * (max(0, y) / H) ** 1.2
+    for j in range(k):
+        y0, y1 = H * j / k - (2 if j == 0 else 0), H * (j + 1) / k
+        for i in range(n): a, b = 2 * math.pi * (i + .5 * (j % 2)) / n, 2 * math.pi * (i + 1 + .5 * (j % 2)) / n; e = R.uniform(-.07, .07); m.quad(*[(math.sin(t) * (r(y) + e), y, 4 - math.cos(t) * (r(y) + e)) for t, y in ((a, y0), (b, y0), (b, y1), (a, y1))], rgb(STONE[R.integers(5)]) * R.uniform(.78, 1.0) * (1 - .25 * (j / k > .8)), both=True)
+    m.lathe(0, H, 4, [(r(H) + .1, 0), (r(H) + .1, .35), (r(H) - .7, .36), (r(H) - .8, -1.2), (.05, -1.2)], n, '#8a8578'); m.box(0, -.3, .15, 1.7, 1.9, .5, '#1a1815'); [m.box(s * 1.15, -.5, .02, .6, 2.6, .8, COPE) for s in (-1, 1)]; m.box(0, 2.0, .02, 2.9, .55, .8, COPE); m.box(0, -.1, -.12, 1.3, .5, .1, '#e8752a', glow=.8)
+    for j in range((5, 3, 2)[far]):
+        for i in range((9, 7, 4)[far]): m.lathe(6 + i * .36, .18 + j * .33, .6, [(.17, 0), (.17, 1.5)], 6, tuple(rgb('#8a6440') * R.uniform(.8, 1.1)), axis=(0, 0, 1))
+    m.box(-5.6, -.2, 1.2, 2.6, .8, 1.9, '#eceae2'); m.ball(-5.6, .55, 1.2, 1.0, '#f4f2ea', 9, sy=.5); return m
+
+
+def autobus(far):      # the old mountain bus, cream over blue, waiting at its stop: a round nose, roof rack with baskets
+    m = M(46); L, w = 4.3, 1.18; B, C = '#2f5f96', '#efe6cc'; m.box(0, .55, 0, 2 * w, .95, 2 * L, B); m.box(0, 1.5, .1, 2 * w - .04, 1.25, 2 * L - .3, C); m.box(0, 1.46, 0, 2 * w + .06, .09, 2 * L + .06, '#d8d4ca'); n = 6
+    for i in range(n): a, b = math.pi * i / n, math.pi * (i + 1) / n; m.quad((w * math.cos(a), 2.75 + .38 * math.sin(a), -L + .1), (w * math.cos(b), 2.75 + .38 * math.sin(b), -L + .1), (w * math.cos(b), 2.75 + .38 * math.sin(b), L), (w * math.cos(a), 2.75 + .38 * math.sin(a), L), C, both=True); [m.quad((w * math.cos(a), 2.75 + .38 * math.sin(a), z), (w * math.cos(b), 2.75 + .38 * math.sin(b), z), (0, 2.75, z), (0, 2.75, z), C, both=True) for z in (-L + .1, L)]
+    m.lathe(0, 1.0, -L + .1, [(1.0, 0), (.92, .55), (.6, .85), (.05, .95)], 12, B, axis=(0, 0, -1)); [m.ball(s * .85, 1.05, -L - .35, .19, '#fff0c8', 9, glow=.4) for s in (-1, 1)]; m.box(0, .5, -L - .75, 2.1, .16, .14, '#d8d4ca')
+    [m.box(s * .56, 1.72, -L + .22, 1.0, .82, .06, '#26323a', gloss=.8) for s in (-1, 1)]
+    for s in (-1, 1):
+        [m.box(s * w, 1.72, -2.7 + i * 1.18, .06, .78, .96, '#26323a', gloss=.8) for i in range(6)]
+        for z in (-2.6, 2.5): m.lathe(s * (w - .28), .48, z, [(.48, 0), (.48, .3), (.2, .32), (.05, .32)], 14, '#1f1f20', axis=(s, 0, 0)); m.lathe(s * (w + .03), .48, z, [(.2, 0), (.05, .03)], 10, '#d8d4ca', axis=(s, 0, 0))
+    [m.rod((s * .8, 3.2, -2.6), (s * .8, 3.2, 3.6), .03, .03, 4, '#5d5a55') for s in (-1, 1)]; [m.box(x, 3.05, z, a, h, b, c) for x, z, a, h, b, c in ((-.3, -1.6, .9, .5, .7, '#a8824e'), (.4, -.4, .7, .4, 1.0, '#7a3a2a'), (-.2, 1.0, 1.0, .55, .8, '#4a5a3a'), (.3, 2.4, .8, .45, .7, '#a8824e'))]
+    m.rod((2.6, 0, -3.6), (2.6, 2.6, -3.6), .05, .05, 6, '#5d5a55'); m.box(2.6, 2.2, -3.6, .7, .7, .06, '#2f5f96'); m.box(2.6, 2.32, -3.64, .46, .3, .03, '#efe6cc'); return m
+
+
+def sirana(far):      # a cheese cave: a stone front let into the rock, an old door, wheels of cheese on shelves outside, milk churns
+    m = M(48); block(m, 0, 1.2, 8.0, 2.4, -2, 3.9, 121, far, .42); m.box(0, 3.9, 1.1, 8.4, .22, 2.8, COPE); door(m, -1.6, 0, 0, 1.6, 2.5, '#6b4c32'); m.box(-1.6, 2.72, -.1, 2.6, .35, .3, COPE)
+    m.box(1.9, 2.55, -.75, 3.6, .08, 1.7, '#8a5f3c'); [m.box(1.9 + s * 1.65, 0, -.8, .12, 2.55, .12, WOOD) for s in (-1, 1)]
+    for j, y in enumerate((.5, 1.2, 1.9)): m.box(1.9, y, -.4, 3.2, .06, .62, '#8a6440'); [m.lathe(1.9 - 1.25 + i * .62, y + .06, -.42, [(.26, 0), (.27, .1), (.26, .2), (.01, .21)], (12, 8, 6)[far], ('#e6c878', '#d9b45c', '#efdca0')[(i + j) % 3]) for i in range(5)]
+    for x in (-3.4, -2.9): m.lathe(x, 0, -.6, [(.20, 0), (.22, .5), (.13, .62), (.16, .74), (.01, .75)], 10, '#b4b8ba', gloss=.6)
+    return m
+
+
+def cilimi(far):      # carpets hung out to air on two lines, a table with folded ones
+    m = M(50); P = [(-6, 0), (-2, .1), (2, -.1), (6, 0)]; [m.rod((x, -1, z), (x, 2.7, z), .07, .06, 6, WOOD) for x, z in P]; COL = (('#a8322b', '#e6c878'), ('#2f5f96', '#efe6cc'), ('#c77a34', '#6a2a24'), ('#7a2f4a', '#e0b33a'), ('#38657a', '#d9c9a0'), ('#b8452f', '#26323a'))
+    for i, (a, b) in enumerate(COL):
+        x = -5.0 + i * 2.0 + (.25 if i % 2 else 0); w, h = 1.55, 2.05; m.quad((x + w / 2, .45, -.12), (x - w / 2, .45, -.12), (x - w / 2, .45 + h, 0), (x + w / 2, .45 + h, 0), a, both=True)
+        for t in (.12, .30, .5, .70, .88): m.quad((x + w * .46, .45 + h * (t - .035), -.16 + .12 * t), (x - w * .46, .45 + h * (t - .035), -.16 + .12 * t), (x - w * .46, .45 + h * (t + .035), -.16 + .12 * t), (x + w * .46, .45 + h * (t + .035), -.16 + .12 * t), b, both=True)
+    [m.rod((P[i][0], 2.52, P[i][1]), (P[i + 1][0], 2.52, P[i + 1][1]), .02, .02, 4, '#d8d4ca') for i in range(3)]; return m
+
+
 def zastave(far):      # a string of small flags between two poles, over a crowded bend
     return AM.KIT['am_bandiere'](far)
 
@@ -296,7 +362,7 @@ def pec(far):      # a pile of firewood under a tin roof, a chopping block
 
 
 KIT = {'ko_zid': zid, 'ko_kula_tower': kula, 'ko_vrata': vrata, 'ko_macke': macke, 'ko_cestar': cestar, 'ko_kocija': kocija, 'ko_izvor': izvor, 'ko_koliba': koliba, 'ko_kosnice': kosnice, 'ko_slikar': slikar, 'ko_jarac': jarac, 'ko_magarac': magarac, 'ko_kafe': kafe, 'ko_otok': otok, 'ko_fenjer_boat': fenjer, 'ko_jedro_boat': jedro, 'ko_trpeza': trpezari, 'ko_drva': pec,
-       'ko_masline': terasa, 'ko_maslineb': lambda l: terasa(l, 4), 'ko_pergola': AM.KIT['am_pergola'], 'ko_ograda': ograda, 'ko_stog': stog}
+       'ko_masline': terasa, 'ko_maslineb': lambda l: terasa(l, 4), 'ko_pergola': AM.KIT['am_pergola'], 'ko_ograda': ograda, 'ko_tvrdjava_gate': tvrdjava, 'ko_dizalica': dizalica, 'ko_krecana': krecana, 'ko_autobus': autobus, 'ko_sirana': sirana, 'ko_cilimi': cilimi, 'ko_stog': stog}
 if __name__ == '__main__':
     import gzip; A = {}; names = sys.argv[1:] or list(KIT)
     for k, f in KIT.items():
