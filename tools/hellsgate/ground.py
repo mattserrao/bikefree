@@ -47,17 +47,51 @@ def pad(L, m, right, inner, outer, rise=.02):
     cx, cz = way.plan(m, right); d = np.hypot(L.x - cx, L.z - cz); rx, rz = way.plan(m, 0); t = np.clip(((L.x - rx) * (cx - rx) + (L.z - rz) * (cz - rz)) / (right * right), 0, 1); g = np.hypot(L.x - rx - t * (cx - rx), L.z - rz - t * (cz - rz)); lie = L.e - .3 + rise * L.r; k = S(outer, inner, np.minimum(d, g + 6)) * S(8, 15, L.r); L.A = L.A + (lie - L.A) * k
 
 
+def apron(L, line):
+    """no knoll stands between the road and a wall that is seen from it"""
+    x, z, h, rx, rz = walk(line); q, i = cKDTree(np.c_[x, z]).query(np.c_[L.x.ravel(), L.z.ravel()]); q, i = q.reshape(L.x.shape), i.reshape(L.x.shape); d = np.where((L.x - x[i]) * rx[i] + (L.z - z[i]) * rz[i] >= 0, q, -q); k = S(-95, -60, d) * S(16, 11, d) * S(9, 17, L.r) * S(5, 14, h[i]) * S(170, 130, L.r); L.A = L.A + (np.minimum(L.A, L.e - .3 + .015 * L.r) - L.A) * k
+
+
 def gorge(L):
     P = np.array(plan.AXIS, float); d = np.r_[0, np.cumsum(np.hypot(*np.diff(P, axis=0).T))]; u = np.arange(0, d[-1], 3.); x, z = np.interp(u, d, P[:, 0]), np.interp(u, d, P[:, 1]); q, i = cKDTree(np.c_[x, z]).query(np.c_[L.x.ravel(), L.z.ravel()]); q, i = q.reshape(L.x.shape), i.reshape(L.x.shape); y0 = way.ele(8180) - 3.2
     floor = y0 - 34 * (u[i] / u[-1]) ** 1.15 + .010 * q ** 2 * (q < 14); k = S(30, 17, q) * S(9, 17, L.r); L.A = L.A + (floor - L.A) * k
 
 
+LONGONOT = (-.9145, 36.4565); LAKE = 1881.0; RIM = (14560, 2214.)
+
+
+def longonot(h, la, lo):
+    """Mount Longonot, ten kilometres off, twice as high over the plain as in life (the owner: larger than life): a broad cone, cut by gullies, its top a torn crater rim        pure, for the near land and the far"""
+    n, e = (np.asarray(la) - LONGONOT[0]) * way.K, (np.asarray(lo) - LONGONOT[1]) * way.KX; r = np.hypot(n, e); a = np.arctan2(n, e); foot = 2030.; R = 1350.
+    rim = 3430 + 130 * np.sin(a + 2.6) + 75 * np.sin(3 * a + .4) + 48 * np.sin(5 * a + 2) + 30 * np.sin(11 * a); out = np.maximum(0, r - R); gully = 62 * np.sin(a * 17 + r / 900) + 38 * np.sin(a * 31 - r / 1500); cone = foot + (rim - foot) * np.exp(-(out / 1900) ** 1.12) + gully * S(0, 700, out) * S(5200, 2200, out)
+    inside = rim - 420 * S(R, R - 620, r); up = np.where(r < R, inside, cone); return h + np.maximum(0, up - h) * S(8600, 6200, r)
+
+
+def rim_view(L):
+    """From the rim the land falls away to Lake Naivasha: the low shoulders that hid it come down to a line from the rim to the shore; and the lake's bay reaches some kilometres nearer."""
+    X, Z = way.plan(RIM[0]); d = np.hypot(L.x - X, L.z - Z); b = (np.degrees(np.arctan2(L.x - X, -(L.z - Z))) + 180) % 360 - 180; cap = RIM[1] - 6 - .050 * d; k = S(-78, -60, b) * S(52, 34, b) * S(16, 60, L.r) * S(7600, 6400, d) * S(60, 200, d); over = np.maximum(0, L.A - cap); print('rim: cut at most', (over * k).max().round(1)); L.A = L.A - over * k
+    n = (way.LA - L.z / way.K + .8395) * way.K; shore = 420 * np.sin(L.x / 900 + 1) + 240 * np.sin(L.x / 370) + 110 * np.sin(L.x / 140 + 2); inn = n - shore; w = S(-900, 250, inn); bed = np.where(inn > 0, LAKE - 1.2 - np.minimum(6, inn / 90), LAKE + .004 * -inn); L.A = L.A + (np.minimum(L.A, bed + 60 * (1 - w)) - L.A) * S(-1000, -300, inn) * S(500, 900, L.r)
+    return (L.A < LAKE - .2) & (n > -700)
+
+
+def lakes(G, wet):
+    """the lake's picture for the water: cells of 40 m, run lengths"""
+    H = G.H; ny, nx = wet.shape; q = 4; a = wet[::q, ::q].astype(int); v = a.ravel(); cut = np.flatnonzero(np.diff(v)) + 1; s = np.r_[0, cut]; e = np.r_[cut, len(v)]; rle = [int(x) for i, j in zip(s, e) for x in (v[i], j - i)]; cell = (H['north'] - H['south']) * way.K / (a.shape[0] - 1)
+    H['lakes'] = {'cellM': round(cell, 3), 'nx': a.shape[1], 'ny': a.shape[0], 'rle': rle, 'list': [{'id': 1, 'level': LAKE, 'areaHa': round(float(a.sum()) * cell * cell / 1e4, 1), 'lat': -.80, 'lon': 36.35}]}; print('lake', H['lakes']['list'][0]['areaHa'], 'ha')
+
+
+def far():
+    import base64, json, subprocess
+    f = 'routes/scenes/hellsgate-far.json'; d = json.loads(subprocess.check_output(['git', '-C', way.ROOT, 'show', f'origin/main:{f}'])) if 'raised' in json.load(open(os.path.join(way.ROOT, f))) else json.load(open(os.path.join(way.ROOT, f))); n = d['n']; h = np.frombuffer(base64.b64decode(d['h']), '<i2').reshape(n, n).astype(float) + d['base']; q = (np.arange(n) - (n - 1) / 2) * d['cellM']; x, z = np.meshgrid(q, q); la, lo = d['center'][0] - z / way.K, d['center'][1] + x / way.KX
+    h = longonot(h, la, lo); d['h'] = base64.b64encode(np.clip(np.round(h - d['base']), 0, 32767).astype('<i2').tobytes()).decode(); d['raised'] = 'Mount Longonot (tools/hellsgate/ground.py)'; json.dump(d, open(os.path.join(way.ROOT, f), 'w'), separators=(',', ':')); print('Longonot', h[118:130, 136:150].max())
+
+
 def shape(G):
-    L = Land(G); A0 = L.A.copy(); F, C = plan.FISCHER, plan.CENTRAL
-    pad(L, F['m'], F['right'], 34, 95); pad(L, C['m'], C['right'], 44, 130)
+    L = Land(G); A0 = L.A.copy(); F, C = plan.FISCHER, plan.CENTRAL; L.A = longonot(L.A, way.LA - L.z / way.K, way.LO + L.x / way.KX); wet = rim_view(L); lakes(G, wet)
+    pad(L, F['m'], F['right'], 34, 95); pad(L, C['m'], C['right'], 44, 130); pad(L, 10175, -25, 26, 78, .012); pad(L, 19060, 27, 32, 95, -.030); pad(L, 3012, 12, 16, 48, .01)
     for name, a, b, s, f, h in plan.ROADSIDE: wall(L, plan.roadside(a, b, s, f, h))
     gorge(L)
-    for name, line in plan.GORGE: wall(L, line, front=False, back=160.)
+    for name, line in plan.GORGE: apron(L, line); wall(L, line, front=False, back=280.)
     gorge(L)
     D = L.A - A0; D = np.where(L.r < 9, 0, D); return A0, D
 
@@ -65,4 +99,4 @@ def shape(G):
 if __name__ == '__main__':
     G = Grid(PATH); assert NOTE not in G.H.get('provenance', {}).get('edits', []), 'already shaped: check the grid out first'
     A, D = shape(G); H = G.H; ny, nx = A.shape
-    G.each(lambda h, la, lo: h + map_coordinates(D, [(H['north'] - np.broadcast_to(la, h.shape)) / (H['north'] - H['south']) * (ny - 1), (np.broadcast_to(lo, h.shape) - H['west']) / (H['east'] - H['west']) * (nx - 1)], order=1, mode='nearest')); G.save(NOTE); print('raised', D.max().round(1), 'cut', D.min().round(1), 'cells changed', int((np.abs(D) > 1).sum()))
+    G.each(lambda h, la, lo: h + map_coordinates(D, [(H['north'] - np.broadcast_to(la, h.shape)) / (H['north'] - H['south']) * (ny - 1), (np.broadcast_to(lo, h.shape) - H['west']) / (H['east'] - H['west']) * (nx - 1)], order=1, mode='nearest')); G.save(NOTE); far(); print('raised', D.max().round(1), 'cut', D.min().round(1), 'cells changed', int((np.abs(D) > 1).sum()))

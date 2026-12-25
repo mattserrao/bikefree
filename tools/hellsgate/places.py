@@ -1,0 +1,48 @@
+"""What stands beside the road (kit.py), the race's dress and the finish: the scene's "roadKit", "paving", "raceDay", "finishView"."""
+import numpy as np
+from . import plan, way
+
+GATE = 330      # Elsa Gate: ridden through 100 m after the start line and again 100 m before the finish
+
+
+def rock_free(m, side, lat):
+    """does a thing stand clear of the red walls and towers?"""
+    x, z = way.plan(m, lat if side == 'right' else -lat); ok = True
+    for _, line in plan.walls(): P = np.array(line); ok &= np.hypot(P[:, 0] - x, P[:, 1] - z).min() > 13
+    for t in (plan.FISCHER, plan.CENTRAL): X, Z = way.plan(t['m'], t['right']); ok &= np.hypot(X - x, Z - z) > t['wide'] * .5 + 9
+    return ok
+
+
+def apply(S, api):
+    END, I = api['END'], []
+    def put(asset, m, side, lat, face='road', rot=0, scale=1., **o): I.append({'asset': asset, 'atM': m, 'side': side, 'lat': lat, 'face': face, **({'rot': rot} if rot else {}), **({'scale': scale} if scale != 1 else {}), **o})
+    sign = lambda asset, m, side, lat=6.6, turn=0: put(asset, m, side, lat, 'along', 180 + turn)      # (its face to the rider who comes)
+    put('gate', GATE, 'right', 0, 'along', foot=False)
+    for q in ('left', 'right'):
+        for k in range(4): put('drywall', GATE, q, 13.6 + 4 * k, 'along')
+    put('post', 388, 'right', 15.5); put('banda', 640, 'right', 17); put('banda', 604, 'right', 25, rot=30); put('banda', 7962, 'left', 24); put('banda', 7990, 'left', 34, rot=20)
+    sign('sign_a', 452, 'right'); sign('board_animals', 1118, 'right'); sign('sign_b', 7345, 'right'); sign('board_steam', 11880, 'right'); sign('board_rim', 14236, 'right'); sign('sign_c', 18150, 'right'); sign('board_animals', 21080, 'right')
+    put('hyrax', 1236, 'right', 9.5, rot=12); put('hyrax', 6975, 'left', 9.5); put('hyrax', 17480, 'right', 10)
+    put('leopardtree', 3010, 'right', 12.6, scale=1.18); put('ranger', 8052, 'right', 6.2, rot=-50); put('scope', 14318, 'right', 7.6, rot=180); put('skull', 9330, 'left', 6.6); put('skull', 15420, 'right', 7)
+    put('deadtree0', 5010, 'left', 13); put('deadtree1', 9640, 'right', 14); put('deadtree2', 10420, 'left', 15); put('deadtree0', 16180, 'right', 14, rot=140); put('deadtree1', 18560, 'left', 13, rot=70); put('deadtree2', 20480, 'left', 14, rot=60)
+    put('mudhole', 10175, 'left', 25, foot=False); put('waterhole', 19060, 'right', 27, foot=False)
+    for m, s, l, k in ((900, 'left', 11, 2), (2230, 'right', 12, 0), (2560, 'left', 16, 1), (3390, 'left', 12, 2), (4060, 'right', 13, 0), (4760, 'right', 11, 1), (6240, 'left', 14, 2), (8760, 'left', 12, 0), (10480, 'right', 12, 2), (11380, 'left', 13, 1), (15080, 'left', 12, 0), (15900, 'left', 13, 2), (17620, 'left', 12, 1), (18830, 'right', 12, 0), (20240, 'right', 13, 2), (20960, 'left', 12, 1)): put(f'mound{k}', m, s, l, rot=(m * 37) % 360, scale=round(.9 + (m % 7) * .05, 2))
+    # people: walkers at Fischer's Tower and Central Tower, a few at the rim
+    for m, s, l, k, r in ((668, 'right', 19, 0, 190), (671, 'right', 20.4, 1, 160), (712, 'right', 14, 2, 200), (7655, 'left', 20, 3, 175), (7658, 'left', 21.5, 0, 200), (7966, 'left', 19, 1, 0), (14304, 'right', 9.4, 2, 190), (14308, 'right', 8.2, 3, 170), (14330, 'right', 10.5, 1, 200)): put(f'walker{k}', m, s, l, rot=r)
+    # loose red stones, in twos and threes, never two alike side by side
+    R = np.random.default_rng(1147); m = 820.
+    while m < END - 420:
+        s = ('left', 'right')[int(R.integers(0, 2))]; l = R.uniform(8.5, 17); big = int(R.choice([0, 1, 2, 2])) if R.random() < .72 else 1
+        if big == 2: l += 3
+        if rock_free(m, s, l) and not any(abs(q['atM'] - m) < 16 and q['side'] == s and q['asset'] not in ('gate',) for q in I): put(f'stone{big}', round(m, 1), s, round(l, 1), rot=int(R.integers(0, 360)), scale=round(R.uniform(.8, 1.25), 2)); [put(f'stone{int(R.choice([1, 3, 3]))}', round(m + R.uniform(-3.4, 3.4), 1), s, round(l + R.uniform(1.2, 3.4) * R.choice([-.6, 1]), 1), rot=int(R.integers(0, 360)), scale=round(R.uniform(.7, 1.2), 2)) for _ in range(int(R.integers(1, 4)))]
+        m += R.uniform(70, 150)
+    S['roadKit'] = {'kit': 'models/hellsgate/street.json', 'items': I, 'lie': {'drywall': 4}, 'bare': [[10175, -25, 11], [19060, 27, 15]]}
+    # (a few of the first kit's termite mounds, far out: a scene with nothing in "place" loads no herds, no vultures)
+    S['place'] += api['at']('af_kichuguu', *[(m, sd, l) for m, sd, l in ((1040, 'left', 34), (2700, 'right', 38), (8480, 'left', 36), (15640, 'left', 40), (18700, 'right', 36), (20800, 'right', 38))], clear=3)
+    # the race: crowds and barriers only at the gate, no grey slabs on the savanna
+    S['paving'] = []; D = S['raceDay']; D['barriers'] = [{'fromM': 0, 'toM': 128}, {'fromM': END - 226, 'toM': END}]
+    for c in D['crowd']:
+        if c['fromM'] > 20000: c.update(fromM=END - 222, toM=END, rows=2, perM=1.0)
+        else: c.update(toM=122, perM=.55)
+    D['crowd'].append({'fromM': 14150, 'toM': 14192, 'perM': .5, 'rows': 1, 'flags': .15, 'cheer': .9, 'name': 'The rim', 'barrier': False})
+    S['finishView'] = {'coastM': 24, 'brakeMps2': 3.4, 'side': 'left', 'pushM': 6, 'liftM': 7, 'pitchDeg': 3, 'arcM': 9, 'arcUpM': 5, 'bearingDeg': 246}
