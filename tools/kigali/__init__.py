@@ -29,7 +29,7 @@ def way(_c=[]):
     return _c[0]
 
 
-PARTS = ('road', 'city', 'dome', 'streets', 'valley', 'kimihurura', 'hills', 'light')
+PARTS = ('road', 'city', 'dome', 'streets', 'valley', 'kimihurura', 'mend', 'hills', 'light')
 def dress(S):
     import importlib, random
     M = lap(); api = dict(END=round(M.end, 1), ROOT=ROOT, M=M, R=random.Random(1907))

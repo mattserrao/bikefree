@@ -189,7 +189,7 @@ def hedgebox(m, x0, x1, z, far, h=.8, w=.7, col='#4a8040'):
         if f == 0: m.add([(x - s, y + .02, zz - s), (x + s, y + .05, zz - s), (x + s, y + .02, zz + s), (x - s, y + .05, zz + s)], [d] * 4, c, [0, 2, 1, 0, 3, 2, 0, 1, 2, 0, 2, 3])
         else: o = .03 * d[2]; m.add([(x - s, y - s, zz + o), (x + s, y - s, zz + o), (x + s, y + s, zz + o * 2), (x - s, y + s, zz + o * 2)], [d] * 4, c, [0, 1, 2, 0, 2, 3, 0, 2, 1, 0, 3, 2])
 @thing('kg_hedge', 260, 0)
-def hedge(far): m = M(36); hedgebox(m, -2.02, 2.02, 0, far); return m
+def hedge(far): m = M(36); hedgebox(m, -2.25, 2.25, 0, far); return m
 @thing('kg_bed', 230, .5)
 def bed(far):
     m = M(37); m.box(0, 0, 0, 5.2, .2, 1.9, '#d8cfc0'); m.box(0, .2, 0, 4.8, .05, 1.5, '#7a4430'); R = m.R; C = (['#e8506a', '#f27a8a'], ['#f2c230', '#ffdf6a'], ['#f6f2ea', '#efe0ee'])
@@ -208,15 +208,15 @@ def strip(far):      # six metres of the strip between KN 5's two ways: a pale k
 def gardenwall(k):
     def f(far):
         m = M(40 + k); R = m.R
-        if k == 0: m.box(0, -1.2, 0, 4.02, 3.1, .3, BRICK); m.box(0, 1.9, 0, 4.02, .1, .42, '#e2d9c6'); m.box(-1.95, -1.2, 0, .42, 3.4, .42, tint(BRICK, .85)); [(leaves(m, x, 1.62, -.05, r, '#4a803a', far, 7, .62, 1.35, dark=.8), blooms(m, x, 1.86, -.28, r * 1.25, ['#d83a8a', '#e85aa0', '#c82a78', '#f08ab8'], 52, far), blooms(m, x + .2, 1.25, -.34, .5, ['#d83a8a', '#e85aa0'], 14, far)) for x, r in ((-1.25, .62), (.1, .5), (1.3, .66))]
-        elif k == 1: m.box(0, -1.2, 0, 4.02, 2.6, .26, '#f1ece0'); m.box(0, 1.4, 0, 4.02, .1, .36, '#c9a88a'); m.box(0, -1.2, 0, 4.03, 1.6, .28, '#a8705c'); n0 = len(m.V); hedgebox(m, -2, 2, .5, far, .9, .7); [m.V.__setitem__(i, m.V[i] + np.array([0, 1.2, 0])) for i in range(n0, len(m.V))]
+        if k == 0: m.box(0, -1.2, 0, 4.46, 3.1, .3, BRICK); m.box(0, 1.9, 0, 4.46, .1, .42, '#e2d9c6'); m.box(-1.95, -1.2, 0, .42, 3.4, .42, tint(BRICK, .85)); [(leaves(m, x, 1.62, -.05, r, '#4a803a', far, 7, .62, 1.35, dark=.8), blooms(m, x, 1.86, -.28, r * 1.25, ['#d83a8a', '#e85aa0', '#c82a78', '#f08ab8'], 52, far), blooms(m, x + .2, 1.25, -.34, .5, ['#d83a8a', '#e85aa0'], 14, far)) for x, r in ((-1.25, .62), (.1, .5), (1.3, .66))]
+        elif k == 1: m.box(0, -1.2, 0, 4.46, 2.6, .26, '#f1ece0'); m.box(0, 1.4, 0, 4.46, .1, .36, '#c9a88a'); m.box(0, -1.2, 0, 4.47, 1.6, .28, '#a8705c'); n0 = len(m.V); hedgebox(m, -2.2, 2.2, .5, far, .9, .7); [m.V.__setitem__(i, m.V[i] + np.array([0, 1.2, 0])) for i in range(n0, len(m.V))]
         elif k == 2:
-            m.box(0, -1.2, .06, 4.02, 2.85, .3, '#8a6a58')
+            m.box(0, -1.2, .06, 4.46, 2.85, .3, '#8a6a58')
             for j in range(5 if not far else 3):
-                x = -2.0
-                while x < 1.95: w = min(2 - x, R.uniform(.4, .8) * (1 if not far else 1.7)); h = 1.66 / (5 if not far else 3); m.box(x + w / 2, h * j, -.1, w - .05, h - .05, .1, tint('#a07a64', R.uniform(.75, 1.2))); x += w
-            m.box(0, 1.65, 0, 4.02, .1, .46, '#d8cbb8')
-        else: m.box(0, -1.2, 0, 4.02, 2.0, .3, BRICK); m.box(0, 2.0, 0, 4.02, .14, .36, '#e2d9c6'); [m.box(-1.8 + .36 * i, .8, 0, .16, 1.2, .24, tint(BRICK, 1.08)) for i in range(11)]; [m.box(0, y, 0, 4.0, .1, .2, tint(BRICK, 1.1)) for y in (1.1, 1.5)]; leaves(m, -1.0, .9, .6, .9, '#4a803a', far, 5); leaves(m, 1.0, 1.0, .6, 1.0, '#3f7434', far, 5)
+                x = -2.2
+                while x < 2.15: w = min(2.2 - x, R.uniform(.4, .8) * (1 if not far else 1.7)); h = 1.66 / (5 if not far else 3); m.box(x + w / 2, h * j, -.1, w - .05, h - .05, .1, tint('#a07a64', R.uniform(.75, 1.2))); x += w
+            m.box(0, 1.65, 0, 4.46, .1, .46, '#d8cbb8')
+        else: m.box(0, -1.2, 0, 4.46, 2.0, .3, BRICK); m.box(0, 2.0, 0, 4.46, .14, .36, '#e2d9c6'); [m.box(-1.8 + .36 * i, .8, 0, .16, 1.2, .24, tint(BRICK, 1.08)) for i in range(11)]; [m.box(0, y, 0, 4.0, .1, .2, tint(BRICK, 1.1)) for y in (1.1, 1.5)]; leaves(m, -1.0, .9, .6, .9, '#4a803a', far, 5); leaves(m, 1.0, 1.0, .6, 1.0, '#3f7434', far, 5)
         return m
     return f
 for k_ in range(4): thing(f'kg_wall{k_}', 230, 0)(gardenwall(k_))
@@ -224,11 +224,11 @@ for k_ in range(4): thing(f'kg_wall{k_}', 230, 0)(gardenwall(k_))
 def gate(far): m = M(45); [m.box(q * 2.1, -1.0, 0, .55, 3.4, .55, '#e9e0cf') for q in (-1, 1)]; [m.ball(q * 2.1, 2.62, 0, .2, '#fff0cc', 7 if not far else 5, 1) for q in (-1, 1)]; m.box(0, .05, 0, 3.7, 1.9, .07, '#1f4a3c'); [m.box(-1.7 + .34 * i, .1, -.05, .05, 1.8, .04, tint('#1f4a3c', 1.5)) for i in range(11)]; m.box(0, 1.95, 0, 3.7, .08, .1, tint('#1f4a3c', 1.4)); return m
 @thing('kg_roche', 300, 0)
 def roche(far):      # Kimihurura's wall: dark lava stones in pale mortar, a red cap, ferns at its joints
-    m = M(46); R = m.R; m.box(0, -1.4, .16, 4.04, 3.6, .3, '#b9ab9a'); H = 2.2; n = 7 if not far else 4
+    m = M(46); R = m.R; m.box(0, -1.4, .16, 4.46, 3.6, .3, '#b9ab9a'); H = 2.2; n = 7 if not far else 4
     for j in range(-1, n):
-        x = -2.02 - R.uniform(0, .2); h = H / n
-        while x < 1.98: w = min(2.02 - x, R.uniform(.30, .62) * (1 if not far else 1.7)); y = h * j; m.add([(x + .03, y + .02, -.02), (x + w - .03, y + .05, -.02), (x + w - .05, y + h - .04, -.05), (x + .06, y + h - .02, -.04)], [(0, .15, -1)] * 4, rgb(tint('#8a7a6e', R.uniform(.62, 1.35))), [0, 2, 1, 0, 3, 2]); x += w
-    m.box(0, H, .12, 4.04, .13, .52, '#a8593c'); [leaves(m, R.uniform(-1.7, 1.7), R.uniform(.0, .2), -.12, .26, '#4f8a3a', far, 3) for _ in range(2)]; return m
+        x = -2.22 - R.uniform(0, .2); h = H / n
+        while x < 2.18: w = min(2.22 - x, R.uniform(.30, .62) * (1 if not far else 1.7)); y = h * j; m.add([(x + .03, y + .02, -.02), (x + w - .03, y + .05, -.02), (x + w - .05, y + h - .04, -.05), (x + .06, y + h - .02, -.04)], [(0, .15, -1)] * 4, rgb(tint('#8a7a6e', R.uniform(.62, 1.35))), [0, 2, 1, 0, 3, 2]); x += w
+    m.box(0, H, .12, 4.46, .13, .52, '#a8593c'); [leaves(m, R.uniform(-1.7, 1.7), R.uniform(.0, .2), -.12, .26, '#4f8a3a', far, 3) for _ in range(2)]; return m
 @thing('kg_parapet', 260, 0)
 def parapet(far):      # a low wall to lean on where the hills open: pale stone, a warm line of light under its cap
     m = M(49); m.box(0, -1.4, 0, 4.02, 2.15, .32, '#8a7a6e'); m.box(0, .75, 0, 4.04, .12, .5, '#e2d9c6'); m.box(0, .67, -.2, 3.4, .035, .04, '#ffb866', glow=.45); m.box(-1.95, -1.4, 0, .5, 2.4, .5, '#a8705c'); m.box(-1.95, 1.0, 0, .62, .1, .62, '#e2d9c6'); return m

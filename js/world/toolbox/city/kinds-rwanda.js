@@ -9,9 +9,9 @@ const KG = { shop: .2, lit: .46, warm: .86, blades: 0, cornice: .3, run: [], fla
 export const RWANDA = {
   'kg-office': { ...KG, mix: [[1, .32], [3, .24], [4, .20], [2, .14], [6, .10]], walls: [...PALE, ...PALE, ...COOL, ...WARM], minM: 14, maxM: 34, fh: 3.6, shop: .5, lit: .5, warm: .78 },
   'kg-shop': { ...KG, mix: [[6, .30], [2, .30], [9.1, .24], [3, .16]], walls: [...WARM, ...PALE, ...WARM, '#7fa7a0', '#c96f4a'], minM: 7, maxM: 14.5, fh: 3.3, shop: 1, awn: .8, lit: .52, cornice: .5, back: ['kg-house', 34, 900] },
-  'kg-villa': { ...KG, lit: .36, warm: .97, mix: [[2, .62], [9.1, .38]], walls: [...PALE, ...PALE, ...WARM], minM: 4.4, maxM: 7.6, fh: 3.2, shop: 0, bay: 2.8, hip: TILE, flat: 0, tiles: TILE },
-  'kg-house': { ...KG, lit: .38, warm: .98, mix: [[9.2, .52], [9.1, .48]], walls: [...BRICK, ...BRICK, ...WARM, ...PALE], minM: 3.8, maxM: 7, fh: 3, shop: .16, bay: 2.4, hip: TILE, flat: 0, tiles: TILE },
-  'kg-hill': { ...KG, lit: .30, warm: .98, mix: [[9.2, .5], [9.1, .5]], walls: [...BRICK, ...WARM, ...BRICK, ...PALE], minM: 3.4, maxM: 6, fh: 2.9, shop: .08, bay: 2.2, hip: [...TILE, '#7f8a90'], flat: 0, tiles: TILE },
+  'kg-villa': { ...KG, lit: .36, warm: .97, mix: [[2, .6], [8, .4]], walls: [...PALE, ...PALE, ...WARM], minM: 4.4, maxM: 7.6, fh: 3.2, shop: 0, bay: 2.8, hip: TILE, cornice: 0, noParapet: true },
+  'kg-house': { ...KG, lit: .38, warm: .98, mix: [[2, .5], [8, .5]], walls: [...BRICK, ...WARM, ...BRICK, ...PALE], minM: 3.8, maxM: 7, fh: 3, shop: .42, bay: 2.4, hip: TILE, cornice: 0, noParapet: true },
+  'kg-hill': { ...KG, lit: .30, warm: .98, mix: [[2, .5], [8, .5]], walls: [...BRICK, ...WARM, ...BRICK, ...PALE], minM: 3.4, maxM: 6, fh: 2.9, shop: .08, bay: 2.2, hip: [...TILE, '#7f8a90'], cornice: 0, noParapet: true },
 };
 /** what each kind sells: rooms of the city's one sheet (tools/blender/nippon/tokyo_rooms.py) */
 export const RWANDA_SHOPS = { 'kg-office': [10, 12, 5, 4], 'kg-shop': [2, 5, 0, 6, 8, 7, 4, 9, 11, 2, 12], 'kg-villa': [5], 'kg-house': [2, 5, 6], 'kg-hill': [2, 6] };

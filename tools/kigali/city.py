@@ -35,7 +35,7 @@ def apply(S, api):
         while s < b: e = min(b, s + 40); drop.append({'drop': True, 'pts': [M.spot(s, sd * l0), M.spot(e, sd * l0), M.spot(e, sd * l1), M.spot(s, sd * l1)]}); s = e
     strip(9430, 9790, 8, 86); strip(9790, 10060, 8, 40); strip(14990, 15040, 8, 90); strip(15040, 15440, 8, 84); strip(14240, 14720, 8, 60)
     for a, b, sd, *_ in VIEWS: strip(a - 8, b + 26, 6, 150, sd)
-    S['cityBlocks'] = {'seat': True, 'fine': True, 'live': True, 'dusk': 1, 'streetLight': .9, 'nightGlow': .22, 'treeLight': .9, 'litK': 1.35, 'lightCellM': 5, 'lightHighM': [90, 60], 'roadFill': {'min': .20, 'r': 13, 'color': '#ffe6c4'}, 'keepStreets': True, 'boards': 'kgl', 'reliefM': 40, 'chunkM': 420, 'reachM': 900,
+    S['cityBlocks'] = {'seat': True, 'fine': True, 'live': True, 'dusk': 1, 'streetLight': .9, 'nightGlow': .22, 'treeLight': .9, 'litK': 1.35, 'lightCellM': 5, 'lightHighM': [1380, 130], 'roadFill': {'min': .20, 'r': 13, 'color': '#ffe6c4'}, 'keepStreets': True, 'boards': 'kgl', 'reliefM': 40, 'chunkM': 420, 'reachM': 900,
                        'sky': {'top': '#22406e', 'horizon': '#e0a888'}, 'otherwise': 'kg-hill', 'zones': [{'fromM': a, 'toM': b, 'kind': k, **({'side': sd} if sd else {}), 'minM': h[0], 'maxM': h[1]} for a, b, sd, k, h in Z],
                        'split': [{'fromM': 0, 'toM': GARDENS, 'widthM': 26}, {'fromM': GARDENS, 'toM': TOP, 'widthM': 16}, {'fromM': TOP, 'toM': LEAVE, 'widthM': 20}, {'fromM': LEAVE, 'toM': HEAD, 'widthM': 11}, {'fromM': HEAD, 'toM': END, 'widthM': 20}],
                        'infill': fill, 'areas': drop, 'open': [{'fromM': 5560, 'toM': 6260, 'side': 'left', 'outM': 170}],
