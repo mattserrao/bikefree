@@ -160,7 +160,7 @@ def jeppic(far): return jeppi(far, '#3b5566')
 def drang(far, seed=5):      # a rock tower of the old sea cliffs
     m = M(seed); r = np.random.default_rng(seed); s = (18, 12, 8)[far]
     for x, z, h, w in ((0, 0, 11, 3.2), (2.8, 1.0, 7, 2.4), (-2.7, -.8, 5.4, 2.6), (.6, -2.6, 3.4, 2.2)):
-        k = 7; prof = [(w * (1 - .62 * (j / k) ** 1.5) * r.uniform(.90, 1.08), h * j / k) for j in range(k)] + [(.05, h)]; V = len(m.V); m.lathe(x, -.8, z, prof, s, STONE2)
+        k = 7; prof = [(w * (1 - .62 * (j / k) ** 1.5) * r.uniform(.90, 1.08), h * j / k) for j in range(k)] + [(.05, h)]; V = len(m.V); m.lathe(x, -.8, z, prof, s, '#3b393b')
         for i in range(V, len(m.V)): v = m.V[i]; q = .28 * math.sin(v[1] * 2.3 + seed + x) * math.sin(math.atan2(v[2] - z, v[0] - x) * 3 + v[1]) + .16 * math.sin(math.atan2(v[2] - z, v[0] - x) * 7 + v[1] * 3); m.V[i] = np.array([v[0] + q * (v[0] - x) * .8, v[1], v[2] + q * (v[2] - z) * .8])
     return m.shade(2.0, .75)
 

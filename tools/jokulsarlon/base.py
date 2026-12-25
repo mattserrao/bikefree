@@ -13,6 +13,6 @@ def braids():
 def apply(S, api):
     END = api['END']; S['terrainBuild'] = {'note': 'built by tools/jokulsarlon/land.py'}; S['palette'].update(water='#48768a', shallowWater='#86aeb8', grass='#6f743c', meadow='#8a8450')
     S['places'] = {'buildingsM': 60, 'liftsM': 0, 'powerM': 0, 'landcoverCellM': 20, 'trimM': 5.4}; S.pop('osm', None); S.pop('relief', None)
-    S['landPaint'] = {'file': 'textures/land/jokulsarlon.webp', 'box': BOX, 'nearM': 3.9}; S['braids'] = braids(); S['vegetation']['forestDensity'] = .6
+    S['landPaint'] = {'file': 'textures/land/jokulsarlon.webp', 'box': BOX, 'nearM': 3.9}; S['braids'] = braids(); S['vegetation'].update(forestDensity=.6, vergeDensity=.12, coverBoost=.45, cover=['lyng', 'lyng', 'blabar', 'lyng', 'strandrug', 'blabar']); S['suite'] = {**S['suite'], 'vergeCards': {**S['suite']['vergeCards'], 'density': .05, 'flowers': .01}}
     S['place'] = [p for p in S['place'] if p['asset'] == 'il_stika' and all(abs(p['atM'] - m) > 200 for m in (api['CAV'], api['LAG']))]; S['homes'].update(villages=[], place=[])
     S['coastRocks'] = False      # (no sea stacks on a beach of black sand)
