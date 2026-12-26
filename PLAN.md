@@ -4149,6 +4149,14 @@ One damp road surface with about 200 junctions, PPG Place as mirrored glass, the
 - [x] Shared engine: distance to the road line for trees and poles, heights kept for things at sea, homes by their front door, rock, wet roads, own weather on five routes, Uyuni's gold and mirror
 - [ ] Still open: famous sights, repeated faults, the weakest routes (Project doc route-audit-fixes-2026-12-23)
 
+## v1.128.0 — Ninh Bình: the Pittsburgh treatment (branch `treat-ninhbinh-test`, PR #371, 26 Dec)
+
+- Accepted by the owner on 26 Dec 2026. A new 22.3 km loop drawn by hand (was 24.5) in the first gold of the day: the boat landing of Tam Cốc, a causeway among limestone towers that stand on their own reflections, the lantern cave with a river beside the road and egrets at its mouth, the lakes of Tràng An, the gates of Hoa Lư, a lotus valley, one timed climb (1.82 km at 5.1 %) to a stone dragon with the valley below.
+- Race, segments and achievements follow the new line; "Past Tràng An and Hoa Lư" and "finish the loop" keep their ids. All map houses are gone; own villages instead.
+- Built from one plan (`tools/ninhbinh/plan.py`), kit in `models/ninhbinh/`, menu picture new. New parts, off unless asked: `karstTowers`, `riverCave`, `waterMist`, `stillLake.spans`, flooded rice (`under.more: ['deltarice']`), `bore.bowed` and `rim`.
+- For every route: `groundFlocks` now also fly on scenes without placed models.
+- Review 20/30 before its fixes, own score 26 after them. On High 132 draws and 1.5 M triangles on average (it was up to 7.4 M). Left: the lake temple is small from the road, no true mirror at the finish, the slope left of the dragon is plain, the cave river is dull on phones; frame rate, motion and a real phone not checked.
+
 ## v1.127.0 — Lanzarote: the Pittsburgh treatment (branch `treat-timanfaya-test`, PR #368, 26 Dec)
 
 - **The ride:** `timanfaya`, redrawn from a 42 km lap to 20.19 km one way, about 336 m up. White morning in Yaiza, a cactus garden with a windmill, La Geria's vines in their pits, a road through frozen lava, red craters and a camel train, a lava tunnel with a lake, salt pans and a lighthouse at sunset, El Golfo, then night beside a river of lava to the finish below an invented eruption.

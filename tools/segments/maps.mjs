@@ -292,14 +292,17 @@ export const MAPS = {
       return [...A, ...japanStage(ctx, "Windy Point", "Finish at Windy Point"), ...standardAchievements(ctx, { name: "Windy Point", ride: 24, total: [100, 500], firstKom: 'First summit prize', allKoms: 'King of Windy Point' })];
     },
   },
-  ninhbinh: {
-    kind: 'scene', name: "Ninh Bình", banner: { kom: 'ĐÈO', summit: 'ĐỈNH', sprint: 'NƯỚC RÚT', finish: 'ĐÍCH' },
-    climbs: [],
+  ninhbinh: {      // [ninhbinh treatment, 25 Dec 2026] the redrawn loop (tools/ninhbinh/plan.py)
+    kind: 'scene', name: "Ninh Bình", banner: { kom: 'ĐÈO', summit: 'ĐỈNH', sprint: 'NƯỚC RÚT', finish: 'ĐÍCH' }, retired: 'retired-ninhbinh.json',
+    climbs: [{ name: "Núi Rồng", sub: "The rice → the stone dragon", fromM: 16150, toM: 17926, slackM: 20 }],
     achievements(ctx) {
       const A = [], { sets } = ctx;
-      sets.loop = [["trangan", "Tràng An", 6410], ["hoalu", "Hoa Lư", 10230], ["dyke", "The dykes", 17620]].map(([i, n, m]) => ctx.atPoint(i, n, m, 80));
-      A.push({ id: "loop", name: "Towers in the rice", description: "Ride past Tràng An and Hoa Lư and home along the dykes", icon: 'landmark', criteria: visit("loop") });
-      return [...A, ...japanStage(ctx, "Ninh Bình", "Finish the loop at Tam Cốc"), ...standardAchievements(ctx, { name: "Ninh Bình", ride: 25, total: [100, 500], firstKom: 'First summit prize', allKoms: 'King of Ninh Bình' })];
+      sets.loop = [["trangan", "Tràng An", 7658], ["hoalu", "Hoa Lư", 11116]].map(([i, n, m]) => ctx.atPoint(i, n, m, 80));
+      A.push({ id: "loop", name: "Towers in the rice", description: "Ride past the lakes of Tràng An and through the gates of Hoa Lư", icon: 'landmark', criteria: visit("loop") });
+      sets.water = [["causeway", "The causeway", 4394], ["cave", "The river cave", 6440], ["lotus", "The lotus valley", 14382]].map(([i, n, m]) => ctx.atPoint(i, n, m, 80));
+      A.push({ id: "water", name: "By lantern light", description: "Ride the causeway, the river cave and the lotus valley", icon: 'landmark', criteria: visit("water") });
+      { const c = seg(ctx, "Núi Rồng"); if (c) A.push({ id: "dragon", name: "The dragon’s ridge", description: "Climb Núi Rồng to the stone dragon", icon: 'kom', criteria: c }); }
+      return [...A, ...japanStage(ctx, "Ninh Bình", "Finish the loop at Tam Cốc"), ...standardAchievements(ctx, { name: "Ninh Bình", ride: 22, total: [100, 500], firstKom: 'First summit prize', allKoms: 'King of Ninh Bình' })];
     },
   },
   haivan: {
