@@ -40,7 +40,7 @@ def shape(G, A):
     for a, b, far, deep in ((3380, 3960, 260, 14), (4520, 4680, 150, 14), (5140, 5420, 150, 12), (8990, 9240, 200, 16), (11520, 11880, 170, 14), (13120, 13480, 190, 12), (15560, 15700, 170, 12), (16900, 17120, 190, 14), (17360, 17480, 170, 12), (18160, 18260, 160, 12), (18560, 18680, 150, 12), (19540, 19880, 170, 12), (21140, 21260, 150, 10)):
         q = (m > a) * (m < b) * (np.sign(v) == side); q = ndimage.gaussian_filter(q.astype(float), 1.6); lip2 = own - .8 - .40 * np.maximum(0, d - 9); T += (np.maximum(np.minimum(T, lip2), T - deep) - T) * q * S(7, 10, d) * S(far, far * .6, d)
     # the bowl of the waterfall at km 16.4: a level floor to the foot of a wall
-    fx, fz = way.plan(16392, 40); r = np.hypot(x - fx, z - fz); fl = way.ele(16392); T += (np.minimum(T, fl - 3.4 + .05 * r) - T) * S(40, 30, r) * S(6, 12, d); q = S(16270, 16300, m) * S(16440, 16410, m) * (side > 0); T += (np.minimum(T, own - .3 - .03 * np.maximum(0, d - 8)) - T) * q * S(6, 9, d) * S(64, 46, d); bx, bz = way.plan(16392, 84); r = np.hypot(x - bx, z - bz); T += (np.maximum(T, fl + 34) - T) * S(30, 16, r)
+    fx, fz = way.plan(16392, 40); r = np.hypot(x - fx, z - fz); fl = way.ele(16392); T += (np.minimum(T, fl - 3.4 + .05 * r) - T) * S(40, 30, r) * S(6, 12, d); q = S(16270, 16300, m) * S(16440, 16410, m) * (side > 0); T += (np.minimum(T, own - .3 - .03 * np.maximum(0, d - 8)) - T) * q * S(6, 9, d) * S(64, 46, d); bx, bz = way.plan(16392, 100); r = np.hypot(x - bx, z - bz); T += (np.maximum(T, fl + 34) - T) * S(30, 16, r)
     # 2. Lăng Cô: a level street, the lagoon's shore on its right 34 m off
     town = np.interp(m, [0, 1380, 1480], [1, 1, 0]); T += (own - .06 - T) * town * S(30, 16, d); bank = own - .10 - .085 * np.maximum(0, d - 13); T += (np.minimum(T, np.maximum(bank, -3.2)) - T) * np.interp(m, [0, 1560, 1600], [1, 1, 1]) * (m < 1640) * (side > 0) * S(12, 15, d) * S(420, 300, d)
     #    its mouth: open water under the bridge, a firm bank at both ends
@@ -53,7 +53,7 @@ def shape(G, A):
     q = S(21900, 22100, m); T += (own - .06 - T) * q * S(34, 17, d)
     P = np.array(SHORE, float); s = np.r_[0, np.cumsum(np.hypot(*np.diff(P, axis=0).T))]; u = np.arange(0, s[-1], 5.); C = np.stack([np.interp(u, s, P[:, k]) for k in (0, 1)], 1); C = ndimage.gaussian_filter1d(C, 9, axis=0, mode='nearest'); t = np.gradient(C, axis=0); t /= np.hypot(*t.T)[:, None]
     r, k = cKDTree(C).query(np.c_[x.ravel(), z.ravel()]); r, k = r.reshape(x.shape), k.reshape(x.shape); inland = np.where((x - C[k, 0]) * t[k, 1] - (z - C[k, 1]) * t[k, 0] < 0, r, -r); on = S(4, 26, k) * S(len(C) - 6, len(C) - 60, k)
-    beach = np.interp(inland, [-400, -120, -30, 0, 26, 44, 60, 120, 260, 420], [-14, -6, -1.7, 0, 1.25, 2.6, 3.45, 5.2, 11, 24]); keep = S(9, 14, d)
+    beach = np.interp(inland, [-400, -120, -30, 0, 26, 44, 60, 120, 260, 420], [-14, -6, -1.7, 0, .95, 1.7, 2.3, 5.0, 11, 24]); keep = S(9, 14, d)
     T += (np.where(inland < 62, beach, np.minimum(T, beach)) - T) * on * S(420, 300, inland) * S(-420, -260, inland) * np.where(m > 24560, S(6, 9, d), keep)
     T += (own - .06 - T) * S(24300, 24420, m) * S(15, 10, d)
     # (behind the finish: a level place by the sea)

@@ -8,7 +8,7 @@ def apply(S, api):
     D.update(finishM=F, crowd=[crowd(0, 200, 'Lăng Cô', .6, 2, .85), crowd(GATE - 62, GATE - 24, 'Hải Vân', .5), crowd(GATE - 6, GATE + 26, 'Hải Vân', .6), crowd(F - 200, F + 8, 'Nam Ô', 1.1, 2, .96)], barriers=[{'fromM': 0, 'toM': 210}, {'fromM': F - 240, 'toM': F + 10}], kom=[], kmToGo=[10, 5, 3, 2], ownLook=True)
     D['paint'] = [{'fromM': a, 'toM': b, 'perKm': 28, 'words': .85} for a, b in ((0, 200), (GATE - 190, GATE - 60), (F - 200, F))]; D['paintWords'] = [w for w in D['paintWords'] if w != 'ALLEZ!']
     D['floors'] = [[0, 640, -1, .10], [0, 244, 1, .10], [24560, round(END), -1, .10], [24440, round(END), 1, .10]]
-    S['noGantryM'] = [GATE - 700, GATE + 260]; S['company'] = 4
+    S['noGantryM'] = [GATE, GATE + 110]; S['company'] = 4
     S['boards'] = [q for q in S['boards'] if q['atM'] < 200] + [{'atM': 12300, 'kind': 'town', 'style': None, 'title': 'Đèo Hải Vân 496 m', 'lines': []}, {'atM': 22990, 'kind': 'town', 'style': None, 'title': 'Nam Ô', 'lines': []}]
     for q in S['boards']: q['front'] = True
     # egrets by the water, gulls over both bays; nothing from the Andes
@@ -16,7 +16,6 @@ def apply(S, api):
     white = dict(span=1.6, body='#f6f4ec', back='#ffffff', wing='#f2f0e8'); swift = dict(span=.5, body='#2a2d36', back='#23262e', wing='#30343c')
     S['groundFlocks'] = [{'atM': m, 'side': s, 'lat': l, 'count': n, 'spreadM': w, 'riseM': up, **k} for m, s, l, n, w, up, k in ((1410, 'right', 17, 18, 9, 60, white), (2350, 'left', 14, 16, 8, 50, white), (3300, 'left', 14, 12, 7, 60, white), (13330, 'right', 12, 40, 14, 70, swift), (22420, 'left', 15, 20, 10, 60, white), (24570, 'left', 26, 16, 9, 60, white))]
     S['paving'] = [{'fromM': GATE - 34, 'toM': GATE + 52, 'reachM': 24, 'color': '#a87a5c', 'pattern': 'slab', 'town': False, 'cellM': 3}]
-    # he stops on the beach road: boats, baskets, the whole bay before him
-    S['finishView'] = {'bearingDeg': 128, 'side': 'left', 'coastM': 12, 'brakeMps2': 3.4, 'pushM': -9, 'liftM': 4.8, 'pitchDeg': -1, 'arcM': 7, 'arcUpM': 3, 'swingS': 6, 'holdS': 5}
+    # (the finish looks back along the beach, over the boats, to the mountains he has crossed, cloud on them: tools/finish.py)
     S['preview'] = {'positionM': GATE - 120, 'camera': 'chase'}
     S['sights'] = [{'name': 'Hải Vân Gate', 'lat': way.at(GATE - 14)[0], 'lon': way.at(GATE - 14)[1], 'heightM': 20, 'wideM': 27}, {'name': 'Lăng Cô’s lagoon', 'lat': 16.2263, 'lon': 108.0735, 'heightM': 12, 'wideM': 2500}]
