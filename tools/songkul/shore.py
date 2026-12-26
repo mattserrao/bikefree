@@ -5,7 +5,7 @@ from .steppe import adder, herd, horses, kit, people, thing, yurt
 
 def apply(S, api):
     it = adder(S); E = way.END; e = plan.xy(E); a, b = plan.ll(e[0] - 6500, e[1] + 12500), plan.ll(e[0] + 4600, e[1] + 12800); shore = lambda m: float(__import__('numpy').interp(m, *plan.EDGE))
-    S['farStorm'] = {'from': list(a), 'to': list(b), 'keys': [[24800, 0], [26600, .85], [27800, 1], [round(E), 1]], 'groundM': plan.LEVEL, 'baseM': 1750, 'topM': 6400, 'wideM': 17000, 'bow': .4, 'shadeM': 3200}
+    S['farStorm'] = {'from': list(a), 'to': list(b), 'keys': [[24800, 0], [26600, .85], [27800, 1], [round(E), 1]], 'groundM': plan.LEVEL, 'baseM': 1750, 'topM': 6400, 'wideM': 17000, 'bow': .3, 'shadeM': 3200}
     S['vista'] = {**S['vista'], 'clouds': {**S['vista']['clouds'], 'minM': 12000, 'maxM': 26000}}
     # across the road from the water
     for m, l, k, smoke in ((28470, 22, 'sk_boz', 1), (28488, 29, 'sk_boz2', 0), (28540, 21, 'sk_boz', 1), (28596, 24, 'sk_boz', 0), (29726, 22, 'sk_boz', 1), (29745, 29, 'sk_boz', 0), (29800, 21, 'sk_boz2', 1)): yurt(S, api, m, 'right', l, k, smoke)

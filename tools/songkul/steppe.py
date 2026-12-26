@@ -5,7 +5,7 @@ KIT = 'models/songkul/street.json'
 SHORE = 28000
 
 
-def kit(S): return S.setdefault('roadKit', {'kit': KIT, 'items': [], 'lie': {'sv_wimpel': 6}})['items']
+def kit(S): return S.setdefault('roadKit', {'kit': KIT, 'items': [], 'lie': {'sv_wimpel': 6, 'tf_gard': 4}})['items']
 def adder(S):
     T = kit(S)
     def it(a, m, sd, lat, **o): T.append({'asset': a, 'atM': round(m, 1), 'side': sd, 'lat': round(lat, 1), 'll': [round(float(v), 7) for v in way.at(m, lat if sd == 'right' else -lat)], **o})
@@ -25,7 +25,7 @@ def thing(S, api, a, m, sd, lat, **o): S['place'].append(api['put'](a, m, sd, la
 def apply(S, api):
     it = adder(S); A, B = plan.WALLS; R = random.Random(3016)
     # what the first build stood along the steppe and the shore goes: camps alike, posts in the walls, stones in the bay
-    S['place'] = [q for q in S['place'] if not (q.get('atM', 0) > 17900 and not q['asset'].startswith('sk_koprue')) and not q['asset'].startswith('sk_shagyl') and not (q['asset'] == 'sk_kazyk' and A - 30 < q['atM'] < B + 30) and not (q['asset'] == 'sk_tash' and q['atM'] < 17900) and not (q['asset'].startswith(('sk_tash2', 'sk_at', 'sk_cairn', 'sk_boz', 'sk_dasturkon', 'sk_vagon', 'sk_ural')) and A < q.get('atM', 0) < B) and not (q['asset'], round(q.get('atM', 0), -1)) in (('sk_at1', 2520), ('sk_bak', 3580), ('sk_cairn', 5040), ('sk_at1', 6730))]
+    S['place'] = [q for q in S['place'] if not (q.get('atM', 0) > 17900 and not q['asset'].startswith('sk_koprue')) and not q['asset'].startswith('sk_shagyl') and not (q['asset'] == 'sk_kazyk' and A - 30 < q['atM'] < B + 30) and not q['asset'].startswith('sk_tash') and not (q['asset'].startswith(('sk_tash2', 'sk_at', 'sk_cairn', 'sk_boz', 'sk_dasturkon', 'sk_vagon', 'sk_ural')) and A < q.get('atM', 0) < B) and not (q['asset'], round(q.get('atM', 0), -1)) in (('sk_at1', 2520), ('sk_bak', 3580), ('sk_cairn', 5040), ('sk_at1', 6730))]
     S['place'] += [api['put']('sk_kazyk', m, sd, 5.2, unlessBuilt=.5) for m in range(17900, 27600, 100) for sd in ('left',)]
     S['noHerds'] = True; S['herdSpots'] = []
 
@@ -39,6 +39,12 @@ def apply(S, api):
     for m, sd, l in ((980, 'left', 17), (1560, 'left', 20), (2780, 'right', 15), (3880, 'left', 19), (4440, 'left', 15), (5540, 'left', 16)): herd(S, m, sd, l, ['brownSwiss', 'sheep', 'goatBrown'][len(S['herdSpots']) % 3], 6, 9)
     [it('ks_kesek1', m, sd, l, rot=q, up=-.9) for m, sd, l, q in ((760, 'left', 14, 20), (1450, 'right', 14, 200), (3340, 'right', 13, 90), (5250, 'right', 14, 300))]
 
+    # the valley's floor: hay in ricks behind a rail, horses let out; the herders' own low white houses only, not the map's large ones
+    for m, sd, l in ((180, 'right', 14), (205, 'right', 19), (232, 'right', 15), (330, 'left', 24), (900, 'right', 15), (925, 'right', 20), (1130, 'left', 15), (1156, 'left', 20), (1182, 'left', 16), (2850, 'left', 24)): it('tf_capita', m, sd, l, rot=m % 360, scale=1.1)
+    [it('tf_gard', m, 'right', 9.5, foot=False) for m in range(150, 262, 4)]; [it('tf_gard', m, 'left', 10, foot=False) for m in range(1104, 1208, 4)]
+    horses(S, 480, 'left', 18, 7, 12, 2); horses(S, 1010, 'right', 17, 6, 11)
+    S['places'].update(none=[[41.6306, 75.0407, 260]], lanes=False); S['homes']['villages'].append({'fromM': 2700, 'toM': 2880, 'setbackM': 14, 'everyM': 60})
+
     # the climb: crags on the hill's side between the groves, boulders at the bends
     k = 0
     for m in range(7340, 17500, 95):
@@ -46,6 +52,11 @@ def apply(S, api):
         for l in (13, 11, 16, 19):
             up, off = way.rise(m, l if sd == 'right' else -l, 3.2)
             if off > 9.6 and up < 4.2 and not near and abs(m - plan.VIEW) > 70: it(f'ks_kesek{k % 4}', m, sd, l, rot=R.randrange(360), scale=round(R.uniform(.8, 1.15), 2), up=-.9); break
+
+    for m, k in ((12930, 1), (13130, 0), (13330, 3), (13980, 2), (16330, 1), (16500, 0), (16950, 2), (17120, 3)):
+        sd = way.uphill(m)
+        for l in (12, 14, 16, 18, 21):
+            if way.rise(m, l if sd == 'right' else -l, 3.6)[1] > 11: it(f'ks_kesek{k}', m, sd, l, rot=m % 360, scale=1.35, up=-1.6); break
 
     # the pass and the first pasture
     horses(S, 18150, 'left', 18, 16, 22, 4); horses(S, 18330, 'right', 22, 8, 14, 3); horses(S, 18760, 'right', 20, 7, 12)
@@ -71,12 +82,22 @@ def apply(S, api):
     # mares and foals, milking
     horses(S, 22200, 'left', 19, 16, 22); horses(S, 22130, 'right', 20, 10, 16, 3); it('ks_jele', 22330, 'left', 13); herd(S, 22330, 'left', 14.5, ['ponyChestnut', 'ponyBay'], 6, 7, scale=.62, walk=0); it('ks_saan', 22370, 'left', 12, rot=90); it('ks_saan', 22386, 'left', 16, rot=70); horses(S, 22380, 'left', 15, 6, 10, walk=0); yurt(S, api, 22460, 'left', 26, smoke=1); yurt(S, api, 22478, 'left', 33, 'sk_boz2')
     herd(S, 21840, 'right', 10.5, ['esekBoy'], 1, 1, walk=0, scale=1.35, faceDeg=round(way.head(21840) + 215) % 360)
-    # the standing stones on their rise
-    for i in range(13): it(f'ks_balbal{i % 3}', 22900 + 13 * i, 'left', 11 + 2.2 * ((i * 5) % 4), rot=(i * 37) % 50 - 25, scale=round(.95 + .12 * (i % 4), 2), up=-.12)
+    # the standing stones, along both sides
+    for i in range(22): it(f'ks_balbal{i % 3}', 22680 + 21 * (i // 2), ('left', 'right')[i % 2], 9.5 + 1.3 * ((i * 5) % 4), rot=(i * 37) % 50 - 25, scale=round(1.45 + .16 * (i % 5), 2), up=-.15)
+    # a family on the move: loaded camels and riders in one file, at a walk
+    file_ = {'fromM': 21250, 'toM': 22080, 'side': 'left', 'kind': ['camelLoad', 'chabanChestnut', 'camelLoad', 'chabanGrey', 'ponyBay'], 'count': 11, 'lat': 8.8, 'wideM': 1.6, 'longM': 52, 'fileM': 5.2, 'gait': 0, 'leadM': 10, 'awayM': 60, 'dust': '#c9b48a', 'scale': 1.14, 'stays': True}
+    # loose horses that run along a little way
+    S['herdRun'] = [{'fromM': 24560 + 6 * i, 'toM': 25060, 'side': 'left', 'lat': 10 + 3 * i, 'outLat': 60, 'kind': k, 'count': n, 'leadM': 16 + 5 * i, 'spreadM': 13, 'scale': 1.16} for i, (k, n) in enumerate((('ponyBay', 8), ('ponyChestnut', 6), ('ponyGrey', 4)))]
+    # tors: rock in the open grass, as high as a house
+    for m, sd, l, k, z in ((21330, 'right', 17, 0, 1.7), (21352, 'right', 22, 2, 1.8), (22020, 'right', 17, 1, 1.5), (24480, 'left', 18, 2, 1.7), (24500, 'left', 23, 1, 1.6), (25235, 'left', 16, 0, 1.6), (26230, 'right', 17, 2, 2.0), (26252, 'right', 21, 1, 2.0), (26276, 'right', 17, 3, 1.6), (26790, 'left', 17, 2, 1.7), (26812, 'left', 21, 0, 1.6), (27480, 'right', 17, 1, 1.8), (27890, 'right', 17, 2, 1.6), (6520, 'right', 15, 1, 1.4), (6960, 'left', 15, 3, 1.4), (17960, 'right', 16, 2, 1.7), (18270, 'right', 16, 0, 1.6), (19620, 'right', 16, 1, 1.7), (20060, 'right', 17, 2, 1.6), (20340, 'left', 17, 0, 1.7), (23370, 'left', 16, 2, 1.7), (23760, 'left', 17, 0, 1.8), (24140, 'left', 16, 3, 1.7), (25110, 'left', 17, 2, 1.7), (25620, 'right', 17, 1, 1.8), (25960, 'right', 17, 0, 1.6), (30160, 'right', 17, 2, 1.7)): it(f'ks_kesek{k}', m, sd, l, rot=(m * 13) % 360, scale=z, up=-1.0)
+    # herds near the road, never far apart
+    for i, (m, sd, n) in enumerate(((18480, 'left', 9), (19360, 'left', 8), (20420, 'left', 10), (21480, 'right', 10), (21960, 'right', 9), (22620, 'right', 10), (23160, 'left', 9), (23560, 'left', 12), (23980, 'left', 10), (25280, 'left', 9), (26060, 'right', 11), (26380, 'left', 9), (27040, 'left', 12), (27380, 'left', 10), (28220, 'right', 9))):
+        if i % 3 != 2: horses(S, m, sd, 14, n, 13, (0, 2, 0, 3)[i % 4])
+        else: herd(S, m, sd, 13, ['sheep', 'sheepSuffolk', 'goatBrown'], 16, 11, flock=True)
 
     # the gallop
     a, b = plan.GALLOP; K = ['chabanGrey', 'chabanBay', 'chabanDun', 'chabanBlack', 'chabanChestnut']; run = {'toM': b, 'side': 'right', 'wideM': 6, 'awayM': 170, 'dust': '#c9b48a', 'scale': 1.18, 'stays': True}
-    S['stampede'] = [{'fromM': a, 'kind': K, 'count': 10, 'lat': 8.2, 'longM': 34, 'leadM': 13, **run}, {'fromM': a + 30, 'kind': K[3:] + K[:3], 'count': 10, 'lat': 15, 'longM': 40, 'leadM': 17, **run}]
+    S['stampede'] = [{'fromM': a, 'kind': K, 'count': 10, 'lat': 8.2, 'longM': 34, 'leadM': 13, **run}, file_, {'fromM': a + 30, 'kind': K[3:] + K[:3], 'count': 10, 'lat': 15, 'longM': 40, 'leadM': 17, **run}]
     horses(S, 24260, 'left', 26, 12, 22)
 
     # the tarn: cranes, reeds' stones, horses drinking

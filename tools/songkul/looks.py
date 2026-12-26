@@ -6,7 +6,7 @@ from songkul import plan, way
 WALL = way.at(9900); LOW = way.at(10600); FIRST = way.at(28600, -900); BAY = way.at(29700, -1100); FAR = way.at(30600, -1500)
 # name, from, to, place, its height over the ground there, turn at most, the rest
 LOOKS = [
-    ('The wall of bends', 6180, 6420, WALL, 60, 24, dict(backM=5, liftM=9, wideDeg=-16, downDeg=-7, easeM=70, clearM=700)),
+    ('The wall of bends', 6180, 6420, WALL, 60, 24, dict(backM=6, liftM=1.2, wideDeg=-4, downDeg=-5, easeM=70, clearM=700)),
     ('Down over the bends', 14470, 14590, LOW, 0, 96, dict(backM=3, liftM=15, downDeg=9, wideDeg=6, easeM=60)),
     ('The last look down', 15560, 15680, LOW, 0, 110, dict(backM=3, liftM=12, downDeg=8, wideDeg=4, easeM=50)),
     ('The eagle hunter', 18625, 18668, way.at(18690, -11), 4, 34, dict(backM=2.5, wideDeg=-10, upDeg=2, easeM=26)),
@@ -16,9 +16,10 @@ LOOKS = [
     ('The foals', 22280, 22330, way.at(22365, -17), 1, 34, dict(backM=2.5, wideDeg=-12, easeM=30)),
     ('The gallop', 23520, 24080, way.at(23900, 14), 1, 0, dict(backM=2.5, liftM=.9, wideDeg=4, easeM=60)),
     ('The tarn', 25690, 25790, way.at(25800, -70), 0, 40, dict(backM=3, liftM=3, downDeg=2, wideDeg=-4, easeM=50)),
-    ('First sight of the lake', 26820, 27080, FIRST, 0, 40, dict(backM=4, liftM=8, downDeg=3, wideDeg=-6, easeM=80)),
-    ('Beside the water', 28220, 28720, BAY, 0, 34, dict(backM=3, liftM=4, downDeg=4, wideDeg=4, easeM=90)),
-    ('The wide lake', 29850, 30420, FAR, 0, 38, dict(backM=4, liftM=5, downDeg=4, wideDeg=6, easeM=100)),
+    ('First sight of the lake', 26640, 27120, FIRST, 0, 30, dict(backM=4, liftM=5, downDeg=0, wideDeg=2, easeM=90)),
+    ('Beside the water', 27960, 29420, BAY, 0, 27, dict(backM=3, liftM=3.6, downDeg=3, wideDeg=5, easeM=110)),
+    ('The wide lake', 29680, 30440, FAR, 0, 38, dict(backM=4, liftM=5, downDeg=4, wideDeg=6, easeM=100)),
+    ('The yurts in the bay', 30640, 31000, way.at(30930, -150), 0, 38, dict(backM=3, liftM=4, downDeg=2, wideDeg=5, easeM=70)),
 ]
 
 

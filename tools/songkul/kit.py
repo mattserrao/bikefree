@@ -12,14 +12,14 @@ KIT, REACH, FOOT = {}, {}, {}
 POLE, POLED, ROPE, FELT, FELTD, IRON, RED, BLUE, GOLD, GREEN, STONE, STONED = '#8f6f4c', '#6a5038', '#b8a888', '#efece2', '#cfc9ba', '#2d2c2b', '#b5352a', '#2f5f86', '#d9a636', '#4f7a42', '#9a948a', '#75706a'
 def boulder(m, *a, **k):      # Tourmalet's worn blocks in warmer, darker granite with paler beds
     i = len(m.C); worn(m, *a, **k); V = np.array(m.V[i:], float)
-    for j, v in enumerate(V): m.C[i + j] = np.array(m.C[i + j], float) * np.array((.90, .84, .76)) * (.84 + .16 * math.sin(v[1] * 7 + v[0] * 1.3) + .13 * math.sin(v[0] * 3.1 + v[2] * 4.3 + v[1] * 2))
+    for j, v in enumerate(V): m.C[i + j] = np.array(m.C[i + j], float) * np.array((1.10, 1.04, .95)) * (.93 + .09 * math.sin(v[1] * 5 + v[0] * 1.3) + .08 * math.sin(v[0] * 3.1 + v[2] * 4.3 + v[1] * 2))
 def thing(name, reach=200, foot=.5):
     def f(fn): KIT[name] = fn; REACH[name] = reach; FOOT[name] = foot; return fn
     return f
 def kalpak(m, x, y, z, n=8):      # the tall white felt hat with its dark turned-up brim
     m.lathe(x, y, z, [(.15, 0), (.175, .03), (.15, .09), (.145, .10)], n, '#2a2826'); m.lathe(x, y + .06, z, [(.14, 0), (.125, .14), (.07, .27), (.01, .31)], n, FELT)
 def man(m, x, z, yaw, far, coat, legs, sit=0, y=0., arms=(), hat='kalpak', scarf=RED):
-    m.marks = False; own = m.lathe; m.lathe = lambda *a, **k: None; T = person(m, x, z, yaw, 1 if far else 0, coat, legs, scarf, sit, y, arms); m.lathe = own; h = (.52 if sit else .92) + .80
+    m.marks = False; own = m.lathe; m.lathe = lambda x_, y_, z_, prof, *a, **k: None if prof[0] == (.25, 0) else own(x_, y_, z_, prof, *a, **k); T = person(m, x, z, yaw, 1 if far else 0, coat, legs, scarf, sit, y, arms); m.lathe = own; h = (.52 if sit else .92) + .80
     if hat == 'kalpak': p = T((0, h + .02, 0)); kalpak(m, *p)
     else: p = T((0, h - .02, .035)); m.ball(*p, .168, scarf, 9, sy=.98); q = T((0, h - .16, .10)); m.ball(*q, .11, scarf, 7, sy=1.1)      # (a headscarf, tied behind)
     return T
@@ -142,6 +142,7 @@ for i, (sz, sd) in enumerate((((3.4, 3.0, 2.6), 41), ((4.6, 3.9, 3.0), 57), ((2.
 for i, sz in enumerate(((1.1, .75, .9), (1.6, 1.05, 1.3), (2.3, 1.4, 1.8))):
     def small(far, i=i, sz=sz): m = K(60 + i); m.marks = False; boulder(m, sz, 160 + i, 1 if far else 2); far or [boulder(m, np.array(sz) * k, 170 + i * 5 + j, 1, at=(math.cos(a) * sz[0] * 1.2, 0, math.sin(a) * sz[2] * 1.2)) for j, (a, k) in enumerate(((.6, .34), (3.1, .26)))]; return m
     thing(f'ks_tash{i}', 240)(small)
+for n in ('tf_capita', 'tf_gard'): KIT[n], REACH[n], FOOT[n] = TF.KIT[n], TF.REACH[n], TF.FOOT[n]
 KIT['sv_wimpel'], REACH['sv_wimpel'], FOOT['sv_wimpel'] = TF.KIT['sv_wimpel'], TF.REACH['sv_wimpel'], TF.FOOT['sv_wimpel']
 
 

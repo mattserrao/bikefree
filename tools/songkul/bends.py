@@ -18,7 +18,7 @@ DROPS = [(7340, 7880), (8200, 8340), (8690, 9340), (9660, 10000), (10360, 10960)
 
 
 def apply(S, api):
-    A, B = plan.WALLS; wall = {'color': '#aea692', 'cope': '#ddd5c2', 'offM': 4.6, 'parapetM': .62, 'leanM': .5, 'verge': '#7d7350', 'earth': True, 'vergeLowM': .12, 'maxM': 12, 'pierM': 0, 'minDropM': 1.2, 'coursesM': .55}
+    A, B = plan.WALLS; wall = {'color': '#aea692', 'cope': '#ddd5c2', 'offM': 4.6, 'parapetM': .62, 'leanM': .5, 'verge': '#7d7350', 'earth': True, 'vergeLowM': .12, 'maxM': 12, 'pierM': 0, 'minDropM': 1.2, 'coursesM': .55, 'leastM': 60, 'closeM': 14}
     S['terraceWalls'] = [{'fromM': A, 'toM': B, 'side': sd, **wall, 'gaps': hill(sd, A, B)} for sd in ('left', 'right')]
     S['hairpinWalls'] = {'skip': [[A, B]]}; S['groundMesh'] = {'fineCells': 48, 'fineRoad': True, 'wallFeet': True, 'abreast': True, 'easeM': [7, 26], 'terraces': [[a, b] for a, b in legs(A, B)]}
     S['viewLanes'] = [{'fromM': 6050, 'toM': 7200, 'widthM': 60}, {'fromM': 7200, 'toM': 17700, 'widthM': 60}]
