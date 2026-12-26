@@ -1340,7 +1340,7 @@ export const MAPS = {
       A.push({ id: 'villages', name: 'The green line', description: 'Ride through both mud-brick villages before the desert begins', icon: 'landmark', criteria: visit('villages') });
       A.push({ id: 'secrets', name: 'Who goes there?', description: 'Ride past the fallen king, the rider on the temple wall and both mummies', icon: 'landmark', criteria: visit('secrets') });
       if (c) A.push({ id: 'canyon', name: 'Last red light', description: 'Climb the Red Canyon', icon: 'kom', criteria: c });
-      return [...A, ...japanStage(ctx, 'the pyramids', 'Ride the Grand Prix of the Pyramids to the line below the three pyramids'), ...standardAchievements(ctx, { name: 'Cairo', ride: 22, total: [100, 500], firstKom: 'First climber’s prize', allSprints: 'Desert sprinter' })];
+      return [...A, ...japanStage(ctx, 'the pyramids', 'Ride the Grand Prix of the Pyramids to the line below the three pyramids'), ...standardAchievements(ctx, { name: 'Cairo', ride: 22, total: [100, 500], firstKom: 'First climber’s prize', allSprints: 'Faster than the caravan' })];
     },
   },
   // [patagonia, 18 Dec] the Patagonia row (the kit hangs on -stage, -lakes, -steppe, -climb, -channel, -last: js/kit/catalog.js)
