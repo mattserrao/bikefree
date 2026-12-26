@@ -14,7 +14,7 @@ def braids():
 
 def apply(S, api):
     END, FIN, info, town = (api[k] for k in ('END', 'FIN', 'info', 'town'))
-    S['description'] = TEXT; S['place'] = [api['put']('nz_centre', 5814, 'right', 46, clearM=34, unlessBuilt=0)]; S['treeRows'] = []; S['paving'] = []; S['streams'] = [q for q in S['streams'] if 'Tasman' not in q['name']]; S['life'].pop('movers', None); S.pop('visitors', None); S['switchbacks'] = False; S['placeTrim'] = True; S['placeReachM'] = {}
+    S['description'] = TEXT; S['place'] = [api['put']('nz_centre', 5814, 'right', 46, clearM=34, unlessBuilt=0)]; S['treeRows'] = []; S['paving'] = []; S['streams'] = [q for q in S['streams'] if 'Tasman' not in q['name']]; S['life'].pop('movers', None); S.pop('visitors', None); S['switchbacks'] = False; S['placeTrim'] = True; S['placeReachM'] = {'ak_lupins': 330}
     for k in ('osm', 'relief', 'frontRow', 'buildings'): S.pop(k, None)
     S['terrainBuild'] = {'note': 'built by tools/aoraki/land.py'}; S['places'] = {'buildingsM': 0, 'liftsM': 0, 'powerM': 0, 'landcoverCellM': 20, 'trimM': 5.4}; S['homes'] = {'set': 'southisland', 'map': False, 'seed': 631, 'yards': False, 'place': []}
     S['snowLineM'], S['treelineM'] = 2050, 1250; S['coastRocks'] = False; S['rocks'] = {**S.get('rocks', {}), 'kind': 'schist', 'amount': .5, 'crags': .2}

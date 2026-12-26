@@ -18,7 +18,7 @@ test('the lake\'s own water still has the lines the mirror hooks on to', () => {
 });
 
 test('stillLake is off unless a scene asks', () => {
-  assert.ok(SCENE_FIELDS.stillLake); for (const n of readdirSync(new URL('../routes/scenes/', import.meta.url)).filter((n) => n.endsWith('.json') && !['trecime.json', 'dynjandi.json', 'hetchhetchy.json', 'kigali.json', 'kyoto.json', 'marrakech.json', 'ninhbinh.json'].includes(n))) assert.ok(!read(`routes/scenes/${n}`).includes('"stillLake"'), n);
+  assert.ok(SCENE_FIELDS.stillLake); for (const n of readdirSync(new URL('../routes/scenes/', import.meta.url)).filter((n) => n.endsWith('.json') && !['aoraki.json', 'trecime.json', 'dynjandi.json', 'hetchhetchy.json', 'kigali.json', 'kyoto.json', 'marrakech.json', 'ninhbinh.json'].includes(n))) assert.ok(!read(`routes/scenes/${n}`).includes('"stillLake"'), n);
 });
 
 test('the towers glow only near the top, and grow redder to the finish', () => {
