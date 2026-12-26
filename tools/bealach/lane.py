@@ -10,7 +10,7 @@ def apply(S, api):
     T = walls.kit(S); S['roadKit']['kits'] = ['models/bealach/street.json']; S['roadKit']['lie'].update({'be_walla': 4, 'be_wallb': 4, 'be_kerbwall': 4}); END = way.END
     def W(a, b, sd, lat, k=DRY, **o):
         walls.beside(T, way, a, b, sd, lat, k, **{'ruin': False, **o})
-        for i, m in enumerate((a - .3, b + .3)): T.append({'asset': 'be_stone' + 'abc'[int(a + i) % 3], 'atM': round(m, 1), 'side': sd, 'lat': lat + .15, 'rot': int(a * 7 + i * 90) % 360, 'scale': 1.25 if k is KERB else 1.7})      # (a great stone closes each end)
+        for i, m in enumerate((a + .5, b - .3)): T.append({'asset': 'be_stone' + 'abc'[int(a + i) % 3], 'atM': round(m, 1), 'side': sd, 'lat': lat + .15, 'rot': int(a * 7 + i * 90) % 360, 'scale': .85 if k is KERB else 1.05})      # (a great stone closes each end)
     it = lambda asset, m, sd, lat, **o: T.append({'asset': asset, 'atM': m, 'side': sd, 'lat': lat, **o}); over = lambda P, s: walls.over(T, way, P, DRY, seed=s, clear=5)
     S['homes']['fields'] = []; S['mountainRoad']['guardwalls'] = []; S['road']['narrow'] = {'k': .58, 'keep': [[0, 1560], [END - 330, END]], 'easeM': 120}
     # 1 Kishorn: croft walls above the road, low ones to the loch
