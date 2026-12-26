@@ -4149,12 +4149,19 @@ One damp road surface with about 200 junctions, PPG Place as mirrored glass, the
 - [x] Shared engine: distance to the road line for trees and poles, heights kept for things at sea, homes by their front door, rock, wet roads, own weather on five routes, Uyuni's gold and mirror
 - [ ] Still open: famous sights, repeated faults, the weakest routes (Project doc route-audit-fixes-2026-12-23)
 
-## v1.121.0 — Stelvio: the Pittsburgh treatment (branch `treat-stelvio-test`, PR #372, 26 Dec)
+## v1.122.0 — Stelvio: the Pittsburgh treatment (branch `treat-stelvio-test`, PR #372, 26 Dec)
 
 - **The ride:** `stelvio`, 24.24 km; line, gradients, segments, race rules and the 48 numbered bends as before. Prato at first light, a stream gorge with cut rock, the fort of Gomagoi, a sunlit hamlet, the Ortler (moved about 4 km nearer) over Trafoi with an ice fall, dark woods, Weisser Knott, deep snow from Franzenshöhe, coloured smoke running up the whole wall of bends, walled bends with a find at most of them, an open pass, and a finish view back over every bend.
 - **Work** in `tools/stelvio/`, called from `treated()` in `tools/iconic_scenes.py`; models in `models/stelvio/`.
 - **New parts, off unless asked:** `terraceWalls`, `groundMesh.terraces`, `fanSmoke` keys `onM`, `farM`, `cloudFall` keys `front`, `liftM`, `snowWalls.crisp`. Test: `test/stelvio-parts.test.mjs`.
 - **Review agent 18/30, own score 26/30 after the fixes.** Trafoi 340 to 194 draws with shadows. Ortler 0.7° to 21.6° of the picture. New download 1.6 MB zipped. Not checked: real frame rate, a real phone, motion.
+
+## v1.121.0 — Erie Canal: the Pittsburgh treatment (branch `treat-eriecanal-test`, PR #376, 26 Dec)
+
+- **The ride:** `eriecanal`, 24.04 km, line, climbs and segments unchanged. One October day from canal mist to low gold: Camillus as a brick and clapboard canal village, a canal festival on the towpath (stalls, boats, pumpkin regatta, low bridge, lock), farm hills, Amboy's covered bridge, a stone aqueduct of seven arches over a dug-out creek valley, crossed beside a mule-drawn packet boat; the finish camera flies out and looks down on it.
+- **Built in** `tools/eriecanal/`; `tools/fingerlakes_scenes.py` changed only at the end of `eriecanal()`. Models in `models/eriecanal/`.
+- **New parts, off unless asked:** `towBoat` (a boat drawn by harnessed mules with a driver), `groundSteam.vents[].upM`, `streams[].raise: false` (a canal carried by a model), animals `towMule` and `towMuleGrey`, round-crowned trees `domeflame`, `domegold`, `domeblood`, `domerust`.
+- **Review agent 20/30, own score 26/30 after the fixes.** About 250 draws and 2.7 M triangles with shadows at the heaviest places on High (at the triangle limit). Not checked: real frame rate, motion, a real phone, Reverse.
 
 ## v1.120.0 — Cairo and the Pyramids: a new route (branch `treat-cairo-test`, PR #367, 25 Dec)
 
