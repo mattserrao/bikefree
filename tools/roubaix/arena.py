@@ -121,6 +121,9 @@ def cutwalls(far):
             c = [(p[0] + N[j][0] * w, p[1] + N[j][1] * w) for p, j, w in ((a, i, w0), (b, i + 3, w0), (b, i + 3, w1), (a, i, w1))]
             if min(ohere(v)[1] for v in c) < -.6 : continue
             m.face(q(a, i, w0), q(b, i + 3, w0), q(b, i + 3, w1), q(a, i, w1), tint(CONC, .95 + .05 * (i % 2)), (0, 1, 0))
+    F = np.array([plan.at(v) for v in np.arange(gate_at() - 9, plan.IN + 12.1, 3.0)]); U = np.gradient(F, axis=0); U /= np.hypot(*U.T)[:, None]; M_ = np.c_[U[:, 1], -U[:, 0]]
+    for i in range(len(F) - 1):      # and under it and the track's cut edge a second one, so that no gap opens on the way in
+        q = lambda j, w: (F[j][0] + M_[j][0] * w, -.012, -(F[j][1] + M_[j][1] * w)); m.face(q(i, -6.5), q(i + 1, -6.5), q(i + 1, 7.2), q(i, 7.2), tint(CONC, .97), (0, 1, 0))
     return m
 def gate_at():
     """where the gatehouse stands: the metre at which the road leaves the terraces' outer wall behind, seen from inside"""
@@ -168,7 +171,7 @@ def canopy(span, high, cols):
         o = ob - .1; m.face(P3(a, o, h(a) + 1.2), P3(b, o, h(b) + 1.2), P3(b, o, top + .1), P3(a, o, top + .1), '#5c4a3c', to); m.face(P3(a, ob + .55, h(a) + 1.2), P3(b, ob + .55, h(b) + 1.2), P3(b, ob + .55, top + .1), P3(a, ob + .55, top + .1), BRICK, tuple(-v for v in to))
         for s_ in (a, b): sg = -1 if s_ == a else 1; m.tri(P3(s_, ob, top + .2), P3(s_, ob, top - 2.2), P3(s_, of + .4, front + .2), '#6d7f78', (0, 0, -sg if abs(track(a, 0)[1]) < 1 else sg))
         # flags' poles and a clock on the ridge
-        s_ = (a + b) / 2; p = np.array(P3(s_, of + .3, front + .4)); m.box(p[0], p[1], p[2], .5 if abs(to[0]) > .5 else 3.4, 3.2, 3.4 if abs(to[0]) > .5 else .5, WHITE); c = p + np.array((np.sign(to[0]) * .29, 1.65, 0)); m.lathe(*c, [(0.01, 0), (1.25, .0), (1.25, .06)], 18, '#f7f2e4', .35, axis=to); m.rod(c + np.array((np.sign(to[0]) * .1, 0, 0)), c + np.array((np.sign(to[0]) * .1, .85, 0)), .05, .05, 4, '#1c1c1e'); m.rod(c + np.array((np.sign(to[0]) * .1, 0, 0)), c + np.array((np.sign(to[0]) * .1, .2, -.6)), .06, .06, 4, '#1c1c1e')
+        s_ = (a + b) / 2; p = np.array(P3(s_, of + .3, front + .4)); m.box(p[0], p[1], p[2], .5 if abs(to[0]) > .5 else 3.4, 3.2, 3.4 if abs(to[0]) > .5 else .5, WHITE); c = p + np.array((np.sign(to[0]) * .29, 1.65, 0)); m.lathe(*c, [(1.25, 0), (1.25, .06), (.01, .06)], 18, '#f7f2e4', .35, axis=to); m.rod(c + np.array((np.sign(to[0]) * .1, 0, 0)), c + np.array((np.sign(to[0]) * .1, .85, 0)), .05, .05, 4, '#1c1c1e'); m.rod(c + np.array((np.sign(to[0]) * .1, 0, 0)), c + np.array((np.sign(to[0]) * .1, .2, -.6)), .06, .06, 4, '#1c1c1e')
         return m
     return f
 thing('vd_roof0', reach=1800)(canopy((HOME[0] + 1, HOME[1] - 1), 1, 11)); thing('vd_roof1', reach=1800)(canopy((BACK[0] + 1, BACK[1] - 1), 2, 11))
