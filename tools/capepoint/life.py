@@ -3,6 +3,9 @@ import math
 from . import plan as P, way as W
 
 
+GRAZE = [(m, sd, l, k, n, sp, z) for m, sd, l, k, n, sp, z in ((10560, 'right', 13, 'springbok', 6, 6, 1.15), (13290, 'left', 13.5, 'bontebok', 8, 6.5, 1.2), (14020, 'right', 14, 'plainszebra', 6, 7, 1.15), (14830, 'right', 13, 'bontebok', 6, 6, 1.2), (15590, 'left', 13, 'ostrich', 5, 5.5, 1.25), (16585, 'left', 14, 'springbok', 9, 7, 1.15), (17860, 'left', 14, 'bontebok', 9, 7, 1.2), (19700, 'right', 13.5, 'plainszebra', 7, 7, 1.15), (20800, 'right', 13, 'ostrich', 6, 6.5, 1.25), (21330, 'left', 13.5, 'bontebok', 8, 6.5, 1.2), (22120, 'right', 13, 'springbok', 8, 6.5, 1.15), (23690, 'left', 10.5, 'chacma', 5, 4, 1.35))]
+
+
 def off(m, bearing, d): x, y = W.pos(m); return W.ll7(x + math.sin(math.radians(bearing)) * d, y + math.cos(math.radians(bearing)) * d)
 
 
@@ -11,11 +14,12 @@ def apply(S, api):
     herd = lambda m, sd, l, k, n, sp, **o: {'atM': m, 'side': sd, 'lat': l, 'kind': k, 'count': n, 'spreadM': sp, **o}
     # ---- the colony, then grazers of the heath, near the road
     S['herdSpots'] = [herd(m, sd, l, 'penguin', n, sp, scale=k, faceDeg=round(W.head(m) + (150 if sd == 'left' else 210)) % 360) for m, sd, l, n, sp, k in ((2486, 'left', 7.4, 9, 3.6, 1.9), (2530, 'left', 7.8, 12, 4.6, 1.8), (2556, 'right', 7.2, 6, 3, 1.9), (2610, 'left', 7.6, 12, 4.6, 1.9), (2648, 'left', 7.6, 8, 3.4, 2.0), (2730, 'left', 7.8, 14, 5, 1.9), (2764, 'left', 7.4, 9, 3.6, 2.0), (2820, 'left', 7.8, 13, 5, 1.8), (2856, 'right', 7.2, 8, 3.4, 1.9), (2900, 'left', 7.6, 12, 4.6, 2.0), (2944, 'left', 7.8, 14, 5, 1.8), (3004, 'left', 7.6, 12, 4.6, 1.9), (3040, 'right', 7.4, 7, 3.4, 1.9), (3088, 'left', 7.8, 13, 5, 1.9), (2650, 'left', 47, 26, 15, 1.7), (2800, 'left', 49, 28, 16, 1.7), (3020, 'left', 48, 24, 15, 1.7))]
-    S['herdSpots'] += [herd(13290, 'left', 17, 'bontebok', 8, 9, scale=1.1), herd(14020, 'right', 18, 'plainszebra', 6, 9), herd(14830, 'left', 16, 'bontebok', 7, 8, scale=1.1), herd(15560, 'right', 16, 'ostrich', 5, 7, scale=1.15), herd(16540, 'right', 17, 'springbok', 9, 10), herd(17560, 'left', 16, 'bontebok', 9, 10, scale=1.1), herd(19700, 'right', 16, 'plainszebra', 7, 9), herd(20790, 'right', 16, 'ostrich', 6, 8, scale=1.15), herd(21330, 'left', 17, 'bontebok', 8, 9, scale=1.1), herd(22120, 'left', 15, 'springbok', 8, 9), herd(23540, 'left', 12, 'chacma', 4, 5, scale=1.2), herd(10560, 'right', 13, 'springbok', 6, 8)]
+    S['herdSpots'] += [herd(m, sd, l, k, n, sp, scale=z) for m, sd, l, k, n, sp, z in GRAZE]
     S['herdCrossing'] = [{'atM': m, 'from': f, 'kind': 'penguin', 'count': n, 'fromLat': 8.5, 'toLat': 8.5, 'leadM': 105, 'clearM': 26, 'fileM': 9, 'slantM': 2, 'scale': 1.9} for m, f, n in ((2575, 'left', 9), (2776, 'right', 11), (2972, 'left', 12))]
+    S['roadKit']['bare'] = [[m, l if sd == 'right' else -l, sp + 2.5] for m, sd, l, k, n, sp, z in GRAZE]      # (a trodden clearing under each herd, so that nothing hides it)
     # ---- the set pieces
     a, b = P.WALL; S['stampede'] = [{'fromM': a, 'toM': b, 'side': 'left', 'kind': ['chacma', 'chacma', 'chacmaYoung'], 'count': 11, 'lat': 4.62, 'wideM': .25, 'fileM': 2.7, 'longM': 29, 'leadM': 7, 'awayM': 26, 'dust': False, 'scale': 1.4, 'stays': True, 'gait': .8, 'onM': .57, 'smooth': True},
-                                {'fromM': P.RACE[0], 'toM': P.RACE[1], 'side': 'right', 'kind': ['ostrich'], 'count': 20, 'lat': 7.4, 'wideM': 9, 'longM': 26, 'leadM': 6, 'awayM': 110, 'dust': '#dccfae', 'scale': 1.4, 'stays': True, 'smooth': True}]
+                                {'fromM': P.RACE[0], 'toM': P.RACE[1], 'side': 'right', 'kind': ['ostrich'], 'count': 20, 'lat': 7.4, 'wideM': 9, 'longM': 26, 'leadM': 6, 'awayM': 110, 'dust': False, 'scale': 1.4, 'stays': True, 'smooth': True}]
     for m, k, r in ((9368, 0, 15), (9371, 2, -20), (9376, 1, 40), (9382, 0, -35)): t.it(f'bobbejaan{k}', m, 'right', 7.0 + .5 * k, rot=r, scale=1.35)
     for m, k in ((9012, 0), (9016, 2), (9745, 1), (12604, 0), (24180, 2)): t.it(f'bobbejaan{k}', m, 'left' if m < 24000 else 'right', 4.62, y=round(W.ele(m) + (.57 if m < 12000 or m > 22000 else .0), 2), rot=180 if m < 9500 else 0, scale=1.35, foot=False)
     q = 22750; way = ((22480, 214, 860), (22690, 204, 760), (22800, 193, 690), (22950, 179, 650), (23080, 167, 720), (23220, 157, 900))

@@ -204,6 +204,17 @@ def silver(k):
 for _k in range(3): thing(f'silwer{_k}', 620, 1.2)(silver(_k))
 
 
+def aloe(k):
+    def f(far):      # a bitter aloe, 1.9 m: a rosette of thick grey-green leaves, candles of orange-red flowers
+        m = M(85 + k); R = np.random.default_rng(85 + k); n = N(far, 26, 13); G = ('#7f9478', '#8a9c84', '#72886f')[k]; m.rod((0, -.4, 0), (0, .5, 0), .13, .12, N(far, 6, 4), '#8c7c62')
+        for i in range(n): a = i * 2.39996; t = i / n; leaf(m, (math.cos(a) * .08, .42 + .16 * t, math.sin(a) * .08), (math.cos(a), .25 + 1.3 * t, math.sin(a)), .78 - .2 * t, .16 * N(far, 1, 1.4), tint(G, R.uniform(.82, 1.12)), .10)
+        for i in range((4, 3, 5)[k]):
+            a = i * 2.4 + .5; x, z = math.cos(a) * .20, math.sin(a) * .20; h = 1.55 + .28 * ((i * 7) % 3) / 2; m.rod((x * .3, .55, z * .3), (x, h - .42, z), .028, .022, 4, '#7c6a4a'); m.lathe(x, h - .46, z, [(.03, 0, '#f0a63c'), (.085, .06, '#ee8a2c'), (.08, .24, '#dd4f24'), (.05, .42, '#b93322'), (.01, .52, '#96281e')], N(far, 8, 5), '#dd4f24')
+        return m
+    return f
+for _k in range(3): thing(f'aalwyn{_k}', 300, .7)(aloe(_k))
+
+
 @thing('riet', 240, .7)
 def reeds(far):      # tall restio reeds at the water, 2.2 m, rust-brown heads
     m = M(80); R = np.random.default_rng(80)

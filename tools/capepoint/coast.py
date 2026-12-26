@@ -1,4 +1,4 @@
-"""The shore of False Bay: the penguins' cove among round granite, coves and boats, the cut cliff to Smitswinkel."""
+"""The shore of False Bay: the penguins' cove among round granite, coves and boats, milkwoods, aloes, the cliff to Smitswinkel."""
 import math
 import numpy as np
 from . import plan as P, way as W
@@ -36,19 +36,24 @@ def apply(S, api):
     for m in np.arange(*DECK, 4.): t.it('vlonder', m, 'left', 7.2, face='along', rot=90, y=round(W.ele(float(m)) - .42, 2), foot=False)
     for i in range(5): t.it(f'hok{i}', 2946 + 3.4 * i, 'left', 46, face='road', rot=180)
     # ---- coves further on: a heap every few turns of the pedals, by twos and threes, none where the bay itself is the view
-    for i, m in enumerate((3480, 3560, 3660, 3700, 4080, 4170, 4330, 4390, 4560, 4840, 4910, 5110, 5180, 5420, 5490, 5900, 5990, 6190, 6260, 6480, 6680, 6740, 6980, 7060, 7300, 7380, 7600, 7820, 7890, 8080, 8160)):
+    for i, m in enumerate((4090, 4150, 4215, 4260, 4330, 4385, 4450, 4510, 4560, 4640, 4690, 4760, 4830, 4880, 4950, 5010, 5080, 5130, 5200, 5270, 5320, 5400, 5460, 5530, 5580, 5930, 6010, 6090, 6160, 7020, 7230, 7470, 7650, 7880, 8110)):
         big(m, 'right', (10.8, 12.5, 11.4, 14)[i % 4], ('dace', 'bce', 'cce', 'dbcce')[i % 4], (.95, 1.2, .8, 1.3)[(i * 3) % 4])
         if i % 2: s = shore(m); s and s < 150 and big(m + 30, 'left', s - 3, ('dabc', 'adcb', 'ddac')[i % 3], (1.8, 2.3, 2.0)[i % 3], .6)
-    for i, m in enumerate((3950, 4460, 4700, 5300, 6080, 6560, 7180, 7700)): big(m, 'left', 11.5, ('ce', 'ec', 'ac')[i % 3], (.8, .7, .75)[i % 3])
+    for i, m in enumerate((3840, 4120, 4300, 4470, 4600, 4730, 4900, 5060, 5240, 5380, 5520, 6080, 7180, 7700)): big(m, 'left', 11.5, ('ce', 'ace', 'ac', 'bce')[i % 4], (.85, .7, .75, .9)[i % 4])
     # ---- Miller's Point: boats drawn up on the grass, a tidal pool, people
     for i, (m, l, r) in enumerate(((5668, 9.5, 70), (5677, 10.4, 84), (5686, 9.2, 96), (5697, 10.6, 78), (5774, 9.8, 100), (5785, 10.8, 82))): t.it(f'boot{i % 3}', m, 'left', l, face='road', rot=r, scale=1.15)
     t.it('tafel', 5730, 'left', 9); t.it('tafel', 5745, 'left', 11, rot=30); t.folk(5738, 'left', [7.5, 12], 8, 11, 'mixed', 'around'); s = shore(6000); 
     if s: x, y = W.pos(6000, -(s + 6)); t.pin('cp_kranspool_wornrock', x, y, W.head(6000) + 90, .05, scale=1.25)
     s = shore(4980) or 90; x, y = W.pos(4980, -(s + 16)); t.pin('cp_kransseal_wornrock', x, y, 40, .1, scale=1.9)
-    # ---- the cut cliff: rock in level beds at the road's inner edge, broken off three times
-    for k, (u, v) in enumerate(((8420, 8720), (8800, 9060), (9420, 9640), (9760, 10010))):
-        S.setdefault('rockCuts', []).append({'fromM': u, 'toM': v, 'side': 'right', 'footM': 6.5, 'maxM': (13, 10, 15, 11)[k], 'minM': 1.6, 'backM': 10, 'bedM': (1.6, 2.1, 1.4, 1.8)[k], 'jointM': 10, 'deepM': .8, 'color': ('#857a68', '#8c7c66')[k % 2], 'color2': ('#a99b84', '#b09a7c')[k % 2], 'wet': 0, 'phone': .12, 'seed': k, 'plain': True}); [t.take(q, 'right', 9, 6) for q in range(u, v, 8)]
-    for i, m in enumerate((8230, 8330, 9110, 9180, 9260, 9340, 10080, 10180, 10290)): big(m, 'right', (12, 10.8, 13)[i % 3], ('dace', 'ace', 'bce')[i % 3], (1.2, .9, 1.35)[i % 3])
+    # ---- bathing boxes in a row, milkwoods over the road, aloes on the hill, then sandstone that breaks out of the cliff
+    for i in range(20): t.it(f'hok{(i * 3 + i // 5) % 5}', 5816 + 3.6 * i, 'right', 8.4, y=round(W.ele(5816 + 3.6 * i) - .1, 2), r=1.6)
+    S['treeRows'] = [{'fromM': u, 'toM': v, 'lateralM': l, 'everyM': e, 'species': ['melkhout0', 'melkhout1'], 'gap': .1, 'sides': sd, 'scale': k} for u, v, l, e, sd, k in ((6240, 6960, 9.5, 17, 'right', 1.05), (6250, 6950, 15.5, 21, 'right', 1.2), (6260, 6940, 9.2, 26, 'left', .95), (1430, 1540, 9.5, 24, 'left', 1.0))]
+    for m in range(7040, 8200, 3):
+        for sd, share in (('right', .85), ('left', .22)):
+            if R.random() < share: q, l = m + R.uniform(-2, 2), 6.4 + 12 * R.random() ** 1.9; t.free(q, sd, l, .8, 5.3) and t.it(f'aalwyn{R.randrange(3)}', q, sd, l, r=.6, scale=round(R.uniform(.85, 1.4), 2), rot=R.randrange(360))
+    from .rocks import SKIN
+    for i, (m, k, c) in enumerate(P.CLIFF): l = 8.2 + 3.6 * k; t.big(f"kp_klip{c}{SKIN.get(c, '_erratic')}", m, 'right', l, r=5 * k, rot=R.randrange(-10, 11), scale=k, y=-round(1.1 * k, 2), clearM=round(7 * k), unlessBuilt=0)
+    for i, m in enumerate((8270, 8480, 8700, 8950, 9120, 9345, 9400, 9650, 9820, 10010, 10110, 10310)): big(m, 'right', (10.8, 9.8, 11.4)[i % 3], ('ce', 'ec', 'ace')[i % 3], (.8, .7, .9)[i % 3])
     # white water at the rocks below, a breath out in the bay
     S['swellBursts'] = [{'atM': m, 'right': -(q + 14), 'y': 0, 'highM': h, 'wideM': h * .9, 'everyS': 8.6 + 1.3 * (i % 4), 'phase': round((i * .381) % 1, 2), 'puffs': 50, 'sizeM': 4.2} for i, (m, h) in enumerate(((2560, 7), (2850, 8), (3060, 7), (4360, 9), (5140, 8), (6700, 10), (7340, 11), (8120, 12), (8640, 13))) if (q := shore(m))]
     S['afloat'] = [{'asset': 'za_walvis', 'kind': 'surface', 'atM': m, 'right': -r, 'headDeg': d, 'scale': 1.6, 'phase': p, 'everyS': 15, 'upS': 7, 'deepM': 4, 'goM': 30} for m, r, d, p in ((3560, 230, 160, .1), (4760, 240, 190, .5), (4800, 300, 200, .62), (7060, 260, 150, .3), (8900, 330, 200, .0))] + [{'asset': 'za_skuit', 'kind': 'boat', 'atM': m, 'right': -r, 'headDeg': d, 'scale': 1.2, 'phase': p, 'heaveM': .5, 'pitchDeg': 4, 'rollDeg': 4} for m, r, d, p in ((360, 300, 60, .2), (1300, 330, 140, .6), (2300, 260, 90, .4), (5760, 210, 40, .8), (6500, 240, 120, .1))]
