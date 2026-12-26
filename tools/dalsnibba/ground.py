@@ -54,7 +54,7 @@ def cover():
     magic, H, body = read(PLACES); L = H['landcover']; assert NOTE not in H.get('provenance', {}).get('edits', []), 'already shaped: check the places out first'
     a = np.frombuffer(body, np.uint8, L['nx'] * L['ny']).reshape(L['ny'], L['nx']).copy(); J, I = np.mgrid[0:L['ny'], 0:L['nx']]; la, lo = L['north'] - (J + .5) * L['cellM'] / L['mlat'], L['west'] + (I + .5) * L['cellM'] / L['mlon']
     a[(a == 10) & (la < 62.0985)] = 4; R = np.random.default_rng(5); n = gaussian_filter(R.standard_normal(a.shape), 2.2); n /= n.std(); g = Grid(GRID); h = coarse(g, la, lo)
-    bare = np.isin(a, (4, 5, 6, 10, 13)) & (h > 880 + 45 * n); a[bare] = np.where(n[bare] > .75, 6, np.where(n[bare] > -.35, 7, 8)); write(PLACES, magic, H, a.tobytes(), NOTE); print(int(bare.sum()), 'cells of pasture → rock and scree')
+    bare = np.isin(a, (4, 5, 6, 10, 13)) & (h > 820 + 45 * n); a[bare] = np.where(n[bare] > .1 + 1.2 * np.clip((h[bare] - 960) / 160, 0, 1.4), 6, np.where(n[bare] > -.6, 7, 8)); write(PLACES, magic, H, a.tobytes(), NOTE); print(int(bare.sum()), 'cells of pasture → rock and scree')
 
 
 def coarse(G, la, lo):

@@ -15,6 +15,6 @@ def apply(S, api):
                                {'asset': 'no_skoyteb', 'path': [[0, 62.1032, 7.2010], [3400, 62.1052, 7.1960], [19990, 62.1078, 7.1905]], 'scale': 1.6, 'wakeM': 120, 'wakeWideM': 24, 'rollDeg': 3}], 'foam': [[0, .8]]}
     fall = lambda name, la, lo, h, w: {'name': name, 'lat': la, 'lon': lo, 'upM': 8, 'downM': h, 'widthM': w, 'wetM': 26, 'bold': 1, 'liftM': 2.5}
     ours = [fall('The great fall', *GREAT), fall('The fall over the village', *NEAR)] + [fall(f'Sister {i + 1}', *q) for i, q in enumerate(SISTERS)]; near = lambda f: min(math.hypot((f['lat'] - q['lat']) * way.K, (f['lon'] - q['lon']) * way.KX) for q in ours)
-    S['mountainRoad']['waterfalls'] = ours + [{**f, 'widthM': round(f['widthM'] * 1.5, 1)} for f in S['mountainRoad']['waterfalls'] if near(f) > 900 and f['lat'] < 62.095][::2]
+    S['mountainRoad']['waterfalls'] = ours + [{**f, 'widthM': round(f['widthM'] * 2.2, 1)} for f in S['mountainRoad']['waterfalls'] if near(f) > 900 and f['lat'] < 62.095][::3]      # (few and broad: many thin ones read as scratches)
     s = lambda name, a, b, topM, wideM, **o: dict(name=name, lat=a, lon=b, topM=topM, wideM=wideM, **o)
-    S['sights'] = S.get('sights', []) + [s('Geirangerfjord', 62.1110, 7.1853, 40, 700, minDeg=4), s('The great fall', GREAT[0] - .0016, GREAT[1], 850, 200, footM=60, minDeg=6)]
+    S['sights'] = S.get('sights', []) + [s('Geirangerfjord', 62.1110, 7.1853, 40, 700, minDeg=3, share=.005), s('The great fall', GREAT[0] - .0016, GREAT[1], 850, 200, footM=60, minDeg=6)]

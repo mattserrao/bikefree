@@ -5,7 +5,7 @@ from . import way
 # metre: (hill side, falling side) in metres
 HIGH = [(16600, 0, 0), (16640, .5, 0), (16700, .3, 0), (16780, .8, 0), (16850, .2, 0), (16930, .9, 0), (17020, 1.0, 0), (17150, 1.5, 0), (17330, 1.7, 0), (17500, 2.0, 0), (17700, 2.4, 0), (17900, 2.6, 0), (18060, 2.2, 0), (18200, 2.7, .6), (18420, 3.0, 0), (18650, 3.4, 0), (18900, 3.8, 0), (19080, 4.2, .9), (19230, 4.4, 1.4),
         (19330, 4.8, 3.0), (19420, 5.2, 4.4), (19550, 5.6, 5.2), (19700, 6.0, 5.8), (19840, 6.2, 6.2), (19880, 6.2, 6.2), (19892, 5.8, 5.8), (19902, 3.6, 4.6), (19910, .8, 3.8), (19920, 0, 3.0), (19940, 0, 2.0), (19960, 0, 1.0), (19980, 0, 0), (19990, 0, 0)]
-NICHES = [(18236, 'left', 9, 9.5)]      # where something stands in front of the snow: (metre, side, half as long, how far back the wall steps)
+NICHES = [(18236, 'left', 9, 9.5), (18990, 'left', 4, 8.2), (18990, 'right', 4, 8.2)]      # where something stands in front of the snow: (metre, side, half as long, how far back the wall steps)
 FROM, STEP = 16600, 10
 
 
@@ -24,6 +24,8 @@ def foot(m, side):
 
 
 def tall(m, right):
+    turn = (way.head(m + 16) - way.head(m - 16) + 180) % 360 - 180
+    if m < 19840 and abs(turn) > 38 and (turn > 0) == right: return 0      # (none on the inside of a tight bend: it would fold)
     s = sum(way.beside(m + q, 14) - way.beside(m + q, -14) for q in (-15, 0, 15)) / 3; w = max(0, min(1, .5 + s / 5)); up, dn = lerp(m, 1), lerp(m, 2)
     if m >= 19840: return up if right else dn      # (the last bend: the right-hand wall stops first, there the fjord lies)
     h = dn + (up - dn) * (w if right else 1 - w); l = foot(m, 'right' if right else 'left'); fall = min(way.beside(m + q, (l + o) * (1 if right else -1)) for q in (-8, 0, 8) for o in (2, 5, 8)); return h if m > 19340 else h * max(0, min(1, (fall + 3.6) / 2.2))      # (none where the land falls away behind it)
