@@ -199,3 +199,5 @@ import { LAUREL_KINDS, LAUREL_CROWNS, LAUREL_BARK } from './laurel-trees.js';
 Object.assign(KINDS, LAUREL_KINDS); Object.assign(CROWNS_MORE, LAUREL_CROWNS); Object.assign(BARK_MORE, LAUREL_BARK);      // [masca treatment] (the laurel forest, by name only)
 import { BEECH_KINDS, BEECH_FORMS, BEECH_BARK, BEECH_CROWNS } from './southern-beech.js';
 Object.assign(KINDS, BEECH_KINDS); Object.assign(FORMS, BEECH_FORMS); Object.assign(BARK_MORE, BEECH_BARK); Object.assign(CROWNS_MORE, BEECH_CROWNS);      // (mountain beech of the Southern Alps: southern-beech.js [aoraki treatment])
+import { CARPATHIAN_KINDS } from './carpathian-trees.js';
+Object.assign(KINDS, CARPATHIAN_KINDS);   // (the Făgăraș mountains' in October, by name only: carpathian-trees.js)
