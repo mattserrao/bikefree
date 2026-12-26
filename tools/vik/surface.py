@@ -32,7 +32,7 @@ def paint(F):
     # how bare the plain is, by the ride's metres: green under the cliffs, black between the glacier and Pétursey
     bare = np.interp(km, [0, 3.4, 4.0, 4.4, 4.9, 6.5, 6.9, 7.3, 9.4, 10.0, 12.4, 13.0], [-.9, -.8, -.25, .30, .80, .80, .15, -.6, -.7, -.42, -.42, -.9]); bare = bare + S(500, 1300, r) * .5 * (side > 0) * S(13, 12, km); A = S(-.07, .13, bare + a * .8 + b * .5) * low
     # moss glows on the old sand
-    moss = S(4.6, 5.0, km) * S(7.2, 6.6, km) * S(.04, .20, b + .5 * c) * low; C = mix(C, mix(one * rgb('#6f7a2c'), rgb('#4e5a26'), S(-.1, .2, c)), moss * .85)
+    moss = S(4.6, 5.0, km) * S(7.2, 6.6, km) * S(110, 260, np.hypot(m - 6260, r * side - 33)) * S(.04, .20, b + .5 * c) * low; C = mix(C, mix(one * rgb('#6f7a2c'), rgb('#4e5a26'), S(-.1, .2, c)), moss * .85)
     # grit before the ice; river beds: dark silt and grey stones; the beach
     grit = S(-260, -120, ice) * S(6, -2, ice); C = mix(C, mix(one * rgb('#4a4540'), rgb('#353230'), S(-.1, .25, b)), grit * .9); A = np.maximum(A, grit * S(-.42, -.05, b + a * .5))
     bed = S(-22, 6, riv + 22 * c); C = mix(C, mix(one * rgb('#57544f'), rgb('#77736c'), S(-.1, .2, c + b * .4)), bed); A = np.maximum(A, bed)
@@ -42,8 +42,12 @@ def paint(F):
     # the cliffs: black rock with moss as green as it gets on every ledge
     cliff = S(.55, .95, sl + .2 * b) * (x < -6400) * S(-5, -40, ice); C = mix(C, mix(one * rgb('#2c2c27'), rgb('#4b4a40'), S(-.1, .2, b)), cliff); A = np.maximum(A, cliff * (.55 + .4 * S(-.1, .2, a)))
     cape = (np.hypot(x + 5270, y - 2800) < 620) & (h > 2); C = np.where(cape[..., None], mix(mix(one * rgb('#2e2d2b'), rgb('#4a4740'), S(-.1, .2, c)), rgb('#55692c'), S(.7, .35, sl)), C); A = np.where(cape, .9, A)
+    # Vík: mown grass between the houses, gravel lanes, the green hill of the church
+    vill = S(-420, -300, x) * S(1330, 1220, x) * S(20, 70, y) * S(620, 540, y) * S(-120, -170, sea) * (m > pb - 60); vill = np.maximum(vill, S(150, 120, np.hypot(x - plan.CHURCH[0], y - plan.CHURCH[1]))); C = mix(C, mix(one * rgb('#4c6a26'), rgb('#6a7f34'), S(-.15, .25, b + .5 * c)), vill); A = np.maximum(A, vill * .92)
+    from vik.places import LANES
+    for (ax, ay), (bx, by) in LANES: t = np.clip(((x - ax) * (bx - ax) + (y - ay) * (by - ay)) / ((bx - ax) ** 2 + (by - ay) ** 2), 0, 1); on = S(12, 5, np.hypot(x - ax - t * (bx - ax), y - ay - t * (by - ay))) * S(7, 12, r); C = mix(C, rgb('#837d72'), on); A = np.maximum(A, on)
     # the pass keeps its own look
-    A = A * (1 - S(pa - 300, pa + 60, m) * S(pb + 60, pb - 200, m) * S(-3900, -3500, x) * (sea < -20))
+    A = A * (1 - S(pa - 300, pa + 60, m) * S(pb + 60, pb - 200, m) * S(-3900, -3500, x) * (sea < -20) * (1 - vill))
     hh, ww = h.shape; P = np.zeros((hh * 2, ww, 3), np.uint8); P[:hh] = np.clip(C, 0, 255); P[hh:, :, 0] = np.clip(A, 0, 1) * 255; os.makedirs(os.path.dirname(PICTURE), exist_ok=True); Image.fromarray(P).save(PICTURE, quality=80, method=6); print(PICTURE.split('/')[-1], (ww, hh * 2), os.path.getsize(PICTURE) // 1024, 'KB', BOX); return A
 
 

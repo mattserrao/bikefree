@@ -54,7 +54,7 @@ def flugvel(far):      # an old silver aeroplane without wings or tail, on its b
         for j in range(K):
             u0, u1, a0, a1 = i / N, (i + 1) / N, math.tau * j / K, math.tau * (j + 1) / K; um, am = (u0 + u1) / 2, (a0 + a1) / 2; q = [P(u0, a0), P(u1, a0), P(u1, a1), P(u0, a1)]
             if (um < .05 and math.sin(am) > -.5) or (.60 < um < .70 and abs(am - 2.75) < .36) or (far < 2 and r.random() < .018): continue      # (the torn nose, the door)
-            c = mix(A, B, .5 * (i // 3 % 2) + r.uniform(0, .22)); c = mix(c, C_, .35 * (r.random() < .05)); c = mix(c, '#5b5046', .55 * max(0, -math.sin(am)) + .15 * (r.random() < .2)); m.quad(*q, c, gloss=.35); m.quad(*q[::-1], '#3b3c3c')
+            c = mix(A, B, .30 + .10 * (i // 5 % 2) + .10 * (j // 4 % 2) + r.uniform(0, .05)); c = mix(c, '#5b5046', .55 * max(0, -math.sin(am)) + .15 * (r.random() < .2)); m.quad(*q, c, gloss=.35); m.quad(*q[::-1], '#3b3c3c')
     if far < 2:
         for s in (0, math.pi):
             for i in range(7): u = .20 + .058 * i; a = .34 if s == 0 else math.pi - .34; p, q = P(u, a), P(u + .024, a); o = np.array([0, 0, .03 if s == 0 else -.03]); up = np.array([0, .19, 0]); m.quad(p - up + o, q - up + o, q + up + o, p + up + o, '#17191a', both=True)
@@ -96,13 +96,13 @@ def hlid(far):
 
 
 def rett(far):      # a sheepfold: a round yard of dry stone with pens like the spokes of a wheel, grass on its walls; 36 m across
-    m = M(21); r = np.random.default_rng(21); STONE = ('#4f4b44', '#5d584e', '#3f3c37', '#6a6557', '#55573f'); step = (.86, 2.4, 5.0)[far]
-    def wall(p, q, h=1.25, w=.62):
-        L = math.hypot(q[0] - p[0], q[1] - p[1]); n = max(1, round(L / step)); yaw = -math.atan2(q[1] - p[1], q[0] - p[0])
+    m = M(21); r = np.random.default_rng(21); STONE = ('#4f4b44', '#5d584e', '#3f3c37', '#6a6557', '#55573f'); step = (.62, 1.6, 4.0)[far]
+    def wall(p, q, h=1.2, w=1.05):      # leaning in, rounded, its courses of flat stones uneven, sod and grass along the top
+        L = math.hypot(q[0] - p[0], q[1] - p[1]); n = max(1, round(L / step)); ux, uz = (q[0] - p[0]) / L, (q[1] - p[1]) / L; nx, nz = -uz, ux; S_ = [(.5, -.4), (.47, .22), (.42, .5), (.38, .78), (.26, 1.0), (0, 1.1)] if far == 0 else [(.5, -.4), (.40, .75), (0, 1.1)]; top = len(S_) - (3 if far == 0 else 2); W_ = lambda t: .06 * math.sin((p[0] + ux * L * t) * 2.1 + (p[1] + uz * L * t) * 1.7)
         for i in range(n):
-            t = (i + .5) / n; x, z = p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t; hh = h * r.uniform(.92, 1.08); rows = 3 if far == 0 else 1
-            for j in range(rows): m.box(x + r.uniform(-.03, .03), -.4 + (hh + .4) * j / rows, z + r.uniform(-.03, .03), L / n * r.uniform(.9, 1.12), (hh + .4) / rows * .98, w * (1.12 - .14 * j) * r.uniform(.94, 1.06), mix(STONE[int(r.integers(0, 5))], '#2c2a27', r.uniform(0, .35)), yaw=yaw)
-            m.box(x, hh - .02, z, L / n * 1.05, .16, w * .98, mix('#66752f', '#8a8a46', r.random()), yaw=yaw)
+            t0, t1 = i / n, (i + 1) / n; Q = lambda t, k, s: (p[0] + ux * L * t + nx * s * (S_[k][0] * w + W_(t) * (k > 0)), S_[k][1] * h * (1 + W_(t)), p[1] + uz * L * t + nz * s * (S_[k][0] * w + W_(t) * (k > 0)))
+            for s in (-1, 1):
+                for k in range(len(S_) - 1): c = mix('#66702f', '#83823f', r.random()) if k >= top else mix('#4e4a43', '#625d52', r.random()); a_, b_, c_, d_ = Q(t0, k, s), Q(t1, k, s), Q(t1, k + 1, s), Q(t0, k + 1, s); m.quad(*((a_, b_, c_, d_) if s < 0 else (b_, a_, d_, c_)), c, both=True)
     P = lambda R, a: (R * math.cos(a), R * math.sin(a)); N = 36
     for R, gaps in ((18., (27,)), (7.2, tuple(range(2, 36, 4)))):
         for i in range(N):

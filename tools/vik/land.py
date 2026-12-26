@@ -29,7 +29,7 @@ def rivers(R):
 
 def ice(name, x, y):
     """height of the glacier's surface at a place, and how far in from its margin (landscape/ice-tongues.js does the same sum)"""
-    T = Line(soft(plan.TONGUES[name], 30)); r, d, side, P = T.near(x, y); half = P[..., 2]; end = (np.asarray(x) - T.P[-1, 0]) * T.g[-1, 0] + (np.asarray(y) - T.P[-1, 1]) * T.g[-1, 1]; wide = 30; rag = wide * noise(x, y, wide * 4.2, 11) + wide * .4 * noise(x, y, wide * 1.7, 12)
+    T = Line(soft(plan.TONGUES[name], 30)); r, d, side, P = T.near(x, y); half = P[..., 2]; end = (np.asarray(x) - T.P[-1, 0]) * T.g[-1, 0] + (np.asarray(y) - T.P[-1, 1]) * T.g[-1, 1]; wide = 64; rag = wide * noise(x, y, wide * 4.2, 11) + wide * .4 * noise(x, y, wide * 1.7, 12)
     lat = np.where(end > 0, np.abs((np.asarray(x) - T.P[-1, 0]) * T.g[-1, 1] - (np.asarray(y) - T.P[-1, 1]) * T.g[-1, 0]), r); into = np.minimum(half - lat, -end) + rag; into = np.where((d < 6) & (end < 0) & (lat > half * .2), np.minimum(into, half - lat), into); e = np.clip(1 - into / np.maximum(half * .75, 60), 0, 1); foot = plan.TONGUE_FOOT
     return foot + np.clip(P[..., 3] - foot, 0, None) * (1 - .55 * e ** 3), into
 
@@ -57,7 +57,7 @@ def _shape(X, Y, h):
     # the old sea cliffs: the plain in front, a wall, and turf above it that rises to the ice
     for F in plan.CLIFFS:
         F = Line(soft(F, 25)); fr, fm, fs, V = F.near(X, Y); near_ = S(170, 60, np.hypot(X - plan.FOSS['at'][0], Y - plan.FOSS['at'][1])); d = -fr * fs + (24 * noise(X, Y, 190, 71) + 9 * noise(X, Y, 66, 72)) * (1 - near_); high = V[..., 2] * (1 + .10 * noise(X, Y, 340, 73)); gorge = np.exp(-((X - plan.FOSS['at'][0] - 10) / 20) ** 2) * 13 * S(-20, 40, d)
-        foot = V[..., 2] * 0 + np.minimum(np.where(west, road - .5, 40), 48); g1, g2 = 18 * noise(X, Y, 170, 76), .05 * noise(X, Y, 230, 77); steps = (.26 + g2) * S(-34, 10, d) + .33 * S(4, 18, d) + .08 * S(18, 34, d) + (.25 - g2) * S(32 + .4 * g1, 45 + .4 * g1, d) + .08 * S(45, 74, d); wall = foot + high * (steps * (1 - near_) + (.08 * S(-20, 2, d) + .92 * S(-2, 24, d)) * near_) + .20 * np.maximum(d - 44, 0) + (5 * noise(X, Y, 150, 74) + 9 * noise(X, Y, 380, 75)) * S(60, 260, d) - gorge * (d > 0); ends = S(0, 60, fm) * S(0, 60, F.d[-1] - fm)
+        foot = V[..., 2] * 0 + np.minimum(np.where(west, road - .5, 40), 48); g1, g2 = 18 * noise(X, Y, 170, 76), .05 * noise(X, Y, 230, 77); steps = (.26 + g2) * S(-34, 10, d) + .33 * S(4, 18, d) + .08 * S(18, 34, d) + (.25 - g2) * S(32 + .4 * g1, 45 + .4 * g1, d) + .08 * S(45, 74, d); wall = foot + high * (steps * (1 - near_) + (.06 * S(-8, 10, d) + .94 * S(9, 32, d)) * near_) + .20 * np.maximum(d - 44, 0) + (5 * noise(X, Y, 150, 74) + 9 * noise(X, Y, 380, 75)) * S(60, 260, d) - gorge * (d > 0); ends = S(0, 60, fm) * S(0, 60, F.d[-1] - fm)
         h = h + (np.minimum(h, foot + 3 + .055 * np.abs(d)) - h) * (d < 0) * S(-760, -420, d) * ends * west
         k = S(-30, 0, d) * S(900, 420, d) * ends; h = np.where(k > 0, h + (np.maximum(wall, np.where(d > 200, h * .96, wall)) - h) * k, h)
     # where the road runs in behind the fall, the rock begins at its edge
@@ -69,7 +69,7 @@ def _shape(X, Y, h):
     cx, cy, up, rad = plan.CHURCH; q = np.hypot(X - cx, Y - cy) + 7 * noise(X, Y, 60, 33); base = 10.5; h = np.maximum(h, base + up * S(rad, 26, q)) * (q < rad + 60) + h * (q >= rad + 60)
     # the glacier's bed, and grit heaped before it
     for n in plan.TONGUES:
-        z, into = ice(n, X, Y); up = Line(soft(plan.TONGUES[n], 30)).near(X, Y)[1]; bed = plan.TONGUE_FOOT - 1.5 + (ndimage.gaussian_filter(z, 2) - 6. - plan.TONGUE_FOOT) * S(8, 44, into); k = S(0, 12, into); h = h + (np.where(up < 1200, z - 7, bed) - h) * k; bank = 9 * np.exp(-((into + 60) / 34) ** 2) * (.6 + .6 * noise(X, Y, 90, 41)); h = np.where(into <= 0, h + np.maximum(bank, 0) * S(40, 140, r) * S(300, 1100, up), h)
+        z, into = ice(n, X, Y); up = Line(soft(plan.TONGUES[n], 30)).near(X, Y)[1]; bed = plan.TONGUE_FOOT - 1.5 + (ndimage.gaussian_filter(z, 2) - 6. - plan.TONGUE_FOOT) * S(8, 44, into); k = S(0, 12, into); h = h + (np.where(up < 1200, z - 7, bed) - h) * k; bank = 13 * np.exp(-((into + 46) / 30) ** 2) * np.clip(.62 + 1.1 * noise(X, Y, 90, 41), .12, 1.3) + 5 * np.exp(-((into + 125) / 26) ** 2) * np.clip(.5 + 1.2 * noise(X, Y, 70, 42), 0, 1.2); h = np.where(into <= 0, h + np.maximum(bank, 0) * S(40, 140, r) * S(300, 1100, up), h)
     # Pétursey, the green mountain that stands alone on the plain
     cx, cy, up, ra, rb = plan.PETURSEY; u, v = (X - cx) * .94 + (Y - cy) * .34, (Y - cy) * .94 - (X - cx) * .34; q = np.hypot(u / ra, v / rb) + .07 * noise(X, Y, 210, 61) + .035 * noise(X, Y, 80, 62); hill = 26 + up * (.24 * S(1.3, .92, q) + .30 * S(.98, .86, q) + .06 * S(.86, .80, q) + .22 * S(.80, .70, q) + .18 * S(.72, .1, q)) + 7 * noise(X, Y, 120, 63) * S(1, .6, q); h = np.where((q < 1.3) & (r > 60), np.maximum(h, hill), h)
     # the columns beside the shore road stand before a green hill

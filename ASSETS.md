@@ -6803,12 +6803,12 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 | `vx_timber` | ventoux/mountain.json | 2688 / 1808 / 468 | ventoux |
 | `vx_truffle` | ventoux/mountain.json | 1868 / 1642 / 1034 | ventoux |
 | `vx_tub` | ventoux/mountain.json | 880 / 484 / 156 | ventoux |
-| `vk_flugvel` | vik/things.json | 3358 / 1386 / 410 | vik |
+| `vk_flugvel` | vik/things.json | 3350 / 1394 / 410 | vik |
 | `vk_grindverk` | vik/things.json | 58 / 58 / 36 | vik |
 | `vk_hlid` | vik/things.json | 80 / 80 / 80 | vik |
 | `vk_kirkja` | vik/things.json | 860 / 860 / 410 | vik |
 | `vk_reki` | vik/things.json | 84 / 84 / 52 | vik |
-| `vk_rett` | vik/things.json | 10840 / 1940 / 1560 | vik |
+| `vk_rett` | vik/things.json | 14600 / 2448 / 1376 | vik |
 | `vk_snura` | vik/things.json | 162 / 162 / 90 | vik |
 | `wl_apron` | wuling/wuling.json | 50 / 36 / 18 | wuling |
 | `wl_apronw` | wuling/wuling.json | 22 / 22 / 10 | wuling |

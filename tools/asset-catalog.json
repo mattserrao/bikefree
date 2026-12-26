@@ -107712,8 +107712,8 @@
    "kit": "models/vik/things.json",
    "kind": "other",
    "lods": [
-    3358,
-    1386,
+    3350,
+    1394,
     410
    ],
    "format": "bikefree-scenery-1",
@@ -107787,9 +107787,9 @@
    "kit": "models/vik/things.json",
    "kind": "other",
    "lods": [
-    10840,
-    1940,
-    1560
+    14600,
+    2448,
+    1376
    ],
    "format": "bikefree-scenery-1",
    "users": [
