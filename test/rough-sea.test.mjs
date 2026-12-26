@@ -47,7 +47,7 @@ test('only the Atlantic Road asks for them (Lofoten for the shore rocks, Central
 test('the guardrail joins only where asked; the road past the finish is kept by the engine for the routes that ask (this one, Skaneateles Lake, Going-to-the-Sun, Torres del Paine, Linn Cove, Hunza, the Grossglockner, Kotor, Roubaix)', () => {
   const S = JSON.parse(readFileSync(new URL('../routes/scenes/atlantic.json', import.meta.url))), src = (f) => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
   assert.ok(S.mountainRoad.guardwalls.every((g) => g.joined)); assert.ok(S.afloat.filter((q) => q.kind === 'rotor').length >= 3);
-  assert.match(src('js/world/toolbox/structures/mountain-road.js'), /whole \|\| c\.joined \? step/); assert.equal((src('js/engine/routes.js').match(/roadOn: true/g) || []).length, 10);
+  assert.match(src('js/world/toolbox/structures/mountain-road.js'), /whole \|\| c\.joined \? step/); assert.equal((src('js/engine/routes.js').match(/roadOn: true/g) || []).length, 11);
 });
 
 test('the soft verge, the quiet names and the herds\' reach are off unless a route asks', () => {
