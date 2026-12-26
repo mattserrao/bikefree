@@ -440,26 +440,26 @@
    "sha": "b6bf0c6af4304686def42aef4e4ae2353f003ec2f8222bac4080a1adba8ad611",
    "bytes": 18606
   },
-  "fuji-20.webp": {
+  "fuji-13100.webp": {
    "park": "fuji",
-   "s": 20,
-   "inputs": "c0c66ec00b2c8a4d",
-   "sha": "91a69f7a8f63faa812a080b3f15500ca5843343ff555859593ca5f3264fd2a5e",
-   "bytes": 19224
+   "s": 13100,
+   "inputs": "44b1127da0de1f0c",
+   "sha": "78f5a0b19180817f7510f4782d103c106e3b688640c2d9d4e8f09d296c2edad1",
+   "bytes": 17398
   },
-  "fuji-23870.webp": {
+  "fuji-26730.webp": {
    "park": "fuji",
-   "s": 23870,
-   "inputs": "68b2b0d6a81535a2",
-   "sha": "9e933ad8c7d57fddba08d3fdd8973fdb687be705937657045ebd191de249006a",
-   "bytes": 14932
+   "s": 26730,
+   "inputs": "6c411df19561dfc3",
+   "sha": "4677817d7913bb11608e867e167f2352c8114f006f392322ed9a4ff9273d4a53",
+   "bytes": 18066
   },
-  "fuji-4220.webp": {
+  "fuji-300.webp": {
    "park": "fuji",
-   "s": 4220,
-   "inputs": "4b1a76414600fb9f",
-   "sha": "4c23e7aa905185e6474bbab8b39d5e47da1da165853b73183a558a74d670dc21",
-   "bytes": 13378
+   "s": 300,
+   "inputs": "21ec0197a41dfecb",
+   "sha": "0148b8b06e7cd2a5fed66c8dc5054250806577963c9c683b942fa2116220a88e",
+   "bytes": 18724
   },
   "furka-13830.webp": {
    "park": "furka",

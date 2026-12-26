@@ -28,7 +28,7 @@
  "madrid": "2970",
  "shimanami": "19000",
  "kyoto": "engine:s=4100,eye=4085/0/3,at=4165/0/9,fov=56",
- "fuji": "4270",
+ "fuji": "engine:s=1010,eye=996/-1/3,at=1090/0/14,fov=42",
  "tokyo": "7020",
  "merzouga": "33200",
  "dades": "engine:s=26700",

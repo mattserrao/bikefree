@@ -7,29 +7,29 @@
    {
     "id": "ichigome",
     "name": "1st Station",
-    "lat": 35.413089,
-    "lon": 138.741056,
+    "lat": 35.4131,
+    "lon": 138.741012,
     "r": 60
    },
    {
     "id": "jukaidai",
     "name": "Jukaidai, 3rd Station",
-    "lat": 35.409502,
-    "lon": 138.698629,
+    "lat": 35.415126,
+    "lon": 138.702182,
     "r": 60
    },
    {
     "id": "osawa",
     "name": "Ōsawa, 4th Station",
-    "lat": 35.377149,
-    "lon": 138.692977,
+    "lat": 35.37415,
+    "lon": 138.692845,
     "r": 60
    },
    {
     "id": "okuniwa",
     "name": "Okuniwa",
-    "lat": 35.386829,
-    "lon": 138.703064,
+    "lat": 35.388234,
+    "lon": 138.705246,
     "r": 60
    }
   ],
@@ -37,8 +37,8 @@
    {
     "id": "finish",
     "name": "Finish, the Fifth Station",
-    "lat": 35.394299,
-    "lon": 138.732091,
+    "lat": 35.394807,
+    "lon": 138.731899,
     "r": 40
    }
   ]
