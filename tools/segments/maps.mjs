@@ -270,15 +270,15 @@ export const MAPS = {
   },
   // [new regions, 22 Dec 2026] Arizona, Vietnam, Iceland, East Africa, California, Brazil, Britain
   lemmon: {
-    kind: 'scene', name: "Mount Lemmon", banner: { kom: 'KOM', summit: 'SUMMIT', sprint: 'SPRINT', finish: 'FINISH' },
-    climbs: [{ name: "To Windy Point", sub: "Tucson → the hoodoos", fromM: 6200, toM: 23800, slackM: 300 }, { name: "Mount Lemmon", sub: "The base → Summerhaven", fromM: 6200, toM: 37000, slackM: 300 }],
+    kind: 'scene', name: "Mount Lemmon", banner: { kom: 'KOM', summit: 'SUMMIT', sprint: 'SPRINT', finish: 'FINISH' }, retired: 'retired-lemmon.json',
+    climbs: [{ name: "To Windy Point", sub: "Tucson → the hoodoos", fromM: 3500, toM: 16380, slackM: 300 }, { name: "Mount Lemmon", sub: "The base → Summerhaven", fromM: 3500, toM: 23950, slackM: 300 }],
     achievements(ctx) {
       const A = [], { sets } = ctx;
-      sets.islands = [["molino", "Molino Canyon", 10310], ["windy", "Windy Point", 23840], ["palisades", "Palisades", 32870], ["summerhaven", "Summerhaven", 41600]].map(([i, n, m]) => ctx.atPoint(i, n, m, 80));
+      sets.islands = [["molino", "Molino Canyon", 5000], ["windy", "Windy Point", 16320], ["palisades", "Palisades", 21500], ["summerhaven", "Summerhaven", 26200]].map(([i, n, m]) => ctx.atPoint(i, n, m, 80));
       A.push({ id: "islands", name: "Mexico to Canada", description: "Ride from the cactus past Windy Point to Summerhaven", icon: 'landmark', criteria: visit("islands") });
       { const c = seg(ctx, "To Windy Point"); if (c) A.push({ id: "windy", name: "Halfway to Canada", description: "Climb Mount Lemmon as far as Windy Point", icon: 'kom', criteria: c }); }
       { const c = seg(ctx, "Mount Lemmon"); if (c) A.push({ id: "climb", name: "Sky island", description: "Climb Mount Lemmon from the base", icon: 'kom', criteria: c }); }
-      return [...A, ...japanStage(ctx, "Mount Lemmon", "Ride the Catalina Highway to the line in Summerhaven"), ...standardAchievements(ctx, { name: "Mount Lemmon", ride: 42, total: [100, 500], firstKom: 'First summit prize', allKoms: 'King of Mount Lemmon' })];
+      return [...A, ...japanStage(ctx, "Mount Lemmon", "Ride the Catalina Highway to the line in Summerhaven"), ...standardAchievements(ctx, { name: "Mount Lemmon", ride: 26, total: [100, 500], firstKom: 'First summit prize', allKoms: 'King of Mount Lemmon' })];
     },
   },
   windypoint: {
