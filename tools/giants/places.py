@@ -15,7 +15,7 @@ def apply(S, api):
     S['gorgeRiver'] = [river('southFork', 44), river('eel', 66)]
     # ---- the bridges
     S['bridges'] = [{'fromM': TRUSS[0], 'toM': TRUSS[1], 'name': 'The old steel bridge', 'style': 'quay'}, {'fromM': COVERED[0], 'toM': COVERED[1], 'name': 'The covered bridge', 'style': 'quay'}, {'fromM': CREEK[0], 'toM': CREEK[1], 'name': 'Creek bridge'}, {'fromM': DYER[0], 'toM': DYER[1], 'name': 'Dyerville Bridge', 'arch': True}]
-    S['bridgeColors'] = {'structure': '#b9b2a2', 'rail': '#c4bdac'}
+    S['bridgeColors'] = {'structure': '#77695a', 'rail': '#c4bdac'}
     for m in (4493, 4541): put('truss', m, .01, 'along', y=deck(m), lean=0, foot=False)
     put('pier', 4517, .01, 'along', y=deck(4517), foot=False); put('covered', 5336, .01, 'along', y=deck(5336), foot=False); [put('pier', m, .01, 'along', y=deck(m), foot=False) for m in (5312, 5360)]
     # ---- signs
@@ -28,8 +28,8 @@ def apply(S, api):
     put('bench', 3052, 8.4); put('slab', 2895, -10.5, 'along', 180 + 24, 1.25)
     for m in range(2860, 2972, 4): put('rails', m, -7.2); put('rails', m, 7.2) if m > 2900 else None
     # ---- 3 the river bar: canoes, tents, a fire, driftwood
-    for a, m, r, t in (('canoe0', 4400, -24, 60), ('canoe1', 4404, -27, 48), ('canoe2', 4640, 22, 100), ('canoe0', 4700, 34, 20), ('canoe1', 5260, 30, 70), ('tent', 4740, 26, 30), ('tent', 4752, 33, -20), ('tent', 4730, 36, 60), ('driftwood', 4660, 40, 20), ('driftwood', 4830, 44, 70), ('driftwood', 5180, 42, 140), ('driftwood', 4380, -36, 50), ('driftwood', 3700, -44, 30)): put(a, m, r, rot=t, scale=1.2)
-    for k in range(26): m = R.choice((R.uniform(4350, 4450), R.uniform(4590, 5290))); put(f'rocks{k % 2}', m, (-1 if m < 4450 else 1) * R.uniform(22, 60), rot=R.uniform(0, 360), scale=round(R.uniform(.7, 1.7), 2))
+    for a, m, r, t in (('canoe0', 4400, -24, 60), ('canoe1', 4404, -27, 48), ('canoe2', 4640, 15, 100), ('canoe0', 4646, 17.5, 112), ('canoe0', 4700, 34, 20), ('canoe1', 4980, 14, 75), ('canoe2', 4986, 16, 88), ('canoe0', 4993, 17, 64), ('canoe1', 5260, 24, 70), ('tent', 5060, 21, 30), ('tent', 5074, 25, -10), ('driftwood', 5110, 15, 60), ('driftwood', 4890, 18, 20), ('tent', 4740, 26, 30), ('tent', 4752, 33, -20), ('tent', 4730, 36, 60), ('driftwood', 4660, 40, 20), ('driftwood', 4830, 44, 70), ('driftwood', 5180, 42, 140), ('driftwood', 4380, -36, 50), ('driftwood', 3700, -44, 30)): put(a, m, r, rot=t, scale=1.2)
+    for k in range(44): m = R.choice((R.uniform(4350, 4450), R.uniform(4590, 5290))); put(f'rocks{k % 2}', m, (-1 if m < 4450 else 1) * R.uniform(12, 58), rot=R.uniform(0, 360), scale=round(R.uniform(.7, 1.7), 2))
     # ---- 4 the fallen giant
     put('walker2', 6700, 4.6, rot=8); put('walker3', 6702, 5.0, rot=-20); put('slug', 7012, 7.4, rot=8, scale=1.3); put('bench', 6804, -7)
     # ---- 6 the logging show
@@ -44,6 +44,7 @@ def apply(S, api):
             w = WIDE[a]; m += w / 2
             if a == 'STORE': store = m
             else: homes.append({'asset': a, 'atM': round(m, 1), 'side': sd, 'offM': off, 'turn': 0, **({'yard': True} if a in ('rt_cabin', 'rt_victoria', 'rt_craftsman') else {})})
+            if a in ('rt_front', 'rt_front2', 'rt_burl'): n = len([q for q in I if q['asset'].startswith('nm_')]); put('nm_' + ('burl' if a == 'rt_burl' else ('diner', 'tackle', 'bakery', 'gifts')[n % 4]), m - 1.2, (-1 if sd == 'left' else 1) * (off - .16), foot=False)
             m += w / 2 + (9 if a in ('rt_cabin', 'rt_victoria', 'rt_craftsman') else 3.5)
     homes += [{'asset': 'rt_mill', 'atM': 11790, 'side': 'right', 'offM': 26, 'turn': 0}, {'asset': 'rt_watertower', 'atM': 11824, 'side': 'right', 'offM': 17, 'turn': 0}]
     S['homes'] = {'set': 'redwoodtown', 'seed': 7, 'place': homes}; put('store', store, 13.5); print('store', store, 'row ends', homes[15]['atM'], homes[-3]['atM'])

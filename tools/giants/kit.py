@@ -159,6 +159,15 @@ sign('sg_avenue', (('AVENUE OF THE', .30), ('GIANTS', .46)), 3.8, 1.35); sign('s
 sign('sg_burn', (('BURNED GROVE', .30), ('REDWOODS COME BACK', .19)), 3.5, 1.05); sign('sg_elk', (('ELK MEADOW', .34),), 3.0, .8); sign('sg_founders', (('FOUNDERS', .42), ('GROVE', .42)), 3.6, 1.45); sign('sg_last', (('THE LAST GROVE', .32),), 3.6, .8); sign('sg_dyer', (('DYERVILLE', .34), ('EEL RIVER BRIDGE', .21)), 3.5, 1.1); sign('sg_mill', (('OLD LOGGING SHOW', .28),), 3.4, .78)
 
 
+def shopname(name, text, col):      # a shop's name across its false front (the house set leaves the board empty)
+    @thing(name, 200, 0)
+    def f(far):
+        m = M(5); W = 6.8 if name == "nm_burl" else 5.6; m.box(0, 4.05, 0, W, .92, .07, col); [m.box(0, y, -.02, W + .1, .07, .1, CREAM) for y in (4.02, 4.95)]
+        if not far: write(m, text, 0, 4.24, -.05, .54, CREAM, most=W - .4)
+        return m
+for a, t, c in (('nm_diner', 'DINER', '#7c2f24'), ('nm_burl', 'BURL SHOP', '#38523a'), ('nm_tackle', 'TACKLE', '#2f5262'), ('nm_bakery', 'BAKERY', '#8a5a2a'), ('nm_gifts', 'CARVINGS', '#5a3426')): shopname(a, t, c)
+
+
 @thing('lantern', 330, .3)
 def lantern(far):      # a post of split redwood with an arm, a lantern of iron and warm glass on it
     m = M(12); m.lathe(0, -.4, 0, [(.13, 0), (.11, 3.5), (.01, 3.56)], N(far, 9, 5), RED3); m.box(0, 3.05, -.36, .10, .12, .95, RED3); beam(m, (0, 2.6, -.05), (0, 3.05, -.55), .07, .07, RED3); m.lathe(0, 2.30, -.72, [(.17, 0), (.17, .04)], 8, BLACK); m.lathe(0, 2.34, -.72, [(.13, 0), (.15, .40)], N(far, 8, 6), '#e08a35', glow=.42); m.lathe(0, 2.74, -.72, [(.21, 0), (.06, .17), (.03, .28)], 8, BLACK); [m.rod((math.cos(t) * .155, 2.34, -.72 + math.sin(t) * .155), (math.cos(t) * .165, 2.74, -.72 + math.sin(t) * .165), .013, .013, 4, BLACK) for t in np.linspace(0, 6.283, N(far, 5, 1))[:-1]]; return m
