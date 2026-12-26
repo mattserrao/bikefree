@@ -24,4 +24,4 @@ def apply(S, api):
         if off > -20 and s > 2.6 or abs(m - 14205) < 34 and off > -40 or any(math.hypot(x - q[0], y - q[1]) < (s + q[2]) * .9 + 2 for q in L): continue
         L.append([round(x, 1), round(y, 1), round(s, 2), int(r.choice([0, 1, 2, 3, 5, 6])), int(r.integers(0, 360)), 0, 0, None])
     S['icebergs'] = {'origin': [LAT0, LON0], 'list': L}
-    la, lo = W.at(1950, -120); S['stillLake'] = {'lat': la, 'lon': lo, 'fromM': 1430, 'toM': 2360, 'easeM': 70, 'ripple': .55, 'strong': .78}
+    la, lo = W.at(1950, -120); S['stillLake'] = {'lat': la, 'lon': lo, 'fromM': 1430, 'toM': 2360, 'easeM': 70, 'ripple': .55, 'strong': .78, 'whole': True}

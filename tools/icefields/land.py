@@ -36,7 +36,7 @@ def rings(R):
 
 
 def river(R): return soft([(*spot(R, m, off), half, float(R.P[int(m / 5), 2]) - 2.9) for m, off, half in plan.BOW_RIVER], 15)
-def creek(R): q = plan.MOSQUITO; z = float(R.P[int(q['at'] / 5), 2]) - 4.2; return soft([(*spot(R, q['at'], r), h, z + max(r, -30) * .022) for r, h in q['line']], 10)
+def creek(R): q = plan.MOSQUITO; z = float(R.P[int(q['at'] / 5), 2]) - 4.2; return soft([(*spot(R, q['at'], r), h, z + max(r, -30) * .022 + max(r - 60, 0) * .13) for r, h in q['line']], 10)
 
 
 def ice(name, x, y):
@@ -91,7 +91,7 @@ def shape(X, Y, h):
     pe = flat(1878, 1.5, (-4700, -3100, 2500, 6100)); lab, n = ndimage.label(pe); pe = lab == lab[tuple(np.unravel_index(np.argmin(np.hypot(X + 3800, Y - 4300)), X.shape))]; pe = gauss(pe.astype(float), 26 / c) > .5; pour(5, 'Peyto Lake', plan.PEYTO, pe, 12, .10)
     # the river's floor of gravel and the creek that joins it
     for q, wide in ((river(R), 60), (creek(R), 24)):
-        L = Line(q); d, along, _, V = L.near(X, Y); half, z = V[..., 2], V[..., 3]; free = np.abs(m - plan.MOSQUITO['at']) < 16 if wide == 24 else False; k = S(half + wide, half + 3, d) * np.where(free, 1, S(11, 19, r)); bed = z + .22 * noise(X, Y, 50, 41) + np.maximum(d - half * .85, 0) * .03; h = np.where(ids == 0, h + (bed - h) * k, h)
+        L = Line(q); d, along, _, V = L.near(X, Y); half, z = V[..., 2], V[..., 3]; free = np.abs(m - plan.MOSQUITO['at']) < 16 if wide == 24 else False; k = S(half + wide, half + 3, d) * np.where(free, 1, S(11, 19, r)) * (S(175, 105, r) if wide == 24 else 1); bed = z + .22 * noise(X, Y, 50, 41) + np.maximum(d - half * .85, 0) * .03; h = np.where(ids == 0, h + (bed - h) * k, h)
     # the road's own strip: level at its edge, no wall on either side
     rise = np.interp(m, [0, 2300, 2600, 5800, 6500, 7500, 8200, 10300, 11000, 13600, 14300, 23300, 23600, 24200], [.10, .16, .34, .34, .42, .42, .16, .20, .34, .16, .10, .12, .20, .20]); drop = np.interp(m, [0, 6400, 6700, 7500, 7800, 14600, 15000, 18900, 19500, 23500], [.34, .34, .46, .46, .34, .30, .52, .52, .32, .32])
     out = np.maximum(r - np.where(left & (m > 15100) & (m < 18700), 6.9, 8.5), 0); hi, lo = road - .5 + rise * out + .012 * np.maximum(out - 40, 0) ** 1.5, road - .5 - drop * out - .010 * np.maximum(out - 55, 0) ** 1.6; gap = np.abs(m - plan.MOSQUITO['at']) < plan.MOSQUITO['half'] + 3; k = S(230, 90, r) * ~(gap & (r < 40)); dry = ids == 0
@@ -100,7 +100,7 @@ def shape(X, Y, h):
     # a rib of rock on the right, the gap below Bow Summit, the wall Helen Creek falls over
     a, b = plan.CUT; k = S(a, a + 70, m) * S(b, b - 90, m) * (side > 0); h = np.where(dry & (r > 8), np.maximum(h, road - .5 + (9.5 + 3 * noise(X, Y, 90, 61)) * S(8.5, 19, r) * S(110, 50, r) * k), h)
     a, b = plan.NOTCH; k = S(a, a + 110, m) * S(b, b - 60, m); h = np.where(dry & (r > 8), np.maximum(h, road - .5 + (12 + 4 * noise(X, Y, 120, 62)) * S(8.5, 21, r) * S(120, 56, r) * k), h)
-    q = plan.HELEN; z = float(R.P[int(q['at'] / 5), 2]); u = np.abs(m - q['at']); wall = S(q['off'] + 6, q['off'] + 19, r + 7 * noise(X, Y, 40, 63)); k = S(q['halfM'] + 55, q['halfM'], u) * (side > 0) * S(230, 130, r); h = np.where(dry & (r > 13), h + (z - 1. + (q['high'] + .16 * np.maximum(r - 46, 0) - 3.2 * S(10, 0, u)) * wall - h) * k * S(13, 19, r), h)
+    q = plan.HELEN; z = float(R.P[int(q['at'] / 5), 2]); u = np.abs(m - q['at']); back = q['off'] + 6 + 11 * S(52, 36, u); wall = S(back, back + 11, r + 5 * noise(X, Y, 40, 63) * S(36, 60, u)); k = S(q['halfM'] + 55, q['halfM'], u) * (side > 0) * S(230, 130, r); h = np.where(dry & (r > 13), h + (z - 1. + (q['high'] + .16 * np.maximum(r - 46, 0) - 3.2 * S(10, 0, u)) * wall - h) * k * S(13, 19, r), h)
     # the ledge at the end: a few metres of level ground, then the slope down to Peyto Lake, and nothing before the view
     e = (past > -30) & (r < 900) & dry; o = np.maximum(past, 0); lat = np.abs((X - R.P[-1, 0]) * R.g[-1, 1] - (Y - R.P[-1, 1]) * R.g[-1, 0]); lip = R.P[-1, 2] - .5 - .52 * np.maximum(np.hypot(o, lat * .35) - 24, 0); far = np.hypot(o, lat); h = np.where(e & (past > 0), h - np.maximum(h - np.maximum(lip, plan.PEYTO + .5), 0) * S(860, 420, far) * S(1.9, 1.2, lat / np.maximum(o + 30, 1)), h)
     s = (before > 0) & (r < 120) & dry; h = np.where(s, h + (R.P[0, 2] - .5 - h) * S(60, 16, r), h)

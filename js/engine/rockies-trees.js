@@ -5,7 +5,7 @@ const v3 = (x, y, z) => new THREE.Vector3(x, y, z);
 /** name → [form, height, reach, leaves' colour (linear)], as in species.js */
 export const ROCKIES_KINDS = {
   goldlarch: ['spire', 14.5, 3.1, [.66, .385, .035]], goldlarchlow: ['spire', 9, 2.4, [.70, .43, .05]], engelmann: ['spire', 19, 2.5, [.042, .074, .042]], slimfir: ['spire', 13.5, 1.75, [.050, .092, .056]],
-  polepine: ['spire', 17, 1.55, [.062, .098, .036]], fallaspen: ['birch', 11.5, 2.3, [.62, .42, .045]], youngaspen: ['birch', 3.0, 1.15, [.56, .37, .045]], redbirch: ['low', .85, 1.0, [.170, .060, .032]], charredspar: ['charpole', 14.5, .9, [.1, .1, .1]], charredtree: ['charpole', 10, 1.5, [.1, .1, .1]],
+  polepine: ['spire', 17, 1.55, [.062, .098, .036]], fallaspen: ['birch', 11.5, 2.3, [.62, .42, .045]], younglarch: ['spire', 3.6, 1.15, [.60, .36, .040]], redbirch: ['low', .92, 1.0, [.170, .060, .032]], charredspar: ['charpole', 14.5, .9, [.1, .1, .1]], charredtree: ['charpole', 10, 1.5, [.1, .1, .1]],
 };
 export const ROCKIES_BARK = { goldlarch: ['#7a5f4c', '#45352b'], goldlarchlow: ['#7a5f4c', '#45352b'], charredspar: ['#3a3431', '#12100f'], charredtree: ['#4a433f', '#171412'] };
 /** A conifer after the fire: a thin black pole that leans a little, stubs of its boughs, its top snapped off on some. */

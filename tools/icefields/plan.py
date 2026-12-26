@@ -36,7 +36,7 @@ HERBERT, HECTOR, POND, BOW, PEYTO = 1721.6, 1812., 1887.4, 1957., 1878.
 HERBERT_AT, POND_AT = (1500, 2330), (12830, 13230)      # beside which metres of the ride
 # the Bow in many arms: beside which metre, how far left of the road, half its width; it runs south, towards the start
 BOW_RIVER = [(10330, -330, 26), (10120, -215, 38), (9860, -128, 50), (9560, -86, 52), (9200, -78, 50), (8820, -84, 56), (8480, -92, 58), (8200, -118, 56), (7980, -240, 54), (7840, -420, 60)]
-MOSQUITO = dict(at=9080, half=13, line=[(620, 14), (380, 12), (190, 11), (70, 12), (0, 13), (-40, 15), (-74, 22)])      # its creek from the right, under a bridge: metres right of the road, half width
+MOSQUITO = dict(at=9080, half=13, line=[(165, 5), (120, 9), (70, 12), (0, 13), (-40, 15), (-74, 22)])      # its creek from the right, under a bridge: metres right of the road, half width
 MEADOW = (11850, 13750)      # the level meadow left of the road
 
 # the glaciers: x, y, half width, height of the ice's middle, from high on the mountain to the snout; the height their margins run down to

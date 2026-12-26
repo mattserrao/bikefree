@@ -43,7 +43,7 @@ def paint(F):
     # grit before the glaciers, scree under the hanging one, streaked downhill
     for n, w in (('Crowfoot', 640), ('Crowfoot toe', 420), ('Bow Glacier', 360)): i = F['own'][n]; T = plan.TONGUES[n][-1]; dn = S(-w, -w * .45, i) * S(6, -6, i) * (y > T[1] - 300 if n[0] == 'C' else x > T[0] - 420) * ~wet; lay(mix(one * rgb('#8c8981'), rgb('#6f6d68'), S(-.05, .3, noise(x, y * .16, 34, 77) * .5 + b)), dn * .95)
     # the river's shingle, pale silt on the shores of the lakes
-    lay(mix(one * rgb('#9c988d'), rgb('#b3aea2'), S(-.1, .2, c + b * .4)), S(-16, 6, riv + 16 * c)); dw = ndimage.distance_transform_edt(~wet) * CELL; lay(mix(one * rgb('#a8a596'), rgb('#c2beae'), S(-.1, .2, c)), S(24, 8, dw + 14 * c) * ~wet * .9 * S(1.2, .6, sl))
+    lay(mix(one * rgb('#9c988d'), rgb('#b3aea2'), S(-.1, .2, c + b * .4)), S(-16, 6, riv + 16 * c)); dw = ndimage.distance_transform_edt(~wet) * CELL; lay(mix(one * rgb('#a8a596'), rgb('#c2beae'), S(-.1, .2, c)), S(15, 4, dw + 10 * c) * ~wet * .85 * S(1.2, .6, sl))
     hh, ww = h.shape; P = np.zeros((hh * 2, ww, 3), np.uint8); P[:hh] = np.clip(C, 0, 255); P[hh:, :, 0] = np.clip(A, 0, 1) * 255; os.makedirs(os.path.dirname(PICTURE), exist_ok=True); Image.fromarray(P).save(PICTURE, quality=74, method=6); print(PICTURE.split('/')[-1], (ww, hh * 2), os.path.getsize(PICTURE) // 1024, 'KB', BOX)
 
 
