@@ -4149,12 +4149,19 @@ One damp road surface with about 200 junctions, PPG Place as mirrored glass, the
 - [x] Shared engine: distance to the road line for trees and poles, heights kept for things at sea, homes by their front door, rock, wet roads, own weather on five routes, Uyuni's gold and mirror
 - [ ] Still open: famous sights, repeated faults, the weakest routes (Project doc route-audit-fixes-2026-12-23)
 
-## v1.123.0 — Masca: the Pittsburgh treatment (branch `treat-masca-test`, PR #375, 26 Dec)
+## v1.124.0 — Masca: the Pittsburgh treatment (branch `treat-masca-test`, PR #375, 26 Dec)
 
 - Accepted by the owner on 26 Dec 2026. Late sun all the way: white Santiago, a rock-wall descent, the gorge opening on the sea, Masca's stone houses on a knife-edge, a hamlet, terraces and look-outs, laurel forest in cloud, Las Portelas, the cut volcano, El Palmar, banana fields, Buenavista, and the finish on the shore.
 - Liberties he agreed to: 1.7 km more road down to the sea (21.8 → 23.5 km), Masca larger than life, no sunset.
 - Built in `tools/masca/`, kits in `models/masca/` (2.0 MB zipped), with Lanzarote's street kit and `js/engine/canary-trees.js` taken unchanged from PR #368, which is still open. New parts, off unless asked: `js/engine/laurel-trees.js`, a fifth word `true` in `raceDay.floors` (the crowd stands on laid pavements in the new engine too).
 - **Review agent 19/30, own score 25/30 after the fixes.** Average 128 draws, 1.55 M triangles on High. Left: signposts in front of their boards (km 0.06, 20.9), km 0.7–3 plain. Not checked: real frame rate, motion, a real phone.
+
+## v1.123.0 — Stelvio: the Pittsburgh treatment (branch `treat-stelvio-test`, PR #372, 26 Dec)
+
+- **The ride:** `stelvio`, 24.24 km; line, gradients, segments, race rules and the 48 numbered bends as before. Prato at first light, a stream gorge with cut rock, the fort of Gomagoi, a sunlit hamlet, the Ortler (moved about 4 km nearer) over Trafoi with an ice fall, dark woods, Weisser Knott, deep snow from Franzenshöhe, coloured smoke running up the whole wall of bends, walled bends with a find at most of them, an open pass, and a finish view back over every bend.
+- **Work** in `tools/stelvio/`, called from `treated()` in `tools/iconic_scenes.py`; models in `models/stelvio/`.
+- **New parts, off unless asked:** `terraceWalls`, `groundMesh.terraces`, `fanSmoke` keys `onM`, `farM`, `cloudFall` keys `front`, `liftM`, `snowWalls.crisp`. Test: `test/stelvio-parts.test.mjs`.
+- **Review agent 18/30, own score 26/30 after the fixes.** Trafoi 340 to 194 draws with shadows. Ortler 0.7° to 21.6° of the picture. New download 1.6 MB zipped. Not checked: real frame rate, a real phone, motion.
 
 ## v1.122.0 — Roubaix: the Pittsburgh treatment (branch `treat-roubaix-test`, PR #369, 25–26 Dec)
 
