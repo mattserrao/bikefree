@@ -16,6 +16,6 @@ def apply(S, api):
     a, b = CH['forest']; T = S['treeRows']
     T += [row(a + 215, b - 195, l, 'both', BEU, e, scale=s) for l, e, s in ((9.8, 12, 1.12), (15.5, 11, 1.1))]      # the walls of the Trouée
     T += [row(C[7] + 120, C[8] - 60, 9.5, 'left', POP, 13), row(C[9] + 120, C[10] - 120, 9.4, 'right', KNO, 10), row(C[11] + 40, C[12] - 40, 9.6, 'both', POP, 14), row(C[18] + 40, SECT['hem'][0] + 120, 9.2, 'both', KNO, 10), row(C[19] + 60, C[19] + 520, 10.5, 'right', POP, 11), row(C[20] + 420, C[21] + 560, 10.2, 'left', POP, 12)]
-    T += [row(18940, 19420, 9.4, 'left', KNO, 12), row(15980, 16340, 10.5, 'left', KNO, 13), row(7900, 8330, 10.0, 'left', ASH, 26), *[row(19792, 19813, l, 'both', ('tilleul0', 'tilleul0'), 10, scale=.8) for l in (26, 35, 44, 54)], *[row(11308, 11326, l, 'both', ('tilleul0', 'tilleul0'), 9, scale=.7) for l in (24, 34, 46)]]
+    T += [row(18940, 19420, 9.4, 'left', KNO, 12), row(15980, 16340, 10.5, 'left', KNO, 13), *[row(19792, 19813, l, 'both', ('tilleul0', 'tilleul0'), 10, scale=.8) for l in (26, 35, 44, 54)], *[row(11308, 11326, l, 'both', ('tilleul0', 'tilleul0'), 9, scale=.7) for l in (24, 34, 46)]]
     T += [row(C[24] + 40, plan.IN - 90, 8.0, 'both', ('tilleul0', 'tilleul0'), 15, scale=.72)]
     S['homes'] = {'set': 'flanders', 'map': False, 'seed': 762, 'place': []}; S['scrub'] = {'kinds': {}, 'perHa': 0, 'stones': 0, 'tufts': .5, 'tuftTint': [.56, .78, .3]}

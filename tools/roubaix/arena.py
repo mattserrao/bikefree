@@ -40,11 +40,12 @@ def vtrack(far):
         k = .985 + .03 * R.random(); mid = (a + b) / 2
         for o, p in zip(OO, OO[1:]):
             t = tint(CONC, k * (1.0 - .10 * (p - O0) / 8)); m.face(P3(a, o, lip(o, a) + .025), P3(b, o, lip(o, b) + .025), P3(b, p, lip(p, b) + .025), P3(a, p, lip(p, a) + .025), t, (0, 1, 0))
-        for o, p in ((-4.6, -1.2), (-1.2, O0)): m.face(P3(a, o, .035), P3(b, o, .035), P3(b, p, .035), P3(a, p, .035), tint(CONC, k * (1.0 if o < -2 else 1.02)), (0, 1, 0))      # (the flat the riders use, over the road's own surface)
+        for o, p in ((-4.6, -1.2), (-1.2, O0)): m.face(P3(a, o, .035), P3(b, o, .035), P3(b, p, .035), P3(a, p, .035), tint(CONC, k * (1.0 if o < -2 else 1.02)), (0, 1, 0))
+        m.face(P3(a, -4.6, -.9), P3(b, -4.6, -.9), P3(b, -4.6, .035), P3(a, -4.6, .035), tint(CONC2, .8), tuple(np.array((track(mid, -5)[0] - track(mid, -4)[0])[[0, 0, 1]]) * (1, 0, -1)))      # (its inner edge goes down into the grass)      # (the flat the riders use, over the road's own surface)
         if cutd(mid, 10.6) > HALF:      # the lip: a white rail over a low wall with painted boards
             h0, h1 = bank(a), bank(b); l0, l1 = lip(O1, a) - .05, lip(O1, b) - .05; c = [WHITE, '#22408c', '#c8283a', WHITE, '#f2cf1c', '#2f6fc0'][int(mid // 8) % 6]; q = lambda s_, o, y: P3(s_, o, y)
             inn = np.array(track(mid, 0)[0] - track(mid, 1)[0]); to = (inn[0], 0, -inn[1])
-            m.face(q(a, O1, l0), q(b, O1, l1), q(b, O1, h1 + .95), q(a, O1, h0 + .95), c, to); m.face(q(a, O1 + .12, h0), q(b, O1 + .12, h1), q(b, O1 + .12, h1 + .95), q(a, O1 + .12, h0 + .95), tint(CONC2, .9), (-to[0], 0, -to[2])); m.face(q(a, O1 - .02, h0 + .95), q(b, O1 - .02, h1 + .95), q(b, O1 + .16, h1 + .95), q(a, O1 + .16, h0 + .95), WHITE, (0, 1, 0))
+            m.face(q(a, O1, h0), q(b, O1, h1), q(b, O1, h1 + .95), q(a, O1, h0 + .95), c, to); (h0 - l0 > .12 or h1 - l1 > .12) and m.face(q(a, O1, l0), q(b, O1, l1), q(b, O1, h1), q(a, O1, h0), CONC2, to); m.face(q(a, O1 + .12, h0), q(b, O1 + .12, h1), q(b, O1 + .12, h1 + .95), q(a, O1 + .12, h0 + .95), tint(CONC2, .9), (-to[0], 0, -to[2])); m.face(q(a, O1 - .02, h0 + .95), q(b, O1 - .02, h1 + .95), q(b, O1 + .16, h1 + .95), q(a, O1 + .16, h0 + .95), WHITE, (0, 1, 0))
         for o, w, c in ((-3.1, .95, '#5a93c4'), (-2.45, .10, '#2b2b2b'), (-.35, .07, '#2b2b2b'), (O0 - .1, .13, '#b4382e'), (6.4, .11, '#3a63a8')):      # the painted lines: the blue band inside, the black, the red, the stayers'
             y = lambda s_, q_: (lip(q_, s_) if q_ > O0 else 0) + (.055 if o > -2 else .05); m.face(P3(a, o - w / 2, y(a, o - w / 2)), P3(b, o - w / 2, y(b, o - w / 2)), P3(b, o + w / 2, y(b, o + w / 2)), P3(a, o + w / 2, y(a, o + w / 2)), c, (0, 1, 0))
     # the finish: a white band and a black line from the grass to the lip
