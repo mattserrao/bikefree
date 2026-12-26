@@ -27,6 +27,11 @@ def apply(S, api):
         for m in range(5, int(B) + 4, 10): put(S, 'fu_hodo', m, sd * (W + 1.7), up=.13, lean=lean(m, 5, sd))
         for m in range(18 if sd > 0 else 34, int(B), 32):
             if abs(m - TORII) > 9 and not any(-1 < m - q < 7.6 for q in LANES[sd]): put(S, 'fu_suzuran', m, sd * 4.15, up=.13)
+    # the town thins out: houses behind garden walls, one here and one there
+    for m, sd, k, l in ((1212, 1, 'fu_ie1', 13.5), (1209, -1, 'fu_ie0', 12.5), (1234, -1, 'fu_ie1', 15), (1246, 1, 'fu_ie2', 14), (1272, -1, 'fu_ie2', 16), (1291, 1, 'fu_ie0', 17), (1318, -1, 'fu_ie1', 18)): put(S, k, m, sd * l, up=.25); put(S, 'fu_kado', m, sd * 8.2, up=-.05); (m < 1300) and put(S, 'fu_kado', m + 8, sd * 8.2, up=.25)
+    for m in (1222, 1262, 1302): put(S, 'fu_suzuran', m, 5.2, up=-.05)
+    # lamps at the mouths of the lanes
+    for sd in (1, -1): [put(S, 'fu_suzuran', q + 6.0, sd * 9.4, up=.12) for q in LANES[sd]]
     for m in range(12, int(B) - 20, 30): put(S, 'fu_denchu', m, 6.55, up=.1)
     # what stands before the doors
     things = ('fu_chari', 'fu_ueki', 'fu_ueki', 'fu_chari', 'fu_baiku', 'fu_ueki')

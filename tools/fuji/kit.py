@@ -70,7 +70,7 @@ def shop(W, D, bays, seed, skin, face=MORTAR, H=6.9, sign=('', '#1f3b57', '#f6ef
             x = s * (W / 2 - .02); A, B = ((x, 0, D), (x, 0, .3)) if s < 0 else ((x, 0, .3), (x, 0, D)); m.quad(A, B, (B[0], yr, B[2]), (A[0], yr, A[2]), tint(DARK, 1.12), .03); mid = (D + .3) / 2; tri = [(x, yr, .3), (x, yr, D), (x, yr + 1.75, mid)]; m.add(tri, [(s, 0, 0)] * 3, rgb(tint(DARK, 1.2)), [0, 1, 2] if s > 0 else [0, 2, 1], .03)
             if not far:
                 for y in np.arange(.5, yr, .5): m.box(x + s * .02, y, (D + .3) / 2, .04, .035, D - .3, tint(DARK, .8))
-                m.box(x + s * .04, 1.5, D * .55, .06, 1.1, 1.2, WOOD2, glow=.04); m.quad(*(((x + s * .08, 1.6, D * .55 + s * -.5), (x + s * .08, 1.6, D * .55 + s * .5), (x + s * .08, 2.5, D * .55 + s * .5), (x + s * .08, 2.5, D * .55 + s * -.5))[::1 if s > 0 else 1]), '#d9a860', .3, both=True)
+                m.box(x + s * .04, 1.5, D * .55, .06, 1.1, 1.2, WOOD2, glow=.04); m.quad(*(((x + s * .08, 1.6, D * .55 + s * -.5), (x + s * .08, 1.6, D * .55 + s * .5), (x + s * .08, 2.5, D * .55 + s * .5), (x + s * .08, 2.5, D * .55 + s * -.5))[::1 if s > 0 else 1]), '#ffce86', .62, both=True); m.box(x + s * .1, 2.52, D * .55, .08, .06, 1.2, WOOD2); m.box(x + s * .1, 2.03, D * .55, .05, .04, 1.0, WOOD2); m.box(x + s * .1, 1.6, D * .55, .05, .92, .04, WOOD2)
         m.quad((-W / 2, 0, D), (W / 2, 0, D), (W / 2, yr, D), (-W / 2, yr, D), tint(DARK, 1.1), .03)
         ot.tiles(m, W + .3, -.05 if top == 'eaves' else .25, yr - .1, (D + .3) / 2, yr + 1.75, far, roof); ot.tiles(m, W + .3, D + .5, yr - .22, (D + .3) / 2, yr + 1.75, True, roof); ot.ridge(m, W + .3, yr + 1.75, (D + .3) / 2, far, roof)
         # the front: one flat face, its foot tiled, its head finished
@@ -333,6 +333,16 @@ def maruta(far):      # cedar logs stacked by the road
 @thing('fu_michi', 300)
 def michi(far):      # the street behind the start line, 24 m of it: asphalt, kerbs
     m = M(184); m.quad((-3.7, 0, 12), (3.7, 0, 12), (3.7, 0, -12), (-3.7, 0, -12), '#3d3f43'); return m
+@thing('fg_fuchi', 260)
+def fuchi(far): m = M(185); m.box(0, -.7, 0, 8.02, .92, .8, '#8f8c86'); m.box(0, .22, .05, 8.02, .05, .7, '#a19e97'); return m      # eight metres of kerb along a gallery's wall
+@thing('fg_kamoshika', 260, .8)
+def kamoshika(far):      # a serow: stocky, grey-brown, a pale mane, two short horns; it stands and looks
+    m = M(186); C, C2, L_, K = '#5b4d43', '#4a3e37', '#b9ab98', '#241d1a'; s = 7 if far else 14
+    m.lathe(0, .78, .46, [(.02, -.02), (.17, .02), (.235, .16), (.25, .42), (.235, .70), (.22, .88), (.14, 1.02), (.02, 1.06)], s, C, axis=(0, .05, -1)); m.lathe(0, .84, -.42, [(.20, -.05), (.17, .16), (.125, .34), (.10, .44)], s, L_, axis=(0, .72, -.62)); m.ball(0, 1.24, -.76, .115, C, s, sy=.95); m.rod((0, 1.22, -.82), (0, 1.13, -1.03), .080, .048, s, C2); m.ball(0, 1.125, -1.04, .05, K, 7)
+    for q in (-1, 1):
+        m.rod((q * .045, 1.33, -.74), (q * .06, 1.50, -.64), .020, .004, 5, K); m.rod((q * .09, 1.29, -.70), (q * .20, 1.35, -.66), .035, .008, 5, L_); m.ball(q * .083, 1.25, -.85, .017, '#0e0b0a', 5)
+        for z, k in ((-.40, 1.0), (.42, 1.06)): m.rod((q * .125, .74, z), (q * .125, .38, z + (.05 if z > 0 else -.01)), .088 * k, .050, 7, C2); m.rod((q * .125, .38, z + (.05 if z > 0 else -.01)), (q * .125, .05, z), .046, .034, 7, K); m.box(q * .125, 0, z - .02, .07, .07, .10, K)
+    m.rod((0, .86, .56), (0, .74, .64), .04, .02, 5, C2); return m
 @thing('fg_nobori', 200, .3)
 def nobori(far):      # a tall banner on its pole
     m = M(39); m.rod((0, 0, 0), (0, 5.2, 0), .035, .025, 5, '#d9d4c6'); m.rod((0, 5.05, 0), (.8, 5.05, 0), .015, .015, 4, '#d9d4c6'); C = '#b03a2c'

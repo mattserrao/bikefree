@@ -26,7 +26,7 @@ def build(H):
     S['mountainRoad'].update(guardwalls=[{'fromM': 5400, 'toM': 26200, 'style': 'wbeam', 'dropM': 3.5, 'openAtBuildingsM': 14, 'minRunM': 60}], culverts={'fromM': 2720, 'toM': 25300, 'minDepthM': 3, 'maxCount': 30}, chevrons={'fromM': 3400, 'toM': 25300, 'chevronDeg': 60})
     pad = lambda m, side, w, n: {'atM': m, 'side': 'right' if side == 'right' else 'inland', 'widthM': w, 'lengthM': n, 'style': 'asphalt'}
     S['lookouts'] = [pad(JUK, 'right', 13, 64), pad(G4, 'left', 17, 92), pad(OKU, 'left', 13, 72)]      # (three draw calls each, all along the route: only where there is a view)
-    S['paving'] = [{'fromM': GATE - 40, 'toM': GATE + 40, 'reachM': 15, 'color': '#8f8c88', 'pattern': 'plain'}]; S['sites'] = []; S['treeRows'] = []; S['viewLanes'] = []; S['place'] = []; S['keepClear'] = True
+    S['paving'] = []; S['sites'] = []; S['treeRows'] = []; S['viewLanes'] = []; S['place'] = []; S['keepClear'] = True
     alp = json.load(open(os.path.join(I.SC, 'alpedhuez.json')))['suite']['trees']
     S['suite'] = suite(.12, 'red pine and cherry at the foot, oak and larch, then fir and white birch, wind-bent larch on the cinder', .24, ('#8fa25a', '#a0ac66', '#7f9450', '#b3b274'), .04); S['suite']['trees'] = {**{k: v for k, v in alp.items() if k.startswith(('aspruce', 'afir', 'alarch', 'pinmugo'))}, **TREES, 'bjork0': 'bjork', 'bjork1': 'bjork', 'arolle0': 'krummholz', 'arolle1': 'krummholz', 'rogn0': 'bjork'}
     S['raceDay'] = race(FIN, END, [(40, 160, .5, 2, .8, 'Fujiyoshida'), (23320, 23480, .4, 2, .9, 'Okuniwa'), (HOME_ - 30, HOME_ + 110, .7, 2, .94, 'Gogōme'), (FIN - 160, FIN + 50, 1.1, 3, .98, 'Fuji Gogōme')], ['富士山', 'FUJI ♥', '五合目', 'あと少し!', '日本一'], 83, [JP] * 5 + [HANA, HOSHI], kom=[(FIN - 10, '富士山五合目')])

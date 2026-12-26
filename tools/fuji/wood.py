@@ -20,7 +20,10 @@ def apply(S, api):
     T = S['treeRows']
     # cherries out of the town, then the pines by the toll gate
     T += [rows(STREET + 40, 2560, 10.5, ('sakura0', 'sakura1'), 14, 'right', gap=.08), rows(STREET + 40, 2560, 27, ('sakura0', 'sakura1'), 17, 'left', gap=.12)] + [rows(a, b, l, ('akamatsu0',), 11, sd, gap=.12) for a, b, l, sd in ((2560, 2660, 9.5, 'right'), (2760, 3560, 9.5, 'right'), (2960, 3560, 19, 'left'))]
-    T += [rows(W['cypress'][0], W['cypress'][1], 9.2, ('sugi0',), 13, gap=.1), {**rows(W['larch'][0], W['larch'][1], 9.5, ('alarch0',), 9, gap=.04), 'rows': 3, 'rowM': 7.5}]
+    def without(a, b, holes):      # a planted row, open where something stands to be seen
+        for p, q in holes: yield a, p; a = q
+        yield a, b
+    T += [rows(a, b, 9.2, ('sugi0',), 13, gap=.1) for a, b in without(*W['cypress'], ((8120, 8180), (8372, 8446), (8866, 8910), (9430, 9500)))] + [{**rows(a, b, 9.5, ('alarch0',), 9, gap=.04), 'rows': 3, 'rowM': 7.5} for a, b in without(*W['larch'], ((10768, 10812), (11585, 11664)))]
     T += [{**rows(a, b, 9.5, ('aspruce0', 'aspruce0', 'afir0'), 6.5, gap=.05), 'latToM': 30} for a, b in ((16300, 16560), (17500, 18240))]
     # views: no tree between the road and the cone where the land leaves it free, none on the way out over the cloud
     S['viewLanes'] += [{'fromM': 0, 'toM': STREET + 120, 'widthM': 34}, {'fromM': STREET, 'toM': 2560, 'widthM': 12}] + sight('fuji', PEAK, ((1200, 2640), (2760, 3300), (3620, 4460), (4570, 4820), (5010, 6060), (6560, 6820), (7260, 7640), (12880, 13420), (14040, 14240), (17240, 17460), (17580, 17940), (18340, 18920), (21780, 22040), (23680, 23900), (24480, 24640)), dist=(16, 30, 46, 64, 84, 104, 126, 150), width=16)

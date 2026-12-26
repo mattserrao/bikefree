@@ -8,6 +8,7 @@ def apply(S, api):
     H = api['H']; P = S['place']; mput = H['put']; END, FIN = api['END'], api['FIN']; R = random.Random(41)
     for a, b in GAL:      # the avalanche galleries, 8 m at a time along the road, and the way in
         P += [mput('jp_sekkaku', m + 4, 'right', 0, facing='along', rot=90, overRoad=True, lean=True, roadYM=0, clearM=15) for m in range(a, b, 8)] + [mput('jp_sekkakuiri', a, 'right', 0, facing='along', rot=90, overRoad=True, roadYM=0, clearM=12)]
+    for a, b in GAL: [put(S, 'fg_fuchi', m + 4, 4.55, up=0, lean=lean(m + 4, 4, 1)) for m in range(a, b, 8)]
     # the square: asphalt beside the road, the lodges behind it
     for m in range(26566, END + 26, 12):
         for sd in (1, -1): put(S, 'fg_hiroba', min(m, END + 40), sd * 9.7, up=.03, lean=lean(min(m, END - 7), 6, sd))
