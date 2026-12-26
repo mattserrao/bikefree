@@ -13,7 +13,7 @@ from giants.plan import CANYON
 PATH = os.path.join(way.ROOT, 'routes/scenes/giants-terrain.grid.bin.gz'); NOTE = 'tools/giants/ground.py'
 S = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((np.asarray(x, float) - a) / (b - a), 0, 1))
 # level ground: from, to, left or right, even so far from the road (m), ends there, metres it rises a metre of the way
-EVEN = [(16185, 16245, 'left', 30, 60, .03), (2820, 3180, 'left', 34, 70, .01), (2820, 3180, 'right', 30, 60, .02), (4560, 5290, 'left', 60, 130, .012), (4570, 5280, 'right', 96, 165, -.088), (6480, 7120, 'right', 34, 80, .015), (6480, 7120, 'left', 26, 60, -.01), (8000, 9900, 'right', 60, 130, .02), (8000, 9900, 'left', 40, 90, -.015),
+EVEN = [(15800, 15900, 'left', 16, 70, -.02), (15800, 15900, 'right', 16, 70, -.02), (16185, 16245, 'left', 30, 60, .03), (2820, 3180, 'left', 34, 70, .01), (2820, 3180, 'right', 30, 60, .02), (4560, 5290, 'left', 60, 130, .012), (4570, 5280, 'right', 96, 165, -.088), (6480, 7120, 'right', 34, 80, .015), (6480, 7120, 'left', 26, 60, -.01), (8000, 9900, 'right', 60, 130, .02), (8000, 9900, 'left', 40, 90, -.015),
         (11370, 11860, 'left', 46, 80, .0), (11370, 11860, 'right', 48, 90, .006), (12020, 14020, 'left', 92, 150, -.012), (12020, 14020, 'right', 26, 60, .02), (14900, 15600, 'left', 60, 120, .0), (14900, 15600, 'right', 70, 140, .004), (18700, 19880, 'left', 40, 80, .015), (18700, 19880, 'right', 40, 80, -.01)]
 WIDE = {'southFork': (21, 34), 'eel': (32, 60)}      # half the water's width, and how far the gravel reaches beyond it
 
@@ -41,7 +41,7 @@ def shape(h, la, lo):
         half, bar = WIDE[n]; q, i = T.query(np.c_[np.ravel(x), np.ravel(z)], distance_upper_bound=260); q, i = q.reshape(x.shape), np.where(np.isinf(q), 0, i).reshape(x.shape); y = Y[i]; q = np.where(np.isinf(q), 1e9, q)
         w = 1 + .22 * np.sin(i * .11) + .12 * np.sin(i * .047 + 2); hf, br = half * (1 + .3 * (w - 1)), bar * np.maximum(.35, w + .5 * np.sin(i * .031 + 1))
         bed = np.where(q < hf, y - 2.6 * (1 - (q / hf) ** 3) - .25, y - .25 + 1.7 * S(0, br, q - hf) + np.maximum(0, q - hf - br) * .34); near = S(260, 170, q)
-        k = S(10, 20, r) * near; low = np.minimum(out, bed); keep = lie - 1.1 * np.maximum(0, r - 8.5); low = np.maximum(low, np.where(q < hf, -1e9, np.minimum(out, keep))); bridge = np.abs(q) < hf + 6; low = np.where(bridge, np.minimum(low, bed), low); k = np.where(bridge, near, k); out = out + (low - out) * k
+        k = S(10, 20, r) * near; low = np.minimum(out, bed); keep = lie - (1.1 - .65 * np.maximum(S(5500, 5700, m), S(4350, 4200, m)) - .15 * S(15690, 15730, m) * S(15960, 15900, m)) * np.maximum(0, r - 8.5); low = np.maximum(low, np.where(q < hf, -1e9, np.minimum(out, keep))); bridge = np.abs(q) < hf + 6; low = np.where(bridge, np.minimum(low, bed), low); k = np.where(bridge, near, k); out = out + (low - out) * k
         flat = (q < hf + br * .8) & (q >= hf); out = np.where(flat & (out < bed), bed, out)
     return out
 

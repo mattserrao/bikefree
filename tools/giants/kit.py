@@ -141,22 +141,22 @@ def logdeck(far):      # a deck of great logs waiting for the saw, 14 m long
 @thing('donkey', 360, .5)
 def donkey(far):      # a steam donkey on its sledge of logs, left where the last great tree was hauled out; rust and moss
     m = M(9); n = N(far, 18, 8); [limb(m, (q * 1.15, .35, -4.2), (q * 1.15, .35, 4.2), .40, .40, n, '#5a4334') for q in (-1, 1)]; [m.box(0, .62, z, 2.9, .22, .4, '#4e3a2c') for z in (-3, -1, 1, 3)]
-    m.lathe(0, .8, 1.9, [(.95, 0), (.98, .1), (.98, 2.6), (.80, 2.9), (.30, 3.1), (.26, 5.0), (.40, 5.1), (.40, 5.3), (.28, 5.3)], n, '#7a4128'); [m.lathe(0, .8 + y, 1.9, [(1.02, 0), (1.02, .09)], n, '#5a2f1e') for y in (.4, 1.2, 2.0)]; m.box(0, 1.1, .96, .7, .6, .12, BLACK)
-    for z, r in ((-1.0, .52), (-2.5, .42)): m.lathe(-1.0, 1.45, z, [(r * 1.55, 0), (r * 1.55, .1), (r, .12), (r, 1.88), (r * 1.55, 1.9), (r * 1.55, 2.0)], n, '#6e3b26', axis=(1, 0, 0)); m.lathe(-.86, 1.45, z, [(r * 1.18, 0), (r * 1.18, 1.7)], n, '#5c564b', axis=(1, 0, 0))
-    m.lathe(1.25, 1.55, -1.0, [(.95, 0), (.95, .14)], n, '#5a2f1e', axis=(1, 0, 0)); m.box(.5, 1.0, .1, .4, .4, 1.5, '#6e3b26'); m.rod((.5, 1.4, .6), (1.3, 1.9, -1.0), .06, .06, 6, '#8d8a80'); [m.ball(x, y, z, r, MOSS, 7, sy=.4) for x, y, z, r in ((.4, 3.62, 2.2, .5), (-1.1, .72, -3.6, .4), (1.1, .72, 3.2, .5), (-.6, .84, 0, .4))]; return m
+    m.lathe(0, .8, 1.9, [(.95, 0), (.98, .1), (.98, 2.6), (.80, 2.9), (.30, 3.1), (.26, 5.0), (.40, 5.1), (.40, 5.3), (.28, 5.3)], n, '#4c3226'); [m.lathe(0, .8 + y, 1.9, [(1.02, 0), (1.02, .09)], n, '#33211a') for y in (.4, 1.2, 2.0)]; m.box(0, 1.1, .96, .7, .6, .12, BLACK)
+    for z, r in ((-1.0, .52), (-2.5, .42)): m.lathe(-1.0, 1.45, z, [(r * 1.55, 0), (r * 1.55, .1), (r, .12), (r, 1.88), (r * 1.55, 1.9), (r * 1.55, 2.0)], n, '#43301f', axis=(1, 0, 0)); m.lathe(-.86, 1.45, z, [(r * 1.18, 0), (r * 1.18, 1.7)], n, '#4a463c', axis=(1, 0, 0))
+    m.lathe(1.25, 1.55, -1.0, [(.95, 0), (.95, .14)], n, '#33211a', axis=(1, 0, 0)); m.box(.5, 1.0, .1, .4, .4, 1.5, '#43301f'); m.rod((.5, 1.4, .6), (1.3, 1.9, -1.0), .06, .06, 6, '#8d8a80'); [m.ball(x, y, z, r, MOSS, 7, sy=.4) for x, y, z, r in ((.4, 3.62, 2.2, .5), (-1.1, .72, -3.6, .4), (1.1, .72, 3.2, .5), (-.6, .84, 0, .4))]; return m
 
 
 @thing('loco', 420, .4)
 def loco(far):      # the mill's little engine, asleep on forty yards of its old line with one car of logs: black once, rust and moss now, its bell and rods still bright; 21 m, its nose to +x
-    m = M(31); n = N(far, 18, 9); X = (1, 0, 0); R = np.random.default_rng(4); BODY, RST, BR = '#33302e', '#7a4128', '#b08a3e'
+    m = M(31); n = N(far, 18, 9); X = (1, 0, 0); R = np.random.default_rng(4); BODY, RST, BR = '#33302e', '#4c3226', '#b08a3e'
     [m.box(x, -.12, 0, .24, .20, 2.5, tint('#4e3a2c', R.uniform(.8, 1.15))) for x in np.arange(-10.6, 10.7, N(far, .72, 2.9))]; [m.box(0, .08, q * .72, 21.4, .14, .08, RST) for q in (-1, 1)]
     wheel = lambda x, r, c: [m.lathe(x, .22 + r, q * .72 - .06, [(r, 0), (r, .12), (r * .82, .13), (.01, .13)] if q > 0 else [(.01, -.01), (r * .82, -.01), (r, 0), (r, .12)], n, c, axis=(0, 0, 1)) for q in (-1, 1)]
     [wheel(x, .58, RST) for x in (2.1, 3.5, 4.9)]; wheel(7.0, .36, RST); [m.lathe(1.4, 2.30, 0, [(1.0, 0), (1.02, .02), (1.02, .1), (.92, .12), (.92, 3.9), (.97, 3.92), (.97, 4.7), (.94, 4.78), (.50, 4.80), (.46, 4.88), (.01, 4.9)], n, BODY, axis=X)]
-    [m.lathe(1.4 + x, 2.30, 0, [(.945, 0), (.945, .08)], n, BR, axis=X) for x in (1.2, 2.5, 3.7)]; m.box(4.0, 1.12, 0, 7.0, .30, 1.9, '#5a2f1e'); m.box(7.55, 1.0, 0, .24, .42, 2.3, '#8a2f22')
+    [m.lathe(1.4 + x, 2.30, 0, [(.945, 0), (.945, .08)], n, BR, axis=X) for x in (1.2, 2.5, 3.7)]; m.box(4.0, 1.12, 0, 7.0, .30, 1.9, '#33211a'); m.box(7.55, 1.0, 0, .24, .42, 2.3, '#8a2f22')
     m.lathe(5.7, 3.1, 0, [(.26, 0), (.24, .7), (.62, 1.5), (.66, 1.62), (.50, 1.75), (.34, 1.8)], n, BODY); m.lathe(3.9, 3.05, 0, [(.36, 0), (.36, .5), (.22, .68), (.01, .72)], n, BR); m.lathe(2.7, 3.05, 0, [(.40, 0), (.40, .4), (.26, .62), (.01, .66)], n, BODY); m.lathe(4.8, 3.2, 0, [(.20, 0), (.17, .16), (.09, .30), (.01, .32)], n, BR); m.box(6.35, 2.95, 0, .34, .40, .34, BODY); m.lathe(6.52, 3.15, 0, [(.15, 0), (.15, .06)], n, '#e8dcb0', axis=X)
     for q in (-1, 1): m.lathe(6.0, 1.05, q * 1.12, [(.01, 0), (.26, .01), (.26, .95), (.01, .96)], n, '#4a423c', axis=X); m.rod((2.1, .80, q * .92), (6.0, 1.02, q * 1.12), .055, .055, 6, '#a7a297'); m.box(3.5, .78, q * .88, 2.9, .11, .05, '#a7a297')
     for z in (-1.12, 1.12): m.box(.2, 1.25, z, 2.3, 1.25, .08, '#4d2a1f'); [m.box(x, 2.5, z, .16, 1.35, .08, '#4d2a1f') for x in (-.87, .2, 1.27)]
-    m.box(1.35, 1.25, 0, .08, 1.0, 2.2, '#4d2a1f'); m.box(.15, 3.85, 0, 3.0, .10, 2.8, '#5a2f1e'); m.box(.15, 3.95, 0, 2.0, .08, 1.7, MOSS); m.box(-1.7, 1.1, 0, 1.6, .9, 2.0, BODY); m.box(-1.7, 2.0, 0, 1.4, .25, 1.8, '#4e3222')
+    m.box(1.35, 1.25, 0, .08, 1.0, 2.2, '#4d2a1f'); m.box(.15, 3.85, 0, 3.0, .10, 2.8, '#33211a'); m.box(.15, 3.95, 0, 2.0, .08, 1.7, MOSS); m.box(-1.7, 1.1, 0, 1.6, .9, 2.0, BODY); m.box(-1.7, 2.0, 0, 1.4, .25, 1.8, '#4e3222')
     m.box(-6.4, .95, 0, 7.4, .24, 1.9, '#5a3b28'); [wheel(x, .36, RST) for x in (-9.3, -8.3, -4.5, -3.5)]
     for y, z, r in ((1.95, -.72, .74), (1.95, .76, .72), (3.15, .02, .72)): m.lathe(-10.0, y, z, [(.01, -.01), (r * .55, -.01), (r * .56, 0), (r * .86, .01), (r, .02), (r * .97, 7.1), (r * .84, 7.11), (r * .5, 7.12), (.01, 7.12)], n, '#6b4430', axis=X); m.lathe(-2.89, y, z, [(r * .84, 0), (.01, .02)], n, '#c08a58', axis=X)
     [m.ball(x, y, z, r, MOSS, 7, sy=.35) for x, y, z, r in ((2.4, 3.24, .2, .6), (-6, 3.85, 0, .9), (-8.6, 3.8, .1, .6), (1.8, 1.45, -1.0, .4))]; return m
@@ -264,12 +264,12 @@ def fernwall(name, seed, dent=0.):
         P = [[at(i / nx, j / ny) for i in range(nx + 1)] for j in range(ny + 1)]
         Q = np.array(P).reshape(-1, 3); G = np.array(P); du = np.gradient(G, axis=1); dv = np.gradient(G, axis=0); nn = np.cross(dv, du).reshape(-1, 3); nn *= np.sign(-nn[:, 2:3] + 1e-9); nn /= np.linalg.norm(nn, axis=1, keepdims=True) + 1e-9; w = nx + 1
         moss = np.clip(.5 + .5 * np.sin(Q[:, 0] * 1.7 + ph[4] + Q[:, 1] * .8) * np.sin(Q[:, 1] * 1.3 + ph[5]) + R.uniform(-.2, .2, len(Q)), 0, 1)[:, None]; damp = np.clip(.62 + Q[:, 1:2] / 14, 0, 1.15)
-        idx = [q for j in range(ny) for i in range(nx) for a in [j * w + i] for q in (a, a + w, a + 1, a + 1, a + w, a + w + 1)]; f0 = np.cross(Q[idx[1]] - Q[idx[0]], Q[idx[2]] - Q[idx[0]]); idx = idx if f0[2] < 0 else [idx[t + k] for t in range(0, len(idx), 3) for k in (0, 2, 1)]; m.add(Q, nn, (np.array(rgb('#46402f')) * (1 - moss) + np.array(rgb('#46631f')) * moss) * damp, idx)
-        for k in range(N(far, 120, 34)):
+        idx = [q for j in range(ny) for i in range(nx) for a in [j * w + i] for q in (a, a + w, a + 1, a + 1, a + w, a + w + 1)]; f0 = np.cross(Q[idx[1]] - Q[idx[0]], Q[idx[2]] - Q[idx[0]]); idx = idx if f0[2] < 0 else [idx[t + k] for t in range(0, len(idx), 3) for k in (0, 2, 1)]; m.add(Q, nn, (np.array(rgb('#3a4a22')) * (1 - moss) + np.array(rgb('#557a28')) * moss) * damp, idx)
+        for k in range(N(far, 175, 44)):
             u, v = R.uniform(.02, .98), R.uniform(.06, .99) ** .85; p = at(u, v) - (0, 0, .05)
             if dent and abs(p[0]) < 1.25 and R.random() < .9: continue
-            g = np.array(rgb(('#6f9c36', '#588630', '#88b244', '#4a7629')[int(R.integers(0, 4))])) * R.uniform(.85, 1.12); L = R.uniform(.75, 1.45); n = N(far, 7, 4)
-            for q in range(n): a = -1.25 + 2.5 * q / (n - 1) + R.uniform(-.15, .15); d = np.array((math.sin(a), .35 * math.cos(a) + .1, -.75)); d /= np.linalg.norm(d); s = np.cross(d, (0, 1, 0)); s /= np.linalg.norm(s) + 1e-6; w = L * N(far, .085, .16); A, B, C = p, p + d * L * .5 - (0, .06 * L, 0), p + d * L - (0, .48 * L, 0); m.quad(A - s * w * .4, A + s * w * .4, B + s * w, B - s * w, g * .82, both=True); m.quad(B - s * w, B + s * w, C + s * w * .12, C - s * w * .12, g * 1.1, both=True)
+            g = np.array(rgb(('#6f9c36', '#588630', '#88b244', '#4a7629')[int(R.integers(0, 4))])) * R.uniform(.85, 1.12); L = R.uniform(.75, 1.45); n = N(far, 6, 4)
+            for q in range(n): a = -1.25 + 2.5 * q / (n - 1) + R.uniform(-.15, .15); d = np.array((math.sin(a), .35 * math.cos(a) + .1, -.75)); d /= np.linalg.norm(d); s = np.cross(d, (0, 1, 0)); s /= np.linalg.norm(s) + 1e-6; w = L * N(far, .10, .18); A, B, C = p, p + d * L * .5 - (0, .06 * L, 0), p + d * L - (0, .48 * L, 0); m.quad(A - s * w * .4, A + s * w * .4, B + s * w, B - s * w, g * .82, both=True); m.quad(B - s * w, B + s * w, C + s * w * .12, C - s * w * .12, g * 1.1, both=True)
         return m
 fernwall('fernwall0', 41); fernwall('fernwall1', 42); fernwall('fernwall2', 43); fernwall('ferngrotto', 44, 2.6)
 
@@ -291,18 +291,56 @@ def slug(far):      # a banana slug as long as an arm, going over its log
 
 
 @thing('cub', 210, 0)
-def cub(far):      # a black bear's cub that clings to a bole and looks round (its back to −z; stand it at the bark)
-    m = M(24); n = N(far, 14, 7); c, d = '#2c2420', '#201a17'; m.ball(0, .55, 0, .40, c, n, sy=1.35); m.ball(0, 1.18, -.03, .29, c, n); m.ball(.12, 1.16, -.27, .125, '#a07a52', n); m.ball(.15, 1.18, -.385, .045, BLACK, 6, gloss=.6); [m.ball(q * .20 + .02, 1.42, 0, .095, d, 8) for q in (-1, 1)]; [m.ball(x, 1.27, -.27, .03, '#0c0a09', 6, gloss=.8) for x in (.0, .20)]
-    for q in (-1, 1): limb(m, (q * .26, .92, 0), (q * .52, 1.30, .34), .125, .10, n, d); limb(m, (q * .26, .24, 0), (q * .50, .16, .34), .15, .12, n, d)
-    m.ball(0, .30, -.33, .09, d, 8); return m
+def cub(far):      # a black bear's cub going up a bole, hugging it, its head turned to the road (its back to −z; the bark at +z .30)
+    m = M(24); n = N(far, 14, 7); c, d = '#4b3527', '#3a281d'; m.ball(0, .60, 0, .36, c, n, sy=1.35); m.ball(0, 1.02, .02, .27, c, n); m.ball(.03, 1.40, -.06, .255, c, n); m.ball(.15, 1.37, -.27, .115, '#b08a60', n); m.ball(.19, 1.39, -.375, .042, BLACK, 6, gloss=.6); [m.ball(q * .19 + .03, 1.61, -.02, .085, d, 8) for q in (-1, 1)]; [m.ball(x, 1.48, -.275, .028, '#0c0a09', 6, gloss=.8) for x in (.0, .19)]
+    for q in (-1, 1): limb(m, (q * .22, 1.02, .02), (q * .40, 1.34, .20), .115, .10, n, d); limb(m, (q * .40, 1.34, .20), (q * .30, 1.50, .36), .10, .085, n, d); limb(m, (q * .20, .40, .02), (q * .42, .34, .20), .15, .125, n, d); limb(m, (q * .42, .34, .20), (q * .32, .10, .36), .115, .10, n, d)
+    m.ball(0, .30, -.30, .075, d, 8); return m
 
 
 for _k, (_s, _l, _h, _q) in enumerate((('#b8462e', '#3b4a63', '#d8c39a', 0), ('#2f6a7a', '#5a4a3a', '', 1), ('#d9a43a', '#46505a', '#6b4a32', 2), ('#5d7a4a', '#2f3a4a', '', 0), ('#a85a7a', '#4a4640', '#e6dcc4', 1))):
     def _f(far, s=_s, l=_l, h=_h, q=_q, a=_k == 2): m = M(30); person(m, far, 0, 0, 0, 0, s, l, h, q, arm=1. if a else 0.); return m
     thing(f'walker{_k}', 130)(_f)
-@thing('huggers', 170, .4)
-def huggers(far):      # five friends hand in hand along a bole, looking up
-    m = M(31); [person(m, far, -3 + 1.5 * k, 0, .35 * abs(k - 2) ** 1.4, 0, ('#b8462e', '#2f6a7a', '#d9a43a', '#5d7a4a', '#a85a7a')[k], ('#3b4a63', '#5a4a3a', '#46505a')[k % 3], '', k % 3) for k in range(5)]; return m
+@thing('fallrocks', 260, .3)
+def fallrocks(far):      # what the fern canyon's fall comes down over: a wet ledge halfway, a dark pool among stones (its back to +z)
+    m = M(33); n = N(far, 28, 13); W = ('#8b8d7c', '#777b69', '#9a9c88')
+    for i, (x, y, z, s) in enumerate(((-1.7, 4.3, 2.4, 1.0), (-.6, 4.5, 2.2, .95), (.6, 4.45, 2.25, 1.0), (1.8, 4.2, 2.5, 1.05), (-2.6, 3.7, 2.6, .8), (2.7, 3.8, 2.6, .8), (0, 3.6, 2.6, 1.3))): hull(m, x, y, z, s * 1.1, s * .5, s * .9, W[i % 3], 60 + i, n, .05); m.ball(x, y + s * .36, z + .1, s * .62, MOSS, 8, sy=.28)
+    V = [(math.cos(t) * 2.9, .05, .1 + math.sin(t) * 1.35) for t in np.linspace(0, 2 * math.pi, 19)]; [m.add([(0, .05, .1), a, b], [(0, 1, 0)] * 3, rgb('#1d3230'), [0, 2, 1], 0, .9) for a, b in zip(V, V[1:])]
+    for i in range(N(far, 17, 9)): t = i / N(far, 17, 9) * 6.283 + .2; s = .34 + .30 * ((i * 7) % 5) / 5; hull(m, math.cos(t) * 3.0, .06, .1 + math.sin(t) * 1.45, s * 1.2, s * .8, s, W[i % 3], 80 + i, N(far, 20, 10), .05)
+    return m
+
+
+@thing('wing', 420, .3)
+def wing(far):      # where a bridge meets its bank: a wing of laid river stone 9 m long beside the road, its top a kerb of timber, falling away at both ends
+    m = M(34); R = np.random.default_rng(12); L = N(far, 9, 4); H = N(far, 9, 4)
+    m.box(0, -7.5, 0, 8.6, 7.3, 1.1, '#6b665a')
+    for j in range(H):
+        y = -7.4 + 7.35 * j / H; h = 7.35 / H
+        for i in range(L + j % 2): x = -4.5 + 9 * (i + .5 * (1 - j % 2)) / L; hull(m, x, y + h / 2, -.32, 4.7 / L * R.uniform(.95, 1.1), h * .56, .42, ('#8a8474', '#79745f', '#9a9382', '#6d6a5e')[int(R.integers(0, 4))], int(R.integers(1, 9999)), N(far, 18, 10), .05)
+    m.box(0, -.4, -1.30, 9.0, .45, 2.3, '#6c6353'); m.box(0, -.06, 0, 9.4, .30, .55, '#6a4a34'); [m.box(x, -.3, -.02, .34, .95, .5, '#5a3d2a') for x in (-4.5, 4.5)]; return m
+
+
+@thing('overlog', 900, .3)
+def overlog(far):      # a fallen trunk that lies across the road from bank to bank, seven metres up, ferns and moss on its back, lanterns hanging under it
+    m = M(35); n = N(far, 26, 12); X = (1, 0, 0); R = np.random.default_rng(8); r = 1.45; m.lathe(-15, 8.6, 0, [(.02, -.02), (r * .95, 0), (r * 1.12, .8), (r * 1.02, 8), (r * .95, 18), (r * .84, 29.6), (r * .8, 30), (.02, 30.02)], n, '#6d4a36', axis=X)
+    for k in range(N(far, 46, 14)): a = R.uniform(0, 6.283); x0 = R.uniform(-15, 9); q = r * (1.04 - .10 * (x0 + 15) / 30); m.rod((x0, 8.6 + math.sin(a) * q, math.cos(a) * q), (x0 + R.uniform(3, 6), 8.6 + math.sin(a) * q * .985, math.cos(a) * q * .985), .10, .05, 5, tint('#553627', R.uniform(.8, 1.3)))
+    [m.ball(R.uniform(-13, 13), 8.6 + r * .86, R.uniform(-.7, .7), R.uniform(.6, 1.1), MOSS, 8, sy=.3) for _ in range(16)]
+    for q in (-1, 1): m.lathe(q * 12.4, -1.5, .2, [(3.1, 0), (2.7, 1.8), (2.35, 5), (2.15, 8.7), (1.7, 9.1), (.1, 9.3)], n, '#5f4030'); [m.rod((q * 12.4 + math.cos(t) * 3.0, -1.4, .2 + math.sin(t) * 3.0), (q * 12.4 + math.cos(t) * 2.2, 7, .2 + math.sin(t) * 2.2), .34, .18, 6, tint('#54372a', .9 + .2 * (i % 2))) for i, t in enumerate(np.linspace(0, 6.283, N(far, 15, 8))[:-1])]
+    for x in (-7.6, -4.6, -1.5, 1.5, 4.6, 7.6): h = 5.5 + .35 * math.cos(x); m.rod((x, h + .5, 0), (x, 7.4, 0), .02, .02, 4, BLACK); m.lathe(x, h, 0, [(.17, 0), (.20, .5)], N(far, 9, 6), '#e08a35', glow=.42); m.lathe(x, h + .5, 0, [(.28, 0), (.05, .22)], 8, BLACK); m.lathe(x, h - .05, 0, [(.22, 0), (.22, .05)], 8, BLACK)
+    return m
+
+
+@thing('glowtent', 260, .4)
+def glowtent(far):      # a tent with a lamp in it
+    m = M(36); A, B, C, D, E, F = (-1.7, 0, -1.9), (1.7, 0, -1.9), (0, 2.1, -1.7), (-1.7, 0, 1.9), (1.7, 0, 1.9), (0, 2.1, 1.7); col = '#c4803c'
+    m.quad(A, D, F, C, col, glow=.15, both=True); m.quad(B, E, F, C, col, glow=.15, both=True); m.quad(D, E, F, F, '#b06c30', glow=.13, both=True); m.quad(A, (-.3, 0, -1.9), C, C, '#cf8c44', glow=.19, both=True); m.quad((.3, 0, -1.9), B, C, C, '#cf8c44', glow=.19, both=True); m.rod(C, F, .03, .03, 5, BROWN); return m
+
+
+@thing('campfire', 260, .5)
+def campfire(far):      # a ring of stones, logs, small flames
+    m = M(37); [hull(m, math.cos(t) * .75, .12, math.sin(t) * .75, .22, .17, .2, '#6b675e', 5 + i, 14, .05) for i, t in enumerate(np.linspace(0, 6.283, 10)[:-1])]
+    for t in (.3, 1.4, 2.5): m.rod((math.cos(t) * .5, .1, math.sin(t) * .5), (-math.cos(t) * .3, .42, -math.sin(t) * .3), .08, .07, 6, '#3a281d')
+    for t, h, r in ((0, 1.05, .20), (2.1, .8, .16), (4.2, .72, .17), (5.4, .55, .12)): m.lathe(math.cos(t) * .16, .22, math.sin(t) * .16, [(r * .6, 0), (r, h * .25), (r * .55, h * .62), (.01, h)], N(far, 8, 5), '#ff9a2e', glow=.8)
+    [limb(m, (math.cos(t) * 2.3 - math.sin(t) * .8, .28, math.sin(t) * 2.3 + math.cos(t) * .8), (math.cos(t) * 2.3 + math.sin(t) * .8, .28, math.sin(t) * 2.3 - math.cos(t) * .8), .24, .24, 8, '#6a4a34') for t in (.4, 1.9, 3.6)]; return m
 
 
 def main():

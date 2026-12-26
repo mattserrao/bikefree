@@ -1,7 +1,7 @@
 // Falling water in front of a rock model: a sheet that leaves the lip in one piece and frays on its way down, thin strands beside it, white water at its foot, slow spray. For either renderer. [jokulsarlon treatment, 25 Dec 2026]
 //
 //   scene "veilFalls": [{ "at": [lat, lon], "bearing": the compass way its face looks, "y": metres added to the ground (0), "scale": 1,
-//     "sheets": [[across: metres right of the middle as you look at it, height of the lip, half its width at the lip, at the foot, how far the lip stands out, the foot], …], "spray": 1 (0 none), "poolM": radius of the white water, 5 }]
+//     "sheets": [[across: metres right of the middle as you look at it, height of the lip, half its width at the lip, at the foot, how far the lip stands out, the foot], …], "spray": 1 (0 none), "poolM": radius of the white water, 5, "tone": [r, g, b] on the first: how bright all of them are, [1, 1, 1] }]
 //   const F = new VeilFalls(parent, list, { toLocal, heightAt, uTime, low })      F.tick() · F.dispose()
 // The rock is a placed model (models/island/land.json is_svartifoss, for one) at the same spot. Two draws for all falls of a scene.
 import * as THREE from '../../../../vendor/three.js';
@@ -24,7 +24,7 @@ export class VeilFalls {
       }
     }
     const geo = (o) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(o.p, 3)); g.setAttribute('aF', new THREE.Float32BufferAttribute(o.f, 4)); if (o.q) g.setAttribute('aQ', new THREE.Float32BufferAttribute(o.q, 2)); g.setIndex(o.i); g.computeBoundingSphere(); g.boundingSphere.radius += 8; return g; };
-    const mat = (vertexShader, fragmentShader) => { const m = new THREE.ShaderMaterial({ vertexShader, fragmentShader, uniforms: { ...THREE.UniformsUtils.clone(THREE.UniformsLib.fog), uTime, uTone: { value: new THREE.Color(1, 1, 1) } }, transparent: true, depthWrite: false, side: THREE.DoubleSide, fog: true }); return m; };
+    const mat = (vertexShader, fragmentShader) => { const m = new THREE.ShaderMaterial({ vertexShader, fragmentShader, uniforms: { ...THREE.UniformsUtils.clone(THREE.UniformsLib.fog), uTime, uTone: { value: new THREE.Color(...(list[0]?.tone || [1, 1, 1])) } }, transparent: true, depthWrite: false, side: THREE.DoubleSide, fog: true }); return m; };
     this.water = mat(`${HEAD}attribute vec4 aF; varying vec4 vF; varying vec2 vQ;\nvoid main() { vF = aF; vQ = vec2(0.); vec4 mvPosition = modelViewMatrix * vec4(position, 1.); gl_Position = projectionMatrix * mvPosition;${TAIL}}`,
       `${FRAG}void main() {\n#include <logdepthbuf_fragment>\nfloat t = vF.y / vF.w, fall = 5.2 * sqrt(max(vF.y, 0.) + .15) - uTime * 6.5, w = vF.z, sway = vn2(vec2(w * .3, fall * .10)) * 1.2, cord = vn2(vec2(w * 2.3 + sway, fall * .16)), fine = vn2(vec2(w * 8., fall * .7)), gust = vn2(vec2(w * .5, fall * .22 + 9.));
         float edge = smoothstep(0., .05 + .20 * t, vF.x + (fine - .5) * .16 * t) * smoothstep(1., .95 - .20 * t, vF.x + (cord - .5) * .16 * t); float a = edge * clamp(1.15 - .62 * t + (cord - .55) * (.5 + 1.1 * t) + (fine - .5) * .35 + (gust - .5) * .7 * t, 0., .97); a = mix(a, max(a, edge * .7), smoothstep(.93, 1., t));
