@@ -47,4 +47,4 @@ def apply(S, api):
             sd = R.choice((-1, 1)); lat = R.uniform(12, 44); q = m + R.uniform(-28, 28)
             if 15450 < q < 15900 or (sd < 0 and 12240 < q < 14990 and 9 < lat < 25): continue
             if abs(way.beside(q, sd * (lat + 4)) - way.beside(q, sd * (lat - 4))) > 6: continue
-            P.append({'asset': f'lc_wornrock{R.choice("abc")}', 'atM': round(q, 1), 'side': 'right' if sd > 0 else 'left', 'lateralM': round(lat, 1), 'rot': R.randrange(360), 'scale': round(R.choice((.35, .5, .6, .8, 1.15)), 2), 'y': round(-.45 - .1 * R.random(), 2), 'clearM': 0, 'keep': True})
+            P.append({'asset': f'db_blokk{R.choice("abc")}_wornrock', 'atM': round(q, 1), 'side': 'right' if sd > 0 else 'left', 'lateralM': round(lat, 1), 'rot': R.randrange(360), 'scale': round(R.choice((.4, .55, .7, 1.0, 1.5)), 2), 'y': round(-.45 - .1 * R.random(), 2), 'clearM': 0, 'keep': True})

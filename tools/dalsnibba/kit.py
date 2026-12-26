@@ -4,7 +4,7 @@
 import json, math, os, sys
 import numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); sys.path[:0] = [os.path.join(ROOT, 'tools'), os.path.join(ROOT, 'tools', 'falls')]
-from linncove.kit import M, SCALE, pack, lump, hue, person, window
+from linncove.kit import M, SCALE, pack, hue, person, rgb, window
 from kotor.kit import beast
 OUT = os.path.join(ROOT, 'models/dalsnibba/dalsnibba.json')
 WHITE, CREAM, NAVY, RED, GLASS, DECK, BUFF, STEEL, STEELD, RUST = '#f4f4f0', '#e4e2d8', '#1d3250', '#b03a2e', '#33485a', '#b08a5c', '#d8a441', '#aab0b2', '#6d7578', '#8a4f34'
@@ -133,6 +133,33 @@ def seter(far):
     return m
 
 
+def hull(m, at, r, seed, n, col, moss=None):
+    """an angular block as the ice left it: the convex hull of a few points on an egg, flat faces, a tone each; moss on what looks up"""
+    from scipy.spatial import ConvexHull
+    R = np.random.default_rng(seed); P = R.standard_normal((n, 3)); P /= np.linalg.norm(P, axis=1)[:, None]; P *= R.uniform(.86, 1.0, (n, 1)); P[:, 1] = np.maximum(P[:, 1], -.72); P = P * np.array(r); H = ConvexHull(P); base = rgb(col); tones = {}
+    for s, e in zip(H.simplices, H.equations):
+        nn = e[:3]; a, b, c = P[s]; k = tuple(np.round(nn, 1)); f = tones.setdefault(k, R.uniform(.80, 1.10)); v = np.array([a, b, c]) + at; v = v if np.dot(np.cross(b - a, c - a), nn) > 0 else v[[0, 2, 1]]; g = max(0, nn[1] - .72) / .28 if moss else 0; m.add(v, [nn] * 3, (base * (1 - .7 * g) + (rgb(moss) if moss else 0) * .7 * g) * f, [0, 1, 2])
+
+
+def block(kind):
+    def f(far):
+        m = M(2); q = (0, 4, 9)[far]
+        if kind == 0: hull(m, (0, .85, 0), (2.5, 1.7, 1.9), 3, 26 - q, '#8b8d8a', '#6f7657'); hull(m, (2.5, .3, .8), (.9, .7, .8), 5, 16 - q // 2, '#7c7f7d')
+        elif kind == 1: hull(m, (0, 1.1, 0), (1.7, 2.1, 1.5), 8, 24 - q, '#7e8180', '#6f7657'); hull(m, (-1.7, .2, .7), (.8, .6, .7), 9, 14 - q // 2, '#8f918e'); hull(m, (1.4, .1, -1.1), (.6, .45, .5), 12, 12 - q // 2, '#8b8d8a')
+        else: [hull(m, (x, y, z), r, s, 15 - q // 2, c) for x, y, z, r, s, c in ((0, .35, 0, (1.1, .75, .9), 15, '#8b8d8a'), (1.6, .2, .5, (.7, .5, .6), 16, '#7c7f7d'), (-1.4, .15, -.4, (.8, .5, .7), 17, '#8f918e'))]
+        return m
+    return f
+
+
+def troll(far):
+    """a cairn with a face, front −z: a great block for a head on two flat ones, a long nose, eyes of white quartz with dark stones in them, an open mouth, turf for hair, a small stone on top"""
+    m = M(2); q = (0, 4, 8)[far]; hull(m, (0, .5, .1), (1.9, .95, 1.5), 31, 24 - q, '#747775', '#6f7657'); hull(m, (.1, 1.55, 0), (1.5, .62, 1.25), 32, 22 - q, '#858784'); hull(m, (0, 3.1, .1), (1.45, 1.35, 1.25), 33, 60 - 3 * q, '#8f918d')
+    hull(m, (0, 4.45, .15), (1.30, .42, 1.1), 34, 26 - q, '#5f6f38'); hull(m, (.15, 5.0, .1), (.55, .42, .5), 35, 14 - q // 2, '#7e8180'); hull(m, (0, 3.02, -1.15), (.30, .52, .55), 36, 16 - q // 2, '#9a9b95')
+    for s in (-1, 1): m.ball(s * .52, 3.5, -.86, .30, '#eceae2', 10 - 2 * far, sy=.9); m.ball(s * .48, 3.48, -1.11, .13, '#17191a', 8 - 2 * far); hull(m, (s * .55, 3.92, -.84), (.46, .15, .30), 40 + s, 12, '#6d706e'); hull(m, (s * 1.45, 3.1, 0), (.26, .42, .32), 44 + s, 12, '#858784')
+    m.box(0, 2.30, -.86, 1.0, .30, .22, '#1c1f20'); [m.box(x, 2.45, -.96, .17, .15, .10, '#e6e3d8') for x in (-.34, .02, .30)]
+    return m
+
+
 def ice():
     """Djupvatnet breaking up: floes with rounded corners, small and far apart by the road, sheets with leads between them further out. Metres / 4, east and north of the lake's middle, y 0 the water."""
     from scipy.ndimage import distance_transform_edt, map_coordinates
@@ -167,9 +194,9 @@ def ice():
     VV = np.array(m.V); I = np.array(m.I).reshape(-1, 3); n = np.cross(VV[I[:, 1]] - VV[I[:, 0]], VV[I[:, 2]] - VV[I[:, 0]]); N = np.array(m.N)[I[:, 0]]; f = (n * N).sum(1) < 0; I[f] = I[f][:, ::-1]; m.I = list(I.ravel()); print('ice:', used, 'floes of', len(P)); return m
 
 
-KIT = {'db_cruise': ship, 'db_juvetfolk': folk, 'db_juvet_wornrock': juvet, 'db_dekk': deck, 'db_bil': bil, 'db_seter': seter}
+KIT = {'db_blokka_wornrock': block(0), 'db_blokkb_wornrock': block(1), 'db_blokkc_wornrock': block(2), 'db_troll': troll, 'db_cruise': ship, 'db_juvetfolk': folk, 'db_juvet_wornrock': juvet, 'db_dekk': deck, 'db_bil': bil, 'db_seter': seter}
 # built for other rides and wanted here too: file → names (copied, so that this ride need not load the whole of them)
-FROM = {'models/glockner/road.json': ['gk_fraese', 'gk_stange', 'gk_ski', 'gk_schneemann'], 'models/dynjandi/heath.json': ['dy_steinkarl_rock'], 'models/linncove/linncove.json': ['lc_wornrocka', 'lc_wornrockb', 'lc_wornrockc']}
+FROM = {'models/glockner/road.json': ['gk_fraese', 'gk_stange', 'gk_ski', 'gk_schneemann']}
 
 
 def main():

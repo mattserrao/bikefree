@@ -43,4 +43,4 @@ def apply(S, api):
     for m, sd, n in ((5395, 'right', 9), (6590, 'right', 7), (7600, 'right', 6), (10480, 'left', 7)):      # goats: by the summer farms and on the way up
         q = level(m, sd, 11, 3)
         if q: S['herdSpots'].append({'atM': round(q[0]), 'side': sd, 'lat': round(q[1]), 'kind': ['goatWhite', 'goatBrown', 'goatWhite'], 'count': n, 'spreadM': 4, 'walk': .3, 'scale': 1.15})
-    P.append(put('db_bil', 1032, 'right', 6.6, facing='along', rot=180, clearM=4, keep=True, scale=1.15)); S['roadsidePeople'] = S.get('roadsidePeople', []) + [{'atM': 1026, 'side': 'right', 'lat': [8.4, 10], 'alongM': 4, 'count': 4, 'pose': 'photo', 'face': 'road'}]
+    P.append(put('db_bil', 1090, 'right', 6.9, facing='along', rot=180, clearM=4, keep=True, scale=1.15)); S['roadsidePeople'] = S.get('roadsidePeople', []) + [{'atM': 1098, 'side': 'right', 'lat': [8.2, 9.6], 'alongM': 3, 'count': 3, 'pose': 'photo', 'face': 'road'}]

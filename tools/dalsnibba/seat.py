@@ -1,7 +1,7 @@
 """Last: what stands beside the road finds the most level ground near its place, or isn't built."""
 from . import way
 
-SIZE = {'no_varde': 1.6, 'no_hytte': 6, 'no_stabbur': 3, 'no_bil': 2.4, 'no_bilb': 2.4, 'no_benk': 1.2, 'no_bom': 2.4, 'no_flagg': .5, 'no_postkasse': .4, 'no_vaffel': 2.4, 'lc_wornrocka': 1.6, 'lc_wornrockb': 1.6}
+SIZE = {'no_varde': 1.6, 'no_hytte': 6, 'no_stabbur': 3, 'no_bil': 2.4, 'no_bilb': 2.4, 'no_benk': 1.2, 'no_bom': 2.4, 'no_flagg': .5, 'no_postkasse': .4, 'no_vaffel': 2.4, 'db_blokka_wornrock': 1.8, 'db_blokkb_wornrock': 1.5, 'db_troll': 1.6}
 
 
 def apply(S, api):

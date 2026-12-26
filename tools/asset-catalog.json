@@ -21129,6 +21129,51 @@
    "landmark": false
   },
   {
+   "id": "db_blokka_wornrock",
+   "kit": "models/dalsnibba/dalsnibba.json",
+   "kind": "rock",
+   "lods": [
+    76,
+    64,
+    50
+   ],
+   "format": "bikefree-scenery-1",
+   "users": [
+    "dalsnibba"
+   ],
+   "landmark": false
+  },
+  {
+   "id": "db_blokkb_wornrock",
+   "kit": "models/dalsnibba/dalsnibba.json",
+   "kind": "rock",
+   "lods": [
+    86,
+    72,
+    52
+   ],
+   "format": "bikefree-scenery-1",
+   "users": [
+    "dalsnibba"
+   ],
+   "landmark": false
+  },
+  {
+   "id": "db_blokkc_wornrock",
+   "kit": "models/dalsnibba/dalsnibba.json",
+   "kind": "rock",
+   "lods": [
+    78,
+    66,
+    54
+   ],
+   "format": "bikefree-scenery-1",
+   "users": [
+    "dalsnibba"
+   ],
+   "landmark": false
+  },
+  {
    "id": "db_cruise",
    "kit": "models/dalsnibba/dalsnibba.json",
    "kind": "other",
@@ -21217,13 +21262,13 @@
    "landmark": false
   },
   {
-   "id": "dy_steinkarl_rock",
+   "id": "db_troll",
    "kit": "models/dalsnibba/dalsnibba.json",
-   "kind": "rock",
+   "kind": "other",
    "lods": [
-    6266,
-    2896,
-    1340
+    708,
+    542,
+    414
    ],
    "format": "bikefree-scenery-1",
    "users": [
@@ -21284,51 +21329,6 @@
     96,
     72,
     48
-   ],
-   "format": "bikefree-scenery-1",
-   "users": [
-    "dalsnibba"
-   ],
-   "landmark": false
-  },
-  {
-   "id": "lc_wornrocka",
-   "kit": "models/dalsnibba/dalsnibba.json",
-   "kind": "rock",
-   "lods": [
-    1728,
-    588,
-    192
-   ],
-   "format": "bikefree-scenery-1",
-   "users": [
-    "dalsnibba"
-   ],
-   "landmark": false
-  },
-  {
-   "id": "lc_wornrockb",
-   "kit": "models/dalsnibba/dalsnibba.json",
-   "kind": "rock",
-   "lods": [
-    1728,
-    588,
-    192
-   ],
-   "format": "bikefree-scenery-1",
-   "users": [
-    "dalsnibba"
-   ],
-   "landmark": false
-  },
-  {
-   "id": "lc_wornrockc",
-   "kit": "models/dalsnibba/dalsnibba.json",
-   "kind": "rock",
-   "lods": [
-    1296,
-    256,
-    192
    ],
    "format": "bikefree-scenery-1",
    "users": [

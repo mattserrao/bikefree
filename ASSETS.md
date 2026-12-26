@@ -1571,7 +1571,7 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 | `vx_tower` | ventoux/mountain.json | 12862 / 8226 / 760 | ventoux |
 | `wl_gate` | wuling/wuling.json | 14292 / 4198 / 1022 | wuling |
 
-### other (6261)
+### other (6262)
 
 | id | kit | triangles (LOD 0 / 1 / 2) | used by |
 |---|---|---|---|
@@ -2800,6 +2800,7 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 | `db_isflak_snow` | dalsnibba/dalsnibba.json | 13170 | dalsnibba |
 | `db_juvetfolk` | dalsnibba/dalsnibba.json | 2804 / 1764 / 1356 | dalsnibba |
 | `db_seter` | dalsnibba/dalsnibba.json | 3106 / 1926 / 1414 | dalsnibba |
+| `db_troll` | dalsnibba/dalsnibba.json | 708 / 542 / 414 | dalsnibba |
 | `gk_fraese` | dalsnibba/dalsnibba.json | 1522 / 986 / 542 | dalsnibba |
 | `gk_schneemann` | dalsnibba/dalsnibba.json | 1824 / 1080 / 560 | dalsnibba |
 | `gk_ski` | dalsnibba/dalsnibba.json | 228 / 228 / 144 | dalsnibba |
@@ -8226,7 +8227,7 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 | `wl_stallb` | wuling/wuling.json | 1968 / 1082 / 162 | wuling |
 | `wl_stallc` | wuling/wuling.json | 2258 / 1246 / 162 | wuling |
 
-### rock (227)
+### rock (226)
 
 | id | kit | triangles (LOD 0 / 1 / 2) | used by |
 |---|---|---|---|
@@ -8309,11 +8310,10 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 | `ch_hoodoo2` | chicamocha/canyon.json | 1820 / 468 / 108 | chicamocha |
 | `ch_hoodoo3` | chicamocha/canyon.json | 2480 / 640 / 160 | chicamocha |
 | `ch_hoodoo4` | chicamocha/canyon.json | 2480 / 640 / 160 | chicamocha |
+| `db_blokka_wornrock` | dalsnibba/dalsnibba.json | 76 / 64 / 50 | dalsnibba |
+| `db_blokkb_wornrock` | dalsnibba/dalsnibba.json | 86 / 72 / 52 | dalsnibba |
+| `db_blokkc_wornrock` | dalsnibba/dalsnibba.json | 78 / 66 / 54 | dalsnibba |
 | `db_juvet_wornrock` | dalsnibba/dalsnibba.json | 1152 / 528 / 384 | dalsnibba |
-| `dy_steinkarl_rock` | dalsnibba/dalsnibba.json | 6266 / 2896 / 1340 | dalsnibba |
-| `lc_wornrocka` | dalsnibba/dalsnibba.json | 1728 / 588 / 192 | dalsnibba |
-| `lc_wornrockb` | dalsnibba/dalsnibba.json | 1728 / 588 / 192 | dalsnibba |
-| `lc_wornrockc` | dalsnibba/dalsnibba.json | 1296 / 256 / 192 | dalsnibba |
 | `dr_bloque_wornrock` | deathroad/ledge.json | 972 / 330 / 168 | deathroad |
 | `dr_bloqueb_wornrock` | deathroad/ledge.json | 972 / 330 / 168 | deathroad |
 | `dr_pretil_wornrock` | deathroad/ledge.json | 1234 / 826 / 298 | deathroad |
@@ -9427,7 +9427,7 @@ Every field a route's scene may have (`js/world/toolbox/scene-schema.js` has the
 | `ledgeRock` | spans, footM, edgeM, maxM, minM, tall, deepM, roofs, bare, gaps, bays, color, color2, green, plants, chapters, lip, hang, cushions, level, seed | [deathroad treatment] a road hewn into a jungle cliff: living rock up from its inner edge and down from its outer one, ferns, vines and broad leaves rooted on it, overhangs across the road (roofs) | 3 |
 | `ledgeFalls` | name, atM, side, wideM, fromLat, highM, aboveM, toLat, downM, edgeM, deepM, under, thick, spray, mist, straight, seed | [deathroad treatment] water that falls from the rock beside or over a road, breaks on it (or falls clear past its edge) and runs on down the cliff; spray where it lands | 3 |
 | `snowPatches` | atM, side, lat, longM, wideM, deepM, turn, seed, old | ([dynjandi treatment] old: 1, weathered: sun cups, grit, a ragged edge) [goingtothesun treatment] old snow lying beside a road in early summer, each field following the slope under it, gritty at its melting edge | 4 |
-| `weepWall` | fromM, toM, side, footM, highM, leanM, everyM, full, spray, seed, bow | [goingtothesun treatment] snowmelt over a rock wall beside the road (rockCuts draws the rock): threads down its beds, great falls that leap onto the road's edge, spray, a rainbow | 1 |
+| `weepWall` | fromM, toM, side, footM, highM, leanM, everyM, full, spray, seed, bow | [goingtothesun treatment] snowmelt over a rock wall beside the road (rockCuts draws the rock): threads down its beds, great falls that leap onto the road's edge, spray, a rainbow | 2 |
 | `iceTongues` | origin, list | [jokulsarlon treatment] glacier tongues that come down to the plain: a crevassed back, bands of ash, a broken wall at the snout | 2 |
 | `iceCaves` | fromM, toM, halfM, highM, seed, shafts, archM, collarM, ash | [jokulsarlon treatment] the road through the end of a glacier: a vault of blue ice with light at its mouths and through holes in its roof | 1 |
 | `veilFalls` | at, bearing, y, scale, sheets, spray, poolM, tone | [jokulsarlon treatment] falling water in front of a placed rock model: a sheet that frays on its way down, thin strands beside it, slow spray | 2 |
