@@ -21,5 +21,5 @@ def dress(S):
     S['noGantryM'] = [{'start': m(SECT['arenberg'][0])}, {'start': m(plan.FIN - 500)}]; api = dict(END=END, FIN=FIN, m=m)
     for part in ('light', 'road', 'velodrome', 'town', 'country', 'wayside', 'crowd'):
         if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), part + '.py')): importlib.import_module(f'roubaix.{part}').apply(S, api)
-    K = S['roadKit']; K['items'] += api['yard'].items; K['kits'] = [f'models/roubaix/{n}.json' for n in ('town', 'land') if os.path.exists(os.path.join(plan.ROOT, f'models/roubaix/{n}.json'))]; have = set().union(*[json.load(open(os.path.join(plan.ROOT, f)))['assets'] for f in (K['kit'], *K['kits'])]); lost = {q['asset'] for q in K['items']} - have; assert not lost, lost
+    K = S['roadKit']; K['items'] += [{k: v for k, v in q.items() if k not in ('m_', 'p_')} for q in api['yard'].items]; K['kits'] = [f'models/roubaix/{n}.json' for n in ('town', 'land') if os.path.exists(os.path.join(plan.ROOT, f'models/roubaix/{n}.json'))]; have = set().union(*[json.load(open(os.path.join(plan.ROOT, f)))['assets'] for f in (K['kit'], *K['kits'])]); lost = {q['asset'] for q in K['items']} - have; assert not lost, lost
     return S
