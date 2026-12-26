@@ -6,6 +6,9 @@ BAIN = {'side': 'fall', 'dry': True, 'stones': ['#ab937e', '#a08a77', '#b49d86',
 H = np.unwrap(np.radians([W.head(m) for m in W.M])); idx = lambda m: int(np.clip(round(m / W.STEP), 0, len(W.M) - 1))
 
 
+LOOKOUT = [13006, 13050]
+
+
 def tips():
     """the innermost metre of every tight bend"""
     k = np.abs(np.gradient(H, W.STEP)); k = np.convolve(k, np.ones(9) / 9, 'same'); return [int(W.M[i]) for i in find_peaks(k, height=1 / 30., distance=12)[0] if W.M[i] > P.WALLS[0]]
@@ -22,7 +25,7 @@ def low(m):
 
 
 def apply(S, api):
-    T = tips(); A, B = P.WALLS; print('  bends:', len(T)); S['terraceWalls'] = [{**BAIN, 'side': s, 'fromM': A, 'toM': B, 'gaps': inner(T, s)} for s in ('left', 'right')]
+    T = tips(); A, B = P.WALLS; print('  bends:', len(T)); S['terraceWalls'] = [{**BAIN, 'side': s, 'fromM': A, 'toM': B, 'gaps': inner(T, s) + ([LOOKOUT] if s == 'right' else [])} for s in ('left', 'right')] + [{**BAIN, 'side': 'right', 'fromM': LOOKOUT[0] - 2, 'toM': LOOKOUT[1] + 2, 'minDropM': -9, 'leastM': 4}]      # (the lookout at 13.03 lies level with the road; its edge keeps a wall all the same)
     # the land beside the wall's foot, exactly: ten-metre cells of ground cannot follow a wall and stand before it as a row of teeth
     pits = []
     for m in np.arange(A + 4, B - 4, 12.):

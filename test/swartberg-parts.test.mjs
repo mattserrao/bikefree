@@ -37,3 +37,9 @@ test('the old scene is kept for the six routes made from it', () => {
   const T = JSON.parse(text('tools/swartberg/template.json')); assert.ok(T.hairpinWalls && T.place.some((p) => p.asset === 'za_klipmuur') && !T.terraceWalls && !T.sculptedRock); assert.match(text('tools/newfive_scenes.py'), /tid, 'template\.json'/);
   for (const f of ['buttevalley', 'lemmon', 'hellsgate', 'iten', 'kanab', 'windypoint']) if (existsSync(new URL(`../routes/scenes/${f}.json`, import.meta.url))) assert.ok(!/models\/swartberg|"terraceWalls"|"cloudFall"/.test(text(`routes/scenes/${f}.json`)), f);
 });
+
+test('only this route breaks its tar off on the dirt; the switch changes the shader and its key together', () => {
+  const src = readFileSync(new URL('../js/engine/ground.js', import.meta.url), 'utf8');
+  assert.match(src, /o\.tarEnd \? '-tarend' : ''/); assert.match(src, /o\.tarEnd \? ' kind = /);
+  assert.deepEqual(Object.keys(ENGINE_ROUTES).filter((k) => ENGINE_ROUTES[k].road?.tarEnd), ['swartberg']);
+});

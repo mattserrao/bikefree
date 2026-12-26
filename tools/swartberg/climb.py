@@ -24,7 +24,6 @@ def apply(S, api):
     for m, s, l in ((13776, 'right', 8.4), (14506, 'right', 10.5), (16510, 'right', 13)): busy.append((*W.pos(m, sg(s) * l), 7))
     for m, s, l, k in ((11054, 'right', 9.6, 0), (11060, 'right', 11, 1), (16505, 'right', 8.6, 1), (19950, 'left', 8.8, 0), (19956, 'left', 9.6, 2)): it(f'bobbejaan{k}', m, s, l, rot=R.randrange(-60, 60))
     S['place'].append(put('sb_klipl_vrachosfold', 14506, 'right', 10.5, rot=0, scale=1.25, clearM=4, unlessBuilt=0, y=0))      # (the leopard's ledge)
-    for j, m in enumerate(np.arange(13008, 13064, 3.9)): it(f'klip{j % 2}', float(m), 'right', 4.75, foot=False, y=round(W.ele(float(m)) - .12, 2))      # (the lookout: its edge has no wall of its own)
     folk(S, 7216, 'right', [7.5, 9.5], 5, 6, 'cheer'); folk(S, 15880, 'left', [7, 8.5], 4, 5, 'photo')
     # outcrops on the hill's side, a few stones at the foot of each
     i = 0
