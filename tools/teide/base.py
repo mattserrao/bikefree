@@ -24,4 +24,4 @@ def apply(S, api):
     V = S['vegetation']; Z = V['zones']; V.update(forestDensity=.52, bareAboveM=9000, vergeDensity=.35, coverBoost=1.0); V.pop('bareKeep', None); S['treelineM'] = 2400
     Z['crowns'].update(scots=[2.2, 3], arolle=[1.8, .8], alarch=[4.6, 3.4]); st = lambda a, b, reach, **mix: {'fromM': a, 'toM': b, 'reachM': reach, 'share': 1, 'mix': mix}
     Z['stands'] = [st(0, 1100, 420, pinocanario=.7, arolle=.3), st(1100, 5350, 420, pinocanario=1), st(5350, 8300, 420, scots=1), st(8300, 11700, 420, alarch=.7, pinocanario=.3), st(11700, 14400, 420, alarch=1)]
-    S['viewLanes'] = [{'fromM': a, 'toM': b, 'widthM': w} for a, b, w in ((0, 560, 32), (4900, 5060, 130), (5960, 6060, 60), (7080, 7320, 60), (8440, 8760, 620), (8960, 9080, 60), (10700, 10900, 160), (12300, 14300, 26), (14300, END, 900))]
+    S['viewLanes'] = [{'fromM': a, 'toM': b, 'widthM': w} for a, b, w in ((0, 560, 32), (4900, 5060, 130), (5960, 6060, 60), (7080, 7320, 60), (8500, 8700, 420), (8960, 9080, 60), (10700, 10900, 160), (12300, 14300, 26), (14300, END, 900))]

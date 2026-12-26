@@ -5493,16 +5493,28 @@
    "easeM": 40
   },
   {
-   "name": "Up to the summit",
-   "fromM": 22880,
-   "toM": 23360,
+   "name": "Teide over the straight",
+   "fromM": 21640,
+   "toM": 22470,
    "lat": 28.2655,
    "lon": -16.6445,
    "topM": 0,
-   "maxDeg": 20,
+   "maxDeg": 14,
+   "backM": 3,
+   "wideDeg": 7,
+   "easeM": 110
+  },
+  {
+   "name": "Up to the summit",
+   "fromM": 22640,
+   "toM": 23400,
+   "lat": 28.2655,
+   "lon": -16.6445,
+   "topM": 0,
+   "maxDeg": 22,
    "backM": 5,
-   "wideDeg": 10,
-   "easeM": 90
+   "wideDeg": 11,
+   "easeM": 100
   }
  ]
 }

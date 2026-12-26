@@ -60,6 +60,7 @@ def main():
         P = river(Q) if len(Q) == 5 and Q in RIVERS else stream(Q); s = np.r_[0, np.cumsum(np.hypot(*np.diff(P[:, :2], axis=0).T))]; u = np.arange(0, s[-1], 6.); P = np.c_[[np.interp(u, s, P[:, k]) for k in range(3)]].T; dd, j = cKDTree(P[:, :2]).query(np.c_[x.ravel(), z.ravel()]); dd = dd.reshape(h.shape); half = P[j, 2].reshape(h.shape); t = S(1.12, .80, dd / half + .55 * b + .35 * d_) * (1 - .55 * S(1900, 1100, R) * S(-.05, .22, b + .6 * d_)); A, B = TONE[Q[4]]
         body = mix(one * rgb(A), rgb(B), S(-.1, .25, d_)); body = mix(body, rgb(B) * 1.25, S(.86, .98, dd / half) * .5); C = mix(C, body, t); L = np.maximum(L, t * S(3000, 3600, R) * S(7, 13, r))
     # what beats the paths: the edge of the road stays its own; streaks and grain
+    C = mix(C, rgb('#5d4b40'), S(15, 4.5, r) * .72 * S(560, 800, m))      # (towards the road the ground takes the tone of its gravel: no pale torn edge)
     grey = C @ np.array([.30, .59, .11]); C = grey[..., None] + (C - grey[..., None]) * .74
     C *= (1 + .13 * d_ + .09 * noise(x, z, 23, 66))[..., None]
     A = 1. * S(30, 120, np.minimum(np.minimum(np.abs(la - BOX[0]), np.abs(la - BOX[1])) * way.K, np.minimum(np.abs(lo - BOX[2]), np.abs(lo - BOX[3])) * way.KX)); A *= S(520, 760, m) * .55 + .45

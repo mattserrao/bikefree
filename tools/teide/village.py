@@ -20,10 +20,10 @@ def apply(S, api):
     for d, l, n, k in ((9, 22, 'mesas', 1), (15, 26, 'mesas', 1), (-15, 15, 'drago', 1.7), (18, 14, 'drago', 1.35), (-9, 14, 'banco', 1), (9, 14, 'banco', 1), (-14, 27, 'banco', 1), (21, 21, 'farol', 1), (-21, 21, 'farol', 1), (4, 13, 'macetas', 1.2), (-4, 13, 'macetas', 1.2), (-19, 31, 'cardon', 1.7)): put(S, n, PL + d, 'right', l, scale=k, y=round(W.ele(PL) + g * d + .03, 2))
     [B.street(S, a, b, sd, 25, (A, C)[i % 2], 4 + i, gap=(4, 13)) for i, (a, b, sd) in enumerate(((20, 430, 'left'), (110, 430, 'right')))]
     # the last houses, garden walls up to the first pines
-    for m, sd, l, n in ((478, 'right', 12, 'casa3'), (512, 'left', 12, 'casa5'), (540, 'right', 13, 'casona1'), (586, 'left', 14, 'casa1'), (640, 'right', 14, 'casa7')):
+    for m, sd, l, n in ((478, 'right', 12, 'casa3'), (512, 'left', 12, 'casa5'), (552, 'right', 13, 'casa4'), (586, 'left', 14, 'casa1'), (640, 'right', 14, 'casa7')):
         q = B.box(*W.plan(m, (1 if sd == 'right' else -1) * l), W.head(m) - 90 * (1 if sd == 'right' else -1), *B.SIZE[n])
         if B.ROAD.distance(q) > 7 and not B.T.hit(q): B.T.add(q); put(S, n, m, sd, l); put(S, 'chumbera', m + 10, sd, l - 2, scale=1.4)
-    for a, b, sd in ((452, 620, 'left'), (452, 620, 'right')): [put(S, random.Random(m).choice(('tapia', 'tapia_b', 'tapia_p')), m, sd, 8.4) for m in range(a, b, 6) if not any(abs(m - h) < 11 and s == sd for h, s in ((478, 'right'), (512, 'left'), (540, 'right'), (586, 'left')))]
+    for a, b, sd in ((452, 620, 'left'), (452, 620, 'right')): [put(S, random.Random(m).choice(('tapia', 'tapia_b', 'tapia_p')), m, sd, 8.4) for m in range(a, b, 6) if not any(abs(m - h) < 11 and s == sd for h, s in ((478, 'right'), (512, 'left'), (552, 'right'), (586, 'left')))]
     row = lambda a, b, e, lat, side, sp='palmizio0', k=.95, to=None: {'fromM': a, 'toM': b, 'everyM': e, 'lateralM': lat, **({'latToM': to} if to else {}), 'sides': side, 'species': [sp], 'scale': k, 'gap': .15}
     S.setdefault('treeRows', []); S['treeRows'] += [row(PL - 24, PL + 26, 13, 18, 'right'), row(20, 430, 34, 40, 'left', to=80), row(120, 430, 34, 40, 'right', to=80), row(452, 640, 22, 15, 'right', to=30)]
     # the old pine of Vilaflor, 45 m high, in its ring of stone

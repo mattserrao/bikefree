@@ -13,7 +13,8 @@ LOOKS = [
     ('Teide over the black lava', 16190, 16300, TOP, 0, 66, dict(backM=3, liftM=2, wideDeg=2, easeM=50)),
     ('Teide over the pale plain', 19020, 19200, TOP, 0, 66, dict(backM=3, liftM=1.6, wideDeg=4, easeM=60)),
     ('Roque Cinchado', 21330, 21424, ROCK, 26, 34, dict(backM=5, wideDeg=8, downDeg=-3, easeM=40)),
-    ('Up to the summit', 22880, 23360, TOP, 0, 20, dict(backM=5, wideDeg=10, easeM=90)),
+    ('Teide over the straight', 21640, 22470, TOP, 0, 14, dict(backM=3, wideDeg=7, easeM=110)),
+    ('Up to the summit', 22640, 23400, TOP, 0, 22, dict(backM=5, wideDeg=11, easeM=100)),
 ]
 
 if __name__ == '__main__':
