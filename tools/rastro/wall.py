@@ -88,7 +88,7 @@ def apply(S, api):
             if clear(m, l): it('moita', m, p['side'], abs(l), foot=False, rot=int(r.integers(360)), scale=round(float(r.uniform(.8, 1.45)), 2))
     for t in T:
         sd = 'right' if W.turn(t) > 0 else 'left'
-        for a in (-15, -13, -11, 11, 13, 15): it('moita', t + a, sd, 5.3 + float(r.uniform(0, .7)), foot=False, rot=int(r.integers(360)), scale=round(float(r.uniform(.42, .68)), 2))
+        for a in (-15, -13, -11, 11, 13, 15): clear(t + a, sg(sd) * 5.6) and abs(W.beside(t + a, sg(sd) * 5.6)) < .8 and it('moita', t + a, sd, 5.3 + float(r.uniform(0, .7)), foot=False, rot=int(r.integers(360)), scale=round(float(r.uniform(.42, .68)), 2))
     # ---- small finds and people at some bends
     up = W.uphill(18262, 12); it('caminhao', 18262, up, 6.6, face='along', rot=0); S['groundSteam'] = {'vents': [{'atM': 18265.6, 'side': up, 'lat': 6.6, 'highM': 5, 'wideM': 2.4, 'thick': .7, 'puffs': 16, 'upM': 1.9}], 'color': '#dfe3ea'}
     people(S, *[(m, sd, [4.9, 6.0], 9, n, 'cheer', 'road') for m, sd, n in FANS])
