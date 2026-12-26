@@ -19,7 +19,8 @@ def apply(S, api):
     old_town(S, [(58, 760), (6440, 6640), (10130, 10436)], region='tirol', seed=48, sun=(0, 0), baked='', colours={}, light=False, lit=.55, litBy='lamps', dressed=True, thinShadow=True, without=['vespa', 'limoni'], wear=.03)
     A, B, C = S['oldTown']['stretches']; C.update(sides=['right'], gaps=[[10290, 10302, 'right']]); A.update(gaps=[[322, 372, 'left'], [520, 532, 'right'], [614, 628, 'left']], walkM=2.9); B.update(gaps=[[6500, 6512, 'left']]); S['oldTown']['strings'] = []
     S['andenes']['zones'] = []; S['paving'] = [q for q in S['paving'] if not (q['fromM'] < 58 or 760 <= q['fromM'] < 7000 and q['fromM'] != 6440)]
-    S['paving'] = [q for q in S['paving'] if q['toM'] <= 760 or q['fromM'] >= 760] + [{'fromM': 0, 'toM': 60, 'reachM': 9, 'color': '#a49d90', 'pattern': 'slab'}]; S['raceDay']['cheers'] = ['DAI DAI DAI', 'HOPP HOPP', 'VAI!', 'STELVIO', 'SU SU SU']; S['paving'].sort(key=lambda q: q['fromM'])
+    S['paving'] = [q for q in S['paving'] if q['toM'] <= 760 or q['fromM'] >= 760] + [{'fromM': 0, 'toM': 60, 'reachM': 9, 'color': '#a49d90', 'pattern': 'slab'}]; S['raceDay']['cheers'] = ['DAI DAI DAI', 'HOPP HOPP', 'VAI!', 'STELVIO', 'SU SU SU']; S['paving'].sort(key=lambda q: q['fromM']); S['places']['lanes'] = False      # (the map's lanes lay as pale strips across the meadows)
+    [q.update(reachM=6.6, mesh=False) for q in S['paving'] if q['fromM'] == 10130]      # (one side is open meadow: the houses bring their own pavement)
     # ---- Prato
     it('sv_brunnen', 347, 'left', 14.5); it('sv_maibaum', 334, 'left', 15.5); it('sv_baecker', 362, 'left', 14, rot=-20)
     for m, sd, l in ((326, 'left', 9.5), (368, 'left', 9.5), (341, 'left', 19), (354, 'left', 19)): it('sv_trog', m, sd, l)

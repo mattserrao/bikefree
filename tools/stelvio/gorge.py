@@ -31,6 +31,9 @@ def apply(S, api):
         sd = way.uphill(m); s = R.uniform(.8, 1.35); q = way.level(m, sd, 10 + s, 2.2 * s, 80, 4.2, 12, wide=3.9 * s)
         if q and min(way.metre(*way.at(q[0] + a, (q[1] if sd == 'right' else -q[1]) + b))[1] for a in (-3 * s, 3 * s) for b in (-2.5 * s, 2.5 * s)) < 7 or m > 11600 and k % 2: q = None
         if q: P_.append(api['put'](('gk_crag', 'gk_cragb')[k % 2], q[0], sd, round(q[1], 1), rot=k * 47 % 360, scale=round(1.25 * s, 2), clearM=3, unlessBuilt=3)); [it(f'sv_fels{R.randrange(3)}', round(q[0] + R.uniform(-9, 9), 1), sd, round(q[1] + R.uniform(-1.5, 4), 1), rot=R.randrange(360), scale=round(R.uniform(.5, .9), 2)) for _ in range(3)]
+    # where the road was blasted through: bare schist in beds, water running down it
+    S['rockCuts'] = [dict(fromM=a, toM=b, side=sd, color='#565b5c', color2='#787a74', deepM=.9, bedM=1.2, backM=8, maxM=h, wet=w, seed=30 + i) for i, (a, b, sd, h, w) in enumerate(((2640, 2800, 'left', 5, .5), (5540, 5980, 'right', 8, .8), (7130, 7740, 'right', 8, .9), (8030, 8380, 'right', 9, .9), (15040, 15440, 'right', 9, .5), (16400, 16580, 'right', 8, .3)))]
+    T[:] = [q for q in T if not (q['asset'] == 'sv_zaun' and any(c['fromM'] - 6 < q['atM'] < c['toM'] + 6 and c['side'] == q['side'] for c in S['rockCuts']))]
     # ---- the woods: one kind of tree at a time
     Z = S['vegetation']['zones']; Z['stands'] = [{'fromM': a, 'toM': b, 'reachM': 150, 'share': .92, 'mix': m} for a, b, m in ((1300, 2500, {'ash': .5, 'fieldmaple': .5}), (3300, 4500, {'fieldmaple': .7, 'ash': .3}), (4620, 6250, {'aspruce': .8, 'afir': .2}), (6900, 8600, {'alarch': .75, 'aspruce': .25}), (11560, 13000, {'aspruce': 1}), (13000, 14380, {'alarch': 1}), (14650, 17000, {'arolle': .75, 'alarch': .25}))]
     rows = [(1290, 1700, 9, 8.5, 'both'), (1300, 1700, 9, 14, 'left'), (1300, 1690, 9, 19.5, 'left'), (800, 1240, 12, 13, 'left'), (2020, 2500, 11, 9, 'left')]

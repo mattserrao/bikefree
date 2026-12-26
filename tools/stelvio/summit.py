@@ -24,5 +24,8 @@ def apply(S, api):
     [it('sv_tisch', 24092 + 6 * i, 'right', 17.5 + (i % 2) * 2.4, rot=20 * i) for i in range(10)]; [it('sv_wimpel', m, 'right', 11.6, up=.6) for m in range(24066, 24226, 20)]; [it('sv_schneefels1', m, 'right', 44) for m in (24060, 24130, 24190)]
     [pin('al_flaggat', m, 12.4, clearM=1) for m in ()]
     people(S, (24078, 'right', [15, 19], 14, 8, 'talk', 'around'), (24116, 'right', [15, 20], 16, 10, 'talk', 'around'), (24152, 'right', [15, 20], 14, 8, 'mixed', 'road'), (24190, 'right', [15, 20], 14, 8, 'talk', 'around'), (24100, 'left', [7.4, 9], 8, 5, 'talk', 'away'), (24150, 'left', [7.4, 9], 8, 5, 'talk', 'away'))
+    # the other side: the summer ski school's flags and skis in the snow, the first hut's tables, people on the snow
+    [it('sv_wimpel', m, 'left', l, rot=r) for m, l, r in ((24072, 19, 12), (24098, 23, -8), (24150, 21, 6), (24206, 20, -14))]; [it('sv_stange', m, 'left', 15 + 2.2 * (k % 3)) for k, m in enumerate(range(24066, 24230, 9))]; [it('sv_schneefels2', m, 'left', l) for m, l in ((24086, 30), (24134, 34), (24190, 31))]; [it('sv_liege', 24112 + 3.2 * i, 'left', 17 + (i % 2), rot=170 + 9 * i) for i in range(8)]
+    pin('gk_ski', 24128, -13); pin('gk_schneemann', 24168, -15, scale=1.4); people(S, (24112, 'left', [13, 20], 16, 9, 'talk', 'around'), (24176, 'left', [13, 21], 18, 10, 'mixed', 'road'))
     S['paving'] += [{'fromM': 24054, 'toM': way.END, 'reachM': 12, 'color': '#8f8b84', 'pattern': 'plain', 'mesh': False, 'town': False}]; S['paving'].sort(key=lambda q: q['fromM'])
     S['finishView'] = {**{k: v for k, v in S['finishView'].items() if k != 'viewDeg'}, 'coastM': 26, 'bearingDeg': 62, 'side': 'left', 'pushM': 26, 'liftM': 34, 'pitchDeg': -15, 'arcM': 8, 'arcUpM': 5}

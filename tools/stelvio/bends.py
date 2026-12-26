@@ -42,7 +42,7 @@ def apply(S, api):
     put(47, 'sv_trog', 7, 6.6); pin(46, 'gk_stoss', 8, 10, 10); put(45, 'sv_kuebel', 5, 6.2); put(45, 'sv_kuebel', 7, 6.4)
     # the woods
     pin(44, 'al_benk', 6, 9, 0); put(43, 'sv_fels1', 7, 9, 40); put(43, 'sv_fels0', 9.5, 8, 90); pin(42, 'gk_stoss', 5, 10, 8); put(41, 'sv_fernrohr', 5, 9.6, 180); folk(41, 8, 8, 2, 'talk', 'away'); pin(41, 'gk_crag', 6, 10, 30, -.2, scale=1.1); pin(38, 'al_benk', 5, 9); put(36, 'sv_trog', -6, 7); put(34, 'sv_trog', -7, 7.4)
-    pin(36, 'gk_steinbock', 6, 9.6, 70, .02, scale=1.2); pin(34, 'gk_terrasse', 4, 10.5, 0, .15, scale=.9); folk(33, 6, 8, 5); put(33, 'sv_wimpel', 0, 11)
+    pin(36, 'gk_steinbock', 6, 9.6, 70, .02, scale=1.2); pin(34, 'al_benk', 4, 9); put(34, 'sv_fels1', 8, 9.5, 40); folk(33, 6, 8, 5); put(33, 'sv_wimpel', 0, 11)
     # Weisser Knott to Franzenshöhe: stone pine, chamois, the first snow
     put(31, 'sv_fels2', 7, 10, 10); pin(30, 'gk_steinbock', 5, 9.8, 60, .02, scale=1.2); pin(30, 'gk_steinbockb', 9, 9, -30, .02, scale=1.1); put(29, 'sv_fernrohr', 6, 9.8, 180); put(28, 'sv_schneefels1', 7, 9.6); put(27, 'sv_schnee', 6, 8.6); folk(26, 7, 8, 4); put(25, 'sv_schneefels0', 6, 8.8); put(25, 'sv_schnee', 8.5, 10)
     # the wall

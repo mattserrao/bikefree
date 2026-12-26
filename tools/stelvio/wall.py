@@ -2,10 +2,10 @@
 from . import way
 from .bends import BAYS
 
-WOODS, UPPER = (11560, 15470), (17150, 24186)
+WOODS, UPPER = (11560, 15470), (16980, 24186)
 
 STEP, FLOAT, MESH = 'verge-step', 'road-floating', 'mesh-coarse'
-DROPS = [(11600, 11660, (STEP, MESH)), (12240, 12480, (STEP, FLOAT, MESH)), (13720, 13860, (STEP, FLOAT, MESH)), (14600, 15190, (STEP, FLOAT, MESH)), (17470, 17520, (STEP, FLOAT, MESH)), (18260, 18440, (FLOAT, MESH)), (19150, 19340, (STEP, FLOAT, MESH)), (19910, 20300, (STEP, FLOAT, MESH)), (21450, 21580, (STEP, FLOAT, MESH)), (22270, 22400, (FLOAT, MESH))]      # (as tools/qc_course.mjs names them; road-buried is never let through)
+DROPS = [(11600, 11660, (STEP, MESH)), (12240, 12480, (STEP, FLOAT, MESH)), (13700, 13870, (STEP, FLOAT, MESH)), (14600, 15190, (STEP, FLOAT, MESH)), (17470, 17520, (STEP, FLOAT, MESH)), (18260, 18440, (STEP, FLOAT, MESH)), (19150, 19340, (STEP, FLOAT, MESH)), (19910, 20300, (STEP, FLOAT, MESH)), (21450, 21580, (STEP, FLOAT, MESH)), (22270, 22400, (FLOAT, MESH))]      # (as tools/qc_course.mjs names them; road-buried is never let through)
 
 def hill(side, a, b):      # stretches of a leg with the mountain on this side: no wall there, whatever little hollow the land has
     from . import BENDS
@@ -18,7 +18,7 @@ def hill(side, a, b):      # stretches of a leg with the mountain on this side: 
 
 
 def apply(S, api):
-    grey = {'color': '#77736c', 'cope': '#96928a', 'side': 'fall', 'offM': 4.72, 'parapetM': .74, 'leanM': .32}
+    grey = {'color': '#77736c', 'cope': '#96928a', 'side': 'fall', 'offM': 4.72, 'parapetM': .74, 'leanM': .45}
     grey['bays'] = [[m, sd, h, round(o - 4.72 - .3, 1)] for m, sd, h, o in BAYS]
     S['terraceWalls'] = [{'fromM': WOODS[0], 'toM': WOODS[1], **grey, 'verge': '#4c5a34', 'maxM': 8, 'pierM': 0, 'minDropM': 1.2, 'gaps': [[14420, 14640]]}, {'fromM': UPPER[0], 'toM': UPPER[1], **grey, 'color': '#4d4a47', 'cope': '#86827b', 'maxM': 13, 'pierM': 0, 'snow': .55, 'gaps': [[17800, 17990]]}]
     S['terraceWalls'] += [{'fromM': 14446, 'toM': 14614, **{k: v for k, v in grey.items() if k != 'bays'}, 'side': 'left', 'offM': 29, 'maxM': 9, 'pierM': 0, 'minDropM': .6}, {'fromM': 17822, 'toM': 17980, **{k: v for k, v in grey.items() if k != 'bays'}, 'side': 'left', 'offM': 23, 'color': '#5a5652', 'maxM': 13, 'pierM': 0, 'minDropM': .6}]      # (the terraces at Weisser Knott and Franzenshöhe)
