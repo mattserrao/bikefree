@@ -19,7 +19,7 @@ def slope(S, n, a, b, per, rows=2, **o):      # on the climb: both sides of the 
 
 
 def apply(S, api):
-    S['region'] = 'Dauphiné, French Alps'; S['places']['none'] = houses()['none']; S['keepClear'] = True; S['kits'] = ['models/newfive/romania.json']; S['place'] = [{'asset': 'ro_caruta', 'atM': 10950, 'side': 'left', 'lateralM': 16}]      # (one placed model keeps people and beasts in the scene)
+    S['region'] = 'Dauphiné, French Alps'; S['places']['none'] = houses()['none']; S['places']['trimM'] = .01; S['keepClear'] = True; S['kits'] = ['models/newfive/romania.json']; S['place'] = [{'asset': 'ro_caruta', 'atM': 10950, 'side': 'left', 'lateralM': 16}]      # (one placed model keeps people and beasts in the scene)
     R = S['raceDay']; R.pop('camps', None); R['bankM'] = 2.4; R['crowd'] = []; R['barriers'] = []; R['paint'] = [q for q in R['paint'] if q['toM'] < 111000]
     for b in S['boards']: b.pop('lines', None) if b['kind'] == 'bend' else None; b['front'] = True
     # (the small bend signs stay, with the bend's name and height and no winner's: the 21 bends' achievement is counted from them; the number stones stand opposite)

@@ -11,7 +11,7 @@ def apply(S, api):
     wall = {'color': '#b3ab9b', 'cope': '#dcd5c6', 'offM': 4.9, 'parapetM': .72, 'leanM': .4, 'verge': '#6d6a4c', 'vergeLowM': .12, 'maxM': 11, 'pierM': 0, 'minDropM': 1.0, 'coursesM': .7}; bays = [[m, sd, h, round(o - 4.9 - .3, 1)] for m, sd, h, o in plan.BAYS]
     S['terraceWalls'] = [{'fromM': A, 'toM': B, 'side': sd, **wall, 'bays': [b for b in bays if b[1] == sd], 'gaps': plan.hill(sd, A, B) + [[123420, 123462], [117282, 117448], [121972, 122238], [122492, 122608]]} for sd in ('left', 'right')]
     S['mountainRoad']['guardwalls'] = [q for q in S['mountainRoad']['guardwalls'] if q['toM'] < 111300]; S['hairpinWalls'] = {**S['hairpinWalls'], 'skip': [[A, B]]}
-    S['groundMesh'] = {'fineCells': 32, 'fineRoad': True, 'wallFeet': True, 'easeM': [6.5, 26], 'terraces': [[a, b] for a, b in plan.legs(A, B)]}
+    S['groundMesh'] = {'fineCells': 32, 'fineRoad': True, 'wallFeet': True, 'abreast': True, 'easeM': [6.5, 26], 'terraces': [[a, b] for a, b in plan.legs(A, B)]}
     def put(n, a, along, lat, rot=0, **o):
         m = AT[n] + along; lat = min(lat, max(7.2, WIDE[n][0] - 1.6)); la, lo = way.at(m, plan.sign(OUTER[n]) * lat); T.append({'asset': a, 'atM': round(m, 1), 'll': [la, lo], 'yaw': round(facing(AT[n] - 26) + rot, 1), **o})
     def folk(n, along, lat, k, pose='cheer', face='road'): people(S, (AT[n] + along, OUTER[n], [lat, lat + 2.6], 5, k, pose, face))
