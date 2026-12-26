@@ -4149,6 +4149,14 @@ One damp road surface with about 200 junctions, PPG Place as mirrored glass, the
 - [x] Shared engine: distance to the road line for trees and poles, heights kept for things at sea, homes by their front door, rock, wet roads, own weather on five routes, Uyuni's gold and mirror
 - [ ] Still open: famous sights, repeated faults, the weakest routes (Project doc route-audit-fixes-2026-12-23)
 
+## v1.133.0 — Transfăgărășan: the Pittsburgh treatment (branch `treat-transfagarasan-test`, PR #381, 26 Dec)
+
+- Accepted by the owner on 26 Dec 2026. Early October, valley mist to a clear afternoon: a Saxon street, hay meadows, a river with bridges, four different woods, a tunnel, the Bâlea fall with its chalet and cable car (km 22.9), cloud that lifts off the ladder of bends, a flock crossing at km 24.4, a pale wall under every leg, Bâlea Lake under the peaks at the finish. Line, distance, climbs, segments and race rules unchanged.
+- Built by `tools/transfagarasan/` (hooked into `newfive_scenes.py`). The scene as it was is kept in `template.json`, because Song-Kul and Avenue of the Giants are made from it.
+- **New switches, off unless a scene asks:** `groundMesh.wallFeet`, `terraceWalls[].vergeLowM`, `cables.cabinEveryM` and `cabinLook`, `cloudVeil.liftM`, `flock` on herds; animals `brownBear`, `brownBearCub`; trees in `js/engine/carpathian-trees.js`.
+- Review 17/30 before its fixes, own score 27/30 after them. **Left:** a small ragged wall foot inside one bend near km 28; from km 29.6 only four or five bends show.
+- **Not checked:** frame rate, motion by eye, phones since the last fixes.
+
 ## v1.132.0 — Eight routes retired (branch `retire-five-routes-test`, PR #388, 26 Dec)
 Owner: "move those 5 off the main game and into deprecated", then "Add the three you picked". Off the menu, files kept: Mount Lemmon · Windy Point, Franschhoek Pass, Queenstown, Buttertubs, Ushuaia, Jaizkibel, Cipressa e Poggio, Kanab Canyon. 101 routes stay (2,328 km), and Osnabrück as a draft.
 - **To retire a route:** `"retired": true` in `routes/catalog.json`, then `RETIRED` in `js/race/tours.js` (its neighbour) and `gone` in `js/settings.js`, its tours, its region in `routes/general-achievements.json`, a second way to its kit in `js/kit/catalog.js`; rebuild with `build_routes.mjs`, `build_segments.mjs <ids>`, `build_routes.mjs`. `test/retired-routes.test.mjs` finds what was missed. The same steps back bring one back.

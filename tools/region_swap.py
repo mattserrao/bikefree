@@ -54,7 +54,7 @@ SWAPS = {
     'olympus': dict(add=['hellas'], names={**GREEK, 'afir': 'elatos'}, zones='hellas'),
     'athens': dict(add=['hellas'], names={**GREEK, 'pinodom': 'pefko'}, zones='hellas'),
     'tourmalet': dict(add=['pyrenees'], names=PYRENEES, zones='pyrenees'),
-    'transfagarasan': dict(add=['carpathia'], names=CARPATHIA, zones='carpathia'),
+    'transfagarasan': dict(add=['carpathia'], names=CARPATHIA, zones='carpathia', suite={'fag0': 'psugar', 'fag1': 'predoak', 'paltin0': 'pginkgo', 'paltin1': 'pelm', 'mesteacan0': 'pginkgo', 'mesteacan1': 'pginkgo', 'zada0': 'pginkgo', 'zada1': 'pginkgo'}),      # (October)
     'icefields': dict(add=['northern-rockies'], drop=['alps'], names=ROCKIES, zones='northern-rockies'),
     'roubaix': dict(add=['lowland'], names=LOWLAND, zones='lowland'),
     'flanders': dict(add=['lowland'], names=LOWLAND, zones='lowland'),
