@@ -22,7 +22,7 @@ def legs(a, b):      # between the bends' tips
 
 def tips(side, a, b):      # round the inside of a bend the wall would fold up on itself: it ends a little before
     turn = lambda m: (way.head(m + 14) - way.head(m - 14) + 540) % 360 - 180
-    return [[m - 11, m + 11] for m in way.BENDS if a < m < b and ('right' if turn(m) > 0 else 'left') == side]
+    return [[m - 8, m + 8] for m in way.BENDS if a < m < b and ('right' if turn(m) > 0 else 'left') == side]
 
 
 def apply(S, api):
