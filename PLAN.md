@@ -4149,6 +4149,13 @@ One damp road surface with about 200 junctions, PPG Place as mirrored glass, the
 - [x] Shared engine: distance to the road line for trees and poles, heights kept for things at sea, homes by their front door, rock, wet roads, own weather on five routes, Uyuni's gold and mirror
 - [ ] Still open: famous sights, repeated faults, the weakest routes (Project doc route-audit-fixes-2026-12-23)
 
+## v1.136.0 — Sa Calobra: the Pittsburgh treatment (branch `treat-sacalobra-test`, PR #386, 26 Dec)
+
+- Accepted by the owner on 26 Dec 2026. A clear warm morning: a turquoise cove with boats and a sea arch, olive terraces, a rock gap whose goats come down and run ahead, a watchtower over the sea, the whole snake of bends on pale stone walls with paragliders above, the knot under and over its own bridge, and a finish view back down over the bends.
+- His choices: the whole road 25 m lower (it starts beside the sea; same length, climbing and segments), rock larger than life, goats and paragliders both.
+- Built in `tools/sacalobra/`, models in `models/sacalobra/`. Kotor is built from the old scene, kept in `tools/sacalobra/template.json`. New parts, off unless asked: `wallGoats`, `terraceWalls` keys `earth`, `coursesM`, `blunt`, `closeM`, `leastM`, `sunkLanes[].outM`.
+- **Review agent 22/30, own score 27/30 after the fixes.** Heaviest place about 205 draws and 1.67 M triangles with shadows, measured before the last small additions. Left: 1,144 m without anything large (km 7.3–8.45), small jagged ground edges under far walls, about 2.0 MB of new models (the limit). Not checked: real frame rate, a full ride in motion, a real phone.
+
 ## v1.135.0 — Icefields Parkway: the Pittsburgh treatment (branch `treat-icefields-test`, PR #378, 26 Dec)
 
 - Accepted by the owner on 26 Dec 2026. A clear late-September morning, golden larches: Lake Louise and its train, Herbert Lake, an old burn, Hector Lake, the Bow's gravel river, elk and a grizzly, ice breaking off the Crowfoot, Bow Lake with its glacier and red-roofed lodge, a larch avenue, and a finish that looks down on Peyto Lake.

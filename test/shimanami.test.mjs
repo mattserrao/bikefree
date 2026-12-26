@@ -15,5 +15,5 @@ test('Imabari: corners at every row\'s end, a keep, a rampart, no slabs, no hous
   assert.ok(!S.place.some((q) => /^jp_champ|^jp_shiro/.test(q.asset))); assert.deepEqual(S.homes.map, []);
 });
 test('both parts are in the schema and off everywhere else', () => {
-  for (const f of ['stillWater', 'tideRace']) { assert.ok(SCENE_FIELDS[f], f); for (const n of readdirSync(new URL('../routes/scenes/', import.meta.url)).filter((x) => x.endsWith('.json') && x !== 'shimanami.json')) assert.ok(!read(`routes/scenes/${n}`).includes(`"${f}"`), `${n}: ${f}`); }
+  for (const f of ['stillWater', 'tideRace']) { assert.ok(SCENE_FIELDS[f], f); for (const n of readdirSync(new URL('../routes/scenes/', import.meta.url)).filter((x) => x.endsWith('.json') && x !== 'shimanami.json' && !(f === 'stillWater' && x === 'sacalobra.json'))) assert.ok(!read(`routes/scenes/${n}`).includes(`"${f}"`), `${n}: ${f}`); }
 });
