@@ -4424,16 +4424,15 @@
   },
   {
    "name": "The temple over the clouds",
-   "fromM": 15676,
-   "toM": 15758,
-   "lat": 40.095853,
-   "lon": 22.421019,
-   "topM": 8,
-   "maxDeg": 46,
+   "fromM": 15540,
+   "toM": 15640,
+   "lat": 40.09586,
+   "lon": 22.421041,
+   "topM": 5,
+   "maxDeg": 84,
    "easeM": 40,
    "backM": 0,
-   "wideDeg": 4,
-   "riseM": 1.4
+   "wideDeg": 2
   },
   {
    "name": "The palace of the gods",

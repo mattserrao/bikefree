@@ -7,6 +7,9 @@ def apply(S, api):
     for m in range(17880, 20480, 78): [put('kion', m, sd, 7.9, gap=.1) for sd in ('left', 'right')]
     for k in range(12): put(f'theos{(0, 1, 4, 5, 2, 3, 6, 7, 8, 10, 9, 11)[k]}', FIN - 66 - 62 * (5 - k // 2), ('left', 'right')[k % 2], 11.2, face='back', rot=(-38, 38)[k % 2], check=False)
     for m in range(20590, FIN - 60, 62): [put('fotia', m, sd, 7.0, gap=.1) for sd in ('left', 'right')]
+    m = plan.NEWROAD + 4.
+    while m < W.END - 2: [put('kraspedo', m, sd, 3.72, check=False, y=round((W.ele(m - 2) + 2 * W.ele(m) + W.ele(m + 2)) / 4 - .05, 3), lean=round((W.ele(m + 4) - W.ele(m - 4)) / 8 * e, 4)) for sd, e in (('left', -1), ('right', 1))]; m += 2.0
+    for m in range(17918, 20480, 156): [put('lekani', m, sd, 7.6, gap=.1) for sd in ('left', 'right')]
     m = 17900
     while m < FIN - 30: [put('kagkelo', m, sd, 10.4 if m < 20480 else 17.5, gap=-.5, lane=6) for sd in ('left', 'right') if W.bend(m, 20) < 60]; m += 4.05
     put('propylo', FIN, 'right', 0, face='back', check=False, up=-.2)

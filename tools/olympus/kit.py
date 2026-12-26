@@ -102,6 +102,35 @@ def pyli(far):      # the town's gate over the road: two square towers, a lintel
 
 
 # ================================================================ the gods' own
+@thing('kraspedo', 'gods', 170)
+def kraspedo(far):      # 2 m of low marble kerb: the gods' road ends clean
+    m = M(68); m.box(0, -.25, 0, 2.03, .40, .34, WARM); return m
+
+
+@thing('lekani', 'gods', 700)
+def lekani(far):      # a wide marble bowl on a foot, fire-coloured flowers in it
+    m = M(69); g = 10 if far else 20; m.lathe(0, 0, 0, [(.95, 0), (.95, .22), (.42, .34), (.34, .95), (.62, 1.15), (1.35, 1.62), (1.42, 1.78), (1.26, 1.80), (1.05, 1.66)], g, MARBLE); m.lathe(0, 1.60, 0, [(1.38, 0), (1.44, .03), (1.44, .12), (1.38, .15)], g, GOLD2); R = np.random.default_rng(6)
+    for k in range(14 if far else 46): a, r = R.uniform(0, 6.283), 1.12 * R.uniform(0, 1) ** .5; h = 1.80 + .42 * (1 - (r / 1.2) ** 2) + R.uniform(-.05, .1); s = .17 if far else .115; m.lathe(math.cos(a) * r, h, math.sin(a) * r, [(.02, -.10), (s, .02), (s * .7, .10), (.01, .13)], 5, ('#d8452e', '#f0b03a', '#f4ead8', '#5f7a3a')[int(R.integers(0, 4))])
+    return m
+
+
+@thing('katofli', 'town', 300, 0)
+def katofli(far):      # the threshold the ride starts from: a floor of pebble mosaic behind the line, a sun in its middle, a key pattern round it (it runs back from z 0 to −15)
+    m = M(66); W_, L_ = 8.6, 15.; m.box(0, -.9, -L_ / 2, W_, .9, L_, '#a89d8a'); y = .012; Q = lambda x0, x1, z0, z1, c, h=y: m.quad((x0, h, z0), (x1, h, z0), (x1, h, z1), (x0, h, z1), c)
+    Q(-W_ / 2, W_ / 2, 0, -L_, '#cfc4ae'); Q(-W_ / 2 + .5, W_ / 2 - .5, -.5, -L_ + .5, '#3a4a66', y + .004); Q(-W_ / 2 + 1.35, W_ / 2 - 1.35, -1.35, -L_ + 1.35, '#d9cfba', y + .008); Q(-W_ / 2, W_ / 2, .28, -.14, '#e9e2d2', y + .012)
+    if far: return m
+    u = .121; key = ('1111110', '0000010', '0111010', '0101010', '0100010', '0111110')      # (one turn of the key, 7 long)
+    def run(x, z, dx, dz, n):
+        for k in range(n):
+            for r, row in enumerate(key):
+                for c, v in enumerate(row):
+                    if v == '1': s = (k * 7 + c) * u; px, pz = x + dx * s - dz * r * u, z + dz * s + dx * r * u; Q(px - u / 2, px + u / 2, pz + u / 2, pz - u / 2, '#e6dcc6', y + .012)
+    run(-W_ / 2 + .62, -1.23, 1, 0, 8); run(-W_ / 2 + .62, -L_ + .62, 1, 0, 8); run(-W_ / 2 + 1.23, -1.6, 0, -1, 14); run(W_ / 2 - .62, -1.6, 0, -1, 14)
+    n = 16; cz = -L_ / 2 + 1.5; P = lambda a, r: (math.cos(a) * r, y + .016, cz + math.sin(a) * r); a = [k / n * 6.2832 for k in range(n + 1)]
+    for k in range(n): m.quad(P(a[k + 1], .95), P(a[k], .95), (0, y + .016, cz), (0, y + .016, cz), '#c9962e'); mid = (a[k] + a[k + 1]) / 2; m.quad(P(a[k + 1], 1.02), P(mid, 2.35), P(a[k], 1.02), P(mid, 1.0), ('#b5583a', '#3a4a66')[k % 2])
+    return m
+
+
 def plinth(m, w, h, y=0): m.box(0, y, 0, w, h * .18, w, WARM); m.box(0, y + h * .18, 0, w * .90, h * .64, w * .90, MARBLE); m.box(0, y + h * .82, 0, w * .98, h * .18, w * .98, GOLD2)
 trim_ = lambda V: (np.abs(V[:, 1] - 1.075) < .035) & (np.hypot(V[:, 0], V[:, 2]) < .19)      # the belt
 edge_ = lambda V: trim_(V) | ((V[:, 1] < .075) & (np.hypot(V[:, 0], V[:, 2]) > .15))      # belt and hem

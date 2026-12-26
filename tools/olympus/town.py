@@ -1,13 +1,13 @@
 """Km 0 to 0.7: the town by the sea in the days of the gods. Houses shoulder to shoulder, a market hall, a painted temple on its square, a spring house, a column with a sphinx; the town gate."""
 import random
-from olympus import plan
-from olympus.place import Ground
+from olympus import plan, way as W
+from olympus.place import Ground, off_road
 
 
 def apply(S, api):
     G = api['G'] = Ground(); R = random.Random(12); put = G.put
     put('pyli', 676, 'right', 0, face='along', check=False, up=-.05)
-    put('naiskos', 148, 'left', 17, bare=13); put('sfigga', 128, 'left', 9.4); put('stoa', 176, 'left', 10.2); put('stoab', 60, 'right', 10.4); put('krini', 236, 'right', 8.6); put('stoab', 452, 'left', 10.6); put('naiskos', 516, 'right', 19, bare=12); put('sfigga', 498, 'right', 9.4)
+    G.items.append(off_road('katofli', 0, 0, W.head(4) + 180, y=round(W.ele(0) + .02, 2))); put('naiskos', 148, 'left', 17, bare=13); put('sfigga', 128, 'left', 9.4); put('stoa', 176, 'left', 10.2); put('stoab', 60, 'right', 10.4); put('krini', 236, 'right', 8.6); put('stoab', 452, 'left', 10.6); put('naiskos', 516, 'right', 19, bare=12); put('sfigga', 498, 'right', 9.4)
     for m, sd in ((20, 'right'), (92, 'left'), (206, 'right'), (330, 'left'), (404, 'right'), (538, 'left')): put('pagkos', m, sd, 7.4)
     for row, lat in ((0, 10.9), (1, 24.5)):
         for sd in ('left', 'right'):
