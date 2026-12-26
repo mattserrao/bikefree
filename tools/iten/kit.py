@@ -323,7 +323,7 @@ def kiln(far):      # a kiln of bricks as farmers build them, rows of new ones d
 def drying(far):      # maize drying on sheets, sacks filled, a woman with a rake
     m = M(133); R = np.random.default_rng(133)
     for i, (x, z, c) in enumerate(((-2.3, .2, '#2f6fb0'), (1.9, .4, '#c89a5a'))):
-        m.box(x, -.3, z, 3.8, .34, 2.6, c); m.lathe(x, .02, z, [(1.45, 0), (1.35, .10), (.7, .15), (.02, .17)], N(far, 16, 8), '#e8bc48')
+        m.box(x, -.3, z, 3.8, .34, 2.6, c); m.lathe(x, .02, z, [(1.2, 0), (1.12, .05), (.6, .08), (.02, .09)], N(far, 16, 8), '#c99a3c')
     sacks(m, 4.6, .4, 3, far); person(m, -.2, 1.2, 150, '#c8322c', '#2f5a4a', far, skirt=1, skin=2, hat='#f1ece0'); m.rod((.2, 1.1, 1.0), (1.2, .1, .5), .02, .02, 4, WOOD); return m
 
 

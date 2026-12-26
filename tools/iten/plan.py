@@ -12,7 +12,7 @@ ITEN = (27090, 27670)      # Iten's street
 BIRETWO = (190, 540)
 PATH = (22120, 24260)      # the red path the thirty run on, right of the road
 FIELDS = (16050, 17760)      # maize terraces
-PADS = [('biretwo market', 330, 24, 18, 60)]
+PADS = ((12540, 13, 18, 12), (12664, 21, 16, 14), (13320, -19, 26, 18), (16330, 19, 26, 18), (22880, -19, 26, 18), (3520, 21, 20, 16), (12842, 17, 20, 14))      # even ground under a farm: metre, m right of the road, along, out
 # red rock beside the road where the land rises: [from, to, side, height m]
 ROCK = [(6860, 7190, -1, 20), (7390, 8240, 1, 21), (9345, 9500, -1, 13), (9590, 9720, -1, 20), (9880, 10240, -1, 20), (10480, 10625, -1, 27), (10930, 11200, -1, 28), (11380, 11730, -1, 22), (18270, 18900, -1, 24), (25060, 25420, -1, 15)]
 DECKS = (18420, 24690, 26700)      # look-outs: a terrace of stone over the drop, right

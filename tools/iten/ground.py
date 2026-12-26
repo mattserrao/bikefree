@@ -72,6 +72,7 @@ def shape(A, L, far=False):
     T = plan.TRACK; A = pad(A, L, T['m'], T['right'], T['straight'] + 2 * T['r'] + 26, 2 * T['r'] + 26, drop=1.5, soft=46); T = plan.SCHOOL; A = pad(A, L, T['m'], T['right'], T['along'] + 8, T['out'] + 8, soft=26, y=way.ele(T['m']) + .4)
     for q in plan.DECKS: cx, cz = way.plan(q, 12.2); i = way.idx(q); dx, dz = x - cx, z - cz; u, v = np.abs(dx * way.FX[i] + dz * way.FZ[i]), np.abs(-dx * way.FZ[i] + dz * way.FX[i]); A = A + np.minimum(0, way.ele(q) - 2.2 - A) * S(13, 8.5, u) * S(9.5, 5, v) * S(5.6, 8, r)      # (no ground through the look-outs' floors)
     for q, sd in plan.STOPS: A = pad(A, L, q, sd * 14, 24, 13, soft=16)      # (level ground under the roadside shops)
+    for q, right, al, o in plan.PADS: A = pad(A, L, q, right, al, o, soft=20)
     P = way.plan(way.END); d = np.hypot(x - P[0], z - P[1]); b = np.degrees(np.arctan2(x - P[0], -(z - P[1]))) % 360; A = A + np.minimum(0, way.ele(way.END) + 38 - .138 * d - A) * S(84, 92, b) * S(120, 112, b) * S(500, 620, d) * S(3200, 2400, d) * S(12, 40, r)      # (from over the square one sees down the street, past the brink and to the valley's floor)
     A = A + (way.ele(way.END) - .2 - A) * S(150, 60, d) * S(8, 12, r) * .9      # (the square past the line)
     return A
