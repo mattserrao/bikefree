@@ -17,7 +17,7 @@ test('the tower is as high and wide as asked, closed numbers, the same every tim
 });
 test('off unless a scene asks: only the Furka has them', () => {
   assert.ok(SCENE_FIELDS.iceBreaks); assert.ok(SCENE_FIELDS.groundMesh.keys.includes('abreast'));
-  for (const n of readdirSync(new URL('../routes/scenes/', import.meta.url)).filter((n) => /^[a-z]+\.json$/.test(n) && n !== 'furka.json')) { const t = read(`routes/scenes/${n}`); assert.ok(!t.includes('"iceBreaks"') && !t.includes('"crackK"') && !t.includes('"bandK"') && !t.includes('"abreast"'), n); }
+  for (const n of readdirSync(new URL('../routes/scenes/', import.meta.url)).filter((n) => /^[a-z]+\.json$/.test(n) && n !== 'furka.json')) { const t = read(`routes/scenes/${n}`); assert.ok(!t.includes('"iceBreaks"') && !t.includes('"crackK"') && !t.includes('"bandK"') && (n === 'tourmalet.json' || !t.includes('"abreast"')), n); }
 });
 test('the ride: the hotel in its bend beside the ice, the railway, the great white peak behind the line', () => {
   const S = scene('furka'), has = (a) => S.place.some((p) => p.asset === a); for (const a of ['fu_belvedere', 'fu_glacierhotel', 'fu_galenstock_wornrock']) assert.ok(has(a), a);

@@ -9,7 +9,7 @@ const read = (f) => JSON.parse(readFileSync(new URL(`../${f}`, import.meta.url),
 
 test('cabinEveryM, a cloud that lifts and a plain flock: only where a scene asks', () => {
   for (const [f, k] of [['cables', 'cabinEveryM'], ['cloudVeil', 'liftM'], ['herdCrossing', 'flock'], ['herdSpots', 'flock'], ['cables', 'cabinLook'], ['groundMesh', 'wallFeet'], ['terraceWalls', 'vergeLowM']]) assert.ok(SCENE_FIELDS[f].keys.includes(k), `${f}.${k}`);
-  for (const f of readdirSync(new URL('../routes/scenes/', import.meta.url))) if (/^[a-z0-9]+\.json$/.test(f) && f !== 'transfagarasan.json' && f !== 'rastro.json') { const q = read(`routes/scenes/${f}`); assert.ok(!q.cables?.cabinEveryM && !q.cables?.cabinLook && !q.groundMesh?.wallFeet && ![].concat(q.terraceWalls || []).some((w) => w.vergeLowM) && !q.cloudVeil?.liftM && ![].concat(q.herdCrossing || [], q.herdSpots || []).some((h) => h.flock), f); }
+  for (const f of readdirSync(new URL('../routes/scenes/', import.meta.url))) if (/^[a-z0-9]+\.json$/.test(f) && f !== 'rastro.json' && f !== 'transfagarasan.json' && f !== 'tourmalet.json') { const q = read(`routes/scenes/${f}`); assert.ok(!q.cables?.cabinEveryM && !q.cables?.cabinLook && !q.groundMesh?.wallFeet && ![].concat(q.terraceWalls || []).some((w) => w.vergeLowM) && !q.cloudVeil?.liftM && ![].concat(q.herdCrossing || [], q.herdSpots || []).some((h) => h.flock), f); }
 });
 test('the lake lies in the ground, the finish looks at it', () => {
   assert.ok(S.stillLake.toM >= 30640); assert.ok(S.finishView.bearingDeg > 120 && S.finishView.bearingDeg < 220);
