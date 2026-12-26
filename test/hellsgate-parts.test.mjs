@@ -16,7 +16,7 @@ test('nobody of the stampede is in the rider\'s lane', () => {
 });
 test('only Hell\'s Gate asks for them (a stampede: Cairo too, for its horsemen and its caravan; steam: the Erie Canal on a cold morning, Dynjandi for its hot pool; columns: Vík)', () => {
   for (const f of readdirSync(new URL('../routes/scenes/', import.meta.url)).filter((f) => /^[a-z0-9]+\.json$/.test(f) && f !== 'hellsgate.json')) assert.ok(!(f === 'vik.json' ? /"groundSteam"|"stampede"/ : f === 'eriecanal.json' || f === 'iten.json' || f === 'dynjandi.json' || f === 'fuji.json' ? /"columnRock"|"stampede"/ : f === 'buttevalley.json' || f === 'dades.json' || f === 'cairo.json' ? /"columnRock"|"groundSteam"/ : f === 'teide.json' ? /"groundSteam"|"stampede"/ : /"columnRock"|"groundSteam"|"stampede"/).test(readFileSync(new URL(`../routes/scenes/${f}`, import.meta.url), 'utf8')), `${f}: name it here`);
-  assert.deepEqual(Object.entries(ENGINE_ROUTES).filter(([, r]) => r.road?.ruts).map(([id]) => id), ['hellsgate']);
+  assert.deepEqual(Object.entries(ENGINE_ROUTES).filter(([, r]) => r.road?.ruts).map(([id]) => id), ['hellsgate', 'buttevalley']);
 });
 test('Hell\'s Gate has its rock, its three great moments and no pipes', () => {
   assert.equal(S.columnRock.towers.length, 23); assert.ok(S.columnRock.stones.length > 100); assert.ok(S.columnRock.walls.length >= 11); for (const w of S.columnRock.walls) assert.ok(w.line.every((p) => p.length === 3 && p[2] >= 0));

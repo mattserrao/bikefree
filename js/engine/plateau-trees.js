@@ -3,9 +3,9 @@
 
 /** name → [form, height, reach, leaves' colour (linear)], as in species.js */
 export const PLATEAU_KINDS = {
-  utahjuniper: ['plateaujuniper', 4.6, 2.3, [.078, .098, .058]], utahjuniperlow: ['plateaujuniper', 2.9, 2.0, [.090, .106, .066]],
+  utahjuniper: ['plateaujuniper', 4.6, 2.3, [.058, .082, .052]], utahjuniperlow: ['plateaujuniper', 2.9, 2.0, [.068, .090, .058]],
   mesapinyon: ['plateaupinyon', 5.2, 2.0, [.060, .082, .040]], mesapinyonlow: ['plateaupinyon', 3.4, 1.5, [.066, .088, .044]],
-  washcottonwood: ['plateaucottonwood', 13.5, 5.6, [.105, .150, .056]], washcottonwoodsmall: ['plateaucottonwood', 9.2, 4.0, [.118, .162, .064]],
+  washcottonwood: ['plateaucottonwood', 13.5, 5.6, [.072, .122, .050]], washcottonwoodsmall: ['plateaucottonwood', 9.2, 4.0, [.082, .132, .056]],
 };
 export const PLATEAU_CROWNS = {
   plateaujuniper: { bare: .04, env: (t) => (1 - t * .82) ** .5 * (.74 + .26 * Math.sin(t * 13 + 1)), clumps: 20, per: 38, spray: 'broad', size: .22, bend: .16, trunk: .075 },

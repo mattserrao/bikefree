@@ -1,6 +1,19 @@
 {
  "buttevalley": [
   {
+   "name": "The trading post",
+   "fromM": 2030,
+   "toM": 2084,
+   "lat": 37.040276,
+   "lon": -112.509612,
+   "topM": 3,
+   "maxDeg": 22,
+   "backM": 2,
+   "clearM": 0,
+   "wideDeg": -6,
+   "easeM": 26
+  },
+  {
    "name": "The Three Sisters",
    "fromM": 4400,
    "toM": 4590,
@@ -14,6 +27,19 @@
    "easeM": 45
   },
   {
+   "name": "The open-air cinema",
+   "fromM": 5780,
+   "toM": 5850,
+   "lat": 37.031617,
+   "lon": -112.469279,
+   "topM": 8,
+   "maxDeg": 30,
+   "backM": 2,
+   "clearM": 0,
+   "wideDeg": -6,
+   "easeM": 30
+  },
+  {
    "name": "West Mitten Butte",
    "fromM": 7120,
    "toM": 7520,
@@ -24,6 +50,19 @@
    "backM": 3,
    "clearM": 0,
    "wideDeg": 0,
+   "easeM": 45
+  },
+  {
+   "name": "The arch",
+   "fromM": 7960,
+   "toM": 8230,
+   "lat": 37.018592,
+   "lon": -112.462498,
+   "topM": 26,
+   "maxDeg": 8,
+   "backM": 1,
+   "clearM": 0,
+   "wideDeg": -14,
    "easeM": 45
   },
   {

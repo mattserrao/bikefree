@@ -74,7 +74,7 @@ def cliff(F, name, c, seed, step, rows):
     pts = np.array([W.xy(*p) for p in c['path']]); s = np.r_[0, np.cumsum(np.hypot(*np.diff(pts, axis=0).T))]; m = np.arange(0, s[-1] + step, step); m = np.minimum(m, s[-1]); L = s[-1]; f = lambda q: np.interp(m, s, q); bk = np.array(c['back'], float); bx, by = f(bk[:, 0]), f(bk[:, 1]) * CLIFF_SIGN; high = c['H'] * 1.12; dep = c['depth']
     X, Y = f(pts[:, 0]), f(pts[:, 1]); g = 90 / step; X, Y, bx, by = (ndimage.gaussian_filter1d(q, g * .4, mode='nearest') for q in (X, Y, bx, by)); l = np.hypot(bx, by); bx, by = bx / l, by / l; e = np.minimum(m, L - m); R_ = min(dep * .55, L * .3); turn = R_ * (1 - np.sqrt(np.clip(1 - (1 - np.clip(e / R_, 0, 1)) ** 2, 0, 1)))
     ft, belt = .40, .09; t, u, k = np.linspace(0, 1, rows[0], endpoint=False), np.linspace(0, 1, rows[1], endpoint=False), np.linspace(0, 1, rows[2]); up = np.r_[ft * t ** 1.15, ft + belt * u, ft + belt + (1 - ft - belt) * k, 1.01, 1.0, .5, -.05]; back = np.r_[-high * .78 * (1 - t) ** 1.5 - 2, -2 + 2 * u, .05 * high * k, .05 * high + 9 * 1., dep * .55, dep * .85, dep * 1.15]
-    n = len(up); nf = n - 4; A = np.repeat(m[:, None], n, 1); U = np.repeat(up[None], len(m), 0); Z = U * high * (1 + .07 * noise(m, 0 * m, 210, seed) + .03 * noise(m, 0 * m, 60, seed + 1))[:, None]; j = np.arange(n); face = ((up > ft) & (j < nf))[None] * np.ones_like(A); tal = ((up <= ft) & (j < nf))[None] * np.ones_like(A); top = (j >= nf)[None] * np.ones_like(A); V = np.clip((U - ft) / (1 - ft), 0, 1)
+    n = len(up); nf = n - 4; A = np.repeat(m[:, None], n, 1); U = np.repeat(up[None], len(m), 0); Z = U * high * (1 + .07 * noise(m, 0 * m, 210, seed) + .03 * noise(m, 0 * m, 60, seed + 1))[:, None] * (.50 + .50 * S(0, .85, e / R_) * (1 - .0 * m) + .14 * np.minimum(0, noise(m, 0 * m, 130, seed + 21)) - .22 * S(.15, .45, noise(m, 0 * m, 260, seed + 22)) * (e > R_))[:, None]; j = np.arange(n); face = ((up > ft) & (j < nf))[None] * np.ones_like(A); tal = ((up <= ft) & (j < nf))[None] * np.ones_like(A); top = (j >= nf)[None] * np.ones_like(A); V = np.clip((U - ft) / (1 - ft), 0, 1)
     cl = joints(A, V, L, seed + 9, (22, 60), (3, 11), False); cl = cl * face; sway = 26 * noise(m, 0 * m, 170, seed + 3) + 13 * noise(m, 0 * m, 62, seed + 4); d = -sway[:, None] * np.where(j < nf, 1, 0)[None] + cl - face * (3.2 * noise(A, Z * .3, 27, seed + 5)) - tal * S(0, .2, U) * (7 * noise(A, Z, 38, seed + 6)); d[:, -4] += (-sway) * 1; B = back[None] + d + turn[:, None] * np.where(j < nf, 1., .4)[None]; B[:, nf:] = np.maximum(B[:, nf:], B[:, nf - 1:nf] + np.r_[5., 9, 14, 20][None])
     px, py = X[:, None] + bx[:, None] * B, Y[:, None] + by[:, None] * B; base = W.ground(X, Y); land = W.ground(px, py); low = np.minimum(land, base[:, None] + 12); y = base[:, None] + Z + (low - base[:, None]) * S(ft, 0, U); y[:, 0] = land[:, 0] - 6; y[:, -1] = land[:, -1] - 8; y[:, -2] = np.minimum(y[:, -2], np.maximum(land[:, -2], base + high * .5)); fade = S(-.02, .16, e / R_)[:, None]; y = np.where(j[None] < 1, y, land - 6 + (y - land + 6) * fade) if L > 300 else y
     C = paint(A, y, face, tal, top, cl, seed, high); c0 = len(m) // 2; ox, oy, oz = float(X[c0]), float(Y[c0]), float(base[c0]); per = max(1, round(L / 640))
@@ -113,6 +113,17 @@ def block(size, seed, lod):
     return V.reshape(-1, 3), C.reshape(-1, 3), np.array(I)
 
 
+def arch(F):
+    """a free-standing arch across the end of a straight: two legs that grow out of a low bench, the span thick on one side"""
+    m, o, on, wide, high = P.ARCH; h = math.radians(W.head(m - 130)); x0, y0 = W.pos(m, o); x0, y0 = x0 + math.sin(h) * on, y0 + math.cos(h) * on; base = W.ground(x0, y0); ux, uy = math.cos(h), -math.sin(h); n, k = 84, 30; t = np.linspace(0, 1, n); a = math.pi * (1 - t); half = wide / 2 - 5
+    cx = half * np.sign(np.cos(a)) * np.abs(np.cos(a)) ** .72; cy = (high - 5) * np.abs(np.sin(a)) ** .62 - 3 * (np.sin(a) < .02); dx, dy = np.gradient(cx), np.gradient(cy); l = np.hypot(dx, dy); nx, ny = -dy / l, dx / l; th = np.linspace(0, math.tau, k); T_, U = np.meshgrid(t, th, indexing='ij'); low = np.clip(1 - np.sin(math.pi * T_) ** .8, 0, 1)
+    A_ = T_ * 110; r1 = (3.3 + 4.6 * low ** 2.2 + 1.3 * (T_ < .5)) * (1 + .17 * noise(A_, U * 3, 13, 5) + .08 * noise(A_, U * 5, 5, 6)); r2 = (3.6 + 4.2 * low ** 2.0) * (1 + .14 * noise(A_, U * 3, 15, 7)); q = lambda f: np.sign(f) * np.abs(f) ** .8; p1, p2 = q(np.cos(U)) * r1, q(np.sin(U)) * r2; X = cx[:, None] + nx[:, None] * p1; Y = cy[:, None] + ny[:, None] * p1; bed = Y / 2.6; f = bed - np.floor(bed); s = 1 - .07 * S(.2, 0, np.minimum(f, 1 - f)); Z = p2 * s; X[:, -1], Y[:, -1], Z[:, -1] = X[:, 0], Y[:, 0], Z[:, 0]
+    C = paint(A_, Y + 7, 0 * A_ + .8, S(4, 0, Y) * .6, 0 * A_, 0 * A_, 91, high); C[:, -1] = C[:, 0]; Q = np.stack([X * ux + Z * math.sin(h), Y, -(X * uy + Z * math.cos(h))], -1); c = Q.mean(1, keepdims=True); e, g = Q[1:, :-1] - Q[:-1, :-1], Q[:-1, 1:] - Q[:-1, :-1]; N = np.cross(e, g)
+    if (N * (Q - c)[:-1, :-1]).sum() < 0: Q, C = Q[::-1], C[::-1]
+    R = F.rock('arch_vrachosbeds', x0, y0, base); F.level(R, Q.reshape(-1, 3), C.reshape(-1, 3), grid=Q.shape[:2]); R['levels'] += [{'thin': [2, 2]}, {'thin': [4, 3]}]
+    butte(F, 'archbench', x0 + ux * 40, y0 + uy * 40, 13, 17, 1.6, 20, 'spire', 95, 80, reach=12); butte(F, 'archknob', x0 - ux * 46, y0 - uy * 46, 9, 11, 1.4, 70, 'spire', 96, 64, reach=9)
+
+
 def blocks(F):
     """the fallen blocks, one mesh for each stretch of 400 m"""
     by = {}
@@ -147,7 +158,7 @@ def main():
     x, y = P.hero(); _, _, _, half, high, long_, turn, kind, seed = P.HERO; butte(F, 'sundown', x, y, half, high, long_, turn, kind, seed, 330)
     for i, c in enumerate(cliffs): near = i in (8, 9, 10, 11, 12); cliff(F, f'cliff{"abcdefghijklm"[i]}x', c, 200 + i * 7, 7. if near else 16., (7, 4, 11) if near else (4, 3, 6))
     for name, s, T, seed in P.WALLS: wall(F, name, T, -1 if s == 'left' else 1, seed)
-    blocks(F); F.save(OUT)
+    arch(F); blocks(F); F.save(OUT)
 
 
 if __name__ == '__main__': main()

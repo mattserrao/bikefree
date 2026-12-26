@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """[buttevalley treatment, 26 Dec 2026] Butte Valley's own models in the scenery kits' form (js/world/toolbox/city/kit-loader.js; y up, the front −z), three levels each: a freight train without any company's name (engine, box cars, tank, hopper, a flat with containers),
-the slab with the old carvings, a film crew's camera on rails, the painted ends of the film street, a coyote and a hawk on its post.      python3 tools/buttevalley/kit.py      → models/buttevalley/things.json"""
+the slab with the old carvings, a film crew's camera on rails, the painted ends of the film street, a trading post, a great arrow, an open-air cinema.      python3 tools/buttevalley/kit.py      → models/buttevalley/things.json"""
 import base64, gzip, json, math, os, sys
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -88,17 +88,29 @@ def endwall(k):      # the end of a row of false fronts: boards, a painted sign 
         for x, r in ((-.5, .34), (.35, .38), (-4.1, .36)): m.lathe(x, 0, -.6, [(.01, 0), (r * .85, 0), (r, .45), (r * .85, .9), (.01, .88)], (12, 8, 6)[m.l], '#7a5638')
         m.box(1.4, 0, -.65, .8, .6, .8, '#a98a5c')
     return f
-def coyote(m):
-    n = (9, 7, 5)[m.l]; F, U, D = '#a8835c', '#d9c3a0', '#6f5139'; m.rod((0, .72, .48), (0, .80, -.38), .17, .20, n, F); m.ball(0, .72, .5, .19, F, n); m.ball(0, .82, -.42, .20, U, n); m.rod((0, .88, -.48), (0, 1.16, -.72), .13, .10, n, F); m.ball(0, 1.20, -.80, .13, F, n); m.rod((0, 1.17, -.86), (0, 1.12, -1.10), .07, .035, n, U)
-    for x in (-.07, .07): m.rod((x, 1.28, -.76), (x * 1.5, 1.48, -.74), .05, .008, 4, D)
-    for x in (-.1, .1): m.rod((x, .74, -.40), (x, 0, -.42), .055, .035, 5, U); m.rod((x, .68, .46), (x, .36, .60), .08, .045, 5, F); m.rod((x, .36, .60), (x, 0, .52), .045, .035, 5, U)
-    m.rod((0, .74, .62), (0, .42, .96), .06, .10, n, F); m.rod((0, .42, .96), (0, .28, 1.10), .10, .02, n, D)
-def hawk(m):
-    m.rod((0, 0, 0), (0, 1.7, 0), .10, .09, 7, '#8d7a64'); F = '#7a4a2e'; m.ball(0, 2.02, .02, .17, F, 9, sy=1.55); m.ball(0, 1.98, -.09, .13, '#e6d3b0', 8, sy=1.5); m.ball(0, 2.36, -.04, .10, '#5e3824', 8); m.rod((0, 2.35, -.12), (0, 2.31, -.20), .03, .008, 5, '#e0b04a'); m.quad((-.10, 1.82, .16), (.10, 1.82, .16), (.12, 1.46, .26), (-.12, 1.46, .26), '#b0522e', both=True)
-    for x in (-.15, .15): m.quad((x, 2.2, -.04), (x * 1.1, 2.15, .16), (x * .7, 1.62, .24), (x * .9, 1.75, .02), '#5a3622', both=True)
+def post(m):      # an old trading post by the highway: adobe, beams through the wall, a porch, a pump in front, its name on the parapet, lamps lit
+    A = '#b98562'; m.box(0, -.5, 2.5, 15, 4.6, 8, A); m.box(-3.5, 4.1, 2.4, 8.2, 1.1, 7.6, '#b27d5a'); m.box(0, 4.05, 2.5, 15.3, .22, 8.3, '#94644a')
+    for i in range(11 if m.l < 2 else 5): m.rod((-6.8 + i * (1.36 if m.l < 2 else 3.4), 3.55, -1.4), (-6.8 + i * (1.36 if m.l < 2 else 3.4), 3.55, -2.1), .11, .11, 6, '#5a3d2a')
+    m.box(0, 2.95, -3.1, 14.4, .14, 3.4, '#6e5038'); m.box(0, .0, -3.1, 14.4, .22, 3.4, '#8a6a4c')
+    for x in (-7, -3.5, 0, 3.5, 7): m.box(x, .2, -4.6, .22, 2.8, .22, '#5a3d2a')
+    for x in (-5.2, -2.4, 3.0, 5.6): m.box(x, 1.0, -1.52, 1.5, 1.4, .08, '#3f6f6a'); m.quad((x - .6, 1.12, -1.58), (x + .6, 1.12, -1.58), (x + .6, 2.28, -1.58), (x - .6, 2.28, -1.58), '#ffcf84', .75, both=True); m.box(x, 1.0, -1.62, .06, 1.4, .05, '#3f6f6a')
+    m.box(.3, .2, -1.55, 1.2, 2.3, .1, '#7a2f22'); write(m, 'TRADING POST', -3.5, 4.35, -1.43, .72, '#f2dfb4', most=7.4, px=11 if m.l < 1 else 7)
+    for s in (-1, 1):      # its name on both ends too, for who comes along the road
+        q = M(3); q.l = m.l; write(q, 'TRADING POST', 0, 2.35, 0, .85, '#f2dfb4', most=7.2, px=11 if m.l < 1 else 7); m.quad((s * 7.53, 2.05, -1.3), (s * 7.53, 2.05, 6.3), (s * 7.53, 3.55, 6.3), (s * 7.53, 3.55, -1.3), '#7d2a20', both=True); m.add([(s * 7.57, v[1], 2.5 - s * v[0]) for v in q.V], [(s, 0, 0)] * len(q.V), np.array(q.C), [int(i) for i in q.I])
+    for x in (-1.2, 1.2): m.box(x, 0, -7.6, .62, 1.75, .5, '#a8322a'); m.box(x, 1.75, -7.6, .5, .3, .4, '#e8e0d0'); m.ball(x, 2.3, -7.6, .27, '#fff0cc', 10, .8)
+    for i, c in enumerate(('#a8432a', '#2f5f6a', '#d9a441', '#6b2f3a') if m.l < 2 else ()): m.quad((-6.6 + i * 1.7, .9, -4.75), (-5.3 + i * 1.7, .9, -4.75), (-5.3 + i * 1.7, 2.7, -4.75), (-6.6 + i * 1.7, 2.7, -4.75), c, both=True); [m.quad((-6.6 + i * 1.7, y, -4.77), (-5.3 + i * 1.7, y, -4.77), (-5.3 + i * 1.7, y + .12, -4.77), (-6.6 + i * 1.7, y + .12, -4.77), '#efe2c4', both=True) for y in (1.1, 1.75, 2.4)]
+def arrow(m):      # a great arrow stuck in the ground by the road, red shaft, feathers
+    m.rod((0, -.5, 0), (2.6, 8.2, 0), .20, .18, 9, '#a8322a')
+    for k, c in enumerate(('#f2dfb4', '#2f6f8a', '#f2dfb4')): y = 5.4 + k * .95; [m.quad((y * .2989, y, z * .2), (y * .2989 + .32, y + 1.05, z * .2), (y * .2989 + .32 - z * .5, y + 1.25, z * 1.15), (y * .2989 - z * .5, y + .25, z * 1.15), c, both=True) for z in (-1, 1)]; m.quad((y * .2989 - .2, y + .06, 0), (y * .2989 + .12, y + 1.1, 0), (y * .2989 - .8, y + 1.5, 0), (y * .2989 - 1.1, y + .4, 0), c, both=True)
+def screen(m):      # an old open-air cinema: the white screen on its frame, two rows of loudspeaker posts, a car body left behind
+    W_, H_ = 19, 9.4; m.quad((-W_ / 2, 3.2, 0), (W_ / 2, 3.2, 0), (W_ / 2, 3.2 + H_, -.7), (-W_ / 2, 3.2 + H_, -.7), '#e2d8c6', both=True); m.box(0, 2.9, .05, W_ + .5, .32, .3, '#5a4a3e'); m.box(0, 3.1 + H_, -.7, W_ + .5, .32, .3, '#5a4a3e')
+    for x in (-W_ / 2, -W_ / 6, W_ / 6, W_ / 2): m.rod((x, -.6, .3), (x, 3.2 + H_, -.55), .16, .13, 6, '#5a4a3e'); m.rod((x, -.6, 5), (x, 9.6, -.2), .13, .11, 6, '#5a4a3e')
+    for i in range(4 if m.l < 2 else 2):
+        for j in (0, 1): m.rod((-7 + i * 4.6, -.3, -9 - j * 5), (-7 + i * 4.6, 1.25, -9 - j * 5), .06, .05, 6, '#8f8a80'); m.box(-7 + i * 4.6, 1.15, -9 - j * 5, .5, .34, .24, '#4a5a5e')
+    m.box(0, -.2, -.1, W_ - 1, 2.4, .12, '#7d2a20'); write(m, 'STARLIGHT DRIVE IN', 0, .75, -.2, 1.0, '#f2dfb4', most=16, px=9 if m.l < 1 else 6)
 
 
-KIT = {'by_loco': loco, 'by_boxcar': boxcar(('#8a4a34', '#74392a')), 'by_boxcarb': boxcar(('#b59a5e', '#97804c')), 'by_tank': tank, 'by_hopper': hopper, 'by_flat': flat, 'by_carving': carving, 'by_crew': crew, 'by_enda': endwall(0), 'by_endb': endwall(1), 'by_coyote': coyote, 'by_hawk': hawk}
+KIT = {'by_post': post, 'by_arrow': arrow, 'by_screen': screen, 'by_loco': loco, 'by_boxcar': boxcar(('#8a4a34', '#74392a')), 'by_boxcarb': boxcar(('#b59a5e', '#97804c')), 'by_tank': tank, 'by_hopper': hopper, 'by_flat': flat, 'by_carving': carving, 'by_crew': crew, 'by_enda': endwall(0), 'by_endb': endwall(1)}
 
 
 def main():
