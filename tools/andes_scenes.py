@@ -185,10 +185,10 @@ def vallesagrado():
 
 # ====================================================================================== Machu Picchu
 def machupicchu():
-    END = 8550; FIN = END - 40; BR = 1772
+    END = 8880; FIN = END - 34; BR = 1772      # [machupicchu treatment, 25 Dec 2026] the road goes on through the gate (tools/machupicchu/line.py)
     R = random.Random(62)
     S = base('machupicchu', 'Machu Picchu', 'Aguas Calientes, Cusco, Peru',
-             'Out of Aguas Calientes beside the Urubamba, over the steel bridge at Puente Ruinas and up the fourteen hairpins of the Hiram Bingham road to the gate of the Inca citadel. First light, with the cloud lifting out of the gorge.', 6202,
+             'Out of Aguas Calientes beside the Urubamba, over the steel bridge at Puente Ruinas and up fourteen hairpins through dripping cloud forest, crossing one great waterfall again and again. Then on through the gate and along the terraces, until the cloud tears open on the whole citadel under Huayna Picchu. First light.', 6202,
              ['models/andes/machu.json', 'models/ascenso/kit.json'])
     S['roadAlign'] = {'turns': {'minRadiusM': 11, 'maxShiftM': 5, 'marginM': 25}}
     S['terrainBuild'].update(spotHeights=road_spots('machupicchu', ((0, 2300),)), spotReachM=110)   # (the gorge's floor brought to its road)
@@ -230,6 +230,7 @@ def machupicchu():
     S['finishView'] = {**FINISH_VIEW, 'coastM': 28, 'brakeMps2': 4, 'bearingDeg': 334, 'side': 'left', 'pushM': 110, 'liftM': 62, 'pitchDeg': -14, 'arcM': 10, 'arcUpM': 8}   # (up over the gate: the citadel under Huayna Picchu)
     S['roadStub'] = {'lengthM': 2, 'markings': 'it'}
     S['preview'] = {'positionM': 6300, 'camera': 'chase'}
+    importlib.import_module('machupicchu').dress(S, dict(put=put, pinned=pinned, race=race, END=END, FIN=FIN, BR=BR))      # (tools/machupicchu/)
     return S
 
 
