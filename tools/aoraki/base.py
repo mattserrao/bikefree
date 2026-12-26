@@ -24,6 +24,8 @@ def apply(S, api):
     S['grade'] = {'contact': 0, 'bloom': .12, 'temperature': .02, 'saturation': 1.0, 'highlights': [.53, .51, .48]}; S['sky'] = {'shafts': 1, 'flare': 2}; S['atmosphere'] = {'fogNearM': 16000, 'fogFarM': 190000, 'airDensity': 1.0e-5, 'airFalloff': .0018, 'haze': .06, 'air': .3}
     S['effects'] = {'canopyShade': {}, 'grade': {'saturation': .95, 'contrast': .07, 'warm': .14, 'lift': .02, 'sun': 1.12, 'sky': .97}, 'sky': {'clouds': .16, 'glow': .42, 'burst': 1}}
     S['suite']['clouds'] = .12
+    for b in S['bridges']:
+        if b['name'].startswith('Bush'): b['toM'] = 12333      # (its far bank lies a little skew)
     # the mountain, and the river it feeds
     S['sculptedRock'] = {'file': 'models/aoraki/rock.bin.gz', 'nearM': 9500, 'farM': 17500, 'reachM': 60000, 'overLand': True}; S['braids'] = braids(); S['keepClear'] = True
     la, lo = ll(*plan.PEAK[:2]); S['sights'] = [{'name': 'Aoraki / Mount Cook', 'lat': round(float(la), 5), 'lon': round(float(lo), 5), 'topM': 3724, 'wideM': 5200}]

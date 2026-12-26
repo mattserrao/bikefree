@@ -1,6 +1,7 @@
 // A river of cloud that pours over a ridge and down its far side, slowly, and dissolves at the bottom: a real sight where a trade wind banks cloud against a crater's wall. A scene asks: "cloudFall": [{ path: [[lat, lon], … up to 10] (from behind the ridge down to where it is gone), widthM (or [at its head, at its foot]),
 // count (260), sizeM ([120, 260]), mps (9), deepM (70: how thick it lies), amount (1), keys: [[metre of the ride, how much 0–1], …] (all along unless given) }]. Soft puffs in one draw, each going down the path over the ground as it is, faster where it falls.
 // [stelvio treatment, 25 Dec 2026] front: [[metre of the ride, how far down the path it has come 0–1], …]: it breaks off at the head and runs down as the ride goes on (ice off a hanging glacier); liftM: so far over the land it runs (a placed mountain stands on it).
+// [aoraki treatment] billow: true: powder snow, in white heads with shade between them, where cloud is one soft veil.
 // The engine only (the phones' older world goes without). Silent. [haleakala treatment, 24 Dec 2026]
 import * as THREE from '../../vendor/three.js';
 import { G, COMMON } from './lit.js';
@@ -27,7 +28,7 @@ export class CloudFall {
       uniform float uAmt; varying vec3 vP; varying vec2 vQ; varying vec4 vK;
       void main(){ vec2 q = vec2(vQ.x * vK.w, vQ.y); float n = texture2D(uNoise, q * vec2(.12, .15) + vK.yz * 7. - vec2(uTime * .008, 0.)).r * .58 + texture2D(uNoise, q * vec2(.34, .41) + vK.zy * 5. - vec2(uTime * .017, 0.)).g * .42, body = smoothstep(1., .08, length(q)), a = smoothstep(.36, .80, n * .74 + body * .42) * body * vK.x * uAmt; if (a < .006) discard;
         a *= smoothstep(-14., 40., vP.y - landLin(vP.xz));
-        vec3 v = normalize(vP - uCam); float through = pow(max(dot(v, uSunDir), 0.), 4.), up = .5 + .5 * q.y; vec3 c = uSunCol * (.060 + .125 * up * n * 1.6 + .06 * through) + uSkyAmb * (.70 + .28 * up); gl_FragColor = vec4(air(c, vP), a * .56); }` });
+        vec3 v = normalize(vP - uCam); float through = pow(max(dot(v, uSunDir), 0.), 4.), up = .5 + .5 * q.y; vec3 c = uSunCol * (.060 + .125 * up * n * 1.6 + .06 * through) + uSkyAmb * (.70 + .28 * up); ${q.billow ? `float bl = n + .16 * q.y; c = vec3(dot(uSunCol * .23 + uSkyAmb * .62, vec3(.3, .59, .11))) * vec3(.97, 1., 1.04) * mix(.44, 1.14, smoothstep(.40, .66, bl)); a = smoothstep(.10, .62, a) * 1.5; ` : ''}gl_FragColor = vec4(air(c, vP), a * .56); }` });
     this.mesh = new THREE.Mesh(g, m); this.mesh.name = 'Cloud fall'; this.mesh.frustumCulled = false; this.mesh.renderOrder = 6.4; this.mesh.castShadow = this.mesh.receiveShadow = false; this.mesh.visible = false; this.mesh.raycast = () => {};
   }
   tick(s) { const k = (this.q.keys ? veilAt(this.q.keys, s) : 1) * (this.q.amount ?? 1); this.u.uAmt.value = k; if (this.q.front) this.u.uFront.value = veilAt(this.q.front, s) * 1.2; this.mesh.visible = k > .004; }
