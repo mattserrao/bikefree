@@ -18,7 +18,7 @@ def hill(side, a, b):
 
 FLOCK = 26300
 def apply(S, api):
-    it = adder(S); A, B = plan.LADDER; wall = {'color': '#a39d90', 'cope': '#d2ccbd', 'offM': 4.72, 'parapetM': .74, 'leanM': .4, 'verge': '#8b8064', 'maxM': 15, 'pierM': 0, 'minDropM': 1.0}
+    it = adder(S); A, B = plan.LADDER; wall = {'color': '#928c7e', 'cope': '#c8c1b1', 'offM': 4.72, 'parapetM': .74, 'leanM': .4, 'verge': '#8b8064', 'maxM': 15, 'pierM': 0, 'minDropM': 1.0}
     S['terraceWalls'] = [{'fromM': A, 'toM': B, 'side': sd, **wall, 'gaps': hill(sd, A, B)} for sd in ('left', 'right')]
     S['mountainRoad']['guardwalls'] = [{'fromM': a, 'toM': b, 'style': 'wbeam', 'dropM': 3, 'openAtBuildingsM': 14, 'tidy': True, 'minRunM': 24} for a, b in ((9000, 16780), (16880, 17850), (17950, 22530), (22650, plan.TERRACE[0] - 62), (23500, A - 6))]
     S['mountainRoad']['chevrons'] = {'fromM': 23000, 'chevronDeg': 50}; S['hairpinWalls'] = {'skip': [[A, B]]}; S['groundMesh'].update(easeM=[5.2, 24], terraces=[[a, b] for a, b in legs(A, B)])
@@ -26,8 +26,8 @@ def apply(S, api):
     # the cloud: it hangs before the wall until the last trees, then tears from its foot upward
     c = way.at(27400); S['cloudVeil'] = {'lat': round(c[0], 6), 'lon': round(c[1], 6), 'along': [1500, 700, 95], 'highM': [1660, 2060], 'sizeM': [220, 480], 'count': 70, 'dense': 1, 'windDeg': 80, 'mps': 7, 'keys': [[21800, .9], [23330, 1], [23560, 0]], 'liftM': 260}
     # the flock
-    S['herdCrossing'] = [{'atM': FLOCK + d, 'from': way.uphill(FLOCK), 'kind': ['sheep', 'sheep', 'sheepSuffolk'], 'count': 70, 'fromLat': 15 + 2 * i, 'toLat': 9, 'leadM': 330, 'clearM': 60, 'fileM': 56, 'slantM': 22, 'scale': 1.15} for i, d in enumerate((-14, 6, 26))]
-    S['herdSpots'] += [{'atM': m, 'side': way.uphill(m), 'lat': 13, 'kind': ['sheep', 'sheepSuffolk'], 'count': 34, 'spreadM': 14, 'walk': .3, 'scale': 1.15} for m in (FLOCK - 60, FLOCK + 80)]
+    S['herdCrossing'] = [{'atM': FLOCK + d, 'from': way.uphill(FLOCK), 'kind': ['sheep', 'sheep', 'sheepSuffolk'], 'count': 60, 'flock': True, 'fromLat': 15 + 2 * i, 'toLat': 9, 'leadM': 330, 'clearM': 60, 'fileM': 56, 'slantM': 22, 'scale': 1.15} for i, d in enumerate((-14, 6, 26))]
+    S['herdSpots'] += [{'atM': m, 'side': way.uphill(m), 'lat': 13, 'kind': ['sheep', 'sheepSuffolk'], 'count': 24, 'flock': True, 'spreadM': 14, 'walk': .3, 'scale': 1.15} for m in (FLOCK - 60, FLOCK + 80)]
     people(S, (FLOCK - 40, way.uphill(FLOCK - 40), [8, 10], 3, 2, 'mixed', 'road'))
     # boulders in the turf, and one thing at some bends
     import random; R = random.Random(1970)

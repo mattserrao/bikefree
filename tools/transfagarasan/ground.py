@@ -34,7 +34,7 @@ def falls(h, x, y, r):
     dx, dy = x - plan.LIP[0], y - plan.LIP[1]; f = plan._f; s, u = dx * f[0] + dy * f[1], dx * f[1] - dy * f[0]
     face = np.interp(s, [-6, 2, 9, 30, 36, 70, 130, 210, 300], [plan.TOP - 1.4, plan.TOP - 4, plan.TOP - 46, plan.FOOT - 6, plan.FOOT - 7, plan.FOOT - 12, 1424, 1392, 1362]); face = face + np.maximum(0, np.abs(u) - 40 - .12 * np.maximum(s, 0)) * .62 * S(20, 60, s)
     h = h + (np.minimum(h, face) - h) * S(-5, 1, s) * S(330, 240, s) * S(150, 96, np.abs(u)) * S(30, 62, r)
-    lip = plan.TOP - 1.3 + .03 * np.maximum(0, -s) + np.maximum(0, np.abs(u) - 9) * .10; k = S(2, -3, s) * S(-60, -20, s) * S(120, 70, np.abs(u)) * S(26, 48, r)      # (the lip itself: a level sill of rock from side to side)
+    lip = plan.TOP - 1.3 + .03 * np.maximum(0, -s) + np.maximum(0, np.abs(u) - 9) * .10; k = S(2, -3, s) * S(-60, -20, s) * S(26, 48, r) * np.where(h > lip, S(46, 24, np.abs(u)), S(120, 70, np.abs(u)))      # (the lip itself: a level sill of rock from side to side)
     return h + (lip - h) * k
 
 

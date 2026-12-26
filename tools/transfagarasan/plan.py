@@ -17,10 +17,10 @@ TUNNELS = [(16800, 16858), (17872, 17930), (22556, 22636)]
 
 # ---- the Bâlea fall: its lip, the way the water runs, its height
 LIP = tuple(a + b for a, b in zip(xy(45.6262, 24.6125), (-37, -96))); FALLS = 14.; TOP, FOOT = 1573., 1450.
-FALL_LINE = [[-3, TOP + .4, 7.5], [0, TOP - .6, 8], [4, TOP - 12, 9], [10, TOP - 42, 12.5], [17, TOP - 74, 18], [24, TOP - 101, 24], [31, FOOT + 1, 29]]
+FALL_LINE = [[-3, TOP + .4, 11], [0, TOP - .6, 12.5], [4, TOP - 12, 14], [10, TOP - 42, 18], [17, TOP - 74, 22.5], [24, TOP - 101, 27], [31, FOOT + 1, 31]]
 _f = (math.sin(math.radians(FALLS)), math.cos(math.radians(FALLS)))
 def fall(s, u): return LIP[0] + _f[0] * s + _f[1] * u, LIP[1] + _f[1] * s - _f[0] * u      # s metres on from the lip, u to the right of the water's way
-ABOVE = [(fall(-300, 62), 4, 1592.), (fall(-220, 40), 4, 1587.), (fall(-150, 22), 4.5, 1582.), (fall(-90, 6), 5, 1577.6), (fall(-40, 0), 6, 1574.6), (fall(-4, 0), 7, 1573.2)]
+ABOVE = [(fall(-300, 62), 4, 1592.), (fall(-220, 40), 4, 1587.), (fall(-150, 22), 4.5, 1582.), (fall(-90, 6), 6, 1577.6), (fall(-40, 0), 9, 1574.6), (fall(-4, 0), 12, 1573.2)]
 BELOW = [(fall(34, 0), 24, 1448.6), (fall(52, -2), 18, 1446.), (fall(80, -8), 9, 1438.), (fall(130, -14), 7, 1418.), (fall(200, -14), 6, 1390.), (fall(290, -10), 6, 1356.), (fall(400, -10), 6, 1322.), (fall(520, -2), 6, 1290.)]
 CASCADA, TERRACE = 22970, (22880, 23030)      # the stop's own metre; the place to stand and look
 CHALET = (23372, 23480)      # level ground on the right, over the lip

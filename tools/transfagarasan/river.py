@@ -16,7 +16,7 @@ def bridge(it, a, b):      # stone parapets along the deck, a round arch to be s
 
 def apply(S, api):
     it = adder(S); R = random.Random(1974); W = plan.waters(); T = kit(S)
-    S['streams'] = [{'name': n, 'path': path(q), 'widthM': w, 'minRoadM': 0, 'roadKeepM': 5, 'belowRoadM': 3, 'bedM': .5, 'color': c, 'bank': False, 'wild': .5, 'riffle': .7, 'foam': f} for n, q, w, c, f in ((n, q, 2 * float(q[:, 2].mean()) - .6, '#4f7f80' if len(q) > 60 else '#4a6f6c', .34 if n == 'Cârțișoara' else .5) for n, q in W.items())]
+    S['streams'] = [{'name': n, 'path': path(q), 'widthM': w, 'minRoadM': 0, 'roadKeepM': 5, 'belowRoadM': 3, 'bedM': .5, 'color': c, 'bank': False, 'wild': .5, 'riffle': .5, 'foam': f} for n, q, w, c, f in ((n, q, 2 * float(q[:, 2].mean()) - .6, '#4f7f80' if len(q) > 60 else '#4a6f6c', .10 if n == 'Cârțișoara' else .3) for n, q in W.items())]
     S['bridges'] = [{'fromM': a, 'toM': b, 'style': 'quay', 'name': n} for (a, b), n in zip(plan.BRIDGES, ('Laița', 'Cârțișoara', 'Pârâul Morii', 'Pârâul Rece'))]; [bridge(it, a, b) for a, b in plan.BRIDGES]
     # ---- the plain: one large thing every few hundred metres
     def put(a, m, sd, l, r=4, most=2.2, **o):

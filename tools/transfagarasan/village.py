@@ -34,7 +34,7 @@ def street(it):
             if k % 3 != 1: it('tf_sura', (m + g) / 2, sd, F + 27, rot=(k * 7) % 5 - 2)
             m, k = g, k + 1
         m = A
-        while m < B - 8: e = on(m, sd, 9.9, 7.0); it('tf_trotuar', (m + e) / 2, sd, 9.9, foot=False); m = e
+        while m < B - 8: e = on(m, sd, 9.9, 7.0); it('tf_trotuar', (m + e) / 2, sd, 9.9, foot=False, up=.10); m = e
     return gates
 
 
@@ -44,7 +44,7 @@ def apply(S, api):
     S['places']['none'] = json.load(open(os.path.join(way.HERE, 'none.json'))); S['places']['lanes'] = False; S['keepClear'] = True; S['paving'] = [q for q in S['paving'] if q['fromM'] > 2000]; S['homes'].update(wear=0, dressed=True)
     gates = street(it); R = S['raceDay']; crowded = lambda m: m < 200
     for k, (m, sd) in enumerate(gates):
-        it('tf_pod', m + (.6 if sd == 'right' else -.6), sd, 7.4, up=.02, foot=False)
+        it('tf_pod', m + (.6 if sd == 'right' else -.6), sd, 7.4, up=.09, foot=False)
         if crowded(m): continue
         if k % 3 == 0: it('tf_banca', m + 8.5, sd, 9.0)
         if k % 5 == 2: it('tf_dovleci', m - 5.5, sd, 8.2)

@@ -4,7 +4,7 @@
 // poles (minor lines) or lattice towers (high voltage) with sagging wires. Everything is merged: one draw for the
 // steel and stations, one for the wires, per kind. Portable: any route with a places file and "cables": {…}.
 //
-//   "cables": { "lifts": true, "power": true, "reachM": 7000, "move": true }
+//   "cables": { "lifts": true, "power": true, "reachM": 7000, "move": true, "cabinEveryM": 24 (one cabin or chair for so many metres of rope) }
 // [11 Dec, the maps port] With the scene's uniforms (uTime) the chairs and cabins move: up one strand, down the other, at
 // a lift's speed (chairs 2.3 m/s, gondolas 5) — one more draw, its carriers placed along their span in the vertex shader
 // (attributes aA, aB: the span's ends on its strand; aR: start fraction, span length, rope sag, direction).
@@ -68,8 +68,8 @@ export class Cables {
           const dx = b.x - a.x, dz = b.z - a.z, len = Math.hypot(dx, dz) || 1, nx = -dz / len * 1.9, nz = dx / len * 1.9;
           for (const sd of [-1, 1]) wires.push(a.x + nx * sd, a.y, a.z + nz * sd, b.x + nx * sd, b.y, b.z + nz * sd);
           if (/chair|gondola|mixed/.test(lift.kind)) {
-            for (let t = .15; t < 1; t += 24 / len) {
-              const sd = (Math.floor(t * len / 24) % 2) ? 1 : -1, x = a.x + dx * t + nx * sd, z = a.z + dz * t + nz * sd, y = a.y + (b.y - a.y) * t - Math.sin(t * Math.PI) * len * .015;
+            const every = config.cabinEveryM || 24; for (let t = .15; t < 1; t += every / len) {
+              const sd = (Math.floor(t * len / every) % 2) ? 1 : -1, x = a.x + dx * t + nx * sd, z = a.z + dz * t + nz * sd, y = a.y + (b.y - a.y) * t - Math.sin(t * Math.PI) * len * .015;
               const dir = Math.atan2(dx, dz);
               if (ride) {
                 const cabK = config.cabinK || 1, parts = [[cyl(.03, .03, 2.2, 3), M(0, -2.2, 0), '#55595e'], lift.kind === 'gondola' ? [box(1.8, 1.9, 1.6), M(0, -2.2 - 1.9 * cabK, 0, cabK, cabK, cabK, dir), '#c0392b'] : [box(2.4, .5, .7), M(0, -2.7, 0, 1, 1, 1, dir), '#2e3d4f']];

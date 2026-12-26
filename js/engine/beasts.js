@@ -51,7 +51,7 @@ export class Beasts {
     if (this.job) { const t0 = performance.now(); let r; do r = this.job.g.next(); while (!r.done && (quick || performance.now() - t0 < 2)); if (r.done) { this.shapes.set(this.job.key, r.value); this.job = null; } }
     if (this.t % 6 !== 1 && !quick) return;
     for (const q of this.list) {
-      const s = q.o.boundingSphere, c = s.center, d = Math.hypot(c.x - p.x, c.z - p.z) - Math.max(0, s.radius - 12); let l = d < FAR[0] ? 0 : d < FAR[1] ? 1 : 2;
+      const s = q.o.boundingSphere, c = s.center, d = Math.hypot(c.x - p.x, c.z - p.z) - Math.max(0, s.radius - 12); let l = d < FAR[0] ? (q.o.userData.flock ? 1 : 0) : d < FAR[1] ? 1 : 2;      // (flock: a great many together, plainer: life/herd-crossing.js, herd-spots.js)
       for (const k of [0, 1]) if (d < FAR[k] * 2.2 && !this.job && !this.shapes.has(q.k + k)) this.job = { key: q.k + k, g: grow(q.k, CELL[k]) };   // (ahead of time)
       while (l < 2 && !this.shapes.has(q.k + l)) l++; if (l === q.l) continue; q.o.geometry = l < 2 ? this.shapes.get(q.k + l) : q.far; q.o.boundingSphere = s; q.l = l;
     }
