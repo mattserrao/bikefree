@@ -10,7 +10,7 @@ from .way import scene_xz
 def apply(S, api):
     m = api['m']; ll = lambda x, y: [round(float(v), 6) for v in P.ll(x, y)]; pyr = lambda q, **o: {'lat': ll(q[0], q[1])[0], 'lon': ll(q[0], q[1])[1], 'halfM': q[2], 'highM': q[3], 'footM': q[4], **o}
     show = dict(show=True); beams = [{'lat': ll(x, y)[0], 'lon': ll(x, y)[1], 'y': 48, 'highM': 520, 'leanDeg': l, 'azDeg': a, 'color': c} for x, y, l, a, c in ((-520, -60, 16, 40, '#ffd9a0'), (-160, -30, 9, -30, '#a0e0ff'), (175, -30, 9, 20, '#ffb0d0'), (590, -50, 16, -40, '#ffd9a0'), (-240, 400, 5, 0, '#c0b0ff'), (180, 420, 6, 60, '#a0ffe0'))]
-    S['casedPyramids'] = {'list': [pyr(P.PYR['Khufu'], color='#efe2c6', **show), pyr(P.PYR['Khafre'], color='#f2e6cc', rider=True, **show), pyr(P.PYR['Menkaure'], color='#ead2b4', **show), pyr(P.STEP, steps=6, color='#dcbd8c'), *[pyr((x, y, 26, 34, 48), color='#e8d6b4', **show) for x, y in ((590, 120), (590, 200), (-335, -90), (-420, -90))]],
+    S['casedPyramids'] = {'list': [pyr(P.PYR['Khufu'], color='#efe2c6', **show), pyr(P.PYR['Khafre'], color='#f2e6cc', rider=True, **show), pyr(P.PYR['Menkaure'], color='#ead2b4', **show), pyr(P.STEP, steps=6, color='#b4854f'), *[pyr((x, y, 26, 34, 48), color='#e8d6b4', **show) for x, y in ((590, 120), (590, 200), (-335, -90), (-420, -90))]],
         'show': {'fromM': m(P.TEMPLE0 + 40), 'fullM': m(P.TEMPLE1 + 40), 'k': .95}, 'beams': beams, 'far': [pyr((-2500, -8800, 170, 160, 30), color='#dcbf94', tip=0), pyr((-1500, -9900, 150, 150, 30), color='#dcbf94', tip=0)]}
     # ---- the temple: pylons, kings and obelisks before them, columns on both hands, the open gate that frames the pyramid
     a, b = P.TEMPLE0, P.TEMPLE1; H = lambda q: float(height(q))

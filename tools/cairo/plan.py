@@ -100,7 +100,7 @@ def land(x0, x1, y0, y1, cell):
     # the road's own bed
     can = (M > MOUTH - 60) & (M < PASS + 140); f = np.interp(M - MOUTH, *np.array(WIDE).T); up = lambda a, b: 1 - (1 - np.clip((D - a) / (b - a), 0, 1)) ** 2.2; wall = Z + .8 * ss(f - 3, f, D) + 46 * up(f, f + 15) + 30 * ss(f + 24, f + 40, D) + .25 * np.maximum(0, D - f - 40)
     H = np.where(can, np.minimum(np.maximum(H, Z + 26 * up(f, f + 13) * ss(MOUTH - 60, MOUTH + 90, M) * (1 - ss(PASS - 30, PASS + 120, M))), wall), H)
-    flat = np.where(X > 4500, 60, np.where(des > .5, 13, 20)); blend = ss(flat * .55, flat * .55 + np.where(des > .5, 95, 45), D); side = np.clip((H - Z) * blend, -np.maximum(0, D - 7) * .42, np.maximum(0, D - 7) * .62); water = (q < np.where(b, 4, 14)) & (D > np.where(b, 10.5, 5))
+    flat = np.where(X > 4500, 60, np.where(des > .5, 13, 20)); blend = ss(flat * .55, flat * .55 + np.where(des > .5, 66, 45), D); side = np.clip((H - Z) * blend, -np.maximum(0, D - 7) * .42, np.maximum(0, D - 7) * .62); water = (q < np.where(b, 4, 14)) & (D > np.where(b, 10.5, 5))
     O = np.where(can | water, H, Z + side)
     for a, b, l, w_ in CANALS:      # the fields' canals, cut on one side of the road
         k = np.clip((M / 2).round().astype(int), 0, len(L) - 1); u = np.gradient(L, axis=0)[k]; lat = (X - L[k, 0]) * u[..., 1] - (Y - L[k, 1]) * u[..., 0]; lat = lat / (np.hypot(u[..., 0], u[..., 1]) + 1e-9); O = np.where((M > a) & (M < b) & (np.abs(lat - l) < w_ / 2 + 2.6), np.minimum(O, Z - 2.6), O)

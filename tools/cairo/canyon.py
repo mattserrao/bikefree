@@ -15,7 +15,7 @@ def apply(S, api):
     for q in np.arange(M0 + 30, P.PASS + 30, 78): sd = 1 if int(q / 78) % 2 else -1; beside('ds_torch', q, sd * 5.3, 'road')
     for q, sd in ((M0 + 1215, 1), (M0 + 1180, -1)): beside('ds_tent', q, sd * 24, 'road', y='land'); beside('ds_fire', q + 10, sd * 15, 'road', y='land'); people(q + 8, sd * 13.5, 6, 'sit', 8)
     # halls cut into the red rock round the open courts, and a very old drawing
-    for q, d, k in ((M0 + 1190, 52, 1.25), (M0 + 1260, -47, 1.1), (M0 + 1130, -42, .95), (M0 + 1895, 26, .95), (M0 + 1915, -26, .9), (M0 + 562, -30, .95)): beside('cn_tomb', q, d, 'road', y='land', scale=k); [beside('ds_torch', q + e, d * .84, 'road', y='land', scale=1.3) for e in (-9, 9)]
+    for q, d, k in ((M0 + 1190, 52, 1.25), (M0 + 1260, -47, 1.1), (M0 + 1130, -42, .95), (M0 + 1895, 26, .95), (M0 + 1915, -26, .9), (M0 + 562, -30, .95), (M0 + 1348, -26.5, 1.0), (M0 + 1962, 19, .8)): beside('cn_tomb', q, d, 'road', y=-.1, scale=k); [beside('ds_torch', q + e, d * .8, 'road', y=-.05, scale=1.3) for e in (-9, 9)]
     beside('cn_glyph', M0 + 575, 21, 'road', y='land', turn=20, scale=1.15)
     people(M0 + 1240, 7.2, 10, 'cheer', 22); people(P.PASS - 10, -6.4, 9, 'cheer', 16); people(P.PASS + 6, 6.4, 8, 'cheer', 14)
     # going down: the temple's forecourts, long gone to the desert: columns, a king to his chest, a fallen needle

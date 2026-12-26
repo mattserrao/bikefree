@@ -41,7 +41,7 @@ def feet(far):      # two vast legs of stone, and nothing above the knee
         q = mirror(p); return melt(limb(q, (2.3, 1.2, .8), (2.1, 9.6, 1.0), 1.55, 1.75), box(q, (2.3, 1.7, -1.6), (1.25, .9, 2.9), .7), k=.5)
     toes = lambda p: np.minimum.reduce([limb(mirror(p), (1.25 + .70 * i, 1.38, -3.6), (1.22 + .72 * i, 1.22, -5.2 + .22 * i), .36 - .03 * i, .34 - .03 * i) for i in range(4)])
     def g(p): d = np.minimum(f(p), toes(p)); x, y, z = p[..., 0], p[..., 1], p[..., 2]; top = y - np.where(x > 0, 8.6 + .5 * np.sin(x * 2.1 + z * 1.4), 6.3 + .7 * np.sin(x * 1.7 - z * 1.9)); return np.minimum(np.maximum(d, top), box(p, (0, -.2, -1.2), (4.9, .95, 5.0), .12))
-    skin(g, (-5.4, -1.3, -6.6), (5.4, 9.8, 4.2), .32 if far else .17, 700 if far else 4200, stone('#d6ab7e', .14, 5, 1.5), m, ao=(.4, 4), scale=1.45, floor=False); return m
+    skin(g, (-5.4, -1.3, -6.6), (5.4, 9.8, 4.2), .32 if far else .17, 700 if far else 4200, stone('#a97c55', .30, 5, 1.1), m, ao=(.4, 4), scale=1.45, floor=False); return m
 @thing('ds_whale', K, 24, 6, 700)
 def whale(far):      # the bones of a whale: there was a sea here once
     m = V(441); C = '#f0e4c8'; n = 7 if far else 15; s = 4 if far else 7; at = lambda t: (-11 + 22 * t, .55 + .35 * math.sin(t * 5), .9 * math.sin(t * 3.4))

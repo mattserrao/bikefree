@@ -14,6 +14,10 @@ def apply(S, api):
             if R.random() < .5 + .3 * math.sin(q / 170): d = 5.6 + 9 * R.random() ** 2; beside(f'ds_tuft{R.randrange(2)}', q + R.uniform(-3, 3), sd * d, 'road', y='land', scale=R.uniform(.7, 1.5))
     for i, q in enumerate(np.arange(P.EDGE + 150, P.MOUTH - 60, 97)):      # small things close to the wheel: way marks, jars, worn walls; none where the riders and the caravan go
         sd = 1 if (i * 7) % 5 % 2 else -1; k = ('ds_jars', 'ds_cairn', 'ds_ruin', 'tm_drum', 'ds_jars', 'ds_ruin', 'ds_cairn', 'ds_crate')[i % 8]; sd = -1 if P.VIEW + 480 < q < P.VIEW + 1750 else 1 if P.STEPM + 280 < q < P.MOUTH - 700 else sd; d = {'ds_ruin': 13, 'tm_drum': 10}.get(k, 6.6); beside(k, q, sd * d, 'road', y='land', turn=R.uniform(-35, 35), scale=R.uniform(.85, 1.2))
+    for q in np.arange(P.EDGE + 140, P.MOUTH - 200, 26):      # thorn and dry grass in clumps up the feet of the dunes
+        sd = 1 if R.random() < .5 else -1; d = R.uniform(9, 30)
+        if P.VIEW + 480 < q < P.VIEW + 1750 and sd > 0 or P.STEPM + 280 < q < P.MOUTH - 700 and sd < 0: continue
+        for _ in range(R.randrange(3, 8)): beside(f'ds_tuft{R.randrange(2)}', q + R.uniform(-3.5, 3.5), sd * (d + R.uniform(-3, 3)), 'road', y='land', scale=R.uniform(1.0, 2.1))
     def spotland(k, q, d, f='road', **o): beside(k, q, d, f, y='land', **o)
     # the last palms and the first camp
     e = P.EDGE; spotland('ds_tent', e + 250, -17); spotland('ds_fire', e + 262, -12); spotland('ds_crate', e + 240, -11); spot(e + 285, -15, 'dromedarySaddle', 5, 5); people(e + 258, -11.5, 6, 'sit', 7)
@@ -22,7 +26,7 @@ def apply(S, api):
     people(P.EDGE + 80, 8.5, 6, 'cheer', 12); people(P.EDGE + 82, -8.5, 5, 'mixed', 10)
     # what the sand gives back: legs of a giant, a whale's bones, columns to their necks, a leaning needle, a king's boat, and water
     def lost(k, q, d, f='road', dy=0., **o): p = off(q, d); u = way(q); r = np.array((u[1], -u[0])) * (-1 if d > 0 else 1); t = math.radians(o.pop('turn', 0)); put(k, p, (r[0] * math.cos(t) - r[1] * math.sin(t), r[0] * math.sin(t) + r[1] * math.cos(t)), y=ground(p) + dy, **o)
-    lost('ds_feet', e + 640, 21, turn=-25, scale=1.35); lost('ds_whale', e + 1010, -15, turn=12); people(e + 1016, -9.5, 4, 'talk', 9)
+    lost('ds_feet', e + 640, 22, turn=-25, dy=-1.15, scale=1.35); lost('ds_whale', e + 1010, -15, turn=12); people(e + 1016, -9.5, 4, 'talk', 9)
     for i in range(7): lost('tm_stub0' if i % 3 else 'tm_col1', e + 1330 + 13 * i, (13, -13)[i % 2] * (1 + .04 * i), dy=-(2.0, .8, 4.5, 1.6, .6, 2.4, 7.5)[i], turn=9 * i)
     lost('tm_obelisk', P.VIEW + 250, -26, dy=-7, turn=30); [lost('tm_drum', P.VIEW + 235 + 17 * i, -17 - 4 * i, dy=-.4, turn=50 * i) for i in range(3)]
     o = P.VIEW + 1180; lost('ds_pool', o, -36, dy=.1); [lost('gr_papyrus', o + dx, -36 + dz, turn=40 * j) for j, (dx, dz) in enumerate(((-12, 5), (-9, 8), (10, 7), (13, 2), (2, 9.5), (-14, -4), (8, -8)))]; lost('ds_tent', o + 34, -24, turn=20); lost('ds_fire', o + 30, -16); people(o + 26, -15, 5, 'sit', 6); spot(o - 6, -21, 'dromedary', 5, 7); S['treeRows'].append({'fromM': m(o - 46), 'toM': m(o + 46), 'everyM': 7, 'lateralM': 46, 'latToM': 66, 'species': ['dattier0', 'dattier1'], 'gap': .1, 'sides': 'left'}); S['treeRows'].append({'fromM': m(o - 34), 'toM': m(o + 30), 'everyM': 13, 'lateralM': 20, 'species': ['dattier0', 'dattier1'], 'gap': .1, 'sides': 'left'})
