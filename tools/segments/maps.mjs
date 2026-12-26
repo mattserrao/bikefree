@@ -495,10 +495,10 @@ export const MAPS = {
     climbs: [{ name: 'Out of Masca', sub: 'The ravine → the ridge', fromM: 5300, toM: 11150, slackM: 300 }, { name: 'Cherfe', sub: 'Santiago → the windy col', fromM: 80, toM: 1430, slackM: 150 }],
     achievements(ctx) {
       const A = [], { sets } = ctx, c = seg(ctx, 'Out of Masca');
-      sets.teno = [['santiago', 'Santiago del Teide', 120], ['cherfe', 'Cherfe', 1430], ['masca', 'Masca', 5100], ['portelas', 'Las Portelas', 14380], ['buenavista', 'Buenavista', 21600]].map(([i, n, m]) => ctx.atPoint(i, n, m, 80));
-      A.push({ id: 'teno', name: 'The road that should not be there', description: 'Ride from Santiago over Cherfe and through Masca to the sea at Buenavista', icon: 'landmark', criteria: visit('teno') });
+      sets.teno = [['santiago', 'Santiago del Teide', 120], ['cherfe', 'Cherfe', 1430], ['masca', 'Masca', 5100], ['portelas', 'Las Portelas', 13000], ['buenavista', 'Buenavista', 21600]].map(([i, n, m]) => ctx.atPoint(i, n, m, 80));
+      A.push({ id: 'teno', name: 'The road that should not be there', description: 'Ride from Santiago over Cherfe and through Masca to Buenavista', icon: 'landmark', criteria: visit('teno') });
       if (c) A.push({ id: 'climb', name: 'Out of the ravine', description: 'Climb out of Masca to the ridge', icon: 'kom', criteria: c });
-      return [...A, ...andeanStage(ctx, 'Masca', 'Ride the Clásica de Teno to the line in Buenavista'), ...standardAchievements(ctx, { name: 'Masca', ride: 22, total: [100, 500], firstKom: 'First summit prize', allKoms: 'King of Teno' })];
+      return [...A, ...andeanStage(ctx, 'Masca', 'Ride the Clásica de Teno to the line by the sea below Buenavista'), ...standardAchievements(ctx, { name: 'Masca', ride: 22, total: [100, 500], firstKom: 'First summit prize', allKoms: 'King of Teno' })];
     },
   },
   timanfaya: {

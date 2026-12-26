@@ -1,7 +1,7 @@
 """The helpers all of Masca's parts share: putting a thing by the road or on the map, a street of houses wall to wall, pavements that follow the road."""
 import math, random
 from shapely import STRtree
-from shapely.geometry import LineString, Polygon
+from shapely.geometry import LineString, Point, Polygon
 from . import way as W
 MC, TF = 'models/masca/street.json', 'models/timanfaya/street.json'
 ROAD = LineString([W.plan(m) for m in range(0, int(W.END) + 1, 3)])
@@ -64,3 +64,21 @@ def walk(S, a, b, sides, asset='mc_acera', lat=3.62, skip=()):
             if not any(p < c < q for p, q in skip): put(S, asset + 'h' * half, c, sd, lat, foot=False, y=round((W.ele(m) + W.ele(m + long)) / 2 - .02, 3), lean=round((W.ele(m + long) - W.ele(m)) / n * s, 4))
             m += long
 def bend(m, s=8): return math.radians((W.head(min(m + s, W.END)) - W.head(max(m - s, 0)) + 180) % 360 - 180) / (2 * s)
+
+
+def square(S, m, along, deep, lat=13.4, up=.02):
+    """a flagged square right of the road at m, `along` by `deep` pieces of 10 m, in one plane with the street; at(d, l) → a height on it"""
+    h = W.head(m); a = math.radians(h); fx, fz = math.sin(a), -math.cos(a); x0, z0 = W.plan(m); g = (W.ele(m + 12) - W.ele(m - 12)) / 24
+    for i in range(along):
+        for j in range(deep): d, l = 10 * (i - (along - 1) / 2), lat + 10 * j; pin(S, 'mc_plaza', x0 + fx * d - fz * l, z0 + fz * d + fx * l, W.ele(m) + g * d + up, h - 90, lean=round(g, 4), foot=False)
+    return lambda d: round(W.ele(m) + g * d + up, 2)
+
+
+def bananas(S, a, b, side, seed, lats=(10.5, 13.6, 16.7, 19.8, 22.9, 26, 29.1, 32.2)):
+    """rows of banana plants behind a wall, each on its own ground"""
+    R = random.Random(seed); sd = 1 if side == 'right' else -1
+    for i, l in enumerate(lats):
+        m = a + (i % 2) * 1.7
+        while m < b:
+            if R.random() < .93 and ROAD.distance(Point(W.plan(m, sd * l))) > l - 1: put(S, f'mc_platano{int(R.random() < .4)}', m, side, l + R.uniform(-.3, .3), rot=R.randrange(360), scale=round(R.uniform(.85, 1.15), 2))
+            m += 3.4 / max(.6, 1 - sd * l * bend(m, 14))

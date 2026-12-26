@@ -14,7 +14,7 @@ def terraces(S, a, b, side, lats, kinds, seed, share=.9, skip=()):
             if len(run) >= 4: [put(S, kinds[(int(run[0]) // 40 + r) % len(kinds)], q, side, l, **({} if sd > 0 else {'rot': 180} if TURN else {})) for q in run]
             run.clear()
         while m < b:
-            ok = R.random() < share and not any(p < m < q for p, q in skip) and abs(B.bend(m, 14)) < .017 and B.ROAD.distance(Point(W.plan(m, sd * (l + 2.6)))) > l - 1.5
+            ok = R.random() < share and not any(p < m < q for p, q in skip) and abs(B.bend(m, 14)) < .017 and B.ROAD.distance(Point(W.plan(m, sd * (l + 2.6)))) > l - 1.5 and B.ROAD.distance(Point(W.plan(m, sd * (l + 18)))) > l + 9      # (nobody on another leg sees its back)
             if ok: run.append(round(m, 1))
             else: lay()
             m += 8.05 / max(.5, 1 - sd * l * B.bend(m))

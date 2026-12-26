@@ -3981,10 +3981,10 @@
    "lon": -16.840467,
    "topM": 4,
    "maxDeg": 34,
-   "backM": 5,
-   "riseM": 7,
-   "wideDeg": -6,
-   "easeM": 36
+   "backM": 16,
+   "riseM": 8.5,
+   "wideDeg": -19,
+   "easeM": 34
   },
   {
    "name": "Masca over the sea",
@@ -4003,16 +4003,29 @@
   {
    "name": "The village on its edge",
    "fromM": 4800,
-   "toM": 4990,
+   "toM": 4960,
    "lat": 28.302984,
    "lon": -16.840549,
    "topM": 5,
    "maxDeg": 52,
-   "backM": 4,
-   "liftM": 1.6,
+   "backM": 5,
+   "liftM": 2.2,
    "wideDeg": -14,
    "downDeg": 1,
-   "easeM": 46
+   "easeM": 40
+  },
+  {
+   "name": "The square and the ridge",
+   "fromM": 4984,
+   "toM": 5108,
+   "lat": 28.303523,
+   "lon": -16.840527,
+   "topM": 5,
+   "maxDeg": 74,
+   "backM": 7,
+   "riseM": 7,
+   "wideDeg": -2,
+   "easeM": 34
   },
   {
    "name": "Masca, looking back",

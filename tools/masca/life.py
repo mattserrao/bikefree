@@ -10,5 +10,5 @@ def apply(S, api):
     for b in S['boards']: b['front'] = True
     P = lambda m, sd, l, n, a, p, f: {'atM': m, 'side': sd, 'lat': l, 'count': n, 'alongM': a, 'pose': p, 'face': f}
     S['roadsidePeople'] += [P(13056, 'right', 13, 9, 18, 'talk', 'around'), P(16116, 'right', 16, 12, 30, 'talk', 'around'), P(21440, 'right', 16, 14, 34, 'talk', 'around'), P(12500, 'left', 6, 4, 9, 'cheer', 'road'), P(12580, 'right', 6, 4, 9, 'cheer', 'road'), P(5926, 'right', 6.2, 4, 8, 'cheer', 'road'), P(23240, 'right', 9, 4, 12, 'talk', 'around'), P(23348, 'right', 9.5, 6, 8, 'talk', 'around'), P(22336, 'left', 8.2, 4, 7, 'talk', 'away'), P(21220, 'left', 6, 4, 9, 'cheer', 'road'), P(21900, 'right', 6, 4, 9, 'cheer', 'road')]
-    S['company'] = 5
+    S['raceDay']['tentSide'] = 'left'; S['company'] = 5
     S['finishView'] = {'coastM': 26, 'brakeMps2': 2.8, 'lane': .3, 'side': 'right', 'swingS': 6, 'holdS': 13, 'arcM': 6, 'arcUpM': 3, 'liftM': 7, 'pushM': -4, 'pitchDeg': 3, 'summaryDelayS': 19, 'bearingDeg': 266}

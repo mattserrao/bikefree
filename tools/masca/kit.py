@@ -201,7 +201,7 @@ def ferns(m, x, y, z, k, far, seed, n=9):
     """a fern: arching fronds cut into leaflets, dark below, a little lighter at the tips"""
     R = np.random.default_rng(seed); n = n if not far else 6
     for i in range(n):
-        a = 6.2832 * i / n + R.uniform(-.2, .2); L = k * R.uniform(.7, 1.15); f = np.array([math.cos(a), 0, math.sin(a)]); s = np.array([-math.sin(a), 0, math.cos(a)]); lift = R.uniform(.75, 1.1); at = lambda t: np.array([x, y, z]) + f * L * t + np.array([0, L * (lift * t - .95 * t * t), 0]); c0 = rgb(tint('#35521f', R.uniform(.8, 1.15))); c1 = rgb(tint('#5b7a30', R.uniform(.85, 1.15))); q = 9 if not far else 4
+        a = 6.2832 * i / n + R.uniform(-.2, .2); L = k * R.uniform(.7, 1.15); f = np.array([math.cos(a), 0, math.sin(a)]); s = np.array([-math.sin(a), 0, math.cos(a)]); lift = R.uniform(.75, 1.1); at = lambda t: np.array([x, y, z]) + f * L * t + np.array([0, L * (lift * t - .95 * t * t), 0]); c0 = rgb(tint('#3f6324', R.uniform(.8, 1.15))); c1 = rgb(tint('#6c9038', R.uniform(.85, 1.15))); q = 9 if not far else 4
         for j in range(q):
             t = .12 + .86 * j / q; w = .30 * L * math.sin(math.pi * min(1, .16 + .84 * t)) ** .8; p, e = at(t), at(min(1, t + .62 / q)); c = c0 + (c1 - c0) * t
             for d in (-1, 1): tip = (p + e) / 2 + s * d * w + f * .10 * L + np.array([0, -.10 * w, 0]); nn = np.array([.2 * d * s[0], .95, .2 * d * s[2]]); m.add([p, e, tip], [nn] * 3, c, [0, 1, 2, 0, 2, 1])
@@ -211,6 +211,18 @@ def tronco(far): m = M(89); moss(m, (-4.2, .25, .3), (4.0, 1.0, -.3), .55, far, 
 def tocon(far): m = M(90); m.lathe(0, -.3, 0, [(1.15, 0), (.78, .5), (.66, 1.3), (.70, 1.55), (.3, 1.3)], 11 if not far else 7, '#57532f'); moss(m, (-.5, 1.1, 0), (.6, 1.3, .1), .3, far, 8); [ferns(m, x, y, z, k, far, 20 + i) for i, (x, y, z, k) in enumerate(((0, 1.35, 0, .9), (1.2, 0, .4, 1.2), (-1.1, 0, -.5, 1.2), (.1, 0, -1.4, 1.0)))]; return m
 @thing('mc_helecho', 500, 0)
 def helecho(far): m = M(91); [ferns(m, x, -.05, z, k, far, 30 + i, 10) for i, (x, z, k) in enumerate(((0, 0, 1.5), (1.5, .6, 1.15), (-1.4, .5, 1.2), (.3, -1.4, 1.1)))]; return m
+
+
+def platano(k, far):      # a banana plant: a stout stem of old sheaths, broad arching leaves folded along their rib, a bunch under them
+    m = M(100 + k); R = np.random.default_rng(140 + k); H = (2.5, 3.0)[k]; m.rod((0, -.4, 0), (.12, H, 0), .17, .10, 8 if not far else 5, '#7f8450'); n = 9 if not far else 6
+    for i in range(n):
+        a = i * 2.39996 + R.uniform(-.2, .2); age = i / n; L = R.uniform(1.9, 2.5) * (1 if i < n - 2 else .75); f = np.array([math.cos(a), 0, math.sin(a)]); s = np.array([-math.sin(a), 0, math.cos(a)]); up = 1.25 - 1.0 * (1 - age); g = 6 if not far else 3; at = lambda t: np.array([.12, H - .1, 0]) + f * L * t * .92 + np.array([0, L * (up * t - (.95 + .3 * (1 - age)) * t * t), 0]); c0 = rgb(tint(('#4f7a30', '#5d8a36', '#6f9440')[i % 3], R.uniform(.85, 1.15)))
+        for j in range(g):
+            t0, t1 = .10 + .90 * j / g, .10 + .90 * (j + 1) / g; w = lambda t: .34 * math.sin(math.pi * min(1, .10 + .90 * t)) ** .55 + .01; p, q = at(t0), at(t1)
+            for d in (-1, 1): b, c = p + s * d * w(t0) - [0, .13 * w(t0) * 2, 0], q + s * d * w(t1) - [0, .13 * w(t1) * 2, 0]; nn = np.array([.35 * d * s[0], .9, .35 * d * s[2]]); m.add([p, q, c, b], [nn] * 4, c0 * (.94 if d < 0 else 1.06), [0, 1, 2, 0, 2, 3, 0, 2, 1, 0, 3, 2])
+    if k: m.rod((.15, H - .1, 0), (.55, H - .55, .1), .04, .03, 4, '#7f8450'); m.lathe(.58, H - 1.35, .1, [(.05, 0), (.20, .2), (.24, .5), (.12, .85)], 7 if not far else 5, '#8fa33c')
+    return m
+for _k in (0, 1): thing(f'mc_platano{_k}', 700, 0)(lambda far, k=_k: platano(k, far))
 
 
 @thing('mc_colmenas', 700, 0)
