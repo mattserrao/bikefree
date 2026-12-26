@@ -1,0 +1,9 @@
+// [tourmalet treatment, 26 Dec 2026] the Col du Tourmalet: what its scene promises (tools/tourmalet/)
+import test from 'node:test'; import assert from 'node:assert/strict'; import { readFileSync } from 'node:fs';
+import { ANIMALS } from '../js/world/toolbox/life/figures/animals.js'; import { ENGINE_ROUTES } from '../js/engine/routes.js';
+const read = (p) => JSON.parse(readFileSync(new URL(`../${p}`, import.meta.url), 'utf8')), S = read('routes/scenes/tourmalet.json'), kit = read('models/tourmalet/street.json'), top = read('models/tourmalet/summit.json'), I = S.roadKit.items;
+test('everything the road kit and the placed list ask for is in their files', () => { for (const q of I) assert.ok(kit.assets[q.asset], q.asset); for (const q of S.place) assert.ok(top.assets[q.asset], q.asset); });
+test('the Pic du Midi stands with its observatory, and the camera turns to it', () => { assert.ok(S.place.some((q) => q.asset === 'tm_pic_wornrock') && S.place.some((q) => q.asset === 'tm_observatoire')); assert.ok(S.glances.filter((g) => /Pic/.test(g.name)).length >= 5); });
+test('no tree above Super-Barèges, no Provence, no camper vans', () => { for (const r of S.treeRows) assert.ok(r.toM < 11100, JSON.stringify(r)); assert.ok(ENGINE_ROUTES.tourmalet.treeTopM < 1560); assert.ok(!/fr_borie|fr_mas|camper/i.test(JSON.stringify(S))); });
+test('the walls and the land behind them go together; the flock has no wall in its way', () => { for (const [a, b] of S.groundMesh.terraces) assert.ok(S.terraceWalls.some((w) => w.fromM <= a + 1 && w.toM >= b - 1)); for (const h of S.herdCrossing) assert.ok(!S.terraceWalls.some((w) => h.atM > w.fromM - 30 && h.atM < w.toM + 30)); });
+test('the great white dog', () => { assert.ok(ANIMALS.mountainDog && S.herdSpots.some((h) => [].concat(h.kind).includes('mountainDog'))); });

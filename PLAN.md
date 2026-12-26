@@ -4905,6 +4905,13 @@ Second route of the list. One session, no subagents. Scripts: `tools/london/` (g
 - **New, off unless a scene asks:** `iceBreaks`, `groundMesh.abreast` (no land through the walls of steep stacked legs), `iceTongues[].fineM`, `crackK`, `bandK`, `raceDay.kom[].arch: false`. Black-nosed sheep, marmots, broken granite and a cattle grid in `tools/furka/street_kit.py`.
 - Review 22/30 before its fixes, own score 27/30 after them. **Left:** the falling ice stands out little from the wall behind it, the brook at km 4.9 looks a bit flat, 1.2 km without anything large in the ride check (it does not count the walls).
 
+## v1.144.0 — Col du Tourmalet: the Pittsburgh treatment (branch `treat-tourmalet-test`, PR #391, 26 Dec)
+
+- Accepted by the owner on 26 Dec 2026. Out of a green gorge into a bare, bright valley: grey streets under steep slates in Luz and Barèges, the Bastan beside the road with a mill, an old hump-backed bridge, a chapel, a sawmill and a forge, avalanche walls, then no tree above Super-Barèges; the whole last climb ahead under coloured smoke, a flock across the road, coped walls and crowds, and the Pic du Midi with its observatory over the pass.
+- His choices: clear July light all the way, the Pic 1.2 km nearer with its observatory about three times life size, the finish view on the Pic and a camera turn down the valley at km 17.5, only the stone inn and the crowd at the pass.
+- Built in `tools/tourmalet/`, models in `models/tourmalet/`. New, off unless asked: `herdCrossing[].climbs`, the animal `mountainDog`.
+- **Review agent 22/30, own score 26/30 after the fixes.** The same 28 pictures: 156 → 105 draws, 1.62 → 1.35 M triangles on High, without shadows (taken before the last additions). Left: plain forest at km 9–10, the smoke looks a little like low bushes from afar. Not checked: real frame rate, motion by eye, a real phone.
+
 ## v1.143.0 — Valle Sagrado: the Pittsburgh treatment (branch `treat-vallesagrado-test`, PR #385, 26 Dec)
 
 - Accepted by the owner on 26 Dec 2026. A clear market morning from Urubamba to Ollantaytambo: market stalls, maize and red and gold quinoa, salt pans above km 5.7, the Urubamba beside the road with a rope bridge, terraces in the narrows, a fitted-stone gate, and a last street and finish straight at the great terraces, with dancers on them and one white peak above.
