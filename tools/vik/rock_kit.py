@@ -57,7 +57,7 @@ def sheet(h, F, name, pts, x0=None, x1=None, STEP=2.6, rows=54, PIECE=150., back
     at = ndimage.gaussian_filter(at, (1.1, .6)); near = S(60, 26, np.hypot(X - fx, Y - fy - 14))[:, None] * foss; U = np.repeat(u[:, None], rows, 1)
     # beds of lava, each with its own face, cracked upright into columns, broken at the edges
     beds = (lev + 3.5 * noise(U, U * 0, 160, 5) + 1.2 * noise(U, lev, 34, 6)); q = beds / bed; i0 = np.floor(q); fr = q - i0; own = noise(U, i0 * 97., 46, 7) * 4.2 + noise(U, i0 * 31., 17, 8) * 2.6; col = np.abs(((U + 6 * noise(U, i0 * 53, 40, 9)) / 5.2) % 1 - .5) * 2; crack = S(.30, .0, np.abs(noise(U, lev * .22, 21, 11))) * 2.2; out = 3.4 + own + 1.5 * col * S(.05, .3, fr) * S(1, .8, fr) - 2.6 * S(.18, 0, fr) - crack + 1.2 * noise(U, lev, 9, 10)
-    fall = near * S(.80, .93, k)[None, :]; out = np.clip(out, .3, 9.5) * bold; at = at - out; lip = (fy + 10.5) - Y[:, None]; at = at + (np.where(np.abs(iy[:, None]) > .3, lip / np.maximum(iy[:, None], .3), at) - at) * fall * .96; back = near * S(.90, .70, k)[None, :] * S(0, .06, k)[None, :]; at = at + 5 * back
+    fall = near * S(.80, .93, k)[None, :]; out = np.clip(out, 1.5, 10.5) * bold; at = at - out; lip = (fy + 10.5) - Y[:, None]; at = at + (np.where(np.abs(iy[:, None]) > .3, lip / np.maximum(iy[:, None], .3), at) - at) * fall * .96; back = near * S(.90, .70, k)[None, :] * S(0, .06, k)[None, :]; at = at + 5 * back
     PX, PY = X[:, None] + ix[:, None] * at, Y[:, None] + iy[:, None] * at
     # nowhere near the road: there the road's own hewn rock takes over
     R = land.road_line(); r, _, sd, _ = R.near(PX, PY); m0, m1 = plan.BEHIND; rm = R.near(PX, PY)[1]; push = np.maximum(0, 11.5 + 30 * S(m0 - 50, m0 + 10, rm) * S(m1 + 50, m1 - 10, rm) - np.where(sd < 0, r, -r)) * foss; PX, PY = PX + ix[:, None] * push, PY + iy[:, None] * push
@@ -97,7 +97,7 @@ def vault(F):
     x0, y0 = (pos[:, 1] - LON0) * KX, (pos[:, 0] - LAT0) * KY; X, Y, Z = x0[:, None] + np.cos(hd)[:, None] * lat, y0[:, None] - np.sin(hd)[:, None] * lat, H[:, None] + up2
     n1, n2 = noise(U, up2 * 2, 24, 57), noise(U, up2 * 3, 8, 58); C = DARK + (MID * 1.15 - DARK) * np.clip(.5 + .8 * n2, 0, 1)[..., None]; C = C + (WARM - C) * (np.clip(n1 * 1.6, 0, 1) * .6)[..., None]; C = C * (.55 + .45 * S(0, .25, fr))[..., None]
     dark = e * S(4, 9, V) * S(11, 9, V); C = C * (1 - .45 * dark)[..., None]; streak = S(.12, .34, noise(U, up2 * .12, 11, 59)); C = C + (WET - C) * (streak * .6)[..., None]; moss = np.clip(S(18, 22.5, V) + .8 * S(.10, .30, noise(U, up2 * .2, 19, 60)) * S(9, 2, V) + S(.02, .30, n1) * (.35 + .5 * S(10, 12, V)) , 0, 1) * (1 - .75 * dark); moss = np.maximum(moss, (1 - e) * S(.05, .3, n1 + .25 * S(9, 15, V)) * .8); C = C + ((MOSS * .9 + (MOSS2 * .8 - MOSS * .9) * np.clip(.5 + n2, 0, 1)[..., None]) - C) * (moss * (.55 + .45 * S(-.1, .15, n2)))[..., None]
-    k = len(s) // 2; ox, oy, oz = x0[k], y0[k], H[k]; r = F.rock('vault_wornrock', ox, oy, oz); C = C * [.74, .77, .84]; Q = np.stack([X - ox, Z - oz, -(Y - oy)], -1)
+    top_ = S(20.5, 22.5, V) * S(-.35, -.05, n1); C = C + ((MOSS2 * 1.05 * (.8 + .4 * np.clip(.5 + n2, 0, 1))[..., None]) - C) * top_[..., None]; k = len(s) // 2; ox, oy, oz = x0[k], y0[k], H[k]; r = F.rock('vault_wornrock', ox, oy, oz); C = C * [.74, .77, .84]; Q = np.stack([X - ox, Z - oz, -(Y - oy)], -1)
     F.level(r, Q.reshape(-1, 3), C.reshape(-1, 3), grid=(len(s), n)); r['levels'] += [{'thin': [2, 2]}, {'thin': [5, 4]}]
 
 

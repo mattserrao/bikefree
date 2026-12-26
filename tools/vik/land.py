@@ -84,10 +84,10 @@ def _shape(X, Y, h):
     G = Line(soft(plan.CAPE, 15)); r2, d2, _, V = G.near(X, Y); e = np.maximum(d2 * 0, (r2 + 9 * noise(X, Y, 70, 81) + 4 * noise(X, Y, 26, 82)) / V[..., 2]); cape = V[..., 3] * S(1.28, .72, e) * (1 + .05 * noise(X, Y, 90, 83)) - 2.5 * S(.9, 1.3, e); h = np.where((e < 1.3) & (r > 20), np.maximum(h, cape), h)
     # rivers: a level floor of gravel, its banks falling to it; under the road only at the bridge
     for n, q in rivers(R).items():
-        L = Line(q); d, _, _, V = L.near(X, Y); half, z = V[..., 2], V[..., 3]; bed = z + .22 * noise(X, Y, 60, 91) + np.maximum(d - half * .8, 0) * .02; at = plan.RIVERS[n]['at']; free = np.abs(m - at) < 46 if at else r > 1e9; ease = 46 if at else 20
+        L = Line(q); d, _, _, V = L.near(X, Y); half, z = V[..., 2], V[..., 3]; bed = z + .22 * noise(X, Y, 60, 91) + np.maximum(d - half * .8, 0) * .02; at = plan.RIVERS[n]['at']; free = np.abs(m - at) < 58 if at else r > 1e9; ease = 46 if at else 20
         k = S(half + ease, half + 4, d) * np.where(free, 1, S(15, 42, r) if n != 'Kverná' else S(6.5, 11, r)); h = np.where(sea < -8, h + (np.minimum(bed, h) - h) * k + np.maximum(bed - h, 0) * k * .8, h)
     q = np.hypot(X - plan.FOSS['at'][0], (Y - (plan.FOSS['at'][1] - 20)) * 1.1); h = np.where(q < 60, np.minimum(h, 22.4 + 2.2 * S(26, 40, q) + np.maximum(q - 41, 0) * 3.6), h)      # (the pool)
-    keep = S(17, 11.5, r); at = plan.RIVERS['Jökulsá']['at']; keep = keep * ~(np.abs(m - at) < 38); keep = np.where(west | (m > b), keep, S(13, 9, r)); keep = keep * (1 - t2 * (r > 6.5)); h = h + (road - .5 - h) * keep; return h
+    keep = S(17, 11.5, r); at = plan.RIVERS['Jökulsá']['at']; keep = keep * ~(np.abs(m - at) < 49); keep = np.where(west | (m > b), keep, S(13, 9, r)); keep = keep * (1 - t2 * (r > 6.5)); h = h + (road - .5 - h) * keep; return h
 
 
 def survey(X, Y):

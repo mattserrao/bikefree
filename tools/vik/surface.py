@@ -30,7 +30,7 @@ def paint(F):
     x, y, h, sl, r, m, side, sea, ice, riv = (F[k] for k in ('x', 'y', 'h', 'sl', 'r', 'm', 'side', 'sea', 'ice', 'riv')); mix = lambda A, B, k: A + (B - A) * np.clip(k, 0, 1)[..., None]; one = np.ones(h.shape + (3,)); a, b, c = fbm(x, y, 420, 61), fbm(x, y, 130, 62), fbm(x, y, 48, 63); km = m / 1000; low = S(170, 90, h) * S(.42, .26, sl); pa, pb = plan.parts()
     blk = mix(one * rgb('#1d1e20'), rgb('#302f31'), S(-.05, .3, c + .5 * b)); C = mix(blk, rgb('#45423e'), S(.02, .30, a) * .6)
     # how bare the plain is, by the ride's metres: green under the cliffs, black between the glacier and Pétursey
-    bare = np.interp(km, [0, 3.4, 4.0, 4.5, 5.0, 6.3, 6.8, 7.3, 9.4, 10.0, 12.4, 13.0], [-.9, -.8, -.30, .10, .50, .55, .15, -.6, -.7, -.42, -.42, -.9]); bare = bare + S(500, 1300, r) * .5 * (side > 0) * S(13, 12, km); A = S(-.07, .13, bare + a * .8 + b * .5) * low
+    bare = np.interp(km, [0, 3.4, 4.0, 4.4, 4.9, 6.5, 6.9, 7.3, 9.4, 10.0, 12.4, 13.0], [-.9, -.8, -.25, .30, .80, .80, .15, -.6, -.7, -.42, -.42, -.9]); bare = bare + S(500, 1300, r) * .5 * (side > 0) * S(13, 12, km); A = S(-.07, .13, bare + a * .8 + b * .5) * low
     # moss glows on the old sand
     moss = S(4.6, 5.0, km) * S(7.2, 6.6, km) * S(.04, .20, b + .5 * c) * low; C = mix(C, mix(one * rgb('#6f7a2c'), rgb('#4e5a26'), S(-.1, .2, c)), moss * .85)
     # grit before the ice; river beds: dark silt and grey stones; the beach

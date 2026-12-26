@@ -95,7 +95,26 @@ def hlid(far):
     m = M(12); [m.box(x, 0, 0, .22, 1.5, .22, '#ece8de') for x in (-1.9, 1.9)]; [m.box(0, y, 0, 3.6, .12, .06, '#a5322a') for y in (.25, .55, .85, 1.15)]; m.box(-.9, .25, 0, .12, 1.0, .07, '#a5322a'); m.box(.9, .25, 0, .12, 1.0, .07, '#a5322a'); return m
 
 
-KIT = {'vk_kirkja': kirkja, 'vk_flugvel': flugvel, 'vk_snura': snura, 'vk_reki': reki, 'vk_grindverk': grindverk, 'vk_hlid': hlid}
+def rett(far):      # a sheepfold: a round yard of dry stone with pens like the spokes of a wheel, grass on its walls; 36 m across
+    m = M(21); r = np.random.default_rng(21); STONE = ('#4f4b44', '#5d584e', '#3f3c37', '#6a6557', '#55573f'); step = (.86, 2.4, 5.0)[far]
+    def wall(p, q, h=1.25, w=.62):
+        L = math.hypot(q[0] - p[0], q[1] - p[1]); n = max(1, round(L / step)); yaw = -math.atan2(q[1] - p[1], q[0] - p[0])
+        for i in range(n):
+            t = (i + .5) / n; x, z = p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t; hh = h * r.uniform(.92, 1.08); rows = 3 if far == 0 else 1
+            for j in range(rows): m.box(x + r.uniform(-.03, .03), -.4 + (hh + .4) * j / rows, z + r.uniform(-.03, .03), L / n * r.uniform(.9, 1.12), (hh + .4) / rows * .98, w * (1.12 - .14 * j) * r.uniform(.94, 1.06), mix(STONE[int(r.integers(0, 5))], '#2c2a27', r.uniform(0, .35)), yaw=yaw)
+            m.box(x, hh - .02, z, L / n * 1.05, .16, w * .98, mix('#66752f', '#8a8a46', r.random()), yaw=yaw)
+    P = lambda R, a: (R * math.cos(a), R * math.sin(a)); N = 36
+    for R, gaps in ((18., (27,)), (7.2, tuple(range(2, 36, 4)))):
+        for i in range(N):
+            if i in gaps: continue
+            wall(P(R, math.tau * i / N), P(R, math.tau * (i + 1) / N))
+    for i in range(9):
+        a = math.tau * (i * 4) / N
+        if i != 7: wall(P(7.2, a), P(18, a))
+    return m
+
+
+KIT = {'vk_rett': rett, 'vk_kirkja': kirkja, 'vk_flugvel': flugvel, 'vk_snura': snura, 'vk_reki': reki, 'vk_grindverk': grindverk, 'vk_hlid': hlid}
 if __name__ == '__main__':
     A = {}
     for k, f in KIT.items():

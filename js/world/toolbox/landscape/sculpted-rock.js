@@ -1,6 +1,6 @@
 // Great rock sculpted beforehand (cliffs in terraces, sea stacks, an arch), kept small: corners and colours in one packed file, a cliff's faces not stored at all but told by its grid. Three levels each, the near one only close by. [vik treatment, 25 Dec 2026]
 //
-//   scene "sculptedRock": { "file": "models/<route>/rock.bin.gz", "nearM": the finest level up to so many metres from its middle, 420; "farM": the middle one up to here, 1300; "reachM": and none past this, 9000; "phone": its paint's share of brightness on the phone renderer, 1 }
+//   scene "sculptedRock": { "file": "models/<route>/rock.bin.gz", "nearM": the finest level up to so many metres from its middle, 420; "farM": the middle one up to here, 1300; "reachM": and none past this, 9000; "phone": { "_crag": its paint's share of brightness on the phone renderer, 1 } by the end of a rock's name }
 //   The file (tools/vik/rock_kit.py writes one): gzip of [uint32 length of the JSON][JSON, padded to 4][bytes]. JSON: { "scale": metres a step, "rocks": [{ "name": …, "at": [lat, lon], "y": height of its own zero over the sea, "levels": [{ "v": [offset, corners], "c": offset of the colours, "grid": [columns, rows] or "i": [offset, corners of triangles, 2 or 4 bytes] }, or { "thin": [every how many columns, rows] } of the first level's grid: the same corners, fewer of them] }] }
 //   Corners are int16 x (east), y (up), z (south), each less the one before it; colours three bytes, likewise. A name that ends in _crag wears the engine's own stone (js/engine/adopt.js), with turf where it lies level.
 //   const R = await sculptedRock(parent, cfg, { toLocal, low, gain: how much brighter it is painted (a renderer without a stone skin of its own) })      R.tick(dt, camera) · R.dispose()
@@ -24,7 +24,7 @@ export function thinGrid([w, h], [a, b]) {
 export class SculptedRock {
   constructor(parent, cfg, data, { toLocal, low = false, gain = 1 }) {
     this.cfg = { nearM: 420, farM: 1300, reachM: 9000, ...cfg }; this.low = low; this.group = new THREE.Group(); this.group.name = 'Sculpted rock'; parent.add(this.group); this.mats = new Map();
-    const stone = (name) => { const k = name.match(/_[a-z]+$/)?.[0] || ''; if (!this.mats.has(k)) { const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .8, metalness: 0 }); m.color.setScalar(gain * (gain > 1 ? this.cfg.phone ?? 1 : 1)); this.mats.set(k, m); } return this.mats.get(k); };      // (one material for each kind of stone: the engine dresses a material once)
+    const stone = (name) => { const k = name.match(/_[a-z]+$/)?.[0] || ''; if (!this.mats.has(k)) { const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .8, metalness: 0 }); m.color.setScalar(gain * (gain > 1 ? this.cfg.phone?.[k] ?? 1 : 1)); this.mats.set(k, m); } return this.mats.get(k); };      // (one material for each kind of stone: the engine dresses a material once)
     const n = new DataView(data.buffer, data.byteOffset).getUint32(0, true), J = JSON.parse(new TextDecoder().decode(data.subarray(4, 4 + n))), body = data.subarray(4 + n);
     this.rocks = J.rocks.map((r) => {
       const o = toLocal(...r.at); let whole = null; const levels = r.levels.map((q, k) => {

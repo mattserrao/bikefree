@@ -3,7 +3,7 @@ import math, random
 from vik import land, plan, way as W
 from vik.squeeze import ll, LAT0, LON0, KX, KY
 
-BRIDGE = (5500, 5572)      # over the Jökulsá, by the ride's metres
+BRIDGE = (5506, 5602)      # over the Jökulsá, by the ride's metres
 WRECK = (6260, 33)
 spot = lambda x, y: (lambda r, m, s, _: (float(m[0]), 'left' if s[0] < 0 else 'right', float(r[0])))(*W.near(*(float(v) for v in ll(x, y))))
 ground = None
@@ -27,11 +27,11 @@ def town():
 
 def apply(S, api):
     put, at, along, END, R, IS, DYR = (api[k] for k in ('put', 'at', 'along', 'END', 'R', 'IS', 'DYR')); P = S['place']; rg = random.Random(2040)
-    S['kits'] = ['models/nextregions/island.json', 'models/island/land.json', 'models/vik/things.json']; reach = S['placeReachM'] = {'is_torfkirkja': 1500, 'is_torfbaer': 1500, 'is_bru': 900, 'is_stolpi': 900, 'vk_kirkja': 6000, 'il_viti': 4000, 'vk_flugvel': 2500, 'is_grettistak_rock': 1500, 'is_klettur': 2200, 'is_kletturb': 2200, 'is_bekkur': 260, 'is_fani': 1200, 'is_steinmann': 420, 'vk_snura': 300, 'vk_reki': 260, 'vk_grindverk': 420, 'vk_hlid': 420}
+    S['kits'] = ['models/nextregions/island.json', 'models/island/land.json', 'models/vik/things.json']; reach = S['placeReachM'] = {'is_torfkirkja': 1500, 'is_torfbaer': 1500, 'is_bru': 900, 'is_stolpi': 900, 'vk_kirkja': 6000, 'il_viti': 4000, 'vk_flugvel': 2500, 'is_grettistak_rock': 1500, 'is_klettur': 2200, 'is_kletturb': 2200, 'is_bekkur': 260, 'is_fani': 1200, 'is_steinmann': 420, 'vk_snura': 300, 'vk_reki': 260, 'vk_grindverk': 420, 'vk_rett': 1200, 'vk_hlid': 420}
     abs_ = lambda a, x, y, h, yaw, **o: {'asset': a, 'lat': round(float(ll(x, y)[0]), 6), 'lon': round(float(ll(x, y)[1]), 6), 'rot': round(-yaw % 360, 1), 'pinned': True, 'overRoad': True, 'yAbs': round(h, 2), 'clearM': 6, 'keep': True, **o}      # (yaw: the compass way its front looks)
     rock = lambda *Q: [put('is_grettistak_rock', m, s, l, scale=k, rot=r, clearM=0, keep=True) for m, s, l, k, r in Q]
     # the bridge over the Jökulsá
-    a, b = BRIDGE; n = round((b - a) / 4); P += [{**put('is_bru', round(a + (b - a) * (k + .5) / n, 2), 'right', 0, facing='along', overRoad=True, clearM=0), 'rot': 90, 'lean': True, 'roadYM': 0} for k in range(n)] + [{**put('is_stolpi', a + (b - a) * k / 3, 'right', 0, facing='along', overRoad=True, clearM=0), 'rot': 90, 'roadYM': 0} for k in (1, 2)]
+    a, b = BRIDGE; n = round((b - a) / 4); P += [{**put('is_bru', round(a + (b - a) * (k + .5) / n, 2), 'right', 0, facing='along', overRoad=True, clearM=0), 'rot': 90, 'lean': True, 'roadYM': 0} for k in range(n)] + [{**put('is_stolpi', a + (b - a) * k / 3, 'right', 0, facing='along', overRoad=True, clearM=0), 'rot': 90, 'roadYM': 0} for k in (.75, 1.5, 2.25)]
     S['bridges'] = [{'fromM': a, 'toM': b, 'name': 'Jökulsá', 'style': 'placed', 'halfM': 5}]
     # Skógar: cars by the pool, the turf farm and its church across from the cliffs, washing in the wind, horses behind a fence
     cars = [(596, 'right'), (606, 'right'), (616, 'right'), (628, 'right'), (4212, 'right'), (4222, 'right'), (4236, 'right'), (6330, 'right'), (6341, 'right'), (10920, 'right'), (10932, 'right'), (10950, 'right')]
@@ -41,7 +41,7 @@ def apply(S, api):
     P += rock((760, 'left', 30, 1.0, 20), (930, 'left', 24, .8, 130), (1700, 'left', 26, 1.2, 60), (1762, 'left', 20, .7, 200), (1845, 'left', 32, 1.4, 300), (2262, 'left', 20, .8, 20), (3330, 'left', 28, 1.1, 90), (4690, 'right', 22, 1.2, 40), (4850, 'left', 25, 1.5, 200), (5060, 'right', 30, 1.0, 310), (6760, 'left', 26, 1.1, 40), (12380, 'left', 23, 1.1, 200), (12470, 'right', 26, .9, 70))
     P += [put('is_bekkur', m, s, l, rot=r, clearM=1, keep=True) for m, s, l, r in ((640, 'left', 13, 8), (652, 'left', 14, -10), (4250, 'left', 13, 6), (10970, 'right', 13.5, 10), (10982, 'right', 14, -8))] + [put('is_fani', m, s, 11.5, rot=90, clearM=1, keep=True) for m, s in ((582, 'right'), (10905, 'right'), (END - 330, 'left'))]
     P += at('is_steinmann', (4560, 'left', 9), (4900, 'right', 9), (5260, 'left', 10), (5760, 'right', 9), (6420, 'left', 9), (6640, 'right', 10), (15240, 'right', 10), clear=2) + at('il_varda', (13570, 'left', 10), clear=2)
-    P += [put(q, m, s, l, scale=k, rot=r, clearM=6, keep=True) for q, m, s, l, k, r in (('is_klettur', 5140, 'left', 62, 1.6, 0), ('is_kletturb', 5205, 'left', 40, 1.0, 60), ('is_kletturb', 6540, 'right', 48, 1.3, 120), ('is_klettur', 12620, 'right', 60, 1.2, 200))]
+    P += [put(q, m, s, l, scale=k, rot=r, clearM=6, keep=True) for q, m, s, l, k, r in (('is_klettur', 5140, 'left', 62, 1.6, 0), ('is_kletturb', 5205, 'left', 40, 1.0, 60))]
     P.append(put('vk_flugvel', WRECK[0], 'right', WRECK[1], rot=28, scale=1.25, clearM=0, keep=True))
     P += at('il_skilti', (560, 'right', 7), (4180, 'left', 7), (6360, 'right', 7), (10880, 'right', 7), clear=2)
     # farms
@@ -60,7 +60,7 @@ def apply(S, api):
             while m < b:
                 if rg.random() < .9 and min(m - a, b - m) > l * rg.uniform(.2, 1.4): P.append(put('is_lupina', round(m, 1), s, round(max(9.9, l + rg.uniform(-2, 2) * l / 14), 1), scale=round(rg.uniform(.9, 1.35), 2), rot=rg.randint(-14, 14), clearM=0, lean=True, unlessBuilt=2))
                 m += every
-    P += at('il_rett', (8840, 'left', 36), clear=12) + [put('vk_grindverk', 9190 + 9 * k, 'right', 11.5, clearM=0, keep=True) for k in range(30) if k != 9] + [put('vk_hlid', 9271, 'right', 11.5, clearM=0, keep=True)]
+    P += [put('vk_rett', 8840, 'left', 37, clearM=0, keep=True)] + [put('vk_grindverk', 9190 + 9 * k, 'right', 11.5, clearM=0, keep=True) for k in range(30) if k != 9] + [put('vk_hlid', 9271, 'right', 11.5, clearM=0, keep=True)]
     # Dyrhólaey's lighthouse, the church on its hill, wood the sea brought
     hs = land_height(); q = (-5262, 2800); P.append(abs_('il_viti', *q, hs(*q) - .3, 0, scale=1.15)); cx, cy = plan.CHURCH[:2]; P.append(abs_('vk_kirkja', cx, cy, hs(cx, cy) - .2, 232, scale=1.12))
     P += [put('vk_reki', m, s, l, rot=r, clearM=0, keep=True) for m, s, l, r in ((11620, 'right', 44, 20), (11760, 'right', 52, 70), (12050, 'right', 40, 140), (END - 46, 'left', 26, 30), (END - 20, 'right', 24, 110))]
