@@ -50,6 +50,7 @@ def paint(F):
     # the ash before the fire: black with ochre and red veils, crusts of sulphur near the vents; new lava along the rivers
     k = S(14900, 15400, m) * S(1500, 900, r) * S(-40, -160, sea); C = mix(C, mix(mix(one * rgb('#221d1c'), rgb('#38292a'), S(-.1, .25, b)), rgb('#6b3524'), S(.10, .34, drift + .3 * c) * .75), k * (1 - np.max([S(1.1, .85, np.hypot(x - q_[1], y - q_[2]) / q_[4]) for q_ in plan.cones()], axis=0)))
     for P, w in ((land.river(R), 1), (land.arm(R), .8)): d, _, _, V = Line(P).near(x, y); t = S(150 * w, 26, d - V[..., 2] + 60 * b + 30 * c) * S(3, 9, r); C = mix(C, rgb('#131112'), t); L = np.maximum(L, t * S(9, 16, r)) * S(V[..., 2] + 2, V[..., 2] + 9, d)
+    q = plan.SALT; a_ = np.radians(q['head']); dx, dy = x - q['c'][0], y - q['c'][1]; L = np.where((np.abs(dx * np.sin(a_) + dy * np.cos(a_)) < q['half'][0] + 10) & (np.abs(dx * np.cos(a_) - dy * np.sin(a_)) < q['half'][1] + 10), 0, L)      # (no blocks in the salt)
     C *= (1 + .16 * c + .10 * noise(x, y, 19, 66))[..., None]; hh, ww = h.shape; P = np.zeros((hh * 2, ww, 3), np.uint8); P[:hh] = np.clip(C, 0, 255); P[hh:, :, 0] = 255 * S(-4, 4, -np.maximum(np.maximum(X0 + 60 - x, x - X1 + 60), np.maximum(Y0 + 60 - y, y - Y1 + 60))); P[hh:, :, 1] = np.clip(L * S(.55, .35, sl), 0, 1) * 255
     os.makedirs(os.path.dirname(PICTURE), exist_ok=True); Image.fromarray(P).save(PICTURE, quality=82, method=6); print(PICTURE.split('/')[-1], (ww, hh * 2), os.path.getsize(PICTURE) // 1024, 'KB', BOX); return L
 
