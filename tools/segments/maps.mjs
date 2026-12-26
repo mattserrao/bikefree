@@ -22,6 +22,7 @@ const DACH = { kom: 'GIPFEL', summit: 'GIPFEL', sprint: 'SPRINT', finish: 'ZIEL'
 const LEMAN = { kom: 'SOMMET', summit: 'SOMMET', sprint: 'SPRINT', finish: 'ARRIVÉE' };
 const JA = { kom: '山岳賞', summit: '頂上', sprint: 'スプリント', finish: 'フィニッシュ' };
 const ES = { kom: 'GPM', summit: 'CUMBRE', sprint: 'EMBALAJE', finish: 'META' };
+const MISR = { kom: 'ملك الجبل', summit: 'القمة', sprint: 'سباق السرعة', finish: 'النهاية' };   // [cairo, 25 Dec 2026] king of the mountain, the summit, sprint, the finish
 const NLB = { kom: 'KOM', summit: 'TOP', sprint: 'SPRINT', finish: 'AANKOMST' };   // [new routes] Flanders
 const ROB = { kom: 'KOM', summit: 'VÂRF', sprint: 'SPRINT', finish: 'SOSIRE' };   // [new routes] Romania
 const IT = { kom: 'GPM', summit: 'CIMA', sprint: 'VOLATA', finish: 'ARRIVO' };   // [italy] (GPM: gran premio della montagna)   // [km18, 12 Dec] (GPM: gran premio de montaña)
@@ -1330,6 +1331,23 @@ export const MAPS = {
       A.push({ id: 'laguna', name: 'Island hopper', description: 'Cross the lagoon to the glassmakers, the garden island and Burano’s leaning tower', icon: 'landmark', criteria: visit('laguna') });
       A.push({ id: 'ponti', name: 'Seven bridges', description: 'Ride over seven of the small bridges of Venice and Burano', icon: 'landmark', criteria: visit('ponti') });
       return [...A, ...japanStage(ctx, 'St Mark’s Square', 'Ride the Gran Premio della Laguna to the line before the basilica'), ...standardAchievements(ctx, { name: 'Venice', ride: 15, total: [100, 500], firstKom: 'First climber’s prize', allSprints: 'Lagoon sprinter' })];
+    },
+  },
+  // [cairo, 25 Dec 2026] the lanes, the river, the desert, the canyon, the temple (the kit hangs on -stage, -canyon, -secrets: js/kit/catalog.js)
+  cairo: {
+    kind: 'scene', name: 'Cairo and the Pyramids', banner: MISR,
+    climbs: [{ name: 'The Red Canyon', sub: 'From the desert floor to the pass', fromM: 16363, toM: 18675, slackM: 120 }],
+    sprints: [{ name: 'The Nile Bridge', sub: 'Over the river, into the sun', a: 4015, b: 4905, lengthM: 700, maxAvg: 2 }, { name: 'Beside the caravan', sub: 'Out of the shadow of the Step Pyramid', a: 14100, b: 15700, lengthM: 800, maxAvg: 2 }, { name: 'Avenue of Sphinxes', sub: 'From the temple gate to the Great Sphinx', a: 20760, b: 21900, lengthM: 800, maxAvg: 2 }],
+    achievements(ctx) {
+      const A = [], { sets } = ctx, c = seg(ctx, 'The Red Canyon'), at = (L) => L.map(([i, n, m]) => ctx.atPoint(i, n, m, 80));
+      sets.sights = at([['gate', 'The great stone gate', 2084], ['nile', 'The Nile Bridge', 4460], ['step', 'The Step Pyramid', 13600], ['temple', 'The temple', 20560], ['sphinx', 'The Great Sphinx', 21840], ['pyramids', 'The pyramids', 22400]]);
+      sets.villages = at([['first', 'The first mud-brick village', 7080], ['second', 'The second mud-brick village', 8060]]);
+      sets.secrets = at([['king', 'The fallen king', 10628], ['wave', 'The mummy that waves', 20523], ['rider', 'The rider on the wall', 20543], ['bike', 'The mummy in training', 20629]]);
+      A.push({ id: 'sights', name: 'Five thousand years', description: 'Ride through the stone gate, over the Nile, past the Step Pyramid, through the temple and past the Great Sphinx to the pyramids', icon: 'landmark', criteria: visit('sights') });
+      A.push({ id: 'villages', name: 'The green line', description: 'Ride through both mud-brick villages before the desert begins', icon: 'landmark', criteria: visit('villages') });
+      A.push({ id: 'secrets', name: 'Who goes there?', description: 'Ride past the fallen king, the rider on the temple wall and both mummies', icon: 'landmark', criteria: visit('secrets') });
+      if (c) A.push({ id: 'canyon', name: 'Last red light', description: 'Climb the Red Canyon', icon: 'kom', criteria: c });
+      return [...A, ...japanStage(ctx, 'the pyramids', 'Ride the Grand Prix of the Pyramids to the line below the three pyramids'), ...standardAchievements(ctx, { name: 'Cairo', ride: 22, total: [100, 500], firstKom: 'First climber’s prize', allSprints: 'Faster than the caravan' })];
     },
   },
   // [patagonia, 18 Dec] the Patagonia row (the kit hangs on -stage, -lakes, -steppe, -climb, -channel, -last: js/kit/catalog.js)

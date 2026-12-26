@@ -1763,6 +1763,7 @@
 "why": "finish"
 }
 ],
+"cairo": [{"atM": 60, "why": "start"}, {"atM": 1960, "why": "a sight"}, {"atM": 4300, "why": "a sight"}, {"atM": 7050, "why": "between"}, {"atM": 10900, "why": "a sight"}, {"atM": 13250, "why": "a sight"}, {"atM": 15000, "why": "a sight"}, {"atM": 17500, "why": "between"}, {"atM": 20560, "why": "a sight"}, {"atM": 22440, "why": "finish"}],
 "jebeljais": [
 {
 "atM": 60,

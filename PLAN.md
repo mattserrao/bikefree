@@ -4149,6 +4149,14 @@ One damp road surface with about 200 junctions, PPG Place as mirrored glass, the
 - [x] Shared engine: distance to the road line for trees and poles, heights kept for things at sea, homes by their front door, rock, wet roads, own weather on five routes, Uyuni's gold and mirror
 - [ ] Still open: famous sights, repeated faults, the weakest routes (Project doc route-audit-fixes-2026-12-23)
 
+## v1.120.0 — Cairo and the Pyramids: a new route (branch `treat-cairo-test`, PR #367, 25 Dec)
+
+- **The ride:** `cairo`, 22.44 km one way, about 250 m up, invented road, no map data. One evening: old Cairo's lanes, the Nile and its long bridge, fields and mud-brick villages, high dunes with horsemen, the Step Pyramid, a caravan and balloons, the red canyon (timed climb), a ruined temple, the avenue of rams, the Sphinx, the three pyramids under a light show.
+- **Built from one plan** (`tools/cairo/plan.py`), scene script `tools/nile_scenes.py`, five street kits in `models/cairo/`. Set up whole: Egypt on the globe, menu picture, four segments, race, achievements, prizes, `test/cairo-parts.test.mjs`.
+- **New parts, off unless asked:** `casedPyramids`, riders among the animals (`animals-riders.js`), `stampede` keys `stays`, `fileM`, `gait`, `leadM`, `ground.fields.past`, `ground.noPush`.
+- **Phones** get the same evening through the scene's own `rideLight` (live light, nothing baked).
+- **Review agent 22/30, own score 27/30 after the fixes.** Average 95 draws, 0.96 M triangles on High. New download 2.13 MB zipped, a little over the 2 MB limit. Not checked: real frame rate, a real phone, motion.
+
 ## v1.119.0 — Machu Picchu: the Pittsburgh treatment (branch `treat-machupicchu-test`, PR #365, 25 Dec)
 
 - Accepted by the owner on 25 Dec 2026. First light in a steaming railway town, a train beside the rider through the gorge, the green steel bridge, fourteen numbered hairpins through cloud forest with one great waterfall met again and again, then through an Inca gate and along planted terraces until the cloud tears open on the whole citadel with Huayna Picchu behind.
