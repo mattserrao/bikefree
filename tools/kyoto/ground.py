@@ -61,7 +61,7 @@ def field():
     for b in plan.BR: br |= (metre >= b['m'] - b['half'] + (26 if b['half'] > 60 else 8)) & (metre <= b['m'] + b['half'] - 8)
     ids[(d < np.where((metre > plan.TOGE - 120) & (metre < plan.TOGE), 15, np.where((metre > plan.SHIRA[0] - 40) & (metre < plan.PATH[1] + 60), 6.6, 11.4))) & ~br] = 0      # (the road's own strip is land, off the bridges)
     H = np.where((d < 6.5) & (wet < .3), np.maximum(H, R_ - 1.2), H)
-    H = np.round(H * 64) / 64      # (heights in steps of 1/64 m, the same number on every computer)
+    H = np.round(H * 64) / 64 + .0013      # (heights in steps of 1/64 m, the same number on every computer; a little beside them, so that no sum falls on the half of a centimetre)
     return H, ids, X, Y, x0, y1, nx, ny
 
 
