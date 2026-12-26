@@ -1,0 +1,45 @@
+"""The pines in their chapters: tall old ones over rust-brown needles with a forester's hut in a glade; the first look-out over the sea of cloud; the burnt forest, black trunks in new green under the fire watch's tower; the great look-out of km 8.6; the high edge with its red cinder, hives and flowers."""
+import random
+from . import way as W
+from .build import put
+
+
+def lookout(S, m, side, cars=0, scope=True):
+    """a balcony of stone over the drop, its floor level with the road"""
+    y = W.ele(m); put(S, 'td_vista', m, side, 13.4, rot=180, y=round(y - .16, 2), foot=False)
+    if scope: put(S, 'td_catalejo', m + 2.2, side, 17.0, y=round(y - .10, 2), rot=180)
+    put(S, 'td_letrero', m - 10, side, 8.0)
+
+
+def apply(S, api):
+    R = random.Random(812); I = lambda n, m, sd, l, **o: put(S, n, m, sd, l, **o)
+    # a hut in a glade
+    I('td_refugio', 3296, 'left', 15.5, y=round(W.ele(3296) - .15, 2)); I('td_lena', 3282, 'left', 12, rot=90); I('td_lena', 3277, 'left', 14.5, rot=90); I('td_mesa', 3310, 'left', 11); I('burro', 3316, 'left', 13, rot=40); [I('td_muro', m, 'left', 21) for m in range(3270, 3322, 6)]
+    for m, sd, l in ((1960, 'left', 9), (2470, 'left', 9.5), (3920, 'right', 10), (4300, 'left', 10)): I('td_lena', m, sd, l, rot=90)
+    lookout(S, 4990, 'left'); lookout(S, 8612, 'left'); lookout(S, 8628, 'left', scope=True); lookout(S, 10800, 'left')
+    # after the fire
+    for i, m in enumerate(range(5420, 8260, 74)): sd = ('left', 'right')[i % 2]; I(('td_tronco', 'td_tocon', 'td_tocon')[i % 3], m + R.uniform(-12, 12), sd, R.uniform(8.5, 14) + (3 if i % 3 == 0 else 0), rot=R.randrange(360), scale=round(R.uniform(.9, 1.35), 2))
+    I('td_torre', 6886, 'right', 14, y=round(W.ele(6886) - .2, 2)); I('td_letrero', 6868, 'right', 8); I('td_mesa', 6902, 'right', 11)
+    # the high edge: hives, then the red spires, thicker towards the crater
+    I('td_colmenas', 12404, 'right', 13, y=round(W.ele(12404) - .28, 2)); I('td_letrero', 12390, 'right', 8.5); I('td_mesa', 12418, 'right', 10.5)
+    def flowers(a, b, n, seed, sides=('left', 'right'), lo=7.2, hi=30):
+        r = random.Random(seed)
+        for _ in range(n):      # (in families, a tall one with its young round it)
+            m, sd, l = r.uniform(a, b), r.choice(sides), lo + (hi - lo) * r.random() ** 1.6
+            for k in range(r.choice((2, 3, 4, 5))): put(S, 'td_taji' if r.random() < .74 else 'td_mata', m + r.uniform(-3.2, 3.2), sd, max(lo, l + r.uniform(-2.6, 2.6)), scale=round(r.uniform(.72, 1.28), 2), rot=r.randrange(360))
+    flowers(11700, 12380, 14, 1); flowers(12440, 14290, 60, 2); flowers(14660, 15140, 14, 3, lo=8); flowers(20400, 21330, 26, 4, lo=8, hi=36); flowers(21560, 22400, 14, 5, lo=9, hi=34); flowers(24300, 24900, 12, 6, lo=9)
+    def garden(m, sd, n, seed, along=17, deep=13, lo=7.4):
+        """a whole slope of them close to the road, the tall ones behind"""
+        r = random.Random(seed)
+        for i in range(n): l = lo + deep * r.random() ** .8; put(S, 'td_taji' if r.random() < .85 else 'td_mata', m + r.uniform(-along, along), sd, l, scale=round(.7 + .5 * (l - lo) / deep + r.uniform(0, .3), 2), rot=r.randrange(360))
+    for i, (m, sd, n) in enumerate(((12560, 'right', 26), (12760, 'left', 30), (13180, 'left', 34), (13330, 'right', 24), (13480, 'left', 28), (13800, 'left', 26), (13960, 'right', 26), (14150, 'left', 26), (20500, 'left', 24), (21060, 'right', 26), (22240, 'left', 22))): garden(m, sd, n, 40 + i)
+    def broom(a, b, n, seed, yellow=.3, lo=8.0, hi=46, keep=()):
+        r = random.Random(seed)
+        for _ in range(n):
+            m, sd, l = r.uniform(a, b), r.choice(('left', 'right')), lo + (hi - lo) * r.random() ** 1.5
+            if any(p < m < q and s in (sd, 'both') for p, q, s in keep): continue
+            for k in range(r.choice((1, 2, 3))): put(S, 'td_codeso' if r.random() < yellow else 'td_retama', m + r.uniform(-4, 4), sd, max(lo, l + r.uniform(-3, 3)), scale=round(r.uniform(.6, 1.35), 2), rot=r.randrange(360))
+    broom(9300, 12380, 70, 21, .7); broom(12380, 14270, 90, 22, .4); broom(14650, 15160, 26, 23); broom(18350, 20500, 60, 24, .15, lo=9, hi=70); broom(20500, 22480, 110, 25, .25, keep=((21400, 21510, 'left'),)); broom(22760, 23450, 46, 26); broom(23680, 24880, 80, 27, .3)
+    # where the road was cut into the hill: bare rock, dark in the woods, red on the edge
+    c = lambda a, b, sd, hi, col, col2, seed: {'fromM': a, 'toM': b, 'side': sd, 'footM': 6.6, 'maxM': hi, 'minM': 1.2, 'backM': 5, 'bedM': 1.5, 'jointM': 2.6, 'deepM': 1.0, 'color': col, 'color2': col2, 'wet': 0, 'seed': seed, 'plain': True, 'phone': .09}
+    S['rockCuts'] = [c(1700, 1900, 'right', 6, '#2c2523', '#3f3430', 3), c(4360, 4500, 'right', 7, '#2c2523', '#3f3430', 5), c(5740, 5860, 'right', 6, '#211d1c', '#322b29', 8), c(8780, 8900, 'right', 7, '#3d2621', '#57362c', 11), c(11720, 11900, 'right', 8, '#3d2621', '#57362c', 14), c(12860, 13080, 'right', 8, '#46302a', '#664a3a', 17), c(13540, 13680, 'right', 7, '#46302a', '#664a3a', 19)]

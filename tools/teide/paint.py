@@ -39,8 +39,8 @@ def main():
     # the forest: needles, ash, cinder
     C = mix(one * rgb('#6b4a34'), rgb('#84583a'), S(-.05, .25, b)); C = mix(C, rgb('#4d3a2e'), S(.05, .3, a)); C = mix(C, rgb('#8d7354'), (1 - S(500, 1000, m)) * .8)
     k = band(5350, 8300); C = mix(C, mix(mix(one * rgb('#26211f'), rgb('#3a3230'), S(-.1, .25, b)), rgb('#5b5450'), S(.12, .34, d_ + .4 * b) * .5), k)
-    k = band(8300, 12250); C = mix(C, mix(mix(one * rgb('#7b3b28'), rgb('#94503a'), S(-.05, .25, b)), rgb('#43302b'), S(.06, .30, a + .3 * d_)), k)
-    k = band(12250, 14450); C = mix(C, mix(mix(one * rgb('#8b6848'), rgb('#a27f58'), S(-.05, .25, b)), rgb('#6a3a2a'), S(.10, .30, a)), k); crater = S(14350, 14520, m)
+    k = band(8300, 11800); C = mix(C, mix(mix(one * rgb('#74463a'), rgb('#8a5a48'), S(-.05, .25, b)), rgb('#463733'), S(.06, .30, a + .3 * d_)), k)
+    k = band(11800, 14450); C = mix(C, mix(mix(one * rgb('#8b6848'), rgb('#a27f58'), S(-.05, .25, b)), rgb('#6e4a3c'), S(.10, .30, a)), k); crater = S(14350, 14520, m)
     # the crater: tan ground, its walls in beds of ochre, rust, grey and violet
     floor = mix(mix(one * rgb('#7d654d'), rgb('#94785a'), S(-.05, .25, b)), rgb('#5d4a3e'), S(.05, .30, a)); C = mix(C, floor, crater); beds = .5 + .5 * np.sin(h / 17 + 2.6 * noise(x, z, 260, 38)); two = .5 + .5 * np.sin(h / 47 + 3.1 * noise(x, z, 420, 39)); wall = S(.34, .62, slope) * crater
     C = mix(C, mix(mix(one * rgb('#8a5a40'), rgb('#b08a5e'), beds * .85), rgb('#645058'), S(.6, .95, two) * .8), wall * .9)
@@ -52,7 +52,7 @@ def main():
     k = S(22050, 22700, m) * S(1500, 700, r); C = mix(C, mix(one * rgb('#b8986a'), rgb('#9d7c55'), S(-.05, .28, b)), k * .9)
     # the volcano: rust and tan flanks, streaked where the ash runs down, a pale cap
     dx, dz = x - TOP[0], z - TOP[1]; R = np.hypot(dx, dz); an = np.arctan2(dx, -dz); st = noise(an * 640 / np.pi, R / 26., 26, 41) * .6 + noise(an * 640 / np.pi, R / 15., 9, 42) * .4; own = 1 - S(2500, 3300, R + 260 * a)
-    V = mix(one * rgb('#80634e'), rgb('#a08567'), S(-.2, .3, st)); V = mix(V, rgb('#664a3e'), S(.10, .40, a + .5 * st) * .8); V = mix(V, rgb('#b79a74'), S(1500, 700, R + 330 * st)); V = mix(V, rgb('#efe6d2'), S(560, 330, R + 190 * st)); C = mix(C, V, own * S(24, 90, r))
+    V = mix(one * rgb('#80634e'), rgb('#a08567'), S(-.2, .3, st)); V = mix(V, rgb('#664a3e'), S(.10, .40, a + .5 * st) * .8); V = mix(V, rgb('#b2966f'), S(1600, 800, R + 330 * st)); V = mix(V, rgb('#dccaa8'), S(720, 430, R + 210 * st)); C = mix(C, V, own * S(24, 90, r))
     v = np.hypot(x - VIEJO[0], z - VIEJO[1]); C = mix(C, mix(one * rgb('#6e4a3a'), rgb('#8a5c42'), S(-.1, .3, b)), (1 - S(700, 1300, v + 200 * a)) * S(1500, 2300, R))
     # its rivers of lava
     from scipy.spatial import cKDTree
@@ -62,7 +62,7 @@ def main():
     # what beats the paths: the edge of the road stays its own; streaks and grain
     grey = C @ np.array([.30, .59, .11]); C = grey[..., None] + (C - grey[..., None]) * .74
     C *= (1 + .13 * d_ + .09 * noise(x, z, 23, 66))[..., None]
-    A = np.clip(.86 * (1 - crater) + crater, 0, 1) * S(30, 120, np.minimum(np.minimum(np.abs(la - BOX[0]), np.abs(la - BOX[1])) * way.K, np.minimum(np.abs(lo - BOX[2]), np.abs(lo - BOX[3])) * way.KX)); A *= S(520, 760, m) * .55 + .45
+    A = 1. * S(30, 120, np.minimum(np.minimum(np.abs(la - BOX[0]), np.abs(la - BOX[1])) * way.K, np.minimum(np.abs(lo - BOX[2]), np.abs(lo - BOX[3])) * way.KX)); A *= S(520, 760, m) * .55 + .45
     P = np.zeros((H * 2, W, 3), np.uint8); P[:H] = np.clip(C, 0, 255); P[H:, :, 0] = np.clip(A, 0, 1) * 255; P[H:, :, 1] = np.clip(L * S(.5, .3, slope), 0, 1) * 255; os.makedirs(os.path.dirname(OUT), exist_ok=True); Image.fromarray(P).save(OUT, quality=84, method=6); print(OUT, os.path.getsize(OUT) // 1024, 'KB', BOX)
 
 

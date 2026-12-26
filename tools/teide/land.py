@@ -6,7 +6,7 @@ from teide import way
 S = lambda a, b, v: (lambda t: t * t * (3 - 2 * t))(np.clip((np.asarray(v, float) - a) / (b - a), 0, 1))
 END = way.END
 # the volcano: its top, height, where its foot begins to run out; steepness (rise over run) at the top and at that foot
-TOP = way.xz(28.2655, -16.6445); HIGH, FOOT, STEEP, EASY = 3780., 2350., .82, .41
+TOP = way.xz(28.2655, -16.6445); HIGH, FOOT, STEEP, EASY = 3800., 2350., 1.0, .24
 OLD = way.xz(28.2724, -16.6425)
 VENT = 62.      # half the width of the bowl at its top
 VIEJO = (*way.xz(28.2600, -16.6705), 2790., .50)      # the old side cone to the left of it: x, z, top, steepness
@@ -15,7 +15,7 @@ CLEFT = (14336, 14596); WALL = 14.5
 def wall_high(m): return 17.5 * S(CLEFT[0] - 34, CLEFT[0] + 40, m) * (1 - S(CLEFT[1] - 26, CLEFT[1] + 14, m)) + 1.6 * np.sin(np.asarray(m, float) / 17.)
 CINCHADO = (21452, -43.)      # metre of the ride, metres right of the road (minus: left)
 # level ground beside the road: from, to, how far out on the left and on the right
-BENCH = [(0, 560, 24, 24), (4950, 5030, 25, 7), (8560, 8660, 23, 7), (10770, 10830, 18, 7), (14960, 15010, 8, 20), (21520, 21640, 12, 30), (24900, END + 60, 40, 46)]
+BENCH = [(0, 470, 26, 44), (1150, 1214, 7, 27), (3268, 3322, 24, 8), (4950, 5030, 25, 8), (6860, 6910, 7, 22), (8560, 8660, 23, 7), (10770, 10830, 18, 7), (14960, 15010, 8, 20), (12380, 12430, 8, 18), (21520, 21640, 12, 30), (24900, END + 60, 40, 46)]
 
 
 def noise(x, z, L, seed):      # smooth value noise, −1…1, L metres a cell
@@ -32,7 +32,7 @@ def flank(r):
 def volcano(h, x, z, near):
     dx, dz = x - TOP[0], z - TOP[1]; r = np.hypot(dx, dz); a = np.arctan2(dz, dx); q = np.sqrt(r * r + 45. ** 2) - 45.
     # ribs that run straight down: none at the top and at the foot
-    rib = noise(a * 640 / np.pi, r / 9., 40, 11) * .65 + noise(a * 640 / np.pi, r / 7., 17, 12) * .35; amp = 34 * S(250, 1000, r) * (1 - S(1900, 2900, r)); cone = HIGH - flank(q) + rib * amp + 5 * noise(x, z, 130, 13) * S(100, 500, r)
+    rib = noise(a * 640 / np.pi, r / 9., 40, 11) * .65 + noise(a * 640 / np.pi, r / 7., 17, 12) * .35; amp = 24 * S(250, 1000, r) * (1 - S(1900, 2900, r)); cone = HIGH - flank(q) + rib * amp + 5 * noise(x, z, 130, 13) * S(100, 500, r)
     cone = np.where(r < VENT, np.minimum(cone, HIGH - 46 - 20 * (1 - (r / VENT) ** 2)), cone)      # (a small bowl, open to nobody below)
     # the last 230 metres stand a little steeper: the pale cap
     cone = cone + 26 * S(420, 120, r) * S(30, 90, r)
