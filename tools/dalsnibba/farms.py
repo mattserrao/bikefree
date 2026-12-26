@@ -36,8 +36,11 @@ def apply(S, api):
     for m, sd, lat, n in ((1330, 'right', 20, 8), (2150, 'left', 22, 9), (2880, 'right', 20, 8), (4560, 'left', 20, 9), (5290, 'right', 20, 8), (6060, 'left', 18, 7)):
         q = level(m, sd, lat, 6)
         if q: S['herdSpots'].append({'atM': round(q[0]), 'side': sd, 'lat': round(q[1]), 'kind': 'sheep', 'count': n, 'spreadM': 6, 'walk': .1, 'scale': 1.1})
-    for m, sd, lat, a, k, r in ((1560, 'left', 20, 'no_stabbur', 1, 0), (2960, 'right', 20, 'no_stabbur', 1, 0), (4760, 'left', 20, 'no_stabbur', 1, 0), (5440, 'right', 19, 'db_seter', 1.15, 8), (6820, 'left', 19, 'db_seter', 1.1, -10), (8420, 'right', 18, 'no_stabbur', 1, 0)):
+    for m, sd, lat, a, k, r in ((1560, 'left', 20, 'no_stabbur', 1, 0), (2960, 'right', 20, 'no_stabbur', 1, 0), (4760, 'left', 20, 'no_stabbur', 1, 0), (5440, 'right', 19, 'db_seter', 1.15, 8), (6650, 'right', 19, 'db_seter', 1.1, -10), (8420, 'right', 18, 'no_stabbur', 1, 0)):
         q = level(m, sd, lat, 5)
         if q: P.append(put(a, round(q[0]), sd, round(q[1], 1), rot=r, clearM=11, scale=k, keep=True))
         else: print('   no level ground for', a, m)
+    for m, sd, n in ((5395, 'right', 9), (6590, 'right', 7), (7600, 'right', 6), (10480, 'left', 7)):      # goats: by the summer farms and on the way up
+        q = level(m, sd, 11, 3)
+        if q: S['herdSpots'].append({'atM': round(q[0]), 'side': sd, 'lat': round(q[1]), 'kind': ['goatWhite', 'goatBrown', 'goatWhite'], 'count': n, 'spreadM': 4, 'walk': .3, 'scale': 1.15})
     P.append(put('db_bil', 1032, 'right', 6.6, facing='along', rot=180, clearM=4, keep=True, scale=1.15)); S['roadsidePeople'] = S.get('roadsidePeople', []) + [{'atM': 1026, 'side': 'right', 'lat': [8.4, 10], 'alongM': 4, 'count': 4, 'pose': 'photo', 'face': 'road'}]
