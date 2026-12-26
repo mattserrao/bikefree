@@ -141,14 +141,15 @@ def train(S, G, items):
     """the line from Huế to Đà Nẵng runs below the road along the sea: a bank and arches on one height, and a train that keeps the rider company twice"""
     from .street_kit import RAIL_Y
     lst = []; from scipy.ndimage import gaussian_filter1d
-    for along, a, b, seek, ride, cars in (('x', -500, 2500, (-4700, 600), (4560, 6700), 7), ('z', 700, 4350, (5200, 1500), (17000, 20400), 7)):
+    for along, a, b, seek, ride, cars in (('x', -500, 2500, (-4700, 600), ((5700, 12), (5990, 22), (6100, 28), (6250, 36), (6900, 64)), 7), ('z', 700, 4350, (5200, 1500), ((17000, 78), (18150, 119), (18260, 126), (19000, 160), (19600, 192), (20100, 206)), 7)):
         u = np.arange(a, b, 24.); w = []
         for q in u:
             t = np.linspace(*seek, 500); h = G.h(np.full_like(t, q), t) if along == 'x' else G.h(t, np.full_like(t, q)); i = int(np.argmax(h > RAIL_Y - 7)); w.append(t[i])
         w = gaussian_filter1d(np.array(w), 9, mode='nearest'); X, Z = (u, w) if along == 'x' else (w, u); s = np.r_[0, np.cumsum(np.hypot(np.diff(X), np.diff(Z)))]; t = np.arange(0, s[-1] - 24, 24.); xa, za, xb, zb = np.interp(t, s, X), np.interp(t, s, Z), np.interp(t + 24, s, X), np.interp(t + 24, s, Z)
         for k in range(len(t)): items.append({'asset': 'ray', 'll': list(way.latlon((xa[k] + xb[k]) / 2, (za[k] + zb[k]) / 2)), 'yaw': round(math.degrees(math.atan2(-(zb[k] - za[k]), xb[k] - xa[k])) % 360, 1), 'y': RAIL_Y, 'foot': False})
-        L = s[-1]; n = 14; path = [[round(ride[0] + (ride[1] - ride[0]) * i / n), *way.latlon(float(np.interp(240 + (L - 300) * i / n, s, X)), float(np.interp(240 + (L - 300) * i / n, s, Z)))] for i in range(n + 1)]
-        for c in range(cars): d = c * 29.4; P = [[m, *way.latlon(float(np.interp(240 + (L - 300) * i / n - d, s, X)), float(np.interp(240 + (L - 300) * i / n - d, s, Z)))] for i, (m, *_) in enumerate(path)]; lst.append({'asset': f'hv_tau{0 if c == 0 else 1}', 'path': P, 'scale': 1.5, 'rollDeg': 0})
+        # (its place by the ride's metre: [metre, how far along its line, in 24 m lengths], so that it passes where the road can see it)
+        ms = np.linspace(ride[0][0], ride[-1][0], 18); at_ = np.interp(ms, *zip(*ride)) * 24.
+        for c in range(cars): lst.append({'asset': f'hv_tau{0 if c == 0 else 1}', 'path': [[round(float(m)), *way.latlon(float(np.interp(q - c * 29.4, s, X)), float(np.interp(q - c * 29.4, s, Z)))] for m, q in zip(ms, at_)], 'scale': 1.5, 'rollDeg': 0})
     # fishing boats out on both bays, further on their way at every bend
     B = lambda k, a, b, p, q, s=2.2: lst.append({'asset': f'hv_ghe{k}', 'path': [[a, *way.latlon(*p)], [b, *way.latlon(*q)]], 'scale': s, 'wakeM': 60, 'wakeWideM': 16, 'phase': k * .23})
     for k, (p, q) in enumerate((((-900, -5400), (900, -5600)), ((-200, -6000), (1800, -5200)), ((800, -4900), (2600, -4700)), ((-1500, -7000), (1200, -7000)), ((1600, -6200), (3600, -5200)))): B(k % 4, 3000, 12200, p, q, 2.4)
