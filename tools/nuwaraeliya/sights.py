@@ -7,7 +7,7 @@ fall = lambda s, u: at(*P.fall_xy(s, u))
 
 def falls(S):
     b = P.FALL['bearing']; S['veilWall'] = [{'at': at(*P.LIP), 'bearing': b, 'line': P.LINE, 'beds': 21, 'bankM': 24, 'jointM': 5.5, 'deepM': 1.3, 'color': '#121210', 'color2': '#2a2822', 'full': .78, 'seed': 8}]
-    o = {'into': (b + 180) % 360, 'reachM': 300, 'steep': .80, 'bare': True, 'merge': .4, 'bedM': 5.6, 'jointM': 12, 'deepM': 1.8, 'wet': .6, 'color': '#1b1a18', 'color2': '#3a382f', 'rim': '#3c4230', 'stepM': 4, 'low': 1094, 'high': 1246}
+    o = {'into': (b + 180) % 360, 'reachM': 300, 'steep': 1.25, 'bare': False, 'merge': .4, 'bedM': 5.6, 'jointM': 12, 'deepM': 1.8, 'wet': .6, 'color': '#1b1a18', 'color2': '#3a382f', 'rim': '#3c4230', 'stepM': 4, 'low': 1094, 'high': 1246}
     S['cliffFaces'] = [{**o, 'from': fall(120, -230), 'to': fall(120, -34), 'seed': 31}, {**o, 'from': fall(120, 34), 'to': fall(120, 190), 'seed': 32}]
     F = lambda s, y, wide, n, size, rise, thick, drift: {'along': s, 'y': y, 'n': n, 'wide': wide, 'size': size, 'rise': rise, 'thick': thick, 'drift': [drift, 0], 'rate': .07, 'across': 0}; E = lambda s, h, w: [s, h, w, w + 5, w + 5, 0]
     S['stepFalls'] = [{'name': 'Ramboda, its foot', 'at': at(*P.LIP), 'bearing': b, 'rock': False, 'line': [E(42, 1097.6, 37), E(47, 1097.3, 37), E(56, 1097.0, 34), E(66, 1096.8, 27), E(78, 1096.6, 15), E(88, 1096.3, 6)], 'bedM': 3, 'pool': '#3f6058', 'foam': 1, 'flood': .7, 'foamM': 34, 'seed': 5, 'tuck': True,

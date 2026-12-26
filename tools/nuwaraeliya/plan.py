@@ -28,7 +28,25 @@ BRIDGE_MID = [round(float(np.interp(sum(BRIDGE) / 2, RAIL_S, RAIL[:, k])), 2) fo
 # the factory on its spur: the middle, the compass way of its long side, half its pad
 FACTORY = {'xy': W.xy(9260, -120), 'along': 30., 'half': (45, 14), 'y': 1542.2}
 # the hotel at the end of the garden
-_a = math.radians(133); _p = W.xy(20350); HOTEL = {'xy': (_p[0] + 122 * math.sin(_a), _p[1] + 122 * math.cos(_a)), 'faces': 313.}
+_a = math.radians(133); _p = W.xy(20350); HOTEL = {'xy': (_p[0] + 122 * math.sin(_a), _p[1] + 122 * math.cos(_a)), 'faces': 323.}
 WOOD = (15450, 18560)      # (the cloud forest)
 WALLS, TIPS = (2060, 3170), (2222, 2424, 2662, 2862, 3102)      # (the stack of bends above the falls: every leg on a coped wall)
 OPEN = (8360, 8830)      # (where the valley lies open below the road)
+# houses by the road: model, metre, side, metres from the road's middle to its front; each gets a level seat in the ground
+HOMES = [('sl_shop', 24, 'left', 13), ('sl_house', 40, 'left', 13), ('sl_shop2', 72, 'right', 13), ('sl_row', 92, 'left', 13), ('sl_row2', 98, 'left', 13), ('sl_shop', 112, 'right', 13), ('sl_house2', 150, 'left', 13), ('sl_house', 190, 'right', 13), ('sl_small', 214, 'left', 13), ('sl_bungalow', 252, 'right', 17), ('sl_house', 300, 'left', 13), ('sl_small', 356, 'right', 13), ('sl_bungalow', 420, 'left', 17),
+         ('sl_shop', 3352, 'left', 13), ('sl_house', 3384, 'left', 13), ('sl_shop2', 3420, 'left', 13), ('sl_small', 3458, 'left', 14), ('sl_lines', 4460, 'left', 20), ('sl_house', 4500, 'left', 14), ('sl_lines', 5900, 'left', 20), ('sl_small', 5940, 'left', 14), ('sl_house', 6880, 'left', 14), ('sl_shop', 9730, 'left', 13), ('sl_lines', 9775, 'left', 20), ('sl_shop2', 10560, 'left', 14), ('sl_house', 10592, 'left', 14),
+         ('sl_bungalow', 12330, 'right', 30), ('sl_lines', 13640, 'left', 20), ('sl_small', 13690, 'left', 14), ('sl_lines', 13730, 'left', 20), ('sl_house', 14460, 'left', 14), ('sl_shop', 15120, 'right', 13), ('sl_house2', 15210, 'left', 14)]
+SHEDS = [(1960, 'left', 13), (5690, 'right', 13), (7020, 'left', 13), (11240, 'left', 13), (13300, 'right', 13), (14820, 'right', 13)]
+TEASHOPS = [(180, 'left'), (1215, 'left'), (2600, 'left'), (3490, 'left'), (6340, 'left'), (9860, 'left'), (12480, 'left'), (15160, 'right')]
+LORRIES = [(960, 'right', 180), (5735, 'right', 180), (8990, 'right', 180), (9560, 'left', 0), (11275, 'left', 0), (14560, 'left', 0)]
+POT = (11990, 'right', 19)      # (the teapot)
+TOWN = [('sl_bungalow', 18700, 'left', 21), ('sl_house2', 18780, 'right', 14), ('sl_tudor', 18860, 'left', 19), ('sl_bungalow', 18940, 'right', 21), ('sl_tudor', 19060, 'right', 19), ('sl_house2', 19130, 'left', 14), ('sl_bungalow', 19220, 'left', 21), ('sl_house', 19280, 'right', 14),
+        ('sl_house2', 19330, 'right', 14), ('sl_house', 19350, 'left', 14), ('sl_tudor', 19420, 'left', 19), ('sl_bungalow', 19520, 'right', 21), ('sl_house', 19580, 'right', 14), ('sl_house2', 19600, 'left', 14), ('sl_bungalow', 19640, 'left', 21), ('sl_tudor', 19680, 'right', 19),
+        ('sl_bungalow', 19735, 'right', 21), ('sl_church', 19770, 'left', 26), ('sl_shop2', 19790, 'right', 14), ('sl_shop', 19830, 'right', 14), ('sl_tudor', 19860, 'left', 19), ('sl_row', 19880, 'right', 14), ('sl_row2', 19886, 'right', 14), ('sl_row', 19894, 'right', 14),
+        ('sl_row2', 19902, 'right', 14), ('sl_row2', 19918, 'left', 14), ('sl_shop2', 19922, 'right', 14), ('sl_row', 19926, 'left', 14), ('sl_shop2', 19934, 'left', 14), ('sl_shop', 19946, 'right', 14), ('sl_shop', 19960, 'left', 14), ('sl_tudor', 19990, 'right', 19),
+        ('sl_row', 20020, 'left', 14), ('sl_row2', 20027, 'left', 14), ('sl_row', 20034, 'left', 14), ('sl_shop', 20034, 'right', 14), ('sl_shop2', 20050, 'left', 14), ('sl_shop2', 20060, 'right', 14), ('sl_row', 20082, 'right', 14), ('sl_row2', 20089, 'right', 14),
+        ('sl_row', 20090, 'left', 14), ('sl_row2', 20096, 'left', 14), ('sl_shop', 20108, 'left', 14), ('sl_shop', 20120, 'right', 14), ('sl_house2', 20140, 'left', 14), ('sl_house2', 20150, 'right', 14), ('sl_tudor', 20170, 'left', 19), ('sl_tudor', 20200, 'right', 19),
+        ('sl_hotel', 20230, 'left', 24), ('sl_tudor', 20262, 'left', 19)]
+_W = {'sl_shop': (9, 9), 'sl_house': (9, 7), 'sl_shop2': (8, 9), 'sl_row': (5.6, 9), 'sl_row2': (5.6, 9), 'sl_house2': (8, 8), 'sl_small': (6.5, 6), 'sl_bungalow': (17, 12), 'sl_lines': (25, 7.5), 'sl_tudor': (14, 10.5), 'sl_church': (11, 20), 'sl_hotel': (25, 12)}
+# level seats: metre, metres right (− left), half along, half across
+SEATS = [(m, (o + _W[a][1] / 2) * (1 if sd == 'right' else -1), _W[a][0] / 2 + 1.6, _W[a][1] / 2 + 1.6) for a, m, sd, o in HOMES + TOWN] + [(m, l * (1 if sd == 'right' else -1), 4.6, 3.6) for m, sd, l in SHEDS] + [(m, 9.5 * (1 if sd == 'right' else -1), 5, 4) for m, sd in TEASHOPS] + [(m, 8 * (1 if sd == 'right' else -1), 5, 2.4) for m, sd, _ in LORRIES] + [(POT[0], POT[2], 9, 8), (12330, 21, 17, 11), (3400, -9, 60, 3)]

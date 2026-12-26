@@ -315,6 +315,32 @@ def fountain(far):
     m = M(23); m.l = far; n = (32, 18, 10)[far]; S1 = '#c8beac'; m.lathe(0, -.6, 0, [(5.0, 0), (5.0, 1.1), (4.55, 1.1), (4.5, .75)], n, S1); m.lathe(0, .12, 0, [(4.52, 0), (.01, .01)], n, '#7fa2a6', gloss=.9); m.lathe(0, -.2, 0, [(.8, 0), (.45, .5), (.36, 1.5), (.5, 1.7), (1.7, 2.05), (1.75, 2.2), (.4, 2.1), (.26, 2.9), (.36, 3.05), (.95, 3.3), (.95, 3.4), (.1, 3.4), (.05, 3.9)], n // 2, S1); return m
 
 
+def pond(far):
+    """a garden pond with a stone rim, lilies in flower"""
+    m = M(29); m.l = far; n = (40, 22, 12)[far]; i0 = len(m.V); m.lathe(0, -.5, 0, [(6.2, 0), (6.2, .72), (5.7, .74), (5.65, .56)], n, '#b9ae9b'); m.lathe(0, .02, 0, [(5.7, 0), (.02, .01)], n, '#5d8488', gloss=.9); r = np.random.default_rng(4)
+    for i in range((26, 16, 7)[far]):
+        a, d = r.uniform(0, 6.283), 5.0 * math.sqrt(r.uniform(.05, 1)); x, z, s = math.cos(a) * d, math.sin(a) * d, r.uniform(.26, .46); m.lathe(x, .055, z, [(s, 0), (s * .5, .015), (.01, .02)], (9, 6, 5)[far], '#4f7f38')
+        if r.random() < .45: m.blob(x + .1, .16, z, .13, .12, .13, ('#f3c6d6', '#f6f2ea')[i % 2], 6)
+    for i in range(i0, len(m.V)): m.V[i] = m.V[i] * np.array((1.35, 1, .8))
+    return m
+
+
+def washing(far):
+    """twelve metres of washing on a line: long plain cloths in clear colours"""
+    m = M(31); m.l = far; C = ['#d9a23a', '#c4452f', '#f1eee4', '#2f7f86', '#b8336a', '#6f9a4a', '#e8c9a0', '#5b6fae']; [m.box(x, -.6, 0, .09, 2.7, .09, WOOD) for x in (-6, 0, 6)]; far < 2 and [m.limb((x, 2.02, 0), (x + 6, 2.02, 0), .012, .012, '#8a8478', 3) for x in (-6, 0)]; r = np.random.default_rng(5); x = -5.6
+    i = 0
+    while x < 5.2:
+        w = r.uniform(.7, 1.5); L = r.uniform(.8, 1.55); c = C[i % 8]; i += 1
+        if abs(x + w / 2) > .3 + w / 2 or 1: m.surf(lambda u, v: (x + w * u, 2.0 - L * v, .10 * math.sin(u * 5 + i) * v + .10 * v), (6, 3, 1)[far], 3 if far < 2 else 1, c, both=True)
+        x += w + r.uniform(.08, .25)
+    return m
+
+
+def walk(far):
+    """four metres of a raked gravel walk, 5 m wide, a stone edge at each side"""
+    m = M(33); m.l = far; m.box(0, -.4, 0, 4.02, .46, 5.0, '#cdbd9c'); [m.box(0, -.4, s * 2.56, 4.02, .50, .16, '#b0a592') for s in (-1, 1)]; return m
+
+
 def gate(far):
     """white gate posts with lamps, two leaves of iron standing open, for the garden's entrance; 9 m"""
     m = M(25); m.l = far
@@ -336,7 +362,7 @@ def stall(far):
 
 
 KIT = {'nu_loco': loco, 'nu_coach': lambda f: coach(f, 31), 'nu_coachb': lambda f: coach(f, 47), 'nu_viaduct_ashlar': viaduct, 'nu_portalstack_ashlar': portal, 'nu_halt': halt, 'nu_factory': factory, 'nu_shed': shed, 'nu_pickera': lambda f: picker(f, '#c4452f', '#e8b23a', 41), 'nu_pickerb': lambda f: picker(f, '#2f7f86', '#f1eee4', 42), 'nu_pickerc': lambda f: picker(f, '#d98a2a', '#b8336a', 43), 'nu_pickerd': lambda f: picker(f, '#7a4a9a', '#f0c4a0', 44),
-       'nu_lorry_truck': lorry, 'nu_teapot': teapot, 'nu_langurs': langurs, 'nu_hotel': hotel, 'nu_hedge': hedge, 'nu_coneyew': lambda f: topiary(f, 0), 'nu_ballyew': lambda f: topiary(f, 1), 'nu_birdyew': lambda f: topiary(f, 2), 'nu_rosesred': lambda f: roses(f, '#c42a48', '#e8708a'), 'nu_rosesgold': lambda f: roses(f, '#f0b23a', '#f6ead0'), 'nu_fountain': fountain, 'nu_gate': gate, 'nu_vegstall': stall}
+       'nu_lorry_truck': lorry, 'nu_teapot': teapot, 'nu_langurs': langurs, 'nu_hotel': hotel, 'nu_hedge': hedge, 'nu_coneyew': lambda f: topiary(f, 0), 'nu_ballyew': lambda f: topiary(f, 1), 'nu_birdyew': lambda f: topiary(f, 2), 'nu_rosesred': lambda f: roses(f, '#c42a48', '#e8708a'), 'nu_rosesgold': lambda f: roses(f, '#f0b23a', '#f6ead0'), 'nu_fountain': fountain, 'nu_gate': gate, 'nu_pond': pond, 'nu_washing': washing, 'nu_walk': walk, 'nu_vegstall': stall}
 
 if __name__ == '__main__':
     os.makedirs(os.path.dirname(OUT), exist_ok=True); A = {}

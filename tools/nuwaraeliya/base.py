@@ -13,8 +13,8 @@ def apply(S, api):
     Z['bands'] = [{'maxM': 1880, 'mix': {'eucalipto': .84, 'guamo': .10, 'sarro': .06}}, {'mix': {'encenillo': .40, 'roble': .40, 'sarro': .20}}]; Z['broadleaf'] = Z['orchard'] = {'eucalipto': .94, 'sarro': .06}; Z['town'] = {'gualanday': .2, 'pino': .5, 'eucalipto': .3}
     # the wood in stretches of its own: tree ferns, low mossy crowns, bearded oaks, then all of them, close
     Z['stands'] = [{'fromM': p, 'toM': q, 'reachM': 150, 'share': .92, 'mix': m} for p, q, m in ((a - 100, 16050, {'encenillo': .70, 'sarro': .30}), (16050, 16700, {'roble': .45, 'sarro': .55}), (16700, 17420, {'roble': .85, 'encenillo': .15}), (17420, b, {'roble': .4, 'encenillo': .3, 'sarro': .3}))]; V['forestDensity'] = .95
-    S['treeRows'] = [r(a + 60, b - 100, 9.5, 'both', ('encenillo0', 'sarro0', 'encenillo1'), 15, latToM=17, scale=.62, gap=.25) for r in (api['row'],)]; S['treeTileM'] = 800
-    S['mountainRoad']['culverts'] = {}; S['mountainRoad'].pop('culverts'); S['poles'] = {**S['poles'], 'spacingM': 46}; S['scrub'] = {**S['scrub'], 'perHa': 40}
+    S['treeRows'] = [r(a + 60, b - 100, 9.5, 'both', ('encenillo0', 'sarro0', 'encenillo1'), 15, latToM=17, scale=.62, gap=.25) for r in (api['row'],)]; S['treeRows'] += [api['row'](a + 200, b - 60, 8.2, 'both', ('sarro0', 'sarro1'), 27, latToM=12, scale=.55, gap=.3)]; S['treeTileM'] = 800
+    S['mountainRoad']['culverts'] = {}; S['mountainRoad'].pop('culverts'); S['poles'] = {**S['poles'], 'spacingM': 46}; S['scrub'] = {**S['scrub'], 'perHa': 40, 'kinds': {'bracken': 5, 'bush': 1}}
     for q in S['mountainRoad']['guardwalls']: q.update(segmentM=6, footFlush=True)
     for q in S['boards']: q['front'] = True
     # the stack of bends above the falls
@@ -28,5 +28,6 @@ def apply(S, api):
                 else: out.append([m, m])
         return [[p - 4, q + 4] for p, q in out if q - p > 15]
     S['terraceWalls'] = [{'fromM': A, 'toM': B, 'side': sd, **look, 'gaps': hill(sd)} for sd in ('left', 'right')]; S['hairpinWalls'] = {**S['hairpinWalls'], 'skip': [[A, B]]}; S['groundMesh'] = {'fineCells': 48, 'fineRoad': True, 'wallFeet': True, 'abreast': True, 'easeM': [7, 26], 'terraces': [[a + 7, b - 7] for a, b in zip(marks, marks[1:])]}
-    g = S['mountainRoad']['guardwalls'][0]; S['mountainRoad']['guardwalls'] = [{**g, 'fromM': a, 'toM': b, 'minRunM': 18} for a, b in ((g['fromM'], A - 6), (B + 6, g['toM']))]
+    g = S['mountainRoad']['guardwalls'][0]; S['mountainRoad']['guardwalls'] = [{**g, 'fromM': a, 'toM': b, 'minRunM': 18} for a, b in ((g['fromM'], A - 6), (B + 6, 8340), (8960, g['toM']))] + [{**g, 'fromM': 8340, 'toM': 8950, 'dropM': .8, 'minRunM': 60}]
+    S['roadStub'] = {**S.get('roadStub', {}), 'lengthM': 4}
     S['road']['zones'] = [{**z, 'pavedM': 6.4} for z in S['road']['zones']]; S['paving'] = []
