@@ -25,7 +25,8 @@ def apply(S, api):
     S['lavaSea'] = {'seed': 7, 'zones': [{'fromM': 4980, 'toM': 5400, 'wallM': [.5, 2.0], 'outM': 110, 'thick': .8, 'torn': .5}, {'fromM': 5400, 'toM': 6260, 'wallM': [1.4, 5.2], 'outM': 130, 'thick': 1.0, 'torn': .8}, {'fromM': 6260, 'toM': 7200, 'wallM': [.8, 3.8], 'outM': 120, 'thick': .9, 'torn': .65},
         {'fromM': 11330, 'toM': 12500, 'wallM': [0, 1.3], 'outM': 80, 'thick': .45, 'torn': .4}, {'fromM': 14480, 'toM': 14900, 'side': 'left', 'wallM': [0, 1.2], 'outM': 60, 'thick': .7, 'torn': .5}, {'fromM': 15300, 'toM': 17200, 'wallM': [0, 1.0], 'outM': 90, 'thick': .35, 'torn': .5}, {'fromM': 17200, 'toM': 18330, 'side': 'right', 'wallM': [.2, 2.4], 'outM': 90, 'thick': .55, 'torn': .7}, {'fromM': 18520, 'toM': 19780, 'side': 'right', 'wallM': [.2, 2.4], 'outM': 90, 'thick': .55, 'torn': .7}],
         'gaps': [[5880, 6010, 'right'], [6560, 6680, 'left']]}
-    S['winePits'] = {'leaf': '#22381a', 'leaf2': '#40561f', 'fields': [{'fromM': a, 'toM': b, 'side': s, 'fromLat': 8.2, 'toLat': o} for a, b, s, o in ((1700, 4860, 'left', 300), (1700, 4860, 'right', 270))], 'gaps': [[M.BODEGA - 34, M.BODEGA + 40, 'left', 48], [2290, 2330, 'right', 34], [4140, 4180, 'left', 30]], 'windDeg': 40, 'seed': 3}
+    FARMS = []
+    S['winePits'] = {'leaf': '#22381a', 'leaf2': '#40561f', 'fields': [{'fromM': a, 'toM': b, 'side': s, 'fromLat': 8.2, 'toLat': o} for a, b, s, o in ((1700, 4860, 'left', 300), (1700, 4860, 'right', 270))], 'gaps': [[M.BODEGA - 34, M.BODEGA + 40, 'left', 48], [2290, 2330, 'right', 34], [2522, 2578, 'left', 36], [2967, 3023, 'right', 36], [4537, 4593, 'right', 36], [4140, 4180, 'left', 30]], 'windDeg': 40, 'seed': 3}
     # Yaiza
     A = ['casa3', 'casa0', 'casona0', 'casa6', 'casa1', 'casa4', 'casa2', 'casa7', 'casa5']; B = ['casa7', 'casa4', 'casa1', 'casa5', 'casona1', 'casa2', 'casa0', 'casa3', 'casa6']
     street(I, 16, 214, 'left', 15.5, A, R); street(I, 10, 214, 'right', 15.5, B, R); street(I, 236, 1190, 'left', 8.3, B[3:] + B[:3], R); street(I, 236, 1190, 'right', 8.3, A[2:] + A[:2], R, skip=[(SQUARE[0] - 2, SQUARE[1] + 2)])
@@ -55,6 +56,9 @@ def apply(S, api):
     b = M.BODEGA; T('bodega', b, 'left', 19); [T(n, b + d, 'left', l, rot=r) for n, d, l, r in (('barriles', -10, 15, 10), ('barriles', -13.5, 14, 30), ('tinaja', 7.5, 15.5, 0), ('prensa', 17, 13.5, 20), ('carreta', -21, 12, 70), ('cesto', -18.5, 9.5, 0), ('mesas', 11, 10.8, 0), ('macetas', 3.4, 16.6, 0), ('macetas', -3.4, 16.6, 0), ('burro', -25, 11.5, 80))]
     T('casa3', 2310, 'right', 19); T('casa5', 4160, 'left', 17); T('drago', 2296, 'right', 15, scale=1.1); T('barriles', 2321, 'right', 14); T('tinaja', 4170, 'left', 13)
     for m, s, l in ((2050, 'left', 12.4), (2620, 'right', 11.8), (3000, 'left', 12.6), (3620, 'right', 12), (4420, 'right', 12.6)): T('vendimia', m, s, l, rot=R.randint(-40, 40)); T('cesto', m + 3, s, 7.4)
+    # two white farms among the vines, palms at their doors
+    for m, s, n1, n2, k in ((2545, 'left', 'casona1', 'casa6', 1), (2990, 'right', 'casa7', 'casona0', 2), (4560, 'right', 'casa3', 'casa2', 3)):
+        T(n1, m, s, 17); T(n2, m + 17, s, 20); T('porton', m - 12, s, 12.5); T('tapia_b', m - 16.2, s, 12.5); T('tapia', m - 7.8, s, 12.5); T('barriles', m + 6, s, 13); T('tinaja', m - 4, s, 14); T('macetas', m + 1, s, 14.5); T('cardon', m + 27, s, 13, scale=1.4); T('mesas', m + 12, s, 11.5); FARMS.append((m, s))
     T('carreta', 3790, 'left', 9.6, rot=80); T('burro', 3793.5, 'left', 9.4, rot=80)
     # the park's gate, the chapel in the black, its lizard
     for s in ('left', 'right'): T('hierro', M.LAVA - 14, s, 7.6, rot=0, foot=False, scale=1.3); T('hierro', M.UP + 420, s, 7.8, foot=False, scale=1.3)
@@ -66,7 +70,7 @@ def apply(S, api):
     T('cangrejo', 10758, 'left', 8.0, scale=1.6, foot=False); T('cangrejo', 10812, 'left', 7.7, scale=1.3, rot=80, foot=False)
     # the salt of Janubio: its pans, its two mills, a look-out on the road above
     q = plan.SALT; S['saltPans'] = [{'at': [round(float(v), 7) for v in plan.ll(*q['c'])], 'headDeg': q['head'], 'halfU': q['half'][0] - 4, 'halfV': q['half'][1] - 4, 'y': q['level'], 'cellM': [16, 11.5], 'cones': 190, 'heaps': [[-60, -118, 7], [-42, -119, 5], [-74, -120, 4.5]], 'seed': 5}]
-    T('molino', 12352, 'left', 44, rot=40, scale=.9); T('molino', 12640, 'left', 30, rot=-20, scale=.9); [T('valla', 11930 + 6 * k, 'left', 7.2) for k in range(9)]; T('banco', 11950, 'left', 8.4, rot=180)
+    T('molino', 12352, 'left', 44, rot=40, scale=.9); T('faro', 12628, 'left', 34, rot=-20); [T('valla', 11930 + 6 * k, 'left', 7.2) for k in range(9)]; T('banco', 11950, 'left', 8.4, rot=180)
     # the round house on the hot hill
     T('islote', 15725, 'right', 27)
     # El Golfo: the look-out, the red wall, the houses by the sea
@@ -88,7 +92,7 @@ def apply(S, api):
     S['roadKit'] = {'kit': KIT, 'items': I, 'lie': {'tapia': 6, 'tapia_b': 6, 'tapia_p': 6, 'valla': 6}}
     row = lambda a, b, l, s, st: {'fromM': a, 'toM': b, 'lateralM': l, 'side': s, 'kinds': ['palmizio0', 'palmizio1'], 'stepM': st}
     from newfive_scenes import row as row_
-    S['treeRows'] = [row_(300, 1180, 7.4, 'left', ('palmizio0', 'palmizio1'), 58), row_(330, 660, 7.4, 'right', ('palmizio0', 'palmizio1'), 61), row_(812, 1180, 7.4, 'right', ('palmizio0', 'palmizio1'), 57), row_(700, 766, 14.5, 'right', ('palmizio0', 'palmizio1'), 21), row_(1230, 1640, 9.5, 'both', ('palmizio0', 'palmizio1'), 74), row_(3290, 3372, 9.5, 'left', ('palmizio0', 'palmizio1'), 27), row_(13800, 14420, 7.6, 'right', ('palmizio0', 'palmizio1'), 88)]
+    S['treeRows'] = [row_(300, 1180, 7.4, 'left', ('palmizio0', 'palmizio1'), 58), row_(330, 660, 7.4, 'right', ('palmizio0', 'palmizio1'), 61), row_(812, 1180, 7.4, 'right', ('palmizio0', 'palmizio1'), 57), row_(700, 766, 14.5, 'right', ('palmizio0', 'palmizio1'), 21), row_(1230, 1640, 9.5, 'both', ('palmizio0', 'palmizio1'), 74), row_(3290, 3372, 9.5, 'left', ('palmizio0', 'palmizio1'), 27), *[row_(m - 20, m + 34, 9.6, s, ('palmizio0', 'palmizio1'), 18) for m, s in FARMS], row_(2292, 2330, 10, 'right', ('palmizio1', 'palmizio0'), 17), row_(13800, 14420, 7.6, 'right', ('palmizio0', 'palmizio1'), 88)]
     for q in S['boards']: q['front'] = True
     S['bridges'] = [{'fromM': 18441, 'toM': 18469, 'name': 'Puente del Fuego', 'style': 'placed', 'halfM': 5}]
     S['noGantryM'] = [M.UP, {'start': M.UP}]
