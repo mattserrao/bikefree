@@ -47,7 +47,7 @@ def heights():
 
 @functools.lru_cache(None)
 def _low():
-    X, Y, H, *_ = heights(); g = ndimage.gaussian_filter(H, 3); deep = S(1240, 1600, g); return g + (ndimage.minimum_filter(ndimage.gaussian_filter(H, 5), 7) - g) * deep - 70 * deep + 16 * S(1240, 1080, g)
+    X, Y, H, *_ = heights(); g = ndimage.gaussian_filter(H, 3); deep = S(1000, 1260, g); return g + (ndimage.minimum_filter(ndimage.gaussian_filter(H, 5), 7) - g) * deep - 70 * deep + 16 * S(1000, 900, g)
 def under(x, y):
     """the land under it (plan metres; −1e9 beyond its box): well below its skin, smooth"""
     return ndimage.map_coordinates(_low(), [(np.asarray(y, float) - PEAK[1] - BOX[2]) / CELL, (np.asarray(x, float) - PEAK[0] - BOX[0]) / CELL], order=1, cval=-1e9)
@@ -59,8 +59,9 @@ def skin():
     X, Y, H, deep, p, q = heights(); s = H.shape; low = height(X + PEAK[0], Y + PEAK[1]); Z = H - 60 * S(10, 110, low - H); hid = H <= low - 8; gy, gx = np.gradient(ndimage.gaussian_filter(Z, .7), CELL); steep = np.hypot(gx, gy); wide, close = ndimage.gaussian_filter(Z, 220 / CELL), ndimage.gaussian_filter(Z, 56 / CELL)
     hollow = np.clip((wide - Z) / 260, -.6, 1) * .5 + np.clip((close - Z) / 40, -.7, 1) * .5; one = np.ones((*s, 3)); mx = lambda A, B, t: A + (np.asarray(B) - A) * np.clip(t, 0, 1)[..., None]
     band = np.sin((Z + .12 * X + 34 * noise(s, 16, 95)) / 40) * .5 + .5; C = mx(one * rgb('#a59b8b'), rgb('#c9bda8'), band); C = mx(C, rgb('#8d8578'), np.clip(noise(s, 26, 96) * .8, 0, 1) * .45); n3 = lambda c, k: ndimage.map_coordinates(noise((256, 256), c, k), [(Z / 9.) % 256, ((p + .3 * q) / 26.) % 256], order=1, mode='grid-wrap'); C = C * (1 + .20 * n3(7, 94) + .12 * n3(3, 95))[..., None]; C = C * np.clip(1 - .42 * hollow - .20 * deep, .5, 1.16)[..., None]
-    n = .24 * noise(s, 5, 91) + .10 * noise(s, 2, 92); lie = S(1.75, 1.25, steep + n) * S(1500, 2000, Z + 170 * noise(s, 12, 93)); lie = np.maximum(lie, .95 * S(.34, .64, deep) * S(2.4, 1.6, steep) * S(1600, 2100, Z)); lie = np.maximum(lie, .8 * S(.78, .97, ((Z + .10 * X - .06 * Y + 30 * noise(s, 18, 75)) / 62.) % 1) * S(2.3, 1.5, steep) * S(1600, 2100, Z)); lie = S(.32, .58, lie)
-    white = mx(one * rgb('#f6f5f2'), rgb('#bccadd'), np.clip(.16 + hollow * 1.05, 0, .85)); C = mx(C, white, lie); C = mx(C, rgb('#6f7350'), S(1650, 1250, Z + 130 * noise(s, 8, 99)) * S(1.25, .8, steep + .3 * noise(s, 3, 88)) * .85); C = np.where(ndimage.maximum_filter(hid, 3)[..., None], rgb('#8c8b74'), C); return X, Y, Z, np.clip(C, 0, 255)
+    n = .24 * noise(s, 5, 91) + .10 * noise(s, 2, 92); lie = S(1.75, 1.25, steep + n) * S(1500, 2000, Z + 170 * noise(s, 12, 93)); lie = np.maximum(lie, .95 * S(.34, .64, deep) * S(2.4, 1.6, steep) * S(1600, 2100, Z)); lie = np.maximum(lie, .8 * S(.78, .97, ((Z + .10 * X - .06 * Y + 30 * noise(s, 18, 75)) / 62.) % 1) * S(2.3, 1.5, steep) * S(1600, 2100, Z)); lie = S(.40, .52, lie)
+    white = mx(one * rgb('#f6f5f2'), rgb('#bccadd'), np.clip(.16 + hollow * 1.05, 0, .85)); C = mx(C, white, lie); C = mx(C, rgb('#6f7350'), S(1650, 1250, Z + 130 * noise(s, 8, 99)) * S(1.25, .8, steep + .3 * noise(s, 3, 88)) * .85); wood = S(.02, .22, noise(s, 4.2, 81) * .6 + .5 * noise(s, 14, 82) + .15) * S(1720, 1480, Z + 150 * noise(s, 9, 83)) * S(1.25, .85, steep); C = mx(C, mx(one * rgb('#3c4a2b'), rgb('#55602f'), S(-.3, .5, noise(s, 2.4, 84))), wood * .92); crag = S(.30, .52, noise(s, 5, 85) * .6 + .4 * noise(s, 2.6, 86)) * S(1300, 1500, Z) * S(2250, 1900, Z) * S(.45, .75, steep); C = mx(C, rgb('#8c8474'), crag * .85)      # (woods on its knees, crags through the snow's edge)
+    C = np.where(ndimage.maximum_filter(hid, 3)[..., None], rgb('#8c8b74'), C); return X, Y, Z, np.clip(C, 0, 255)
 
 
 def turn(V, k=1.):

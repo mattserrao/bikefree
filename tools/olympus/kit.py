@@ -102,7 +102,7 @@ def pyli(far):      # the town's gate over the road: two square towers, a lintel
 
 
 # ================================================================ the gods' own
-@thing('kraspedo', 'gods', 170)
+@thing('kraspedo', 'gods', 170, 0)
 def kraspedo(far):      # 2 m of low marble kerb: the gods' road ends clean
     m = M(68); m.box(0, -.25, 0, 2.03, .40, .34, WARM); return m
 
@@ -111,6 +111,21 @@ def kraspedo(far):      # 2 m of low marble kerb: the gods' road ends clean
 def lekani(far):      # a wide marble bowl on a foot, fire-coloured flowers in it
     m = M(69); g = 10 if far else 20; m.lathe(0, 0, 0, [(.95, 0), (.95, .22), (.42, .34), (.34, .95), (.62, 1.15), (1.35, 1.62), (1.42, 1.78), (1.26, 1.80), (1.05, 1.66)], g, MARBLE); m.lathe(0, 1.60, 0, [(1.38, 0), (1.44, .03), (1.44, .12), (1.38, .15)], g, GOLD2); R = np.random.default_rng(6)
     for k in range(14 if far else 46): a, r = R.uniform(0, 6.283), 1.12 * R.uniform(0, 1) ** .5; h = 1.80 + .42 * (1 - (r / 1.2) ** 2) + R.uniform(-.05, .1); s = .17 if far else .115; m.lathe(math.cos(a) * r, h, math.sin(a) * r, [(.02, -.10), (s, .02), (s * .7, .10), (.01, .13)], 5, ('#d8452e', '#f0b03a', '#f4ead8', '#5f7a3a')[int(R.integers(0, 4))])
+    return m
+
+
+@thing('exedra', 'gods', 900, 0)
+def exedra(far):      # past the line: a wide marble floor with a gold sun let in, three steps down on every side, a rail round its far end (the rider comes in at z 0 and looks along −z)
+    m = M(65); w, d = 34., 22.
+    for k in range(4): e = .9 * (3 - k); m.box(0, -.9 - .16 * (3 - k), -d / 2, w + 2 * e, .92, d + 2 * e if k < 3 else d, (WARM, MARBLE)[k % 2])
+    y = .03; n = 24; cz = -d / 2; P = lambda a, r: (math.cos(a) * r, y, cz + math.sin(a) * r); a = [k / n * 6.2832 for k in range(n + 1)]
+    for k in range(n): u = (a[k] + a[k + 1]) / 2; m.quad(P(a[k + 1], 8.2), P(a[k], 8.2), P(a[k], 7.7), P(a[k + 1], 7.7), GOLD2); m.quad(P(a[k + 1], 2.6), P(a[k], 2.6), (0, y, cz), (0, y, cz), GOLD2); k % 2 or m.quad(P(a[k + 1], 2.9), P(u, 7.2), P(a[k], 2.9), P(u, 2.8), '#8f6a3a')
+    for x in range(-8, 9, 1 if not far else 2):
+        X = x * 2.; m.lathe(X, .02, -d + .8, [(.16, 0), (.24, .3), (.13, .62), (.17, .95)], 9 if not far else 5, MARBLE)
+    m.box(0, .97, -d + .8, w - 1, .2, .5, MARBLE); 
+    for e in (-1, 1):
+        X, Z_ = e * (w / 2 - 1.2), -d + 1.6; m.box(X, .02, Z_, 1.9, 1.5, 1.9, MARBLE); m.lathe(X, 1.52, Z_, [(.5, 0), (.34, .3), (.95, .85), (1.25, 1.15), (1.05, 1.18)], 14 if not far else 8, GOLD2)
+        for dx, dz, r, h in ((0, 0, .62, 2.5), (.38, .2, .4, 1.7), (-.36, -.12, .42, 1.9), (.05, -.42, .36, 1.4)): m.lathe(X + dx, 2.62, Z_ + dz, [(r * .7, 0), (r, h * .22), (r * .55, h * .6), (.02, h)], 7, '#ff9a2a', glow=1)
     return m
 
 
