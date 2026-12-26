@@ -36,8 +36,8 @@ def paint(F):
     C = mix(one * rgb('#8f8b82'), rgb('#a5a197'), S(-.15, .25, b)); A = np.zeros(h.shape)
     def lay(col, k): nonlocal C, A; k = np.clip(k, 0, 1); C = mix(C, col, k); A = np.maximum(A, k)
     # the high meadows: heath gone red and gold, in drifts between the straw
-    heath = S(1990, 2030, h) * S(2330, 2230, h) * S(.62, .4, sl) * (~wet); lay(mix(one * rgb('#8a4a2a'), rgb('#a8772f'), S(-.1, .2, c + b)), heath * S(.02, .22, b + .5 * c) * .8)
-    low = S(19.2, 19.6, km) * S(240, 120, r) + S(11.7, 12.0, km) * S(14.2, 13.7, km) * S(560, 300, r); lay(mix(one * rgb('#93502b'), rgb('#b58a3a'), S(-.12, .18, c)), low * S(.0, .2, b + .4 * c) * .7)
+    near = .22 + .78 * S(16, 75, r + 20 * c); heath = S(1990, 2030, h) * S(2330, 2230, h) * S(.62, .4, sl) * (~wet); lay(mix(one * rgb('#8a4a2a'), rgb('#a8772f'), S(-.1, .2, c + b)), heath * S(.02, .22, b + .5 * c) * .8 * near)
+    low = S(19.2, 19.6, km) * S(240, 120, r) + S(11.7, 12.0, km) * S(14.2, 13.7, km) * S(560, 300, r); lay(mix(one * rgb('#93502b'), rgb('#b58a3a'), S(-.12, .18, c)), low * S(.0, .2, b + .4 * c) * .7 * near)
     # the burn: ash and black litter
     burn = S(2.75, 3.1, km) * S(5.35, 5.0, km) * S(420, 260, r); lay(mix(one * rgb('#4b4640'), rgb('#6a6052'), S(-.1, .25, c + .5 * b)), burn * (.35 + .5 * S(-.2, .15, b)))
     # grit before the glaciers, scree under the hanging one, streaked downhill

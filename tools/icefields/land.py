@@ -35,8 +35,8 @@ def rings(R):
     return {'Herbert Lake': (plan.HERBERT, np.r_[h1, h2[::-1]]), 'Moose Pond': (plan.POND, np.r_[p1, p2[::-1]]), 'Bow Lake': (plan.BOW, bow), 'Larch Tarn': (plan.TARN, t)}
 
 
-def river(R): return soft([(*spot(R, m, off), half, float(R.P[int(m / 5), 2]) - 2.9) for m, off, half in plan.BOW_RIVER], 15)
-def creek(R): q = plan.MOSQUITO; z = float(R.P[int(q['at'] / 5), 2]) - 4.2; return soft([(*spot(R, q['at'], r), h, z + max(r, -30) * .022 + max(r - 60, 0) * .13) for r, h in q['line']], 10)
+def river(R): return soft([(*spot(R, m, off), half, float(R.P[int(m / 5), 2]) - 3.3) for m, off, half in plan.BOW_RIVER], 15)
+def creek(R): q = plan.MOSQUITO; z = float(R.P[int(q['at'] / 5), 2]) - 3.1; return soft([(*spot(R, q['at'], r), h, z + max(r, -40) * (.022 if r > 0 else .010) + max(r - 60, 0) * .13) for r, h in q['line']], 10)
 
 
 def ice(name, x, y):
@@ -96,10 +96,10 @@ def shape(X, Y, h):
     rise = np.interp(m, [0, 2300, 2600, 5800, 6500, 7500, 8200, 10300, 11000, 13600, 14300, 23300, 23600, 24200], [.10, .16, .34, .34, .42, .42, .16, .20, .34, .16, .10, .12, .20, .20]); drop = np.interp(m, [0, 6400, 6700, 7500, 7800, 14600, 15000, 18900, 19500, 23500], [.34, .34, .46, .46, .34, .30, .52, .52, .32, .32])
     out = np.maximum(r - np.where(left & (m > 15100) & (m < 18700), 6.9, 8.5), 0); hi, lo = road - .5 + rise * out + .012 * np.maximum(out - 40, 0) ** 1.5, road - .5 - drop * out - .010 * np.maximum(out - 55, 0) ** 1.6; gap = np.abs(m - plan.MOSQUITO['at']) < plan.MOSQUITO['half'] + 3; k = S(230, 90, r) * ~(gap & (r < 40)); dry = ids == 0
     h = np.where(dry, h + (np.clip(h, np.where(r < 60, lo, np.minimum(lo, h)), np.maximum(hi, lo)) - h) * k, h); h = np.where(dry & ~gap, h + (road - .5 - h) * np.where(left & (m > 15200) & (m < 18600), S(9.5, 6.5, r), S(15, 9.5, r)), h)
-    for m0, m1, sd, reach, low in plan.PADS: k = S(m0 - 26, m0, m) * S(m1 + 26, m1, m) * (side == sd) * S(reach + max(22, reach * .55), reach, r) * (S(10, 20, r) if low < 0 else 1); h = np.where(dry & (r > 9), h + (road - .5 - low + .10 * hump - h) * k, h)
+    for m0, m1, sd, reach, low in plan.PADS: k = S(m0 - 26, m0, m) * S(m1 + 26, m1, m) * (side == sd) * S(reach + (150 if m0 == 5690 else max(22, reach * .55)), reach, r) * (S(10, 20, r) if low < 0 else 1); h = np.where(dry & (r > 9), h + (road - .5 - low + .10 * hump - h) * k, h)
     k = S(15000, 15350, m) * S(18900, 18500, m); h = np.where(dry & (side > 0) & (r > 9) & (r < 420) & (k > 0), np.maximum(h, road - .9 + .035 * r + .4 * hump - 60 * (1 - k) - np.maximum(r - 170, 0) * .16), h)      # (Bow Lake: the mountain's foot on the right, not a causeway)
     # a rib of rock on the right, the gap below Bow Summit, the wall Helen Creek falls over
-    a, b = plan.CUT; k = S(a, a + 70, m) * S(b, b - 90, m) * (side > 0); h = np.where(dry & (r > 8), np.maximum(h, road - .5 + (9.5 + 3 * noise(X, Y, 90, 61)) * S(8.5, 19, r) * S(110, 50, r) * k - 900 * ((k <= 0) | (r > 110)) - .6 * np.maximum(r - 50, 0)), h)
+    a, b = plan.CUT; k = S(a, a + 70, m) * S(b, b - 90, m) * (side > 0); h = np.where(dry & (r > 8), np.maximum(h, road - .5 + (14 + 3 * noise(X, Y, 90, 61)) * S(8.5, 15.5, r) * S(110, 50, r) * k - 900 * ((k <= 0) | (r > 110)) - .6 * np.maximum(r - 50, 0)), h)
     a, b = plan.NOTCH; k = S(a, a + 110, m) * S(b, b - 60, m); h = np.where(dry & (r > 8), np.maximum(h, road - .5 + (12 + 4 * noise(X, Y, 120, 62)) * S(8.5, 21, r) * S(120, 56, r) * k - 900 * ((k <= 0) | (r > 120)) - .6 * np.maximum(r - 56, 0)), h)
     q = plan.HELEN; z = float(R.P[int(q['at'] / 5), 2]); u = np.abs(m - q['at']); back = q['off'] + 6 + 11 * S(52, 36, u); wall = S(back, back + 11, r + 5 * noise(X, Y, 40, 63) * S(36, 60, u)); k = S(q['halfM'] + 55, q['halfM'], u) * (side > 0) * S(230, 130, r); h = np.where(dry & (r > 13), h + (z - 1. + (q['high'] + .16 * np.maximum(r - 46, 0) - 3.2 * S(10, 0, u)) * wall - h) * k * S(13, 19, r), h)
     # the ledge at the end: a few metres of level ground, then the slope down to Peyto Lake, and nothing before the view

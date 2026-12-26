@@ -3114,6 +3114,20 @@
    "liftM": 1.5
   },
   {
+   "name": "Peyto Lake below",
+   "fromM": 23985,
+   "toM": 24110,
+   "lat": 51.725823,
+   "lon": -116.522008,
+   "topM": 2,
+   "maxDeg": 22,
+   "clearM": 120,
+   "easeM": 45,
+   "wideDeg": 5,
+   "backM": 5,
+   "liftM": 5
+  },
+  {
    "name": "Bighorn",
    "fromM": 21260,
    "toM": 21390,

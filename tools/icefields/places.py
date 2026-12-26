@@ -24,15 +24,15 @@ def apply(S, api):
     while m < BURN[1] - 60: s = rg.choice(('left', 'right')); mm, l = W.level(round(m), s, 10.5, 4.5, 13, 9); add(rg.choice(('ic_charred', 'ic_charredb')), mm, s, l, rot=rg.randrange(360), lean=True, y=round(.35 + W.sink(mm, s, l, 3), 2)); m += rg.uniform(48, 120)
     # the three lay-bys
     S['lookouts'] = [{'atM': m, 'side': 'inland', 'widthM': 9, 'lengthM': n, 'style': 'gravel', 'color': '#8f897c', 'benches': False} for m, n in ((BAY_H, 46), (BAY_C, 40), (BAY_B, 52))]
-    for m in (BAY_H, BAY_C, BAY_B): add('ic_panel', m - 12, 'left', 13.4); add('ca_cos', m + 17, 'left', 12.6)
-    add('ca_scaune', BAY_B + 6, 'left', 13.2, rot=180); add('ca_scaune', BAY_H + 5, 'left', 13.0, rot=180)
+    for m in (BAY_H, BAY_C, BAY_B): add('ic_panel', m - 12, 'left', 13.4, roadYM=0); add('ca_cos', m + 17, 'left', 12.6, roadYM=0); add('ic_picnic', m + 11, 'left', 9.6, rot=20, roadYM=0); [add('ic_wornrocka', m + e * (S['lookouts'][0]['lengthM'] / 2 + 2 + j % 2), 'left', 7.6 + 2.2 * j, scale=.55 + .2 * (j % 3), rot=97 * j, clearM=0) for e in (-1, 1) for j in range(3)]
+    add('ca_scaune', BAY_B + 4, 'left', 12.4, rot=180, roadYM=0); add('ca_scaune', BAY_H + 4, 'left', 12.4, rot=180, roadYM=0)
     # Mosquito Creek's timber bridge
     q = plan.MOSQUITO; a, b = q['at'] - 16, q['at'] + 16
     for k in range(4): P.append({**put('ic_bridge', a + 4 + 8 * k, 'right', 0, facing='along', overRoad=True, clearM=0), 'rot': 90, 'lean': True, 'roadYM': 0})
     for m in (a + 1, b - 1): P.append({**put('ic_crib', m, 'right', 0, facing='along', overRoad=True, clearM=0), 'rot': 90, 'roadYM': 0})
     S['bridges'] = [{'fromM': a, 'toM': b, 'name': 'Mosquito Creek', 'style': 'placed', 'halfM': 5}]
     # a warden's cabin by the river, another at the meadow's edge, both with their fences
-    add('ca_cabana', 9760, 'right', 24, clearM=8); add('ic_cabin', 11620, 'right', 25, clearM=7, rot=-8); fence(11560, 11700, 'right', 13); fence(12010, 12480, 'right', 10.5)
+    add('ca_cabana', 9760, 'right', 19, clearM=8); add('ic_cabin', 11620, 'right', 25, clearM=7, rot=-8); fence(11560, 11700, 'right', 13); fence(12010, 12480, 'right', 10.5)
     add('ic_beaver', 13040, 'left', 78, roadYM=round(plan.POND - .1 - W.ele(13040), 2), clearM=0)
     # a hikers' hut among the larches, its table and trail panel
     add('ic_cabin', 21820, 'right', 25, clearM=8, rot=-7); add('ic_picnic', 21796, 'right', 15, rot=15); add('ic_panel', 21770, 'right', 10); fence(21720, 21880, 'right', 12)
@@ -42,15 +42,19 @@ def apply(S, api):
     # the finish: a deck over the drop
     add('ic_deck', END - 26, 'left', 15.5, clearM=3, roadYM=.15); add('ca_scaune', END - 52, 'left', 12, rot=180)
     # boulders the ice left: one large thing every few hundred metres where nothing else stands
-    for m, s, l, k, a in ((1230, 'right', 14, 1.1, 'b'), (2480, 'right', 15, 1.3, 'b'), (5420, 'right', 15, 1.5, 'b'), (5860, 'left', 16, 1.2, 'b'), (6240, 'right', 14, 1.6, 'b'), (7420, 'right', 15, 1.4, 'b'), (7860, 'left', 17, 1.7, 'b'), (8330, 'right', 14, 1.2, 'b'), (8660, 'left', 17, 1.0, 'b'), (9420, 'right', 15, 1.5, 'b'), (10160, 'left', 17, 1.7, 'b'), (10380, 'left', 16, 1.4, 'b'), (10900, 'left', 16, 1.5, 'b'), (11350, 'left', 17, 1.6, 'b'),
+    for m, s, l, k, a in ((1230, 'right', 14, 1.1, 'b'), (2480, 'right', 15, 1.3, 'b'), (5420, 'right', 15, 1.5, 'b'), (5860, 'left', 16, 1.2, 'b'), (6240, 'right', 14, 1.6, 'b'), (7420, 'right', 15, 1.4, 'b'), (7860, 'left', 17, 1.7, 'b'), (8330, 'right', 14, 1.2, 'b'), (8660, 'left', 17, 1.0, 'b'), (9420, 'right', 15, 1.5, 'b'), (10380, 'left', 16, 1.4, 'b'), (10900, 'left', 16, 1.5, 'b'), (11350, 'left', 17, 1.6, 'b'),
                           (12200, 'left', 19, 1.9, 'b'), (13480, 'right', 16, 1.6, 'b'), (13760, 'left', 19, 2.1, 'b'), (14020, 'right', 15, 1.5, 'b'), (14480, 'left', 18, 2.2, 'b'), (14620, 'right', 15, 1.3, 'b'), (14960, 'left', 17, 1.6, 'b'), (15300, 'right', 16, 1.9, 'b'), (15820, 'right', 15, 1.4, 'b'), (16330, 'right', 17, 2.1, 'b'), (16840, 'right', 15, 1.3, 'b'), (17560, 'right', 16, 1.8, 'b'), (18040, 'right', 15, 1.5, 'b'), (18420, 'right', 17, 1.7, 'b'),
-                          (19620, 'left', 16, 1.4, 'b'), (20060, 'right', 17, 2.0, 'b'), (20480, 'left', 17, 1.6, 'b'), (20900, 'right', 15, 1.3, 'b'), (21280, 'left', 18, 2.2, 'b'), (22120, 'left', 16, 1.8, 'b'), (22560, 'right', 17, 1.9, 'b'), (22960, 'left', 15, 1.4, 'b'), (23360, 'right', 16, 1.7, 'b')):
+                          (19620, 'left', 16, 1.4, 'b'), (20060, 'right', 17, 2.0, 'b'), (20480, 'left', 17, 1.6, 'b'), (20900, 'right', 15, 1.3, 'b'), (22120, 'left', 16, 1.8, 'b'), (22560, 'right', 17, 1.9, 'b'), (22960, 'left', 15, 1.4, 'b'), (23360, 'right', 16, 1.7, 'b')):
         l = max(l, 7.6 + 2.9 * k + 2.0); m, l = W.level(m, s, round(l, 1), 3.2 * k, 78, 12); add('ic_wornrock' + a, m, s, round(l, 1), scale=k, rot=rg.randrange(360), clearM=0, lean=False, y=W.sink(m, s, l, 2.4 * k)); m2, l2 = W.level(round(m + rg.uniform(7, 13)), s, round(l + rg.uniform(-1.5, 3), 1), 1.2, 0, 6); add('ic_wornrocka', m2, s, l2, scale=round(rg.uniform(.6, 1.1), 2), rot=rg.randrange(360), clearM=0, y=W.sink(m2, s, l2, .9))
     # an outfitter's camp by the road, his horses beside it
-    add('ic_camp', 5750, 'right', 20, clearM=7)
+    add('ic_camp', 5750, 'right', 17, clearM=7, scale=1.3); add('ic_camp', 19704, 'right', 19, clearM=7, scale=1.3); fence(19640, 19790, 'right', 9.5); fence(9700, 9840, 'right', 10); [add('ca_scaune', 20440 + e, 'left', 11.6, rot=180) for e in (-5, 5)]; add('ic_panel', 20426, 'left', 9.5)
+    # erratics: three great blocks together; driftwood and stones by the creek's bridge
+    for m, s, l, k in ((9982, 'left', 21, 2.5), (9994, 'left', 27, 1.7), (9972, 'left', 28, 1.4), (21068, 'left', 22, 3.0), (21084, 'left', 29, 2.0), (21056, 'left', 30, 1.6)): add('ic_wornrockb', m, s, l, scale=k, rot=rg.randrange(360), clearM=2, lean=False, y=W.sink(m, s, l, 2.4 * k))
+    for m, s, l, k in ((9060, 'left', 13, 1.0), (9056, 'left', 19, .8), (9101, 'left', 14, 1.1), (9104, 'left', 20, .7), (9059, 'right', 13, .9), (9101, 'right', 14, 1.0), (9064, 'left', 27, .9), (9098, 'left', 30, .8)): add('ic_wornrocka', m, s, l, scale=k, rot=rg.randrange(360), clearM=0, y=W.sink(m, s, l, .9))
+    [add('ic_charred', m, 'left', l, rot=r, clearM=0, lean=True, y=.25) for m, l, r in ((9048, 24, 30), (9112, 25, 140))]
     # rock by the road: the rib at km 10.6, the gap below Bow Summit; Helen Creek's fall
     cut = lambda a, b, side, hi, k: {'fromM': a, 'toM': b, 'side': side, 'color': '#77746d', 'color2': '#98948a', 'maxM': hi, 'minM': 1.6, 'footM': 7.6, 'backM': 9, 'bedM': .95, 'jointM': 4.2, 'deepM': 1.0, 'wet': .08, 'phone': .4, 'seed': k}
-    (a, b), (c, d) = plan.CUT, plan.NOTCH; S['rockCuts'] = [cut(a + 30, b - 40, 'right', 9, 4), cut(c + 40, d - 20, 'left', 11, 5), cut(c + 20, d - 30, 'right', 11, 6)]
+    (a, b), (c, d) = plan.CUT, plan.NOTCH; S['rockCuts'] = [cut(a + 30, b - 40, 'right', 13, 4), cut(c + 40, d - 20, 'left', 11, 5), cut(c + 20, d - 30, 'right', 11, 6)]
     q = plan.HELEN; z = W.ele(q['at']); la, lo = W.at(q['at'], q['off'] + 3); S['stepFalls'] = [{'name': 'Helen Creek', 'at': [la, lo], 'bearing': round((W.head(q['at']) - 90) % 360, 1), 'bedM': 1.9, 'jointM': 6.5, 'deepM': 1.1, 'seed': 8, 'color': '#66645e', 'color2': '#8f8b81', 'pool': '#4f8f92', 'foam': .85, 'foamM': 12, 'flood': .6,
         'line': [[-70, z + 32, 2.6, 9, 9, 0], [-24, z + 26.4, 3.2, 22, 22, 3], [-16, z + 25.6, 4.0, 34, 34, 5], [-13.6, z + 13.4, 5.0, 40, 40, 5], [-8, z + 12.6, 5.0, 40, 40, 5], [-5.6, z + .6, 6.2, 38, 38, 4], [3, z - .7, 5.4, 16, 16, 1], [9, z - 1.1, 3.6, 8, 8, 0], [14, z - 1.5, 2.4, 5, 5, 0]],
         'spray': [{'along': -4, 'y': z + 1.2, 'across': 0, 'wide': 12, 'n': 8, 'size': 4.2, 'rise': 6, 'rate': .09, 'thick': .06, 'drift': [3, 2]}, {'along': -11, 'y': z + 13.6, 'across': 0, 'wide': 8, 'n': 5, 'size': 3.0, 'rise': 4, 'rate': .09, 'thick': .05, 'drift': [2, 1]}]}]
@@ -65,6 +69,6 @@ def apply(S, api):
     # canoes out on the lakes
     S['afloat'] = [{'asset': 'ic_canoe', 'kind': 'boat', 'atM': m, 'right': r, 'headDeg': h, 'y': y - .02, 'heaveM': .03, 'pitchDeg': .4, 'rollDeg': .8, 'everyS': 6, 'goM': g, 'phase': (m * .137) % 1, 'scale': 1.25} for m, r, h, y, g in ((1980, -92, 330, plan.HERBERT, 14), (2100, -150, 60, plan.HERBERT, 10), (16700, -98, 320, plan.BOW, 26), (17420, -82, 140, plan.BOW, 22), (17820, -150, 300, plan.BOW, 30), (18300, -110, 330, plan.BOW, 24))]
     S['noGantryM'] = [1950, 4300, 18600, {'start': 1950}, {'start': 18600}, {'start': 16750}, 17750]
-    S['viewLanes'] = [{'fromM': a, 'toM': b, 'widthM': 40} for a, b in ((1420, 2440), (6300, 7560), (7900, 10250), (10430, 10770), (11800, 13880), (15050, 18700), (20250, 20900), (23700, 24160))]; w = lambda n, m, right, h, wide: {'name': n, 'lat': W.at(m, right)[0], 'lon': W.at(m, right)[1], 'heightM': h, 'wideM': wide}
+    S['viewLanes'] = [{'fromM': a, 'toM': b, 'widthM': 40} for a, b in ((1420, 2440), (6300, 7560), (7900, 10250), (10430, 10770), (11800, 13880), (15050, 18700), (18950, 19075), (20250, 20900), (23700, 24160))]; w = lambda n, m, right, h, wide: {'name': n, 'lat': W.at(m, right)[0], 'lon': W.at(m, right)[1], 'heightM': h, 'wideM': wide}
     p = lambda x, y: dict(zip(('lat', 'lon'), (round(float(v), 6) for v in ll(x, y))))
     S['sights'] = [{'name': 'The Crowfoot Glacier', **p(3030, -4470), 'topM': 2430, 'wideM': 900}, {'name': 'Bow Lake’s glacier', **p(-1700, -1150), 'topM': 2330, 'wideM': 1100}, {'name': 'The lodge on Bow Lake', 'lat': W.at(LODGE, -34)[0], 'lon': W.at(LODGE, -34)[1], 'heightM': 17, 'wideM': 54}]

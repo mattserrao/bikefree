@@ -13,9 +13,9 @@ def xy(m, right=0.): la, lo = W.at(m, right); return (lo - LON0) * KX, (la - LAT
 
 def apply(S, api):
     look = {'Crowfoot': dict(reachM=1150, cellM=8, seracM=9, dirt=.05, ash=[[-.9, .10, .6], [.9, .10, .6], [.25, .03, .5]], wallM=520, pillarM=1.7), 'Crowfoot toe': dict(reachM=700, cellM=8, seracM=8, dirt=.06, ash=[[-.9, .12, .6], [.9, .12, .6]], wallM=380, pillarM=1.4),
-            'Bow Glacier': dict(reachM=2700, cellM=11, seracM=15, dirt=.10, ash=[[-.95, .09, .9], [-.42, .022, .95], [.10, .016, .7], [.40, .026, .95], [.95, .09, .9]], wallM=1100, pillarM=1.8)}
+            'Bow Glacier': dict(reachM=2700, cellM=11, seracM=11, brokenM=1500, dirt=.10, ash=[[-.95, .09, .9], [-.42, .022, .95], [.10, .016, .7], [.40, .026, .95], [.95, .09, .9]], wallM=1100, pillarM=1.8)}
     S['iceTongues'] = {'origin': [LAT0, LON0], 'pale': .5, 'list': [{'name': n, 'path': [[float(v) for v in p] for p in P], 'footM': plan.FOOT[n], 'raggedM': plan.RAGGED[n], 'edge': plan.EDGE[n], 'seeM': 12000, **look[n]} for n, P in plan.TONGUES.items()]}
-    S['cloudFall'] = [{'path': [[round(float(v), 6) for v in ll(x, y)] for x, y in FALL], 'widthM': [300, 560], 'count': 620, 'sizeM': [48, 150], 'mps': 30, 'deepM': 85, 'amount': 1, 'seed': 41, 'keys': [[BREAKS - 30, 0], [BREAKS + 10, 1], [13840, 1], [13980, .30], [14260, .22], [GONE, 0]], 'front': [[BREAKS, 0], [REACHES, 1]]}]
+    S['cloudFall'] = [{'path': [[round(float(v), 6) for v in ll(x, y)] for x, y in FALL], 'widthM': [300, 560], 'count': 620, 'sizeM': [48, 150], 'mps': 30, 'deepM': 85, 'amount': 1, 'seed': 41, 'keys': [[BREAKS - 30, 0], [BREAKS + 10, 1], [13700, 1], [13850, .42], [13980, .22], [14260, .14], [GONE, 0]], 'front': [[BREAKS, 0], [REACHES, 1]]}]
     # blocks of older falls, blue inside, from the cliff's foot to the road's edge
     r = np.random.default_rng(26); L = []
     for _ in range(4000):
