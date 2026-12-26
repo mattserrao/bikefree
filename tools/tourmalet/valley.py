@@ -28,7 +28,7 @@ def apply(S, api):
     while m < 18500:
         s = R.choice((up(m), up(m), down(m))); l = R.uniform(8.4, 26); k = R.choice((0, 0, 1, 1, 2)); g = 1 if s == 'right' else -1; r = (1.2, 1.9, 2.8)[k]
         rise, near = way.rise(m, g * l, r)
-        if rise < 1.5 * r and near > r + 5.4 and all(abs(m - h) > 13 for h, _ in plan.HUTS) and not any(p - 8 < m < q + 8 for p, q in ((plan.FLOCK - 90, plan.FLOCK + 60), plan.SKI, (17380, 17480), (13130, 13200))) and not (s == down(m) and any(p < m < q for p, q in plan.TERRACES)): it(f'tm_roche{k}', m, s, l, rot=R.randrange(360), scale=round(R.uniform(.5, .95), 2), up=-.3)
+        if rise < 1.0 * r and near > r + 5.4 and all(abs(m - h) > 13 for h, _ in plan.HUTS) and not any(p - 8 < m < q + 8 for p, q in ((plan.FLOCK - 90, plan.FLOCK + 60), plan.SKI, (17380, 17480), (13130, 13200))) and not (s == down(m) and any(p < m < q for p, q in plan.TERRACES)): it(f'tm_roche{k}', m, s, l, rot=R.randrange(360), scale=round(R.uniform(.5, .95), 2), up=round(-.25 - .45 * max(0, rise), 2))
         m += R.uniform(14, 46)
     # marmots on their mound: two on the watch, two at the grass
     [it(a, 13148 + d, up(13150), l, rot=r, scale=1.5, up=.05) for a, d, l, r in (('tm_marmotte', 0, 7.6, 10), ('tm_marmotte', 3.2, 8.6, -25), ('tm_marmotte1', 5.4, 7.4, 60), ('tm_marmotte1', 1.6, 9.6, -120))]; it('tm_roche0', 13154, up(13154), 9.6, rot=30, scale=.8, up=-.3)
