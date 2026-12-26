@@ -4905,6 +4905,14 @@ Second route of the list. One session, no subagents. Scripts: `tools/london/` (g
 - **New, off unless a scene asks:** `iceBreaks`, `groundMesh.abreast` (no land through the walls of steep stacked legs), `iceTongues[].fineM`, `crackK`, `bandK`, `raceDay.kom[].arch: false`. Black-nosed sheep, marmots, broken granite and a cattle grid in `tools/furka/street_kit.py`.
 - Review 22/30 before its fixes, own score 27/30 after them. **Left:** the falling ice stands out little from the wall behind it, the brook at km 4.9 looks a bit flat, 1.2 km without anything large in the ride check (it does not count the walls).
 
+## v1.142.0 — Iten: the Pittsburgh treatment (branch `treat-iten-test`, PR #389, 26 Dec)
+
+- Accepted by the owner on 26 Dec 2026. From dawn dust on the floor of the Rift Valley into the thin clear light of late morning: Biretwo's market, thorn country with goats and rivers of sand, euphorbia ramps, bedded red cliffs, Tambach with its running track, stone church and school at break, maize terraces, the great wall with its waterfall, thirty runners beside the rider through the highland forest (km 22.1–24.2), the drops into the Kerio Valley (km 18.1–19.2, 24.3–25.7) and Iten's closed high street; the finish camera flies back over it to the valley.
+- His choices: dawn haze to clear late morning, cliffs larger than life, the runners on a red path in the forest, the finish line where it was. Line, distance, climbing and timed climbs are unchanged.
+- Built by `tools/iten/build.sh` from the height grid as it was before (commit 443573f12); models in `models/iten/street.json` (`tools/iten/kit.py`). No traditional patterns, no real race or sponsor names.
+- **New, off unless a scene asks:** `runGroups` (`js/world/toolbox/life/run-group.js`), goats `goatPied`, `goatTan`, `goatBelted` (`figures/animals-east.js`), `phone` on `veilWall` and `cliffFaces`.
+- **Review 18/30 before its fixes, own score 24/30 after them.** Heaviest of 8 places 196 draws and 1.91 M triangles with shadows (293 draws before). Left: a rock slab that starts abruptly at km 25.1 left, rock colours that step in blocks at km 8.1, the same asphalt all the way, rain that hides the valley in mist. Not checked: real frame rate, motion, a real phone.
+
 ## v1.139.0 — Aoraki / Mount Cook: the Pittsburgh treatment (branch `treat-aoraki-test`, PR #384, 26 Dec)
 
 - Accepted by the owner on 26 Dec 2026. First light into a clear morning, straight at one white mountain that grows all the way: Aoraki stands about ten kilometres nearer, Mount Wakefield is let down to a shoulder. Milky turquoise Pukaki with its chapel, the sheep station, an old moraine and its cutting, the braided Tasman, a sea of lupins, beech and a tarn that mirrors the mountain, ski planes, a rock wall with a waterfall, a village of low dark lodges in place of the five-storey blocks. Over the last kilometre ice breaks off the mountain; the finish camera shows it whole.
