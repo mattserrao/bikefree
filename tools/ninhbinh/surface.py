@@ -11,6 +11,7 @@ from ninhbinh import plan, towers, way as Wy
 from ninhbinh.land import S, noise, raster, road, shape
 from ninhbinh.plan import KX, KY, ROOT, ll
 PLACES = os.path.join(ROOT, 'routes/scenes/ninhbinh-places.bin.gz'); PICTURE = os.path.join(ROOT, 'textures/land/ninhbinh.webp')
+FIELDS = os.path.join(ROOT, 'tools/ninhbinh/fields.png')      # the same plots for places.py: 0 grass, 1 young rice, 2 ripe
 X0, X1, Y0, Y1 = -5000., 2200., -1000., 8800.; CELL = 5.
 BOX = [round(float(v), 6) for v in (ll(0, Y1)[0], ll(0, Y0)[0], ll(X0, 0)[1], ll(X1, 0)[1])]
 WOOD, GRASS, FARM, SCRUB, ROCK, WATER = 1, 4, 5, 6, 7, 11
@@ -40,7 +41,7 @@ def main():
     k = np.array(GOLD); ripe = k2 < np.interp(m, k[:, 0], k[:, 1]); P = np.zeros((ny * 2, nx, 3), np.uint8); P[:ny] = rgb('#5d6f34')
     for cols, q, red in ((YOUNG, on & ~ripe, 222), (RIPE, on & ripe, 237)):
         K = np.array([rgb(w) for w in cols]); i = np.minimum((k3 * len(cols)).astype(int), len(cols) - 1); P[:ny][q] = np.clip(K[i[q]] * (.93 + .14 * h01(k3[q], k1[q]))[:, None], 0, 255); P[ny:, :, 0][q] = red
-    has = P[ny:, :, 0] > 0; dist, (jj, ii) = ndimage.distance_transform_edt(~has, return_indices=True); P[:ny] = np.where((dist < 3)[..., None], P[:ny][jj, ii], P[:ny]); os.makedirs(os.path.dirname(PICTURE), exist_ok=True); Image.fromarray(P).save(PICTURE, lossless=True, quality=100, method=4); print(os.path.basename(PICTURE), (nx, ny * 2), os.path.getsize(PICTURE) // 1024, 'KB', BOX, 'plots', round(float(on.mean()), 2))
+    has = P[ny:, :, 0] > 0; dist, (jj, ii) = ndimage.distance_transform_edt(~has, return_indices=True); P[:ny] = np.where((dist < 3)[..., None], P[:ny][jj, ii], P[:ny]); os.makedirs(os.path.dirname(PICTURE), exist_ok=True); Image.fromarray(P).save(PICTURE, lossless=True, quality=100, method=4); Image.fromarray(np.where(P[ny:, :, 0] > 229, 2, np.where(P[ny:, :, 0] > 200, 1, 0)).astype(np.uint8)).save(FIELDS, optimize=True); print(os.path.basename(PICTURE), (nx, ny * 2), os.path.getsize(PICTURE) // 1024, 'KB', BOX, 'plots', round(float(on.mean()), 2))
     # what the planter reads: woods on the ridge's flanks, round the towers' feet and on the points of land
     q = 4; w = lambda a: a[::q, ::q]; n1 = w(noise(x, y, 70, 71)); out = np.full(w(h).shape, GRASS); out = np.where(w(on), GRASS, out); hh, rr, TT = w(h), w(r), w(T); out = np.where((hh > 9) & (n1 > -.35), WOOD, out); out = np.where((hh > 9) & (n1 <= -.35), SCRUB, out)
     ex, ey = w(x), w(y); bare = (ex > 1070) & (ex < 1290) & (ey > 2640) & (ey < 3040); out = np.where(bare, SCRUB, out); west = (ex > 300) & (ex <= 960) & (ey > 2100) & (ey < 3250) & (hh > 9); out = np.where(west, np.where(n1 > -.02, WOOD, SCRUB), out)      # (the dragon's rock is bare, and nothing tall stands before the view)

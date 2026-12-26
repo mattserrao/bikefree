@@ -149,8 +149,8 @@ def apply(S, api):
 def fields(I, m):
     """harvesters and sheaves belong in ripe rice, planters in young, a buffalo on grass: each that stands in the wrong field goes to the nearest right one (the painted picture says which is which: surface.py)"""
     from . import surface as F
-    A = np.asarray(Image.open(F.PICTURE).convert('RGB')); n = A.shape[0] // 2; red = lambda x, y: int(A[n + min(n - 1, max(0, int((F.Y1 - y) / F.CELL))), min(A.shape[1] - 1, max(0, int((x - F.X0) / F.CELL))), 0])
-    kind = lambda x, y: (lambda v: 'ripe' if v > 229 else 'young' if v > 200 else 'none')(red(x, y)); WANT = {'gat': 'ripe', 'luabo': 'ripe', 'cay': 'young', 'trau1': 'none', 'trau2': 'none', 'trau_co': 'none', 'trau_be': 'none'}
+    A = np.asarray(Image.open(F.FIELDS)); n = A.shape[0]; red = lambda x, y: int(A[min(n - 1, max(0, int((F.Y1 - y) / F.CELL))), min(A.shape[1] - 1, max(0, int((x - F.X0) / F.CELL)))])
+    kind = lambda x, y: ('none', 'young', 'ripe')[red(x, y)]; WANT = {'gat': 'ripe', 'luabo': 'ripe', 'cay': 'young', 'trau1': 'none', 'trau2': 'none', 'trau_co': 'none', 'trau_be': 'none'}
     for q in I:
         if q.get('y') is not None or 'atM' not in q: continue
         if q['asset'] == 'cayruong': q['asset'] = 'trau1'      # (one ploughs under water only)
