@@ -419,7 +419,7 @@ export class StylizedTerrain {
       // [tokyo's park] old cherries over the road and the water, and their petals (toolbox/vegetation/sakura-grove.js)
       if (this.config.sakura && this.avenue) {
         let g = null, G = null; yield { wait: import('./toolbox/vegetation/sakura-grove.js').then(async (x) => { g = x; G = await x.loadGrove(); }).catch((e) => { G = null; console.warn(`cherry grove: ${e.message}`); }) };
-        if (G) { const q = this.config.sakura; this._groveAt = g.planGrove(q, { route: this.route, index: this.index, groundAt: floorAt, buildings: this.footprintPlan.buildings, shores: this.avenue.shores }); this.grove = new g.SakuraGrove(this.group, G, this._groveAt, { low, uplight: q.uplight ?? .6 }); this.petalFall = new g.PetalFall(this.group, q, { frameAt: (s) => this.landscape.frameAt(s), groundAt: floorAt, heightAt, low }); if (light) for (const t of this._groveAt) light.spot(t.x, t.z, 7.5, '#ffd2b8', .5 * (q.uplight ?? .6)); }
+        if (G) { const q = this.config.sakura; this._groveAt = g.planGrove(q, { route: this.route, index: this.index, groundAt: floorAt, buildings: this.footprintPlan.buildings, shores: this.avenue.shores }); this.grove = new g.SakuraGrove(this.group, G, this._groveAt, { low, uplight: q.uplight ?? .6, bands: q.bands }); this.petalFall = new g.PetalFall(this.group, q, { frameAt: (s) => this.landscape.frameAt(s), groundAt: floorAt, heightAt, low }); if (light) for (const t of this._groveAt) light.spot(t.x, t.z, 7.5, '#ffd2b8', .5 * (q.uplight ?? .6)); }
       }
       if (SK && this.avenue) {
         const trees = this.config.treeRows?.length ? Object.values(planTreeRows(this.config.treeRows, this.route, this.index, floorAt, this.footprintPlan.buildings, { avenue: this.config.avenue, toLocal: (la, lo) => this.proj.toLocal(la, lo) })).flat() : [], clear = [...(this._groveAt || []).map((t) => ({ x: t.x, z: t.z, r: .7 })), ...trees.map((t) => ({ x: t.x, z: t.z, r: .7 })), ...(this._routePlace || []).map((q) => ({ x: q.x, z: q.z, r: q.clearM ? 3 : .8 }))];
@@ -456,6 +456,8 @@ export class StylizedTerrain {
         if (W && this.config.fireworks.from) this.fireworks.risesFrom(this.config.fireworks.from.map(([la, lo, y]) => ({ ...toLocal(la, lo), y })), this.config.fireworks);      // [sydney treatment] (off a bridge or from boats, in place of the roofs)
         if (Y) this.skySleigh = new Y.SkySleigh(this.group, this.config.skySleigh, { frameAt: (s) => this.landscape.frameAt(s), low });
       }
+      if (this.config.street?.shadow && this.streetKit?.mesh) yield { wait: import('./toolbox/roadside/road-kit.js').then((x) => { if (this.streetKit?.mesh) x.farShadows(this.streetKit, this.config.street.shadow); }) };      // [kyoto treatment]
+      if (this.config.fieldFireflies && this.landscape.frameAt) yield { wait: import('./toolbox/effects/field-fireflies.js').then((x) => { (this._glassOwn ||= []).push(new x.FieldFireflies(this.group, this.config.fieldFireflies, { frameAt: (s) => this.landscape.frameAt(s), heightAt, low })); }) };      // [kyoto treatment]
       if (this.config.waterLanterns && this.landscape.frameAt) yield { wait: import('./toolbox/effects/water-lanterns.js').then((x) => { (this._glassOwn ||= []).push(new x.WaterLanterns(this.group, this.config.waterLanterns, { frameAt: (s) => this.landscape.frameAt(s), heightAt, low })); }) };      // [hanoi treatment]
       // [pittsburgh showcase, 22 Dec 2026] a conservatory the road goes through (toolbox/structures/glasshouse.js), its lamps and domes lit after dark
       if (this.config.glasshouses?.length) {
@@ -1150,7 +1152,7 @@ export class StylizedTerrain {
     this.mistOpacity = { value: 0 };
     this.mistMaterial = makeLakeMistMaterial(this.uniforms, this.mistOpacity);
     this.lakeMaterial = material; if (water.mirror != null) material.uniforms.bfMirror.value = water.mirror;
-    const W = L.nx, H = L.ny, CH = 120;   // ~2.4 km chunks: the lakes are big and flat, few draw calls
+    const W = L.nx, H = L.ny, B = water.lakeBlock ?? 0, CH = B ? 480 : 120, done = B ? new Uint8Array(W * H) : null;   // ~2.4 km chunks: the lakes are big and flat, few draw calls
     const lakeOf = (k) => L.byId.get(L.ids[k]);
     for (let cj = 0; cj < H - 1; cj += CH) for (let ci = 0; ci < W - 1; ci += CH) {
       const pos = [], sh = [], idx = [], vid = new Map();
@@ -1163,8 +1165,19 @@ export class StylizedTerrain {
       };
       for (let j = cj; j < Math.min(H - 1, cj + CH); j++) for (let i = ci; i < Math.min(W - 1, ci + CH); i++) {
         const k = j * W + i, corners = [k, k + 1, k + W, k + W + 1];
+        if (done?.[k]) continue;
         const lake = corners.map(lakeOf).find(Boolean);
         if (!lake) continue;
+        // ([kyoto] water.lakeBlock: a fine raster's open water goes into squares of so many cells, its shore keeps the small ones)
+        if (B && (i - ci) % B === 0 && (j - cj) % B === 0 && i + B < W && j + B < H && i + B <= ci + CH && j + B <= cj + CH) {
+          let whole = true;
+          for (let v = 0; whole && v <= B; v++) for (let u = 0; u <= B; u++) if (L.ids[k + v * W + u] !== L.ids[k] || !L.ids[k]) { whole = false; break; }
+          if (whole) {
+            for (let v = 0; v < B; v++) done.fill(1, k + v * W, k + v * W + B);
+            const a = vert(i, j, lake.level), b = vert(i + B, j, lake.level), c = vert(i, j + B, lake.level), d = vert(i + B, j + B, lake.level);
+            idx.push(a, c, b, b, c, d); continue;
+          }
+        }
         // ([hh dam] not over a gorge below a dam: a 20 m lake cell straddling the dam reached out over the drop)
         if (this.landscape.baseHeight && this.landscape.baseHeight(L.x0 + (i + .5) * L.dx, L.z0 + (j + .5) * L.dz) < lake.level - 25) continue;
         const a = vert(i, j, lake.level), b = vert(i + 1, j, lake.level), c = vert(i, j + 1, lake.level), d = vert(i + 1, j + 1, lake.level);
