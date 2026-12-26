@@ -45,7 +45,7 @@ test('every distance in a scene is a metre of its road, and the race ends 60 m b
 });
 
 test('the Stelvio: 48 stones, each at a bend; its easing is capped so it loads', () => {
-  const s = read('routes/scenes/stelvio.json'), L = points('stelvio'), k = Math.cos(46.5 * Math.PI / 180), S = s.place.filter((p) => p.asset === 'ic_tornante'); assert.equal(S.length, 48); assert.ok(s.roadAlign.turns.maxSteps <= 5000);
+  const s = read('routes/scenes/stelvio.json'), L = points('stelvio'), k = Math.cos(46.5 * Math.PI / 180), S = s.roadKit.items.filter((p) => /^sv_nr\d\d$/.test(p.asset)).sort((a, b) => a.atM - b.atM); assert.deepEqual(S.map((p) => +p.asset.slice(5)), Array.from({ length: 48 }, (_, i) => 48 - i)); assert.ok(s.roadAlign.turns.maxSteps <= 5000);
   const t = [0]; for (let i = 1; i < L.length; i++) t.push(t[i - 1] + Math.hypot(L[i][0] - L[i - 1][0], (L[i][1] - L[i - 1][1]) * k) * 111195);
   const at = (m) => Math.max(0, Math.min(L.length - 1, t.findIndex((v) => v >= m))), head = (a, b) => Math.atan2((L[b][1] - L[a][1]) * k, L[b][0] - L[a][0]);
   const turn = (m, r) => { const i = at(m - r), j = at(m + r), d = Math.abs(head(i, i + 1) - head(j - 1, j)); return d > Math.PI ? 2 * Math.PI - d : d; };   // (two of them are 55 m apart: no one width fits all)

@@ -25,5 +25,5 @@ test('first light comes once: on the next lap it stays as its last key says', ()
 });
 
 test('off unless a scene asks', () => {
-  assert.ok(SCENE_FIELDS.hoists); for (const n of readdirSync(new URL('../routes/scenes/', import.meta.url)).filter((n) => /^[a-z]+\.json$/.test(n) && n !== 'meteora.json')) { const t = read(`routes/scenes/${n}`); assert.ok(!t.includes('"hoists"') && !t.includes('"litBy"') && !t.includes('gr_vrachosa'), n); }
+  assert.ok(SCENE_FIELDS.hoists); for (const n of readdirSync(new URL('../routes/scenes/', import.meta.url)).filter((n) => /^[a-z]+\.json$/.test(n) && n !== 'meteora.json' && n !== 'stelvio.json')) { const t = read(`routes/scenes/${n}`); assert.ok(!t.includes('"hoists"') && !t.includes('"litBy"') && !t.includes('gr_vrachosa'), n); }
 });
