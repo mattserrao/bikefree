@@ -1307,7 +1307,7 @@ self.BIKEFREE_DATA_FILES = {
  "models/town/town-vl.json": "f909393e88",
  "models/town/town-wb.json": "f719d82d11",
  "models/town/town-za.json": "025b599344",
- "models/transfagarasan/street.json": "1144d6a119",
+ "models/transfagarasan/street.json": "3899d42573",
  "models/trecime/trecime.json": "52f82ccd5b",
  "models/trollstigen/troll.json": "ab1c268ae2",
  "models/uyuni/flat.json": "da996d349b",

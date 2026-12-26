@@ -271,12 +271,12 @@ def arch(far):      # the side of a bridge as one sees it from the bank: a round
 
 def crag(m, size, seed, n, col='#8b8a84', at=(0, 0, 0)):      # a boulder split along planes: flat faces with hard edges, lichen on what faces up
     from scipy.spatial import ConvexHull
-    R = np.random.default_rng(seed); p = R.normal(size=(n, 3)); p /= np.linalg.norm(p, axis=1)[:, None]; p = np.sign(p) * np.abs(p) ** .72; p = p * np.array(size) * R.uniform(.82, 1.05, (n, 1)); p[:, 1] = np.maximum(p[:, 1] + size[1] * .35, -.35 * size[1]); H = ConvexHull(p); base = np.array(SV.rgb(col))
+    R = np.random.default_rng(seed); p = R.normal(size=(n, 3)); p /= np.linalg.norm(p, axis=1)[:, None]; p = np.sign(p) * np.abs(p) ** .60; p = p * np.array(size) * R.uniform(.82, 1.05, (n, 1)); p[:, 1] = np.maximum(p[:, 1] + size[1] * .35, -.35 * size[1]); H = ConvexHull(p); base = np.array(SV.rgb(col))
     for f, e in zip(H.simplices, H.equations):
-        a, b, c = p[f]; k = np.cross(b - a, c - a); q = (a, b, c) if k @ e[:3] > 0 else (a, c, b); up = e[1]; key = tuple(np.round(e[:3], 2)); t = .86 + .24 * ((hash(key) % 97) / 97); c_ = base * t * (.80 + .22 * max(0, up)); c_ = c_ + (np.array(SV.rgb('#8f9068')) - c_) * (.35 * max(0, up - .35)); m.add([v + np.array(at) for v in q], [e[:3]] * 3, c_, [0, 1, 2])
+        a, b, c = p[f]; k = np.cross(b - a, c - a); q = (a, b, c) if k @ e[:3] > 0 else (a, c, b); up = e[1]; key = tuple(np.round(e[:3], 2)); t = .90 + .16 * ((hash(key) % 97) / 97); c_ = base * t * (.80 + .22 * max(0, up)); c_ = c_ + (np.array(SV.rgb('#8f9068')) - c_) * (.35 * max(0, up - .35)); m.add([v + np.array(at) for v in q], [e[:3]] * 3, c_, [0, 1, 2])
 for i, sz in enumerate(((1.2, .9, 1.0), (1.8, 1.25, 1.4), (2.7, 1.9, 2.1))):
     def rock(far, i=i, sz=sz):
-        m = K(20 + i); m.marks = False; crag(m, sz, 330 + i, 16 if far else 34); far or [crag(m, np.array(sz) * k, 350 + i * 5 + j, 18, at=(math.cos(a) * sz[0] * 1.15, 0, math.sin(a) * sz[2] * 1.15)) for j, (a, k) in enumerate(((.6, .34), (2.7, .26), (4.4, .4)))]; return m
+        m = K(20 + i); m.marks = False; crag(m, sz, 330 + i, 22 if far else 95); far or [crag(m, np.array(sz) * k, 350 + i * 5 + j, 40, at=(math.cos(a) * sz[0] * 1.15, 0, math.sin(a) * sz[2] * 1.15)) for j, (a, k) in enumerate(((.6, .34), (2.7, .26), (4.4, .4)))]; return m
     thing(f'tf_stanca{i}', 260)(rock)
 for n in ('sv_tisch', 'sv_wasserrad', 'sv_steg', 'sv_fernrohr', 'sv_kuebel', 'sv_trog', 'sv_wimpel', 'sv_laterne', 'sv_bachfels0', 'sv_bachfels1', 'sv_bachfels2'): KIT[n], REACH[n], FOOT[n] = SV.KIT[n], SV.REACH[n], SV.FOOT[n]
 
