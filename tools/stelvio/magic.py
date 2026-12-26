@@ -1,0 +1,14 @@
+"""The two great moments (the owner's choice, 25 Dec 2026): ice breaks off under the Ortler's cap as the road comes up from Trafoi, and at Franzenshöhe the fans light coloured smoke bend by bend, up the whole wall."""
+import math
+from . import ortler, way
+
+
+def apply(S, api):
+    la, lo, _ = ortler.PEAK; at = lambda x, y: [round(la + y / way.K, 6), round(lo + x / way.KX, 6)]
+    S['cloudFall'] = [{'path': [at(*p) for p in ((-255, 560), (-250, 690), (-235, 860), (-228, 1080), (-250, 1330), (-290, 1600), (-330, 1900), (-350, 2150))], 'widthM': [230, 560], 'count': 420, 'sizeM': [60, 170], 'mps': 26, 'deepM': 95, 'liftM': 70, 'amount': 1.15, 'seed': 77,
+                       'keys': [[11290, 0], [11330, 1], [11690, 1], [11900, 0]], 'front': [[11300, 0], [11620, 1]]}]
+    # torches all along the upper legs, lit from the lowest leg up while the rider comes toward them: the smoke draws the whole zigzag; rose at its foot, gold at the top
+    cols = ['#ff5fa2', '#ff6a84', '#ff7d5e', '#ff9a48', '#ffbc48', '#ffd75c']; A, B, out = 19260, 23960, []
+    for m in range(A, B, 26):
+        u = (m - A) / (B - A); near = min(1, (m - 18700) / 1800); out.append({'atM': m, 'right': 6.5 if way.uphill(m) == 'left' else -6.5, 'color': cols[min(5, int(u * 6))], 'highM': round(5 + 4 * near), 'wideM': round(8 + 6 * near), 'puffs': 9, 'onM': [round(18160 + 170 * u), 18780], 'farM': 3200})
+    S['fanSmoke'] = out

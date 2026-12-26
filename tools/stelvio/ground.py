@@ -53,7 +53,7 @@ def streams(h, lat, lon, r, road):
 
 def terraces(h, r, m, side, road, up):
     """the falling side of the road under a wall: 5–7 m down at the wall's foot, on every leg above the last trees; the bends in the woods 3 m"""
-    deep = 6.2 * S(17150, 17500, m) * (1 - S(23700, 23800, m)) + 3.4 * S(11600, 11750, m) * S(15600, 15450, m); falls = side * up < 0; far = np.maximum(0, r - 8); want = road - deep - .35 * far
+    deep = (9.2 + 2.6 * np.sin(m / 190.)) * S(17150, 17500, m) * (1 - S(23700, 23800, m)) + 3.4 * S(11600, 11750, m) * S(15600, 15450, m); falls = side * up < 0; far = np.maximum(0, r - 8); want = road - deep - .35 * far
     k = S(4.2, 7.5, r) * S(30, 14, r) * falls * S(1.5, 4, np.abs(up)) * (deep > .1); return h + (np.minimum(h, want) - h) * k
 
 

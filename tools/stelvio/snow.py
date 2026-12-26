@@ -31,5 +31,5 @@ def tall(m, right):      # the height there, by the side the hill is on
 def apply(S, api):
     ms = range(FROM, HIGH[-1][0] + 1, STEP); dm = lambda f: [round(10 * f(m)) for m in ms]
     S['mountainRoad']['snowWalls'] = {'fromM': FROM, 'stepM': STEP, 'left': dm(lambda m: tall(m, False)), 'right': dm(lambda m: tall(m, True)), 'latL': dm(lambda m: foot(m, 'left')), 'latR': dm(lambda m: foot(m, 'right')), 'backM': 12, 'ragsToM': 18040, 'seed': 9}
-    S['place'] = [p for p in S['place'] if not p['asset'].startswith('ic_neve')]; S['mountainRoad'].pop('snowbanks', None); S['snowLineM'] = 2170
+    S['place'] = [p for p in S['place'] if not p['asset'].startswith('ic_neve')]; S['mountainRoad'].pop('snowbanks', None); S['snowLineM'] = 2090
     S['snowPatches'] = []; S['verge']['poles'] = [{'fromM': 16400, 'toM': 17250, 'spacingM': 45}]; S['verge']['debris'] = []

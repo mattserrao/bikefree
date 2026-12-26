@@ -2733,10 +2733,12 @@
    "lon": 10.4993,
    "topM": -500,
    "maxDeg": 18,
-   "backM": 2,
+   "backM": 5,
+   "liftM": -0.4,
+   "downDeg": -5,
    "easeM": 70,
    "clearM": 120,
-   "wideDeg": -16
+   "wideDeg": -12
   },
   {
    "name": "The Ortler over the hay meadows",
@@ -2746,10 +2748,12 @@
    "lon": 10.4993,
    "topM": -500,
    "maxDeg": 14,
-   "backM": 2,
+   "backM": 5,
+   "liftM": -0.4,
+   "downDeg": -7,
    "easeM": 70,
    "clearM": 120,
-   "wideDeg": -10
+   "wideDeg": -4
   },
   {
    "name": "The Ortler burns",
@@ -2759,10 +2763,12 @@
    "lon": 10.4993,
    "topM": -500,
    "maxDeg": 16,
-   "backM": 2,
+   "backM": 5,
+   "liftM": -0.4,
+   "downDeg": -7,
    "easeM": 70,
    "clearM": 120,
-   "wideDeg": -10
+   "wideDeg": -4
   },
   {
    "name": "Over the roofs of Trafoi",
@@ -2772,10 +2778,12 @@
    "lon": 10.4993,
    "topM": -500,
    "maxDeg": 22,
-   "backM": 2,
+   "backM": 5,
+   "liftM": -0.4,
+   "downDeg": -7,
    "easeM": 70,
    "clearM": 120,
-   "wideDeg": -6
+   "wideDeg": 0
   },
   {
    "name": "The face, close",
@@ -2783,12 +2791,14 @@
    "toM": 11740,
    "lat": 46.5098,
    "lon": 10.4993,
-   "topM": -650,
+   "topM": -500,
    "maxDeg": 20,
-   "backM": 2,
+   "backM": 5,
+   "liftM": -0.4,
+   "downDeg": -9,
    "easeM": 70,
    "clearM": 120,
-   "wideDeg": 2
+   "wideDeg": 6
   },
   {
    "name": "A window in the woods",
@@ -2796,12 +2806,14 @@
    "toM": 12260,
    "lat": 46.5098,
    "lon": 10.4993,
-   "topM": -650,
+   "topM": -500,
    "maxDeg": 18,
-   "backM": 2,
+   "backM": 5,
+   "liftM": -0.4,
+   "downDeg": -9,
    "easeM": 70,
    "clearM": 120,
-   "wideDeg": 2
+   "wideDeg": 6
   },
   {
    "name": "Between the larches",
@@ -2809,12 +2821,14 @@
    "toM": 14070,
    "lat": 46.5098,
    "lon": 10.4993,
-   "topM": -700,
+   "topM": -500,
    "maxDeg": 22,
-   "backM": 2,
+   "backM": 5,
+   "liftM": -0.4,
+   "downDeg": -10,
    "easeM": 70,
    "clearM": 120,
-   "wideDeg": 2
+   "wideDeg": 7
   },
   {
    "name": "Weisser Knott",
@@ -2822,12 +2836,14 @@
    "toM": 14620,
    "lat": 46.5098,
    "lon": 10.4993,
-   "topM": -800,
+   "topM": -500,
    "maxDeg": 34,
-   "backM": 2,
+   "backM": 5,
+   "liftM": -0.4,
+   "downDeg": -10,
    "easeM": 70,
    "clearM": 120,
-   "wideDeg": 5
+   "wideDeg": 8
   },
   {
    "name": "The wall of bends",
@@ -2835,12 +2851,13 @@
    "toM": 17660,
    "lat": 46.5313,
    "lon": 10.459,
-   "topM": -60,
+   "topM": 40,
    "maxDeg": 18,
-   "backM": 3,
-   "liftM": 4,
-   "wideDeg": -26,
-   "easeM": 60
+   "backM": 10,
+   "liftM": -0.8,
+   "wideDeg": -24,
+   "downDeg": -4,
+   "easeM": 50
   },
   {
    "name": "Franzenshöhe",
@@ -2848,25 +2865,26 @@
    "toM": 17900,
    "lat": 46.5313,
    "lon": 10.459,
-   "topM": -60,
+   "topM": 0,
    "maxDeg": 16,
-   "backM": 3,
-   "liftM": 3,
-   "wideDeg": -24,
+   "backM": 7,
+   "wideDeg": -18,
+   "downDeg": -3,
    "easeM": 36
   },
   {
    "name": "All forty-eight",
    "fromM": 18170,
-   "toM": 18470,
+   "toM": 18480,
    "lat": 46.5313,
    "lon": 10.459,
-   "topM": -60,
+   "topM": 60,
    "maxDeg": 16,
-   "backM": 3,
-   "liftM": 8,
+   "backM": 14,
+   "liftM": -1,
    "wideDeg": -28,
-   "easeM": 60
+   "downDeg": -5,
+   "easeM": 50
   },
   {
    "name": "Under the wall",
@@ -2874,11 +2892,11 @@
    "toM": 19270,
    "lat": 46.5313,
    "lon": 10.459,
-   "topM": -30,
+   "topM": 0,
    "maxDeg": 16,
-   "backM": 3,
-   "liftM": 6,
-   "wideDeg": -20,
+   "backM": 6,
+   "wideDeg": -14,
+   "downDeg": -3,
    "easeM": 50
   },
   {
