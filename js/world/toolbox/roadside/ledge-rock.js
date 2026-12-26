@@ -1,6 +1,6 @@
 // A road hewn into a jungle cliff: living rock straight up from its inner edge and straight down from its outer one, ferns, hanging vines and broad leaves rooted on it, overhangs that reach across the road. [deathroad treatment, 24 Dec 2026]
 //
-//   scene "ledgeRock": { "spans": [[fromM, toM], …], "footM": how far from the road's middle the wall stands, 4.3; "edgeM": and the edge of the drop, 3.9; "maxM": the wall no higher than this, 13; "tall": [[fromM, toM, maxM], …] higher there;
+//   scene "ledgeRock": { "spans": [[fromM, toM], …], "footM": how far from the road's middle the wall stands, 4.3; "edgeM": and the edge of the drop, 3.9; "maxM": the wall no higher than this, 13; "minM": and none lower than this, 1.3 (.35: it grows out of the verge at its ends instead of starting with a sawn face [machupicchu treatment]); "tall": [[fromM, toM, maxM], …] higher there;
 //     "deepM": how far down the rock below the road is drawn, 26; "roofs": [{ "fromM", "toM", "highM": 11, "outM": how far past the road's middle it reaches, 1.5 }]; "bare": [[fromM, toM], …] no plants there (falling water); "gaps": [[fromM, toM], …] no rock at all; "level": [[fromM, toM], …] none below the road there, where the land beside it lies level; "bays": [[fromM, toM, footM], …] where the wall stands back for a lorry to wait;
 //     "color", "color2": the rock's two greys, "green": [two greens], "plants": how thick they grow, 1; "chapters": [[fromM, { "tint": the stone's cast, "grow": −.3….3 how much more moss, "plants": times as thick, "vines": their share, .22, "red": 0–1 how many bromeliads in flower }], …] each going over into the next in 300 m; "cushions": "#colour": round bushes in place of ferns, vines and leaves, a chapter's share "red" of them in flower in that colour; "hang": 0 no vines under the overhangs (dry pale stone); "lip": tufts and small ferns per metre along the edge of the drop and the wall's foot, 0; "seed" }
 //   const R = new LedgeRock(parent, cfg, { frameAt, heightAt, end, low, gain: how much brighter it is painted (a renderer without a stone skin of its own) })      R.group · R.tick(dt, camera) · R.dispose()
@@ -105,7 +105,7 @@ export class LedgeRock {
     const wallH = (i) => up[i] * this._on(W[i].s), deepH = (i) => -dn[i] * this._on(W[i].s) * (q.level || []).reduce((k, [a, b]) => Math.min(k, 1 - held(W[i].s, a, b, 14)), 1), out = { wall: [], drop: [] }, J = this.low ? 7 : 13;
     for (let i = 1; i < W.length - 1; i++) {
       const w = W[i], { s, h, room } = w, H0 = wallH(i), seed = q.seed + (sd > 0 ? 50 : 0), roof = (q.roofs || []).map((r) => ({ ...r, k: held(s, r.fromM, r.toM, 16) })).find((r) => r.k > 0);
-      if (H0 > 1.3) {
+      if (H0 > (q.minM ?? 1.3)) {
         const H = Math.min(H0 * (.8 + .2 * near(wallH, i) / Math.max(.1, H0)), this._max(s)), P = [], bend = Math.min(1, (room - w.foot) / 6), R = roof && roof.k * ss(1, 1.3, H / roof.highM), N = R ? J + 9 : J; P.push([Math.min(room, w.foot - 1.15), -.14, .8], [Math.min(room, w.foot - .5), .10, .8]); let l0 = w.foot;
         for (let j = 0; j <= N; j++) {
           const t = j / N, y = .22 + (H - .22) * t; while (l0 < w.foot + 15 && h(l0) < y) l0 += .7;      // (where the land itself has this height)

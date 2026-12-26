@@ -4149,6 +4149,20 @@ One damp road surface with about 200 junctions, PPG Place as mirrored glass, the
 - [x] Shared engine: distance to the road line for trees and poles, heights kept for things at sea, homes by their front door, rock, wet roads, own weather on five routes, Uyuni's gold and mirror
 - [ ] Still open: famous sights, repeated faults, the weakest routes (Project doc route-audit-fixes-2026-12-23)
 
+## v1.119.0 — Machu Picchu: the Pittsburgh treatment (branch `treat-machupicchu-test`, PR #365, 25 Dec)
+
+- Accepted by the owner on 25 Dec 2026. First light in a steaming railway town, a train beside the rider through the gorge, the green steel bridge, fourteen numbered hairpins through cloud forest with one great waterfall met again and again, then through an Inca gate and along planted terraces until the cloud tears open on the whole citadel with Huayna Picchu behind.
+- Liberties he agreed to: about 340 m more road through the gate (8.55 → 8.88 km), Huayna Picchu steeper and a third taller, the citadel a third larger. The climb's timed segment still ends at the old finish.
+- Built in `tools/machupicchu/`, kits in `models/machupicchu/` (2.0 MB zipped); the Inca parts for other Andes routes in `tools/inca/`. New parts, off unless asked: `groundMesh.coreM`, `ledgeRock.minM`, `stepFalls[].rock: false`, `linesideTrain.slope`, `ground.jungle.turfFoot`, model names `…_ashlar` and `…_cesped`.
+- Review 17/30 before its fixes, own score 28 after them. Left: up to about 350 draws at km 2.95 (limit 300) and 2.8 M triangles at km 1.5 (limit 2.7), small cascades look like cloth close up, the river is faint in the cloud of km 4–5; frame rate, motion and a real phone not checked.
+
+## v1.118.0 — Santorini: the Pittsburgh treatment (branch `treat-santorini-test`, PR #366, 25 Dec)
+
+- Accepted by the owner on 25 Dec 2026. Out of the ferry, up a wall of red, black and pale lava with its seven hairpins, along the edge of the caldera into the sunset: basket vines, a buried Bronze Age city beside the road (km 5.4–6.0), Fira and Imerovigli white and dense over the water, Skaros rock, a red gorge with cave houses, then Oia's last 900 m as a marble lane. The sun goes into the sea during the finish view, behind dark windmills.
+- Liberties he agreed to: the caldera's edge brought to about 45 m from the road, the red gorge, the marble lane, the buried city moved beside the road; every picture on its walls is our own. Line, distance, climbs, segments and race rules as before.
+- Built in `tools/santorini/`, kits in `models/santorini/`. New parts, off unless asked: `road.marble`, `rideLight.linger`, `roadKit` keys `live`, `fade`, `shadow`, `items[].beyondM`, `rockCuts[].bands` and `wander`, `sunkLanes[].pitM`.
+- Review 20/30 before its fixes, own score 27 after them and a second round. Heaviest places measured on High: 142 draws (was 297), 1.87 M triangles, shadows included. Left: km 3.3–4.6 is the plainest part, Oia is small from Imerovigli, the ruins look blocky close up; frame rate, motion, Reverse and a real phone not checked.
+
 ## v1.117.0 — Marrakech: the Pittsburgh treatment (branch `treat-marrakech-test`, PR #362, 25 Dec)
 
 - Accepted by the owner on 25 Dec 2026. One evening long: lap 1 from gold to night, lap 2 all by lamplight. Red walls in the last sun, gates over the road, red arcades, a palm grove with a blue garden, a flea market, potters, the tanners' vats, balloons before the Atlas, a pool with its pavilion, straight into the sunset, the covered market, then the great square, where the tower lights from its foot to its top and the lamps come on one by one.
