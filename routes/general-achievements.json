@@ -12,7 +12,6 @@
    "pghhighlights",
    "skaneateles",
    "eriecanal",
-   "kanab",
    "buttevalley",
    "centralpark",
    "lemmon",
@@ -29,7 +28,6 @@
    "paris"
   ],
   "IT": [
-   "cipressapoggio",
    "siena",
    "ghisallo",
    "trecime"
@@ -52,7 +50,6 @@
    "uyuni"
   ],
   "ES": [
-   "jaizkibel",
    "sacalobra",
    "angliru",
    "madrid"
@@ -176,7 +173,6 @@
   "ventoux": "FR",
   "paris": "FR",
   "osnabrueck": "DE",
-  "cipressapoggio": "IT",
   "siena": "IT",
   "ghisallo": "IT",
   "trecime": "IT",
@@ -194,7 +190,6 @@
   "machupicchu": "PE",
   "deathroad": "BO",
   "uyuni": "BO",
-  "jaizkibel": "ES",
   "sacalobra": "ES",
   "angliru": "ES",
   "madrid": "ES",
@@ -272,8 +267,10 @@
   "kotor": "ME",
   "skaneateles": "US",
   "eriecanal": "US",
-  "kanab": "US",
-  "buttevalley": "US"
+  "buttevalley": "US",
+  "jaizkibel": "ES",
+  "cipressapoggio": "IT",
+  "kanab": "US"
  },
  "achievements": [
   {
@@ -496,7 +493,7 @@
    "id": "general-region-it",
    "xp": 250,
    "name": "Giro d’orizzonte",
-   "description": "Ride all four Italian routes",
+   "description": "Ride Siena, the Ghisallo and the Tre Cime",
    "group": "Places",
    "criteria": {
     "type": "region",
@@ -544,7 +541,7 @@
    "id": "general-region-es",
    "xp": 250,
    "name": "Cuatro Vientos",
-   "description": "Ride all four routes in Spain",
+   "description": "Ride all three routes in Spain",
    "group": "Places",
    "criteria": {
     "type": "region",

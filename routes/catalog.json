@@ -22385,6 +22385,7 @@
   },
   {
     "id": "cipressapoggio",
+    "retired": true,
     "name": "Cipressa e Poggio",
     "park": "San Lorenzo al Mare → Cipressa → Poggio → Sanremo, Liguria, Italy",
     "file": "routes/parks/cipressapoggio.gpx",
@@ -72854,6 +72855,7 @@
   },
   {
     "id": "jaizkibel",
+    "retired": true,
     "name": "Jaizkibel",
     "park": "Hondarribia → Alto de Jaizkibel → Pasaia → Donostia-San Sebastián, Basque Country, Spain",
     "file": "routes/parks/jaizkibel.gpx",
@@ -550994,6 +550996,7 @@
   },
   {
     "id": "kanab",
+    "retired": true,
     "name": "Kanab Canyon",
     "park": "Kanab → the arches → Kanab Creek Canyon → Hoodoo Rim → the tunnel, Utah, United States",
     "file": "routes/parks/kanab.gpx",

@@ -24,7 +24,7 @@ export const TOURS = [
       LV('lv-loop', 'Tour des Brumes', 'The queen stage'), LV('lv-pic', 'Ascension du Pic', 'The summit finale')] },
   // [italy, 15 Dec] (owner: "A new tour should be built from them"; the order and the name the owner's answers) sea, dust, lake, rock
   { id: 'corsa-quattro-terre', name: 'Corsa delle Quattro Terre', where: 'Italy · sea, dust, lake and rock', region: 'Italy', image: 'routes/places/siena.webp', field: { size: 25, mode: 'teams' },
-    stages: [{ item: 'builtin-park-cipressapoggio', name: 'Cipressa e Poggio', sub: 'The Riviera: two climbs and a sprint' }, { item: 'builtin-park-siena', name: 'Siena', sub: 'White roads to the Campo' },
+    stages: [{ item: 'builtin-park-amalfi', name: 'Amalfi Coast', sub: 'Along the cliffs above the sea, then up to Ravello' }, { item: 'builtin-park-siena', name: 'Siena', sub: 'White roads to the Campo' },
       { item: 'builtin-park-ghisallo', name: 'Ghisallo', sub: 'Lake Como, then up through the chestnuts' }, { item: 'builtin-park-trecime', name: 'Tre Cime', sub: 'The summit finale in the Dolomites' }] },
   { id: 'vuelta-al-valle', name: 'Cali Classic', where: 'Colombia · the two climbs above Cali', region: 'Colombia', image: 'routes/places/picodeaguila.webp', field: { size: 20, mode: 'teams' },
     stages: [{ item: 'builtin-park-km18', name: 'KM18' }, { item: 'builtin-park-picodeaguila', name: 'Pico de Águila' }] },
@@ -38,9 +38,9 @@ export const TOURS = [
     stages: [{ item: 'builtin-park-vallesagrado', name: 'Valle Sagrado', sub: 'Up the river to the terraces of Ollantaytambo' }, { item: 'builtin-park-machupicchu', name: 'Machu Picchu', sub: 'Hairpins through the cloud to the citadel’s gate' },
       { item: 'builtin-park-deathroad', name: 'Death Road', sub: 'The queen stage: 1,800 m up a one-lane ledge' }, { item: 'builtin-park-uyuni', name: 'Salar de Uyuni', sub: 'Out across the salt, home over the mirror' }] },
   // [spain, 16 Dec] (owner: Sa Calobra the climb only, the Angliru true to life, Madrid four laps of a golden evening)
-  // the coast, the knot, the inferno, the city
-  { id: 'vuelta-cuatro-vientos', name: 'Vuelta de los Cuatro Vientos', where: 'Spain · coast, rock, inferno and the capital', region: 'Spain', image: 'routes/places/sacalobra.webp', field: { size: 30, mode: 'teams' },
-    stages: [{ item: 'builtin-park-jaizkibel', name: 'Jaizkibel', sub: 'Over the green mountain to San Sebastián' }, { item: 'builtin-park-sacalobra', name: 'Sa Calobra', sub: 'From the cove, through the knot, to the pass' },
+  // the knot, the inferno, the city
+  { id: 'vuelta-cuatro-vientos', name: 'Vuelta de los Cuatro Vientos', where: 'Spain · rock, inferno and the capital', region: 'Spain', image: 'routes/places/sacalobra.webp', field: { size: 30, mode: 'teams' },
+    stages: [{ item: 'builtin-park-sacalobra', name: 'Sa Calobra', sub: 'From the cove, through the knot, to the pass' },
       { item: 'builtin-park-angliru', name: 'Angliru', sub: 'The queen stage: ramps of 23.5 %' }, { item: 'builtin-park-madrid', name: 'Madrid', laps: 4, sub: 'Four laps of the capital for the sprinters' }] },
   // [japan, 16 Dec] (owner: all cherry blossom; Fuji the full climb; Tokyo the Palace and Ginza at dusk, four laps)
   // the sea, the old capital, the mountain, the city at dusk
@@ -138,17 +138,17 @@ export const TOURS = [
     stages: [{ item: 'builtin-park-eriecanal', name: 'Towpath Time Trial', startM: 1950, lengthM: 3300, km: 3.3, climbM: 1, sub: 'A flat gravel prologue beside the canal' },
       { item: 'builtin-park-eriecanal', name: 'Erie Canal', sub: 'Gravel towpath, farm hills and a climb through the maples' }, { item: 'builtin-park-skaneateles', name: 'Skaneateles Lake', sub: 'Along the shore, then up to Bacon Hill for the view' }] },
   // [grid replacements, 24 Dec 2026]
-  { id: 'canyon-country', name: 'Canyon Country tour', where: 'Utah · Arizona', region: 'United States', image: 'routes/places/kanab.webp', field: { size: 24, mode: 'teams' },
-    stages: [{ item: 'builtin-park-kanab', name: 'Kanab Canyon', sub: 'Past the arches, over Hoodoo Rim and through the tunnel' }, { item: 'builtin-park-kanab', name: 'Hoodoo Rim Hill Climb', startM: 8280, lengthM: 3670, km: 3.7, climbM: 118, sub: 'Between the canyon walls, against the clock' }, { item: 'builtin-park-buttevalley', name: 'Butte Valley', sub: 'Gravel under the Mittens at sunset, a sprint down the movie street' }, { item: 'builtin-park-lemmon', name: 'Mount Lemmon', sub: 'From the saguaros to the pines' }] },
+  { id: 'canyon-country', name: 'Canyon Country tour', where: 'Utah · Arizona', region: 'United States', image: 'routes/places/buttevalley.webp', field: { size: 24, mode: 'teams' },
+    stages: [{ item: 'builtin-park-buttevalley', name: 'Butte Valley', sub: 'Gravel under the Mittens at sunset, a sprint down the movie street' }, { item: 'builtin-park-lemmon', name: 'Mount Lemmon', sub: 'From the saguaros to the pines' }] },
   // [pittsburgh, 21 Dec 2026] winter's own: the park in its last gold, the fjord road under the northern lights, then home for Christmas
   { id: 'tour-of-lights', name: 'Tour of Lights', where: 'Central Park, the Lofoten islands and Pittsburgh · from the last leaves to Christmas', region: 'United States', image: 'routes/places/pghoakland.webp', field: { size: 30, mode: 'teams' },
     stages: [{ item: 'builtin-park-centralpark', name: 'Central Park', laps: 2, sub: 'Two laps in the low autumn sun' }, { item: 'builtin-park-lofoten', name: 'Lofoten', sub: 'Snow, moonlight and the northern lights' }, { item: 'builtin-park-pghoakland', name: 'Pittsburgh: Oakland', sub: 'Through the glass rooms of Phipps, then home to the Christmas market' }] },
 ];
 export const TOUR_BY_ID = Object.fromEntries(TOURS.map((t) => [t.id, t]));
 /** A stage on a map or route that is gone → the one that took its place (tours under way and tours of your own). */
-export const itemNow = (id) => { const s = String(id || ''); return /^builtin-graph-cny\b/.test(s) ? 'builtin-park-eriecanal' : /^builtin-graph-skan\b/.test(s) ? 'builtin-park-skaneateles' : /^builtin-graph-(outwest|ow)\b/.test(s) ? (/butte-valley|johnson-canyon/.test(s) ? 'builtin-park-buttevalley' : 'builtin-park-kanab') : s === 'builtin-park-pghchristmas' || /^builtin-graph-pgh\b/.test(s) ? 'builtin-park-pghoakland' : /^builtin-graph-nyc\b/.test(s) ? 'builtin-park-centralpark' : id; };
+export const itemNow = (id) => { const s = String(id || ''); return /^builtin-graph-cny\b/.test(s) ? 'builtin-park-eriecanal' : /^builtin-graph-skan\b/.test(s) ? 'builtin-park-skaneateles' : /^builtin-graph-(outwest|ow)\b/.test(s) ? 'builtin-park-buttevalley' : s === 'builtin-park-pghchristmas' || /^builtin-graph-pgh\b/.test(s) ? 'builtin-park-pghoakland' : /^builtin-graph-nyc\b/.test(s) ? 'builtin-park-centralpark' : id; };
 /** [retired routes, 26 Dec 2026] The routes taken off the menu (routes/catalog.json "retired") → a neighbour, for a stage that still has to be ridden. */
-export const RETIRED = { 'builtin-park-windypoint': 'builtin-park-lemmon', 'builtin-park-queenstown': 'builtin-park-crownrange', 'builtin-park-franschhoek': 'builtin-park-swartberg', 'builtin-park-ushuaia': 'builtin-park-chalten', 'builtin-park-buttertubs': 'builtin-park-snaefell' };
+export const RETIRED = { 'builtin-park-windypoint': 'builtin-park-lemmon', 'builtin-park-queenstown': 'builtin-park-crownrange', 'builtin-park-franschhoek': 'builtin-park-swartberg', 'builtin-park-ushuaia': 'builtin-park-chalten', 'builtin-park-buttertubs': 'builtin-park-snaefell', 'builtin-park-jaizkibel': 'builtin-park-sacalobra', 'builtin-park-cipressapoggio': 'builtin-park-amalfi', 'builtin-park-kanab': 'builtin-park-buttevalley' };
 /** A tour's stages without the retired routes. Ridden ones stay as they were. In one of our tours under way a coming stage is dropped where the tour itself
  *  dropped it, unless it is the only one left (the tour still needs its finish); otherwise the neighbour takes its place, ridden whole. */
 function withoutRetired(t, active) {
