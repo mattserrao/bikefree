@@ -33,6 +33,6 @@ def apply(S, api):
     S['landPaint'] = {'file': 'textures/land/aoraki.webp', 'box': json.load(open(os.path.join(plan.ROOT, 'tools/aoraki/box.json'))), 'nearM': 5.2}; q = plan.TARN[9]; la, lo = W.at(q[0], q[1] * .8); S['stillLake'] = {'lat': la, 'lon': lo, 'fromM': 19980, 'toM': 20800, 'easeM': 60, 'ripple': .7, 'strong': .92}
     # the road: a chip-sealed country road, worn pale, a middle line and nothing else
     S['road'] = {'markings': 'fr', 'surface': 'worn', 'zones': [{'fromM': 0, 'toM': END, 'surface': 'worn', 'tone': 1.16, 'warm': .03, 'pavedM': 6.8, 'centre': .95, 'edges': False, 'patches': .12}]}
-    S['mountainRoad'] = {'tunnels': [], 'waterfalls': [], 'guardwalls': [], 'culverts': {'fromM': 400, 'toM': 27000, 'minDepthM': 2.5, 'maxCount': 14}}; S['boards'] = [b for b in S['boards'] if b['atM'] < 25500]
+    S['mountainRoad'] = {'tunnels': [], 'waterfalls': [], 'guardwalls': [], 'culverts': {'fromM': 400, 'toM': 9600, 'minDepthM': 2.5, 'maxCount': 6}}; S['boards'] = [b for b in S['boards'] if b['atM'] < 25500]
     S['finishView'] = {'coastM': 22, 'brakeMps2': 2.8, 'side': 'right', 'bearingDeg': 354, 'pushM': 10, 'liftM': 7, 'pitchDeg': 9, 'arcM': 6, 'arcUpM': 3, 'clearM': 260}
     S['preview'] = {'positionM': 25200, 'camera': 'chase'}

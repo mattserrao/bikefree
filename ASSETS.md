@@ -8263,10 +8263,10 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 
 | id | kit | triangles (LOD 0 / 1 / 2) | used by |
 |---|---|---|---|
-| `ak_wornrocka` | aoraki/rocks.json | 456 / 154 / 48 | aoraki |
-| `ak_wornrockb` | aoraki/rocks.json | 456 / 154 / 48 | aoraki |
-| `ak_wornrockc` | aoraki/rocks.json | 456 / 154 / 48 | aoraki |
-| `ak_wornrockd` | aoraki/rocks.json | 2736 / 924 / 288 | aoraki |
+| `ak_erratica` | aoraki/rocks.json | 1386 / 374 / 96 | aoraki |
+| `ak_erraticb` | aoraki/rocks.json | 1386 / 374 / 96 | aoraki |
+| `ak_erraticc` | aoraki/rocks.json | 1386 / 374 / 96 | aoraki |
+| `ak_erraticd` | aoraki/rocks.json | 8316 / 2244 / 576 | aoraki |
 | `nz_rockstack` | aotearoa/crown.json | 837 / 591 / 210 | crownrange |
 | `nz_oldbridge` | aotearoa/queens.json | 2615 / 729 | queenstown |
 | `nz_rockstack` | aotearoa/queens.json | 837 / 210 | queenstown |
@@ -8648,7 +8648,7 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 | textures/ktx2/rock-nra.ktx2 | 169 | alpedhuez, amalfi, angliru, aoraki, apostles, athens |
 | textures/ktx2/turf-albedo.ktx2 | 321 | amalfi, angliru, aoraki, apostles, athens, atlantic |
 | textures/ktx2/turf-nra.ktx2 | 316 | amalfi, angliru, aoraki, apostles, athens, atlantic |
-| textures/land/aoraki.webp | 404 | aoraki, js/app/place-hero.js, js/engine/cloud-fall.js, js/engine/more-trees.js, js/engine/prop-models.js, js/engine/routes.js |
+| textures/land/aoraki.webp | 404 | aoraki, js/app/place-hero.js, js/engine/adopt.js, js/engine/cloud-fall.js, js/engine/more-trees.js, js/engine/prop-models.js |
 | textures/land/dynjandi.webp | 330 | dynjandi, js/app/place-hero.js, js/engine/falls.js, js/engine/iceland-trees.js, js/engine/routes.js, js/engine/world.js |
 | textures/land/giants.webp | 384 | alpedhuez, amalfi, angliru, aoraki, apostles, athens |
 | textures/land/haleakala.webp | 55 | haleakala, js/app/place-hero.js, js/engine/cloud-fall.js, js/engine/glory.js, js/engine/land-paint.js, js/engine/more-trees.js |
@@ -9384,7 +9384,7 @@ Every field a route's scene may have (`js/world/toolbox/scene-schema.js` has the
 | `shoreCellM` |  | [venice] the cells of the shore field (m; 16 when not said): finer where a road runs on narrow quays | 5 |
 | `groundMesh` | fineCells, easeM, coreM, riseM, fineRoad, fineRanges, pathsInBank, pathsInBankWhy, terraces | ([stelvio treatment] terraces: [[fromM, toM], …]: stretches held up by terraceWalls, where the land drops right behind the wall) cells across the finest 96 m ground patch (16 = 6 m; 32 = 3 m for hairpin roads); [machupicchu treatment] coreM: how far out from … | 111 |
 | `noHerds` |  | [milford treatment] true: none of the country’s own sheep, deer and cattle beside the road (a rainforest, a boulder valley) | 21 |
-| `noStartGantryM` |  | [denali treatment] metres (within 150) where a timed segment begins without a gantry of its own | 6 |
+| `noStartGantryM` |  | [denali treatment] metres (within 150) where a timed segment begins without a gantry of its own | 7 |
 | `noGantryM` |  | [paris treatment] metres (within 150) where a timed segment ends without a gantry of its own: a sight stands behind it, or the race has its gate elsewhere; [atlantic treatment] { "start": metres }: the same where one begins | 42 |
 | `raceDay` | winter, look, crowd, camps, barriers, barrierStyle, boardColors, boardRun, kom, kmToGo, flammeRouge, finishM, helicopter, noCrowd, paint, paintWords, paintMany, spray, paintSeed, paintInks, paintLogos, paintClean, fanShirts, tops, hats, ownLook, mild, labels, flags, startM, peopleReachM, cardReachM, campReachM, banners, perches, fromM, tentSide, bankM, trousers, cheers, ownArch, floors | [wuling treatment] floors: [[fromM, toM, side -1 \| 1, metres over the road, true: in the new engine too], …]: slabs of placed models that the crowd stands on; [tokyo treatment] tops: what all the spectators wear, in place of the game's bright mix, mild: true,… | 108 |
 | `eventDay` | name, taglines, startM, crowd, banners, kmBoards, closures, marshals, peopleReachM, cardReachM, crowdFromM, flags, barriers, camps | [osnabrueck] a city on event day (taglines: the three event-banner lines under the name, e.g. place, distance, motto — shared code carries no city words): crowd-control barriers across every side street the route meets (red-white boards, closed signs and hi-v… | 1 |

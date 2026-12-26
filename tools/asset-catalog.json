@@ -3474,6 +3474,66 @@
    "landmark": false
   },
   {
+   "id": "ak_erratica",
+   "kit": "models/aoraki/rocks.json",
+   "kind": "rock",
+   "lods": [
+    1386,
+    374,
+    96
+   ],
+   "format": "bikefree-scenery-1",
+   "users": [
+    "aoraki"
+   ],
+   "landmark": false
+  },
+  {
+   "id": "ak_erraticb",
+   "kit": "models/aoraki/rocks.json",
+   "kind": "rock",
+   "lods": [
+    1386,
+    374,
+    96
+   ],
+   "format": "bikefree-scenery-1",
+   "users": [
+    "aoraki"
+   ],
+   "landmark": false
+  },
+  {
+   "id": "ak_erraticc",
+   "kit": "models/aoraki/rocks.json",
+   "kind": "rock",
+   "lods": [
+    1386,
+    374,
+    96
+   ],
+   "format": "bikefree-scenery-1",
+   "users": [
+    "aoraki"
+   ],
+   "landmark": false
+  },
+  {
+   "id": "ak_erraticd",
+   "kit": "models/aoraki/rocks.json",
+   "kind": "rock",
+   "lods": [
+    8316,
+    2244,
+    576
+   ],
+   "format": "bikefree-scenery-1",
+   "users": [
+    "aoraki"
+   ],
+   "landmark": false
+  },
+  {
    "id": "ak_lupins",
    "kit": "models/aoraki/rocks.json",
    "kind": "other",
@@ -3481,66 +3541,6 @@
     1800,
     880,
     400
-   ],
-   "format": "bikefree-scenery-1",
-   "users": [
-    "aoraki"
-   ],
-   "landmark": false
-  },
-  {
-   "id": "ak_wornrocka",
-   "kit": "models/aoraki/rocks.json",
-   "kind": "rock",
-   "lods": [
-    456,
-    154,
-    48
-   ],
-   "format": "bikefree-scenery-1",
-   "users": [
-    "aoraki"
-   ],
-   "landmark": false
-  },
-  {
-   "id": "ak_wornrockb",
-   "kit": "models/aoraki/rocks.json",
-   "kind": "rock",
-   "lods": [
-    456,
-    154,
-    48
-   ],
-   "format": "bikefree-scenery-1",
-   "users": [
-    "aoraki"
-   ],
-   "landmark": false
-  },
-  {
-   "id": "ak_wornrockc",
-   "kit": "models/aoraki/rocks.json",
-   "kind": "rock",
-   "lods": [
-    456,
-    154,
-    48
-   ],
-   "format": "bikefree-scenery-1",
-   "users": [
-    "aoraki"
-   ],
-   "landmark": false
-  },
-  {
-   "id": "ak_wornrockd",
-   "kit": "models/aoraki/rocks.json",
-   "kind": "rock",
-   "lods": [
-    2736,
-    924,
-    288
    ],
    "format": "bikefree-scenery-1",
    "users": [
@@ -123914,6 +123914,7 @@
    "users": [
     "aoraki",
     "js/app/place-hero.js",
+    "js/engine/adopt.js",
     "js/engine/cloud-fall.js",
     "js/engine/more-trees.js",
     "js/engine/prop-models.js",
