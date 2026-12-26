@@ -16,7 +16,7 @@ test('a fountain grows with the ride and never goes out once it plays', () => {
   const f = S.lavaFire.fountains[0]; assert.equal(grownAt(0, f), 0); assert.equal(grownAt(20000, f), 1); let was = 0; for (let s = 0; s < 20000; s += 50) { const k = grownAt(s, f); assert.ok(k >= was); was = k; } for (let t = 0; t < 200; t += .3) { const p = fountainPulse(t, .4); assert.ok(p > .5 && p <= 1.001); }
 });
 test('the rivers run downhill, end to end, and keep out of the road', () => {
-  for (const r of S.lavaFire.rivers.filter((r) => !r.lamp)) { for (let i = 1; i < r.line.length; i++) assert.ok(r.line[i][3] <= r.line[i - 1][3] + .25, `${i}: ${r.line[i - 1][3]} → ${r.line[i][3]}`); const R = riverRows(r.line.map(([a, b, w, y]) => [b * 97000, -a * 111320, w, y])); for (const q of R) assert.ok(Number.isFinite(q.x + q.z + q.nx + q.nz + q.u) && q.half > 3); }
+  for (const r of S.lavaFire.rivers.filter((r) => r.line[0][3] != null)) { for (let i = 1; i < r.line.length; i++) assert.ok(r.line[i][3] <= r.line[i - 1][3] + .25, `${i}: ${r.line[i - 1][3]} → ${r.line[i][3]}`); const R = riverRows(r.line.map(([a, b, w, y]) => [b * 97000, -a * 111320, w, y])); for (const q of R) assert.ok(Number.isFinite(q.x + q.z + q.nx + q.nz + q.u) && q.half > 3); }
 });
 test('the tube clears the road everywhere and opens into its cavern at the lake', () => {
   const c = S.lavaTube; for (let s = c.fromM; s <= c.toM; s += 5) { const P = tubeAt(s, c); assert.ok(P[0] > 5.6 && P[1] > 5.6 && P[2] > 6, `${s}: ${P}`); const [r, h] = wallAt(.5, P); assert.ok(Math.abs(r) < 1e-6 && h > 6); } const [R, L] = tubeAt((c.lake.fromM + c.lake.toM) / 2, c); assert.ok(L > 28 && R < 12); assert.ok(c.lake.shoreM > 7);
