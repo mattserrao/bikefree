@@ -29,8 +29,8 @@
    "gainM": 683,
    "avgGradePct": 6.7,
    "maxGradePct": 13.3,
-   "eleStart": 32.4,
-   "eleEnd": 706.7,
+   "eleStart": 7.6,
+   "eleEnd": 681.9,
    "route": {
     "fromM": 0,
     "toM": 10040
@@ -56,8 +56,8 @@
    "gainM": 163,
    "avgGradePct": 7.2,
    "maxGradePct": 11.8,
-   "eleStart": 543.5,
-   "eleEnd": 706.7,
+   "eleStart": 518.7,
+   "eleEnd": 681.9,
    "route": {
     "fromM": 7780,
     "toM": 10040
