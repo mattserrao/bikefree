@@ -7,22 +7,22 @@
    {
     "id": "hector",
     "name": "Hector Lake",
-    "lat": 51.577562,
-    "lon": -116.308368,
+    "lat": 51.614829,
+    "lon": -116.353365,
     "r": 80
    },
    {
     "id": "crowfoot",
     "name": "Crowfoot Glacier",
-    "lat": 51.659079,
-    "lon": -116.425883,
+    "lat": 51.655299,
+    "lon": -116.412811,
     "r": 80
    },
    {
     "id": "bowlake",
     "name": "Bow Lake",
-    "lat": 51.673898,
-    "lon": -116.450177,
+    "lat": 51.669021,
+    "lon": -116.445796,
     "r": 80
    }
   ],
@@ -30,8 +30,8 @@
    {
     "id": "finish",
     "name": "Finish, Bow Summit",
-    "lat": 51.715779,
-    "lon": -116.499237,
+    "lat": 51.717932,
+    "lon": -116.505328,
     "r": 40
    }
   ]
@@ -108,13 +108,13 @@
    }
   },
   {
-   "id": "icefields-ride-42",
+   "id": "icefields-ride-24",
    "name": "Big day out in Icefields Parkway",
-   "description": "Ride 42 km in Icefields Parkway in one ride",
+   "description": "Ride 24 km in Icefields Parkway in one ride",
    "icon": "distance",
    "criteria": {
     "type": "distance",
-    "km": 42,
+    "km": 24,
     "scope": "ride"
    }
   },
