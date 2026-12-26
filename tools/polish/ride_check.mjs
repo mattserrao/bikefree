@@ -72,7 +72,7 @@ export function rideCheck(id) {
   for (const q of [...(scene.shoreRock?.walls || []), ...(scene.lavaTube ? [{ ...scene.lavaTube, maxM: 8 }] : [])]) for (const s of S) if (s.m >= q.fromM && s.m < q.toM) T.push({ x: s.x - s.fz * 9, z: s.z + s.fx * 9, h: q.maxM ?? 30, w: 30, n: q.lake ? 'lava tube' : 'tuff wall', y: s.y, r: 1 });
   for (const q of scene.hornitos || []) { const s = S[Math.min(S.length - 1, Math.round(q.atM / 50))], k = q.side === 'left' ? -1 : 1; T.push({ x: s.x - s.fz * k * q.lat, z: s.z + s.fx * k * q.lat, h: q.highM, w: q.wideM, n: 'hornito', y: s.y, r: q.wideM / 2 }); }
   for (const q of scene.winePits?.fields || []) for (const s of S) if (s.m >= q.fromM && s.m < q.toM) { const k = q.side === 'left' ? -1 : 1; T.push({ x: s.x - s.fz * k * 11, z: s.z + s.fx * k * 11, h: 1, w: 5, n: 'wine pit', y: s.y, r: 1, fill: true }); }
-  if ((scene.columnRock || scene.grandTrees || scene.lavaSea || scene.iceBreaks) && scene.roadKit?.kit) { const K = kitParts(scene.roadKit.kit); for (const q of scene.roadKit.items || []) { const k = K.get(q.asset), s = S[Math.min(S.length - 1, Math.round(q.atM / 50))]; if (!k || !s || !(q.lat > 2)) continue; const l = q.side === 'left' ? -q.lat : q.lat, x = s.x + s.fx * (q.atM - s.m) - s.fz * l, z = s.z + s.fz * (q.atM - s.m) + s.fx * l; T.push({ x, z, h: k.h * (q.scale || 1), w: k.w * (q.scale || 1), n: q.asset, y: L.heightAt(x, z), r: k.w / 2, fill: FILL.test(q.asset) }); } }
+  if ((scene.columnRock || scene.grandTrees || scene.lavaSea || scene.sculptedRock?.overLand || scene.iceBreaks) && scene.roadKit?.kit) { const K = kitParts(scene.roadKit.kit); for (const q of scene.roadKit.items || []) { const k = K.get(q.asset), s = S[Math.min(S.length - 1, Math.round(q.atM / 50))]; if (!k || !s || !(q.lat > 2)) continue; const l = q.side === 'left' ? -q.lat : q.lat, x = s.x + s.fx * (q.atM - s.m) - s.fz * l, z = s.z + s.fz * (q.atM - s.m) + s.fx * l; T.push({ x, z, h: k.h * (q.scale || 1), w: k.w * (q.scale || 1), n: q.asset, y: L.heightAt(x, z), r: k.w / 2, fill: FILL.test(q.asset) }); } }
   // [roubaix treatment] a kit's things set down on the map (roadKit.items with "ll"): houses, barns, stands
   if (!scene.columnRock && !scene.grandTrees && !scene.iceBreaks && scene.roadKit?.items?.some((q) => q.ll)) { const K = new Map(); for (const f of [scene.roadKit.kit, ...(scene.roadKit.kits || [])]) if (typeof f === 'string') for (const [n, v] of kitParts(f)) K.set(n, v); for (const q of scene.roadKit.items) { const k = q.ll && K.get(q.asset); if (!k) continue; const p = proj.toLocal(...q.ll), z = q.scale || 1; T.push({ x: p.x, z: p.z, h: k.h * z, w: k.w * z, n: q.asset, y: q.y ?? L.heightAt(p.x, p.z), r: k.w * z / 2, fill: FILL.test(q.asset) }); } }
   for (const b of scene.bridges || []) { const s = S.find((s) => s.m >= b.fromM); if (s) T.push({ x: s.x + s.fz * 5, z: s.z - s.fx * 5, h: 4, w: 10, n: 'bridge', y: s.y, r: 1 }); }
@@ -125,7 +125,7 @@ export function rideCheck(id) {
     const e = (o) => L.heightAt(s.x + s.fz * o, s.z - s.fx * o) - s.y, side = (v) => (v > 5 ? 'up' : v < -5 ? 'down' : 'flat'), win = (scene.viewLanes || []).some((w) => s.m >= w.fromM && s.m <= w.toM) ? 'open' : '';
     const band = (scene.vegetation?.zones?.bands || []).findIndex((b) => s.y <= (b.maxM ?? 1e9)), chap = (scene.vegetation?.chapters || []).findIndex((c) => s.m >= c.fromM && s.m < c.toM) + ((scene.ledgeRock?.chapters || []).filter((c) => s.m >= c[0]).length) / 100;
     sig.push([...kinds].sort().join('+') + `|${side(e(25))}|${side(e(-25))}|${win}|${band}|${chap}`);
-    if (hit) { n++; gap = 0; } else { gap += 50; if (gap > worst[0]) worst = [gap, s.m - gap + 50]; }
+    if (process.env.GAPS) (globalThis.GAPS_ ||= []).push([s.m, hit, [...kinds].join('+')]); if (hit) { n++; gap = 0; } else { gap += 50; if (gap > worst[0]) worst = [gap, s.m - gap + 50]; }
   }
   N.close = n / S.length; N.closeGapM = worst[0];
   if (N.close < LIMITS.close) bad('close', worst[1], `something of size beside the road on only ${Math.round(N.close * 100)} % of the ride`); if (worst[0] > LIMITS.closeGapM) bad('close', worst[1], `${(worst[0] / 1000).toFixed(1)} km with nothing of size within 40 m`);
@@ -159,3 +159,4 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === (await import('node:pa
   }
   if (file) writeFileSync(file, JSON.stringify(all));
 }
+if (globalThis.GAPS_) { let r = [], a = null; for (const [m, h, k] of GAPS_) { if (a && a[2] === h) a[1] = m; else r.push(a = [m, m, h]); } console.log(r.map((q) => `${q[0]}-${q[1]}${q[2] ? '#' : '.'}`).join(' ')); }

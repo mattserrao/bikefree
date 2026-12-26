@@ -186,7 +186,8 @@ def aoraki():
     flock = lambda a, b, lat, n: {'kind': 'flock', 'path': [{'atM': m, 'side': -1, 'lateralM': lat + 6 * (i % 2)} for i, m in enumerate(every(a, b, 60))], 'animal': 'sheep', 'n': n, 'dog': 'collie', 'speed': .5, 'oval': [11, 6], 'drawM': 600, 'label': 'merinos on the move'}
     S['life'].update(eagles=5, ravens=2, movers=[flock(2340, 2880, 24, 26), flock(6900, 7500, 24, 30)])
     S['finishView'] = {**FINISH_VIEW, 'coastM': 26, 'bearingDeg': 4, 'side': 'right', 'pushM': 8, 'liftM': 12, 'pitchDeg': 10, 'arcM': 8, 'arcUpM': 5}
-    S['preview'] = {'positionM': 15700, 'camera': 'chase'}; return S
+    S['preview'] = {'positionM': 15700, 'camera': 'chase'}
+    from aoraki import dress; return dress(S, dict(R=R, put=put, pinned=pinned, row=row, info=info, town=town, race=race, FLAGS=[FERN, NZ, FERN, NZ, JADE]))      # [aoraki treatment, 26 Dec 2026] (tools/aoraki/: the ride as it is now)
 
 
 # ====================================================================================== Milford Road
