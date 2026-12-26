@@ -416,7 +416,7 @@ export class StylizedTerrain {
       // [tokyo's park] old cherries over the road and the water, and their petals (toolbox/vegetation/sakura-grove.js)
       if (this.config.sakura && this.avenue) {
         let g = null, G = null; yield { wait: import('./toolbox/vegetation/sakura-grove.js').then(async (x) => { g = x; G = await x.loadGrove(); }).catch((e) => { G = null; console.warn(`cherry grove: ${e.message}`); }) };
-        if (G) { const q = this.config.sakura; this._groveAt = g.planGrove(q, { route: this.route, index: this.index, groundAt: floorAt, buildings: this.footprintPlan.buildings, shores: this.avenue.shores }); this.grove = new g.SakuraGrove(this.group, G, this._groveAt, { low, uplight: q.uplight ?? .6 }); this.petalFall = new g.PetalFall(this.group, q, { frameAt: (s) => this.landscape.frameAt(s), groundAt: floorAt, heightAt, low }); if (light) for (const t of this._groveAt) light.spot(t.x, t.z, 7.5, '#ffd2b8', .5 * (q.uplight ?? .6)); }
+        if (G) { const q = this.config.sakura; this._groveAt = g.planGrove(q, { route: this.route, index: this.index, groundAt: floorAt, buildings: this.footprintPlan.buildings, shores: this.avenue.shores }); this.grove = new g.SakuraGrove(this.group, G, this._groveAt, { low, uplight: q.uplight ?? .6, bands: q.bands }); this.petalFall = new g.PetalFall(this.group, q, { frameAt: (s) => this.landscape.frameAt(s), groundAt: floorAt, heightAt, low }); if (light) for (const t of this._groveAt) light.spot(t.x, t.z, 7.5, '#ffd2b8', .5 * (q.uplight ?? .6)); }
       }
       if (SK && this.avenue) {
         const trees = this.config.treeRows?.length ? Object.values(planTreeRows(this.config.treeRows, this.route, this.index, floorAt, this.footprintPlan.buildings, { avenue: this.config.avenue, toLocal: (la, lo) => this.proj.toLocal(la, lo) })).flat() : [], clear = [...(this._groveAt || []).map((t) => ({ x: t.x, z: t.z, r: .7 })), ...trees.map((t) => ({ x: t.x, z: t.z, r: .7 })), ...(this._routePlace || []).map((q) => ({ x: q.x, z: q.z, r: q.clearM ? 3 : .8 }))];
@@ -453,6 +453,8 @@ export class StylizedTerrain {
         if (W && this.config.fireworks.from) this.fireworks.risesFrom(this.config.fireworks.from.map(([la, lo, y]) => ({ ...toLocal(la, lo), y })), this.config.fireworks);      // [sydney treatment] (off a bridge or from boats, in place of the roofs)
         if (Y) this.skySleigh = new Y.SkySleigh(this.group, this.config.skySleigh, { frameAt: (s) => this.landscape.frameAt(s), low });
       }
+      if (this.config.street?.shadow && this.streetKit?.mesh) yield { wait: import('./toolbox/roadside/road-kit.js').then((x) => { if (this.streetKit?.mesh) x.farShadows(this.streetKit, this.config.street.shadow); }) };      // [kyoto treatment]
+      if (this.config.fireflies && this.landscape.frameAt) yield { wait: import('./toolbox/effects/fireflies.js').then((x) => { (this._glassOwn ||= []).push(new x.Fireflies(this.group, this.config.fireflies, { frameAt: (s) => this.landscape.frameAt(s), heightAt, low })); }) };      // [kyoto treatment]
       if (this.config.waterLanterns && this.landscape.frameAt) yield { wait: import('./toolbox/effects/water-lanterns.js').then((x) => { (this._glassOwn ||= []).push(new x.WaterLanterns(this.group, this.config.waterLanterns, { frameAt: (s) => this.landscape.frameAt(s), heightAt, low })); }) };      // [hanoi treatment]
       // [pittsburgh showcase, 22 Dec 2026] a conservatory the road goes through (toolbox/structures/glasshouse.js), its lamps and domes lit after dark
       if (this.config.glasshouses?.length) {

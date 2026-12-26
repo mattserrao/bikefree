@@ -79,3 +79,4 @@ def afar(seed, W=92, D=72):      # a quarter of the town far off: roofs in rows,
         return m
     return f
 for i in range(4): thing(f'ky_far{i}', 92, 72, 1900)(afar(60 + i))
+from . import corners      # (what breaks the rows)

@@ -31,26 +31,31 @@ G = Grid(); WATER = land.WET.buffer(1.0)
 reserve = lambda g: G.add(g)
 def clear(g, road_=5.0, water=True): return ROAD.distance(g) > road_ and not G.hit(g) and not (water and WATER.intersects(g) and WATER.intersection(g).area > .6)
 def pts(a, b, sd, more=.1, step=3): return [tuple(off(m, sd * (edge(min(max(m, a + .1), b - .1), sd) + more))) for m in np.arange(a, b + .1, step)]
-def row(P, side, names, SIZE, gap=.06, seed=0, step=1.2, near=None, water=True, cols=CLOTH, y=None, skip=()):
+def row(P, side, names, SIZE, gap=.06, seed=0, step=1.2, near=None, water=True, cols=CLOTH, y=None, skip=(), W0=False):
     """houses wall to wall along the points P, fronts on them, looking to their right (side 1) or left (−1)"""
     rr = random.Random(seed); ln = LineString(P); t, last, n = 0.0, [], 0
     while t < ln.length - 3:
         pick = [q for q in names if q not in last[-3:]] or list(names); rr.shuffle(pick); done = False
         for a in pick:
-            W, D = SIZE[a]
+            k = 1 if W0 else rr.choice((.93, 1, 1, 1.07, 1.14)); W, D = SIZE[a][0] * k, SIZE[a][1] * k
             if t + W > ln.length + .8: continue
             A, B = np.array(ln.interpolate(t).coords[0]), np.array(ln.interpolate(min(ln.length, t + W)).coords[0]); u = N8(B - A); f = side * np.array((u[1], -u[0])); bow = max([0] + [-float((np.array(ln.interpolate(t + W * k).coords[0]) - A) @ f) for k in (.25, .5, .75)]); p = (A + B) / 2 - f * (bow + .02); g = foot(p, f, W - .1, D)
             if any(g.intersects(s) for s in skip) or not clear(g, near or 4.0, water): continue
-            m = find(*p); hs = TOP(m) if y is None else y; put(a, p, f, hs, paint=rr.choice(cols)); G.add(g); BOXES.append(g); last.append(a); t += W + gap; n += 1; done = True; break
+            m = find(*p); hs = TOP(m) if y is None else y; put(a, p, f, hs, paint=rr.choice(cols), **({'scale': k} if k != 1 else {})); G.add(g); BOXES.append(g); last.append(a); t += W + gap; n += 1; done = True; break
         if not done: t += step
     return n
 def street(a, b, sd, names, SIZE, seed, more=.12, **k): return row(pts(a, b, sd, more), -sd, names, SIZE, seed=seed, **k)      # (along the ride: a house on its right looks left)
 
 
-HOUSES = [f'ky_h{i}' for i in range(12)]; QUIET = ['ky_h9', 'ky_h3', 'ky_h6', 'ky_h1', 'ky_h11', 'ky_h0', 'ky_h9', 'ky_kura2']; SHOPS = ['ky_h0', 'ky_h2', 'ky_h4', 'ky_h5', 'ky_h7', 'ky_h8', 'ky_h10', 'ky_h1']; TEAH = [f'gi_t{i}' for i in range(5)]
+HOUSES = [f'ky_h{i}' for i in range(15)] + ['ky_kura3', 'ky_h14']; QUIET = ['ky_h14', 'ky_h12', 'ky_kura3', 'ky_h9', 'ky_h3', 'ky_h6', 'ky_h1', 'ky_h11', 'ky_h0', 'ky_h9', 'ky_kura2']; SHOPS = ['ky_h12', 'ky_h13', 'ky_h14', 'ky_kura3', 'ky_h0', 'ky_h2', 'ky_h4', 'ky_h5', 'ky_h7', 'ky_h8', 'ky_h10', 'ky_h1']; TEAH = [f'gi_t{i}' for i in range(6)]
 LINE = N8(np.array(at(LANE[1] - 40)) - np.array(at(LANE[0] + 60))); PAGODA = np.array(at(BENDP - 30)) + LINE * 88; AV = N8(np.array(at(HEIAN[1] - 60)) - np.array(at(HEIAN[0] + 60))); SHRINE = np.array(at(HEIAN[1] - 30)) + AV * 92
 
 
+EVENTS = [(700, 1, 'ev_garden'), (786, -1, 'ev_lane'), (872, 1, 'ev_bath'), (950, -1, 'ev_shrine'), (1030, 1, 'ev_lane'), (1100, -1, 'ev_yagura'), (1180, 1, 'ev_garden'), (1300, -1, 'ev_brew'), (1380, 1, 'ev_lane'), (1520, -1, 'ev_garden'), (1650, -1, 'ev_lane'),
+          (1850, 1, 'ev_brew'), (1920, -1, 'ev_garden'), (1990, 1, 'ev_lane'), (2060, -1, 'ev_shrine'), (2130, 1, 'ev_yagura'), (2200, -1, 'ev_lane'), (2360, 1, 'ev_lane'), (2450, -1, 'ev_garden'), (2570, 1, 'ev_shrine'), (2670, -1, 'ev_lane'),
+          (3050, -1, 'ev_lane'), (3140, 1, 'ev_garden'), (3250, -1, 'ev_shrine'), (3500, 1, 'ev_lane'), (3600, 1, 'ev_garden'), (3800, -1, 'ev_yagura'), (3870, 1, 'ev_lane'), (4590, 1, 'ev_garden'), (4670, -1, 'ev_lane'), (5890, 1, 'ev_shrine'), (5950, -1, 'ev_garden'), (6190, -1, 'ev_lane'), (6390, 1, 'ev_lane'),
+          (7060, 1, 'ev_lane'), (7230, -1, 'ev_garden'), (7360, -1, 'ev_lane'), (7490, -1, 'ev_shrine'), (7640, -1, 'ev_bath'), (7930, -1, 'ev_lane'), (8040, 1, 'ev_garden'), (8140, -1, 'ev_yagura'), (8230, 1, 'ev_shrine'), (8310, -1, 'ev_lane'), (8450, 1, 'ev_brew'), (8520, -1, 'ev_garden'),
+          (14330, -1, 'ev_garden'), (14410, 1, 'ev_lane'), (14490, -1, 'ev_shrine'), (14570, 1, 'ev_bath'), (14640, -1, 'ev_yagura')]
 def lay():
     if ITEMS: return ITEMS
     from . import houses, forms; SZ = forms.SIZE; n = {}; R = random.Random(794); perp = lambda v: np.array((v[1], -v[0]))
@@ -81,6 +86,11 @@ def lay():
     for i, (a, d) in enumerate(((-17, 13), (-8, 19), (1, 11.5), (10, 18), (19, 13.5))): put(f'ga_rocks{i % 3}', off(STONE + a, d), (1, i - 2), TOP(STONE) + .06, scale=1.3 if i % 2 else 1.0)
     r = perp(way(NINNA)); reserve(Polygon([tuple(off(NINNA + a, l)) for a, l in ((-44, 6), (44, 6), (44, 52), (-44, 52))])); put('ni_gate', off(NINNA, 27), -r, TOP(NINNA) + 1.0)
     for e in np.arange(16, 43, 6.0): [put('pa_wall', off(NINNA + s * e, 24), -r, TOP(NINNA)) for s in (-1, 1)]
+    # ---- what breaks the rows: one landmark a street, a garden, a side lane or a small shrine every hundred metres or so
+    for m, sd, a in EVENTS:
+        W, D = {'ev_brew': (13.6, 12), 'ev_bath': (10.6, 11), 'ev_yagura': (4.8, 5), 'ev_garden': (10.2, 9.2), 'ev_lane': (5.2, 18.2), 'ev_shrine': (7.8, 10.2)}[a]; back_ = {'ev_bath': 2.6, 'ev_brew': 1.0, 'ev_yagura': .3}.get(a, .2); p = off(m, sd * (edge(m, sd) + back_)); f = -sd * perp(way(m)); g = foot(p, f, W, D)
+        if not clear(g, 4.3): print('  no room for', a, m); continue
+        put(a, p, f, TOP(m), paint=CLOTH[int(m) % len(CLOTH)]); G.add(g); BOXES.append(g); n['breaks'] = n.get('breaks', 0) + 1
     # ---- the streets, chapter by chapter
     kw = dict(SIZE=SZ); two = lambda key, a, b, names, seed, **o: n.__setitem__(key, sum(street(a, b, sd, names, seed=seed + (sd > 0), **{**kw, **o}) for sd in (-1, 1)))
     n['start'] = sum(street(2, 62, sd, SHOPS, seed=1 + sd, more=3.2, **kw) for sd in (-1, 1)); two('market', MARKET0[0] + 8, 1240, SHOPS + ['ky_h3', 'ky_h6'], 10); two('to the hall', 1240, HALL[0] - 56, HOUSES + ['ky_kura'], 20); n['by the hall'] = street(HALL[0] - 54, HALL[1] + 62, -1, QUIET + ['ky_kura', 'ky_h8'], seed=22, **kw); two('brewers', HALL[1] + 62, LANE[0] - 22, ['ky_kura', 'ky_kura2', 'ky_h8', 'ky_h4', 'ky_kura', 'ky_h0', 'ky_h6'], 24)
