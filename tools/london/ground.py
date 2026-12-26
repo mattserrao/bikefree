@@ -39,7 +39,7 @@ ST = [
     (10540, 11262, 8.5, 7, 'gravel', 't', 0, 'none'),      # the Mall, home
     (11262, 11619, 7, 6, 'stone', 7, 6, 'stone'),          # round the Memorial
 ]
-SKIP = {149.4, 4902.8}
+SKIP = {149.4, 4902.8, 11385.1, 11525.4, 11554.6}      # (the last three cross the Memorial's own pavement, in full view of the finish)
 SWAPS = [(2712, 2960)]
 
 
@@ -97,6 +97,7 @@ def apply(S, api):
     A['crossings'] = [640, 1090, 1330, 1620, 1800, 2060, 2440, 2960, 3470, 3890, 4700, 5180, 5560, 5880, 6470]
     red = lambda a, b: {'fromM': a, 'toM': b, 'surface': 'fresh', 'tone': 1.05, 'warm': 0, 'edges': False, 'centre': 0}
     S['road'].update(one=1, summer=1, wear=.8, damp=[[0, .1], [5200, .14], [7000, .4], [9000, .62], [END, .62]], surface='fresh', zones=[red(0, END)], colour=[[a, b, '#935142', [-1800, 200, 640]] for a, b in ((0, 852), (10428, 11619))]); S['road'].pop('tint', None)
+    A['asides'] = [{'fromM': a, 'toM': b, 'side': 'left', 'lat': [13, o], 'kind': 'stone', 'up': -.005} for a, b, o in ((11310, 11400, 23), (11530, 11580, 23))]      # (under the join of the two halves of the Memorial's pavement, which left dark holes)
     A['noPaint'] = [[0, 900], [10380, END]]; L = A['lines'] = []
     for a, b in ((1070, 1610), (1890, 2380), (5660, 5860), (5900, 6050), (9905, 10230)): L.append({'fromM': a, 'toM': b, 'lat': 0, 'on': 4, 'every': 10, 'w': .12})
     for a, b in ((1070, 1610), (1890, 4200), (4260, 5620), (6630, 9840), (9905, 10230)): L.append({'fromM': a, 'toM': b, 'lat': 3.4, 'on': 2, 'every': 8, 'w': .1})
