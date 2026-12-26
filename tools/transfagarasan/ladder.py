@@ -17,7 +17,7 @@ def hill(side, a, b):
 
 
 # (as tools/qc_course.mjs names them: where the land drops right behind a wall; each looked at from the road and from below)
-DROPS = [(24810, 25010, ('mesh-coarse', 'road-floating', 'verge-step')), (25340, 25640, ('mesh-coarse', 'road-floating', 'verge-step')), (25920, 25980, ('mesh-coarse', 'road-floating', 'verge-step')), (26300, 26370, ('mesh-coarse', 'road-floating', 'verge-step')), (27300, 27640, ('mesh-coarse', 'road-floating', 'verge-step')), (27720, 27840, ('mesh-coarse', 'road-floating', 'verge-step')), (28180, 28820, ('mesh-coarse', 'road-floating', 'verge-step')), (29260, 29420, ('mesh-coarse', 'road-floating')), (29960, 30150, ('road-floating', 'verge-step'))]
+DROPS = [(24780, 25010, ('mesh-coarse', 'road-floating', 'verge-step')), (25340, 25640, ('mesh-coarse', 'road-floating', 'verge-step')), (25920, 25980, ('mesh-coarse', 'road-floating', 'verge-step')), (26300, 26370, ('mesh-coarse', 'road-floating', 'verge-step')), (27300, 27640, ('mesh-coarse', 'road-floating', 'verge-step')), (27720, 27840, ('mesh-coarse', 'road-floating', 'verge-step')), (28180, 28820, ('mesh-coarse', 'road-floating', 'verge-step')), (29260, 29420, ('mesh-coarse', 'road-floating')), (29960, 30150, ('road-floating', 'verge-step'))]
 FLOCK = 24310      # (open grass on both sides, below the first wall)
 def apply(S, api):
     it = adder(S); A, B = plan.LADDER; wall = {'color': '#a8a191', 'cope': '#d4cdbd', 'offM': 4.95, 'parapetM': .74, 'leanM': .5, 'verge': '#5a5630', 'vergeLowM': .16, 'maxM': 12, 'pierM': 0, 'minDropM': 1.0}
@@ -40,4 +40,4 @@ def apply(S, api):
     import random; R = random.Random(1970)
     for k in range(120):
         m = R.uniform(24300, 30250); sd = way.uphill(m); l = R.uniform(8.5, 20); la, lo = way.at(m, l if sd == 'right' else -l)
-        if way.metre(la, lo)[1] > 8 and way.metre(la, lo)[0] < 30280: it(f'tf_stanca{k % 3}', m, sd, l, rot=R.randrange(360), scale=round(R.uniform(.7, 1.5), 2), up=-.3)
+        if way.metre(la, lo)[1] > 8 and way.metre(la, lo)[0] < 30280 and way.rise(m, l if sd == 'right' else -l, 2.6)[0] < 1.8: it(f'tf_stanca{k % 3}', m, sd, l, rot=R.randrange(360), scale=round(R.uniform(.7, 1.5), 2), up=-.35)
