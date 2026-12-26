@@ -38,9 +38,9 @@ def apply(S, api):
     S['sculptedRock'] = {'file': 'models/bealach/rock.bin.gz', 'nearM': 230, 'farM': 800, 'reachM': 4200, 'phone': {'_vrachosbeds': .3, '_skye': .6}}
     S['place'] = [q for q in S['place'] if q['asset'] not in ('gb_buttress', 'gb_grid', 'gb_kerb', 'gb_snowpole', 'gb_passing', 'gb_boat', 'gb_phone', 'gb_toposcope')]
     c, s_ = L(1900, 700), L(-14090, -300); S['sights'] = [{'name': 'Sgùrr a’ Chaorachain', 'lat': c[0], 'lon': c[1], 'topM': 760, 'wideM': 1300}, {'name': 'Skye', 'lat': s_[0], 'lon': s_[1], 'topM': 1010, 'wideM': 8000, 'minDeg': 3}]
-    a, b = P.STACK; wall = {'color': '#93857a', 'cope': '#d9d0c0', 'offM': 5.0, 'parapetM': .5, 'leanM': .20, 'maxM': 9, 'pierM': 0, 'minDropM': .7, 'verge': '#74693f', 'earth': True, 'coursesM': .55, 'nearM': 4.6, 'closeM': 16, 'edgeM': 1.9}
+    a, b = P.STACK; wall = {'color': '#93857a', 'cope': '#c6bcab', 'offM': 5.0, 'parapetM': .5, 'leanM': .20, 'maxM': 9, 'pierM': 0, 'minDropM': .7, 'verge': '#7b7038', 'earth': True, 'turf': True, 'coursesM': .55, 'nearM': 4.6, 'closeM': 16, 'edgeM': 1.9}
     S['terraceWalls'] = [{'fromM': p - (4 if i else 0), 'toM': q + (4 if i < len(P.LEGS) - 1 else 0), 'side': 'left' if sd < 0 else 'right', **wall} for i, (p, q, sd) in enumerate(P.LEGS)]
-    marks = [a - 7, *P.TIPS, b + 7]; S['groundMesh'] = {**S['groundMesh'], 'fineCells': 48, 'easeM': [5.4, 13], 'terraces': [[p + 7, q - 7] for p, q in zip(marks, marks[1:]) if q - p > 24], 'wallFeet': True}
+    marks = [a - 7, *P.TIPS, b + 7]; S['groundMesh'] = {**S['groundMesh'], 'fineCells': 48, 'easeM': [5.4, 13], 'abreast': True, 'terraces': [[p + 7, q - 7] for p, q in zip(marks, marks[1:]) if q - p > 24], 'wallFeet': True}
     S['hairpinWalls'] = {'minDropM': 1.2, 'parapetM': .10, 'color': '#8d8074', 'courses': True, 'skip': [[a - 60, b + 60]]}
     # ---- where the ramp is cut into the hill the sandstone stands beside the wheels
     S['rockCuts'] = [{'fromM': p, 'toM': q, 'side': sd, 'footM': 5.0, 'maxM': h, 'minM': 1.2, 'backM': 9, 'bedM': bed, 'jointM': jo, 'deepM': 1.1, 'plain': True, 'color': '#604a3e', 'color2': '#846753', 'wet': .22, 'phone': .15, 'seed': i} for i, (p, q, sd, h, bed, jo) in enumerate(CUTS)]
