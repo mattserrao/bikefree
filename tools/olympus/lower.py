@@ -28,3 +28,5 @@ def apply(S, api):
     for m, sd in ((4180, 'right'), (4560, 'right'), (5330, 'right'), (5620, 'right'), (5880, 'left')): put('kionas2', m, sd, 11, rot=R.uniform(0, 90), scale=.8)
     # among the pines: what is left of an older road of the gods
     for m, sd, a in ((6240, 'right', 'kionas1'), (6330, 'right', 'kionas2'), (6420, 'left', 'kionas0'), (6480, 'right', 'kionas1'), (7060, 'left', 'kionas0'), (7100, 'left', 'kionas1'), (7150, 'left', 'kionas2'), (7480, 'left', 'kionas1'), (7620, 'left', 'kionas0'), (7960, 'right', 'kionas2')): put(a, m, sd, 9.5, rot=R.uniform(0, 90))
+    # a spring by the road between the vines and the wood, a small shrine over it
+    put('krini', 3500, 'right', 9.6, bare=7); put('naiskos', 3478, 'right', 22, bare=11, up=-.3); put('amforeis', 3509, 'right', 8.4); put('erma', 3466, 'right', 8.2); put('fotia', 3490, 'right', 9); put('naiskos', 7330, 'left', 21, bare=11, up=-.3); put('erma', 7312, 'left', 8.2)

@@ -18,6 +18,7 @@ def SPOTS():
 def apply(S, api):
     G = api['G']; R = random.Random(77); put = G.put; I = G.items; y = lambda m, d=0.: round(W.ele(m) + d, 2)
     I.append(off_road('sidirourgeio', plan.FORGE + 14, 27, look_at(plan.FORGE + 14, 27, plan.FORGE - 60), y=y(plan.FORGE + 14, -.7))); G.bare.append([plan.FORGE + 10, 18, 18]); [put('pyr', m, sd, 6.8, gap=.1, scale=1.2) for m in (8230, 8290, 8350) for sd in ('left', 'right')]; [put('kionas2', m, 'left', 9.5, rot=R.uniform(0, 90)) for m in (8560, 8900)]
+    for m, sd, l in ((8960, 'left', 10), (9010, 'right', 17), (9120, 'left', 14), (9290, 'left', 9), (9430, 'left', 12), (10560, 'right', 13), (10690, 'right', 10), (10880, 'right', 11), (11040, 'left', 13), (11190, 'right', 12), (11260, 'left', 11), (11960, 'right', 11), (12090, 'right', 15), (12300, 'left', 10), (12420, 'left', 14), (12820, 'right', 10), (12990, 'left', 12), (13060, 'right', 13), (13250, 'right', 10), (13420, 'left', 11)): put(f'keravnos{R.randrange(3)}', m, sd, l, rot=R.uniform(0, 360), scale=R.uniform(.9, 1.25), up=-.2)      # pines that lightning struck
     # Medusa's garden: men of stone all over the bare ground, more of them the nearer to her
     a, b = plan.GARDEN; n = 0
     for i in range(260):

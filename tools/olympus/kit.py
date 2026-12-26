@@ -10,7 +10,7 @@ from olympus import build as B, figures as F
 from olympus.palace_kit import MARBLE, WARM, SHADE, GOLD, GOLD2
 from olympus.figures import STONE, statue, spear, shield
 THINGS, KIT, REACH, FOOT, GLOW = {}, {}, {}, {}, {}
-A = lambda *v: np.array(v, float); ROCK = ['#a89d8a', '#968b79', '#b8ad99', '#8a806f', '#aea28e']; DARKROCK = ['#5d5650', '#4c4641', '#6a625a', '#57504a']
+A = lambda *v: np.array(v, float); ROCK = ['#a89d8a', '#968b79', '#b8ad99', '#8a806f', '#aea28e']; DARKROCK2 = ['#7d766b', '#6c665c', '#8a8275', '#747064']; DARKROCK = ['#5d5650', '#4c4641', '#6a625a', '#57504a']
 
 
 def thing(name, kit, reach=400, foot=1, glow=None):
@@ -233,6 +233,24 @@ def cleft(far, e):      # one half of the rock that Zeus split: its inner face b
 thing('schisma_l', 'gods', 2600, 0)(lambda far: cleft(far, 1)); thing('schisma_r', 'gods', 2600, 0)(lambda far: cleft(far, -1))
 
 
+def tooth(k):      # a crag that leans out of the storm slope, 9 to 13 m of it over the ground
+    m = M(90 + k); w, h, d, e = ((4.2, 12.5, 3.0, .34), (6.4, 8.5, 3.6, -.22), (3.2, 10.5, 4.4, .16))[k]
+    def f(p): y = p[..., 1]; q = p.copy(); q[..., 0] = p[..., 0] - e * np.clip(y, 0, 99); top = h * (.80 + .20 * np.sin(q[..., 0] * .9 + k * 2) + .10 * np.sin(p[..., 2] * 1.4 + k)); r = box(q, (0, h * .3, 0), (w * .8, h * .85, d * .8), 1.4) + wave(p, 2.4, .8, k) + np.clip(y, 0, 40) * .16; r2 = box(q, (w * 1.15 * (1 if e < 0 else -1), h * .05, .6), (w * .55, h * .5, d * .7), 1.0, yaw=20) + wave(p, 2., .6, k + 3) + np.clip(y, 0, 40) * .10; return np.maximum(np.minimum(r, r2), y - top)
+    return crag(m, f, (-13, -4, -8), (13, 15, 8), DARKROCK2, False, (.6, 1.5), .42, 30 + k, out=.35)
+
+
+def keravnos(far, k):      # a pine that lightning struck: split, black, a little fire still in the split
+    m = M(95 + k); R = np.random.default_rng(40 + k); g = 6 if far else 9; h = (7.5, 5.2, 9.0)[k]; lean = np.array(((.10, 0, .05), (-.16, 0, .03), (.05, 0, -.08))[k]); P = lambda y, s=0, o=0: A(lean[0] * y + s * (.10 + .10 * max(0, y - h * .30) ** 1.15) + o, y, lean[2] * y); C = ['#2b2623', '#39322d', '#201c1a']
+    m.lathe(0, -.5, 0, [(.95, 0), (.62, .6), (.46, 1.3)], g, C[0])
+    for s in (-1, 1):
+        ys = np.linspace(.5, h * (1 if s > 0 else .74), 7); [m.rod(P(a_, s), P(b_, s), .34 * (1 - .75 * a_ / h), .34 * (1 - .75 * b_ / h), g - 3, C[(j + (s > 0)) % 3]) for j, (a_, b_) in enumerate(zip(ys, ys[1:]))]
+        for q in range(4 if not far else 2):
+            y = R.uniform(.42, .92) * ys[-1]; a_ = R.uniform(0, 6.283); L = R.uniform(1.0, 2.2) * (1.15 - y / h); b = P(y, s); e = b + A(math.cos(a_) * L, L * R.uniform(-.1, .5), math.sin(a_) * L); m.rod(b, e, .10, .05, 5, C[1]); far or m.rod(e, e + A(math.cos(a_ + .8) * L * .5, L * .35, math.sin(a_ + .8) * L * .5), .05, .015, 4, C[2])
+    n = len(m.V); [m.rod(P(y), P(y + .62), .11, .07, 5, '#ff7a26') for y in (1.1, 1.7, 2.3)]; m.K[n:] = [(255, 0, 0, 0)] * (len(m.V) - n)
+    return m
+for k_ in range(3): thing(f'keravnos{k_}', 'gods', 700)(lambda far, k=k_: keravnos(far, k))
+
+
 def titanas():      # the Titan who sleeps in the mountainside: brow, nose, lips and beard of rock, 50 m high
     m = M(84); s = 205.; hd = lambda p: F.head(p, None, True, at=(0, 0, 0))
     def f(p): y = p[..., 1]; back = ball(p, (0, -.02, .085), (.19, .20, .115)) + .008 * np.sin(p[..., 0] * 60 + 2 * np.sin(y * 30)) * np.sin(y * 50); return melt(hd(p) + .0020 * np.sin(y * 190 + 3 * np.sin(p[..., 0] * 40)), back, k=.022)
@@ -255,9 +273,10 @@ def poseidon():      # the sea god, waist-deep in the bay, five hundred metres o
 # ================================================================
 def write(name, only=None):
     from pack_kit import pack
+    from olympus.squeeze import squeeze
     sheet = json.load(open(os.path.join(ROOT, 'models/nippon/tokyo-street.json')))['sheet']; fmt = json.load(open(os.path.join(ROOT, 'models/tokyo/oldtown.json')))['format']; out = os.path.join(ROOT, f'models/olympus/{name}.json'); L = [n for n in THINGS if KIT[n] == name]; Q = {}
     for n in L: a, b = THINGS[n](False), THINGS[n](True); Q[n] = [a.pack(), b.pack()]; print(f'  {n:14s} {len(a.I) // 3:6d} {len(b.I) // 3:6d}')
-    json.dump({'format': fmt, 'note': f"Olympus's models ({name}): tools/olympus/kit.py", 'sheet': sheet, 'assets': Q, 'glow': {n: GLOW[n] for n in L if n in GLOW}, 'reach': {n: REACH[n] for n in L}, 'foot': {n: FOOT[n] for n in L}}, open(out, 'w'), separators=(',', ':')); pack(out)
+    json.dump({'format': fmt, 'note': f"Olympus's models ({name}): tools/olympus/kit.py", 'sheet': sheet, 'assets': Q, 'glow': {n: GLOW[n] for n in L if n in GLOW}, 'reach': {n: REACH[n] for n in L}, 'foot': {n: FOOT[n] for n in L}}, open(out, 'w'), separators=(',', ':')); pack(out); squeeze(out)
 
 
 if __name__ == '__main__': [write(k) for k in (sys.argv[1:] or ['town', 'gods'])]
