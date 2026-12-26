@@ -24,7 +24,7 @@ export function thinGrid([w, h], [a, b]) {
 export class SculptedRock {
   constructor(parent, cfg, data, { toLocal, low = false, gain = 1 }) {
     this.cfg = { nearM: 420, farM: 1300, reachM: 9000, ...cfg }; this.low = low; this.group = new THREE.Group(); this.group.name = 'Sculpted rock'; parent.add(this.group); this.mats = new Map();
-    const stone = (name) => { const k = name.match(/_[a-z]+$/)?.[0] || ''; if (!this.mats.has(k)) { const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .8, metalness: 0 }); m.color.setScalar(gain * (gain > 1 ? this.cfg.phone?.[k] ?? 1 : 1)); if (cfg.overLand) m.userData.overLand = true; this.mats.set(k, m); } return this.mats.get(k); };      // (one material for each kind of stone: the engine dresses a material once)
+    const stone = (name) => { const k = name.match(/_[a-z]+$/)?.[0] || ''; if (!this.mats.has(k)) { const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .8, metalness: 0 }); m.color.setScalar(gain * (gain > 1 ? this.cfg.phone?.[k] ?? 1 : 1)); if (cfg.overLand) m.userData.overLand = true; if (cfg.thin) m.shadowSide = THREE.DoubleSide;      /* ([lemmon treatment] thin: walls of one skin cast from their back alone, and a line of light ran along their foot) */ this.mats.set(k, m); } return this.mats.get(k); };      // (one material for each kind of stone: the engine dresses a material once)
     const n = new DataView(data.buffer, data.byteOffset).getUint32(0, true), J = JSON.parse(new TextDecoder().decode(data.subarray(4, 4 + n))), body = data.subarray(4 + n);
     this.rocks = J.rocks.map((r) => {
       const o = toLocal(...r.at); let whole = null; const levels = r.levels.map((q, k) => {

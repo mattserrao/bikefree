@@ -584,6 +584,10 @@ js/world/toolbox/
 | `js/engine/delta-crops.js` | [ninhbinh] `under.more: ['deltarice']`: flooded rice in the painted fields: picture red .85-.90 young, .90-.955 ripe |
 | `js/engine/sacred-crops.js` | [vallesagrado] `under.more: ['sacredcrops']`: Andean fields on the painted plots: picture red .62–.68 red quinoa, –.74 golden, –.80 orange, –.87 tall maize, .88–.94 barley. Pattern: `tools/vallesagrado/fields.py` |
 | `stillLake.spans` | [ninhbinh] The still lake's true mirror on several stretches of the ride, not one |
+| `sculptedRock.thin` | [lemmon] Walls of one skin cast from both their faces: no line of light along their foot |
+| `farLand.desert` | [lemmon] The land past the map bare and red-gold on phones, not green |
+| `landcover.beyond` (places file) | [lemmon] What lies outside the cover's box (a class number, 7 bare rock), or the engine plants woods there |
+| `road.vergeSoil`, `under.byM` (`js/engine/routes.js`) | [lemmon] The shoulder's own earth where the land's is paler; how much of each small plant by height above the sea |
 | `street.name`, `raceDay.cheers`, `raceDay.ownArch`, `streetPeople.here[].y` | [venice] The street batch's own name (`City houses`: plaster grain and shadows); the words on the race boards (instead of the country's); no inflatable finish arch, the route brings its own; a placed person's height on a floor laid as a model. A kit's thing with one model only is shown at every distance by it |
 | `life/race-day.js` | `raceDay.kom[].arch: false` | [furka treatment, 26 Dec 2026] The climb counts, but its gate and tents are left out (a sight stands behind them) |
 | `js/engine/storm-deck.js` | A gale's sky: a torn cloud deck with a bright strip left open over the horizon and rain hanging under it, mirrored in the sea. `deck: {}` in the route's entry and `deck: [cover, gap, dark, rain]` in its look or any `rideLight` key, so it can open along the ride (Atlantic Road). Rain over 1 stands wider along the horizon and darker (Roubaix: 1.8) |

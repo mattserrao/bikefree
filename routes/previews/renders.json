@@ -2,27 +2,6 @@
  "format": "bikefree-preview-renders-1",
  "note": "tools/build_previews.mjs: each picture's spot and input hash (--check)",
  "images": {
-  "alpedhuez-112330.webp": {
-   "park": "alpedhuez",
-   "s": 112330,
-   "inputs": "05005cb8e1a43cdd",
-   "sha": "7e4be3b6912b2866c71edd22537a1f6df51905172eb151912662b8f47e583522",
-   "bytes": 17828
-  },
-  "alpedhuez-120640.webp": {
-   "park": "alpedhuez",
-   "s": 120640,
-   "inputs": "aa726b94cf0d126f",
-   "sha": "72f2d7d268e2baa1fb792c2ca0842311a2bd9479d70c39d86b80d875ff25a462",
-   "bytes": 17686
-  },
-  "alpedhuez-60.webp": {
-   "park": "alpedhuez",
-   "s": 60,
-   "inputs": "00cce076db05ddb7",
-   "sha": "cdd5ffc6efb390d181a8b2657112a94f68194d6056763e801ea72e6d8a90d921",
-   "bytes": 23690
-  },
   "amalfi-20.webp": {
    "park": "amalfi",
    "s": 20,
@@ -1358,6 +1337,27 @@
    "inputs": "487c089dd3bd43a2",
    "sha": "88b17fffc177be402d93dc59a4ba42ac6de61c7901eca41fae9ace402603debc",
    "bytes": 18694
+  },
+  "alpedhuez-112330.webp": {
+   "park": "alpedhuez",
+   "s": 112330,
+   "inputs": "05005cb8e1a43cdd",
+   "sha": "7e4be3b6912b2866c71edd22537a1f6df51905172eb151912662b8f47e583522",
+   "bytes": 17828
+  },
+  "alpedhuez-120640.webp": {
+   "park": "alpedhuez",
+   "s": 120640,
+   "inputs": "aa726b94cf0d126f",
+   "sha": "72f2d7d268e2baa1fb792c2ca0842311a2bd9479d70c39d86b80d875ff25a462",
+   "bytes": 17686
+  },
+  "alpedhuez-60.webp": {
+   "park": "alpedhuez",
+   "s": 60,
+   "inputs": "00cce076db05ddb7",
+   "sha": "cdd5ffc6efb390d181a8b2657112a94f68194d6056763e801ea72e6d8a90d921",
+   "bytes": 23690
   }
  },
  "checks": {
