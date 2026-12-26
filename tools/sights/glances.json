@@ -2776,6 +2776,19 @@
    "downDeg": 3
   },
   {
+   "name": "Helen Creek",
+   "fromM": 10960,
+   "toM": 11095,
+   "lat": 51.647715,
+   "lon": -116.374754,
+   "topM": 12,
+   "maxDeg": 34,
+   "clearM": 120,
+   "easeM": 45,
+   "wideDeg": 2,
+   "backM": 1
+  },
+  {
    "name": "Elk",
    "fromM": 12090,
    "toM": 12330,
@@ -2857,6 +2870,20 @@
    "easeM": 70,
    "wideDeg": -5,
    "backM": 1
+  },
+  {
+   "name": "The tarn among the larches",
+   "fromM": 20180,
+   "toM": 20400,
+   "lat": 51.695632,
+   "lon": -116.473396,
+   "topM": 6,
+   "maxDeg": 26,
+   "clearM": 120,
+   "easeM": 60,
+   "wideDeg": 4,
+   "backM": 3,
+   "liftM": 1.5
   },
   {
    "name": "Bighorn",

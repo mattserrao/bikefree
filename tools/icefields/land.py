@@ -29,9 +29,10 @@ def rings(R):
     """the shores drawn by hand"""
     a, b = plan.HERBERT_AT; h1 = beside(R, a, b, [40, 25, 19, 17, 17, 20, 30, 48], 3); h2 = beside(R, a - 40, b + 30, [60, 150, 215, 240, 225, 170, 70], 14, 9)
     p, q = plan.POND_AT; p1 = beside(R, p, q, [80, 58, 50, 54, 82], 4, 13); p2 = beside(R, p - 30, q + 30, [100, 165, 190, 170, 100], 9, 15)
+    t0, t1 = plan.TARN_AT; t = np.r_[beside(R, t0, t1, [70, 40, 27, 24, 27, 44, 78], 4, 21), beside(R, t0 - 20, t1 + 20, [90, 150, 185, 175, 150, 100], 10, 23)[::-1]]
     s = beside(R, 15230, 18720, [150, 70, 54, 46, 44, 46, 48, 46, 44, 46, 50, 58], 5, 5)
     bow = np.r_[s, [(120, -440), (-240, -330), (-640, -440), (-1000, -640), (-1175, -880), (-1180, -1310), (-680, -1500), (-200, -1640), (330, -1640), (780, -1900), (1120, -2330), (1480, -2760), (1850, -3060), (2280, -3140), (2620, -3090)]]
-    return {'Herbert Lake': (plan.HERBERT, np.r_[h1, h2[::-1]]), 'Moose Pond': (plan.POND, np.r_[p1, p2[::-1]]), 'Bow Lake': (plan.BOW, bow)}
+    return {'Herbert Lake': (plan.HERBERT, np.r_[h1, h2[::-1]]), 'Moose Pond': (plan.POND, np.r_[p1, p2[::-1]]), 'Bow Lake': (plan.BOW, bow), 'Larch Tarn': (plan.TARN, t)}
 
 
 def river(R): return soft([(*spot(R, m, off), half, float(R.P[int(m / 5), 2]) - 2.9) for m, off, half in plan.BOW_RIVER], 15)
@@ -83,6 +84,7 @@ def shape(X, Y, h):
     rg = rings(R); bend = lambda k: (X + 16 * noise(X, Y, 130, 51) * S(60, 200, r) * k, Y + 16 * noise(X, Y, 130, 52) * S(60, 200, r) * k)
     pour(1, 'Herbert Lake', plan.HERBERT, inside(*bend(.8), rg['Herbert Lake'][1]) & (r > 15), 7, .12, 60); pour(2, 'Moose Pond', plan.POND, inside(*bend(.4), rg['Moose Pond'][1]), 3, .03)
     pour(3, 'Bow Lake', plan.BOW, inside(*bend(1.2), rg['Bow Lake'][1]) & (r > 34) & (ice('Bow Glacier', X, Y)[1] < -60), 14, .10)
+    pour(6, 'Larch Tarn', plan.TARN, inside(*bend(.5), rg['Larch Tarn'][1]) & (r > 17), 4, .06, 40)
     s0 = gauss(SURVEY(X, Y), 12 / c)
     def flat(level, tol, box): return ndimage.binary_opening((np.abs(s0 - level) < tol) & (X > box[0]) & (X < box[1]) & (Y > box[2]) & (Y < box[3]), iterations=max(1, int(20 / c)))
     hec = flat(1800, 2.2, (4300, 6900, -7560, -6500)) | (inside(X, Y, [(6500, -7560), (6700, -6950), (7060, -6820), (7230, -7020), (7250, -7330), (7080, -7600), (6700, -7700)])); hec = gauss(hec.astype(float), 40 / c) > .5; pour(4, 'Hector Lake', plan.HECTOR, hec & (r > 200), 12, .10)
@@ -95,6 +97,10 @@ def shape(X, Y, h):
     out = np.maximum(r - 8.5, 0); hi, lo = road - .5 + rise * out + .012 * np.maximum(out - 40, 0) ** 1.5, road - .5 - drop * out - .010 * np.maximum(out - 55, 0) ** 1.6; gap = np.abs(m - plan.MOSQUITO['at']) < plan.MOSQUITO['half'] + 3; k = S(230, 90, r) * ~(gap & (r < 40)); dry = ids == 0
     h = np.where(dry, h + (np.clip(h, np.where(r < 60, lo, np.minimum(lo, h)), np.maximum(hi, lo)) - h) * k, h); h = np.where(dry & ~gap, h + (road - .5 - h) * S(15, 9.5, r), h)
     for m0, m1, sd, reach, low in plan.PADS: k = S(m0 - 26, m0, m) * S(m1 + 26, m1, m) * (side == sd) * S(reach + max(22, reach * .55), reach, r) * (S(10, 20, r) if low < 0 else 1); h = np.where(dry & (r > 9), h + (road - .5 - low + .10 * hump - h) * k, h)
+    # a rib of rock on the right, the gap below Bow Summit, the wall Helen Creek falls over
+    a, b = plan.CUT; k = S(a, a + 70, m) * S(b, b - 90, m) * (side > 0); h = np.where(dry & (r > 8), np.maximum(h, road - .5 + (9.5 + 3 * noise(X, Y, 90, 61)) * S(8.5, 19, r) * S(110, 50, r) * k), h)
+    a, b = plan.NOTCH; k = S(a, a + 110, m) * S(b, b - 60, m); h = np.where(dry & (r > 8), np.maximum(h, road - .5 + (12 + 4 * noise(X, Y, 120, 62)) * S(8.5, 21, r) * S(120, 56, r) * k), h)
+    q = plan.HELEN; z = float(R.P[int(q['at'] / 5), 2]); u = np.abs(m - q['at']); wall = S(q['off'] + 6, q['off'] + 19, r + 7 * noise(X, Y, 40, 63)); k = S(q['halfM'] + 55, q['halfM'], u) * (side > 0) * S(230, 130, r); h = np.where(dry & (r > 13), h + (z - 1. + (q['high'] + .16 * np.maximum(r - 46, 0) - 3.2 * S(10, 0, u)) * wall - h) * k * S(13, 19, r), h)
     # the ledge at the end: a few metres of level ground, then the slope down to Peyto Lake, and nothing before the view
     e = (past > -30) & (r < 900) & dry; o = np.maximum(past, 0); lat = np.abs((X - R.P[-1, 0]) * R.g[-1, 1] - (Y - R.P[-1, 1]) * R.g[-1, 0]); lip = R.P[-1, 2] - .5 - .52 * np.maximum(np.hypot(o, lat * .35) - 24, 0); far = np.hypot(o, lat); h = np.where(e & (past > 0), h - np.maximum(h - np.maximum(lip, plan.PEYTO + .5), 0) * S(860, 420, far) * S(1.9, 1.2, lat / np.maximum(o + 30, 1)), h)
     s = (before > 0) & (r < 120) & dry; h = np.where(s, h + (R.P[0, 2] - .5 - h) * S(60, 16, r), h)

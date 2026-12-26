@@ -21,3 +21,22 @@ def bend(m, d=13): return abs((head(m + d) - head(m - d) + 180) % 360 - 180)
 
 def near(la, lo):
     p = np.c_[np.ravel(lo) * KX, np.ravel(la) * R]; r, i = TREE.query(p); v = p - Q[i]; return r, i * 2., np.where(D[i, 0] * v[:, 1] - D[i, 1] * v[:, 0] > 0, -1, 1), H[i]
+
+
+_G = {}
+def ground(la, lo):
+    """the shaped land's height at a place (the fine grid, else the coarse)"""
+    from citylib.grid_edit import Grid
+    if not _G: g = _G['g'] = Grid(os.path.join(HERE, '../../routes/scenes/icefields-terrain.grid.bin.gz')); _G['b'] = {b: k for k, b in enumerate(g.H['fine']['blocks'])}
+    g = _G['g']; H, F = g.H, g.H['fine']; y, x = (H['north'] - la) / (H['north'] - H['south']) * (F['ny'] - 1), (lo - H['west']) / (H['east'] - H['west']) * (F['nx'] - 1); j, i = int(y), int(x); k = _G['b'].get(j // 64 * F['bnx'] + i // 64); a, q = (g.fine[k], 64) if k is not None else (g.coarse, H['coarse']['step'])
+    if k is None: y, x = y / q, x / q; j, i = int(y), int(x); v, u = y - j, x - i
+    else: v, u = y - j, x - i; j, i = j % 64, i % 64
+    return float((a[j, i] * (1 - u) + a[j, i + 1] * u) * (1 - v) + (a[j + 1, i] * (1 - u) + a[j + 1, i + 1] * u) * v)
+def level(m, side, lat, reach, along=26, out=9):
+    """the levelest place near metre m, `lat` out: (metre, metres out), for something `reach` metres round"""
+    sg = -1 if side == 'left' else 1; best = None
+    for dm in range(-along, along + 1, 13):
+        for dl in range(0, out + 1, 3):
+            z = [ground(*at(m + dm + a, sg * (lat + dl + b))) for a, b in ((0, 0), (reach, 0), (-reach, 0), (0, reach), (0, -reach))]; q = (round(max(z) - min(z) + .012 * abs(dm) + .03 * dl, 3), m + dm, lat + dl)
+            if best is None or q < best: best = q
+    return best[1], best[2]

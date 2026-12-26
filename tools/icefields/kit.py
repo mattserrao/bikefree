@@ -129,6 +129,12 @@ def erratic(big):      # what the ice carried here: a long angular block bedded 
     return f
 
 
-KIT = {'ic_lodge': lodge, 'ic_station': station, 'ic_cabin': G.cottage(RED, REDD, CREAM), 'ic_boathouse': G.boathouse, 'ic_jetty': G.jetty, 'ic_canoe': LC.canoe(True), 'ic_picnic': G.picnic, 'ic_panel': G.panel, 'ic_jackleg': G.jackleg, 'ic_bridge': bridge, 'ic_crib': crib, 'ic_lookout': lookout, 'ic_deck': deck,
+KIT = {'ic_lodge': lodge, 'ic_station': station, 'ic_cabin': G.cottage(RED, REDD, CREAM), 'ic_boathouse': G.boathouse, 'ic_jetty': G.jetty, 'ic_canoe': LC.canoe(True), 'ic_picnic': G.picnic, 'ic_camp': G.camp, 'ic_panel': G.panel, 'ic_jackleg': G.jackleg, 'ic_bridge': bridge, 'ic_crib': crib, 'ic_lookout': lookout, 'ic_deck': deck,
        'ic_charred': charred(5), 'ic_charredb': charred(8), 'ic_beaver': beaver, 'ic_wornrocka': erratic(0), 'ic_wornrockb': erratic(1)}
-if __name__ == '__main__': LC.write('icefields/park.json', KIT, 'Icefields Parkway: the lodge on Bow Lake, station, bridge, fire lookout, viewing deck — tools/icefields/kit.py')
+def train():      # the old steam train, from Silverton's kit, in a small file of its own
+    import json
+    p = os.path.join(ROOT, 'models/silverton/outback.json'); d = json.load(open(p)); d['assets'] = {k.replace('sv_', 'ic_'): v for k, v in d['assets'].items() if k.split('-')[0] in ('sv_loco', 'sv_rods', 'sv_tender', 'sv_coach')}; d['note'] = 'The steam train of Lake Louise: engine, tender, carriage (tools/icefields/kit.py, after tools/silverton/kit.py)'
+    q = os.path.join(ROOT, 'models/icefields/train.json'); json.dump(d, open(q, 'w'), ensure_ascii=False, separators=(',', ':')); print('train.json', os.path.getsize(q) // 1024, 'kB')
+
+
+if __name__ == '__main__': train(); LC.write('icefields/park.json', KIT, 'Icefields Parkway: the lodge on Bow Lake, station, bridge, fire lookout, viewing deck — tools/icefields/kit.py')
