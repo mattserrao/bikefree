@@ -214,6 +214,10 @@ export const KIT_ITEMS = [
   { id: 'jersey-burano', slot: 'jersey', name: 'Burano', how: 'Finish in St Mark’s Square in Venice', unlock: [{ type: 'achievement', ids: ['venice-stage'] }], a: '#e0405a', b: '#1f9fb0', p: '#f4c23a', pattern: 'hoops' },
   { id: 'socks-gondolier', slot: 'socks', name: 'Gondolier', how: 'Ride past the five great sights of Venice', unlock: [{ type: 'achievement', ids: ['venice-canalazzo'] }], color: '#c8282f' },
   { id: 'glasses-carnevale', slot: 'glasses', name: 'Carnival gold', how: 'Ride to Burano’s leaning tower and back over the lagoon', unlock: [{ type: 'achievement', ids: ['venice-laguna'] }], color: '#d9a82f' },
+  // [cairo, 25 Dec 2026] sand and night blue, the canyon's red, a mummy's bandages
+  { id: 'jersey-giza', slot: 'jersey', name: 'Giza by night', how: 'Finish below the pyramids', unlock: [{ type: 'achievement', ids: ['cairo-stage'] }], a: '#1f2f5a', b: '#e0b45a', p: '#c8522e', pattern: 'sash' },
+  { id: 'socks-mummy', slot: 'socks', name: 'Bandages', how: 'Find the fallen king, the rider on the wall and both mummies', unlock: [{ type: 'achievement', ids: ['cairo-secrets'] }], color: '#ece0c4' },
+  { id: 'helmet-redcanyon', slot: 'helmet', name: 'Red canyon', how: 'Climb the Red Canyon near the pyramids', unlock: [{ type: 'achievement', ids: ['cairo-canyon'] }], color: '#b8523a' },
   { id: 'jersey-boka', slot: 'jersey', name: "Boka", how: 'Finish in Njeguši', unlock: [{ type: 'achievement', ids: ['kotor-stage'] }], a: '#1f4f7a', b: '#f2e8d4', p: '#b8482e', pattern: 'sash' },
   { id: 'socks-serpentine', slot: 'socks', name: "Serpentine", how: 'Climb the twenty-five hairpins from Kotor', unlock: [{ type: 'achievement', ids: ['kotor-climb'] }], color: '#1f4f7a' },
   // [linncove, 24 Dec 2026]

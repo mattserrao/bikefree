@@ -25,6 +25,7 @@ export const REGIONS = {
   australia:   { tint: [1.24, 1.03, .80], lines: { open: [3, 9], town: [3, 9], warn: [3, 9], solid: 2, col: W, barred: W, edge: { dash: null, col: W }, w: [.1, .15] } },
   southafrica: { tint: [1.24, 1.04, .83], lines: { open: [4.5, 7.5], town: [3, 6], warn: [4.5, 1.5], solid: 1, col: W, barred: W, edge: { dash: null, col: Y }, w: [.1, .1] } },
   morocco:     { tint: [1.38, 1.10, .80], lines: { open: [3, 10], town: [1.5, 5], warn: [3, 1.33], solid: 1, col: W, barred: W, edge: null, w: [.12, .15] } },
+  egypt:       { tint: [1.24, 1.08, .86], lines: { open: [3, 9], town: [3, 9], warn: [3, 3], solid: 1, col: W, barred: W, edge: null, w: [.12, .12] } },   // [cairo]
   usa:         { tint: [1.10, 1.00, .88], lines: { open: [3, 9], town: [3, 9], warn: [3, 9], solid: 1, col: Y, barred: Y, edge: { dash: null, col: W }, w: [.1, .1] } },   // (the owner's rule: in the country only the middle line; it was a park road's double yellow all along)
   taiwan:      { tint: [1.12, 1.02, .88], lines: { open: [4, 6], town: [4, 6], warn: [4, 6], solid: 2, col: Y, barred: Y, edge: { dash: null, col: W }, w: [.1, .12] } },
   isleofman:   { tint: [1.08, 1.0, .90], lines: { open: [3, 6], town: [2, 4], warn: [4, 2], solid: 2, col: W, barred: W, edge: null, w: [.1, .1] } },
@@ -52,7 +53,7 @@ export const REGIONS = {
   bolivia:     { tint: [1.28, 1.05, .82], lines: { open: [4.5, 7.5], town: [3, 5], warn: [4.5, 7.5], solid: 2, col: Y, barred: Y, edge: { dash: null, col: W }, w: [.1, .1] } },
 };
 const BY_NAME = [[/france$|french alps$/i, 'france'], [/italy$/i, 'italy'], [/spain$/i, 'spain'], [/greece$/i, 'greece'], [/switzerland$/i, 'switzerland'], [/austria$/i, 'austria'], [/norway$/i, 'norway'],
-  [/japan$/i, 'japan'], [/new zealand$/i, 'newzealand'], [/australia$/i, 'australia'], [/south africa$/i, 'southafrica'], [/morocco$/i, 'morocco'], [/^(california-coast|glacier-alpine|sierra-nevada)$/, 'usa'],
+  [/japan$/i, 'japan'], [/new zealand$/i, 'newzealand'], [/australia$/i, 'australia'], [/south africa$/i, 'southafrica'], [/morocco$/i, 'morocco'], [/egypt$/i, 'egypt'], [/^(california-coast|glacier-alpine|sierra-nevada)$/, 'usa'],
   [/united states$/i, 'usa'], [/taiwan$/i, 'taiwan'], [/isle of man$/i, 'isleofman'], [/colombia$/i, 'colombia'], [/chile$/i, 'chile'], [/argentina$/i, 'argentina'], [/peru$/i, 'peru'], [/bolivia$/i, 'bolivia'], [/belgium$/i, 'belgium'], [/romania$/i, 'romania'], [/canada$/i, 'canada'],
   [/canary islands$/i, 'canaries'], [/vietnam$/i, 'vietnam'], [/kenya$/i, 'kenya'], [/rwanda$/i, 'rwanda'], [/iceland$/i, 'iceland'], [/brazil$/i, 'brazil'], [/britain$/i, 'britain'],
   [/pakistan$/i, 'pakistan'], [/kyrgyzstan$/i, 'kyrgyzstan'], [/sri lanka$/i, 'srilanka'], [/emirates$/i, 'emirates'], [/montenegro$/i, 'montenegro']];

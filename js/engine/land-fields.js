@@ -4,7 +4,8 @@
 //                       bells: [[x, z, r], …] circles (the world's own metres: x east, z south of the middle of the route's bounds) where bluebells carpet the ground;
 //                       wheatC, soilC, rapeC, hayC, hedgeC,
 //                       clods: 0–1 — how deep the plough's furrows still show (1; a clay field broken up and dried in the sun: .2) [siena treatment];
-//                       ripe: true — the wheat stands tall and in the ear [siena treatment]; hedged: 0–1, the share of the edges with a hedge (.40; the shader's far hedges keep to .40: give hedgeC the margin's colour where hedged is 0) } }
+//                       ripe: true — the wheat stands tall and in the ear [siena treatment]; hedged: 0–1, the share of the edges with a hedge (.40; the shader's far hedges keep to .40: give hedgeC the margin's colour where hedged is 0);
+//                       past: x — nothing is sown west of this line (the world's own metres), a few steps wide: where the desert begins [cairo] } }
 //   under: { more: ['fieldcrops'] }      what stands on them near by: young wheat, rapeseed in flower, beet on its ridges, the hedges
 // The shader and the plants read the same grid (parcelAt here, parcel() there). A route that asks for neither gets the ground's shader as before, to the letter.
 import * as THREE from '../../vendor/three.js';
@@ -29,7 +30,9 @@ export function parcelAt(x, z, f, plot) {
 const HEDGED = .40;      // (this share of the edges has a hedge)
 
 export const fieldUniforms = (p) => (p.fields ? (() => { const f = p.fields, q = cfg(f), b = q.bands; return { uBell: { value: Array.from({ length: 12 }, (_, i) => new THREE.Vector3(...([...(f.bells || []), ...(f.clear || [])][i] || [0, 0, 0]))) }, uFieldA: { value: new THREE.Vector4(q.amount, Math.cos(q.a), Math.sin(q.a), q.maxSlope) }, uFieldB: { value: new THREE.Vector4(q.long, q.wide, q.nearM, b[4]) }, uFieldC: { value: new THREE.Vector4(b[0], b[1], b[2], b[3]) },
-  cWheat: { value: col(f.wheatC || '#4f7a34') }, cPlough: { value: col(f.soilC || '#6a5340') }, cRape: { value: col(f.rapeC || '#d8c02c') }, cHay: { value: col(f.hayC || '#a59a5c') }, cHedge: { value: col(f.hedgeC || '#31481f') }, ...(f.clods != null ? { uClods: { value: f.clods } } : {}) }; })() : {});
+  cWheat: { value: col(f.wheatC || '#4f7a34') }, cPlough: { value: col(f.soilC || '#6a5340') }, cRape: { value: col(f.rapeC || '#d8c02c') }, cHay: { value: col(f.hayC || '#a59a5c') }, cHedge: { value: col(f.hedgeC || '#31481f') }, ...(f.clods != null ? { uClods: { value: f.clods } } : {}), ...(f.past != null ? { uFieldPast: { value: f.past } } : {}) }; })() : {});
+/** the same shader for fields that end at a line        pure */
+export const fieldsPast = (glsl, x) => (x == null ? glsl : glsl.replace('float fk = uFieldA.x *', `float fk = smoothstep(${(x - 3).toFixed(1)}, ${(x + 5).toFixed(1)}, p.x + (nz.r - .5) * 5.) * uFieldA.x *`));
 
 export const FIELD_PARS = /* glsl */`uniform vec4 uFieldA, uFieldB, uFieldC; uniform vec3 uBell[12]; uniform vec3 cWheat, cPlough, cRape, cHay, cHedge;
   float fplot(float i, float j){ return texelFetch(uNoise, ivec2(int(i), int(j)) & 511, 0).r; }
@@ -57,7 +60,7 @@ export const softPlough = (k) => FIELD_GLSL.replace('mix(1., .62 + .56 * r_, nea
 /** 0–1: how far in the bluebells' wood or another place kept clear (x, z) lies: nothing is sown there        pure */
 export const bellAt = (x, z, f) => { let k = 0; for (const [bx, bz, br] of [...(f.bells || []), ...(f.clear || [])]) k = Math.max(k, ss(1, .8, Math.hypot(x - bx, z - bz) / br)); return k; };
 export function readField(c, f, plot) {
-  const q = parcelAt(c.x, c.z, f, plot), k = (f.amount ?? 1) * (1 - bellAt(c.x, c.z, f)) * (1 - c.built) * (1 - ss(.24, .30, c.wood)) * ss((f.maxSlope ?? .34) + .10, f.maxSlope ?? .34, c.sl) * ss(f.nearM ?? 6.4, (f.nearM ?? 6.4) + 1.1, c.road) * ss(1, .8, c.wet) * (c.hard ? 0 : 1); c.field = q; c.fk = k * ss(.7, 1.3, q.ed); c.fe = k;
+  const q = parcelAt(c.x, c.z, f, plot), k = (f.amount ?? 1) * (f.past == null ? 1 : ss(f.past, f.past + 6, c.x)) * (1 - bellAt(c.x, c.z, f)) * (1 - c.built) * (1 - ss(.24, .30, c.wood)) * ss((f.maxSlope ?? .34) + .10, f.maxSlope ?? .34, c.sl) * ss(f.nearM ?? 6.4, (f.nearM ?? 6.4) + 1.1, c.road) * ss(1, .8, c.wet) * (c.hard ? 0 : 1); c.field = q; c.fk = k * ss(.7, 1.3, q.ed); c.fe = k;
   if (c.fk > .02) { const g = [1, 0, 0, 0, 0, .8][q.crop], o = 1 - c.fk * (1 - g); c.turf *= o; c.wild *= 1 - c.fk; c.crop = Math.max(c.crop, c.fk); } return c;
 }
 
