@@ -4897,6 +4897,29 @@ Second route of the list. One session, no subagents. Scripts: `tools/london/` (g
 - Built in `tools/fuji/`, models in `models/fuji/street.json`. New, off unless asked: `peakShadow` (`js/engine/peak-shadow.js`), `cloudSea.shadow`, `snowPatches[].old` over 1 (ash and grit), trees `kazelarch`, `kazelow`, `dakekanba`, `karekanba`, `wakaba` (`js/engine/fuji-trees.js`).
 - **Review agent 20/30, own score 26/30 after the fixes.** Heaviest of 12 places 157 draws and 1.77 M triangles with shadows (325 draws before). Left: km 10.8–12.3 is plain forest in cloud, km 2–5 is dark before sunrise, the Light version stays greener on the slag. Not checked: real frame rate, motion, a real phone.
 
+## v1.141.0 — Furka Pass: the Pittsburgh treatment (branch `treat-furka-test`, PR #383, 26 Dec)
+
+- Accepted by the owner on 26 Dec 2026. An afternoon that turns to evening on the way up to the ice: Oberwald with its church, a gorge beside the young Rhone, Gletsch as one grand hotel in an empty valley under the glacier of about 1900, a steam train that keeps pace, bends stacked on pale stone walls, an open wall of blue ice with a grotto where a tower breaks off as the ride comes by, the Belvedere in its hairpin, a look back down over the bends, old snow and black-nosed sheep, and a finish that faces the Galenstock in the last light with fires on the pass.
+- Line, distance, climbs and race rules are unchanged. The gates of the climbs are left out where a sight stands behind them.
+- Built by `tools/furka/` (hooked into the end of `furka()` in `alps_scenes.py`): `ground.py`, `kit.py`, `street_kit.py`, `looks.py`, then `cover.py` on main's places file, the scene script, `drop_houses.py` and the scene script again.
+- **New, off unless a scene asks:** `iceBreaks`, `groundMesh.abreast` (no land through the walls of steep stacked legs), `iceTongues[].fineM`, `crackK`, `bandK`, `raceDay.kom[].arch: false`. Black-nosed sheep, marmots, broken granite and a cattle grid in `tools/furka/street_kit.py`.
+- Review 22/30 before its fixes, own score 27/30 after them. **Left:** the falling ice stands out little from the wall behind it, the brook at km 4.9 looks a bit flat, 1.2 km without anything large in the ride check (it does not count the walls).
+
+## v1.143.0 — Valle Sagrado: the Pittsburgh treatment (branch `treat-vallesagrado-test`, PR #385, 26 Dec)
+
+- Accepted by the owner on 26 Dec 2026. A clear market morning from Urubamba to Ollantaytambo: market stalls, maize and red and gold quinoa, salt pans above km 5.7, the Urubamba beside the road with a rope bridge, terraces in the narrows, a fitted-stone gate, and a last street and finish straight at the great terraces, with dancers on them and one white peak above.
+- His choices: clear morning, terraces in line with the street and a third larger than life, the festival on the terraces, one great peak ahead raised to 6,200 m.
+- Built in `tools/vallesagrado/`, models in `models/vallesagrado/`. New, off unless asked: `terraceDance`, crops `sacredcrops` (`js/engine/sacred-crops.js`), `homes.leave`, `homes.dropM`, `earth` (true or "lime") for `homes` and `oldTown`.
+- **Review agent 18/30, own score 26/30 after the fixes.** The same 27 pictures: 186 → 124 draws, 1.62 → 1.45 M triangles on High, without shadows. Left: Ollantaytambo is small from afar (km 15.8–16.1) and in view for 3.4 % of the ride by the check, similar farms at km 1–5, a plain mountain wall at km 16.8, new download about 2.1 MB. Not checked: real frame rate, motion by eye, a real phone.
+
+## v1.142.0 — Iten: the Pittsburgh treatment (branch `treat-iten-test`, PR #389, 26 Dec)
+
+- Accepted by the owner on 26 Dec 2026. From dawn dust on the floor of the Rift Valley into the thin clear light of late morning: Biretwo's market, thorn country with goats and rivers of sand, euphorbia ramps, bedded red cliffs, Tambach with its running track, stone church and school at break, maize terraces, the great wall with its waterfall, thirty runners beside the rider through the highland forest (km 22.1–24.2), the drops into the Kerio Valley (km 18.1–19.2, 24.3–25.7) and Iten's closed high street; the finish camera flies back over it to the valley.
+- His choices: dawn haze to clear late morning, cliffs larger than life, the runners on a red path in the forest, the finish line where it was. Line, distance, climbing and timed climbs are unchanged.
+- Built by `tools/iten/build.sh` from the height grid as it was before (commit 443573f12); models in `models/iten/street.json` (`tools/iten/kit.py`). No traditional patterns, no real race or sponsor names.
+- **New, off unless a scene asks:** `runGroups` (`js/world/toolbox/life/run-group.js`), goats `goatPied`, `goatTan`, `goatBelted` (`figures/animals-east.js`), `phone` on `veilWall` and `cliffFaces`.
+- **Review 18/30 before its fixes, own score 24/30 after them.** Heaviest of 8 places 196 draws and 1.91 M triangles with shadows (293 draws before). Left: a rock slab that starts abruptly at km 25.1 left, rock colours that step in blocks at km 8.1, the same asphalt all the way, rain that hides the valley in mist. Not checked: real frame rate, motion, a real phone.
+
 ## v1.139.0 — Aoraki / Mount Cook: the Pittsburgh treatment (branch `treat-aoraki-test`, PR #384, 26 Dec)
 
 - Accepted by the owner on 26 Dec 2026. First light into a clear morning, straight at one white mountain that grows all the way: Aoraki stands about ten kilometres nearer, Mount Wakefield is let down to a shoulder. Milky turquoise Pukaki with its chapel, the sheep station, an old moraine and its cutting, the braided Tasman, a sea of lupins, beech and a tarn that mirrors the mountain, ski planes, a rock wall with a waterfall, a village of low dark lodges in place of the five-storey blocks. Over the last kilometre ice breaks off the mountain; the finish camera shows it whole.

@@ -41,12 +41,14 @@ const ROUTE = {
   cartagena: [],      // [cartagena treatment] (a city lap: nothing grazes there)
   merzouga: [{ k: ['dromedary', 'dromedarySaddle'], n: [4, 8], w: 3 }, { k: ['goatBrown'], n: [5, 9] }], silverton: [{ k: ['kangarooRed'], n: [4, 8], w: 2 }, { k: ['emu'], n: [3, 6], w: 1.8 }, { k: ['goatBrown', 'goatWhite'], n: [5, 9] }],
   hellsgate: [{ k: ['plainszebra'], n: [6, 12], w: 2.4 }, { k: ['giraffe'], n: [2, 5], w: 1.8, near: 22 }, { k: ['gazelle'], n: [6, 12], w: 1.6 }, { k: ['warthog'], n: [2, 5], w: 1.2 }, { k: ['buffalo'], n: [4, 9], near: 24 }], timanfaya: [{ k: ['dromedarySaddle'], n: [8, 14], w: 1 }], lemmon: [{ k: ['muleDeer'], n: [2, 5] }],
+  iten: [{ k: ['goatPied', 'goatTan', 'goatBelted'], n: [6, 12], w: 3 }, { k: ['ankole'], n: [3, 6], w: 1.4 }, { k: ['donkeyBrown'], n: [2, 4], w: 1 }],      // [iten treatment] farms, no wild herds
   capepoint: [{ k: ['ostrich'], n: [3, 6], w: 1.4 }, { k: ['zebra'], n: [3, 5] }, { k: ['springbok'], n: [4, 7] }, { k: ['penguin'], n: [10, 18], below: 12, w: 1.5, near: 12 }], swartberg: [{ k: ['ostrich'], n: [5, 10], w: 2 }, { k: ['springbok'], n: [5, 9] }, { k: ['sheep'], n: [8, 12] }],
   sacalobra: [{ k: ['goatBrown'], n: [4, 8], w: 2 }, { k: ['sheep'], n: [6, 10] }], santorini: [{ k: ['donkey', 'donkeyBrown'], n: [2, 4], w: 2 }, { k: ['goatWhite'], n: [4, 7] }], lofoten: [{ k: ['sheep', 'sheepSuffolk'], n: [5, 10] }, { k: ['reindeer'], n: [3, 6], w: .6 }],
   roubaix: [{ k: ['charolais', 'holstein'], n: [5, 9], w: 2 }, { k: ['ponyGrey', 'ponyBay'], n: [2, 4] }, { k: ['sheep'], n: [7, 12] }], falls: [{ k: ['kangaroo'], n: [4, 8], w: 2 }, { k: ['angus'], n: [4, 8] }, { k: ['emu'], n: [2, 4], w: .6 }],
   hardknott: [{ k: ['herdwick'], n: [7, 13], w: 2 }],      // [hardknott treatment]
   dalsnibba: [{ k: ['sheep'], n: [5, 9], below: 820 }, { k: ['goatWhite', 'goatBrown'], n: [4, 7], below: 820 }, { k: ['reindeer'], n: [5, 9], above: 820, below: 1040, w: 1.4 }],      // [dalsnibba treatment] (nothing grazes on the snow)
   denali: [],      // [denali treatment] (its animals have places of their own: herdSpots, herdCrossing)
+  vallesagrado: [],      // [vallesagrado treatment] (chance stood them in the maize: herdSpots)
   lavaux: [], paris: [], madrid: [], tokyo: [], sydney: [], marrakech: [{ k: ['dromedarySaddle'], n: [3, 4] }, { k: ['donkey'], n: [2, 3] }],
 };
 const SIZE = { giraffe: 3.4, buffalo: 1.9, ankole: 2, waterbuffalo: 1.8, highland: 1.8, puffin: .5, penguin: .7, dromedary: 2.6, dromedarySaddle: 2.6 };

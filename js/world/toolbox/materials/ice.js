@@ -39,14 +39,14 @@ const COLOR = {
 };
 /** what the light is worth in each renderer (the engine's sun is several times as strong): glow for the engine 1        pure */
 export const glowFor = (engine) => (engine ? 1 : .34);
-export function iceMaterial({ kind = 'berg', gain = 1, glow = 1, uTime = { value: 0 } } = {}) {
+export function iceMaterial({ kind = 'berg', gain = 1, glow = 1, bands = 1, uTime = { value: 0 } } = {}) {
   const m = new THREE.MeshStandardMaterial({ roughness: .5, metalness: 0, side: kind === 'cave' ? THREE.DoubleSide : THREE.FrontSide }), U = { uIceGlow: { value: glow }, uIceT: uTime }; m.color.setScalar(gain); m.userData.uIceGlow = U.uIceGlow; if (kind === 'cave') m.forceSinglePass = true;
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, U); sh.vertexShader = sh.vertexShader.replace(anchor('#include <common>'), `#include <common>\n${VPARS(kind)}`).replace(anchor('#include <begin_vertex>'), `#include <begin_vertex>\n${VERT(kind)}`);
-    sh.fragmentShader = sh.fragmentShader.replace(anchor('#include <common>'), `#include <common>\n${PARS(kind)}`).replace(anchor('#include <color_fragment>'), `#include <color_fragment>\n${COLOR[kind]}`)
+    sh.fragmentShader = sh.fragmentShader.replace(anchor('#include <common>'), `#include <common>\n${PARS(kind)}`).replace(anchor('#include <color_fragment>'), `#include <color_fragment>\n${bands === 1 ? COLOR[kind] : COLOR[kind].replace('band * .62', `band * ${(.62 * bands).toFixed(3)}`).replace('iceAsh = vIce.y * smoothstep(.40', `iceAsh = ${bands.toFixed(3)} * vIce.y * smoothstep(.40`)}`)
       .replace(anchor('#include <roughnessmap_fragment>'), `#include <roughnessmap_fragment>\n roughnessFactor = mix(${kind === 'cave' ? '.42, .16' : '.74, .13'}, iceClear * (1. - iceAsh));`)
       .replace(anchor('#include <normal_fragment_maps>'), '#include <normal_fragment_maps>\n normal = iceBump(-vViewPosition, normal, iceH);')
       .replace(anchor('#include <emissivemap_fragment>'), '#include <emissivemap_fragment>\n totalEmissiveRadiance += iceGlowC * iceThru * uIceGlow;');
   };
-  m.customProgramCacheKey = () => `ice-${kind}`; return m;
+  m.customProgramCacheKey = () => `ice-${kind}${bands === 1 ? '' : `-b${bands}`}`; return m;
 }

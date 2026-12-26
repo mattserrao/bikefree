@@ -132,7 +132,7 @@ SIGHTS = {
     'shimanami': [g('Kurushima-Kaikyō Bridge', 34.12, 132.99, h=180, w=4000, minDeg=4)],
     'snaefell': [g('Snaefell', 54.263, -4.462, 621, w=2500)],
     'machupicchu': [g('Huayna Picchu', -13.156086, -72.545535, 2806, w=260), g('The citadel', -13.16185, -72.5451, 2452, w=220), g('Putucusi', -13.153, -72.53, 2560, w=600)],
-    'vallesagrado': [g('Ollantaytambo', -13.258, -72.265, h=60, w=300, minDeg=3)],
+    'vallesagrado': [g('Ollantaytambo', -13.25769, -72.26645, 2908, w=165, minDeg=3), g('The white mountain', -13.23847, -72.35202, 6200, w=3600)],
     'meteora': [g('Varlaam', 39.7246, 21.6296, h=230, w=130), g('The Great Meteoron', 39.7258, 21.6257, h=250, w=170)],
     'siena': [g('Torre del Mangia', 43.318, 11.3317, h=102, w=12, minDeg=3)],
     'ventoux': [g('The summit', 44.1739, 5.2785, 1909, w=3000)],

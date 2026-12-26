@@ -118,7 +118,7 @@ def vallesagrado():
     END = 19260; FIN = END - 40; OLLA = 18350
     R = random.Random(61)
     S = base('vallesagrado', 'Valle Sagrado', 'Urubamba, Cusco, Peru',
-             'The Sacred Valley of the Incas from Urubamba to Ollantaytambo: maize fields and adobe villages beside the river, snow peaks over the ridge, and a cobbled last kilometre through an Inca street plan to the foot of the great terraces. A dry-season afternoon in June.', 6101,
+             'The Sacred Valley of the Incas from Urubamba to Ollantaytambo: market day, maize and red quinoa beside the river, salt pans and Inca walls in the narrows, one great snow peak ahead, and a cobbled last kilometre to the foot of the great terraces, where the whole valley is dancing. A clear dry-season morning in June.', 6101,
              ['models/andes/valle.json', 'models/ascenso/kit.json'])
     S['roadAlign'] = {'turns': {'minRadiusM': 10, 'maxShiftM': 4, 'marginM': 25}}
     S['osm'].update(corridorM=900); S['places'].update(buildingsM=210, trimM=5.2, none=[[-13.2561, -72.2657, 75], [-13.2567, -72.2665, 60], [-13.2563, -72.2611, 45]])
@@ -180,6 +180,7 @@ def vallesagrado():
     I.old_town(S, [(16, 820, TOWN + ['ladrillo', 'azulejo']), (8790, 9260), (18356, 19150)], seed=31, sun=(21, 292), baked='afternoon', region='valle', colours={'top': '#2f6ab0', 'horizon': '#b4c8d6', 'sun': '#ffd09a', 'hemiSky': '#e8e2d6', 'hemiGround': '#948468'}, hemiI=1.7, sunI=3.2, exposure=1.1, saturation=.94, air=.45,
                lines=True, busy=[(0, 260), (8800, 9200), (18310, 18770)], grade={'saturation': .98, 'contrast': .08, 'warm': .12, 'lift': .01, 'sun': 1.14, 'sky': 1.02})
     S['preview'] = {'positionM': 6100, 'camera': 'chase'}
+    importlib.import_module('vallesagrado').dress(S, dict(put=put, race=race, town=town, info=info, END=END, FIN=FIN, OLLA=OLLA))      # (tools/vallesagrado/)
     return S
 
 
