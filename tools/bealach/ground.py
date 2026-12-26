@@ -69,6 +69,12 @@ def loch(L):
     keep = S(5, 11, r); L.A[s] = A + (B - A) * keep
 
 
+def tarn(L):
+    """a hollow with level water in the bend at km 14, open towards Skye"""
+    s = L.box(-2300, -1500, -1500, -800); x, z = np.meshgrid(L.x[s[1]], L.z[s[0]]); d, line = shore(P.TARN, x, z); A = L.A[s]; r = way.near(x, z)[0]; Y = P.TARN_Y; e = np.maximum(d, 0)
+    top = Y + .5 + .045 * e + .0011 * np.maximum(0, e - 40) ** 2; low = Y + .45 - .16 * np.maximum(0, e - 14); B = np.maximum(np.minimum(A, top), low); B = np.where(d < 0, Y - .4 - np.minimum(3, -d * .10), B); L.A[s] = A + (B - A) * S(6, 24, r)
+
+
 def moor(L):
     """from the pass to the shore: nothing beside the road stands before the sea and Skye where the rider looks at them"""
     s = L.box(-6900, 700, -2400, 1500); x, z = np.meshgrid(L.x[s[1]], L.z[s[0]]); A = L.A[s].copy(); r, m, side, e = way.near(x, z)
@@ -83,13 +89,13 @@ def moor(L):
 def banks(L):
     s = L.box(way.X.min() - 300, way.X.max() + 300, way.Z.min() - 300, way.Z.max() + 300); x, z = np.meshgrid(L.x[s[1]], L.z[s[0]]); A = L.A[s].copy(); r, m, side, e = way.near(x, z); sea = A < .5
     B = A
-    for a, b, k in ((0, 6900, .42), (9400, 10500, .62), (10300, 14900, .34), (14700, 17200, .5), (17000, way.END + 90, .36)):
+    for a, b, k in ((0, 6900, .42), (9400, 10500, .62), (10300, 14900, .34), (14700, 17200, .5), (17000, way.END + 90, .31)):
         on = S(a, a + 120, m) * S(b, b - 120, m) * (r < 95) if a else S(b, b - 120, m) * (r < 95); line = e + .3 + k * np.maximum(0, r - 7) + .004 * np.maximum(0, r - 40) ** 2; B = B - np.maximum(0, B - line) * on
     # beside the ramp a slope of fallen stone up to the first wall
     on = S(6800, 7000, m) * S(9560, 9400, m) * (side > 0) * S(62, 44, r); line = e + .3 + .62 * np.maximum(0, r - 6.5); B = B - np.maximum(0, B - line) * on
     # the hairpins: on its falling side every leg stands on a wall, the land seven metres down right behind it
-    a, b = P.STACK; i = np.clip(np.round(m).astype(int), 0, len(way.M) - 1); k = S(a, a + 50, m) * S(b, b - 40, m) * np.min([S(12, 34, np.abs(m - t)) for t in P.TIPS], 0) * P.falls(m, side); deep = k * S(0, 1.0, r) * S(58, 26, r); B = B - np.maximum(0, B - (e - 6.0 - .04 * r - 6.5 * S(9.5, 3.5, r))) * deep; up = S(a, a + 50, m) * S(b, b - 40, m) * (1 - P.falls(m, side)) * (r < 15); B = np.where(up > .5, np.where(r < 7, e - .62 + .06 * r, np.maximum(B, e - .5 + .07 * r)), B); HAIR = np.maximum(deep, up)
-    low = e - .5 - .80 * np.maximum(0, r - 5.2); low = np.where(HAIR > .01, -99., low); B = np.where((r < 42) & ~sea, np.maximum(B, low), B); B = np.where(r < 120, gaussian_filter(B, .8) * S(8, 18, r) * S(120, 80, r) + B * (1 - S(8, 18, r) * S(120, 80, r)), B); B = np.where((r < 10) & (B > e - .3), e - .3, B); B = np.where((r < 6.5) & (HAIR < .3), e - .35, B); L.A[s] = np.where(sea & (r > 9), A, B)
+    a, b = P.STACK; i = np.clip(np.round(m).astype(int), 0, len(way.M) - 1); k = S(a, a + 50, m) * S(b, b - 40, m) * np.min([S(12, 34, np.abs(m - t)) for t in P.TIPS], 0) * P.falls(m, side); deep = k * S(0, 1.0, r) * S(58, 26, r); B = B - np.maximum(0, B - (e - 6.0 - .04 * r - 6.5 * S(9.5, 3.5, r))) * deep; up = S(a, a + 50, m) * S(b, b - 40, m) * (1 - P.falls(m, side)) * S(19, 11, r); B = B + (np.maximum(B, e + 1.6 + .11 * r) - B) * up; HAIR = np.maximum(deep, up)
+    low = e - .5 - .80 * np.maximum(0, r - 5.2); low = np.where(HAIR > .01, -99., low); B = np.where((r < 42) & ~sea, np.maximum(B, low), B); B = np.where(r < 120, gaussian_filter(B, .8) * S(8, 18, r) * S(120, 80, r) + B * (1 - S(8, 18, r) * S(120, 80, r)), B); B = np.where((r < 10) & (B > e - .3) & (up < .3), e - .3, B); B = np.where((r < 6.5) & (HAIR < .3), e - .35, B); L.A[s] = np.where(sea & (r > 9), A, B)
 
 
 def coast(L):
@@ -103,8 +109,8 @@ def seats(L):
     """level ground under every house, a croft's terrace cut into the slope"""
     s = L.box(way.X.min() - 300, way.X.max() + 300, way.Z.min() - 300, way.Z.max() + 300); x, z = np.meshgrid(L.x[s[1]], L.z[s[0]]); A = L.A[s]; r = way.near(x, z)[0]
     for a, m, sd, off in P.HOUSES:
-        g = -1 if sd == 'left' else 1; cx, cz = way.plan(m, g * (off + 4.5)); fx, fz = way.FX[way.idx(m)], way.FZ[way.idx(m)]; near = np.abs(x - cx) + np.abs(z - cz) < 90; u, v = (x[near] - cx) * fx + (z[near] - cz) * fz, -(x[near] - cx) * fz + (z[near] - cz) * fx; long_ = 15 if a in ('hl_terrace', 'hl_inn', 'hl_kirk', 'hl_lodge') else 11.5
-        d = np.hypot(np.maximum(0, np.abs(u) - long_), np.maximum(0, np.abs(v) - 9.5)); y = .5 * float(L.at(cx, cz)) + .5 * way.ele(m); A[near] += (y - A[near]) * S(17, 1, d) * S(4.6, 7.5, r[near])
+        g = -1 if sd == 'left' else 1; cx, cz = way.plan(m, g * (off + 4.5)); fx, fz = way.FX[way.idx(m)], way.FZ[way.idx(m)]; near = np.abs(x - cx) + np.abs(z - cz) < 120; u, v = (x[near] - cx) * fx + (z[near] - cz) * fz, -(x[near] - cx) * fz + (z[near] - cz) * fx; long_ = 15 if a in ('hl_terrace', 'hl_inn', 'hl_kirk', 'hl_lodge') else 11.5
+        d = np.hypot(np.maximum(0, np.abs(u) - long_), np.maximum(0, np.abs(v) - 9.5)); y = .5 * float(L.at(cx, cz)) + .5 * way.ele(m); A[near] += (y - A[near]) * S(30, 1, d) * S(4.6, 7.5, r[near])
     L.A[s] = A
 
 
@@ -118,7 +124,7 @@ def phones():
 
 
 def shape(L):
-    A0 = L.A.copy(); corrie(L); loch(L); coast(L); moor(L); banks(L); seats(L); sky(L); return A0
+    A0 = L.A.copy(); corrie(L); loch(L); coast(L); moor(L); banks(L); tarn(L); seats(L); sky(L); return A0
 
 
 if __name__ == '__main__':

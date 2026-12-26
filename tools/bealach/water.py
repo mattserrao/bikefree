@@ -29,9 +29,9 @@ def build():
 
 def apply(S, api):
     # the coast's own mapped line says what is sea: the survey's tiles hold Loch Kishorn, Loch Carron and Applecross Bay as slopes up to 66 m high
-    la, lo = way.latlon(3640, 500)
-    S['terrainBuild'].update(coastline='w', coastlineAll=False, seaPoints=[[57.3850, -5.6290], [57.3560, -5.6700], [57.3560, -5.5600], [57.4330, -5.8260], [57.3300, -5.7400]], padM=9000, fineM=1150, lakes=True, osmWater=True, minLakeHa=1.0, lakeOffRoadM=24, lowLandM=3.2,
-                             waterFile='tools/bealach/loch.json', lakeLevels=[{'lat': round(float(la), 5), 'lon': round(float(lo), 5), 'level': P.LOCH_Y}])      # (Loch Coire nan Arr drawn down to the road: plan.LOCH)
+    la, lo = way.latlon(3640, 500); ta, to = way.latlon(-1900, -1160)
+    S['terrainBuild'].update(coastline='w', coastlineAll=False, seaPoints=[[57.3850, -5.6290], [57.3560, -5.6700], [57.3560, -5.5600], [57.4330, -5.8260], [57.3300, -5.7400]], padM=9000, fineM=1150, lakes=True, osmWater=True, minLakeHa=.8, lakeOffRoadM=24, lowLandM=3.2,
+                             waterFile='tools/bealach/loch.json', lakeLevels=[{'lat': round(float(la), 5), 'lon': round(float(lo), 5), 'level': P.LOCH_Y}, {'lat': round(float(ta), 5), 'lon': round(float(to), 5), 'level': P.TARN_Y}])      # (Loch Coire nan Arr drawn down to the road: plan.LOCH)
     S['water'] = {'lakeReachM': 7000}
     from britain import walls
     T = walls.kit(S); R = random.Random(8)

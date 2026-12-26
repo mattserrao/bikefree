@@ -30,6 +30,12 @@ def build():
         for sd in ('left', 'right'):
             if R.random() < .8: s = R.uniform(.4, 1.25); rock(m + R.uniform(-28, 28), sd, R.uniform(7.5, 34), s)
         if R.random() < .42: k = 'be_crag' + 'abcd'[R.randrange(4)]; s = R.uniform(.8, 1.2); crag(m, R.choice(('left', 'right')), CRAG[k][1] * s + R.uniform(5.6, 12), k, s)
+    # where a wall runs out, red blocks close it into the hillside
+    for p, q, g in P.LEGS:
+        for m, w in ((p + 17, 1), (q - 17, -1)):
+            sd = 'left' if g < 0 else 'right'
+            for u, o, k, s in ((0, 8.4, 'be_rocka', 1.7), (3.4 * w, 10.2, 'be_rockb', 1.35), (-3.2 * w, 10.6, 'be_rockc', 1.2), (6.0 * w, 9.0, 'be_cragc', .9), (13.5 * w, 9.4, 'be_cragc', 1.1), (21 * w, 9.2, 'be_craga', .8)):
+                if way.near(*way.plan(m + u, o if g > 0 else -o))[0] > 7.6: out.append([k, round(m + u, 1), sd, o, R.randrange(360) if 'rock' in k else R.randrange(-14, 14), s])
     json.dump(out, open(FILE, 'w'), separators=(',', ':')); print(len(out), 'stones', sum('crag' in q[0] for q in out), 'crags')
 
 

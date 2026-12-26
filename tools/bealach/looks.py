@@ -13,6 +13,7 @@ LOOKS = [
     ('Down over the bends', 10226, 10410, way.at(9060), 0, 170, dict(backM=3, liftM=30, downDeg=7, wideDeg=4, easeM=46)),
     ('Skye from the pass', 11000, 11170, SKYE, 900, 100, dict(backM=4, liftM=4, downDeg=1, wideDeg=-14, easeM=70)),
     ('The deer and Skye', 13030, 13330, SKYE, 900, 34, dict(backM=4, liftM=2.5, downDeg=1, wideDeg=-8, easeM=90)),
+    ('A tarn and Skye', 13700, 13880, P(-1910, -1165), 0, 60, dict(backM=6, liftM=7.5, downDeg=5, wideDeg=8, easeM=70)),
     ('Skye over the bay', 17080, 17330, SKYE, 900, 34, dict(backM=4, liftM=3, downDeg=0, wideDeg=-8, easeM=80)),
 ]
 

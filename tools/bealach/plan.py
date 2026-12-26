@@ -21,6 +21,9 @@ def falls(m, side): return np.max([(m >= a) & (m < b) & (side == s) for a, b, s 
 # ---- the loch under the buttress, drawn down to the road (its shore on the plan), and its level
 LOCH = [(3905, 1086), (3985, 1078), (4008, 1010), (3960, 900), (3885, 760), (3800, 600), (3720, 420), (3600, 280), (3400, 90), (3270, 60), (3200, 180), (3230, 330), (3330, 480), (3480, 640), (3620, 790), (3720, 920), (3800, 1030), (3860, 1078)]
 LOCH_Y = 112.0
+# a hill tarn in the bend at km 14, with Skye behind it
+TARN = [(-1990, -1168), (-1965, -1192), (-1925, -1205), (-1880, -1208), (-1840, -1190), (-1822, -1160), (-1838, -1128), (-1875, -1112), (-1915, -1120), (-1950, -1135), (-1982, -1146)]
+TARN_Y = 375.0
 
 # ---- Skye, brought to about 14 km from the pass (the owner's choice): the ridge from north to south, (x, z, height, how far its top is level)
 SKYE_X = (-15080, -11300); SKYE_Z = (-7400, 6600)

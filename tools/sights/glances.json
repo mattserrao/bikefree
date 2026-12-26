@@ -85,6 +85,20 @@
    "easeM": 90
   },
   {
+   "name": "A tarn and Skye",
+   "fromM": 13700,
+   "toM": 13880,
+   "lat": 57.430457,
+   "lon": -5.741154,
+   "topM": 0,
+   "maxDeg": 60,
+   "backM": 6,
+   "liftM": 7.5,
+   "downDeg": 5,
+   "wideDeg": 8,
+   "easeM": 70
+  },
+  {
    "name": "Skye over the bay",
    "fromM": 17080,
    "toM": 17330,
