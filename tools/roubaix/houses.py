@@ -76,7 +76,7 @@ def hall(far):      # the pit's own building: washrooms and lamp room, tall roun
         m.box(x + 2.0, 0, -.12, .7, H, .3, BRICK); m.box(x, 1.75, -.14, 2.7, .22, .3, '#c9b08a')
     m.box(0, 0, 2.3, 9.6, H + 2.2, 6.0, BRICK2)
     for i in range(5): m.box(0, H + 2.2 + i * .95, -.35, 9.6 - i * 1.9, .95, .7, BRICK2); m.box(0, H + 3.15 + i * .95, -.35, 9.8 - i * 1.9, .14, .9, STONE)
-    m.F(-2.0, 2.0, .1, 4.4, -.75, '#2f4a3a'); m.box(0, 4.4, -.8, 5.0, .4, .5, STONE); m.lathe(0, H + 1.9, -.75, [(.01, 0), (1.25, 0), (1.25, .08)], 10 if far else 20, '#f7f2e4', .5, axis=(0, 0, -1)); m.rod((0, H + 1.9, -.86), (0, H + 2.8, -.86), .05, .04, 4, '#1c1c1e'); m.rod((0, H + 1.9, -.86), (.55, H + 1.7, -.86), .05, .04, 4, '#1c1c1e'); m.box(0, 5.4, -.75, 8.6, 1.5, .1, '#e8dcc0'); m.word('FOSSE 9', 0, 5.75, -.82, .8, '#3a2a26'); return m
+    m.F(-2.0, 2.0, .1, 4.4, -.75, '#2f4a3a'); m.box(0, 4.4, -.8, 5.0, .4, .5, STONE); m.lathe(0, H + 1.9, -1.0, [(1.25, 0), (1.25, .08), (.01, .08)], 10 if far else 20, '#f7f2e4', .5, axis=(0, 0, -1)); m.rod((0, H + 1.9, -1.12), (0, H + 2.8, -1.12), .05, .04, 4, '#1c1c1e'); m.rod((0, H + 1.9, -1.12), (.55, H + 1.7, -1.12), .05, .04, 4, '#1c1c1e'); m.box(0, 5.4, -.75, 8.6, 1.5, .1, '#e8dcc0'); m.word('FOSSE 9', 0, 5.75, -.82, .8, '#3a2a26'); return m
 SIZE['mn_hall'] = (41, 15)
 
 
@@ -201,6 +201,9 @@ def town(k):
             for (a, b), (c, d) in zip(P, P[1:]):
                 to = ((b - d) * 1.0, 0, (c - a) * -1.0); m.face((a, y0, b), (c, y0, d), (c, y1, d), (a, y1, b), tint(brick, 1.04), to); mx, mz, ux, uz = (a + c) / 2, (b + d) / 2, (c - a) * .36, (d - b) * .36; e = np.array(to) / np.linalg.norm(to) * .05
                 for j in range(2): yy = y0 + uh * j + .6; m.face((mx - ux + e[0], yy, mz - uz + e[2]), (mx + ux + e[0], yy, mz + uz + e[2]), (mx + ux + e[0], yy + uh * .62, mz + uz + e[2]), (mx - ux + e[0], yy + uh * .62, mz - uz + e[2]), tint(LIT, .9) if j == 0 else GLASS, to, .6 if j == 0 else 0, .4)
+                if not far:
+                    n_ = e * .4; bar = lambda p, q, lo, hi: m.face((mx + ux * p + e[0] + n_[0], lo, mz + uz * p + e[2] + n_[2]), (mx + ux * q + e[0] + n_[0], lo, mz + uz * q + e[2] + n_[2]), (mx + ux * q + e[0] + n_[0], hi, mz + uz * q + e[2] + n_[2]), (mx + ux * p + e[0] + n_[0], hi, mz + uz * p + e[2] + n_[2]), WHITE, to)
+                    for j in range(2): yy = y0 + uh * j + .6; hh = uh * .62; bar(-.05, .05, yy, yy + hh); bar(-1, 1, yy + hh * .66, yy + hh * .69); bar(-1.06, -.96, yy, yy + hh); bar(.96, 1.06, yy, yy + hh); bar(-1.06, 1.06, yy - .06, yy + .04); bar(-1.06, 1.06, yy + hh - .04, yy + hh + .06)
             m.lathe(x, y0 - .45, -.05, [(.3, 0), (w * .5, .45)], 6, band); m.lathe(x, y1, -.1, [(w * .56, 0), (w * .5, .3), (.05, 1.0)], 6, SLATE)
         for s in (-1, 1): m.box(s * (W / 2 - .18), 0, -.05, .36, H, .16, tint(brick, .86)) if not far else None
         m.box(0, H - .45, -.16, W + .1, .45, .5, band); not far and [m.box(-W / 2 + .35 + i * .62, H - .75, -.12, .2, .3, .3, band) for i in range(int(W / .62))]
@@ -227,7 +230,7 @@ def cityhall(far):      # the town hall: pale stone and brick, a colonnade, a be
     m.face((-W / 2 - .3, H, -.3), (W / 2 + .3, H, -.3), (W / 2 - 3, H + 5.5, 5), (-W / 2 + 3, H + 5.5, 5), SLATE, (0, 1, -1)); m.face((-W / 2 - .3, H, D), (W / 2 + .3, H, D), (W / 2 - 3, H + 5.5, D - 5), (-W / 2 + 3, H + 5.5, D - 5), SLATE, (0, 1, 1)); [m.face((s * (W / 2 + .3), H, -.3), (s * (W / 2 + .3), H, D), (s * (W / 2 - 3), H + 5.5, D - 5), (s * (W / 2 - 3), H + 5.5, 5), SLATE, (s, 1, 0)) for s in (-1, 1)]; m.box(0, H + 5.4, D / 2, W - 6, .3, D - 10, '#5d6066')
     for s in (-1, 1): m.box(s * (W / 2 - 3.2), 0, .6, 7.4, H + 1.6, 3.0, '#d9cdb4'); m.lathe(s * (W / 2 - 3.2), H + 1.6, 1.0, [(5.2, 0), (4.2, 3.4), (1.0, 6.4), (.1, 8.6)], 4, SLATE); m.F(s * (W / 2 - 3.2) - 1.2, s * (W / 2 - 3.2) + 1.2, 6.8, 11.0, -.95, tint(LIT, .85), .6); m.F(s * (W / 2 - 3.2) - 1.0, s * (W / 2 - 3.2) + 1.0, 1.8, 5.0, -.95, tint(LIT, .85), .6)
     T = 7.0; m.box(0, 0, 2.2, T + 1.6, H + 4, T, '#d9cdb4'); m.box(0, H + 4, 2.2, T, 13, T - .8, '#d2c5aa'); m.F(-1.7, 1.7, .2, 4.8, -1.36, '#3a2a20'); m.box(0, 4.9, -1.5, 5, .5, .8, STONE); y = H + 9.5
-    for ax in ((0, -1), (0, 1), (-1, 0), (1, 0)): c = np.array((ax[0] * (T / 2 + .02), y, 2.2 + ax[1] * (T / 2 - .38))); m.lathe(*c, [(.01, 0), (2.1, 0), (2.1, .12)], 12 if far else 24, '#f7f2e4', .45, axis=(ax[0], 0, ax[1])); m.rod(c + (ax[0] * .2, 0, ax[1] * .2), c + (ax[0] * .2, 1.6, ax[1] * .2), .08, .06, 4, '#1c1c1e')
+    for ax in ((0, -1), (0, 1), (-1, 0), (1, 0)): c = np.array((ax[0] * (T / 2 + .02), y, 2.2 + ax[1] * (T / 2 - .38))); m.lathe(*c, [(2.1, 0), (2.1, .12), (.01, .12)], 12 if far else 24, '#f7f2e4', .45, axis=(ax[0], 0, ax[1])); m.rod(c + (ax[0] * .2, 0, ax[1] * .2), c + (ax[0] * .2, 1.6, ax[1] * .2), .08, .06, 4, '#1c1c1e')
     [m.F(e - .55, e + .55, H + 12.6, H + 16.2, -.93, '#2a2826') for e in (-1.8, 0, 1.8)]; m.box(0, H + 17, 2.2, T + 1.0, .6, T + .2, STONE); m.lathe(0, H + 17.6, 2.2, [(4.4, 0), (3.6, 2.6), (2.0, 4.0), (1.9, 7.0), (2.4, 7.2), (1.2, 9.6), (.10, 13.5), (.05, 17.0)], 8, SLATE); m.ball(0, H + 31.4, 2.2, .5, '#d9a93c', 8, .1, .6); return m
 SIZE['rx_hall'] = (47, 17)
 
@@ -260,6 +263,6 @@ def shed(far):      # weaving sheds: a row of saw teeth, each glazed to the nort
         a, b = -W / 2 + i * u, -W / 2 + (i + 1) * u
         for z, t in ((0, -1), (D, 1)): m.tri((a, H, z), (b, H, z), (a + .5, H + 3.0, z), BRICK2, (0, 0, t))
         m.face((a + .5, H + 3.0, -.2), (a + .5, H + 3.0, D + .2), (b, H, D + .2), (b, H, -.2), '#7a4a38', (1, 1.5, 0)); m.face((a, H, -.1), (a, H, D + .1), (a + .5, H + 3.0, D + .1), (a + .5, H + 3.0, -.1), '#8fa4ac', (-1, .2, 0), .25, .5); m.rod((a + .5, H + 3.0, -.2), (a + .5, H + 3.0, D + .2), .10, .10, 4, WHITE)
-        m.win((a + b) / 2, 1.4, 2.2, 2.0, 0, far, .5 if i % 2 else 0); m.lathe((a + b) / 2, H + .6, -.02, [(.01, 0), (.55, 0), (.55, .06)], 10, '#38454c', axis=(0, 0, -1))
+        m.win((a + b) / 2, 1.4, 2.2, 2.0, 0, far, .5 if i % 2 else 0); m.lathe((a + b) / 2, H + .6, -.02, [(.55, 0), (.55, .06), (.01, .06)], 10, '#38454c', axis=(0, 0, -1))
     return m
 SIZE['rx_shed'] = (33.6, 20)

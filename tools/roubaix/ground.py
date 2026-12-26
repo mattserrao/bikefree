@@ -117,6 +117,7 @@ def paint(X, Y, D, m, cn, x0, y1, nx, ny):
     a, b = plan.C[20] + 180, plan.C[22] - 380; q = smooth(a - 30, a + 30, m) * smooth(b + 30, b - 30, m) * (D < 300) * np.where((sd > 0) | (D < 6), 1, 0) * smooth(92, 84, D) * smooth(CW / 2 - .5, CW / 2 + 1, cnp); C = mix(C, rgb('#857b69'), q); C = mix(C, rgb('#6b645a'), q * smooth(.48, .62, f(26, 95))); A = np.maximum(A, q)
     # inside the velodrome's walls: bare ground under the steps, not grass
     r = np.hypot(X, np.maximum(0, np.abs(Y) - plan.LS / 2)); q = smooth(39, 41, r) * smooth(66, 63, r); q = np.maximum(q, smooth(9, 7.5, D) * smooth(plan.GATE_M - 14, plan.GATE_M - 6, m)); C = mix(C, rgb('#a39a8c'), q); A = np.maximum(A, q)
+    q = smooth(36.5, 35, r) ; C = mix(C, mix(np.ones((h, w, 3)) * rgb('#5c7434'), rgb('#6f873f'), (np.sin(Y / 9 * math.pi) > 0) * 1.0), q); A = np.maximum(A, q * .86)      # the field inside the track, mown in stripes
     P = np.zeros((h * 2, w, 3), np.uint8); P[:h] = np.clip(ndimage.gaussian_filter(C, (.6, .6, 0)), 0, 255); P[h:, :, 0] = np.clip(A, 0, 1) * 255; o = os.path.join(B.ROOT, 'textures/land/roubaix.webp'); os.makedirs(os.path.dirname(o), exist_ok=True)
     n_, w_ = plan.ll(x0 - CELL / 2, y1 + CELL / 2); s_, e_ = plan.ll(x0 - CELL / 2 + w * k * CELL, y1 + CELL / 2 - h * k * CELL); box = [round(v, 6) for v in (n_, s_, w_, e_)]; Image.fromarray(P).save(o, quality=84, method=6); json.dump(box, open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'paint_box.json'), 'w')); print('  paint', P.shape, os.path.getsize(o) // 1024, 'KB', box)
 
