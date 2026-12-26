@@ -39,6 +39,8 @@ def apply(S, api):
     put(S, 'fg_maruta', 11640, 9.4, rot=90); put(S, 'fg_maruta', 11649, 9.8, rot=90, scale=.9); put(S, 'fg_maruta', 8160, -9.6, rot=90)
     # above it: a tea house at the edge of the view
     put(S, 'fg_koya3', 13985, 13.5); S['roadsidePeople'].append({'atM': 13972, 'side': 'right', 'lat': 8, 'alongM': 10, 'count': 4, 'pose': 'cheer', 'face': 'road'})
+    # room round each of them, and the way there seen from the saddle
+    S['viewLanes'] += [{'lat': way.at(m, l)[0], 'lon': way.at(m, l)[1], 'widthM': r} for m, l, r in ((G1 + 26, -8, 9), (G1 + 14, -9, 8), (G1 + 2, -8.5, 7), (FOX, 9, 8), (FOX - 14, 9, 8), (11640, 10, 9), (11626, 9.5, 8), (11612, 9.5, 7), (8160, -10, 8), (8147, -9.5, 8), (13985, 16, 14), (13965, 12, 11), (15640, 10, 10), (15622, 9, 9), (4930, 14, 11), (4912, 11, 9), (6710, -14, 11), (6692, -11, 9), (8900, 14, 11), (8884, 11, 9), (10800, 14, 11), (10784, 11, 9))]
     # above the trees: bombs of lava, cairns, the plough's poles, old snow where the sun comes late
     inside = lambda m: any(a - 14 < m < b + 14 for a, b in ((24656, 24752), (25540, 25628))) or any(abs(m - v['atM']) < v['lengthM'] / 2 + 10 for v in S['lookouts'])
     for m in range(18500, 26380, 31):

@@ -184,8 +184,8 @@ def post(far):      # the round red pillar box
 @thing('fu_denwa', 170, .4, [4, '#ffe6b8', .5, 1.4])
 def denwa(far):      # a phone box: a red cap, glass
     m = M(12); [m.box(x, 0, z, .07, 2.1, .07, '#e8e2d2') for x in (-.42, .42) for z in (-.42, .42)]; m.box(0, 2.1, 0, 1.0, .22, 1.0, '#c22a22', glow=.06); m.box(0, 0, 0, .92, .12, .92, '#77746e')
-    for a, b, c, d in (((-.4, -.42), (.4, -.42), (.4, -.42), (-.4, -.42)),): fr(m, -.38, .38, .3, 2.05, -.40, '#ffe9c0', .45, .3)
-    m.quad((.38, .3, .4), (-.38, .3, .4), (-.38, 2.05, .4), (.38, 2.05, .4), '#ffe9c0', .4, .3, both=True); [m.quad((x, .3, -.38), (x, .3, .38), (x, 2.05, .38), (x, 2.05, -.38), '#ffe9c0', .4, .3, both=True) for x in (-.41, .41)]; m.box(0, 1.1, .2, .26, .34, .16, '#b3202a', glow=.1); return m
+    for a, b, c, d in (((-.4, -.42), (.4, -.42), (.4, -.42), (-.4, -.42)),): fr(m, -.38, .38, .3, 2.05, -.40, '#c9c2a8', .22, .3); [m.box(0, y, -.42, .8, .05, .05, '#e8e2d2') for y in (.3, .9, 1.5)]
+    m.quad((.38, .3, .4), (-.38, .3, .4), (-.38, 2.05, .4), (.38, 2.05, .4), '#c9c2a8', .2, .3, both=True); [m.quad((x, .3, -.38), (x, .3, .38), (x, 2.05, .38), (x, 2.05, -.38), '#c9c2a8', .2, .3, both=True) for x in (-.41, .41)]; [m.box(x, y, 0, .05, .05, .8, '#e8e2d2') for x in (-.42, .42) for y in (.3, .9, 1.5)]; m.ball(0, 2.0, 0, .1, '#fff0d0', 8, glow=1); m.box(0, 1.1, .2, .26, .34, .16, '#b3202a', glow=.1); return m
 def wheel(m, x, y, z, r, far): m.ring(x, y, z, r, .022, 8 if far else 18, '#26282a', sides=3 if far else 4); [m.rod((x - math.cos(a) * r, y - math.sin(a) * r, z), (x + math.cos(a) * r, y + math.sin(a) * r, z), .006, .006, 3, '#aab0b2') for a in ((0, 1.05, 2.1) if not far else ())]; m.lathe(x, y - r, z, [(.02, r - .02), (.02, r + .02)], 4, '#888888')
 @thing('fu_chari', 130, .4)
 def chari(far):      # a tradesman's bicycle on its stand, along the kerb
@@ -240,6 +240,12 @@ def lodge(W, D, seed, wall, roof, sign, bays, H1=3.0, H2=2.5, rise=4.2, gable=Fa
             elif b == 'g': [panes(m, x0 + (x1 - x0) * j / 2 + .03, x0 + (x1 - x0) * (j + 1) / 2 - .03, .16, 2.6, .0 - .04 * j, far, .8, 2, 4) for j in (0, 1)]
             else: ot.slats(m, x0, x1, .9, 2.55, 0, far, .2, glow=.55); m.box((x0 + x1) / 2, .12, .02, x1 - x0, .78, .1, WOOD2, glow=.04)
         for i in range(n + 1): m.box(-W / 2 + i * bw, .1, -.05, .24, Y - .1, .24, WOOD, glow=.04)
+        for s in (-1, 1):      # …and in its end walls
+            for zc in (D * .28, D * .7):
+                for y0, h_ in ((1.05, 1.35), (H1 + .6, H2 - 1.1)):
+                    if h_ < .6: continue
+                    x = s * (W / 2 + .05); q = [(x, y0, zc - s * .8), (x, y0, zc + s * .8), (x, y0 + h_, zc + s * .8), (x, y0 + h_, zc - s * .8)]; m.quad(*q, PAPER, .5, both=True); m.box(x, y0 - .1, zc, .12, .1, 1.9, WOOD2, glow=.05); m.box(x, y0 + h_, zc, .12, .1, 1.9, WOOD2, glow=.05)
+                    if not far: [m.box(x + s * .03, y0, zc + u, .06, h_, .06, WOOD2) for u in (-.8, -.27, .27, .8)]; m.box(x + s * .03, y0 + h_ / 2, zc, .06, .05, 1.6, WOOD2)
         k = max(3, round(W / 2.1)); w = W / k
         for i in range(k): x = -W / 2 + (i + .5) * w; panes(m, x - w * .34, x + w * .34, H1 + .55, Y - .45, -.02, far, .55 if (i * 7 + seed) % 3 else .12, 3, 2, light=PAPER if (i * 7 + seed) % 3 else '#5a6670')
         m.box(0, H1 - .08, -.62, W + .5, .14, 1.35, WOOD, glow=.04); m.box(0, H1 + .92, -1.22, W + .5, .08, .08, WOOD2, glow=.05); q = round(W / (.5 if not far else 2.4)); [m.box(-W / 2 - .2 + (W + .4) * i / q, H1, -1.22, .06, .94, .06, WOOD2, glow=.05) for i in range(q + 1)]; [m.box(-W / 2 + W * i / n, 0, -1.2, .2, H1, .2, WOOD, glow=.04) for i in range(n + 1)]
@@ -303,7 +309,7 @@ for i in range(3):
         for k, (x, y, z, r) in enumerate(L):
             a = len(m.C); rockball(m, x, y + r * .25, z, r, 420 + i * 9 + k, '#26221f', '#3a342e')
             for q in range(a, len(m.C)):
-                if m.N[q][1] > .30: t = min(1, (m.N[q][1] - .30) / .35); m.C[q] = np.array(m.C[q]) * (1 - t) + rgb(('#4d6a2e', '#5b7434', '#43602c')[i]) * t * R.uniform(.85, 1.12)
+                if m.N[q][1] > .12: t = min(1, (m.N[q][1] - .12) / .55); m.C[q] = np.array(m.C[q]) * (1 - t) + rgb(('#3c4a27', '#46532b', '#354426')[i]) * t * R.uniform(.85, 1.12)
         return m
 @thing('fg_ootorii', 900)
 def ootorii(far):      # a great weathered gate over the road, deep in the cloud wood: straw rope and paper
@@ -334,10 +340,10 @@ def nobori(far):      # a tall banner on its pole
     if not far: word(m, '富士山', .4, 3.3, -.16, .56, '#fff3dc', .3, True); word(m, '富士山', .4, 3.3, .16, .56, '#fff3dc', .3, True, 1)
     return m
 def rockball(m, x, y, z, r, seed, c0, c1, n=9):
-    R = np.random.default_rng(seed); P0 = R.normal(size=(26, 3)); P0 /= np.linalg.norm(P0, axis=1)[:, None]; P0 *= (r * R.uniform(.82, 1.08, 26))[:, None] * np.array((1.15, .82, 1.0))
+    R = np.random.default_rng(seed); N0 = 52 if r > .9 else 26; P0 = R.normal(size=(N0, 3)); P0 /= np.linalg.norm(P0, axis=1)[:, None]; P0 *= (r * R.uniform(.86, 1.06, N0))[:, None] * np.array((1.15, .82, 1.0))
     from scipy.spatial import ConvexHull
     h = ConvexHull(P0)
-    for t, e in zip(h.simplices, h.equations): v = P0[t]; nn = e[:3]; o = [0, 1, 2] if np.dot(np.cross(v[1] - v[0], v[2] - v[0]), nn) > 0 else [0, 2, 1]; k = .5 + .5 * nn[1]; m.add(v + [x, y, z], [nn] * 3, rgb(c0) * (1 - k) + rgb(c1) * k * (.88 + .2 * R.random()), o)
+    for t, e in zip(h.simplices, h.equations): v = P0[t]; nn = e[:3]; o = [0, 1, 2] if np.dot(np.cross(v[1] - v[0], v[2] - v[0]), nn) > 0 else [0, 2, 1]; k = .5 + .5 * nn[1]; U = v / np.linalg.norm(v, axis=1)[:, None]; U = U * .62 + nn * .38; m.add(v + [x, y, z], U, rgb(c0) * (1 - k) + rgb(c1) * k * (.93 + .12 * R.random()), o)
 for i, (c0, c1) in enumerate((('#211c1b', '#443a37'), ('#2b1e1b', '#6b3f33'), ('#1e1b1c', '#3a3536'))):
     @thing(f'fg_yogan{i}', 300)
     def yogan(far, i=i, c0=c0, c1=c1):      # bombs of lava, black and rust-red, half sunk in the slag
