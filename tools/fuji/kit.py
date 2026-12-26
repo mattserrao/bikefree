@@ -332,7 +332,8 @@ def maruta(far):      # cedar logs stacked by the road
     [m.rod((x, -.3, z), (x, 2.0, z), .06, .05, 5, '#5a4030') for x in (-2.05, 2.15) for z in (-1.3, 1.3)]; return m
 @thing('fu_michi', 300)
 def michi(far):      # the street behind the start line, 24 m of it: asphalt, kerbs
-    m = M(184); m.quad((-3.7, 0, 12), (3.7, 0, 12), (3.7, 0, -12), (-3.7, 0, -12), '#3d3f43'); return m
+    m = M(184); R = np.random.default_rng(7); X, Z = np.linspace(-4.0, 4.0, 2 if far else 13), np.linspace(-12, 12, 2 if far else 31); a, b = len(X), len(Z); V = np.array([(x, 0, z) for z in Z for x in X])
+    m.add(V, [(0, 1, 0)] * len(V), np.outer(R.uniform(.86, 1.12, len(V)), rgb('#515155')), [q for j in range(b - 1) for i in range(a - 1) for k in [j * a + i] for q in (k, k + a, k + 1, k + 1, k + a, k + a + 1)]); return m
 @thing('fg_fuchi', 260)
 def fuchi(far): m = M(185); m.box(0, -.7, 0, 8.02, .92, .8, '#8f8c86'); m.box(0, .22, .05, 8.02, .05, .7, '#a19e97'); return m      # eight metres of kerb along a gallery's wall
 @thing('fg_kamoshika', 260, .8)
@@ -354,10 +355,32 @@ def rockball(m, x, y, z, r, seed, c0, c1, n=9):
     from scipy.spatial import ConvexHull
     h = ConvexHull(P0)
     for t, e in zip(h.simplices, h.equations): v = P0[t]; nn = e[:3]; o = [0, 1, 2] if np.dot(np.cross(v[1] - v[0], v[2] - v[0]), nn) > 0 else [0, 2, 1]; k = .5 + .5 * nn[1]; U = v / np.linalg.norm(v, axis=1)[:, None]; U = U * .62 + nn * .38; m.add(v + [x, y, z], U, rgb(c0) * (1 - k) + rgb(c1) * k * (.93 + .12 * R.random()), o)
-for i, (c0, c1) in enumerate((('#211c1b', '#443a37'), ('#2b1e1b', '#6b3f33'), ('#1e1b1c', '#3a3536'))):
+def ico(k):      # a ball of even triangles, k times divided
+    g = (1 + 5 ** .5) / 2; V = [np.array(v, float) / np.hypot(1, g) for v in ((-1, g, 0), (1, g, 0), (-1, -g, 0), (1, -g, 0), (0, -1, g), (0, 1, g), (0, -1, -g), (0, 1, -g), (g, 0, -1), (g, 0, 1), (-g, 0, -1), (-g, 0, 1))]
+    F = [(0, 11, 5), (0, 5, 1), (0, 1, 7), (0, 7, 10), (0, 10, 11), (1, 5, 9), (5, 11, 4), (11, 10, 2), (10, 7, 6), (7, 1, 8), (3, 9, 4), (3, 4, 2), (3, 2, 6), (3, 6, 8), (3, 8, 9), (4, 9, 5), (2, 4, 11), (6, 2, 10), (8, 6, 7), (9, 8, 1)]
+    for _ in range(k):
+        mid, G = {}, []
+        def h(a, b):
+            q = (min(a, b), max(a, b))
+            if q not in mid: v = V[a] + V[b]; V.append(v / np.linalg.norm(v)); mid[q] = len(V) - 1
+            return mid[q]
+        for a, b, c in F: x, y, z = h(a, b), h(b, c), h(c, a); G += [(a, x, z), (b, y, x), (c, z, y), (x, y, z)]
+        F = G
+    return np.array(V), np.array(F)
+def bomb(m, x, y, z, r, seed, c0, c1, k=3):      # a bomb of lava: a lumpy body broken flat in a few places, a scabbed, pitted crust, dark in its hollows
+    R = np.random.default_rng(seed); U, F = ico(k)
+    def noise(f, n=7): q = np.zeros(len(U)); [q.__iadd__(np.sin(U @ (d / np.linalg.norm(d)) * f * R.uniform(.7, 1.3) + R.uniform(0, 6.283))) for d in R.normal(size=(n, 3))]; return q / n ** .5
+    big, crust, pit, fine = noise(2.4), noise(7), noise(15), noise(29 if k > 3 else 15)
+    d = 1 + .12 * big + .10 * (np.abs(crust) - .8) + .045 * pit - .035 * (fine > .75)
+    for q in R.normal(size=(6, 3)): q /= np.linalg.norm(q); t = U @ q; cut = R.uniform(.80, .95); over = t * d > cut; d = np.where(over, d + (cut / np.maximum(t, .2) - d) * .8, d)
+    P0 = U * (d * r)[:, None] * np.array((1.18, .84, 1.0)); fn = np.cross(P0[F[:, 1]] - P0[F[:, 0]], P0[F[:, 2]] - P0[F[:, 0]]); N = np.zeros_like(P0)
+    for j in range(3): np.add.at(N, F[:, j], fn)
+    N /= np.linalg.norm(N, axis=1)[:, None]; t = np.clip(.18 + .30 * N[:, 1] + .24 * (np.abs(crust) - .4) + .08 * pit, 0, 1)[:, None]; own = (.80 + .10 * np.clip(big, -1, 1) + .11 * np.clip(pit, -1, 1) - .22 * (fine > .75) + .10 * np.clip(P0[:, 1] / r, -1, 1))[:, None]
+    m.add(P0 + [x, y, z], N, (rgb(c0) * (1 - t) + rgb(c1) * t) * own, F.ravel().tolist())
+for i, (c0, c1) in enumerate((('#211c1b', '#443a37'), ('#211715', '#6a4034'), ('#1e1b1c', '#3a3536'))):
     @thing(f'fg_yogan{i}', 300)
     def yogan(far, i=i, c0=c0, c1=c1):      # bombs of lava, black and rust-red, half sunk in the slag
-        m = M(50 + i); rockball(m, 0, .35, 0, 1.35, 60 + i, c0, c1); rockball(m, 1.7, .1, .5, .7, 70 + i, c0, c1); (not far) and [rockball(m, *q, 80 + i * 5 + k, c0, c1) for k, q in enumerate(((-1.6, .05, -.4, .45), (.5, .0, -1.7, .38), (2.3, 0, -.8, .3), (-1.0, 0, 1.3, .34)))]; return m
+        m = M(50 + i); bomb(m, 0, .35, 0, 1.35, 60 + i, c0, c1, 2 if far else 4); bomb(m, 1.7, .1, .5, .7, 70 + i, c0, c1, 1 if far else 3); (not far) and [bomb(m, *q, 80 + i * 5 + k, c0, c1, 1) for k, q in enumerate(((-1.6, .05, -.4, .45), (.5, .0, -1.7, .38), (2.3, 0, -.8, .3), (-1.0, 0, 1.3, .34)))]; return m
 for i, (n, H_, c0, c1) in enumerate(((7, 7.2, '#241e1d', '#4a3a35'), (5, 5.4, '#2e201c', '#74402f'), (9, 6.2, '#1f1b1b', '#3e3533'))):
     @thing(f'fg_ganmyaku{i}', 700)
     def ganmyaku(far, i=i, n=n, H_=H_, c0=c0, c1=c1):      # a dyke of lava the weather has left standing: leaning blades, a broken crest, its own rubble at the foot

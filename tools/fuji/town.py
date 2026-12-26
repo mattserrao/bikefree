@@ -42,11 +42,11 @@ def apply(S, api):
     for m in (150, 176, 330, 356, 382, 700, 726, 752): put(S, 'fu_fuda', m, .01, up=.05, face='along')
     put(S, 'fu_kanadorii', TORII, .01, up=-.1, face='along', rot=180)
     # behind the start line the street goes on: its asphalt, pavement, two houses on either side
-    x0, z0 = way.plan(4); h = way.head(4); g = (way.ele(40) - way.ele(4)) / 36; la = math.radians(h); fx, fz = math.sin(la), -math.cos(la)
-    def back(asset, d, r, up, turn=0): x, z = x0 + fx * (-4 - d) - fz * r, z0 + fz * (-4 - d) + fx * r; kit(S)['items'].append({'asset': asset, 'atM': 0, 'side': 'right', 'lat': 1, 'll': list(way.latlon(x, z)), 'y': round(way.ele(4) - g * (4 + d) + up, 3), 'yaw': round(-h + turn, 2)})
-    back('fu_michi', 12, 0, .004)
+    x0, z0 = way.plan(4); h = way.head(4); la = math.radians(h); fx, fz = math.sin(la), -math.cos(la)
+    def back(asset, d, r, up, turn=0): x, z = x0 + fx * (-4 - d) - fz * r, z0 + fz * (-4 - d) + fx * r; kit(S)['items'].append({'asset': asset, 'atM': 0, 'side': 'right', 'lat': 1, 'll': list(way.latlon(x, z)), 'y': round(way.ele(0) + up, 3), 'yaw': round(-h + turn, 2)})
+    back('fu_michi', 8.6, 0, .02)
     for sd, a, b in ((1, 'fu_soba', 'fu_ie1'), (-1, 'fu_shimete', 'fu_ie0')): [back('fu_hodo', d, sd * (W + 1.7), .1, sd * 90) for d in (5, 15)]; back(a, 3.4, sd * 7.05, .1, sd * 90); back(b, 11.2, sd * 7.05, .0, sd * 90)
-    kit(S)['bare'] = [[m, sd * 6.2, 5] for m in range(0, int(B) + 6, 6) for sd in (1, -1)]
+    kit(S)['bare'] = [[0, 0, 24]] + [[m, sd * 6.2, 5] for m in range(0, int(B) + 6, 6) for sd in (1, -1)]
     S['raceDay']['floors'] = [[0, int(B), s, .13, True] for s in (-1, 1)]
     S['streetPeople'] = {'seed': 12, 'zones': []}
     kit(S).setdefault('lie', {})
