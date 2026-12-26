@@ -40,3 +40,6 @@ def level(m, side, lat, reach, along=26, out=9):
             z = [ground(*at(m + dm + a, sg * (lat + dl + b))) for a, b in ((0, 0), (reach, 0), (-reach, 0), (0, reach), (0, -reach))]; q = (round(max(z) - min(z) + .012 * abs(dm) + .03 * dl, 3), m + dm, lat + dl)
             if best is None or q < best: best = q
     return best[1], best[2]
+def sink(m, side, lat, reach):
+    """how far to let a boulder down so that no side of it hangs in the air"""
+    sg = -1 if side == 'left' else 1; z = [ground(*at(m + a, sg * (lat + b))) for a, b in ((0, 0), (reach, 0), (-reach, 0), (0, reach), (0, -reach))]; return round(max(-1.2, (min(z) - z[0]) * .7), 2)

@@ -21,7 +21,7 @@ def apply(S, api):
     # the burn: a fire lookout above it, trunks the fire felled
     add('ic_lookout', TOWER, 'right', 30, clearM=8)
     m = BURN[0] + 60
-    while m < BURN[1] - 60: s = rg.choice(('left', 'right')); mm, l = W.level(round(m), s, 10.5, 4.5, 13, 9); add(rg.choice(('ic_charred', 'ic_charredb')), mm, s, l, rot=rg.randrange(360), lean=True, y=.35); m += rg.uniform(48, 120)
+    while m < BURN[1] - 60: s = rg.choice(('left', 'right')); mm, l = W.level(round(m), s, 10.5, 4.5, 13, 9); add(rg.choice(('ic_charred', 'ic_charredb')), mm, s, l, rot=rg.randrange(360), lean=True, y=round(.35 + W.sink(mm, s, l, 3), 2)); m += rg.uniform(48, 120)
     # the three lay-bys
     S['lookouts'] = [{'atM': m, 'side': 'inland', 'widthM': 9, 'lengthM': n, 'style': 'gravel', 'color': '#8f897c', 'benches': False} for m, n in ((BAY_H, 46), (BAY_C, 40), (BAY_B, 52))]
     for m in (BAY_H, BAY_C, BAY_B): add('ic_panel', m - 12, 'left', 13.4); add('ca_cos', m + 17, 'left', 12.6)
@@ -35,15 +35,15 @@ def apply(S, api):
     add('ca_cabana', 9760, 'right', 24, clearM=8); add('ic_cabin', 11620, 'right', 25, clearM=7, rot=-8); fence(11560, 11700, 'right', 13); fence(12010, 12480, 'right', 10.5)
     add('ic_beaver', 13040, 'left', 78, roadYM=round(plan.POND - .1 - W.ele(13040), 2), clearM=0)
     # the lodge, its boathouse and jetty, canoes on the grass
-    add('ic_lodge', LODGE, 'left', 37, clearM=18, scale=1.22); add('ic_boathouse', 18640, 'left', 47, clearM=4, roadYM=round(plan.BOW + .9 - W.ele(18640), 2)); add('ic_jetty', 18560, 'left', 50, clearM=0, roadYM=round(plan.BOW + .1 - W.ele(18560), 2)); [add('ic_canoe', 18690 + 5 * k, 'left', 26 + (k % 2), rot=84, clearM=1) for k in range(4)]
-    add('ic_cabin', 19150, 'left', 27, clearM=7, rot=6); add('ic_cabin', 19230, 'right', 27, clearM=7, rot=-6); add('ic_cabin', 18930, 'right', 25, clearM=7); add('ca_scaune', 18742, 'left', 16, rot=180); add('ic_picnic', 18770, 'left', 14, rot=15)
+    add('ic_lodge', LODGE, 'left', 37, clearM=18, scale=1.22); add('ic_boathouse', 18640, 'left', 47, clearM=4, roadYM=round(plan.BOW + .9 - W.ele(18640), 2)); add('ic_jetty', 18560, 'left', 50, clearM=0, roadYM=round(plan.BOW + .1 - W.ele(18560), 2)); [add('ic_canoe', 18735 + 5 * k, 'left', 16 + (k % 2), rot=84, clearM=1, lean=True) for k in range(4)]
+    add('ic_cabin', 19150, 'left', 27, clearM=7, rot=6); add('ic_cabin', 19230, 'right', 27, clearM=7, rot=-6); add('ic_cabin', 18930, 'right', 25, clearM=7); add('ca_scaune', 18762, 'left', 15, rot=180); add('ic_picnic', 18770, 'left', 14, rot=15)
     # the finish: a deck over the drop
     add('ic_deck', END - 26, 'left', 15.5, clearM=3, roadYM=.15); add('ca_scaune', END - 52, 'left', 12, rot=180)
     # boulders the ice left: one large thing every few hundred metres where nothing else stands
     for m, s, l, k, a in ((1230, 'right', 14, 1.1, 'b'), (2480, 'right', 15, 1.3, 'b'), (5420, 'right', 15, 1.5, 'b'), (5860, 'left', 16, 1.2, 'b'), (6240, 'right', 14, 1.6, 'b'), (7420, 'right', 15, 1.4, 'b'), (7860, 'left', 17, 1.7, 'b'), (8330, 'right', 14, 1.2, 'b'), (8660, 'left', 17, 1.0, 'b'), (9420, 'right', 15, 1.5, 'b'), (10160, 'left', 17, 1.7, 'b'), (10380, 'left', 16, 1.4, 'b'), (10900, 'left', 16, 1.5, 'b'), (11350, 'left', 17, 1.6, 'b'),
                           (12200, 'left', 19, 1.9, 'b'), (13480, 'right', 16, 1.6, 'b'), (13760, 'left', 19, 2.1, 'b'), (14020, 'right', 15, 1.5, 'b'), (14480, 'left', 18, 2.2, 'b'), (14620, 'right', 15, 1.3, 'b'), (14960, 'left', 17, 1.6, 'b'), (15300, 'right', 16, 1.9, 'b'), (15820, 'right', 15, 1.4, 'b'), (16330, 'right', 17, 2.1, 'b'), (16840, 'right', 15, 1.3, 'b'), (17560, 'right', 16, 1.8, 'b'), (18040, 'right', 15, 1.5, 'b'), (18420, 'right', 17, 1.7, 'b'),
                           (19620, 'left', 16, 1.4, 'b'), (20060, 'right', 17, 2.0, 'b'), (20480, 'left', 17, 1.6, 'b'), (20900, 'right', 15, 1.3, 'b'), (21280, 'left', 18, 2.2, 'b'), (21760, 'right', 15, 1.5, 'b'), (22120, 'left', 16, 1.8, 'b'), (22560, 'right', 17, 1.9, 'b'), (22960, 'left', 15, 1.4, 'b'), (23360, 'right', 16, 1.7, 'b')):
-        l = max(l, 7.6 + 2.9 * k + 2.0); m, l = W.level(m, s, round(l, 1), 3.2 * k); add('ic_wornrock' + a, m, s, round(l, 1), scale=k, rot=rg.randrange(360), clearM=0, lean=False); add('ic_wornrocka', m + rg.uniform(7, 13), s, round(l + rg.uniform(-1.5, 3), 1), scale=round(rg.uniform(.6, 1.1), 2), rot=rg.randrange(360), clearM=0)
+        l = max(l, 7.6 + 2.9 * k + 2.0); m, l = W.level(m, s, round(l, 1), 3.2 * k, 78, 12); add('ic_wornrock' + a, m, s, round(l, 1), scale=k, rot=rg.randrange(360), clearM=0, lean=False, y=W.sink(m, s, l, 2.4 * k)); m2, l2 = W.level(round(m + rg.uniform(7, 13)), s, round(l + rg.uniform(-1.5, 3), 1), 1.2, 0, 6); add('ic_wornrocka', m2, s, l2, scale=round(rg.uniform(.6, 1.1), 2), rot=rg.randrange(360), clearM=0, y=W.sink(m2, s, l2, .9))
     # an outfitter's camp by the road, his horses beside it
     add('ic_camp', 5750, 'right', 20, clearM=7)
     # rock by the road: the rib at km 10.6, the gap below Bow Summit; Helen Creek's fall

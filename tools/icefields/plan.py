@@ -48,7 +48,7 @@ EDGE = {'Crowfoot': .16, 'Crowfoot toe': .16, 'Bow Glacier': .16}
 END_AT = 24180
 
 # level ground beside the road, for what stands there: from, to, side (−1 left), how far out, how much lower than the road
-PADS = [(40, 760, -1, 42, .7), (40, 760, 1, 46, .7), (760, 1440, 1, 25, .8), (5700, 5800, 1, 36, .2), (4020, 4100, 1, 42, -4.6), (9700, 9820, 1, 36, .3), (11560, 11680, 1, 38, .3), (18860, 19300, -1, 62, .9), (18880, 19290, 1, 40, .5), (24050, 24200, -1, 24, .7), (24050, 24200, 1, 16, .7)]
+PADS = [(40, 760, -1, 42, .7), (40, 760, 1, 46, .7), (760, 1440, 1, 25, .8), (5700, 5800, 1, 36, .2), (4020, 4100, 1, 42, -4.6), (9700, 9820, 1, 36, .3), (11560, 11680, 1, 38, .3), (18860, 19300, -1, 62, .9), (18880, 19290, 1, 40, .5), (24050, 24200, -1, 24, .7), (24050, 24200, 1, 16, .7), (1762, 1782, -1, 13, .6), (6906, 6958, -1, 18, .5), (14185, 14228, -1, 18, .5), (17212, 17268, -1, 17, .5), (18732, 18782, -1, 19, .6)]
 TARN, TARN_AT = 1998.3, (20330, 20760)      # a small lake among the larches, left of the road
 HELEN = dict(at=11130, off=27, high=27, halfM=58)      # Helen Creek's fall, right of the road: how far out its foot, how high its wall
 CUT = (10400, 10800)      # the road blasted through a rib of rock, on its right
