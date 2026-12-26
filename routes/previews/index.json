@@ -1330,25 +1330,25 @@
   ],
   "tourmalet": [
    {
-    "file": "tourmalet-20.webp",
+    "file": "tourmalet-40.webp",
     "caption": "Start · Luz-Saint-Sauveur",
     "role": "start",
-    "atM": 20,
-    "v": "da9bdf66"
+    "atM": 40,
+    "v": "9657fc3c"
    },
    {
-    "file": "tourmalet-11240.webp",
-    "caption": "Highlight · Super-Barèges",
+    "file": "tourmalet-15800.webp",
+    "caption": "Highlight · a flock below the Pic du Midi",
     "role": "highlight",
-    "atM": 11240,
-    "v": "c6f27c1b"
+    "atM": 15800,
+    "v": "417ab800"
    },
    {
-    "file": "tourmalet-14990.webp",
-    "caption": "Climb · 13 %",
-    "role": "climb",
-    "atM": 14990,
-    "v": "bb0d938e"
+    "file": "tourmalet-18600.webp",
+    "caption": "Highlight · the pass",
+    "role": "highlight",
+    "atM": 18600,
+    "v": "957bb07d"
    }
   ],
   "transfagarasan": [
