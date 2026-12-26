@@ -1143,44 +1143,7 @@
 "why": "finish"
 }
 ],
-"fuji": [
-{
-"atM": 60,
-"why": "start"
-},
-{
-"atM": 4270,
-"why": "a sight"
-},
-{
-"atM": 7440,
-"why": "between"
-},
-{
-"atM": 10610,
-"why": "between"
-},
-{
-"atM": 13780,
-"why": "between"
-},
-{
-"atM": 16950,
-"why": "longest without anything new"
-},
-{
-"atM": 19510,
-"why": "between"
-},
-{
-"atM": 22080,
-"why": "emptiest stretch"
-},
-{
-"atM": 26620,
-"why": "finish"
-}
-],
+"fuji": [{"atM": 60, "why": "start"}, {"atM": 560, "why": "the copper gate"}, {"atM": 2640, "why": "the toll gate"}, {"atM": 4000, "why": "the lava wood"}, {"atM": 9480, "why": "the fox in the cloud"}, {"atM": 10300, "why": "the great gate"}, {"atM": 12650, "why": "above the clouds"}, {"atM": 16800, "why": "the mountain's shadow"}, {"atM": 20470, "why": "a side crater"}, {"atM": 23520, "why": "Okuniwa"}, {"atM": 26620, "why": "finish"}],
 "furka": [
 {
 "atM": 60,

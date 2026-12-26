@@ -488,25 +488,25 @@
   ],
   "fuji": [
    {
-    "file": "fuji-20.webp",
-    "caption": "Start · Fujiyoshida",
+    "file": "fuji-300.webp",
+    "caption": "Start · the shopping street",
     "role": "start",
-    "atM": 20,
-    "v": "91a69f7a"
+    "atM": 300,
+    "v": "0148b8b0"
    },
    {
-    "file": "fuji-23870.webp",
-    "caption": "Highlight · Okuniwa",
+    "file": "fuji-26730.webp",
+    "caption": "Highlight · the Fifth Station",
     "role": "highlight",
-    "atM": 23870,
-    "v": "9e933ad8"
+    "atM": 26730,
+    "v": "4677817d"
    },
    {
-    "file": "fuji-4220.webp",
-    "caption": "Climb · 8 %",
-    "role": "climb",
-    "atM": 4220,
-    "v": "4c23e7aa"
+    "file": "fuji-13100.webp",
+    "caption": "Highlight · above the clouds",
+    "role": "highlight",
+    "atM": 13100,
+    "v": "78f5a0b1"
    }
   ],
   "furka": [
