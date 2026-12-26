@@ -34,7 +34,8 @@ def build(H):
     S['boards'] = [info(GATE - 110, '富士スバルライン|Fuji Subaru Line', '料金所'), info(K1 - 60, '一合目下|Below the 1st Station', '1,291 m', side='left'), alt(G1, '一合目|1st Station', 1440), alt(G2 - 20, '二合目|2nd Station', 1596), info(JUK - 60, '樹海台|Jukaidai', '1,663 m'), alt(G3, '三合目|3rd Station', 1786),
                    alt(G4 - 75, '四合目 大沢|Ōsawa', 2020), info(OKU - 60, '奥庭|Okuniwa', '2,230 m', side='left'), info(ONI - 40, '御庭|Oniwa', '2,242 m', side='left')]
     S['life'].update(eagles=3, ravens=6); S['placeTrim'] = True; S['placeLodM'] = [80, 280]
-    S['finishView'] = {**FV, 'coastM': 24, 'brakeMps2': 4, 'bearingDeg': round(way.head(END - 30)), 'side': 'right', 'turnDeg': 0, 'pushM': -13, 'liftM': 2.2, 'pitchDeg': 12, 'arcM': 2, 'arcUpM': 1}
+    S['finishView'] = {**FV, 'coastM': 24, 'brakeMps2': 4, 'bearingDeg': round(way.head(END - 30)), 'side': 'right', 'turnDeg': 0, 'pushM': -8, 'liftM': 1.0, 'pitchDeg': 13, 'arcM': 2, 'arcUpM': 1}
+    S['noGantryM'] = [{'start': 13260}, 19910, END]      # (the cone stands behind the one, the other comes just past the station)
     S['preview'] = {'positionM': 26480, 'camera': 'chase'}
     api = {'H': H, 'R': random.Random(83), 'END': END, 'FIN': FIN, 'W': W}
     for p in PARTS:

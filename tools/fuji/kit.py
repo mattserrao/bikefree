@@ -150,7 +150,7 @@ def kado(far):      # what closes the end of a side lane: a garden wall and a pi
 
 
 # ---------------------------------------------------------------------------------------------------------------- the street
-@thing('fu_hodo', 240)
+@thing('fu_hodo', 1600)
 def hodo(far):      # ten metres of pavement: kerb, gutter lids, slabs. x along the road, −z the road's side (its kerb at z −1.7)
     m = M(6); top = '#8d8a84'; m.quad((-5, .0, 1.75), (5, .0, 1.75), (5, .0, -1.5), (-5, .0, -1.5), top); m.box(0, -.5, -1.6, 10, .52, .2, '#a5a29b'); m.quad((5, -.5, -1.7), (-5, -.5, -1.7), (-5, .02, -1.7), (5, .02, -1.7), '#77746e')
     if not far:
@@ -158,7 +158,7 @@ def hodo(far):      # ten metres of pavement: kerb, gutter lids, slabs. x along 
         for i in range(11): m.quad((-5 + i + .012, .006, 1.7), (-5 + i + .012, .006, -1.02), (-5 + i - .012, .006, -1.02), (-5 + i - .012, .006, 1.7), '#6f6c66')
         for z in (-.4, .5): m.quad((-5, .006, z + .012), (5, .006, z + .012), (5, .006, z - .012), (-5, .006, z - .012), '#6f6c66')
     return m
-@thing('fu_roji', 260)
+@thing('fu_roji', 1600)
 def roji(far):      # the floor of a side lane: 5 m wide, 16 m deep
     m = M(7); m.quad((-3.4, .0, 16), (3.4, .0, 16), (3.4, .0, -1.4), (-3.4, .0, -1.4), '#7c7973'); m.quad((-.02, .008, 16), (.02, .008, 16), (.02, .008, 0), (-.02, .008, 0), '#66635e'); [m.box(s * 3.2, .0, 7.5, .3, .05, 15, '#66635e') for s in (-1, 1)]; return m
 @thing('fu_suzuran', 330, .3, [7, '#ffe0ae', .8, 4.2])
@@ -322,7 +322,7 @@ def toro(far):      # an old stone lantern, moss on its hat, a small light in it
     m = M(181); s = 6; St = '#7d7a70'; m.lathe(0, 0, 0, [(.42, 0), (.42, .14), (.30, .2), (.13, .26), (.12, 1.1), (.28, 1.2), (.28, 1.3)], s, St); m.lathe(0, 1.3, 0, [(.19, 0), (.19, .34)], s, '#ffcf8a', .85); [m.box(math.cos(a) * .19, 1.3, math.sin(a) * .19, .07, .34, .07, St, yaw=-a) for a in np.arange(0, 6.2, 1.047)]; m.lathe(0, 1.64, 0, [(.50, 0), (.42, .08), (.12, .30), (.10, .36), (.12, .46), (.01, .58)], s, '#66703f'); return m
 @thing('fg_machiai', 320, 0, [7, '#ffc684', .6, 1.8])
 def machiai(far):      # the bus stop's wooden shelter, a lamp and a bench in it
-    m = M(182); W_, D = 4.2, 2.0; [m.box(x, -.3, z, .16, 2.9, .16, WOOD, glow=.03) for x in (-W_ / 2, W_ / 2) for z in (.1, D)]; m.box(0, -.3, D, W_, 2.6, .1, WOOD2, glow=.12); [m.box(s * W_ / 2, -.3, D / 2 + .1, .1, 2.6, D - .2, WOOD2, glow=.10) for s in (-1, 1)]; m.box(0, .45, D - .4, W_ - .5, .07, .42, '#a87a4a', glow=.14); m.box(0, -.4, D / 2, W_ + .4, .45, D + .5, '#77706a')
+    m = M(182); W_, D = 4.2, 2.0; [m.box(x, -.3, z, .16, 2.9, .16, WOOD, glow=.03) for x in (-W_ / 2, W_ / 2) for z in (.1, D)]; m.box(0, -.3, D, W_, 2.6, .1, '#b0804f', glow=.42); [m.box(s * W_ / 2, -.3, D / 2 + .1, .1, 2.6, D - .2, '#9a7048', glow=.28) for s in (-1, 1)]; m.box(0, .45, D - .4, W_ - .5, .07, .42, '#a87a4a', glow=.14); m.box(0, -.4, D / 2, W_ + .4, .45, D + .5, '#77706a')
     m.quad((W_ / 2 + .5, 2.35, -.6), (-W_ / 2 - .5, 2.35, -.6), (-W_ / 2 - .5, 3.0, D + .5), (W_ / 2 + .5, 3.0, D + .5), '#4a5a3a', .02); m.quad((-W_ / 2 - .5, 2.27, -.6), (W_ / 2 + .5, 2.27, -.6), (W_ / 2 + .5, 2.92, D + .5), (-W_ / 2 - .5, 2.92, D + .5), '#9a7450', .30); m.box(0, 2.27, -.62, W_ + 1.0, .14, .06, WOOD2); m.ball(0, 2.15, .8, .13, '#ffe6b0', 8, glow=1); m.rod((W_ / 2 + .9, -.2, -.2), (W_ / 2 + .9, 2.2, -.2), .03, .03, 5, '#d9d4c6'); m.lathe(W_ / 2 + .9, 2.4, -.24, [(.30, 0), (.30, .04)], 14, '#c22f35', .2, axis=(0, 0, 1)); return m
 @thing('fg_maruta', 260)
 def maruta(far):      # cedar logs stacked by the road
@@ -361,16 +361,21 @@ for i, (c0, c1) in enumerate((('#211c1b', '#443a37'), ('#2b1e1b', '#6b3f33'), ('
 for i, (n, H_, c0, c1) in enumerate(((7, 7.2, '#241e1d', '#4a3a35'), (5, 5.4, '#2e201c', '#74402f'), (9, 6.2, '#1f1b1b', '#3e3533'))):
     @thing(f'fg_ganmyaku{i}', 700)
     def ganmyaku(far, i=i, n=n, H_=H_, c0=c0, c1=c1):      # a dyke of lava the weather has left standing: leaning blades, a broken crest, its own rubble at the foot
-        from scipy.spatial import ConvexHull
-        m = M(150 + i); R = np.random.default_rng(210 + i); x = -n * 1.05
-        for j in range(n):
-            w = R.uniform(1.7, 2.9); t = (j + .5) / n; hh = H_ * (.42 + .75 * math.sin(math.pi * min(1, t * 1.25)) ** 1.2) * R.uniform(.78, 1.08); q = []; ln, tw = R.uniform(-.1, .28), R.uniform(-.25, .25)
-            for y, k in ((-1.6, 1.25), (hh * .35, 1.0), (hh * .72, .72), (hh, .34)):
-                for a in np.linspace(0, 6.283, 7, endpoint=False): rr = R.uniform(.82, 1.12); u, v = math.cos(a + tw) * w * .62 * k * rr, math.sin(a + tw) * w * .52 * k * rr; q.append((x + u + ln * max(0, y), y + R.uniform(-.2, .2), v + .3 * math.sin(j * 1.7)))
-            q = np.array(q); hu = ConvexHull(q)
-            for f, e in zip(hu.simplices, hu.equations): v = q[f]; nn = e[:3]; o = [0, 1, 2] if np.dot(np.cross(v[1] - v[0], v[2] - v[0]), nn) > 0 else [0, 2, 1]; g = .5 + .5 * nn[1]; b = .86 + .24 * R.random(); m.add(v, [nn] * 3, np.array([(rgb(c0) * (1 - g) + rgb(c1) * g) * b * (.7 + .3 * min(1, max(0, p[1] / 2.5))) for p in v]), o)
-            x += w * .82
-        for k in range(4 if far else 11): rockball(m, R.uniform(-n * 1.2, n * 1.0), R.uniform(-.1, .25), R.uniform(-3.4, -1.3) if k % 3 else R.uniform(1.6, 3.2), R.uniform(.3, .95), 300 + i * 20 + k, c0, c1)
+        m = M(150 + i); R = np.random.default_rng(210 + i); x = -n * .95; K_ = 7 if far else 11; Y = [-1.6, -.2, .12, .26, .40, .55, .70, .84, .95, 1.0]
+        for j in range(n):      # stumps and blades, each built up in beds that step in and out; the tops broken off
+            w = R.uniform(1.6, 2.7); t = (j + .5) / n; hh = H_ * (.34 + .72 * math.sin(math.pi * min(1, t * 1.25)) ** 1.2) * R.uniform(.7, 1.05); ln, tw = R.uniform(-.05, .20), R.uniform(0, 1); ang = np.linspace(0, 6.283, K_, endpoint=False) + tw; own = R.uniform(.78, 1.18, K_); rings = []
+            for q, y in enumerate(Y):
+                yy = y if q < 1 else y * hh; k = (1.30, 1.18, 1.06, 1.0, .90, .84, .70, .58, .42, .20)[q] * R.uniform(.90, 1.10); rr = own * R.uniform(.88, 1.12, K_) * k; jag = R.uniform(-.22, .22, K_) * (0 if q < 1 else 1) + (R.uniform(-.5, .25, K_) if q > 7 else 0)
+                rings.append(np.c_[x + np.cos(ang) * w * .60 * rr + ln * max(0, yy), yy + jag, np.sin(ang) * w * .50 * rr + .3 * math.sin(j * 1.7)])
+            top = rings[-1].mean(0) + (0, R.uniform(-.1, .25), 0)
+            for q, (A, B) in enumerate(zip(rings, rings[1:])):
+                band = .84 + .30 * R.random()
+                for e in range(K_):
+                    f = (e + 1) % K_
+                    for tri in ((A[e], B[e], B[f]), (A[e], B[f], A[f])): v = np.array(tri); nn = np.cross(v[1] - v[0], v[2] - v[0]); nn /= np.linalg.norm(nn) + 1e-9; g = .5 + .5 * nn[1]; c = (rgb(c0) * (1 - g) + rgb(c1) * g) * band * (.93 + .14 * R.random()); m.add(v, [nn] * 3, np.array([c * (.68 + .32 * min(1, max(0, p[1] / 2.2))) for p in v]), [0, 1, 2])
+            for e in range(K_): v = np.array((rings[-1][e], top, rings[-1][(e + 1) % K_])); nn = np.cross(v[1] - v[0], v[2] - v[0]); nn /= np.linalg.norm(nn) + 1e-9; m.add(v, [nn] * 3, rgb(c1) * .95, [0, 1, 2])
+            x += w * .74
+        for k in range(4 if far else 11): rockball(m, R.uniform(-n * 1.1, n * .9), R.uniform(-.1, .25), R.uniform(-3.4, -1.3) if k % 3 else R.uniform(1.6, 3.2), R.uniform(.3, .95), 300 + i * 20 + k, c0, c1)
         return m
 @thing('fg_kerun', 220, .5)
 def kerun(far):      # a cairn, a worn stick in it
@@ -395,8 +400,8 @@ def dan(far):      # six metres of low wall in lava stone, its coping
         x = -3 + (.0 if j % 2 else -.0)
         while x < 2.99: w = min(3 - x, R.uniform(.45, .95)); c = tint('#4a3f3b' if R.random() > .25 else '#603a30', R.uniform(.8, 1.15)); m.box(x + w / 2, -.6 + j * .35, 0, w - .03, .33, .62 + R.uniform(0, .08), c); x += w
     m.box(0, .8, 0, 6.02, .14, .8, '#6a5f59'); return m
-@thing('fg_hiroba', 700)
-def hiroba(far):      # the square's floor, 12 by 12: dark asphalt slabs
+@thing('fg_hiroba', 1600)
+def hiroba(far):      # the square's floor, 12 by 12: dark asphalt slabs (a reach of 1600: floors never dissolve between near and far)
     m = M(57); m.quad((-6, 0, 6), (6, 0, 6), (6, 0, -6), (-6, 0, -6), '#5d5854')
     if not far: [m.quad((x + .02, .008, 6), (x + .02, .008, -6), (x - .02, .008, -6), (x - .02, .008, 6), '#4c4845') for x in (-3, 0, 3)]; [m.quad((-6, .008, z + .02), (6, .008, z + .02), (6, .008, z - .02), (-6, .008, z - .02), '#4c4845') for z in (-3, 0, 3)]
     return m
