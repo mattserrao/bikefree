@@ -25,18 +25,6 @@
    "backM": 0
   },
   {
-   "name": "A brook in its niche",
-   "fromM": 1800,
-   "toM": 1925,
-   "lat": 65.627404,
-   "lon": -23.188465,
-   "topM": 9,
-   "maxDeg": 26,
-   "easeM": 40,
-   "wideDeg": 0,
-   "backM": 1
-  },
-  {
    "name": "Water down the hillside",
    "fromM": 2900,
    "toM": 3060,

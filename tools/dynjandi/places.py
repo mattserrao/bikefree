@@ -30,7 +30,7 @@ def apply(S, api):
     P += [put(a, m, s, l, scale=k, rot=r, clearM=5, keep=True) for a, m, s, l, k, r in (('is_kletturb', 11930, 'right', 38, 1.7, 90), ('is_klettur', 11980, 'left', 34, 1.2, 10))]
     S['snowPatches'] = [{'atM': m, 'side': s, 'lat': l, 'longM': a, 'wideM': b, 'deepM': d, 'turn': t, 'seed': i} for i, (m, s, l, a, b, d, t) in enumerate(SNOW)]
     # small finds: a fox, tents by the mirror tarn, a boat on Afréttarvatn, swans
-    P += [put('dy_refur', 16160, 'right', 11.5, scale=1.9, clearM=1, keep=True, rot=150), put('dy_tjald', 12600, 'left', 21, clearM=3, keep=True, rot=60), put('dy_tjaldb', 12614, 'left', 24, clearM=3, keep=True, rot=110), put('dy_batur', 17330, 'left', 24, clearM=3, keep=True, rot=70, scale=1.15), put('dy_batur', 6060, 'left', 22, clearM=3, keep=True, rot=40, scale=1.15), put('dy_tjald', 20960, 'left', 24, clearM=3, keep=True, rot=30), put('dy_tjaldb', 20975, 'left', 30, clearM=3, keep=True, rot=80), put('dy_tjald', 20992, 'left', 25, clearM=3, keep=True, rot=130)]
+    P += [put('dy_refur', 16160, 'right', 13, scale=1.25, clearM=1, keep=True, rot=150), put('dy_tjald', 12600, 'left', 21, clearM=3, keep=True, rot=60), put('dy_tjaldb', 12614, 'left', 24, clearM=3, keep=True, rot=110), put('dy_batur', 17330, 'left', 24, clearM=3, keep=True, rot=70, scale=1.15), put('dy_batur', 6060, 'left', 22, clearM=3, keep=True, rot=40, scale=1.15), put('dy_tjald', 20960, 'left', 24, clearM=3, keep=True, rot=30), put('dy_tjaldb', 20975, 'left', 30, clearM=3, keep=True, rot=80), put('dy_tjald', 20992, 'left', 25, clearM=3, keep=True, rot=130)]
     # each of them goes down until no end of it hangs in the air
     FOOT = {'dy_rockfallsa': (1., .8), 'dy_rockfallsb': (.8, .7), 'dy_rockfallsc': (1.2, .8), 'is_studlar': (11., 1.5), 'is_klettur': (5., 5.), 'is_kletturb': (5., 5.), 'is_steinmann': (.6, .6), 'dy_tjald': (1.6, 1.), 'dy_tjaldb': (1.6, 1.), 'dy_batur': (1.6, 1.6), 'is_bekkur': (.9, .8), 'dy_steinkarl_rock': (2., 2.), 'dy_refur': (.8, .7)}
     for p in P:
@@ -43,7 +43,7 @@ def apply(S, api):
     P += at('il_skilti', (900, 'right', 7), (5880, 'right', 7), (12560, 'left', 7), (17180, 'left', 7), (21640, 'right', 7), clear=2)
     for b in S['boards']: b['front'] = True
     town = next(b for b in S['boards'] if b['kind'] == 'town'); S['boards'] += [{**town, 'atM': m, 'title': n} for m, n in ((5790, 'Þverdalsvatn'), (17120, 'Afréttarvatn'))]; S['boards'].sort(key=lambda b: b['atM'])
-    S['mountainRoad']['guardwalls'] = [{'fromM': a, 'toM': b, 'dropM': 1.2, 'side': s, 'style': 'wbeam', 'minRunM': 40} for a, b, s in ((19000, 19620, 'left'), (19880, 20080, 'left'), (21480, 21620, 'right'))]
+    S['mountainRoad']['guardwalls'] = [{'fromM': a, 'toM': b, 'dropM': 1.2, 'side': s, 'style': 'wbeam'} for a, b, s in ((19000, 19620, 'left'), (19880, 20080, 'left'), (21480, 21620, 'right'))]
     S['noGantryM'] = [10250, 14630, {'start': 12700}]
     S['paving'] = [{'fromM': 0, 'toM': 190, 'reachM': 11, 'color': '#a8a090', 'pattern': 'slab'}, {'fromM': END - 190, 'toM': END, 'reachM': 12, 'color': '#a8a090', 'pattern': 'slab'}]
     S['finishView'] = {**{k: v for k, v in S['finishView'].items() if k != 'viewDeg'}, 'bearingDeg': 138, 'side': 'left', 'pushM': 10, 'liftM': 6, 'pitchDeg': 9, 'wideDeg': -13}      # (up the river to the waterfall, the rainbow beside it)

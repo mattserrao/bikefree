@@ -12,7 +12,7 @@ def cascades():
     """the brooks that come down the hillsides: white water that lies on the ground as it is (mountainRoad.waterfalls), and the bed that takes it under the road"""
     from dynjandi import way as W; falls, brooks = [], []
     for m, sd, foot, width, up in plan.CASCADES:
-        la, lo = W.at(m, sd * (foot + 4)); falls.append({'name': f'Brook {m}', 'lat': la, 'lon': lo, 'upM': up, 'downM': 30, 'widthM': width, 'wetM': 6, 'bold': .95, 'liftM': {1950: 3.4, 19380: 3.0}.get(m, 1.5)})
+        la, lo = W.at(m, sd * (foot + 4)); falls.append({'name': f'Brook {m}', 'lat': la, 'lon': lo, 'upM': up, 'downM': 30, 'widthM': width, 'wetM': 6, 'bold': .95, 'liftM': 1.5})
         if foot < 60: brooks.append({'name': f'Brook {m}', 'path': [[round(v, 6) for v in W.at(m + 2.6 * math.sin(q / 9.), sd * q)] for q in (foot + 1, foot - 6, foot - 13, 15, 8, 0, -8, -15, -26, -38, -52, -68, -88, -110)], 'widthM': round(width * .42, 1), 'beck': .9, 'bedM': .7, 'bank': False})
     return falls, brooks
 
