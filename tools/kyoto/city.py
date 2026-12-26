@@ -80,10 +80,11 @@ def lay():
     kf = N8(np.array(at(KINB - 60)) - np.array(at(KINB - 200))); put('ki_kinkaku', land.PAV, -kf + np.array((0, -.45)), plan.W_KIN + 1.0, scale=1.5); reserve(Polygon([(-2016, 6440), (-2240, 6440), (-2240, 6085), (-2016, 6085)]))
     for a, b in ((-2098, 6262), (-2142, 6238), (-2066, 6190), (-2136, 6312)): put(f'ga_rocks{int(-a) % 3}', (a, b), (1, 0), plan.W_KIN + .35, scale=1.25 if a != -2098 else 1.7)
     # the stone garden and the temple gate
-    r = perp(way(STONE)); reserve(Polygon([tuple(off(STONE + a, l)) for a, l in ((-34, 4.8), (34, 4.8), (34, 46), (-34, 46))])); put('ga_hall', off(STONE, 26), -r, TOP(STONE) + .5)
+    r = perp(way(STONE)); reserve(Polygon([tuple(off(STONE + a, l)) for a, l in ((-34, 4.8), (34, 4.8), (34, 46), (-34, 46))])); put('ga_hall', off(STONE, 26), -r, TOP(STONE) + .6)
+    o = np.array(off(STONE, 0)); w = np.array(way(STONE)); G0 = max(TOP(STONE + a) for a in (-24, 0, 24)) + .12; at_ = lambda a, d: o + w * a + r * d      # (one level bed laid by the square, clear of the ground under it)
     for a in (-18, -6, 6, 18):
-        for d in (8.4, 16.4): put('ga_gravel', off(STONE + a, d), -r, TOP(STONE) + .03)
-    for i, (a, d) in enumerate(((-17, 13), (-8, 19), (1, 11.5), (10, 18), (19, 13.5))): put(f'ga_rocks{i % 3}', off(STONE + a, d), (1, i - 2), TOP(STONE) + .06, scale=1.3 if i % 2 else 1.0)
+        for d in (8.4, 16.4): put('ga_gravel', at_(a, d), -r, G0)
+    for i, (a, d) in enumerate(((-17, 13), (-8, 19), (1, 11.5), (10, 18), (19, 13.5))): put(f'ga_rocks{i % 3}', at_(a, d), (1, i - 2), G0 + .03, scale=1.3 if i % 2 else 1.0)
     r = perp(way(NINNA)); reserve(Polygon([tuple(off(NINNA + a, l)) for a, l in ((-44, 6), (44, 6), (44, 52), (-44, 52))])); put('ni_gate', off(NINNA, 27), -r, TOP(NINNA) + 1.0)
     for e in np.arange(16, 43, 6.0): [put('pa_wall', off(NINNA + s * e, 24), -r, TOP(NINNA)) for s in (-1, 1)]
     # ---- what breaks the rows: one landmark a street, a garden, a side lane or a small shrine every hundred metres or so

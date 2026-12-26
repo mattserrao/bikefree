@@ -780,7 +780,7 @@ export const MAPS = {
   kyoto: {
     kind: 'scene', name: 'Kyoto', banner: JA, retired: 'retired-kyoto.json',
     climbs: [{ name: 'The Tea Garden Climb', sub: 'Up to the golden pavilion', fromM: 8440, toM: 9560, slackM: 80, minGain: 25, minAvg: 2 }, { name: 'The Pagoda Lane', sub: 'Up the stone lane to the pagoda', fromM: 2264, toM: 2820, slackM: 60, minGain: 12, minAvg: 2 }],
-    sprints: [{ name: 'The Palace Wall', sub: 'Along the Imperial Palace', a: 7100, b: 7820, lengthM: 600, maxAvg: 2 }, { name: 'The Farm Road', sub: 'Past the flooded fields by moonlight', a: 12720, b: 13640, lengthM: 800, maxAvg: 2 }],
+    sprints: [{ name: 'The Palace Wall', sub: 'Along the Imperial Palace', a: 7100, b: 7820, lengthM: 600, maxAvg: 2 }, { name: 'The Farm Road', sub: 'Past the flooded fields by moonlight', a: 12600, b: 13470, lengthM: 800, maxAvg: 2 }],
     achievements(ctx) {
       const A = [], { sets } = ctx;
       sets.chikurin = [ctx.atPoint('chikurin', 'Bamboo Grove', 13970, 60)];

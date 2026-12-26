@@ -51,8 +51,15 @@ def nodate(far):      # tea in the open: a bench under red cloth, a great red um
 @thing('st_kasa', 0, 0, 380, .4, [12, '#ffb88a', .95, 1.2])
 def kasa(far):      # the umbrella maker's yard at night: open umbrellas with lights in them
     m = V(421); R = R3(421); C = ['#d8402f', '#f0e2c4', '#7a4aa0', '#e8a83a', '#2f7a8a', '#e87a9a', '#f4ead2', '#c23a2a', '#4a8a5a']
-    for i, (x, z, r) in enumerate(((-2.6, 0, .85), (-1.0, .25, .95), (.75, -.05, .9), (2.4, .2, .85), (-1.9, 1.5, 1.0), (0, 1.7, 1.05), (1.8, 1.6, .95))): umbrella(m, x, r * .95 + (.0 if z < 1 else .55), z, r, C[(i * 2 + 1) % 9], .78, lean=(R.uniform(-.3, .3), .75 if z > 1 else .55, -1), ribs=16, far=far)
+    for i, (x, z, r) in enumerate(((-2.6, 0, .85), (-1.0, .25, .95), (.75, -.05, .9), (2.4, .2, .85), (-1.9, 1.5, 1.0), (0, 1.7, 1.05), (1.8, 1.6, .95))): umbrella(m, x, r * .95 + (.0 if z < 1 else .55), z, r, C[(i * 2 + 1) % 9], .22, lean=(R.uniform(-.3, .3), .75 if z > 1 else .55, -1), ribs=16, far=far)
     return m
+def sky(k):      # paper umbrellas hung across a street, a light in each
+    def f(far):
+        m = V(490 + k); R = R3(490 + k); C = ['#d8402f', '#f0e2c4', '#7a4aa0', '#e8a83a', '#2f7a8a', '#e87a9a', '#4a8a5a']; Y = lambda x: 6.35 + .028 * x * x
+        for i, x in enumerate((-3.9, -1.95, 0, 1.95, 3.9)): umbrella(m, x, Y(x) + R.uniform(-.12, .12), R.uniform(-.35, .35), .98, C[(i * 3 + k * 2) % 7], .72, lean=(R.uniform(-.16, .16), 1, R.uniform(-.16, .16)), ribs=10, far=far)
+        X = np.linspace(-6.4, 6.4, 9); [m.rod((a, Y(a) + .1, 0), (b, Y(b) + .1, 0), .014, .014, 3, '#2a221c') for a, b in zip(X, X[1:])]; return m
+    return f
+for k in range(3): thing(f'um_sky{k}', 0, 0, 700, 0, [15, '#ffc9a0', .7, 6])(sky(k))
 @thing('st_ricksha', 0, 0, 220, .8)
 def ricksha(far):
     m = V(422); BL, RD = '#1f1c1e', '#a8261e'
@@ -161,7 +168,8 @@ def rice(far):      # young rice set out in rows, 9 by 6 m of a flooded field
     if far: [m.quad((x + .36, -.05, z), (x - .36, -.05, z), (x - .4, .3, z), (x + .4, .3, z), '#7fa04a', .06, both=True) for x in np.arange(-4, 4.1, 1.6) for z in np.arange(-2.7, 2.8, 1.35)]; return m
     for i in range(12):
         for k in range(9):
-            x, z, a, h = -4.4 + i * .8 + R.uniform(-.06, .06), -2.9 + k * .7 + R.uniform(-.05, .05), R.uniform(0, 3.1), R.uniform(.26, .4); c, s = math.cos(a) * .13, math.sin(a) * .13; m.quad((x - c, -.05, z - s), (x + c, -.05, z + s), (x + c * 1.7, h, z + s * 1.7), (x - c * 1.7, h, z - s * 1.7), tint('#7fa04a', R.uniform(.85, 1.15)), .06, both=True)
+            x, z, a, h = -4.4 + i * .8 + R.uniform(-.06, .06), -2.9 + k * .7 + R.uniform(-.05, .05), R.uniform(0, 3.1), R.uniform(.42, .62); col = tint('#7fa04a', R.uniform(.85, 1.15))
+            for j in range(3): c, s = math.cos(a + j * 2.1), math.sin(a + j * 2.1); m.quad((x - s * .035, -.05, z + c * .035), (x + s * .035, -.05, z - c * .035), (x + c * .2 + s * .012, h, z + s * .2 - c * .012), (x + c * .2 - s * .012, h, z + s * .2 + c * .012), col, .06, both=True)      # (a tuft of three fine blades)
     return m
 @thing('fa_rape', 0, 0, 420, 0)
 def rape(far):      # rape in flower, 10 by 7 m of it

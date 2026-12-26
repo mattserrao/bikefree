@@ -2,6 +2,7 @@
   python3 -m kyoto.ground        (in tools/) → routes/scenes/kyoto-terrain.grid.bin.gz, kyoto-places.bin.gz, kyoto-far.json"""
 import base64, gzip, json, math, os, re, struct, sys
 import numpy as np
+from shapely.geometry import Polygon
 from scipy import ndimage
 from scipy.spatial import cKDTree
 from PIL import Image, ImageDraw
@@ -36,6 +37,7 @@ def field():
     rug = 1 - np.abs(np.tanh(noise(64) * 1.2)); rug2 = 1 - np.abs(np.tanh(noise(26) * 1.2)); up = np.zeros_like(H)
     for hx, hy, a, b, top, sharp in land.HILLS:
         e = np.hypot((X - hx) / a, (Y - hy) / b); w = np.clip(1.25 - e, 0, 1.25) / 1.25; up = np.maximum(up, top * (w * w * (3 - 2 * w)) ** sharp * (.74 + .34 * rug + .12 * rug2))
+    up = ndimage.gaussian_filter(up, 7)      # (rounded tops: a sharp ridge is cut off by the coarse far ground, and its trees stand in the air)
     keep = np.clip((d - 26) / 150, 0, 1) ** 1.25; wet = raster((ny, nx), x0, y1, land.WET); dw = ndimage.distance_transform_edt(wet < .5) * CELL; keep = keep * np.clip((dw - 10) / 120, 0, 1) ** 1.1
     f = np.hypot(*(np.array([(X - land.PAV[0]), (Y - land.PAV[1])]))); keep = keep * np.clip((f - 60) / 90, 0, 1); H = H + up * keep
     # the tea climbs a slope on the right of its road; a knoll for the tea house; the flooded fields go up in steps
@@ -86,7 +88,7 @@ def cover(x0, x1, y0, y1, H, X, Y):
     lc[steep > .11] = 3; lc[(steep > .11) & (n_ > .55)] = 2; lc[(steep > .11) & (n_ < -.45)] = 1; lc = np.where(ndimage.binary_opening(lc != 10, iterations=2), lc, 10).astype(np.uint8); im = Image.fromarray(lc); d = ImageDraw.Draw(im); at = lambda P: [((x - x0) / c, (y1 - y) / c) for x, y in P]
     for g in getattr(land.GREEN, 'geoms', [land.GREEN]): d.polygon(at(g.exterior.coords), fill=4)
     im2 = np.asarray(im, np.uint8).copy(); w_ = lc != 10; im2[w_ & (im2 == 4)] = lc[w_ & (im2 == 4)]; im = Image.fromarray(im2); d = ImageDraw.Draw(im)      # (the hills keep their woods)
-    for geom, v in [(land.TEAFIELD, 4), (land.FIELDS, 5), *[(g, 3) for g in land.WOODS[:1]], (land.WOODS[1], 2), (land.WOODS[2], 1), (land.WOODS[3], 3)] + [(w[1], 11) for w in land.WATERS if w[0] not in ('Shirakawa', 'Sosui') and 'Paddy' not in w[0]]:
+    for geom, v in [(land.TEAFIELD, 4), (land.FIELDS, 5), (Polygon([tuple(plan.off(plan.END - q, l)) for q, l in ((60, -52), (60, 40), (-1, 40), (-1, -52))]).buffer(26), 5), *[(g, 3) for g in land.WOODS[:1]], (land.WOODS[1], 2), (land.WOODS[2], 1), (land.WOODS[3], 3)] + [(w[1], 11) for w in land.WATERS if w[0] not in ('Shirakawa', 'Sosui') and 'Paddy' not in w[0]]:
         for g in getattr(geom, 'geoms', [geom]): d.polygon(at(g.exterior.coords), fill=v)
     lc = np.asarray(im, np.uint8); north, west = plan.ll(x0, y1); south, east = plan.ll(x1, y0)
     J = {'format': 'bikefree-places-1', 'attribution': 'An invented place (tools/kyoto/plan.py)', 'kinds': ['house', 'farm', 'barn', 'shed', 'church', 'chapel', 'apartments', 'hotel', 'commercial', 'public', 'garage', 'industrial', 'chalet', 'ruin'], 'roofs': ['gabled', 'hipped', 'flat', 'pyramidal', 'skillion'],
