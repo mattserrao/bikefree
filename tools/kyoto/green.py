@@ -46,6 +46,6 @@ def apply(S, api):
     ring(Q(12, 60, 20, 44), ('sakura0', 'sakura1'), 12); ring(Q(12, 60, -44, -20), ('sakura0', 'sakura1'), 12); ring([river(*q) for q in ((-70, -246), (210, -236), (230, -330), (-70, -330))], ('sakura0', 'yamazakura0', 'sakura1'), 10.5, scale=1.15)
     e, u = np.array(at(END - 1)), np.array(plan.way(END - 2)); n = np.array((u[1], -u[0])); ring([e + u * a + n * b for a, b in ((38, 14), (62, 6), (84, 60), (40, 66))], ('sakura0', 'yamazakura0', 'sakura1'), 11)
     [c(e - u * a - n * b, 11) for a in (-4, 10) for b in (4, 16, 28)]
-    _c, _u, _L = land.STAIR; [c(np.array(_c) + _u * s, 6) for s in range(-6, 134, 5)]; c(np.array(_c) + _u * 126, 13); [c(np.array(off(q, 6)) * (1 - t) + (np.array(_c) + _u * 45) * t, 9) for q in (11600, 11630, 11660, 11690) for t in (.12, .3, .5, .7, .9)]
+    _c, _u, _L = land.STAIR; [c(np.array(_c) + _u * s, 14 if s < 30 else 7) for s in range(-6, 134, 5)]; c(np.array(_c) + _u * 126, 13); [c(np.array(off(q, 6)) * (1 - t) + (np.array(_c) + _u * 45) * t, 9) for q in (11600, 11630, 11660, 11690) for t in (.12, .3, .5, .7, .9)]
     [c(np.array(land.KNOLL[:2]) + (np.array(at(8760)) - land.KNOLL[:2]) / 9 * i, 34) for i in range(5)]; [c(off(q, d), 9) for q in np.arange(TEA[0] + 60, TEA[1] - 60, 13) for d in np.arange(12, 74, 13)]
     e = land.PAV; [c(e + np.array(v), 14) for v in ((0, 0), (22, 4), (44, 0), (60, 0), (-20, 8), (10, 22), (30, 18))]
