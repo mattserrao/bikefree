@@ -47,6 +47,8 @@ def river(h, x, y, r):
     n = (x > -100) & (x < 2700) & (y > 800) & (y < 4500)
     if not n.any(): return h
     X, Y, g, R = x[n], y[n], h[n], r[n]; d, i = RT.query(np.c_[X, Y], workers=-1); q = RIV[i]; want = np.minimum(g, q[:, 3] - .45 + np.maximum(0, d - q[:, 2] - 1) * .46); g = g + (want - g) * S(50, 30, d) * S(4.5, 9, R)
+    up = q[:, 3] + .25; k = S(75, 22, d) * (i < len(RIV) * .16) * S(5, 12, R); g = g + np.maximum(0, up - g) * k      # (above the bridge the old map has a pit where the river leaves the plain: filled to its banks)
+    want = np.minimum(g, q[:, 3] - .45 + np.maximum(0, d - q[:, 2] - 1) * .46); g = g + (want - g) * S(9, 6, d) * (i < len(RIV) * .16) * S(4.5, 9, R)
     s = np.r_[0, np.cumsum(np.hypot(*np.diff(PL[:, :2], axis=0).T))]; u = np.arange(0, s[-1], 6.); C = np.stack([np.interp(u, s, PL[:, k]) for k in range(4)], 1); d, i = cKDTree(C[:, :2]).query(np.c_[X, Y], workers=-1); z = np.interp(u[i], [0, s[-1]], [1766., 1758.9]); wide = np.maximum(C[i, 2], C[i, 3]) + 8
     end = (i > 0) & (i < len(C) - 1); flat = z + np.maximum(0, d - wide) * .10; g = g + (flat - g) * S(wide + 70, wide + 8, d) * end * S(30, 60, R); h[n] = g; return h
 

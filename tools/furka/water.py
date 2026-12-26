@@ -21,7 +21,7 @@ def line(step=8.):
 
 def apply(S, api):
     ll = lambda x, y: [round(v, 6) for v in way.ll(x, y)]; Q = line()
-    S['streams'] = [{'name': 'Rhône', 'path': [ll(*q[:2]) for q in Q[::2]], 'widthM': 10.4, 'minRoadM': 0, 'roadKeepM': 12, 'belowRoadM': 3, 'bedM': .5, 'color': '#93a9a4', 'bank': False, 'wild': .6, 'riffle': .7, 'foam': .5}]
+    S['streams'] = [{'name': 'Rhône', 'path': [ll(*q[:2]) for q in Q[::2]], 'widthM': 10.4, 'minRoadM': 0, 'roadKeepM': 12, 'belowRoadM': 3, 'bedM': .5, 'color': '#93a9a4', 'bank': False, 'wild': .6, 'riffle': .5, 'foam': .26}]
     S['braids'] = [{'name': 'Gletschboden', 'path': [[*ll(x, y), a, b] for x, y, a, b in PLAIN], 'channels': 5, 'seed': 7, 'flow': .8, 'colors': {'water': '#8fa3a0', 'gravel': '#a39e93'}}]
 
 

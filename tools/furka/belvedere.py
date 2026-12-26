@@ -27,7 +27,7 @@ def apply(S, api):
     S['icebergs'] = {'origin': [way.LA0, way.LO0], 'list': L}
     side = 'left'; people(S, (13112, side, [6.4, 8.2], 12, 6, 'cheer', 'road'), (13134, side, [6.6, 8.6], 10, 5, 'talk', 'away')); it('sv_fernrohr', 13126, side, 8.4, rot=180)
     # ---- the hotel: its long front over the valley and the ice, its end to whoever comes up
-    x, y = BASE[0] + AT[0], BASE[1] + AT[1]; stand(S, 'fu_belvedere', x, y, 228, 2260.2, clearM=14)
+    x, y = BASE[0] + AT[0], BASE[1] + AT[1]; stand(S, 'fu_belvedere', x, y, 228, 2260.2, clearM=14); stand(S, 'fu_belvedere', x, y, 228, 2256, clearM=14, scale=3.5, rideM=[5500, 8236]); stand(S, 'fu_belvedere', x, y, 228, 2256, clearM=14, scale=2.7, rideM=[8236, 10720])      # (from the valley, one to three kilometres off, it stands larger than it is: the goal above the ice)
     [it('sv_trog', m, 'right', 5.6) for m in (13806, 13816, 13856, 13864)]; [it('sv_laterne', m, 'left', 5.4) for m in (13900, 13924, 13948)]
     # across the road above it: the terrace with its tables, the yellow bus of the post, the stall
     up = 'left'; [it('fu_schirm', 13908 + 6 * k, up, l) for k, l in enumerate((11, 14, 11.5, 14.5, 11, 14, 11.6))]; people(S, (13926, up, [9.5, 15], 26, 14, 'talk', 'around'), (13896, up, [7.5, 9.5], 6, 4, 'cheer', 'road'))

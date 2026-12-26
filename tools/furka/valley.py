@@ -3,7 +3,7 @@ import random
 import numpy as np
 import math
 from . import water, way
-from .things import beside, item, kit, people
+from .things import beside, item, kit, people, stand
 
 
 def apply(S, api):
@@ -20,6 +20,7 @@ def apply(S, api):
     q = way.level(1130, 'left', 17, 8, 120, 5, 12); q and P.append(put('gk_saege', q[0], 'left', round(q[1], 1), clearM=13, unlessBuilt=0))
     for m, l in ((1700, 11), (2640, 11), (3300, 11), (5480, 11)):
         sd = way.uphill(m); q = way.level(m, sd, l, 3.5, 60, 3.2, 10); q and P.append(put('gk_stoss', q[0], sd, round(q[1], 1), clearM=5, unlessBuilt=2, rot=8))
+    stand(S, 'al_kirche', -281, 171, 80, clearM=12)      # the village church, where the map has a white box
     # farms, huts, hay: on level ground alone
     for a, m, sd, l, r in (('al_chalet', 560, 'right', 19, 6), ('al_chaletb', 740, 'left', 20, 6), ('al_stadel', 660, 'left', 17, 4), ('al_stadel', 880, 'right', 17, 4), ('gk_heu', 960, 'left', 13, 4), ('al_chalet', 1010, 'left', 18, 6), ('al_stadel', 1420, 'right', 16, 4), ('al_kapelle', 1500, 'right', 14, 4), ('gk_heu', 1880, 'right', 13, 4), ('al_stadel', 2060, 'right', 16, 4), ('al_chalet', 3230, 'right', 18, 6), ('al_stadel', 3290, 'left', 15, 4), ('gk_heu', 3190, 'left', 13, 4), ('gk_alm', 5760, 'left', 15, 5), ('gk_alm', 6060, 'left', 15, 5), ('gk_alm', 7560, 'right', 16, 5), ('gk_alm', 9640, 'right', 15, 5), ('gk_alm', 11020, 'right', 16, 5), ('gk_alm', 15080, 'left', 16, 5), ('gk_alm', 15820, 'right', 15, 5)):
         if a == 'al_kapelle': continue
@@ -57,6 +58,10 @@ def apply(S, api):
     S['snowPatches'] = []
     for k, m in enumerate((11300, 11640, 12100, 12380, 12860, 13330, 13620, 14210, 14480, 14700, 14790, 14960, 15060, 15140, 15330, 15430, 15560, 15660, 15780, 15860, 16080, 16160, 16240)):
         up = min(1, (m - 11000) / 4500); sd = way.uphill(m) if k % 4 != 3 or m < 14700 else way.downhill(m); S['snowPatches'].append({'atM': m, 'side': sd, 'lat': round(7.4 + (4.5 + 5 * up + 2 * (k % 3)) / 2 + (1 - up) * 7 + 3 * (k % 2), 1), 'longM': round(9 + 17 * up + 7 * (k % 2)), 'wideM': round(4.5 + 5 * up + 2 * (k % 3)), 'deepM': round(.35 + .45 * up, 2), 'turn': (k * 37) % 40 - 20, 'seed': k, 'old': 1})
+
+    # the roadmen's hut on the long upper leg, and rock fallen from the walls above
+    P.append(put('gk_alm', 12358, 'right', 11, clearM=6, unlessBuilt=0))
+    for k, (m, sd) in enumerate(((12454, 'right'), (12562, 'right'), (12716, 'right'), (12822, 'right'), (12894, 'right'), (13370, 'left'), (13402, 'left'), (13586, 'left'), (13686, 'right'))): n, r = HEWN[k % 3]; z = (1.0, 1.15, .8)[k % 3]; P.append({'asset': n, 'y': round(-.3 * z, 2), **dict(zip(('lat', 'lon'), way.at(m, (6 + r * z) * (1 if sd == 'right' else -1)))), 'pinned': True, 'overRoad': True, 'unlessBuilt': 0, 'rot': k * 73 % 360, 'scale': z, 'clearM': 2})
 
 
 WIDE = {'sv_fels0': (1.16, 1.0), 'sv_fels1': (1.72, 1.59), 'sv_fels2': (2.56, 2.49), 'sv_bachfels0': (1.22, 1.13), 'sv_bachfels1': (1.99, 1.73), 'sv_bachfels2': (2.72, 2.4), 'fu_buckel0': (5.58, 1.91), 'fu_buckel1': (3.79, 1.5), 'fu_buckel2': (7.6, 2.5)}      # how far each boulder reaches from its middle, how high it stands

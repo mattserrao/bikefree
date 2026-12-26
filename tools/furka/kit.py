@@ -22,7 +22,7 @@ def mountain():
 
 KIT = {'fu_belvedere': houses.belvedere, 'fu_glacierhotel': houses.glacierhotel, 'fu_station': houses.station, 'fu_chapel': houses.chapel, 'fu_halt': houses.halt, 'fu_portal': houses.portal}
 # built for other rides and wanted here too: file → names (copied, so that this ride need not load the whole of them)
-FROM = {'models/hetchhetchy/shore.json': ['hh_a_wornrock', 'hh_b_wornrock', 'hh_d_wornrock', 'hh_e_wornrock', 'hh_slaba_wornrock', 'hh_slabb_wornrock'], 'models/alpen/furka.json': ['al_flaggch', 'al_benk', 'al_brunnen', 'al_chalet', 'al_chaletb', 'al_stadel', 'al_stand', 'al_steinmann', 'al_alphorn', 'al_holz', 'al_marmot', 'al_motorrad', 'al_bus'], 'models/glockner/road.json': ['gk_saege', 'gk_stoss', 'gk_heu', 'gk_alm', 'gk_crag', 'gk_cragb', 'gk_steinbock', 'gk_steinbockb', 'gk_kannen', 'gk_bruecke']}
+FROM = {'models/alpen/lavaux.json': ['al_kirche'], 'models/hetchhetchy/shore.json': ['hh_a_wornrock', 'hh_b_wornrock', 'hh_d_wornrock', 'hh_e_wornrock', 'hh_slaba_wornrock', 'hh_slabb_wornrock'], 'models/alpen/furka.json': ['al_flaggch', 'al_benk', 'al_brunnen', 'al_chalet', 'al_chaletb', 'al_stadel', 'al_stand', 'al_steinmann', 'al_alphorn', 'al_holz', 'al_marmot', 'al_motorrad', 'al_bus'], 'models/glockner/road.json': ['gk_saege', 'gk_stoss', 'gk_heu', 'gk_alm', 'gk_crag', 'gk_cragb', 'gk_steinbock', 'gk_steinbockb', 'gk_kannen', 'gk_bruecke']}
 TRAIN = {'sv_loco': 'fu_loco', 'sv_tender': 'fu_tender', 'sv_coach': 'fu_coach', 'sv_rods': 'fu_rods'}      # Silverton's engine and carriages, black and red, red and cream
 
 

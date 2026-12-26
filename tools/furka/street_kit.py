@@ -108,6 +108,10 @@ def fence(far):      # the valley's post and rail, its larch gone grey
     m = SV.KIT['sv_zaun'](far); g = rgb('#8d8477'); m.C = [g * (.45 + .75 * float(np.mean(c)) / 150) for c in m.C]; return m
 
 
+@thing('sv_steg', SV.REACH['sv_steg'], SV.FOOT['sv_steg'])
+def steg(far): m = SV.KIT['sv_steg'](far); g = rgb('#857b6d'); m.C = [g * (.45 + .75 * float(np.mean(c)) / 150) if c[0] > c[2] * 1.25 else c for c in m.C]; return m
+
+
 def worn(seed, a, b, c):
     def f(far):      # granite the ice has ground smooth: a long whale's back, scratched along its length
         m = M(seed); lump(m, (0, 0, 0), np.array((a, b, c)), seed, 14 if not far else 8, GRAN, rough=.05)
