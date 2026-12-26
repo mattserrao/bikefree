@@ -1005,7 +1005,7 @@ self.BIKEFREE_DATA_FILES = {
  "models/fronts/sydney.json": "fbb2fa5813",
  "models/fronts/tokyo.json": "2f2f3cf339",
  "models/fronts/za.json": "7fbcdee6f3",
- "models/fuji/street.json": "a38c4638bb",
+ "models/fuji/street.json": "32557fad5e",
  "models/ghisallo/lario.json": "2d7c468709",
  "models/ghisallo/shore.json": "40f2f77e62",
  "models/giants/street.json": "4d52b3e7a2",

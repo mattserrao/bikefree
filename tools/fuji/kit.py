@@ -380,7 +380,7 @@ def bomb(m, x, y, z, r, seed, c0, c1, k=3):      # a bomb of lava: a lumpy body 
 for i, (c0, c1) in enumerate((('#211c1b', '#443a37'), ('#211715', '#6a4034'), ('#1e1b1c', '#3a3536'))):
     @thing(f'fg_yogan{i}', 300)
     def yogan(far, i=i, c0=c0, c1=c1):      # bombs of lava, black and rust-red, half sunk in the slag
-        m = M(50 + i); bomb(m, 0, .35, 0, 1.35, 60 + i, c0, c1, 2 if far else 4); bomb(m, 1.7, .1, .5, .7, 70 + i, c0, c1, 1 if far else 3); (not far) and [bomb(m, *q, 80 + i * 5 + k, c0, c1, 1) for k, q in enumerate(((-1.6, .05, -.4, .45), (.5, .0, -1.7, .38), (2.3, 0, -.8, .3), (-1.0, 0, 1.3, .34)))]; return m
+        m = M(50 + i); bomb(m, 0, .35, 0, 1.35, 60 + i, c0, c1, 2 if far else 4 if i == 1 else 3); bomb(m, 1.7, .1, .5, .7, 70 + i, c0, c1, 1 if far else 3); (not far) and [bomb(m, *q, 80 + i * 5 + k, c0, c1, 1) for k, q in enumerate(((-1.6, .05, -.4, .45), (.5, .0, -1.7, .38), (2.3, 0, -.8, .3), (-1.0, 0, 1.3, .34)))]; return m
 for i, (n, H_, c0, c1) in enumerate(((7, 7.2, '#241e1d', '#4a3a35'), (5, 5.4, '#2e201c', '#74402f'), (9, 6.2, '#1f1b1b', '#3e3533'))):
     @thing(f'fg_ganmyaku{i}', 700)
     def ganmyaku(far, i=i, n=n, H_=H_, c0=c0, c1=c1):      # a dyke of lava the weather has left standing: leaning blades, a broken crest, its own rubble at the foot
