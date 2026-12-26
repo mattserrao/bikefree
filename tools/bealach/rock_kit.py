@@ -58,16 +58,17 @@ def wall(F, L, c, name, seed, step):
         for back, dip in ((4, .15), (10, .6), (17, 1.0)):      # (its top: a shoulder that goes grassy and down into the ledge)
             bx, bz_ = PX[q, -1] - ox[q] * back, PZ[q, -1] - oz[q] * back; h = Y[q, -1] + (behind[back][q] - (.3 + 3.0 * (dip == 1.0)) - Y[q, -1]) * dip; ext.append(np.stack([bx - x0, h - y0, bz_ - z0], -1)[:, None]); cc.append((tone + ((TURF + STRAW) / 2 - tone) * (.35 + .65 * dip))[:, None])
         Q, c_ = np.concatenate(ext, 1), np.concatenate(cc, 1)
-        if np.dot(np.cross(Q[1, 0] - Q[0, 0], Q[0, 1] - Q[0, 0]), [ox[k], 0, oz[k]]) < 0: Q, c_ = Q[::-1], c_[::-1]      # (its faces look out from the hill: test/bealach-parts.test.mjs)
+        face = np.cross(Q[1:, :rows - 1] - Q[:-1, :rows - 1], Q[:-1, 1:rows] - Q[:-1, :rows - 1]); face = (face[..., 0] * ox[i0:i1, None] + face[..., 2] * oz[i0:i1, None]).sum()
+        if face < 0: Q, c_ = Q[::-1], c_[::-1]      # (its faces look out from the hill: test/bealach-parts.test.mjs)
         F.level(r_, Q.reshape(-1, 3), c_.reshape(-1, 3), grid=Q.shape[:2]); r_['levels'] += [{'thin': [2, 2]}, {'thin': [5, 4]}]
     return n * rows
 
 
 def island(F):
     """Skye (skye.py) in tiles, drawn from everywhere along the road; the low green land before it is the ground's own"""
-    from bealach import skye as K; X, Z, H, kind, deep = K.heights(); C = K.colours(); j_ = np.arange(0, H.shape[0], 1); i_ = np.nonzero(X[0] <= -12560)[0]; rows = np.arange(0, len(j_), 150)
+    from bealach import skye as K; X, Z, H, kind, deep = K.heights(); C = K.colours(); j_ = np.arange(0, H.shape[0], 1); i_ = np.nonzero(X[0] <= -12560)[0]; rows = np.arange(0, len(j_), 110)
     for a in rows[:-1] if len(j_) - rows[-1] < 40 else rows:
-        b = min(a + 150, len(j_) - 1) if a + 190 < len(j_) else len(j_) - 1; J, I = np.ix_(np.arange(a, b + 1), i_[::-1]); h = H[J, I]
+        b = min(a + 110, len(j_) - 1) if a + 150 < len(j_) else len(j_) - 1; J, I = np.ix_(np.arange(a, b + 1), i_[::-1]); h = H[J, I]
         if h.max() < K.FROM: continue
         y = np.where(h > K.FROM - 40, h, h - 26 - .5 * np.maximum(0, K.FROM - 40 - h)); x0, z0 = float(X[J, I].mean()), float(Z[J, I].mean()); r = F.rock(f'skye{a}_skye', x0, -z0, 300.); r['reachM'] = 26000; Q = np.stack([X[J, I] - x0, y - 300., Z[J, I] - z0], -1); c_ = C[J, I]
         if np.cross(Q[1, 0] - Q[0, 0], Q[0, 1] - Q[0, 0])[1] < 0: Q, c_ = Q[::-1], c_[::-1]      # (its faces look up)

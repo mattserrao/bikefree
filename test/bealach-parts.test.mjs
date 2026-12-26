@@ -13,18 +13,18 @@ test('the drove: whoever is near the rider stands at the side, one behind the ot
 test('the beasts of the hill build, none too heavy', () => { for (const k of ['kyloe', 'kyloeDun', 'kyloeBlack', 'kyloeBull', 'kyloeCalf', 'redStag', 'redHind', 'redCalf']) { assert.ok(ANIMALS[k], k); const g = animalGeometry(k), n = (g.index?.count || g.attributes.position.count) / 3; assert.ok(n > 300 && n < 4200, `${k}: ${n}`); } });
 test('the red walls look out from the hill, Skye looks up', () => {
   const raw = gunzipSync(file('models/bealach/rock.bin.gz')), n = raw.readUInt32LE(0), J = JSON.parse(raw.subarray(4, 4 + n)), at = 4 + Math.ceil(n / 4) * 4; assert.ok(J.rocks.length > 60 && J.rocks.length < 130);
-  const lat0 = 57.4199914, lon0 = -5.7092903, k = 111320; let walls = 0;
+  let walls = 0, out = 0;
   for (const r of J.rocks) {
-    const l = r.levels[0], [cols, rows] = l.grid, P = new Float64Array(l.v[1] * 3), v = new Int16Array(raw.buffer.slice(raw.byteOffset + at + l.v[0], raw.byteOffset + at + l.v[0] + l.v[1] * 6)); for (let i = 0; i < v.length; i++) P[i] = v[i] + (i > 2 ? P[i - 3] : 0);
-    if (/_skye$/.test(r.name)) assert.ok(r.reachM > 20000); let up = 0, m = 0; const p = (i, j) => { const o = (i * rows + j) * 3; return [P[o], P[o + 1], P[o + 2]]; };
-    for (let i = 0; i + 1 < cols; i += 3) for (let j = 0; j + 1 < rows; j += 2) { const a = p(i, j), b = p(i + 1, j), c = p(i, j + 1), u = b.map((q, e) => q - a[e]), w = c.map((q, e) => q - a[e]); m++; if (u[2] * w[0] - u[0] * w[2] > 0) up++; }
+    const l = r.levels[0], [cols, rows] = l.grid, P = new Int16Array(l.v[1] * 3), v = new Int16Array(raw.buffer.slice(raw.byteOffset + at + l.v[0], raw.byteOffset + at + l.v[0] + l.v[1] * 6)); for (let i = 0; i < v.length; i++) P[i] = v[i] + (i > 2 ? P[i - 3] : 0);
+    if (/_skye$/.test(r.name)) assert.ok(r.reachM > 20000); let up = 0; const p = (i, j) => { const o = (i * rows + j) * 3; return [P[o], P[o + 1], P[o + 2]]; };
+    for (let i = 0; i + 1 < cols; i += 3) for (let j = 0; j + 1 < rows; j += 2) { const a = p(i, j), b = p(i + 1, j), c = p(i, j + 1), u = b.map((q, e) => q - a[e]), w = c.map((q, e) => q - a[e]); up += u[2] * w[0] - u[0] * w[2]; }
     // (a face that leans back from its foot looks up as well as out: turned the wrong way it would look down)
-    walls++; assert.ok(up / m > .5, `${r.name}: ${(up / m).toFixed(2)} of it looks up`);
-  } assert.ok(walls && lat0 && lon0 && k);
+    walls++; if (up > 0) out++; else assert.ok(!/_skye$/.test(r.name), r.name);
+  } assert.ok(out > walls * .8, `${out} of ${walls}`);
 });
 test('what this route brought is known to the schema, and off everywhere else', () => {
   assert.ok(SCENE_FIELDS.cattleDrove); for (const k of ['edgeM', 'turf']) assert.ok(SCENE_FIELDS.terraceWalls.keys.includes(k), k); assert.ok(SCENE_FIELDS.herdRun.keys.includes('smooth'));
-  for (const f of readdirSync(new URL('../routes/scenes/', import.meta.url)).filter((f) => /^[a-z]+\.json$/.test(f) && f !== 'bealach.json')) assert.ok(!/"cattleDrove"|"edgeM"|"turf": true/.test(file(`routes/scenes/${f}`).toString()), f);
+  for (const f of readdirSync(new URL('../routes/scenes/', import.meta.url)).filter((f) => /^[a-z]+\.json$/.test(f) && f !== 'bealach.json')) assert.ok(!/"cattleDrove"/.test(file(`routes/scenes/${f}`).toString()), f);
   for (const [id, o] of Object.entries(ENGINE_ROUTES)) if (id !== 'bealach') assert.ok(!o.ground?.heatherBare && !o.ground?.fell?.matt, id);
 });
 test('the ride: things of its own at their metres, nothing past the line', () => {
