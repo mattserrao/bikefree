@@ -5,7 +5,7 @@ from britain import walls
 from . import way
 
 DROVE = (8650, 10150)
-DEER = (12760, 13900)
+DEER = (12760, 13620)
 
 
 def apply(S, api):
@@ -14,7 +14,7 @@ def apply(S, api):
     S['cattleDrove'] = [{'fromM': DROVE[0], 'toM': DROVE[1], 'headM': 9715, 'gapM': 6.4, 'pace': .16, 'side': 'left', 'lat': 4.0, 'kind': ['kyloe', 'kyloeDun', 'kyloeBlack', 'kyloe', 'kyloeCalf', 'kyloeBull'], 'count': 40, 'roomM': 60, 'scale': 1.12, 'dogs': 3}]
     for a, m, sd, l, r in (('be_drover', 9520, 'left', 7.4, 20), ('be_droverb', 9712, 'left', 8.0, -20), ('be_drover', 9900, 'right', 7.6, 0), ('be_droverb', 10060, 'right', 7.2, 30)): it(a, m, sd, l, rot=r, scale=1.12)
     # the deer
-    S['herdRun'] = [{'fromM': DEER[0], 'toM': DEER[1], 'side': 'left', 'lat': lat, 'outLat': lat + 60, 'kind': k, 'count': n, 'leadM': lead, 'spreadM': sp, 'scale': sc, 'smooth': True} for lat, k, n, lead, sp, sc in ((13, 'redStag', 3, 20, 7, 1.12), (17, 'redHind', 12, 30, 11, 1.08), (22, 'redHind', 10, 16, 12, 1.08), (15, 'redHind', 8, 44, 9, 1.08), (19, 'redCalf', 6, 24, 9, 1.05), (12, 'redStag', 2, 48, 6, 1.12))]
+    S['herdRun'] = [{'fromM': DEER[0], 'toM': DEER[1], 'side': 'left', 'lat': lat, 'outLat': lat + 44, 'kind': k, 'count': n, 'leadM': lead, 'spreadM': sp, 'scale': sc, 'smooth': True} for lat, k, n, lead, sp, sc in ((13, 'redStag', 3, 20, 7, 1.12), (17, 'redHind', 12, 30, 11, 1.08), (22, 'redHind', 10, 16, 12, 1.08), (15, 'redHind', 8, 44, 9, 1.08), (19, 'redCalf', 6, 24, 9, 1.05), (12, 'redStag', 2, 48, 6, 1.12))]
     spot = lambda m, sd, l, k, n, sp, **o: {'atM': m, 'side': sd, 'lat': l, 'kind': k, 'count': n, 'spreadM': sp, 'walk': .3, **o}
     S['herdSpots'] = [spot(880, 'left', 24, 'kyloe', 5, 14, scale=1.1), spot(1700, 'left', 26, 'sheep', 8, 14), spot(3340, 'left', 22, 'sheepSuffolk', 7, 13), spot(5150, 'left', 22, 'sheep', 8, 14), spot(5900, 'right', 20, 'redHind', 5, 12), spot(6760, 'left', 26, 'sheep', 9, 16), spot(10900, 'right', 26, 'redHind', 6, 14), spot(14500, 'left', 24, 'sheepSuffolk', 9, 15), spot(15980, 'left', 20, 'kyloe', 5, 13, scale=1.1), spot(15975, 'left', 18, 'kyloeCalf', 3, 9), spot(16210, 'right', 12.5, 'sheep', 26, 11, flock=True), spot(17560, 'right', 24, 'sheep', 9, 15), spot(18160, 'left', 26, 'kyloeDun', 5, 13, scale=1.1), spot(18900, 'right', 24, 'sheepSuffolk', 8, 14)]
     for m, sd, l in ((2700, 'right', 7), (4040, 'left', 7), (5300, 'right', 8), (6300, 'left', 8), (7050, 'left', 7), (7440, 'right', 8), (8020, 'left', 6.6), (8560, 'right', 8), (9230, 'right', 7.4), (10360, 'right', 8), (11620, 'left', 8), (12300, 'right', 8), (14100, 'right', 8), (14720, 'left', 8), (15560, 'left', 8), (16620, 'right', 8), (17320, 'right', 8), (18320, 'right', 8)):      # (sheep that lie by the road as they do here)

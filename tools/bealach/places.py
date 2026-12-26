@@ -13,6 +13,7 @@ def apply(S, api):
     H['place'] = [at(*q) for q in P.HOUSES]
     # the road goes on along the shore past the finish
     S['weather']['labels'] = {'clear': 'Clear gold afternoon', 'clouds': 'Clouds off the Minch', 'rain': 'Rain on the pass'}; S['description'] = S['description'].replace('to the white cottages of Applecross.', 'to the white cottages of Applecross and a finish at the water’s edge.')
+    S['coastRocks'] = False
     S['roadStub'] = {'lengthM': 4, 'path': [[57.4327657, -5.8160590], [57.4325694, -5.8162414], [57.4323210, -5.8163594], [57.4319919, -5.8165096], [57.4312487, -5.8167944], [57.4308518, -5.8169760], [57.4304588, -5.8172075], [57.4299889, -5.8174992]]}; S['paving'] = []
     # the shore: boats drawn up, creels, the pier
     for a, m, sd, l, r in (('be_boata', 108, 'left', 13, 70), ('be_creels', 164, 'left', 10, 0), ('be_boatb', 330, 'left', 20, 40), ('be_boatc', 345, 'left', 24, 65), ('be_creels', 600, 'left', 10, 0), ('be_boata', 2350, 'left', 11, 30), ('be_creels', 2392, 'left', 7.5, 0), ('be_peats', 806, 'right', 14, 0), ('be_peats', 4486, 'right', 9, 0), ('be_peats', 18262, 'left', 11, 0), ('be_creels', 19498, 'right', 8.5, 0), ('be_boatb', 19546, 'right', 12.5, 30), ('be_boata', 19558, 'right', 14, 55), ('be_boatc', 19590, 'right', 9.4, 10), ('be_creels', 19632, 'right', 7.0, 0)): it(a, m, sd, l, rot=r)

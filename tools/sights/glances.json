@@ -45,7 +45,7 @@
   {
    "name": "Down over the bends",
    "fromM": 10226,
-   "toM": 10372,
+   "toM": 10322,
    "lat": 57.408712,
    "lon": -5.690679,
    "topM": 0,
@@ -97,6 +97,20 @@
    "downDeg": 5,
    "wideDeg": 8,
    "easeM": 70
+  },
+  {
+   "name": "The standing stones",
+   "fromM": 14480,
+   "toM": 14600,
+   "lat": 57.433807,
+   "lon": -5.750228,
+   "topM": 3,
+   "maxDeg": 40,
+   "backM": 5,
+   "liftM": 2.6,
+   "downDeg": 1,
+   "wideDeg": 2,
+   "easeM": 60
   },
   {
    "name": "Skye over the bay",

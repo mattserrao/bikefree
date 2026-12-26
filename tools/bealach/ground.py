@@ -114,6 +114,14 @@ def seats(L):
     L.A[s] = A
 
 
+def seam(L):
+    """past the finish the survey's tiles meet in a row of needles, one 33 m high: taken down to the land beside them"""
+    from scipy.ndimage import median_filter
+    fx, fz = way.plan(19700); s = L.box(fx - 900, fx + 300, fz - 300, fz + 900); x, z = np.meshgrid(L.x[s[1]], L.z[s[0]]); A = L.A[s].copy(); r = way.near(x, z)[0]
+    for _ in range(3): m = median_filter(A, 5); A = np.where((A - m > 1.6) & (r > 12) & (A > .3), m, A)
+    L.A[s] = A
+
+
 def sky(L):
     s = L.box(L.x[0], -9300, L.z[0], L.z[-1]); x, z = np.meshgrid(L.x[s[1]], L.z[s[0]]); A = L.A[s]; h = skye.surface(x, z, 1.2); low = np.where(h > skye.FROM, h - 9 - 30 * S(skye.FROM, 420, h), h); L.A[s] = np.where(h > -1e8, np.maximum(np.minimum(A, -14), low), np.minimum(A, -14))
 
@@ -124,7 +132,7 @@ def phones():
 
 
 def shape(L):
-    A0 = L.A.copy(); corrie(L); loch(L); coast(L); moor(L); banks(L); tarn(L); seats(L); sky(L); return A0
+    A0 = L.A.copy(); corrie(L); loch(L); coast(L); moor(L); banks(L); tarn(L); seam(L); seats(L); sky(L); return A0
 
 
 if __name__ == '__main__':

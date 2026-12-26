@@ -40,7 +40,7 @@ def wall(F, L, c, name, seed, step):
     """c: x, z along the wall, evenly spaced: one face in pieces of about 100 m"""
     n = len(c); g = lambda q, s: gaussian_filter1d(q, s / step, axis=0, mode='nearest'); t = np.gradient(g(c, 9), axis=0); t /= np.hypot(*t.T)[:, None] + 1e-9; o = np.c_[-t[:, 1], t[:, 0]]; up = L.at(*(c - o * 14).T) - L.at(*(c + o * 14).T)
     if np.median(up) < 0: o = -o; up = -up
-    X, Z = c.T; ox, oz = o.T; out_ = lambda q: L.at(X + ox * q, Z + oz * q); foot = np.minimum(out_(13), out_(10)); foot = g(minimum_filter1d(foot, 5), 5) - 2.6; top = g(np.maximum(out_(-13), out_(-18)), 6); s = np.arange(n) * step; ends = S(0, 26, s) * S(s[-1], s[-1] - 26, s); high = np.maximum(top - foot, 4) * (1 + .07 * noise(s, 0 * s, 46, seed)) + 1.2; high = 3 + (high - 3) * (.25 + .75 * ends)
+    X, Z = c.T; ox, oz = o.T; out_ = lambda q: L.at(X + ox * q, Z + oz * q); foot = np.minimum(out_(13), out_(10)); foot = g(minimum_filter1d(foot, 5), 5) - 2.6; top = g(np.maximum(out_(-13), out_(-18)), 6); s = np.arange(n) * step; run_ = min(75, s[-1] * .38); ends = S(0, run_, s) * S(s[-1], s[-1] - run_, s); high = np.maximum(top - foot, 4) * (1 + .07 * noise(s, 0 * s, 46, seed)) + 1.2; high = 3 + (high - 3) * (.06 + .94 * ends)
     rows = max(8, int(np.percentile(high, 90) / (2.0 if step < 3 else 3.8))); v = np.linspace(0, 1, rows); A = np.repeat(s[:, None], rows, 1); V = np.repeat(v[None], n, 0); Y = foot[:, None] + high[:, None] * V; bz = Y + P.DIP[0] * (X[:, None] - 1800) + P.DIP[1] * (Z[:, None] - 1300) + 2.5 * noise(A, 0 * A, 160, 3)
     lie = 12.5 - 15.5 * V; e = 2.0 * noise(A, Y * .25, 44, seed + 3) + 1.3 * noise(A, Y * .5, 19, seed + 4) + .6 * noise(A, Y, 7.5, seed + 5)
     for thick, k_, dep, sh in ((9.4, 1.9, 1.2, 31), (3.5, .75, .5, 47)):      # beds, thick and thin: each its own face, a shadowed line between two
@@ -50,7 +50,7 @@ def wall(F, L, c, name, seed, step):
     e = (e - cr) * (.4 + .6 * ends[:, None]) - 3.2 * S(.86, 1, V) ** 2; F_ = lie + e; r = way.near(X, Z)[0]; assert r.min() > 9, (name, r.min()); F_ = np.minimum(F_, (r - 8.5)[:, None])
     PX, PZ = X[:, None] + ox[:, None] * F_, Z[:, None] + oz[:, None] * F_
     n1, n2, band = noise(A, Y * .4, 40, seed + 20), noise(A, Y, 9, seed + 21), noise(0 * A + 5, bz, 8.5, 44); C = RED + (ROSE - RED) * np.clip(.5 + .6 * n1 + .35 * band, 0, 1)[..., None]; C = C + (SAND - C) * (np.clip(band * 1.35 - .1, 0, 1) * .5)[..., None]; C = C + (DEEP - C) * (np.clip(-band * 1.3 - .2, 0, 1) * .55)[..., None]
-    st = S(.05, .42, noise(A, Y * .06, 9, seed + 22)) * S(.10, .5, V) * .5; C = C + (STAIN - C) * st[..., None]; fine = noise(0 * A + 9, bz, 3.4, 51); C = C * (1 + .17 * np.clip(fine * 1.6, -1, 1) + .07 * n2)[..., None] * (1 - .26 * np.clip(cr / 4, 0, 1))[..., None]
+    st = S(.05, .42, noise(A, Y * .06, 9, seed + 22)) * S(.10, .5, V) * .30 * S(-.1, .4, n1); C = C + (STAIN - C) * st[..., None]; fine = noise(0 * A + 9, bz, 3.4, 51); C = C * (1 + .09 * np.clip(fine * 1.6, -1, 1) + .07 * n2)[..., None] * (1 - .26 * np.clip(cr / 4, 0, 1))[..., None]
     b = bz / 9.4; tuft = S(.16, .04, b - np.floor(b)) * S(.0, .35, noise(A, Y, 13, seed + 60)) * .8; C = C + (TURF * .9 - C) * tuft[..., None]      # (grass on the ledges)
     foot_ = S(.10, .0, V) * .7; C = C + ((TURF + STRAW) / 2 * .85 - C) * foot_[..., None]; pieces = max(1, round(s[-1] / (230 if step < 3 else 800))); behind = {q: g(np.minimum(L.at(PX[:, -1] - ox * q, PZ[:, -1] - oz * q), Y[:, -1] + .5), 6) for q in (4, 10, 17)}
     for j in range(pieces):

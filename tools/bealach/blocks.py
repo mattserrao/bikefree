@@ -20,5 +20,6 @@ def skin(m, X, Y, Z, C):
 
 
 R.skin = skin
-KIT = {'be_craga': R.crag(31, 11., 3.4, 7., 3), 'be_cragb': R.crag(32, 16., 5.0, 9.5, 4), 'be_cragc': R.crag(33, 7.5, 2.3, 5.5, 2), 'be_cragd': R.crag(34, 22., 7.2, 13., 5), 'be_rocka': R.boulder(41, 1.5, 1.25, 1.2), 'be_rockb': R.boulder(42, 1.0, .75, 1.2), 'be_rockc': R.boulder(43, 2.2, 1.7, 1.8)}
+KIT = {'be_craga': R.crag(31, 11., 3.4, 7., 3), 'be_cragb': R.crag(32, 16., 5.0, 9.5, 4), 'be_cragc': R.crag(33, 7.5, 2.3, 5.5, 2), 'be_cragd': R.crag(34, 22., 7.2, 13., 5), 'be_rocka': R.boulder(41, 1.5, 1.25, 1.2), 'be_rockb': R.boulder(42, 1.0, .75, 1.2), 'be_rockc': R.boulder(43, 2.2, 1.7, 1.8),
+       'be_rocktalla': R.boulder(51, .95, 3.3, .50), 'be_rocktallb': R.boulder(57, 1.15, 2.7, .55), 'be_rocktallc': R.boulder(62, .80, 3.9, .55)}      # (the standing stones)
 if __name__ == '__main__': write('bealach/rocks.json', KIT, 'Torridonian sandstone, ribs and blocks — tools/bealach/blocks.py')

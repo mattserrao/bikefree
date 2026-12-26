@@ -21,6 +21,7 @@ def build():
     def rock(m, sd, o, s):
         if not DEER(m, sd) and free(m, sd, o, 5.4 + 1.7 * s) and lies(m, sd, o, 1.3 * s, 1.1 * s) < .75 * s: out.append(['be_rock' + 'abc'[R.randrange(3)], round(m, 1), sd, round(o, 1), R.randrange(360), round(s, 2)])
     def crag(m, sd, l, k, s):
+        if any(abs(m - b) < 34 for b in (1312, 1826, 4737, 15454)): return      # (none at the bridges)
         a, b = CRAG[k]
         if not DEER(m, sd) and free(m, sd, l, b * s + 5.2) and lies(m, sd, l, a * s * .8, b * s * .6) < 1.15 * b * s: out.append([k, round(m, 1), sd, round(l, 1), round(R.uniform(-14, 14), 1), round(s, 2)])
     for i, m in enumerate(range(5040, 9440, 96)):
@@ -38,6 +39,7 @@ def build():
             sd = 'left' if g < 0 else 'right'
             for u, o, k, s in ((0, 8.4, 'be_rocka', 1.7), (3.4 * w, 10.2, 'be_rockb', 1.35), (-3.2 * w, 10.6, 'be_rockc', 1.2), (6.0 * w, 9.0, 'be_cragc', .9), (13.5 * w, 9.4, 'be_cragc', 1.1), (21 * w, 9.2, 'be_craga', .8)):
                 if way.near(*way.plan(m + u, o if g > 0 else -o))[0] > 7.6: out.append([k, round(m + u, 1), sd, o, R.randrange(360) if 'rock' in k else R.randrange(-14, 14), s])
+    out = [q for q in out if not (q[2] == 'left' and abs(q[1] - P.STONES[0]) < 46)]
     json.dump(out, open(FILE, 'w'), separators=(',', ':')); print(len(out), 'stones', sum('crag' in q[0] for q in out), 'crags')
 
 
@@ -49,7 +51,7 @@ def settle():
     tmp = os.path.join(tempfile.mkdtemp(), 'w.json'); subprocess.run(['node', os.path.join(way.ROOT, 'tools/polish/world.mjs'), 'bealach', tmp], check=True, capture_output=True)
     W = json.load(open(tmp)); H = np.fromfile(tmp.replace('.json', '.bin'), np.float32).reshape(W['nz'], W['nx']); K = Kit(os.path.join(way.ROOT, 'models/bealach/rocks.json')); size = {}; st = json.load(open(FILE)); out = []; down = gone = 0
     def h(x, z): u, v = (x - W['x0']) / W['c'], (z - W['z0']) / W['c']; i, j = int(u), int(v); a, b = u - i, v - j; return float((H[j, i] * (1 - a) + H[j, i + 1] * a) * (1 - b) + (H[j + 1, i] * (1 - a) + H[j + 1, i + 1] * a) * b)
-    mine = [g for g in W['PL'] if g['asset'].startswith(('be_rock', 'be_crag'))]; assert len(mine) == len(st), (len(mine), len(st))
+    mine = [g for g in W['PL'] if g['asset'].startswith(('be_rock', 'be_crag')) and 'tall' not in g['asset']]; assert len(mine) == len(st), (len(mine), len(st))
     for g, q in zip(mine, st):
         assert g['asset'] == q[0]
         if q[0] not in size: p, _ = K.load(q[0], False); size[q[0]] = (p.min(0), p.max(0))
@@ -66,12 +68,17 @@ def apply(S, api):
     S['sculptedRock'] = {'file': 'models/bealach/rock.bin.gz', 'nearM': 230, 'farM': 800, 'reachM': 4200, 'phone': {'_vrachosbeds': .3, '_skye': .6}}
     S['place'] = [q for q in S['place'] if q['asset'] not in ('gb_buttress', 'gb_grid', 'gb_kerb', 'gb_snowpole', 'gb_passing', 'gb_boat', 'gb_phone', 'gb_toposcope')]
     c, s_ = L(2860, 1139), L(-14090, -300); S['sights'] = [{'name': 'Sgùrr a’ Chaorachain', 'lat': c[0], 'lon': c[1], 'topM': 588, 'wideM': 1100}, {'name': 'Skye', 'lat': s_[0], 'lon': s_[1], 'topM': 1010, 'wideM': 8000, 'minDeg': 3}]
-    a, b = P.STACK; wall = {'color': '#93857a', 'cope': '#c6bcab', 'offM': 5.0, 'parapetM': .5, 'leanM': .20, 'maxM': 9, 'pierM': 0, 'minDropM': .7, 'verge': '#7b7038', 'earth': True, 'turf': True, 'coursesM': .55, 'nearM': 4.6, 'closeM': 16, 'edgeM': 1.9}
+    a, b = P.STACK; wall = {'color': '#86705f', 'cope': '#a4937f', 'offM': 5.0, 'parapetM': .5, 'leanM': .20, 'maxM': 9, 'pierM': 0, 'minDropM': .7, 'verge': '#62602f', 'earth': True, 'turf': True, 'coursesM': .38, 'nearM': 4.6, 'closeM': 16, 'edgeM': 1.9}
     S['terraceWalls'] = [{'fromM': p - (4 if i else 0), 'toM': q + (4 if i < len(P.LEGS) - 1 else 0), 'side': 'left' if sd < 0 else 'right', **wall} for i, (p, q, sd) in enumerate(P.LEGS)]
     marks = [a - 7, *P.TIPS, b + 7]; S['groundMesh'] = {**S['groundMesh'], 'fineCells': 48, 'easeM': [5.4, 13], 'abreast': True, 'terraces': [[p + 7, q - 7] for p, q in zip(marks, marks[1:]) if q - p > 24], 'wallFeet': True}
     S['hairpinWalls'] = {'minDropM': 1.2, 'parapetM': .10, 'color': '#8d8074', 'courses': True, 'skip': [[a - 60, b + 60]]}
     # ---- where the ramp is cut into the hill the sandstone stands beside the wheels
     S['rockCuts'] = [{'fromM': p, 'toM': q, 'side': sd, 'footM': 5.0, 'maxM': h, 'minM': 1.2, 'backM': 9, 'bedM': bed, 'jointM': jo, 'deepM': 1.1, 'plain': True, 'color': '#604a3e', 'color2': '#846753', 'wet': .22, 'phone': .15, 'seed': i} for i, (p, q, sd, h, bed, jo) in enumerate(CUTS)]
+    # fourteen standing stones on the moor, with Skye behind them
+    import math
+    for i in range(12): a = math.tau * i / 12 + .1; S['place'].append({'asset': 'be_rocktall' + 'abcab'[i % 5], 'atM': round(P.STONES[0] + 12.5 * math.cos(a), 1), 'side': 'left', 'lateralM': round(P.STONES[1] + 12.5 * math.sin(a), 1), 'facing': 'road', 'turn': round(math.degrees(a) + 90 + (-8, 5, 12)[i % 3]), 'scale': (1.0, 1.15, .92, 1.08)[i % 4], 'clearM': 0, 'pinned': True})
+    for m, l, t, s in ((P.STONES[0] - 34, 9.5, 20, 1.25), (P.STONES[0] - 3, P.STONES[1], 80, .8)): S['place'].append({'asset': 'be_rocktallc', 'atM': m, 'side': 'left', 'lateralM': l, 'facing': 'road', 'turn': t, 'scale': s, 'clearM': 0, 'pinned': True})
+    for m, sd, l, s in ((15448.5, 'right', 8.2, 1.25), (15460.5, 'right', 8.6, 1.35), (15447, 'left', 8.6, 1.2), (15461, 'left', 8.4, 1.3)): S['place'].append({'asset': 'be_rocktallb', 'atM': m, 'side': sd, 'lateralM': l, 'facing': 'road', 'turn': 80, 'scale': [2.2 * s, .8 * s, 3 * s], 'clearM': 0, 'pinned': True})      # (the burn's mouth at the bridge)
     S['qcAccept'] = [{'check': c, 'fromM': p, 'toM': q, 'why': 'the hairpins stand on walls five metres from the middle of the road (scene "terraceWalls"): the land drops straight behind them; looked at from the ride and from above, 26 Dec 2026'} for p, q in ((9440, 9620), (10290, 10420)) for c in ('road-floating', 'verge-step', 'mesh-coarse')]
     S['kits'].append('models/bealach/rocks.json')
     if os.path.exists(FILE): S['place'] += [{'asset': k, 'atM': m, 'side': sd, 'lateralM': l, 'facing': 'road', 'turn': rot, 'scale': sc, 'clearM': 0, 'pinned': True, **({'y': more[0]} if more else {})} for k, m, sd, l, rot, sc, *more in json.load(open(FILE))]

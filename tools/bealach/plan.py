@@ -33,11 +33,14 @@ OPEN = [(4780, 4990, 'right', 0., .06, 260), (10960, 11330, 'left', -.2, .05, 52
 # and straight ahead: metre, compass bearing, half its width in degrees, how far, how fast the line falls
 LINES = [(11180, 268, 34, 2600, .045), (12480, 282, 20, 2500, .05), (12900, 268, 26, 2500, .05), (13480, 276, 24, 2600, .035), (13900, 285, 18, 2600, .035), (17000, 262, 26, 2200, .035), (17900, 256, 26, 2200, .035), (18700, 254, 24, 1500, .03)]
 
+# ---- the ring of standing stones: metre, how far left of the road
+STONES = (14640, 24)
+
 # ---- the houses: model, metre, side, how far from the road's middle to its front (ground.py gives each a level seat)
 HOUSES = [('hl_croft', 72, 'right', 16), ('hl_terrace', 132, 'right', 17), ('hl_low', 196, 'right', 19), ('hl_croft', 262, 'right', 24), ('hl_byre', 316, 'right', 30), ('hl_lodge', 372, 'right', 22), ('hl_croft', 470, 'right', 20), ('hl_low', 566, 'right', 26),
           ('hl_croft', 690, 'right', 21), ('hl_blackhouse', 800, 'right', 25), ('hl_croft', 905, 'right', 23), ('hl_byre', 960, 'right', 30), ('hl_croft', 1130, 'right', 22), ('hl_boatshed', 150, 'left', 24), ('hl_low', 640, 'left', 22),
           ('hl_inn', 1500, 'right', 24), ('hl_byre', 1452, 'right', 30), ('hl_boatshed', 2364, 'left', 15), ('hl_croft', 2470, 'right', 20), ('hl_low', 3420, 'right', 20), ('hl_croft', 3560, 'left', 24), ('hl_byre', 3610, 'left', 32),
-          ('hl_blackhouse', 4470, 'right', 18), ('hl_byre', 15700, 'right', 20), ('hl_blackhouse', 16330, 'left', 20), ('hl_croft', 17420, 'left', 20), ('hl_byre', 17470, 'left', 30), ('hl_low', 17660, 'right', 22), ('hl_croft', 17800, 'left', 19),
+          ('hl_blackhouse', 4470, 'right', 18), ('hl_byre', 15700, 'right', 20), ('hl_croft', 15960, 'right', 15), ('hl_blackhouse', 16330, 'left', 20), ('hl_croft', 17420, 'left', 20), ('hl_byre', 17470, 'left', 30), ('hl_low', 17660, 'right', 22), ('hl_croft', 17800, 'left', 19),
           ('hl_croft', 18060, 'right', 20), ('hl_byre', 18110, 'right', 29), ('hl_blackhouse', 18270, 'left', 20), ('hl_kirk', 18440, 'left', 24), ('hl_croft', 18690, 'left', 18), ('hl_low', 18770, 'right', 20), ('hl_croft', 18860, 'left', 20),
           ('hl_terrace', 18960, 'left', 17), ('hl_croft', 19040, 'left', 17), ('hl_croft', 19330, 'left', 16), ('hl_low', 19372, 'left', 16), ('hl_shop', 19430, 'left', 15), ('hl_terrace', 19480, 'left', 14), ('hl_croft', 19528, 'left', 14),
           ('hl_terrace', 19570, 'left', 13.5), ('hl_low', 19612, 'left', 13.5), ('hl_inn', 19664, 'left', 14), ('hl_boatshed', 19520, 'right', 17)]
