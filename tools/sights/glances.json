@@ -35,11 +35,11 @@
    "lat": 57.410344,
    "lon": -5.69921,
    "topM": 10,
-   "maxDeg": 30,
-   "backM": 4,
-   "liftM": 7,
-   "downDeg": -4.5,
-   "wideDeg": -20,
+   "maxDeg": 26,
+   "backM": 5,
+   "liftM": 4.5,
+   "downDeg": -1.5,
+   "wideDeg": -12,
    "easeM": 90
   },
   {

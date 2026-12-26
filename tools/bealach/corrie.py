@@ -26,6 +26,7 @@ def build():
     for i, m in enumerate(range(5040, 9440, 96)):
         m += R.randrange(-26, 26); sd = 'right' if m > 6500 or i % 3 else 'left'; k = 'be_crag' + 'abcd'[R.randrange(4)]; s = R.uniform(1.0, 1.5); crag(m, sd, CRAG[k][1] * s + R.uniform(5.6, 10), k, s)
         for _ in range(R.randrange(5, 11)): s = R.uniform(.5, 1.9) if m > 6800 else R.uniform(.45, 1.2); rock(m + R.uniform(-34, 34), sd, 5.6 + 1.9 * s + R.uniform(0, 14), s)
+    for m in range(10500, 12700, 22): sd = R.choice(('left', 'right')); s = R.uniform(.5, 1.5); rock(m + R.uniform(-9, 9), sd, 5.6 + 1.9 * s + R.uniform(0, 16), s)      # (the plateau: stony on both sides)
     for m in range(10480, 17100, 56):
         for sd in ('left', 'right'):
             if R.random() < .8: s = R.uniform(.4, 1.25); rock(m + R.uniform(-28, 28), sd, R.uniform(7.5, 34), s)
@@ -71,6 +72,7 @@ def apply(S, api):
     S['hairpinWalls'] = {'minDropM': 1.2, 'parapetM': .10, 'color': '#8d8074', 'courses': True, 'skip': [[a - 60, b + 60]]}
     # ---- where the ramp is cut into the hill the sandstone stands beside the wheels
     S['rockCuts'] = [{'fromM': p, 'toM': q, 'side': sd, 'footM': 5.0, 'maxM': h, 'minM': 1.2, 'backM': 9, 'bedM': bed, 'jointM': jo, 'deepM': 1.1, 'plain': True, 'color': '#604a3e', 'color2': '#846753', 'wet': .22, 'phone': .15, 'seed': i} for i, (p, q, sd, h, bed, jo) in enumerate(CUTS)]
+    S['qcAccept'] = [{'check': c, 'fromM': p, 'toM': q, 'why': 'the hairpins stand on walls five metres from the middle of the road (scene "terraceWalls"): the land drops straight behind them; looked at from the ride and from above, 26 Dec 2026'} for p, q in ((9440, 9620), (10290, 10420)) for c in ('road-floating', 'verge-step', 'mesh-coarse')]
     S['kits'].append('models/bealach/rocks.json')
     if os.path.exists(FILE): S['place'] += [{'asset': k, 'atM': m, 'side': sd, 'lateralM': l, 'facing': 'road', 'turn': rot, 'scale': sc, 'clearM': 0, 'pinned': True, **({'y': more[0]} if more else {})} for k, m, sd, l, rot, sc, *more in json.load(open(FILE))]
 

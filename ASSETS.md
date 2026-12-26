@@ -9884,7 +9884,7 @@ Every field a route's scene may have (`js/world/toolbox/scene-schema.js` has the
 | `junctions` |  | junction planning ([osn-g] hideUnderRoad: junction-surface triangles wholly under the route's road are not drawn, city/junction-mesh.js) | 11 |
 | `riverfront` | maxGapM, spans, waterSteps | river walls, steps, trails | 10 |
 | `riverFlow` |  | river flow directions | 10 |
-| `qcAccept` |  | course QC warnings reviewed and accepted: [{check, fromM, toM, why}] (reported as info) | 32 |
+| `qcAccept` |  | course QC warnings reviewed and accepted: [{check, fromM, toM, why}] (reported as info) | 33 |
 | `niches` | atM, side, halfM, deepM | [amalfi treatment] level ground let into the bank beside the road, for a house in a cliff: halfM each way along, deepM from the road's middle | 4 |
 | `ledge` | fromM, toM, benchM, outM, even, soft, off, backM, wall, wallM, drop, dropM | [peru-bolivia] a road cut into a cliff: the ground rises straight from its inner edge and falls from its outer one | 6 |
 | `rideLight` | fromM, toM, to | [peru-bolivia] the light eased to another along the ride (metres ridden): to: { elev, az, top, horizon, sun, sunI, hemiSky, hemiGround, hemiI, exposure }; live light only | 5 |

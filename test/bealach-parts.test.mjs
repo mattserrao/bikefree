@@ -15,7 +15,7 @@ test('the red walls look out from the hill, Skye looks up', () => {
   const raw = gunzipSync(file('models/bealach/rock.bin.gz')), n = raw.readUInt32LE(0), J = JSON.parse(raw.subarray(4, 4 + n)), at = 4 + Math.ceil(n / 4) * 4; assert.ok(J.rocks.length > 60 && J.rocks.length < 130);
   let walls = 0, out = 0;
   for (const r of J.rocks) {
-    const l = r.levels[0], [cols, rows] = l.grid, P = new Int16Array(l.v[1] * 3), v = new Int16Array(raw.buffer.slice(raw.byteOffset + at + l.v[0], raw.byteOffset + at + l.v[0] + l.v[1] * 6)); for (let i = 0; i < v.length; i++) P[i] = v[i] + (i > 2 ? P[i - 3] : 0);
+    const l = r.levels[0], [cols, rows] = l.grid, P = new Int16Array(l.v[1] * 3), v = new Int16Array(raw.buffer.slice(raw.byteOffset + at + l.v[0], raw.byteOffset + at + l.v[0] + l.v[1] * 6)); const N = l.v[1]; for (let e = 0; e < 3; e++) for (let i = 0, a = 0; i < N; i++) { a = (a + v[e * N + i]) << 16 >> 16; P[i * 3 + e] = a; }
     if (/_skye$/.test(r.name)) assert.ok(r.reachM > 20000); let up = 0; const p = (i, j) => { const o = (i * rows + j) * 3; return [P[o], P[o + 1], P[o + 2]]; };
     for (let i = 0; i + 1 < cols; i += 3) for (let j = 0; j + 1 < rows; j += 2) { const a = p(i, j), b = p(i + 1, j), c = p(i, j + 1), u = b.map((q, e) => q - a[e]), w = c.map((q, e) => q - a[e]); up += u[2] * w[0] - u[0] * w[2]; }
     // (a face that leans back from its foot looks up as well as out: turned the wrong way it would look down)
