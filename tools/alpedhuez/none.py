@@ -19,7 +19,7 @@ def main():
         elif plan.TOWN[0] - 300 < m < 114000 and r < 420 and area > 420: q = 'a slab in the town'
         elif 125150 < m <= way.END + 1 and r < 36: q = 'the ski village'
         elif 124700 < m <= way.END + 1 and r < 460 and area > 260: q = 'a slab at the top'
-        elif (124780 < m < 125200 and sd > 0 and r < 230) or (124450 < m < 125140 and r < 300): q = 'the view from the balcony'
+        elif (124780 < m < 125200 and sd > 0 and r < 230) or (124200 < m < 125140 and r < 300): q = 'the view from the balcony'
         elif any(u < m < v and r < 19 and s * sd > 0 for u, v, s in ((63880, 63930, -1), (82300, 82330, 1), (94895, 94930, 1))): q = 'a barn like a cave'
         elif 122250 < m < 122400 and sd > 0 and r < 45: q = 'a buried garden wall'
         elif 115930 < m < 116060 and sd > 0 and r < 75: q = 'bend 16'
