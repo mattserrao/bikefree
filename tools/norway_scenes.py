@@ -417,7 +417,9 @@ def dalsnibba():
     P += parked(R, [(m, R.choice(('left', 'right'))) for m in (160, 172, 420, HOT + 90, HOT + 104, 2000, FLY - 90, FLY - 78, 7000, HALF - 90, 12000, DJU - 50, DJU - 38, DJU + 60, FIN - 200, FIN - 186)])
     S['life'].update(eagles=3, ravens=3)
     S['finishView'] = {**FINISH_VIEW, 'coastM': 22, 'brakeMps2': 4, 'bearingDeg': 330, 'side': 'left', 'pushM': 26, 'liftM': 16, 'pitchDeg': -9, 'arcM': 8, 'arcUpM': 5}
-    S['preview'] = {'positionM': 18900, 'camera': 'chase'}; return S
+    S['preview'] = {'positionM': 18900, 'camera': 'chase'}
+    from dalsnibba import dress      # [dalsnibba treatment, 26 Dec 2026] the ship and the falls, bare rock, the lake's ice, the snow, the edge: tools/dalsnibba/
+    return dress(S, {'put': put, 'pinned': pinned, 'END': END, 'FIN': FIN})
 
 
 # ====================================================================================== Lofoten

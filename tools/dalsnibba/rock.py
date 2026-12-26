@@ -1,0 +1,35 @@
+"""Bare gneiss where the road is cut into the hill, in place of the pattern on the slope; the walls of the fjord and of the pass as beds of rock; blocks the ice left on the bare ground."""
+import math, random
+from . import way
+
+KEEP = [(900, 1080), (3250, 3560), (15420, 15900), (9930, 10100)]      # people, houses or a view stand there
+
+
+def runs():
+    """[(from, to, side)]: where the land rises steeply close beside the road"""
+    out = []
+    for sd, s in (('left', -1), ('right', 1)):
+        on = None
+        for m in range(480, 17000, 10):
+            a = way.beside(m, s * 12); bend = abs((way.head(m + 14) - way.head(m - 14) + 180) % 360 - 180); turn = (way.head(m + 14) - way.head(m - 14) + 180) % 360 - 180; ok = a > 3.2 and way.beside(m, s * 8) > 1.0 and not any(p < m < q for p, q in KEEP) and not (bend > 34 and turn * s > 0)
+            if ok and on is None: on = m
+            if not ok and on is not None:
+                if m - on > 70: out.append((on, m, sd))
+                on = None
+    joined = []
+    for a, b, sd in sorted(out, key=lambda q: (q[2], q[0])):
+        if joined and joined[-1][2] == sd and a - joined[-1][1] < 40 and not any(p < a and q > joined[-1][1] for p, q in KEEP): joined[-1] = (joined[-1][0], b, sd)
+        else: joined.append((a, b, sd))
+    return sorted(joined)
+
+
+def apply(S, api):
+    P = S['place']; R = random.Random(77); P[:] = [q for q in P if q['asset'] not in ('no_tind', 'no_varde')]
+    S['rockCuts'] = [dict(fromM=a, toM=b, side=sd, color='#2b3032' if a < 9000 else '#34383a', color2='#4a5052' if a < 9000 else '#565b5d', deepM=1.0, bedM=1.9, jointM=8.5, backM=9, maxM=6.5 if a < 5000 else 8.5, minM=1.6, wet=.45 if a < 11000 else .25, seed=i, phone=.6, **({'plain': True} if not i else {})) for i, (a, b, sd) in enumerate(runs())]
+    S['groundMesh']['easeM'] = [7, 15]
+    for m in range(11350, 17000, 64):      # what the ice left behind
+        for _ in range(2):
+            sd = R.choice((-1, 1)); lat = R.uniform(12, 44); q = m + R.uniform(-28, 28)
+            if 15450 < q < 15900 or (sd < 0 and 12240 < q < 14990 and 9 < lat < 22): continue
+            if abs(way.beside(q, sd * (lat + 4)) - way.beside(q, sd * (lat - 4))) > 6: continue
+            P.append({'asset': f'lc_wornrock{R.choice("abc")}', 'atM': round(q, 1), 'side': 'right' if sd > 0 else 'left', 'lateralM': round(lat, 1), 'rot': R.randrange(360), 'scale': round(R.choice((.35, .5, .6, .8, 1.15)), 2), 'y': round(-.45 - .1 * R.random(), 2), 'clearM': 0, 'keep': True})
