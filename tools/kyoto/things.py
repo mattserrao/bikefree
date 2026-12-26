@@ -173,6 +173,9 @@ def rape(far):      # rape in flower, 10 by 7 m of it
         if not far: m.quad((x - c * .4, 0, z - s * .4), (x + c * .4, 0, z + s * .4), (x + c * .6, h - .2, z + s * .6), (x - c * .6, h - .2, z - s * .6), '#5f7a34', .05, both=True)
         m.quad((x - c, h - (.17 if not far else .26), z - s), (x + c, h - (.17 if not far else .26), z + s), (x + c * .8, h, z + s * .8), (x - c * .8, h, z - s * .8), tint(['#e8c92c', '#f0d640', '#d8b820'][i % 3], R.uniform(.9, 1.08)), .12, both=True)
     return m
+@thing('st_stair', 0, 0, 420)
+def ststair(far):      # three steps of a stone stair, sunk in the slope
+    m = V(481); [m.box(0, -1.6 + .19 * k, -.4 + .42 * k, 3.1, 1.6, .5, tint(STONE, .96 + .05 * k), glow=.14) for k in range(3)]; return m
 @thing('te_house', 0, 0, 1500, 0, [22, '#ffcb86', 1.1, 2.6])
 def tehouse(far):      # the tea house on its knoll: paper walls lit from inside on four sides, a gallery round it, a deep thatch, lanterns under the eaves
     m = V(480); n = 8 if not far else 3; T1, T2 = '#7c6844', '#92794e'

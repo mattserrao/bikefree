@@ -86,7 +86,7 @@ def build():
     # the Kamo beside its bank road, and the wall on the far shore by the bridge
     ms = seg(plan.BANK[0] - 14, plan.BANK[1] + 4); wall([off(m, 6.2) for m in ms], [T(m) for m in ms], plan.W_KAMO - 1.6, -1, batter=.16)
     # the river at Arashiyama: the quay on its north bank, the road on its south bank
-    ms = seg(plan.QUAY[0] + 4, plan.QUAY[1] + 4); wall([off(m, 6.1) for m in ms], [T(m) for m in ms], plan.W_OI - 1.4, -1, batter=.3, rail='low'); ms = seg(plan.FARB[0] - 6, plan.FARB[1]); wall([off(m, 6.0) for m in ms], [T(m) for m in ms], plan.W_OI - 1.4, -1, batter=.3, rail='low')
+    ms = seg(plan.QUAY[0] - 26, plan.QUAY[1] + 4); wall([off(m, 6.1) for m in ms], [T(m) for m in ms], plan.W_OI - 1.4, -1, batter=.3, rail='low'); ms = seg(plan.FARB[0] - 6, plan.FARB[1]); wall([off(m, 6.0) for m in ms], [T(m) for m in ms], plan.W_OI - 1.4, -1, batter=.3, rail='low')
     # soft banks: a rim of mown earth round the flooded fields and the two ponds, so that the water ends in a clean line
     from .ground import ground_at
     for name, poly, lv in [w for w in land.WATERS if 'Paddy' in w[0] or w[0] in ('Hirosawa', 'Kyōko-chi')]:

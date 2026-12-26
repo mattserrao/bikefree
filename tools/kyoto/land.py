@@ -30,6 +30,7 @@ POND_ISLE = Point(-2960, 5345).buffer(15); POND = POND.difference(POND_ISLE)
 OI = Polygon([river(u, v) for u, v in ((-2600, 160), (-1700, 70), (-1100, 28), (-620, 6), (-430, 4), (-20, 3), (200, 10), (700, -10), (1500, -260), (3300, -1500), (3200, -1800), (1450, -520), (700, -200), (200, -166), (0, -167), (-330, -169), (-620, -160), (-1100, -110), (-1700, -50), (-2600, 60))]).buffer(0)
 BARS = [Polygon([river(u, v) for u, v in ((60, -60), (130, -78), (260, -76), (300, -62), (200, -44), (100, -44))]).buffer(3)]      # a gravel bank below the bridge
 OI = OI.difference(unary_union(BARS))
+STAIR = (off(11700, 13), (lambda u: (u * .62 + np.array((u[1], -u[0])) * .785))(way(11700)), 118)      # the red gates up the hillside at the pond: foot, direction, length
 STEP = -1.15      # each field lies so much lower (−: higher) than the one nearer the road
 _F = ((12836, 12944, -1), (13128, 13236, -1), (13246, 13336, -1), (13408, 13580, -1), (13000, 13092, 1), (13102, 13196, 1), (13272, 13380, 1), (13390, 13488, 1))      # the flooded fields beside the farm road, three terraces up from it
 _T = [(a, b, sd, t, Polygon([*line(a, b, sd * (12 + 19 * t), 8), *line(a, b, sd * (23 + 19 * t), 8)[::-1]]).buffer(-2).buffer(2)) for a, b, sd in _F for t in range(3)]; PADDY = [q[4] for q in _T]

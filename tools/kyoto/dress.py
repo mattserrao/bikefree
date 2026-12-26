@@ -66,7 +66,8 @@ def stand(api):
     # ---- the cherry canal: lamps between the trees, small bridges, a boat of petals
     line(land.PATH0 + 8, PATH[1] - 6, 21, 5.25, 'la_andon', -1); line(land.PATH0 + 14, PATH[1] - 6, 27, 4.7, 'la_post', 1)
     for m in np.arange(land.PATH0 + 70, PATH[1] - 60, 118): put('ca_bridge', off(m, -5.9), perp(way(m)), TOP(m) - .02)
-    for m in np.arange(PATH[0] + 56, PATH[1] + 40, 5.02): beside('ky_fence', m, 11.5 + 1.2 * math.sin(m / 60), 'road', y=g(m, 12) + .1)
+    m = PATH[0] + 56.
+    while m < PATH[1] + 40: w = lambda v: 11.5 + 1.2 * math.sin(v / 60); beside('ky_fence', m, w(m), 'road', y=g(m, 12) + .1); m += 5.02 / max(.6, math.dist(off(m + 2, w(m + 2)), off(m - 2, w(m - 2))) / 4)      # (closer together round the outside of a bend)
     beside('st_nodate', 5075, 6.8, 'road'); beside('st_kasa', 5410, 8.2, 'road')
     # ---- the lantern market: stalls both sides, three lines of lanterns close over the road
     for k, m in enumerate(np.arange(NIGHT[0] + 9, NIGHT[1] - 4, 3.9)):
@@ -90,7 +91,7 @@ def stand(api):
     line(PALACE[0] + 10, PALACE[1], 27, kerb, 'la_post', -1); lane(KAMO + 54, PALACE[0] + 8, 24, None)
     # ---- the weavers' street: silk over the road
     for i, m in enumerate(np.arange(WEAVE[0] + 4, WEAVE[1] + 14, 7.6)): put(f'we_silk{(i * 3 + i // 4) % 4}', at(m), -way(m), height(m) + .3)
-    line(WEAVE[0], WEAVE[1] + 20, 23, kerb, 'la_andon')
+    line(WEAVE[0], WEAVE[1] + 20, 23, kerb, 'la_andon'); line(PALACE[1] - 12, WEAVE[0] + 2, 13, 6.2, 'la_stone', scale=1.35); [spot(off(m, l), 17, 1.0) for m in np.arange(PALACE[1] - 14, WEAVE[0] + 8, 14) for l in (-10, 10)]; [beside('st_pots', PALACE[1] + 10 + 9 * i, sd * 8.2, 'road') for i in range(3) for sd in (-1, 1)]
     for m, sd in ((7930, 1), (8010, -1), (8092, 1), (8180, -1), (8262, 1), (8330, -1)): beside('we_wheel', m, sd * (edge(m, sd) - .5), 'road')
     lane(WEAVE[1] + 34, TEA[0] + 8, 26, None)
     # ---- up through the tea: rows on both sides, lanterns at the road's edge, two farms, the umbrella maker's yard
@@ -107,6 +108,14 @@ def stand(api):
             p = off(m, l); u = way(m); q = LineString([tuple(np.array(p) - u * 4.6), tuple(np.array(p) + u * 4.6)]).buffer(.75, cap_style=2)
             if city.ROAD.distance(q) < 7.0 or G.hit(q, .1) or (k % 6 == 5): continue      # (a path between every five)
             a, b_ = ground(*(np.array(p) - u * 4)), ground(*(np.array(p) + u * 4)); put('te_row', p, perp(u), (a + b_) / 2 - .16); G.add(q)
+    c, u, L = land.STAIR; c = np.array(c); n = perp(u); s = 0.      # a small shrine's red gates climb the hillside by the pond, a lantern beside every third
+    for k in range(400):
+        p = c + u * s; y = ground(*p); up = max(.02, (ground(*(p + u * 1.2)) - ground(*(p - u * 1.2))) / 2.4); put('st_stair', p, -u, y + .06, scale=1.25)
+        if k % 3 == 0: put(f'in_torii{k // 3 % 4}', p, -u, y - .1, scale=.62); k % 9 or [put('la_stone', p + n * sd * 3.6, -u, ground(*(p + n * sd * 3.6)) - .05, scale=.95) for sd in (-1, 1)]; k % 9 or spot(p, 11, .9, '#ffb880')
+        s += min(1.2, .56 / up)
+        if s > L: break
+    p = c + u * (L + 7); put('ev_shrine', p, -u, ground(*p) - .2, scale=1.25); spot(p, 16, 1.0)
+    for m in np.arange(KIN1 + 60, NINNA - 60, 17): sd = -1 if int(m) % 2 else 1; [(put('la_andon', off(m + a, s_ * l), way(m), g(m + a, s_ * l) + .02), spot(off(m + a, s_ * l), 9, .75, '#ffd9a0')) for s_ in (-1, 1) for a, l in ((0, 10.5), (7, 17.5)) if not G.hit(Point(*off(m + a, s_ * l)).buffer(.6))]      # low lights in the moss under the cedars
     kx, ky = land.KNOLL[:2]; q = np.array(at(8720)) - (kx, ky); f = unit(q); top = ground(kx, ky); put('te_house', (kx, ky), f, top + .35, scale=1.7); spot(np.array((kx, ky)), 24, 1.0, '#ffc484')
     foot_ = np.array(at(find(kx, ky))); c = np.array((kx, ky)); n = unit(foot_ - c); [put('la_stone', c + n * t + perp(n) * s * 1.7, f, ground(*(c + n * t + perp(n) * s * 1.7)) - .05, scale=1.15) for t in (14, 19, 24, 29) for s in (-1, 1)]; [spot(c + n * t, 13, .7) for t in (13, 23)]; put('st_nodate', c + f * 12.4 + perp(f) * 9, f, ground(*(c + f * 12.4 + perp(f) * 9)))
     line(TEA[0] + 30, TEA[1] - 40, 25, 5.5, 'la_stone', scale=1.15)
@@ -165,7 +174,7 @@ def stand(api):
     for a, b, sd in land._F:      # little lamps on the banks between the fields, their light in the water
         for l in (27.4, 46.4):
             for m in np.arange(a + 6, b - 4, 13): p = off(m, sd * l); put('la_andon', p, -way(m), ground(*p) + .05)
-    for a, b, sd, l0, l1 in ((12470, 12700, -1, 8, 34), (12590, 12680, 1, 26, 46), (12708, 12830, 1, 8, 36), (12930, 12990, 1, 26, 46), (13585, 13690, 1, 8, 30), (13636, 13690, -1, 10, 30), (11640, 11720, 1, 12, 34), (11860, 11990, 1, 10, 34)):      # rape in flower beside the road
+    for a, b, sd, l0, l1 in ((12470, 12700, -1, 8, 34), (12505, 12586, 1, 10, 30), (12590, 12680, 1, 26, 46), (12708, 12830, 1, 8, 36), (12930, 12990, 1, 26, 46), (13585, 13690, 1, 8, 30), (13636, 13690, -1, 10, 30), (11640, 11720, 1, 12, 34), (11860, 11990, 1, 10, 34)):      # rape in flower beside the road
         for m in np.arange(a, b, 10.2):
             for l in np.arange(l0 + 3.5, l1, 7.1):
                 p = off(m, sd * l); f = -perp(way(m)) * sd; Q = city.foot(p, f, 10, 6, 1.1)

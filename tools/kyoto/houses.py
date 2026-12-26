@@ -57,7 +57,7 @@ def back(seed, W, D):
                 m.box(cx, h + r - .08, z + e / 2, w + .5, .26, .34, tint(TILE, 1.12), glow=.03)
                 for zz, t in ((z - .03, 1), (z + e + .03, -1)):
                     for q in np.arange(cx - w / 2 + 1.1, cx + w / 2 - .7, 2.1):
-                        if R.random() < .72: g = .75 if R.random() < .55 else .1; y = R.choice([.8, h - 1.75]); m.quad((q + .6 * t, y, zz), (q - .6 * t, y, zz), (q - .6 * t, y + 1.15, zz), (q + .6 * t, y + 1.15, zz), '#ffc47a' if g > .3 else '#3c332c', g); far or [m.quad((q + (k * .3 + .03) * t, y, zz - .02 * t), (q + (k * .3 - .03) * t, y, zz - .02 * t), (q + (k * .3 - .03) * t, y + 1.15, zz - .02 * t), (q + (k * .3 + .03) * t, y + 1.15, zz - .02 * t), WOOD, .05) for k in (-1, 0, 1)]
+                        if R.random() < .82: g = .85 if R.random() < .72 else .1; y = R.choice([.8, h - 1.75]); m.quad((q + .6 * t, y, zz), (q - .6 * t, y, zz), (q - .6 * t, y + 1.15, zz), (q + .6 * t, y + 1.15, zz), '#ffc47a' if g > .3 else '#3c332c', g); far or [m.quad((q + (k * .3 + .03) * t, y, zz - .02 * t), (q + (k * .3 - .03) * t, y, zz - .02 * t), (q + (k * .3 - .03) * t, y + 1.15, zz - .02 * t), (q + (k * .3 + .03) * t, y + 1.15, zz - .02 * t), WOOD, .05) for k in (-1, 0, 1)]
                 x += w + R.uniform(.2, .7)
             z += d
         return m

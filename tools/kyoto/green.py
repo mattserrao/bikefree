@@ -16,6 +16,8 @@ def apply(S, api):
     G += [Z(QUAY[0] - 150, QUAY[0] - 74, sd, 10.5, 15) for sd in ()] + [Z(FARB[0] + 215, FARB[1] - 10, -1, 9.0, 15, scale=1.15), Z(LAST[0] + 6, FIN - 6, 1, 15.5, 11.5, scale=1.3)]
     G += [Z(PATH[1] + 14, PATH[1] + 72, sd, 10.5, 11, scale=1.15) for sd in (-1, 1)] + [Z(10506, 10578, -1, 24, 12, scale=1.25), Z(10336, 10358, 1, 24, 11)]
     G += [Z(HALL[0] - 50, HALL[0] + 12, 1, 21, 12, scale=1.2)]
+    G += [Z(11760, 11850, 1, 15, 14, scale=1.1), Z(QUAY[0] - 56, QUAY[0] - 24, 1, 10.5, 13, scale=1.05)]
+    G += [Z(PALACE[1] + 4, PALACE[1] + 34, sd, 13, 13, scale=1.0) for sd in (-1, 1)]
     km = find(*land.KNOLL[:2]); G += [Z(km - 21, km - 12, -1, 49, 9, scale=1.2), Z(km + 13, km + 20, -1, 47, 9, scale=1.2)]
     G += [Z(15146, 15214, -1, 10.5, 11, scale=1.2), Z(15150, 15210, -1, 21, 12, scale=1.25)]
     G += [Z(FARB[1] - 24, LAST[0] + 4, 1, 9.0, 10.5, scale=1.2), Z(FARB[1] - 20, LAST[0], 1, 19, 12, scale=1.3, jitterM=3), Z(FARB[1] + 22, LAST[0] - 8, -1, 9.5, 13)]
@@ -25,7 +27,7 @@ def apply(S, api):
     rows(PALACE[0] + 20, PALACE[1] - 14, 31, 13, 1, ('kuromatsu0', 'kusu0', 'kuromatsu1', 'momiji0')); rows(PALACE[0] + 24, PALACE[1] - 14, 42, 13, 1, ('keyaki0', 'kusu0')); rows(PATH[0] + 60, PATH[1] + 20, 17, 11, 1, ('momiji0', 'sugi0', 'kusu0')); rows(PATH[0] + 60, PATH[1] + 20, 27, 12, 1, ('sugi0', 'yamazakura0', 'konara0'))
     rows(KIN0 + 70, KINB - 40, 12.5, 14, 0, ('kuromatsu0', 'momiji0', 'akamatsu0')); rows(KIN0 + 70, KINB - 60, 22, 13, 0, ('sugi0', 'momiji0', 'kusu0')); rows(KINB + 14, KIN1 + 40, 17, 11, -1, ('sugi0', 'kuromatsu0', 'momiji0'))
     [rows(a, b, l, e, sd, sp) for sd, gap in ((1, (10316, 10372)), (-1, (10496, 10584))) for a, b in ((KIN1 + 60, gap[0]), (gap[1], STONE - 44)) for l, e, sp in ((9, 8.5, ('sugi0', 'sugi1')), (14.5, 9, ('sugi1', 'sugi0', 'momiji0')))]; rows(10500, 10580, 33, 8, -1, ('sugi0', 'sugi1')); rows(10318, 10370, 33, 8, 1, ('sugi0', 'sugi1')); rows(STONE - 40, NINNA - 60, 9, 8.5, -1, ('sugi0', 'sugi1')); rows(STONE + 42, NINNA - 60, 9, 8.5, 1, ('sugi0', 'momiji0')); rows(STONE - 40, NINNA - 50, 15, 9, -1, ('sugi1', 'sugi0')); rows(STONE - 34, STONE + 36, 47, 9, 1, ('sugi0', 'kuromatsu0', 'momiji0')); rows(NINNA - 40, NINNA + 44, 9, 10, -1, ('kuromatsu0', 'momiji0', 'kuromatsu1')); rows(NINNA - 42, NINNA + 44, 45, 9, 1, ('sugi0', 'kusu0', 'sakura0'))
-    rows(CHERRY[1] + 10, POND[0] - 60, 10, 27, 1, ('kuromatsu0', 'akamatsu0', 'momiji0')); rows(FARMS[0], FARMS[1], 60, 19, 0, ('momiji0', 'sakura0', 'yamazakura0')); rows(BAMBOO[1] + 20, QUAY[0] - 90, 22, 19, 0, ('sakura0', 'momiji0', 'sugi0')); rows(TEA[1] - 190, TEA[1] - 60, 11, 40, -1, ('sakura0', 'momiji0'))
+    [rows(a, b, 10, 27, 1, ('kuromatsu0', 'akamatsu0', 'momiji0')) for a, b in ((CHERRY[1] + 10, 11612), (11770, POND[0] - 60))]; rows(FARMS[0], FARMS[1], 60, 19, 0, ('momiji0', 'sakura0', 'yamazakura0')); rows(BAMBOO[1] + 20, QUAY[0] - 90, 22, 19, 0, ('sakura0', 'momiji0', 'sugi0')); rows(TEA[1] - 190, TEA[1] - 60, 11, 40, -1, ('sakura0', 'momiji0'))
     # Arashiyama's own slope over the last straight, and the point where the three pines stand in the pond's edge
     rows(LAST[0] + 6, FIN + 24, 27, 11, 1, ('sakura0', 'sakura1'), scale=1.25); rows(LAST[0] - 10, END, 41, 12, 1, ('sakura0', 'yamazakura0'), scale=1.2); rows(LAST[0] - 30, END, 56, 12, 1, ('yamazakura0', 'sugi0', 'yamazakura0', 'momiji0')); rows(LAST[0] - 30, END, 72, 13, 1, ('sugi0', 'yamazakura0', 'konara0'))
     v = S['vegetation']['zones']; v['bands'][-1]['mix'] = {'konara': .34, 'sugi': .10, 'yamazakura': .30, 'akamatsu': .14, 'momiji': .12}; v['conifer'] = {'sugi': .25, 'akamatsu': .75}
@@ -44,5 +46,6 @@ def apply(S, api):
     ring(Q(12, 60, 20, 44), ('sakura0', 'sakura1'), 12); ring(Q(12, 60, -44, -20), ('sakura0', 'sakura1'), 12); ring([river(*q) for q in ((-70, -246), (210, -236), (230, -330), (-70, -330))], ('sakura0', 'yamazakura0', 'sakura1'), 10.5, scale=1.15)
     e, u = np.array(at(END - 1)), np.array(plan.way(END - 2)); n = np.array((u[1], -u[0])); ring([e + u * a + n * b for a, b in ((38, 14), (62, 6), (84, 60), (40, 66))], ('sakura0', 'yamazakura0', 'sakura1'), 11)
     [c(e - u * a - n * b, 11) for a in (-4, 10) for b in (4, 16, 28)]
+    _c, _u, _L = land.STAIR; [c(np.array(_c) + _u * s, 6) for s in range(-6, 134, 5)]; c(np.array(_c) + _u * 126, 13); [c(np.array(off(q, 6)) * (1 - t) + (np.array(_c) + _u * 45) * t, 9) for q in (11600, 11630, 11660, 11690) for t in (.12, .3, .5, .7, .9)]
     [c(np.array(land.KNOLL[:2]) + (np.array(at(8760)) - land.KNOLL[:2]) / 9 * i, 34) for i in range(5)]; [c(off(q, d), 9) for q in np.arange(TEA[0] + 60, TEA[1] - 60, 13) for d in np.arange(12, 74, 13)]
     e = land.PAV; [c(e + np.array(v), 14) for v in ((0, 0), (22, 4), (44, 0), (60, 0), (-20, 8), (10, 22), (30, 18))]

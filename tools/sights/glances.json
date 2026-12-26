@@ -1915,6 +1915,7 @@
  "kyoto": [
   {"name":"The long hall","fromM":1512,"toM":1603,"lat":34.981137,"lon":135.77341,"topM":13,"maxDeg":34,"backM":2,"wideDeg":8,"easeM":40},
   {"name":"The palace gate","fromM":7405,"toM":7467,"lat":35.01282,"lon":135.767348,"topM":9,"maxDeg":30,"backM":2,"wideDeg":6,"easeM":30},
+  {"name":"The red gates on the hillside","fromM":11587,"toM":11677,"lat":35.016589,"lon":135.733698,"topM":90,"maxDeg":40,"backM":3,"wideDeg":4,"easeM":40,"riseM":0.8},
   {"name":"The tea house","fromM":8850,"toM":8958,"lat":35.020388,"lon":135.756124,"topM":86,"maxDeg":48,"backM":3,"wideDeg":4,"easeM":44,"riseM":0.8},
   {"name":"The golden pavilion","fromM":9895,"toM":9969,"lat":35.024529,"lon":135.747815,"topM":30,"maxDeg":60,"backM":5,"wideDeg":8,"easeM":46,"riseM":1.2},
   {"name":"The stone garden","fromM":10686,"toM":10722,"lat":35.020824,"lon":135.743073,"topM":6,"maxDeg":42,"backM":1,"wideDeg":8,"easeM":26,"riseM":1.4},
