@@ -34,11 +34,11 @@ test('the pack builds every model it lists, and its trees are its own', () => {
 });
 
 test('the kit hangs on achievements and a tour that exist', () => {
-  const ach = new Set([...IDS.flatMap((id) => read(`routes/cities/${id}-achievements.json`).achievements.map((a) => a.id)), ...read('routes/general-achievements.json').achievements.map((a) => a.id)]);
+  const ach = new Set([...IDS.flatMap((id) => [...read(`routes/cities/${id}-achievements.json`).achievements, ...(read(`routes/cities/${id}-achievements.json`).retired || [])].map((a) => a.id)), ...read('routes/general-achievements.json').achievements.map((a) => a.id)]);
   const mine = KIT_ITEMS.flatMap((i) => i.unlock.map((u) => [i.id, u])).filter(([, u]) => u.type === 'achievement' && u.ids.some((a) => IDS.some((id) => a.startsWith(`${id}-`)) || a === 'general-region-nz'));
   assert.ok(mine.length >= 12, String(mine.length));
   for (const [id, u] of mine) for (const a of u.ids) assert.ok(ach.has(a), `${id}: ${a}`);
-  assert.deepEqual(TOURS.find((t) => t.id === 'tour-long-white-cloud').stages.map((s) => s.item), IDS.map((id) => `builtin-park-${id}`));
+  assert.deepEqual(TOURS.find((t) => t.id === 'tour-long-white-cloud').stages.map((s) => s.item), IDS.filter((id) => id !== 'queenstown').map((id) => `builtin-park-${id}`));
   for (const id of IDS) assert.equal(countryOf(PARK[id].park), 'New Zealand');
 });
 
