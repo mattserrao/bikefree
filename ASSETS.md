@@ -9358,7 +9358,7 @@ Every field a route's scene may have (`js/world/toolbox/scene-schema.js` has the
 | `farCity` | box, cellM, clearM, file, cores, maxBlocks, tiers, lowBlocks, landmarks, floorM, storeys, keepOut, mansard, walls, dusk | a distant city below the climb: WorldCover blocks (tools/build_far_city.py) and its hills' landmarks | 8 |
 | `viewLanes` | fromM, toM, widthM, lat, lon | [japan] stretches (or a point: lat, lon) where the trees stand back widthM from the road, for a view down it | 88 |
 | `finishView` | clearM, coastM, lane, turnDeg, bearingDeg, side, swingS, liftM, summaryDelayS, viewDeg, clear, pushM, pitchDeg, holdS, brakeMps2, arcM, arcUpM, keep, wideDeg, home, lap | (lap: { … } what differs when laps end, which stop coastM past the lap line) ([big sur treatment] home: { … } what differs when a ride there and back ends where it began) a point-to-point finish: the roll-out eases to a lane and turns the bike toward the view… | 107 |
-| `roadStub` | lengthM, liftM, path, markings | the road drawn on past a one-way stage's end, its corridor cleared | 84 |
+| `roadStub` | lengthM, liftM, path, markings | the road drawn on past a one-way stage's end, its corridor cleared | 83 |
 | `coastRocks` |  | false: no shoreline rocks or sea stacks (an inland road) | 89 |
 | `seaStacks` | atM, offshoreM, widthM, heightM | coast: rocks offshore | 1 |
 | `poles` | side, spacingM, lateralM, fromM, toM, style, where, gaps | (gaps: [[fromM, toM]] none there) utility poles with wires, by houses and fields (where "all": all along); style: structures/utility-poles.js | 41 |

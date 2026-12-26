@@ -54,23 +54,23 @@
   "aoraki-11470.webp": {
    "park": "aoraki",
    "s": 11470,
-   "inputs": "d80791181e7c703f",
-   "sha": "40497a70881c74c85ad04b1966a791722855eea377f21a2ca38096ea3be3ff46",
-   "bytes": 19044
+   "inputs": "c7e79fca3fb1f52f",
+   "sha": "fa811925f700c677921c4137561574420e4c144f9ff3ee78b884356f751c249c",
+   "bytes": 18012
   },
   "aoraki-20.webp": {
    "park": "aoraki",
    "s": 20,
-   "inputs": "38eb856b13e245e7",
-   "sha": "4b0563de20daf9f251280be107ccdc8848cb1229680297a484bbafa9f217b4b6",
-   "bytes": 14890
+   "inputs": "e4aad05cf075aab1",
+   "sha": "7feb0062d157e83bbebfb2357cb832dc26b8fa13a23ff25d3d879d10da7a9990",
+   "bytes": 19636
   },
-  "aoraki-27970.webp": {
+  "aoraki-25870.webp": {
    "park": "aoraki",
-   "s": 27970,
-   "inputs": "3ed2e5b225c289a6",
-   "sha": "af16d791ed4571ec248bfd13d04575b321dcbbe143572ec67ac49b320b530156",
-   "bytes": 21468
+   "s": 25870,
+   "inputs": "29ec0d1bce269c91",
+   "sha": "3a325b52e0d6f2d9c424541c909d1c3f0b76bf7b21686fc50b02452f67eab5a9",
+   "bytes": 17902
   },
   "apostles-20.webp": {
    "park": "apostles",
@@ -128,28 +128,12 @@
    "sha": "cf5787074571d9534e0e6f8d8ff012fe68f13ee8a3203240e68125d4bce3ee73",
    "bytes": 15792
   },
-  "bigsur-15390-bixby-creek-bridge.webp": {
-   "park": "bigsur",
-   "s": 15390,
-   "subject": "Bixby Creek Bridge",
-   "frac": 0.24,
-   "inputs": "6a8080549796cbdb",
-   "sha": "377b3e8d99dadec8be6e6842f3e3bd2b9be0de4c0b0d4af9696266171a4b3123",
-   "bytes": 12558
-  },
   "bigsur-20.webp": {
    "park": "bigsur",
    "s": 20,
    "inputs": "c33d2f336f4e8b20",
    "sha": "39982008699fa0041fb3341899d191bd76753731732e9ec6c1df16c8a924fe90",
    "bytes": 20126
-  },
-  "bigsur-20850.webp": {
-   "park": "bigsur",
-   "s": 20850,
-   "inputs": "b9c11fccbff421c1",
-   "sha": "fba9e7946c5f653a30f209f0bda81d51ffb48a7402b0be5793c12f7474bb84d5",
-   "bytes": 16168
   },
   "capepoint-12650.webp": {
    "park": "capepoint",
@@ -389,15 +373,6 @@
    "sha": "e3b5870590be37a1dc253e4fe2f8e94f0e40e39c1be36e32d33cd8849cf48ed1",
    "bytes": 18750
   },
-  "deathroad-22700-puente-rio-carmen.webp": {
-   "park": "deathroad",
-   "s": 22700,
-   "subject": "Puente Río Carmen",
-   "frac": 0.365,
-   "inputs": "e237b7cf2606c9e0",
-   "sha": "2ea9a0826a3740a613b460ed1668d097142b53d9285380d9cacb50833bc9f96e",
-   "bytes": 15196
-  },
   "deathroad-27040.webp": {
    "park": "deathroad",
    "s": 27040,
@@ -523,13 +498,6 @@
    "inputs": "f8167a9c1783d009",
    "sha": "b74f22510361a52819c01ad64074881bc473531a903c06a853d98d54221abfa3",
    "bytes": 23904
-  },
-  "goingtothesun-20640.webp": {
-   "park": "goingtothesun",
-   "s": 20640,
-   "inputs": "4653fea82cd0568d",
-   "sha": "8fd5e6fb0c9818bc65586692d9bb273b3cf0bf8e935fb03d447d71a847b0adae",
-   "bytes": 17806
   },
   "haleakala-17030.webp": {
    "park": "haleakala",
@@ -719,13 +687,6 @@
    "inputs": "3ce81e9167e1d041",
    "sha": "3d1e7f8f83c4679103a6af0b0b8fac91b0ec9ad4813177c20fa0a4524073b812",
    "bytes": 15124
-  },
-  "marrakech-1680.webp": {
-   "park": "marrakech",
-   "s": 1680,
-   "inputs": "f7cfa8c79ff92de7",
-   "sha": "47ff51f50224074fea5ae48989d5632d2031899d52324a1a946c25b1688f4814",
-   "bytes": 18514
   },
   "marrakech-20.webp": {
    "park": "marrakech",
@@ -939,6 +900,27 @@
    "sha": "527b613bf3b9048bfa1feb9b411571ee409fca2001ca7c21ca98d494bda09901",
    "bytes": 18934
   },
+  "roubaix-20.webp": {
+   "park": "roubaix",
+   "s": 20,
+   "inputs": "5267b680029b3fc8",
+   "sha": "a04f8b16635cb4d6374e0bb31ca0a07a25557218d5daf099d61ecfa607ab7367",
+   "bytes": 17584
+  },
+  "roubaix-21640.webp": {
+   "park": "roubaix",
+   "s": 21640,
+   "inputs": "9cec276ff336aa3b",
+   "sha": "370ec8a00e88102f55dcb83a6c1f505b06d693bc04d2535bb17ce03217ee64d0",
+   "bytes": 18220
+  },
+  "roubaix-2420.webp": {
+   "park": "roubaix",
+   "s": 2420,
+   "inputs": "a83c9187b7670877",
+   "sha": "432ec9ca1a9009917e37e45f2cb5a9987ef55b6aa6be6ac57c278406c038df88",
+   "bytes": 11428
+  },
   "sacalobra-20.webp": {
    "park": "sacalobra",
    "s": 20,
@@ -973,13 +955,6 @@
    "inputs": "3844180afca6e457",
    "sha": "8660d8d7ede047d62d879e2117af8d9ec10b4fd9b1b00b28f35e12a9566f9b86",
    "bytes": 15664
-  },
-  "santorini-4190.webp": {
-   "park": "santorini",
-   "s": 4190,
-   "inputs": "a8984e5325701cc5",
-   "sha": "4e9207640a628af2f02a3d8e28dc0881c94d8d89a61c96c524d67b89f18555f6",
-   "bytes": 14720
   },
   "shimanami-20.webp": {
    "park": "shimanami",
@@ -1337,38 +1312,9 @@
    "inputs": "487c089dd3bd43a2",
    "sha": "88b17fffc177be402d93dc59a4ba42ac6de61c7901eca41fae9ace402603debc",
    "bytes": 18694
-  },
-  "roubaix-20.webp": {
-   "park": "roubaix",
-   "s": 20,
-   "inputs": "5267b680029b3fc8",
-   "sha": "a04f8b16635cb4d6374e0bb31ca0a07a25557218d5daf099d61ecfa607ab7367",
-   "bytes": 17584
-  },
-  "roubaix-21640.webp": {
-   "park": "roubaix",
-   "s": 21640,
-   "inputs": "9cec276ff336aa3b",
-   "sha": "370ec8a00e88102f55dcb83a6c1f505b06d693bc04d2535bb17ce03217ee64d0",
-   "bytes": 18220
-  },
-  "roubaix-2420.webp": {
-   "park": "roubaix",
-   "s": 2420,
-   "inputs": "a83c9187b7670877",
-   "sha": "432ec9ca1a9009917e37e45f2cb5a9987ef55b6aa6be6ac57c278406c038df88",
-   "bytes": 11428
   }
  },
  "checks": {
-  "goingtothesun-26150-baring-creek-bridge.webp": {
-   "park": "goingtothesun",
-   "world": "ed9a57aef67b3be5",
-   "ok": false,
-   "frac": 0.09,
-   "seen": "3/3",
-   "why": "too small (9 % of the frame)"
-  },
   "osnabrueck-2220-eversburg-landwehr-bank-and-ditch.webp": {
    "park": "osnabrueck",
    "world": "9bc3dc1a71baac02",
