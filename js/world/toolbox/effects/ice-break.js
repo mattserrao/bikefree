@@ -22,7 +22,7 @@ export function blockAt(t, h, out, up) {
 
 /** A tower of ice as it splits from a wall: columns side by side, each with its own flat faces and its own broken top, thinner upwards; W × H × D m, its foot at 0. aIce as materials/ice.js wants it */
 export function towerGeometry(seed, W, H, D, low = false) {
-  const R = randomSequence(seed * 911 + 5), pos = [], ice = [], n = low ? 5 : 7, put = (a, b, c, s) => { for (const p of [a, b, c]) { pos.push(...p); const y = p[1] / H; ice.push(Math.min(1, Math.max(0, .80 - .55 * ss(.80, 1.02, y) + s)), .06 + .14 * ss(.12, 0, y), .55 + .25 * y, 0); } };
+  const R = randomSequence(seed * 911 + 5), pos = [], ice = [], n = low ? 5 : 7, put = (a, b, c, s) => { for (const p of [a, b, c]) { pos.push(...p); const y = p[1] / H; ice.push(Math.min(1, Math.max(0, .46 - .40 * ss(.80, 1.02, y) + s)), .06 + .14 * ss(.12, 0, y), .55 + .25 * y, 0); } };
   for (let k = 0; k < n; k++) {
     const u = n > 1 ? k / (n - 1) - .5 : 0, mid = 1 - Math.abs(u) * 1.1, cx = u * W * .74, cz = (R() - .5) * D * .34, r = W * (.17 + .07 * R()) * (.8 + .4 * mid), top = H * (.56 + .44 * mid * (.8 + .2 * R())) , sides = 6, a0 = R() * 6, lean = [(R() - .5) * .9, (R() - .5) * .7], tone = (R() - .5) * .22, rows = low ? 4 : 7, ring = [];
     const cut = Array.from({ length: sides }, () => .82 + .32 * R()), broke = Array.from({ length: sides }, () => 1 - .15 * R());

@@ -42,7 +42,7 @@ def apply(S, api):
     for a, b, sd, l in ((800, 1000, 'right', 5.8), (1340, 1470, 'right', 5.8), (1840, 1990, 'right', 5.6), (3180, 3330, 'right', 5.8)): [it('sv_zaun', m + 2, sd, l, foot=False) for m in range(a, b - 3, 4)]
     # ---- the woods: one kind of tree at a time
     Z = S['vegetation']['zones']; Z['stands'] = [{'fromM': a, 'toM': b, 'reachM': 150, 'share': .92, 'mix': m} for a, b, m in ((480, 1560, {'ash': .55, 'fieldmaple': .45}), (1600, 2700, {'aspruce': .9, 'afir': .1}), (2760, 3560, {'fieldmaple': .6, 'ash': .4}), (3620, 4880, {'aspruce': .7, 'alarch': .3}), (4960, 6150, {'alarch': .85, 'arolle': .15}), (6760, 8300, {'alarch': .6, 'arolle': .4}), (8320, 11000, {'arolle': .7, 'alarch': .3}))]
-    S['treeRows'] = S.get('treeRows', []) + [{'fromM': a, 'toM': b, 'everyM': e, 'lateralM': l, 'sides': sd, 'species': sp, 'scale': 1.05, 'gap': .15} for a, b, e, l, sd, sp in ((480, 640, 11, 9, 'left', ['ash0', 'ash1']), (900, 1240, 12, 9, 'right', ['ash0', 'fieldmaple0']), (3020, 3170, 12, 9, 'left', ['fieldmaple0', 'fieldmaple1']), (5760, 5960, 13, 9.5, 'left', ['alarch0', 'alarch1']), (1640, 2260, 15, 9.5, 'right', ['aspruce0', 'aspruce1']), (2380, 2700, 14, 9.5, 'left', ['aspruce1', 'aspruce2']), (3620, 4200, 19, 10, 'left', ['aspruce0', 'alarch0']), (4340, 4860, 21, 10, 'left', ['alarch1', 'aspruce0']), (5290, 5580, 17, 10, 'left', ['alarch0', 'alarch1']), (6960, 7780, 31, 10.5, 'right', ['arolle0', 'alarch0']), (8330, 9560, 37, 11, 'right', ['arolle0', 'arolle1']), (9600, 10680, 48, 12, 'right', ['arolle1', 'arolle0']))]
+    S['treeRows'] = S.get('treeRows', []) + [{'fromM': a, 'toM': b, 'everyM': e, 'lateralM': l, 'sides': sd, 'species': sp, 'scale': 1.05, 'gap': .15} for a, b, e, l, sd, sp in ((480, 640, 11, 9, 'left', ['ash0', 'ash1']), (900, 1240, 12, 9, 'right', ['ash0', 'fieldmaple0']), (3020, 3170, 12, 9, 'left', ['fieldmaple0', 'fieldmaple1']), (5760, 5960, 13, 9.5, 'left', ['alarch0', 'alarch1']), (1640, 2260, 15, 9.5, 'right', ['aspruce0', 'aspruce1']), (2380, 2700, 14, 9.5, 'left', ['aspruce1', 'aspruce2']), (3880, 4200, 19, 10, 'left', ['aspruce0', 'alarch0']), (4340, 4860, 21, 10, 'left', ['alarch1', 'aspruce0']), (5290, 5580, 17, 10, 'left', ['alarch0', 'alarch1']), (6960, 7780, 31, 10.5, 'right', ['arolle0', 'alarch0']), (8330, 9560, 37, 11, 'right', ['arolle0', 'arolle1']), (9600, 10680, 48, 12, 'right', ['arolle1', 'arolle0']))]
     S['viewLanes'] = [{'fromM': 3560, 'toM': 4260, 'widthM': 34}, {'fromM': 4380, 'toM': 4980, 'widthM': 34}, {'fromM': 5640, 'toM': 6120, 'widthM': 40}, {'fromM': 6120, 'toM': way.END, 'widthM': 60}]; S['vegetation']['windows']['at'] = [2200, 3000, 4000, 4700, 5400, 6400, 7300, 8000]
     # ---- the herds: this valley's brown cattle, black-nosed sheep's cousins on the high pasture, ibex near the ice
     S['noHerds'] = True; S['life'].update(cows=[], moments=[], marmots=[]); H = []
@@ -59,6 +59,16 @@ def apply(S, api):
     q = (12172, 7.6); sd = 'left'
     if q: it('fu_kutsche', q[0], sd, round(q[1], 1), face='along'); S['herdSpots'].append({'atM': q[0] - 13, 'side': sd, 'lat': round(q[1] + 1.5, 1), 'kind': ['ponyBay', 'haflinger'], 'count': 4, 'spreadM': 4, 'walk': .1, 'scale': 1.25}); people(S, (q[0] + 7, sd, [6.4, 8], 6, 4, 'cheer', 'road'))
     for m in (10250, 11660, 15420): sd = way.uphill(m); [it(f'fu_murmel{k % 2}', m + d, sd, l, face='road' if k % 2 == 0 else 'along', rot=r, scale=1.7) for k, (d, l, r) in enumerate(((0, 6.8, 20), (1.6, 7.6, 60), (3.4, 6.9, -30), (5.2, 8.2, 150)))]
+    # what the gorge and the long pasture have to show between the great sights: a fountain, a hamlet of dark barns, goats; a hut with its people below the pass
+    it('fu_rost', 298.8, 'right', 0, face='along', y=round(way.h(298.8) + .075, 3), foot=False)
+    sd = way.uphill(2500); it('sv_brunnen', 2500, sd, 7.4); people(S, (2505, sd, [6.4, 7.6], 5, 3, 'talk', 'around'))
+    for a, m, sd, l in (('al_stadel', 3650, 'left', 14), ('al_chaletb', 3722, 'left', 17), ('al_stadel', 3770, 'left', 14), ('al_stadel', 3812, 'left', 15), ('al_chalet', 3836, 'right', 22), ('al_stadel', 4038, 'left', 14)): q = way.level(m, sd, l, 5, 50, 4.2, 12, wide=5); q and P.append(put(a, q[0], sd, round(q[1], 1), clearM=8, unlessBuilt=0))
+    people(S, (3742, 'left', [6.6, 8.6], 8, 4, 'cheer', 'road'), (15020, 'right', [6, 7.4], 7, 3, 'cheer', 'road'), (15585, 'left', [8, 12], 20, 9, 'talk', 'around'), (15600, 'left', [5.6, 6.6], 7, 4, 'cheer', 'road'), (15960, 'right', [5.8, 7], 6, 3, 'cheer', 'road'), (11880, 'left', [6.2, 7.4], 6, 3, 'cheer', 'road'))
+    S['herdSpots'] += [{'atM': 4102, 'side': 'left', 'lat': 19, 'kind': ['goatBrown', 'goatWhite'], 'count': 7, 'spreadM': 7, 'walk': .25, 'scale': 1.2}]
+    x, y = way.xy(15588, -18); stand(S, 'al_chaletb', x, y, way.head(15588) + 90, way.h(15588) - .2, clearM=10); [it('fu_schirm', 15572 + 7 * k, 'left', 9.5 + k % 2, y=round(way.h(15572 + 7 * k) - .1, 2), foot=False) for k in (0, 1, 4)]; it('fu_wegweiser', 15560, 'left', 6.4); S['snowPatches'] = []
+    for m, top, foot, w in water.FALLS:      # broken rock at both sides of the brooks that leap down to the road
+        for k in range(9):
+            lat = foot + 2 + (top - foot) * k / 9; al = (w + 2.2 + 1.6 * R.random()) * (-1 if k % 2 else 1); x, y = way.xy(m + al, -lat); n, r = HEWN[k % 3]; stand(S, n, x, y, R.randrange(360), way.ground(*way.ll(x, y)) - .35, scale=round(R.uniform(.45, .8), 2), clearM=1)
     # old snow in the hollows, more of it the higher the road
     S['snowPatches'] = []
     for k, m in enumerate((11300, 11640, 12100, 12380, 12860, 13330, 13620, 14210, 14480, 14700, 14790, 14960, 15060, 15140, 15330, 15430, 15560, 15660, 15780, 15860, 16080, 16160, 16240)):
@@ -92,7 +102,7 @@ def seat(S):
     """the last word on the great rocks: each clear of every leg of the road, none swallowed by the slope, none on top of another"""
     keep = []; done = []
     for q in S['place']:
-        if q['asset'] in TRUE:
+        if q['asset'] in TRUE and 'yAbs' not in q:
             r, high = TRUE[q['asset']]; m, near = way.metre(q['lat'], q['lon'])[:2]; z = min(q['scale'], round((near - 5.9) / r, 2)); x, y = (q['lon'] - way.LO0) * way.KX, (q['lat'] - way.LA0) * way.K
             if z < .2 or any(abs(m - b) < 12 for b in (4420, 4812, 5221)) or any(math.hypot(x - a, y - b) < .55 * (r * z + c) for a, b, c in done): continue
             g = way.ground(q['lat'], q['lon']); rim = [way.ground(*way.ll(x + r * z * .85 * math.cos(a), y + r * z * .85 * math.sin(a))) - g for a in np.arange(0, 6.2, .7)]

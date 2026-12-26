@@ -10,7 +10,7 @@ def apply(S, api):
     gone = ('al_grandhotel', 'al_belvedere', 'al_eistor', 'al_dampfbahn', 'al_bus', 'al_bil', 'al_stand', 'al_kapelle', 'al_brunnen', 'al_flaggch', 'al_benk', 'al_alphorn', 'al_motorrad', 'al_steinmann', 'al_marmot', 'al_holz', 'al_chalet', 'al_stadel'); P[:] = [p for p in P if not p['asset'].startswith(gone)]
     S['kits'] = [k for k in S['kits'] if k != 'models/alpen/furka.json']
     # the map's own houses: none in Gletsch, on the ice, or by the Belvédère
-    c = lambda x, y, r: [*[round(v, 6) for v in way.ll(x, y)], r]; S['places']['none'] = [c(-280, 172, 15), c(*way.xy(3385, 26), 34), c(740, 3230, 330), c(1000, 3500, 300), c(2790, 4850, 120), c(way.xy(way.END)[0], way.xy(way.END)[1], 260)] + [c(x, y, h + 90) for x, y, h, _ in plan.ICE['Rhonegletscher'][3:]]; S['places']['lanes'] = False
+    c = lambda x, y, r: [*[round(v, 6) for v in way.ll(x, y)], r]; S['places']['none'] = [c(2690, 4958, 24), c(-280, 172, 15), c(*way.xy(3385, 26), 34), c(740, 3230, 330), c(1000, 3500, 300), c(2790, 4850, 120), c(way.xy(way.END)[0], way.xy(way.END)[1], 260)] + [c(x, y, h + 90) for x, y, h, _ in plan.ICE['Rhonegletscher'][3:]]; S['places']['lanes'] = False
     S['andenes']['zones'] = []; S['paving'] = [{'fromM': 0, 'toM': 300, 'reachM': 6.6, 'color': '#a09584', 'pattern': 'slab', 'mesh': False}]
     # ---- Oberwald
     for k, m in enumerate(range(34, 300, 24)): it(('sv_trog', 'sv_kuebel')[k % 2], m, ('left', 'right')[k // 2 % 2], 5.7)

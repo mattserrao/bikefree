@@ -22,12 +22,13 @@ def legs(a, b):      # between the bends' tips
 
 def tips(side, a, b):      # round the inside of a bend the wall would fold up on itself: it ends a little before
     turn = lambda m: (way.head(m + 14) - way.head(m - 14) + 540) % 360 - 180
-    return [[m - 8, m + 8] for m in way.BENDS if a < m < b and ('right' if turn(m) > 0 else 'left') == side]
+    return [[m - 12, m + 12] for m in way.BENDS if a < m < b and ('right' if turn(m) > 0 else 'left') == side]
 
 
 def apply(S, api):
-    grey = {'color': '#8a867d', 'cope': '#b5b0a5', 'offM': 4.72, 'parapetM': .74, 'leanM': .5, 'verge': '#77715f', 'maxM': 15, 'pierM': 0, 'minDropM': 1.1}
+    grey = {'color': '#8a867d', 'cope': '#b5b0a5', 'offM': 4.4, 'parapetM': .74, 'leanM': .5, 'verge': '#77715f', 'maxM': 15, 'pierM': 0, 'minDropM': 1.1}
     S['terraceWalls'] = [{'fromM': a, 'toM': b, **grey, 'side': sd, 'gaps': sorted(hill(sd, a, b) + tips(sd, a, b)), 'bays': [q for q in BAYS if q[1] == sd]} for a, b in (LOWER, UPPER) for sd in ('left', 'right')]
+    [q.pop('openAtBuildingsM', None) for q in S['mountainRoad']['guardwalls']]
     span = lambda q: [{**q, 'fromM': a, 'toM': b} for a, b in ((q['fromM'], min(q['toM'], LOWER[0])), (max(q['fromM'], LOWER[1]), min(q['toM'], UPPER[0])), (max(q['fromM'], UPPER[1]), q['toM'])) if b - a > 25]
     S['mountainRoad']['guardwalls'] = [p for q in S['mountainRoad']['guardwalls'] for p in span(q)]
     S['hairpinWalls']['skip'] = S['hairpinWalls'].get('skip', []) + [list(LOWER), list(UPPER)]

@@ -16,18 +16,18 @@ def rim(x, y, look, gap):      # from a place in the ice outward along its look 
 def apply(S, api):
     it = lambda *a, **o: item(S, *a, **o); foot = plan.FOOT['Lappen'] + .55
     # ---- the grotto and the fallen ice
-    gx, gy = rim(*plan.GROTTO['at'], plan.GROTTO['look'], 7.2); a = math.radians(plan.GROTTO['look']); spot(S, 'fu_grotte', gx, gy, plan.GROTTO['look'], y=round(foot, 2), foot=False)
-    for d, s, f in ((4, .6, 330), (9, -.6, 150), (15, .5, 330)): folk(S, gx + math.sin(a) * d + math.cos(a) * s, gy + math.cos(a) * d - math.sin(a) * s, foot + .22, f, 1, 'talk', .3)
-    bx, by = rim(*plan.BREAK['at'], 160, 8.5); S['iceBreaks'] = [{'at': [*way.ll(bx, by)], 'footM': round(foot, 2), 'highM': 27, 'wideM': 11, 'headDeg': plan.BREAK['head'], 'fromM': plan.BREAK['fromM'], 'toM': plan.BREAK['toM'], 'blocks': 30, 'spreadM': 16, 'seed': 3}]
+    gx, gy = rim(*plan.GROTTO['at'], plan.GROTTO['look'], 9.5); a = math.radians(plan.GROTTO['look']); spot(S, 'fu_grotte', gx, gy, plan.GROTTO['look'], y=round(foot + 2.7, 2), foot=False, scale=1.75)
+    for d, s, f in ((7, .9, 330), (16, -.9, 150), (26, .8, 330)): folk(S, gx + math.sin(a) * d + math.cos(a) * s, gy + math.cos(a) * d - math.sin(a) * s, foot + 3.05, f, 1, 'talk', .3)
+    bx, by = rim(*plan.BREAK['at'], 160, 8.5); S['iceBreaks'] = [{'at': [*way.ll(bx, by)], 'footM': round(foot, 2), 'highM': 32, 'wideM': 15, 'headDeg': plan.BREAK['head'], 'fromM': plan.BREAK['fromM'], 'toM': plan.BREAK['toM'], 'blocks': 30, 'spreadM': 16, 'seed': 3}]
     R = api.random.Random(1856); L = []
     for k in range(120):      # blocks that fell earlier, along the wall's foot
         look = R.uniform(60, 260); q = rim(2560 + R.uniform(-20, 50), 4900 + R.uniform(-30, 25), look, R.uniform(1.5, 13) ** 1.0); x, y = q
-        if way.metre(*way.ll(x, y))[1] < 17 or math.hypot(x - gx - math.sin(a) * 9, y - gy - math.cos(a) * 9) < 11 or len(L) > 54: continue
+        if way.metre(*way.ll(x, y))[1] < 17 or math.hypot(x - gx - math.sin(a) * 9, y - gy - math.cos(a) * 12) < 17 or len(L) > 54: continue
         L.append([round(x, 1), round(y, 1), round(.7 + 3.2 * R.random() ** 2.6, 1), R.choice((6, 6, 0, 3)), R.randrange(360), round(R.uniform(.3, 1), 2), 0, None])
     S['icebergs'] = {'origin': [way.LA0, way.LO0], 'list': L}
     side = 'left'; people(S, (13112, side, [6.4, 8.2], 12, 6, 'cheer', 'road'), (13134, side, [6.6, 8.6], 10, 5, 'talk', 'away')); it('sv_fernrohr', 13126, side, 8.4, rot=180)
     # ---- the hotel: its long front over the valley and the ice, its end to whoever comes up
-    x, y = BASE[0] + AT[0], BASE[1] + AT[1]; stand(S, 'fu_belvedere', x, y, 228, 2260.2, clearM=14); stand(S, 'fu_belvedere', x, y, 228, 2256, clearM=14, scale=3.5, rideM=[5500, 8236]); stand(S, 'fu_belvedere', x, y, 228, 2256, clearM=14, scale=2.7, rideM=[8236, 10720])      # (from the valley, one to three kilometres off, it stands larger than it is: the goal above the ice)
+    x, y = BASE[0] + AT[0], BASE[1] + AT[1]; stand(S, 'fu_belvedere', x, y, 228, 2253.2, clearM=14); stand(S, 'fu_belvedere', x, y, 228, 2231.5, clearM=14, scale=3.5, rideM=[5500, 8236]); stand(S, 'fu_belvedere', x, y, 228, 2237.1, clearM=14, scale=2.7, rideM=[8236, 10720])      # (from the valley, one to three kilometres off, it stands larger than it is: the goal above the ice)
     [it('sv_trog', m, 'right', 5.6) for m in (13806, 13816, 13856, 13864)]; [it('sv_laterne', m, 'left', 5.4) for m in (13900, 13924, 13948)]
     # across the road above it: the terrace with its tables, the yellow bus of the post, the stall
     up = 'left'; [it('fu_schirm', 13908 + 6 * k, up, l) for k, l in enumerate((11, 14, 11.5, 14.5, 11, 14, 11.6))]; people(S, (13926, up, [9.5, 15], 26, 14, 'talk', 'around'), (13896, up, [7.5, 9.5], 6, 4, 'cheer', 'road'))

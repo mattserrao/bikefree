@@ -65,7 +65,7 @@ def terraces(h, x, y, r, m, road):
 
 
 # level ground: from, to, metres right of the road from, to, over the road, how wide its slope
-PADS = [(13896, 13992, -26, -3, -.1, 10), (8622, 10900, -30, -14, -2.9, 20), (8596, 8614, -30, -13, 2.3, 12), (10800, 10920, -34, -4, -.5, 14), (6350, 6428, 12, 52, -.75, 22), (6500, 6560, -40, -12, -.3, 18), (6636, 6700, 14, 44, -3.2, 14), (16452, 16580, -24, 22, -.12, 20)]      # the railway's shelf, its halt; the hotel at Gletsch, the chapel, the station
+PADS = [(13896, 13992, -26, -3, -.1, 10), (8622, 10900, -30, -14, -2.9, 20), (8596, 8614, -30, -13, 2.3, 12), (10800, 10920, -34, -4, -.5, 14), (6350, 6428, 12, 52, -.75, 22), (6500, 6560, -40, -12, -.3, 18), (6636, 6700, 14, 44, -3.2, 14), (16452, 16580, -24, 22, -.12, 20), (15566, 15604, -24, -5, -.1, 12)]      # the railway's shelf, its halt; the hotel at Gletsch, the chapel, the station
 def brooks(h, x, y):
     for m, top, foot, w in water.FALLS:
         L = np.array(water.leaps(m, top, foot))[::-1]; cx, cy = way.xy(m); r = way.row(m); u, v = x - cx, y - cy; lat = -(u * r[3] - v * r[4]); along = np.abs(u * r[4] + v * r[3]); n = (lat > foot - 4) & (lat < top + 14) & (along < 26)

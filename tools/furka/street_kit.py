@@ -41,13 +41,14 @@ for y in (1600, 1856): thing(f'fu_eis{y}', 520)(eisstand(y))
 def grotto(far):      # the mouth of the ice grotto: a rough arch cut in blue ice, light deep inside, a plank walk with rails, white cloths laid over the ice above it
     m = M(31); n = 13 if not far else 7; R = m.R; ang = [math.pi * k / (n - 1) for k in range(n)]; ring = lambda r, h, z, j=0.: [(math.cos(a) * (r + R.uniform(-j, j)), max(0, math.sin(a)) * (h + R.uniform(-j, j)), z) for a in ang]
     A, B, C, D = ring(5.2, 6.6, -1.4, .35), ring(2.6, 3.9, -1.9, .12), ring(2.2, 3.4, 3.2, .1), ring(1.7, 2.9, 9.)
-    for i in range(n - 1): m.quad(A[i], A[i + 1], B[i + 1], B[i], hue(ICE, ICEL, R.uniform(.1, .7)), both=True); m.quad(B[i], B[i + 1], C[i + 1], C[i], hue(ICED, ICE, R.uniform(.2, .8)), .32, both=True); m.quad(C[i], C[i + 1], D[i + 1], D[i], hue('#1f8fc4', ICE, R.uniform(0, .5)), .62, both=True)
+    for i in range(n - 1): m.quad(A[i], A[i + 1], B[i + 1], B[i], hue(ICE, ICEL, R.uniform(.1, .7)), both=True); m.quad(B[i], B[i + 1], C[i + 1], C[i], hue('#0f4f78', ICED, R.uniform(.1, .7)), .10, both=True); m.quad(C[i], C[i + 1], D[i + 1], D[i], hue('#0a3d63', '#14608f', R.uniform(0, 1)), .22, both=True)
     back = ring(6.6, 8.2, 9.5, .3)
     for i in range(n - 1): m.quad(A[i + 1], A[i], back[i], back[i + 1], ICEL, both=True)
-    m.quad((1.8, .02, 9), (-1.8, .02, 9), (-1.8, 3.0, 9), (1.8, 3.0, 9), '#58c4ec', .8, both=True)
+    m.quad((1.8, .02, 9), (-1.8, .02, 9), (-1.8, 3.0, 9), (1.8, 3.0, 9), '#0b2f4c', .1, both=True); [m.ball(s * 1.7, 2.5 - .12 * k, 1.2 + 2.3 * k, .17, '#ffd68a', 6, glow=1.) for s in (-1, 1) for k in range(3)]
     for s in (-1, 1):      # the cloths that keep it through the summer
         for k in range(4): x0, x1 = s * (2.2 + 1.5 * k), s * (3.7 + 1.5 * k); m.quad((x0, 7.0 - .55 * k, -1.2), (x1, 6.3 - .55 * k, -1.2), (x1, 7.1 - .5 * k, 3.5), (x0, 7.8 - .5 * k, 3.5), '#eef0ee' if k % 2 else '#dfe3e2', both=True)
-    m.box(0, -.35, -10.6, 2.3, .5, 19.4, WOODL)
+    for i in range(n - 1): m.quad(A[i], A[i + 1], (A[i + 1][0] * 1.16, A[i + 1][1] * 1.16, -1.75), (A[i][0] * 1.16, A[i][1] * 1.16, -1.75), '#f4f8fa', both=True)      # a white rim, the old snow round the mouth
+    m.box(0, -.35, -10.6, 2.3, .5, 19.4, WOODL); [m.box(x, -3.2, z, .22, 3.0, .22, WOOD) for x in (-.95, .95) for z in (-19.6, -14.2, -8.8, -3.4)]
     if not far:
         for k in range(19): m.box(0, .15, -19.8 + k, 2.4, .05, .82, hue(WOODL, WOOD, R.random() * .7))
         for s in (-1, 1): [m.box(s * 1.15, .1, -20.1 + 2.7 * k, .1, 1.1, .1, WOOD) for k in range(8)]; m.box(s * 1.15, 1.16, -10.6, .1, .08, 19.2, WOOD); m.box(s * 1.15, .66, -10.6, .06, .06, 19.2, WOOD)
@@ -151,6 +152,14 @@ def fels(seed, reach, high):      # a granite block with broken faces: planes cu
         return m
     return f
 for n_, s_, r_, h_ in (('sv_fels0', 81, 1.16, 1.0), ('sv_fels1', 82, 1.72, 1.55), ('sv_fels2', 83, 2.5, 2.35), ('sv_bachfels0', 84, 1.2, 1.1), ('sv_bachfels1', 85, 1.95, 1.7), ('sv_bachfels2', 86, 2.7, 2.35)): KIT[n_] = fels(s_, r_, h_)
+
+
+@thing('fu_rost', 200, 0)
+def rost(far):      # a cattle grid across the road where the village ends: steel bars over a pit, a white post and a gate at each side
+    m = M(101); m.box(0, 0, 0, 7.6, .012, 2.5, '#17181a')
+    for k in range(9 if not far else 5): z = -1.1 + 2.2 * k / (8 if not far else 4); m.box(0, .012, z, 7.6, .022, .13, '#8b8e90')
+    for s in (-1, 1): m.box(s * 3.86, 0, 0, .16, .05, 2.6, '#b7b2a6'); [m.rod((s * 4.25, 0, z), (s * 4.25, 1.25, z), .09, .08, 7, '#f1efe8') for z in (-1.2, 1.2)]; [m.rod((s * 4.25, h, -1.2), (s * 4.25, h, 1.2), .03, .03, 5, '#9a8f80') for h in (.5, .95)]; [m.box(s * (4.3 + .55 * i + .3), h, 1.2, .62, .10, .05, '#8d8477') for i in range(5) for h in (.35, .7, 1.05)]; [m.box(s * (4.3 + 1.4 * i), 0, 1.2, .12, 1.3, .12, '#7a7164') for i in range(1, 3)]
+    return m
 
 
 def worn(seed, a, b, c):

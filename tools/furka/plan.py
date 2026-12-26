@@ -6,5 +6,5 @@ FOOT = {'Rhonegletscher': 1772., 'Lappen': 2192.}
 RAG = {'Rhonegletscher': 26., 'Lappen': 7.}
 EDGE = {'Rhonegletscher': .07, 'Lappen': .22}      # how much lower the ice lies at its margin (part of its height over FOOT)
 
-BREAK = dict(at=(2604., 4866.), head=226., fromM=13006, toM=13140)      # the tower that goes over: its foot, which way it falls, when
+BREAK = dict(at=(2604., 4866.), head=226., fromM=13042, toM=13150)      # the tower that goes over: its foot, which way it falls, when
 GROTTO = dict(at=(2623., 4849.), look=138.)      # the cave the hotel has cut every spring: its mouth, which way it looks

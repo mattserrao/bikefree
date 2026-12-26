@@ -55,9 +55,10 @@ def belvedere(far):
     m.box(0, top - 1.62, -D / 2 - .10, 13.4, 1.28, .16, '#a8231d'); letters(m, 'HÔTEL BELVÉDÈRE', 0, top - 1.40, -D / 2 - .20, .86, '#fbf6e6', 12.4)
     m.box(-W / 2 - .10, top - 1.62, 0, .16, 1.28, 8.0, '#a8231d'); letters(m, 'BELVÉDÈRE', 0, top - 1.40, -W / 2 - .20, .86, '#fbf6e6', 7.3, 1)
     for j in range(9):      # its foot against the slope: courses of grey granite, cellar arches
-        m.box(0, -.15 - .72 * (j + 1), 0, W + .5 + .03 * j, .70, D + .5 + .03 * j, hue('#85827a', '#a29e94', (j * .37) % 1))
-    for x in (-8.2, -4.1, 0, 4.1, 8.2): m.box(x, -3.4, -D / 2 - .30, 1.9, 2.3, .12, '#2b2723'); m.lathe(x, -1.1, -D / 2 - .30, [(.01, 0), (.95, 0), (.95, .06)], 14 if far == 0 else 8, '#2b2723', axis=(0, 0, -1)); m.box(x, -3.4, -D / 2 - .37, .1, 3.0, .06, '#5b2a1c')
-    for z in (-2.6, 2.6): m.box(-W / 2 - .30, -3.4, z, .12, 2.6, 1.8, '#2b2723'); m.box(-W / 2 - .37, -3.4, z, .06, 2.6, .1, '#5b2a1c')
+        m.box(0, -.15 - .72 * (j + 1), 0, W + .5 + .03 * j, .70, D + .5 + .03 * j, hue('#f1e7d2', STONE, .45))
+    for x in (-8.2, -4.1, 0, 4.1, 8.2): m.box(x, -2.6, -D / 2 - .30, 2.3, 1.75, .10, '#e6dfcf'); m.box(x, -2.45, -D / 2 - .37, 1.9, 1.45, .06, '#ffcf86', glow=.55); [m.box(x + u, -2.45, -D / 2 - .42, .07, 1.45, .05, '#4a2a1c') for u in (-.93, -.32, .32, .93)]; m.box(x, -1.75, -D / 2 - .42, 1.9, .07, .05, '#4a2a1c')
+    for z in (-2.6, 2.6):
+        m.box(-W / 2 - .30, -3.4, z, .10, 2.85, 2.2, '#e6dfcf'); m.box(-W / 2 - .37, -3.4, z, .06, 2.6, 1.8, '#7a4a2e'); [m.box(-W / 2 - .42, -3.4, z + u, .05, 2.6, .05, '#4a2a1c') for u in (-.88, -.44, 0, .44, .88)]; [m.box(-W / 2 - .43, h, z + u, .05, .55, .5, '#ffcf86', glow=.55) for u in (-.45, .45) for h in (-1.6,)]
     for k in range(3):      # balconies on the end wall and in the middle of the front
         y = 3.7 + 3.05 * k; m.box(-W / 2 - .62, y - .02, 0, 1.2, .16, 3.4, STONE); m.box(0, y - .02, -D / 2 - .62, 5.0, .16, 1.2, STONE)
         if far < 2: m.box(-W / 2 - 1.18, y + .95, 0, .07, .07, 3.4, '#22262a'); m.box(0, y + .95, -D / 2 - 1.18, 5.0, .07, .07, '#22262a'); [m.box(-W / 2 - 1.18, y + .1, z, .05, .9, .05, '#22262a') for z in np.linspace(-1.65, 1.65, 9 if far == 0 else 4)]; [m.box(x, y + .1, -D / 2 - 1.18, .05, .9, .05, '#22262a') for x in np.linspace(-2.45, 2.45, 12 if far == 0 else 5)]
@@ -66,6 +67,7 @@ def belvedere(far):
         for x in (-8.1, -5.4, 5.4, 8.1): a = [(x - 1.1, 3.2, -D / 2 - .06), (x + 1.1, 3.2, -D / 2 - .06), (x + 1.1, 2.62, -D / 2 - 1.35), (x - 1.1, 2.62, -D / 2 - 1.35)]; m.quad(*a, '#b8261f', both=True)
     m.rod((W / 2 - 2.2, top + 4.6, 0), (W / 2 - 2.2, top + 9.2, 0), .07, .04, 5, '#d8d4c8'); m.quad((W / 2 - 2.2, top + 8.9, 0), (W / 2 - 4.6, top + 8.8, .1), (W / 2 - 4.6, top + 6.9, .1), (W / 2 - 2.2, top + 7.0, 0), '#d2222a', both=True)
     for w, h in ((1.35, .42), (.42, 1.35)): m.box(W / 2 - 3.4, top + 7.93 - h / 2, .06, w, h, .16, '#f8f6f0')
+    m.V = [np.array((v[0], v[1] + 7., v[2])) for v in m.V]      # (its foot at 0: what lies under a model's own zero the game stains with damp)
     return m
 
 

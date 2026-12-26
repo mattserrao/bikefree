@@ -2,7 +2,7 @@
 //
 //   scene "iceTongues": { "origin": [lat, lon], "list": [{ "name", "path": [[x, y, half width, height of the ice's middle], …] metres east and north of the origin, from high in the valley down to the snout, "footM": the height its margins run down to,
 //     "raggedM": how far its edge wanders, 60, "edge": how much lower it is at its margin, 0–1, .55, "reachM": how much of it is drawn, up from the snout, 2200 (above that the land itself lies as high and is painted white), "cellM": its finest cells, 7,
-//     "seracM": how high its broken blocks stand near the snout, 5, "brokenM": [60, 420] metres up from the snout, all broken there and none above (an ice fall: far more), "crackK": how thick with blue cracks it is there, .75 [furka treatment], "ash": [[across −1…1, how wide 0–1, how dark 0–1], …] dark bands along the flow, "dirt": ash on the whole of it, .08, "wallM": how far up from the snout its margin is a broken wall, 700 (0: none), "pillarM": how coarse that wall is, 1, "openM": [from, to] metres of the road it leaves free (landscape/ice-cave.js stands there) }] }
+//     "seracM": how high its broken blocks stand near the snout, 5, "brokenM": [60, 420] metres up from the snout, all broken there and none above (an ice fall: far more), "crackK": how thick with blue cracks it is there, .75 [furka treatment], "bandK": on the first of the list, how dark the level bands in its broken wall, 1 [furka treatment], "ash": [[across −1…1, how wide 0–1, how dark 0–1], …] dark bands along the flow, "dirt": ash on the whole of it, .08, "wallM": how far up from the snout its margin is a broken wall, 700 (0: none), "pillarM": how coarse that wall is, 1, "openM": [from, to] metres of the road it leaves free (landscape/ice-cave.js stands there) }] }
 //   const T = new IceTongues(parent, spec, { toLocal, heightAt, roadNear: (x, z, r) => { d, s } or null, uTime, low, engine })      T.tick(dt, camera) · T.dispose()
 // The land under it is to lie some 5 m below its surface (iceAt() is the same sum as in tools/jokulsarlon/land.py: keep the two alike). One draw a tongue.
 import * as THREE from '../../../../vendor/three.js';
@@ -30,7 +30,7 @@ export function iceAt(q, p, x, y, v, past) {
 
 export class IceTongues {
   constructor(parent, spec, { toLocal, heightAt, roadNear = () => null, uTime, low = false, engine = true }) {
-    this.group = new THREE.Group(); this.group.name = 'Ice tongues'; parent.add(this.group); this.mat = iceMaterial({ kind: 'tongue', gain: engine ? 1 : 1.25, glow: glowFor(engine), uTime }); this.wall = iceMaterial({ kind: 'berg', gain: engine ? .62 : 1.05, glow: glowFor(engine) * 1.15, uTime });
+    this.group = new THREE.Group(); this.group.name = 'Ice tongues'; parent.add(this.group); this.mat = iceMaterial({ kind: 'tongue', bands: spec.list[0]?.bandK ?? 1, gain: engine ? 1 : 1.25, glow: glowFor(engine), uTime }); this.wall = iceMaterial({ kind: 'berg', bands: spec.list[0]?.bandK ?? 1, gain: engine ? .62 : 1.05, glow: glowFor(engine) * 1.15, uTime });
     const [la, lo] = spec.origin, o = toLocal(la, lo), e = toLocal(la, lo + .01), n = toLocal(la + .01, lo), ky = 6378137 * Math.PI / 180, kx = ky * Math.cos(la * Math.PI / 180), ex = (e.x - o.x) / (.01 * kx), nz = (n.z - o.z) / (.01 * ky); this.place = (x, y) => [o.x + x * ex, o.z + y * nz];
     for (const q of spec.list) this._tongue(q, roadNear, heightAt, low);
   }

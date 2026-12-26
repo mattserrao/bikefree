@@ -27,3 +27,4 @@ def apply(S, api):
     look = {'Rhonegletscher': dict(reachM=3400, cellM=8, seracM=13, brokenM=[60, 980], crackK=.42, dirt=.05, ash=[[-.93, .10, .7], [.94, .09, .7], [-.28, .035, .45]], wallM=420, pillarM=1.5, seeM=9000), 'Lappen': dict(reachM=420, cellM=5, seracM=4, dirt=.04, ash=[[-.9, .12, .5], [.9, .12, .5]], wallM=230, pillarM=1.35, seeM=3500)}
     S['iceTongues'] = {'origin': [way.LA0, way.LO0], 'list': [{'name': n, 'path': [list(p) for p in P], 'footM': plan.FOOT[n], 'raggedM': plan.RAG[n], 'edge': plan.EDGE[n], **look[n]} for n, P in plan.ICE.items()]}
     S['glaciers'] = [g for g in S['glaciers'] if 'firn' in g['name']]
+    S['iceTongues']['list'][0]['bandK'] = .22      # (thin veils of ash, not stripes)
