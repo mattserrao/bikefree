@@ -1,0 +1,95 @@
+// A road through a lava tube: ribbed rock in rust, ochre and black with the ledges old lava left along its walls, cracks that still glow, a gutter of moving lava, hidden warm lamps, and a cavern whose still lake mirrors the roof so well that it looks like an abyss. [timanfaya treatment, 25 Dec 2026]
+//
+//   scene "lavaTube": { "fromM", "toM": its mouths, "halfM": half its width, 7, "highM": 7.4, "seed", "lake": { "fromM", "toM", "side": "left", "wideM": how far the cavern reaches to that side, 34, "highM": 17, "level": height of the water, "shoreM": where the water begins, 8 },
+//     "gutters": [{ "fromM", "toM", "side", "lat": 5.9, "halfM": .8 }] moving lava along the wall's foot, "lampM": metres between two lamps, 34, "glow": [[from, to, 0–1], …] where the cracks glow, "hillM": thickness of the hill's rock over it, drawn by itself }
+//   const T = new LavaTube(parent, cfg, { frameAt, heightAt, uTime, low, engine })      T.tick(dt, camera) · T.dispose()
+// The land is cut open beforehand along the tube (example: tools/timanfaya/land.py); the rock over it, the ragged arches at its mouths and everything inside are drawn here. It lights itself; two lamps walk with the rider for the road and the riders. The mirror is the tube drawn once more, only while its lake is near.
+import * as THREE from '../../../../vendor/three.js';
+import { HASH_GLSL } from '../materials/glsl-noise.js';
+import { MirrorView } from '../core/mirror-view.js';
+import { LavaRiver, LAVA_GLSL } from '../effects/lava-river.js';
+import { metreNoise as N } from './ice-tongues.js';
+
+const ss = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); }, NL = 14;
+/** The tube's section at metre s: [half width right, half width left, height]        pure */
+export function tubeAt(s, c) {
+  const half = c.halfM ?? 7, high = c.highM ?? 7.4, seed = c.seed ?? 1, w = 1 + .10 * N(s, 0, 37, seed + 1) + .06 * N(s, 0, 13, seed + 2), t = 1 + .14 * N(s, 0, 29, seed + 3), L = c.lake, k = L ? ss(L.fromM - 34, L.fromM + 12, s) * ss(L.toM + 34, L.toM - 12, s) : 0, far = half * w + ((L?.wideM ?? 34) * (1 + .12 * N(s, 0, 26, seed + 4)) - half * w) * k, near = half * w * (1 + .25 * k), up = high * t + ((L?.highM ?? 17) * (1 + .10 * N(s, 0, 21, seed + 5)) - high * t) * k;
+  return L?.side === 'right' ? [far, near, up] : [near, far, up];
+}
+/** a point of its wall: t from 0 (right foot) over the crown to 1 (left foot) → [metres right, metres up]        pure */
+export function wallAt(t, [R, L, H]) { const a = Math.PI * t, c = Math.cos(a), s = Math.sin(a), k = Math.abs(c) ** .80; return [c > 0 ? R * k : -L * k, H * s ** .74]; }
+
+const VERT = `#include <common>\n#include <logdepthbuf_pars_vertex>\nattribute vec4 aR; varying vec4 vR; varying vec3 vW, vN; void main(){ vR = aR; vec4 w = modelMatrix * vec4(position, 1.); vW = w.xyz; vN = normalize(mat3(modelMatrix) * normal); vec4 mvPosition = viewMatrix * w; gl_Position = projectionMatrix * mvPosition;\n#include <logdepthbuf_vertex>\n}`;
+// aR: metres along, metres round the wall, metres up, how much its cracks glow
+const FRAG = /* glsl */`#include <common>
+#include <logdepthbuf_pars_fragment>
+uniform float uTime, uGain; uniform vec4 uL[${NL}]; uniform vec3 uLc[${NL}]; uniform vec2 uMouth; uniform vec3 uDay; varying vec4 vR; varying vec3 vW, vN; ${HASH_GLSL}${LAVA_GLSL}
+float rg(vec2 p){ return 1. - abs(vn2(p) * 2. - 1.); }
+float rockH(vec2 p){ p.y += (vn2(p * .21) - .5) * 1.6; vec2 A = lavaPlate(p * vec2(.24, .62) + vec2(vn2(p * .8), vn2(p * .8 + 5.)) * .55); float ck = smoothstep(.45, .70, vn2(p * vec2(.10, .22) + 61.)); return vn2(p * vec2(.28, .8)) * .85 + mix(.30, smoothstep(.0, .11, A.x) * .30, ck) + A.y * .20 + vn2(p * vec2(1.5, 3.4)) * .28 + rg(p * vec2(.9, 2.2) + 7.) * .30 + rg(p * vec2(3.1, 5.2) + 3.) * .17 + vn2(p * 9.) * .11; }
+void main(){
+#include <logdepthbuf_fragment>
+  vec2 p = vR.xy; float far = distance(vW, cameraPosition), h0 = rockH(p), e = .06, hx = rockH(p + vec2(e, 0.)), hy = rockH(p + vec2(0., e)); vec3 n = normalize(vN), a = normalize(cross(vec3(0., 1., 0.), n) + 1e-4), b = cross(n, a); n = normalize(n - (a * (hx - h0) + b * (hy - h0)) / e * .62 * smoothstep(90., 14., far));
+  float band = vn2(vec2(vR.z * 1.7 + vn2(p * .11) * 3., p.x * .035)), rust = smoothstep(.42, .74, vn2(p * vec2(.05, .16) + 11.)), pale = smoothstep(.60, .84, vn2(p * vec2(.09, .33) + 29.));
+  vec3 alb = mix(vec3(.050, .036, .031), vec3(.120, .062, .036), band); alb = mix(alb, vec3(.235, .088, .036), rust * .62); alb = mix(alb, vec3(.285, .175, .080), pale * .50); alb *= .24 + 1.05 * h0 / 1.5; float ao = smoothstep(.45, 1.25, h0) * .70 + .30;
+  vec3 col = vec3(0.); vec3 V = normalize(cameraPosition - vW); for (int i = 0; i < ${NL}; i++) { vec3 d = uL[i].xyz - vW; float q = length(d); d /= max(q, .01); float k = max(dot(n, d) * .78 + .22, 0.) * pow(clamp(1. - q / uL[i].w, 0., 1.), 1.3) / (1. + q * q * .018); col += uLc[i] * k * (alb + .035 * pow(max(dot(n, normalize(d + V)), 0.), 18.)); }
+  float m = min(p.x - uMouth.x, uMouth.y - p.x), day = exp(-max(m, 0.) / 15.); float end = step((uMouth.x + uMouth.y) * .5, p.x); col += alb * uDay * day * (.35 + .65 * max(dot(n, vec3(0., .2, 0.)) + .5, 0.)); col *= ao;
+  vec2 cp = p * vec2(.21, .38) + (vec2(vn2(p * .55), vn2(p * .55 + 9.)) - .5) * 1.1 + (vec2(vn2(p * 2.3), vn2(p * 2.3 + 9.)) - .5) * .22; vec2 A = lavaPlate(cp); float where_ = smoothstep(.62, .84, vn2(p * vec2(.052, .15) + 41.) + .16 * vR.w - .16 * smoothstep(1.2, 6., vR.z)), crack = (1. - smoothstep(.0, .012 + .05 * vn2(p * 1.3) * where_, A.x)) * where_ * smoothstep(.22, .55, vn2(p * .9 + 5.)) * vR.w, haze = (1. - smoothstep(.0, .36, A.x)) * where_ * vR.w, br = .82 + .18 * sin(uTime * .8 + A.y * 30. + p.x * .05);
+  col += lavaHue(.36 + .44 * crack) * crack * br * 1.15 + vec3(.30, .038, .006) * haze * haze * br * (.25 + alb * 4.); gl_FragColor = vec4(col * uGain, 1.);
+#include <tonemapping_fragment>
+#include <colorspace_fragment>
+}`;
+const WATER_F = /* glsl */`#include <common>
+#include <logdepthbuf_pars_fragment>
+uniform sampler2D uT; uniform mat4 uM; uniform float uTime, uGain, uOn; varying vec3 vW; varying vec2 vS; ${HASH_GLSL}
+void main(){
+#include <logdepthbuf_fragment>
+  vec2 g = vec2(0.); for (int i = 0; i < 3; i++) { float f = float(i), T = uTime * .13 + f * .333, k = fract(T); vec2 c = (hw22(vec2(floor(T), f * 7.)) - .5) * vec2(120., 18.), d = vS - c; float r = length(d), w = exp(-pow((r - k * 9.) * 1.6, 2.)) * (1. - k); g += d / max(r, .1) * w * sin((r - k * 9.) * 7.) * .012; } vec3 V = normalize(cameraPosition - vW); vec4 q = uM * vec4(vW, 1.); vec2 at = q.xy / q.w + g; vec3 r = texture2D(uT, clamp(at, .002, .998)).rgb; float fr = .72 + .28 * pow(1. - max(V.y, 0.), 3.); vec3 deep = vec3(.004, .020, .022) * uGain; gl_FragColor = vec4(mix(deep, r * vec3(.90, 1.0, 1.02), fr * uOn) + vec3(.02, .05, .05) * uGain * length(g) * 20., 1.);
+#include <tonemapping_fragment>
+#include <colorspace_fragment>
+}`;
+
+export class LavaTube {
+  constructor(parent, c, { frameAt, heightAt, uTime, low = false, engine = true }) {
+    this.c = c; this.group = new THREE.Group(); this.group.name = 'Lava tube'; parent.add(this.group); this.frameAt = frameAt; const A = c.fromM, B = c.toM, seed = c.seed ?? 1, len = B - A, du = low ? 2.6 : 1.2, nt = low ? 34 : 68, gain = engine ? 1 : 1.5; this.gain = gain; this.inner = null;
+    const put = (s, r, h) => { const f = frameAt(s); return [f.x - f.fz * r, f.y + h, f.z + f.fx * r]; }, nu = Math.ceil(len / du), pos = [], at = [], ix = [], glowAt = (s) => (c.glow || []).reduce((m, [a, b, k]) => Math.max(m, k * ss(a - 12, a + 12, s) * ss(b + 12, b - 12, s)), 0);
+    for (let i = 0; i <= nu; i++) { const s = A + (len * i) / nu, P = tubeAt(s, c), g = glowAt(s); const L_ = c.lake, open_ = L_ ? ss(L_.fromM - 34, L_.fromM + 12, s) * ss(L_.toM + 34, L_.toM - 12, s) : 0; for (let k = 0; k <= nt; k++) { const t = k / nt; let [r, h] = wallAt(t, P); const round = (t - .5) * (25 + 42 * open_) + 40; const l = Math.hypot(r * .8, h) || 1, big = N(s, round, 8.3, seed + 5), mid = N(s, round, 4.6, seed + 6), rib = Math.sin(s * .62 + .9 * N(s, round, 19, seed + 7)) * .13;
+      // the ledges the flow left behind as it sank: two shelves along both walls; stone teeth on the roof
+      const shelf = (y, w) => w * Math.exp(-(((h - y) / .55) ** 2)) * (.75 + .25 * N(s, y * 9, 15, seed + 9)), low_ = ss(.0, .7, h) , teeth = Math.max(0, N(s, round, 3.6, seed + 8) - .30) * 1.3 * ss(.62, .9, h / P[2]); const push = (.55 * big + .24 * mid + rib) * low_ - shelf(1.3, .55) - shelf(3.3, .42) - teeth; r += (r * .8) / l * push; h += (h / l) * push; const least = 4.75 + (h < 3.4 ? 0 : -9); if (Math.abs(r) < least) r = Math.sign(r || 1) * least; pos.push(...put(s, r, h - .7 * ss(.6, 0, h))); at.push(s, round, h, g); } }
+    for (let i = 0; i < nu; i++) for (let k = 0; k < nt; k++) { const a = i * (nt + 1) + k, b = a + 1, d = a + nt + 1, e = d + 1; ix.push(a, b, d, b, e, d); }
+    this.lamps = this._lampPlaces(put); this.U = { uTime: uTime || { value: 0 }, uGain: { value: gain }, uL: { value: Array.from({ length: NL }, () => new THREE.Vector4(0, -999, 0, 1)) }, uLc: { value: Array.from({ length: NL }, () => new THREE.Color(0, 0, 0)) }, uMouth: { value: new THREE.Vector2(A, B) }, uDay: { value: new THREE.Color(1.6, 1.1, .6) } };
+    this.mat = new THREE.ShaderMaterial({ uniforms: this.U, side: THREE.DoubleSide, vertexShader: VERT, fragmentShader: FRAG }); const lining = this._mesh('Lava tube lining', pos, at, ix, this.mat); this.lining = lining; this._hill(put, heightAt, low); if (c.lake) this._lake(put, uTime, low, gain);
+    this.gutters = (c.gutters || []).map((q, i) => { const P = [], sd = q.side === 'left' ? -1 : 1; for (let s = q.fromM; s <= q.toM; s += 4) { const [x, y, z] = put(s, sd * ((q.lat ?? 5.9) + .25 * N(s, 0, 11, 70 + i)), -.34); P.push([x, z, (q.halfM ?? .8) * (1 + .25 * N(s, 0, 7, 80 + i)), y]); } if (q.back) P.reverse(); return new LavaRiver(this.group, P, { uTime, gain: gain * (engine ? .55 : .8), hot: .75, speed: .55, name: `Lava gutter ${i}`, step: 3 }); });
+    this.walk = [0, 1].map(() => { const l = new THREE.PointLight('#ffa050', 0, 60, 2); l.castShadow = false; this.group.add(l); return l; }); this.lightK = engine ? 1 : .35; for (const m of this.group.children) if (m.isMesh) m.userData.bake = false;
+  }
+  _lampPlaces(put) {
+    const { c } = this, out = [], L = c.lake, far = c.lampM ?? 34; for (let s = c.fromM + 22, i = 0; s < c.toM - 14; s += far, i++) { const P = tubeAt(s, c), sd = i % 2 ? -1 : 1, lake = L && s > L.fromM - 8 && s < L.toM + 8; if (lake) continue; out.push({ at: put(s, sd * Math.min(sd > 0 ? P[0] : P[1], 7) * .84, .75), r: 30, c: new THREE.Color(2.9, 1.95, 1.15).multiplyScalar(1.9) }); }
+    if (L) { const sg = L.side === 'right' ? 1 : -1; for (let s = L.fromM - 4, i = 0; s <= L.toM + 4; s += 27, i++) { const P = tubeAt(s, c), w = L.side === 'right' ? P[0] : P[1]; out.push({ at: put(s, sg * w * .86, 1.1), r: 58, c: new THREE.Color(3.4, 2.05, 1.05).multiplyScalar(i % 3 === 1 ? 3.4 : 2.4) }); { const P2 = tubeAt(s + 8, c); out.push({ at: put(s + 8, -sg * Math.min(L.side === 'right' ? P2[1] : P2[0], 7.4) * .86, .8), r: 30, c: new THREE.Color(2.9, 1.95, 1.15).multiplyScalar(1.7) }); } if (i % 2 === 0) out.push({ at: put(s + 13, sg * w * .5, 1.2), r: 44, c: new THREE.Color(.25, 1.15, 1.25).multiplyScalar(2.6) }); } }
+    for (const q of c.gutters || []) for (let s = q.fromM + 8; s < q.toM; s += 17) out.push({ at: put(s, (q.side === 'left' ? -1 : 1) * (q.lat ?? 5.9) * .9, .5), r: 15, c: new THREE.Color(4.6, 1.05, .16), lava: true }); return out;
+  }
+  /** the rock of the hill over the tube and the broken arches round its mouths */
+  _hill(put, heightAt, low) {
+    const { c } = this, A = c.fromM, B = c.toM, seed = c.seed ?? 1, pos = [], col = [], ix = [], mat = this.rock = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .92, side: THREE.DoubleSide }), tone = (k, rust) => { const v = .030 + .030 * k; col.push(v * (1.05 + .9 * rust), v * (.98 + .12 * rust), v * (1 - .05 * rust)); };
+    // the back: a sheet from one edge of the cut to the other
+    const step = low ? 9 : 5, nu = Math.ceil((B - A - 12) / step), nv = low ? 14 : 26; for (let i = 0; i <= nu; i++) { const s = A + 6 + ((B - A - 12) * i) / nu, P = tubeAt(s, c), wr = P[0] + 13, wl = P[1] + 13, f = this.frameAt(s), hr = heightAt(f.x - f.fz * wr, f.z + f.fx * wr) - f.y, hl = heightAt(f.x + f.fz * wl, f.z - f.fx * wl) - f.y; for (let k = 0; k <= nv; k++) { const v = k / nv, r = wr - (wr + wl) * v, side = Math.min(v, 1 - v) * (wr + wl), h = Math.max(hr + (hl - hr) * v, P[2] + 2.5 * ss(0, 9, side)) + ss(0, 8, side) * (2.4 * N(s, r, 17, seed + 21) + 1.3 * N(s, r, 6, seed + 22) + 1.2) - 1.5 * ss(7, 0, side); pos.push(...put(s, r, h)); tone(.5 + .5 * N(s, r, 9, seed + 23), Math.max(0, N(s, r, 31, seed + 24))); } }
+    for (let i = 0; i < nu; i++) for (let k = 0; k < nv; k++) { const a = i * (nv + 1) + k, b = a + 1, d = a + nv + 1, e = d + 1; ix.push(a, d, b, b, d, e); }
+    // the arches: from the tube's edge out over broken rock, back up to the sheet
+    const na = low ? 40 : 84, ring = low ? 9 : 17; for (const [m, dir] of [[A, -1], [B, 1]]) { const b0 = pos.length / 3, P = tubeAt(m, c); for (let j = 0; j <= ring; j++) for (let k = 0; k <= na; k++) { const t = k / na, a = j / ring, [r0, h0] = wallAt(t, P), l = Math.hypot(r0, h0) || 1, out = 25 * a ** 1.25 * (1 + .22 * N(t * 40, m, 7, seed + 31)), rough = (1.7 * N(t * 60, a * 24 + m, 5.2, seed + 32) + .9 * N(t * 90, a * 40 + m, 2.1, seed + 33)) * Math.min(1, a * 7), fwd = dir * (3.2 * Math.sin(Math.PI * Math.min(1, a * 1.15)) - 17 * Math.max(0, a - .30) + rough); let r = r0 + (r0 / l) * out * 1.05, h = h0 + (Math.max(0, h0) / l) * out * .60 - (h0 < .5 ? 1.4 : 0) + rough * .4 * Math.min(1, h0); if (h < 3.6 && Math.abs(r) < 5.6) r = Math.sign(r || 1) * 5.6; pos.push(...put(m + fwd - dir * .8, r, h)); tone(.4 + .5 * N(t * 60, a * 20, 5, seed + 34) + .3 * a, Math.max(0, N(t * 40, a * 16, 11, seed + 35))); }
+      for (let j = 0; j < ring; j++) for (let k = 0; k < na; k++) { const a = b0 + j * (na + 1) + k, b = a + 1, d = a + na + 1, e = d + 1; if (dir < 0) ix.push(a, d, b, b, d, e); else ix.push(a, b, d, b, e, d); } }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(ix); g.computeVertexNormals(); g.computeBoundingSphere(); const m = new THREE.Mesh(g, mat); m.name = 'Lava rock hood'; m.castShadow = m.receiveShadow = true; this.group.add(m); this.hood = m;
+  }
+  _lake(put, uTime, low, gain) {
+    const { c } = this, L = c.lake, sg = L.side === 'right' ? 1 : -1, pos = [], uv = [], ix = [], n = Math.ceil((L.toM - L.fromM) / 5), at = put((L.fromM + L.toM) / 2, sg * 20, 0); this.level = L.level; for (let i = 0; i <= n; i++) { const s = L.fromM + ((L.toM - L.fromM) * i) / n, k = Math.min(1, Math.min(i, n - i) / 3), a = (L.shoreM ?? 8.4) + 1.2 * N(s, 0, 9, 55) + (1 - k) * 9, b = (L.wideM ?? 34) * 1.25; for (const r of [a, b]) { const q = put(s, sg * r, 0); pos.push(q[0], L.level, q[2]); uv.push(s - (L.fromM + L.toM) / 2, r - 20); } if (i) { const q = i * 2; ix.push(q - 2, q - 1, q, q - 1, q + 1, q); } }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('aS', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(ix); g.computeBoundingSphere(); this.mirror = new MirrorView(); this.twin = new THREE.Scene(); this.twin.add(new THREE.Mesh(this.lining.geometry, this.mat)); this.twin.children[0].frustumCulled = false; this.W = { uT: { value: null }, uM: { value: this.mirror.matrix }, uTime: uTime || { value: 0 }, uGain: { value: gain }, uOn: { value: 0 } };
+    const w = this.water = new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms: this.W, side: THREE.DoubleSide, vertexShader: '#include <common>\n#include <logdepthbuf_pars_vertex>\nattribute vec2 aS; varying vec3 vW; varying vec2 vS; void main(){ vS = aS; vec4 q = modelMatrix * vec4(position, 1.); vW = q.xyz; vec4 mvPosition = viewMatrix * q; gl_Position = projectionMatrix * mvPosition;\n#include <logdepthbuf_vertex>\n}', fragmentShader: WATER_F })); w.name = 'Tube lake'; const wide = low ? 420 : 960; let busy = false;
+    w.onBeforeRender = (r, scene, camera) => { if (busy || camera === this.mirror.cam || camera.isOrthographicCamera) return; busy = true; this.W.uT.value = null; if (this.mirror.draw(r, this.twin, camera, this.level, wide)) { this.W.uT.value = this.mirror.texture; this.W.uOn.value = 1; } busy = false; }; this.group.add(w); this.mid = at;
+  }
+  _mesh(name, pos, at, ix, mat) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('aR', new THREE.Float32BufferAttribute(at, 4)); g.setIndex(ix); g.computeVertexNormals(); g.computeBoundingSphere(); const m = new THREE.Mesh(g, mat); m.name = name; m.castShadow = true; m.userData.bake = false; this.group.add(m); return m; }
+  tick(dt, camera) {
+    const e = camera?.position || camera; if (!e) return; const S = this.lining.geometry.boundingSphere, d = Math.hypot(S.center.x - e.x, S.center.z - e.z) - S.radius, near = d < 260; this.lining.visible = near; this.hood.visible = d < 5000; for (const g of this.gutters) g.mesh.visible = near; if (this.water) this.water.visible = near && Math.hypot(this.mid[0] - e.x, this.mid[2] - e.z) < 190; if (!near) { for (const l of this.walk) l.intensity = 0; return; }
+    const D = camera.getWorldDirection?.(_v); const q = this.lamps.map((l) => { const x = l.at[0] - e.x, z = l.at[2] - e.z, a = D ? x * D.x + z * D.z : 0; return [l, a < -12 ? (x * x + z * z) * 5 + 900 : x * x + z * z]; }).sort((a, b) => a[1] - b[1]); this.t = (this.t || 0) + dt; for (let i = 0; i < NL; i++) { const l = q[i]?.[0], f = l?.lava ? .86 + .14 * Math.sin(this.t * 2.3 + i * 2) : 1, fade = q[i] && q[NL] ? ss(0, 1, (q[NL][1] - q[i][1]) / Math.max(1, q[NL][1] * .16)) : 1; if (!l) continue; this.U.uL.value[i].set(...l.at, l.r); this.U.uLc.value[i].copy(l.c).multiplyScalar(f * fade); }
+    const by = this.lamps.map((l) => [l, Math.hypot(l.at[0] - e.x, l.at[2] - e.z)]).sort((a, b) => a[1] - b[1]); this.walk.forEach((w, i) => { const l = by[i]?.[0]; if (!l) return; const k = ss(48, 22, by[i][1]) * (by[2] ? ss(0, 7, by[2][1] - by[i][1]) : 1); w.position.set(l.at[0], l.at[1] + 3.6, l.at[2]); w.color.copy(l.c).multiplyScalar(1 / Math.max(l.c.r, l.c.g, l.c.b)); w.intensity = 120 * k * this.lightK * (d < 6 ? 1 : 0); });
+  }
+  light(sun, sky) { this.U.uDay.value.copy(sun).multiplyScalar(.34).add(_k.copy(sky).multiplyScalar(1.4)); }
+  dispose() { this.lining.geometry.dispose(); this.mat.dispose(); this.hood.geometry.dispose(); this.rock.dispose(); this.water?.geometry.dispose(); this.water?.material.dispose(); this.mirror?.dispose(); for (const g of this.gutters) g.dispose(); this.group.removeFromParent(); }
+}
+const _k = new THREE.Color(), _v = new THREE.Vector3();

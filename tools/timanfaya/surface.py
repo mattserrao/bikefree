@@ -37,10 +37,11 @@ def paint(F):
     # tongues of old lava between the craters and down to the sea
     f = np.abs(noise(x + .3 * y, y, 640, 37)); t = S(.10, .03, f) * S(.30, .16, sl) * S(7200, 7700, m) * S(16, 60, r); C = mix(C, rgb('#221e1f'), t); L = np.maximum(L, t * .9)
     k = S(11000, 11300, m) * S(12950, 12700, m); C = mix(C, mix(one * rgb('#5d3b2e'), rgb('#33292a'), S(-.08, .16, b)), k * .8); L = np.maximum(L, k * S(.02, .18, b) * S(9, 30, r))
+    k = S(plan.TUNNEL[0] - 20, plan.TUNNEL[0] + 5, m) * S(plan.TUNNEL[1] + 20, plan.TUNNEL[1] - 5, m) * S(70, 60, r); C = mix(C, rgb('#1b1817'), k); L = L * (1 - k); inside = k
     # the craters: each its own colour, washed down its apron and off with the wind
     for n, q in enumerate(plan.cones()):
         _, cx, cy, H, foot, rc, *_x, body, lip = q; dx, dy = x - cx, y - cy; d = np.hypot(dx, dy) / foot; al = -(dx * .64 + dy * .77); j = 1 + .30 * noise(x, y, 90, 50 + n) + .2 * noise(x, y, 30, 70 + n); an = np.arctan2(dx, dy); st = noise(an * 160, d * 55, 34, 90 + n); tail = S(3.2, 1.0, np.hypot(np.clip(al, 0, None) * .36, dx * .77 - dy * .64) / foot * j) * (al > 0)
-        k = np.clip(S(1.22, .86, d * j) + .55 * tail, 0, 1) * S(3, 12, r); C = mix(C, mix(one * rgb(body), rgb(body) * .62, S(.05, .45, st)), k); up = S(1.02, rc / foot, d * j) * (.55 + .55 * np.clip(st + .3, 0, 1)); C = mix(C, rgb(lip), up * S(1.1, .9, d) * .95); C = mix(C, rgb(lip) * 1.12, S(.05, .0, np.abs(d - rc / foot)) * .6); C = mix(C, mix(one * rgb(body) * .72, rgb('#2a2021'), S(-.1, .3, b)), S(rc / foot * .8, rc / foot * .3, d))
+        k = np.clip(S(1.22, .86, d * j) + .55 * tail, 0, 1) * S(3, 12, r) * (1 - inside); C = mix(C, mix(one * rgb(body), rgb(body) * .62, S(.05, .45, st)), k); up = S(1.02, rc / foot, d * j) * (.55 + .55 * np.clip(st + .3, 0, 1)); C = mix(C, rgb(lip), up * S(1.1, .9, d) * .95); C = mix(C, rgb(lip) * 1.12, S(.05, .0, np.abs(d - rc / foot)) * .6); C = mix(C, mix(one * rgb(body) * .72, rgb('#2a2021'), S(-.1, .3, b)), S(rc / foot * .8, rc / foot * .3, d))
         if q[0] == 'Caldera del Fuego': C = mix(C, rgb('#171314'), S(.95, .2, d) * .55)
         L = L * (1 - S(1.1, .9, d))
     # El Golfo: rust, ochre and grey tuff in the wall, black sand below, a rim of olive round the green water
@@ -48,14 +49,16 @@ def paint(F):
     sand = S(-150, -70, sea + 60 * b) * (sea < 6) + (side < 0) * S(12750, 12950, m) * S(15000, 14800, m) * S(6, 11, r); C = mix(C, mix(one * rgb('#17171a'), rgb('#26262a'), S(-.05, .3, c)), np.clip(sand, 0, 1)); q = plan.LAGOON; d = np.hypot((x - q['c'][0]) / q['half'][0], (y - q['c'][1]) / q['half'][1]); C = mix(C, rgb('#4f5a2c'), S(1.55, 1.12, d) * .75)
     # the ash before the fire: black with ochre and red veils, crusts of sulphur near the vents; new lava along the rivers
     k = S(14900, 15400, m) * S(1500, 900, r) * S(-40, -160, sea); C = mix(C, mix(mix(one * rgb('#221d1c'), rgb('#38292a'), S(-.1, .25, b)), rgb('#6b3524'), S(.10, .34, drift + .3 * c) * .75), k * (1 - np.max([S(1.1, .85, np.hypot(x - q_[1], y - q_[2]) / q_[4]) for q_ in plan.cones()], axis=0)))
-    for P, w in ((land.river(R), 1), (land.arm(R), .8)): d, _, _, V = Line(P).near(x, y); t = S(150 * w, 26, d - V[..., 2] + 60 * b + 30 * c) * S(3, 9, r); C = mix(C, rgb('#131112'), t); L = np.maximum(L, t * S(9, 16, r))
+    for P, w in ((land.river(R), 1), (land.arm(R), .8)): d, _, _, V = Line(P).near(x, y); t = S(150 * w, 26, d - V[..., 2] + 60 * b + 30 * c) * S(3, 9, r); C = mix(C, rgb('#131112'), t); L = np.maximum(L, t * S(9, 16, r)) * S(V[..., 2] + 2, V[..., 2] + 9, d)
     C *= (1 + .16 * c + .10 * noise(x, y, 19, 66))[..., None]; hh, ww = h.shape; P = np.zeros((hh * 2, ww, 3), np.uint8); P[:hh] = np.clip(C, 0, 255); P[hh:, :, 0] = 255 * S(-4, 4, -np.maximum(np.maximum(X0 + 60 - x, x - X1 + 60), np.maximum(Y0 + 60 - y, y - Y1 + 60))); P[hh:, :, 1] = np.clip(L * S(.55, .35, sl), 0, 1) * 255
     os.makedirs(os.path.dirname(PICTURE), exist_ok=True); Image.fromarray(P).save(PICTURE, quality=82, method=6); print(PICTURE.split('/')[-1], (ww, hh * 2), os.path.getsize(PICTURE) // 1024, 'KB', BOX); return L
 
 
 def cover(F):
     q = 2; k = lambda v: v[::q, ::q]; x, y, h, sl, r, m, side, sea = (k(F[n]) for n in ('x', 'y', 'h', 'sl', 'r', 'm', 'side', 'sea')); b = fbm(x, y, 90, 71); out = np.full(h.shape, SCREE); km = m / 1000
-    out = np.where((km < 1.75) & (r < 520) & (b > -.1), HEATH, out); out = np.where((km > 11.3) & (km < 13) & (r < 260) & (b > .12), HEATH, out); out = np.where(sl > .6, ROCK, out); out = np.where(sea > 0, WATER, out); ny, nx = out.shape; c = CELL * q; la0, lo0 = ll(X0, Y1); la1, lo1 = ll(X0 + nx * c, Y1 - ny * c)
+    out = np.where((km < 1.75) & (r < 520) & (b > -.1), HEATH, out); out = np.where((km > 11.3) & (km < 13) & (r < 260) & (b > .12), HEATH, out); out = np.where(sl > .6, ROCK, out); out = np.where(sea > 0, WATER, out); 
+    for P_ in (land.river(F['R']), land.arm(F['R'])): d, _, _, V = Line(P_).near(x, y); out = np.where(d < V[..., 2] + 5, WATER, out)      # (nothing stands in the lava)
+    ny, nx = out.shape; c = CELL * q; la0, lo0 = ll(X0, Y1); la1, lo1 = ll(X0 + nx * c, Y1 - ny * c)
     P = {'format': 'bikefree-places-1', 'attribution': 'Painted by tools/timanfaya/surface.py', 'provenance': {'tool': 'tools/timanfaya/surface.py'}, 'kinds': ['house'], 'roofs': ['gabled'], 'landcoverClasses': ['unknown', 'broadleaf', 'conifer', 'mixed', 'meadow', 'farmland', 'scrub', 'rock', 'scree', 'glacier', 'built', 'water', 'orchard', 'pasture'],
          'landcover': {'north': float(la0), 'south': float(la1), 'west': float(lo0), 'east': float(lo1), 'cellM': c, 'nx': nx, 'ny': ny, 'mlat': KY, 'mlon': KX, 'h': {}}, 'buildings': [[*(round(float(v), 6) for v in ll(-600, 900)), [-20, -20, 20, -20, 20, 20, -20, 20], 1, 0, 0, 3, 100, 900]], 'lifts': [], 'power': [], 'dams': [], 'streets': []}
     blob = out.astype(np.uint8).tobytes(); blob += b'\0' * (-len(blob) % 4); write(PLACES, b'BFTG', P, blob, 'tools/timanfaya/surface.py'); K = P['landcoverClasses']; print(os.path.getsize(PLACES) // 1024, 'KB', {K[i]: round(float((out == i).mean()), 3) for i in np.unique(out)})

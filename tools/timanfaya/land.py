@@ -53,7 +53,7 @@ def shape(X, Y, h, coarse=False):
     soft_ = ndimage.gaussian_filter(np.maximum(h, 0), 26 if not coarse else 1.5); near = S(2600, 1500, r); base = h + (soft_ - h) * near; q = R.P[::20]; j = np.clip(np.round((Y[0, 0] - q[:, 1]) / abs(Y[1, 0] - Y[0, 0])).astype(int), 0, h.shape[0] - 1); i = np.clip(np.round((q[:, 0] - X[0, 0]) / (X[0, 1] - X[0, 0])).astype(int), 0, h.shape[1] - 1); d0 = q[:, 2] - soft_[j, i]
     # what belongs to a stretch of the road spreads softly into the land, or seams run through it where two parts of the road are equally near
     st = 1 if coarse else 10; xs, ys = X[::st, ::st], Y[::st, ::st]; qm = R.d[::20]; band = lambda a0, a1, b1, b0: S(a0, a1, qm) * S(b0, b1, qm)
-    ta, tb = plan.TUNNEL; own = dict(fit=d0, z=q[:, 2], geria=band(1750, 2250, 4650, 5000), lava=band(4960, 5150, 7080, 7280), ash=band(15100, 15600, 17000, 17400), tube=band(ta - 34, ta + 46, tb - 50, tb + 30), down=band(11150, 11400, 12700, 13000), golfo=band(12780, 12960, 13560, 13680), north=band(14700, 15000, 16300, 16900), flat=np.interp(qm / 1000, [0, 1.5, 1.8, 7.0, 7.4, 10.2, 10.5, 12.0, 13.6, 14.6, 15.2, 16.8, 17.2, 20.2], [95, 95, 12, 12, 40, 40, 14, 14, 16, 40, 30, 30, 34, 60]))
+    ta, tb = plan.TUNNEL; own = dict(fit=d0, z=q[:, 2], geria=band(1750, 2250, 4650, 5000), lava=band(4960, 5150, 7080, 7280), ash=band(15100, 15600, 17000, 17400), tube=band(ta - 46, ta + 4, tb - 6, tb + 44), down=band(11150, 11400, 12700, 13000), golfo=band(12780, 12960, 13560, 13680), north=band(14700, 15000, 16300, 16900), flat=np.interp(qm / 1000, [0, 1.5, 1.8, 7.0, 7.4, 10.2, 10.5, 12.0, 13.6, 14.6, 15.2, 16.8, 17.2, 20.2], [95, 95, 12, 12, 40, 40, 14, 14, 16, 40, 30, 30, 34, 60]))
     num = {k: np.zeros(xs.shape) for k in own}; den = np.zeros(xs.shape)
     for n, (a, b, _) in enumerate(q):
         w = 1 / ((xs - a) ** 2 + (ys - b) ** 2 + 90. ** 2) ** 1.9; den += w
@@ -64,6 +64,7 @@ def shape(X, Y, h, coarse=False):
     h = h + (2.6 * noise(X, Y, 150, 1) + 1.4 * noise(X, Y, 60, 2)) * S(16, 80, r) * near
     # Yaiza stands level; the ground beside the road follows it
     flat = F['flat']; k = S(flat * 2.1 + 40, flat, r); h = h + (road - .55 + (.6 * noise(X, Y, 48, 3) + .5) * S(9, 30, r) - h) * k
+    g = S(676, 690, m) * S(790, 776, m) * (side > 0) * S(62, 48, r); h = h + (road_line().P[int(731 / 5), 2] - .75 - h) * g * S(4, 9, r)      # (the church square is level)
     # La Geria: ash slopes that rise from the road on both sides, so that the pits are seen one above the other
     g = F['geria']; up = np.where(side < 0, .175, .145) * np.clip(r - 13, 0, 330) * (1 + .22 * noise(X, Y, 260, 5)) + .05 * np.clip(r - 330, 0, 300); h = h + (np.maximum(h, road - .5 + up) - h) * g * S(620, 420, r)
     # the frozen sea: broken lava stands higher than the road from a few metres off, in swells and torn hollows
@@ -77,7 +78,7 @@ def shape(X, Y, h, coarse=False):
         if not inside.any(): continue
         rr, mm, _, PP = R.near(np.array([c[1]]), np.array([c[2]])); b = float(PP[0, 2]) + (4 if c[0] != 'Caldera del Fuego' else 6); far_b = float(np.median(h[(u > .9) & (u < 1.1)])) if ((u > .9) & (u < 1.1)).any() else b; b = b if rr[0] < 1000 else far_b; foot[c[0]] = b; kk = S(1.24, .92, u); h = np.where(inside, h + (np.maximum(b + z, h * (1 - kk) + b * kk) - h) * kk * S(9, 40, r), h)
     # the hill the tunnel runs through; a trench is left along the road, roofed by the tunnel's own rock (lava-tube.js)
-    a, b = plan.TUNNEL; g = F['tube'] * S(430, 200, r); hill = 23 + 7 * noise(X, Y, 130, 9) + 3 * noise(X, Y, 40, 10); h = h + (np.maximum(h, road + hill * S(330, 90, r)) - h) * g; la, lb = plan.LAKE; wide = 12 + 31 * S(la - 26, la + 14, m) * S(lb + 26, lb - 14, m) * (side < 0); h = h + (road - .55 - h) * S(wide + 7, wide, r) * S(a - 30, a - 5, m) * S(b + 30, b + 5, m); lake = S(la, la + 22, m) * S(lb, lb - 22, m) * (side < 0) * S(9, 13, r) * S(36, 30, r); h = h - 3.2 * lake
+    a, b = plan.TUNNEL; g = F['tube'] * S(430, 200, r); hill = 21 + 6 * noise(X, Y, 130, 9) + 3 * noise(X, Y, 40, 10); h = h + (np.maximum(h, road + hill * S(330, 90, r)) - h) * g; la, lb = plan.LAKE; wide = 12 + 44 * S(la - 26, la + 14, m) * S(lb + 26, lb - 14, m) * (side < 0); h = h + (road - .55 - h) * S(wide + 7, wide, r) * S(a - 30, a - 5, m) * S(b + 30, b + 5, m); lake = S(la, la + 22, m) * S(lb, lb - 22, m) * (side < 0) * S(9, 13, r) * S(62, 52, r); h = h - 3.4 * lake
     # down to the sea: what lies before the rider never stands over the road
     g = F['down']; h = h + (np.minimum(h, road - .5 + .10 * np.clip(r - 14, 0, None)) - h) * g * S(700, 300, r)
     # El Golfo: a red wall on the land side, the sea side falls from the road to the lagoon, the beach and the rocks
