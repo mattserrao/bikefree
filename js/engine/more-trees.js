@@ -201,3 +201,5 @@ import { LAUREL_KINDS, LAUREL_CROWNS, LAUREL_BARK } from './laurel-trees.js';
 Object.assign(KINDS, LAUREL_KINDS); Object.assign(CROWNS_MORE, LAUREL_CROWNS); Object.assign(BARK_MORE, LAUREL_BARK);      // [masca treatment] (the laurel forest, by name only)
 import { CARPATHIAN_KINDS } from './carpathian-trees.js';
 Object.assign(KINDS, CARPATHIAN_KINDS);   // (the Făgăraș mountains' in October, by name only: carpathian-trees.js)
+import { PINE_KINDS, PINE_FORMS, PINE_BARK, PINE_CROWNS } from './canary-pines.js';
+Object.assign(KINDS, PINE_KINDS); Object.assign(FORMS, PINE_FORMS); Object.assign(BARK_MORE, PINE_BARK); Object.assign(CROWNS_MORE, PINE_CROWNS);      // [teide treatment] (the Canary pine in its ages, by name only)

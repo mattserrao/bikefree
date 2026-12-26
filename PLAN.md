@@ -4880,3 +4880,12 @@ Second route of the list. One session, no subagents. Scripts: `tools/london/` (g
 - [x] Six regions on the globe, six tours, kit, segments, achievements, menu pictures (scenes: `tools/nextregions_scenes.py`; guide: `tools/sources/new-regions/README.md`)
 - [x] The new engine: 17 tree kinds (Big Sur's redwoods are redwoods), lava, moss, savanna, rice, limestone towers, icebergs, waterfalls, steam; spectators who look like the country's own people on these regions
 - [ ] Ride them on the Mac: frame rate and motion; the Classic view on a phone; the globe on screen
+
+## v1.138.0 — Teide: the Pittsburgh treatment (branch `treat-teide-test`, PR #387, 26 Dec)
+
+- Accepted by the owner on 26 Dec 2026. One clear morning above the sea of cloud: a white street in Vilaflor, the giant old pine, a burnt forest in new green with its fire tower, look-outs at km 5.0, 8.6 and 10.8, a pitch kiln and a water gallery, red tajinaste gardens, a dark cleft and then the whole cone, black and brown lava rivers, the pale plain with the Queen's Shoe, Roque Cinchado 43 m from the road at km 21.45, Teide's eggs. Teide is steeper, about 1 km nearer, with a pale tip.
+- The ride is 208 m longer (25.1 km) and ends on a level square that looks at the summit. Both timed climbs and the race rules are unchanged; "Ride 25 km" can now be earned here.
+- Built by `tools/teide/` (hooked into `teide()` in `nextregions_scenes.py`); `ground.py` there is run on main's own grid and far files of before this version.
+- **New, off unless a scene asks:** `lavaSea` zone keys `tint` and `stout`; Canary pines by age in `js/engine/canary-pines.js`.
+- Review 22/30 before its fixes, own score 26/30 after them. **Left:** little close to the road at km 20.3–22.3, the same brown road edge throughout, one boulder at km 24.45 with a corner 0.4 m off the ground.
+- **Not checked:** frame rate, motion by eye, a real phone.
