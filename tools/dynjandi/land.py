@@ -62,18 +62,19 @@ def _shape(X, Y, h, sea):
     # the last bends: no bank beside the road on the side of the fall
     fu, fv = fall_uv(X, Y); tail = S(20150, 20350, m) * (side < 0) * S(420, 260, r); h = h + (np.minimum(h, np.maximum(road - .9, 0) + .09 * np.maximum(r - 12, 0) + .22 * np.maximum(r - 120, 0)) - h) * tail
     # the waterfall's own bed: the wall opens round it, wider at the foot, and its floor lies under the water
-    L = np.array(plan.STEPS, float); f = np.interp(fu, L[:, 0], L[:, 1]); w = np.interp(fu, L[:, 0], L[:, 2]); off = np.maximum(np.abs(fv) - w - 6, 0); bed = f - 6.5 - 2 * S(0, 90, fu) + off * (1.15 + .5 * noise(X, Y, 70, 41)) + 7 * S(8, 40, off) * noise(X, Y, 48, 42)
+    L = np.array([(-60, 219, 14), (-14, 215, 24)] + [tuple(q) for q in plan.LINE] + [(100, 50.2, 60), (126, 49.5, 34)], float); f = np.interp(fu, L[:, 0], L[:, 1]); w = np.interp(fu, L[:, 0], L[:, 2]); off = np.maximum(np.abs(fv) - w - 6, 0); bed = f - 6.5 - 2 * S(0, 90, fu) + off * (1.15 + .5 * noise(X, Y, 70, 41)) + 7 * S(8, 40, off) * noise(X, Y, 48, 42)
     zone = S(-130, -70, fu) * S(165, 118, fu) * S(190, 120, off); h = h + (np.minimum(h, bed) - h) * zone; low = (fu > -40) & (fu < 100) & (off < 60); h = np.where(low, np.maximum(h, bed - 9), h)
     cheek = S(-160, -40, fu) * S(24, 4, fu) * S(300, 200, np.abs(fv)); h = np.where(cheek > 0, h + (np.maximum(h, 214 + .10 * np.abs(fv) + 4 * noise(X, Y, 80, 43) + np.minimum(off * .5, 9) - np.where(np.abs(fv) < w + 5, 7, 0)) - h) * cheek * (np.abs(fv) > w - 2), h)
     low = 54 + .45 * np.maximum(np.abs(fv + 0) - 125, 0) + .5 * np.maximum(-fv - 60, 0); h = h + (np.minimum(h, low) - h) * S(92, 120, fu) * S(430, 330, fu) * S(420, 330, fv) * (fv > -200)      # (the toe of the wall does not stand before the waterfall's foot)
+    rim = S(-90, -50, fu) * S(40, 22, fu) * S(230, 150, np.abs(fv)); h = h + (np.minimum(h, 217 + .05 * np.abs(fv) + 2 * noise(X, Y, 60, 44)) - h) * rim      # (no horn beside the lip)
     # the river: a bed a little under its water, banks of turf and stone
     Q = plan.RIVER; pts = []; 
     for a, c in zip(Q, Q[1:]): n = max(1, int(math.hypot(c[0] - a[0], c[1] - a[1]) / 4)); pts += [tuple(p + (q - p) * k / n for p, q in zip(a, c)) for k in range(n)]
     T = Line(np.array(pts + [Q[-1]])); d, along, _, V = T.near(X, Y); z, half = V[..., 3], V[..., 2]; o = np.maximum(d - half, 0); bed = z - 1.6 * S(3, -5, d - half) + np.minimum(o * .22, 40); on = S(60, 26, o) * (fu > 88); h = h + (np.minimum(h, bed) - h) * on; h = np.where((o < 14) & (fu > 88) & (sea < -4), np.maximum(h, z - 1.7), h)
     ids = np.zeros(h.shape, np.uint8)
     for i, t in enumerate(plan.TARNS):
-        x, y, g, level = tarn_place(R, t); dx, dy = X - x, Y - y; a, c = dx * g[0] + dy * g[1], dx * g[1] - dy * g[0]; q = np.hypot(a / t[4], c / t[5]) + .16 * noise(X, Y, 90, 50 + i) + .08 * noise(X, Y, 34, 60 + i); wet = (q < 1) & (r > 15.5); near = np.hypot(a, c) < t[4] + 260
-        o = ndimage.distance_transform_edt(~wet) * CELL; dw = ndimage.distance_transform_edt(wet) * CELL; bank = level + .35 + o * .05 + np.maximum(o - 50, 0) * .16; k = near & (o < 170) & ~wet; h = np.where(k & (r > 12), np.minimum(h, np.maximum(bank, level + .3)), h); h = np.where(k & (o < 120), np.maximum(h, level + .3 + .02 * np.minimum(o, 40)), h)
+        x, y, g, level = tarn_place(R, t); dx, dy = X - x, Y - y; a, c = dx * g[0] + dy * g[1], dx * g[1] - dy * g[0]; q = np.hypot(a / t[4], c / t[5]) + .16 * noise(X, Y, 90, 50 + i) + .08 * noise(X, Y, 34, 60 + i); wet = (q < 1) & (r > 15.5) & (ids == 0); near = np.hypot(a, c) < t[4] + 260
+        o = ndimage.distance_transform_edt(~wet) * CELL; dw = ndimage.distance_transform_edt(wet) * CELL; bank = level + .35 + o * .05 + np.maximum(o - 50, 0) * .16; k = near & (o < 170) & ~wet; h = np.where(k & (r > 12) & (ids == 0), np.minimum(h, np.maximum(bank, level + .3)), h); h = np.where(k & (o < 70) & (ids == 0), np.maximum(h, level + .3 + .02 * np.minimum(o, 40)), h)
         h = np.where(wet, level - .5 - np.minimum(dw * .09, 4), h); ids[wet] = i + 1
     h = h + (road - .5 - h) * S(17, 11.5, r); return h, ids
 

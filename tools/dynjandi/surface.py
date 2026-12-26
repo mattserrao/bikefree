@@ -27,13 +27,13 @@ def fields():
 def paint(F):
     x, y, h, sl, r, m, u, v = (F[k] for k in ('x', 'y', 'h', 'sl', 'r', 'm', 'u', 'v')); mix = lambda A, B, k: A + (B - A) * np.clip(k, 0, 1)[..., None]; one = np.ones(h.shape + (3,)); a, b, c = fbm(x, y, 420, 61), fbm(x, y, 130, 62), fbm(x, y, 48, 63); km = m / 1000
     # stone broken by the frost: warm grey, pale and dark by turns
-    C = mix(mix(one * rgb('#625c54'), rgb('#837b6f'), S(-.10, .26, b)), rgb('#46423f'), S(.03, .30, a + .3 * c))
+    C = mix(mix(one * rgb('#686866'), rgb('#8f8d88'), S(-.10, .26, b)), rgb('#4c4d4e'), S(.03, .30, a + .3 * c))
     # how bare it is, by the ride's metres and by height: birch and heath below, stone above
     bare = np.interp(km, [0, 1, 3.6, 4.6, 5.6, 6.8, 9, 14.8, 17, 18.6, 19.4, 20.4, 22.5], [-.8, -.75, -.55, -.28, .16, .34, .46, .50, .36, .12, -.18, -.42, -.48]) + .25 * S(330, 480, h) * S(500, 1200, r); A = S(-.10, .13, bare + a * .75 + b * .55)
     # moss: cushions that glow on the stone, thickest in the hollows
     hollow = ndimage.gaussian_filter(h, 7) - h; moss = S(.02, .20, b * .8 + c * .5 - .06 + .05 * np.clip(hollow, -2, 3)) * S(.55, .35, sl); C = mix(C, mix(one * rgb('#6d7034'), rgb('#8a8640'), S(-.1, .25, c)), moss * .72)
     # a rusty bloom of heath where the stone begins and where it ends
-    red = (S(4.4, 5.2, km) * S(7.6, 6.6, km) + S(16.8, 17.6, km) * S(20.0, 19.2, km)) * S(.05, .28, fbm(x, y, 260, 64) + .3 * b); C = mix(C, rgb('#6e4a36'), red * .6); A = np.maximum(A, red * .5)
+    red = (S(4.4, 5.2, km) * S(7.6, 6.6, km) + S(16.8, 17.6, km) * S(20.0, 19.2, km)) * S(.05, .28, fbm(x, y, 260, 64) + .3 * b); C = mix(C, rgb('#6b5140'), red * .42); A = np.maximum(A, red * .4)
     # scree and dark beds of basalt on the steep sides
     steep = S(.40, .75, sl + .15 * b); band = S(-.2, .5, np.sin(h / 7.5 + 1.6 * b) + .5 * c); C = mix(C, mix(one * rgb('#4c4642'), rgb('#2f2c2b'), band), steep); A = np.maximum(A, steep * (.35 + .55 * band))
     wall = S(330, 240, np.abs(v)) * S(-60, -10, u) * S(170, 120, u) * S(.35, .6, sl); C = mix(C, mix(one * rgb('#2b2928'), rgb('#443d38'), S(-.2, .3, b)), wall); A = np.maximum(A, wall * .9)

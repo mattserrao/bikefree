@@ -5,12 +5,20 @@ from dynjandi.squeeze import ll
 at = lambda x, y: [round(float(v), 6) for v in ll(x, y)]
 
 
-def veil():
-    L = [[s, h, w, w + (36 if -30 < s < 95 else 18), w + (40 if -30 < s < 95 else 18), 9 if -10 < s < 90 else 3] for s, h, w in plan.STEPS]
-    P = lambda s, y, wide, n, size, rise, thick=.12, drift=(10, 0): {'along': s, 'y': y, 'n': n, 'wide': wide, 'size': size, 'rise': rise, 'thick': thick, 'drift': list(drift), 'rate': .06, 'across': 0}
-    return {'name': 'Dynjandi', 'at': at(*plan.FALL['lip']), 'bearing': plan.FALL['bearing'], 'line': L, 'bedM': 4.2, 'jointM': 7, 'deepM': 2.2, 'color': '#1d1c1c', 'color2': '#45403b', 'pool': '#2b4148', 'foam': .8, 'flood': .85, 'foamM': 18, 'seed': 5, 'tuck': True,
-            'spray': [P(20, 166, 80, 22, 10, 12), P(50, 108, 110, 30, 13, 16), P(98, 51, 150, 54, 18, 30, .15, (22, 0))],
-            'bow': {'sun': [9, 340], 'along': 150, 'y': 120, 'across': 0, 'size': 640, 'from': at(0, 60), 'nearM': 1500, 'strength': .55, 'footY': 30}}
+def veil(): return {'at': at(*plan.FALL['lip']), 'bearing': plan.FALL['bearing'], 'line': plan.LINE, 'beds': 23, 'bankM': 30, 'jointM': 4.6, 'deepM': 1.0, 'color': '#1b1918', 'color2': '#3b352f', 'full': .6, 'seed': 5}
+
+
+def walls():
+    """the mountain wall on both sides of it, as beds of basalt"""
+    f = lambda s, u: at(*land.fall_xy(s, u)); o = {'into': (plan.FALL['bearing'] + 180) % 360, 'reachM': 330, 'steep': .72, 'bare': True, 'merge': .4, 'bedM': 5.2, 'jointM': 13, 'deepM': 1.7, 'wet': .55, 'color': '#1f1b19', 'color2': '#4b413a', 'rim': '#3d3733', 'stepM': 4}
+    return [{**o, 'from': f(150, -330), 'to': f(150, -30), 'low': 62, 'high': 262, 'seed': 31}, {**o, 'from': f(150, 30), 'to': f(150, 520), 'low': 62, 'high': 262, 'seed': 32}]
+
+
+def pool():
+    """the stream above the lip, and the white water at the foot, its spray and the rainbow in it"""
+    P = lambda s, y, wide, n, size, rise, thick=.12, drift=(10, 0): {'along': s, 'y': y, 'n': n, 'wide': wide, 'size': size, 'rise': rise, 'thick': thick, 'drift': list(drift), 'rate': .06, 'across': 0}; E = lambda s, h, w: [s, h, w, w + 6, w + 6, 0]
+    return [{'name': 'Dynjandi, its foot', 'at': at(*plan.FALL['lip']), 'bearing': plan.FALL['bearing'], 'rock': False, 'line': [E(80, 52.0, 78), E(84, 51.4, 78), E(92, 50.6, 74), E(100, 50.2, 60), E(112, 49.8, 44), E(126, 49.5, 34)], 'bedM': 3, 'pool': '#3c5259', 'foam': 1, 'foamM': 40, 'seed': 5, 'tuck': True,
+             'spray': [P(24, 160, 80, 14, 10, 12, .09), P(52, 104, 110, 18, 13, 16, .09), P(94, 51, 150, 46, 18, 30, .13, (22, 0))], 'bow': {'sun': [9, 340], 'along': 150, 'y': 120, 'across': 0, 'size': 640, 'from': at(0, 60), 'nearM': 1500, 'strength': .55, 'footY': 30}}]
 
 
 def small():
@@ -25,5 +33,5 @@ def small():
 
 
 def apply(S, api):
-    S['stepFalls'] = [veil()] + small()
+    S['veilWall'] = [veil()]; S['cliffFaces'] = walls(); S['stepFalls'] = pool() + small()
     R = land.road_line(); t = plan.TARNS[3]; x, y, _, _ = land.tarn_place(R, t); la, lo = at(x, y); S['stillLake'] = {'lat': la, 'lon': lo, 'fromM': 12430, 'toM': 12960, 'easeM': 60, 'ripple': 1}
