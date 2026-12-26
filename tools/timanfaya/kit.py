@@ -166,7 +166,7 @@ def puente(far):      # the bridge over the burning arm: parapets laid of rough 
         return V, N, rgb(tint(BASALT, .9)), I
     for q in (-1, 1):
         z = q * 4.8; stones(-L / 2, z, L / 2, z, 1.02, 1.02, -1.0)
-        for e in (-1, 1): stones(e * (L / 2 + .5), z, e * (L / 2 + 9.5), q * 8.6, .95, .30, -2.6); m.lathe(e * L / 2, -4.5, z, [(1.05, 0), (.92, 4.4), (.80, 5.7), (.95, 5.75), (.95, 6.0), (.55, 6.05), (.62, 6.4), (.50, 6.42)], 12 if not far else 6, tint(BASALT, 1.35)); m.lathe(e * L / 2, 1.86, z, [(.50, 0), (.34, .18), (.05, .34)], 8 if not far else 5, '#d8480e', .45)
+        for e in (-1, 1): stones(e * (L / 2 + .5), z, e * (L / 2 + 9.5), q * 8.6, .95, .30, -2.6); m.lathe(e * L / 2, -4.5, z, [(1.05, 0), (.92, 4.4), (.80, 5.7), (.95, 5.75), (.95, 6.0), (.55, 6.05), (.62, 6.4), (.50, 6.42)], 12 if not far else 6, tint(BASALT, 1.35)); [m.ball(e * L / 2 + .30 * math.cos(j * 1.9) * (j > 0), 1.90 + .13 * (j == 0) + .04 * (j % 2), z + .30 * math.sin(j * 1.9) * (j > 0), .19 + .03 * (j % 3), ('#1c1513', '#e0520c', '#ff8a22', '#2a1a14', '#d03c08')[j % 5], 7 if not far else 4, (0, .55, .85, 0, .5)[j % 5], sy=.75) for j in range(9)]
         for i in range(n):      # the wall over the arch
             a_, b_ = -1 + 2 * i / n, -1 + 2 * (i + 1) / n; f = lambda t: -4.6 + 3.7 * math.sqrt(max(0, 1 - t * t)); w = L / 2 - 1.0
             for s_ in (-.24, .24): both(m, (a_ * w, f(a_), z + s_), (b_ * w, f(b_), z + s_), (b_ * w, -.2, z + s_), (a_ * w, -.2, z + s_), tint(BASALT, R.uniform(.95, 1.35)))
@@ -177,7 +177,7 @@ def puente(far):      # the bridge over the burning arm: parapets laid of rough 
 def zanja(far):      # 6 m of a straight vineyard wall: loose black stones, vines on the lee side in a furrow of ash
     m = M(102); R = np.random.default_rng(1020); n = 13 if not far else 4
     for r in range(2 if not far else 1):
-        for i in range(n): w = 6.1 / n; x = -3.05 + w * (i + .5 + .3 * (r % 2)); s_ = w * R.uniform(.50, .62); m.ball(x, (.20 + .34 * r) if not far else .32, R.uniform(-.06, .06), s_, tint(BASALT, R.uniform(.6, 1.3)), 5 if not far else 4, sy=(.85 if not far else 1.0) * R.uniform(.8, 1.15))
+        for i in range(n): w = 6.1 / n; x = -3.05 + w * (i + .5 + .3 * (r % 2)); s_ = w * R.uniform(.50, .62); m.ball(x, (.20 + .34 * r) if not far else .32, R.uniform(-.06, .06), s_, tint(BASALT, R.uniform(.6, 1.3)), 7 if not far else 4, sy=(.85 if not far else 1.0) * R.uniform(.8, 1.15))
     for i, x in enumerate((-2.0, 0, 2.0)):
         m.ball(x, -.06, 1.35, .95, '#1d1a1a', 7 if not far else 5, sy=.24); k = 15 if not far else 5
         for j in range(k): a_ = j * 2.4; rr = .72 * math.sqrt((j + .5) / k); c = ('#22381a', '#40561f', '#30481c')[j % 3]; q = (.21 if not far else .40) * R.uniform(.8, 1.2); y = .28 + .16 * R.random() + .12 * (1 - rr); X, Z = x + math.cos(a_) * rr, 1.35 + math.sin(a_) * rr; tx, tz = R.uniform(-.09, .09), R.uniform(-.09, .09); m.quad((X - q, y - tx, Z - q), (X + q, y + tx, Z - q), (X + q, y + tz, Z + q), (X - q, y - tz, Z + q), c, both=True)

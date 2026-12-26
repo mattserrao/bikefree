@@ -1237,7 +1237,7 @@ self.BIKEFREE_DATA_FILES = {
  "models/sydney/sights.json": "b1e1fe2b3e",
  "models/sydney/street.json": "09106b0c02",
  "models/tichka/street.json": "b2e2206898",
- "models/timanfaya/street.json": "2dbd0be88e",
+ "models/timanfaya/street.json": "65114c219c",
  "models/tokyo/oldtown.json": "4fdfba9b92",
  "models/tokyo/street.json": "886f5be1a3",
  "models/town/town-al.json": "2964a16e57",
