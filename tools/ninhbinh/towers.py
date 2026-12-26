@@ -21,14 +21,18 @@ HERO = [
     by(7180, 150, 124, 86), by(7420, -140, 96, 72), by(7690, 96, 70, 60), by(7900, -170, 138, 92), by(8180, 150, 100, 74), by(8420, -130, 84, 64), by(8800, 180, 128, 88), by(9040, -150, 112, 78), by(9330, 128, 92, 66), by(9520, -128, 120, 82), by(9800, 150, 86, 64), by(10020, -96, 98, 70),
     # the citadel's own tower, behind Hoa Lư
     {'x': -960, 'y': 8010, 'h': 172, 'w': 150, 'hero': 1}, {'x': -1300, 'y': 8060, 'h': 118, 'w': 110}, {'x': -660, 'y': 7900, 'h': 104, 'w': 96},
+    # the ends of Hoa Lư's walls
+    by(plan.GATE1, -168, 88, 74), by(plan.GATE1, 172, 104, 80), by(plan.GATE2, -170, 96, 76), by(plan.GATE2, 166, 82, 70), by(plan.HOA, 175, 118, 96),
     # the lotus valley's edge
     by(13150, 190, 96, 74), by(13500, -180, 122, 84), by(13950, 190, 84, 66), by(14250, -190, 110, 78), by(14720, 170, 92, 70), by(15080, -190, 126, 88), by(15500, 180, 78, 62), by(15700, -150, 104, 74),
+    # in the valley under the ridge, among the river's bends
+    {'x': -160, 'y': 2720, 'h': 92, 'w': 74}, {'x': 120, 'y': 2330, 'h': 128, 'w': 92}, {'x': 585, 'y': 2545, 'h': 108, 'w': 76}, {'x': 455, 'y': 2350, 'h': 84, 'w': 62}, {'x': 230, 'y': 2860, 'h': 98, 'w': 74}, {'x': 270, 'y': 2170, 'h': 102, 'w': 72}, {'x': -330, 'y': 2360, 'h': 118, 'w': 88}, {'x': -40, 'y': 1880, 'h': 84, 'w': 64}, {'x': -420, 'y': 2820, 'h': 134, 'w': 96}, {'x': 180, 'y': 3380, 'h': 96, 'w': 74}, {'x': -120, 'y': 1500, 'h': 102, 'w': 78}, {'x': -620, 'y': 2560, 'h': 150, 'w': 108},
     # beside the way home
     by(20050, -110, 96, 70), by(20480, 190, 74, 60), by(20760, -100, 108, 76), by(21240, -120, 86, 64), by(21700, -110, 100, 70), by(700, 120, 84, 64), {'x': -190, 'y': 330, 'h': 66, 'w': 54}, {'x': -420, 'y': 60, 'h': 118, 'w': 86}, {'x': -330, 'y': -190, 'h': 92, 'w': 70}, {'x': -60, 'y': -420, 'h': 104, 'w': 78},
 ]
 # open looks: nothing may be strewn into these: (from, to, how wide) on the plan
 RIDGE = [(1086, 2985), (1140, 2780), (1150, 2560)]
-OPEN = [((1086, 2985), (-560, 2300), 330), ((1140, 2780), (-300, 1300), 300), ((1140, 2700), (100, 300), 260)]
+OPEN = [((1086, 2985), (-300, 2500), 150), ((1140, 2780), (-200, 1700), 150), ((1140, 2700), (150, 700), 150)]
 
 
 def strewn():
@@ -45,5 +49,22 @@ def strewn():
     return out
 
 
-LIST = HERO + strewn()
+def ridge():
+    """bare rock on the dragon's ridge: outcrops along its spine and over the climb's inner side, each a small tower of the same stone"""
+    R = random.Random(31); s = np.array(plan.SPINE, float); d = np.r_[0, np.cumsum(np.hypot(*np.diff(s[:, :2], axis=0).T))]; out = []
+    for q in np.arange(120, d[-1] - 160, 21.):
+        for _ in range(2):
+            x, y = np.interp(q, d, s[:, 0]) + R.uniform(-26, 40), np.interp(q, d, s[:, 1]) + R.uniform(-10, 10); h = R.uniform(9, 26); w = h * R.uniform(.7, 1.25)
+            if near(x, y)[0] < w * .62 + 9 or math.hypot(x - plan.PEAK[0], y - plan.PEAK[1]) < 26 or (plan.DRAGON[1] - 80 < y < plan.DRAGON[1] + 330 and near(x, y)[0] < 48): continue
+            out.append({'x': round(x, 1), 'y': round(y, 1), 'h': round(h, 1), 'w': round(w, 1), 'wood': .35, 'kind': R.choice((0, 1, 2, 2, 4, 6)), 'land': True})
+    bend1, bend2 = plan.find(875, 3200, plan.FOOT, plan.TOP), plan.find(788, 3600, plan.FOOT, plan.TOP)
+    for p in np.arange(plan.FOOT + 90, plan.DOWN - 260, 34.):
+        if plan.TOP - 400 < p < plan.CREST[1] + 10: continue      # (the dragon is seen from far down the last ramp)
+        inner = -1 if p < bend1 else 1 if p < bend2 else -1; h = R.uniform(7, 19); w = h * R.uniform(.8, 1.4); x, y = plan.at(p + R.uniform(-9, 9), inner * (w * .55 + R.uniform(9, 15)))
+        if near(x, y)[0] < w * .55 + 7.4: continue
+        out.append({'x': round(float(x), 1), 'y': round(float(y), 1), 'h': round(h, 1), 'w': round(w, 1), 'wood': .4, 'kind': R.choice((0, 2, 3, 4, 5, 6)), 'land': True})
+    return out
+
+
+LIST = HERO + strewn(); RIDGE_ROCK = ridge()
 if __name__ == '__main__': print(len(HERO), len(LIST), min(near(t['x'], t['y'])[0] - t['w'] * .5 for t in LIST))

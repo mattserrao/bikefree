@@ -16,4 +16,7 @@ def mist():
             t += 1; m = R.uniform(a, b); r = R.choice((-1, 1)) * R.uniform(near, far); x, y = plan.at(m, r)
             if towers.near(x, y)[0] < near * .9 or (not G.contains(Point(x, y)) and not (a in (600, 19600) and R.random() < .4)): continue
             n -= 1; out.append([*W.place(x, y), round(R.uniform(70, 190)), round(R.uniform(5, 11) * (.55 + abs(r) / 200), 1), round(k * R.uniform(.6, 1.1), 2)])
+    for _ in range(46):      # over the river in the valley, seen from the ridge
+        q = R.randrange(20, 170); C = plan.curve(plan.RIVER3); x, y, w = C[min(q, len(C) - 1)]; x += R.uniform(-60, 60); y += R.uniform(-60, 60)
+        if towers.near(x, y)[0] > 70: out.append([*W.place(x, y), round(R.uniform(90, 230)), round(R.uniform(7, 15), 1), round(R.uniform(.4, .75), 2)])
     return out

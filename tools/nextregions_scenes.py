@@ -221,6 +221,7 @@ def ninhbinh():      # [ninhbinh treatment, 25 Dec 2026] a loop drawn by hand (t
     m = way.m; TRA, HOA, TOP = m(plan.GROVES_AT), m(plan.HOA), m(plan.TOP)
     S, END, FIN, R = viet('ninhbinh', 'Ninh Bình', 'Ninh Bình', 'A drowned world in the first gold of the day. From the boat landing of Tam Cốc along the river and out onto a causeway through flooded rice, limestone towers standing on their own reflections; through a mountain beside its river by lantern light; past the lake temples of Tràng An, in at the old gates of Hoa Lư, down a valley of lotus, and up one climb to a stone dragon with the whole plain at its feet.', 32030,
         [sight(n, *way.place(x, y), heightM=h, wideM=w) for n, (x, y), h, w in plan.SIGHTS], lakes=True, forest=.5, sun=(14, 80), tune={'sun': '#ffd9a0', 'horizon': '#f3dcb4', 'top': '#5486bd'}, preview=round(m(4150)))
+    END = way.END; FIN = END - 60      # (its points are not ten metres apart)
     S['sound'] = {'note': 'frogs and herons, a sculling oar, water dripping in the cave, water buffalo', 'base': {'woods': .2, 'open': .4}}
     climbs(S, ('Núi Rồng', round(m(plan.FOOT)), round(TOP))); race(S, VN, FIN, END, 32030, ['NINH BÌNH', 'TAM CỐC ♥'], [(TOP, 'Núi Rồng')], 'Tam Cốc', 'Tam Cốc', (HOA, 'Hoa Lư')); signs(S, VN, END, 'Ninh Bình Tour', 'Tam Cốc', 'Tam Cốc', 3, (TRA - 200, 'Tràng An'), (m(plan.GATE1) - 180, 'Hoa Lư'))
     return dress(S, dict(END=END, FIN=FIN, put=put, at=at, along=along, VN=VN, R=R, ROOT=ROOT))

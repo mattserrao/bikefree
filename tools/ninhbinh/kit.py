@@ -13,7 +13,7 @@ from hanoi.kit import hiproof, arch, around
 P = lambda *a: os.path.join(ROOT, *a)
 EXTRA, REACH, FOOT = {}, {}, {}
 N = lambda far, a, b: b if far else a
-TILE, TILE2, TILE3 = '#a5583a', '#96503a', '#b4694a'; STONE, STONE2, STONE3 = '#a29d90', '#8a867b', '#b8b2a2'; BRICK, BRICK2, BRICK3 = '#a8573f', '#94493a', '#b86a4e'; WOOD, WOOD2, WOOD3 = '#6a4228', '#7d5234', '#4a2d1c'; DARK = '#2a2420'; LAMP = '#ffc070'; GRASS = '#5f7f34'; SKIN = '#c99a72'; STRAW = '#d8c07a'
+TILE, TILE2, TILE3 = '#9c6046', '#8a5642', '#ab6e50'; STONE, STONE2, STONE3 = '#a29d90', '#8a867b', '#b8b2a2'; BRICK, BRICK2, BRICK3 = '#97705a', '#84604e', '#b07a5c'; WOOD, WOOD2, WOOD3 = '#6a4228', '#7d5234', '#4a2d1c'; DARK = '#2a2420'; LAMP = '#ffc070'; GRASS = '#5f7f34'; SKIN = '#c99a72'; STRAW = '#d8c07a'
 LIME = ('#e8c675', '#efe2c2', '#d99a5a', '#a9c4b4', '#e6d3a0', '#c98a6a'); SHUT = ('#2f6a5a', '#3f6a8a', '#7a3a2a', '#4a5a3a', '#2f5a6a', '#6a4a2a')
 
 
@@ -100,7 +100,7 @@ for k in range(4): thing(f'nha{k}', 620, 0)(nha(k))
 
 @thing('dinh', 900, 0)
 def dinh(far):      # the communal hall: 21 m wide on a stone terrace, a great hipped roof whose corners turn up, red posts
-    m = M(530); w, D = 21., 13.; m.box(0, -1.3, D / 2, w + 3, 2.1, D + 3, STONE2); [m.box(0, -1.3, -1.9 - .35 * i, 7, 1.85 - .28 * i, .4, STONE) for i in range(4)]; m.box(0, .8, D / 2 + .8, w - 3, 3.6, D - 4, '#8f3a2a'); door(m, -5.5, 5.5, .8, 3.0, 2.78, far, 8, WOOD, .35)
+    m = M(530); w, D = 21., 13.; m.box(0, -1.3, D / 2, w + 3, 2.1, D + 3, STONE2); [m.box(0, -1.3, -1.9 - .35 * i, 7, 1.85 - .28 * i, .4, STONE) for i in range(4)]; m.box(0, .8, D / 2 + .8, w - 3, 3.6, D - 4, '#7d4a34'); door(m, -5.5, 5.5, .8, 3.0, 2.78, far, 8, WOOD, .35)
     [m.rod((x, .8, z), (x, 4.6, z), .24, .21, N(far, 9, 5), '#9a3a28') for x in np.linspace(-w / 2 + .6, w / 2 - .6, 6) for z in (.5, D - .5)]; m.box(0, 4.35, .5, w - .8, .4, .3, WOOD3); m.box(0, 4.35, D - .5, w - .8, .4, .3, WOOD3); hiproof(m, 0, 4.7, D / 2, w, D, 4.9, TILE2, 1.7, 1.25, 1.1); m.box(0, 9.5, D / 2, 11, .35, .4, tint(TILE, .7)); [m.lathe(s * 5.6, 9.7, D / 2, [(.3, 0), (.42, .5), (.1, 1.2), (.01, 1.7)], N(far, 7, 4), TILE3) for s in (-1, 1)]; [silk(m, x, 3.9, .2, .34, '#d8442c', far) for x in (-6, -2, 2, 6)]; return m
 
 
@@ -141,7 +141,7 @@ def cong_hl(far):      # Hoa Lư's gate over the road: a mass of old brick 24 m 
     for z in (-D / 2, D / 2):      # a ring of pale stone round the vault
         sg = -1 if z < 0 else 1; [m.quad(*(lambda A, B: (A if sg < 0 else A[::-1]))([(r * math.cos(a), s + r * math.sin(a), z + sg * .16), ((r + .6) * math.cos(a), s + (r + .6) * math.sin(a), z + sg * .16), ((r + .6) * math.cos(b), s + (r + .6) * math.sin(b), z + sg * .16), (r * math.cos(b), s + r * math.sin(b), z + sg * .16)], 0), tint(STONE3, .92 + .12 * (i % 2)), both=True) for i, (a, b) in enumerate(zip(T, T[1:]))]
     m.quad((-W_ / 2, H, -D / 2), (-W_ / 2, H, D / 2), (W_ / 2, H, D / 2), (W_ / 2, H, -D / 2), STONE2, both=True); m.box(0, H - .5, 0, W_ + .5, .35, D + .5, STONE3); [crenels(m, -W_ / 2, W_ / 2, H, z, .5, far, BRICK2) for z in (-D / 2 + .25, D / 2 - .25)]
-    m.box(0, H, 0, 13, 3.2, 4.4, '#8f3a2a'); [m.rod((x, H, z), (x, H + 3.3, z), .2, .18, N(far, 8, 5), WOOD3) for x in np.linspace(-7.2, 7.2, 6) for z in (-2.9, 2.9)]; [face(m, x - .7, x + .7, H + .5, H + 2.6, -2.23, DARK, .4) for x in (-4.2, -1.4, 1.4, 4.2)]; hiproof(m, 0, H + 3.2, 0, 15.5, 6.6, 1.9, TILE, 1.4, 1.0, 1.5); m.box(0, H + 4.6, 0, 8, 1.6, 2.6, '#8f3a2a'); hiproof(m, 0, H + 6.0, 0, 9.6, 4.0, 2.3, TILE2, 1.2, 1.0, 1.1)
+    m.box(0, H, 0, 13, 3.2, 4.4, '#7d4a34'); [m.rod((x, H, z), (x, H + 3.3, z), .2, .18, N(far, 8, 5), WOOD3) for x in np.linspace(-7.2, 7.2, 6) for z in (-2.9, 2.9)]; [face(m, x - .7, x + .7, H + .5, H + 2.6, -2.23, DARK, .4) for x in (-4.2, -1.4, 1.4, 4.2)]; hiproof(m, 0, H + 3.2, 0, 15.5, 6.6, 1.9, TILE, 1.4, 1.0, 1.5); m.box(0, H + 4.6, 0, 8, 1.6, 2.6, '#7d4a34'); hiproof(m, 0, H + 6.0, 0, 9.6, 4.0, 2.3, TILE2, 1.2, 1.0, 1.1)
     [silk(m, x, H - 1.6, -D / 2 - .7, .5, '#d8442c', far) for x in (-7.4, 7.4)]; [silk(m, x, H - 1.6, D / 2 + .7, .5, '#d8442c', far) for x in (-7.4, 7.4)]; return m
 
 
@@ -156,8 +156,8 @@ def tuong(far):      # 8 m of the citadel's wall: brick on a stone foot, a walk 
 def den(far):      # the kings' temple: a stone terrace with a railing, a hall under two sweeping roofs, bronze-coloured posts, doors open on lamplight
     m = M(542); w, D = 24., 15.; m.box(0, -1.4, D / 2, w + 5, 2.9, D + 5, STONE2); m.box(0, 1.2, D / 2, w + 5.4, .3, D + 5.4, STONE3); [m.box(0, -1.4, -2.7 - .42 * i, 8.5, 2.75 - .26 * i, .46, STONE3 if i % 2 else STONE) for i in range(7)]
     for q in (-1, 1): m.box(q * 4.7, -1.4, -4.1, .7, 2.6, 3.6, STONE); [m.box(q * x, 1.5, -2.3, .28, .95, .28, STONE3) for x in np.arange(5.4, w / 2 + 2.6, 1.9)]; m.box(q * (w / 2 + 8) / 2 * .93, 2.25, -2.3, w / 2 - 2.6, .16, .22, STONE3)
-    m.box(0, 1.5, D / 2 + .8, w - 4, 4.2, D - 4.5, '#8f3a2a'); door(m, -8, 8, 1.5, 3.5, 3.02, far, 10, '#7a4a24', .55); [m.rod((x, 1.5, z), (x, 5.9, z), .3, .27, N(far, 10, 6), '#a8482e') for x in np.linspace(-w / 2 + .8, w / 2 - .8, 7) for z in (.7, D - .7)]; [m.lathe(x, 1.5, .7, [(.55, 0), (.5, .3), (.34, .42)], N(far, 10, 6), STONE3) for x in np.linspace(-w / 2 + .8, w / 2 - .8, 7)]
-    m.box(0, 5.6, .7, w - 1, .5, .35, WOOD3); hiproof(m, 0, 6.0, D / 2, w, D, 3.4, TILE2, 1.9, 1.5, 1.5); m.box(0, 8.6, D / 2, 14, 1.8, 6.5, '#8f3a2a'); [face(m, x - .8, x + .8, 9.1, 10.2, D / 2 - 3.27, LAMP, .5) for x in (-4.5, -1.5, 1.5, 4.5)]; hiproof(m, 0, 10.3, D / 2, 14.5, 7.6, 3.7, TILE, 1.7, 1.4, 1.2); m.box(0, 13.9, D / 2, 8.4, .4, .45, tint(TILE, .7)); [m.lathe(s * 4.3, 14.1, D / 2, [(.34, 0), (.5, .6), (.12, 1.5), (.01, 2.1)], N(far, 7, 4), TILE3) for s in (-1, 1)]; [silk(m, x, 5.0, .1, .44, '#d8442c', far) for x in (-9, -5.4, 5.4, 9)]; return m
+    m.box(0, 1.5, D / 2 + .8, w - 4, 4.2, D - 4.5, '#7d4a34'); door(m, -8, 8, 1.5, 3.5, 3.02, far, 10, '#7a4a24', .55); [m.rod((x, 1.5, z), (x, 5.9, z), .3, .27, N(far, 10, 6), '#96543a') for x in np.linspace(-w / 2 + .8, w / 2 - .8, 7) for z in (.7, D - .7)]; [m.lathe(x, 1.5, .7, [(.55, 0), (.5, .3), (.34, .42)], N(far, 10, 6), STONE3) for x in np.linspace(-w / 2 + .8, w / 2 - .8, 7)]
+    m.box(0, 5.6, .7, w - 1, .5, .35, WOOD3); hiproof(m, 0, 6.0, D / 2, w, D, 3.4, TILE2, 1.9, 1.5, 1.5); m.box(0, 8.6, D / 2, 14, 1.8, 6.5, '#7d4a34'); [face(m, x - .8, x + .8, 9.1, 10.2, D / 2 - 3.27, LAMP, .5) for x in (-4.5, -1.5, 1.5, 4.5)]; hiproof(m, 0, 10.3, D / 2, 14.5, 7.6, 3.7, TILE, 1.7, 1.4, 1.2); m.box(0, 13.9, D / 2, 8.4, .4, .45, tint(TILE, .7)); [m.lathe(s * 4.3, 14.1, D / 2, [(.34, 0), (.5, .6), (.12, 1.5), (.01, 2.1)], N(far, 7, 4), TILE3) for s in (-1, 1)]; [silk(m, x, 5.0, .1, .44, '#d8442c', far) for x in (-9, -5.4, 5.4, 9)]; return m
 
 
 @thing('lu', 260, .6)
@@ -185,9 +185,9 @@ def cong(far):      # a village gate over the road: two piers of old brick, a sm
     m.box(0, H - .1, 0, W_ + .5, .3, D + .5, '#d6c49a'); m.box(0, H + .2, 0, 7.4, 1.5, 1.3, '#c9a46a'); [arch(m, x, H + .35, -.67, 1.1, 1.15, DARK, .35, 6) for x in (-2, 0, 2)]; hiproof(m, 0, H + 1.6, 0, 8.4, 2.6, 1.5, TILE, .8, .75, 1.1); return m
 
 
-def lakehall(m, x, z, s, y, far, tiers=2, col='#8f3a2a', turn=0):
+def lakehall(m, x, z, s, y, far, tiers=2, col='#7d4a34', turn=0):
     """a square pavilion of s metres on red posts, `tiers` roofs one over the other"""
-    h = 3.4; m.box(x, y - 1.6, z, s + 1.6, 1.9, s + 1.6, STONE); [m.rod((x + a * s * .46, y + .3, z + b * s * .46), (x + a * s * .46, y + h, z + b * s * .46), .17, .15, N(far, 8, 5), '#a8482e') for a in (-1, -.33, .33, 1) for b in (-1, 1)]; [m.rod((x + a * s * .46, y + .3, z), (x + a * s * .46, y + h, z), .17, .15, N(far, 8, 5), '#a8482e') for a in (-1, 1)]; m.box(x, y + .3, z, s * .5, h - .4, s * .5, col); [m.box(x, y + 1.05, z + q * s * .46, s * .92, .09, .09, '#a8482e') for q in (-1, 1)]
+    h = 3.4; m.box(x, y - 1.6, z, s + 1.6, 1.9, s + 1.6, STONE); [m.rod((x + a * s * .46, y + .3, z + b * s * .46), (x + a * s * .46, y + h, z + b * s * .46), .17, .15, N(far, 8, 5), '#96543a') for a in (-1, -.33, .33, 1) for b in (-1, 1)]; [m.rod((x + a * s * .46, y + .3, z), (x + a * s * .46, y + h, z), .17, .15, N(far, 8, 5), '#96543a') for a in (-1, 1)]; m.box(x, y + .3, z, s * .5, h - .4, s * .5, col); [m.box(x, y + 1.05, z + q * s * .46, s * .92, .09, .09, '#96543a') for q in (-1, 1)]
     hiproof(m, x, y + h, z, s, s, 1.5, TILE, 1.2, .95, 1.6); yy = y + h + 1.1
     for i in range(1, tiers): k = s * (1 - .30 * i); m.box(x, yy, z, k * .72, 1.35, k * .72, col); [face(m, x - k * .22, x + k * .22, yy + .3, yy + 1.05, z - k * .365, LAMP, .5)]; hiproof(m, x, yy + 1.2, z, k * .9, k * .9, 1.5 + .5 * (i == tiers - 1), (TILE2, TILE)[i % 2], .95, .85, 1.2 if i < tiers - 1 else .5); yy += 2.35
     m.lathe(x, yy + .5, z, [(.3, 0), (.38, .4), (.14, .9), (.2, 1.2), (.01, 2.0)], N(far, 8, 5), '#d0a03c'); [silk(m, x + a * s * .62, y + h - .5, z + b * s * .62, .30, '#e8602c', far) for a in (-1, 1) for b in (-1, 1)]
@@ -202,7 +202,7 @@ def islet(m, rx, rz, h, far, seed=3, x=0, z=0):
 
 @thing('den_ho', 4200, 0)
 def den_ho(far):      # the lake temple: an island 46 m long, a hall of three roofs, a slim tower, a gate at the water, old trees; the origin is the water's level
-    m = M(550); islet(m, 25, 18, 1.5, far, 5); lakehall(m, 0, 1, 11, 3.0, far, 3); m.box(0, .5, -10, 4.4, 1.0, 9, STONE3); [m.box(0, .3 - .25 * i, -14.7 - .5 * i, 4.4, .5, .5, STONE) for i in range(4)]; [m.box(q * 2.6, 1.4, -9.5, .3, .9, 8, STONE3) for q in (-1, 1)]; [m.rod((q * 2.9, 1.3, -14), (q * 2.9, 5.2, -14), .24, .2, 7, '#a8482e') for q in (-1, 1)]; hiproof(m, 0, 5.0, -14, 7, 2.2, 1.1, TILE, .7, .7, 1.2)
+    m = M(550); islet(m, 25, 18, 1.5, far, 5); lakehall(m, 0, 1, 11, 3.0, far, 3); m.box(0, .5, -10, 4.4, 1.0, 9, STONE3); [m.box(0, .3 - .25 * i, -14.7 - .5 * i, 4.4, .5, .5, STONE) for i in range(4)]; [m.box(q * 2.6, 1.4, -9.5, .3, .9, 8, STONE3) for q in (-1, 1)]; [m.rod((q * 2.9, 1.3, -14), (q * 2.9, 5.2, -14), .24, .2, 7, '#96543a') for q in (-1, 1)]; hiproof(m, 0, 5.0, -14, 7, 2.2, 1.1, TILE, .7, .7, 1.2)
     y = 1.6
     for i in range(5): s = 4.6 - .55 * i; m.box(16, y, 3, s * .72, 2.0, s * .72, '#d8b87a'); [arch(m, 16, y + .3, 3 - s * .365, s * .3, 1.3, DARK, .4, 6)]; hiproof(m, 16, y + 1.9, 3, s * .78, s * .78, .8, TILE2, .62, .45, 1.6); y += 2.3
     m.lathe(16, y + .1, 3, [(.4, 0), (.5, .5), (.16, 1.2), (.01, 2.6)], N(far, 8, 5), '#d0a03c'); tree(m, -15, 3, 8.5, 5.5, far, 2, 1.4); tree(m, -10, 9, 7, 4.4, far, 3, 1.4); tree(m, 9.5, 10, 7.5, 4.6, far, 4, 1.4); tree(m, 21, -5, 5.5, 3.2, far, 5, 1.4, '#5a7a34'); return m
@@ -215,7 +215,7 @@ def thuydinh(far): m = M(551); islet(m, 8.5, 8.5, 1.0, far, 8); lakehall(m, 0, 0
 @thing('cau_go', 900, 0)
 def cau_go(far):      # a curved wooden footbridge, 18 m along x, for a pavilion's shore
     m = M(552); n = N(far, 14, 7); X = np.linspace(-9, 9, n + 1); Y = lambda x: .9 + 1.5 * math.cos(x / 9 * math.pi / 2)
-    for a, b in zip(X, X[1:]): m.quad((a, Y(a), -1.1), (a, Y(a), 1.1), (b, Y(b), 1.1), (b, Y(b), -1.1), WOOD2, both=True); [m.rod((a, Y(a) + .95, q), (b, Y(b) + .95, q), .06, .06, 5, '#a8482e') for q in (-1.1, 1.1)]; [m.rod((a, Y(a) - .1, q), (a, Y(a) + .98, q), .06, .05, 5, '#a8482e') for q in (-1.1, 1.1)]
+    for a, b in zip(X, X[1:]): m.quad((a, Y(a), -1.1), (a, Y(a), 1.1), (b, Y(b), 1.1), (b, Y(b), -1.1), WOOD2, both=True); [m.rod((a, Y(a) + .95, q), (b, Y(b) + .95, q), .06, .06, 5, '#96543a') for q in (-1.1, 1.1)]; [m.rod((a, Y(a) - .1, q), (a, Y(a) + .98, q), .06, .05, 5, '#96543a') for q in (-1.1, 1.1)]
     [m.rod((x, -2.2, q), (x, Y(x), q), .11, .10, 6, WOOD3) for x in (-5.5, 0, 5.5) for q in (-.9, .9)]; return m
 
 
@@ -332,6 +332,7 @@ def xedap(far):      # someone wheeling a bicycle hung with straw hats and grass
 
 
 BUF = ('#4c4844', '#5a544e', '#4a4642')
+for k, (c, h) in enumerate((('#e6e0d2', 0), ('#4a4038', .1), ('#9a7a58', .9), ('#d8cdb8', .8))): thing(f'de{k}', 330, .6)(lambda far, c=c, h=h, k=k: (lambda m: (beast(m, 0, 0, .3 * k, 1.3, .84, c, far, True, h), m)[1])(M(700 + k)))      # the goats of the limestone
 @thing('trau_be', 480, .7)
 def trau_be(far):      # a boy asleep on a buffalo, his hat over his face
     m = M(594); beast(m, 0, 0, 0, 3.0, 1.62, BUF[0], far, True, .75); y = 1.60; m.rod((-.62, y + .1, 0), (.18, y + .18, 0), .15, .16, N(far, 8, 5), '#2f6fa8'); [m.rod((-.62, y + .1, q * .10), (-1.0, y - .22, q * .40), .065, .05, 5, SKIN) for q in (-1, 1)]; m.ball(.42, y + .24, 0, .13, SKIN, 7); m.lathe(.42, y + .30, 0, [(.32, 0), (.001, .2)], N(far, 12, 6), '#e6d3a2'); m.rod((.1, y + .2, .2), (-.1, y - .32, .46), .045, .04, 5, '#2f6fa8'); return m
@@ -430,7 +431,7 @@ def phoi(far):      # rice drying on the road's edge, 7 m of it raked in rows, a
     m = M(629); m.box(0, -.02, 0, 7, .05, 1.5, '#d8a83c'); (not far) and [m.box(0, .03, -.62 + .155 * i, 6.9, .03, .06, '#e6bc54') for i in range(9)]; m.rod((-2, .08, .3), (0, .10, -.4), .02, .02, 4, WOOD2); return m
 @thing('hang', 220, .3)
 def hang(far):      # 5 m of a clipped hedge behind a low fence of split bamboo
-    m = M(630); R = np.random.default_rng(2); [m.ball(x, .55, .15, R.uniform(.42, .55), tint('#4d7a34', R.uniform(.85, 1.15)), N(far, 8, 5), sy=1.05) for x in np.arange(-2.3, 2.5, .5 if not far else .9)]
+    m = M(630); R = np.random.default_rng(2); [m.ball(x + R.uniform(-.1, .1), .42 + R.uniform(-.05, .12), .22 + R.uniform(-.16, .16), R.uniform(.34, .52), tint('#4d7a34', R.uniform(.8, 1.2)), N(far, 8, 5), sy=1.1) for x in np.arange(-2.4, 2.5, .3 if not far else .8)]; (not far) and [m.quad((x, y, z), (x + .16, y + .1, z), (x + .13, y + .30, z - .05), (x - .02, y + .2, z - .05), tint('#6a9a3e', R.uniform(.8, 1.25)), both=True) for x, y, z in ((R.uniform(-2.5, 2.4), R.uniform(.3, .85), R.uniform(-.25, .6)) for _ in range(90))]
     if not far: [m.rod((x, 0, -.32), (x + .02, .95, -.32), .025, .02, 4, '#b89a60') for x in np.arange(-2.45, 2.5, .22)]
     m.box(0, .72, -.34, 5, .05, .04, '#a88a50'); return m
 @thing('quan', 300, .6)
@@ -469,7 +470,7 @@ def needle(k):
     def f(far):
         m = M(640 + k); R = np.random.default_rng(k + 90); n = (9, 13, 7, 16)[k]; big = (3.4, 5.4, 7.6, 2.4)[k]
         for i in range(n):
-            a = R.uniform(0, 6.28); r = big * .62 * math.sqrt(R.random()); x, z = math.cos(a) * r * 1.35, math.sin(a) * r; h = big * R.uniform(.45, 1.0) * (1.15 - r / big); s = big * R.uniform(.16, .28); seg = N(far, 7, 5); lx, lz = R.normal(0, .10) * h, R.normal(0, .10) * h; lv = N(far, 5, 3); K = [R.uniform(.62, 1.35) for _ in range(seg)]; c = tint('#99958a', R.uniform(.82, 1.12)); rings = []
+            a = R.uniform(0, 6.28); r = big * .62 * math.sqrt(R.random()); x, z = math.cos(a) * r * 1.35, math.sin(a) * r; h = big * R.uniform(.45, 1.0) * (1.15 - r / big); s = big * R.uniform(.16, .28); seg = N(far, 7, 5); lx, lz = R.normal(0, .10) * h, R.normal(0, .10) * h; lv = N(far, 5, 3); K = [R.uniform(.62, 1.35) for _ in range(seg)]; c = tint('#a29c8c', R.uniform(.82, 1.10)); rings = []
             for j in range(lv + 1): t = j / lv; w = s * (1 - t) ** .8 * (1 + .22 * math.sin(j * 2.3 + i)) + .02; rings.append([(x + lx * t + math.cos(q / seg * 6.283) * w * K[q] * 1.25, -1.2 + (h + 1.2) * t + (R.uniform(-.05, .05) * h if 0 < j < lv else 0), z + lz * t + math.sin(q / seg * 6.283) * w * K[(q + 2) % seg]) for q in range(seg)])
             for j in range(lv):
                 for q in range(seg): p = (q + 1) % seg; m.quad(rings[j][p], rings[j][q], rings[j + 1][q], rings[j + 1][p], tint(c, (.66 if (q + i) % 3 == 0 else 1.0) * (.78 + .30 * j / lv) * R.uniform(.92, 1.07)))
@@ -493,7 +494,7 @@ def tuongda(far):      # 4 m of low wall for the climb's outer edge: squared lim
 
 @thing('vongcanh', 900, 0)
 def vongcanh(far):      # a small round pavilion on the ridge, six posts, one roof
-    m = M(648); s = 6; m.lathe(0, -2.2, 0, [(3.6, 0), (3.6, 2.4), (3.3, 2.5)], N(far, 18, 9), STONE); m.lathe(0, .3, 0, [(3.3, 0), (.01, .02)], N(far, 18, 9), STONE3); [m.rod((math.cos(a) * 2.6, .3, math.sin(a) * 2.6), (math.cos(a) * 2.6, 3.4, math.sin(a) * 2.6), .16, .14, N(far, 8, 5), '#a8482e') for a in np.arange(s) / s * 6.283]; m.lathe(0, 3.3, 0, [(4.0, .25), (3.2, .2), (2.0, .9), (.8, 1.9), (.12, 2.7), (.2, 3.0), (.01, 3.6)], 6, TILE); [silk(m, math.cos(a) * 3.2, 3.0, math.sin(a) * 3.2, .24, '#e89a34', far) for a in np.arange(3) / 3 * 6.283]; return m
+    m = M(648); s = 6; m.lathe(0, -2.2, 0, [(3.6, 0), (3.6, 2.4), (3.3, 2.5)], N(far, 18, 9), STONE); m.lathe(0, .3, 0, [(3.3, 0), (.01, .02)], N(far, 18, 9), STONE3); [m.rod((math.cos(a) * 2.6, .3, math.sin(a) * 2.6), (math.cos(a) * 2.6, 3.4, math.sin(a) * 2.6), .16, .14, N(far, 8, 5), '#96543a') for a in np.arange(s) / s * 6.283]; m.lathe(0, 3.3, 0, [(4.0, .25), (3.2, .2), (2.0, .9), (.8, 1.9), (.12, 2.7), (.2, 3.0), (.01, 3.6)], 6, TILE); [silk(m, math.cos(a) * 3.2, 3.0, math.sin(a) * 3.2, .24, '#e89a34', far) for a in np.arange(3) / 3 * 6.283]; return m
 
 
 def dragon_line():

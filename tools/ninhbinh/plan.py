@@ -78,6 +78,8 @@ def curve(P, n=14):
 
 
 # Tam Cốc: the landing's basin between the last bend and the village street, the river out of it
+QUAY = unary_union([strip(0, 460, -9.6, 0), strip(END - 64, END, -9.6, 0)])
+PIER = strip(194, 232, -27, 0)                    # the boat station stands on it
 BASIN = Polygon([(-9, -80), (-12, 30), (-26, 120), (-52, 210), (-130, 260), (-260, 235), (-330, 110), (-320, -60), (-230, -190), (-90, -240), (20, -225), (48, -190), (20, -130)]).buffer(14).buffer(-14)
 RIVER1 = strip(150, SWAP + 8, lambda m: -wave(m, 46, (11, 90, 0), (8, 211, 1)), lambda m: -wave(m, 10.5, (2.0, 60, 2)) - 4 * max(0, 1 - abs(m - 700) / 200))
 CROSS = LineString([tuple(at(SWAP, -40, -26)), tuple(at(SWAP, -16, -6)), tuple(at(SWAP, 16, 6)), tuple(at(SWAP, 40, 28))]).buffer(9.5)
@@ -93,7 +95,7 @@ MOAT = unary_union([strip(GATE1 - 250, GATE1 - 9, 9.5, 24), strip(GATE1 - 250, G
 # the lotus valley: ponds with dykes between them
 LOTUS = [strip(a, b, *sorted((sd * 7.8, sd * w))) for a, b, sd, w in ((12960, 13260, -1, 80), (13000, 13400, 1, 96), (13290, 13640, -1, 110), (13430, 13800, 1, 84), (13670, 14020, -1, 92), (13830, 14160, 1, 120), (14050, 14420, -1, 120), (14300, 14640, 1, 104), (14450, 14800, -1, 86), (14670, 15020, 1, 90), (14840, 15190, -1, 120), (15050, 15420, 1, 116), (15220, 15560, -1, 96), (15450, 15760, 1, 86))]
 # home: the river that winds under the dragon's ridge through ripe rice, down to the landing
-RIVER3 = [(-650, 4100, 13), (-420, 3700, 14), (-560, 3300, 14), (-300, 2960, 15), (-40, 3120, 15), (200, 2960, 15), (170, 2640, 16), (-90, 2480, 16), (-170, 2200, 16), (40, 2000, 17), (120, 1740, 17), (60, 1480, 17), (270, 1270, 17), (440, 1010, 17), (560, 820, 17), (585, 640, 17), (460, 430, 17), (400, 220, 17), (330, 30, 18), (215, -105, 19), (110, -138, 12), (10, -170, 12)]
+RIVER3 = [(-650, 4100, 16), (-420, 3700, 18), (-560, 3300, 20), (-260, 2960, 24), (60, 3180, 30), (430, 3080, 36), (500, 2800, 40), (300, 2600, 40), (20, 2540, 38), (-120, 2260, 34), (90, 2050, 26), (140, 1760, 19), (60, 1480, 17), (270, 1270, 17), (440, 1010, 17), (560, 820, 17), (585, 640, 17), (460, 430, 17), (400, 220, 17), (330, 30, 18), (215, -105, 19), (110, -138, 12), (10, -170, 12)]
 HOME = unary_union([LineString([a[:2], b[:2]]).buffer((a[2] + b[2]) / 2) for C in [curve(RIVER3)] for a, b in zip(C, C[1:])])
 LANE = LineString(L)
 ZONES = [('Bến Tam Cốc', unary_union([BASIN, RIVER1, CROSS, RIVER2, FLOOD, RIVER_IN])), ('Hồ Tràng An', LAKES.difference(unary_union(GROVES))), ('Hào Hoa Lư', MOAT), ('Đầm sen', unary_union(LOTUS)), ('Sông Ngô Đồng', HOME)]
@@ -101,14 +103,18 @@ ZONES = [('Bến Tam Cốc', unary_union([BASIN, RIVER1, CROSS, RIVER2, FLOOD, R
 OUTLET = find(48, -160, 22000)                   # the last bridge: the river comes home into the landing's basin
 UNDER = [(SWAP - 9.5, SWAP + 9.5), (BRIDGE[0] + 4, BRIDGE[1] - 4), (OUTLET - 9, OUTLET + 9)]
 # ground level with the road beside it: from, to, side, how far out
-LEVEL = [(0, 260, 1, 30), (END - 220, END, 1, 30), (HOA - 60, HOA + 60, -1, 60), (HOA - 60, HOA + 60, 1, 34), (GATE1 - 20, GATE2 + 20, -1, 26), (GATE1 - 20, GATE2 + 20, 1, 26)]
-DRAGON = (1150., 2745.)
+LEVEL = [(0, 260, 1, 30), (END - 220, END, 1, 30), (HOA - 60, HOA + 60, -1, 60), (HOA - 60, HOA + 60, 1, 34), (GATE1 - 20, GATE2 + 20, -1, 26), (GATE1 - 20, GATE2 + 20, 1, 26), (0, 452, -1, 9.4), (END - 60, END, -1, 9.4), (196, 230, -1, 25), (7560, 7780, 1, 40)]
+# the ridge: its spine [x, y, height]
+SPINE = [(1010, 4060, 12), (1060, 3860, 30), (1050, 3700, 56), (1090, 3520, 78), (1130, 3300, 97), (1165, 3120, 107), (1185, 2960, 114), (1212, 2800, 122), (1222, 2660, 116), (1230, 2520, 100), (1220, 2360, 76), (1170, 2220, 46), (1100, 2080, 18)]
+DRAGON = tuple(float(v) for v in at(TOP + 128, -29))            # on its rock beside the crest, over the road
+PEAK = (1207., 2768.)                            # the top of the ridge: the stairs lead up to it
+TEMPLE = tuple(at(7010) + 300 * way(7010) + np.array((-26., 0.)))
 # name, place on the plan, height, width
-SIGHTS = [('The towers of the causeway', (-3000, 3300), 188, 300), ('The lake temple of Tràng An', tuple(at(7010, 0, 0) + 330 * way(7010)), 24, 40), ('Hoa Lư', tuple(at(GATE1)), 16, 26), ('The stone dragon', DRAGON, 128, 60)]
+SIGHTS = [('The towers of the causeway', (-3000, 3300), 188, 300), ('The lake temple of Tràng An', TEMPLE, 24, 40), ('Hoa Lư', tuple(at(GATE1)), 16, 26), ('The stone dragon', DRAGON, 128, 60)]
 def water():
     """[(name, polygon)]: the road's own bank kept dry"""
     dry = unary_union([LineString([tuple(at(m)) for m in np.arange(a, b + .1, 4)]).buffer(6.4) for a, b in ((0, UNDER[0][0]), (UNDER[0][1], UNDER[1][0]), (UNDER[1][1], UNDER[2][0]), (UNDER[2][1], END))]); out, had = [], None
-    for n, g in ZONES: g = g.difference(dry); g = g.difference(had) if had is not None else g; had = g if had is None else had.union(g); out.append((n, g.buffer(-2).buffer(2)))
+    for n, g in ZONES: g = g.difference(dry).difference(PIER).difference(QUAY); g = g.difference(had) if had is not None else g; had = g if had is None else had.union(g); out.append((n, g.buffer(-2).buffer(2)))
     return out
 
 

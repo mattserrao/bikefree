@@ -32,8 +32,7 @@ def road(x, y):
     q = np.c_[np.ravel(x), np.ravel(y)]; r, i = _T.query(q, workers=-1); v = q - plan.L[i]; u = plan._u[i]; sh = np.shape(x); return r.reshape(sh), plan.S[i].reshape(sh), np.where(u[:, 0] * v[:, 1] - u[:, 1] * v[:, 0] > 0, -1, 1).reshape(sh), _Z[i].reshape(sh)
 
 
-# the ridge: its spine [x, y, height]
-SPINE = [(1010, 4060, 12), (1060, 3860, 46), (1050, 3700, 88), (1090, 3520, 104), (1130, 3300, 112), (1165, 3120, 116), (1185, 2960, 119), (1212, 2800, 122), (1222, 2660, 116), (1230, 2520, 100), (1220, 2360, 76), (1170, 2220, 46), (1100, 2080, 18)]
+SPINE = plan.SPINE
 def ridge_field():
     P, Z = [], []; a, b = plan.FOOT - 60, plan.DOWN + 30
     for m in np.arange(a, b, 26.): P.append(plan.at(m)); Z.append(float(plan.height(m)))
@@ -63,7 +62,7 @@ def shape(X, Y):
     # under the road: its own bank, level for a cart's width; under a bridge the water runs on
     wet = np.zeros(h.shape, bool)
     for a, b_ in plan.UNDER: wet |= (m > a) & (m < b_)
-    keep = S(12.5, 6.0, r) * ~wet; h = h + (z - .42 - h) * keep; mid = (m > plan.FOOT - 40) & (m < plan.DOWN + 40); k2 = S(24, 9, r) * mid; h = h + (z - .45 - .02 * r - h) * k2; ids[(r < 6) & ~wet] = 0
+    keep = S(12.5, 6.0, r) * ~wet; h = h + (z - .42 - h) * keep; mid = (m > plan.FOOT - 40) & (m < plan.DOWN + 40); k2 = S(24, 9, r) * mid; h = h + (z - .45 - .02 * r - h) * k2; ids[(r < 9.8) & ~wet] = 0      # (the lakes' own map has cells of ten metres: none may touch the road)
     a, b_ = plan.CAVE; inn = (m > a - 2) & (m < b_ + 2); h = np.where(inn & (r < 250), np.where((side < 0) & (r > 6.8), np.where(r < 26, -1.2, 1.7), np.where(r < 9, z - .42, 1.7)), h); ids[inn & (r < 250)] = 0      # (the cave: its floor and its river's bed; the mountain over it is a model, js/engine/karst-cave.js)
     # the finish and the landing's quay, Hoa Lư's court, lie level with the road
     for a0, b0, sd, wide in plan.LEVEL: k3 = S(a0 - 14, a0, m) * S(b0 + 14, b0, m) * S(wide + 8, wide, r) * (side == sd) * (ids == 0); h = h + (z - .42 - h) * k3
