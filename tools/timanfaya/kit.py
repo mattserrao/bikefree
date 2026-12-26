@@ -173,6 +173,16 @@ def puente(far):      # the bridge over the burning arm: parapets laid of rough 
     for i in range(n):      # the vault itself, red with what runs under it
         a_, b_ = -1 + 2 * i / n, -1 + 2 * (i + 1) / n; f = lambda t: -4.6 + 3.7 * math.sqrt(max(0, 1 - t * t)); w = L / 2 - 1.0; both(m, (a_ * w, f(a_), -4.8), (b_ * w, f(b_), -4.8), (b_ * w, f(b_), 4.8), (a_ * w, f(a_), 4.8), '#8a2c12', .25)
     m.box(0, -.95, 0, L, .30, 9.4, tint(BASALT, .9)); return m
+@thing('arco', 900, 0)
+def arco(far): m = M(103); [m.box(q * 2.5, -.6, .2, .8, 4.0, .7, WHITE) for q in (-1, 1)]; m.box(0, 3.4, .2, 6.2, .6, .8, WHITE); m.box(0, 4.0, .2, 6.5, .14, 1.0, BASALT); [m.box(q * 2.5, -.6, .2, .9, .9, .8, BASALT) for q in (-1, 1)]; [m.box(q * 2.06, .1, -1.15 + .05, .10, 2.7, 2.1, GREEN) for q in (-1, 1)]; boug(m, 2.0, 4.1, 0, 2.6, 1.5, far, 4); return m
+@thing('pista', 420, 0)
+def pista(far):      # 5 m of a farm track (along x): pressed pale earth, two worn wheel lines, edges that run out into the ash
+    m = M(104); R = np.random.default_rng(1040); n = 6 if not far else 2; X = np.linspace(-3.0, 3.0, n + 1); P = []
+    for i, x in enumerate(X): e = [-1.95 + (R.uniform(-.28, .28) if 0 < i < n else 0), -1.55, -1.05, -.45, .45, 1.05, 1.55, 1.95 + (R.uniform(-.28, .28) if 0 < i < n else 0)]; P.append([(x, y, z) for z, y in zip(e, (-.10, .035, .05, .065, .065, .05, .035, -.10))])
+    T = ('#2c2522', '#43362e', '#57473a', '#40342c', '#57473a', '#43362e', '#2c2522')
+    for i in range(n):
+        for k in range(7): m.quad(P[i][k], P[i][k + 1], P[i + 1][k + 1], P[i + 1][k], tint(T[k], R.uniform(.985, 1.015)))
+    return m
 @thing('zanja', 420, 0)
 def zanja(far):      # 6 m of a straight vineyard wall: loose black stones, vines on the lee side in a furrow of ash
     m = M(102); R = np.random.default_rng(1020); n = 13 if not far else 4

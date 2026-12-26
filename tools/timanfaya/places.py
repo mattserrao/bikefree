@@ -26,6 +26,7 @@ def apply(S, api):
         {'fromM': 11330, 'toM': 12500, 'wallM': [0, 1.3], 'outM': 80, 'thick': .45, 'torn': .4}, {'fromM': 14480, 'toM': 14900, 'side': 'left', 'wallM': [0, 1.2], 'outM': 60, 'thick': .7, 'torn': .5}, {'fromM': 15300, 'toM': 17200, 'wallM': [0, 1.0], 'outM': 90, 'thick': .35, 'torn': .5}, {'fromM': 17200, 'toM': 18330, 'side': 'right', 'wallM': [.2, 2.4], 'outM': 90, 'thick': .55, 'torn': .7}, {'fromM': 18520, 'toM': 19780, 'side': 'right', 'wallM': [.2, 2.4], 'outM': 90, 'thick': .55, 'torn': .7}],
         'gaps': [[5880, 6010, 'right'], [6560, 6680, 'left'], [18120, 18440, 'right']]}
     FARMS = []
+    pista = lambda m, s, far_, a=6.4: [T('pista', m, s, round(a + 4.7 * k, 2), rot=90) for k in range(int((far_ - a) / 4.7) + 1)]      # (a track that leaves the road)
     S['winePits'] = {'leaf': '#22381a', 'leaf2': '#40561f', 'fields': [{'fromM': a, 'toM': b, 'side': s, 'fromLat': 8.2, 'toLat': o} for a, b, s, o in ((1700, 4860, 'left', 300), (1700, 4860, 'right', 270))], 'gaps': [[M.BODEGA - 34, M.BODEGA + 40, 'left', 48], [2290, 2330, 'right', 34], [3660, 4330, 'right', 62], [3728, 3764, 'left', 130], [2522, 2578, 'left', 36], [2967, 3023, 'right', 36], [4537, 4593, 'right', 36], [4140, 4180, 'left', 30]], 'windDeg': 40, 'seed': 3}
     # Yaiza
     A = ['casa3', 'casa0', 'casona0', 'casa6', 'casa1', 'casa4', 'casa2', 'casa7', 'casa5']; B = ['casa7', 'casa4', 'casa1', 'casa5', 'casona1', 'casa2', 'casa0', 'casa3', 'casa6']
@@ -58,7 +59,7 @@ def apply(S, api):
     for m, s, l in ((2050, 'left', 12.4), (2620, 'right', 11.8), (3000, 'left', 12.6), (3620, 'right', 12), (4420, 'right', 12.6)): T('vendimia', m, s, l, rot=R.randint(-40, 40)); T('cesto', m + 3, s, 7.4)
     # two white farms among the vines, palms at their doors
     for m, s, n1, n2, k in ((2545, 'left', 'casona1', 'casa6', 1), (2990, 'right', 'casa7', 'casona0', 2), (4560, 'right', 'casa3', 'casa2', 3)):
-        T(n1, m, s, 17); T(n2, m + 17, s, 20); T('porton', m - 12, s, 12.5); T('tapia_b', m - 16.2, s, 12.5); T('tapia', m - 7.8, s, 12.5); T('barriles', m + 6, s, 13); T('tinaja', m - 4, s, 14); T('macetas', m + 1, s, 14.5); T('cardon', m + 27, s, 13, scale=1.4); T('mesas', m + 12, s, 11.5); FARMS.append((m, s))
+        T(n1, m, s, 17); T(n2, m + 17, s, 20); T('arco', m - 12, s, 12.5); pista(m - 12, s, 24); T('tapia_b', m - 16.2, s, 12.5); T('tapia', m - 7.8, s, 12.5); T('barriles', m + 6, s, 13); T('tinaja', m - 4, s, 14); T('macetas', m + 1, s, 14.5); T('cardon', m + 27, s, 13, scale=1.4); T('mesas', m + 12, s, 11.5); FARMS.append((m, s))
     T('carreta', 3790, 'left', 9.6, rot=80); T('burro', 3793.5, 'left', 9.4, rot=80)
     # the other way to plant a vine here: straight walls of loose stone, a white farm at the end of its track; a track to a house on the left
     for i in range(9):
@@ -68,7 +69,7 @@ def apply(S, api):
             if 3752 < m < 3778 and i < 9 or R.random() < .03: continue
             T('zanja', round(m, 1), 'right', round(lat + .5 * R.uniform(-1, 1), 2), rot=180 + R.randint(-3, 3))
     for n, m, l, r in (('casa3', 3765, 76, 0), ('casa2', 3783, 79, 0), ('casa_l0', 3747, 78, 0), ('casa5', 3746, -88, 0), ('casa6', 3762, -92, 0)): T(n, m, 'right' if l > 0 else 'left', abs(l), rot=r)
-    for s, m0 in (('right', 3765), ('left', 3746)): T('porton', m0, s, 13, scale=1.15); T('tapia_b', m0 - 6.6, s, 13.2); T('tapia', m0 + 6.6, s, 13.2); T('cardon', m0 - 11, s, 12.6, scale=1.5); T('drago', m0 + 13, s, 15 if s == 'left' else 70, scale=1.2)
+    for s, m0 in (('right', 3765), ('left', 3746)): T('arco', m0, s, 13); pista(m0, s, 72 if s == 'right' else 82); T('tapia_b', m0 - 6.6, s, 13.2); T('tapia', m0 + 6.6, s, 13.2); T('cardon', m0 - 11, s, 12.6, scale=1.5); T('drago', m0 + 13, s, 15 if s == 'left' else 70, scale=1.2)
     for m, s, l in ((3700, 'right', 12.6), (3850, 'right', 18.2), (4010, 'right', 12.7), (4120, 'right', 23.6)): T('vendimia', m, s, l, rot=R.randint(-40, 40)); T('cesto', m + 3, s, l + .3)
     T('burro', 3802, 'right', 12.6, rot=70); T('carreta', 3798, 'right', 12.6, rot=70)
     # the park's gate, the chapel in the black, its lizard
@@ -82,7 +83,9 @@ def apply(S, api):
     # the salt of Janubio: its pans, its two mills, a look-out on the road above
     q = plan.SALT; S['saltPans'] = [{'at': [round(float(v), 7) for v in plan.ll(*q['c'])], 'headDeg': q['head'], 'halfU': q['half'][0] - 4, 'halfV': q['half'][1] - 4, 'y': q['level'], 'cellM': [16, 11.5], 'cones': 190, 'heaps': [[-60, -118, 7], [-42, -119, 5], [-74, -120, 4.5]], 'seed': 5}]
     T('molino', 12352, 'left', 44, rot=40, scale=.9); T('faro', 12628, 'left', 34, rot=-20); [T('valla', 11930 + 6 * k, 'left', 7.2) for k in range(9)]; T('banco', 11950, 'left', 8.4, rot=180)
+    pista(1684, 'right', 40); pista(8206, 'right', 16); pista(12322, 'left', 38)
     # the round house on the hot hill
+    pista(15701, 'right', 26)
     T('islote', 15725, 'right', 27)
     # El Golfo: the look-out, the red wall, the houses by the sea
     S['shoreRock'] = {'walls': [{'fromM': 12800, 'toM': 13690, 'side': 'right', 'footM': 9.2, 'leanM': 13, 'seed': 4}],
@@ -100,7 +103,7 @@ def apply(S, api):
     # a stone every kilometre
     for k in range(1, 20):
         if not M.TUBE < k * 1000 < M.TUBE_END: T('mojon', k * 1000, 'right', 5.4, foot=False)
-    S['roadKit'] = {'kit': KIT, 'items': I, 'lie': {'tapia': 6, 'tapia_b': 6, 'tapia_p': 6, 'valla': 6}}
+    S['roadKit'] = {'kit': KIT, 'items': I, 'lie': {'tapia': 6, 'tapia_b': 6, 'tapia_p': 6, 'valla': 6, 'pista': 5}}
     row = lambda a, b, l, s, st: {'fromM': a, 'toM': b, 'lateralM': l, 'side': s, 'kinds': ['palmizio0', 'palmizio1'], 'stepM': st}
     from newfive_scenes import row as row_
     S['treeRows'] = [row_(300, 1180, 7.4, 'left', ('palmizio0', 'palmizio1'), 58), row_(330, 660, 7.4, 'right', ('palmizio0', 'palmizio1'), 61), row_(812, 1180, 7.4, 'right', ('palmizio0', 'palmizio1'), 57), row_(700, 766, 14.5, 'right', ('palmizio0', 'palmizio1'), 21), row_(1230, 1640, 9.5, 'both', ('palmizio0', 'palmizio1'), 74), row_(3290, 3372, 9.5, 'left', ('palmizio0', 'palmizio1'), 27), *[row_(a, b, l, s, ('palmizio0', 'palmizio1'), 15) for a, b, l, s in ((3742, 3800, 68, 'right'), (3730, 3776, 80, 'left'))], *[row_(m - 20, m + 34, 9.6, s, ('palmizio0', 'palmizio1'), 18) for m, s in FARMS], row_(2292, 2330, 10, 'right', ('palmizio1', 'palmizio0'), 17), row_(13800, 14420, 7.6, 'right', ('palmizio0', 'palmizio1'), 88)]
