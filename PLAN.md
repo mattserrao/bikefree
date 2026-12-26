@@ -4149,13 +4149,21 @@ One damp road surface with about 200 junctions, PPG Place as mirrored glass, the
 - [x] Shared engine: distance to the road line for trees and poles, heights kept for things at sea, homes by their front door, rock, wet roads, own weather on five routes, Uyuni's gold and mirror
 - [ ] Still open: famous sights, repeated faults, the weakest routes (Project doc route-audit-fixes-2026-12-23)
 
-## v1.124.0 — Ninh Bình: the Pittsburgh treatment (branch `treat-ninhbinh-test`, PR #371, 26 Dec)
+## v1.125.0 — Ninh Bình: the Pittsburgh treatment (branch `treat-ninhbinh-test`, PR #371, 26 Dec)
 
 - Accepted by the owner on 26 Dec 2026. A new 22.3 km loop drawn by hand (was 24.5) in the first gold of the day: the boat landing of Tam Cốc, a causeway among limestone towers that stand on their own reflections, the lantern cave with a river beside the road and egrets at its mouth, the lakes of Tràng An, the gates of Hoa Lư, a lotus valley, one timed climb (1.82 km at 5.1 %) to a stone dragon with the valley below.
 - Race, segments and achievements follow the new line; "Past Tràng An and Hoa Lư" and "finish the loop" keep their ids. All map houses are gone; own villages instead.
 - Built from one plan (`tools/ninhbinh/plan.py`), kit in `models/ninhbinh/`, menu picture new. New parts, off unless asked: `karstTowers`, `riverCave`, `waterMist`, `stillLake.spans`, flooded rice (`under.more: ['deltarice']`), `bore.bowed` and `rim`.
 - For every route: `groundFlocks` now also fly on scenes without placed models.
 - Review 20/30 before its fixes, own score 26 after them. On High 132 draws and 1.5 M triangles on average (it was up to 7.4 M). Left: the lake temple is small from the road, no true mirror at the finish, the slope left of the dragon is plain, the cave river is dull on phones; frame rate, motion and a real phone not checked.
+
+## v1.124.0 — Vík: the Pittsburgh treatment (branch `treat-vik-test`, PR #377, 26 Dec)
+
+- Accepted by the owner on 26 Dec 2026. Sun between dark showers: straight at a 90 m Skógafoss in its cliff, behind a second fall, a glacier, black sand with an aeroplane wreck, Pétursey and its lupins, Dyrhólaey's arch and basalt columns, the pass, then Vík with its church on the hill and a finish over the black beach to the sea stacks.
+- **Shorter:** 20.5 km (was 33.7), 160 m of climbing (was 226), by the owner's choice. The land along the road was squeezed and shaped anew; the pass keeps its old road and land. The timed Reynisfjall climb measures 2.24 km (was 2.16), so old times don't compare.
+- Built in `tools/vik/` (plan, land, paint, rock sculpted in Python), own models in `models/vik/`, Iceland's shared ones from `models/island/`.
+- **New part, off unless asked:** `sculptedRock` (`toolbox/landscape/sculpted-rock.js`: large cliffs from one packed file, with a level for far off); `braids[].colors.bank`.
+- **Review agent 22/30, own score 25/30 after the fixes.** Average 97 draws, 1.31 M triangles on High. Still weak: fair-weather clouds low in the sky, km 13–15 plain, faint village lanes. Not checked: real frame rate, a real phone, motion.
 
 ## v1.123.0 — Stelvio: the Pittsburgh treatment (branch `treat-stelvio-test`, PR #372, 26 Dec)
 

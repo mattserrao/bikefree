@@ -3989,42 +3989,46 @@
 }
 ],
 "vik": [
-{
-"atM": 60,
-"why": "start"
-},
-{
-"atM": 6420,
-"why": "emptiest stretch"
-},
-{
-"atM": 13200,
-"why": "between"
-},
-{
-"atM": 16590,
-"why": "between"
-},
-{
-"atM": 19970,
-"why": "between"
-},
-{
-"atM": 23360,
-"why": "between"
-},
-{
-"atM": 26750,
-"why": "between"
-},
-{
-"atM": 30130,
-"why": "between"
-},
-{
-"atM": 33520,
-"why": "finish"
-}
+ {
+  "atM": 60,
+  "why": "start"
+ },
+ {
+  "atM": 420,
+  "why": "Skógafoss"
+ },
+ {
+  "atM": 2110,
+  "why": "behind the fall"
+ },
+ {
+  "atM": 4000,
+  "why": "the glacier"
+ },
+ {
+  "atM": 6190,
+  "why": "the wreck"
+ },
+ {
+  "atM": 8450,
+  "why": "lupins"
+ },
+ {
+  "atM": 10600,
+  "why": "Dyrhólaey"
+ },
+ {
+  "atM": 14500,
+  "why": "the climb"
+ },
+ {
+  "atM": 18700,
+  "why": "the stacks"
+ },
+ {
+  "atM": 20340,
+  "why": "finish"
+ }
 ],
 "windypoint": [
 {
