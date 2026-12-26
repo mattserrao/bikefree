@@ -4726,6 +4726,18 @@
    "easeM": 26
   },
   {
+   "name": "The smith and the broken fork",
+   "fromM": 5156,
+   "toM": 5182,
+   "lat": 42.889375,
+   "lon": 0.0468678,
+   "topM": 1,
+   "maxDeg": 46,
+   "backM": 2,
+   "wideDeg": -10,
+   "easeM": 22
+  },
+  {
    "name": "The first sight of the Pic",
    "fromM": 8580,
    "toM": 8800,
@@ -4735,7 +4747,7 @@
    "maxDeg": 24,
    "backM": 5,
    "liftM": 3,
-   "downDeg": -5,
+   "downDeg": -13,
    "easeM": 50,
    "clearM": 110,
    "wideDeg": -26
@@ -4764,10 +4776,10 @@
    "maxDeg": 30,
    "backM": 5,
    "liftM": 1.5,
-   "downDeg": -5,
+   "downDeg": -11,
    "easeM": 50,
    "clearM": 110,
-   "wideDeg": -6
+   "wideDeg": 0
   },
   {
    "name": "The flock and the Pic",
@@ -4779,10 +4791,10 @@
    "maxDeg": 46,
    "backM": 5,
    "liftM": 2.5,
-   "downDeg": -5,
+   "downDeg": -12,
    "easeM": 50,
    "clearM": 110,
-   "wideDeg": 4
+   "wideDeg": 6
   },
   {
    "name": "Under the Pic",
@@ -4794,10 +4806,10 @@
    "maxDeg": 34,
    "backM": 5,
    "liftM": 1.5,
-   "downDeg": -5,
+   "downDeg": -15,
    "easeM": 50,
    "clearM": 110,
-   "wideDeg": 0
+   "wideDeg": 5
   },
   {
    "name": "Back down the valley",

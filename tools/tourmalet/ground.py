@@ -15,7 +15,10 @@ if __name__ == '__main__': open(os.path.join(ROOT, GRID), 'wb').write(raw(GRID))
 S = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((np.asarray(x, float) - a) / (b - a), 0, 1))
 UPHILL = np.array([way.side_up(m) for m in np.arange(len(way.A)) * way.STEP]); T = cKDTree(way.XY); SEAT = (np.arange(len(way.A)) * way.STEP, way.A[:, 2] - .14); PX, PY = plan.PIC; OLD = plan.xy(42.9366, .1420)
 # level ground: from, to, metres right of the road from, to, over the road, how wide its slope
-PADS = [(4, 500, -30, 30, -.16, 30), (900, 960, 5, 40, -.3, 20), (2180, 2245, 3, 16, -.25, 10), (6900, 7490, -30, 28, -.16, 30), (plan.SKI[0], plan.SKI[1], -38, -3, -.12, 22), (13140, 13190, -20, -3, -.12, 12), (plan.FLOCK - 60, plan.FLOCK + 60, -24, 22, -.3, 30), (17395, 17470, -16, -3, -.12, 10), (18585, 18745, -44, 26, -.12, 34)]
+PADS = [(4, 500, -30, 30, -.16, 30), (900, 960, 5, 40, -.3, 20), (2180, 2245, 3, 16, -.25, 10), (plan.FORGE - 14, plan.FORGE + 32, 3, 24, -.2, 16), (6900, 7490, -30, 28, -.16, 30), (plan.SKI[0], plan.SKI[1], -38, -3, -.12, 22), (13140, 13190, -20, -3, -.12, 12), (plan.FLOCK - 60, plan.FLOCK + 60, -24, 22, -.3, 30), (17395, 17470, -16, -3, -.12, 10), (18585, 18745, -44, 26, -.12, 34)]
+
+
+for _m, _l in plan.HUTS: _s, _l = plan.hut(_m, _l); PADS.append((_m - 6, _m + 6, *((-_l - 7, -_l + 3) if _s == 'left' else (_l - 3, _l + 7)), .5 if plan.hut(_m, 1)[0] == _s else -.4, 9))
 
 
 def near(x, y):

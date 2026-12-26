@@ -16,7 +16,9 @@ MILL, FOOTBRIDGES = 2210, (2010, 2560, 3660, 8230, 9260)
 # ---- the pass, the Pic
 from .peak import PEAK
 PIC = xy(*PEAK[:2])
-FLOCK = 15850
+FLOCK, FORGE = 15850, 5190
+HUTS = [(11700, 13), (12080, 13), (12950, 13), (13165, -10), (13700, 13), (14060, 13), (14470, 13), (15410, 13), (16230, 13), (16500, 13)]      # metre, metres out on the hill's side (−: the falling side)
+def hut(m, l): up = way.uphill(m); return ('left' if (up == 'left') == (l > 0) else 'right'), abs(l)
 TERRACES = [(14290, 15560), (16640, 18560)]      # legs held up by a coped wall
 COWS, DOG = ['charolais', 'charolais', 'brownSwiss'], 'mountainDog'
 CASTLE = (*xy(*way.at(1130, -122)), round(way.h(1130) + 41, 1)); CASTLE_YAW = 205      # (its hill: ground.py)

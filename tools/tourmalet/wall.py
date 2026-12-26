@@ -15,7 +15,7 @@ def hill(side, a, b):
 
 DROPS = []      # (from, to, checks: as tools/qc_course.mjs names them, where the land drops right behind a wall)
 def apply(S, api):
-    look = {'color': '#aaa495', 'cope': '#d8d2c3', 'offM': 4.95, 'parapetM': .74, 'leanM': .5, 'verge': '#66643c', 'vergeLowM': .16, 'maxM': 11, 'pierM': 0, 'minDropM': 1.0}
+    look = {'color': '#a49d8c', 'cope': '#c4bdac', 'offM': 4.95, 'parapetM': .74, 'leanM': .5, 'verge': '#66643c', 'vergeLowM': .16, 'maxM': 11, 'pierM': 0, 'minDropM': 1.0}
     S['terraceWalls'] = [{'fromM': A, 'toM': B, 'side': sd, **look, 'gaps': hill(sd, A, B)} for A, B in plan.TERRACES for sd in ('left', 'right')]
     f = plan.FLOCK; S['mountainRoad']['guardwalls'] = [{'fromM': a, 'toM': b, 'style': 'wbeam', 'dropM': 3, 'openAtBuildingsM': 14, 'tidy': True, 'minRunM': 24} for a, b in ((7520, 10350), (11420, 14280), (15640, f - 95), (f + 80, 16600))] + [{'fromM': 1500, 'toM': 6880, 'dropM': 3, 'openAtBuildingsM': 14, 'minRunM': 24}]
     S['mountainRoad']['chevrons'] = {'fromM': 10500, 'chevronDeg': 60}; S['hairpinWalls'] = {'skip': [list(q) for q in plan.TERRACES]}; S['groundMesh'] = {'fineCells': 48, 'fineRoad': True, 'wallFeet': True, 'easeM': [7, 26], 'terraces': [[a, b] for q in plan.TERRACES for a, b in legs(*q)]}

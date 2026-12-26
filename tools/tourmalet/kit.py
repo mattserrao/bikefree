@@ -10,7 +10,20 @@ from linncove.kit import person, hue
 import stelvio.street_kit as SV
 import transfagarasan.kit as TF
 KIT, REACH, FOOT = {}, {}, {}
-SLATE, SLATE2, SLATE3, STONE, STONED, STONEL, QUOIN, WOOD, WOODD, WOODL, WHITE, IRON, GLASS, GREEN = '#565b63', '#4d525a', '#626770', '#9a958a', '#716d64', '#bdb8ab', '#c9c3b4', '#7a5638', '#4d3626', '#a68057', '#f1ede2', '#2b2f33', '#2f3a40', '#4d6a30'
+SLATE, SLATE2, SLATE3, STONE, STONED, STONEL, QUOIN, WOOD, WOODD, WOODL, WHITE, IRON, GLASS, GREEN = '#565b63', '#4d525a', '#626770', '#8b8577', '#676258', '#aca695', '#a9a28f', '#7a5638', '#4d3626', '#a68057', '#f1ede2', '#2b2f33', '#2f3a40', '#4d6a30'
+
+
+def rubble(m, x0, x1, y0, y1, z, col, to=-1, top=None, ax=0, k=1.):
+    """a wall of laid stones: courses of uneven height, every stone a tone of its own, dark joints between; top(x) → the wall's upper edge there; ax 1: a side wall, in the plane x = z"""
+    R = m.R; y = y0
+    while y < y1 - .1:
+        h = R.uniform(.34, .56) * k; h = y1 - y if y1 - y - h < .24 else h; x = x0
+        while x < x1 - .05:
+            w = R.uniform(.45, 1.15) * k; w = x1 - x if x1 - x - w < .3 else w; e = min(y + h, *(top(q) for q in (x + .03, x + w - .03))) if top else y + h
+            if e > y + .1:
+                c = hue(hue(col, ('#5f5a50', '#b9b2a2', '#8a7a62', '#77787a')[int(R.integers(4))], R.uniform(.05, .42)), '#000000', 0); a, b, g = x + .025, x + w - .025, y + .025; P = [(a, g), (b, g), (b, e - .02), (a, e - .02)]; m.face(*[((u, v, z + .02 * to) if not ax else (z + .02 * to, v, u)) for u, v in P], c, (0, 0, to) if not ax else (to, 0, 0))
+            x += w
+        y += h
 
 
 def thing(name, reach=150, foot=.5):
@@ -31,7 +44,7 @@ def roof(m, w, d, y, rise, col, over=.45, hip=0., z0=0.):
 
 
 def ends(m, w, d, y0, y, rise, col, hip):      # the two side walls, up to the slates
-    for t in (-1, 1): x = t * w / 2; m.face((x, y0, 0), (x, y0, d), (x, y, d), (x, y, 0), col, (t, 0, 0)); hip or m.tri((x, y, 0), (x, y, d), (x, y + rise, d / 2), col, (t, 0, 0))
+    for t in (-1, 1): x = t * w / 2; m.face((x, y0, 0), (x, y0, d), (x, y, d), (x, y, 0), col, (t, 0, 0)); hip or m.tri((x, y, 0), (x, y, d), (x, y + rise, d / 2), col, (t, 0, 0)); d > 9.5 and [(m.box(x + t * .02, h, z, .08, 1.55, 1.15, QUOIN), m.box(x + t * .04, h + .1, z, .10, 1.3, .9, GLASS)) for z in (d * .28, d * .72) for h in ((1.3, 4.1) if y > 5 else (1.3,))]
 
 
 def window(m, x, y, w, h, far, sh, lit=0, z=0.):
@@ -49,9 +62,12 @@ def dormer(m, x, y, z, far, col, wall=WHITE):
     m.tri((x - .7, y + 1.48, z - .02), (x + .7, y + 1.48, z - .02), (x, y + 2.25, z - .02), wall, (0, 0, -1))
 
 
+stones = rubble
+
+
 def maison(seed, wall, sh, w=8.4, floors=3, d=10.5, rise=5.4, col=SLATE, shop=None, hip=0., rubble=False):
     def f(far):
-        m = K(seed); fh = 2.95; g = 3.3; top = g + fh * (floors - 1) + .35; body = STONE if rubble else wall; m.box(0, -1.2, d / 2, w - .02, 1.75, d, STONED); m.face((-w / 2, .5, 0), (w / 2, .5, 0), (w / 2, top, 0), (-w / 2, top, 0), body, (0, 0, -1)); m.face((-w / 2, .5, d), (w / 2, .5, d), (w / 2, top, d), (-w / 2, top, d), body, (0, 0, 1)); ends(m, w, d, .5, top, rise, body, hip); roof(m, w, d, top, rise, col, hip=hip)
+        m = K(seed); fh = 2.95; g = 3.3; top = g + fh * (floors - 1) + .35; body = STONE if rubble else wall; m.box(0, -1.2, d / 2, w - .02, 1.75, d, STONED); m.face((-w / 2, .5, 0), (w / 2, .5, 0), (w / 2, top, 0), (-w / 2, top, 0), hue(body, '#000000', .3) if rubble and not far else body, (0, 0, -1)); rubble and not far and stones(m, -w / 2, w / 2, .5, top, 0, STONE); m.face((-w / 2, .5, d), (w / 2, .5, d), (w / 2, top, d), (-w / 2, top, d), body, (0, 0, 1)); ends(m, w, d, .5, top, rise, body, hip); roof(m, w, d, top, rise, col, hip=hip)
         n = 3 if w > 8 else 2; X = [(i - (n - 1) / 2) * w / n * .94 for i in range(n)]
         for s in (-1, 1):      # corner stones, long and short by turns
             m.F(s * w / 2 - (.46 if s > 0 else 0), s * w / 2 + (.46 if s < 0 else 0), .5, top, -.03, QUOIN) if far else [m.F(s * w / 2 - ((.62, .40)[i % 2] if s > 0 else 0), s * w / 2 + ((.62, .40)[i % 2] if s < 0 else 0), .5 + i * .42, .5 + i * .42 + .39, -.03, QUOIN) for i in range(int((top - .5) / .42))]
@@ -73,8 +89,8 @@ def maison(seed, wall, sh, w=8.4, floors=3, d=10.5, rise=5.4, col=SLATE, shop=No
     return f
 
 
-HOUSES = [dict(wall='#e6dfd0', sh='#7d3a30', floors=3, w=8.6, shop='#3f5a4a'), dict(wall='#cfc8b9', sh='#5b6f7a', floors=2, w=7.4, rubble=True, rise=5.0), dict(wall='#ded3bd', sh='#4f6a52', floors=3, w=9.4, col=SLATE2, hip=1.), dict(wall='#efeade', sh='#6e7f8c', floors=3, w=7.6, shop='#7a2f2a'),
-          dict(wall='#d3cdc2', sh='#6b4a34', floors=2, w=8.8, col=SLATE3, rise=5.8), dict(wall='#e9dcc4', sh='#5a7488', floors=3, w=8.2, rubble=False, hip=1., rise=5.0), dict(wall='#c9c2b2', sh='#8a3f35', floors=3, w=8.0, rubble=True, col=SLATE2), dict(wall='#f0ece3', sh='#5f7a60', floors=2, w=9.0, shop='#35506b', rise=5.6)]
+HOUSES = [dict(wall='#bab3a4', sh='#6d3730', floors=3, w=8.6, shop='#3f5a4a', rise=6.0), dict(wall='#a39c8e', sh='#4f6673', floors=2, w=7.4, rubble=True, rise=6.0), dict(wall='#aaa08c', sh='#4a5f4a', floors=2, w=9.4, col=SLATE2, hip=1., rise=6.6), dict(wall='#cbc6ba', sh='#66757f', floors=2, w=7.6, shop='#7a2f2a', rise=6.2),
+          dict(wall='#98907f', sh='#6b4a34', floors=2, w=8.8, col=SLATE3, rise=6.4, rubble=True), dict(wall='#b8a68b', sh='#46647a', floors=3, w=8.2, hip=1., rise=5.6), dict(wall='#a59c8a', sh='#7a4a40', floors=3, w=8.0, rubble=True, col=SLATE2, rise=6.0), dict(wall='#c6bfb0', sh='#50694f', floors=2, w=9.0, shop='#35506b', rise=6.4)]
 for i, q in enumerate(HOUSES): thing(f'tm_maison{i}', 460)(maison(40 + i, **q))
 
 
@@ -91,7 +107,8 @@ def steps(m, w, d, y, rise, z, far):      # a gable that goes up in steps, each 
 
 @thing('tm_grange', 520)
 def barn(far):      # a hay barn of the high meadows: dry stone, slates between two stepped gables, its hay door in the front one; the ridge runs away from the road
-    m = K(70); w, d, y, r = 7.4, 10., 4.2, 4.6; m.box(0, -1.4, d / 2, w, 1.4 + y, d, STONE); [steps(m, w + .1, d, y, r, z, far) for z in (.2, d - .2)]
+    m = K(70); w, d, y, r = 7.4, 10., 4.2, 4.6; m.box(0, -1.4, d / 2, w, 1.4 + y, d, hue(STONE, '#000000', .3) if not far else STONE); [steps(m, w + .1, d, y, r, z, far) for z in (.2, d - .2)]
+    if not far: rubble(m, -w / 2, w / 2, -.4, y + .1, 0, STONE); [rubble(m, 0, d, -.4, y - .1, s * w / 2, STONE, s, None, 1) for s in (-1, 1)]; rubble(m, -w / 2, w / 2, y + .1, y + r, -.09, STONE, top=lambda x: y + r * (1 - abs(x) / (w / 2)) + .1)
     for s in (-1, 1): m.face((s * (w / 2 + .45), y - .5, .5), (s * (w / 2 + .45), y - .5, d - .5), (0, y + r - .25, d - .5), (0, y + r - .25, .5), SLATE, (s, 1, 0)); m.face((s * (w / 2 + .45), y - .66, .5), (s * (w / 2 + .45), y - .66, d - .5), (s * (w / 2 + .45), y - .5, d - .5), (s * (w / 2 + .45), y - .5, .5), WOODD, (s, 0, 0))
     m.F(-1.25, 1.25, 0, 2.7, -.10, WOODD); m.F(-.9, .9, y + .4, y + 2.1, -.12, '#2a211a'); m.F(-.85, .85, y + .4, y + 1.3, -.14, '#b79a55'); m.box(0, 2.7, -.14, 3.1, .3, .2, STONEL)
     if not far: [m.box(x, .1, -.13, .04, 2.5, .03, WOOD) for x in (-.8, -.4, 0, .4, .8)]; [m.box(s * w / 2, 2.0, 2 + 3 * i, .08, .7, .35, '#2a211a') for s in (-1, 1) for i in range(3)]
@@ -125,18 +142,18 @@ def castle(far):      # Sainte-Marie's castle on its hill between Luz and Esterr
 def baths(far):      # the baths of Barèges: a long front of pale stone, seven arches, a slate roof with a lantern
     m = K(74); w, d, y = 34., 13., 8.4; W2 = '#ddd5c4'; m.box(0, -1, d / 2, w, 1 + y, d, W2); roof(m, w, d, y, 5.2, SLATE, hip=.4)
     for i in range(7):
-        x = (i - 3) * 4.5; m.box(x, .3, -.02, 2.6, 3.0, .08, GLASS, gloss=.4); m.lathe(x, 3.3, .02, [(1.3, 0), (1.3, .07), (.02, .08)], 14 if not far else 8, GLASS, axis=(0, 0, -1)); [m.box(x + s * 2.0, 0, -.18, .7, 6.0, .4, STONEL) for s in (-1, 1)]; window(m, x, 5.6, 1.2, 1.9, far, None, z=-.02)
+        x = (i - 3) * 4.5; m.box(x, .3, -.02, 2.6, 3.0, .08, GLASS, gloss=.4); far or ([m.box(x + q, .3, -.08, .09, 3.9 if q == 0 else 3.4, .05, WHITE) for q in (-.65, 0, .65)], [m.box(x, q, -.08, 2.5, .09, .05, WHITE) for q in (1.3, 3.2)]); m.lathe(x, 3.3, .02, [(1.3, 0), (1.3, .07), (.02, .08)], 14 if not far else 8, GLASS, axis=(0, 0, -1)); [m.box(x + s * 2.0, 0, -.18, .7, 6.0, .4, STONEL) for s in (-1, 1)]; window(m, x, 5.6, 1.2, 1.9, far, None, z=-.02)
     m.box(0, 5.0, -.2, w, .3, .5, STONEL); m.box(0, y - .15, -.2, w + .3, .4, .6, STONEL); m.box(0, 5.05, -.1, 0, 0, 0, STONEL) if False else None; m.box(0, y, .9, 7.5, 2.8, 1.8, W2); m.tri((-4.1, y + 2.8, -.05), (4.1, y + 2.8, -.05), (0, y + 5.1, -.05), W2, (0, 0, -1)); [m.face((s * 4.3, y + 2.7, -.3), (s * 4.3, y + 2.7, 5), (0, y + 5.2, 5), (0, y + 5.2, -.3), SLATE2, (s, 1, 0)) for s in (-1, 1)]; far or m.word('THERMES', 0, y + 1.0, -.08, 1.0, '#4d525a')
     m.lathe(0, y + 5, d / 2, [(1.7, 0), (1.7, 2.6), (2.0, 2.7), (.9, 4.0), (.05, 5.4)], 8, SLATE3); return m
 
 
 @thing('tm_moulin', 460)
 def mill(far):      # a small watermill: rubble, slates, a wooden sluice (its wheel is a thing of its own)
-    m = K(75); w, d, y = 8.6, 7., 5.4; m.box(0, -2.6, d / 2, w, 2.6 + y, d, STONE); ends(m, w, d, 0, y, 4.4, STONE, 0); roof(m, w, d, y, 4.4, SLATE3); [window(m, x, h, .85, 1.1, far, '#5a7488') for x, h in ((2.4, 1.0), (2.4, 3.4), (-2.4, 3.4))]; m.F(-1.0, .1, 0, 2.1, -.05, WOODD); m.box(w / 2 + 2.2, 2.6, 2.6, 5.6, .16, .9, WOODD); [m.box(w / 2 + 2.2, 2.7, 2.6 + s * .42, 5.6, .42, .08, WOOD) for s in (-1, 1)]; m.box(w / 2 + 2.2, 2.82, 2.6, 5.5, .06, .74, '#7fa6a8', gloss=.8); return m
+    m = K(75); w, d, y = 8.6, 7., 5.4; m.box(0, -2.6, d / 2, w, 2.6 + y, d, hue(STONE, '#000000', .3) if not far else STONE); far or (rubble(m, -w / 2, w / 2, -1, y, 0, STONE), [rubble(m, 0, d, -1, y, s * w / 2, STONE, s, None, 1) for s in (-1, 1)]); ends(m, w, d, 0, y, 4.4, STONE, 0); roof(m, w, d, y, 4.4, SLATE3); [window(m, x, h, .85, 1.1, far, '#5a7488') for x, h in ((2.4, 1.0), (2.4, 3.4), (-2.4, 3.4))]; m.F(-1.0, .1, 0, 2.1, -.05, WOODD); m.box(w / 2 + 2.2, 2.6, 2.6, 5.6, .16, .9, WOODD); [m.box(w / 2 + 2.2, 2.7, 2.6 + s * .42, 5.6, .42, .08, WOOD) for s in (-1, 1)]; m.box(w / 2 + 2.2, 2.82, 2.6, 5.5, .06, .74, '#7fa6a8', gloss=.8); return m
 
 
 @thing('tm_trottoir', 220, 0)
-def walk(far): m = K(76); m.box(0, -.5, 0, 3.56, .60, 3.3, '#a09a8d'); m.box(0, -.5, -1.62, 3.56, .625, .18, '#bdb7a9'); far or [m.box(-1.75 + 1.17 * i, .10, .1, .03, .012, 3.0, '#847e72') for i in range(4)]; return m
+def walk(far): m = K(76); m.box(0, -.5, 0, 3.56, .60, 4.7, '#8d877a'); m.box(0, -.5, -2.32, 3.56, .625, .2, '#a39d8f'); far or [m.box(-1.75 + 1.17 * i, .10, .1, .03, .012, 4.4, '#746e63') for i in range(4)]; far or [m.box(0, .10, z, 3.5, .012, .03, '#746e63') for z in (-.8, .8)]; return m
 
 
 @thing('tm_muret', 260, 0)
@@ -170,7 +187,7 @@ def lift(far):      # the chairlift's house: a stone foot, larch boards, a wide 
 
 @thing('tm_cabane', 620)
 def hut(far):      # a shepherd's hut on the summer grass: dry stone, slates weighed down with stones
-    m = K(81); w, d, y = 6., 4.6, 2.3; m.box(0, -1.2, d / 2, w, 1.2 + y, d, STONE); ends(m, w, d, 0, y, 2.5, STONE, 0); roof(m, w, d, y, 2.5, SLATE3, over=.3); m.F(-.5, .5, 0, 1.95, -.05, WOODD); m.box(1.8, 1.0, -.04, .55, .55, .08, GLASS); m.box(-2.0, .35, -.6, 1.6, .12, .4, WOODL); [m.box(-2.0 + s * .6, 0, -.6, .15, .35, .35, STONED) for s in (-1, 1)]; m.box(2.2, y + 1.2, d * .62, .6, 1.7, .6, STONED); return m
+    m = K(81); w, d, y = 6., 4.6, 2.3; m.box(0, -1.2, d / 2, w, 1.2 + y, d, hue(STONE, '#000000', .3) if not far else STONE); far or (rubble(m, -w / 2, w / 2, -.5, y, 0, STONE), [rubble(m, 0, d, -.5, y, s * w / 2, STONE, s, None, 1) for s in (-1, 1)]); ends(m, w, d, 0, y, 2.5, STONE, 0); roof(m, w, d, y, 2.5, SLATE3, over=.3); m.F(-.5, .5, 0, 1.95, -.05, WOODD); m.box(1.8, 1.0, -.04, .55, .55, .08, GLASS); m.box(-2.0, .35, -.6, 1.6, .12, .4, WOODL); [m.box(-2.0 + s * .6, 0, -.6, .15, .35, .35, STONED) for s in (-1, 1)]; m.box(2.2, y + 1.2, d * .62, .6, 1.7, .6, STONED); return m
 
 
 @thing('tm_forge', 260)

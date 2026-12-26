@@ -8,8 +8,9 @@ P, UPPER, DOWN = PEAK[:2], way.at(17400), way.at(14900)
 PIC = lambda n, a, b, most, **o: (n, a, b, P, o.pop('top', 0), most, {**dict(backM=5, liftM=1.5, downDeg=-5, easeM=50, clearM=110), **o})
 LOOKS = [
     ('Sainte-Marie’s castle', 690, 830, plan.ll(*plan.CASTLE[:2]), 12, 30, dict(backM=3, wideDeg=-8, downDeg=-3, easeM=40)), ('The mill on the Bastan', plan.MILL - 60, plan.MILL - 16, way.at(plan.MILL, -31), 1, 44, dict(backM=2.5, liftM=2, wideDeg=-2, easeM=26)),
-    PIC('The first sight of the Pic', 8580, 8800, 24, wideDeg=-26, liftM=3), ('The whole climb ahead', 12980, 13380, UPPER, 40, 20, dict(backM=8, liftM=5, wideDeg=-22, downDeg=-4, easeM=60)),
-    PIC('The Pic du Midi', 15610, 15720, 30, wideDeg=-6), PIC('The flock and the Pic', 15735, 15835, 46, wideDeg=4, liftM=2.5), PIC('Under the Pic', 16310, 16540, 34, wideDeg=0),
+    ('The smith and the broken fork', plan.FORGE - 34, plan.FORGE - 8, way.at(plan.FORGE, 10), 1, 46, dict(backM=2, wideDeg=-10, easeM=22)),
+    PIC('The first sight of the Pic', 8580, 8800, 24, wideDeg=-26, liftM=3, downDeg=-13), ('The whole climb ahead', 12980, 13380, UPPER, 40, 20, dict(backM=8, liftM=5, wideDeg=-22, downDeg=-4, easeM=60)),
+    PIC('The Pic du Midi', 15610, 15720, 30, wideDeg=0, downDeg=-11), PIC('The flock and the Pic', 15735, 15835, 46, wideDeg=6, liftM=2.5, downDeg=-12), PIC('Under the Pic', 16310, 16540, 34, wideDeg=5, downDeg=-15),
     ('Back down the valley', 17430, 17620, DOWN, 0, 125, dict(backM=3, liftM=26, downDeg=12, wideDeg=6, easeM=46)), PIC('The last bend', 18420, 18570, 44, wideDeg=2, liftM=4), PIC('The Pic over the pass', 18585, 18700, 40, wideDeg=2, liftM=4),
 ]
 
