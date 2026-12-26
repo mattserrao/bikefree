@@ -6,18 +6,18 @@ fall = lambda s, u: at(*P.fall_xy(s, u))
 
 
 def falls(S):
-    b = P.FALL['bearing']; S['veilWall'] = [{'at': at(*P.LIP), 'bearing': b, 'line': P.LINE, 'beds': 21, 'bankM': 34, 'jointM': 5.5, 'deepM': 1.3, 'color': '#262421', 'color2': '#565046', 'full': .70, 'seed': 8}]
-    o = {'into': (b + 180) % 360, 'reachM': 300, 'steep': .80, 'bare': True, 'merge': .4, 'bedM': 5.6, 'jointM': 12, 'deepM': 1.8, 'wet': .6, 'color': '#24221f', 'color2': '#545047', 'rim': '#474a3c', 'stepM': 4, 'low': 1094, 'high': 1246}
+    b = P.FALL['bearing']; S['veilWall'] = [{'at': at(*P.LIP), 'bearing': b, 'line': P.LINE, 'beds': 21, 'bankM': 24, 'jointM': 5.5, 'deepM': 1.3, 'color': '#121210', 'color2': '#2a2822', 'full': .78, 'seed': 8}]
+    o = {'into': (b + 180) % 360, 'reachM': 300, 'steep': .80, 'bare': True, 'merge': .4, 'bedM': 5.6, 'jointM': 12, 'deepM': 1.8, 'wet': .6, 'color': '#1b1a18', 'color2': '#3a382f', 'rim': '#3c4230', 'stepM': 4, 'low': 1094, 'high': 1246}
     S['cliffFaces'] = [{**o, 'from': fall(120, -230), 'to': fall(120, -34), 'seed': 31}, {**o, 'from': fall(120, 34), 'to': fall(120, 190), 'seed': 32}]
     F = lambda s, y, wide, n, size, rise, thick, drift: {'along': s, 'y': y, 'n': n, 'wide': wide, 'size': size, 'rise': rise, 'thick': thick, 'drift': [drift, 0], 'rate': .07, 'across': 0}; E = lambda s, h, w: [s, h, w, w + 5, w + 5, 0]
     S['stepFalls'] = [{'name': 'Ramboda, its foot', 'at': at(*P.LIP), 'bearing': b, 'rock': False, 'line': [E(42, 1097.6, 37), E(47, 1097.3, 37), E(56, 1097.0, 34), E(66, 1096.8, 27), E(78, 1096.6, 15), E(88, 1096.3, 6)], 'bedM': 3, 'pool': '#3f6058', 'foam': 1, 'flood': .7, 'foamM': 34, 'seed': 5, 'tuck': True,
-                       'spray': [F(18, 1172, 46, 9, 9, 12, .08, 6), F(34, 1128, 60, 12, 11, 14, .09, 10), F(52, 1098, 78, 34, 14, 24, .13, 18)], 'bow': {'sun': [15, 78], 'along': 86, 'y': 1136, 'across': 0, 'size': 420, 'from': W.at(1250), 'nearM': 900, 'strength': .5, 'footY': 1096}}]
+                       'spray': [F(18, 1172, 46, 9, 9, 12, .08, 6), F(34, 1128, 60, 12, 11, 14, .09, 10), F(52, 1098, 78, 34, 14, 24, .13, 18)], 'bow': {'sun': [15, 78], 'along': 86, 'y': 1136, 'across': 0, 'size': 300, 'from': W.at(1250), 'nearM': 900, 'strength': .30, 'footY': 1096}}]
     r = lambda s, u: fall(s, u); S['streams'] = [{'name': 'Puna Oya', 'path': [r(84, 0), r(100, 3), r(118, -2), at(*W.xy(1566, 26)), at(*W.xy(1560, 12)), at(*W.xy(1560, 0)), at(*W.xy(1560, -14)), at(*W.xy(1556, -40)), at(*W.xy(1548, -80))], 'widthM': 4.2, 'beck': 1, 'bedM': .9, 'bank': False, 'roadKeepM': 7}]
 
 
 def train(S):
-    R, s = P.RAIL, P.RAIL_S; keep = [[7700, 124], [7850, 176], [8290, 592], [8420, 650], [8600, 744], [8770, 870], [8860, 1010]]; e = float(s[-1])
-    S['linesideTrain'] = {'fromM': 7726, 'toM': 8900, 'side': 'right', 'lat': P.RAIL_LAT, 'path': [[*(round(v, 7) for v in W.ll(x, y)), round(float(z), 2)] for x, y, z in R], 'keep': keep, 'bridge': [round(v, 1) for v in P.BRIDGE], 'setOutM': 7790, 'standM': 7700, 'leaveM': 8780, 'leadM': 0, 'maxMps': 15,
+    R, s = P.RAIL, P.RAIL_S; keep = [[7700, 124], [7850, 176], [8290, 592], [8400, 668], [8500, 726], [8640, 800], [8780, 890], [8870, 1010], [8960, 1110]]; e = float(s[-1])
+    S['linesideTrain'] = {'fromM': 7726, 'toM': 8900, 'side': 'right', 'lat': P.RAIL_LAT, 'path': [[*(round(v, 7) for v in W.ll(x, y)), round(float(z), 2)] for x, y, z in R], 'keep': keep, 'bridge': [round(v, 1) for v in P.BRIDGE], 'setOutM': 7790, 'standM': 7700, 'leaveM': 8850, 'leadM': 0, 'maxMps': 15,
                           'cars': [['nu_loco', 15.6]] + [[('nu_coach', 'nu_coachb')[i % 2], 14.9] for i in range(5)], 'chimney': [0, 3.9, 2.0], 'smoke': '#b9b4ac', 'gaugeM': 1.67, 'bed': '#8b8174', 'sleeper': '#574a3e', 'rail': '#8a7f76', 'slope': '#6f7a48'}
     def on(q): i = min(range(len(s)), key=lambda k: abs(s[k] - q)); a, b = R[max(0, i - 1)], R[min(len(R) - 1, i + 1)]; return (*W.ll(R[i][0], R[i][1]), float(R[i][2]), math.degrees(math.atan2(b[0] - a[0], b[1] - a[1])) % 360, R[i])
     o = lambda a, la, lo, y, rot, **k: {'asset': a, 'lat': round(la, 7), 'lon': round(lo, 7), 'pinned': True, 'overRoad': True, 'unlessBuilt': 0, 'rot': round(rot % 360, 1), 'yAbs': round(y, 2), 'clearM': 6, **k}; L = []

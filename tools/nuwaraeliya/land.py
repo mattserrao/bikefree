@@ -14,16 +14,17 @@ ROCK = []      # (left bare on purpose: from, to, side, how high)
 
 def legs(x, y):
     """For places between two legs of the road: how far off each is, and their heights → r1, h1, r2, h2 (r2 1e9 where there is no second leg across from the first)"""
-    q, h, n = W.Q[::2], W.H[::2], len(W.Q[::2]); m = np.arange(n) * 4.; r1, h1, r2, h2 = (np.full(x.shape, v) for v in (1e9, 0., 1e9, 0.)); I = np.arange(len(x))
+    q, h, n = W.Q[::2], W.H[::2], len(W.Q[::2]); m = np.arange(n) * 4.; r1, h1, r2, h2, m1, m2 = (np.full(x.shape, v) for v in (1e9, 0., 1e9, 0., 0., 0.)); I = np.arange(len(x))
     for k in np.array_split(I, max(1, len(I) // 1500)):
-        dx, dy = q[:, 0][None] - x[k][:, None], q[:, 1][None] - y[k][:, None]; d = np.hypot(dx, dy); i = d.argmin(1); a = np.arange(len(k)); r1[k], h1[k] = d[a, i], h[i]; ux, uy = dx[a, i] / d[a, i].clip(.1), dy[a, i] / d[a, i].clip(.1)
-        other = (np.abs(m[None] - m[i][:, None]) > 60) & ((dx * ux[:, None] + dy * uy[:, None]) < -.55 * d); d2 = np.where(other, d, 1e9); j = d2.argmin(1); r2[k], h2[k] = d2[a, j], h[j]
-    return r1, h1, r2, h2
+        dx, dy = q[:, 0][None] - x[k][:, None], q[:, 1][None] - y[k][:, None]; d = np.hypot(dx, dy); i = d.argmin(1); a = np.arange(len(k)); r1[k], h1[k], m1[k] = d[a, i], h[i], m[i]; ux, uy = dx[a, i] / d[a, i].clip(.1), dy[a, i] / d[a, i].clip(.1)
+        other = (np.abs(m[None] - m[i][:, None]) > 60) & ((dx * ux[:, None] + dy * uy[:, None]) < -.55 * d); d2 = np.where(other, d, 1e9); j = d2.argmin(1); r2[k], h2[k], m2[k] = d2[a, j], h[j], m[j]
+    return r1, h1, r2, h2, m1, m2
 
 
 def falls(h, x, y):
-    s, u = P.fall_uv(x, y); n = noise(x, y, 46, 3) - .5; n2 = noise(x, y, 17, 4) - .5; a = np.abs(u); L = np.array(P.LINE); k = S(205, 105, np.where(u > 0, a * 1.28, a) + 26 * n) * S(-430, -240, s)      # (the wall stands less far out on the side of the hairpins)
-    top = 1237 + .17 * np.maximum(-s, 0) + 9 * n * S(20, 60, a) + 2.5 * n2 - 3.2 * S(17, 6, a); back = 5 + 22 * S(60, 175, a) + 12 * n * S(35, 80, a); wall = np.interp(s + back, L[:, 0], L[:, 1] - 1.5, left=1e9); up = np.minimum(top, np.where(s + back < 0, 1e9, wall)); h = np.where(s < 46, h + (np.maximum(up, h) - h) * k, h)
+    s, u = P.fall_uv(x, y); n = noise(x, y, 46, 3) - .5; n2 = noise(x, y, 17, 4) - .5; a = np.abs(u); L = np.array(P.LINE); off = np.maximum(a - 62, 0) * np.where(u > 0, 1.06, .74)      # (a spur of the mountain: from the lip its crest falls away to both sides, steeper towards the hairpins)
+    top = 1237 + .17 * np.maximum(-s, 0) + 14 * n * S(30, 80, a) + 3 * n2 + .30 * np.clip(a - 15, 0, 48) - 2.2 * S(17, 6, a) - off * (1 - .55 * S(0, -260, s)); top = np.where(s < -240, top - .5 * (-240 - s), top); back = 5 + .52 * np.maximum(a - 58, 0) + 16 * n * S(35, 90, a); wall = np.interp(s + back, L[:, 0], L[:, 1] - 1.5, left=1e9)
+    gentle = 1237 - off - (.95 + .3 * n) * np.maximum(s + back - 8, 0); wall = np.where(a > 58, wall + (gentle - wall) * S(62, 120, a), wall); up = np.minimum(top, np.where(s + back < 0, 1e9, wall)); h = np.where(s < 46 + .8 * a, np.maximum(up, h), h)
     # the floor before it: the pool, a level place, then the valley as it was
     f = S(118, 78, a) * S(-4, 40, s) * S(168, 92, s); floor = P.POOL + .5 + .035 * np.maximum(s - 62, 0) + .06 * np.maximum(a - 40, 0) + 1.4 * n2 * S(26, 60, a); h = h + (floor - h) * f; q = np.hypot((s - 60) / 20, u / 36); return h - 2.6 * S(1.15, .7, q)
 
@@ -33,17 +34,20 @@ def railway(h, x, y, r, m, lat, road):
     R = P.RAIL; d, i = cKDTree(R[:, :2]).query(np.c_[x, y]); z, s = R[i, 2], P.RAIL_S[i]; a, b = P.BRIDGE
     beside = S(0, 14, s) * S(a + 4, a - 14, s); shelf = z - .55; out = shelf - .62 * np.maximum(d - 5.2, 0); k = beside * (r > 6.5); h = np.where(k > 0, h + (np.where((lat > P.RAIL_LAT), np.maximum(out, np.minimum(h, shelf + 0 * h)), shelf + (road - .55 - shelf) * S(6.2, 0, r - 6.6)) - h) * k * S(44, 26, d), h)
     # the valley the viaduct stands in is deeper than the map's
-    deep = S(a, a + 60, s) * S(b, b - 90, s) * S(120, 30, d) * S(22, 60, r); h = h - 12 * deep
+    deep = S(a, a + 90, s) * S(b, b - 90, s) * S(150, 20, d) * S(24, 95, r); h = h - 11 * deep
     # past it: a shallow cutting up to a tunnel's mouth, a knoll of tea over that
     c = S(b - 14, b + 8, s) * S(26, 10, d); h = h + (np.minimum(h, z - .55 + .75 * np.maximum(d - 3.4, 0)) - h) * c; e = P.RAIL_S[-1]; k2 = S(24, 10, d) * S(e - 26, e - 16, s); k2 = np.maximum(k2, S(26, 11, d) * S(36, 22, s) * S(7, 14, r)); return h + (np.maximum(h, z + 8.5) - h) * k2
 
 
 def near(h, x, y, r, m, lat, road):
-    n = noise(x, y, 34, 5) - .5; n2 = noise(x, y, 12, 6) - .5; r1, h1, r2, h2 = legs(x, y)
+    n = noise(x, y, 34, 5) - .5; n2 = noise(x, y, 12, 6) - .5; r1, h1, r2, h2, m1, m2 = legs(x, y)
     cap = road - .15 + .18 * np.clip(r - 5.5, 0, 1.4) + (.56 + .18 * n) * np.maximum(r - 6.9, 0) + 1.2 * n2 * S(9, 20, r); foot = road - .45 - (.60 + .16 * n) * np.maximum(r - 6.6, 0)
-    soft = np.clip(h, foot, np.maximum(cap, foot)); one = h + (soft - h) * S(96, 44, r)
+    soft = np.clip(h, foot, np.maximum(cap, foot)); one = h + (soft - h) * S(118, 44, r)
     # between two legs: one even slope from verge to verge
-    t = np.clip((r1 - 6.6) / np.maximum(r1 + r2 - 13.2, 1), 0, 1); both = h1 - .3 + (h2 - .3 - h1 + .3) * t; k = S(175, 120, r1 + r2) * (r1 > 5); return one + (both - one) * k
+    up = h2 > h1; lo, hi, ml = np.where(up, h1, h2), np.where(up, h2, h1), np.where(up, m2, m1); A, B = P.WALLS; wall = np.minimum(6.2, (hi - lo) * .34) * S(A, A + 26, ml) * S(B, B - 26, ml)      # (in the stack of bends the upper leg stands on a wall, the slope below it is the gentler for it)
+    t = np.clip((r1 - 6.6) / np.maximum(r1 + r2 - 13.2, 1), 0, 1); t = np.where(up, t, 1 - t); both = lo - .3 + (hi - .3 - wall - lo + .3) * t; k = S(175, 120, r1 + r2) * (r1 > 5); g = one + (both - one) * k
+    # km 8.4–8.8: the ground falls straight away from the verge, so that the valley, the arches and the train on them lie open below
+    a, b = P.OPEN; f = S(a, a + 60, m) * S(b, b - 40, m) * (lat > 0) * S(5.6, 8, r); return g + (np.minimum(g, road - .5 - .62 * np.maximum(r - 7, 0)) - g) * f
 
 
 def pads(h, x, y, r):
@@ -55,7 +59,7 @@ def pads(h, x, y, r):
 def shape(h, la, lo):
     s = h.shape; la, lo = np.broadcast_to(la, s), np.broadcast_to(lo, s); x, y = W.local(la, lo); r, m, lat, road = W.near(x, y); h = np.array(h, float); k = r < 900
     if not k.any(): return h
-    x, y, r, m, lat, road = (q[k] for q in (x, y, r, m, lat, road)); g = falls(h[k], x, y); q = r < 100; g[q] = near(g[q], x[q], y[q], r[q], m[q], lat[q], road[q]); q = (m > 7600) & (m < 9000) & (r < 420)
+    x, y, r, m, lat, road = (q[k] for q in (x, y, r, m, lat, road)); g = falls(h[k], x, y); q = r < 130; g[q] = near(g[q], x[q], y[q], r[q], m[q], lat[q], road[q]); q = (m > 7600) & (m < 9000) & (r < 420)
     if q.any(): g[q] = railway(g[q], x[q], y[q], r[q], m[q], lat[q], road[q])
     q = ((m > 8850) & (m < 10100)) | (m > 19900)
     if q.any(): g[q] = pads(g[q], x[q], y[q], r[q])

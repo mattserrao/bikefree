@@ -5,8 +5,8 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from nuwaraeliya import plan as P, way as W
 FALL, VIA, FAC, HOT = P.fall_xy(30, 0), tuple(P.BRIDGE_MID[:2]), P.FACTORY['xy'], P.HOTEL['xy']; by = lambda m, lat: W.xy(m, lat)
 # name, from, to, place, height looked at over the ground there, most degrees, and what differs
-TURNS = [('Ramboda Falls', 1030, 1340, FALL, 76, 40, dict(easeM=60, wideDeg=2, backM=3)), ('Ramboda Falls, close', 1760, 1890, FALL, 84, 38, dict(easeM=40, wideDeg=8, backM=3)), ('Down on the falls', 2280, 2330, FALL, 90, 50, dict(easeM=40, wideDeg=0, backM=2, liftM=3)),
-         ('The blue train', 7830, 7960, by(7900, 16), 2, 26, dict(easeM=40, wideDeg=2, backM=1, riseM=1.5)), ('The viaduct', 8340, 8740, VIA, 6, 52, dict(easeM=70, wideDeg=2, backM=2, liftM=2.5, downDeg=4)), ('The tea factory', 8080, 8230, FAC, 10, 24, dict(easeM=40, wideDeg=-16, backM=0)),
+TURNS = [('Ramboda Falls', 1030, 1400, FALL, 118, 40, dict(easeM=60, wideDeg=8, backM=6, liftM=-1.3, downDeg=-7)), ('Ramboda Falls, close', 1760, 1890, FALL, 118, 38, dict(easeM=40, wideDeg=16, backM=7, liftM=-1.4, downDeg=-11)), ('Down on the falls', 2280, 2330, FALL, 118, 50, dict(easeM=30, wideDeg=4, backM=3)),
+         ('The blue train', 7830, 7960, by(7900, 16), 2, 26, dict(easeM=40, wideDeg=2, backM=1, riseM=1.5)), ('The viaduct', 8360, 8790, VIA, 6, 62, dict(easeM=60, wideDeg=4, backM=2, liftM=4, downDeg=5)), ('The tea factory', 8080, 8230, FAC, 10, 24, dict(easeM=40, wideDeg=-16, backM=0)),
          ('Labookellie', 9000, 9090, FAC, 9, 34, dict(easeM=30, wideDeg=4, backM=2)), ('A pot of tea', 11880, 11950, by(11990, 19), 3, 20, dict(easeM=30, wideDeg=-4, backM=0)), ('Monkeys on the wall', 12770, 12815, by(12830, 5.4), 1, 12, dict(easeM=18, wideDeg=-14, backM=0)), ('Deer in the mist', 16350, 16400, by(16420, 11), 1, 16, dict(easeM=20, wideDeg=-12, backM=0)), ('The hill club', 20020, 20250, HOT, 7, 18, dict(easeM=60, wideDeg=-12, backM=0))]
 
 

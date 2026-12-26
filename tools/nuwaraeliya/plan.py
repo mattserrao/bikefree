@@ -13,7 +13,7 @@ def fall_xy(s, u): return LIP[0] + UX * s + UY * u, LIP[1] + UY * s - UX * u
 
 # the railway: beside the road on its lower side, then straight over the head of the valley the road goes round
 RAIL_LAT, RAIL_M = 16.5, (7726, 8290)
-VIADUCT = [(-7, 0), (32, 13), (74, 36), (110, 66), (139, 103), (158, 146), (167, 192), (168, 240), (158, 290), (138, 338), (112, 384)]      # (set out from the last point beside the road: along its heading there, to the right)
+VIADUCT = [(-7, 0), (45, -1), (92, 0), (140, 5), (184, 18), (226, 42), (262, 78), (288, 122), (303, 172), (309, 226), (308, 280), (300, 334), (286, 386)]      # (set out from the last point beside the road: along its heading there, to the right)
 
 
 def rail():
@@ -23,10 +23,12 @@ def rail():
     P = np.array(P); d = np.r_[0, np.cumsum(np.hypot(*np.diff(P, axis=0).T))]; c = CubicSpline(d, P); q = c(np.arange(0, d[-1], 1.)); k = np.ones(31) / 31; f = np.pad(q, ((15, 15), (0, 0)), mode='reflect', reflect_type='odd'); q = np.c_[np.convolve(f[:, 0], k, 'valid'), np.convolve(f[:, 1], k, 'valid')]
     s = np.r_[0, np.cumsum(np.hypot(*np.diff(q, axis=0).T))]; t = np.arange(0, s[-1], 6.); X, Y = np.interp(t, s, q[:, 0]), np.interp(t, s, q[:, 1]); s0 = float(np.interp(d[(RAIL_M[1] - RAIL_M[0]) // 24], np.arange(len(s)), s))
     r, m, lat, h = W.near(X, Y); z = np.where(t < s0, h - 1.5, 0); e0 = float(np.interp(s0, t, h)) - 1.5; z = np.where(t >= s0, e0 + .030 * (t - s0), z); g = np.ones(9) / 9; z = np.convolve(np.pad(z, 4, mode='edge'), g, 'valid'); return np.c_[X, Y, z], t, s0
-RAIL, RAIL_S, OVER = rail(); BRIDGE = (OVER + 8, OVER + 262)      # (the arches, metres along the line)
+RAIL, RAIL_S, OVER = rail(); BRIDGE = (OVER + 6, OVER + 306)      # (the arches, metres along the line)
 BRIDGE_MID = [round(float(np.interp(sum(BRIDGE) / 2, RAIL_S, RAIL[:, k])), 2) for k in range(3)]
 # the factory on its spur: the middle, the compass way of its long side, half its pad
 FACTORY = {'xy': W.xy(9260, -120), 'along': 30., 'half': (45, 14), 'y': 1542.2}
 # the hotel at the end of the garden
 _a = math.radians(133); _p = W.xy(20350); HOTEL = {'xy': (_p[0] + 122 * math.sin(_a), _p[1] + 122 * math.cos(_a)), 'faces': 313.}
 WOOD = (15450, 18560)      # (the cloud forest)
+WALLS, TIPS = (2060, 3170), (2222, 2424, 2662, 2862, 3102)      # (the stack of bends above the falls: every leg on a coped wall)
+OPEN = (8360, 8830)      # (where the valley lies open below the road)

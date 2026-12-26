@@ -4261,15 +4261,17 @@
   {
    "name": "Ramboda Falls",
    "fromM": 1030,
-   "toM": 1340,
+   "toM": 1400,
    "lat": 7.040258,
    "lon": 80.696302,
-   "topM": 76,
+   "topM": 118,
    "maxDeg": 40,
-   "backM": 3,
+   "backM": 6,
    "clearM": 90,
-   "wideDeg": 2,
-   "easeM": 60
+   "wideDeg": 8,
+   "easeM": 60,
+   "liftM": -1.3,
+   "downDeg": -7
   },
   {
    "name": "Ramboda Falls, close",
@@ -4277,12 +4279,14 @@
    "toM": 1890,
    "lat": 7.040258,
    "lon": 80.696302,
-   "topM": 84,
+   "topM": 118,
    "maxDeg": 38,
-   "backM": 3,
+   "backM": 7,
    "clearM": 90,
-   "wideDeg": 8,
-   "easeM": 40
+   "wideDeg": 16,
+   "easeM": 40,
+   "liftM": -1.4,
+   "downDeg": -11
   },
   {
    "name": "Down on the falls",
@@ -4290,13 +4294,12 @@
    "toM": 2330,
    "lat": 7.040258,
    "lon": 80.696302,
-   "topM": 90,
+   "topM": 118,
    "maxDeg": 50,
-   "backM": 2,
+   "backM": 3,
    "clearM": 90,
-   "wideDeg": 0,
-   "easeM": 40,
-   "liftM": 3
+   "wideDeg": 4,
+   "easeM": 30
   },
   {
    "name": "The blue train",
@@ -4327,18 +4330,18 @@
   },
   {
    "name": "The viaduct",
-   "fromM": 8340,
-   "toM": 8740,
-   "lat": 7.028189,
-   "lon": 80.714716,
+   "fromM": 8360,
+   "toM": 8790,
+   "lat": 7.028568,
+   "lon": 80.71527,
    "topM": 6,
-   "maxDeg": 52,
+   "maxDeg": 62,
    "backM": 2,
    "clearM": 90,
-   "wideDeg": 2,
-   "easeM": 70,
-   "liftM": 2.5,
-   "downDeg": 4
+   "wideDeg": 4,
+   "easeM": 60,
+   "liftM": 4,
+   "downDeg": 5
   },
   {
    "name": "Labookellie",
