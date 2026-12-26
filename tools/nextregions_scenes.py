@@ -268,15 +268,13 @@ def icel(rid, title, where, desc, seed, sights, **o):
     S['place'] += at('il_stika', *[(m, sd, 5.2) for m in range(300, END - 300, 700) for sd in ('left', 'right')], clear=0, y=.35, keep=True); zones(S, (0, END, {'surface': 'worn', 'tone': .98, 'pavedM': 6.4, 'edges': True, 'centre': 1})); return S, END, FIN, R
 
 
-def vik():
-    SOL, DYR, REY = 10850, 24910, 31500
-    S, END, FIN, R = icel('vik', 'Vík', 'South Iceland', 'The Ring Road at its best. Under the sixty-metre curtain of Skógafoss, then east between the green sea-cliffs of a vanished coast and the black sand plain, glaciers in the gaps, with the wind doing what it likes. One stiff climb over the shoulder of Reynisfjall, and Vík’s red-roofed church on its hill above the sea stacks.', 32040,
-        [sight('Skógafoss', 63.5320, -19.5114, heightM=60, wideM=30), sight('Reynisdrangar', 63.4000, -19.0280, heightM=66, wideM=300), sight('Mýrdalsjökull', 63.6200, -19.1000, 1450, 8000)], sea='right', lakes=True, preview=1500)
-    S['snowLineM'] = 900; S['sound'] = {'note': 'the roar of the fall, then wind, golden plovers, surf on black sand', 'base': {'woods': .05, 'open': .5}}; climbs(S, ('Reynisfjall', 27300, 29020)); rail(S, 29500, 33000)
-    race(S, IS, FIN, END, 32040, ['VÍK', 'SKÓGAFOSS', 'HRINGVEGUR'], [(29020, 'Reynisfjall')], 'Skógafoss', 'Vík', (DYR, 'Dyrhólaey')); signs(S, IS, END, 'Hringvegurinn', 'Skógar', 'Vík', 90, (END - 700, 'Vík í Mýrdal'))
-    S['homes']['villages'] = [{'fromM': 300, 'toM': 620, 'setbackM': 14}, {'fromM': END - 900, 'toM': END - 200, 'setbackM': 11, 'centre': ['ih_sjoppa', 'ih_gisti']}]; S['homes']['place'] = [{'asset': a, 'atM': m, 'side': sd, 'offM': o} for a, m, sd, o in (('ih_torfbaer', 3600, 'left', 30), ('ih_fjos', 7200, 'left', 40), ('ih_hus', 7280, 'left', 26), ('ih_fjos', 14600, 'left', 50), ('ih_tvilyft', 14700, 'left', 30), ('ih_skemma', 21500, 'left', 36), ('ih_vikurkirkja', END - 420, 'left', 60))]
-    S['homes']['fields'] = [{'fromM': a, 'toM': b, 'side': 'left', 'offM': [12, 60], 'asset': ['fm_rullur']} for a, b in ((6800, 7600), (14200, 15000), (21000, 21900))]
-    S['place'] += [put('il_skogafoss', 20, 'left', 545, pinned=True, clearM=40)] + at('il_drangar', (END - 300, 'right', 420), clear=60) + at('il_bru', (SOL, 'right', 0), clear=0, facing='along', overRoad=True) + at('il_skilti', (2000, 'right', 6), (DYR - 200, 'right', 6), clear=2) + at('il_varda', (16500, 'right', 9), (27300, 'left', 10), clear=2) + IS.parked(R, [(240, 'left'), (280, 'left'), (DYR, 'right')]); return S
+def vik():      # [vik treatment, 25 Dec 2026] drawn together to 20.6 km; the road, the land, the falls and all that stands there: tools/vik/
+    DYR, REY = 11000, 15288
+    S, END, FIN, R = icel('vik', 'Vík', 'South Iceland', 'The Ring Road at its best, between two showers. Straight at the great white curtain of Skógafoss, then along the cliffs of a vanished coast and in behind a waterfall. Past the tongue of a glacier, over black sands with a lost aeroplane, round green Pétursey to the shore under Dyrhólaey’s arch. One stiff climb over the shoulder of Reynisfjall, and down in gold light to Vík’s red-roofed church and the sea stacks off its black beach.', 32040,
+        __import__('vik.sights', fromlist=['x']).sights(sight), sea='right', lakes=False, sun=(20, 196), preview=330)
+    S['snowLineM'] = 900; S['sound'] = {'note': 'the roar of the fall, then wind, golden plovers, surf on black sand', 'base': {'woods': .05, 'open': .5}}; climbs(S, ('Reynisfjall', 13570, REY)); rail(S, 15770, 18900)
+    race(S, IS, FIN, END, 32040, ['VÍK', 'SKÓGAFOSS', 'HRINGVEGUR'], [(REY, 'Reynisfjall')], 'Skógafoss', 'Vík', (DYR, 'Dyrhólaey')); signs(S, IS, END, 'Hringvegurinn', 'Skógar', 'Vík', 5, (DYR - 500, 'Dyrhólaey'), (19080, 'Vík í Mýrdal'))
+    from vik import dress; return dress(S, dict(END=END, FIN=FIN, R=R, put=put, at=at, along=along, IS=IS, DYR=DYR, REY=REY))
 
 
 def dynjandi():

@@ -1,0 +1,40 @@
+// Great rock sculpted beforehand (cliffs in terraces, sea stacks, an arch), kept small: corners and colours in one packed file, a cliff's faces not stored at all but told by its grid. Three levels each, the near one only close by. [vik treatment, 25 Dec 2026]
+//
+//   scene "sculptedRock": { "file": "models/<route>/rock.bin.gz", "nearM": the finest level up to so many metres from its middle, 420; "farM": the middle one up to here, 1300; "reachM": and none past this, 9000; "phone": its paint's share of brightness on the phone renderer, 1 }
+//   The file (tools/vik/rock_kit.py writes one): gzip of [uint32 length of the JSON][JSON, padded to 4][bytes]. JSON: { "scale": metres a step, "rocks": [{ "name": …, "at": [lat, lon], "y": height of its own zero over the sea, "levels": [{ "v": [offset, corners], "c": offset of the colours, "grid": [columns, rows] or "i": [offset, corners of triangles, 2 or 4 bytes] }] }] }
+//   Corners are int16 x (east), y (up), z (south), each less the one before it; colours three bytes, likewise. A name that ends in _crag wears the engine's own stone (js/engine/adopt.js), with turf where it lies level.
+//   const R = await sculptedRock(parent, cfg, { toLocal, low, gain: how much brighter it is painted (a renderer without a stone skin of its own) })      R.tick(dt, camera) · R.dispose()
+import * as THREE from '../../../../vendor/three.js';
+
+/** one level's corners, colours and triangles out of the packed bytes        pure */
+export function unpackLevel(q, bytes, scale) {
+  const [o, n] = q.v, d = new Int16Array(bytes.slice(o, o + n * 6).buffer), pos = new Float32Array(n * 3), col = new Float32Array(n * 3), c = bytes.subarray(q.c, q.c + n * 3); const at = [0, 0, 0], ink = [0, 0, 0];
+  for (let i = 0; i < n; i++) for (let k = 0; k < 3; k++) { at[k] = ((at[k] + d[k * n + i] + 32768) & 65535) - 32768; pos[i * 3 + k] = at[k] * scale; ink[k] = (ink[k] + c[k * n + i]) & 255; const v = ink[k] / 255; col[i * 3 + k] = v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }
+  let index; if (q.grid) { const [w, h] = q.grid; index = new Uint32Array((w - 1) * (h - 1) * 6); let j = 0; for (let a = 0; a < w - 1; a++) for (let b = 0; b < h - 1; b++) { const k = a * h + b; index.set([k, k + h, k + h + 1, k, k + h + 1, k + 1], j); j += 6; } }
+  else { const [a, m, size] = q.i, raw = bytes.slice(a, a + m * size).buffer, e = size === 2 ? new Int16Array(raw) : new Int32Array(raw); index = new Uint32Array(m); let was = 0; for (let j = 0; j < m; j++) index[j] = was = size === 2 ? (was + e[j]) & 65535 : was + e[j]; }
+  return { pos, col, index };
+}
+
+export class SculptedRock {
+  constructor(parent, cfg, data, { toLocal, low = false, gain = 1 }) {
+    this.cfg = { nearM: 420, farM: 1300, reachM: 9000, ...cfg }; this.low = low; this.group = new THREE.Group(); this.group.name = 'Sculpted rock'; parent.add(this.group); this.mats = new Map();
+    const stone = (name) => { const k = name.match(/_[a-z]+$/)?.[0] || ''; if (!this.mats.has(k)) { const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .8, metalness: 0 }); m.color.setScalar(gain * (gain > 1 ? this.cfg.phone ?? 1 : 1)); this.mats.set(k, m); } return this.mats.get(k); };      // (one material for each kind of stone: the engine dresses a material once)
+    const n = new DataView(data.buffer, data.byteOffset).getUint32(0, true), J = JSON.parse(new TextDecoder().decode(data.subarray(4, 4 + n))), body = data.subarray(4 + n);
+    this.rocks = J.rocks.map((r) => {
+      const o = toLocal(...r.at), levels = r.levels.map((q, k) => {
+        if (low && k === 0) return null; const { pos, col, index } = unpackLevel(q, body, J.scale), g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.setIndex(new THREE.BufferAttribute(index, 1)); g.computeVertexNormals(); g.computeBoundingSphere();
+        const m = new THREE.Mesh(g, stone(r.name)); m.name = `Sculpted ${r.name}`; m.position.set(o.x, r.y, o.z); m.receiveShadow = true; m.castShadow = k < 2; m.visible = false; m.userData.bake = false; m.updateMatrix(); m.matrixAutoUpdate = false; this.group.add(m); return m; });
+      if (!levels[0]) levels[0] = levels[1]; const c = levels[1].geometry.boundingSphere; return { x: o.x + c.center.x, z: o.z + c.center.z, r: c.radius, levels, on: null }; });
+  }
+  tick(dt, camera) {
+    const p = camera?.position || camera; if (!p) return; const q = this.cfg;
+    for (const r of this.rocks) { const d = Math.max(0, Math.hypot(r.x - p.x, r.z - p.z) - r.r), k = d > q.reachM ? null : r.levels[d < q.nearM ? 0 : d < q.farM ? 1 : 2]; if (k === r.on) continue; if (r.on) r.on.visible = false; if (k) k.visible = true; r.on = k; }
+  }
+  dispose() { for (const m of this.group.children) m.geometry.dispose(); for (const m of this.mats.values()) m.dispose(); this.group.removeFromParent(); }
+}
+
+export async function sculptedRock(parent, cfg, o) {
+  const res = await fetch(new URL(`../../../../${cfg.file}`, import.meta.url)); if (!res.ok) throw new Error(`${cfg.file}: ${res.status}`); let b = new Uint8Array(await res.arrayBuffer());
+  if (b[0] === 0x1f && b[1] === 0x8b) b = new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
+  return new SculptedRock(parent, cfg, b, o);
+}
