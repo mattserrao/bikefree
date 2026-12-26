@@ -21,7 +21,8 @@ def apply(S, api):
             for i in range(n):
                 a, l = m - n * 15 + i * 30 + 15 * (t % 2), r0 + 28 * t
                 if way.metre(*way.at(a, l if up(m) == 'right' else -l))[1] > 34: it('tm_ratelier' if t == tiers - 1 else 'tm_paravalanche', a, up(m), l, foot=False)      # (none by the road, where it bends in under them)
-    S['herdSpots'] += [{'atM': m, 'side': up(m), 'lat': 18, 'kind': plan.COWS, 'count': n, 'spreadM': 14, 'walk': .2, 'scale': 1.15} for m, n in ((11860, 7), (12500, 6), (13500, 9))] + [{'atM': 13900, 'side': down(13900), 'lat': 12, 'kind': plan.COWS, 'count': 5, 'spreadM': 8, 'walk': .1, 'scale': 1.15}]
+    for m, l in ((10540, 14), (10900, 13)): q = way.level(m, down(m), l, 5, 60, 3.8, 14); it('tm_grange' if m < 10800 else 'tm_ferme', q[0], down(m), q[1], rot=8) if q else print('no level ground', m)
+    S['herdSpots'] += [{'atM': m, 'side': up(m), 'lat': 18, 'kind': plan.COWS, 'count': n, 'spreadM': 14, 'walk': .2, 'scale': 1.15} for m, n in ((10600, 7), (11860, 7), (12500, 6), (13500, 9))] + [{'atM': 13900, 'side': down(13900), 'lat': 12, 'kind': plan.COWS, 'count': 5, 'spreadM': 8, 'walk': .1, 'scale': 1.15}]
     # boulders that came down with the snow
     m = 11440.
     while m < 18500:
