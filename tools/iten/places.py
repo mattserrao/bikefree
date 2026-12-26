@@ -1,5 +1,5 @@
 """What stands beside the road (kit.py): the market at Biretwo, farms, Tambach's street, church, school and track, maize terraces, the look-outs, Iten's high street and the square past the line; the race's dress and the finish."""
-import random
+import math, random
 from . import plan, way
 from .land import SEEN, beside
 
@@ -75,6 +75,7 @@ def apply(S, api):
     S['place'] = [q for q in S['place'] if q['asset'] == 'af_tao'] + api['at']('af_kichuguu', *[(m, sd, l) for m, sd, l in ((1500, 'left', 38), (2500, 'right', 40), (4100, 'right', 40), (5400, 'left', 38))], clear=3)
     S['roadKit']['bare'] += [[m + d, 11.8, 6] for m in plan.DECKS for d in (-6, 0, 6)] + [[m, l, 12] for m in range(13822, 13994, 14) for l in range(-108, -12, 12)]
     S['roadKit']['bare'] += [[m, (l if sd == 'right' else -l), round(w / 2 + .5, 1)] for a, b, sd, l, w, _ in plan.PATHS for m in range(a, b, 3 if w > 3 else 4)]
+    S['roadKit']['bare'] += [[m + 14 * (math.sin(l / 62 + m % 3) - math.sin(m % 3)) + 5 * (math.sin(l / 24 + 1) - math.sin(1)), l, w * .42] for m, w in plan.SANDS for l in list(range(-120, -4, 7)) + list(range(6, 121, 7))]      # (nothing grows in the sand)
     # no tree grows into a house, a farm or the maize
     big = {'shamba': 14, 'duka': 8, 'ghorofa': 11, 'mawe': 11, 'kanisa': 15, 'shule': 19, 'nyumba': 7, 'mahindi': 6, 'ua': 10, 'zizi': 10, 'tanuru': 7, 'pampu': 7, 'kuni': 4, 'maziwa': 6, 'soko': 5, 'kiwanja': 80, 'jukwaa': 14, 'banda': 6, 'kitazamio': 12, 'rundo': 5}
     for q in I:

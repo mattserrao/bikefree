@@ -25,7 +25,7 @@ def apply(S, api):
     S['scrub'] = {'kinds': {'thorn': 3, 'sage': 1}, 'perHa': 60, 'stones': .6, 'tufts': .5, 'tuftTint': [.92, .76, .44]}
     # no lone boxes in the grass: every house beside this road is placed by hand (places.py)      (python3 tools/drop_houses.py iten)
     S['homes'].update(map=False, villages=[], fields=[]); S['places']['none'] = [[.6042, 35.534, 60000]]; S['places']['lanes'] = False; S['places']['buildingsM'] = 60
-    S['landPaint'] = {'file': 'textures/land/iten.webp', 'box': [.7480, .4680, 35.4900, 35.8000], 'dry': True}
+    S['landPaint'] = {'file': 'textures/land/iten.webp', 'box': [.7480, .4680, 35.4900, 35.8000], 'dry': True, 'nearM': 3.9}
     # the cliffs: the road on a ledge of red rock, then hung over the two great drops
     RED, D1, D2 = plan.RED[0], plan.DROPS[0], plan.DROPS[1]
     BANDS = ('#9a5038', '#ad6444', '#8c4632', '#a8654a', '#a4583c', '#a86246', '#945038', '#ac6c50'); lay = []; y, k = 1400, 0
