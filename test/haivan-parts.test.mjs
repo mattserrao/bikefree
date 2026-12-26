@@ -10,7 +10,7 @@ const url = (p) => new URL(`../${p}`, import.meta.url), text = (p) => readFileSy
 
 test('cloud on the north side with two windows, thickest before the gate, none after it', () => {
   const f = (m) => bankAt(m, O.fogSky); assert.ok(f(9100) < .2 && f(11620) < .2); assert.ok(f(12500) > 1.8 && f(12500) > f(8200)); const gates = I.filter((q) => /^quan_/.test(q.asset)).map((q) => q.atM); assert.equal(gates.length, 2);
-  assert.ok(S.weather.mist.toM > Math.max(...gates) && S.weather.mist.toM < Math.max(...gates) + 40); assert.equal(veilAt(S.cloudVeil.keys, 12000), 0); for (const c of S.cloudFall) assert.ok(c.path.length <= 10 && veilAt(c.keys, 12600) === 0 && veilAt(c.keys, 13700) === 1);
+  assert.ok(S.weather.mist.toM > Math.min(...gates) + 20 && S.weather.mist.toM + S.weather.mist.fadeM < Math.max(...gates) + 20); assert.equal(veilAt(S.cloudVeil.keys, 12000), 0); for (const c of S.cloudFall) assert.ok(c.path.length <= 10 && veilAt(c.keys, 12600) === 0 && veilAt(c.keys, 13700) === 1);
 });
 test('the road goes through both gates, and nothing else of the kit stands on it', () => {
   for (const q of I) if (q.atM !== undefined && q.lat < 4.4) assert.ok(/^(quan_|day|denlong)/.test(q.asset), `${q.asset} ${q.atM} ${q.lat}`);
