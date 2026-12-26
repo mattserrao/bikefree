@@ -2312,16 +2312,16 @@
    "name": "Back down over the bends",
    "fromM": 28826,
    "toM": 28908,
-   "lat": 31.527477,
-   "lon": -5.925619,
+   "lat": 31.528035,
+   "lon": -5.925302,
    "topM": 0,
-   "maxDeg": 62,
+   "maxDeg": 88,
    "backM": 8,
    "clearM": 0,
-   "wideDeg": 10,
+   "wideDeg": 8,
    "easeM": 30,
-   "liftM": 8,
-   "downDeg": 6
+   "liftM": 9,
+   "downDeg": 7
   }
  ],
  "denali": [

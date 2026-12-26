@@ -86,7 +86,8 @@ def shape(h, la, lo):
     for a, b, s, r1, up in P.BENCHES:
         e = 24 if b - a > 60 else 12; soft = 16 if r1 < 30 else 30; k = S(a - e, a + 2, m) * S(b + e, b - 2, m) * S(r1 + soft, r1, r) * S(2.6, 4.4, r) * (sd == (1 if s == 'right' else -1)); w = P.river(x, y); k = k * S(w[1] + 4, w[1] + 12, w[0]); out = out + (road + up - out) * k
     # ---- and last the road's own bed: nothing of the land stands over it or falls away under its edge
-    d, half, _ = P.river(x, y); bed = S(14, 7, r) * S(half + 2, half + 9, d) * (np.abs(m - P.BRIDGE) > 30); return out + (road - .12 - out) * bed
+    d, half, _ = P.river(x, y); free = (np.abs(m - P.BRIDGE) > 30); bed = S(16, 8, r) * S(half + .5, half + 5, d) * free; out = out + (road - .12 - out) * bed; walls = (m > 26060) & (m < 27440)
+    lo, hi = road - .15 - .95 * np.maximum(0, r - 8.4), road + np.where(walls, 1e3, 1.35 * np.maximum(0, r - 7.5)); return out + (np.clip(out, lo, np.maximum(lo, hi)) - out) * S(27, 17, r) * S(half + .5, half + 5, d) * free
 
 
 def main():

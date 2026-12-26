@@ -52,8 +52,8 @@ def rivers():
     for P in RUNS:
         q = np.array(P, float); m = np.arange(q[0, 0], q[-1, 0] + 1, 8.); lat, half, lev = (np.interp(m, q[:, 0], q[:, k]) for k in (1, 2, 3)); g = lambda a, s: ndimage.gaussian_filter1d(a, s, mode='nearest')
         lat = g(lat + (2.4 * np.sin(m / 57.) + 1.5 * np.sin(m / 24.)) * np.clip((np.abs(lat) - 18) / 14, 0, 1), 3); i = np.clip(m / W.STEP, 0, len(W.M) - 1); f = lambda a: np.interp(i, np.arange(len(a)), a); rx, ry = g(f(W.RX), 4), g(f(W.RY), 4); n = np.hypot(rx, ry); x, y = f(W.X) + rx / n * lat, f(W.Y) + ry / n * lat
-        for _ in range(6):      # (no nearer to any other part of the road than it is meant to run, no fold on the inside of a bend)
-            r, mm, sd, _h = W.near(x, y); want = np.minimum(np.abs(lat), 21 + 0 * lat); short = np.clip(want - r, 0, None) * (np.abs(lat) > 12); j = np.clip(np.round(mm / W.STEP).astype(int), 0, len(W.M) - 1); x, y = x + (x - W.X[j]) / np.maximum(r, 1) * short, y + (y - W.Y[j]) / np.maximum(r, 1) * short; x, y = g(x, 2.2), g(y, 2.2)
+        for _ in range(12):      # (no nearer to any other part of the road than it is meant to run, no fold on the inside of a bend)
+            r, mm, sd, _h = W.near(x, y); want = np.minimum(np.abs(lat), 28 + 0 * lat); short = np.clip(want - r, 0, None) * (np.abs(lat) > 12); j = np.clip(np.round(mm / W.STEP).astype(int), 0, len(W.M) - 1); x, y = x + (x - W.X[j]) / np.maximum(r, 1) * short, y + (y - W.Y[j]) / np.maximum(r, 1) * short; x, y = g(x, 2.2), g(y, 2.2)
         r = np.c_[x, y, g(half, 3), np.maximum.accumulate(g(lev, 3))]
         if P is LAST:
             ex, ey = W.pos(W.END); q = np.array([r[-1, [0, 1, 3]]] + [(ex + a, ey + b, h) for a, b, h in BEYOND]); s = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(q[:, :2], axis=0).T))]); t = np.arange(8, s[-1], 8.); z = np.c_[g(np.interp(t, s, q[:, 0]), 4), g(np.interp(t, s, q[:, 1]), 4), 6 + 0 * t, np.interp(t, s, q[:, 2])]; r = np.concatenate([r, z])

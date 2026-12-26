@@ -3,7 +3,7 @@ import math
 import numpy as np
 from . import plan as P, way as W
 sg = lambda s: -1 if s == 'left' else 1
-TONES = (('#b0765a', '#c99a7c'), ('#a86c52', '#c08c70'), ('#b98468', '#d3aa8c'))
+TONES = (('#a4694e', '#b98568'), ('#9c6048', '#b27a5e'), ('#a66f54', '#bb8a6c'))
 
 
 def apply(S, api):
@@ -13,7 +13,7 @@ def apply(S, api):
     S['places'].update(none=[[31.4516, -5.9697, 60000]], lanes=False); S['keepClear'] = True      # (the few white boxes the map had stood in the river and on the shelves: python3 tools/drop_houses.py dades)
     S.pop('poles', None); S['paving'] = [{**q, 'color': '#b98e6c'} for q in S['paving'] if q['fromM'] < 200 or q['fromM'] > 29000]; S['viewLanes'] = [{'fromM': 16400, 'toM': 18300, 'widthM': 70}, {'fromM': 25900, 'toM': api['END'], 'widthM': 60}]
     # ---- the Dadès: jade-green water over pale stones, between bars of gravel
-    S['streams'] = [{'name': n, 'path': [W.ll7(q[0], q[1]) for q in r[::-1][::2]], 'widthM': w, 'minRoadM': 0, 'roadKeepM': 10, 'belowRoadM': 1, 'bedM': .5, 'color': '#3f7f78', 'bank': '#b98f6e', **o} for n, r, w, o in zip(('Dadès, lower', 'Dadès, middle', 'Dadès, upper'), P.rivers(), (15, 14, 10), ({'beck': .10}, {'beck': .14}, {'wild': .45, 'riffle': .3, 'foam': .25}))]
+    S['streams'] = [{'name': n, 'path': [W.ll7(q[0], q[1]) for q in r[::-1][::2]], 'widthM': w, 'minRoadM': 0, 'roadKeepM': 13, 'belowRoadM': 1, 'bedM': .5, 'color': '#3f7f78', 'bank': '#b98f6e', **o} for n, r, w, o in zip(('Dadès, lower', 'Dadès, middle', 'Dadès, upper'), P.rivers(), (15, 14, 10), ({'beck': .10}, {'beck': .14}, {'wild': .45, 'riffle': .3, 'foam': .25}))]
     S['bridges'] = [{'fromM': P.BRIDGE - 17, 'toM': P.BRIDGE + 17, 'name': 'Pont d’Aït Oudinar', 'style': 'haunch', 'piers': [], 'haunchM': 16}]
     # ---- rock where the road is cut into the hill, and blocks at its foot
     S['rockCuts'] = [{'fromM': a, 'toM': b, 'side': s, 'footM': 6.9, 'maxM': (7, 10, 8, 12, 6)[k % 5], 'minM': 1.4, 'backM': 8, 'bedM': (1.7, 2.3, 1.4)[k % 3], 'jointM': 10, 'deepM': .8, 'color': TONES[k % 3][0], 'color2': TONES[k % 3][1], 'wet': 0, 'phone': .10, 'seed': k, **({'plain': True} if not k else {})} for k, (a, b, s) in enumerate(P.ROCK)]

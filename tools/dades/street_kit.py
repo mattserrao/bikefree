@@ -138,8 +138,8 @@ def pecheur(far):      # a boy on a great stone, a cane over the water, his stra
 @thing('ane', 420, .7)
 def ane(far):      # a donkey one hardly sees under a tower of green barley, an old man before it
     m = M(409); beast(m, 0, 0, 1.05, '#8a7a6a', far, None, .25); R = np.random.default_rng(6)
-    for i in range(N(far, 26, 9)): a = R.uniform(0, 6.28); h = R.uniform(0, 1); r = 1.05 * (1 - .55 * h) * R.uniform(.55, 1); m.ball(math.cos(a) * r * .95, 1.35 + h * 1.75, .1 + math.sin(a) * r * 1.15, R.uniform(.34, .5), tint('#8aa04a', R.uniform(.75, 1.25)), N(far, 6, 4), sy=1.15)
-    for i in range(N(far, 60, 0)): a = R.uniform(0, 6.28); h = R.uniform(0, 1); r = 1.3 * (1 - .5 * h); x, y, z = math.cos(a) * r, 1.3 + h * 1.9, .1 + math.sin(a) * r * 1.15; m.quad((x - .05, y, z), (x + .05, y, z), (x + math.cos(a) * .25 + .02, y + .42, z + math.sin(a) * .25), (x + math.cos(a) * .25 - .02, y + .42, z + math.sin(a) * .25), tint('#b4c060', R.uniform(.8, 1.15)), both=True)
+    for i in range(N(far, 44, 12)): a = R.uniform(0, 6.28); h = R.uniform(0, 1); r = 1.05 * (1 - .55 * h) * R.uniform(.55, 1); m.ball(math.cos(a) * r * .95, 1.35 + h * 1.75, .1 + math.sin(a) * r * 1.15, R.uniform(.24, .36), tint('#66743a', R.uniform(.75, 1.25)), N(far, 6, 4), sy=1.15)
+    for i in range(N(far, 130, 0)): a = R.uniform(0, 6.28); h = R.uniform(0, 1); r = 1.3 * (1 - .5 * h); x, y, z = math.cos(a) * r, 1.3 + h * 1.9, .1 + math.sin(a) * r * 1.15; m.quad((x - .05, y, z), (x + .05, y, z), (x + math.cos(a) * .25 + .02, y + .42, z + math.sin(a) * .25), (x + math.cos(a) * .25 - .02, y + .42, z + math.sin(a) * .25), tint('#8a944c', R.uniform(.8, 1.15)), both=True)
     m.rod((-.8, 1.7, .1), (.8, 1.7, .1), .03, .03, 4, '#c9b896'); m.rod((0, 1.4, -1.35), (.1, 1.15, -2.3), .012, .012, 3, '#d8cbb0'); person(m, far, .1, 0, -2.5, 0, '#d9c9a8', '#5a4a40', '#efe4d0', 1.06, .35); return m
 
 
