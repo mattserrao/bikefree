@@ -199,7 +199,11 @@ Object.assign(KINDS, AVENUE_KINDS); Object.assign(FORMS, AVENUE_FORMS); Object.a
 Object.assign(KINDS, CANARY_KINDS); Object.assign(FORMS, CANARY_FORMS); Object.assign(BARK_MORE, CANARY_BARK); Object.assign(CROWNS_MORE, CANARY_CROWNS);      // [timanfaya treatment] (the Canary palm, by name only)
 import { LAUREL_KINDS, LAUREL_CROWNS, LAUREL_BARK } from './laurel-trees.js';
 Object.assign(KINDS, LAUREL_KINDS); Object.assign(CROWNS_MORE, LAUREL_CROWNS); Object.assign(BARK_MORE, LAUREL_BARK);      // [masca treatment] (the laurel forest, by name only)
+import { BEECH_KINDS, BEECH_FORMS, BEECH_BARK, BEECH_CROWNS } from './southern-beech.js';
+Object.assign(KINDS, BEECH_KINDS); Object.assign(FORMS, BEECH_FORMS); Object.assign(BARK_MORE, BEECH_BARK); Object.assign(CROWNS_MORE, BEECH_CROWNS);      // (mountain beech of the Southern Alps: southern-beech.js [aoraki treatment])
 import { CARPATHIAN_KINDS } from './carpathian-trees.js';
 Object.assign(KINDS, CARPATHIAN_KINDS);   // (the Făgăraș mountains' in October, by name only: carpathian-trees.js)
 import { PINE_KINDS, PINE_FORMS, PINE_BARK, PINE_CROWNS } from './canary-pines.js';
 Object.assign(KINDS, PINE_KINDS); Object.assign(FORMS, PINE_FORMS); Object.assign(BARK_MORE, PINE_BARK); Object.assign(CROWNS_MORE, PINE_CROWNS);      // [teide treatment] (the Canary pine in its ages, by name only)
+import { FUJI_KINDS, FUJI_BARK } from './fuji-trees.js';
+Object.assign(KINDS, FUJI_KINDS); Object.assign(KIND_BARK, FUJI_BARK);      // [fuji treatment, 26 Dec 2026] (larch and birch at the tree line, on the wind's own forms)

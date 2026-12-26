@@ -1,12 +1,12 @@
 """Bend 7: everything in orange. The church above it, flags as big as house fronts, a brass band, smoke, and people who run beside the rider and part before his wheel."""
 from . import plan, way
-from .base import adder, crowd, people
+from .base import adder, people, slope
 SEVEN = plan.AT[7]; TOPS = ['#ff7a0c', '#ff8420', '#f86a04', '#ff9430', '#ff7a0c', '#f4f0e6', '#ff7208']
 
 
 def apply(S, api):
     it = adder(S); A, B = plan.ORANGE; R = S['raceDay']; up = way.uphill(SEVEN - 90)
-    crowd(S, A, SEVEN - 30, 2.2, 4, barrier=False, tops=TOPS, name='Bend 7'); crowd(S, SEVEN - 28, SEVEN + 60, 2.4, 4, barrier=False, tops=TOPS, name='Bend 7'); crowd(S, SEVEN + 62, B, 2.0, 4, barrier=False, tops=TOPS, name='Bend 7'); crowd(S, A - 90, A - 6, .9, 2, barrier=False, tops=TOPS + ['#2563eb', '#f3f1ea']); crowd(S, B + 6, B + 80, .8, 2, barrier=False, tops=TOPS + ['#2563eb', '#f3f1ea'])
+    slope(S, 7, A, SEVEN - 30, 2.2, 4, barrier=False, tops=TOPS, name='Bend 7'); slope(S, 7, SEVEN - 28, SEVEN + 60, 2.4, 4, barrier=False, tops=TOPS, name='Bend 7'); slope(S, 7, SEVEN + 62, B, 2.0, 4, barrier=False, tops=TOPS, name='Bend 7'); slope(S, 7, A - 90, A - 6, .9, 2, barrier=False, tops=TOPS + ['#2563eb', '#f3f1ea']); slope(S, 7, B + 6, B + 80, .8, 2, barrier=False, tops=TOPS + ['#2563eb', '#f3f1ea'])
     R['noCrowd'].append({'fromM': SEVEN - 13, 'toM': SEVEN - 3})
     la, lo = way.at(SEVEN - 62, plan.sign('left') * 34); T = S['roadKit']['items']; T.append({'asset': 'ah_eglise', 'atM': SEVEN, 'll': [la, lo], 'yaw': round(-(way.head(SEVEN - 62) + 200), 1), 'scale': 1.15})
     for m, sd, l, k in ((A + 18, 'right', 11, 1), (A + 60, 'left', 12, 2), (A + 104, 'right', 12, 1), (SEVEN - 46, 'left', 13, 1), (SEVEN + 20, 'right', 19, 2), (SEVEN - 24, 'right', 19, 1), (SEVEN + 62, 'left', 13, 1), (SEVEN + 110, 'right', 11, 2), (SEVEN + 160, 'left', 12, 1), (B - 40, 'right', 11, 1)): it(f'ah_drapeau{k}', m, sd, l, face='along')

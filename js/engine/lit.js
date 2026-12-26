@@ -84,7 +84,7 @@ export function lit(mat, o = {}) {
       .replace('#include <fog_vertex>', '#include <fog_vertex>\n{ vec4 q = vec4(transformed, 1.);\n#ifdef USE_BATCHING\nq = batchingMatrix * q;\n#endif\n#ifdef USE_INSTANCING\nq = instanceMatrix * q;\n#endif\nvW = (modelMatrix * q).xyz; }');
     let f = sh.fragmentShader.replace('#include <common>', `#include <common>\n${COMMON}\nvarying vec3 vW; vec3 bfLit = vec3(0.), bfRaw = vec3(0.); float bfGloss = 1., bfRock = 0.;\n${o.pars || ''}`)
       .replace('#include <lights_fragment_begin>', `float bfSun = 1., bfOpen = 1.; { vec4 L = lightAt(vW.xz); float up = vW.y - landLin(vW.xz), k = clamp(up / 14., 0., 1.);
-          bfSun = mix(L.r, max(L.r, smoothstep(0., .35, L.r)), k); bfOpen = mix(L.g, 1., k * .6); ${o.ground ? '' : 'if (up < -3. && vW.y > uSea + 20.) { bfSun = 0.; bfOpen = .16 + uLamp.w; }'} bfSun *= cloudShade(vW.xz); }
+          bfSun = mix(L.r, max(L.r, smoothstep(0., .35, L.r)), k); bfOpen = mix(L.g, 1., k * .6); ${o.ground || mat.userData.overLand ? '' : 'if (up < -3. && vW.y > uSea + 20.) { bfSun = 0.; bfOpen = .16 + uLamp.w; }'} bfSun *= cloudShade(vW.xz); }
         ${dap() ? (/^route-road|^ad-avenue/.test(o.key) ? 'bfGloss *= .42;      // (against a low sun the dry road glows, it does not burn out)\n' : '') + (/^route-ground/.test(o.key) ? 'bfGloss = min(bfGloss, .15);      // (cut grass has no shine: towards a low sun a lawn lay there like sand)\n' : '') + FLECKS() : LIGHTS}`)
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
         { float occ = ao * bfOpen;
@@ -108,7 +108,7 @@ export function lit(mat, o = {}) {
     sh.fragmentShader = f;
   };
   const k0 = mat.customProgramCacheKey?.bind(mat);
-  mat.customProgramCacheKey = () => `sc${dap() ? 'f' + flecks.k : ''}:${o.key || ''}:${prev && k0 ? k0() : ''}`;
+  mat.customProgramCacheKey = () => `sc${dap() ? 'f' + flecks.k : ''}:${o.key || ''}${mat.userData.overLand ? '-over' : ''}:${prev && k0 ? k0() : ''}`;
   return mat;
 }
 

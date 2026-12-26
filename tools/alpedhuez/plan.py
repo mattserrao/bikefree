@@ -8,6 +8,7 @@ TOWN = (111020, 113210); RESORT = (125940, 126930); ORANGE = (120560, 121130); G
 
 def turn(m, r=24): return sum((way.head(m + a + 2) - way.head(m + a) + 180) % 360 - 180 for a in range(-r, r, 2))      # (+: to the right)
 OUTER = {n: 'left' if turn(m) > 0 else 'right' for n, m in AT.items()}
+INNER = {n: 'left' if o == 'right' else 'right' for n, o in OUTER.items()}
 sign = lambda sd: 1 if sd == 'right' else -1
 
 

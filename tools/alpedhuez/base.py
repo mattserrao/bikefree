@@ -12,6 +12,11 @@ def people(S, *Q):      # (metre, side, lat [from, to], along, how many, pose, f
     S.setdefault('roadsidePeople', []).extend({'atM': round(m, 1), 'side': sd, 'lat': l, 'alongM': a, 'count': n, 'pose': p, 'face': f, 'look': {'shorts': .6, 'caps': .35}} for m, sd, l, a, n, p, f in Q)
 def crowd(S, a, b, per, rows=2, **o): S['raceDay']['crowd'].append({'fromM': round(a), 'toM': round(b), 'perM': per, 'rows': rows, **o})
 
+def slope(S, n, a, b, per, rows=2, **o):      # on the climb: both sides of the road on a bend's platform, else only on the mountain's side (behind the wall they would stand too low)
+    m = plan.AT[n]; h = plan.WIDE.get(n, (0, 8))[1] + 2
+    for p, q, free in ((a, min(b, m - h), False), (max(a, m - h), min(b, m + h), True), (max(a, m + h), b, False)):
+        if q - p > 5: crowd(S, p, q, per, rows, **({} if free else {'sides': way.uphill((p + q) / 2)}), **o)
+
 
 def apply(S, api):
     S['region'] = 'Dauphiné, French Alps'; S['places']['none'] = houses()['none']; S['keepClear'] = True; S['kits'] = ['models/newfive/romania.json']; S['place'] = [{'asset': 'ro_caruta', 'atM': 10950, 'side': 'left', 'lateralM': 16}]      # (one placed model keeps people and beasts in the scene)

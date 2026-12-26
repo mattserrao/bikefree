@@ -1,6 +1,6 @@
 """The 21 bends: a pale coped wall under every leg, a platform swung out at every bend with its number three metres high, one large thing at each that no other has, and a crowd that comes and goes: a few, many, nobody, a wall of people."""
 from . import plan, way
-from .base import adder, crowd, kit, people
+from .base import adder, kit, people, slope
 from .plan import AT, OUTER, WIDE
 facing = lambda m: -(way.head(m) + 180)      # its front down the road, at whoever comes up
 
@@ -23,12 +23,14 @@ def apply(S, api):
     put(12, 'ah_paella', 9, 11); folk(12, -9, 9, 8, 'talk', 'around'); put(11, 'ah_velo', 11, 11.6, 20); put(10, 'ah_drapeau3', 10, 12); put(10, 'ah_drap3', -9, 11); put(9, 'ah_drap0', 9, 11); put(8, 'ah_cloche', 10, 12); folk(8, -9, 10, 7)
     put(6, 'sv_brunnen', 9, 11); put(6, 'sv_kuebel' if False else 'tw_tub', 5, 10); [put(5, 'sv_liege', 5 + 1.9 * i, 11 + (i % 2), 190 + 8 * i) for i in range(5)]; put(5, 'ah_dormeur', -8, 11)
     [put(4, 'rc_table', e, l, r) for e, l, r in ((6, 9.4, 10), (10, 10.6, -8))]; put(4, 'rc_flag2', 13, 11); put(3, 'ah_table', 9, 11); put(3, 'sv_fernrohr', 6, 11.6, 180); put(2, 'hayrack', 9, 10.6); put(1, 'ah_drapeau0', 10, 14)
+    for b in S['boards']:      # the small signs stand across the road from the number stones, before the bend
+        if b['kind'] == 'bend': b['side'] = plan.INNER[b['number']]
     # the crowd: how thick at each bend, and how it thins out between them
     MOOD = {21: (1.25, 3), 20: (.45, 2), 19: (.5, 2), 18: (0, 0), 17: (.3, 1), 16: (1.0, 3), 15: (.35, 2), 14: (0, 0), 13: (.4, 2), 12: (1.2, 3), 11: (.6, 2), 10: (1.1, 3), 9: (0, 0), 8: (1.2, 3), 6: (.9, 3), 5: (.4, 2), 4: (1.1, 3), 3: (.5, 2), 2: (0, 0), 1: (1.3, 3)}; R['noCrowd'] = list(R.get('noCrowd', []))
     for n, (per, rows) in MOOD.items():
-        m = AT[n]; R['noCrowd'].append({'fromM': m - 7, 'toM': m + 16})
-        if per: crowd(S, m - 52, m + 56, per, rows, barrier=False, cheer=.75 if per > .9 else .5, name=f'Bend {n}'); per > .9 and (crowd(S, m - 104, m - 54, .5, 2, barrier=False), crowd(S, m + 58, m + 98, .4, 2, barrier=False))
-    R['paint'].append({'fromM': 114260, 'toM': 114700, 'perKm': 30}); R['paint'].append({'fromM': 117900, 'toM': 120500, 'perKm': 16}); R['paint'].append({'fromM': 120500, 'toM': 121200, 'perKm': 60}); R['paint'].append({'fromM': 122300, 'toM': 124800, 'perKm': 14})
+        m = AT[n]; R['noCrowd'].append({'fromM': m - (20 if rows > 2 else 12), 'toM': m + 16})
+        if per: slope(S, n, m - 52, m + 56, per, rows, barrier=False, cheer=.75 if per > .9 else .5, name=f'Bend {n}'); per > .9 and (slope(S, n, m - 104, m - 54, .5, 2, barrier=False), slope(S, n, m + 58, m + 98, .4, 2, barrier=False))
+    for a, b, e in ((114260, 114700, 44), (117900, 120480, 95), (120500, 121200, 24), (122300, 124800, 110)): R['paint'] += [{'fromM': m, 'toM': m + 4, 'perKm': 8} for m in range(a, b, e)]      # (one word at a time, never one over another)
     R['paintWords'] = ['ALLEZ', 'HOP HOP', 'COURAGE', '21', 'VIVE LE VÉLO', 'ALLEZ JULES', 'PLUS HAUT', 'ALLEZ LÉA']; R['paintMany'] = True
     # from the plain, from bend 7 and from the balcony the walls are what one looks at: between those legs no tree stands
     S.setdefault('viewLanes', []).extend([{'fromM': 116050, 'toM': 121000, 'widthM': 60}, {'fromM': 115000, 'toM': 116040, 'widthM': 24}, {'fromM': 112130, 'toM': 112760, 'widthM': 14}])

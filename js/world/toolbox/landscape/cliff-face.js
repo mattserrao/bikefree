@@ -2,6 +2,7 @@
 //
 //   scene "cliffFaces": [{ "from": [lat, lon], "to": [lat, lon]: a line along the foot, before the wall, "into": the compass way into the mountain, "reachM": how far in to look, 260; "low", "high": heights above the sea it is drawn between;
 //     "steep": least slope (rise per metre) that is bare rock, .95; "stepM": a column every so many metres, 3.4; "bedM": 3.6; "jointM": 8; "deepM": 1.9; "dip": the beds' rise per metre along it, .06; "color", "color2"; "rim": the grey it takes on at its edges; "wet": 0–1, .5; "roadM": kept so far from any road, 10; "seed"; "merge": 0–1, how many beds have grown together; "bare": no turf on its ledges }]
+//     "phone" (on the first): its paint's share of brightness on the phone renderer, for warm rock that comes out white there, 1 [iten treatment]
 //   const C = new CliffFaces(parent, list, { heightAt, toLocal, roadNear: (x, z, r) => a road within r m, low, gain: how much brighter its rock is painted (a renderer without a stone skin of its own) })      C.group · C.dispose()
 // Each column looks into the mountain and finds where the ground reaches every bed's edge. Gentler ground between stays grass. One draw a wall.
 import * as THREE from '../../../../vendor/three.js';
