@@ -49,6 +49,7 @@ def apply(S, api):
     it('flagpole', 196, 'left', 9.5); [it('flagline', m, 'right', 6.4) for m in (196, 208, 220)]; it('porchdress', 188, 'right', 9.5); it('hayrack', 214, 'left', 12, rot=20); it('stallcider', 226, 'right', 11); it('stallpumpkin', 236, 'right', 11.4)
     edge(it, 'boardfence', 176, 246, 'left', 9.0, [(214, 7)]); yards(it, 404, 1480, 'left'); yards(it, 476, 1480, 'right'); edge(it, 'picket', 432, 474, 'right', 8.6, [(452, 3)]); [it('porchdress', m, 'right', 9.4) for m in (447, 1006)]; it('porchdress', 516, 'left', 9.0); it('mailboxes', 912, 'left', 6.5); it('mailboxes', 1408, 'left', 6.5)
     for a, b in ((612, 668), (984, 1036)): edge(it, 'stonewall', a, b, 'right', 9, [(640, 3.6), (1010, 3.4)])
+    [it('hydrangeas', m, sd, 4.4, scale=.8) for m in (1498.6, 1500.4) for sd in ('left', 'right')]
     # past the last house: the farm by the lane down to the canal
     edge(it, 'boardfence', 1500, 1640, 'right', 8.6, [(1590, 5)] ); edge(it, 'postfence', 1500, 1590, 'left', 8.4); [it('goldbale', m, 'right', l, rot=r, scale=1.15) for m, l, r in ((1690, 17, 20), (1704, 26, 70), (1722, 16, 40))]; it('shocks', 1760, 'left', 13); it('shocks', 1784, 'left', 20)
     av = [{'fromM': a, 'toM': b, 'left': 3.05, 'right': 3.05, 'walkL': l, 'walkR': r, 'beyondL': bl, 'beyondR': br} for a, b, l, r, bl, br in ((0, 160, 5.0, 5.0, 'none', 'none'), (160, 295, 2.8, 4.0, 'bank', 'bank'), (295, 370, 2.8, 5.0, 'bank', 'none'), (370, END_V, 2.2, 2.2, 'bank', 'bank'))]

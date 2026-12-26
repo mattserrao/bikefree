@@ -348,7 +348,7 @@ def coveredbridge(far):
     """A red covered bridge the road runs through, along x; y 0 the road. 27 m; 7.9 m clear, 5.4 m high under its beams; lattice inside, windows under the eaves, a white-framed portal at each end."""
     m = M(113); X, Z, H = 13.5, 4.35, 5.5; c, d = '#9c3226', '#7c281e'
     for sd in (-1, 1):
-        z = sd * Z; m.box(0, -1.4, z + sd * .12, 2 * X, 1.5, .5, TIMBERD); m.box(0, .1, z + sd * .12, 2 * X, 3.1, .12, c); m.box(0, H - .5, z + sd * .12, 2 * X, .55, .12, c); [m.box(-X + (k + .5) * 2 * X / 60, .1, z + sd * .19, .05, 3.1, .03, d) for k in range(60 if not far else 0)]
+        z = sd * Z; m.box(0, -1.4, z + sd * .12, 2 * X, 1.5, .5, TIMBERD); m.box(0, .1, z + sd * .12, 2 * X, 3.1, .12, c); m.box(0, H - .5, z + sd * .12, 2 * X, .55, .12, c); [m.quad(*[(u, v, z + sd * .055) for u, v in ((-X, a), (X, a), (X, b), (-X, b))], TIMBERD if j % 2 else '#7a6146', both=True) for j, (a, b) in enumerate(((.1, .72), (.72, 1.34), (1.34, 1.96), (1.96, 2.58), (2.58, 3.2)))]; [m.box(-X + (k + .5) * 2 * X / 60, .1, z + sd * .19, .05, 3.1, .03, d) for k in range(60 if not far else 0)]
         for k in range(10): m.box(-X + k * 3.0, .1, z, .26, H - .1, .26, TIMBERD)
         for k in range(9): a = -X + k * 3.0; far or [m.rod((a, y0, z - sd * .06), (a + 3.0, y1, z - sd * .06), .09, .09, 4, TIMBER) for y0, y1 in ((.2, H - .5), (H - .5, .2))]
         a, b = (-X - 1.2, X + 1.2) if sd > 0 else (X + 1.2, -X - 1.2); slope(m, (a, H - .35, sd * (Z + 1.1)), (b, H - .35, sd * (Z + 1.1)), (b, H + 3.0, 0), (a, H + 3.0, 0), '#6f675c', '#5a5349', far, 9); far or m.quad((a, H - .42, sd * (Z + 1.1)), (b, H - .42, sd * (Z + 1.1)), (b, H + 2.9, 0), (a, H + 2.9, 0), '#6a5238', both=True)

@@ -19,4 +19,4 @@ def apply(S, api):
     import math
     for b in range(90, 142, 13):
         for d in (60, 130, 220, 320, 430, 550): la, lo = W.ll(e[0] + math.sin(math.radians(b)) * d, e[1] + math.cos(math.radians(b)) * d); V.append({'lat': la, 'lon': lo, 'widthM': round(40 + d * .22)})
-    S['scrub'].update(perHa=4, tufts=.6, edge={'bracken': 3, 'bush': 1}); S['finishView'].update(bearingDeg=142, side='right', liftM=26, pushM=250, pitchDeg=-8.5, wideDeg=-33, clearM=300, holdS=7, swingS=7); S['noGantryM'] = [END - 60]
+    S['scrub'].update(perHa=0, tufts=.6, edge={'bracken': 3, 'bush': 1}); S['finishView'].update(bearingDeg=142, side='right', liftM=26, pushM=250, pitchDeg=-7.5, wideDeg=-33, clearM=300, holdS=7, swingS=7); S['noGantryM'] = [END - 60]
