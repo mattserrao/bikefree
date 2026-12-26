@@ -127,7 +127,8 @@ def eriecanal():
     S['paving'] = [pave(20, 200, 9, '#b4b0a6'), pave(PARK - 10, PARK + 80, 12, '#b0a48c')]
     old_town(S, [(30, 175)], region='mainstreet', seed=82, sun=(22, 138), baked='golden', colours=S['lighting']['tune'], light=False)
     S['finishView'].update(bearingDeg=62, liftM=18, pushM=12, side='right', clearM=300)
-    return S
+    from eriecanal import dress      # [eriecanal treatment, 25 Dec 2026] tools/eriecanal/
+    return dress(S, {'END': END, 'FIN': FIN, 'R': R, 'row': row, 'zones': zones, 'crowd': crowd, 'race': lambda c: NY.race(FIN, END, c, ['TOWPATH'], 34002), 'boards': lambda *b: boards(NY, *b), 'parked': lambda q: NY.parked(R, q, 8.0)})
 
 
 SCENES = {'skaneateles': skaneateles, 'eriecanal': eriecanal}

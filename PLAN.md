@@ -4149,12 +4149,19 @@ One damp road surface with about 200 junctions, PPG Place as mirrored glass, the
 - [x] Shared engine: distance to the road line for trees and poles, heights kept for things at sea, homes by their front door, rock, wet roads, own weather on five routes, Uyuni's gold and mirror
 - [ ] Still open: famous sights, repeated faults, the weakest routes (Project doc route-audit-fixes-2026-12-23)
 
-## v1.121.0 — Masca: the Pittsburgh treatment (branch `treat-masca-test`, PR #375, 26 Dec)
+## v1.122.0 — Masca: the Pittsburgh treatment (branch `treat-masca-test`, PR #375, 26 Dec)
 
 - Accepted by the owner on 26 Dec 2026. Late sun all the way: white Santiago, a rock-wall descent, the gorge opening on the sea, Masca's stone houses on a knife-edge, a hamlet, terraces and look-outs, laurel forest in cloud, Las Portelas, the cut volcano, El Palmar, banana fields, Buenavista, and the finish on the shore.
 - Liberties he agreed to: 1.7 km more road down to the sea (21.8 → 23.5 km), Masca larger than life, no sunset.
 - Built in `tools/masca/`, kits in `models/masca/` (2.0 MB zipped), with Lanzarote's street kit and `js/engine/canary-trees.js` taken unchanged from PR #368, which is still open. New parts, off unless asked: `js/engine/laurel-trees.js`, a fifth word `true` in `raceDay.floors` (the crowd stands on laid pavements in the new engine too).
 - **Review agent 19/30, own score 25/30 after the fixes.** Average 128 draws, 1.55 M triangles on High. Left: signposts in front of their boards (km 0.06, 20.9), km 0.7–3 plain. Not checked: real frame rate, motion, a real phone.
+
+## v1.121.0 — Erie Canal: the Pittsburgh treatment (branch `treat-eriecanal-test`, PR #376, 26 Dec)
+
+- **The ride:** `eriecanal`, 24.04 km, line, climbs and segments unchanged. One October day from canal mist to low gold: Camillus as a brick and clapboard canal village, a canal festival on the towpath (stalls, boats, pumpkin regatta, low bridge, lock), farm hills, Amboy's covered bridge, a stone aqueduct of seven arches over a dug-out creek valley, crossed beside a mule-drawn packet boat; the finish camera flies out and looks down on it.
+- **Built in** `tools/eriecanal/`; `tools/fingerlakes_scenes.py` changed only at the end of `eriecanal()`. Models in `models/eriecanal/`.
+- **New parts, off unless asked:** `towBoat` (a boat drawn by harnessed mules with a driver), `groundSteam.vents[].upM`, `streams[].raise: false` (a canal carried by a model), animals `towMule` and `towMuleGrey`, round-crowned trees `domeflame`, `domegold`, `domeblood`, `domerust`.
+- **Review agent 20/30, own score 26/30 after the fixes.** About 250 draws and 2.7 M triangles with shadows at the heaviest places on High (at the triangle limit). Not checked: real frame rate, motion, a real phone, Reverse.
 
 ## v1.120.0 — Cairo and the Pyramids: a new route (branch `treat-cairo-test`, PR #367, 25 Dec)
 
