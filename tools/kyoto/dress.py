@@ -121,7 +121,7 @@ def stand(api):
     for m in np.arange(KINB + 20, KIN1 + 50, 15): spot(off(m, 6), 15, .7)
     pond = next(w[1] for w in land.WATERS if w[0] == 'Hirosawa')      # the moon pond's near shore: boats at their moorings, a deck to watch the moon from, reeds
     def shore(m, deep): return next((off(m, -l) for l in np.arange(5, 90, 1.) if pond.contains(Point(*off(m, -l))) and pond.exterior.distance(Point(*off(m, -l))) > deep), None)
-    for m, k in ((11690, 5), (11900, 5.5), (11925, 9), (12210, 6), (12330, 7), (12350, 11)):
+    for m, k in ((11690, 5), (11900, 5.5), (11925, 9), (12210, 6.37), (12330, 7), (12350, 11)):
         p = shore(m, k); p is None or put('bo_yakata', p, way(m), plan.W_POND - .1)
     for m in (12020, 12031, 12042):
         p = shore(m, 1.0); p is None or (put('ka_yuka', p, perp(way(m)), height(m) - .1), spot(p, 18, .8))

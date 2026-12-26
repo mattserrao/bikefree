@@ -16,7 +16,7 @@ def ground(x, y):
     return _g(x, y)
 def put(asset, p, f=(0, -1), y=None, **o):
     """asset at the map place p, its front looking along f; y its foot (else the land's)"""
-    ITEMS.append({'asset': asset, 'p': (float(p[0]), float(p[1])), 'm': find(*p), 'yaw': round(math.degrees(math.atan2(-f[0], f[1])), 1), 'y': round(float(ground(*p) if y is None else y), 2), **o})
+    ITEMS.append({'asset': asset, 'p': (float(p[0]), float(p[1])), 'm': find(*p), 'yaw': (lambda v: 180.0 if v == -180 else v + 0.0)(round(math.degrees(math.atan2(-f[0], f[1])), 1)), 'y': round(float(ground(*p) if y is None else y), 2), **o})
 def beside(asset, m, d, face='road', y=None, turn=0, dy=0, **o):
     """asset d metres right of the road at metre m, on the pavement's height; it looks at the road, along it, or away"""
     if asset[:3] == 'la_' and abs(d) < 6 and float(np.dot(way(m - 7), way(m + 7))) < .97: d += .8 * np.sign(d)      # (the ride cuts a tight bend a little: its lamps stand back)
