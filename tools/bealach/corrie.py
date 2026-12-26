@@ -32,7 +32,7 @@ def build():
         for sd in ('left', 'right'):
             if R.random() < .8: s = R.uniform(.4, 1.25); rock(m + R.uniform(-28, 28), sd, R.uniform(7.5, 34), s)
         if R.random() < .42: k = 'be_crag' + 'abcd'[R.randrange(4)]; s = R.uniform(.8, 1.2); crag(m, R.choice(('left', 'right')), CRAG[k][1] * s + R.uniform(5.6, 12), k, s)
-    crag(13130, 'right', 13, 'be_cragd', 1.15); crag(14420, 'left', 13, 'be_cragb', 1.2); crag(10980, 'right', 14, 'be_cragb', 1.1); crag(300, 'right', 40, 'be_cragb', 1.0)
+    crag(13130, 'right', 13, 'be_cragd', 1.15); crag(13560, 'right', 12, 'be_craga', 1.3); crag(13900, 'right', 13, 'be_cragd', 1.0); crag(12300, 'right', 13, 'be_cragb', 1.2); crag(14420, 'left', 13, 'be_cragb', 1.2); crag(10980, 'right', 14, 'be_cragb', 1.1); crag(300, 'right', 40, 'be_cragb', 1.0)
     # where a wall runs out, red blocks close it into the hillside
     for p, q, g in P.LEGS:
         for m, w in ((p + 17, 1), (q - 17, -1)):
@@ -78,7 +78,6 @@ def apply(S, api):
     import math
     for i in range(12): a = math.tau * i / 12 + .1; S['place'].append({'asset': 'be_rocktall' + 'abcab'[i % 5], 'atM': round(P.STONES[0] + 12.5 * math.cos(a), 1), 'side': 'left', 'lateralM': round(P.STONES[1] + 12.5 * math.sin(a), 1), 'facing': 'road', 'turn': round(math.degrees(a) + 90 + (-8, 5, 12)[i % 3]), 'scale': (1.0, 1.15, .92, 1.08)[i % 4], 'clearM': 0, 'pinned': True})
     for m, l, t, s in ((P.STONES[0] - 34, 9.5, 20, 1.25), (P.STONES[0] - 3, P.STONES[1], 80, .8)): S['place'].append({'asset': 'be_rocktallc', 'atM': m, 'side': 'left', 'lateralM': l, 'facing': 'road', 'turn': t, 'scale': s, 'clearM': 0, 'pinned': True})
-    for m, sd, l, s in ((15448.5, 'right', 8.2, 1.25), (15460.5, 'right', 8.6, 1.35), (15447, 'left', 8.6, 1.2), (15461, 'left', 8.4, 1.3)): S['place'].append({'asset': 'be_rocktallb', 'atM': m, 'side': sd, 'lateralM': l, 'facing': 'road', 'turn': 80, 'scale': [2.2 * s, .8 * s, 3 * s], 'clearM': 0, 'pinned': True})      # (the burn's mouth at the bridge)
     S['qcAccept'] = [{'check': c, 'fromM': p, 'toM': q, 'why': 'the hairpins stand on walls five metres from the middle of the road (scene "terraceWalls"): the land drops straight behind them; looked at from the ride and from above, 26 Dec 2026'} for p, q in ((9440, 9620), (10290, 10420)) for c in ('road-floating', 'verge-step', 'mesh-coarse')]
     S['kits'].append('models/bealach/rocks.json')
     if os.path.exists(FILE): S['place'] += [{'asset': k, 'atM': m, 'side': sd, 'lateralM': l, 'facing': 'road', 'turn': rot, 'scale': sc, 'clearM': 0, 'pinned': True, **({'y': more[0]} if more else {})} for k, m, sd, l, rot, sc, *more in json.load(open(FILE))]
