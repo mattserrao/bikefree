@@ -4,7 +4,7 @@ from aoraki import way as W
 # (the places of the engine's kinds: js/engine/routes.js)
 BEECH, PINE, POPLAR = ('tawhairiki0',), ('rimu0', 'rimu0', 'rimu1'), ('poplar0', 'poplar1')
 # lupins: from, to, side, how far out they reach, how thick they stand (metres between clumps along the road)
-LUPINS = [(130, 1900, 'right', 34, 9), (160, 620, 'left', 20, 12), (2300, 3560, 'right', 38, 8), (2700, 3500, 'left', 18, 13), (6000, 6420, 'left', 20, 12), (12900, 13500, 'right', 26, 11), (14700, 15500, 'left', 16, 13), (16680, 19360, 'left', 46, 6.5), (16680, 19360, 'right', 50, 6.2), (20250, 20900, 'right', 22, 12), (22500, 23200, 'both', 20, 12), (24250, 24900, 'right', 24, 11), (27030, 27560, 'both', 34, 7.5)]
+LUPINS = [(130, 1900, 'right', 34, 9), (160, 620, 'left', 20, 12), (2300, 3560, 'right', 38, 8), (2700, 3500, 'left', 18, 13), (6000, 6420, 'left', 20, 12), (12900, 13500, 'right', 26, 11), (14700, 15500, 'left', 16, 13), (16680, 19360, 'left', 46, 6.5), (16680, 19360, 'right', 50, 6.2), (20250, 20900, 'right', 22, 12), (22500, 23200, 'both', 20, 12), (24250, 24900, 'right', 24, 11), (25664, 25688, 'left', 12, 6), (25770, 25850, 'right', 12, 7), (26060, 26105, 'left', 12, 6), (26280, 26380, 'left', 12, 7), (26540, 26590, 'right', 12, 6), (26770, 26825, 'right', 12, 6), (27030, 27560, 'both', 34, 7.5)]
 
 
 def apply(S, api):
@@ -66,8 +66,12 @@ def apply(S, api):
         (11600, 11700, 14, 40, 'left', PINE, 9, .75), (12000, 12080, 24, 60, 'right', PINE, 8, .75), (13480, 13580, 13, 44, 'left', PINE, 8, .8), (14700, 14800, 13, 40, 'left', PINE, 8, .8), (15040, 15110, 13, 40, 'left', BEECH, 8, 1), (15600, 15700, 13, 50, 'left', BEECH, 7, 1),
         (17040, 17120, 13, 40, 'left', PINE, 8, .85), (17800, 17900, 13, 34, 'left', POPLAR, 7, 1), (18180, 18260, 14, 40, 'right', PINE, 8, .8), (18780, 18900, 12, 46, 'left', BEECH, 8, 1), (19140, 19230, 12, 40, 'right', BEECH, 8, 1),
         (21660, 21760, 13, 50, 'right', BEECH, 8, 1), (21960, 22060, 13, 50, 'right', BEECH, 8, 1), (22300, 22420, 12, 50, 'left', BEECH, 7, 1), (22700, 22800, 12, 40, 'right', BEECH, 8, 1), (23020, 23140, 12, 50, 'left', BEECH, 7, 1), (23860, 24000, 12, 46, 'left', BEECH, 8, 1), (24260, 24360, 12, 46, 'left', BEECH, 8, 1), (24990, 25060, 13, 50, 'right', BEECH, 8, 1), (25180, 25300, 12, 50, 'left', BEECH, 7, 1), (25340, 25470, 12, 50, 'right', BEECH, 7, 1))]
-    it('ak_hut', 17420, 'right', 19); it('ak_bales', 17446, 'right', 16, rot=30); it('ak_hayb', 7700, 'right', 15, rot=20); it('ak_shed', 8940, 'left', 20)
+    it('ak_hut', 17420, 'right', 19); it('ak_table', 17440, 'right', 13, face='along'); it('ak_hayb', 7700, 'right', 15, rot=20); it('ak_shed', 8940, 'left', 20)
     P += [put('ak_rockb', m, sd, l, rot=r, scale=k, clearM=0, keep=True) for m, sd, l, r, k in ((10420, 'left', 14, 10, 1.2), (10620, 'right', 14, 80, 1.3), (11180, 'left', 14, 150, 1.4), (11480, 'right', 14, 220, 1.3), (12700, 'right', 14, 60, 1.3), (13180, 'left', 14, 310, 1.4), (13760, 'right', 15, 20, 1.2), (16760, 'left', 14, 120, 1.2), (18520, 'right', 14, 200, 1.45), (20740, 'left', 14, 250, 1.2), (24440, 'left', 14, 70, 1.3), (11862, 'left', 15.5, 30, 1.7), (11870, 'right', 15, 200, 1.55), (12150, 'right', 14, 90, 1.2), (12215, 'left', 15, 260, 1.4), (21700, 'right', 14, 20, 1.3))]
+    # the village's yards: gravel before the lodges, cars nosed in, tables in the sun, flowers along the walls
+    YARDS = [(25596, 25660, 'left'), (25690, 25756, 'right'), (25900, 25964, 'left'), (25972, 26040, 'right'), (26110, 26176, 'left'), (26200, 26262, 'right'), (26390, 26456, 'left'), (26470, 26530, 'right'), (26600, 26664, 'left'), (26690, 26752, 'right'), (26830, 26890, 'left')]
+    CARS = ('nz_ute', 'nz_waka'); P += [put(CARS[(i + k) % 2], a + 12 + 8.5 * k + i % 3, sd, 11.6, facing='along', rot=78 + (i * 7 + k * 5) % 24, clearM=1, unlessBuilt=0) for i, (a, b, sd) in enumerate(YARDS) for k in range(1 + (i % 3 > 0))]
+    [it('ak_table', b - 8 - i % 4, sd, 11.4, face='along', rot=i * 9 % 25 - 12) for i, (a, b, sd) in enumerate(YARDS)]
     # ---- lupins
     for a, b, sides, out, step in LUPINS:
         for sd in (('left', 'right') if sides == 'both' else (sides,)):
@@ -76,7 +80,7 @@ def apply(S, api):
                 while m < b:
                     if rg.random() < .86 and min(m - a, b - m) > l * rg.uniform(0, 1.2) and not (2040 < m < 2130 and sd == 'right') and not any(q['side'] == sd and abs(q['atM'] - m) < 9 and q['lat'] - l < 9 for q in I if q['asset'] not in ('ak_fence', 'ak_wall')): P.append(put('ak_lupins', round(m, 1), sd, round(max(8.2, l + rg.uniform(-2, 2)), 1), facing='along', rot=90 + rg.randint(-9, 9), scale=round(rg.uniform(.85, 1.25), 2), clearM=0, lean=True, unlessBuilt=2))
                     m += e * rg.uniform(.8, 1.2)
-    S['paving'] = [{'fromM': m - 19, 'toM': m + 19, 'reachM': 12, 'color': '#a59f90', 'mesh': False, 'town': False} for m in (1262, 14480, 15772)] + [{'fromM': FIN - 60, 'toM': END, 'reachM': 14, 'color': '#a9a598', 'mesh': False, 'town': False}]
+    S['paving'] = [{'fromM': a, 'toM': b, 'reachM': 14, 'color': '#a39d8f', 'mesh': False, 'town': False} for a, b, sd in YARDS] + [{'fromM': m - 19, 'toM': m + 19, 'reachM': 12, 'color': '#a59f90', 'mesh': False, 'town': False} for m in (1262, 14480, 15772)] + [{'fromM': FIN - 60, 'toM': END, 'reachM': 14, 'color': '#a9a598', 'mesh': False, 'town': False}]
     S['raceDay'] = api['race'](FIN, END, [(0, 134, .4, 2, .8, 'Lake Pukaki'), (5760, 5868, .4, 2, .85, 'Glentanner'), (25760, 25866, .5, 2, .88, 'The village'), (26290, 26340, .45, 2, .88, 'The village'), (FIN - 420, FIN - 128, .8, 2, .93, 'The last straight'), (FIN - 128, END, 1.2, 3, .97, 'Finish')], ['AORAKI', 'CLOUD PIERCER', 'PUKAKI', 'HEAD FOR THE HILL'], 101, api['FLAGS'] + [['h', '#6a4fb0', '#f2efe6', '#d0609c']], kom=[]); S['noGantryM'] = [END - 10, 12250]
     info, town = api['info'], api['town']; S['boards'] = [info(56, 'Long White Cloud Classic', f'Aoraki / Mount Cook {END / 1000:.0f} km'), info(330, 'Lake Pukaki'), town(5640, 'Glentanner'), info(12500, 'The moraine', '629 m'), info(14300, 'Tasman River'), info(16640, 'Aoraki / Mount Cook', 'National Park'), info(20120, 'Birch Hill Tarn', side='left'), info(23470, 'Mount Cook Airport'), town(25530, 'Mount Cook Village'), info(27010, 'Aoraki / Mount Cook', '3,724 m')]
     for b in S['boards']: b['front'] = True

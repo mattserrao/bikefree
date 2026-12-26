@@ -207,8 +207,8 @@ def climbers(far):      # two back from the ice: helmets, coiled ropes, axes on 
 
 
 def kea(m, x, y, z, yaw, far, k=1.4, wing=0):      # the mountain parrot, a third over life size: olive, a hooked grey bill, orange under the wing
-    n = 9 if not far else 6; c, s = math.cos(yaw), math.sin(yaw); T = lambda a, b, d: (x + (a * c + d * s) * k, y + b * k, z + (-a * s + d * c) * k); G, D = '#6b6a38', '#45462a'
-    m.rod(T(0, .17, .10), T(0, .33, -.05), .10 * k, .085 * k, n, G); m.ball(*T(0, .17, .10), .10 * k, G, n); m.ball(*T(0, .33, -.05), .085 * k, '#7d7a44', n); m.ball(*T(0, .45, -.10), .066 * k, '#77723f', n); m.rod(T(0, .45, -.15), T(0, .44, -.21), .026 * k, .018 * k, 5, '#4a4c4c'); m.rod(T(0, .44, -.21), T(0, .38, -.225), .018 * k, .004, 4, '#33363a'); m.rod(T(0, .14, .16), T(0, .06, .38), .06 * k, .03 * k, 5, D)
+    n = 9 if not far else 6; c, s = math.cos(yaw), math.sin(yaw); T = lambda a, b, d: (x + (a * c + d * s) * k, y + b * k, z + (-a * s + d * c) * k); G, D = '#56602c', '#45462a'
+    m.rod(T(0, .17, .10), T(0, .33, -.05), .10 * k, .085 * k, n, G); m.ball(*T(0, .17, .10), .10 * k, G, n); m.ball(*T(0, .33, -.05), .085 * k, '#667034', n); m.ball(*T(0, .45, -.10), .066 * k, '#606a30', n); m.rod(T(0, .45, -.15), T(0, .44, -.21), .026 * k, .018 * k, 5, '#4a4c4c'); m.rod(T(0, .44, -.21), T(0, .38, -.225), .018 * k, .004, 4, '#33363a'); m.rod(T(0, .14, .16), T(0, .06, .38), .06 * k, .03 * k, 5, D)
     for q in (-1, 1):
         if wing: P = [T(q * .08, .36, .0), T(q * .34, .52, .02), T(q * .62, .50, .10), T(q * .30, .34, .20)]; m.quad(*P, '#d2622a', both=True); m.quad(*[(a, b + .012, d) for a, b, d in P], G, both=True)
         else: m.rod(T(q * .085, .33, -.02), T(q * .06, .13, .24), .045 * k, .02 * k, 5, D)
