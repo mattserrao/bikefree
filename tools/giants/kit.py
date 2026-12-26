@@ -214,6 +214,25 @@ def river_rock(name, seed):
 river_rock('rocks0', 1); river_rock('rocks1', 2)
 
 
+# ---------------------------------------------------------------------------------------------------------------- the fern canyon
+def fernwall(name, seed, dent=0.):
+    @thing(name, 260, 0)
+    def f(far):      # 8.4 m of a wet wall hung with ferns from its foot to its rim, 9.5 m high; dent: hollowed in the middle, for the fall
+        m = M(seed); R = np.random.default_rng(seed); nx, ny = N(far, 15, 6), N(far, 13, 6); W, H = 8.6, 9.6; ph = R.uniform(0, 6, 6); r = np.random.default_rng(3)
+        def at(u, v): x = (u - .5) * W; e = min(1, 5 * u, 5 * (1 - u)); y = -1.2 + (H + 1.2) * v; z = 1.9 * v ** 1.5 + e * (.42 * math.sin(x * 1.1 + ph[0] + y * .5) + .30 * math.sin(y * 1.7 + ph[1]) + .22 * math.sin(x * 2.9 + ph[2])) + dent * math.exp(-(x / 2.1) ** 2) * (.5 + .5 * v) + (.9 * max(0, v - .9) * 10); return np.array((x, y + .35 * math.sin(x * .8 + ph[3]) * v * e, z))
+        P = [[at(i / nx, j / ny) for i in range(nx + 1)] for j in range(ny + 1)]
+        Q = np.array(P).reshape(-1, 3); G = np.array(P); du = np.gradient(G, axis=1); dv = np.gradient(G, axis=0); nn = np.cross(dv, du).reshape(-1, 3); nn *= np.sign(-nn[:, 2:3] + 1e-9); nn /= np.linalg.norm(nn, axis=1, keepdims=True) + 1e-9; w = nx + 1
+        moss = np.clip(.5 + .5 * np.sin(Q[:, 0] * 1.7 + ph[4] + Q[:, 1] * .8) * np.sin(Q[:, 1] * 1.3 + ph[5]) + R.uniform(-.2, .2, len(Q)), 0, 1)[:, None]; damp = np.clip(.62 + Q[:, 1:2] / 14, 0, 1.15)
+        idx = [q for j in range(ny) for i in range(nx) for a in [j * w + i] for q in (a, a + w, a + 1, a + 1, a + w, a + w + 1)]; f0 = np.cross(Q[idx[1]] - Q[idx[0]], Q[idx[2]] - Q[idx[0]]); idx = idx if f0[2] < 0 else [idx[t + k] for t in range(0, len(idx), 3) for k in (0, 2, 1)]; m.add(Q, nn, (np.array(rgb('#46402f')) * (1 - moss) + np.array(rgb('#46631f')) * moss) * damp, idx)
+        for k in range(N(far, 120, 34)):
+            u, v = R.uniform(.02, .98), R.uniform(.06, .99) ** .85; p = at(u, v) - (0, 0, .05)
+            if dent and abs(p[0]) < 1.25 and R.random() < .9: continue
+            g = np.array(rgb(('#6f9c36', '#588630', '#88b244', '#4a7629')[int(R.integers(0, 4))])) * R.uniform(.85, 1.12); L = R.uniform(.75, 1.45); n = N(far, 7, 4)
+            for q in range(n): a = -1.25 + 2.5 * q / (n - 1) + R.uniform(-.15, .15); d = np.array((math.sin(a), .35 * math.cos(a) + .1, -.75)); d /= np.linalg.norm(d); s = np.cross(d, (0, 1, 0)); s /= np.linalg.norm(s) + 1e-6; w = L * N(far, .085, .16); A, B, C = p, p + d * L * .5 - (0, .06 * L, 0), p + d * L - (0, .48 * L, 0); m.quad(A - s * w * .4, A + s * w * .4, B + s * w, B - s * w, g * .82, both=True); m.quad(B - s * w, B + s * w, C + s * w * .12, C - s * w * .12, g * 1.1, both=True)
+        return m
+fernwall('fernwall0', 41); fernwall('fernwall1', 42); fernwall('fernwall2', 43); fernwall('ferngrotto', 44, 2.6)
+
+
 # ---------------------------------------------------------------------------------------------------------------- the small finds
 @thing('owl', 210, .3)
 def owl(far):      # a great owl on a broken post, twice life size, its eyes open

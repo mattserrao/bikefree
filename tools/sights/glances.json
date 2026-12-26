@@ -3702,5 +3702,13 @@
    "wideDeg": 6,
    "easeM": 50
   }
+ ],
+ "giants": [
+  {"name": "The South Fork from the far bank", "fromM": 4640, "toM": 4980, "lat": 40.281582, "lon": -123.890468, "topM": 6, "maxDeg": 30, "backM": 3, "clearM": 0, "easeM": 70, "wideDeg": 8, "riseM": 2.6},
+  {"name": "The fallen giant", "fromM": 6640, "toM": 6706, "lat": 40.294345, "lon": -123.897116, "topM": 9, "maxDeg": 16, "backM": 3, "clearM": 0, "easeM": 36, "wideDeg": 10},
+  {"name": "The elk run", "fromM": 12690, "toM": 13180, "lat": 40.335839, "lon": -123.934324, "topM": 8, "maxDeg": 13, "backM": 3, "clearM": 0, "easeM": 70, "wideDeg": 4},
+  {"name": "The Founders Tree", "fromM": 15200, "toM": 15296, "lat": 40.351142, "lon": -123.926782, "topM": 60, "maxDeg": 20, "backM": 6, "clearM": 0, "easeM": 40, "wideDeg": 14, "upDeg": 16},
+  {"name": "The Eel from Dyerville Bridge", "fromM": 15650, "toM": 15764, "lat": 40.355441, "lon": -123.920386, "topM": 6, "maxDeg": 36, "backM": 3, "clearM": 0, "easeM": 36, "wideDeg": 10, "riseM": 2.2},
+  {"name": "The fall in the fern canyon", "fromM": 17070, "toM": 17124, "lat": 40.365571, "lon": -123.920548, "topM": 10, "maxDeg": 24, "backM": 3, "clearM": 0, "easeM": 26, "wideDeg": 8}
  ]
 }

@@ -52,24 +52,32 @@ def apply(S, api):
     for a, b in ((12036, 12600), (13340, 13500), (13640, 13980)):
         for m in range(a, b, 4): put('rails', m, -7.4)
     # ---- 9 Founders Grove
-    G = plan.GROVE + 14; put('huggers', G - 1, 5.2, 'away', scale=1.05)
+    G = plan.GROVE + 14; put('huggers', G - 1, 7.0, 'away', scale=1.05)
     for k, (m, r, a) in enumerate(((15266, -8, 200), (15268, -9.2, 170), (15352, 8, 150), (15238, 8.4, 190), (15440, -7.6, 10))): put(f'walker{k}', m, r, rot=a)
     for m in range(15250, 15286, 4): put('boardwalk', m, 8.4); 
     for m in range(15334, 15420, 4): put('boardwalk', m, 8.4)
     put('bench', 15390, -7); put('slab', 15205, 9.6, 'along', 180 - 20, 1.25); put('cub', 15405, -6.2, 'away', scale=1.2, up=3.4, held=False)
+    # ---- 10 the fern canyon and its fall
+    C0, C1 = plan.CANYON; mid = (C0 + C1) / 2; k = 0; m = C0 + 4.
+    while m < C1:
+        put('ferngrotto' if abs(m - mid) < 4.1 else f'fernwall{k % 3}', m, -8.1, rot=0, foot=False, scale=1.0); m += 8.2 if k % 2 else 8.0; k += 1
+    m = C0 + 10.; k = 0
+    while m < C1 - 10: put(f'fernwall{(k + 1) % 3}', m, 8.2, foot=False, scale=(.80, .72, .84)[k % 3]); m += 6.3; k += 1
+    g = min((q for q in I if q['asset'] == 'ferngrotto'), key=lambda q: q['atM']); S['veilFalls'] = [{'at': list(way.at(g['atM'], -8.6)), 'bearing': round((way.head(g['atM']) + 90) % 360, 1), 'y': -.3, 'sheets': [[0, 9.3, .75, 1.25, -2.6, -.3], [-1.35, 8.9, .12, .3, -2.2, -.6], [1.5, 9.0, .16, .35, -2.3, -.7]], 'spray': .7, 'poolM': 2.6}]
+    put('walker3', mid + 6, 5.6, rot=200); put('walker0', mid + 7.4, 5.9, rot=170)
     # ---- 11 the last grove: lanterns on posts, candles at the feet of the boles
     for k, m in enumerate(range(18240, int(END) - 20, 34)): put('lantern', m, 5.7 if k % 2 else -5.7, scale=1.1)
-    for m in range(18620, int(END), 13): put('candle', m, R.choice((-1, 1)) * R.uniform(5.0, 7.4), rot=R.uniform(0, 360), scale=round(R.uniform(1, 1.5), 2))
+    for m in range(18620, int(END), 13): put('candle', m, R.choice((-1, 1)) * R.uniform(4.6, 7.4), rot=R.uniform(0, 360), scale=round(R.uniform(1, 1.5), 2))
     for b in plan.BOLES:
         if b['atM'] > 18600:
-            for a in (-1.1, -.35, .4, 1.1): put('candle', b['atM'] + math.sin(a) * (b['r'] * 1.75 + .5), b['right'] - math.copysign(math.cos(a) * (b['r'] * 1.75 + .5), b['right']), scale=1.3)
+            for a in (-1.1, -.35, .4, 1.1): (abs(abs(b['right']) - math.cos(a) * (b['r'] * 1.75 + .5)) > 3.9) and put('candle', b['atM'] + math.sin(a) * (b['r'] * 1.75 + .5), b['right'] - math.copysign(math.cos(a) * (b['r'] * 1.75 + .5), b['right']), scale=1.3)
     pts = []
     for q in I:
         if q['asset'] in ('lantern', 'candle') and q['atM'] > 12000: s = -1 if q['side'] == 'left' else 1; l = q['lat'] - (.72 * q.get('scale', 1) if q['asset'] == 'lantern' else 0); pts.append((q['atM'], [*way.at(q['atM'], s * l), round((2.95 if q['asset'] == 'lantern' else .22) * q.get('scale', 1), 2)]))
     pts.sort(key=lambda q: q[0]); S['lampRise'] = {'lamps': {'fromM': 18150, 'fullM': 19700, 'points': [p for _, p in pts], 'colors': ['#ffb45a', '#ffc97a', '#ff9f4a'], 'sizeM': .62, 'k': 1.2}, 'wakeAt': .1}
     S['lampPools'] = {'fromM': 17900, 'points': [[*way.at(q['atM'], (-1 if q['side'] == 'left' else 1) * (q['lat'] - (1.2 if q['asset'] == 'lantern' else 0))), 6.5 if q['asset'] == 'lantern' else 2.6, 1 if q['asset'] == 'lantern' else .8] for q in I if q['asset'] in ('lantern', 'candle') and q['atM'] > 12000]}
     S['roadKit'] = {'kit': 'models/giants/street.json', 'items': I, 'lie': {'rails': 4, 'boardwalk': 4}, 'bare': [[4400, -25, 9], [4745, 30, 13], [10190, 13, 8], [10262, 13, 10], [10560, -14, 10], [11856, 17, 11], [T0 + 26, 9.2, 4], [G, 7, 5], [2940, 7.6, 5]]}
-    S['kits'] = ['models/nextregions/redwoods.json']; S['place'] = [api['put']('rw_picknick', m, sd, l, clearM=3) for m, sd, l in ((4760, 'right', 20), (4775, 'right', 23), (11750, 'right', 11), (15222, 'left', 11), (640, 'right', 18))] + [api['put']('rw_laster', 11762, 'right', 9.5, facing='along', clearM=5), api['put']('rw_laster', 10330, 'right', 11, facing='along', clearM=5)]
+    S['kits'] = ['models/nextregions/redwoods.json']; S['place'] = [api['put']('rw_picknick', m, sd, l, clearM=3) for m, sd, l in ((4760, 'right', 20), (4775, 'right', 23), (11750, 'right', 11), (15222, 'left', 11), (640, 'right', 18))] + [api['put']('rw_laster', 11762, 'right', 9.5, facing='along', clearM=5)]
     S['paving'] = [{'fromM': 11570, 'toM': 11645, 'reachM': 9, 'color': '#8d8272', 'mesh': False, 'town': False}]
     # ---- the road: smooth in the fog, patched under the trees, worn planks' colour in town
     api['zones'](S, (0, 4460, {'surface': 'worn', 'tone': .96, 'pavedM': 6.2, 'centre': 1, 'patches': .25}), (4460, 5900, {'surface': 'worn', 'tone': 1.14, 'pavedM': 6.2, 'centre': 1, 'patches': .1}), (5900, 11380, {'surface': 'patched', 'tone': 1.0, 'pavedM': 6.2, 'centre': 1, 'patches': .4}), (11380, 11860, {'surface': 'fresh', 'tone': 1.05, 'pavedM': 7.4, 'edges': True, 'centre': 1}), (11860, 14900, {'surface': 'worn', 'tone': 1.08, 'pavedM': 6.2, 'centre': 1, 'patches': .2}), (14900, END, {'surface': 'fresh', 'tone': .95, 'pavedM': 6.2, 'centre': 1}))

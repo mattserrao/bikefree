@@ -99,7 +99,7 @@
   {"id":"hellsgate","name":"Hell’s Gate","kind":"scene","segments":1,"achievements":7},
   {"id":"iten","name":"Iten","kind":"scene","segments":2,"achievements":8},
   {"id":"kigali","name":"Kigali","kind":"scene","segments":2,"achievements":9},
-  {"id":"giants","name":"Avenue of the Giants","kind":"scene","segments":0,"achievements":5},
+  {"id":"giants","name":"Avenue of the Giants","kind":"scene","segments":4,"achievements":13},
   {"id":"rio","name":"Rio de Janeiro","kind":"scene","segments":1,"achievements":7},
   {"id":"rastro","name":"Serra do Rio do Rastro","kind":"scene","segments":1,"achievements":7},
   {"id":"buttertubs","name":"Buttertubs","kind":"scene","segments":1,"achievements":7},

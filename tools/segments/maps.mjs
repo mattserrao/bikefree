@@ -401,14 +401,21 @@ export const MAPS = {
       return [...A, ...japanStage(ctx, "Kigali", "Finish by the Convention Centre"), ...standardAchievements(ctx, { name: "Kigali", ride: 15, total: [100, 500], firstKom: 'First summit prize', allKoms: 'King of Kigali' })];
     },
   },
-  giants: {
+  giants: {      // [giants treatment, 25 Dec 2026] the road redrawn: CA 254 itself, 19.9 km
     kind: 'scene', name: "Avenue of the Giants", banner: { kom: 'KOM', summit: 'SUMMIT', sprint: 'SPRINT', finish: 'FINISH' },
-    climbs: [],
+    climbs: [{ name: 'Myers Flat', sub: 'Up through the fog', fromM: 60, toM: 760, slackM: 120, minGain: 18 }, { name: 'The last rise', sub: 'Up into the dusk', fromM: 17550, toM: 18250, slackM: 120, minGain: 13, minAvg: 1.8 }],
+    sprints: [{ name: 'The river bar', sub: 'Flat out along the South Fork', a: 3500, b: 4460, lengthM: 600, maxAvg: 2 }, { name: 'The elk run', sub: 'Race the herd', a: 12500, b: 13500, lengthM: 640, maxAvg: 2 }],
     achievements(ctx) {
-      const A = [], { sets } = ctx;
-      sets.road = [["myers", "Myers Flat", 13350], ["weott", "Weott", 21710], ["founders", "Founders Grove", 25730], ["redcrest", "Redcrest", 32280]].map(([i, n, m]) => ctx.atPoint(i, n, m, 80));
-      A.push({ id: "road", name: "The big trees", description: "Ride through Myers Flat, Weott, Founders Grove and Redcrest", icon: 'landmark', criteria: visit("road") });
-      return [...A, ...japanStage(ctx, "Avenue of the Giants", "Finish in Pepperwood"), ...standardAchievements(ctx, { name: "Avenue of the Giants", ride: 39, total: [100, 500], firstKom: 'First summit prize', allKoms: 'King of Avenue of the Giants' })];
+      const A = [], { sets } = ctx, at = (key, list) => { sets[key] = list.map(([i, n, m, r]) => ctx.atPoint(i, n, m, r || 60)); };
+      at('tree', [['tree', 'The Drive-Through Tree', 2990, 30]]); at('bridges', [['truss', 'The truss bridge', 4517], ['covered', 'The covered bridge', 5336], ['dyerville', 'Dyerville Bridge', 15700]]); at('fallen', [['root', 'The root of the fallen giant', 6620], ['crown', 'Its crown', 6724]]);
+      at('elk', [['elk', 'The elk meadow', 12950, 200]]); at('ferns', [['ferns', 'The fern canyon', 17130]]); at('road', [['weott', 'Weott', 11600, 80], ['founders', 'Founders Grove', 15310], ['last', 'The lantern grove', 18900, 80]]);
+      A.push({ id: 'tree', name: 'Through the tree', description: 'Ride straight through a living redwood', icon: 'landmark', criteria: visit('tree') });
+      A.push({ id: 'fallen', name: 'Root to crown', description: 'Ride the whole length of the fallen giant', icon: 'map', criteria: visit('fallen') });
+      A.push({ id: 'bridges', name: 'Three ways over the Eel', description: 'Cross the truss bridge, the covered bridge and Dyerville Bridge', icon: 'river', criteria: visit('bridges') });
+      A.push({ id: 'elk', name: 'Run with the elk', description: 'Ride past the herd in the elk meadow', icon: 'landmark', criteria: visit('elk') });
+      A.push({ id: 'ferns', name: 'Walls of fern', description: 'Ride through the fern canyon', icon: 'river', criteria: visit('ferns') });
+      A.push({ id: "road", name: "The big trees", description: "Ride through Weott, Founders Grove and the lantern grove", icon: 'landmark', criteria: visit("road") });
+      return [...A, ...japanStage(ctx, "Avenue of the Giants", "Finish in the lantern grove"), ...standardAchievements(ctx, { name: "Avenue of the Giants", ride: 20, total: [100, 500], firstKom: 'First summit prize', allKoms: 'King of Avenue of the Giants', allSprints: 'Faster than the elk' })];
     },
   },
   rio: {

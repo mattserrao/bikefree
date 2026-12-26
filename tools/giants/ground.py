@@ -9,6 +9,7 @@ from citylib.grid_edit import Grid
 from scipy.ndimage import gaussian_filter1d, map_coordinates
 from scipy.spatial import cKDTree
 from giants import plan, way
+from giants.plan import CANYON
 PATH = os.path.join(way.ROOT, 'routes/scenes/giants-terrain.grid.bin.gz'); NOTE = 'tools/giants/ground.py'
 S = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((np.asarray(x, float) - a) / (b - a), 0, 1))
 # level ground: from, to, left or right, even so far from the road (m), ends there, metres it rises a metre of the way
@@ -33,6 +34,8 @@ def shape(h, la, lo):
     # 2 level places
     for a, b, s, wide, end, rise in EVEN:
         k = S(a - 110, a, m) * S(b + 110, b, m) * S(end, wide, r) * (side == (1 if s == 'right' else -1)); out = out + (lie + rise * d - out) * k
+    # 2b the fern canyon: a step on both sides of the road, its walls stand before it (places.py)
+    k = S(CANYON[0] - 34, CANYON[0] + 6, m) * S(CANYON[1] + 34, CANYON[1] - 6, m); hi = np.where(side < 0, 9.2, 7.2); wall = lie + hi * S(8.0, 12.0, r); back = np.where(side < 0, S(150, 60, r), S(40, 20, r)); target = np.where(r < 13.5, np.where(r < 8.2, out, wall), np.maximum(out, lie + hi) * back + out * (1 - back)); out = out + (target - out) * k
     # 3 the river: its bed, its bars, and a bank up from them that never undercuts the road
     for n, (X, Z, Y, T) in RIVERS.items():
         half, bar = WIDE[n]; q, i = T.query(np.c_[np.ravel(x), np.ravel(z)], distance_upper_bound=260); q, i = q.reshape(x.shape), np.where(np.isinf(q), 0, i).reshape(x.shape); y = Y[i]; q = np.where(np.isinf(q), 1e9, q)

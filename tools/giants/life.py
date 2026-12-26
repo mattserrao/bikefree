@@ -7,4 +7,4 @@ def apply(S, api):
                       spot(1020, 'right', 13, ['muleDeer', 'muleDeerBuck'], 3, 5), spot(9080, 'left', 14, 'muleDeer', 3, 6), spot(16200, 'right', 14, ['muleDeer', 'muleDeerBuck'], 4, 6)]
     S['herdRun'] = [{'fromM': 12620, 'toM': 13260, 'side': 'left', 'lat': 13, 'outLat': 62, 'kind': 'elkCow', 'count': 16, 'leadM': 14, 'spreadM': 13, 'scale': 1.4}, {'fromM': 12632, 'toM': 13290, 'side': 'left', 'lat': 12, 'outLat': 70, 'kind': 'elkBull', 'count': 4, 'leadM': 32, 'spreadM': 8, 'scale': 1.4}]
     S['herdCrossing'] = [{'atM': 13560, 'from': 'right', 'kind': 'elkCow', 'count': 7, 'fromLat': 26, 'toLat': 60, 'leadM': 105, 'clearM': 45, 'scale': 1.35}]
-    S['noHerds'] = [[0, 99999]]
+    S['noHerds'] = True
