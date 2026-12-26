@@ -50,12 +50,12 @@
   },
   {
    "name": "The tongue of Sólheimajökull",
-   "fromM": 3960,
-   "toM": 4240,
-   "lat": 63.494896,
-   "lon": -19.20655,
-   "topM": 90,
-   "maxDeg": 44,
+   "fromM": 3560,
+   "toM": 3980,
+   "lat": 63.493638,
+   "lon": -19.208959,
+   "topM": 95,
+   "maxDeg": 42,
    "easeM": 70,
    "wideDeg": 4,
    "backM": 2

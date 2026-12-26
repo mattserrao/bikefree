@@ -1,7 +1,7 @@
 // Great rock sculpted beforehand (cliffs in terraces, sea stacks, an arch), kept small: corners and colours in one packed file, a cliff's faces not stored at all but told by its grid. Three levels each, the near one only close by. [vik treatment, 25 Dec 2026]
 //
 //   scene "sculptedRock": { "file": "models/<route>/rock.bin.gz", "nearM": the finest level up to so many metres from its middle, 420; "farM": the middle one up to here, 1300; "reachM": and none past this, 9000; "phone": its paint's share of brightness on the phone renderer, 1 }
-//   The file (tools/vik/rock_kit.py writes one): gzip of [uint32 length of the JSON][JSON, padded to 4][bytes]. JSON: { "scale": metres a step, "rocks": [{ "name": …, "at": [lat, lon], "y": height of its own zero over the sea, "levels": [{ "v": [offset, corners], "c": offset of the colours, "grid": [columns, rows] or "i": [offset, corners of triangles, 2 or 4 bytes] }] }] }
+//   The file (tools/vik/rock_kit.py writes one): gzip of [uint32 length of the JSON][JSON, padded to 4][bytes]. JSON: { "scale": metres a step, "rocks": [{ "name": …, "at": [lat, lon], "y": height of its own zero over the sea, "levels": [{ "v": [offset, corners], "c": offset of the colours, "grid": [columns, rows] or "i": [offset, corners of triangles, 2 or 4 bytes] }, or { "thin": [every how many columns, rows] } of the first level's grid: the same corners, fewer of them] }] }
 //   Corners are int16 x (east), y (up), z (south), each less the one before it; colours three bytes, likewise. A name that ends in _crag wears the engine's own stone (js/engine/adopt.js), with turf where it lies level.
 //   const R = await sculptedRock(parent, cfg, { toLocal, low, gain: how much brighter it is painted (a renderer without a stone skin of its own) })      R.tick(dt, camera) · R.dispose()
 import * as THREE from '../../../../vendor/three.js';
@@ -15,16 +15,23 @@ export function unpackLevel(q, bytes, scale) {
   return { pos, col, index };
 }
 
+/** the triangles of a grid when only every a-th column and b-th row is kept, its edges (and a cliff's rim, the last three rows) always        pure */
+export function thinGrid([w, h], [a, b]) {
+  const I = [], K = [], out = []; for (let i = 0; i < w; i++) if (i % a === 0 || i === w - 1) I.push(i); for (let j = 0; j < h; j++) if (j % b === 0 || j >= h - 3) K.push(j);
+  for (let i = 1; i < I.length; i++) for (let j = 1; j < K.length; j++) { const p = I[i - 1] * h, q = I[i] * h, c = K[j - 1], d = K[j]; out.push(p + c, q + c, q + d, p + c, q + d, p + d); } return new Uint32Array(out);
+}
+
 export class SculptedRock {
   constructor(parent, cfg, data, { toLocal, low = false, gain = 1 }) {
     this.cfg = { nearM: 420, farM: 1300, reachM: 9000, ...cfg }; this.low = low; this.group = new THREE.Group(); this.group.name = 'Sculpted rock'; parent.add(this.group); this.mats = new Map();
     const stone = (name) => { const k = name.match(/_[a-z]+$/)?.[0] || ''; if (!this.mats.has(k)) { const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .8, metalness: 0 }); m.color.setScalar(gain * (gain > 1 ? this.cfg.phone ?? 1 : 1)); this.mats.set(k, m); } return this.mats.get(k); };      // (one material for each kind of stone: the engine dresses a material once)
     const n = new DataView(data.buffer, data.byteOffset).getUint32(0, true), J = JSON.parse(new TextDecoder().decode(data.subarray(4, 4 + n))), body = data.subarray(4 + n);
     this.rocks = J.rocks.map((r) => {
-      const o = toLocal(...r.at), levels = r.levels.map((q, k) => {
-        if (low && k === 0) return null; const { pos, col, index } = unpackLevel(q, body, J.scale), g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.setIndex(new THREE.BufferAttribute(index, 1)); g.computeVertexNormals(); g.computeBoundingSphere();
+      const o = toLocal(...r.at); let whole = null; const levels = r.levels.map((q, k) => {
+        if (low && k === 0 && !r.levels[1].thin) return null; const thin = q.thin && whole, { pos, col, index } = thin ? { index: thinGrid(r.levels[0].grid, q.thin) } : unpackLevel(q, body, J.scale), g = new THREE.BufferGeometry(); g.setIndex(new THREE.BufferAttribute(index, 1));
+        if (thin) { for (const n of ['position', 'color', 'normal']) g.setAttribute(n, whole.getAttribute(n)); g.boundingSphere = whole.boundingSphere.clone(); } else { g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.computeVertexNormals(); g.computeBoundingSphere(); } if (k === 0) whole = g;
         const m = new THREE.Mesh(g, stone(r.name)); m.name = `Sculpted ${r.name}`; m.position.set(o.x, r.y, o.z); m.receiveShadow = true; m.castShadow = k < 2; m.visible = false; m.userData.bake = false; m.updateMatrix(); m.matrixAutoUpdate = false; this.group.add(m); return m; });
-      if (!levels[0]) levels[0] = levels[1]; const c = levels[1].geometry.boundingSphere; return { x: o.x + c.center.x, z: o.z + c.center.z, r: c.radius, levels, on: null }; });
+      if (low) levels[0] = levels[1]; const c = levels[1].geometry.boundingSphere; return { x: o.x + c.center.x, z: o.z + c.center.z, r: c.radius, levels, on: null }; });
   }
   tick(dt, camera) {
     const p = camera?.position || camera; if (!p) return; const q = this.cfg;

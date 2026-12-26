@@ -271,7 +271,7 @@ def icel(rid, title, where, desc, seed, sights, **o):
 def vik():      # [vik treatment, 25 Dec 2026] drawn together to 20.6 km; the road, the land, the falls and all that stands there: tools/vik/
     DYR, REY = 11000, 15288
     S, END, FIN, R = icel('vik', 'Vík', 'South Iceland', 'The Ring Road at its best, between two showers. Straight at the great white curtain of Skógafoss, then along the cliffs of a vanished coast and in behind a waterfall. Past the tongue of a glacier, over black sands with a lost aeroplane, round green Pétursey to the shore under Dyrhólaey’s arch. One stiff climb over the shoulder of Reynisfjall, and down in gold light to Vík’s red-roofed church and the sea stacks off its black beach.', 32040,
-        __import__('vik.sights', fromlist=['x']).sights(sight), sea='right', lakes=False, sun=(20, 196), preview=330)
+        __import__('vik.sights', fromlist=['x']).sights(sight), sea='right', lakes=False, sun=(23, 152), preview=330)
     S['snowLineM'] = 900; S['sound'] = {'note': 'the roar of the fall, then wind, golden plovers, surf on black sand', 'base': {'woods': .05, 'open': .5}}; climbs(S, ('Reynisfjall', 13570, REY)); rail(S, 15770, 18900)
     race(S, IS, FIN, END, 32040, ['VÍK', 'SKÓGAFOSS', 'HRINGVEGUR'], [(REY, 'Reynisfjall')], 'Skógafoss', 'Vík', (DYR, 'Dyrhólaey')); signs(S, IS, END, 'Hringvegurinn', 'Skógar', 'Vík', 5, (DYR - 500, 'Dyrhólaey'), (19080, 'Vík í Mýrdal'))
     from vik import dress; return dress(S, dict(END=END, FIN=FIN, R=R, put=put, at=at, along=along, IS=IS, DYR=DYR, REY=REY))

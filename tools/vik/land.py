@@ -79,6 +79,7 @@ def _shape(X, Y, h):
     beach = np.where(sea < 0, .15 + .034 * np.minimum(-sea, 95) + .25 * np.exp(-((-sea - 78) / 26) ** 2) + np.maximum(-sea - 130, 0) * .05 + np.maximum(-sea - 330, 0) * .9, 0); low = (X < -3300) | (X > -560); h = np.where((sea < 0) & low, np.minimum(h, np.maximum(beach, .15)), h); h = np.where((r < 34) & (sea < 0) & (west | (m > b)), h + (road - .55 - h) * S(34, 15, r), h)
     # the mountain ends in cliffs over the sea
     drop = S(-46, 4, sea) * ~low; floor = -(1.0 + np.minimum(np.maximum(sea, 0) * .05, 30)); h = h + (floor - h) * drop; h = np.where(sea >= 0, floor, h)
+    F = Line(soft(plan.SEAWALL, 25)); fr, fm, fs, V = F.near(X, Y); d = -fr * fs + 14 * noise(X, Y, 190, 111) + 5 * noise(X, Y, 60, 112); e = S(0, 120, fm) * S(0, 200, F.d[-1] - fm); wall = V[..., 2] * (1 + .12 * noise(X, Y, 300, 113)) * (.12 * S(-30, 8, d) + .40 * S(2, 34, d) + .10 * S(34, 60, d) + .38 * S(60, 100, d)); h = np.where((d > -30) & (d < 520) & (r > 60), np.maximum(h, h + (np.maximum(wall * S(520, 300, d), h) - h) * e), h)
     # Dyrhólaey
     G = Line(soft(plan.CAPE, 15)); r2, d2, _, V = G.near(X, Y); e = np.maximum(d2 * 0, (r2 + 9 * noise(X, Y, 70, 81) + 4 * noise(X, Y, 26, 82)) / V[..., 2]); cape = V[..., 3] * S(1.28, .72, e) * (1 + .05 * noise(X, Y, 90, 83)) - 2.5 * S(.9, 1.3, e); h = np.where((e < 1.3) & (r > 20), np.maximum(h, cape), h)
     # rivers: a level floor of gravel, its banks falling to it; under the road only at the bridge

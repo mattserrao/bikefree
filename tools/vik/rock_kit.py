@@ -67,7 +67,8 @@ def sheet(h, F, name, pts, x0=None, x1=None, STEP=2.6, rows=54, PIECE=150., back
     if foss: brooks(X, ix, iy, at, lev, PX, PY, rows)
     for j in range(n):
         s0, s1 = a + (b - a) * j / n, a + (b - a) * (j + 1) / n; i0_, i1_ = int(round((s0 - a) / STEP)), int(round((s1 - a) / STEP)); mid = (i0_ + i1_) // 2; ox, oy, oz = float(X[mid]), float(Y[mid]), float(foot[mid]); r = F.rock(f'{name}{j}' + SKIN[j % len(SKIN)], ox, oy, oz)
-        for si, sk in grains:
+        for k_, (si, sk) in enumerate(grains):
+            if k_: r['levels'].append({'thin': [si, sk]}); continue
             I = sorted({*range(i0_, i1_ + 1, si), i1_}); I = [i for i in I if i < len(u)]; K = sorted({*range(0, rows, sk), rows - 1}); m = np.ix_(I, K); V = np.stack([PX[m] - ox, lev[m] - oz, -(PY[m] - oy)], -1); c = C[m]
             # over the rim, and down into the hill
             r1 = V[:, -1] + np.stack([ix[I] * 5, 0 * ix[I] + .5, -iy[I] * 5], -1); r2 = V[:, -1] + np.stack([ix[I] * 16, 0 * ix[I] - 3, -iy[I] * 16], -1); V = np.concatenate([V, r1[:, None], r2[:, None]], 1); green = np.repeat((MOSS2 * .9)[None, None], len(I), 0); c = np.concatenate([c, green, green], 1)
@@ -76,6 +77,7 @@ def sheet(h, F, name, pts, x0=None, x1=None, STEP=2.6, rows=54, PIECE=150., back
 
 def cliffs(F):
     h = heights(); sheet(h, F, 'hamar', plan.CLIFFS[0], -15900, -10470, foss=True); sheet(h, F, 'dalur', plan.CLIFFS[1], STEP=6.0, rows=26, PIECE=330., back=150, bed=11., bold=1.7, grains=((1, 1), (2, 1), (3, 2)))
+    sheet(h, F, 'reynisfjall', plan.SEAWALL[1:-1], STEP=7.0, rows=30, PIECE=440., back=150, ahead=50, bed=13., bold=1.7, grains=((1, 1), (2, 1), (3, 2)))
     cx, cy, up, ra, rb = plan.PETURSEY; T = np.linspace(0, math.tau, 40)[::-1] + math.pi / 2; e = [(cx + (ra * .96 * math.cos(t) * .94 - rb * .96 * math.sin(t) * .34), cy + (ra * .96 * math.cos(t) * .34 + rb * .96 * math.sin(t) * .94), up) for t in T]; sheet(h, F, 'petursey', e[::-1], STEP=5.0, rows=34, PIECE=360., back=170, ahead=40, bed=12., bold=1.6, grains=((1, 1), (2, 1), (4, 2)))
 
 
@@ -94,9 +96,9 @@ def vault(F):
     pos = np.array([W.at(float(np.clip(m, 0, W.END)), 0) for m in s]); H = np.array([W.ele(float(m)) for m in s]); hd = np.radians([W.head(float(m)) for m in s]); hd = ndimage.gaussian_filter1d(np.unwrap(hd), 3); from vik.squeeze import LAT0, LON0, KX, KY
     x0, y0 = (pos[:, 1] - LON0) * KX, (pos[:, 0] - LAT0) * KY; X, Y, Z = x0[:, None] + np.cos(hd)[:, None] * lat, y0[:, None] - np.sin(hd)[:, None] * lat, H[:, None] + up2
     n1, n2 = noise(U, up2 * 2, 24, 57), noise(U, up2 * 3, 8, 58); C = DARK + (MID * 1.15 - DARK) * np.clip(.5 + .8 * n2, 0, 1)[..., None]; C = C + (WARM - C) * (np.clip(n1 * 1.6, 0, 1) * .6)[..., None]; C = C * (.55 + .45 * S(0, .25, fr))[..., None]
-    dark = e * S(4, 9, V) * S(11, 9, V); C = C * (1 - .45 * dark)[..., None]; moss = np.clip(S(18, 22.5, V) + S(.02, .30, n1) * (.35 + .5 * S(10, 12, V)) , 0, 1) * (1 - .75 * dark); moss = np.maximum(moss, (1 - e) * S(.05, .3, n1 + .25 * S(9, 15, V)) * .8); C = C + ((MOSS * .9 + (MOSS2 * .8 - MOSS * .9) * np.clip(.5 + n2, 0, 1)[..., None]) - C) * (moss * (.55 + .45 * S(-.1, .15, n2)))[..., None]
-    k = len(s) // 2; ox, oy, oz = x0[k], y0[k], H[k]; r = F.rock('vault_wornrock', ox, oy, oz); C = C * [1.02, 1.04, 1.12]; Q = np.stack([X - ox, Z - oz, -(Y - oy)], -1)
-    for a, b in ((1, 1), (2, 2), (5, 4)): I = sorted({*range(0, len(s), a), len(s) - 1}); K = sorted({*range(0, n, b), n - 1}); m = np.ix_(I, K); F.level(r, Q[m].reshape(-1, 3), C[m].reshape(-1, 3), grid=(len(I), len(K)))
+    dark = e * S(4, 9, V) * S(11, 9, V); C = C * (1 - .45 * dark)[..., None]; streak = S(.12, .34, noise(U, up2 * .12, 11, 59)); C = C + (WET - C) * (streak * .6)[..., None]; moss = np.clip(S(18, 22.5, V) + .8 * S(.10, .30, noise(U, up2 * .2, 19, 60)) * S(9, 2, V) + S(.02, .30, n1) * (.35 + .5 * S(10, 12, V)) , 0, 1) * (1 - .75 * dark); moss = np.maximum(moss, (1 - e) * S(.05, .3, n1 + .25 * S(9, 15, V)) * .8); C = C + ((MOSS * .9 + (MOSS2 * .8 - MOSS * .9) * np.clip(.5 + n2, 0, 1)[..., None]) - C) * (moss * (.55 + .45 * S(-.1, .15, n2)))[..., None]
+    k = len(s) // 2; ox, oy, oz = x0[k], y0[k], H[k]; r = F.rock('vault_wornrock', ox, oy, oz); C = C * [.74, .77, .84]; Q = np.stack([X - ox, Z - oz, -(Y - oy)], -1)
+    F.level(r, Q.reshape(-1, 3), C.reshape(-1, 3), grid=(len(s), n)); r['levels'] += [{'thin': [2, 2]}, {'thin': [5, 4]}]
 
 
 def solid(F, name, x, y, turn, field, box, cells=(3.2, 4.8, 8.5), top=.80, paint=None):
@@ -132,5 +134,13 @@ def stacks(F):
     q = plan.STACKS; solid(F, 'reynisdrangar_wornrock', *q['at'], q['turn'], f, ((-150, 200), (-9, 118), (-62, 62)), cells=(2.8, 4.2, 7.5), top=2.)
 
 
+def skerries(F):
+    """a handful of black needles close under the shore road, in the surf"""
+    ox, oy = plan.SKERRIES[0][:2]
+    for i, (x, y, r, high) in enumerate(plan.SKERRIES):
+        def f(X, Y, Z, r=r, high=high, i=i): t = np.clip(Y / high, 0, 1.2); return np.hypot((X + .06 * Y * (-1) ** i) / 1.2, Z) - (r * np.maximum(1 - t ** 1.7, -.2) + r * .3 * S(.14, 0, t)) + rough(X, Y, Z, 130 + i, .42)
+        solid(F, f'sker{i}_wornrock', x, y, 20 * i, f, ((-r * 2, r * 2), (-6, high + 4), (-r * 1.7, r * 1.7)), cells=(1.7, 2.4, 4.0), top=2.)
+
+
 SKIN = ['_crag'] if '--try' not in sys.argv else ['_crag', '_wornrock', '_vrachos']
-if __name__ == '__main__': F = File(); cliffs(F); vault(F); arch(F); stacks(F); F.save(OUT)
+if __name__ == '__main__': F = File(); cliffs(F); vault(F); arch(F); stacks(F); skerries(F); F.save(OUT)
