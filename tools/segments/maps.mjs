@@ -789,17 +789,18 @@ export const MAPS = {
       return [...A, ...japanStage(ctx, 'Imabari Castle', 'Ride the Harukaze Classic to the line below Imabari Castle'), ...standardAchievements(ctx, { name: 'Shimanami Kaidō', ride: 28, total: [100, 500], firstKom: 'First summit prize', allKoms: 'King of the islands', allSprints: 'Sea-road sprinter' })];
     },
   },
+  // [kyoto treatment, 25 Dec 2026] the evening ride from the vermilion gates to Arashiyama, 16 km (tools/kyoto/plan.py)
   kyoto: {
-    kind: 'scene', name: 'Kyoto', banner: JA,
-    climbs: [{ name: 'Kinukake-no-michi', sub: 'Up to the golden pavilion', fromM: 14080, toM: 15070, slackM: 60, minGain: 15, minAvg: 1.5 }],
-    sprints: [{ name: 'Imadegawa', sub: 'Along the Imperial Park', a: 10840, b: 12640, lengthM: 800, maxAvg: 2 }],
+    kind: 'scene', name: 'Kyoto', banner: JA, retired: 'retired-kyoto.json',
+    climbs: [{ name: 'The Tea Garden Climb', sub: 'Up to the golden pavilion', fromM: 8440, toM: 9560, slackM: 80, minGain: 25, minAvg: 2 }, { name: 'The Pagoda Lane', sub: 'Up the stone lane to the pagoda', fromM: 2264, toM: 2820, slackM: 60, minGain: 12, minAvg: 2 }],
+    sprints: [{ name: 'The Palace Wall', sub: 'Along the Imperial Palace', a: 7100, b: 7820, lengthM: 600, maxAvg: 2 }, { name: 'The Farm Road', sub: 'Past the flooded fields by moonlight', a: 12600, b: 13470, lengthM: 800, maxAvg: 2 }],
     achievements(ctx) {
       const A = [], { sets } = ctx;
-      sets.chikurin = [ctx.atPoint('chikurin', 'Bamboo Grove', 21770, 60)];
-      sets.koto = [ctx.atPoint('inari', 'Fushimi Inari', 60, 70), ctx.atPoint('gion', 'Gion', 4280, 60), ctx.atPoint('heian', 'Heian-jingū', 5520, 60), ctx.atPoint('ginkaku', 'Ginkaku-ji', 8940, 90), ctx.atPoint('kinkaku', 'Kinkaku-ji', 15100, 80), ctx.atPoint('ninnaji', 'Ninna-ji', 17170, 70), ctx.atPoint('togetsukyo', 'Togetsukyō', 22530, 70)];
+      sets.chikurin = [ctx.atPoint('chikurin', 'Bamboo Grove', 13970, 60)];
+      sets.koto = [ctx.atPoint('inari', 'Fushimi Inari', 300, 70), ctx.atPoint('yasaka', 'Yasaka Pagoda', 2830, 60), ctx.atPoint('gion', 'Gion', 3170, 60), ctx.atPoint('torii', 'The great torii', 4165, 60), ctx.atPoint('kinkaku', 'The golden pavilion', 9925, 80), ctx.atPoint('ninnaji', 'Ninna-ji', 11138, 70), ctx.atPoint('togetsukyo', 'Togetsukyō', 15287, 70)];
       A.push({ id: 'chikurin', name: 'Chikurin', description: 'Ride through the bamboo at Arashiyama', icon: 'landmark', criteria: visit('chikurin') });
-      A.push({ id: 'koto', name: 'Seven sights', description: 'Ride past Fushimi Inari, Gion, the great torii, Ginkaku-ji, Kinkaku-ji, Ninna-ji and Togetsukyō', icon: 'landmark', criteria: visit('koto') });
-      return [...A, ...japanStage(ctx, 'Arashiyama', 'Ride the Koto Classic to the line at Arashiyama'), ...standardAchievements(ctx, { name: 'Kyoto', ride: 22, total: [100, 500], firstKom: 'First summit prize', allSprints: 'Old-capital sprinter' })];
+      A.push({ id: 'koto', name: 'Seven sights', description: 'Ride past Fushimi Inari, the pagoda, Gion, the great torii, the golden pavilion, Ninna-ji and Togetsukyō', icon: 'landmark', criteria: visit('koto') });
+      return [...A, ...japanStage(ctx, 'Arashiyama', 'Ride the Koto Classic to the line at Arashiyama'), ...standardAchievements(ctx, { name: 'Kyoto', ride: 16, total: [100, 500], firstKom: 'First summit prize', allSprints: 'Old-capital sprinter' })];
     },
   },
   fuji: {

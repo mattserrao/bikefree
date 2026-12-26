@@ -608,19 +608,26 @@
    "sha": "747666fa0a2a9a1e69125a93a790c2dc026958567d747e4504c8264844363bb4",
    "bytes": 17882
   },
-  "kyoto-20.webp": {
+  "kyoto-14960.webp": {
    "park": "kyoto",
-   "s": 20,
-   "inputs": "8f3f7e0247d7c8d0",
-   "sha": "3f3c98a888692baeb7d0c9e966620f347327f65bbaf2bb6b84559bb7cdfb29ad",
-   "bytes": 15044
+   "s": 14960,
+   "inputs": "a5e80de8999235e7",
+   "sha": "f5db82644986b6db974c99178fd8a56a8e8bd400613668263ca41d62f997841e",
+   "bytes": 9678
   },
-  "kyoto-4330.webp": {
+  "kyoto-2720.webp": {
    "park": "kyoto",
-   "s": 4330,
-   "inputs": "d62b6ad9bb394b26",
-   "sha": "dce880ff0aa9dcfcd6b8f410c4727422b91a028bc30b31efa44b0ef4055c6514",
-   "bytes": 14838
+   "s": 2720,
+   "inputs": "8f3520a434e601bd",
+   "sha": "7d2c01af04e82875e3607bff6e83991e5cfaffd88a74390a87a4f622b8872685",
+   "bytes": 19158
+  },
+  "kyoto-60.webp": {
+   "park": "kyoto",
+   "s": 60,
+   "inputs": "f3974ff75b590459",
+   "sha": "8cb0883403a4c553516d20e6631d050852c54e2456b578d43ca2468243a21982",
+   "bytes": 21704
   },
   "lavaux-20.webp": {
    "park": "lavaux",

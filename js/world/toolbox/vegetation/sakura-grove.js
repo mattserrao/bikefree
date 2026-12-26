@@ -65,8 +65,9 @@ function groveMaterial(tex, band, uplight, u) {
 }
 
 export class SakuraGrove {
-  constructor(parent, G, plan, { low = false, uplight = .6 } = {}) {
-    this.group = new THREE.Group(); this.group.name = 'Cherry grove'; parent.add(this.group); this.plan = plan; this.t = 0; this.u = { t: { value: 0 } }; this.bands = BAND[low ? 'low' : 'full'];
+  constructor(parent, G, plan, { low = false, uplight = .6, bands = null } = {}) {
+    this.group = new THREE.Group(); this.group.name = 'Cherry grove'; parent.add(this.group); this.plan = plan; this.t = 0; this.u = { t: { value: 0 } }; this.bands = !low && bands || BAND[low ? 'low' : 'full'];      // ([kyoto treatment] "bands": how far off each level of detail comes and goes, [in from, in to, out from, out to] three times: short ones melt quickly, so no crown stands half dotted)
+   
     const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), P = new THREE.Vector3(), S = new THREE.Vector3(); for (const t of plan) t.m = M.compose(P.set(t.x, t.y, t.z), Q.setFromEuler(E.set(0, t.rot, 0)), S.set(t.s, t.s, t.s)).clone();
     this.materials = this.bands.map((b) => groveMaterial(G.tex, b, uplight, this.u)); this.sets = [];
     G.trees.forEach((ls, v) => ls.forEach((g, l) => { const list = plan.filter((t) => t.v === v); if (!list.length) return; const cap = l === 0 ? Math.min(list.length, 24) : list.length, mesh = new THREE.InstancedMesh(g, this.materials[l], cap); mesh.name = `Cherry ${v}, detail ${l}`; mesh.frustumCulled = false; mesh.userData.bake = false; mesh.castShadow = false; mesh.receiveShadow = true; mesh.count = 0; this.group.add(mesh); this.sets.push({ mesh, list, l, cap }); }));

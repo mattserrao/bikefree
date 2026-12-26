@@ -519,11 +519,12 @@ def finish(rid, cfg, pts, gpx, M, H, north, west, south, east, fnx, fny, mlat, m
                  'blocks': blocks, 'h': pack(fine, cfg['floorM'])},
     }
     if lakes is not None:
-        # lake ids on a 20 m raster (run lengths); the lake bed is pressed down at load time
-        w = water[::2, ::2].astype(int).ravel()
+        # lake ids on a 20 m raster (run lengths; the lake bed is pressed down at load time; a route's own 'lakeStep': 1 keeps every cell)
+        ls = cfg.get('lakeStep', 2)
+        w = water[::ls, ::ls].astype(int).ravel()
         edges = np.flatnonzero(np.diff(w)) + 1
         starts = np.concatenate([[0], edges]); runs = np.diff(np.concatenate([starts, [len(w)]]))
-        out['lakes'] = {'cellM': fm * 2, 'nx': water[::2, ::2].shape[1], 'ny': water[::2, ::2].shape[0],
+        out['lakes'] = {'cellM': fm * ls, 'nx': water[::ls, ::ls].shape[1], 'ny': water[::ls, ::ls].shape[0],
                         'rle': [int(x) for pair in zip(w[starts], runs) for x in pair], 'list': lakes}
     elif water is not None:
         w = water[::2, ::2].astype(int).ravel() if fm == 10 else water.astype(int).ravel()
