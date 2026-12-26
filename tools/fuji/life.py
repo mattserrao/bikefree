@@ -20,7 +20,8 @@ def apply(S, api):
                            {'atM': G4 - 6, 'side': 'left', 'lat': 9, 'alongM': 16, 'count': 6, 'pose': 'cheer', 'face': 'road', 'roadYM': .1}]
     # lamps in a string up the dark cone: those who want to see the sun rise from the top
     S['slopeLights'] = [{'fromM': 0, 'toM': 3400, 'path': [[25300, 420], [25200, 640], [25460, 860], [25240, 1120], [25480, 1380], [25300, 1660], [25440, 1960], [25360, 2260]], 'count': 20, 'gapM': 150, 'mps': 1.2, 'k': 1.5, 'size': .5, 'color': '#ffe9bd'}]
-    [put(S, 'fg_hiroba', GATE + d, sd * 9.55, up=.05, lean=lean(GATE + d, 6, sd)) for d in range(-24, 25, 12) for sd in (1, -1)]
+    [put(S, 'fg_hiroba', GATE + d, sd * 9.55, up=.06, lean=lean(GATE + d, 6, sd), scale=1.025) for d in range(-24, 25, 12) for sd in (1, -1)]
+    kit(S)['bare'] += [[GATE + d, sd * 10, 9] for d in range(-28, 29, 7) for sd in (1, -1)]
     # the yard is in use: the keeper's lodge with its lamp, early cars, planters at the corners, walls at both ends
     put(S, 'fg_machiai', GATE + 14, -12.5, up=.05); [put(S, 'fu_ueki', GATE + d, sd * 14.6, up=.05, scale=1.5) for d in (-28, -14, 0, 28) for sd in (1, -1)]; [put(S, 'fu_kado', GATE + d, sd * 17.5, up=-.05) for d in (-22, -8, 8, 22) for sd in (1, -1)]; [put(S, 'fu_suzuran', GATE + d, sd * 8.4, up=.05) for d, sd in ((-24, 1), (-24, -1), (24, 1))]
     # the toll gate, the stations' huts and parked cars
@@ -28,7 +29,7 @@ def apply(S, api):
     P += [on(R.choice(('jp_kei', 'jp_kuruma')), m, sd, l, rot=R.choice((0, 180)), clearM=2) for m, sd, l in ((JUK + 7.2, 'right', 13.2), (JUK + 17.6, 'right', 13.2), (G4 - 13, 'left', 17.2), (G4 + 2.6, 'left', 17.2), (OKU + 7.4, 'left', 13.2), (OKU - 22, 'left', 13.2), (OKU - 14.6, 'left', 13.2), (OKU - 3, 'left', 13.2), (GATE - 17, 'right', 12.6), (GATE - 11, 'left', 12.4), (GATE + 17, 'right', 12.6))]
     # in the woods, one thing to find every kilometre or so
     P += [mput('jp_fuketsu', 4930, 'right', 16, rot=38, clearM=14, unlessBuilt=8), mput('jp_fuketsu', 6710, 'left', 16, rot=-38, clearM=14, unlessBuilt=8)]
-    P += [mput('jp_dobajo', m, 'right', 15, rot=14, clearM=15, unlessBuilt=9) for m in (8900, 10800, 11680)] + [mput('jp_sawa', m, 'left', 11, clearM=9, unlessBuilt=7) for m in (9360, 11100, 15840)]
+    P += [mput('jp_dobajo', m, 'right', 15, rot=14, clearM=15, unlessBuilt=9) for m in (10800, 11680)] + [mput('jp_sawa', m, 'left', 11, clearM=9, unlessBuilt=7) for m in (9360, 11100, 15840)]
     put(S, 'fg_kotorii', FOX, 9.5); put(S, 'fg_kitsune', FOX - 7, 5.6, rot=20)
     put(S, 'fg_yogan0', 15640, 8.8, rot=40, scale=1.15); put(S, 'fg_kamoshika', 15640, 8.8, up=.25 + 1.05, rot=48, scale=1.7)
     # a path of red gates that climbs into the dark pines, a lantern at every step; on the slag a climbers' shelter, and a gate on a crater's rim

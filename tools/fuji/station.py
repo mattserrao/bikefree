@@ -15,7 +15,7 @@ def apply(S, api):
         for m, r in ((a - 2.5, 180), (b + .7, 0)): put(S, 'fg_sodekabe', m, 9.55, up=0, face='along', rot=r); put(S, 'fg_yogan0', m + (-3.2 if r else 3.2), 7.3, scale=1.35, rot=m % 360); put(S, 'fg_yogan2', m + (-3 if r else 3), 12.6, scale=1.1, rot=50)
     # the square: asphalt beside the road, the lodges behind it
     for m in range(26566, END + 26, 12):
-        for sd in (1, -1): put(S, 'fg_hiroba', min(m, END + 40), sd * 9.7, up=.03, lean=lean(min(m, END - 7), 6, sd))
+        for sd in (1, -1): put(S, 'fg_hiroba', min(m, END + 40), sd * 9.7, up=.03, scale=1.015, lean=lean(min(m, END - 7), 6, sd))
     for k, m, l in (('fg_koya3', 26578, 17), ('fg_koya0', 26598, 17.5), ('fg_koya2', 26622, 17), ('fg_koya1', 26645, 18), ('fg_koya3', 26664, 17)): put(S, k, m, -l, up=.05)
     put(S, 'fg_torii', 26596, 13.5, up=.03); put(S, 'fg_yashiro', 26596, 25, up=.9)
     put(S, 'fg_koya3', 26628, 17, up=.05); put(S, 'fg_koya2', 26648, 17.5, up=.05)
