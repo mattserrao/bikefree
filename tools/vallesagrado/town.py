@@ -1,6 +1,6 @@
 """Ollantaytambo: the street that points at the terraces, water running in stone channels beside it, and its open end: the last eighty metres lie bare before the hill, a low wall, llamas and stalls behind the crowd in place of the map's houses."""
 import math, random
-from . import land, way
+from . import land, layout, way
 from .valley import CLOTHES, item
 
 
@@ -32,3 +32,6 @@ def apply(S, api):
     for q in S['treeRows']:
         if q['fromM'] == 15150: q.update(toM=15700, sides='right')
     S['viewLanes'] += [{'lat': la, 'lon': lo, 'widthM': 30} for m in range(14400, 16300, 90) for d in (45, 100, 160) for la, lo in [way.at(m + d, -d * .19)]]
+    # the whole valley is on its way to the festival: a family every kilometre or so along the country road, llamas with them here and there
+    for i, m in enumerate(layout.WALKERS):
+        sd = 'left' if i % 3 == 1 else 'right'; S['roadsidePeople'] += [{'atM': m, 'side': sd, 'lat': [6.6, 8.2], 'alongM': 5, 'count': 3 + i % 3, 'pose': 'mixed', 'face': 'road', 'look': CLOTHES}]; i % 4 == 2 and it(('llama', 'llamab', 'llamac')[i % 3], m + 5, sd, 7.6, rot=90)
