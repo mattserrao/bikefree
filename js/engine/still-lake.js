@@ -1,5 +1,6 @@
 // A lake so still that it mirrors all that stands beyond it: the scene drawn once more from under the water (toolbox/core/mirror-view.js), only along the stretch of road that looks over it. A scene asks:
-// "stillLake": { lat, lon (a point of the lake), fromM, toM (where it is worth its price), easeM (60), ripple (1), strong (.9: how much of the water is mirror), whole (true: a great lake drawn in several pieces, all of them), spans ([[from, to], …]: several stretches in place of fromM, toM) }. Everywhere else, and in rain, the lake keeps its own water. The engine only. [trecime treatment, 24 Dec 2026]
+// "stillLake": { lat, lon (a point of the lake), fromM, toM (where it is worth its price), easeM (60), ripple (1), strong (.9: how much of the water is mirror), whole (true: a great lake drawn in several pieces, all of them), spans ([[from, to], …]: several stretches in place of fromM, toM), hide (names of groups left out of the mirror: what stands on the near side) }. Everywhere else, and in rain, the lake keeps its own water. The engine only. [trecime treatment, 24 Dec 2026]
+// "stillLake": [{ … }, { … }]: several, each along its own stretch, one mirror for all (StillLakes). [kyoto treatment, 25 Dec 2026]
 import * as THREE from '../../vendor/three.js';
 import { MirrorView } from '../world/toolbox/core/mirror-view.js';
 
@@ -15,6 +16,7 @@ export class StillLake {
     return part;
   }
   _teach(best) {
+    if (best.material.uniforms.uStillT === this.u.uStillT) return best;      // (a mesh that holds two of the scene's still lakes learns it once)
     const own = best.material.clone(); for (const [k, v] of Object.entries(best.material.uniforms)) own.uniforms[k] = v;      // (the clock and the sun go on being shared)
     Object.assign(own.uniforms, this.u); const line = 'refl = mix(refl, ssr.rgb, ssr.a);'; if (!own.fragmentShader.includes(line)) { console.warn('still lake: the water has changed'); return null; }
     own.fragmentShader = own.fragmentShader.replace('uniform float bfMirror;', 'uniform float bfMirror; uniform sampler2D uStillT; uniform mat4 uStillM; uniform float uStill, uStillR;').replace(line, `${line}
@@ -23,9 +25,18 @@ export class StillLake {
   }
   frame(w, c) {
     this.lake ??= this.find(w.terrain.lakeMeshes); if (!this.lake) return; const k = w.lookKey2 === 'rain' ? 0 : stillAt(this.q, w.s || 0); this.u.uStill.value = 0; if (k <= .001 || c.position.y <= this.level + .3) return;
-    const hid = []; const ok = this.mirror.draw(w.renderer, w.scene, c, this.level, WIDE[w.qualityKey] || 640, { before: () => { for (const m of w.terrain.lakeMeshes) if (m.visible) { hid.push(m); m.visible = false; } if (w.under?.group.visible) { hid.push(w.under.group); w.under.group.visible = false; } w.scene.traverse((o) => { if (o.visible && HEAVY.test(o.name)) { hid.push(o); o.visible = false; } }); }, after: () => { for (const o of hid) o.visible = true; } });
+    const hid = []; const ok = this.mirror.draw(w.renderer, w.scene, c, this.level, WIDE[w.qualityKey] || 640, { before: () => { for (const m of w.terrain.lakeMeshes) if (m.visible) { hid.push(m); m.visible = false; } if (w.under?.group.visible) { hid.push(w.under.group); w.under.group.visible = false; } w.scene.traverse((o) => { if (o.visible && (HEAVY.test(o.name) || this.q.hide?.some((n) => o.name.startsWith(n)))) { hid.push(o); o.visible = false; } }); }, after: () => { for (const o of hid) o.visible = true; } });
     if (ok && (this.n = (this.n || 0) + 1) > 12) {      // (the first pictures after loading hold only the sky, until the graphics card knows every material this way up)
       this.u.uStillT.value = this.mirror.texture; this.u.uStill.value = k * (this.q.strong ?? .9); }
   }
   dispose() { this.mirror.dispose(); this.lake?.material.dispose(); for (const m of this.more || []) m?.material.dispose(); }
+}
+/** Several still lakes on one ride, never two at once: they share one picture and its shader.   at(q) → the lake's place in the scene */
+export class StillLakes {
+  constructor(list, at) { this.list = list.map((q) => new StillLake(q, at(q))); const [a, ...more] = this.list; for (const b of more) { b.mirror.dispose(); b.mirror = a.mirror; b.u = a.u; } }
+  frame(w, c) {
+    for (const L of this.list) L.lake ??= L.find(w.terrain.lakeMeshes); const on = this.list.find((L) => stillAt(L.q, w.s || 0) > .001), u = this.list[0].u; if (!on) { u.uStill.value = 0; return; }
+    u.uStillR.value = on.q.ripple ?? 1; on.frame(w, c);
+  }
+  dispose() { for (const L of this.list) L.dispose(); }
 }

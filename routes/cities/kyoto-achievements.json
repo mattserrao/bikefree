@@ -7,8 +7,8 @@
    {
     "id": "chikurin",
     "name": "Bamboo Grove",
-    "lat": 35.017587,
-    "lon": 135.674473,
+    "lat": 35.009434,
+    "lon": 135.726042,
     "r": 60
    }
   ],
@@ -16,50 +16,50 @@
    {
     "id": "inari",
     "name": "Fushimi Inari",
-    "lat": 34.968089,
-    "lon": 135.770946,
+    "lat": 34.970144,
+    "lon": 135.770618,
     "r": 70
+   },
+   {
+    "id": "yasaka",
+    "name": "Yasaka Pagoda",
+    "lat": 34.991648,
+    "lon": 135.775933,
+    "r": 60
    },
    {
     "id": "gion",
     "name": "Gion",
-    "lat": 35.003911,
-    "lon": 135.777278,
+    "lat": 34.99437,
+    "lon": 135.775154,
     "r": 60
    },
    {
-    "id": "heian",
-    "name": "Heian-jingū",
-    "lat": 35.01251,
-    "lon": 135.782688,
+    "id": "torii",
+    "name": "The great torii",
+    "lat": 35.001096,
+    "lon": 135.779696,
     "r": 60
-   },
-   {
-    "id": "ginkaku",
-    "name": "Ginkaku-ji",
-    "lat": 35.028176,
-    "lon": 135.790321,
-    "r": 90
    },
    {
     "id": "kinkaku",
-    "name": "Kinkaku-ji",
-    "lat": 35.037336,
-    "lon": 135.730619,
+    "name": "The golden pavilion",
+    "lat": 35.024274,
+    "lon": 135.748638,
     "r": 80
    },
    {
     "id": "ninnaji",
     "name": "Ninna-ji",
-    "lat": 35.028034,
-    "lon": 135.714263,
+    "lat": 35.019619,
+    "lon": 135.738609,
     "r": 70
    },
    {
     "id": "togetsukyo",
     "name": "Togetsukyō",
-    "lat": 35.012716,
-    "lon": 135.677743,
+    "lat": 35.004812,
+    "lon": 135.726972,
     "r": 70
    }
   ],
@@ -67,8 +67,8 @@
    {
     "id": "finish",
     "name": "Finish, Arashiyama",
-    "lat": 35.011574,
-    "lon": 135.677464,
+    "lat": 35.003199,
+    "lon": 135.725893,
     "r": 40
    }
   ]
@@ -89,7 +89,7 @@
   {
    "id": "kyoto-koto",
    "name": "Seven sights",
-   "description": "Ride past Fushimi Inari, Gion, the great torii, Ginkaku-ji, Kinkaku-ji, Ninna-ji and Togetsukyō",
+   "description": "Ride past Fushimi Inari, the pagoda, Gion, the great torii, the golden pavilion, Ninna-ji and Togetsukyō",
    "icon": "landmark",
    "criteria": {
     "type": "visit",
@@ -122,25 +122,35 @@
    }
   },
   {
-   "id": "kyoto-sprint",
-   "name": "Old-capital sprinter",
-   "description": "Complete the Imadegawa sprint",
-   "icon": "sprint",
+   "id": "kyoto-all-koms",
+   "name": "King of Kyoto",
+   "description": "Complete every timed climb in Kyoto (2)",
+   "icon": "kom",
    "criteria": {
     "type": "segments",
-    "ids": [
-     "kyoto-sprint-imadegawa"
-    ]
+    "kind": "climb",
+    "all": true
    }
   },
   {
-   "id": "kyoto-ride-22",
+   "id": "kyoto-all-sprints",
+   "name": "Old-capital sprinter",
+   "description": "Complete every sprint in Kyoto (2)",
+   "icon": "sprint",
+   "criteria": {
+    "type": "segments",
+    "kind": "sprint",
+    "all": true
+   }
+  },
+  {
+   "id": "kyoto-ride-16",
    "name": "Big day out in Kyoto",
-   "description": "Ride 22 km in Kyoto in one ride",
+   "description": "Ride 16 km in Kyoto in one ride",
    "icon": "distance",
    "criteria": {
     "type": "distance",
-    "km": 22,
+    "km": 16,
     "scope": "ride"
    }
   },
@@ -165,6 +175,14 @@
     "km": 500,
     "scope": "total"
    }
+  }
+ ],
+ "retired": [
+  {
+   "id": "kyoto-ride-22",
+   "name": "Big day out in Kyoto",
+   "description": "Ride 22 km in Kyoto in one ride",
+   "icon": "distance"
   }
  ]
 }
