@@ -20,6 +20,7 @@ def main():
         elif 125150 < m <= way.END + 1 and r < 36: q = 'the ski village'
         elif 124700 < m <= way.END + 1 and r < 460 and area > 260: q = 'a slab at the top'
         elif (124780 < m < 125200 and sd > 0 and r < 230) or (124450 < m < 125140 and r < 300): q = 'the view from the balcony'
+        elif 122250 < m < 122400 and sd > 0 and r < 45: q = 'a buried garden wall'
         elif 115930 < m < 116060 and sd > 0 and r < 75: q = 'bend 16'
         elif 120600 < m < 121060 and r < 60: q = 'bend 7'
         elif plan.CLIMB[0] < m < 124700 and area > 420 and r < 300: q = 'a slab on the climb'

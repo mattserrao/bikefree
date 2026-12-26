@@ -20,7 +20,8 @@ def near(x, y):
     d, i = T.query(np.c_[x.ravel(), y.ravel()], workers=-1); r = way.A[i]; v = np.c_[x.ravel(), y.ravel()] - way.XY[i]; q = lambda a: a.reshape(x.shape); return q(d), q(i * STEP), q(v[:, 0] * r[:, 3] - v[:, 1] * r[:, 4]), q(r[:, 2])
 
 
-DEEP = lambda m: (6.4 + 1.5 * np.sin(m / 190.)) * S(A0, A0 + 80, m) * (1 - S(B0 - 90, B0, m))
+_E = np.min([S(plan.WIDE.get(n, (0, 0))[1] + 10, plan.WIDE.get(n, (0, 0))[1] + 50, np.abs(M - b)) for n, b in plan.AT.items()], 0); _EASE = lambda m: np.interp(m, M, _E)      # (towards a bend the cut runs out: there a grass bank rises to the platform, no teeth of land through the wall)
+DEEP = lambda m: (6.4 + 1.5 * np.sin(m / 190.)) * S(A0, A0 + 80, m) * (1 - S(B0 - 90, B0, m)) * _EASE(m)
 def terraces(h, x, y, r, m, road):
     """the falling side of every leg cut back to its wall's foot, never lower than the leg below's own bank (as tools/transfagarasan/ground.py)"""
     out = h.copy(); on = (r < 32) & (m > A0 - 20) & (m < B0 + 20); p = np.c_[x[on], y[on]]
