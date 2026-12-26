@@ -2,7 +2,7 @@
  "format": "bikefree-previews-1",
  "size": "480x270",
  "images": 193,
- "bytes": 3405498,
+ "bytes": 3405646,
  "routes": {
   "alpedhuez": [
    {
@@ -65,21 +65,21 @@
     "caption": "Start · Lake Pukaki",
     "role": "start",
     "atM": 20,
-    "v": "4b0563de"
+    "v": "7feb0062"
    },
    {
-    "file": "aoraki-27970.webp",
-    "caption": "Highlight · Finish",
+    "file": "aoraki-25870.webp",
+    "caption": "Highlight · The village",
     "role": "highlight",
-    "atM": 27970,
-    "v": "af16d791"
+    "atM": 25870,
+    "v": "3a325b52"
    },
    {
     "file": "aoraki-11470.webp",
     "caption": "Climb · Bush Stream Bridge, 7 %",
     "role": "climb",
     "atM": 11470,
-    "v": "40497a70"
+    "v": "fa811925"
    }
   ],
   "apostles": [
@@ -488,25 +488,25 @@
   ],
   "fuji": [
    {
-    "file": "fuji-20.webp",
-    "caption": "Start · Fujiyoshida",
+    "file": "fuji-300.webp",
+    "caption": "Start · the shopping street",
     "role": "start",
-    "atM": 20,
-    "v": "91a69f7a"
+    "atM": 300,
+    "v": "0148b8b0"
    },
    {
-    "file": "fuji-23870.webp",
-    "caption": "Highlight · Okuniwa",
+    "file": "fuji-26730.webp",
+    "caption": "Highlight · the Fifth Station",
     "role": "highlight",
-    "atM": 23870,
-    "v": "9e933ad8"
+    "atM": 26730,
+    "v": "4677817d"
    },
    {
-    "file": "fuji-4220.webp",
-    "caption": "Climb · 8 %",
-    "role": "climb",
-    "atM": 4220,
-    "v": "4c23e7aa"
+    "file": "fuji-13100.webp",
+    "caption": "Highlight · above the clouds",
+    "role": "highlight",
+    "atM": 13100,
+    "v": "78f5a0b1"
    }
   ],
   "furka": [

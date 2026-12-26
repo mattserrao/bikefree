@@ -99,9 +99,10 @@ def island(rid, title, where, desc, seed, sights, bands, sun, homes=41, tune=Non
 
 def teide():
     BOC, UCA, ROQ = 14890, 17460, 21540
-    S, END, FIN, R = island('teide', 'Teide', 'Tenerife', 'Up Spain’s highest mountain, out of the white village of Vilaflor. Fifteen kilometres of Canary pine standing in black cinders, then the trees stop and the road drops into another planet: '
-        'the floor of a crater ten miles across, rivers of brown and black lava, the leaning Roque Cinchado, and the cone of Teide filling the sky all the way to the cable car at 2,300 metres.', 32011,
-        [sight('Teide', 28.2724, -16.6425, 3715, 3500), sight('Roque Cinchado', 28.2243, -16.6310, heightM=27, wideM=20, minDeg=2)], [{'maxM': 2080, 'mix': {'pinocanario': 1}}, {'mix': {'pinocanario': 1}}], (38, 122), preview=BOC + 2600)
+    S, END, FIN, R = island('teide', 'Teide', 'Tenerife', 'Up Spain’s highest mountain, out of the white village of Vilaflor. Twelve kilometres of Canary pine above a sea of cloud, red flower towers, a dark cleft in the rock, and then the whole volcano at once: '
+        'the floor of a crater ten miles across, rivers of brown and black lava, the leaning Roque Cinchado, and the cone of Teide growing all the way to the cable car at 2,300 metres.', 32011,
+        [sight('Teide', 28.2655, -16.6445, 3780, 3500), sight('Roque Cinchado', 28.2243, -16.6310, heightM=27, wideM=20, minDeg=2)], [{'maxM': 2080, 'mix': {'pinocanario': 1}}, {'mix': {'pinocanario': 1}}], (38, 122), preview=BOC + 2600)
+    from teide import way; END = int(way.END); FIN = END - 60      # (the ride's own metres, bends smoothed; 200 m more than the survey's line)
     S['vegetation']['bareAboveM'] = 2090; S['vegetation']['bareKeep'] = .03; S['treelineM'] = 2100
     S['sound'] = {'note': 'wind in the long needles, a blue chaffinch, then nothing at all but the tyres and the wind on the lava', 'base': {'woods': .35, 'open': .3}}
     climbs(S, ('Vilaflor – El Retamar', 0, 12000), ('To the cable car', 19000, END - 40)); zones(S, (0, 900, {'surface': 'worn', 'tone': 1.1, 'edges': True}), (BOC, END, {'surface': 'fresh', 'tone': 1.0, 'edges': True, 'centre': 1}))
@@ -111,7 +112,8 @@ def teide():
     P = S['place']
     P += [put('gk_cinchado', ROQ + 90, 'left', 62, clearM=16), put('gk_catedralroca', ROQ - 60, 'left', 105, clearM=26), put('gk_roques', ROQ + 230, 'left', 88, facing='along', clearM=22), put('gk_dedo', ROQ - 190, 'left', 58, clearM=9), put('gk_teleferico', FIN - 20, 'right', 34, clearM=22), put('gk_pilona', FIN - 60, 'left', 120, clearM=8), put('gk_mirador', ROQ + 10, 'right', 15, clearM=8), put('gk_mirador', 8200, 'left', 14, clearM=8)]
     P += [put('gk_dedo', m, sd, l, clearM=9, rot=r) for m, sd, l, r in ((16400, 'right', 48, 40), (18600, 'left', 70, 200), (19300, 'right', 60, 110), (23200, 'left', 52, 300))] + CAN.parked(R, [(ROQ - 30, 'right'), (ROQ + 40, 'right'), (FIN - 150, 'right'), (FIN - 190, 'right'), (8240, 'left')])
-    S['viewLanes'] = open_view((12300, 13200, 60), (BOC - 300, END, 700)); return S
+    S['viewLanes'] = open_view((12300, 13200, 60), (BOC - 300, END, 700)); from teide import dress
+    return dress(S, {'END': END, 'FIN': FIN})      # [teide treatment, 26 Dec 2026] each part of the road has a file of its own (tools/teide/<part>.py: apply(S, api))
 
 
 def masca():
@@ -310,10 +312,11 @@ def iten():
     TAM, VIEW = 15030, 24660
     S, END, FIN, R = rift('iten', 'Iten', 'Elgeyo-Marakwet', 'Out of the bottom of the Rift Valley to the town where half the world’s fastest runners live. It starts in thorn scrub and dry heat by the Kerio, climbs in long ramps through Tambach’s maize terraces, and hangs along the escarpment with nothing on the right but air, up to the arch at Iten, 2,350 metres, thin blue sky and red-dirt running paths.', 32051,
         [sight('The Kerio Valley', .6200, 35.6200, 1200, 6000), sight('The escarpment', .6600, 35.5200, 2300, 2000)], bands=[{'maxM': 1600, 'mix': {'umbrellathorn': .7, 'euphorbia': .3}}, {'maxM': 2050, 'mix': {'umbrellathorn': .3, 'eucalipto': .4, 'euphorbia': .1, 'fevertree': .2}}, {'mix': {'eucalipto': .6, 'pino': .4}}], forest=.4, preview=22500)
-    S['packs'] += ['andes']; S['sound'] = {'note': 'heat and crickets, a matatu’s horn, school at break, footsteps of thirty runners', 'base': {'woods': .2, 'open': .35}}; climbs(S, ('Kerio to Iten', 1500, END - 60)); rail(S, 6000, END - 1500)
+    S['packs'] += ['andes']; S['sound'] = {'note': 'heat and crickets, a matatu’s horn, school at break, footsteps of thirty runners', 'base': {'woods': .2, 'open': .35}}; climbs(S, ('Kerio to Iten', 1500, END - 60))
     zones(S, (0, END, {'surface': 'patched', 'tone': 1.14, 'warm': .16, 'pavedM': 6.2, 'edges': False, 'centre': .7, 'patches': .4})); race(S, KE, FIN, END, 32051, ['ITEN', 'HOME OF CHAMPIONS', 'KERIO'], [(TAM, 'Tambach'), (END - 60, 'Iten')], 'Kerio Valley', 'Iten', (TAM, 'Tambach'), (VIEW, 'The view point')); signs(S, KE, END, 'Rift Valley Tour', 'Kerio Valley', 'Iten', 2353, (TAM - 200, 'Tambach'), (END - 600, 'Iten'))
     S['homes']['villages'] = [{'fromM': a, 'toM': b, 'setbackM': 10} for a, b in ((200, 520), (TAM - 300, TAM + 400), (19800, 20300), (END - 900, END - 200))]; S['homes']['fields'] = [{'fromM': a, 'toM': b, 'side': 'left', 'offM': [10, 50], 'asset': ['fm_mais', 'fm_platanos']} for a, b in ((TAM + 600, TAM + 2200), (20600, 22000))]
-    S['place'] += over('af_tao', END - 340) + at('af_kilele', (VIEW, 'right', 13), clear=8) + along('af_boda', (TAM, 'right', 6), (TAM + 60, 'left', 6), (END - 500, 'right', 6), (8300, 'right', 6), clear=2) + at('af_tangi', (TAM + 200, 'left', 26), (END - 700, 'left', 30), clear=6) + at('af_kichuguu', (2600, 'left', 10), (4900, 'right', 10), clear=3) + KE.parked(R, [(TAM + 90, 'left'), (VIEW + 40, 'right'), (END - 560, 'left')]); S['viewLanes'] = open_view((VIEW - 400, VIEW + 200, 90), (17500, 18200, 70)); return S
+    S['place'] += over('af_tao', END - 340) + at('af_kilele', (VIEW, 'right', 13), clear=8) + along('af_boda', (TAM, 'right', 6), (TAM + 60, 'left', 6), (END - 500, 'right', 6), (8300, 'right', 6), clear=2) + at('af_tangi', (TAM + 200, 'left', 26), (END - 700, 'left', 30), clear=6) + at('af_kichuguu', (2600, 'left', 10), (4900, 'right', 10), clear=3) + KE.parked(R, [(TAM + 90, 'left'), (VIEW + 40, 'right'), (END - 560, 'left')]); S['viewLanes'] = open_view((VIEW - 400, VIEW + 200, 90), (17500, 18200, 70))
+    import iten as own; own.dress(S, dict(put=put, at=at, along=along, END=END, FIN=FIN, KE=KE, R=R)); return S      # [iten treatment, 26 Dec 2026] (tools/iten/)
 
 
 def kigali():
