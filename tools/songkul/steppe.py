@@ -18,14 +18,14 @@ def horses(S, m, sd, lat, n, spread, foals=0, **o):
     if foals: herd(S, m + 7, sd, max(9, lat - 5), ['ponyChestnut', 'ponyBay'], foals, spread * .7, scale=.62)
 def yurt(S, api, m, sd, lat, kind='sk_boz', smoke=0, rot=0):
     S['place'].append(api['put'](kind, m, sd, lat, clearM=5, rot=rot))
-    if smoke: S.setdefault('groundSteam', {'vents': [], 'windDeg': 250, 'color': '#d9d6cf'})['vents'].append({'atM': m, 'side': sd, 'lat': lat, 'highM': 26, 'wideM': 2.6, 'thick': .62, 'puffs': 12, 'upM': 3.4})
+    if smoke: S.setdefault('groundSteam', {'vents': [], 'windDeg': 250, 'color': '#d9d6cf'})['vents'].append({'atM': m, 'side': sd, 'lat': lat, 'highM': 20, 'wideM': 4.2, 'thick': .40, 'puffs': 30, 'upM': 3.2})
 def thing(S, api, a, m, sd, lat, **o): S['place'].append(api['put'](a, m, sd, lat, **{'clearM': 3, **o}))
 
 
 def apply(S, api):
     it = adder(S); A, B = plan.WALLS; R = random.Random(3016)
     # what the first build stood along the steppe and the shore goes: camps alike, posts in the walls, stones in the bay
-    S['place'] = [q for q in S['place'] if not (q.get('atM', 0) > 17900 and not q['asset'].startswith(('sk_koprue', 'sk_shagyl'))) and not (q['asset'] == 'sk_kazyk' and A - 30 < q['atM'] < B + 30) and not (q['asset'] == 'sk_tash' and q['atM'] < 17900) and not (q['asset'] in ('sk_tash2', 'sk_at1') and A < q['atM'] < B)]
+    S['place'] = [q for q in S['place'] if not (q.get('atM', 0) > 17900 and not q['asset'].startswith('sk_koprue')) and not q['asset'].startswith('sk_shagyl') and not (q['asset'] == 'sk_kazyk' and A - 30 < q['atM'] < B + 30) and not (q['asset'] == 'sk_tash' and q['atM'] < 17900) and not (q['asset'].startswith(('sk_tash2', 'sk_at', 'sk_cairn', 'sk_boz', 'sk_dasturkon', 'sk_vagon', 'sk_ural')) and A < q.get('atM', 0) < B) and not (q['asset'], round(q.get('atM', 0), -1)) in (('sk_at1', 2520), ('sk_bak', 3580), ('sk_cairn', 5040), ('sk_at1', 6730))]
     S['place'] += [api['put']('sk_kazyk', m, sd, 5.2, unlessBuilt=.5) for m in range(17900, 27600, 100) for sd in ('left',)]
     S['noHerds'] = True; S['herdSpots'] = []
 
@@ -37,7 +37,7 @@ def apply(S, api):
         for i, (lat, every) in enumerate(((9.5, 9), (14, 10), (20, 9))): G.append({'fromM': a + 7 * i, 'toM': b - 5 * i, 'lateralM': lat, 'everyM': every, 'species': list(SP), 'gap': .18, 'sides': s})
     S['treeRows'] = [*S['treeRows'], *G, {'fromM': 1980, 'toM': 2080, 'lateralM': 9, 'everyM': 11, 'species': list(BR), 'gap': .1, 'sides': 'both'}]
     for m, sd, l in ((980, 'left', 17), (1560, 'left', 20), (2780, 'right', 15), (3880, 'left', 19), (4440, 'left', 15), (5540, 'left', 16)): herd(S, m, sd, l, ['brownSwiss', 'sheep', 'goatBrown'][len(S['herdSpots']) % 3], 6, 9)
-    it('ks_berkutchi', 5915, 'right', 11.5)
+    [it('ks_kesek1', m, sd, l, rot=q, up=-.9) for m, sd, l, q in ((760, 'left', 14, 20), (1450, 'right', 14, 200), (3340, 'right', 13, 90), (5250, 'right', 14, 300))]
 
     # the climb: crags on the hill's side between the groves, boulders at the bends
     k = 0
@@ -46,11 +46,11 @@ def apply(S, api):
         for l in (13, 11, 16, 19):
             up, off = way.rise(m, l if sd == 'right' else -l, 3.2)
             if off > 9.6 and up < 4.2 and not near and abs(m - plan.VIEW) > 70: it(f'ks_kesek{k % 4}', m, sd, l, rot=R.randrange(360), scale=round(R.uniform(.8, 1.15), 2), up=-.9); break
-    [thing(S, api, 'sk_vagon', m, way.uphill(m), 11) for m in (8395, 12640)]
 
     # the pass and the first pasture
-    horses(S, 18150, 'left', 24, 16, 26, 4); horses(S, 18330, 'right', 22, 8, 14, 3); horses(S, 18760, 'right', 20, 7, 12)
-    for m, sd, l, q in ((18560, 'left', 15, 1), (18930, 'right', 13, 0), (19230, 'left', 14, 2), (19480, 'right', 14, 3), (20280, 'left', 14, 1), (20500, 'right', 13, 0), (21420, 'left', 15, 3), (21640, 'right', 13, 2), (22760, 'left', 13, 0), (24640, 'right', 14, 1), (24820, 'left', 13, 2), (25180, 'right', 13, 3), (26120, 'right', 14, 0), (26420, 'left', 15, 1), (26660, 'right', 13, 2), (26900, 'left', 14, 3), (27420, 'right', 14, 1), (27600, 'right', 13, 0)): it(f'ks_kesek{q}', m, sd, l, rot=(q * 71 + m) % 360, up=-.8); it('tf_stanca1', m + 11, sd, l + 3, rot=m % 360, up=-.35); it('tf_stanca2', m - 13, sd, l + 5, rot=m % 170, up=-.4)
+    horses(S, 18150, 'left', 18, 16, 22, 4); horses(S, 18330, 'right', 22, 8, 14, 3); horses(S, 18760, 'right', 20, 7, 12)
+    for m, sd, l, q in ((18560, 'left', 15, 1), (18930, 'right', 13, 0), (19230, 'left', 14, 2), (19480, 'right', 14, 3), (20280, 'left', 14, 1), (20500, 'right', 13, 0), (21420, 'left', 15, 3), (21640, 'right', 13, 2), (22760, 'left', 13, 0), (24640, 'right', 14, 1), (24820, 'left', 13, 2), (25180, 'right', 13, 3), (26120, 'right', 14, 0), (26420, 'left', 15, 1), (26660, 'right', 13, 2), (26900, 'left', 14, 3), (27420, 'right', 14, 1), (27600, 'right', 13, 0)): it(f'ks_kesek{q}', m, sd, l, rot=(q * 71 + m) % 360, up=-.8); it('ks_tash1', m + 11, sd, l + 3, rot=m % 360, up=-.35); it('ks_tash2', m - 13, sd, l + 5, rot=m % 170, up=-.4)
+    it('ks_berkutchi', 18690, 'left', 11, scale=1.45, up=-.3)
     yurt(S, api, 19060, 'left', 26, smoke=1); yurt(S, api, 19074, 'left', 31, 'sk_boz2'); thing(S, api, 'sk_at', 19038, 'left', 17, clearM=5); thing(S, api, 'sk_kashaa', 19105, 'left', 30, clearM=9)
 
     # the flock: three files, one after the other, well ahead of the rider
@@ -69,16 +69,17 @@ def apply(S, api):
     it('sv_wimpel', C - 20, 'left', 8.5); it('sv_wimpel', C - 20, 'right', 8.5); it('sv_wimpel', C + 420, 'left', 8.5); it('sv_wimpel', C + 420, 'right', 8.5)
 
     # mares and foals, milking
-    horses(S, 22200, 'left', 24, 15, 24); it('ks_jele', 22330, 'left', 13); herd(S, 22330, 'left', 14.5, ['ponyChestnut', 'ponyBay'], 6, 7, scale=.62, walk=0); it('ks_saan', 22370, 'left', 12, rot=90); it('ks_saan', 22386, 'left', 16, rot=70); horses(S, 22380, 'left', 17, 4, 9, walk=0); yurt(S, api, 22460, 'left', 26, smoke=1); yurt(S, api, 22478, 'left', 33, 'sk_boz2')
+    horses(S, 22200, 'left', 19, 16, 22); horses(S, 22130, 'right', 20, 10, 16, 3); it('ks_jele', 22330, 'left', 13); herd(S, 22330, 'left', 14.5, ['ponyChestnut', 'ponyBay'], 6, 7, scale=.62, walk=0); it('ks_saan', 22370, 'left', 12, rot=90); it('ks_saan', 22386, 'left', 16, rot=70); horses(S, 22380, 'left', 15, 6, 10, walk=0); yurt(S, api, 22460, 'left', 26, smoke=1); yurt(S, api, 22478, 'left', 33, 'sk_boz2')
     herd(S, 21840, 'right', 10.5, ['esekBoy'], 1, 1, walk=0, scale=1.35, faceDeg=round(way.head(21840) + 215) % 360)
     # the standing stones on their rise
     for i in range(13): it(f'ks_balbal{i % 3}', 22900 + 13 * i, 'left', 11 + 2.2 * ((i * 5) % 4), rot=(i * 37) % 50 - 25, scale=round(.95 + .12 * (i % 4), 2), up=-.12)
 
     # the gallop
-    a, b = plan.GALLOP; S['stampede'] = [{'fromM': a, 'toM': b, 'side': 'right', 'kind': ['chabanBay', 'chabanChestnut', 'chabanBlack', 'chabanGrey', 'chabanDun'], 'count': 20, 'lat': 8.4, 'wideM': 12, 'longM': 38, 'leadM': 15, 'awayM': 170, 'dust': '#c9b48a', 'scale': 1.16, 'stays': True}]
+    a, b = plan.GALLOP; K = ['chabanGrey', 'chabanBay', 'chabanDun', 'chabanBlack', 'chabanChestnut']; run = {'toM': b, 'side': 'right', 'wideM': 6, 'awayM': 170, 'dust': '#c9b48a', 'scale': 1.18, 'stays': True}
+    S['stampede'] = [{'fromM': a, 'kind': K, 'count': 10, 'lat': 8.2, 'longM': 34, 'leadM': 13, **run}, {'fromM': a + 30, 'kind': K[3:] + K[:3], 'count': 10, 'lat': 15, 'longM': 40, 'leadM': 17, **run}]
     horses(S, 24260, 'left', 26, 12, 22)
 
     # the tarn: cranes, reeds' stones, horses drinking
-    m, r = plan.POND[:2]; it('ks_turna', m - 95, 'left', 46, rot=20); it('ks_turna', m - 30, 'left', 47, rot=-60); horses(S, m + 95, 'left', 42, 9, 14, 2, walk=0); horses(S, 25450, 'right', 24, 18, 26, 4); herd(S, 26560, 'left', 22, ['sheep', 'sheepSuffolk'], 24, 15, flock=True); herd(S, 26590, 'left', 13, ['chabanDun'], 1, 1, walk=0)
-    [it(f'sv_bachfels{i % 3}', m - 120 + 21 * i, 'left', 55 + 4 * (i % 3), rot=47 * i, scale=1.3) for i in range(12)]
+    m, r = plan.POND[:2]; it('ks_turna', m - 95, 'left', 46, rot=20); it('ks_turna', m - 30, 'left', 47, rot=-60); horses(S, m + 95, 'left', 42, 9, 14, 2, walk=0); horses(S, 25420, 'right', 18, 18, 24, 4); horses(S, 25020, 'left', 18, 12, 18, 3); horses(S, 21560, 'left', 18, 12, 18, 3); herd(S, 26560, 'left', 22, ['sheep', 'sheepSuffolk'], 24, 15, flock=True); herd(S, 26590, 'left', 13, ['chabanDun'], 1, 1, walk=0)
+    [it(f'ks_tash{i % 3}', m - 120 + 21 * i, 'left', 55 + 4 * (i % 3), rot=47 * i, scale=1.3) for i in range(12)]
     yurt(S, api, 27160, 'right', 24, smoke=1); yurt(S, api, 27178, 'right', 30); yurt(S, api, 27196, 'right', 23, 'sk_boz2'); thing(S, api, 'sk_at', 27138, 'right', 15, clearM=5); it('ks_kilem', 27214, 'right', 14)

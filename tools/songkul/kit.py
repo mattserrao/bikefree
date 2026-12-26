@@ -7,17 +7,21 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 from roubaix.forms import K
 from linncove.kit import person, hue
 import transfagarasan.kit as TF
+from tourmalet.kit import boulder as worn
 KIT, REACH, FOOT = {}, {}, {}
 POLE, POLED, ROPE, FELT, FELTD, IRON, RED, BLUE, GOLD, GREEN, STONE, STONED = '#8f6f4c', '#6a5038', '#b8a888', '#efece2', '#cfc9ba', '#2d2c2b', '#b5352a', '#2f5f86', '#d9a636', '#4f7a42', '#9a948a', '#75706a'
+def boulder(m, *a, **k):      # Tourmalet's worn blocks in warmer, darker granite with paler beds
+    i = len(m.C); worn(m, *a, **k); V = np.array(m.V[i:], float)
+    for j, v in enumerate(V): m.C[i + j] = np.array(m.C[i + j], float) * np.array((.90, .84, .76)) * (.84 + .16 * math.sin(v[1] * 7 + v[0] * 1.3) + .13 * math.sin(v[0] * 3.1 + v[2] * 4.3 + v[1] * 2))
 def thing(name, reach=200, foot=.5):
     def f(fn): KIT[name] = fn; REACH[name] = reach; FOOT[name] = foot; return fn
     return f
 def kalpak(m, x, y, z, n=8):      # the tall white felt hat with its dark turned-up brim
     m.lathe(x, y, z, [(.15, 0), (.175, .03), (.15, .09), (.145, .10)], n, '#2a2826'); m.lathe(x, y + .06, z, [(.14, 0), (.125, .14), (.07, .27), (.01, .31)], n, FELT)
 def man(m, x, z, yaw, far, coat, legs, sit=0, y=0., arms=(), hat='kalpak', scarf=RED):
-    m.marks = False; T = person(m, x, z, yaw, 1 if far else 0, coat, legs, '#2a2826' if hat == 'kalpak' else scarf, sit, y, arms); h = (.52 if sit else .92) + .80
+    m.marks = False; own = m.lathe; m.lathe = lambda *a, **k: None; T = person(m, x, z, yaw, 1 if far else 0, coat, legs, scarf, sit, y, arms); m.lathe = own; h = (.52 if sit else .92) + .80
     if hat == 'kalpak': p = T((0, h + .02, 0)); kalpak(m, *p)
-    else: p = T((0, h - .02, .03)); m.ball(*p, .165, scarf, 8, sy=.95)      # (a headscarf)
+    else: p = T((0, h - .02, .035)); m.ball(*p, .168, scarf, 9, sy=.98); q = T((0, h - .16, .10)); m.ball(*q, .11, scarf, 7, sy=1.1)      # (a headscarf, tied behind)
     return T
 
 
@@ -59,7 +63,11 @@ def rugs(far):      # felt rugs in plain bold colours hung out on a line to air
         x = -4.5 + i * 1.8; w = 1.44
         for s in (-1, 1):
             z = s * .035; m.face((x - w / 2, .52, z * 3), (x + w / 2, .52, z * 3), (x + w / 2, 2.44, z), (x - w / 2, 2.44, z), c, (0, 0, s))
-            for (u0, u1, v0, v1) in ((.08, .92, .10, .17), (.08, .92, .83, .90), (.08, .16, .17, .83), (.84, .92, .17, .83), (.34, .66, .36, .64)): q = lambda u, v: (x - w / 2 + w * u, .52 + 1.92 * v, (z * 3 + (z - z * 3) * v) + s * .014); m.face(q(u0, v0), q(u1, v0), q(u1, v1), q(u0, v1), d, (0, 0, s))
+            q = lambda u, v: (x - w / 2 + w * u, .52 + 1.92 * v, (z * 3 + (z - z * 3) * v) + s * .014)
+            for v0, v1, e in ((.05, .11, d), (.89, .95, d), (.14, .165, FELT), (.835, .86, FELT)): m.face(q(.0, v0), q(1, v0), q(1, v1), q(0, v1), e, (0, 0, s))
+            for v in (.31, .50, .69):
+                for u in (.2, .5, .8): m.face(q(u - .13, v), q(u, v - .085), q(u + .13, v), q(u, v + .085), d if (round(u * 10) + round(v * 100)) % 2 else FELT, (0, 0, s))
+            for k in range(0 if far else 12): m.rod(q((k + .5) / 12, 0), tuple(np.array(q((k + .5) / 12, 0)) - (0, .10, 0)), .008, .006, 3, FELTD)
     return m
 
 
@@ -87,7 +95,7 @@ def eagle(m, x, y, z, far, k=1.):      # wings up, just come to the glove
 
 @thing('ks_berkutchi', 420, 0)
 def hunter(far):      # on a crag as tall as a man, his eagle on the raised glove
-    m = K(9); m.marks = False; TF.crag(m, (2.3, 1.9, 1.7), 611, 26 if far else 110); TF.crag(m, (1.2, .8, 1.0), 612, 20 if far else 60, at=(2.3, 0, .5)); y = 2.42; man(m, 0, 0, .35, far, '#3a4a66', '#4a3a2c', 0, y, ((-.62, 1.52, -.42), (.30, .85, -.12))); T = lambda p: (p[0] * math.cos(.35) - p[2] * math.sin(.35), y + p[1], p[0] * math.sin(.35) + p[2] * math.cos(.35)); g = T((-.62, 1.58, -.42)); eagle(m, *g, far, 1.25); m.lathe(0, y + .60, 0, [(.19, 0), (.215, .05), (.21, .14), (.18, .17)], 9, RED); return m
+    m = K(9); m.marks = False; boulder(m, (2.5, 1.9, 1.9), 611, 1 if far else 3); boulder(m, (1.3, .8, 1.0), 612, 1 if far else 2, at=(2.6, 0, .5)); boulder(m, (.9, .6, .8), 613, 1 if far else 2, at=(-2.3, 0, -.7)); y = max(v[1] for v in m.V if abs(v[0]) < .5 and abs(v[2]) < .5) - .04; man(m, 0, 0, .35, far, '#3a4a66', '#4a3a2c', 0, y, ((-.62, 1.52, -.42), (.30, .85, -.12))); T = lambda p: (p[0] * math.cos(.35) - p[2] * math.sin(.35), y + p[1], p[0] * math.sin(.35) + p[2] * math.cos(.35)); g = T((-.62, 1.58, -.42)); eagle(m, *g, far, 1.25); m.lathe(0, y + .60, 0, [(.19, 0), (.215, .05), (.21, .14), (.18, .17)], 9, RED); return m
 
 
 for i, (h, w, a) in enumerate(((2.3, .52, .05), (1.8, .46, -.09), (2.7, .60, .03))):
@@ -129,9 +137,12 @@ def stage(far):      # a landing stage: planks on posts, out over the water alon
 
 for i, (sz, sd) in enumerate((((3.4, 3.0, 2.6), 41), ((4.6, 3.9, 3.0), 57), ((2.6, 4.6, 2.2), 73), ((5.6, 2.7, 3.4), 91))):
     def rock(far, i=i, sz=sz, sd=sd):      # a crag out of the turf with its broken pieces round it
-        m = K(40 + i); m.marks = False; TF.crag(m, sz, sd, 30 if far else 150, '#928c80'); [TF.crag(m, np.array(sz) * k, sd + 7 + j, 18 if far else 46, '#8a8478', at=(math.cos(a) * sz[0] * 1.02, 0, math.sin(a) * sz[2] * 1.15)) for j, (a, k) in enumerate(((.5, .42), (2.5, .30), (3.6, .50), (5.2, .24)))]; return m
+        m = K(40 + i); m.marks = False; boulder(m, sz, sd, 1 if far else 3); [boulder(m, np.array(sz) * k, sd + 7 + j, 1 if far else 2, at=(math.cos(a) * sz[0] * 1.02, 0, math.sin(a) * sz[2] * 1.15)) for j, (a, k) in enumerate(((.5, .42), (2.5, .30), (3.6, .50), (5.2, .24)))]; return m
     thing(f'ks_kesek{i}', 420)(rock)
-for n in ('tf_stanca0', 'tf_stanca1', 'tf_stanca2', 'sv_wimpel', 'sv_bachfels0', 'sv_bachfels1', 'sv_bachfels2'): KIT[n], REACH[n], FOOT[n] = TF.KIT[n], TF.REACH[n], TF.FOOT[n]
+for i, sz in enumerate(((1.1, .75, .9), (1.6, 1.05, 1.3), (2.3, 1.4, 1.8))):
+    def small(far, i=i, sz=sz): m = K(60 + i); m.marks = False; boulder(m, sz, 160 + i, 1 if far else 2); far or [boulder(m, np.array(sz) * k, 170 + i * 5 + j, 1, at=(math.cos(a) * sz[0] * 1.2, 0, math.sin(a) * sz[2] * 1.2)) for j, (a, k) in enumerate(((.6, .34), (3.1, .26)))]; return m
+    thing(f'ks_tash{i}', 240)(small)
+KIT['sv_wimpel'], REACH['sv_wimpel'], FOOT['sv_wimpel'] = TF.KIT['sv_wimpel'], TF.REACH['sv_wimpel'], TF.FOOT['sv_wimpel']
 
 
 def main():

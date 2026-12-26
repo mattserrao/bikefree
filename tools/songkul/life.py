@@ -12,3 +12,5 @@ def apply(S, api):
     S['sights'] = [{'name': 'Song-Kul', 'lat': way.at(29900, -900)[0], 'lon': way.at(29900, -900)[1], 'topM': 3040, 'wideM': 2600}, {'name': 'The wall of bends', 'lat': way.at(9900)[0], 'lon': way.at(9900)[1], 'topM': 2900, 'wideM': 900}]
     S['description'] = 'Gravel, a horse’s pace and an enormous sky. From a plank bridge in a dry valley up past herders’ cottages and stands of dark, narrow spruce, until the wood opens and the whole Moldo-Ashuu stands ahead: bend over bend on pale walls, up to 3,225 metres. Over the top there are no more trees: only grass, flowers, yurts with their smoke, a flock on the road and herders who gallop beside you. The last three kilometres follow the lake, wide and blue, while a storm crosses its far shore.'
     S['finishView'].update(bearingDeg=20, liftM=9, pitchDeg=1, pushM=6, side='left', wideDeg=8)
+    for z in S['road']['zones']: z['surface'] = 'tierra'
+    S['road'].update(surface='tierra')

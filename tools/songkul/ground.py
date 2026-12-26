@@ -17,7 +17,7 @@ S = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((np.asarray(x, float
 M = np.arange(len(way.A)) * way.STEP; UPHILL = np.array([way.side_up(m) for m in M]); T = cKDTree(way.XY); SEAT = (M, way.A[:, 2] - .14); L_ = plan.LEVEL
 C = plan.CAMP
 # level ground: from, to, metres right of the road from, to, over the road, how wide its slope
-PADS = [(plan.VIEW - 40, plan.VIEW + 70, 3, 15, -.10, 10), (17640, 17790, 3, 22, -.2, 14), (17660, 17760, -20, -3, -.2, 14), (18080, 18420, -40, -3, -.3, 26), (plan.FLOCK - 110, plan.FLOCK + 50, -44, 44, -.2, 30), (C[0] - 30, C[1] + 30, -64, 60, -.25, 34), (22060, 22560, -44, -3, -.4, 30),
+PADS = [(plan.VIEW - 40, plan.VIEW + 70, 3, 15, -.10, 10), (17640, 17790, 3, 22, -.2, 14), (17660, 17760, -20, -3, -.2, 14), (18080, 18420, -40, -3, -.3, 26), (18670, 18712, -18, -3, -.2, 14), (19020, 19130, -46, -3, -.3, 26), (plan.FLOCK - 110, plan.FLOCK + 50, -44, 44, -.2, 30), (C[0] - 30, C[1] + 30, -64, 60, -.25, 34), (22060, 22560, -44, -3, -.4, 30),
         (plan.GALLOP[0] - 60, plan.GALLOP[1] + 160, 3, 34, -.2, 40), (27120, 27230, 4, 44, -.3, 26), (28440, 28640, 4, 52, -.2, 26), (29700, 29860, 4, 48, -.3, 22), (30560, way.END, 3, 58, -.2, 26), (30900, way.END + 60, -24, -3, -.2, 16)]
 
 
