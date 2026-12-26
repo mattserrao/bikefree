@@ -29,5 +29,6 @@
  },
  "kyoto": { "start": { "atM": 60, "name": "the vermilion gates" }, "highlight": { "atM": 2720, "name": "the pagoda lane" }, "third": { "atM": 14960, "name": "the lantern river" } },
   "sacalobra": { "start": { "atM": 110, "name": "Port de Sa Calobra" }, "highlight": { "atM": 9450, "name": "Nus de sa Corbata" }, "third": { "atM": 9620, "name": "the bends above the sea" } },
- "fuji": {"start": {"atM": 300, "name": "the shopping street"}, "highlight": {"atM": 26730, "name": "the Fifth Station"}, "third": {"atM": 13100, "name": "above the clouds"}}
+ "fuji": {"start": {"atM": 300, "name": "the shopping street"}, "highlight": {"atM": 26730, "name": "the Fifth Station"}, "third": {"atM": 13100, "name": "above the clouds"}},
+ "tourmalet": {"start": {"atM": 40, "name": "Luz-Saint-Sauveur"}, "highlight": {"atM": 15800, "name": "a flock below the Pic du Midi"}, "third": {"atM": 18600, "name": "the pass"}}
 }
