@@ -7,22 +7,45 @@
    {
     "id": "skogar",
     "name": "Skógafoss",
-    "lat": 63.526083,
-    "lon": -19.510169,
+    "lat": 63.497069,
+    "lon": -19.277367,
     "r": 80
    },
    {
     "id": "dyrholaey",
     "name": "Dyrhólaey",
-    "lat": 63.448286,
-    "lon": -19.113071,
+    "lat": 63.44759,
+    "lon": -19.116085,
     "r": 80
    },
    {
     "id": "vik",
     "name": "Vík",
-    "lat": 63.418399,
-    "lon": -19.003468,
+    "lat": 63.419972,
+    "lon": -18.999441,
+    "r": 80
+   }
+  ],
+  "finds": [
+   {
+    "id": "fall",
+    "name": "The road behind the fall",
+    "lat": 63.497407,
+    "lon": -19.246208,
+    "r": 80
+   },
+   {
+    "id": "wreck",
+    "name": "The lost aeroplane",
+    "lat": 63.473871,
+    "lon": -19.184727,
+    "r": 80
+   },
+   {
+    "id": "columns",
+    "name": "The columns by the shore",
+    "lat": 63.447543,
+    "lon": -19.112063,
     "r": 80
    }
   ],
@@ -30,8 +53,8 @@
    {
     "id": "finish",
     "name": "Finish, Vík",
-    "lat": 63.41851,
-    "lon": -19.004566,
+    "lat": 63.416816,
+    "lon": -18.993645,
     "r": 40
    }
   ]
@@ -46,6 +69,18 @@
     "type": "visit",
     "sets": [
      "road"
+    ]
+   }
+  },
+  {
+   "id": "vik-finds",
+   "name": "Behind the water",
+   "description": "Ride behind the waterfall, past the lost aeroplane and under the basalt columns",
+   "icon": "landmark",
+   "criteria": {
+    "type": "visit",
+    "sets": [
+     "finds"
     ]
    }
   },
@@ -85,13 +120,13 @@
    }
   },
   {
-   "id": "vik-ride-34",
+   "id": "vik-ride-20",
    "name": "Big day out in Vík",
-   "description": "Ride 34 km in Vík in one ride",
+   "description": "Ride 20 km in Vík in one ride",
    "icon": "distance",
    "criteria": {
     "type": "distance",
-    "km": 34,
+    "km": 20,
     "scope": "ride"
    }
   },
@@ -116,6 +151,14 @@
     "km": 500,
     "scope": "total"
    }
+  }
+ ],
+ "retired": [
+  {
+   "id": "vik-ride-34",
+   "name": "Big day out in Vík",
+   "description": "Ride 34 km in Vík in one ride",
+   "icon": "distance"
   }
  ]
 }
