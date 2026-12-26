@@ -2,7 +2,7 @@
 """Shapes the land, each time from main's own files: a bay of the lake brought up to the road for the last three and a half kilometres (the real shore lies 1–1.6 km off over flat meadows), a tongue of land in it, a tarn on the steppe,
 level ground for the camps, the flock and the horsemen, the falling side of the climb's legs cut back to their walls' feet.
   python3 tools/songkul/ground.py      → the grid, the places file (its land cover); then tools/wave2a_scenes.py songkul"""
-import math, os, subprocess, sys
+import base64, json, math, os, subprocess, sys
 import numpy as np
 from scipy import ndimage
 from scipy.spatial import cKDTree
@@ -83,5 +83,12 @@ def cover():
     H['power'] = []; write(p, magic, H, a.tobytes(), NOTE)
 
 
+def far():
+    """the range beyond the lake twice as high as in life, so that its snow is seen from the shore"""
+    p = 'routes/scenes/songkul-far.json'; d = json.loads(main(p)); n = d['n']; h = np.frombuffer(base64.b64decode(d['h']), '<i2').reshape(n, n).astype(float) + d['base']; ky, kx = 110540., 111320. * math.cos(math.radians(d['center'][0])); s = (np.arange(n) - (n - 1) / 2) * d['cellM']; X, Z = np.meshgrid(s, s)
+    y = -Z - (way.A[-1, 0] - d['center'][0]) * ky; x = X - (way.A[-1, 1] - d['center'][1]) * kx; k = S(12500, 18000, y) * S(-26000, -20000, x) * S(46000, 38000, x); up = np.maximum(h - 3060, 0); h = h + up * 1.0 * k
+    d['h'] = base64.b64encode(np.clip(np.round(h - d['base']), 0, 32767).astype('<i2').tobytes()).decode(); d['snow'] = [3500., 4250.]; d['raised'] = NOTE; json.dump(d, open(os.path.join(ROOT, p), 'w'), separators=(',', ':')); print('far range', h.max())
+
+
 if __name__ == '__main__':
-    G = Grid(os.path.join(ROOT, GRID)); IDS, FIELD = bay(G); G.each(shape); cells(G, IDS); G.save(NOTE); cover()
+    far(); G = Grid(os.path.join(ROOT, GRID)); IDS, FIELD = bay(G); G.each(shape); cells(G, IDS); G.save(NOTE); cover()

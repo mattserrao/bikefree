@@ -369,7 +369,7 @@ export const ANIMALS = {
   gooseShore: { build: (M) => goose(M, { swim: false }), walk: 0.3, peck: true },
   duckPekin: { build: (M) => duck(M), walk: 0.15, swim: true },
   duckMallard: { build: (M) => duck(M, { body: '#8a7a64', head: '#1f5a3a', bill: '#d8c040' }), walk: 0.15, swim: true },
-  ...groveAnimals(P), ...eastAnimals(P), ...northAnimals(P), ...islandicHorses(P), ...moreAnimals(P, { cow, deer, horse }), ...riderAnimals(P, { horse, dromedary }),   // (the new regions')
+  ...groveAnimals(P), ...eastAnimals(P), ...northAnimals(P), ...islandicHorses(P), ...moreAnimals(P, { cow, deer, horse }), ...riderAnimals(P, { horse, dromedary, donkey }),   // (the new regions')
 };
 
 const CACHE = new Map();

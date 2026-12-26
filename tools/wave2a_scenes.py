@@ -150,7 +150,7 @@ def songkul():
     S['streams'] = [{'name': 'The valley’s stream', 'path': KURTKA, 'widthM': 3.4, 'bedM': .5, 'minRoadM': 14, 'belowRoadM': 2, 'color': '#6d8583'}, {'name': 'Song-Kul’s river', 'path': STEPPE_RIVER, 'widthM': 3.6, 'bedM': .5, 'minRoadM': 14, 'belowRoadM': 1.5, 'color': '#4f7f92'}]
     S['finishView'].update(bearingDeg=12, liftM=11, pitchDeg=-3, pushM=10, side='left')
     import songkul as parts      # [songkul treatment, 26 Dec 2026] each part has a file of its own (tools/songkul/<part>.py: apply(S, api))
-    return parts.dress(S, dict(KG=KG, crowd=crowd, FIN=FIN, END=END, VIEW=VIEW, PASS=PASS))
+    return parts.dress(S, dict(put=put, KG=KG, crowd=crowd, FIN=FIN, END=END, VIEW=VIEW, PASS=PASS))
 
 
 def river(rid, name, cut=None):
