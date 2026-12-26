@@ -81,6 +81,12 @@ def tapia(far):      # six metres of mud wall under a cap of tiles
     return m
 
 
+@thing('muro', 320, .3)
+def muro(far):      # six metres of fitted Inca stone, taller than a man, leaning back a little
+    import inca as I
+    m = M(5); g = np.random.default_rng(12); C = ('#9a9084', '#aaa094', '#8b8176'); I.blocks(m, -3.02, 3.02, -.7, 2.5, -.45, g, far, cols=C, lean=.09, size=.95); m.box(0, 2.42, .10, 6.04, .16, .72, C[1]); m.quad((3.02, -.7, .5), (3.02, 2.5, .5), (-3.02, 2.5, .5), (-3.02, -.7, .5), C[2]); return m
+
+
 def toldo(m, far, w, d, c0, c1, h=2.35, sag=.22):      # a cloth on four poles, drawn tight, a little sunk in the middle
     [m.rod((x, 0, z), (x * 1.02, h + (.45 if z > 0 else 0), z), .045, .035, N(far, 5, 3), WOODD) for x in (-w / 2, w / 2) for z in (-d / 2, d / 2)]; n = N(far, 8, 3); k = N(far, 4, 1)
     Y = lambda u, v: h + .45 * v - sag * math.sin(math.pi * u) * (.4 + .6 * math.sin(math.pi * v)); X = lambda u: -w / 2 - .25 + (w + .5) * u; Z = lambda v: -d / 2 - .45 + (d + .7) * v

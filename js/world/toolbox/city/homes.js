@@ -140,7 +140,7 @@ export function planHomes(cfg, { frameAt, index, dist, heightAt = () => 0, build
     }
     for (const b of left) { const o = boxOf(b.pts); if (o && index.nearest(b.x, b.z, 70)) taken.push({ x: o.x, z: o.z, ux: o.ux, uz: o.uz, w: o.w, d: o.d }); missed.push({ s: b.s, kind: b.kind, why: reasons.get(b) }); }
     if (cfg.yards !== false) for (const h of houses.slice()) if (h.cls === 'house') { let front = 0; for (let v = .5; v < 9; v += .5) { if (index.nearest(h.x + h.fx * v, h.z + h.fz * v, ROAD + Math.max(2, (config.andenes?.widthM || 0) + .8))) break; front = v; } if (front > 1.5) yard(h, h.w + 5, Math.min(front, 6), { sheds: .25 }); }
-    keep = [...rest, ...left];
+    keep = [...rest, ...(cfg.dropM ? left.filter((b) => !index.nearest(b.x, b.z, cfg.dropM)) : left)];      // ([vallesagrado treatment] dropM: a building of the map no model fits is left out so near the road)
   }
 
   // 3 · a village of its own along the road

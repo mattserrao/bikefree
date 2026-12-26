@@ -9,7 +9,12 @@ def apply(S, api):
     crowd = lambda a, b, per, rows, name, cheer=.8: {'fromM': a, 'toM': b, 'perM': per, 'rows': rows, 'flags': .08, 'orange': .10, 'cheer': cheer, 'name': name}; D = S['raceDay']
     D['crowd'] = [crowd(14, 262, .6, 2, 'Urubamba'), crowd(8804, 8998, .45, 1, 'Yanahuara'), crowd(18370, 18498, .5, 1, 'Punku Punku'), crowd(18660, 18842, .6, 1, 'Plaza de Armas'), crowd(19030, 19158, .7, 1, 'Ollantaytambo'), crowd(19164, 19246, 1.3, 3, 'Terrazas', .95)]
     D['barriers'] = [{'fromM': 14, 'toM': 262}, {'fromM': 19030, 'toM': 19246}]; D['paint'] = [{'fromM': 14, 'toM': 262, 'perKm': 22, 'words': .85}, {'fromM': 18500, 'toM': 19150, 'perKm': 14, 'words': .85}]; D['helicopter'] = False; D['tentSide'] = 'left'
-    S['streetPeople'] = {'zones': [{'fromM': 470, 'toM': 810, 'side': 'left', 'per100': 7}, {'fromM': 470, 'toM': 810, 'side': 'right', 'per100': 7}, {'fromM': 9010, 'toM': 9250, 'side': 'left', 'per100': 6}, {'fromM': 9010, 'toM': 9250, 'side': 'right', 'per100': 6}, {'fromM': 18500, 'toM': 19020, 'side': 'left', 'per100': 8}, {'fromM': 18500, 'toM': 19020, 'side': 'right', 'per100': 8}], 'look': CLOTHES, 'oldTown': True}
+    S['streetPeople'] = {'zones': [{'fromM': 470, 'toM': 810, 'side': 'left', 'per100': 24}, {'fromM': 470, 'toM': 810, 'side': 'right', 'per100': 24}, {'fromM': 9010, 'toM': 9250, 'side': 'left', 'per100': 22}, {'fromM': 9010, 'toM': 9250, 'side': 'right', 'per100': 22}, {'fromM': 18500, 'toM': 19020, 'side': 'left', 'per100': 26}, {'fromM': 18500, 'toM': 19020, 'side': 'right', 'per100': 26}], 'look': CLOTHES, 'oldTown': True}
+    # the way in: fitted Inca walls on both sides, trees that hide the backs of the first houses, a farm's front at the bend
+    for m in range(18192, 18352, 6):
+        for sd in ('left', 'right'): it('muro', m + 3, sd, 7.2)
+    S['treeRows'] = S['treeRows'] + [{'fromM': 18190, 'toM': 18345, 'everyM': 8, 'lateralM': 10.5, 'species': ['guayabo0', 'guamo0'], 'gap': .1}]; N += [[*way.at(m, l), 17] for m in range(18190, 18350, 16) for l in (-14, 14)]
+    for m in (18560, 18612, 18904, 18962, 19012): it(('comadres', 'flores', 'llama')[m % 3], m, 'right' if m % 2 else 'left', 6.4 if m % 3 else 6.2)
     # behind the last crowd: a mud wall, stalls, women talking, llamas
     for sd in ('left', 'right'):
         for m in range(19166, 19236, 6): it('tapia', m + 3, sd, 21.5)
