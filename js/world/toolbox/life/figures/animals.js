@@ -264,6 +264,24 @@ function donkey(M, { coat = '#7d746a' } = {}) {
   M.paint('#4a433c', P.TAIL, 1.0, -0.66, 0.4).rod([0, 1.0, -0.66], [0, 0.5, -0.72], 0.028, 4);
   M.legs(0.14, 0.75, 0.4, -0.45, 0.048, coat, '#2a2622', 0.3, 5);
 }
+/** A mule in its towing harness: collar, bridle, girth, traces to a bar behind it, a folded blanket. [eriecanal treatment] */
+function towMule(M, { coat = '#6b4a34', dark = '#2f2019', rug = '#a8382c' } = {}) {
+  M.shadow(0.42, 0.85);
+  M.paint(coat).blob([0, 0.97, 0.02], [0.255, 0.27, 0.6], 0, 5, 9).blob([0, 1.0, 0.4], [0.215, 0.285, 0.25], 0, 4, 8).blob([0, 1.03, -0.44], [0.25, 0.27, 0.28], 0, 4, 8);
+  for (const s of [1, -1]) M.blob([s * 0.135, 0.76, 0.41], [0.085, 0.26, 0.115], 0.05, 3, 7).blob([s * 0.145, 0.78, -0.47], [0.095, 0.29, 0.15], -0.12, 3, 7);
+  M.paint('#a88a6c').blob([0, 0.8, 0.0], [0.17, 0.125, 0.44], 0, 3, 7);
+  const H = [P.HEAD, 1.08, 0.5, 1.0];
+  M.paint(coat, ...H).blob([0, 1.22, 0.64], [0.105, 0.33, 0.165], 0.6, 4, 8).blob([0, 1.47, 0.88], [0.092, 0.12, 0.15], 0.5, 3, 7).blob([0, 1.36, 1.02], [0.07, 0.085, 0.2], 0.95, 3, 7);
+  M.paint('#c9b195', ...H).blob([0, 1.23, 1.135], [0.066, 0.075, 0.075], 0.5, 3, 7);
+  M.paint(dark, ...H); for (const s of [1, -1]) M.blob([s * 0.066, 1.72, 0.79], [0.03, 0.17, 0.04], -0.18, 3, 5).blob([s * 0.083, 1.47, 0.95], [0.014, 0.018, 0.02], 0, 2, 4).blob([s * 0.03, 1.235, 1.2], [0.011, 0.014, 0.01], 0, 2, 4);
+  for (let k = 0; k < 6; k++) M.blob([0, 1.17 + k * 0.083, 0.44 + k * 0.066], [0.024, 0.085, 0.05], 0.6, 2, 4);
+  M.paint('#8a2f22', ...H).blob([0, 1.31, 1.06], [0.079, 0.018, 0.088], -0.6, 2, 7).blob([0, 1.55, 0.85], [0.1, 0.018, 0.12], 0.5, 2, 7); for (const s of [1, -1]) M.rod([s * 0.078, 1.32, 1.05], [s * 0.088, 1.54, 0.85], 0.011, 4);
+  M.paint('#3a2216').blob([0, 1.07, 0.55], [0.25, 0.335, 0.062], 0.42, 4, 9); M.paint('#c9a24a').blob([0, 1.4, 0.46], [0.035, 0.06, 0.035], 0.42, 3, 6);
+  M.paint(rug).blob([0, 1.09, -0.02], [0.262, 0.185, 0.24], 0, 3, 9); M.paint('#e6d3a0').blob([0, 1.085, -0.205], [0.262, 0.187, 0.024], 0, 3, 9).blob([0, 1.085, 0.165], [0.262, 0.187, 0.024], 0, 3, 9);
+  M.paint('#3a2216').blob([0, 0.965, 0.27], [0.262, 0.31, 0.03], 0, 3, 9); for (const s of [1, -1]) M.rod([s * 0.255, 1.0, 0.52], [s * 0.285, 0.86, -0.78], 0.015, 4); M.rod([-0.31, 0.86, -0.79], [0.31, 0.86, -0.79], 0.024, 5);
+  M.paint(dark, P.TAIL, 1.12, -0.68, 0.4).rod([0, 1.12, -0.68], [0, 0.86, -0.78], 0.024, 5).blob([0, 0.68, -0.79], [0.042, 0.2, 0.042], 0, 3, 5);
+  M.legs(0.14, 0.75, 0.42, -0.5, 0.052, coat, '#1f1712', 0.3, 6);
+}
 /** A kangaroo on its haunches: the tail a third leg; the head up, then down to graze. */
 function kangaroo(M, { coat = '#9a7f66', pale = '#d9cab4' } = {}) {
   M.shadow(0.3, 0.55, -0.15);
@@ -337,7 +355,7 @@ export const ANIMALS = {
   lizard: { build: (M) => lizard(M), walk: 0 },
   // ([route polish 5] the regions': toolbox/life/regional-herds.js)
   llama: { build: (M) => llama(M, { saddle: '#8a6a4c' }), walk: 0.5 }, llamaBrown: { build: (M) => llama(M, { coat: '#7d5638', face: '#e2d6c0' }), walk: 0.5 }, alpaca: { build: (M) => llama(M, { coat: '#f0e8d6', wool: 1.22, neck: .8 }), walk: 0.4 }, vicuna: { build: (M) => llama(M, { coat: '#c98f58', face: '#d9a874', slim: .85, wool: .85 }), walk: 0.7 },
-  dromedary: { build: (M) => dromedary(M), walk: 0.6 }, dromedarySaddle: { build: (M) => dromedary(M, { coat: '#b98a58', cloth: '#a5382c' }), walk: 0.6 }, donkey: { build: (M) => donkey(M), walk: 0.5 }, donkeyBrown: { build: (M) => donkey(M, { coat: '#5c4636' }), walk: 0.5 },
+  dromedary: { build: (M) => dromedary(M), walk: 0.6 }, dromedarySaddle: { build: (M) => dromedary(M, { coat: '#b98a58', cloth: '#a5382c' }), walk: 0.6 }, donkey: { build: (M) => donkey(M), walk: 0.5 }, towMule: { build: (M) => towMule(M), walk: 0.5 }, towMuleGrey: { build: (M) => towMule(M, { coat: '#857a6e', rug: '#2f5f8a' }), walk: 0.5 }, donkeyBrown: { build: (M) => donkey(M, { coat: '#5c4636' }), walk: 0.5 },
   kangaroo: { build: (M) => kangaroo(M), walk: 0 }, kangarooRed: { build: (M) => kangaroo(M, { coat: '#b0704a', pale: '#e6d2b8' }), walk: 0 }, emu: { build: (M) => ratite(M, { body: '#5f5042', wing: '#4f4236', neck: '#3f4a55', leg: '#5a5048', s: .8 }), walk: 0.7 }, ostrich: { build: (M) => ratite(M), walk: 0.7 },
   reindeer: { build: (M) => deer(M, { coat: '#7a6858', neck: '#d9d0c0', rump: '#efe8da', antler: '#b8a486', thick: 1.2 }), walk: 0.5 }, redDeer: { build: (M) => deer(M, { coat: '#8f5c38', antler: '#c9b690' }), walk: 0.5 }, redDeerHind: { build: (M) => deer(M, { coat: '#9a6a46' }), walk: 0.5 }, sika: { build: (M) => deer(M, { coat: '#a8693c', spots: true, s: .82 }), walk: 0.5 },
   chamois: { build: (M) => deer(M, { coat: '#6b4c34', horns: '#1f1a16', mask: '#e6d6ba', s: .78, thick: 1.1 }), walk: 0.5 }, springbok: { build: (M) => deer(M, { coat: '#b9794a', horns: '#2a2420', belly: '#f2eadc', mask: '#f2eadc', s: .78 }), walk: 0.6 },

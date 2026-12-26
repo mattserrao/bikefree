@@ -4149,12 +4149,19 @@ One damp road surface with about 200 junctions, PPG Place as mirrored glass, the
 - [x] Shared engine: distance to the road line for trees and poles, heights kept for things at sea, homes by their front door, rock, wet roads, own weather on five routes, Uyuni's gold and mirror
 - [ ] Still open: famous sights, repeated faults, the weakest routes (Project doc route-audit-fixes-2026-12-23)
 
-## v1.121.0 — Avenue of the Giants: the Pittsburgh treatment (branch `treat-giants-test`, PR #370, 26 Dec)
+## v1.122.0 — Avenue of the Giants: the Pittsburgh treatment (branch `treat-giants-test`, PR #370, 26 Dec)
 
 - Accepted by the owner on 26 Dec 2026. One day from fog to dusk among redwoods larger than life: a tree ridden straight through, two old bridges over the river bar, a fallen giant from root to crown, a burned grove, a logging show, Weott, elk running beside the rider, Founders Grove, a fern canyon, then lanterns and fireflies to the finish.
 - The line is new: 19.9 km and 108 m up on the real Avenue (CA 254) instead of 38.6 km mostly along the US 101 freeway. Race, segments and achievements follow it. Invented: the river crossing at km 4.5 and back, the places of the burned grove and the meadow, the fireflies, the camp and the trunk over the road.
 - Built in `tools/giants/`, kit in `models/giants/`. New parts, off unless asked: `grandTrees`, `sunBeams`, `fireflies`, `lampPools`, `veilFalls[].tone`, `avenue-redwoods.js`, `bark-skin.js`, elk. `ride_check` now counts `grandTrees` and, on such routes, `roadKit`; `lane_check.py` reads `roadKit` there too.
 - Review 16/30 before its fixes, own score 26 after them. Heaviest place measured on High: 142 draws, 1.84 M triangles, shadows included. Left: the burned grove's new leaves look like ivy, a low rock edge at km 7.24 left, the elk are plain close up, the great tree is in view for only 1.8 % of the ride; frame rate, motion and a real phone not checked.
+
+## v1.121.0 — Erie Canal: the Pittsburgh treatment (branch `treat-eriecanal-test`, PR #376, 26 Dec)
+
+- **The ride:** `eriecanal`, 24.04 km, line, climbs and segments unchanged. One October day from canal mist to low gold: Camillus as a brick and clapboard canal village, a canal festival on the towpath (stalls, boats, pumpkin regatta, low bridge, lock), farm hills, Amboy's covered bridge, a stone aqueduct of seven arches over a dug-out creek valley, crossed beside a mule-drawn packet boat; the finish camera flies out and looks down on it.
+- **Built in** `tools/eriecanal/`; `tools/fingerlakes_scenes.py` changed only at the end of `eriecanal()`. Models in `models/eriecanal/`.
+- **New parts, off unless asked:** `towBoat` (a boat drawn by harnessed mules with a driver), `groundSteam.vents[].upM`, `streams[].raise: false` (a canal carried by a model), animals `towMule` and `towMuleGrey`, round-crowned trees `domeflame`, `domegold`, `domeblood`, `domerust`.
+- **Review agent 20/30, own score 26/30 after the fixes.** About 250 draws and 2.7 M triangles with shadows at the heaviest places on High (at the triangle limit). Not checked: real frame rate, motion, a real phone, Reverse.
 
 ## v1.120.0 — Cairo and the Pyramids: a new route (branch `treat-cairo-test`, PR #367, 25 Dec)
 
