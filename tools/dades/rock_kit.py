@@ -90,6 +90,7 @@ def wall(F, name, table, sd, seed):
     # the ends run back into the hill
     n1, n2, band = noise(A, Z * .4, 40, seed + 20), noise(A, Z, 9, seed + 21), noise(0 * A + 5, bz, 7.5, 44); C = RED + (ROSE - RED) * np.clip(.5 + .6 * n1 + .35 * band, 0, 1)[..., None]; C = C + (SAND - C) * (np.clip(band * 1.35 - .15, 0, 1) * .55)[..., None]; C = C + (DEEP - C) * (np.clip(-band * 1.3 - .2, 0, 1) * .5)[..., None]
     st = S(.10, .42, noise(A, Z * .06, 9, seed + 22)) * S(.12, .5, V) * .55; C = C + (STAIN - C) * st[..., None]; hol = np.clip((ndimage.gaussian_filter(F_, (3.5, 2.5)) - F_) * -.35, 0, 1); C = C * (1 - .55 * hol - .35 * np.clip(cr / 4, 0, 1))[..., None] * (1 + .07 * n2)[..., None]; C = C * (.90 + .10 * S(0, 6, t))[..., None]
+    fine = noise(0 * A + 9, bz + .5 * noise(A, 0 * A, 40, seed + 50), 3.4, 51); C = C * (1 + .33 * np.clip(fine * 1.6, -1, 1) + .10 * n1)[..., None]      # (thin beds in the corners' own colours too: phones have no other skin)
     PIECE = 104; n = max(1, round((z - a) / PIECE))
     for j in range(n):
         i0, i1 = round(j * (len(m) - 1) / n), round((j + 1) * (len(m) - 1) / n); c = (i0 + i1) // 2; ox, oy, oz = float(X[c]), float(Y[c]), float(H[c]); r = F.rock(f'{name}{j}_vrachosbeds', ox, oy, oz); q = slice(i0, i1 + 1); Q = np.stack([PX[q] - ox, Z[q] - oz, -(PY[q] - oy)], -1); ext = [Q]; cc = [C[q]]

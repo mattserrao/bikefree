@@ -5,7 +5,7 @@ from . import plan as P, way as W
 
 def apply(S, api):
     R = api['R']; items = S['roadKit']['items']; it = lambda a, m, s, lat, **o: items.append({'asset': a, 'atM': round(float(m), 1), 'side': s, 'lat': round(float(lat), 1), **o})
-    S['sculptedRock'] = {'file': 'models/dades/rock.bin.gz', 'nearM': 260, 'farM': 900, 'reachM': 7000, 'phone': {'_vrachos': .42}}
+    S['sculptedRock'] = {'file': 'models/dades/rock.bin.gz', 'nearM': 260, 'farM': 900, 'reachM': 7000, 'phone': {'_vrachosbeds': .19, '_vrachos': .28}}
     # the storm: petals off the almonds at the gorge's mouth
     PINK = ['#fff4f2', '#ffe4e8', '#ffd2dc', '#fffaf4']
     S['petals'] = {'zones': [{'fromM': 24900, 'toM': 27900, 'k': .5}], 'colors': PINK, 'count': 900, 'storm': {'fromM': 25900, 'toM': 27620, 'count': 12000, 'wind': 8, 'from': 'left', 'colors': PINK, 'size': .62, 'base': 1.1, 'calm': .34, 'nearM': 4.4}}
