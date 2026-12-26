@@ -218,37 +218,10 @@ def transfagarasan():
 
 
 # ====================================================================================== Icefields Parkway
-def icefields():
-    HEC, CRO, BOW, LOD = 18950, 33120, 35560, 36320
-    S, END, FIN, R = from_template('icefields', 'glockner', 'Icefields Parkway', 'Alberta, Canada',
-        'North from Lake Louise on the road between the icefields: a wide valley of lodgepole pine and spruce under grey limestone walls, the Bow river beside you, '
-        'Hector Lake through the trees, the Crowfoot Glacier hanging over the road, Bow Lake turquoise under its glacier and the red roof of the lodge, then the climb to Bow Summit over Peyto Lake.', 30005,
-        [sight('Mount Hector', 51.5750, -116.2580, 3394, 3000), sight('Crowfoot Mountain and its glacier', 51.6430, -116.4230, 3050, 2600),
-         sight('Mount Temple', 51.3510, -116.2060, 3544, 3000)], stone='#a29e94', preview=BOW + 300, paved=7.2)
-    S['relief'] = {**S['relief'], 'drama': .1}      # (at .3 the valley's walls hid Mount Hector and Mount Temple)
-    S['homes'] = {'set': 'canadianrockies', 'map': True, 'seed': 77};      # [toolbox regions] (was the US Rockies')
-    S['terrainBuild'].update(mapLakes=True, minLakeHa=3)      # (the map's lakes laid flat below the road: Bow Lake was found as a basin over the shore road)
-    S['sound'] = {'note': 'wind in the pines, the Bow river, ravens; a camper van, a tour bus at the lake; snowmelt at the summit', 'base': {'woods': .45, 'open': .4}}
-    climbs(S, ('Bow Summit', LOD + 200, END - 40))
-    S['road']['markings'] = 'us'
-    S['mountainRoad'].update(guardwalls=[{'fromM': LOD + 600, 'toM': END - 200, 'style': 'wbeam', 'dropM': 3, 'openAtBuildingsM': 14}])
-    S['raceDay'] = CA.race(FIN, END, [crowd(0, 220, .5, 2, .85, 'Lake Louise'), crowd(BOW - 100, BOW + 120, .5, 2, .9, 'Bow Lake'), crowd(FIN - 250, END, 1.1, 3, .95, 'Bow Summit')],
-                           ['BOW SUMMIT', 'PEYTO', 'ICEFIELDS'], 30005, kom=[(END - 40, 'Bow Summit')])
-    S['boards'] = boards(CA, ('info', 60, 'Icefields Parkway', (f'Bow Summit {END / 1000:.1f} km', 'Jasper 230 km')), ('info', HEC - 400, 'Hector Lake', ('Viewpoint',)), ('info', CRO - 400, 'Crowfoot Glacier', ('Viewpoint',)),
-                         ('info', BOW - 300, 'Bow Lake', ()), ('info', LOD + 200, 'Bow Summit', ('Peyto Lake 6 km',)), ('col', END - 30, 'Bow Summit', 2069))
-    S['lookouts'] = [{'atM': m, 'side': 'left', 'widthM': 10, 'lengthM': 46, 'style': 'asphalt'} for m in (HEC,)] + [{'atM': CRO, 'side': 'lake', 'widthM': 10, 'lengthM': 46, 'style': 'asphalt'}]
-    S['bridges'] = [{'fromM': 35660, 'toM': 35730, 'name': 'Bow River'}]
-    S['qcAccept'] = [{'check': 'lake-side', 'fromM': 33000, 'toM': 33250, 'why': 'the Crowfoot Glacier lookout faces the glacier, not Bow Lake'}]
-    S['viewLanes'] = open_view((7000, 8200, 40), (12500, 13600, 40), (HEC - 900, HEC + 700, 44), (24500, 26000, 40), (CRO - 1600, CRO + 600, 50), (BOW - 900, LOD + 300, 50), (39500, END, 40))   # (the valley opens in turn: a chapter each)
-    S['lookouts'] += [{'atM': m, 'side': sd, 'widthM': 10, 'lengthM': 40, 'style': 'asphalt'} for m, sd in ((8000, 'right'), (13200, 'left'), (25500, 'right'), (40500, 'left'))]
-    S['place'] += [put('al_bobil', m + 8, sd, 8.5, facing='along', clearM=3) for m, sd in ((8000, 'right'), (HEC, 'left'), (25500, 'right'), (CRO, 'left'), (40500, 'left'))] + [put('al_bus', BOW + 60, 'right', 9, facing='along', clearM=4)]
-    S['kits'] = S.get('kits', []) + ['models/newfive/canada.json']      # ([still rough] the park's own things: brown signs, red chairs, picnic tables, bear bins, log rails, canoes)
-    for m, sd in ((8000, 'right'), (13200, 'left'), (HEC, 'left'), (25500, 'right'), (CRO, 'left'), (40500, 'left')):
-        S['place'] += [put('ca_panou', m - 6, sd, 13, clearM=2), put('ca_masa', m + 14, sd, 14, rot=20, clearM=2), put('ca_cos', m + 22, sd, 9, clearM=1), put('ca_gard', m, sd, 15.5, facing='along', clearM=1)]
-    S['place'] += [put('ca_semn', 260, 'right', 7, clearM=3), put('ca_scaune', BOW + 20, 'left', 16, clearM=3), put('ca_canoe', LOD - 40, 'left', 18, facing='along', clearM=3), put('ca_cabana', 22000, 'right', 30, clearM=10), put('ca_cabana', LOD + 30, 'left', 34, clearM=10)]
-    IT.fill(S, [(400, BOW - 300, [('al_holz', 10, 4), ('al_geroell', 11, 4), ('ca_gard', 9, 3), ('ca_masa', 12, 4), ('al_bobil', 7, 4)]), (BOW + 300, END - 200, [('al_geroell', 10, 4), ('ca_gard', 9, 3), ('al_bobil', 7, 4)])], 260)
-    S['finishView'].update(bearingDeg=300, liftM=14)
-    return S
+def icefields():      # [icefields treatment, 26 Dec 2026] drawn together to 24.2 km, with a finish over Peyto Lake; the road, the land, the ice and all that stands there: tools/icefields/
+    import icefields as own
+    S, END, FIN, R = from_template('icefields', 'glockner', 'Icefields Parkway', 'Alberta, Canada', own.TEXT, 30005, [], stone='#a29e94', preview=17250, paved=7.0)
+    return own.dress(S, dict(put=put, sight=sight, END=END, FIN=FIN, R=R, CA=CA, crowd=crowd, boards=boards, climbs=climbs, zones=zones))
 
 
 SCENES = {'amalfi': amalfi, 'tourmalet': tourmalet, 'flanders': flanders, 'transfagarasan': transfagarasan, 'icefields': icefields}
