@@ -25,20 +25,35 @@ def apply(S, api):
         q = way.level(m, sd, l, r + 1.5, 120, 3.4, 16, wide=r + 2)
         if q: P.append(put(a, q[0], sd, round(q[1], 1), clearM=8, unlessBuilt=4, **({'facing': 'along', 'rot': 80, 'scale': 1.2} if a == 'gk_heu' else {})))
     # rock that comes down to the road: broken in the gorge, ground smooth by the ice above Gletsch
-    for k, m in enumerate((1640, 2140, 2560, 2920, 3560, 3820, 4080, 4420, 4700, 5020, 5420, 5680, 5900)):
-        sd = way.uphill(m); s = R.uniform(.9, 1.4); q = way.level(m, sd, 10 + s, 2.2 * s, 80, 4.6, 12, wide=3.7 * s); q and P.append(put(('gk_crag', 'gk_cragb')[k % 2], q[0], sd, round(q[1], 1), rot=k * 47 % 360, scale=round(1.3 * s, 2), clearM=3, unlessBuilt=3)); q and [it(f'sv_fels{R.randrange(3)}', round(q[0] + R.uniform(-9, 9), 1), sd, round(q[1] + R.uniform(-1.5, 4), 1), rot=R.randrange(360), scale=round(R.uniform(.5, .9), 2)) for _ in range(3)]
-    for k, m in enumerate((7060, 7420, 8480, 8960, 9240, 9520, 9860, 10180, 10440, 10700, 11300, 11560, 12020, 12460, 12700, 14760, 15000, 15260, 15500, 15740, 16040, 16240)):
-        sd = way.uphill(m) if k % 4 != 3 or m < 11000 else way.uphill(m); s = R.uniform(.85, 1.35); q = way.level(m, sd, 11 + s, 3. * s, 70, 5.5, 14, wide=5.4 * s)
+    for k, m in enumerate(range(1300, 6100, 130)):
+        sd = way.uphill(m) if k % 3 else way.downhill(m); s = R.uniform(1.6, 2.7); q = way.level(m, sd, 8 + 1.6 * s, 1.3 * s, 60, 4.6, 12, wide=1.9 * s)
+        if not q: continue
+        it(f'sv_fels{k % 3}', q[0], sd, round(q[1], 1), rot=k * 47 % 360, scale=round(s, 2), up=-.35 * s, foot=False)
+        for _ in range(4): a, l = q[0] + R.uniform(-9, 9), max(8.2, q[1] + R.uniform(-2, 5)); it(f'sv_fels{R.randrange(3)}', round(a, 1), sd, round(l, 1), rot=R.randrange(360), scale=round(R.uniform(.5, 1.3), 2), up=-.2)
+    for k, m in enumerate((7060, 7420, 8480, 8960, 9240, 9520, 9860, 10180, 10440, 10700, 11300, 11560, 12020, 12460, 12700, 14760, 15000, 15120, 15260, 15380, 15500, 15620, 15740, 15880, 16040, 16240)):
+        sd = way.uphill(m); s = R.uniform(.85, 1.35); q = way.level(m, sd, 11 + s, 3. * s, 70, 5.5, 14, wide=5.4 * s)
         if q: it(f'fu_buckel{k % 3}', q[0], sd, round(q[1], 1), face='along', rot=R.randrange(-25, 25), scale=round(s, 2), up=-.35, foot=False); [it(f'sv_fels{R.randrange(3)}', round(q[0] + R.uniform(-11, 11), 1), sd, round(q[1] + R.uniform(-2, 5), 1), rot=R.randrange(360), scale=round(R.uniform(.45, .85), 2)) for _ in range(3)]
     for a, b, sd, l in ((800, 1000, 'right', 5.8), (1340, 1470, 'right', 5.8), (1840, 1990, 'right', 5.6), (3180, 3330, 'right', 5.8)): [it('sv_zaun', m + 2, sd, l, foot=False) for m in range(a, b - 3, 4)]
     # ---- the woods: one kind of tree at a time
     Z = S['vegetation']['zones']; Z['stands'] = [{'fromM': a, 'toM': b, 'reachM': 150, 'share': .92, 'mix': m} for a, b, m in ((480, 1560, {'ash': .55, 'fieldmaple': .45}), (1600, 2700, {'aspruce': .9, 'afir': .1}), (2760, 3560, {'fieldmaple': .6, 'ash': .4}), (3620, 4880, {'aspruce': .7, 'alarch': .3}), (4960, 6150, {'alarch': .85, 'arolle': .15}), (6760, 8300, {'alarch': .6, 'arolle': .4}), (8320, 11000, {'arolle': .7, 'alarch': .3}))]
-    S['treeRows'] = S.get('treeRows', []) + [{'fromM': a, 'toM': b, 'everyM': e, 'lateralM': l, 'side': sd, 'species': sp, 'scale': 1.05, 'gap': .15} for a, b, e, l, sd, sp in ((480, 640, 11, 9, 'left', ['ash0', 'ash1']), (900, 1240, 12, 9, 'right', ['ash0', 'fieldmaple0']), (3020, 3170, 12, 9, 'left', ['fieldmaple0', 'fieldmaple1']), (5760, 5960, 13, 9.5, 'left', ['alarch0', 'alarch1']))]
+    S['treeRows'] = S.get('treeRows', []) + [{'fromM': a, 'toM': b, 'everyM': e, 'lateralM': l, 'side': sd, 'species': sp, 'scale': 1.05, 'gap': .15} for a, b, e, l, sd, sp in ((480, 640, 11, 9, 'left', ['ash0', 'ash1']), (900, 1240, 12, 9, 'right', ['ash0', 'fieldmaple0']), (3020, 3170, 12, 9, 'left', ['fieldmaple0', 'fieldmaple1']), (5760, 5960, 13, 9.5, 'left', ['alarch0', 'alarch1']), (1640, 2260, 15, 9.5, 'right', ['aspruce0', 'aspruce1']), (2380, 2700, 14, 9.5, 'left', ['aspruce1', 'aspruce2']), (3620, 4200, 19, 10, 'left', ['aspruce0', 'alarch0']), (4340, 4860, 21, 10, 'left', ['alarch1', 'aspruce0']), (5290, 5580, 17, 10, 'left', ['alarch0', 'alarch1']), (6960, 7780, 31, 10.5, 'right', ['arolle0', 'alarch0']), (8330, 9560, 37, 11, 'right', ['arolle0', 'arolle1']), (9600, 10680, 48, 12, 'right', ['arolle1', 'arolle0']))]
     S['viewLanes'] = [{'fromM': 3560, 'toM': 4260, 'widthM': 34}, {'fromM': 4380, 'toM': 4980, 'widthM': 34}, {'fromM': 5640, 'toM': 6120, 'widthM': 40}, {'fromM': 6120, 'toM': way.END, 'widthM': 60}]; S['vegetation']['windows']['at'] = [2200, 3000, 4000, 4700, 5400, 6400, 7300, 8000]
     # ---- the herds: this valley's brown cattle, black-nosed sheep's cousins on the high pasture, ibex near the ice
     S['noHerds'] = True; S['life'].update(cows=[], moments=[], marmots=[]); H = []
     for m, sd, l, k, n in ((620, 'right', 18, ['brownSwiss'], 6), (1040, 'left', 26, ['brownSwiss', 'jersey'], 7), (1960, 'right', 15, ['brownSwiss'], 6), (3240, 'left', 18, ['haflinger'], 5), (6560, 'left', 42, ['brownSwiss'], 8), (7180, 'right', 17, ['brownSwiss'], 7), (9330, 'right', 16, ['brownSwiss', 'jersey'], 8), (10960, 'right', 18, ['brownSwiss'], 8), (15160, 'left', 18, ['sheep'], 12), (15900, 'right', 18, ['sheep'], 10)):
         q = way.level(m, sd, l, 7, 80, 6, 14) or (m, l); H.append({'atM': q[0], 'side': sd, 'lat': round(q[1], 1), 'kind': k, 'count': n, 'spreadM': 9, 'walk': .25, 'scale': 1.2})
     S['herdSpots'] = H
-    for a, m, l, r, s in (('gk_steinbock', 12380, 8.4, 70, 1.35), ('gk_steinbockb', 12390, 10, -20, 1.25), ('gk_steinbock', 14900, 8.6, 60, 1.35), ('al_marmot', 11420, 8, 90, 1.9), ('al_marmot', 11424, 9, 60, 1.6), ('al_marmot', 15420, 8, 90, 1.9), ('al_steinmann', 15620, 12, 0, 1.4), ('al_steinmann', 16120, 11, 0, 1.5)):
-        sd = way.uphill(m); q = way.level(m, sd, l, 1.4, 16, 1.6, 4) or (m, l); P.append(put(a, q[0], sd, round(q[1], 1), rot=r, scale=s, clearM=1, unlessBuilt=0))
+    for a, m, l, r, s in (('gk_steinbock', 12380, 8.4, 70, 1.35), ('gk_steinbockb', 12390, 10, -20, 1.25), ('gk_steinbock', 14900, 8.6, 60, 1.35), ('al_marmot', 10250, 9, 60, 1.7), ('al_marmot', 15420, 8, 90, 1.9), ('al_steinmann', 15620, 12, 0, 1.4), ('al_steinmann', 16120, 11, 0, 1.5)):
+        sd = way.uphill(m); q = way.level(m, sd, l, 1.6, 40, 1.1, 5); q and P.append(put(a, q[0], sd, round(q[1], 1), rot=r, scale=s, clearM=1, unlessBuilt=0))
+
+
+WIDE = {'sv_fels0': (1.16, 1.0), 'sv_fels1': (1.72, 1.59), 'sv_fels2': (2.56, 2.49), 'sv_bachfels0': (1.22, 1.13), 'sv_bachfels1': (1.99, 1.73), 'sv_bachfels2': (2.72, 2.4), 'fu_buckel0': (5.58, 1.91), 'fu_buckel1': (3.79, 1.5), 'fu_buckel2': (7.6, 2.5)}      # how far each boulder reaches from its middle, how high it stands
+def clear(S):
+    """no boulder in the lane or on its edge, whichever leg of the road it lies beside"""
+    T = kit(S); keep = []
+    for q in T:
+        if q['asset'] in WIDE:
+            x, y = way.xy(q['atM'], q['lat'] * (1 if q['side'] == 'right' else -1))
+            if way.metre(*way.ll(x, y))[1] < 5.3 + WIDE[q['asset']][0] * q.get('scale', 1): continue
+        keep.append(q)
+    T[:] = keep

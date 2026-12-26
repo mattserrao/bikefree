@@ -8,4 +8,4 @@ PARTS = ('gletsch', 'ice', 'peak', 'walls', 'belvedere', 'train', 'valley', 'cro
 
 def dress(S, api):
     for p in PARTS: importlib.import_module(f'{__name__}.{p}').apply(S, api)
-    return S
+    importlib.import_module(f'{__name__}.valley').clear(S); return S

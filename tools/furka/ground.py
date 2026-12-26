@@ -52,18 +52,18 @@ def river(h, x, y, r):
 
 
 # how far under the road the land lies at its wall's foot
-DEEP = lambda m: 4.6 * S(6880, 6960, m) * S(8900, 8820, m) + (6.2 + 1.8 * np.sin(m / 170.)) * S(11080, 11180, m) * S(14760, 14640, m)
+DEEP = lambda m: 6. * S(6880, 6960, m) * S(8900, 8820, m) + (7.8 + 1.8 * np.sin(m / 170.)) * S(11080, 11180, m) * S(14760, 14640, m)
 def terraces(h, x, y, r, m, road):
     """the falling side of every leg cut back to its wall's foot; never lower than the bank of the leg below (as tools/stelvio/ground.py)"""
     n = (r < 34) & (((m > 6800) & (m < 8950)) | ((m > 11000) & (m < 14800))); p = np.c_[x[n], y[n]]
     if not len(p): return h
     d, i = TREE.query(p, k=48, distance_upper_bound=32, workers=-1); ok = np.isfinite(d); i = np.where(ok, i, 0); A = way.A[i]; v = p[:, None] - way.XY[i]; right = v[..., 0] * A[..., 3] - v[..., 1] * A[..., 4]; deep = DEEP(i * way.STEP); fall = (right * UPHILL[i] < 0) & ok & (deep > .1) & (np.abs(v[..., 0] * A[..., 4] + v[..., 1] * A[..., 3]) < 6)
-    want = np.where(fall, A[..., 2] - deep - .35 * np.maximum(0, d - 8), 1e9); k = S(4.2, 7.5, d) * S(32, 20, d); g = h[n]; low = np.min(np.where(fall, g[:, None] + (np.minimum(g[:, None], want) - g[:, None]) * k, 1e9), 1); floor = road[n] + .10 * np.maximum(0, r[n] - 5); own = np.any(fall & (d < r[n][:, None] + .5), 1)
+    want = np.where(fall, A[..., 2] - deep - .35 * np.maximum(0, d - 8), 1e9); k = S(2.2, 4.4, d) * S(32, 20, d); g = h[n]; low = np.min(np.where(fall, g[:, None] + (np.minimum(g[:, None], want) - g[:, None]) * k, 1e9), 1); floor = road[n] + .10 * np.maximum(0, r[n] - 5); own = np.any(fall & (d < r[n][:, None] + .5), 1)
     h[n] = np.where(low < 1e8, np.minimum(g, np.where(own, low, np.maximum(low, np.minimum(g, floor)))), g); return h
 
 
 # level ground: from, to, metres right of the road from, to, over the road, how wide its slope
-PADS = [(8622, 10900, -30, -14, -2.9, 20), (8596, 8614, -30, -13, 2.3, 12), (10800, 10920, -34, -4, -.5, 14), (6350, 6428, 12, 52, -.75, 22), (6500, 6560, -40, -12, -.3, 18), (6636, 6700, 14, 44, -3.2, 14), (16452, 16580, -24, 22, -.12, 20)]      # the railway's shelf, its halt; the hotel at Gletsch, the chapel, the station
+PADS = [(13896, 13992, -26, -3, -.1, 10), (8622, 10900, -30, -14, -2.9, 20), (8596, 8614, -30, -13, 2.3, 12), (10800, 10920, -34, -4, -.5, 14), (6350, 6428, 12, 52, -.75, 22), (6500, 6560, -40, -12, -.3, 18), (6636, 6700, 14, 44, -3.2, 14), (16452, 16580, -24, 22, -.12, 20)]      # the railway's shelf, its halt; the hotel at Gletsch, the chapel, the station
 def brooks(h, x, y):
     for m, top, foot, w in water.FALLS:
         L = np.array(water.leaps(m, top, foot))[::-1]; cx, cy = way.xy(m); r = way.row(m); u, v = x - cx, y - cy; lat = -(u * r[3] - v * r[4]); along = np.abs(u * r[4] + v * r[3]); n = (lat > foot - 4) & (lat < top + 14) & (along < 26)

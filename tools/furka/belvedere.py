@@ -31,7 +31,7 @@ def apply(S, api):
     [it('sv_trog', m, 'right', 5.6) for m in (13806, 13816, 13856, 13864)]; [it('sv_laterne', m, 'left', 5.4) for m in (13900, 13924, 13948)]
     # across the road above it: the terrace with its tables, the yellow bus of the post, the stall
     up = 'left'; [it('fu_schirm', 13908 + 6 * k, up, l) for k, l in enumerate((11, 14, 11.5, 14.5, 11, 14, 11.6))]; people(S, (13926, up, [9.5, 15], 26, 14, 'talk', 'around'), (13896, up, [7.5, 9.5], 6, 4, 'cheer', 'road'))
-    beside(S, 'al_stand', 13962, -12.5); beside(S, 'al_alphorn', 13886, -13.5); beside(S, 'al_flaggch', 13902, -8.6); beside(S, 'al_flaggch', 13956, -8.6)
+    beside(S, 'al_stand', 13966, -14); beside(S, 'al_alphorn', 13980, -12); beside(S, 'al_flaggch', 13902, -8.6); beside(S, 'al_flaggch', 13956, -8.6)
     # the bends: a thing or two on each, on the hill's side or outside the tip
     for m, sd, l, n, s in ((7825, 'left', 9.5, 'fu_buckel1', 1.), (8225, 'right', 10, 'fu_buckel0', .9), (11730, 'left', 10, 'fu_buckel1', 1.1), (12240, 'right', 10, 'fu_buckel0', 1.), (13520, 'right', 10, 'fu_buckel1', 1.), (14335, 'right', 10, 'fu_buckel0', 1.05), (14560, 'left', 10, 'fu_buckel1', 1.)): it(n, m, sd, l, face='along', rot=(m // 10) % 50, scale=s, up=-.25, foot=False)
     for m, sd, l in ((7836, 'left', 7), (12228, 'right', 7), (14322, 'right', 7)): it('sv_fernrohr', m, sd, l, rot=180)

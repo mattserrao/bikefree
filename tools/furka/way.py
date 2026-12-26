@@ -39,6 +39,9 @@ def beside(m, right): return ground(*at(m, right)) - h(m)      # the land there 
 def uphill(m, out=16): return 'right' if beside(m, out) > beside(m, -out) else 'left'
 
 
+def downhill(m): return 'left' if uphill(m) == 'right' else 'right'
+
+
 def rise(m, right, r):      # how far the land rises within r metres of a spot beside the road, and how near the road's middle that comes (any part of the road)
     H = [ground(*at(m + r * math.cos(a), right + r * math.sin(a))) for a in np.arange(0, 6.28, .785)] + [ground(*at(m, right))]; la, lo = at(m, right); return max(H) - min(H), metre(la, lo)[1]
 

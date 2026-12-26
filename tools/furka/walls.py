@@ -20,7 +20,7 @@ def legs(a, b):      # between the bends' tips
 
 
 def apply(S, api):
-    grey = {'color': '#8a867d', 'cope': '#b5b0a5', 'offM': 4.72, 'parapetM': .74, 'leanM': .42, 'verge': '#77715f', 'maxM': 15, 'pierM': 0, 'minDropM': 1.1}
+    grey = {'color': '#8a867d', 'cope': '#b5b0a5', 'offM': 4.72, 'parapetM': .74, 'leanM': .5, 'verge': '#77715f', 'maxM': 15, 'pierM': 0, 'minDropM': 1.1}
     S['terraceWalls'] = [{'fromM': a, 'toM': b, **grey, 'side': sd, 'gaps': hill(sd, a, b), 'bays': [q for q in BAYS if q[1] == sd]} for a, b in (LOWER, UPPER) for sd in ('left', 'right')]
     span = lambda q: [{**q, 'fromM': a, 'toM': b} for a, b in ((q['fromM'], min(q['toM'], LOWER[0])), (max(q['fromM'], LOWER[1]), min(q['toM'], UPPER[0])), (max(q['fromM'], UPPER[1]), q['toM'])) if b - a > 25]
     S['mountainRoad']['guardwalls'] = [p for q in S['mountainRoad']['guardwalls'] for p in span(q)]
