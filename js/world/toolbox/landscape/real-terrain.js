@@ -675,12 +675,12 @@ export function makeRealCoastLandscape(config, proj, index, route) {
     if (landcoverAt) {
       lc = landcoverAt(x, z);
       if (lc >= 1 && lc <= 3) { forest = Math.max(forest, .92 * (1 - smoothstep(STEEP[0], STEEP[1], slope))); leaf = lc === 3 ? 0 : lc; }
-      else if (lc === 4 || lc === 5 || lc === 13) { forest *= .05; sc *= .25; }
+      else if (lc === 4 || lc === 5 || lc === 13) { forest *= config.vegetation?.loneTrees ?? .05; sc *= .25; }   // ([roubaix treatment] loneTrees: 0 for an open plain)
       else if (lc === 12) { forest = .22; leaf = 1; }
       else if (lc === 6) { forest *= .3; sc = Math.max(sc, .8); }
       else if (lc === 7 || lc === 8 || lc === 11) { forest = 0; sc *= .15; }
       else if (lc === 9) { forest = 0; ice = 1; }
-      else if (lc === 10) { forest *= .12; sc *= .3; }
+      else if (lc === 10) { forest *= (config.vegetation?.loneTrees ?? .05) * 2.4; sc *= .3; }
     }
     return { forest: Math.max(0, Math.min(1, forest)) * (1 - ice), scrub: sc * (1 - ice), valley, ridge, north, south, spray: 1, alpine, east, moist, slope, ice, leaf, lc };
   };

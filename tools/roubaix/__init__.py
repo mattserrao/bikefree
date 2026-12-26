@@ -1,0 +1,1 @@
+"""[roubaix treatment, 25 Dec 2026] Roubaix, redrawn whole (the owner's choice): plan.py is the ridden line and where everything lies, ground.py the land, forms.py and the kits its models, scene.py and its parts the scene. Rebuild order: the head of scene.py."""
