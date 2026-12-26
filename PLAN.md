@@ -4149,6 +4149,14 @@ One damp road surface with about 200 junctions, PPG Place as mirrored glass, the
 - [x] Shared engine: distance to the road line for trees and poles, heights kept for things at sea, homes by their front door, rock, wet roads, own weather on five routes, Uyuni's gold and mirror
 - [ ] Still open: famous sights, repeated faults, the weakest routes (Project doc route-audit-fixes-2026-12-23)
 
+## v1.134.0 — Dalsnibba: the Pittsburgh treatment (branch `treat-dalsnibba-test`, PR #380, 26 Dec)
+
+- Accepted by the owner on 26 Dec 2026. Early June, from cool shade to glare: a white ship on a blue fjord beside the quay, below the ledge at Flydalsjuvet (moved to the bend at km 3.4) and as a speck from the summit; farms and birches, a waterfall beside the road at km 7.4, a bare pass with a brook, cairns and reindeer, ice breaking up on Djupvatnet, snow walls that close in and stop at the last bend, where the edge opens over the fjord. Line, distance, climbs, segments, race rules and the upper-half start unchanged.
+- Built by `tools/dalsnibba/` (hooked into the end of `dalsnibba()` in `norway_scenes.py`); `ground.py` there is run on main's own grid and places files of before this version.
+- **New switches, off unless a route asks** (`js/engine/routes.js`): `road.wide` (a ragged verge that begins behind the wall's foot), `road.grassyTo` (no turf on the shoulder above this height), `under.stonesTo`, `ground.slab.keepM`.
+- Review 17/30 before its fixes, own score 22/30 after them. **Left:** the shade of km 0.5–3 is even, km 15 is plain, birches without white bark (shared pack), the rider's shadow is a blotch (shared), the road's surface changes in a hard line behind the start, no waterfall at km 7.4 on Light.
+- **Not checked:** frame rate, a whole ride in motion, a real phone.
+
 ## v1.133.0 — Transfăgărășan: the Pittsburgh treatment (branch `treat-transfagarasan-test`, PR #381, 26 Dec)
 
 - Accepted by the owner on 26 Dec 2026. Early October, valley mist to a clear afternoon: a Saxon street, hay meadows, a river with bridges, four different woods, a tunnel, the Bâlea fall with its chalet and cable car (km 22.9), cloud that lifts off the ladder of bends, a flock crossing at km 24.4, a pale wall under every leg, Bâlea Lake under the peaks at the finish. Line, distance, climbs, segments and race rules unchanged.
