@@ -213,7 +213,8 @@ def transfagarasan():
     old_town(S, [(20, 520)], region='saxon', seed=74, sun=(28, 150), baked='morning',
              colours={'top': '#3578cc', 'horizon': '#cfdde2', 'sun': '#ffe0b0', 'hemiSky': '#e8ebec', 'hemiGround': '#8f9a72'}, hemiI=1.65, sunI=3.1, exposure=1.08, saturation=.98, air=.3, lines=True, bounce=.26)
     S['finishView'].update(bearingDeg=170, liftM=14)
-    return S
+    import transfagarasan as T      # [transfagarasan treatment, 26 Dec 2026] (tools/transfagarasan/; template.json there: what Song-Kul and the Avenue of the Giants copied)
+    return T.dress(S, {})
 
 
 # ====================================================================================== Icefields Parkway
