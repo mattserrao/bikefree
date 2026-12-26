@@ -18,6 +18,7 @@ import { vhash } from '../../core/random.js';
 import { moreAnimals } from './animals-more.js';
 import { riderAnimals } from './animals-riders.js';   // [cairo]
 import { northAnimals } from './animals-north.js';
+import { groveAnimals } from './animals-grove.js';
 import { HASH_GLSL } from '../../materials/glsl-noise.js';   // [review 27 Nov] the shared sin-free hash and value noise
 import { anchor } from '../../core/shader-patch.js';   // [review 27 Nov] T8: a missing shader anchor throws
 
@@ -366,7 +367,7 @@ export const ANIMALS = {
   gooseShore: { build: (M) => goose(M, { swim: false }), walk: 0.3, peck: true },
   duckPekin: { build: (M) => duck(M), walk: 0.15, swim: true },
   duckMallard: { build: (M) => duck(M, { body: '#8a7a64', head: '#1f5a3a', bill: '#d8c040' }), walk: 0.15, swim: true },
-  ...northAnimals(P), ...islandicHorses(P), ...moreAnimals(P, { cow, deer, horse }), ...riderAnimals(P, { horse, dromedary }),   // (the new regions')
+  ...groveAnimals(P), ...northAnimals(P), ...islandicHorses(P), ...moreAnimals(P, { cow, deer, horse }), ...riderAnimals(P, { horse, dromedary }),   // (the new regions')
 };
 
 const CACHE = new Map();
