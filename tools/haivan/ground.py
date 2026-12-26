@@ -49,6 +49,8 @@ def shape(G, A):
     q = np.interp(m, [2100, 2180, 3180, 3330], [0, 1, 1, 0]) * (side < 0); bank = np.maximum(own - .4 - .24 * np.maximum(0, d - 9), -3); T += (np.minimum(T, bank) - T) * q * S(7, 9, d) * S(260, 170, d)
     # 3. the gate's court: level from wall to wall, the hill behind the wall as it was
     q = S(GATE - 46, GATE - 30, m) * S(GATE + 66, GATE + 48, m); T += (own - .06 - T) * q * np.where(side < 0, S(25, 18, d), S(31, 24, d))
+    #    beyond it a knoll stood before the bay: out of the second arch he looks straight down on it
+    ex, ez = way.plan(GATE + 40); dx, dz = x - ex, z - ez; r = np.hypot(dx, dz); br = np.degrees(np.arctan2(dx, -dz)) % 360; low = way.ele(GATE + 60) - 1.2 - .10 * np.maximum(0, r - 60); T += (np.minimum(T, low) - T) * S(128, 140, br) * S(236, 216, br) * S(30, 60, r) * S(560, 420, r) * S(7, 11, d)
     # 4. Nam Ô: a level street, and from km 24.2 on the land goes down to a beach
     q = S(21900, 22100, m); T += (own - .06 - T) * q * S(34, 17, d)
     P = np.array(SHORE, float); s = np.r_[0, np.cumsum(np.hypot(*np.diff(P, axis=0).T))]; u = np.arange(0, s[-1], 5.); C = np.stack([np.interp(u, s, P[:, k]) for k in (0, 1)], 1); C = ndimage.gaussian_filter1d(C, 9, axis=0, mode='nearest'); t = np.gradient(C, axis=0); t /= np.hypot(*t.T)[:, None]

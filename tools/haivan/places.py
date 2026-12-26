@@ -5,6 +5,7 @@ from . import layout, way
 from .ground import BRIDGE, GATE, SHORE
 
 CAST = [f'nguoi{k}' for k in range(10)]
+STOP = ((4560, 'giay', 'xemay5'), (5060, 'sap2', 'xemay3'), (6430, 'giay', 'xemay5'), (7930, 'lociot', None), (9640, 'trada', 'xemay3'), (11180, 'lociot', None), (14220, 'giay', 'xemay3'), (17900, 'sap0', 'xemay5'), (19780, 'giay', 'xemay3'))      # small stops on the hill side
 LAYBY = ((5860, 20), (6860, 20), (10850, 20), (15480, 20), (18950, 20), (20620, 20))
 NORTH, SOUTH = GATE - 14, GATE + 34      # the two gates, by metre
 
@@ -38,6 +39,11 @@ def apply(S, api):
     for k in range(26): water('thung0', R.uniform(180, 1560), R.uniform(38, 82), R.randrange(360), 0.)
     for a, b in ((680, 812), (860, 1032), (1084, 1330)): line('rao', a, b, -8.3, 4.0, 0.)
     [folk(m, -1, 7.8, 2, 12) for m in range(230, 640, 62)]; it('xemay5', 236, -1, 7.2); it('xemay3', 486, -1, 7.2); it('ga', 770, -1, 9.5); it('ga', 1180, -1, 9.5); it('hoagiay', 640.5, -1, 14, face='along', rot=180, foot=False)
+    # (where the row of houses leaves a gap: a garden wall, a tree in a yard behind it)
+    for a, b, sd, lat in ((210, 640, -1, 10.2), (23010, 24150, 1, 9.6), (23010, 24110, -1, 9.6)):
+        at_ = [a] + [v_ for h in sorted((q for q in layout.HOUSES if q[2] == sd and q[3] == lat and a <= q[1] <= b), key=lambda q: q[1]) for v_ in (h[1] - layout.W[h[0]] / 2, h[1] + layout.W[h[0]] / 2)] + [b]
+        for p, q in zip(at_[::2], at_[1::2]):
+            if q - p > 6: n = max(1, round((q - p) / 4)); [it('rao', p + (q - p) * (k + .5) / n, sd, lat + .3, foot=False, scale=round((q - p) / n / 4, 3)) for k in range(n)]; it('xemay3', (p + q) / 2, sd, lat - 1.6); it('hoagiay', p + .3, sd, lat + 4, face='along', rot=180, foot=False)
     # ---- the bridge over the lagoon's mouth; boats on both sides of it
     line('cau', *BRIDGE, 0., 8.0, -.02)
     for m in range(BRIDGE[0] + 14, BRIDGE[1], 40): it('denc', m, 1, 5.0, foot=False, y=round(way.ele(m), 2)); it('denc', m + 20, -1, 5.0, foot=False, y=round(way.ele(m + 20), 2))
@@ -69,7 +75,7 @@ def apply(S, api):
     for m, sd, l, a in ((GATE - 2, -1, 15.5, 'quanpho'), (GATE + 10, -1, 15.5, 'sap0'), (GATE + 18, -1, 15.5, 'caphe'), (GATE + 6, 1, 13.5, 'trada'), (GATE + 16, 1, 15, 'sap3')): it(a, m, sd, l, y=round(e, 2))
     [folk(GATE + 8, sd, 11.5, 7, 13, deep=5) for sd in (-1, 1)]
     # ---- on the mountain: boulders in the grass, silver grass in flower, monkeys on a wall, the coffee stop on its ledge
-    stone = lambda a, b, every, near, far, kinds: [it(f'da{R.choice(kinds)}', m + R.uniform(-every * .3, every * .3), sd, R.uniform(near, far), rot=R.randrange(360), scale=round(R.uniform(.75, 1.2), 2)) for m in np.arange(a, b, every) for sd in (-1, 1) if R.random() < .62 and not (sd == v(m) and any(p - 40 < m < q + 20 for p, q in VIEW))]
+    stone = lambda a, b, every, near, far, kinds: [it(f'da{R.choice(kinds)}', m + R.uniform(-every * .3, every * .3), sd, R.uniform(near, far), rot=R.randrange(360), scale=round(R.uniform(.75, 1.2), 2), up=-.7) for m in np.arange(a, b, every) for sd in (-1, 1) if R.random() < .62 and not (sd == v(m) and any(p - 40 < m < q + 20 for p, q in VIEW))]
     stone(4300, 6900, 120, 9.5, 13, (0, 2)); stone(7100, 12000, 105, 9.5, 13, (0, 2, 2)); stone(13480, 15250, 46, 10.5, 17, (0, 1, 1, 2)); stone(15900, 16700, 60, 9.5, 14, (0, 2)); stone(17700, 21300, 130, 10, 14, (0, 2))
     for m, sd, l, k, s in ((8480, 1, 17, 3, 1.), (10140, 1, 16, 3, .9), (14040, 1, 17, 3, 1.), (14380, -1, 16, 1, 1.2), (14700, 1, 17, 3, 1.1), (15060, 1, 18, 3, 1.25)): it(f'da{k}', m, sd, l, scale=s)
     for a, b, every in ((13060, 15400, 7), (17480, 18400, 16), (3420, 4100, 22)):
@@ -79,7 +85,8 @@ def apply(S, api):
     line('tuongvoi', 14760, 14832, -5.7, 4.0, -.05); it('khi', 14800, -1, 5.65, foot=False, scale=1.35, y=round(way.ele(14800) + .84, 2))
     m0 = 17040; sd = v(m0); [it('dai', m0 + d, sd, 7.0, face='away', foot=False, y=round(way.ele(m0 + d) - .05, 2)) for d in (-5, 5)]; it('giay', m0 + 30, sd, 8.2); it('sap2', m0 + 44, sd, 7.6); it('caphe', m0 - 22, sd, 7.6); it('hotoc', m0 + 62, -sd, 7.6, scale=1.2); it('xemay5', m0 + 12, -sd, 7.2); it('xemay3', m0 - 16, -sd, 7.2); folk(m0, sd, 8.5, 6, 12); folk(m0 + 40, sd, 7.6, 3, 8)
     # ---- lay-bys let into the bank: tank lorries that have stopped to cool their brakes (only they and motorbikes still take the old road), a fruit stall, someone with tea
-    S['niches'] = [{'atM': m, 'side': 'right', 'halfM': h, 'deepM': 15} for m, h in LAYBY] + [{'atM': m, 'side': 'right', 'halfM': 11, 'deepM': 15} for m in (8330, 10430)]
+    S['niches'] = [{'atM': m, 'side': 'right', 'halfM': h, 'deepM': 15} for m, h in LAYBY] + [{'atM': m, 'side': 'right', 'halfM': 11, 'deepM': 15} for m in (8330, 10430)] + [{'atM': m, 'side': 'right', 'halfM': 9, 'deepM': 14} for m, *_ in STOP]
+    for m, a, b in STOP: y = round(way.ele(m) - .02, 2); it(a, m, 1, 10.6 if a == 'lociot' else 8.6, y=y, **({'foot': False} if a == 'lociot' else {})); b and (it(b, m - 7, 1, 7.6, y=y), [it(R.choice(CAST), m + 5 + 1.6 * q, 1, 7.2, rot=R.randrange(-70, 70), y=y) for q in range(2)])
     for k, (m, h) in enumerate(LAYBY):
         y = lambda q: round(way.ele(q) - .02, 2); it(f'xebon{k % 3}', m - 5, 1, 9.6, face='along', rot=180, foot=False, y=y(m - 5)); it(('sap0', 'trada', 'sap2')[k % 3], m + 12, 1, 9.0, y=y(m + 12)); [it(R.choice(CAST), m + 7 + 2.1 * q, 1, 7.4 + .5 * (q % 2), rot=R.randrange(-60, 60), y=y(m + 7)) for q in range(3)]
     # ---- Nam Ô
@@ -87,6 +94,8 @@ def apply(S, api):
     for m in range(23040, 24150, 44): it(f'denlong{(m // 44) % 3}', m, 1, 0, face='along', up=6.4, foot=False)
     it('ga', 22290, 1, 9); it('trau1', 22310, 1, 15); it('trau1', 22130, -1, 16, rot=70); it('trau1', 22524, -1, 14, rot=200)
     for a, b, sd in ((21970, 22270, 1), (22340, 22590, 1), (22690, 22950, 1), (22180, 22480, -1), (22580, 22950, -1)): line('rao', a, b, sd * 8.4, 4.0, 0., 180 if sd > 0 else 0)
+    for m, l, r in ((24200, 24, 30), (24236, 34, 200), (24290, 22, 80), (24330, 40, 150)): it('trau1', m, -1, l, rot=r)
+    line('rao', 24160, 24440, -9.4, 4.0, 0.); it('luoi', 24400, -1, 16); it('ghe2', 24480, -1, 34, rot=60, foot=False, up=.45)
     # the beach: boats drawn up, baskets, nets, shades; the find: a basket boat being tarred
     for k, m in enumerate(range(24620, 25200, 46)): it(f'ghe{k % 4}', m, -1, 27 + 5 * (k % 3), rot=(20, -25, 40, 5)[k % 4], foot=False, up=.45); it('thung1', m + 20, -1, 20 + 4 * (k % 2), rot=40 * k)
     for m in (24600, 24704, 24790, 24980, 25070): it('luoi', m, -1, 15, rot=R.randrange(-12, 12))
@@ -101,7 +110,7 @@ def apply(S, api):
     for k, (a, r) in enumerate(((30, -22), (52, -26), (76, -18), (60, 6), (90, 2))): past(('ghe1', 'ghe3', 'thung1', 'giay', 'luoi')[k], a, r, (30, -30, 0, 200, 90)[k], None)
     # ---- the railway by the sea
     train(S, G, items)
-    items[:] = [q for q in items if 'atM' not in q or q['lat'] < 8 or q['asset'][:3] in ('qua', 'tha', 'nha', 'ong') or float(way.near(*[np.array([v]) for v in way.plan(q['atM'], q['lat'] * (1 if q['side'] == 'right' else -1))])[0][0]) > 6.8]      # (nothing on another leg of the road)
+    items[:] = [q for q in items if 'atM' not in q or q['lat'] < 8 or q['asset'][:3] in ('qua', 'tha', 'nha', 'ong') or float(way.near(*[np.array([v]) for v in way.plan(q['atM'], q['lat'] * (1 if q['side'] == 'right' else -1))])[0][0]) > (min(11.5, q['lat'] - .8) if q['asset'][:2] == 'da' else 6.8)]      # (nothing on another leg of the road)
     items.sort(key=lambda q: q['asset'][:2] != 'le')
     foot = [(2, 640, -1, 9.0, 11.4), (2, 244, 1, 9.0, 11.4), (23010, 24150, -1, 5.6, 7.9), (23010, 24150, 1, 5.6, 7.9), (24440, 25240, 1, 9.0, 11.2), (24560, 25240, -1, 9.0, 11.2)]
     for q in items:      # (who and what stands on the footway stands on top of it)

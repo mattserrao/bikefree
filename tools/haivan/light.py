@@ -17,5 +17,5 @@ def apply(S, api):
     S['cloudFall'] = [{'path': P((2560, -1150), (2540, -800), (2530, -420), (2500, -230), (2440, -60), (2400, 130)), 'widthM': [520, 300], 'count': 240, 'sizeM': [70, 160], 'mps': 9, 'deepM': 44, 'seed': 126, 'keys': [[12660, 0], [12860, .4], [13250, 1], [14700, 1], [15600, .4], [16400, 0]]},
                       {'path': P((1500, -1150), (1700, -700), (1850, -260), (1980, 120), (2080, 480)), 'widthM': [900, 700], 'count': 260, 'sizeM': [120, 260], 'mps': 9, 'deepM': 80, 'seed': 127, 'keys': [[12660, 0], [12900, 1], [16000, 1], [17400, 0]]}]
     S['vista']['clouds'] = {**S['vista']['clouds'], 'minM': 12000, 'maxM': 22000}      # (nearer ones stood white before fogged hills)
-    S['cloudShreds'] = {'fromM': 7300, 'toM': 12610, 'windDeg': 165, 'mps': 7, 'count': 110, 'sizeM': [18, 48], 'highM': [0, 40], 'acrossM': 300, 'amount': .8}
+    S['cloudShreds'] = {'fromM': 11860, 'toM': 12610, 'windDeg': 165, 'mps': 7, 'count': 110, 'sizeM': [18, 48], 'highM': [0, 40], 'acrossM': 300, 'amount': .8}
     S['road'] = {**S['road'], 'zones': [{**S['road']['zones'][0], 'edges': False, 'toM': api['END'], 'patches': .12}], 'damp': [[0, 0], [6800, 0], [7800, .35], [12600, .45], [12900, 0], [25240, 0]]}
