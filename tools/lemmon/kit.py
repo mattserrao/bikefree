@@ -93,7 +93,7 @@ def shopfront(w, floors, wall, roof, name, seed, awn=None, cookie=False, d=10.):
             m.box(0, h + 1.9, z - .6, .2, .9, .2, TIMBERD); m.box(0, h + 1.55, z - 1.0, .22, .22, 3.4, TIMBERD)
         return m
     return f
-for n, a in {'store': (12.5, 1, '#a5482f', GREEN, 'GENERAL STORE', 31, '#8e3b2c'), 'cookies': (10.5, 1, '#e0c48a', REDR, 'COOKIES', 32, '#8e3b2c', True), 'cafe': (9.0, 2, '#5f7f6a', RUST, 'PINE CAFE', 33, '#3f6250'), 'bikes': (8.4, 1, '#48647a', GREEN, 'BICYCLES', 34), 'fudge': (7.6, 2, '#d9b45a', BLUER, 'FUDGE', 35, '#7a4f9a'), 'books': (7.8, 1, '#8a5d3a', GREEN, 'BOOKS', 36), 'maps': (8.0, 2, '#7f98a0', REDR, 'TRAIL MAPS', 37, '#48647a')}.items(): thing(n, 620, 0)(shopfront(*a))
+for n, a in {'store': (12.5, 1, '#a5482f', GREEN, 'GENERAL STORE', 31, '#8e3b2c'), 'cookies': (10.5, 1, '#e0c48a', REDR, 'COOKIES', 32, '#8e3b2c', True), 'cafe': (9.0, 2, '#5f7f6a', RUST, 'PINE CAFE', 33, '#3f6250'), 'bikes': (8.4, 1, '#48647a', GREEN, 'BICYCLES', 34), 'fudge': (7.6, 2, '#d9b45a', BLUER, 'FUDGE', 35, '#7a4f9a'), 'books': (7.8, 1, '#8a5d3a', GREEN, 'BOOKS', 36), 'bakery': (9.2, 2, '#e8dcc0', REDR, 'BAKERY', 38, '#3f7a6a'), 'icecream': (8.0, 1, '#e59aa6', BLUER, 'ICE CREAM', 39, '#c8566e'), 'post': (9.6, 1, '#5b7f9a', REDR, 'POST OFFICE', 40), 'camp': (10.0, 2, '#7a8a4a', RUST, 'OUTFITTERS', 41, '#a8602a'), 'maps': (8.0, 2, '#7f98a0', REDR, 'TRAIL MAPS', 37, '#48647a')}.items(): thing(n, 620, 0)(shopfront(*a))
 
 
 @thing('chapel', 700, 0)
@@ -122,6 +122,19 @@ def arch(far):      # over the street on two stone feet: whole trunks, the villa
 
 @thing('boardwalk', 200, 0)
 def boardwalk(far): m = M(46); m.box(0, -1.2, 0, 6.06, 1.28, 2.6, TIMBERD); [m.box(-3.03 + (k + .5) * 6.06 / 20, .08, 0, 6.06 / 20 - .025, .07, 2.66, tint(BOARD, .88 + .2 * R01(k * 3))) for k in range(20)] if not far else m.box(0, .08, 0, 6.06, .07, 2.66, BOARD); return m
+@thing('lights', 420, 0)
+def lights(far):      # a string of bulbs over the street between two posts
+    m = M(46); y = lambda x: 5.5 + 1.5 * (x / 8.6) ** 2; X = np.linspace(-8.6, 8.6, 7 if far else 19)
+    for s in (-1, 1): m.rod((s * 8.6, -.5, 0), (s * 8.6, 7.2, 0), .13, .10, 6, TIMBER)
+    for a, b in zip(X, X[1:]): m.rod((a, y(a), 0), (b, y(b), 0), .025, .025, 3, '#2f3a34')
+    for k, a in enumerate(X[1:-1]): m.box(a, y(a) - .34, 0, .24, .30, .24, ('#ffd98a', '#ff9d6a', '#f8f0d0')[k % 3], glow=.6)
+    return m
+@thing('garden', 420, 0)
+def garden(far):      # a white picket fence with a gate, flowers behind it
+    m = M(44); [m.box(x, .35 + .4 * k, 0, 3.6, .09, .06, '#f2eee2') for x in (-2.9, 2.9) for k in (0, 1)]
+    for x in np.arange(-4.6, 4.7, .62 if far else .31): abs(x) < 1.0 or m.box(x, 0, -.05, .14, 1.05, .05, '#f8f4ea')
+    for s in (-1, 1): m.box(s * 1.05, 0, 0, .2, 1.35, .2, '#f2eee2'); far or leafs(m, s * 2.9, .1, .8, 1.7, .55, .45, 70, far, '#4a7a34', .12, ['#d8344a', '#f0b93a', '#8a5ab8', '#f6f1e6'])
+    return m
 @thing('lamp', 260)
 def lamp(far): m = M(47); m.box(0, 0, 0, .5, .5, .5, STONE); m.box(0, .5, 0, .2, 3.3, .2, TIMBER); m.box(0, 3.55, -.35, .14, .14, 1.0, TIMBER); m.box(0, 2.95, -.72, .30, .46, .30, '#f0d080', glow=.35); m.box(0, 3.41, -.72, .42, .09, .42, '#2f3a34'); far or leafs(m, 0, 2.55, .32, .34, .28, .34, 60, far, '#4a6d30', .09, ['#d8344a', '#f0b93a', '#f6f1e6']); return m
 @thing('railfence', 200, 0)
@@ -174,6 +187,24 @@ def barn(far):      # a red gambrel barn, white cross-boards on its doors, hay i
     for (a, b), (c, e) in zip(P5[:-1], P5[1:]): s = math.copysign(1, a + c); s0, s1 = (z - .6, d / 2 + .6) if s > 0 else (d / 2 + .6, z - .6); lo, hi = ((c, e), (a, b)) if s > 0 else ((a, b), (c, e)); k = .35 if lo[1] < y + .1 else 0; slope(m, (lo[0] + s * k, lo[1] - k * .8, s0), (lo[0] + s * k, lo[1] - k * .8, s1), (hi[0], hi[1], s1), (hi[0], hi[1], s0), '#6f7478', '#565b5f', far, 6)
     for x in (-1.75, 1.75): face(m, x - 1.7, x + 1.7, .05, 3.7, z - .05, '#7d291f'); [m.quad(*[(x + a, b, z - .08) for a, b in q], '#f3eee0', both=True) for q in (((-1.7, .05), (-1.5, .05), (1.7, 3.7), (1.5, 3.7)), ((1.5, .05), (1.7, .05), (-1.5, 3.7), (-1.7, 3.7)), ((-1.7, 3.5), (1.7, 3.5), (1.7, 3.7), (-1.7, 3.7)), ((-1.7, .05), (1.7, .05), (1.7, .25), (-1.7, .25)))]
     face(m, -1.3, 1.3, 5.0, 7.0, z - .04, '#4a2a1c'); m.ball(0, 5.4, z + .2, .9, '#d9b75a', 8, sy=.7); [window(m, sx * w / 2, 1.6, q, 1.0, 1.1, far, sx, 1) for sx in (-1, 1) for q in (-4.5, 0, 4.5)]; return m
+@thing('firetower', 1100, 0)
+def firetower(far):      # the rangers' lookout: four splayed legs, stairs that turn twice, a glazed cabin with a gallery, the flag of the forest
+    m = M(94); H = 17; w = lambda y: 3.3 - 1.4 * y / H; C4 = ((-1, -1), (1, -1), (1, 1), (-1, 1)); n = (8, 5)[min(1, far)]
+    for a, b in C4: m.rod((a * w(-1), -1, b * w(-1)), (a * w(H), H, b * w(H)), .20, .16, n, TIMBER); m.box(a * w(0), -1, b * w(0), .9, 1.4, .9, STONE)
+    L = (0, 5.6, 11.2, H)
+    for y, z in zip(L, L[1:]):
+        for (a, b), (c, d) in zip(C4, C4[1:] + C4[:1]): m.rod((a * w(z), z, b * w(z)), (c * w(z), z, d * w(z)), .13, .13, 5, TIMBER); m.rod((a * w(y), y, b * w(y)), (c * w(z), z, d * w(z)), .08, .08, 4, LOG); m.rod((c * w(y), y, d * w(y)), (a * w(z), z, b * w(z)), .08, .08, 4, LOG)
+    for k in range(3):
+        y, z, s = L[k], L[k + 1], (1, -1)[k % 2]; N = 4 if far else 14; [m.box(s * (-1.5 + 3 * (i + .5) / N), y + (z - y) * (i + .5) / N, 0, 3 / N + .05, .1, 1.0, BOARD) for i in range(N)]
+        for q in (-.55, .55): m.rod((s * -1.5, y, q), (s * 1.5, z, q), .08, .08, 4, TIMBER)
+        m.box(s * 1.6, z - .1, 0, 1.2, .14, 2.2, BOARD)
+    m.box(0, H, 0, 7.2, .3, 7.2, TIMBERD); m.box(0, H + .3, 0, 4.6, 1.0, 4.6, '#8a4a32'); m.box(0, H + 1.3, 0, 4.4, 1.25, 4.4, '#6f8fa2', glow=.05); m.box(0, H + 2.55, 0, 4.7, .25, 4.7, TIMBER)
+    for a, b in C4: m.box(a * 2.2, H + 1.3, b * 2.2, .22, 1.3, .22, '#f2eee2')
+    if not far: [m.box(*((x, H + 1.3, s * 2.23, .1, 1.25, .08) if t else (s * 2.23, H + 1.3, x, .08, 1.25, .1)), '#f2eee2') for t in (0, 1) for s in (-1, 1) for x in (-1.1, 0, 1.1)]
+    top = (0, H + 4.6, 0); e = 3.1; P = [(a * e, H + 2.75, b * e) for a, b in C4]; [m.quad(q, p, top, top, GREEN, both=True) for p, q in zip(P, P[1:] + P[:1])]
+    for y in (.6, 1.1): [m.rod((a * 3.5, H + .3 + y, b * 3.5), (c * 3.5, H + .3 + y, d * 3.5), .05, .05, 4, LOG) for (a, b), (c, d) in zip(C4, C4[1:] + C4[:1])]
+    for a, b in C4: m.box(a * 3.5, H + .3, b * 3.5, .14, 1.2, .14, TIMBER)
+    m.rod((0, H + 4.4, 0), (0, H + 7.6, 0), .05, .04, 5, '#e8e4da'); m.quad((0, H + 6.3, 0), (1.9, H + 6.2, .15), (1.9, H + 7.3, .15), (0, H + 7.4, 0), '#3f7a4a', both=True); return m
 @thing('pumptower', 520)
 def pumptower(far):      # the windmill's tower, its wheel is a thing of its own (it turns)
     m = M(91); H = 11.5

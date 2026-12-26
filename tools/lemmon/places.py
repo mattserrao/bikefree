@@ -43,16 +43,21 @@ def apply(S, api):
     x = 26062
     for n, w in (('maps', 8), ('store', 12.5), ('cafe', 9), ('cookies', 10.5), ('fudge', 7.6), ('books', 7.8), ('bikes', 8.4)): add(n, x + w / 2, 'right', 17.2, foot=False); x += w + 1.5
     strip('boardwalk', 26054, x + 3, 10.8, 6.0, -.42)
+    y = 26089
+    for n, w in (('post', 9.6), ('bakery', 9.2), ('icecream', 8), ('camp', 10)): add(n, y + w / 2, 'left', 17.2, foot=False); y += w + 1.5
+    strip('boardwalk', 26084, y + 2, -10.8, 6.0, -.42)
+    for m in range(26058, 26250, 24): add('lights', m, 'right', .01, face='along', foot=False)
     add('lodge', 26160, 'left', 25, foot=False); add('firehouse', 26074, 'left', 20, foot=False); add('chapel', 26262, 'left', 25, foot=False, rot=6)
-    for m, s, l, n, r in ((26168, 'right', 22, 'cabina', 0), (26196, 'right', 24, 'aframe', -5), (26226, 'right', 21, 'cabine', 4), (26258, 'right', 24, 'cabinc', -6), (26290, 'right', 21, 'cabind', 3), (26324, 'right', 25, 'cabinb', -4), (26358, 'right', 22, 'aframe', 6), (26392, 'right', 24, 'cabina', -3), (26428, 'right', 22, 'cabine', 5), (26466, 'right', 25, 'cabinc', 0), (26506, 'right', 23, 'cabind', -5),
-                          (26302, 'left', 21, 'cabinb', 3), (26334, 'left', 24, 'cabine', -5), (26368, 'left', 21, 'cabinc', 5), (26402, 'left', 24, 'aframe', -4), (26438, 'left', 21, 'cabina', 4), (26474, 'left', 24, 'cabind', -3), (26512, 'left', 22, 'cabinb', 5), (26556, 'left', 27, 'cabine', 4), (26560, 'right', 28, 'cabinb', -4), (26606, 'left', 28, 'cabina', -5), (26612, 'right', 28, 'aframe', 4), (26660, 'left', 29, 'cabinc', 6), (26666, 'right', 29, 'cabine', -5),
-                          (26190, 'left', 58, 'cabinb', 8), (26250, 'right', 54, 'cabina', 6), (26330, 'left', 55, 'cabind', -8), (26400, 'right', 56, 'cabinb', 9), (26470, 'left', 56, 'aframe', 7), (26530, 'right', 57, 'cabinc', -8),
-                          (25780, 'left', 26, 'cabinb', 10), (25850, 'right', 25, 'cabina', -8), (25920, 'left', 24, 'aframe', 6), ): add(n, m, s, l, rot=r, foot=False)
+    for m, s, l, n, r in ((26168, 'right', 18, 'cabina', 0), (26196, 'right', 20, 'aframe', -5), (26226, 'right', 17, 'cabine', 4), (26258, 'right', 20, 'cabinc', -6), (26290, 'right', 17, 'cabind', 3), (26324, 'right', 21, 'cabinb', -4), (26358, 'right', 18, 'aframe', 6), (26392, 'right', 20, 'cabina', -3), (26428, 'right', 18, 'cabine', 5), (26466, 'right', 21, 'cabinc', 0), (26506, 'right', 19, 'cabind', -5),
+                          (26302, 'left', 17, 'cabinb', 3), (26334, 'left', 20, 'cabine', -5), (26368, 'left', 17, 'cabinc', 5), (26402, 'left', 20, 'aframe', -4), (26438, 'left', 17, 'cabina', 4), (26474, 'left', 20, 'cabind', -3), (26512, 'left', 18, 'cabinb', 5), (26556, 'left', 27, 'cabine', 4), (26560, 'right', 28, 'cabinb', -4), (26606, 'left', 28, 'cabina', -5), (26612, 'right', 28, 'aframe', 4), (26660, 'left', 29, 'cabinc', 6), (26666, 'right', 29, 'cabine', -5),
+                          (26190, 'left', 42, 'cabinb', 8), (26250, 'right', 38, 'cabina', 6), (26330, 'left', 39, 'cabind', -8), (26400, 'right', 40, 'cabinb', 9), (26470, 'left', 40, 'aframe', 7), (26530, 'right', 57, 'cabinc', -8),
+                          (26210, 'left', 40, 'cabinc', 4), (26290, 'left', 41, 'cabina', -6), (26365, 'left', 40, 'cabinb', 5), (26435, 'left', 42, 'cabind', -4), (26210, 'right', 40, 'aframe', -5), (26290, 'right', 42, 'cabinb', 6), (26365, 'right', 40, 'cabine', -4), (26435, 'right', 41, 'cabind', 5),
+                          (25780, 'left', 26, 'cabinb', 10), (25850, 'right', 25, 'cabina', -8), (25920, 'left', 24, 'aframe', 6), ): add(n, m, s, l, rot=r, foot=False); 26160 < m < 26520 and l < 30 and add('garden', m, s, 10.3, foot=False)
     k = 26032
     while k < 26540: add('lamp', k, both[int(k / 34) % 2], 8.0 if int(k / 34) % 2 == 0 else 9.0); k += 17
     for m, s, l, n, r in ((26210, 'right', 14, 'woodpile', 90), (26276, 'right', 13, 'picnic', 10), (26350, 'left', 13, 'woodpile', 80), (26420, 'left', 13, 'picnic', -12), (26490, 'right', 14, 'woodpile', 95), (26186, 'left', 13, 'picnic', 0), (19150, 'left', 15, 'woodpile', 90), (21470, 'left', 13, 'picnic', 8), (18420, 'right', 12, 'picnic', -8), (24010, 'left', 11, 'chairs', 180), (23930, 'left', 12, 'chairs', 180), (23960, 'left', 13, 'picnic', 5)): add(n, m, s, l, rot=r)
     # the end of the road: a last lookout over the other desert, in the north
-    e, d = np.array(W.xy(*W.at(END, 0))), W.D[-1]; la, lo = W.ll7(*(e + d * 27)); I.append({'asset': 'terrace', 'atM': END, 'll': [la, lo], 'yaw': round(math.degrees(math.atan2(d[0], -d[1])), 1), 'y': round(W.ele(END) - .35, 2), 'foot': False})
+    e = np.array(W.xy(*W.at(END, 0))); d = np.array([math.sin(math.radians(335)), math.cos(math.radians(335))]); la, lo = W.ll7(*(e + d * 44)); I.append({'asset': 'terrace', 'atM': END, 'll': [la, lo], 'yaw': round(math.degrees(math.atan2(d[0], -d[1])), 1), 'y': round(W.ground(la, lo) + .7, 2), 'foot': False})
     fence(26560, 26760, 'left', 12.5); fence(26560, 26760, 'right', 12.5); fence(25700, 25940, 'left', 9)
     # the ranch among the oaks: a red barn, a windmill that turns, hay
     m, l = W.level(7170, 'right', 34, 8, 60, 16); add('barn', m, 'right', l, foot=False, rot=8); m2, l2 = W.level(7110, 'right', 21, 2, 26, 8); add('pumptower', m2, 'right', l2); add('pumpwheel', m2, 'right', l2, spin={'rpm': 9, 'up': 11.5}); add('hay', 7225, 'right', 18, rot=20); add('hay', 6930, 'right', 16, rot=-30); seat('adobec', 7270, 'right', 30); add('hay', 7420, 'left', 16, rot=60)
@@ -64,10 +69,10 @@ def apply(S, api):
     a, b = plan.LIFT; p, q = np.array(W.xy(*W.at(a, -24))), np.array(W.xy(*W.at(b, -30))); n = int(math.hypot(*(q - p)) // 45); t = (q - p) / math.hypot(*(q - p)); g = lambda c: W.ground(*W.ll7(*c)); yaw = round(math.degrees(math.atan2(-t[0], t[1])), 1); top = [g(p + t * 45 * k) for k in range(n + 1)]
     for k in range(n + 1): la, lo = W.ll7(*(p + t * 45 * k)); I.append({'asset': 'lifttower', 'atM': round(a + k * (b - a) / n), 'll': [la, lo], 'yaw': yaw, 'y': round(top[k], 2)})
     for k in range(n): la, lo = W.ll7(*(p + t * 45 * (k + .5))); I.append({'asset': 'liftspan', 'atM': round(a + (k + .5) * (b - a) / n), 'll': [la, lo], 'yaw': round(yaw + 90, 1), 'y': round((top[k] + top[k + 1]) / 2, 2), 'lean': round((top[k + 1] - top[k]) / 45, 4), 'foot': False})
-    seat('cabina', 21420, 'right', 24, rot=4); seat('cabinc', 19140, 'left', 26); seat('domes', 23920, 'right', 26, 9, rot=10)
+    seat('cabina', 21420, 'right', 24, rot=4); seat('cabinc', 19140, 'left', 26); seat('firetower', 24690, 'left', 30, 10); seat('domes', 23920, 'right', 26, 9, rot=10)
     # groves close to the road, meadow or rock between them
     row = lambda a, b, l, e, sp, sd, gap=.3: {'fromM': round(a), 'toM': round(b), 'lateralM': l, 'everyM': e, 'species': sp, 'gap': gap, 'sides': sd}; gv = random.Random(77); T = S['treeRows']
-    G = [(740, 3600, ['saguaro0', 'saguaro1', 'saguaro0'], (9.5, 14, 19), 12, 60), (3600, 4560, ['saguaro0', 'paloverde0'], (9.5, 14.5), 13, 70), (5720, 9000, ['roverella0', 'leccio0', 'roverella1'], (10.5, 16, 23), 14, 75), (9060, 12500, ['cipresso0', 'cipresso1', 'leccio0'], (10.5, 15, 21), 11, 80), (12850, 14450, ['olivo0', 'cipresso0'], (11, 17), 15, 110), (17450, 20000, ['scots0', 'arolle0', 'scots1'], (9.5, 14.5, 20), 13, 60), (20050, 22300, ['aspruce0', 'afir0', 'aspruce1'], (10, 15, 21), 11, 60), (22380, 23520, ['ash0', 'ash1'], (8.5, 12, 16, 21), 8, 40), (23540, 25900, ['aspruce0', 'afir0'], (10.5, 16, 22), 12, 80)]
+    G = [(740, 3600, ['saguaro0', 'saguaro1', 'saguaro0'], (9.5, 14, 19), 12, 60), (3600, 4560, ['saguaro0', 'paloverde0'], (9.5, 14.5), 13, 70), (5720, 9000, ['roverella0', 'leccio0', 'roverella1'], (10.5, 16, 23), 14, 75), (9060, 12500, ['cipresso0', 'cipresso1', 'leccio0'], (10.5, 15, 21), 11, 80), (12850, 14450, ['olivo0', 'cipresso0'], (11, 17), 15, 110), (17450, 20000, ['scots0', 'arolle0', 'scots1'], (9.5, 14.5, 20), 13, 60), (20050, 22300, ['aspruce0', 'afir0', 'aspruce1'], (10, 15, 21), 11, 60), (22380, 23520, ['ash0', 'ash1'], (8.5, 12, 16, 21), 8, 40), (23540, 24780, ['aspruce0', 'afir0'], (10.5, 16, 22), 12, 80), (24790, 25330, ['ash0', 'ash1'], (8.5, 12, 16, 21), 8, 40), (25350, 25900, ['aspruce0', 'afir0'], (10.5, 16, 22), 12, 80)]
     for a, b, sp, lats, e, rest in G:
         for sd in both:
             m = a + gv.uniform(0, 60)
@@ -76,7 +81,7 @@ def apply(S, api):
                 if clear: T += [row(m, z, l, e * gv.uniform(.9, 1.15), sp, sd) for l in lats]
                 m += n + gv.uniform(.6, 1.5) * rest
     T += [row(plan.CREEK - 75, plan.CREEK - 14, l, 13, ['castagno0', 'castagno1'], s, .1) for s in both for l in (12, 20)] + [row(plan.CREEK + 14, plan.CREEK + 70, l, 13, ['castagno0'], 'left', .1) for l in (12, 20)]
-    T += [row(a, b, l, 15, ['afir0', 'aspruce0'], s, .35) for a, b in ((26030, 26540),) for s in both for l in (40, 46)]
+    T += [row(a, b, l, 15, ['afir0', 'aspruce0'], s, .35) for a, b in ((26030, 26540),) for s in both for l in (29, 51, 58)]
     S['noGantryM'] = [16380, 23900, {'start': 3500}]
     S['bridges'] = [{'fromM': plan.CREEK - 11, 'toM': plan.CREEK + 11, 'name': 'Molino Creek'}]; S['bridgeColors'] = {'structure': '#a98e68', 'rail': '#c0a67c'}
     c = [(x, y) for x, y in ((-150, 0), (-110, 3), (-75, -4), (-45, 3), (-20, 0), (0, 0), (20, 1), (50, -4), (90, 4), (140, 0))]; S['streams'] = [{'name': 'Molino Creek', 'path': [list(W.at(plan.CREEK + d, r)) for r, d in c], 'widthM': 5.5, 'minRoadM': 0, 'roadKeepM': 0, 'belowRoadM': 3.2, 'bedM': .4, 'color': '#5a6a52', 'bank': False, 'beck': .5}]
@@ -84,4 +89,4 @@ def apply(S, api):
     S['sights'] = [w('The gate of hoodoos', 15232, 18, 26, 26), w('The towers of Windy Point', 16130, 24, 31, 40), w('The tower on the bend', 14020, 24, 31, 26), w('The street of Summerhaven', 26150, 0, 9, 60)]
 
 
-OPEN = [(6700, 7560, ('left', 'right')), (17040, 17620, ('left',)), (18340, 18460, ('right',)), (19020, 19280, ('left',)), (21240, 21660, ('left',)), (22960, 23420, ('left',)), (23860, 24080, ('left',)), (24540, 24760, ('left',)), (11050, 11180, ('right',))]
+OPEN = [(6700, 7560, ('left', 'right')), (17040, 17620, ('left',)), (18340, 18460, ('right',)), (19020, 19280, ('left',)), (21240, 21660, ('left',)), (22960, 23420, ('left',)), (23860, 24080, ('left',)), (24540, 24760, ('left',)), (21105, 21175, ('right',)), (24350, 24410, ('right',)), (11050, 11180, ('right',))]

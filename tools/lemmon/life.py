@@ -21,11 +21,19 @@ def apply(S, api):
     for x, y, h, r, c in ((-330, -330, 1662, 15, ('#d8402f', '#f4ead2')), (-520, -470, 1692, 18, ('#e8a82e', '#c8452a', '#f4ead2')), (-120, -560, 1640, 16, ('#2f6fa8', '#f0c24a')), (-700, -240, 1684, 18, ('#7a3f8a', '#f2b632')), (-820, -640, 1722, 20, ('#2f8f86', '#f4ead2', '#e0632e')), (-330, -820, 1655, 18, ('#e0632e', '#f4ead2')), (200, -640, 1684, 17, ('#c8322f', '#f0c24a', '#2f5f9a')), (-1080, -330, 1700, 19, ('#f0b429', '#2f6f9f')), (-560, -1080, 1720, 20, ('#d8402f', '#f0c24a')), (-1180, -900, 1685, 20, ('#3f8a5a', '#f4ead2')),
                           (60, -980, 1712, 18, ('#f0c24a', '#d8402f')), (-900, -1180, 1668, 19, ('#2f5f9a', '#f4ead2', '#d8402f')), (-1500, -620, 1735, 20, ('#e0632e', '#2f8f86')), (440, -960, 1670, 17, ('#7a3f8a', '#f4ead2')), (-250, -1300, 1690, 19, ('#2f8f86', '#f0c24a')), (-1450, -1250, 1705, 21, ('#c8322f', '#f4ead2'))):
         la, lo = (float(q) for q in ll(x, y)); g = W.ground(la, lo); d = [(((W.Q[i, 0] - lo * W.KX) ** 2 + (W.Q[i, 1] - la * W.R) ** 2) ** .5, i) for i in range(int(15200 / 2), int(16500 / 2), 5)]; r_, i = min(d); side = W.off(la, lo, i * 2)[1]; items.append({'atM': i * 2, 'side': 'left' if side < 0 else 'right', 'latM': round(r_), 'upM': round(h - g), 'r': r, 'paints': list(c), 'swayM': 9})
+    # and a second flock over the other desert, for the last look from the end of the road
+    import math, numpy as np
+    e = np.array(W.xy(*W.at(W.END, 0))); z = W.ele(W.END)
+    for brg, far, h, r, c in ((318, 300, -26, 15, ('#d8402f', '#f4ead2')), (334, 430, 14, 17, ('#e8a82e', '#c8452a', '#f4ead2')), (306, 520, 8, 17, ('#2f6fa8', '#f0c24a')), (326, 760, -60, 19, ('#7a3f8a', '#f2b632')), (345, 820, 6, 20, ('#2f8f86', '#f4ead2', '#e0632e')), (299, 900, 40, 20, ('#c8322f', '#f4ead2')), (314, 1150, 30, 22, ('#f0b429', '#2f6f9f'))):
+        la, lo = W.ll7(*(e + far * np.array([math.sin(math.radians(brg)), math.cos(math.radians(brg))])))
+        r_, side, m = min((r, s, m) for m in range(18000, 26760, 2) for r, s in (W.off(la, lo, m),) if abs(abs(s) - 90) < .4)      # (a balloon is hung square to the road: the nearest metre that has this spot at its side)
+        items.append({'atM': m, 'side': 'left' if side < 0 else 'right', 'latM': round(r_), 'upM': round(z + h - W.ground(la, lo)), 'r': r, 'paints': list(c), 'swayM': 9})
     S['balloons'] = {'riseM': [12000, 15000], 'glow': .25, 'list': items}
     # three climbers on the tower by the road
     S['roadKit']['items'].append({'asset': 'climbers', 'atM': 0, **_on_rock()})
 
 
 def _on_rock():
-    """where the climbers hang: on the road's side of the tower at km 16.13 (rock_kit.py), over its foot"""
-    la, lo = W.at(16130, 20.5); return {'ll': [la, lo], 'yaw': round((180 - W.head(16130) - 90) % 360, 1), 'y': round(W.ele(16130) + 3.0, 2), 'foot': False}
+    """where the climbers hang: on the face of the tower at km 16.13 that looks at the road (rock_kit.py: its middle 21.5 m out; that face, to the south-east, stands twelve metres from it all the way up)"""
+    import math
+    x, y = W.xy(*W.at(16130, 21.5)); a = math.radians(142); f = (math.sin(a), math.cos(a)); la, lo = W.ll7(x + f[0] * 12.1, y + f[1] * 12.1); return {'ll': [la, lo], 'yaw': round(math.degrees(math.atan2(-f[0], f[1])), 1), 'y': round(W.ele(16130) + 2.4, 2), 'foot': False}

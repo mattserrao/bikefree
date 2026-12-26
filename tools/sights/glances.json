@@ -3689,6 +3689,20 @@
    "downDeg": 4
   },
   {
+   "name": "The fire lookout",
+   "fromM": 24540,
+   "toM": 24640,
+   "lat": 32.400555,
+   "lon": -110.729818,
+   "topM": 20,
+   "maxDeg": 26,
+   "clearM": 120,
+   "easeM": 50,
+   "wideDeg": 0,
+   "backM": 0,
+   "liftM": 0.6
+  },
+  {
    "name": "A giant cookie",
    "fromM": 26045,
    "toM": 26085,
