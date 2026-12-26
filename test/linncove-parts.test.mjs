@@ -28,5 +28,5 @@ test('kept grass along the road (pale.mown): the shaders of a route that does no
   const { paleUniforms, paleGround } = await import('../js/engine/pale-stone.js'); const a = paleUniforms({ pale: { floors: [[9000, '#75673a']] } }), b = paleUniforms({ pale: { floors: [[9000, '#75673a']], mown: [6, 9] } });
   assert.equal(a.uMown, undefined); assert.equal(paleGround(a).key, '-pale'); assert.doesNotMatch(paleGround(a).late + paleGround(a).verge + paleGround(a).pars, /mown/i);
   assert.equal(paleGround(b).key, '-pale-mown'); assert.match(paleGround(b).late, /mownS/); assert.match(paleGround(b).verge, /mownS/);
-  for (const k of ['nameless', 'tarPads', 'oneShape']) assert.deepEqual(Object.entries(ENGINE_ROUTES).filter(([, r]) => r[k]).map(([id]) => id), k === 'oneShape' ? ['linncove', 'giants'] : ['linncove']);
+  for (const k of ['nameless', 'tarPads', 'oneShape']) assert.deepEqual(Object.entries(ENGINE_ROUTES).filter(([, r]) => r[k]).map(([id]) => id), k === 'oneShape' ? ['linncove', 'giants'] : k === 'tarPads' ? ['linncove', 'fuji'] : ['linncove']);
 });

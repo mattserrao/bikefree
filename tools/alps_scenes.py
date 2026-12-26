@@ -149,7 +149,9 @@ def furka():
     P += [put('al_bus', GLE - 120, 'right', 8.5, facing='along', rot=90, clearM=7, unlessBuilt=3), put('al_motorrad', BEL - 70, up(BEL - 70), 7.5, facing='along', rot=0, clearM=3, unlessBuilt=2), put('al_motorrad', FIN - 190, 'right', 7.5, facing='along', rot=0, clearM=3, unlessBuilt=2)] + parked(R, [(m, R.choice(('left', 'right'))) for m in (200, 340, 900, 2350, GLE - 170, GLE + 90, GLE + 102, 9800, 12200, BEL - 110, BEL + 130, FIN - 230, FIN - 216)])
     S['life'] = {'kit': 'wildlife', 'name': 'Furka', 'ravens': 5, 'eagles': 2, 'moments': [{'kind': 'marmot', 'atM': 10300, 'count': 2, 'where': 'uphill', 'lateralM': [10, 20], 'spacingM': 7}], 'cows': cows((1050, 200, 8), (1850, 220, 9), (2350, 200, 7), (6950, 260, 12), (8200, 260, 8)), 'marmots': [{'atM': 11900, 'radiusM': 160, 'count': 3}]}
     S['finishView'] = {**FINISH_VIEW, 'brakeMps2': 4, 'bearingDeg': 262, 'side': 'left', 'pushM': 8, 'liftM': 13, 'pitchDeg': 0, 'arcM': 8, 'arcUpM': 5}
-    S['preview'] = {'positionM': 13450, 'camera': 'chase'}; return S
+    S['preview'] = {'positionM': 13450, 'camera': 'chase'}
+    from furka import dress      # [furka treatment, 26 Dec 2026] the glacier over its cliff, the walled bends, Gletsch, the train, the pass: tools/furka/
+    return dress(S, sys.modules[__name__])
 
 
 # ====================================================================================== Grossglockner

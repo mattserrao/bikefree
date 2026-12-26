@@ -70,7 +70,7 @@ FINISH = {
     'haleakala': F('lava', 'morning', 95, ground='#93856f'),
     # Norway, New Zealand (the sun in the north there)
     'atlantic': F('fjord', 'afternoon', 246, snow=.5), 'dalsnibba': F('fjord', 'morning', 118, high=900, snow=.85), 'lofoten': F('fjord', 'day', no=('light',), scrub={'kinds': {'juniper': 3, 'heather': 1}, 'perHa': 45, 'stones': 1.1, 'tufts': 0, 'edge': {}}), 'trollstigen': F('fjord', 'late', 300, relief={'hold': [{'lat': 62.4618, 'lon': 7.65, 'radiusM': 420}, {'lat': 62.4726, 'lon': 7.6396, 'radiusM': 480}, {'lat': 62.4858, 'lon': 7.7176, 'radiusM': 520}, {'lat': 62.481, 'lon': 7.7306, 'radiusM': 520}, {'lat': 62.4726, 'lon': 7.6994, 'radiusM': 520}, {'lat': 62.4618, 'lon': 7.7514, 'radiusM': 520}, {'lat': 62.4498, 'lon': 7.7072, 'radiusM': 520}]}, snow=.8),
-    'aoraki': F('tussockland', 'day', 30, snow=1.2, snowLineM=1500), 'crownrange': F('tussockland', 'afternoon', 318, snow=.8), 'milford': F('rainforest', 'day', 335, snow=.75), 'queenstown': F('tussockland', 'afternoon', 330, snow=.85),
+    'aoraki': F('tussockland', 'morning', 114, snow=1.2, no=('light', 'relief')), 'crownrange': F('tussockland', 'afternoon', 318, snow=.8), 'milford': F('rainforest', 'day', 335, snow=.75), 'queenstown': F('tussockland', 'afternoon', 330, snow=.85),
     # the Andes and Colombia (the old streets keep their own light)
     'deathroad': F('cloudforest', 'afternoon', no=('light',)), 'machupicchu': F('cloudforest', 'morning', no=('light',), relief={'hold': [{'lat': -13.16365, 'lon': -72.545, 'radiusM': 330}]}), 'uyuni': F('lava', 'day', no=('light', 'scrub', 'relief')), 'vallesagrado': F('drycanyon', 'late', no=('light',), snow=.6),
     'chicamocha': F('drycanyon', 'late', no=('light',)), 'cocora': F('cloudforest', 'morning', no=('light',)), 'letras': F('paramo', 'morning', no=('light',), snow=.95), 'km18': F('cloudforest', 'morning', no=('light',)), 'picodeaguila': F('cloudforest', 'morning', no=('light',)),
@@ -132,7 +132,7 @@ SIGHTS = {
     'shimanami': [g('Kurushima-Kaikyō Bridge', 34.12, 132.99, h=180, w=4000, minDeg=4)],
     'snaefell': [g('Snaefell', 54.263, -4.462, 621, w=2500)],
     'machupicchu': [g('Huayna Picchu', -13.156086, -72.545535, 2806, w=260), g('The citadel', -13.16185, -72.5451, 2452, w=220), g('Putucusi', -13.153, -72.53, 2560, w=600)],
-    'vallesagrado': [g('Ollantaytambo', -13.258, -72.265, h=60, w=300, minDeg=3)],
+    'vallesagrado': [g('Ollantaytambo', -13.25769, -72.26645, 2908, w=165, minDeg=3), g('The white mountain', -13.23847, -72.35202, 6200, w=3600)],
     'meteora': [g('Varlaam', 39.7246, 21.6296, h=230, w=130), g('The Great Meteoron', 39.7258, 21.6257, h=250, w=170)],
     'siena': [g('Torre del Mangia', 43.318, 11.3317, h=102, w=12, minDeg=3)],
     'ventoux': [g('The summit', 44.1739, 5.2785, 1909, w=3000)],
