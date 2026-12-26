@@ -23,10 +23,8 @@ for _k in range(3): thing(f'sc_barca{_k}', 420, 1.2)(lambda far, k=_k: T.barca(k
 
 
 @thing('sc_marge', 900, 0)
-def marge(far):      # 8 m of an olive terrace: its wall, its red earth, dry grass at the edge
-    m = M(3); K.stones(m, (4.03, 0), (-4.03, 0), -1.8, 1.5, far, 300, 1.05, STONES, '#94855f'); m.box(0, 1.42, .25, 8.06, .14, .55, COPE); m.box(0, -1.6, 2.7, 8.06, 3.06, 5.2, '#a5703f'); [K.stones(m, (q * 4.03, 5.2), (q * 4.03, 0), -1.8, 1.5, True, 310, 1., STONES) if q > 0 else K.stones(m, (q * 4.03, 0), (q * 4.03, 5.2), -1.8, 1.5, True, 311, 1., STONES) for q in (-1, 1)]; R = np.random.default_rng(8)
-    for i in range(26 if not far else 8):
-        x, z, h = R.uniform(-3.8, 3.8), R.uniform(.6, 5), R.uniform(.25, .55); a = R.uniform(0, 3.14); d = np.array([math.cos(a), 0, math.sin(a)]) * .16; m.quad(np.array([x, 1.46, z]) - d, np.array([x, 1.46, z]) + d, np.array([x, 1.46 + h, z]) + d * 1.6, np.array([x, 1.46 + h, z]) - d * 1.6, ('#b7a35c', '#9aa05a', '#c9b56e')[i % 3], both=True)
+def marge(far):      # 8 m of an olive terrace: its wall, its red earth
+    m = M(3); K.stones(m, (4.03, 0), (-4.03, 0), -1.8, 1.5, far, 300, 1.05, STONES, '#94855f'); m.box(0, 1.42, .25, 8.06, .14, .55, COPE); m.box(0, -1.6, 2.7, 8.06, 3.06, 5.2, '#a5703f'); [K.stones(m, (q * 4.03, 5.2), (q * 4.03, 0), -1.8, 1.5, True, 310, 1., STONES) if q > 0 else K.stones(m, (q * 4.03, 0), (q * 4.03, 5.2), -1.8, 1.5, True, 311, 1., STONES) for q in (-1, 1)]
     return m
 
 
