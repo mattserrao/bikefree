@@ -12,6 +12,7 @@ def apply(S, api):
     S['herdSpots'] += [{'atM': 22680, 'side': 'left', 'lat': 24, 'kind': ['holstein'], 'count': 7, 'spreadM': 15, 'walk': .2, 'scale': 1.12}, {'atM': 23150, 'side': 'left', 'lat': 22, 'kind': ['icehorse'], 'count': 5, 'spreadM': 12, 'walk': .15, 'scale': 1.15}]
     # ---- the lookout: the café in the middle of the loop, tables on its lawn, balustrades, the round terrace over the drop
     it('cafe', 23540, 'left', 14, foot=False); [it('mesas', 23522 + 9 * j, 'left', 9.6 + (j % 2)) for j in range(4)]; [it('lampiao', m, 'left', 7.4) for m in range(23450, 23640, 26)]
+    S['roadKit'].setdefault('bare', []).extend([m, l, r] for m, l, r in ((END, 0, 9.5), (END - 1, 9, 6), (END - 1, -9, 6), (END + 7, 0, 9.5), (END, 14, 4), (END, -14, 4)))      # (nothing grows through the flags)
     it('mirante', END, 'right', 0, face='along', y=round(W.ele(END) + .03, 2), foot=False)
     [it('balaustre', m, 'left', 7.4, foot=False) for m in __import__('numpy').arange(END - 78, END - 8, 3.02)]
     # its garden: hydrangeas, flags, a dry-stone wall on the outside of the loop, a few old pines within it, cars by the café

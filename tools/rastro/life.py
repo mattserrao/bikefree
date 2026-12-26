@@ -1,4 +1,5 @@
 """Animals of the place, the race, the boards, open lines of sight."""
+import math
 from . import plan as P, way as W
 from .base import adder, sg
 
@@ -17,4 +18,5 @@ def apply(S, api):
     V = S['vegetation']; Z = V['zones']; foot = {'guamo': .3, 'roble': .22, 'mango': .16, 'yarumo': .14, 'platano': .1, 'encenillo': .08}; wet = {'roble': .3, 'guamo': .24, 'sarro': .2, 'yarumo': .12, 'encenillo': .14}; high = {'encenillo': .54, 'roble': .37, 'guayacan': .09}; top = {'araucaria': .9, 'encenillo': .1}
     Z.update(bands=[{'maxM': 520, 'mix': foot}, {'maxM': 1080, 'mix': wet}, {'maxM': 1330, 'mix': high}, {'mix': top}], town={'mango': .4, 'guamo': .6}); Z['broadleaf'] = wet; V['forestDensity'] = .9; V.pop('windows', None); S['treeTileM'] = 640
     S['viewLanes'] = [{'fromM': 17150, 'toM': 17330, 'widthM': 40}, {'fromM': 17640, 'toM': 17960, 'widthM': 46}, {'fromM': P.STACK[0], 'toM': P.STACK[1], 'widthM': 17}, {'fromM': 23380, 'toM': END, 'widthM': 60}] + [{'lat': W.at(P.FALL + a, -b)[0], 'lon': W.at(P.FALL + a, -b)[1], 'widthM': w} for a, b, w in ((0, 14, 34), (-14, 20, 26), (14, 20, 26), (0, 30, 30), (-34, 9, 16), (32, 10, 14), (-34, 26, 24), (-52, 18, 26), (-74, 14, 20))] + [{'lat': W.at(m, -l)[0], 'lon': W.at(m, -l)[1], 'widthM': w} for m, l, w in ((670, 12, 26), (700, 14, 30), (735, 16, 26), (700, 30, 26))]
+    ex, ey = W.pos(END); hd = math.radians(W.head(END - 6)); S['viewLanes'] += [{'lat': la, 'lon': lo, 'widthM': 36} for la, lo in (W.ll(ex + f * math.sin(hd), ey + f * math.cos(hd)) for f in (6, 20))]      # (nor up through the terrace)
     S['preview'] = {'positionM': 17790, 'camera': 'chase'}; S['placeReachM'] = {**S.get('placeReachM', {}), 'bz_placa': 400}

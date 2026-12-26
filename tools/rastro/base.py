@@ -18,7 +18,7 @@ def fence(it, a, b, sd, l, kind='cerca', holes=()):
     while m < b - 1:
         q = W.pos(m, sg(sd) * l); e = m
         while math.dist(q, W.pos(e, sg(sd) * l)) < 4 and e < m + 9: e += .25
-        if not any(x < (m + e) / 2 < y for x, y in holes): it(kind, (m + e) / 2, sd, l, foot=False, **({'up': .1} if kind == 'calcada' else {}))
+        if not any(x < (m + e) / 2 < y for x, y in holes): it(kind, (m + e) / 2, sd, l, foot=False, **({'up': .16} if kind == 'calcada' else {}))
         m = e
 def level(m, sd, lat, r, most=1.7):
     """does a thing of radius r stand there on fairly level ground, clear of every leg of the road?"""

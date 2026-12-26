@@ -12,7 +12,7 @@ from rastro import plan as P, way as W
 S, NOTE = W.S, 'tools/rastro/ground.py'; PATH = os.path.join(W.ROOT, 'routes/scenes/rastro-terrain.grid.bin.gz')
 
 
-def fan(out, x, y, r, eye, targets, clear=1.5, wide=.62, soft=5., keep=(9, 17), most=24.):
+def fan(out, x, y, r, eye, targets, clear=1.5, wide=.62, soft=5., keep=(9, 17), most=24., past=1.1):
     """nothing stands between an eye (x, y, height) and the points it is to see (after tools/dades/ground.py): the land is let down to the lines of sight, never more than `most`"""
     ex, ey, ez = eye
     if np.hypot(x - ex, y - ey).min() > 2200: return out
@@ -21,6 +21,10 @@ def fan(out, x, y, r, eye, targets, clear=1.5, wide=.62, soft=5., keep=(9, 17), 
     B, D = np.arange(T[:, 0].min(), T[:, 0].max() + .8, .8), np.arange(0, T[:, 1].max() + 12, 12.); C = np.full((len(B), len(D)), np.nan)
     for i, q in enumerate(B):
         for _, dist, slope in T[np.abs(T[:, 0] - q) < 1.2]: k = D < dist - 6; C[i, k] = np.fmin(C[i, k], ez + D[k] * slope - clear)
+    # (past the last thing to be seen on a bearing the land may rise again, but evenly: no cliff round the edge of the cut)
+    X = np.arange(D[-1] + 12, D[-1] + 700, 12.); D = np.r_[D, X]; C = np.c_[C, np.full((len(B), len(X)), np.nan)]
+    for c in C:
+        if np.isfinite(c).any(): k = int(np.flatnonzero(np.isfinite(c))[-1]); c[k + 1:] = c[k] + past * (D[k + 1:] - D[k])
     for k in range(len(D)):
         ok = np.isfinite(C[:, k])
         if ok.any(): C[:, k] = np.interp(B, B[ok], C[ok, k])
@@ -64,8 +68,9 @@ def shape(h, la, lo):
     # ---- the plateau: a lawn within the loop, and past the end of the road the edge
     k = S(23330, 23440, m) * S(46, 30, r); out = out + (road - .12 - out) * k * S(2., 5., r) ; ex, ey = W.pos(W.END); q = np.hypot(x - ex, y - ey); hd = math.radians(W.head(W.END - 6)); ahead = (x - ex) * math.sin(hd) + (y - ey) * math.cos(hd); across = (x - ex) * math.cos(hd) - (y - ey) * math.sin(hd)
     pad = S(40, 26, np.hypot(np.maximum(0, np.abs(across) - 14), np.minimum(0, ahead + 10))) * S(17, 14.5, ahead); out = out + (W.ele(W.END) - .12 - out) * pad
-    out = out + (np.minimum(out, W.ele(W.END) - 2 - 1.5 * np.maximum(0, ahead - 15)) - out) * S(15, 19, ahead) * S(150, 90, np.abs(across)) * S(9, 14, r)
-    out = fan(out, x, y, r, (ex + 13 * math.sin(hd), ey + 13 * math.cos(hd), W.ele(W.END) + 7), L, clear=1.2, wide=.8, most=40, keep=(10, 19))
+    out = out + (np.minimum(out, W.ele(W.END) - 2 - 1.5 * np.clip(ahead - 15, 0, 34) + 1.0 * np.maximum(0, ahead - 60)) - out) * S(15, 19, ahead) * S(150, 90, np.abs(across)) * S(9, 14, r)
+    flags = S(15.2, 13.2, np.hypot(ahead - 1.2, across)) * S(1.6, 3., ahead); out = np.where(flags > 0, np.minimum(out, W.ele(W.END) - .12 - 4.2 * flags), out)      # (the land lies under the terrace's flags, not in them)
+    out = fan(out, x, y, r, (ex + 13 * math.sin(hd), ey + 13 * math.cos(hd), W.ele(W.END) + 7), L, clear=1.2, wide=.8, most=40, keep=(10, 19), past=1.2)
     # ---- and last the road's own bed: nothing of the land stands over it or falls away under its edge
     bed = S(15, 8, r); water = S(P.RIVER_HALF, P.RIVER_HALF + 4, d); out = out + (road - .12 - out) * bed * np.where(on > 0, water, 1); lo_, hi_ = road - .15 - 1.0 * np.maximum(0, r - 8.2), road + 1.7 * np.maximum(0, r - 7.5); out = out + (np.clip(out, lo_, np.maximum(lo_, hi_)) - out) * S(20, 12, r) * np.where(on > 0, water, 1)
     # (where two legs of a bend run closer than the grid can tell apart, the land keeps to the lower one: the upper stands on its wall)

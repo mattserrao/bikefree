@@ -24,8 +24,8 @@ def thing(name, reach=260, foot=.5, glow=None):
 
 @thing('poste', 900, .35, [15, '#ffcf8c', 1, 8.2])
 def poste(far):      # a lamp of the wall: a tapering concrete post, one arm out over the road (−z), its light a warm tongue
-    m = K(1); s = 7 if not far else 4; m.lathe(0, -.6, 0, [(.20, 0), (.17, 2), (.10, 8.9), (.03, 8.95)], s, CONCL); m.rod((0, 8.3, 0), (0, 8.75, -1.9), .05, .04, 4, STEEL); m.box(0, 8.62, -2.1, .34, .16, .8, STEEL); m.box(0, 8.55, -2.1, .28, .08, .7, WARM, glow=1)
-    if not far: m.box(0, 1.5, -.18, .34, .26, .03, '#f2c22e'); m.rod((0, 7.4, 0), (0, 8.5, -1.1), .025, .025, 3, STEEL)
+    m = K(1); s = 7 if not far else 4; m.lathe(0, -.6, 0, [(.15, 0), (.125, 2), (.075, 8.9), (.03, 8.95)], s, CONC); m.rod((0, 8.3, 0), (0, 8.75, -1.9), .05, .04, 4, STEEL); m.box(0, 8.62, -2.1, .34, .16, .8, STEEL); m.box(0, 8.55, -2.1, .28, .08, .7, WARM, glow=1)
+    if not far: m.box(0, 1.5, -.13, .22, .30, .02, '#d9ae2c'); m.rod((0, 7.4, 0), (0, 8.5, -1.1), .025, .025, 3, STEEL)
     return m
 
 
@@ -209,6 +209,38 @@ def quati(k):      # a coati: ringed tail up, long nose down; on the parapet or 
         return m
     return f
 for k in range(2): thing(f'quati{k}', 130, .4)(quati(k))
+@thing('moita', 700, 0)
+def moita(far):      # a clump of the jungle at a wall's foot: long arching leaves over a dark heart
+    m = K(63); R = m.R; m.marks = False; m.ball(0, .05, 0, .6, '#1f3316', 7 if not far else 5, sy=.7)
+    for i in range(34 if not far else 9):
+        a, l, u = i * 2.4 + R.uniform(-.2, .2), R.uniform(1.1, 1.9), R.uniform(.5, 1.35); w = R.uniform(.07, .12) * (1 if not far else 2.4); c, s = math.cos(a), math.sin(a); A, B, C_ = (.25 * c, .3, .25 * s), (l * .55 * c, .35 + u, l * .55 * s), (l * c, .25 + u * .55, l * s); t = tint(['#3f6628', '#4f7a30', '#35582a', '#628a3a'][i % 4], R.uniform(.85, 1.1))
+        for p, q, w0, w1 in ((A, B, w * .6, w), (B, C_, w, .015)): m.quad((p[0] - s * w0, p[1], p[2] + c * w0), (p[0] + s * w0, p[1], p[2] - c * w0), (q[0] + s * w1, q[1], q[2] - c * w1), (q[0] - s * w1, q[1], q[2] + c * w1), t, both=True)
+    return m
+@thing('azenha', 420, 0)
+def azenha(far):      # an overshot water wheel, its hub at 0, its flat side to the road
+    m = K(64); m.marks = False; n = 20 if not far else 10
+    for z in (-.55, .55): m.ring(0, 0, z, 2.5, .10, n, WOODD, axis=(0, 0, 1), sides=4); [m.rod((0, 0, z), (2.45 * math.cos(a), 2.45 * math.sin(a), z), .07, .06, 4, WOOD) for a in np.arange(0, 6.2, .785 if not far else 1.57)]
+    for i in range(n):
+        a = 6.283 * i / n; c, s = math.cos(a), math.sin(a); d = .34; p, q = (2.15 * c, 2.15 * s), (2.72 * c - d * s, 2.72 * s + d * c); m.quad((*p, -.55), (*p, .55), (*q, .55), (*q, -.55), WOODL, both=True)
+    m.lathe(0, 0, -1.5, [(.16, 0), (.16, 3.0)], 7, WOODD, axis=(0, 0, 1)); return m
+@thing('calha', 420, 0)
+def calha(far):      # the wheel's pier of stone and the wooden flume that brings its water from the right (+x)
+    m = K(65); m.box(0, -1.2, 1.35, 1.7, 4.5, .7, STONE); [m.box(5.2, 5.75, q, 9.4, .42, .07, WOODL) for q in (-.42, .42)]; m.box(5.2, 5.70, 0, 9.4, .06, .84, WOOD); m.box(5.2, 5.95, 0, 9.4, .05, .76, '#9fc4c4'); [m.rod((x, -.6, z), (x, 5.7, z), .10, .08, 5, WOODD) for z in (-.5, .5) for x in (3.4, 6.4, 9.2)]
+    m.quad((.5, 5.95, -.36), (.5, 5.95, .36), (-2.35, 3.0, .36), (-2.35, 3.0, -.36), '#d9ecee', both=True); m.quad((-2.35, 3.0, -.36), (-2.35, 3.0, .36), (-2.8, -.5, .36), (-2.8, -.5, -.36), '#c4dfe2', both=True); return m
+@thing('capela', 700, 0, [16, '#ffcf8c', 1, 2])
+def capela(far):      # the settlers' own chapel, all of wood: white boards, blue door, a small open belfry
+    m = K(66); Wd, L, h, r = 5.6, 9.2, 3.9, 3.3; WH, WS, BL = '#ece6d6', '#d6cfbd', '#3d6a8c'; m.box(0, -1.0, L / 2, Wd + .3, 1.25, L + .3, STONED); m.box(0, .25, L / 2, Wd, h - .25, L, WH)
+    for z, o in ((0, -1), (L, 1)): m.tri((-Wd / 2, h, z), (Wd / 2, h, z), (0, h + r, z), WH, (0, 0, o))
+    for q in (-1, 1): m.face((q * (Wd / 2 + .35), h - .38, -.4), (q * (Wd / 2 + .35), h - .38, L + .4), (0, h + r + .06, L + .4), (0, h + r + .06, -.4), TILE, (q * .76, .65, 0)); m.face((q * (Wd / 2 + .35), h - .46, -.4), (q * (Wd / 2 + .35), h - .46, L + .4), (0, h + r - .04, L + .4), (0, h + r - .04, -.4), WOODD, (-q * .76, -.65, 0))
+    if not far:
+        for k in range(1, 9): m.box(0, .25 + k * .43, -.012, Wd, .03, .02, WS); [m.box(q * (Wd / 2 + .008), .25 + k * .43, L / 2, .02, .03, L, WS) for q in (-1, 1)]
+    m.box(0, .25, -.05, 1.5, 2.5, .10, WHITE); m.box(0, .25, -.09, 1.2, 2.3, .08, BL); m.box(0, 4.35, -.05, .8, .8, .1, WARM, glow=.8); [m.box(0, .02 - .0 * i, -.55 - .4 * i, 2.2, .22 - .11 * i, .5, STONE) for i in range(2)]
+    for q in (-1, 1):
+        for z in (2.0, 4.6, 7.2): m.box(q * (Wd / 2 + .03), 1.3, z, .08, 1.7, 1.0, BL); m.box(q * (Wd / 2 + .05), 1.42, z, .08, 1.46, .78, WARM, glow=.6)
+    y = h + r - .35
+    for x in (-.55, .55):
+        for z in (.45, 1.55): m.box(x, y, z, .14, 1.7, .14, WHITE)
+    m.box(0, y, 1.0, 1.5, .5, 1.5, WH); m.box(0, y + 1.68, 1.0, 1.5, .12, 1.5, WHITE); m.lathe(0, y + 1.78, 1.0, [(1.12, 0), (.5, .8), (.02, 1.9)], 4, TILE); m.lathe(0, y + .95, 1.0, [(.30, 0), (.20, .22), (.10, .48), (.02, .54)], 9, '#8a6a34'); m.box(0, y + 3.6, 1.0, .07, .95, .07, STEEL); m.box(0, y + 4.15, 1.0, .5, .07, .07, STEEL); return m
 @thing('toco', 160, .3)
 def toco(far):      # a broken trunk with one bare branch over the road: the toucan's place
     m = K(61); s = 8 if not far else 5; m.lathe(0, -.4, 0, [(.24, 0), (.17, .7), (.15, 1.5), (.12, 2.15)], s, WOODD); m.rod((0, 1.45, 0), (-.95, 1.86, 0), .07, .04, s - 3, WOODD); m.ball(0, 1.72, 0, .13, MOSS, s, sy=.5)
@@ -217,7 +249,7 @@ def toco(far):      # a broken trunk with one bare branch over the road: the tou
 @thing('mirante', 900, 0)
 def mirante(far):      # the round lookout at the end of the road: a floor of pale flags in a half circle past the origin, a coped wall and a balustrade round it (−z: out over the drop), its foot in the rock
     m = K(50); R, n = 13., 30 if not far else 14; A = [math.radians(-12 + 204 * i / n) for i in range(n + 1)]; P = lambda a, r: (r * math.cos(a), -1.2 - r * math.sin(a)); rings = [2.6, 5.2, 7.8, 10.4, R]
-    m.face((-4.6, .0, 1.6), (-4.6, .0, -1.3), (4.6, .0, -1.3), (4.6, .0, 1.6), '#cbc5b6', (0, 1, 0))      # (the threshold: laid over the last of the road)
+    m.face((-3.5, .0, .1), (-3.5, .0, -1.3), (3.5, .0, -1.3), (3.5, .0, .1), '#cbc5b6', (0, 1, 0))      # (the threshold: laid over the last of the road)
     for i in range(n): p, q = P(A[i], rings[0]), P(A[i + 1], rings[0]); m.tri((0, 0, -1.2), (p[0], 0, p[1]), (q[0], 0, q[1]), CONCL, (0, 1, 0))
     for k, (r0, r1) in enumerate(zip(rings, rings[1:])):
         for i in range(n):

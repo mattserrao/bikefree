@@ -70,7 +70,7 @@ def apply(S, api):
     for p, d in zip(pits, deep): p['pitM'] = d
     S['sunkLanes'] = pits
     # the living rock on the hill's side: thick and green at the foot, black and bare in the middle, golden moss at the top; bromeliads in flower
-    S['ledgeRock'] = {'spans': [*P.ROCK, [FOOT + 30, TOP - 60]], 'footM': 4.9, 'edgeM': 60, 'maxM': 9, 'minM': .35, 'deepM': 0, 'level': [[11000, TOP]], 'color': '#34382f', 'color2': '#565a4c', 'green': ['#1f3312', '#465f26'], 'plants': 1, 'seed': 12, 'tall': [[17380, 17560, 16], [18420, 18700, 15], [20560, 20720, 16]], 'gaps': [[m - 9, m + 9] for m in T] + [[m - 9, m + 9] for m, _, _ in FANS] + behind(),
+    S['ledgeRock'] = {'spans': [*P.ROCK, [FOOT + 30, TOP - 60]], 'footM': 4.9, 'edgeM': 60, 'maxM': 9, 'minM': 1.5, 'deepM': 0, 'level': [[11000, TOP]], 'color': '#34382f', 'color2': '#565a4c', 'green': ['#1f3312', '#465f26'], 'plants': 1, 'seed': 12, 'tall': [[17380, 17560, 16], [18420, 18700, 15], [20560, 20720, 16]], 'gaps': [[m - 9, m + 9] for m in T] + [[m - 9, m + 9] for m, _, _ in FANS] + behind(),
                       'chapters': [[13000, {'tint': '#a9b4a0', 'grow': -.04, 'plants': 1.4, 'vines': .36}], [FOOT, {'tint': '#b7c0a8', 'grow': -.06, 'plants': .5, 'vines': .34}], [18300, {'tint': '#a2a8a2', 'grow': -.16, 'plants': .35, 'vines': .26, 'red': .25}], [20400, {'tint': '#b9b39c', 'grow': -.12, 'plants': .3, 'vines': .15, 'red': .5}]]}
     S['ledgeFalls'] = [{'name': 'Fio de água', 'atM': m, 'side': W.uphill(m), 'wideM': w, 'fromLat': 5.2, 'highM': 8, 'toLat': 5.0, 'edgeM': 5.2, 'downM': 0, 'thick': .5, 'spray': .5} for m, w in ()]
     # ---- the lamps: posts, the light at their heads that comes on leg by leg, the pools under them
@@ -78,6 +78,17 @@ def apply(S, api):
     S['lampRise'] = {'lamps': {'fromM': 17715, 'fullM': 17822, 'points': first, 'colors': ['#ffc878', '#ffbd68', '#ffd692'], 'sizeM': .62, 'k': 1.25}}
     S['coastLights'] = {'fromM': 16200, 'fullM': 16420, 'points': near, 'colors': ['#ffc878', '#ffd692'], 'sizeM': .5, 'k': 1.1}
     # (the pools of light on the road itself: road.poured in js/engine/routes.js, a lamp every 36 m from km 16.35)
+    # ---- green over every wall's foot, where land and concrete meet, and over the walls' ends
+    r = np.random.default_rng(5); Q = np.arange(FOOT - 60, TOP + 60, 6.); QX = np.array([W.pos(a) for a in Q])
+    def clear(m, l):      # (well off every other leg)
+        x, y = W.pos(m, l); k = np.abs(Q - m) > 40; return float(np.hypot(QX[k, 0] - x, QX[k, 1] - y).min()) > 9.5
+    for p in pits:
+        for m in np.arange(p['fromM'] + 6, p['toM'] - 6, 2.6):
+            l = sg(p['side']) * (6.4 + r.uniform(-.2, .9))
+            if clear(m, l): it('moita', m, p['side'], abs(l), foot=False, rot=int(r.integers(360)), scale=round(float(r.uniform(.8, 1.45)), 2))
+    for t in T:
+        sd = 'right' if W.turn(t) > 0 else 'left'
+        for a in (-15, -13, -11, 11, 13, 15): it('moita', t + a, sd, 5.3 + float(r.uniform(0, .7)), foot=False, rot=int(r.integers(360)), scale=round(float(r.uniform(.42, .68)), 2))
     # ---- small finds and people at some bends
     up = W.uphill(18262, 12); it('caminhao', 18262, up, 6.6, face='along', rot=0); S['groundSteam'] = {'vents': [{'atM': 18265.6, 'side': up, 'lat': 6.6, 'highM': 5, 'wideM': 2.4, 'thick': .7, 'puffs': 16, 'upM': 1.9}], 'color': '#dfe3ea'}
     people(S, *[(m, sd, [4.9, 6.0], 9, n, 'cheer', 'road') for m, sd, n in FANS])
