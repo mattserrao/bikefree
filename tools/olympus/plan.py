@@ -9,7 +9,7 @@ def ll(x, y): return LAT0 + np.asarray(y) / KY, LON0 + np.asarray(x) / KX
 def xy(la, lo): return (np.asarray(lo) - LON0) * KX, (np.asarray(la) - LAT0) * KY
 
 NEW = 3200      # metres of the new last climb
-PEAK = (-12900., -6600., 4950.)      # the mountain of the gods: x, y, height (really 2,917 m, and hidden by its own foothills)
+PEAK = (-13857., -7458., 3680.)      # the mountain of the gods: x, y, height (really 2,917 m, and hidden by its own foothills)
 BENDS = [(-7985, -2060), (-8230, -2230), (-8560, -2190), (-8800, -2290), (-8850, -2530), (-8700, -2740), (-8720, -2960), (-8940, -3110)]      # the new road's way up
 
 # ---- where things stand, in the ride's own metres (way.py)

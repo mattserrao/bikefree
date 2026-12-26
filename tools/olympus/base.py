@@ -27,6 +27,7 @@ def apply(S, api):
     # the mountain; the sea of cloud that gathers as one comes out over it, and climbs behind the rider to the palace's foot
     S['landPaint'] = {'file': 'textures/land/olympus.webp', 'box': json.load(open(os.path.join(plan.ROOT, 'tools/olympus/box.json'))), 'nearM': 4.6}
     S['sculptedRock'] = {'file': 'models/olympus/rock.bin.gz', 'nearM': 9000, 'farM': 17000, 'reachM': 60000, 'overLand': True, 'phone': {'_peak': .5}}
-    la, lo = ll(*plan.PEAK[:2]); S['sights'] = [{'name': 'The palace of the gods', 'lat': round(float(la), 5), 'lon': round(float(lo), 5), 'topM': 4300, 'wideM': 2600}]
+    la, lo = ll(*plan.PEAK[:2]); S['sights'] = [{'name': 'The palace of the gods', 'lat': round(float(la), 5), 'lon': round(float(lo), 5), 'topM': 3500, 'wideM': 2600}]
+    S['summitLight'] = {'azDeg': 92, 'upDeg': 14, 'color': '#ffab66', 'softM': 420, 'assets': 'none', 'rock': 'olympus_(palace|peak)', 'keys': [[0, 2200, 1.5], [3000, 2350, 1.1], [7600, 2700, .7], [8900, 2860, 1.0], [plan.CLEFT - 30, 2860, 1.1], [plan.CLEFT + 80, 2300, .9], [W.END, 2400, .8]]}
     S['cloudSea'] = {'topM': 930, 'reliefM': 90, 'cover': .97, 'windMps': 3, 'windDeg': 70, 'lit': '#fff1da', 'shade': '#b7b3c6', 'rim': '#ffd9a0', 'visibilityM': 60000, 'reachM': 34000, 'aboveM': [1090, 1118], 'riseM': [1090, 1300, 1190], 'puff': 1, 'cool': .4}
     S['finishView'] = {**{k: v for k, v in api['FINISH_VIEW'].items() if k != 'viewDeg'}, 'coastM': 24, 'brakeMps2': 3, 'side': 'left', 'bearingDeg': 228, 'pushM': -10, 'liftM': 3, 'pitchDeg': 17, 'arcM': 6, 'arcUpM': 3, 'clearM': 300}; S['preview'] = {'positionM': 20350, 'camera': 'chase'}
