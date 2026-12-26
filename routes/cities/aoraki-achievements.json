@@ -35,8 +35,8 @@
    {
     "id": "village",
     "name": "Mount Cook Village",
-    "lat": -43.735623,
-    "lon": 170.101227,
+    "lat": -43.731406,
+    "lon": 170.110559,
     "r": 80
    }
   ],
@@ -44,8 +44,8 @@
    {
     "id": "finish",
     "name": "Finish, Mount Cook Village",
-    "lat": -43.736059,
-    "lon": 170.098803,
+    "lat": -43.729343,
+    "lon": 170.110368,
     "r": 40
    }
   ]
