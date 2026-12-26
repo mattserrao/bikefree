@@ -64,13 +64,14 @@ def shape(A, L, far=False):
     # the brink above the last bends: the shoulder that stood before the view comes down to a line from the saddle to the lower road
     a, b = plan.BRINK; k = S(a - 30, a + 60, m) * S(b + 40, b - 30, m) * (side > 0) * S(7, 12, r); A = A + np.minimum(0, e - 1.2 - .62 * np.maximum(0, r - 9) - A) * k * S(130, 80, r)
     A = rock(A, L)
-    for a, b, o, s in ((*plan.BIRETWO, 22, 30), (*plan.TOWN, 23, 26), (*plan.ITEN, 26, 34)): A = street(A, L, a, b, o, s)
+    for a, b, o, s in ((*plan.BIRETWO, 22, 30), (*plan.TOWN, 23, 26), (*plan.ITEN, 72, 60)): A = street(A, L, a, b, o, s)
     for a, b, sd, lat, w, _ in plan.PATHS: A = street(A, L, a, b, lat + w / 2 + 2.2, 13, right=1 if sd == 'right' else -1)
     k = S(20140, 20260, m) * S(20840, 20740, m) * (side < 0) * S(7, 12, r); A = A + np.minimum(0, e + 1.5 + .16 * r - A) * k * S(150, 105, r)      # (the scree lies low where one looks up at the waterfall)
     T = plan.TRACK; A = pad(A, L, T['m'], T['right'], T['straight'] + 2 * T['r'] + 26, 2 * T['r'] + 26, drop=1.5, soft=46); T = plan.SCHOOL; A = pad(A, L, T['m'], T['right'], T['along'] + 8, T['out'] + 8, soft=26, y=way.ele(T['m']) + .4)
-    for q in plan.DECKS: cx, cz = way.plan(q, 10.2); i = way.idx(q); dx, dz = x - cx, z - cz; u, v = np.abs(dx * way.FX[i] + dz * way.FZ[i]), np.abs(-dx * way.FZ[i] + dz * way.FX[i]); A = A + np.minimum(0, way.ele(q) - 2.2 - A) * S(13, 8.5, u) * S(9, 4.5, v) * S(4.6, 7, r)      # (no ground through the look-outs' floors)
+    for q in plan.DECKS: cx, cz = way.plan(q, 12.2); i = way.idx(q); dx, dz = x - cx, z - cz; u, v = np.abs(dx * way.FX[i] + dz * way.FZ[i]), np.abs(-dx * way.FZ[i] + dz * way.FX[i]); A = A + np.minimum(0, way.ele(q) - 2.2 - A) * S(13, 8.5, u) * S(9.5, 5, v) * S(5.6, 8, r)      # (no ground through the look-outs' floors)
     for q, sd in plan.STOPS: A = pad(A, L, q, sd * 14, 24, 13, soft=16)      # (level ground under the roadside shops)
-    P = way.plan(way.END); d = np.hypot(x - P[0], z - P[1]); A = A + (way.ele(way.END) - .2 - A) * S(150, 60, d) * S(8, 12, r) * .9      # (the square past the line)
+    P = way.plan(way.END); d = np.hypot(x - P[0], z - P[1]); b = np.degrees(np.arctan2(x - P[0], -(z - P[1]))) % 360; A = A + np.minimum(0, way.ele(way.END) + 38 - .138 * d - A) * S(84, 92, b) * S(120, 112, b) * S(500, 620, d) * S(3200, 2400, d) * S(12, 40, r)      # (from over the square one sees down the street, past the brink and to the valley's floor)
+    A = A + (way.ele(way.END) - .2 - A) * S(150, 60, d) * S(8, 12, r) * .9      # (the square past the line)
     return A
 
 
@@ -83,6 +84,7 @@ def main():
     A = full(G); H = G.H; ny, nx = A.shape; L = lay(H, ny, nx); B = A.copy(); hole = B < 900; B[hole] = median_filter(B, 9)[hole] if hole.sum() < 4000 else np.maximum(B[hole], 1000); print('holes mended', int(hole.sum())); D = shape(B, L) - A; D = np.where(L['r'] < 6, 0, D); D = np.round(gaussian_filter(D, .6) * S(9, 30, L['r']) + D * (1 - S(9, 30, L['r'])), 2)
     G.each(lambda h, la, lo: h + map_coordinates(D, [(H['north'] - np.broadcast_to(la, h.shape)) / (H['north'] - H['south']) * (ny - 1), (np.broadcast_to(lo, h.shape) - H['west']) / (H['east'] - H['west']) * (nx - 1)], order=1, mode='nearest')); G.save(NOTE); print('raised', D.max().round(1), 'cut', D.min().round(1), 'cells changed', int((np.abs(D) > 1).sum()))
     d = json.loads(subprocess.check_output(['git', '-C', way.ROOT, 'show', f'origin/main:{FAR}'])); n = d['n']; h = np.frombuffer(base64.b64decode(d['h']), '<i2').reshape(n, n).astype(float) + d['base']; q = (np.arange(n) - (n - 1) / 2) * d['cellM']; la0, lo0 = d['center']; x, z = np.meshgrid(q, q); la, lo = la0 - z / way.K, lo0 + x / (way.K * np.cos(np.radians(la0))); X, Z = way.xz(la, lo); r, m, side, e = way.near(X, Z)
+    f = lambda k, w: noise(X, Z, w, k); far = S(12500, 17500, X); ridge = 1 - np.abs(f(41, 5200) * .7 + f(42, 2300) * .3) * 1.5; up = np.maximum(0, h - 1180) * .55 + 620 * np.clip(ridge, 0, 1) ** 1.5 * S(15500, 20500, X) * S(46000, 34000, X); h = h + up * far      # (the Tugen Hills across the valley: higher, with crests, so that the floor lies between two walls)
     h2 = shape(h, dict(x=X, z=Z, r=r, m=m, side=side, e=e), far=True); d['h'] = base64.b64encode(np.clip(np.round(h2 - d['base']), 0, 32767).astype('<i2').tobytes()).decode(); d['shaped'] = NOTE; json.dump(d, open(os.path.join(way.ROOT, FAR), 'w'), separators=(',', ':')); print('far land: cut at most', (h2 - h).min().round(), 'raised', (h2 - h).max().round())
 
 

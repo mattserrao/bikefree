@@ -46,35 +46,43 @@ def apply(S, api):
         for s, key in (('left', '-14'), ('right', '14')):
             b = bank[key][min(len(bank[key]) - 1, int(m // 25))]
             if -2.2 < b < 5.5 and not any(abs(q['atM'] - m) < 20 and q['side'] == s and not q['asset'].startswith(('ukuta', 'mahindi')) for q in I if 'atM' in q):
-                put(('ukuta', 'ukuta1')[int(m / 6) % 2], m, s, 9.2, foot=False)
-                if int(m / 6) % 2 == 0: put('mahindi', m + 1, s, 12.6); 
-                if int(m / 6) % 4 == 0: put('mahindi', m + 2, s, 17.6, rot=180)
+                put(('ukuta', 'ukuta1')[int(m / 6) % 2], m, s, 10.6 if s == 'left' and m < 16910 else 9.2, foot=False)
+                if int(m / 6) % 2 == 0: put('mahindi', m + 1, s, 13.6); 
+                if int(m / 6) % 4 == 0: put('mahindi', m + 2, s, 18.4, rot=180)
         m += 6
     # 5. under the wall, in the wood
     sign('bao_maji', 20360); sign('bao_run', 22080); put('rundo', 23260, 'left', 8.0); put('rundo', 16900, 'right', 8.0)
     # 6. the look-outs over the drops
-    for m in plan.DECKS: put('kitazamio', m, 'right', 9.6, 'road', y=round(way.ele(m) - .06, 2), foot=False); put('scope', m + 3, 'right', 12.2, 'away', y=round(way.ele(m) + .02, 2))
+    for m in plan.DECKS: put('kitazamio', m, 'right', 11.5, 'road', y=round(way.ele(m) - .02, 2), foot=False); put('scope', m + 3, 'right', 14.0, 'away', y=round(way.ele(m) + .06, 2))
     sign('bao_view', 18360, 'left'); sign('bao_view', 24620, 'left'); sign('bao_view', 26640, 'left')
     # 7. Iten: a closed high street to the line, and a square behind it
     row('left', 27098, 27300, ['duka7', 'duka1', 'duka4', 'ghorofa1', 'duka3', 'duka0', 'duka5'], 10.4); row('right', 27092, 27300, ['duka9', 'duka2', 'duka8', 'ghorofa4', 'duka6', 'duka7'], 10.4)
     row('left', 27316, way.END + 6, ['ghorofa2', 'duka5', 'ghorofa0', 'ghorofa1', 'duka8', 'ghorofa3', 'duka9', 'ghorofa4'], 11.2, (.5, 1.4)); row('right', 27312, way.END + 6, ['ghorofa3', 'ghorofa1', 'duka1', 'ghorofa2', 'duka6', 'ghorofa0', 'duka3', 'ghorofa4'], 11.2, (.5, 1.4))
     for m, s, a in ((27130, 'right', 'bodas'), (27178, 'left', 'matatu'), (27236, 'right', 'matatu'), (27268, 'left', 'boda')): put(a, m, s, 6.9 if a == 'matatu' else 7.8, 'along' if a == 'matatu' else 'road')
     for d, l, y, a in ((20, -15, 90, 'ghorofa1'), (33, -15, 90, 'duka3'), (44, -15, 90, 'ghorofa4'), (20, 15, -90, 'ghorofa3'), (33, 15, -90, 'duka7'), (45, 15, -90, 'ghorofa2'), (66, -9, 180, 'ghorofa0'), (66, 4, 180, 'ghorofa2'), (66, 17, 180, 'ghorofa3'), (30, -8.6, 90, 'soko1'), (37, -8.6, 90, 'soko0'), (30, 8.6, -90, 'soko2'), (38, 8.6, -90, 'soko3')): past(a, d, l, y)
+    # the town behind the street: small houses on red earth, never in rows as straight as the street's
+    yards = []
+    for k, m in enumerate(range(27085, 27700, 17)):
+        for sd in (-1, 1):
+            for l in (33, 50, 68):
+                if R.random() < .16: continue
+                a, b = m + R.uniform(-5, 5), sd * (l + R.uniform(-4, 4)); la, lo = beside(a, b); I.append({'asset': ('nyumba', 'nyumba1', 'nyumba2')[(k * 7 + l + sd) % 3], 'll': [la, lo], 'yaw': round((way.head(min(a, way.END)) + sd * -90 + R.choice((0, 0, 90, 180)) + R.uniform(-14, 14)) % 360, 1)})
+        yards += [[m, sd * l, 12] for sd in (-1, 1) for l in (38, 58)] if m < way.END else []
     S['roadKit'] = {'kit': 'models/iten/street.json', 'items': [q for q in I], 'lie': {'ukuta': 6, 'ukuta1': 6}, 'shadow': {'none': ['mahindi', 'mound0', 'mound1', 'mound2', 'kiwanja', 'bao_run', 'bao_view', 'bao_track', 'bao_soko', 'bao_maji', 'scope']},
-                    'bare': [[q['atM'], -(q['lat'] - 1) if q['side'] == 'left' else q['lat'] - 1, 9] for q in I if q['asset'].startswith(('duka', 'soko')) and q.get('atM', 0) and not (190 < q['atM'] < 540 or 14830 < q['atM'] < 15450 or q['atM'] > 27000)] + [[q['atM'], -(q['lat'] + 6) if q['side'] == 'left' else q['lat'] + 6, 11] for q in I if q['asset'].startswith('shamba')] + [[m, s * 13, 13] for m in range(210, 450, 14) for s in (-1, 1)] + [[m, s * 13, 13] for m in range(14836, 15450, 14) for s in (-1, 1)] + [[m, s * 14, 14] for m in range(27090, 27680, 14) for s in (-1, 1)] + [[plan.SCHOOL['m'] + d, l, 15] for d in (-26, -10, 6, 22) for l in (-20, -34)] + [[27660, s, 22] for s in (-28, 28)]}
+                    'bare': [[q['atM'], -(q['lat'] - 1) if q['side'] == 'left' else q['lat'] - 1, 9] for q in I if q['asset'].startswith(('duka', 'soko')) and q.get('atM', 0) and not (190 < q['atM'] < 540 or 14830 < q['atM'] < 15450 or q['atM'] > 27000)] + [[q['atM'], -(q['lat'] + 6) if q['side'] == 'left' else q['lat'] + 6, 11] for q in I if q['asset'].startswith('shamba')] + [[m, s * 13, 13] for m in range(210, 450, 14) for s in (-1, 1)] + [[m, s * 13, 13] for m in range(14836, 15450, 14) for s in (-1, 1)] + [[m, s * 14, 14] for m in range(27090, 27680, 14) for s in (-1, 1)] + [[plan.SCHOOL['m'] + d, l, 15] for d in (-26, -10, 6, 22) for l in (-20, -34)] + [[27660, s, 22] for s in (-28, 28)] + yards}
     S['place'] = [q for q in S['place'] if q['asset'] == 'af_tao'] + api['at']('af_kichuguu', *[(m, sd, l) for m, sd, l in ((1500, 'left', 38), (2500, 'right', 40), (4100, 'right', 40), (5400, 'left', 38))], clear=3)
-    S['roadKit']['bare'] += [[m + d, 9.8, 6] for m in plan.DECKS for d in (-6, 0, 6)] + [[m, l, 15] for m in range(13838, 13980, 20) for l in (-17, -36, -56, -76, -92)]
+    S['roadKit']['bare'] += [[m + d, 11.8, 6] for m in plan.DECKS for d in (-6, 0, 6)] + [[m, l, 15] for m in range(13838, 13980, 20) for l in (-17, -36, -56, -76, -92)]
     # no tree grows into a house, a farm or the maize
-    big = {'shamba': 14, 'duka': 8, 'ghorofa': 11, 'mawe': 11, 'kanisa': 15, 'shule': 19, 'nyumba': 9, 'mahindi': 6, 'soko': 5, 'kiwanja': 80, 'jukwaa': 14, 'banda': 6, 'kitazamio': 12, 'rundo': 5}
+    big = {'shamba': 14, 'duka': 8, 'ghorofa': 11, 'mawe': 11, 'kanisa': 15, 'shule': 19, 'nyumba': 7, 'mahindi': 6, 'soko': 5, 'kiwanja': 80, 'jukwaa': 14, 'banda': 6, 'kitazamio': 12, 'rundo': 5}
     for q in I:
         r = next((v for k, v in big.items() if q['asset'].startswith(k)), 0)
         if not r: continue
         deep = {'shamba': 7, 'duka': 4, 'ghorofa': 5, 'mawe': 4, 'kanisa': 9}.get(q['asset'].rstrip('0123456789'), 0); la, lo = q['ll'] if 'll' in q else way.at(q['atM'], (q['lat'] + deep) * (-1 if q['side'] == 'left' else 1)); S['viewLanes'].append({'lat': la, 'lon': lo, 'widthM': r})
     # the race: people only at the start, in Tambach, at the last look-out and in Iten
     S['paving'] = []; D = S['raceDay']; D['barriers'] = [{'fromM': 0, 'toM': 128}, {'fromM': 27470, 'toM': END}]
-    D['crowd'] = [{'fromM': 0, 'toM': 122, 'perM': .55, 'rows': 2, 'flags': .1, 'orange': 0, 'cheer': .85, 'name': 'Kerio Valley'}, {'fromM': 15032, 'toM': 15082, 'perM': .4, 'rows': 1, 'flags': .1, 'orange': 0, 'cheer': .9, 'name': 'Tambach', 'barrier': False}, {'fromM': 26742, 'toM': 26782, 'perM': .4, 'rows': 1, 'flags': .12, 'orange': 0, 'cheer': .9, 'name': 'The look-out', 'barrier': False}, {'fromM': 27474, 'toM': END, 'perM': 1.0, 'rows': 2, 'flags': .1, 'orange': 0, 'cheer': .96, 'name': 'Iten'}]
+    D['crowd'] = [{'fromM': 0, 'toM': 122, 'perM': .55, 'rows': 2, 'flags': .1, 'orange': 0, 'cheer': .85, 'name': 'Kerio Valley'}, {'fromM': 15032, 'toM': 15082, 'perM': .4, 'rows': 1, 'flags': .1, 'orange': 0, 'cheer': .9, 'name': 'Tambach', 'barrier': False}, {'fromM': 27474, 'toM': END, 'perM': 1.0, 'rows': 2, 'flags': .1, 'orange': 0, 'cheer': .96, 'name': 'Iten'}]
     D['paint'] = [{'fromM': 40, 'toM': 160, 'perKm': 22, 'words': .85}, {'fromM': 27480, 'toM': END, 'perKm': 22, 'words': .85}]
-    S['finishView'] = {'coastM': 24, 'brakeMps2': 3.4, 'side': 'left', 'pushM': 430, 'liftM': 26, 'pitchDeg': -7, 'arcM': 8, 'arcUpM': 4, 'bearingDeg': 103, 'wideDeg': -8, 'holdS': 8, 'swingS': 9}
+    S['finishView'] = {'coastM': 24, 'brakeMps2': 3.4, 'side': 'left', 'pushM': 50, 'liftM': 44, 'pitchDeg': -7, 'arcM': 8, 'arcUpM': 4, 'bearingDeg': 103, 'wideDeg': -8, 'holdS': 8, 'swingS': 9}
 
 
 def T_Y(): return round(way.ele(plan.TRACK['m']) - 1.05, 2)

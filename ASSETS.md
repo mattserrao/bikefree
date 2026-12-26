@@ -8661,7 +8661,7 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 | textures/land/giants.webp | 384 | alpedhuez, amalfi, angliru, aoraki, apostles, athens |
 | textures/land/haleakala.webp | 55 | haleakala, js/app/place-hero.js, js/engine/cloud-fall.js, js/engine/glory.js, js/engine/land-paint.js, js/engine/more-trees.js |
 | textures/land/hellsgate.webp | 109 | hellsgate, js/app/place-hero.js, js/engine/column-skin.js, js/engine/ground.js, js/engine/land-kinds.js, js/engine/land-paint.js |
-| textures/land/iten.webp | 222 | glockner, iten, js/app/place-hero.js, js/app/snow-jump.js, js/engine/routes.js, js/kit/catalog.js |
+| textures/land/iten.webp | 181 | glockner, iten, js/app/place-hero.js, js/app/snow-jump.js, js/engine/routes.js, js/kit/catalog.js |
 | textures/land/jokulsarlon.webp | 332 | jokulsarlon, js/app/place-hero.js, js/engine/land-paint.js, js/engine/prop-models.js, js/engine/routes.js, js/engine/world.js |
 | textures/land/mapileng.webp | 76 | js/app/place-hero.js, js/engine/hagiang.js, js/engine/jungle-rock.js, js/engine/land-paint.js, js/engine/more-trees.js, js/engine/routes.js |
 | textures/land/ninhbinh.webp | 698 | js/app/place-hero.js, js/engine/delta-crops.js, js/engine/karst-skin.js, js/engine/routes.js, js/engine/world.js, js/kit/catalog.js |

@@ -287,7 +287,7 @@ def stand(far):      # five steps of concrete to sit on, a tin roof
 
 @thing('kitazamio', 900, .3)
 def lookout(far):      # the look-out: a stone terrace over the edge, a low wall round it, two benches
-    m = M(122); m.box(0, -6.0, 0, 16, 6.0, 8.2, '#8a7660'); m.box(0, -.02, 0, 16, .10, 8.2, '#c0ae92')
+    m = M(122); m.box(0, -6.0, 0, 16, 6.0, 8.2, '#8a7660'); m.box(0, -.02, 0, 16, .10, 8.2, '#96836a')
     for x, z, w, d in ((0, 3.9, 16, .5), (-7.75, .6, .5, 6.6), (7.75, .6, .5, 6.6)): stonewall(m, x, .05, z, w, .84, d, far, int(abs(x) + 3)); m.box(x, .88, z, w + .12, .10, d + .12, '#d0c0a4')
     if not far: [(m.box(x, .08, 2.4, 2.2, .44, .46, '#a8967c')) for x in (-3.5, 3.5)]
     return m

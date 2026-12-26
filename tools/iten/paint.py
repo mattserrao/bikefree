@@ -9,7 +9,7 @@ from citylib.grid_edit import Grid
 from scipy.ndimage import gaussian_filter, gaussian_filter1d, map_coordinates
 from iten import plan, way
 from iten.ground import PATH, S, full, noise
-OUT = os.path.join(way.ROOT, 'textures/land/iten.webp'); BOX = [.7480, .4680, 35.4900, 35.6400]; W, H = 1120, 2080      # (north, south, west, east; 15 m a pixel)
+OUT = os.path.join(way.ROOT, 'textures/land/iten.webp'); BOX = [.7480, .4680, 35.4900, 35.8000]; W, H = 1720, 1560      # (north, south, west, east; 20 m a pixel)
 rgb = lambda h: np.array([int(h[i:i + 2], 16) for i in (1, 3, 5)], float)
 
 
@@ -21,9 +21,9 @@ class Land:
 def main():
     L = Land(); lo, la = np.meshgrid(BOX[2] + (np.arange(W) + .5) / W * (BOX[3] - BOX[2]), BOX[0] - (np.arange(H) + .5) / H * (BOX[0] - BOX[1])); x, z = way.xz(la, lo); h = L.at(x.ravel(), z.ravel()).reshape(x.shape); r, m, side, e = way.near(x, z)
     mix = lambda A, B, k: A + (B - A) * np.clip(k, 0, 1)[..., None]; f = lambda s, k: .5 + .5 * (noise(x, z, s, k) * .55 + noise(x + s, z, s * .43, k + 50) * .3 + noise(x, z + s, s * .19, k + 90) * .15) * 1.6
-    gy, gx = np.gradient(h, 15.); sl = np.hypot(gx, gy)
+    gy, gx = np.gradient(h, 20.); sl = np.hypot(gx, gy)
     # the river lies along the lowest line of the floor, drawn a little nearer than in life, winding
-    east = x > np.interp(z[:, 0], [z.min(), z.max()], [4200, 4200])[:, None]; low = np.where(east, gaussian_filter(h, 6), 9e3); cx = x[0][np.argmin(low, 1)]; cx = gaussian_filter1d(cx, 60, mode='nearest'); cx = np.minimum(cx, x.max() - 500) - 900; zz = z[:, 0]; cx = cx + 210 * np.sin(zz / 610) + 120 * np.sin(zz / 247 + 1) + 60 * np.sin(zz / 118 + 2); dx = np.gradient(cx, zz); d = np.abs(x - cx[:, None]) / np.sqrt(1 + dx[:, None] ** 2)
+    east = (x > 4200) & (x < 9300); low = np.where(east, gaussian_filter(h, 6), 9e3); cx = x[0][np.argmin(low, 1)]; cx = gaussian_filter1d(cx, 60, mode='nearest'); cx = np.minimum(cx, 9000) - 900; zz = z[:, 0]; cx = cx + 210 * np.sin(zz / 610) + 120 * np.sin(zz / 247 + 1) + 60 * np.sin(zz / 118 + 2); dx = np.gradient(cx, zz); d = np.abs(x - cx[:, None]) / np.sqrt(1 + dx[:, None] ** 2)
     floor = S(1420, 1290, h) * S(500, 1100, r)
     C = np.ones((H, W, 3)) * rgb('#a8683f'); C = mix(C, rgb('#8d8a45'), S(.30, .74, f(760, 1))); C = mix(C, rgb('#c08a52'), S(.50, .82, f(420, 2)) * .7); C = mix(C, rgb('#55632a'), S(.50, .80, f(260, 3)) * .7)
     # fields on both banks: long plots, each its own colour
@@ -31,7 +31,9 @@ def main():
     on = S(1500, 700, d + 700 * (f(420, 6) - .5)) * (t > .18) * S(4, 14, edge); C = mix(C, plot, on * .92)
     # dry rivers of pale sand that come down from the cliffs
     for k, z0 in enumerate(np.linspace(z.min() + 1500, z.max() - 1500, 9)): zc = z0 + 260 * np.sin(x / 700 + k) + 120 * np.sin(x / 260 + 2 * k) + .12 * x; q = np.abs(z - zc); C = mix(C, rgb('#5f7033'), S(110, 45, q) * floor * .8); C = mix(C, rgb('#e2c190'), S(34, 14, q) * floor)
-    C = mix(C, rgb('#3f5d28'), S(230, 120, d + 60 * (f(130, 7) - .5))); C = mix(C, rgb('#c9b48a'), S(62, 40, d)); C = mix(C, rgb('#6f8f94'), S(40, 26, d)); A = floor * (.80 + .15 * f(240, 8))
+    C = mix(C, rgb('#3f5d28'), S(420, 230, d + 110 * (f(130, 7) - .5))); C = mix(C, rgb('#c9b48a'), S(84, 58, d)); C = mix(C, rgb('#8fb4bc'), S(56, 38, d)); A = floor * (.86 + .12 * f(240, 8))
+    # the Tugen Hills across the valley: dry, dusted blue by the distance
+    hill = S(11800, 14500, x + 900 * (f(2600, 31) - .5)); T_ = np.ones((H, W, 3)) * rgb('#7c7664'); T_ = mix(T_, rgb('#5f6a50'), S(.42, .60, f(1500, 32))); T_ = mix(T_, rgb('#927860'), S(.54, .70, f(900, 33)) * .8); C = mix(C, T_, hill); A = np.maximum(A, hill * .97)
     # the foot of the escarpment: red scree in the bays and under the wall
     for a_, b_, deep in plan.DROPS: k = S(a_ - 200, a_ + 60, m) * S(b_ + 200, b_ - 60, m) * (side > 0) * S(22, 60, r) * S(900, 380, r); A = np.maximum(A, k * S(.30, .55, f(120, 12) * .6 + np.minimum(1, sl) * .5) * .9); C = mix(C, rgb('#a4583a'), k); C = mix(C, rgb('#7d7a3c'), k * S(.5, .62, f(90, 13)))
     # red earth beside the road at the bottom

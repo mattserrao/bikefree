@@ -25,12 +25,12 @@ def apply(S, api):
     S['scrub'] = {'kinds': {'thorn': 3, 'sage': 1}, 'perHa': 60, 'stones': .6, 'tufts': .5, 'tuftTint': [.92, .76, .44]}
     # no lone boxes in the grass: every house beside this road is placed by hand (places.py)      (python3 tools/drop_houses.py iten)
     S['homes'].update(map=False, villages=[], fields=[]); S['places']['none'] = [[.6042, 35.534, 60000]]; S['places']['lanes'] = False; S['places']['buildingsM'] = 60
-    S['landPaint'] = {'file': 'textures/land/iten.webp', 'box': [.7480, .4680, 35.4900, 35.6400], 'dry': True}
+    S['landPaint'] = {'file': 'textures/land/iten.webp', 'box': [.7480, .4680, 35.4900, 35.8000], 'dry': True}
     # the cliffs: the road on a ledge of red rock, then hung over the two great drops
     RED, D1, D2 = plan.RED[0], plan.DROPS[0], plan.DROPS[1]
     BANDS = ('#9a5038', '#ad6444', '#8c4632', '#c08a62', '#a4583c', '#b87350', '#945038', '#c79c74'); lay = []; y, k = 1400, 0
     while y < 2300: lay.append([y, BANDS[(k * 3) % 8]]); y += (9, 5, 13, 4, 11, 7, 15, 3)[k % 8]; k += 1      # (beds of red, rust and pale sandstone that run on level from one leg of the road to the next)
-    S['rockCuts'] = [{'fromM': a, 'toM': b, 'side': 'left' if sd < 0 else 'right', 'footM': 6.6, 'maxM': h + 6, 'minM': 1.2, 'backM': 12, 'bedM': 1.7, 'jointM': 8, 'deepM': .8, 'color': '#8a4030', 'color2': '#b56a46', 'wet': 0, 'phone': .13, 'seed': i, 'wander': 1.2, 'bands': [q for q in lay if way.ele(a) - 20 < q[0] < way.ele(b) + h + 20]} for i, (a, b, sd, h) in enumerate(plan.ROCK)]
+    S['rockCuts'] = [{'fromM': a, 'toM': b, 'side': 'left' if sd < 0 else 'right', 'footM': 6.6, 'maxM': h + 6, 'minM': .5, 'backM': 12, 'bedM': 1.7, 'jointM': 8, 'deepM': .8, 'color': '#8a4030', 'color2': '#b56a46', 'wet': 0, 'phone': .13, 'seed': i, 'wander': 1.2, 'bands': [q for q in lay if way.ele(a) - 20 < q[0] < way.ele(b) + h + 20]} for i, (a, b, sd, h) in enumerate(plan.ROCK)]
     S['rockCuts'][0]['plain'] = True; S.pop('ledge', None); S.pop('ledgeRock', None)
     # the great wall over the farms, and the water that comes down it
     a, b = plan.WALL; step = 430; W = []
@@ -45,3 +45,4 @@ def apply(S, api):
     # rails: low stone walls at the real drops, no steel
     S['mountainRoad']['guardwalls'] = [{'fromM': a, 'toM': b, 'dropM': 2.5, 'openAtBuildingsM': 10, 'stones': ['#a88a6e', '#8f735a', '#7c6048'], 'hairpins': False, 'minRunM': 40} for a, b in ((3250, 7230), (RED[0], RED[1]), (12600, 14780), (D1[0] - 60, D1[1] + 60), (D2[0] - 60, D2[1] + 80), (26250, 26560))]
     S['viewLanes'] = [{'fromM': a, 'toM': b, 'widthM': w} for a, b, w in ((6980, 7280, 70), (9600, 9860, 95), (11180, 11380, 95), (13690, 14010, 120), (14120, 14380, 120), (plan.TOWN[0] - 60, plan.TOWN[1] + 60, 26), (D1[0] - 200, D1[1] + 120, 130), (20180, 20860, 60), (D2[0] - 120, D2[1] + 120, 130), (25660, 26360, 60), (26380, 26960, 130), (27040, 27700, 40))]
+    from .ground_view import view; S['viewLanes'] += view()
