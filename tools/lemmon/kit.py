@@ -176,6 +176,10 @@ def terrace(far):      # the lookout: a broad floor of flagstones on a rough sto
         far or [m.box(x + (-w / 2 + (k + .5) * w / n if w > d else 0), .16 + .26 * j, z + (-d / 2 + (k + .5) * d / n if d > w else 0), (w / n - .06) if w > d else w + .05, .22, d + .05 if w > d else d / n - .06, G[int(R01(k * 7 + j * 5 + x) * 4)]) for k in range(n) for j in range(3)]
     for x in (-9, 9): m.box(x, .14, 1.4, 2.6, .42, .55, TIMBER)
     for x in (-4, 5): m.rod((x, .1, 3.3), (x, 1.3, 3.3), .07, .06, 7, '#4a5a64'); m.lathe(x, 1.46, 3.0, [(.13, 0), (.15, .1), (.17, .55), (.02, .6)], (10, 6)[min(1, far)], '#48647a', axis=(0, 0, 1))
+    # its side to the road: courses of stone, and five broad steps up between two piers
+    far or [m.box(-W_ / 2 + (k + .5) * W_ / 24, -.36 - .34 * j, -D_ / 2 - .03, W_ / 24 - .06, .30, .12, G[int(R01(k * 3 + j * 7) * 4)]) for k in range(24) for j in range(5)]
+    for k in range(5): m.box(0, -3.4, -D_ / 2 - .25 - .42 * k, 6.4, 3.4 - .24 * k, .52, G[k % 4])
+    for s in (-1, 1): m.box(s * 3.6, -3.4, -D_ / 2 - 1.2, .8, 4.0, 2.7, STONE); m.box(s * 3.6, .6, -D_ / 2 - 1.2, .96, .14, 2.86, '#d6c29c')
     m.rod((13.2, 0, 3.2), (13.2, 9.5, 3.2), .09, .05, 7, '#e8e4da'); K.flag(m, 13.2, 7.9, 3.2, 2.6, min(1, far)); return m
 
 

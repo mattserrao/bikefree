@@ -3546,17 +3546,17 @@
   },
   {
    "name": "Last night’s rain",
-   "fromM": 10940,
-   "toM": 11075,
+   "fromM": 10950,
+   "toM": 11098,
    "lat": 32.362849,
    "lon": -110.713906,
    "topM": 13,
-   "maxDeg": 40,
+   "maxDeg": 62,
    "clearM": 120,
-   "easeM": 50,
-   "wideDeg": 1,
-   "backM": 1,
-   "liftM": 0.6
+   "easeM": 55,
+   "wideDeg": 8,
+   "backM": 4,
+   "liftM": 0.8
   },
   {
    "name": "The tower on the bend",
@@ -3701,6 +3701,34 @@
    "wideDeg": 0,
    "backM": 0,
    "liftM": 0.6
+  },
+  {
+   "name": "The bears",
+   "fromM": 21050,
+   "toM": 21122,
+   "lat": 32.393164,
+   "lon": -110.702312,
+   "topM": 2,
+   "maxDeg": 22,
+   "clearM": 120,
+   "easeM": 40,
+   "wideDeg": -10,
+   "backM": 0
+  },
+  {
+   "name": "Molino Creek",
+   "fromM": 5020,
+   "toM": 5098,
+   "lat": 32.344311,
+   "lon": -110.702658,
+   "topM": 0,
+   "maxDeg": 30,
+   "clearM": 120,
+   "easeM": 45,
+   "wideDeg": 2,
+   "backM": 2,
+   "liftM": 3.2,
+   "downDeg": 7
   },
   {
    "name": "A giant cookie",

@@ -21,7 +21,7 @@ BOX = [round(float(v), 6) for v in (ll(0, Y1)[0], ll(0, Y0)[0], ll(X0, 0)[1], ll
 # the belts of the mountain by height on the ride's map: desert, oak, golden granite, pine, fir
 OAK, GOLD, PINE, FIRS = 1125., 1300., 1682., 1800.
 # open ground beside the road: from, to, how far out on the left, on the right, the share of it left open
-OPEN = [(0, 800, 400, 400, .97), (4500, 5700, 60, 60, .85), (12600, 14500, 60, 30, .8), (14500, 17000, 420, 120, .96), (17600, 18000, 60, 160, .95), (17000, 17640, 40, 30, .9), (18900, 19300, 120, 60, .96), (6700, 7560, 90, 110, .97), (21200, 21700, 170, 60, .95), (22300, 23000, 260, 50, .95), (23700, 24300, 200, 90, .95), (25900, 27000, 75, 75, .93)]
+OPEN = [(0, 800, 400, 400, .97), (4500, 5700, 60, 60, .85), (12600, 14500, 60, 30, .8), (14500, 17000, 420, 120, .96), (17600, 18000, 60, 160, .95), (17000, 17640, 40, 30, .9), (18900, 19300, 120, 60, .96), (6700, 7560, 90, 110, .97), (21200, 21700, 170, 60, .95), (22300, 23000, 260, 50, .95), (23700, 24300, 200, 90, .95), (25900, 27000, 75, 75, .93), (25420, 25660, 90, 60, .96), (14500, 17000, 420, 0, 1.)]
 
 
 def fields():
@@ -38,8 +38,9 @@ def paint(F):
     lay(mix(one * rgb('#b99a68'), rgb('#a08158'), S(-.15, .2, b)), belt(GOLD, PINE) * (.40 + .40 * S(-.15, .2, c + .4 * b))); lay(mix(one * rgb('#866a4e'), rgb('#6f563f'), S(-.15, .2, c)), belt(PINE, FIRS, 26) * (.55 + .25 * S(-.2, .1, b)))
     lay(mix(one * rgb('#46562a'), rgb('#5c5234'), S(.05, .35, c + .4 * b)), belt(FIRS, 1e4, 26) * .78)
     lay(mix(one * rgb('#c4a574'), rgb('#cfb68a'), S(-.1, .2, c)), S(.75, 1.05, sl) * belt(1000, PINE + 40) * .55); lay(one * rgb('#b39272'), S(-300, 200, past) * S(FIRS - 60, FIRS - 200, z) * .7)
+    lay(mix(one * rgb('#46562a'), rgb('#585a34'), S(.0, .35, c + .4 * b)), S(20200, 20600, m) * S(150, 50, r) * .85)      # (by the road the firs begin at one place, whatever the height says)
     # the desert floor as one sees it from Windy Point: pale dry rivers, dark thickets along them, the last streets of Tucson
-    low = S(1020, 930, h) * S(120, 260, r); rv = np.abs(noise(x + .5 * y, y - .3 * x, 1500, 91) * .7 + noise(x, y, 620, 92) * .3); lay(one * rgb('#74784a'), low * S(.09, .040, rv) * (.35 + .5 * S(-.2, .2, c))); lay(one * rgb('#dcc6a0'), low * S(.024, .010, rv)); lay(mix(one * rgb('#c39f78'), rgb('#ab8763'), S(-.2, .25, b)), low * S(.02, .06, rv) * .95); lay(one * rgb('#77784c'), low * S(.14, .3, b + .6 * c) * .5)
+    low = S(1020, 930, h) * S(120, 260, r); rv = np.abs(noise(x + .5 * y, y - .3 * x, 1500, 91) * .7 + noise(x, y, 620, 92) * .3); lay(one * rgb('#74784a'), low * S(.09, .040, rv) * (.35 + .5 * S(-.2, .2, c))); lay(one * rgb('#d9c8a8'), low * S(.024, .010, rv) * S(.16, .06, sl)); lay(mix(mix(one * rgb('#b29878'), rgb('#98866a'), S(-.2, .25, b)), rgb('#6f7850'), S(.02, .30, noise(x, y, 27, 97) + .8 * a + .25 * c) * .62), low * S(.02, .06, rv) * .95); lay(one * rgb('#6a7349'), low * S(.08, .28, b + .6 * c) * .6)
     town = S(-4100, -4500, y) * S(-300, -900, x) * low; gx_, gy_ = np.abs((x + 60) % 400 - 200), np.abs((y + 40) % 400 - 200); lay(one * rgb('#8d8880'), town * (S(188, 194, np.maximum(gx_, gy_))) * .9); lay(one * rgb('#c9b49a'), town * S(.05, .2, c) * .6); lay(one * rgb('#6d7a48'), town * S(.02, .14, noise(x, y, 33, 95)) * .5)
     hh, ww = h.shape; P = np.zeros((hh * 2, ww, 3), np.uint8); P[:hh] = np.clip(C, 0, 255); P[hh:, :, 0] = np.clip(A, 0, 1) * 255; os.makedirs(os.path.dirname(PICTURE), exist_ok=True); Image.fromarray(P).save(PICTURE, quality=74, method=6); print(PICTURE.split('/')[-1], (ww, hh * 2), os.path.getsize(PICTURE) // 1024, 'KB', BOX)
 
