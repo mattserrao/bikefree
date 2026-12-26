@@ -876,14 +876,15 @@ export const MAPS = {
   roubaix: {
     kind: 'scene', name: 'Roubaix', banner: FR,
     climbs: [],
-    sprints: [{ name: 'Secteur de Camphin', sub: 'Pavés ★★★★', a: 2360, b: 4160, lengthM: 1700, maxAvg: 4 }, { name: 'Carrefour de l’Arbre', sub: 'Pavés ★★★★★', a: 5100, b: 8240, lengthM: 3000, maxAvg: 4 },
-      { name: 'Secteur de Hem', sub: 'Pavés ★★', a: 14620, b: 16040, lengthM: 1350, maxAvg: 4 }, { name: 'Vélodrome', sub: 'Le dernier tour', a: 22040, b: 22500, lengthM: 400, maxAvg: 4 }],
+    // [roubaix treatment, 25 Dec 2026] a new road (tools/roubaix/plan.py): five sectors, each under a name of its own, so no time ridden on the old road stands beside a new one; the achievements keep their ids (kit hangs on them)
+    sprints: [{ name: 'Pavé d’Haveluy', sub: 'Pavés ★★★', a: 2254, b: 3590, lengthM: 1250, maxAvg: 4 }, { name: 'Trouée d’Arenberg', sub: 'Pavés ★★★★★', a: 4179, b: 6575, lengthM: 2300, maxAvg: 4 }, { name: 'Pavé de Mons-en-Pévèle', sub: 'Pavés ★★★★★', a: 7472, b: 10376, lengthM: 2800, maxAvg: 4 },
+      { name: 'Pavé du Carrefour de l’Arbre', sub: 'Pavés ★★★★★', a: 13167, b: 15299, lengthM: 2050, maxAvg: 4 }, { name: 'Pavé de Hem', sub: 'Pavés ★★', a: 15648, b: 17361, lengthM: 1650, maxAvg: 4 }, { name: 'Vélodrome', sub: 'Tour de piste', a: 21640, b: 22146, lengthM: 495, maxAvg: 4 }],
     achievements(ctx) {
       const A = [], { sets } = ctx;
-      sets.secteurs = [ctx.atPoint('camphin', 'Camphin-en-Pévèle', 4100, 50), ctx.atPoint('carrefour-de-l-arbre', 'Carrefour de l’Arbre', 8180, 50), ctx.atPoint('hem', 'Hem', 15980, 50)];
-      A.push({ id: 'secteurs', name: 'Les pavés', description: 'Ride all three cobbled sectors', icon: 'distance', criteria: visit('secteurs') });
-      const c = seg(ctx, 'Carrefour de l’Arbre');
-      if (c) A.push({ id: 'arbre-fast', name: 'Dur au mal', description: 'Ride the Carrefour de l’Arbre in under 6 minutes', icon: 'sprint', criteria: { ...c, maxS: 360 } });
+      sets.secteurs = [ctx.atPoint('haveluy', 'Haveluy', 3500, 50), ctx.atPoint('arenberg', 'Trouée d’Arenberg', 6480, 50), ctx.atPoint('mons-en-pevele', 'Mons-en-Pévèle', 10290, 50), ctx.atPoint('carrefour-de-l-arbre', 'Carrefour de l’Arbre', 15220, 50), ctx.atPoint('hem', 'Hem', 17290, 50)];
+      A.push({ id: 'secteurs', name: 'Les pavés', description: 'Ride all five cobbled sectors', icon: 'distance', criteria: visit('secteurs') });
+      const c = seg(ctx, 'Pavé du Carrefour de l’Arbre');
+      if (c) A.push({ id: 'arbre-fast', name: 'Dur au mal', description: 'Ride the Carrefour de l’Arbre in under 4 minutes', icon: 'sprint', criteria: { ...c, maxS: 240 } });
       return [...A, ...frenchStage(ctx, 'Vélodrome', 'Ride the Classique des Pavés to the line in the velodrome'), ...standardAchievements(ctx, { name: 'Roubaix', ride: 22, total: [100, 500], allSprints: 'Flandrien' })];
     },
   },
