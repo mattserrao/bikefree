@@ -7234,16 +7234,16 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 | `sv_wasserrad` | stelvio/street.json | — | stelvio |
 | `sv_wimpel` | stelvio/street.json | — | stelvio |
 | `sv_zaun` | stelvio/street.json | — | stelvio |
-| `sb_klipa_vrachosfold` | swartberg/place.json | 4131 / 1180 / 276 | swartberg |
-| `sb_klipb_vrachosfold` | swartberg/place.json | 7589 / 2282 / 544 | swartberg |
-| `sb_klipc_vrachosfold` | swartberg/place.json | 3515 / 1052 / 220 | swartberg |
-| `sb_klipd_vrachosfold` | swartberg/place.json | 6733 / 2074 / 460 | swartberg |
-| `sb_klipe_vrachosfold` | swartberg/place.json | 2300 / 656 / 170 | swartberg |
-| `sb_klipl_vrachosfold` | swartberg/place.json | 1317 / 335 / 84 | swartberg |
-| `sb_toringa_vrachosfold` | swartberg/place.json | 5802 / 1330 / 224 | swartberg |
-| `sb_toringb_vrachosfold` | swartberg/place.json | 6650 / 1512 / 336 | swartberg |
-| `sb_toringc_vrachosfold` | swartberg/place.json | 5508 / 1216 / 284 | swartberg |
-| `sb_toringd_vrachosfold` | swartberg/place.json | 10544 / 2444 / 534 | swartberg |
+| `sb_klipa_vrachosfold` | swartberg/place.json | 3056 / 888 / 240 | swartberg |
+| `sb_klipb_vrachosfold` | swartberg/place.json | 5432 / 1604 / 448 | swartberg |
+| `sb_klipc_vrachosfold` | swartberg/place.json | 2480 / 792 / 188 | swartberg |
+| `sb_klipd_vrachosfold` | swartberg/place.json | 5024 / 1498 / 380 | swartberg |
+| `sb_klipe_vrachosfold` | swartberg/place.json | 1545 / 459 / 135 | swartberg |
+| `sb_klipl_vrachosfold` | swartberg/place.json | 783 / 258 / 76 | swartberg |
+| `sb_toringa_vrachosfold` | swartberg/place.json | 3576 / 904 / 176 | swartberg |
+| `sb_toringb_vrachosfold` | swartberg/place.json | 4152 / 1132 / 288 | swartberg |
+| `sb_toringc_vrachosfold` | swartberg/place.json | 3248 / 822 / 192 | swartberg |
+| `sb_toringd_vrachosfold` | swartberg/place.json | 6576 / 1736 / 442 | swartberg |
 | `za_donkiekar` | swartberg/place.json | 432 / 386 / 319 | swartberg |
 | `za_kerk` | swartberg/place.json | 354 / 354 / 295 | swartberg |
 | `za_kerk-glow` | swartberg/place.json | 144 | swartberg |
@@ -9254,7 +9254,7 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 | textures/land/mapileng.webp | 76 | js/app/place-hero.js, js/engine/hagiang.js, js/engine/jungle-rock.js, js/engine/land-paint.js, js/engine/more-trees.js, js/engine/routes.js |
 | textures/land/ninhbinh.webp | 698 | js/app/place-hero.js, js/engine/delta-crops.js, js/engine/karst-skin.js, js/engine/routes.js, js/engine/world.js, js/kit/catalog.js |
 | textures/land/roubaix.webp | 22 | js/app/place-hero.js, js/engine/ground.js, js/engine/more-trees.js, js/engine/one-road.js, js/engine/routes.js, js/engine/storm-deck.js |
-| textures/land/swartberg.webp | 578 | js/app/place-hero.js, js/engine/adopt.js, js/engine/dry-stone.js, js/engine/ground.js, js/engine/routes.js, js/engine/weathered-rock.js |
+| textures/land/swartberg.webp | 324 | js/app/place-hero.js, js/engine/adopt.js, js/engine/dry-stone.js, js/engine/ground.js, js/engine/routes.js, js/engine/weathered-rock.js |
 | textures/land/teide.webp | 200 | js/app/place-hero.js, js/engine/canary-pines.js, js/engine/more-trees.js, js/engine/routes.js, js/kit/catalog.js, js/race/tours.js |
 | textures/land/timanfaya.webp | 253 | js/app/place-hero.js, js/engine/adopt.js, js/engine/bore-light.js, js/engine/canary-trees.js, js/engine/lava-skin.js, js/engine/more-trees.js |
 | textures/land/tourmalet.webp | 185 | js/app/place-hero.js, js/engine/routes.js, js/kit/catalog.js, js/race/tours.js, js/world/toolbox/city/home-models.js, js/world/toolbox/life/figures/animals.js |

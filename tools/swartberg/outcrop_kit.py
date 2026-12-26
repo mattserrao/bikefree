@@ -46,7 +46,7 @@ def cut(q, c):
 def main():
     A = {}
     for k, q in SHAPES.items():
-        for l, c in enumerate((.70, 1.3, 2.5) if q[1] < 12 else (.95, 1.9, 3.8)): A[f'sb_{k}_vrachosfold' + ('' if not l else f'-lod{l}')] = cut(q, c)
+        for l, c in enumerate((.86, 1.5, 2.7) if q[1] < 12 else (1.2, 2.2, 4.0)): A[f'sb_{k}_vrachosfold' + ('' if not l else f'-lod{l}')] = cut(q, c)
         print(k, [A[f'sb_{k}_vrachosfold' + s]['triangles'] for s in ('', '-lod1', '-lod2')])
     old = json.load(open(os.path.join(ROOT, 'models/kaap/swartberg.json')))['assets']; A.update({k: v for k, v in old.items() if k.split('-')[0] in ('za_windpomp', 'za_kerk', 'za_donkiekar', 'za_kraam', 'za_vlag')}); f = os.path.join(ROOT, 'models/swartberg/place.json')
     json.dump({'format': 'bikefree-scenery-1', 'positionScale': SCALE, 'note': 'The Swartberg Pass: tools/swartberg/outcrop_kit.py', 'assets': A}, open(f, 'w'), separators=(',', ':')); print(os.path.getsize(f) // 1024, 'KB,', len(gzip.compress(open(f, 'rb').read(), 9, mtime=0)) // 1024, 'zipped')

@@ -2,7 +2,7 @@
  "format": "bikefree-previews-1",
  "size": "480x270",
  "images": 193,
- "bytes": 3405646,
+ "bytes": 3400912,
  "routes": {
   "alpedhuez": [
    {
@@ -1249,21 +1249,21 @@
     "caption": "Start · Prince Albert",
     "role": "start",
     "atM": 20,
-    "v": "1fa2898d"
+    "v": "e8d39992"
    },
    {
-    "file": "swartberg-7270.webp",
-    "caption": "Highlight · Grond",
+    "file": "swartberg-20230.webp",
+    "caption": "Highlight · Die Top",
     "role": "highlight",
-    "atM": 7270,
-    "v": "b7c74561"
+    "atM": 20230,
+    "v": "24f362b8"
    },
    {
     "file": "swartberg-11610.webp",
     "caption": "Climb · 15 %",
     "role": "climb",
     "atM": 11610,
-    "v": "24e21076"
+    "v": "2bae17ce"
    }
   ],
   "sydney": [

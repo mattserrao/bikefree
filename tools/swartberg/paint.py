@@ -19,7 +19,7 @@ def main():
     speck = np.random.default_rng(5).random((HT, WD)); drift = S(.40, .66, fbm(210, 1) + .10 * (gy > .1) - .25 * S(.5, 1.1, slope)); veg = drift * (.35 + .65 * (gaussian_filter(speck, .7) > .5)); C = mix(C, mix(np.ones((HT, WD, 3)) * rgb('#7f7c62'), rgb('#6b6a48'), up), veg * .9); C = mix(C, rgb('#b9a88e'), S(.60, .74, fbm(120, 9)) * (1 - up) * .6); A = np.maximum(A, (.30 + .62 * veg) * S(26, 90, r) * S(1.2, .7, slope))
     # red rock and scree about the gorge and under the crags
     o = np.minimum(P.outside(x, y, 0), P.outside(x, y, 1)); g = S(210, 40, o * (1 + .7 * (fbm(90, 3) - .5))) * S(-2, 2, o); g = np.maximum(g, S(.62, .72, fbm(150, 11)) * S(7600, 8200, m) * S(20, 60, r) * .8); red = mix(mix(np.ones((HT, WD, 3)) * rgb('#98604a'), rgb('#b07a5a'), S(.42, .66, fbm(60, 4))), rgb('#7d4a3a'), S(.52, .70, fbm(40, 5)) * .8); C = C + (red - C) * g[..., None]; A = np.maximum(A, g * .95 * S(12, 22, r))
-    Q = np.zeros((HT * 2, WD, 3), np.uint8); Q[:HT] = np.clip(gaussian_filter(C, (.5, .5, 0)), 0, 255); Q[HT:, :, 0] = np.clip(A, 0, 1) * 255; Image.fromarray(Q).save(OUT, quality=82, method=6); print(os.path.relpath(OUT, W.ROOT), os.path.getsize(OUT) // 1024, 'KB')
+    Q = np.zeros((HT * 2, WD, 3), np.uint8); Q[:HT] = np.clip(gaussian_filter(C, (.5, .5, 0)), 0, 255); Q[HT:, :, 0] = np.clip(A, 0, 1) * 255; Image.fromarray(Q).save(OUT, quality=58, method=6); print(os.path.relpath(OUT, W.ROOT), os.path.getsize(OUT) // 1024, 'KB')
 
 
 if __name__ == '__main__': main()

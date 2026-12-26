@@ -109539,9 +109539,9 @@
    "kit": "models/swartberg/place.json",
    "kind": "other",
    "lods": [
-    4131,
-    1180,
-    276
+    3056,
+    888,
+    240
    ],
    "format": "bikefree-scenery-1",
    "users": [
@@ -109554,9 +109554,9 @@
    "kit": "models/swartberg/place.json",
    "kind": "other",
    "lods": [
-    7589,
-    2282,
-    544
+    5432,
+    1604,
+    448
    ],
    "format": "bikefree-scenery-1",
    "users": [
@@ -109569,9 +109569,9 @@
    "kit": "models/swartberg/place.json",
    "kind": "other",
    "lods": [
-    3515,
-    1052,
-    220
+    2480,
+    792,
+    188
    ],
    "format": "bikefree-scenery-1",
    "users": [
@@ -109584,9 +109584,9 @@
    "kit": "models/swartberg/place.json",
    "kind": "other",
    "lods": [
-    6733,
-    2074,
-    460
+    5024,
+    1498,
+    380
    ],
    "format": "bikefree-scenery-1",
    "users": [
@@ -109599,9 +109599,9 @@
    "kit": "models/swartberg/place.json",
    "kind": "other",
    "lods": [
-    2300,
-    656,
-    170
+    1545,
+    459,
+    135
    ],
    "format": "bikefree-scenery-1",
    "users": [
@@ -109614,9 +109614,9 @@
    "kit": "models/swartberg/place.json",
    "kind": "other",
    "lods": [
-    1317,
-    335,
-    84
+    783,
+    258,
+    76
    ],
    "format": "bikefree-scenery-1",
    "users": [
@@ -109629,9 +109629,9 @@
    "kit": "models/swartberg/place.json",
    "kind": "other",
    "lods": [
-    5802,
-    1330,
-    224
+    3576,
+    904,
+    176
    ],
    "format": "bikefree-scenery-1",
    "users": [
@@ -109644,9 +109644,9 @@
    "kit": "models/swartberg/place.json",
    "kind": "other",
    "lods": [
-    6650,
-    1512,
-    336
+    4152,
+    1132,
+    288
    ],
    "format": "bikefree-scenery-1",
    "users": [
@@ -109659,9 +109659,9 @@
    "kit": "models/swartberg/place.json",
    "kind": "other",
    "lods": [
-    5508,
-    1216,
-    284
+    3248,
+    822,
+    192
    ],
    "format": "bikefree-scenery-1",
    "users": [
@@ -109674,9 +109674,9 @@
    "kit": "models/swartberg/place.json",
    "kind": "other",
    "lods": [
-    10544,
-    2444,
-    534
+    6576,
+    1736,
+    442
    ],
    "format": "bikefree-scenery-1",
    "users": [
@@ -132097,7 +132097,7 @@
   },
   {
    "file": "textures/land/swartberg.webp",
-   "kb": 578,
+   "kb": 324,
    "users": [
     "js/app/place-hero.js",
     "js/engine/adopt.js",
