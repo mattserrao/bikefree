@@ -127,7 +127,7 @@ export function planHomes(cfg, { frameAt, index, dist, heightAt = () => 0, build
   // 2 · in place of the map's buildings near the road
   if (cfg.map) {
     const within = (b) => cfg.map === true || cfg.map.some(([f, t]) => b.s >= f && b.s <= t), list = buildings.filter(within), rest = buildings.filter((b) => !within(b)), reasons = new Map();
-    const from = Object.fromEntries(homeModels(K, ['house', 'row']).filter((m) => !m.ell).map((m) => [m.name, { set: K, size: [m.w, m.d], floors: m.floors, cls: m.cls === 'row' && m.floors > 1 ? 'town' : 'house', row: m.cls === 'row', tints: ['#ffffff'], w: 1.2 - m.rare, h: m.h }]));
+    const from = Object.fromEntries(homeModels(K, ['house', 'row']).filter((m) => !m.ell && !cfg.leave?.includes(m.name)).map((m) => [m.name, { set: K, size: [m.w, m.d], floors: m.floors, cls: m.cls === 'row' && m.floors > 1 ? 'town' : 'house', row: m.cls === 'row', tints: ['#ffffff'], w: 1.2 - m.rare, h: m.h }]));
     const fr = planFrontRow(list, index, { sets: [K], from, config, heightAt, why: (b, r) => reasons.set(b, r) }), boxes = list.map((b) => boxOf(b.pts)).filter(Boolean);
     for (const p of fr.place) { const x = p.x + p.fx * p.d / 2, z = p.z + p.fz * p.d / 2; stand(p.asset, x, z, p.fx, p.fz, { sx: p.sx, sz: p.sz, sy: p.sy, s: p.s, force: true }); }
     const outs = homeModels(KEYS, 'out'), ells = homeModels(K).filter((m) => m.ell), left = [];
@@ -140,7 +140,7 @@ export function planHomes(cfg, { frameAt, index, dist, heightAt = () => 0, build
     }
     for (const b of left) { const o = boxOf(b.pts); if (o && index.nearest(b.x, b.z, 70)) taken.push({ x: o.x, z: o.z, ux: o.ux, uz: o.uz, w: o.w, d: o.d }); missed.push({ s: b.s, kind: b.kind, why: reasons.get(b) }); }
     if (cfg.yards !== false) for (const h of houses.slice()) if (h.cls === 'house') { let front = 0; for (let v = .5; v < 9; v += .5) { if (index.nearest(h.x + h.fx * v, h.z + h.fz * v, ROAD + Math.max(2, (config.andenes?.widthM || 0) + .8))) break; front = v; } if (front > 1.5) yard(h, h.w + 5, Math.min(front, 6), { sheds: .25 }); }
-    keep = [...rest, ...left];
+    keep = [...rest, ...(cfg.dropM ? left.filter((b) => !index.nearest(b.x, b.z, cfg.dropM)) : left)];      // ([vallesagrado treatment] dropM: a building of the map no model fits is left out so near the road)
   }
 
   // 3 · a village of its own along the road

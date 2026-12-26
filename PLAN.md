@@ -4905,6 +4905,13 @@ Second route of the list. One session, no subagents. Scripts: `tools/london/` (g
 - **New, off unless a scene asks:** `iceBreaks`, `groundMesh.abreast` (no land through the walls of steep stacked legs), `iceTongues[].fineM`, `crackK`, `bandK`, `raceDay.kom[].arch: false`. Black-nosed sheep, marmots, broken granite and a cattle grid in `tools/furka/street_kit.py`.
 - Review 22/30 before its fixes, own score 27/30 after them. **Left:** the falling ice stands out little from the wall behind it, the brook at km 4.9 looks a bit flat, 1.2 km without anything large in the ride check (it does not count the walls).
 
+## v1.143.0 — Valle Sagrado: the Pittsburgh treatment (branch `treat-vallesagrado-test`, PR #385, 26 Dec)
+
+- Accepted by the owner on 26 Dec 2026. A clear market morning from Urubamba to Ollantaytambo: market stalls, maize and red and gold quinoa, salt pans above km 5.7, the Urubamba beside the road with a rope bridge, terraces in the narrows, a fitted-stone gate, and a last street and finish straight at the great terraces, with dancers on them and one white peak above.
+- His choices: clear morning, terraces in line with the street and a third larger than life, the festival on the terraces, one great peak ahead raised to 6,200 m.
+- Built in `tools/vallesagrado/`, models in `models/vallesagrado/`. New, off unless asked: `terraceDance`, crops `sacredcrops` (`js/engine/sacred-crops.js`), `homes.leave`, `homes.dropM`, `earth` (true or "lime") for `homes` and `oldTown`.
+- **Review agent 18/30, own score 26/30 after the fixes.** The same 27 pictures: 186 → 124 draws, 1.62 → 1.45 M triangles on High, without shadows. Left: Ollantaytambo is small from afar (km 15.8–16.1) and in view for 3.4 % of the ride by the check, similar farms at km 1–5, a plain mountain wall at km 16.8, new download about 2.1 MB. Not checked: real frame rate, motion by eye, a real phone.
+
 ## v1.142.0 — Iten: the Pittsburgh treatment (branch `treat-iten-test`, PR #389, 26 Dec)
 
 - Accepted by the owner on 26 Dec 2026. From dawn dust on the floor of the Rift Valley into the thin clear light of late morning: Biretwo's market, thorn country with goats and rivers of sand, euphorbia ramps, bedded red cliffs, Tambach with its running track, stone church and school at break, maize terraces, the great wall with its waterfall, thirty runners beside the rider through the highland forest (km 22.1–24.2), the drops into the Kerio Valley (km 18.1–19.2, 24.3–25.7) and Iten's closed high street; the finish camera flies back over it to the valley.
