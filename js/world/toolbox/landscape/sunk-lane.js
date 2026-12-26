@@ -5,7 +5,7 @@
 //   const at = sunkLanes(list)      at(s, side (−1 left, 1 right), d, road, h) → the ground's height there: never lower than h        pure
 const st = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 export function sunkLanes(list) {
-  const D = (list || []).filter((q) => q.pitM > 0 && q.toM > q.fromM), pit = !D.length ? null : (s, side, d, road, h) => { for (const q of D) { const a = q.startM ?? 7.4; if (s <= q.fromM || s >= q.toM || d <= a || (q.side === 'left' ? -1 : 1) !== (side < 0 ? -1 : 1)) continue; const k = Math.min(1, (d - a) / 1.4, (s - q.fromM) / 2, (q.toM - s) / 2); h += (Math.min(h, road + .65 - q.pitM) - h) * k; } return h; };      // ([santorini treatment] pitM: the ground beside the road dug away that deep, close up to it, for things that stand on a floor of their own: an excavation)
+  const D = (list || []).filter((q) => q.pitM > 0 && q.toM > q.fromM), pit = !D.length ? null : (s, side, d, road, h) => { for (const q of D) { const a = q.startM ?? 7.4; if (s <= q.fromM || s >= q.toM || d <= a || (q.side === 'left' ? -1 : 1) !== (side < 0 ? -1 : 1)) continue; const k = Math.min(1, (d - a) / 1.4, (s - q.fromM) / 2, (q.toM - s) / 2, q.outM ? Math.max(0, 1 - (d - q.outM) / 8) : 1); h += (Math.min(h, road + .65 - q.pitM) - h) * k; } return h; };      // ([santorini treatment] pitM: the ground beside the road dug away that deep, close up to it, for things that stand on a floor of their own: an excavation; [sacalobra treatment] outM: only so far out, eased away over the next 8 m)
   const L = (list || []).filter((q) => q.toM > q.fromM && ((q.leftM || 0) > 0 || (q.rightM || 0) > 0)); if (!L.length) return pit;
   return (s, side, d, road, h) => {
     let out = h;

@@ -6,7 +6,7 @@ const read = (f) => fs.readFileSync(new URL(`../${f}`, import.meta.url), 'utf8')
 
 test('clean granite: off unless a route asks', () => {
   assert.deepEqual(slabUniforms({ rock: '#888' }), {}); assert.deepEqual(slabGround({}), { key: '', pars: '', late: '' }); const U = slabUniforms({ rock: '#888', slab: O.ground.slab }); assert.equal(slabGround(U).key, '-slab');
-  assert.deepEqual(Object.entries(ENGINE_ROUTES).filter(([, o]) => o.ground?.slab).map(([id]) => id), ['haivan', 'hetchhetchy', 'dalsnibba', 'meteora']);
+  assert.deepEqual(Object.entries(ENGINE_ROUTES).filter(([, o]) => o.ground?.slab).map(([id]) => id), ['sacalobra', 'haivan', 'hetchhetchy', 'dalsnibba', 'meteora']);
 });
 test('every fall runs downhill, and passes under its bridge', () => {
   for (const f of S.stepFalls) { const R = rowsOf(f.line, f.bedM); for (let i = 1; i < R.length; i++) assert.ok(R[i].y <= R[i - 1].y + 1e-6 && R[i].s >= R[i - 1].s - 1e-6, `${f.name} row ${i}`); assert.ok(S.bridges.some((b) => b.name.startsWith(f.name)), f.name); }
