@@ -15,7 +15,7 @@ H = lambda deg: np.array((math.sin(math.radians(deg)), math.cos(math.radians(deg
 # ---- the track: 500 m round where it is ridden, two straights north and south, ridden with the left hand inside; the home straight is the east one, ridden north into the bend
 RB, LS = 41.0, (500 - 2 * math.pi * 41.0) / 2      # the bends' radius, a straight's length
 TRACK_Y = 25.6                                      # its height over the sea: the plain round Roubaix
-LINE_Y = -LS / 2 + 84                               # the finish line, up the home straight
+LINE_Y = -LS / 2 + 88                               # the finish line, up the home straight; the gate's road is on the track 46 m before it: over the line, the bell, one whole lap
 GATE_DEG, GATE_R = 322, 46                          # how the gate's road comes in: its heading, the bend on to the track
 def track(m, out=0):
     """a place m metres round the track from the south end of the home straight, `out` metres outside the ridden line → (x, y), heading"""
@@ -48,7 +48,7 @@ LEGS = [
     # into Roubaix: the boulevard, straight at the gate
     (346, 640, 120), (GATE_DEG, 760, 0),
 ]
-MEET = np.array((RB, LINE_Y + 15.0))      # where the gate's road has come round on to the track
+MEET = np.array((RB, LINE_Y - 46.0))      # where the gate's road has come round on to the track
 
 
 def _bend(p, h0, h1, r, step=1.0):      # an arc from p, heading h0 to h1
@@ -60,7 +60,7 @@ def _raw():
     for (h, L, r), nx in zip(LEGS, LEGS[1:] + [None]):
         t = r * math.tan(math.radians(abs((nx[0] - h + 180) % 360 - 180)) / 2) if nx else 0; p = p + H(h) * (L - cut - t); P.append(p); cut = t
         if nx: P += _bend(p, h, nx[0], r); p = P[-1]
-    P += _bend(p, GATE_DEG, 360, GATE_R); P = np.array(P); P += MEET - P[-1]; a = LINE_Y + 15 + LS / 2; n = int(500 - 15 + 48); return np.r_[P, [track(a + m)[0] for m in range(1, n + 1)]]
+    P += _bend(p, GATE_DEG, 360, GATE_R); P = np.array(P); P += MEET - P[-1]; a = LINE_Y - 46 + LS / 2; n = int(46 + 500 + 48); return np.r_[P, [track(a + m)[0] for m in range(1, n + 1)]]
 def even(P, step=2.0):
     d = np.r_[0, np.cumsum(np.hypot(*np.diff(P, axis=0).T))]; k = np.r_[True, np.diff(d) > 1e-6]; s = np.arange(0, d[-1], step); return np.c_[np.interp(s, d[k], P[k, 0]), np.interp(s, d[k], P[k, 1])], s
 def soft(L, m=16):      # (soft joins: a rider doesn't turn from straight to round in one stroke)
@@ -70,8 +70,7 @@ at = lambda m: np.array([np.interp(m, S, L[:, 0]), np.interp(m, S, L[:, 1])])
 def way(m): a, b = at(max(0, m - 2)), at(min(END, m + 2)); u = b - a; return u / np.hypot(*u)
 def off(m, right=0, along=0): u = way(m); return at(m) + right * np.array((u[1], -u[0])) + along * u
 def find(x, y, a=0, b=1e9): k = np.flatnonzero((S >= a) & (S <= b)); return float(S[k[np.argmin(np.round(np.hypot(L[k, 0] - x, L[k, 1] - y), 3))]])
-FIN = END - 48 - 0.0      # the finish line: one lap after it was first seen, 15 m before the gate's road comes in
-FIN = find(RB, LINE_Y, END - 120); IN = find(*MEET, END - 640, END - 400)      # IN: on to the track
+FIN = find(RB, LINE_Y, END - 120); IN = find(*MEET, END - 640, END - 530)      # IN: on to the track
 _c = np.cumsum([0] + [q[1] for q in LEGS])
 
 
