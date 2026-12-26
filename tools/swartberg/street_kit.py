@@ -202,10 +202,10 @@ def sugarbush(k):
         m = M(110 + k); R = np.random.default_rng(110 + k); s = (1., .78, 1.25)[k]; pink = (('#d8708a', '#c9506e'), ('#e8b98a', '#d98f7a'), ('#cf5f7c', '#e08aa0'))[k]
         C = ('#8a9a76', '#97a684', '#7e8f70')
         for q, (x, z, r) in enumerate(((0, 0, .80), (.62, .2, .58), (-.55, .28, .60))):      # stiff grey-green leaves that all stand up and out, stems between them
-            oval(m, (x * s, .42 * s * r, z * s), (r * s * .62, 0, 0), (0, r * s * .60, 0), (0, 0, r * s * .62), tint(C[k], .60 if not far else .95), N(far, 8, 6), N(far, 5, 4)); n = N(far, 62, 12) if q == 0 else N(far, 36, 8)
-            for i in range(n): a, u = i * 2.39996 + q, (i + .5) / n; e = math.acos(1 - 1.12 * u); d = np.array([math.sin(e) * math.cos(a), max(.02, math.cos(e)), math.sin(e) * math.sin(a)]); b = np.array([x * s, .42 * s * r, z * s]) + d * r * s * .56; blade(m, b, d + [0, .75, 0], R.uniform(.34, .48) * s * (1 if not far else 1.5), (.085 if not far else .24) * s, tint(C[(i + k) % 3], R.uniform(.82, 1.14)), .10)
+            oval(m, (x * s, .66 * s * r, z * s), (r * s * .50, 0, 0), (0, r * s * .60, 0), (0, 0, r * s * .50), tint(C[k], .62 if not far else .95), N(far, 8, 6), N(far, 5, 4)); n = N(far, 62, 12) if q == 0 else N(far, 36, 8)
+            for i in range(n): a, u = i * 2.39996 + q, (i + .5) / n; e = math.acos(1 - 1.42 * u); d = np.array([math.sin(e) * math.cos(a), max(-.42, math.cos(e)), math.sin(e) * math.sin(a)]); b = np.array([x * s, .66 * s * r, z * s]) + d * [r * s * .46, r * s * .58, r * s * .46]; blade(m, b, d + [0, .75, 0], R.uniform(.38, .52) * s * (1 if not far else 1.5), (.085 if not far else .24) * s, tint(C[(i + k) % 3], R.uniform(.82, 1.14)), .10)
         for i in range(N(far, 17, 8)):
-            a, t = i * 2.39996, (i + .5) / N(far, 17, 8); e = math.acos(1 - .95 * t); d = np.array([math.sin(e) * math.cos(a), math.cos(e), math.sin(e) * math.sin(a)]); c = np.array([0, .72 * s, .1]) + d * [1.12 * s, 1.0 * s, .92 * s]; u = d * .6 + [0, .55, 0]; u /= np.linalg.norm(u); g = .135 if not far else .20
+            a, t = i * 2.39996, (i + .5) / N(far, 17, 8); e = math.acos(1 - .95 * t); d = np.array([math.sin(e) * math.cos(a), math.cos(e), math.sin(e) * math.sin(a)]); c = np.array([0, .72 * s, .1]) + d * [1.0 * s, .72 * s, .84 * s]; u = d * .6 + [0, .55, 0]; u /= np.linalg.norm(u); g = .135 if not far else .20
             m.lathe(*(c - u * g * .4), [(g * .26, 0, '#8d9a70'), (g * .72, g * .55, pink[1]), (g * .86, g * 1.25, pink[0]), (g * .62, g * 1.65, '#f6dfe0')], N(far, 8, 5), pink[0], axis=u); (not far) and oval(m, c + u * g * .95, (g * .55, 0, 0), u * g * .5, np.cross((1, 0, 0), u) * g * .55, '#f2e4d2', 7, 4)
         return m
     return f

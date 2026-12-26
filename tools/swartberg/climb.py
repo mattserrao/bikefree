@@ -1,5 +1,6 @@
 """Up the mountain: outcrops of red rock over the road, aloes in flower as far as Teeberg, then the high valley with one large thing about every 500 m (towers of rock, the ruins of the road's builders, beacons), then proteas to the top."""
 import math
+import numpy as np
 from . import plan as P, way as W
 from .outcrop_kit import SHAPES
 from .village import folk, tool, sg
@@ -44,4 +45,10 @@ def apply(S, api):
     A, B = ('aalwyn0', 'aalwyn1', 'aalwyn2', 'aalwyn0'), ('suikerbos0', 'suikerbos1', 'suikerbos2', 'suikerbos0')
     ramp = lambda m, a, b, c, d: max(0., min(1., (m - a) / (b - a), (d - m) / (d - c)))
     busy += [(*W.pos(q['atM'], sg(q['side']) * sum(q['lat']) / 2), 5) for q in S['roadsidePeople'] if q['atM'] > 10000]; print('  aloes', plants(A, 10560, 16200, 17, lambda m: .85 * ramp(m, 10500, 10900, 15600, 16300)), 'by the gorge', plants(A, 7300, 7900, 26, lambda m: .5) + plants(A, 8980, 9460, 26, lambda m: .4), 'proteas', plants(B, 15900, 20560, 11, lambda m: .4 + .55 * ramp(m, 15900, 18400, 21000, 22000), near=6.4, deep=16, lo=.7, hi=1.05))
+    from .walls import inner, tips
+    T = tips()
+    for s in ('left', 'right'):      # round the inside of a bend, where no wall can stand, a row of rough blocks keeps the wheels off the slope
+        for a, b in inner(T, s):
+            for m in np.arange(a - 1, b + 1.1, 1.5): k = R.uniform(.34, .52); it(f'rots{R.randrange(3)}', m, s, 4.75, scale=round(k, 2), rot=R.randrange(360), up=round(-.16 * k, 2))
+    big('baken', 20548, 'right', 13.5)
     for m in range(10600, 20500, 31): s = W.uphill(m); k = R.uniform(.25, .8); it(f'rots{R.randrange(3)}', m, s, 6.2 + k + R.random() * 5, scale=round(k, 2), rot=R.randrange(360), up=round(-.28 * k, 2))

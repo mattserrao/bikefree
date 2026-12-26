@@ -2,7 +2,7 @@
 import numpy as np
 from scipy.signal import find_peaks
 from . import plan as P, way as W
-BAIN = {'side': 'fall', 'dry': True, 'stones': ['#a58873', '#9a7d6a', '#ad927a', '#9c7460', '#9d8b77'], 'color': '#bda690', 'cope': '#b8a18b', 'offM': 4.0, 'parapetM': .5, 'thickM': .62, 'leanM': .16, 'maxM': 13, 'pierM': 0, 'minDropM': 1.2, 'nearM': 4.0, 'verge': '#a98a6a', 'earth': True, 'coursesM': .6, 'blunt': True, 'closeM': 14, 'leastM': 18}
+BAIN = {'side': 'fall', 'dry': True, 'stones': ['#ab937e', '#a08a77', '#b49d86', '#a3856f', '#a4937f'], 'color': '#bda690', 'cope': '#b8a18b', 'offM': 4.0, 'parapetM': .5, 'thickM': .62, 'leanM': .16, 'maxM': 13, 'pierM': 0, 'minDropM': 1.2, 'nearM': 4.0, 'verge': '#a98a6a', 'earth': True, 'coursesM': .6, 'blunt': True, 'closeM': 14, 'leastM': 18}
 H = np.unwrap(np.radians([W.head(m) for m in W.M])); idx = lambda m: int(np.clip(round(m / W.STEP), 0, len(W.M) - 1))
 
 
