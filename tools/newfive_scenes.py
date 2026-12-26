@@ -150,7 +150,8 @@ def tourmalet():
              colours={'top': '#3578cc', 'horizon': '#cfdde2', 'sun': '#ffe0b0', 'hemiSky': '#e8ebec', 'hemiGround': '#8f9a72'}, hemiI=1.65, sunI=3.1, exposure=1.08, saturation=.98, air=.3, lines=True, bounce=.26)
     S['finishView'].update(bearingDeg=80, liftM=12)
     S['homes'] = {**S.get('homes', {'map': True, 'seed': 7}), 'set': 'pyrenees'}      # [toolbox regions, 21 Dec 2026] the region's own houses (tools/blender/homes)
-    return S
+    import tourmalet as T      # [tourmalet treatment, 26 Dec 2026] (tools/tourmalet/)
+    return T.dress(S, {})
 
 
 # ====================================================================================== Flemish Ardennes

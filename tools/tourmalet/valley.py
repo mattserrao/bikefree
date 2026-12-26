@@ -1,0 +1,32 @@
+"""Above the last trees: Super-Barèges with the lift's house and stalls, then grass, scree and boulders, shepherds' huts and folds, cows and marmots; torches light bend by bend up the road ahead; a flock crosses with the Pic du Midi behind it."""
+import random
+from . import plan, way
+from .village import adder, people, wall
+
+
+def apply(S, api):
+    it = adder(S); R = random.Random(2115); up = way.uphill; down = lambda m: 'left' if up(m) == 'right' else 'right'
+    def put(a, m, sd, l, r=5, most=2.4, reach=60, **o):
+        q = way.level(m, sd, l, r, reach, most, 14)
+        if q: it(a, q[0], sd, q[1], **o); return q
+        print('no level ground for', a, m, sd)
+    sd = down(sum(plan.SKI) / 2); a, b = plan.SKI; it('tm_telesiege', a + 66, sd, 17); [it('tm_buvette', a + 14 + 11 * i, sd, 10.5) for i in range(3)]; [it('sv_tisch', a + 92 + 5 * i, sd, 10 + 3.4 * (i % 2), rot=30 * i) for i in range(7)]; it('tm_borne', a + 5, sd, 7.6); [it(f'tm_drapeau{i % 3}', a + 6 + 17 * i, sd, 20) for i in range(8)]; people(S, (a + 100, sd, [8, 15], 28, 12, 'talk', 'around'), (a + 26, sd, [6.5, 8.5], 26, 9, 'mixed', 'road'))
+    # huts and folds, one every five hundred metres or so
+    for m, l in ((11700, 12), (12060, 12), (12950, 12), (13160, 8), (13720, 13), (14060, 12), (14480, 12), (15400, 12), (16240, 12), (16520, 12)):
+        q = put('tm_cabane', m, up(m) if m != 13160 else down(m), l, 4, 2.8, 110, rot=(m // 10) % 17 - 8)
+        if q and m in (11700, 12950, 14060, 15400): s = up(m); wall(it, q[0] + 9, q[0] + 38, s, q[1] - 3); S['herdSpots'].append({'atM': round(q[0] + 24), 'side': s, 'lat': round(q[1] + 4, 1), 'kind': ['sheep'], 'count': 20, 'flock': True, 'spreadM': 11, 'walk': .1, 'scale': 1.2})
+    S['herdSpots'] += [{'atM': m, 'side': up(m), 'lat': 18, 'kind': plan.COWS, 'count': n, 'spreadM': 14, 'walk': .2, 'scale': 1.15} for m, n in ((11860, 7), (12500, 6), (13500, 9))] + [{'atM': 13900, 'side': down(13900), 'lat': 12, 'kind': plan.COWS, 'count': 5, 'spreadM': 8, 'walk': .1, 'scale': 1.15}]
+    # boulders that came down with the snow
+    m = 11440.
+    while m < 18500:
+        s = R.choice((up(m), up(m), down(m))); l = R.uniform(8.4, 26); k = R.choice((0, 0, 1, 1, 2)); g = 1 if s == 'right' else -1; r = (1.2, 1.9, 2.8)[k]
+        rise, near = way.rise(m, g * l, r)
+        if rise < 1.5 * r and near > r + 5.4 and not any(p - 8 < m < q + 8 for p, q in ((plan.FLOCK - 90, plan.FLOCK + 60), plan.SKI, (17380, 17480), (13130, 13200))) and not (s == down(m) and any(p < m < q for p, q in plan.TERRACES)): it(f'tf_stanca{k}', m, s, l, rot=R.randrange(360), scale=round(R.uniform(.8, 1.5), 2), up=-.35)
+        m += R.uniform(14, 46)
+    # the torches: rose at the foot, gold under the pass
+    cols = ['#ff5a4a', '#ff7a45', '#ff9a42', '#ffbc48', '#ffd95c', '#ffe88a']; A, B, out = 14420, 18480, []
+    for m in range(A, B, 15): u = (m - A) / (B - A); out.append({'atM': m, 'right': 6.5 if up(m) == 'left' else -6.5, 'color': cols[min(5, int(u * 6))], 'highM': round(9 + 4 * u), 'wideM': round(14 + 6 * u), 'puffs': 9, 'onM': [round(12860 + 190 * u), 14060], 'farM': 3400})
+    S['fanSmoke'] = out + [{'atM': m, 'right': (6.4 if up(m) == 'right' else -6.4), 'color': c, 'highM': 8, 'wideM': 6, 'puffs': 26} for m, c in ((17330, '#ffbc48'), (17520, '#ff5a4a'), (17820, '#3f7fd0'), (18420, '#ffd95c'))]
+    # the flock
+    f = plan.FLOCK; S['herdCrossing'] = [{'atM': f + d, 'from': up(f), 'kind': ['sheep'], 'count': 60, 'flock': True, 'fromLat': 12 + 2 * i, 'toLat': 10, 'leadM': 150, 'clearM': 44, 'fileM': 38, 'slantM': 20, 'scale': 1.2} for i, d in enumerate((-16, -5, 6))]
+    S['herdSpots'] += [{'atM': f - 100, 'side': up(f), 'lat': 13, 'kind': ['sheep'], 'count': 22, 'flock': True, 'spreadM': 13, 'walk': .3, 'scale': 1.2}, {'atM': f - 34, 'side': down(f), 'lat': 7.4, 'kind': [plan.DOG], 'count': 1, 'spreadM': .6, 'walk': 0, 'scale': 1.7}]; people(S, (f - 28, down(f), [7, 9], 3, 2, 'mixed', 'road'), (f + 44, up(f), [8, 10], 3, 2, 'talk', 'road'))

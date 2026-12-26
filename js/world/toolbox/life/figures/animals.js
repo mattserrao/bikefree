@@ -351,6 +351,7 @@ export const ANIMALS = {
   muleDeerBuck: { build: (M) => muleDeer(M, { buck: true }), walk: 0.5 },
   jackrabbit: { build: (M) => jackrabbit(M), walk: 0.35, peck: true },
   coyote: { build: (M) => coyote(M), walk: 0.6 },
+  mountainDog: { build: (M) => coyote(M, { fur: '#ece7da', pale: '#fbf9f3' }), walk: .5 },   // [tourmalet treatment, 26 Dec 2026] the great white dog of the Pyrenees' flocks (herdSpots scale 1.5 and up)
   collie: { build: (M) => coyote(M, { fur: '#1c1a1a', pale: '#eeeae2' }), walk: 1.1 },   // ([11 Dec] Long Valley's sheepdog)
   lizard: { build: (M) => lizard(M), walk: 0 },
   // ([route polish 5] the regions': toolbox/life/regional-herds.js)
