@@ -7060,11 +7060,11 @@
    "toM": 14488,
    "lat": -33.320441,
    "lon": 22.037367,
-   "topM": 3,
+   "topM": 8,
    "maxDeg": 32,
    "backM": 2,
    "clearM": 0,
-   "wideDeg": -22,
+   "wideDeg": -16,
    "easeM": 26
   },
   {

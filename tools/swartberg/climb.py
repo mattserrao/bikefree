@@ -23,6 +23,7 @@ def apply(S, api):
     big('tolhuis', 18810, 'right', 13, foot=False); big('barak', 17610, 'right', 13, foot=False, rot=6); folk(S, 17596, 'right', [8, 10.5], 4, 5); folk(S, 18800, 'right', [8, 11], 5, 8); folk(S, 13040, 'right', [6.6, 9], 5, 7, 'photo'); folk(S, 13776.5, 'right', [7.6, 7.9], 1, .3); [it(f'bobbejaan{k}', m, 'left', 4.32, y=round(W.ele(m) + .60, 2), rot=r, foot=False) for m, k, r in ((12096, 0, 20), (12098.4, 2, -30), (12103, 0, 160))]; big('baken', 16510, 'right', 13); big('baken', 19450, 'left', 11, scale=.85); it('messelaar', 13776, 'right', 8.4, rot=8, scale=1.15); big('luiperd', 14506, 'right', 10.5, rot=0, scale=1.7)
     for m, s, l in ((13776, 'right', 8.4), (14506, 'right', 10.5), (16510, 'right', 13)): busy.append((*W.pos(m, sg(s) * l), 7))
     for m, s, l, k in ((11054, 'right', 9.6, 0), (11060, 'right', 11, 1), (16505, 'right', 8.6, 1), (19950, 'left', 8.8, 0), (19956, 'left', 9.6, 2)): it(f'bobbejaan{k}', m, s, l, rot=R.randrange(-60, 60))
+    S['place'].append(put('sb_klipl_vrachosfold', 14506, 'right', 10.5, rot=0, scale=1.7, clearM=4, unlessBuilt=0, y=0))      # (the leopard's ledge)
     # outcrops on the hill's side, a few stones at the foot of each
     i = 0
     for m in range(10640, 20440, 92):

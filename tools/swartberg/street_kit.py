@@ -231,10 +231,9 @@ for _k in range(3): thing(f'rots{_k}', 380, .7)(boulder(_k))
 
 # ---------------------------------------------------------------------------------------------------------------- the living
 @thing('luiperd', 420, .5)
-def ledge(far):      # a leopard that lies on a ledge of red rock and watches the road; half as large again as life
-    m = M(140); R = np.random.default_rng(141)
-    from swartberg.outcrop_kit import mesh
-    V, I, n, C = mesh((3.1, 2.3, 2.0, (), 47, .02, -.12), .34 if not far else .7); V = V + (0, 0, .7); top = float(V[(np.abs(V[:, 0]) < 1.1) & (np.abs(V[:, 2] - .35) < .4), 1].max()); m.add(V, n, C * .95, [int(i) for i in I.ravel()]); leopard(m, .1, top - .30, .30, math.radians(86), 2.0, far); return m
+def ledge(far):      # a leopard that lies on a ledge of red rock (outcrop_kit's klipl, set at the same spot by climb.py) and watches the road; larger than life
+    from swartberg.outcrop_kit import SHAPES, mesh
+    m = M(140); V = mesh(SHAPES['klipl'], .34)[0]; top = min(float(V[(np.abs(V[:, 0] - .2 * q) < .9) & (np.abs(V[:, 2]) < .4), 1].max()) for q in (-1, 1)); leopard(m, .1, top + .16, 0, math.radians(28), 2.5, far); return m
 
 
 def baboon(m, x, y, z, yaw, k, far, sit=True, baby=False):
