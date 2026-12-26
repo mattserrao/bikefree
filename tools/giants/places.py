@@ -59,8 +59,6 @@ def apply(S, api):
     for m in range(15250, 15286, 4): put('boardwalk', m, 8.4); 
     for m in range(15334, 15420, 4): put('boardwalk', m, 8.4)
     put('bench', 15390, -7); put('slab', 15205, 9.6, 'along', 180 - 20, 1.25); put('cub', 15405, -6.2, 'away', scale=1.2, up=3.4, held=False)
-    # ---- the far side of the Eel: a cabin, a camp on the bar
-    for a, m, r, t in (('canoe1', 16420, 25, 70), ('canoe0', 16426, 27, 84), ('tent', 16446, 27, 200), ('driftwood', 16400, 30, 30)): put(a, m, r, rot=t, scale=1.2)
     # ---- 10 the fern canyon and its fall
     C0, C1 = plan.CANYON; mid = (C0 + C1) / 2; k = 0; m = C0 + 4.
     while m < C1:
@@ -91,7 +89,7 @@ def apply(S, api):
     D['barriers'] = [{'fromM': 0, 'toM': 60}, {'fromM': FIN - 88, 'toM': END}]; D['paint'] = []
     for k in ('camps', 'helicopter', 'perches'): D.pop(k, None)
     S['boards'] = [b for b in S['boards'] if b.get('atM', 0) > 1e9]
-    S['roadsidePeople'] = [{'atM': 16434, 'side': 'right', 'lat': 24, 'count': 4, 'pose': 'sit', 'face': 'around'}, {'atM': 4746, 'side': 'right', 'lat': 24, 'count': 7, 'pose': 'sit', 'face': 'around'}, {'atM': 4690, 'side': 'right', 'lat': 31, 'count': 4, 'pose': 'cheer', 'face': 'road'}, {'atM': 11638, 'side': 'right', 'lat': 8, 'count': 4, 'pose': 'talk', 'face': 'around'}, {'atM': 11676, 'side': 'left', 'lat': 8.4, 'count': 4, 'pose': 'cheer', 'face': 'road'}]
+    S['roadsidePeople'] = [{'atM': 4746, 'side': 'right', 'lat': 24, 'count': 7, 'pose': 'sit', 'face': 'around'}, {'atM': 4690, 'side': 'right', 'lat': 31, 'count': 4, 'pose': 'cheer', 'face': 'road'}, {'atM': 11638, 'side': 'right', 'lat': 8, 'count': 4, 'pose': 'talk', 'face': 'around'}, {'atM': 11676, 'side': 'left', 'lat': 8.4, 'count': 4, 'pose': 'cheer', 'face': 'road'}]
     S['burns'] = [{'name': 'The burned grove', 'lat': way.at(8920)[0], 'lon': way.at(8920)[1], 'lengthM': 2150, 'widthM': 520, 'angle': round(way.head(8920) % 180, 1)}]
     from .paint import BOX
     S['landPaint'] = {'file': 'textures/land/giants.webp', 'box': BOX, 'nearM': 3.8}

@@ -13,7 +13,7 @@ from giants.plan import CANYON
 PATH = os.path.join(way.ROOT, 'routes/scenes/giants-terrain.grid.bin.gz'); NOTE = 'tools/giants/ground.py'
 S = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((np.asarray(x, float) - a) / (b - a), 0, 1))
 # level ground: from, to, left or right, even so far from the road (m), ends there, metres it rises a metre of the way
-EVEN = [(2820, 3180, 'left', 34, 70, .01), (2820, 3180, 'right', 30, 60, .02), (4560, 5290, 'left', 60, 130, .012), (4570, 5280, 'right', 96, 165, -.088), (6480, 7120, 'right', 34, 80, .015), (6480, 7120, 'left', 26, 60, -.01), (8000, 9900, 'right', 60, 130, .02), (8000, 9900, 'left', 40, 90, -.015),
+EVEN = [(16185, 16245, 'left', 30, 60, .03), (2820, 3180, 'left', 34, 70, .01), (2820, 3180, 'right', 30, 60, .02), (4560, 5290, 'left', 60, 130, .012), (4570, 5280, 'right', 96, 165, -.088), (6480, 7120, 'right', 34, 80, .015), (6480, 7120, 'left', 26, 60, -.01), (8000, 9900, 'right', 60, 130, .02), (8000, 9900, 'left', 40, 90, -.015),
         (11370, 11860, 'left', 46, 80, .0), (11370, 11860, 'right', 48, 90, .006), (12020, 14020, 'left', 92, 150, -.012), (12020, 14020, 'right', 26, 60, .02), (14900, 15600, 'left', 60, 120, .0), (14900, 15600, 'right', 70, 140, .004), (18700, 19880, 'left', 40, 80, .015), (18700, 19880, 'right', 40, 80, -.01)]
 WIDE = {'southFork': (21, 34), 'eel': (32, 60)}      # half the water's width, and how far the gravel reaches beyond it
 
