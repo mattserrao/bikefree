@@ -581,7 +581,7 @@ export class RaceDay {
   _banners(F) {
     // banners across the road on gantries: polka-dot summit banners, kilometres to go, the red flame, the finish
     const items = [];
-    for (const k of this.cfg.kom || []) items.push({ atM: k.atM, kind: 'kom', text: k.title });
+    for (const k of this.cfg.kom || []) if (k.arch !== false) items.push({ atM: k.atM, kind: 'kom', text: k.title });
     if (this.cfg.startM != null) items.push({ atM: this.cfg.startM, kind: 'start', text: 'start' });   // [ascenso polish] a start gantry
     const finish = this.cfg.finishM ?? this.end - 40;
     for (const km of this.cfg.kmToGo || []) if (finish - km * 1000 > 0) items.push({ atM: finish - km * 1000, kind: 'km', text: (this.cfg.labels?.km || '{n} km').replace('{n}', km) });

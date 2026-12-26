@@ -15,7 +15,7 @@ def corners(L):
 
 
 def main():
-    rid = sys.argv[1]; half = float(sys.argv[sys.argv.index('--half') + 1]) if '--half' in sys.argv else 3.2; S = json.load(open(os.path.join(ROOT, f'routes/scenes/{rid}.json'))); T = S.get('street') or (S.get('roadKit') if S.get('grandTrees') or S.get('terraceDance') else None)      # (a country road's kit too)
+    rid = sys.argv[1]; half = float(sys.argv[sys.argv.index('--half') + 1]) if '--half' in sys.argv else 3.2; S = json.load(open(os.path.join(ROOT, f'routes/scenes/{rid}.json'))); T = S.get('street') or (S.get('roadKit') if S.get('grandTrees') or S.get('terraceDance') or S.get('iceBreaks') else None)      # (a country road's kit too)
     if not T: print(f'{rid}: no street kit'); return 0
     K = {}
     for f in [T.get('kit') or 'models/nippon/tokyo-street.json', *T.get('kits', [])]: K.update(json.load(open(os.path.join(ROOT, f)))['assets'])
