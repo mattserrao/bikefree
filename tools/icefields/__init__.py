@@ -11,4 +11,4 @@ def dress(S, api):
     return S
 
 
-PARTS = ['base']
+PARTS = ['base', 'ice', 'places', 'life']

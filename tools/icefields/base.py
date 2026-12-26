@@ -9,7 +9,7 @@ BURN = (2850, 5250)      # the burned forest, by the ride's metres
 def braids():
     R = land.road_line(); out = []; look = {'Bow River': dict(channels=6, seed=7, flow=1.), 'Mosquito Creek': dict(channels=1, seed=5, flow=1.)}
     for n, P in (('Bow River', land.river(R)), ('Mosquito Creek', land.creek(R))): out.append({'name': n, 'path': [[round(float(ll(x, y)[0]), 6), round(float(ll(x, y)[1]), 6), round(float(h) * .95, 1), round(float(h) * .95, 1)] for x, y, h, _ in P[::3]], **look[n]})
-    out[0]['colors'] = {'gravel': '#a39f95', 'silt': '#8c887e', 'water': '#5fa3a8', 'deep': '#2f7480', 'bank': '#8a5a2c'}; return out
+    out[0]['colors'] = {'gravel': '#a39f95', 'silt': '#8c887e', 'water': '#7fa9a8', 'deep': '#46818a', 'bank': '#8a5a2c', 'soft': .42}; return out
 
 
 def apply(S, api):
@@ -28,13 +28,14 @@ def apply(S, api):
     V = S['vegetation']; V.update(canopyM=19, treeScale=[.8, 1.2], forestDensity=.78, vergeDensity=.8, coverBoost=1.5, cover=['meadowgrass', 'bunchgrass', 'drygrass', 'meadowgrass', 'aster', 'bunchgrass'], windows={'everyM': 900, 'lengthM': 200, 'reachM': 340, 'downhill': True, 'downhillM': 220, 'keep': .08, 'atLengthM': 220, 'at': []})
     Z = V['zones']; Z.update(dryBelowM=0, bands=[{'maxM': 1770, 'mix': {'lodgepole': .52, 'espruce': .26, 'aspen': .22}}, {'maxM': 1885, 'mix': {'espruce': .62, 'lodgepole': .16, 'subfir': .16, 'aspen': .06}}, {'maxM': 1985, 'mix': {'espruce': .50, 'subfir': .32, 'larch': .18}}, {'mix': {'larch': .46, 'subfir': .38, 'espruce': .16}}],
                              broadleaf={'aspen': .5, 'larch': .5}, conifer={'espruce': .6, 'subfir': .4}, alpine={'larch': .55, 'subfir': .45}, town={'aspen': .5, 'lodgepole': .5}, bareAboveM=2200)
-    Z['roles'].update(snag=['cedar0', 'cedar1'], regrowth=['lodgepole0', 'lodgepole1'], fireweed='fireweed'); a, b = BURN; m = (a + b) / 2; la, lo = W.at(m, 20)
-    S['burns'] = [{'name': 'The old burn', 'lat': la, 'lon': lo, 'lengthM': b - a + 250, 'widthM': 900, 'angle': round(W.head(m), 1)}]
+    Z['roles'].update(snag=['cedar0', 'cedar1'], moistShrub=['serviceberry', 'willow'], regrowth=['lodgepole0', 'lodgepole1'], fireweed='fireweed'); a, b = BURN; m = (a + b) / 2; la, lo = W.at(m, 20)
+    S['scrub'] = {**S['scrub'], 'kinds': {'tussock': 3}, 'edge': {'tussock': 2}, 'high': {'fromM': 2050, 'kinds': {'tussock': 2}}}
+    S['burns'] = [{'name': 'The old burn', 'lat': la, 'lon': lo, 'lengthM': b - a + 250, 'widthM': 900, 'angle': round(W.head(m) - 90, 1)}]
     # ---- the road: a park highway, worn, with a yellow middle line
     S['road'] = {'markings': 'us', 'surface': 'worn', 'zones': [{'fromM': 0, 'toM': END, 'surface': 'worn', 'tone': 1.10, 'warm': .02, 'pavedM': 7.0, 'centre': .95, 'edges': False, 'patches': .12}]}
     S['bridgeColors'] = {'structure': '#928d84', 'rail': '#9c978c'}; q = plan.MOSQUITO; S['bridges'] = [{'fromM': q['at'] - q['half'] - 3, 'toM': q['at'] + q['half'] + 3, 'name': 'Mosquito Creek'}]
     S['verge'].update(markers={'units': 'km', 'climbs': []}, rails=False, poles=[], posts=[], debris=[]); climbs(S, ('Out of Lake Louise', 2150, 4300), ('Bow Summit', 18900, END - 20)); S['mountainRoad'] = {'tunnels': [], 'waterfalls': [], 'guardwalls': []}
     S['raceDay'] = api['CA'].race(FIN, END, [(0, 74, .7, 2, .85, 'Lake Louise'), (18760, 18864, .6, 2, .9, 'Bow Lake'), (FIN - 170, END - 8, 1.0, 3, .95, 'Bow Summit')], ['BOW SUMMIT', 'PEYTO', 'ICEFIELDS'], 30005, kom=[(END - 20, 'Bow Summit')]); S['raceDay'].update(helicopter=False, flags=[['ca'], ['ca'], ['h', '#1f4f9a', '#f2efe6', '#e8c33a']])
-    S['boards'] = api['boards'](api['CA'], ('info', 96, 'Icefields Parkway', (f'Bow Summit {END / 1000:.0f} km', 'Jasper 230 km')), ('info', 6420, 'Hector Lake', ('Viewpoint',)), ('info', 13900, 'Crowfoot Glacier', ('Viewpoint',)), ('info', 15480, 'Bow Lake', ()), ('info', 19420, 'Bow Summit', ('Peyto Lake 5 km',)), ('col', END - 34, 'Bow Summit', 2112))
+    S['boards'] = api['boards'](api['CA'], ('info', 96, 'Icefields Parkway', (f'Bow Summit {END / 1000:.0f} km', 'Jasper 230 km')), ('info', 6420, 'Hector Lake', ('Viewpoint',)), ('info', 13900, 'Crowfoot Glacier', ('Viewpoint',)), ('info', 15480, 'Bow Lake', ()), ('info', 19420, 'Bow Summit', ('Peyto Lake 5 km',)), ('info', END - 40, 'Bow Summit', ('2112 m',)))
     for b in S['boards']: b['front'] = True
     S['finishView'] = {'coastM': 14, 'brakeMps2': 3.6, 'side': 'left', 'bearingDeg': 306, 'pushM': 16, 'liftM': 9, 'pitchDeg': -7, 'arcM': 6, 'arcUpM': 4, 'clearM': 260}; S['preview'] = {'positionM': 17250, 'camera': 'chase'}; S['sights'] = []

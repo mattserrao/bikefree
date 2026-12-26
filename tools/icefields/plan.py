@@ -46,3 +46,6 @@ FOOT = {'Crowfoot': 2292., 'Crowfoot toe': 2348., 'Bow Glacier': 1963.}
 RAGGED = {'Crowfoot': 34, 'Crowfoot toe': 26, 'Bow Glacier': 60}
 EDGE = {'Crowfoot': .16, 'Crowfoot toe': .16, 'Bow Glacier': .16}
 END_AT = 24180
+
+# level ground beside the road, for what stands there: from, to, side (−1 left), how far out, how much lower than the road
+PADS = [(40, 760, -1, 42, .7), (40, 760, 1, 46, .7), (4020, 4100, 1, 42, -4.6), (9700, 9820, 1, 36, .3), (11560, 11680, 1, 38, .3), (18860, 19300, -1, 62, .9), (18880, 19290, 1, 40, .5), (24050, 24200, -1, 24, .7), (24050, 24200, 1, 16, .7)]

@@ -32,6 +32,7 @@ export class IceTongues {
   constructor(parent, spec, { toLocal, heightAt, roadNear = () => null, uTime, low = false, engine = true }) {
     this.group = new THREE.Group(); this.group.name = 'Ice tongues'; parent.add(this.group); this.mat = iceMaterial({ kind: 'tongue', gain: engine ? 1 : 1.25, glow: glowFor(engine), uTime }); this.wall = iceMaterial({ kind: 'berg', gain: engine ? .62 : 1.05, glow: glowFor(engine) * 1.15, uTime });
     const [la, lo] = spec.origin, o = toLocal(la, lo), e = toLocal(la, lo + .01), n = toLocal(la + .01, lo), ky = 6378137 * Math.PI / 180, kx = ky * Math.cos(la * Math.PI / 180), ex = (e.x - o.x) / (.01 * kx), nz = (n.z - o.z) / (.01 * ky); this.place = (x, y) => [o.x + x * ex, o.z + y * nz];
+    if (spec.pale) for (const m of [this.mat, this.wall]) { const k = spec.pale, g = m.color.r; m.color.setRGB(g * (1 + 1.1 * k), g * (1 + .42 * k), g * (1 + .10 * k)); m.userData.uIceGlow.value *= 1 - .75 * k; }      // ([icefields treatment] "pale" 0–1: ice full of air in high sun, white and grey-blue in place of deep blue)
     for (const q of spec.list) this._tongue(q, roadNear, heightAt, low);
   }
   _tongue(q, roadNear, heightAt, low) {

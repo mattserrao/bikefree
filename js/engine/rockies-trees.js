@@ -3,6 +3,6 @@
 /** name → [form, height, reach, leaves' colour (linear)], as in species.js */
 export const ROCKIES_KINDS = {
   goldlarch: ['spire', 14.5, 3.1, [.66, .385, .035]], goldlarchlow: ['spire', 9, 2.4, [.70, .43, .05]], engelmann: ['spire', 19, 2.5, [.042, .074, .042]], slimfir: ['spire', 13.5, 1.75, [.050, .092, .056]],
-  polepine: ['pine', 17, 2.3, [.058, .092, .034]], fallaspen: ['birch', 11.5, 2.3, [.62, .42, .045]], redbirch: ['low', 1.9, 1.7, [.42, .115, .030]], goldwillow: ['low', 2.7, 2.0, [.50, .36, .055]], charredspar: ['avenuespar', 14, 1.0, [.1, .1, .1]], charredtree: ['snag', 13, 1.5, [.07, .07, .07]],
+  polepine: ['spire', 17, 1.55, [.062, .098, .036]], fallaspen: ['birch', 11.5, 2.3, [.62, .42, .045]], redbirch: ['low', 1.5, 1.35, [.200, .070, .034]], goldwillow: ['low', 2.2, 1.7, [.330, .245, .055]], charredspar: ['avenuespar', 14, 1.0, [.1, .1, .1]], charredtree: ['snag', 13, 1.5, [.07, .07, .07]],
 };
 export const ROCKIES_BARK = { goldlarch: ['#7a5f4c', '#45352b'], goldlarchlow: ['#7a5f4c', '#45352b'], charredspar: ['#3a3431', '#12100f'], charredtree: ['#4a433f', '#171412'] };
