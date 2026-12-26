@@ -7223,12 +7223,12 @@
    "lon": 18.465839,
    "topM": 0,
    "maxDeg": 62,
-   "backM": 3,
+   "backM": 2,
    "clearM": 0,
-   "wideDeg": 4,
+   "wideDeg": -9,
    "easeM": 50,
-   "liftM": 5,
-   "downDeg": 3
+   "liftM": 6,
+   "downDeg": 2
   }
  ]
 }

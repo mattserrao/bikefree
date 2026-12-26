@@ -16,7 +16,7 @@ def apply(S, api):
     for a, b in ((905, 1420), (1590, 2440), (2440, 3170), (18660, 18800), (11690, 11790), (24300, 24420)): none += [[*W.at(m, s * 17), 19] for m in range(a, b, 22) for s in ((1, -1) if not 905 <= a < 2440 else (1,))]
     S['places']['none'] = none
     for m in range(915, 1420, 44): t.big('za_lamp', m, 'left', 5.6, clearM=0, unlessBuilt=0)
-    for m in range(930, 1400, 4): W.beside(m, -12) < -1.2 and t.it('muur', m, 'left', 4.9, face='away', foot=False, y=round(W.ele(m) + .0, 2))      # (over the bay)
+    for m in range(930, 1400, 4): W.beside(m, -12) < -1.2 and t.it('muur', m, 'left', 5.3, rot=180, foot=False, y=round(W.ele(m) + .0, 2))      # (over the bay)
     for m, s in ((60, 'right'), (110, 'left'), (205, 'left'), (640, 'left')): t.big('za_vlag', m, s, 7.0, clearM=0, unlessBuilt=0)
-    CAR = ('za_kar', 'za_karb', 'za_bakkie'); [t.big(CAR[i % 3], m, 'right', 5.2, facing='along', rot=0, clearM=0, unlessBuilt=0) for i, m in enumerate((985, 1120, 1266, 1700, 1912, 2106, 2330))]
+    CAR = ('za_kar', 'za_karb', 'za_bakkie'); [t.big(CAR[i % 3], m, 'right', 5.75, facing='along', rot=0, clearM=0, unlessBuilt=0) for i, m in enumerate((985, 1120, 1266, 1700, 1912, 2106, 2330))]
     t.folk(1500, 'left', [5.6, 8], 6, 8, 'talk', 'around'); t.folk(1040, 'right', [5.0, 6.2], 4, 5, 'cheer', 'road'); t.folk(1980, 'right', [5.0, 6.2], 5, 6, 'cheer', 'road')

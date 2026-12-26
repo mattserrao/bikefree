@@ -45,17 +45,9 @@ def apply(S, api):
     t.it('tafel', 5730, 'left', 9); t.it('tafel', 5745, 'left', 11, rot=30); t.folk(5738, 'left', [7.5, 12], 8, 11, 'mixed', 'around'); s = shore(6000); 
     if s: x, y = W.pos(6000, -(s + 6)); t.pin('cp_kranspool_wornrock', x, y, W.head(6000) + 90, .05, scale=1.25)
     s = shore(4980) or 90; x, y = W.pos(4980, -(s + 16)); t.pin('cp_kransseal_wornrock', x, y, 40, .1, scale=1.9)
-    # ---- the cut cliff: rock in level beds at the road's inner edge, piece to piece, broken off three times
-    from math import dist
-    pt = lambda m, l: W.pos(m, l); k = 0
-    for u, v in ((8420, 8720), (8800, 9060), (9420, 9640), (9760, 10010)):
-        m = float(u); t.big('cp_kranstier_wornrocka', m - 11, 'right', 11.5, r=5, scale=.55, clearM=0, unlessBuilt=0)
-        while m < v:
-            t.big(f"cp_kranscut_wornrock{'abcd'[(k * 3 + k // 5) % 4]}", m, 'right', 6.6, r=5, roadYM=-.12, lean=True, clearM=0, unlessBuilt=0); k += 1; d = 10.4
-            while dist(pt(m, 7.4), pt(m + d, 7.4)) < 10.35 and d < 16: d += .4
-            while dist(pt(m, 7.4), pt(m + d, 7.4)) > 10.75 and d > 6: d -= .3
-            m += d
-        t.big('cp_kranstier_wornrocka', m + 1, 'right', 11.5, r=5, scale=.55, clearM=0, unlessBuilt=0)
+    # ---- the cut cliff: rock in level beds at the road's inner edge, broken off three times
+    for k, (u, v) in enumerate(((8420, 8720), (8800, 9060), (9420, 9640), (9760, 10010))):
+        S.setdefault('rockCuts', []).append({'fromM': u, 'toM': v, 'side': 'right', 'footM': 6.5, 'maxM': (13, 10, 15, 11)[k], 'minM': 1.6, 'backM': 10, 'bedM': (1.6, 2.1, 1.4, 1.8)[k], 'jointM': 10, 'deepM': .8, 'color': ('#857a68', '#8c7c66')[k % 2], 'color2': ('#a99b84', '#b09a7c')[k % 2], 'wet': 0, 'phone': .12, 'seed': k, 'plain': True}); [t.take(q, 'right', 9, 6) for q in range(u, v, 8)]
     for i, m in enumerate((8230, 8330, 9110, 9180, 9260, 9340, 10080, 10180, 10290)): big(m, 'right', (12, 10.8, 13)[i % 3], ('dace', 'ace', 'bce')[i % 3], (1.2, .9, 1.35)[i % 3])
     # white water at the rocks below, a breath out in the bay
     S['swellBursts'] = [{'atM': m, 'right': -(q + 14), 'y': 0, 'highM': h, 'wideM': h * .9, 'everyS': 8.6 + 1.3 * (i % 4), 'phase': round((i * .381) % 1, 2), 'puffs': 50, 'sizeM': 4.2} for i, (m, h) in enumerate(((2560, 7), (2850, 8), (3060, 7), (4360, 9), (5140, 8), (6700, 10), (7340, 11), (8120, 12), (8640, 13))) if (q := shore(m))]

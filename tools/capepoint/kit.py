@@ -100,37 +100,37 @@ def hull(m, L, B, H, x0, x1, n, col, inside, sheer=.12, bluff=.55, side=(1, -1),
 
 @place('kp_wrak')
 def wreck(far):      # an old steamer broken in two on the sand, 66 m: the bow reared up, ribs bare amidships, the boiler, the stern settled and leaning; everything rust
-    m = M(5); R = np.random.default_rng(5); rust = lambda t, r: tint(('#8a4a2c', '#74402a', '#9c5a34', '#5e3a2c', '#a46a40')[r.integers(5)], r.uniform(.8, 1.12) * (.72 + .32 * t)); n = N(far, 15, 9, 6); g = N(far, 8, 6, 4)
-    a = M(6); hull(a, 66, 11.5, 8.6, 0, .40, n, rust, '#4c3026', deck=.80, seed=7, seg=g); a.box(-17, 8.0, 0, 5, 2.4, 6.4, '#8e4f30'); a.rod((-21, 7, 0), (-22.5, 19, .8), .32, .16, 6, '#6b3d2a'); a.rod((-21.8, 14, .4), (-14, 9, 2.2), .12, .10, 5, '#6b3d2a'); [a.rod((-30 + 2.6 * i, 9.2, q * (1.6 + .8 * i) * .8), (-30 + 2.6 * i, 10.3, q * (1.6 + .8 * i) * .8), .06, .06, 4, '#7a452e') for i in range(N(far, 6, 0)) for q in (-1, 1)]
-    b = M(8); hull(b, 66, 11.5, 8.6, .60, 1.0, n, rust, '#4c3026', deck=.78, seed=9, stern=.45, seg=g); b.box(17, 6.9, 0, 9, 2.7, 7.4, '#94593a'); b.box(15.5, 9.6, 0, 5, 2.3, 5.6, '#a3683f'); [b.box(15.5 + q, 10.3, s * 2.84, .9, .9, .1, '#2a1f1b') for q in (-1.5, 0, 1.5) for s in (-1, 1)]; b.lathe(20.5, 9.4, 0, [(1.5, 0), (1.45, 5.6), (1.6, 5.6), (1.6, 6.1), (1.2, 6.1)], N(far, 12, 8, 6), '#7f4329', axis=(.22, 1, .16)); b.rod((27, 7, 0), (28.4, 16, -1), .26, .13, 6, '#6b3d2a')
+    m = M(5); R = np.random.default_rng(5); rust = lambda t, r: tint(('#5a3c2c', '#54382a', '#5f4030', '#50362a', '#64442f')[r.integers(5)], r.uniform(.94, 1.05) * (.66 + .38 * t)); n = N(far, 15, 9, 6); g = N(far, 8, 6, 4)
+    a = M(6); hull(a, 66, 11.5, 8.6, 0, .40, n, rust, '#4c3026', deck=.80, seed=7, seg=g); a.box(-17, 8.0, 0, 5, 2.4, 6.4, '#5f4030'); a.rod((-21, 7, 0), (-22.5, 19, .8), .32, .16, 6, '#6b3d2a'); a.rod((-21.8, 14, .4), (-14, 9, 2.2), .12, .10, 5, '#6b3d2a'); [a.rod((-30 + 2.6 * i, 9.2, q * (1.6 + .8 * i) * .8), (-30 + 2.6 * i, 10.3, q * (1.6 + .8 * i) * .8), .06, .06, 4, '#7a452e') for i in range(N(far, 6, 0)) for q in (-1, 1)]
+    b = M(8); hull(b, 66, 11.5, 8.6, .60, 1.0, n, rust, '#4c3026', deck=.78, seed=9, stern=.45, seg=g); b.box(17, 6.9, 0, 9, 2.7, 7.4, '#67483a'); b.box(15.5, 9.6, 0, 5, 2.3, 5.6, '#745242'); [b.box(15.5 + q, 10.3, s * 2.84, .9, .9, .1, '#2a1f1b') for q in (-1.5, 0, 1.5) for s in (-1, 1)]; b.lathe(20.5, 9.4, 0, [(1.5, 0), (1.45, 5.6), (1.6, 5.6), (1.6, 6.1), (1.2, 6.1)], N(far, 12, 8, 6), '#4f362a', axis=(.22, 1, .16)); b.rod((27, 7, 0), (28.4, 16, -1), .26, .13, 6, '#6b3d2a')
     for q, pitch, roll, dx, dy, dz in ((a, .10, .12, -2, .4, 0), (b, -.03, -.24, 3, -1.4, 2.2)):
         V, Nn = np.array(q.V), np.array(q.N); cp, sp, cr, sr = math.cos(pitch), math.sin(pitch), math.cos(roll), math.sin(roll); B = np.array([[cp, sp, 0], [-sp, cp, 0], [0, 0, 1]]) @ np.array([[1, 0, 0], [0, cr, -sr], [0, sr, cr]]); k = len(m.V); m.V += list(V @ B.T + (dx, dy, dz)); m.N += list(Nn @ B.T); m.C += q.C; m.K += q.K; m.I += [k + i for i in q.I]
-    m.lathe(1.2, 1.1, .5, [(.1, -3.4), (2.3, -3.4), (2.3, 3.4), (.1, 3.4)], N(far, 14, 9, 6), '#7a4028', axis=(1, .05, .12))
+    m.lathe(1.2, 1.1, .5, [(.1, -3.4), (2.3, -3.4), (2.3, 3.4), (.1, 3.4)], N(far, 14, 9, 6), '#54392c', axis=(1, .05, .12))
     for i in range(N(far, 9, 6, 3)):      # ribs
         x = -7.4 + 15.5 * i / (N(far, 9, 6, 3) - 1)
         for s in (-1, 1):
-            h = R.uniform(2.4, 6.4) * (.7 if s > 0 else 1); p = [(x, -1.2, s * 2.6), (x + .1, .5, s * 4.7), (x + .2, min(h, 3), s * 5.5), (x + .3, h, s * 5.65)]; [m.rod(u, v, .17, .15, 4, ('#6b3b28', '#84492e')[i % 2]) for u, v in zip(p, p[1:])]
-    m.box(0, -.7, 0, 17, .8, 1.0, '#5e3526')
-    for i in range(N(far, 16, 7, 0)): x, z = R.uniform(-16, 18), R.uniform(-14, -6.4) * R.choice((-1, 1)); m.box(x, -.4, z, R.uniform(.8, 3.2), R.uniform(.5, 1.1), R.uniform(.2, 1.4), ('#7f4329', '#95593a', '#5e3a2c')[i % 3], yaw=R.uniform(0, 3))
+            h = R.uniform(2.4, 6.4) * (.7 if s > 0 else 1); p = [(x, -1.2, s * 2.6), (x + .1, .5, s * 4.7), (x + .2, min(h, 3), s * 5.5), (x + .3, h, s * 5.65)]; [m.rod(u, v, .17, .15, 4, ('#4c3327', '#5e4030')[i % 2]) for u, v in zip(p, p[1:])]
+    m.box(0, -.7, 0, 17, .8, 1.0, '#46302a')
+    for i in range(N(far, 16, 7, 0)): x, z = R.uniform(-16, 18), R.uniform(-14, -6.4) * R.choice((-1, 1)); m.box(x, -.4, z, R.uniform(.8, 3.2), R.uniform(.5, 1.1), R.uniform(.2, 1.4), ('#573c2e', '#6b4a38', '#453028')[i % 3], yaw=R.uniform(0, 3))
     return clean(m)
 
 
 @place('kp_spook')
 def ghost(far):      # a three-master of the seventeenth century, 46 m, bow at −z: a high stern with a lantern, torn pale sails, slack shrouds; drawn by effects/phantom-ship.js, which gives it its own light
-    m = M(10); R = np.random.default_rng(10); q = M(11); wood = lambda t, r: tint(('#4e5550', '#454c49', '#59605a')[r.integers(3)], r.uniform(.85, 1.1)); pt = hull(q, 38, 9.6, 6.2, 0, 1, N(far, 18, 10), wood, None, sheer=.34, bluff=.34, deck=.72, seed=12, stern=.72, seg=N(far, 8, 5))
-    q.box(14.6, 5.6, 0, 8.6, 3.4, 6.4, '#565d57'); q.box(16.4, 9.0, 0, 5, 2.5, 5.4, '#4b524e'); q.box(-13.6, 5.9, 0, 6, 1.5, 5.6, '#4b524e'); [q.box(19.0, h, z, .12, 1.1, .9, '#d9efc8', glow=.8) for h in (6.4, 9.6) for z in (-1.9, 0, 1.9)]; q.box(19.6, 11.8, 0, .9, 1.4, .9, '#e6f6c8', glow=1)
-    [q.box(-10 + 3.2 * i, 2.7, s * 4.72, 1.0, .85, .5, '#252b29') for i in range(8) for s in (-1, 1)]; q.rod((-18.5, 6.4, 0), (-28, 11.6, 0), .34, .16, 7, '#5a625c')
-    masts = ((-9.5, 27, 8.4), (1.0, 32, 9.6), (11.5, 24, 6.8)); cloth = '#c9d2c4'
+    m = M(10); R = np.random.default_rng(10); q = M(11); wood = lambda t, r: tint(('#a3ada6', '#959f99', '#b0b9b0')[r.integers(3)], r.uniform(.85, 1.1)); pt = hull(q, 38, 9.6, 6.2, 0, 1, N(far, 18, 10), wood, None, sheer=.34, bluff=.34, deck=.72, seed=12, stern=.72, seg=N(far, 8, 5))
+    q.box(14.6, 5.6, 0, 8.6, 3.4, 6.4, '#a8b1a9'); q.box(16.4, 9.0, 0, 5, 2.5, 5.4, '#98a29b'); q.box(-13.6, 5.9, 0, 6, 1.5, 5.6, '#98a29b'); [q.box(19.0, h, z, .12, 1.1, .9, '#d9efc8', glow=.8) for h in (6.4, 9.6) for z in (-1.9, 0, 1.9)]; q.box(19.6, 11.8, 0, .9, 1.4, .9, '#e6f6c8', glow=1)
+    [q.box(-10 + 3.2 * i, 2.7, s * 4.72, 1.0, .85, .5, '#252b29') for i in range(8) for s in (-1, 1)]; q.rod((-18.5, 6.4, 0), (-28, 11.6, 0), .34, .16, 7, '#a0a9a2')
+    masts = ((-9.5, 27, 8.4), (1.0, 32, 9.6), (11.5, 24, 6.8)); cloth = '#f2f6ee'
     for i, (x, h, w) in enumerate(masts):
-        q.rod((x, 3, 0), (x + .5, h, 0), .42, .14, 7, '#5a625c'); q.lathe(x + .3, h * .60, 0, [(.5, 0), (1.05, .15), (1.1, .9)], 8, '#4b524e')
+        q.rod((x, 3, 0), (x + .5, h, 0), .42, .14, 7, '#a0a9a2'); q.lathe(x + .3, h * .60, 0, [(.5, 0), (1.05, .15), (1.1, .9)], 8, '#98a29b')
         for lo, hi, k in ((.27, .57, 1.0), (.63, .87, .74)):
-            y0, y1, W = h * lo, h * hi, w * k; q.rod((x + .4, y1, -W * .56), (x + .4, y1, W * .56), .15, .15, 5, '#5a625c'); n = N(far, 9, 5); v = np.linspace(-1, 1, n); rag = R.uniform(0, .42, n) * (R.random(n) > .25); rows = N(far, 5, 3)
+            y0, y1, W = h * lo, h * hi, w * k; q.rod((x + .4, y1, -W * .56), (x + .4, y1, W * .56), .15, .15, 5, '#a0a9a2'); n = N(far, 9, 5); v = np.linspace(-1, 1, n); rag = R.uniform(0, .42, n) * (R.random(n) > .25); rows = N(far, 5, 3)
             G = [[(x + .4 - 1.9 * math.sin(math.pi * min(1, t * 1.05)) * (1 - .35 * u * u), y1 - (y1 - y0) * t * (1 - rag[a]), u * W * .5 * (1 + .10 * t)) for a, u in enumerate(v)] for t in np.linspace(0, 1, rows)]
             for r in range(rows - 1):
                 for a in range(n - 1):
                     if R.random() < (.05 + .16 * (r / rows)) : continue      # (holes)
                     q.quad(G[r][a], G[r][a + 1], G[r + 1][a + 1], G[r + 1][a], tint(cloth, R.uniform(.82, 1.08)), both=True)
-        if far == 0: [q.rod((x + d, 5.5, s * 4.7), (x + .4, h * .60, s * .5), .05, .05, 3, '#6a726b') for s in (-1, 1) for d in (-1.4, 0, 1.4)]
+        if far == 0: [q.rod((x + d, 5.5, s * 4.7), (x + .4, h * .60, s * .5), .05, .05, 3, '#b0b8b0') for s in (-1, 1) for d in (-1.4, 0, 1.4)]
     tri(q, (-27, 11, 0), (-12, 7.4, .3), (-9.4, 21, 0), cloth); V, Nn = np.array(q.V), np.array(q.N); T = np.array([[0, 0, -1.], [0, 1, 0], [1, 0, 0]]); m.V = list(V @ T.T); m.N = list(Nn @ T.T); m.C, m.K, m.I = q.C, q.K, q.I; return clean(m)      # (its length laid along z)
 
 
@@ -156,7 +156,7 @@ for _k, q in enumerate(((10.5, 7.5, 3.2, WHITE, '#9c4334', GREEN), (8.4, 7, 3.2,
 
 
 @thing('muur', 420, 0)
-def wall(far): m = M(30); m.box(0, -1.4, 0, 4.04, 2.3, .42, '#b3a68f'); m.box(0, .88, 0, 4.06, .14, .56, WHITE); (not far) and [m.box(-1.7 + .55 * i + .1 * (j % 2), .05 + .27 * j, -.22, .46, .22, .05, tint('#b3a68f', .86 + .07 * ((i * 3 + j * 5) % 5))) for i in range(7) for j in range(3)]; return m      # 4 m of a low stone wall, coped white
+def wall(far): m = M(30); m.box(0, -1.4, 0, 4.04, 2.3, .42, '#b3a68f'); m.box(0, .88, 0, 4.06, .14, .56, WHITE); (not far) and [m.box(-1.7 + .55 * i + .1 * (j % 2), .05 + .27 * j, -.22, .46, .22, .05, tint('#b3a68f', .93 + .035 * ((i * 3 + j * 5) % 5))) for i in range(7) for j in range(3)]; return m      # 4 m of a low stone wall, coped white
 
 
 def hok(k):
@@ -182,15 +182,26 @@ def deck(far):      # 4 m of boardwalk with a rail on its far side (+z), where p
 def protea(k):
     head, bract, green = (('#f3d9d6', '#d4587c', '#5f7f52'), ('#f0dccb', '#e08a98', '#6f8a58'), ('#fbe9b0', '#e8842c', '#7a8a4e'))[k]
     def f(far):
-        m = M(70 + k); R = np.random.default_rng(70 + k); n = N(far, 74, 26); H = 1.35
-        for i in range(n): a, t = i * 2.4, (i + .5) / n; r = .95 * math.sqrt(t); y = H * (1 - .55 * t) * R.uniform(.8, 1.05); leaf(m, (math.cos(a) * r * .7, y * .62, math.sin(a) * r * .7), (math.cos(a) * (.35 + t), .9 - .6 * t, math.sin(a) * (.35 + t)), R.uniform(.42, .62) * N(far, 1, 1.5), .17 * N(far, 1, 1.7), tint(green, R.uniform(.72, 1.14)), .10)
-        oval(m, (0, .48, 0), (.72, .46, .72), tint(green, .5), N(far, 9, 6), N(far, 5, 3))
+        m = M(70 + k); R = np.random.default_rng(70 + k); n = N(far, 120, 40); H = 1.35
+        for i in range(n): a, t = i * 2.4, (i + .5) / n; r = .95 * math.sqrt(t); y = H * (1 - .55 * t) * R.uniform(.8, 1.05); leaf(m, (math.cos(a) * r * .72, max(.08, y * .70 - .12), math.sin(a) * r * .72), (math.cos(a) * (.35 + t), .9 - .6 * t, math.sin(a) * (.35 + t)), R.uniform(.40, .60) * N(far, 1, 1.5), .20 * N(far, 1, 1.7), tint(green, R.uniform(.72, 1.14)), .10)
+        oval(m, (0, .40, 0), (.50, .40, .50), tint(green, .34), N(far, 8, 6), N(far, 4, 3))
         for i in range((7, 8, 11)[k]):
             a, r = i * 2.4 + .6, .80 * math.sqrt((i + .4) / (7, 8, 11)[k]); y = H * (1.03 - .36 * r); p = np.array((math.cos(a) * r, y, math.sin(a) * r)); s = (.20, .15, .12)[k] * R.uniform(.9, 1.15); d = np.array((math.cos(a) * r * .7, 1, math.sin(a) * r * .7)); d /= np.linalg.norm(d); u = np.cross(d, (1, 0, 0)); u /= np.linalg.norm(u); v = np.cross(d, u); oval(m, p + d * s * .55, (s * .62, s * .80, s * .62), head, N(far, 7, 5), N(far, 4, 3))
             for j in range(N(far, 10, 5)): b = 2 * math.pi * j / N(far, 10, 5); o = u * math.cos(b) + v * math.sin(b); leaf(m, p + o * s * .30, d * (.72 if k < 2 else .35) + o * (.62 if k < 2 else 1), s * 1.75, s * .62 * N(far, 1, 1.8), tint(bract, .92 + .12 * (j % 2)), -.12 if k == 2 else 0)
         return m
     return f
 for _k in range(3): thing(f'protea{_k}', 260, .9)(protea(_k))
+
+
+def silver(k):
+    def f(far):      # a silver tree, 5 to 7 m: a straight pale stem, a few steep limbs, tufts of long shining leaves
+        m = M(75 + k); R = np.random.default_rng(75 + k); H = (6.4, 5.3, 7.0)[k]; m.rod((0, -.4, 0), (.12, H * .55, .05), .17, .11, N(far, 7, 5), '#8f8778'); m.rod((.12, H * .55, .05), (.2, H * .9, .1), .11, .04, N(far, 6, 4), '#8f8778'); C = ('#a9bab0', '#bccac0', '#8fa498', '#d0dad2'); tips = [(.2, H * .93, .1, .9)]
+        for i in range(N(far, 13, 9)): a, h = i * 2.4, H * (.30 + .058 * i); L = 1.75 - .085 * i + R.uniform(-.2, .2); e = (math.cos(a) * L, h + L * .75, math.sin(a) * L); m.rod((.08, h, .03), e, .05, .02, 4, '#8f8778'); tips += [(*e, 1.0), (e[0] * .62, h + L * .52, e[2] * .62, .8)]
+        for i, (x, y, z, s) in enumerate(tips):
+            for j in range(N(far, 21, 8)): u, v = j * 2.4 + i, 1 - 1.7 * (j + .5) / N(far, 21, 8); r = math.sqrt(max(0, 1 - v * v)); leaf(m, (x, y, z), (math.cos(u) * r, v + .35, math.sin(u) * r), s * R.uniform(.55, .85), .20 * N(far, 1, 2.1), tint(C[(i + j) % 4], R.uniform(.82, 1.12)), .16)
+        return m
+    return f
+for _k in range(3): thing(f'silwer{_k}', 620, 1.2)(silver(_k))
 
 
 @thing('riet', 240, .7)
@@ -270,7 +281,7 @@ def main():
     for n, f in PLACE.items():
         for l in range(3): A[n + ('' if not l else f'-lod{l}')] = flat(clean(f(l)))
         print(n, [A[n + s]['triangles'] for s in ('', '-lod1', '-lod2')])
-    A.update(rocks.kit()); old = json.load(open(P('models/chapmans/coast.json')))['assets']; A.update({k: v for k, v in old.items() if any(k.startswith(p) for p in ('cp_kransround_wornrock', 'cp_kranscut_wornrock', 'cp_kranstier_wornrocka', 'cp_kranspool_wornrock', 'cp_kransseal_wornrock', 'cp_kransbattery_wornrock', 'cp_guns'))}); za = json.load(open(P('models/kaap/capepoint.json')))['assets']; A.update({k: v for k, v in za.items() if k.split('-')[0] in ('za_vlag', 'za_kraam', 'za_walvis', 'za_skuit', 'za_kar', 'za_karb', 'za_bakkie', 'za_lamp', 'za_benk')})
+    A.update(rocks.kit()); old = json.load(open(P('models/chapmans/coast.json')))['assets']; A.update({k: v for k, v in old.items() if any(k.startswith(p) for p in ('cp_kransround_wornrock', 'cp_kranspool_wornrock', 'cp_kransseal_wornrock', 'cp_kransbattery_wornrock', 'cp_kransruin_wornrock', 'cp_guns'))}); za = json.load(open(P('models/kaap/capepoint.json')))['assets']; A.update({k: v for k, v in za.items() if k.split('-')[0] in ('za_vlag', 'za_kraam', 'za_walvis', 'za_skuit', 'za_kar', 'za_karb', 'za_bakkie', 'za_lamp', 'za_benk')})
     f = P('models/capepoint/place.json'); json.dump({'format': 'bikefree-scenery-1', 'positionScale': 50, 'note': 'Cape Point: tools/capepoint/kit.py', 'lifted': ['za_kraam'], 'assets': A}, open(f, 'w'), separators=(',', ':')); print('place', os.path.getsize(f) // 1024, 'KB,', len(gzip.compress(open(f, 'rb').read(), 9, mtime=0)) // 1024, 'zipped')
     T = json.load(open(P('models/nippon/tokyo-street.json'))); K = {n: two(f) for n, f in EXTRA.items()}; f = P('models/capepoint/street.json'); open(f, 'w').write(json.dumps({'format': T['format'], 'note': 'Cape Point: tools/capepoint/kit.py', 'sheet': T['sheet'], 'assets': K, 'reach': REACH, 'foot': FOOT}, separators=(',', ':'))); pack(f); print(len(K), 'things', os.path.getsize(f) // 1024, 'KB,', len(gzip.compress(open(f, 'rb').read(), 9, mtime=0)) // 1024, 'zipped')
     if '-v' in sys.argv: print({n: [len(f(q).I) // 3 for q in (0, 1)] for n, f in EXTRA.items()})
