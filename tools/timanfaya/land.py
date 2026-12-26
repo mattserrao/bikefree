@@ -27,13 +27,15 @@ def river(R):
     for m in np.arange(plan.RIVER['road'][0][0], plan.RIVER['road'][-1][0] - 1, -25.):
         q = np.array(plan.RIVER['road'][::-1], float); left, half = np.interp(m, q[:, 0], q[:, 1]), np.interp(m, q[:, 0], q[:, 2]); x, y = at(R, min(m, R.d[-1]), -left); out.append((x, y, half, R.P[int(np.clip(m / 5, 0, len(R.P) - 1)), 2] - 1.7))
     out += [(x, y, w, None) for x, y, w in plan.RIVER['tail']]; P = [list(p) for p in out]; d = np.r_[0, np.cumsum([math.hypot(a[0] - b[0], a[1] - b[1]) for a, b in zip(P, P[1:])])]; k = [i for i, p in enumerate(P) if p[3] is not None]
-    known_d, known_z = [0] + [d[i] for i in k] + [d[-1]], [plan.FIRE[3] * .42 + 245] + [P[i][3] for i in k] + [.6]
-    for i, p in enumerate(P): p[3] = float(np.interp(d[i], known_d, known_z)) if p[3] is None else p[3]
+    n0 = len(P) - 2; known_d, known_z = [d[i] for i in k] + [d[n0], d[-1]], [P[i][3] for i in k] + [13., .4]      # (it falls into the sea over a lip of its own)
+    c = plan.cones()[0]; foot = float(R.near(np.array([c[1]]), np.array([c[2]]))[3][0, 2]) + 6; first = P[k[0]][3]
+    for i, p in enumerate(P):
+        if p[3] is None: p[3] = float(np.interp(d[i], known_d, known_z)) if i > k[0] else max(first + .5 * (k[0] - i), foot + float(cone(np.array([p[0]]), np.array([p[1]]), c, 0)[0][0]) - 1.)
     Q = soft(np.array(P, float), 15); Q[:, 0], Q[:, 1] = (ndimage.gaussian_filter1d(Q[:, k], 2.2, mode='nearest') for k in (0, 1)); return Q
 
 
 def arm(R):
-    q = plan.ARM; z = float(R.P[int(q['at'] / 5), 2]); pts = [(*at(R, q['at'], 0), q['half']) if p is None else (*at(R, p[0], -p[1]), p[2]) for p in q['line']]; P = soft(np.array(pts, float), 6); d = np.r_[0, np.cumsum(np.hypot(*np.diff(P[:, :2], axis=0).T))]; return np.c_[P, z - 1.75 - np.minimum(d * .13, 3.6) - np.maximum(d - 40, 0) * .012]
+    q = plan.ARM; z = float(R.P[int(q['at'] / 5), 2]); pts = [(*at(R, q['at'], 0), q['half']) if p is None else (*at(R, p[0], -p[1]), p[2]) for p in q['line']]; P = soft(np.array(pts, float), 6); d = np.r_[0, np.cumsum(np.hypot(*np.diff(P[:, :2], axis=0).T))]; return np.c_[P, z - 2.6 - np.minimum(d * .02, 1.6)]
 
 
 def cone(x, y, c, seed=0):
@@ -84,16 +86,16 @@ def shape(X, Y, h, coarse=False):
     # El Golfo: a red wall on the land side, the sea side falls from the road to the lagoon, the beach and the rocks
     C = coast_line(); cr, _, cs, _ = C.near(X, Y); sea = -cr * cs      # (metres out to sea; under 0 on land)
     sea = sea + 16 * noise(X, Y, 190, 21) + 6 * noise(X, Y, 70, 22); g = F['golfo'] * (side > 0); wall = 44 + 10 * noise(X, Y, 160, 23) + 4 * noise(X, Y, 45, 24); h = h + (np.maximum(h, road + wall * S(13, 27, r) + .05 * np.clip(r - 30, 0, 400)) - h) * g * S(560, 260, r)
-    g = S(12600, 12900, m) * S(15200, 14900, m) * (side < 0); drop = np.maximum(road - .5 - .92 * np.clip(r - 10, 0, None), 2.2 + 1.2 * noise(X, Y, 40, 25)); h = h + (np.minimum(h, drop) - h) * g
+    g = S(12600, 12900, m) * S(15200, 14900, m) * (side < 0); drop = np.maximum(road - .5 - .98 * np.clip(r - 8.4, 0, None), 2.2 + 1.2 * noise(X, Y, 40, 25)); h = h + (np.minimum(h, drop) - h) * g
     g2 = F['north'] * (side < 0) * S(2600, 1500, r); h = h + (np.minimum(h, np.maximum(road - 1.0 - .035 * np.clip(r - 14, 0, None), 3)) - h) * g2      # (open to the north-west: the lava's way into the sea is seen)
     inland = np.clip(-sea, 0, None); h = np.where(sea < 0, np.minimum(h, np.maximum(.25 + .055 * np.minimum(inland, 60) + np.maximum(inland - 60, 0) * .42, 0) + (r < 60) * 90 * S(60, 20, r)), h); h = np.where(sea >= 0, -(1. + np.minimum(sea * .07, 34)), np.maximum(h, .2))
     ids = np.zeros(h.shape, np.uint8); L = plan.LAGOON; cx, cy = L['c']; ex, ey = L['half']; tw = .10; u = np.hypot(((X - cx) + (Y - cy) * tw) / (ex * (1 + .20 * np.sin((Y - cy) / 47))), (Y - cy) / ey) + .05 * noise(X, Y, 30, 26); w = (u < 1) & (sea < -6); ids[w] = 1; h = np.where(w, L['level'] - .5 - np.minimum(4.5 * (1 - u), 3.2), h); h = np.where(~w & (u < 1.45) & (sea < -4), np.clip(h, L['level'] + .35, None), h)
     # the beds of the burning rivers, with banks of crust
     for q in (river(R), arm(R)):
-        V = Line(q); d, along, _, Q = V.near(X, Y); half, z = Q[..., 2], Q[..., 3]; mine = R.near(Q[..., 0], Q[..., 1])[0] if False else None; k = S(half + 13, half + 1.5, d) * S(7.2, 10.5, r) if len(q) > 40 and q[0, 3] > 280 else S(half + 9, half + 1, d); low = z - 1.4 + 1.9 * S(half * .7, half + 4, d); h = np.where(sea < 0, h + (low - h) * k, h)
+        V = Line(q); d, along, _, Q = V.near(X, Y); half, z = Q[..., 2], Q[..., 3]; mine = R.near(Q[..., 0], Q[..., 1])[0] if False else None; k = S(half + 13, half + 1.5, d) * S(7.2, 10.5, r) if len(q) > 40 and q[0, 3] > 280 else S(half + 16, half + 6, d); low = z - 1.6 + (1.9 if q[0, 3] > 280 else 1.2) * S(half * .8, half + 6, d); h = np.where(sea < 0, h + (low - h) * k, h)
     # the road's own bed
     road = road0
-    arm_gap = np.abs(m - plan.ARM['at']) < 11; keep = S(13, 7.5, r) * ~arm_gap * (sea < 0); h = h + (road - .55 - h) * keep
+    arm_gap = np.abs(m - plan.ARM['at']) < 14; keep = S(13, 7.5, r) * ~arm_gap * (sea < 0); h = h + (road - .55 - h) * keep
     return h, ids
 
 

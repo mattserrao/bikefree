@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """[timanfaya treatment, 25 Dec 2026] What stands beside the road on Lanzarote, as one street kit (js/world/toolbox/city/tokyo-street.js; helpers: tools/pittsburgh_kit.py, tools/athens/kit.py, tools/kigali/kit.py). Fronts look out along −z, a house's front wall at z = 0.
   casa0–7 low white houses with green shutters, casona0–1 with a wooden balcony, casa_l0–3 the fishermen's, windows lit · iglesia the church with its tower of dark stone, ermita a chapel, bodega the winery's arches, bar tables under a roof of canes ·
-  tapia 6 m of white garden wall, tapia_b the same under bougainvillea, tapia_p with prickly pears, porton a gate, acera 6 m of pavement, plaza 10 m of the square · farol lamp, banco bench, macetas pots, fuente fountain, aloe, cardon, agave, chumbera, buganvilla, drago a dragon tree ·
+  tapia 6 m of white garden wall, tapia_b the same under bougainvillea, tapia_p with prickly pears, porton a gate, puente the bridge over the lava, acera 6 m of pavement, plaza 10 m of the square · farol lamp, banco bench, macetas pots, fuente fountain, aloe, cardon, agave, chumbera, buganvilla, drago a dragon tree ·
   barriles casks, tinaja jars, prensa an old press, carreta cart, cesto baskets of grapes, vendimia pickers, gato cats, burro donkey · barca0–1 boats pulled up, redes nets, pescado fish drying, mesas a table by the sea · cartel_camello the camels' stop, sillas their wooden seats, guia a driver ·
   lagarto a green lizard, cangrejo white crabs, geiser a pipe-less vent of stones, valla 6 m of rope and posts, mojon a kilometre stone, mirador a look-out's wall, faro a small light · hierro an iron bird with wings of flame at the park gates        python3 tools/timanfaya/kit.py → models/timanfaya/street.json"""
 import base64, json, math, os, sys
@@ -36,10 +36,10 @@ def door(m, x, z, w, h, far, green=GREEN, lit=0):
 def chimney(m, x, y, z, far):      # the island's onion-shaped chimney
     m.box(x, y, z, .62, .9, .62, WHITE); m.lathe(x, y + .9, z, [(.36, 0), (.42, .12), (.46, .38), (.30, .72), (.10, .98), (.12, 1.1), (.001, 1.2)], 10 if not far else 6, WHITE)
     if not far: [m.box(x + math.cos(a) * .32, y + .55, z + math.sin(a) * .32, .12, .18, .12, BASALT) for a in (0, 1.57, 3.14, 4.71)]
-def boug(m, x, y, z, w, h, far, seed=0, col=PINK):      # bougainvillea that pours over a wall
-    n = max(3, int(w * 2.2))
-    for i in range(n): u = (i + .5) / n - .5; r = .42 + .16 * math.sin(i * 2.7 + seed); leaves(m, x + u * w, y - (.25 + .6 * abs(math.sin(i * 1.9 + seed))) * h * .6, z - .12, r, col if i % 3 else tint(col, 1.18), far, n=4 if not far else 2, sy=1.15, dark=.62)
-    for i in range(max(2, n // 3)): leaves(m, x + ((i + .5) / max(2, n // 3) - .5) * w, y + .12, z + .05, .40, LEAF, far, n=4 if not far else 2)
+def boug(m, x, y, z, w, h, far, seed=0, col=PINK):      # bougainvillea that pours over a wall: thousands of thin bracts over dark leaves
+    R = np.random.default_rng(500 + seed); n = int(w * h * (46 if not far else 9)); s0 = .115 if not far else .27; arms = [(R.uniform(-.5, .5) * w, R.uniform(.55, 1.0) * h) for _ in range(max(3, int(w * 1.6)))]
+    for i in range(n):
+        ax, L = arms[i % len(arms)]; t = R.random() ** .8; u = ax * (1 - .12 * t) + R.normal() * .30 * (1 - .45 * t); yy = y + .34 - t * L; zz = z - .16 - .30 * math.sin(min(1, t * 1.3) * 2.4) * R.uniform(.35, 1); c = LEAF if R.random() < .20 + .22 * (t < .12) else col; nn = np.array([R.uniform(-.7, .7), R.uniform(-.1, .9), -1.]); nn /= np.linalg.norm(nn); a = np.cross(nn, [0, 1, .1]); a /= np.linalg.norm(a); b = np.cross(a, nn); k = s0 * R.uniform(.7, 1.3); p = np.array([x + u, yy, zz]); q = [p - a * k, p - b * k, p + a * k, p + b * k]; cc = rgb(tint(c, R.uniform(.62, 1.25))); m.add(q, [nn] * 4, cc, [0, 1, 2, 0, 2, 3, 0, 2, 1, 0, 3, 2])
 def body(m, x, z, w, h, d, far, par=.42, tone=WHITE, plinth=True):      # a white cube: soft parapet, dark foot, darker sides
     m.box(x, 0, z + d / 2, w, h, d, tone); t = .24
     for a, b, c, e in ((x, z + t / 2, w, t), (x, z + d - t / 2, w, t)): m.box(a, h, b, c, par, e, tone)
@@ -146,6 +146,15 @@ def plaza(far):      # 10 m of the square: pale stone in frames of basalt
     return m
 @thing('porton', 700, 0)
 def porton(far): m = M(64); [m.box(q * 1.9, -.5, .2, .7, 3.4, .6, WHITE) for q in (-1, 1)]; m.box(0, 2.9, .2, 5.0, .55, .7, WHITE); m.box(0, 3.45, .2, 5.3, .14, .9, BASALT); [m.box(q * .78, 0, .2, 1.5, 2.8, .10, GREEN) for q in (-1, 1)]; [m.box(q * .78, .3 + .85 * j, .12, 1.2, .6, .05, DARKG) for q in (-1, 1) for j in range(3)] if not far else None; boug(m, 1.6, 3.7, 0, 2.6, 1.4, far, 4); return m
+@thing('puente', 900, 0)
+def puente(far):      # the bridge over the burning arm: dark stone, two low parapets, an arch open to the glow (its road runs along x)
+    m = M(61); L = 31; n = 14 if not far else 6
+    for q in (-1, 1):
+        z = q * 4.75; m.box(0, -.25, z, L, 1.05, .5, tint(BASALT, 1.3)); m.box(0, .8, z, L + .3, .16, .72, STONE); [m.box(e * (L / 2 - .5), -4.5, z, 1.3, 5.8, .95, tint(BASALT, 1.15)) for e in (-1, 1)]
+        for i in range(n):      # the spandrel over the arch
+            a, b = -1 + 2 * i / n, -1 + 2 * (i + 1) / n; f = lambda t: -4.6 + 3.7 * math.sqrt(max(0, 1 - t * t)); w = L / 2 - 1.2
+            for s_ in (-.24, .24): both(m, (a * w, f(a), z + s_), (b * w, f(b), z + s_), (b * w, -.2, z + s_), (a * w, -.2, z + s_), tint(BASALT, 1.2))
+    m.box(0, -.95, 0, L, .30, 9.4, tint(BASALT, .9)); return m
 @thing('farol', 420, .4, [15, '#ffd090', .9, 3.7])
 def farol(far): m = M(65); s = 8 if not far else 5; m.lathe(0, 0, 0, [(.20, 0), (.18, .35), (.07, .5), (.055, 3.3), (.09, 3.35)], s, '#22302a'); m.lathe(0, 3.38, 0, [(.10, 0), (.21, .42), (.21, .44)], 6, '#ffe2ae', .9); m.lathe(0, 3.82, 0, [(.26, 0), (.06, .22), (.001, .34)], 6, '#22302a'); return m
 @thing('banco', 160)
@@ -174,7 +183,7 @@ def cardon(far):      # the candelabra spurge: a crown of square green pillars
 @thing('chumbera', 260)
 def chumbera(far): m = M(72); [chum(m, x, 0, z, k, far, i + 5) for i, (x, z, k) in enumerate(((0, 0, 1.5), (1.1, .5, 1.1), (-1, .4, 1.25)))]; return m
 @thing('buganvilla', 300)
-def buganvilla(far): m = M(73); [m.rod((math.cos(a) * .1, 0, math.sin(a) * .1), (math.cos(a) * .4, 1.2, math.sin(a) * .4), .06, .04, 4, WOOD) for a in (0, 2, 4)]; [leaves(m, math.cos(a) * r, y, math.sin(a) * r, .75, c, far, n=5) for a, r, y, c in ((0, .5, .9, PINK), (2.1, .55, 1.0, tint(PINK, 1.15)), (4.2, .5, .8, PINK), (1, .1, 1.5, LEAF), (3, .3, 1.55, tint(PINK, 1.1)))]; return m
+def buganvilla(far): m = M(73); [m.rod((math.cos(a) * .1, 0, math.sin(a) * .1), (math.cos(a) * .4, 1.2, math.sin(a) * .4), .06, .04, 4, WOOD) for a in (0, 2, 4)]; [leaves(m, math.cos(a) * r, y, math.sin(a) * r, .62, c, far, n=16, thin=.7) for a, r, y, c in ((0, .5, .8, PINK), (2.1, .55, .9, PINK), (4.2, .5, .7, PINK), (1, .1, 1.4, PINK), (3, .3, 1.3, LEAF))]; return m
 @thing('drago', 900, .8)
 def drago(far):      # a dragon tree: a grey trunk that forks and forks, a round crown of blades
     m = M(74); m.lathe(0, 0, 0, [(.75, -.2), (.55, .4), (.44, 2.0), (.52, 2.7)], 9 if not far else 6, '#8d8478')

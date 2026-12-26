@@ -282,7 +282,7 @@ export const KIT_ITEMS = [
   { id: 'jersey-isles', slot: 'jersey', name: 'The Isles', how: 'Ride all four routes in Britain', unlock: [{ type: 'achievement', ids: ['general-region-gb'] }],
     a: '#012169', b: '#c8102e', p: '#f2f2f0', pattern: 'fade' },
   // [new regions, 22 Dec 2026] the Canary Islands
-  { id: 'jersey-lava', slot: 'jersey', name: 'Fire Mountains', how: 'Finish the lap of Lanzarote', unlock: [{ type: 'achievement', ids: ['timanfaya-stage'] }],
+  { id: 'jersey-lava', slot: 'jersey', name: 'Fire Mountains', how: 'Finish the ride on Lanzarote', unlock: [{ type: 'achievement', ids: ['timanfaya-stage'] }],
     a: '#2b2624', b: '#b5522e', p: '#e0a03a', pattern: 'fade' },
   { id: 'jersey-volcan', slot: 'jersey', name: 'El Volcán', how: 'Finish at the Teide cable car', unlock: [{ type: 'achievement', ids: ['teide-stage'] }],
     a: '#c98a4a', b: '#5a4034', p: '#f0d9a8', pattern: 'fade' },
@@ -551,7 +551,7 @@ export const KIT_ITEMS = [
   { id: 'socks-tartan', slot: 'socks', name: 'Heather', how: 'Climb the Bealach na Bà', unlock: [{ type: 'achievement', ids: ['bealach-climb'] }], color: '#7a4a80' },
   { id: 'gloves-cabbie', slot: 'gloves', name: 'Black cab', how: 'Ride past every landmark in London', unlock: [{ type: 'achievement', ids: ['london-road'] }], color: '#1a1c1e' },
   { id: 'socks-pinar', slot: 'socks', name: 'Canary pine', how: 'Climb from Vilaflor to El Retamar', unlock: [{ type: 'achievement', ids: ['teide-pinar'] }], color: '#4f7a3f' },   // [new regions]
-  { id: 'socks-zoco', slot: 'socks', name: 'Wine pit', how: 'Ride through La Geria on the lap of Lanzarote', unlock: [{ type: 'achievement', ids: ['timanfaya-vuelta'] }], color: '#5a2436' },   // [new regions]
+  { id: 'socks-zoco', slot: 'socks', name: 'Wine pit', how: 'Ride through La Geria and El Golfo on Lanzarote', unlock: [{ type: 'achievement', ids: ['timanfaya-vuelta'] }], color: '#5a2436' },   // [new regions]
   { id: 'socks-azalea', slot: 'socks', name: 'Rhododendron', how: 'Ride through Dayuling and Xiaofengkou to the Hehuan lodge', unlock: [{ type: 'achievement', ids: ['wuling-stops'] }], color: '#e07a9e' },   // [iconic]
   // ---------- [1.3.0] the bike's shape (models/bike: looks only, the same ride)
   { id: 'bike-road', slot: 'bike', name: 'Road', how: 'Your first bike', unlock: [{ type: 'default' }], shape: 'road' },

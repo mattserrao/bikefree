@@ -9,3 +9,4 @@ def apply(S, api):
         G(13085, 'left', [6.0, 7.0], 12, 11, 'photo', 'away', .2), G(13230, 'left', [6.0, 6.9], 18, 8, 'photo', 'away', .2), G(13560, 'left', [6.0, 6.9], 12, 6, 'photo', 'away'), G(13940, 'left', [8, 18], 24, 14, 'mixed', 'around', .2), G(14075, 'left', [8, 18], 20, 10, 'talk', 'around'),
         G(14850, 'right', [7, 11], 10, 7, 'photo', 'around'), G(16300, 'right', [7, 10], 10, 6, 'photo', 'around'), G(17650, 'right', [7, 10], 12, 9, 'photo', 'around'), G(18400, 'right', [7, 10], 10, 7, 'photo', 'around'), G(19250, 'right', [7, 11], 16, 14, 'photo', 'around'), G(19600, 'right', [7, 11], 16, 14, 'cheer', 'road')]
     S['life'].update(ravens=0, eagles=1, gulls=14); S['company'] = 4
+    S['finishView'] = {**{k: v for k, v in S['finishView'].items() if k != 'viewDeg'}, 'bearingDeg': 53, 'side': 'right', 'pushM': 3, 'liftM': 8, 'pitchDeg': 9}      # (into the burning crater)

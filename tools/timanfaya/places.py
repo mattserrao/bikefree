@@ -23,7 +23,7 @@ def street(I, a, b, side, lat, names, rg, skip=(), wall=True, gap=(.4, 1.6), bac
 def apply(S, api):
     END, R = api['END'], random.Random(1730); I = []; T = lambda n, m, s, l, **k: I.append({'asset': n, 'atM': m, 'side': s, 'lat': l, **k})
     S['lavaSea'] = {'seed': 7, 'zones': [{'fromM': 4980, 'toM': 5400, 'wallM': [.5, 2.0], 'outM': 110, 'thick': .8, 'torn': .5}, {'fromM': 5400, 'toM': 6260, 'wallM': [1.4, 5.2], 'outM': 130, 'thick': 1.0, 'torn': .8}, {'fromM': 6260, 'toM': 7200, 'wallM': [.8, 3.8], 'outM': 120, 'thick': .9, 'torn': .65},
-        {'fromM': 11330, 'toM': 12500, 'wallM': [0, 1.3], 'outM': 80, 'thick': .45, 'torn': .4}, {'fromM': 14480, 'toM': 14900, 'side': 'left', 'wallM': [0, 1.2], 'outM': 60, 'thick': .7, 'torn': .5}, {'fromM': 15300, 'toM': 17200, 'wallM': [0, 1.0], 'outM': 90, 'thick': .35, 'torn': .5}, {'fromM': 17200, 'toM': 19800, 'side': 'right', 'wallM': [.2, 2.4], 'outM': 90, 'thick': .55, 'torn': .7}],
+        {'fromM': 11330, 'toM': 12500, 'wallM': [0, 1.3], 'outM': 80, 'thick': .45, 'torn': .4}, {'fromM': 14480, 'toM': 14900, 'side': 'left', 'wallM': [0, 1.2], 'outM': 60, 'thick': .7, 'torn': .5}, {'fromM': 15300, 'toM': 17200, 'wallM': [0, 1.0], 'outM': 90, 'thick': .35, 'torn': .5}, {'fromM': 17200, 'toM': 18330, 'side': 'right', 'wallM': [.2, 2.4], 'outM': 90, 'thick': .55, 'torn': .7}, {'fromM': 18520, 'toM': 19780, 'side': 'right', 'wallM': [.2, 2.4], 'outM': 90, 'thick': .55, 'torn': .7}],
         'gaps': [[5880, 6010, 'right'], [6560, 6680, 'left']]}
     S['winePits'] = {'fields': [{'fromM': a, 'toM': b, 'side': s, 'fromLat': 8.2, 'toLat': o} for a, b, s, o in ((1700, 4860, 'left', 300), (1700, 4860, 'right', 270))], 'gaps': [[M.BODEGA - 34, M.BODEGA + 40, 'left', 48], [2290, 2330, 'right', 34], [4140, 4180, 'left', 30]], 'windDeg': 40, 'seed': 3}
     # Yaiza
@@ -31,8 +31,8 @@ def apply(S, api):
     street(I, 16, 214, 'left', 15.5, A, R); street(I, 10, 214, 'right', 15.5, B, R); street(I, 236, 1190, 'left', 8.3, B[3:] + B[:3], R); street(I, 236, 1190, 'right', 8.3, A[2:] + A[:2], R, skip=[(SQUARE[0] - 2, SQUARE[1] + 2)])
     for a, b, s, l in ((240, 1100, 'left', 24), (240, 640, 'right', 25), (800, 1120, 'right', 25)): street(I, a, b, s, l, A if s == 'left' else B, R, wall=False, gap=(5, 16))
     street(I, 1230, 1560, 'left', 13, ['casa5', 'casa2', 'casa7'], R, gap=(16, 34)); street(I, 1240, 1600, 'right', 12, ['casa6', 'casa3', 'casa0'], R, gap=(18, 36))
-    for a, b, sides in ((228, 1194, ('left', 'right')), (13792, 14424, ('right',)), (13850, 14340, ('left',))):
-        for sd in sides: [T('acera', a + 3 + 6 * k, sd, 3.95, foot=False, y=round(W.ele(a + 3 + 6 * k) - .02, 2), lean=0) for k in range(int((b - a) / 6))]
+    for a, b, sides in ((228, 684, ('left', 'right')), (684, 780, ('left', 'right')), (780, 1194, ('left', 'right')), (13792, 14424, ('right',)), (13850, 14340, ('left',))):
+        for sd in sides: [T('acera', a + 3 + 6 * k, sd, 3.62, foot=False, y=round(W.ele(a + 3 + 6 * k) - .02, 3), lean=round((W.ele(a + 6 + 6 * k) - W.ele(a + 6 * k)) / 6 * (1 if sd == 'right' else -1), 4)) for k in range(int((b - a) / 6))]
     for i in range(8):
         for j in range(3): T('plaza', SQUARE[0] + 6 + 10 * i, 'right', 13.4 + 10 * j, foot=False, y=round(W.ele(731) - .06, 2)) if SQUARE[0] + 6 + 10 * i < SQUARE[1] + 4 else None
     T('iglesia', 731, 'right', 37); T('fuente', 731, 'right', 21, foot=False); [T(n, m, 'right', l, face='along', rot=r) for n, m, l, r in (('casona1', 692, 24, 180), ('casa4', 772, 26, 0), ('casa1', 773, 40, 0), ('casa7', 690, 41, 180))]
@@ -68,6 +68,7 @@ def apply(S, api):
     for n, m, l in (('redes', 13940, 17), ('pescado', 13950, 13), ('redes', 14070, 16), ('pescado', 14090, 12.5), ('gato', 13946, 9.5), ('gato', 14030, 9)): T(n, m, 'left', l)
     for k, m in enumerate(range(13815, 14420, 37)): T(('macetas', 'aloe', 'banco', 'buganvilla')[k % 4], m, 'right', 7.2)
     for m, s, l in ((12250, 'right', 11), (12420, 'left', 11), (12560, 'right', 12), (11700, 'left', 10), (14500, 'right', 11), (14580, 'right', 13)): T('agave' if m % 3 else 'chumbera', m, s, l, scale=1.2)
+    at_ = 18455; T('puente', at_, 'right', 0, face='along', rot=90, foot=False, y=round(W.ele(at_) - .02, 2), lean=0)
     # a stone every kilometre
     for k in range(1, 20):
         if not M.TUBE < k * 1000 < M.TUBE_END: T('mojon', k * 1000, 'right', 5.4, foot=False)
@@ -76,5 +77,5 @@ def apply(S, api):
     from newfive_scenes import row as row_
     S['treeRows'] = [row_(300, 1180, 7.4, 'left', ('palmizio0', 'palmizio1'), 58), row_(330, 660, 7.4, 'right', ('palmizio0', 'palmizio1'), 61), row_(812, 1180, 7.4, 'right', ('palmizio0', 'palmizio1'), 57), row_(700, 766, 14.5, 'right', ('palmizio0', 'palmizio1'), 21), row_(1230, 1640, 9.5, 'both', ('palmizio0', 'palmizio1'), 74), row_(3290, 3372, 9.5, 'left', ('palmizio0', 'palmizio1'), 27), row_(13800, 14420, 7.6, 'right', ('palmizio0', 'palmizio1'), 88)]
     for q in S['boards']: q['front'] = True
-    S['bridges'] = [{'fromM': 18452, 'toM': 18472, 'name': 'Puente del Fuego', 'style': 'placed', 'halfM': 5}]
+    S['bridges'] = [{'fromM': 18441, 'toM': 18469, 'name': 'Puente del Fuego', 'style': 'placed', 'halfM': 5}]
     S['noGantryM'] = [M.UP, {'start': M.UP}]
