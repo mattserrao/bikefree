@@ -3015,6 +3015,13 @@ User: "Merge the open PR first, then work on a new test branch. List the action 
 - Late tweak: five of eight barrio house variants are bare brick between columns; wall paint softened; red removed from road graffiti inks (it smeared into blobs).
 - Checks: Balanced 150–258 calls, 1.10–1.81 M tris; phone (low) renderer peak 705 MB; qc_course strict OK; qc:trees 0 overhangs.
 
+## v1.137.0 — Dadès Gorge: the Pittsburgh treatment (branch `treat-dades-test`, PR #379, 26 Dec)
+
+- Accepted by the owner on 26 Dec 2026. A spring afternoon that turns gold: Boumalne's market, a green river with palms, kasbahs and almonds in flower, horsemen who gallop beside the rider (km 5), a goat tree, the rock fingers of Tamellalt (km 17.5), rose hedges, a gorge between sheer walls with blossom blown through (km 26.2–27.2), the hairpins from below, and a finish view back down over all of them.
+- His choices: afternoon into gold, a 1 km gorge that opens on the hairpins, the hairpin line kept, the almond blossom storm. Distance, climb and segments are unchanged.
+- Built in `tools/dades/`, models in `models/dades/`. Jebel Jais is built from the old scene, kept in `tools/dades/template.json`. New, off unless asked: the rock skin `…_vrachosbeds` (`js/engine/weathered-rock.js`), `finishView.pushDeg`.
+- **Review agent 22/30, own score 27/30 after the fixes.** Heaviest of 9 places 159 draws (km 22.9) and 1.10 M triangles (km 29.1), shadows counted. Left: km 1–4 repeats palms and river, a tall plain brick wall at km 28.56, about 2.0 MB of new models (the limit). Not checked: real frame rate, motion, a real phone.
+
 ## v1.27.0 — Patagonia row, Athens, the region toolbox (branch `patagonia-test`, 18 Dec)
 
 Owner: a new region on the new toolbox, measured "out of the box"; then its faults fixed in the toolbox, one rebuild, and Athens polished numbers-first; "yes" to kit and merge.

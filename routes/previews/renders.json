@@ -343,23 +343,23 @@
   "dades-17290.webp": {
    "park": "dades",
    "s": 17290,
-   "inputs": "9a70688f79d30cb3",
-   "sha": "b9cb6e333b4b869ca32e338d802940825d5637e2db7c66a4918e230d08c9157e",
-   "bytes": 15406
+   "inputs": "94bdc0f0f8b0deb5",
+   "sha": "09a4fc85dcc50ff2f88c96265a5f6b3b491414db77a001d2c4add97cc324509b",
+   "bytes": 16710
   },
   "dades-20.webp": {
    "park": "dades",
    "s": 20,
-   "inputs": "cc724b0c6727455d",
-   "sha": "d21cbf23effd263677c83c511ae5666036f389187e259519c20f9855fd2e185f",
-   "bytes": 19832
+   "inputs": "04ac0317271a70d3",
+   "sha": "31f35a499995913e79396e67f59bbd4ee06d35a484ff1f9f392af49d62301b87",
+   "bytes": 20476
   },
   "dades-27460.webp": {
    "park": "dades",
    "s": 27460,
-   "inputs": "dfc75ae253eb6217",
-   "sha": "4810ec0f83ed96127c53185af3919ccd885450a451b494c3b9f752156021d268",
-   "bytes": 17008
+   "inputs": "18853fac69725ea8",
+   "sha": "6991fbddf1328ff565c414803e2b2f891d0b303b1ce87f2f3e2720ca5fff1ad2",
+   "bytes": 17582
   },
   "dalsnibba-18150.webp": {
    "park": "dalsnibba",
