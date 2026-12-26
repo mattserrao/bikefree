@@ -4,6 +4,7 @@ and the edge under the lookout cut to the lines of sight, so that all the bends 
 Run on the grid as it is in main (it refuses a second time):   git checkout origin/main -- routes/scenes/rastro-terrain.grid.bin.gz && python3 tools/rastro/ground.py"""
 import math, os, sys
 import numpy as np
+from scipy import ndimage
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from citylib.grid_edit import Grid
 from hunza.ground import noise
@@ -15,13 +16,15 @@ def fan(out, x, y, r, eye, targets, clear=1.5, wide=.62, soft=5., keep=(9, 17), 
     """nothing stands between an eye (x, y, height) and the points it is to see (after tools/dades/ground.py): the land is let down to the lines of sight, never more than `most`"""
     ex, ey, ez = eye
     if np.hypot(x - ex, y - ey).min() > 2200: return out
-    T = np.array([(math.degrees(math.atan2(a - ex, b - ey)) % 360, math.hypot(a - ex, b - ey), (h - ez) / math.hypot(a - ex, b - ey)) for a, b, h in targets]); d = np.hypot(x - ex, y - ey); b = np.degrees(np.arctan2(x - ex, y - ey)) % 360; cap = np.full(np.shape(x), 1e4)
-    B = np.arange(T[:, 0].min(), T[:, 0].max() + .6, .6); lo, hi = B[0], B[-1]; bb = np.clip(b, lo, hi)
-    for q in B:
-        t = T[np.abs(T[:, 0] - q) < 1.6]
-        if not len(t): continue
-        near = np.abs(bb - q) <= .35
-        for _, dist, slope in t[np.argsort(-t[:, 1])]: cap = np.where(near & (d < dist - 6), np.minimum(cap, ez + d * slope - clear), cap)
+    T = np.array([(math.degrees(math.atan2(a - ex, b - ey)) % 360, math.hypot(a - ex, b - ey), (h - ez) / math.hypot(a - ex, b - ey)) for a, b, h in targets]); d = np.hypot(x - ex, y - ey); b = np.degrees(np.arctan2(x - ex, y - ey)) % 360
+    # a table of the highest the land may stand, by bearing and distance; bearings without a target take their neighbours', and all of it is smoothed: no spires are left standing between two lines
+    B, D = np.arange(T[:, 0].min(), T[:, 0].max() + .8, .8), np.arange(0, T[:, 1].max() + 12, 12.); C = np.full((len(B), len(D)), np.nan)
+    for i, q in enumerate(B):
+        for _, dist, slope in T[np.abs(T[:, 0] - q) < 1.2]: k = D < dist - 6; C[i, k] = np.fmin(C[i, k], ez + D[k] * slope - clear)
+    for k in range(len(D)):
+        ok = np.isfinite(C[:, k])
+        if ok.any(): C[:, k] = np.interp(B, B[ok], C[ok, k])
+    C = np.where(np.isfinite(C), C, 1e4); far = C > 9e3; C = ndimage.gaussian_filter(np.where(far, ez + 60, C), (1.6, .8), mode='nearest'); lo, hi = B[0], B[-1]; bb = np.clip(b, lo, hi); cap = ndimage.map_coordinates(C, [(bb - lo) / .8, np.clip(d / 12, 0, len(D) - 1)], order=1, mode='nearest'); cap = np.where(d > D[-1], 1e4, cap)
     off = np.radians(np.where(b < lo, lo - b, np.where(b > hi, b - hi, 0.))) * d; off = np.where(np.minimum(np.abs(b - lo), np.abs(b - hi)) > 60, 1e4, off); cap = cap + wide * np.maximum(0, off); over = out - cap
     low = np.where(over > soft, cap, np.where(over > -soft, out - (over + soft) ** 2 / (4 * soft), out)); low = np.maximum(low, out - most); return out + (low - out) * S(*keep, r) * S(4, 18, d)
 
@@ -46,11 +49,13 @@ def shape(h, la, lo):
     # ---- the gate: a rib of the mountain across the road
     k = np.exp(-((m - P.GATE) / 40.) ** 2); rib = road + (13 + 3 * noise(x, y, 30, 9)) * S(12, 24, r) + .3 * np.clip(r - 24, 0, 40); out = out + (np.maximum(out, rib) - out) * np.where(k > .02, 1, 0) * S(.02, .5, k) * S(110, 60, r) * S(8.6, 11, r)
     # ---- the waterfall's bowl
-    fx, fy = W.pos(P.FALL, -P.FALL_R); bx, by = W.pos(P.FALL, -(P.FALL_R + 26)); e = W.ele(P.FALL); u = np.hypot(x - fx, y - fy); k = S(P.FALL - 48, P.FALL - 28, m) * S(P.FALL + 48, P.FALL + 28, m) * (sd < 0); floor = e - .6 - .05 * r
-    out = out + (np.minimum(out, floor) - out) * k * S(6, 10, r) * S(P.FALL_R + 6, P.FALL_R - 2, r); w = np.hypot(x - bx, y - by); out = out + (np.maximum(out, e + P.FALL_H + .25 * np.maximum(0, r - 60)) - out) * S(38, 21, w) * S(P.FALL_R + 1, P.FALL_R + 7, r) * (sd < 0)
+    fx, fy = W.pos(P.FALL, -P.FALL_R); bx, by = W.pos(P.FALL, -(P.FALL_R + 39)); e = W.ele(P.FALL); u = np.hypot(x - fx, y - fy); k = S(P.FALL - 48, P.FALL - 28, m) * S(P.FALL + 48, P.FALL + 28, m) * (sd < 0); floor = e - .6 - .05 * r
+    out = out + (np.minimum(out, floor) - out) * k * S(6, 10, r) * S(P.FALL_R + 22, P.FALL_R + 10, r); w = np.hypot(x - bx, y - by); out = out + (np.maximum(out, e + P.FALL_H + .25 * np.maximum(0, r - 60)) - out) * S(38, 21, w) * S(P.FALL_R + 10, P.FALL_R + 18, r) * (sd < 0)
     # ---- the lines of sight: from the two bends below up to the folded road, and from the lookout down over it
     L = legs(); ex, ey = W.pos(P.LOOK2, 1); out = fan(out, x, y, r, (ex, ey, W.ele(P.LOOK2) + 6), L, most=20)
     ex, ey = W.pos(P.LOOK1, 1); out = fan(out, x, y, r, (ex, ey, W.ele(P.LOOK1) + 6), [q for q in L if q[2] > 1010], most=16)
+    # (the knoll inside the bend at km 17.9 stood right before the camera)
+    k = S(17770, 17800, m) * S(18030, 18000, m) * S(84, 58, r); low = np.where(right, road - .2 - .10 * np.maximum(0, r - 8), road + .3 + .16 * np.maximum(0, r - 8)); out = out + (np.minimum(out, low) - out) * k * S(7, 10, r)
     # ---- the plateau: a lawn within the loop, and past the end of the road the edge
     k = S(23330, 23440, m) * S(46, 30, r); out = out + (road - .12 - out) * k * S(2., 5., r) ; ex, ey = W.pos(W.END); q = np.hypot(x - ex, y - ey); hd = math.radians(W.head(W.END - 6)); ahead = (x - ex) * math.sin(hd) + (y - ey) * math.cos(hd); across = (x - ex) * math.cos(hd) - (y - ey) * math.sin(hd)
     pad = S(40, 26, np.hypot(np.maximum(0, np.abs(across) - 14), np.minimum(0, ahead + 10))) * S(17, 14.5, ahead); out = out + (W.ele(W.END) - .12 - out) * pad

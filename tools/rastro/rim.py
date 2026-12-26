@@ -14,5 +14,11 @@ def apply(S, api):
     it('cafe', 23540, 'left', 14, foot=False); [it('mesas', 23522 + 9 * j, 'left', 9.6 + (j % 2)) for j in range(4)]; [it('lampiao', m, 'left', 7.4) for m in range(23450, 23640, 26)]
     it('mirante', END, 'right', 0, face='along', y=round(W.ele(END) + .03, 2), foot=False)
     [it('balaustre', m, 'left', 7.4, foot=False) for m in __import__('numpy').arange(END - 78, END - 8, 3.02)]
+    # its garden: hydrangeas, flags, a dry-stone wall on the outside of the loop, a few old pines within it, cars by the café
+    for a, b, sd, l in ((22340, 22470, 'left', 7.0), (22590, 22800, 'left', 7.0), (22960, 23200, 'left', 7.0), (23270, 23420, 'left', 7.0), (23445, 23600, 'right', 7.6), (23700, 23790, 'right', 8.4)):
+        m, k = a, 0
+        while m < b: it(f'hortensia{(k // 4) % 2}', m, sd, l + R.uniform(-.2, .4), rot=R.uniform(-15, 15), scale=round(R.uniform(.85, 1.2), 2), foot=False); m += R.uniform(3.0, 5.4); k += 1
+    fence(it, 23430, 23690, 'right', 9.6, 'taipa'); [it('mastro', 23668 + 6 * j, 'left', 9 + j) for j in range(3)]; [it('banco', END - 70 + 13 * j, 'left', 9.4, face='away') for j in range(4)]; it('tropeiros', 23612, 'left', 12)
+    S['treeRows'] += [row(23440, 23470, 12, 26, 'left', ['araucaria0', 'araucaria1'], 1.1, to=40, gap=0), row(23600, 23640, 14, 22, 'left', ['araucaria1'], 1.15, to=30, gap=0), row(23440, 23680, 17, 14, 'right', ['araucaria0', 'araucaria1'], 1.1, to=40)]
     people(S, (23560, 'left', [7.4, 10], 26, 9, 'talk', 'around'), (END - 60, 'left', [5.6, 6.8], 34, 12, 'cheer', 'road'))
     S['finishView'] = {'coastM': 22, 'brakeMps2': 3.4, 'side': 'left', 'bearingDeg': 158, 'pushDeg': 152, 'pushM': 34, 'liftM': 20, 'pitchDeg': -24, 'wideDeg': 12, 'arcM': 8, 'arcUpM': 5, 'clearM': 120}

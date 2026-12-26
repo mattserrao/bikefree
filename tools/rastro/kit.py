@@ -40,7 +40,7 @@ def taipa(far):      # 4 m of the highland's dry basalt wall, moss on its top
     m = K(3); m.marks = False; R = m.R; rows = 4 if not far else 2; h = .27 if not far else .54
     for j in range(rows):
         x = -2.05
-        while x < 1.98: w = min(2.05 - x, R.uniform(.34, .72) * (1 if not far else 2)); m.box(x + w / 2, -.12 + j * h, R.uniform(-.03, .03), w - .025, h - .02, .62 - .05 * j, tint([STONE, STONED, '#6a685c', '#827e72'][int(R.integers(4))], R.uniform(.85, 1.1))); x += w
+        while x < 1.98: w = min(2.05 - x, R.uniform(.34, .72) * (1 if not far else 2)); m.box(x + w / 2, -.12 + j * h, R.uniform(-.03, .03), w - .025, h - .02, .62 - .05 * j, tint(['#6e6b61', '#66645b', '#6a685c', '#737065'][int(R.integers(4))], R.uniform(.94, 1.06))); x += w
     for i in range(5 if not far else 2): m.box(-1.7 + i * (.85 if not far else 1.9), -.12 + rows * h - .02, 0, .8 if not far else 1.7, .07, .46, tint(MOSS, .85 + .1 * (i % 3)))
     return m
 @thing('ripas', 200, 0)
@@ -106,6 +106,26 @@ def varal(far):      # washing on a line
 @thing('poco', 160, .9)
 def poco(far):      # a round well with its little roof and bucket
     m = K(25); s = 10 if not far else 6; m.lathe(0, -.2, 0, [(.85, 0), (.85, 1.05), (.62, 1.06), (.60, .4)], s, STONE); [m.box(q * .8, .8, 0, .11, 1.5, .11, WOODD) for q in (-1, 1)]; m.saddle(-1.05, 1.05, -.6, .6, 2.25, .5, TILE, over=.2); m.rod((-.8, 1.9, 0), (.8, 1.9, 0), .07, .07, 5, WOOD); m.lathe(.1, 1.15, 0, [(.13, 0), (.17, .3)], 7, TIN); return m
+@thing('calcada', 300, 0)
+def calcada(far):      # 4 m of pavement: a kerb to the road (−z), worn slabs behind it
+    m = K(29); m.box(0, -.4, -1.33, 4.03, .52, .18, CONCL); m.box(0, -.4, .09, 4.03, .50, 2.66, '#a9a497')
+    if not far: [m.box(0, .10, -1.24 + 1.33 * i, 4.03, .006, .025, CONCD) for i in (1,)]; [m.box(x, .10, .09, .025, .006, 2.66, CONCD) for x in (-1.0, 1.0)]
+    return m
+def hortensia(k):      # hydrangeas as they grow beside the highland's roads, blue or lilac
+    def f(far):
+        m = K(70 + k); m.marks = False; R = m.R; C = (['#5f7fd0', '#7d93dc', '#4d68b8'], ['#a77fd0', '#c495d8', '#8f6fc4'])[k]
+        for x, z, r in ((-.9, 0, .75), (.1, .15, .95), (1.0, -.05, .8)):
+            m.ball(x, r * .55, z, r, LEAFD, 8 if not far else 5, sy=.85)
+            for i in range(26 if not far else 5): a, e = i * 2.4, .05 + 1.3 * ((i * .618) % 1); m.ball(x + r * math.cos(a) * math.cos(e), r * .55 + r * .84 * math.sin(e), z + r * math.sin(a) * math.cos(e), R.uniform(.12, .18) * (1 if not far else 2), tint(C[i % 3], R.uniform(.88, 1.1)), 7 if not far else 4, sy=.75)
+        return m
+    return f
+for k in range(2): thing(f'hortensia{k}', 260, .9)(hortensia(k))
+@thing('mastro', 500, .3)
+def mastro(far):      # a flagpole, the flag of Brazil's colours streaming
+    m = K(72); m.rod((0, -.3, 0), (0, 11, 0), .07, .04, 6, WHITE); m.ball(0, 11.05, 0, .09, '#d9b04a', 6); n = 6 if not far else 3; P = lambda i, y: (2.9 * i / n + .02, y - .12 * (i / n) ** 2, .28 * math.sin(i / n * 5.2))
+    for i in range(n): m.quad(P(i, 8.9), P(i + 1, 8.9), P(i + 1, 10.8), P(i, 10.8), '#1f8a3f', both=True)
+    for s in (-1, 1): c = [(1.45, 9.05), (2.6, 9.82), (1.45, 10.6), (.3, 9.82)]; m.quad(*[(x, y, .28 * math.sin(x / 2.9 * 5.2) + s * .03) for x, y in c], '#f2c81e', both=True); m.lathe(1.45, 9.82, .28 * math.sin(1.45 / 2.9 * 5.2) + s * .05, [(.40, 0), (.001, .01)], 12, '#22408c', axis=(0, 0, s))
+    return m
 @thing('lampiao', 420, .3, [9, '#ffc27a', .8, 2.6])
 def lampiao(far):      # a yard lamp on a wooden post
     m = K(26); m.box(0, -.3, 0, .12, 2.9, .12, WOODD); m.box(0, 2.5, -.25, .06, .06, .5, WOODD); m.box(0, 2.1, -.45, .22, .32, .22, WARM, glow=1); m.lathe(0, 2.42, -.45, [(.2, 0), (.02, .16)], 6, STEEL); return m
@@ -191,9 +211,10 @@ for k in range(2): thing(f'quati{k}', 130, .4)(quati(k))
 @thing('mirante', 900, 0)
 def mirante(far):      # the round lookout at the end of the road: a floor of pale flags in a half circle past the origin, a coped wall and a balustrade round it (−z: out over the drop), its foot in the rock
     m = K(50); R, n = 13., 30 if not far else 14; A = [math.radians(-12 + 204 * i / n) for i in range(n + 1)]; P = lambda a, r: (r * math.cos(a), -1.2 - r * math.sin(a)); rings = [2.6, 5.2, 7.8, 10.4, R]
-    for k, (r0, r1) in enumerate(zip([0, *rings], rings)):
+    for i in range(n): p, q = P(A[i], rings[0]), P(A[i + 1], rings[0]); m.tri((0, 0, -1.2), (p[0], 0, p[1]), (q[0], 0, q[1]), CONCL, (0, 1, 0))
+    for k, (r0, r1) in enumerate(zip(rings, rings[1:])):
         for i in range(n):
-            a, b = A[i], A[i + 1]; p, q, u, v = P(a, r0), P(a, r1), P(b, r1), P(b, r0); t = .92 + .13 * (((i * 7 + k * 5) * 37 % 11) / 11); m.face((p[0], .0, p[1]), (q[0], .0, q[1]), (u[0], .0, u[1]), (v[0], .0, v[1]), tint([CONCL, '#c6bfae', '#cfc8b8'][(i + k) % 3], t), (0, 1, 0))
+            a, b = A[i], A[i + 1]; p, q, u, v = P(a, r0), P(a, r1), P(b, r1), P(b, r0); t = .96 + .06 * (((i * 7 + k * 5) * 37 % 11) / 11); m.face((p[0], .0, p[1]), (q[0], .0, q[1]), (u[0], .0, u[1]), (v[0], .0, v[1]), tint([CONCL, '#cbc5b6', '#d0cabc'][(i + k) % 3], t), (0, 1, 0))
     for i in range(n):
         a, b = A[i], A[i + 1]; p, q, u, v = P(a, R - .05), P(b, R - .05), P(a, R + .4), P(b, R + .4); out = (math.cos((a + b) / 2), 0, -math.sin((a + b) / 2)); m.face((u[0], -7, u[1]), (v[0], -7, v[1]), (v[0], .12, v[1]), (u[0], .12, u[1]), tint(STONE, .9 + .1 * (i % 2)), out); m.face((p[0], .12, p[1]), (q[0], .12, q[1]), (v[0], .12, v[1]), (u[0], .12, u[1]), CONCL, (0, 1, 0)); m.face((p[0], 0, p[1]), (q[0], 0, q[1]), (q[0], .12, q[1]), (p[0], .12, p[1]), CONC, tuple(-c for c in out))
         for y0, y1, g in ((.92, 1.06, .16),):
