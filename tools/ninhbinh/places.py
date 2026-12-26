@@ -87,21 +87,13 @@ def apply(S, api):
     # ---- the climb: needles of rock over the inner edge, a low wall on the outer, the stairs, the dragon
     A, T = plan.FOOT, plan.TOP; bend1, bend2 = plan.find(875, 3200, A, T), plan.find(788, 3600, A, T)
     outer = lambda p: 1 if p < bend1 else -1 if p < bend2 else 1      # (the valley's side)
-    p = A + 130
-    while p < plan.DOWN - 220:
-        k = plan.way(p + 2) @ plan.way(p - 2); tight = abs(p - bend1) < 60 or abs(p - bend2) < 60
-        if not tight: it('tuongda', p, outer(p), 5.6, foot=False)
-        p += 4.0
-    for b_, sd in ((bend1, 1), (bend2, -1)):      # round the outside of the two hairpins, closer together
-        [it('tuongda', b_ - 56 + 3.3 * q, sd, 5.6, foot=False) for q in range(35)]
-    for q in range(70):
-        p = A + 60 + (plan.DOWN - A - 160) * (q + R.random()) / 70; sd = -outer(p) if R.random() < .74 else outer(p); lat = R.uniform(8.6, 13) if sd != outer(p) else R.uniform(10, 17)
-        if plan.CREST[0] - 30 < p < plan.CREST[1] + 40 and sd == 1: continue      # (the view stays open)
-        if towers.near(*plan.at(p, sd * lat))[0] < 8.2: continue
-        it(f'nhon{R.choice((0, 1, 3, 3, 0, 1)) if lat < 11 else R.choice((0, 1, 2))}', p, sd, lat, rot=R.uniform(0, 360), scale=round(R.uniform(.8, 1.35), 2), up=-.5, foot=False)
+    for a_, b_, sd in ((A + 130, bend1 + 57, 1), (bend1 + 63, bend2 + 57, -1), (bend2 + 63, plan.DOWN - 220, 1)):      # each piece where the last one ends, along the wall's own line, so round a bend too
+        p = a_
+        while p < b_:
+            e = p + 3.97 * 24 / math.dist(plan.at(p - 10, sd * 5.6), plan.at(p + 14, sd * 5.6))      # (a metre on the road is more or less than one along the wall)
+            q = (p + e) / 2; it('tuongda', q, sd, 5.6, foot=False, y=round(W.ele(m(q)) - .08, 2), lean=round(sd * (W.ele(m(q + 6)) - W.ele(m(q - 6))) / 12, 4)); p = e
     # the dragon on its bed of needles beside the crest, its head towards those who come up; the stairs to the pavilion on the top of the ridge
     x0, y0 = plan.DRAGON; h0 = plan.head(plan.TOP + 128); g0 = max(api['ground'](*plan.at(plan.TOP + 128 + q, -29)) for q in (-40, -20, 0, 20, 40)); pl('rong', x0, y0, 90 - h0 + 180 - 180, y=round(g0 + 1.6, 2), scale=1.5, foot=False)
-    for q in range(46): t_ = R.uniform(-54, 64); lat = 29 + R.uniform(-9, 9); x, y = plan.at(plan.TOP + 128 + t_, -lat); I.append({'asset': f'nhon{R.choice((0, 1, 1, 0, 2))}', 'll': list(W.place(x, y)), 'yaw': round(R.uniform(0, 360)), 'scale': round(R.uniform(.7, 1.1), 2), 'up': -.8, 'foot': False})
     X1, Y1 = plan.PEAK; q0, q1 = plan.at(plan.CREST[1] - 60, -9), (X1 - 3, Y1 - 5); L_ = math.dist(q0, q1); n = max(1, round(L_ / 3.9)); yaw = math.degrees(math.atan2(q1[1] - q0[1], q1[0] - q0[0])); [pl('bac', q0[0] + (q1[0] - q0[0]) * (j + .5) / n, q0[1] + (q1[1] - q0[1]) * (j + .5) / n, yaw, foot=False) for j in range(n)]; pl('vongcanh', X1, Y1, 0, foot=False, scale=1.5, up=1.2)
     it('quan', plan.CREST[1] - 20, -1, 8.6); [it('co_xi', plan.CREST[0] + 30 * q, -1, 6.4) for q in range(12)]
     for j, (p, lat) in enumerate(((A + 330, 11), (bend1 - 20, 15), (bend1 + 180, 12), (bend2 + 150, 13), (plan.TOP - 330, 12), (plan.CREST[1] + 180, 12), (plan.CREST[1] + 420, 11))): sd = -outer(p); [it(f'de{(j + i) % 4}', p + 2.7 * i, sd, lat + (i * 5 % 4) * .9, rot=67 * i, foot=True) for i in range(5)]
@@ -111,8 +103,21 @@ def apply(S, api):
                              ('trau_co', 20560, -1, 12, {'rot': 60}), ('chan_vit', 20702, 1, 7.2, {}), ('vit0', 20716, 1, 10.5, {}), ('vit0', 20724, 1, 13.5, {'rot': 25}), ('vit1', 20733, 1, 9.4, {'rot': -20}), ('gat', 20860, -1, 15, {}), ('luabo', 20880, -1, 9, {}), ('xedap', 20930, -1, 5.8, {'rot': -90}), ('rom', 21010, -1, 11, {}), ('rom', 21020, -1, 15, {}), ('gat', 21160, -1, 14, {}), ('co3', 21230, -1, 10, {}), ('trau1', 21300, -1, 13, {'rot': 30}), ('cayruong', 21380, -1, 17, {}), ('luabo', 21500, -1, 9, {}), ('phoi', 21520, -1, 5.3, {}), ('gat', 21560, -1, 15, {}), ('da', 21760, -1, 17, {}), ('quan', 21782, -1, 8.6, {}), ('ganh', 21840, -1, 5.8, {'rot': -90}), ('co3', 21930, -1, 10, {})): it(a_, p, sd, lat, foot=a_ in ('rom', 'da', 'quan'), **o)
     for p, sd, lat in ((20980, 1, 0), (21330, 1, 0), (21640, 1, 0)):      # nets on the river's bank
         r = next((q for q in range(7, 40) if wet(p, q + 4)), None); r and r < 24 and it('vo', p, sd, r + 1.5, face='away', y=Y, foot=False)
+    # white posts with red heads along the water; reeds at its edge, in stands with open water between
+    BUSY = [(plan.SWAP - 26, plan.SWAP + 26), (plan.BRIDGE[0] - 14, plan.BRIDGE[1] + 14), (plan.OUTLET - 26, plan.OUTLET + 26), (plan.CAVE[0] - 84, plan.CAVE[1] + 52), (7560, 7780), (9130, 9190)]; busy = lambda p: any(a <= p <= b for a, b in BUSY); shore = lambda p, sd: next((q / 2 for q in range(10, 44) if wet(p, sd * (q / 2 + 1.5))), None)
+    for a, b in ((3300, 6100), (6800, 9900), (12970, 15740)):
+        for q in range(int((b - a) / 11)):
+            p = a + 11 * q
+            for sd in (-1, 1):
+                if not busy(p) and (shore(p, sd) or 99) < 13: it('coc', p, sd, 4.45, foot=False)
+    for a, b, every in ((560, 2250, 17), (2330, 3300, 17), (3300, 6060, 23), (6810, 9900, 19), (10560, 10780, 10), (11480, 11640, 12), (12960, 15740, 31), (20900, 22100, 18)):
+        p = a
+        while p < b:
+            p += every * R.uniform(.5, 1.6); sd = R.choice((-1, 1)); r = shore(p, sd)
+            if busy(p) or r is None or math.sin(p / 61 + sd) < -.25: continue
+            for q in range(R.choice((1, 2, 2, 3))): it(f'say{R.choice((0, 0, 1))}', p + 2.7 * q, sd, r + 1.3 + R.uniform(-.5, .7), y=Y, rot=R.uniform(-25, 25) + (180 if R.random() < .5 else 0), scale=round(R.uniform(.75, 1.2), 2), foot=False)
     # nothing in the lane, nothing twice in one place
-    S['roadKit'] = {'kit': 'models/ninhbinh/street.json', 'kits': [], 'items': I, 'lie': {'tuongda': 4, 'bac': 4}}
+    S['roadKit'] = {'kit': 'models/ninhbinh/street.json', 'kits': [], 'items': I, 'lie': {'bac': 4}}
     move(S, m)
 
 

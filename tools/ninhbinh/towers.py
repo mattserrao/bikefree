@@ -66,5 +66,22 @@ def ridge():
     return out
 
 
-LIST = HERO + strewn(); RIDGE_ROCK = ridge()
+def needles(had):
+    """needle rock: clumps of blades over the climb's inner edge, a bed of them under the dragon"""
+    R = random.Random(8); out = []; b1, b2 = plan.find(875, 3200, plan.FOOT, plan.TOP), plan.find(788, 3600, plan.FOOT, plan.TOP); outer = lambda p: 1 if p < b1 else -1 if p < b2 else 1
+    def clump(x, y, big, n, clear):
+        turn = R.uniform(0, 180)
+        for i in range(n):
+            u = (i - (n - 1) / 2) / n * big * 1.7; a = math.radians(turn); h = big * R.uniform(.5, 1.05) * (1.1 - abs(u) / big / 1.6); w = h * R.uniform(.34, .52); X, Y = x + u * math.cos(a) + R.gauss(0, big * .16), y + u * math.sin(a) + R.gauss(0, big * .16)
+            if near(X, Y)[0] < w * .7 + clear or any(math.hypot(X - t['x'], Y - t['y']) < t['w'] * .4 for t in had): continue
+            out.append({'x': round(X, 1), 'y': round(Y, 1), 'h': round(h, 1), 'w': round(w, 1), 'turn': round(turn + R.gauss(0, 14)) % 360, 'wood': 0, 'kind': 7, 'land': True})
+    for q in range(46):
+        p = plan.FOOT + 50 + (plan.DOWN - plan.FOOT - 160) * (q + R.random()) / 46; sd = -outer(p)
+        if plan.CREST[0] - 30 < p < plan.CREST[1] + 40 and sd == 1: continue      # (the view stays open)
+        x, y = plan.at(p, sd * R.uniform(9.5, 15)); clump(float(x), float(y), R.choice((3.2, 4.4, 6.0, 7.5)), R.randrange(4, 8), 6.6)
+    for q in range(26): x, y = plan.at(plan.TOP + 128 + R.uniform(-56, 66), -(29 + R.uniform(-7, 9))); clump(float(x), float(y), R.choice((3.4, 4.6, 6.2)), R.randrange(3, 7), 9)
+    return out
+
+
+LIST = HERO + strewn(); RIDGE_ROCK = ridge(); RIDGE_ROCK += needles(RIDGE_ROCK)
 if __name__ == '__main__': print(len(HERO), len(LIST), min(near(t['x'], t['y'])[0] - t['w'] * .5 for t in LIST))

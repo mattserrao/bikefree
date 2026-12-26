@@ -1,6 +1,6 @@
 // Limestone towers that stand straight up out of a plain or a lake: seven shapes of tower (loaf, pillar, leaning fang, twin, stepped, long ridge, haystack), worn in at the waterline, wooded on their backs and ledges. [ninhbinh treatment, 25 Dec 2026]
 //
-//   scene "karstTowers": { "list": [[lat, lon, height m, width m, turn °, wood 0–1, shape 0–6 (left out: by its place), true: it stands on the ground there, not on footY], …], "footY": the ground or water they stand on, m over the sea (left out: the ground at each), "rock", "rock2": its two greys, "leaf", "leaf2": its woods, "reachM": 9000,
+//   scene "karstTowers": { "list": [[lat, lon, height m, width m, turn °, wood 0–1, shape 0–6 (left out: by its place), 7 a needle, true: it stands on the ground there, not on footY], …], "footY": the ground or water they stand on, m over the sea (left out: the ground at each), "rock", "rock2": its two greys, "leaf", "leaf2": its woods, "reachM": 9000,
 //     "massif": { "fromM", "toM", "halfM", "highM", "seed" } a mountain the road goes through, its two mouths by the ride's metres (what lies inside: landscape/river-cave.js "hole") }
 //   const K = new KarstTowers(parent, cfg, { heightAt, toLocal, frameAt, low, gain })      K.group · K.tick(dt, camera) · K.dispose()
 // Cost: a tower is drawn whole within 420 m, plainer beyond; trees stand as leafy crowns near by, as lumps further off, as a few great lumps on the horizon. The engine's skin for it: js/engine/karst-skin.js.
@@ -18,6 +18,7 @@ const SHAPES = [
   { prof: [[0, 1.08], [.05, 1], [.34, .95], [.40, .80], [.66, .72], [.71, .54], [.90, .40], [.97, .20], [1, 0]], long: 1.1, lean: .04, fold: .9, twin: 0 },
   { prof: [[0, 1.05], [.05, 1], [.50, .90], [.72, .74], [.88, .50], [.96, .26], [1, 0]], long: 1.95, lean: .02, fold: 1.1, twin: .16 },
   { prof: [[0, 1.16], [.05, 1.04], [.26, .90], [.50, .72], [.72, .50], [.90, .26], [1, 0]], long: 1.05, lean: .02, fold: .8, twin: 0 },
+  { prof: [[0, 1.25], [.10, 1.05], [.30, .80], [.55, .52], [.76, .30], [.92, .12], [1, 0]], long: 1.7, lean: .14, fold: 1.8, twin: 0, small: true },      // (7: a needle, asked for by name only)
 ];
 const profAt = (P, t) => { let i = 0; while (i < P.length - 2 && t > P[i + 1][0]) i++; const [a, b] = P[i], [c, d] = P[i + 1], k = ss(a, c, t); return mix(b, d, k * .55 + .45 * Math.max(0, Math.min(1, (t - a) / (c - a)))); };
 
@@ -33,7 +34,7 @@ export function towerShape(kind, seed, seg, rings, C) {
   const ix = []; for (let i = 0; i < rings; i++) for (let j = 0; j < seg; j++) { const a = i * (seg + 1) + j, b = a + 1, c = a + seg + 1, d = c + 1; ix.push(a, c, b, b, c, d); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setIndex(ix); g.computeVertexNormals(); const nr = g.attributes.normal; for (let i = 0; i <= rings; i++) { const a = i * (seg + 1), b = a + seg, n = new THREE.Vector3(nr.getX(a) + nr.getX(b), nr.getY(a) + nr.getY(b), nr.getZ(a) + nr.getZ(b)).normalize(); nr.setXYZ(a, n.x, n.y, n.z); nr.setXYZ(b, n.x, n.y, n.z); }
   const col = [], tops = []; for (let i = 0; i <= rings; i++) for (let j = 0; j <= seg; j++) {
-    const k = i * (seg + 1) + j, x = P[k * 3], y = P[k * 3 + 1], z = P[k * 3 + 2], ny = nr.getY(k), n1 = N(j / seg * 26, y * 9, 1, seed + 7), n2 = N(j / seg * 9, y * 3, 1, seed + 8), up = ss(.20, .52, ny + .22 * n1 + (y > .45 ? .34 * ss(.45, .85, y) : 0)); const tone = .5 + .5 * n2, ao = mix(.72, 1, ss(0, .10, y));
+    const k = i * (seg + 1) + j, x = P[k * 3], y = P[k * 3 + 1], z = P[k * 3 + 2], ny = nr.getY(k), n1 = N(j / seg * 26, y * 9, 1, seed + 7), n2 = N(j / seg * 9, y * 3, 1, seed + 8), up = Q.small ? .5 * ss(.12, .02, y) : ss(.20, .52, ny + .22 * n1 + (y > .45 ? .34 * ss(.45, .85, y) : 0)); const tone = .5 + .5 * n2, ao = mix(.72, 1, ss(0, .10, y));
     const c = [0, 1, 2].map((q) => mix(mix(C.rock[q], C.rock2[q], tone) * (1 + .16 * n1), mix(C.leaf[q], C.leaf2[q], .5 + .5 * n1), up) * ao); col.push(...c); if (j < seg && up > .42 && y > .05) tops.push([x, y, z, up]);
   }
   g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); return { g, tops };
@@ -52,7 +53,7 @@ export class KarstTowers {
   constructor(parent, cfg, { heightAt, toLocal, frameAt, low = false, gain = 1, hole = null }) {
     const lin = (h, k = 1) => new THREE.Color(h).toArray().map((v) => v * k * gain), C = { rock: lin(cfg.rock || '#6f6d65'), rock2: lin(cfg.rock2 || '#928f84'), leaf: lin(cfg.leaf || '#22381a'), leaf2: lin(cfg.leaf2 || '#4c6a2c') }; this.low = low; this.group = new THREE.Group(); this.group.name = 'Karst'; parent.add(this.group); this.C = C;
     this.mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .95 }); this.leafMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .8, side: THREE.DoubleSide }); this.reach = cfg.reachM || 9000;
-    const fine = low ? [30, 22] : [64, 48], R = randomSequence(4711); this.shapes = SHAPES.map((_, k) => ({ near: towerShape(k, 100 + k * 17, ...fine, C), far: towerShape(k, 100 + k * 17, low ? 16 : 24, low ? 12 : 18, C), list: [] }));
+    const fine = low ? [30, 22] : [64, 48], R = randomSequence(4711); this.shapes = SHAPES.map((_, k) => ({ near: towerShape(k, 100 + k * 17, ...(_.small ? [26, 18] : fine), C), far: towerShape(k, 100 + k * 17, ..._.small ? [11, 7] : [low ? 16 : 24, low ? 12 : 18], C), list: [] }));
     const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), S = new THREE.Vector3(), O = new THREE.Vector3(), v = new THREE.Vector3(); this.towers = [];
     for (const [la, lo, h, w, turn, wood = 1, kind, land] of cfg.list || []) {
       const p = toLocal(la, lo), q = randomSequence(Math.round(p.x * 7 + p.z * 13)), k = kind ?? Math.floor(q() * 7) % 7, y = land || cfg.footY == null ? heightAt(p.x, p.z) : cfg.footY, dip = 3 + h * .02, t = { x: p.x, z: p.z, r: w * .8, h, k }; E.set(0, turn != null ? turn * Math.PI / 180 : q() * TAU, 0); Q.setFromEuler(E); M.compose(O.set(p.x, y - dip, p.z), Q, S.set(w, h + dip, w)); t.m = M.toArray(); this.shapes[k].list.push(t);
@@ -83,7 +84,7 @@ export class KarstTowers {
   tick(dt, camera) {
     const c = camera?.position; if (!c) return; const e = camera.matrixWorld.elements, l = Math.hypot(e[8], e[10]) || 1, dx = -e[8] / l, dz = -e[10] / l, A = this.at; if (A && (c.x - A[0]) ** 2 + (c.z - A[1]) ** 2 < 400 && dx * A[2] + dz * A[3] > .982) return; this.at = [c.x, c.z, dx, dz];
     const seen = (t, r) => { const x = t.x - c.x, z = t.z - c.z, d = Math.hypot(x, z); return d < r + 130 || (d < this.reach && (x * dx + z * dz) > d * .42 - t.r); }, dist = (t) => Math.hypot(t.x - c.x, t.z - c.z) - t.r * .6;
-    for (const s of this.shapes) { let a = 0, b = 0; for (const t of s.list) { if (!seen(t, 60)) continue; if (dist(t) < (this.low ? 240 : 420)) s.nearM.instanceMatrix.array.set(t.m, 16 * a++); else s.farM.instanceMatrix.array.set(t.m, 16 * b++); } for (const [m, n] of [[s.nearM, a], [s.farM, b]]) { m.count = n; m.visible = n > 0; m.instanceMatrix.needsUpdate = true; } }
+    for (const s of this.shapes) { let a = 0, b = 0; for (const t of s.list) { if (!seen(t, 60)) continue; if (dist(t) < Math.min(this.low ? 240 : 420, 60 + t.h * 6)) s.nearM.instanceMatrix.array.set(t.m, 16 * a++); else s.farM.instanceMatrix.array.set(t.m, 16 * b++); } for (const [m, n] of [[s.nearM, a], [s.farM, b]]) { m.count = n; m.visible = n > 0; m.instanceMatrix.needsUpdate = true; } }
     const n = [0, 0, 0], near = this.towers.filter((t) => seen(t, 20)).map((t) => [dist(t), t]).sort((p, q) => p[0] - q[0]); for (const [d, t] of near) { const k = d < (this.low ? 0 : 170) ? 0 : d < (this.low ? 420 : 900) ? 1 : 2; for (let j = k; j < 3; j++) { const m = this.woods[j], q = t.wood[j]; if (n[j] * 16 + q.length > m.instanceMatrix.array.length) continue; m.instanceMatrix.array.set(q, n[j] * 16); n[j] += q.length / 16; break; } } this.woods.forEach((m, j) => { m.count = n[j]; m.visible = n[j] > 0; m.instanceMatrix.needsUpdate = true; });
   }
   dispose() { for (const s of this.shapes) { s.near.g.dispose(); s.far.g.dispose(); } for (const g of this.crowns) g.dispose(); this.massif?.geometry.dispose(); this.mat.dispose(); this.leafMat.dispose(); this.group.removeFromParent(); }

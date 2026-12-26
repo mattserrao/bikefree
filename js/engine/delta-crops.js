@@ -14,7 +14,7 @@ function ears(r, blades, stalks, wide) {
 }
 const on = (want, s0, s1, a) => (x) => (c) => { x.read(c); if (riceOf(c.paint || 0) !== want || c.hard) return 0; c.s = s0 + (s1 - s0) * c.r; return ss(a, a + .8, c.road) * ss(.5, .3, c.sl); };
 const skin = (lo, hi, ear) => `{ float w = clamp(texture2D(uNoise, vW.xz / 71.).g * 1.8 - .4 + (vI.y - .5) * .4, 0., 1.), e = step(1.5, vT.x), t = min(vT.x, 1.); alb = mix(mix(${lo}, ${hi}, clamp(t * .8 + w * .35, 0., 1.)), ${ear} * (.80 + .40 * w), e) * mix(.36 + .74 * t, 1., e); nW = normalize(mix(nW, vec3(0., 1., 0.), .5)); rough = .6; ao = mix(mix(.32, 1., smoothstep(0., .7, t)), 1., e); thru = alb * .72; bfGloss = .2; }`;
-const YOUNG = skin('vec3(.055, .125, .018)', 'vec3(.205, .340, .045)', 'vec3(.30, .38, .08)'), RIPE = skin('vec3(.17, .165, .035)', 'vec3(.40, .315, .070)', 'vec3(.56, .400, .085)');
+const YOUNG = skin('vec3(.085, .185, .020)', 'vec3(.300, .455, .050)', 'vec3(.30, .38, .08)'), RIPE = skin('vec3(.17, .165, .035)', 'vec3(.40, .315, .070)', 'vec3(.56, .400, .085)');
 
 export const MORE_DELTA = {
   deltarice(x) {

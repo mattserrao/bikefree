@@ -97,6 +97,17 @@ LOTUS = [strip(a, b, *sorted((sd * 7.8, sd * w))) for a, b, sd, w in ((12960, 13
 # home: the river that winds under the dragon's ridge through ripe rice, down to the landing
 RIVER3 = [(-650, 4100, 16), (-420, 3700, 18), (-560, 3300, 20), (-260, 2960, 24), (60, 3180, 30), (430, 3080, 36), (500, 2800, 40), (300, 2600, 40), (20, 2540, 38), (-120, 2260, 34), (90, 2050, 26), (140, 1760, 19), (60, 1480, 17), (270, 1270, 17), (440, 1010, 17), (560, 820, 17), (585, 640, 17), (460, 430, 17), (400, 220, 17), (330, 30, 18), (215, -105, 19), (110, -138, 12), (10, -170, 12)]
 HOME = unary_union([LineString([a[:2], b[:2]]).buffer((a[2] + b[2]) / 2) for C in [curve(RIVER3)] for a, b in zip(C, C[1:])])
+# fields under water in the valley, among the ripe ones: a chequer of mirrors for those who look down from the ridge
+def _wet_fields():
+    R = np.random.default_rng(12); c, s = math.cos(.38), math.sin(.38); out = []
+    for i in range(-9, 9):
+        for j in range(-14, 14):
+            u, v = (i + .5) * 112., (j + .5) * 62.; x, y = -30 + c * u - s * v, 2480 + s * u + c * v; k = math.hypot((x + 30) / 520, (y - 2480) / 760)
+            if k > 1 or x > 640 or R.random() > .50 - .22 * k: continue
+            w, d = 112 / 2 - 3.5, 62 / 2 - 3.; q = Polygon([(x + c * a - s * b, y + s * a + c * b) for a, b in ((-w, -d), (w, -d), (w, d), (-w, d))])
+            if q.distance(LineString(L)) > 60: out.append(q)
+    return unary_union(out)
+HOME = unary_union([HOME, _wet_fields().difference(HOME.buffer(7))])
 LANE = LineString(L)
 ZONES = [('Bến Tam Cốc', unary_union([BASIN, RIVER1, CROSS, RIVER2, FLOOD, RIVER_IN])), ('Hồ Tràng An', LAKES.difference(unary_union(GROVES))), ('Hào Hoa Lư', MOAT), ('Đầm sen', unary_union(LOTUS)), ('Sông Ngô Đồng', HOME)]
 # where water may run under the road
