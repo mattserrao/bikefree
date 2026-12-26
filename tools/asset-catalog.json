@@ -123833,7 +123833,7 @@
   },
   {
    "file": "textures/land/icefields.webp",
-   "kb": 371,
+   "kb": 344,
    "users": [
     "icefields",
     "js/app/place-hero.js",
