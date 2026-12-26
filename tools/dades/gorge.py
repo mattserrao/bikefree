@@ -8,7 +8,7 @@ def apply(S, api):
     S['sculptedRock'] = {'file': 'models/dades/rock.bin.gz', 'nearM': 260, 'farM': 900, 'reachM': 7000, 'phone': {'_vrachos': .42}}
     # the storm: petals off the almonds at the gorge's mouth
     PINK = ['#fff4f2', '#ffe4e8', '#ffd2dc', '#fffaf4']
-    S['petals'] = {'zones': [{'fromM': 24900, 'toM': 27900, 'k': .5}], 'colors': PINK, 'count': 900, 'storm': {'fromM': 25900, 'toM': 27620, 'count': 6400, 'wind': 8, 'from': 'left', 'colors': PINK, 'size': 1.25, 'base': .62, 'calm': .34, 'nearM': 2.2}}
+    S['petals'] = {'zones': [{'fromM': 24900, 'toM': 27900, 'k': .5}], 'colors': PINK, 'count': 900, 'storm': {'fromM': 25900, 'toM': 27620, 'count': 12000, 'wind': 8, 'from': 'left', 'colors': PINK, 'size': .62, 'base': 1.1, 'calm': .34, 'nearM': 4.4}}
     # stones that fell, along the walls' feet
     for table, s in ((P.LEFT, 'left'), (P.RIGHT, 'right')):
         for m in np.arange(table[0][0] + 40, table[-1][0] - 40, 6.5):

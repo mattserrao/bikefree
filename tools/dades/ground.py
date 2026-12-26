@@ -28,6 +28,7 @@ def valley(out, x, y, r, m, sd, road):
     r1 = np.maximum(0, r - 6.2); t = r1 / np.maximum(r1 + b, .01); even = road - .15 + (lev + .9 - road + .15) * t ** .92; far = lev + .9 + .022 * b + .35 * noise(x, y, 38, 71)
     # near bank: all the way; far bank: level for FL metres, then the hills as they are, drawn in softly
     out = np.where(near, out + (even - out) * K, out); up = np.maximum(0, b - FL); cap = far + .20 * np.minimum(up, 40) + .62 * np.maximum(0, up - 40); low = np.minimum(out, cap); low = np.maximum(low, far - 1.5 * S(FL + 60, FL, b) - 60 * S(FL, FL + 90, b)); k = K * S(320, 200, b) * (~near) * mine * S(8, 16, r); out = out + (low - out) * k
+    ex, ey = W.pos(W.END); up_ = (np.hypot(x - ex + 215, (y - ey - 50) * .45) < 170) & (r > 60); fl = lev + .9 + .30 * np.maximum(0, b - 3); out = np.where(up_, np.minimum(out, fl + 3 * noise(x, y, 40, 77)), out); K = np.where(up_, 1., K)      # (its valley under the finish)
     c = S(half + 4.5, half - 1.5, d) * np.maximum(K, .0) * S(5.5, 9, r + 99 * (np.abs(m - P.BRIDGE) < 26)); return out + (lev - .25 - out) * c
 
 
@@ -35,9 +36,9 @@ def gorge(out, x, y, r, m, sd, road):
     """behind each wall's foot the land goes up at once to its rim, and back into the mountain"""
     ref = np.interp(m, W.M, SMOOTH)
     for table, s in ((P.LEFT, -1), (P.RIGHT, 1)):
-        f, g = P.side(m, table, 1), P.side(m, table, 2); on = (sd == s) & (m > table[0][0]) & (m < table[-1][0]); k = S(4, 26, g) * on; top = np.maximum(ref, road - 4) + g * (1 + .08 * noise(x, y, 70, 5)) + .20 * np.maximum(0, r - f - 24) + 5 * noise(x, y, 44, 6)
+        f, g = P.side(m, table, 1), P.side(m, table, 2); on = (sd == s) & (m > table[0][0]) & (m < table[-1][0]); k = S(4, 26, g) * on; top = np.maximum(ref, road - 4) + g * (1 + .08 * noise(x, y, 70, 5)) + .20 * np.maximum(0, r - f - 28) + 5 * noise(x, y, 44, 6)
         d, half, lev = P.river(x, y); floor = np.where(np.minimum(road, out) < road - 1, np.minimum(road, out), road - .1); floor = np.where((s < 0) & (d < 26), np.minimum(floor, np.maximum(lev + .9, floor)), floor)
-        up = S(f + 5, f + 19, r); h = floor + (top - floor) * up; k = k * S(300, 170, r) * S(3.5, 5.5, r); out = out + (np.where(r < f + 19, h, np.maximum(out, top)) - out) * k
+        up = S(f + 10, f + 24, r); h = floor + (top - floor) * up; k = k * S(300, 170, r) * S(3.5, 5.5, r); out = out + (np.where(r < f + 24, h, np.maximum(out, top)) - out) * k
     return out
 
 
@@ -76,7 +77,7 @@ def shape(h, la, lo):
         k = S(a - 50, a + 30, m) * S(b + 50, b - 30, m) * S(r1 + 45, r1, r) * S(r0 - 3, r0 + 5, r) * (sd == (1 if s == 'right' else -1)); plane = road - drop - slope * (r - r0) + .5 * noise(x, y, 60, 9); out = out + (np.clip(out, plane - 2.5, plane + .8) - out) * k
     out = valley(out, x, y, r, m, sd, road); out = fingers(out, x, y, r, m, sd); out = gorge(out, x, y, r, m, sd, road)
     # ---- the view out of the gorge up to the hairpins, and back over them from the finish
-    legs = [(*W.pos(q), W.ele(q) + .3) for q in range(P.STACK[0], P.STACK[1], 10)]; q = 27235; out = fan(out, x, y, r, (*W.pos(q), W.ele(q) + 2.6), [p for p in legs if p[2] < 1796], clear=1.0, wide=.7, keep=(9, 16))
+    legs = [(*W.pos(q), W.ele(q) + .3) for q in range(P.STACK[0], P.STACK[1], 10)]; q = 27235; out = fan(out, x, y, r, (*W.pos(q), W.ele(q) + 2.6), [p for p in legs if p[2] < 1796], clear=1.0, wide=.7, keep=(34, 62))
     down = [(a, b, c) for a, b, c in legs if c < 1799] + [(*W.pos(q), W.ele(q)) for q in range(27960, 28290, 20)]; ex, ey = W.pos(W.END - 34); out = fan(out, x, y, r, (ex, ey, W.ele(W.END - 34) + 2.7), down, clear=1.6, wide=.60)
     # ---- a shelf for the café beside the last bend
     cx, cy = W.pos(P.CAFE[0], -17); d = np.hypot(x - cx, y - cy); out = out + (W.ele(P.CAFE[0]) - out) * S(24, 13, d) * S(4, 6, r)

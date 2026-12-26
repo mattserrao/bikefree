@@ -228,7 +228,8 @@ def dades():
     # [dades treatment, 26 Dec 2026] each part of the ride has a file of its own (tools/dades/<part>.py: apply(S, api)); where everything lies: tools/dades/plan.py
     import importlib; api = dict(END=END, FIN=FIN, put=put, pinned=pinned, up=up, dn=dn, row=N.row, R=random.Random(2612))
     S['roadKit'] = {'kit': 'models/tichka/street.json', 'kits': ['models/dades/street.json'], 'items': []}
-    for part in ('light', 'land', 'gorge', 'hairpins'): importlib.import_module(f'dades.{part}').apply(S, api)
+    S['oldTown']['stretches'][-1]['sides'] = ['left']      # (the street at Tamellalt stands open to the fingers)
+    for part in ('light', 'land', 'villages', 'gorge', 'hairpins'): importlib.import_module(f'dades.{part}').apply(S, api)
     return S
 
 

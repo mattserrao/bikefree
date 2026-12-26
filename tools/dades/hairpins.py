@@ -4,12 +4,17 @@ from . import plan as P, way as W
 
 def apply(S, api):
     END, FIN = api['END'], api['FIN']; R = api['R']; items = S['roadKit']['items']; it = lambda a, m, s, lat, **o: items.append({'asset': a, 'atM': round(float(m), 1), 'side': s, 'lat': round(float(lat), 1), **o})
-    A, B = 27380, 29040; wall = {'color': '#b06c4c', 'cope': '#e0b08a', 'offM': 4.5, 'parapetM': .7, 'leanM': .3, 'maxM': 13, 'pierM': 0, 'minDropM': 1.0, 'verge': '#a5714f', 'nearM': 4.0}
+    A, B = 27380, 29040; wall = {'color': '#a87a5e', 'cope': '#dcb796', 'offM': 4.5, 'parapetM': .7, 'leanM': .22, 'maxM': 9, 'pierM': 0, 'minDropM': 1.0, 'verge': '#a5714f', 'nearM': 4.0}
     S['terraceWalls'] = [{'fromM': A, 'toM': 28080, 'side': 'left', **wall}, {'fromM': 28080, 'toM': B, 'side': 'left', **wall}, {'fromM': 28080, 'toM': B, 'side': 'right', **wall}]
-    marks = [A, *P.TIPS, B]; S['groundMesh'].update(easeM=[5.2, 24], terraces=[[a + (8 if a != A else 0), b - (8 if b != B else 0)] for a, b in zip(marks, marks[1:]) if b - a > 30])
+    marks = [A, *P.TIPS, B]; S['groundMesh'].update(easeM=[5.4, 11])
     S['hairpinWalls'] = {**S['hairpinWalls'], 'skip': [[27300, 29100]]}; S['mountainRoad']['chevrons'] = {'fromM': 1500, 'chevronDeg': 95}
-    S['noGantryM'] = [28100, FIN - 1000, FIN - 2000]
+    S['noGantryM'] = [27150, 28100, FIN - 1000, FIN - 2000]
+    # ---- fans where there is ground to stand on: at the bends and along the last hundred metres; no boards over the walls
+    C = S['raceDay']['crowd']; base = C[-1]; mk = lambda a, b, per, rows, cheer, name, **o: {**base, 'fromM': a, 'toM': b, 'perM': per, 'rows': rows, 'cheer': cheer, 'name': name, **o}
+    S['raceDay']['crowd'] = [c for c in C if c['toM'] < 28000] + [mk(q - 9, q + 9, .8, 1, .95, 'Les lacets', barrier=False) for q in (28290, 28622)] + [mk(29020, 29062, .9, 1, .95, 'Les lacets', barrier=False), mk(FIN - 70, END, 1.2, 2, .98, 'Arrivée')]
+    S['raceDay']['barriers'] = [{'fromM': 0, 'toM': 140}, {'fromM': FIN - 70, 'toM': END}]
+    S['raceDay'].pop('flammeRouge', None)      # (its arch stood before the hairpins)
     # ---- the café and its terrace beside the last bend, over the drop
     it('cafe', FIN + 34, 'left', 15, foot=False)
-    S['finishView'] = {**S['finishView'], 'coastM': 26, 'bearingDeg': 207, 'side': 'left', 'pushM': 84, 'liftM': 27, 'pitchDeg': -25, 'arcM': 8, 'arcUpM': 4, 'clearM': 60}
+    S['finishView'] = {**S['finishView'], 'coastM': 26, 'bearingDeg': 187, 'pushDeg': 241, 'side': 'left', 'pushM': 112, 'liftM': 31, 'pitchDeg': -15, 'arcM': 8, 'arcUpM': 4, 'clearM': 60}
     S['preview'] = {'positionM': 27150, 'camera': 'chase'}

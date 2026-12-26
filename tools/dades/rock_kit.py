@@ -8,9 +8,9 @@ from scipy import ndimage
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from meteora.rock_kit import noise
 from dades import plan as P, way as W
-S = W.S; OUT = os.path.join(W.ROOT, 'models/dades/rock.bin.gz'); SCALE = .02
+S = W.S; OUT = os.path.join(W.ROOT, 'models/dades/rock.bin.gz'); SCALE = .04
 rgb = lambda h: np.array([int(h[i:i + 2], 16) for i in (1, 3, 5)], float)
-RED, ROSE, SAND, DEEP, STAIN = map(rgb, ('#c4633f', '#d98058', '#eaa77a', '#93452f', '#6d4136'))
+RED, ROSE, SAND, DEEP, STAIN = map(rgb, ('#c06a50', '#d58a6c', '#e8b492', '#8e4c3c', '#6b463e'))
 
 
 class File:
@@ -52,10 +52,10 @@ def fingers(F):
     from skimage.measure import marching_cubes
     m0, o0 = P.FINGERS; hd = math.radians(W.head(m0)); fx, fy = math.sin(hd), math.cos(hd); rx, ry = fy, -fx; cx, cy = W.pos(m0, o0); base = 1616.
     # (name, along, out, rows, half its length, its depth, its height, seed)
-    GROUPS = (('doigts_vrachos', 6, 4, 5, 104, 86, 100, 5), ('doigtsa_vrachos', -166, 16, 3, 44, 50, 62, 12), ('doigtsb_vrachos', 172, 8, 3, 50, 52, 70, 19), ('doigtsc_vrachos', -104, -26, 2, 17, 24, 30, 31), ('doigtsd_vrachos', 118, -30, 2, 14, 22, 26, 44))
+    GROUPS = (('doigts_vrachos', 0, 6, 5, 132, 88, 112, 5), ('doigtsa_vrachos', -196, 22, 3, 44, 50, 66, 12), ('doigtsb_vrachos', 196, 12, 4, 66, 60, 84, 19), ('doigtsc_vrachos', -128, -20, 2, 18, 24, 34, 31), ('doigtsd_vrachos', 92, -36, 2, 15, 22, 28, 44))
     for name, du, dv, rows, half, deep, high, seed in GROUPS:
         L = pillars(rows, half, deep, high, seed, (6.4, 9.6) if high > 60 else (4.4, 6.8)); x0, y0 = cx + fx * du + rx * dv, cy + fy * du + ry * dv; r = F.rock(name, x0, y0, base); top = max(q[3] for q in L) + 6
-        for c in ((1.9, 3.0, 5.6) if high > 60 else (1.5, 2.6, 5.0)):
+        for c in ((2.7, 4.0, 6.8) if high > 60 else (1.5, 2.6, 5.0)):
             gx, gy, gz = np.arange(-half - 26, half + 27, c), np.arange(-16, top, c), np.arange(-deep / 2 - 26, deep / 2 + 27, c); X, Y, Z = np.meshgrid(gx, gy, gz, indexing='ij'); D = field(X, Y, Z, L); shell = D.copy()
             for q in (0, -1): D[q] = np.maximum(D[q], .5); D[:, q] = np.maximum(D[:, q], .5); D[:, :, q] = np.maximum(D[:, :, q], .5)
             V, I, N, _ = marching_cubes(D, 0., spacing=(c, c, c), gradient_direction='ascent'); V += [gx[0], gy[0], gz[0]]; u, h, v = V.T; f = np.cross(V[I[:, 1]] - V[I[:, 0]], V[I[:, 2]] - V[I[:, 0]]); n = np.zeros_like(V); [np.add.at(n, I[:, k], f) for k in range(3)]; n /= np.linalg.norm(n, axis=1, keepdims=True) + 1e-9
@@ -73,9 +73,9 @@ def paint(u, h, v, up, high):
 
 # ---------------------------------------------------------------------------------------------------------------- the gorge
 def wall(F, name, table, sd, seed):
-    a, z = table[0][0], table[-1][0]; step = 1.45; m = np.arange(a, z + .1, step); g = lambda q, s: ndimage.gaussian_filter1d(q, s, mode='nearest'); foot, high = g(P.side(m, table, 1), 7), g(P.side(m, table, 2), 9); i = np.arange(len(W.M)); k = np.clip(m / W.STEP, 0, len(i) - 1); f = lambda q: np.interp(k, i, q)
+    a, z = table[0][0], table[-1][0]; step = 1.85; m = np.arange(a, z + .1, step); g = lambda q, s: ndimage.gaussian_filter1d(q, s, mode='nearest'); foot, high = g(P.side(m, table, 1), 7), g(P.side(m, table, 2), 9); i = np.arange(len(W.M)); k = np.clip(m / W.STEP, 0, len(i) - 1); f = lambda q: np.interp(k, i, q)
     rx, ry = g(f(W.RX), 9), g(f(W.RY), 9); q = np.hypot(rx, ry); rx, ry = sd * rx / q, sd * ry / q; X, Y, H = f(W.X) + rx * foot, f(W.Y) + ry * foot, f(W.H); ref = f(ndimage.gaussian_filter1d(W.H, 26, mode='nearest'))
-    rows = 66; v = np.linspace(0, 1, rows) ** 1.22; U = np.repeat(m[:, None], rows, 1); V = np.repeat(v[None], len(m), 0); s = np.concatenate([[0], np.cumsum(np.hypot(np.diff(X), np.diff(Y)))]); A = np.repeat(s[:, None], rows, 1)
+    rows = 58; v = np.linspace(0, 1, rows) ** 1.22; U = np.repeat(m[:, None], rows, 1); V = np.repeat(v[None], len(m), 0); s = np.concatenate([[0], np.cumsum(np.hypot(np.diff(X), np.diff(Y)))]); A = np.repeat(s[:, None], rows, 1)
     low = np.minimum(H, W.ground(X - rx * 1.5, Y - ry * 1.5)) - 3.2; d, half, lev = P.river(X, Y); low = np.where(d < 30, np.minimum(low, lev - 2.5), low); low = g(ndimage.minimum_filter1d(low, 7), 3); rim = np.maximum(ref, H - 4) + high * (1 + .10 * noise(s, 0 * s, 58, seed) + .05 * noise(s, 0 * s, 17, seed + 1)); Z = low[:, None] + np.maximum(rim - low, 1)[:, None] * V; t = Z - H[:, None]      # (t: over the road)
     big = S(6, 40, high)[:, None]; bz = Z + 3.5 * noise(A, 0 * A, 130, seed + 2)
     out = 2.4 * noise(A, Z * .25, 46, seed + 3) + 1.5 * noise(A, Z * .5, 19, seed + 4) + .7 * noise(A, Z, 7.5, seed + 5) + .32 * noise(A, Z * 1.4, 3.4, seed + 6)      # (+: towards the road)
@@ -84,7 +84,7 @@ def wall(F, name, table, sd, seed):
     cr = np.zeros_like(A)      # upright clefts that lean and die away
     R = np.random.default_rng(seed + 9); at_ = 6.
     while at_ < s[-1]:
-        w, dp, le, lo, hi = R.uniform(1.6, 4.4), R.uniform(1.4, 5.0), R.uniform(-.10, .10), R.choice((-.1, -.1, .15, .3)), R.choice((.75, 1.2, 1.2)); c = at_ + le * (Z - low[:, None]) + 1.6 * noise(Z, 0 * Z + at_, 15, seed + 10); cr = np.maximum(cr, dp * np.exp(-np.abs((A - c) / w) ** 1.5) * S(lo - .08, lo + .1, V) * S(hi + .08, hi - .12, V)); at_ += R.uniform(13, 34)
+        w, dp, le, lo, hi = R.uniform(2.6, 5.6), R.uniform(1.0, 3.6), R.uniform(-.07, .07), R.choice((-.1, -.1, .15, .3)), R.choice((.75, 1.2, 1.2)); c = at_ + le * (Z - low[:, None]) + .7 * noise(Z, 0 * Z + at_, 24, seed + 10); cr = np.maximum(cr, dp * np.exp(-np.abs((A - c) / w) ** 1.5) * S(lo - .08, lo + .1, V) * S(hi + .08, hi - .12, V)); at_ += R.uniform(24, 52)
     out -= cr; belly = 2.6 * S(.10, .42, V) * S(.95, .60, V) * (.6 + .6 * noise(A, 0 * A, 80, seed + 11)) * big; hollow = -2.0 * S(7, 2, np.abs(t - 3.5)) * S(.0, .45, noise(A, 0 * A, 30, seed + 12)); out = (out + hollow) * (.35 + .65 * big) + belly - 5.5 * S(.80, 1, V) ** 2 - .035 * np.maximum(0, t)
     F_ = foot[:, None] - out; least = np.where(t < 7.5, 5.35, 5.35 - 1.7 * S(8, 26, t)); F_ = np.maximum(F_, least + .5 * noise(A, Z, 6, seed + 13) * (t > 0)); PX, PY = f(W.X)[:, None] + rx[:, None] * F_, f(W.Y)[:, None] + ry[:, None] * F_
     # the ends run back into the hill
@@ -93,7 +93,7 @@ def wall(F, name, table, sd, seed):
     PIECE = 104; n = max(1, round((z - a) / PIECE))
     for j in range(n):
         i0, i1 = round(j * (len(m) - 1) / n), round((j + 1) * (len(m) - 1) / n); c = (i0 + i1) // 2; ox, oy, oz = float(X[c]), float(Y[c]), float(H[c]); r = F.rock(f'{name}{j}_vrachos', ox, oy, oz); q = slice(i0, i1 + 1); Q = np.stack([PX[q] - ox, Z[q] - oz, -(PY[q] - oy)], -1); ext = [Q]; cc = [C[q]]
-        for back, dz in ((5, 1.2), (17, 1.8), (30, -2.5)): ext.append((Q[:, -1] + np.stack([rx[q] * back, 0 * rx[q] + dz + 1.3 * noise(s[q], 0 * s[q] + back, 12, seed + 30), -ry[q] * back], -1))[:, None]); cc.append(np.repeat((ROSE * .9)[None, None], i1 + 1 - i0, 0))
+        for back, dz in ((6, 1.2), (20, 2.0), (38, -2.5)): ext.append((Q[:, -1] + np.stack([rx[q] * back, 0 * rx[q] + dz + 1.3 * noise(s[q], 0 * s[q] + back, 12, seed + 30), -ry[q] * back], -1))[:, None]); cc.append(np.repeat((ROSE * .9)[None, None], i1 + 1 - i0, 0))
         Q, c_ = np.concatenate(ext, 1), np.concatenate(cc, 1)
         if sd < 0: Q, c_ = Q[::-1], c_[::-1]      # (so that its faces look at the road)
         F.level(r, Q.reshape(-1, 3), c_.reshape(-1, 3), grid=Q.shape[:2]); r['levels'] += [{'thin': [2, 2]}, {'thin': [5, 4]}]

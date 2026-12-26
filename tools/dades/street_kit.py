@@ -10,7 +10,7 @@ import tichka.street_kit as K
 from tichka.street_kit import M, two, rgb, tint, pise, hole, flat, beast, person, sign, N, EARTHS, STONE, STONE2, BEAM, ROOFC, LIME, PANE, BLUE, GREEN, WOOD
 from athens.kit import leaves
 P = lambda *a: os.path.join(ROOT, *a); EXTRA, REACH, FOOT = {}, {}, {}
-RED, RED2, RED3 = '#b4633f', '#a4563a', '#c27a52'
+RED, RED2, RED3 = '#b07d5c', '#a56f52', '#bf9169'
 
 
 def thing(name, reach=120, foot=.6):
