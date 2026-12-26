@@ -1,0 +1,51 @@
+"""Who is about, and the small finds: a noodle stall steaming in the first light, climbers' lamps high on the dark cone, a serow on the lava, a red fox by a wayside shrine."""
+import math, random
+from . import GATE, G1, G2, JUK, K1, G4, OKU, STREET, WOODS as W, way
+from .build import kit, put
+from .town import TORII
+STALL, FOX = 732, 9480
+
+
+def side_up(m):      # the uphill side: the mountain's
+    import functools
+    a = math.atan2(-11934 + 0 * m, -4137); x, z = way.plan(m); px, pz = way.xz(35.3606, 138.7274); i = way.idx(m); return 1 if (px - x) * -way.FZ[i] + (pz - z) * way.FX[i] > 0 else -1
+
+
+def apply(S, api):
+    H = api['H']; mput = H['put']; P = S['place']; R = random.Random(83); on = lambda asset, m, sd, l, **o: mput(asset, m, sd, l, roadYM=.1, **o); END = api['END']
+    # the stall under its lit roof
+    put(S, 'fu_yatai', STALL, 5.4, up=.14); S['groundSteam'] = {'windDeg': 80, 'sunDeg': [5, 84], 'vents': [{'atM': STALL + .4, 'side': 'right', 'lat': 5.5, 'highM': 3.4, 'wideM': .8, 'upM': 1.5}]}
+    S['roadsidePeople'] = [{'atM': STALL, 'side': 'right', 'lat': 4.3, 'alongM': 2.6, 'count': 3, 'pose': 'talk', 'face': 'away', 'roadYM': .13}, {'atM': 246, 'side': 'left', 'lat': 5.6, 'alongM': 5, 'count': 3, 'pose': 'talk', 'face': 'around', 'roadYM': .13}, {'atM': 408, 'side': 'right', 'lat': 5.4, 'alongM': 6, 'count': 4, 'pose': 'cheer', 'face': 'road', 'roadYM': .13}, {'atM': 1010, 'side': 'left', 'lat': 5.5, 'alongM': 5, 'count': 3, 'pose': 'cheer', 'face': 'road', 'roadYM': .13},
+                           {'atM': JUK + 4, 'side': 'right', 'lat': 11, 'alongM': 14, 'count': 5, 'pose': 'cheer', 'face': 'road', 'roadYM': .1}, {'atM': G4 - 6, 'side': 'left', 'lat': 9, 'alongM': 16, 'count': 6, 'pose': 'cheer', 'face': 'road', 'roadYM': .1}]
+    # lamps in a string up the dark cone: those who want to see the sun rise from the top
+    S['slopeLights'] = [{'fromM': 0, 'toM': 3400, 'path': [[25300, 420], [25200, 640], [25460, 860], [25240, 1120], [25480, 1380], [25300, 1660], [25440, 1960], [25360, 2260]], 'count': 20, 'gapM': 150, 'mps': 1.2, 'k': 1.5, 'size': .5, 'color': '#ffe9bd'}]
+    # the toll gate, the stations' huts and parked cars
+    P += [mput('jp_ryokinjo', GATE, 'right', 0, facing='along', overRoad=True, clearM=17, roadYM=0), mput('jp_toire', K1 + 22, 'left', 13, clearM=10), on('jp_toire', JUK + 27, 'right', 12, clearM=12), on('jp_toire', OKU + 24, 'left', 12, clearM=8), on('jp_osawa', G4 + 30, 'left', 18.5, clearM=20)]
+    P += [on(R.choice(('jp_kei', 'jp_kuruma')), m, sd, l, rot=R.choice((0, 180)), clearM=2) for m, sd, l in ((JUK + 7.2, 'right', 13.2), (JUK + 17.6, 'right', 13.2), (G4 - 13, 'left', 17.2), (G4 + 2.6, 'left', 17.2), (OKU + 7.4, 'left', 13.2))]
+    # in the woods, one thing to find every kilometre or so
+    P += [mput('jp_fuketsu', 4930, 'right', 16, rot=38, clearM=14, unlessBuilt=8), mput('jp_fuketsu', 6710, 'left', 16, rot=-38, clearM=14, unlessBuilt=8)]
+    P += [mput('jp_dobajo', m, 'right', 15, rot=14, clearM=15, unlessBuilt=9) for m in (8900, 10800, 11680)] + [mput('jp_sawa', m, 'left', 11, clearM=9, unlessBuilt=7) for m in (9360, 11100, 15840)]
+    P += [mput('jp_kokekabe', m, sd, 6.6, clearM=9, lean=True, unlessBuilt=6) for a, n, sd in ((8850, 4, 'left'), (14140, 3, 'right')) for m in range(a, a + 14 * n, 14)]
+    put(S, 'fg_kotorii', FOX, 9.5); put(S, 'fg_kitsune', FOX - 7, 6.2, rot=20)
+    P += [mput('jp_kamoshika', m, 'right' if side_up(m) > 0 else 'left', l, clearM=8, unlessBuilt=5, rot=r, y=.3) for m, l, r in ((15780, 10.5, -35),)]
+    # the old lava flow the pines grow on: humps of mossy rock, close on both sides where it lies open
+    for m in range(1500, 6800, 95):
+        sd = R.choice(('left', 'right'))
+        if R.random() < .4 and not W['pine'][0] < m < W['pine'][1] and abs(m - GATE) > 60: P.append(mput('jp_kokeiwa', m, sd, round(R.uniform(10, 15), 1), rot=R.choice((0, 180)) + R.randrange(-25, 26, 5), y=-.15, clearM=4, unlessBuilt=6, scale=round(R.uniform(.75, 1.25), 2)))
+    for m in range(W['pine'][0] + 20, W['pine'][1], 27):
+        for sd in ('left', 'right'):
+            if R.random() < .8 and not 4830 < m < 4990: P.append(mput('jp_kokeiwa', m + R.randrange(-5, 6), sd, round(R.uniform(11.5, 19), 1), rot=R.choice((0, 180)) + R.randrange(-30, 31, 5), y=-.25, clearM=3, unlessBuilt=7, scale=round(R.uniform(1.25, 2.1), 2)))
+    # above the trees: bombs of lava, cairns, the plough's poles, old snow where the sun comes late
+    inside = lambda m: any(a - 14 < m < b + 14 for a, b in ((24656, 24752), (25540, 25628))) or any(abs(m - v['atM']) < v['lengthM'] / 2 + 10 for v in S['lookouts'])
+    for m in range(18500, 26380, 31):
+        k = min(1, (m - 18500) / 3600)
+        if R.random() < .16 + .5 * k and not inside(m): sd = R.choice((-1, 1)); put(S, f'fg_yogan{R.randrange(3)}', m, sd * R.uniform(7.5, 21), rot=R.randrange(360), scale=round(R.uniform(.6, 1.9), 2))
+    for m in range(19900, 26380, 50): (not inside(m)) and [put(S, 'fg_yukiboo', m, sd * 5.1) for sd in ((1,) if m % 100 else (-1,))]
+    for m, l in ((20420, 8.5), (21180, -9), (22330, 9), (23120, -8.5), (24180, 9), (25080, -9), (25980, 8.5)): put(S, 'fg_kerun', m, l, rot=R.randrange(360), scale=1.25)
+    S['snowPatches'] = []
+    for i, m in enumerate(range(19700, 26330, 74)):
+        k = (m - 19700) / 6600
+        if R.random() < .34 + .55 * k and not inside(m): sd = side_up(m) if R.random() < .78 else -side_up(m); S['snowPatches'].append({'atM': m + R.randrange(-20, 21), 'side': 'right' if sd > 0 else 'left', 'lat': round(R.uniform(9.5, 21), 1), 'longM': round(R.uniform(12, 18 + 26 * k), 1), 'wideM': round(R.uniform(4.5, 6 + 8 * k), 1), 'deepM': round(R.uniform(.5, .9), 2), 'turn': R.randrange(-24, 25), 'seed': i + 1, 'old': 1})
+    # the first lamps' light on the ground, stretch by stretch
+    S['lampPools'] = {'fromM': 0, 'color': '#ffc98a', 'points': [[*way.at(q['atM'], (1 if q['side'] == 'right' else -1) * (q['lat'] - .4)), 7.5, .8] for q in kit(S)['items'] if q['asset'] == 'fu_suzuran']}
+    S['life'].update(eagles=3, ravens=5)
