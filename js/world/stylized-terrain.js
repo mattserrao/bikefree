@@ -621,6 +621,9 @@ export class StylizedTerrain {
       if (list.some((q) => this.routeKits.get?.(q.asset)?.userData.people)) { let m = null; yield { wait: import('./toolbox/life/scene-people.js').then((x) => { m = x; }) }; setClimate(climateOf(this.config, this.uniforms.bfWet?.value ?? 0)); setSheets({ half: this.qualityKey === 'low' }); const spots = m.sceneSpots(this.routeKits, list, (q) => q.yAbs != null ? q.yAbs : this.landscape.heightAt(q.x, q.z) + (q.y ?? 0)); if (spots.length) this.scenePeople = new m.ScenePeople(this.group, spots, this.uniforms.uTime, this.qualityKey); }
     }
     if (this.config.grandTrees?.boles && this.landscape.frameAt) yield { wait: import('./toolbox/vegetation/grand-trees.js').then((x) => { (this.lineside ||= []).push(new x.GrandTrees(this.group, this.config.grandTrees, { frameAt: (s) => this.landscape.frameAt(s), heightAt: (a, b) => this.landscape.heightAt(a, b), low: this.qualityKey === 'low' })); }) };      // [giants treatment]
+    if (this.config.groundFlocks && !this.placed && this.landscape.frameAt) yield { wait: import('./toolbox/life/ground-flock.js').then((x) => { (this.lineside ||= []).push(new x.GroundFlocks(this.group, this.config.groundFlocks, { frameAt: (s) => this.landscape.frameAt(s), heightAt: (x2, z) => this.landscape.heightAt(x2, z), index: this.index, dist: this.route.dist, low: this.qualityKey === 'low' })); }) };      // (a scene without placed models: the flocks used to come with those only) [ninhbinh treatment]
+    if (this.config.waterMist) yield { wait: import('./toolbox/effects/water-mist.js').then((x) => { (this.lineside ||= []).push(new x.WaterMist(this.group, this.config.waterMist, { toLocal: (a, b) => this.proj.toLocal(a, b), uTime: this.uniforms.uTime, low: this.qualityKey === 'low' })); }) };      // [ninhbinh treatment]
+    if (this.config.karstTowers || this.config.riverCave) { const o = { heightAt: (a, b) => this.landscape.heightAt(a, b), toLocal: (a, b) => this.proj.toLocal(a, b), frameAt: (s) => this.landscape.frameAt?.(s), uTime: this.uniforms.uTime, metre: (c) => { const h = this.index.nearest(c.x, c.z, 90); return h ? this.route.dist[h.i] : null; }, low: this.qualityKey === 'low', gain: 1 }; const C = this.config.riverCave; let hole = null; if (C && o.frameAt(0)) yield { wait: import('./toolbox/landscape/river-cave.js').then((x) => { hole = x.caveHole(C); (this.lineside ||= []).push(new x.RiverCave(this.group, C, o)); }) }; if (this.config.karstTowers) yield { wait: import('./toolbox/landscape/karst-towers.js').then((x) => { (this.lineside ||= []).push(new x.KarstTowers(this.group, this.config.karstTowers, { ...o, hole })); }) }; }      // [ninhbinh treatment]
     if (this.config.columnRock) yield { wait: import('./toolbox/landscape/column-rock.js').then((x) => { (this.lineside ||= []).push(new x.ColumnRock(this.group, this.config.columnRock, { heightAt: (a, b) => this.landscape.heightAt(a, b), toLocal: (a, b) => this.proj.toLocal(a, b), low: this.qualityKey === 'low', gain: this.config.engine2 ? 1 : 10 })); }) };      // [hellsgate treatment]
     if (this.config.casedPyramids) yield { wait: import('./toolbox/landmarks/cased-pyramids.js').then((x) => { (this.lineside ||= []).push(new x.CasedPyramids(this.group, this.config.casedPyramids, { toLocal: (a, b) => this.proj.toLocal(a, b), where: (c) => { const h = this.index.nearest(c.x, c.z, 90); return h ? this.route.dist[h.i] : null; }, low: this.qualityKey === 'low' })); }) };      // [cairo]
     if ((this.config.groundSteam || this.config.stampede) && this.landscape.frameAt) { const o = { frameAt: (s) => this.landscape.frameAt(s), heightAt: (a, b) => this.landscape.heightAt(a, b), where: (c) => { const h = this.index.nearest(c.x, c.z, 90); return h ? this.route.dist[h.i] : null; }, low: this.qualityKey === 'low', land: () => this.drawnLand }; if (this.config.groundSteam) yield { wait: import('./toolbox/effects/ground-steam.js').then((x) => { (this.lineside ||= []).push(new x.GroundSteam(this.group, this.config.groundSteam, o)); }) }; if (this.config.stampede) yield { wait: import('./toolbox/life/stampede.js').then((x) => { (this.lineside ||= []).push(new x.Stampede(this.group, this.config.stampede, o)); }) }; }      // [hellsgate treatment]
@@ -1217,6 +1220,8 @@ export class StylizedTerrain {
     for (const m of this.mistMeshes || []) m.visible = this.mistOpacity.value > 0;
   }
 
+  /** Inside the river cave (scene "riverCave") nothing grows. [ninhbinh treatment] */
+  _inCave(x, z) { const C = this.config.riverCave; if (!C) return false; const h = this.index.nearest(x, z, 30), s = h ? this.route.dist[h.i] : -1; return s > C.fromM && s < C.toM; }
   /** The floor's colour in the mapped woods (treeRows plots with "ground"), or null. */
   _woodFloor(x, z) {
     if (this._woods === undefined) { const C = 14, set = new Map(); for (const w of this.config.treeRows || []) if (w.ring && w.ground) { const col = new THREE.Color(w.ground), P = w.ring.map(([a, b]) => this.proj.toLocal(a, b)), zs = P.map((p) => p.z), z1 = Math.max(...zs);
@@ -1463,7 +1468,7 @@ export class StylizedTerrain {
       const x = cx * size + rand() * size, z = cz * size + rand() * size;
       const inland = this.inlandAt(x, z), y = this.heightAt(x, z);
       if (inland < 10 || y < 1 || this.landscape.onStreet?.(x, z, 1) || this.landscape.isWater?.(x, z, y) || this.landscape.bridgeAt(x, z, 10) || this.landscape.creekAt(x, z) || onLookout(x, z)) continue;
-      if (this.landscape.canPlant && !this.landscape.canPlant(x, z)) continue;
+      if (this.landscape.canPlant && !this.landscape.canPlant(x, z)) continue; if (this._inCave(x, z)) continue;
       const road = this.index.nearest(x, z, 10);
       if (road && road.d < 7.5) continue;
       const slope = Math.hypot(this.heightAt(x + 4, z) - y, this.heightAt(x, z + 4) - y) / 4;
@@ -1583,7 +1588,7 @@ export class StylizedTerrain {
         for (let k = 0; k < vergeCount; k++) {
           const off = (k % 2 ? -1 : 1) * (5.4 + rand() * 11), along = (rand() - .5) * 18;
           const x = x0 - dz / len * off + dx / len * along, z = z0 + dx / len * off + dz / len * along;
-          if (this.inlandAt(x, z) < 8 || this.landscape.bridgeAt(x, z, 14) || this.landscape.creekAt(x, z) || onLookout(x, z)) continue;
+          if (this.inlandAt(x, z) < 8 || this.landscape.bridgeAt(x, z, 14) || this.landscape.creekAt(x, z) || onLookout(x, z) || this._inCave(x, z)) continue;
           const y = this.heightAt(x, z), pick = rand();
           if (this.landscape.isWater?.(x, z, y)) continue;
           const band = coverAt(y); if (band?.keep != null && rand() > band.keep) continue;

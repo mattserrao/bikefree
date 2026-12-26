@@ -212,14 +212,15 @@ def viet(rid, title, where, desc, seed, sights, homes='vietnam', bands=None, **o
     S['packs'] = ['annam', 'cordillera', 'andes']; S['suite'].setdefault('vergeCards', {}).update(tint=['#7a9c44', '#8aa84e', '#6a8c3a', '#98a65c']); S['poles'] = {'side': 'left', 'spacingM': 44, 'lateralM': 6.4}; return S, END, FIN, R
 
 
-def ninhbinh():
-    TRA, HOA = 6410, 10230
-    S, END, FIN, R = viet('ninhbinh', 'Ninh Bình', 'Ninh Bình', 'Flat as a pond, and nowhere else looks like it. A loop from the boat landing of Tam Cốc through flooded rice fields the green of a traffic light, with limestone towers standing straight up out of them on every side; past Tràng An’s lakes to the old capital at Hoa Lư, and home along the dykes in the morning mist.', 32030,
-        [sight('The towers of Tràng An', 20.2527, 105.9080, heightM=150, wideM=1200), sight('Hoa Lư', 20.2855, 105.9065, heightM=120, wideM=600)], lakes=True, forest=.12, sun=(22, 104), tune={'sun': '#ffe6c0', 'horizon': '#e2e4dc', 'top': '#5a90c4'}, preview=5200)
-    S['atmosphere'].update(fogNearM=1800, fogFarM=26000, haze=.36); S['vista']['haze'] = {'strength': .4, 'rangeM': 9000, 'falloffM': 500, 'blue': .25}; S['sound'] = {'note': 'frogs and herons, a sculling oar, water buffalo, scooters on the dyke', 'base': {'woods': .2, 'open': .4}}
-    zones(S, (0, END, {'surface': 'worn', 'tone': 1.14, 'pavedM': 6, 'centre': .4, 'edges': False, 'patches': .25})); climbs(S); race(S, VN, FIN, END, 32030, ['NINH BÌNH', 'TAM CỐC ♥'], [(HOA, 'Hoa Lư')], 'Tam Cốc', 'Tam Cốc', (TRA, 'Tràng An'), (HOA, 'Hoa Lư')); signs(S, VN, END, 'Ninh Bình Tour', 'Tam Cốc', 'Tam Cốc', 3, (TRA - 200, 'Tràng An'), (HOA - 200, 'Hoa Lư'))
-    S['homes']['villages'] = [{'fromM': a, 'toM': b, 'setbackM': 9} for a, b in ((250, 700), (TRA - 400, TRA - 60), (HOA + 200, HOA + 800), (17320, 18020), (END - 800, END - 120))]; S['homes']['fields'] = []
-    S['place'] += at('vk_thuyen', (120, 'left', 14), (150, 'left', 17), (TRA + 40, 'left', 14), (TRA + 70, 'left', 16), clear=3) + at('vk_xemay5', (180, 'right', 7), (HOA + 60, 'right', 7), clear=2) + along('vk_xemay', (3300, 'right', 6), (9200, 'left', 6), (15800, 'right', 6), clear=2) + along('vk_xemayhang', (12600, 'left', 6), (20100, 'right', 6), clear=2) + at('vk_moc', *[(m, 'right', 5) for m in range(1000, END - 500, 2000)], clear=1) + at('vk_ganh', (420, 'right', 6), (18100, 'left', 6), clear=1); S['qcAccept'] = [{'check': 'mesh-coarse', 'fromM': 8640, 'toM': 8760, 'why': 'the foot of the limestone wall, grassed, 6 m from the road (looked at from the saddle)'}]; return S
+def ninhbinh():      # [ninhbinh treatment, 25 Dec 2026] a loop drawn by hand (tools/ninhbinh/plan.py): the road, the water, the cave and all that stands there: tools/ninhbinh/
+    from ninhbinh import dress, plan, way
+    m = way.m; TRA, HOA, TOP = m(plan.GROVES_AT), m(plan.HOA), m(plan.TOP)
+    S, END, FIN, R = viet('ninhbinh', 'Ninh Bình', 'Ninh Bình', 'A drowned world in the first gold of the day. From the boat landing of Tam Cốc along the river and out onto a causeway through flooded rice, limestone towers standing on their own reflections; through a mountain beside its river by lantern light; past the lake temples of Tràng An, in at the old gates of Hoa Lư, down a valley of lotus, and up one climb to a stone dragon with the whole plain at its feet.', 32030,
+        [sight(n, *way.place(x, y), heightM=h, wideM=w) for n, (x, y), h, w in plan.SIGHTS], lakes=True, forest=.5, sun=(14, 80), tune={'sun': '#ffd9a0', 'horizon': '#f3dcb4', 'top': '#5486bd'}, preview=round(m(4150)))
+    END = way.END; FIN = END - 60      # (its points are not ten metres apart)
+    S['sound'] = {'note': 'frogs and herons, a sculling oar, water dripping in the cave, water buffalo', 'base': {'woods': .2, 'open': .4}}
+    climbs(S, ('Núi Rồng', round(m(plan.FOOT)), round(TOP))); race(S, VN, FIN, END, 32030, ['NINH BÌNH', 'TAM CỐC ♥'], [(TOP, 'Núi Rồng')], 'Tam Cốc', 'Tam Cốc', (HOA, 'Hoa Lư')); signs(S, VN, END, 'Ninh Bình Tour', 'Tam Cốc', 'Tam Cốc', 3, (TRA - 200, 'Tràng An'), (m(plan.GATE1) - 180, 'Hoa Lư'))
+    return dress(S, dict(END=END, FIN=FIN, put=put, at=at, along=along, VN=VN, R=R, ROOT=ROOT))
 
 
 def haivan():

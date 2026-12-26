@@ -2572,35 +2572,63 @@
 "why": "start"
 },
 {
-"atM": 3640,
+"atM": 2150,
 "why": "between"
 },
 {
-"atM": 7220,
+"atM": 4120,
+"why": "landmark"
+},
+{
+"atM": 4640,
 "why": "between"
 },
 {
-"atM": 10800,
+"atM": 6340,
+"why": "landmark"
+},
+{
+"atM": 7130,
+"why": "landmark"
+},
+{
+"atM": 8850,
 "why": "between"
 },
 {
-"atM": 14380,
-"why": "longest without anything new"
+"atM": 10740,
+"why": "landmark"
 },
 {
-"atM": 16860,
+"atM": 11130,
+"why": "crowd"
+},
+{
+"atM": 13500,
 "why": "between"
 },
 {
-"atM": 19350,
+"atM": 14150,
 "why": "between"
 },
 {
-"atM": 21830,
+"atM": 16840,
 "why": "between"
 },
 {
-"atM": 24320,
+"atM": 17780,
+"why": "landmark"
+},
+{
+"atM": 18165,
+"why": "landmark"
+},
+{
+"atM": 20250,
+"why": "between"
+},
+{
+"atM": 22190,
 "why": "finish"
 }
 ],
