@@ -86,9 +86,9 @@ SALT = ('#fbf7ee', '#f4ead9', '#fdfbf6', '#ecd9c0', '#f7efe2', '#e2c3a4', '#fbf8
 def salt(far):
     """thousands of shallow pans, one spring's water: white crust, cream, rose-brown brine, each behind its low mud wall"""
     mid, y0, h, reg, st = flight('sal'); m = M(7); g = np.random.default_rng(8); lawn, wall = M(5), M(6); T = I.terraces(lawn, M(0), h, reg, 0., st, max(far, 1), 9, cols=('#f7f0e4', '#e6d3b8', '#fffaf0', '#d6b790', '#fbf5ea', '#efe2cd'), green=('#d8bd98', '#c9a67e'), grid=(1.5, 2.2, 4.)[far], drop=.9, cell=None)
-    dress(M(1), wall, T, st, g, far, 0, SALTW, (4.2, 9., 20.))
+    dress(M(1), wall, T, st, g, far, 0, SALTW, (4.6, 11., 24.))
     for q in (lawn, wall): m.add(np.array(q.V), np.array(q.N), np.array(q.C), q.I)
-    c = (9., 14., 28.)[far]; ca, sa = math.cos(.5), math.sin(.5)
+    c = (10., 19., 40.)[far]; ca, sa = math.cos(.5), math.sin(.5)
     for p, y in T:
         q0 = shapely.affinity.rotate(p, -.5, origin=(0, 0), use_radians=True).buffer(-.32); x0, z0, x1, z1 = q0.bounds if not q0.is_empty else (0, 0, 0, 0)
         for i in range(int(x0 // c), int(x1 // c) + 1):
@@ -142,5 +142,5 @@ if __name__ == '__main__':
         for n in ('maizal', 'pachar'): b, c = steps(n, l); A[f'vs_{n}_ashlar{tail}'] = pack(b); A[f'vs_{n}_cesped{tail}'] = pack(c)
         for k in I.CROPS: A[f'vs_{k}{tail}'] = pack(I.crop(k, l))
     B = beds(); D = dancers(); json.dump(B, open(os.path.join(HERE, 'beds.json'), 'w'), separators=(',', ':')); la, lo = way.latlon(*[a + 0 for a in MID]); json.dump({'at': [la, lo], 'yM': land.BASE, 'd': [[round(a - MID[0], 2), round((land.BASE if b is None else b) - land.BASE, 2), round(c - MID[1], 2), round(e, 3), k, q] for a, c, b, e, k, q in D]}, open(os.path.join(way.ROOT, 'models/vallesagrado/dancers.json'), 'w'), separators=(',', ':'))
-    p = os.path.join(way.ROOT, 'models/vallesagrado/city.json'); json.dump({'format': json.load(open(os.path.join(way.ROOT, 'models/southern/falls.json')))['format'], 'positionScale': SCALE, 'note': 'Valle Sagrado: Ollantaytambo, the salt pans, the terraces — tools/vallesagrado/city.py on tools/inca', 'assets': {k: I.slim(v, 2) for k, v in A.items()}}, open(p, 'w'), separators=(',', ':'))
+    p = os.path.join(way.ROOT, 'models/vallesagrado/city.json'); json.dump({'format': json.load(open(os.path.join(way.ROOT, 'models/southern/falls.json')))['format'], 'positionScale': SCALE, 'note': 'Valle Sagrado: Ollantaytambo, the salt pans, the terraces — tools/vallesagrado/city.py on tools/inca', 'assets': {k: I.slim(v, 4) for k, v in A.items()}}, open(p, 'w'), separators=(',', ':'))
     import gzip; print(len(B), 'strips', len(D), 'dancers', len(gzip.compress(open(p, 'rb').read(), mtime=0)) // 1024, 'kB zipped', {k: v['triangles'] for k, v in A.items()})

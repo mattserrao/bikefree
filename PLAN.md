@@ -4149,6 +4149,13 @@ One damp road surface with about 200 junctions, PPG Place as mirrored glass, the
 - [x] Shared engine: distance to the road line for trees and poles, heights kept for things at sea, homes by their front door, rock, wet roads, own weather on five routes, Uyuni's gold and mirror
 - [ ] Still open: famous sights, repeated faults, the weakest routes (Project doc route-audit-fixes-2026-12-23)
 
+## v1.131.0 — Hải Vân Pass: the Pittsburgh treatment (branch `treat-haivan-test`, PR #374, 26 Dec)
+
+- Accepted by the owner on 26 Dec 2026. Lăng Cô's lagoon in the sun, forest, into the cloud at km 7 with two openings, through the old brick gate on the pass, then a clear late morning over the bay of Đà Nẵng, down to Nam Ô and a finish on the beach.
+- Liberties he agreed to: the road goes through the gate, the last 744 m are redrawn to the beach (25.24 km as before).
+- Built in `tools/haivan/`, kits in `models/haivan/`. New: `js/engine/annam-trees.js` (flame tree and crape myrtle).
+- **Review agent 20/30, own score 26/30 after the fixes** (13/30 untreated). Heaviest place 215 draws, 2.4 M triangles. Left: phones show no waterfall at km 16.4. Not checked: real frame rate, motion, a real phone.
+
 ## v1.130.0 — Kyoto: the Pittsburgh treatment (branch `treat-kyoto-test`, PR #363, 26 Dec)
 
 - Accepted by the owner on 26 Dec 2026. One evening in cherry week: a tunnel of vermilion gates in the last gold, a market street, the pagoda closing its lane, Gion at sunset, a canal under cherries, a night market, weavers' silk over the street, tea fields with a lantern-lit tea house, the golden pavilion mirrored, red gates up a hillside, stepped rice fields with fireflies, bamboo, the timber bridge at Arashiyama, then floating lanterns, fires on the hills and fireworks.
