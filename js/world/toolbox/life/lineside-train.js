@@ -2,8 +2,9 @@
 //
 //   scene "linesideTrain": { "fromM", "toM": the road's metres its line runs beside, "side", "lat": m from the road's middle, "inM" / "inLat", "outM" / "outLat": how it comes in and leaves,
 //     "setOutM": the rider's metre when it starts, "standM": where its nose stands until then, "leaveM": from here on it draws away, "leadM": how far ahead of him its nose is, "maxMps",
-//     "cars": [[asset of the scene's kits, its length m], …] engine first, noses −z; "chimney": [x, y, z] in the engine, "rods": [asset, throw m, wheel radius m], "gaugeM", "smoke", "bed", "sleeper", "rail": colours, "slope": the grown-over foot of its bank (the bed's own, darker) }
-//   const T = new LinesideTrain(parent, cfg, { frameAt, heightAt, kits, index, dist, low })      T.tick(dt, camera) · T.laid (what the engine keeps its land under) · T.dispose()
+//     "cars": [[asset of the scene's kits, its length m], …] engine first, noses −z; "chimney": [x, y, z] in the engine, "rods": [asset, throw m, wheel radius m], "gaugeM", "smoke", "bed", "sleeper", "rail": colours, "slope": the grown-over foot of its bank (the bed's own, darker),
+//     "path": [[lat, lon, height], …] about 6 m apart: a line of its own over the country instead of one that keeps beside the road; "keep": [[the rider's metre, metre along that line], …] where its nose belongs; "bridge": [from, to] metres along it that a model carries (no bank under them) }      [nuwaraeliya treatment, 26 Dec 2026]
+//   const T = new LinesideTrain(parent, cfg, { frameAt, heightAt, kits, index, dist, low, toLocal })      T.tick(dt, camera) · T.laid (what the engine keeps its land under) · T.dispose()
 // Silent. It never comes on the road: the line keeps its distance, and the train goes no faster than maxMps. About ten draws while it is near, none from two kilometres off.
 import * as THREE from '../../../../vendor/three.js';
 import { anchor } from '../core/shader-patch.js';
@@ -15,22 +16,22 @@ export const latAt = (c, m) => { const i = 1 - ease((m - c.fromM) / (c.inM || 1)
 export function nextSpeed(v, vr, err, dt, { max = 17, leaving = false } = {}) { const want = leaving ? Math.max(9, vr + 3.5) : Math.max(0, vr + Math.max(-6, Math.min(7, err * .14))), a = .75 * dt; return Math.max(0, Math.min(max, v + Math.max(-a * 1.3, Math.min(a, want - v)))); }
 
 export class LinesideTrain {
-  constructor(parent, cfg, { frameAt, heightAt, kits, index = null, dist = null, low = false }) {
+  constructor(parent, cfg, { frameAt, heightAt, kits, index = null, dist = null, low = false, toLocal = null }) {
     this.cfg = cfg; this.kits = kits; this.index = index; this.dist = dist; this.low = low; this.v = 0; this.vr = 7; this.n = 0; this.group = new THREE.Group(); this.group.name = 'Lineside train'; parent.add(this.group); const sg = cfg.side === 'left' ? -1 : 1;
     // the line: every 6 m, its height the land's own, evened out
-    const R = this.R = []; for (let m = cfg.fromM; m <= cfg.toM; m += 6) { const f = frameAt(m), l = sg * latAt(cfg, m), x = f.x - f.fz * l, z = f.z + f.fx * l; R.push({ m, x, z, h: heightAt(x, z) }); }
-    const wide = 9; R.forEach((p, i) => { let s = 0, w = 0; for (let k = -wide; k <= wide; k++) { const q = R[i + k]; if (q) { const a = 1 - Math.abs(k) / (wide + 1); s += q.h * a; w += a; } } p.y = s / w + .5; });
+    const R = this.R = []; if (cfg.path) for (const [la, lo, y] of cfg.path) { const o = toLocal(la, lo); R.push({ x: o.x, z: o.z, h: y, y }); } else for (let m = cfg.fromM; m <= cfg.toM; m += 6) { const f = frameAt(m), l = sg * latAt(cfg, m), x = f.x - f.fz * l, z = f.z + f.fx * l; R.push({ m, x, z, h: heightAt(x, z) }); }
+    const wide = 9; if (!cfg.path) R.forEach((p, i) => { let s = 0, w = 0; for (let k = -wide; k <= wide; k++) { const q = R[i + k]; if (q) { const a = 1 - Math.abs(k) / (wide + 1); s += q.h * a; w += a; } } p.y = s / w + .5; });
     this.S = [0]; for (let i = 1; i < R.length; i++) this.S.push(this.S[i - 1] + Math.hypot(R[i].x - R[i - 1].x, R[i].z - R[i - 1].z)); this.L = this.S.at(-1); this.long = cfg.cars.reduce((o, q) => o + q[1], 0);
     R.forEach((p, i) => { const a = R[Math.max(0, i - 1)], b = R[Math.min(R.length - 1, i + 1)], l = Math.hypot(b.x - a.x, b.z - a.z); p.fx = (b.x - a.x) / l; p.fz = (b.z - a.z) / l; });
     this._bed(heightAt); this._cars(); this._smoke(); this.p = this.stand = this.along(cfg.standM ?? cfg.setOutM + 190); this.state = 'stands'; this._put();
   }
   /** metres of line up to the road's metre m */
-  along(m) { const R = this.R, k = Math.max(0, Math.min(R.length - 1.001, (m - R[0].m) / 6)), i = Math.floor(k); return this.S[i] + (this.S[i + 1] - this.S[i]) * (k - i); }
+  along(m) { const K = this.cfg.keep; if (K) { let i = 1; while (i < K.length - 1 && m > K[i][0]) i++; const [a, s] = K[i - 1], [b, e] = K[i]; return Math.max(0, Math.min(this.L - .5, s + (e - s) * Math.max(0, (m - a) / (b - a)))); } const R = this.R, k = Math.max(0, Math.min(R.length - 1.001, (m - R[0].m) / 6)), i = Math.floor(k); return this.S[i] + (this.S[i + 1] - this.S[i]) * (k - i); }
   at(s, o) { const S = this.S, R = this.R; let a = 0, b = S.length - 1; const q = Math.max(0, Math.min(this.L - .01, s)); while (b - a > 1) { const c = (a + b) >> 1; if (S[c] <= q) a = c; else b = c; } const t = (q - S[a]) / (S[b] - S[a]), A = R[a], B = R[b]; return o.set(A.x + (B.x - A.x) * t, A.y + (B.y - A.y) * t, A.z + (B.z - A.z) * t); }
   _bed(heightAt) {
     const c = this.cfg, P = [], C = [], I = [], g = (c.gaugeM || 1.2) / 2, bed = new THREE.Color(c.bed || '#8f6b50'), dark = bed.clone().multiplyScalar(.74), rail = new THREE.Color(c.rail || '#8d7a6c'), R = this.R;
     const strip = (at, col) => { const n = at(R[0]).length, o = P.length / 3; R.forEach((p, i) => { at(p, i).forEach(([l, y], k) => { P.push(p.x - p.fz * l, y, p.z + p.fx * l); const q = typeof col === 'function' ? col(k, i) : col; C.push(q.r, q.g, q.b); }); if (i) for (let k = 0; k + 1 < n; k++) { const a = o + (i - 1) * n + k, b = o + i * n + k; I.push(a, a + 1, b, b, a + 1, b + 1); } }); };
-    const foot = (p, l) => Math.min(p.y - .5, heightAt(p.x - p.fz * l, p.z + p.fx * l) - .25), side = c.slope ? new THREE.Color(c.slope) : dark, brow = c.slope ? bed.clone().lerp(side, .7) : bed, tone = [side, brow, bed.clone().multiplyScalar(1.07), brow, side];
+    const over = (p) => c.bridge && this.S[R.indexOf(p)] > c.bridge[0] && this.S[R.indexOf(p)] < c.bridge[1], foot = (p, l) => over(p) ? p.y - .35 : Math.min(p.y - .5, heightAt(p.x - p.fz * l, p.z + p.fx * l) - .25), side = c.slope ? new THREE.Color(c.slope) : dark, brow = c.slope ? bed.clone().lerp(side, .7) : bed, tone = [side, brow, bed.clone().multiplyScalar(1.07), brow, side];
     const w1 = c.slope ? 1.3 : 1.55, w2 = c.slope ? 2.0 : 3.1; strip((p) => [[-w2, foot(p, -w2)], [-w1, p.y - .02], [0, p.y + .02], [w1, p.y - .02], [w2, foot(p, w2)]], (k) => tone[k]); const faces = I.length;
     for (const x of [-g, g]) strip((p) => [[x - .05, p.y + .06], [x - .04, p.y + .22], [x + .04, p.y + .22], [x + .05, p.y + .06]], rail);
     const geo = (P, C, I) => { const q = new THREE.BufferGeometry(); q.setAttribute('position', P); if (C) q.setAttribute('color', C); q.setIndex(I); q.computeVertexNormals(); return q; }, pos = new THREE.Float32BufferAttribute(P, 3);

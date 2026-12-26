@@ -68,7 +68,7 @@ def nuwaraeliya():
     S['finishView'].update(bearingDeg=150, liftM=12)
     S.pop('relief', None)      # (the grid is used as surveyed: tools/relief.py is not run on it)
     S['qcAccept'] = [{'check': 'path-jog', 'fromM': 15770, 'toM': 15870, 'why': 'a tight bend, as mapped (looked at: it rides as a corner)'}, {'check': 'heading-jitter', 'fromM': 16780, 'toM': 16880, 'why': 'a tight bend, as mapped (looked at: it rides as a corner)'}, {'check': 'path-jog', 'fromM': 17830, 'toM': 17930, 'why': 'a tight bend, as mapped (looked at: it rides as a corner)'}]      # (each spot looked at in the engine, 22 Dec 2026)
-    return S
+    from nuwaraeliya import dress; return dress(S, dict(END=END, FIN=FIN, R=R, put=put, row=row, LK=LK))      # [nuwaraeliya treatment, 26 Dec 2026] the route's own parts (tools/nuwaraeliya/)
 
 
 # (which piece of hillside the falls come down: metre, side, metres off the road to the foot of the rock)
