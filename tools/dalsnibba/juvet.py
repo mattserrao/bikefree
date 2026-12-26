@@ -8,4 +8,5 @@ def apply(S, api):
     P = S['place']; put = api['put']; P[:] = [q for q in P if not (3500 < q.get('atM', 0) < 3800 and q['asset'] in ('no_vaffel', 'no_benk', 'no_bil', 'no_bilb', 'no_bobil'))]
     la, lo = way.at(AT, 12.5); y = way.h(AT) + .15; b = 318; P.append({'asset': 'db_juvet_wornrock', 'lat': la, 'lon': lo, 'pinned': True, 'overRoad': True, 'rot': -b, 'yAbs': round(y, 2), 'clearM': 6, 'keep': True, 'scale': 1.15}); S['placeReachM']['db_juvet_wornrock'] = 1500
     P.append({**P[-1], 'asset': 'db_juvetfolk'}); S['placeReachM']['db_juvetfolk'] = 900
-    P += [put('no_benk', 3352, 'left', 9.5, unlessBuilt=2), put('no_vaffel', 3318, 'left', 11, clearM=6, unlessBuilt=3)]
+    q = way.level(3560, 'right', 14, 4, 40, 2.6, 10)
+    if q: P += [put('no_vaffel', round(q[0]), 'right', round(q[1], 1), clearM=6, keep=True), put('no_benk', round(q[0]) + 8, 'right', round(q[1], 1), keep=True)]

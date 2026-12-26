@@ -2,7 +2,7 @@
 way.py: the road as the ride counts it. ground.py shapes the land once; kit.py makes the models."""
 import importlib
 
-PARTS = ('houses', 'fjord', 'rock', 'pass_', 'snow', 'farms', 'juvet', 'summit')
+PARTS = ('houses', 'fjord', 'rock', 'pass_', 'snow', 'farms', 'juvet', 'summit', 'seat')
 
 
 def dress(S, api):

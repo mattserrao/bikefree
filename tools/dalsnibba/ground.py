@@ -38,14 +38,14 @@ def beds(G):
 
 def brook():
     """Litleelva, the meltwater that runs down beside the road on the pass: [(m, metres left of the road, the water's height)], falling evenly towards lower metres"""
-    M = np.arange(12240, 14990, 10); off = 15.5 + 2.6 * np.sin(M / 61.) + 1.6 * np.sin(M / 23. + 1); g = np.array([min(way.ground(*way.at(m, -o)), way.h(m) - 1.7) for m, o in zip(M, off)]); g = gaussian_filter(g, 2); y = np.maximum.accumulate(g[::-1])[::-1] * 0 + g
+    M = np.arange(12240, 14990, 10); off = 17.5 + 2.6 * np.sin(M / 61.) + 1.6 * np.sin(M / 23. + 1); g = np.array([min(way.ground(*way.at(m, -o)), way.h(m) - 1.7) for m, o in zip(M, off)]); g = gaussian_filter(g, 2); y = np.maximum.accumulate(g[::-1])[::-1] * 0 + g
     y = np.minimum.accumulate(y[::-1])[::-1]; return M, off, y
 
 
 def river(x, y, h):
     M, off, lev = brook(); Q = np.array([way.at(m, -o) for m, o in zip(M, off)]); q = np.c_[xy(Q[:, 0], Q[:, 1])]; from scipy.spatial import cKDTree
     U = np.arange(0, len(M) - 1, .25); q = np.c_[np.interp(U, range(len(M)), q[:, 0]), np.interp(U, range(len(M)), q[:, 1])]; lev = np.interp(U, range(len(M)), lev); d, i = cKDTree(q).query(np.c_[x.ravel(), y.ravel()]); d, l = d.reshape(h.shape), lev[i].reshape(h.shape)
-    want = l - .9 + .30 * np.maximum(0, d - 3.5); r = cKDTree(way.XY).query(np.c_[x.ravel(), y.ravel()])[0].reshape(h.shape); k = S(30, 18, d) * S(5, 9, r); return h + (np.minimum(h, want) - h) * k
+    want = l - .9 + .30 * np.maximum(0, d - 3.5); r = cKDTree(way.XY).query(np.c_[x.ravel(), y.ravel()])[0].reshape(h.shape); k = S(30, 18, d) * S(8.5, 14, r); return h + (np.minimum(h, want) - h) * k
 
 
 def cover():

@@ -26,10 +26,10 @@ def runs():
 def apply(S, api):
     P = S['place']; R = random.Random(77); P[:] = [q for q in P if q['asset'] not in ('no_tind', 'no_varde')]
     S['rockCuts'] = [dict(fromM=a, toM=b, side=sd, color='#2b3032' if a < 9000 else '#34383a', color2='#4a5052' if a < 9000 else '#565b5d', deepM=1.0, bedM=1.9, jointM=8.5, backM=9, maxM=6.5 if a < 5000 else 8.5, minM=1.6, wet=.45 if a < 11000 else .25, seed=i, phone=.6, **({'plain': True} if not i else {})) for i, (a, b, sd) in enumerate(runs())]
-    S['groundMesh']['easeM'] = [7, 15]
+    S['groundMesh']['easeM'] = [7, 18]
     for m in range(11350, 17000, 64):      # what the ice left behind
         for _ in range(2):
             sd = R.choice((-1, 1)); lat = R.uniform(12, 44); q = m + R.uniform(-28, 28)
-            if 15450 < q < 15900 or (sd < 0 and 12240 < q < 14990 and 9 < lat < 22): continue
+            if 15450 < q < 15900 or (sd < 0 and 12240 < q < 14990 and 9 < lat < 25): continue
             if abs(way.beside(q, sd * (lat + 4)) - way.beside(q, sd * (lat - 4))) > 6: continue
             P.append({'asset': f'lc_wornrock{R.choice("abc")}', 'atM': round(q, 1), 'side': 'right' if sd > 0 else 'left', 'lateralM': round(lat, 1), 'rot': R.randrange(360), 'scale': round(R.choice((.35, .5, .6, .8, 1.15)), 2), 'y': round(-.45 - .1 * R.random(), 2), 'clearM': 0, 'keep': True})

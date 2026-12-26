@@ -1,5 +1,5 @@
 """The farms above the fjord made whole: a rail fence or a stone wall toward the road, a track in at the gate, birches in the yard; the summer farm with goats on its roof; the old touring car before Hotel Union."""
-import random
+import math, random
 from . import houses, way
 
 
@@ -18,14 +18,16 @@ def rows():
 
 
 def apply(S, api):
-    P, R = S['place'], random.Random(1888); put = api['put']; Y = rows(); S['kits'] = S['kits'] + ['models/norge/troll.json']; P[:] = [q for q in P if q['asset'] not in ('no_skigard', 'no_sau', 'no_stabbur', 'no_postkasse') and not (q['asset'].startswith('no_hus') and q.get('atM', 0) > 100)]
+    P, R, B = S['place'], random.Random(1888), houses.standing(); put = api['put']; Y = rows(); S['kits'] = S['kits'] + ['models/norge/troll.json']; P[:] = [q for q in P if q['asset'] not in ('no_skigard', 'no_sau', 'no_stabbur', 'no_postkasse') and not (q['asset'].startswith('no_hus') and q.get('atM', 0) > 100)]
     gates = [(a + (b - a) * (k + .5) / max(1, round((b - a) / 80)), sd) for a, b, sd in Y for k in range(max(1, round((b - a) / 80)))]; near = lambda m, sd, d: any(g == sd and abs(m - q) < d for q, g in gates)
     for i, (a, b, sd) in enumerate(Y):
         wall = i % 3 == 1; L = 6.35 if wall else 4.0; s = 1 if sd == 'right' else -1
         for k in range(int((b - a) / L)):
             m = a + (k + .5) * L; q = 8.4 if way.beside(m, s * 11) < 2.2 else 0
-            if q and not near(m, sd, L * .5 + 2.6) and abs(way.beside(m, s * 10) - way.beside(m, s * 7)) < 1.6: P.append(put('no_steingard' if wall else 'no_skigard', round(m, 1), sd, q, facing='along', rot=90, unlessBuilt=2))
-    P += [put('no_postkasse', round(m - 4.4, 1), sd, 6.6, unlessBuilt=1) for m, sd in gates[::2]]
+            along = [way.beside(m + e, s * 8.4) + way.h(m + e) for e in (-L / 2, 0, L / 2)]; bump = abs(along[0] - 2 * along[1] + along[2]); here = way.at(m, s * 8.4)
+            if q and not near(m, sd, L * .5 + 2.6) and max(along) - min(along) < (1.0 if wall else .75) and bump < .3 and abs(way.beside(m, s * 10) - way.beside(m, s * 7)) < 1.3 and not any(math.hypot((b[0] - here[0]) * way.K, (b[1] - here[1]) * way.KX) < 11 for b in B): P.append(put('no_steingard' if wall else 'no_skigard', round(m, 1), sd, q, facing='along', rot=90, unlessBuilt=2))
+    P += [put('no_postkasse', round(m - 4.4, 1), sd, 6.6, unlessBuilt=1) for m, sd in gates[::2] if abs(way.beside(m - 4.4, 6.6 if sd == 'right' else -6.6)) < .7]
+    P[:] = [q for q in P if not (q['asset'] in ('no_naust', 'no_vaffel') and q.get('atM', 999) < 200)]
     S['dryCreeks'] = S.get('dryCreeks', []) + [dict(atM=round(m, 1), widthM=2.8, reachM=20, bends=[[1.4, 9, round(R.random() * 6, 3)]], color='#6a675e', edge='#565a3c', roadM=4.2, turn=round(R.uniform(-9, 9)), sides=[1 if sd == 'right' else -1], liftM=.07) for m, sd in gates if abs(way.beside(m, (1 if sd == 'right' else -1) * 14)) < 3.2]
     S['treeRows'] = S.get('treeRows', []) + [dict(fromM=a, toM=b, everyM=21, lateralM=13, sides=sd, species=['bjork0', 'rogn0'], scale=.9, note='the birches in the farmyards') for a, b, sd in Y if b - a > 50 and not 2500 < a < 3600]; S['treeTileM'] = 640
     # sheep and lambs on the meadows, a storehouse on its stone feet here and there
