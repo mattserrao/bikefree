@@ -205,3 +205,5 @@ import { CARPATHIAN_KINDS } from './carpathian-trees.js';
 Object.assign(KINDS, CARPATHIAN_KINDS);   // (the Făgăraș mountains' in October, by name only: carpathian-trees.js)
 import { PINE_KINDS, PINE_FORMS, PINE_BARK, PINE_CROWNS } from './canary-pines.js';
 Object.assign(KINDS, PINE_KINDS); Object.assign(FORMS, PINE_FORMS); Object.assign(BARK_MORE, PINE_BARK); Object.assign(CROWNS_MORE, PINE_CROWNS);      // [teide treatment] (the Canary pine in its ages, by name only)
+import { FUJI_KINDS, FUJI_BARK } from './fuji-trees.js';
+Object.assign(KINDS, FUJI_KINDS); Object.assign(KIND_BARK, FUJI_BARK);      // [fuji treatment, 26 Dec 2026] (larch and birch at the tree line, on the wind's own forms)

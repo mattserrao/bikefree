@@ -805,11 +805,11 @@ export const MAPS = {
   },
   fuji: {
     kind: 'scene', name: 'Mount Fuji', banner: JA,
-    climbs: [{ name: 'Fuji Subaru Line', sub: 'Fujiyoshida → 5th Station', fromM: 60, toM: 26720, slackM: 300 }, { name: 'Jukaidai to the 5th Station', sub: 'The upper half', fromM: 14050, toM: 26720, slackM: 250 }, { name: 'Ōsawa', sub: '3rd Station → 4th Station', fromM: 14050, toM: 20300, slackM: 200 }],
+    climbs: [{ name: 'Fuji Subaru Line', sub: 'Fujiyoshida → 5th Station', fromM: 60, toM: 26710, slackM: 300 }, { name: 'Jukaidai to the 5th Station', sub: 'The upper half', fromM: 13460, toM: 26710, slackM: 250 }, { name: 'Ōsawa', sub: '3rd Station → 4th Station', fromM: 13460, toM: 19710, slackM: 200 }],
     sprints: [],
     achievements(ctx) {
       const A = [], { sets } = ctx, c = seg(ctx, 'Fuji Subaru Line'), u = seg(ctx, 'Jukaidai to the 5th Station');
-      sets.stations = [['ichigome', '1st Station', 9000], ['jukaidai', 'Jukaidai, 3rd Station', 14050], ['osawa', 'Ōsawa, 4th Station', 20300], ['okuniwa', 'Okuniwa', 23840]].map(([i, n, m]) => ctx.atPoint(i, n, m, 60));
+      sets.stations = [['ichigome', '1st Station', 8402], ['jukaidai', 'Jukaidai, 3rd Station', 12619], ['osawa', 'Ōsawa, 4th Station', 19374], ['okuniwa', 'Okuniwa', 23522]].map(([i, n, m]) => ctx.atPoint(i, n, m, 60));
       A.push({ id: 'stations', name: 'Station by station', description: 'Ride past the 1st, 3rd and 4th stations and Okuniwa', icon: 'landmark', criteria: visit('stations') });
       if (u) A.push({ id: 'jukaidai', name: 'Above the trees', description: 'Climb the upper half, from Jukaidai to the Fifth Station', icon: 'kom', criteria: u });
       if (c) { A.push({ id: 'gogome', name: 'Gogōme', description: 'Climb the whole Fuji Subaru Line to the Fifth Station', icon: 'kom', criteria: c }); A.push({ id: 'gogome-100', name: 'Goraikō', description: 'Climb the Fuji Subaru Line in under 100 minutes', icon: 'kom', criteria: { ...c, maxS: 6000 } }); }
