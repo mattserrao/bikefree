@@ -1,12 +1,13 @@
 // The great trees of an old grove, each set where it stands: boles as wide as a house right beside the road, one the road runs through, one hollowed by old fires, one that fell and lies along the road from its root to its crown, stumps of the logging days; and around them trees planted one by one. [giants treatment, 25 Dec 2026]
 //
 //   scene "grandTrees": {
-//     "boles": [{ "kind": "stand" | "tunnel" | "hollow" | "burnt" | "fallen" | "stump", "atM", "right": metres right of the road's middle (minus: left), "r": its radius a man's height over the ground, 4, "h": how tall its bole is built, 32 × crown (a stump 2.2), "crown": the size of the crown on it, 1 (0: none), "seed", "moss": 0–1, .5, "scar": 0–1 black fire scar on the road's side, 0, "lean",
+//     "boles": [{ "kind": "stand" | "tunnel" | "hollow" | "burnt" | "fallen" | "stump", "atM", "right": metres right of the road's middle (minus: left), "r": its radius a man's height over the ground, 4, "h": how tall its bole is built, 32 × crown (a stump 2.2), "crown": the size of the crown on it, 1 (0: none), "seed", "moss": 0–1, .5, "scar": 0–1 black fire scar on the road's side, 0, "lean", "lit": 0–1 warm light from lanterns at its foot, 0,
 //                 "gapM", "highM": a tunnel's width and height, 6.4 and 5.8; "longM": how long a fallen one lies, 90, along the road the way one rides; "turn": degrees more }],
 //     "crownKind": the tree that gives a bole its crown ("avcrown"), "trees": [[atM, right, kind, scale], …], "phone": { kind: the pack's tree that stands for it on phones, null for none }, "color", "color2", "reachM": 420 }
 //   const T = new GrandTrees(parent, cfg, { frameAt, heightAt, low })      T.group · T.tick(dt, camera) · T.dispose()        planGrandTrees(cfg, { frameAt, heightAt, phone }) → the trees for the tree engine        pure
 // One draw a bole (two shapes each, near and far). A bole's bark is painted at its corners; the engine's skin for it: js/engine/bark-skin.js (meshes named "Grand bole").
 import * as THREE from '../../../../vendor/three.js';
+import { anchor } from '../core/shader-patch.js';
 import { randomSequence } from '../core/random.js';
 
 const mix = (a, b, t) => a + (b - a) * t, ss = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -92,13 +93,14 @@ export class GrandTrees {
     this.group = new THREE.Group(); this.group.name = 'Grand trees'; parent.add(this.group); this.reach = cfg.reachM || 420; this.list = [];
     const P = { bark: COL(cfg.color || '#8d6a55'), dark: COL(cfg.color2 || '#35251e'), moss: COL(cfg.moss || '#566a2c'), char: COL('#0d0b0a'), wood: COL('#8a5a40'), earth: COL('#6a4634') };
     this.material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .95, metalness: 0, side: THREE.DoubleSide }); this.material.shadowSide = THREE.FrontSide;
+    this.lit = this.material.clone(); this.lit.shadowSide = THREE.FrontSide; this.lit.customProgramCacheKey = () => 'grand-bole-lit'; this.lit.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace(anchor('#include <common>'), '#include <common>\nvarying vec3 vGl;').replace(anchor('#include <begin_vertex>'), '#include <begin_vertex>\nvGl = position;'); s.fragmentShader = s.fragmentShader.replace(anchor('#include <common>'), '#include <common>\nvarying vec3 vGl;').replace(anchor('#include <emissivemap_fragment>'), '#include <emissivemap_fragment>\n{ float gl = exp(-max(vGl.y, 0.) / 5.2) * (.62 + .38 * sin(atan(vGl.z, vGl.x) * 4.)); totalEmissiveRadiance += diffuseColor.rgb * vec3(1., .52, .20) * gl * 1.5; }'); };
     const make = { tunnel, fallen, stump };
     for (const b of cfg.boles || []) {
       const p = spot(frameAt, b.atM, b.right || 0), sd = Math.sign(b.right || 1), along = Math.atan2(p.fx, p.fz), rot = (b.kind === 'tunnel' || b.kind === 'fallen' ? along : Math.atan2(-(-p.fz * -sd), -(p.fx * -sd))) + (b.turn || 0) * Math.PI / 180;
-      let y = heightAt(p.x, p.z); if (b.kind === 'tunnel') y = p.y ?? y; const near = this._mesh((make[b.kind] || standing)(P, b, low), p, y, rot), far = low ? null : this._mesh((make[b.kind] || standing)(P, b, true), p, y, rot); if (far) far.visible = false; this.list.push({ near, far, x: p.x, z: p.z, r: b.kind === 'fallen' ? (b.longM || 90) / 2 : 0, cx: p.x + (b.kind === 'fallen' ? p.fx * (b.longM || 90) / 2 : 0), cz: p.z + (b.kind === 'fallen' ? p.fz * (b.longM || 90) / 2 : 0) });
+      let y = heightAt(p.x, p.z); if (b.kind === 'tunnel') y = p.y ?? y; const mat = b.lit ? this.lit : this.material, near = this._mesh((make[b.kind] || standing)(P, b, low), p, y, rot, mat), far = low ? null : this._mesh((make[b.kind] || standing)(P, b, true), p, y, rot, mat); if (far) far.visible = false; this.list.push({ near, far, x: p.x, z: p.z, r: b.kind === 'fallen' ? (b.longM || 90) / 2 : 0, cx: p.x + (b.kind === 'fallen' ? p.fx * (b.longM || 90) / 2 : 0), cz: p.z + (b.kind === 'fallen' ? p.fz * (b.longM || 90) / 2 : 0) });
     }
   }
-  _mesh(g, p, y, rot) { const m = new THREE.Mesh(g, this.material); m.name = 'Grand bole'; m.position.set(p.x, y, p.z); m.rotation.y = rot; m.updateMatrix(); m.updateMatrixWorld(true); m.castShadow = m.receiveShadow = true; m.userData.bake = false; m.userData.engS = 1; this.group.add(m); return m; }
+  _mesh(g, p, y, rot, mat) { const m = new THREE.Mesh(g, mat); m.name = 'Grand bole'; m.position.set(p.x, y, p.z); m.rotation.y = rot; m.updateMatrix(); m.updateMatrixWorld(true); m.castShadow = m.receiveShadow = true; m.userData.bake = false; m.userData.engS = 1; this.group.add(m); return m; }
   tick(_dt, camera) { const c = camera?.position || camera; if (!c) return; for (const q of this.list) { const d = Math.max(0, Math.hypot(q.cx - c.x, q.cz - c.z) - q.r); q.near.visible = d < (q.far ? 70 : this.reach); if (q.far) q.far.visible = d >= 70 && d < this.reach; } }
-  dispose() { for (const q of this.list) { q.near.geometry.dispose(); q.far?.geometry.dispose(); } this.material.dispose(); this.group.removeFromParent(); }
+  dispose() { for (const q of this.list) { q.near.geometry.dispose(); q.far?.geometry.dispose(); } this.material.dispose(); this.lit.dispose(); this.group.removeFromParent(); }
 }

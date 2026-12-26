@@ -55,6 +55,11 @@ def apply(S, api):
     for b in plan.BOLES:
         if b['atM'] > 18600:
             for a in (-1.1, -.35, .4, 1.1): put('candle', b['atM'] + math.sin(a) * (b['r'] * 1.75 + .5), b['right'] - math.copysign(math.cos(a) * (b['r'] * 1.75 + .5), b['right']), scale=1.3)
+    pts = []
+    for q in I:
+        if q['asset'] in ('lantern', 'candle') and q['atM'] > 12000: s = -1 if q['side'] == 'left' else 1; l = q['lat'] - (.72 * q.get('scale', 1) if q['asset'] == 'lantern' else 0); pts.append((q['atM'], [*way.at(q['atM'], s * l), round((2.55 if q['asset'] == 'lantern' else .22) * q.get('scale', 1), 2)]))
+    pts.sort(key=lambda q: q[0]); S['lampRise'] = {'lamps': {'fromM': 18150, 'fullM': 19700, 'points': [p for _, p in pts], 'colors': ['#ffb45a', '#ffc97a', '#ff9f4a'], 'sizeM': .62, 'k': 1.2}, 'wakeAt': .1}
+    S['lampPools'] = {'fromM': 17900, 'points': [[*way.at(q['atM'], (-1 if q['side'] == 'left' else 1) * (q['lat'] - (1.2 if q['asset'] == 'lantern' else 0))), 6.5 if q['asset'] == 'lantern' else 2.6, 1 if q['asset'] == 'lantern' else .8] for q in I if q['asset'] in ('lantern', 'candle') and q['atM'] > 12000]}
     S['roadKit'] = {'kit': 'models/giants/street.json', 'items': I, 'lie': {'rails': 4, 'boardwalk': 4}, 'bare': [[4400, -25, 9], [4745, 30, 13], [10190, 13, 8], [10262, 13, 10], [10560, -14, 10], [11690, 17, 11], [T0 + 26, 9.2, 4], [G, 7, 5], [2940, 7.6, 5]]}
     S['kits'] = ['models/nextregions/redwoods.json']; S['place'] = [api['put']('rw_picknick', m, sd, l, clearM=3) for m, sd, l in ((4760, 'right', 20), (4775, 'right', 23), (11500, 'right', 11), (15222, 'left', 11), (640, 'right', 18))] + [api['put']('rw_laster', 11560, 'right', 9.5, facing='along', clearM=5), api['put']('rw_laster', 10330, 'right', 11, facing='along', clearM=5)]
     S['paving'] = [{'fromM': 11230, 'toM': 11300, 'reachM': 9, 'color': '#8d8272', 'mesh': False, 'town': False}]
@@ -62,11 +67,13 @@ def apply(S, api):
     api['zones'](S, (0, 4460, {'surface': 'worn', 'tone': .96, 'pavedM': 6.2, 'centre': 1, 'patches': .25}), (4460, 5900, {'surface': 'worn', 'tone': 1.14, 'pavedM': 6.2, 'centre': 1, 'patches': .1}), (5900, 10900, {'surface': 'patched', 'tone': 1.0, 'pavedM': 6.2, 'centre': 1, 'patches': .4}), (10900, 11800, {'surface': 'fresh', 'tone': 1.05, 'pavedM': 7.4, 'edges': True, 'centre': 1}), (11800, 14900, {'surface': 'worn', 'tone': 1.08, 'pavedM': 6.2, 'centre': 1, 'patches': .2}), (14900, END, {'surface': 'fresh', 'tone': .95, 'pavedM': 6.2, 'centre': 1}))
     # ---- race and people: crowds only at the start, in town and at the finish; elsewhere a handful, or nobody
     D = S['raceDay']; c = lambda a, b, per, rows, cheer, name, **o: {'fromM': a, 'toM': b, 'perM': per, 'rows': rows, 'cheer': cheer, 'name': name, 'flags': .1, **o}
-    D['crowd'] = [c(6, 90, .5, 2, .8, 'Myers Flat'), c(11180, 11342, .55, 2, .9, 'Weott', barrier=False), c(15244, 15262, .5, 1, .8, 'Founders Grove', barrier=False), c(FIN - 90, END - 2, .9, 2, .95, 'The last grove')]
+    D['crowd'] = [c(6, 90, .5, 2, .8, 'Myers Flat'), c(11232, 11256, .4, 1, .9, 'Weott', barrier=False), c(FIN - 90, END - 2, .9, 2, .95, 'The last grove')]
     D['barriers'] = [{'fromM': 0, 'toM': 60}, {'fromM': FIN - 88, 'toM': END}]; D['paint'] = []
     for k in ('camps', 'helicopter', 'perches'): D.pop(k, None)
     S['boards'] = [b for b in S['boards'] if b.get('atM', 0) > 1e9]
     S['roadsidePeople'] = [{'atM': 4746, 'side': 'right', 'lat': 24, 'count': 7, 'pose': 'sit', 'face': 'around'}, {'atM': 4690, 'side': 'right', 'lat': 31, 'count': 4, 'pose': 'cheer', 'face': 'road'}, {'atM': 11480, 'side': 'right', 'lat': 9, 'count': 4, 'pose': 'talk', 'face': 'around'}, {'atM': 11200, 'side': 'left', 'lat': 8.4, 'count': 4, 'pose': 'cheer', 'face': 'road'}]
     S['burns'] = [{'name': 'The burned grove', 'lat': way.at(8920)[0], 'lon': way.at(8920)[1], 'lengthM': 2150, 'widthM': 520, 'angle': round(way.head(8920) % 180, 1)}]
+    from .paint import BOX
+    S['landPaint'] = {'file': 'textures/land/giants.webp', 'box': BOX, 'nearM': 3.8}
     S['roadStub'] = {'lengthM': 60}
     S['finishView'] = {'coastM': 26, 'brakeMps2': 3.4, 'side': 'left', 'pushM': 4, 'liftM': 2.5, 'pitchDeg': 14, 'arcM': 7, 'arcUpM': 3, 'bearingDeg': round(way.head(END - 30), 1)}

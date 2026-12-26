@@ -161,12 +161,12 @@ sign('sg_burn', (('BURNED GROVE', .30), ('REDWOODS COME BACK', .19)), 3.5, 1.05)
 
 @thing('lantern', 330, .3)
 def lantern(far):      # a post of split redwood with an arm, a lantern of iron and warm glass on it
-    m = M(12); m.lathe(0, -.4, 0, [(.13, 0), (.11, 3.5), (.01, 3.56)], N(far, 9, 5), RED3); m.box(0, 3.05, -.36, .10, .12, .95, RED3); beam(m, (0, 2.6, -.05), (0, 3.05, -.55), .07, .07, RED3); m.lathe(0, 2.30, -.72, [(.17, 0), (.17, .04)], 8, BLACK); m.lathe(0, 2.34, -.72, [(.13, 0), (.15, .40)], N(far, 8, 6), WARM, glow=1); m.lathe(0, 2.74, -.72, [(.21, 0), (.06, .17), (.03, .28)], 8, BLACK); [m.rod((math.cos(t) * .155, 2.34, -.72 + math.sin(t) * .155), (math.cos(t) * .165, 2.74, -.72 + math.sin(t) * .165), .013, .013, 4, BLACK) for t in np.linspace(0, 6.283, N(far, 5, 1))[:-1]]; return m
+    m = M(12); m.lathe(0, -.4, 0, [(.13, 0), (.11, 3.5), (.01, 3.56)], N(far, 9, 5), RED3); m.box(0, 3.05, -.36, .10, .12, .95, RED3); beam(m, (0, 2.6, -.05), (0, 3.05, -.55), .07, .07, RED3); m.lathe(0, 2.30, -.72, [(.17, 0), (.17, .04)], 8, BLACK); m.lathe(0, 2.34, -.72, [(.13, 0), (.15, .40)], N(far, 8, 6), '#e08a35', glow=.42); m.lathe(0, 2.74, -.72, [(.21, 0), (.06, .17), (.03, .28)], 8, BLACK); [m.rod((math.cos(t) * .155, 2.34, -.72 + math.sin(t) * .155), (math.cos(t) * .165, 2.74, -.72 + math.sin(t) * .165), .013, .013, 4, BLACK) for t in np.linspace(0, 6.283, N(far, 5, 1))[:-1]]; return m
 
 
 @thing('candle', 200, 0)
 def candle(far):      # a lantern on the ground
-    m = M(13); m.lathe(0, 0, 0, [(.15, 0), (.15, .05)], 8, BLACK); m.lathe(0, .05, 0, [(.12, 0), (.13, .30)], N(far, 8, 5), WARM, glow=1); m.lathe(0, .35, 0, [(.17, 0), (.05, .13)], 8, BLACK); return m
+    m = M(13); m.lathe(0, 0, 0, [(.15, 0), (.15, .05)], 8, BLACK); m.lathe(0, .05, 0, [(.12, 0), (.13, .30)], N(far, 8, 5), '#e08a35', glow=.42); m.lathe(0, .35, 0, [(.17, 0), (.05, .13)], 8, BLACK); return m
 
 
 @thing('rails', 190, 0)
