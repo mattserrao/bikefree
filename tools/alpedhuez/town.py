@@ -1,6 +1,6 @@
 """Le Bourg-d'Oisans: one street from end to end, a square with a market in the middle of it, bunting; then the left-hand side falls away and the whole wall of bends stands at the end of it."""
 from . import plan, way
-from .base import adder, crowd, people
+from .base import adder, crowd, kit, people
 CLOSED = [(111030, 111560), (111700, 112126)]; SQUARE = (111560, 111700); OPEN = (112160, 112720); LAST = (112800, 113190)
 NAMES = ['dauphine', 'stretta', 'bottega', 'dauphine', 'rimessa', 'chalet', 'stretta', 'bottega', 'grange']
 
@@ -22,3 +22,4 @@ def apply(S, api):
     S['raceDay']['barriers'] += [{'fromM': 112840, 'toM': 113170}]
     [it('ah_balles', a, sd, l) for a, sd, l in ((113262, 'left', 13), (113330, 'right', 14))]; it('ah_strawman', 113300, 'left', 16)
     S['treeRows'] = S.get('treeRows', []) + [{'fromM': a, 'toM': b, 'everyM': 7, 'lateralM': 9, 'latToM': 15, 'sides': sd, 'species': ['ash0', 'ash1'], 'scale': .8, 'gap': 0} for a, b, sd in ((112132, 112156, 'right'), (112726, 112790, 'right'), (113196, 113225, 'left'))]
+    p = way.at(OPEN[0] - .35, 11.2); kit(S).append({'asset': 'ah_fresque', 'atM': OPEN[0], 'll': list(p), 'yaw': round(-(way.head(OPEN[0]) + 180), 1), 'y': round(way.h(OPEN[0]) + 1.7, 2), 'foot': False})      # (on the first gable one rides up to)

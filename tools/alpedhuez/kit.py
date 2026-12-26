@@ -232,6 +232,19 @@ def hay_barn(far):      # a mountain hay barn: thick low walls, a steep roof nea
     m.box(0, 3.5, -.06, 2.6, 2.7, .12, '#2b211a'); lump(m, (0, 4.4, -.2), np.array((1.25, 1.1, .6)), 7, 7 if far else 11, STRAW, rough=.12); [m.box(x, 3.0, -.05, .12, 3.6 if abs(x) < 2 else 2.0, .1, WOODD) for x in (-3.0, -1.5, 1.5, 3.0)]; m.rod((2.2, 0, -1.4), (1.4, 4.0, -.2), .07, .07, 5, WOODL); m.rod((2.8, 0, -1.4), (2.0, 4.0, -.2), .07, .07, 5, WOODL); [m.rod((2.2 - .1 * k, .5 * k, -1.4 + .15 * k), (2.8 - .1 * k, .5 * k, -1.4 + .15 * k), .04, .04, 4, WOODL) for k in range(1, 8)]; return m
 
 
+@thing('ah_fresque', 700, 0)
+def mural(far):      # painted on a gable at the edge of Le Bourg-d'Oisans: the mountain, its white zigzag, a rider in yellow going up
+    m = K(26); w, h = 4.3, 5.4; m.box(0, -.12, .02, 2 * w + .3, h + .24, .06, WOODD); m.F(-w, w, 0, h, -.03, '#8fc0de'); m.lathe(2.7, 4.35, -.04, [(.55, 0), (.55, .02), (.01, .03)], 10 if far else 20, '#f6d873', axis=(0, 0, -1))
+    P = lambda *q, z, c: [m.tri((q[0][0], q[0][1], z), (a[0], a[1], z), (b[0], b[1], z), c, (0, 0, -1)) for a, b in zip(q[1:], q[2:])]
+    P((-w, 0), (-w, 2.7), (-2.6, 4.6), (-1.1, 3.0), z=-.05, c='#7d8f8c'); P((-w, 0), (-1.1, 3.0), (.7, 5.0), (3.0, 2.6), (w, 3.2), (w, 0), z=-.055, c='#4f7a4c'); P((-3.05, 3.98), (-2.6, 4.6), (-2.1, 4.07), z=-.06, c=WHITE); P((.13, 4.35), (.7, 5.0), (1.32, 4.35), z=-.06, c=WHITE)
+    Z = [(-3.4, 1.35), (1.9, 1.75), (-1.3, 2.25), (1.7, 2.75), (-.35, 3.2), (1.35, 3.6), (.3, 4.0)]
+    for i, (a, b) in enumerate(zip(Z, Z[1:])): t = .15 - .012 * i; m.face((a[0], a[1] - t, -.07), (b[0], b[1] - t, -.07), (b[0], b[1] + t, -.07), (a[0], a[1] + t, -.07), '#f1ead9', (0, 0, -1))
+    for x in (-3.0, -1.55): m.lathe(x, 1.75, -.085, [(.58, 0), (.58, .012), (.46, .013)], 12 if far else 22, '#22262a', axis=(0, 0, -1)); m.lathe(x, 1.75, -.09, [(.46, 0), (.01, .004)], 12 if far else 22, '#e9dfc6', axis=(0, 0, -1))
+    L = lambda a, b, r, c: m.rod((*a, -.1), (*b, -.1), r, r, 5, c)
+    L((-3.0, 1.75), (-2.55, 2.55), .05, RED); L((-2.55, 2.55), (-1.75, 2.6), .05, RED); L((-2.35, 1.85), (-1.75, 2.6), .05, RED); L((-1.55, 1.75), (-1.72, 2.75), .05, RED); L((-3.0, 1.75), (-2.35, 1.85), .05, RED); L((-2.6, 2.75), (-1.95, 3.35), .2, YELLOW); L((-1.95, 3.3), (-1.65, 2.78), .09, YELLOW); L((-2.6, 2.75), (-2.1, 2.45), .13, '#22262a'); L((-2.1, 2.45), (-2.3, 1.7), .09, '#d6a070'); m.ball(-1.75, 3.58, -.12, .2, WHITE, 8)
+    m.F(-w, w, 0, .82, -.08, YELLOW); text(m, 'AU PIED DES 21 VIRAGES', 0, .2, -.1, .44, '#1d2024', 2 * w - .5); return m
+
+
 @thing('ah_calvaire', 480, .4)
 def wayside_cross(far):      # a tall stone cross on three steps, flowers at its foot
     m = K(21); [m.box(0, -.6 + k * .42, 0, 3.2 - k * .75, 1.0 if k == 0 else .44, 3.2 - k * .75, STONE if k % 2 else STONED) for k in range(3)]; m.box(0, .66, 0, 1.05, 1.5, 1.05, STONEL); m.box(0, 2.16, 0, 1.3, .2, 1.3, STONE); m.box(0, 2.3, 0, .46, 3.7, .42, STONEL); m.box(0, 4.6, 0, 2.1, .44, .42, STONEL); m.ring(0, 4.82, 0, .72, .1, 12 if far else 20, STONE); [m.ball(-1.1 + i * .37, .42, -1.2, .2, (RED, YELLOW, WHITE)[i % 3], 6) for i in range(7)]; return m
