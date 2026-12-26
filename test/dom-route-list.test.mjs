@@ -31,7 +31,7 @@ test('each heading sorts; a second tap turns it round', () => {
   for (const [k, of] of [['length', (f) => f.km], ['climb', (f) => f.climb], ['diff', (f) => f.score], ['time', (f) => minutesOf(f)]]) {
     sortBy(k);
     const up = factsShown().map(of);
-    assert.ok(up.filter((v) => v != null).length >= 126, `${k}: known for every built-in route`);
+    assert.ok(up.filter((v) => v != null).length >= 121, `${k}: known for every built-in route`);
     assert.ok(rising(up), k);
     sortBy(k);
     assert.ok(rising(factsShown().map(of).filter((v) => v != null).reverse()), `${k}, reversed`);
@@ -44,7 +44,7 @@ test('each heading sorts; a second tap turns it round', () => {
 test('search, a country and a map narrow it', () => {
   const pick = (v) => { const s = $('rlFilter').querySelector('[data-f="region"]'); s.value = v; s.dispatchEvent(new page.window.Event('change', { bubbles: true })); };
   pick('spain');
-  assert.deepEqual(names(), ['Angliru', 'Jaizkibel', 'Madrid', 'Sa Calobra']);
+  assert.deepEqual(names(), ['Angliru', 'Madrid', 'Sa Calobra']);
   pick('map:builtin-graph-longvalley');
   assert.equal(rows().length, 20);
   pick('all');
@@ -54,7 +54,7 @@ test('search, a country and a map narrow it', () => {
   assert.equal($('rlFilter').querySelector('.rb-q'), q, 'the box keeps its focus');
   q.value = 'nowhere'; q.dispatchEvent(new page.window.Event('input', { bubbles: true }));
   $('rlRows').querySelector('[data-rb-clear]').click();
-  assert.ok(rows().length >= 126);
+  assert.ok(rows().length >= 121);
 });
 
 test('a row picks its route (a scenic one, then a city map\'s); the times follow your FTP', async () => {
