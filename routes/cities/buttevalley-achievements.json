@@ -139,5 +139,85 @@
     "scope": "total"
    }
   }
+ ],
+ "retired": [
+  {
+   "id": "outwest-kanab-creek-tunnel",
+   "name": "Kanab Creek Tunnel",
+   "description": "Ride through the Kanab Creek Tunnel",
+   "icon": "landmark"
+  },
+  {
+   "id": "outwest-hoodoo-rim",
+   "name": "Hoodoo Rim",
+   "description": "Ride to Hoodoo Rim",
+   "icon": "landmark"
+  },
+  {
+   "id": "outwest-arch-garden",
+   "name": "Arch Garden",
+   "description": "Ride to Arch Garden",
+   "icon": "landmark"
+  },
+  {
+   "id": "outwest-butte-valley",
+   "name": "Butte Valley",
+   "description": "Ride to Butte Valley",
+   "icon": "landmark"
+  },
+  {
+   "id": "outwest-johnson-canyon-movie-set",
+   "name": "Johnson Canyon Movie Set",
+   "description": "Ride to Johnson Canyon Movie Set",
+   "icon": "landmark"
+  },
+  {
+   "id": "outwest-old-adobe",
+   "name": "Old adobe",
+   "description": "Ride to Old adobe",
+   "icon": "landmark"
+  },
+  {
+   "id": "outwest-all-sights",
+   "name": "Grand Circle",
+   "description": "Visit all 6 sights of the Kanab country",
+   "icon": "map"
+  },
+  {
+   "id": "outwest-first-kom",
+   "name": "First climb in Kanab",
+   "description": "Complete any timed climb in Kanab",
+   "icon": "kom"
+  },
+  {
+   "id": "outwest-all-koms",
+   "name": "Canyon King",
+   "description": "Complete every timed climb in Kanab (6)",
+   "icon": "kom"
+  },
+  {
+   "id": "outwest-all-sprints",
+   "name": "Kanab sprinter",
+   "description": "Complete every sprint in Kanab (2)",
+   "icon": "sprint"
+  },
+  {
+   "id": "outwest-ride-50",
+   "name": "Big day out in Kanab",
+   "description": "Ride 42 km in Kanab in one ride",
+   "icon": "distance"
+  },
+  {
+   "id": "outwest-total-100",
+   "name": "100 km in Kanab",
+   "description": "Ride 100 km in Kanab",
+   "icon": "distance"
+  },
+  {
+   "id": "outwest-total-500",
+   "name": "Kanab regular",
+   "description": "Ride 500 km in Kanab",
+   "icon": "distance"
+  }
  ]
 }
