@@ -101,7 +101,7 @@ def ringwall(far):      # 9 m of the church's old ring wall
 
 
 @thing('tf_pod', 140, 0)
-def ditchbridge(far): m = K(74); m.box(0, -.35, 0, 3.4, .42, 2.6, STONED); [m.box(s * 1.6, .07, 0, .22, .30, 2.6, STONEL) for s in (-1, 1)]; return m
+def ditchbridge(far): m = K(74); m.box(0, -.35, 0, 3.2, .40, 2.6, '#6d675b'); [m.box(-1.2 + .6 * i, -.33, 0, .56, .40, 2.5, hue('#7a7365', '#5f5a50', m.R.random())) for i in range(5)]; return m
 
 
 @thing('tf_trotuar', 200, 0)
@@ -260,6 +260,11 @@ def farm(far):      # a farmstead on the plain: a painted house, its barn behind
 @thing('tf_podul', 420, 0)
 def parapet(far):      # 4 m of a low stone parapet on a bridge
     m = K(98); m.box(0, -.7, 0, 4.06, 1.45, .46, STONE); m.box(0, .75, 0, 4.08, .16, .62, STONEL); return m
+
+
+@thing('tf_stalp', 420, 0)
+def pillar(far):      # the pillar a bridge's parapet ends in
+    m = K(100); m.box(0, -1.2, 0, .86, 2.35, .86, STONE); m.box(0, 1.15, 0, 1.04, .16, 1.04, STONEL); m.lathe(0, 1.31, 0, [(.66, 0), (.02, .30)], 4, STONEL); return m
 
 
 @thing('tf_arc', 420, 0)

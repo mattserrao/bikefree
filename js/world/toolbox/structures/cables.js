@@ -17,6 +17,9 @@ import { roadNear } from '../core/geo.js';
 const SPAN = { chair_lift: 110, gondola: 160, cable_car: 400, mixed_lift: 130, drag_lift: 80, t_bar: 80, j_bar: 80, platter: 70, rope_tow: 50, magic_carpet: 1e9 };
 const TALL = { chair_lift: 11, gondola: 15, cable_car: 30, mixed_lift: 12, drag_lift: 6, t_bar: 6, j_bar: 6, platter: 5, rope_tow: 3 };
 
+/** [transfagarasan treatment] "cabinLook": "glass": a cable car's cabin with windows all round, a roof and an arm, in place of the plain box: [form, place, colour] at the hang point. k: its size, dir: its heading. */
+const glass = (k, dir) => { const at = (y) => M(0, -2.2 - 1.9 * k + y * k, 0, k, k, k, dir), red = '#a82a22'; return [[box(1.76, .78, 1.5), at(0), red], [box(1.80, .10, 1.54), at(.56), '#e9e4d8'], [box(1.62, .74, 1.36), at(.78), '#26343d'], ...[-1, 1].flatMap((x) => [-1, 1].map((z) => [cyl(.055, .055, .76, 4).translate(x * .82, 0, z * .69), at(.77), '#e9e4d8'])), ...[-1, 1].map((z) => [cyl(.045, .045, .76, 4).translate(0, 0, z * .69), at(.77), '#e9e4d8']), [box(1.80, .13, 1.54), at(1.51), red], [box(1.40, .12, 1.14), at(1.63), '#d9d4c8'], [box(.12, .34, .30), at(1.72), '#4c5156'], [box(.9, .10, .16), at(2.04), '#4c5156']]; };
+
 export class Cables {
   constructor(parent, places, landscape, proj, index, config = {}, uniforms = null) {
     this.group = new THREE.Group(); this.group.name = 'Lifts and power lines'; parent.add(this.group);
@@ -72,7 +75,7 @@ export class Cables {
               const sd = (Math.floor(t * len / every) % 2) ? 1 : -1, x = a.x + dx * t + nx * sd, z = a.z + dz * t + nz * sd, y = a.y + (b.y - a.y) * t - Math.sin(t * Math.PI) * len * .015;
               const dir = Math.atan2(dx, dz);
               if (ride) {
-                const cabK = config.cabinK || 1, parts = [[cyl(.03, .03, 2.2, 3), M(0, -2.2, 0), '#55595e'], lift.kind === 'gondola' ? [box(1.8, 1.9, 1.6), M(0, -2.2 - 1.9 * cabK, 0, cabK, cabK, cabK, dir), '#c0392b'] : [box(2.4, .5, .7), M(0, -2.7, 0, 1, 1, 1, dir), '#2e3d4f']];
+                const cabK = config.cabinK || 1, parts = [[cyl(.03, .03, 2.2, 3), M(0, -2.2, 0), '#55595e'], ...(config.cabinLook === 'glass' && lift.kind === 'gondola' ? glass(cabK, dir) : [lift.kind === 'gondola' ? [box(1.8, 1.9, 1.6), M(0, -2.2 - 1.9 * cabK, 0, cabK, cabK, cabK, dir), '#c0392b'] : [box(2.4, .5, .7), M(0, -2.7, 0, 1, 1, 1, dir), '#2e3d4f']])];
                 carrier(parts, { x: a.x + nx * sd, y: a.y, z: a.z + nz * sd }, { x: b.x + nx * sd, y: b.y, z: b.z + nz * sd }, t, len, len * .015, sd, lift.kind === 'gondola' ? 5 : 2.3);
                 continue;
               }

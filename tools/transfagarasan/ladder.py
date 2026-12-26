@@ -20,10 +20,11 @@ def hill(side, a, b):
 DROPS = [(24810, 25010, ('mesh-coarse', 'road-floating', 'verge-step')), (25340, 25640, ('mesh-coarse', 'road-floating', 'verge-step')), (25920, 25980, ('mesh-coarse', 'road-floating', 'verge-step')), (26300, 26370, ('mesh-coarse', 'road-floating', 'verge-step')), (27300, 27640, ('mesh-coarse', 'road-floating', 'verge-step')), (27720, 27840, ('mesh-coarse', 'road-floating', 'verge-step')), (28180, 28820, ('mesh-coarse', 'road-floating', 'verge-step')), (29260, 29420, ('mesh-coarse', 'road-floating')), (29960, 30150, ('road-floating', 'verge-step'))]
 FLOCK = 24310      # (open grass on both sides, below the first wall)
 def apply(S, api):
-    it = adder(S); A, B = plan.LADDER; wall = {'color': '#a8a191', 'cope': '#d4cdbd', 'offM': 4.95, 'parapetM': .74, 'leanM': .5, 'verge': '#5f552f', 'maxM': 12, 'pierM': 0, 'minDropM': 1.0}
+    it = adder(S); A, B = plan.LADDER; wall = {'color': '#a8a191', 'cope': '#d4cdbd', 'offM': 4.95, 'parapetM': .74, 'leanM': .5, 'verge': '#5a5630', 'vergeLowM': .16, 'maxM': 12, 'pierM': 0, 'minDropM': 1.0}
     S['terraceWalls'] = [{'fromM': A, 'toM': B, 'side': sd, **wall, 'gaps': hill(sd, A, B)} for sd in ('left', 'right')]
-    S['mountainRoad']['guardwalls'] = [{'fromM': a, 'toM': b, 'style': 'wbeam', 'dropM': 3, 'openAtBuildingsM': 14, 'tidy': True, 'minRunM': 24} for a, b in ((9000, 16780), (16880, 22550), (22650, plan.TERRACE[0] - 62), (23500, FLOCK - 75), (FLOCK + 85, A - 6))]
-    S['mountainRoad']['chevrons'] = {'fromM': 23000, 'chevronDeg': 50}; S['hairpinWalls'] = {'skip': [[A, B]]}; S['groundMesh'] = {'fineCells': 48, 'fineRoad': True, 'easeM': [7, 26], 'terraces': [[a, b] for a, b in legs(A, B)]}
+    S['mountainRoad']['guardwalls'] = [{'fromM': a, 'toM': b, 'style': 'wbeam', 'dropM': 3, 'openAtBuildingsM': 14, 'tidy': True, 'minRunM': 24} for a, b in ((13500, 16780), (16880, 22550), (22650, plan.TERRACE[0] - 62), (23500, FLOCK - 75), (FLOCK + 85, A - 6))]
+    S['mountainRoad']['guardwalls'].append({'fromM': 9000, 'toM': 13480, 'style': 'concrete', 'color': '#b7b2a5', 'dropM': 3, 'segmentM': 2.6, 'openingM': .5, 'minRunM': 24})      # (the old road's low blocks, through the beeches)
+    S['mountainRoad']['chevrons'] = {'fromM': 23000, 'chevronDeg': 50}; S['hairpinWalls'] = {'skip': [[A, B]]}; S['groundMesh'] = {'fineCells': 48, 'fineRoad': True, 'wallFeet': True, 'easeM': [7, 26], 'terraces': [[a, b] for a, b in legs(A, B)]}
     S['verge']['poles'] = [{'fromM': 23500, 'toM': A, 'spacingM': 40}]
     # the cloud: it hangs before the wall until the last trees, then tears from its foot upward
     c = way.at(27400); S['cloudVeil'] = {'lat': round(c[0], 6), 'lon': round(c[1], 6), 'along': [1500, 700, 95], 'highM': [1660, 2060], 'sizeM': [220, 480], 'count': 70, 'dense': 1, 'windDeg': 80, 'mps': 7, 'keys': [[21800, .9], [23330, 1], [23560, 0]], 'liftM': 260}

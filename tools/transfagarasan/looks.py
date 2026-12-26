@@ -8,11 +8,11 @@ FALL = plan.ll(*plan.fall(18, 0)); LADDER = way.at(28800); LOW = way.at(26000); 
 # name, from, to, place, its height over the ground there, turn at most, the rest
 LOOKS = [
     ('The walled church', 640, 690, way.at(705, 38), 12, 34, dict(backM=2, wideDeg=2, easeM=30)), ('The mill', 5690, 5722, way.at(5742, 31), 2, 42, dict(backM=2.5, wideDeg=-4, easeM=26)), ('The fold in the beeches', 10500, 10544, way.at(10574, -15), 1, 36, dict(backM=2.5, wideDeg=-4, easeM=26)),
-    ('The bear', BEAR[0] - 50, BEAR[0] - 14, way.at(BEAR[0], -7.4 if BEAR[1] == 'left' else 7.4), 1, 34, dict(backM=2.5, wideDeg=-8, easeM=24)),
+    ('The bear', BEAR[0] - 40, BEAR[0] - 7, way.at(BEAR[0], -7.4 if BEAR[1] == 'left' else 7.4), 1, 34, dict(backM=2.5, wideDeg=-14, easeM=20)),
     ('The Bâlea fall', 22690, 22840, FALL, 40, 34, dict(backM=3, liftM=2, wideDeg=-18, downDeg=0, easeM=40)), ('Under the chalet', 22900, 23150, FALL, 30, 52, dict(backM=2, liftM=13, wideDeg=-10, downDeg=5, easeM=50)),
     ('The whole ladder', 23560, 23810, LADDER, 60, 26, dict(backM=8, liftM=24, wideDeg=-36, downDeg=-11, easeM=60)), ('The ladder, close', 24850, 25060, LADDER, 30, 24, dict(backM=5, liftM=14, wideDeg=-24, downDeg=-12, easeM=50)),
-    ('Down over the bends', 27990, 28070, LOW, 0, 120, dict(backM=3, liftM=22, downDeg=9, wideDeg=4, easeM=40)), ('The whole road below', 29560, 29650, LOW, 0, 150, dict(backM=3, liftM=24, downDeg=9, wideDeg=4, easeM=40)),
-    ('The lake', 30484, 30596, LAKE, 0, 44, dict(backM=3, liftM=3.5, wideDeg=4, easeM=30)),
+    ('Down over the bends', 27990, 28070, LOW, 0, 120, dict(backM=3, liftM=34, downDeg=13, wideDeg=8, easeM=40)), ('The whole road below', 29560, 29650, LOW, 0, 150, dict(backM=3, liftM=42, downDeg=15, wideDeg=8, easeM=40)),
+    ('The lake', 30484, round(way.END) - 1, LAKE, 0, 58, dict(backM=3, liftM=3.5, wideDeg=4, easeM=12)),
 ]
 
 

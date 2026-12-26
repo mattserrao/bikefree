@@ -4318,15 +4318,15 @@
   },
   {
    "name": "The bear",
-   "fromM": 18046,
-   "toM": 18082,
+   "fromM": 18056,
+   "toM": 18089,
    "lat": 45.6416859,
    "lon": 24.6064099,
    "topM": 1,
    "maxDeg": 34,
    "backM": 2.5,
-   "wideDeg": -8,
-   "easeM": 24
+   "wideDeg": -14,
+   "easeM": 20
   },
   {
    "name": "The Bâlea fall",
@@ -4393,9 +4393,9 @@
    "topM": 0,
    "maxDeg": 120,
    "backM": 3,
-   "liftM": 22,
-   "downDeg": 9,
-   "wideDeg": 4,
+   "liftM": 34,
+   "downDeg": 13,
+   "wideDeg": 8,
    "easeM": 40
   },
   {
@@ -4407,23 +4407,23 @@
    "topM": 0,
    "maxDeg": 150,
    "backM": 3,
-   "liftM": 24,
-   "downDeg": 9,
-   "wideDeg": 4,
+   "liftM": 42,
+   "downDeg": 15,
+   "wideDeg": 8,
    "easeM": 40
   },
   {
    "name": "The lake",
    "fromM": 30484,
-   "toM": 30596,
+   "toM": 30649,
    "lat": 45.6028033,
    "lon": 24.6163469,
    "topM": 0,
-   "maxDeg": 44,
+   "maxDeg": 58,
    "backM": 3,
    "liftM": 3.5,
    "wideDeg": 4,
-   "easeM": 30
+   "easeM": 12
   }
  ],
  "trecime": [

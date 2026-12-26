@@ -32,7 +32,7 @@ LADDER = (24780, 30180)
 LEVEL = 2029.2; _e = np.array(xy(*way.at(way.END))); LAKE = (_e[0] + 5, _e[1] - 178); LONG, WIDE, TURN = 178., 131., 65.
 def lake(x, y):      # < 1: water, in lake radii, its shore a little uneven
     a = math.radians(TURN); dx, dy = x - LAKE[0], y - LAKE[1]; u, v = dx * math.sin(a) + dy * math.cos(a), dx * math.cos(a) - dy * math.sin(a); t = np.arctan2(v, u); return np.hypot(u / LONG, v / WIDE) / (1 + .035 * np.sin(3 * t + .8) + .03 * np.sin(5 * t + 2.) + .015 * np.sin(11 * t))
-ISLE = (LAKE[0] + 118, LAKE[1] + 38, 40, 26)      # the tongue of land the lodge stands on
+ISLE = (LAKE[0] + 118, LAKE[1] + 38, 54, 38)      # the tongue of land the lodge stands on
 
 
 def smooth(P, step=10.):

@@ -11,6 +11,7 @@ def river_lat(m): q = np.array(plan.RIVER, float); return float(np.interp(m, q[:
 
 def bridge(it, a, b):      # stone parapets along the deck, a round arch to be seen from the bank
     [it('tf_podul', m, sd, 5.9, foot=False, y=round(way.h(m) - .02, 3), lean=round((way.h(m + 4) - way.h(m - 4)) / 8 * (1 if sd == 'right' else -1), 4)) for sd in ('left', 'right') for m in np.arange(a - 1, b + 3, 4.)]; m = (a + b) / 2; k = (b - a) / 26.
+    [it('tf_stalp', q, sd, 5.9, foot=False, y=round(way.h(q) - .02, 3)) for sd in ('left', 'right') for q in (a - 3.3, a - 1 + 4 * int((b + 3 - (a - 1) - 1e-6) // 4) + 2.3)]
     [it('tf_arc', m, sd, 6.15, face='away', foot=False, y=round(way.h(m), 2), scale=round(min(1.25, k), 2)) for sd in ('left', 'right')]
 
 
@@ -27,7 +28,7 @@ def apply(S, api):
         for i in range(n): put('tf_capita', m + 15 * i, sd, (10.5, 19, 28)[i % 3 if n > 4 else i % 2] + R.uniform(-1, 1), 2.4, rot=R.randrange(360), scale=round(R.uniform(1.15, 1.5), 2))
     for m, sd, l in ((1700, 'right', 24), (2620, 'left', 24), (3560, 'right', 24), (4320, 'right', 26)): q = put('tf_catun', m, sd, l, 9, 3); q and it('tf_sura', q[0] + 20, sd, q[1] + 8, rot=12); q and fence(it, int(q[0]) - 14, int(q[0]) + 30, sd, q[1] - 6, 'tf_nuiele')
     for a, b, sd in ((1660, 1760, 'left'), (2100, 2240, 'left'), (2700, 2900, 'right'), (3160, 3290, 'right'), (4100, 4240, 'right'), (4700, 4860, 'right')): fence(it, a, b, sd, 7.2)
-    S['herdSpots'] = [{'atM': m, 'side': sd, 'lat': l, 'kind': k, 'count': n, 'spreadM': 11, 'walk': .25, 'scale': s} for m, sd, l, k, n, s in ((1840, 'left', 17, ['buffalo'], 9, 1.15), (2360, 'right', 17, ['sheep', 'sheepSuffolk'], 22, 1.2), (3040, 'right', 18, ['haflinger'], 6, 1.15), (3780, 'right', 17, ['buffalo'], 8, 1.15), (4960, 'right', 17, ['sheep'], 20, 1.2))]
+    S['herdSpots'] = [{'atM': m, 'side': sd, 'lat': l, 'kind': k, 'count': n, 'spreadM': 11, 'walk': .25, 'scale': s} for m, sd, l, k, n, s in ((1840, 'left', 17, ['buffalo'], 9, 1.15), (2360, 'right', 17, ['sheep', 'sheepSuffolk'], 22, 1.2), (3040, 'right', 18, ['icehorse'], 6, 1.15), (3780, 'right', 17, ['buffalo'], 8, 1.15), (4960, 'right', 17, ['sheep'], 20, 1.2))]
     # ---- beside the river
     m = 3700
     while m < 7440:
