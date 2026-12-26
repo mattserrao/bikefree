@@ -17,7 +17,7 @@ def apply(S, api):
     S['region'] = 'Dauphiné, French Alps'; S['places']['none'] = houses()['none']; S['keepClear'] = True; S['kits'] = ['models/newfive/romania.json']; S['place'] = [{'asset': 'ro_caruta', 'atM': 10950, 'side': 'left', 'lateralM': 16}]      # (one placed model keeps people and beasts in the scene)
     R = S['raceDay']; R.pop('camps', None); R['bankM'] = 2.4; R['crowd'] = []; R['barriers'] = []; R['paint'] = [q for q in R['paint'] if q['toM'] < 111000]
     for b in S['boards']: b.pop('lines', None) if b['kind'] == 'bend' else None; b['front'] = True
-    S['boards'] = [b for b in S['boards'] if b['kind'] != 'bend']      # (the number stones stand there now)
+    # (the small bend signs stay, with the bend's name and height and no winner's: the 21 bends' achievement is counted from them; the number stones stand opposite)
     # villages: a few dozen where the houses are, nobody in the open country between
     for a, b, n in ((1312, 2020, 'Les Gondoins'), (3836, 4416, 'Chauvet'), (7746, 8000, 'Laye'), (10290, 10700, 'Brutinel'), (12230, 12680, 'La Fare-en-Champsaur'), (14800, 15100, 'Poligny'), (18220, 18380, 'Le Noyer'), (29800, 30016, 'Truziaud'), (32430, 33060, 'Saint-Étienne-en-Dévoluy'), (39300, 39620, 'Saint-Disdier'), (55010, 55480, 'Corps'), (67740, 68120, 'La Salle-en-Beaumont'), (79620, 80470, 'Valbonnais'), (83980, 84330, 'Entraigues'), (101600, 101900, 'Le Rivier'), (105120, 105390, 'La Palud'), (109000, 109300, 'La Paute')):
         crowd(S, a + 11, b - 7, .42, 2, flags=.1, name=n)

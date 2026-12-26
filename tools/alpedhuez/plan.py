@@ -23,8 +23,8 @@ def _room(m, sd, out, half):      # as far as a platform can swing out without c
 WANT = {n: (13.5, 13) for n in AT}; WANT.update({21: (15, 15), 16: (17, 16), 12: (16, 14), 10: (15, 13), 8: (17, 15), 7: (21, 26), 6: (15, 14), 5: (17, 16), 3: (16, 14), 1: (18, 16)})      # (how far out, how long each way)
 WIDE = {n: (_room(AT[n], OUTER[n], o, h), h) for n, (o, h) in WANT.items()}; WIDE = {n: q for n, q in WIDE.items() if q[0]}
 BAYS = [(AT[n], OUTER[n], h, o) for n, (o, h) in WIDE.items()]
-def legs(a, b, tip=7):
-    marks = [a - tip, *[m for m in BENDS if a < m < b], b + tip]; return [(p + tip, q - tip) for p, q in zip(marks, marks[1:]) if q - p > 24]
+def legs(a, b):      # between the bends: at a bend and its platform the ground stays level with the road, right across
+    marks = [(a - 7, 7), *[(m, WIDE.get(n, (0, 0))[1] + 12) for n, m in sorted(AT.items(), key=lambda q: q[1]) if a < m < b], (b + 7, 7)]; return [(p + s, q - e) for (p, s), (q, e) in zip(marks, marks[1:]) if q - e - p - s > 20]
 
 
 def hill(side, a, b):      # the metres with the mountain on this side: no wall there

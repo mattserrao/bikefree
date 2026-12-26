@@ -85,7 +85,7 @@ def ruin(far):      # an old watchtower, its top broken away
     m = K(6); n = 10 if far else 16; R0 = 3.0; H = [8.5, 9.2, 9.0, 7.6, 6.2, 5.0, 4.2, 4.6, 5.8, 7.0, 7.4, 8.4, 9.6, 9.9, 9.3, 8.8]; h = lambda i: H[int(i * 16 / n) % 16]
     for i in range(n):
         a, b = i / n * 2 * math.pi, (i + 1) / n * 2 * math.pi; p = lambda t, r, y: (math.cos(t) * r, y, math.sin(t) * r); c = [STONE, STONEL, STONED][i % 3]
-        for k in range(4): y0, y1 = -1 + (h(i) + 1) * k / 4, -1 + (h(i) + 1) * (k + 1) / 4; m.face(p(a, R0, y0), p(b, R0, y0), p(b, R0 - .02, y1), p(a, R0 - .02, y1), [STONE, STONEL, STONED][(i * 2 + k) % 3], (math.cos((a + b) / 2), 0, math.sin((a + b) / 2)))
+        for k in range(4): y0, y1 = -1 + (h(i) + 1) * k / 4, -1 + (h(i) + 1) * (k + 1) / 4; m.face(p(a, R0, y0), p(b, R0, y0), p(b, R0 - .02, y1), p(a, R0 - .02, y1), hue(STONE, [STONEL, STONED, STONE][(i * 2 + k) % 3], .28), (math.cos((a + b) / 2), 0, math.sin((a + b) / 2)))
         m.face(p(a, 2.1, 0), p(b, 2.1, 0), p(b, 2.1, h(i)), p(a, 2.1, h(i)), STONED, (-math.cos((a + b) / 2), 0, -math.sin((a + b) / 2))); m.face(p(a, R0, h(i)), p(b, R0, h(i)), p(b, 2.1, h(i)), p(a, 2.1, h(i)), STONEL, (0, 1, 0)); j = h(i + 1)
         if abs(j - h(i)) > .1: m.face(p(b, R0, h(i)), p(b, 2.1, h(i)), p(b, 2.1, j), p(b, R0, j), STONED, (math.sin(b), 0, -math.cos(b)) if j > h(i) else (-math.sin(b), 0, math.cos(b)))
     m.box(0, 0, -2.95, 1.1, 2.2, .3, '#2a2622'); m.box(0, 2.2, -3.0, 1.6, .3, .4, STONEL); return m

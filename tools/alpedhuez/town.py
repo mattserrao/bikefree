@@ -7,9 +7,9 @@ NAMES = ['dauphine', 'stretta', 'bottega', 'dauphine', 'rimessa', 'chalet', 'str
 
 def apply(S, api):
     it = adder(S); O = S['oldTown']; base = {'roadM': 3.5, 'walkM': 2.6, 'slabs': False, 'houses': NAMES}
-    O['stretches'] = [q for q in O['stretches'] if not 111000 < q['fromM'] < 113300] + [{'fromM': a, 'toM': b, **base} for a, b in CLOSED] + [{'fromM': SQUARE[0], 'toM': SQUARE[1], **base, 'sides': ['left']}, {'fromM': OPEN[0], 'toM': OPEN[1], **base, 'sides': ['right']}, {'fromM': LAST[0], 'toM': LAST[1], **base}]; O['stretches'].sort(key=lambda q: q['fromM'])
+    O['stretches'] = [q for q in O['stretches'] if not 111000 < q['fromM'] < 113300] + [{'fromM': a, 'toM': b, **base} for a, b in CLOSED] + [{'fromM': SQUARE[0], 'toM': SQUARE[1], **base, 'sides': ['left']}, {'fromM': OPEN[0], 'toM': OPEN[1], **base, 'houses': NAMES[2:] + NAMES[:2], 'sides': ['right']}, {'fromM': LAST[0], 'toM': LAST[1], **base}]; O['stretches'].sort(key=lambda q: q['fromM'])
     O['strings'] = [q for q in O['strings'] if q[0] < 111000] + [[111060, 111540, 26], [111720, 112110, 26], [112830, 113160, 28]]; O['wear'] = .16
-    S['paving'] = [q for q in S['paving'] if not 111000 < q['fromM'] < 113300] + [{'fromM': a, 'toM': b, 'reachM': 11, 'color': '#a09584', 'pattern': 'slab'} for a, b in (*CLOSED, LAST)] + [{'fromM': SQUARE[0], 'toM': SQUARE[1], 'reachM': 24, 'color': '#aaa08e', 'pattern': 'slab'}, {'fromM': OPEN[0] - 30, 'toM': OPEN[1] + 70, 'reachM': 7, 'color': '#a09584', 'pattern': 'slab'}]; S['paving'].sort(key=lambda q: q['fromM'])
+    S['paving'] = [q for q in S['paving'] if not 111000 < q['fromM'] < 113300] + [{'fromM': a, 'toM': b, 'reachM': 11, 'color': '#a09584', 'pattern': 'slab'} for a, b in (*CLOSED, LAST)] + [{'fromM': SQUARE[0], 'toM': SQUARE[1], 'reachM': 24, 'color': '#aaa08e', 'pattern': 'slab'}, {'fromM': OPEN[0], 'toM': OPEN[1], 'reachM': 7, 'color': '#a09584', 'pattern': 'slab'}]; S['paving'].sort(key=lambda q: q['fromM'])
     Z = S['road']['zones']; S['road']['zones'] = [z for z in Z if z['toM'] <= 111000 or z['fromM'] >= 113400]; S['road']['zones'] += [{'fromM': 111000, 'toM': 113200, 'surface': 'fresh', 'tone': .95, 'warm': .1}, {'fromM': 113200, 'toM': 113400, 'surface': 'fresh', 'tone': 1.15, 'warm': .1}]
     late = [z for z in S['road']['zones'] if z['fromM'] < 113400 < z['toM']]; have = min((z['fromM'] for z in S['road']['zones'] if z['fromM'] >= 113400), default=127000); S['road']['zones'].append({'fromM': 113400, 'toM': have, 'surface': 'fresh', 'tone': 1.2, 'warm': .12}); S['road']['zones'].sort(key=lambda z: z['fromM'])
     # the square, on the right: a fountain, stalls, the band's tent, tables
@@ -21,3 +21,4 @@ def apply(S, api):
     crowd(S, 111040, 111556, .7, 2, name="Le Bourg-d'Oisans"); crowd(S, 111704, 112120, .8, 2); crowd(S, 112166, 112420, .5, 2); crowd(S, 112840, 113170, .9, 3)
     S['raceDay']['barriers'] += [{'fromM': 112840, 'toM': 113170}]
     [it('ah_balles', a, sd, l) for a, sd, l in ((113262, 'left', 13), (113330, 'right', 14))]; it('ah_strawman', 113300, 'left', 16)
+    S['treeRows'] = S.get('treeRows', []) + [{'fromM': a, 'toM': b, 'everyM': 7, 'lateralM': 9, 'latToM': 15, 'sides': sd, 'species': ['ash0', 'ash1'], 'scale': .8, 'gap': 0} for a, b, sd in ((112132, 112156, 'right'), (112726, 112790, 'right'), (113196, 113225, 'left'))]
