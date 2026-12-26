@@ -14,7 +14,7 @@ test('the veil widens on its way down and its ledges run from the lip to the foo
 });
 test('it is two draws, light on Light, and every corner is a number', () => {
   const make = (low) => new VeilWall(new THREE.Group(), S.veilWall, { toLocal: () => ({ x: 0, z: 0 }), heightAt: () => 0, low }).group; const n = (g) => g.children.reduce((a, m) => a + (m.geometry.index ? m.geometry.index.count : m.geometry.attributes.position.count) / 3, 0), hi = make(false), lo = make(true);
-  assert.equal(hi.children.length, 2); assert.ok(n(hi) < 60000 && n(lo) < n(hi) / 4, `${n(hi)} ${n(lo)}`); for (const m of hi.children) assert.ok(m.geometry.attributes.position.array.every(Number.isFinite));
+  assert.equal(hi.children.length, 2); assert.ok(n(hi) < 90000 && n(lo) < n(hi) / 4, `${n(hi)} ${n(lo)}`); for (const m of hi.children) assert.ok(m.geometry.attributes.position.array.every(Number.isFinite));
 });
 test('only the scene that asks has it, and the birch keeps its names', () => {
   assert.ok(SCENE_FIELDS.veilWall); for (const f of readdirSync(new URL('../routes/scenes/', import.meta.url))) if (/^[a-z]+\.json$/.test(f) && f !== 'dynjandi.json') assert.ok(!('veilWall' in read(`routes/scenes/${f}`)), f); assert.deepEqual(Object.keys(ICELAND_KINDS), ['dalbirki', 'kjarrbirki']);

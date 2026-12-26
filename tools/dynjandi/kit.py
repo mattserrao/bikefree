@@ -10,15 +10,15 @@ M, lump, pack, SCALE, mix, turfroof = K.M, K.lump, K.pack, K.SCALE, K.mix, K.tur
 GREY = ('#5c5a57', '#6c6a66', '#4c4a49', '#7a7771', '#625d57')
 
 
-def stonewall(m, P, h, wide, far, seed=1, closed=False):
+def stonewall(m, P, h, wide, far, seed=1, closed=False, calm=0.):
     """a dry-stone wall along points [(x, z)], built stone by stone in courses, a little rough on top"""
-    r = np.random.default_rng(seed); P = [np.array(p, float) for p in P] + ([np.array(P[0], float)] if closed else []); n = max(1, round(h / (.24, .5, 1.2)[far])); size = (.50, 1.0, 2.4)[far]
+    r = np.random.default_rng(seed); P = [np.array(p, float) for p in P] + ([np.array(P[0], float)] if closed else []); n = max(1, round(h / (.24, .5, 1.2)[far])); size = (.50, 1.0, 2.4)[far]; grey = [mix(c, GREY[0], calm) for c in GREY]
     for a, b in zip(P, P[1:]):
         L = float(np.hypot(*(b - a))); d = (b - a) / L; yaw = math.atan2(-d[1], d[0])
         for k in range(n):
             q, y = -r.uniform(0, size * .5), h * k / n
             while q < L:
-                s = size * r.uniform(.7, 1.4); c = min(q + s, L + .1); mid = a + d * (max(q, -.1) + c) / 2; w = wide * (1 - .28 * k / n) * r.uniform(.92, 1.1); m.box(float(mid[0]), y - .12 * (k == 0), float(mid[1]), max(.15, c - max(q, -.1) - .02), h / n * r.uniform(.94, 1.1) + .12 * (k == 0), w, mix(GREY[int(r.integers(0, 5))], '#7c7c48', .35 * (r.random() < .22)), yaw=yaw); q += s
+                s = size * r.uniform(.7, 1.4); c = min(q + s, L + .1); mid = a + d * (max(q, -.1) + c) / 2; w = wide * (1 - .28 * k / n) * r.uniform(.92, 1.1); m.box(float(mid[0]), y - .12 * (k == 0), float(mid[1]), max(.15, c - max(q, -.1) - .02), h / n * r.uniform(.94, 1.1) + .12 * (k == 0), w, mix(grey[int(r.integers(0, 5))], '#7c7c48', .35 * (1 - calm) * (r.random() < .22)), yaw=yaw); q += s
 
 
 def rett(far):      # a sheepfold: a round of dry stone, a ring in the middle, walls like spokes between them, a gate in the outer wall
@@ -31,13 +31,13 @@ def rett(far):      # a sheepfold: a round of dry stone, a ring in the middle, w
 
 
 def saeluhus(far):      # the refuge: thick stone walls, a low door, a turf roof, a bench in the lee
-    m = M(12); r = np.random.default_rng(5); W, D, H = 5.4, 7.2, 2.15
+    m = M(12); r = np.random.default_rng(5); W, D, H = 5.4, 7.2, 2.15; m.box(0, -1.3, 0, W + .9, 1.38, D + .9, '#55524e')
     for z in (-D / 2, D / 2):
-        stonewall(m, [(-W / 2, z), (-.55, z)] if z < 0 else [(-W / 2, z), (W / 2, z)], H, .8, far, 21 + int(z > 0))
-        if z < 0: stonewall(m, [(.55, z), (W / 2, z)], H, .8, far, 23); m.box(0, H - .25, z, 1.5, .3, .8, '#5a5046')
+        stonewall(m, [(-W / 2, z), (-.55, z)] if z < 0 else [(-W / 2, z), (W / 2, z)], H, .8, far, 21 + int(z > 0), calm=.6)
+        if z < 0: stonewall(m, [(.55, z), (W / 2, z)], H, .8, far, 23, calm=.6); m.box(0, H - .25, z, 1.5, .3, .8, '#5a5046')
         n = (5, 3, 1)[far]
-        for k in range(n): t = k / n; w = W * (1 - t) * .96; m.box(0, H + 1.55 * t, z * .985, w, 1.55 / n * 1.05, .55, GREY[k % 5])
-    for x in (-W / 2, W / 2): stonewall(m, [(x, -D / 2), (x, D / 2)], H, .8, far, 25 + int(x > 0))
+        for k in range(n): t = k / n; w = W * (1 - t) * .96; m.box(0, H + 1.55 * t, z * .985, w, 1.55 / n * 1.05, .55, mix(GREY[k % 5], GREY[0], .6))
+    for x in (-W / 2, W / 2): stonewall(m, [(x, -D / 2), (x, D / 2)], H, .8, far, 25 + int(x > 0), calm=.6)
     m.box(0, 0, -D / 2 + .1, 1.05, H - .28, .12, '#7a2a20'); m.box(.34, .95, -D / 2 + .02, .08, .08, .06, '#c9c4b4'); turfroof(m, 0, W + 1.2, -D / 2 - .15, D / 2 + .15, H - .1, H + 1.7, far, seed=8, thick=.34)
     m.box(-W / 2 - .85, .34, -1.2, .42, .09, 2.4, '#8a7a64'); [m.box(-W / 2 - .85, 0, -1.2 + q, .34, .34, .16, GREY[1]) for q in (-.9, .9)]
     return m
@@ -121,7 +121,23 @@ def bjarg(seed, size, extra=()):      # a block the ice broke out of the wall an
     return f
 
 
-KIT = {'dy_rockfallsa': bjarg(401, (3.0, 2.3, 2.4), ((4.0, -1.3, .32), (-3.3, -2.0, .22))), 'dy_rockfallsb': bjarg(417, (2.2, 3.1, 2.0), ((-2.9, -1.2, .30),)), 'dy_rockfallsc': bjarg(433, (3.8, 1.7, 2.7), ((3.9, -2.2, .28), (-1.0, -3.4, .20))), 'dy_rett_steingard': rett, 'dy_saeluhus': saeluhus, 'dy_steinkarl_rock': steinkarl, 'dy_laug': laug, 'dy_refur': refur, 'dy_svanur': svanur, 'dy_tjald': tjald, 'dy_tjaldb': lambda f: tjald(f, '#5b8a4a'), 'dy_batur': batur}
+def slip(far, seed, half, tall):      # a step of basalt in the hillside: thin columns broken off at many heights, grass over the edge that runs back into the slope, what has fallen at its foot
+    r = np.random.default_rng(seed); a, b, c = r.uniform(0, 6.28, 3); return K.basalt(far, half, lambda x: .016 * x * x + 1.1 * math.sin(x * .31 + a), lambda x: tall * (1 - .58 * (abs(x) / half) ** 2.2) + .5 * math.sin(x * .55 + b), lambda x: 0., seed, step=.92, rows=3, turf=9)
+
+
+def raesi(far):      # where a brook goes under the road: a steel pipe in a low head of dry stone, two short wings   (front −z, towards the water)
+    m = M(61); n = (16, 10, 7)[far]; R = .62; Y = -.25; ring = lambda k, z: [(k * math.cos(6.283 * i / n), Y + k * math.sin(6.283 * i / n), z) for i in range(n + 1)]
+    stonewall(m, [(-2.5, 0), (2.5, 0)], .62, .55, far, 62, calm=.4); A, B, C = ring(R, -.55), ring(R + .07, -.55), ring(R + .07, .1)
+    for sd in (-1, 1): stonewall(m, [(sd * 2.5, 0), (sd * 3.3, -1.3)], .5, .5, far, 63 + sd, calm=.4); m.box(sd * 1.6, -1.1, 0, 1.8, 1.15, .5, GREY[0])
+    for i in range(n): m.quad(A[i], A[i + 1], B[i + 1], B[i], '#aeb2b2'); m.quad(B[i], B[i + 1], C[i + 1], C[i], '#8d9292'); m.quad(A[i], A[i + 1], (0, Y, -.45), (0, Y, -.45), '#0c0d0e', both=True)
+    return m
+
+
+def hella(far):      # a flat stone laid in the ground, one of a path
+    m = M(64); lump(m, (0, .0, 0), (.62, .10, .46), 700, (12, 8, 6)[far], '#77736b', top='#8d897f', rough=.10, topfrom=.5); return m
+
+
+KIT = {'dy_studlara_rock': lambda f: slip(f, 71, 15., 7.2), 'dy_studlarb_rock': lambda f: slip(f, 83, 11., 5.4), 'dy_raesi': raesi, 'dy_hella': hella, 'dy_rockfallsa': bjarg(401, (3.0, 2.3, 2.4)), 'dy_rockfallsb': bjarg(417, (2.2, 3.1, 2.0)), 'dy_rockfallsc': bjarg(433, (3.8, 1.7, 2.7)), 'dy_rett_steingard': rett, 'dy_saeluhus': saeluhus, 'dy_steinkarl_rock': steinkarl, 'dy_laug': laug, 'dy_refur': refur, 'dy_svanur': svanur, 'dy_tjald': tjald, 'dy_tjaldb': lambda f: tjald(f, '#5b8a4a'), 'dy_batur': batur}
 if __name__ == '__main__':
     A = {k + tail: pack(f(l)) for k, f in KIT.items() for l, tail in enumerate(('', '-lod1', '-lod2'))}
     p = os.path.join(ROOT, 'models', 'dynjandi', 'heath.json'); os.makedirs(os.path.dirname(p), exist_ok=True); json.dump({'format': json.load(open(os.path.join(ROOT, 'models/nextregions/denali.json')))['format'], 'positionScale': SCALE, 'note': 'Dynjandisheiði: hot pool, sheepfold, refuge, stone man, fox, swans, tent, boat — tools/dynjandi/kit.py', 'assets': A}, open(p, 'w'), separators=(',', ':'), ensure_ascii=False); print(os.path.getsize(p) // 1024, 'KB', {k: len(f(0).V) and sum(len(np.atleast_1d(i)) for i in [np.concatenate([np.ravel(q) for q in f(0).I])]) // 3 for k, f in KIT.items()})
