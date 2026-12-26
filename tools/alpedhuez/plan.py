@@ -35,3 +35,27 @@ def hill(side, a, b):      # the metres with the mountain on this side: no wall 
             if out and m - out[-1][1] <= 5: out[-1][1] = m
             else: out.append([m, m])
     return [[p - 4, q + 4] for p, q in out if q - p > 15]
+
+
+def _seen(p, m, back):      # where a thing stands in the rider's picture from so many metres before the bend: degrees to the right, metres away
+    e = way.at(m - back, 1.2); dx, dy = (p[1] - e[1]) * way.KX, (p[0] - e[0]) * way.K; return (math.degrees(math.atan2(dx, dy)) - way.head(m - back) + 180) % 360 - 180, math.hypot(dx, dy)
+
+
+def _stone(n):      # the spot for the number where the rider has it beside his picture's middle, not behind his own back, as he comes up to the bend
+    m = AT[n]; best = None
+    for al in range(-26, 11, 2):
+        for sd in ((OUTER[n], INNER[n]) if n != 10 else (OUTER[n],)):
+            for l in (6.8, 7.6, 9, 10.5, 12):
+                if sd == OUTER[n] and abs(al) < WIDE[n][1]:
+                    if l > WIDE[n][0] - 1.6: continue
+                elif l > 8: continue
+                p = way.at(m + al, sign(sd) * l); up = way.ground(*p) - way.h(m + al)
+                if not -.5 < up < 1.6 or way.beside(m + al, sign(sd) * l) is None: continue
+                j = np.hypot((p[1] - way.LO0) * way.KX - way.XY[:, 0], (p[0] - way.LA0) * way.K - way.XY[:, 1]).min()
+                if j < 6.3: continue
+                cost = (1.5 if sd != OUTER[n] else 0) + abs(up) * .6
+                for back, w in ((48, 1), (36, 1.4), (26, 1)):
+                    a, d = _seen(p, m, back); a = abs(a); cost += w * (max(0, 8 - a) * .5 + max(0, a - 17) * .16 + max(0, d - 40) * .05 + max(0, 12 - d) * .3)
+                if best is None or cost < best[0]: best = (cost, al, sd, l, p)
+    return best
+STONES = {n: _stone(n) for n in AT}

@@ -11,4 +11,6 @@ LOOKS = [
 
 
 def spot(q): return way.at(q[0], q[1]) if q[1] is not None else way.at(q[0], q[2] * (1 if way.uphill(q[0]) == 'right' else -1))
-def apply(S, api): S['glances'] = [{'name': n, 'fromM': a, 'toM': b, 'lat': spot(p)[0], 'lon': spot(p)[1], 'topM': top, 'maxDeg': most, **o} for n, a, b, p, top, most, o in sorted(LOOKS, key=lambda q: q[1])]
+def apply(S, api):
+    S['glances'] = [{'name': n, 'fromM': a, 'toM': b, 'lat': spot(p)[0], 'lon': spot(p)[1], 'topM': top, 'maxDeg': most, **o} for n, a, b, p, top, most, o in sorted(LOOKS, key=lambda q: q[1])]
+    for q in S['paving']: q['reachM'] = min(q['reachM'], 11) if not 111500 < q['fromM'] < 111600 else q['reachM']      # (as far as the houses' fronts)

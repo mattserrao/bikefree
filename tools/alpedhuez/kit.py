@@ -219,6 +219,54 @@ def rider_of_straw(far):      # a race rider built of round bales, arms up, in y
     m = K(18); m.lathe(0, 0, 0, [(1.3, 0), (1.3, 1.4), (.01, 1.4)], 14, STRAW); m.lathe(0, 1.4, 0, [(1.15, 0), (1.15, 1.5), (.01, 1.5)], 14, YELLOW); m.lathe(0, 2.9, 0, [(1.0, 0), (1.0, 1.3), (.01, 1.3)], 14, YELLOW); m.ball(0, 5.0, 0, .85, STRAW, 14); m.lathe(0, 5.1, 0, [(.92, 0), (.85, .4), (.5, .8), (.02, .95)], 14, WHITE); [m.ball(s * .3, 5.05, -.8, .12, '#201c1a', 6) for s in (-1, 1)]; [m.rod((s * .9, 3.9, 0), (s * 2.5, 6.0, 0), .3, .26, 8, YELLOW) for s in (-1, 1)]; [m.ball(s * 2.6, 6.2, 0, .36, STRAW, 8) for s in (-1, 1)]; return m
 
 
+@thing('ah_sechoir', 620, .5)
+def walnut_house(far):      # a walnut-drying house of the Dauphiné: a stone barn below, a tall airy loft of slats above it, one great roof
+    m = K(19); m.box(0, -1.5, 4.5, 9, 4.9, 9, STONE); [m.box(s * 4.4, -1.5, z, .9, 4.9, .9, STONEL) for s in (-1, 1) for z in (.1, 8.9)]; m.box(0, 0, -.04, 3.0, 2.7, .14, WOODD); m.box(0, 2.7, -.08, 3.6, .34, .3, STONEL); m.box(0, 3.4, 4.5, 9.7, .3, 9.7, WOOD); m.box(0, 3.7, 4.5, 8.4, 4.3, 8.4, '#3b2a1e')
+    for k in range(5 if far else 11): y = 3.8 + k * (.84 if far else .385); m.box(0, y, 4.5, 8.8, .4 if far else .2, 8.8, hue(WOOD, WOODL, (k % 3) * .3))
+    [m.box(s * 4.35, 3.4, z, .3, 4.7, .3, WOODD) for s in (-1, 1) for z in (.1, 4.5, 8.9)]; [m.box(s * 1.5, 3.4, .1, .24, 4.7, .3, WOODD) for s in (-1, 1)]; gable_roof(m, 9.4, 9.4, 8.0, 3.6, '#8a5a40', .9, -.2); m.tri((-4.6, 8.0, 0), (4.6, 8.0, 0), (0, 11.5, 0), WOOD, (0, 0, -1)); m.tri((-4.6, 8.0, 9), (4.6, 8.0, 9), (0, 11.5, 9), WOOD, (0, 0, 1)); return m
+
+
+@thing('ah_grange', 620, .5)
+def hay_barn(far):      # a mountain hay barn: thick low walls, a steep roof nearly to the ground, hay bulging out of the door under its gable
+    m = K(20); m.box(0, -1.5, 6, 9.6, 4.6, 12, STONE); [m.box(s * 4.75, -1.5, .1, .9, 4.6, .9, STONEL) for s in (-1, 1)]; gable_roof(m, 9.6, 12, 3.0, 6.4, SLATE, .8, -.2); m.tri((-4.8, 3.0, 0), (4.8, 3.0, 0), (0, 9.4, 0), WOOD, (0, 0, -1)); m.tri((-4.8, 3.0, 12), (4.8, 3.0, 12), (0, 9.4, 12), WOOD, (0, 0, 1)); m.box(0, 0, -.05, 2.6, 2.5, .15, WOODD); m.box(0, 2.5, -.1, 3.2, .3, .3, STONEL)
+    m.box(0, 3.5, -.06, 2.6, 2.7, .12, '#2b211a'); lump(m, (0, 4.4, -.2), np.array((1.25, 1.1, .6)), 7, 7 if far else 11, STRAW, rough=.12); [m.box(x, 3.0, -.05, .12, 3.6 if abs(x) < 2 else 2.0, .1, WOODD) for x in (-3.0, -1.5, 1.5, 3.0)]; m.rod((2.2, 0, -1.4), (1.4, 4.0, -.2), .07, .07, 5, WOODL); m.rod((2.8, 0, -1.4), (2.0, 4.0, -.2), .07, .07, 5, WOODL); [m.rod((2.2 - .1 * k, .5 * k, -1.4 + .15 * k), (2.8 - .1 * k, .5 * k, -1.4 + .15 * k), .04, .04, 4, WOODL) for k in range(1, 8)]; return m
+
+
+@thing('ah_calvaire', 480, .4)
+def wayside_cross(far):      # a tall stone cross on three steps, flowers at its foot
+    m = K(21); [m.box(0, -.6 + k * .42, 0, 3.2 - k * .75, 1.0 if k == 0 else .44, 3.2 - k * .75, STONE if k % 2 else STONED) for k in range(3)]; m.box(0, .66, 0, 1.05, 1.5, 1.05, STONEL); m.box(0, 2.16, 0, 1.3, .2, 1.3, STONE); m.box(0, 2.3, 0, .46, 3.7, .42, STONEL); m.box(0, 4.6, 0, 2.1, .44, .42, STONEL); m.ring(0, 4.82, 0, .72, .1, 12 if far else 20, STONE); [m.ball(-1.1 + i * .37, .42, -1.2, .2, (RED, YELLOW, WHITE)[i % 3], 6) for i in range(7)]; return m
+
+
+@thing('ah_grumes', 420, .5)
+def logs(far):      # a stack of felled larch, eight metres long, three high
+    m = K(22); n = 7 if far else 12
+    for k in range(4):
+        for i in range(8 - k): x = (i - (7 - k) / 2) * .98; r = .46 + .04 * ((i * 7 + k * 3) % 3); y = .45 + k * .82; m.lathe(x, y, -4, [(.01, 0), (r, 0), (r, 8), (.01, 8)], n, hue('#6b4a34', '#8a6446', ((i + k) % 3) * .4), axis=(0, 0, 1)); m.lathe(x, y, -4.02, [(r * .94, 0), (.01, .01)], n, '#d8b27a', axis=(0, 0, -1))
+    [m.box(s * 4.3, -.4, z, .22, 2.6, .22, WOODD) for s in (-1, 1) for z in (-2.6, 2.6)]; return m
+
+
+@thing('ah_cabane', 480, .5)
+def stone_hut(far):      # a shepherd's hut of dry stone, round, its roof one ring laid on the other
+    m = K(23); n = 10 if far else 18; m.lathe(0, -.8, 0, [(3.0, 0), (2.9, 3.0)], n, STONE); [m.lathe(0, 2.2 + k * .42, 0, [(3.25 - k * .5, 0), (3.2 - k * .5, .42), (2.3 - k * .5 if k < 4 else .01, .43)], n, hue(STONE, (STONEL, STONED)[k % 2], .35)) for k in range(6)]; m.box(0, 0, -2.85, 1.1, 1.8, .5, '#26211d'); m.box(0, 1.8, -2.95, 1.7, .3, .6, STONEL); [m.box(s * .75, 0, -2.95, .36, 1.8, .5, STONEL) for s in (-1, 1)]; return m
+
+
+@thing('ah_cairn', 520, .4)
+def cairn(far):      # the traveller's cairn of a bare pass, a pole in its top
+    m = K(24); R = np.random.default_rng(24); n = 14 if far else 34
+    for k in range(n): u = k / n; y = .1 + 3.2 * u; r = 1.75 * (1 - u) ** .8; a = k * 2.4; s = .78 - .4 * u; lump(m, (r * .72 * math.cos(a), y, r * .72 * math.sin(a)), np.array((s * (.8 + .5 * R.random()), s * (.4 + .3 * R.random()), s * (.7 + .5 * R.random()))), 30 + k, 5 if far else 7, (STONE, STONEL, STONED, STONE)[k % 4], rough=.16)
+    m.rod((0, 3.2, 0), (.15, 6.2, 0), .07, .05, 5, WOODD); [m.tri((.08 + .03 * i, 5.9 - .45 * i, 0), (1.3 - .1 * i, 5.75 - .5 * i, .25), (.08 + .03 * i, 5.5 - .45 * i, 0), (RED, YELLOW, BLUE)[i], (0, 0, -1)) for i in range(3)]; [m.tri((.08 + .03 * i, 5.5 - .45 * i, .02), (1.3 - .1 * i, 5.75 - .5 * i, .27), (.08 + .03 * i, 5.9 - .45 * i, .02), (RED, YELLOW, BLUE)[i], (0, 0, 1)) for i in range(3)]; return m
+
+
+def milestone(k, lines):      # the kilometre stone of a French pass, grown to twice a man's height: white, its round head yellow
+    def f(far):
+        m = K(40 + k); m.box(0, -.6, 0, 2.6, .85, 1.4, STONED); m.box(0, .25, 0, 2.2, 2.3, .95, WHITE); n = 8 if far else 16; A = [math.pi * i / n for i in range(n + 1)]
+        for a, b in zip(A, A[1:]): p = lambda t, z: (1.1 * math.cos(t), 2.55 + 1.1 * math.sin(t), z); m.tri(p(a, -.475), p(b, -.475), (0, 2.55, -.475), YELLOW, (0, 0, -1)); m.tri(p(a, .475), p(b, .475), (0, 2.55, .475), YELLOW, (0, 0, 1)); m.face(p(a, -.475), p(b, -.475), p(b, .475), p(a, .475), YELLOW, (math.cos((a + b) / 2), math.sin((a + b) / 2), 0))
+        for i, (s, h) in enumerate(lines): text(m, s, 0, (2.72, 1.72, .85)[i], -.5, h, '#1d2024', 1.9)
+        return m
+    return f
+for k, q in enumerate(((('D 1085', .36), ('COL', .5), ('BAYARD', .5)), (('D 17', .36), ('COL DU', .5), ('NOYER', .5)), (('D 526', .36), ('COL', .5), ("D'ORNON", .5)))): thing(f'ah_borne{k}', 520, .4)(milestone(k, q))
+
+
 def main():
     from pack_kit import pack
     A = {n: two(f) for n, f in KIT.items()}; T = json.load(open(os.path.join(ROOT, 'models/nippon/tokyo-street.json'))); out = os.path.join(ROOT, 'models/alpedhuez/street.json'); os.makedirs(os.path.dirname(out), exist_ok=True)

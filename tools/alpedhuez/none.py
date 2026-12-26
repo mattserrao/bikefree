@@ -9,7 +9,7 @@ PLACES = 'routes/scenes/alpedhuez-places.bin.gz'; RAW = '30cafd62b'
 
 
 def main():
-    z = subprocess.check_output(['git', '-C', way.ROOT, 'show', f'{RAW}:{PLACES}']); open(os.path.join(way.ROOT, PLACES), 'wb').write(z); raw = gzip.decompress(z); n = struct.unpack('<I', raw[4:8])[0]; H = json.loads(raw[8:8 + n]); out, why, C = [], {}, []
+    z = subprocess.check_output(['git', '-C', way.ROOT, 'show', f'{RAW}:{PLACES}']); open(os.path.join(way.ROOT, PLACES), 'wb').write(z); raw = gzip.decompress(z); n = struct.unpack('<I', raw[4:8])[0]; H = json.loads(raw[8:8 + n]); out, why, C, near = [], {}, [], []
     for b in H['buildings']:
         p = np.array(b[2], float).reshape(-1, 2) / 10; x, y = p.T; area = abs(np.dot(x, np.roll(y, 1)) - np.dot(y, np.roll(x, 1))) / 2; m, r, sd = way.metre(b[0], b[1]); q = None
         wall = way.TREE.query(np.c_[(b[1] - way.LO0) * way.KX + x, (b[0] - way.LA0) * way.K + y])[0].min()
@@ -23,8 +23,11 @@ def main():
         elif 115930 < m < 116060 and sd > 0 and r < 75: q = 'bend 16'
         elif 120600 < m < 121060 and r < 60: q = 'bend 7'
         elif plan.CLIMB[0] < m < 124700 and area > 420 and r < 300: q = 'a slab on the climb'
+        elif r < 130 and m < 111000 and area > 480 and max(np.ptp(x), np.ptp(y)) > 30: q = 'a long slab by the road'
         elif r < 200 and area > 900: q = 'a great slab'
-        if not q: continue
+        if not q:
+            if r < 60: near.append([round(b[0], 6), round(b[1], 6), round(float(np.hypot(x, y).max()), 1)])      # (stays, close to the road: byway.py keeps clear of it)
+            continue
         out.append([round(b[0], 6), round(b[1], 6), 2]); why[q] = why.get(q, 0) + 1
         if q == 'a slab at the top' and r > 40:
             c = [(b[0] - way.LA0) * way.K, (b[1] - way.LO0) * way.KX]; which = 3 if area > 900 else 1 if area > 560 else 0
@@ -32,7 +35,7 @@ def main():
     from far_cover import read, write      # (house plots to grass: no grid of plot lines on the meadows)
     p_ = os.path.join(way.ROOT, PLACES); magic, H2, body = read(p_); L = H2['landcover']; a = np.frombuffer(body, np.uint8, L['nx'] * L['ny']).copy(); a[a == 10] = 4; write(p_, magic, H2, a.tobytes(), 'tools/alpedhuez/none.py'); ch = []
     for _, _, w, la, lo, m in C: R = way.row(m); dx, dy = (R[1] - lo) * way.KX, (R[0] - la) * way.K; ch.append([la, lo, w, round(math.degrees(math.atan2(dx, dy)) % 360, 1)])      # (its front to the road: a compass bearing)
-    json.dump({'none': sorted(out), 'chalets': ch}, open(os.path.join(way.HERE, 'houses.json'), 'w'), separators=(',', ':')); print(len(H['buildings']), 'buildings;', why, len(ch), 'chalets')
+    json.dump({'none': sorted(out), 'chalets': ch, 'near': near}, open(os.path.join(way.HERE, 'houses.json'), 'w'), separators=(',', ':')); print(len(H['buildings']), 'buildings;', why, len(ch), 'chalets')
 
 
 if __name__ == '__main__': main()
