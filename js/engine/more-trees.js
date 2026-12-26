@@ -2,6 +2,7 @@
 // Britain) and the redwoods of Big Sur, which had fallen back to a hemlock. A tree that species.js has no name for is not drawn
 // at all, so a new kind goes here: its row in KINDS, and a form if none of trees.js fits. Joined to the engine by one line in
 // species.js and three in trees.js. Look at them: node tools/showcase/rshoot.mjs bigsur --line "t.jpg::redwood,saguaro::{}"
+import { CANARY_KINDS, CANARY_FORMS, CANARY_BARK, CANARY_CROWNS } from './canary-trees.js';
 import * as THREE from '../../vendor/three.js';
 import { GUM_KINDS, GUM_FORMS, GUM_BARK, GUM_CROWNS } from './gum-trees.js';
 import { NORTH_KINDS } from './north-trees.js';
@@ -190,3 +191,4 @@ import { KIGALI_KINDS } from './kigali-trees.js';
 Object.assign(KINDS, KIGALI_KINDS);      // (Kigali's avenues and gardens, by name only: kigali-trees.js)
 Object.assign(KINDS, RIO_KINDS); Object.assign(FORMS, RIO_FORMS); Object.assign(BARK_MORE, RIO_BARK); Object.assign(CROWNS_MORE, RIO_CROWNS);
 Object.assign(KINDS, AVENUE_KINDS); Object.assign(FORMS, AVENUE_FORMS); Object.assign(BARK_MORE, AVENUE_BARK); Object.assign(CROWNS_MORE, AVENUE_CROWNS);      // (the old redwood groves, by name only: avenue-redwoods.js [giants treatment])
+Object.assign(KINDS, CANARY_KINDS); Object.assign(FORMS, CANARY_FORMS); Object.assign(BARK_MORE, CANARY_BARK); Object.assign(CROWNS_MORE, CANARY_CROWNS);      // [timanfaya treatment] (the Canary palm, by name only)

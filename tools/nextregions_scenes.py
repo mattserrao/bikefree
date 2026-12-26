@@ -133,20 +133,14 @@ def masca():
     S['viewLanes'] = open_view((CHE - 60, MAS + 300, 80), (7200, 8200, 60)); S['finishView'].update(bearingDeg=200); S['qcAccept'] = [{'check': 'verge-step', 'fromM': 2780, 'toM': 2880, 'why': 'a grassed bank on the inside of a bend, a centimetre over the limit (looked at from the saddle)'}]; return S
 
 
-def timanfaya():
-    FIRE, CAM, CTR, MAN, GER, GE2, UGA = 5880, 4750, 11360, 14010, 32860, 38400, 39300
-    S, END, FIN, R = island('timanfaya', 'Lanzarote', 'Lanzarote', 'A lap of the island that burned for six years. From white Yaiza straight across the lava sea of Timanfaya, black and brown to the horizon with the Fire Mountains red on the left; through the low white villages round Mancha Blanca, '
-        'and back down La Geria, where every vine grows in its own pit of black ash behind a half-moon of stones. Few climbs, no trees, and always the wind.', 32013,
-        [sight('Montañas del Fuego', 29.0060, -13.7530, 510, 2200), sight('La Geria', 28.9720, -13.7070, heightM=60, wideM=800)], [{'mix': {'palmizio': .7, 'cardonero': .3}}], (50, 160), preview=FIRE + 1200)
-    S['vegetation']['zones'].update(broadleaf={'palmizio': 1}, conifer={'palmizio': 1}, alpine={'palmizio': 1}); S['vegetation'].update(forestDensity=.02, coverBoost=.8, vergeDensity=.35, bareAboveM=9000); S['road']['zones'][0].update(edges=True, centre=1, pavedM=6.6, surface='fresh', tone=.95)
-    S['sound'] = {'note': 'the trade wind, tyres on smooth tarmac, camel bells at the foot of the Fire Mountains, a cockerel in Yaiza', 'base': {'woods': .05, 'open': .5}}
-    climbs(S, ('Montañas del Fuego', 1200, 6200)); zones(S, (0, END, {'surface': 'fresh', 'tone': .98, 'edges': True, 'centre': 1, 'pavedM': 6.8}))
-    S['homes']['fields'] = [{'fromM': a, 'toM': b, 'side': sd, 'offM': [9, 70], 'asset': ['fm_zoco'], 'crop': .92} for a, b in ((GER - 900, GE2),) for sd in ('left', 'right')] + [{'fromM': 26000, 'toM': 28200, 'side': sd, 'offM': [10, 46], 'asset': ['fm_zoco']} for sd in ('left', 'right')]
-    S['homes']['place'] = [{'asset': a, 'atM': m, 'side': sd, 'offM': 22} for a, m, sd in (('gc_bodega', 33900, 'right'), ('gc_bodega', 35600, 'left'), ('gc_bodega', 37200, 'right'), ('gc_aljibe', 29900, 'left'), ('gc_gofio', 15600, 'right'))]
-    S['raceDay'] = CAN.race(FIN, END, [crowd(0, 220, .7, 2, .88, 'Yaiza'), crowd(FIRE - 80, FIRE + 80, .3, 2, .85, 'Timanfaya'), crowd(MAN - 60, MAN + 100, .4, 2, .88, 'Mancha Blanca'), crowd(35500, 35700, .4, 2, .88, 'La Geria'), crowd(FIN - 260, END, 1.1, 3, .95, 'Yaiza')], ['LANZAROTE', 'TIMANFAYA', 'LA GERIA ♥'], 32013, kom=[(6200, 'Montañas del Fuego')])
-    S['boards'] = boards(CAN, ('info', 60, 'Vuelta de Fuego', (f'{END / 1000:.1f} km',)), ('info', 2600, 'Parque Nacional', ('de Timanfaya',)), ('info', CTR - 200, 'Centro de Visitantes', ()), ('town', MAN - 300, 'Mancha Blanca', ()), ('town', 14900, 'La Vegueta', ()), ('town', 22300, 'Tiagua', ()), ('info', GER, 'La Geria', ('Bodegas',)), ('town', UGA - 200, 'Uga', ()), ('town', END - 500, 'Yaiza', ()))
-    P = S['place']; P += [put('gk_cono', 8600, 'left', 620, clearM=170), put('gk_conoroto', 10300, 'right', 520, clearM=130), put('gk_conoroto', 30800, 'left', 560, clearM=130), put('gk_mirador', 35000, 'left', 13, clearM=8), put('gk_mirador', FIRE + 400, 'right', 13, clearM=8)] + CAN.parked(R, [(CAM, 'left'), (CAM + 40, 'left'), (CTR, 'right'), (MAN + 60, 'left'), (33950, 'left'), (35640, 'right')])
-    return S
+def timanfaya():      # [timanfaya treatment, 25 Dec 2026] a road of its own, 20 km, one way, from Yaiza to the burning mountain; the road, the land, the fire and all that stands there: tools/timanfaya/
+    from timanfaya import dress, stretches as M, sights
+    S, END, FIN, R = island('timanfaya', 'Lanzarote', 'Lanzarote', 'Out of white Yaiza with its green shutters, through La Geria, where every vine grows in its own pit of black ash, and into a sea of frozen lava. Red craters close in on both sides and camels cross the ash. Then the road goes underground, past lava that still glows and a lake as still as glass, and comes out above El Golfo as the sun sinks into the Atlantic. Night falls on the climb to the Fire Mountains, and this time they are burning.', 32013,
+        sights(sight), [{'mix': {'palmizio': .7, 'cardonero': .3}}], (52, 150), preview=M.HOLLOW)
+    climbs(S, ('Montañas del Fuego', M.UP, END - 60)); zones(S, (0, END, {'surface': 'fresh', 'tone': .90, 'edges': True, 'centre': 1, 'pavedM': 6.8}))
+    S['raceDay'] = CAN.race(FIN, END, [crowd(0, 214, .8, 2, .9, 'Yaiza'), crowd(M.BODEGA - 60, M.BODEGA + 64, .3, 1, .85, 'La Geria'), crowd(M.VILLAGE - 70, M.VILLAGE + 80, .5, 2, .9, 'El Golfo'), crowd(FIN - 260, END, 1.1, 3, .96, 'Montañas del Fuego')], ['LANZAROTE', 'FUEGO', 'LA GERIA ♥', 'EL GOLFO'], 32013, kom=[(END - 60, 'Montañas del Fuego')])
+    S['boards'] = boards(CAN, ('info', 120, 'Vuelta de Fuego', (f'{END / 1000:.1f} km',)), ('town', 330, 'Yaiza', ()), ('info', M.GERIA + 60, 'La Geria', ('Bodegas',)), ('info', M.LAVA + 40, 'Parque Nacional', ('de Timanfaya',)), ('info', M.TUBE - 170, 'Cueva del Lago', ('700 m',)), ('town', M.VILLAGE - 190, 'El Golfo', ()), ('info', M.UP + 40, 'Montañas del Fuego', (f'{(END - M.UP) / 1000:.1f} km',)))
+    return dress(S, dict(END=END, FIN=FIN, R=R, put=put, at=at, along=along, CAN=CAN))
 
 
 # ====================================================================================== the other seven regions

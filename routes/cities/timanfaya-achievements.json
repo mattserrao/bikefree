@@ -5,40 +5,49 @@
  "sets": {
   "vuelta": [
    {
-    "id": "fuego",
-    "name": "Montañas del Fuego",
-    "lat": 28.998764,
-    "lon": -13.739418,
-    "r": 80
-   },
-   {
-    "id": "blanca",
-    "name": "Mancha Blanca",
-    "lat": 29.042061,
-    "lon": -13.686653,
+    "id": "yaiza",
+    "name": "Yaiza",
+    "lat": 28.954394,
+    "lon": -13.759867,
     "r": 80
    },
    {
     "id": "geria",
     "name": "La Geria",
-    "lat": 28.970381,
-    "lon": -13.710382,
+    "lat": 28.965076,
+    "lon": -13.73847,
     "r": 80
    },
    {
-    "id": "uga",
-    "name": "Uga",
-    "lat": 28.947936,
-    "lon": -13.742086,
+    "id": "rojo",
+    "name": "Caldera Roja",
+    "lat": 28.98666,
+    "lon": -13.780029,
     "r": 80
+   },
+   {
+    "id": "golfo",
+    "name": "El Golfo",
+    "lat": 28.990259,
+    "lon": -13.819227,
+    "r": 80
+   }
+  ],
+  "lago": [
+   {
+    "id": "lago",
+    "name": "The lake in the lava tube",
+    "lat": 28.981076,
+    "lon": -13.800716,
+    "r": 60
    }
   ],
   "finish": [
    {
     "id": "finish",
     "name": "Meta, Lanzarote",
-    "lat": 28.955571,
-    "lon": -13.764463,
+    "lat": 29.011303,
+    "lon": -13.764925,
     "r": 40
    }
   ]
@@ -46,8 +55,8 @@
  "achievements": [
   {
    "id": "timanfaya-vuelta",
-   "name": "Lap of fire",
-   "description": "Ride past the Fire Mountains, Mancha Blanca, La Geria and Uga",
+   "name": "Island of fire",
+   "description": "Ride through Yaiza, La Geria, the red craters and El Golfo",
    "icon": "landmark",
    "criteria": {
     "type": "visit",
@@ -57,21 +66,33 @@
    }
   },
   {
+   "id": "timanfaya-lago",
+   "name": "No bottom",
+   "description": "Pass the lake inside the lava tube",
+   "icon": "landmark",
+   "criteria": {
+    "type": "visit",
+    "sets": [
+     "lago"
+    ]
+   }
+  },
+  {
    "id": "timanfaya-climb",
    "name": "Hot tarmac",
-   "description": "Climb from Yaiza into the lava",
+   "description": "Climb from the sea to the burning crater",
    "icon": "kom",
    "criteria": {
     "type": "segments",
     "ids": [
-     "timanfaya-climb-fire-mountains"
+     "timanfaya-climb-into-the-fire"
     ]
    }
   },
   {
    "id": "timanfaya-stage",
    "name": "Lanzarote finisher",
-   "description": "Finish the Vuelta de Fuego in Yaiza",
+   "description": "Finish the Vuelta de Fuego below the burning crater",
    "icon": "distance",
    "criteria": {
     "type": "visit",
@@ -92,13 +113,24 @@
    }
   },
   {
-   "id": "timanfaya-ride-42",
+   "id": "timanfaya-all-koms",
+   "name": "King of the Fire Mountains",
+   "description": "Complete every timed climb in Lanzarote (2)",
+   "icon": "kom",
+   "criteria": {
+    "type": "segments",
+    "kind": "climb",
+    "all": true
+   }
+  },
+  {
+   "id": "timanfaya-ride-20",
    "name": "Big day out in Lanzarote",
-   "description": "Ride 42 km in Lanzarote in one ride",
+   "description": "Ride 20 km in Lanzarote in one ride",
    "icon": "distance",
    "criteria": {
     "type": "distance",
-    "km": 42,
+    "km": 20,
     "scope": "ride"
    }
   },
@@ -123,6 +155,14 @@
     "km": 500,
     "scope": "total"
    }
+  }
+ ],
+ "retired": [
+  {
+   "id": "timanfaya-ride-42",
+   "name": "Big day out in Lanzarote",
+   "description": "Ride 42 km in Lanzarote in one ride",
+   "icon": "distance"
   }
  ]
 }
