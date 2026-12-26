@@ -1,0 +1,29 @@
+"""The stone that holds the bends up: pale coped walls on the falling side of every leg (js/world/toolbox/roadside/terrace-walls.js), so that from Gletsch the zigzag beside the ice reads as one sight, and from above as a ribbon."""
+from . import way
+
+LOWER, UPPER = (6880, 8900), (11080, 14760)
+STEP, FLOAT, MESH = 'verge-step', 'road-floating', 'mesh-coarse'
+BAYS = []
+
+
+def hill(side, a, b):      # stretches of a leg with the mountain on this side: no wall there
+    out = []
+    for m in range(a, b, 5):
+        if ('right' if way.side_up(m) > 0 else 'left') == side and min(abs(m - q) for q in way.BENDS) > 30:
+            if out and m - out[-1][1] <= 5: out[-1][1] = m
+            else: out.append([m, m])
+    return [[p - 4, q + 4] for p, q in out if q - p > 15]
+
+
+def legs(a, b):      # between the bends' tips
+    marks = [a - 7, *[m for m in way.BENDS if a < m < b], b + 7]; return [(p + 7, q - 7) for p, q in zip(marks, marks[1:]) if q - p > 24]
+
+
+def apply(S, api):
+    grey = {'color': '#8a867d', 'cope': '#b5b0a5', 'offM': 4.72, 'parapetM': .74, 'leanM': .42, 'verge': '#77715f', 'maxM': 15, 'pierM': 0, 'minDropM': 1.1}
+    S['terraceWalls'] = [{'fromM': a, 'toM': b, **grey, 'side': sd, 'gaps': hill(sd, a, b), 'bays': [q for q in BAYS if q[1] == sd]} for a, b in (LOWER, UPPER) for sd in ('left', 'right')]
+    span = lambda q: [{**q, 'fromM': a, 'toM': b} for a, b in ((q['fromM'], min(q['toM'], LOWER[0])), (max(q['fromM'], LOWER[1]), min(q['toM'], UPPER[0])), (max(q['fromM'], UPPER[1]), q['toM'])) if b - a > 25]
+    S['mountainRoad']['guardwalls'] = [p for q in S['mountainRoad']['guardwalls'] for p in span(q)]
+    S['hairpinWalls']['skip'] = S['hairpinWalls'].get('skip', []) + [list(LOWER), list(UPPER)]
+    S['groundMesh'].update(easeM=[5.2, 24], terraces=[[a, b] for q in (LOWER, UPPER) for a, b in legs(*q)])
+    S['place'] = [p for p in S['place'] if p['asset'] not in ('al_wehrstein', 'al_geroell', 'al_zaun')]
