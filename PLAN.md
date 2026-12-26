@@ -3015,6 +3015,13 @@ User: "Merge the open PR first, then work on a new test branch. List the action 
 - Late tweak: five of eight barrio house variants are bare brick between columns; wall paint softened; red removed from road graffiti inks (it smeared into blobs).
 - Checks: Balanced 150–258 calls, 1.10–1.81 M tris; phone (low) renderer peak 705 MB; qc_course strict OK; qc:trees 0 overhangs.
 
+## v1.135.1 — Finish views of London, Hanoi and Falls Creek; Hanoi's houses off the pavement (branch `finish-views-2-test`, PR #390, 26 Dec)
+
+- **Hanoi:** 78 of the map's houses stood on the pavement or in the road (the review saw one, km 11.2). `tools/hanoi/onwalk.json` lists their outlines, `tools/hanoi/city.py` drops them, infill closes the row where it runs. The finish looks at 272° (`FINISH_LOOK` in `tools/finish.py`): Turtle Tower, the temple, the red bridge.
+- **London:** no left-hand lamp or tent (`raceDay.tentSide`) before the Palace; the three stubs of Queens Gardens are gone (`SKIP`); `avenue.asides` lie under the join of the Memorial's pavement, which had holes.
+- **Falls Creek:** the finish looks at 285°: the first lodges, the last bend, the valley.
+- Not checked: motion, frame rate, a real phone.
+
 ## v1.27.0 — Patagonia row, Athens, the region toolbox (branch `patagonia-test`, 18 Dec)
 
 Owner: a new region on the new toolbox, measured "out of the box"; then its faults fixed in the toolbox, one rebuild, and Athens polished numbers-first; "yes" to kit and merge.
@@ -4149,12 +4156,13 @@ One damp road surface with about 200 junctions, PPG Place as mirrored glass, the
 - [x] Shared engine: distance to the road line for trees and poles, heights kept for things at sea, homes by their front door, rock, wet roads, own weather on five routes, Uyuni's gold and mirror
 - [ ] Still open: famous sights, repeated faults, the weakest routes (Project doc route-audit-fixes-2026-12-23)
 
-## v1.134.1 — Finish views of London, Hanoi and Falls Creek; Hanoi's houses off the pavement (branch `finish-views-2-test`, PR #390, 26 Dec)
+## v1.135.0 — Icefields Parkway: the Pittsburgh treatment (branch `treat-icefields-test`, PR #378, 26 Dec)
 
-- **Hanoi:** 78 of the map's houses stood on the pavement or in the road (the review saw one, km 11.2). `tools/hanoi/onwalk.json` lists their outlines, `tools/hanoi/city.py` drops them, infill closes the row where it runs. The finish looks at 272° (`FINISH_LOOK` in `tools/finish.py`): Turtle Tower, the temple, the red bridge.
-- **London:** no left-hand lamp or tent (`raceDay.tentSide`) before the Palace; the three stubs of Queens Gardens are gone (`SKIP`); `avenue.asides` lie under the join of the Memorial's pavement, which had holes.
-- **Falls Creek:** the finish looks at 285°: the first lodges, the last bend, the valley.
-- Not checked: motion, frame rate, a real phone.
+- Accepted by the owner on 26 Dec 2026. A clear late-September morning, golden larches: Lake Louise and its train, Herbert Lake, an old burn, Hector Lake, the Bow's gravel river, elk and a grizzly, ice breaking off the Crowfoot, Bow Lake with its glacier and red-roofed lodge, a larch avenue, and a finish that looks down on Peyto Lake.
+- Liberties he agreed to: the valley drawn together (42.3 → 24.16 km, about 462 m up), a new last 500 m to the view over Peyto Lake, Bow Lake larger than life with its glacier behind the water.
+- Built in `tools/icefields/`, models in `models/icefields/`. New, off unless asked: `js/engine/rockies-trees.js`, `iceTongues.pale` and `brokenM`, `braids[].colors.soft`. For every route: Canada's race flags carry the maple leaf; a route may swap the serviceberry for a tree of its own.
+- Going-to-the-Sun is built from the route's old scene, kept in `tools/icefields/template.json`.
+- **Review agent 17/30, own score 26/30 after the fixes.** Heaviest of 11 places 175 draws, 1.98 M triangles, shadows counted. Left: the same clouds hang ahead at km 15–24, lay-bys show their edge, lakes very bright in rain. Not checked: real frame rate, motion, a real phone.
 
 ## v1.134.0 — Dalsnibba: the Pittsburgh treatment (branch `treat-dalsnibba-test`, PR #380, 26 Dec)
 

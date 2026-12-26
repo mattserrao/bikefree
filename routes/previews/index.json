@@ -618,21 +618,21 @@
     "caption": "Start · Lake Louise",
     "role": "start",
     "atM": 20,
-    "v": "d14372e8"
+    "v": "40bdc88e"
    },
    {
-    "file": "icefields-35610.webp",
+    "file": "icefields-18860.webp",
     "caption": "Highlight · Bow Lake",
     "role": "highlight",
-    "atM": 35610,
-    "v": "07d08312"
+    "atM": 18860,
+    "v": "ee35eb4b"
    },
    {
-    "file": "icefields-11300.webp",
-    "caption": "Climb · 8 %",
+    "file": "icefields-23520.webp",
+    "caption": "Climb · Bow Summit, 6 %",
     "role": "climb",
-    "atM": 11300,
-    "v": "e3a3af72"
+    "atM": 23520,
+    "v": "59b39da6"
    }
   ],
   "jaizkibel": [
