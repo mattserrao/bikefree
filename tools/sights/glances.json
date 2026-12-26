@@ -2861,6 +2861,19 @@
    "wideDeg": -12
   },
   {
+   "name": "The fort of Gomagoi",
+   "fromM": 6318,
+   "toM": 6352,
+   "lat": 46.5781912,
+   "lon": 10.5420333,
+   "topM": 12,
+   "maxDeg": 26,
+   "backM": 3,
+   "wideDeg": 2,
+   "downDeg": -3,
+   "easeM": 24
+  },
+  {
    "name": "The Ortler over the hay meadows",
    "fromM": 8880,
    "toM": 9120,
@@ -2918,7 +2931,7 @@
    "downDeg": -9,
    "easeM": 70,
    "clearM": 120,
-   "wideDeg": 6
+   "wideDeg": -8
   },
   {
    "name": "A window in the woods",

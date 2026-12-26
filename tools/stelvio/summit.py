@@ -14,6 +14,8 @@ def apply(S, api):
     pin('al_gasthof', 14572, -21, 0); [it('sv_tisch', 14530 + 5 * i, 'left', l, rot=30 * i) for i, l in enumerate((12, 15, 11.5, 14.5, 12))]; [it('sv_trog', m, 'left', 7.4) for m in (14524, 14532, 14540, 14548)]; it('sv_fernrohr', 14516, 'left', 14, rot=180); it('sv_wimpel', 14536, 'left', 18.5)
     people(S, (14538, 'left', [10, 15], 14, 7, 'talk', 'around'), (14514, 'left', [12, 14], 3, 2, 'talk', 'away'))
     S['roadKit']['bare'] = [[m, -15, 15] for m in (14470, 14492, 14514, 14536, 14558, 14580, 14600)]
+    # the last old snow in the grass, thicker as the road climbs
+    [it('sv_schnee', m, way.uphill(m), 8.6 + (m // 10) % 4, rot=m % 360, scale=round(.7 + .5 * (m - 16000) / 1200, 2), up=-.05) for m in (16060, 16230, 16340, 16470, 16590, 16660, 16760, 16850, 16930, 17010, 17080, 17160)]
     # ---- Franzenshöhe
     pin('ic_franzen', 17914, -18.5, 0, 0, clearM=14); [it('sv_tisch', 17868 + 5 * i, 'left', l, rot=25 * i) for i, l in enumerate((13, 16.5, 12.5, 16, 13))]; [it('sv_liege', 17940 + 3 * i, 'left', 13.5, rot=180 + 8 * i) for i in range(6)]; it('sv_schneefels1', 17968, 'left', 18); [sat(S, *way.at(17940 + 3 * i, -13.5), way.h(17940 + 3 * i), way.head(17940) - 90) for i in (0, 1, 3, 5)]
     [pin('al_flaggat' if False else 'gk_stange', m, -9.2) for m in (17860, 17884, 17920, 17950)]; it('sv_wimpel', 17872, 'left', 9.6); it('sv_wimpel', 17930, 'left', 9.6); it('sv_baecker', 17858, 'left', 11, rot=-10); people(S, (17884, 'left', [10.5, 15], 18, 9, 'talk', 'around'), (17934, 'left', [8, 10], 8, 6, 'cheer', 'road'))

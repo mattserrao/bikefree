@@ -18,10 +18,10 @@ def lerp(m, k):
 
 
 def foot(m, side):
-    d = 4.75
-    for a, b, l in CROWD: k = max(0, min(1, (m - a + 40) / 40, (b + 40 - m) / 40)); d = max(d, 4.75 + (l - 4.75) * k)
+    d = 4.42
+    for a, b, l in CROWD: k = max(0, min(1, (m - a + 40) / 40, (b + 40 - m) / 40)); d = max(d, 4.42 + (l - 4.42) * k)
     for q, sd, half, l in NICHES:
-        if sd == side: k = max(0, min(1, (half + 12 - abs(m - q)) / 12)); d = max(d, 4.75 + (l - 4.75) * k * k * (3 - 2 * k))
+        if sd == side: k = max(0, min(1, (half + 12 - abs(m - q)) / 12)); d = max(d, 4.42 + (l - 4.42) * k * k * (3 - 2 * k))
     return d
 
 
@@ -33,6 +33,6 @@ def tall(m, right):
 
 def apply(S, api):
     ms = range(FROM, HIGH[-1][0] + 1, STEP); dm = lambda f: [round(10 * f(m)) for m in ms]
-    S['mountainRoad']['snowWalls'] = {'fromM': FROM, 'stepM': STEP, 'left': dm(lambda m: tall(m, False)), 'right': dm(lambda m: tall(m, True)), 'latL': dm(lambda m: foot(m, 'left')), 'latR': dm(lambda m: foot(m, 'right')), 'backM': 12, 'ragsToM': 18040, 'seed': 9}
-    S['place'] = [p for p in S['place'] if not p['asset'].startswith('ic_neve')]; S['mountainRoad'].pop('snowbanks', None); S['snowLineM'] = 2090
+    S['mountainRoad']['snowWalls'] = {'fromM': FROM, 'stepM': STEP, 'left': dm(lambda m: tall(m, False)), 'right': dm(lambda m: tall(m, True)), 'latL': dm(lambda m: foot(m, 'left')), 'latR': dm(lambda m: foot(m, 'right')), 'backM': 12, 'crisp': 1, 'ragsToM': 18040, 'seed': 9}
+    S['place'] = [p for p in S['place'] if not p['asset'].startswith('ic_neve')]; S['mountainRoad'].pop('snowbanks', None); S['snowLineM'] = 2150
     S['snowPatches'] = []; S['verge']['poles'] = [{'fromM': 16400, 'toM': 17250, 'spacingM': 45}]; S['verge']['debris'] = []

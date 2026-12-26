@@ -23,7 +23,7 @@ def mountain():
 KIT = {}
 # built for other rides and wanted here too: file → names (copied, so that this ride need not load the whole of them)
 FROM = {'models/glockner/road.json': ['gk_heu', 'gk_stoss', 'gk_alm', 'gk_saege', 'gk_crag', 'gk_cragb', 'gk_fraese', 'gk_ski', 'gk_schneemann', 'gk_loch', 'gk_terrasse', 'gk_stange', 'gk_steinbock', 'gk_steinbockb'],
-        'models/icone/stelvio.json': ['al_bil', 'al_bilb', 'al_motorrad', 'al_flaggat', 'al_benk', 'al_chalet', 'al_chaletb', 'al_stadel', 'al_stand', 'al_steinmann', 'al_alphorn', 'al_holz', 'al_gasthof', 'al_marmot', 'al_madonna', 'ic_passhotel', 'ic_passhotelb', 'ic_passhotelc', 'ic_tibet', 'ic_franzen', 'ic_forte', 'ic_maglie', 'ic_stele', 'ic_turm']}
+        'models/icone/stelvio.json': ['al_bil', 'al_bilb', 'al_motorrad', 'al_flaggat', 'al_benk', 'al_chalet', 'al_chaletb', 'al_stadel', 'al_stand', 'al_steinmann', 'al_alphorn', 'al_holz', 'al_gasthof', 'al_marmot', 'al_madonna', 'al_kapelle', 'ic_passhotel', 'ic_passhotelb', 'ic_passhotelc', 'ic_tibet', 'ic_franzen', 'ic_forte', 'ic_maglie', 'ic_stele', 'ic_turm']}
 
 
 def main():

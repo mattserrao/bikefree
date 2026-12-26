@@ -74,7 +74,12 @@ SEAT = (np.arange(len(way.A)) * way.STEP, way.A[:, 2] - .14)
 def shape(h, lat, lon):
     lat, lon = np.broadcast_to(lat, h.shape), np.broadcast_to(lon, h.shape); r, m, side, road, up = near(lat, lon); g = view(h, lat, lon); g = mountain(g, lat, lon); h = h + (g - h) * S(250, 600, r)
     h = streams(h, lat, lon, r, road); smooth = np.interp(m, SEAT[0], SEAT[1]); h = h + (smooth - h) * S(15.5, 9.0, r)      # (its own seat: level with the road for some nine metres, or the ground's mesh cuts through its edge)
-    return pads(terraces(h, lat, lon, r, m, road), lat, lon, r, m)
+    return saddle(pads(terraces(h, lat, lon, r, m, road), lat, lon, r, m), lat, lon)
+
+
+def saddle(h, lat, lon):      # past the finish the pass stands open: the road runs on over the crest and away, peaks beyond
+    e = way.row(way.END); x, y = (lon - e[1]) * KX, (lat - e[0]) * K; f = x * e[4] + y * e[3]; k = np.abs(x * e[3] - y * e[4]); lid = e[2] - .2 + .012 * np.minimum(f, 60) - .11 * np.maximum(0, f - 45) + np.maximum(0, k - 26) * .30
+    return h + (np.minimum(h, lid) - h) * S(1, 14, f) * S(520, 380, f) * S(150, 100, k)
 
 
 def gardens():
