@@ -9,7 +9,7 @@ def kit(S): return S.setdefault('roadKit', {'kit': KIT, 'walls': True, 'lie': {'
 def adder(S):
     T = kit(S); return lambda a, m, sd, lat, **o: T.append({'asset': a, 'atM': round(float(m), 2), 'side': sd, 'lat': round(float(lat), 1), **o})
 def people(S, *Q):      # (metre, side, lat [from, to], along, how many, pose, face)
-    S.setdefault('roadsidePeople', []).extend({'atM': m, 'side': sd, 'lat': l, 'alongM': a, 'count': n, 'pose': p, 'face': f, 'look': {'shorts': .6, 'caps': .5, 'packs': .35 if m > 9000 else .05}} for m, sd, l, a, n, p, f in Q)
+    S.setdefault('roadsidePeople', []).extend({'atM': m, 'side': sd, 'lat': l, 'alongM': a, 'count': n, 'pose': p, 'face': f, **({'roadYM': .125} if m < 470 or 6930 < m < 7470 else {}), 'look': {'shorts': .6, 'caps': .5, 'packs': .35 if m > 9000 else .05}} for m, sd, l, a, n, p, f in Q)
 def wall(it, a, b, sd, l): [it('tm_muret', m + 2, sd, l, foot=False) for m in range(int(a), int(b) - 3, 4)]
 def on(m, sd, lat, width):      # the metre at which `width` metres of front, lat from the road's middle, are used up
     sg = 1 if sd == 'right' else -1; p = plan.xy(*way.at(m, sg * lat)); d = 0; m0 = m
@@ -50,7 +50,7 @@ def apply(S, api):
         if k % 5 == 3 and not (m < 200 or 7110 < m < 7350): it('sv_tisch', m - 2, c, 6.9, y=round(way.h(m - 2) + .1, 2), rot=40 * k)
     [it('sv_wimpel', m, sd, 7.2, y=round(way.h(m) + .1, 2)) for m, sd in ((210, 'left'), (330, 'right'), (420, 'left'), (6950, 'right'), (7120, 'left'), (7250, 'right'), (7430, 'left'))]
     people(S, (133, 'right', [9.5, 20], 16, 12, 'talk', 'around'), (275, 'left', [7, 11], 24, 9, 'mixed', 'road'), (360, 'left', [5.6, 7.4], 26, 9, 'cheer', 'road'), (410, 'right', [5.6, 7.4], 26, 8, 'mixed', 'road'), (6990, 'left', [5.6, 7.4], 30, 9, 'cheer', 'road'), (7074, 'left', [9, 16], 18, 11, 'talk', 'around'), (7316, 'right', [6, 11], 26, 13, 'mixed', 'road'), (7420, 'left', [5.6, 7.4], 30, 9, 'talk', 'around'), (7040, 'right', [5.6, 7.4], 30, 8, 'mixed', 'road'))
-    [it('sv_trog', m, sd, l, y=round(way.h(m) + .1, 2), foot=False, rot=90) for m in (6932, 7468) for sd in ('left', 'right') for l in (5.2, 7.4)]
+    [it('sv_trog', m, sd, l, y=round(way.h(m) + .1, 2), foot=False, rot=90) for m in (468, 6932, 7468) for sd in ('left', 'right') for l in (5.2, 7.4)]
     # the castle on its hill (ground.py raises it), orchards and garden walls between the town and Esterre
     x, y, z = plan.CASTLE; r = way.row(1000); S['roadKit']['items'].append({'asset': 'tm_chateau', 'atM': 1000, 'side': 'left', 'lat': 100, 'll': list(plan.ll(x, y)), 'yaw': plan.CASTLE_YAW, 'y': z, 'foot': False})
     wall(it, 484, 640, 'left', 6.6); wall(it, 484, 700, 'right', 6.6); wall(it, 760, 900, 'left', 6.6); it('tm_ferme', 930, 'right', 16)

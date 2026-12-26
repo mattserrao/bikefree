@@ -124,10 +124,11 @@ def farm(far):      # a farmhouse: the dwelling and the byre under one long roof
 @thing('tm_eglise', 1500)
 def church(far):      # Saint-André of Luz: a fortified church, its square tower and its ring wall both with battlements
     m = K(72); W2 = '#a39d90'; teeth = lambda x0, x1, z, y, n, ax=0: [m.box(x if not ax else z, y, z if not ax else x, (x1 - x0) / n * .55 if not ax else .7, .95, .7 if not ax else (x1 - x0) / n * .55, W2) for x in np.linspace(x0, x1, n)]
-    m.box(-6, -1, 9, 8, 19, 8, W2); [teeth(-9.6, -2.4, z, 18, 5) for z in (5.3, 12.7)]; [teeth(5.4, 12.6, x, 18, 5, 1) for x in (-9.65, -2.35)]; roof_y = 18.2; P = [(-9.2, roof_y, 5.8), (-2.8, roof_y, 5.8), (-2.8, roof_y, 12.2), (-9.2, roof_y, 12.2)]; [m.tri(P[i], P[(i + 1) % 4], (-6, 25.5, 9), SLATE, ((P[i][0] + P[(i + 1) % 4][0]) / 2 + 6, 1, (P[i][2] + P[(i + 1) % 4][2]) / 2 - 9)) for i in range(4)]
+    D = hue(W2, '#000000', .3) if not far else W2; far or (rubble(m, -10, -2, 0, 18, 5, W2, k=1.35), rubble(m, 5, 13, 0, 18, -10, W2, -1, None, 1, 1.35), rubble(m, -22, -3.5, 0, 4.2, -.4, W2, k=1.2), rubble(m, 3.5, 22, 0, 4.2, -.4, W2, k=1.2), [rubble(m, 0, 18, 0, 4.2, s * 22, W2, s, None, 1, 1.4) for s in (-1, 1)], rubble(m, -2, 16, 2, 8.5, 5, W2, k=1.35))
+    m.box(-6, -1, 9, 8, 19, 8, D); [teeth(-9.6, -2.4, z, 18, 5) for z in (5.3, 12.7)]; [teeth(5.4, 12.6, x, 18, 5, 1) for x in (-9.65, -2.35)]; roof_y = 18.2; P = [(-9.2, roof_y, 5.8), (-2.8, roof_y, 5.8), (-2.8, roof_y, 12.2), (-9.2, roof_y, 12.2)]; [m.tri(P[i], P[(i + 1) % 4], (-6, 25.5, 9), SLATE, ((P[i][0] + P[(i + 1) % 4][0]) / 2 + 6, 1, (P[i][2] + P[(i + 1) % 4][2]) / 2 - 9)) for i in range(4)]
     for x in (-7.3, -4.7): m.box(x, 13.4, 4.96, 1.1, 2.6, .12, '#2a2622'); m.lathe(x, 16, 5.0, [(.55, 0), (.55, .08), (.02, .09)], 10, '#2a2622', axis=(0, 0, -1))
-    m.box(7, -1, 9.5, 18, 9.5, 9, W2); m.saddle(-2, 16, 5, 14, 8.5, 6.2, SLATE2, over=.4, gable=W2); m.lathe(16, -1, 9.5, [(4.6, 0), (4.6, 8.4), (4.9, 8.5), (.1, 12.4)], 14 if not far else 8, W2); [m.box(x, 3.2, 4.98, .8, 3.2, .12, GLASS) for x in (2, 6, 10)]
-    L = 22; [m.box(x, -1, 0, w, 5.2, .8, W2) for x, w in ((-12.7, 18.6), (12.7, 18.6))]; teeth(-L + .5, -4, 0, 4.2, 12); teeth(4, L - .5, 0, 4.2, 12); m.box(0, 3.4, 0, 6.8, 2.6, .8, W2); teeth(-3, 3, 0, 6.0, 5); [m.box(s * 3.4, -1, 0, .9, 7, 1.0, QUOIN) for s in (-1, 1)]; [m.box(s * (L - .4), -1, 9, .8, 5.2, 18, W2) for s in (-1, 1)]; [teeth(1, 17, s * (L - .4), 4.2, 10, 1) for s in (-1, 1)]; return m
+    m.box(7, -1, 9.5, 18, 9.5, 9, D); m.saddle(-2, 16, 5, 14, 8.5, 6.2, SLATE2, over=.4, gable=W2); m.lathe(16, -1, 9.5, [(4.6, 0), (4.6, 8.4), (4.9, 8.5), (.1, 12.4)], 14 if not far else 8, W2); [m.box(x, 3.2, 4.98, .8, 3.2, .12, GLASS) for x in (2, 6, 10)]
+    L = 22; [m.box(x, -1, 0, w, 5.2, .8, D) for x, w in ((-12.7, 18.6), (12.7, 18.6))]; teeth(-L + .5, -4, 0, 4.2, 12); teeth(4, L - .5, 0, 4.2, 12); m.box(0, 3.4, 0, 6.8, 2.6, .8, D); far or rubble(m, -3.3, 3.3, 3.4, 6.0, -.4, W2); teeth(-3, 3, 0, 6.0, 5); m.lathe(0, 3.4, -.43, [(3.0, 0), (3.0, .03), (.02, .04)], 16 if not far else 8, '#3a332b', axis=(0, 0, -1)) if False else None; [m.box(s * 1.45, 0, .5, 2.7, 3.4, .14, WOODD) for s in (-1, 1)]; [m.box(s * .4, 1.5, .4, .12, .4, .1, IRON) for s in (-1, 1)]; [m.box(s * 3.4, -1, 0, .9, 7, 1.0, QUOIN) for s in (-1, 1)]; [m.box(s * (L - .4), -1, 9, .8, 5.2, 18, W2) for s in (-1, 1)]; [teeth(1, 17, s * (L - .4), 4.2, 10, 1) for s in (-1, 1)]; return m
 
 
 @thing('tm_chateau', 3200)
@@ -171,7 +172,7 @@ def drywall(far):      # 4 m of a field wall, laid dry
 
 @thing('tm_paravalanche', 2600, 0)
 def avalanchewall(far):      # one of the old avalanche walls above Barèges: 22 m of laid stone along the slope, a pale top
-    m = K(78); m.box(0, -4, 0, 22, 8.2, 2.2, '#a8a294'); m.box(0, 4.2, 0, 22.4, .5, 2.6, '#cbc5b6'); far or [m.box(-9.5 + 3.8 * i, -4, -1.25, .7, 7.6, .4, '#96907f') for i in range(6)]; return m
+    m = K(78); m.box(0, -7, 0, 22, 10.4, 1.8, '#a39d8f' if far else '#746e63'); m.box(0, 3.4, 0, 22.3, .4, 2.2, '#b9b3a4'); far or rubble(m, -11, 11, -4, 3.4, -.9, '#a39d8f', k=1.7); return m
 
 
 @thing('tm_ratelier', 2200, 0)
@@ -234,8 +235,13 @@ def stone(far):      # the stone of the pass, larger than life: a rounded milest
     m = K(89); m.box(0, -.4, 0, 2.3, .7, 1.3, STONED); m.box(0, .3, 0, 1.7, 2.0, .8, WHITE); m.lathe(0, 2.3, -.4, [(.85, 0), (.85, .8), (.01, .8)], 18 if not far else 10, '#eec21c', axis=(0, 0, 1)); m.lathe(0, 2.3, -.4, [(.84, 0), (.01, -.01)], 18 if not far else 10, '#eec21c', axis=(0, 0, 1)); far or (m.word('COL', 0, 1.62, -.44, .30, IRON), m.word('2115 M'.replace('5', 'S').replace('M', 'M'), 0, 1.0, -.44, .32, IRON) if False else m.word('TOURMALET', 0, 1.1, -.44, .20, IRON)); return m
 
 
-for n in ('sv_tisch', 'sv_wasserrad', 'sv_steg', 'sv_fernrohr', 'sv_kuebel', 'sv_trog', 'sv_wimpel', 'sv_brunnen', 'sv_geier', 'sv_bachfels0', 'sv_bachfels1', 'sv_bachfels2'): KIT[n], REACH[n], FOOT[n] = SV.KIT[n], SV.REACH[n], SV.FOOT[n]
+for n in ('sv_tisch', 'sv_wasserrad', 'sv_fernrohr', 'sv_kuebel', 'sv_trog', 'sv_wimpel', 'sv_brunnen', 'sv_geier', 'sv_bachfels0', 'sv_bachfels1', 'sv_bachfels2'): KIT[n], REACH[n], FOOT[n] = SV.KIT[n], SV.REACH[n], SV.FOOT[n]
 for n in ('tf_stanca0', 'tf_stanca1', 'tf_stanca2', 'tf_arc', 'tf_stalp', 'tf_banca', 'tf_busteni'): KIT[n], REACH[n], FOOT[n] = TF.KIT[n], TF.REACH[n], TF.FOOT[n]
+
+
+@thing('tm_passerelle', 260, 0)
+def footbridge(far):      # Stelvio's plank bridge in old grey wood
+    m = SV.KIT['sv_steg'](far); m.C = [np.array(c) * (.62, .72, .86) for c in m.C]; return m
 
 
 def observatory():

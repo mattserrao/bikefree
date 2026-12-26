@@ -24,7 +24,7 @@ def apply(S, api):
                 for _ in range(R.choice((1, 2, 2, 3))): q = l + R.uniform(-6, 6); it(f'sv_bachfels{R.choice((0, 0, 1, 1, 2))}', m + R.uniform(-6, 6), 'right' if q > 0 else 'left', max(12, abs(q)), rot=R.randrange(360), scale=round(R.uniform(.7, 1.4) * (.8 if m > 12000 else 1), 2), up=-.3, foot=False)
             m += R.uniform(12, 24)
     l = plan.river_lat(plan.MILL); it('tm_moulin', plan.MILL, 'left', abs(l) + 7.5, y=round(way.h(plan.MILL) - 2.4, 2), face='road'); T.append({'asset': 'sv_wasserrad', 'atM': plan.MILL + 5.6, 'side': 'left', 'lat': round(abs(l) + 6.2, 1), 'face': 'road', 'foot': False, 'y': round(way.h(plan.MILL) - 1.6, 2), 'spin': {'rpm': 4.5, 'up': 0}})
-    for m in plan.FOOTBRIDGES: l = plan.river_lat(m); it('sv_steg', m, 'left', abs(l), face='along', y=round(way.h(m) - 2.3, 2), foot=False)
+    for m in plan.FOOTBRIDGES: l = plan.river_lat(m); it('tm_passerelle', m, 'left', abs(l), face='along', y=round(way.h(m) - 2.3, 2), foot=False)
     # hay barns and farms, one group every few hundred metres; walls and cows about them
     for i, (m, sd, l) in enumerate(((1130, 'right', 12), (1390, 'left', 12), (1720, 'right', 11), (1950, 'right', 13), (2420, 'right', 11), (2680, 'right', 12), (3060, 'right', 12), (3250, 'right', 12), (3560, 'right', 12), (3860, 'right', 12), (4130, 'right', 11), (4400, 'right', 12), (4700, 'right', 12), (4930, 'right', 12), (5400, 'right', 11), (5760, 'right', 12), (6060, 'right', 12), (6330, 'right', 12), (7640, 'right', 12), (7900, 'right', 12), (8300, 'right', 12))):
         farm = i % 4 == 2; q = put('tm_ferme' if farm else 'tm_grange', m, sd, l, 7 if farm else 5, 4.2 if farm else 3.8, 90, rot=(i * 17) % 13 - 6)

@@ -10,5 +10,5 @@ def dress(S, api):
     for p in PARTS: importlib.import_module(f'{__name__}.{p}').apply(S, api)
     from . import way
     for q in S['roadKit']['items']:      # (their place on the map as well: the ride check counts what it finds there)
-        if 'll' not in q and not q['asset'].startswith(('tm_trottoir', 'tm_muret', 'tm_parapet', 'sv_steg', 'sv_bachfels', 'sv_wimpel')): q['ll'] = [round(float(v), 7) for v in way.at(q['atM'], q['lat'] if q['side'] == 'right' else -q['lat'])]
+        if 'll' not in q and not q['asset'].startswith(('tm_trottoir', 'tm_muret', 'tm_parapet', 'tm_passerelle', 'sv_bachfels', 'sv_wimpel')): q['ll'] = [round(float(v), 7) for v in way.at(q['atM'], q['lat'] if q['side'] == 'right' else -q['lat'])]
     return S

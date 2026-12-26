@@ -13,7 +13,8 @@ def hill(side, a, b):
     return [[p - 4, q + 4] for p, q in out if q - p > 15]
 
 
-DROPS = []      # (from, to, checks: as tools/qc_course.mjs names them, where the land drops right behind a wall)
+_C = ('mesh-coarse', 'road-floating', 'verge-step')
+DROPS = [(a, b, _C) for a, b in ((14290, 14540), (14790, 15140), (15410, 15530), (16660, 16720), (17140, 17890), (18020, 18170), (18500, 18550))]      # (from, to, checks: as tools/qc_course.mjs names them, where the land drops right behind a wall)
 def apply(S, api):
     look = {'color': '#a49d8c', 'cope': '#c4bdac', 'offM': 4.95, 'parapetM': .74, 'leanM': .5, 'verge': '#66643c', 'vergeLowM': .16, 'maxM': 11, 'pierM': 0, 'minDropM': 1.0}
     S['terraceWalls'] = [{'fromM': A, 'toM': B, 'side': sd, **look, 'gaps': hill(sd, A, B)} for A, B in plan.TERRACES for sd in ('left', 'right')]

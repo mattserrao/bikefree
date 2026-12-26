@@ -46,7 +46,8 @@ def streams(h, x, y, r):
     return h
 
 
-DEEP = lambda m: sum((7.4 + 1.6 * np.sin(m / 170.)) * S(a - 20, a + 50, m) * (1 - S(b - 70, b, m)) for a, b in plan.TERRACES)
+_f = np.array([S(.2, -2.0, min(way.beside(m, 14), way.beside(m, -14))) if m > 14200 else 1. for m in np.arange(len(way.A)) * way.STEP]); FALLS = ndimage.uniform_filter1d(ndimage.minimum_filter1d(_f, 7), 7)      # (0 where the land rises on both sides: no ditch is dug there)
+DEEP = lambda m: np.interp(m, SEAT[0], FALLS) * sum((7.4 + 1.6 * np.sin(m / 170.)) * S(a - 20, a + 50, m) * (1 - S(b - 70, b, m)) for a, b in plan.TERRACES)
 def terraces(h, x, y, r, m, road):
     """the falling side of every leg cut back to its wall's foot, never lower than the leg below's own bank (as tools/transfagarasan/ground.py)"""
     out = h.copy(); near_ = (r < 32) & (m > 14200); p = np.c_[x[near_], y[near_]]
