@@ -13,13 +13,13 @@ def tips():
 
 def inner(T, side):
     """no wall round the inside of a bend's tip: there it folded over itself and ended in a broken block"""
-    h = np.unwrap(np.arctan2(W.FX, -W.FZ)); return [[m - 15, m + 15] for m in T if (h[W.idx(m + 8)] > h[W.idx(m - 8)]) == (side == 'right')]
+    h = np.unwrap(np.arctan2(W.FX, -W.FZ)); return [[m - 11, m + 11] for m in T if (h[W.idx(m + 8)] > h[W.idx(m - 8)]) == (side == 'right')]
 
 
 def apply(S, api):
     T = tips(); S['terraceWalls'] = S.get('terraceWalls', []) + [{**PALE, 'side': s, 'fromM': a, 'toM': b, 'gaps': inner(T, s)} for a, b in land.STACK if a < 9200 for s in ('left', 'right')]; spans = []
     for a, b in land.STACK:
-        cut = [a + 7, *[m for m in T if a + 20 < m < b - 20], b - 7]; spans += [[p + (7 if i else 0), q - 7] for i, (p, q) in enumerate(zip(cut, cut[1:])) if q - p > 30]
+        cut = [a + 7, *[m for m in T if a + 20 < m < b - 20], b - 7]; spans += [[p + (17 if i else 0), q - (17 if i < len(cut) - 2 else 7)] for i, (p, q) in enumerate(zip(cut, cut[1:])) if q - p > 30]
     S['groundMesh'].update(easeM=[5.4, 24], terraces=spans); S['hairpinWalls']['skip'] = [list(q) for q in land.STACK]
     # the land beside the wall's foot, exactly: ten-metre cells of ground cannot follow a wall and stood before it as a row of teeth. Each cut reaches over the next: the land asks by the road's own points, ten metres apart
     pits = []; h = np.unwrap(np.radians([W.head(m) for m in W.M]))
@@ -27,6 +27,7 @@ def apply(S, api):
         for m in np.arange(a + 4, b - 4, 12.):
             c, e = min(m + 6, b - 5), min(b - 4, m + 12); up = B.hill(c); low = 'left' if up == 'right' else 'right'; sd = 1 if low == 'right' else -1; turn = h[W.idx(c + 9)] - h[W.idx(c - 9)]
             if abs(turn) > .7 and (turn > 0) == (sd > 0): continue      # (the inside of a bend's tip stays level right across)
+            if any(p < m + 18 and q > m - 6 for p, q in inner(T, low)): continue
             d = -min(B.over(c, r * sd) for r in (7, 9, 11, 13))
             if d > 1.6: pits.append({'fromM': round(float(max(a, m - 6)), 1), 'toM': round(float(min(b, e + 6)), 1), 'side': low, 'startM': 4.6, 'outM': 9, 'pitM': round(min(d + 1.2, 10.5), 1)})
     S['sunkLanes'] = pits; S['switchbacks'] = False      # (its even bank between two legs would fill the cut in again)

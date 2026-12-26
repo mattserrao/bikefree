@@ -11,7 +11,7 @@ from sacalobra.ground import PATH, sampler
 import vik.rock_kit as V
 S = land.S; OUT = os.path.join(W.ROOT, 'models/sacalobra/rock.bin.gz'); GAP = land.GAP; LEDGE, STEP = 1.35, 2.1      # how far each bed of the right wall stands back from the one below: from the road, and at the end that faces the rider who comes
 rgb = lambda h: np.array([int(h[i:i + 2], 16) for i in (1, 3, 5)], float)
-CREAM, GREY, SHADE, RUST, INK, PLANT = map(rgb, ('#ddd4bf', '#aaa598', '#827b6d', '#c99c68', '#5b574f', '#76793f'))
+CREAM, GREY, SHADE, RUST, INK, PLANT = map(rgb, ('#ddd4bf', '#aaa598', '#827b6d', '#bd9a74', '#5b574f', '#76793f'))
 V.ll = lambda x, y: (W.LA + y / W.K, W.LO + x / W.KX)      # (its File places a rock by metres east and north of the route's middle)
 SKIN = '_wornrock'
 
@@ -40,7 +40,15 @@ def solid(F, name, x, z, y, field, box, cells, seed, foot=0., skin=SKIN, land=No
         if land is not None:      # (what lies in the hill behind is never seen: it isn't stored)
             deep = land(A[:, 0] + x, A[:, 2] + z) - y - A[:, 1] > .9; I = I[~deep[I].all(1)]; keep = np.unique(I); new = np.zeros(len(A), int); new[keep] = np.arange(len(keep)); A, I = A[keep], new[I]; f = np.cross(A[I[:, 1]] - A[I[:, 0]], A[I[:, 2]] - A[I[:, 0]])
         m = np.zeros_like(A); [np.add.at(m, I[:, k], f) for k in range(3)]; m /= np.linalg.norm(m, axis=1, keepdims=True) + 1e-9
-        F.level(r, A, paint(A[:, 0] + x, A[:, 1], A[:, 2] + z, m, seed, foot), I=I)
+        # hollows lie in their own shade, ribs are bleached: read off the mesh, a metre and a half round each corner
+        N = np.zeros_like(A); k = np.zeros(len(A)); mean = A
+        for _ in range(max(1, round(1.6 / c))):
+            N = np.zeros_like(A); k = np.zeros(len(A))
+            for a, b in ((0, 1), (1, 2), (2, 0)):
+                for p, q in ((a, b), (b, a)): np.add.at(N, I[:, p], mean[I[:, q]]); np.add.at(k, I[:, p], 1)
+            mean = N / np.maximum(k, 1)[:, None]
+        hollow = ((mean - A) * m).sum(1) / c; shade = np.clip(1 - 1.5 * hollow, .52, 1.)
+        F.level(r, A, paint(A[:, 0] + x, A[:, 1], A[:, 2] + z, m, seed, foot) * shade[:, None], I=I)
 
 
 def gap(F):
@@ -94,7 +102,7 @@ def face(F, name, m0, m1, sd, d0, H, c0, seed, h):
         r, m, side, road = W.near(X + cx, Z + cz); u, d, y = m - mid, r * side * sd, Y + y0 - road; g = h((X + cx).ravel(), (Z + cz).ravel()).reshape(X.shape) - road
         k = np.clip(1 - (np.abs(u + 5 * noise(y, u * 0, 11, seed)) / half) ** 4, 0, 1); a = d0 + 2.2 * noise(u, u * 0, 34, seed + 2) + .10 * np.maximum(y, 0) + 5 * (1 - k); top = (H + 5 * noise(u, d, 19, seed + 1)) * k ** .5
         top = top + (g + .6 - top) * S(5, 15, d - a); inn = np.where((d > a - 5) & (d < a + 5), a - comb(u, y, seed + 5) * 1.05 - d, np.where(d < a, 5., -9.)); return np.maximum.reduce([inn, y - top, d - a - 16, np.abs(u) - half])
-    solid(F, name, cx, cz, y0, f, ((-ex, ex), (-6, H + 9), (-ez, ez)), (c0, c0 * 2, c0 * 4.5), seed, land=h)
+    solid(F, name, cx, cz, y0, f, ((-ex, ex), (-17, H + 9), (-ez, ez)), (c0, c0 * 2, c0 * 4.5), seed, land=h)
 
 
 def islet(F):
