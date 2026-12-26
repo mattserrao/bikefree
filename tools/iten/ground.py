@@ -54,7 +54,7 @@ def street(A, L, a, b, out=25., soft=30., right=None, tilt=0.):
 def rock(A, L):
     """the land behind each wall of rock is as high as the wall, uneven along it, and runs back into the hill; level ground before its foot"""
     n1, n2 = noise(L['x'], L['z'], 95, 21), noise(L['x'], L['z'], 41, 22)
-    for a, b, sd, h in plan.ROCK: k = S(a - 12, a + 34, L['m']) * S(b + 12, b - 34, L['m']) * (L['side'] == sd); r = L['r']; top = h * (1 + .30 * n1 + .14 * n2) * S(8, 17, r) + .10 * np.maximum(0, r - 18); A = A + (L['e'] - .3 - A) * k * S(10.5, 8, r); A = A + np.maximum(0, L['e'] - .3 + top - A) * k * S(150, 60, r)
+    for a, b, sd, h in plan.ROCK: w = min(80, (b - a) * .42); k = S(a - 12, a + w, L['m']) * S(b + 12, b - w, L['m']) * (L['side'] == sd); r = L['r']; top = h * (1 + .30 * n1 + .14 * n2) * S(8, 17, r) + .10 * np.maximum(0, r - 18); A = A + (L['e'] - .3 - A) * k * S(10.5, 8, r); A = A + np.maximum(0, L['e'] - .3 + top - A) * k * S(150, 60, r)
     return A
 
 

@@ -524,7 +524,7 @@ export function mapsInOrder(maps, first = menuMap) {
 /** [1.5.2] The recent feed for the Achievements screen: every map's and the General list's, levels, kit unlocks. */
 async function recentFeed(u) {
   const maps = (await segmentMaps()) || [];
-  const docs = await Promise.all([...maps.filter((m) => m.achievements).map((m) => loadAchievementsDoc(m.id).then((d) => [m, d]).catch(() => [m, null])),
+  const docs = await Promise.all([...maps.filter((m) => m.achievements || m.retired).map((m) => loadAchievementsDoc(m.id).then((d) => [m, d]).catch(() => [m, null])),
     fetch('routes/general-achievements.json').then((r) => (r.ok ? r.json() : null)).then((d) => [null, d]).catch(() => [null, null])]);
   const defs = new Map();
   for (const [m, d] of docs) for (const a of [...(d?.achievements || []), ...(d?.retired || [])]) defs.set(a.id, { name: inUnits(a.name), description: inUnits(a.description), icon: a.icon, place: m?.name || null, placeId: m?.id || 'general', cat: catOf(a, a.group) });
@@ -548,7 +548,8 @@ async function renderAchievements() {
     const [doc, defs, state] = await Promise.all([loadAchievementsDoc(m.id), dataStore().getSegments(m.id).catch(() => []), dataStore().getAchievements(u).catch(() => [])]);
     if (!doc && !defs.length) continue;
     const c = achCards(doc, defs, state);
-    parts.push(`<section class="ach-sec" data-place="${escapeHtml(m.id)}"><h3 class="ach-map${m.id === menuMap ? ' here' : ''}">${escapeHtml(m.name)} <small>${c.got} / ${c.total}</small></h3><div class="ach-grid">${c.html}</div>`);
+    if (m.retired && !c.got) continue;   // [retired routes, 26 Dec 2026] off the menu: only for who earned something there
+    parts.push(`<section class="ach-sec" data-place="${escapeHtml(m.id)}"><h3 class="ach-map${m.id === menuMap ? ' here' : ''}">${escapeHtml(m.name)} <small>${m.retired ? `${c.got} earned · retired route` : `${c.got} / ${c.total}`}</small></h3><div class="ach-grid">${c.html}</div>`);
     // the segments: your best and your last on each
     const rows = await Promise.all(defs.map(async (d) => {
       const [best, last] = await Promise.all([dataStore().getBest(u, d.id).catch(() => null), dataStore().getLast(u, d.id).catch(() => null)]);
