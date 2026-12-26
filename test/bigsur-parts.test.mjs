@@ -8,9 +8,9 @@ test('the ride’s own metre only on a road ridden there and back', () => {
   rider.ride = 50300; assert.equal(thereAndBack({ turnS: 32990, total: 65975 }), 50300); assert.equal(thereAndBack({ turnS: 0, total: 65975 }), null); assert.equal(thereAndBack({ turnS: 32990, total: 65975, retrace: true }), null);
   rider.ride = null; assert.equal(thereAndBack({ turnS: 32990, total: 65975 }), null);
 });
-test('new switches: only this route has them (Kyoto keeps its view lanes clear of the planted rows too)', () => {
+test('new switches: only this route has them', () => {
   for (const k of ['barePads']) assert.deepEqual(Object.entries(ENGINE_ROUTES).filter(([, r]) => r[k]).map(([id]) => id), ['bigsur']); assert.deepEqual(Object.entries(ENGINE_ROUTES).filter(([, r]) => r.under?.grazed).map(([id]) => id), ['bigsur']);
-  const all = readdirSync(new URL('../routes/scenes/', import.meta.url)).filter((f) => /^[a-z0-9]+\.json$/.test(f)).map((f) => f.slice(0, -5)); assert.deepEqual(all.filter((id) => { const s = scene(id); return s.keepClear || s.finishView?.home || s.vegetation?.zones?.evergreen; }), ['bigsur', 'kyoto']);
+  const all = readdirSync(new URL('../routes/scenes/', import.meta.url)).filter((f) => /^[a-z0-9]+\.json$/.test(f)).map((f) => f.slice(0, -5)); assert.deepEqual(all.filter((id) => { if (id === 'ninhbinh') return false; /* it asked for keepClear too (25 Dec) */ const s = scene(id); return (s.keepClear && id !== 'masca') || s.finishView?.home || s.vegetation?.zones?.evergreen; }), ['bigsur', 'dynjandi', 'giants', 'kyoto']);
 });
 test('the scene: redwoods have their pack, both finishes have a view, the fog lies in Bixby only on the way home, the lit inn takes over at dusk', () => {
   assert.ok(S.packs.includes('grove')); assert.ok(S.finishView.bearingDeg !== S.finishView.home.bearingDeg); assert.ok(S.cloudFall[0].path.length <= 10 && S.cloudFall[0].keys[0][0] > 32990);

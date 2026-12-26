@@ -939,27 +939,6 @@
    "sha": "527b613bf3b9048bfa1feb9b411571ee409fca2001ca7c21ca98d494bda09901",
    "bytes": 18934
   },
-  "roubaix-20.webp": {
-   "park": "roubaix",
-   "s": 20,
-   "inputs": "8ada9591668fecae",
-   "sha": "fba2243421faba457b9eeda355a16eb1a6c0691f10e2d8035beb34ab801a02d9",
-   "bytes": 18300
-  },
-  "roubaix-2570.webp": {
-   "park": "roubaix",
-   "s": 2570,
-   "inputs": "56c0a1b282d8bdc1",
-   "sha": "1adfaa00e0a4b3d0d56e309884888f8e9c433ab45c69e172e90f5d4955cf820d",
-   "bytes": 17758
-  },
-  "roubaix-6950.webp": {
-   "park": "roubaix",
-   "s": 6950,
-   "inputs": "2dc140b7132afc92",
-   "sha": "579863948c452eb209881e3896bf5b22dfba4ae979e9f004b002f7bc2ae7b6dd",
-   "bytes": 14152
-  },
   "sacalobra-20.webp": {
    "park": "sacalobra",
    "s": 20,
@@ -1358,6 +1337,27 @@
    "inputs": "487c089dd3bd43a2",
    "sha": "88b17fffc177be402d93dc59a4ba42ac6de61c7901eca41fae9ace402603debc",
    "bytes": 18694
+  },
+  "roubaix-20.webp": {
+   "park": "roubaix",
+   "s": 20,
+   "inputs": "5267b680029b3fc8",
+   "sha": "a04f8b16635cb4d6374e0bb31ca0a07a25557218d5daf099d61ecfa607ab7367",
+   "bytes": 17584
+  },
+  "roubaix-21640.webp": {
+   "park": "roubaix",
+   "s": 21640,
+   "inputs": "9cec276ff336aa3b",
+   "sha": "370ec8a00e88102f55dcb83a6c1f505b06d693bc04d2535bb17ce03217ee64d0",
+   "bytes": 18220
+  },
+  "roubaix-2420.webp": {
+   "park": "roubaix",
+   "s": 2420,
+   "inputs": "a83c9187b7670877",
+   "sha": "432ec9ca1a9009917e37e45f2cb5a9987ef55b6aa6be6ac57c278406c038df88",
+   "bytes": 11428
   }
  },
  "checks": {

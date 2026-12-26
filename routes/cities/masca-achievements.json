@@ -28,8 +28,8 @@
    {
     "id": "portelas",
     "name": "Las Portelas",
-    "lat": 28.334692,
-    "lon": -16.847258,
+    "lat": 28.329051,
+    "lon": -16.844577,
     "r": 80
    },
    {
@@ -44,8 +44,8 @@
    {
     "id": "finish",
     "name": "Meta, Masca",
-    "lat": 28.369868,
-    "lon": -16.852494,
+    "lat": 28.375149,
+    "lon": -16.864557,
     "r": 40
    }
   ]
@@ -54,7 +54,7 @@
   {
    "id": "masca-teno",
    "name": "The road that should not be there",
-   "description": "Ride from Santiago over Cherfe and through Masca to the sea at Buenavista",
+   "description": "Ride from Santiago over Cherfe and through Masca to Buenavista",
    "icon": "landmark",
    "criteria": {
     "type": "visit",
@@ -78,7 +78,7 @@
   {
    "id": "masca-stage",
    "name": "Clásica de Teno finisher",
-   "description": "Ride the Clásica de Teno to the line in Buenavista",
+   "description": "Ride the Clásica de Teno to the line by the sea below Buenavista",
    "icon": "distance",
    "criteria": {
     "type": "visit",

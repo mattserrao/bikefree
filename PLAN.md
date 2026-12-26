@@ -4149,6 +4149,80 @@ One damp road surface with about 200 junctions, PPG Place as mirrored glass, the
 - [x] Shared engine: distance to the road line for trees and poles, heights kept for things at sea, homes by their front door, rock, wet roads, own weather on five routes, Uyuni's gold and mirror
 - [ ] Still open: famous sights, repeated faults, the weakest routes (Project doc route-audit-fixes-2026-12-23)
 
+## v1.130.0 — Kyoto: the Pittsburgh treatment (branch `treat-kyoto-test`, PR #363, 26 Dec)
+
+- Accepted by the owner on 26 Dec 2026. One evening in cherry week: a tunnel of vermilion gates in the last gold, a market street, the pagoda closing its lane, Gion at sunset, a canal under cherries, a night market, weavers' silk over the street, tea fields with a lantern-lit tea house, the golden pavilion mirrored, red gates up a hillside, stepped rice fields with fireflies, bamboo, the timber bridge at Arashiyama, then floating lanterns, fires on the hills and fireworks.
+- His choices: old Kyoto only, sunset at Gion, all three set pieces at the finish, 22.7 → 16.05 km (records and segments start again).
+- Built in `tools/kyoto/` (plan, land, ground, houses, sights), models in `models/kyoto/`. New parts, off unless asked: `fieldFireflies`, `sakura.bands`, `street.shadow`, `water.lakeBlock`, `lipSlope`, `lipReachM`, `stillLake` as a list with `hide`, `shoreFires` on a hill (`dry`), `lakeStep` in `tools/build_terrain_grid.py`.
+- **Reviews 19 and 22/30 (each before its fixes), own score 27/30 after them.** Left: long plain asphalt, the crude street dog (shared), 2.25 MB zipped (limit 2). Not checked: real frame rate, motion, a real phone.
+
+## v1.129.0 — Masca: the Pittsburgh treatment (branch `treat-masca-test`, PR #375, 26 Dec)
+
+- Accepted by the owner on 26 Dec 2026. Late sun all the way: white Santiago, a rock-wall descent, the gorge opening on the sea, Masca's stone houses on a knife-edge, a hamlet, terraces and look-outs, laurel forest in cloud, Las Portelas, the cut volcano, El Palmar, banana fields, Buenavista, and the finish on the shore.
+- Liberties he agreed to: 1.7 km more road down to the sea (21.8 → 23.5 km), Masca larger than life, no sunset.
+- Built in `tools/masca/`, kits in `models/masca/` (2.0 MB zipped), with Lanzarote's street kit and `js/engine/canary-trees.js` from its treatment (PR #368). New parts, off unless asked: `js/engine/laurel-trees.js`, a fifth word `true` in `raceDay.floors` (the crowd stands on laid pavements in the new engine too).
+- **Review agent 19/30, own score 25/30 after the fixes.** Average 128 draws, 1.55 M triangles on High. Left: signposts in front of their boards (km 0.06, 20.9), km 0.7–3 plain. Not checked: real frame rate, motion, a real phone.
+
+## v1.128.0 — Ninh Bình: the Pittsburgh treatment (branch `treat-ninhbinh-test`, PR #371, 26 Dec)
+
+- Accepted by the owner on 26 Dec 2026. A new 22.3 km loop drawn by hand (was 24.5) in the first gold of the day: the boat landing of Tam Cốc, a causeway among limestone towers that stand on their own reflections, the lantern cave with a river beside the road and egrets at its mouth, the lakes of Tràng An, the gates of Hoa Lư, a lotus valley, one timed climb (1.82 km at 5.1 %) to a stone dragon with the valley below.
+- Race, segments and achievements follow the new line; "Past Tràng An and Hoa Lư" and "finish the loop" keep their ids. All map houses are gone; own villages instead.
+- Built from one plan (`tools/ninhbinh/plan.py`), kit in `models/ninhbinh/`, menu picture new. New parts, off unless asked: `karstTowers`, `riverCave`, `waterMist`, `stillLake.spans`, flooded rice (`under.more: ['deltarice']`), `bore.bowed` and `rim`.
+- For every route: `groundFlocks` now also fly on scenes without placed models.
+- Review 20/30 before its fixes, own score 26 after them. On High 132 draws and 1.5 M triangles on average (it was up to 7.4 M). Left: the lake temple is small from the road, no true mirror at the finish, the slope left of the dragon is plain, the cave river is dull on phones; frame rate, motion and a real phone not checked.
+
+## v1.127.0 — Lanzarote: the Pittsburgh treatment (branch `treat-timanfaya-test`, PR #368, 26 Dec)
+
+- **The ride:** `timanfaya`, redrawn from a 42 km lap to 20.19 km one way, about 336 m up. White morning in Yaiza, a cactus garden with a windmill, La Geria's vines in their pits, a road through frozen lava, red craters and a camel train, a lava tunnel with a lake, salt pans and a lighthouse at sunset, El Golfo, then night beside a river of lava to the finish below an invented eruption.
+- **Built from one plan** (`tools/timanfaya/plan.py`) in `tools/timanfaya/`; the shared `tools/haleakala/template.json` is untouched. Last climb now "Into the fire" (new id, so old best times don't mix); the 42 km achievement is retired, not removed.
+- **New parts, off unless asked:** `lavaFire`, `lavaTube`, `lavaSea`, `winePits`, `saltPans`, `hornitos`, `shoreRock`, `camelTrain`, `lava-skin.js`, `canary-trees.js`, `bore.lit`. `ride_check` counts them.
+- **Review agent 22/30, own score 26/30 after the fixes.** Worst places about 290 draws and 2.7 M triangles with shadows. Phones stay in daylight. Not checked: real frame rate, a real phone, motion.
+
+## v1.126.0 — Avenue of the Giants: the Pittsburgh treatment (branch `treat-giants-test`, PR #370, 26 Dec)
+
+- Accepted by the owner on 26 Dec 2026. One day from fog to dusk among redwoods larger than life: a tree ridden straight through, two old bridges over the river bar, a fallen giant from root to crown, a burned grove, a logging show, Weott, elk running beside the rider, Founders Grove, a fern canyon, then lanterns and fireflies to the finish.
+- The line is new: 19.9 km and 108 m up on the real Avenue (CA 254) instead of 38.6 km mostly along the US 101 freeway. Race, segments and achievements follow it. Invented: the river crossing at km 4.5 and back, the places of the burned grove and the meadow, the fireflies, the camp and the trunk over the road.
+- Built in `tools/giants/`, kit in `models/giants/`. New parts, off unless asked: `grandTrees`, `sunBeams`, `fireflies`, `lampPools`, `veilFalls[].tone`, `avenue-redwoods.js`, `bark-skin.js`, elk. `ride_check` now counts `grandTrees` and, on such routes, `roadKit`; `lane_check.py` reads `roadKit` there too.
+- Review 16/30 before its fixes, own score 26 after them. Heaviest place measured on High: 142 draws, 1.84 M triangles, shadows included. Left: the burned grove's new leaves look like ivy, a low rock edge at km 7.24 left, the elk are plain close up, the great tree is in view for only 1.8 % of the ride; frame rate, motion and a real phone not checked.
+
+## v1.125.0 — Dynjandi: the Pittsburgh treatment (branch `treat-dynjandi-test`, PR #373, 26 Dec)
+
+- Accepted by the owner on 26 Dec 2026. 22.4 km (was 29.4), about 610 m up: a ferry shore with a hot pool, a birch valley with brooks, bare stone with tarns, a refuge hut and a stone man, a cut through old snow on the second summit, a lake with swans, then the bends down to Dynjandi, which grows until it stands over the finish with a rainbow in its spray.
+- **Built from one plan** (`tools/dynjandi/plan.py`): the heath drawn together, the waterfall's wall 150 m nearer. Own models in `models/dynjandi/heath.json`. The second climb is a new segment; the first keeps its id but is now 10.1 km (was 10.5), so its old times do not compare.
+- **New parts, off unless asked:** `veilWall` (a wide fall over many ledges; `fine` for brooks), `snowPatches[].old`, `js/engine/iceland-trees.js`.
+- **Review agent 20/30, own score 26/30 after the fixes.** Left: km 19–21.3 lies in the mountain's shade, something of size beside the road on 9 % of the ride. Not checked: real frame rate, motion, a real phone.
+
+## v1.124.0 — Vík: the Pittsburgh treatment (branch `treat-vik-test`, PR #377, 26 Dec)
+
+- Accepted by the owner on 26 Dec 2026. Sun between dark showers: straight at a 90 m Skógafoss in its cliff, behind a second fall, a glacier, black sand with an aeroplane wreck, Pétursey and its lupins, Dyrhólaey's arch and basalt columns, the pass, then Vík with its church on the hill and a finish over the black beach to the sea stacks.
+- **Shorter:** 20.5 km (was 33.7), 160 m of climbing (was 226), by the owner's choice. The land along the road was squeezed and shaped anew; the pass keeps its old road and land. The timed Reynisfjall climb measures 2.24 km (was 2.16), so old times don't compare.
+- Built in `tools/vik/` (plan, land, paint, rock sculpted in Python), own models in `models/vik/`, Iceland's shared ones from `models/island/`.
+- **New part, off unless asked:** `sculptedRock` (`toolbox/landscape/sculpted-rock.js`: large cliffs from one packed file, with a level for far off); `braids[].colors.bank`.
+- **Review agent 22/30, own score 25/30 after the fixes.** Average 97 draws, 1.31 M triangles on High. Still weak: fair-weather clouds low in the sky, km 13–15 plain, faint village lanes. Not checked: real frame rate, a real phone, motion.
+
+## v1.123.0 — Stelvio: the Pittsburgh treatment (branch `treat-stelvio-test`, PR #372, 26 Dec)
+
+- **The ride:** `stelvio`, 24.24 km; line, gradients, segments, race rules and the 48 numbered bends as before. Prato at first light, a stream gorge with cut rock, the fort of Gomagoi, a sunlit hamlet, the Ortler (moved about 4 km nearer) over Trafoi with an ice fall, dark woods, Weisser Knott, deep snow from Franzenshöhe, coloured smoke running up the whole wall of bends, walled bends with a find at most of them, an open pass, and a finish view back over every bend.
+- **Work** in `tools/stelvio/`, called from `treated()` in `tools/iconic_scenes.py`; models in `models/stelvio/`.
+- **New parts, off unless asked:** `terraceWalls`, `groundMesh.terraces`, `fanSmoke` keys `onM`, `farM`, `cloudFall` keys `front`, `liftM`, `snowWalls.crisp`. Test: `test/stelvio-parts.test.mjs`.
+- **Review agent 18/30, own score 26/30 after the fixes.** Trafoi 340 to 194 draws with shadows. Ortler 0.7° to 21.6° of the picture. New download 1.6 MB zipped. Not checked: real frame rate, a real phone, motion.
+
+## v1.122.0 — Roubaix: the Pittsburgh treatment (branch `treat-roubaix-test`, PR #369, 25–26 Dec)
+
+- Accepted by the owner on 26 Dec 2026. The road is redrawn whole on an invented plan (`tools/roubaix/plan.py`): 22.2 km, 46 m up. A brick pit town at grey dawn, slag heaps, five sectors of old cobbles, the dead straight forest between walls of fans, open fields with a storm along the horizon, a village, the crossroads turned into a fair, gold dust, the canal and its mills, Roubaix, then a gate and one whole 500 m lap of a packed old velodrome.
+- **Race, segments, achievements:** six timed stretches (five sectors and the track), the achievement ids kept.
+- **New parts, off unless asked:** `bowlCrowd` (a packed stadium that rises as the rider passes), `roadDust`, `roadKit.walls`, `road.pave` (old farm cobbles with ruts and standing water), `road.middle`, `road.floorM`, `vegetation.loneTrees`; in `routes.js` `road.even` and rain over 1 in `deck`; tree `northpoplar`. `ride_check` now counts kit things set down on the map.
+- **Flemish Ardennes** was made from the old Roubaix scene: it is kept in `tools/roubaix/template.json`.
+- **Review agent 18/30 before its fixes, own score 27/30 after them.** Heaviest measured place on High 142 draws, 2.5 M triangles with shadows. Not checked: real frame rate, a real phone, motion by eye.
+- [ ] Still weak: `ride_check` reports 3.5 km without change from km 4.1; phones get a sunny version without the storm.
+
+## v1.121.0 — Erie Canal: the Pittsburgh treatment (branch `treat-eriecanal-test`, PR #376, 26 Dec)
+
+- **The ride:** `eriecanal`, 24.04 km, line, climbs and segments unchanged. One October day from canal mist to low gold: Camillus as a brick and clapboard canal village, a canal festival on the towpath (stalls, boats, pumpkin regatta, low bridge, lock), farm hills, Amboy's covered bridge, a stone aqueduct of seven arches over a dug-out creek valley, crossed beside a mule-drawn packet boat; the finish camera flies out and looks down on it.
+- **Built in** `tools/eriecanal/`; `tools/fingerlakes_scenes.py` changed only at the end of `eriecanal()`. Models in `models/eriecanal/`.
+- **New parts, off unless asked:** `towBoat` (a boat drawn by harnessed mules with a driver), `groundSteam.vents[].upM`, `streams[].raise: false` (a canal carried by a model), animals `towMule` and `towMuleGrey`, round-crowned trees `domeflame`, `domegold`, `domeblood`, `domerust`.
+- **Review agent 20/30, own score 26/30 after the fixes.** About 250 draws and 2.7 M triangles with shadows at the heaviest places on High (at the triangle limit). Not checked: real frame rate, motion, a real phone, Reverse.
+
 ## v1.120.0 — Cairo and the Pyramids: a new route (branch `treat-cairo-test`, PR #367, 25 Dec)
 
 - **The ride:** `cairo`, 22.44 km one way, about 250 m up, invented road, no map data. One evening: old Cairo's lanes, the Nile and its long bridge, fields and mud-brick villages, high dunes with horsemen, the Step Pyramid, a caravan and balloons, the red canyon (timed climb), a ruined temple, the avenue of rams, the Sphinx, the three pyramids under a light show.

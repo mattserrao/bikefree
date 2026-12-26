@@ -1,8 +1,8 @@
 {
  "format": "bikefree-previews-1",
  "size": "480x270",
- "images": 193,
- "bytes": 3419958,
+ "images": 196,
+ "bytes": 3453472,
  "routes": {
   "alpedhuez": [
    {
@@ -1072,21 +1072,21 @@
     "caption": "Start · Roubaix",
     "role": "start",
     "atM": 20,
-    "v": "fba22434"
+    "v": "a04f8b16"
    },
    {
-    "file": "roubaix-2570.webp",
-    "caption": "Highlight · Secteur de Camphin",
+    "file": "roubaix-2420.webp",
+    "caption": "Highlight · Secteur d’Haveluy",
     "role": "highlight",
-    "atM": 2570,
-    "v": "1adfaa00"
+    "atM": 2420,
+    "v": "432ec9ca"
    },
    {
-    "file": "roubaix-6950.webp",
-    "caption": "Highlight · Carrefour de l’Arbre",
+    "file": "roubaix-21640.webp",
+    "caption": "Highlight · Boulevard du Vélodrome",
     "role": "highlight",
-    "atM": 6950,
-    "v": "57986394"
+    "atM": 21640,
+    "v": "370ec8a0"
    }
   ],
   "sacalobra": [

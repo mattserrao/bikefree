@@ -2,9 +2,11 @@
 // Britain) and the redwoods of Big Sur, which had fallen back to a hemlock. A tree that species.js has no name for is not drawn
 // at all, so a new kind goes here: its row in KINDS, and a form if none of trees.js fits. Joined to the engine by one line in
 // species.js and three in trees.js. Look at them: node tools/showcase/rshoot.mjs bigsur --line "t.jpg::redwood,saguaro::{}"
+import { CANARY_KINDS, CANARY_FORMS, CANARY_BARK, CANARY_CROWNS } from './canary-trees.js';
 import * as THREE from '../../vendor/three.js';
 import { GUM_KINDS, GUM_FORMS, GUM_BARK, GUM_CROWNS } from './gum-trees.js';
 import { NORTH_KINDS } from './north-trees.js';
+import { ICELAND_KINDS } from './iceland-trees.js';
 import { PACIFIC_KINDS } from './pacific-trees.js';
 import { WIND_KINDS, WIND_FORMS, WIND_BARK, WIND_CROWNS } from './wind-trees.js';
 import { ANDES_KINDS } from './andes-trees.js';
@@ -13,6 +15,7 @@ import { PARK_KINDS, PARK_CROWNS, PARK_BARK } from './park-trees.js';
 import { RAIN_KINDS, RAIN_CROWNS, RAIN_BARK } from './rain-trees.js';
 import { PROVENCE_KINDS, PROVENCE_FORMS, PROVENCE_BARK, PROVENCE_CROWNS } from './provence-woods.js';
 import { APPALACHIA_KINDS, APPALACHIA_BARK, APPALACHIA_CROWNS } from './appalachian-trees.js';
+import { AVENUE_KINDS, AVENUE_FORMS, AVENUE_BARK, AVENUE_CROWNS } from './avenue-redwoods.js';
 import { BRITISH_KINDS, BRITISH_BARK, BRITISH_CROWNS } from './british-trees.js';
 
 const v3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), UP = v3(0, 1, 0), clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), GOLD = 2.39996;
@@ -154,10 +157,11 @@ export const FORMS = {
 Object.assign(KINDS, { pollard: ['pollard', 5.8, 2.1, [.165, .240, .105]] }); Object.assign(CROWNS_MORE, { pollard: { bare: .42, env: (t) => Math.sin(Math.PI * (.30 + .56 * t)) ** .55, clumps: 12, per: 50, spray: 'long', size: .30, bend: .05, trunk: .085, flat: 1.05 } }); Object.assign(BARK_MORE, { pollard: ['#7a7060', '#463e34'] });
 // [hunza treatment, 24 Dec 2026] The poplars and apricots of Gojal, in gold: slender, no two alike in height, a pale trunk that shows under the leaves. By name only, as above.
 Object.assign(KINDS, { safeda: ['column', 21, 1.40, [.50, .345, .040]], safedayoung: ['column', 13.5, 1.05, [.47, .35, .050]] }); 
+KINDS.northpoplar = ['column', 23, 1.55, [.054, .106, .034]];      // [roubaix treatment, 25 Dec 2026] the black poplars of the northern plain in April, dark and slim; by name only
 KINDS.jacarandablue = ['round', 11, 6, [.29, .17, .56], 'bloom'];      // [sydney treatment, 23 Dec 2026] in full flower; by name only, as below: a route has it with trees: { mulga0: 'jacarandablue' }
 KINDS.someiyoshino = ['yoshino', 8.9, 6.3, [.74, .53, .585], 'bloom']; CROWNS_MORE.yoshino = { bare: .30, env: (t) => Math.sin(Math.PI * (.17 + .72 * t)) ** .7, clumps: 27, per: 46, spray: 'broad', size: .30, bend: .08, trunk: .030 }; BARK_MORE.yoshino = ['#7a655e', '#4a3a38']; KINDS.yamahana = ['round', 11.5, 5.4, [.68, .47, .47], 'bloom'];      // [shimanami treatment, 24 Dec 2026] cherries of the parks, nearly white; the hills' own, warmer with their young leaves
 Object.assign(KINDS, GUM_KINDS); Object.assign(FORMS, GUM_FORMS); Object.assign(BARK_MORE, GUM_BARK); Object.assign(CROWNS_MORE, GUM_CROWNS);   // (Australia's mountain trees, by name only: gum-trees.js)
-Object.assign(KINDS, NORTH_KINDS); Object.assign(KINDS, WIND_KINDS); Object.assign(FORMS, WIND_FORMS); Object.assign(BARK_MORE, WIND_BARK); Object.assign(CROWNS_MORE, WIND_CROWNS);   // (trees bent by the sea wind, by name only: wind-trees.js)
+Object.assign(KINDS, ICELAND_KINDS); Object.assign(KINDS, NORTH_KINDS); Object.assign(KINDS, WIND_KINDS); Object.assign(FORMS, WIND_FORMS); Object.assign(BARK_MORE, WIND_BARK); Object.assign(CROWNS_MORE, WIND_CROWNS);   // (trees bent by the sea wind, by name only: wind-trees.js)
 Object.assign(KINDS, PACIFIC_KINDS);   // (the California coast's, by name only: pacific-trees.js)
 // Patagonia's, bent by the west wind: steppe-trees.js [paine treatment]
 import { STEPPE_KINDS, STEPPE_FORMS, STEPPE_BARK, STEPPE_CROWNS } from './steppe-trees.js';
@@ -186,3 +190,7 @@ import { RIO_KINDS, RIO_FORMS, RIO_BARK, RIO_CROWNS } from './rio-trees.js';
 import { KIGALI_KINDS } from './kigali-trees.js';
 Object.assign(KINDS, KIGALI_KINDS);      // (Kigali's avenues and gardens, by name only: kigali-trees.js)
 Object.assign(KINDS, RIO_KINDS); Object.assign(FORMS, RIO_FORMS); Object.assign(BARK_MORE, RIO_BARK); Object.assign(CROWNS_MORE, RIO_CROWNS);
+Object.assign(KINDS, AVENUE_KINDS); Object.assign(FORMS, AVENUE_FORMS); Object.assign(BARK_MORE, AVENUE_BARK); Object.assign(CROWNS_MORE, AVENUE_CROWNS);      // (the old redwood groves, by name only: avenue-redwoods.js [giants treatment])
+Object.assign(KINDS, CANARY_KINDS); Object.assign(FORMS, CANARY_FORMS); Object.assign(BARK_MORE, CANARY_BARK); Object.assign(CROWNS_MORE, CANARY_CROWNS);      // [timanfaya treatment] (the Canary palm, by name only)
+import { LAUREL_KINDS, LAUREL_CROWNS, LAUREL_BARK } from './laurel-trees.js';
+Object.assign(KINDS, LAUREL_KINDS); Object.assign(CROWNS_MORE, LAUREL_CROWNS); Object.assign(BARK_MORE, LAUREL_BARK);      // [masca treatment] (the laurel forest, by name only)

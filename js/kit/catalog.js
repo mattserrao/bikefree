@@ -267,7 +267,7 @@ export const KIT_ITEMS = [
     a: '#00a1de', b: '#20603d', p: '#fad201', pattern: 'fade' },
   { id: 'jersey-rift', slot: 'jersey', name: 'Rift Valley', how: 'Ride all three routes in Kenya and Rwanda', unlock: [{ type: 'achievement', ids: ['general-region-ea'] }],
     a: '#c9862e', b: '#6a3a22', p: '#f0d08a', pattern: 'fade' },
-  { id: 'jersey-redwood', slot: 'jersey', name: 'Old growth', how: 'Finish in Pepperwood', unlock: [{ type: 'achievement', ids: ['giants-stage'] }],
+  { id: 'jersey-redwood', slot: 'jersey', name: 'Old growth', how: 'Finish in the lantern grove', unlock: [{ type: 'achievement', ids: ['giants-stage'] }],
     a: '#6a3a28', b: '#2f4a30', p: '#d8c49a', pattern: 'fade' },
   { id: 'jersey-carioca', slot: 'jersey', name: 'Carioca', how: 'Finish at the Vista Chinesa', unlock: [{ type: 'achievement', ids: ['rio-stage'] }],
     a: '#f2f2ee', b: '#1f2022', p: '#2fa0a8', pattern: 'fade' },
@@ -286,7 +286,7 @@ export const KIT_ITEMS = [
   { id: 'jersey-isles', slot: 'jersey', name: 'The Isles', how: 'Ride all four routes in Britain', unlock: [{ type: 'achievement', ids: ['general-region-gb'] }],
     a: '#012169', b: '#c8102e', p: '#f2f2f0', pattern: 'fade' },
   // [new regions, 22 Dec 2026] the Canary Islands
-  { id: 'jersey-lava', slot: 'jersey', name: 'Fire Mountains', how: 'Finish the lap of Lanzarote', unlock: [{ type: 'achievement', ids: ['timanfaya-stage'] }],
+  { id: 'jersey-lava', slot: 'jersey', name: 'Fire Mountains', how: 'Finish the ride on Lanzarote', unlock: [{ type: 'achievement', ids: ['timanfaya-stage'] }],
     a: '#2b2624', b: '#b5522e', p: '#e0a03a', pattern: 'fade' },
   { id: 'jersey-volcan', slot: 'jersey', name: 'El Volcán', how: 'Finish at the Teide cable car', unlock: [{ type: 'achievement', ids: ['teide-stage'] }],
     a: '#c98a4a', b: '#5a4034', p: '#f0d9a8', pattern: 'fade' },
@@ -547,7 +547,7 @@ export const KIT_ITEMS = [
   { id: 'gloves-reddust', slot: 'gloves', name: 'Red dust', how: 'Climb the Buffalo Circuit', unlock: [{ type: 'achievement', ids: ['hellsgate-climb'] }], color: '#b5522e' },
   { id: 'socks-kerio', slot: 'socks', name: 'Kerio', how: 'Climb out of the Kerio Valley', unlock: [{ type: 'achievement', ids: ['iten-climb'] }], color: '#e0a03a' },
   { id: 'glasses-thousandhills', slot: 'glasses', name: 'Thousand hills', how: 'Climb out of the valley past the golf course', unlock: [{ type: 'achievement', ids: ['kigali-climb'] }], color: '#3f9a5a' },
-  { id: 'socks-fern', slot: 'socks', name: 'Sword fern', how: 'Ride through every town on the Avenue', unlock: [{ type: 'achievement', ids: ['giants-road'] }], color: '#4f7a3a' },
+  { id: 'socks-fern', slot: 'socks', name: 'Sword fern', how: 'Ride through Weott, Founders Grove and the lantern grove', unlock: [{ type: 'achievement', ids: ['giants-road'] }], color: '#4f7a3a' },
   { id: 'gloves-calcadao', slot: 'gloves', name: 'Calçadão', how: 'Climb to the Vista Chinesa', unlock: [{ type: 'achievement', ids: ['rio-climb'] }], color: '#22242a' },
   { id: 'glasses-lamplight', slot: 'glasses', name: 'Lamplight', how: 'Climb the folded wall of the Serra', unlock: [{ type: 'achievement', ids: ['rastro-climb'] }], color: '#f0b040' },
   { id: 'socks-drystone', slot: 'socks', name: 'Drystone', how: 'Climb the Buttertubs', unlock: [{ type: 'achievement', ids: ['buttertubs-climb'] }], color: '#a89f88' },
@@ -555,7 +555,7 @@ export const KIT_ITEMS = [
   { id: 'socks-tartan', slot: 'socks', name: 'Heather', how: 'Climb the Bealach na Bà', unlock: [{ type: 'achievement', ids: ['bealach-climb'] }], color: '#7a4a80' },
   { id: 'gloves-cabbie', slot: 'gloves', name: 'Black cab', how: 'Ride past every landmark in London', unlock: [{ type: 'achievement', ids: ['london-road'] }], color: '#1a1c1e' },
   { id: 'socks-pinar', slot: 'socks', name: 'Canary pine', how: 'Climb from Vilaflor to El Retamar', unlock: [{ type: 'achievement', ids: ['teide-pinar'] }], color: '#4f7a3f' },   // [new regions]
-  { id: 'socks-zoco', slot: 'socks', name: 'Wine pit', how: 'Ride through La Geria on the lap of Lanzarote', unlock: [{ type: 'achievement', ids: ['timanfaya-vuelta'] }], color: '#5a2436' },   // [new regions]
+  { id: 'socks-zoco', slot: 'socks', name: 'Wine pit', how: 'Ride through La Geria and El Golfo on Lanzarote', unlock: [{ type: 'achievement', ids: ['timanfaya-vuelta'] }], color: '#5a2436' },   // [new regions]
   { id: 'socks-azalea', slot: 'socks', name: 'Rhododendron', how: 'Ride through Dayuling and Xiaofengkou to the Hehuan lodge', unlock: [{ type: 'achievement', ids: ['wuling-stops'] }], color: '#e07a9e' },   // [iconic]
   // ---------- [1.3.0] the bike's shape (models/bike: looks only, the same ride)
   { id: 'bike-road', slot: 'bike', name: 'Road', how: 'Your first bike', unlock: [{ type: 'default' }], shape: 'road' },
@@ -575,7 +575,7 @@ export const KIT_ITEMS = [
   { id: 'tyres-red', slot: 'tyres', name: 'Red wall', how: 'Set the top time on a sprint, or complete every sprint on a map', unlock: [{ type: 'segmentTop', kind: 'sprint' }, { type: 'achievement', ids: ['*-all-sprints'] }], color: '#c8202a' },
   { id: 'tyres-white', slot: 'tyres', name: 'White wall', how: 'Set the top time on a timed climb, or complete every climb on a map', unlock: [{ type: 'segmentTop', kind: 'climb' }, { type: 'achievement', ids: ['*-all-koms'] }], color: '#ecebe6' },
   { id: 'tyres-gravel', slot: 'tyres', name: 'Gravel', how: 'Ride both white-road sectors above Siena', unlock: [{ type: 'achievement', ids: ['siena-settori'] }], color: '#a67c4a' },   // [italy]
-  { id: 'tyres-paves', slot: 'tyres', name: 'Cobble cream', how: 'Ride all three cobbled sectors to Roubaix', unlock: [{ type: 'achievement', ids: ['roubaix-secteurs'] }], color: '#d9cfae' },   // [france]
+  { id: 'tyres-paves', slot: 'tyres', name: 'Cobble cream', how: 'Ride all five cobbled sectors to Roubaix', unlock: [{ type: 'achievement', ids: ['roubaix-secteurs'] }], color: '#d9cfae' },   // [france]
   { id: 'tyres-sal', slot: 'tyres', name: 'Salt white', how: 'Ride out and back across the Salar de Uyuni', unlock: [{ type: 'achievement', ids: ['uyuni-stage'] }], color: '#dfe6ea' },   // [peru-bolivia]
   { id: 'tyres-granate', slot: 'tyres', name: 'Garnet', how: 'Ride four laps of the Madrid circuit', unlock: [{ type: 'achievement', ids: ['madrid-stage'] }], color: '#7a1f2e' },   // [spain]
   { id: 'tyres-ai', slot: 'tyres', name: 'Indigo', how: 'Ride four laps of the Tokyo circuit', unlock: [{ type: 'achievement', ids: ['tokyo-stage'] }], color: '#2b3f7a' },   // [japan]

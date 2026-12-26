@@ -1,12 +1,12 @@
 // A lake so still that it mirrors all that stands beyond it: the scene drawn once more from under the water (toolbox/core/mirror-view.js), only along the stretch of road that looks over it. A scene asks:
-// "stillLake": { lat, lon (a point of the lake), fromM, toM (where it is worth its price), easeM (60), ripple (1), strong (.9: how much of the water is mirror), whole (true: a great lake drawn in several pieces, all of them), hide (names of groups left out of the mirror: what stands on the near side) }. Everywhere else, and in rain, the lake keeps its own water. The engine only. [trecime treatment, 24 Dec 2026]
+// "stillLake": { lat, lon (a point of the lake), fromM, toM (where it is worth its price), easeM (60), ripple (1), strong (.9: how much of the water is mirror), whole (true: a great lake drawn in several pieces, all of them), spans ([[from, to], …]: several stretches in place of fromM, toM), hide (names of groups left out of the mirror: what stands on the near side) }. Everywhere else, and in rain, the lake keeps its own water. The engine only. [trecime treatment, 24 Dec 2026]
 // "stillLake": [{ … }, { … }]: several, each along its own stretch, one mirror for all (StillLakes). [kyoto treatment, 25 Dec 2026]
 import * as THREE from '../../vendor/three.js';
 import { MirrorView } from '../world/toolbox/core/mirror-view.js';
 
 const WIDE = { low: 420, medium: 640, balanced: 640, high: 960, ultra: 1280 }, HEAVY = /^(Kit herd|Under|Engine (low|tall|scrub|grass|flower|stone))/i;
 /** How strong the mirror is at s metres: 0 outside its stretch        pure */
-export const stillAt = (q, s) => { const e = q.easeM ?? 60, k = Math.max(0, Math.min(1, (s - q.fromM) / e, (q.toM - s) / e)); return k * k * (3 - 2 * k); };
+export const stillAt = (q, s) => { if (q.spans) return Math.max(...q.spans.map(([a, b]) => stillAt({ fromM: a, toM: b, easeM: q.easeM }, s))); const e = q.easeM ?? 60, k = Math.max(0, Math.min(1, (s - q.fromM) / e, (q.toM - s) / e)); return k * k * (3 - 2 * k); };
 export class StillLake {
   constructor(q, at) { this.q = q; this.at = at; this.mirror = new MirrorView(); this.u = { uStillT: { value: null }, uStillM: { value: this.mirror.matrix }, uStill: { value: 0 }, uStillR: { value: q.ripple ?? 1 } }; }
   /** The lake that holds the point, its water taught to use the picture. */

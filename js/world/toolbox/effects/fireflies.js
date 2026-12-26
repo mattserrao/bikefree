@@ -1,33 +1,30 @@
-// Fireflies over a field or a shore after dark: small lights that drift, swell and fade, each in its own time. One draw. [kyoto treatment, 26 Dec 2026]
+// Fireflies in the dusk of a wood: a few low over the ferns at first, then hundreds that rise between the trunks as the rider comes, each with its own slow blink. [giants treatment, 25 Dec 2026]
 //
-//   scene "fireflies": { "zones": [{ "fromM", "toM", "side": "left" | "right", "lat": [nearest m, farthest m], "per100": to 100 m of road, "upM": [lowest, highest] over the ground }], "color": "#hex", "size": m across, "seed" }
-//   const F = new Fireflies(parent, cfg, { frameAt, heightAt, low })      F.count · F.dispose()      (it keeps its own time while it is drawn)
-//   planFireflies(cfg, frameAt, low)      where each has its place [{ x, z, up, p }]        pure
+//   scene "fireflies": { "zones": [{ "fromM", "toM", "perM": how many a metre of road, 3, "k": 1, "rise": metres they climb as one rides up, 7, "near": 3.4 and "far": 26 from the road's middle, "swarm": 0–1 how many of them wait low and go up together, .6 }], "colors", "sizeM": .10, "seed" }
+//   const F = new Fireflies(parent, cfg, { frameAt, heightAt, metre, low })      F.tick(dt, camera) · F.dispose()        planFireflies(cfg, frameAt, heightAt, low) pure
+// One draw; where each is follows in the shader from the time and from how far off the rider still is. Drawn only near a zone.
 import * as THREE from '../../../../vendor/three.js';
+import { randomSequence } from '../core/random.js';
 
-const h01 = (a, b = 0) => { const s = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453; return s - Math.floor(s); };
-export function planFireflies(cfg, frameAt, low = false) {
-  const out = [], seed = cfg.seed || 1;
-  (cfg.zones || []).forEach((z, j) => {
-    const [a, b] = z.lat || [7, 40], [u0, u1] = z.upM || [.5, 2.6], sd = z.side === 'left' ? -1 : 1, n = Math.round((z.toM - z.fromM) / 100 * (z.per100 || 60) * (low ? .5 : 1));
-    for (let i = 0; i < n; i++) { const f = frameAt(z.fromM + (z.toM - z.fromM) * (i + h01(i + seed, j + 1.7)) / n), l = sd * (a + (b - a) * h01(i * 1.7 + seed, j + 5.1) ** 1.4); out.push({ x: f.x - f.fz * l, z: f.z + f.fx * l, up: u0 + (u1 - u0) * h01(i * 2.3 + seed, j + 2.9) ** 1.5, p: h01(i * 5.3 + seed, j) * 100 }); }
-  });
-  return out;
+export function planFireflies(cfg, { frameAt, heightAt, low = false }) {
+  const R = randomSequence(cfg.seed || 77), P = [], A = [], B = [];
+  for (const z of cfg.zones || []) { const n = Math.round((z.toM - z.fromM) * (z.perM ?? 3) * (low ? .4 : 1)), a = z.near ?? 3.4, b = z.far ?? 26; for (let i = 0; i < n; i++) { const m = z.fromM + (z.toM - z.fromM) * (i + R()) / n, sd = R() < .5 ? -1 : 1, off = sd * (a + (b - a) * R() ** 1.5), f = frameAt(m), x = f.x - f.fz * off, y = f.z + f.fx * off; P.push(x, heightAt(x, y) + .35 + 1.7 * R() ** 2, y); A.push(R(), R(), R(), m); B.push(R() < (z.swarm ?? .6) ? (z.rise ?? 7) * (.25 + .95 * R()) : .8 * R(), (z.k ?? 1) * (.55 + .45 * R())); } }
+  return { P, A, B };
 }
-
 export class Fireflies {
-  constructor(parent, cfg, { frameAt, heightAt = () => 0, low = false }) {
-    const list = planFireflies(cfg, frameAt, low), at = new Float32Array(list.length * 3), p = new Float32Array(list.length), g = new THREE.BufferGeometry(); this.count = list.length;
-    list.forEach((q, i) => { at.set([q.x, heightAt(q.x, q.z) + q.up, q.z], i * 3); p[i] = q.p; }); g.setAttribute('position', new THREE.BufferAttribute(at, 3)); g.setAttribute('aP', new THREE.BufferAttribute(p, 1));
-    this.u = { uT: { value: 0 }, uC: { value: new THREE.Color(cfg.color || '#d8ff7a') }, uS: { value: cfg.size || .16 }, uH: { value: 540 } };
-    this.material = new THREE.ShaderMaterial({ uniforms: this.u, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
-      vertexShader: `#include <common>\n#include <logdepthbuf_pars_vertex>\nattribute float aP; uniform float uT, uS, uH; varying float vB;
-        void main() { float t = uT * (.5 + .3 * fract(aP * 7.3)) + aP; vec3 w = position + vec3(sin(t * .9) + .5 * sin(t * 2.3), .35 * sin(t * 1.3), cos(t * .7) + .5 * cos(t * 1.9)) * .8; float b = .5 + .5 * sin(uT * (1.1 + .7 * fract(aP * 3.1)) + aP * 6.3); vB = b * b * b;
-          vec4 v = viewMatrix * vec4(w, 1.); gl_Position = projectionMatrix * v;\n#include <logdepthbuf_vertex>\n gl_PointSize = clamp(uS * 3.2 * uH * projectionMatrix[1][1] * .5 / max(.5, -v.z), 2.6, 26.) * (.55 + .45 * vB); }`,
-      fragmentShader: `#include <common>\n#include <logdepthbuf_pars_fragment>\nuniform vec3 uC; varying float vB;
-        void main() {\n#include <logdepthbuf_fragment>\nfloat d = length(gl_PointCoord - .5) * 2.; float k = smoothstep(1., 0., d); k = .35 * k * k + smoothstep(.42, .12, d); if (k * vB < .02) discard; gl_FragColor = vec4(mix(uC, vec3(1., 1., .82), smoothstep(.4, .0, d) * .6) * k * vB * 1.5, 1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}` });
-    this.mesh = new THREE.Points(g, this.material); this.mesh.name = 'Fireflies'; this.mesh.renderOrder = 6; this.mesh.userData.bake = false; g.computeBoundingSphere(); const size = new THREE.Vector2();
-    this.mesh.onBeforeRender = (r) => { this.u.uT.value = performance.now() / 1000 % 3600; this.u.uH.value = (r.getRenderTarget()?.height) || r.getDrawingBufferSize(size).y; }; parent.add(this.mesh);
+  constructor(parent, cfg, { frameAt, heightAt, metre, low = false }) {
+    this.c = cfg; this.metre = metre; const q = planFireflies(cfg, { frameAt, heightAt, low }), g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(q.P, 3)); g.setAttribute('aA', new THREE.Float32BufferAttribute(q.A, 4)); g.setAttribute('aB', new THREE.Float32BufferAttribute(q.B, 2));
+    const C = (cfg.colors || ['#e8ff7a', '#ffe27a']).map((c) => new THREE.Color(c)); this.u = { uT: { value: 0 }, uS: { value: -1e4 }, uH: { value: 900 }, uZ: { value: cfg.sizeM ?? .10 }, uC1: { value: C[0] }, uC2: { value: C[1] || C[0] } };
+    const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: this.u,
+      vertexShader: `#include <common>\n#include <logdepthbuf_pars_vertex>\nattribute vec4 aA; attribute vec2 aB; uniform float uT, uS, uH, uZ; uniform vec3 uC1, uC2; varying vec3 vC; varying float vA;
+        void main(){ float ahead = aA.w - uS, up = 1. - smoothstep(6. + 26. * aA.x, 34. + 60. * aA.x, ahead), t = uT * (.35 + .4 * aA.y) + aA.x * 40.; vec3 p = position; p.y += aB.x * up + .28 * sin(t * 1.9 + aA.z * 6.); p.x += (.5 + .7 * aA.z) * sin(t + aA.y * 9.) + .9 * up * sin(t * .6 + aA.x * 20.); p.z += (.5 + .7 * aA.x) * cos(t * .83 + aA.z * 9.) + .9 * up * cos(t * .5 + aA.y * 20.);
+        float b = sin(uT * (1.1 + 1.3 * aA.y) + aA.z * 43.), on = .10 + .90 * smoothstep(-.15, .75, b); vec4 v = viewMatrix * vec4(p, 1.); gl_Position = projectionMatrix * v; float px = uZ * uH / max(.6, -v.z); gl_PointSize = clamp(px * 6., 3.2, 30.); vC = mix(uC1, uC2, aA.z); vA = on * aB.y * clamp(.30 + px * .5, .30, 1.) * (1. - smoothstep(110., 170., -v.z)) * smoothstep(1.4, 4., -v.z);\n#include <logdepthbuf_vertex>\n}`,
+      fragmentShader: `#include <common>\n#include <logdepthbuf_pars_fragment>\nvarying vec3 vC; varying float vA; void main(){\n#include <logdepthbuf_fragment>\nfloat r = length(gl_PointCoord - .5) * 2.; float a = ((1. - smoothstep(.08, .26, r)) * 1.0 + .26 * pow(max(0., 1. - r), 1.6)) * vA; if (a < .004) discard; gl_FragColor = vec4(mix(vC, vec3(1.), (1. - smoothstep(.02, .16, r)) * .5) * 1.7, a);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}` });
+    this.p = new THREE.Points(g, m); this.p.name = 'Fireflies'; this.p.frustumCulled = false; this.p.visible = false; this.p.renderOrder = 8; this.p.raycast = () => {}; parent.add(this.p);
   }
-  dispose() { this.mesh.geometry.dispose(); this.material.dispose(); this.mesh.removeFromParent(); }
+  tick(dt, camera) {
+    const c = camera?.position || camera; if (!c) return; const s = this.metre(c), on = s != null && (this.c.zones || []).some((z) => s > z.fromM - 190 && s < z.toM + 60); this.p.visible = on; if (!on) return;
+    this.u.uT.value += dt; this.u.uS.value = s; if (camera?.projectionMatrix && globalThis.innerHeight) this.u.uH.value = globalThis.innerHeight * camera.projectionMatrix.elements[5] / 2;
+  }
+  dispose() { this.p.geometry.dispose(); this.p.material.dispose(); this.p.removeFromParent(); }
 }

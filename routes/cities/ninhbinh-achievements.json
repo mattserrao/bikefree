@@ -7,22 +7,38 @@
    {
     "id": "trangan",
     "name": "Tràng An",
-    "lat": 20.253334,
-    "lon": 105.918444,
+    "lat": 20.268532,
+    "lon": 105.907359,
     "r": 80
    },
    {
     "id": "hoalu",
     "name": "Hoa Lư",
-    "lat": 20.280936,
-    "lon": 105.916585,
+    "lat": 20.28648,
+    "lon": 105.932619,
+    "r": 80
+   }
+  ],
+  "water": [
+   {
+    "id": "causeway",
+    "name": "The causeway",
+    "lat": 20.243453,
+    "lon": 105.915456,
     "r": 80
    },
    {
-    "id": "dyke",
-    "name": "The dykes",
-    "lat": 20.256784,
-    "lon": 105.945242,
+    "id": "cave",
+    "name": "The river cave",
+    "lat": 20.258377,
+    "lon": 105.905428,
+    "r": 80
+   },
+   {
+    "id": "lotus",
+    "name": "The lotus valley",
+    "lat": 20.266679,
+    "lon": 105.953818,
     "r": 80
    }
   ],
@@ -30,8 +46,8 @@
    {
     "id": "finish",
     "name": "Finish, Ninh Bình",
-    "lat": 20.217585,
-    "lon": 105.944322,
+    "lat": 20.21692,
+    "lon": 105.944629,
     "r": 40
    }
   ]
@@ -40,12 +56,36 @@
   {
    "id": "ninhbinh-loop",
    "name": "Towers in the rice",
-   "description": "Ride past Tràng An and Hoa Lư and home along the dykes",
+   "description": "Ride past the lakes of Tràng An and through the gates of Hoa Lư",
    "icon": "landmark",
    "criteria": {
     "type": "visit",
     "sets": [
      "loop"
+    ]
+   }
+  },
+  {
+   "id": "ninhbinh-water",
+   "name": "By lantern light",
+   "description": "Ride the causeway, the river cave and the lotus valley",
+   "icon": "landmark",
+   "criteria": {
+    "type": "visit",
+    "sets": [
+     "water"
+    ]
+   }
+  },
+  {
+   "id": "ninhbinh-dragon",
+   "name": "The dragon’s ridge",
+   "description": "Climb Núi Rồng to the stone dragon",
+   "icon": "kom",
+   "criteria": {
+    "type": "segments",
+    "ids": [
+     "ninhbinh-climb-nui-rong"
     ]
    }
   },
@@ -62,13 +102,24 @@
    }
   },
   {
-   "id": "ninhbinh-ride-25",
+   "id": "ninhbinh-first-kom",
+   "name": "First summit prize in Ninh Bình",
+   "description": "Complete any timed climb in Ninh Bình",
+   "icon": "kom",
+   "criteria": {
+    "type": "segments",
+    "kind": "climb",
+    "count": 1
+   }
+  },
+  {
+   "id": "ninhbinh-ride-22",
    "name": "Big day out in Ninh Bình",
-   "description": "Ride 25 km in Ninh Bình in one ride",
+   "description": "Ride 22 km in Ninh Bình in one ride",
    "icon": "distance",
    "criteria": {
     "type": "distance",
-    "km": 25,
+    "km": 22,
     "scope": "ride"
    }
   },
@@ -93,6 +144,14 @@
     "km": 500,
     "scope": "total"
    }
+  }
+ ],
+ "retired": [
+  {
+   "id": "ninhbinh-ride-25",
+   "name": "Big day out in Ninh Bình",
+   "description": "Ride 25 km in Ninh Bình in one ride",
+   "icon": "distance"
   }
  ]
 }
