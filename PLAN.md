@@ -4149,12 +4149,19 @@ One damp road surface with about 200 junctions, PPG Place as mirrored glass, the
 - [x] Shared engine: distance to the road line for trees and poles, heights kept for things at sea, homes by their front door, rock, wet roads, own weather on five routes, Uyuni's gold and mirror
 - [ ] Still open: famous sights, repeated faults, the weakest routes (Project doc route-audit-fixes-2026-12-23)
 
-## v1.123.0 — Dynjandi: the Pittsburgh treatment (branch `treat-dynjandi-test`, PR #373, 26 Dec)
+## v1.124.0 — Dynjandi: the Pittsburgh treatment (branch `treat-dynjandi-test`, PR #373, 26 Dec)
 
 - Accepted by the owner on 26 Dec 2026. 22.4 km (was 29.4), about 610 m up: a ferry shore with a hot pool, a birch valley with brooks, bare stone with tarns, a refuge hut and a stone man, a cut through old snow on the second summit, a lake with swans, then the bends down to Dynjandi, which grows until it stands over the finish with a rainbow in its spray.
 - **Built from one plan** (`tools/dynjandi/plan.py`): the heath drawn together, the waterfall's wall 150 m nearer. Own models in `models/dynjandi/heath.json`. The second climb is a new segment; the first keeps its id but is now 10.1 km (was 10.5), so its old times do not compare.
 - **New parts, off unless asked:** `veilWall` (a wide fall over many ledges; `fine` for brooks), `snowPatches[].old`, `js/engine/iceland-trees.js`.
 - **Review agent 20/30, own score 26/30 after the fixes.** Left: km 19–21.3 lies in the mountain's shade, something of size beside the road on 9 % of the ride. Not checked: real frame rate, motion, a real phone.
+
+## v1.123.0 — Stelvio: the Pittsburgh treatment (branch `treat-stelvio-test`, PR #372, 26 Dec)
+
+- **The ride:** `stelvio`, 24.24 km; line, gradients, segments, race rules and the 48 numbered bends as before. Prato at first light, a stream gorge with cut rock, the fort of Gomagoi, a sunlit hamlet, the Ortler (moved about 4 km nearer) over Trafoi with an ice fall, dark woods, Weisser Knott, deep snow from Franzenshöhe, coloured smoke running up the whole wall of bends, walled bends with a find at most of them, an open pass, and a finish view back over every bend.
+- **Work** in `tools/stelvio/`, called from `treated()` in `tools/iconic_scenes.py`; models in `models/stelvio/`.
+- **New parts, off unless asked:** `terraceWalls`, `groundMesh.terraces`, `fanSmoke` keys `onM`, `farM`, `cloudFall` keys `front`, `liftM`, `snowWalls.crisp`. Test: `test/stelvio-parts.test.mjs`.
+- **Review agent 18/30, own score 26/30 after the fixes.** Trafoi 340 to 194 draws with shadows. Ortler 0.7° to 21.6° of the picture. New download 1.6 MB zipped. Not checked: real frame rate, a real phone, motion.
 
 ## v1.122.0 — Roubaix: the Pittsburgh treatment (branch `treat-roubaix-test`, PR #369, 25–26 Dec)
 
