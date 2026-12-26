@@ -3015,13 +3015,6 @@ User: "Merge the open PR first, then work on a new test branch. List the action 
 - Late tweak: five of eight barrio house variants are bare brick between columns; wall paint softened; red removed from road graffiti inks (it smeared into blobs).
 - Checks: Balanced 150–258 calls, 1.10–1.81 M tris; phone (low) renderer peak 705 MB; qc_course strict OK; qc:trees 0 overhangs.
 
-## v1.138.0 — Mount Fuji: the Pittsburgh treatment (branch `treat-fuji-test`, PR #382, 26 Dec)
-
-- Accepted by the owner on 26 Dec 2026. First light to sunrise: a lamp-lit 1960s shopping street with a copper gate and the cone at its end, cherries, red pines on mossy lava, a forest in cloud with a great red gate, the breakout above the sea of cloud (km 12.6), the mountain's own shadow on it (km 16.6), black and red slag with wind-bent trees and old snow, and a last straight at the cone to the Fifth Station's square and climbers' gate.
-- His choices: first light to sunrise, start and finish laid anew (same length and climb), breakout and shadow, the 1960s street. Metres after km 2.4 are about 590 less than before.
-- Built in `tools/fuji/`, models in `models/fuji/street.json`. New, off unless asked: `peakShadow` (`js/engine/peak-shadow.js`), `cloudSea.shadow`, `snowPatches[].old` over 1 (ash and grit), trees `kazelarch`, `kazelow`, `dakekanba`, `karekanba`, `wakaba` (`js/engine/fuji-trees.js`).
-- **Review agent 20/30, own score 26/30 after the fixes.** Heaviest of 12 places 157 draws and 1.77 M triangles with shadows (325 draws before). Left: km 10.8–12.3 is plain forest in cloud, km 2–5 is dark before sunrise, the Light version stays greener on the slag. Not checked: real frame rate, motion, a real phone.
-
 ## v1.137.0 — Dadès Gorge: the Pittsburgh treatment (branch `treat-dades-test`, PR #379, 26 Dec)
 
 - Accepted by the owner on 26 Dec 2026. A spring afternoon that turns gold: Boumalne's market, a green river with palms, kasbahs and almonds in flower, horsemen who gallop beside the rider (km 5), a goat tree, the rock fingers of Tamellalt (km 17.5), rose hedges, a gorge between sheer walls with blossom blown through (km 26.2–27.2), the hairpins from below, and a finish view back down over all of them.
@@ -4887,3 +4880,19 @@ Second route of the list. One session, no subagents. Scripts: `tools/london/` (g
 - [x] Six regions on the globe, six tours, kit, segments, achievements, menu pictures (scenes: `tools/nextregions_scenes.py`; guide: `tools/sources/new-regions/README.md`)
 - [x] The new engine: 17 tree kinds (Big Sur's redwoods are redwoods), lava, moss, savanna, rice, limestone towers, icebergs, waterfalls, steam; spectators who look like the country's own people on these regions
 - [ ] Ride them on the Mac: frame rate and motion; the Classic view on a phone; the globe on screen
+
+## v1.139.0 — Mount Fuji: the Pittsburgh treatment (branch `treat-fuji-test`, PR #382, 26 Dec)
+
+- Accepted by the owner on 26 Dec 2026. First light to sunrise: a lamp-lit 1960s shopping street with a copper gate and the cone at its end, cherries, red pines on mossy lava, a forest in cloud with a great red gate, the breakout above the sea of cloud (km 12.6), the mountain's own shadow on it (km 16.6), black and red slag with wind-bent trees and old snow, and a last straight at the cone to the Fifth Station's square and climbers' gate.
+- His choices: first light to sunrise, start and finish laid anew (same length and climb), breakout and shadow, the 1960s street. Metres after km 2.4 are about 590 less than before.
+- Built in `tools/fuji/`, models in `models/fuji/street.json`. New, off unless asked: `peakShadow` (`js/engine/peak-shadow.js`), `cloudSea.shadow`, `snowPatches[].old` over 1 (ash and grit), trees `kazelarch`, `kazelow`, `dakekanba`, `karekanba`, `wakaba` (`js/engine/fuji-trees.js`).
+- **Review agent 20/30, own score 26/30 after the fixes.** Heaviest of 12 places 157 draws and 1.77 M triangles with shadows (325 draws before). Left: km 10.8–12.3 is plain forest in cloud, km 2–5 is dark before sunrise, the Light version stays greener on the slag. Not checked: real frame rate, motion, a real phone.
+
+## v1.138.0 — Teide: the Pittsburgh treatment (branch `treat-teide-test`, PR #387, 26 Dec)
+
+- Accepted by the owner on 26 Dec 2026. One clear morning above the sea of cloud: a white street in Vilaflor, the giant old pine, a burnt forest in new green with its fire tower, look-outs at km 5.0, 8.6 and 10.8, a pitch kiln and a water gallery, red tajinaste gardens, a dark cleft and then the whole cone, black and brown lava rivers, the pale plain with the Queen's Shoe, Roque Cinchado 43 m from the road at km 21.45, Teide's eggs. Teide is steeper, about 1 km nearer, with a pale tip.
+- The ride is 208 m longer (25.1 km) and ends on a level square that looks at the summit. Both timed climbs and the race rules are unchanged; "Ride 25 km" can now be earned here.
+- Built by `tools/teide/` (hooked into `teide()` in `nextregions_scenes.py`); `ground.py` there is run on main's own grid and far files of before this version.
+- **New, off unless a scene asks:** `lavaSea` zone keys `tint` and `stout`; Canary pines by age in `js/engine/canary-pines.js`.
+- Review 22/30 before its fixes, own score 26/30 after them. **Left:** little close to the road at km 20.3–22.3, the same brown road edge throughout, one boulder at km 24.45 with a corner 0.4 m off the ground.
+- **Not checked:** frame rate, motion by eye, a real phone.
