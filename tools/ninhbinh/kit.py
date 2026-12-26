@@ -484,7 +484,12 @@ def vo(far):      # a lift net: four long canes bowed out from a pole, the wet n
 
 
 @thing('rom', 420, .8)
-def rom(far): m = M(627); m.lathe(0, 0, 0, [(1.5, 0), (1.75, .7), (1.62, 1.7), (1.1, 2.8), (.3, 3.6), (.10, 3.9)], N(far, 14, 7), STRAW); m.rod((0, 3.5, 0), (0, 4.9, 0), .05, .04, 5, WOOD2); (not far) and [m.quad((math.cos(a) * r, y, math.sin(a) * r), (math.cos(a + .09) * r, y, math.sin(a + .09) * r), (math.cos(a + .05) * (r + .10), y - .6, math.sin(a + .05) * (r + .10)), (math.cos(a) * (r + .06), y - .5, math.sin(a) * (r + .06)), tint(STRAW, .8 + .35 * ((i * 7) % 5) / 5), both=True) for i, (a, y, r) in enumerate((q * .33, 1.0 + .55 * (q % 4), 1.76 - .16 * (q % 4)) for q in range(40))]; return m      # a stack of rice straw round its pole
+def rom(far):      # a rick of rice straw round its pole: loose bundles laid over each other like thatch, trodden in at the foot
+    m = M(627); R = np.random.default_rng(12); prof = [(1.35, 0), (1.72, .7), (1.60, 1.7), (1.08, 2.8), (.34, 3.6), (.08, 3.95)]; m.lathe(0, 0, 0, prof, N(far, 14, 7), tint(STRAW, .74)); m.rod((0, 3.5, 0), (0, 4.9, 0), .05, .04, 5, WOOD2); ys = [q[1] for q in prof]; rs = [q[0] for q in prof]
+    for j in range(9 if not far else 4):
+        y = 3.75 - j * (.43 if not far else .95); n = max(5, int((26 if not far else 8) * (.35 + np.interp(y, ys, rs) / 1.7)))
+        for q in range(n): a = (q + .5 * (j % 2) + R.uniform(-.2, .2)) / n * 6.283; w = 3.9 / n * R.uniform(.9, 1.2); y0 = y + R.uniform(-.06, .06); y1 = max(.02, y0 - R.uniform(.55, .80) * (1 if not far else 1.7)); r0, r1 = np.interp(y0, ys, rs) + .03, np.interp(y1, ys, rs) + .13 + R.uniform(0, .07); P0 = lambda r, y_, d: (math.cos(a + d / 1.7) * r, y_, math.sin(a + d / 1.7) * r); m.quad(P0(r0, y0, -w * .32), P0(r0, y0, w * .32), P0(r1, y1, w * .5), P0(r1, y1 + R.uniform(-.05, .05), -w * .5), tint(STRAW, R.uniform(.80, 1.16)), both=True)
+    return m
 @thing('luabo', 260, .4)
 def luabo(far): m = M(628); [m.lathe(-3.4 + .75 * i, 0, .35 * (i % 2), [(.25, 0), (.12, .40), (.36, .82)], N(far, 9, 5), tint(STRAW, .9 + .05 * (i % 4))) for i in range(10)]; return m      # sheaves in a row
 @thing('phoi', 260, 0)

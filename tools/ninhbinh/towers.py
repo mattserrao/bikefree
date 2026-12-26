@@ -83,6 +83,7 @@ def needles(had):
         p = plan.FOOT + 50 + (plan.DOWN - plan.FOOT - 160) * (q + R.random()) / 46; sd = -outer(p)
         if plan.CREST[0] - 30 < p < plan.CREST[1] + 40 and sd == 1: continue      # (the view stays open)
         x, y = plan.at(p, sd * R.uniform(9.5, 15)); clump(float(x), float(y), R.choice((3.2, 4.4, 6.0, 7.5)), R.randrange(4, 8), 6.6)
+    for q in range(20): x, y = plan.at(plan.TOP - 400 + 720 * (q + R.random()) / 20, -R.uniform(13, 44)); clump(float(x), float(y), R.choice((1.8, 2.4, 3.0)), R.randrange(4, 8), 9)      # (low ones, the dragon shows over them)
     for q in range(26): x, y = plan.at(plan.TOP + 128 + R.uniform(-56, 66), -(29 + R.uniform(-7, 9))); clump(float(x), float(y), R.choice((3.4, 4.6, 6.2)), R.randrange(3, 7), 9)
     return out
 

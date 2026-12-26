@@ -126,7 +126,10 @@ def apply(S, api):
         p, sd, r = 5010 + 13 * j + R.uniform(-3, 3), 1, 12.5 + (j * 5 % 3) * 3.4
         if wet(p, sd * r) and free(p, sd * r, 5): it(f'do{(3, 3, 1, 3, 4, 3, 2, 3, 3)[j]}', p, sd, r, y=Y, face='along', rot=R.uniform(-22, 22), foot=False)
     x, y = plan.at(5560, -40); wet(5560, -40) and pl('thuydinh', x, y, -plan.head(5560) + 90, y=Y, scale=1.1, foot=False)
-    it('do1', 3516, -1, 11.4, y=Y, face='along', rot=14, scale=1.3, foot=False)      # (he rows with his feet, close to the bank)
+    it('do1', 3521, -1, 11.6, y=Y, face='along', rot=14, scale=1.3, foot=False)      # (he rows with his feet, close to the bank)
+    for p, lat in ((T - 300, 13), (T - 190, 19), (plan.CREST[1] - 60, 14), (plan.CREST[1] + 40, 12)): [it(f'de{(i * 3 + 1) % 4}', p + 2.6 * i + R.uniform(-1, 1), -1, lat + (i * 7 % 5) * 1.3, rot=80 * i, foot=True) for i in range(6)]; it('giay0', p - 7, -1, lat - 4.6, foot=False, scale=1.4)
+    for j, (e, n_) in enumerate(((-62, 10), (-84, -34), (-70, -70), (-118, 22), (-128, -52), (-96, 64), (-160, -8), (-150, 70))):      # boats in the picture at the finish
+        if IN.contains(Point(e, n_)): pl(f'do{(1, 3, 2, 1, 4, 2, 1, 3)[j]}', e, n_, 60 + 47 * j, y=Y, foot=False)
     # the climb: lanterns on its inner side, flowers over its wall; flowers too by the farms and on the last kilometre
     for q in range(int((T - 90 - A - 40) / 28)): p = A + 40 + 28 * q; it('denkhom', p, -outer(p), 5.0)
     for q in range(46):

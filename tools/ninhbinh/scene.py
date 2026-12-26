@@ -6,7 +6,7 @@ m = W.m
 def apply(S, api):
     END = api['END']; S['terrainBuild'] = {'note': 'built by tools/ninhbinh/land.py'}; S['places'] = {'buildingsM': 60, 'liftsM': 0, 'powerM': 0, 'landcoverCellM': 20, 'trimM': 5.4}; S.pop('osm', None); S.pop('relief', None); S['shoreCellM'] = 5
     S['palette'].update(water='#4f7468', shallowWater='#7f9a86', grass='#6c8a3a', meadow='#87a048', rock='#96948a', cliff='#9c998e'); S['landPaint'] = {'file': 'textures/land/ninhbinh.webp', 'box': surface.BOX, 'plots': True}
-    S['groundMesh'] = {**S.get('groundMesh', {}), 'fineCells': 32, 'easeM': [6, 9]}; S['homes'].update(villages=[], place=[], fields=[], map=False); S['place'] = []; S['rocks'] = {**S['rocks'], 'crags': 0, 'amount': .3}; S['noHerds'] = True; S['poles'] = {'side': 'left', 'spacingM': 44, 'lateralM': 6.4, 'gaps': [[0, END]]}; S['streetFurniture'] = False
+    S['groundMesh'] = {**S.get('groundMesh', {}), 'fineCells': 32, 'easeM': [6, 12]}; S['homes'].update(villages=[], place=[], fields=[], map=False); S['place'] = []; S['rocks'] = {**S['rocks'], 'crags': 0, 'amount': .3}; S['noHerds'] = True; S['poles'] = {'side': 'left', 'spacingM': 44, 'lateralM': 6.4, 'gaps': [[0, END]]}; S['streetFurniture'] = False
     S['karstTowers'] = {'footY': plan.WATER, 'list': [[*W.place(t['x'], t['y']), t['h'], t['w'], *((t.get('turn'), t.get('wood', 1), t['kind']) if 'kind' in t else ())] for t in towers.LIST] + [[*W.place(t['x'], t['y']), t['h'], t['w'], t.get('turn'), t['wood'], t['kind'], True] for t in towers.RIDGE_ROCK], 'massif': {'fromM': m(plan.CAVE[0]), 'toM': m(plan.CAVE[1]), 'halfM': 150, 'highM': 128, 'seed': 5}}
     S['karstTowers']['list'] += under_feet(api)
     a, b = (m(v) for v in plan.CAVE); L = b - a
@@ -25,7 +25,7 @@ def apply(S, api):
 def rows(m):
     """palms and bamboo that somebody planted: beside the home road, before Hoa Lư, on the way to the lotus; their long shadows lie over the road"""
     R = lambda a, b, side, sp, every, lat, scale=1., gap=.12: {'fromM': round(m(a)), 'toM': round(m(b)), 'everyM': every, 'lateralM': lat, 'species': sp, 'sides': side, 'scale': scale, 'gap': gap}; A, B = ['areca0', 'areca1'], ['guadua0', 'guadua1']
-    return [R(620, 1000, 'right', A, 13, 8.2), R(10010, 10420, 'right', A, 11, 7.4), R(10040, 10400, 'left', A, 11, 7.4), R(11700, 12060, 'right', B, 24, 10.5), R(12120, 12800, 'left', A, 12, 7.6), R(12380, 12760, 'right', B, 30, 11), R(19560, 19980, 'left', A, 12, 7.6), R(20300, 20680, 'right', A, 12, 7.6), R(20480, 20900, 'left', B, 34, 11), R(21000, 21480, 'left', A, 12, 7.6), R(21560, 21740, 'right', B, 26, 9.5), R(21780, 22060, 'left', A, 13, 7.6), R(21790, 22060, 'right', A, 13, 7.6)]
+    return [R(620, 1000, 'right', A, 13, 8.2), R(10010, 10420, 'right', A, 11, 7.4), R(10040, 10400, 'left', A, 11, 7.4), R(11700, 12060, 'right', B, 24, 10.5), R(12120, 12800, 'left', A, 12, 7.6), R(12380, 12760, 'right', B, 30, 11), R(19560, 19980, 'left', A, 12, 7.6), R(20300, 20680, 'right', A, 12, 7.6), R(20480, 20900, 'left', B, 34, 11), R(21000, 21480, 'left', A, 12, 7.6), R(21560, 21740, 'right', B, 26, 9.5), R(10850, 11050, 'left', A, 12, 9), R(10850, 11050, 'right', A, 12, 9), R(11215, 11425, 'left', A, 12, 9), R(11215, 11425, 'right', A, 12, 9), R(1090, 1330, 'right', B, 38, 18), R(2370, 2540, 'left', A, 13, 8), R(21780, 22060, 'left', A, 13, 7.6), R(21790, 22060, 'right', A, 13, 7.6)]
 
 
 def under_feet(api):
