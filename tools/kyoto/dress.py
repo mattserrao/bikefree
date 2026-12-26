@@ -126,6 +126,8 @@ def stand(api):
     for m in (12020, 12031, 12042):
         p = shore(m, 1.0); p is None or (put('ka_yuka', p, perp(way(m)), height(m) - .1), spot(p, 18, .8))
     for j_, d in ((0, .3), (2, .6), (4, .4)): p = np.array(land.PADDY[j_].centroid.coords[0]); put('ka_heron', p + way(find(*p)) * (d * 20 - 8), perp(way(find(*p))), next(w[2] for w in land.WATERS if w[0] == f'Paddy {j_}') - .1, scale=1.2)
+    for m in np.arange(HALL[0] - 52, HALL[0] + 14, 6.0): r_ = perp(way(m)); put('pa_wall', off(m, 13.2), -r_, TOP(m))      # the hall's garden wall, cherries behind it
+    for m in np.arange(HALL[0] - 46, HALL[0] + 10, 18): spot(off(m, 12), 16, .5)
     q0 = 10540; r = perp(way(q0)); y = ground(*off(q0, -14)) + .05; put('ky_gate', off(q0, -13.4), r, y, scale=1.5); [put('pa_wall', off(q0 + s * e, -14), r, y) for e in np.arange(6.4, 32, 6.0) for s in (-1, 1)]; [put('la_stone', off(q0 + a, -9.6), r, y, scale=1.7) for a in (-5, 5)]; spot(off(q0, -9), 20, .85); spot(off(q0 - 18, -10), 16, .6); spot(off(q0 + 18, -10), 16, .6)      # a temple's wall among the cedars
     q1 = 10345; r = perp(way(q1)); y = ground(*off(q1, 13)); put('in_torii0', off(q1, 11.5), -r, y, scale=1.3); put('in_torii0', off(q1, 14.5), -r, y, scale=1.3); [put('in_fox', off(q1 + a, 9.6), -r, y, scale=1.3) for a in (-3.4, 3.4)]; put('la_stone', off(q1 + 6, 9), -r, y, scale=1.5); spot(off(q1, 11), 15, .9, '#ffb080')      # a small shrine
     for m in np.arange(KIN1 + 70, NINNA - 60, 12.5):
