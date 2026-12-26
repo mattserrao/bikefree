@@ -4149,13 +4149,20 @@ One damp road surface with about 200 junctions, PPG Place as mirrored glass, the
 - [x] Shared engine: distance to the road line for trees and poles, heights kept for things at sea, homes by their front door, rock, wet roads, own weather on five routes, Uyuni's gold and mirror
 - [ ] Still open: famous sights, repeated faults, the weakest routes (Project doc route-audit-fixes-2026-12-23)
 
-## v1.123.0 — Ninh Bình: the Pittsburgh treatment (branch `treat-ninhbinh-test`, PR #371, 26 Dec)
+## v1.124.0 — Ninh Bình: the Pittsburgh treatment (branch `treat-ninhbinh-test`, PR #371, 26 Dec)
 
 - Accepted by the owner on 26 Dec 2026. A new 22.3 km loop drawn by hand (was 24.5) in the first gold of the day: the boat landing of Tam Cốc, a causeway among limestone towers that stand on their own reflections, the lantern cave with a river beside the road and egrets at its mouth, the lakes of Tràng An, the gates of Hoa Lư, a lotus valley, one timed climb (1.82 km at 5.1 %) to a stone dragon with the valley below.
 - Race, segments and achievements follow the new line; "Past Tràng An and Hoa Lư" and "finish the loop" keep their ids. All map houses are gone; own villages instead.
 - Built from one plan (`tools/ninhbinh/plan.py`), kit in `models/ninhbinh/`, menu picture new. New parts, off unless asked: `karstTowers`, `riverCave`, `waterMist`, `stillLake.spans`, flooded rice (`under.more: ['deltarice']`), `bore.bowed` and `rim`.
 - For every route: `groundFlocks` now also fly on scenes without placed models.
 - Review 20/30 before its fixes, own score 26 after them. On High 132 draws and 1.5 M triangles on average (it was up to 7.4 M). Left: the lake temple is small from the road, no true mirror at the finish, the slope left of the dragon is plain, the cave river is dull on phones; frame rate, motion and a real phone not checked.
+
+## v1.123.0 — Stelvio: the Pittsburgh treatment (branch `treat-stelvio-test`, PR #372, 26 Dec)
+
+- **The ride:** `stelvio`, 24.24 km; line, gradients, segments, race rules and the 48 numbered bends as before. Prato at first light, a stream gorge with cut rock, the fort of Gomagoi, a sunlit hamlet, the Ortler (moved about 4 km nearer) over Trafoi with an ice fall, dark woods, Weisser Knott, deep snow from Franzenshöhe, coloured smoke running up the whole wall of bends, walled bends with a find at most of them, an open pass, and a finish view back over every bend.
+- **Work** in `tools/stelvio/`, called from `treated()` in `tools/iconic_scenes.py`; models in `models/stelvio/`.
+- **New parts, off unless asked:** `terraceWalls`, `groundMesh.terraces`, `fanSmoke` keys `onM`, `farM`, `cloudFall` keys `front`, `liftM`, `snowWalls.crisp`. Test: `test/stelvio-parts.test.mjs`.
+- **Review agent 18/30, own score 26/30 after the fixes.** Trafoi 340 to 194 draws with shadows. Ortler 0.7° to 21.6° of the picture. New download 1.6 MB zipped. Not checked: real frame rate, a real phone, motion.
 
 ## v1.122.0 — Roubaix: the Pittsburgh treatment (branch `treat-roubaix-test`, PR #369, 25–26 Dec)
 
