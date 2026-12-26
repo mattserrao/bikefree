@@ -69,13 +69,13 @@ def shape(h, la, lo):
     k = S(23330, 23440, m) * S(46, 30, r); out = out + (road - .12 - out) * k * S(2., 5., r) ; ex, ey = W.pos(W.END); q = np.hypot(x - ex, y - ey); hd = math.radians(W.head(W.END - 6)); ahead = (x - ex) * math.sin(hd) + (y - ey) * math.cos(hd); across = (x - ex) * math.cos(hd) - (y - ey) * math.sin(hd)
     pad = S(40, 26, np.hypot(np.maximum(0, np.abs(across) - 14), np.minimum(0, ahead + 10))) * S(17, 14.5, ahead); out = out + (W.ele(W.END) - .12 - out) * pad
     out = out + (np.minimum(out, W.ele(W.END) - 2 - 1.5 * np.clip(ahead - 15, 0, 34) + 1.0 * np.maximum(0, ahead - 60)) - out) * S(15, 19, ahead) * S(150, 90, np.abs(across)) * S(9, 14, r)
-    flags = S(15.2, 13.2, np.hypot(ahead - 1.2, across)) * S(1.6, 3., ahead); out = np.where(flags > 0, np.minimum(out, W.ele(W.END) - .12 - 4.2 * flags), out)      # (the land lies under the terrace's flags, not in them)
     out = fan(out, x, y, r, (ex + 13 * math.sin(hd), ey + 13 * math.cos(hd), W.ele(W.END) + 7), L, clear=1.2, wide=.8, most=40, keep=(10, 19), past=1.2)
     # ---- and last the road's own bed: nothing of the land stands over it or falls away under its edge
     bed = S(15, 8, r); water = S(P.RIVER_HALF, P.RIVER_HALF + 4, d); out = out + (road - .12 - out) * bed * np.where(on > 0, water, 1); lo_, hi_ = road - .15 - 1.0 * np.maximum(0, r - 8.2), road + 1.7 * np.maximum(0, r - 7.5); out = out + (np.clip(out, lo_, np.maximum(lo_, hi_)) - out) * S(20, 12, r) * np.where(on > 0, water, 1)
     # (where two legs of a bend run closer than the grid can tell apart, the land keeps to the lower one: the upper stands on its wall)
     q = np.arange(16400, 22260, 5); Q = np.array([(*W.pos(a), W.ele(a), next((f for p, q_, f in UNDER if p < a < q_), 6.5)) for a in q]); near = (r < 16) & (m > 16380) & (m < 22280); at = np.argwhere(near)
     for c in at: c = tuple(c); out[c] = min(out[c], float((Q[:, 2] - .12 + 2.6 * np.maximum(0, np.hypot(Q[:, 0] - x[c], Q[:, 1] - y[c]) - Q[:, 3])).min()))
+    flags = S(15.2, 13.2, np.hypot(ahead - 1.2, across)) * S(1.6, 3., ahead); out = np.where(flags > 0, np.minimum(out, W.ele(W.END) - .12 - 4.2 * flags), out)      # (the land lies under the terrace's flags, not in them)
     return out
 
 
