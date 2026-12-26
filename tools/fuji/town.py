@@ -1,5 +1,5 @@
 """Fujiyoshida: one dead straight street at the cone, shops wall to wall, a copper gate over it with the mountain in its frame."""
-import random
+import math, random
 from . import GATE, STREET, way
 from .build import kit, lean, put
 SIZE = {'fu_pan': 7.4, 'fu_sake': 9.6, 'fu_meshi': 6.8, 'fu_tabako': 4.6, 'fu_rihatsu': 5.6, 'fu_shashin': 7.0, 'fu_kusuri': 6.6, 'fu_yaoya': 7.8, 'fu_denki': 6.2, 'fu_jitensha': 8.2, 'fu_ryokan': 11.0, 'fu_shimete': 6.0, 'fu_soba': 5.8, 'fu_ie0': 8, 'fu_ie1': 9.5, 'fu_ie2': 7}
@@ -36,6 +36,12 @@ def apply(S, api):
     for k, m, sd in (('fu_post', 96, 1), ('fu_denwa', 188, -1), ('fu_post', 486, -1), ('fu_denwa', 640, 1), ('fu_post', 830, 1)): put(S, k, m, sd * (4.6 if k == 'fu_post' else 5.0), up=.13)
     for m in (150, 176, 330, 356, 382, 700, 726, 752): put(S, 'fu_fuda', m, .01, up=.05, face='along')
     put(S, 'fu_kanadorii', TORII, .01, up=-.1, face='along', rot=180)
+    # behind the start line the street goes on: its asphalt, pavement, two houses on either side
+    x0, z0 = way.plan(4); h = way.head(4); g = (way.ele(40) - way.ele(4)) / 36; la = math.radians(h); fx, fz = math.sin(la), -math.cos(la)
+    def back(asset, d, r, up, turn=0): x, z = x0 + fx * (-4 - d) - fz * r, z0 + fz * (-4 - d) + fx * r; kit(S)['items'].append({'asset': asset, 'atM': 0, 'side': 'right', 'lat': 1, 'll': list(way.latlon(x, z)), 'y': round(way.ele(4) - g * (4 + d) + up, 3), 'yaw': round(-h + turn, 2)})
+    back('fu_michi', 12, 0, .004)
+    for sd, a, b in ((1, 'fu_soba', 'fu_ie1'), (-1, 'fu_shimete', 'fu_ie0')): [back('fu_hodo', d, sd * (W + 1.7), .1, sd * 90) for d in (5, 15)]; back(a, 3.4, sd * 7.05, .1, sd * 90); back(b, 11.2, sd * 7.05, .0, sd * 90)
+    kit(S)['bare'] = [[m, sd * 6.2, 5] for m in range(0, int(B) + 6, 6) for sd in (1, -1)]
     S['raceDay']['floors'] = [[0, int(B), s, .13, True] for s in (-1, 1)]
     S['streetPeople'] = {'seed': 12, 'zones': []}
     kit(S).setdefault('lie', {})

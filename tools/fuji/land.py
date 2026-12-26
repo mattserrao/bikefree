@@ -6,6 +6,10 @@ from scipy.spatial import cKDTree
 TOWN, BACK, OUT, HOME = (0, 1330), (1330, 2440), (25340, 26385), (26385, W.END)      # metres of the ride
 
 
+# side craters, beside the road above the trees: metre, metres right of the road (− left), how high the rim stands over the road there, the crater's radius, colours (body, lip)
+CONES = [(20470, -112, 27, 15, '#4a2c25', '#7d3f2c'), (21560, -120, 14, 12, '#2a2322', '#5c3229'), (23290, -118, 22, 17, '#2d2524', '#6b3629'), (24130, -108, 25, 13, '#5a3126', '#8f4c33')]
+
+
 class Leg:
     """one piece of the road: how far a place lies off it, at which metre, on which side, and the road's height there; past its ends it runs on straight"""
     def __init__(s, a, b, before=0, after=0):
@@ -21,7 +25,7 @@ def leg(k, *a): return _L[k] if k in _L else _L.setdefault(k, Leg(*a))
 
 def shape(h, x, z):
     sh = h.shape; o = np.array(h, float).ravel(); x, z = (np.broadcast_to(v, sh).ravel() for v in (x, z)); near = (np.abs(x - W.X[0]) < 3500) & (np.abs(z - W.Z[0]) < 4500) | (np.abs(x - W.X[-1]) < 2200) & (np.abs(z - W.Z[-1]) < 2200)
-    if not near.any(): return h
+    if not near.any(): return cones(o, x, z).reshape(sh)
     k = np.flatnonzero(near); X, Z, H = x[k], z[k], o[k]; base = H.copy()
     # the town: level across for 70 m on both sides, then the land's own
     r, m, sd, y = leg('town', *TOWN, 700)(X, Z, 620); w = S(1330, 1180, m); flat = 24 + 52 * w; up = y - .35 + np.maximum(r - flat, 0) * .16; lo = y - .35 - np.maximum(r - flat, 0) * .10; q = r < 600; f = S(600, 330, r) * S(-690, -480, m); H = np.where(q, H + (np.clip(H, lo, up) - H) * f, H)
@@ -32,4 +36,13 @@ def shape(h, x, z):
     r, m, sd, y = a; q = r < 400; t = S(25340, 25420, m); fall = np.where(sd < 0, 9 + 0 * r, 9); lo = np.where(q, np.maximum(lo, y - .35 - np.maximum(r - fall, 0) * .62 - (1 - t) * 60), lo); hi = np.where(q, np.minimum(hi, y - .35 + np.maximum(r - 10, 0) * (.10 + .3 * S(25950, 25700, m)) + S(120, 260, r) * 160 + (1 - t) * 60), hi)
     r, m, sd, y = b; q = r < 400; wide = np.where(sd < 0, 42, 26) + 26 * S(26560, 26700, m); past = S(W.END - 2, W.END + 58, m); lo = np.where(q, np.maximum(lo, y - .35 - np.maximum(r - wide, 0) * .62), lo); hi = np.where(q & (past < .98), np.minimum(hi, y - .35 + np.maximum(r - 12, 0) * .05 + S(150, 300, r) * 160), hi)
     H = np.maximum(np.minimum(H, hi), lo); o[k] = H
-    return o.reshape(sh)
+    return cones(o, x, z).reshape(sh)
+
+
+def cones(o, x, z):
+    for m, d, top, rim, _, _ in CONES:
+        cx, cz = W.plan(m, d); dx, dz = x - cx, z - cz; r = np.hypot(dx, dz); q = r < 190
+        if not q.any(): continue
+        a = np.arctan2(dz[q], dx[q]); r = r[q] * (1 + .06 * np.sin(a * 3 + m) + .04 * np.sin(a * 5 + 2)); crest = W.ele(m) + top + 1.6 * np.sin(a * 2 + m) - 2.2 * np.sin(a + .4)
+        body = np.where(r > rim, crest - .60 * (r - rim) + .0012 * (r - rim) ** 2, crest - .85 * (rim - r) * np.minimum(1, r / rim + .55)); off, _, _, y = W.near(x[q], z[q]); keep = S(15, 34, off); h = o[q]; o[q] = h + (np.maximum(h, body) - h) * keep
+    return o

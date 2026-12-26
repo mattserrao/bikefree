@@ -26,15 +26,19 @@ def apply(S, api):
     P += [mput('jp_fuketsu', 4930, 'right', 16, rot=38, clearM=14, unlessBuilt=8), mput('jp_fuketsu', 6710, 'left', 16, rot=-38, clearM=14, unlessBuilt=8)]
     P += [mput('jp_dobajo', m, 'right', 15, rot=14, clearM=15, unlessBuilt=9) for m in (8900, 10800, 11680)] + [mput('jp_sawa', m, 'left', 11, clearM=9, unlessBuilt=7) for m in (9360, 11100, 15840)]
     P += [mput('jp_kokekabe', m, sd, 6.6, clearM=9, lean=True, unlessBuilt=6) for a, n, sd in ((8850, 4, 'left'), (14140, 3, 'right')) for m in range(a, a + 14 * n, 14)]
-    put(S, 'fg_kotorii', FOX, 9.5); put(S, 'fg_kitsune', FOX - 7, 6.2, rot=20)
-    P += [mput('jp_kamoshika', m, 'right' if side_up(m) > 0 else 'left', l, clearM=8, unlessBuilt=5, rot=r, y=.3) for m, l, r in ((15780, 10.5, -35),)]
+    put(S, 'fg_kotorii', FOX, 9.5); put(S, 'fg_kitsune', FOX - 7, 5.6, rot=20)
+    P += [mput('jp_kamoshika', m, 'left' if side_up(m) > 0 else 'right', l, clearM=8, unlessBuilt=5, rot=r, y=.3) for m, l, r in ((15640, 8.5, -35),)]
     # the old lava flow the pines grow on: humps of mossy rock, close on both sides where it lies open
-    for m in range(1500, 6800, 95):
-        sd = R.choice(('left', 'right'))
-        if R.random() < .4 and not W['pine'][0] < m < W['pine'][1] and abs(m - GATE) > 60: P.append(mput('jp_kokeiwa', m, sd, round(R.uniform(10, 15), 1), rot=R.choice((0, 180)) + R.randrange(-25, 26, 5), y=-.15, clearM=4, unlessBuilt=6, scale=round(R.uniform(.75, 1.25), 2)))
-    for m in range(W['pine'][0] + 20, W['pine'][1], 27):
-        for sd in ('left', 'right'):
-            if R.random() < .8 and not 4830 < m < 4990: P.append(mput('jp_kokeiwa', m + R.randrange(-5, 6), sd, round(R.uniform(11.5, 19), 1), rot=R.choice((0, 180)) + R.randrange(-30, 31, 5), y=-.25, clearM=3, unlessBuilt=7, scale=round(R.uniform(1.25, 2.1), 2)))
+    for m in range(1500, 7300, 21):
+        w = W['pine'][0] + 20 < m < W['pine'][1]
+        for sd in (-1, 1):
+            if R.random() < (.62 if w else .10) and not 4830 < m < 4990 and abs(m - GATE) > 60: put(S, f'fg_koke{R.randrange(3)}', m + R.randrange(-5, 6), sd * R.uniform(8.6, 20), rot=R.randrange(360), scale=round(R.uniform(.7, 1.75), 2))
+    # in the cloud: the first station's shelter with its lamp, a great gate over the road between stone lanterns, a stack of cedar
+    put(S, 'fg_machiai', G1 + 26, -8.2); put(S, 'fg_ootorii', 10300, .01, up=-.1, face='along', rot=180)
+    for m in range(10180, 10440, 16): [put(S, 'fg_toro', m, sd * 5.7) for sd in (1, -1) if abs(m - 10300) > 9]
+    put(S, 'fg_maruta', 11640, 9.4, rot=90); put(S, 'fg_maruta', 11649, 9.8, rot=90, scale=.9); put(S, 'fg_maruta', 8160, -9.6, rot=90)
+    # above it: a tea house at the edge of the view
+    put(S, 'fg_koya3', 13985, 13.5); S['roadsidePeople'].append({'atM': 13972, 'side': 'right', 'lat': 8, 'alongM': 10, 'count': 4, 'pose': 'cheer', 'face': 'road'})
     # above the trees: bombs of lava, cairns, the plough's poles, old snow where the sun comes late
     inside = lambda m: any(a - 14 < m < b + 14 for a, b in ((24656, 24752), (25540, 25628))) or any(abs(m - v['atM']) < v['lengthM'] / 2 + 10 for v in S['lookouts'])
     for m in range(18500, 26380, 31):
@@ -42,6 +46,7 @@ def apply(S, api):
         if R.random() < .16 + .5 * k and not inside(m): sd = R.choice((-1, 1)); put(S, f'fg_yogan{R.randrange(3)}', m, sd * R.uniform(7.5, 21), rot=R.randrange(360), scale=round(R.uniform(.6, 1.9), 2))
     for m in range(19900, 26380, 50): (not inside(m)) and [put(S, 'fg_yukiboo', m, sd * 5.1) for sd in ((1,) if m % 100 else (-1,))]
     for m, l in ((20420, 8.5), (21180, -9), (22330, 9), (23120, -8.5), (24180, 9), (25080, -9), (25980, 8.5)): put(S, 'fg_kerun', m, l, rot=R.randrange(360), scale=1.25)
+    for i, (m, l, k, t) in enumerate(((19000, 15, 1, 6), (19720, 17, 1.1, -8), (21060, 16, 1.25, 10), (21930, -15, 1.1, -12), (22420, 17, 1.35, 4), (22830, -16, 1.0, 14), (23760, 18, 1.2, -6), (24420, -17, 1.0, 8), (25020, 16, 1.3, 0), (25260, -18, 1.1, -10), (25900, 17, 1.2, 6), (26180, -20, 1.0, 12))): put(S, f'fg_ganmyaku{i % 3}', m, l, rot=t, scale=k)
     S['snowPatches'] = []
     for i, m in enumerate(range(19700, 26330, 74)):
         k = (m - 19700) / 6600

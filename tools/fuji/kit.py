@@ -296,6 +296,37 @@ def kitsune(far):      # a red fox, sitting, looking at the road
     T = [(.14, .07, .26), (.30, .08, .22), (.40, .10, .06), (.38, .12, -.10)]; [m.rod(a, b, r0, r1, 7, c) for a, b, r0, r1, c in ((T[0], T[1], .06, .085, C), (T[1], T[2], .085, .08, C), (T[2], T[3], .078, .012, W_))]; return m
 
 
+for i in range(3):
+    @thing(f'fg_koke{i}', 260)
+    def koke(far, i=i):      # humps of old lava under the pines: dark flanks, moss on everything that looks up
+        m = M(170 + i); R = np.random.default_rng(400 + i); L = [(0, .1, 0, 1.9), (2.1, -.1, .5, 1.3), (-1.9, -.15, -.4, 1.35)][: 3 if i != 1 else 2] + ([] if far else [(R.uniform(-3, 3), -.05, R.uniform(-1.9, 1.9), R.uniform(.3, .6)) for _ in range(4)])
+        for k, (x, y, z, r) in enumerate(L):
+            a = len(m.C); rockball(m, x, y + r * .25, z, r, 420 + i * 9 + k, '#26221f', '#3a342e')
+            for q in range(a, len(m.C)):
+                if m.N[q][1] > .30: t = min(1, (m.N[q][1] - .30) / .35); m.C[q] = np.array(m.C[q]) * (1 - t) + rgb(('#4d6a2e', '#5b7434', '#43602c')[i]) * t * R.uniform(.85, 1.12)
+        return m
+@thing('fg_ootorii', 900)
+def ootorii(far):      # a great weathered gate over the road, deep in the cloud wood: straw rope and paper
+    m = M(180); gate(m, 12.4, 9.4, .46, far, '#a63a2a'); m.box(0, 7.45, -.05, .9, 1.3, .16, '#2f463f', glow=.05); n = 8 if far else 22; q = [(-5.9 + 11.8 * t, 6.75 - 1.05 * 4 * t * (1 - t) * .62, -.55) for t in np.linspace(0, 1, n + 1)]
+    for k, (a, b) in enumerate(zip(q, q[1:])): m.rod(a, b, .13 + .09 * math.sin(math.pi * (k + .5) / n), .13 + .09 * math.sin(math.pi * (k + 1) / n), 5 if far else 8, '#cdb98a')
+    for t in (.2, .4, .6, .8): x = -5.9 + 11.8 * t; y = 6.55 - 1.05 * 4 * t * (1 - t) * .62; [m.quad((x + .14 * (j % 2) + .13, y - .30 * (j + 1), -.58), (x + .14 * (j % 2) - .13, y - .30 * (j + 1), -.58), (x + .14 * ((j + 1) % 2) - .13, y - .30 * j, -.56), (x + .14 * ((j + 1) % 2) + .13, y - .30 * j, -.56), '#f2efe6', .12, both=True) for j in range(3)]
+    return m
+@thing('fg_toro', 200, .5, [5, '#ffc684', .5, 1.5])
+def toro(far):      # an old stone lantern, moss on its hat, a small light in it
+    m = M(181); s = 6; St = '#7d7a70'; m.lathe(0, 0, 0, [(.42, 0), (.42, .14), (.30, .2), (.13, .26), (.12, 1.1), (.28, 1.2), (.28, 1.3)], s, St); m.lathe(0, 1.3, 0, [(.19, 0), (.19, .34)], s, '#ffcf8a', .85); [m.box(math.cos(a) * .19, 1.3, math.sin(a) * .19, .07, .34, .07, St, yaw=-a) for a in np.arange(0, 6.2, 1.047)]; m.lathe(0, 1.64, 0, [(.50, 0), (.42, .08), (.12, .30), (.10, .36), (.12, .46), (.01, .58)], s, '#66703f'); return m
+@thing('fg_machiai', 320, 0, [7, '#ffc684', .6, 1.8])
+def machiai(far):      # the bus stop's wooden shelter, a lamp and a bench in it
+    m = M(182); W_, D = 4.2, 2.0; [m.box(x, -.3, z, .16, 2.9, .16, WOOD, glow=.03) for x in (-W_ / 2, W_ / 2) for z in (.1, D)]; m.box(0, -.3, D, W_, 2.6, .1, WOOD2, glow=.12); [m.box(s * W_ / 2, -.3, D / 2 + .1, .1, 2.6, D - .2, WOOD2, glow=.10) for s in (-1, 1)]; m.box(0, .45, D - .4, W_ - .5, .07, .42, '#a87a4a', glow=.14); m.box(0, -.4, D / 2, W_ + .4, .45, D + .5, '#77706a')
+    m.quad((W_ / 2 + .5, 2.35, -.6), (-W_ / 2 - .5, 2.35, -.6), (-W_ / 2 - .5, 3.0, D + .5), (W_ / 2 + .5, 3.0, D + .5), '#4a5a3a', .02); m.quad((-W_ / 2 - .5, 2.27, -.6), (W_ / 2 + .5, 2.27, -.6), (W_ / 2 + .5, 2.92, D + .5), (-W_ / 2 - .5, 2.92, D + .5), '#9a7450', .30); m.box(0, 2.27, -.62, W_ + 1.0, .14, .06, WOOD2); m.ball(0, 2.15, .8, .13, '#ffe6b0', 8, glow=1); m.rod((W_ / 2 + .9, -.2, -.2), (W_ / 2 + .9, 2.2, -.2), .03, .03, 5, '#d9d4c6'); m.lathe(W_ / 2 + .9, 2.4, -.24, [(.30, 0), (.30, .04)], 14, '#c22f35', .2, axis=(0, 0, 1)); return m
+@thing('fg_maruta', 260)
+def maruta(far):      # cedar logs stacked by the road
+    m = M(183); R = np.random.default_rng(8)
+    for j in range(4):
+        for i in range(7 - j): x = -1.7 + i * .58 + j * .29; r = R.uniform(.24, .29); y = .22 + j * .48; z0 = -2.2 + R.uniform(-.2, .2); m.lathe(x, y, z0, [(r, 0), (r, 4.4)], 6 if far else 9, '#6d4632', axis=(0, 0, 1)); [m.lathe(x, y, z, [(r * .98, 0), (.01, .012)], 6 if far else 9, '#d8b58a', .03, axis=(0, 0, q)) for z, q in ((z0, -1), (z0 + 4.4, 1))]
+    [m.rod((x, -.3, z), (x, 2.0, z), .06, .05, 5, '#5a4030') for x in (-2.05, 2.15) for z in (-1.3, 1.3)]; return m
+@thing('fu_michi', 300)
+def michi(far):      # the street behind the start line, 24 m of it: asphalt, kerbs
+    m = M(184); m.quad((-3.7, 0, 12), (3.7, 0, 12), (3.7, 0, -12), (-3.7, 0, -12), '#3d3f43'); return m
 @thing('fg_nobori', 200, .3)
 def nobori(far):      # a tall banner on its pole
     m = M(39); m.rod((0, 0, 0), (0, 5.2, 0), .035, .025, 5, '#d9d4c6'); m.rod((0, 5.05, 0), (.8, 5.05, 0), .015, .015, 4, '#d9d4c6'); C = '#b03a2c'
@@ -311,6 +342,20 @@ for i, (c0, c1) in enumerate((('#211c1b', '#443a37'), ('#2b1e1b', '#6b3f33'), ('
     @thing(f'fg_yogan{i}', 300)
     def yogan(far, i=i, c0=c0, c1=c1):      # bombs of lava, black and rust-red, half sunk in the slag
         m = M(50 + i); rockball(m, 0, .35, 0, 1.35, 60 + i, c0, c1); rockball(m, 1.7, .1, .5, .7, 70 + i, c0, c1); (not far) and [rockball(m, *q, 80 + i * 5 + k, c0, c1) for k, q in enumerate(((-1.6, .05, -.4, .45), (.5, .0, -1.7, .38), (2.3, 0, -.8, .3), (-1.0, 0, 1.3, .34)))]; return m
+for i, (n, H_, c0, c1) in enumerate(((7, 7.2, '#241e1d', '#4a3a35'), (5, 5.4, '#2e201c', '#74402f'), (9, 6.2, '#1f1b1b', '#3e3533'))):
+    @thing(f'fg_ganmyaku{i}', 700)
+    def ganmyaku(far, i=i, n=n, H_=H_, c0=c0, c1=c1):      # a dyke of lava the weather has left standing: leaning blades, a broken crest, its own rubble at the foot
+        from scipy.spatial import ConvexHull
+        m = M(150 + i); R = np.random.default_rng(210 + i); x = -n * 1.05
+        for j in range(n):
+            w = R.uniform(1.7, 2.9); t = (j + .5) / n; hh = H_ * (.42 + .75 * math.sin(math.pi * min(1, t * 1.25)) ** 1.2) * R.uniform(.78, 1.08); q = []; ln, tw = R.uniform(-.1, .28), R.uniform(-.25, .25)
+            for y, k in ((-1.6, 1.25), (hh * .35, 1.0), (hh * .72, .72), (hh, .34)):
+                for a in np.linspace(0, 6.283, 7, endpoint=False): rr = R.uniform(.82, 1.12); u, v = math.cos(a + tw) * w * .62 * k * rr, math.sin(a + tw) * w * .52 * k * rr; q.append((x + u + ln * max(0, y), y + R.uniform(-.2, .2), v + .3 * math.sin(j * 1.7)))
+            q = np.array(q); hu = ConvexHull(q)
+            for f, e in zip(hu.simplices, hu.equations): v = q[f]; nn = e[:3]; o = [0, 1, 2] if np.dot(np.cross(v[1] - v[0], v[2] - v[0]), nn) > 0 else [0, 2, 1]; g = .5 + .5 * nn[1]; b = .86 + .24 * R.random(); m.add(v, [nn] * 3, np.array([(rgb(c0) * (1 - g) + rgb(c1) * g) * b * (.7 + .3 * min(1, max(0, p[1] / 2.5))) for p in v]), o)
+            x += w * .82
+        for k in range(4 if far else 11): rockball(m, R.uniform(-n * 1.2, n * 1.0), R.uniform(-.1, .25), R.uniform(-3.4, -1.3) if k % 3 else R.uniform(1.6, 3.2), R.uniform(.3, .95), 300 + i * 20 + k, c0, c1)
+        return m
 @thing('fg_kerun', 220, .5)
 def kerun(far):      # a cairn, a worn stick in it
     m = M(53)

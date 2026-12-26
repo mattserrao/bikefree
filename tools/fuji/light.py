@@ -9,3 +9,4 @@ def apply(S, api):
     S['summitLight'] = {'azDeg': 84, 'upDeg': 6, 'color': '#ff6242', 'softM': 420, 'keys': [[0, 4000, .9], [700, 3500, 2.6], [2600, 2700, 3.2], [4300, 2100, 1.7], [6800, 1700, 0]]}
     S['cloudVeil'] = {**PEAK, 'reachM': [4300, 6300], 'highM': [1500, 1760], 'sizeM': [300, 620], 'count': 120, 'acrossM': 1100, 'windDeg': 95, 'mps': 6, 'dense': .85, 'keys': [[0, .9], [3600, .9], [6600, .45], [7600, 0]]}
     S['peakShadow'] = {'azDeg': 264, 'upDeg': 6.2, 'wideDeg': 21, 'amount': .85, 'color': '#4468c4', 'zones': [[15900, 19700]], 'easeM': 500}
+    S['landPaint'] = {'file': 'textures/land/fuji.webp', 'box': [35.4090, 35.3400, 138.6860, 138.7710], 'nearM': 4.0}      # (paint.py: black slag, rust, tongues of snow)
