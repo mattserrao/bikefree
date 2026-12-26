@@ -23,4 +23,4 @@ def apply(S, api):
     S['afloat'] = [{'asset': 'es_llaut', 'kind': 'boat', **dict(zip(('lat', 'lon'), W.latlon(*on(dx, dz)))), 'headDeg': h, 'heaveM': .08, 'pitchDeg': 1.2, 'rollDeg': 2.4, 'everyS': 4.8, 'phase': round((i * .37) % 1, 2), 'scale': k} for i, (dx, dz, h, k) in enumerate(boats)]
     S['life'].setdefault('movers', []).append({'kind': 'boats', 'kit': 'mv_sailboat', 'label': 'sails off the cove', 'center': [39.8568, 2.8010], 'count': 4, 'r': [110, 320], 'when': 'day'})
     ix, iz = land.ISLET; S['stillWater'] = [{'lat': W.latlon(x0 + 75, z0 - 130)[0], 'lon': W.latlon(x0 + 75, z0 - 130)[1], 'r': 170}]
-    S['treeRows'] = S.get('treeRows', []) + [row(6, 96, 17, 21, 'left', ['palmizio0'], 1.0, 34), row(170, 420, 23, 13, 'right', ['pinocarrasco0', 'palmizio0'], 1.0, 30), row(160, 420, 27, 12, 'left', ['olivo0', 'pinocarrasco0'], .95, 34)]
+    S['treeRows'] = S.get('treeRows', []) + [row(6, 96, 17, 21, 'left', ['palmizio0'], 1.0, 34), row(275, 420, 23, 13, 'right', ['pinocarrasco0', 'palmizio0'], 1.0, 30), row(160, 420, 27, 12, 'left', ['olivo0', 'pinocarrasco0'], .95, 34)]

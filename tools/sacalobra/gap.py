@@ -5,6 +5,6 @@ TOWER = W.plan(3240, 90)      # (level ground 22 m over the road)
 
 
 def apply(S, api):
-    S['sculptedRock'] = {'file': 'models/sacalobra/rock.bin.gz', 'nearM': 160, 'farM': 700, 'reachM': 2600, 'phone': {'_vrachos': .5, '_wornrock': .5}}
+    S['sculptedRock'] = {'file': 'models/sacalobra/rock.bin.gz', 'nearM': 160, 'farM': 700, 'reachM': 2600, 'phone': {'_vrachos': .5, '_wornrock': .3}}
     # the tower that watched the bay stands alone on its knoll
     x, z = TOWER; la, lo = W.latlon(x, z); y = float(min(B.ground([x + a], [z + b])[0] for a in (-3, 0, 3) for b in (-3, 0, 3))); S['place'].append({'asset': 'es_torre', 'lat': la, 'lon': lo, 'rot': 20, 'pinned': True, 'clearM': 8, 'scale': 1.25, 'yAbs': round(y - .3, 2)}); S['placeReachM']['es_torre'] = 1800

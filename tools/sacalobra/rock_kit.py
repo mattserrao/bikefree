@@ -29,14 +29,17 @@ def paint(e, u, n, m, seed, foot):
     return C + (PLANT - C) * (S(.80, .94, m[:, 1]) * S(.0, .3, t3 + .1) * .75)[:, None]
 
 
-def solid(F, name, x, z, y, field, box, cells, seed, foot=0., skin=SKIN):
+def solid(F, name, x, z, y, field, box, cells, seed, foot=0., skin=SKIN, land=None):
     """a rock given as a field (under 0: inside) over metres east, up, south of (x, z) on the plan, y over the sea"""
     from skimage.measure import marching_cubes
     r = F.rock(name + skin, x, -z, y); (x0, x1), (y0, y1), (z0, z1) = box
     for c in cells:
         gx, gy, gz = np.arange(x0, x1 + c, c), np.arange(y0, y1 + c, c), np.arange(z0, z1 + c, c); X, Y, Z = np.meshgrid(gx, gy, gz, indexing='ij'); D = field(X, Y, Z)
         for k in (0, -1): D[k] = np.maximum(D[k], .5); D[:, k] = np.maximum(D[:, k], .5); D[:, :, k] = np.maximum(D[:, :, k], .5)
-        A, I, _, _ = marching_cubes(D, 0., spacing=(c, c, c), gradient_direction='ascent'); A += [x0, y0, z0]; I = I[:, [0, 2, 1]]; f = np.cross(A[I[:, 1]] - A[I[:, 0]], A[I[:, 2]] - A[I[:, 0]]); m = np.zeros_like(A); [np.add.at(m, I[:, k], f) for k in range(3)]; m /= np.linalg.norm(m, axis=1, keepdims=True) + 1e-9
+        A, I, _, _ = marching_cubes(D, 0., spacing=(c, c, c), gradient_direction='ascent'); A += [x0, y0, z0]; I = I[:, [0, 2, 1]]; f = np.cross(A[I[:, 1]] - A[I[:, 0]], A[I[:, 2]] - A[I[:, 0]]);
+        if land is not None:      # (what lies in the hill behind is never seen: it isn't stored)
+            deep = land(A[:, 0] + x, A[:, 2] + z) - y - A[:, 1] > .9; I = I[~deep[I].all(1)]; keep = np.unique(I); new = np.zeros(len(A), int); new[keep] = np.arange(len(keep)); A, I = A[keep], new[I]; f = np.cross(A[I[:, 1]] - A[I[:, 0]], A[I[:, 2]] - A[I[:, 0]])
+        m = np.zeros_like(A); [np.add.at(m, I[:, k], f) for k in range(3)]; m /= np.linalg.norm(m, axis=1, keepdims=True) + 1e-9
         F.level(r, A, paint(A[:, 0] + x, A[:, 1], A[:, 2] + z, m, seed, foot), I=I)
 
 
@@ -79,7 +82,19 @@ def teeth(F, name, m, right, R, H, seed, h, n=5, cells=(.48, 1.0, 2.2), turn=0.)
 
 
 # combs of rock beside the road: metre, metres to its right, how wide, how high
-COMBS = [(1716, 11.5, 4.6, 7), (3270, 12, 4.8, 8), (4420, -11.5, 4.4, 7), (5520, 12, 5.2, 9), (6250, 12.5, 5.4, 10), (7130, 13.5, 5.4, 11), (7795, 13, 4.6, 8), (8290, -13, 5.2, 10), (8640, 11.5, 4.8, 9), (9215, 13, 5.6, 11), (9790, -13, 5.2, 9), (5905, 12, 4.8, 8), (6640, -11.5, 4.4, 7), (9675, -12.5, 5., 9)]
+COMBS = [(1716, 11.5, 4.6, 7), (3270, 12, 4.8, 8), (4420, -11.5, 4.4, 7), (5520, 12, 5.2, 9), (7130, 13.5, 5.4, 11), (9215, 13, 5.6, 11), (5905, 12, 4.8, 8)]      # (none among the stacked legs: from above they stood there like anthills)
+# faces of bare rock along the road where a smooth bank was: from, to, side, metres from the road, how high over it, grain
+FACES = [(118, 262, 1, 19, 28, 1.1), (4735, 4905, -1, 12.5, 19, .95), (9735, 9885, -1, 12.5, 21, .95)]
+
+
+def face(F, name, m0, m1, sd, d0, H, c0, seed, h):
+    """the foot of the hill cut back to a fluted wall: upright towards the road, its top running into the slope behind"""
+    P = np.array([W.plan(m, sd * r) for m in np.arange(m0 - 6, m1 + 7, 6) for r in (d0 - 4, d0 + 19)]); lo, hi = P.min(0), P.max(0); cx, cz = (lo + hi) / 2; ex, ez = (hi - lo) / 2 + 3; mid = (m0 + m1) / 2; half = (m1 - m0) / 2; y0 = W.ele(mid)
+    def f(X, Y, Z):
+        r, m, side, road = W.near(X + cx, Z + cz); u, d, y = m - mid, r * side * sd, Y + y0 - road; g = h((X + cx).ravel(), (Z + cz).ravel()).reshape(X.shape) - road
+        k = np.clip(1 - (np.abs(u + 5 * noise(y, u * 0, 11, seed)) / half) ** 4, 0, 1); a = d0 + 2.2 * noise(u, u * 0, 34, seed + 2) + .10 * np.maximum(y, 0) + 5 * (1 - k); top = (H + 5 * noise(u, d, 19, seed + 1)) * k ** .5
+        top = top + (g + .6 - top) * S(5, 15, d - a); inn = np.where((d > a - 5) & (d < a + 5), a - comb(u, y, seed + 5) * 1.05 - d, np.where(d < a, 5., -9.)); return np.maximum.reduce([inn, y - top, d - a - 16, np.abs(u) - half])
+    solid(F, name, cx, cz, y0, f, ((-ex, ex), (-6, H + 9), (-ez, ez)), (c0, c0 * 2, c0 * 4.5), seed, land=h)
 
 
 def islet(F):
@@ -94,4 +109,5 @@ if __name__ == '__main__':
     h = sampler(Grid(PATH)); F = V.File(); gap(F); islet(F)
     teeth(F, 'horn', 9430, land.HORN[0], land.HORN[1], land.HORN[2], 61, h, 6, (.6, 1.2, 2.6), .5)
     for i, (m, r, R, H) in enumerate(COMBS): teeth(F, f'comb{i}', m, r, R, H, 100 + i * 7, h, turn=math.radians(90 - W.head(m)))
+    for i, q in enumerate(FACES): face(F, f'face{i}', *q, 300 + 17 * i, h)
     F.save(OUT)
