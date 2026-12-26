@@ -15,8 +15,8 @@ def apply(S, api):
     on('mc_ermita', 40, 9.5, 180); on('mc_parra', 26, -10.5, 90); [on('banco', u, r, t) for u, r, t in ((12, -4, 0), (12, 4, 0), (31, -3.6, 180))]; on('farol', 11, -7, 0); on('farol', 31, 3.2, 0)
     for k in range(66): on('mc_camino', 33 + 6 * k, 0, 0, .07 + .001 * (k % 2), foot=False)
     # the houses: (u of its middle, side, what) — their doors to the path, now and then one across it with its gable to the view
-    LEFT = [(52, 'mc_casa0'), (72, 'mc_casa3'), (91, 'mc_casa4'), (118, 'mc_casa2'), (136, 'mc_casa1'), (157, 'mc_casa6'), (180, 'mc_casa3'), (208, 'mc_casa0'), (225, 'mc_casa2'), (243, 'mc_casa4'), (268, 'mc_casa6'), (287, 'mc_casa1'), (312, 'mc_casa0'), (330, 'mc_casa4'), (352, 'mc_pajar'), (372, 'mc_casa4'), (392, 'mc_pajar')]
-    RIGHT = [(74, 'mc_casa4'), (92, 'mc_casa1'), (116, 'mc_casa6'), (134, 'mc_casa4'), (152, 'mc_casa0'), (176, 'mc_casa2'), (194, 'mc_casa4'), (222, 'mc_casa3'), (243, 'mc_casa1'), (264, 'mc_casa0'), (290, 'mc_casa2'), (308, 'mc_casa4'), (334, 'mc_casa0'), (358, 'mc_casa4'), (380, 'mc_pajar')]
+    LEFT = [(52, 'mc_casa0'), (72, 'mc_casa3'), (91, 'mc_casa8'), (118, 'mc_casa2'), (136, 'mc_casa7'), (157, 'mc_casa6'), (180, 'mc_casa3'), (208, 'mc_casa8'), (225, 'mc_casa2'), (243, 'mc_casa4'), (268, 'mc_casa7'), (287, 'mc_casa1'), (312, 'mc_casa0'), (330, 'mc_casa4'), (352, 'mc_pajar'), (372, 'mc_casa4'), (392, 'mc_pajar')]
+    RIGHT = [(74, 'mc_casa4'), (92, 'mc_casa1'), (116, 'mc_casa7'), (134, 'mc_casa4'), (152, 'mc_casa0'), (176, 'mc_casa2'), (194, 'mc_casa8'), (222, 'mc_casa3'), (243, 'mc_casa1'), (264, 'mc_casa8'), (290, 'mc_casa2'), (308, 'mc_casa4'), (334, 'mc_casa0'), (358, 'mc_casa4'), (380, 'mc_pajar')]
     for us, sd in ((LEFT, -1), (RIGHT, 1)):
         for u, n in us: on(n, u, sd * (2.9 + R.choice((0, .3, .6))), -90 * sd, .05)
     # what stands between them
@@ -27,7 +27,7 @@ def apply(S, api):
     # old terraces under the houses: strips of maize, vines and potatoes that follow the ridge, two and three steps down
     S.setdefault('roadKit', {})
     for sd in (-1, 1):
-        for row, (out, dy) in enumerate(((17.5, -6.2), (23.5, -10.0), (29.5, -13.8))):
+        for row, (out, dy) in enumerate(((17.5, -3.8), (23.5, -7.6), (29.5, -11.2))):
             u = 52 + 9 * row
             while u < 392 - 40 * row:
                 if R.random() > .12 + .12 * row:

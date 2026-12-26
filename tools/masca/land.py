@@ -51,6 +51,7 @@ def shape(h, x, z):
     # the road keeps its own shoulder
     out = np.where(near, h + (out - h) * S(9, 24, r), out)
     out = shore(out, x, z, r, m, side, y)
+    pit = S(4030, 4044, m) * (1 - S(4092, 4106, m)) * (side > 0) * (1 - S(19, 27, r)); out = out + (np.maximum(out, y - .45 - .34 * np.maximum(0, r - 7)) - out) * pit      # (a hole inside the bend, filled)
     for a, b, wl, wr in BENCH:
         on = S(a - 40, a, m) * (1 - S(b, b + 40, m)); w = np.where(side > 0, wr, wl); c = y - .30; lim = .035 * np.maximum(0, r - 6) + .75 * np.maximum(0, r - w); flat = np.clip(out, c - lim, c + lim); out = out + (flat - out) * on * (r < 160)
     # the way down to Masca looks over its outer edge where the view is best, and Montaña Cortada (a model) stands on its own level foot

@@ -19,7 +19,7 @@ def apply(S, api):
         put(S, 'mc_helecho', m, R.choice(('left', 'right')), R.uniform(9, 19), scale=round(R.uniform(1.3, 2.3), 2), rot=R.randrange(360)); m += R.uniform(2.2, 4.4)
     for m, sd, l in ((10290, 'left', 13), (10312, 'left', 14), (10334, 'left', 15)): put(S, 'mc_atrapa', m, sd, l, rot=20)
     # over the ridge (left of the road in the first bends, from the north-east) down into the bowl of El Palmar
-    at = lambda m, r: list(W.at(m, r)); S['cloudFall'] = [{'path': PATHS[0], 'widthM': [620, 760], 'count': 460, 'sizeM': [80, 190], 'mps': 7, 'deepM': 64, 'seed': 77}]
+    at = lambda m, r: list(W.at(m, r)); S['cloudFall'] = [{'path': PATHS[0], 'widthM': [620, 760], 'count': 460, 'sizeM': [80, 190], 'mps': 7, 'deepM': 64, 'seed': 77, 'keys': [[9500, 1], [9880, .28], [10120, .28], [10500, 1]]}]
 
 
 PATHS = [[[28.333077, -16.847686], [28.330022, -16.851258], [28.327956, -16.85432], [28.327103, -16.856157], [28.325531, -16.858096], [28.323554, -16.860137], [28.321578, -16.861974]]]

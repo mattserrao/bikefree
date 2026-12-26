@@ -10,7 +10,7 @@ LOOKS = [
     ('Masca, far below', 3966, 4096, on(330), 4, 34, dict(backM=16, riseM=8.5, wideDeg=-19, easeM=34)),
     ('Masca over the sea', 4560, 4690, on(400), 6, 34, dict(backM=7, liftM=2.4, wideDeg=-16, downDeg=3, easeM=40)),
     ('The village on its edge', 4800, 4960, on(250), 5, 52, dict(backM=5, liftM=2.2, wideDeg=-14, downDeg=1, easeM=40)),
-    ('The square and the ridge', 4984, 5108, on(190), 5, 74, dict(backM=7, riseM=7, wideDeg=-2, easeM=34)),
+    ('The square and the ridge', 4984, 5128, on(190), 5, 74, dict(backM=7, riseM=7, wideDeg=-2, easeM=34)),
     ('Masca, looking back', 6496, 6600, on(200), 5, 50, dict(backM=8, liftM=4.5, wideDeg=-24, downDeg=1, easeM=30)),
     ('The gorge of Juan López', 8090, 8200, at(8190, -900), 0, 30, dict(backM=4, riseM=2, wideDeg=-6, easeM=34)),
     ('Montaña Cortada', 14130, 14330, (28.33905, -16.84865), 60, 50, dict(backM=2, liftM=1, wideDeg=-14, downDeg=-2, easeM=60)),
