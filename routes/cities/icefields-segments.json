@@ -53,10 +53,10 @@
     -116.506142
    ],
    "lengthM": 5560,
-   "gainM": 142,
-   "avgGradePct": 2.6,
+   "gainM": 141,
+   "avgGradePct": 2.5,
    "maxGradePct": 6.3,
-   "eleStart": 1969.1,
+   "eleStart": 1970.8,
    "eleEnd": 2111.4,
    "route": {
     "fromM": 18600,
@@ -83,8 +83,8 @@
    "gainM": 0,
    "avgGradePct": 0,
    "maxGradePct": 0.1,
-   "eleStart": 1967.3,
-   "eleEnd": 1967.8,
+   "eleStart": 1969.3,
+   "eleEnd": 1969.8,
    "route": {
     "fromM": 16750,
     "toM": 17750
