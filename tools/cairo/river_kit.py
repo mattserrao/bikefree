@@ -94,7 +94,11 @@ def saqiya(far):      # the water wheel: a great toothed wheel of pots over a we
 def shaduf(far): m = V(335); [m.rod((q * .7, -.3, 0), (q * .55, 2.7, 0), .16, .11, 5, MUD2) for q in (-1, 1)]; m.rod((-.8, 2.6, 0), (.8, 2.6, 0), .06, .06, 4, WOOD); m.rod((0, 1.6, 2.2), (0, 4.8, -3.6), .08, .05, 5, WOOD); m.ball(0, 1.45, 2.4, .42, MUD2, 6 if far else 10); m.rod((0, 4.75, -3.55), (0, 1.0, -3.55), .015, .015, 3, DARK); m.lathe(0, .55, -3.55, [(.12, 0), (.24, .3), (.22, .42)], 7, WOOD); return m
 @thing('vl_sheaves', K, 4, 3, 300, .9)
 def sheaves(far):
-    m = V(336); [m.lathe(x, 0, z, [(.42, 0), (.24, .62), (.52, 1.25), (.30, 1.45)], 6 if far else 11, tint('#d9b85a', k)) for x, z, k in ((-1.2, 0, 1), (0, .3, .92), (1.1, -.1, 1.05), (-.5, -.8, .96), (.6, -.9, 1.02))]; return m
+    m = V(336); R = m.R      # stooks of cut wheat, tied at the waist: every one a fan of stalks
+    for x, z in ((-1.2, 0), (0, .3), (1.1, -.1), (-.5, -.8), (.6, -.9)):
+        m.lathe(x, 0, z, [(.36, 0), (.17, .66), (.34, 1.18), (.02, 1.3)], 5 if far else 7, '#b98f42'); far or m.lathe(x, .60, z, [(.21, 0), (.21, .09)], 7, '#8a5f2a')
+        for k in range(0 if far else 17): a = k * 2.4; q = R.uniform(.75, 1.1); b = np.array((x + .44 * q * math.cos(a), 0, z + .44 * q * math.sin(a))); w = np.array((x + .18 * math.cos(a + .3), .66, z + .18 * math.sin(a + .3))); t = np.array((x + .46 * q * math.cos(a + .6), 1.25 + .3 * q, z + .46 * q * math.sin(a + .6))); c = tint('#d9b45a', R.uniform(.75, 1.2)); m.rod(b, w, .035, .03, 3, c); m.rod(w, t, .03, .075, 3, c)
+    return m
 @thing('vl_oven', K, 3, 3, 260, .8, [6, '#ff9a4a', .9, 1])
 def oven(far): m = V(337); m.lathe(0, -.1, 0, [(1.1, 0), (1.12, .7), (.85, 1.25), (.35, 1.5), (.3, 1.7)], 8 if far else 16, MUD); m.poly(outline('r', 0, .25, .55, .6, 5), -1.13, '#ff9a3a', .95); m.box(1.7, 0, .2, 1.2, .55, .9, MUD2); [m.lathe(1.4 + .3 * i, .55, .1 + .2 * (i % 2), [(.01, 0), (.17, 0), (.17, .04), (.01, .07)], 6, '#dba65e') for i in range(3)]; return m
 @thing('vl_cart', K, 3, 5, 300, .9)

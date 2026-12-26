@@ -44,7 +44,7 @@ def wares(m, k, x, w, h, i):
             shelf(y)
             for j, c in enumerate(along(round(B / .38))): m.lathe(c, y, -.2, [(.08, 0), (.12, .16), (.05, .3)], 6, ['#e8d4a8', '#c8743a'][j % 2], g) if k == 9 else m.box(c, y, -.2, .24, .26, .2, C[j % len(C)], g)
     elif k in (4, 11):      # bottles: juice in tall ones, scent in small ones with gilt stoppers
-        C = ['#f0922a', '#c8322a', '#8ab03a', '#e8c43a', '#8a2a4a'] if k == 4 else ['#5ab0b8', '#c86a9a', '#e0b050', '#7a5ab0', '#6ab07a']; F = [(.07, 0), (.08, .20), (.03, .30), (.03, .38)] if k == 4 else [(.05, 0), (.10, .08), (.03, .18), (.045, .24), (.01, .30)]
+        C = ['#f0922a', '#c8322a', '#8ab03a', '#e8c43a', '#8a2a4a'] if k == 4 else ['#5ab0b8', '#c86a9a', '#e0b050', '#7a5ab0', '#6ab07a']; F = [(.07, 0), (.08, .20), (.03, .30), (.03, .38)] if k == 4 else [(.07, 0), (.075, .15), (.022, .19), (.022, .25), (.045, .26), (.01, .34)]
         for r, y in enumerate(Y):
             shelf(y)
             for j, c in enumerate(along(round(B / (.21 if k == 4 else .27)))): (j + r) % 7 and m.lathe(c, y, -.2, F, 6, C[(j // 3 + r + i) % 5], g * 1.5, .8)
