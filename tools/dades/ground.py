@@ -36,7 +36,7 @@ def gorge(out, x, y, r, m, sd, road):
     """behind each wall's foot the land goes up at once to its rim, and back into the mountain"""
     ref = np.interp(m, W.M, SMOOTH)
     for table, s in ((P.LEFT, -1), (P.RIGHT, 1)):
-        f, g = P.side(m, table, 1), P.side(m, table, 2); on = (sd == s) & (m > table[0][0]) & (m < table[-1][0]); k = S(4, 26, g) * on; top = np.maximum(ref, road - 4) + g * (1 + .08 * noise(x, y, 70, 5)) + .20 * np.maximum(0, r - f - 28) + 5 * noise(x, y, 44, 6)
+        f, g = P.side(m, table, 1), np.maximum(0, P.side(m, table, 2)); on = (sd == s) & (m > table[0][0]) & (m < table[-1][0]); k = S(4, 26, g) * on; top = np.maximum(ref, road - 4) + g * (1 + .08 * noise(x, y, 70, 5)) + .20 * np.maximum(0, r - f - 28) + 5 * noise(x, y, 44, 6)
         d, half, lev = P.river(x, y); floor = np.where(np.minimum(road, out) < road - 1, np.minimum(road, out), road - .1); floor = np.where((s < 0) & (d < 26), np.minimum(floor, np.maximum(lev + .9, floor)), floor)
         up = S(f + 10, f + 24, r); h = floor + (top - floor) * up; k = k * S(300, 170, r) * S(3.5, 5.5, r); out = out + (np.where(r < f + 24, h, np.maximum(out, top)) - out) * k
     return out

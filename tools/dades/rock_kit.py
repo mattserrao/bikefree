@@ -76,7 +76,8 @@ def wall(F, name, table, sd, seed):
     a, z = table[0][0], table[-1][0]; step = 1.85; m = np.arange(a, z + .1, step); g = lambda q, s: ndimage.gaussian_filter1d(q, s, mode='nearest'); foot, high = g(P.side(m, table, 1), 7), g(P.side(m, table, 2), 9); i = np.arange(len(W.M)); k = np.clip(m / W.STEP, 0, len(i) - 1); f = lambda q: np.interp(k, i, q)
     rx, ry = g(f(W.RX), 9), g(f(W.RY), 9); q = np.hypot(rx, ry); rx, ry = sd * rx / q, sd * ry / q; X, Y, H = f(W.X) + rx * foot, f(W.Y) + ry * foot, f(W.H); ref = f(ndimage.gaussian_filter1d(W.H, 26, mode='nearest'))
     rows = 58; v = np.linspace(0, 1, rows) ** 1.22; U = np.repeat(m[:, None], rows, 1); V = np.repeat(v[None], len(m), 0); s = np.concatenate([[0], np.cumsum(np.hypot(np.diff(X), np.diff(Y)))]); A = np.repeat(s[:, None], rows, 1)
-    low = np.minimum(H, W.ground(X - rx * 1.5, Y - ry * 1.5)) - 3.2; d, half, lev = P.river(X, Y); low = np.where(d < 30, np.minimum(low, lev - 2.5), low); low = g(ndimage.minimum_filter1d(low, 7), 3); rim = np.maximum(ref, H - 4) + high * (1 + .10 * noise(s, 0 * s, 58, seed) + .05 * noise(s, 0 * s, 17, seed + 1)); Z = low[:, None] + np.maximum(rim - low, 1)[:, None] * V; t = Z - H[:, None]      # (t: over the road)
+    low = np.minimum(H, W.ground(X - rx * 1.5, Y - ry * 1.5)) - 3.2; d, half, lev = P.river(X, Y); low = np.where(d < 30, np.minimum(low, lev - 2.5), low); low = g(ndimage.minimum_filter1d(low, 7), 3); rim = np.maximum(ref, H - 4) + high * (1 + .10 * noise(s, 0 * s, 58, seed) + .05 * noise(s, 0 * s, 17, seed + 1)); land = g(np.maximum(W.ground(X + rx * 20, Y + ry * 20), W.ground(X + rx * 27, Y + ry * 27)), 5); rim = np.minimum(rim, g(land, 7) + 1.2 + 1.8 * noise(s, 0 * s, 52, seed + 40))      # (no higher than the land behind it)
+    Z = low[:, None] + np.maximum(rim - low, 1)[:, None] * V; t = Z - H[:, None]      # (t: over the road)
     big = S(6, 40, high)[:, None]; bz = Z + 3.5 * noise(A, 0 * A, 130, seed + 2)
     out = 2.4 * noise(A, Z * .25, 46, seed + 3) + 1.5 * noise(A, Z * .5, 19, seed + 4) + .7 * noise(A, Z, 7.5, seed + 5) + .32 * noise(A, Z * 1.4, 3.4, seed + 6)      # (+: towards the road)
     for thick, k_, dep, sh in ((8.6, 1.35, .9, 31), (3.1, .42, .40, 47)):      # beds: each with a face of its own, a shadowed line between two
@@ -89,12 +90,16 @@ def wall(F, name, table, sd, seed):
     F_ = foot[:, None] - out; least = np.where(t < 7.5, 5.35, 5.35 - 1.7 * S(8, 26, t)); F_ = np.maximum(F_, least + .5 * noise(A, Z, 6, seed + 13) * (t > 0)); PX, PY = f(W.X)[:, None] + rx[:, None] * F_, f(W.Y)[:, None] + ry[:, None] * F_
     # the ends run back into the hill
     n1, n2, band = noise(A, Z * .4, 40, seed + 20), noise(A, Z, 9, seed + 21), noise(0 * A + 5, bz, 7.5, 44); C = RED + (ROSE - RED) * np.clip(.5 + .6 * n1 + .35 * band, 0, 1)[..., None]; C = C + (SAND - C) * (np.clip(band * 1.35 - .15, 0, 1) * .55)[..., None]; C = C + (DEEP - C) * (np.clip(-band * 1.3 - .2, 0, 1) * .5)[..., None]
-    st = S(.10, .42, noise(A, Z * .06, 9, seed + 22)) * S(.12, .5, V) * .55; C = C + (STAIN - C) * st[..., None]; hol = np.clip((ndimage.gaussian_filter(F_, (3.5, 2.5)) - F_) * -.35, 0, 1); C = C * (1 - .55 * hol - .35 * np.clip(cr / 4, 0, 1))[..., None] * (1 + .07 * n2)[..., None]; C = C * (.90 + .10 * S(0, 6, t))[..., None]
+    st = S(.10, .42, noise(A, Z * .06, 9, seed + 22)) * S(.12, .5, V) * .55; C = C + (STAIN - C) * st[..., None]; hol = np.clip((ndimage.gaussian_filter(F_, (3.5, 2.5)) - F_) * -.35, 0, 1); C = C * (1 - .36 * hol - .22 * np.clip(cr / 4, 0, 1))[..., None] * (1 + .07 * n2)[..., None]; C = C * (.90 + .10 * S(0, 6, t))[..., None]
     fine = noise(0 * A + 9, bz + .5 * noise(A, 0 * A, 40, seed + 50), 3.4, 51); C = C * (1 + .33 * np.clip(fine * 1.6, -1, 1) + .10 * n1)[..., None]      # (thin beds in the corners' own colours too: phones have no other skin)
+    behind = {b_: g(np.minimum(W.ground(PX[:, -1] + rx * b_, PY[:, -1] + ry * b_), Z[:, -1] + .4), 6) for b_ in (4, 11, 19)}      # (smooth along the rim: the land's own squares would show as teeth)
     PIECE = 104; n = max(1, round((z - a) / PIECE))
     for j in range(n):
         i0, i1 = round(j * (len(m) - 1) / n), round((j + 1) * (len(m) - 1) / n); c = (i0 + i1) // 2; ox, oy, oz = float(X[c]), float(Y[c]), float(H[c]); r = F.rock(f'{name}{j}_vrachosbeds', ox, oy, oz); q = slice(i0, i1 + 1); Q = np.stack([PX[q] - ox, Z[q] - oz, -(PY[q] - oy)], -1); ext = [Q]; cc = [C[q]]
-        for back, dz in ((6, 1.2), (20, 2.0), (38, -2.5)): ext.append((Q[:, -1] + np.stack([rx[q] * back, 0 * rx[q] + dz + 1.3 * noise(s[q], 0 * s[q] + back, 12, seed + 30), -ry[q] * back], -1))[:, None]); cc.append(np.repeat((ROSE * .9)[None, None], i1 + 1 - i0, 0))
+        ex_, ey_, ez_ = PX[q, -1], PY[q, -1], Z[q, -1]; tone = C[q][:, -3:].mean(1)      # (its top: a worn shoulder that goes down into the land behind it)
+        for back, dip in ((4, .15), (11, .6), (19, 1.0)):
+            bx, by = ex_ + rx[q] * back, ey_ + ry[q] * back; gr = behind[back][q] - (.3 + 3.2 * (dip == 1.0)); hz = ez_ + (gr - ez_) * dip + (1 - dip) * .7 * noise(s[q], 0 * s[q] + back, 9, seed + 30)
+            ext.append(np.stack([bx - ox, hz - oz, -(by - oy)], -1)[:, None]); cc.append((tone * (1.0 - .06 * back / 15))[:, None])
         Q, c_ = np.concatenate(ext, 1), np.concatenate(cc, 1)
         if sd > 0: Q, c_ = Q[::-1], c_[::-1]      # (so that its faces look at the road)
         F.level(r, Q.reshape(-1, 3), c_.reshape(-1, 3), grid=Q.shape[:2]); r['levels'] += [{'thin': [2, 2]}, {'thin': [5, 4]}]

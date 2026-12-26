@@ -8,7 +8,7 @@ import { WEATHERED, BEDDED, weathered, beddedRock } from '../js/engine/weathered
 const S = JSON.parse(readFileSync(new URL('../routes/scenes/dades.json', import.meta.url)));
 test('rock in beds only where a name asks for it', () => {
   assert.ok(BEDDED.test('Sculpted gorged0_vrachosbeds') && WEATHERED.test('Sculpted gorged0_vrachosbeds')); for (const n of ['Placed gr_vrachosb LOD 0', 'Sculpted doigts_vrachos', 'Placed gr_vrachosa LOD 1']) assert.ok(!BEDDED.test(n), n);
-  const a = weathered({}, ''), b = beddedRock({}, ''); assert.notEqual(a.key, b.key); assert.ok(!/wbBed/.test(a.after + a.pars)); assert.ok(/float wbBed/.test(b.pars) && /wbBed\(y/.test(b.after) && /own \* \.55, up/.test(b.after) && /float some = 0\./.test(b.after));
+  const a = weathered({}, ''), b = beddedRock({}, ''); assert.notEqual(a.key, b.key); assert.ok(!/wbBed/.test(a.after + a.pars)); assert.ok(/float wbBed/.test(b.pars) && /wbBed\(y/.test(b.after) && /own \* \.52 \* \(\.62/.test(b.after) && /float some = 0\./.test(b.after));
 });
 test('only this route flies out on a bearing of its own', () => { for (const f of readdirSync(new URL('../routes/scenes/', import.meta.url)).filter((f) => /^[a-z0-9]+\.json$/.test(f) && f !== 'dades.json')) assert.ok(!/"pushDeg"/.test(readFileSync(new URL(`../routes/scenes/${f}`, import.meta.url), 'utf8')), f); assert.equal(S.finishView.pushDeg, 241); });
 test('the walls of the gorge look at the road, from both sides', () => {
