@@ -5221,6 +5221,20 @@
    "easeM": 26
   },
   {
+   "name": "The old bridge",
+   "fromM": 3588,
+   "toM": 3632,
+   "lat": 42.8829162,
+   "lon": 0.0357115,
+   "topM": 5,
+   "maxDeg": 34,
+   "backM": 3,
+   "liftM": 1.6,
+   "wideDeg": 0,
+   "downDeg": -1,
+   "easeM": 26
+  },
+  {
    "name": "The smith and the broken fork",
    "fromM": 5156,
    "toM": 5182,
@@ -5279,17 +5293,17 @@
   {
    "name": "The flock and the Pic",
    "fromM": 15735,
-   "toM": 15835,
+   "toM": 15872,
    "lat": 42.9258202,
    "lon": 0.142,
    "topM": 0,
-   "maxDeg": 46,
+   "maxDeg": 56,
    "backM": 5,
-   "liftM": 2.5,
-   "downDeg": -12,
-   "easeM": 50,
+   "liftM": 3.5,
+   "downDeg": -11,
+   "easeM": 34,
    "clearM": 110,
-   "wideDeg": 6
+   "wideDeg": 8
   },
   {
    "name": "Under the Pic",
@@ -5321,34 +5335,19 @@
    "easeM": 46
   },
   {
-   "name": "The last bend",
-   "fromM": 18420,
-   "toM": 18570,
-   "lat": 42.9258202,
-   "lon": 0.142,
-   "topM": 0,
-   "maxDeg": 44,
-   "backM": 5,
-   "liftM": 3,
-   "downDeg": -8,
-   "easeM": 50,
-   "clearM": 110,
-   "wideDeg": 4
-  },
-  {
    "name": "The Pic over the pass",
-   "fromM": 18585,
-   "toM": 18700,
+   "fromM": 18420,
+   "toM": 18732,
    "lat": 42.9258202,
    "lon": 0.142,
    "topM": 0,
-   "maxDeg": 40,
+   "maxDeg": 48,
    "backM": 5,
-   "liftM": 3.5,
-   "downDeg": -12,
-   "easeM": 50,
+   "liftM": 3.6,
+   "downDeg": -11,
+   "easeM": 40,
    "clearM": 110,
-   "wideDeg": 6
+   "wideDeg": 7
   }
  ],
  "transfagarasan": [

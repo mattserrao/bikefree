@@ -15,7 +15,7 @@ def apply(S, api):
     for m in (17690, 18200): it('tm_buvette', m, up(m), 9.5)
     for m, sd, l, u, r in ((8690, 'left', 55, 24, 1.4), (8760, 'left', 95, 38, 1.1), (17560, 'right', 80, 4, 1.2), (17500, 'right', 130, 16, 1.0)): S['roadKit']['items'].append({'asset': 'sv_geier', 'atM': m, 'side': sd, 'lat': l, 'y': round(way.h(m) + u, 2), 'foot': False, 'spin': {'rpm': r, 'axis': 'y'}})      # (vultures over the gorge and over the great bowl)
     S['life'].update(cows=[], sheep=[], moments=[], marmots=[]); S['noHerds'] = True; S['people'] = {'tempC': 22}
-    S['boards'] = [{**b, 'front': True} for b in S['boards']]
+    S['boards'] = [{**b, 'front': True, **({'atM': 486} if b['atM'] == 60 else {})} for b in S['boards']]
     S['cables'] = {**S.get('cables', {}), 'power': False, 'lifts': True, 'move': True}
     S['weather'] = {'presets': ['clear', 'clouds', 'rain'], 'labels': {'clear': 'Clear July day', 'clouds': 'Clouds on the peaks', 'rain': 'Mountain rain'}, 'bankTop': 45, 'bank': .6}
     S['description'] = 'The giant of the Pyrenees, from the west, on a clear July day. Out of Luz-Saint-Sauveur between its slate roofs, up beside the white water of the Bastan to the spa street of Barèges, through the last pines under the avalanche walls. Then the trees stop: bare pasture, the whole last climb standing ahead of you, a flock crossing the road, and the Pic du Midi with its observatory over the final bends to the pass at 2,115 m.'

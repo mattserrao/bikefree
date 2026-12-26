@@ -93,6 +93,7 @@ def maison(seed, wall, sh, w=8.4, floors=3, d=10.5, rise=5.4, col=SLATE, shop=No
 
 HOUSES = [dict(wall='#bab3a4', sh='#6d3730', floors=3, w=8.6, shop='#3f5a4a', rise=6.0), dict(wall='#a39c8e', sh='#4f6673', floors=2, w=7.4, rubble=True, rise=6.0), dict(wall='#aaa08c', sh='#4a5f4a', floors=2, w=9.4, col=SLATE2, hip=1., rise=6.6), dict(wall='#cbc6ba', sh='#66757f', floors=2, w=7.6, shop='#7a2f2a', rise=6.2),
           dict(wall='#98907f', sh='#6b4a34', floors=2, w=8.8, col=SLATE3, rise=6.4, rubble=True), dict(wall='#b8a68b', sh='#46647a', floors=3, w=8.2, hip=1., rise=5.6), dict(wall='#a59c8a', sh='#7a4a40', floors=3, w=8.0, rubble=True, col=SLATE2, rise=6.0), dict(wall='#c6bfb0', sh='#50694f', floors=2, w=9.0, shop='#35506b', rise=6.4)]
+HOUSES += [dict(wall='#d9d2c4', sh='#3f6a72', floors=2, w=8.0, rise=6.8, col=SLATE3), dict(wall='#b59a86', sh='#e4ddcd', floors=3, w=7.8, rise=5.8, hip=1.), dict(wall='#8f8a80', sh='#8a3a34', floors=2, w=9.6, rise=6.2, rubble=True, shop='#8a5a2a')]
 for i, q in enumerate(HOUSES): thing(f'tm_maison{i}', 460)(maison(40 + i, **q))
 
 
@@ -159,6 +160,10 @@ def mill(far):      # a small watermill: rubble, slates, a wooden sluice (its wh
 def walk(far): m = K(76); m.box(0, -.5, 0, 3.56, .60, 4.7, '#8d877a'); m.box(0, -.5, -2.32, 3.56, .625, .2, '#a39d8f'); far or [m.box(-1.75 + 1.17 * i, .10, .1, .03, .012, 4.4, '#746e63') for i in range(4)]; far or [m.box(0, .10, z, 3.5, .012, .03, '#746e63') for z in (-.8, .8)]; return m
 
 
+@thing('tm_dalle', 460, 0)
+def roundslab(far): m = K(95); m.lathe(0, -.5, 0, [(2.34, 0), (2.34, .59), (.01, .592)], 24 if not far else 12, '#8d877a'); return m      # (under the joints of the pavement, where the street bends)
+
+
 @thing('tm_muret', 260, 0)
 def drywall(far):      # 4 m of a field wall, laid dry
     m = K(77); R = m.R
@@ -193,12 +198,55 @@ def hut(far):      # a shepherd's hut on the summer grass: dry stone, slates wei
     m = K(81); w, d, y = 6., 4.6, 2.3; m.box(0, -1.2, d / 2, w, 1.2 + y, d, hue(STONE, '#000000', .3) if not far else STONE); far or (rubble(m, -w / 2, w / 2, -.5, y, 0, STONE), [rubble(m, 0, d, -.5, y, s * w / 2, STONE, s, None, 1) for s in (-1, 1)]); ends(m, w, d, 0, y, 2.5, STONE, 0); roof(m, w, d, y, 2.5, SLATE3, over=.3); m.F(-.5, .5, 0, 1.95, -.05, WOODD); m.box(1.8, 1.0, -.04, .55, .55, .08, GLASS); m.box(-2.0, .35, -.6, 1.6, .12, .4, WOODL); [m.box(-2.0 + s * .6, 0, -.6, .15, .35, .35, STONED) for s in (-1, 1)]; m.box(2.2, y + 1.2, d * .62, .6, 1.7, .6, STONED); return m
 
 
+@thing('tm_chapelle', 700)
+def chapel(far):      # a chapel of the high valleys: laid stone, steep slates, two bells in an open gable over the door
+    m = K(96); w, d, y, r = 6.6, 12., 5.0, 4.6; W2 = '#b3aa98'; D = hue(W2, '#000000', .3) if not far else W2; m.box(0, -2, d / 2, w, 2 + y, d, D); m.box(0, -2, .0, w + .5, 2 + y + .3, .9, D); far or (rubble(m, -w / 2 - .25, w / 2 + .25, -.6, y + .3, -.45, W2, k=1.2), [rubble(m, .4, d, -.6, y, s * w / 2, W2, s, None, 1, 1.2) for s in (-1, 1)])
+    roof_ = [(-w / 2 - .5, y - .3, 0), (0, y + r, 0)]; [m.face((s * (w / 2 + .5), y - .35, .4), (s * (w / 2 + .5), y - .35, d + .5), (0, y + r, d + .5), (0, y + r, .4), SLATE2, (s, 1, 0)) for s in (-1, 1)]; m.tri((-w / 2, y, d), (w / 2, y, d), (0, y + r, d), W2, (0, 0, 1))
+    m.box(0, y + .3, 0, w + .5, 2.2, .9, D); far or rubble(m, -w / 2 - .25, w / 2 + .25, y + .3, y + 2.5, -.45, W2, k=1.2)
+    for x in (-1.9, 0, 1.9): m.box(x, y + 2.5, 0, .75 if x else .6, 2.6, .9, W2)
+    m.box(0, y + 5.1, 0, 4.7, .4, 1.1, STONEL); m.tri((-2.35, y + 5.5, -.5), (2.35, y + 5.5, -.5), (0, y + 7.4, -.5), W2, (0, 0, -1)); m.tri((-2.35, y + 5.5, .5), (2.35, y + 5.5, .5), (0, y + 7.4, .5), W2, (0, 0, 1)); [m.face((s * 2.5, y + 5.45, -.6), (s * 2.5, y + 5.45, .6), (0, y + 7.55, .6), (0, y + 7.55, -.6), SLATE, (s, 1, 0)) for s in (-1, 1)]
+    [(m.lathe(x, y + 2.95, 0, [(.52, 0), (.44, .12), (.34, .6), (.22, .95), (.02, 1.05)], 12 if not far else 7, '#b98a3a'), m.rod((x - .6, y + 4.1, 0), (x + .6, y + 4.1, 0), .06, .06, 5, WOODD)) for x in (-.95, .95)]
+    m.rod((0, y + 7.4, 0), (0, y + 8.7, 0), .05, .05, 5, IRON); m.rod((-.35, y + 8.25, 0), (.35, y + 8.25, 0), .045, .045, 5, IRON)
+    m.box(0, 0, -.5, 1.9, 2.9, .14, STONEL); m.box(0, 0, -.55, 1.45, 2.6, .14, '#6b2f2a'); m.box(0, 3.6, -.5, .9, 1.1, .1, GLASS); [[(m.box(s * w / 2, 1.8, z, .1, 1.9, .95, STONEL), m.box(s * (w / 2 + .03), 1.95, z, .1, 1.6, .65, GLASS)) for z in (3.2, 6.2, 9.2)] for s in (-1, 1)]; m.box(0, -.4, -1.4, 2.6, .55, 1.6, STONEL); return m
+
+
+@thing('tm_scierie', 700)
+def sawmill(far):      # an open sawmill: slates on posts, the great saw, trunks stacked before it, pale boards behind
+    m = K(97); w, d, y = 15., 7., 4.2; [m.box(x, -1, z, .36, 1 + y, .36, WOOD) for x in (-7, -2.4, 2.4, 7) for z in (.4, d - .4)]; m.box(0, y, .4, w, .3, .3, WOODD); m.box(0, y, d - .4, w, .3, .3, WOODD); roof(m, w, d, y + .3, 3.2, SLATE2); [m.tri((s * w / 2, y + .3, 0), (s * w / 2, y + .3, d), (s * w / 2, y + 3.4, d / 2), WOODL, (s, 0, 0)) for s in (-1, 1)]
+    m.box(4.6, -1, d - .6, 5., 1 + y, .2, WOODL); m.box(-.5, .7, 3.2, 8, .16, .9, WOODD); [m.box(x, -.4, 3.2, .2, 1.2, .8, WOODD) for x in (-4, -1.5, 1, 3.2)]; m.rod((-3.6, 1.15, 3.2), (1.0, 1.15, 3.2), .34, .30, 9 if not far else 5, '#a9753f'); m.lathe(1.5, 1.1, 3.1, [(.01, 0), (1.05, .0), (1.05, .06), (.01, .06)], 26 if not far else 10, '#c4c8cc', axis=(0, 0, 1))
+    n = 9 if not far else 5
+    for x0, rows in ((-11.8, 4), (11.6, 3)):      # trunks, their pale ends to the road
+        for j in range(rows):
+            for i in range(rows + 1 - j): X = x0 - (rows - j) * .5 + i * 1.0; Y = .45 + j * .84; m.rod((X, Y, -.6), (X, Y, 6.2), .48, .44, n, '#6e4c31'); m.lathe(X, Y, -.62, [(.01, -.01), (.43, 0)], n, '#dcb77c', axis=(0, 0, 1)); m.lathe(X, Y, -.66, [(.01, 0), (.2, 0)], n, '#b98a50', axis=(0, 0, 1))
+    [m.box(4.4 + .1 * (j % 2), .1 + .3 * j, 1.6, 4.2, .22, 1.7, ('#dcb77c', '#cfa565')[j % 2]) for j in range(6)]; m.lathe(-1.2, 0, 1.0, [(1.5, 0), (.9, .5), (.05, .9)], 9, '#e0c48e'); person(m, -4.6, 1.9, .4, far, '#a8443a', '#3f5472', '#d9c48e', arms=((-.3, 1.1, -.4), (.3, 1.1, -.4))); return m
+
+
+@thing('tm_pont', 1100, 0)
+def oldbridge(far):      # an old hump-backed bridge over the Bastan, one tall round arch: along x, its zero at the water
+    m = K(98); W2 = '#aaa292'; L, w, R0, rise = 36., 4.2, 8.6, 7.6; n = 20 if not far else 10; D = hue(W2, '#000000', .24) if not far else W2; deck = lambda x: 2.6 + 6.6 * math.cos(min(1, abs(x) / (L / 2)) * math.pi / 2) ** 1.15; prof = lambda x: rise * math.sqrt(max(0, 1 - (x / R0) ** 2)); A = np.linspace(0, math.pi, n + 1); X = sorted({*[round(-R0 * math.cos(a), 3) for a in A], *np.linspace(-L / 2, -R0, 7).round(3), *np.linspace(R0, L / 2, 7).round(3)})
+    for x0, x1 in zip(X, X[1:]):
+        lo = lambda x: prof(x) if abs((x0 + x1) / 2) < R0 else -6
+        for s in (-1, 1):
+            z = s * w / 2; m.face((x0, lo(x0), z), (x1, lo(x1), z), (x1, deck(x1), z), (x0, deck(x0), z), D, (0, 0, s)); far or rubble(m, x0, x1, max(lo(x0), lo(x1)) + (.75 if abs(x0 + x1) < 2 * R0 else 0), min(deck(x0), deck(x1)) + .1, z, W2, s, k=1.35)
+            for a, b, za, zb, c in ((0, .95, w / 2 - .32, w / 2 + .04, W2), (.95, 1.12, w / 2 - .4, w / 2 + .12, STONEL)): m.face((x0, deck(x0) + a, s * zb), (x1, deck(x1) + a, s * zb), (x1, deck(x1) + b, s * zb), (x0, deck(x0) + b, s * zb), c, (0, 0, s)); m.face((x0, deck(x0) + a, s * za), (x1, deck(x1) + a, s * za), (x1, deck(x1) + b, s * za), (x0, deck(x0) + b, s * za), c, (0, 0, -s)); m.face((x0, deck(x0) + b, s * za), (x1, deck(x1) + b, s * za), (x1, deck(x1) + b, s * zb), (x0, deck(x0) + b, s * zb), c, (0, 1, 0))
+        m.face((x0, deck(x0), -w / 2), (x1, deck(x1), -w / 2), (x1, deck(x1), w / 2), (x0, deck(x0), w / 2), '#8a8371', (0, 1, 0)); abs(x0 + x1) < 2 * R0 and m.face((x0, prof(x0), -w / 2), (x1, prof(x1), -w / 2), (x1, prof(x1), w / 2), (x0, prof(x0), w / 2), hue(W2, '#000000', .22), (-(x0 + x1), -prof((x0 + x1) / 2) - .1, 0))
+    for s in (-1, 1):      # the ring of cut stones
+        z = s * (w / 2 + .1)
+        for a, b in zip(A, A[1:]): g = .014 if not far else 0; q = lambda t, k: (-(R0 + k) * math.cos(t), (rise + k) * math.sin(t), z); m.face(q(a + g, 0), q(b - g, 0), q(b - g, .8), q(a + g, .8), '#c0b8a6', (0, 0, s))
+    [m.face((s * L / 2, -6, -w / 2), (s * L / 2, -6, w / 2), (s * L / 2, deck(L / 2) + .95, w / 2), (s * L / 2, deck(L / 2) + .95, -w / 2), W2, (s, 0, 0)) for s in (-1, 1)]; return m
+
+
 @thing('tm_forge', 260)
 def forge(far):      # an open forge: under a slate lean-to the glowing hearth, the anvil with a broken fork on it, a smith, and the bicycle waiting without its front wheel
     m = K(82); m.box(0, -.8, 4.2, 7.6, 4.6, .6, STONE); [m.box(s * 3.6, -.8, 2.2, .5, 4.2, 4.4, STONE) for s in (-1, 1)]; far or (rubble(m, -3.35, 3.35, 0, 4.0, 3.9, STONE), [(rubble(m, .02, 4.35, 0, 3.0, s * 3.85, STONE, s, None, 1), rubble(m, 0, 3.9, 0, 3.0, s * 3.35, STONE, -s, None, 1), rubble(m, s * 3.6 - .25, s * 3.6 + .25, 0, 2.9, 0, STONE)) for s in (-1, 1)]); m.face((-4.2, 2.9, -.6), (4.2, 2.9, -.6), (4.2, 4.6, 4.9), (-4.2, 4.6, 4.9), SLATE, (0, 1, -1)); m.face((-4.2, 2.75, -.6), (4.2, 2.75, -.6), (4.2, 4.45, 4.9), (-4.2, 4.45, 4.9), WOODD, (0, -1, 0)); m.box(0, 2.6, -.4, 8.0, .28, .28, WOODD)
-    m.box(1.7, 0, 3.0, 2.2, 1.05, 1.5, STONED); m.box(1.7, 1.05, 2.9, 1.3, .14, .8, '#ff7a2a', glow=1.0); m.box(1.7, 2.2, 3.2, 1.8, 2.6, 1.2, STONED); m.lathe(-.6, 0, .9, [(.42, 0), (.42, .62), (.02, .63)], 9, WOODD); m.box(-.6, .62, .9, .42, .20, .30, IRON); m.box(-.6, .82, .9, .95, .17, .30, IRON); m.rod((-1.0, 1.05, .8), (-.3, 1.05, .95), .035, .03, 5, '#c9332b'); m.rod((-.2, 1.05, .7), (.28, 1.12, 1.05), .035, .03, 5, '#c9332b')
-    person(m, -.6, 0, 1.75, far, '#d9d2c2', '#3c3f45', '#6b4a2f', arms=((-.35, 1.15, -.5), (.45, 1.75, -.25)))
-    Y = '#e2b21c'; r = .46; m.ring(-2.6, .52, -.2, r, .035, 18 if not far else 9, IRON, (0, 0, 1), 4); [m.rod(a, b, .035, .035, 5, Y) for a, b in (((-2.6, .52, -.2), (-2.15, .5, -.2)), ((-2.15, .5, -.2), (-2.3, 1.18, -.2)), ((-2.6, .52, -.2), (-2.28, 1.08, -.2)), ((-2.28, 1.08, -.2), (-1.55, 1.14, -.2)), ((-2.15, .5, -.2), (-1.55, 1.0, -.2)))]; m.box(-2.32, 1.2, -.2, .3, .07, .14, IRON); m.rod((-1.55, 1.0, -.2), (-1.52, 1.3, -.2), .03, .03, 4, IRON); m.box(-1.5, .5, -.2, .4, .5, .3, WOODL); m.box(-1.4, 1.3, -.2, .32, .05, .42, IRON); return m
+    m.box(1.7, 0, 2.6, 2.2, 1.05, 1.5, STONED); m.box(1.7, 1.05, 2.4, 1.6, .16, 1.1, '#ff7a2a', glow=1.0); [m.lathe(1.7 + x, 1.15, 2.4 + z, [(.16, 0), (.12, .22), (.01, .55)], 6, c, glow=1.0) for x, z, c in ((-.35, 0, '#ff9a2e'), (.1, .15, '#ffc04a'), (.42, -.1, '#ff8a2a'))]; m.box(1.7, 2.2, 3.0, 2.0, 2.6, 1.2, STONED)
+    m.lathe(.2, 0, -1.5, [(.46, 0), (.46, .62), (.02, .63)], 9, WOODD); m.box(.2, .62, -1.5, .42, .20, .30, IRON); m.box(.2, .82, -1.5, 1.05, .17, .32, IRON)
+    fork = lambda x, y, z, k, lie: [m.rod(*[(x + (b if lie else a) * k, y + (0 if lie else b * k), z + (a * k if lie else 0)) for a, b in (p, q)], r * k, r * k, 7, c) for p, q, r, c in (((0, .52), (0, .95), .035, '#d8d4c8'), ((-.13, .50), (.13, .50), .05, '#c9332b'), ((-.12, 0), (-.12, .50), .032, '#c9332b'), ((.12, 0), (.12, .50), .032, '#c9332b'))]
+    fork(-.25, 1.05, -1.5, .9, True)      # (the broken one, on the anvil)
+    m.rod((-3.6, 0, -1.0), (-3.6, 4.3, -1.0), .09, .07, 6, WOODD); m.rod((-3.6, 4.15, -1.0), (-2.2, 4.15, -1.0), .05, .05, 5, IRON); fork(-2.55, 2.1, -1.0, 2.0, False)      # (its sign: a red fork, two metres tall)
+    person(m, .2, -.75, 0, far, '#d9d2c2', '#3c3f45', '#6b4a2f', arms=((-.35, 1.10, -.55), (.42, 1.85, -.2)))
+    m.rod((.42, 1.8, -.95), (.42, 2.25, -1.05), .025, .025, 5, WOODL); m.box(.42, 2.2, -1.05, .16, .14, .34, IRON)
+    Y = '#e2b21c'; r = .46; dz = -1.5; dx = -.9; q = lambda x, y, z: (x + dx, y, z + dz); m.ring(-2.6 + dx, .52, -.2 + dz, r, .035, 18 if not far else 9, IRON, (0, 0, 1), 4); [m.rod(q(*a), q(*b), .035, .035, 5, Y) for a, b in (((-2.6, .52, -.2), (-2.15, .5, -.2)), ((-2.15, .5, -.2), (-2.3, 1.18, -.2)), ((-2.6, .52, -.2), (-2.28, 1.08, -.2)), ((-2.28, 1.08, -.2), (-1.55, 1.14, -.2)), ((-2.15, .5, -.2), (-1.55, 1.0, -.2)))]; m.box(-2.32 + dx, 1.2, -.2 + dz, .3, .07, .14, IRON); m.rod(q(-1.55, 1.0, -.2), q(-1.52, 1.3, -.2), .03, .03, 4, IRON); m.box(-1.5 + dx, 0, -.2 + dz, .35, 1.0, .3, WOODL); m.box(-1.4 + dx, 1.3, -.2 + dz, .32, .05, .42, IRON); return m
 
 
 def marmot(watch):

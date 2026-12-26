@@ -2,7 +2,7 @@
 import json, math, os
 import numpy as np
 from . import plan, way
-KIT = 'models/tourmalet/street.json'; WIDTH = (8.6, 7.4, 9.4, 7.6, 8.8, 8.2, 8.0, 9.0); F = 8.3
+KIT = 'models/tourmalet/street.json'; WIDTH = (8.6, 7.4, 9.4, 7.6, 8.8, 8.2, 8.0, 9.0, 8.0, 7.8, 9.6); F = 8.3
 
 
 def kit(S): return S.setdefault('roadKit', {'kit': KIT, 'walls': True, 'lie': {'tm_muret': 4, 'tm_parapet': 4, 'tm_paravalanche': 22, 'tm_ratelier': 16, 'sv_wimpel': 8}, 'shadow': {'none': ['tm_trottoir', 'sv_kuebel']}, 'items': []})['items']
@@ -24,7 +24,7 @@ def row(it, a, b, sd, k, gaps=()):
     while m < b - 7:
         g = next((q for q in gaps if q[0] - 8 < m < q[1]), None)
         if g: m = g[1]; continue
-        c = (k * 5 + k // 3) % 8; e = on(m, sd, F, WIDTH[c] + .03); it(f'tm_maison{c}', (m + e) / 2, sd, F, foot=False, y=round(way.h((m + e) / 2) + .02, 3)); doors.append(((m + e) / 2, c)); m = e; k += 1
+        c = (k * 4 + k // 11) % 11; e = on(m, sd, F, WIDTH[c] + .03); it(f'tm_maison{c}', (m + e) / 2, sd, F, foot=False, y=round(way.h((m + e) / 2) + .02, 3)); doors.append(((m + e) / 2, c)); m = e; k += 1
     return doors
 def pavement(it, a, b, sd, lat=6.05):      # each slab on the chord between its own two ends, in height too
     m = a
@@ -40,6 +40,9 @@ def apply(S, api):
     S['places']['none'] = json.load(open(os.path.join(way.HERE, 'none.json'))); S['places']['lanes'] = False; S['keepClear'] = True; S['paving'] = [{'fromM': a, 'toM': b, 'reachM': 8.4, 'color': '#a09a8d', 'pattern': 'plain', 'mesh': False, 'town': False} for a, b in ((0, 470), (6930, 7470))]; S['homes'].update(wear=0, slate=True)
     L = row(it, 6, 470, 'left', 0, [CHURCH, (176, 190), (398, 412)]); R = row(it, 98, 470, 'right', 3, [SQUARE, (322, 338)]); it('tm_eglise', sum(CHURCH) / 2, 'left', 12.5, foot=False, y=round(way.h(275), 2))
     for sd, a, b in (('left', 4, 470), ('right', 98, 470), ('left', 6930, 7470), ('right', 6930, 7470)): pavement(it, a, b, sd)
+    for a, b in ((8, 466), (6934, 7466)):      # round slabs close the pavement where the street turns within a few metres
+        for m in range(a, b, 2):
+            if abs((way.head(m + 3) - way.head(m - 3) + 180) % 360 - 180) > 9: [it('tm_dalle', m, sd, l, foot=False, y=round(way.h(m), 3)) for sd in ('left', 'right') if sd == 'left' or m > 98 for l in (6.08, 7.4)]
     B = row(it, 6936, 7466, 'left', 1, [(7060, 7092), (7380, 7396)]); C = row(it, 6936, 7466, 'right', 5, [BATHS, (7366, 7394)]); it('tm_thermes', sum(BATHS) / 2, 'right', 12, foot=False, y=round(way.h(7316), 2))
     [pavement(it, a, b, sd, l) for a, b, sd, n in ((*SQUARE, 'right', 5), (7060, 7092, 'left', 4), (BATHS[0], BATHS[1], 'right', 1), (CHURCH[0], CHURCH[1], 'left', 1)) for l in [6.05 + 4.68 * (i + 1) for i in range(n)]]
     # the squares: a fountain, stalls, tables
