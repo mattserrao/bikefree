@@ -10,7 +10,7 @@ from citylib.grid_edit import Grid
 from dades import rock_kit as D
 from bealach import ground as G, plan as P, way
 noise = D.noise; S = G.S; OUT = os.path.join(way.ROOT, 'models/bealach/rock.bin.gz')
-RED, ROSE, SAND, DEEP, STAIN, TURF, STRAW = map(D.rgb, ('#7d5b4c', '#8f6b5a', '#a58672', '#5c433a', '#463734', '#5d6a34', '#83763f'))
+RED, ROSE, SAND, DEEP, STAIN, TURF, STRAW = map(D.rgb, ('#7e604c', '#8f6f58', '#a68b72', '#5f483c', '#4a3c36', '#5d6a34', '#83763f'))
 D.W = type('Way', (), {'ll7': staticmethod(lambda x, y: [round(float(way.LA + y / way.K), 7), round(float(way.LO + x / way.KX), 7)])})      # (the writer's own frame: x east, y north)
 
 
@@ -50,7 +50,7 @@ def wall(F, L, c, name, seed, step):
     e = (e - cr) * (.4 + .6 * ends[:, None]) - 3.2 * S(.86, 1, V) ** 2; F_ = lie + e; r = way.near(X, Z)[0]; assert r.min() > 9, (name, r.min()); F_ = np.minimum(F_, (r - 8.5)[:, None])
     PX, PZ = X[:, None] + ox[:, None] * F_, Z[:, None] + oz[:, None] * F_
     n1, n2, band = noise(A, Y * .4, 40, seed + 20), noise(A, Y, 9, seed + 21), noise(0 * A + 5, bz, 8.5, 44); C = RED + (ROSE - RED) * np.clip(.5 + .6 * n1 + .35 * band, 0, 1)[..., None]; C = C + (SAND - C) * (np.clip(band * 1.35 - .1, 0, 1) * .5)[..., None]; C = C + (DEEP - C) * (np.clip(-band * 1.3 - .2, 0, 1) * .55)[..., None]
-    st = S(.05, .42, noise(A, Y * .06, 9, seed + 22)) * S(.10, .5, V) * .5; C = C + (STAIN - C) * st[..., None]; fine = noise(0 * A + 9, bz, 3.4, 51); C = C * (1 + .26 * np.clip(fine * 1.6, -1, 1) + .07 * n2)[..., None] * (1 - .26 * np.clip(cr / 4, 0, 1))[..., None]
+    st = S(.05, .42, noise(A, Y * .06, 9, seed + 22)) * S(.10, .5, V) * .5; C = C + (STAIN - C) * st[..., None]; fine = noise(0 * A + 9, bz, 3.4, 51); C = C * (1 + .17 * np.clip(fine * 1.6, -1, 1) + .07 * n2)[..., None] * (1 - .26 * np.clip(cr / 4, 0, 1))[..., None]
     b = bz / 9.4; tuft = S(.16, .04, b - np.floor(b)) * S(.0, .35, noise(A, Y, 13, seed + 60)) * .8; C = C + (TURF * .9 - C) * tuft[..., None]      # (grass on the ledges)
     foot_ = S(.10, .0, V) * .7; C = C + ((TURF + STRAW) / 2 * .85 - C) * foot_[..., None]; pieces = max(1, round(s[-1] / (170 if step < 3 else 420))); behind = {q: g(np.minimum(L.at(PX[:, -1] - ox * q, PZ[:, -1] - oz * q), Y[:, -1] + .5), 6) for q in (4, 10, 17)}
     for j in range(pieces):

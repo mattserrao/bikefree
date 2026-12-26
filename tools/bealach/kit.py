@@ -129,6 +129,24 @@ def peats(far):      # a stack of cut peat, herringbone, by a cottage wall
 def seat(far): m = M(16); m.box(0, .42, 0, 2.3, .16, .62, REDL); [m.box(sx * .8, -.2, 0, .38, .62, .52, RED) for sx in (-1, 1)]; return m
 
 
+def cottage(seed, L, storm, door, extra):
+    def f(far):      # a white Highland cottage, its front along −z: thick walls, a slate roof between two chimneys, deep windows
+        m = M(seed); D, H, R_ = 5.6, 2.7, 2.5; W_ = '#f3f1ea'; SL, SLD = '#565c61', '#474c51'; m.box(0, -1.2, 0, L, H + 1.2, D, W_); m.box(0, -1.2, 0, L + .12, 1.4, D + .12, '#c9c4b8')
+        for sx in (-1, 1): x = sx * L / 2; m.quad((x, H, -D / 2), (x, H, D / 2), (x, H + R_, 0), (x, H + R_, 0), W_, both=True); m.box(sx * (L / 2 - .35), H + R_ - .5, 0, .62, 1.5, 1.05, W_); m.box(sx * (L / 2 - .35), H + R_ + 1.0, 0, .74, .12, 1.16, '#8f8a80'); not far and [m.lathe(sx * (L / 2 - .35), H + R_ + 1.1, z_, [(.13, 0), (.11, .42)], 7, '#b4694a') for z_ in (-.26, .26)]
+        n = 6 if not far else 1
+        for sz in (-1, 1):
+            for j in range(n): a, b = j / n, (j + 1) / n; q = lambda t: (H - .12 + (R_ + .16) * t, sz * (D / 2 + .22) * (1 - t)); (y0, z0), (y1, z1) = q(a), q(b); m.quad((-L / 2 - .1, y0, z0), (L / 2 + .1, y0, z0), (L / 2 + .1, y1 + .02, z1), (-L / 2 - .1, y1 + .02, z1), hue(SL, SLD, (j * .37 + .2 * (sz > 0)) % 1), both=True)
+        m.box(0, H + R_ + .02, 0, L - 1.2, .10, .22, '#6b7074')
+        w = lambda x, y, z, ww=.86, hh=1.05: (m.box(x, y - .06, z - .02, ww + .22, hh + .16, .06, '#dcd8cd'), m.box(x, y, z - .06, ww, hh, .05, '#2b3a44', gloss=.6), not far and (m.box(x, y + hh * .48, z - .09, ww, .05, .03, WHITE), m.box(x, y, z - .09, .05, hh, .03, WHITE)))
+        zf = -D / 2; m.box(0, 0, zf - .03, .98, 2.02, .08, door); not far and m.box(0, 2.05, zf - .04, 1.2, .10, .14, '#dcd8cd'); [w(sx * L * .29, .95, zf) for sx in (-1, 1)]
+        if storm:
+            for sx in (-1, 1): x = sx * L * .27; m.box(x, H - .15, zf + .75, 1.35, 1.45, 1.3, W_); w(x, H + .12, zf + .10, .74, .92); m.quad((x - .86, H + 1.25, zf - .02), (x, H + 1.98, zf - .02), (x, H + 1.98, zf + 1.9), (x - .86, H + 1.25, zf + 1.5), SL, both=True); m.quad((x + .86, H + 1.25, zf - .02), (x, H + 1.98, zf - .02), (x, H + 1.98, zf + 1.9), (x + .86, H + 1.25, zf + 1.5), SLD, both=True); m.quad((x - .68, H + 1.28, zf + .08), (x + .68, H + 1.28, zf + .08), (x, H + 1.9, zf + .08), (x, H + 1.9, zf + .08), W_, both=True)
+        if extra: m.box(L / 2 + 1.9, -1.0, .3, 3.8, 3.2, 4.4, W_); [m.quad((L / 2 - .1, 2.1, .3 + s * 2.4), (L / 2 + 3.95, 2.1, .3 + s * 2.4), (L / 2 + 3.95, 3.7, .3), (L / 2 - .1, 3.7, .3), SLD, both=True) for s in (-1, 1)]; m.quad((L / 2 + 3.8, 2.2, -1.9), (L / 2 + 3.8, 2.2, 2.5), (L / 2 + 3.8, 3.7, .3), (L / 2 + 3.8, 3.7, .3), W_, both=True); m.box(L / 2 + 1.9, 0, -1.93, 1.1, 1.9, .06, door)
+        return m
+    return f
+for _n, _q in {'be_cottagea': (41, 11.5, True, '#2f5a7a', False), 'be_cottageb': (42, 9.5, False, '#7a2a2a', True), 'be_cottagec': (43, 13.5, True, '#2f5a4a', True)}.items(): thing(_n, 1600, 0)(cottage(*_q))
+
+
 # the stones of the burns and the bridges' sides, in the red of this hill: Britain's own models in other paint
 _S, _D, _L = B.SLATE, B.SLATED, B.SLATEL
 def red(f):
@@ -136,9 +154,9 @@ def red(f):
     return g
 for _n, _q in {'be_stonea': (31, 1.2, .75, .9), 'be_stoneb': (32, .8, .55, .75), 'be_stonec': (33, 1.6, .6, 1.1)}.items(): thing(_n, 190, 0)(red(B._beck(*_q)))
 thing('be_archside', 300, 0)(red(B.archside))
-_dry = ('#7d6153', '#57433a', '#94796a')
-for _k, _s in (('a', 1), ('b', 2)): thing('be_wall' + _k, 420, 0)(lambda far, s=_s: B.drystone(M(s), 4.05, 1.32, far, _dry, .16, seed=s))
-thing('be_kerbwall', 420, 0)(lambda far: B.drystone(M(5), 4.05, .55, far, _dry, .10, W=.55, thru=False, seed=5))
+_dry = ('#786c62', '#544b44', '#938779')
+for _k, _s in (('a', 1), ('b', 2)): thing('be_wall' + _k, 420, 0)(lambda far, s=_s: B.drystone(M(s), 4.05, 1.32, far, _dry, .42, seed=s))
+thing('be_kerbwall', 420, 0)(lambda far: B.drystone(M(5), 4.05, .55, far, _dry, .34, W=.55, thru=False, seed=5))
 
 
 def main():

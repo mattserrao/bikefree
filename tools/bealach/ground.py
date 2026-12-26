@@ -87,7 +87,9 @@ def banks(L):
         on = S(a, a + 120, m) * S(b, b - 120, m) * (r < 95) if a else S(b, b - 120, m) * (r < 95); line = e + .3 + k * np.maximum(0, r - 7) + .004 * np.maximum(0, r - 40) ** 2; B = B - np.maximum(0, B - line) * on
     # beside the ramp a slope of fallen stone up to the first wall
     on = S(6800, 7000, m) * S(9560, 9400, m) * (side > 0) * S(62, 44, r); line = e + .3 + .62 * np.maximum(0, r - 6.5); B = B - np.maximum(0, B - line) * on
-    low = e - .5 - .80 * np.maximum(0, r - 5.2); B = np.where((r < 42) & ~sea, np.maximum(B, low), B); B = np.where(r < 120, gaussian_filter(B, .8) * S(8, 18, r) * S(120, 80, r) + B * (1 - S(8, 18, r) * S(120, 80, r)), B); B = np.where((r < 10) & (B > e - .3), e - .3, B); B = np.where(r < 6.5, e - .35, B); L.A[s] = np.where(sea & (r > 9), A, B)
+    # the hairpins: on its falling side every leg stands on a wall, the land seven metres down right behind it
+    a, b = P.STACK; i = np.clip(np.round(m).astype(int), 0, len(way.M) - 1); k = S(a, a + 50, m) * S(b, b - 40, m) * np.min([S(12, 34, np.abs(m - t)) for t in P.TIPS], 0) * P.falls(m, side) * S(5.2, 9.5, r) * S(58, 26, r); B = B - np.maximum(0, B - (e - 7.2 - .05 * r)) * k; HAIR = k
+    low = e - .5 - .80 * np.maximum(0, r - 5.2); low = np.where(HAIR > .01, -99., low); B = np.where((r < 42) & ~sea, np.maximum(B, low), B); B = np.where(r < 120, gaussian_filter(B, .8) * S(8, 18, r) * S(120, 80, r) + B * (1 - S(8, 18, r) * S(120, 80, r)), B); B = np.where((r < 10) & (B > e - .3), e - .3, B); B = np.where(r < 6.5, e - .35, B); L.A[s] = np.where(sea & (r > 9), A, B)
 
 
 def coast(L):
@@ -95,6 +97,15 @@ def coast(L):
     from scipy.ndimage import distance_transform_edt
     for x0, x1, z0, z1 in ((4300, 6900, -200, 3400), (-7600, -4900, -2600, 200)):
         s = L.box(x0, x1, z0, z1); x, z = np.meshgrid(L.x[s[1]], L.z[s[0]]); A = L.A[s]; sea = A < .3; d = distance_transform_edt(~sea) * 10.; r, m, side, e = way.near(x, z); line = .9 + .11 * d + .0010 * np.maximum(0, d - 30) ** 2; k = S(230, 130, d) * S(1000, 700, r); B = A - gaussian_filter(np.maximum(0, A - line) * k, .8); B = np.where(sea, A, np.maximum(B, .6)); L.A[s] = B
+
+
+def seats(L):
+    """level ground under every house, a croft's terrace cut into the slope"""
+    s = L.box(way.X.min() - 300, way.X.max() + 300, way.Z.min() - 300, way.Z.max() + 300); x, z = np.meshgrid(L.x[s[1]], L.z[s[0]]); A = L.A[s]; r = way.near(x, z)[0]
+    for a, m, sd, off in P.HOUSES:
+        g = -1 if sd == 'left' else 1; cx, cz = way.plan(m, g * (off + 4.5)); fx, fz = way.FX[way.idx(m)], way.FZ[way.idx(m)]; near = np.abs(x - cx) + np.abs(z - cz) < 90; u, v = (x[near] - cx) * fx + (z[near] - cz) * fz, -(x[near] - cx) * fz + (z[near] - cz) * fx; long_ = 15 if a in ('hl_terrace', 'hl_inn', 'hl_kirk', 'hl_lodge') else 11.5
+        d = np.hypot(np.maximum(0, np.abs(u) - long_), np.maximum(0, np.abs(v) - 9.5)); y = .5 * float(L.at(cx, cz)) + .5 * way.ele(m); A[near] += (y - A[near]) * S(17, 1, d) * S(4.6, 7.5, r[near])
+    L.A[s] = A
 
 
 def sky(L):
@@ -107,7 +118,7 @@ def phones():
 
 
 def shape(L):
-    A0 = L.A.copy(); corrie(L); loch(L); coast(L); moor(L); banks(L); sky(L); return A0
+    A0 = L.A.copy(); corrie(L); loch(L); coast(L); moor(L); banks(L); seats(L); sky(L); return A0
 
 
 if __name__ == '__main__':
