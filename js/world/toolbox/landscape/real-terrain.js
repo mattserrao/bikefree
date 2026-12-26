@@ -636,7 +636,7 @@ export function makeRealCoastLandscape(config, proj, index, route) {
   const landcoverAt = LC ? (x, z) => {
     const { lat, lon } = proj.toLatLon(x, z);
     const i = Math.floor((lon - LC.west) * LC.mlon / LC.cellM), j = Math.floor((LC.north - lat) * LC.mlat / LC.cellM);
-    return i < 0 || j < 0 || i >= LC.nx || j >= LC.ny ? 0 : LC.h[j * LC.nx + i];
+    return i < 0 || j < 0 || i >= LC.nx || j >= LC.ny ? LC.beyond || 0 : LC.h[j * LC.nx + i];   // ([lemmon treatment] landcover.beyond in the places file: what lies outside its box, 4 an open plain; else unknown, which grows woods)
   } : null;
   // [italy, 15 Dec] config.paving [{ fromM, toM, reachM, color }]: a town's ground paved beside the road (Siena inside its walls,
   // the Riviera's promenades) — the ground takes the paving's colour, no trees, grass or flowers grow on it. → the entry, or null

@@ -13,7 +13,7 @@ from lemmon.squeeze import ll, KX, KY, ROOT
 from jokulsarlon.land import S
 from paine.ground import noise
 GRID = os.path.join(ROOT, 'routes/scenes/lemmon-terrain.grid.bin.gz'); PLACES = os.path.join(ROOT, 'routes/scenes/lemmon-places.bin.gz'); PICTURE = os.path.join(ROOT, 'textures/land/lemmon.webp')
-X0, X1, Y0, Y1 = -5000., 4600., -6400., 7000.; CELL = 10.
+X0, X1, Y0, Y1 = -6400., 6400., -8800., 9200.; CELL = 10.
 BROAD, FIR, MIXED, GRASS, SCRUB, ROCK, SCREE = 1, 2, 3, 4, 6, 7, 8
 rgb = lambda h: np.array([int(h[i:i + 2], 16) for i in (1, 3, 5)], float)
 fbm = lambda x, y, s, k: noise(x, y, s, k) * .5 + noise(x + s * .37, y, s * .43, k + 200) * .3 + noise(x, y + s * .21, s * .19, k + 300) * .2
@@ -38,6 +38,9 @@ def paint(F):
     lay(mix(one * rgb('#b99a68'), rgb('#a08158'), S(-.15, .2, b)), belt(GOLD, PINE) * (.40 + .40 * S(-.15, .2, c + .4 * b))); lay(mix(one * rgb('#866a4e'), rgb('#6f563f'), S(-.15, .2, c)), belt(PINE, FIRS, 26) * (.55 + .25 * S(-.2, .1, b)))
     lay(mix(one * rgb('#4f5f2c'), rgb('#6d5a36'), S(.02, .3, c + .4 * b)), belt(FIRS, 1e4, 26) * .45)
     lay(mix(one * rgb('#c4a574'), rgb('#cfb68a'), S(-.1, .2, c)), S(.75, 1.05, sl) * belt(1000, PINE + 40) * .55); lay(one * rgb('#b39272'), S(-300, 200, past) * S(FIRS - 60, FIRS - 200, z) * .7)
+    # the desert floor as one sees it from Windy Point: pale dry rivers, dark thickets along them, the last streets of Tucson
+    low = S(1020, 930, h) * S(120, 260, r); rv = np.abs(noise(x + .5 * y, y - .3 * x, 1500, 91) * .7 + noise(x, y, 620, 92) * .3); lay(one * rgb('#6f7046'), low * S(.10, .045, rv) * (.35 + .5 * S(-.2, .2, c))); lay(one * rgb('#dcc6a0'), low * S(.024, .010, rv)); lay(one * rgb('#7f7a50'), low * S(.12, .3, b + .5 * c) * .55)
+    town = S(-4100, -4500, y) * S(-300, -900, x) * low; gx_, gy_ = np.abs((x + 60) % 400 - 200), np.abs((y + 40) % 400 - 200); lay(one * rgb('#8d8880'), town * (S(188, 194, np.maximum(gx_, gy_))) * .9); lay(one * rgb('#c9b49a'), town * S(.05, .2, c) * .6); lay(one * rgb('#6d7a48'), town * S(.02, .14, noise(x, y, 33, 95)) * .5)
     hh, ww = h.shape; P = np.zeros((hh * 2, ww, 3), np.uint8); P[:hh] = np.clip(C, 0, 255); P[hh:, :, 0] = np.clip(A, 0, 1) * 255; os.makedirs(os.path.dirname(PICTURE), exist_ok=True); Image.fromarray(P).save(PICTURE, quality=74, method=6); print(PICTURE.split('/')[-1], (ww, hh * 2), os.path.getsize(PICTURE) // 1024, 'KB', BOX)
 
 
@@ -48,7 +51,7 @@ def cover(F):
     for a, b, L_, R_, op in OPEN: reach = np.where(side < 0, L_, R_) * (1 + .5 * n2); on = (m > a) & (m < b) & (r < reach) & (sl < .9); t = np.quantile(n1, op); out = np.where(on, np.where((n1 > t) & (r > 15), out, GRASS), out)
     out = np.where((past > -5) & (r < 520), GRASS, out); out = np.where((r < 26) & np.isin(out, (ROCK, SCREE)), GRASS, out); ny, nx = out.shape; c = CELL * q; la0, lo0 = ll(X0, Y1); la1, lo1 = ll(X0 + nx * c, Y1 - ny * c)
     P = {'format': 'bikefree-places-1', 'attribution': 'Painted by tools/lemmon/surface.py', 'provenance': {'tool': 'tools/lemmon/surface.py'}, 'kinds': ['house'], 'roofs': ['gabled'], 'landcoverClasses': ['unknown', 'broadleaf', 'conifer', 'mixed', 'meadow', 'farmland', 'scrub', 'rock', 'scree', 'glacier', 'built', 'water', 'orchard', 'pasture'],
-         'landcover': {'north': float(la0), 'south': float(la1), 'west': float(lo0), 'east': float(lo1), 'cellM': 20, 'nx': nx, 'ny': ny, 'mlat': KY, 'mlon': KX, 'h': {}}, 'buildings': [[*W.at(7400, 330), [-20, -20, 20, -20, 20, 20, -20, 20], 1, 0, 0, 3, 7400, 330]], 'lifts': [], 'power': [], 'dams': [], 'streets': []}
+         'landcover': {'north': float(la0), 'south': float(la1), 'west': float(lo0), 'east': float(lo1), 'cellM': 20, 'nx': nx, 'ny': ny, 'mlat': KY, 'mlon': KX, 'beyond': GRASS, 'h': {}}, 'buildings': [[*W.at(7400, 330), [-20, -20, 20, -20, 20, 20, -20, 20], 1, 0, 0, 3, 7400, 330]], 'lifts': [], 'power': [], 'dams': [], 'streets': []}
     blob = out.astype(np.uint8).tobytes(); blob += b'\0' * (-len(blob) % 4); write(PLACES, b'BFTG', P, blob, 'tools/lemmon/surface.py'); K = P['landcoverClasses']; print(os.path.getsize(PLACES) // 1024, 'KB', {K[i]: round(float((out == i).mean()), 3) for i in np.unique(out)})
 
 

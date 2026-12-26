@@ -4,7 +4,7 @@ A dozen shapes, each standing in two or three places (SPOTS): the packed file ho
 import json, math, os, sys
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from lemmon import way as W
+from lemmon import plan, way as W
 from lemmon.squeeze import ROOT, LAT0
 from paine.ground import noise
 import vik.rock_kit as V
@@ -90,6 +90,32 @@ def build(F, name, B, seed):
     return out
 
 
+def wall(F, i, a, b, sg, high, seed):
+    """a rib of granite the road was cut through, on the road's own line: long beds five to eleven metres from joint to joint, every edge worn round, each bed a little further back than the one below; its head and both ends go down into the hill"""
+    from scipy.ndimage import gaussian_filter1d as soft
+    m = np.arange(a + 14, b - 14 + .1, 1.35); f = lambda q: np.interp(m, np.arange(len(W.P)) * 2., q); rx, ry = soft(f(W.D[:, 1]) * sg, 5, mode='nearest'), soft(-f(W.D[:, 0]) * sg, 5, mode='nearest'); k = np.hypot(rx, ry); rx, ry = rx / k, ry / k; X, Y, H = f(W.Q[:, 0]), f(W.Q[:, 1]), f(W.H); R = np.random.default_rng(seed)
+    end = S(a + 8, a + 58, m) * S(b - 8, b - 58, m); tall = high * (.30 + .70 * end) * (1 + .16 * noise(m, 0 * m, 31, seed) + .08 * noise(m, 0 * m, 9, seed + 1)); rows = 24; v = np.linspace(0, 1, rows) ** 1.08; low = -1.2; T = low + (tall[:, None] - low) * v[None]; A = np.repeat(m[:, None], rows, 1)
+    beds = [-2.]; 
+    while beds[-1] < high * 1.4: beds.append(beds[-1] + R.uniform(1.5, 3.3))
+    beds = np.array(beds); wav = T + 1.1 * noise(A, 0 * A, 70, seed + 2) + .02 * (A - a) * R.choice((-1, 1)); j = np.clip(np.searchsorted(beds, wav) - 1, 0, len(beds) - 2); up = wav - beds[j]; down = beds[j + 1] - wav; edge = np.minimum(up, down); joint = np.full(A.shape, 9.)
+    for q in range(len(beds) - 1):
+        J = [a - R.uniform(0, 9)]
+        while J[-1] < b + 9: J.append(J[-1] + R.uniform(5, 11))
+        J = np.array(J); on = j == q; joint[on] = np.abs(A[on][:, None] - J[None]).min(1)
+    round_ = lambda d, w, k: k * np.clip(1 - d / w, 0, 1) ** 2; back = round_(edge, .85, .75) + round_(joint, 1.1, .85); out = .55 * noise(A, j * 37., 17, seed + 3) + .45 * noise(A, T, 7, seed + 4) + .16 * noise(A, T * 1.3, 2.7, seed + 5) - back
+    foot = np.maximum(6.9 + .8 * (1 - end)[:, None] + .20 * np.maximum(T, 0) - out, 5.5); PX, PY, PZ = X[:, None] + rx[:, None] * foot, Y[:, None] + ry[:, None] * foot, H[:, None] - .5 + T
+    pts = np.stack([A.ravel(), T.ravel(), foot.ravel()], -1); n = np.zeros_like(pts); n[:, 1] = np.where(up.ravel() > down.ravel(), .55, -.25) * (edge.ravel() < .8); C = paint(pts, n, seed).reshape(A.shape + (3,)) * (1 - .55 * np.clip(back / 1.2, 0, 1))[..., None] * (.92 + .16 * ((j * 7) % 5) / 4)[..., None]
+    layers = [np.stack([PX, PZ, PY], -1)]; cols = [C]; tone = C[:, -3:].mean(1)
+    for d, dip in ((2.2, .10), (6, .6), (11, 1.)):
+        bx, by = PX[:, -1] + rx * d, PY[:, -1] + ry * d; g = soft(np.array([W.ground(*W.ll(p, q)) for p, q in zip(bx, by)]), 3, mode='nearest') - (.2 + 2.6 * (dip == 1.)); z = PZ[:, -1] + (np.minimum(g, PZ[:, -1] + .8) - PZ[:, -1]) * dip + (1 - dip) * .5 * noise(m, 0 * m + d, 7, seed + 6); layers.append(np.stack([bx, z, by], -1)[:, None]); cols.append((tone * (1.02 - .02 * d / 4))[:, None])
+    L, C = np.concatenate(layers, 1), np.concatenate(cols, 1); n = max(1, round((b - a) / 105))
+    for q in range(n):
+        i0, i1 = round(q * (len(m) - 1) / n), round((q + 1) * (len(m) - 1) / n); c = (i0 + i1) // 2; ox, oy, oz = X[c], Y[c], H[c]; V_ = np.stack([L[i0:i1 + 1, :, 0] - ox, L[i0:i1 + 1, :, 1] - oz, -(L[i0:i1 + 1, :, 2] - oy)], -1); c_ = C[i0:i1 + 1]
+        if sg > 0: V_, c_ = V_[::-1], c_[::-1]      # (so that its faces look at the road)
+        r = {'name': f'wall{i}q{q}{SKIN}', 'at': [round(float(oy) / W.R, 7), round(float(ox) / W.KX, 7)], 'y': round(float(oz), 2), 'levels': []}; F.level(r, V_.reshape(-1, 3), c_.reshape(-1, 3), grid=V_.shape[:2]); r['levels'] += [{'thin': [2, 2]}, {'thin': [6, 5]}]; F.rocks.append(r)
+    return A.size
+
+
 def turned(name, deg):
     """a shape's blocks, its x along a road that heads to this bearing"""
     a = math.radians(deg - 90); c, s = math.cos(a), math.sin(a); return [(x * c - z * s, y, x * s + z * c, a_, b, c_, t + a) for x, y, z, a_, b, c_, t in SHAPES[name]]
@@ -108,4 +134,5 @@ if __name__ == '__main__':
         B, L = made[key]; off = 4.
         while off < 60 and room(B, *W.xy(*W.at(m, sd * off))) < gap: off += .5
         la, lo = W.at(m, sd * off); x, y = W.xy(la, lo); z = min(W.ground(*W.ll(x + a * 5, y + b * 5)) for a, b in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1))); F.rocks.append({'name': f'{n}{i}{SKIN}', 'at': [la, lo], 'y': round(z - sunk, 2), 'levels': L}); got.append((off, n, m, round(z - W.ele(m), 1)))
+    print('walls:', sum(wall(F, i, *c, 300 + 11 * i) for i, c in enumerate(plan.CUTS)), 'corners')
     print(len(made), 'shapes; middle, metres out, over the road:', got); F.save(OUT)

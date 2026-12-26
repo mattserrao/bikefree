@@ -1,0 +1,30 @@
+"""Who is there: javelinas among the saguaros, deer in the oaks, a herd that runs along the ranch, bighorn on the rock, a black bear and her cub in the firs; climbers on the tallest tower; balloons over the desert; people where there is something to see."""
+from lemmon import plan, way as W
+from lemmon.places import VIEW
+from lemmon.squeeze import ll
+
+LOOK = {'jackets': .15, 'skirts': .15, 'sleeves': .2, 'hoodies': .15, 'beanies': 0, 'caps': .6, 'shorts': .6, 'packs': .4, 'shirts': ['#c8322f', '#e0a03a', '#2f6f9f', '#3f8a5a', '#e8e2d2', '#d8652a', '#7a4f9a'], 'pants': ['#3f5878', '#8a7a5a', '#7a6248', '#4a5a4a', '#c8b48a']}
+def folk(m, s, lat, n, pose='photo', along=8, **o): return {'atM': m, 'side': s, 'lat': lat, 'alongM': along, 'count': n, 'pose': pose, 'look': LOOK, **o}
+def herd(m, s, lat, kind, n, spread, **o): return {'atM': m, 'side': s, 'lat': lat, 'kind': kind, 'count': n, 'spreadM': spread, 'walk': .15, **o}
+
+
+def apply(S, api):
+    out = dict(face='away')
+    S['roadsidePeople'] = [folk(VIEW - 60, 'left', [8, 12], 9, along=16, **out), folk(VIEW + 4, 'left', [8, 13], 14, along=24, **out), folk(VIEW + 62, 'left', [8, 12], 8, along=14, **out), folk(15540, 'left', [7.4, 8.6], 4, along=7, **out), folk(18384, 'right', [11, 15], 5, 'talk', 5, face='around'), folk(23956, 'left', [9, 13], 6, along=9, **out), folk(26120, 'right', [12.4, 14.2], 9, 'talk', 26, face='around', kids=.3), folk(26162, 'left', [13, 16], 8, 'talk', 14, face='around'), folk(26262, 'left', [12, 15], 6, 'talk', 5, face='around'), folk(505, 'right', [30, 36], 9, 'talk', 9, face='around'), folk(236, 'right', [16, 20], 4, 'talk', 4, face='around')]
+    S['herdSpots'] = [herd(1610, 'right', 12, ['boar', 'boarYoung'], 7, 7, scale=1.25), herd(3260, 'left', 13, 'muleDeer', 3, 6, scale=1.2), herd(3990, 'left', 12, ['boar', 'boarYoung'], 6, 6, scale=1.25), herd(7120, 'right', 19, ['horseChestnut', 'horseBay'], 6, 11, scale=1.1), herd(8250, 'right', 14, ['muleDeerBuck', 'muleDeer'], 5, 8, scale=1.25), herd(12500, 'left', 14, 'muleDeer', 3, 5, scale=1.2), herd(18080, 'left', 14, ['muleDeerBuck', 'muleDeer'], 4, 8, scale=1.25),
+                      herd(19180, 'left', 17, ['muleDeer'], 5, 9, scale=1.2), herd(21140, 'right', 12.5, 'brownBear', 1, 1, scale=1.5, faceDeg=round(W.head(21140) - 80) % 360, walk=0), herd(21150, 'right', 15, 'brownBearCub', 2, 2.4, scale=1.5, faceDeg=round(W.head(21140) - 50) % 360, walk=0), herd(24380, 'right', 13, ['elkCow', 'elkCalf'], 4, 7, scale=1.1)]
+    S['herdRun'] = [{'fromM': 7300, 'toM': 7620, 'side': 'right', 'lat': 13, 'outLat': 34, 'kind': 'horseChestnut', 'count': 5, 'leadM': 16, 'spreadM': 9, 'scale': 1.1}]
+    S['life'] = {'kit': 'wildlife', 'name': 'Arizona', 'ravens': 4, 'eagles': 5}
+    # the balloons: they lift off from the desert while the rider climbs Bear Canyon and hang below and beside the edge at Windy Point
+    B = lambda x, y, up, r, *c, **o: (x, y, up, r, list(c), o)
+    items = []
+    for x, y, h, r, c in ((-250, -760, 1668, 15, ('#d8402f', '#f4ead2')), (-560, -930, 1702, 16, ('#e8a82e', '#c8452a', '#f4ead2')), (-60, -1080, 1640, 14, ('#2f6fa8', '#f0c24a')), (-820, -700, 1690, 15, ('#7a3f8a', '#f2b632')), (-1050, -1150, 1730, 17, ('#2f8f86', '#f4ead2', '#e0632e')), (-420, -1420, 1655, 15, ('#e0632e', '#f4ead2')), (240, -820, 1690, 14, ('#c8322f', '#f0c24a', '#2f5f9a')), (-1420, -820, 1700, 16, ('#f0b429', '#2f6f9f')), (-760, -1750, 1720, 17, ('#d8402f', '#f0c24a')), (-1650, -1500, 1685, 17, ('#3f8a5a', '#f4ead2'))):
+        la, lo = (float(q) for q in ll(x, y)); g = W.ground(la, lo); d = [(((W.Q[i, 0] - lo * W.KX) ** 2 + (W.Q[i, 1] - la * W.R) ** 2) ** .5, i) for i in range(int(15200 / 2), int(16500 / 2), 5)]; r_, i = min(d); side = W.off(la, lo, i * 2)[1]; items.append({'atM': i * 2, 'side': 'left' if side < 0 else 'right', 'latM': round(r_), 'upM': round(h - g), 'r': r, 'paints': list(c), 'swayM': 9})
+    S['balloons'] = {'riseM': [12000, 15000], 'glow': .25, 'list': items}
+    # three climbers on the tower by the road
+    S['roadKit']['items'].append({'asset': 'climbers', 'atM': 0, **_on_rock()})
+
+
+def _on_rock():
+    """where the climbers hang: on the road's side of the tower at km 16.13 (rock_kit.py), over its foot"""
+    la, lo = W.at(16130, 20.5); return {'ll': [la, lo], 'yaw': round((180 - W.head(16130) - 90) % 360, 1), 'y': round(W.ele(16130) + 3.0, 2), 'foot': False}
