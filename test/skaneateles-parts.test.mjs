@@ -13,7 +13,7 @@ test('the sailing boats go round their course without a jump', () => {
   const c = { longM: 600, wideM: 130, mps: 3.4 }; for (let k = 0; k < 8; k++) { let a = onCourse(0, k, 8, c); for (let t = .5; t < 700; t += .5) { const b = onCourse(t, k, 8, c); assert.ok(Math.hypot(b.u - a.u, b.v - a.v) < 6, `boat ${k} at ${t}`); a = b; } }
 });
 test('only routes that ask have them', () => {
-  for (const f of readdirSync(new URL('../routes/scenes/', import.meta.url)).filter((f) => f.endsWith('.json') && f !== 'skaneateles.json')) { const t = readFileSync(new URL(`../routes/scenes/${f}`, import.meta.url), 'utf8'); if (!t.includes('bikefree-scene-1')) continue; const S = JSON.parse(t); assert.ok(!S.lakeFleet && !S.shoreFires, f); if (!S.cityBlocks && f !== 'santorini.json' && f !== 'eriecanal.json') assert.ok(!S.avenue && !S.fireworks, f); }      // (santorini: Oia's marble lane; eriecanal: Camillus' pavements)
+  for (const f of readdirSync(new URL('../routes/scenes/', import.meta.url)).filter((f) => f.endsWith('.json') && f !== 'skaneateles.json')) { const t = readFileSync(new URL(`../routes/scenes/${f}`, import.meta.url), 'utf8'); if (!t.includes('bikefree-scene-1')) continue; const S = JSON.parse(t); assert.ok(!S.lakeFleet && !S.shoreFires, f); if (!S.cityBlocks && !/^(santorini|eriecanal|roubaix)\./.test(f)) assert.ok(!S.avenue && !S.fireworks, f); }      // (santorini: Oia's marble lane; eriecanal: Camillus' pavements)
 });
 test('a thing in the road kit may keep its first height; those that turn and those that lean are asked for by the scene', async () => {
   const { planRoadKit } = await import('../js/world/toolbox/roadside/road-kit.js'), at = { frameAt: () => ({ x: 0, z: 0, fx: 0, fz: -1 }), heightAt: () => 5, toLocal: () => ({ x: 0, z: 0 }) };

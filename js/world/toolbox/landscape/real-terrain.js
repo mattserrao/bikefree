@@ -545,7 +545,21 @@ export function makeRealCoastLandscape(config, proj, index, route) {
     return best;
   };
   const HAIRPIN_CORE = config.groundMesh?.coreM ?? 9.5, LOW_REACH = 8, ROAD_SURF = 3.6;   // LOW_REACH: road edge (3.5 m) + a 3 m mesh cell's diagonal   // a 6 m ground mesh needs the road's level held this far out (a cell's diagonal past the edge)
-  const hairpinBank = (x, z, hit, h, roadA) => {
+  // [stelvio treatment, 25 Dec 2026] groundMesh.terraces: [[fromM, toM], …]: here a wall holds the road up on its falling side (roadside/terrace-walls.js): the land drops right behind it, and the upper of two legs keeps no more ground than its wall holds
+  const TERR = config.groundMesh?.terraces || null, CORE = .6, walled = TERR ? (s) => TERR.some(([a, b]) => s > a && s < b) : null;
+  // between two walled legs one even bank rises from the lower road to the foot of the upper one's wall; outside them the land is as it was
+  const footOf = (j, x, z) => { let best = null; for (const k of [j - 1, j]) { if (k < 0 || k >= end) continue; const ax = index.xs[k], az = index.zs[k], dx = index.xs[k + 1] - ax, dz = index.zs[k + 1] - az, l2 = dx * dx + dz * dz || 1, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / l2)), vx = ax + dx * t - x, vz = az + dz * t - z, d = Math.hypot(vx, vz); if (!best || d < best.d) best = { d, vx, vz, y: route.ele[k] + (route.ele[k + 1] - route.ele[k]) * t - .65 }; } return best; };
+  const others = new Map(), otherLegs = (i) => { let P = others.get(i); if (P) return P; P = [...(partners[i] || [])]; const s = route.dist[i]; for (const d of [-1, 1]) for (let j = i; j >= 0 && j < end && Math.abs(route.dist[j] - s) < 230; j += d) if (Math.abs(route.dist[j] - s) > 26) P.push(j); others.set(i, P); return P; };      // (close to a bend the two legs are only some 40 m of road apart)
+  const walledBank = (x, z, hit, h) => {
+    const i = outbound(hit.i); let bj = -1, bd = 40 * 40; for (const j of otherLegs(i)) { const dx = index.xs[j] - x, dz = index.zs[j] - z, d2 = dx * dx + dz * dz; if (d2 < bd) { bd = d2; bj = j; } } if (bj < 0) return h;
+    const A = footOf(i, x, z), B = footOf(bj, x, z), U = A.y > B.y ? A : B, L = U === A ? B : A, rise = U.y - L.y; if (rise < 1.2) return h;
+    if (L.d < 6.4) return L.y; if (U.d < CORE) return U.y;
+    const between = smoothstep(.35, -.35, (A.vx * B.vx + A.vz * B.vz) / (A.d * B.d || 1)) * (1 - smoothstep(24, 34, Math.max(A.d, B.d))); if (between <= 0) return h;
+    const run = Math.max(.1, L.d + U.d - 7 - CORE), top = Math.min(rise - 1, run * .62), u = Math.max(0, Math.min(1, (L.d - 7) / run));
+    return h + (L.y + Math.max(0, top) * u - h) * between;
+  };
+  const hairpinBank = (x, z, hit, h, roadA, wall = false) => {
+    if (wall) return walledBank(x, z, hit, h);
     const P = partners[outbound(hit.i)];
     if (!P) return h;
     let bj = -1, bd = 34 * 34;
@@ -574,7 +588,8 @@ export function makeRealCoastLandscape(config, proj, index, route) {
     if (hit) {
       const s = route.dist[outbound(hit.i)], road = (sampleGrid && hit.d < 16 && bendy[outbound(hit.i)] ? lowestRoad(x, z, hit) : roadEle(hit.i, x, z)) - .65 + (RISE ? .8 * smoothstep(RISE[0], RISE[1], hit.d) : 0);
       // a cliff road (Glacier) is cut into the slope in a narrow, steep cut: Big Sur's wide easing reads as a ramp
-      let pressed = h + (road - h) * (1 - (mountain ? smoothstep(EASE[0], EASE[1], hit.d) : smoothstep(8, 32, hit.d)));
+      const wall = !!walled && walled(s);
+      let pressed = h + (road - h) * (1 - (mountain ? wall && h < road ? smoothstep(CORE, CORE + 2.6, hit.d) : smoothstep(EASE[0], EASE[1], hit.d) : smoothstep(8, 32, hit.d)));
       if (ledges) { const i = outbound(hit.i); pressed = ledgeAt(x, z, i, s, segDist(i, x, z), road, h, pressed); }
       if (niches) pressed = nicheAt(x, z, hit.i, s, segDist(outbound(hit.i), x, z), road, pressed);   // [amalfi treatment] level ground let into the bank for a house
       if (sunk) pressed = sunk(s, sideOf(hit.i, x, z), segDist(outbound(hit.i), x, z), road, pressed);   // [flanders treatment] a lane between banks
@@ -582,7 +597,7 @@ export function makeRealCoastLandscape(config, proj, index, route) {
       const sided = b1?.side && sideOf(hit.i, x, z) !== b1.side && hit.d > 4.5;
       const w = sided ? 0 : spanWeight(s) * (1 - smoothstep(14, 34, hit.d));
       h = pressed + (Math.min(h, road - 1.5) - pressed) * w;
-      if (partners && w < .5) h = hairpinBank(x, z, hit, h, road);
+      if (partners && w < .5) h = hairpinBank(x, z, hit, h, road, wall);
     }
     const c = creekHit(x, z, 9);
     if (c) {
@@ -660,12 +675,12 @@ export function makeRealCoastLandscape(config, proj, index, route) {
     if (landcoverAt) {
       lc = landcoverAt(x, z);
       if (lc >= 1 && lc <= 3) { forest = Math.max(forest, .92 * (1 - smoothstep(STEEP[0], STEEP[1], slope))); leaf = lc === 3 ? 0 : lc; }
-      else if (lc === 4 || lc === 5 || lc === 13) { forest *= .05; sc *= .25; }
+      else if (lc === 4 || lc === 5 || lc === 13) { forest *= config.vegetation?.loneTrees ?? .05; sc *= .25; }   // ([roubaix treatment] loneTrees: 0 for an open plain)
       else if (lc === 12) { forest = .22; leaf = 1; }
       else if (lc === 6) { forest *= .3; sc = Math.max(sc, .8); }
       else if (lc === 7 || lc === 8 || lc === 11) { forest = 0; sc *= .15; }
       else if (lc === 9) { forest = 0; ice = 1; }
-      else if (lc === 10) { forest *= .12; sc *= .3; }
+      else if (lc === 10) { forest *= (config.vegetation?.loneTrees ?? .05) * 2.4; sc *= .3; }
     }
     return { forest: Math.max(0, Math.min(1, forest)) * (1 - ice), scrub: sc * (1 - ice), valley, ridge, north, south, spray: 1, alpine, east, moist, slope, ice, leaf, lc };
   };

@@ -1791,15 +1791,42 @@
 }
 ],
 "jokulsarlon": [
-{"atM": 60, "why": "start"},
-{"atM": 4100, "why": "Svartifoss"},
-{"atM": 5850, "why": "ice tunnel"},
-{"atM": 8600, "why": "emptiest stretch"},
-{"atM": 11350, "why": "Fjallsárlón"},
-{"atM": 13850, "why": "lupins"},
-{"atM": 17000, "why": "between"},
-{"atM": 18250, "why": "iceberg"},
-{"atM": 19600, "why": "finish"}
+{
+"atM": 60,
+"why": "start"
+},
+{
+"atM": 4100,
+"why": "Svartifoss"
+},
+{
+"atM": 5850,
+"why": "ice tunnel"
+},
+{
+"atM": 8600,
+"why": "emptiest stretch"
+},
+{
+"atM": 11350,
+"why": "Fjallsárlón"
+},
+{
+"atM": 13850,
+"why": "lupins"
+},
+{
+"atM": 17000,
+"why": "between"
+},
+{
+"atM": 18250,
+"why": "iceberg"
+},
+{
+"atM": 19600,
+"why": "finish"
+}
 ],
 "kanab": [
 {
@@ -2985,35 +3012,39 @@
 "why": "start"
 },
 {
-"atM": 3500,
-"why": "emptiest stretch"
-},
-{
-"atM": 4970,
+"atM": 1100,
 "why": "a sight"
 },
 {
-"atM": 9240,
-"why": "between"
-},
-{
-"atM": 11380,
-"why": "between"
-},
-{
-"atM": 13520,
+"atM": 2700,
 "why": "a sight"
 },
 {
-"atM": 16570,
+"atM": 5200,
+"why": "a sight"
+},
+{
+"atM": 9700,
 "why": "between"
 },
 {
-"atM": 19620,
-"why": "longest without anything new"
+"atM": 14100,
+"why": "a sight"
 },
 {
-"atM": 22320,
+"atM": 18450,
+"why": "a sight"
+},
+{
+"atM": 20900,
+"why": "between"
+},
+{
+"atM": 21700,
+"why": "a sight"
+},
+{
+"atM": 22130,
 "why": "finish"
 }
 ],
