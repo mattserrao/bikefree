@@ -41,7 +41,9 @@ test('Sa Calobra keeps the knot: the road crosses over itself with room for a ri
   }
   assert.equal(hits.length, 1);
   const [[i, j]] = hits; assert.ok(P[j][2] - P[i][2] > 7.5, `${P[j][2] - P[i][2]} m between the two`);
-  const br = read('routes/scenes/sacalobra.json').bridges[0]; assert.ok(br.fromM < j * 10 && br.toM > j * 10);
+  // (metres as ridden, not the point's number times ten: by that count the bridge stood 48 m down the road from its own arch)
+  let m = 0; for (let n = 1; n <= j; n++) m += Math.hypot(X[n][0] - X[n - 1][0], X[n][1] - X[n - 1][1]);
+  const br = read('routes/scenes/sacalobra.json').bridges[0]; assert.ok(br.fromM < m && br.toM > m, `${m} m`);
 });
 
 test('the Angliru is the real one: over 22 % on the Cueña les Cabres, 13 % over the last six kilometres to the top', () => {
