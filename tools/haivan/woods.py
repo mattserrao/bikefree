@@ -1,0 +1,26 @@
+"""What grows where, a chapter at a time: palms by the lagoon, wet forest in the cloud, pines and silver grass on the granite, forest at the fall, open slopes over the bay, palms at Nam Ô. The engine's trees are named in js/engine/routes.js."""
+from . import way
+from .ground import GATE
+
+
+def row(a, b, side, sp, every, lat, scale=1., gap=.15, **o): return {'fromM': a, 'toM': b, 'everyM': every, 'lateralM': lat, 'species': sp, 'sides': side, 'scale': scale, 'gap': gap, **o}
+
+
+def apply(S, api):
+    V = S['vegetation']; Z = V['zones']; Z['steep'] = [1.4, 2.3]
+    Z['bands'] = [{'maxM': 45, 'mix': {'cocotero': .4, 'almendro': .3, 'guamo': .3}}, {'maxM': 230, 'mix': {'guamo': .5, 'mango': .2, 'guadua': .2, 'platano': .1}}, {'mix': {'roble': .45, 'guamo': .25, 'sarro': .2, 'encenillo': .1}}]
+    mix = {k: 1 for b in Z['bands'] for k in b['mix']}; Z['broadleaf'] = Z['conifer'] = Z['alpine'] = Z['bands'][1]['mix']; Z['roles']['giants'] = '|'.join(mix); Z['roles']['snag'] = Z['roles']['regrowth'] = ['guamo0', 'guamo1']
+    st = lambda a, b, m, share=.9, reach=120: {'fromM': a, 'toM': b, 'reachM': reach, 'share': share, 'mix': m}
+    Z['stands'] = [st(4200, 5300, {'guamo': .5, 'mango': .5}), st(5300, 6000, {'guadua': 1}), st(6300, 7600, {'roble': .5, 'mango': .5}), st(7600, 8900, {'sarro': .5, 'encenillo': .5}), st(9300, 10300, {'roble': 1}), st(10300, 11200, {'guadua': .8, 'sarro': .2}), st(11900, 12500, {'encenillo': .5, 'sarro': .5}),
+                   st(13000, 15400, {'eucalipto': 1}), st(15800, 16700, {'roble': .5, 'sarro': .5}), st(17600, 19000, {'eucalipto': .5, 'guamo': .5}), st(19000, 21400, {'mango': .6, 'guayacan': .4})]
+    S['suite']['trees'].setdefault('guayacan0', 'guayacan')
+    A, C, P = ['almendro0', 'almendro1'], ['cocotero0', 'cocotero1'], ['eucalipto0']
+    S['treeRows'] = [row(250, 1420, 'right', C, 17, 13.5, 1.05, .25), row(660, 1360, 'left', A, 24, 9.8, .9, .2), row(2140, 3260, 'right', C, 26, 10.5, 1., .3), row(21900, 22980, 'both', A, 34, 9.4, 1., .3), row(24450, 25230, 'left', C, 15, 11.8, 1.1, .3), row(24450, 25230, 'right', C, 26, 10.4, 1., .35), row(13500, 15300, 'right', P, 34, 13, .8, .35)]
+    # the views: the wood stands back on the valley's side
+    from .land import Land
+    G = Land(); v = lambda m: -1 if G.over(m, -26) < G.over(m, 26) else 1; L = []
+    clear = lambda a, b, near=70: [L.append({'lat': way.at(m, v(m) * r)[0], 'lon': way.at(m, v(m) * r)[1], 'widthM': w}) for m in range(a, b, 16) for r, w in ((13, 18), (28, 24), (50, 34), (82, 40)) if r < near + 20]
+    for a, b in ((3340, 4060), (4540, 4720), (5130, 5480), (5960, 6260), (8960, 9240), (11500, 11930), (13040, 14700), (14780, 15720), (16860, 17500), (18120, 18320), (18540, 18700), (19160, 19260), (19500, 19920), (20140, 20260), (21120, 21280)): clear(a, b)
+    L += [{'fromM': 0, 'toM': 3300, 'widthM': 60}, {'fromM': GATE - 540, 'toM': GATE - 40, 'widthM': 16}, {'fromM': GATE - 60, 'toM': GATE + 110, 'widthM': 76}, {'fromM': 24300, 'toM': round(way.END), 'widthM': 120}]
+    L += [{'lat': way.latlon(x, z)[0], 'lon': way.latlon(x, z)[1], 'widthM': 90} for x in range(1500, 2060, 70) for z in range(5380, 6700, 70)]
+    S['viewLanes'] = L
