@@ -22,7 +22,7 @@ class Land:
     def __init__(s, G):
         H = s.H = G.H; s.A = full(G); ny, nx = s.A.shape; s.la, s.lo = np.linspace(H['north'], H['south'], ny), np.linspace(H['west'], H['east'], nx); s.x, s.z = way.xz(s.la, s.lo)
     def ij(s, x, z): return (np.asarray(z, float) - s.z[0]) / (s.z[-1] - s.z[0]) * (len(s.z) - 1), (np.asarray(x, float) - s.x[0]) / (s.x[-1] - s.x[0]) * (len(s.x) - 1)
-    def at(s, x, z): return map_coordinates(s.A, s.ij(x, z), order=1, mode='nearest')
+    def at(s, x, z): j, i = s.ij(x, z); q = map_coordinates(s.A, [np.atleast_1d(j), np.atleast_1d(i)], order=1, mode='nearest'); return q if np.ndim(j) else q[0]
     def box(s, x0, x1, z0, z1): (j0, j1), (i0, i1) = (np.clip(np.round(v).astype(int), 0, n - 1) for v, n in zip(s.ij(np.array([x0, x1]), np.array([z0, z1])), s.A.shape)); return np.s_[j0:j1 + 1, i0:i1 + 1]
 
 
@@ -90,6 +90,13 @@ def banks(L):
     low = e - .5 - .80 * np.maximum(0, r - 5.2); B = np.where((r < 42) & ~sea, np.maximum(B, low), B); B = np.where(r < 120, gaussian_filter(B, .8) * S(8, 18, r) * S(120, 80, r) + B * (1 - S(8, 18, r) * S(120, 80, r)), B); B = np.where((r < 10) & (B > e - .3), e - .3, B); B = np.where(r < 6.5, e - .35, B); L.A[s] = np.where(sea & (r > 9), A, B)
 
 
+def coast(L):
+    """the survey's tiles end in steps along the shore: an even fall to the water instead, where the road passes"""
+    from scipy.ndimage import distance_transform_edt
+    for x0, x1, z0, z1 in ((4300, 6900, -200, 3400), (-7600, -4900, -2600, 200)):
+        s = L.box(x0, x1, z0, z1); x, z = np.meshgrid(L.x[s[1]], L.z[s[0]]); A = L.A[s]; sea = A < .3; d = distance_transform_edt(~sea) * 10.; r, m, side, e = way.near(x, z); line = .9 + .11 * d + .0010 * np.maximum(0, d - 30) ** 2; k = S(230, 130, d) * S(1000, 700, r); B = A - gaussian_filter(np.maximum(0, A - line) * k, .8); B = np.where(sea, A, np.maximum(B, .6)); L.A[s] = B
+
+
 def sky(L):
     s = L.box(L.x[0], -9300, L.z[0], L.z[-1]); x, z = np.meshgrid(L.x[s[1]], L.z[s[0]]); A = L.A[s]; h = skye.surface(x, z, 1.2); low = np.where(h > skye.FROM, h - 9 - 30 * S(skye.FROM, 420, h), h); L.A[s] = np.where(h > -1e8, np.maximum(np.minimum(A, -14), low), np.minimum(A, -14))
 
@@ -100,7 +107,7 @@ def phones():
 
 
 def shape(L):
-    A0 = L.A.copy(); corrie(L); loch(L); moor(L); banks(L); sky(L); return A0
+    A0 = L.A.copy(); corrie(L); loch(L); coast(L); moor(L); banks(L); sky(L); return A0
 
 
 if __name__ == '__main__':

@@ -5,7 +5,7 @@ In this order after a change of the road or the ground:
   python3 tools/bealach/cover.py; python3 tools/drop_houses.py bealach; python3 tools/bealach/rock_kit.py; python3 tools/bealach/kit.py; python3 tools/bealach/looks.py; python3 tools/nextregions_scenes.py bealach"""
 import importlib
 
-PARTS = ('water', 'corrie')
+PARTS = ('water', 'corrie', 'lane', 'places', 'woods', 'life')
 
 
 def dress(S, api):

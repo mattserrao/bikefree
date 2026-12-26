@@ -10,7 +10,7 @@ from citylib.grid_edit import Grid
 from dades import rock_kit as D
 from bealach import ground as G, plan as P, way
 noise = D.noise; S = G.S; OUT = os.path.join(way.ROOT, 'models/bealach/rock.bin.gz')
-RED, ROSE, SAND, DEEP, STAIN, TURF, STRAW = map(D.rgb, ('#8a5f50', '#9c7060', '#b08b76', '#66463d', '#4d3a36', '#5d6a34', '#83763f'))
+RED, ROSE, SAND, DEEP, STAIN, TURF, STRAW = map(D.rgb, ('#7d5b4c', '#8f6b5a', '#a58672', '#5c433a', '#463734', '#5d6a34', '#83763f'))
 D.W = type('Way', (), {'ll7': staticmethod(lambda x, y: [round(float(way.LA + y / way.K), 7), round(float(way.LO + x / way.KX), 7)])})      # (the writer's own frame: x east, y north)
 
 
@@ -39,8 +39,7 @@ def runs(on, gap, least):
 def wall(F, L, c, name, seed, step):
     """c: x, z along the wall, evenly spaced: one face in pieces of about 100 m"""
     n = len(c); g = lambda q, s: gaussian_filter1d(q, s / step, axis=0, mode='nearest'); t = np.gradient(g(c, 9), axis=0); t /= np.hypot(*t.T)[:, None] + 1e-9; o = np.c_[-t[:, 1], t[:, 0]]; up = L.at(*(c - o * 14).T) - L.at(*(c + o * 14).T)
-    if np.median(up) < 0: o = -o; up = -up; turned = True
-    else: turned = False
+    if np.median(up) < 0: o = -o; up = -up
     X, Z = c.T; ox, oz = o.T; out_ = lambda q: L.at(X + ox * q, Z + oz * q); foot = np.minimum(out_(13), out_(10)); foot = g(minimum_filter1d(foot, 5), 5) - 2.6; top = g(np.maximum(out_(-13), out_(-18)), 6); s = np.arange(n) * step; ends = S(0, 26, s) * S(s[-1], s[-1] - 26, s); high = np.maximum(top - foot, 4) * (1 + .07 * noise(s, 0 * s, 46, seed)) + 1.2; high = 3 + (high - 3) * (.25 + .75 * ends)
     rows = max(8, int(np.percentile(high, 90) / (2.0 if step < 3 else 3.8))); v = np.linspace(0, 1, rows); A = np.repeat(s[:, None], rows, 1); V = np.repeat(v[None], n, 0); Y = foot[:, None] + high[:, None] * V; bz = Y + P.DIP[0] * (X[:, None] - 1800) + P.DIP[1] * (Z[:, None] - 1300) + 2.5 * noise(A, 0 * A, 160, 3)
     lie = 12.5 - 15.5 * V; e = 2.0 * noise(A, Y * .25, 44, seed + 3) + 1.3 * noise(A, Y * .5, 19, seed + 4) + .6 * noise(A, Y, 7.5, seed + 5)
@@ -59,8 +58,7 @@ def wall(F, L, c, name, seed, step):
         for back, dip in ((4, .15), (10, .6), (17, 1.0)):      # (its top: a shoulder that goes grassy and down into the ledge)
             bx, bz_ = PX[q, -1] - ox[q] * back, PZ[q, -1] - oz[q] * back; h = Y[q, -1] + (behind[back][q] - (.3 + 3.0 * (dip == 1.0)) - Y[q, -1]) * dip; ext.append(np.stack([bx - x0, h - y0, bz_ - z0], -1)[:, None]); cc.append((tone + ((TURF + STRAW) / 2 - tone) * (.35 + .65 * dip))[:, None])
         Q, c_ = np.concatenate(ext, 1), np.concatenate(cc, 1)
-        a, b_, d = Q[1, 0] - Q[0, 0], Q[0, 1] - Q[0, 0], np.array([ox[k], 0, oz[k]])
-        if np.dot(np.cross(b_ if False else a, b_), d) > 0: Q, c_ = Q[::-1], c_[::-1]      # (its faces look out from the hill: tools/bealach/check in test/bealach-parts.test.mjs)
+        if np.dot(np.cross(Q[1, 0] - Q[0, 0], Q[0, 1] - Q[0, 0]), [ox[k], 0, oz[k]]) < 0: Q, c_ = Q[::-1], c_[::-1]      # (its faces look out from the hill: test/bealach-parts.test.mjs)
         F.level(r_, Q.reshape(-1, 3), c_.reshape(-1, 3), grid=Q.shape[:2]); r_['levels'] += [{'thin': [2, 2]}, {'thin': [5, 4]}]
     return n * rows
 
