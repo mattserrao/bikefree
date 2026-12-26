@@ -4,7 +4,7 @@ import tokyo.oldtown_kit as ot
 R3 = lambda s: np.random.default_rng(s)
 # ---- from Tokyo's old town: four stalls, the timber bamboo and its floor, the lamps at its foot
 for k, (a, b, w) in enumerate((('#c8342a', '#f4eee0', 'grill'), ('#2f5f9a', '#f4eee0', 'mask'), ('#e09a2a', '#f4eee0', 'fruit'), ('#2f7a5f', '#f4eee0', 'cups'))): thing(f'st_stall{k}', 0, 0, 230, .6, [8, '#ffc27a', .9, 1.7])(ot.stall(k, a, b, w))
-for k in range(5): thing(f'ba_take{k}', 0, 0, 330)(ot.EXTRA[f'ot_take{k}'])
+for k in range(5): thing(f'ba_take{k}', 0, 0, 270)(ot.EXTRA[f'ot_take{k}'])
 for n in ('moss', 'thicket', 'spot'): thing(f'ba_{n}', 0, 0, dict(moss=150, thicket=360, spot=170)[n], 0, ot.GLOW.get(f'ot_{n}'))(ot.EXTRA[f'ot_{n}'])
 
 

@@ -31,7 +31,7 @@ def apply(S, api):
     # ---- the race's crowd: at the start, under the great torii, at the pavilion's bend, on the quay, along the last straight on the hill's side
     race, JP, HANA = api['H']['race'], api['H']['JP'], api['H']['HANA']; C = [(2, 84, 1.0, 2, .92, 'Fushimi Inari'), (TORII - 44, TORII + 44, .7, 2, .88, 'Heian-jingū'), (QUAY[1] - 82, QUAY[1] - 22, .8, 2, .92, 'Arashiyama')]
     Q = S['raceDay'] = race(FIN_, E, [(m(a), min(E, m(b)), p, r, c, n) for a, b, p, r, c, n in C], ['京都 ♥', '古都', 'ARASHIYAMA', '桜', '月'], 82, [JP] * 3 + [HANA, HANA], heli=False)
-    more = race(FIN_, E, [(m(LAST[0] + 40), m(END - 26), 1.3, 3, .97, 'Togetsukyō')], [], 82, [JP] * 3 + [HANA, HANA], heli=False)['crowd'][0]; Q['crowd'].append({**more, 'sides': 'right'})
+    more = race(FIN_, E, [(m(LAST[0] + 40), m(END - 26), 1.0, 3, .97, 'Togetsukyō')], [], 82, [JP] * 3 + [HANA, HANA], heli=False)['crowd'][0]; Q['crowd'].append({**more, 'sides': 'right'})
     Q.update(barriers=[{'fromM': 0, 'toM': m(86)}, {'fromM': m(TORII - 46), 'toM': m(TORII + 46)}, {'fromM': m(QUAY[1] - 84), 'toM': m(QUAY[1] - 20)}, {'fromM': m(LAST[0] + 36), 'toM': E, 'sides': 'right'}], ownArch=True, flammeRouge=False, kmToGo=[10, 5, 3], look=SPRING, fanShirts=['#b3262e', '#f4f5f0', '#1f3558', '#e9a3b8'], paint=[], spray=False)
     # ---- boats: pleasure boats under their lanterns, the cormorant masters with their fires
     lane = lambda pts: [LL(p) for p in pts]; W0 = plan.W_OI - .1

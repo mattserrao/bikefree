@@ -165,7 +165,7 @@ def stand(api):
     # ---- the bamboo: five rows a side, their heads together over the road, a wall of leaves behind; lamps at their feet, a fence of twigs
     A, B = BAMBOO
     for sd in (-1, 1):
-        for i, (l, step) in enumerate(((5.7, 2.6), (7.4, 3.2), (9.6, 4.2), (12.8, 5.6))):
+        for i, (l, step) in enumerate(((5.7, 2.6), (7.4, 3.2), (9.6, 4.6), (12.8, 7.0))):
             m = A + 2 + R.random() * 3 + i
             while m < B - 2:
                 k = 3 + R.randrange(2) if i < 2 else R.randrange(3); d = sd * (l + SKEW(.5)); p = off(m, d); beside(f'ba_take{k}', m, d, 'road', y=ground(*p) - .05, turn=SKEW(28), scale=round(R.uniform(.98, 1.3), 2)); m += step * R.uniform(.8, 1.2)
