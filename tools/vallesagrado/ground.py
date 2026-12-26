@@ -24,12 +24,12 @@ def sample(A, H, x, z):
 
 
 def river():      # (its middle, for whoever keeps clear of it)
-    q = json.load(open(os.path.join(way.ROOT, 'routes/scenes/vallesagrado.json')))['streams']; P = [np.array([way.xz(*p) for p in s['path']]) for s in q if s['widthM'] > 20]; return np.concatenate([np.linspace(a, b, max(2, int(np.hypot(*(b - a)) // 3))) for p in P for a, b in zip(p, p[1:])])
+    P = [np.array([way.xz(*p) for p in s]) for s in json.load(open(os.path.join(way.ROOT, 'tools/vallesagrado/river.json')))]; return np.concatenate([np.linspace(a, b, max(2, int(np.hypot(*(b - a)) // 3))) for p in P for a, b in zip(p, p[1:])])
 
 
 def course():
     """The river's middle every 3 m, downstream, its water level there (never rising, always well under the road beside it), how near the road's stretches it runs 0-1."""
-    q = json.load(open(os.path.join(way.ROOT, 'routes/scenes/vallesagrado.json')))['streams']; P = [np.array([way.xz(*p) for p in s['path']]) for s in q if s['widthM'] > 20]; out = []
+    P = [np.array([way.xz(*p) for p in s]) for s in json.load(open(os.path.join(way.ROOT, 'tools/vallesagrado/river.json')))]; out = []
     for p in P:
         if way.near(p[:1, 0], p[:1, 1])[1][0] > way.near(p[-1:, 0], p[-1:, 1])[1][0]: p = p[::-1]
         s = np.r_[0, np.cumsum(np.hypot(*np.diff(p, axis=0).T))]; n = np.arange(0, s[-1], 3.); out.append(np.c_[np.interp(n, s, p[:, 0]), np.interp(n, s, p[:, 1])])
