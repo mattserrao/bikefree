@@ -2,7 +2,7 @@
 //
 //   scene "grandTrees": {
 //     "boles": [{ "kind": "stand" | "tunnel" | "hollow" | "burnt" | "fallen" | "stump", "atM", "right": metres right of the road's middle (minus: left), "r": its radius a man's height over the ground, 4, "h": how tall its bole is built, 32 × crown (a stump 2.2), "crown": the size of the crown on it, 1 (0: none), "seed", "moss": 0–1, .5, "scar": 0–1 black fire scar on the road's side, 0, "lean", "lit": 0–1 warm light from lanterns at its foot, 0,
-//                 "gapM", "highM": a tunnel's width and height, 6.4 and 5.8; "longM": how long a fallen one lies, 90, along the road the way one rides; "turn": degrees more }],
+//                 "gapM", "highM": a tunnel's width and height, 6.4 and 5.8; "longM": how long a fallen one lies, 90, along the road the way one rides; "turn": degrees more, "past": metres straight on from atM (beyond the ride's end) }],
 //     "crownKind": the tree that gives a bole its crown ("avcrown"), "trees": [[atM, right, kind, scale], …], "phone": { kind: the pack's tree that stands for it on phones, null for none }, "color", "color2", "reachM": 420 }
 //   const T = new GrandTrees(parent, cfg, { frameAt, heightAt, low })      T.group · T.tick(dt, camera) · T.dispose()        planGrandTrees(cfg, { frameAt, heightAt, phone }) → the trees for the tree engine        pure
 // One draw a bole (two shapes each, near and far). A bole's bark is painted at its corners; the engine's skin for it: js/engine/bark-skin.js (meshes named "Grand bole").
@@ -11,13 +11,13 @@ import { anchor } from '../core/shader-patch.js';
 import { randomSequence } from '../core/random.js';
 
 const mix = (a, b, t) => a + (b - a) * t, ss = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
-const spot = (frameAt, m, right) => { const f = frameAt(m); return { x: f.x - f.fz * right, z: f.z + f.fx * right, fx: f.fx, fz: f.fz, y: f.y }; };
+const spot = (frameAt, m, right, past = 0) => { const f = frameAt(m); return { x: f.x - f.fz * right + f.fx * past, z: f.z + f.fx * right + f.fz * past, fx: f.fx, fz: f.fz, y: f.y }; };
 /** a bole's radius at height y over the ground: the foot spreads        pure */
 export const boleRadius = (r, top, h) => (y) => { const t = Math.max(0, Math.min(1, y / h)); return mix(r * .97, top, t ** .85) + r * .52 * Math.exp(-Math.max(0, y) / (r * .62)); };
 
 export function planGrandTrees(cfg, { frameAt, heightAt, phone = false }) {
-  const out = [], put = (m, right, kind, s, y = 0, seed = 1) => { const to = phone ? cfg.phone?.[kind] : kind; if (!to) return; const p = spot(frameAt, m, right); out.push({ x: p.x, y: heightAt(p.x, p.z) - .15 + y, z: p.z, sp: to, v: seed % 2, s, sy: s * (.95 + .1 * ((seed * .37) % 1)), rot: (seed * 2.39) % 6.283, ruled: true }); };
-  (cfg.boles || []).forEach((b, i) => { if (b.crown === 0 || /fallen|stump/.test(b.kind) || (phone && b.kind === 'tunnel')) return; put(b.atM, b.right, cfg.crownKind || 'avcrown', b.crown || 1, 0, i * 7 + (b.seed || 0)); });
+  const out = [], put = (m, right, kind, s, y = 0, seed = 1, past = 0) => { const to = phone ? cfg.phone?.[kind] : kind; if (!to) return; const p = spot(frameAt, m, right, past); out.push({ x: p.x, y: heightAt(p.x, p.z) - .15 + y, z: p.z, sp: to, v: seed % 2, s, sy: s * (.95 + .1 * ((seed * .37) % 1)), rot: (seed * 2.39) % 6.283, ruled: true }); };
+  (cfg.boles || []).forEach((b, i) => { if (b.crown === 0 || /fallen|stump/.test(b.kind) || (phone && b.kind === 'tunnel')) return; put(b.atM, b.right, cfg.crownKind || 'avcrown', b.crown || 1, 0, i * 7 + (b.seed || 0), b.past); });
   (cfg.trees || []).forEach(([m, right, kind, s], i) => put(m, right, kind, s ?? 1, 0, i));
   return out;
 }
@@ -103,7 +103,7 @@ export class GrandTrees {
     this.lit = this.material.clone(); this.lit.shadowSide = THREE.FrontSide; this.lit.customProgramCacheKey = () => 'grand-bole-lit'; this.lit.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace(anchor('#include <common>'), '#include <common>\nvarying vec3 vGl;').replace(anchor('#include <begin_vertex>'), '#include <begin_vertex>\nvGl = position;'); s.fragmentShader = s.fragmentShader.replace(anchor('#include <common>'), '#include <common>\nvarying vec3 vGl;').replace(anchor('#include <emissivemap_fragment>'), '#include <emissivemap_fragment>\n{ float gl = exp(-max(vGl.y, 0.) / 5.2) * (.62 + .38 * sin(atan(vGl.z, vGl.x) * 4.)); totalEmissiveRadiance += diffuseColor.rgb * vec3(1., .52, .20) * gl * 1.5; }'); };
     const make = { tunnel, fallen, stump };
     for (const b of cfg.boles || []) {
-      const p = spot(frameAt, b.atM, b.right || 0), sd = Math.sign(b.right || 1), along = Math.atan2(p.fx, p.fz), rot = (b.kind === 'tunnel' || b.kind === 'fallen' ? along : Math.atan2(-(-p.fz * -sd), -(p.fx * -sd))) + (b.turn || 0) * Math.PI / 180;
+      const p = spot(frameAt, b.atM, b.right || 0, b.past), sd = Math.sign(b.right || 1), along = Math.atan2(p.fx, p.fz), rot = (b.kind === 'tunnel' || b.kind === 'fallen' ? along : Math.atan2(-(-p.fz * -sd), -(p.fx * -sd))) + (b.turn || 0) * Math.PI / 180;
       let y = heightAt(p.x, p.z); if (b.kind === 'tunnel') y = p.y ?? y; const mat = b.lit ? this.lit : this.material, near = this._mesh((make[b.kind] || standing)(P, b, low), p, y, rot, mat), far = low ? null : this._mesh((make[b.kind] || standing)(P, b, true), p, y, rot, mat); if (far) far.visible = false; this.list.push({ near, far, x: p.x, z: p.z, r: b.kind === 'fallen' ? (b.longM || 90) / 2 : 0, cx: p.x + (b.kind === 'fallen' ? p.fx * (b.longM || 90) / 2 : 0), cz: p.z + (b.kind === 'fallen' ? p.fz * (b.longM || 90) / 2 : 0) });
     }
   }
