@@ -28,3 +28,14 @@ test('all that stands in the streets is in the kits, and the lamps\' light reach
   const P = [...read('routes/parks/kyoto.gpx').matchAll(/lat="([\d.-]+)" lon="([\d.-]+)"/g)].map((m) => [+m[1] * 111320, +m[2] * 111320 * Math.cos(35 * Math.PI / 180)]);
   for (const k of [0, 1]) { const v = P.map((p) => p[k]); assert.ok(Math.max(...v) - Math.min(...v) + 180 < 2048 * S.cityBlocks.lightCellM, 'the light\'s picture is 2048 cells wide at the most'); }
 });
+test('fireflies: each zone keeps to its side and its stretch, half as many on a phone; only Kyoto asks for them', async () => {
+  const { planFireflies } = await import('../js/world/toolbox/effects/fireflies.js'), frameAt = (m) => ({ x: 0, z: -m, fx: 0, fz: -1 }), cfg = { zones: [{ fromM: 100, toM: 300, side: 'right', lat: [7, 40], per100: 50, upM: [.4, 2.8] }] };
+  const a = planFireflies(cfg, frameAt), b = planFireflies(cfg, frameAt, true); assert.equal(a.length, 100); assert.equal(b.length, 50);
+  assert.ok(a.every((q) => q.x >= 7 && q.x <= 40 && -q.z >= 100 && -q.z <= 300 && q.up >= .4 && q.up <= 2.8)); assert.deepEqual(planFireflies(cfg, frameAt), a);
+  assert.ok(S.fireflies.zones.length); assert.ok(SCENE_FIELDS.fireflies);
+});
+test('what Kyoto asks of shared parts stays off elsewhere: cherry distances, far shadows, fine water', () => {
+  assert.equal(S.sakura.bands.length, 3); assert.ok(S.street.shadow); assert.equal(S.water.lakeBlock, 6); assert.equal(S.lipReachM, 6);
+  assert.match(read('js/world/stylized-terrain.js'), /water\.lakeBlock \?\? 0/); assert.match(read('js/world/toolbox/landscape/real-terrain.js'), /config\.lipReachM \?\? 40/);
+  for (const f of readdirSync(new URL('../routes/scenes/', import.meta.url))) if (/\.json$/.test(f) && f !== 'kyoto.json') assert.ok(!/"lakeBlock"|"lipReachM"/.test(read(`routes/scenes/${f}`)), f);
+});

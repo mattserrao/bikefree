@@ -1126,7 +1126,7 @@ export class StylizedTerrain {
     this.mistOpacity = { value: 0 };
     this.mistMaterial = makeLakeMistMaterial(this.uniforms, this.mistOpacity);
     this.lakeMaterial = material; if (water.mirror != null) material.uniforms.bfMirror.value = water.mirror;
-    const W = L.nx, H = L.ny, CH = 120;   // ~2.4 km chunks: the lakes are big and flat, few draw calls
+    const W = L.nx, H = L.ny, B = water.lakeBlock ?? 0, CH = B ? 480 : 120, done = B ? new Uint8Array(W * H) : null;   // ~2.4 km chunks: the lakes are big and flat, few draw calls
     const lakeOf = (k) => L.byId.get(L.ids[k]);
     for (let cj = 0; cj < H - 1; cj += CH) for (let ci = 0; ci < W - 1; ci += CH) {
       const pos = [], sh = [], idx = [], vid = new Map();
@@ -1139,8 +1139,19 @@ export class StylizedTerrain {
       };
       for (let j = cj; j < Math.min(H - 1, cj + CH); j++) for (let i = ci; i < Math.min(W - 1, ci + CH); i++) {
         const k = j * W + i, corners = [k, k + 1, k + W, k + W + 1];
+        if (done?.[k]) continue;
         const lake = corners.map(lakeOf).find(Boolean);
         if (!lake) continue;
+        // ([kyoto] water.lakeBlock: a fine raster's open water goes into squares of so many cells, its shore keeps the small ones)
+        if (B && (i - ci) % B === 0 && (j - cj) % B === 0 && i + B < W && j + B < H && i + B <= ci + CH && j + B <= cj + CH) {
+          let whole = true;
+          for (let v = 0; whole && v <= B; v++) for (let u = 0; u <= B; u++) if (L.ids[k + v * W + u] !== L.ids[k] || !L.ids[k]) { whole = false; break; }
+          if (whole) {
+            for (let v = 0; v < B; v++) done.fill(1, k + v * W, k + v * W + B);
+            const a = vert(i, j, lake.level), b = vert(i + B, j, lake.level), c = vert(i, j + B, lake.level), d = vert(i + B, j + B, lake.level);
+            idx.push(a, c, b, b, c, d); continue;
+          }
+        }
         // ([hh dam] not over a gorge below a dam: a 20 m lake cell straddling the dam reached out over the drop)
         if (this.landscape.baseHeight && this.landscape.baseHeight(L.x0 + (i + .5) * L.dx, L.z0 + (j + .5) * L.dz) < lake.level - 25) continue;
         const a = vert(i, j, lake.level), b = vert(i + 1, j, lake.level), c = vert(i, j + 1, lake.level), d = vert(i + 1, j + 1, lake.level);

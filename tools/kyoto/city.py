@@ -147,7 +147,7 @@ def afar():
 
 def apply(S_, api):
     from .way import scene_xz
-    T = S_.setdefault('street', {'name': 'City houses', 'kit': 'models/kyoto/town.json', 'kits': [f'models/kyoto/{q}.json' for q in ('sights', 'things', 'ways')], 'fade': True, 'signals': False, 'roofs': False, 'zones': [], 'lamps': [], 'every': [], 'fences': [], 'cars': [], 'movers': [], 'items': []}); lay(); api.update(put=put, beside=beside, G=G)
+    T = S_.setdefault('street', {'name': 'City houses', 'kit': 'models/kyoto/town.json', 'kits': [f'models/kyoto/{q}.json' for q in ('sights', 'things', 'ways')], 'fade': True, 'shadow': {}, 'signals': False, 'roofs': False, 'zones': [], 'lamps': [], 'every': [], 'fences': [], 'cars': [], 'movers': [], 'items': []}); lay(); api.update(put=put, beside=beside, G=G)
     for n, p in json.load(open(os.path.join(plan.ROOT, 'tools/kyoto/pieces.json'))).items(): put(n, p, (0, 1), 0)
     from . import dress
     dress.stand(api)

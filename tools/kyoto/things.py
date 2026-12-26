@@ -173,6 +173,21 @@ def rape(far):      # rape in flower, 10 by 7 m of it
         if not far: m.quad((x - c * .4, 0, z - s * .4), (x + c * .4, 0, z + s * .4), (x + c * .6, h - .2, z + s * .6), (x - c * .6, h - .2, z - s * .6), '#5f7a34', .05, both=True)
         m.quad((x - c, h - (.17 if not far else .26), z - s), (x + c, h - (.17 if not far else .26), z + s), (x + c * .8, h, z + s * .8), (x - c * .8, h, z - s * .8), tint(['#e8c92c', '#f0d640', '#d8b820'][i % 3], R.uniform(.9, 1.08)), .12, both=True)
     return m
+@thing('te_house', 0, 0, 1500, 0, [22, '#ffcb86', 1.1, 2.6])
+def tehouse(far):      # the tea house on its knoll: paper walls lit from inside on four sides, a gallery round it, a deep thatch, lanterns under the eaves
+    m = V(480); n = 8 if not far else 3; T1, T2 = '#7c6844', '#92794e'
+    m.box(0, -2.2, 0, 11.4, 2.7, 9.4, STONE, glow=.12); m.box(0, .5, 0, 10.4, .3, 8.4, '#7a5838', glow=.2)
+    for a in (0, 1, 2, 3):
+        W, D = (7.6, 5.6) if a % 2 == 0 else (5.6, 7.6); an = a * math.pi / 2; ca, sa = round(math.cos(an)), round(math.sin(an)); Q = lambda x, y, z: (x * ca + z * sa, y, -x * sa + z * ca); z = -D / 2
+        m.quad(Q(W / 2, .8, z), Q(-W / 2, .8, z), Q(-W / 2, 3.1, z), Q(W / 2, 3.1, z), '#ffdc9c', .95)
+        for x in np.linspace(-W / 2, W / 2, n + 1): w = .1 if abs(x) > W / 2 - .1 else .045; m.quad(Q(x + w, .8, z - .04), Q(x - w, .8, z - .04), Q(x - w, 3.1, z - .04), Q(x + w, 3.1, z - .04), WOOD, .1)
+        for y in ((1.5, 2.3) if not far else ()): m.quad(Q(W / 2, y, z - .05), Q(-W / 2, y, z - .05), Q(-W / 2, y + .06, z - .05), Q(W / 2, y + .06, z - .05), WOOD, .1)
+        o = z - 1.35; m.quad(Q(W / 2 + 1.35, 1.25, o), Q(-W / 2 - 1.35, 1.25, o), Q(-W / 2 - 1.35, 1.38, o), Q(W / 2 + 1.35, 1.38, o), VERM, .35, both=True); far or [m.box(*(lambda v: (v[0], .8, v[2]))(Q(x, 0, o)), .09, .58, .09, VERM, glow=.3) for x in np.linspace(-W / 2 - 1.3, W / 2 + 1.3, 7)]
+        [m.box(*(lambda v: (v[0], .8, v[2]))(Q(x, 0, o + .1)), .2, 2.6, .2, WOOD2, glow=.2) for x in (-W / 2 - 1.2, W / 2 + 1.2)]; [lantern(m, *(lambda v: (v[0], 2.75, v[2]))(Q(x, 0, o - .2)), .24, RED if i % 2 else LAMP, far, 1.4) for i, x in enumerate(np.linspace(-W / 2, W / 2, 5 if a % 2 == 0 else 4))]
+        k = 5 if not far else 1; A, B = W / 2 + 2.3, D / 2 + 2.3; r = 1.6 if a % 2 == 0 else 0
+        for j in range(k): t0, t1 = j / k, (j + 1) / k; h = lambda t: 3.0 + 3.9 * t ** .85; w = lambda t: A + (r - A) * t; e = lambda t: -B * (1 - t); m.quad(Q(w(t0), h(t0), e(t0)), Q(-w(t0), h(t0), e(t0)), Q(-w(t1), h(t1), e(t1)), Q(w(t1), h(t1), e(t1)), T1 if j % 2 else T2, .1, both=True)
+        m.quad(Q(A, 2.72, -B), Q(-A, 2.72, -B), Q(-A, 3.02, -B), Q(A, 3.02, -B), '#5a4a30', .16, both=True)
+    m.box(0, 6.75, 0, 3.7, .5, .7, '#5a4a30', glow=.08); far or [m.box(x, 6.6, 0, .22, .9, 1.1, WOOD2, glow=.08) for x in (-1.3, 0, 1.3)]; return m
 @thing('st_court', 0, 0, 260, 0)
 def court(far):      # a court of big flags, 12 by 8, round its middle
     m = V(462); R = R3(462); W, D = 12.0, 8.0; nx, nz = (8, 6) if not far else (1, 1)
@@ -245,7 +260,7 @@ def farack(far):      # sheaves hung over a pole
     return m
 @thing('fa_wheel', 0, 0, 500, 0)
 def fawheel(far):      # a water wheel on its trestle, the trough that feeds it (turns: a mover of kind spin sets the wheel alone)
-    m = V(466); [m.box(x, 0, z, .24, 2.6, .24, WOOD2, glow=.05) for x in (-.9, .9) for z in (-1.2, 1.2)]; [m.box(x, 2.0, 0, .22, .22, 2.8, WOOD2, glow=.05) for x in (-.9, .9)]; m.box(0, 4.4, 3.2, .7, .1, 4.6, WOOD2, glow=.05); [m.box(s * .35, 4.4, 3.2, .08, .4, 4.6, WOOD2, glow=.05) for s in (-1, 1)]; [m.box(0, 0, z, .3, 4.4, .2, WOOD2) for z in (2.8, 5.2)]; m.box(0, 4.52, 3.2, .6, .06, 4.6, '#8fb0c0', glow=.25, gloss=.6); m.quad((.3, .3, .8), (-.3, .3, .8), (-.3, 4.5, .85), (.3, 4.5, .85), '#cfe0ea', .3, both=True); return m
+    m = V(466); [m.box(x, 0, z, .24, 2.6, .24, WOOD2, glow=.05) for x in (-.9, .9) for z in (-1.2, 1.2)]; [m.box(x, 2.0, 0, .22, .22, 2.8, WOOD2, glow=.05) for x in (-.9, .9)]; m.box(0, 4.4, 3.2, .7, .1, 4.6, WOOD2, glow=.05); [m.box(s * .35, 4.4, 3.2, .08, .4, 4.6, WOOD2, glow=.05) for s in (-1, 1)]; [m.box(0, 0, z, .3, 4.4, .2, WOOD2) for z in (2.8, 5.2)]; m.box(0, 4.52, 3.2, .6, .06, 4.6, '#8fb0c0', glow=.25, gloss=.6); m.quad((.3, .3, .8), (-.3, .3, .8), (-.3, 4.5, .85), (.3, 4.5, .85), '#7f9fb4', .12, both=True); return m
 @thing('fa_rota', 0, 0, 500, 0)
 def farota(far):
     m = V(467); n = 14 if not far else 8; R_ = 2.0

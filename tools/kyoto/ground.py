@@ -38,6 +38,11 @@ def field():
         e = np.hypot((X - hx) / a, (Y - hy) / b); w = np.clip(1.25 - e, 0, 1.25) / 1.25; up = np.maximum(up, top * (w * w * (3 - 2 * w)) ** sharp * (.74 + .34 * rug + .12 * rug2))
     keep = np.clip((d - 26) / 150, 0, 1) ** 1.25; wet = raster((ny, nx), x0, y1, land.WET); dw = ndimage.distance_transform_edt(wet < .5) * CELL; keep = keep * np.clip((dw - 10) / 120, 0, 1) ** 1.1
     f = np.hypot(*(np.array([(X - land.PAV[0]), (Y - land.PAV[1])]))); keep = keep * np.clip((f - 60) / 90, 0, 1); H = H + up * keep
+    # the tea climbs a slope on the right of its road; a knoll for the tea house; the flooded fields go up in steps
+    uu = np.array([plan.way(v) for v in plan.S]); pp = plan.L[i]; lat = (X - pp[..., 0]) * uu[i][..., 1] - (Y - pp[..., 1]) * uu[i][..., 0]; ease = lambda t: (lambda q: q * q * (3 - 2 * q))(np.clip(t, 0, 1)); al = lambda a, b, c, e: ease((metre - a) / (b - a)) * (1 - ease((metre - c) / (e - c)))
+    H = H + al(plan.TEA[0] + 30, plan.TEA[0] + 110, plan.TEA[1] - 150, plan.TEA[1] - 60) * np.where(lat > 0, .25 * np.clip(d - 10.5, 0, 64) - .25 * np.clip(d - 86, 0, 64), 0)
+    kx, ky, r0, r1, kh = land.KNOLL; H = H + kh * ease((r1 - np.hypot(X - kx, Y - ky)) / (r1 - r0)) * ease((d - 9) / 8)
+    H = H - al(12790, 12834, 13582, 13625) * land.STEP * (ease((d - 24) / 4) + ease((d - 43) / 4)) * (1 - ease((d - 84) / 60))
     # under a street's pavements and its houses' feet the ground lies a little lower than the road
     st = np.zeros_like(H, bool)
     for a, b in BANKED: st |= (metre >= a) & (metre <= b)
@@ -46,11 +51,11 @@ def field():
     ids = np.zeros((ny, nx), np.uint8)
     for n, (name, geom, lv) in enumerate(land.WATERS, 1):
         a = raster((ny, nx), x0, y1, geom); ins = a > .5; far = ndimage.distance_transform_edt(ins) * CELL; out = ndimage.distance_transform_edt(~ins) * CELL; canal = name in ('Shirakawa', 'Sosui') or name[:5] == 'Paddy'
-        H = np.where(ins, np.minimum(H, lv - .5 - np.minimum(far * .22, 2.2)), H); bank = lv + .30 + (out - 0) * (.55 if not canal else 3); near_ = (out > 0) & (out < 60)
-        H = np.where(near_ & ~canal & (out < 22), np.minimum(H, np.maximum(bank, lv + .3)), H); H = np.where(near_, np.maximum(H, lv + .28), H); ids[(ndimage.binary_dilation(ins, iterations=2 if not canal else 1) if name[:5] != 'Paddy' else ins) & (ids == 0)] = n
+        H = np.where(ins, np.minimum(H, lv - .5 - np.minimum(far * .22, 2.2)), H); bank = lv + .30 + (out - 0) * (.55 if not canal else 3); near_ = (out > 0) & (out < (60 if name[:5] != 'Paddy' else 7.3))
+        H = np.where(near_ & ~canal & (out < 22), np.minimum(H, np.maximum(bank, lv + .3)), H); H = np.where(near_, np.maximum(H, lv + .28), H); ids[(ndimage.binary_dilation(ins, iterations=2 if not canal else 3) if name[:5] != 'Paddy' else ins) & (ids == 0)] = n
     br = np.zeros_like(st)
     for b in plan.BR: br |= (metre >= b['m'] - b['half'] + (26 if b['half'] > 60 else 8)) & (metre <= b['m'] + b['half'] - 8)
-    ids[(d < np.where((metre > plan.TOGE - 120) & (metre < plan.TOGE), 15, 11.4)) & ~br] = 0      # (the road's own strip is land, off the bridges)
+    ids[(d < np.where((metre > plan.TOGE - 120) & (metre < plan.TOGE), 15, np.where((metre > plan.SHIRA[0] - 40) & (metre < plan.PATH[1] + 60), 6.6, 11.4))) & ~br] = 0      # (the road's own strip is land, off the bridges)
     H = np.where((d < 6.5) & (wet < .3), np.maximum(H, R_ - 1.2), H)
     return H, ids, X, Y, x0, y1, nx, ny
 
@@ -69,7 +74,7 @@ def ground_at(x, y):
 def main():
     H, ids, X, Y, x0, y1, nx, ny = field(); os.makedirs(os.path.join(B.ROOT, 'tools/.cache'), exist_ok=True); np.savez_compressed(os.path.join(B.ROOT, 'tools/.cache/kyoto-ground.npz'), H=H.astype(np.float32), x0=x0, y1=y1)
     x1, y0 = x0 + (nx - 1) * CELL, y1 - (ny - 1) * CELL; g = open(os.path.join(B.ROOT, 'routes/parks/kyoto.gpx')).read(); pts = np.array([(float(a), float(b)) for a, b in re.findall(r'lat="([\d.-]+)" lon="([\d.-]+)"', g)])
-    north, west = plan.ll(x0, y1); south, east = plan.ll(x1, y0); cfg = dict(padM=PAD, coarseM=40, fineM=620, fineCellM=CELL, floorM=0)
+    north, west = plan.ll(x0, y1); south, east = plan.ll(x1, y0); cfg = dict(padM=PAD, coarseM=40, fineM=620, fineCellM=CELL, floorM=0, lakeStep=1)
     class Flat: sample = staticmethod(lambda la, lo: np.full(np.shape(la), 40.))
     lakes = [{'id': n, 'level': lv, 'areaHa': round(geom.area / 1e4, 1), 'name': name} for n, (name, geom, lv) in enumerate(land.WATERS, 1)]
     B.finish('kyoto', cfg, pts, g, Flat, H, north, west, south, east, nx, ny, plan.KY, plan.KX, ids, lakes); cover(x0, x1, y0, y1, H, X, Y); far()

@@ -90,7 +90,7 @@ def build():
     # soft banks: a rim of mown earth round the flooded fields and the two ponds, so that the water ends in a clean line
     from .ground import ground_at
     for name, poly, lv in [w for w in land.WATERS if 'Paddy' in w[0] or w[0] in ('Hirosawa', 'Kyōko-chi')]:
-        wide, back = (4.6, 1.6) if 'Paddy' in name else (8.0, 1.5); g = poly.buffer(-back - 4).buffer(4); g = max(getattr(g, 'geoms', [g]), key=lambda q: q.area); L = g.exterior; n = max(12, int(L.length / 3.2)); ring = [np.array(L.interpolate(k / n, normalized=True).coords[0]) for k in range(n)]; T = []
+        pad = 'Paddy' in name; wide, back = (4.6, 1.0) if pad else (8.0, 1.5); g = poly.buffer(-back - (2 if pad else 4)).buffer(2 if pad else 4); g = max(getattr(g, 'geoms', [g]), key=lambda q: q.area); L = g.exterior; n = max(12, int(L.length / 3.2)); ring = [np.array(L.interpolate(k / n, normalized=True).coords[0]) for k in range(n)]; T = []
         for k in range(n):
             t = unit(ring[(k + 1) % n] - ring[k - 1]); o = np.array((t[1], -t[0])); o = o if not g.contains(Point(*(ring[k] + o * .5))) else -o; w = min(wide, land.ROAD.distance(Point(*ring[k])) - 4.7); T.append(None if w < .8 else (ring[k], ring[k] + o * w * .3, ring[k] + o * w, o, max(lv + .3, ground_at(*(ring[k] + o * w)) + .05), max(lv + .22, ground_at(*ring[k]) + .1), max(lv + .42, ground_at(*(ring[k] + o * w * .3)) + .14)))
         for k in range(n):

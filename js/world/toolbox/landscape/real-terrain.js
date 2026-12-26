@@ -416,7 +416,7 @@ export function makeRealCoastLandscape(config, proj, index, route) {
   // lake beds: shallows near the shore deepening to 14 m; a low lip just above the water on land
   const lakeBed = (x, z, h) => {
     const d = shore.sample(x, z);
-    if (d == null || d > 40) return h;
+    if (d == null || d > (config.lipReachM ?? 40)) return h;
     if (sea && T.at(x, z) < 1) return h;
     const lake = lakes.lakeAt(x, z) || (d > 0 ? nearLake(x, z) : null);
     if (!lake) return h;

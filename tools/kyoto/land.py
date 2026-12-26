@@ -30,8 +30,11 @@ POND_ISLE = Point(-2960, 5345).buffer(15); POND = POND.difference(POND_ISLE)
 OI = Polygon([river(u, v) for u, v in ((-2600, 160), (-1700, 70), (-1100, 28), (-620, 6), (-430, 4), (-20, 3), (200, 10), (700, -10), (1500, -260), (3300, -1500), (3200, -1800), (1450, -520), (700, -200), (200, -166), (0, -167), (-330, -169), (-620, -160), (-1100, -110), (-1700, -50), (-2600, 60))]).buffer(0)
 BARS = [Polygon([river(u, v) for u, v in ((60, -60), (130, -78), (260, -76), (300, -62), (200, -44), (100, -44))]).buffer(3)]      # a gravel bank below the bridge
 OI = OI.difference(unary_union(BARS))
-PADDY = [Polygon([*line(a, b, l0, 8), *line(a, b, l1, 8)[::-1]]).buffer(-1.5).buffer(1.5) for a, b, l0, l1 in ((12836, 12944, -12, -46), (13128, 13236, -12, -50), (13246, 13336, -12, -44), (13408, 13580, -12, -48), (13000, 13092, 12, 44), (13102, 13196, 12, 48), (13272, 13380, 12, 46), (13390, 13488, 12, 42))]      # flooded fields beside the farm road
-WATERS = [('Kamo', KAMO, plan.W_KAMO), ('Shirakawa', SHIRA, plan.W_SHIRA), ('Sosui', PATH, plan.W_PATH), ('Kyōko-chi', KIN, plan.W_KIN), ('Hirosawa', POND, plan.W_POND), ('Ōi', OI, plan.W_OI)] + [(f'Paddy {i}', g, round(min(plan.height(m) for m in (find(*v) for v in list(g.exterior.coords)[::3])) - .85, 2)) for i, g in enumerate(PADDY)]
+STEP = -1.15      # each field lies so much lower (−: higher) than the one nearer the road
+_F = ((12836, 12944, -1), (13128, 13236, -1), (13246, 13336, -1), (13408, 13580, -1), (13000, 13092, 1), (13102, 13196, 1), (13272, 13380, 1), (13390, 13488, 1))      # the flooded fields beside the farm road, three terraces up from it
+_T = [(a, b, sd, t, Polygon([*line(a, b, sd * (12 + 19 * t), 8), *line(a, b, sd * (23 + 19 * t), 8)[::-1]]).buffer(-2).buffer(2)) for a, b, sd in _F for t in range(3)]; PADDY = [q[4] for q in _T]
+WATERS = [('Kamo', KAMO, plan.W_KAMO), ('Shirakawa', SHIRA, plan.W_SHIRA), ('Sosui', PATH, plan.W_PATH), ('Kyōko-chi', KIN, plan.W_KIN), ('Hirosawa', POND, plan.W_POND), ('Ōi', OI, plan.W_OI)] + [(f'Paddy {i}', q[4], round(min(plan.height(q[0]), plan.height(q[1])) - .85 - STEP * q[3], 2)) for i, q in enumerate(_T)]
+KNOLL = (-1316.0, 5893.0, 13.0, 38.0, 10.5)      # where the tea house stands, on the line of the first straight through the tea: x, y, flat top, foot, height
 WET = unary_union([w[1] for w in WATERS])
 _c = lambda geom, half: geom.intersection(ROAD.buffer(half)).centroid      # where a canal goes under the road
 CROSS = {'shira': find(*_c(SHIRA, .5).coords[0], plan.SHIRA[1] - 5, plan.HEIAN[0]), 'path': find(*_c(PATH, .5).coords[0], plan.PATH[1] - 20, plan.NIGHT[0])}
