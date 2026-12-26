@@ -19,6 +19,7 @@ def dress(S):
     S['description'] = 'The hardest day in cycling, in one ride. Out of the pit town under its winding tower in a grey dawn, over black cobbles between the slag heaps, dead straight through the Trouée d’Arenberg between walls of people; a storm along the horizon of Mons-en-Pévèle, smoke and frites at the Carrefour de l’Arbre, dust and low gold at Hem. Then the mills, the boulevard, a gate, and a whole lap of the old velodrome with everyone on their feet.'
     S['raceDay'] = {}; S['place'] = []; S['boards'] = []; S['treeRows'] = []; S['paving'] = []; S['bridges'] = []; S['preview'] = {'positionM': m(plan.IN + 40), 'camera': 'chase'}
     api = dict(END=END, FIN=FIN, m=m)
-    for part in ('light', 'road', 'velodrome', 'town', 'country', 'crowd', 'life', 'street'):
+    for part in ('light', 'road', 'velodrome', 'town', 'country', 'wayside', 'crowd'):
         if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), part + '.py')): importlib.import_module(f'roubaix.{part}').apply(S, api)
+    K = S['roadKit']; K['items'] += api['yard'].items; K['kits'] = [f'models/roubaix/{n}.json' for n in ('town', 'land') if os.path.exists(os.path.join(plan.ROOT, f'models/roubaix/{n}.json'))]; have = set().union(*[json.load(open(os.path.join(plan.ROOT, f)))['assets'] for f in (K['kit'], *K['kits'])]); lost = {q['asset'] for q in K['items']} - have; assert not lost, lost
     return S
