@@ -16,5 +16,5 @@ def apply(S, api):
     S['placeReachM'] = {**S.get('placeReachM', {}), 'vs_nevado_wornrock': 40000, 'vs_mantas': 4200, 'vs_sal': 4000, **{'vs_olla' + t: 5200 for t in ('', '_ashlar', '_cesped')}, **{f'vs_{n}{t}': 1500 for n in ('maizal', 'pachar') for t in ('_ashlar', '_cesped')}, **{'vs_' + k: 620 for k in ('maiz', 'quinua', 'kiwicha', 'papa')}}
     # what the map has standing on these places goes (python3 tools/drop_houses.py vallesagrado)
     N = S['places']['none']; N.clear(); N += [[*land.latlon(u, v), r] for u, v, r in ((55, -15, 95), (150, -20, 125), (230, 40, 140), (200, 130, 110))]
-    for n, (a, b, sd, off, *_) in land.FLIGHTS.items(): N += [[*way.at(m, sd * (off + d)), 34] for m in range(int(a), int(b) + 1, 40) for d in (30, 80, 140)[:3 if n == 'sal' else 2]]
+    for n, (a, b, sd, off, *_) in land.FLIGHTS.items(): N += [[*way.at(m, sd * (off + d)), 34] for m in range(int(a) - (40 if n == 'sal' else 0), int(b) + (41 if n == 'sal' else 1), 40) for d in (30, 80, 140, 200, 250)[:5 if n == 'sal' else 2]]
     S['relief'] = {'amount': 0, 'drama': .3, 'sharpen': .8, 'gullyM': 420, 'depth': .2}

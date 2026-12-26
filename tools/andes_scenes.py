@@ -118,7 +118,7 @@ def vallesagrado():
     END = 19260; FIN = END - 40; OLLA = 18350
     R = random.Random(61)
     S = base('vallesagrado', 'Valle Sagrado', 'Urubamba, Cusco, Peru',
-             'The Sacred Valley of the Incas from Urubamba to Ollantaytambo: maize fields and adobe villages beside the river, snow peaks over the ridge, and a cobbled last kilometre through an Inca street plan to the foot of the great terraces. A dry-season afternoon in June.', 6101,
+             'The Sacred Valley of the Incas from Urubamba to Ollantaytambo: market day, maize and red quinoa beside the river, salt pans and Inca walls in the narrows, one great snow peak ahead, and a cobbled last kilometre to the foot of the great terraces, where the whole valley is dancing. A clear dry-season morning in June.', 6101,
              ['models/andes/valle.json', 'models/ascenso/kit.json'])
     S['roadAlign'] = {'turns': {'minRadiusM': 10, 'maxShiftM': 4, 'marginM': 25}}
     S['osm'].update(corridorM=900); S['places'].update(buildingsM=210, trimM=5.2, none=[[-13.2561, -72.2657, 75], [-13.2567, -72.2665, 60], [-13.2563, -72.2611, 45]])
