@@ -161,6 +161,10 @@ def roses(far):      # 4 m of a hedge of roses, as they grow round every field h
     return m
 
 
+@thing('murette', 420, 0)
+def murette(far): m = M(416); pise(m, 0, -.8, 0, 4.04, .5, 2.0, RED3, far, .04, 47); m.box(0, 1.2, 0, 4.08, .14, .62, tint(RED3, 1.12)); return m      # 4 m of a garden wall of earth
+
+
 @thing('seguia', 260, 0)
 def seguia(far):      # 4 m of a channel of laid stone, clear water in it
     m = M(412); R = np.random.default_rng(13); m.box(0, -.4, 0, 4.02, .62, .62, '#5f8f92', gloss=1)

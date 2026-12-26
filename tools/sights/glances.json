@@ -2066,6 +2066,32 @@
    "easeM": 50
   },
   {
+   "name": "The boy who fishes",
+   "fromM": 19372,
+   "toM": 19428,
+   "lat": 31.463909,
+   "lon": -5.971395,
+   "topM": 1.5,
+   "maxDeg": 34,
+   "backM": 2,
+   "clearM": 40,
+   "wideDeg": -10,
+   "easeM": 26
+  },
+  {
+   "name": "Storks on the tower",
+   "fromM": 20216,
+   "toM": 20284,
+   "lat": 31.470394,
+   "lon": -5.967251,
+   "topM": 21,
+   "maxDeg": 24,
+   "backM": 4,
+   "clearM": 40,
+   "wideDeg": -4,
+   "easeM": 30
+  },
+  {
    "name": "The hairpins, out of the gorge",
    "fromM": 27085,
    "toM": 27262,

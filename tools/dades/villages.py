@@ -9,7 +9,7 @@ KASBAHS = [('kasa', 1905, 92, 10), ('kasc', 2700, 86, -20), ('kasb', 3440, -17, 
 # villages on the far bank: metre, metres right, houses
 DOUARS = [(2250, 116, 12), (3130, 112, 10), (4330, 112, 14), (5040, 104, 9), (6230, 112, 12), (6880, 118, 9), (15210, 124, 14), (18330, 100, 10), (19130, 102, 11), (19720, 100, 9), (20450, 98, 12), (21020, 104, 8), (22080, 104, 12), (22620, 106, 10), (23420, 104, 10), (24180, 104, 13), (8300, 96, 10), (9640, 92, 12), (10640, 96, 12), (13680, 92, 12)]
 # hamlets by the road, one after another along the level places of the hill's side: houses and shops, then what makes each its own
-ROWS = [('h1', '7'), ('0', 'h3', '4', 'h0'), (), ('3', 'h5', '6', '1'), (), ('h4', '0', 'h2', '7'), ('5', 'h1', '3'), ('7', '4', 'h3', '2', 'h0', '6'), ('1', 'h6', '5'), ('0', '3', 'h2'), ('h5', '4', 'h1', '2'), (), ('6', 'h0', '7'), (), (), ('h3', '0'), ('5', 'h4'), (), (), ('4', 'h2'), (), ('h6', '3'), ('7', 'h5'), ('h0', '1', 'h3', '4', 'h1'), (), (), ('h2', '6', '1'), ('3', 'h4', '0'),
+ROWS = [(), (), ('5', 'h3', '1'), ('h1', '7'), ('0', 'h3', '4', 'h0'), (), ('3', 'h5', '6', '1'), (), ('h4', '0', 'h2', '7'), ('5', 'h1', '3'), ('7', '4', 'h3', '2', 'h0', '6'), ('1', 'h6', '5'), ('0', '3', 'h2'), ('h5', '4', 'h1', '2'), (), ('6', 'h0', '7'), (), (), ('h3', '0'), ('5', 'h4'), (), (), ('4', 'h2'), (), ('h6', '3'), ('7', 'h5'), ('h0', '1', 'h3', '4', 'h1'), (), (), ('h2', '6', '1'), ('3', 'h4', '0'),
         (), (), ('h1', '5', '7'), (), ('6', 'h0'), ('4', 'h5', '1'), (), ('0', 'h3', '2')]
 
 
@@ -43,7 +43,7 @@ def apply(S, api):
     KS = [W.pos(m, r) for _, m, r, _ in KASBAHS]
     for a, m, r, rot in KASBAHS:
         x, y = W.pos(m, r); s = 'right' if r > 0 else 'left'; it(a, m, s, abs(r), rot=rot, foot=False, scale=1.0 if abs(r) < 40 else 1.15)
-        if abs(r) < 30: [it('mur', m + d, s, abs(r) - 7.6, foot=False) for d in (-14, -10, -6, 6, 10, 14)]; it(f'mule{R.randrange(5)}', m - 8, s, abs(r) - 5.6, rot=R.randrange(60, 120)); folk(m + 4, s, abs(r) - 6, 3, 8)
+        if abs(r) < 30: [it('murette', m + d, s, abs(r) - 7.6, foot=False, up=-.1) for d in (-14, -10, -6, 6, 10, 14)]; it(f'mule{R.randrange(5)}', m - 8, s, abs(r) - 5.6, rot=R.randrange(60, 120)); folk(m + 4, s, abs(r) - 6, 3, 8)
     n = [douar(m, r, k, i) for i, (m, r, k) in enumerate(DOUARS)]; print('  houses in the villages across the river:', n)
     # ---- by the road
     L = [b for b in P.BENCHES if b[2] == 'left']; at = {}
@@ -51,6 +51,10 @@ def apply(S, api):
         at[a] = (a, b); free = b - a; taken = any(k[2] < 0 and a - 2 < k[1] < b + 2 for k in KASBAHS)
         if what: e = line(a + 3 if not taken or free > 110 else a + 3, s, what if not taken else what[:1]); 
         if not taken or free > 110: folk((a + b) / 2, s, 8.6, 4, free / 3)
+    # ---- Boumalne goes on past its old street: a market on both sides, the mosque, houses that thin out towards the river
+    line(200, 'left', ('h1', 'h5', '3', 'h2', 'h0', '6', 'h3', '4', 'h4', '1', '7', 'h6', '5', '0'), 10.4); line(200, 'right', ('h4', 'h0', '2', 'h6', 'h3', '1', 'h2'), 10.4); it('mosquee', 306, 'right', 13, foot=False); line(322, 'right', ('h5', '4', 'h1', '0', 'h3', '7', '3', 'h2'), 10.4)
+    line(352, 'left', ('2', 'h1', '7', 'h5', '4', 'h3', '1', 'h2', '6'), 10.8); line(436, 'right', ('6', 'h2', '1'), 10.8); line(642, 'left', ('h3', '1', '7', 'h5', '2', 'h2', '5', '1'), 11.8); line(668, 'right', ('3', 'h2', '6', '2', 'h5', '4', '0', '7'), 11.8)
+    line(566, 'left', ('h2', '3', '6', 'h1', '0', '4'), 11.5); line(606, 'right', ('5', 'h4', '1', '7', 'h0'), 11.5); [it('banc', 250 + 3.4 * i, 'left', 7.4) for i in range(5)]; tea(292, 'left', 7.8); it('potrow', 356, 'right', 7.6); it('potrow', 360.4, 'right', 7.6); [it(f'stall{(0, 2, 3, 1)[i]}', 398 + 8 * i, 'right', 7.9) for i in range(4)]; it('mule0', 440, 'left', 7.8, rot=70); folk(260, 'left', 7.6, 9, 60); folk(400, 'left', 7.6, 8, 60); folk(260, 'right', 7.6, 7, 60); folk(410, 'right', 7.0, 8, 50); folk(660, 'left', 8.4, 5, 70); folk(690, 'right', 8.4, 5, 70)
     def deco(a, k):
         a, b = at[a]; m = b - 26
         if k == 'potier': it('four', m, 'left', 13.5); [it('potrow', a + 6 + 4.3 * i, 'left', 8.0) for i in range(5)]
@@ -71,8 +75,8 @@ def apply(S, api):
     it('passerelle', 6060, 'right', P.side(6060, P.LOWER, 1) + 0, y=0, face='along') if False else None
     for m, r in ((4860, None), (19560, None), (22480, None)):
         x, y, lev, yaw = over(m); it('passerelle', m, 'right', 30, ll=W.ll7(x, y), yaw=yaw, y=round(lev + 1.7, 2), foot=False)
-    x, y, lev, yaw = over(5180, -9.5); it('laveuses', 5180, 'right', 30, ll=W.ll7(x, y), yaw=yaw + 90, foot=False, up=.0, scale=1.25); x, y, lev, yaw = over(19440, -9.2); it('pecheur', 19440, 'right', 20, ll=W.ll7(x, y), yaw=yaw + 90 - 180, foot=False, scale=1.7)
-    x, y, lev, yaw = over(21060, -9.5); it('laveuses', 21060, 'right', 30, ll=W.ll7(x, y), yaw=yaw + 90, foot=False, scale=1.25)
+    x, y, lev, yaw = over(5180, 9.6); it('laveuses', 5180, 'right', 30, ll=W.ll7(x, y), yaw=yaw + 90, foot=False, scale=1.45); x, y, lev, yaw = over(19440, 8.6); it('pecheur', 19440, 'right', 20, ll=W.ll7(x, y), yaw=yaw + 90, foot=False, scale=1.9)
+    x, y, lev, yaw = over(21060, 9.6); it('laveuses', 21060, 'right', 30, ll=W.ll7(x, y), yaw=yaw + 90, foot=False, scale=1.45)
     for m, s, l in ((3620, 'left', 7.4), (13350, 'right', 7.4), (20160, 'left', 7.4), (24340, 'left', 7.4)): it('ane', m, s, l, face='along', rot=180 if m == 13350 else 0, scale=1.15)
     for m, s, k in ((12700, 'left', 4), (15820, 'left', 5), (21900, 'left', 3), (6380, 'left', 4)): it('gens1', m + 4 * k, s, 7.6, face='along'); [it(f'mule{(0, 1, 2, 4, 1)[i]}', m + 3.9 * i, s, 7.8 + .3 * (i % 2), face='along') for i in range(k)]
     for m, s, l, k in ((9080, 'left', 12, 22), (12830, 'left', 13, 26), (14060, 'left', 11, 24), (16700, 'right', 11, 16), (17080, 'left', 12, 20), (11840, 'left', 12, 24), (13560, 'left', 12, 20), (16080, 'right', 10, 18)):      # flocks where the land is bare
@@ -82,7 +86,7 @@ def apply(S, api):
     it('tapis', 9585, 'left', 6.5, foot=False, up=.5); it('stall1', 9602, 'left', 7.4); folk(9600, 'left', 6.9, 2, 3); it('tapis', 14055, 'right', 6.5, foot=False, up=.5)
     # ---- one thing of size more on every stretch that had none: a rock by the road, a lone tower, a tent, a goat tree, a threshing floor
     BUSY = [(a, b) for a, b, *_ in P.BENCHES] + [(m - 14, m + 14) for _, m, r, _ in KASBAHS if abs(r) < 30]; kinds = ('bancb', 'tour', 'banca', 'bance', 'bancc', 'tente', 'bancd', 'ruine', 'banca', 'puits')
-    for i, m in enumerate(range(1690, 25900, 172)):
+    for i, m in enumerate(range(840, 25900, 172)):
         s = 'left' if m < P.BRIDGE else 'right'
         if any(a - 26 < m < b + 26 for a, b in BUSY) or any(a - 12 < m < b + 12 and q == s for a, b, q in P.ROCK): continue
         h = [W.beside(m + d, sg(s) * l) for d in (-7, 7) for l in (10, 22)]; steep = max(h) - min(h); k = kinds[i * 3 % 10]

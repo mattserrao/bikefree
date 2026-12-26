@@ -21,3 +21,4 @@ def apply(S, api):
     for b in S['boards']: b['front'] = True
     from .villages import pinned, tidy; tidy(S); pinned(S)
     S['placeReachM'] = {**S.get('placeReachM', {}), **{f'dd_banc{k}_vrachos': 1500 for k in 'abcde'}}
+    S['roadKit']['lie'] = {'seguia': 4, 'murette': 4, 'roses': 4, 'mur': 4}; S['noHerds'] = True
