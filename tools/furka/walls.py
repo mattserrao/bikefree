@@ -25,5 +25,5 @@ def apply(S, api):
     span = lambda q: [{**q, 'fromM': a, 'toM': b} for a, b in ((q['fromM'], min(q['toM'], LOWER[0])), (max(q['fromM'], LOWER[1]), min(q['toM'], UPPER[0])), (max(q['fromM'], UPPER[1]), q['toM'])) if b - a > 25]
     S['mountainRoad']['guardwalls'] = [p for q in S['mountainRoad']['guardwalls'] for p in span(q)]
     S['hairpinWalls']['skip'] = S['hairpinWalls'].get('skip', []) + [list(LOWER), list(UPPER)]
-    S['groundMesh'].update(easeM=[5.2, 24], terraces=[[a, b] for q in (LOWER, UPPER) for a, b in legs(*q)])
+    S['groundMesh'].update(abreast=True, easeM=[5.2, 24], terraces=[[a, b] for q in (LOWER, UPPER) for a, b in legs(*q)])
     S['place'] = [p for p in S['place'] if p['asset'] not in ('al_wehrstein', 'al_geroell', 'al_zaun')]

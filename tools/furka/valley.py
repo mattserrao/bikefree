@@ -1,6 +1,7 @@
 """The gorge from Oberwald to Gletsch, each stretch with its own trees and the Rhône loud beside it; the open valley above, its boulders, herds and huts."""
 import random
 import numpy as np
+import math
 from . import water, way
 from .things import beside, item, kit, people
 
@@ -48,12 +49,18 @@ def apply(S, api):
 
 
 WIDE = {'sv_fels0': (1.16, 1.0), 'sv_fels1': (1.72, 1.59), 'sv_fels2': (2.56, 2.49), 'sv_bachfels0': (1.22, 1.13), 'sv_bachfels1': (1.99, 1.73), 'sv_bachfels2': (2.72, 2.4), 'fu_buckel0': (5.58, 1.91), 'fu_buckel1': (3.79, 1.5), 'fu_buckel2': (7.6, 2.5)}      # how far each boulder reaches from its middle, how high it stands
+HEWN = (('hh_a_wornrock', 3.4), ('hh_b_wornrock', 4.3), ('hh_e_wornrock', 4.)); SLAB = (('hh_slabb_wornrock', 9.5), ('hh_slaba_wornrock', 13.))      # hewn granite with a skin of its own, and how far each reaches
 def clear(S):
-    """no boulder in the lane or on its edge, whichever leg of the road it lies beside"""
-    T = kit(S); keep = []
-    for q in T:
+    """no boulder in the lane or on its edge, whichever leg of the road it lies beside; the great ones as hewn granite"""
+    T = kit(S); keep = []; P = S['place']
+    for k, q in enumerate(T):
         if q['asset'] in WIDE:
-            x, y = way.xy(q['atM'], q['lat'] * (1 if q['side'] == 'right' else -1))
-            if way.metre(*way.ll(x, y))[1] < 5.3 + WIDE[q['asset']][0] * q.get('scale', 1): continue
+            s = q.get('scale', 1); reach = WIDE[q['asset']][0] * s; x, y = way.xy(q['atM'], q['lat'] * (1 if q['side'] == 'right' else -1)); la, lo = way.ll(x, y); near = way.metre(la, lo)[1]; slab = 'buckel' in q['asset']
+            if near < 5.3 + reach: continue
+            if slab and way.rise(q['atM'], q['lat'] * (1 if q['side'] == 'right' else -1), 5)[0] > 1.7: continue
+            if slab or reach > 2.6 and 'bach' not in q['asset']:
+                n, r = (SLAB if slab else HEWN)[k % (2 if slab else 3)]; z = max(.35, round(min(reach * (1.25 if slab else 1.15), near - 5.2) / r, 2)); g = way.ground(la, lo); R0 = r * z * .75; lows = [way.ground(*way.ll(x + R0 * math.cos(a), y + R0 * math.sin(a))) - g for a in (0, .8, 1.6, 2.4, 3.1, 3.9, 4.7, 5.5)]
+                if max(lows) > 3.2 * z + .6: continue      # (it would lie inside the slope)
+                P.append({'asset': n, 'y': round(min(0, min(lows) * .8 + .6 * z), 2), 'lat': la, 'lon': lo, 'pinned': True, 'overRoad': True, 'unlessBuilt': 0, 'rot': k * 61 % 360, 'scale': z, 'clearM': 3}); continue
         keep.append(q)
     T[:] = keep
