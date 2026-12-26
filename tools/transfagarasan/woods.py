@@ -41,5 +41,5 @@ def apply(S, api):
             if q and not any(a_ - 16 < q[0] < b_ + 16 for a_, b_ in plan.TUNNELS): best = (*q, s); break
         if best: it(a, best[0], best[2], best[1]); a == 'tf_busteni' and people(S, (best[0] + 8, best[2], [7.5, 10], 4, 2, 'talk', 'around')); 13000 < best[0] < 13200 and S['herdSpots'].append({'atM': round(best[0] + 14), 'side': best[2], 'lat': round(best[1] + 1, 1), 'kind': ['haflinger'], 'count': 2, 'spreadM': 3, 'walk': 0, 'scale': 1.15})
         else: print('no level ground for', a, m)
-    # ---- three short tunnels through the ribs of the mountain
-    S['mountainRoad']['tunnels'] = [{'name': f'Tunel {i + 1}', 'fromM': a, 'toM': b, 'valleySide': 1 if way.uphill((a + b) / 2) == 'left' else -1, 'hewn': {'calm': True, 'lampM': 18, 'glow': .6, 'frame': '#8c8a82', 'rock': '#5c5d5a'}, 'rock': ['#6a6b67', '#77776f', '#5d5e5b']} for i, (a, b) in enumerate(plan.TUNNELS)]
+    # ---- two short tunnels through the ribs of the mountain
+    S['mountainRoad']['tunnels'] = [{'name': f'Tunel {i + 1}', 'fromM': a, 'toM': b, 'valleySide': 1 if way.uphill((a + b) / 2) == 'left' else -1, 'hewn': {'calm': True, 'lampM': 18, 'glow': .6, 'frame': '#8c8a82', 'rock': '#5c5d5a'}, 'rock': ['#7c7c76', '#84837b', '#75756e'], 'turf': ['#6d6936', '#666232', '#746f3a']} for i, (a, b) in enumerate(plan.TUNNELS)]

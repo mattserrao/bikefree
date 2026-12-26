@@ -13,7 +13,7 @@ RIVER = [(3560, -74, 5, 4), (3800, -46, 6, 3.4), (4100, -30, 6, 3.0), (4450, -25
 # brooks that cross under the road: metre, half width, how far under the road, [metres right …] downstream
 BROOKS = [(3111, 5, 3.6, (150, 110, 70, 40, 15, 0, -15, -40, -75, -110)), (7135, 2.6, 3.4, (-46, -34, -22, -10, 0, 8, 15, 21)), (8183, 2.6, 3.6, (52, 40, 26, 12, 0, -12, -26, -44, -66))]
 BRIDGES = [(3095, 3127), (5438, 5524), (7124, 7146), (8172, 8194)]
-TUNNELS = [(16800, 16858), (17872, 17930), (22556, 22636)]
+TUNNELS = [(16800, 16858), (22576, 22634)]      # (two: as many as js/engine keeps the land out of, routes.js "bore")
 
 # ---- the Bâlea fall: its lip, the way the water runs, its height
 LIP = tuple(a + b for a, b in zip(xy(45.6262, 24.6125), (-37, -96))); FALLS = 14.; TOP, FOOT = 1573., 1450.
