@@ -101,7 +101,7 @@ def cutwalls(far):
         n, r, d = tiers(s_); i = min(n, max(0, int((o - O2) / d) + 1)); return bank(s_) + .45 + i * r + 1.05 if o < O2 + n * d + .6 else None
     N = np.c_[np.gradient(GP[:, 1]), -np.gradient(GP[:, 0])]; N /= np.hypot(*N.T)[:, None]
     for sd in (-1, 1):
-        W = GP + N * sd * HALF; T = [top(p) for p in W]; to = lambda i: (-N[i][0] * sd, 0, N[i][1] * sd)
+        W = GP + N * sd * HALF; T = [top(p) or (5.2 if gate_at() + 1.5 < GM[i] < plan.IN - 34 else None) for i, p in enumerate(W)]; to = lambda i: (-N[i][0] * sd, 0, N[i][1] * sd)
         for i in range(len(W) - 1):
             if T[i] is None or T[i + 1] is None: continue
             a, b = W[i], W[i + 1]; h = max(T[i], T[i + 1]); q = lambda p, y, e=0: (p[0] + N[i][0] * sd * e, y, -(p[1] + N[i][1] * sd * e)); c = tint(CONC2 if (i // 6) % 2 else CONC, .95)
@@ -110,7 +110,7 @@ def cutwalls(far):
     # its floor: concrete slabs from the gate to the track
     for i in range(0, len(GP) - 3, 3):
         if GM[i] < gate_at() - 9: continue
-        a, b = GP[i], GP[i + 3]; q = lambda p, j, w: (p[0] + N[j][0] * w, .03, -(p[1] + N[j][1] * w)); far_ = min(HALF + .1, 9)
+        a, b = GP[i], GP[i + 3]; q = lambda p, j, w: (p[0] + N[j][0] * w, .05, -(p[1] + N[j][1] * w)); far_ = min(HALF + .1, 9)
         for w0, w1 in ((-far_, 0), (0, far_)):
             c = [(p[0] + N[j][0] * w, p[1] + N[j][1] * w) for p, j, w in ((a, i, w0), (b, i + 3, w0), (b, i + 3, w1), (a, i, w1))]
             if min(ohere(v)[1] for v in c) < -.6 : continue

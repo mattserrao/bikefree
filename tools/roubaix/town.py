@@ -38,7 +38,7 @@ def apply(S, api):
     q = ahead(23, 60); f = -H(LEGS[22][0]); big('rx_hall', q, f, 47, 18, 2)
     RX = [f'rx_h{k}' for k in range(8)]; api['streets_town'] = []
     for i, (m_, sd, L_, tn) in enumerate(((19905, -1, 120, 0), (20030, 1, 120, 0), (20290, -1, 130, 0), (20440, 1, 130, 0), (20620, -1, 130, 0), (20760, 1, 120, 0), (20985, -1, 130, 0), (21060, 1, 130, 0), (21240, -1, 130, 0), (21300, 1, 110, 0))): cross(m_, sd, L_, RX, seed=40 + i, front=6.2, turn=tn, hw=3.0, name='Rue des Filatures')
-    n['town'] = sum(row(Y, beside_line(a, b, sd * d), -sd, RX, SIZE, gap=.05, seed=90 + k) for k, (a, b, sd, d) in enumerate(((19822, 20120, -1, 6.95), (19822, 20230, 1, 6.95), (20230, 20770, -1, 6.95), (20300, 20770, 1, 6.95), (20792, 21490, -1, 10.3), (20792, 21490, 1, 10.3))))
+    n['town'] = sum(row(Y, beside_line(a, b, sd * d), -sd, RX, SIZE, gap=.05, seed=90 + k) for k, (a, b, sd, d) in enumerate(((19822, 20770, -1, 6.95), (19822, 20770, 1, 6.95), (20792, 21490, -1, 10.3), (20792, 21490, 1, 10.3))))
     big('rx_mill1', off(19660, -34), off(19660, 0) - off(19660, -34), 36, 16); big('rx_mill0', off(20930, -72), off(20930, 0) - off(20930, -72), 46, 17); big('rx_stack', off(20880, -96), (0, 1), 7, 7); big('rx_stack2', off(20480, 88), (0, 1), 7, 7); big('rx_stack', off(20100, -90), (0, 1), 7, 7)
     # ---- both sides of every side street, then a second row behind the first
     for ln, hs, front, seed in lines:

@@ -98,7 +98,8 @@ def far():
     f = os.path.join(B.ROOT, 'routes/scenes/roubaix-far.json'); json.dump(d, open(f, 'w'), separators=(',', ':')); print('  far', os.path.getsize(f) // 1024, 'KB')
 
 
-PAINT = None
+CROSS = (13660, 14900); LANE = 14182
+def side_of(X, Y, m): i = np.clip((m / 2).astype(int), 1, len(L) - 2); u = L[i + 1] - L[i - 1]; return (X - L[i, 0]) * u[..., 1] - (Y - L[i, 1]) * u[..., 0]
 def paint(X, Y, D, m, cn, x0, y1, nx, ny):
     """textures/land/roubaix.webp: above the colours, below how thick (red)"""
     k = 2; X, Y, D, m = (q[::k, ::k] for q in (X, Y, D, m)); h, w = X.shape; rgb = lambda s: np.array([int(s[i:i + 2], 16) for i in (1, 3, 5)], float); mix = lambda a, b, t: a + (b - a) * np.clip(t, 0, 1)[..., None]
@@ -108,6 +109,14 @@ def paint(X, Y, D, m, cn, x0, y1, nx, ny):
     s0, s1 = plan.SECT['haveluy']; coal = smooth(26, 9, D) * smooth(s0 - 60, s0 + 80, m) * smooth(s1 + 60, s1 - 60, m) * smooth(.34, .52, f(30, 90) + .12); C = mix(C, rgb('#37332f'), coal); A = np.maximum(A, coal)
     for key, edge, t in (('arenberg', 12.5, '#4c3d2e'), ('mons', 11.5, '#6a543c'), ('arbre', 13.5, '#6e5a42'), ('hem', 11.0, '#8a7352')):      # the mud the crowds and the wheels have made along the stones
         s0, s1 = plan.SECT[key]; q = smooth(edge + 3, edge - 3, D * (1 + .5 * (f(22, 91) - .5))) * smooth(s0 - 20, s0 + 20, m) * smooth(s1 + 20, s1 - 20, m) * smooth(.24, .46, f(36, 92) + .14); C = mix(C, rgb(t), smooth(0, .3, q)); A = np.maximum(A, q)
+    cnp = cn[::k, ::k]; sd = side_of(X, Y, m)
+    # the crossroads: a farm's corner trodden bare by a day of feet, straw thrown over the worst of it; the lane that crosses there
+    a, b = CROSS; q = smooth(52, 30, D * (1 + .35 * (f(44, 93) - .5))) * smooth(a - 40, a + 40, m) * smooth(b + 40, b - 40, m); C = mix(C, rgb('#7c6446'), smooth(0, .4, q)); C = mix(C, rgb('#b89a5e'), q * smooth(.50, .66, f(17, 94)) * .8); A = np.maximum(A, q)
+    c0, u0 = plan.at(LANE), plan.way(LANE); al = (X - c0[0]) * u0[0] + (Y - c0[1]) * u0[1]; ac = (X - c0[0]) * u0[1] - (Y - c0[1]) * u0[0]; q = smooth(4.6, 3.0, np.abs(al)) * smooth(520, 480, np.abs(ac)); C = mix(C, rgb('#9a8a6e'), q); A = np.maximum(A, q)
+    # the canal's towpath, setts and cinders; the mills' yard on the far bank
+    a, b = plan.C[20] + 180, plan.C[22] - 380; q = smooth(a - 30, a + 30, m) * smooth(b + 30, b - 30, m) * (D < 300) * np.where((sd > 0) | (D < 6), 1, 0) * smooth(92, 84, D) * smooth(CW / 2 - .5, CW / 2 + 1, cnp); C = mix(C, rgb('#857b69'), q); C = mix(C, rgb('#6b645a'), q * smooth(.48, .62, f(26, 95))); A = np.maximum(A, q)
+    # inside the velodrome's walls: bare ground under the steps, not grass
+    r = np.hypot(X, np.maximum(0, np.abs(Y) - plan.LS / 2)); q = smooth(39, 41, r) * smooth(66, 63, r); q = np.maximum(q, smooth(9, 7.5, D) * smooth(plan.GATE_M - 14, plan.GATE_M - 6, m)); C = mix(C, rgb('#a39a8c'), q); A = np.maximum(A, q)
     P = np.zeros((h * 2, w, 3), np.uint8); P[:h] = np.clip(ndimage.gaussian_filter(C, (.6, .6, 0)), 0, 255); P[h:, :, 0] = np.clip(A, 0, 1) * 255; o = os.path.join(B.ROOT, 'textures/land/roubaix.webp'); os.makedirs(os.path.dirname(o), exist_ok=True)
     n_, w_ = plan.ll(x0 - CELL / 2, y1 + CELL / 2); s_, e_ = plan.ll(x0 - CELL / 2 + w * k * CELL, y1 + CELL / 2 - h * k * CELL); box = [round(v, 6) for v in (n_, s_, w_, e_)]; Image.fromarray(P).save(o, quality=84, method=6); json.dump(box, open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'paint_box.json'), 'w')); print('  paint', P.shape, os.path.getsize(o) // 1024, 'KB', box)
 

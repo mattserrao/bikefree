@@ -22,10 +22,11 @@ def person(m, x=0, z=0, turn=0, y=0, k=1.0, shirt='#c8283a', legs='#26324a', hai
 # ---------------------------------------------------------------------------------------------------------------- the canal
 @thing('cn_bridge', reach=3000)
 def canalbridge(far):
-    """a riveted bowstring bridge, its road 44 m long; y 0: the road's height at its middle"""
+    """a riveted bowstring bridge, its road 44 m long; y 0: the asphalt at its middle"""
     from . import plan; m = K(1100); L2, W = 21.0, 5.6; g = '#4f6a66'; n = 8 if far else 14; X = np.linspace(-L2, L2, n + 1); Y = lambda z: 5.2 * (1 - (z / L2) ** 2)
-    H0 = plan.height(plan.CANAL_M); drop = lambda z: plan.height(plan.CANAL_M - z) - H0
-    for a, b in zip(X, X[1:]): m.box(0, -.95 + drop((a + b) / 2), (a + b) / 2, 2 * W + .4, .78, b - a + .02, '#565c5a'); m.face((-W, .10 + drop(a), a), (W, .10 + drop(a), a), (W, .10 + drop(b), b), (-W, .10 + drop(b), b), '#4c4b4a', (0, 1, 0)); m.face((-W, -.6, a), (W, -.6, a), (W, .10 + drop(a), a), (-W, .10 + drop(a), a), '#4c4b4a', (0, 0, -1)) if a == X[0] else None; m.face((-W, -.6, b), (W, -.6, b), (W, .10 + drop(b), b), (-W, .10 + drop(b), b), '#4c4b4a', (0, 0, 1)) if b == X[-1] else None; [m.face((e - .05, .115 + drop(a), a), (e + .05, .115 + drop(a), a), (e + .05, .115 + drop(b), b), (e - .05, .115 + drop(b), b), '#c9c4b8', (0, 1, 0)) for e in (0,) if int(round(a / 2.7)) % 2 == 0]
+    H0 = plan.rode(plan.CANAL_M); drop = lambda z: plan.rode(plan.CANAL_M + z) - H0
+    E = np.linspace(-27, 27, 19); [m.face((-W, .03 + drop(a), a), (W, .03 + drop(a), a), (W, .03 + drop(b), b), (-W, .03 + drop(b), b), '#504c47', (0, 1, 0)) for a, b in zip(E, E[1:]) if abs(a + b) / 2 > L2 - 1.6]
+    for a, b in zip(X, X[1:]): m.box(0, -.95 + drop((a + b) / 2), (a + b) / 2, 2 * W + .4, .78, b - a + .02, '#565c5a'); m.face((-W, .03 + drop(a), a), (W, .03 + drop(a), a), (W, .03 + drop(b), b), (-W, .03 + drop(b), b), '#504c47', (0, 1, 0)); m.face((-W, -.6, a), (W, -.6, a), (W, .03 + drop(a), a), (-W, .03 + drop(a), a), '#504c47', (0, 0, -1)) if a == X[0] else None; m.face((-W, -.6, b), (W, -.6, b), (W, .03 + drop(b), b), (-W, .03 + drop(b), b), '#504c47', (0, 0, 1)) if b == X[-1] else None; [m.face((e - .05, .045 + drop(a), a), (e + .05, .045 + drop(a), a), (e + .05, .045 + drop(b), b), (e - .05, .045 + drop(b), b), '#c9c4b8', (0, 1, 0)) for e in (0,) if int(round(a / 2.7)) % 2 == 0]
     for s in (-1, 1):
         for a, b in zip(X, X[1:]):
             m.rod((s * W, Y(a) + .15, a), (s * W, Y(b) + .15, b), .26, .26, 4, g); m.box(s * W, -.55 + drop(a), (a + b) / 2, .34, .75, b - a + .04, g)
@@ -164,6 +165,28 @@ def tent(far):      # a big white marquee, its sides open
     m.box(0, 0, D - 1.6, 9, 1.05, .6, WOOD); [m.ball(x, 2.55, D / 2, .16, '#ffe6b8', 6, .9) for x in (-5, 0, 5)]
     if not far: [m.lathe(-3.6 + i * .8, 1.05, D - 1.6, [(.05, 0), (.05, .22), (.02, .32)], 5, ['#6a3a20', '#e0a83a', '#3f6a4a'][i % 3]) for i in range(10)]
     return m
+def flagpole(k):
+    def f(far):      # a tall flag among the crowd, its cloth caught in the wind
+        m = K(1141 + k); m.rod((0, 0, 0), (0, 8.6, 0), .05, .035, 5, '#d8d4c8'); B = [('#22408c', '#f4f5f0', '#c8283a'), ('#f2cf1c', '#f2cf1c', '#2d4a9a'), ('#c8283a', '#f4f5f0', '#c8283a'), ('#2f6fc0', '#f4f5f0', '#2f6fc0')][k]; n = 9; z = lambda x: .22 * math.sin(x * 2.6 + k) * x / 3; X = np.linspace(0, 3.2, n + 1)
+        [m.quad((a, 6.6 - .06 * a * a, z(a)), (b, 6.6 - .06 * b * b, z(b)), (b, 8.5 - .05 * b * b, z(b)), (a, 8.5 - .05 * a * a, z(a)), B[min(2, i // 3)], both=True) for i, (a, b) in enumerate(zip(X, X[1:]))]; return m
+    return f
+for _k in range(4): thing(f'rc_flag{_k}', reach=700, foot=.2)(flagpole(_k))
+@thing('rc_car', reach=420, foot=.9)
+def car(far):      # an old French hatchback, no make's own
+    m = K(1146); n = 8 if far else 14
+    def body():
+        P = [(-.80, .32), (-.84, .62), (-.78, .86), (.78, .86), (.84, .62), (.80, .32)]
+        for (a, b), (c, d) in zip(P, P[1:]): m.quad((a, b, -1.85), (a, b, 1.85), (c, d, 1.85), (c, d, -1.85), '#ffffff'); 
+        for z, t in ((-1.85, -1), (1.85, 1)): m.face((-.80, .32, z), (.80, .32, z), (.80, .84, z), (-.80, .84, z), '#ffffff', (0, 0, t))
+        for s in (-1, 1): m.face((s * .82, .32, -1.85), (s * .82, .32, 1.85), (s * .80, .86, 1.85), (s * .80, .86, -1.85), '#ffffff', (s, 0, 0))
+        m.face((-.62, 1.42, -.45), (.62, 1.42, -.45), (.62, 1.42, 1.25), (-.62, 1.42, 1.25), '#ffffff', (0, 1, 0))
+    m.paint(body); m.face((-.76, .86, -1.05), (.76, .86, -1.05), (.62, 1.42, -.45), (-.62, 1.42, -.45), '#2c363c', (0, .5, -1), 0, .6); m.face((-.76, .86, 1.8), (.76, .86, 1.8), (.62, 1.42, 1.25), (-.62, 1.42, 1.25), '#2c363c', (0, .5, 1), 0, .6); [m.face((s * .78, .86, -1.05), (s * .78, .86, 1.8), (s * .63, 1.42, 1.25), (s * .63, 1.42, -.45), '#2c363c', (s, .3, 0), 0, .6) for s in (-1, 1)]
+    [m.lathe(s * .70, .32, z, [(.02, 0), (.32, 0), (.32, .16), (.02, .16)], n, '#232323', axis=(s, 0, 0)) for s in (-1, 1) for z in (-1.15, 1.15)]; [m.box(s * .58, .60, -1.87, .24, .16, .05, '#f4f1ea', glow=.2) for s in (-1, 1)]; [m.box(s * .62, .60, 1.87, .18, .16, .05, '#b8322a') for s in (-1, 1)]; m.box(0, .36, -1.88, 1.5, .14, .08, '#8a9094'); return m
+@thing('rc_screen', reach=900, foot=.6)
+def screen(far):      # the big screen: the race as the helicopter sees it, three riders on a ribbon of stones between fields
+    m = K(1147); [m.lattice((x, 0, .4), (x, 7.4, .4), (.8, .7), 4, '#5d6a6c', .06) for x in (-4.4, 4.4)]; m.box(0, 2.5, .2, 9.4, 5.3, .5, '#1c2024'); z = -.08; m.F(-4.4, 4.4, 2.8, 7.5, z, '#6f8a3a', .5); m.F(-4.4, 4.4, 6.0, 7.5, z - .005, '#8a9aa8', .5); m.quad((.9, 2.8, z - .01), (-2.6, 2.8, z - .01), (.05, 6.0, z - .01), (.45, 6.0, z - .01), '#a59a86', .55); m.quad((4.4, 2.8, z - .012), (2.0, 2.8, z - .012), (.8, 6.0, z - .012), (4.4, 6.0, z - .012), '#d8c02c', .5)
+    for x, y, c, k in ((-.8, 3.3, '#f07a24', 1.0), (.1, 4.0, '#c8283a', .7), (-.2, 4.6, '#2f6fc0', .5)): m.F(x - .16 * k, x + .16 * k, y, y + .75 * k, z - .02, '#26292b', .3); m.F(x - .24 * k, x + .24 * k, y + .55 * k, y + 1.1 * k, z - .025, c, .6); m.F(x - .13 * k, x + .13 * k, y + 1.08 * k, y + 1.32 * k, z - .025, '#f4f1ea', .6)
+    m.F(-4.2, -1.2, 6.9, 7.35, z - .02, '#22408c', .5); m.word('8 KM', -2.7, 6.97, z - .03, .3, '#f4f1ea', glow=.7, bold=.2); return m
 @thing('rc_bales', reach=320, foot=.8)
 def bales(far): m = K(1139); [m.box(x, y, 0, 1.15, .52, .62, tint('#cdaa5e', k)) for x, y, k in ((-1.2, 0, .95), (0, 0, 1.02), (1.2, 0, .9), (-.6, .52, 1.0), (.6, .52, .94))]; return m
 @thing('rc_flagpole', reach=700, foot=.4)

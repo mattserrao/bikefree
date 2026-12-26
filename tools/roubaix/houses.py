@@ -13,6 +13,10 @@ def door(m, x, w, h, col, far, lit=0, step=True):
     if far: return
     for s in (-1, 1): m.box(x + s * (w / 2 + .09), 0, -.05, .18, h + .42, .12, STONE)
     m.F(x - w * .32, x + w * .32, .4, h * .45, -.045, tint(col, .82)); m.F(x - w * .32, x + w * .32, h * .52, h * .92, -.045, tint(col, 1.18)); step and m.box(x, 0, -.2, w + .3, .15, .5, STONE)
+def shopwin(m, a, b, y0, y1, z, far, k=0):      # a shop's window: dim within, a lit strip under its lintel, goods on the sill
+    m.F(a, b, y0, y1, z, '#3a3630', 0, .45); m.F(a + .06, b - .06, y1 - .28, y1 - .04, z - .01, '#ffcf8a', .55); w = b - a; C = [['#c9a05a', '#b8834a', '#dcb878'], ['#7a2a2a', '#e8dcc0', '#3f6a4a'], ['#2f5a8a', '#e8dcc0', '#c8283a']][k % 3]
+    n = max(2, int(w / (.75 if far else .42))); [m.F(a + w * (i + .2) / n, a + w * (i + .85) / n, y0 + .04, y0 + .28 + .34 * m.R.random(), z - .012, tint(C[i % 3], .8 + .3 * m.R.random()), .08) for i in range(n)]
+    if not far: [m.F(a + w * t - .03, a + w * t + .03, y0, y1, z - .02, WHITE) for t in (.5,)]; m.F(a, b, y0 + (y1 - y0) * .72, y0 + (y1 - y0) * .72 + .05, z - .02, WHITE)
 def shell(m, W, D, H, brick, far, sides=True, back=True):      # four walls
     n = max(1, round(W / 3.2)); m.wall(-W / 2, W / 2, 0, H, 0, brick, n=1 if far else n)
     if back: m.face((-W / 2, 0, D), (W / 2, 0, D), (W / 2, H, D), (-W / 2, H, D), tint(brick, .86), (0, 0, 1))
@@ -122,7 +126,7 @@ def vhouse(k):
         n = max(2, round(W / 2.5)); X = np.linspace(-W / 2, W / 2, n + 1); X = (X[1:] + X[:-1]) / 2; dd = {0: 1, 1: 2, 2: 0, 3: 2, 4: 1, 5: 1}[k]
         shop = k in (2, 4)
         if shop:
-            x0, x1 = (-W / 2 + 2.6, W / 2 - .5) if dd == 0 else (-W / 2 + .5, W / 2 - .5); col = ['#2f4a3a', '#6b2f26'][k == 4]; m.F(x0, x1, .1, 3.2, -.05, col); q = [(x0 + .3, (x0 + x1) / 2 - (.6 if dd else .15)), ((x0 + x1) / 2 + (.6 if dd else .15), x1 - .3)]; [m.F(a, b, .75, 2.5, -.08, tint('#b99c74', .95), .22, .35) for a, b in q]; not far and [m.F(a + (b - a) * t - .035, a + (b - a) * t + .035, .75, 2.5, -.09, WHITE) for a, b in q for t in (.33, .66)]; m.box((x0 + x1) / 2, 2.65, -.1, x1 - x0, .55, .16, tint(col, 1.1)); m.word(['CAFE', 'BOULANGERIE'][0] if k == 2 else 'BOULANGER', (x0 + x1) / 2, 2.76, -.2, .32, '#f0e2b0', bold=.18); dd and m.F((x0 + x1) / 2 - .5, (x0 + x1) / 2 + .5, .12, 2.5, -.09, tint(col, .7)); dd == 0 and door(m, X[0] + .1, 1.0, 2.15, sh, far)
+            x0, x1 = (-W / 2 + 2.6, W / 2 - .5) if dd == 0 else (-W / 2 + .5, W / 2 - .5); col = ['#2f4a3a', '#6b2f26'][k == 4]; m.F(x0, x1, .1, 3.2, -.05, col); q = [(x0 + .3, (x0 + x1) / 2 - (.6 if dd else .15)), ((x0 + x1) / 2 + (.6 if dd else .15), x1 - .3)]; [shopwin(m, a, b, .75, 2.5, -.08, far, 0 if k == 4 else 1) for a, b in q]; m.box((x0 + x1) / 2, 2.65, -.1, x1 - x0, .55, .16, tint(col, 1.1)); m.word(['CAFE', 'BOULANGERIE'][0] if k == 2 else 'BOULANGER', (x0 + x1) / 2, 2.76, -.2, .32, '#f0e2b0', bold=.18); dd and m.F((x0 + x1) / 2 - .5, (x0 + x1) / 2 + .5, .12, 2.5, -.09, tint(col, .7)); dd == 0 and door(m, X[0] + .1, 1.0, 2.15, sh, far)
             if not far: m.quad((x0, 3.2, -.1), (x1, 3.2, -.1), (x1, 2.75, -1.35), (x0, 2.75, -1.35), ['#c8283a', '#e8dcc0'][k == 4], both=True); m.quad((x0, 2.75, -1.35), (x1, 2.75, -1.35), (x1, 2.5, -1.37), (x0, 2.5, -1.37), WHITE, both=True)
         else:
             for i, x in enumerate(X):
@@ -181,7 +185,7 @@ def town(k):
         m.F(-W / 2, W / 2, .02, .7, -.02, '#5a5450'); sidewin(m, W, D, [(D * q, fh + .9 + uh * j) for j in range(lv - 1) for q in (.3, .7)], far)
         if kind in ('shop', 'corner'):
             x0, x1 = -W / 2 + .35, W / 2 - .35; m.F(x0, x1, .1, 3.35, -.06, pal); q = np.linspace(x0 + .2, x1 - .2, n + 1); mid = n // 2
-            for i in range(n): a, b = q[i] + .1, q[i + 1] - .1; m.F(a, b, .65 if i != mid else .1, 2.55, -.09, tint('#c9a878', .8 + .2 * m.R.random()), .30, .35)
+            for i in range(n): a, b = q[i] + .1, q[i + 1] - .1; shopwin(m, a, b, .65, 2.55, -.09, far, k + i) if i != mid else m.F(a, b, .1, 2.55, -.09, tint(pal, .7), 0, .3)
             m.box(0, 2.75, -.14, x1 - x0, .62, .22, tint(pal, 1.12)); m.word(['', 'CHEZ LOUIS', '', 'ESTAMINET', '', '', 'GRAND CAFE'][k], 0, 2.88, -.27, .36, '#f0dca8', bold=.18, glow=.35)
             if not far: m.quad((x0, 3.4, -.12), (x1, 3.4, -.12), (x1, 2.9, -1.5), (x0, 2.9, -1.5), ['', '#c8283a', '', '#2d4a9a', '', '', '#f0e6d0'][k], both=True); m.quad((x0, 2.9, -1.5), (x1, 2.9, -1.5), (x1, 2.62, -1.52), (x0, 2.62, -1.52), WHITE, both=True)
         else: door(m, X[0], 1.15, 2.5, pal, far, .6 if k % 2 else 0); [m.win(x, 1.1, 1.25, 1.9, 0, far, .6 if (i + k) % 2 else 0, lintel=band) for i, x in enumerate(X[1:])]

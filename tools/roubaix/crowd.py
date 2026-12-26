@@ -10,9 +10,9 @@ def apply(S, api):
     c = lambda a, b, per, rows, cheer, name, **o: (m(a), m(b), per, rows, cheer, name)
     A0, A1 = s['arenberg']; X0, X1 = 13640, 14900
     K = [c(6, 290, .8, 2, .7, 'Wallers-Arenberg'), c(430, 640, .7, 2, .7, 'La fosse'), c(1090, 1230, .8, 2, .7, 'Wallers-Arenberg'), c(s['haveluy'][0] + 20, s['haveluy'][0] + 260, .6, 2, .8, 'Secteur d’Haveluy'),
-         c(A0 + 20, A0 + 830, 1.5, 4, .95, 'Trouée d’Arenberg'), c(A0 + 836, A0 + 1600, 1.35, 4, .95, 'Trouée d’Arenberg'), c(A0 + 1606, A1 - 40, 1.5, 4, .95, 'Trouée d’Arenberg'), c(s['mons'][0] + 20, s['mons'][0] + 310, .7, 2, .85, 'Secteur de Mons-en-Pévèle'), c(9560, 9720, .8, 2, .85, 'Mons-en-Pévèle'),
-         c(11880, 12180, .7, 2, .8, 'Camphin-en-Pévèle'), c(X0, X0 + 420, 1.6, 4, .97, 'Carrefour de l’Arbre'), c(X0 + 426, X1, 1.6, 4, .97, 'Carrefour de l’Arbre'), c(s['hem'][0] + 30, s['hem'][0] + 300, .7, 2, .85, 'Secteur de Hem'), c(17000, 17190, .6, 2, .85, 'Secteur de Hem'),
-         c(19660, 19722, .8, 2, .8, 'Le pont'), c(20260, 20480, .8, 2, .9, 'Roubaix'), c(20800, GATE_M - 14, 1.3, 3, .95, 'Boulevard du Vélodrome')]
+         c(A0 + 20, A0 + 830, 1.2, 4, .95, 'Trouée d’Arenberg'), c(A0 + 836, A0 + 1600, 1.15, 4, .95, 'Trouée d’Arenberg'), c(A0 + 1606, A1 - 40, 1.2, 4, .95, 'Trouée d’Arenberg'), c(s['mons'][0] + 20, s['mons'][0] + 310, .7, 2, .85, 'Secteur de Mons-en-Pévèle'), c(9560, 9720, .8, 2, .85, 'Mons-en-Pévèle'),
+         c(11880, 12180, .7, 2, .8, 'Camphin-en-Pévèle'), c(X0, X0 + 420, 1.4, 4, .97, 'Carrefour de l’Arbre'), c(X0 + 426, X1, 1.4, 4, .97, 'Carrefour de l’Arbre'), c(s['hem'][0] + 30, s['hem'][0] + 300, .7, 2, .85, 'Secteur de Hem'), c(17000, 17190, .6, 2, .85, 'Secteur de Hem'),
+         c(19660, 19722, .8, 2, .8, 'Le pont'), c(20260, 20480, .8, 2, .9, 'Roubaix'), c(20800, GATE_M - 14, 1.15, 3, .95, 'Boulevard du Vélodrome')]
     R = S['raceDay'] = race(FINM, END, K, ['PAVÉS ♥', 'LE CARREFOUR', 'PLEIN NORD', 'ROUBAIX !'], 81, kom=[])
     A = {k: m(v) for k, v in dict(a0=A0, a1=A1).items()}
     for q in R['crowd']:
