@@ -189,7 +189,8 @@ def lowbridge(far):
         m.box(0, -2.6, z + sd * 1.7, W + 2.2, Y + 2.5, 3.4, '#8f8674'); [ashlar(m, -W / 2 - 1.1, W / 2 + 1.1, -2.6, Y - .1, z + s, k, far, 7) for s, k in ((sd * 0 - sd * .01, -sd),)]
         for sx in (-1, 1): x = sx * (W / 2 + 1.12); [m.quad((x, y0, z), (x, y0, z + sd * 3.4), (x, y0 + .58, z + sd * 3.4), (x, y0 + .58, z), LIME[(j + sx) % 5], both=True) for j, y0 in enumerate(np.arange(-2.6, Y - .5, .62))]
         m.box(0, Y - .12, z + sd * 1.6, W + 2.6, .34, 3.7, '#cdc3ae')
-        for j in range(7): h = Y * (1 - (j + .5) / 7.5); m.box(0, -2.6, z + sd * (4.4 + j * 2.2), W + .6, h + 2.6, 2.3, '#7d7a4a'); m.box(0, h, z + sd * (4.4 + j * 2.2), 3.4, .05, 2.3, GRAVEL)
+        a, b, w = z + sd * 3.3, z + sd * 20.5, W / 2 + .9; m.quad((-w, Y - .1, a), (w, Y - .1, a), (w + 1.5, -.6, b), (-w - 1.5, -.6, b), '#7a7c3e', both=True); m.quad((-1.7, Y - .04, a), (1.7, Y - .04, a), (1.7, -.5, b), (-1.7, -.5, b), GRAVEL, both=True)      # the lane down, a grassy ramp
+        for sx in (-1, 1): m.quad((sx * w, Y - .1, a), (sx * (w + 5.2), -2, a), (sx * (w + 1.5), -2, b), (sx * (w + 1.5), -.6, b), '#6f7239', both=True)
     for s, z_ in ((-1, 0),):      # its board, on the side the rider comes from
         x = -W / 2 - .34; m.box(x, Y - .38, .1, .08, .82, 4.6, '#f3efe2'); far or lettersx(m, 'LOW BRIDGE', x - .05, Y - .20, .1, .52, '#24303c', -1, 4.2); far or lettersx(m, 'LOW BRIDGE', x + .10 + W + .68, Y - .20, .1, .52, '#24303c', 1, 4.2); m.box(-x, Y - .38, .1, .08, .82, 4.6, '#f3efe2')
     C = ('#c8322a', '#f3efe2', '#2f6fa0', '#e8a82a', '#3f8a5a', '#a85a8a')
@@ -232,10 +233,12 @@ def warehouse(far):      # the canal warehouse at the basin: three floors of bri
     for x, y, c in ((-5.6, 0, 0), (-4.8, 0, 0), (-5.2, .82, 0), (4.6, 0, 0)): m.lathe(x, .42 + y, -D / 2 - 1.6, [(.27, 0), (.35, .42), (.27, .84), (.01, .85)], 10 if not far else 6, '#9a7448')
     [m.box(x, .42, -D / 2 - 1.5, .9, .8, .9, '#c9a878') for x in (3, 5.8)]; [m.box(3.2, 1.22, -D / 2 - 1.5, .8, .7, .8, '#b8925e')]; return m
 @thing('gristmill', 900, 0)
-def gristmill(far):      # the grist mill: cobblestone below, red boards above, a tall roof with a sack hoist; its wheel turns by itself (millwheel, on its −x end)
-    m = M(101); W, D, H = 14., 10.5, 7.4; m.box(0, -3.5, 0, W + .3, 6.6, D + .3, STONE); cobble(m, W + .3, D + .3, .1, 3.0, far); clap(m, 0, 3.1, 0, W, H, D, '#9c3a2c', far, .34); corners(m, 0, 3.1, 0, W, H, D); gable(m, 0, 3.1 + H, 0, W, D, 4.6, '#9c3a2c', '#6a6259', far, .6, 10); z = -D / 2
+def gristmill(far, name='CAMILLUS MILLS', col='#9c3a2c'):      # the grist mill: cobblestone below, red boards above, a tall roof with a sack hoist; its wheel turns by itself (millwheel, on its −x end)
+    m = M(101); W, D, H = 14., 10.5, 7.4; m.box(0, -3.5, 0, W + .3, 6.6, D + .3, STONE); cobble(m, W + .3, D + .3, .1, 3.0, far); clap(m, 0, 3.1, 0, W, H, D, col, far, .34); corners(m, 0, 3.1, 0, W, H, D); gable(m, 0, 3.1 + H, 0, W, D, 4.6, col, '#6a6259', far, .6, 10); z = -D / 2
     for f in range(2): rowwin(m, (-4.7, -2.2, 2.2, 4.7), 4.0 + f * 3.3, z, 1.1, 1.8, far, -1); rowwin(m, (-4, 0, 4), 4.0 + f * 3.3, D / 2, 1.1, 1.8, far, 1); [sidewin(m, sd * W / 2, 4.0 + f * 3.3, (-3, 0, 3), 1.1, 1.8, far, sd) for sd in (-1, 1)]; m.box(0, 3.5 + f * 3.4, z - .06, 1.9, 2.5, .1, WHITE); m.box(0, 3.55 + f * 3.4, z - .1, 1.65, 2.3, .1, REDD)
-    m.box(0, .1, z - .25, 2.2, 2.7, .1, WHITE); m.box(0, .1, z - .3, 1.95, 2.5, .1, REDD); m.box(0, 12.3, z - 1.1, 1.6, 1.5, 2.2, '#9c3a2c'); hip(m, 0, 13.8, z - 1.1, 1.6, 2.2, 1.0, '#6a6259', 1, .3, .02, .02, 3); m.box(0, 10.45, z - .08, 9.0, 1.1, .08, '#f3efe2'); far or write(m, 'CAMILLUS MILLS', 0, 10.66, z - .14, .74, '#24303c', most=8.5); m.box(-W / 2 - 1.6, 5.2, -1, .5, .3, 9, TIMBERD); return m
+    m.box(0, .1, z - .25, 2.2, 2.7, .1, WHITE); m.box(0, .1, z - .3, 1.95, 2.5, .1, REDD); m.box(0, 12.3, z - 1.1, 1.6, 1.5, 2.2, col); hip(m, 0, 13.8, z - 1.1, 1.6, 2.2, 1.0, '#6a6259', 1, .3, .02, .02, 3); m.box(0, 10.45, z - .08, 9.0, 1.1, .08, '#f3efe2'); far or write(m, name, 0, 10.66, z - .14, .74, '#24303c', most=8.5); m.box(-W / 2 - 1.6, 5.2, -1, .5, .3, 9, TIMBERD); return m
+@thing('amboymill', 900, 0)
+def amboymill(far): return gristmill(far, 'AMBOY MILLS', '#d9cba6')
 @thing('millwheel', 900, 0)
 def millwheel(far):      # and its wheel, made round 0, 0, 0 in the x-y plane
     m = M(102); R_, n = 3.2, 18 if not far else 10
@@ -282,6 +285,8 @@ def church(far):      # the village church, front −z: white boards, a pillared
     m.box(0, .1, z - 1.8, W, .62, 3.8, '#cdc3ae'); m.box(0, -.4, z - 4.0, W - 1, .8, 1.2, '#cdc3ae'); [(m.box(x, .7, z - .06, 1.7, 3.4, .1, WHITE), m.box(x, .7, z - .1, 1.35, 3.1, .1, GREEND)) for x in (-3, 0, 3)]; y = 9.6
     for w, h in ((4.2, 4.4), (3.2, 3.4), (2.3, 2.0)): m.box(0, y, z + 2.4, w, h, w, col); m.box(0, y + h, z + 2.4, w + .6, .3, w + .6, WHITE); [(m.box(0, y + .7, z + 2.4 + sd * w / 2, w * .42, h * .62, .1, '#4a565c'), m.box(sd * w / 2, y + .7, z + 2.4, .1, h * .62, w * .42, '#4a565c')) for sd in (-1, 1)]; y += h + .3
     m.lathe(0, y, z + 2.4, [(1.35, 0), (1.2, .3), (.05, 9.2)], 8, '#5b6266'); m.ball(0, y + 9.4, z + 2.4, .22, '#d8b04a', 8, gloss=.8); return m
+@thing('blacksmith', 520, 0)
+def blacksmith(far): m = K.sugarhouse(far, 'BLACKSMITH'); [m.ring(x, .62, -5.5, .55, .06, 14 if not far else 8, '#6a4a30', (0, .15, 1), 4) for x in (-3.2, -2.4)]; m.box(3.0, 0, -6.4, .5, .7, .5, TIMBERD); m.box(3.0, .7, -6.4, .75, .28, .3, '#3a3f42'); return m
 @thing('porchdress', 160, 0)
 def porchdress(far):      # corn shocks and pumpkins at a gate
     m = M(106); shock(m, -.9, 0, 2.1, far); [pumpkin(m, x, 0, z, r, far, face_=k == 1) for k, (x, z, r) in enumerate(((-.1, -.5, .38), (.55, -.3, .44), (1.15, -.55, .3), (.8, .3, .3)))]; m.box(.3, 0, .55, 1.0, .48, .6, STRAW); return m
@@ -365,6 +370,9 @@ def crossbuck(far):      # the railway crossing's white cross and lamps
 @thing('rails', 160, 0)
 def rails(far):      # 12 m of single track away from the road (+z), sleepers and ballast
     m = M(116); m.box(0, -.35, 6, 3.4, .42, 12, '#8d857a'); [m.box(0, .06, .3 + k * .6, 2.5, .13, .24, '#5a4a3a') for k in range(20 if not far else 0)]; [m.box(x, .16 if not far else .1, 6, .08, .14, 12, '#7a6a5c', gloss=.4) for x in (-.72, .72)]; return m
+@thing('railcross', 160, 0)
+def railcross(far):      # where the line crosses the road: planks and two bright rails, square across; y 0 the road
+    m = M(121); [m.box(x, -.1, 0, w, .115, 9.4, c) for x, w, c in ((-1.35, .95, '#6a5642'), (0, 1.15, '#75604a'), (1.35, .95, '#6a5642'))]; [m.box(x, -.1, 0, .09, .135, 9.4, '#b9b2a8', gloss=.7) for x in (-.74, .74)]; return m
 @thing('pumpkinfield', 420, 0)
 def pumpkinfield(far):      # 6 × 3 m of a pumpkin field: low yellowing leaves, orange everywhere
     m = M(117); R = m.R

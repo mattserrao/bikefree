@@ -39,9 +39,9 @@ def apply(S, api):
     h = math.radians(W.head(4)); x, y = W.xy(0); la, lo = W.ll(x - math.sin(h) * 8.6, y - math.cos(h) * 8.6); it('startroad', 0, 'right', 0, ll=[la, lo], yaw=round(-math.degrees(h), 1), y=round(W.ele(0) - .02, 2), foot=False)
     # the boat basin: a stone quay, two boats for the festival, barrels
     for k in range(6): it('quay', 303 + k * 10, 'right', 8.9, y=round(BASIN + 1.15, 2), foot=False)
-    it('boathay', 318, 'right', 13.4, face='along', y=BASIN, foot=False); it('boatpumpkin', 342, 'right', 20.5, face='along', y=BASIN, foot=False); it('mule', 292, 'right', 9.6, rot=30)
+    it('boathay', 318, 'right', 13.4, face='along', y=BASIN, foot=False); it('boatpumpkin', 342, 'right', 20.5, face='along', y=BASIN, foot=False); it('mule', 288, 'right', 10.6, rot=30); it('hayrack', 296, 'right', 17, rot=-20); edge(it, 'boardfence', 304, 366, 'right', 31); it('shocks', 350, 'right', 34); it('porchdress', 310, 'right', 29)
     # lamps, benches, pavements
-    for k, m in enumerate(range(22, 300, 22)): it('lamp', m, ('left', 'right')[k % 2], 4.5)
+    for k, m in enumerate(range(22, 300, 22)): it('lamp', m, ('left', 'right')[k % 2], 4.5 if m != 176 else 5.0)
     for k, m in enumerate(range(400, END_V, 46)): it('lamp', m, ('left', 'right')[k % 2], 4.5)
     for m in (54, 92, 128): it('bench', m, 'right', 7.4)
     for m in (70, 112): it('bench', m, 'left', 7.4)
@@ -56,4 +56,4 @@ def apply(S, api):
     S.pop('oldTown', None); S['paving'] = []; S['frontRow'] = {'sets': []}; S['streetFurniture'] = False; S['andenes'] = {'zones': []}
     S['homes']['place'] = homes(0, 99999); S['homes'].pop('map', None); S['homes'].update(walls=['#f3f1ea', '#efe4c4', '#d9c9a0', '#b9c9d2', '#f6f3ea', '#c9d4c0', '#ecd9b0', '#c98a5a', '#a9bcc6'], wear=.02, yards=False)
     row = api['row']; mp = ('amaple0', 'tulip0', 'amaple1')
-    S['treeRows'] = [row(404, 1470, 10.6, 'left', mp, 29, scale=.8), row(490, 1470, 10.6, 'right', ('tulip0', 'amaple0'), 33, scale=.8), row(400, 1470, 46, 'left', ('amaple0', 'aoak0', 'tulip0'), 17), row(500, 1470, 48, 'right', ('aoak0', 'amaple1', 'awalnut0'), 18), row(170, 290, 34, 'left', ('amaple0', 'tulip0'), 12), row(0, 26, 24, 'both', ('amaple0', 'aoak0'), 9), row(1500, 1760, 40, 'left', ('aoak0', 'amaple0'), 20), row(1700, 1880, 10, 'left', ('amaple1', 'amaple0'), 22)]
+    S['treeRows'] = [row(404, 1470, 10.6, 'left', mp, 29, scale=.8), row(490, 1470, 10.6, 'right', ('tulip0', 'amaple0'), 33, scale=.8), row(400, 1470, 46, 'left', ('amaple0', 'aoak0', 'tulip0'), 17), row(500, 1470, 48, 'right', ('aoak0', 'amaple1', 'awalnut0'), 18), row(170, 290, 34, 'left', ('amaple0', 'tulip0'), 12), row(300, 366, 40, 'right', ('amaple1', 'tulip0', 'amaple0'), 13, latToM=52), row(0, 26, 24, 'both', ('amaple0', 'aoak0'), 9), row(1500, 1760, 40, 'left', ('aoak0', 'amaple0'), 20), row(1700, 1880, 10, 'left', ('amaple1', 'amaple0'), 22)]
