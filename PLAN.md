@@ -4149,12 +4149,20 @@ One damp road surface with about 200 junctions, PPG Place as mirrored glass, the
 - [x] Shared engine: distance to the road line for trees and poles, heights kept for things at sea, homes by their front door, rock, wet roads, own weather on five routes, Uyuni's gold and mirror
 - [ ] Still open: famous sights, repeated faults, the weakest routes (Project doc route-audit-fixes-2026-12-23)
 
-## v1.124.0 — Masca: the Pittsburgh treatment (branch `treat-masca-test`, PR #375, 26 Dec)
+## v1.125.0 — Masca: the Pittsburgh treatment (branch `treat-masca-test`, PR #375, 26 Dec)
 
 - Accepted by the owner on 26 Dec 2026. Late sun all the way: white Santiago, a rock-wall descent, the gorge opening on the sea, Masca's stone houses on a knife-edge, a hamlet, terraces and look-outs, laurel forest in cloud, Las Portelas, the cut volcano, El Palmar, banana fields, Buenavista, and the finish on the shore.
 - Liberties he agreed to: 1.7 km more road down to the sea (21.8 → 23.5 km), Masca larger than life, no sunset.
 - Built in `tools/masca/`, kits in `models/masca/` (2.0 MB zipped), with Lanzarote's street kit and `js/engine/canary-trees.js` taken unchanged from PR #368, which is still open. New parts, off unless asked: `js/engine/laurel-trees.js`, a fifth word `true` in `raceDay.floors` (the crowd stands on laid pavements in the new engine too).
 - **Review agent 19/30, own score 25/30 after the fixes.** Average 128 draws, 1.55 M triangles on High. Left: signposts in front of their boards (km 0.06, 20.9), km 0.7–3 plain. Not checked: real frame rate, motion, a real phone.
+
+## v1.124.0 — Vík: the Pittsburgh treatment (branch `treat-vik-test`, PR #377, 26 Dec)
+
+- Accepted by the owner on 26 Dec 2026. Sun between dark showers: straight at a 90 m Skógafoss in its cliff, behind a second fall, a glacier, black sand with an aeroplane wreck, Pétursey and its lupins, Dyrhólaey's arch and basalt columns, the pass, then Vík with its church on the hill and a finish over the black beach to the sea stacks.
+- **Shorter:** 20.5 km (was 33.7), 160 m of climbing (was 226), by the owner's choice. The land along the road was squeezed and shaped anew; the pass keeps its old road and land. The timed Reynisfjall climb measures 2.24 km (was 2.16), so old times don't compare.
+- Built in `tools/vik/` (plan, land, paint, rock sculpted in Python), own models in `models/vik/`, Iceland's shared ones from `models/island/`.
+- **New part, off unless asked:** `sculptedRock` (`toolbox/landscape/sculpted-rock.js`: large cliffs from one packed file, with a level for far off); `braids[].colors.bank`.
+- **Review agent 22/30, own score 25/30 after the fixes.** Average 97 draws, 1.31 M triangles on High. Still weak: fair-weather clouds low in the sky, km 13–15 plain, faint village lanes. Not checked: real frame rate, a real phone, motion.
 
 ## v1.123.0 — Stelvio: the Pittsburgh treatment (branch `treat-stelvio-test`, PR #372, 26 Dec)
 
