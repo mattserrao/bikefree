@@ -72,6 +72,7 @@ def apply(S, api):
                     'bare': [[q['atM'], -(q['lat'] - 1) if q['side'] == 'left' else q['lat'] - 1, 9] for q in I if q['asset'].startswith(('duka', 'soko')) and q.get('atM', 0) and not (190 < q['atM'] < 540 or 14830 < q['atM'] < 15450 or q['atM'] > 27000)] + [[q['atM'], -(q['lat'] + 6) if q['side'] == 'left' else q['lat'] + 6, 11] for q in I if q['asset'].startswith('shamba')] + [[m, s * 13, 13] for m in range(210, 450, 14) for s in (-1, 1)] + [[m, s * 13, 13] for m in range(14836, 15450, 14) for s in (-1, 1)] + [[m, s * 14, 14] for m in range(27090, 27680, 14) for s in (-1, 1)] + [[plan.SCHOOL['m'] + d, l, 15] for d in (-26, -10, 6, 22) for l in (-20, -34)] + [[27660, s, 22] for s in (-28, 28)] + yards}
     S['place'] = [q for q in S['place'] if q['asset'] == 'af_tao'] + api['at']('af_kichuguu', *[(m, sd, l) for m, sd, l in ((1500, 'left', 38), (2500, 'right', 40), (4100, 'right', 40), (5400, 'left', 38))], clear=3)
     S['roadKit']['bare'] += [[m + d, 11.8, 6] for m in plan.DECKS for d in (-6, 0, 6)] + [[m, l, 15] for m in range(13838, 13980, 20) for l in (-17, -36, -56, -76, -92)]
+    S['roadKit']['bare'] += [[m, (l if sd == 'right' else -l), round(w / 2 + .5, 1)] for a, b, sd, l, w, _ in plan.PATHS for m in range(a, b, 3 if w > 3 else 4)]
     # no tree grows into a house, a farm or the maize
     big = {'shamba': 14, 'duka': 8, 'ghorofa': 11, 'mawe': 11, 'kanisa': 15, 'shule': 19, 'nyumba': 7, 'mahindi': 6, 'soko': 5, 'kiwanja': 80, 'jukwaa': 14, 'banda': 6, 'kitazamio': 12, 'rundo': 5}
     for q in I:

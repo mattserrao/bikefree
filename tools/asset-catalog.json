@@ -124231,6 +124231,8 @@
     "js/race/tours.js",
     "js/world/stylized-terrain.js",
     "js/world/toolbox/city/home-models.js",
+    "js/world/toolbox/landscape/cliff-face.js",
+    "js/world/toolbox/landscape/veil-wall.js",
     "js/world/toolbox/life/regional-herds.js",
     "js/world/toolbox/life/run-group.js",
     "js/world/toolbox/packs/lowland.js",

@@ -9,7 +9,7 @@ def apply(S, api):
     P = plan.PATH; paths = [{'fromM': a, 'toM': b, 'side': s, 'lat': l, 'wideM': w, 'bendM': d, 'color': '#9c5c40', 'edge': '#7c5238'} for a, b, s, l, w, d in plan.PATHS]
     S['runGroups'] = {'paths': paths, 'groups': [
         {'way': 'meet', 'atM': 1480, 'pace': .8, 'side': 'right', 'lat': [7.1, 8.9], 'count': 14, 'longM': 16, 'dust': dust},
-        {'way': 'ring', 'at': [la, lo], 'deg': round(way.head(T['m']), 1), 'straightM': T['straight'], 'radiusM': 28.6, 'yM': round(ty + .02, 2), 'mps': 5.8, 'side': 'left', 'count': 11, 'longM': 15}, {'way': 'ring', 'at': [la, lo], 'deg': round(way.head(T['m']) + 180, 1), 'straightM': T['straight'], 'radiusM': 31, 'yM': round(ty + .02, 2), 'mps': 5.1, 'side': 'left', 'count': 8, 'longM': 12},
+        {'way': 'ring', 'at': [la, lo], 'deg': round(way.head(T['m']), 1), 'straightM': T['straight'], 'radiusM': 31.4, 'yM': round(ty + .02, 2), 'mps': 5.8, 'side': 'left', 'count': 15, 'longM': 20}, {'way': 'ring', 'at': [la, lo], 'deg': round(way.head(T['m']) + 180, 1), 'straightM': T['straight'], 'radiusM': 31, 'yM': round(ty + .02, 2), 'mps': 5.1, 'side': 'left', 'count': 13, 'longM': 17},
         {'way': 'beside', 'fromM': 15590, 'toM': 15800, 'side': 'left', 'lat': [5.6, 8.0], 'count': 11, 'longM': 11, 'leadM': 8, 'kids': 1, 'shirts': ['#3f74a8', '#3f74a8', '#f1ece0'], 'shorts': ['#27415f']},
         {'way': 'meet', 'atM': 16500, 'pace': .75, 'side': 'left', 'lat': [6.9, 8.6], 'count': 10, 'longM': 13}, {'way': 'pass', 'atM': 19960, 'pace': .6, 'side': 'right', 'lat': [7.1, 8.9], 'count': 12, 'longM': 15, 'dust': dust},
         {'way': 'beside', 'fromM': P[0] + 60, 'toM': P[1] - 90, 'side': 'right', 'lat': [7.4, 10.5], 'count': 32, 'longM': 26, 'leadM': 11, 'dust': dust},

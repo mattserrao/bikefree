@@ -3,8 +3,8 @@
 //   scene "runGroups": { "paths": [{ "fromM", "toM", "side", "lat": m from the road's middle, 8.4; "wideM": 2.6; "bendM": how far it wanders, .7; "color": "#b0613a", "edge": "#7d4a30" }],
 //     "groups": [{ "way": "beside" (fromM, toM: with him all that way, "leadM": the group's middle ahead of him, 7) | "meet" (atM: where he meets them, "pace": their speed against his, .8) | "pass" (atM: where he comes up to them, "pace": .55) | "ring" (at: [lat, lon], "deg": which way its straights lie, "straightM", "radiusM", "yM": the track's own height, "mps": 5.6),
 //       "side", "lat": [from, to] m from the road's middle, "count": 12, "longM": how long the group is, 14; "kids": share of children, 0; "dust": "#c0805a": what their feet raise; "shirts", "shorts": colours }] }
-//   const G = new RunGroups(parent, cfg, { frameAt, heightAt, toLocal, where: (camera position) → the rider's metre or null, uTime, quality, land })      G.laid (what the engine keeps its land under) · G.tick(dt, camera) · G.light(sun, sky) · G.dispose()
-// Where they are follows from where the rider is alone, eased: they keep any pace, and stand when he stands. Nobody runs in his lane. One pool of the game's own figures for all of them, one draw for the paths, one for the dust.
+//   const G = new RunGroups(parent, cfg, { frameAt, heightAt, toLocal, where: (camera position) → the rider's metre or null, uTime, quality, land })      G.tick(dt, camera) · G.light(sun, sky) · G.dispose()
+// Where they are follows from where the rider is alone, eased: they keep any pace, and stand, after a few steps more, when he stands. Nobody runs in his lane. One pool of the game's own figures for all of them, one draw for the paths, one for the dust.
 import * as THREE from '../../../../vendor/three.js';
 import { randomSequence } from '../core/random.js';
 import { SoftPuffs } from '../effects/soft-puffs.js';
@@ -42,28 +42,34 @@ export class RunGroups {
     const dusty = this.sets.filter((q) => q.c.dust); if (dusty.length && !low) { this.N = 150; this.dust = new SoftPuffs({ max: this.N, color: dusty[0].c.dust, life: 3.4, wind: [1.2, -.6], alpha: .42, farM: 320, name: 'Runners\u2019 dust' }); this.dust.commit(this.N); for (let k = 0; k < this.N; k++) this.dust.set(k, 0, -999, 0, -99, 0, 1, 0); this.group.add(this.dust.mesh); this.next = 0; this.owe = 0; }
   }
   _paths(low) {
-    const P = [], C = [], I = [], st = low ? 5 : 2.5, N = 6, mid = new THREE.Color(), rim = new THREE.Color(), c = new THREE.Color();
+    const P = [], C = [], I = [], U = this.up = [], st = low ? 5 : 2.5, N = 6, mid = new THREE.Color(), rim = new THREE.Color(), c = new THREE.Color();
     for (const p of this.paths) {
       const sg = p.side === 'left' ? -1 : 1, w = (p.wideM ?? 2.6) / 2; mid.set(p.color || '#b0613a'); rim.set(p.edge || '#7d4a30'); let row = -1;
       for (let m = p.fromM; m <= p.toM; m += st) {
         const f = this.frameAt(m), g = this.frameAt(m + 2), h = this.frameAt(Math.max(0, m - 2)), dx = g.x - h.x, dz = g.z - h.z, d = Math.hypot(dx, dz) || 1, fx = dx / d, fz = dz / d, l0 = pathLat(p, m), half = w * (1 + .14 * Math.sin(m / 7.3) + .1 * Math.sin(m / 2.9 + 1)) * Math.min(1, (m - p.fromM) / 9 + .1, (p.toM - m) / 9 + .1), o = P.length / 3;
-        for (let i = 0; i <= N; i++) { const t = i / N * 2 - 1, l = (l0 + t * half) * sg, x = f.x - fz * l, z = f.z + fx * l, k = Math.abs(t); P.push(x, this.heightAt(x, z) + (k > .99 ? -.10 : .035 * (1 - k * k)), z); c.copy(mid).multiplyScalar(1 + .10 * Math.sin(m * .9 + t * 3) * Math.sin(m * .31)).lerp(rim, Math.max(0, k - .35) / .65 * .85); C.push(c.r, c.g, c.b); }
+        for (let i = 0; i <= N; i++) { const t = i / N * 2 - 1, l = (l0 + t * half) * sg, x = f.x - fz * l, z = f.z + fx * l, k = Math.abs(t); const up = k > .99 ? -.07 : .03 + .03 * (1 - k * k); P.push(x, this.heightAt(x, z) + up, z); U.push(up); c.copy(mid).multiplyScalar(1 + .10 * Math.sin(m * .9 + t * 3) * Math.sin(m * .31)).lerp(rim, Math.max(0, k - .35) / .65 * .85); C.push(c.r, c.g, c.b); }
         if (row >= 0) for (let i = 0; i < N; i++) { const a = row + i, b = o + i; if (sg > 0) I.push(a, a + 1, b, b, a + 1, b + 1); else I.push(a, b, a + 1, b, b + 1, a + 1); } row = o;
       }
     }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.setIndex(I); g.computeVertexNormals(); if (g.attributes.normal.getY(0) < 0) { for (let i = 0; i < I.length; i += 3) [I[i], I[i + 1]] = [I[i + 1], I[i]]; g.setIndex(I); g.computeVertexNormals(); }
-    this.mesh = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .97, metalness: 0 })); this.mesh.name = 'Runners’ path sand'; this.mesh.receiveShadow = true; this.group.add(this.mesh); this.laid = [this.mesh];
+    this.mesh = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .97, metalness: 0 })); this.mesh.name = 'Runners’ path sand'; this.mesh.receiveShadow = true; this.group.add(this.mesh); this.seated = new THREE.Vector3(1e9, 0, 0);
   }
-  _y(x, z) { const L = this.land(); return (L?.has?.(x, z) ? L.linAt(x, z) : this.heightAt(x, z)) + .02; }
+  /** the path lies on the land as it is drawn near the camera, which is finer than the map's heights */
+  _seat(cam) {
+    const L = this.land(); if (!this.mesh || !L?.has || (L.ready === false) || Math.hypot(cam.x - this.seated.x, cam.z - this.seated.z) < 5) return; const A = this.mesh.geometry.attributes.position, p = A.array; let n = 0;
+    for (let i = 0; i < A.count; i++) { const x = p[i * 3], z = p[i * 3 + 2]; if (Math.abs(x - cam.x) > 85 || Math.abs(z - cam.z) > 85 || !L.has(x, z)) continue; p[i * 3 + 1] = L.linAt(x, z) + this.up[i]; n++; }
+    if (n) { A.needsUpdate = true; this.seated.copy(cam); }
+  }
+  _y(x, z) { const L = this.land(); return (L?.has?.(x, z) ? L.linAt(x, z) : this.heightAt(x, z)) + .06; }
   tick(dt, camera) {
-    const cam = camera?.position; if (!cam) return; const s0 = this.where?.(cam), s = s0 == null ? null : s0 + 5; this.clock += dt; const all = this._all ||= []; all.length = 0; if (this.dust) this.dust.time += dt;
+    const cam = camera?.position; if (!cam) return; const s0 = this.where?.(cam), s = s0 == null ? null : s0 + 5; this.clock += dt; const all = this._all ||= []; all.length = 0; if (this.dust) this.dust.time += dt; this._seat(cam);
     for (const q of this.sets) {
       const c = q.c; if (c.way === 'ring') {
         if (Math.hypot(q.o.x - cam.x, q.o.z - cam.z) > this.reach + 60) continue; const ca = Math.cos(q.a), sa = Math.sin(q.a);
         for (const p of q.P) { const [u, v, h] = ringAt(this.clock * (c.mps ?? 5.6) + p.a, c.straightM ?? 80, (c.radiusM ?? 30) + p.b * 2.2), x = q.o.x + sa * u + ca * v, z = q.o.z - ca * u + sa * v, dx = sa * Math.cos(h) + ca * Math.sin(h), dz = -ca * Math.cos(h) + sa * Math.sin(h); all.push([Math.hypot(x - cam.x, z - cam.z), p, x, c.yM ?? this._y(x, z), z, Math.atan2(dx, dz), 1]); } continue;
       }
       if (s == null) continue; const near = c.atM ?? Math.max(c.fromM, Math.min(c.toM, s)); if (Math.abs(near - s) > 460) { q.m = null; continue; }
-      const h = runAt(c, s), jump = q.m == null || Math.abs(h.m - q.m) > 60, was = jump ? h.m : q.m; q.m = was + (h.m - was) * (jump ? 1 : 1 - Math.exp(-dt * 2.4)); const v = Math.abs(q.m - was) / Math.max(dt, .001); q.go = jump ? +h.run : q.go + ((v > .7 ? 1 : 0) - q.go) * Math.min(1, dt * 3); const sg = c.side === 'left' ? -1 : 1, [a, b] = c.lat || [7.3, 9.5], path = this.paths.find((p) => (p.side === 'left' ? -1 : 1) === sg && q.m > p.fromM - 20 && q.m < p.toM + 20);
+      const h = runAt(c, s), jump = q.m == null || Math.abs(h.m - q.m) > 60, was = jump ? h.m : q.m; q.m = was + (h.m - was) * (jump ? 1 : 1 - Math.exp(-dt * 2.4)); const v = Math.abs(q.m - was) / Math.max(dt, .001); q.go = jump ? +h.run : q.go + ((v > .7 ? 1 : 0) - q.go) * Math.min(1, dt * (v > .7 ? 4 : .3)); const sg = c.side === 'left' ? -1 : 1, [a, b] = c.lat || [7.3, 9.5], path = this.paths.find((p) => (p.side === 'left' ? -1 : 1) === sg && q.m > p.fromM - 20 && q.m < p.toM + 20);
       for (const p of q.P) { const m = Math.max(0, q.m + p.a * (h.back ? -1 : 1) + .5 * Math.sin(this.clock * .31 + p.sway) * q.go), f = this.frameAt(m), mid = path ? pathLat(path, m) - (a + b) / 2 : 0, l = (a + p.b * (b - a) + mid) * sg, x = f.x - f.fz * l, z = f.z + f.fx * l; all.push([Math.hypot(x - cam.x, z - cam.z), p, x, this._y(x, z), z, Math.atan2(f.fx, f.fz) + (h.back ? Math.PI : 0), q.go]); }
       if (this.dust && c.dust && q.go > .4) { this.owe += jump ? 60 : dt * 26; while (this.owe > 1) { this.owe--; const p = q.P[Math.floor(q.R() * q.P.length)], age = jump ? q.R() * 3 : 0, m = Math.max(0, q.m + p.a - (h.back ? -1 : 1) * age * 4), f = this.frameAt(m), l = (a + p.b * (b - a)) * sg, x = f.x - f.fz * l, z = f.z + f.fx * l; this.dust.set(this.next++ % this.N, x, this._y(x, z) + .1, z, this.dust.time - age, .7 + .9 * q.R(), .9 + .9 * q.R(), .4 + .4 * q.R()); } }
     }
