@@ -32,6 +32,7 @@ def gable(m, x, z, w, foot, eave, ridge, col, face=-1):      # its end wall, loo
 
 def pane(m, x, y, z, w, h, far, face=-1, lit=0, bars=2, frame=WOODD):      # a window on a wall along x, looking along −z or +z
     s = face; m.box(x, y, z + s * .03, w + .18, h + .18, .06, frame); m.box(x, y + .09, z + s * .07, w, h, .05, hue(GLASS, WARM, .75 if lit else 0), glow=.35 if lit else 0, gloss=.9)
+    if not far: m.box(x, y + .09 + h * .46, z + s * .098, w, h * .54, .012, hue('#9db6c4', '#e2c892', .75 if lit else 0), gloss=.9); m.quad((x - w * .42, y + .1, z + s * .108), (x - w * .16, y + .1, z + s * .108), (x + w * .34, y + h * .98, z + s * .108), (x + w * .12, y + h * .98, z + s * .108), hue('#8aa4b2', '#d8bd86', .75 if lit else 0), both=True)
     if not far: [m.box(x - w / 2 + w * k / bars, y + .09, z + s * .10, .07, h, .04, frame) for k in range(1, bars)]
 
 
@@ -179,6 +180,8 @@ def wall(far):      # 4 m of a low field-stone wall
     m.box(0, .7, 0, 4.05, .12, .62, STONEL); return m
 @thing('ak_rail', 220, 0)
 def lookrail(far): m = M(50); [m.box(x, -.5, 0, .17, 1.5, .17, WOODD) for x in (-2, 0)]; [m.box(0, y, 0, 4.05, .14, .07, WOOD) for y in (.38, .84)]; return m      # 4 m of a lay-by's timber rail
+@thing('ak_marker', 700, .3)
+def marker(far): m = M(61); m.lathe(0, -.1, 0, [(.42, 0), (.40, .12), (.10, .62), (.01, .64)], 10 if not far else 6, WHITE); return m
 @thing('ak_table', 200, .4)
 def table(far): m = M(51); m.box(0, .72, 0, 1.9, .07, .8, WOOD); [m.box(0, .42, q * .72, 1.9, .06, .28, WOOD) for q in (-1, 1)]; [m.box(q * .7, 0, 0, .10, .72, 1.5, WOODD) for q in (-1, 1)]; return m
 @thing('ak_jetty', 420, .2)
@@ -214,7 +217,7 @@ def kea(m, x, y, z, yaw, far, k=1.4, wing=0):      # the mountain parrot, a thir
         else: m.rod(T(q * .085, .33, -.02), T(q * .06, .13, .24), .045 * k, .02 * k, 5, D)
         m.rod(T(q * .045, .12, .03), T(q * .05, .0, .0), .016 * k, .012 * k, 4, '#4a4338')
 @thing('ak_kea', 260, .3)
-def keas(far): m = M(48); lump(m, (0, .25, .1), (.9, .42, .7), 5, 12 if not far else 7, '#6f726c', '#777b68', .2, topfrom=.6); kea(m, -.15, .60, .05, .4, far); kea(m, .95, 0, -.35, -.9, far, 1.4, 1); return m
+def keas(far): m = M(48); lump(m, (0, .25, .1), (.9, .42, .7), 5, 12 if not far else 7, '#6f726c', '#777b68', .2, topfrom=.6); kea(m, -.15, .60, .05, .4, far); lump(m, (1.35, .12, -.5), (.62, .36, .5), 6, 10 if not far else 6, '#77756d', '#7f8268', .2, topfrom=.6); kea(m, 1.35, .44, -.5, -.9, far, 1.4, 1); return m
 @thing('ak_keacar', 420, .5)
 def keacar(far):      # a small car whose owner is away: three kea are taking it apart
     m = M(49); c = '#3f86a8'; s = 12 if not far else 7; m.box(0, .38, 0, 1.72, .62, 4.0, c, gloss=.6); m.box(0, 1.0, .25, 1.52, .55, 2.2, GLASS, gloss=.9); m.box(0, 1.5, .25, 1.46, .07, 2.0, c, gloss=.6); [m.box(q * .76, .98, z, .06, .56, .10, c) for q in (-1, 1) for z in (-.85, .3, 1.35)]; [m.lathe(q * .88 - .12, .33, z, [(.1, 0), (.33, .02), (.33, .22), (.1, .24)], s, BLACK, axis=(1, 0, 0)) for q in (-1, 1) for z in (-1.25, 1.25)]; m.box(0, .45, -2.02, 1.6, .16, .06, '#d8d8d2'); [m.box(q * .62, .68, -2.02, .32, .16, .05, WHITE, glow=.1) for q in (-1, 1)]

@@ -21,5 +21,5 @@ def lupins(far):      # a drift of them, 14 m along x (the engine draws its own 
     return m
 
 
-KIT = {'ak_lupins': lupins, 'ak_rocka': B.boulder(61, 3.1, 2.7, 2.7), 'ak_rockb': B.boulder(62, 4.6, 4.3, 4.0), 'ak_rockc': B.boulder(63, 1.9, 1.35, 2.3), 'ak_rockd': heap}
+KIT = {'ak_lupins': lupins, 'ak_wornrocka': B.boulder(61, 3.1, 2.7, 2.7), 'ak_wornrockb': B.boulder(62, 4.6, 4.3, 4.0), 'ak_wornrockc': B.boulder(63, 1.9, 1.35, 2.3), 'ak_wornrockd': heap}
 if __name__ == '__main__': write(os.path.join(ROOT, 'models/aoraki/rocks.json'), KIT, 'Aoraki: erratics — tools/aoraki/rocks.py')

@@ -58,7 +58,7 @@ def shape(X, Y, h, lake):
     fall = S(.1, .4, km) * S(3.7, 3.3, km) * (side > 0); h = h - np.maximum(0, h - np.maximum(road - .6 - .24 * np.maximum(r - 11, 0), lv + 1.2)) * fall * S(420, 260, r) * ~lake
     # the moraine: heaps of boulder clay on both sides, a cutting where the road breaks through its crest
     heap = 9 * np.maximum(0, noise(X, Y, 120, 41) + .10) ** 1.1 + 3.2 * noise(X, Y, 46, 42); h = h + heap * S(10.2, 10.9, km) * S(13.9, 13.2, km) * S(17, 60, r) * S(900, 500, r)
-    cut = S(11620, 11740, m) * S(12420, 12280, m); wall = road - .4 + np.clip((r - 9.5) * .95, 0, 7.5 + 2.5 * noise(X, Y, 70, 43)) + np.maximum(r - 40, 0) * .04; h = np.where((r < 75) & (r > 8), h + (np.maximum(h, wall) - h) * cut * S(75, 45, r) * np.where(side > 0, S(12000, 11900, m), 1), h)
+    cut = S(11620, 11740, m) * S(12420, 12280, m); wall = road - .4 + np.clip((r - 9.5) * 1.05, 0, 11.5 + 3.5 * noise(X, Y, 70, 43)) + np.maximum(r - 40, 0) * .04; h = np.where((r < 95) & (r > 8), h + (np.maximum(h, wall) - h) * cut * S(95, 50, r) * np.where(side > 0, S(12000, 11900, m), 1), h)
     # the river
     q = river(R); L = Line(q); d, al, _, V = L.near(X, Y); half, z = V[..., 2] + 14 * noise(X, Y, 140, 51), V[..., 3]; end = S(0, 500, al) * S(L.d[-1], L.d[-1] - 500, al); bed = z + .15 * noise(X, Y, 60, 52); k = S(half + 70, half + 2, d) * S(16, 48, r) * end * ~lake; h = h + (bed + np.maximum(d - half, 0) * .06 - h) * k
     bank = (side > 0) & (r < 260) & (km > 13.9) & (km < 17.2); h = np.where(bank & (d > half * .9), np.minimum(h, np.maximum(road - .55 - .21 * np.maximum(r - 10, 0), z)), h)

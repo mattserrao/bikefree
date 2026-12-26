@@ -33,6 +33,12 @@ def paint(F):
     gul = noise(x + .25 * y, y * .30, 150, 74) + .5 * noise(x, y, 60, 75); fan = S(.18, .34, sl) * S(.95, .60, sl) * S(-.02, .30, gul); lay(mix(one * rgb('#8d8b86'), rgb('#a8a59c'), S(-.1, .25, c)), fan * S(60, 140, r) * .9)
     # the moraine: red tussock and bare clay
     mo = S(10.0, 10.8, km) * S(14.0, 13.3, km) * S(900, 500, r); lay(mix(one * rgb('#96683a'), rgb('#b08a4e'), S(-.12, .2, c + .5 * b)), mo * S(-.08, .16, b) * S(7, 14, r) * .8); lay(one * rgb('#a59c8a'), mo * S(.14, .30, c - .3 * b) * S(12, 26, r) * .8)
+    # the cutting: raw gravel and clay where the road breaks through the crest
+    ct = S(11600, 11700, m) * S(12440, 12300, m); lay(mix(one * rgb('#9a8e78'), rgb('#b5aa94'), S(-.12, .2, c)), ct * S(10, 14, r) * S(40, 24, r + 14 * b) * .9)
+    # the airfield: a gravel apron before the hangars, a mown strip with the wind, paths between
+    ar = side * r; ap = S(23528, 23544, m) * S(23790, 23770, m) * S(13, 17, ar) * S(66, 58, ar); lay(mix(one * rgb('#a19d92'), rgb('#b3afa3'), S(-.1, .2, c)), ap * .95); sp = S(23360, 23380, m) * S(24230, 24210, m) * S(74, 78, ar) * S(118, 114, ar); lay(mix(one * rgb('#7f8f48'), rgb('#8d9b52'), np.sin(ar / 3.2) * .5 + .5), sp * .95)
+    # the turning place past the line
+    ex, ey = land.road_line().P[-1][:2]; lay(mix(one * rgb('#a19d92'), rgb('#b3afa3'), S(-.1, .2, c)), S(17, 13, np.hypot(x - ex + 1, y - ey - 9)) * 1.)
     # the station's paddocks: watered green in squares
     u, v = x * .97 + y * .24, -x * .24 + y * .97; pad = (np.floor(u / 170) * 7 + np.floor(v / 260) * 3) % 5; pk = S(6.3, 6.5, km) * S(9.6, 9.4, km) * S(420, 380, r) * S(.18, .10, sl) * (riv < -30) * np.minimum(S(0, 6, (u % 170)), S(0, 6, (v % 260))) * S(9, 14, r); lay(mix(one * rgb('#5f7d34'), rgb('#7f9444'), pad / 4), pk * np.where(pad > 3.5, .25, .85))
     # lupins: violet, blue and rose, thick near the road, thinning out into the tussock
