@@ -1,6 +1,6 @@
 // A great herd at full gallop beside the rider: it stands and grazes until he is close, breaks into a run, keeps his pace along the road in a cloud of dust, then draws ahead, crosses the road well in front of him and is gone over the plain. [hellsgate treatment, 25 Dec 2026]
 //
-//   scene "stampede": [{ "fromM", "toM": the rider's metres it lasts for, "side": "left" | "right" where it runs, "kind": a name in figures/animals.js ANIMALS, or a list (the first the commonest), "count": 40, "lat": m from the road's middle to the nearest of them, 9; "wideM": how broad the herd is, 13; "longM": and how long, 46; "awayM": how far off it ends on the other side, 120; "dust": its colour, "#b98a63"; "scale": 1.1 }]
+//   scene "stampede": [{ "fromM", "toM": the rider's metres it lasts for, "side": "left" | "right" where it runs, "kind": a name in figures/animals.js ANIMALS, or a list (the first the commonest), "count": 40, "lat": m from the road's middle to the nearest of them, 9; "wideM": how broad the herd is, 13; "longM": and how long, 46; "awayM": how far off it ends on the other side, 120; "dust": its colour, "#b98a63"; "scale": 1.1, "onM": they run on top of a wall beside the road, so high over it, and jump down where they turn off [capepoint treatment] }]
 //   const S = new Stampede(parent, list, { frameAt, heightAt, where: (camera position) → the rider's metre or null, low, land })      S.tick(dt, camera) · S.light(sun, sky) · S.dispose()
 // Where it is follows from where the rider is alone, so it keeps any pace and nobody is in his lane: it crosses at least 40 m ahead of him. One draw a kind and one for the dust.
 import * as THREE from '../../../../vendor/three.js';
@@ -28,7 +28,7 @@ export class Stampede {
       const N = low ? 110 : 320, dust = new SoftPuffs({ max: N, color: c.dust || '#b98a63', life: 5.5, wind: [2.4, -1.2], alpha: .72, farM: 620, name: 'Stampede dust' }); dust.commit(N); for (let k = 0; k < N; k++) dust.set(k, 0, -999, 0, -99, 0, 1, 0); this.group.add(dust.mesh); dust.mesh.visible = false; return { c, A, R, meshes, clock, dust, N, next: 0, owe: 0, m: null, lat: 0 };
     });
   }
-  _place(S, m, lat, p, run) { const sg = S.c.side === 'left' ? -1 : 1, f = this.frameAt(Math.max(0, m + p.a)), l = (lat + p.b) * sg, x = f.x - f.fz * l, z = f.z + f.fx * l, L = this.land(); let y = L?.has?.(x, z) ? L.linAt(x, z) : this.heightAt(x, z); if (Math.abs(l) < 5) y = Math.max(y, f.y - (Math.abs(l) < 3.6 ? 0 : .2)); return { x, y, z, f }; }
+  _place(S, m, lat, p, run) { const sg = S.c.side === 'left' ? -1 : 1, f = this.frameAt(Math.max(0, m + p.a)), l = (lat + p.b) * sg, x = f.x - f.fz * l, z = f.z + f.fx * l, L = this.land(); let y = L?.has?.(x, z) ? L.linAt(x, z) : this.heightAt(x, z); if (Math.abs(l) < 5) y = Math.max(y, f.y - (Math.abs(l) < 3.6 ? 0 : .2)); if (S.c.onM != null && Math.abs(lat - (S.c.lat ?? 9) - (S.c.wideM ?? 13) / 2) < 1.2) y = f.y + S.c.onM; return { x, y, z, f }; }
   _puff(S, q, age) { const k = S.next++ % S.N, r = S.R(); S.dust.set(k, q.x + (r - .5) * 2, q.y + .15, q.z + (S.R() - .5) * 2, S.dust.time - age, 2.4 + 4.2 * S.R(), 3.2 + 4.2 * S.R(), .5 + .5 * S.R()); }
   tick(dt, camera) {
     const c = camera?.position; if (!c) return; const s0 = this.where?.(c), s = s0 == null ? null : s0 + 5;
