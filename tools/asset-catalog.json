@@ -131231,9 +131231,10 @@
   },
   {
    "file": "textures/land/lemmon.webp",
-   "kb": 282,
+   "kb": 297,
    "users": [
     "js/app/place-hero.js",
+    "js/engine/ground.js",
     "js/engine/more-trees.js",
     "js/engine/routes.js",
     "js/engine/skyisland-trees.js",
@@ -131243,6 +131244,7 @@
     "js/settings.js",
     "js/world/toolbox/city/home-models.js",
     "js/world/toolbox/landscape/real-terrain.js",
+    "js/world/toolbox/landscape/sculpted-rock.js",
     "js/world/toolbox/life/regional-herds.js",
     "js/world/toolbox/packs/meta.js",
     "js/world/toolbox/scene-schema.js",
