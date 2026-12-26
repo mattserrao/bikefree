@@ -14,6 +14,7 @@ import { PARK_KINDS, PARK_CROWNS, PARK_BARK } from './park-trees.js';
 import { RAIN_KINDS, RAIN_CROWNS, RAIN_BARK } from './rain-trees.js';
 import { PROVENCE_KINDS, PROVENCE_FORMS, PROVENCE_BARK, PROVENCE_CROWNS } from './provence-woods.js';
 import { APPALACHIA_KINDS, APPALACHIA_BARK, APPALACHIA_CROWNS } from './appalachian-trees.js';
+import { AVENUE_KINDS, AVENUE_FORMS, AVENUE_BARK, AVENUE_CROWNS } from './avenue-redwoods.js';
 import { BRITISH_KINDS, BRITISH_BARK, BRITISH_CROWNS } from './british-trees.js';
 
 const v3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), UP = v3(0, 1, 0), clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), GOLD = 2.39996;
@@ -183,11 +184,12 @@ Object.assign(KINDS, FORMOSA_KINDS);
 import { HAGIANG_KINDS } from './hagiang.js';
 Object.assign(KINDS, HAGIANG_KINDS);      // (Hà Giang's sa mộc, by name only: hagiang.js [mapileng treatment])
 Object.assign(KINDS, ATLAS_KINDS); Object.assign(CROWNS_MORE, ATLAS_CROWNS); Object.assign(BARK_MORE, ATLAS_BARK);      // (the High Atlas, by name only: atlas-trees.js)
+// Central Vietnam: the flame tree and the crape myrtle: annam-trees.js [haivan treatment]
+import { ANNAM_KINDS } from './annam-trees.js';
+Object.assign(KINDS, ANNAM_KINDS);
 // Rio: royal palms, sea almonds and the Atlantic forest: rio-trees.js [rio treatment]
 import { RIO_KINDS, RIO_FORMS, RIO_BARK, RIO_CROWNS } from './rio-trees.js';
 import { KIGALI_KINDS } from './kigali-trees.js';
 Object.assign(KINDS, KIGALI_KINDS);      // (Kigali's avenues and gardens, by name only: kigali-trees.js)
 Object.assign(KINDS, RIO_KINDS); Object.assign(FORMS, RIO_FORMS); Object.assign(BARK_MORE, RIO_BARK); Object.assign(CROWNS_MORE, RIO_CROWNS);
-// Central Vietnam: the flame tree and the crape myrtle: annam-trees.js [haivan treatment]
-import { ANNAM_KINDS } from './annam-trees.js';
-Object.assign(KINDS, ANNAM_KINDS);
+Object.assign(KINDS, AVENUE_KINDS); Object.assign(FORMS, AVENUE_FORMS); Object.assign(BARK_MORE, AVENUE_BARK); Object.assign(CROWNS_MORE, AVENUE_CROWNS);      // (the old redwood groves, by name only: avenue-redwoods.js [giants treatment])
