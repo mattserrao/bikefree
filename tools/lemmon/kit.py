@@ -85,11 +85,12 @@ def shopfront(w, floors, wall, roof, name, seed, awn=None, cookie=False, d=10.):
         for sx in (-1, 1): [window(m, sx * w / 2, 1.0, v, 1.0, 1.4, far, sx, 1) for v in (-1.5, 2.2)]
         if awn: N = 3 if far else 9; [m.quad((b, 2.75, z - 1.7), (a, 2.75, z - 1.7), (a, 3.35, z - .1), (b, 3.35, z - .1), awn if k % 2 else '#f4eedd', both=True) for k in range(N) for a, b in ((-w / 2 + .2 + (w - .4) * k / N, -w / 2 + .2 + (w - .4) * (k + 1) / N),)]
         if cookie:      # a cookie as wide as a cabin's gable, one bite gone, on the roof over the door
-            cy, R = h + 5.0, 2.75; n = (30, 14)[min(1, far)]; ang = [2 * math.pi * k / n for k in range(n)]; rad = lambda a: R * (1 - (.30 if math.cos(a - .9) > .90 else .17 if math.cos(a - .9) > .80 else 0)) * (1 + .018 * math.sin(a * 7))
+            k0 = len(m.V); cy, R = h + 5.0, 2.75; n = (30, 14)[min(1, far)]; ang = [2 * math.pi * k / n for k in range(n)]; rad = lambda a: R * (1 - (.30 if math.cos(a - .9) > .90 else .17 if math.cos(a - .9) > .80 else 0)) * (1 + .018 * math.sin(a * 7))
             for sd in (-1, 1): m.add([(0, cy, z - .2 + sd * .34)] + [(math.cos(a) * rad(a) * .92, cy + math.sin(a) * rad(a) * .92, z - .2 + sd * .30) for a in ang], [(0, 0, sd)] * (n + 1), rgb('#d29a56'), [i for k in range(n) for i in ((0, k + 1, (k + 1) % n + 1) if sd > 0 else (0, (k + 1) % n + 1, k + 1))])
             for k in range(n): a, b = ang[k], ang[(k + 1) % n]; pa, pb = [(math.cos(t) * rad(t), cy + math.sin(t) * rad(t)) for t in (a, b)]; qa, qb = [(math.cos(t) * rad(t) * .92, cy + math.sin(t) * rad(t) * .92) for t in (a, b)]; [m.quad((*qa, z - .2 + s * .30), (*qb, z - .2 + s * .30), (*pb, z - .2 + s * .05), (*pa, z - .2 + s * .05), '#b87c3e', both=True) for s in (-1, 1)]
             for k in range(17): a, r = k * 2.4, R * .84 * math.sqrt((k + .5) / 17); c = math.cos(a - .9) > .75 and r > R * .55; c or [m.ball(math.cos(a) * r, cy + math.sin(a) * r, z - .2 + sd * .32, .26 + .08 * R01(k), '#4a2a18', (8, 5)[min(1, far)], sy=.9) for sd in (-1, 1)]
-            [m.box(q, h + 1.9, z - .2, .16, 1.0, .16, TIMBERD) for q in (-.9, .9)]
+            for k in range(k0, len(m.V)): v, n = m.V[k], m.N[k]; m.V[k] = np.array([v[2] - (z - .2), v[1], z - 1.5 - v[0]]); m.N[k] = np.array([n[2], n[1], -n[0]])      # (it hangs out over the walk, its faces up and down the street)
+            m.box(0, h + 1.9, z - .6, .2, .9, .2, TIMBERD); m.box(0, h + 1.55, z - 1.0, .22, .22, 3.4, TIMBERD)
         return m
     return f
 for n, a in {'store': (12.5, 1, '#a5482f', GREEN, 'GENERAL STORE', 31, '#8e3b2c'), 'cookies': (10.5, 1, '#e0c48a', REDR, 'COOKIES', 32, '#8e3b2c', True), 'cafe': (9.0, 2, '#5f7f6a', RUST, 'PINE CAFE', 33, '#3f6250'), 'bikes': (8.4, 1, '#48647a', GREEN, 'BICYCLES', 34), 'fudge': (7.6, 2, '#d9b45a', BLUER, 'FUDGE', 35, '#7a4f9a'), 'books': (7.8, 1, '#8a5d3a', GREEN, 'BOOKS', 36), 'maps': (8.0, 2, '#7f98a0', REDR, 'TRAIL MAPS', 37, '#48647a')}.items(): thing(n, 620, 0)(shopfront(*a))
@@ -151,6 +152,74 @@ def climbers(far):      # three on one bright rope against the rock, legs braced
     return m
 @thing('sign', 200)
 def sign(far): m = M(63); [m.box(x, 0, 0, .16, 1.5, .16, TIMBERD) for x in (-.8, .8)]; m.box(0, .85, -.05, 2.0, 1.05, .1, '#7a5234'); m.box(0, .92, -.11, 1.8, .9, .02, '#d9c49a'); m.box(0, 1.2, -.13, 1.5, .4, .02, '#5f7f6a'); return m
+
+
+@thing('terrace', 420, 0)
+def terrace(far):      # the lookout: a broad floor of flagstones on a rough stone foot, a parapet round its outer sides, a bench, two scopes, a flag
+    m = M(64); W_, D_ = 30., 9.; m.box(0, -4.2, 0, W_, 4.2, D_, STONED); m.box(0, 0, 0, W_ + .3, .14, D_ + .3, '#c9b28a'); G = ('#c5ad84', '#b89f76', '#d0ba94', '#bfa67c')
+    far or [m.quad((x + a, .15, z - b), (x - a, .15, z - b), (x - a, .15, z + b), (x + a, .15, z + b), G[int(R01(i * 11 + j) * 4)]) for i in range(20) for j in range(6) for x, z, a, b in ((-W_ / 2 + (i + .5) * W_ / 20, -D_ / 2 + (j + .5) * D_ / 6, W_ / 40 - .04, D_ / 12 - .04),)]
+    for x, z, w, d in ((0, D_ / 2 - .3, W_, .6), (-W_ / 2 + .3, 1.4, .6, D_ - 3), (W_ / 2 - .3, 1.4, .6, D_ - 3)):
+        m.box(x, .1, z, w, .85, d, STONE); m.box(x, .95, z, w + .16, .13, d + .16, '#d6c29c'); n = max(1, round(max(w, d) / .85))
+        far or [m.box(x + (-w / 2 + (k + .5) * w / n if w > d else 0), .16 + .26 * j, z + (-d / 2 + (k + .5) * d / n if d > w else 0), (w / n - .06) if w > d else w + .05, .22, d + .05 if w > d else d / n - .06, G[int(R01(k * 7 + j * 5 + x) * 4)]) for k in range(n) for j in range(3)]
+    for x in (-9, 9): m.box(x, .14, 1.4, 2.6, .42, .55, TIMBER)
+    for x in (-4, 5): m.rod((x, .1, 3.3), (x, 1.3, 3.3), .07, .06, 7, '#4a5a64'); m.lathe(x, 1.46, 3.0, [(.13, 0), (.15, .1), (.17, .55), (.02, .6)], (10, 6)[min(1, far)], '#48647a', axis=(0, 0, 1))
+    m.rod((13.2, 0, 3.2), (13.2, 9.5, 3.2), .09, .05, 7, '#e8e4da'); K.flag(m, 13.2, 7.9, 3.2, 2.6, min(1, far)); return m
+
+
+# ---------------------------------------------------------------------------------------------------------------- the ranch, the lake, the high meadow
+@thing('barn', 620, 0)
+def barn(far):      # a red gambrel barn, white cross-boards on its doors, hay in the loft
+    m = M(90); w, d = 11., 15.; z = -d / 2; K.clap(m, 0, -1.4, 0, w, 5.4, d, '#9c3528', far, .42); y = 4.0; P5 = ((-w / 2, y), (-w * .36, y + 3.1), (0, y + 4.9), (w * .36, y + 3.1), (w / 2, y))
+    for sd in (-1, 1): m.add([(0, y, sd * d / 2)] + [(a, b, sd * d / 2) for a, b in P5], [(0, 0, sd)] * 6, rgb('#9c3528'), [i for k in range(4) for i in ((0, k + 1, k + 2) if sd < 0 else (0, k + 2, k + 1))])
+    for (a, b), (c, e) in zip(P5[:-1], P5[1:]): s = math.copysign(1, a + c); s0, s1 = (z - .6, d / 2 + .6) if s > 0 else (d / 2 + .6, z - .6); lo, hi = ((c, e), (a, b)) if s > 0 else ((a, b), (c, e)); k = .35 if lo[1] < y + .1 else 0; slope(m, (lo[0] + s * k, lo[1] - k * .8, s0), (lo[0] + s * k, lo[1] - k * .8, s1), (hi[0], hi[1], s1), (hi[0], hi[1], s0), '#6f7478', '#565b5f', far, 6)
+    for x in (-1.75, 1.75): face(m, x - 1.7, x + 1.7, .05, 3.7, z - .05, '#7d291f'); [m.quad(*[(x + a, b, z - .08) for a, b in q], '#f3eee0', both=True) for q in (((-1.7, .05), (-1.5, .05), (1.7, 3.7), (1.5, 3.7)), ((1.5, .05), (1.7, .05), (-1.5, 3.7), (-1.7, 3.7)), ((-1.7, 3.5), (1.7, 3.5), (1.7, 3.7), (-1.7, 3.7)), ((-1.7, .05), (1.7, .05), (1.7, .25), (-1.7, .25)))]
+    face(m, -1.3, 1.3, 5.0, 7.0, z - .04, '#4a2a1c'); m.ball(0, 5.4, z + .2, .9, '#d9b75a', 8, sy=.7); [window(m, sx * w / 2, 1.6, q, 1.0, 1.1, far, sx, 1) for sx in (-1, 1) for q in (-4.5, 0, 4.5)]; return m
+@thing('pumptower', 520)
+def pumptower(far):      # the windmill's tower, its wheel is a thing of its own (it turns)
+    m = M(91); H = 11.5
+    for a in (-1, 1):
+        for b in (-1, 1): m.rod((a * 1.35, -.2, b * 1.35), (a * .16, H, b * .16), .075, .05, 5, '#a9aeb0')
+    for y in (2.2, 4.6, 7.0, 9.2): r = 1.35 - 1.19 * y / H; [m.rod(p, q, .035, .035, 4, '#a9aeb0') for p, q in (((-r, y, -r), (r, y, -r)), ((r, y, -r), (r, y, r)), ((r, y, r), (-r, y, r)), ((-r, y, r), (-r, y, -r)))]
+    m.quad((0, H + .1, .4), (0, H + .1, 2.9), (0, H + 1.5, 2.9), (0, H + .9, .4), '#c8443a', both=True); m.lathe(3.2, -.3, .5, [(1.9, 0), (1.9, 1.1), (1.75, 1.1), (1.75, .9), (.01, .9)], (16, 9)[min(1, far)], '#8f9698'); return m
+@thing('pumpwheel', 520)
+def pumpwheel(far):      # eighteen blades round a hub at 0, 0
+    m = M(92); m.lathe(0, 0, -.1, [(.2, 0), (.2, .25), (.01, .25)], 8, '#8a8f92', axis=(0, 0, 1))
+    for k in range(18): a = k * math.pi / 9; u = np.array([math.cos(a), math.sin(a), 0]); v = np.array([-math.sin(a), math.cos(a), .45]); m.quad(u * .55 - v * .10, u * 2.1 - v * .27, u * 2.1 + v * .27, u * .55 + v * .10, '#d8dcdc' if k % 6 else '#c8443a', both=True)
+    m.ring(0, 0, 0, 1.45, .035, (24, 12)[min(1, far)], '#9aa0a2'); return m
+@thing('hay', 260)
+def hay(far): m = M(93); [m.lathe(x, .75, z, [(.01, 0), (.75, 0), (.75, 1.25), (.01, 1.25)], (16, 8)[min(1, far)], c, axis=(0, 0, 1)) for x, z, c in ((0, -.6, '#d3b25e'), (1.7, -.4, '#c9a64f'), (-1.75, -.7, '#dcbd6c'))]; return m
+def tent_(col, dk):
+    def f(far):      # a round-shouldered tent, its door tied back, a fire ring with a pot beside it
+        m = M(94); n = 8 if not far else 5; A = [math.pi * k / n for k in range(n + 1)]; pr = [(math.cos(a) * 1.6, math.sin(a) ** .8 * 1.55) for a in A]
+        for a, b in zip(pr[:-1], pr[1:]): m.quad((a[0], a[1], -1.5), (b[0], b[1], -1.5), (b[0], b[1], 1.5), (a[0], a[1], 1.5), col, both=True)
+        for sd in (-1, 1): m.add([(0, 0, sd * 1.5)] + [(a, b, sd * 1.5) for a, b in pr], [(0, 0, sd)] * (n + 2), rgb(dk), [i for k in range(n) for i in (0, k + 1, k + 2, 0, k + 2, k + 1)])
+        m.add([(-.5, .02, -1.53), (.5, .02, -1.53), (0, 1.2, -1.53)], [(0, 0, -1)] * 3, rgb('#3a3430'), [0, 1, 2, 0, 2, 1]); [m.ball(2.7 + math.cos(a) * .55, .08, -1.2 + math.sin(a) * .55, .17, STONED, 6) for a in np.arange(0, 6.2, .8)]; m.lathe(2.7, .1, -1.2, [(.22, .1), (.24, .4), (.2, .42)], 9, '#4a4f54'); return m
+    return f
+thing('tenta', 260)(tent_('#d8752a', '#b85e1e')); thing('tentb', 260)(tent_('#2f7f86', '#235f66')); thing('tentc', 260)(tent_('#c8a02c', '#a5821e'))
+@thing('dock', 320, 0)
+def dock(far):      # 14 m of a small wooden jetty away from the road (+z), water at 0; three people fishing
+    m = M(95); [m.box(0, .42, .35 + .5 * k, 2.2, .08, .46, tint(BOARD, .85 + .25 * R01(k))) for k in range(28)]; [m.rod((x, -1.6, z), (x, .95, z), .10, .09, 6, TIMBER) for x in (-1.1, 1.1) for z in (1, 5, 9, 13.6)]
+    [(person(m, x, z, y, far, c, '#4a5a4a', h, sit=1, y=.46), m.rod((x + sx * .2, 1.25, z), (x + sx * 3.1, 2.7, z + dz), .02, .012, 4, '#c9a878')) for x, z, y, c, h, sx, dz in ((-.75, 11.6, 1.57, '#c8442f', '#e8e0cc', -1, .8), (.75, 9.8, -1.57, '#2f6f9f', '#c9b48a', 1, .6), (.2, 13.4, math.pi, '#e0a03a', '#5a4632', .1, 3.0))]; return m
+@thing('canoe', 320, 0)
+def canoe(far): return K.canoedog(far)
+@thing('lifttower', 620)
+def lifttower(far):      # the old chairlift's post, wheels on both arms
+    m = M(96); m.box(0, -1.5, 0, 1.3, 1.9, 1.3, '#a8a59c'); m.rod((0, .3, 0), (0, 9.4, 0), .26, .18, (10, 6)[min(1, far)], '#5f7f6a'); m.box(0, 9.2, 0, 5.2, .28, .3, '#5f7f6a'); [m.box(s * 2.35, 9.5, 0, .22, .24, 2.0, '#3a4248') for s in (-1, 1)]; [m.lathe(s * 2.35 - .06, 9.62, z, [(.17, 0), (.17, .12)], 8, '#c8443a', axis=(1, 0, 0)) for s in (-1, 1) for z in (-.7, 0, .7)]; return m
+@thing('liftspan', 620, 0)
+def liftspan(far):      # 45 m of its two cables along x, a hanging chair every fifteen metres on each
+    m = M(97); sag = lambda x: 9.80 - 1.0 * (1 - (x / 22.5) ** 2); X = np.linspace(-22.5, 22.5, 7 if far else 13)
+    for z in (-2.35, 2.35): [m.rod((a, sag(a), z), (b, sag(b), z), .035, .035, 4, '#2f3538') for a, b in zip(X[:-1], X[1:])]
+    for z in (-2.35, 2.35):
+        for x in (-15, 0, 15): y = sag(x); m.rod((x, y, z), (x, y - 1.9, z), .035, .035, 4, '#4a5256'); m.box(x, y - 2.75, z, .55, .07, 1.35, RED_ if (x + z) % 2 > 1 else '#d9a02c'); m.box(x - .27, y - 2.7, z, .06, .75, 1.35, RED_ if (x + z) % 2 > 1 else '#d9a02c'); [m.rod((x - .2, y - 1.9, z + q * .62), (x - .2, y - 2.7, z + q * .62), .03, .03, 4, '#4a5256') for q in (-1, 1)]; m.box(x - .1, y - 1.95, z, .1, .06, 1.3, '#4a5256')
+    return m
+RED_ = '#c8443a'
+@thing('domes', 1100, 0)
+def domes(far):      # the observatory on the summit: a great white dome, open to the sky, and two small ones
+    m = M(98); s = (28, 14)[min(1, far)]
+    for x, z, r, h in ((0, 0, 5.6, 5.0), (-10.5, 2, 3.0, 3.0), (8.8, 4.5, 2.6, 2.6)):
+        m.lathe(x, -2.5, z, [(r * 1.0, 0), (r * 1.0, h + 2.5), (r * 1.07, h + 2.5), (r * 1.07, h + 2.8)], s, '#e9e6de'); m.lathe(x, h + .3, z, [(r * 1.03 * math.cos(t), r * 1.03 * math.sin(t)) for t in np.linspace(0, math.pi / 2 - .02, 9)], s, '#f7f6f2', gloss=.3)
+        for k in range(6): t0, t1 = .22 + k * .22, .22 + (k + 1) * .22; q = lambda t, a: (x + a * r * .20, h + .3 + r * 1.045 * math.sin(t), z - r * 1.045 * math.cos(t)); m.quad(q(t0, 1), q(t0, -1), q(t1, -1), q(t1, 1), '#39424a', both=True)
+    m.box(0, -2.5, -5.6, 2.2, 5.0, 1.2, '#dcd8cc'); face(m, -.55, .55, .1, 2.2, -6.22, '#48647a'); return m
 
 
 # ---------------------------------------------------------------------------------------------------------------- Tucson and the desert

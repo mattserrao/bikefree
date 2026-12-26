@@ -51,7 +51,9 @@ SPOTS = [('tower', 14020, 1, 8.5, 1.0), ('pair', 13560, -1, 8, .8), ('heap', 131
          ('gate', 15905, 1, 7.2, .8), ('finger', 15800, -1, 8, .6), ('pair', 15985, -1, 8, .6), ('tower', 16130, 1, 8.5, .8), ('heap', 16215, -1, 8, .8), ('row', 16365, 1, 7.6, 1.0), ('finger', 16452, -1, 8, .5), ('gate', 16590, -1, 7.2, .8), ('tower', 16630, 1, 8.5, .8), ('crown', 16850, 1, 9, 1.0), ('pair', 16905, -1, 8, .8), ('balance', 17070, -1, 8, .5),
          ('row', 15320, 1, 34, 1.0), ('crown', 15560, 1, 44, 1.2), ('tower', 15760, 1, 46, 1.0), ('pair', 15610, 1, 11, .8), ('tower', 15420, -1, 46, 1.0), ('crown', 15640, -1, 40, 1.0), ('pair', 15150, -1, 9, .8), ('heap', 14720, -1, 8, .8), ('gate', 14760, 1, 30, 1.0), ('finger', 15400, 1, 9, .6), ('row', 15990, 1, 9, 1.0), ('crown', 16040, 1, 40, 1.0), ('tower', 16060, -1, 52, 1.0), ('gate', 16260, 1, 14, .8), ('tower', 16440, 1, 26, 1.0), ('pair', 16500, 1, 9, .8),
          ('pair', 14890, 1, 8, .8), ('finger', 14985, -1, 8, .5), ('gate', 15120, 1, 16, .8), ('balance', 15345, -1, 9.5, .5), ('pair', 15530, 1, 8, .8), ('finger', 15745, 1, 8, .5), ('gate', 15460, 1, 32, 1.0), ('row', 15840, 1, 30, 1.0), ('pair', 16075, 1, 8, .6), ('tower', 16290, -1, 44, 1.0), ('pair', 16200, -1, 50, .8), ('finger', 16385, -1, 26, .5), ('balance', 16420, -1, 9, .5), ('crown', 16545, 1, 40, 1.0), ('gate', 16790, -1, 9, .8),
-         ('row', 16700, -1, 9, 1.0), ('finger', 16740, 1, 9, .6), ('tower', 16960, 1, 11, .8), ('gate', 14180, 1, 12, .8), ('row', 14440, 1, 10, 1.0), ('heap', 13760, 1, 8, .8), ('finger', 13360, -1, 9, .6), ('pair', 17230, 1, 10, .8), ('crown', 17330, -1, 14, 1.2),
+         ('tower', 15900, -1, 95, 1.0), ('gate', 15975, -1, 128, 1.0), ('crown', 15790, -1, 118, 1.0), ('row', 16030, -1, 92, 1.0), ('tower', 15840, -1, 165, 1.0), ('gate', 15700, -1, 88, 1.0), ('tower', 16120, -1, 120, 1.0),
+         ('dome', 11070, 1, 21, 1.6), ('dome', 11160, 1, 21, 1.6), ('heap', 11097, 1, 19, .9), ('heap', 11134, 1, 19, .9), ('crown', 11082, 1, 34, 1.0), ('crown', 11150, 1, 34, 1.0),
+         ('row', 16700, -1, 9, 1.0), ('finger', 16740, 1, 9, .6), ('tower', 16960, 1, 11, .8), ('gate', 14180, 1, 12, .8), ('row', 14440, 1, 10, 1.0), ('heap', 13760, 1, 8, .8), ('finger', 13360, -1, 9, .6), ('pair', 17230, 1, 10, .8), ('crown', 17300, -1, 118, 1.0), ('pair', 17180, -1, 128, .8), ('heap', 17600, -1, 15, .8), ('balance', 17470, -1, 100, .5), ('dome', 12050, 1, 13, 1.6), ('tower', 11930, -1, 30, 1.0), ('crown', 10080, -1, 24, 1.2),
          ('dome', 4790, 1, 8, 1.6), ('heap', 4900, -1, 8, .8), ('dome', 5330, -1, 8, 1.6), ('balance', 5480, 1, 8, .6), ('heap', 6150, 1, 8, .8), ('heap', 8480, -1, 8, .8), ('dome', 9140, 1, 8, 1.6), ('heap', 9820, -1, 8, .8), ('dome', 10420, 1, 8, 1.6), ('balance', 10880, -1, 8, .6), ('dome', 11620, 1, 8, 1.6), ('heap', 12150, -1, 8, .8), ('heap', 12420, 1, 8, .8),
          ('heap', 17560, 1, 8, .8), ('balance', 18150, 1, 8, .6), ('heap', 19420, 1, 8, .8), ('heap', 21420, 1, 8, .8), ('balance', 22620, -1, 8, .6), ('heap', 24080, 1, 8, .8)]
 
@@ -75,7 +77,7 @@ def paint(P, n, seed):
 def build(F, name, B, seed):
     from skimage.measure import marching_cubes
     A_ = np.array(B); lo = (A_[:, :3] - np.c_[A_[:, 3], A_[:, 4], A_[:, 3]]).min(0) - 2; hi = (A_[:, :3] + np.c_[A_[:, 3], A_[:, 4], A_[:, 3]]).max(0) + 2; lo[1] = -5.; out = []
-    for c in CELLS.get(name, (1.0, 1.9, 3.6)):
+    for c in CELLS.get(name, (1.05, 1.95, 3.7)):
         gx, gy, gz = (np.arange(lo[k], hi[k] + c, c) for k in range(3)); X, Y, Z = np.meshgrid(gx, gy, gz, indexing='ij'); D = field(B, X, Y, Z, seed)
         for k in (0, -1): D[k] = np.maximum(D[k], .5); D[:, k] = np.maximum(D[:, k], .5); D[:, :, k] = np.maximum(D[:, :, k], .5)
         A, I, _, _ = marching_cubes(D, 0., spacing=(c, c, c), gradient_direction='ascent'); A += [gx[0], gy[0], gz[0]]; f = np.cross(A[I[:, 1]] - A[I[:, 0]], A[I[:, 2]] - A[I[:, 0]]); vol = (A[I[:, 0]] * f).sum()
@@ -95,7 +97,7 @@ def wall(F, i, a, b, sg, high, seed):
     """a rib of granite the road was cut through, on the road's own line: long beds five to eleven metres from joint to joint, every edge worn round, each bed a little further back than the one below; its head and both ends go down into the hill"""
     from scipy.ndimage import gaussian_filter1d as soft
     m = np.arange(a + 14, b - 14 + .1, 1.35); f = lambda q: np.interp(m, np.arange(len(W.P)) * 2., q); rx, ry = soft(f(W.D[:, 1]) * sg, 5, mode='nearest'), soft(-f(W.D[:, 0]) * sg, 5, mode='nearest'); k = np.hypot(rx, ry); rx, ry = rx / k, ry / k; X, Y, H = f(W.Q[:, 0]), f(W.Q[:, 1]), f(W.H); R = np.random.default_rng(seed)
-    end = S(a + 8, a + 58, m) * S(b - 8, b - 58, m); tall = high * (.30 + .70 * end) * (1 + .16 * noise(m, 0 * m, 31, seed) + .08 * noise(m, 0 * m, 9, seed + 1)); rows = 24; v = np.linspace(0, 1, rows) ** 1.08; low = -1.2; T = low + (tall[:, None] - low) * v[None]; A = np.repeat(m[:, None], rows, 1)
+    end = S(a + 8, a + 58, m) * S(b - 8, b - 58, m); tall = .15 + high * end ** .8 * (1 + .16 * noise(m, 0 * m, 31, seed) + .08 * noise(m, 0 * m, 9, seed + 1)); rows = 24; v = np.linspace(0, 1, rows) ** 1.08; low = -1.2; T = low + (tall[:, None] - low) * v[None]; A = np.repeat(m[:, None], rows, 1)
     beds = [-2.]; 
     while beds[-1] < high * 1.4: beds.append(beds[-1] + R.uniform(1.5, 3.3))
     beds = np.array(beds); wav = T + 1.1 * noise(A, 0 * A, 70, seed + 2) + .02 * (A - a) * R.choice((-1, 1)); j = np.clip(np.searchsorted(beds, wav) - 1, 0, len(beds) - 2); up = wav - beds[j]; down = beds[j + 1] - wav; edge = np.minimum(up, down); joint = np.full(A.shape, 9.)
@@ -104,7 +106,7 @@ def wall(F, i, a, b, sg, high, seed):
         while J[-1] < b + 9: J.append(J[-1] + R.uniform(5, 11))
         J = np.array(J); on = j == q; joint[on] = np.abs(A[on][:, None] - J[None]).min(1)
     round_ = lambda d, w, k: k * np.clip(1 - d / w, 0, 1) ** 2; back = round_(edge, .85, .75) + round_(joint, 1.1, .85); out = .55 * noise(A, j * 37., 17, seed + 3) + .45 * noise(A, T, 7, seed + 4) + .16 * noise(A, T * 1.3, 2.7, seed + 5) - back
-    foot = np.maximum(6.9 + .8 * (1 - end)[:, None] + .20 * np.maximum(T, 0) - out, 5.5); PX, PY, PZ = X[:, None] + rx[:, None] * foot, Y[:, None] + ry[:, None] * foot, H[:, None] - .5 + T
+    foot = np.maximum(6.9 + 4.5 * (1 - end)[:, None] + .20 * np.maximum(T, 0) - out, 5.5); PX, PY, PZ = X[:, None] + rx[:, None] * foot, Y[:, None] + ry[:, None] * foot, H[:, None] - .5 + T
     pts = np.stack([A.ravel(), T.ravel(), foot.ravel()], -1); n = np.zeros_like(pts); n[:, 1] = np.where(up.ravel() > down.ravel(), .55, -.25) * (edge.ravel() < .8); C = paint(pts, n, seed).reshape(A.shape + (3,)) * (1 - .55 * np.clip(back / 1.2, 0, 1))[..., None] * (.92 + .16 * ((j * 7) % 5) / 4)[..., None]
     layers = [np.stack([PX, PZ, PY], -1)]; cols = [C]; tone = C[:, -3:].mean(1)
     for d, dip in ((2.2, .10), (6, .6), (11, 1.)):
@@ -130,10 +132,10 @@ def room(B, x, y):
 if __name__ == '__main__':
     F = V.File(); made = {}; got = []
     for i, (n, m, sd, gap, sunk) in enumerate(SPOTS):
-        deg = round(W.head(m) / 45) * 45 % 180 if n in ('row', 'gate', 'dome') else {'tower': 0, 'crown': 0}.get(n, (i % 2) * 90); key = (n, deg)
+        deg = round(W.head(m) / 45) * 45 % 180 if n in ('row', 'dome') else {'tower': 0, 'crown': 0, 'gate': 45}.get(n, (i % 2) * 90); key = (n, deg)
         if key not in made: B = turned(n, deg); made[key] = (B, build(F, n, B, 100 + 7 * len(made)))
         B, L = made[key]; off = 4.
-        while off < 60 and room(B, *W.xy(*W.at(m, sd * off))) < gap: off += .5
+        while off < 170 and room(B, *W.xy(*W.at(m, sd * off))) < gap: off += .5
         la, lo = W.at(m, sd * off); x, y = W.xy(la, lo); z = min(W.ground(*W.ll(x + a * 5, y + b * 5)) for a, b in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1))); F.rocks.append({'name': f'{n}{i}{SKIN}', 'at': [la, lo], 'y': round(z - sunk, 2), 'levels': L}); got.append((off, n, m, round(z - W.ele(m), 1)))
     print('walls:', sum(wall(F, i, *c, 300 + 11 * i) for i, c in enumerate(plan.CUTS)), 'corners')
     print(len(made), 'shapes; middle, metres out, over the road:', got); F.save(OUT)

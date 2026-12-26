@@ -47,7 +47,13 @@ def shape(X, Y, h):
     cx, cy, cz = R.P[int(plan.CREEK / 5)]; gx, gy = R.g[int(plan.CREEK / 5)]; along = (X - cx) * gx + (Y - cy) * gy; across = (X - cx) * gy - (Y - cy) * gx; along = along + 7 * np.sin(across / 23) * S(12, 40, np.abs(across)); bed = cz - 3.4 + np.where(across < 0, across * .03, across * .02); k = S(13, 4, np.abs(along)) * S(190, 120, np.abs(across)); h = h + (np.minimum(h, bed + np.maximum(np.abs(along) - 4, 0) * .4) - h) * k
     # behind the finish: a few metres of meadow, then the mountain falls to the desert in the north
     ex, ey, ez = R.P[-1]; gx, gy = R.g[-1]; past = (X - ex) * gx + (Y - ey) * gy; lat = np.abs((X - ex) * gy - (Y - ey) * gx); far = np.hypot(np.maximum(past, 0), lat); lip = ez - .6 - .34 * np.maximum(past - 46 - .10 * lat, 0) - .00004 * np.maximum(past - 46, 0) ** 2; k = (past > 0) * S(1.9, 1.1, lat / (past + 60)); h = h - np.maximum(h - np.maximum(lip, lower(1000)), 0) * k; k = S(52, 22, past) * (past > -5) * S(95, 60, lat); h = h + (ez - .5 + .08 * hump - h) * k
+    lake = lake_at(X, Y, r, m, side); dw = ndimage.distance_transform_edt(lake) * c; d = ndimage.distance_transform_edt(~lake) * c; lv = plan.LAKE['level']; hill = lv + .4 + d * .09 + np.maximum(d - 40, 0) * .30; k = S(150, 70, d) * (side < 0); h = np.where(~lake & (r > 13) & (d < 150), h + (np.clip(h, lv + .4, hill) - h) * k, h); h = np.where(lake, lv - .5 - np.minimum(dw * .16, 7), h)
     before = (R.P[0, 0] - X) * R.g[0, 0] + (R.P[0, 1] - Y) * R.g[0, 1]; return np.where((before > 0) & (r < 160), h + (R.P[0, 2] - .5 - h) * S(160, 40, r), h)
+
+
+def lake_at(X, Y, r, m, side):
+    """the cells of Rose Canyon Lake: a bay-shored water beside the road, its near bank some 16 to 26 m off"""
+    a, b = plan.LAKE['at']; t = np.clip((m - a) / (b - a), 0, 1); bow = np.sin(np.pi * t) ** .6; w = 9 * noise(X, Y, 75, 81) + 4 * noise(X, Y, 28, 82); return (side < 0) & (m > a) & (m < b) & (r > 60 - 40 * bow + .5 * w) & (r < 62 + 88 * bow + w)
 
 
 def survey(X, Y):
@@ -59,9 +65,9 @@ def survey(X, Y):
 
 def near_land():
     import build_terrain_grid as B
-    (n, west), (so, ea) = ll(W, N), ll(E, SO); nx, ny = int((E - W) / CELL) + 1, int((N - SO) / CELL) + 1; X, Y = np.meshgrid(np.linspace(W, E, nx), np.linspace(N, SO, ny)); h = shape(X, Y, survey(X, Y)); R = road_line(); pts = np.array([ll(x, y) for x, y in R.P[::2, :2]])
+    (n, west), (so, ea) = ll(W, N), ll(E, SO); nx, ny = int((E - W) / CELL) + 1, int((N - SO) / CELL) + 1; X, Y = np.meshgrid(np.linspace(W, E, nx), np.linspace(N, SO, ny)); h = shape(X, Y, survey(X, Y)); R = road_line(); pts = np.array([ll(x, y) for x, y in R.P[::2, :2]]); r, m, side, _ = R.near(X, Y); ids = lake_at(X, Y, r, m, side).astype(np.uint8)
     class Raw: sample = staticmethod(lambda a, b: np.full(np.shape(a), 1e4))
-    try: B.finish('lemmon', CFG, pts, '<x lat="1.0" lon="1.0"><ele>1.0</ele>', Raw, h, float(n), float(west), float(so), float(ea), nx, ny, KY, KX, np.zeros(h.shape, np.uint8), [])
+    try: B.finish('lemmon', CFG, pts, '<x lat="1.0" lon="1.0"><ele>1.0</ele>', Raw, h, float(n), float(west), float(so), float(ea), nx, ny, KY, KX, ids, [{'id': 1, 'level': plan.LAKE['level'], 'areaHa': round(float(ids.sum()) * CELL * CELL / 1e4, 1), 'name': 'Rose Canyon Lake'}])
     except IndexError as e: print('(report skipped)', e)
     return X, Y, h
 

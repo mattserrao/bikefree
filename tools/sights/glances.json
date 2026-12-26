@@ -3633,6 +3633,20 @@
    "downDeg": 9
   },
   {
+   "name": "Rose Canyon Lake",
+   "fromM": 17120,
+   "toM": 17330,
+   "lat": 32.374045,
+   "lon": -110.709245,
+   "topM": 4,
+   "maxDeg": 40,
+   "clearM": 120,
+   "easeM": 60,
+   "wideDeg": 4,
+   "backM": 3,
+   "liftM": 2.2
+  },
+  {
    "name": "Back at the hoodoos",
    "fromM": 17740,
    "toM": 17900,
@@ -3645,6 +3659,19 @@
    "wideDeg": 2,
    "backM": 3,
    "liftM": 3
+  },
+  {
+   "name": "A black bear",
+   "fromM": 21020,
+   "toM": 21105,
+   "lat": 32.393164,
+   "lon": -110.702312,
+   "topM": 2,
+   "maxDeg": 26,
+   "clearM": 120,
+   "easeM": 35,
+   "wideDeg": -9,
+   "backM": 0
   },
   {
    "name": "Desert from the aspens",
@@ -3663,16 +3690,17 @@
   },
   {
    "name": "A giant cookie",
-   "fromM": 26060,
-   "toM": 26120,
+   "fromM": 26045,
+   "toM": 26085,
    "lat": 32.408529,
    "lon": -110.738746,
-   "topM": 7,
-   "maxDeg": 24,
+   "topM": 8,
+   "maxDeg": 12,
    "clearM": 120,
-   "easeM": 30,
+   "easeM": 28,
    "wideDeg": -6,
-   "backM": 0
+   "backM": 0,
+   "downDeg": -3
   }
  ],
  "icefields": [

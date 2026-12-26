@@ -16,6 +16,7 @@ def at(m, right=0.): i = _i(m); return round(float(Q[i, 1] - D[i, 0] * right) / 
 def xy(la, lo): return np.asarray(lo) * KX, np.asarray(la) * R
 def ll(x, y): return round(float(y) / R, 7), round(float(x) / KX, 7)
 def off(la, lo, m): """a place, seen from metre m: (metres away, degrees right of straight ahead)"""; i = _i(m); x, y = lo * KX - Q[i, 0], la * R - Q[i, 1]; return math.hypot(x, y), (math.degrees(math.atan2(x, y)) - head(m) + 180) % 360 - 180
+def ll7(x, y): return round(float(y) / R, 7), round(float(x) / KX, 7)
 def bend(m, d=13): return abs((head(m + d) - head(m - d) + 180) % 360 - 180)
 
 

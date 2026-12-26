@@ -1,13 +1,24 @@
 """What stands beside the road, from Tucson's adobe houses to Summerhaven's street, and what of it is meant to be found."""
 import math, random
+import numpy as np
 from lemmon import plan, way as W
 
 VIEW = 16315      # the lookout at Windy Point
 
 
 def apply(S, api):
-    END = W.END; rg = random.Random(1950); I = []; S['roadKit'] = {'kit': 'models/lemmon/street.json', 'lie': {'guard': 5, 'boardwalk': 6, 'railfence': 6}, 'shadow': {'none': ['boardwalk']}, 'items': I}
+    END = W.END; rg = random.Random(1950); I = []; S['roadKit'] = {'kit': 'models/lemmon/street.json', 'lie': {'railfence': 6}, 'shadow': {'none': ['boardwalk']}, 'items': I}
     add = lambda a, m, s, l, **o: I.append({'asset': a, 'atM': round(m, 1), 'side': s, 'lat': round(l, 2), **o}); both = ('left', 'right'); far = lambda a: {'foot': False, **a}
+    def strip(name, a, b, right, long, y=-.3):
+        """a wall or a walk of pieces, each on the chord between its own two ends, in height too"""
+        def at(m): i = int(m // 2) * 2; k = (m - i) / 2; return np.array(W.xy(*W.at(i, right))) * (1 - k) + np.array(W.xy(*W.at(i + 2, right))) * k, W.ele(i) * (1 - k) + W.ele(i + 2) * k      # (W knows the road every two metres)
+        m = a; p, z = at(m)
+        while m < b:
+            n = m
+            while n < m + 3 * long and math.hypot(*(at(n)[0] - p)) < long: n += .02
+            q, e = at(n); t = (q - p) / math.hypot(*(q - p)); c = (p + q) / 2; f = np.array([t[1], -t[0]]) * (1 if right < 0 else -1); la, lo = W.ll7(*c)      # (its front to the road)
+            I.append({'asset': name, 'atM': round((m + n) / 2, 1), 'll': [la, lo], 'yaw': round(math.degrees(math.atan2(-f[0], f[1])), 1), 'y': round((z + e) / 2 + y, 2), 'lean': round((e - z) / long * (-1 if right < 0 else 1), 4), 'foot': False}); m, p, z = n, q, e
+    def seat(name, m, s, lat, reach=5, **o): m, lat = W.level(m, s, lat, reach, 39, 12); add(name, m, s, lat, foot=False, **o)
     # Tucson: adobe houses under the last streetlight, a motel sign, the white mission a little way off
     for m, s, l, a, r in ((190, 'left', 27, 'adobea', 4), (212, 'right', 26, 'adobec', -5), (262, 'left', 29, 'adobeb', -6), (300, 'right', 28, 'adobea', 6), (352, 'left', 26, 'adobec', 5), (392, 'right', 27, 'adobeb', -4), (440, 'left', 28, 'adobea', -7), (560, 'left', 29, 'adobeb', 6), (590, 'right', 28, 'adobec', 4), (655, 'left', 27, 'adobea', 3), (42, 'left', 33, 'adobeb', 0), (92, 'left', 34, 'adobea', 4), (56, 'right', 33, 'adobea', -3), (112, 'right', 34, 'adobeb', 5)): add(a, m, s, l, rot=r, foot=False)
     add('motel', 236, 'right', 14, foot=False, face='along', rot=180); add('mission', 505, 'right', 50, foot=False, rot=-14)
@@ -21,29 +32,39 @@ def apply(S, api):
     def fence(a, b, s, l):
         k = a
         while k < b: add('railfence', k, s, l, face='along', rot=90); k += 6.02 * (1 + (l if s == 'left' else -l) * 0)
-    fence(6780, 7180, 'right', 9); fence(7300, 7480, 'left', 9); fence(19040, 19260, 'left', 9); fence(21260, 21640, 'left', 9)
+    fence(6780, 7180, 'right', 9); fence(7300, 7480, 'left', 9); fence(19040, 19260, 'left', 9); fence(21660, 21720, 'left', 9)
     # Windy Point: the old wall where the edge is open, the lookout
-    for a, b in ((15275, 15395), (15490, 15560), (15690, 15780), (15850, 15950), (16030, 16440)):
-        k = a
-        while k < b: add('guard', k, 'left', 6.4, face='along', rot=90, foot=False); k += 5.0
-    for d in (-52, -20, 14, 48): add('scope', VIEW + d, 'left', 8.2 + 0, face='away')
+    for a, b in ((15275, 15395), (15490, 15560), (15690, 15780), (15850, 15950), (16030, VIEW - 19), (VIEW + 19, 16440)):
+        strip('guard', a, b, -6.4, 5.0)
+    I.append({'asset': 'terrace', 'atM': VIEW, 'side': 'left', 'lat': 15.5, 'y': round(W.ele(VIEW) - .35, 2), 'foot': False}); add('scope', VIEW - 66, 'left', 8.2, face='away')
     add('sign', VIEW - 82, 'left', 9, rot=20); add('sign', plan.CREEK - 60, 'right', 10, rot=-15); add('sign', 18372, 'right', 10)
     # Summerhaven
     a, b = plan.VILLAGE; add('arch', 26000, 'right', .01, face='along', foot=False)
     x = 26062
     for n, w in (('maps', 8), ('store', 12.5), ('cafe', 9), ('cookies', 10.5), ('fudge', 7.6), ('books', 7.8), ('bikes', 8.4)): add(n, x + w / 2, 'right', 17.2, foot=False); x += w + 1.5
-    k = 26056
-    while k < x + 3: add('boardwalk', k, 'right', 10.8, face='along', rot=90, foot=False); k += 6.0
+    strip('boardwalk', 26054, x + 3, 10.8, 6.0, -.42)
     add('lodge', 26160, 'left', 25, foot=False); add('firehouse', 26074, 'left', 20, foot=False); add('chapel', 26262, 'left', 25, foot=False, rot=6)
     for m, s, l, n, r in ((26168, 'right', 22, 'cabina', 0), (26196, 'right', 24, 'aframe', -5), (26226, 'right', 21, 'cabine', 4), (26258, 'right', 24, 'cabinc', -6), (26290, 'right', 21, 'cabind', 3), (26324, 'right', 25, 'cabinb', -4), (26358, 'right', 22, 'aframe', 6), (26392, 'right', 24, 'cabina', -3), (26428, 'right', 22, 'cabine', 5), (26466, 'right', 25, 'cabinc', 0), (26506, 'right', 23, 'cabind', -5),
                           (26302, 'left', 21, 'cabinb', 3), (26334, 'left', 24, 'cabine', -5), (26368, 'left', 21, 'cabinc', 5), (26402, 'left', 24, 'aframe', -4), (26438, 'left', 21, 'cabina', 4), (26474, 'left', 24, 'cabind', -3), (26512, 'left', 22, 'cabinb', 5), (26556, 'left', 27, 'cabine', 4), (26560, 'right', 28, 'cabinb', -4), (26606, 'left', 28, 'cabina', -5), (26612, 'right', 28, 'aframe', 4), (26660, 'left', 29, 'cabinc', 6), (26666, 'right', 29, 'cabine', -5),
                           (26190, 'left', 58, 'cabinb', 8), (26250, 'right', 54, 'cabina', 6), (26330, 'left', 55, 'cabind', -8), (26400, 'right', 56, 'cabinb', 9), (26470, 'left', 56, 'aframe', 7), (26530, 'right', 57, 'cabinc', -8),
-                          (25780, 'left', 26, 'cabinb', 10), (25850, 'right', 25, 'cabina', -8), (25920, 'left', 24, 'aframe', 6), (19120, 'left', 26, 'cabinc', 0), (21440, 'left', 30, 'cabina', 4), (7080, 'right', 34, 'adobec', 0)): add(n, m, s, l, rot=r, foot=False)
+                          (25780, 'left', 26, 'cabinb', 10), (25850, 'right', 25, 'cabina', -8), (25920, 'left', 24, 'aframe', 6), ): add(n, m, s, l, rot=r, foot=False)
     k = 26032
     while k < 26540: add('lamp', k, both[int(k / 34) % 2], 8.0 if int(k / 34) % 2 == 0 else 9.0); k += 17
-    for m, s, l, n, r in ((26210, 'right', 14, 'woodpile', 90), (26276, 'right', 13, 'picnic', 10), (26350, 'left', 13, 'woodpile', 80), (26420, 'left', 13, 'picnic', -12), (26490, 'right', 14, 'woodpile', 95), (26186, 'left', 13, 'picnic', 0), (19150, 'left', 15, 'woodpile', 90), (21470, 'left', 18, 'picnic', 8), (17700, 'right', 11, 'picnic', 12), (18420, 'right', 12, 'picnic', -8), (24010, 'left', 11, 'chairs', 180), (23930, 'left', 12, 'chairs', 180), (23960, 'left', 13, 'picnic', 5)): add(n, m, s, l, rot=r)
+    for m, s, l, n, r in ((26210, 'right', 14, 'woodpile', 90), (26276, 'right', 13, 'picnic', 10), (26350, 'left', 13, 'woodpile', 80), (26420, 'left', 13, 'picnic', -12), (26490, 'right', 14, 'woodpile', 95), (26186, 'left', 13, 'picnic', 0), (19150, 'left', 15, 'woodpile', 90), (21470, 'left', 13, 'picnic', 8), (18420, 'right', 12, 'picnic', -8), (24010, 'left', 11, 'chairs', 180), (23930, 'left', 12, 'chairs', 180), (23960, 'left', 13, 'picnic', 5)): add(n, m, s, l, rot=r)
+    # the end of the road: a last lookout over the other desert, in the north
+    e, d = np.array(W.xy(*W.at(END, 0))), W.D[-1]; la, lo = W.ll7(*(e + d * 27)); I.append({'asset': 'terrace', 'atM': END, 'll': [la, lo], 'yaw': round(math.degrees(math.atan2(d[0], -d[1])), 1), 'y': round(W.ele(END) - .35, 2), 'foot': False})
     fence(26560, 26760, 'left', 12.5); fence(26560, 26760, 'right', 12.5); fence(25700, 25940, 'left', 9)
-    # the fire lookout over the pines
+    # the ranch among the oaks: a red barn, a windmill that turns, hay
+    m, l = W.level(7170, 'right', 34, 8, 60, 16); add('barn', m, 'right', l, foot=False, rot=8); m2, l2 = W.level(7110, 'right', 21, 2, 26, 8); add('pumptower', m2, 'right', l2); add('pumpwheel', m2, 'right', l2, spin={'rpm': 9, 'up': 11.5}); add('hay', 7225, 'right', 18, rot=20); add('hay', 6930, 'right', 16, rot=-30); seat('adobec', 7270, 'right', 30); add('hay', 7420, 'left', 16, rot=60)
+    # Rose Canyon Lake: a jetty with anglers, tents under the pines, canoes
+    lv = plan.LAKE['level']; mid = sum(plan.LAKE['at']) / 2; s0 = next(q for q in np.arange(14, 60, .5) if W.ground(*W.at(mid, -q)) < lv - .3); add('dock', mid, 'left', s0 - 2.5, face='road', y=round(lv, 2), foot=False)
+    for d, off, r in ((-70, 26, 30), (60, 20, -40), (105, 34, 80)): add('canoe', mid + d, 'left', s0 + off, rot=r, y=round(lv, 2), foot=False)
+    for m, s, l, n, r in ((17130, 'right', 12, 'tenta', 20), (17164, 'right', 15, 'tentb', -30), (17205, 'right', 12, 'tentc', 10), (17262, 'right', 14, 'picnic', 20), (17420, 'right', 13, 'tentb', -15), (17452, 'right', 16, 'tenta', 35), (17560, 'left', 12, 'tentc', -20), (18960, 'left', 13, 'tentb', 15), (19004, 'left', 16, 'tenta', -25)): add(n, m, s, l, rot=r)
+    # the old chairlift over the high meadow, straight from post to post; the observatory on the summit
+    a, b = plan.LIFT; p, q = np.array(W.xy(*W.at(a, -24))), np.array(W.xy(*W.at(b, -30))); n = int(math.hypot(*(q - p)) // 45); t = (q - p) / math.hypot(*(q - p)); g = lambda c: W.ground(*W.ll7(*c)); yaw = round(math.degrees(math.atan2(-t[0], t[1])), 1); top = [g(p + t * 45 * k) for k in range(n + 1)]
+    for k in range(n + 1): la, lo = W.ll7(*(p + t * 45 * k)); I.append({'asset': 'lifttower', 'atM': round(a + k * (b - a) / n), 'll': [la, lo], 'yaw': yaw, 'y': round(top[k], 2)})
+    for k in range(n): la, lo = W.ll7(*(p + t * 45 * (k + .5))); I.append({'asset': 'liftspan', 'atM': round(a + (k + .5) * (b - a) / n), 'll': [la, lo], 'yaw': round(yaw + 90, 1), 'y': round((top[k] + top[k + 1]) / 2, 2), 'lean': round((top[k + 1] - top[k]) / 45, 4), 'foot': False})
+    seat('cabina', 21420, 'right', 24, rot=4); seat('cabinc', 19140, 'left', 26); seat('domes', 23920, 'right', 26, 9, rot=10)
     # groves close to the road, meadow or rock between them
     row = lambda a, b, l, e, sp, sd, gap=.3: {'fromM': round(a), 'toM': round(b), 'lateralM': l, 'everyM': e, 'species': sp, 'gap': gap, 'sides': sd}; gv = random.Random(77); T = S['treeRows']
     G = [(740, 3600, ['saguaro0', 'saguaro1', 'saguaro0'], (9.5, 14, 19), 12, 60), (3600, 4560, ['saguaro0', 'paloverde0'], (9.5, 14.5), 13, 70), (5720, 9000, ['roverella0', 'leccio0', 'roverella1'], (10.5, 16, 23), 14, 75), (9060, 12500, ['cipresso0', 'cipresso1', 'leccio0'], (10.5, 15, 21), 11, 80), (12850, 14450, ['olivo0', 'cipresso0'], (11, 17), 15, 110), (17450, 20000, ['scots0', 'arolle0', 'scots1'], (9.5, 14.5, 20), 13, 60), (20050, 22300, ['aspruce0', 'afir0', 'aspruce1'], (10, 15, 21), 11, 60), (22380, 23520, ['ash0', 'ash1'], (8.5, 12, 16, 21), 8, 40), (23540, 25900, ['aspruce0', 'afir0'], (10.5, 16, 22), 12, 80)]
@@ -63,4 +84,4 @@ def apply(S, api):
     S['sights'] = [w('The gate of hoodoos', 15232, 18, 26, 26), w('The towers of Windy Point', 16130, 24, 31, 40), w('The tower on the bend', 14020, 24, 31, 26), w('The street of Summerhaven', 26150, 0, 9, 60)]
 
 
-OPEN = [(6700, 7520, ('left', 'right')), (18340, 18460, ('right',)), (19020, 19280, ('left',)), (21240, 21660, ('left',)), (22960, 23420, ('left',)), (23860, 24080, ('left',)), (24540, 24760, ('left',)), (11050, 11180, ('right',))]
+OPEN = [(6700, 7560, ('left', 'right')), (17040, 17620, ('left',)), (18340, 18460, ('right',)), (19020, 19280, ('left',)), (21240, 21660, ('left',)), (22960, 23420, ('left',)), (23860, 24080, ('left',)), (24540, 24760, ('left',)), (11050, 11180, ('right',))]
