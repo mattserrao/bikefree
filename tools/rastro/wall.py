@@ -19,7 +19,7 @@ def lamps():
         t = W.turn(m, 9)
         if abs(t) > 42 and (t > 0) == (sd == 'right'): sd = 'left' if sd == 'right' else 'right'      # (round a tip on its outside)
         x, y = W.pos(m, sg(sd) * 5.1)
-        if float(W.near([x], [y])[0][0]) > 4.4 and not 17212 < m < 17268: out.append((m, sd))
+        if float(W.near([x], [y])[0][0]) > 4.4 and not 17212 < m < 17268 and not 21972 < m < 22010: out.append((m, sd))
         m += LAMP
     return out
 
@@ -27,7 +27,7 @@ def lamps():
 def fans():
     """small groups by the road where there is level ground for them: no parapet, no rock, no other leg right behind"""
     out = []
-    for want, n in ((18420, 6), (18830, 5), (19100, 5), (19730, 6), (20050, 5), (20640, 7), (21150, 5), (21690, 5), (21905, 6)):
+    for want, n in ((18420, 6), (18830, 5), (19100, 5), (19730, 6), (20640, 7), (21150, 5), (21690, 5), (21905, 6)):
         best = None
         for m in range(want - 130, want + 131, 5):
             for sd in ('left', 'right'):
@@ -38,6 +38,17 @@ def fans():
 
 
 FANS = fans()
+
+
+def behind(reach=17.):
+    """where the next leg's wall stands right over the road there is no room for rock: the wall itself is seen"""
+    out = []
+    for m in range(FOOT, TOP, 4):
+        x, y = W.pos(m); q = np.arange(FOOT, TOP, 4); q = q[np.abs(q - m) > 45]; X = np.array([W.pos(a) for a in q]); d = np.hypot(X[:, 0] - x, X[:, 1] - y); i = int(d.argmin())
+        if d[i] < reach and W.ele(q[i]) > W.ele(m) + 3:
+            if out and m - out[-1][1] <= 14: out[-1][1] = m + 4
+            else: out.append([m - 4, m + 4])
+    return out
 
 
 def apply(S, api):
@@ -59,7 +70,7 @@ def apply(S, api):
     for p, d in zip(pits, deep): p['pitM'] = d
     S['sunkLanes'] = pits
     # the living rock on the hill's side: thick and green at the foot, black and bare in the middle, golden moss at the top; bromeliads in flower
-    S['ledgeRock'] = {'spans': [*P.ROCK, [FOOT + 30, TOP - 60]], 'footM': 4.9, 'edgeM': 60, 'maxM': 9, 'minM': .35, 'deepM': 0, 'level': [[11000, TOP]], 'color': '#34382f', 'color2': '#565a4c', 'green': ['#1f3312', '#465f26'], 'plants': 1, 'seed': 12, 'tall': [[17380, 17560, 16], [18420, 18700, 15], [20560, 20720, 16]], 'gaps': [[m - 9, m + 9] for m in T] + [[m - 9, m + 9] for m, _, _ in FANS],
+    S['ledgeRock'] = {'spans': [*P.ROCK, [FOOT + 30, TOP - 60]], 'footM': 4.9, 'edgeM': 60, 'maxM': 9, 'minM': .35, 'deepM': 0, 'level': [[11000, TOP]], 'color': '#34382f', 'color2': '#565a4c', 'green': ['#1f3312', '#465f26'], 'plants': 1, 'seed': 12, 'tall': [[17380, 17560, 16], [18420, 18700, 15], [20560, 20720, 16]], 'gaps': [[m - 9, m + 9] for m in T] + [[m - 9, m + 9] for m, _, _ in FANS] + behind(),
                       'chapters': [[13000, {'tint': '#a9b4a0', 'grow': -.04, 'plants': 1.4, 'vines': .36}], [FOOT, {'tint': '#b7c0a8', 'grow': -.06, 'plants': .5, 'vines': .34}], [18300, {'tint': '#a2a8a2', 'grow': -.16, 'plants': .35, 'vines': .26, 'red': .25}], [20400, {'tint': '#b9b39c', 'grow': -.12, 'plants': .3, 'vines': .15, 'red': .5}]]}
     S['ledgeFalls'] = [{'name': 'Fio de água', 'atM': m, 'side': W.uphill(m), 'wideM': w, 'fromLat': 5.2, 'highM': 8, 'toLat': 5.0, 'edgeM': 5.2, 'downM': 0, 'thick': .5, 'spray': .5} for m, w in ()]
     # ---- the lamps: posts, the light at their heads that comes on leg by leg, the pools under them

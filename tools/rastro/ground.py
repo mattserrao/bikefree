@@ -49,6 +49,8 @@ def shape(h, la, lo):
     # ---- the gate: a rib of the mountain across the road
     k = np.exp(-((m - P.GATE) / 40.) ** 2); rib = road + (13 + 3 * noise(x, y, 30, 9)) * S(12, 24, r) + .3 * np.clip(r - 24, 0, 40); out = out + (np.maximum(out, rib) - out) * np.where(k > .02, 1, 0) * S(.02, .5, k) * S(110, 60, r) * S(8.6, 11, r)
     # ---- the waterfall's bowl
+    k = S(P.FALL - 135, P.FALL - 95, m) * S(P.FALL + 4, P.FALL - 16, m) * (sd < 0); open_ = 9 + 34 * np.clip((m - P.FALL + 120) / 95, 0, 1); cap = road + .1 + .03 * r + 1.05 * np.maximum(0, r - open_)      # (the bank before it let down in a wedge: the fall stands in view from 90 m off)
+    out = out + (np.minimum(out, cap) - out) * k * S(7, 10, r) * S(90, 60, r)
     fx, fy = W.pos(P.FALL, -P.FALL_R); bx, by = W.pos(P.FALL, -(P.FALL_R + 39)); e = W.ele(P.FALL); u = np.hypot(x - fx, y - fy); k = S(P.FALL - 48, P.FALL - 28, m) * S(P.FALL + 48, P.FALL + 28, m) * (sd < 0); floor = e - .6 - .05 * r
     out = out + (np.minimum(out, floor) - out) * k * S(6, 10, r) * S(P.FALL_R + 22, P.FALL_R + 10, r); w = np.hypot(x - bx, y - by); out = out + (np.maximum(out, e + P.FALL_H + .25 * np.maximum(0, r - 60)) - out) * S(38, 21, w) * S(P.FALL_R + 10, P.FALL_R + 18, r) * (sd < 0)
     # ---- the lines of sight: from the two bends below up to the folded road, and from the lookout down over it

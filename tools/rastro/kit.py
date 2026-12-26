@@ -217,6 +217,7 @@ def toco(far):      # a broken trunk with one bare branch over the road: the tou
 @thing('mirante', 900, 0)
 def mirante(far):      # the round lookout at the end of the road: a floor of pale flags in a half circle past the origin, a coped wall and a balustrade round it (−z: out over the drop), its foot in the rock
     m = K(50); R, n = 13., 30 if not far else 14; A = [math.radians(-12 + 204 * i / n) for i in range(n + 1)]; P = lambda a, r: (r * math.cos(a), -1.2 - r * math.sin(a)); rings = [2.6, 5.2, 7.8, 10.4, R]
+    m.face((-4.6, .0, 1.6), (-4.6, .0, -1.3), (4.6, .0, -1.3), (4.6, .0, 1.6), '#cbc5b6', (0, 1, 0))      # (the threshold: laid over the last of the road)
     for i in range(n): p, q = P(A[i], rings[0]), P(A[i + 1], rings[0]); m.tri((0, 0, -1.2), (p[0], 0, p[1]), (q[0], 0, q[1]), CONCL, (0, 1, 0))
     for k, (r0, r1) in enumerate(zip(rings, rings[1:])):
         for i in range(n):

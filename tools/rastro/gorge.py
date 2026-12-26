@@ -18,7 +18,7 @@ def apply(S, api):
     put = api['put']; S['kits'].append('models/rastro/rock.json'); rock = lambda k, m, sd, lat, **o: S['place'].append(put(f'rr_rocha{k}_vrachosbeds', m, sd, lat, clearM=0, unlessBuilt=0, overRoad=True, **o))
     rock('a', P.GATE, 'left', 15.6); rock('b', P.GATE - 3, 'right', 16.6); rock('d', P.GATE - 38, 'right', 13.5, rot=-14); rock('d', P.GATE + 36, 'left', 14.5, rot=10, scale=1.1); rock('e', P.GATE + 30, 'right', 11.5, rot=30)
     # ---- the fall in its bowl
-    rock('c', P.FALL - 22, 'left', 38, rot=-34); rock('c', P.FALL + 22, 'left', 38, rot=30, scale=1.06)
+    rock('c', P.FALL - 25, 'left', 45, rot=-34); rock('c', P.FALL + 22, 'left', 38, rot=30, scale=1.06)
     e = W.ele(P.FALL) - .7; foot = W.at(P.FALL, -P.FALL_R); S['stepFalls'] = [{'name': 'Cascata do Rastro', 'at': foot, 'bearing': round((W.head(P.FALL) + 90) % 360, 1), 'line': [[-70, e + 47, 2.4, 11, 11, 0], [-34, e + 41.5, 3.2, 12, 12, 2], [-9, e + 40, 5.2, 13, 13, 2], [-7.6, e + 21.5, 6.8, 13, 13, 2], [-2.5, e + 20.4, 6.4, 13, 13, 2], [-1.2, e + .3, 8.2, 13, 13, 2], [8, e - .1, 8.6, 11, 11, 0]], 'tuck': True, 'bedM': 2.4, 'jointM': 5, 'deepM': 1.5, 'color': '#1c211b', 'color2': '#3a4234', 'pool': '#24443c', 'foam': .8, 'flood': .4, 'seed': 9, 'spray': [{'along': 1, 'y': round(e + 1, 1), 'across': 0, 'n': 30, 'wide': 13, 'size': 5, 'rise': 11, 'thick': .16, 'drift': [9, 0], 'rate': .08}, {'along': -9, 'y': round(e + 22, 1), 'across': 0, 'n': 16, 'wide': 9, 'size': 4, 'rise': 7, 'thick': .12, 'drift': [7, 0], 'rate': .08}]}]
     for m, sd, l, k in ((11290, 'left', 12, 'e'), (12200, 'left', 13.5, 'd'), (12640, 'left', 12, 'e'), (14720, 'left', 14, 'd'), (15310, 'left', 13.5, 'd'), (15700, 'left', 12, 'e')): rock(k, m, sd, l, rot=(m % 7) * 9 - 27)
     S['placeReachM'] = {**S.get('placeReachM', {}), **{f'rr_rocha{k}_vrachosbeds': r for k, r in zip('abcde', (1600, 1600, 1400, 800, 500))}}
@@ -33,12 +33,12 @@ def apply(S, api):
     for m, sd, h in ((13100, 'left', 'sc_pedra'), (11330, 'left', 'sc_colono')):
         if level(m, sd, 21, 6, 4): H.append({'asset': h, 'atM': m, 'side': sd, 'offM': 17, 'turn': 0}); it('lampiao', m + 5, sd, 9); fence(it, m - 16, m + 16, sd, 7.8, 'taipa', holes=[(m - 2, m + 2)])
     # ---- what grows at the road, one kind leading in each part
-    cut = lambda m, sd: any(sd == W.uphill(m, 13) and a - 6 < m < b + 6 for a, b in ROCK) or abs(m - P.FALL) < 34 and sd == 'left' or abs(m - P.INN) < 54 and sd == 'right' or BAMBOO[0] - 10 < m < BAMBOO[1] + 10
+    cut = lambda m, sd: any(sd == W.uphill(m, 13) and a - 6 < m < b + 6 for a, b in ROCK) or P.FALL - 110 < m < P.FALL + 34 and sd == 'left' or abs(m - P.INN) < 54 and sd == 'right' or BAMBOO[0] - 10 < m < BAMBOO[1] + 10
     # (the slope over the road: a thicket of young trees and tree ferns under the high ones, no lawn)
     m = 11230.
     while m < 16290:
         sd = W.uphill(m, 20)
-        if not (abs(m - P.FALL) < 46 and sd == 'left' or abs(m - P.GATE) < 40): [S['treeRows'].append(row(round(m, 1), round(m + .5, 1), 5, round(l + R.uniform(-2, 2), 1), sd, [R.choice(('encenillo0', 'encenillo1', 'sarro0', 'encenillo0'))], round(R.uniform(.55, 1.0), 2), gap=0)) for l in (15, 22, 30) if R.random() < .8]
+        if not (P.FALL - 125 < m < P.FALL + 46 and sd == 'left' or abs(m - P.GATE) < 40): [S['treeRows'].append(row(round(m, 1), round(m + .5, 1), 5, round(l + R.uniform(-2, 2), 1), sd, [R.choice(('encenillo0', 'encenillo1', 'sarro0', 'encenillo0'))], round(R.uniform(.55, 1.0), 2), gap=0)) for l in (15, 22, 30) if R.random() < .8]
         m += R.uniform(5, 9)
     for a, b, kinds, plants, every in ((11220, 12980, ['guamo0', 'sarro0', 'platano0', 'roble0'], ('heliconia', 'samambaia'), 9.5), (13450, 14880, ['sarro0', 'sarro1', 'sarro0', 'roble0'], ('samambaia', 'samambaia'), 8), (14880, 16300, ['guamo1', 'roble0', 'yarumo0', 'guamo1', 'sarro0', 'roble1', 'guayacan0'], ('heliconia', 'samambaia'), 10)):
         for sd in ('left', 'right'):

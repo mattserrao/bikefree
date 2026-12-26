@@ -51,15 +51,15 @@
   },
   {
    "name": "The last waterfall",
-   "fromM": 14894,
-   "toM": 14934,
+   "fromM": 14868,
+   "toM": 14944,
    "lat": -28.3904811,
    "lon": -49.515114,
    "topM": 17,
-   "maxDeg": 62,
-   "backM": 2.5,
-   "wideDeg": 6,
-   "easeM": 28
+   "maxDeg": 74,
+   "backM": 3,
+   "wideDeg": 7,
+   "easeM": 30
   },
   {
    "name": "The wall, first",
