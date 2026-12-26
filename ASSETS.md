@@ -8685,7 +8685,7 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 | textures/land/mapileng.webp | 76 | js/app/place-hero.js, js/engine/hagiang.js, js/engine/jungle-rock.js, js/engine/land-paint.js, js/engine/more-trees.js, js/engine/routes.js |
 | textures/land/ninhbinh.webp | 698 | js/app/place-hero.js, js/engine/delta-crops.js, js/engine/karst-skin.js, js/engine/routes.js, js/engine/world.js, js/kit/catalog.js |
 | textures/land/roubaix.webp | 22 | js/app/place-hero.js, js/engine/ground.js, js/engine/more-trees.js, js/engine/one-road.js, js/engine/routes.js, js/engine/storm-deck.js |
-| textures/land/teide.webp | 199 | js/app/place-hero.js, js/engine/canary-pines.js, js/engine/more-trees.js, js/engine/routes.js, js/kit/catalog.js, js/race/tours.js |
+| textures/land/teide.webp | 200 | js/app/place-hero.js, js/engine/canary-pines.js, js/engine/more-trees.js, js/engine/routes.js, js/kit/catalog.js, js/race/tours.js |
 | textures/land/timanfaya.webp | 253 | js/app/place-hero.js, js/engine/adopt.js, js/engine/bore-light.js, js/engine/canary-trees.js, js/engine/lava-skin.js, js/engine/more-trees.js |
 | textures/land/vik.webp | 213 | atlantic, js/app/place-hero.js, js/engine/braid.js, js/engine/routes.js, js/kit/catalog.js, js/race/tours.js |
 | textures/nyc-decals.png | 97 | js/world/toolbox/effects/park-road-detail.js |

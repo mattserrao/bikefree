@@ -16,7 +16,7 @@ def apply(S, api):
     z = lambda a, b, lo, hi, **o: {'fromM': a, 'toM': b, 'wallM': [lo, hi], 'outM': 110, 'thick': .8, 'torn': .65, **o}; BROWN = '#c79a78'
     S['lavaSea'] = {'seed': 11, 'zones': [z(15180, 15640, .8, 3.4), z(16040, 16620, 1.0, 3.9, torn=.62, outM=130), z(16900, 17330, .8, 3.6, tint=BROWN, thick=.7), z(17560, 18080, .9, 3.6, torn=.6), z(22500, 22740, .4, 2.6, outM=90), z(23470, 23650, .4, 2.2, outM=80, tint=BROWN)], 'gaps': [[15560, 15650, 'left'], [16190, 16320, 'left'], [16110, 16320, 'right'], [17080, 17190, 'left'], [17700, 17830, 'left']]}
     c = lambda m, side, lat, hi, wide, n, red: {'atM': m, 'side': side, 'lat': lat, 'highM': hi, 'wideM': wide, 'n': n, 'glow': 0, 'red': red}
-    S['hornitos'] = [c(15860, 'right', 15, 6.5, 7, 2, .8), c(16700, 'left', 17, 5, 6, 3, .9), c(16790, 'right', 13, 8, 8, 2, 1), c(17440, 'right', 14, 6, 6.5, 2, .7), c(22860, 'left', 18, 6, 7, 2, .9)]
+    S['hornitos'] = [c(15860, 'right', 15, 6.5, 7, 2, .8), c(15980, 'left', 17, 5, 6, 3, .9), c(17420, 'left', 15, 7.5, 7.5, 2, 1), c(17466, 'right', 14, 6, 6.5, 2, .7), c(22860, 'left', 18, 6, 7, 2, .9)]
     # the white chapel under the Roques
     from .build import put
     put(S, 'ermita', 21712, 'right', 23, y=round(W.ele(21712) - .5, 2)); put(S, 'td_mesa', 21698, 'right', 12); put(S, 'td_letrero', 21690, 'right', 8)

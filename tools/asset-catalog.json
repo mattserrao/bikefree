@@ -124651,7 +124651,7 @@
   },
   {
    "file": "textures/land/teide.webp",
-   "kb": 199,
+   "kb": 200,
    "users": [
     "js/app/place-hero.js",
     "js/engine/canary-pines.js",

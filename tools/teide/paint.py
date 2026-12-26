@@ -44,6 +44,7 @@ def main():
     # the crater: tan ground, its walls in beds of ochre, rust, grey and violet
     floor = mix(mix(one * rgb('#7d654d'), rgb('#94785a'), S(-.05, .25, b)), rgb('#5d4a3e'), S(.05, .30, a)); C = mix(C, floor, crater); beds = .5 + .5 * np.sin(h / 17 + 2.6 * noise(x, z, 260, 38)); two = .5 + .5 * np.sin(h / 47 + 3.1 * noise(x, z, 420, 39)); wall = S(.34, .62, slope) * crater
     C = mix(C, mix(mix(one * rgb('#8a5a40'), rgb('#b08a5e'), beds * .85), rgb('#645058'), S(.6, .95, two) * .8), wall * .9)
+    k = S(14270, 14310, m) * (1 - S(14630, 14690, m)) * S(75, 45, r); C = mix(C, mix(one * rgb('#352c29'), rgb('#4a3d37'), S(-.1, .3, d_)), k)      # (the cleft: dark sand between its columns)
     # Llano de Ucanca: the dry lake
     k = S(18290, 18560, m) * (1 - S(20080, 20330, m)) * (side < 0) * S(9, 26, r + 14 * b) * (1 - S(560, 880, r + 160 * a)); C = mix(C, mix(one * rgb('#cdb78c'), rgb('#b99f74'), S(-.02, .3, b + .4 * d_)), k)
     # Los Azulejos: copper-green rock beside the bend
