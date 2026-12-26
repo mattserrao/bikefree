@@ -20,12 +20,25 @@ export function blockAt(t, h, out, up) {
   const roll = u * .8 * (1 - Math.exp(-left / .8)); return [x + roll, 0, turn + roll * .35];
 }
 
+/** A tower of ice as it splits from a wall: columns side by side, each with its own flat faces and its own broken top, thinner upwards; W × H × D m, its foot at 0. aIce as materials/ice.js wants it */
+export function towerGeometry(seed, W, H, D, low = false) {
+  const R = randomSequence(seed * 911 + 5), pos = [], ice = [], n = low ? 5 : 7, put = (a, b, c, s) => { for (const p of [a, b, c]) { pos.push(...p); const y = p[1] / H; ice.push(Math.min(1, Math.max(0, .80 - .55 * ss(.80, 1.02, y) + s)), .06 + .14 * ss(.12, 0, y), .55 + .25 * y, 0); } };
+  for (let k = 0; k < n; k++) {
+    const u = n > 1 ? k / (n - 1) - .5 : 0, mid = 1 - Math.abs(u) * 1.1, cx = u * W * .74, cz = (R() - .5) * D * .34, r = W * (.17 + .07 * R()) * (.8 + .4 * mid), top = H * (.56 + .44 * mid * (.8 + .2 * R())) , sides = 6, a0 = R() * 6, lean = [(R() - .5) * .9, (R() - .5) * .7], tone = (R() - .5) * .22, rows = low ? 4 : 7, ring = [];
+    const cut = Array.from({ length: sides }, () => .82 + .32 * R()), broke = Array.from({ length: sides }, () => 1 - .15 * R());
+    for (let j = 0; j <= rows; j++) { const q = j / rows, thin = 1.1 - .34 * q ** 1.6, row = []; for (let i = 0; i < sides; i++) { const a = a0 + (i + (R() - .5) * .16) / sides * 6.28319, rr = r * cut[i] * thin * (1 + (R() - .5) * .10); row.push([cx + lean[0] * q + Math.cos(a) * rr, top * q * (j === rows ? broke[i] : 1), cz + lean[1] * q + Math.sin(a) * rr * (D / W) * 1.5]); } ring.push(row); }
+    for (let j = 0; j < rows; j++) for (let i = 0; i < sides; i++) { const m = (i + 1) % sides, a = ring[j][i], b = ring[j][m], c = ring[j + 1][m], d = ring[j + 1][i], s = tone + (i % 2 ? .07 : -.05); put(a, d, b, s); put(b, d, c, s); }
+    const cap = [cx + lean[0], top * (.93 + .1 * R()), cz + lean[1]]; for (let i = 0; i < sides; i++) put(ring[rows][i], cap, ring[rows][(i + 1) % sides], -.4);
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('aIce', new THREE.Float32BufferAttribute(ice, 4)); g.computeVertexNormals(); return g;
+}
+
 export class IceBreaks {
   constructor(parent, list, { toLocal, heightAt, whereAt, uTime, low = false, engine = true }) {
     this.group = new THREE.Group(); this.group.name = 'Ice that breaks'; parent.add(this.group); this.whereAt = whereAt; this.mat = iceMaterial({ kind: 'berg', gain: engine ? .72 : 1.05, glow: glowFor(engine) * 1.1, uTime }); this.pale = iceMaterial({ kind: 'berg', gain: engine ? 1.15 : 1.5, glow: glowFor(engine) * .7, uTime }); this.v = { M: new THREE.Matrix4(), Q: new THREE.Quaternion(), P: new THREE.Vector3(), S: new THREE.Vector3(), E: new THREE.Euler() };
     this.all = list.map((q) => {
       const p = toLocal(...q.at), a = (q.headDeg || 0) * Math.PI / 180, dx = Math.sin(a), dz = -Math.cos(a), H = q.highM ?? 26, W = q.wideM ?? 11, R = randomSequence((q.seed ?? 3) * 977), many = Math.round((q.blocks ?? 26) * (low ? .6 : 1)), spread = q.spreadM ?? 26, foot = q.footM ?? heightAt(p.x, p.z);
-      const g = bergGeometry(0, 41 + (q.seed ?? 3), low ? 3 : 4), tower = new THREE.Mesh(g, this.pale); g.computeBoundingBox(); const b = g.boundingBox; g.translate(-(b.min.x + b.max.x) / 2, -b.min.y, -(b.min.z + b.max.z) / 2); g.scale(W / (b.max.x - b.min.x), H / (b.max.y - b.min.y), W * .8 / (b.max.z - b.min.z)); g.computeVertexNormals(); tower.name = 'Ice tower'; tower.castShadow = tower.receiveShadow = true; tower.userData.bake = false; this.group.add(tower);
+      const tower = new THREE.Mesh(towerGeometry(q.seed ?? 3, W, H, W * .8, low), this.pale); tower.name = 'Ice tower'; tower.castShadow = tower.receiveShadow = true; tower.userData.bake = false; this.group.add(tower);
       const blocks = new THREE.InstancedMesh(bergGeometry(6, 23, low ? 2 : 3), this.mat, many); blocks.name = 'Ice blocks'; blocks.castShadow = blocks.receiveShadow = true; blocks.userData.bake = false; blocks.frustumCulled = false; this.group.add(blocks);
       const B = Array.from({ length: many }, () => { const k = R(), up = R(), side = (R() - .5) * 2, size = 1.1 + 3.6 * R() ** 2.2, along = H * (.25 + .7 * k), end = blockAt(60, 2, 2 + 8 * R(), 1 + 4 * up); return { along, side: side * W * .45, vs: side * 2.6, h: 1 + 3 * up, out: Math.min(9, 1.2 + (spread / 26) * 7.5 * R() * k), up: 1 + 5 * up, size, e: [R() * 6, R() * 6, R() * 6], end }; });
       for (const s of B) { const [o] = blockAt(60, s.h, s.out, s.up), l = s.side + s.vs * 2.4, x = p.x + dx * (s.along + o) - dz * l, z = p.z + dz * (s.along + o) + dx * l; s.y = heightAt(x, z); }
