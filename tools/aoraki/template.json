@@ -1,0 +1,599 @@
+{
+ "assets": "models/scenery/coastal.json",
+ "extraAssets": [
+  "models/scenery/regional.json"
+ ],
+ "kits": [
+  "models/aotearoa/aoraki.json"
+ ],
+ "packs": [
+  "aotearoa",
+  "alps"
+ ],
+ "atmosphere": {
+  "fogNearM": 14000,
+  "fogFarM": 160000,
+  "airDensity": 1.5e-05,
+  "airFalloff": 0.0018,
+  "haze": 0.08,
+  "air": 0.3
+ },
+ "biome": "alpine",
+ "bridgeColors": {
+  "structure": "#a9a79c",
+  "rail": "#c9c8be"
+ },
+ "buildingKit": {
+  "detailM": 120,
+  "dressingM": 70,
+  "chunkM": 400,
+  "detailBudgetMs": 2,
+  "lowKeepM": 220,
+  "reachM": 4500,
+  "detailReachM": 400,
+  "styles": [
+   {
+    "preset": "alpine-nz"
+   }
+  ]
+ },
+ "buildings": {
+  "reachM": 6000,
+  "chunkM": 1500
+ },
+ "cables": {
+  "lifts": false,
+  "power": true,
+  "reachM": 4000
+ },
+ "coastRocks": false,
+ "effects": {
+  "canopyShade": {},
+  "grade": {
+   "saturation": 0.92,
+   "contrast": 0.07,
+   "warm": 0.2,
+   "lift": 0.02,
+   "sun": 1.14,
+   "sky": 0.95
+  },
+  "sky": {
+   "clouds": 0.22,
+   "glow": 0.42,
+   "burst": 1
+  }
+ },
+ "grade": {
+  "contact": 0,
+  "bloom": 0.12,
+  "temperature": 0.02,
+  "saturation": 1.0,
+  "highlights": [
+   0.53,
+   0.51,
+   0.48
+  ]
+ },
+ "groundMesh": {
+  "fineCells": 32,
+  "easeM": [
+   10,
+   34
+  ]
+ },
+ "lighting": {
+  "windowM": 6000,
+  "baked": "midday",
+  "sun": {
+   "elev": 46,
+   "az": 30
+  },
+  "shade": [
+   1,
+   0.62
+  ],
+  "tune": {
+   "elev": 46,
+   "az": 30,
+   "top": "#3577c6",
+   "horizon": "#d2e0e8",
+   "sun": "#fff0d6",
+   "hemiSky": "#e9eef2",
+   "hemiGround": "#8f9674",
+   "hemiI": 1.6,
+   "sunI": 2.6,
+   "exposure": 1.06
+  }
+ },
+ "osm": {
+  "corridorM": 1500,
+  "tileDeg": 0.02,
+  "buildingRelations": true
+ },
+ "palette": {
+  "grass": "#c6a95a",
+  "meadow": "#cdb264",
+  "rock": "#8f918e",
+  "cliff": "#8a8c88",
+  "argillite": "#8c8679",
+  "snow": "#f4f8fb",
+  "water": "#4fb0c4",
+  "shallowWater": "#8fd2d8",
+  "forest": "#6f7444",
+  "canopy": "#62683c",
+  "sand": "#b5b3a8",
+  "farTint": "#a3bacf",
+  "farTintAmount": 0.32,
+  "ice": "#cfe4ee",
+  "scree": "#878a82",
+  "cutRock": "#9a988e",
+  "burn": "#a6a196",
+  "fireweed": "#c4669c",
+  "shrub": "#8a8450",
+  "hay": "#cdb878",
+  "farmland": "#b5aa62",
+  "village": "#a8a08c",
+  "villageAmount": 0.5,
+  "alpineScree": 0.12,
+  "turfNeutral": 0.75
+ },
+ "places": {
+  "buildingsM": 400,
+  "liftsM": 0,
+  "powerM": 0,
+  "landcoverCellM": 20,
+  "footprints": [
+   "osm"
+  ],
+  "landcover": "worldcover",
+  "streets": true,
+  "trimM": 5.4
+ },
+ "placeLodM": [
+  110,
+  360
+ ],
+ "post": true,
+ "realHorizon": false,
+ "reflectorPosts": false,
+ "roadAlign": {
+  "turns": {
+   "minRadiusM": 11,
+   "maxShiftM": 5,
+   "marginM": 25
+  }
+ },
+ "roadStub": {
+  "lengthM": 4,
+  "markings": "it"
+ },
+ "rocks": {
+  "kind": "schist",
+  "amount": 0.9,
+  "sizeM": 11,
+  "veg": 0.5,
+  "crags": 0.6
+ },
+ "scrub": {
+  "kinds": {
+   "tussock": 6,
+   "thorn": 2,
+   "bracken": 1
+  },
+  "perHa": 190,
+  "stones": 0.6,
+  "tufts": 0.7,
+  "tuftTint": [
+   0.84,
+   0.74,
+   0.5
+  ],
+  "edge": {
+   "bush": 3,
+   "sapling": 2,
+   "bracken": 3
+  }
+ },
+ "relief": {
+  "amount": 1,
+  "drama": 0.3,
+  "sharpen": 1,
+  "gullyM": 440,
+  "depth": 0.24
+ },
+ "sky": {
+  "shafts": 1,
+  "flare": 2
+ },
+ "snowLineM": 1500,
+ "treelineM": 1150,
+ "style": "stylized",
+ "suite": {
+  "kit": "common",
+  "note": "the common suite with the South Island’s grown trees",
+  "trees": {
+   "tawhai0": "tawhai",
+   "tawhairiki0": "tawhairiki",
+   "maplegold0": "maplegold",
+   "maplered0": "maplered",
+   "wiro0": "wiro",
+   "tikouka0": "tikouka",
+   "tikouka1": "tikouka",
+   "tikouka2": "tikouka",
+   "rimu0": "ponderosa",
+   "rimu1": "spruce",
+   "poplar0": "goldpoplar",
+   "poplar1": "goldpoplar",
+   "ponga0": "treefern",
+   "ponga1": "treefern"
+  },
+  "treesNote": "open tussock with wilding pines (ponderosa and spruce stand in for the kit’s rimu here), mountain beech by the village",
+  "clouds": 0.2,
+  "vergeCards": {
+   "density": 0.34,
+   "outM": 11,
+   "tint": [
+    "#d0b264",
+    "#dcc07a",
+    "#bca05a",
+    "#c6ac66"
+   ],
+   "flowers": 0.08
+  }
+ },
+ "switchbacks": false,
+ "terrain": "real-mountain",
+ "terrainBuild": {
+  "lakes": true,
+  "padM": 9000,
+  "coarseM": 40,
+  "fineM": 900,
+  "fineCellM": 10,
+  "minLakeHa": 3,
+  "osmWater": true
+ },
+ "timeOfDay": "midday",
+ "trees": {
+  "look": "fine",
+  "trunks": "v2",
+  "nearM": 50,
+  "note": "user, 26 Nov: the Zwift look rolled out (near grown trees, dappled canopy shade, grade)"
+ },
+ "vegetation": {
+  "layout": "forest-edge",
+  "canopyM": 14,
+  "edge": {
+   "mownM": 5,
+   "shrubM": 8
+  },
+  "treeScale": [
+   0.3,
+   0.75
+  ],
+  "cover": [
+   "wi",
+   "karaehe",
+   "wi",
+   "rupi",
+   "wi",
+   "rupimix",
+   "wi",
+   "karaehe"
+  ],
+  "coverScale": [
+   0.6,
+   0.95
+  ],
+  "vergeDensity": 1.0,
+  "forestDensity": 0.02,
+  "rich": true,
+  "coverBoost": 2.2,
+  "sliceScatter": true,
+  "tierKeep": [
+   1,
+   0.66,
+   0.5
+  ],
+  "offRoad": true,
+  "windows": {
+   "everyM": 620,
+   "lengthM": 230,
+   "reachM": 340,
+   "downhill": true,
+   "downhillM": 220,
+   "keep": 0.1,
+   "atLengthM": 240
+  },
+  "zones": {
+   "pack": "aotearoa",
+   "dryBelowM": 0,
+   "bands": [
+    {
+     "mix": {
+      "rimu": 1
+     }
+    }
+   ],
+   "town": {
+    "tawhairiki": 0.85,
+    "rimu": 0.15
+   },
+   "crowns": {
+    "tawhai": [
+     4.4,
+     5.5
+    ],
+    "tawhairiki": [
+     3.2,
+     2.8
+    ],
+    "maplegold": [
+     4.8,
+     3.4
+    ],
+    "maplered": [
+     4.2,
+     2.8
+    ],
+    "wiro": [
+     5.4,
+     2.2
+    ],
+    "tikouka": [
+     1.8,
+     3
+    ],
+    "rimu": [
+     3.5,
+     8
+    ],
+    "poplar": [
+     1.8,
+     1.5
+    ],
+    "ponga": [
+     2.8,
+     4
+    ]
+   },
+   "broadleaf": {
+    "tawhairiki": 1
+   },
+   "conifer": {
+    "rimu": 1
+   },
+   "alpine": {
+    "tawhairiki": 1
+   },
+   "roles": {
+    "snag": [
+     "tawhairiki0",
+     "tawhairiki0"
+    ],
+    "regrowth": [
+     "rimu0",
+     "rimu1"
+    ],
+    "fireweed": "rupi",
+    "log": [
+     "karaka0",
+     "karaka0"
+    ],
+    "stump": "karaka0",
+    "moss": "kiokio",
+    "branch": "piupiu",
+    "stone": "toka0",
+    "creekShrub": "wi",
+    "dryShrub": "wi",
+    "moistShrub": [
+     "wi",
+     "wi"
+    ],
+    "krummholz": [
+     "wi",
+     "wi"
+    ],
+    "chute": [
+     "wi",
+     "wi"
+    ],
+    "talus": [
+     "toka0",
+     "toka1"
+    ],
+    "openPlant": [
+     "wi",
+     "wi"
+    ],
+    "dryPlant": "wi",
+    "giants": "none",
+    "broadCrowns": "tawhairiki"
+   },
+   "swap": {
+    "alpineflowers": "karaehe",
+    "sage": "wi",
+    "shrub0": "wi",
+    "shrub1": "wi",
+    "rock0": "toka0",
+    "rock1": "toka1",
+    "fern": "piupiu",
+    "grass": "karaehe",
+    "beargrass": "wi",
+    "paintbrush": "rupimix",
+    "glacierlily": "wi",
+    "huckleberry": "wi",
+    "lupine": "rupi"
+   },
+   "grasses": {
+    "east": [
+     [
+      "wi",
+      0.62
+     ],
+     [
+      "karaehe",
+      1
+     ]
+    ],
+    "alpine": [
+     [
+      "wi",
+      0.62
+     ],
+     [
+      "karaehe",
+      1
+     ]
+    ],
+    "subalpine": [
+     [
+      "wi",
+      0.62
+     ],
+     [
+      "karaehe",
+      1
+     ]
+    ],
+    "valley": [
+     [
+      "wi",
+      0.62
+     ],
+     [
+      "karaehe",
+      1
+     ]
+    ]
+   },
+   "under": [
+    "wi",
+    "karaehe",
+    "patiti"
+   ],
+   "flowers": {
+    "valley": [
+     "rupi",
+     "rupimix"
+    ],
+    "subalpine": [
+     "rupi",
+     "rupimix"
+    ],
+    "alpine": [
+     "rupi",
+     "rupimix"
+    ],
+    "east": [
+     "rupi",
+     "rupimix"
+    ],
+    "creek": [
+     "rupi",
+     "rupimix"
+    ]
+   }
+  }
+ },
+ "vista": {
+  "rock": {
+   "ribs": 0.9,
+   "ledges": 0.5,
+   "scree": 0.25,
+   "cuts": 0.5
+  },
+  "snow": {
+   "gullies": 1,
+   "ledges": 0.8,
+   "blanket": 1.2
+  },
+  "meadow": {
+   "mottle": 1.0
+  },
+  "forest": {
+   "crowns": 0.4,
+   "boost": 1
+  },
+  "haze": {
+   "strength": 0.07,
+   "rangeM": 40000,
+   "falloffM": 1200,
+   "blue": 0.7
+  },
+  "ridgeInk": {
+   "strength": 0.28,
+   "thresh": 0.22,
+   "startM": 600
+  },
+  "clouds": {
+   "count": 0,
+   "minM": 17000,
+   "maxM": 26000,
+   "spanM": 1500
+  }
+ },
+ "water": {
+  "lakeReachM": 6000
+ },
+ "weather": {
+  "presets": [
+   "clear",
+   "clouds",
+   "rain"
+  ],
+  "labels": {
+   "clear": "A clear, cold morning",
+   "clouds": "Cloud on the Divide",
+   "rain": "A nor’wester"
+  }
+ },
+ "format": "bikefree-scene-1",
+ "homes": {
+  "set": "southisland",
+  "map": true,
+  "seed": 631
+ },
+ "life": {
+  "kit": "wildlife",
+  "name": "Canterbury, New Zealand",
+  "ravens": 2,
+  "eagles": 5
+ },
+ "verge": {
+  "markers": {
+   "units": "km",
+   "climbs": []
+  },
+  "poles": [],
+  "posts": [],
+  "debris": [],
+  "reachM": 1300,
+  "rails": false
+ },
+ "mountainRoad": {},
+ "road": {
+  "markings": "fr",
+  "surface": "worn",
+  "zones": [
+   {
+    "fromM": 0,
+    "toM": 27310,
+    "surface": "worn",
+    "tone": 1.22,
+    "warm": 0.03,
+    "pavedM": 6.8,
+    "centre": 0.95,
+    "patches": 0.15
+   },
+   {
+    "fromM": 27310,
+    "toM": 28010,
+    "surface": "fresh",
+    "tone": 1.16,
+    "warm": 0.03,
+    "pavedM": 6.2,
+    "centre": 0.5
+   }
+  ]
+ }
+}
