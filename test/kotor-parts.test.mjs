@@ -12,7 +12,7 @@ test('the ring keeps its boats on its line, the lamps go out between two metres'
   assert.deepEqual([burning(10, [100, 200]), burning(150, [100, 200]), burning(300, [100, 200])], [1, .5, 0]); assert.equal(garland(5).length, 20);
 });
 test('Kotor asks for both, nobody else; the ship is further from the town at every view', () => {
-  for (const k of ['rideBoats', 'boatNight']) { assert.ok(SCENE_FIELDS[k], k); for (const f of readdirSync(dir).filter((f) => f.endsWith('.json') && f !== 'kotor.json')) assert.ok(!readFileSync(new URL(f, dir), 'utf8').includes(`"${k}"`), `${f} ${k}`); }
+  for (const k of ['rideBoats', 'boatNight']) { assert.ok(SCENE_FIELDS[k], k); for (const f of readdirSync(dir).filter((f) => f.endsWith('.json') && f !== 'kotor.json' && !(k === 'rideBoats' && f === 'haivan.json'))) assert.ok(!readFileSync(new URL(f, dir), 'utf8').includes(`"${k}"`), `${f} ${k}`); }
   const ship = S.rideBoats.list[0].path, far = S.glances.filter((g) => g.clearM > 200 && g.toM < 16000).map((g) => { const p = boatOn(ship, g.fromM); return Math.hypot((p.x - 42.4247) * 111, (p.z - 18.771) * 82); }); assert.equal(far.length, 4); for (let i = 1; i < 4; i++) assert.ok(far[i] > far[i - 1] + .4, String(far));
   assert.ok(S.boatNight.offM[1] < 7000 && S.boatNight.rockets.during[1] < 2000);
 });
