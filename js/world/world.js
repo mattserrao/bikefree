@@ -1512,6 +1512,8 @@ function makeSky() {
 const roadPoints = (route) => (route.turnIdx ? route.turnIdx + 1 : route.dist.length);
 
 // ---------- Road ----------
+/** [roubaix treatment, 25 Dec 2026] scene road.floorM [from, to]: there a model's own floor is what is ridden on (a velodrome's track), and no road is drawn. */
+const onFloor = (scene, s) => { const f = scene?.road?.floorM; return !!f && s >= f[0] && s < f[1]; };
 function makeRoad(route, index, opts = {}) {
   [route, index] = denseRoad(route, index);   // [road-align] the curved centre line, when the scene asks for it
   const stylized = route.scene?.style === 'stylized';
@@ -1531,6 +1533,7 @@ function makeRoad(route, index, opts = {}) {
   for (let i = 0; i < n - 1; i++) {
     if (ghostAt(route, (route.dist[i] + route.dist[i + 1]) / 2)) continue;   // a network tour's repeat: drawn once, on its real pass
     if (route.scene?.glasshouses?.some((g) => g.look === 'winter' && g.pathM && route.dist[i] > g.pathM[0] && route.dist[i + 1] < g.pathM[1])) continue;   // (a conservatory's own floor lies there, at the road's height)
+    if (onFloor(route.scene, route.dist[i])) continue;
     const a = i * 2, b = a + 1, c = a + 2, d = a + 3; // a,c = left edge; b,d = right edge
     idx.push(a, b, c, b, d, c);
     quadAt.push(i);
@@ -1716,7 +1719,7 @@ function makeRibbon(route, index, width, lift, tex, repeatM, offset, widthAt = n
     return d > .6;
   };
   const idx = [];
-  for (let i = 0; i < n - 1; i++) { if (route.scene?.switchbacks && sharp(i)) continue; if (ghostAt(route, (route.dist[i] + route.dist[i + 1]) / 2)) continue; const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+  for (let i = 0; i < n - 1; i++) { if (route.scene?.switchbacks && sharp(i)) continue; if (ghostAt(route, (route.dist[i] + route.dist[i + 1]) / 2) || onFloor(route.scene, route.dist[i])) continue; const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
