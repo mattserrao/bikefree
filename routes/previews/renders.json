@@ -552,26 +552,26 @@
    "sha": "4f5ea32baed8f2789f57a56c08db452e4b423dabcf3ff58314bab0d810f1b43d",
    "bytes": 23860
   },
-  "icefields-11300.webp": {
+  "icefields-18860.webp": {
    "park": "icefields",
-   "s": 11300,
-   "inputs": "e629d90ad7675daf",
-   "sha": "e3a3af72c177deeb383bd1489a52470685a33d11fd8cf2277c473a12a456ded9",
-   "bytes": 15634
+   "s": 18860,
+   "inputs": "de0fb5d38b3a46f0",
+   "sha": "ee35eb4b7eb2cc1109a9007cf7afbda1aac64cb1ab15b2b251d6de89661fb2f1",
+   "bytes": 15804
   },
   "icefields-20.webp": {
    "park": "icefields",
    "s": 20,
-   "inputs": "9db75cecbb3c9473",
-   "sha": "d14372e85bc208644ce00c1778bf5d3d594c1cdbeaaa62c6073f85d7433615fa",
-   "bytes": 20800
+   "inputs": "841d26aad89a877d",
+   "sha": "40bdc88e50beba062ea53fb4438aad4b396d99ae0ee454261640cef4dd5b6dd9",
+   "bytes": 23402
   },
-  "icefields-35610.webp": {
+  "icefields-23520.webp": {
    "park": "icefields",
-   "s": 35610,
-   "inputs": "5a6869d55f79eead",
-   "sha": "07d08312799d985b01e2f915a6a83a389da4ff65a50b23e2a5ed538437654a17",
-   "bytes": 16436
+   "s": 23520,
+   "inputs": "b8554479cefb495f",
+   "sha": "59b39da6e45c0434f80decc472ba20b989d4e4e094a5fd43f8e2d24a246645f6",
+   "bytes": 15316
   },
   "jaizkibel-20.webp": {
    "park": "jaizkibel",
@@ -960,26 +960,26 @@
    "sha": "432ec9ca1a9009917e37e45f2cb5a9987ef55b6aa6be6ac57c278406c038df88",
    "bytes": 11428
   },
-  "sacalobra-20.webp": {
+  "sacalobra-110.webp": {
    "park": "sacalobra",
-   "s": 20,
-   "inputs": "c154db5b38da2e9e",
-   "sha": "f1fa2157160ca42657c3cb69c6e4715ba13f1d102cf8596de78d50aea043430e",
-   "bytes": 23032
+   "s": 110,
+   "inputs": "8cb906404f4e2eac",
+   "sha": "a995989c5a21e03c990a04b38ae3f30afd3722d2ecf7878a4c8e8e2f84640c24",
+   "bytes": 12280
   },
-  "sacalobra-3060.webp": {
+  "sacalobra-9450.webp": {
    "park": "sacalobra",
-   "s": 3060,
-   "inputs": "c306740f0e42532d",
-   "sha": "2a40bb5f25e77ba164fcfb0c1f6be2fafc485f3448bfa6a6f4ca06ad26bc4b5d",
-   "bytes": 16922
+   "s": 9450,
+   "inputs": "d6e234711d24e2b9",
+   "sha": "1456ad97957d8f9265d144078bd4b5b37c47d42e1ce207c4b36ef2b4d22d7aff",
+   "bytes": 13204
   },
-  "sacalobra-8050.webp": {
+  "sacalobra-9620.webp": {
    "park": "sacalobra",
-   "s": 8050,
-   "inputs": "dc871fe62e080fc6",
-   "sha": "affdbfe499001c70ba847df830dc48bacbd4dc8bb0d35774cfc3f07e00b5c71e",
-   "bytes": 17246
+   "s": 9620,
+   "inputs": "5b6b1f90c05093a1",
+   "sha": "c55942662ff35945ba13c9a6749c7fb0bb6a32683ccbfd3c6d57cd677c6a1327",
+   "bytes": 16060
   },
   "santorini-10930.webp": {
    "park": "santorini",

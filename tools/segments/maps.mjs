@@ -1460,14 +1460,14 @@ export const MAPS = {
   },
   icefields: {
     kind: 'scene', name: 'Icefields Parkway', banner: US,
-    climbs: [{ name: 'Out of Lake Louise', sub: 'Up the Bow valley', fromM: 5000, toM: 12500, slackM: 300, minAvg: 1.2 }, { name: 'Bow Summit', sub: 'Over Peyto Lake', fromM: 36500, toM: 42250, slackM: 300, minAvg: 1.2 }],
-    sprints: [{ name: 'Bow Valley', sub: 'Between the icefields', a: 13000, b: 30000, lengthM: 1000, maxAvg: 1.5 }],
+    climbs: [{ name: 'Out of Lake Louise', sub: 'Up the Bow valley', fromM: 2150, toM: 4300, slackM: 200, minAvg: 1.2 }, { name: 'Bow Summit', sub: 'Over Peyto Lake', fromM: 18900, toM: 24160, slackM: 300, minAvg: 1.2 }],
+    sprints: [{ name: 'Bow Valley', sub: 'Between the icefields', a: 15400, b: 18600, lengthM: 1000, maxAvg: 1.5 }],
     achievements(ctx) {
       const A = [], { sets } = ctx, c = seg(ctx, 'Bow Summit');
-      sets.glaciers = [['hector', 'Hector Lake', 18950], ['crowfoot', 'Crowfoot Glacier', 33120], ['bowlake', 'Bow Lake', 35560]].map(([i, n, m]) => ctx.atPoint(i, n, m, 80));
+      sets.glaciers = [['hector', 'Hector Lake', 7000], ['crowfoot', 'Crowfoot Glacier', 14200], ['bowlake', 'Bow Lake', 17000]].map(([i, n, m]) => ctx.atPoint(i, n, m, 80));
       A.push({ id: 'glaciers', name: 'Between the icefields', description: 'Ride past Hector Lake and the Crowfoot Glacier to Bow Lake', icon: 'landmark', criteria: visit('glaciers') });
       if (c) A.push({ id: 'summit', name: 'Peyto blue', description: 'Climb from Bow Lake to Bow Summit', icon: 'kom', criteria: c });
-      return [...A, ...japanStage(ctx, 'Bow Summit', 'Ride the Icefields Parkway to the line on Bow Summit'), ...standardAchievements(ctx, { name: 'Icefields Parkway', ride: 42, total: [100, 500], firstKom: 'First climb', allKoms: 'King of the Rockies', allSprints: 'Parkway sprinter' })];
+      return [...A, ...japanStage(ctx, 'Bow Summit', 'Ride the Icefields Parkway to the line on Bow Summit'), ...standardAchievements(ctx, { name: 'Icefields Parkway', ride: 24, total: [100, 500], firstKom: 'First climb', allKoms: 'King of the Rockies', allSprints: 'Parkway sprinter' })];
     },
   },
   // [iconic, 17 Dec] the World Classics (the kit hangs on -stage, -climb, -overlooks, -stops, -corners: js/kit/catalog.js)

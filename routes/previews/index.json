@@ -2,7 +2,7 @@
  "format": "bikefree-previews-1",
  "size": "480x270",
  "images": 193,
- "bytes": 3416980,
+ "bytes": 3402976,
  "routes": {
   "alpedhuez": [
    {
@@ -618,21 +618,21 @@
     "caption": "Start · Lake Louise",
     "role": "start",
     "atM": 20,
-    "v": "d14372e8"
+    "v": "40bdc88e"
    },
    {
-    "file": "icefields-35610.webp",
+    "file": "icefields-18860.webp",
     "caption": "Highlight · Bow Lake",
     "role": "highlight",
-    "atM": 35610,
-    "v": "07d08312"
+    "atM": 18860,
+    "v": "ee35eb4b"
    },
    {
-    "file": "icefields-11300.webp",
-    "caption": "Climb · 8 %",
+    "file": "icefields-23520.webp",
+    "caption": "Climb · Bow Summit, 6 %",
     "role": "climb",
-    "atM": 11300,
-    "v": "e3a3af72"
+    "atM": 23520,
+    "v": "59b39da6"
    }
   ],
   "jaizkibel": [
@@ -1091,25 +1091,25 @@
   ],
   "sacalobra": [
    {
-    "file": "sacalobra-20.webp",
+    "file": "sacalobra-110.webp",
     "caption": "Start · Port de Sa Calobra",
     "role": "start",
-    "atM": 20,
-    "v": "f1fa2157"
+    "atM": 110,
+    "v": "a995989c"
    },
    {
-    "file": "sacalobra-8050.webp",
-    "caption": "Highlight · Sa Volta Llarga",
+    "file": "sacalobra-9450.webp",
+    "caption": "Highlight · Nus de sa Corbata",
     "role": "highlight",
-    "atM": 8050,
-    "v": "affdbfe4"
+    "atM": 9450,
+    "v": "1456ad97"
    },
    {
-    "file": "sacalobra-3060.webp",
-    "caption": "Climb · 13 %",
-    "role": "climb",
-    "atM": 3060,
-    "v": "2a40bb5f"
+    "file": "sacalobra-9620.webp",
+    "caption": "Highlight · the bends above the sea",
+    "role": "highlight",
+    "atM": 9620,
+    "v": "c5594266"
    }
   ],
   "santorini": [
