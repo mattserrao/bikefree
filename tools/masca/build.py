@@ -24,7 +24,7 @@ def box(x, z, front, w, d):
     a = math.radians(front); fx, fz = math.sin(a), -math.cos(a); rx, rz = -fz, fx; return Polygon([(x + rx * u - fx * v, z + rz * u - fz * v) for u, v in ((-w / 2, 0), (w / 2, 0), (w / 2, d), (-w / 2, d))])
 
 
-def kit(S): return S.setdefault('roadKit', {'kit': MC, 'kits': [TF], 'items': [], 'fade': .5, 'shadow': {'none': ['mc_acera', 'mc_acerah', 'mc_camino', 'mc_plaza', 'mc_era']}, 'lie': {'mc_muro': 6, 'mc_bancal': 8, 'mc_bancalv': 8, 'mc_bancalp': 8, 'tapia': 6, 'tapia_b': 6, 'tapia_p': 6}})
+def kit(S): return S.setdefault('roadKit', {'kit': MC, 'kits': [TF], 'items': [], 'fade': .5, 'shadow': {'none': ['mc_acera', 'mc_acerah', 'mc_camino', 'mc_plaza', 'mc_era', 'mc_helecho', 'mc_tocon', 'aloe', 'macetas']}, 'lie': {'mc_muro': 6, 'mc_bancal': 8, 'mc_bancalv': 8, 'mc_bancalp': 8, 'tapia': 6, 'tapia_b': 6, 'tapia_p': 6}})
 def put(S, asset, m, side, lat, **o): q = {'asset': asset, 'atM': round(m, 1), 'side': side, 'lat': round(lat, 2), **o}; kit(S)['items'].append(q); return q
 def pin(S, asset, x, z, y, front, **o):
     """on the map: x, z in way's plan, its own height, the compass heading its front looks out to"""
