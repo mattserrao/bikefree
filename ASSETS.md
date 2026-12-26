@@ -9415,8 +9415,8 @@ Every field a route's scene may have (`js/world/toolbox/scene-schema.js` has the
 | `ledge` | fromM, toM, benchM, outM, even, soft, off, backM, wall, wallM, drop, dropM | [peru-bolivia] a road cut into a cliff: the ground rises straight from its inner edge and falls from its outer one | 6 |
 | `rideLight` | fromM, toM, to | [peru-bolivia] the light eased to another along the ride (metres ridden): to: { elev, az, top, horizon, sun, sunI, hemiSky, hemiGround, hemiI, exposure }; live light only | 4 |
 | `winterTrees` |  | [pittsburgh showcase] the engine draws the norge pack's bare oaks and dark spruces (js/engine/species.js WINTER); without it those names plant nothing there | 1 |
-| `treeTileM` |  | [pittsburgh showcase] how much ground one tile of the planted woods covers, m (192): larger, fewer draws; the engine only | 39 |
-| `treeRows` | clear, fromM, toM, everyM, lateralM, sides, species, scale, gap, rows, rowM, latToM, ring, spacingM, edgeM, squat, ground, note | [france] planted rows beside a route scene's road (an avenue's planes, poplars): species are the pack's tree names; never in a road or a house | 83 |
+| `treeTileM` |  | [pittsburgh showcase] how much ground one tile of the planted woods covers, m (192): larger, fewer draws; the engine only | 40 |
+| `treeRows` | clear, fromM, toM, everyM, lateralM, sides, species, scale, gap, rows, rowM, latToM, ring, spacingM, edgeM, squat, ground, note | [france] planted rows beside a route scene's road (an avenue's planes, poplars): species are the pack's tree names; never in a road or a house | 84 |
 | `routeTrees` | fromM, toM, spacingM, offsetM, sides | street trees along the route | 11 |
 | `bridgeFrames` |  | city bridge frames by name | 10 |
 | `bridgeDecks` | fullLength, lampGaps, why | [osn-g] a city: fullLength — a route bridge's deck reaches its mapped end (else it stops up to 5 m short); lampGaps — deck railings stop either side of the lamp posts standing on them | 1 |
@@ -9484,7 +9484,7 @@ Every field a route's scene may have (`js/world/toolbox/scene-schema.js` has the
 | `saltPans` | at, headDeg, halfU, halfV, y, cellM, cones, heaps, seed, seenM | [timanfaya treatment] sea-salt pans seen from a road above: basins of green, amber, rose and white that mirror the sky, rows of salt cones | 1 |
 | `hornitos` | atM, side, lat, highM, wideM, n, glow, seed, red | [timanfaya treatment] chimneys of spattered lava beside a road, cold or still burning | 1 |
 | `lavaFire` | rivers, fountains, smoke, steam, nightM, sparks, k, greatK | [timanfaya treatment] a volcano that burns: fountains of lava that grow as the ride comes nearer, smoke lit from below, rivers of lava beside the road, sparks, and their light on everything near | 1 |
-| `groundSteam` | vents, bursts, windDeg, sunDeg, color | [hellsgate treatment] hot ground that steams beside a road: vents that breathe all day, and one that blows while the rider is on its stretch | 3 |
+| `groundSteam` | vents, bursts, windDeg, sunDeg, color | [hellsgate treatment] hot ground that steams beside a road: vents that breathe all day, and one that blows while the rider is on its stretch | 4 |
 | `karstTowers` | list, footY, rock, rock2, leaf, leaf2, reachM, massif | [ninhbinh treatment] limestone towers that stand straight up out of a plain or a lake, wooded on their backs: list [[lat, lon, height m, width m, turn °, wood 0–1, shape 0–6], …]; massif { fromM, toM, halfM, highM }: a mountain the road goes through; both ren… | 1 |
 | `waterMist` | spots, y, color, gold, sunDeg, reachM, nearM | [ninhbinh treatment] long low veils of mist on still water, gold towards the sun: spots [[lat, lon, width m, height m, thickness 0–1], …]; both renderers | 1 |
 | `riverCave` | fromM, toM, side, waterY, leadM, seed, halls, colors, boats, gain | [ninhbinh treatment] a river that takes the road through a mountain: a vault of dripstone, boats beside the road, lanterns that kindle ahead of the rider; both renderers | 1 |

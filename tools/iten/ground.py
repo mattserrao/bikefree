@@ -69,6 +69,7 @@ def shape(A, L, far=False):
     k = S(20140, 20260, m) * S(20840, 20740, m) * (side < 0) * S(7, 12, r); A = A + np.minimum(0, e + 1.5 + .16 * r - A) * k * S(150, 105, r)      # (the scree lies low where one looks up at the waterfall)
     T = plan.TRACK; A = pad(A, L, T['m'], T['right'], T['straight'] + 2 * T['r'] + 26, 2 * T['r'] + 26, drop=1.5, soft=46); T = plan.SCHOOL; A = pad(A, L, T['m'], T['right'], T['along'] + 8, T['out'] + 8, soft=26, y=way.ele(T['m']) + .4)
     for q in plan.DECKS: cx, cz = way.plan(q, 10.2); i = way.idx(q); dx, dz = x - cx, z - cz; u, v = np.abs(dx * way.FX[i] + dz * way.FZ[i]), np.abs(-dx * way.FZ[i] + dz * way.FX[i]); A = A + np.minimum(0, way.ele(q) - 2.2 - A) * S(13, 8.5, u) * S(9, 4.5, v) * S(4.6, 7, r)      # (no ground through the look-outs' floors)
+    for q, sd in plan.STOPS: A = pad(A, L, q, sd * 14, 24, 13, soft=16)      # (level ground under the roadside shops)
     P = way.plan(way.END); d = np.hypot(x - P[0], z - P[1]); A = A + (way.ele(way.END) - .2 - A) * S(150, 60, d) * S(8, 12, r) * .9      # (the square past the line)
     return A
 

@@ -47,14 +47,14 @@ export class RunGroups {
       const sg = p.side === 'left' ? -1 : 1, w = (p.wideM ?? 2.6) / 2; mid.set(p.color || '#b0613a'); rim.set(p.edge || '#7d4a30'); let row = -1;
       for (let m = p.fromM; m <= p.toM; m += st) {
         const f = this.frameAt(m), g = this.frameAt(m + 2), h = this.frameAt(Math.max(0, m - 2)), dx = g.x - h.x, dz = g.z - h.z, d = Math.hypot(dx, dz) || 1, fx = dx / d, fz = dz / d, l0 = pathLat(p, m), half = w * (1 + .14 * Math.sin(m / 7.3) + .1 * Math.sin(m / 2.9 + 1)) * Math.min(1, (m - p.fromM) / 9 + .1, (p.toM - m) / 9 + .1), o = P.length / 3;
-        for (let i = 0; i <= N; i++) { const t = i / N * 2 - 1, l = (l0 + t * half) * sg, x = f.x - fz * l, z = f.z + fx * l, k = Math.abs(t); P.push(x, this.heightAt(x, z) + (k > .99 ? -.08 : .07 - .03 * Math.cos(t * 3)), z); c.copy(mid).multiplyScalar(1 + .10 * Math.sin(m * .9 + t * 3) * Math.sin(m * .31)).lerp(rim, Math.max(0, k - .62) / .38 * .7); C.push(c.r, c.g, c.b); }
+        for (let i = 0; i <= N; i++) { const t = i / N * 2 - 1, l = (l0 + t * half) * sg, x = f.x - fz * l, z = f.z + fx * l, k = Math.abs(t); P.push(x, this.heightAt(x, z) + (k > .99 ? -.10 : .035 * (1 - k * k)), z); c.copy(mid).multiplyScalar(1 + .10 * Math.sin(m * .9 + t * 3) * Math.sin(m * .31)).lerp(rim, Math.max(0, k - .35) / .65 * .85); C.push(c.r, c.g, c.b); }
         if (row >= 0) for (let i = 0; i < N; i++) { const a = row + i, b = o + i; if (sg > 0) I.push(a, a + 1, b, b, a + 1, b + 1); else I.push(a, b, a + 1, b, b + 1, a + 1); } row = o;
       }
     }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.setIndex(I); g.computeVertexNormals(); if (g.attributes.normal.getY(0) < 0) { for (let i = 0; i < I.length; i += 3) [I[i], I[i + 1]] = [I[i + 1], I[i]]; g.setIndex(I); g.computeVertexNormals(); }
     this.mesh = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .97, metalness: 0 })); this.mesh.name = 'Runners’ path sand'; this.mesh.receiveShadow = true; this.group.add(this.mesh); this.laid = [this.mesh];
   }
-  _y(x, z) { const L = this.land(); return (L?.has?.(x, z) ? L.linAt(x, z) : this.heightAt(x, z)) + .05; }
+  _y(x, z) { const L = this.land(); return (L?.has?.(x, z) ? L.linAt(x, z) : this.heightAt(x, z)) + .02; }
   tick(dt, camera) {
     const cam = camera?.position; if (!cam) return; const s0 = this.where?.(cam), s = s0 == null ? null : s0 + 5; this.clock += dt; const all = this._all ||= []; all.length = 0; if (this.dust) this.dust.time += dt;
     for (const q of this.sets) {

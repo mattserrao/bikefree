@@ -6,7 +6,7 @@ BLUE = {**LOOK, 'shirts': ['#3f74a8', '#3f74a8', '#f1ece0'], 'pants': ['#27415f'
 
 def apply(S, api):
     T = plan.TRACK; la, lo = way.at(T['m'], T['right']); ty = round(way.ele(T['m']) - 1.05, 2); dust = '#c98a62'
-    P = plan.PATH; paths = [{'fromM': a, 'toM': b, 'side': s, 'lat': l, 'wideM': w, 'bendM': d, 'color': '#b5623c', 'edge': '#84503a'} for a, b, s, l, w, d in plan.PATHS]
+    P = plan.PATH; paths = [{'fromM': a, 'toM': b, 'side': s, 'lat': l, 'wideM': w, 'bendM': d, 'color': '#9c5c40', 'edge': '#7c5238'} for a, b, s, l, w, d in plan.PATHS]
     S['runGroups'] = {'paths': paths, 'groups': [
         {'way': 'meet', 'atM': 1480, 'pace': .8, 'side': 'right', 'lat': [7.1, 8.9], 'count': 14, 'longM': 16, 'dust': dust},
         {'way': 'ring', 'at': [la, lo], 'deg': round(way.head(T['m']), 1), 'straightM': T['straight'], 'radiusM': 28.6, 'yM': round(ty + .02, 2), 'mps': 5.8, 'side': 'left', 'count': 11, 'longM': 15}, {'way': 'ring', 'at': [la, lo], 'deg': round(way.head(T['m']) + 180, 1), 'straightM': T['straight'], 'radiusM': 31, 'yM': round(ty + .02, 2), 'mps': 5.1, 'side': 'left', 'count': 8, 'longM': 12},
@@ -19,6 +19,7 @@ def apply(S, api):
         G(13868, 'left', [17, 20], 5, 'cheer', 6, 'away'), G(13946, 'left', [17, 20], 4, 'talk', 5), G(14880, 'left', [6.0, 6.8], 4), G(14930, 'right', [6.0, 6.8], 4), G(15100, 'right', [6.2, 7.0], 6, 'mixed', 7, 'away'), G(15160, 'left', [6.0, 6.8], 5), G(15240, 'right', [6.0, 6.8], 4), G(15350, 'left', [6.0, 6.8], 4), G(15296, 'left', [9, 12], 6, 'talk', 5),
         G(sc - 14, 'left', [19, 26], 10, 'talk', 8, 'around', BLUE, 1), G(sc + 4, 'left', [20, 28], 10, 'mixed', 8, 'around', BLUE, 1), G(sc + 16, 'left', [15, 19], 8, 'cheer', 7, 'road', BLUE, 1), G(sc - 4, 'left', [36, 38], 3, 'talk', 9),
         G(18424, 'right', [9.6, 12.6], 6, 'talk', 6, 'away', roadYM=.02), G(24694, 'right', [9.6, 12.6], 8, 'mixed', 6, 'away', roadYM=.02), G(26706, 'right', [9.6, 12.6], 9, 'mixed', 6, 'away', roadYM=.02), G(23262, 'left', [6.6, 7.2], 3), G(27120, 'left', [6.6, 7.6], 4), G(27150, 'right', [6.6, 7.6], 5), G(27208, 'left', [6.6, 7.6], 5, 'cheer', 5, 'road'), G(27290, 'right', [6.6, 7.6], 5), G(27350, 'left', [6.8, 7.8], 6, 'cheer', 7, 'road'), G(27400, 'right', [6.8, 7.8], 6, 'cheer', 7, 'road'), G(27440, 'left', [6.8, 7.8], 6, 'cheer', 7, 'road')]
+    S['roadsidePeople'] += [G(q + 5, 'left' if sd < 0 else 'right', [6.4, 7.6], 3, 'mixed', 5) for q, sd in plan.STOPS]
     spot = lambda m, side, lat, kind, n, spread, scale=1.1, walk=.12: {'atM': m, 'side': side, 'lat': lat, 'kind': kind, 'count': n, 'spreadM': spread, 'walk': walk, 'scale': scale}
     S['herdSpots'] = [spot(1348, 'right', 13, 'goatBrown', 14, 7, 1.25), spot(2120, 'left', 17, 'ankole', 7, 8), spot(4030, 'left', 14, 'goatBrown', 13, 7, 1.25), spot(5000, 'right', 16, 'goatBrown', 10, 7, 1.25), spot(6632, 'right', 12, 'goatBrown', 10, 6, 1.25), spot(16975, 'left', 13, 'goatBrown', 10, 6, 1.25), spot(20345, 'right', 15, 'ankole', 8, 8), spot(21250, 'left', 16, 'goatBrown', 9, 7, 1.25), spot(22620, 'left', 16, 'ankole', 6, 7), spot(25900, 'right', 15, 'goatBrown', 8, 6, 1.25)]
     M = S.setdefault('life', {}).setdefault('movers', [])

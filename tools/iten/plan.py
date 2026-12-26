@@ -18,3 +18,4 @@ ROCK = [(6860, 7190, -1, 20), (7390, 8240, 1, 21), (9345, 9500, -1, 13), (9590, 
 DECKS = (18420, 24690, 26700)      # look-outs: a terrace of stone over the drop, right
 # the runners' paths: [from, to, side, m from the road's middle, m wide, how far they wander]
 PATHS = [(780, 2260, 'right', 8.0, 2.2, .5), (16080, 16900, 'left', 7.8, 2.0, .3), (19420, 20420, 'right', 8.0, 2.2, .5), (PATH[0], PATH[1], 'right', 8.9, 3.6, .7), (25700, 26000, 'left', 7.8, 2.0, .3)]
+STOPS = ((1130, -1), (2960, 1), (4560, -1), (6330, -1), (8610, 1), (8960, 1), (12290, -1), (14560, -1), (17830, -1), (21720, -1), (22040, -1), (24180, -1))      # a shop by itself at the roadside
