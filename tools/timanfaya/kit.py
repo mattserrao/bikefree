@@ -146,15 +146,42 @@ def plaza(far):      # 10 m of the square: pale stone in frames of basalt
     return m
 @thing('porton', 700, 0)
 def porton(far): m = M(64); [m.box(q * 1.9, -.5, .2, .7, 3.4, .6, WHITE) for q in (-1, 1)]; m.box(0, 2.9, .2, 5.0, .55, .7, WHITE); m.box(0, 3.45, .2, 5.3, .14, .9, BASALT); [m.box(q * .78, 0, .2, 1.5, 2.8, .10, GREEN) for q in (-1, 1)]; [m.box(q * .78, .3 + .85 * j, .12, 1.2, .6, .05, DARKG) for q in (-1, 1) for j in range(3)] if not far else None; boug(m, 1.6, 3.7, 0, 2.6, 1.4, far, 4); return m
-@thing('puente', 900, 0)
-def puente(far):      # the bridge over the burning arm: dark stone, two low parapets, an arch open to the glow (its road runs along x)
-    m = M(61); L = 31; n = 14 if not far else 6
+@thing('puente', 1400, 0)
+def puente(far):      # the bridge over the burning arm: parapets laid of rough basalt, round end pillars with a fire basket, wing walls that turn away into the ground, vaults lit from below (its road runs along x)
+    m = M(61); R = np.random.default_rng(6161); L = 31; n = 16 if not far else 6
+    def stones(x0, z0, x1, z1, h0, h1, foot):      # a rough wall from one point to another, falling from h0 to h1
+        D = math.hypot(x1 - x0, z1 - z0); u = np.array([(x1 - x0) / D, 0, (z1 - z0) / D]); v = np.array([-u[2], 0, u[0]]); rows = 4 if not far else 1; m.add(*slab(x0, z0, x1, z1, h0 - .12, h1 - .12, foot, .20))
+        for r in range(rows):
+            t = -.2
+            while t < D - .1:
+                w = R.uniform(.55, 1.15) if not far else 3.5; f = min(1, max(0, t / D)); top = h0 + (h1 - h0) * f; j_ = .10 * math.sin(t * 1.3 + r * 2); y0 = -.35 + (top + .35) * (r + (j_ if r else 0)) / rows; y1 = -.35 + (top + .35) * (r + 1 + (j_ if r < rows - 1 else 0)) / rows; e = min(D + .1, t + w); c = tint(BASALT, R.uniform(.65, 1.15))
+                for sd in (-1, 1): o = .24 + R.uniform(0, .045); P = [np.array([x0, 0, z0]) + u * q + v * sd * k + [0, y, 0] for q, y, k in ((t + .05, y0 + .03, o), (e - .05, y0 + .03, o), (e - .10, y1 - .03, o - .03), (t + .10, y1 - .03, o - .03), (t, y0, .2), (e, y0, .2), (e, y1, .2), (t, y1, .2))]; m.quad(P[0], P[1], P[2], P[3], c, both=True); [m.quad(P[a_], P[b_], P[b_ + 4], P[a_ + 4], tint(BASALT, .7), both=True) for a_, b_ in ((0, 1), (1, 2), (2, 3), (3, 0))] if not far else None
+                t = e
+        t = 0
+        while t < D:      # the coping: single stones, no two alike
+            w = R.uniform(.9, 1.7) if not far else 4; e = min(D, t + w); ya, yb = (h0 + (h1 - h0) * q / D for q in (t, e)); d = .33 + R.uniform(0, .07); k = R.uniform(.12, .22); P = [np.array([x0, 0, z0]) + u * q + v * z + [0, y, 0] for q, z, y in ((t + .02, -d, ya), (e - .02, -d, yb), (e - .02, d, yb), (t + .02, d, ya), (t + .06, -d + .06, ya + k), (e - .06, -d + .06, yb + k), (e - .06, d - .06, yb + k), (t + .06, d - .06, ya + k))]; c = tint(BASALT, R.uniform(.95, 1.35)); m.quad(P[4], P[5], P[6], P[7], c, both=True); [m.quad(P[a_], P[b_], P[b_ + 4], P[a_ + 4], c, both=True) for a_, b_ in ((0, 1), (1, 2), (2, 3), (3, 0))]; t = e
+    def slab(x0, z0, x1, z1, h0, h1, foot, d):
+        D = math.hypot(x1 - x0, z1 - z0); v = np.array([-(z1 - z0) / D, 0, (x1 - x0) / D]) * d; V, N, I = [], [], []
+        for sd in (-1, 1): b = len(V); V += [np.array([x0, foot, z0]) + v * sd, np.array([x1, foot, z1]) + v * sd, np.array([x1, h1, z1]) + v * sd, np.array([x0, h0, z0]) + v * sd]; N += [v * sd / d] * 4; I += [b, b + 1, b + 2, b, b + 2, b + 3] + [b, b + 2, b + 1, b, b + 3, b + 2]
+        return V, N, rgb(tint(BASALT, .9)), I
     for q in (-1, 1):
-        z = q * 4.75; m.box(0, -.25, z, L, 1.05, .5, tint(BASALT, 1.3)); m.box(0, .8, z, L + .3, .16, .72, STONE); [m.box(e * (L / 2 - .5), -4.5, z, 1.3, 5.8, .95, tint(BASALT, 1.15)) for e in (-1, 1)]
-        for i in range(n):      # the spandrel over the arch
-            a, b = -1 + 2 * i / n, -1 + 2 * (i + 1) / n; f = lambda t: -4.6 + 3.7 * math.sqrt(max(0, 1 - t * t)); w = L / 2 - 1.2
-            for s_ in (-.24, .24): both(m, (a * w, f(a), z + s_), (b * w, f(b), z + s_), (b * w, -.2, z + s_), (a * w, -.2, z + s_), tint(BASALT, 1.2))
+        z = q * 4.8; stones(-L / 2, z, L / 2, z, 1.02, 1.02, -1.0)
+        for e in (-1, 1): stones(e * (L / 2 + .5), z, e * (L / 2 + 9.5), q * 8.6, .95, .30, -2.6); m.lathe(e * L / 2, -4.5, z, [(1.05, 0), (.92, 4.4), (.80, 5.7), (.95, 5.75), (.95, 6.0), (.55, 6.05), (.62, 6.4), (.50, 6.42)], 12 if not far else 6, tint(BASALT, 1.35)); m.lathe(e * L / 2, 1.86, z, [(.50, 0), (.34, .18), (.05, .34)], 8 if not far else 5, '#d8480e', .45)
+        for i in range(n):      # the wall over the arch
+            a_, b_ = -1 + 2 * i / n, -1 + 2 * (i + 1) / n; f = lambda t: -4.6 + 3.7 * math.sqrt(max(0, 1 - t * t)); w = L / 2 - 1.0
+            for s_ in (-.24, .24): both(m, (a_ * w, f(a_), z + s_), (b_ * w, f(b_), z + s_), (b_ * w, -.2, z + s_), (a_ * w, -.2, z + s_), tint(BASALT, R.uniform(.95, 1.35)))
+    for i in range(n):      # the vault itself, red with what runs under it
+        a_, b_ = -1 + 2 * i / n, -1 + 2 * (i + 1) / n; f = lambda t: -4.6 + 3.7 * math.sqrt(max(0, 1 - t * t)); w = L / 2 - 1.0; both(m, (a_ * w, f(a_), -4.8), (b_ * w, f(b_), -4.8), (b_ * w, f(b_), 4.8), (a_ * w, f(a_), 4.8), '#8a2c12', .25)
     m.box(0, -.95, 0, L, .30, 9.4, tint(BASALT, .9)); return m
+@thing('zanja', 420, 0)
+def zanja(far):      # 6 m of a straight vineyard wall: loose black stones, vines on the lee side in a furrow of ash
+    m = M(102); R = np.random.default_rng(1020); n = 13 if not far else 4
+    for r in range(2 if not far else 1):
+        for i in range(n): w = 6.1 / n; x = -3.05 + w * (i + .5 + .3 * (r % 2)); s_ = w * R.uniform(.50, .62); m.ball(x, (.20 + .34 * r) if not far else .32, R.uniform(-.06, .06), s_, tint(BASALT, R.uniform(.6, 1.3)), 5 if not far else 4, sy=(.85 if not far else 1.0) * R.uniform(.8, 1.15))
+    for i, x in enumerate((-2.0, 0, 2.0)):
+        m.ball(x, -.06, 1.35, .95, '#1d1a1a', 7 if not far else 5, sy=.24); k = 15 if not far else 5
+        for j in range(k): a_ = j * 2.4; rr = .72 * math.sqrt((j + .5) / k); c = ('#22381a', '#40561f', '#30481c')[j % 3]; q = (.21 if not far else .40) * R.uniform(.8, 1.2); y = .28 + .16 * R.random() + .12 * (1 - rr); X, Z = x + math.cos(a_) * rr, 1.35 + math.sin(a_) * rr; tx, tz = R.uniform(-.09, .09), R.uniform(-.09, .09); m.quad((X - q, y - tx, Z - q), (X + q, y + tx, Z - q), (X + q, y + tz, Z + q), (X - q, y - tz, Z + q), c, both=True)
+    return m
 @thing('farol', 420, .4, [15, '#ffd090', .9, 3.7])
 def farol(far): m = M(65); s = 8 if not far else 5; m.lathe(0, 0, 0, [(.20, 0), (.18, .35), (.07, .5), (.055, 3.3), (.09, 3.35)], s, '#22302a'); m.lathe(0, 3.38, 0, [(.10, 0), (.21, .42), (.21, .44)], 6, '#ffe2ae', .9); m.lathe(0, 3.82, 0, [(.26, 0), (.06, .22), (.001, .34)], 6, '#22302a'); return m
 @thing('banco', 160)

@@ -24,9 +24,9 @@ def apply(S, api):
     END, R = api['END'], random.Random(1730); I = []; T = lambda n, m, s, l, **k: I.append({'asset': n, 'atM': m, 'side': s, 'lat': l, **k})
     S['lavaSea'] = {'seed': 7, 'zones': [{'fromM': 4980, 'toM': 5400, 'wallM': [.5, 2.0], 'outM': 110, 'thick': .8, 'torn': .5}, {'fromM': 5400, 'toM': 6260, 'wallM': [1.4, 5.2], 'outM': 130, 'thick': 1.0, 'torn': .8}, {'fromM': 6260, 'toM': 7200, 'wallM': [.8, 3.8], 'outM': 120, 'thick': .9, 'torn': .65},
         {'fromM': 11330, 'toM': 12500, 'wallM': [0, 1.3], 'outM': 80, 'thick': .45, 'torn': .4}, {'fromM': 14480, 'toM': 14900, 'side': 'left', 'wallM': [0, 1.2], 'outM': 60, 'thick': .7, 'torn': .5}, {'fromM': 15300, 'toM': 17200, 'wallM': [0, 1.0], 'outM': 90, 'thick': .35, 'torn': .5}, {'fromM': 17200, 'toM': 18330, 'side': 'right', 'wallM': [.2, 2.4], 'outM': 90, 'thick': .55, 'torn': .7}, {'fromM': 18520, 'toM': 19780, 'side': 'right', 'wallM': [.2, 2.4], 'outM': 90, 'thick': .55, 'torn': .7}],
-        'gaps': [[5880, 6010, 'right'], [6560, 6680, 'left']]}
+        'gaps': [[5880, 6010, 'right'], [6560, 6680, 'left'], [18120, 18440, 'right']]}
     FARMS = []
-    S['winePits'] = {'leaf': '#22381a', 'leaf2': '#40561f', 'fields': [{'fromM': a, 'toM': b, 'side': s, 'fromLat': 8.2, 'toLat': o} for a, b, s, o in ((1700, 4860, 'left', 300), (1700, 4860, 'right', 270))], 'gaps': [[M.BODEGA - 34, M.BODEGA + 40, 'left', 48], [2290, 2330, 'right', 34], [2522, 2578, 'left', 36], [2967, 3023, 'right', 36], [4537, 4593, 'right', 36], [4140, 4180, 'left', 30]], 'windDeg': 40, 'seed': 3}
+    S['winePits'] = {'leaf': '#22381a', 'leaf2': '#40561f', 'fields': [{'fromM': a, 'toM': b, 'side': s, 'fromLat': 8.2, 'toLat': o} for a, b, s, o in ((1700, 4860, 'left', 300), (1700, 4860, 'right', 270))], 'gaps': [[M.BODEGA - 34, M.BODEGA + 40, 'left', 48], [2290, 2330, 'right', 34], [3660, 4330, 'right', 62], [3728, 3764, 'left', 130], [2522, 2578, 'left', 36], [2967, 3023, 'right', 36], [4537, 4593, 'right', 36], [4140, 4180, 'left', 30]], 'windDeg': 40, 'seed': 3}
     # Yaiza
     A = ['casa3', 'casa0', 'casona0', 'casa6', 'casa1', 'casa4', 'casa2', 'casa7', 'casa5']; B = ['casa7', 'casa4', 'casa1', 'casa5', 'casona1', 'casa2', 'casa0', 'casa3', 'casa6']
     street(I, 16, 214, 'left', 15.5, A, R); street(I, 10, 214, 'right', 15.5, B, R); street(I, 236, 1190, 'left', 8.3, B[3:] + B[:3], R); street(I, 236, 1190, 'right', 8.3, A[2:] + A[:2], R, skip=[(SQUARE[0] - 2, SQUARE[1] + 2)])
@@ -60,12 +60,23 @@ def apply(S, api):
     for m, s, n1, n2, k in ((2545, 'left', 'casona1', 'casa6', 1), (2990, 'right', 'casa7', 'casona0', 2), (4560, 'right', 'casa3', 'casa2', 3)):
         T(n1, m, s, 17); T(n2, m + 17, s, 20); T('porton', m - 12, s, 12.5); T('tapia_b', m - 16.2, s, 12.5); T('tapia', m - 7.8, s, 12.5); T('barriles', m + 6, s, 13); T('tinaja', m - 4, s, 14); T('macetas', m + 1, s, 14.5); T('cardon', m + 27, s, 13, scale=1.4); T('mesas', m + 12, s, 11.5); FARMS.append((m, s))
     T('carreta', 3790, 'left', 9.6, rot=80); T('burro', 3793.5, 'left', 9.4, rot=80)
+    # the other way to plant a vine here: straight walls of loose stone, a white farm at the end of its track; a track to a house on the left
+    for i in range(9):
+        lat = 9.6 + 5.6 * i
+        for k in range(int((4326 - 3664) / 6.05)):
+            m = 3664 + 6.05 * k + 1.6 * (i % 2)
+            if 3752 < m < 3778 and i < 9 or R.random() < .03: continue
+            T('zanja', round(m, 1), 'right', round(lat + .5 * R.uniform(-1, 1), 2), rot=180 + R.randint(-3, 3))
+    for n, m, l, r in (('casa3', 3765, 76, 0), ('casa2', 3783, 79, 0), ('casa_l0', 3747, 78, 0), ('casa5', 3746, -88, 0), ('casa6', 3762, -92, 0)): T(n, m, 'right' if l > 0 else 'left', abs(l), rot=r)
+    for s, m0 in (('right', 3765), ('left', 3746)): T('porton', m0, s, 13, scale=1.15); T('tapia_b', m0 - 6.6, s, 13.2); T('tapia', m0 + 6.6, s, 13.2); T('cardon', m0 - 11, s, 12.6, scale=1.5); T('drago', m0 + 13, s, 15 if s == 'left' else 70, scale=1.2)
+    for m, s, l in ((3700, 'right', 12.6), (3850, 'right', 18.2), (4010, 'right', 12.7), (4120, 'right', 23.6)): T('vendimia', m, s, l, rot=R.randint(-40, 40)); T('cesto', m + 3, s, l + .3)
+    T('burro', 3802, 'right', 12.6, rot=70); T('carreta', 3798, 'right', 12.6, rot=70)
     # the park's gate, the chapel in the black, its lizard
     for s in ('left', 'right'): T('hierro', M.LAVA - 14, s, 7.6, rot=0, foot=False, scale=1.3); T('hierro', M.UP + 420, s, 7.8, foot=False, scale=1.3)
     T('ermita', 5962, 'right', 23, up=.25); T('agave', 5940, 'right', 12); T('banco', 5975, 'right', 13.5)
     # the camels' stop
     c = 8180; T('cartel_camello', c, 'right', 9.4, rot=20); T('sillas', c + 9, 'right', 11.5); T('sillas', c + 13, 'right', 13.5, rot=30); [T('guia', c + d, 'right', l, rot=r) for d, l, r in ((5, 10.5, 40), (16, 11, -30))]; [T('valla', c + 6 * k, 'right', 8.2) for k in range(-1, 6)]
-    S['camelTrain'] = [{'path': [[8170, 21], [8250, 17], [8360, 15], [8480, 14.5], [8600, 15], [8720, 16.5], [8840, 15], [8960, 15.5], [9080, 17], [9200, 21]], 'count': 16, 'gapM': 4.8, 'atM': .40, 'mps': .8, 'riders': .8, 'scale': 1.3}]
+    S['camelTrain'] = [{'path': [[8170, 21], [8250, 17], [8360, 15], [8480, 14.5], [8600, 15], [8720, 16.5], [8840, 15], [8960, 15.5], [9080, 17], [9200, 21]], 'count': 16, 'gapM': 4.8, 'atM': .30, 'mps': .8, 'riders': .8, 'scale': 1.3}]
     # the lake's crabs
     T('cangrejo', 10758, 'left', 8.0, scale=1.6, foot=False); T('cangrejo', 10812, 'left', 7.7, scale=1.3, rot=80, foot=False)
     # the salt of Janubio: its pans, its two mills, a look-out on the road above
@@ -92,7 +103,7 @@ def apply(S, api):
     S['roadKit'] = {'kit': KIT, 'items': I, 'lie': {'tapia': 6, 'tapia_b': 6, 'tapia_p': 6, 'valla': 6}}
     row = lambda a, b, l, s, st: {'fromM': a, 'toM': b, 'lateralM': l, 'side': s, 'kinds': ['palmizio0', 'palmizio1'], 'stepM': st}
     from newfive_scenes import row as row_
-    S['treeRows'] = [row_(300, 1180, 7.4, 'left', ('palmizio0', 'palmizio1'), 58), row_(330, 660, 7.4, 'right', ('palmizio0', 'palmizio1'), 61), row_(812, 1180, 7.4, 'right', ('palmizio0', 'palmizio1'), 57), row_(700, 766, 14.5, 'right', ('palmizio0', 'palmizio1'), 21), row_(1230, 1640, 9.5, 'both', ('palmizio0', 'palmizio1'), 74), row_(3290, 3372, 9.5, 'left', ('palmizio0', 'palmizio1'), 27), *[row_(m - 20, m + 34, 9.6, s, ('palmizio0', 'palmizio1'), 18) for m, s in FARMS], row_(2292, 2330, 10, 'right', ('palmizio1', 'palmizio0'), 17), row_(13800, 14420, 7.6, 'right', ('palmizio0', 'palmizio1'), 88)]
+    S['treeRows'] = [row_(300, 1180, 7.4, 'left', ('palmizio0', 'palmizio1'), 58), row_(330, 660, 7.4, 'right', ('palmizio0', 'palmizio1'), 61), row_(812, 1180, 7.4, 'right', ('palmizio0', 'palmizio1'), 57), row_(700, 766, 14.5, 'right', ('palmizio0', 'palmizio1'), 21), row_(1230, 1640, 9.5, 'both', ('palmizio0', 'palmizio1'), 74), row_(3290, 3372, 9.5, 'left', ('palmizio0', 'palmizio1'), 27), *[row_(a, b, l, s, ('palmizio0', 'palmizio1'), 15) for a, b, l, s in ((3742, 3800, 68, 'right'), (3730, 3776, 80, 'left'))], *[row_(m - 20, m + 34, 9.6, s, ('palmizio0', 'palmizio1'), 18) for m, s in FARMS], row_(2292, 2330, 10, 'right', ('palmizio1', 'palmizio0'), 17), row_(13800, 14420, 7.6, 'right', ('palmizio0', 'palmizio1'), 88)]
     for q in S['boards']: q['front'] = True
     S['bridges'] = [{'fromM': 18441, 'toM': 18469, 'name': 'Puente del Fuego', 'style': 'placed', 'halfM': 5}]
     S['noGantryM'] = [M.UP, {'start': M.UP}]

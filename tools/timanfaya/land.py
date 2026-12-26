@@ -35,7 +35,7 @@ def river(R):
 
 
 def arm(R):
-    q = plan.ARM; z = float(R.P[int(q['at'] / 5), 2]); pts = [(*at(R, q['at'], 0), q['half']) if p is None else (*at(R, p[0], -p[1]), p[2]) for p in q['line']]; P = soft(np.array(pts, float), 6); d = np.r_[0, np.cumsum(np.hypot(*np.diff(P[:, :2], axis=0).T))]; return np.c_[P, z - 2.6 - np.minimum(d * .02, 1.6)]
+    q = plan.ARM; z = float(R.P[int(q['at'] / 5), 2]); pts = [(*at(R, q['at'], 0), q['half']) if p is None else (*at(R, p[0], -p[1]), p[2]) for p in q['line']]; P = soft(np.array(pts, float), 6); zr = R.near(P[:, 0], P[:, 1])[3][..., 2]; y = np.minimum.accumulate(np.minimum(z - 2.6, zr - 2.3 + 0 * z)); y[0] = z - 1.4; return np.c_[P, ndimage.gaussian_filter1d(y, 3, mode='nearest')]      # (it falls beside the road, always below it)
 
 
 def cone(x, y, c, seed=0):

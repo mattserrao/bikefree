@@ -59,7 +59,7 @@ VENT = (1030, 6900)      # where the fountains stand, inside the burning crater'
 # rivers of lava, downstream: x, y, half the bed's width. "road": they keep beside the road (metre of the ride by this file's own line, metres left, half width)
 RIVER = dict(head=[(1010, 6887, 17), (840, 6780, 15), (660, 6680, 13), (460, 6570, 11), (300, 6480, 10)], road=[(20060, 30, 9), (19950, 21, 7.5), (19850, 16.5, 6), (19500, 16, 6), (19100, 17, 6.5), (18700, 18, 7), (18300, 16, 6), (17900, 17, 6.5), (17500, 19, 7), (17150, 24, 8), (16800, 46, 9)],
              tail=[(-3420, 5400, 10), (-3800, 5500, 11), (-4300, 5550, 12), (-4750, 5600, 13), (-5060, 5660, 15), (-5212, 5694, 18), (-5236, 5702, 19)])
-ARM = dict(at=18480, half=9.5, line=[(18560, 17, 6), (18520, 13, 8), None, (18452, -26, 11), (18420, -58, 15), (18385, -100, 21), (18350, -150, 30)])      # the arm that runs under the road: metres of the ride and metres right
+ARM = dict(at=18480, half=9.5, line=[(18560, 17, 6), (18520, 13, 8), None, (18462, -17, 11), (18432, -23, 12), (18385, -25, 11), (18320, -27, 10), (18262, -33, 12), (18200, -50, 16), (18140, -85, 24)])      # the arm that runs under the road: metres of the ride and metres right
 # the coast, from the south; the land lies to its right (east)
 COAST = [(-9200, -9000), (-7600, -4200), (-6500, -1500), (-6000, 600), (-5760, 1700), (-5640, 2250), (-5560, 2620), (-5585, 2900), (-5590, 3150), (-5560, 3420), (-5490, 3700), (-5360, 4080), (-5240, 4330), (-5120, 4620), (-5030, 4900), (-5080, 5250), (-5200, 5700), (-5000, 6200), (-4500, 6900), (-3400, 7900), (-1600, 9000), (1400, 10500), (6000, 13500), (14000, 19000)]
 LAGOON = dict(c=(-5492, 3215), half=(34, 118), level=1.6)      # El Golfo's green water, between the road and the black beach
