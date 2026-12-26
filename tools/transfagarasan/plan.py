@@ -22,6 +22,7 @@ _f = (math.sin(math.radians(FALLS)), math.cos(math.radians(FALLS)))
 def fall(s, u): return LIP[0] + _f[0] * s + _f[1] * u, LIP[1] + _f[1] * s - _f[0] * u      # s metres on from the lip, u to the right of the water's way
 ABOVE = [(fall(-300, 62), 4, 1592.), (fall(-220, 40), 4, 1587.), (fall(-150, 22), 4.5, 1582.), (fall(-90, 6), 6, 1577.6), (fall(-40, 0), 9, 1574.6), (fall(-4, 0), 12, 1573.2)]
 BELOW = [(fall(34, 0), 24, 1448.6), (fall(52, -2), 18, 1446.), (fall(80, -8), 9, 1438.), (fall(130, -14), 7, 1418.), (fall(200, -14), 6, 1390.), (fall(290, -10), 6, 1356.), (fall(400, -10), 6, 1322.), (fall(520, -2), 6, 1290.)]
+SPOUTS = [(19405, 'right', 4.2), (20915, 'left', 5.0), (28565, 'left', 4.6)]      # brooks that leap down the bank beside the road: metre, side, half as wide as the water
 CASCADA, TERRACE = 22970, (22880, 23030)      # the stop's own metre; the place to stand and look
 CHALET = (23372, 23480)      # level ground on the right, over the lip
 

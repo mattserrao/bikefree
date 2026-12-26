@@ -14,7 +14,7 @@ S = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((np.asarray(x, float
 RAW = '3075e44'      # main before the treatment: the raw land
 UPHILL = np.array([way.side_up(m) for m in np.arange(len(way.A)) * way.STEP]); T = cKDTree(way.XY); SEAT = (np.arange(len(way.A)) * way.STEP, way.A[:, 2] - .14)
 # level ground: from, to, metres right of the road from, to, over the road, how wide its slope
-PADS = [(24, 1300, -34, 34, -.16, 34), (10556, 10622, -26, -3, -.1, 16), (23880, 23930, -30, -3, -.1, 16), (14628, 14653, 3, 16, -.25, 10), (5730, 5757, 29, 40, -1.0, 8), (plan.TERRACE[0], plan.TERRACE[1], -11, -3, -.10, 10), (plan.CHALET[0], plan.CHALET[1], 3, 46, -.4, 20), (30290, 30395, -12, -3, -.1, 12), (30380, 30650, 3, 15, -.12, 10), (30470, 30650, -24, -3, -.12, 18), (26095, 26165, -14, 14, -.12, 9)]
+PADS = [(24, 1300, -34, 34, -.16, 34), (10556, 10622, -26, -3, -.1, 16), (23880, 23930, -30, -3, -.1, 16), (14628, 14653, 3, 16, -.25, 10), (5730, 5757, 29, 40, -1.0, 8), (plan.TERRACE[0], plan.TERRACE[1], -11, -3, -.10, 10), (plan.CHALET[0], plan.CHALET[1], 3, 46, -.4, 20), (30290, 30395, -12, -3, -.1, 12), (30296, 30400, 3, 24, -.12, 14), (30380, 30650, 3, 15, -.12, 10), (30470, 30650, -24, -3, -.12, 18), (26095, 26165, -14, 14, -.12, 9)]
 
 
 def near(x, y):
@@ -44,8 +44,17 @@ def terraces(h, x, y, r, m, road):
     out = h.copy(); near_ = (r < 32) & (m > plan.LADDER[0] - 20) & (m < plan.LADDER[1] + 20); p = np.c_[x[near_], y[near_]]
     if not len(p): return out
     d, i = T.query(p, k=48, distance_upper_bound=30, workers=-1); ok = np.isfinite(d); i = np.where(ok, i, 0); A = way.A[i]; v = p[:, None] - way.XY[i]; right = v[..., 0] * A[..., 3] - v[..., 1] * A[..., 4]; deep = DEEP(i * way.STEP); fall = (right * UPHILL[i] < 0) & ok & (np.abs(right) > d * .82) & (deep > .5)
-    want = np.where(fall, A[..., 2] - deep - .35 * np.maximum(0, d - 8), 1e9); k = S(4.2, 7.5, d) * S(30, 19, d); g = h[near_]; low = np.min(np.where(fall, g[:, None] + (np.minimum(g[:, None], want) - g[:, None]) * k, 1e9), 1); floor = road[near_] + .10 * np.maximum(0, r[near_] - 7); own = np.take_along_axis(fall, np.zeros((len(p), 1), int), 1)[:, 0]
+    want = np.where(fall, A[..., 2] - deep - .35 * np.maximum(0, d - 8), 1e9); k = S(.4, 3.6, d) * S(30, 19, d); g = h[near_]; low = np.min(np.where(fall, g[:, None] + (np.minimum(g[:, None], want) - g[:, None]) * k, 1e9), 1); floor = road[near_] + .10 * np.maximum(0, r[near_] - 7); own = np.take_along_axis(fall, np.zeros((len(p), 1), int), 1)[:, 0]
     out[near_] = np.where(low < 1e8, np.minimum(g, np.where(own, low, np.maximum(low, np.minimum(g, floor)))), g); return out
+
+
+def niches(h, x, y, r, m, side, road):
+    """a level floor by the road, a sheer back, sides that close in: where the small falls come down"""
+    for m0, sd, half in plan.SPOUTS:
+        a, u = np.abs(m - m0), side * (1 if sd == 'right' else -1); on = (a < 30) & (u > 5) & (u < 34)
+        if not on.any(): continue
+        z = road - .7 + np.maximum(0, a - half * 1.5) * 1.5 + np.maximum(0, u - 13.5) * 3.2; h = np.where(on, h + (np.minimum(h, z) - h) * S(6, 8, u) * S(30, 24, u), h)
+    return h
 
 
 def pads(h, x, y, r, m):
@@ -69,7 +78,7 @@ def lake(h, x, y, r):
 def shape(h, lat, lon):
     lat, lon = np.broadcast_to(lat, h.shape), np.broadcast_to(lon, h.shape); x, y = (lon - way.LO0) * KX, (lat - way.LA0) * K
     if x.max() < way.XY[:, 0].min() - 700 or x.min() > way.XY[:, 0].max() + 700 or y.max() < way.XY[:, 1].min() - 700: return h
-    r, m, side, road = near(x, y); h = falls(h, x, y, r); h = pads(h, x, y, r, m); h = streams(h, x, y, r); h = lake(h, x, y, r); smooth = np.interp(m, *SEAT)
+    r, m, side, road = near(x, y); h = falls(h, x, y, r); h = pads(h, x, y, r, m); h = niches(h, x, y, r, m, side, road); h = streams(h, x, y, r); h = lake(h, x, y, r); smooth = np.interp(m, *SEAT)
     tun = np.zeros(h.shape, bool)
     for a, b in plan.TUNNELS: tun |= (m > a + 2) & (m < b - 2)
     seat = S(15.5, 9.0, r); h = h + (smooth - h) * np.where(tun, S(7, 5.5, r), seat); return terraces(h, x, y, r, m, road)      # (last: the land drops right behind the walls)
