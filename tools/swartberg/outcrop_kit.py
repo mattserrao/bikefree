@@ -6,7 +6,7 @@ import numpy as np
 from scipy import ndimage
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from meteora.rock_kit import noise
-from swartberg.rock_kit import RED, RUST, OCHRE, CREAM, DEEP
+from swartberg.rock_kit import RED, RUST, OCHRE, CREAM, DEEP, rgb
 from swartberg.way import S, ROOT
 SCALE = 50
 #        half its length, height, half its depth, clefts across it (where, how wide), seed, how much it leans, how pointed
@@ -25,17 +25,22 @@ def field(X, Y, Z, q):
 
 
 def paint(u, h, v, up, sd):
-    s = (u + .22 * h) / 1.7; j = np.floor(s); R = np.random.default_rng(sd).random(512); b = R[(j.astype(int) * 7) % 512]; n = noise(u, v + h, 9, 41); C = RED + (RUST - RED) * np.clip(.3 + .6 * b + .4 * n, 0, 1)[:, None]; C = C + (OCHRE - C) * (S(.6, .85, b) * .55)[:, None]; C = C + (CREAM - C) * (S(.9, .97, b) * .5)[:, None]; C = C + (DEEP - C) * (S(.28, .05, b) * .55)[:, None]; return C * (1 + .07 * noise(u * 2, h * 2, 3, 42))[:, None]
+    s = (u + .22 * h) / 1.7; j = np.floor(s); R = np.random.default_rng(sd).random(512); b = R[(j.astype(int) * 7) % 512]; n = noise(u, v + h, 9, 41); C = RED + (RUST - RED) * np.clip(.3 + .6 * b + .4 * n, 0, 1)[:, None]; C = C + (OCHRE - C) * (S(.6, .85, b) * .55)[:, None]; C = C + (CREAM - C) * (S(.9, .97, b) * .5)[:, None]; C = C + (DEEP - C) * (S(.28, .05, b) * .55)[:, None]; C = C + (rgb('#a5785c') - C) * .38; return C * (1 + .07 * noise(u * 2, h * 2, 3, 42))[:, None]      # (paler than the gorge: they stand on tan slopes)
 
 
-def cut(q, c):
+def mesh(q, c):
+    """corners, triangles, normals, colours of a shape, cut from cubes c metres wide"""
     from skimage.measure import marching_cubes
     a, h, b, _, sd, lean, _p = q; g = [np.arange(lo, hi + c, c) for lo, hi in ((-a * 1.4 - 1, a * 1.4 + 1 + lean * h), (-6.4, h * 1.35 + 1), (-b * 1.5 - 1, b * 1.5 + 1))]; X, Y, Z = np.meshgrid(*g, indexing='ij'); D = field(X, Y, Z, q); raw = D.copy()
     for k in (0, -1): D[k] = np.maximum(D[k], .3); D[:, k] = np.maximum(D[:, k], .3); D[:, :, k] = np.maximum(D[:, :, k], .3)
     V, I, _, _ = marching_cubes(D, 0., spacing=(c, c, c)); V += [x[0] for x in g]; I = I[V[:, 1][I].max(1) > -5.9]; f = np.cross(V[I[:, 1]] - V[I[:, 0]], V[I[:, 2]] - V[I[:, 0]]); n = np.zeros_like(V); [np.add.at(n, I[:, k], f) for k in range(3)]; n /= np.linalg.norm(n, axis=1, keepdims=True) + 1e-9
     probe = lambda d: ndimage.map_coordinates(raw, [(V[:, k] + n[:, k] * d - g[k][0]) / c for k in range(3)], order=1, mode='nearest')
     if probe(1.).mean() < 0: n, I = -n, I[:, [0, 2, 1]]
-    u, y, z = V.T; C = paint(u, y, z, n[:, 1], sd) * (.48 + .52 * np.clip(probe(1.1) / 1.0, 0, 1))[:, None] * (.82 + .18 * S(-.5, 1.6, y))[:, None]; I = I.ravel(); e = lambda v, t: base64.b64encode(v.astype(t).tobytes()).decode(); return {'position': e(np.round(V[I] * SCALE / 2) * 2, '<i2'), 'normal': e(np.round(n[I] * 24) * 5, 'i1'), 'color': e(np.clip(np.round(C[I] * .94 / 6) * 6, 0, 252), 'u1'), 'triangles': len(I) // 3, 'osTrim': base64.b64encode(bytes(len(I))).decode()}
+    u, y, z = V.T; C = paint(u, y, z, n[:, 1], sd) * (.48 + .52 * np.clip(probe(1.1) / 1.0, 0, 1))[:, None] * (.82 + .18 * S(-.5, 1.6, y))[:, None]; return V, I, n, C
+
+
+def cut(q, c):
+    V, I, n, C = mesh(q, c); I = I.ravel(); e = lambda v, t: base64.b64encode(v.astype(t).tobytes()).decode(); return {'position': e(np.round(V[I] * SCALE / 2) * 2, '<i2'), 'normal': e(np.round(n[I] * 24) * 5, 'i1'), 'color': e(np.clip(np.round(C[I] * .94 / 6) * 6, 0, 252), 'u1'), 'triangles': len(I) // 3, 'osTrim': base64.b64encode(bytes(len(I))).decode()}
 
 
 def main():

@@ -7,12 +7,11 @@ import numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); sys.path.insert(0, os.path.join(ROOT, 'tools'))
 from pittsburgh_kit import M, two, rgb
 from paris.street_kit import tint
-from hunza.small import person as figure
 from hellsgate.kit import leopard
 from athens.kit import leaves
 P = lambda *a: os.path.join(ROOT, *a); EXTRA, REACH, FOOT = {}, {}, {}; N = lambda far, a, b: b if far else a
 WHITE, PLINTH, GLASS, GREEN, OXIDE, ZINC, TEAL = '#f3eee2', '#b9ab96', '#3a474e', '#2f5a44', '#8a3f30', '#9ba09e', '#3c6a74'
-STONES = ('#97796a', '#8a6e5e', '#a4886f', '#92664f', '#8f7d6b')
+STONES = ('#b39c88', '#a48f7c', '#bfa990', '#a98a74', '#aa9b8a')
 
 
 def thing(name, reach=120, foot=.6):
@@ -20,7 +19,6 @@ def thing(name, reach=120, foot=.6):
     return f
 
 
-def person(m, far, *a, **k): m.l = 2 if far else 1; figure(m, *a, **k)
 def oval(m, c, u, v, w, col, seg=8, rings=5):
     """a rounded body: middle c, its three half axes as vectors"""
     c, u, v, w = (np.array(q, float) for q in (c, u, v, w)); V, F = [], []; A = np.linalg.inv(np.stack([u, v, w], 1)).T
@@ -85,7 +83,7 @@ huis('huis0', 11, 7.4, 3.3, 2.2, OXIDE, GREEN); huis('huis1', 9.4, 6.6, 3.5, .9,
 
 @thing('leivoor', 170, 0)
 def furrow(far):      # 4 m of the village's water: two rows of river stones set on edge, clear water running between them
-    m = M(21); R = np.random.default_rng(22); m.box(0, -.4, 0, 4.06, .435, .74, '#4c6a62', gloss=.6); m.quad((2.03, .05, -.28), (-2.03, .05, -.28), (-2.03, .05, .28), (2.03, .05, .28), '#577a70', gloss=.8)
+    m = M(21); R = np.random.default_rng(22); m.box(0, -.4, 0, 4.06, .435, .74, '#53665c', gloss=.35); m.quad((2.03, .05, -.28), (-2.03, .05, -.28), (-2.03, .05, .28), (2.03, .05, .28), '#64796c', gloss=.4)
     for s in (-1, 1):
         if far: m.box(0, -.3, s * .44, 4.06, .48, .26, STONES[2]); continue
         x = -2.03
@@ -135,11 +133,11 @@ def barracks(far):      # where the builders of the road slept: a long low ruin,
 @thing('baken', 1500, .3)
 def beacon(far):      # a tall beacon of stones on the high ground, 5 m
     m = M(36); R = np.random.default_rng(70); y = -.5
-    while y < 5: r = 1.35 - .19 * y; h = .62 if far else .34; n = max(4, round(2 * math.pi * r / (.62 if not far else 1.1))); [m.box(math.cos(a) * r * .72, y, math.sin(a) * r * .72, r * .78, h - .02, r * .74, tint(STONES[R.integers(5)], R.uniform(.82, 1.14)), yaw=-a + R.uniform(-.1, .1)) for a in np.linspace(0, 2 * math.pi, n, endpoint=False) + y]; y += h
-    m.box(0, y, 0, .5, .7, .4, WHITE); return m
+    while y < 5: r = 1.35 - .19 * y; h = .62 if far else .235; n = max(4, round(2 * math.pi * r / (.44 if not far else 1.1))); [m.box(math.cos(a) * r * .72, y, math.sin(a) * r * .72, max(.4, r * (.78 if far else .52)), h - .02, r * .74, tint(STONES[R.integers(5)], R.uniform(.84, 1.08)), yaw=-a + R.uniform(-.1, .1)) for a in np.linspace(0, 2 * math.pi, n, endpoint=False) + y]; y += h
+    m.box(0, y - .05, 0, .5, .5, .4, STONES[1]); return m
 @thing('messelaar', 260, .3)
 def mason(far):      # a man who mends the wall as it was built: half a wall, his string, a heap of stones, a barrow
-    m = M(37); laid(m, (-2.6, .5), (2.4, .5), 1.25, far, 80, .6, lambda t: 1 - .72 * max(0, t - .35) / .65); person(m, far, .6, 0, -.55, math.pi * .94, '#3f6f8c', '#4d4a42', '#d8c07a', 1.45, .8); R = np.random.default_rng(81)
+    m = M(37); laid(m, (-2.6, .5), (2.4, .5), 1.25, far, 80, .6, lambda t: 1 - .72 * max(0, t - .35) / .65); R = np.random.default_rng(81)
     for i in range(N(far, 26, 9)): a, r = R.uniform(0, 6.28), R.uniform(0, 1); m.box(2.9 + r * math.cos(a), .02 + (1 - r) * .42 * R.random(), -.5 + .7 * r * math.sin(a), R.uniform(.25, .5), R.uniform(.16, .28), R.uniform(.22, .4), tint(STONES[R.integers(5)], R.uniform(.85, 1.15)), yaw=a)
     m.rod((-2.7, 1.38, .16), (3.2, 1.38, .16), .012, .012, 4, '#f4f0e0'); [m.box(x, 0, .16, .07, 1.5, .07, '#7a5a38') for x in (-2.7, 3.2)]; m.box(-2.2, .42, -1.0, 1.0, .10, .62, OXIDE); [m.box(-2.2, .5, -1.0 + s * .3, 1.0, .22, .05, OXIDE) for s in (-1, 1)]; m.lathe(-2.9, .22, -1.04, [(.2, 0), (.2, .08)], 10, '#2c2a28', axis=(0, 0, 1)); [m.rod((-1.7, .45, -1.0 + s * .26), (-.8, .62, -1.0 + s * .30), .03, .03, 5, '#7a5a38') for s in (-1, 1)]; [m.box(-1.75, 0, -1.0 + s * .26, .05, .45, .05, '#7a5a38') for s in (-1, 1)]; return m
 
@@ -194,9 +192,9 @@ for _k in range(3): thing(f'aalwyn{_k}', 420, .7)(aloe(_k))
 def sugarbush(k):
     def f(far):      # a sugarbush in flower: grey-green, each bloom a goblet of pink bracts about a pale heart, a third over life
         m = M(110 + k); R = np.random.default_rng(110 + k); s = (1., .78, 1.25)[k]; pink = (('#d8708a', '#c9506e'), ('#e8b98a', '#d98f7a'), ('#cf5f7c', '#e08aa0'))[k]
-        for x, z, r in ((0, 0, .82), (.62, .2, .6), (-.55, .28, .62)): leaves(m, x * s, .35 * s, z * s, r * s, ('#6f8062', '#7d8d6c', '#657658')[k], far, 6, sy=1.05, thin=.34)
+        for x, z, r in ((0, 0, .82), (.62, .2, .6), (-.55, .28, .62)): leaves(m, x * s, .35 * s, z * s, r * s, ('#7f8f70', '#8b9a79', '#76876a')[k], far, 13, sy=1.05, dark=.72, thin=.4)
         for i in range(N(far, 17, 8)):
-            a, t = i * 2.39996, (i + .5) / N(far, 17, 8); e = math.acos(1 - .95 * t); d = np.array([math.sin(e) * math.cos(a), math.cos(e), math.sin(e) * math.sin(a)]); c = np.array([0, .72 * s, .1]) + d * [1.12 * s, 1.0 * s, .92 * s]; u = d * .6 + [0, .55, 0]; u /= np.linalg.norm(u); g = .165 if not far else .22
+            a, t = i * 2.39996, (i + .5) / N(far, 17, 8); e = math.acos(1 - .95 * t); d = np.array([math.sin(e) * math.cos(a), math.cos(e), math.sin(e) * math.sin(a)]); c = np.array([0, .72 * s, .1]) + d * [1.12 * s, 1.0 * s, .92 * s]; u = d * .6 + [0, .55, 0]; u /= np.linalg.norm(u); g = .135 if not far else .20
             m.lathe(*(c - u * g * .4), [(g * .26, 0, '#8d9a70'), (g * .72, g * .55, pink[1]), (g * .86, g * 1.25, pink[0]), (g * .62, g * 1.65, '#f6dfe0')], N(far, 8, 5), pink[0], axis=u); (not far) and oval(m, c + u * g * .95, (g * .55, 0, 0), u * g * .5, np.cross((1, 0, 0), u) * g * .55, '#f2e4d2', 7, 4)
         return m
     return f
@@ -213,7 +211,7 @@ def reeds(far):      # reeds at the water, 2.6 m, with pale plumes
 def boulder(k):
     def f(far):
         from scipy.spatial import ConvexHull
-        m = M(130 + k); R = np.random.default_rng(130 + k); n = N(far, 24, 12); v = R.normal(size=(n, 3)); v /= np.linalg.norm(v, axis=1)[:, None]; v = v * R.uniform(.84, 1.08, n)[:, None] * ((1.25, .80, .95), (1.0, .95, .85), (1.5, .64, 1.0))[k] + (0, .25, 0); h = ConvexHull(v); C = ('#a4624a', '#b3745a', '#93705c')[k]
+        m = M(130 + k); R = np.random.default_rng(130 + k); n = N(far, 24, 12); v = R.normal(size=(n, 3)); v /= np.linalg.norm(v, axis=1)[:, None]; v = v * R.uniform(.84, 1.08, n)[:, None] * ((1.25, .80, .95), (1.0, .95, .85), (1.5, .64, 1.0))[k] + (0, .25, 0); h = ConvexHull(v); C = ('#94705c', '#a18069', '#8a7563')[k]
         for q, e in zip(h.simplices, h.equations): p = v[q]; o = e[:3]; p = p if np.dot(np.cross(p[1] - p[0], p[2] - p[0]), o) > 0 else p[::-1]; m.add(list(p), [tuple(o)] * 3, rgb(C) * (.84 + .24 * max(0, o[1])) * R.uniform(.92, 1.08), [0, 1, 2])
         return m
     return f
@@ -224,13 +222,12 @@ for _k in range(3): thing(f'rots{_k}', 380, .7)(boulder(_k))
 @thing('luiperd', 420, .5)
 def ledge(far):      # a leopard that lies on a ledge of red rock and watches the road; half as large again as life
     m = M(140); R = np.random.default_rng(141)
-    from scipy.spatial import ConvexHull
-    v = R.uniform(-1, 1, (N(far, 46, 20), 3)); v = np.sign(v) * np.abs(v) ** .45 * (2.5, 1.5, 1.35) + (0, .2, .5); h = ConvexHull(v); [m.add(list(p if np.dot(np.cross(p[1] - p[0], p[2] - p[0]), e[:3]) > 0 else p[::-1]), [tuple(e[:3])] * 3, rgb('#a65d44') * (.80 + .3 * max(0, e[1])) * R.uniform(.92, 1.08), [0, 1, 2]) for p, e in zip([v[q] for q in h.simplices], h.equations)]
-    leopard(m, .1, 1.30, -.35, math.radians(86), 2.1, far); return m
+    from swartberg.outcrop_kit import mesh
+    V, I, n, C = mesh((3.1, 2.3, 2.0, (), 47, .02, -.12), .34 if not far else .7); V = V + (0, 0, .7); top = float(V[(np.abs(V[:, 0]) < 1.1) & (np.abs(V[:, 2] - .35) < .4), 1].max()); m.add(V, n, C * .95, [int(i) for i in I.ravel()]); leopard(m, .1, top - .30, .30, math.radians(86), 2.0, far); return m
 
 
 def baboon(m, x, y, z, yaw, k, far, sit=True, baby=False):
-    c, s = math.cos(yaw), math.sin(yaw); w = lambda a, b, d: np.array((x + (a * c + d * s) * k, y + b * k, z + (-a * s + d * c) * k)); D = lambda a, b, d: np.array((a * c + d * s, b, -a * s + d * c)) * k; n = N(far, 9, 6); C, C2, F = '#94835f', '#a8956c', '#5a4a3e'; o = lambda p, u, v, q, col: oval(m, w(*p), D(*u), D(*v), D(*q), col, n, N(far, 6, 4)); rod = lambda a, b, r, col=C: m.rod(w(*a), w(*b), r * k, r * .8 * k, n, col)
+    c, s = math.cos(yaw), math.sin(yaw); w = lambda a, b, d: np.array((x + (a * c + d * s) * k, y + b * k, z + (-a * s + d * c) * k)); D = lambda a, b, d: np.array((a * c + d * s, b, -a * s + d * c)) * k; n = N(far, 9, 6); C, C2, F = '#7a6d52', '#8b7c5e', '#4a3e36'; o = lambda p, u, v, q, col: oval(m, w(*p), D(*u), D(*v), D(*q), col, n, N(far, 6, 4)); rod = lambda a, b, r, col=C: m.rod(w(*a), w(*b), r * k, r * .8 * k, n, col)
     if sit:
         o((0, .34, .06), (.20, 0, 0), (0, .34, -.05), (0, .05, .20), C); o((0, .60, -.02), (.22, 0, 0), (0, .20, 0), (0, 0, .18), C2); o((0, .84, -.12), (.105, 0, 0), (0, .115, 0), (0, 0, .12), C2); o((0, .79, -.27), (.055, 0, 0), (0, .052, 0), (0, 0, .12), F); [(rod((q * .17, .62, -.08), (q * .19, .34, -.24), .055), rod((q * .19, .34, -.24), (q * .13, .06, -.30), .045, F), o((q * .17, .12, -.12), (.075, 0, 0), (0, .10, 0), (0, 0, .19), C)) for q in (-1, 1)]; rod((0, .12, .24), (.10, .02, .62), .03)
     else:

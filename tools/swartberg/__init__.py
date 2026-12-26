@@ -3,6 +3,7 @@ template.json: the scene as it was (v1.137.0), which Butte Valley, Mount Lemmon,
   python3 tools/swartberg/cover.py        the map of land cover: scrub, stones and bare rock, no meadows (after build_places)
   python3 tools/relief.py swartberg       the land without drawn ribs (the scene's "relief")
   python3 tools/swartberg/ground.py       the gorge's floor and rims, the stream's bed, level places, the views of the bends
+  python3 tools/swartberg/paint.py        the far land's colours → textures/land/swartberg.webp
   python3 tools/swartberg/rock_kit.py     the gorge's folded walls → models/swartberg/rock.bin.gz
   python3 tools/swartberg/outcrop_kit.py  towers and outcrops → models/swartberg/place.json
   python3 tools/swartberg/street_kit.py   the village, farms, plants and small things → models/swartberg/street.json
