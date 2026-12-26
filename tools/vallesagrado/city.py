@@ -60,7 +60,7 @@ def olla(far):
 def ribbons(far):
     """woven cloth hung over the walls, one under the other, so that bands of colour run down the whole hill"""
     m = M(4); C = (('#c8242e', '#f0b429', '#7a1f4a'), ('#e8a21f', '#c8242e', '#1f8a86'), ('#b3205e', '#f3c94a', '#2b5fa8'), ('#1f8a86', '#f0b429', '#c8242e'))
-    for j, v in enumerate((-74, -61, -50, -26, -13, 0, 13, 26, 52, 65, 77)):
+    for j, v in enumerate((-68, -53, -24, -8, 8, 24, 55, 70)):
         for k in range(1, 18):
             if land.BASE + k * land.STEP > float(land.crest(v)) - .5 or k in (15,): continue
             a, b, c = C[j % 4]; n = 7 if far == 0 else 5 if far == 1 else 3; w = 3.0
@@ -107,7 +107,7 @@ def beds():
         out.append(['olla', round(x + MID[0], 2), round(z + MID[1], 2), round(land.BASE + y, 2), round(yaw), ('kiwicha', 'quinua', 'maiz', 'kiwicha', 'quinua')[k % 5]])
     for name in ('maizal', 'pachar'):
         mid, y0, h, reg, st = flight(name)
-        for x, z, y, yaw, _ in I.beds(reg, h, 0., st, lambda x, z: float(way.near(x + mid[0], z + mid[1])[0]), 52, inset=1.3): out.append([name, round(x + mid[0], 2), round(z + mid[1], 2), round(y0 + y, 2), round(yaw), ('maiz', 'maiz', 'quinua', 'kiwicha', 'maiz', 'papa')[int(round(y / st)) % 6]])
+        for x, z, y, yaw, _ in I.beds(reg, h, 0., st, lambda x, z: float(way.near(x + mid[0], z + mid[1])[0]), 38, inset=1.3): out.append([name, round(x + mid[0], 2), round(z + mid[1], 2), round(y0 + y, 2), round(yaw), ('maiz', 'maiz', 'quinua', 'kiwicha', 'maiz', 'papa')[int(round(y / st)) % 6]])
     return out
 
 

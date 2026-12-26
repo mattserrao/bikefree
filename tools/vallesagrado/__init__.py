@@ -2,7 +2,7 @@
 (on tools/inca), the white mountain from peak.py, other models from kit.py; way.py measures the road as the app does (line.json)."""
 from importlib import import_module
 
-PARTS = ('hero', 'light', 'festival', 'valley', 'town', 'fields_')
+PARTS = ('hero', 'light', 'festival', 'valley', 'town', 'fields_', 'life')
 
 
 def dress(S, api):

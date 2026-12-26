@@ -23,14 +23,24 @@ def sample(A, H, x, z):
     la, lo = way.LA - np.asarray(z) / way.K, way.LO + np.asarray(x) / way.KX; return map_coordinates(A, [np.ravel((H['north'] - la) / (H['north'] - H['south']) * (A.shape[0] - 1)), np.ravel((lo - H['west']) / (H['east'] - H['west']) * (A.shape[1] - 1))], order=1, mode='nearest').reshape(np.shape(x))
 
 
-def river():
+def river():      # (its middle, for whoever keeps clear of it)
     q = json.load(open(os.path.join(way.ROOT, 'routes/scenes/vallesagrado.json')))['streams']; P = [np.array([way.xz(*p) for p in s['path']]) for s in q if s['widthM'] > 20]; return np.concatenate([np.linspace(a, b, max(2, int(np.hypot(*(b - a)) // 3))) for p in P for a, b in zip(p, p[1:])])
 
 
-def banks(A, x, z, r, m, side, y):
-    """Between the road and the water nothing stands higher than a line that falls from the road's edge to the river, where it runs near."""
-    Q = river(); t = cKDTree(Q); d, i = t.query(np.c_[way.X, way.Z]); q = np.minimum(t.query(np.c_[x.ravel(), z.ravel()])[0].reshape(x.shape), 999)
-    k = sum(S(a - 60, a + 40, m) * S(b + 60, b - 40, m) for a, b in RIVER); on = (side < 0) & (r < 150) & (k > 0); wide = np.interp(m, way.M, gaussian_filter(np.minimum(d, 150), 20)); cap = y - .4 - np.minimum(9., 7 * S(6, np.maximum(20, wide - 14), r) + .02 * r); return np.where(on & (A > cap), A + (np.minimum(A, cap) - A) * k * S(150, 100, r), A)
+def course():
+    """The river's middle every 3 m, downstream, its water level there (never rising, always well under the road beside it), how near the road's stretches it runs 0-1."""
+    q = json.load(open(os.path.join(way.ROOT, 'routes/scenes/vallesagrado.json')))['streams']; P = [np.array([way.xz(*p) for p in s['path']]) for s in q if s['widthM'] > 20]; out = []
+    for p in P:
+        if way.near(p[:1, 0], p[:1, 1])[1][0] > way.near(p[-1:, 0], p[-1:, 1])[1][0]: p = p[::-1]
+        s = np.r_[0, np.cumsum(np.hypot(*np.diff(p, axis=0).T))]; n = np.arange(0, s[-1], 3.); out.append(np.c_[np.interp(n, s, p[:, 0]), np.interp(n, s, p[:, 1])])
+    out.sort(key=lambda c: way.near(c[len(c) // 2:len(c) // 2 + 1, 0], c[len(c) // 2:len(c) // 2 + 1, 1])[1][0]); Q = np.concatenate(out); r, m, side, y = way.near(Q[:, 0], Q[:, 1]); on = (r < 175) & (m > 5800) & (m < 18300); w = np.where(on, y - 6.2, np.inf); L = np.minimum.accumulate(w); i = np.arange(len(Q)); L = np.interp(i, i[on], L[on]); return Q, gaussian_filter(L, 14), np.ones(len(Q))      # (all of it: the water never rises downstream, so one deep hole of the survey's would sink the rest)
+
+
+def banks(A, H, x, z, r, m, side, y):
+    """The survey's river lies in a trench beside the mapped one: its bed is laid anew where it runs near the road, and the bank falls evenly from the road's edge to the water, so that it shows from the saddle."""
+    Q, L, on = course(); t = cKDTree(Q); box = r < 700; X, Z, R, M_, Y_, a = x[box], z[box], r[box], m[box], y[box], A[box]; q, j = t.query(np.c_[X, Z]); lev, k = L[j], on[j]; W = gaussian_filter(np.minimum(t.query(np.c_[way.X, way.Z])[0], 400), 12)[np.clip(np.round(M_).astype(int), 0, len(way.X) - 1)]
+    bed = lev + np.interp(q, [0, 15, 21, 30], [-1.9, -1.5, .3, .9]); s = np.clip((R - 7.5) / np.maximum(4, R - 7.5 + np.maximum(0, q - 30)), 0, 1); between = (side[box] < 0) & (R < W) & (q > 30) & (W < 165); fall = (Y_ - .4) * (1 - s) + (lev + .9) * s; over = lev + .9 + .05 * (q - 30); far = over + (a - over) * S(30, 105, q)
+    out = np.where(q <= 30, bed, np.where(between, fall, far)); e = S(6.5, 11, R) * S(190, 150, np.where(between, W, q)) * k; B = A.copy(); B[box] = a + (out - a) * e; return B
 
 
 def olla(A, x, z, r, m, side, y):
@@ -54,6 +64,6 @@ def flights(A, x, z, r):
 if __name__ == '__main__':
     G = Grid(PATH); assert NOTE not in G.H.get('provenance', {}).get('edits', []), 'already shaped: check the grid out first'
     H = G.H; A = full(G); ny, nx = A.shape; la = np.linspace(H['north'], H['south'], ny)[:, None]; lo = np.linspace(H['west'], H['east'], nx)[None]; x, z = way.xz(np.broadcast_to(la, A.shape), np.broadcast_to(lo, A.shape)); r, m, side, y = way.near(x, z)
-    B = banks(A, x, z, r, m, side, y); B = flights(B, x, z, r); B = olla(B, x, z, r, m, side, y); c = np.abs(B - A) > .3; print('lowest', (B - A).min().round(1), 'highest', (B - A).max().round(1), 'cells', int(c.sum()))
+    B = banks(A, H, x, z, r, m, side, y); B = flights(B, x, z, r); B = olla(B, x, z, r, m, side, y); c = np.abs(B - A) > .3; print('lowest', (B - A).min().round(1), 'highest', (B - A).max().round(1), 'cells', int(c.sum()))
     F, st, R, bl = H['fine'], H['coarse']['step'], G.R, H['fine']['block']; pick = lambda j, i: B[np.minimum(j, ny - 1), np.minimum(i, nx - 1)]; J, I = np.mgrid[0:G.coarse.shape[0], 0:G.coarse.shape[1]] * st; G.coarse = pick(J, I).astype(float)
     u, v = land.uv(x, z); w = c & (u < 420) & (u > -60) & (np.abs(v) < 260); have = set(F['blocks']); more = [b for b in range(F['bnx'] * F['bny']) if b not in have and w[b // F['bnx'] * bl:, b % F['bnx'] * bl:][:bl, :bl].any()]; F['blocks'] = sorted(have | set(more)); jj, ii = np.mgrid[0:R, 0:R]; G.fine = np.stack([pick(jj + b // F['bnx'] * bl, ii + b % F['bnx'] * bl) for b in F['blocks']]).astype(float); print(len(have), 'fine blocks', len(more), 'more', 'cell', round((H['north'] - H['south']) * way.K / (ny - 1), 1)); G.save(NOTE)
