@@ -34,8 +34,8 @@ def heights():
     for line in CRESTS:
         P = np.array([(a * R_[0] + b * F_[0], a * R_[1] + b * F_[1], h, w) for a, b, h, w in line], float)
         for p, q in zip(P, P[1:]):
-            for t in np.linspace(0, 1, max(5, int(np.hypot(*(q - p)[:2]) / 24)), endpoint=False):
-                c = p + (q - p) * t; b = 2300; j = slice(max(0, int((c[1] - b - BOX[2]) / CELL)), int((c[1] + b - BOX[2]) / CELL) + 1); i = slice(max(0, int((c[0] - b - BOX[0]) / CELL)), int((c[0] + b - BOX[0]) / CELL) + 1); d = np.hypot(X[j, i] - c[0], Y[j, i] - c[1]); e = np.maximum(0, d + warp[j, i] * S(10, 170, d - c[3]) - c[3])
+            for t in np.linspace(0, 1, max(4, int(np.hypot(*(q - p)[:2]) / 40)), endpoint=False):
+                c = p + (q - p) * t; b = 4600; j = slice(max(0, int((c[1] - b - BOX[2]) / CELL)), int((c[1] + b - BOX[2]) / CELL) + 1); i = slice(max(0, int((c[0] - b - BOX[0]) / CELL)), int((c[0] + b - BOX[0]) / CELL) + 1); d = np.hypot(X[j, i] - c[0], Y[j, i] - c[1]); e = np.maximum(0, d + warp[j, i] * S(10, 170, d - c[3]) - c[3])
                 fall = np.where(e < 170, 1.30 * e, np.where(e < 620, 221 + .86 * (e - 170), 608 + .54 * (e - 620))); best[j, i] = np.where(d < b, np.maximum(best[j, i], c[2] - fall), best[j, i])
     H = np.maximum(best, 700.); deep = np.zeros(s); R = np.random.default_rng(7); top = S(CROWN - 70, CROWN - 16, H) * S(760, 640, np.hypot(p_, q_ * 1.6))
     for size, dp in ((520, .22), (240, .24), (100, .20)):

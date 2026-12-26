@@ -37,6 +37,9 @@ def baked():
 def height(x, y): x, y = np.broadcast_arrays(np.asarray(x, float), np.asarray(y, float)); q = sample(baked(), np.atleast_1d(x), np.atleast_1d(y)); return q.reshape(x.shape) if x.shape else float(q[0])
 
 
+def ridges(X, Y, size, seed): q = noise(X, Y, size, seed); q = np.abs(q) / max(1e-6, float(np.abs(q).max())); return np.clip(q * 2.2, 0, 1)      # 0 along winding lines (crests), up to 1 between them
+
+
 def shape(X, Y, h):
     from olympus import mountain
     from olympus import way
@@ -45,14 +48,15 @@ def shape(X, Y, h):
     # the sea comes in under the town
     ring = np.array(plan.BAY); wob = 90 * noise(X, Y, 700, 11) + 30 * noise(X, Y, 230, 12); sea = inside(X + wob, Y + wob * .7, ring) | (h < .5); out = ndimage.distance_transform_edt(~sea) * CELL; into = ndimage.distance_transform_edt(sea) * CELL; east = S(-900, 500, X)
     slope = 2 + 12 * S(0, 60, out) + np.maximum(out - 60, 0) * .20; h = np.where(sea, -3 - np.minimum(into * .06, 34), h - np.maximum(h - slope, 0) * S(2300, 1100, out) * east * S(40, 200, r))
-    # the valley's head: a wide bowl for the new climb, open below it, its walls standing back
-    k = S(17780, 18250, m); bowl = road + np.where(side > 0, .16, .10) * np.maximum(r - 13, 0) + 7 * noise(X, Y, 150, 21) * S(20, 90, r); wall = np.maximum(r - 330 - 120 * noise(X, Y, 420, 22), 0) * .95; h = np.where((m > 17780) & (r < 2300), h - np.maximum(h - bowl - wall, 0) * k, h); h = np.where(m > 17780, h + np.maximum(bowl - 8 - .30 * np.maximum(r - 40, 0) - h, 0) * k * S(420, 200, r), h)
-    # past the line the ground breaks away: a deep basin, filled with cloud, and the mountain out of it
-    ex, ey, ez = R.P[-1][:3]; dx, dy = X - ex, Y - ey; a = math.atan2(PEAK[0] - ex, PEAK[1] - ey); on = dx * math.sin(a) + dy * math.cos(a); off = np.abs(dx * math.cos(a) - dy * math.sin(a)); edge = 74 + 16 * noise(X, Y, 130, 31); floor = 900 + 60 * noise(X, Y, 500, 32); k = S(edge, edge + 150, on) * S(2300, 1500, off - .25 * on) * S(4300, 3300, on); h = h + (np.minimum(h, floor) - h) * k
     # nothing nearer hides the mountain
     rough = 1 + .22 * noise(X, Y, 900, 41) + .12 * noise(X, Y, 330, 42)
     for m0, sill, wide in plan.SILLS:
         x0, y0, z0 = at(m0)[:3]; dx, dy = X - x0, Y - y0; d = np.hypot(dx, dy); q = np.degrees(np.arctan2(dx, dy)) - math.degrees(math.atan2(PEAK[0] - x0, PEAK[1] - y0)); q = np.abs((q + 180) % 360 - 180); lid = z0 + 2 + d * np.tan(np.radians(np.minimum(sill * rough + np.maximum(q - wide, 0) * 1.5, 60))); k = S(40, 170, d) * S(70, 50, q) * S(14, 60, r); h = h - np.maximum(h - np.maximum(lid, road - 1), 0) * k * .96
+    # the basin the clouds lie in: from the gorge to the mountain's foot, its shores wandering, a few rocks left standing in it
+    wx, wy = X + 420 * noise(X, Y, 1500, 51) + 170 * noise(X, Y, 520, 52), Y + 420 * noise(X, Y, 1500, 53) + 170 * noise(X, Y, 520, 54); inn = ndimage.distance_transform_edt(inside(wx, wy, np.array(plan.BASIN))) * CELL; rib = ridges(X, Y, 300, 55); k = S(0, 620, inn + 150 * rib) * np.where(m < 17500, S(50, 420 + 120 * rib, r), 1); floor = 815 + 60 * noise(X, Y, 420, 56); h = h - np.maximum(h - floor, 0) * k
+    for x0, y0, top, wide in plan.ISLES: d = np.hypot(X - x0, Y - y0) * (1 + .5 * noise(X, Y, 260, 57) + .25 * ridges(X, Y, 110, 58)); h = np.maximum(h, top - np.maximum(d - wide * .18, 0) * (top - 800) / (wide * .82) - 40 * ridges(X, Y, 150, 59) * S(0, wide * .4, d))
+    # the last climb runs up a spur between two seas of cloud
+    flat = 34 + 16 * noise(X, Y, 210, 61) + 46 * S(20350, 20700, m) + 30 * S(18600, 18300, m); o = np.maximum(r - flat, 0); spur = road - .4 - .05 * np.maximum(r - 12, 0) - o * (.62 + .5 * S(30, 160, o)) - 46 * ridges(X, Y, 190, 62) * S(10, 130, o); q = S(17560, 17900, m); h = h + (np.maximum(h * 0 + spur, np.minimum(h, floor)) - h) * q * S(900, 700, r)
     low = np.full(h.shape, -1e9); b = (np.abs(X - PEAK[0]) < 4400) & (np.abs(Y - PEAK[1]) < 4400); low[b] = mountain.under(X[b], Y[b]); h = np.where(low > h, low, h)
     # the land beside the road: an even seat, no steps; open to the sea where the road looks at it
     o = np.maximum(r - 8, 0); cap = road - .5 + .62 * o + np.maximum(o - 45, 0) * .6; h = np.where(r < 200, h - np.maximum(h - cap, 0) * S(200, 90, r), h)

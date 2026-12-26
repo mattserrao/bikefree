@@ -16,6 +16,7 @@ def apply(S, api):
     S['streams'] = json.load(open(os.path.join(plan.ROOT, 'tools/olympus/streams.json'), encoding='utf8')); S['bridges'] = [{'fromM': 572, 'toM': 624, 'name': 'Γέφυρα Ενιπέα'}]; S['bridgeColors'] = {'structure': '#c4b496', 'rail': '#d6c8aa'}
     S['snowLineM'], S['treelineM'] = 2100, 1420; S['groundMesh'].update(easeM=[7, 20], fineRoad=True); S['rocks'] = {'kind': 'bedded', 'amount': .5, 'sizeM': 9, 'veg': .6, 'crags': .3}; S['relief'] = {'hold': []}; S['farLand'] = {'file': 'routes/scenes/olympus-far.json', 'nearM': 8000, 'holeM': 5000, 'visibilityM': 130000}
     Z = S['vegetation']['zones']; Z['stands'] = [{'fromM': a, 'toM': b, 'reachM': 70, 'share': 1, 'mix': MIX[k]} for k, (a, b) in WOODS.items()]; S['vegetation']['windows'].update(everyM=520, lengthM=260, reachM=460, downhillM=320, keep=.06, atLengthM=300, at=[1500, 2300, 3050, 5230, 6020, 6880, 9590, 11326, 12500, 13900, 14300, 15800, 17181])
+    S['sea'] = True; S['oceanSide'] = 'left'
     # the light of the game's older renderer (phones, Classic); the new engine's is in routes.js
     S['timeOfDay'] = 'morning'; S['lighting'] = {'windowM': 6000, 'sun': {'elev': 9, 'az': 108}, 'tune': {'elev': 9, 'az': 108, 'top': '#5a78b8', 'horizon': '#ffc9ae', 'sun': '#ffd0a4', 'hemiSky': '#e8dce4', 'hemiGround': '#a08e74', 'hemiI': 1.4, 'sunI': 2.3, 'exposure': 1.08}}
     L = lambda a, b, **o: {'fromM': a, 'toM': b, 'to': o}
@@ -29,5 +30,5 @@ def apply(S, api):
     S['sculptedRock'] = {'file': 'models/olympus/rock.bin.gz', 'nearM': 9000, 'farM': 17000, 'reachM': 60000, 'overLand': True, 'phone': {'_peak': .5}}
     la, lo = ll(*plan.PEAK[:2]); S['sights'] = [{'name': 'The palace of the gods', 'lat': round(float(la), 5), 'lon': round(float(lo), 5), 'topM': 3500, 'wideM': 2600}]
     S['summitLight'] = {'azDeg': 92, 'upDeg': 14, 'color': '#ffab66', 'softM': 420, 'assets': 'none', 'rock': 'olympus_(palace|peak)', 'keys': [[0, 2200, 1.5], [3000, 2350, 1.1], [7600, 2700, .7], [8900, 2860, 1.0], [plan.CLEFT - 30, 2860, 1.1], [plan.CLEFT + 80, 2300, .9], [W.END, 2400, .8]]}
-    S['cloudSea'] = {'topM': 930, 'reliefM': 90, 'cover': .97, 'windMps': 3, 'windDeg': 70, 'lit': '#fff1da', 'shade': '#b7b3c6', 'rim': '#ffd9a0', 'visibilityM': 60000, 'reachM': 34000, 'aboveM': [1090, 1118], 'riseM': [1090, 1300, 1190], 'puff': 1, 'cool': .4}
+    S['cloudSea'] = {'topM': 905, 'reliefM': 80, 'cover': .97, 'windMps': 3, 'windDeg': 70, 'lit': '#fff1da', 'shade': '#b7b3c6', 'rim': '#ffd9a0', 'visibilityM': 60000, 'reachM': 34000, 'aboveM': [900, 940], 'rideM': [plan.CLEFT, plan.CLEFT + 60], 'riseM': [1090, 1310, 1130], 'puff': 1, 'cool': .4}
     S['finishView'] = {**{k: v for k, v in api['FINISH_VIEW'].items() if k != 'viewDeg'}, 'coastM': 24, 'brakeMps2': 3, 'side': 'left', 'bearingDeg': 228, 'pushM': -10, 'liftM': 3, 'pitchDeg': 17, 'arcM': 6, 'arcUpM': 3, 'clearM': 300}; S['preview'] = {'positionM': 20350, 'camera': 'chase'}
