@@ -171,7 +171,7 @@ FINISH_LOOK = {
     'dades': (345, 'left', {}), 'letras': (183, 'left', {}),
     'tourmalet': (195, 'right', {}), 'hanoi': (258, 'right', {'clearM': 150}),
     'hardknott': (46, 'right', {'liftM': 26, 'clearM': 240, 'pushM': 6, 'pitchDeg': 0, 'wideDeg': -27}), 'lemmon': (280, 'left', {'clearM': 90}), 'cocora': (320, 'left', {'clearM': 110}),
-    'rastro': (30, 'right', {'clearM': 110}), 'transfagarasan': (325, 'left', {'pitchDeg': -8, 'pushM': 14}),
+    'rastro': (30, 'right', {'clearM': 110}),
 }
 
 

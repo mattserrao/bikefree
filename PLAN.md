@@ -4149,13 +4149,21 @@ One damp road surface with about 200 junctions, PPG Place as mirrored glass, the
 - [x] Shared engine: distance to the road line for trees and poles, heights kept for things at sea, homes by their front door, rock, wet roads, own weather on five routes, Uyuni's gold and mirror
 - [ ] Still open: famous sights, repeated faults, the weakest routes (Project doc route-audit-fixes-2026-12-23)
 
-## v1.133.0 — Icefields Parkway: the Pittsburgh treatment (branch `treat-icefields-test`, PR #378, 26 Dec)
+## v1.134.0 — Icefields Parkway: the Pittsburgh treatment (branch `treat-icefields-test`, PR #378, 26 Dec)
 
 - Accepted by the owner on 26 Dec 2026. A clear late-September morning, golden larches: Lake Louise and its train, Herbert Lake, an old burn, Hector Lake, the Bow's gravel river, elk and a grizzly, ice breaking off the Crowfoot, Bow Lake with its glacier and red-roofed lodge, a larch avenue, and a finish that looks down on Peyto Lake.
 - Liberties he agreed to: the valley drawn together (42.3 → 24.16 km, about 462 m up), a new last 500 m to the view over Peyto Lake, Bow Lake larger than life with its glacier behind the water.
 - Built in `tools/icefields/`, models in `models/icefields/`. New, off unless asked: `js/engine/rockies-trees.js`, `iceTongues.pale` and `brokenM`, `braids[].colors.soft`. For every route: Canada's race flags carry the maple leaf; a route may swap the serviceberry for a tree of its own.
 - Going-to-the-Sun is built from the route's old scene, kept in `tools/icefields/template.json`.
 - **Review agent 17/30, own score 26/30 after the fixes.** Heaviest of 11 places 175 draws, 1.98 M triangles, shadows counted. Left: the same clouds hang ahead at km 15–24, lay-bys show their edge, lakes very bright in rain. Not checked: real frame rate, motion, a real phone.
+
+## v1.133.0 — Transfăgărășan: the Pittsburgh treatment (branch `treat-transfagarasan-test`, PR #381, 26 Dec)
+
+- Accepted by the owner on 26 Dec 2026. Early October, valley mist to a clear afternoon: a Saxon street, hay meadows, a river with bridges, four different woods, a tunnel, the Bâlea fall with its chalet and cable car (km 22.9), cloud that lifts off the ladder of bends, a flock crossing at km 24.4, a pale wall under every leg, Bâlea Lake under the peaks at the finish. Line, distance, climbs, segments and race rules unchanged.
+- Built by `tools/transfagarasan/` (hooked into `newfive_scenes.py`). The scene as it was is kept in `template.json`, because Song-Kul and Avenue of the Giants are made from it.
+- **New switches, off unless a scene asks:** `groundMesh.wallFeet`, `terraceWalls[].vergeLowM`, `cables.cabinEveryM` and `cabinLook`, `cloudVeil.liftM`, `flock` on herds; animals `brownBear`, `brownBearCub`; trees in `js/engine/carpathian-trees.js`.
+- Review 17/30 before its fixes, own score 27/30 after them. **Left:** a small ragged wall foot inside one bend near km 28; from km 29.6 only four or five bends show.
+- **Not checked:** frame rate, motion by eye, phones since the last fixes.
 
 ## v1.132.0 — Eight routes retired (branch `retire-five-routes-test`, PR #388, 26 Dec)
 Owner: "move those 5 off the main game and into deprecated", then "Add the three you picked". Off the menu, files kept: Mount Lemmon · Windy Point, Franschhoek Pass, Queenstown, Buttertubs, Ushuaia, Jaizkibel, Cipressa e Poggio, Kanab Canyon. 101 routes stay (2,328 km), and Osnabrück as a draft.
