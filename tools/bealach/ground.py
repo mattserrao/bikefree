@@ -88,8 +88,8 @@ def banks(L):
     # beside the ramp a slope of fallen stone up to the first wall
     on = S(6800, 7000, m) * S(9560, 9400, m) * (side > 0) * S(62, 44, r); line = e + .3 + .62 * np.maximum(0, r - 6.5); B = B - np.maximum(0, B - line) * on
     # the hairpins: on its falling side every leg stands on a wall, the land seven metres down right behind it
-    a, b = P.STACK; i = np.clip(np.round(m).astype(int), 0, len(way.M) - 1); k = S(a, a + 50, m) * S(b, b - 40, m) * np.min([S(12, 34, np.abs(m - t)) for t in P.TIPS], 0) * P.falls(m, side) * S(5.2, 9.5, r) * S(58, 26, r); B = B - np.maximum(0, B - (e - 7.2 - .05 * r)) * k; HAIR = k
-    low = e - .5 - .80 * np.maximum(0, r - 5.2); low = np.where(HAIR > .01, -99., low); B = np.where((r < 42) & ~sea, np.maximum(B, low), B); B = np.where(r < 120, gaussian_filter(B, .8) * S(8, 18, r) * S(120, 80, r) + B * (1 - S(8, 18, r) * S(120, 80, r)), B); B = np.where((r < 10) & (B > e - .3), e - .3, B); B = np.where(r < 6.5, e - .35, B); L.A[s] = np.where(sea & (r > 9), A, B)
+    a, b = P.STACK; i = np.clip(np.round(m).astype(int), 0, len(way.M) - 1); k = S(a, a + 50, m) * S(b, b - 40, m) * np.min([S(12, 34, np.abs(m - t)) for t in P.TIPS], 0) * P.falls(m, side); deep = k * S(0, 1.0, r) * S(58, 26, r); B = B - np.maximum(0, B - (e - 6.0 - .04 * r - 6.5 * S(9.5, 3.5, r))) * deep; up = S(a, a + 50, m) * S(b, b - 40, m) * (1 - P.falls(m, side)) * (r < 15); B = np.where(up > .5, np.where(r < 7, e - .62 + .06 * r, np.maximum(B, e - .5 + .07 * r)), B); HAIR = np.maximum(deep, up)
+    low = e - .5 - .80 * np.maximum(0, r - 5.2); low = np.where(HAIR > .01, -99., low); B = np.where((r < 42) & ~sea, np.maximum(B, low), B); B = np.where(r < 120, gaussian_filter(B, .8) * S(8, 18, r) * S(120, 80, r) + B * (1 - S(8, 18, r) * S(120, 80, r)), B); B = np.where((r < 10) & (B > e - .3), e - .3, B); B = np.where((r < 6.5) & (HAIR < .3), e - .35, B); L.A[s] = np.where(sea & (r > 9), A, B)
 
 
 def coast(L):

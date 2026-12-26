@@ -15,20 +15,6 @@
    "easeM": 60
   },
   {
-   "name": "The hairpins, far off",
-   "fromM": 6560,
-   "toM": 6680,
-   "lat": 57.410492,
-   "lon": -5.699397,
-   "topM": 20,
-   "maxDeg": 40,
-   "backM": 3,
-   "liftM": 5,
-   "downDeg": -2,
-   "wideDeg": -26,
-   "easeM": 60
-  },
-  {
    "name": "Down into the corrie",
    "fromM": 7820,
    "toM": 7990,
@@ -51,9 +37,9 @@
    "topM": 10,
    "maxDeg": 30,
    "backM": 4,
-   "liftM": 9,
-   "downDeg": 1,
-   "wideDeg": -26,
+   "liftM": 7,
+   "downDeg": -4.5,
+   "wideDeg": -20,
    "easeM": 90
   },
   {

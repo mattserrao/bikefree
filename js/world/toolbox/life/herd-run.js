@@ -1,6 +1,6 @@
 // A small herd that grazes beside the road until the rider is close, then runs along with him for a stretch and turns away over the plain. [chalten treatment, 24 Dec 2026]
 //
-//   scene "herdRun": [{ "fromM", "toM": the stretch they run, "side", "lat": m from the road's middle, 17, "outLat": where they end, 75, "kind": a name in figures/animals.js ANIMALS, "count": 8, "leadM": how far ahead of the rider, 16, "spreadM": 9, "scale": 1 }]
+//   scene "herdRun": [{ "fromM", "toM": the stretch they run, "side", "lat": m from the road's middle, 17, "outLat": where they end, 75, "kind": a name in figures/animals.js ANIMALS, "count": 8, "leadM": how far ahead of the rider, 16, "spreadM": 9, "scale": 1, "smooth": true: near by each wears its grown skin (js/engine/beasts.js) }]
 //   const H = new HerdRun(parent, list, { frameAt, heightAt, index, dist, low })      H.tick(dt, camera) · H.dispose()
 // Where they are follows from where the rider is alone, eased, so they keep his pace at any speed and stand when he stands. One draw a herd, only within 500 m. Silent.
 import * as THREE from '../../../../vendor/three.js';
@@ -34,6 +34,7 @@ export class HerdRun {
         const y = this.o.heightAt(x, z) - .03 + Math.abs(Math.sin(q.clock.value * 4.4 * p.k + i * 1.7)) * .16 * moving; q.mesh.setMatrixAt(i, this._m.makeRotationY(p.yaw).scale(new THREE.Vector3(size, size, size)).setPosition(x, y, z));
       });
       q.mesh.instanceMatrix.needsUpdate = true;
+      if (q.c.smooth) { const f = this.o.frameAt(Math.max(0, q.m)), out = q.lat * sg, S = q.mesh.boundingSphere ||= new THREE.Sphere(); S.center.set(f.x - f.fz * out, f.y, f.z + f.fx * out); S.radius = (q.c.spreadM || 9) + 6; }      // [bealach treatment] (the engine asks where they are before it grows them)
     }
   }
   dispose() { for (const s of this.sets) s.mesh.dispose(); for (const m of this.materials) { m.userData.depth?.dispose(); m.dispose(); } this.group.removeFromParent(); }
