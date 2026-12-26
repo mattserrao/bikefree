@@ -155,9 +155,9 @@ def tapis(far):      # great carpets hung down a rock to air, 4 of them, 3 by 7 
 
 @thing('roses', 260, 0)
 def roses(far):      # 4 m of a hedge of roses, as they grow round every field here: grey-green, full of small pink flowers
-    m = M(411); R = np.random.default_rng(12); n = N(far, 17, 6)
-    for i in range(n): x = -1.95 + 3.9 * (i + .5) / n; m.ball(x, .55 + R.uniform(-.1, .15), R.uniform(-.16, .16), R.uniform(.46, .62), tint('#66803f', R.uniform(.75, 1.2)), N(far, 6, 5), sy=1.1)
-    for i in range(N(far, 64, 16)): a = R.uniform(0, 6.28); y = R.uniform(.35, 1.25); r = .58 * math.sqrt(max(.05, 1 - ((y - .6) / .8) ** 2)); x = R.uniform(-2, 2); m.ball(x, y, math.sin(a) * r, N(far, .075, .14), ('#e8708c', '#f29ab0', '#d84a70', '#f6bccb')[i % 4], 4, .03)
+    m = M(411); R = np.random.default_rng(12); n = N(far, 46, 9)
+    for i in range(n): x = -1.95 + 3.9 * (i + .5) / n; m.ball(x, .5 + R.uniform(-.22, .42), R.uniform(-.3, .3), R.uniform(.26, .40) if not far else .55, tint('#47592f', R.uniform(.7, 1.25)), N(far, 6, 5), sy=1.05)
+    for i in range(N(far, 64, 16)): a = R.uniform(0, 6.28); y = R.uniform(.35, 1.25); r = .66 * math.sqrt(max(.05, 1 - ((y - .6) / .8) ** 2)); x = R.uniform(-2, 2); m.ball(x, y, math.sin(a) * r, N(far, .075, .14), ('#e8708c', '#f29ab0', '#d84a70', '#f6bccb')[i % 4], 4, .03)
     return m
 
 

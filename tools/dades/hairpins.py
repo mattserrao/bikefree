@@ -20,5 +20,8 @@ def apply(S, api):
     S['preview'] = {'positionM': 27150, 'camera': 'chase'}
     for b in S['boards']: b['front'] = True
     from .villages import pinned, tidy; tidy(S); pinned(S)
+    # no tree of a row stands in an outcrop
+    row = lambda q: any(q['side'] in (r['sides'] if isinstance(r.get('sides'), list) else [r.get('sides', q['side'])]) and r['fromM'] - 8 < q['atM'] < r['toM'] + 8 and abs(r['lateralM'] - q['lateralM']) < 5.4 * q.get('scale', 1) + 3 for r in S['treeRows'])
+    S['place'] = [q for q in S['place'] if not ('_vrachos' in q['asset'] and row(q))]
     S['placeReachM'] = {**S.get('placeReachM', {}), **{f'dd_banc{k}_vrachos': 1500 for k in 'abcde'}}
     S['roadKit']['lie'] = {'seguia': 4, 'murette': 4, 'roses': 4, 'mur': 4}; S['noHerds'] = True
