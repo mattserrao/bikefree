@@ -29,14 +29,15 @@ def noise(x, z, L, seed):
 def bay(A, x, z, r, m, side, e, k=1.):
     """the land falls from the road's right-hand edge: a cliff, a ledge, a second cliff, scree, and a slope that runs out to the valley"""
     for a, b, deep in plan.DROPS:
-        n1, n2 = noise(x, z, 210, 3), noise(x, z, 74, 4); q = np.maximum(0, r - 7) * (1 + (.26 * n1 + .16 * n2) * S(14, 60, r)); D = np.interp(q, [0, 3, 12, 26, 34, 62, 72, 92, 150, 230, 1700, 2600], [.004, .05, .30, .56, .58, .63, .84, .90, 1, 1.12, 2.55, 3.1]) * deep
+        n1, n2 = noise(x, z, 210, 3), noise(x, z, 74, 4); q = np.maximum(0, r - 6.2) * (1 + (.26 * n1 + .16 * n2) * S(14, 60, r)); D = np.interp(q, [0, 2, 10, 24, 34, 62, 72, 92, 150, 230, 1700, 2600], [.006, .07, .34, .56, .58, .63, .84, .90, 1, 1.12, 2.55, 3.1]) * deep
         far = S(60, 700, r); span = S(a - 70 - 260 * far, a + 70 - 40 * far, m + 40 * n1 * far) * S(b + 70 + 260 * far, b - 70 + 40 * far, m + 40 * n1 * far); A = A + np.minimum(0, e - .3 - D - A) * span * (side > 0) * S(2700, 1900, r) * k
     return A
 
 
 def wall(A, x, z, r, m, side, e):
     """the great wall over the farms: scree, a cliff, a ledge, a second cliff, up to the plateau that is there; at the waterfall it steps out towards the road, so that the water comes down a face that looks at the rider"""
-    a, b = plan.WALL; n1, n2, n3 = noise(x, z, 260, 7), noise(x, z, 90, 8), noise(x, z, 38, 9); q = r + 34 * n1 + 17 * n2 + 6 * n3 + 150 * S(plan.FALL - 14, plan.FALL + 26, m + 5 * n3) * S(plan.FALL + 620, plan.FALL + 300, m); H = np.interp(q, [0, 40, 118, 140, 186, 214, 238, 296, 420, 620], [0, 1.5, 44, 84, 176, 186, 206, 300, 322, 326])
+    a, b = plan.WALL; calm = 1 - S(120, 40, np.abs(m - plan.FALL)) * S(260, 200, r); n1, n2, n3 = noise(x, z, 260, 7), noise(x, z, 90, 8), noise(x, z, 38, 9); out = S(plan.FALL - 14, plan.FALL + 16, m) * S(plan.FALL + 640, plan.FALL + 330, m)
+    q = r + (34 * n1 + 17 * n2 + 6 * n3) * calm + 112 * out * S(30, 90, r) - 34 * S(plan.FALL - 170, plan.FALL - 60, m) * (1 - out); H = np.interp(q, [0, 40, 92, 124, 134, 172, 184, 226, 238, 276, 290, 430, 620], [0, 1.5, 22, 42, 108, 118, 182, 194, 252, 262, 314, 324, 328])      # (steps, as sandstone stands: a bluff, a ledge one could walk along, the next bluff)
     k = S(a - 160, a + 180, m) * S(b + 160, b - 180, m) * (side < 0); return A + np.maximum(0, e - .3 + H - A) * k * S(1150, 620, r) * S(14, 40, r)
 
 
@@ -63,6 +64,7 @@ def shape(A, L, far=False):
     if far: return A
     # the brink above the last bends: the shoulder that stood before the view comes down to a line from the saddle to the lower road
     a, b = plan.BRINK; k = S(a - 30, a + 60, m) * S(b + 40, b - 30, m) * (side > 0) * S(7, 12, r); A = A + np.minimum(0, e - 1.2 - .62 * np.maximum(0, r - 9) - A) * k * S(130, 80, r)
+    k = S(13640, 13760, m) * S(14330, 14180, m) * (side > 0) * S(6, 9, r); A = A + np.minimum(0, e - .8 - .30 * np.maximum(0, r - 8) - A) * k * S(330, 200, r)      # (no bank before the valley at the track)
     A = rock(A, L)
     for a, b, o, s in ((*plan.BIRETWO, 22, 30), (*plan.TOWN, 23, 26), (*plan.ITEN, 72, 60)): A = street(A, L, a, b, o, s)
     for a, b, sd, lat, w, _ in plan.PATHS: A = street(A, L, a, b, lat + w / 2 + 2.2, 13, right=1 if sd == 'right' else -1)

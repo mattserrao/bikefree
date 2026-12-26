@@ -218,11 +218,11 @@ def twall(name, L, h, seed, reach=420):
     @thing(name, reach, .3)
     def f(far):      # a terrace's dry wall, earth behind its top
         m = M(seed); R = np.random.default_rng(seed); m.box(0, -.9, .45, L, h + .84, .7, '#6a4a34')
-        if far: m.box(0, -.9, .12, L, h + .9, .25, STONE2); return m
-        y = -.5
+        if far: m.box(0, -.9, .12, L, h + .9, .25, '#8c6c54'); return m
+        m.box(0, h - .10, .16, L, .12, .52, '#8a6a52'); y = -.5      # (flat stones along its top)
         while y < h - .05:
             c = R.uniform(.22, .34); x = -L / 2 - R.uniform(0, .3)
-            while x < L / 2: w = R.uniform(.32, .72); x1 = min(L / 2, x + w); x0 = max(-L / 2, x); (x1 - x0 > .08) and m.box((x0 + x1) / 2, y, .10 + R.uniform(-.05, .05), x1 - x0 - .03, c - .03, .34, tint((STONE, STONE2, '#9a7a5e', '#7f6c58')[int(R.integers(4))], R.uniform(.9, 1.08))); x += w
+            while x < L / 2: w = R.uniform(.32, .72); x1 = min(L / 2, x + w); x0 = max(-L / 2, x); (x1 - x0 > .08) and m.box((x0 + x1) / 2, y, .10 + R.uniform(-.05, .05), x1 - x0 - .03, c - .03, .34, tint(('#96745a', '#8c6c54')[int(R.integers(2))], R.uniform(.94, 1.06))); x += w
             y += c
         return m
 twall('ukuta', 6, 1.25, 101); twall('ukuta1', 6, .95, 102)
@@ -265,8 +265,8 @@ def track(far):      # Tambach's running track: red dirt with eight pale lines, 
     m = M(120); S, R0, W = 78., 26., 8.4; n = N(far, 20, 9); base = rgb('#b4603c')
     def ringpt(r, i, tot):      # evenly by corner: straight ends exact
         P_ = []; P_ += [(-S / 2, -r), (S / 2, -r)]; P_ += [(S / 2 + r * math.sin(t), -r * math.cos(t)) for t in np.linspace(0, math.pi, n + 2)[1:-1]]; P_ += [(S / 2, r), (-S / 2, r)]; P_ += [(-S / 2 - r * math.sin(t), r * math.cos(t)) for t in np.linspace(0, math.pi, n + 2)[1:-1]]; return P_
-    b = [(R0, base * .96)]; lanes = 8 if not far else 0
-    for i in range(lanes): r = R0 + .35 + (W - .7) * i / 7; b += [(r - .07, base * (1 + .03 * (i % 2))), (r - .06, rgb('#efe0cc')), (r + .06, rgb('#efe0cc')), (r + .07, base * (1 + .03 * (i % 2)))]
+    b = [(R0, base * .96)]; lanes = 7 if not far else 0      # (broad lines: narrow ones break into dashes at sixty metres)
+    for i in range(lanes): r = R0 + .35 + (W - .7) * i / (lanes - 1); b += [(r - .12, base), (r - .11, rgb('#e8d6c0')), (r + .11, rgb('#e8d6c0')), (r + .12, base)]
     b += [(R0 + W, base * .92), (R0 + W + 1.6, rgb('#8a5a3c'))]; rings = [ringpt(r, 0, 0) for r, _ in b]; k = len(rings[0]); V, C, I = [], [], []
     for (r, c), Q in zip(b, rings): V += [(x, 0 if r <= R0 + W else -.9, z) for x, z in Q]; C += [c] * k
     for j in range(len(b) - 1):
@@ -291,6 +291,69 @@ def lookout(far):      # the look-out: a stone terrace over the edge, a low wall
     for x, z, w, d in ((0, 3.9, 16, .5), (-7.75, .6, .5, 6.6), (7.75, .6, .5, 6.6)): stonewall(m, x, .05, z, w, .84, d, far, int(abs(x) + 3)); m.box(x, .88, z, w + .12, .10, d + .12, '#d0c0a4')
     if not far: [(m.box(x, .08, 2.4, 2.2, .44, .46, '#a8967c')) for x in (-3.5, 3.5)]
     return m
+
+
+@thing('pampu', 380, .7)
+def pump(far):      # a hand pump on its slab, yellow cans in a row, two who fetch water, a trough
+    m = M(130); m.lathe(0, -.4, 0, [(1.9, 0), (1.9, .52)], N(far, 18, 9), '#b4aa98'); m.rod((0, .1, 0), (0, 1.25, 0), .10, .09, N(far, 9, 5), '#2f6fb0'); m.box(0, 1.2, 0, .24, .26, .3, '#2f6fb0'); m.rod((0, 1.36, .1), (.0, 1.72, 1.0), .03, .03, 4, '#8f969a'); m.rod((0, .95, -.05), (0, .82, -.5), .045, .045, 5, '#2f6fb0')
+    m.box(3.4, -.3, .3, 2.6, .75, .8, '#a89a84'); m.box(3.4, .40, .3, 2.3, .06, .5, '#5f8a90')
+    for i in range(9): x, z = -2.6 + .42 * (i % 5) - (i // 5) * .1, -1.6 - .5 * (i // 5); m.box(x, 0, z, .26, .44, .34, ('#f0c020', '#e8b418', '#f0c020', '#2f6fd0')[i % 4]); m.rod((x, .42, z), (x, .54, z), .05, .04, 5, '#d8a010')
+    person(m, .15, 1.15, 180, '#d8427a', '#5a3a6a', far, skirt=1, skin=1); person(m, -1.5, -.6, 40, '#f2c230', '#2458a6', far, skirt=1, skin=2); person(m, 1.7, -1.2, -30, '#1f8f5a', '#33373f', far, skin=0, k=.72); return m
+
+
+@thing('zizi', 700, .4)
+def kraal(far):      # a kraal: a ring of cut thorn and poles, trodden earth within
+    m = M(131); R = np.random.default_rng(131); n = N(far, 46, 20)
+    for i in range(n):
+        t = i / n * 2 * math.pi
+        if abs(t - 4.71) < .20: continue
+        x, z = 7.4 * math.cos(t), 6.2 * math.sin(t); a = R.uniform(0, 3.1); k = R.uniform(.8, 1.2)
+        for q in range(N(far, 5, 2)): b = a + q * 1.25; L = .95 * k; m.rod((x - math.cos(b) * L, -.1 + .1 * q, z - math.sin(b) * L), (x + math.cos(b) * L, .85 + .16 * q * k, z + math.sin(b) * L), .05, .02, 3, tint('#8a7356', R.uniform(.8, 1.15)))
+    [m.rod((x, -.4, -6.3), (x, 1.9, -6.2), .09, .08, 5, WOOD2) for x in (-1.5, 1.5)]; return m
+
+
+@thing('tanuru', 500, .5)
+def kiln(far):      # a kiln of bricks as farmers build them, rows of new ones drying under grass
+    m = M(132); stack = lambda x, y, z, w, h, d, s: stonewall(m, x, y, z, w, h, d, far, s, '#a8553a'); stack(0, -.3, 2.2, 5.4, 2.5, 3.6, 5); stack(0, 2.2, 2.2, 4.6, .84, 3.0, 6); m.box(0, 3.04, 2.2, 4.8, .14, 3.2, '#7a5a40'); [m.box(x, 0, .34, .62, .8, .12, '#1c1410') for x in (-1.5, 0, 1.5)]
+    for j in range(3): m.box(-6.0 + 1.6 * j, -.3, .5, .55, .85, 5.2, tint('#b8694a', .94 + .06 * j)); m.box(-6.0 + 1.6 * j, .52, .5, .95, .10, 5.4, '#b89a5c')
+    m.box(4.6, -.2, 0, 1.6, .7, 1.2, '#7a5a40'); person(m, 3.4, -.9, 60, '#e8702a', '#33373f', far, skin=1, hat='#c8b070'); return m
+
+
+@thing('mahindi_kavu', 260, .5)
+def drying(far):      # maize drying on sheets, sacks filled, a woman with a rake
+    m = M(133); R = np.random.default_rng(133)
+    for i, (x, z, c) in enumerate(((-2.3, .2, '#2f6fb0'), (1.9, .4, '#c89a5a'))):
+        m.box(x, -.3, z, 3.8, .34, 2.6, c); m.lathe(x, .02, z, [(1.45, 0), (1.35, .10), (.7, .15), (.02, .17)], N(far, 16, 8), '#e8bc48')
+    sacks(m, 4.6, .4, 3, far); person(m, -.2, 1.2, 150, '#c8322c', '#2f5a4a', far, skirt=1, skin=2, hat='#f1ece0'); m.rod((.2, 1.1, 1.0), (1.2, .1, .5), .02, .02, 4, WOOD); return m
+
+
+@thing('kuni', 260, .6)
+def firewood(far):      # firewood and charcoal for sale: split logs between posts, three full sacks
+    m = M(134); R = np.random.default_rng(134)
+    for j in range(6 if not far else 3):
+        for i in range(13 if not far else 6): w = .125 if not far else .25; x = -1.7 + (.27 if not far else .58) * i + (.13 if j % 2 else 0); y = .06 + j * (.22 if not far else .44); m.rod((x, y, -.5), (x, y, .5), w, w, N(far, 7, 4), tint('#8a6242', R.uniform(.8, 1.1))); m.box(x, y - w * .6, -.505, w * 1.2, w * 1.2, .02, tint('#d0a878', R.uniform(.9, 1.06)))
+    [m.rod((x, -.4, 0), (x, 1.6, 0), .06, .05, 5, WOOD2) for x in (-2.0, 2.0)]; sacks(m, 3.0, .1, 3, far); return m
+
+
+@thing('maziwa', 380, .7)
+def milk(far):      # where the farms leave their milk: a deck under a roof, churns, a bicycle's load
+    m = M(135); m.box(0, -.5, .8, 4.4, 1.15, 2.2, '#a89a84'); [m.rod((q * 2.0, 0, z), (q * 2.0, 3.0, z), .07, .06, 5, WOOD) for q in (-1, 1) for z in (-.2, 1.8)]; sheet(m, (2.5, 2.8, -.8), (-2.5, 2.8, -.8), (-2.5, 3.3, 2.3), (2.5, 3.3, 2.3), TIN, far, 10); m.box(0, 2.35, -.24, 3.0, .5, .06, '#2f6a4a'); far or write(m, 'MAZIWA', 0, 2.5, -.28, .30, WHITE, most=2.4)
+    for i in range(7): m.lathe(-1.7 + .5 * i, .65, .4 + .4 * (i % 2), [(.17, 0), (.18, .42), (.11, .54), (.12, .64), (.02, .66)], N(far, 10, 6), ('#c8ccce', '#b4babc')[i % 2])
+    person(m, -2.9, -.4, 30, '#2f6fd0', '#33373f', far, skin=0, hat='#33373f'); person(m, 1.0, -.9, 170, '#e8702a', '#5a3a6a', far, skirt=1, skin=2); return m
+
+
+def yard(name, seed, wall, low, roof, roof2, fence):
+    @thing(name, 1100, .5)
+    def f(far):      # a home in town: rooms on two sides of a yard, a fence, a tank, a banana or two, washing
+        m = M(seed); tinhouse(m, -1.4, 5.2, 9.4, 4.4, wall, low, far, roof); m.box(4.6, -1.0, 1.4, 3.0, 3.3, 4.6, tint(wall, .9)); gable(m, 4.6, 2.3, 1.4, 3.0, 4.6, .8, roof2, tint(wall, .9), far, .3)
+        for a, b, c, d in ((-6.4, -3.6, -1.4, -3.6), (1.0, -3.6, 6.2, -3.6), (-6.4, -3.6, -6.4, 3.0)): L = math.hypot(c - a, d - b); w, e = (L, .08) if a != c else (.08, L); m.box((a + c) / 2, -.8, (b + d) / 2, w, 2.4, e, fence)
+        m.lathe(-5.2, -.4, 1.2, [(.75, 0), (.77, 1.9), (.3, 2.15)], N(far, 12, 7), '#2a2e34')
+        for x, z in ((1.6, -1.6), (-4.6, -2.0)):
+            m.rod((x, -.4, z), (x, 2.0, z), .13, .10, 5, '#7a7a44')
+            for q in range(N(far, 7, 5)): a = q * .9 + x; c, s = math.cos(a), math.sin(a); p0, p1, p2 = np.array([x, 1.9, z]), np.array([x + c * .9, 2.9, z + s * .9]), np.array([x + c * 1.9, 2.2, z + s * 1.9]); k = np.array([-s, 0, c]) * .26; m.quad(p0 - k * .3, p0 + k * .3, p1 + k, p1 - k, '#6f8f3a', both=True); m.quad(p1 - k, p1 + k, p2 + k * .4, p2 - k * .4, '#7f9f44', both=True)
+        if not far: m.rod((-3.4, 1.7, -2.2), (1.2, 1.7, -1.6), .012, .012, 3, DARK); [m.box(-2.8 + .8 * i, .95, -2.1 + .1 * i, .55, .74, .03, ('#e8402c', '#f1ece0', '#2f6fd0', '#f2c230', '#1f8f5a')[i]) for i in range(5)]
+        return m
+yard('ua0', 140, '#d8b888', '#8a5a40', TIN, RUST, '#8c9296'); yard('ua1', 141, '#8fb0a4', '#4a6a60', RUST, TIN2, '#7a5a44'); yard('ua2', 142, '#c87a58', '#6a3a2a', TIN2, TIN, '#a0805c')
 
 
 @thing('rundo', 300, .7)
