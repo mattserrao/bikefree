@@ -4149,6 +4149,15 @@ One damp road surface with about 200 junctions, PPG Place as mirrored glass, the
 - [x] Shared engine: distance to the road line for trees and poles, heights kept for things at sea, homes by their front door, rock, wet roads, own weather on five routes, Uyuni's gold and mirror
 - [ ] Still open: famous sights, repeated faults, the weakest routes (Project doc route-audit-fixes-2026-12-23)
 
+## v1.121.0 — Roubaix: the Pittsburgh treatment (branch `treat-roubaix-test`, PR #369, 25–26 Dec)
+
+- Accepted by the owner on 26 Dec 2026. The road is redrawn whole on an invented plan (`tools/roubaix/plan.py`): 22.2 km, 46 m up. A brick pit town at grey dawn, slag heaps, five sectors of old cobbles, the dead straight forest between walls of fans, open fields with a storm along the horizon, a village, the crossroads turned into a fair, gold dust, the canal and its mills, Roubaix, then a gate and one whole 500 m lap of a packed old velodrome.
+- **Race, segments, achievements:** six timed stretches (five sectors and the track), the achievement ids kept.
+- **New parts, off unless asked:** `bowlCrowd` (a packed stadium that rises as the rider passes), `roadDust`, `roadKit.walls`, `road.pave` (old farm cobbles with ruts and standing water), `road.middle`, `road.floorM`, `vegetation.loneTrees`; in `routes.js` `road.even` and rain over 1 in `deck`; tree `northpoplar`. `ride_check` now counts kit things set down on the map.
+- **Flemish Ardennes** was made from the old Roubaix scene: it is kept in `tools/roubaix/template.json`.
+- **Review agent 18/30 before its fixes, own score 27/30 after them.** Heaviest measured place on High 142 draws, 2.5 M triangles with shadows. Not checked: real frame rate, a real phone, motion by eye.
+- [ ] Still weak: `ride_check` reports 3.5 km without change from km 4.1; phones get a sunny version without the storm.
+
 ## v1.120.0 — Cairo and the Pyramids: a new route (branch `treat-cairo-test`, PR #367, 25 Dec)
 
 - **The ride:** `cairo`, 22.44 km one way, about 250 m up, invented road, no map data. One evening: old Cairo's lanes, the Nile and its long bridge, fields and mud-brick villages, high dunes with horsemen, the Step Pyramid, a caravan and balloons, the red canyon (timed climb), a ruined temple, the avenue of rams, the Sphinx, the three pyramids under a light show.
