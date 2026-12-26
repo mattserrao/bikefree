@@ -79,12 +79,14 @@ def shape(h, la, lo):
     # ---- the view out of the gorge up to the hairpins, and back over them from the finish
     legs = [(*W.pos(q), W.ele(q) + .3) for q in range(P.STACK[0], P.STACK[1], 10)]; q = 27235; out = fan(out, x, y, r, (*W.pos(q), W.ele(q) + 2.6), [p for p in legs if p[2] < 1796], clear=1.0, wide=.7, keep=(34, 62))
     down = [(a, b, c) for a, b, c in legs if c < 1799] + [(*W.pos(q), W.ele(q)) for q in range(27960, 28290, 20)]; ex, ey = W.pos(W.END - 34); out = fan(out, x, y, r, (ex, ey, W.ele(W.END - 34) + 2.7), down, clear=1.6, wide=.60)
+    q = 27880; out = fan(out, x, y, r, (*W.pos(q), W.ele(q) + 11), [p for p in legs if p[2] < 1798], clear=1.2, wide=.62, keep=(7, 15))      # (and from the foot of them)
     # ---- a shelf for the café beside the last bend
     cx, cy = W.pos(P.CAFE[0], -17); d = np.hypot(x - cx, y - cy); out = out + (W.ele(P.CAFE[0]) - out) * S(24, 13, d) * S(4, 6, r)
     # ---- level places
     for a, b, s, r1, up in P.BENCHES:
         e = 24 if b - a > 60 else 12; soft = 16 if r1 < 30 else 30; k = S(a - e, a + 2, m) * S(b + e, b - 2, m) * S(r1 + soft, r1, r) * S(2.6, 4.4, r) * (sd == (1 if s == 'right' else -1)); w = P.river(x, y); k = k * S(w[1] + 4, w[1] + 12, w[0]); out = out + (road + up - out) * k
-    return out
+    # ---- and last the road's own bed: nothing of the land stands over it or falls away under its edge
+    d, half, _ = P.river(x, y); bed = S(14, 7, r) * S(half + 2, half + 9, d) * (np.abs(m - P.BRIDGE) > 30); return out + (road - .12 - out) * bed
 
 
 def main():

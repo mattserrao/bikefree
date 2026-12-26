@@ -2295,18 +2295,18 @@
   },
   {
    "name": "The hairpins from below",
-   "fromM": 27905,
-   "toM": 28040,
-   "lat": 31.528988,
-   "lon": -5.925111,
-   "topM": 26,
+   "fromM": 27800,
+   "toM": 27985,
+   "lat": 31.528819,
+   "lon": -5.925254,
+   "topM": 22,
    "maxDeg": 30,
-   "backM": 5,
-   "clearM": 40,
-   "wideDeg": -6,
-   "easeM": 36,
-   "liftM": 0.5,
-   "downDeg": -2
+   "backM": 8,
+   "clearM": 0,
+   "wideDeg": -10,
+   "easeM": 50,
+   "liftM": 4.5,
+   "downDeg": -3
   },
   {
    "name": "Back down over the bends",
@@ -2315,13 +2315,13 @@
    "lat": 31.527477,
    "lon": -5.925619,
    "topM": 0,
-   "maxDeg": 70,
-   "backM": 5,
+   "maxDeg": 62,
+   "backM": 8,
    "clearM": 0,
    "wideDeg": 10,
    "easeM": 30,
-   "liftM": 11,
-   "downDeg": 12
+   "liftM": 8,
+   "downDeg": 6
   }
  ],
  "denali": [

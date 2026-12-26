@@ -4,9 +4,9 @@ from . import plan as P, way as W
 
 def apply(S, api):
     END, FIN = api['END'], api['FIN']; R = api['R']; items = S['roadKit']['items']; it = lambda a, m, s, lat, **o: items.append({'asset': a, 'atM': round(float(m), 1), 'side': s, 'lat': round(float(lat), 1), **o})
-    A, B = 27380, 29040; wall = {'color': '#a87a5e', 'cope': '#dcb796', 'offM': 4.5, 'parapetM': .7, 'leanM': .22, 'maxM': 9, 'pierM': 0, 'minDropM': 1.0, 'verge': '#a5714f', 'nearM': 4.0}
+    A, B = 27380, 29040; wall = {'color': '#a87a5e', 'cope': '#dcb796', 'offM': 4.5, 'parapetM': .7, 'leanM': .22, 'maxM': 4, 'pierM': 0, 'minDropM': 1.0, 'verge': '#a5714f', 'nearM': 4.0}
     S['terraceWalls'] = [{'fromM': A, 'toM': 28080, 'side': 'left', **wall}, {'fromM': 28080, 'toM': B, 'side': 'left', **wall}, {'fromM': 28080, 'toM': B, 'side': 'right', **wall}]
-    marks = [A, *P.TIPS, B]; S['groundMesh'].update(easeM=[5.4, 11])
+    marks = [A, *P.TIPS, B]; S['groundMesh'].update(easeM=[6.5, 14])
     S['hairpinWalls'] = {**S['hairpinWalls'], 'skip': [[27300, 29100]]}; S['mountainRoad']['chevrons'] = {'fromM': 1500, 'chevronDeg': 95}
     S['noGantryM'] = [27150, 28100, FIN - 1000, FIN - 2000]
     # ---- fans where there is ground to stand on: at the bends and along the last hundred metres; no boards over the walls

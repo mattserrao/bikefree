@@ -92,10 +92,10 @@ def wall(F, name, table, sd, seed):
     st = S(.10, .42, noise(A, Z * .06, 9, seed + 22)) * S(.12, .5, V) * .55; C = C + (STAIN - C) * st[..., None]; hol = np.clip((ndimage.gaussian_filter(F_, (3.5, 2.5)) - F_) * -.35, 0, 1); C = C * (1 - .55 * hol - .35 * np.clip(cr / 4, 0, 1))[..., None] * (1 + .07 * n2)[..., None]; C = C * (.90 + .10 * S(0, 6, t))[..., None]
     PIECE = 104; n = max(1, round((z - a) / PIECE))
     for j in range(n):
-        i0, i1 = round(j * (len(m) - 1) / n), round((j + 1) * (len(m) - 1) / n); c = (i0 + i1) // 2; ox, oy, oz = float(X[c]), float(Y[c]), float(H[c]); r = F.rock(f'{name}{j}_vrachos', ox, oy, oz); q = slice(i0, i1 + 1); Q = np.stack([PX[q] - ox, Z[q] - oz, -(PY[q] - oy)], -1); ext = [Q]; cc = [C[q]]
+        i0, i1 = round(j * (len(m) - 1) / n), round((j + 1) * (len(m) - 1) / n); c = (i0 + i1) // 2; ox, oy, oz = float(X[c]), float(Y[c]), float(H[c]); r = F.rock(f'{name}{j}_vrachosbeds', ox, oy, oz); q = slice(i0, i1 + 1); Q = np.stack([PX[q] - ox, Z[q] - oz, -(PY[q] - oy)], -1); ext = [Q]; cc = [C[q]]
         for back, dz in ((6, 1.2), (20, 2.0), (38, -2.5)): ext.append((Q[:, -1] + np.stack([rx[q] * back, 0 * rx[q] + dz + 1.3 * noise(s[q], 0 * s[q] + back, 12, seed + 30), -ry[q] * back], -1))[:, None]); cc.append(np.repeat((ROSE * .9)[None, None], i1 + 1 - i0, 0))
         Q, c_ = np.concatenate(ext, 1), np.concatenate(cc, 1)
-        if sd < 0: Q, c_ = Q[::-1], c_[::-1]      # (so that its faces look at the road)
+        if sd > 0: Q, c_ = Q[::-1], c_[::-1]      # (so that its faces look at the road)
         F.level(r, Q.reshape(-1, 3), c_.reshape(-1, 3), grid=Q.shape[:2]); r['levels'] += [{'thin': [2, 2]}, {'thin': [5, 4]}]
     print(name, n, 'pieces, nearest to the road under 5 m:', round(float(F_[(t > 0) & (t < 5)].min()), 2))
 
