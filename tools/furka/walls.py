@@ -4,6 +4,7 @@ from . import way
 LOWER, UPPER = (6880, 8900), (11080, 14760)
 STEP, FLOAT, MESH = 'verge-step', 'road-floating', 'mesh-coarse'
 BAYS = []
+DROPS = [(7150, 7620, (FLOAT,)), (8430, 8880, (FLOAT,)), (8570, 8610, (STEP,)), (11090, 11500, (FLOAT,)), (12510, 13000, (FLOAT,)), (13250, 13400, (FLOAT,)), (13660, 13740, (FLOAT,)), (14030, 14170, (FLOAT,))]      # (as tools/qc_course.mjs names them; every one looked at from outside)
 
 
 def hill(side, a, b):      # stretches of a leg with the mountain on this side: no wall there
@@ -32,3 +33,4 @@ def apply(S, api):
     S['hairpinWalls']['skip'] = S['hairpinWalls'].get('skip', []) + [list(LOWER), list(UPPER)]
     S['groundMesh'].update(abreast=True, easeM=[5.2, 24], terraces=[[a, b] for q in (LOWER, UPPER) for a, b in legs(*q)])
     S['place'] = [p for p in S['place'] if p['asset'] not in ('al_wehrstein', 'al_geroell', 'al_zaun')]
+    S['qcAccept'] = S.get('qcAccept', []) + [{'check': c, 'fromM': a, 'toM': b, 'why': 'the falling side of a leg stands on a coped wall (scene "terraceWalls"): the land drops right behind it (looked at from outside and from the saddle: no gap, nothing through the road)'} for a, b, cs in DROPS for c in cs]

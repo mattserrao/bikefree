@@ -24,7 +24,7 @@ def apply(S, api):
     for m in (1640, 2120, 2820, 4020, 5560): sd = way.uphill(m); q = way.level(m, sd, 6.4, .8, 60, 1.6, 5); q and it('fu_wegkreuz', q[0], sd, round(q[1], 1))      # wayside crosses on the old mule track
     turn = lambda m: (way.head(m + 14) - way.head(m - 14) + 540) % 360 - 180
     for k, b in enumerate(q for q in way.BENDS if 6880 < q < 8900 or 11080 < q < 14760):      # rock at the walls' ends, inside each bend
-        for j, (d, l, s) in enumerate(((-13, 7.4, 1.25), (-9, 8.2, .8), (12, 7.2, 1.1), (15, 6.6, .6))): it(f'sv_fels{(k + j) % 2}', b + d, 'right' if turn(b) > 0 else 'left', l, rot=(k * 57 + j * 90) % 360, scale=s, up=-.35)
+        for j, (d, l, s) in enumerate(((-13, 7.6, .52), (-9, 8.4, .3), (12, 7.4, .42), (15, 6.8, .24))): sg = 1 if turn(b) > 0 else -1; P.append({'asset': HEWN[(k + j) % 3][0], 'y': round(-.4 * s, 2), **dict(zip(('lat', 'lon'), way.at(b + d, l * sg))), 'pinned': True, 'overRoad': True, 'unlessBuilt': 0, 'rot': (k * 57 + j * 90) % 360, 'scale': s, 'clearM': 1})
     # farms, huts, hay: on level ground alone
     for a, m, sd, l, r in (('al_chalet', 560, 'right', 19, 6), ('al_chaletb', 740, 'left', 20, 6), ('al_stadel', 660, 'left', 17, 4), ('al_stadel', 880, 'right', 17, 4), ('gk_heu', 960, 'left', 13, 4), ('al_chalet', 1010, 'left', 18, 6), ('al_stadel', 1420, 'right', 16, 4), ('al_kapelle', 1500, 'right', 14, 4), ('gk_heu', 1880, 'right', 13, 4), ('al_stadel', 2060, 'right', 16, 4), ('al_chalet', 3230, 'right', 18, 6), ('al_stadel', 3290, 'left', 15, 4), ('gk_heu', 3190, 'left', 13, 4), ('gk_alm', 5760, 'left', 15, 5), ('gk_alm', 6060, 'left', 15, 5), ('gk_alm', 7560, 'right', 16, 5), ('gk_alm', 9640, 'right', 15, 5), ('gk_alm', 11020, 'right', 16, 5), ('gk_alm', 15080, 'left', 16, 5), ('gk_alm', 15820, 'right', 15, 5)):
         if a == 'al_kapelle': continue
@@ -84,3 +84,18 @@ def clear(S):
                 P.append({'asset': n, 'y': round(min(0, min(lows) * .8 + .6 * z), 2), 'lat': la, 'lon': lo, 'pinned': True, 'overRoad': True, 'unlessBuilt': 0, 'rot': k * 61 % 360, 'scale': z, 'clearM': 3}); continue
         keep.append(q)
     T[:] = keep
+
+
+TRUE = {'hh_a_wornrock': (3.7, 2.4), 'hh_b_wornrock': (4.4, 2.2), 'hh_e_wornrock': (4.1, 2.8), 'hh_slabb_wornrock': (9.7, 2.6), 'hh_slaba_wornrock': (13.7, 2.5)}      # how far each reaches at most, how high it stands
+def seat(S):
+    """the last word on the great rocks: each clear of every leg of the road, none swallowed by the slope, none on top of another"""
+    keep = []; done = []
+    for q in S['place']:
+        if q['asset'] in TRUE:
+            r, high = TRUE[q['asset']]; m, near = way.metre(q['lat'], q['lon'])[:2]; z = min(q['scale'], round((near - 5.9) / r, 2)); x, y = (q['lon'] - way.LO0) * way.KX, (q['lat'] - way.LA0) * way.K
+            if z < .2 or any(abs(m - b) < 12 for b in (4420, 4812, 5221)) or any(math.hypot(x - a, y - b) < .55 * (r * z + c) for a, b, c in done): continue
+            g = way.ground(q['lat'], q['lon']); rim = [way.ground(*way.ll(x + r * z * .85 * math.cos(a), y + r * z * .85 * math.sin(a))) - g for a in np.arange(0, 6.2, .7)]
+            if max(rim) > .95 * high * z or min(rim) < -2.4 * z - .3: continue
+            q = {**q, 'scale': z, 'y': round(min(0, min(rim) + .75 * z), 2)}; done.append((x, y, r * z))
+        keep.append(q)
+    S['place'] = keep
