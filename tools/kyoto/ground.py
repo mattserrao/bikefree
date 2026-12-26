@@ -14,7 +14,7 @@ BANKED = [(0, 98), (610, plan.NIGHT[1] + 60), (plan.KAMO + 40, plan.TEA[0]), (pl
 
 
 def raster(shape, x0, y1, geom, cell=CELL, k=2):
-    im = Image.new('L', (shape[1] * k, shape[0] * k), 0); d = ImageDraw.Draw(im); at = lambda P: [((x - x0) / cell * k + .5, (y1 - y) / cell * k + .5) for x, y in P]
+    im = Image.new('L', (shape[1] * k, shape[0] * k), 0); d = ImageDraw.Draw(im); at = lambda P: [(round((x - x0) / cell * k + .5, 2) + .003, round((y1 - y) / cell * k + .5, 2) + .003) for x, y in P]      # (rounded: another computer's last digit must not move a cell)
     for g in getattr(geom, 'geoms', [geom]):
         if g.geom_type != 'Polygon' or g.is_empty: continue
         d.polygon(at(g.exterior.coords), fill=255); [d.polygon(at(h.coords), fill=0) for h in g.interiors]
