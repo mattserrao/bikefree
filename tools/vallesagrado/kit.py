@@ -92,7 +92,7 @@ def portada(far):      # Punku Punku: the old gate of the town, wide enough for 
     import inca as I
     m = M(6); g = np.random.default_rng(4); h = I.gateway(m, m, g, far, foot=9.8, h=6.4, wing=6.)
     for s in (-1, 1): I.house(m, m, s * 8.4, .2, h + .4, 5.2, 3.4, 0, g, max(far, 1), True, h=2.3, pitch=.9)
-    m.C[:] = [np.clip(np.asarray(c) * (1.32, 1.12, .86), 0, 255) for c in m.C]; return m      # (the warm stone of this valley)
+    m.C[:] = [np.clip(np.asarray(c) * (1.20, 1.07, .90), 0, 255) for c in m.C]; return m      # (the warm stone of this valley)
 
 
 def toldo(m, far, w, d, c0, c1, h=2.35, sag=.22):      # a cloth on four poles, drawn tight, a little sunk in the middle

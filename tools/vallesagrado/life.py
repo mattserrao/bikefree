@@ -8,3 +8,5 @@ def apply(S, api):
     S['company'] = 4; S['life'].pop('cows', None)
     for q in S['place']:
         if q['asset'] == 'an_tren': q['rot'] = 90
+    from . import layout
+    S['herdSpots'] = [{'atM': m, 'side': 'right' if sd > 0 else 'left', 'lat': 15, 'kind': ['llama', 'llamaBrown'] if k == 'llama' else k, 'count': n, 'spreadM': 8, 'walk': .2, 'scale': 1.1} for m, sd, k, n in layout.HERDS]

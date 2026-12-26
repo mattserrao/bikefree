@@ -124132,6 +124132,7 @@
     "js/world/toolbox/city/home-models.js",
     "js/world/toolbox/city/homes.js",
     "js/world/toolbox/city/old-town.js",
+    "js/world/toolbox/life/regional-herds.js",
     "js/world/toolbox/life/terrace-dance.js",
     "js/world/toolbox/scene-schema.js",
     "vallesagrado"
