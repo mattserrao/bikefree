@@ -629,7 +629,7 @@ js/world/toolbox/
 | `effects/lava-fire.js` | `lavaFire` | [timanfaya treatment, 25 Dec 2026] A volcano that burns: fountains that grow as the ride comes nearer, smoke lit from below, rivers of lava, sparks and ash, and their light on road, rocks and riders. Any volcano (Hawaiʻi, Iceland, Etna) |
 | `effects/lava-river.js` | (code) | [timanfaya] One river of lava as a ribbon; `LAVA_GLSL` for glowing cracks elsewhere |
 | `landscape/lava-tube.js` | `lavaTube` | [timanfaya] The road through a lava tube with lamps, glowing cracks and a lake that mirrors the roof. Cut the land open along it beforehand (`tools/timanfaya/land.py`); in the engine add `bore: { …, halfM: .04, lit: true }` |
-| `landscape/lava-sea.js` | `lavaSea` | [timanfaya] Frozen lava by the slab beside a road, its torn edge as high as wanted; a zone's `tint` gives an old flow a colour of its own (brown, rust) [teide]. Skin: `js/engine/lava-skin.js` |
+| `landscape/lava-sea.js` | `lavaSea` | [timanfaya] Frozen lava by the slab beside a road, its torn edge as high as wanted; a zone's `stout: 1` lays thick blocks without thin plates, its `tint` gives an old flow a colour of its own (brown, rust) [teide]. Skin: `js/engine/lava-skin.js` |
 | `landscape/wine-pits.js` | `winePits` | [timanfaya] La Geria's vines, each in a pit of ash behind a half-moon of stones, by the thousand |
 | `landscape/shore-rock.js` | `shoreRock` | [timanfaya] A wall of coloured tuff beds beside a coast road; lava stacks and arches in the surf |
 | `landscape/salt-pans.js` | `saltPans` | [timanfaya] Sea-salt pans on a level terrace, seen from a road above: each basin at its own stage, rows of salt cones (Salinas, Guérande, Maras) |
