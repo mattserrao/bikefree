@@ -1,6 +1,6 @@
 """What lies and stands beside the road: Yaiza's white street, the wine pits and the bodega, the frozen sea with its chapel, the camels' stop, El Golfo's wall, lagoon and houses, boards."""
 import random
-from timanfaya import stretches as M, way as W
+from timanfaya import plan, stretches as M, way as W
 KIT = 'models/timanfaya/street.json'
 WIDE = {'casa0': 9.5, 'casa1': 12, 'casa2': 8, 'casa3': 14, 'casa4': 10, 'casa5': 11, 'casa6': 7.5, 'casa7': 13, 'casona0': 15, 'casona1': 12, 'casa_l0': 9.5, 'casa_l1': 14, 'casa_l2': 10, 'casa_l3': 7.5, 'casa_l4': 13}
 SQUARE = (690, 772)      # the church square, on the right
@@ -25,12 +25,13 @@ def apply(S, api):
     S['lavaSea'] = {'seed': 7, 'zones': [{'fromM': 4980, 'toM': 5400, 'wallM': [.5, 2.0], 'outM': 110, 'thick': .8, 'torn': .5}, {'fromM': 5400, 'toM': 6260, 'wallM': [1.4, 5.2], 'outM': 130, 'thick': 1.0, 'torn': .8}, {'fromM': 6260, 'toM': 7200, 'wallM': [.8, 3.8], 'outM': 120, 'thick': .9, 'torn': .65},
         {'fromM': 11330, 'toM': 12500, 'wallM': [0, 1.3], 'outM': 80, 'thick': .45, 'torn': .4}, {'fromM': 14480, 'toM': 14900, 'side': 'left', 'wallM': [0, 1.2], 'outM': 60, 'thick': .7, 'torn': .5}, {'fromM': 15300, 'toM': 17200, 'wallM': [0, 1.0], 'outM': 90, 'thick': .35, 'torn': .5}, {'fromM': 17200, 'toM': 18330, 'side': 'right', 'wallM': [.2, 2.4], 'outM': 90, 'thick': .55, 'torn': .7}, {'fromM': 18520, 'toM': 19780, 'side': 'right', 'wallM': [.2, 2.4], 'outM': 90, 'thick': .55, 'torn': .7}],
         'gaps': [[5880, 6010, 'right'], [6560, 6680, 'left']]}
-    S['winePits'] = {'fields': [{'fromM': a, 'toM': b, 'side': s, 'fromLat': 8.2, 'toLat': o} for a, b, s, o in ((1700, 4860, 'left', 300), (1700, 4860, 'right', 270))], 'gaps': [[M.BODEGA - 34, M.BODEGA + 40, 'left', 48], [2290, 2330, 'right', 34], [4140, 4180, 'left', 30]], 'windDeg': 40, 'seed': 3}
+    S['winePits'] = {'leaf': '#22381a', 'leaf2': '#40561f', 'fields': [{'fromM': a, 'toM': b, 'side': s, 'fromLat': 8.2, 'toLat': o} for a, b, s, o in ((1700, 4860, 'left', 300), (1700, 4860, 'right', 270))], 'gaps': [[M.BODEGA - 34, M.BODEGA + 40, 'left', 48], [2290, 2330, 'right', 34], [4140, 4180, 'left', 30]], 'windDeg': 40, 'seed': 3}
     # Yaiza
     A = ['casa3', 'casa0', 'casona0', 'casa6', 'casa1', 'casa4', 'casa2', 'casa7', 'casa5']; B = ['casa7', 'casa4', 'casa1', 'casa5', 'casona1', 'casa2', 'casa0', 'casa3', 'casa6']
     street(I, 16, 214, 'left', 15.5, A, R); street(I, 10, 214, 'right', 15.5, B, R); street(I, 236, 1190, 'left', 8.3, B[3:] + B[:3], R); street(I, 236, 1190, 'right', 8.3, A[2:] + A[:2], R, skip=[(SQUARE[0] - 2, SQUARE[1] + 2)])
     for a, b, s, l in ((240, 1100, 'left', 24), (240, 640, 'right', 25), (800, 1120, 'right', 25)): street(I, a, b, s, l, A if s == 'left' else B, R, wall=False, gap=(5, 16))
-    street(I, 1230, 1560, 'left', 13, ['casa5', 'casa2', 'casa7'], R, gap=(16, 34)); street(I, 1240, 1600, 'right', 12, ['casa6', 'casa3', 'casa0'], R, gap=(18, 36))
+    n0 = len(I); street(I, 1230, 1560, 'left', 13, ['casa5', 'casa2', 'casa7'], R, gap=(16, 34)); street(I, 1240, 1600, 'right', 12, ['casa6', 'casa3', 'casa0'], R, gap=(18, 36))
+    HOUSES = [(q['atM'], q['side']) for q in I[n0:]]
     for a, b, sides in ((228, 684, ('left', 'right')), (684, 780, ('left', 'right')), (780, 1194, ('left', 'right')), (13792, 14424, ('right',)), (13850, 14340, ('left',))):
         for sd in sides: [T('acera', a + 3 + 6 * k, sd, 3.62, foot=False, y=round(W.ele(a + 3 + 6 * k) - .02, 3), lean=round((W.ele(a + 6 + 6 * k) - W.ele(a + 6 * k)) / 6 * (1 if sd == 'right' else -1), 4)) for k in range(int((b - a) / 6))]
     for i in range(8):
@@ -42,6 +43,13 @@ def apply(S, api):
     for k, m in enumerate(range(262, 1180, 31)): T(('macetas', 'aloe', 'macetas', 'banco', 'buganvilla', 'gato')[k % 6], m, 'right' if k % 2 else 'left', 6.9)
     for m, s, l in ((722, 'right', 32), (740, 'right', 32), (1262, 'right', 9), (1420, 'left', 9), (1530, 'right', 10)): T('cardon' if m < 800 else 'agave', m, s, l)
     for m, s, l in ((1300, 'left', 10), (1375, 'right', 11), (1480, 'left', 11), (1600, 'right', 10), (1650, 'left', 10)): T('chumbera', m, s, l, scale=1.3)
+    # the cactus garden behind Yaiza, its white mill
+    T('molino', 1668, 'right', 19, rot=-34)
+    for i in range(3):
+        for k, m in enumerate(range(1252, 1246 + 7 * 64, 7)):
+            for s in ('left', 'right'):
+                l = 9.4 + 5.2 * i + R.uniform(-.8, .8); q = ('cardon', 'chumbera', 'aloe', 'agave', 'cardon', 'aloe', 'chumbera', 'aloe', 'macetas')[(k * 2 + i * 5 + (s == 'left')) % 9]
+                if q != 'macetas' and not (s == 'right' and 1652 < m < 1686) and not any(a - 9 < m < a + 9 and s == s2 for a, s2 in HOUSES): T(q, m + R.uniform(-2, 2), s, l, rot=R.randint(0, 359), scale=round(R.uniform(1.1, 2.0) if q in ('cardon', 'chumbera') else R.uniform(.9, 1.3), 2))
     T('drago', 640, 'left', 19, scale=1.2); T('drago', 1215, 'right', 13, scale=1.35)
     # La Geria
     b = M.BODEGA; T('bodega', b, 'left', 19); [T(n, b + d, 'left', l, rot=r) for n, d, l, r in (('barriles', -10, 15, 10), ('barriles', -13.5, 14, 30), ('tinaja', 7.5, 15.5, 0), ('prensa', 17, 13.5, 20), ('carreta', -21, 12, 70), ('cesto', -18.5, 9.5, 0), ('mesas', 11, 10.8, 0), ('macetas', 3.4, 16.6, 0), ('macetas', -3.4, 16.6, 0), ('burro', -25, 11.5, 80))]
@@ -50,12 +58,17 @@ def apply(S, api):
     T('carreta', 3790, 'left', 9.6, rot=80); T('burro', 3793.5, 'left', 9.4, rot=80)
     # the park's gate, the chapel in the black, its lizard
     for s in ('left', 'right'): T('hierro', M.LAVA - 14, s, 7.6, rot=0, foot=False, scale=1.3); T('hierro', M.UP + 420, s, 7.8, foot=False, scale=1.3)
-    T('ermita', 5962, 'right', 23, up=.25); T('lagarto', 5905, 'right', 7.6, scale=2.3, rot=200, foot=False); T('agave', 5940, 'right', 12); T('banco', 5975, 'right', 13.5)
+    T('ermita', 5962, 'right', 23, up=.25); T('agave', 5940, 'right', 12); T('banco', 5975, 'right', 13.5)
     # the camels' stop
     c = 8180; T('cartel_camello', c, 'right', 9.4, rot=20); T('sillas', c + 9, 'right', 11.5); T('sillas', c + 13, 'right', 13.5, rot=30); [T('guia', c + d, 'right', l, rot=r) for d, l, r in ((5, 10.5, 40), (16, 11, -30))]; [T('valla', c + 6 * k, 'right', 8.2) for k in range(-1, 6)]
     S['camelTrain'] = [{'path': [[8170, 21], [8250, 17], [8360, 15], [8480, 14.5], [8600, 15], [8720, 16.5], [8840, 15], [8960, 15.5], [9080, 17], [9200, 21]], 'count': 16, 'gapM': 4.8, 'atM': .40, 'mps': .8, 'riders': .8, 'scale': 1.3}]
     # the lake's crabs
     T('cangrejo', 10758, 'left', 8.0, scale=1.6, foot=False); T('cangrejo', 10812, 'left', 7.7, scale=1.3, rot=80, foot=False)
+    # the salt of Janubio: its pans, its two mills, a look-out on the road above
+    q = plan.SALT; S['saltPans'] = [{'at': [round(float(v), 7) for v in plan.ll(*q['c'])], 'headDeg': q['head'], 'halfU': q['half'][0] - 4, 'halfV': q['half'][1] - 4, 'y': q['level'], 'cellM': [16, 11.5], 'cones': 190, 'heaps': [[-60, -118, 7], [-42, -119, 5], [-74, -120, 4.5]], 'seed': 5}]
+    T('molino', 12352, 'left', 44, rot=40, scale=.9); T('molino', 12640, 'left', 30, rot=-20, scale=.9); [T('valla', 11930 + 6 * k, 'left', 7.2) for k in range(9)]; T('banco', 11950, 'left', 8.4, rot=180)
+    # the round house on the hot hill
+    T('islote', 15725, 'right', 27)
     # El Golfo: the look-out, the red wall, the houses by the sea
     S['shoreRock'] = {'walls': [{'fromM': 12800, 'toM': 13690, 'side': 'right', 'footM': 9.2, 'leanM': 13, 'seed': 4}],
         'stacks': [{'atM': m, 'right': r, 'highM': h, 'wideM': w, 'turn': t, **({'arch': True} if a else {})} for m, r, h, w, t, a in ((13560, -168, 19, 30, 70, 1), (13120, -205, 13, 12, 0, 0), (13040, -230, 9, 14, 40, 0), (13730, -150, 11, 9, 10, 0), (13780, -170, 15, 11, 80, 0), (14080, -112, 8, 8, 0, 0), (14330, -128, 12, 10, 30, 0), (14610, -140, 17, 26, 100, 1), (12960, -250, 16, 13, 0, 0), (14780, -175, 11, 12, 50, 0))]}

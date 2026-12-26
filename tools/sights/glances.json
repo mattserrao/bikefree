@@ -88,6 +88,19 @@
    "riseM": 0.6
   },
   {
+   "name": "The salt of Janubio",
+   "fromM": 12090,
+   "toM": 12340,
+   "lat": 28.977266,
+   "lon": -13.817372,
+   "topM": 61,
+   "maxDeg": 64,
+   "easeM": 60,
+   "wideDeg": 2,
+   "backM": 2,
+   "liftM": 13
+  },
+  {
    "name": "The green lagoon",
    "fromM": 13030,
    "toM": 13200,

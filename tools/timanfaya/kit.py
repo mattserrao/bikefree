@@ -124,7 +124,7 @@ def tapia(kind, far):      # 6 m of garden wall, white with a dark stone cap
 def chum(m, x, y, z, k, far, seed=0):      # a prickly pear: pads upon pads
     R = np.random.default_rng(80 + seed)
     def pad(x, y, z, r, lean, yaw, lv):
-        a = np.array([math.cos(yaw), 0, math.sin(yaw)]); up = np.array([math.sin(lean) * a[0], math.cos(lean), math.sin(lean) * a[2]]); s = np.cross(up, a); s /= np.linalg.norm(s) + 1e-9; c = np.array([x, y, z]) + up * r * .95; n = 9 if not far else 6; ring = [c + (up * math.sin(t) * 1.0 + np.cross(s, up) * math.cos(t) * .72) * r for t in np.linspace(0, 6.2832, n, endpoint=False)]; col = tint('#5d7d3e', .8 + .4 * R.random())
+        a = np.array([math.cos(yaw), 0, math.sin(yaw)]); up = np.array([math.sin(lean) * a[0], math.cos(lean), math.sin(lean) * a[2]]); s = np.cross(up, a); s /= np.linalg.norm(s) + 1e-9; c = np.array([x, y, z]) + up * r * .95; n = 9 if not far else 6; ring = [c + (up * math.sin(t) * 1.0 + np.cross(s, up) * math.cos(t) * .72) * r for t in np.linspace(0, 6.2832, n, endpoint=False)]; col = tint('#4d6a36', .8 + .4 * R.random())
         for q in (-1, 1): v = [c + s * q * r * .16] + ring; m.add(v, [s * q] * len(v), rgb(col), [k for i in range(n) for k in ((0, 1 + i, 1 + (i + 1) % n) if q < 0 else (0, 1 + (i + 1) % n, 1 + i))])
         if lv < 2:
             for q in range(2 if lv else 3): t = .5 + .9 * q + .3 * R.random(); e = c + (up * math.sin(t + .4) + np.cross(s, up) * math.cos(t + .4) * .7) * r * .9; pad(*e, r * (.74 + .12 * R.random()), lean + (q - 1) * .35, yaw + R.uniform(-.7, .7), lv + 1)
@@ -178,7 +178,7 @@ def agave(far): m = M(70); rosette(m, 0, .05, 0, 1.55, 1., 30, '#7d9a90', far, .
 def cardon(far):      # the candelabra spurge: a crown of square green pillars
     m = M(71)
     for i in range(26 if not far else 13):
-        a = i * 2.4; r = 1.15 * math.sqrt((i + .5) / 26); h = 2.7 * (1 - .35 * (r / 1.15) ** 2) * m.R.uniform(.75, 1.1); x, z = math.cos(a) * r, math.sin(a) * r; m.rod((x * .55, 0, z * .55), (x, .45, z), .075, .085, 4, '#5a7348'); m.rod((x, .42, z), (x * 1.06, h, z * 1.06), .085, .07, 4, tint('#6d8a55', m.R.uniform(.8, 1.15)))
+        a = i * 2.4; r = 1.15 * math.sqrt((i + .5) / 26); h = 2.7 * (1 - .35 * (r / 1.15) ** 2) * m.R.uniform(.75, 1.1); x, z = math.cos(a) * r, math.sin(a) * r; m.rod((x * .55, 0, z * .55), (x, .45, z), .075, .085, 4, '#46583a'); m.rod((x, .42, z), (x * 1.06, h, z * 1.06), .085, .07, 4, tint('#4f6a42', m.R.uniform(.8, 1.15)))
     return m
 @thing('chumbera', 260)
 def chumbera(far): m = M(72); [chum(m, x, 0, z, k, far, i + 5) for i, (x, z, k) in enumerate(((0, 0, 1.5), (1.1, .5, 1.1), (-1, .4, 1.25)))]; return m
@@ -237,7 +237,7 @@ def sillas(far): m = M(90); [(m.box(x, .45, 0, .8, .06, .6, WOOD), m.box(x, .45,
 def guia(far): m = M(91); person(m, 0, 0, 0, '#e8e2d2', '#4a4038', far, hat='#d8c49a', skin=2, vest='#2f4a3a', arms='down'); m.rod((.3, 0, -.15), (.42, 1.7, -.2), .02, .02, 4, WOOD); return m
 @thing('lagarto', 120, .3)
 def lagarto(far):      # a green lizard, larger than life, on a warm stone
-    m = M(92); c, c2 = '#5fa03a', '#8fc84a'; m.lathe(0, -.4, 0, [(1.15, 0), (1.05, .5), (.7, .78), (.1, .86)], 9 if not far else 6, '#4a4341'); pts = [(-1.0, .50, .5), (-.55, .60, .28), (-.1, .62, .05), (.32, .64, -.12), (.62, .72, -.22), (.85, .74, -.30)]; rr = [.03, .09, .15, .15, .10, .11]
+    m = M(92); c, c2 = '#4c5c30', '#66723a'; m.lathe(0, -.4, 0, [(1.15, 0), (1.05, .5), (.7, .78), (.1, .86)], 9 if not far else 6, '#4a4341'); pts = [(-1.0, .50, .5), (-.55, .60, .28), (-.1, .62, .05), (.32, .64, -.12), (.62, .72, -.22), (.85, .74, -.30)]; rr = [.03, .09, .15, .15, .10, .11]
     for (a, b), (r0, r1) in zip(zip(pts, pts[1:]), zip(rr, rr[1:])): m.rod(a, b, r0, r1, 8 if not far else 5, c)
     m.ball(.92, .76, -.33, .13, c2, 8 if not far else 5, sy=.75); m.lathe(.92, .76, -.33, [(.12, 0), (.02, .22)], 6, c2, axis=(.9, -.05, -.35)); [m.ball(.95 + q * .0, .84, -.33 + q * .09, .03, '#1a1a14', 5) for q in (-1, 1)]; [m.ball(p[0], p[1] + r * .9, p[2], .05, '#2f7ac0', 5) for p, r in list(zip(pts, rr))[1:5]]
     for x, z, q in ((.42, -.12, 1), (.42, -.12, -1), (-.2, .1, 1), (-.2, .1, -1)): m.rod((x, .60, z), (x + .12, .56, z + q * .30), .045, .035, 4, c); m.rod((x + .12, .56, z + q * .30), (x + .28, .44, z + q * .36), .035, .03, 4, c)
@@ -266,6 +266,25 @@ def hierro(far):      # a bird of iron with wings of flame
     return m
 @thing('burro', 260, .7)
 def burro(far): m = M(98); c = '#8a7a6c'; m.lathe(0, .95, -.65, [(.05, 0), (.27, .12), (.30, .6), (.28, 1.2), (.05, 1.35)], 8 if not far else 5, c, axis=(0, 0, 1)); m.rod((0, 1.1, -.55), (0, 1.55, -1.0), .17, .13, 6, c); m.rod((0, 1.6, -.95), (0, 1.35, -1.45), .14, .08, 6, c); [m.lathe(q * .08, 1.65, -.98, [(.05, 0), (.06, .15), (.001, .36)], 4, c) for q in (-1, 1)]; [m.rod((q * .16, .9, z), (q * .16, 0, z), .07, .045, 5, c) for q in (-1, 1) for z in (-.45, .5)]; [m.lathe(q * .42, .72, 0, [(.2, 0), (.26, .4), (.27, .45)], 8, '#b08a4e') or [m.ball(q * .42 + m.R.uniform(-.1, .1), 1.2, m.R.uniform(-.12, .12), .09, '#4a2a5a', 5) for _ in range(5)] for q in (-1, 1)]; m.rod((0, 1.05, .68), (0, .5, .85), .03, .04, 4, '#4a4038'); return m
+
+
+@thing('molino', 3000, 0)
+def molino(far):      # a white windmill: a round tower, a cap of dark boards, six lattice sails hung with canvas
+    m = M(99); s = 20 if not far else 9; m.lathe(0, -.8, 0, [(3.5, 0), (3.45, 1.2), (3.3, 1.25), (2.55, 9.2), (2.7, 9.25), (2.7, 9.6), (2.4, 9.65)], s, WHITE); m.lathe(0, -.8, 0, [(3.56, 0), (3.52, 1.2), (3.3, 1.24)], s, BASALT); m.lathe(0, 8.8, 0, [(2.95, 0), (2.75, .5), (1.5, 2.2), (.25, 3.3), (.001, 3.6)], s, '#5a4334')
+    for y, a in ((0, 0), (3.6, .5), (3.6, -1.1), (6.3, 0)): r = 3.42 - .096 * (y + .8) if y else 3.42; w, h = (1.25, 2.3) if not y else (.8, 1.0); dx, dz = math.sin(a), -math.cos(a); px, pz = math.cos(a), math.sin(a); both(m, *[(dx * (r + .10) + px * q * w / 2, y + v, dz * (r + .10) + pz * q * w / 2) for q, v in ((-1, .1), (1, .1), (1, h), (-1, h))], GREEN if not y or a else GLASS)
+    cz, cy = -3.35, 10.1; m.rod((0, cy, -1.5), (0, cy, cz - .4), .22, .20, 7 if not far else 5, WOOD); m.ball(0, cy, cz - .3, .36, WOOD, 8 if not far else 5)
+    for i in range(6):
+        a = i * math.pi / 3 + .26; u = np.array([math.cos(a), math.sin(a), 0]); v = np.array([-math.sin(a), math.cos(a), 0]); o = np.array([0, cy, cz]); f = lambda p, q: tuple(o + u * p + v * q); m.rod(f(.2, 0), f(5.9, 0), .085, .05, 5 if not far else 3, WOOD); both(m, f(1.2, .06), f(5.6, .06), f(5.6, 1.35), f(1.2, .95), '#e6dfcd' if i % 2 == 0 else '#d6ccb4')
+        if not far: [m.rod(f(1.2 + .73 * k, -.12), f(1.2 + .73 * k, 1.0 + .065 * k), .028, .028, 3, WOOD) for k in range(7)]; m.rod(f(1.2, .98), f(5.6, 1.38), .03, .03, 3, WOOD)
+    m.rod((0, 10.4, 2.0), (0, 1.2, 6.4), .12, .10, 5, WOOD); return m
+@thing('islote', 4200, 0, [26, '#ffb469', 1.1, 3.2])
+def islote(far):      # the round house on the hot hill: walls of dark stone, a ring of lit glass, people at the rail and the oven over the volcano's own heat
+    m = M(100); s = 40 if not far else 16; R0 = 9.5; tone = tint(BASALT, 1.25); m.lathe(0, -1.6, 0, [(R0 + 3.2, 0), (R0 + 3.0, 2.0), (R0 + 2.4, 2.1), (.01, 2.1)], s, tone); m.lathe(0, .5, 0, [(R0, 0), (R0, 1.0)], s, tone); [m.quad(*[(math.cos(a) * (R0 - .1), y, math.sin(a) * (R0 - .1)) for a, y in ((a0, 1.5), (a1, 1.5), (a1, 3.7), (a0, 3.7))], ('#ffb060', '#f09a48', '#ffc27a', '#d8803a', '#ffb868')[(i * 7) % 5], (.42, .30, .5, .2, .36)[(i * 7) % 5], both=True) for i in range(s) for a0, a1 in ((i / s * 6.2832, (i + 1) / s * 6.2832),)]; m.lathe(0, 3.7, 0, [(R0 - .6, .02), (R0 + 1.5, .10), (R0 + 1.6, .2), (R0 + 1.5, .55), (.01, 1.3)], s, CREAM); m.lathe(0, 3.68, 0, [(R0 + 1.45, .1), (R0 - .3, 0)], s, '#c8a070'); m.lathe(0, 4.8, 0, [(3.0, 0), (2.9, 1.3), (3.2, 1.4), (.01, 1.9)], s, WHITE)
+    for i in range(s): a = i / s * 6.2832; m.box(math.cos(a) * R0, 1.4, math.sin(a) * R0, .16, 2.4, .16, tone)
+    m.ring(0, 2.9, 0, R0, .05, s, tone, axis=(0, 1, 0), sides=4)
+    for i in range(s): a = i / s * 6.2832; b = (i + 1) / s * 6.2832; m.rod((math.cos(a) * (R0 + 2.7), 1.35, math.sin(a) * (R0 + 2.7)), (math.cos(b) * (R0 + 2.7), 1.35, math.sin(b) * (R0 + 2.7)), .05, .05, 4, '#3a3433'); m.rod((math.cos(a) * (R0 + 2.7), .5, math.sin(a) * (R0 + 2.7)), (math.cos(a) * (R0 + 2.7), 1.35, math.sin(a) * (R0 + 2.7)), .035, .035, 3, '#3a3433')
+    for k, (a, c) in enumerate(((-1.9, '#c8443a'), (-1.72, '#e8e0d0'), (-1.3, '#3a6a9a'), (-1.0, '#d8a03a'), (-2.4, '#5a8a5a'))): n = len(m.V); person(m, math.cos(a) * (R0 + 1.9), math.sin(a) * (R0 + 1.9), math.degrees(a) + 90, c, '#3a3f4a', far, skin=k % 4); m.V[n:] = [np.array([v[0], v[1] + .5, v[2]]) for v in m.V[n:]]
+    ox = -R0 - 7; m.lathe(ox, -.6, -3, [(2.3, 0), (2.1, 1.5), (1.7, 1.55)], 16 if not far else 8, tone); m.lathe(ox, .9, -3, [(1.7, 0), (.01, .02)], 16 if not far else 8, '#ff7a2a', 1); [m.rod((ox - 1.7 + .34 * i, 1.02, -4.6), (ox - 1.7 + .34 * i, 1.02, -1.4), .03, .03, 3, '#1a1817') for i in range(11 if not far else 4)]; person(m, ox + 2.8, -3.4, 90, '#f2efe6', '#2a2a2e', far, arms='fwd', skin=1); return m
 
 
 def main():

@@ -10,7 +10,7 @@ class stretches:
 def sights(sight):
     from timanfaya import plan
     S = lambda n, x, y, h, w, foot: {**sight(n, *[round(float(v), 5) for v in plan.ll(x, y)], heightM=h, wideM=w), 'footM': foot}; C = {c[0]: c for c in plan.cones()}
-    return [S('Montañas del Fuego', C['Caldera del Fuego'][1], C['Caldera del Fuego'][2], 390, 1500, 264), S('Caldera Roja', *C['Caldera Roja'][1:3], 124, 520, 250), S('La Geria', 2850, 1450, 40, 700, 214)]
+    return [S('Montañas del Fuego', C['Caldera del Fuego'][1], C['Caldera del Fuego'][2], 390, 1500, 264), S('Caldera Roja', *C['Caldera Roja'][1:3], 124, 520, 250)]
 
 
 def dress(S, api):

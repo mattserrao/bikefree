@@ -545,13 +545,15 @@ export class StylizedTerrain {
       if (this.config.icebergs) yield { wait: import('./toolbox/effects/icebergs.js').then((x) => { (this._ownFx ||= []).push(new x.Icebergs(this.group, this.config.icebergs, o)); }) };
     }
     // [timanfaya treatment, 25 Dec 2026] a burning volcano and its rivers, a road through a lava tube, wine pits in black ash, a frozen sea of lava
-    if (this.config.lavaFire || this.config.lavaTube || this.config.winePits || this.config.lavaSea || this.config.camelTrain || this.config.shoreRock) {
+    if (this.config.lavaFire || this.config.lavaTube || this.config.winePits || this.config.lavaSea || this.config.camelTrain || this.config.shoreRock || this.config.saltPans || this.config.hornitos) {
       const o = { frameAt: (s) => this.landscape.frameAt?.(s), toLocal: (la, lo) => this.proj.toLocal(la, lo), heightAt: (x, z) => this.landscape.heightAt(x, z), land: () => this.drawnLand, uTime: this.uniforms.uTime, low: this.qualityKey === 'low', engine: !!this.config.engine2, roadNear: (x, z, r) => { const h = this.index.nearest(x, z, r); return h && { d: h.d, s: this.route.dist[h.i] }; }, whereAt: (p) => { const h = this.index.nearest(p.x, p.z, 160); return h ? this.route.dist[h.i] : null; } };
       if (this.config.lavaSea && o.frameAt(0)) yield { wait: import('./toolbox/landscape/lava-sea.js').then((x) => { (this._ownFx ||= []).push(new x.LavaSea(this.group, this.config.lavaSea, o)); }) };
       if (this.config.winePits) yield { wait: import('./toolbox/landscape/wine-pits.js').then((x) => { (this._ownFx ||= []).push(new x.WinePits(this.group, this.config.winePits, o)); }) };
       if (this.config.lavaTube && o.frameAt(0)) yield { wait: import('./toolbox/landscape/lava-tube.js').then((x) => { (this.lineside ||= []).push(new x.LavaTube(this.group, this.config.lavaTube, o)); }) };
       if (this.config.shoreRock && o.frameAt(0)) yield { wait: import('./toolbox/landscape/shore-rock.js').then((x) => { (this._ownFx ||= []).push(new x.ShoreRock(this.group, this.config.shoreRock, o)); }) };
       if (this.config.camelTrain && o.frameAt(0)) yield { wait: import('./toolbox/life/camel-train.js').then((x) => { (this._ownFx ||= []).push(new x.CamelTrains(this.group, this.config.camelTrain, o)); }) };
+      if (this.config.saltPans) yield { wait: import('./toolbox/landscape/salt-pans.js').then((x) => { (this._ownFx ||= []).push(new x.SaltPans(this.group, this.config.saltPans, o)); }) };
+      if (this.config.hornitos && o.frameAt(0)) yield { wait: import('./toolbox/landscape/hornitos.js').then((x) => { (this._ownFx ||= []).push(new x.Hornitos(this.group, this.config.hornitos, o)); }) };
       if (this.config.lavaFire) yield { wait: import('./toolbox/effects/lava-fire.js').then((x) => { const F = new x.LavaFire(this.group, this.config.lavaFire, o); (this.lineside ||= []).push(F); }) };
     }
     if (this.config.murals?.length && globalThis.document) { let M = null; yield { wait: import('./toolbox/roadside/murals.js').then((x) => { M = x; }) }; (this._ownFx ||= []).push(new M.Murals(this.group, this.config.murals, { frameAt: (s) => this.landscape.frameAt(s), low: this.qualityKey === 'low', town: this.oldTown?.plan.houses, houseOf: this.oldTown?.houseOf })); }   // [km18 treatment]

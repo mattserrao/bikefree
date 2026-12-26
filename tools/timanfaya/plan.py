@@ -64,6 +64,7 @@ ARM = dict(at=18480, half=9.5, line=[(18560, 17, 6), (18520, 13, 8), None, (1845
 COAST = [(-9200, -9000), (-7600, -4200), (-6500, -1500), (-6000, 600), (-5760, 1700), (-5640, 2250), (-5560, 2620), (-5585, 2900), (-5590, 3150), (-5560, 3420), (-5490, 3700), (-5360, 4080), (-5240, 4330), (-5120, 4620), (-5030, 4900), (-5080, 5250), (-5200, 5700), (-5000, 6200), (-4500, 6900), (-3400, 7900), (-1600, 9000), (1400, 10500), (6000, 13500), (14000, 19000)]
 LAGOON = dict(c=(-5492, 3215), half=(34, 118), level=1.6)      # El Golfo's green water, between the road and the black beach
 TUNNEL = (10420, 11130)
+SALT = dict(c=(-5111, 2423), head=275.7, half=(156, 128), level=61.0)      # the salt pans of Janubio, on a terrace over the sea, left of km 12.5 and below the road from km 11.6
 LAKE = (10740, 10930)      # where the tunnel opens into a cavern with still water on the left
 # the stretches of the ride by this file's own metres (way.py turns them into the app's)
 YAIZA, GERIA, LAVA, CRATERS, GOLFO, ASH, FUEGO = (0, 1550), (1700, 4900), (4950, 7250), (7300, 10350), (12900, 14900), (15000, 17000), (17000, 20250)

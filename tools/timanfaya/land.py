@@ -89,6 +89,9 @@ def shape(X, Y, h, coarse=False):
     g = S(12600, 12900, m) * S(15200, 14900, m) * (side < 0); drop = np.maximum(road - .5 - .98 * np.clip(r - 8.4, 0, None), 2.2 + 1.2 * noise(X, Y, 40, 25)); h = h + (np.minimum(h, drop) - h) * g
     g2 = F['north'] * (side < 0) * S(2600, 1500, r); h = h + (np.minimum(h, np.maximum(road - 1.0 - .035 * np.clip(r - 14, 0, None), 3)) - h) * g2      # (open to the north-west: the lava's way into the sea is seen)
     inland = np.clip(-sea, 0, None); h = np.where(sea < 0, np.minimum(h, np.maximum(.25 + .055 * np.minimum(inland, 60) + np.maximum(inland - 60, 0) * .42, 0) + (r < 60) * 90 * S(60, 20, r)), h); h = np.where(sea >= 0, -(1. + np.minimum(sea * .07, 34)), np.maximum(h, .2))
+    # the salt pans' terrace: level, the ground round it never in the way of the eye from the road above
+    q = plan.SALT; a = math.radians(q['head']); dx, dy = X - q['c'][0], Y - q['c'][1]; u = np.abs(dx * math.sin(a) + dy * math.cos(a)) - q['half'][0]; v = np.abs(dx * math.cos(a) - dy * math.sin(a)) - q['half'][1]; out = np.hypot(np.clip(u, 0, None), np.clip(v, 0, None)); lvl = q['level'] - .7
+    bowl = np.maximum(lvl + .07 * out, (road_line().near(X, Y)[3][..., 2] - .6 - .8 * np.clip(r - 10, 0, None))); h = np.where((sea < 0) & (out < 380), h + (np.clip(h, lvl - .45 * out, np.maximum(bowl, lvl)) - h) * S(380, 260, out) * S(6, 11, r) * (side < 0), h); h = np.where((out < 9) & (r > 12), lvl, h)
     ids = np.zeros(h.shape, np.uint8); L = plan.LAGOON; cx, cy = L['c']; ex, ey = L['half']; tw = .10; u = np.hypot(((X - cx) + (Y - cy) * tw) / (ex * (1 + .20 * np.sin((Y - cy) / 47))), (Y - cy) / ey) + .05 * noise(X, Y, 30, 26); w = (u < 1) & (sea < -6); ids[w] = 1; h = np.where(w, L['level'] - .5 - np.minimum(4.5 * (1 - u), 3.2), h); h = np.where(~w & (u < 1.45) & (sea < -4), np.clip(h, L['level'] + .35, None), h)
     # the beds of the burning rivers, with banks of crust
     for q in (river(R), arm(R)):

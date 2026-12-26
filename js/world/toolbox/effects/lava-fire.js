@@ -1,7 +1,7 @@
 // A volcano that burns: fountains of lava that throw glowing clots high over a crater, smoke lit red from below, rivers of lava, sparks and ash in the air, and the light of all this on the road, the rocks and the riders. [timanfaya treatment, 25 Dec 2026]
 //
-//   scene "lavaFire": { "rivers": [{ "line": [[lat, lon, half its width in m, height of its surface], …] downstream, "hot": 0–1 how much of it lies open, .5 }],
-//     "fountains": [{ "at": [lat, lon], "y": height of its vent, "highM": 220, "wideM": 26, "clots": 900, "lean": [m east, m south] the wind carries it, "fromM", "fullM": between these metres of the ride it grows, "part": a clock of its own, 0–1 }],
+//   scene "lavaFire": { "rivers": [{ "line": [[lat, lon, half its width in m, height of its surface, or nothing: it lies on the ground], …] downstream, "lamp": true lights the road like the first one, "hot": 0–1 how much of it lies open, .5 }],
+//     "fountains": [{ "at": [lat, lon], "y": height of its vent, "highM": 220, "wideM": 26, "clots": 900, "lean": [m east, m south] the wind carries it, "fromM", "fullM": between these metres of the ride it grows, "part": a clock of its own, 0–1, "seenM": not drawn from farther off }],
 //     "smoke": { "at", "y", "highM", "wideM", "puffs", "wind": [m east, m south] }, "steam": [{ "at", "y", "highM", "wideM", "puffs" }] red-lit steam, where lava meets the sea,
 //     "nightM": [from, to] metres between which its light takes over from the day's, "sparks": [from, to, how many] metres where sparks and ash fall round the rider, "k": strength of its light, 1 }
 //   const F = new LavaFire(parent, cfg, { toLocal, whereAt, uTime, low, engine })      F.tick(dt, camera) · F.light(sun, sky) · F.dispose()
@@ -46,10 +46,10 @@ const SPARK_V = /* glsl */`${HEAD}attribute vec4 aS; uniform float uT, uN, uH; u
 const SPARK_F = `${FHEAD}uniform float uGain; varying float vA, vE; void main(){\n#include <logdepthbuf_fragment>\nfloat r = length(gl_PointCoord - .5) * 2., a = (1. - smoothstep(.4, 1., r)) * vA; if (a < .02) discard; gl_FragColor = vE > .5 ? vec4(vec3(1.9, .50, .07) * uGain, a) : vec4(vec3(.020, .017, .016), a * .75);${TAIL}`;
 
 export class LavaFire {
-  constructor(parent, cfg, { toLocal, whereAt, uTime, low = false, engine = true }) {
+  constructor(parent, cfg, { toLocal, whereAt, heightAt, uTime, low = false, engine = true }) {
     this.c = cfg; this.whereAt = whereAt; this.group = new THREE.Group(); this.group.name = 'Burning volcano'; parent.add(this.group); this.t = 0; this.engine = engine; this.low = low; this.gain = engine ? .26 : .8; this.s = 0; const at = (p) => toLocal(p[0], p[1]);
-    this.rivers = (cfg.rivers || []).map((r, i) => new LavaRiver(this.group, r.line.map((p) => { const q = at(p); return [q.x, q.z, p[2], p[3]]; }), { uTime, gain: this.gain, hot: r.hot ?? .5, speed: r.speed ?? 1, name: `Lava river ${i}`, step: low ? 9 : 5 }));
-    this.rows = (this.rivers[0]?.rows || []).filter((_, i) => i % 3 === 0); const quad = [-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], R = (n) => { let q = n; return () => (((q = (q * 16807) % 2147483647) - 1) / 2147483646); };
+    this.rivers = (cfg.rivers || []).map((r, i) => new LavaRiver(this.group, r.line.map((p) => { const q = at(p); return [q.x, q.z, p[2], p[3] ?? (heightAt?.(q.x, q.z) ?? 0) + .20]; }), { uTime, gain: this.gain, hot: r.hot ?? .5, speed: r.speed ?? 1, name: `Lava river ${i}`, step: r.lamp ? 2 : low ? 9 : 5 }));
+    this.rows = this.rivers.flatMap((r, i) => (i && !cfg.rivers[i].lamp ? [] : r.rows.filter((_, k) => k % 3 === 0))); const quad = [-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], R = (n) => { let q = n; return () => (((q = (q * 16807) % 2147483647) - 1) / 2147483646); };
     this.fountains = (cfg.fountains || []).map((f, i) => {
       const q = at(f.at), U = { uT: { value: 0 }, uH: { value: f.highM ?? 200 }, uW: { value: f.wideM ?? 26 }, uK: { value: 0 }, uLean: { value: new THREE.Vector2(...(f.lean || [0, 0])) }, uGain: { value: this.gain * 1.5 }, uSeed: { value: i * 7.7 }, uNight: { value: 0 }, uPx: { value: .0016 } }, n = Math.round((f.clots ?? 900) * (low ? .4 : 1)), g = new THREE.InstancedBufferGeometry(), r = R(911 + i * 77), s = new Float32Array(n * 4); for (let k = 0; k < n * 4; k++) s[k] = r();
       g.setAttribute('position', new THREE.Float32BufferAttribute(quad, 3)); g.setIndex([0, 1, 2, 0, 2, 3]); g.setAttribute('aS', new THREE.InstancedBufferAttribute(s, 4)); g.instanceCount = n;
@@ -66,7 +66,7 @@ export class LavaFire {
   light(sun, sky) { this.day[0].copy(sun).multiplyScalar(.30); this.day[1].copy(sky).multiplyScalar(.95); }
   tick(dt, camera) {
     const e = camera?.position || camera; if (!e) return; const s = this.whereAt?.(e); if (s != null) this.s = s; this.t = (this.t + Math.min(dt, .25)) % 3600; const [a, b] = this.c.nightM || [0, 1], night = ss(a, b, this.s), k = this.c.k ?? 1; let power = 0;
-    for (const q of this.fountains) { const on = grownAt(this.s, q.f), K = on * fountainPulse(this.t, q.f.part || 0); q.U.uT.value = this.t + (q.f.part || 0) * 30; q.U.uK.value = K; q.U.uNight.value = .25 + .75 * night; q.clots.visible = q.body.visible = K > .02; power = Math.max(power, K * (q.f.highM ?? 200) / 200); }
+    for (const q of this.fountains) { const on = grownAt(this.s, q.f), K = on * fountainPulse(this.t, q.f.part || 0); q.U.uT.value = this.t + (q.f.part || 0) * 30; q.U.uK.value = K; q.U.uNight.value = .25 + .75 * night; q.clots.visible = q.body.visible = K > .02 && (!q.f.seenM || Math.hypot(q.body.position.x - e.x, q.body.position.z - e.z) < q.f.seenM); power = Math.max(power, K * (q.f.highM ?? 200) / 200); }
     const red = night * Math.min(1.2, .25 + power);
     for (const P of [this.smoke, ...this.steam]) { if (!P) continue; P.time += dt; const U = P.U; U.uLit.value.copy(this.day[0]).multiplyScalar(1 - night).add(_c.setRGB(.95, .125, .018).multiplyScalar(red * (P === this.smoke ? .55 : .7))); U.uSky.value.copy(this.day[1]).multiplyScalar(1 - .55 * night).add(_c.setRGB(.20, .022, .006).multiplyScalar(red * .7)); if (night > .5) P.sun(0, -1, 0); else P.sun(-.9, .25, .1); }
     // the two lamps beside the rider: on the river, a little ahead and a little behind

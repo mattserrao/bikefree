@@ -596,6 +596,8 @@ js/world/toolbox/
 | `landscape/lava-sea.js` | `lavaSea` | [timanfaya] Frozen lava by the slab beside a road, its torn edge as high as wanted. Skin: `js/engine/lava-skin.js` |
 | `landscape/wine-pits.js` | `winePits` | [timanfaya] La Geria's vines, each in a pit of ash behind a half-moon of stones, by the thousand |
 | `landscape/shore-rock.js` | `shoreRock` | [timanfaya] A wall of coloured tuff beds beside a coast road; lava stacks and arches in the surf |
+| `landscape/salt-pans.js` | `saltPans` | [timanfaya] Sea-salt pans on a level terrace, seen from a road above: each basin at its own stage, rows of salt cones (Salinas, Guérande, Maras) |
+| `landscape/hornitos.js` | `hornitos` | [timanfaya] Chimneys of spattered lava beside a road, cold or burning; small `lavaFire.fountains` with `seenM` play on them (Etna, Hawaiʻi, Iceland) |
 | `life/camel-train.js` | `camelTrain` | [timanfaya] Camels in single file with people in their side seats (Merzouga, Dadès) |
 | `effects/ground-steam.js` | `groundSteam` | [hellsgate treatment, 25 Dec 2026] Hot ground that steams beside a road: `vents` that breathe all day and `bursts` that blow while the rider is on their stretch. One draw for the vents, one a burst |
 | `effects/soft-puffs.js` | (code) | [hellsgate treatment] Soft lit puffs in one draw, for steam, dust or smoke: `set(i, x, y, z, birth, high, wide, thick)` |
