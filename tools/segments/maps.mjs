@@ -641,7 +641,7 @@ export const MAPS = {
     },
   },
   kanab: {
-    kind: 'scene', name: 'Kanab Canyon', banner: US, retired: 'retired-outwest.json',
+    kind: 'scene', name: 'Kanab Canyon', banner: US,
     climbs: [{ name: "The range", sub: 'Past the great arch and the first ranches', fromM: 3300, toM: 7200, slackM: 250 }, { name: "Kanab Creek Canyon", sub: 'Between the walls to Hoodoo Rim', fromM: 8280, toM: 11950, slackM: 250 }],
     achievements(ctx) {
       const A = [], { sets } = ctx, c = seg(ctx, "Kanab Creek Canyon");
@@ -652,7 +652,7 @@ export const MAPS = {
     },
   },
   buttevalley: {
-    kind: 'scene', name: 'Butte Valley', banner: US,
+    kind: 'scene', name: 'Butte Valley', banner: US, retired: 'retired-outwest.json',   // ([retired routes, 26 Dec 2026] Kanab Canyon showed them before)
     climbs: [],
     sprints: [{ name: "Totem Spire", sub: 'Gravel, flat out along the back road', a: 12600, b: 14200, lengthM: 600, maxAvg: 6 }, { name: "Movie street", sub: 'Between the false fronts to the line', a: 19100, b: 19820, lengthM: 500, maxAvg: 6 }],
     achievements(ctx) {

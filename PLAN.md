@@ -4149,6 +4149,13 @@ One damp road surface with about 200 junctions, PPG Place as mirrored glass, the
 - [x] Shared engine: distance to the road line for trees and poles, heights kept for things at sea, homes by their front door, rock, wet roads, own weather on five routes, Uyuni's gold and mirror
 - [ ] Still open: famous sights, repeated faults, the weakest routes (Project doc route-audit-fixes-2026-12-23)
 
+## v1.132.0 — Eight routes retired (branch `retire-five-routes-test`, PR #388, 26 Dec)
+Owner: "move those 5 off the main game and into deprecated", then "Add the three you picked". Off the menu, files kept: Mount Lemmon · Windy Point, Franschhoek Pass, Queenstown, Buttertubs, Ushuaia, Jaizkibel, Cipressa e Poggio, Kanab Canyon. 101 routes stay (2,328 km), and Osnabrück as a draft.
+- **To retire a route:** `"retired": true` in `routes/catalog.json`, then `RETIRED` in `js/race/tours.js` (its neighbour) and `gone` in `js/settings.js`, its tours, its region in `routes/general-achievements.json`, a second way to its kit in `js/kit/catalog.js`; rebuild with `build_routes.mjs`, `build_segments.mjs <ids>`, `build_routes.mjs`. `test/retired-routes.test.mjs` finds what was missed. The same steps back bring one back.
+- **Tours:** New Zealand, South Africa, Patagonia and Spain have three stages, Canyon Country two; Snaefell opens the Tour of the Isles, the Amalfi Coast the Corsa delle Quattro Terre. Tours under way and riders' own are carried over (`stagesNow`).
+- **Kept:** what was earned (shown as "retired route"), kit, distance, countries. Nineteen kit items are earned on neighbouring routes. The old Out West map's rides and achievements sit with Butte Valley.
+- **Not checked:** a phone, a real tour under way.
+
 ## v1.131.0 — Hải Vân Pass: the Pittsburgh treatment (branch `treat-haivan-test`, PR #374, 26 Dec)
 
 - Accepted by the owner on 26 Dec 2026. Lăng Cô's lagoon in the sun, forest, into the cloud at km 7 with two openings, through the old brick gate on the pass, then a clear late morning over the bay of Đà Nẵng, down to Nam Ô and a finish on the beach.
