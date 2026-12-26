@@ -6,7 +6,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); G = land.GAP
 
 def apply(S, api):
     END, FIN, NUS = api['END'], api['FIN'], api['NUS']
-    S['wallGoats'] = [{'fromM': G - 128, 'overM': 40, 'toM': G + 330, 'paths': json.load(open(os.path.join(HERE, 'goats.json'))), 'kind': ['goatBrown', 'goatWhite', 'goatBrown'], 'leadM': 17, 'longM': 40, 'out': [-9, 5], 'dropM': 25, 'scale': 1.25}]
+    S['wallGoats'] = [{'fromM': G - 128, 'overM': 40, 'toM': G + 388, 'paths': json.load(open(os.path.join(HERE, 'goats.json'))), 'kind': ['goatBrown', 'goatWhite', 'goatBrown'], 'leadM': 17, 'longM': 40, 'out': [-9, 5], 'dropM': 25, 'scale': 1.25}]
     glide = lambda m, side, l, n, alt, r, big: {'kind': 'gliders', 'kit': 'mv_paraglider', 'label': 'paragliders over the bends', 'center': {'atM': m, 'side': side, 'lateralM': l}, 'count': n, 'alt': alt, 'r': r, 'spread': 70, 'speed': 8, 'bank': .26, 'bob': 14, 'scale': big, 'when': 'day'}
     S['life'].setdefault('movers', []).extend([glide(7420, 1, 60, 5, [70, 150], [70, 170], 1.7), glide(6300, -1, 130, 4, [90, 190], [80, 200], 1.7)])
     S['life'].update(eagles=4, ravens=6)

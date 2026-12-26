@@ -5,7 +5,7 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from shapely.geometry import LineString, Point, box
 from shapely import affinity
-from sacalobra import way as W
+from sacalobra import terraces, way as W
 ROAD = LineString([W.plan(m) for m in range(0, int(W.END) + 1, 3)])
 SIZE = {'sc_casa1': (16.5, 8.4), 'sc_casa2': (13.5, 8.6), 'sc_casa4': (9.5, 7.8), 'sc_casa6': (14.5, 8.8), 'sc_casa7': (13, 8.6), 'sc_caseta': (9, 6.5), 'sc_marge': (8.1, 5.3), 'sc_mirador': (12, 2)}; LOOSE = {'sc_punxada': 1.6, 'sc_bicis': 1.9, 'sc_ombra': 4, 'sc_barca0': 3, 'sc_barca1': 3, 'sc_barca2': 3}
 
@@ -23,7 +23,10 @@ if __name__ == '__main__':
     def seen(x, z, r=40): near[np.nonzero(np.hypot(W.X - x, W.Z - z) < r)[0][:len(near)]] = True
     for q in S['roadKit']['items']:
         a = q['asset']
-        if a in ('sc_pont', 'sc_moll'): continue
+        if a.startswith('sc_tanca'):      # (a long wall: seen all along it)
+            for l, ms in terraces.walls(int(a[8:])): near[int(ms[0]):int(ms[-1]) + 1] = True
+            continue
+        if a in ('sc_pont', 'sc_moll', 'sc_tuent'): continue
         p = foot(q); d = ROAD.distance(p); c = p.centroid; m = float(W.near(np.array(c.x), np.array(c.y))[1])
         if d < 4.3: bad += 1; print(f'{m / 1000:7.3f}  {a:12} {d:.1f} m from the road\'s middle')
         for b, o in T:

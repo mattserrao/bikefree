@@ -47,9 +47,12 @@ def apply(S, api):
         if not walls(i): continue
         sd = 'right' if s > 0 else 'left'; x, z = W.plan((a + b) / 2); pin(S, f'sc_tanca{i}', x, z, W.ele((a + b) / 2), 0, foot=False, held=True)
         S['treeRows'] = S.get('treeRows', []) + [row(a, b, 11, 16.5, sd, ['olivo0', 'olivo1'], 1.15, 34, .25)]
-    for m, sd, l, n, t in ((1574, None, 15.5, 'sc_bar', 0), (690, None, 12, 'sc_caseta', 8), (930, None, 13, 'sc_casa7', 0), (2005, None, 12, 'sc_caseta', -6), (3560, None, 12.5, 'sc_caseta', 10), (3930, None, 15, 'sc_casa1', 0), (3950, None, 27, 'sc_casa6', 14), (4560, None, 12.5, 'sc_caseta', -8), (5000, None, 13, 'sc_casa4', 6), (4790, None, 12.5, 'sc_caseta', 5), (5760, 'right', 12.5, 'sc_caseta', -12)):
+    for m, sd, l, n, t in ((1574, None, 15.5, 'sc_bar', 0), (690, None, 12, 'sc_caseta', 8), (930, None, 13, 'sc_casa7', 0), (2005, None, 12, 'sc_caseta', -6), (3560, None, 12.5, 'sc_caseta', 10), (3930, None, 15, 'sc_casa1', 0), (3950, None, 27, 'sc_casa6', 14), (4560, None, 12.5, 'sc_caseta', -8), (5000, None, 13, 'sc_casa4', 6), (4790, None, 12.5, 'sc_caseta', 5), (5760, 'right', 12.5, 'sc_caseta', -12), (7260, 'right', 12.5, 'sc_caseta', 10), (8480, 'right', 12.5, 'sc_caseta', -8)):
         sd = sd or hill(m); put(S, n, m, sd, l, rot=t, up=.15)
     for m in (640, 1236, 1660, 3630, 4210): put(S, 'sc_olivar', m, hill(m), 9.6, up=.05)
     # wind-bent pines where the rock beside the bends was bare
     S['treeRows'] += [row(a, b, 13, 9.5, 'right', ['pinocarrasco0'], .9, 15, .2) for a, b in ((6170, 6330), (7690, 7790))]
+    # the turning to Cala Tuent, open to the road
+    x, z = W.plan(2060); pin(S, 'sc_tuent', x, z, W.ele(2060), 0, foot=False, held=True)
+    for g in S['mountainRoad']['guardwalls']: g['gaps'] = g.get('gaps', []) + [{'fromM': 2036, 'toM': 2076, 'side': -1}]
     put(S, 'sc_mirador', 2688, 'left', 13.5, face='away'); put(S, 'sc_bicis', 2674, 'left', 8.6); put(S, 'sc_punxada', 4146, hill(4146), 6.9)

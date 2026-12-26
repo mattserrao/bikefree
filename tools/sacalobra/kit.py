@@ -152,6 +152,24 @@ def olivar(far):      # the olives are being pruned: a ladder, a net on the grou
     T.person(m, -.9, .2, 160, '#c8d4dc', '#4a5568', far, hat='#e8d9a8', arms='fwd', k=1.06); T.person(m, .3, -.9, 210, '#b8503a', '#3a3f4a', far, hat='#e8d9a8', arms='down', k=1., skin=1); m.box(2.9, 0, .5, .08, 2.6, .08, '#8a6a42'); m.box(3.35, 0, .5, .08, 2.6, .08, '#8a6a42'); [m.box(3.12, .4 + .42 * i, .5, .42, .05, .05, '#9a7a50') for i in range(5)]; return m
 
 
+LANE = [(2050, -2.2), (2057, -5), (2066, -9.5), (2078, -15), (2092, -21), (2106, -27), (2122, -33), (2140, -39), (2160, -46)]
+
+
+@thing('sc_tuent', 700, 0)
+def tuent(far):
+    """the turning down to Cala Tuent: a narrow lane of the same worn asphalt laid on the land as it lies, a coping along its outer edge"""
+    from scipy.interpolate import CubicSpline
+    m = M(60); ox, oz = W.plan(2060); oy = W.ele(2060); P_ = np.array([W.plan(a, b) for a, b in LANE]); t = np.r_[0, np.cumsum(np.hypot(*np.diff(P_, axis=0).T))]; C = CubicSpline(t, P_); u = np.arange(0, t[-1], 1.5 if not far else 5); Q = C(u); D = C(u, 1); D /= np.linalg.norm(D, axis=1, keepdims=True); N = np.c_[-D[:, 1], D[:, 0]]
+    wide = 1.9 + 2.3 * np.maximum(0, 1 - u / 9) ** 1.6; row_ = lambda o: Q + N * (o * wide)[:, None] if np.ndim(o) == 0 and abs(o) <= 1.35 else Q + N * o; E = [row_(o) for o in (-1.35, -1, -.33, .33, 1, 1.35)]; G = [B.ground(e[:, 0], e[:, 1]) for e in E]; lev = np.convolve(np.pad(np.maximum.reduce(G[1:5]), 3, mode='edge'), np.ones(7) / 7, 'valid'); ref = np.array([float(W.near(q[0], q[1])[3]) for q in Q]); w0 = np.clip(1 - u / 6, 0, 1); lev = (lev + .07) * (1 - w0) + (ref + .035) * w0
+    H = [G[0] - .8, lev, lev, lev, lev, G[5] - .8]; V = lambda i, k: np.array([E[i][k][0] - ox, H[i][k] - oy, E[i][k][1] - oz])
+    for k in range(len(u) - 1):
+        for i, c in ((0, '#a5946f'), (1, '#645d55'), (2, '#6b645b'), (3, '#645d55'), (4, '#a5946f')): m.quad(V(i, k), V(i, k + 1), V(i + 1, k + 1), V(i + 1, k), tint(c, .97 + .03 * (k % 3)), both=True)
+        if u[k] > 12:      # (its low wall on the side that falls)
+            side = 0 if G[0][len(u) // 2] < G[5][len(u) // 2] else 5; o = 1 if side == 5 else -1; a_, b_ = [np.array([(Q[j] + N[j] * o * (wide[j] + .25))[0] - ox, lev[j] - oy, (Q[j] + N[j] * o * (wide[j] + .25))[1] - oz]) for j in (k, k + 1)]; n_ = np.array([N[k][0] * o, 0, N[k][1] * o]) * .42; up = np.array([0, .55, 0]); dn = np.array([0, 1.2, 0]); c = tint(STONES[k % 8], .97)
+            m.quad(a_ - dn, b_ - dn, b_ + up, a_ + up, c, both=True); m.quad(a_ + up, b_ + up, b_ + up + n_, a_ + up + n_, tint(COPE, .95), both=True); m.quad(a_ - dn + n_, b_ - dn + n_, b_ + up + n_, a_ + up + n_, c, both=True)
+    return m
+
+
 def main():
     from pack_kit import pack
     F = json.load(open(P('models/nippon/tokyo-street.json'))); Z = {n: two(f) for n, f in EXTRA.items()}
