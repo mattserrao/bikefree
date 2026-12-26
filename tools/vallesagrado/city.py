@@ -30,6 +30,7 @@ def dress(lawn, stone, T, step, g, far, grass=.55, cols=None, size=None):
             o = np.array([d[1], -d[0]]) / n; e = .06; A, B = a + o * e, b + o * e
             for r in range(rows):
                 y0, y1 = y - step * (r + 1) / rows - (1.6 if r == rows - 1 else 0), y - step * r / rows; c = rgb((cols or STONE)[int(g.integers(len(cols or STONE)))]) * (.72 + .52 * g.random() if not cols else .90 + .13 * g.random()) * (1.04 - .10 * r); q = .05 if far == 0 else 0; stone.quad((A[0], y0 + q, A[1]), (A[0], y1 - q, A[1]), (B[0], y1 - q, B[1]), (B[0], y0 + q, B[1]), c, both=False) if r or True else None
+            if cols and far < 2: stone.quad((A[0] + o[0] * .12, y - step * .42, A[1] + o[1] * .12), (A[0], y + .08, A[1]), (B[0], y + .08, B[1]), (B[0] + o[0] * .12, y - step * .42, B[1] + o[1] * .12), rgb('#fbf6ec') * (.93 + .08 * g.random()), both=False)      # the brim, white with salt
             if grass:
                 c = mix(GREEN[0], GREEN[1], g.random()) * (.9 + .25 * g.random()); h = grass * (.7 + .6 * g.random()); A, B, E, F = a - o * .15, b - o * .15, b + o * .28, a + o * .28; lawn.quad((A[0], y + h, A[1]), (B[0], y + h, B[1]), (E[0], y - .22, E[1]), (F[0], y - .22, F[1]), c, both=True)
 
@@ -64,10 +65,10 @@ def olla(far):
 def ribbons(far):
     """woven cloth hung over the walls, one under the other, so that bands of colour run down the whole hill"""
     m = M(4); C = (('#c8242e', '#f0b429', '#7a1f4a'), ('#e8a21f', '#c8242e', '#1f8a86'), ('#b3205e', '#f3c94a', '#2b5fa8'), ('#1f8a86', '#f0b429', '#c8242e'))
-    for j, v in enumerate((-68, -53, -24, -8, 8, 24, 55, 70)):
+    for j, v in enumerate((-60, -19, 19, 62)):
         for k in range(1, 18):
-            if land.BASE + k * land.STEP > float(land.crest(v)) - .5 or k in (15,): continue
-            a, b, c = C[j % 4]; n = 7 if far == 0 else 5 if far == 1 else 3; w = 3.0
+            if land.BASE + k * land.STEP > float(land.crest(v)) - .5 or k % 2 == 0 or k == 15: continue
+            a, b, c = C[j % 4]; n = 7 if far == 0 else 5 if far == 1 else 3; w = 1.9
             for s in range(n):      # upright stripes, a border at the foot
                 v0, v1 = v - w + 2 * w * s / n, v - w + 2 * w * (s + 1) / n; col = (a, b, a, c, a, b, a)[s] if n == 7 else (a, b, c, b, a)[s] if n == 5 else (a, b, a)[s]; e = .75
                 p, q = at(front(k, v0) - e, v0), at(front(k, v1) - e, v1); y1, y0 = k * land.STEP + .2, k * land.STEP - 3.5; m.quad((p[0], y0, p[1]), (p[0], y1, p[1]), (q[0], y1, q[1]), (q[0], y0, q[1]), rgb(col), both=True); r, t = at(front(k, v0) + .5, v0), at(front(k, v1) + .5, v1); m.quad((p[0], y1, p[1]), (r[0], y1 + .05, r[1]), (t[0], y1 + .05, t[1]), (q[0], y1, q[1]), rgb(col), both=True)
@@ -79,14 +80,14 @@ def flight(name):
     a, b, sd, off, k, st, top = land.FLIGHTS[name]; mid = way.plan((a + b) / 2, sd * (off + top / k * .4)); y0 = way.ele((a + b) / 2); f = lambda x, z: land.flight(name, np.asarray(x) + mid[0], np.asarray(z) + mid[1]); return mid, y0, (lambda x, z: f(x, z)[0] - y0), shape(lambda x, z: f(x, z)[1], (-330, -330, 330, 330), 2.), st
 
 
-SALTW = ('#fdfaf4', '#f6eee0', '#ffffff', '#efe0ca', '#fbf6ec', '#dcbf9c', '#f4ead8', '#fffdf8')
+SALTW = ('#bd9470', '#b58b66', '#c49d79', '#b99070', '#c8a482')      # (mud walls under a brim of salt: all white they read as a stadium's seats)
 SALT = ('#fbf7ee', '#f4ead9', '#fdfbf6', '#ecd9c0', '#f7efe2', '#e2c3a4', '#fbf8f1', '#d9b48f', '#cfd8d2')
 
 
 def salt(far):
     """thousands of shallow pans, one spring's water: white crust, cream, rose-brown brine, each behind its low mud wall"""
     mid, y0, h, reg, st = flight('sal'); m = M(7); g = np.random.default_rng(8); lawn, wall = M(5), M(6); T = I.terraces(lawn, M(0), h, reg, 0., st, max(far, 1), 9, cols=('#f7f0e4', '#e6d3b8', '#fffaf0', '#d6b790', '#fbf5ea', '#efe2cd'), green=('#d8bd98', '#c9a67e'), grid=(1.5, 2.2, 4.)[far], drop=.9, cell=None)
-    dress(M(1), wall, T, st, g, far, 0, SALTW, (4.6, 11., 24.))
+    dress(M(1), wall, T, st, g, far, 0, SALTW, (9., 15., 26.))
     for q in (lawn, wall): m.add(np.array(q.V), np.array(q.N), np.array(q.C), q.I)
     c = (10., 19., 40.)[far]; ca, sa = math.cos(.5), math.sin(.5)
     for p, y in T:
@@ -110,7 +111,7 @@ def beds():
     for x, z, y, yaw, _ in q:
         k = int(round(y / land.STEP)); u, v = land.uv(x + MID[0], z + MID[1])
         if k < 1 or k in DANCE or k > 15 or min(abs(v - s) for s in STAIRS) < 5 or u - front(k, float(v)) > 3.6: continue
-        out.append(['olla', round(x + MID[0], 2), round(z + MID[1], 2), round(land.BASE + y, 2), round(yaw), ('kiwicha', 'quinua', 'maiz', 'kiwicha', 'quinua')[k % 5]])
+        out.append(['olla', round(x + MID[0], 2), round(z + MID[1], 2), round(land.BASE + y, 2), round(yaw), 'maiz']) if k % 4 == 2 else None
     for name in ('maizal', 'pachar'):
         mid, y0, h, reg, st = flight(name)
         for x, z, y, yaw, _ in I.beds(reg, h, 0., st, lambda x, z: float(way.near(x + mid[0], z + mid[1])[0]), 38, inset=1.3): out.append([name, round(x + mid[0], 2), round(z + mid[1], 2), round(y0 + y, 2), round(yaw), ('maiz', 'maiz', 'quinua', 'kiwicha', 'maiz', 'papa')[int(round(y / st)) % 6]])

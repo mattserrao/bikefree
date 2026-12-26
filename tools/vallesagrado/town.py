@@ -1,5 +1,5 @@
 """Ollantaytambo: the street that points at the terraces, water running in stone channels beside it, and its open end: the last eighty metres lie bare before the hill, a low wall, llamas and stalls behind the crowd in place of the map's houses."""
-import random
+import math, random
 from . import land, way
 from .valley import CLOTHES, item
 
@@ -9,11 +9,14 @@ def apply(S, api):
     crowd = lambda a, b, per, rows, name, cheer=.8: {'fromM': a, 'toM': b, 'perM': per, 'rows': rows, 'flags': .08, 'orange': .10, 'cheer': cheer, 'name': name}; D = S['raceDay']
     D['crowd'] = [crowd(14, 262, .6, 2, 'Urubamba'), crowd(8804, 8998, .45, 1, 'Yanahuara'), crowd(18370, 18498, .5, 1, 'Punku Punku'), crowd(18660, 18842, .6, 1, 'Plaza de Armas'), crowd(19030, 19158, .7, 1, 'Ollantaytambo'), crowd(19164, 19246, 1.3, 3, 'Terrazas', .95)]
     D['barriers'] = [{'fromM': 14, 'toM': 262}, {'fromM': 19030, 'toM': 19246}]; D['paint'] = [{'fromM': 14, 'toM': 262, 'perKm': 22, 'words': .85}, {'fromM': 18500, 'toM': 19150, 'perKm': 14, 'words': .85}]; D['helicopter'] = False; D['tentSide'] = 'left'
-    S['streetPeople'] = {'zones': [{'fromM': 470, 'toM': 810, 'side': 'left', 'per100': 24}, {'fromM': 470, 'toM': 810, 'side': 'right', 'per100': 24}, {'fromM': 9010, 'toM': 9250, 'side': 'left', 'per100': 22}, {'fromM': 9010, 'toM': 9250, 'side': 'right', 'per100': 22}, {'fromM': 18500, 'toM': 19020, 'side': 'left', 'per100': 26}, {'fromM': 18500, 'toM': 19020, 'side': 'right', 'per100': 26}], 'look': CLOTHES, 'oldTown': True}
+    S['streetPeople'] = {'zones': [{'fromM': 470, 'toM': 810, 'side': 'left', 'per100': 24, 'walk': [.6, 1.7]}, {'fromM': 470, 'toM': 810, 'side': 'right', 'per100': 24, 'walk': [.6, 1.7]}, {'fromM': 9010, 'toM': 9250, 'side': 'left', 'per100': 22, 'walk': [.6, 1.7]}, {'fromM': 9010, 'toM': 9250, 'side': 'right', 'per100': 22, 'walk': [.6, 1.7]}, {'fromM': 18500, 'toM': 19020, 'side': 'left', 'per100': 26, 'walk': [.6, 1.7]}, {'fromM': 18500, 'toM': 19020, 'side': 'right', 'per100': 26, 'walk': [.6, 1.7]}], 'look': CLOTHES, 'oldTown': True}
     # the way in: fitted Inca walls on both sides, trees that hide the backs of the first houses, a farm's front at the bend
-    for m in range(18192, 18352, 6):
+    S['andenes']['zones'] = [[0, 10]]      # (no paved apron out in the grass at the edges of the towns)
+    it('portada', 18353, 'left', 0, ll=list(way.at(18353, 0)), yaw=round(math.degrees(math.atan2(way.FX[way.idx(18353)], way.FZ[way.idx(18353)])), 1))
+    for m in range(18192, 18346, 6):
         for sd in ('left', 'right'): it('muro', m + 3, sd, 7.2)
     S['treeRows'] = S['treeRows'] + [{'fromM': 18190, 'toM': 18345, 'everyM': 8, 'lateralM': 10.5, 'species': ['guayabo0', 'guamo0'], 'gap': .1}]; N += [[*way.at(m, l), 17] for m in range(18190, 18350, 16) for l in (-14, 14)]
+    for m, a, l in ((12236, 'llama', 8.2), (12241, 'llamab', 9.6), (12250, 'comadres', 8.4), (6262, 'llamac', 8.4), (6268, 'llama', 9.8), (6282, 'comadres', 8)): it(a, m, 'right', l, rot=(m * 37) % 360)
     for m in (18560, 18612, 18904, 18962, 19012): it(('comadres', 'flores', 'llama')[m % 3], m, 'right' if m % 2 else 'left', 6.4 if m % 3 else 6.2)
     # behind the last crowd: a mud wall, stalls, women talking, llamas
     for sd in ('left', 'right'):

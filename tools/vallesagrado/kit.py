@@ -84,7 +84,15 @@ def tapia(far):      # six metres of mud wall under a cap of tiles
 @thing('muro', 320, .3)
 def muro(far):      # six metres of fitted Inca stone, taller than a man, leaning back a little
     import inca as I
-    m = M(5); g = np.random.default_rng(12); C = ('#9a9084', '#aaa094', '#8b8176'); I.blocks(m, -3.02, 3.02, -.7, 2.5, -.45, g, far, cols=C, lean=.09, size=.95); m.box(0, 2.42, .10, 6.04, .16, .72, C[1]); m.quad((3.02, -.7, .5), (3.02, 2.5, .5), (-3.02, 2.5, .5), (-3.02, -.7, .5), C[2]); return m
+    m = M(5); g = np.random.default_rng(12); C = ('#b7a084', '#c4ae92', '#a58e74'); I.blocks(m, -3.02, 3.02, -.7, 1.9, -.45, g, far, cols=C, lean=.09, size=.58, out=.045); m.box(0, 1.84, .06, 6.04, .16, .72, C[1]); m.quad((3.02, -.7, .5), (3.02, 1.9, .5), (-3.02, 1.9, .5), (-3.02, -.7, .5), C[2]); return m
+
+
+@thing('portada', 700, .3)
+def portada(far):      # Punku Punku: the old gate of the town, wide enough for a race, a thatched watch-house on either side
+    import inca as I
+    m = M(6); g = np.random.default_rng(4); h = I.gateway(m, m, g, far, foot=9.8, h=6.4, wing=6.)
+    for s in (-1, 1): I.house(m, m, s * 8.4, .2, h + .4, 5.2, 3.4, 0, g, max(far, 1), True, h=2.3, pitch=.9)
+    m.C[:] = [np.clip(np.asarray(c) * (1.32, 1.12, .86), 0, 255) for c in m.C]; return m      # (the warm stone of this valley)
 
 
 def toldo(m, far, w, d, c0, c1, h=2.35, sag=.22):      # a cloth on four poles, drawn tight, a little sunk in the middle
