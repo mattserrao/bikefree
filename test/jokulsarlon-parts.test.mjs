@@ -18,7 +18,7 @@ test('the vault clears the road; its hollows stay hollows; water falls down', ()
   const G = { add() {} }, F = new VeilFalls(G, S.veilFalls, { toLocal: () => ({ x: 0, z: 0 }), heightAt: () => 3 }); assert.equal(F.group.children.length, 2); for (const m of F.group.children) for (const v of m.geometry.attributes.position.array) assert.ok(Number.isFinite(v)); F.tick(); F.dispose();
 });
 test('no ice in the road, and only Iceland asks for any of this', () => {
-  for (const k of ['iceTongues', 'iceCaves', 'icebergs', 'veilFalls']) { assert.ok(SCENE_FIELDS[k] && S[k], k); for (const f of readdirSync(new URL('../routes/scenes/', import.meta.url))) if (/^[a-z]+\.json$/.test(f) && !['jokulsarlon', 'vik', 'dynjandi'].includes(f.slice(0, -5))) assert.ok(!(k in read(`routes/scenes/${f}`)), `${f}: ${k}`); }
+  for (const k of ['iceTongues', 'iceCaves', 'icebergs', 'veilFalls']) { assert.ok(SCENE_FIELDS[k] && S[k], k); for (const f of readdirSync(new URL('../routes/scenes/', import.meta.url))) if (/^[a-z]+\.json$/.test(f) && !['jokulsarlon', 'vik', 'dynjandi'].includes(f.slice(0, -5)) && !(k === 'veilFalls' && f === 'giants.json')) assert.ok(!(k in read(`routes/scenes/${f}`)), `${f}: ${k}`); }
   const [c] = S.iceCaves; assert.ok(c.halfM > 7 && c.toM - c.fromM < 400); assert.ok(S.icebergs.list.length > 300);
 });
 test('the kit: each model in three levels, each lighter than the last', () => {

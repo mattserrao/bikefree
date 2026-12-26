@@ -88,11 +88,18 @@ function stump(P, b, far) {
   W.sheet(rows, true); const lid = [1, .8, .55, .3, .02].map((k, i) => Array.from({ length: S + 1 }, (_, j) => { const t = (j / S) * 6.283, q = f(t, h, r), g = .72 + .22 * ((i * 7) % 3) / 2, m = (b.moss ?? .8) * .55 * (.5 + .5 * Math.sin(t * 3 + i)); return W.v(Math.cos(t) * rad(h) * (1 + .11 * q.big * k) * k, h + .06 * Math.sin(t * 5 + i * 2) * k, Math.sin(t) * rad(h) * (1 + .11 * q.big * k) * k, [0, 1, 2].map((n) => mix(P.wood[n] * g, P.moss[n], m)), t, k); })); W.sheet(lid, true); return W.geo();
 }
 
+/** Phones: the cords of the bark as a small picture, as the engine has its skin; measured in metres like it. */
+function barkPicture() {
+  const W = 64, H = 64, D = new Uint8Array(W * H * 4), wave = (u, v, a, b, p) => Math.sin(6.2832 * (a * u + b * v) + p); for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const v = j / H, u = i / W + .035 * wave(0, v, 0, 1, 0) + .02 * wave(0, v, 0, 3, 2), h = .5 + .5 * (.42 * wave(u, v, 5, 0, .4) + .34 * wave(u, v, 9, 1, 2.1) + .24 * wave(u, v, 17, -1, 4)), k = Math.round(255 * (.50 + .50 * Math.max(0, Math.min(1, (h - .18) / .5)))), n = (j * W + i) * 4; D[n] = D[n + 1] = D[n + 2] = k; D[n + 3] = 255; }
+  const t = new THREE.DataTexture(D, W, H); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1 / 3.2, 1 / 13); t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true; return t;
+}
+
 export class GrandTrees {
   constructor(parent, cfg, { frameAt, heightAt, low = false }) {
     this.group = new THREE.Group(); this.group.name = 'Grand trees'; parent.add(this.group); this.reach = cfg.reachM || 420; this.list = [];
     const P = { bark: COL(cfg.color || '#8d6a55'), dark: COL(cfg.color2 || '#35251e'), moss: COL(cfg.moss || '#566a2c'), char: COL('#0d0b0a'), wood: COL('#8a5a40'), earth: COL('#6a4634') };
     this.material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .95, metalness: 0, side: THREE.DoubleSide }); this.material.shadowSide = THREE.FrontSide;
+    if (low) this.material.map = this.picture = barkPicture();
     this.lit = this.material.clone(); this.lit.shadowSide = THREE.FrontSide; this.lit.customProgramCacheKey = () => 'grand-bole-lit'; this.lit.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace(anchor('#include <common>'), '#include <common>\nvarying vec3 vGl;').replace(anchor('#include <begin_vertex>'), '#include <begin_vertex>\nvGl = position;'); s.fragmentShader = s.fragmentShader.replace(anchor('#include <common>'), '#include <common>\nvarying vec3 vGl;').replace(anchor('#include <emissivemap_fragment>'), '#include <emissivemap_fragment>\n{ float gl = exp(-max(vGl.y, 0.) / 5.2) * (.62 + .38 * sin(atan(vGl.z, vGl.x) * 4.)); totalEmissiveRadiance += diffuseColor.rgb * vec3(1., .52, .20) * gl * 1.5; }'); };
     const make = { tunnel, fallen, stump };
     for (const b of cfg.boles || []) {
@@ -100,7 +107,7 @@ export class GrandTrees {
       let y = heightAt(p.x, p.z); if (b.kind === 'tunnel') y = p.y ?? y; const mat = b.lit ? this.lit : this.material, near = this._mesh((make[b.kind] || standing)(P, b, low), p, y, rot, mat), far = low ? null : this._mesh((make[b.kind] || standing)(P, b, true), p, y, rot, mat); if (far) far.visible = false; this.list.push({ near, far, x: p.x, z: p.z, r: b.kind === 'fallen' ? (b.longM || 90) / 2 : 0, cx: p.x + (b.kind === 'fallen' ? p.fx * (b.longM || 90) / 2 : 0), cz: p.z + (b.kind === 'fallen' ? p.fz * (b.longM || 90) / 2 : 0) });
     }
   }
-  _mesh(g, p, y, rot, mat) { const m = new THREE.Mesh(g, mat); m.name = 'Grand bole'; m.position.set(p.x, y, p.z); m.rotation.y = rot; m.updateMatrix(); m.updateMatrixWorld(true); m.castShadow = m.receiveShadow = true; m.userData.bake = false; m.userData.engS = 1; this.group.add(m); return m; }
+  _mesh(g, p, y, rot, mat) { if (this.picture) g.setAttribute('uv', g.attributes.aBark); const m = new THREE.Mesh(g, mat); m.name = 'Grand bole'; m.position.set(p.x, y, p.z); m.rotation.y = rot; m.updateMatrix(); m.updateMatrixWorld(true); m.castShadow = m.receiveShadow = true; m.userData.bake = false; m.userData.engS = 1; this.group.add(m); return m; }
   tick(_dt, camera) { const c = camera?.position || camera; if (!c) return; for (const q of this.list) { const d = Math.max(0, Math.hypot(q.cx - c.x, q.cz - c.z) - q.r); q.near.visible = d < (q.far ? 70 : this.reach); if (q.far) q.far.visible = d >= 70 && d < this.reach; } }
-  dispose() { for (const q of this.list) { q.near.geometry.dispose(); q.far?.geometry.dispose(); } this.material.dispose(); this.lit.dispose(); this.group.removeFromParent(); }
+  dispose() { for (const q of this.list) { q.near.geometry.dispose(); q.far?.geometry.dispose(); } this.picture?.dispose(); this.material.dispose(); this.lit.dispose(); this.group.removeFromParent(); }
 }
