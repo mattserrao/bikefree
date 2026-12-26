@@ -13,7 +13,7 @@ from dynjandi.land import S, noise
 from dynjandi.squeeze import ll, KX, KY, ROOT
 from jokulsarlon.surface import fbm, rgb
 GRID = os.path.join(ROOT, 'routes/scenes/dynjandi-terrain.grid.bin.gz'); PLACES = os.path.join(ROOT, 'routes/scenes/dynjandi-places.bin.gz'); PICTURE = os.path.join(ROOT, 'textures/land/dynjandi.webp')
-X0, X1, Y0, Y1 = -4400., 4000., -15000., 3600.; CELL = 10.
+LON_X, LAT_Y = -23.20820 * W.KX, 65.73699 * W.R; X0, X1, Y0, Y1 = -4400., 4000., -15000., 3600.; CELL = 10.
 BIRCH, GRASS, HEATH, ROCK, SCREE, WATER, PASTURE = 1, 4, 6, 7, 8, 11, 13
 BOX = [round(float(v), 6) for v in (ll(0, Y1)[0], ll(0, Y0)[0], ll(X0, 0)[1], ll(X1, 0)[1])]
 
@@ -49,6 +49,7 @@ def paint(F):
 def cover(F, A):
     q = 2; k = lambda q_: q_[::q, ::q]; x, y, h, sl, r, m, side, wet = (k(F[n]) for n in ('x', 'y', 'h', 'sl', 'r', 'm', 'side', 'wet')); A = k(A); n1, n2 = fbm(x, y, 70, 71), fbm(x, y, 240, 72); km = m / 1000; out = np.full(h.shape, HEATH)
     out = np.where(((km < 1.3) | (km > 20.2)) & (sl < .25) & (n2 > -.12) & (r < 500), GRASS, out); out = np.where((km > .7) & (km < 4.9) & (h < 330) & (n2 + .7 * n1 > -.10 + .25 * S(3.2, 4.9, km)) & (sl < .62) & (r > 10), BIRCH, out); out = np.where((km > 19.5) & (km < 21.4) & (n2 + .6 * n1 > .14) & (sl < .6) & (side > 0), BIRCH, out)
+    for t in plan.CASCADES: i = np.array(W.xy(*W.at(t[0], t[1] * 30))); o = np.array(W.xy(*W.at(t[0], 0))); s = (x - (i[0] + o[0]) / 2 + LON_X) ** 2 + (y - (i[1] + o[1]) / 2 + LAT_Y) ** 2; out = np.where((s < 62 ** 2) & (out == BIRCH), HEATH, out)      # (the brooks stay in sight)
     out = np.where(A > .55, SCREE, out); out = np.where((sl > .72) | (h > 560), ROCK, out); out = np.where(wet | (h < .3), WATER, out); ny, nx = out.shape; c = CELL * q; la0, lo0 = ll(X0, Y1); la1, lo1 = ll(X0 + nx * c, Y1 - ny * c)
     P = {'format': 'bikefree-places-1', 'attribution': 'Painted by tools/dynjandi/surface.py', 'provenance': {'tool': 'tools/dynjandi/surface.py'}, 'kinds': ['house'], 'roofs': ['gabled'], 'landcoverClasses': ['unknown', 'broadleaf', 'conifer', 'mixed', 'meadow', 'farmland', 'scrub', 'rock', 'scree', 'glacier', 'built', 'water', 'orchard', 'pasture'],
          'landcover': {'north': float(la0), 'south': float(la1), 'west': float(lo0), 'east': float(lo1), 'cellM': 20, 'nx': nx, 'ny': ny, 'mlat': KY, 'mlon': KX, 'h': {}}, 'buildings': [[*W.at(420, 230), [-20, -20, 20, -20, 20, 20, -20, 20], 1, 0, 0, 3, 420, 230]], 'lifts': [], 'power': [], 'dams': [], 'streets': []}

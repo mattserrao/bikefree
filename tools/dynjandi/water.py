@@ -30,8 +30,8 @@ def pool():
              'spray': [P(24, 160, 80, 14, 10, 12, .09), P(52, 104, 110, 18, 13, 16, .09), P(94, 51, 150, 46, 18, 30, .13, (22, 0))], 'bow': {'sun': [9, 340], 'along': 150, 'y': 120, 'across': 0, 'size': 640, 'from': at(0, 60), 'nearM': 1500, 'strength': .55, 'footY': 30}}]
 
 
-def level(i):
-    from dynjandi import way as W; return round(W.ele(plan.TARNS[i][1]) - plan.TARNS[i][6], 2)
+def level(name):
+    from dynjandi import way as W; t = next(q for q in plan.TARNS if q[0] == name); return round(W.ele(t[1]) - t[6], 2)
 
 
 def small():
@@ -47,4 +47,4 @@ def small():
 
 def apply(S, api):
     S['veilWall'] = [veil()]; S['mountainRoad']['waterfalls'], S['streams'] = cascades(); S['cliffFaces'] = walls(); S['stepFalls'] = pool() + small()
-    R = land.road_line(); t = plan.TARNS[3]; x, y, _, _ = land.tarn_place(R, t); la, lo = at(x, y); S['stillLake'] = {'lat': la, 'lon': lo, 'fromM': 12430, 'toM': 12960, 'easeM': 60, 'ripple': 1}
+    R = land.road_line(); t = next(q for q in plan.TARNS if q[0] == 'Heiðartjörn'); x, y, _, _ = land.tarn_place(R, t); la, lo = at(x, y); S['stillLake'] = {'lat': la, 'lon': lo, 'fromM': 12430, 'toM': 12960, 'easeM': 60, 'ripple': 1}
