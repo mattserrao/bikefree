@@ -66,105 +66,15 @@ def summit_spots():
     return out + [[44.17394, 5.27848, 1896]]
 
 
-FLAT = {}
-
-
-def field(asset, m, side, lat, cols, rows, step=24.4):
-    """A block of 24 m crop tiles beside the road: `cols` along it, `rows` away from it; none where the ground tilts over a metre under one."""
-    import math, re
-    if not FLAT: FLAT['P'] = [tuple(map(float, q)) for q in re.findall(r'lat="([\d.-]+)" lon="([\d.-]+)"', open(os.path.join(I.ROOT, 'routes', 'parks', 'roubaix.gpx')).read())]; from citylib import dem; FLAT['D'] = dem.Sampler(14, nodata_fallback=True, kept=True)
-    P, D = FLAT['P'], FLAT['D']; out = []
-    for c in range(cols):
-        s = m + c * step; i = int(s / 10); (a, b), (e, g) = P[i - 2], P[i + 2]; k = math.cos(math.radians(a)); dx, dy = (g - b) * k, e - a; n = math.hypot(dx, dy); sg = 1 if side == 'right' else -1; rx, ry = dy / n * sg, -dx / n * sg
-        for r in range(rows):
-            w = lat + 12 + r * step; at_ = lambda u, v: D(P[i][0] + (ry * (w + v) + dy / n * u) / 111320, P[i][1] + (rx * (w + v) + dx / n * u) / 111320 / k)
-            H = [at_(u, v) for u in (-13, 13) for v in (-13, 13)]
-            if max(H) - min(H) < 1.1: out.append(put(asset, round(s, 1), side, round(w, 1), facing='along', unlessBuilt=14, clearM=14))
-    return out
-
-
 def cars(R, spots): return [put(R.choice(CARS), m, sd, 5.9, facing='along', rot=0 if sd == 'right' else 180, clearM=2, unlessBuilt=2) for m, sd in spots]
 
 
 # ====================================================================================== Roubaix
 def roubaix():
-    END = 22530; FIN = END - 30; TRACK = 22040
-    CAMPHIN, ARBRE, HEM = (2360, 4160), (5100, 8240), (14620, 16040)
-    R = random.Random(81)
-    S = base('roubaix', 'Roubaix', 'Pévèle, Nord, France',
-             'The cobbled classic’s last hour: out of Bachy between beet and rape fields to the cobbles of Camphin, the Carrefour de l’Arbre and Hem, then the long avenues into Roubaix and one lap of the old open-air velodrome. '
-             'A bright, hazy April Sunday, dust over the stones.', 5101, ['models/france/nord.json'])
-    S['roadAlign'] = {'turns': {'minRadiusM': 11, 'maxShiftM': 4, 'marginM': 25}}
-    S['osm'].update(corridorM=900); S['places']['buildingsM'] = 210; S['terrainBuild'].update(padM=7000, lakes=False)
-    S['sound'] = {'note': 'skylarks over the fields, church bells, the race-day crowd at the Carrefour and the velodrome', 'base': {'woods': .2, 'open': .35}}
-    S['timeOfDay'] = 'midday'; S['lighting'] = {'baked': 'midday', 'sun': {'elev': 33, 'az': 238}, 'windowM': 6000}
-    S['effects'] = {'canopyShade': {}, 'grade': {'saturation': 1.0, 'contrast': .06, 'warm': .42, 'lift': .03, 'sun': 1.1, 'sky': .92}}
-    S['biome'] = 'forest'
-    S['palette'] = {**S['palette'], 'turfNeutral': .5, 'grass': '#7f9a4c', 'meadow': '#93a256', 'rock': '#a8a08e', 'cliff': '#a39a86', 'water': '#5f7f84', 'shallowWater': '#84a09a', 'forest': '#6f8a48', 'canopy': '#627c40', 'farTint': '#a9b2b4', 'farTintAmount': .36,
-                    'shrub': '#6a8544', 'hay': '#b3b06c', 'farmland': '#8f9a56', 'village': '#a59a88', 'villageAmount': .7}
-    S['snowLineM'] = 9000; S['treelineM'] = 4000; S['packs'] = ['alps', 'france', 'italia']
-    V = S['vegetation']
-    V.update(canopyM=15, edge={'mownM': 4.5, 'shrubM': 7}, cover=['shortgrass', 'haygrass', 'shortgrass', 'marguerite', 'pratino', 'tarassaco'], coverBoost=1.8, coverScale=[.4, .8], sliceScatter=True, forestDensity=.7,
-             windows={'everyM': 700, 'lengthM': 200, 'reachM': 300, 'downhill': False, 'downhillM': 150, 'keep': .1, 'atLengthM': 170})
-    Z = V['zones']; Z['dryBelowM'] = 0
-    Z['bands'] = [{'mix': {'ash': .3, 'beech': .2, 'fieldmaple': .18, 'oak': .12, 'peuplier': .14, 'saule': .06}, 'wet': {'saule': .5, 'peuplier': .3, 'ash': .2}}]
-    Z['town'] = {'tilleul': .35, 'fieldmaple': .2, 'beech': .2, 'ash': .15, 'platane': .1}; Z['broadleaf'] = {'ash': .4, 'beech': .25, 'fieldmaple': .2, 'peuplier': .15}; Z['conifer'] = {'ash': .6, 'beech': .4}
-    Z['grasses'] = {k: [['haygrass', .35], ['shortgrass', .8], ['pratino', 1]] for k in ('east', 'alpine', 'subalpine', 'valley')}
-    Z['crowns'] = {'peuplier': [1.8, 2], 'saule': [1.6, .9], 'ash': [5, 4.6], 'beech': [4.2, 3], 'fieldmaple': [4.5, 4], 'oak': [5, 4.5], 'tilleul': [4.6, 4], 'platane': [6, 5]}
-    S['suite'] = {**S['suite'], 'trees': {**S['suite']['trees'], 'ash0': 'avril', 'ash1': 'avril', 'beech0': 'cerisier', 'beech1': 'avril', 'fieldmaple0': 'avril', 'oak0': 'avril', 'walnut0': 'avril', 'peuplier0': 'peuplier', 'peuplier1': 'peuplier',
-                  'saule0': 'saule', 'saule1': 'saule', 'tilleul0': 'avril', 'platane0': 'platane', 'platane1': 'platane'}, 'treesNote': 'April: fresh leaf and blossom, poplars and pollard willows', 'clouds': .4,
-                  'vergeCards': {'density': .3, 'outM': 10, 'tint': ['#86a052', '#95aa5c', '#7a9648', '#a2aa60'], 'flowers': .06}}
-    S['vista'] = {'rock': {'ribs': .1, 'ledges': .1, 'scree': 0, 'cuts': .2}, 'meadow': {'mottle': .9}, 'forest': {'crowns': .8, 'boost': 1.4}, 'haze': {'strength': .8, 'rangeM': 3600, 'falloffM': 400, 'blue': .15},
-                  'ridgeInk': {'strength': .18, 'thresh': .22, 'startM': 500}, 'clouds': {'count': 30, 'minM': 5000, 'maxM': 15000, 'spanM': 900}}
-    S['atmosphere'] = {'fogNearM': 1300, 'fogFarM': 16000, 'airDensity': .00055, 'airFalloff': .0014}
-    S['weather'] = {'presets': ['clear', 'clouds', 'rain'], 'labels': {'clear': 'April dust', 'clouds': 'Low northern sky', 'rain': 'Mud on the stones'}}
-    asphalt = lambda a, b, **o: {'fromM': a, 'toM': b, 'surface': 'worn', 'tone': 1.25, 'warm': .12, **o}
-    pave = lambda s: {'fromM': s[0], 'toM': s[1], 'surface': 'cobble', 'tone': 1.0, 'warm': .12, 'pavedM': 4.6, 'edges': False, 'gravel': .4}
-    S['road'] = {'markings': 'fr', 'surface': 'worn', 'zones': [asphalt(0, 2360, patches=.5, pavedM=5.6, centre=0), pave(CAMPHIN), asphalt(4160, 5100, pavedM=6, centre=.6), pave(ARBRE), asphalt(8240, 11300, patches=.4, pavedM=6, centre=.7), asphalt(11300, 14620), pave(HEM),
-                 asphalt(16040, 17400), asphalt(17400, 21700, surface='fresh', tone=1.15), asphalt(21700, TRACK, patches=.4), {'fromM': TRACK, 'toM': END, 'surface': 'worn', 'tone': 1.5, 'warm': .1, 'centre': 0, 'edges': False}]}
-    S['mountainRoad'].update(culverts={'fromM': 0, 'toM': 16000, 'minDepthM': 3, 'maxCount': 10})
-    S['poles'] = {'side': 'left', 'spacingM': 48, 'lateralM': 6.4, 'toM': 17000}
-    S['buildingKit'] = kit([{'fromM': 0, 'toM': 17000, 'preset': 'pevele'}, {'fromM': 17000, 'preset': 'pevele', 'attached': True, 'archetypes': {'village': 1, 'cottage': .5, 'block': .4, 'farmhouse': 0, 'shed': .1}, 'shops': .4, 'garage': .05, 'leanTo': 0}], reachM=4000)
-    S['andenes'] = {'fromM': 0, 'toM': TRACK - 60, 'widthM': 1.5, 'frontM': 28, 'reachM': 900, 'streetsM': 40, 'maxGrade': .3, 'zones': [[300, 900], [4250, 5000], [8800, 10400], [11000, 12300], [17000, TRACK - 60]], 'forecourts': []}
-    S['paving'] = [{'fromM': 11560, 'toM': 11760, 'reachM': 18, 'color': '#a8a092', 'pattern': 'sett'}, {'fromM': 17430, 'toM': 17660, 'reachM': 20, 'color': '#a8a092', 'pattern': 'sett'}, {'fromM': TRACK + 60, 'toM': END, 'reachM': 13, 'color': '#c9c5ba', 'mesh': False}]   # (the kit's concrete floor covers it)
-    S['treeRows'] = [{'fromM': 1000, 'toM': 1800, 'everyM': 9, 'lateralM': 11, 'sides': 'right', 'species': ['peuplier0', 'peuplier1'], 'gap': .06}, {'fromM': 6250, 'toM': 6950, 'everyM': 16, 'lateralM': 8, 'sides': 'left', 'species': ['saule0', 'saule1'], 'gap': .1},
-                     {'fromM': 12500, 'toM': 13500, 'everyM': 13, 'lateralM': 8.5, 'species': ['platane0', 'tilleul0'], 'gap': .08}, {'fromM': 15050, 'toM': 15800, 'everyM': 9, 'lateralM': 14, 'sides': 'right', 'species': ['peuplier0', 'peuplier1'], 'gap': .06},
-                     {'fromM': 18300, 'toM': 21350, 'everyM': 12, 'lateralM': 8.6, 'species': ['platane0', 'platane1'], 'gap': .06, 'scale': .8}, {'fromM': 21750, 'toM': TRACK - 140, 'everyM': 12, 'lateralM': 8.5, 'sides': 'right', 'species': ['tilleul0']}]
-    S['raceDay'] = race(FIN, END, [(0, 240, .5, 2, .6, 'Bachy'), (CAMPHIN[0] + 60, CAMPHIN[0] + 520, .7, 2, .85, 'Secteur de Camphin'), (ARBRE[0] + 1500, ARBRE[0] + 2260, 1.0, 3, .95, 'Carrefour de l’Arbre'), (9250, 9560, .4, 2, .7, 'Gruson'), (HEM[0] + 80, HEM[0] + 420, .6, 2, .8, 'Secteur de Hem'), (21380, TRACK - 60, .7, 2, .85, 'Avenue du Parc des Sports')],
-                        ['L’ENFER', 'PAVÉS ♥', 'LE CARREFOUR', 'PLEIN NORD', 'ROUBAIX !'], 81, kom=[])
-    S['raceDay'].update(barriers=[{'fromM': 0, 'toM': 260}, {'fromM': 21400, 'toM': TRACK - 40}], noCrowd=[{'fromM': TRACK - 40, 'toM': END}], paint=[{'fromM': 0, 'toM': 240, 'perKm': 26, 'words': .85}, {'fromM': 4200, 'toM': 4500, 'perKm': 20, 'words': .85}, {'fromM': 21400, 'toM': TRACK - 60, 'perKm': 26, 'words': .85}],
-                        flags=FLAGS + [['h', '#f2cf1c', '#1b1b1d'], ['v', '#1b1b1d', '#f2cf1c', '#c8283a']],
-                        perches=[{'atM': FIN, 'line': [[18.6 + r * 1.1, 15, 2.25 + r * .62], [18.6 + r * 1.1, 88, 2.25 + r * .62]], 'n': 34, 'face': 'riders'} for r in (0, 1, 2, 3, 5, 6)])
-    S['boards'] = [info(60, 'Classique des Pavés', 'Roubaix, vélodrome', '22,5 km · 3 secteurs'), *town(300, 'Bachy', 900), info(CAMPHIN[0] - 50, 'Secteur 3', 'Camphin-en-Pévèle', '1 800 m · ★★★★'), *town(4240, 'Camphin-en-Pévèle', 5040), info(ARBRE[0] - 40, 'Secteur 2', 'Carrefour de l’Arbre', '3 100 m · ★★★★★'),
-                   *town(8780, 'Gruson', 10420), *town(11020, 'Chéreng', 12320), info(HEM[0] - 50, 'Secteur 1', 'Hem', '1 400 m · ★★'), *town(17020, 'Hem', 18150), *town(19300, 'Roubaix'), info(21420, 'Vélodrome', 'Arrivée', '600 m')]
-    P = S['place']
-    # the velodrome: the banked bowl round the ridden lap, its stand along the home straight (tools/blender/france/france.py)
-    import math
-    ax = math.radians(43.28); kx = 111320 * math.cos(math.radians(50.678))
-    def vel(u, w): x = u * math.sin(ax) - w * math.cos(ax); y = u * math.cos(ax) + w * math.sin(ax); return 50.6779963 + y / 111320, 3.20528174 + x / kx
-    c, t = vel(4.2, -3.4), vel(9.2, -64.4)
-    P += [pinned('fr_velodrome', *c, 43.28 - 90, yAbs=32.75, clearM=112, boxM=[230, 130]), pinned('fr_tribune', *t, 43.28 - 90, yAbs=32.6, clearM=40, boxM=[84, 14])]
-    S['sites'] = [{'name': 'Vélodrome', 'lat': c[0], 'lon': c[1], 'widthM': 136, 'lengthM': 236, 'angle': 43.28, 'levelM': 32.45}]
-    P += [put('fr_paveor', ARBRE[0] + 1960, 'left', 9, clearM=4), put('fr_estaminet', 7075, 'left', 17, clearM=14)]
-    # the fields: rape in flower, young wheat, ploughland; farms, beet clamps, straw, tractors
-    for a, m, sd, l, c_, r in (('fr_champcolza', 1120, 'left', 9, 6, 4), ('fr_champble', 1900, 'left', 9, 5, 3), ('fr_champlabour', 2480, 'right', 8, 6, 3), ('fr_champcolza', 2900, 'left', 8, 6, 4), ('fr_champble', 3480, 'right', 8, 6, 3), ('fr_champlabour', 3500, 'left', 8, 5, 3),
-                               ('fr_champble', 5180, 'left', 8, 6, 3), ('fr_champcolza', 5420, 'right', 8, 7, 4), ('fr_champlabour', 6240, 'right', 8, 6, 3), ('fr_champcolza', 6560, 'left', 13, 6, 3), ('fr_champble', 7330, 'left', 8, 6, 4), ('fr_champlabour', 7360, 'right', 8, 5, 3), ('fr_champcolza', 7700, 'right', 8, 6, 4),
-                               ('fr_champble', 12600, 'left', 14, 6, 3), ('fr_champcolza', 13020, 'right', 14, 6, 4), ('fr_champlabour', 14700, 'left', 8, 6, 3), ('fr_champcolza', 14980, 'right', 22, 6, 3), ('fr_champble', 15300, 'left', 8, 8, 3)):
-        P += field(a, m, sd, l, c_, r)
-    P += [put('fr_cense', 2150, 'right', 48, clearM=28, unlessBuilt=20), put('fr_cense', 6120, 'left', 60, clearM=28, unlessBuilt=20), put('fr_cense', 14480, 'right', 46, clearM=28, unlessBuilt=20), put('fr_moulinnord', 5060, 'right', 52, clearM=12, unlessBuilt=10), put('fr_moulinnord', 13560, 'left', 60, clearM=12, unlessBuilt=10)]
-    P += [put('fr_eglise', m, sd, l, clearM=20, rot=rt) for m, sd, l, rt in ((560, 'left', 34, 0), (4560, 'right', 46, 0), (9420, 'right', 30, 0), (11660, 'right', 34, 0), (17560, 'left', 36, 0))]
-    P += [put('fr_betteraves', m, sd, 8.4, facing='along', rot=90, clearM=8, unlessBuilt=4) for m, sd in ((2320, 'left'), (4080, 'right'), (8180, 'left'), (14560, 'left'))] + [put('fr_ballots', m, sd, 9, facing='along', rot=90, clearM=5, unlessBuilt=4) for m, sd in ((2280, 'right'), (6180, 'right'), (13480, 'right'), (16020, 'left'))]
-    P += [put('fr_tracteur', m, sd, l, facing='along', rot=rt, clearM=3) for m, sd, l, rt in ((2440, 'left', 7.5, 20), (5380, 'left', 34, 80), (7240, 'right', 8, -30), (15000, 'left', 30, 60))] + [put('fr_calvaire', m, sd, 6.6, clearM=2.5, unlessBuilt=2) for m, sd in ((1860, 'left'), (5080, 'right'), (8300, 'left'), (14600, 'right'))]
-    P += cars(R, [(m, R.choice(('left', 'right'))) for m in (420, 480, 760, 4350, 4480, 4720, 8900, 9100, 9700, 10100, 11200, 11420, 11900, 12100, 17150, 17300, 17800, 18100, 18700, 19000, 19400, 19900, 20300, 20700, 21100, 21600)])
-    S['life'] = {'kit': 'wildlife', 'name': 'Pévèle', 'ravens': 6, 'eagles': 0, 'moments': [], 'cows': [{'atM': 10500, 'radiusM': 200, 'count': 12, 'lateralM': 90}, {'atM': 13800, 'radiusM': 240, 'count': 10, 'lateralM': 100}]}
-    S['finishView'] = {**FINISH_VIEW, 'coastM': 24, 'brakeMps2': 4.5, 'bearingDeg': 320, 'side': 'left', 'pushM': -26, 'liftM': 4, 'pitchDeg': -2, 'arcM': 8, 'arcUpM': 4}   # (across the infield to the far banking)
-    S['roadStub'] = {'lengthM': 4, 'markings': 'it'}
-    S['places']['trimM'] = 5.2
-    S['preview'] = {'positionM': 6900, 'camera': 'chase'}
-    # [france finish, 19 Dec 2026] the villages of the Pévèle and Roubaix's own streets in brick, the sun low behind the race
-    old_town(S, [(215, 385), (520, 610), (1300, 1450), (4290, 4920), (8640, 9680), (10420, 12520), (17350, 18250), (20950, TRACK - 185)], region='nord', seed=59, sun=(21, 232), baked='golden', colours={'top': '#4a86c8', 'horizon': '#dcd8cc', 'sun': '#ffd8a4', 'hemiSky': '#e8e8e6', 'hemiGround': '#929070'}, hemiI=1.6, sunI=3.1, exposure=1.08, saturation=.98, air=.4, lines=True, bounce=.2, strings=False,
-             busy=[(8800, 9700), (11300, 11800), (17400, 17700), (20950, TRACK)], grade={'saturation': 1.0, 'contrast': .08, 'warm': .1, 'lift': .014, 'sun': 1.14, 'sky': 1.0})
-    return S
+    # [roubaix treatment, 25 Dec 2026] redrawn whole on an invented road: tools/roubaix/ (plan.py the line, ground.py the land, scene.py and its parts)
+    S = base('roubaix', 'Roubaix', 'Nord, France', '', 5101, [])
+    from roubaix import scene
+    return scene.dress(S)
 
 
 # ====================================================================================== Mont Ventoux

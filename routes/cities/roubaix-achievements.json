@@ -5,24 +5,38 @@
  "sets": {
   "secteurs": [
    {
-    "id": "camphin",
-    "name": "Camphin-en-Pévèle",
-    "lat": 50.589684,
-    "lon": 3.255098,
+    "id": "haveluy",
+    "name": "Haveluy",
+    "lat": 50.542252,
+    "lon": 3.308526,
+    "r": 50
+   },
+   {
+    "id": "arenberg",
+    "name": "Trouée d’Arenberg",
+    "lat": 50.568107,
+    "lon": 3.298935,
+    "r": 50
+   },
+   {
+    "id": "mons-en-pevele",
+    "name": "Mons-en-Pévèle",
+    "lat": 50.59668,
+    "lon": 3.27971,
     "r": 50
    },
    {
     "id": "carrefour-de-l-arbre",
     "name": "Carrefour de l’Arbre",
-    "lat": 50.592987,
-    "lon": 3.214798,
+    "lat": 50.633143,
+    "lon": 3.252348,
     "r": 50
    },
    {
     "id": "hem",
     "name": "Hem",
-    "lat": 50.643204,
-    "lon": 3.205285,
+    "lat": 50.645547,
+    "lon": 3.23261,
     "r": 50
    }
   ],
@@ -30,8 +44,8 @@
    {
     "id": "finish",
     "name": "Arrivo, Vélodrome",
-    "lat": 50.677545,
-    "lon": 3.205508,
+    "lat": 50.678281,
+    "lon": 3.205981,
     "r": 40
    }
   ]
@@ -40,7 +54,7 @@
   {
    "id": "roubaix-secteurs",
    "name": "Les pavés",
-   "description": "Ride all three cobbled sectors",
+   "description": "Ride all five cobbled sectors",
    "icon": "distance",
    "criteria": {
     "type": "visit",
@@ -52,14 +66,14 @@
   {
    "id": "roubaix-arbre-fast",
    "name": "Dur au mal",
-   "description": "Ride the Carrefour de l’Arbre in under 6 minutes",
+   "description": "Ride the Carrefour de l’Arbre in under 4 minutes",
    "icon": "sprint",
    "criteria": {
     "type": "segments",
     "ids": [
-     "roubaix-sprint-carrefour-de-l-arbre"
+     "roubaix-sprint-pave-du-carrefour-de-l-arbre"
     ],
-    "maxS": 360
+    "maxS": 240
    }
   },
   {
@@ -77,7 +91,7 @@
   {
    "id": "roubaix-all-sprints",
    "name": "Flandrien",
-   "description": "Complete every sprint in Roubaix (4)",
+   "description": "Complete every sprint in Roubaix (6)",
    "icon": "sprint",
    "criteria": {
     "type": "segments",

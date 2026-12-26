@@ -4149,12 +4149,21 @@ One damp road surface with about 200 junctions, PPG Place as mirrored glass, the
 - [x] Shared engine: distance to the road line for trees and poles, heights kept for things at sea, homes by their front door, rock, wet roads, own weather on five routes, Uyuni's gold and mirror
 - [ ] Still open: famous sights, repeated faults, the weakest routes (Project doc route-audit-fixes-2026-12-23)
 
-## v1.122.0 — Dynjandi: the Pittsburgh treatment (branch `treat-dynjandi-test`, PR #373, 26 Dec)
+## v1.123.0 — Dynjandi: the Pittsburgh treatment (branch `treat-dynjandi-test`, PR #373, 26 Dec)
 
 - Accepted by the owner on 26 Dec 2026. 22.4 km (was 29.4), about 610 m up: a ferry shore with a hot pool, a birch valley with brooks, bare stone with tarns, a refuge hut and a stone man, a cut through old snow on the second summit, a lake with swans, then the bends down to Dynjandi, which grows until it stands over the finish with a rainbow in its spray.
 - **Built from one plan** (`tools/dynjandi/plan.py`): the heath drawn together, the waterfall's wall 150 m nearer. Own models in `models/dynjandi/heath.json`. The second climb is a new segment; the first keeps its id but is now 10.1 km (was 10.5), so its old times do not compare.
 - **New parts, off unless asked:** `veilWall` (a wide fall over many ledges; `fine` for brooks), `snowPatches[].old`, `js/engine/iceland-trees.js`.
 - **Review agent 20/30, own score 26/30 after the fixes.** Left: km 19–21.3 lies in the mountain's shade, something of size beside the road on 9 % of the ride. Not checked: real frame rate, motion, a real phone.
+
+## v1.122.0 — Roubaix: the Pittsburgh treatment (branch `treat-roubaix-test`, PR #369, 25–26 Dec)
+
+- Accepted by the owner on 26 Dec 2026. The road is redrawn whole on an invented plan (`tools/roubaix/plan.py`): 22.2 km, 46 m up. A brick pit town at grey dawn, slag heaps, five sectors of old cobbles, the dead straight forest between walls of fans, open fields with a storm along the horizon, a village, the crossroads turned into a fair, gold dust, the canal and its mills, Roubaix, then a gate and one whole 500 m lap of a packed old velodrome.
+- **Race, segments, achievements:** six timed stretches (five sectors and the track), the achievement ids kept.
+- **New parts, off unless asked:** `bowlCrowd` (a packed stadium that rises as the rider passes), `roadDust`, `roadKit.walls`, `road.pave` (old farm cobbles with ruts and standing water), `road.middle`, `road.floorM`, `vegetation.loneTrees`; in `routes.js` `road.even` and rain over 1 in `deck`; tree `northpoplar`. `ride_check` now counts kit things set down on the map.
+- **Flemish Ardennes** was made from the old Roubaix scene: it is kept in `tools/roubaix/template.json`.
+- **Review agent 18/30 before its fixes, own score 27/30 after them.** Heaviest measured place on High 142 draws, 2.5 M triangles with shadows. Not checked: real frame rate, a real phone, motion by eye.
+- [ ] Still weak: `ride_check` reports 3.5 km without change from km 4.1; phones get a sunny version without the storm.
 
 ## v1.121.0 — Erie Canal: the Pittsburgh treatment (branch `treat-eriecanal-test`, PR #376, 26 Dec)
 
