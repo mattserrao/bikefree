@@ -4149,12 +4149,19 @@ One damp road surface with about 200 junctions, PPG Place as mirrored glass, the
 - [x] Shared engine: distance to the road line for trees and poles, heights kept for things at sea, homes by their front door, rock, wet roads, own weather on five routes, Uyuni's gold and mirror
 - [ ] Still open: famous sights, repeated faults, the weakest routes (Project doc route-audit-fixes-2026-12-23)
 
-## v1.125.0 — Lanzarote: the Pittsburgh treatment (branch `treat-timanfaya-test`, PR #368, 26 Dec)
+## v1.126.0 — Lanzarote: the Pittsburgh treatment (branch `treat-timanfaya-test`, PR #368, 26 Dec)
 
 - **The ride:** `timanfaya`, redrawn from a 42 km lap to 20.19 km one way, about 336 m up. White morning in Yaiza, a cactus garden with a windmill, La Geria's vines in their pits, a road through frozen lava, red craters and a camel train, a lava tunnel with a lake, salt pans and a lighthouse at sunset, El Golfo, then night beside a river of lava to the finish below an invented eruption.
 - **Built from one plan** (`tools/timanfaya/plan.py`) in `tools/timanfaya/`; the shared `tools/haleakala/template.json` is untouched. Last climb now "Into the fire" (new id, so old best times don't mix); the 42 km achievement is retired, not removed.
 - **New parts, off unless asked:** `lavaFire`, `lavaTube`, `lavaSea`, `winePits`, `saltPans`, `hornitos`, `shoreRock`, `camelTrain`, `lava-skin.js`, `canary-trees.js`, `bore.lit`. `ride_check` counts them.
 - **Review agent 22/30, own score 26/30 after the fixes.** Worst places about 290 draws and 2.7 M triangles with shadows. Phones stay in daylight. Not checked: real frame rate, a real phone, motion.
+
+## v1.125.0 — Dynjandi: the Pittsburgh treatment (branch `treat-dynjandi-test`, PR #373, 26 Dec)
+
+- Accepted by the owner on 26 Dec 2026. 22.4 km (was 29.4), about 610 m up: a ferry shore with a hot pool, a birch valley with brooks, bare stone with tarns, a refuge hut and a stone man, a cut through old snow on the second summit, a lake with swans, then the bends down to Dynjandi, which grows until it stands over the finish with a rainbow in its spray.
+- **Built from one plan** (`tools/dynjandi/plan.py`): the heath drawn together, the waterfall's wall 150 m nearer. Own models in `models/dynjandi/heath.json`. The second climb is a new segment; the first keeps its id but is now 10.1 km (was 10.5), so its old times do not compare.
+- **New parts, off unless asked:** `veilWall` (a wide fall over many ledges; `fine` for brooks), `snowPatches[].old`, `js/engine/iceland-trees.js`.
+- **Review agent 20/30, own score 26/30 after the fixes.** Left: km 19–21.3 lies in the mountain's shade, something of size beside the road on 9 % of the ride. Not checked: real frame rate, motion, a real phone.
 
 ## v1.124.0 — Vík: the Pittsburgh treatment (branch `treat-vik-test`, PR #377, 26 Dec)
 
