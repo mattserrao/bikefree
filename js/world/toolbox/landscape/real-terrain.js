@@ -589,7 +589,7 @@ export function makeRealCoastLandscape(config, proj, index, route) {
       const water = c.creek.positionAt(c.hit.s).y;
       const k = 1 - smoothstep(c.creek.width / 2, c.creek.width / 2 + (c.creek.stream?.levelM != null ? 4.5 : 8), c.hit.d);
       const keep = c.creek.stream?.roadKeepM ?? 12, canal = c.creek.stream?.levelM != null;
-      if (canal && !(hit && hit.d < keep) && c.hit.d > c.creek.width / 2 && c.hit.s > .1 && c.hit.s < c.creek.mouth - .1 ) h = Math.max(h, water + .45 - Math.max(0, c.hit.d - c.creek.width / 2 - 3) * .7);
+      if (canal && c.creek.stream.raise !== false && !(hit && hit.d < keep) && c.hit.d > c.creek.width / 2 && c.hit.s > .1 && c.hit.s < c.creek.mouth - .1 ) h = Math.max(h, water + .45 - Math.max(0, c.hit.d - c.creek.width / 2 - 3) * .7);
       if (!(hit && hit.d < keep && spanWeight(route.dist[outbound(hit.i)]) < .5)) h += (Math.min(h, water - (c.creek.bedM ?? .5)) - h) * k;
     }
     return h;
