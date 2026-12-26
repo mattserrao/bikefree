@@ -101,7 +101,8 @@ def teide():
     BOC, UCA, ROQ = 14890, 17460, 21540
     S, END, FIN, R = island('teide', 'Teide', 'Tenerife', 'Up Spain’s highest mountain, out of the white village of Vilaflor. Fifteen kilometres of Canary pine standing in black cinders, then the trees stop and the road drops into another planet: '
         'the floor of a crater ten miles across, rivers of brown and black lava, the leaning Roque Cinchado, and the cone of Teide filling the sky all the way to the cable car at 2,300 metres.', 32011,
-        [sight('Teide', 28.2724, -16.6425, 3715, 3500), sight('Roque Cinchado', 28.2243, -16.6310, heightM=27, wideM=20, minDeg=2)], [{'maxM': 2080, 'mix': {'pinocanario': 1}}, {'mix': {'pinocanario': 1}}], (38, 122), preview=BOC + 2600)
+        [sight('Teide', 28.2655, -16.6445, 3780, 3500), sight('Roque Cinchado', 28.2243, -16.6310, heightM=27, wideM=20, minDeg=2)], [{'maxM': 2080, 'mix': {'pinocanario': 1}}, {'mix': {'pinocanario': 1}}], (38, 122), preview=BOC + 2600)
+    from teide import way; END = int(way.END); FIN = END - 60      # (the ride's own metres, bends smoothed; 200 m more than the survey's line)
     S['vegetation']['bareAboveM'] = 2090; S['vegetation']['bareKeep'] = .03; S['treelineM'] = 2100
     S['sound'] = {'note': 'wind in the long needles, a blue chaffinch, then nothing at all but the tyres and the wind on the lava', 'base': {'woods': .35, 'open': .3}}
     climbs(S, ('Vilaflor – El Retamar', 0, 12000), ('To the cable car', 19000, END - 40)); zones(S, (0, 900, {'surface': 'worn', 'tone': 1.1, 'edges': True}), (BOC, END, {'surface': 'fresh', 'tone': 1.0, 'edges': True, 'centre': 1}))
@@ -111,7 +112,8 @@ def teide():
     P = S['place']
     P += [put('gk_cinchado', ROQ + 90, 'left', 62, clearM=16), put('gk_catedralroca', ROQ - 60, 'left', 105, clearM=26), put('gk_roques', ROQ + 230, 'left', 88, facing='along', clearM=22), put('gk_dedo', ROQ - 190, 'left', 58, clearM=9), put('gk_teleferico', FIN - 20, 'right', 34, clearM=22), put('gk_pilona', FIN - 60, 'left', 120, clearM=8), put('gk_mirador', ROQ + 10, 'right', 15, clearM=8), put('gk_mirador', 8200, 'left', 14, clearM=8)]
     P += [put('gk_dedo', m, sd, l, clearM=9, rot=r) for m, sd, l, r in ((16400, 'right', 48, 40), (18600, 'left', 70, 200), (19300, 'right', 60, 110), (23200, 'left', 52, 300))] + CAN.parked(R, [(ROQ - 30, 'right'), (ROQ + 40, 'right'), (FIN - 150, 'right'), (FIN - 190, 'right'), (8240, 'left')])
-    S['viewLanes'] = open_view((12300, 13200, 60), (BOC - 300, END, 700)); return S
+    S['viewLanes'] = open_view((12300, 13200, 60), (BOC - 300, END, 700)); from teide import dress
+    return dress(S, {'END': END, 'FIN': FIN})      # [teide treatment, 26 Dec 2026] each part of the road has a file of its own (tools/teide/<part>.py: apply(S, api))
 
 
 def masca():
