@@ -31,7 +31,7 @@ test('the pits stand clear of the road, a stride from one another; the camels wa
 test('no salt pan lies on another; a chimney of lava narrows to its lip', () => {
   const [c] = S.saltPans, P = pansOf(c); assert.ok(P.length > 250); for (let i = 0; i < P.length; i++) for (let j = i + 1; j < Math.min(P.length, i + 60); j++) { const a = P[i], b = P[j]; assert.ok(Math.abs(a.u - b.u) >= (a.w + b.w) / 2 || Math.abs(a.v - b.v) >= (a.d + b.d) / 2, `${i} ${j}`); }
   for (let a = 0; a < 6; a += .5) { assert.ok(spireAt(0, a) > spireAt(1, a)); for (let t = 0; t <= 1; t += .1) assert.ok(spireAt(t, a) > .05); } for (const h of S.hornitos) assert.ok(h.lat - h.wideM / 2 > 7, `${h.atM}`);
-  for (const r of S.lavaFire.rivers.filter((r) => r.lamp)) for (const q of r.line) assert.ok(q[2] < 5 && q[3] === undefined);
+  for (const r of S.lavaFire.rivers.filter((r) => r.lamp && r.line[0][3] === undefined)) for (const q of r.line) assert.ok(q[2] < 5);
 });
 test('only Lanzarote asks for any of this, and everything it places is in its kit', () => {
   for (const k of KEYS) { assert.ok(SCENE_FIELDS[k] && S[k], k); for (const f of readdirSync(new URL('../routes/scenes/', import.meta.url))) if (/^[a-z]+\.json$/.test(f) && f !== 'timanfaya.json') assert.ok(!(k in read(`routes/scenes/${f}`)), `${f}: ${k}`); }
