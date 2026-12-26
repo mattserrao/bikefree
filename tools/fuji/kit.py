@@ -4,7 +4,7 @@ fu_…: a provincial shopping street of about 1960: wooden houses behind flat fr
 fg_…: the Fifth Station: low timber lodges under steep metal roofs, its small shrine, banners, cairns, posts and ropes, lava; the small finds.
 The boards say what a shop sells (bread, sake, medicine …), nobody's name; their letters are cut from Noto Sans CJK (SIL Open Font License) into flat faces.
   python3 tools/fuji/kit.py [-v]      → models/fuji/street.json      a model's front is −z, a house's front stands at z 0; y up; metres"""
-import functools, gzip, json, math, os, sys
+import functools, gzip, json, math, os, random, sys
 import numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); sys.path.insert(0, os.path.join(ROOT, 'tools'))
 from pittsburgh_kit import M, two, rgb
@@ -157,6 +157,23 @@ def hodo(far):      # ten metres of pavement: kerb, gutter lids, slabs. x along 
         for i in range(10): m.box(-4.5 + i, .004, -1.26, .96, .012, .42, '#76736d' if i % 3 else '#6b6963')
         for i in range(11): m.quad((-5 + i + .012, .006, 1.7), (-5 + i + .012, .006, -1.02), (-5 + i - .012, .006, -1.02), (-5 + i - .012, .006, 1.7), '#6f6c66')
         for z in (-.4, .5): m.quad((-5, .006, z + .012), (5, .006, z + .012), (5, .006, z - .012), (-5, .006, z - .012), '#6f6c66')
+    return m
+for _n, _s in (('fu_hodo_owari', 1), ('fu_hodo_owari2', -1)):
+    @thing(_n, 240)
+    def owari(far, s=_s):      # where the pavement ends: five metres that run down into the grass, the kerb swinging out with them
+        m = M(6); n = 6; e = [(-2.5 + 5 * i / n) for i in range(n + 1)]; y = [-.24 * (i / n) ** 1.6 for i in range(n + 1)]; z0 = [-1.5 + 1.7 * (i / n) ** 2 for i in range(n + 1)]
+        for i in range(n):
+            q = [(e[i], y[i], 1.75), (e[i + 1], y[i + 1], 1.75), (e[i + 1], y[i + 1], z0[i + 1]), (e[i], y[i], z0[i])]; k = [(e[i], y[i] + .02, z0[i]), (e[i + 1], y[i + 1] + .02, z0[i + 1]), (e[i + 1], y[i + 1] + .02, z0[i + 1] - .2), (e[i], y[i] + .02, z0[i] - .2)]; w = [k[3], k[2], (e[i + 1], -.6, z0[i + 1] - .2), (e[i], -.6, z0[i] - .2)]
+            for v, c in ((q, '#8d8a84'), (k, '#a5a29b'), (w, '#77746e')): v = [(s * a, b, d) for a, b, d in v]; m.quad(*(v if s > 0 else v[::-1]), c, both=True)
+        return m
+@thing('fg_sodekabe', 420, .3)
+def sodekabe(far):      # a wing wall of dark dressed stone, nine metres wide, stepping down from the gallery (x −4.5) to the hill
+    m = M(77); R = random.Random(5); H_ = 6.1
+    for j in range(15):
+        y = -1.8 + j * .56; x = -4.5 + (.35 if j % 2 else 0); end = 4.9 if y < 2.4 else 4.9 - (y - 2.4) * 1.15
+        m.box((end - 4.5) / 2, y, .15, end + 4.5, .56, .5, '#2f2a29')
+        while x < end - .3 and not far: w = min(R.uniform(.8, 1.5), end - x); m.box(x + w / 2, y + .02, -.12, w - .05, .52, .22, tint('#4c4542' if R.random() > .3 else '#584a44', R.uniform(.82, 1.12))); x += w
+        if j == 14 or y + .56 >= 2.4: m.box(end - .32, y + .56, 0, .8, .1, .7, '#8b8078')
     return m
 @thing('fu_roji', 1600)
 def roji(far):      # the floor of a side lane: 5 m wide, 16 m deep

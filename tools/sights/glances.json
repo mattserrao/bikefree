@@ -2394,6 +2394,18 @@
  ],
  "fuji": [
   {
+   "name": "Gates in the pines",
+   "fromM": 3285,
+   "toM": 3342,
+   "lat": 35.444548,
+   "lon": 138.750043,
+   "topM": 4,
+   "maxDeg": 62,
+   "backM": 5,
+   "wideDeg": 2,
+   "easeM": 30
+  },
+  {
    "name": "Red Fuji",
    "fromM": 3630,
    "toM": 3880,
@@ -2473,6 +2485,18 @@
    "clearM": 110
   },
   {
+   "name": "The serow",
+   "fromM": 15575,
+   "toM": 15632,
+   "lat": 35.402966,
+   "lon": 138.695846,
+   "topM": 2.2,
+   "maxDeg": 46,
+   "backM": 3,
+   "wideDeg": -10,
+   "easeM": 30
+  },
+  {
    "name": "The mountain's shadow",
    "fromM": 16620,
    "toM": 17160,
@@ -2498,6 +2522,18 @@
    "wideDeg": 12,
    "easeM": 80,
    "clearM": 110
+  },
+  {
+   "name": "The gate on the crater",
+   "fromM": 21415,
+   "toM": 21500,
+   "lat": 35.384617,
+   "lon": 138.698893,
+   "topM": 14,
+   "maxDeg": 62,
+   "backM": 5,
+   "wideDeg": -4,
+   "easeM": 35
   },
   {
    "name": "Black slag, white snow",

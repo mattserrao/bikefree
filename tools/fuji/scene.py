@@ -21,9 +21,10 @@ def build(H):
     S['groundMesh'].update(easeM=[9, 32], fineRoad=True); S['buildingKit'] = kit([{'fromM': 0, 'preset': 'shima', 'roofs': {'tile': 1}}], reachM=4200); S['homes'] = {'set': 'japan', 'map': [], 'seed': 430}
     S['andenes'] = {'fromM': 0, 'toM': 10, 'widthM': 1.5, 'frontM': 22, 'reachM': 500, 'streetsM': 30, 'zones': [], 'forecourts': []}
     Z = lambda a, b, **o: {'fromM': a, 'toM': b, 'surface': 'fresh', 'tone': 1.15, 'warm': .04, **o}
-    S['road'] = {'markings': 'fr', 'surface': 'fresh', 'zones': [Z(0, GATE, pavedM=6.8), Z(GATE, 13460, surface='worn', tone=1.18, pavedM=6.8), Z(13460, END, surface='worn', tone=1.2, pavedM=6.8, patches=.15)]}
+    S['road'] = {'markings': 'fr', 'surface': 'fresh', 'zones': [Z(0, 1200, pavedM=6.8, centre=0), Z(1200, GATE, pavedM=6.8), Z(GATE, 13460, surface='worn', tone=1.18, pavedM=6.8), Z(13460, END, surface='worn', tone=1.2, pavedM=6.8, patches=.15)]}
     S['verge']['markers']['climbs'] = [{'name': 'Fuji Subaru Line', 'fromM': 0, 'toM': FIN}]; S['verge']['debris'] = [{'fromM': 14400, 'toM': END - 420, 'density': .4}]
-    S['mountainRoad'].update(guardwalls=[{'fromM': 5400, 'toM': 26200, 'style': 'wbeam', 'dropM': 3.5, 'openAtBuildingsM': 14, 'minRunM': 60}], culverts={'fromM': 2720, 'toM': 25300, 'minDepthM': 3, 'maxCount': 30}, chevrons={'fromM': 3400, 'toM': 25300, 'chevronDeg': 60})
+    S['roadStub'] = {'lengthM': .6, 'markings': 'none'}      # (the square begins at the line)
+    S['mountainRoad'].update(guardwalls=[{'fromM': 5400, 'toM': 26200, 'style': 'wbeam', 'dropM': 3.5, 'openAtBuildingsM': 14, 'minRunM': 60, 'tidy': True}], culverts={'fromM': 2720, 'toM': 25300, 'minDepthM': 3, 'maxCount': 30}, chevrons={'fromM': 3400, 'toM': 25300, 'chevronDeg': 60})
     pad = lambda m, side, w, n: {'atM': m, 'side': 'right' if side == 'right' else 'inland', 'widthM': w, 'lengthM': n, 'style': 'asphalt'}
     S['lookouts'] = [pad(JUK, 'right', 13, 64), pad(G4, 'left', 17, 92), pad(OKU, 'left', 13, 72)]      # (three draw calls each, all along the route: only where there is a view)
     S['paving'] = []; S['sites'] = []; S['treeRows'] = []; S['viewLanes'] = []; S['place'] = []; S['keepClear'] = True

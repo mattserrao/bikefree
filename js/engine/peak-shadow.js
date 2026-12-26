@@ -14,7 +14,7 @@ export class PeakShadow {
     const m = new THREE.ShaderMaterial({ side: THREE.BackSide, transparent: true, depthWrite: false, uniforms: { ...G, ...this.u },
       vertexShader: 'varying vec3 vD; void main(){ vD = position; vec4 p = projectionMatrix * vec4(mat3(viewMatrix) * position, 1.); gl_Position = p.xyww;\n#ifdef USE_REVERSED_DEPTH_BUFFER\ngl_Position.z = 0.;\n#endif\n }',
       fragmentShader: `${COMMON} varying vec3 vD; uniform vec2 uPkDir; uniform vec3 uPkS, uPkC; void main(){ vec3 d = normalize(vD); vec2 h = normalize(d.xz); if (dot(h, uPkDir) < .3) discard; float az = abs(asin(clamp(h.x * uPkDir.y - h.y * uPkDir.x, -1., 1.))), up = asin(d.y), t = clamp(up / uPkS.x, 0., 1.);
-        float w = uPkS.y * -log(mix(.045, 1., t)) / 3.1, soft = uPkS.y * (.05 + .10 * t), a = smoothstep(soft, -soft, az - w) * smoothstep(1.02, .80, t) * uPkS.z; if (a < .004) discard; gl_FragColor = vec4(uSkyAmb * uPkC * .9, a * mix(1., .62, t)); }` });
+        float w = uPkS.y * mix(-log(mix(.045, 1., t)) / 3.1, 1. - t, .8), soft = uPkS.y * (.05 + .10 * t), a = smoothstep(soft, -soft, az - w) * smoothstep(1.02, .80, t) * uPkS.z; if (a < .004) discard; gl_FragColor = vec4(uSkyAmb * uPkC * .9, a * mix(1., .62, t)); }` });
     this.mesh = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 24), m); this.mesh.name = 'Sky: the peak\'s shadow'; this.mesh.frustumCulled = false; this.mesh.renderOrder = -4.6; this.mesh.visible = false; sky.mesh.add(this.mesh);
   }
   tick(s) { const k = shadowAt(s, this.q) * (this.q.amount ?? .6); this.u.uPkS.value.z = k; this.mesh.visible = k > .004; }

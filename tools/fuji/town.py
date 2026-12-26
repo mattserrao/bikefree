@@ -25,6 +25,7 @@ def apply(S, api):
             m = 6. + 5 * row
             while m < B - 6: k = R.choice(('fu_ie0', 'fu_ie1', 'fu_ie2')); w = SIZE[k]; (not any(abs(m + w / 2 - q - 3.4) < 9 for q in LANES[sd]) or row) and R.random() < .86 and put(S, k, m + w / 2, sd * (l + R.uniform(-1.5, 2.5)), face=R.choice(('road', 'away'))); m += w + R.uniform(1.5, 7)
         for m in range(5, int(B) + 4, 10): put(S, 'fu_hodo', m, sd * (W + 1.7), up=.13, lean=lean(m, 5, sd))
+        put(S, 'fu_hodo_owari' if sd > 0 else 'fu_hodo_owari2', m + 7.5, sd * (W + 1.7), up=.13, lean=lean(m + 7, 3, sd)); put(S, 'fu_ueki', m + 4.2, sd * 6.6, up=.14, scale=1.4)
         for m in range(18 if sd > 0 else 34, int(B), 32):
             if abs(m - TORII) > 9 and not any(-1 < m - q < 7.6 for q in LANES[sd]): put(S, 'fu_suzuran', m, sd * 4.15, up=.13)
     # the town thins out: houses behind garden walls, one here and one there

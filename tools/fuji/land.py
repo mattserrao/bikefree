@@ -34,7 +34,7 @@ def shape(h, x, z):
     # round the spur: a slope of loose cinder below the road, a cut above it; on the crest a broad level back, open to both sides
     a, b = leg('out', *OUT)(X, Z, 420), leg('home', *HOME, 0, 100)(X, Z, 420); lo, hi = np.full(len(H), -1e9), np.full(len(H), 1e9)
     r, m, sd, y = a; q = r < 400; t = S(25340, 25420, m); fall = np.where(sd < 0, 9 + 0 * r, 9); lo = np.where(q, np.maximum(lo, y - .35 - np.maximum(r - fall, 0) * .62 - (1 - t) * 60), lo); hi = np.where(q, np.minimum(hi, y - .35 + np.maximum(r - 10, 0) * (.10 + .3 * S(25950, 25700, m)) + S(120, 260, r) * 160 + (1 - t) * 60), hi)
-    r, m, sd, y = b; q = r < 400; wide = np.where(sd < 0, 42, 26) + 26 * S(26560, 26700, m); past = S(W.END + 62, W.END + 100, m); lo = np.where(q, np.maximum(lo, y - .35 - np.maximum(r - wide, 0) * .62), lo); hi = np.where(q & (past < .98), np.minimum(hi, y - .35 + np.maximum(r - 12, 0) * .05 + S(150, 300, r) * 160), hi)
+    r, m, sd, y = b; q = r < 400; wide = np.where(sd < 0, 42, 26) + 26 * S(26560, 26700, m); past = S(W.END + 62, W.END + 100, m); lo = np.where(q, np.maximum(lo, y - .35 - np.maximum(r - wide, 0) * .62), lo); hi = np.where(q & (past < .98), np.minimum(hi, y - .35 - .1 * S(26560, 26600, m) + np.maximum(r - 12 - 26 * S(26540, 26600, m), 0) * .05 + S(150, 300, r) * 160), hi)
     H = np.maximum(np.minimum(H, hi), lo); o[k] = H
     return cones(o, x, z).reshape(sh)
 
