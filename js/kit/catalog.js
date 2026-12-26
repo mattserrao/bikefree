@@ -28,7 +28,7 @@ export const KIT_ITEMS = [
     a: '#f3f3ee', b: '#1f4fa8', p: '#1f4fa8', pattern: 'sash' },
   { id: 'jersey-mariniere', slot: 'jersey', name: 'Marinière des Brumes', how: 'Ride through Kerbrume on the Côte des Brumes', unlock: [{ type: 'achievement', ids: ['lv-kerbrume', 'lv-grand-tour'] }],
     a: '#eef1f4', b: '#1d3f66', p: '#1d5a8c', pattern: 'hoops' },
-  { id: 'jersey-canyon', slot: 'jersey', name: 'Kanab Canyon', how: 'Ride past every sight on the Kanab Canyon route', unlock: [{ type: 'achievement', ids: ['kanab-redrock', 'outwest-all-sights'] }],
+  { id: 'jersey-canyon', slot: 'jersey', name: 'Kanab Canyon', how: 'Ride past every monument in Butte Valley', unlock: [{ type: 'achievement', ids: ['buttevalley-monuments', 'kanab-redrock', 'outwest-all-sights'] }],
     a: '#e3a24a', b: '#4a2c22', p: '#a8432a', pattern: 'fade' },
   { id: 'jersey-logan', slot: 'jersey', name: 'Logan Pass', how: 'Reach Logan Pass on Going-to-the-Sun Road', unlock: [{ type: 'achievement', ids: ['goingtothesun-logan-pass', 'goingtothesun-crossing'] }],
     a: '#2c6e49', b: '#173d29', p: '#f2b134', pattern: 'fade' },
@@ -43,7 +43,7 @@ export const KIT_ITEMS = [
     a: '#003893', b: '#ce1126', p: '#fcd116', pattern: 'panel' },
   // ---------- jerseys: Italy ([italy, 15 Dec] owner: "Unlocks and kit should expand to incorporate these new routes": a jersey for
   // each route in its place's colours and one for all four; invented designs, no real race's or team's)
-  { id: 'jersey-fiori', slot: 'jersey', name: 'Riviera dei Fiori', how: 'Finish Cipressa e Poggio', unlock: [{ type: 'achievement', ids: ['cipressapoggio-stage'] }],
+  { id: 'jersey-fiori', slot: 'jersey', name: 'Riviera dei Fiori', how: 'Climb from the Amalfi Coast to Ravello', unlock: [{ type: 'achievement', ids: ['amalfi-ravello', 'cipressapoggio-stage'] }],
     a: '#2f8fb5', b: '#14506b', p: '#f7b7c8', pattern: 'sash' },
   { id: 'jersey-polvere', slot: 'jersey', name: 'Polvere', how: 'Finish the white roads into Siena', unlock: [{ type: 'achievement', ids: ['siena-stage'] }],
     a: '#efe6d2', b: '#7d4a30', p: '#a8603c', pattern: 'fade' },
@@ -51,7 +51,7 @@ export const KIT_ITEMS = [
     a: '#c9772b', b: '#4a2c22', p: '#1f5f70', pattern: 'hoops' },
   { id: 'jersey-enrosadira', slot: 'jersey', name: 'Enrosadira', how: 'Finish under the Tre Cime', unlock: [{ type: 'achievement', ids: ['trecime-stage', 'trecime-trecime'] }],
     a: '#e9a08a', b: '#5a4a6b', p: '#5a4a6b', pattern: 'fade' },
-  { id: 'jersey-italia', slot: 'jersey', name: 'Italia', how: 'Ride all four Italian routes', unlock: [{ type: 'achievement', ids: ['general-region-it'] }],
+  { id: 'jersey-italia', slot: 'jersey', name: 'Italia', how: 'Ride Siena, the Ghisallo and the Tre Cime', unlock: [{ type: 'achievement', ids: ['general-region-it'] }],
     a: '#f5f5f1', b: '#1f3f7a', p: '#009246', q: '#ce2b37', pattern: 'bands3' },
   // ---------- jerseys: France ([france, 15 Dec] owner: "Follow the same formula as the Italian branch": one for each new route in its
   // place's colours and one for all four; invented designs)
@@ -76,7 +76,7 @@ export const KIT_ITEMS = [
   { id: 'jersey-altiplano', slot: 'jersey', name: 'Altiplano', how: 'Ride all four routes in Peru and Bolivia', unlock: [{ type: 'achievement', ids: ['general-region-an'] }],
     a: '#c8202c', b: '#1f5f3f', p: '#f2c418', q: '#2f8f5a', pattern: 'bands3' },
   // ---------- jerseys: Spain ([spain, 16 Dec] as the other rows': one for each route, one for all four; invented designs)
-  { id: 'jersey-cantabrico', slot: 'jersey', name: 'Cantábrico', how: 'Finish on the Boulevard in San Sebastián', unlock: [{ type: 'achievement', ids: ['jaizkibel-stage'] }],
+  { id: 'jersey-cantabrico', slot: 'jersey', name: 'Cantábrico', how: 'Ride round the knot of Sa Calobra', unlock: [{ type: 'achievement', ids: ['sacalobra-nus', 'jaizkibel-stage'] }],
     a: '#f3f1e6', b: '#1f5f48', p: '#1f5f48', pattern: 'sash' },
   { id: 'jersey-tramuntana', slot: 'jersey', name: 'Tramuntana', how: 'Climb Sa Calobra to the Coll dels Reis', unlock: [{ type: 'achievement', ids: ['sacalobra-stage', 'sacalobra-coll'] }],
     a: '#ece4d0', b: '#146a86', p: '#1b86a6', pattern: 'fade' },
@@ -84,7 +84,7 @@ export const KIT_ITEMS = [
     a: '#1c1b1e', b: '#141316', p: '#c2331f', pattern: 'fade' },
   { id: 'jersey-granvia', slot: 'jersey', name: 'Gran Vía', how: 'Ride four laps of the Madrid circuit', unlock: [{ type: 'achievement', ids: ['madrid-stage'] }],
     a: '#f0b648', b: '#5f1c3c', p: '#d8613a', q: '#5f1c3c', pattern: 'bands3' },
-  { id: 'jersey-cuatrovientos', slot: 'jersey', name: 'Cuatro Vientos', how: 'Ride all four routes in Spain', unlock: [{ type: 'achievement', ids: ['general-region-es'] }],
+  { id: 'jersey-cuatrovientos', slot: 'jersey', name: 'Cuatro Vientos', how: 'Ride all three routes in Spain', unlock: [{ type: 'achievement', ids: ['general-region-es'] }],
     a: '#f4f0e4', b: '#1f4f8a', p: '#1f4f8a', q: '#e0a02e', pattern: 'azulejo' },
   // ---------- jerseys: Japan ([japan, 16 Dec] one for each route, one for all four; invented designs)
   { id: 'jersey-shiokaze', slot: 'jersey', name: 'Shiokaze', how: 'Finish below Imabari Castle', unlock: [{ type: 'achievement', ids: ['shimanami-stage'] }],
@@ -115,9 +115,9 @@ export const KIT_ITEMS = [
     a: '#d9b25c', b: '#4a3520', p: '#a8552c', pattern: 'hoops' },
   { id: 'jersey-fiord', slot: 'jersey', name: 'Fiord', how: 'Ride through Homer Tunnel', unlock: [{ type: 'achievement', ids: ['milford-stage', 'milford-homer'] }],
     a: '#1f4a44', b: '#12302c', p: '#cfe6e2', pattern: 'panel' },
-  { id: 'jersey-steamer', slot: 'jersey', name: 'Steamer', how: 'Finish at Queenstown Bay', unlock: [{ type: 'achievement', ids: ['queenstown-stage'] }],
+  { id: 'jersey-steamer', slot: 'jersey', name: 'Steamer', how: 'Complete every timed climb on the Crown Range', unlock: [{ type: 'achievement', ids: ['crownrange-all-koms', 'queenstown-stage'] }],
     a: '#f6f2e8', b: '#23282c', p: '#c8372c', pattern: 'sash' },
-  { id: 'jersey-silverfern', slot: 'jersey', name: 'Silver Fern', how: 'Ride all four routes in New Zealand', unlock: [{ type: 'achievement', ids: ['general-region-nz'] }],
+  { id: 'jersey-silverfern', slot: 'jersey', name: 'Silver Fern', how: 'Ride all three routes in New Zealand', unlock: [{ type: 'achievement', ids: ['general-region-nz'] }],
     a: '#16181a', b: '#0c0d0e', p: '#e9ecee', q: '#aab2b6', pattern: 'fern' },
   // ---------- jerseys: Norway ([norway, 17 Dec] one for each route, one for all four; invented designs)
   { id: 'jersey-tempest', slot: 'jersey', name: 'Tempest', how: 'Finish the Atlantic Road', unlock: [{ type: 'achievement', ids: ['atlantic-stage'] }],
@@ -144,13 +144,13 @@ export const KIT_ITEMS = [
   // ---------- jerseys: South Africa ([south africa, 17 Dec] one for each route, one for all four; invented designs)
   { id: 'jersey-fynbos', slot: 'jersey', name: 'Fynbos', how: 'Reach Cape Point', unlock: [{ type: 'achievement', ids: ['capepoint-stage'] }],
     a: '#2f5f4a', b: '#1d3d30', p: '#e2849a', pattern: 'sash' },
-  { id: 'jersey-oestyd', slot: 'jersey', name: 'Cape harvest', how: 'Finish at Theewaterskloof', unlock: [{ type: 'achievement', ids: ['franschhoek-stage'] }],
+  { id: 'jersey-oestyd', slot: 'jersey', name: 'Cape harvest', how: 'Complete both timed climbs on Chapman’s Peak', unlock: [{ type: 'achievement', ids: ['chapmans-all-koms', 'franschhoek-stage'] }],
     a: '#6f1f38', b: '#3f1020', p: '#f0e2c0', pattern: 'panel' },
   { id: 'jersey-karoo', slot: 'jersey', name: 'Red dust', how: 'Reach Die Top on the Swartberg Pass', unlock: [{ type: 'achievement', ids: ['swartberg-stage', 'swartberg-climb'] }],
     a: '#e8c08a', b: '#5e2c1c', p: '#b4573a', pattern: 'fade' },
   { id: 'jersey-twee-oseane', slot: 'jersey', name: 'Two oceans', how: 'Finish at Green Point', unlock: [{ type: 'achievement', ids: ['chapmans-stage'] }],
     a: '#f2a05a', b: '#17405c', p: '#2f7a9a', pattern: 'fade' },
-  { id: 'jersey-protea', slot: 'jersey', name: 'Protea', how: 'Ride all four routes in South Africa', unlock: [{ type: 'achievement', ids: ['general-region-za'] }],
+  { id: 'jersey-protea', slot: 'jersey', name: 'Protea', how: 'Ride all three routes in South Africa', unlock: [{ type: 'achievement', ids: ['general-region-za'] }],
     a: '#234a39', b: '#17332a', p: '#e8899f', q: '#f6e6da', pattern: 'protea' },
   // ---------- jerseys: New York and the United States ([central park, 19 Dec 2026])
   { id: 'jersey-pghchristmas', slot: 'jersey', name: 'Christmas Jumper', how: 'Ride the whole lap of Pittsburgh: Oakland', unlock: [{ type: 'achievement', ids: ['pghoakland-stage', 'pghchristmas-stage'] }],
@@ -177,9 +177,9 @@ export const KIT_ITEMS = [
     a: '#ee8a4c', b: '#4a4a7a', p: '#f6c89a', pattern: 'fade' },
   { id: 'jersey-lenga', slot: 'jersey', name: 'Red lenga', how: 'Reach the Portezuelo Ibáñez', unlock: [{ type: 'achievement', ids: ['castillo-stage', 'castillo-climb'] }],
     a: '#b8391f', b: '#5a1c14', p: '#e2a33a', pattern: 'sash' },
-  { id: 'jersey-faro', slot: 'jersey', name: 'Lighthouse', how: 'Finish at Bahía Lapataia', unlock: [{ type: 'achievement', ids: ['ushuaia-stage'] }],
+  { id: 'jersey-faro', slot: 'jersey', name: 'Lighthouse', how: 'Climb the valley to El Chaltén, under Fitz Roy', unlock: [{ type: 'achievement', ids: ['chalten-valley', 'ushuaia-stage'] }],
     a: '#c4281e', b: '#1e2c48', p: '#f6f2e8', pattern: 'bands3' },
-  { id: 'jersey-viento', slot: 'jersey', name: 'End of the world', how: 'Ride all four routes in Patagonia', unlock: [{ type: 'achievement', ids: ['general-region-pt'] }],
+  { id: 'jersey-viento', slot: 'jersey', name: 'End of the world', how: 'Ride all three routes in Patagonia', unlock: [{ type: 'achievement', ids: ['general-region-pt'] }],
     a: '#5f9fc8', b: '#1f3a5c', p: '#f6f4ec', pattern: 'hoops' },
   // ---------- [new routes, 20 Dec 2026] five new roads: a jersey for each finish, and one more thing for each route's own achievement
   { id: 'jersey-costiera', slot: 'jersey', name: 'Limoncello', how: 'Finish in Ravello', unlock: [{ type: 'achievement', ids: ['amalfi-stage'] }],
@@ -228,8 +228,8 @@ export const KIT_ITEMS = [
   { id: 'socks-chicory', slot: 'socks', name: "Chicory", how: 'Climb Nunnery Road on Skaneateles Lake', unlock: [{ type: 'achievement', ids: ['skaneateles-climb'] }], color: '#5f7fd0' },
   { id: 'jersey-towpath', slot: 'jersey', name: "Towpath", how: 'Finish on the hilltop in Camillus Forest', unlock: [{ type: 'achievement', ids: ['eriecanal-stage'] }], a: '#c8642a', b: '#2f4a3a', p: '#e8b84a', pattern: 'sash' },
   { id: 'socks-maple', slot: 'socks', name: "Sugar maple", how: 'Climb the forest trail on the Erie Canal route', unlock: [{ type: 'achievement', ids: ['eriecanal-climb'] }], color: '#c8502a' },
-  { id: 'jersey-redrock', slot: 'jersey', name: "Red rock", how: 'Finish beyond the tunnel on the Kanab Canyon route', unlock: [{ type: 'achievement', ids: ['kanab-stage'] }], a: '#b8502c', b: '#5a2a1e', p: '#f0c890', pattern: 'sash' },
-  { id: 'socks-hoodoo', slot: 'socks', name: "Hoodoo", how: 'Climb Kanab Creek Canyon to Hoodoo Rim', unlock: [{ type: 'achievement', ids: ['kanab-climb'] }], color: '#e08a50' },
+  { id: 'jersey-redrock', slot: 'jersey', name: "Red rock", how: 'Complete both sprints in Butte Valley', unlock: [{ type: 'achievement', ids: ['buttevalley-all-sprints', 'kanab-stage'] }], a: '#b8502c', b: '#5a2a1e', p: '#f0c890', pattern: 'sash' },
+  { id: 'socks-hoodoo', slot: 'socks', name: "Hoodoo", how: 'Ride Mount Lemmon past the hoodoos to Summerhaven', unlock: [{ type: 'achievement', ids: ['lemmon-islands', 'kanab-climb'] }], color: '#e08a50' },
   { id: 'jersey-sundown', slot: 'jersey', name: "Sundown", how: 'Finish on the movie street on the Butte Valley route', unlock: [{ type: 'achievement', ids: ['buttevalley-stage'] }], a: '#c84a2c', b: '#3a2a5a', p: '#ffb45a', pattern: 'sash' },
   { id: 'socks-mitten', slot: 'socks', name: "Mittens", how: 'Ride past every butte on the Butte Valley route', unlock: [{ type: 'achievement', ids: ['buttevalley-monuments'] }], color: '#a83e28' },
   { id: 'jersey-offmap', slot: 'jersey', name: "Off the map", how: 'Ride all six far places', unlock: [{ type: 'achievement', ids: ['general-region-w2'] }], a: '#22303a', b: '#e0b45a', p: '#1f8f9a', pattern: 'hoops' },
@@ -239,7 +239,7 @@ export const KIT_ITEMS = [
   // [new regions, 22 Dec 2026] Arizona, Vietnam, Iceland, East Africa, California, Brazil, Britain
   { id: 'jersey-saguaro', slot: 'jersey', name: 'Sky island', how: 'Finish in Summerhaven', unlock: [{ type: 'achievement', ids: ['lemmon-stage'] }],
     a: '#3f6b4a', b: '#e08a4a', p: '#f0d9a8', pattern: 'fade' },
-  { id: 'jersey-windypoint', slot: 'jersey', name: 'Hoodoo', how: 'Finish at Windy Point', unlock: [{ type: 'achievement', ids: ['windypoint-stage'] }],
+  { id: 'jersey-windypoint', slot: 'jersey', name: 'Hoodoo', how: 'Climb Mount Lemmon to Windy Point', unlock: [{ type: 'achievement', ids: ['lemmon-windy', 'windypoint-stage'] }],
     a: '#c98a5a', b: '#f0dcc0', p: '#7a4a34', pattern: 'fade' },
   { id: 'jersey-ruong', slot: 'jersey', name: 'Rice field', how: 'Finish the Ninh Bình loop', unlock: [{ type: 'achievement', ids: ['ninhbinh-stage'] }],
     a: '#6f9a3a', b: '#dfe8b0', p: '#3f5f2c', pattern: 'fade' },
@@ -275,7 +275,7 @@ export const KIT_ITEMS = [
     a: '#2c5232', b: '#c8c4b8', p: '#e0b040', pattern: 'fade' },
   { id: 'jersey-samba', slot: 'jersey', name: 'Samba', how: 'Ride both routes in Brazil', unlock: [{ type: 'achievement', ids: ['general-region-bx'] }],
     a: '#fedd00', b: '#009739', p: '#012169', pattern: 'fade' },
-  { id: 'jersey-swaledale', slot: 'jersey', name: 'Swaledale', how: 'Finish in Reeth', unlock: [{ type: 'achievement', ids: ['buttertubs-stage'] }],
+  { id: 'jersey-swaledale', slot: 'jersey', name: 'Swaledale', how: 'Ride over the Wrynose and the Hardknott', unlock: [{ type: 'achievement', ids: ['hardknott-passes', 'buttertubs-stage'] }],
     a: '#8aa84a', b: '#e8e2d2', p: '#5a4a3a', pattern: 'fade' },
   { id: 'jersey-slate', slot: 'jersey', name: 'Herdwick', how: 'Finish in Boot', unlock: [{ type: 'achievement', ids: ['hardknott-stage'] }],
     a: '#5f6a70', b: '#d8d4c8', p: '#b8523a', pattern: 'fade' },
@@ -283,7 +283,7 @@ export const KIT_ITEMS = [
     a: '#7a4a3a', b: '#4a6a8a', p: '#e0c890', pattern: 'fade' },
   { id: 'jersey-mall', slot: 'jersey', name: 'The Mall', how: 'Finish in front of the Palace', unlock: [{ type: 'achievement', ids: ['london-stage'] }],
     a: '#a8322a', b: '#1a2a4a', p: '#e8c860', pattern: 'fade' },
-  { id: 'jersey-isles', slot: 'jersey', name: 'The Isles', how: 'Ride all four routes in Britain', unlock: [{ type: 'achievement', ids: ['general-region-gb'] }],
+  { id: 'jersey-isles', slot: 'jersey', name: 'The Isles', how: 'Ride all three routes in Britain', unlock: [{ type: 'achievement', ids: ['general-region-gb'] }],
     a: '#012169', b: '#c8102e', p: '#f2f2f0', pattern: 'fade' },
   // [new regions, 22 Dec 2026] the Canary Islands
   { id: 'jersey-lava', slot: 'jersey', name: 'Fire Mountains', how: 'Finish the ride on Lanzarote', unlock: [{ type: 'achievement', ids: ['timanfaya-stage'] }],
@@ -475,10 +475,10 @@ export const KIT_ITEMS = [
   { id: 'helmet-blue', slot: 'helmet', name: 'Blue', how: 'Reach level 17', unlock: [{ type: 'level', level: 17 }], color: '#1f5fbf' },   // ([1.2.1])
   { id: 'helmet-green', slot: 'helmet', name: 'Racing green', how: 'Reach level 32', unlock: [{ type: 'level', level: 32 }], color: '#1f4d36' },
   { id: 'helmet-chrome', slot: 'helmet', name: 'Chrome', how: 'Reach level 47', unlock: [{ type: 'level', level: 47 }], color: '#c9ced4' },
-  { id: 'helmet-azzurro', slot: 'helmet', name: 'Azzurro', how: 'Ride over the Cipressa and the Poggio', unlock: [{ type: 'achievement', ids: ['cipressapoggio-capi'] }], color: '#2a76c4' },   // [italy]
+  { id: 'helmet-azzurro', slot: 'helmet', name: 'Azzurro', how: 'Ride past the lakes below the Tre Cime', unlock: [{ type: 'achievement', ids: ['trecime-laghi', 'cipressapoggio-capi'] }], color: '#2a76c4' },   // [italy]
   { id: 'helmet-lavande', slot: 'helmet', name: 'Lavender', how: 'Ride from Bédoin to Chalet Reynard', unlock: [{ type: 'achievement', ids: ['ventoux-reynard'] }], color: '#8b76bd' },   // [france]
   { id: 'helmet-nube', slot: 'helmet', name: 'Cloud forest', how: 'Ride from Yolosa to San Juan', unlock: [{ type: 'achievement', ids: ['deathroad-sanjuan'] }], color: '#3f7f5f' },   // [peru-bolivia]
-  { id: 'helmet-helecho', slot: 'helmet', name: 'Bracken', how: 'Reach the Alto de Jaizkibel', unlock: [{ type: 'achievement', ids: ['jaizkibel-alto'] }], color: '#2f7a4a' },   // [spain]
+  { id: 'helmet-helecho', slot: 'helmet', name: 'Bracken', how: 'Complete both timed climbs in Sa Calobra', unlock: [{ type: 'achievement', ids: ['sacalobra-all-koms', 'jaizkibel-alto'] }], color: '#2f7a4a' },   // [spain]
   { id: 'helmet-take', slot: 'helmet', name: 'Bamboo', how: 'Ride through the bamboo at Arashiyama', unlock: [{ type: 'achievement', ids: ['kyoto-chikurin'] }], color: '#7fa24c' },   // [japan]
   { id: 'helmet-elia', slot: 'helmet', name: 'Olive', how: 'Ride round the Tomb of Marathon', unlock: [{ type: 'achievement', ids: ['athens-tymvos'] }], color: '#7d8f4a' },   // [greece]
   { id: 'helmet-merino', slot: 'helmet', name: 'Merino', how: 'Ride past the sheep country of the Crown Terrace', unlock: [{ type: 'achievement', ids: ['crownrange-terrace'] }], color: '#efe6d2' },   // [new zealand]
@@ -503,7 +503,7 @@ export const KIT_ITEMS = [
   { id: 'glasses-ocaso', slot: 'glasses', name: 'Evening gold', how: 'Ride past the sights of Madrid', unlock: [{ type: 'achievement', ids: ['madrid-postales'] }], color: '#f2a44a' },   // [spain]
   { id: 'glasses-sakura', slot: 'glasses', name: 'Sakura', how: 'Ride past the sights of Tokyo', unlock: [{ type: 'achievement', ids: ['tokyo-meisho'] }], color: '#f0a2ba' },   // [japan]
   { id: 'glasses-dysi', slot: 'glasses', name: 'Aegean sunset', how: 'Ride past the villages of the caldera rim', unlock: [{ type: 'achievement', ids: ['santorini-rim'] }], color: '#ff9452' },   // [greece]
-  { id: 'glasses-alpenglow', slot: 'glasses', name: 'Alpenglow', how: 'Ride the lakeshore into Queenstown', unlock: [{ type: 'achievement', ids: ['queenstown-lakes'] }], color: '#ff8fa8' },   // [new zealand]
+  { id: 'glasses-alpenglow', slot: 'glasses', name: 'Alpenglow', how: 'Ride from Lake Pukaki to Mount Cook Village', unlock: [{ type: 'achievement', ids: ['aoraki-valley', 'queenstown-lakes'] }], color: '#ff8fa8' },   // [new zealand]
   { id: 'glasses-midnight', slot: 'glasses', name: 'Midnight sun', how: 'Ride the eight named bends of Trollstigen', unlock: [{ type: 'achievement', ids: ['trollstigen-bends'] }], color: '#ff9a3c' },   // [norway]
   { id: 'glasses-firn', slot: 'glasses', name: 'Firn', how: 'Climb from Ferleiten to the Edelweiss-Spitze', unlock: [{ type: 'achievement', ids: ['glockner-summit'] }], color: '#8fd4ee' },   // [alps]
   { id: 'glasses-atlantic-sa', slot: 'glasses', name: 'West Coast glare', how: 'Climb Chapman’s Peak', unlock: [{ type: 'achievement', ids: ['chapmans-chappies'] }], color: '#f29a4a' },   // [south africa]
@@ -527,10 +527,10 @@ export const KIT_ITEMS = [
   { id: 'socks-sidra', slot: 'socks', name: 'Cider green', how: 'Ride from La Vega to Viapará', unlock: [{ type: 'achievement', ids: ['angliru-viapara'] }], color: '#8f9a2f' },   // [spain]
   { id: 'socks-mikan', slot: 'socks', name: 'Mikan', how: 'Ride over the Kurushima Kaikyō bridges', unlock: [{ type: 'achievement', ids: ['shimanami-kurushima'] }], color: '#f08a24' },   // [japan]
   { id: 'socks-voukamvilia', slot: 'socks', name: 'Bougainvillea', how: 'Finish at Oia at sunset', unlock: [{ type: 'achievement', ids: ['santorini-stage'] }], color: '#d8468e' },   // [greece]
-  { id: 'socks-wool', slot: 'socks', name: 'Wool', how: 'Finish at Queenstown Bay', unlock: [{ type: 'achievement', ids: ['queenstown-stage'] }], color: '#e8dcc0' },   // [new zealand]
+  { id: 'socks-wool', slot: 'socks', name: 'Wool', how: 'Sprint on the Crown Terrace', unlock: [{ type: 'achievement', ids: ['crownrange-sprint', 'queenstown-stage'] }], color: '#e8dcc0' },   // [new zealand]
   { id: 'socks-ragg', slot: 'socks', name: 'Ragg wool', how: 'Finish the Atlantic Road', unlock: [{ type: 'achievement', ids: ['atlantic-stage'] }], color: '#8a9098' },   // [norway]
   { id: 'socks-trachten', slot: 'socks', name: 'Sunday best', how: 'Finish at Ouchy', unlock: [{ type: 'achievement', ids: ['lavaux-stage'] }], color: '#f3efe4' },   // [alps]
-  { id: 'socks-pinotage', slot: 'socks', name: 'Pinotage', how: 'Finish at Theewaterskloof', unlock: [{ type: 'achievement', ids: ['franschhoek-stage'] }], color: '#6f1f38' },   // [south africa]
+  { id: 'socks-pinotage', slot: 'socks', name: 'Pinotage', how: 'Ride Hout Bay, Camps Bay, Clifton and Sea Point', unlock: [{ type: 'achievement', ids: ['chapmans-bays', 'franschhoek-stage'] }], color: '#6f1f38' },   // [south africa]
   { id: 'socks-snowpole', slot: 'socks', name: 'Snow pole', how: 'Climb from Fainter Creek to Falls Creek', unlock: [{ type: 'achievement', ids: ['falls-climb'] }], color: '#f07a2a' },   // [australia]
   { id: 'socks-notro', slot: 'socks', name: 'Firebush', how: 'Ride the Carretera Austral through the hairpins', unlock: [{ type: 'achievement', ids: ['castillo-austral'] }], color: '#e2482a' },   // [patagonia]
   { id: 'socks-menthe', slot: 'socks', name: 'Mint tea', how: 'Ride through Taddert and Imouzzer', unlock: [{ type: 'achievement', ids: ['tichka-villages'] }], color: '#4f9a5a' },   // [morocco]
@@ -550,7 +550,7 @@ export const KIT_ITEMS = [
   { id: 'socks-fern', slot: 'socks', name: 'Sword fern', how: 'Ride through Weott, Founders Grove and the lantern grove', unlock: [{ type: 'achievement', ids: ['giants-road'] }], color: '#4f7a3a' },
   { id: 'gloves-calcadao', slot: 'gloves', name: 'Calçadão', how: 'Climb to the Vista Chinesa', unlock: [{ type: 'achievement', ids: ['rio-climb'] }], color: '#22242a' },
   { id: 'glasses-lamplight', slot: 'glasses', name: 'Lamplight', how: 'Climb the folded wall of the Serra', unlock: [{ type: 'achievement', ids: ['rastro-climb'] }], color: '#f0b040' },
-  { id: 'socks-drystone', slot: 'socks', name: 'Drystone', how: 'Climb the Buttertubs', unlock: [{ type: 'achievement', ids: ['buttertubs-climb'] }], color: '#a89f88' },
+  { id: 'socks-drystone', slot: 'socks', name: 'Drystone', how: 'Complete both timed climbs in Hardknott', unlock: [{ type: 'achievement', ids: ['hardknott-all-koms', 'buttertubs-climb'] }], color: '#a89f88' },
   { id: 'gloves-bracken', slot: 'gloves', name: 'Bracken', how: 'Climb the Hardknott', unlock: [{ type: 'achievement', ids: ['hardknott-climb'] }], color: '#a86a30' },
   { id: 'socks-tartan', slot: 'socks', name: 'Heather', how: 'Climb the Bealach na Bà', unlock: [{ type: 'achievement', ids: ['bealach-climb'] }], color: '#7a4a80' },
   { id: 'gloves-cabbie', slot: 'gloves', name: 'Black cab', how: 'Ride past every landmark in London', unlock: [{ type: 'achievement', ids: ['london-road'] }], color: '#1a1c1e' },
@@ -585,7 +585,7 @@ export const KIT_ITEMS = [
   { id: 'tyres-kehre', slot: 'tyres', name: 'Fourteen bends', how: 'Ride all fourteen bends of the Grossglockner road', unlock: [{ type: 'achievement', ids: ['glockner-bends'] }], color: '#c8102e' },   // [alps]
   { id: 'tyres-bain', slot: 'tyres', name: 'Bain’s road', how: 'Ride past Teeberg and Ou Tol on the Swartberg Pass', unlock: [{ type: 'achievement', ids: ['swartberg-pass'] }], color: '#a8623f' },   // [south africa]
   { id: 'tyres-coathanger', slot: 'tyres', name: 'Bridge grey', how: 'Cross the Sydney Harbour Bridge both ways', unlock: [{ type: 'achievement', ids: ['sydney-coathanger'] }], color: '#7f8c94' },   // [australia]
-  { id: 'tyres-turba', slot: 'tyres', name: 'Peat', how: 'Ride the last road to the bay', unlock: [{ type: 'achievement', ids: ['ushuaia-last'] }], color: '#8a4a2a' },   // [patagonia]
+  { id: 'tyres-turba', slot: 'tyres', name: 'Peat', how: 'Climb the Alto Nordenskjöld in Torres del Paine', unlock: [{ type: 'achievement', ids: ['paine-alto', 'ushuaia-last'] }], color: '#8a4a2a' },   // [patagonia]
   { id: 'tyres-pise', slot: 'tyres', name: 'Red earth walls', how: 'Pass the six gates of Marrakech', unlock: [{ type: 'achievement', ids: ['marrakech-gates'] }], color: '#b4583c' },   // [morocco]
   { id: 'tyres-muralla', slot: 'tyres', name: 'Old walls', how: 'Ride round the walls of Cartagena', unlock: [{ type: 'achievement', ids: ['cartagena-murallas'] }], color: '#a8674a' },   // [colombia 2]
   { id: 'tyres-kerb', slot: 'tyres', name: 'Painted kerb', how: 'Ride every famous corner of the Mountain Road', unlock: [{ type: 'achievement', ids: ['snaefell-corners'] }], color: '#c8322a' },   // [iconic]
@@ -600,18 +600,18 @@ export const KIT_ITEMS = [
   { id: 'tape-twotone', slot: 'tape', name: 'Two-tone', how: 'Win a tour', unlock: [{ type: 'tour', kind: 'win' }], color: '#f4f4f0', b: '#1f2a44', pattern: 'twotone' },
   { id: 'tape-camo', slot: 'tape', name: 'Camo', how: 'Ride 1,000 km in all', unlock: [{ type: 'achievement', ids: ['general-km-1000'] }], color: '#4a5232', b: '#8a7f5a', pattern: 'camo' },
   { id: 'tape-cuoio', slot: 'tape', name: 'Stitched leather', how: 'Climb the Ghisallo from Bellagio', unlock: [{ type: 'achievement', ids: ['ghisallo-ghisallo'] }], color: '#8a5a34' },   // [italy]
-  { id: 'tape-tricolore', slot: 'tape', name: 'Tricolore', how: 'Ride all four Italian routes', unlock: [{ type: 'achievement', ids: ['general-region-it'] }], color: '#009246', b: '#ce2b37', pattern: 'twotone' },
+  { id: 'tape-tricolore', slot: 'tape', name: 'Tricolore', how: 'Ride Siena, the Ghisallo and the Tre Cime', unlock: [{ type: 'achievement', ids: ['general-region-it'] }], color: '#009246', b: '#ce2b37', pattern: 'twotone' },
   { id: 'tape-cocarde', slot: 'tape', name: 'Bleu, blanc, rouge', how: 'Ride all four French routes', unlock: [{ type: 'achievement', ids: ['general-region-fr'] }], color: '#2a4fa0', b: '#d2323f', pattern: 'twotone' },   // [france]
   { id: 'tape-awana', slot: 'tape', name: 'Woven', how: 'Ride all four routes in Peru and Bolivia', unlock: [{ type: 'achievement', ids: ['general-region-an'] }], color: '#b3204e', b: '#e8a21f', pattern: 'twotone' },   // [peru-bolivia]
-  { id: 'tape-rojigualda', slot: 'tape', name: 'Red and gold', how: 'Ride all four routes in Spain', unlock: [{ type: 'achievement', ids: ['general-region-es'] }], color: '#b8202c', b: '#f0b81e', pattern: 'twotone' },   // [spain]
+  { id: 'tape-rojigualda', slot: 'tape', name: 'Red and gold', how: 'Ride all three routes in Spain', unlock: [{ type: 'achievement', ids: ['general-region-es'] }], color: '#b8202c', b: '#f0b81e', pattern: 'twotone' },   // [spain]
   { id: 'tape-kohaku', slot: 'tape', name: 'Kōhaku', how: 'Ride all four routes in Japan', unlock: [{ type: 'achievement', ids: ['general-region-jp'] }], color: '#f4f1ea', b: '#c0282e', pattern: 'twotone' },   // [japan]
   { id: 'tape-keramos', slot: 'tape', name: 'Terracotta', how: 'Ride all four routes in Greece', unlock: [{ type: 'achievement', ids: ['general-region-gr'] }], color: '#b5653f', b: '#231c1a', pattern: 'twotone' },   // [greece]
-  { id: 'tape-poplar', slot: 'tape', name: 'Poplar gold', how: 'Ride all four routes in New Zealand', unlock: [{ type: 'achievement', ids: ['general-region-nz'] }], color: '#e0aa34', b: '#1a1c1e', pattern: 'twotone' },   // [new zealand]
+  { id: 'tape-poplar', slot: 'tape', name: 'Poplar gold', how: 'Ride all three routes in New Zealand', unlock: [{ type: 'achievement', ids: ['general-region-nz'] }], color: '#e0aa34', b: '#1a1c1e', pattern: 'twotone' },   // [new zealand]
   { id: 'tape-flagg', slot: 'tape', name: 'Red, white and blue', how: 'Ride all four routes in Norway', unlock: [{ type: 'achievement', ids: ['general-region-no'] }], color: '#ba0c2f', b: '#00205b', pattern: 'twotone' },   // [norway]
   { id: 'tape-fahne', slot: 'tape', name: 'Red and white', how: 'Ride all four routes in Switzerland and Austria', unlock: [{ type: 'achievement', ids: ['general-region-al'] }], color: '#d8232a', b: '#f7f6f1', pattern: 'twotone' },   // [alps]
-  { id: 'tape-protea', slot: 'tape', name: 'Protea', how: 'Ride all four routes in South Africa', unlock: [{ type: 'achievement', ids: ['general-region-za'] }], color: '#e8899f', b: '#234a39', pattern: 'twotone' },   // [south africa]
+  { id: 'tape-protea', slot: 'tape', name: 'Protea', how: 'Ride all three routes in South Africa', unlock: [{ type: 'achievement', ids: ['general-region-za'] }], color: '#e8899f', b: '#234a39', pattern: 'twotone' },   // [south africa]
   { id: 'tape-wattle', slot: 'tape', name: 'Green and gold', how: 'Ride all four routes in Australia', unlock: [{ type: 'achievement', ids: ['general-region-au'] }], color: '#f6c428', b: '#1f5a3e', pattern: 'twotone' },   // [australia]
-  { id: 'tape-findelmundo', slot: 'tape', name: 'Sky and snow', how: 'Ride all four routes in Patagonia', unlock: [{ type: 'achievement', ids: ['general-region-pt'] }], color: '#6fb0dc', b: '#f6f4ec', pattern: 'twotone' },   // [patagonia]
+  { id: 'tape-findelmundo', slot: 'tape', name: 'Sky and snow', how: 'Ride all three routes in Patagonia', unlock: [{ type: 'achievement', ids: ['general-region-pt'] }], color: '#6fb0dc', b: '#f6f4ec', pattern: 'twotone' },   // [patagonia]
   { id: 'tape-zellige', slot: 'tape', name: 'Blue and saffron', how: 'Ride all four routes in Morocco', unlock: [{ type: 'achievement', ids: ['general-region-ma'] }], color: '#2456a8', b: '#eaa62c', pattern: 'twotone' },   // [morocco]
   { id: 'tape-palma', slot: 'tape', name: 'Mist and palm', how: 'Ride Cocora, Chicamocha, Letras and Cartagena', unlock: [{ type: 'achievement', ids: ['general-region-condores'] }], color: '#cfddd0', b: '#3f6b52', pattern: 'twotone' },   // [colombia 2]
   { id: 'tape-classics', slot: 'tape', name: 'Navy and orange', how: 'Ride the Stelvio, Haleakalā, Wuling Pass and Snaefell Mountain', unlock: [{ type: 'achievement', ids: ['general-region-wc'] }], color: '#1f2f4a', b: '#e8862c', pattern: 'twotone' },   // [iconic]
@@ -619,7 +619,7 @@ export const KIT_ITEMS = [
   { id: 'gloves-kit', slot: 'gloves', name: 'Black', how: 'Your first gloves', unlock: [{ type: 'default' }], color: null },
   { id: 'gloves-white', slot: 'gloves', name: 'White', how: 'Free', unlock: [{ type: 'free' }], color: '#efeee9' },
   { id: 'gloves-winter', slot: 'gloves', name: 'Winter', how: 'Ride between 1 December and 6 January', unlock: [{ type: 'season', from: [12, 1], to: [1, 6] }], color: '#7a1f1f' },
-  { id: 'gloves-cuoio', slot: 'gloves', name: 'Crochet and leather', how: 'Finish Cipressa e Poggio', unlock: [{ type: 'achievement', ids: ['cipressapoggio-stage'] }], color: '#b98a58' },   // [italy]
+  { id: 'gloves-cuoio', slot: 'gloves', name: 'Crochet and leather', how: 'Ride through Bellagio on Lake Como', unlock: [{ type: 'achievement', ids: ['ghisallo-bellagio', 'cipressapoggio-stage'] }], color: '#b98a58' },   // [italy]
   { id: 'gloves-paves', slot: 'gloves', name: 'Cobble grey', how: 'Finish in the Roubaix velodrome', unlock: [{ type: 'achievement', ids: ['roubaix-stage'] }], color: '#8a8d92' },   // [france]
   { id: 'gloves-alpaca', slot: 'gloves', name: 'Alpaca', how: 'Reach the gate of Machu Picchu', unlock: [{ type: 'achievement', ids: ['machupicchu-stage'] }], color: '#a9825c' },   // [peru-bolivia]
   { id: 'gloves-cabres', slot: 'gloves', name: 'Les Cabres', how: 'Climb the Cueña les Cabres', unlock: [{ type: 'achievement', ids: ['angliru-cabres'] }], color: '#b5371f' },   // [spain]
@@ -630,7 +630,7 @@ export const KIT_ITEMS = [
   { id: 'gloves-enzian', slot: 'gloves', name: 'Gentian', how: 'Ride the lakeside towns from Chillon to Cully', unlock: [{ type: 'achievement', ids: ['lavaux-towns'] }], color: '#2a4fb0' },   // [alps]
   { id: 'gloves-pikkewyn', slot: 'gloves', name: 'Penguin', how: 'Ride past Boulders to the reserve at Cape Point', unlock: [{ type: 'achievement', ids: ['capepoint-reserve'] }], color: '#2a2d32' },   // [south africa]
   { id: 'gloves-cockatoo', slot: 'gloves', name: 'Cockatoo', how: 'Ride through Bogong and Howmans Gap', unlock: [{ type: 'achievement', ids: ['falls-valley'] }], color: '#f6f2e4' },   // [australia]
-  { id: 'gloves-guanaco', slot: 'gloves', name: 'Guanaco', how: 'Ride along the Beagle Channel', unlock: [{ type: 'achievement', ids: ['ushuaia-channel'] }], color: '#b8793f' },   // [patagonia]
+  { id: 'gloves-guanaco', slot: 'gloves', name: 'Guanaco', how: 'Complete both sprints in Torres del Paine', unlock: [{ type: 'achievement', ids: ['paine-all-sprints', 'ushuaia-channel'] }], color: '#b8793f' },   // [patagonia]
   { id: 'gloves-babouche', slot: 'gloves', name: 'Yellow slippers', how: 'Finish at Merzouga', unlock: [{ type: 'achievement', ids: ['merzouga-stage'] }], color: '#f2c84a' },   // [morocco]
   { id: 'gloves-cardonal', slot: 'gloves', name: 'Cardón', how: 'Climb out of Masca', unlock: [{ type: 'achievement', ids: ['masca-climb'] }], color: '#6a8a4c' },   // [new regions]
   { id: 'gloves-lulo', slot: 'gloves', name: 'Lulo juice', how: 'Climb the Alto de Patios from Calle 85', unlock: [{ type: 'achievement', ids: ['patios-climb'] }], color: '#8fae3a' },   // [new regions]
