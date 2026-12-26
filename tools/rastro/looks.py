@@ -10,7 +10,7 @@ LOOKS = [
     ('The river', 11560, 11720, W.at(11760, 27), 0, 40, dict(backM=2, liftM=2.6, downDeg=9, wideDeg=4, easeM=44)), ('Under the gate', 13470, 13515, W.at(13562, 0), 13, 14, dict(backM=3, wideDeg=5, easeM=24)),
     ('The last waterfall', 14868, 14944, W.at(P.FALL, -(P.FALL_R + 2)), 17, 74, dict(backM=3, wideDeg=7, easeM=30)),
     ('The wall, first', 17225, 17290, STACK, 0, 40, dict(backM=5, liftM=6, wideDeg=-26, downDeg=-12, easeM=36)), ('The whole wall', 17758, 17824, STACK, 0, 70, dict(backM=4, liftM=8, wideDeg=-42, downDeg=-20, easeM=34)),
-    ('Down over the first bends', 20585, 20655, LOW, 0, 150, dict(backM=3, liftM=30, downDeg=20, wideDeg=8, easeM=36)), ('The road below', 21985, 22060, MID, 0, 150, dict(backM=3, liftM=34, downDeg=24, wideDeg=8, easeM=36)),
+    ('Down over the first bends', 20608, 20678, LOW, 0, 150, dict(backM=3, liftM=30, downDeg=20, wideDeg=8, easeM=36)), ('The road below', 21985, 22060, MID, 0, 150, dict(backM=3, liftM=34, downDeg=24, wideDeg=8, easeM=36)),
 ]
 
 

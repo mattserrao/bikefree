@@ -211,7 +211,7 @@ def quati(k):      # a coati: ringed tail up, long nose down; on the parapet or 
 for k in range(2): thing(f'quati{k}', 130, .4)(quati(k))
 @thing('moita', 700, 0)
 def moita(far):      # a clump of the jungle at a wall's foot: long arching leaves over a dark heart
-    m = K(63); R = m.R; m.marks = False; m.ball(0, .05, 0, .6, '#1f3316', 7 if not far else 5, sy=.7)
+    m = K(63); R = m.R; m.marks = False; m.ball(0, -.25, 0, .5, '#2f4a20', 7 if not far else 5, sy=.7)
     for i in range(34 if not far else 9):
         a, l, u = i * 2.4 + R.uniform(-.2, .2), R.uniform(1.1, 1.9), R.uniform(.5, 1.35); w = R.uniform(.07, .12) * (1 if not far else 2.4); c, s = math.cos(a), math.sin(a); A, B, C_ = (.25 * c, .3, .25 * s), (l * .55 * c, .35 + u, l * .55 * s), (l * c, .25 + u * .55, l * s); t = tint(['#3f6628', '#4f7a30', '#35582a', '#628a3a'][i % 4], R.uniform(.85, 1.1))
         for p, q, w0, w1 in ((A, B, w * .6, w), (B, C_, w, .015)): m.quad((p[0] - s * w0, p[1], p[2] + c * w0), (p[0] + s * w0, p[1], p[2] - c * w0), (q[0] + s * w1, q[1], q[2] - c * w1), (q[0] - s * w1, q[1], q[2] + c * w1), t, both=True)
