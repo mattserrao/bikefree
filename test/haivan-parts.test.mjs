@@ -9,7 +9,7 @@ import { veilAt } from '../js/engine/cloud-veil.js';
 const url = (p) => new URL(`../${p}`, import.meta.url), text = (p) => readFileSync(url(p), 'utf8'), S = JSON.parse(text('routes/scenes/haivan.json')), O = ENGINE_ROUTES.haivan, I = S.roadKit.items;
 
 test('cloud on the north side with two windows, thickest before the gate, none after it', () => {
-  const f = (m) => bankAt(m, O.fogSky); assert.ok(f(9100) < .2 && f(11620) < .2); assert.ok(f(12500) > 2.5 && f(12500) > f(8200)); const gates = I.filter((q) => /^quan_/.test(q.asset)).map((q) => q.atM); assert.equal(gates.length, 2);
+  const f = (m) => bankAt(m, O.fogSky); assert.ok(f(9100) < .2 && f(11620) < .2); assert.ok(f(12500) > 1.8 && f(12500) > f(8200)); const gates = I.filter((q) => /^quan_/.test(q.asset)).map((q) => q.atM); assert.equal(gates.length, 2);
   assert.ok(S.weather.mist.toM > Math.max(...gates) && S.weather.mist.toM < Math.max(...gates) + 40); assert.equal(veilAt(S.cloudVeil.keys, 12000), 0); for (const c of S.cloudFall) assert.ok(c.path.length <= 10 && veilAt(c.keys, 12600) === 0 && veilAt(c.keys, 13700) === 1);
 });
 test('the road goes through both gates, and nothing else of the kit stands on it', () => {

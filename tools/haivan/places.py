@@ -71,7 +71,7 @@ def apply(S, api):
     for s in (-1, 1):
         for j in range(4): at('thanh' if j < 2 else 'thanh2', NORTH, s * (13.6 + 4 + 8 * j)); at('thanh' if j < 1 else 'thanh2', SOUTH, s * (12.2 + 4 + 8 * j))
         for j in range(5): it('thanh2', NORTH + 8 + 8 * j, s, 30.5, foot=False, y=round(e - .06, 2))
-    for m, l, r in ((GATE + 4, 21, 0), (GATE - 96, 27, 30), (GATE + 92, -25, 0), (12236, -19, 40)): it('lociot', m, 1 if l > 0 else -1, abs(l), rot=r)
+    for m, l, r in ((GATE + 4, 21, 0), (GATE - 96, 27, 30), (GATE + 92, -25, 0)): it('lociot', m, 1 if l > 0 else -1, abs(l), rot=r)
     for m, sd, l, a in ((GATE - 2, -1, 15.5, 'quanpho'), (GATE + 10, -1, 15.5, 'sap0'), (GATE + 18, -1, 15.5, 'caphe'), (GATE + 6, 1, 13.5, 'trada'), (GATE + 16, 1, 15, 'sap3')): it(a, m, sd, l, y=round(e, 2))
     [folk(GATE + 8, sd, 11.5, 7, 13, deep=5) for sd in (-1, 1)]
     # ---- on the mountain: boulders in the grass, silver grass in flower, monkeys on a wall, the coffee stop on its ledge
