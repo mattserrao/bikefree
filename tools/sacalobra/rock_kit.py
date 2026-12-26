@@ -38,7 +38,7 @@ def solid(F, name, x, z, y, field, box, cells, seed, foot=0., skin=SKIN, land=No
         for k in (0, -1): D[k] = np.maximum(D[k], .5); D[:, k] = np.maximum(D[:, k], .5); D[:, :, k] = np.maximum(D[:, :, k], .5)
         A, I, _, _ = marching_cubes(D, 0., spacing=(c, c, c), gradient_direction='ascent'); A += [x0, y0, z0]; I = I[:, [0, 2, 1]]; f = np.cross(A[I[:, 1]] - A[I[:, 0]], A[I[:, 2]] - A[I[:, 0]]);
         if land is not None:      # (what lies in the hill behind is never seen: it isn't stored)
-            deep = land(A[:, 0] + x, A[:, 2] + z) - y - A[:, 1] > .9; I = I[~deep[I].all(1)]; keep = np.unique(I); new = np.zeros(len(A), int); new[keep] = np.arange(len(keep)); A, I = A[keep], new[I]; f = np.cross(A[I[:, 1]] - A[I[:, 0]], A[I[:, 2]] - A[I[:, 0]])
+            deep = land(A[:, 0] + x, A[:, 2] + z) - y - A[:, 1] > 3.2; I = I[~deep[I].all(1)]; keep = np.unique(I); new = np.zeros(len(A), int); new[keep] = np.arange(len(keep)); A, I = A[keep], new[I]; f = np.cross(A[I[:, 1]] - A[I[:, 0]], A[I[:, 2]] - A[I[:, 0]])
         m = np.zeros_like(A); [np.add.at(m, I[:, k], f) for k in range(3)]; m /= np.linalg.norm(m, axis=1, keepdims=True) + 1e-9
         # hollows lie in their own shade, ribs are bleached: read off the mesh, a metre and a half round each corner
         N = np.zeros_like(A); k = np.zeros(len(A)); mean = A
@@ -60,7 +60,7 @@ def gap(F):
             face = (4.9 - 2.0 * S(7, 21, y)) if sd < 0 else (5.0 + LEDGE * np.floor(np.maximum(y - 1.0, 0) / 5.2)); face = face + .035 * u * u / 10 * S(16, 30, np.abs(u))      # (the walls open out like a funnel at both ends)
             top = H + 5 * noise(u, d, 15, 21 + sd) - .010 * u * u - .35 * np.maximum(0, d - 12) * (sd < 0); back = (17 if sd < 0 else 26) - .12 * np.maximum(y, 0) + 3 * noise(u, y, 14, 25 + sd)
             rough = comb(u, y, 31 + 10 * sd) * S(.2, 2.2, y); out = np.where(d < 11, face - np.minimum(rough, 1.0 if sd > 0 else .8) * .9 - d, -9.); return np.maximum.reduce([np.minimum(out, 40), y - top, d - back, (np.abs(u + 3 * sd) - half) + .16 * np.maximum(y, 0) + 2 * noise(y, d, 9, 27 + sd) if sd < 0 else np.maximum(u - half + 3 + .16 * np.maximum(y, 0), -u - 37 + STEP * np.floor(np.maximum(y - 1., 0) / 5.2)) + .5 * noise(y, d, 4, 27) + .35 * noise(u, d, 2.2, 28), np.where(d < 3.4, 5., -9.)])
-        solid(F, f'gap{name}', cx, cz, y0, f, ((-42, 42), (-14 if sd < 0 else -5, 36), (-42, 42)), (.62, 1.35, 3.4), 40 + sd)
+        solid(F, f'gap{name}', cx, cz, y0, f, ((-42, 42), (-14 if sd < 0 else -5, 36), (-42, 42)), (.76, 1.5, 3.4), 40 + sd)
         if sd > 0: goats(lambda m, d, y: f(np.full(len(y), W.plan(m, d)[0] - cx), W.ele(m) + y - y0, np.full(len(y), W.plan(m, d)[1] - cz)))
 
 
@@ -90,9 +90,9 @@ def teeth(F, name, m, right, R, H, seed, h, n=5, cells=(.48, 1.0, 2.2), turn=0.)
 
 
 # combs of rock beside the road: metre, metres to its right, how wide, how high
-COMBS = [(1716, 11.5, 4.6, 7), (3270, 12, 4.8, 8), (4420, -11.5, 4.4, 7), (5520, 12, 5.2, 9), (7130, 13.5, 5.4, 11), (9215, 13, 5.6, 11), (5905, 12, 4.8, 8)]      # (none among the stacked legs: from above they stood there like anthills)
+COMBS = [(1716, 11.5, 4.6, 7), (5520, 12, 5.2, 9), (7130, 13.5, 5.4, 11), (9215, 13, 5.6, 11), (5905, 12, 4.8, 8)]      # (none among the stacked legs: from above they stood there like anthills)
 # faces of bare rock along the road where a smooth bank was: from, to, side, metres from the road, how high over it, grain
-FACES = [(118, 262, 1, 19, 28, 1.1), (4735, 4905, -1, 12.5, 19, .95), (9735, 9885, -1, 12.5, 21, .95)]
+FACES = [(118, 262, 1, 19, 28, 1.35), (4735, 4905, -1, 12.5, 19, 1.1), (6925, 7048, 1, 12.5, 17, 1.35), (9735, 9885, -1, 12.5, 21, 1.1)]
 
 
 def face(F, name, m0, m1, sd, d0, H, c0, seed, h):

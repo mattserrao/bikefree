@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """[sacalobra treatment, 26 Dec 2026] What stands beside the road to the Coll dels Reis, as one street kit (js/world/toolbox/city/tokyo-street.js; helpers: tools/pittsburgh_kit.py, tools/athens/kit.py, tools/masca/kit.py). Fronts look out along −z.
-  sc_casa1, 2, 4, 6, 7 houses of cream stone under old tiles, green shutters · sc_bar a bar with its terrace under canes · sc_caseta a hut of field stone · sc_marge 8 m of terrace wall with its strip of red earth · sc_barca0–2 boats pulled up · sc_ombra parasols and towels on the sand ·
+  sc_casa1, 2, 4, 6, 7 houses of cream stone under old tiles, green shutters · sc_bar a bar with its terrace under canes · sc_caseta a hut of field stone · sc_tanca0–9 the walls of each run of olive terraces, on the hill's own line · sc_olivar two at work under the olives · sc_barca0–2 boats pulled up · sc_ombra parasols and towels on the sand ·
   sc_pont the bridge of the knot, built on the road's own line (pinned at the crossing) · sc_mirador a look-out's low wall with a bench · sc_punxada a rider mending a puncture, his friend looking on · sc_bicis two bicycles against a wall · sc_moll a short quay of stone        python3 tools/sacalobra/kit.py → models/sacalobra/street.json"""
 import base64, json, math, os, sys
 import numpy as np
@@ -20,12 +20,6 @@ STONES = ['#dacdb0', '#d0c2a2', '#e2d7bb', '#c8b998', '#d6c8a8', '#ddd1b5', '#c4
 for _k in (1, 2, 4, 6, 7): thing(f'sc_casa{_k}', 2600, 0)(lambda far, k=_k: K.house(k, far))
 thing('sc_bar', 2200, 0)(lambda far: K.bar(far)); thing('sc_caseta', 1600, 0)(lambda far: K.pajar(far))
 for _k in range(3): thing(f'sc_barca{_k}', 420, 1.2)(lambda far, k=_k: T.barca(k, far))
-
-
-@thing('sc_marge', 900, 0)
-def marge(far):      # 8 m of an olive terrace: its wall, its red earth
-    m = M(3); K.stones(m, (4.03, 0), (-4.03, 0), -1.8, 1.5, far, 300, 1.05, STONES, '#94855f'); m.box(0, 1.42, .25, 8.06, .14, .55, COPE); m.box(0, -1.6, 2.7, 8.06, 3.06, 5.2, '#a5703f'); [K.stones(m, (q * 4.03, 5.2), (q * 4.03, 0), -1.8, 1.5, True, 310, 1., STONES) if q > 0 else K.stones(m, (q * 4.03, 0), (q * 4.03, 5.2), -1.8, 1.5, True, 311, 1., STONES) for q in (-1, 1)]
-    return m
 
 
 @thing('sc_ombra', 420, 0)
@@ -68,7 +62,7 @@ def aside(p): return p[0] * -W.FZ[U0] + p[1] * W.FX[U0]      # metres to the rig
 @thing('sc_pont', 2600, 0)
 def pont(far):
     """a round arch of cut stone under the upper road, askew as the two roads cross, long walls that run into the rock, a coped parapet each side"""
-    m = M(9); R = np.random.default_rng(12); y0 = W.ele(U0); arch = lambda a: SPRING + math.sqrt(max(0, R_ ** 2 - a * a)); mean = {}
+    m = M(9); R = np.random.default_rng(12); y0 = y0u = W.ele(U0); arch = lambda a: SPRING + math.sqrt(max(0, R_ ** 2 - a * a)); mean = {}
     for sd in (-1, 1):
         S_ = np.arange(X0 - 30, X0 + 30.1, .5); F = [face(sd, s) for s in S_]; Q = np.array([aside(p) for p in F]); mean[sd] = (S_, Q); top = lambda s: W.ele(s) - y0; o = np.array([1., 1.]); at = lambda s, y, out=0.: (lambda p, i: (p[0] - W.FZ[i] * sd * out, y, p[1] + W.FX[i] * sd * out))(face(sd, s), W.idx(s)); nn = lambda s: (-W.FZ[W.idx(s)] * sd, 0, W.FX[W.idx(s)] * sd)
         def quad(s0, s1, a0, a1, b0, b1, out, col):      # heights at s0: a0 → b0, at s1: a1 → b1
@@ -89,9 +83,9 @@ def pont(far):
         # the ring of the arch, a proud course under the parapet, the parapet and its coping
         i0 = int(np.argmin(np.abs(Q))); w_ = np.abs(S_ - X0) < 14; to_s = lambda a: float(np.interp(a, Q[w_], S_[w_])); n = 17 if not far else 9
         for i in range(n):
-            t0, t1 = math.pi * i / n + .012, math.pi * (i + 1) / n - .012; r1 = R_ + (1.05 if i == n // 2 else .8); q = [(to_s(math.cos(t) * r), SPRING + math.sin(t) * r) for t, r in ((t0, R_ - .02), (t1, R_ - .02), (t1, r1), (t0, r1))]; v = [at(s, y, .20) for s, y in q]; nv = nn(X0); I = [0, 1, 2, 0, 2, 3]
+            t0, t1 = math.pi * i / n + .002, math.pi * (i + 1) / n - .002; r1 = R_ + (1.05 if i == n // 2 else .8); q = [(to_s(math.cos(t) * r), SPRING + math.sin(t) * r) for t, r in ((t0, R_ - .02), (t1, R_ - .02), (t1, r1), (t0, r1))]; v = [at(s, y, .09) for s, y in q]; nv = nn(X0); I = [0, 1, 2, 0, 2, 3]
             if np.dot(np.cross(np.subtract(v[1], v[0]), np.subtract(v[3], v[0])), nv) < 0: I = [0, 2, 1, 0, 3, 2]
-            m.add(v, [nv] * 4, rgb(tint(COPE, .90 + .12 * (i % 2))), I); v2 = [at(q[k][0], q[k][1], o_) for k, o_ in ((3, .2), (2, .2), (2, 0), (3, 0))]; m.quad(*v2, tint(COPE, .8), both=True); v3 = [at(q[k][0], q[k][1], o_) for k, o_ in ((0, .2), (1, .2), (1, -.3), (0, -.3))]; m.quad(*v3, tint(COPE, .66), both=True)
+            m.add(v, [nv] * 4, rgb(tint(COPE, .88 + .09 * (i % 2))), I); v2 = [at(q[k][0], q[k][1], o_) for k, o_ in ((3, .09), (2, .09), (2, 0), (3, 0))]; m.quad(*v2, tint(COPE, .8), both=True); v3 = [at(q[k][0], q[k][1], o_) for k, o_ in ((0, .09), (1, .09), (1, -.3), (0, -.3))]; m.quad(*v3, tint(COPE, .66), both=True)
         for s in np.arange(X0 - 24, X0 + 24, 1. if not far else 3.):
             d = 1. if not far else 3.; T0, T1 = top(s), top(s + d); A_ = lambda ss, yy, out: at(ss, yy, out)
             for lo, hi, o0, o1, col in ((-.30, -.05, .16, 0, tint(COPE, .86)), (-.05, .86, .0, -.42, '#9c9076'), (.86, 1.02, .08, -.50, tint(COPE, .97 + .02 * (int(s) % 3)))):
@@ -103,16 +97,59 @@ def pont(far):
                 e = min(s + R.uniform(.75, 1.25), X0 + 24); col = tint('#cfc3a4', R.uniform(.94, 1.05))
                 for o in (.025, -.445): m.quad(at(s + .015, top(s) + lo, o), at(e - .015, top(e) + lo, o), at(e - .015, top(e) + hi, o), at(s + .015, top(s) + hi, o), col, both=True)
                 s = e
-    # the vault from face to face
+    # the vault from face to face: a dark bed, and on it courses of stones that break joint; a low kerb where wall and road meet
     n = 34 if not far else 10; th = np.linspace(0, math.pi, n + 1); prof = [(R_, -2.2)] + [(R_ * math.cos(t), SPRING + R_ * math.sin(t)) for t in th] + [(-R_, -2.2)]; L = []
     for a, y in prof:
         e = []
         for sd in (-1, 1): S_, Q = mean[sd]; w_ = np.abs(S_ - X0) < 14; q = float(np.interp(a, Q[w_], S_[w_])); e.append((*face(sd, q), y))
         L.append([np.array([p[0], p[2], p[1]]) for p in e])
-    k = 14 if not far else 2
+    c0 = np.array([0., SPRING, 0.]); axis = (L[1][0] + L[1][1] + L[-2][0] + L[-2][1]) / 4; k = 9 if not far else 2; back = lambda p: p + (p - axis) * np.array([.012, .012, .012]) * (0 if far else 1)
     for j, ((a0, a1), (b0, b1)) in enumerate(zip(L, L[1:])):
-        for q in range(k): u, v = q / k, (q + 1) / k; col = tint('#d2c5a6', .86 + .02 * ((j * 7 + q * 3) % 5)); m.quad(a0 + (a1 - a0) * u, a0 + (a1 - a0) * v, b0 + (b1 - b0) * v, b0 + (b1 - b0) * u, col, both=True)
+        if far: m.quad(a0, a1, b1, b0, tint('#d2c5a6', .9), both=True); continue
+        m.quad(back(a0), back(a1), back(b1), back(b0), '#85795f', both=True)
+        for q in range(k + 1):
+            u, v = max(0., (q - .5 * (j % 2)) / k), min(1., (q + 1 - .5 * (j % 2)) / k)
+            if v - u < .02: continue
+            u, v = u + .0022, v - .0022; d0, d1 = b0 - a0, b1 - a1; A0, A1, B0, B1 = a0 + d0 * .035, a1 + d1 * .035, a0 + d0 * .965, a1 + d1 * .965; m.quad(A0 + (A1 - A0) * u, A0 + (A1 - A0) * v, B0 + (B1 - B0) * v, B0 + (B1 - B0) * u, tint('#d2c5a6', R.uniform(.88, 1.03)), both=True)
+    for (p0, p1), sg in ((L[0], 1), (L[-1], -1)):
+        o_ = np.array([-W.FZ[U0], 0, W.FX[U0]]) * sg; f_ = np.array([W.FX[U0], 0, W.FZ[U0]]); t_ = (p1 - p0) * np.array([1, 0, 1]); t_ = t_ / np.linalg.norm(t_); e0, e1 = p0 - t_ * .5, p1 + t_ * .5; cut_ = 9 if not far else 1
+        for q in range(cut_):
+            u, v = e0 + (e1 - e0) * q / cut_, e0 + (e1 - e0) * (q + 1) / cut_; hh = [W.ele(U0 + float(w @ f_)) - y0u for w in (u, v)]
+            I_ = lambda w, y, i: np.array([w[0], y, w[2]]) - o_ * i; c = tint(COPE, .84 + .05 * (q % 3))
+            m.quad(I_(u, hh[0] + .30, .85), I_(v, hh[1] + .30, .85), I_(v, hh[1] + .30, -.1), I_(u, hh[0] + .30, -.1), c, both=True); m.quad(I_(u, hh[0] - .5, .85), I_(v, hh[1] - .5, .85), I_(v, hh[1] + .30, .85), I_(u, hh[0] + .30, .85), tint(c, .86), both=True)
+        for w, i in ((e0, 0), (e1, 1)): y = W.ele(U0 + float(w @ f_)) - y0u; m.quad(I_(w, y - .5, .85), I_(w, y - .5, -.1), I_(w, y + .3, -.1), I_(w, y + .3, .85), tint(COPE, .8), both=True)
     return m
+
+
+def tanca(i):
+    """one run of olive terraces: three long walls of field stone that follow the hill and run out into it at both ends"""
+    a, b, sd = TERR.RUNS[i]
+    def make(far):
+        m = M(20 + i); quad_ = m.quad; flip = sd > 0
+        def quad(p, q, r, u, c, both=False): quad_(*((q, p, u, r) if flip else (p, q, r, u)), c, both=both)
+        m.quad = quad; R = np.random.default_rng(40 + i); ox, oz = W.plan((a + b) / 2); oy = W.ele((a + b) / 2)
+        for l, ms in TERR.walls(i):
+            Q = [W.plan(q, sd * l) for q in ms]; g = B.ground([q[0] for q in Q], [q[1] for q in Q]); pad = np.pad(g, 4, mode='edge'); g_ = np.convolve(pad, np.ones(9) / 9, 'valid'); t = np.arange(len(Q)); run = np.minimum(1, np.minimum(t, len(Q) - 1 - t) / 4.); top = g_ + .15 + .95 * run; out = [np.array(W.plan(q, sd * (l - 1))) - np.array(p) for q, p in zip(ms, Q)]
+            V = lambda k, y, o=0.: np.array([Q[k][0] - ox + out[k][0] * o, y - oy, Q[k][1] - oz + out[k][1] * o]); s_ = 2 if not far else 6
+            for k in range(0, len(Q) - 1, s_):
+                k2 = min(k + s_, len(Q) - 1); lo = (g[k] - .7, g[k2] - .7); m.quad(V(k, lo[0]), V(k2, lo[1]), V(k2, top[k2]), V(k, top[k]), '#a89b7d')
+                m.quad(V(k, top[k] + .02, .10), V(k2, top[k2] + .02, .10), V(k2, top[k2] + .02, -.5), V(k, top[k] + .02, -.5), tint(COPE, .93 + .03 * (k % 3)))
+                for r in range(3):      # (three courses under the coping, each stone a little different, joints broken)
+                    y1, y1b = top[k] - .02 - .46 * r, top[k2] - .02 - .46 * r; cut = .5 + (.22 if r % 2 else -.18) + R.uniform(-.08, .08)
+                    for u, v in ((.02, cut - .02), (cut + .02, .98)): p = lambda w, dy: V(k, 0, .05) * (1 - w) + V(k2, 0, .05) * w + np.array([0, (y1 * (1 - w) + y1b * w) - dy, 0]); m.quad(p(u, .435), p(v, .435), p(v, 0), p(u, 0), tint(STONES[R.integers(8)], R.uniform(.9, 1.04)))
+        return m
+    return make
+
+
+from sacalobra import build as B, terraces as TERR
+for _i in range(len(TERR.RUNS)):
+    if TERR.walls(_i): thing(f'sc_tanca{_i}', 1100, 0)(tanca(_i))
+
+
+@thing('sc_olivar', 300)
+def olivar(far):      # the olives are being pruned: a ladder, a net on the ground, crates, two at work
+    m = M(9); m.box(0, .02, 0, 4.6, .03, 3.2, '#66683f'); [m.box(x, .05, z, .6, .34, .42, c) for x, z, c in ((1.5, .4, '#b98a4a'), (1.55, .95, '#a97a3e'), (.8, .7, '#c2954f'))]; [m.box(x, .39, z, .5, .06, .34, '#4a4f2a') for x, z in ((1.5, .4), (1.55, .95))]
+    T.person(m, -.9, .2, 160, '#c8d4dc', '#4a5568', far, hat='#e8d9a8', arms='fwd', k=1.06); T.person(m, .3, -.9, 210, '#b8503a', '#3a3f4a', far, hat='#e8d9a8', arms='down', k=1., skin=1); m.box(2.9, 0, .5, .08, 2.6, .08, '#8a6a42'); m.box(3.35, 0, .5, .08, 2.6, .08, '#8a6a42'); [m.box(3.12, .4 + .42 * i, .5, .42, .05, .05, '#9a7a50') for i in range(5)]; return m
 
 
 def main():

@@ -3,7 +3,7 @@ import math
 import numpy as np
 from scipy.signal import find_peaks
 from . import build as B, land, way as W
-PALE = {'color': '#c9bea2', 'cope': '#e9e2cd', 'verge': '#b3a481', 'earth': True, 'side': 'fall', 'offM': 4.25, 'parapetM': .66, 'leanM': .26, 'maxM': 13, 'pierM': 0, 'minDropM': 1.1}
+PALE = {'color': '#c9bea2', 'cope': '#e9e2cd', 'verge': '#b3a481', 'earth': True, 'coursesM': 1.1, 'blunt': True, 'leastM': 34, 'side': 'fall', 'offM': 4.25, 'parapetM': .66, 'leanM': .26, 'maxM': 13, 'pierM': 0, 'minDropM': 1.1}
 
 
 def tips():
