@@ -7,7 +7,7 @@ import { roadFrame } from './details.js';
 
 const HALF = 3.5, STEP = 4;
 /** Routes whose real road ends there: a summit car park, a harbour, a salt flat, a stadium. */
-const ENDS = /^(angliru|aoraki|capepoint|dalsnibba|sacalobra|machupicchu|milford|uyuni|lofoten|fuji|trecime|olympus|santorini|athens|roubaix|glockner)\b/;
+const ENDS = /^(angliru|aoraki|capepoint|dalsnibba|machupicchu|milford|uyuni|lofoten|fuji|trecime|olympus|santorini|athens|roubaix|glockner)\b/;
 export const roadReallyEnds = (id) => ENDS.test(String(id));
 
 export function planRoadOn(L, route, index, lengthM = 300) {
