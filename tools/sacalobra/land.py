@@ -14,8 +14,8 @@ GAP = 2240
 ISLET = (-452., -1492.)              # the arch of rock in the cove's mouth
 HORN = (-21.4, 6.2, 10.5)           # the rock inside the knot's loop: metres right of km 9.43, how wide, how high
 # level ground beside the road: from, to, metres right of it from, to, how far over the road, how wide its slope
-PADS = [(-10, 96, -34, 14, -.12, 10), (GAP - 46, GAP + 46, -19, 9, -.12, 9), (2652, 2720, -26, -3, -.12, 8), (6905, 6990, -19, -3, -.12, 7), (9392, 9478, 3, 15, -.12, 9), (9552, 9606, -24, -3, -.12, 9), (W.END - 130, W.END + 30, -24, 24, -.12, 16)]
-_way = cKDTree(np.c_[W.X, W.Z])
+PADS = [(-10, 96, -34, 14, -.12, 10), (GAP - 46, GAP + 46, -19, 9, -.12, 9), (2652, 2720, -26, -3, -.12, 8), (9392, 9478, 3, 15, -.12, 9), (9552, 9606, -24, -3, -.12, 9), (W.END - 130, W.END + 30, -24, 24, -.12, 16)]
+_way = cKDTree(np.c_[W.X, W.Z]); _under = cKDTree(np.c_[W.X, W.Z][W.idx(9340):W.idx(9390)])
 
 
 def sea(sample, cell=4., box=(-900, 900)):
@@ -41,7 +41,7 @@ def terraces(h, x, z, r, road, FALL):
     out = h.copy(); k_ = r < 30; p = np.c_[x[k_], z[k_]]
     if not len(p): return out
     d, i = _way.query(p, k=60, distance_upper_bound=30); ok = np.isfinite(d); i = np.where(ok, i, 0); vx, vz = p[:, :1] - W.X[i], p[:, 1:] - W.Z[i]; right = -vx * W.FZ[i] + vz * W.FX[i]; along = np.abs(vx * W.FX[i] + vz * W.FZ[i]); D = deep(i)
-    fall = ok & (D > .1) & (right * FALL[i] > 0) & (along < 5); want = np.where(fall, W.Y[i] - D - .36 * np.maximum(0, d - 8), 1e9); k = S(4.2, 7.2, d) * S(30, 19, d); g = h[k_]
+    fall = ok & (D > .1) & (right * FALL[i] > 0) & (along < 5); want = np.where(fall, W.Y[i] - D - .36 * np.maximum(0, d - 8), 1e9); k = S(.5, 3.5, d) * S(30, 19, d); g = h[k_]
     low = np.min(np.where(fall, g[:, None] + (np.minimum(g[:, None], want) - g[:, None]) * k, 1e9), 1); floor = road[k_] + .12 * np.maximum(0, r[k_] - 5); own = np.any(fall & (d < r[k_][:, None] + .5), 1)
     out[k_] = np.where(low < 1e8, np.minimum(g, np.where(own, low, np.maximum(low, np.minimum(g, floor)))), g); return out
 
@@ -67,8 +67,9 @@ def shaper(sample):
         cap = road + .55 * np.maximum(0, r - 7) + 5 * S(16, 40, r) + 60 * S(30, 60, r); g = np.where(r < 60, np.minimum(g, cap), g)
         # before the knot the right bank comes down, or it hides the arch and the upper leg's wall
         k = S(9150, 9190, m) * S(9352, 9330, m) * (side > 0) * S(46, 34, r); lid = road + .2 + .10 * np.maximum(0, r - 6); g = g + (np.minimum(g, lid) - g) * k
-        g = terraces(g, x, z, r, road, FALL); g = pads(g, x, z, m, r); g = g + (road - .14 - g) * S(12.5, 7.5, r) * (deep(mi) < .1) + (road - .14 - g) * S(6.4, 4.6, r) * (deep(mi) >= .1)
+        g = terraces(g, x, z, r, road, FALL); g = pads(g, x, z, m, r); held = (deep(mi) >= .1) & (side * FALL[mi] > 0); g = g + (road - .14 - g) * S(12.5, 7.5, r) * ~held
         c = np.hypot(x - W.X[9372:9495].mean(), z - W.Z[9372:9495].mean()); g = g + (road - .25 - g) * S(19, 15, c)      # (inside the loop: level with the road that goes round it)
+        u0, u1 = W.idx(9340), W.idx(9390); d0, i0 = _under.query(np.c_[x, z]); low_ = W.Y[u0:u1][i0] - .5; g = g + (np.minimum(g, low_) - g) * S(16, 11., d0) * S(9340, 9350, u0 + i0) * S(9390, 9380, u0 + i0)      # (under the bridge the lower road has its own ground, whichever road is nearer)
         g = saddle(g, x, z); return np.where(dry, np.maximum(g, .8), h).reshape(shape)
     return f
 

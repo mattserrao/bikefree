@@ -11,7 +11,7 @@ LOOKS = [
     ('Over the pines to the sea', 2640, 2745, at(2900, -700), 0, 44, dict(backM=4, liftM=2.5, wideDeg=2, easeM=36)),
     ('The bends below and the sea', 6755, 6845, at(5170), 0, 74, dict(backM=6, riseM=6, wideDeg=6, easeM=32)),
     ('The knot, high above', 7290, 7400, knot, 14, 34, dict(backM=9, liftM=-.5, wideDeg=-12, downDeg=-8, easeM=34)),
-    ('The arch, from the bends below', 8818, 8912, at(9364), 14, 108, dict(backM=9, liftM=-.5, wideDeg=-24, downDeg=-7, easeM=30)),
+    ('The arch, from the bends below', 8802, 8938, at(9364), 14, 108, dict(backM=9, liftM=-.5, wideDeg=-32, downDeg=-7, easeM=30)),
     ('Under the arch', 9215, 9330, at(9502), 2, 30, dict(backM=5, wideDeg=-16, easeM=34)),
     ('The whole climb', 9402, 9492, at(6900), 0, 88, dict(backM=5, liftM=13, wideDeg=10, downDeg=5, easeM=30)),
     ('The knot, looking back', 9590, 9690, at(9455), -4, 178, dict(backM=8, liftM=15, wideDeg=4, downDeg=9, easeM=40)),

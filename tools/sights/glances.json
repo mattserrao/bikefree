@@ -3841,15 +3841,15 @@
   },
   {
    "name": "The arch, from the bends below",
-   "fromM": 8818,
-   "toM": 8912,
+   "fromM": 8802,
+   "toM": 8938,
    "lat": 39.832023,
    "lon": 2.81595821,
    "topM": 14,
    "maxDeg": 108,
    "backM": 9,
    "liftM": -0.5,
-   "wideDeg": -24,
+   "wideDeg": -32,
    "downDeg": -7,
    "easeM": 30
   },

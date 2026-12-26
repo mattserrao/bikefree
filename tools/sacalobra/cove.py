@@ -6,10 +6,10 @@ from .build import pin, put, row
 
 def apply(S, api):
     side = 'left'
-    for m, n, l in ((9, 'sc_casa2', 9.6), (23.5, 'sc_casa7', 9.4), (37.5, 'sc_casa4', 9.8)): put(S, n, m, side, l, y=round(W.ele(m) + .02, 2))
-    put(S, 'sc_bar', 57, side, 14.5, y=round(W.ele(57) + .10, 2)); put(S, 'sc_casa6', 78, side, 11, y=round(W.ele(78) + .02, 2))
-    for m, n, l in ((14, 'sc_casa1', 24), (32, 'sc_casa6', 25), (50, 'sc_casa4', 27)): put(S, n, m, side, l, y=round(W.ele(m) + 1.4, 2))
-    put(S, 'sc_bicis', 45.5, side, 7.4)
+    for m, n, l in ((7, 'sc_casa2', 9.6), (47, 'sc_casa4', 9.8)): put(S, n, m, side, l, y=round(W.ele(m) + .02, 2))
+    put(S, 'sc_bar', 28, side, 15.5, y=round(W.ele(28) + .10, 2))
+    for m, n, l in ((9, 'sc_casa1', 25), (27, 'sc_casa6', 29)): put(S, n, m, side, l, y=round(W.ele(m) + .9, 2))
+    put(S, 'sc_bicis', 39.5, side, 9.4)
     # the beach on the far side of the bay: x, z on the plan
     x0, z0 = W.plan(110); on = lambda dx, dz: (x0 + dx, z0 + dz)
     for dx, dz, k in ((58, -52, 0), (86, -66, 1), (112, -92, 0), (142, -112, 1), (166, -140, 0)):

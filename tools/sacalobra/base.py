@@ -11,6 +11,7 @@ def apply(S, api):
     S['weather'] = {'presets': ['clear', 'clouds', 'rain'], 'labels': {'clear': 'A clear May morning', 'clouds': 'Cloud on the Tramuntana', 'rain': 'A shower over the rock'}}
     z = lambda a, b, **o: {'fromM': a, 'toM': b, 'surface': 'worn', 'tone': 1.26, 'warm': .16, 'pavedM': 5.8, 'centre': 0, 'patches': .15, 'edges': False, **o}
     S['road']['zones'] = [z(0, 420, tone=1.2, patches=0), z(420, 5400), z(5400, 9180, surface='fresh', tone=1.16, patches=.05), z(9180, 9720, tone=1.3), z(9720, END, surface='fresh', tone=1.16, patches=0)]
+    for b in S['boards']: b['front'] = True
     S['groundMesh'].update(fineCells=48)
     # the parapet on the open side wherever no terrace wall stands (snake.py)
     G = S['mountainRoad']['guardwalls'][0]; L = lambda a, b, **o: {**G, 'fromM': a, 'toM': b, 'stones': STONES, 'hairpins': False, 'minRunM': 30, 'dropM': 2.5, **o}

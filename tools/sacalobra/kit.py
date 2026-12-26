@@ -96,17 +96,17 @@ def pont(far):
             m.add(v, [nv] * 4, rgb(tint(COPE, .90 + .12 * (i % 2))), I); v2 = [at(q[k][0], q[k][1], o_) for k, o_ in ((3, .2), (2, .2), (2, 0), (3, 0))]; m.quad(*v2, tint(COPE, .8), both=True); v3 = [at(q[k][0], q[k][1], o_) for k, o_ in ((0, .2), (1, .2), (1, -.3), (0, -.3))]; m.quad(*v3, tint(COPE, .66), both=True)
         for s in np.arange(X0 - 24, X0 + 24, 1. if not far else 3.):
             d = 1. if not far else 3.; T0, T1 = top(s), top(s + d); A_ = lambda ss, yy, out: at(ss, yy, out)
-            for lo, hi, o0, o1, col in ((-.30, -.05, .16, 0, tint(COPE, .86)), (-.05, .86, .0, -.42, STONES[int(s) % 8]), (.86, 1.02, .08, -.50, COPE)):
+            for lo, hi, o0, o1, col in ((-.30, -.05, .16, 0, tint(COPE, .86)), (-.05, .86, .0, -.42, tint('#d8ccaf', .95 + .025 * (int(s * 7) % 5))), (.86, 1.02, .08, -.50, tint(COPE, .97 + .02 * (int(s) % 3)))):
                 p = [A_(ss, tt + yy, oo) for ss, tt in ((s, T0), (s + d, T1)) for yy, oo in ((lo, o0), (hi, o0), (hi, o1), (lo, o1))]; m.quad(p[0], p[4], p[5], p[1], col, both=True); m.quad(p[1], p[5], p[6], p[2], col, both=True); m.quad(p[3], p[2], p[6], p[7], tint(col, .92), both=True)
     # the vault from face to face
-    n = 22 if not far else 10; th = np.linspace(0, math.pi, n + 1); prof = [(R_, -2.2)] + [(R_ * math.cos(t), SPRING + R_ * math.sin(t)) for t in th] + [(-R_, -2.2)]; L = []
+    n = 34 if not far else 10; th = np.linspace(0, math.pi, n + 1); prof = [(R_, -2.2)] + [(R_ * math.cos(t), SPRING + R_ * math.sin(t)) for t in th] + [(-R_, -2.2)]; L = []
     for a, y in prof:
         e = []
         for sd in (-1, 1): S_, Q = mean[sd]; w_ = np.abs(S_ - X0) < 14; q = float(np.interp(a, Q[w_], S_[w_])); e.append((*face(sd, q), y))
         L.append([np.array([p[0], p[2], p[1]]) for p in e])
-    k = 7 if not far else 2
+    k = 14 if not far else 2
     for j, ((a0, a1), (b0, b1)) in enumerate(zip(L, L[1:])):
-        for q in range(k): u, v = q / k, (q + 1) / k; col = tint(STONES[(j * 3 + q * 5) % 8], .62 + .10 * ((j + q) % 3)); m.quad(a0 + (a1 - a0) * u, a0 + (a1 - a0) * v, b0 + (b1 - b0) * v, b0 + (b1 - b0) * u, col, both=True)
+        for q in range(k): u, v = q / k, (q + 1) / k; col = tint(STONES[(j * 3 + q * 5) % 8], .80 + .05 * ((j * 7 + q * 3) % 4)); m.quad(a0 + (a1 - a0) * u, a0 + (a1 - a0) * v, b0 + (b1 - b0) * v, b0 + (b1 - b0) * u, col, both=True)
     return m
 
 

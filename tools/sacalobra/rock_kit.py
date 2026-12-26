@@ -13,7 +13,7 @@ S = land.S; OUT = os.path.join(W.ROOT, 'models/sacalobra/rock.bin.gz'); GAP = la
 rgb = lambda h: np.array([int(h[i:i + 2], 16) for i in (1, 3, 5)], float)
 CREAM, GREY, SHADE, RUST, INK, PLANT = map(rgb, ('#ddd4bf', '#aaa598', '#827b6d', '#c99c68', '#5b574f', '#76793f'))
 V.ll = lambda x, y: (W.LA + y / W.K, W.LO + x / W.KX)      # (its File places a rock by metres east and north of the route's middle)
-SKIN = '_vrachos'
+SKIN = '_wornrock'
 
 
 def comb(q, y, seed, k=1.):
@@ -29,10 +29,10 @@ def paint(e, u, n, m, seed, foot):
     return C + (PLANT - C) * (S(.80, .94, m[:, 1]) * S(.0, .3, t3 + .1) * .75)[:, None]
 
 
-def solid(F, name, x, z, y, field, box, cells, seed, foot=0.):
+def solid(F, name, x, z, y, field, box, cells, seed, foot=0., skin=SKIN):
     """a rock given as a field (under 0: inside) over metres east, up, south of (x, z) on the plan, y over the sea"""
     from skimage.measure import marching_cubes
-    r = F.rock(name + SKIN, x, -z, y); (x0, x1), (y0, y1), (z0, z1) = box
+    r = F.rock(name + skin, x, -z, y); (x0, x1), (y0, y1), (z0, z1) = box
     for c in cells:
         gx, gy, gz = np.arange(x0, x1 + c, c), np.arange(y0, y1 + c, c), np.arange(z0, z1 + c, c); X, Y, Z = np.meshgrid(gx, gy, gz, indexing='ij'); D = field(X, Y, Z)
         for k in (0, -1): D[k] = np.maximum(D[k], .5); D[:, k] = np.maximum(D[:, k], .5); D[:, :, k] = np.maximum(D[:, :, k], .5)
@@ -68,18 +68,18 @@ def goats(inside):
     out.sort(key=lambda p: -len(p)); json.dump(out, open(os.path.join(W.ROOT, 'tools/sacalobra/goats.json'), 'w'), separators=(',', ':')); print('goats', len(out))
 
 
-def teeth(F, name, m, right, R, H, seed, h, n=5, cells=(.55, 1.1, 2.4), turn=0.):
+def teeth(F, name, m, right, R, H, seed, h, n=5, cells=(.48, 1.0, 2.2), turn=0.):
     """a comb of pinnacles that lean on each other: broad at the foot, sharp at the top"""
-    x, z = W.plan(m, right); g = float(min(h([x + a * R * .7], [z + b * R * .7])[0] for a in (-1, 0, 1) for b in (-1, 0, 1))); G = np.random.default_rng(seed); P = [(0, 0, 1., 1.)] + [(G.uniform(-.75, .75), G.uniform(-.5, .5), G.uniform(.45, .85), G.uniform(.45, .7)) for _ in range(n)]; ca, sa = math.cos(turn), math.sin(turn)
+    x, z = W.plan(m, right); g = float(min(h([x + a * R * .7], [z + b * R * .7])[0] for a in (-1, 0, 1) for b in (-1, 0, 1))); G = np.random.default_rng(seed); P = [(0, 0, 1., .8)] + [(G.uniform(-1., 1.), G.uniform(-.6, .6), G.uniform(.38, .88), G.uniform(.30, .55)) for _ in range(n + 5)]; ca, sa = math.cos(turn), math.sin(turn)
     def f(X, Y, Z):
         a, b = X * ca + Z * sa, -X * sa + Z * ca; D = np.full(X.shape, 99.)
-        for px, pz, k, w in P: t = np.clip(Y / (H * k), 0, 1.3); D = np.minimum(D, np.hypot(a - px * R, (b - pz * R) * 1.25) - R * w * (np.maximum(1 - t ** 1.5, -.3)))
-        return D - comb(np.arctan2(b, a) * R * .8, Y, seed, .30 + .02 * H) * S(1.25, .6, Y / H)
-    solid(F, name, x, z, g, f, ((-R * 1.7, R * 1.7), (-2.6, H * 1.12), (-R * 1.7, R * 1.7)), cells, seed)
+        for px, pz, k, w in P: t = np.clip(Y / (H * k), 0, 1.3); D = np.minimum(D, np.hypot(a - px * R, (b - pz * R) * 1.7) - R * w * (np.maximum(1 - t ** 1.15, -.3)) - .22 * R * S(.2, 0, t))
+        return D - comb(np.arctan2(b, a) * R * .8, Y, seed, .42 + .03 * H) * S(1.1, .75, Y / H)
+    solid(F, name, x, z, g, f, ((-R * 1.7, R * 1.7), (-2.6, H * 1.12), (-R * 1.7, R * 1.7)), cells, seed, skin='_wornrock')
 
 
 # combs of rock beside the road: metre, metres to its right, how wide, how high
-COMBS = [(1716, -11.5, 4.6, 7), (3270, 12, 4.8, 8), (4420, -11.5, 4.4, 7), (5520, 12, 5.2, 9), (6250, 12.5, 5.4, 10), (7130, 12, 5.4, 11), (7795, 11, 4.6, 8), (8290, -12, 5.2, 10), (8640, -11.5, 4.8, 9), (9215, 13, 5.6, 11), (9790, -13, 5.2, 9)]
+COMBS = [(1716, 11.5, 4.6, 7), (3270, 12, 4.8, 8), (4420, -11.5, 4.4, 7), (5520, 12, 5.2, 9), (6250, 12.5, 5.4, 10), (7130, 13.5, 5.4, 11), (7795, 13, 4.6, 8), (8290, -13, 5.2, 10), (8640, 11.5, 4.8, 9), (9215, 13, 5.6, 11), (9790, -13, 5.2, 9), (5905, 12, 4.8, 8), (6640, -11.5, 4.4, 7), (9675, -12.5, 5., 9)]
 
 
 def islet(F):
