@@ -492,7 +492,7 @@ export const MAPS = {
   // [new regions, 22 Dec 2026] the Canary Islands
   teide: {
     kind: 'scene', name: 'Teide', banner: ES,
-    climbs: [{ name: 'Through the pines', sub: 'Vilaflor → El Retamar', fromM: 100, toM: 11900, slackM: 300 }, { name: 'To the cable car', sub: 'Across the crater', fromM: 19000, toM: 24850, slackM: 300 }],
+    climbs: [{ name: 'Through the pines', sub: 'Vilaflor → El Retamar', fromM: 100, toM: 11900, slackM: 300 }, { name: 'To the cable car', sub: 'Across the crater', fromM: 18690, toM: 24905, slackM: 0 }],
     achievements(ctx) {
       const A = [], { sets } = ctx, c = seg(ctx, 'Through the pines'), h = seg(ctx, 'To the cable car');
       sets.caldera = [['vilaflor', 'Vilaflor', 150], ['tauce', 'Boca Tauce', 14890], ['roques', 'Roques de García', 21540], ['teleferico', 'The cable car', 24800]].map(([i, n, m]) => ctx.atPoint(i, n, m, 80));
