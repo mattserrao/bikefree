@@ -3883,6 +3883,18 @@
    "easeM": 60
   }
  ],
+ "cairo": [
+  {"name": "Sails on the Nile", "fromM": 2897, "toM": 3156, "lat": 29.981073, "lon": 31.201914, "topM": 16, "maxDeg": 48, "backM": 2, "wideDeg": 8, "easeM": 50},
+  {"name": "A water wheel", "fromM": 5238, "toM": 5320, "lat": 29.973812, "lon": 31.188437, "topM": 3, "maxDeg": 16, "backM": 0, "wideDeg": -4, "easeM": 30},
+  {"name": "A fallen king", "fromM": 10533, "toM": 10606, "lat": 29.954671, "lon": 31.1586, "topM": 58, "maxDeg": 24, "backM": 0, "wideDeg": -4, "easeM": 30},
+  {"name": "The pyramids from the dunes", "fromM": 10728, "toM": 11018, "lat": 29.978027, "lon": 31.1313, "topM": 150, "maxDeg": 34, "backM": 0, "wideDeg": -8, "easeM": 70},
+  {"name": "The oasis", "fromM": 12056, "toM": 12121, "lat": 29.949361, "lon": 31.152304, "topM": 24, "maxDeg": 44, "backM": 1, "wideDeg": 0, "easeM": 44, "liftM": 2.6, "downDeg": 7},
+  {"name": "The Step Pyramid", "fromM": 13031, "toM": 13601, "lat": 29.935537, "lon": 31.148307, "topM": 118, "maxDeg": 44, "backM": 2, "wideDeg": 4, "easeM": 90},
+  {"name": "First sight from the pass", "fromM": 18685, "toM": 18865, "lat": 29.978027, "lon": 31.1313, "topM": 250, "maxDeg": 30, "backM": 0, "wideDeg": -10, "easeM": 60},
+  {"name": "Somebody waves", "fromM": 20467, "toM": 20503, "lat": 29.954044, "lon": 31.131359, "topM": 48, "maxDeg": 16, "backM": 0, "wideDeg": -8, "easeM": 20},
+  {"name": "A mummy in training", "fromM": 20583, "toM": 20610, "lat": 29.954979, "lon": 31.131351, "topM": 47, "maxDeg": 14, "backM": 0, "wideDeg": -8, "easeM": 18},
+  {"name": "The Great Sphinx", "fromM": 21632, "toM": 21827, "lat": 29.966681, "lon": 31.131819, "topM": 60, "maxDeg": 24, "backM": 2, "wideDeg": 0, "easeM": 70}
+ ],
  "marrakech": [
   {
    "name": "The blue villa",
