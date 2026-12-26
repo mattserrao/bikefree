@@ -2719,32 +2719,6 @@
   }
  ],
  "icefields": [
-  {
-   "name": "Mount Hector",
-   "fromM": 14000,
-   "toM": 14420,
-   "lat": 51.575,
-   "lon": -116.258,
-   "topM": 2,
-   "maxDeg": 49,
-   "backM": 5,
-   "clearM": 110,
-   "wideDeg": 5,
-   "easeM": 90
-  },
-  {
-   "name": "Crowfoot Glacier over Bow Lake",
-   "fromM": 30900,
-   "toM": 31320,
-   "lat": 51.643,
-   "lon": -116.423,
-   "topM": 919,
-   "maxDeg": 38,
-   "backM": 5,
-   "clearM": 110,
-   "wideDeg": 5,
-   "easeM": 90
-  }
  ],
  "jebeljais": [
   {
