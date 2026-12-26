@@ -12,7 +12,7 @@ const index = { xs, zs, nearest(x, z, r) { let b = null; for (let i = 0; i < xs.
 const box = (x, z, w, d, more = {}) => ({ x, z, s: x, r: Math.hypot(w, d) / 2, pts: [[x - w / 2, z - d / 2], [x + w / 2, z - d / 2], [x + w / 2, z + d / 2], [x - w / 2, z + d / 2]], levels: 0, kind: 'house', height: 0, name: '', ...more });
 
 // the regions of 22 Dec 2026 have houses of their own instead (models/homes, scene "homes") and no old streets of fronts
-const OWN_HOMES = ['canaries', 'vietnam', 'kenya', 'rwanda', 'iceland', 'brazil', 'britain', 'pakistan', 'kyrgyzstan', 'srilanka', 'emirates', 'montenegro'];
+const OWN_HOMES = ['canaries', 'vietnam', 'kenya', 'rwanda', 'iceland', 'brazil', 'britain', 'pakistan', 'kyrgyzstan', 'srilanka', 'emirates', 'montenegro', 'egypt'];
 
 test('every country has its sets, every set its kit, every model its three levels of detail', () => {
   const kits = {};

@@ -6,7 +6,7 @@ import { APPALACHIA_KINDS, APPALACHIA_BARK, APPALACHIA_CROWNS } from '../js/engi
 test('crowns on the far ground: nothing without the field, four colours with it', () => {
   assert.deepEqual(mosaicUniforms({}), {}); assert.deepEqual(mosaicGround({}), { key: '', pars: '', late: '' });
   const u = mosaicUniforms({ mosaic: { colors: ['#9a7030', '#25331f'] } }); assert.equal(u.uMosC.value.length, 4); assert.ok(u.uMosaic.value.z < u.uMosaic.value.w); assert.match(mosaicGround(u).late, /uMosC\[3\]/);
-  assert.deepEqual(Object.entries(ENGINE_ROUTES).filter(([, r]) => r.ground?.mosaic).map(([id]) => id), ['linncove']);
+  assert.deepEqual(Object.entries(ENGINE_ROUTES).filter(([, r]) => r.ground?.mosaic).map(([id]) => id).sort(), ['linncove', 'machupicchu']);
 });
 test('a fog bank lies as before without "thick", and that many times as thick inside a stretch', () => {
   for (const s of [0, 900, 5000]) assert.equal(bankAt(s, { bank: 2, gaps: [[800, 1000]] }), bankAt(s, { bank: 2, gaps: [[800, 1000]], thick: [] }));

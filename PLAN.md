@@ -4149,6 +4149,21 @@ One damp road surface with about 200 junctions, PPG Place as mirrored glass, the
 - [x] Shared engine: distance to the road line for trees and poles, heights kept for things at sea, homes by their front door, rock, wet roads, own weather on five routes, Uyuni's gold and mirror
 - [ ] Still open: famous sights, repeated faults, the weakest routes (Project doc route-audit-fixes-2026-12-23)
 
+## v1.120.0 — Cairo and the Pyramids: a new route (branch `treat-cairo-test`, PR #367, 25 Dec)
+
+- **The ride:** `cairo`, 22.44 km one way, about 250 m up, invented road, no map data. One evening: old Cairo's lanes, the Nile and its long bridge, fields and mud-brick villages, high dunes with horsemen, the Step Pyramid, a caravan and balloons, the red canyon (timed climb), a ruined temple, the avenue of rams, the Sphinx, the three pyramids under a light show.
+- **Built from one plan** (`tools/cairo/plan.py`), scene script `tools/nile_scenes.py`, five street kits in `models/cairo/`. Set up whole: Egypt on the globe, menu picture, four segments, race, achievements, prizes, `test/cairo-parts.test.mjs`.
+- **New parts, off unless asked:** `casedPyramids`, riders among the animals (`animals-riders.js`), `stampede` keys `stays`, `fileM`, `gait`, `leadM`, `ground.fields.past`, `ground.noPush`.
+- **Phones** get the same evening through the scene's own `rideLight` (live light, nothing baked).
+- **Review agent 22/30, own score 27/30 after the fixes.** Average 95 draws, 0.96 M triangles on High. New download 2.13 MB zipped, a little over the 2 MB limit. Not checked: real frame rate, a real phone, motion.
+
+## v1.119.0 — Machu Picchu: the Pittsburgh treatment (branch `treat-machupicchu-test`, PR #365, 25 Dec)
+
+- Accepted by the owner on 25 Dec 2026. First light in a steaming railway town, a train beside the rider through the gorge, the green steel bridge, fourteen numbered hairpins through cloud forest with one great waterfall met again and again, then through an Inca gate and along planted terraces until the cloud tears open on the whole citadel with Huayna Picchu behind.
+- Liberties he agreed to: about 340 m more road through the gate (8.55 → 8.88 km), Huayna Picchu steeper and a third taller, the citadel a third larger. The climb's timed segment still ends at the old finish.
+- Built in `tools/machupicchu/`, kits in `models/machupicchu/` (2.0 MB zipped); the Inca parts for other Andes routes in `tools/inca/`. New parts, off unless asked: `groundMesh.coreM`, `ledgeRock.minM`, `stepFalls[].rock: false`, `linesideTrain.slope`, `ground.jungle.turfFoot`, model names `…_ashlar` and `…_cesped`.
+- Review 17/30 before its fixes, own score 28 after them. Left: up to about 350 draws at km 2.95 (limit 300) and 2.8 M triangles at km 1.5 (limit 2.7), small cascades look like cloth close up, the river is faint in the cloud of km 4–5; frame rate, motion and a real phone not checked.
+
 ## v1.118.0 — Santorini: the Pittsburgh treatment (branch `treat-santorini-test`, PR #366, 25 Dec)
 
 - Accepted by the owner on 25 Dec 2026. Out of the ferry, up a wall of red, black and pale lava with its seven hairpins, along the edge of the caldera into the sunset: basket vines, a buried Bronze Age city beside the road (km 5.4–6.0), Fira and Imerovigli white and dense over the water, Skaros rock, a red gorge with cave houses, then Oia's last 900 m as a marble lane. The sun goes into the sea during the finish view, behind dark windmills.
