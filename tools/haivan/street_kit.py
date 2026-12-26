@@ -104,7 +104,7 @@ def quan_nam(far):      # the gate towards Đà Nẵng: lower, a stepped crest w
 
 def rampart(L, h, col=BRICK):
     def f(far):
-        m = M(703 + int(h)); masonry(m, L / 2, 0, h, -1.1, far, int(h * 7), None, -1, 2.2); masonry(m, L / 2, 0, h, 1.1, far, int(h * 7) + 1, None, 1, 2.2); m.box(0, -12, 0, L, 12.0, 2.5, GRAN2); m.box(0, h, 0, L, .3, 2.6, GRAN); merlons(m, -L / 2, L / 2, h + .3, -.8, far)
+        m = M(703 + int(h)); masonry(m, L / 2, 0, h, -1.1, far, int(h * 7), None, -1, 2.2); masonry(m, L / 2, 0, h, 1.1, far, int(h * 7) + 1, None, 1, 2.2); [masonry(m, L / 2, -13, .02, s * 1.25, True, int(h * 7) + 5 + s, None, s, 9) for s in (-1, 1)]; m.box(0, h, 0, L, .3, 2.6, GRAN); merlons(m, -L / 2, L / 2, h + .3, -.8, far)
         [m.quad((s * L / 2, 0, -1.1), (s * L / 2, 0, 1.1), (s * L / 2, h, 1.1), (s * L / 2, h, -1.1), tint(BRICK, .8), both=True) for s in (-1, 1)]; return m
     return f
 thing('thanh', 1500, 0)(rampart(8, 6.4)); thing('thanh2', 1500, 0)(rampart(8, 4.4))
@@ -251,11 +251,11 @@ def monkeys(far): m = M(760); [douc(m, x, .0, 0, y, k, far) for x, y, k in ((-1.
 
 @thing('tuongvoi', 420, 0)
 def lowwall(far):      # 4 m of the viewpoints' wall: rough granite with a flat coping one can sit on
-    m = M(761); m.box(0, -2.2, 0, 4.06, 2.9, .55, '#7d7a72'); R = np.random.default_rng(8)
+    m = M(761); m.box(0, -2.2, 0, 4.06, 2.9, .55, '#857f70'); R = np.random.default_rng(8)
     if not far:
         for j in range(2):
             x = -2.03
-            while x < 1.95: L = min(2.03 - x, R.uniform(.45, .95)); [m.box(x + L / 2, .02 + .34 * j, s * .28, L - .04, .30, .10, rgb('#918e85') * R.uniform(.80, 1.15)) for s in (-1, 1)]; x += L
+            while x < 1.95: L = min(2.03 - x, R.uniform(.45, .95)); [m.box(x + L / 2, .02 + .34 * j, s * .28, L - .015, .325, .10, rgb('#97907f') * R.uniform(.86, 1.10)) for s in (-1, 1)]; x += L
     m.box(0, .70, 0, 4.06, .13, .78, '#b3afa3'); return m
 
 
@@ -274,14 +274,14 @@ def boulder(m, x, y, z, r, seed, far, col='#8d8a83', flat=.72):
     for a, b, c in np.array(I).reshape(-1, 3): n = np.cross(V[b] - V[a], V[c] - V[a]); Nn[a] += n; Nn[b] += n; Nn[c] += n
     if ((V - [x, y, z]) * Nn).sum() < 0: Nn = -Nn; I = [k for t in range(0, len(I), 3) for k in (I[t], I[t + 2], I[t + 1])]
     Nn[np.linalg.norm(Nn, axis=1) < 1e-6] = (0, 1, 0); m.add(V, Nn / np.linalg.norm(Nn, axis=1)[:, None], np.array(C), I)
-for k, L in enumerate(([(0, .9, 0, 2.6), (2.9, .4, .6, 1.5), (-2.4, .3, .9, 1.3)], [(0, 1.4, .4, 3.4), (-3.4, .5, 0, 1.7), (1.2, 4.0, .9, 1.6)], [(0, .5, 0, 1.6), (1.9, .3, .5, 1.1), (-1.6, .2, .4, .9), (.4, .1, -1.2, .7)], [(0, 2.0, 1.0, 4.6), (4.2, .8, .2, 2.4), (-4.4, .9, .4, 2.6), (2.0, .3, -2.2, 1.2)])): thing(f'da{k}', (520, 900, 320, 1300)[k], 1.0)(lambda far, L=L, k=k: (lambda m: ([boulder(m, *q, 31 * k + i, far) for i, q in enumerate(L)], m)[1])(M(770 + k)))
+for k, L in enumerate(([(0, .9, 0, 2.6), (2.9, .4, .6, 1.5), (-2.4, .3, .9, 1.3)], [(0, 1.2, .4, 3.2), (-3.6, .5, .3, 1.8), (3.3, .3, -.4, 1.3)], [(0, .5, 0, 1.6), (1.9, .3, .5, 1.1), (-1.6, .2, .4, .9), (.4, .1, -1.2, .7)], [(0, 2.0, 1.0, 4.6), (4.2, .8, .2, 2.4), (-4.4, .9, .4, 2.6), (2.0, .3, -2.2, 1.2)])): thing(f'da{k}', (520, 900, 320, 1300)[k], 1.0)(lambda far, L=L, k=k: (lambda m: ([boulder(m, *q, 31 * k + i, far) for i, q in enumerate(L)], m)[1])(M(770 + k)))
 
 
 @thing('lau', 700, 0)
 def tussock(far):      # tall silver grass in flower, a clump 2.4 m across: what grows on the granite in the wind
     m = M(780); R = np.random.default_rng(12); n = N(far, 46, 14); k = N(far, 1, 2.2)
-    for i in range(n): a, q = R.uniform(0, 6.28), R.uniform(.1, 1.1); x, z = math.cos(a) * q, math.sin(a) * q; h = R.uniform(1.0, 1.7); b = a + R.uniform(-.6, .6); l = R.uniform(.4, .9); u = np.array((math.sin(b), 0, -math.cos(b))) * .035 * k; p = np.array((x, -.1, z)); e = np.array((x + math.cos(b) * l, h, z + math.sin(b) * l)); mid = (p + e) / 2 + (0, .25, 0); c = rgb('#8a9a52') * R.uniform(.75, 1.25); m.quad(p - u, p + u, mid + u, mid - u, c, both=True); m.quad(mid - u, mid + u, e + u * .3, e - u * .3, c * 1.1, both=True)
-    for i in range(N(far, 13, 6)): a, q = R.uniform(0, 6.28), R.uniform(0, .8); x, z = math.cos(a) * q, math.sin(a) * q; h = R.uniform(1.8, 2.6); t = (x + .45, h, z + .15); m.rod((x, 0, z), t, .015 * k, .012 * k, 3, '#b8a870'); m.lathe(*t, [(.02, -.05), (.10, .16), (.07, .42), (.005, .62)], 5, rgb_hex(R.uniform(.9, 1.1)), axis=(.55, 1, .2))
+    for i in range(n): a, q = R.uniform(0, 6.28), R.uniform(.1, 1.1); x, z = math.cos(a) * q, math.sin(a) * q; h = R.uniform(1.0, 1.7); b = a + R.uniform(-.6, .6); l = R.uniform(.4, .9); u = np.array((math.sin(b), 0, -math.cos(b))) * .035 * k; p = np.array((x, -.1, z)); e = np.array((x + math.cos(b) * l, h, z + math.sin(b) * l)); mid = (p + e) / 2 + (0, .25, 0); c = rgb('#77894a') * R.uniform(.7, 1.15); m.quad(p - u, p + u, mid + u, mid - u, c, both=True); m.quad(mid - u, mid + u, e + u * .3, e - u * .3, c * 1.1, both=True)
+    for i in range(N(far, 13, 6)): a, q = R.uniform(0, 6.28), R.uniform(0, .8); x, z = math.cos(a) * q, math.sin(a) * q; h = R.uniform(1.8, 2.6); t = (x + .45, h, z + .15); m.rod((x, 0, z), t, .015 * k, .012 * k, 3, '#b8a870'); m.lathe(*t, [(.012, -.05), (.055, .14), (.045, .36), (.004, .58)], 5, rgb_hex(R.uniform(.72, .95)), axis=(.7, 1, .2))
     return m
 def rgb_hex(k): return tint('#efe6d2', k)
 

@@ -56,7 +56,7 @@ def apply(S, api):
     for m in range(3300, 21480, 5):
         if NORTH - 70 < m < SOUTH + 60 or any(a - 3 < m < b + 3 for a, b in VIEW): continue
         for sd in (-1, 1):
-            if G.over(m, sd * 14) < -2.4: it('coc', m, sd, 5.0, foot=False)
+            if G.over(m, sd * 14) < -2.4 and not 14740 < m < 14860 and not 16370 < m < 16414: it('coc', m, sd, 5.0, foot=False)
     for m, sd, l, a in ((3465, -1, 9, 'caphe'), (6090, -1, 9, 'trada'), (13290, 1, 8.6, 'trada'), (15600, -1, 8.6, 'caphe')): folk(m, sd, 7.2, 3, 9)
     # ---- the fort: in through the north gate, over the court, out of the south gate
     e = way.ele(GATE); at = lambda a, m, lat, **o: it(a, m, 1 if lat >= 0 else -1, abs(lat), face='along', rot=180, foot=False, y=round(way.ele(m) - .06, 2), **o)
@@ -74,8 +74,8 @@ def apply(S, api):
     for a, b, every in ((13060, 15400, 7), (17480, 18400, 16), (3420, 4100, 22)):
         for m in np.arange(a, b, every):
             for sd in (-1, 1):
-                if R.random() < .72: it('lau', m + R.uniform(-3, 3), sd, R.uniform(6.6, 10.5), rot=R.randrange(360), scale=round(R.uniform(.7, 1.1), 2))
-    line('tuongvoi', 14784, 14816, -5.7, 4.0, -.05); it('khi', 14800, -1, 5.65, foot=False, y=round(way.ele(14800) + .84, 2))
+                if R.random() < .72: it('lau', m + R.uniform(-3, 3), sd, R.uniform(7.2, 11.5), rot=R.randrange(360), scale=round(R.uniform(.5, .82), 2))
+    line('tuongvoi', 14760, 14832, -5.7, 4.0, -.05); it('khi', 14800, -1, 5.65, foot=False, scale=1.35, y=round(way.ele(14800) + .84, 2))
     m0 = 17040; sd = v(m0); [it('dai', m0 + d, sd, 7.0, face='away', foot=False, y=round(way.ele(m0 + d) - .05, 2)) for d in (-5, 5)]; it('giay', m0 + 30, sd, 8.2); it('sap2', m0 + 44, sd, 7.6); it('caphe', m0 - 22, sd, 7.6); it('hotoc', m0 + 62, -sd, 7.6, scale=1.2); it('xemay5', m0 + 12, -sd, 7.2); it('xemay3', m0 - 16, -sd, 7.2); folk(m0, sd, 8.5, 6, 12); folk(m0 + 40, sd, 7.6, 3, 8)
     # ---- Nam Ô
     for k, (m, sd) in enumerate(((23060, 1), (23110, -1), (23190, 1), (23300, -1), (23360, 1), (23450, -1), (23560, 1), (23610, -1), (23720, 1), (23840, -1), (23880, 1), (23990, -1), (24080, 1))): it(('sap0', 'quanpho', 'sap3', 'trada', 'sap1', 'caphe', 'sap6')[k % 7], m, sd, 7.5); it('xemay5' if k % 2 else 'xemay3', m + 14, sd, 7.0); folk(m + 6, sd, 6.4, 3, 10)
@@ -86,12 +86,13 @@ def apply(S, api):
     for k, m in enumerate(range(24620, 25200, 46)): it(f'ghe{k % 4}', m, -1, 27 + 5 * (k % 3), rot=(20, -25, 40, 5)[k % 4], foot=False, up=.45); it('thung1', m + 20, -1, 20 + 4 * (k % 2), rot=40 * k)
     for m in (24600, 24704, 24790, 24980, 25070): it('luoi', m, -1, 15, rot=R.randrange(-12, 12))
     for m in (24668, 24850, 25020, 25140): it('giay', m, -1, 13.5, rot=180); folk(m, -1, 11.5, 2, 6)
-    it('thung2', 24926, -1, 12.6, rot=165, scale=1.35)
+    it('thung2', 24926, -1, 10.4, rot=165, scale=1.6)
     for k in range(16): m = R.uniform(24700, END); water('thung0', m, -R.uniform(72, 130), R.randrange(360))
     for k, (m, l) in enumerate(((24720, -120), (24840, -150), (24930, -106), (25040, -170), (25110, -120), (25200, -150), (25230, -108))): water(f'ghe{k % 4}', m, l, 40 * k)
     j = way.idx(END - 2)
     def past(a, ahead, right, turn=0, up=0., **o): x, z = way.plan(END - 2, right); x += way.FX[j] * ahead; z += way.FZ[j] * ahead; items.append({'asset': a, 'll': list(way.latlon(x, z)), 'yaw': round((-way.head(END - 2) + turn) % 360, 1), **({'y': round(up, 2), 'foot': False} if up is not None else {}), **o})
     for k in range(9): past(f'ghe{k % 4}', 90 + 52 * k, -(62 + 34 * (k * 5 % 4)) + .05 * k * k * 8, 50 * k)
+    for k, (a, r) in enumerate(((14, 13), (30, 13), (47, 13.5), (66, 14), (84, 16), (104, 19), (22, 34), (44, 36), (68, 38))): past(f'nha{k % 6}', a, r, 90, way.ele(END) - .1)
     for k, (a, r) in enumerate(((30, -22), (52, -26), (76, -18), (60, 6), (90, 2))): past(('ghe1', 'ghe3', 'thung1', 'giay', 'luoi')[k], a, r, (30, -30, 0, 200, 90)[k], None)
     # ---- the railway by the sea
     train(S, G, items)
@@ -102,10 +103,11 @@ def apply(S, api):
         if m is not None and 'y' not in q and 'up' not in q and q['asset'][:3] not in ('nha', 'ong', 'coc') and any(a < m < b and 3.6 < lat < hi and (1 if q['side'] == 'right' else -1) == s for a, b, s, lo, hi in foot): q['y'] = round(way.ele(m) + .12, 2)
     bare = [[round(m), sd * (lat + 1), 6.5] for a, m, sd, lat, _ in layout.HOUSES if lat < 30] + [[m, 15, 7] for m in range(250, 1400, 9)] + [[m, sd * 9, 9] for m in range(NORTH - 40, SOUTH + 40, 8) for sd in (-1, 1)] + [[m, sd * 22, 9] for m in range(NORTH, SOUTH + 8, 8) for sd in (-1, 1)] + [[m, -15, 9] for m in range(24560, 25240, 9)] + [[m, -30, 11] for m in range(24560, 25240, 12)] + [[17040 + d, sd * 9, 7] for d in range(-28, 56, 7)]
     S['roadKit'] = {'kit': 'models/haivan/street.json', 'items': items, 'lie': {}, 'bare': bare, 'shadow': {'none': ['ray', 'thung0', 'lau', 'le0', 'le1', 'le2']}}
-    S['bridges'] = [{'fromM': BRIDGE[0], 'toM': BRIDGE[1], 'name': 'Cầu Lăng Cô', 'style': 'placed', 'halfM': 5.2}]
+    S['streams'] = [{'name': 'Suối Lương', 'path': [list(way.at(16392, l)) for l in (60, 48, 34, 20, 8, -8, -22, -40, -60)], 'widthM': 5, 'minRoadM': 0, 'belowRoadM': 3.2, 'bedM': .6, 'color': '#3f5a50', 'riffle': .6, 'mirror': '#2f4a2c', 'bank': False, 'foam': .5, 'roadKeepM': 7}]
+    S['bridges'] = [{'fromM': 16380, 'toM': 16404, 'name': 'Suối Lương', 'style': 'haunch'}, {'fromM': BRIDGE[0], 'toM': BRIDGE[1], 'name': 'Cầu Lăng Cô', 'style': 'placed', 'halfM': 5.2}]
     # ---- what the shared Vietnamese dressing had put here
     S['place'] = [q for q in S['place'] if q['asset'] == 'vk_moc']; S['homes'].update(villages=[], fields=[]); S['mountainRoad']['guardwalls'] = []; S['poles'] = {**S['poles'], 'gaps': [[0, 21900], [24300, END]]}
-    S['places'] = {**S['places'], 'buildingsM': 60, 'powerM': 0}; S['shoreCellM'] = 5; S['keepClear'] = True
+    S['places'] = {**S['places'], 'buildingsM': 60, 'powerM': 0}; S['shoreCellM'] = 5; S['coastRocks'] = False; S['roadStub'] = {'lengthM': 4}; S['keepClear'] = True
 
 
 def train(S, G, items):

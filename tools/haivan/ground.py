@@ -39,6 +39,8 @@ def shape(G, A):
     # (once more where the sea itself lies ahead: a rise in the line to it goes too)
     for a, b, far, deep in ((3380, 3960, 260, 14), (4520, 4680, 150, 14), (5140, 5420, 150, 12), (8990, 9240, 200, 16), (11520, 11880, 170, 14), (13120, 13480, 190, 12), (15560, 15700, 170, 12), (16900, 17120, 190, 14), (17360, 17480, 170, 12), (18160, 18260, 160, 12), (18560, 18680, 150, 12), (19540, 19880, 170, 12), (21140, 21260, 150, 10)):
         q = (m > a) * (m < b) * (np.sign(v) == side); q = ndimage.gaussian_filter(q.astype(float), 1.6); lip2 = own - .8 - .40 * np.maximum(0, d - 9); T += (np.maximum(np.minimum(T, lip2), T - deep) - T) * q * S(7, 10, d) * S(far, far * .6, d)
+    # the bowl of the waterfall at km 16.4: a level floor to the foot of a wall
+    fx, fz = way.plan(16392, 40); r = np.hypot(x - fx, z - fz); fl = way.ele(16392); T += (np.minimum(T, fl - 3.4 + .05 * r) - T) * S(40, 30, r) * S(6, 12, d); q = S(16270, 16300, m) * S(16440, 16410, m) * (side > 0); T += (np.minimum(T, own - .3 - .03 * np.maximum(0, d - 8)) - T) * q * S(6, 9, d) * S(64, 46, d); bx, bz = way.plan(16392, 84); r = np.hypot(x - bx, z - bz); T += (np.maximum(T, fl + 34) - T) * S(30, 16, r)
     # 2. Lăng Cô: a level street, the lagoon's shore on its right 34 m off
     town = np.interp(m, [0, 1380, 1480], [1, 1, 0]); T += (own - .06 - T) * town * S(30, 16, d); bank = own - .10 - .085 * np.maximum(0, d - 13); T += (np.minimum(T, np.maximum(bank, -3.2)) - T) * np.interp(m, [0, 1560, 1600], [1, 1, 1]) * (m < 1640) * (side > 0) * S(12, 15, d) * S(420, 300, d)
     #    its mouth: open water under the bridge, a firm bank at both ends
