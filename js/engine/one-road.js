@@ -71,10 +71,17 @@ const SETT_END = 'c *= .94 + .12 * nl.r;\n', MARBLE = /* glsl */`c *= .94 + .12 
       vec2 a = mod(mi, 193.); vec4 mh = textureLod(uNoise, vec2(a.x * .0913 + .3, a.y * .1117 + a.x * .037), 0.); float far2 = smoothstep(.05, .22, px), jw = (1. - smoothstep(.050, .085 + px, m2 - m1)); vec3 slab = mix(vec3(.375, .350, .312), vec3(.470, .435, .385), smoothstep(.3, .7, mh.r)); slab = mix(slab, vec3(.330, .318, .305), step(.62, mh.g) * .7) * (.90 + .20 * ns.r); slab *= 1. - .10 * smoothstep(.5, .8, texture2D(uNoise, p / 1.1 + mh.rg).b);
       c = mix(mix(slab, vec3(.70, .68, .64) * (.9 + .16 * ns.g), jw * .88), vec3(.455, .428, .388), far2) * st.y * .55; n = (mh.ba - .5) * .09 * (1. - far2) + (ns.rg - .5) * .05; joint = jw * .3; mN = n; }
 `;
-export const oneKey = (scene) => (scene?.road?.marble ? '-marble' : '') + coloured(scene);
+/** [roubaix treatment, 25 Dec 2026] "pave": 0–1 — the stretches laid in setts are an old farm road of them: two worn wheel ruts, mud and grass along the crown and the edges, lumps that still show from afar, and where it is damp standing water with a soft shore. */
+const PAVE = (k) => /* glsl */`c *= .94 + .12 * nl.r;
+    float pvPool; { float K = ${k.toFixed(2)}, ad = abs(d), rut = exp(-pow((ad - 1.05) / .46, 2.)), crown = exp(-pow(d / .40, 2.)), side2 = smoothstep(1.75, 2.9, ad), lum = texture2D(uNoise, vec2(d, s * .62) / 1.15).g, lum2 = texture2D(uNoise, vec2(d * .55, s * .36)).r, dirt = smoothstep(.44, .60, nf.r * .42 + lum * .33 + ns.b * .25 + .10 * crown + .14 * side2 - .03) * clamp(crown * .85 + side2 * .95 + .12, 0., 1.), grass = smoothstep(.52, .62, nz.b * .5 + ns.g * .5) * max(crown * .8, smoothstep(2.3, 3.1, ad));
+      c *= mix(1., .58 + .84 * lum2, far * .85 * K) * mix(1., .74 + .52 * lum, (.35 + .65 * far) * K); c *= 1. - .24 * rut * K; c = mix(c, vec3(.150, .112, .074) * (.75 + .5 * ns.r), dirt * .80 * K); c = mix(c, vec3(.085, .108, .038) * (.7 + .6 * lum), grass * .55 * K);
+      pvPool = K * smoothstep(.30, .55, uDamp) * smoothstep(.560, .600, texture2D(uNoise, p / 9.1 + .37).g * .52 + nz.r * .30 + nf.b * .12 + ns.r * .06 + .035 * rut - .05 * crown); c = mix(c, vec3(.040, .036, .030), pvPool * .80); }
+`;
+export const oneKey = (scene) => (scene?.road?.marble ? '-marble' : '') + (scene?.road?.pave ? `-pave${scene.road.pave}` : '') + coloured(scene);
 const coloured = (scene) => own(scene).length ? `-c${JSON.stringify(own(scene)).replace(/[^\w]/g, '')}` : '';
 export function onePars(scene) {
   if (scene?.road?.marble) { if (!ONE_PARS.includes(SETT_END)) throw new Error('one-road: the setts have moved'); return ONE_PARS.replace(SETT_END, MARBLE).replace('r = .74; o = 1.', 'n = mN; r = .50; o = 1.'); }
+  if (scene?.road?.pave) { const end = 'n *= 1. - .3 * damp;'; if (!ONE_PARS.includes(SETT_END) || !ONE_PARS.includes(end)) throw new Error('one-road: the setts have moved'); return onePars({ road: { colour: own(scene) } }).replace(SETT_END, PAVE(scene.road.pave)).replace(end, `${end} r = mix(r, .045, pvPool); n *= 1. - .97 * pvPool; o = mix(o, 1., pvPool); damp = max(damp, pvPool);`); }
   if (!own(scene).length) return ONE_PARS; const v = (h) => new THREE.Color(h).toArray().map((q) => q.toFixed(4)).join(', '), at = 'c = base * mix(vec3(1.), a.a / m, .62)'; if (!ONE_PARS.includes(at)) throw new Error('one-road: the asphalt line has moved');
   return ONE_PARS.replace(at, `${own(scene).map(([a, b, h, q]) => `base = mix(base, vec3(${v(h)}) * tone, step(${a.toFixed(1)}, s) * step(s, ${b.toFixed(1)})${q ? ` * step(distance(p, vec2(${q[0].toFixed(1)}, ${q[1].toFixed(1)})), ${q[2].toFixed(1)})` : ''});`).join(' ')} ${at}`);
 }

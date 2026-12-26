@@ -20,7 +20,7 @@ test('nothing of the route’s own stands in the lane', () => {
   const over = new Set(['aqueduct', 'coveredbridge', 'lowbridge', 'festarch', 'startroad', 'railcross']); for (const q of LAID) assert.ok(q.ll || over.has(q.asset) || q.lat >= 4.4, `${q.asset} ${q.atM}: ${q.lat} m`); assert.ok(S.place.length, 'without a placed model the game draws no animals');
 });
 test('no other route gets still canal water unasked', () => {
-  for (const f of readdirSync(new URL('../routes/scenes/', import.meta.url)).filter((f) => f.endsWith('.json') && !/-far|^eriecanal/.test(f))) assert.ok(!(JSON.parse(text(`routes/scenes/${f}`)).streams || []).some((s) => s.levelM != null), f);
+  for (const f of readdirSync(new URL('../routes/scenes/', import.meta.url)).filter((f) => f.endsWith('.json') && !/-far|^eriecanal|^roubaix/.test(f))) assert.ok(!(JSON.parse(text(`routes/scenes/${f}`)).streams || []).some((s) => s.levelM != null), f);
 });
 test('segments and a tour', () => {
   assert.deepEqual(JSON.parse(text('routes/cities/eriecanal-segments.json')).segments.filter((s) => s.kind === 'climb').map((s) => s.name), ['Pottery Hill', 'Camillus Forest']);
