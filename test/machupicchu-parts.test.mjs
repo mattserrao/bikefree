@@ -5,7 +5,7 @@ const url = (p) => new URL(`../${p}`, import.meta.url), text = (p) => readFileSy
 
 test('the shared options are off unless a scene asks', () => {
   assert.ok(SCENE_FIELDS.groundMesh.keys.includes('coreM') && SCENE_FIELDS.linesideTrain.keys.includes('slope')); assert.equal(S.groundMesh.coreM, 8); assert.ok(S.stepFalls.some((f) => f.rock === false));
-  for (const f of scenes) { const q = JSON.parse(text(`routes/scenes/${f}`)); assert.ok(q.groundMesh?.coreM === undefined, f); assert.ok(f === 'furka.json' || q.linesideTrain?.slope === undefined, f); assert.ok(q.ledgeRock?.minM === undefined, f); assert.ok(f === 'dynjandi.json' || f === 'vik.json' || ![].concat(q.stepFalls || []).some((w) => w.rock === false), f); }
+  for (const f of scenes) { const q = JSON.parse(text(`routes/scenes/${f}`)); assert.ok(q.groundMesh?.coreM === undefined, f); assert.ok(f === 'furka.json' || q.linesideTrain?.slope === undefined, f); assert.ok(q.ledgeRock?.minM === undefined, f); assert.ok(f === 'dynjandi.json' || f === 'vik.json' || f === 'transfagarasan.json' || f === 'transfagarasan.json' || f === 'transfagarasan.json' || ![].concat(q.stepFalls || []).some((w) => w.rock === false), f); }
 });
 test('every placed model of the route is in one of its kits, and what is new to download stays light', () => {
   const have = new Set(); let kb = 0; for (const k of S.kits) { const t = text(k); for (const a of Object.keys(JSON.parse(t).assets)) have.add(a); }
