@@ -3959,5 +3959,104 @@
    "backM": 1,
    "easeM": 20
   }
+ ],
+ "masca": [
+  {
+   "name": "Masca, far below",
+   "fromM": 3966,
+   "toM": 4096,
+   "lat": 28.302269,
+   "lon": -16.840467,
+   "topM": 4,
+   "maxDeg": 34,
+   "backM": 9,
+   "liftM": 3.6,
+   "wideDeg": -14,
+   "downDeg": 4,
+   "easeM": 36
+  },
+  {
+   "name": "Masca over the sea",
+   "fromM": 4560,
+   "toM": 4690,
+   "lat": 28.301655,
+   "lon": -16.840313,
+   "topM": 6,
+   "maxDeg": 34,
+   "backM": 7,
+   "liftM": 2.4,
+   "wideDeg": -16,
+   "downDeg": 3,
+   "easeM": 40
+  },
+  {
+   "name": "The village on its edge",
+   "fromM": 4800,
+   "toM": 4990,
+   "lat": 28.302984,
+   "lon": -16.840549,
+   "topM": 5,
+   "maxDeg": 52,
+   "backM": 4,
+   "liftM": 1.6,
+   "wideDeg": -14,
+   "downDeg": 1,
+   "easeM": 46
+  },
+  {
+   "name": "Masca, looking back",
+   "fromM": 6496,
+   "toM": 6600,
+   "lat": 28.303433,
+   "lon": -16.840535,
+   "topM": 5,
+   "maxDeg": 50,
+   "backM": 9,
+   "liftM": 4.5,
+   "wideDeg": -16,
+   "downDeg": 3,
+   "easeM": 30
+  },
+  {
+   "name": "The gorge of Juan López",
+   "fromM": 8090,
+   "toM": 8200,
+   "lat": 28.318345,
+   "lon": -16.861507,
+   "topM": 0,
+   "maxDeg": 30,
+   "backM": 4,
+   "riseM": 2,
+   "wideDeg": -6,
+   "easeM": 34
+  },
+  {
+   "name": "Montaña Cortada",
+   "fromM": 14130,
+   "toM": 14330,
+   "lat": 28.33905,
+   "lon": -16.84865,
+   "topM": 60,
+   "maxDeg": 50,
+   "backM": 2,
+   "liftM": 1,
+   "wideDeg": -14,
+   "downDeg": -2,
+   "easeM": 60
+  },
+  {
+   "name": "The volcano cut open",
+   "fromM": 14960,
+   "toM": 15130,
+   "lat": 28.33905,
+   "lon": -16.84865,
+   "topM": 60,
+   "maxDeg": 56,
+   "backM": 3,
+   "liftM": 1,
+   "wideDeg": 2,
+   "downDeg": -3,
+   "easeM": 50
+  }
  ]
 }
