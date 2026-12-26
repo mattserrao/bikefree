@@ -273,10 +273,8 @@ def track(far):      # Tambach's running track: red dirt with eight pale lines, 
         for i in range(k): a, d = j * k + i, j * k + (i + 1) % k; I += [a, a + k, d, d, a + k, d + k]
     A = np.array(V); t = np.cross(A[I[1]] - A[I[0]], A[I[2]] - A[I[0]]); I = I if t[1] > 0 else [q for i in range(0, len(I), 3) for q in (I[i], I[i + 2], I[i + 1])]; m.add(V, [(0, 1, 0)] * len(V), np.array(C), I)
     # the field within, mown in bands
-    nb = 13 if not far else 6; X = np.linspace(-S / 2 - R0, S / 2 + R0, nb * 2 + 1)
-    def half(x): u = max(0, abs(x) - S / 2); return math.sqrt(max(0, R0 * R0 - u * u))
-    for i in range(nb * 2):
-        c = '#7f8f46' if (i // 2) % 2 else '#8c9a4e'; p, q = half(X[i]), half(X[i + 1]); m.quad((X[i + 1], 0, -q), (X[i], 0, -p), (X[i], 0, p), (X[i + 1], 0, q), c)
+    g = np.linspace(-S / 2 - R0, S / 2 + R0, (27 if not far else 9)); hz = lambda x: math.sqrt(max(0, R0 * R0 - max(0, abs(x) - S / 2) ** 2)) + (.9 if abs(x) > S / 2 else 0)
+    for i in range(len(g) - 1): c = '#7f8f46' if i % 2 else '#8c9a4e'; p, q = hz(g[i]), hz(g[i + 1]); m.quad((g[i + 1], -.02, -q), (g[i], -.02, -p), (g[i], -.02, p), (g[i + 1], -.02, q), c)      # (it runs a little under the ring: no gap)
     [m.rod((q * (S / 2 - 6), 0, w), (q * (S / 2 - 6), 2.3, w), .06, .06, 5, WHITE) for q in (-1, 1) for w in (-3, 3)]; [m.rod((q * (S / 2 - 6), 2.3, -3), (q * (S / 2 - 6), 2.3, 3), .06, .06, 5, WHITE) for q in (-1, 1)]; return m
 
 

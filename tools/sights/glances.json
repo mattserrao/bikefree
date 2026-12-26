@@ -5483,15 +5483,17 @@
   },
   {
    "name": "The waterfall",
-   "fromM": 20280,
-   "toM": 20620,
-   "lat": 0.629664,
-   "lon": 35.518193,
-   "topM": 2330,
-   "maxDeg": 36,
+   "fromM": 20330,
+   "toM": 20700,
+   "lat": 0.630278,
+   "lon": 35.519128,
+   "topM": 2260,
+   "maxDeg": 30,
    "easeM": 90,
-   "wideDeg": 4,
-   "backM": 3
+   "wideDeg": 6,
+   "backM": 6,
+   "liftM": 0.6,
+   "downDeg": -9
   },
   {
    "name": "The thirty",

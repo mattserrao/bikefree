@@ -61,6 +61,13 @@ def apply(S, api):
     S['roadKit'] = {'kit': 'models/iten/street.json', 'items': [q for q in I], 'lie': {'ukuta': 6, 'ukuta1': 6}, 'shadow': {'none': ['mahindi', 'mound0', 'mound1', 'mound2', 'kiwanja', 'bao_run', 'bao_view', 'bao_track', 'bao_soko', 'bao_maji', 'scope']},
                     'bare': [[q['atM'], -(q['lat'] + 6) if q['side'] == 'left' else q['lat'] + 6, 11] for q in I if q['asset'].startswith('shamba')] + [[m, s * 13, 13] for m in range(210, 450, 14) for s in (-1, 1)] + [[m, s * 13, 13] for m in range(14836, 15450, 14) for s in (-1, 1)] + [[m, s * 14, 14] for m in range(27090, 27680, 14) for s in (-1, 1)] + [[plan.SCHOOL['m'] + d, -30, 15] for d in (-22, -8, 6, 20)] + [[27660, s, 22] for s in (-28, 28)]}
     S['place'] = [q for q in S['place'] if q['asset'] == 'af_tao'] + api['at']('af_kichuguu', *[(m, sd, l) for m, sd, l in ((1500, 'left', 38), (2500, 'right', 40), (4100, 'right', 40), (5400, 'left', 38))], clear=3)
+    S['roadKit']['bare'] += [[m + d, 9.8, 6] for m in plan.DECKS for d in (-6, 0, 6)] + [[m, l, 15] for m in range(13838, 13980, 20) for l in (-17, -36, -56, -76, -92)]
+    # no tree grows into a house, a farm or the maize
+    big = {'shamba': 14, 'duka': 8, 'ghorofa': 11, 'mawe': 11, 'kanisa': 15, 'shule': 19, 'nyumba': 9, 'mahindi': 6, 'soko': 5, 'kiwanja': 80, 'jukwaa': 14, 'banda': 6, 'kitazamio': 12, 'rundo': 5}
+    for q in I:
+        r = next((v for k, v in big.items() if q['asset'].startswith(k)), 0)
+        if not r: continue
+        deep = {'shamba': 7, 'duka': 4, 'ghorofa': 5, 'mawe': 4, 'kanisa': 9}.get(q['asset'].rstrip('0123456789'), 0); la, lo = q['ll'] if 'll' in q else way.at(q['atM'], (q['lat'] + deep) * (-1 if q['side'] == 'left' else 1)); S['viewLanes'].append({'lat': la, 'lon': lo, 'widthM': r})
     # the race: people only at the start, in Tambach, at the last look-out and in Iten
     S['paving'] = []; D = S['raceDay']; D['barriers'] = [{'fromM': 0, 'toM': 128}, {'fromM': 27470, 'toM': END}]
     D['crowd'] = [{'fromM': 0, 'toM': 122, 'perM': .55, 'rows': 2, 'flags': .1, 'orange': 0, 'cheer': .85, 'name': 'Kerio Valley'}, {'fromM': 15032, 'toM': 15082, 'perM': .4, 'rows': 1, 'flags': .1, 'orange': 0, 'cheer': .9, 'name': 'Tambach', 'barrier': False}, {'fromM': 26742, 'toM': 26782, 'perM': .4, 'rows': 1, 'flags': .12, 'orange': 0, 'cheer': .9, 'name': 'The look-out', 'barrier': False}, {'fromM': 27474, 'toM': END, 'perM': 1.0, 'rows': 2, 'flags': .1, 'orange': 0, 'cheer': .96, 'name': 'Iten'}]

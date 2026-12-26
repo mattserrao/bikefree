@@ -35,8 +35,8 @@ def bay(A, x, z, r, m, side, e, k=1.):
 
 
 def wall(A, x, z, r, m, side, e):
-    """the great wall over the farms: scree, a cliff, a ledge, a second cliff, up to the plateau that is there; a notch where the water comes down"""
-    a, b = plan.WALL; n1, n2, n3 = noise(x, z, 260, 7), noise(x, z, 90, 8), noise(x, z, 38, 9); q = r + 34 * n1 + 17 * n2 + 6 * n3 + 58 * np.exp(-((m - plan.FALL) / 62.) ** 2) * S(60, 190, r); H = np.interp(q, [0, 40, 118, 140, 186, 214, 238, 296, 420, 620], [0, 1.5, 44, 84, 176, 186, 206, 300, 322, 326])
+    """the great wall over the farms: scree, a cliff, a ledge, a second cliff, up to the plateau that is there; at the waterfall it steps out towards the road, so that the water comes down a face that looks at the rider"""
+    a, b = plan.WALL; n1, n2, n3 = noise(x, z, 260, 7), noise(x, z, 90, 8), noise(x, z, 38, 9); q = r + 34 * n1 + 17 * n2 + 6 * n3 + 150 * S(plan.FALL - 14, plan.FALL + 26, m + 5 * n3) * S(plan.FALL + 620, plan.FALL + 300, m); H = np.interp(q, [0, 40, 118, 140, 186, 214, 238, 296, 420, 620], [0, 1.5, 44, 84, 176, 186, 206, 300, 322, 326])
     k = S(a - 160, a + 180, m) * S(b + 160, b - 180, m) * (side < 0); return A + np.maximum(0, e - .3 + H - A) * k * S(1150, 620, r) * S(14, 40, r)
 
 
@@ -65,7 +65,8 @@ def shape(A, L, far=False):
     a, b = plan.BRINK; k = S(a - 30, a + 60, m) * S(b + 40, b - 30, m) * (side > 0) * S(7, 12, r); A = A + np.minimum(0, e - 1.2 - .62 * np.maximum(0, r - 9) - A) * k * S(130, 80, r)
     A = rock(A, L)
     for a, b, o, s in ((*plan.BIRETWO, 22, 30), (*plan.TOWN, 23, 26), (*plan.ITEN, 26, 34)): A = street(A, L, a, b, o, s)
-    A = street(A, L, *plan.PATH, 14, 12, right=1); A = street(A, L, 16080, 16900, 9, 8)
+    for a, b, sd, lat, w, _ in plan.PATHS: A = street(A, L, a, b, lat + w / 2 + 2.2, 13, right=1 if sd == 'right' else -1)
+    k = S(20140, 20260, m) * S(20840, 20740, m) * (side < 0) * S(7, 12, r); A = A + np.minimum(0, e + 1.5 + .16 * r - A) * k * S(150, 105, r)      # (the scree lies low where one looks up at the waterfall)
     T = plan.TRACK; A = pad(A, L, T['m'], T['right'], T['straight'] + 2 * T['r'] + 26, 2 * T['r'] + 26, drop=1.5, soft=46); T = plan.SCHOOL; A = pad(A, L, T['m'], T['right'], T['along'] + 8, T['out'] + 8, soft=26, y=way.ele(T['m']) + .4)
     for q in plan.DECKS: cx, cz = way.plan(q, 10.2); i = way.idx(q); dx, dz = x - cx, z - cz; u, v = np.abs(dx * way.FX[i] + dz * way.FZ[i]), np.abs(-dx * way.FZ[i] + dz * way.FX[i]); A = A + np.minimum(0, way.ele(q) - 2.2 - A) * S(13, 8.5, u) * S(9, 4.5, v) * S(4.6, 7, r)      # (no ground through the look-outs' floors)
     P = way.plan(way.END); d = np.hypot(x - P[0], z - P[1]); A = A + (way.ele(way.END) - .2 - A) * S(150, 60, d) * S(8, 12, r) * .9      # (the square past the line)

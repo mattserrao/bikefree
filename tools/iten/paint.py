@@ -39,8 +39,8 @@ def main():
     A = A * S(5.5, 13, r); q = np.zeros((H * 2, W, 3), np.uint8); q[:H] = np.clip(gaussian_filter(C, (.5, .5, 0)), 0, 255); q[H:, :, 0] = np.clip(A, 0, 1) * 255; os.makedirs(os.path.dirname(OUT), exist_ok=True); Image.fromarray(q).save(OUT, quality=80, method=6); print(OUT, os.path.getsize(OUT) // 1024, 'KB')
     # what the scene's script must know of the land, so that it builds without the ground's file
     bank = {str(s_): [round(float(v), 1) for v in L.at(way.X[::25] - way.FZ[::25] * s_, way.Z[::25] + way.FX[::25] * s_) - way.Y[::25]] for s_ in (-26, -14, 14, 26)}
-    i = way.idx(plan.FALL); R = np.arange(60, 420, 4.); hh = L.at(way.X[i] + way.FZ[i] * R, way.Z[i] - way.FX[i] * R); top = int(np.argmax(hh > way.ele(plan.FALL) + 292)); lip = R[top]; foot = int(np.argmax(hh > way.ele(plan.FALL) + 58)); line = [[round(float(lip - R[k]), 1), round(float(hh[k]), 1)] for k in range(top, foot - 1, -1)]
-    json.dump({'step': 25, 'bank': bank, 'fall': {'lip': float(lip), 'line': line}}, open(os.path.join(way.ROOT, 'tools/iten/seen.json'), 'w'), separators=(',', ':')); print('fall', lip, line[0], line[-1])
+    t = np.arange(0, 130, 2.5); Q = np.array([way.plan(plan.FALL + 52 - q, -plan.FALL_LAT) for q in t]); hh = L.at(Q[:, 0], Q[:, 1]); top = int(np.argmax(hh < hh[:6].max() - 8)); foot = int(np.argmin(hh[:len(t) - 4])); foot = min(foot, int(np.argmax(hh < hh[foot] + 9))); line = [[round(float(t[k] - t[top]), 1), round(float(hh[k]), 1)] for k in range(top, foot + 1)]; lip = plan.FALL + 52 - float(t[top])
+    json.dump({'step': 25, 'bank': bank, 'fall': {'lipM': lip, 'line': line}}, open(os.path.join(way.ROOT, 'tools/iten/seen.json'), 'w'), separators=(',', ':')); print('fall', lip, line[0], line[-1])
 
 
 if __name__ == '__main__': main()
