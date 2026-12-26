@@ -14,4 +14,4 @@ def apply(S, api):
     S['roadsidePeople'] = S.get('roadsidePeople', []) + [{'atM': 13290, 'side': 'right', 'lat': [8.4, 10.4], 'alongM': 3, 'count': 4, 'pose': 'talk', 'face': 'around', 'kids': 0}]
     herd = lambda m, sd, lat, kind, n, spread, k: S['herdSpots'].append({'atM': m, 'side': sd, 'lat': lat, 'kind': kind, 'count': n, 'spreadM': spread, 'walk': .3, 'scale': k}); S.setdefault('herdSpots', [])
     herd(14480, 'right', 15, ['caribouCow', 'caribouBull', 'caribouCow'], 9, 8, 1.2); herd(14520, 'right', 19, ['caribouCow'], 5, 6, 1.15); herd(12180, 'right', 13, 'ptarmigan', 6, 2, 2.2)
-    hut = next(q for q in P if q['asset'] == 'no_hytte' and 'lat' in q); m, d, r = way.metre(hut['lat'], hut['lon'], 15400, 15950); hut['lat'], hut['lon'] = way.at(m, (1 if r > 0 else -1) * max(17., d))      # (the lodge stood with its corner at the road's edge)
+    hut = next(q for q in P if q['asset'] == 'no_hytte' and 'lat' in q); m, d, r = way.metre(hut['lat'], hut['lon'], 15400, 15950); hut['lat'], hut['lon'] = way.at(15752, 23.)      # (the lodge stood with its corner at the road's edge)

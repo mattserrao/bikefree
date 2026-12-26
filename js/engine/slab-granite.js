@@ -3,7 +3,7 @@
 // up to which the water has washed it pale }, rock, rock2: its two greys }. Off unless given: a route that does not ask has the ground's shader as before, to the letter. [hetch hetchy treatment, 24 Dec 2026]
 import * as THREE from '../../vendor/three.js';
 
-export const slabUniforms = (p) => (p.slab ? { uSlab: { value: new THREE.Vector4(p.slab.streak ?? .6, p.slab.shellM ?? 46, p.slab.wet ?? .5, p.slab.low ?? -1e4) }, uSlabP: { value: p.slab.patch ?? 0 }, cSlab: { value: new THREE.Color(p.slab.pale || p.rock) } } : {});
+export const slabUniforms = (p) => (p.slab ? { uSlab: { value: new THREE.Vector4(p.slab.streak ?? .6, p.slab.shellM ?? 46, p.slab.wet ?? .5, p.slab.low ?? -1e4) }, uSlabP: { value: p.slab.patch ?? 0 }, cSlab: { value: new THREE.Color(p.slab.pale || p.rock) }, ...(p.slab.keepM ? { uSlabKeep: { value: p.slab.keepM } } : {}) } : {});
 const PARS = /* glsl */`uniform vec4 uSlab; uniform vec3 cSlab; uniform float uSlabP;
   // (the noise's blue is a lace of cells: not for this)
   float runs(float u, float h){ return texture2D(uNoise, vec2(u / 23., h / 520.)).g * .42 + texture2D(uNoise, vec2(u / 7.3 + .4, h / 210.)).r * .34 + texture2D(uNoise, vec2(u / 71. + .7, h / 1900.)).a * .24; }
@@ -22,4 +22,6 @@ const LATE = /* glsl */`
         c = mix(c, mix(c, vec3(.150, .165, .085), .45), (1. - hang) * smoothstep(.58, .74, nz.a) * .6);   // (lichen where it lies flat)
         s.a = mix(s.a, c, rock * .94); s.r = mix(s.r, mix(.84, .50, clamp(film + uLook.y * .35, 0., 1.) * uSlab.z), rock); s.o = mix(s.o, 1. - .5 * cr, rock * .85);
         vec3 sn = normalize(nW + vec3(nz.r - .5, 0., nz.g - .5) * .16 * (1. - smoothstep(60., 400., far)) + (n - nW) * .28); n = normalize(mix(n, sn, rock * .92)); bfGloss = mix(bfGloss, .30 + .45 * film * uSlab.z, rock); }`;
-export const slabGround = (U) => (U.uSlab ? { key: '-slab', pars: PARS, late: LATE } : { key: '', pars: '', late: '' });
+// slab.keepM: [dalsnibba treatment] metres from the road's middle where this rock may begin; nearer, the verge is soil and grass, or pale chips of it showed through the ragged edge of the shoulder all along a road on a steep hillside
+const kept = (m) => LATE.replace('      if (rock > .01) {', `      { float kp = smoothstep(${m.toFixed(1)}, ${(m + 2).toFixed(1)}, road + (nz.g - .5) * 1.4), low_ = rock * (1. - kp); s.a = mix(s.a, mix(cSoil * .8, mix(cTurf, cDry, nz.r), .35 + .5 * nz.g) * .55, low_); s.r = mix(s.r, .95, low_); n = normalize(mix(n, nW, low_ * .7)); rock *= kp; }\n      if (rock > .01) {`);
+export const slabGround = (U) => (U.uSlab ? { key: '-slab' + (U.uSlabKeep ? '-k' + U.uSlabKeep.value : ''), pars: PARS, late: U.uSlabKeep ? kept(U.uSlabKeep.value) : LATE } : { key: '', pars: '', late: '' });

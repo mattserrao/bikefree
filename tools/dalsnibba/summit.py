@@ -20,7 +20,7 @@ def apply(S, api):
     R['barriers'] = [{'fromM': 0, 'toM': 27}, {'fromM': 114, 'toM': 200, 'sides': 'left'}, {'fromM': 19914, 'toM': END, 'sides': 'left'}]
     S['terraceWalls'] = [{'fromM': 19908, 'toM': END, 'side': 'right', 'offM': 4.9, 'parapetM': .34, 'thickM': .5, 'minDropM': -9, 'maxM': 9, 'pierM': 0, 'color': '#6f7375', 'cope': '#9a9ea0', 'verge': '#7d7f7d'}]      # (a low coping: over it lies the fjord)
     S['roadsidePeople'] = S.get('roadsidePeople', []) + [{'atM': 70, 'side': 'right', 'lat': [8.6, 11], 'alongM': 26, 'count': 22, 'pose': 'cheer', 'face': 'road'}]; S['noGantryM'] = [16180, 19990]
-    S['mountainRoad']['guardwalls'] = [{'fromM': 900, 'toM': 3340, 'dropM': 3, 'openAtBuildingsM': 14}, {'fromM': 3480, 'toM': 16300, 'dropM': 3, 'openAtBuildingsM': 14}, {'fromM': 16360, 'toM': 19330, 'dropM': 2.5}, {'fromM': 3340, 'toM': 3480, 'dropM': 1.2, 'side': 'right', 'style': 'wbeam'}]
+    S['mountainRoad']['guardwalls'] = [{'fromM': 640, 'toM': 3340, 'dropM': 2.4, 'openAtBuildingsM': 14}, {'fromM': 3480, 'toM': 16300, 'dropM': 3, 'openAtBuildingsM': 14}, {'fromM': 16360, 'toM': 19330, 'dropM': 2.5}, {'fromM': 3340, 'toM': 3480, 'dropM': 1.2, 'side': 'right', 'style': 'wbeam'}]
     for q in S['mountainRoad']['guardwalls']: q['footFlush'] = True
     S['andenes']['toM'] = 420; S['life'].update(goats=[])
     for q in S['boards']: q['front'] = True
