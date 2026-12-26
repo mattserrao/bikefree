@@ -4149,13 +4149,20 @@ One damp road surface with about 200 junctions, PPG Place as mirrored glass, the
 - [x] Shared engine: distance to the road line for trees and poles, heights kept for things at sea, homes by their front door, rock, wet roads, own weather on five routes, Uyuni's gold and mirror
 - [ ] Still open: famous sights, repeated faults, the weakest routes (Project doc route-audit-fixes-2026-12-23)
 
-## v1.121.0 — Vík: the Pittsburgh treatment (branch `treat-vik-test`, PR #377, 26 Dec)
+## v1.122.0 — Vík: the Pittsburgh treatment (branch `treat-vik-test`, PR #377, 26 Dec)
 
 - Accepted by the owner on 26 Dec 2026. Sun between dark showers: straight at a 90 m Skógafoss in its cliff, behind a second fall, a glacier, black sand with an aeroplane wreck, Pétursey and its lupins, Dyrhólaey's arch and basalt columns, the pass, then Vík with its church on the hill and a finish over the black beach to the sea stacks.
 - **Shorter:** 20.5 km (was 33.7), 160 m of climbing (was 226), by the owner's choice. The land along the road was squeezed and shaped anew; the pass keeps its old road and land. The timed Reynisfjall climb measures 2.24 km (was 2.16), so old times don't compare.
 - Built in `tools/vik/` (plan, land, paint, rock sculpted in Python), own models in `models/vik/`, Iceland's shared ones from `models/island/`.
 - **New part, off unless asked:** `sculptedRock` (`toolbox/landscape/sculpted-rock.js`: large cliffs from one packed file, with a level for far off); `braids[].colors.bank`.
 - **Review agent 22/30, own score 25/30 after the fixes.** Average 97 draws, 1.31 M triangles on High. Still weak: fair-weather clouds low in the sky, km 13–15 plain, faint village lanes. Not checked: real frame rate, a real phone, motion.
+
+## v1.121.0 — Erie Canal: the Pittsburgh treatment (branch `treat-eriecanal-test`, PR #376, 26 Dec)
+
+- **The ride:** `eriecanal`, 24.04 km, line, climbs and segments unchanged. One October day from canal mist to low gold: Camillus as a brick and clapboard canal village, a canal festival on the towpath (stalls, boats, pumpkin regatta, low bridge, lock), farm hills, Amboy's covered bridge, a stone aqueduct of seven arches over a dug-out creek valley, crossed beside a mule-drawn packet boat; the finish camera flies out and looks down on it.
+- **Built in** `tools/eriecanal/`; `tools/fingerlakes_scenes.py` changed only at the end of `eriecanal()`. Models in `models/eriecanal/`.
+- **New parts, off unless asked:** `towBoat` (a boat drawn by harnessed mules with a driver), `groundSteam.vents[].upM`, `streams[].raise: false` (a canal carried by a model), animals `towMule` and `towMuleGrey`, round-crowned trees `domeflame`, `domegold`, `domeblood`, `domerust`.
+- **Review agent 20/30, own score 26/30 after the fixes.** About 250 draws and 2.7 M triangles with shadows at the heaviest places on High (at the triangle limit). Not checked: real frame rate, motion, a real phone, Reverse.
 
 ## v1.120.0 — Cairo and the Pyramids: a new route (branch `treat-cairo-test`, PR #367, 25 Dec)
 
