@@ -1,0 +1,29 @@
+"""Km 7.8 to 17.8: the forge, Medusa's garden, the sleeping Titan, Atlas, the rock that Zeus split; then, over the clouds, the ruined temple and the columns that grow whole again."""
+import math, random
+from olympus import plan, way as W
+from olympus.place import off_road
+
+
+def look_at(m, right, m2, right2=0.):
+    """the compass way from a place beside the road to another"""
+    (a, b), (c, d) = W.at(m, right), W.at(m2, right2); x0, y0 = W.xy(a, b); x1, y1 = W.xy(c, d); return math.degrees(math.atan2(x1 - x0, y1 - y0))
+
+
+def apply(S, api):
+    G = api['G']; R = random.Random(77); put = G.put; I = G.items; y = lambda m, d=0.: round(W.ele(m) + d, 2)
+    I.append(off_road('sidirourgeio', plan.FORGE + 14, 27, look_at(plan.FORGE + 14, 27, plan.FORGE - 60), y=y(plan.FORGE + 6, -.7))); G.bare.append([plan.FORGE + 10, 18, 18]); [put('pyr', m, sd, 6.8, gap=.1, scale=1.2) for m in (8230, 8290, 8350) for sd in ('left', 'right')]; [put('kionas2', m, 'left', 9.5, rot=R.uniform(0, 90)) for m in (8560, 8900)]
+    # Medusa's garden: men of stone all over the bare ground, more of them the nearer to her
+    a, b = plan.GARDEN; n = 0
+    for i in range(260):
+        m = a + (b - a) * R.random() ** .75; sd = R.choice(('left', 'right')); l = 7.6 + 21 * R.random() ** 1.5
+        if n < 74 and put(f'polemistis{R.randrange(4)}', m, sd, l, face='along', rot=R.uniform(-50, 50), gap=1.4, scale=R.uniform(.98, 1.12), up=-.05): n += 1
+    I.append(off_road('gorgo', plan.GORGO, 20, look_at(plan.GORGO, 20, plan.GORGO - 190), y=y(plan.GORGO, -.5)))
+    I.append(off_road('titanas', plan.TITAN, plan.FACE, look_at(plan.TITAN, plan.FACE, plan.TITAN - 170), y=y(plan.TITAN, -3.)))
+    I.append(off_road('atlas', plan.ATLAS, -9.8, W.head(plan.ATLAS) + 90, y=y(plan.ATLAS, -.15)))
+    for a_, s in (('schisma_l', 5.7), ('schisma_r', -5.7)): I.append(off_road(a_, plan.CLEFT, s, W.head(plan.CLEFT), y=y(plan.CLEFT, -2.4)))
+    # the temple over the clouds
+    I.append(off_road('ereipio', plan.TEMPLE, -60, look_at(plan.TEMPLE, -60, plan.TEMPLE - 46), y=y(plan.TEMPLE, -.75))); G.bare.append([plan.TEMPLE, -58, 24]); [put('kionas2', m, 'left', 11, rot=R.uniform(0, 90)) for m in (15730, 15850)]
+    # the old road of the gods: stumps first, then whole columns, then fire on them
+    for k, m in enumerate(range(14080, 17800, 62)):
+        if 15640 < m < 15900: continue
+        u = (m - 14080) / 3700; [put('kionas0' if R.random() < u else 'kionas1' if R.random() < .4 + u else 'kionas2', m + R.uniform(-4, 4), sd, 8.3, rot=R.uniform(-4, 4) if u > .5 else R.uniform(0, 90)) for sd in ('left', 'right') if R.random() < .35 + .65 * u]

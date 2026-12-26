@@ -1,0 +1,14 @@
+"""Km 17.8 to 21: the white road. Columns with fire on them in pairs, a rail where the spur falls away, the twelve gods on the last straight, the gate of the gods over the line."""
+from olympus import plan, way as W
+
+
+def apply(S, api):
+    G = api['G']; put = G.put; FIN = api['FIN']
+    for m in range(17880, 20480, 78): [put('kion', m, sd, 7.9, gap=.1) for sd in ('left', 'right')]
+    for k in range(12): put(f'theos{(0, 1, 4, 5, 2, 3, 6, 7, 8, 10, 9, 11)[k]}', FIN - 66 - 62 * (5 - k // 2), ('left', 'right')[k % 2], 11.2, face='back', rot=(-38, 38)[k % 2], check=False)
+    for m in range(20590, FIN - 60, 62): [put('fotia', m, sd, 7.0, gap=.1) for sd in ('left', 'right')]
+    m = 17900
+    while m < FIN - 30: [put('kagkelo', m, sd, 10.4 if m < 20480 else 17.5, gap=-.5, lane=6) for sd in ('left', 'right') if W.bend(m, 20) < 60]; m += 4.05
+    put('propylo', FIN, 'right', 0, face='back', check=False, up=-.2)
+    # past the line: a round terrace over the clouds
+    for d in range(0, 40, 9): [put('kion', W.END - 6, sd, 15 + d * .9, check=False) for sd in ('left', 'right')] if d in (0, 18) else None
