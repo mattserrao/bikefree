@@ -6,6 +6,7 @@ import { CANARY_KINDS, CANARY_FORMS, CANARY_BARK, CANARY_CROWNS } from './canary
 import * as THREE from '../../vendor/three.js';
 import { GUM_KINDS, GUM_FORMS, GUM_BARK, GUM_CROWNS } from './gum-trees.js';
 import { NORTH_KINDS } from './north-trees.js';
+import { ROCKIES_KINDS, ROCKIES_BARK, ROCKIES_FORMS } from './rockies-trees.js';
 import { ICELAND_KINDS } from './iceland-trees.js';
 import { PACIFIC_KINDS } from './pacific-trees.js';
 import { WIND_KINDS, WIND_FORMS, WIND_BARK, WIND_CROWNS } from './wind-trees.js';
@@ -193,9 +194,12 @@ import { RIO_KINDS, RIO_FORMS, RIO_BARK, RIO_CROWNS } from './rio-trees.js';
 import { KIGALI_KINDS } from './kigali-trees.js';
 Object.assign(KINDS, KIGALI_KINDS);      // (Kigali's avenues and gardens, by name only: kigali-trees.js)
 Object.assign(KINDS, RIO_KINDS); Object.assign(FORMS, RIO_FORMS); Object.assign(BARK_MORE, RIO_BARK); Object.assign(CROWNS_MORE, RIO_CROWNS);
+Object.assign(KINDS, ROCKIES_KINDS); Object.assign(FORMS, ROCKIES_FORMS); Object.assign(KIND_BARK, ROCKIES_BARK);      // (golden larches and the woods of the Canadian Rockies: rockies-trees.js [icefields treatment])
 Object.assign(KINDS, AVENUE_KINDS); Object.assign(FORMS, AVENUE_FORMS); Object.assign(BARK_MORE, AVENUE_BARK); Object.assign(CROWNS_MORE, AVENUE_CROWNS);      // (the old redwood groves, by name only: avenue-redwoods.js [giants treatment])
 Object.assign(KINDS, CANARY_KINDS); Object.assign(FORMS, CANARY_FORMS); Object.assign(BARK_MORE, CANARY_BARK); Object.assign(CROWNS_MORE, CANARY_CROWNS);      // [timanfaya treatment] (the Canary palm, by name only)
 import { LAUREL_KINDS, LAUREL_CROWNS, LAUREL_BARK } from './laurel-trees.js';
 Object.assign(KINDS, LAUREL_KINDS); Object.assign(CROWNS_MORE, LAUREL_CROWNS); Object.assign(BARK_MORE, LAUREL_BARK);      // [masca treatment] (the laurel forest, by name only)
 import { CARPATHIAN_KINDS } from './carpathian-trees.js';
 Object.assign(KINDS, CARPATHIAN_KINDS);   // (the Făgăraș mountains' in October, by name only: carpathian-trees.js)
+import { PINE_KINDS, PINE_FORMS, PINE_BARK, PINE_CROWNS } from './canary-pines.js';
+Object.assign(KINDS, PINE_KINDS); Object.assign(FORMS, PINE_FORMS); Object.assign(BARK_MORE, PINE_BARK); Object.assign(CROWNS_MORE, PINE_CROWNS);      // [teide treatment] (the Canary pine in its ages, by name only)

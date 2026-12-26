@@ -3015,6 +3015,13 @@ User: "Merge the open PR first, then work on a new test branch. List the action 
 - Late tweak: five of eight barrio house variants are bare brick between columns; wall paint softened; red removed from road graffiti inks (it smeared into blobs).
 - Checks: Balanced 150–258 calls, 1.10–1.81 M tris; phone (low) renderer peak 705 MB; qc_course strict OK; qc:trees 0 overhangs.
 
+## v1.137.0 — Dadès Gorge: the Pittsburgh treatment (branch `treat-dades-test`, PR #379, 26 Dec)
+
+- Accepted by the owner on 26 Dec 2026. A spring afternoon that turns gold: Boumalne's market, a green river with palms, kasbahs and almonds in flower, horsemen who gallop beside the rider (km 5), a goat tree, the rock fingers of Tamellalt (km 17.5), rose hedges, a gorge between sheer walls with blossom blown through (km 26.2–27.2), the hairpins from below, and a finish view back down over all of them.
+- His choices: afternoon into gold, a 1 km gorge that opens on the hairpins, the hairpin line kept, the almond blossom storm. Distance, climb and segments are unchanged.
+- Built in `tools/dades/`, models in `models/dades/`. Jebel Jais is built from the old scene, kept in `tools/dades/template.json`. New, off unless asked: the rock skin `…_vrachosbeds` (`js/engine/weathered-rock.js`), `finishView.pushDeg`.
+- **Review agent 22/30, own score 27/30 after the fixes.** Heaviest of 9 places 159 draws (km 22.9) and 1.10 M triangles (km 29.1), shadows counted. Left: km 1–4 repeats palms and river, a tall plain brick wall at km 28.56, about 2.0 MB of new models (the limit). Not checked: real frame rate, motion, a real phone.
+
 ## v1.27.0 — Patagonia row, Athens, the region toolbox (branch `patagonia-test`, 18 Dec)
 
 Owner: a new region on the new toolbox, measured "out of the box"; then its faults fixed in the toolbox, one rebuild, and Athens polished numbers-first; "yes" to kit and merge.
@@ -4149,6 +4156,28 @@ One damp road surface with about 200 junctions, PPG Place as mirrored glass, the
 - [x] Shared engine: distance to the road line for trees and poles, heights kept for things at sea, homes by their front door, rock, wet roads, own weather on five routes, Uyuni's gold and mirror
 - [ ] Still open: famous sights, repeated faults, the weakest routes (Project doc route-audit-fixes-2026-12-23)
 
+## v1.136.1 — Finish views of London, Hanoi and Falls Creek; Hanoi's houses off the pavement (branch `finish-views-2-test`, PR #390, 26 Dec)
+
+- **Hanoi:** 78 of the map's houses stood on the pavement or in the road (the review saw one, km 11.2). `tools/hanoi/onwalk.json` lists their outlines, `tools/hanoi/city.py` drops them, infill closes the row where it runs. The finish looks at 272° (`FINISH_LOOK` in `tools/finish.py`): Turtle Tower, the temple, the red bridge.
+- **London:** no left-hand lamp or tent (`raceDay.tentSide`) before the Palace; the three stubs of Queens Gardens are gone (`SKIP`); `avenue.asides` lie under the join of the Memorial's pavement, which had holes.
+- **Falls Creek:** the finish looks at 285°: the first lodges, the last bend, the valley.
+- Not checked: motion, frame rate, a real phone.
+
+## v1.136.0 — Sa Calobra: the Pittsburgh treatment (branch `treat-sacalobra-test`, PR #386, 26 Dec)
+
+- Accepted by the owner on 26 Dec 2026. A clear warm morning: a turquoise cove with boats and a sea arch, olive terraces, a rock gap whose goats come down and run ahead, a watchtower over the sea, the whole snake of bends on pale stone walls with paragliders above, the knot under and over its own bridge, and a finish view back down over the bends.
+- His choices: the whole road 25 m lower (it starts beside the sea; same length, climbing and segments), rock larger than life, goats and paragliders both.
+- Built in `tools/sacalobra/`, models in `models/sacalobra/`. Kotor is built from the old scene, kept in `tools/sacalobra/template.json`. New parts, off unless asked: `wallGoats`, `terraceWalls` keys `earth`, `coursesM`, `blunt`, `closeM`, `leastM`, `sunkLanes[].outM`.
+- **Review agent 22/30, own score 27/30 after the fixes.** Heaviest place about 205 draws and 1.67 M triangles with shadows, measured before the last small additions. Left: 1,144 m without anything large (km 7.3–8.45), small jagged ground edges under far walls, about 2.0 MB of new models (the limit). Not checked: real frame rate, a full ride in motion, a real phone.
+
+## v1.135.0 — Icefields Parkway: the Pittsburgh treatment (branch `treat-icefields-test`, PR #378, 26 Dec)
+
+- Accepted by the owner on 26 Dec 2026. A clear late-September morning, golden larches: Lake Louise and its train, Herbert Lake, an old burn, Hector Lake, the Bow's gravel river, elk and a grizzly, ice breaking off the Crowfoot, Bow Lake with its glacier and red-roofed lodge, a larch avenue, and a finish that looks down on Peyto Lake.
+- Liberties he agreed to: the valley drawn together (42.3 → 24.16 km, about 462 m up), a new last 500 m to the view over Peyto Lake, Bow Lake larger than life with its glacier behind the water.
+- Built in `tools/icefields/`, models in `models/icefields/`. New, off unless asked: `js/engine/rockies-trees.js`, `iceTongues.pale` and `brokenM`, `braids[].colors.soft`. For every route: Canada's race flags carry the maple leaf; a route may swap the serviceberry for a tree of its own.
+- Going-to-the-Sun is built from the route's old scene, kept in `tools/icefields/template.json`.
+- **Review agent 17/30, own score 26/30 after the fixes.** Heaviest of 11 places 175 draws, 1.98 M triangles, shadows counted. Left: the same clouds hang ahead at km 15–24, lay-bys show their edge, lakes very bright in rain. Not checked: real frame rate, motion, a real phone.
+
 ## v1.134.0 — Dalsnibba: the Pittsburgh treatment (branch `treat-dalsnibba-test`, PR #380, 26 Dec)
 
 - Accepted by the owner on 26 Dec 2026. Early June, from cool shade to glare: a white ship on a blue fjord beside the quay, below the ledge at Flydalsjuvet (moved to the bend at km 3.4) and as a speck from the summit; farms and birches, a waterfall beside the road at km 7.4, a bare pass with a brook, cairns and reindeer, ice breaking up on Djupvatnet, snow walls that close in and stop at the last bend, where the edge opens over the fjord. Line, distance, climbs, segments, race rules and the upper-half start unchanged.
@@ -4851,3 +4880,12 @@ Second route of the list. One session, no subagents. Scripts: `tools/london/` (g
 - [x] Six regions on the globe, six tours, kit, segments, achievements, menu pictures (scenes: `tools/nextregions_scenes.py`; guide: `tools/sources/new-regions/README.md`)
 - [x] The new engine: 17 tree kinds (Big Sur's redwoods are redwoods), lava, moss, savanna, rice, limestone towers, icebergs, waterfalls, steam; spectators who look like the country's own people on these regions
 - [ ] Ride them on the Mac: frame rate and motion; the Classic view on a phone; the globe on screen
+
+## v1.138.0 — Teide: the Pittsburgh treatment (branch `treat-teide-test`, PR #387, 26 Dec)
+
+- Accepted by the owner on 26 Dec 2026. One clear morning above the sea of cloud: a white street in Vilaflor, the giant old pine, a burnt forest in new green with its fire tower, look-outs at km 5.0, 8.6 and 10.8, a pitch kiln and a water gallery, red tajinaste gardens, a dark cleft and then the whole cone, black and brown lava rivers, the pale plain with the Queen's Shoe, Roque Cinchado 43 m from the road at km 21.45, Teide's eggs. Teide is steeper, about 1 km nearer, with a pale tip.
+- The ride is 208 m longer (25.1 km) and ends on a level square that looks at the summit. Both timed climbs and the race rules are unchanged; "Ride 25 km" can now be earned here.
+- Built by `tools/teide/` (hooked into `teide()` in `nextregions_scenes.py`); `ground.py` there is run on main's own grid and far files of before this version.
+- **New, off unless a scene asks:** `lavaSea` zone keys `tint` and `stout`; Canary pines by age in `js/engine/canary-pines.js`.
+- Review 22/30 before its fixes, own score 26/30 after them. **Left:** little close to the road at km 20.3–22.3, the same brown road edge throughout, one boulder at km 24.45 with a corner 0.4 m off the ground.
+- **Not checked:** frame rate, motion by eye, a real phone.

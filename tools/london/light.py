@@ -19,7 +19,7 @@ def apply(S, api):
     S['weather'] = {'presets': ['clear', 'clouds', 'rain'], 'labels': {'clear': 'Gold, then lamplight', 'clouds': 'Grey over the river', 'rain': 'London rain'}}
     S['sky'] = {'shafts': 1, 'flare': 2}; S['grade'] = {'contact': 0, 'bloom': .12, 'temperature': .02, 'saturation': .98, 'highlights': [.53, .51, .48]}
     S['atmosphere'].update(fogNearM=1500, fogFarM=16000, airDensity=.00016); S['vista']['haze'].update(strength=.22, rangeM=9000)
-    S['finishView'] = {'coastM': 24, 'brakeMps2': 3.4, 'side': 'left', 'bearingDeg': 243, 'pushM': 2, 'liftM': 5, 'pitchDeg': 3, 'arcM': 4, 'arcUpM': 1.5, 'swingS': 5, 'holdS': 4, 'summaryDelayS': 30}
+    S['finishView'] = {'coastM': 24, 'brakeMps2': 3.4, 'side': 'left', 'bearingDeg': 243, 'pushM': 10, 'liftM': 5, 'pitchDeg': 3, 'arcM': 4, 'arcUpM': 1.5, 'swingS': 5, 'holdS': 4, 'summaryDelayS': 30}
     S['noGantryM'] = [1300, 5700]
     from london.ground import shared
-    R = S['raceDay']; R['paint'] = [q for q in R['paint'] if not shared((q['fromM'] + q['toM']) / 2)]      # (where the ride comes home on its own way out, words for one pass lie upside down for the other)
+    R = S['raceDay']; R['tentSide'] = 'right'; R['paint'] = [q for q in R['paint'] if not shared((q['fromM'] + q['toM']) / 2)]      # (where the ride comes home on its own way out, words for one pass lie upside down for the other)
