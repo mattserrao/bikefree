@@ -3,7 +3,7 @@
 import * as THREE from '../../vendor/three.js';
 import { animalParts } from '../world/toolbox/life/figures/animals.js';
 
-const CELL = [.036, .075], FAR = [38, 110], WOOL = /sheep|herdwick|herdlamb|loaghtan|alpaca|cria/i, SHAG = { grizzly: .013, grizzlyCub: .008, wolf: .007, caribouBull: .005, caribouCow: .004, moose: .006, mooseCalf: .004 }, SLIM = /elk[BC]|deer|sika|chamois|springbok|vicuna|goat/i;
+const CELL = [.036, .075], FAR = [38, 110], WOOL = /sheep|herdwick|herdlamb|loaghtan|alpaca|cria/i, SHAG = { grizzly: .013, grizzlyCub: .008, brownBear: .013, brownBearCub: .008, wolf: .007, caribouBull: .005, caribouCow: .004, moose: .006, mooseCalf: .004 }, SLIM = /elk[BC]|deer|sika|chamois|springbok|vicuna|goat/i;
 /** A coat for this light: strong browns calmer and deeper, greys and whites nearly as they are. */
 function coat([r, g, b]) { const hi = Math.max(r, g, b), sat = hi ? (hi - Math.min(r, g, b)) / hi : 0, l = r * .3 + g * .59 + b * .11, k = .52 * Math.min(1, sat * 1.25), d = 1 - .42 * Math.min(1, sat * 1.2) - (hi > .7 ? .18 : 0); return [r, g, b].map((v) => (v + (l * [1.12, 1, .84]['rgb'.indexOf(v === r ? 'r' : v === g ? 'g' : 'b')] - v) * k) * d); }
 function field(kind, h) {
@@ -51,7 +51,7 @@ export class Beasts {
     if (this.job) { const t0 = performance.now(); let r; do r = this.job.g.next(); while (!r.done && (quick || performance.now() - t0 < 2)); if (r.done) { this.shapes.set(this.job.key, r.value); this.job = null; } }
     if (this.t % 6 !== 1 && !quick) return;
     for (const q of this.list) {
-      const s = q.o.boundingSphere, c = s.center, d = Math.hypot(c.x - p.x, c.z - p.z) - Math.max(0, s.radius - 12); let l = d < FAR[0] ? 0 : d < FAR[1] ? 1 : 2;
+      const s = q.o.boundingSphere, c = s.center, d = Math.hypot(c.x - p.x, c.z - p.z) - Math.max(0, s.radius - 12); let l = d < FAR[0] ? (q.o.userData.flock ? 1 : 0) : d < FAR[1] ? 1 : 2;      // (flock: a great many together, plainer: life/herd-crossing.js, herd-spots.js)
       for (const k of [0, 1]) if (d < FAR[k] * 2.2 && !this.job && !this.shapes.has(q.k + k)) this.job = { key: q.k + k, g: grow(q.k, CELL[k]) };   // (ahead of time)
       while (l < 2 && !this.shapes.has(q.k + l)) l++; if (l === q.l) continue; q.o.geometry = l < 2 ? this.shapes.get(q.k + l) : q.far; q.o.boundingSphere = s; q.l = l;
     }
