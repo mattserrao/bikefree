@@ -335,25 +335,27 @@ export const MAPS = {
     },
   },
   vik: {
-    kind: 'scene', name: "Vík", banner: { kom: 'KOM', summit: 'TOPPUR', sprint: 'SPRETTUR', finish: 'MARK' },
-    climbs: [{ name: "Reynisfjall", sub: "Over the shoulder", fromM: 27300, toM: 29020, slackM: 300 }],
+    kind: 'scene', name: "Vík", banner: { kom: 'KOM', summit: 'TOPPUR', sprint: 'SPRETTUR', finish: 'MARK' }, retired: 'retired-vik.json',
+    climbs: [{ name: "Reynisfjall", sub: "Over the shoulder", fromM: 13570, toM: 15288, slackM: 300 }],
     achievements(ctx) {
       const A = [], { sets } = ctx;
-      sets.road = [["skogar", "Skógafoss", 150], ["dyrholaey", "Dyrhólaey", 24910], ["vik", "Vík", 33500]].map(([i, n, m]) => ctx.atPoint(i, n, m, 80));
+      sets.road = [["skogar", "Skógafoss", 500], ["dyrholaey", "Dyrhólaey", 11000], ["vik", "Vík", 19900]].map(([i, n, m]) => ctx.atPoint(i, n, m, 80));
       A.push({ id: "road", name: "The Ring Road", description: "Ride from Skógafoss past Dyrhólaey to Vík", icon: 'landmark', criteria: visit("road") });
+      sets.finds = [["fall", "The road behind the fall", 2120], ["wreck", "The lost aeroplane", 6250], ["columns", "The columns by the shore", 11200]].map(([i, n, m]) => ctx.atPoint(i, n, m, 80));
+      A.push({ id: "finds", name: "Behind the water", description: "Ride behind the waterfall, past the lost aeroplane and under the basalt columns", icon: 'landmark', criteria: visit("finds") });
       { const c = seg(ctx, "Reynisfjall"); if (c) A.push({ id: "climb", name: "Into the wind", description: "Climb over Reynisfjall", icon: 'kom', criteria: c }); }
-      return [...A, ...japanStage(ctx, "Vík", "Finish in Vík"), ...standardAchievements(ctx, { name: "Vík", ride: 34, total: [100, 500], firstKom: 'First summit prize', allKoms: 'King of Vík' })];
+      return [...A, ...japanStage(ctx, "Vík", "Finish in Vík"), ...standardAchievements(ctx, { name: "Vík", ride: 20, total: [100, 500], firstKom: 'First summit prize', allKoms: 'King of Vík' })];
     },
   },
   dynjandi: {
-    kind: 'scene', name: "Dynjandi", banner: { kom: 'KOM', summit: 'TOPPUR', sprint: 'SPRETTUR', finish: 'MARK' },
-    climbs: [{ name: "Dynjandisheiði", sub: "The shore → the heath", fromM: 300, toM: 10800, slackM: 300 }, { name: "Second summit", sub: "Up again", fromM: 14600, toM: 19000, slackM: 300 }],
+    kind: 'scene', name: "Dynjandi", banner: { kom: 'KOM', summit: 'TOPPUR', sprint: 'SPRETTUR', finish: 'MARK' }, retired: 'retired-dynjandi.json',
+    climbs: [{ name: "Dynjandisheiði", sub: "The shore → the heath", fromM: 300, toM: 10250, slackM: 300 }, { name: "The second summit", sub: "Up again", fromM: 12600, toM: 14700, slackM: 300 }],
     achievements(ctx) {
       const A = [], { sets } = ctx;
-      sets.heath = [["shore", "Flókalundur", 150], ["heath", "Dynjandisheiði", 11000], ["fall", "Dynjandi", 29200]].map(([i, n, m]) => ctx.atPoint(i, n, m, 80));
+      sets.heath = [["shore", "Flókalundur", 150], ["heath", "Dynjandisheiði", 10250], ["fall", "Dynjandi", 22250]].map(([i, n, m]) => ctx.atPoint(i, n, m, 80));
       A.push({ id: "heath", name: "No night", description: "Ride from Flókalundur over the heath to the fall", icon: 'landmark', criteria: visit("heath") });
       { const c = seg(ctx, "Dynjandisheiði"); if (c) A.push({ id: "climb", name: "The empty road", description: "Climb the Dynjandisheiði from the shore", icon: 'kom', criteria: c }); }
-      return [...A, ...japanStage(ctx, "Dynjandi", "Finish under Dynjandi"), ...standardAchievements(ctx, { name: "Dynjandi", ride: 29, total: [100, 500], firstKom: 'First summit prize', allKoms: 'King of Dynjandi' })];
+      return [...A, ...japanStage(ctx, "Dynjandi", "Finish under Dynjandi"), ...standardAchievements(ctx, { name: "Dynjandi", ride: 22, total: [100, 500], firstKom: 'First summit prize', allKoms: 'King of Dynjandi' })];
     },
   },
   jokulsarlon: {

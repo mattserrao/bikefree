@@ -955,35 +955,39 @@
 "why": "start"
 },
 {
-"atM": 5980,
+"atM": 2950,
 "why": "between"
 },
 {
-"atM": 8940,
+"atM": 5880,
 "why": "between"
 },
 {
-"atM": 11900,
+"atM": 8300,
 "why": "between"
 },
 {
-"atM": 14870,
+"atM": 10180,
 "why": "between"
 },
 {
-"atM": 17830,
+"atM": 12620,
 "why": "between"
 },
 {
-"atM": 20790,
+"atM": 14400,
 "why": "between"
 },
 {
-"atM": 23750,
-"why": "emptiest stretch"
+"atM": 17380,
+"why": "between"
 },
 {
-"atM": 29220,
+"atM": 20950,
+"why": "between"
+},
+{
+"atM": 22380,
 "why": "finish"
 }
 ],
@@ -3961,42 +3965,46 @@
 }
 ],
 "vik": [
-{
-"atM": 60,
-"why": "start"
-},
-{
-"atM": 6420,
-"why": "emptiest stretch"
-},
-{
-"atM": 13200,
-"why": "between"
-},
-{
-"atM": 16590,
-"why": "between"
-},
-{
-"atM": 19970,
-"why": "between"
-},
-{
-"atM": 23360,
-"why": "between"
-},
-{
-"atM": 26750,
-"why": "between"
-},
-{
-"atM": 30130,
-"why": "between"
-},
-{
-"atM": 33520,
-"why": "finish"
-}
+ {
+  "atM": 60,
+  "why": "start"
+ },
+ {
+  "atM": 420,
+  "why": "Skógafoss"
+ },
+ {
+  "atM": 2110,
+  "why": "behind the fall"
+ },
+ {
+  "atM": 4000,
+  "why": "the glacier"
+ },
+ {
+  "atM": 6190,
+  "why": "the wreck"
+ },
+ {
+  "atM": 8450,
+  "why": "lupins"
+ },
+ {
+  "atM": 10600,
+  "why": "Dyrhólaey"
+ },
+ {
+  "atM": 14500,
+  "why": "the climb"
+ },
+ {
+  "atM": 18700,
+  "why": "the stacks"
+ },
+ {
+  "atM": 20340,
+  "why": "finish"
+ }
 ],
 "windypoint": [
 {
