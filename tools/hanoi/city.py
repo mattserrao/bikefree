@@ -28,8 +28,11 @@ def apply(S, api):
     S['cityBlocks'] = {'seat': True, 'fine': True, 'live': True, 'dusk': 1, 'streetLight': 1, 'keepStreets': True, 'boards': 'vn', 'reliefM': 26, 'chunkM': 420, 'sky': {'top': '#22417c', 'horizon': '#e6a27c'}, 'otherwise': 'vn-low-row',
                        'zones': [{'fromM': a, 'toM': b, 'kind': k, **({'minM': h[0], 'maxM': h[1]} if h else {})} for a, b, k, h in ZONES], 'split': [{'fromM': a, 'toM': b, 'widthM': 5.2 if k == 'vn-row' else 7.2} for a, b, k, h in ZONES if k not in ('vn-villa-home', 'vn-office')], 'infill': infill,
                        'closeStreets': [[q['s'], q['side'], 'vn-low-row'] for q in S['avenue']['streets']],
-                       'areas': [*(lot(s, -40, 72, 66) for s in range(2670, 3330, 60)), lot(983, 40, 60, 62), lot(17120, 26, 46, 34), lot(17197, 31, 44, 46), {'drop': True, 'pts': json.load(open(os.path.join(api['ROOT'], 'tools/hanoi/guom.json')))}, lot(3070, -90, 120, 130), {'drop': True, 'pts': [list(M.geo(*(F + np.array([math.sin(a), -math.cos(a)]) * r))) for a, r in ((V - 1.1, 14), (V - .42, 150), (V + .42, 150), (V + 1.1, 14))]}],      # (the last: what stands between the finish and the lake)
+                       'areas': [*(lot(s, -40, 72, 66) for s in range(2670, 3330, 60)), lot(983, 40, 60, 62), lot(17120, 26, 46, 34), lot(17197, 31, 44, 46), {'drop': True, 'pts': json.load(open(os.path.join(api['ROOT'], 'tools/hanoi/guom.json')))}, lot(3070, -90, 120, 130), *({'drop': True, 'pts': q['pts']} for q in json.load(open(os.path.join(api['ROOT'], 'tools/hanoi/onwalk.json')))), {'drop': True, 'pts': [list(M.geo(*(F + np.array([math.sin(a), -math.cos(a)]) * r))) for a, r in ((V - 1.1, 14), (V - .42, 150), (V + .42, 150), (V + 1.1, 14))]}],      # (the last: what stands between the finish and the lake)
                        'far': {'file': FAR, 'kind': 'vn-mid-row', 'storeys': [3, 6], 'floorM': 8, 'maxBlocks': 3000}, 'reachM': 520}
+
+
+# tools/hanoi/onwalk.json [26 Dec 2026]: the map's houses that stood on the pavement or in the road (s: metre, d: metres from the road's middle, less than the kerb + .9); infill closes the row behind them
 
 
 def skyline():

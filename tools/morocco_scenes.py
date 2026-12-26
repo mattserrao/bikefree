@@ -224,7 +224,13 @@ def dades():
              grade={'saturation': .98, 'contrast': .08, 'warm': .06, 'lift': .012, 'sun': 1.12, 'sky': 1.0})
     S['finishView'] = {**FINISH_VIEW, 'coastM': 26, 'bearingDeg': 200, 'side': 'right', 'pushM': 12, 'liftM': 20, 'pitchDeg': -16, 'arcM': 8, 'arcUpM': 5}
     S['qcAccept'] = [{'check': 'path-jog', 'fromM': 28480, 'toM': 28680, 'why': 'the tightest of the Dadès hairpins, as tight as they are'}]
-    S['preview'] = {'positionM': 17100, 'camera': 'chase'}; return S
+    S['preview'] = {'positionM': 17100, 'camera': 'chase'}
+    # [dades treatment, 26 Dec 2026] each part of the ride has a file of its own (tools/dades/<part>.py: apply(S, api)); where everything lies: tools/dades/plan.py
+    import importlib; api = dict(END=END, FIN=FIN, put=put, pinned=pinned, up=up, dn=dn, row=N.row, R=random.Random(2612))
+    S['roadKit'] = {'kit': 'models/tichka/street.json', 'kits': ['models/dades/street.json'], 'items': []}
+    S['oldTown']['stretches'][-1]['sides'] = ['left']      # (the street at Tamellalt stands open to the fingers)
+    for part in ('light', 'land', 'villages', 'gorge', 'hairpins'): importlib.import_module(f'dades.{part}').apply(S, api)
+    return S
 
 
 # ====================================================================================== the Tizi n'Tichka
