@@ -2,6 +2,7 @@
   python3 -m kyoto.ground        (in tools/) → routes/scenes/kyoto-terrain.grid.bin.gz, kyoto-places.bin.gz, kyoto-far.json"""
 import base64, gzip, json, math, os, re, struct, sys
 import numpy as np
+from shapely import contains_xy
 from shapely.geometry import Polygon
 from scipy import ndimage
 from scipy.spatial import cKDTree
@@ -52,7 +53,8 @@ def field():
     # the waters: beds well below, banks that fall inside the walls
     ids = np.zeros((ny, nx), np.uint8)
     for n, (name, geom, lv) in enumerate(land.WATERS, 1):
-        a = raster((ny, nx), x0, y1, geom); ins = a > .5; far = ndimage.distance_transform_edt(ins) * CELL; out = ndimage.distance_transform_edt(~ins) * CELL; canal = name in ('Shirakawa', 'Sosui') or name[:5] == 'Paddy'
+        ins = raster((ny, nx), x0, y1, geom) > .5 if name[:5] != 'Paddy' else contains_xy(geom, X, Y);      # (a field by the middle of each cell: the drawn polygon's edge falls out differently on another computer)
+        far = ndimage.distance_transform_edt(ins) * CELL; out = ndimage.distance_transform_edt(~ins) * CELL; canal = name in ('Shirakawa', 'Sosui') or name[:5] == 'Paddy'
         H = np.where(ins, np.minimum(H, lv - .5 - np.minimum(far * .22, 2.2)), H); bank = lv + .30 + (out - 0) * (.55 if not canal else 3); near_ = (out > 0) & (out < (60 if name[:5] != 'Paddy' else 7.3))
         H = np.where(near_ & ~canal & (out < 22), np.minimum(H, np.maximum(bank, lv + .3)), H); H = np.where(near_, np.maximum(H, lv + .28), H); ids[(ndimage.binary_dilation(ins, iterations=2 if not canal else 3) if name[:5] != 'Paddy' else ins) & (ids == 0)] = n
     br = np.zeros_like(st)

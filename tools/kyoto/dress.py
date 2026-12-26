@@ -185,7 +185,7 @@ def stand(api):
                 l = sd * (17.5 + 19 * t_ + b); Q = off(a, l); u = np.array(off(a + 2, l)) - off(a - 2, l); k_ = math.hypot(*u) / 4; P.buffer(.6).contains(city.foot(Q, perp(way(a)), 9, 5, .2)) and put('fa_rice', Q, perp(way(a)), lv); a += 9.6 / max(k_, .5)
     for a, b, sd in land._F:      # little lamps on the banks between the fields, their light in the water
         for l in (27.4, 46.4):
-            for m in np.arange(a + 6, b - 4, 13): p = off(m, sd * l); put('la_andon', p, -way(m), ground(*p) + .05)
+            for m in np.arange(a + 9.5, b - 4, 13): p = off(m, sd * l); put('la_andon', p, -way(m), ground(*p) + .05)
     for a, b, sd, l0, l1 in ((12470, 12700, -1, 8, 34), (12505, 12586, 1, 10, 30), (13200, 13268, 1, 9, 30), (12590, 12680, 1, 26, 46), (12708, 12830, 1, 8, 36), (12930, 12990, 1, 26, 46), (13585, 13690, 1, 8, 30), (13636, 13690, -1, 10, 30), (11640, 11720, 1, 12, 34), (11860, 11990, 1, 10, 34)):      # rape in flower beside the road
         for m in np.arange(a, b, 10.2):
             for l in np.arange(l0 + 3.5, l1, 7.1):
