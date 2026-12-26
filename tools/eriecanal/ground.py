@@ -39,9 +39,9 @@ def shape(h, la, lo):
     d, s = creek(x, y); u, v = (x - OX) * UX + (y - OY) * UY, (x - OX) * VX + (y - OY) * VY; box = (d < 260) & (s > -420) & (s < 760)
     if box.any():
         o, dd, ss, uu, vv, rr, ll, rd, mm = out[box], d[box], s[box], u[box], v[box], r[box], lat[box], road[box], m[box]
-        half = 13 + 31 * S(120, 34, np.abs(ss)); floor = FLOOR + (124 - FLOOR) * np.maximum(S(-90, -360, ss), S(470, 720, ss)) - .002 * np.maximum(ss, 0); side = np.where(vv > 0, .50, .56); wall = floor + side * np.maximum(dd - half, 0) + .5 * np.sin(ss / 17.) * S(4, 14, dd - half)
+        half = 13 + 31 * S(120, 34, np.abs(ss)); floor = FLOOR + (124 - FLOOR) * np.maximum(S(-90, -360, ss), S(470, 720, ss)) - .002 * np.maximum(ss, 0); side = np.where(vv > 0, .32, .5); wall = floor + side * np.maximum(dd - half, 0) + .5 * np.sin(ss / 17.) * S(4, 14, dd - half)
         # the towpath and the canal beside it keep their ground outside the arches
-        tow = np.abs(mm - AQ) < 700; out_ = np.where(ll > 0, ll - 5.6, -ll - 21.5); keep = np.where(tow, rd - .35 - .78 * np.maximum(out_, 0) - 1.7 * np.maximum(SPAN - 1 - np.abs(uu), 0) * (np.abs(vv) < 60), rd - .5 - .6 * np.maximum(rr - 9, 0))
+        tow = np.abs(mm - AQ) < 700; out_ = np.where(ll > 0, ll - 5.6, -ll - 21.5); keep = np.where(tow, rd - .35 - .55 * np.maximum(out_, 0) - 1.5 * np.maximum(SPAN + 8 - np.abs(uu), 0) * (np.abs(vv) < 60), rd - .5 - .6 * np.maximum(rr - 9, 0))
         out[box] = np.minimum(o, np.maximum(wall, keep))
     # the finish: nothing of the hill higher than the line from the camera down to the aqueduct
     ex, ey = W.xy(W.END - 4); e = W.ele(W.END - 4) + EYE; L = np.hypot(OX - ex, OY - ey); ax, ay = (OX - ex) / L, (OY - ey) / L; a, b = (x - ex) * ax + (y - ey) * ay, (x - ex) * ay - (y - ey) * ax; box = (a > 60) & (a < 900) & (np.abs(b) < 420)

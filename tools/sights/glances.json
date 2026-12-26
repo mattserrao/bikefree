@@ -92,9 +92,9 @@
    "clearM": 0,
    "easeM": 52,
    "wideDeg": 4,
-   "backM": 27,
-   "liftM": 5.5,
-   "downDeg": 9
+   "backM": 21,
+   "liftM": 4.2,
+   "downDeg": 7
   },
   {
    "name": "The aqueduct ahead",
@@ -116,13 +116,13 @@
    "toM": 20790,
    "lat": 43.059001,
    "lon": -76.285747,
-   "topM": 10,
+   "topM": 20,
    "maxDeg": 118,
    "clearM": 0,
    "easeM": 62,
-   "wideDeg": -12,
+   "wideDeg": -10,
    "backM": 2,
-   "riseM": 1.2
+   "riseM": 0.8
   }
  ],
  "hardknott": [

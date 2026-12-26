@@ -63,21 +63,21 @@ def aqueduct(far):
         x = -X + i * (span + pier) + pier / 2
         for z in (Z1, Z0): m.lathe(x, foot, z, [(pier / 2 + .18, 0), (pier / 2 + .18, 2), (pier / 2, 2.4), (pier / 2, spring - foot - 1.2), (pier / 2 + .2, spring - foot - 1.1), (pier / 2 + .2, spring - foot - .75), (.05, spring - foot + .5)], 14 if not far else 7, '#b5ab95')
     for sx in (-1, 1):      # the ends run on into the banks, with wing walls that step down
-        ashlar(m, *sorted((sx * X, sx * (X + 7))), foot, top, Z1, 1, far, 3); ashlar(m, *sorted((sx * X, sx * (X + 7))), foot, top, Z0, -1, far, 4); m.box(sx * (X + 3.5), top - 1.2, -7.9, 7, 1.7, Z1 - Z0 - .3, '#a89e88')
-        for j in range(5): m.box(sx * (X + 7.6 + j * 1.3), foot, Z1 - .5 + j * .5, 1.4, top - foot - .2 - j * 1.9, 1.2, LIME[j % 5]); m.box(sx * (X + 7.6 + j * 1.3), foot, Z0 + .5 - j * .5, 1.4, top - foot - .2 - j * 1.9, 1.2, LIME[(j + 2) % 5])
+        ashlar(m, *sorted((sx * X, sx * (X + 16))), foot, top, Z1, 1, far, 3); ashlar(m, *sorted((sx * X, sx * (X + 16))), foot, top, Z0, -1, far, 4); m.box(sx * (X + 8), top - 1.2, -7.9, 16, 1.7, Z1 - Z0 - .3, '#a89e88')
+        for j in range(5): m.box(sx * (X + 16.6 + j * 1.3), foot, Z1 - .5 + j * .5, 1.4, top - foot - .2 - j * 1.9, 1.2, LIME[j % 5]); m.box(sx * (X + 16.6 + j * 1.3), foot, Z0 + .5 - j * .5, 1.4, top - foot - .2 - j * 1.9, 1.2, LIME[(j + 2) % 5])
     # the towpath and its rail of squared timber
-    m.box(0, top + .2, (Z1 - 7.4) / 2 + .1, 2 * X + 14, -top - .30, Z1 + 7.2, '#8f8068'); m.box(0, -.10, (Z1 - 7.4) / 2, 2 * X + 14, .06, Z1 + 7.0, GRAVEL)
-    L_ = X + 7; q = 2.6 if not far else 7.8
+    m.box(0, top + .2, (Z1 - 7.4) / 2 + .1, 2 * X + 32, -top - .30, Z1 + 7.2, '#8f8068'); m.box(0, -.10, (Z1 - 7.4) / 2, 2 * X + 32, .06, Z1 + 7.0, GRAVEL)
+    L_ = X + 16; q = 2.6 if not far else 7.8
     for i in range(int(2 * L_ / q) + 1): x = -L_ + i * q; m.box(x, -.3, 4.45, .20, 1.55, .20, TIMBERD)
     for y in (.42, .82): m.box(0, y, 4.42, 2 * L_, .13, .08, TIMBER)
     m.box(0, 1.16, 4.45, 2 * L_, .13, .26, '#9a8262')
     # the trunk: planks between upright ribs, its water, a walkway on the far wall
     for z, sd in ((-7.7, 1), (-20.2, -1)):
-        m.box(0, -3.0, z, 2 * X + 4, 3.32, .30, TIMBER); m.box(0, .32, z, 2 * X + 4, .12, .62, '#a08a68')
+        m.box(0, -3.0, z, 2 * X + 8, 3.32, .30, TIMBER); m.box(0, .32, z, 2 * X + 8, .12, .62, '#a08a68')
         if not far:
-            for y in np.arange(-2.7, .3, .42): m.box(0, y, z + sd * .16, 2 * X + 4, .045, .03, TIMBERD)
+            for y in np.arange(-2.7, .3, .42): m.box(0, y, z + sd * .16, 2 * X + 8, .045, .03, TIMBERD)
         for i in range(int((2 * X) / (3.8 if not far else 7.6)) + 1): m.box(-X + i * (3.8 if not far else 7.6), -3.1, z + sd * .3, .32, 3.45, .34, TIMBERD)
-    m.box(0, -3.2, -13.95, 2 * X + 4, .4, 12.6, TIMBERD); m.box(0, -.9, -13.95, 2 * X + 4.4, .06, 12.2, '#24382f', gloss=.9)
+    [m.box(sx * (X + 4.4), -3.4, z, 1.1, 4.2, 1.0, '#c4bba6') for sx in (-1, 1) for z in (-7.7, -20.2)]; m.box(0, -3.2, -13.95, 2 * X + 8, .4, 12.6, TIMBERD); m.box(0, -.9, -13.95, 2 * X + 8.4, .06, 12.2, '#24382f', gloss=.9)
     if not far:
         for i in range(30): x = -X + 2 * X * m.R.random(); z = -8.4 if i % 2 else -19.4; m.quad(*[(x + a, -.825, z + b + (m.R.random() - .5) * 1.2) for a, b in ((-.22, -.1), (-.22, .1), (.22, .1), (.22, -.1))], ('#d8902a', '#c8542a', '#d8b84a')[i % 3], both=True)
     return m
