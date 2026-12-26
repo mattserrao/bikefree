@@ -48,6 +48,7 @@ const ROUTE = {
   hardknott: [{ k: ['herdwick'], n: [7, 13], w: 2 }],      // [hardknott treatment]
   dalsnibba: [{ k: ['sheep'], n: [5, 9], below: 820 }, { k: ['goatWhite', 'goatBrown'], n: [4, 7], below: 820 }, { k: ['reindeer'], n: [5, 9], above: 820, below: 1040, w: 1.4 }],      // [dalsnibba treatment] (nothing grazes on the snow)
   denali: [],      // [denali treatment] (its animals have places of their own: herdSpots, herdCrossing)
+  vallesagrado: [],      // [vallesagrado treatment] (chance stood them in the maize: herdSpots)
   lavaux: [], paris: [], madrid: [], tokyo: [], sydney: [], marrakech: [{ k: ['dromedarySaddle'], n: [3, 4] }, { k: ['donkey'], n: [2, 3] }],
 };
 const SIZE = { giraffe: 3.4, buffalo: 1.9, ankole: 2, waterbuffalo: 1.8, highland: 1.8, puffin: .5, penguin: .7, dromedary: 2.6, dromedarySaddle: 2.6 };
