@@ -40,8 +40,9 @@ def feet(far):      # two vast legs of stone, and nothing above the knee
     def f(p):
         q = mirror(p); return melt(limb(q, (2.3, 1.2, .8), (2.1, 9.6, 1.0), 1.55, 1.75), box(q, (2.3, 1.7, -1.6), (1.25, .9, 2.9), .7), k=.5)
     toes = lambda p: np.minimum.reduce([limb(mirror(p), (1.25 + .70 * i, 1.38, -3.6), (1.22 + .72 * i, 1.22, -5.2 + .22 * i), .36 - .03 * i, .34 - .03 * i) for i in range(4)])
-    def g(p): d = np.minimum(f(p), toes(p)); x, y, z = p[..., 0], p[..., 1], p[..., 2]; top = y - np.where(x > 0, 8.6 + .5 * np.sin(x * 2.1 + z * 1.4), 6.3 + .7 * np.sin(x * 1.7 - z * 1.9)); return np.minimum(np.maximum(d, top), box(p, (0, -.2, -1.2), (4.9, .95, 5.0), .12))
-    skin(g, (-5.4, -1.3, -6.6), (5.4, 9.8, 4.2), .32 if far else .17, 700 if far else 4200, stone('#a97c55', .30, 5, 1.1), m, ao=(.4, 4), scale=1.45, floor=False); return m
+    def g(p): d = np.minimum(f(p), toes(p)); x, y, z = p[..., 0], p[..., 1], p[..., 2]; top = y - np.where(x > 0, 8.6 + .5 * np.sin(x * 2.1 + z * 1.4), 6.3 + .7 * np.sin(x * 1.7 - z * 1.9)); return np.maximum(np.maximum(d, top), .3 - y)
+    skin(g, (-5.4, -1.3, -6.6), (5.4, 9.8, 4.2), .32 if far else .17, 700 if far else 4200, stone('#a97c55', .30, 5, 1.1), m, ao=(.4, 4), scale=1.45, floor=False)      # (on a plinth of great blocks)
+    [m.box(1.45 * (-3.68 + 2.45 * i), 1.45 * (-1.2 + 1.0 * k), 1.45 * (-5.0 + 2.5 * j), 3.50, 1.42, 3.57, tint('#b98a5e', .78 + .30 * ((i * 7 + j * 5 + k * 3) % 5) / 4)) for i in range(4) for j in range(4) for k in range(2)]; return m
 @thing('ds_whale', K, 24, 6, 700)
 def whale(far):      # the bones of a whale: there was a sea here once
     m = V(441); C = '#f0e4c8'; n = 7 if far else 15; s = 4 if far else 7; at = lambda t: (-11 + 22 * t, .55 + .35 * math.sin(t * 5), .9 * math.sin(t * 3.4))
@@ -111,8 +112,21 @@ def rockarch(far):
     def f(p):
         x, y, z = p[..., 0], p[..., 1], p[..., 2]; w = np.sin(x * .33 + 1) * .9 + np.sin(y * .5 + z * .4) * .5; q = p + np.stack([0 * x, 0 * x, w * .8], -1); b = box(q, (0, 12, 0), (22, 15, 4.8), 2.5); b = b + 1.0 * np.exp(-((y - 21 - .05 * x) / 1.2) ** 2) + .16 * np.sign(np.sin(y * 1.55 + .12 * x)) + .25 * np.sin(x * .8) * np.sin(y * .9 + z * .7)
         top = y - (24.5 + 1.6 * np.sin(x * .21 + .6) - .010 * x * x); hole = np.sqrt((x / 9.6) ** 2 + (np.maximum(y - 1.5, 0) / 12.8) ** 2) - 1; hole = np.where(y < 1.5, np.abs(x) / 9.6 - 1, hole) * 8.5; return np.maximum(np.maximum(b, top), -hole)
-    def col(V_, N): y = V_[:, 1] + .06 * V_[:, 0]; t = .5 + .5 * np.sin(y * 1.55); c = rgb('#b85c3e')[None] * (1 - t)[:, None] + rgb('#8e4030')[None] * t[:, None]; band = np.exp(-((y % 7.3 - 3) / .5) ** 2); return c + (rgb('#d99a70') - c) * .7 * band[:, None]
-    skin(f, (-25, -2, -8.5), (25, 28.5, 8.5), .95 if far else .55, 900 if far else 3600, col, m, ao=(1.2, 4), floor=False); return m
+    # bed upon bed: every layer of the stone is cut out by itself, the hard ones standing a hand further out, each with its own colour
+    from skimage.measure import find_contours, approximate_polygon
+    import mapbox_earcut as ec
+    R = np.random.default_rng(20); y = -2.0; ax, az = np.arange(-26, 26.01, .4), np.arange(-9, 9.01, .4); X, Z = np.meshgrid(ax, az, indexing='ij'); BED = ['#cf7a55', '#b9603f', '#dc946c', '#c26a47', '#a8533a', '#d58560']; n = 0
+    while y < 28:
+        h = R.uniform(.5, 1.35) * (2.2 if far else 1); D = f(np.stack([X, 0 * X + y + h / 2, Z], -1)) - (.34 if n % 3 == 1 else 0) + .22 * np.sin(X * 1.3 + n * 2.1) * np.sin(Z * 1.7 + n); D[0] = D[-1] = 1; D[:, 0] = D[:, -1] = 1; base = BED[int(R.integers(0, 6))]; n += 1
+        for c in find_contours(D, 0):
+            P_ = approximate_polygon(c, .9 if far else .42)[:-1] * .4 + (-26, -9)
+            if len(P_) < 4: continue
+            if sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(P_, np.roll(P_, -1, 0))) < 0: P_ = P_[::-1]
+            for k, (a, b) in enumerate(zip(P_, np.roll(P_, -1, 0))): cc = tint(base, R.uniform(.965, 1.03)); m.quad((b[0], y, b[1]), (a[0], y, a[1]), (a[0], y + h, a[1]), (b[0], y + h, b[1]), cc)
+            T = ec.triangulate_float64(P_, np.array([len(P_)], np.uint32)).reshape(-1, 3)
+            for yy, up in ((y + h, 1), (y, -1)): V_ = np.c_[P_[:, 0], np.full(len(P_), yy), P_[:, 1]]; q = np.cross(V_[T[:, 1]] - V_[T[:, 0]], V_[T[:, 2]] - V_[T[:, 0]])[:, 1] * up; m.add(V_, [(0, up, 0)] * len(V_), rgb(tint(base, 1.06 if up > 0 else .72)), np.where(q[:, None] > 0, T, T[:, ::-1]).ravel().tolist())
+        y += h
+    return m
 for k in range(3):
     @thing(f'cn_boulder{k}', K, reach=520, foot=1.5)
     def boulder(far, k=k):

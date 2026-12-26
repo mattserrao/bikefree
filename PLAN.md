@@ -4149,6 +4149,13 @@ One damp road surface with about 200 junctions, PPG Place as mirrored glass, the
 - [x] Shared engine: distance to the road line for trees and poles, heights kept for things at sea, homes by their front door, rock, wet roads, own weather on five routes, Uyuni's gold and mirror
 - [ ] Still open: famous sights, repeated faults, the weakest routes (Project doc route-audit-fixes-2026-12-23)
 
+## v1.118.0 — Santorini: the Pittsburgh treatment (branch `treat-santorini-test`, PR #366, 25 Dec)
+
+- Accepted by the owner on 25 Dec 2026. Out of the ferry, up a wall of red, black and pale lava with its seven hairpins, along the edge of the caldera into the sunset: basket vines, a buried Bronze Age city beside the road (km 5.4–6.0), Fira and Imerovigli white and dense over the water, Skaros rock, a red gorge with cave houses, then Oia's last 900 m as a marble lane. The sun goes into the sea during the finish view, behind dark windmills.
+- Liberties he agreed to: the caldera's edge brought to about 45 m from the road, the red gorge, the marble lane, the buried city moved beside the road; every picture on its walls is our own. Line, distance, climbs, segments and race rules as before.
+- Built in `tools/santorini/`, kits in `models/santorini/`. New parts, off unless asked: `road.marble`, `rideLight.linger`, `roadKit` keys `live`, `fade`, `shadow`, `items[].beyondM`, `rockCuts[].bands` and `wander`, `sunkLanes[].pitM`.
+- Review 20/30 before its fixes, own score 27 after them and a second round. Heaviest places measured on High: 142 draws (was 297), 1.87 M triangles, shadows included. Left: km 3.3–4.6 is the plainest part, Oia is small from Imerovigli, the ruins look blocky close up; frame rate, motion, Reverse and a real phone not checked.
+
 ## v1.117.0 — Marrakech: the Pittsburgh treatment (branch `treat-marrakech-test`, PR #362, 25 Dec)
 
 - Accepted by the owner on 25 Dec 2026. One evening long: lap 1 from gold to night, lap 2 all by lamplight. Red walls in the last sun, gates over the road, red arcades, a palm grove with a blue garden, a flea market, potters, the tanners' vats, balloons before the Atlas, a pool with its pavilion, straight into the sunset, the covered market, then the great square, where the tower lights from its foot to its top and the lamps come on one by one.
