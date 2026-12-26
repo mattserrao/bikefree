@@ -103,7 +103,7 @@ def apply(S, api):
     it('quan', bend1, 1, 12.5); it('quan', bend2, -1, 12.5); folk(bend1, 1, 8, 6, 10); folk(bend2, -1, 8, 6, 10); [it('co_xi', b_ + 14 * q, sd, 7.4) for b_, sd in ((bend1, 1), (bend2, -1)) for q in range(-3, 4)]
     # ---- home through ripe rice
     for a_, p, sd, lat, o in (('gat', 19620, 1, 14, {}), ('luabo', 19640, 1, 8.4, {}), ('trau2', 19700, -1, 12, {'rot': 40}), ('rom', 19722, -1, 11, {}), ('phoi', 19800, 1, 5.3, {}), ('ganh', 19850, 1, 5.8, {'rot': 90}), ('gat', 19900, 1, 15, {}), ('luabo', 19925, 1, 9, {}), ('cong', 20064, 1, 0, {'face': 'along', 'y': round(W.ele(m(20064)) - .1, 2)}), ('da', 20040, 1, 16, {}), ('phoi', 20122, 1, 5.3, {}), ('phoi', 20198, -1, 5.3, {}), ('phoi', 20250, 1, 5.3, {}), ('gat', 20400, -1, 14, {}), ('luabo', 20420, -1, 9, {}), ('rom', 20440, -1, 11, {}),
-                             ('trau_co', 20560, -1, 12, {'rot': 60}), ('chan_vit', 20702, 1, 7.2, {}), ('vit0', 20716, 1, 10.5, {}), ('vit0', 20724, 1, 13.5, {'rot': 25}), ('vit1', 20733, 1, 9.4, {'rot': -20}), ('gat', 20860, -1, 15, {}), ('luabo', 20880, -1, 9, {}), ('xedap', 20930, -1, 5.8, {'rot': -90}), ('rom', 21010, -1, 11, {}), ('rom', 21020, -1, 15, {}), ('gat', 21160, -1, 14, {}), ('co3', 21230, -1, 10, {}), ('trau1', 21300, -1, 13, {'rot': 30}), ('cayruong', 21380, -1, 17, {}), ('luabo', 21500, -1, 9, {}), ('phoi', 21520, -1, 5.3, {}), ('gat', 21560, -1, 15, {}), ('da', 21760, -1, 17, {}), ('quan', 21782, -1, 8.6, {}), ('ganh', 21840, -1, 5.8, {'rot': -90}), ('co3', 21930, -1, 10, {})): it(a_, p, sd, lat, foot=a_ in ('rom', 'da', 'quan'), **o)
+                             ('trau_co', 20560, -1, 12, {'rot': 60}), ('chan_vit', 20706, 1, 6.6, {}), ('vit0', 20718, 1, 8.8, {}), ('vit0', 20728, 1, 11.6, {'rot': 25}), ('vit1', 20736, 1, 7.6, {'rot': -20}), ('gat', 20860, -1, 15, {}), ('luabo', 20880, -1, 9, {}), ('xedap', 20930, -1, 5.8, {'rot': -90}), ('rom', 21010, -1, 11, {}), ('rom', 21020, -1, 15, {}), ('gat', 21160, -1, 14, {}), ('co3', 21230, -1, 10, {}), ('trau1', 21300, -1, 13, {'rot': 30}), ('cayruong', 21380, -1, 17, {}), ('luabo', 21500, -1, 9, {}), ('phoi', 21520, -1, 5.3, {}), ('gat', 21560, -1, 15, {}), ('da', 21760, -1, 17, {}), ('quan', 21782, -1, 8.6, {}), ('ganh', 21840, -1, 5.8, {'rot': -90}), ('co3', 21930, -1, 10, {})): it(a_, p, sd, lat, foot=a_ in ('rom', 'da', 'quan'), **o)
     for p, sd, lat in ((20980, 1, 0), (21330, 1, 0), (21640, 1, 0)):      # nets on the river's bank
         r = next((q for q in range(7, 40) if wet(p, q + 4)), None); r and r < 24 and it('vo', p, sd, r + 1.5, face='away', y=Y, foot=False)
     # white posts with red heads along the water; reeds at its edge, in stands with open water between
@@ -119,9 +119,27 @@ def apply(S, api):
             p += every * R.uniform(.5, 1.6); sd = R.choice((-1, 1)); r = shore(p, sd)
             if busy(p) or r is None or math.sin(p / 61 + sd) < -.25: continue
             for q in range(R.choice((1, 2, 2, 3))): it(f'say{R.choice((0, 0, 1))}', p + 2.7 * q, sd, r + 1.3 + R.uniform(-.5, .7), y=Y, rot=R.uniform(-25, 25) + (180 if R.random() < .5 else 0), scale=round(R.uniform(.75, 1.2), 2), foot=False)
+    # the causeway's own events: a fisherman's hut, bamboo arches with lanterns, lotus boats close by, a lone pavilion
+    for p, sd, lat in ((4085, -1, 15), (5405, 1, 16), (1455, -1, 17), (9480, 1, 16), (21210, 1, 17)): (wet(p, sd * lat) and free(p, sd * lat, 3)) and (it('choi', p, sd, lat, y=round(Y - .15, 2), foot=False), it('do0', p + 5.2, sd, lat - 1.5, y=Y, face='along', rot=12, foot=False))
+    for j in range(7): it('congtre', 4640 + 14 * j, 1, 0, face='along', y=round(W.ele(m(4640 + 14 * j)) - .12, 2), foot=False)
+    for j in range(9):
+        p, sd, r = 5010 + 13 * j + R.uniform(-3, 3), 1, 12.5 + (j * 5 % 3) * 3.4
+        if wet(p, sd * r) and free(p, sd * r, 5): it(f'do{(3, 3, 1, 3, 4, 3, 2, 3, 3)[j]}', p, sd, r, y=Y, face='along', rot=R.uniform(-22, 22), foot=False)
+    x, y = plan.at(5560, -40); wet(5560, -40) and pl('thuydinh', x, y, -plan.head(5560) + 90, y=Y, scale=1.1, foot=False)
+    it('do1', 3516, -1, 11.4, y=Y, face='along', rot=14, scale=1.3, foot=False)      # (he rows with his feet, close to the bank)
+    # the climb: lanterns on its inner side, flowers over its wall; flowers too by the farms and on the last kilometre
+    for q in range(int((T - 90 - A - 40) / 28)): p = A + 40 + 28 * q; it('denkhom', p, -outer(p), 5.0)
+    for q in range(46):
+        p = A + 150 + (plan.DOWN - 260 - A - 150) * (q + .7 * R.random()) / 46
+        if T - 66 < p < plan.CREST[1] + 20: continue
+        sd = outer(p); it(f'giay{(0, 2, 1, 0, 2)[q % 5]}', p, sd, 6.05, rot=0, foot=False, y=round(W.ele(m(p)) - .12, 2), scale=round(R.uniform(.9, 1.25), 2)); q % 3 == 0 and it(f'giay{q % 2}', p + 9, -sd, 7.4, rot=R.randrange(360), foot=False, scale=round(R.uniform(1., 1.5), 2))
+    for k, (a_, p, sd, lat, _) in enumerate(layout.HOUSES):
+        if a_[:3] == 'nha': it(f'giay{k % 3}', p + layout.W[a_] / 2 - .4, sd, lat - 1.1, foot=False, scale=1.35); it(f'giay{(k + 1) % 2}', p - layout.W[a_] / 2 - 5.2, sd, 7.6, foot=False, scale=1.1)
+    for j, p in enumerate(range(21600, 22040, 22)): sd = 1 if j % 2 else -1; it(f'giay{(0, 1, 2, 0)[j % 4]}', p, sd, 6.9, rot=R.randrange(360), foot=False, scale=round(R.uniform(1.1, 1.6), 2))
+    it('quan', 21905, 1, 8.8); it('rom', 21930, 1, 13); it('rom', 21938, 1, 17); folk(21950, 1, 6.6, 5, 9); folk(21990, -1, 6.6, 6, 12); it('xedap', 21868, 1, 5.8, rot=90); [it('co_xi', 21840 + 24 * j, sd, 6.3) for j in range(9) for sd in (-1, 1)]
     fields(I, m)
     # nothing in the lane, nothing twice in one place
-    S['roadKit'] = {'kit': 'models/ninhbinh/street.json', 'kits': [], 'items': I, 'lie': {'bac': 4}}
+    S['roadKit'] = {'shadow': {'none': ['lat0', 'lat1', 'coc', 'phoi', 'sen0', 'sen1', 'sen2', 'sung', 'bo', 'ma0', 'ma1', 'ma2']}, 'kit': 'models/ninhbinh/street.json', 'kits': [], 'items': I, 'lie': {'bac': 4}}
     move(S, m)
 
 

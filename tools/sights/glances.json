@@ -1,15 +1,16 @@
 {
  "ninhbinh": [
   {
-   "name": "Boats at the landing",
-   "fromM": 236,
-   "toM": 318,
-   "lat": 20.220157,
-   "lon": 105.943227,
-   "topM": 3,
-   "maxDeg": 24,
-   "wideDeg": 3,
-   "easeM": 30
+   "name": "He rows with his feet",
+   "fromM": 3448,
+   "toM": 3504,
+   "lat": 20.238207,
+   "lon": 105.921588,
+   "topM": 0.4,
+   "maxDeg": 40,
+   "wideDeg": -16,
+   "riseM": 1,
+   "easeM": 24
   },
   {
    "name": "The three great towers",
@@ -119,7 +120,7 @@
    "lon": 105.95311,
    "topM": 1.5,
    "maxDeg": 26,
-   "wideDeg": -12,
+   "wideDeg": -14,
    "easeM": 26
   },
   {
@@ -136,13 +137,25 @@
   {
    "name": "The stone dragon",
    "fromM": 17596,
-   "toM": 17966,
+   "toM": 17902,
    "lat": 20.243158,
    "lon": 105.955441,
    "topM": 14,
    "maxDeg": 24,
    "wideDeg": -12,
    "easeM": 60
+  },
+  {
+   "name": "Under the dragon",
+   "fromM": 17906,
+   "toM": 18022,
+   "lat": 20.243158,
+   "lon": 105.955441,
+   "topM": 18,
+   "maxDeg": 5,
+   "wideDeg": 9,
+   "backM": 2,
+   "easeM": 30
   },
   {
    "name": "The whole valley",
@@ -159,13 +172,13 @@
   },
   {
    "name": "Ducks to the water",
-   "fromM": 20634,
-   "toM": 20674,
-   "lat": 20.224558,
-   "lon": 105.950695,
-   "topM": 1,
-   "maxDeg": 30,
-   "wideDeg": -6,
+   "fromM": 20638,
+   "toM": 20678,
+   "lat": 20.224555,
+   "lon": 105.95072,
+   "topM": 0.8,
+   "maxDeg": 26,
+   "wideDeg": -14,
    "easeM": 26
   }
  ],

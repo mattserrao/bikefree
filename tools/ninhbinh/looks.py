@@ -6,7 +6,7 @@ from ninhbinh import plan, way as W
 # name, from, to (plan), place (x, y) or (metre, right), height over the ground there, turn at most, the rest
 A, B = plan.CAVE
 LOOKS = [
-    ('Boats at the landing', 236, 318, (330, -46), 3, 24, dict(wideDeg=3, easeM=30)),
+    ('He rows with his feet', 3452, 3508, (3516, -11.4), .4, 40, dict(wideDeg=-16, riseM=1, easeM=24)),
     ('The three great towers', 2960, 3190, (-3000, 3300), 60, 18, dict(wideDeg=-6, easeM=60)),
     ('Towers in the water', 4020, 4230, (4330, 170), 26, 34, dict(wideDeg=4, easeM=60)),
     ('Planting rice', 5000, 5052, (5072, -18), 1, 30, dict(wideDeg=-8, easeM=30)),
@@ -16,11 +16,12 @@ LOOKS = [
     ('A pavilion in the lake', 8110, 8200, (8240, -58), 4, 34, dict(wideDeg=-8, easeM=40)),
     ('The kings’ temple', plan.HOA - 190, plan.HOA - 84, (plan.HOA, -44), 9, 24, dict(wideDeg=-6, easeM=40)),
     ('Lotus pickers', 13070, 13106, (13122, -17), 1, 30, dict(wideDeg=-6, easeM=26)),
-    ('Asleep on a buffalo', 14116, 14160, (14178, 11.5), 1.5, 26, dict(wideDeg=-12, easeM=26)),
+    ('Asleep on a buffalo', 14116, 14160, (14178, 11.5), 1.5, 26, dict(wideDeg=-14, easeM=26)),
     ('The dragon’s ridge', 16330, 16470, plan.DRAGON, 24, 26, dict(wideDeg=-14, easeM=60)),
-    ('The stone dragon', plan.TOP - 330, plan.TOP + 40, plan.DRAGON, 14, 24, dict(wideDeg=-12, easeM=60)),
+    ('The stone dragon', plan.TOP - 330, plan.TOP - 24, plan.DRAGON, 14, 24, dict(wideDeg=-12, easeM=60)),
+    ('Under the dragon', plan.TOP - 20, plan.TOP + 96, plan.DRAGON, 18, 5, dict(wideDeg=9, backM=2, easeM=30)),
     ('The whole valley', plan.TOP + 165, plan.CREST[1] - 20, (-150, 2050), 0, 74, dict(wideDeg=10, riseM=6, downDeg=3, easeM=60)),
-    ('Ducks to the water', 20660, 20700, (20718, 11), 1, 30, dict(wideDeg=-6, easeM=26)),
+    ('Ducks to the water', 20664, 20704, (20718, 8.4), .8, 26, dict(wideDeg=-14, easeM=26)),
 ]
 
 
