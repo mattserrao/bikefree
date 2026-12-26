@@ -52,7 +52,7 @@ def wall(F, L, c, name, seed, step):
     n1, n2, band = noise(A, Y * .4, 40, seed + 20), noise(A, Y, 9, seed + 21), noise(0 * A + 5, bz, 8.5, 44); C = RED + (ROSE - RED) * np.clip(.5 + .6 * n1 + .35 * band, 0, 1)[..., None]; C = C + (SAND - C) * (np.clip(band * 1.35 - .1, 0, 1) * .5)[..., None]; C = C + (DEEP - C) * (np.clip(-band * 1.3 - .2, 0, 1) * .55)[..., None]
     st = S(.05, .42, noise(A, Y * .06, 9, seed + 22)) * S(.10, .5, V) * .5; C = C + (STAIN - C) * st[..., None]; fine = noise(0 * A + 9, bz, 3.4, 51); C = C * (1 + .17 * np.clip(fine * 1.6, -1, 1) + .07 * n2)[..., None] * (1 - .26 * np.clip(cr / 4, 0, 1))[..., None]
     b = bz / 9.4; tuft = S(.16, .04, b - np.floor(b)) * S(.0, .35, noise(A, Y, 13, seed + 60)) * .8; C = C + (TURF * .9 - C) * tuft[..., None]      # (grass on the ledges)
-    foot_ = S(.10, .0, V) * .7; C = C + ((TURF + STRAW) / 2 * .85 - C) * foot_[..., None]; pieces = max(1, round(s[-1] / (170 if step < 3 else 420))); behind = {q: g(np.minimum(L.at(PX[:, -1] - ox * q, PZ[:, -1] - oz * q), Y[:, -1] + .5), 6) for q in (4, 10, 17)}
+    foot_ = S(.10, .0, V) * .7; C = C + ((TURF + STRAW) / 2 * .85 - C) * foot_[..., None]; pieces = max(1, round(s[-1] / (230 if step < 3 else 800))); behind = {q: g(np.minimum(L.at(PX[:, -1] - ox * q, PZ[:, -1] - oz * q), Y[:, -1] + .5), 6) for q in (4, 10, 17)}
     for j in range(pieces):
         i0, i1 = round(j * (n - 1) / pieces), round((j + 1) * (n - 1) / pieces); k = (i0 + i1) // 2; x0, y0, z0 = float(X[k]), float(foot[k]), float(Z[k]); r_ = F.rock(f'{name}{j}_vrachosbeds', x0, -z0, y0); q = slice(i0, i1 + 1); ext = [np.stack([PX[q] - x0, Y[q] - y0, PZ[q] - z0], -1)]; cc = [C[q]]; tone = C[q][:, -3:].mean(1)
         for back, dip in ((4, .15), (10, .6), (17, 1.0)):      # (its top: a shoulder that goes grassy and down into the ledge)
@@ -65,9 +65,9 @@ def wall(F, L, c, name, seed, step):
 
 def island(F):
     """Skye (skye.py) in tiles, drawn from everywhere along the road; the low green land before it is the ground's own"""
-    from bealach import skye as K; X, Z, H, kind, deep = K.heights(); C = K.colours(); k0 = 1; j_ = np.arange(0, H.shape[0], 1); i_ = np.nonzero(X[0] <= -12560)[0]; rows = np.arange(0, len(j_), 70)
-    for a in rows[:-1] if len(j_) - rows[-1] < 20 else rows:
-        b = min(a + 70, len(j_) - 1) if a + 90 < len(j_) else len(j_) - 1; J, I = np.ix_(np.arange(a, b + 1), i_[::-1]); h = H[J, I]
+    from bealach import skye as K; X, Z, H, kind, deep = K.heights(); C = K.colours(); j_ = np.arange(0, H.shape[0], 1); i_ = np.nonzero(X[0] <= -12560)[0]; rows = np.arange(0, len(j_), 150)
+    for a in rows[:-1] if len(j_) - rows[-1] < 40 else rows:
+        b = min(a + 150, len(j_) - 1) if a + 190 < len(j_) else len(j_) - 1; J, I = np.ix_(np.arange(a, b + 1), i_[::-1]); h = H[J, I]
         if h.max() < K.FROM: continue
         y = np.where(h > K.FROM - 40, h, h - 26 - .5 * np.maximum(0, K.FROM - 40 - h)); x0, z0 = float(X[J, I].mean()), float(Z[J, I].mean()); r = F.rock(f'skye{a}_skye', x0, -z0, 300.); r['reachM'] = 26000; Q = np.stack([X[J, I] - x0, y - 300., Z[J, I] - z0], -1); c_ = C[J, I]
         if np.cross(Q[1, 0] - Q[0, 0], Q[0, 1] - Q[0, 0])[1] < 0: Q, c_ = Q[::-1], c_[::-1]      # (its faces look up)
