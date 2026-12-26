@@ -6,7 +6,7 @@ import { tubeAt, wallAt } from '../js/world/toolbox/landscape/lava-tube.js';
 import { crustSlab, lump } from '../js/world/toolbox/landscape/lava-sea.js';
 import { pitPlaces } from '../js/world/toolbox/landscape/wine-pits.js';
 import { bedAt } from '../js/world/toolbox/landscape/shore-rock.js';
-import { along } from '../js/world/toolbox/life/camel-train.js';
+import { along, CamelTrains } from '../js/world/toolbox/life/camel-train.js';
 import { pansOf } from '../js/world/toolbox/landscape/salt-pans.js';
 import { spireAt } from '../js/world/toolbox/landscape/hornitos.js';
 import { SCENE_FIELDS } from '../js/world/toolbox/scene-schema.js';
@@ -27,6 +27,10 @@ test('slabs, rubble and beds are whole', () => {
 test('the pits stand clear of the road, a stride from one another; the camels walk their line', () => {
   for (const f of S.winePits.fields) { assert.ok(f.fromLat >= 7.5); const P = pitPlaces(f, 1); assert.ok(P.length > 3000); for (const q of P.slice(0, 400)) assert.ok(q.lat > 7); }
   const L = [{ x: 0, z: 0, u: 0 }, { x: 10, z: 0, u: 10 }, { x: 10, z: 10, u: 20 }]; assert.deepEqual(along(L, 5), { x: 5, z: 0, dx: 1, dz: 0 }); assert.equal(along(L, 99).z, 10); for (const c of S.camelTrain) for (const [, r] of c.path) assert.ok(Math.abs(r) > 12);
+});
+test('the camel train says where it is, also when the ride begins far away', () => {
+  const T = new CamelTrains({ add() {} }, [{ path: [[0, 15], [400, 15]], count: 6, atM: .5 }], { frameAt: (s) => ({ x: s, y: 0, z: 0, fx: 1, fz: 0 }), heightAt: () => 0 }), g = T.sets[0].g;
+  T.tick(.02, { x: -9000, y: 2, z: 0 }); T.tick(.02, { x: 150, y: 2, z: 0 }); const s = g.boundingSphere; assert.ok(Math.abs(s.center.x - 186) < 8 && Math.abs(s.center.z - 15) < 1, JSON.stringify(s)); assert.ok(s.radius > 12 && s.radius < 30); T.dispose();
 });
 test('no salt pan lies on another; a chimney of lava narrows to its lip', () => {
   const [c] = S.saltPans, P = pansOf(c); assert.ok(P.length > 250); for (let i = 0; i < P.length; i++) for (let j = i + 1; j < Math.min(P.length, i + 60); j++) { const a = P[i], b = P[j]; assert.ok(Math.abs(a.u - b.u) >= (a.w + b.w) / 2 || Math.abs(a.v - b.v) >= (a.d + b.d) / 2, `${i} ${j}`); }
