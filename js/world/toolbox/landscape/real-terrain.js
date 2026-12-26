@@ -544,7 +544,7 @@ export function makeRealCoastLandscape(config, proj, index, route) {
     }
     return best;
   };
-  const HAIRPIN_CORE = 9.5, LOW_REACH = 8, ROAD_SURF = 3.6;   // LOW_REACH: road edge (3.5 m) + a 3 m mesh cell's diagonal   // a 6 m ground mesh needs the road's level held this far out (a cell's diagonal past the edge)
+  const HAIRPIN_CORE = config.groundMesh?.coreM ?? 9.5, LOW_REACH = 8, ROAD_SURF = 3.6;   // LOW_REACH: road edge (3.5 m) + a 3 m mesh cell's diagonal   // a 6 m ground mesh needs the road's level held this far out (a cell's diagonal past the edge)
   // [stelvio treatment, 25 Dec 2026] groundMesh.terraces: [[fromM, toM], …]: here a wall holds the road up on its falling side (roadside/terrace-walls.js): the land drops right behind it, and the upper of two legs keeps no more ground than its wall holds
   const TERR = config.groundMesh?.terraces || null, CORE = 3.4, walled = TERR ? (s) => TERR.some(([a, b]) => s > a && s < b) : null;
   // between two walled legs one even bank rises from the lower road to the foot of the upper one's wall; outside them the land is as it was

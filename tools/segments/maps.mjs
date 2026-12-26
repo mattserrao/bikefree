@@ -722,14 +722,14 @@ export const MAPS = {
   },
   machupicchu: {
     kind: 'scene', name: 'Machu Picchu', banner: ES,
-    climbs: [{ name: 'Hiram Bingham', sub: 'Puente Ruinas → the gate', fromM: 1800, toM: 8490, slackM: 150 }, { name: 'Las catorce curvas', sub: 'The hairpins', fromM: 2500, toM: 6300, slackM: 120 }],
+    climbs: [{ name: 'Hiram Bingham', sub: 'Puente Ruinas → the gate', fromM: 1800, toM: 8500, slackM: 10 }, { name: 'Las catorce curvas', sub: 'The hairpins', fromM: 2500, toM: 6300, slackM: 120 }],
     sprints: [],
     achievements(ctx) {
       const A = [], { sets } = ctx, c = seg(ctx, 'Hiram Bingham');
       sets.puente = [ctx.atPoint('puente-ruinas', 'Puente Ruinas', 1772, 50)];
       A.push({ id: 'puente', name: 'Puente Ruinas', description: 'Cross the Urubamba at Puente Ruinas', icon: 'distance', criteria: visit('puente') });
       if (c) { A.push({ id: 'machu', name: 'Ciudadela', description: 'Climb the Hiram Bingham road to Machu Picchu', icon: 'kom', criteria: c }); A.push({ id: 'machu-30', name: 'Antes del amanecer', description: 'Climb the Hiram Bingham road in under 30 minutes', icon: 'kom', criteria: { ...c, maxS: 1800 } }); }
-      return [...A, ...andeanStage(ctx, 'Puerta de Machu Picchu', 'Ride the Subida Hiram Bingham to the line at the citadel’s gate'), ...standardAchievements(ctx, { name: 'Machu Picchu', ride: 8, total: [50, 250], firstKom: 'Primer premio de montaña', allKoms: 'Rey de la ciudadela' })];
+      return [...A, ...andeanStage(ctx, 'Machu Picchu', 'Ride the Subida Hiram Bingham through the gate to the line in front of the citadel'), ...standardAchievements(ctx, { name: 'Machu Picchu', ride: 8, total: [50, 250], firstKom: 'Primer premio de montaña', allKoms: 'Rey de la ciudadela' })];
     },
   },
   deathroad: {
