@@ -12,7 +12,7 @@ def apply(S, api):
     # Dionysus: the feast first, then his vines in rows round it
     F = 2330; put('dionysos', F, 'right', 44, bare=6); [put('trapezi', F + d, 'right', l, rot=q, bare=7) for d, l, q in ((-13, 19, 4), (2, 21, -3), (17, 19, -6), (-5, 31, 90), (10, 31, 90))]; put('amaxa', F - 24, 'right', 11, face='along', rot=20); put('pagkos', F + 29, 'right', 9.5); [put('amforeis', F + d, 'right', l) for d, l in ((-20, 24), (24, 26), (-2, 14), (13, 13.5))]
     for m, sd in ((1850, 'left'), (2090, 'right'), (2610, 'left'), (2820, 'right')): put('amaxa', m, sd, 7.6, face='along')
-    for m, sd in ((1980, 'left'), (2700, 'left')): put('oikia1', m, sd, 21, rot=6, bare=9); put('amforeis', m + 9, sd, 14)
+    for m, sd in ((1980, 'left'), (2440, 'left')): put('oikia1', m, sd, 21, rot=6, bare=9); put('amforeis', m + 9, sd, 14)
     vines = []
     for sd in ('left', 'right'):
         for l in (8.6, 11.4, 14.2, 17.0, 19.8, 22.6, 25.4):

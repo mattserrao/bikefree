@@ -58,6 +58,7 @@ def shape(X, Y, h):
     # the last climb runs up a spur between two seas of cloud
     flat = 34 + 16 * noise(X, Y, 210, 61) + 46 * S(20350, 20700, m) + 30 * S(18600, 18300, m); o = np.maximum(r - flat, 0); spur = road - .4 - .05 * np.maximum(r - 12, 0) - o * (.62 + .5 * S(30, 160, o)) - 46 * ridges(X, Y, 190, 62) * S(10, 130, o); q = S(17560, 17900, m); h = h + (np.maximum(h * 0 + spur, np.minimum(h, floor)) - h) * q * S(900, 700, r)
     low = np.full(h.shape, -1e9); b = (np.abs(X - PEAK[0]) < 4400) & (np.abs(Y - PEAK[1]) < 4400); low[b] = mountain.under(X[b], Y[b]); h = np.where(low > h, low, h)
+    p = at(plan.TITAN); g = R.g[int(np.clip(plan.TITAN * R.d[-1] / way.END / 5, 0, len(R.P) - 1))]; d = np.hypot(X - p[0] - g[1] * (plan.FACE + 42), Y - p[1] + g[0] * (plan.FACE + 42)); h = np.maximum(h, p[2] + 40 - np.maximum(d - 24, 0) * .9)      # the hill he sleeps in
     # the land beside the road: an even seat, no steps; open to the sea where the road looks at it
     o = np.maximum(r - 8, 0); cap = road - .5 + .62 * o + np.maximum(o - 45, 0) * .6; h = np.where(r < 200, h - np.maximum(h - cap, 0) * S(200, 90, r), h)
     for a, b, l, rt, up in plan.LEVELS: k = S(a - 45, a, m) * S(b + 45, b, m) * np.where(side > 0, S(rt + 40, rt, r), S(l + 40, l, r)); h = h + (road + up - h) * k

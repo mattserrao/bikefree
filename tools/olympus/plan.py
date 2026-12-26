@@ -13,8 +13,8 @@ PEAK = (-13857., -7458., 3680.)      # the mountain of the gods: x, y, height (r
 BENDS = [(-7985, -2060), (-8230, -2230), (-8560, -2190), (-8800, -2290), (-8850, -2530), (-8700, -2740), (-8720, -2960), (-8940, -3110)]      # the new road's way up
 
 # ---- where things stand, in the ride's own metres (way.py)
-TOWN = (0, 690); GATE = 1560; VINES = (1720, 2960); WOOD = (3780, 5950); FORGE = 8430; GARDEN = (9560, 10330); TITAN = 11600; FACE = 52; GORGO = 10385; ATLAS = 12660; CLEFT = 13690; TEMPLE = 15790; NEWROAD = 17850
-POSEIDON = (3500., -1500.)      # out in the bay: where the road points at km 3.0, 5.2, 6.0 and 6.85
+TOWN = (0, 690); GATE = 1560; VINES = (1720, 2960); WOOD = (3780, 5950); FORGE = 8430; GARDEN = (9560, 10330); TITAN = 11600; FACE = 52; GORGO = 10420; ATLAS = 12660; CLEFT = 13690; TEMPLE = 15790; NEWROAD = 17850
+POSEIDON = (2750., -1250.)      # out in the bay: where the road points at km 3.0, 5.2, 6.0 and 6.85
 BAY = [(9000, 3600), (4300, 3300), (3000, 2500), (2050, 1500), (1700, 500), (1650, -500), (1900, -1600), (2350, -2700), (3100, -3600), (4600, -4300), (9000, -4700)]      # the sea comes in under the town (really 5 km off)
 # the clouds' basin between the gorge and the mountain, and rocks that stand out of it: x, y, top, width at its foot
 BASIN = [(-4650, -420), (-4900, -1700), (-5500, -3200), (-6700, -4900), (-8700, -6300), (-10300, -7900), (-12500, -8600), (-14500, -6000), (-14200, -4100), (-12600, -3300), (-11000, -2500), (-9700, -1850), (-8500, -1250), (-7700, -900), (-7000, -450), (-6100, 60)]
@@ -22,7 +22,7 @@ ISLES = [(-8150, -3900, 1040, 420), (-9100, -5200, 1090, 520), (-11150, -3650, 1
 # level ground: from, to, metres out on the left, on the right, over the road
 LEVELS = [(-60, 700, 34, 34, -.35), (1500, 1625, 34, 34, -.4), (9560, 10330, 34, 30, -.5), (20560, 21060, 52, 52, -.45), (12625, 12700, 22, 10, -.5), (13655, 13725, 38, 38, -1.2), (17850, 20560, 13, 13, -.35)]
 # level yards: metre, metres right (− left), radius, over the road
-PADS = [(TEMPLE, -58, 44, -.6), (2330, 30, 24, -1.2), (5010, 24, 13, -.5), (GORGO, 20, 16, -.5), (FORGE + 12, 22, 17, -.6), (TITAN - 6, 34, 16, -.8)]
+PADS = [(TEMPLE, -58, 44, -.6), (2330, 30, 24, -1.2), (5010, 24, 13, -.5), (GORGO, 33, 24, -.5), (FORGE + 12, 22, 17, -.6), (TITAN - 6, 34, 16, -.8)]
 # nearer ground that hid the mountain comes down to a sill seen from these metres: metre, degrees up, half its width in degrees
 SILLS = [(300, 5, 12), (1000, 4.4, 13), (1560, 4.2, 14), (2100, 4.6, 11), (3200, 8, 12), (3550, 8, 11), (4250, 9, 11), (4480, 9.5, 10), (5120, 9.5, 11), (5450, 9.5, 14), (5650, 9.5, 14), (6250, 9.5, 12), (6450, 9.5, 14), (7180, 9.5, 10), (8000, 8.5, 12), (8380, 8, 13), (9550, 3.4, 16), (10200, 3.4, 15), (11300, 3.4, 14), (12650, 3.4, 13)]
 

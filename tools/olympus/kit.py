@@ -64,8 +64,8 @@ def toichos(far):      # 4 m of field wall
 def ampeli(far):      # 6 m of old vine on its stakes
     m = M(10); R = np.random.default_rng(6)
     for k in range(3): x = -2 + 2 * k; m.rod((x, 0, 0), (x + .1, 1.0, .05), .075, .05, 5, '#5a4232'); m.rod((x + .5, 0, .1), (x + .5, 1.65, .1), .035, .03, 4, B.WOOD)
-    for i in range(70 if not far else 22):
-        x, y, z, s = R.uniform(-3, 3), R.uniform(.7, 1.55), R.uniform(-.32, .32), R.uniform(.20, .34) * (1.6 if far else 1); a, b = R.uniform(0, 3.14), R.uniform(-.5, .5); u = A(math.cos(a), b * .4, math.sin(a)) * s; v = A(-math.sin(a) * .3, 1, math.cos(a) * .3) * s; c = ['#6f8a34', '#84983e', '#5b7a2c', '#a39a3c', '#b5803a'][int(R.integers(0, 5))]; m.quad(A(x, y, z) - u, A(x, y, z) + v * -.9, A(x, y, z) + u, A(x, y, z) + v, c, both=True)
+    for i in range(150 if not far else 30):
+        x, y, z, s = R.uniform(-3, 3), R.uniform(.62, 1.55), R.uniform(-.34, .34), R.uniform(.11, .20) * (2.3 if far else 1); a, b = R.uniform(0, 3.14), R.uniform(-.5, .5); u = A(math.cos(a), b * .4, math.sin(a)) * s; v = A(-math.sin(a) * .3, 1, math.cos(a) * .3) * s; c = ['#5d7a30', '#6f8a38', '#4c6a28', '#7f8f3a', '#5a7430', '#a8803a'][int(R.integers(0, 6))]; m.quad(A(x, y, z) - u, A(x, y, z) + v * -.9, A(x, y, z) + u, A(x, y, z) + v, c, both=True)
     if not far: [m.lathe(R.uniform(-2.8, 2.8), R.uniform(.55, .95), R.uniform(-.22, .22), [(.01, -.20), (.07, -.10), (.09, 0), (.02, .07)], 5, '#4f2a4c') for _ in range(16)]
     return m
 
@@ -134,7 +134,7 @@ POSES = [dict(r=[(.20, 1.43, 0), (.44, 1.44, .06), (.36, 1.70, -.02)], l=[(-.20,
 
 
 def warrior(far, k):      # one of Medusa's: turned to stone in mid-step
-    m = M(30 + k); c = [STONE, '#9a978e', '#84837f', '#94908a'][k]; s = 1.35; statue(m, POSES[k], 4200 if not far else 800, .018 if not far else .038, robe='skirt', cloak=k == 1, col=c, scale=s, hair=None, helmet=k != 3) if k != 3 else statue(m, POSES[k], 4200 if not far else 800, .018 if not far else .038, robe='skirt', col=c, scale=s, beard=True)
+    m = M(30 + k); c = [STONE, '#9a978e', '#84837f', '#94908a'][k]; s = 1.55; statue(m, POSES[k], 4200 if not far else 800, .018 if not far else .038, robe='skirt', cloak=k == 1, col=c, scale=s, hair=None, helmet=k != 3) if k != 3 else statue(m, POSES[k], 4200 if not far else 800, .018 if not far else .038, robe='skirt', col=c, scale=s, beard=True)
     if k in (0, 2): j = POSES[k]['r'][2]; d = A(0, .10, -1) if k == 0 else A(.15, .9, -.5); d /= np.linalg.norm(d); p = A(*j) * s; m.rod(p - d * 1.1, p + d * 1.4, .026, .026, 5, B.tint(c, .8)); m.lathe(*(p + d * 1.4), [(.05, 0), (.001, .28)], 4, B.tint(c, .8), axis=d)
     j = POSES[k]['l'][2]; m.lathe(j[0] * s, j[1] * s - .1, j[2] * s - .12, [(.50, -.03), (.50, .01), (.42, .03), (.12, .13), (.001, .15)], 16 if not far else 8, B.tint(c, .92), axis=(-.15, .05, -1)); m.box(0, -.25, 0, 1.5, .30, 1.5, B.tint(c, .8)); return m
 for k_ in range(4): thing(f'polemistis{k_}', 'gods', 500)(lambda far, k=k_: warrior(far, k))
@@ -195,6 +195,9 @@ def propylo(far):      # the gods' gate at the end of the road: three tall colum
 
 # ---------------------------------------------------------------- rock
 def crag(m, f, lo, hi, cols, far, thick=(.9, 2.2), step=.55, seed=20, scale=1., out=.35): beds(f, lo, hi, m, cols, (thick[0] * (1.8 if far else 1), thick[1] * (1.8 if far else 1)), step * (1.9 if far else 1), .75 if far else .45, scale, seed, out); return m
+def under(m, f, lo, hi, cols, thick, step, seed, out=.35):
+    """the undersides of overhanging beds: the same rock built upside down, only its level faces kept"""
+    q = M(1); beds(lambda p: f(p * A(1, -1, 1)), (lo[0], -hi[1], lo[2]), (hi[0], -lo[1], hi[2]), q, cols, thick, step, .45, 1., seed, out); V, N, C, I = np.array(q.V), np.array(q.N), np.array(q.C), np.array(q.I).reshape(-1, 3); I = I[(N[I][:, :, 1] > .9).all(1)]; u, j = np.unique(I, return_inverse=True); m.add(V[u] * A(1, -1, 1), np.tile([0, -1, 0], (len(u), 1)), C[u] * .72, j.reshape(-1, 3)[:, ::-1].ravel().tolist())
 def wave(p, k, a, s=0): return a * (np.sin(p[..., 0] / k + s) * np.sin(p[..., 2] / k * 1.3 + s * 2) + .5 * np.sin(p[..., 0] / k * 2.3 - p[..., 1] / k * .8 + s) * np.sin(p[..., 2] / k * 1.9 + s))
 
 
@@ -202,7 +205,8 @@ def wave(p, k, a, s=0): return a * (np.sin(p[..., 0] / k + s) * np.sin(p[..., 2]
 def sidirourgeio(far):      # the smith god's door in the rock: a glowing cave between two bronze-shod pillars, an anvil as big as a cart
     m = M(80)
     def f(p): y = p[..., 1]; r = box(p, (0, 9, 11), (19 - .35 * 9, 13, 9.5), 4) + wave(p, 5.2, 1.5, 1) + np.clip(y - 13, 0, 9) * .55 - 1.2; cave = melt(box(p, (0, 3.4, 4), (4.4, 4.0, 9), 1.5), ball(p, (0, 6.4, 4), (4.6, 3.6, 9)), k=1.2); return np.maximum(r, -cave)
-    crag(m, f, (-23, 0, -3), (23, 22, 24), DARKROCK, far, (.9, 2.0), .6, 3); m.quad((4.9, .1, 7.5), (-4.9, .1, 7.5), (-4.9, 9.8, 7.5), (4.9, 9.8, 7.5), '#ff7a1e', glow=1); m.quad((4.6, .12, 7.4), (4.6, .12, -1), (-4.6, .12, -1), (-4.6, .12, 7.4), '#c8501a', glow=.7, both=True)
+    if far is None: return crag(m, f, (-23, -4, -3), (23, 22, 24), DARKROCK, False, (.8, 1.9), .6, 3)
+    m.quad((4.9, .1, 7.5), (-4.9, .1, 7.5), (-4.9, 9.8, 7.5), (4.9, 9.8, 7.5), '#ff7a1e', glow=1); m.quad((4.6, .12, 7.4), (4.6, .12, -1), (-4.6, .12, -1), (-4.6, .12, 7.4), '#c8501a', glow=.7, both=True)
     for e in (-1, 1): B.drum(m, e * 5.6, 0, -1.6, .85, 8.2, 16 if not far else 8, '#6a5a50', '#b57a34', order='doric')
     m.box(0, 9.0, -1.6, 14, 1.4, 2.4, '#6a5a50'); m.box(0, 9.25, -1.6, 14.1, .8, 2.5, '#b57a34'); m.box(0, 0, -4.6, 2.4, 1.0, 1.5, '#4a3f38'); m.box(0, 1.0, -4.6, 1.3, .7, .9, '#3a3633'); m.box(0, 1.7, -4.6, 3.0, .7, 1.2, '#57524e', gloss=.5); m.lathe(1.5, 2.05, -4.6, [(.34, 0), (.01, 1.2)], 6, '#57524e', axis=(1, 0, 0)); m.box(-.3, 2.4, -4.6, .9, .18, .3, '#ffb050', glow=1); m.rod((2.3, .2, -5.4), (1.0, 2.9, -4.9), .10, .10, 6, B.WOOD); m.box(.9, 2.7, -4.9, 1.1, .6, .6, '#6a6560', gloss=.4)
     [m.lathe(x, 0, z, [(.6, 0), (.8, .5), (.7, .55), (.3, .75, '#ffcf5a')], 8, '#ff6a18', glow=1) for x, z in ((-3.4, -4.2), (3.9, -3.4))]; return m
@@ -211,15 +215,17 @@ def sidirourgeio(far):      # the smith god's door in the rock: a glowing cave b
 @thing('atlas', 'gods', 2200, 0)
 def atlas(far):      # Atlas: his feet beside the road, his hands under a slab of the mountain that hangs over it (the road runs along x at z −11 … −3: the model stands on its left edge, the cliff on the right)
     m = M(81); s = 9.2; J = dict(r=[(.21, 1.45, 0), (.40, 1.62, -.04), (.27, 1.92, -.08)], l=[(-.21, 1.45, 0), (-.40, 1.62, -.04), (-.27, 1.92, -.08)], kl=[(-.10, .93, 0), (-.20, .52, -.16), (-.22, .07, .02)], kr=[(.10, .93, 0), (.20, .52, -.10), (.24, .07, .12)]); c = '#a59a88'
-    statue(m, J, 12000 if not far else 2400, .013 if not far else .028, robe='skirt', cloak=False, col=c, scale=s, at=(0, 0, 0), beard=True, lean=.10); m.box(0, -2.0, 0, 8.5, 2.1, 7, ROCK[1])
+    if far is not None: statue(m, J, 12000 if not far else 2400, .013 if not far else .028, robe='skirt', cloak=False, col=c, scale=s, at=(0, 0, 0), beard=True, lean=.10); m.box(0, -2.0, 0, 8.5, 2.1, 7, '#8f8676')
     def f(p): y = p[..., 1]; slab = box(p, (0, 24.0, -13), (15, 5.6, 17), 3.5) + wave(p, 6, 1.3, 2) + np.clip(19.2 - y, 0, 3) * .8; wall = box(p, (0, 10, -29), (17, 17, 8.5), 4) + wave(p, 5, 1.4, 5); notch = box(p, (0, 8, -8.5), (40, 9.6, 11.6), 2); return np.maximum(np.minimum(slab, wall), -notch)
-    crag(m, f, (-19, 0, -39), (19, 31, 6), ROCK, far, (1.0, 2.3), .7, 5, out=.45); m.box(0, 17.75, -10, 22, .3, 26, B.tint(ROCK[3], .8)); return m
+    if far is None: m = M(81); under(m, f, (-19, 14, -39), (19, 31, 6), ROCK, (.9, 2.2), .6, 9, .45); return crag(m, f, (-19, -4, -39), (19, 31, 6), ROCK, False, (.9, 2.2), .6, 5, out=.45)
+    return m
 
 
 def cleft(far, e):      # one half of the rock that Zeus split: its inner face black and fused, veins of light still in it
     m = M(82 + e)
     def f(p): x = p[..., 0] * e; y = p[..., 1]; top = 34 + 5 * np.sin(p[..., 2] * .21 + e); face = 0.9 * np.sin(y * .55 + 1.2 * np.sin(p[..., 2] * .4)) + .7 * np.sin(p[..., 2] * .8 + y * .3); r = box(p, (e * 14, 15, 0), (13.5, 22, 15), 6) + wave(p, 5.5, 1.8, e) + np.clip(y - 6, 0, 40) * .16 * (x > 4) + np.maximum(y - top, 0); return np.maximum(r, (.4 + .10 * y * 0 + face * .5) - x)
-    crag(m, f, (-31, 0, -19), (31, 41, 19), ROCK, far, (1.1, 2.6), .7, 8 + e, out=.45); R = np.random.default_rng(3 + e)
+    if far is None: return crag(m, f, (-31, -12, -19), (31, 41, 19), ROCK, False, (1.0, 2.5), .6, 8 + e, out=.45)
+    R = np.random.default_rng(3 + e)
     for k in range(9 if not far else 4):      # the bolt's veins
         z, y = R.uniform(-9, 9), R.uniform(3, 9); x = e * .35
         for i in range(6): z1, y1 = z + R.uniform(-1.8, 1.8), y + R.uniform(1.4, 3.6); m.rod((x, y, z), (x, y1, z1), .13, .09, 4, '#bfe4ff'); m.K[-10:] = [(255, 0, 0, 0)] * 10; z, y = z1, y1
@@ -227,12 +233,23 @@ def cleft(far, e):      # one half of the rock that Zeus split: its inner face b
 thing('schisma_l', 'gods', 2600, 0)(lambda far: cleft(far, 1)); thing('schisma_r', 'gods', 2600, 0)(lambda far: cleft(far, -1))
 
 
-@thing('titanas', 'gods', 3000, 0)
-def titanas(far):      # the Titan who sleeps in the mountainside: brow, nose, lips and beard of rock, 30 m high, one hand on the slope
-    m = M(84); s = 128.; hd = lambda p: F.head(p, None, True, at=(0, 0, 0)); lo, hi = (-.105, -.19, -.14), (.105, .12, .06); q = 1 / s
-    def f(p): y = p[..., 1]; b = hd(p) ; return melt(b + .0022 * np.sin(y * 210 + 3 * np.sin(p[..., 0] * 40)), box(p, (0, -.03, .035), (.115, .155, .03), .02) + .006 * np.sin(p[..., 0] * 70) * np.sin(y * 60), k=.018)
-    def col(V, N): y = V[:, 1]; b = np.sin(y * 170 + 2.5 * np.sin(V[:, 0] * 30)) * .5 + .5; C = rgb('#9a8f7d') + (rgb('#b9ae9a') - rgb('#9a8f7d')) * b[:, None]; g = (N[:, 1] > .62)[:, None]; return np.where(g, rgb('#6d7246'), C)
-    skin(f, lo, hi, .0040 if not far else .009, 15000 if not far else 3000, col, m, ao=(.012, 4), scale=s, at=(0, 21, 0), floor=False, dark=.36); return m
+def titanas():      # the Titan who sleeps in the mountainside: brow, nose, lips and beard of rock, 50 m high
+    m = M(84); s = 205.; hd = lambda p: F.head(p, None, True, at=(0, 0, 0))
+    def f(p): y = p[..., 1]; back = ball(p, (0, -.02, .085), (.19, .20, .115)) + .008 * np.sin(p[..., 0] * 60 + 2 * np.sin(y * 30)) * np.sin(y * 50); return melt(hd(p) + .0020 * np.sin(y * 190 + 3 * np.sin(p[..., 0] * 40)), back, k=.022)
+    def col(V, N): y = V[:, 1]; b = np.sin(y * 170 + 2.5 * np.sin(V[:, 0] * 30)) * .5 + .5; C = rgb('#978c7a') + (rgb('#b3a893') - rgb('#978c7a')) * b[:, None]; return np.where((N[:, 1] > .68)[:, None], rgb('#6d7246'), C)
+    skin(f, (-.20, -.23, -.14), (.20, .19, .16), .0042, 17000, col, m, ao=(.012, 4), scale=s, at=(0, 24, 0), floor=False, dark=.34); return m
+
+
+def poseidon():      # the sea god, waist-deep in the bay, five hundred metres over the water
+    m = M(85); s = 640.; J = dict(r=[(.20, 1.43, 0), (.38, 1.33, -.06), (.44, 1.58, -.14)], l=[(-.20, 1.43, 0), (-.36, 1.20, -.10), (-.34, 1.10, -.36)]); hue = '#8fb3ae'; at = (0, -.93 * s, 0)
+    carve = F.carve; hi = F.HI(J); carve(m, lambda p: np.maximum(F.body(p, J, None, True), .80 - p[..., 1]), lambda p: F.head(p, 'curls', True), 15000, .013, hue, (-hi[0], .78, -.62), hi, s, at, 0, gold_head=lambda V: np.abs(V[:, 1] - 1.735) < .014)
+    P = lambda x, y, z: (x * s, at[1] + y * s, z * s); m.rod(P(.44, .60, -.18), P(.44, 1.98, -.18), .017 * s, .015 * s, 8, GOLD); m.rod(P(.31, 1.98, -.18), P(.57, 1.98, -.18), .016 * s, .016 * s, 6, GOLD); [m.rod(P(.44 + e * .13, 1.98, -.18), P(.44 + e * .13, 2.22 + .06 * (e == 0), -.18), .016 * s, .003 * s, 6, GOLD) for e in (-1, 0, 1)]
+    R = np.random.default_rng(4)      # white water round him
+    for r_, h, c in ((.46, 20, '#e8f2f1'), (.72, 11, '#cfe3e4'), (1.05, 6, '#b7d3d8')):
+        n = 60; a = np.arange(n) / n * 6.283; q = 1 + .10 * np.sin(a * 5 + r_ * 9) + .06 * np.sin(a * 11 + 2); y = h * (.55 + .45 * np.sin(a * 7 + r_ * 5) ** 2)
+        for k in range(n):
+            j = (k + 1) % n; u = lambda i, w, hh: (math.sin(a[i]) * r_ * q[i] * w * s, hh, math.cos(a[i]) * r_ * q[i] * w * s * .8); m.quad(u(k, .86, 1), u(j, .86, 1), u(j, 1, y[j]), u(k, 1, y[k]), c, both=True); m.quad(u(k, 1, y[k]), u(j, 1, y[j]), u(j, 1.12, 1), u(k, 1.12, 1), c, both=True)
+    return m
 
 
 # ================================================================

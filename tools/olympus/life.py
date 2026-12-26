@@ -1,5 +1,5 @@
 """Who is about: townspeople, the feast, pilgrims at the shrines, a crowd in white at the gods' gate; birds. Then the kit is handed to the scene."""
-from olympus import plan
+from olympus import plan, way as W
 
 
 def apply(S, api):
@@ -18,4 +18,10 @@ def apply(S, api):
     dove = {'spreadM': 8, 'riseM': 32, 'span': .7, 'body': '#f6f3ec', 'back': '#e8e4da', 'wing': '#fbf9f4'}; crow = {'spreadM': 9, 'riseM': 30, 'span': .9, 'body': '#25242a', 'back': '#1d1c22', 'wing': '#2c2b32'}
     S['groundFlocks'] = [{'atM': m, 'side': sd, 'lat': l, 'count': n, **b} for m, sd, l, n, b in ((1440, 'left', 13, 26, dove), (10240, 'left', 17, 24, crow), (15760, 'left', 22, 30, dove), (20560, 'right', 14, 34, dove))]
     S['fireflies'] = {'zones': [{'fromM': 4050, 'toM': 5900, 'perM': .5, 'k': 1.0}], 'colors': ['#ffe9a0', '#c8f0c0', '#fff4d0']}
+    # Zeus: far strokes first, then the one that splits the rock just before the road runs through it
+    C = plan.CLEFT; S['skyBolts'] = [{'fromM': f, 'atM': m, 'right': r, 'upM': u, 'highM': h, 'width': w, 'lean': l, 'flash': k, 'seed': s, 'sparks': n} for f, m, r, u, h, w, l, k, s, n in (
+        (8900, 9500, 700, -20, 700, 4, 160, .22, 3, 0), (9780, 10700, -520, -60, 700, 4, -140, .26, 5, 0), (10620, 11400, 640, 0, 700, 4, 120, .24, 8, 0), (11180, 11640, 190, 60, 520, 3, -110, .40, 13, 0), (12130, 12900, -620, -60, 700, 4, 150, .28, 21, 0), (12560, 13180, 260, 30, 560, 3.2, 130, .34, 34, 0), (13180, 13900, -500, -40, 700, 4, 110, .30, 55, 0), (C - 96, C, 0, 33, 460, 4.2, 70, .72, 71, 260))]
+    # Pegasus: up out of the cloud, along beside the rider, and away to the palace
+    S['wingedHorse'] = {'file': 'models/olympus/pegasus.json', 'scale': 2.1, 'beatS': 1.7, 'keys': [[13800, 90, -120, -70], [13960, 46, -34, 2], [14120, 21, -10.5, 4.5], [14420, 17, -9, 3.6], [14700, 20, -9.5, 4.4], [14980, 17, -9, 3.8], [15200, 30, -14, 9], [15420, 120, -60, 45], [15640, 420, -160, 130]]}
+    S['lampPools'] = {'points': [[*W.at(m, r), rad, k] for m, r, rad, k in ((plan.FORGE + 4, 16, 17, 1.), (plan.FORGE - 10, 9, 10, .6))], 'fromM': 0, 'color': '#ff8a3a', 'k': 1.0}
     S['roadKit'] = {'kit': 'models/olympus/town.json', 'kits': ['models/olympus/gods.json'], 'items': G.items, 'lie': {'ampeli': 6, 'toichos': 4, 'kagkelo': 4}, 'shadow': {'none': ['amforeis', 'erma']}, 'bare': G.bare, 'live': True}

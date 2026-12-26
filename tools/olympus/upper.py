@@ -9,16 +9,21 @@ def look_at(m, right, m2, right2=0.):
     (a, b), (c, d) = W.at(m, right), W.at(m2, right2); x0, y0 = W.xy(a, b); x1, y1 = W.xy(c, d); return math.degrees(math.atan2(x1 - x0, y1 - y0))
 
 
+def SPOTS():
+    """the rocks that go with things in the kit: name → (model, metre, metres right, which way it looks, over the road)"""
+    A, C, Fo = plan.ATLAS, plan.CLEFT, plan.FORGE
+    return {'forge': (lambda K: K.sidirourgeio(None), Fo + 14, 27, look_at(Fo + 14, 27, Fo - 60), -.7), 'atlas': (lambda K: K.atlas(None), A, -9.8, W.head(A) + 90, -.15), 'schisma_l': (lambda K: K.cleft(None, 1), C, 5.7, W.head(C), -2.4), 'schisma_r': (lambda K: K.cleft(None, -1), C, -5.7, W.head(C), -2.4)}
+
+
 def apply(S, api):
     G = api['G']; R = random.Random(77); put = G.put; I = G.items; y = lambda m, d=0.: round(W.ele(m) + d, 2)
-    I.append(off_road('sidirourgeio', plan.FORGE + 14, 27, look_at(plan.FORGE + 14, 27, plan.FORGE - 60), y=y(plan.FORGE + 6, -.7))); G.bare.append([plan.FORGE + 10, 18, 18]); [put('pyr', m, sd, 6.8, gap=.1, scale=1.2) for m in (8230, 8290, 8350) for sd in ('left', 'right')]; [put('kionas2', m, 'left', 9.5, rot=R.uniform(0, 90)) for m in (8560, 8900)]
+    I.append(off_road('sidirourgeio', plan.FORGE + 14, 27, look_at(plan.FORGE + 14, 27, plan.FORGE - 60), y=y(plan.FORGE + 14, -.7))); G.bare.append([plan.FORGE + 10, 18, 18]); [put('pyr', m, sd, 6.8, gap=.1, scale=1.2) for m in (8230, 8290, 8350) for sd in ('left', 'right')]; [put('kionas2', m, 'left', 9.5, rot=R.uniform(0, 90)) for m in (8560, 8900)]
     # Medusa's garden: men of stone all over the bare ground, more of them the nearer to her
     a, b = plan.GARDEN; n = 0
     for i in range(260):
-        m = a + (b - a) * R.random() ** .75; sd = R.choice(('left', 'right')); l = 7.6 + 21 * R.random() ** 1.5
-        if n < 74 and put(f'polemistis{R.randrange(4)}', m, sd, l, face='along', rot=R.uniform(-50, 50), gap=1.4, scale=R.uniform(.98, 1.12), up=-.05): n += 1
-    I.append(off_road('gorgo', plan.GORGO, 20, look_at(plan.GORGO, 20, plan.GORGO - 190), y=y(plan.GORGO, -.5)))
-    I.append(off_road('titanas', plan.TITAN, plan.FACE, look_at(plan.TITAN, plan.FACE, plan.TITAN - 170), y=y(plan.TITAN, -3.)))
+        m = a + (b - a) * R.random() ** .75; sd = R.choice(('left', 'right')); l = 6.9 + 17 * R.random() ** 1.7
+        if n < 92 and put(f'polemistis{R.randrange(4)}', m, sd, l, face='along', rot=R.uniform(-50, 50), gap=1.4, scale=R.uniform(.98, 1.12), up=-.05): n += 1
+    I.append(off_road('gorgo', plan.GORGO, 33, look_at(plan.GORGO, 33, plan.GORGO - 210), y=y(plan.GORGO, -.8), scale=1.9))
     I.append(off_road('atlas', plan.ATLAS, -9.8, W.head(plan.ATLAS) + 90, y=y(plan.ATLAS, -.15)))
     for a_, s in (('schisma_l', 5.7), ('schisma_r', -5.7)): I.append(off_road(a_, plan.CLEFT, s, W.head(plan.CLEFT), y=y(plan.CLEFT, -2.4)))
     # the temple over the clouds
