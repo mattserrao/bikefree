@@ -44,7 +44,7 @@ def roof(m, w, d, y, rise, col, over=.45, hip=0., z0=0.):
 
 
 def ends(m, w, d, y0, y, rise, col, hip):      # the two side walls, up to the slates
-    for t in (-1, 1): x = t * w / 2; m.face((x, y0, 0), (x, y0, d), (x, y, d), (x, y, 0), col, (t, 0, 0)); hip or m.tri((x, y, 0), (x, y, d), (x, y + rise, d / 2), col, (t, 0, 0)); d > 9.5 and [(m.box(x + t * .02, h, z, .08, 1.55, 1.15, QUOIN), m.box(x + t * .04, h + .1, z, .10, 1.3, .9, GLASS)) for z in (d * .28, d * .72) for h in ((1.3, 4.1) if y > 5 else (1.3,))]
+    for t in (-1, 1): x = t * w / 2; m.face((x, y0, 0), (x, y0, d), (x, y, d), (x, y, 0), col, (t, 0, 0)); hip or m.tri((x, y, 0), (x, y, d), (x, y + rise, d / 2), col, (t, 0, 0)); d > 8.5 and [(m.box(x + t * .02, h, z, .08, 1.55, 1.15, QUOIN), m.box(x + t * .04, h + .1, z, .10, 1.3, .9, GLASS)) for z in (d * .28, d * .72) for h in ((1.3, 4.1, 7.1) if y > 8.8 else (1.3, 4.1) if y > 5.5 else (1.3,))]; d > 8.5 and not hip and (m.box(x + t * .02, y + rise * .22, d / 2, .08, 1.15, .95, QUOIN), m.box(x + t * .04, y + rise * .22 + .1, d / 2, .10, .92, .7, GLASS))
 
 
 def window(m, x, y, w, h, far, sh, lit=0, z=0.):
@@ -71,6 +71,8 @@ def maison(seed, wall, sh, w=8.4, floors=3, d=10.5, rise=5.4, col=SLATE, shop=No
         n = 3 if w > 8 else 2; X = [(i - (n - 1) / 2) * w / n * .94 for i in range(n)]
         for s in (-1, 1):      # corner stones, long and short by turns
             m.F(s * w / 2 - (.46 if s > 0 else 0), s * w / 2 + (.46 if s < 0 else 0), .5, top, -.03, QUOIN) if far else [m.F(s * w / 2 - ((.62, .40)[i % 2] if s > 0 else 0), s * w / 2 + ((.62, .40)[i % 2] if s < 0 else 0), .5 + i * .42, .5 + i * .42 + .39, -.03, QUOIN) for i in range(int((top - .5) / .42))]
+        for x in (-w * .24, w * .24):      # the back, over the gardens
+            for q in range(floors): m.box(x, 1.2 + fh * q, d, 1.15, 1.5, .08, QUOIN); m.box(x, 1.3 + fh * q, d + .02, .9, 1.25, .10, GLASS)
         for fl in range(1, floors):
             for i, x in enumerate(X): window(m, x, g + fh * (fl - 1) + .75, 1.0, 1.62 if fl == 1 else 1.4, far, sh, lit=0)
         m.box(0, g + .12, -.05, w, .16, .14, QUOIN)
@@ -117,7 +119,7 @@ def barn(far):      # a hay barn of the high meadows: dry stone, slates between 
 
 @thing('tm_ferme', 520)
 def farm(far):      # a farmhouse: the dwelling and the byre under one long roof
-    m = K(71); w, d, y = 15., 9., 5.6; m.box(0, -1.3, d / 2, w, 1.3 + .5, d, STONED); m.face((-w / 2, .5, 0), (w / 2, .5, 0), (w / 2, y, 0), (-w / 2, y, 0), '#ddd6c8', (0, 0, -1)); m.face((-w / 2, .5, d), (w / 2, .5, d), (w / 2, y, d), (-w / 2, y, d), STONE, (0, 0, 1)); ends(m, w, d, .5, y, 5., STONE, 0); roof(m, w, d, y, 5., SLATE2)
+    m = K(71); w, d, y = 15., 9., 5.6; m.box(0, -1.3, d / 2, w, 1.3 + .5, d, STONED); m.face((-w / 2, .5, 0), (w / 2, .5, 0), (w / 2, y, 0), (-w / 2, y, 0), '#ddd6c8', (0, 0, -1)); m.face((-w / 2, .5, d), (w / 2, .5, d), (w / 2, y, d), (-w / 2, y, d), STONE, (0, 0, 1)); ends(m, w, d, .5, y, 5., STONE if far else hue(STONE, '#000000', .3), 0); roof(m, w, d, y, 5., SLATE2); far or [(rubble(m, 0, d, .4, y, s * w / 2, STONE, s, None, 1), rubble(m, 0, d, y, y + 5, s * w / 2, STONE, s, lambda z: y + 5 * (1 - abs(z - d / 2) / (d / 2)) - .1, 1)) for s in (-1, 1)]
     [window(m, x, h, .95, 1.3, far, '#5f7a60') for x in (-5.8, -3.4, -1.0) for h in ((.95, 3.6) if x != -3.4 else (3.6,))]; m.F(-3.95, -2.85, .1, 2.3, -.05, WOODD); m.F(2.2, 5.0, .1, 3.2, -.05, WOODD); m.F(2.6, 4.6, 3.9, 5.2, -.05, '#2a211a'); m.F(2.65, 4.55, 3.9, 4.7, -.07, '#b79a55'); [dormer(m, x, y + .9, .8, far, SLATE2, '#ddd6c8') for x in (-4.6, -2.0)]; m.box(-6.6, y + 3.6, d / 2, .9, 2.8, 1.2, STONE); return m
 
 
@@ -160,8 +162,8 @@ def walk(far): m = K(76); m.box(0, -.5, 0, 3.56, .60, 4.7, '#8d877a'); m.box(0, 
 @thing('tm_muret', 260, 0)
 def drywall(far):      # 4 m of a field wall, laid dry
     m = K(77); R = m.R
-    if far: m.box(0, -.5, 0, 4.1, 1.35, .6, STONE); return m
-    m.box(0, -.5, 0, 4.06, 1.2, .5, STONED)
+    if far: m.box(0, -1.3, 0, 4.1, 2.15, .6, STONE); return m
+    m.box(0, -1.3, 0, 4.06, 2.0, .5, STONED)
     for j in range(3):
         x = -2.03
         while x < 2.0: w = min(R.uniform(.45, 1.0), 2.05 - x); m.box(x + w / 2, -.12 + j * .30, 0, w - .04, .27, .60 - .03 * j + R.uniform(-.03, .05), hue(STONE, ('#7f7a6f', '#aaa497', '#8b8574')[R.randrange(3)] if hasattr(R, 'randrange') else '#7f7a6f', .6)); x += w
@@ -182,7 +184,7 @@ def rack(far):      # steel racks that hold the snow back, 16 m
 
 @thing('tm_telesiege', 1200)
 def lift(far):      # the chairlift's house: a stone foot, larch boards, a wide roof; the great wheel under its canopy
-    m = K(80); w, d = 13., 8.; m.box(0, -2, d / 2, w, 3.6, d, STONE); m.box(0, 1.6, d / 2, w + .1, 3.0, d + .1, WOODL); m.saddle(-w / 2, w / 2, 0, d, 4.6, 2.6, SLATE2, over=1.2, gable=WOODL); [m.win(x, 2.2, 1.9, 1.5, -.05, far, frame=WHITE, lintel=WOODD, sill=False) for x in (-4.4, -1.6, 4.4)]; m.F(.6, 2.2, 0, 2.6, -.08, '#a8342c'); far or m.word('BAREGES', -3.0, 4.0, -.1, .5, '#a8342c', w=.6)
+    m = K(80); w, d = 13., 8.; m.box(0, -6, d / 2, w, 7.6, d, STONE); m.box(0, 1.6, d / 2, w + .1, 3.0, d + .1, WOODL); m.saddle(-w / 2, w / 2, 0, d, 4.6, 2.6, SLATE2, over=1.2, gable=WOODL); [m.win(x, 2.2, 1.9, 1.5, -.05, far, frame=WHITE, lintel=WOODD, sill=False) for x in (-4.4, -1.6, 4.4)]; m.F(.6, 2.2, 0, 2.6, -.08, '#a8342c'); far or m.word('BAREGES', -3.0, 4.0, -.1, .5, '#a8342c', w=.6)
     m.box(12, 0, d / 2, 1.0, 5.2, 1.0, STONEL); m.box(12, 5.2, d / 2, 9, .7, 3.0, '#a8342c'); m.lathe(14.6, 4.75, d / 2, [(1.9, 0), (2.2, .12), (2.2, .3), (1.9, .42)], 18 if not far else 9, IRON); [m.rod((14.6 + s * 2.1, 4.9, d / 2 + s * 0), (14.6 + s * 2.1, 2.2, d / 2), .05, .05, 4, IRON) for s in (-1, 1)]; [m.box(14.6 + s * 2.1, 1.9, d / 2, .5, .12, 2.0, IRON) for s in (-1, 1)]; [m.box(14.6 + s * 2.35, 2.0, d / 2, .08, .7, 2.0, WOOD) for s in (-1, 1)]; return m
 
 
@@ -236,7 +238,31 @@ def stone(far):      # the stone of the pass, larger than life: a rounded milest
 
 
 for n in ('sv_tisch', 'sv_wasserrad', 'sv_fernrohr', 'sv_kuebel', 'sv_trog', 'sv_wimpel', 'sv_brunnen', 'sv_geier', 'sv_bachfels0', 'sv_bachfels1', 'sv_bachfels2'): KIT[n], REACH[n], FOOT[n] = SV.KIT[n], SV.REACH[n], SV.FOOT[n]
-for n in ('tf_stanca0', 'tf_stanca1', 'tf_stanca2', 'tf_arc', 'tf_stalp', 'tf_banca', 'tf_busteni'): KIT[n], REACH[n], FOOT[n] = TF.KIT[n], TF.REACH[n], TF.FOOT[n]
+for n in ('tf_arc', 'tf_stalp', 'tf_banca', 'tf_busteni'): KIT[n], REACH[n], FOOT[n] = TF.KIT[n], TF.REACH[n], TF.FOOT[n]
+
+
+def boulder(m, size, seed, level, at=(0, 0, 0)):      # a fallen block, its edges worn round: planes that run into each other softly, thin beds, lichen above, earth below
+    g = (1 + 5 ** .5) / 2; V = [np.array(q, float) for q in ((-1, g, 0), (1, g, 0), (-1, -g, 0), (1, -g, 0), (0, -1, g), (0, 1, g), (0, -1, -g), (0, 1, -g), (g, 0, -1), (g, 0, 1), (-g, 0, -1), (-g, 0, 1))]; F = [(0, 11, 5), (0, 5, 1), (0, 1, 7), (0, 7, 10), (0, 10, 11), (1, 5, 9), (5, 11, 4), (11, 10, 2), (10, 7, 6), (7, 1, 8), (3, 9, 4), (3, 4, 2), (3, 2, 6), (3, 6, 8), (3, 8, 9), (4, 9, 5), (2, 4, 11), (6, 2, 10), (8, 6, 7), (9, 8, 1)]
+    for _ in range(level):
+        mid, G = {}, []
+        def half(a, b):
+            k = (min(a, b), max(a, b))
+            if k not in mid: mid[k] = len(V); V.append((V[a] + V[b]) / 2)
+            return mid[k]
+        for a, b, c in F: p, q, r = half(a, b), half(b, c), half(c, a); G += [(a, p, r), (b, q, p), (c, r, q), (p, q, r)]
+        F = G
+    R = np.random.default_rng(seed); D = np.array(V); D /= np.linalg.norm(D, axis=1)[:, None]; n = R.normal(size=(13, 3)); n /= np.linalg.norm(n, axis=1)[:, None]; n = np.r_[n, np.eye(3), -np.eye(3)]; d = np.r_[R.uniform(.74, .98, 13), np.full(6, .92)]
+    k = np.maximum(D @ n.T, 1e-3) / d; r = 1 / (k ** 44).sum(1) ** (1 / 44); wob = sum(np.sin(D @ R.normal(size=3) * f + R.uniform(0, 6)) / f for f in (5, 8, 13)); P = D * (r * (1 + .10 * wob))[:, None]; bed = np.sin((P[:, 1] + .25 * P[:, 0]) * 17); P[:, [0, 2]] *= (1 + .018 * bed)[:, None]; P = P * np.array(size) + [0, size[1] * .3, 0]
+    F = np.array(F); f = np.cross(P[F[:, 1]] - P[F[:, 0]], P[F[:, 2]] - P[F[:, 0]]); s = np.sign((f * P[F].mean(1)).sum()) or 1; N = np.zeros_like(P); [np.add.at(N, F[:, j], f * s) for j in range(3)]; N /= np.linalg.norm(N, axis=1)[:, None] + 1e-9
+    base = np.array(SV.rgb('#8d8a80')); c = base * (.90 + .07 * bed + .10 * wob)[:, None]; up = np.clip((N[:, 1] - .35) / .65, 0, 1); c += (np.array(SV.rgb('#94935f')) - c) * (up * np.clip(.35 + .5 * wob, 0, .6))[:, None]; c *= (.62 + .38 * np.clip((P[:, 1] + .1) / (.5 * size[1]), 0, 1))[:, None]
+    i = len(m.C); m.add(list(P + np.array(at)), list(N), base, [int(v) for t in (F if s > 0 else F[:, ::-1]) for v in t])
+    for j, q in enumerate(c): m.C[i + j] = q
+
+
+for i, sz in enumerate(((1.15, .85, .95), (1.75, 1.2, 1.35), (2.6, 1.8, 2.0))):
+    def rock(far, i=i, sz=sz):
+        m = K(20 + i); m.marks = False; boulder(m, sz, 330 + i, 1 if far else 3); far or [boulder(m, np.array(sz) * k, 350 + i * 5 + j, 2, at=(math.cos(a) * sz[0] * 1.2, 0, math.sin(a) * sz[2] * 1.2)) for j, (a, k) in enumerate(((.6, .30), (2.7, .24), (4.4, .36)))]; return m
+    thing(f'tm_roche{i}', 260)(rock)
 
 
 @thing('tm_passerelle', 260, 0)

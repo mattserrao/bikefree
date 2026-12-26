@@ -25,11 +25,11 @@ def apply(S, api):
     while m < 18500:
         s = R.choice((up(m), up(m), down(m))); l = R.uniform(8.4, 26); k = R.choice((0, 0, 1, 1, 2)); g = 1 if s == 'right' else -1; r = (1.2, 1.9, 2.8)[k]
         rise, near = way.rise(m, g * l, r)
-        if rise < 1.5 * r and near > r + 5.4 and all(abs(m - h) > 13 for h, _ in plan.HUTS) and not any(p - 8 < m < q + 8 for p, q in ((plan.FLOCK - 90, plan.FLOCK + 60), plan.SKI, (17380, 17480), (13130, 13200))) and not (s == down(m) and any(p < m < q for p, q in plan.TERRACES)): it(f'tf_stanca{k}', m, s, l, rot=R.randrange(360), scale=round(R.uniform(.5, .95), 2), up=-.3)
+        if rise < 1.5 * r and near > r + 5.4 and all(abs(m - h) > 13 for h, _ in plan.HUTS) and not any(p - 8 < m < q + 8 for p, q in ((plan.FLOCK - 90, plan.FLOCK + 60), plan.SKI, (17380, 17480), (13130, 13200))) and not (s == down(m) and any(p < m < q for p, q in plan.TERRACES)): it(f'tm_roche{k}', m, s, l, rot=R.randrange(360), scale=round(R.uniform(.5, .95), 2), up=-.3)
         m += R.uniform(14, 46)
     # the torches: rose at the foot, gold under the pass
-    cols = ['#ff5a4a', '#ff7a45', '#ff9a42', '#ffbc48', '#ffd95c', '#ffe88a']; A, B, out = 14420, 18480, []
-    for m in range(A, B, 9): u = (m - A) / (B - A); out.append({'atM': m, 'right': 6.5 if up(m) == 'left' else -6.5, 'color': cols[min(5, int(u * 6))], 'highM': round(15 + 5 * u), 'wideM': round(24 + 8 * u), 'puffs': 8, 'onM': [round(12860 + 190 * u), 14060], 'farM': 3400})
+    cols = ['#f3746a', '#f58c62', '#f6a562', '#f6bf68', '#f6d472', '#f6e48e']; A, B, out = 14420, 18480, []
+    for m, i in [(a + 8 * i, i) for a in range(A, B, 190) for i in range(9)]: u = (m - A) / (B - A); out.append({'atM': m, 'right': 6.5 if up(m) == 'left' else -6.5, 'color': cols[min(5, int(u * 6))], 'highM': round((8 + 3 * i - .37 * i * i) * (1.25 + .4 * u)), 'wideM': round(13 + 5 * u), 'puffs': 13, 'onM': [round(12860 + 190 * u), 14060], 'farM': 3400})
     S['fanSmoke'] = out + [{'atM': m, 'right': (6.4 if up(m) == 'right' else -6.4), 'color': c, 'highM': 8, 'wideM': 6, 'puffs': 26} for m, c in ((17330, '#ffbc48'), (17520, '#ff5a4a'), (17820, '#3f7fd0'), (18420, '#ffd95c'))]
     # the flock
     f = plan.FLOCK; S['herdCrossing'] = [{'atM': f + d, 'from': up(f), 'kind': ['sheep'], 'count': 60, 'flock': True, 'fromLat': 12 + 2 * i, 'toLat': 10, 'leadM': 150, 'clearM': 44, 'fileM': 38, 'slantM': 20, 'scale': 1.2} for i, d in enumerate((-16, -5, 6))]
