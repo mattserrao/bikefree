@@ -4897,6 +4897,14 @@ Second route of the list. One session, no subagents. Scripts: `tools/london/` (g
 - Built in `tools/fuji/`, models in `models/fuji/street.json`. New, off unless asked: `peakShadow` (`js/engine/peak-shadow.js`), `cloudSea.shadow`, `snowPatches[].old` over 1 (ash and grit), trees `kazelarch`, `kazelow`, `dakekanba`, `karekanba`, `wakaba` (`js/engine/fuji-trees.js`).
 - **Review agent 20/30, own score 26/30 after the fixes.** Heaviest of 12 places 157 draws and 1.77 M triangles with shadows (325 draws before). Left: km 10.8–12.3 is plain forest in cloud, km 2–5 is dark before sunrise, the Light version stays greener on the slag. Not checked: real frame rate, motion, a real phone.
 
+## v1.141.0 — Furka Pass: the Pittsburgh treatment (branch `treat-furka-test`, PR #383, 26 Dec)
+
+- Accepted by the owner on 26 Dec 2026. An afternoon that turns to evening on the way up to the ice: Oberwald with its church, a gorge beside the young Rhone, Gletsch as one grand hotel in an empty valley under the glacier of about 1900, a steam train that keeps pace, bends stacked on pale stone walls, an open wall of blue ice with a grotto where a tower breaks off as the ride comes by, the Belvedere in its hairpin, a look back down over the bends, old snow and black-nosed sheep, and a finish that faces the Galenstock in the last light with fires on the pass.
+- Line, distance, climbs and race rules are unchanged. The gates of the climbs are left out where a sight stands behind them.
+- Built by `tools/furka/` (hooked into the end of `furka()` in `alps_scenes.py`): `ground.py`, `kit.py`, `street_kit.py`, `looks.py`, then `cover.py` on main's places file, the scene script, `drop_houses.py` and the scene script again.
+- **New, off unless a scene asks:** `iceBreaks`, `groundMesh.abreast` (no land through the walls of steep stacked legs), `iceTongues[].fineM`, `crackK`, `bandK`, `raceDay.kom[].arch: false`. Black-nosed sheep, marmots, broken granite and a cattle grid in `tools/furka/street_kit.py`.
+- Review 22/30 before its fixes, own score 27/30 after them. **Left:** the falling ice stands out little from the wall behind it, the brook at km 4.9 looks a bit flat, 1.2 km without anything large in the ride check (it does not count the walls).
+
 ## v1.139.0 — Aoraki / Mount Cook: the Pittsburgh treatment (branch `treat-aoraki-test`, PR #384, 26 Dec)
 
 - Accepted by the owner on 26 Dec 2026. First light into a clear morning, straight at one white mountain that grows all the way: Aoraki stands about ten kilometres nearer, Mount Wakefield is let down to a shoulder. Milky turquoise Pukaki with its chapel, the sheep station, an old moraine and its cutting, the braided Tasman, a sea of lupins, beech and a tarn that mirrors the mountain, ski planes, a rock wall with a waterfall, a village of low dark lodges in place of the five-storey blocks. Over the last kilometre ice breaks off the mountain; the finish camera shows it whole.

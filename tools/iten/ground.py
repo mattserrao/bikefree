@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """[iten treatment, 26 Dec 2026] The Elgeyo escarpment as one rides it. The survey's 30 m heights had rounded the cliffs into grass slopes: here the land breaks away beside the road in two great bays down which one sees the floor of the
 Kerio Valley, the wall over the farms stands up again with a notch for its waterfall, and there is even ground for Tambach's street, its running track, the school, the runners' path and Iten's street.
-Run on the committed grid of main (it refuses a second time):   git show origin/main:routes/scenes/iten-terrain.grid.bin.gz > routes/scenes/iten-terrain.grid.bin.gz && python3 tools/iten/ground.py"""
+Run on the grid as it was before this treatment (it refuses a second time):   git show 443573f12:routes/scenes/iten-terrain.grid.bin.gz > routes/scenes/iten-terrain.grid.bin.gz && python3 tools/iten/ground.py"""
 import base64, json, os, subprocess, sys
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -86,7 +86,7 @@ def main():
     G = Grid(PATH); assert NOTE not in G.H.get('provenance', {}).get('edits', []), 'already shaped: check the grid out first'
     A = full(G); H = G.H; ny, nx = A.shape; L = lay(H, ny, nx); B = A.copy(); hole = B < 900; B[hole] = median_filter(B, 9)[hole] if hole.sum() < 4000 else np.maximum(B[hole], 1000); print('holes mended', int(hole.sum())); D = shape(B, L) - A; D = np.where(L['r'] < 6, 0, D); D = np.round(gaussian_filter(D, .6) * S(9, 30, L['r']) + D * (1 - S(9, 30, L['r'])), 2)
     G.each(lambda h, la, lo: h + map_coordinates(D, [(H['north'] - np.broadcast_to(la, h.shape)) / (H['north'] - H['south']) * (ny - 1), (np.broadcast_to(lo, h.shape) - H['west']) / (H['east'] - H['west']) * (nx - 1)], order=1, mode='nearest')); G.save(NOTE); print('raised', D.max().round(1), 'cut', D.min().round(1), 'cells changed', int((np.abs(D) > 1).sum()))
-    d = json.loads(subprocess.check_output(['git', '-C', way.ROOT, 'show', f'origin/main:{FAR}'])); n = d['n']; h = np.frombuffer(base64.b64decode(d['h']), '<i2').reshape(n, n).astype(float) + d['base']; q = (np.arange(n) - (n - 1) / 2) * d['cellM']; la0, lo0 = d['center']; x, z = np.meshgrid(q, q); la, lo = la0 - z / way.K, lo0 + x / (way.K * np.cos(np.radians(la0))); X, Z = way.xz(la, lo); r, m, side, e = way.near(X, Z)
+    d = json.loads(subprocess.check_output(['git', '-C', way.ROOT, 'show', f'443573f12:{FAR}'])); n = d['n']; h = np.frombuffer(base64.b64decode(d['h']), '<i2').reshape(n, n).astype(float) + d['base']; q = (np.arange(n) - (n - 1) / 2) * d['cellM']; la0, lo0 = d['center']; x, z = np.meshgrid(q, q); la, lo = la0 - z / way.K, lo0 + x / (way.K * np.cos(np.radians(la0))); X, Z = way.xz(la, lo); r, m, side, e = way.near(X, Z)
     f = lambda k, w: noise(X, Z, w, k); far = S(12500, 17500, X); ridge = 1 - np.abs(f(41, 5200) * .7 + f(42, 2300) * .3) * 1.5; up = np.maximum(0, h - 1180) * .55 + 620 * np.clip(ridge, 0, 1) ** 1.5 * S(15500, 20500, X) * S(46000, 34000, X); h = h + up * far      # (the Tugen Hills across the valley: higher, with crests, so that the floor lies between two walls)
     h2 = shape(h, dict(x=X, z=Z, r=r, m=m, side=side, e=e), far=True); d['h'] = base64.b64encode(np.clip(np.round(h2 - d['base']), 0, 32767).astype('<i2').tobytes()).decode(); d['shaped'] = NOTE; json.dump(d, open(os.path.join(way.ROOT, FAR), 'w'), separators=(',', ':')); print('far land: cut at most', (h2 - h).min().round(), 'raised', (h2 - h).max().round())
 
