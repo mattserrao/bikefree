@@ -1,4 +1,5 @@
 // What the Swartberg brought (tools/swartberg/): walls laid dry, beds folded like cloth, a gorge whose walls look at the road; and that the routes made from its old scene still are. [swartberg treatment, 26 Dec 2026]
+import { ENGINE_ROUTES } from '../js/engine/routes.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
