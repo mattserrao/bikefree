@@ -55,7 +55,7 @@
   "boards": [],
   "paving": [{"fromM": 11570, "toM": 11645, "reachM": 9, "color": "#8d8272", "mesh": false, "town": false}],
   "road": {"markings": "us", "surface": "worn", "zones": [{"fromM": 0, "toM": 4460, "surface": "worn", "tone": 0.96, "warm": 0.04, "pavedM": 6.2, "centre": 1, "patches": 0.25}, {"fromM": 4460, "toM": 5900, "surface": "worn", "tone": 1.14, "warm": 0.04, "pavedM": 6.2, "centre": 1, "patches": 0.1}, {"fromM": 5900, "toM": 11380, "surface": "patched", "tone": 1.0, "warm": 0.04, "pavedM": 6.2, "centre": 1, "patches": 0.4}, {"fromM": 11380, "toM": 11860, "surface": "fresh", "tone": 1.05, "warm": 0.04, "pavedM": 7.4, "centre": 1, "patches": 0.2, "edges": true}, {"fromM": 11860, "toM": 14900, "surface": "worn", "tone": 1.08, "warm": 0.04, "pavedM": 6.2, "centre": 1, "patches": 0.2}, {"fromM": 14900, "toM": 19910, "surface": "fresh", "tone": 0.95, "warm": 0.04, "pavedM": 6.2, "centre": 1, "patches": 0.2}]},
-  "finishView": {"coastM": 26, "brakeMps2": 3.4, "side": "left", "pushM": 4, "liftM": 5.5, "pitchDeg": 14, "arcM": 7, "arcUpM": 3, "bearingDeg": 137.2},
+  "finishView": {"coastM": 26, "brakeMps2": 3.4, "side": "left", "pushM": 4, "liftM": 5.5, "pitchDeg": 7, "arcM": 7, "arcUpM": 3, "bearingDeg": 145.2},
   "preview": {"positionM": 14900, "camera": "chase"},
   "frontRow": {"sets": []},
   "sea": false,

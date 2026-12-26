@@ -104,4 +104,4 @@ def apply(S, api):
     from .paint import BOX
     S['landPaint'] = {'file': 'textures/land/giants.webp', 'box': BOX, 'nearM': 3.8}
     S['roadStub'] = {'lengthM': 5}      # (the road's own surface goes on)
-    S['finishView'] = {'coastM': 26, 'brakeMps2': 3.4, 'side': 'left', 'pushM': 4, 'liftM': 5.5, 'pitchDeg': 14, 'arcM': 7, 'arcUpM': 3, 'bearingDeg': round((way.head(END - 30) + 172) % 360, 1)}      # (back along the lanterns and the lit trunks)
+    S['finishView'] = {'coastM': 26, 'brakeMps2': 3.4, 'side': 'left', 'pushM': 4, 'liftM': 5.5, 'pitchDeg': 7, 'arcM': 7, 'arcUpM': 3, 'bearingDeg': round((way.head(END - 30) + 180) % 360, 1)}      # (back along the lanterns and the lit trunks)
