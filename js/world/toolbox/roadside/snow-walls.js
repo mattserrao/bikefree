@@ -1,5 +1,5 @@
 // Snow cut through by the blowers: one unbroken wall along each side of a mountain road, from rags in the grass to over a rider's head. [glockner treatment, 24 Dec 2026]
-// Scene field: mountainRoad.snowWalls: { fromM, stepM (10), left: [height in dm at each step], right: […], latL / latR ([dm from the road's middle], or one number latM, 4.7), backM (12: how far the snow runs out behind), ragsToM (0: up to here low snow lies in rags, with gaps), seed }.
+// Scene field: mountainRoad.snowWalls: { fromM, stepM (10), left: [height in dm at each step], right: […], latL / latR ([dm from the road's middle], or one number latM, 4.7), backM (12: how far the snow runs out behind), ragsToM (0: up to here low snow lies in rags, with gaps), seed, crisp ([stelvio treatment] its foot goes straight down into the ground: a clean line along uneven gravel) }.
 // The cut face shows the winter's layers, the step each pass of the blower left, a lip that leans over the road, meltwater and grit at its foot; behind the lip the snow lies on the ground to a ragged edge.
 // Off unless a scene asks. One mesh each 180 m, both sides; it casts a shadow.
 import * as THREE from '../../../../vendor/three.js';
@@ -19,8 +19,8 @@ const CUT = 180, PASS = 1.55;      // how much a blower takes in one pass
  * One cross-section: [how far from the wall's foot, height over the road, how much of a cut face it is] for each row but the back's.   pure
  * h: the wall's height; k: 0 a heap, 1 a cut wall
  */
-export function section(h, s, seed) {
-  const k = ez(.7, 1.7, h), out = [[-.52, -.20, 1], [-.26, Math.min(.03, h * .1), 1], [-.03, Math.min(.22, h * .3), 1]], heap = (v) => (1 - k) * Math.sqrt(v) * h * 1.35;
+export function section(h, s, seed, crisp = false) {
+  const k = ez(.7, 1.7, h), out = [crisp ? [-.29, -.75, 1] : [-.52, -.20, 1], [-.26, Math.min(.03, h * .1), 1], [-.03, Math.min(.22, h * .3), 1]], heap = (v) => (1 - k) * Math.sqrt(v) * h * 1.35;
   for (let j = 1; j <= FACE; j++) {
     const v = j / FACE, y = Math.min(.22, h * .3) + (h - Math.min(.22, h * .3)) * v, pass = Math.floor(y / PASS + .12), ledge = pass * .07, wave = (n1(s / 7 + y * .22, seed) - .5) * .42 + (n1(s / 2.3 - y * .5, seed + 3) - .5) * .13;
     const melt = .09 * Math.sin(y * 5.1 + n1(s / 11, seed + 5) * 5) + .05 * Math.sin(y * 11.7 + n1(s / 5, seed + 6) * 4); out.push([heap(v) + k * ((ledge + wave * Math.min(1, v * 2 + .25) + melt * .8) * Math.min(1, h / 2.5) - .10 * h * v * v * .35), y, 1]);
@@ -46,7 +46,7 @@ export function snowWalls(road, cfg, end, clear = () => 99) {
     for (const sd of [-1, 1]) { let was = false; for (let i = -1; i <= n + 1; i++) {
       const s = c + (to - c) * i / n, seed = o.seed + (sd > 0 ? 40 : 0), p = way(s), rm = roomAt(s, sd), full = wall(s, sd), raw = Math.min(full * (s < o.ragsToM ? 1 - (1 - ez(.30, .70, n1(s / 19, seed + 31))) * (1 - ez(.6, 1.1, full)) : 1), rm * .72), on = raw > .12, out = (l) => [p.x - p.fz * l * sd, p.z + p.fx * l * sd], l0 = foot(s, sd) + .9 * (1 - ez(.1, .7, raw));
       let h = raw * (.90 + .22 * n1(s / 13, seed + 1) - .06 + .10 * (n1(s / 3.1, seed + 2) - .5)); const q = P.length / 3, g0 = L.heightAt(...out(l0 + 1.3)) - p.y; h = Math.max(h, h + (Math.min(h + 2.2, g0 + .5) - h) * ez(.3, 1.4, raw));
-      const w0 = Math.min(o.backM, Math.max(2.2, 3.4 + h * 1.4, (h - g0) * 1.25)) * (.78 + .44 * n1(s / 4.2, seed + 12)) * (.30 + .70 * ez(.1, .8, raw)); const w = Math.min(w0, Math.max(.4, rm)); h = Math.min(h, w * .85 + .15); const X = section(h, s, seed);
+      const w0 = Math.min(o.backM, Math.max(2.2, 3.4 + h * 1.4, (h - g0) * 1.25)) * (.78 + .44 * n1(s / 4.2, seed + 12)) * (.30 + .70 * ez(.1, .8, raw)); const w = Math.min(w0, Math.max(.4, rm)); h = Math.min(h, w * .85 + .15); const X = section(h, s, seed, o.crisp);
       const put = (l, y, f) => { const [x, z] = out(l); P.push(x, y, z); S.push(y - p.y, s, f, h); };
       // a wall that stands back from the road has snow before it, on the ground
       const e0 = 4.45, e1 = l0 + X[0][0], deep = ez(.4, 1.6, e1 - e0); for (let j = 0; j < FLOOR; j++) { const l = e0 + (e1 - e0) * j / FLOOR, g = L.heightAt(...out(deep > 0 ? l : e1)) - p.y; if (deep > 0) put(l, p.y + g + (j ? .10 + .07 * n1(s / 2.7 + j * 5, seed + 23) : -.22) - (1 - deep) * .5 - (on ? 0 : .8), 0); else put(e1, p.y + X[0][1] - (on ? 0 : .8), 1); }

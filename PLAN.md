@@ -4149,12 +4149,19 @@ One damp road surface with about 200 junctions, PPG Place as mirrored glass, the
 - [x] Shared engine: distance to the road line for trees and poles, heights kept for things at sea, homes by their front door, rock, wet roads, own weather on five routes, Uyuni's gold and mirror
 - [ ] Still open: famous sights, repeated faults, the weakest routes (Project doc route-audit-fixes-2026-12-23)
 
-## v1.123.0 — Avenue of the Giants: the Pittsburgh treatment (branch `treat-giants-test`, PR #370, 26 Dec)
+## v1.124.0 — Avenue of the Giants: the Pittsburgh treatment (branch `treat-giants-test`, PR #370, 26 Dec)
 
 - Accepted by the owner on 26 Dec 2026. One day from fog to dusk among redwoods larger than life: a tree ridden straight through, two old bridges over the river bar, a fallen giant from root to crown, a burned grove, a logging show, Weott, elk running beside the rider, Founders Grove, a fern canyon, then lanterns and fireflies to the finish.
 - The line is new: 19.9 km and 108 m up on the real Avenue (CA 254) instead of 38.6 km mostly along the US 101 freeway. Race, segments and achievements follow it. Invented: the river crossing at km 4.5 and back, the places of the burned grove and the meadow, the fireflies, the camp and the trunk over the road.
 - Built in `tools/giants/`, kit in `models/giants/`. New parts, off unless asked: `grandTrees`, `sunBeams`, `fireflies`, `lampPools`, `veilFalls[].tone`, `avenue-redwoods.js`, `bark-skin.js`, elk. `ride_check` now counts `grandTrees` and, on such routes, `roadKit`; `lane_check.py` reads `roadKit` there too.
 - Review 16/30 before its fixes, own score 26 after them. Heaviest place measured on High: 142 draws, 1.84 M triangles, shadows included. Left: the burned grove's new leaves look like ivy, a low rock edge at km 7.24 left, the elk are plain close up, the great tree is in view for only 1.8 % of the ride; frame rate, motion and a real phone not checked.
+
+## v1.123.0 — Stelvio: the Pittsburgh treatment (branch `treat-stelvio-test`, PR #372, 26 Dec)
+
+- **The ride:** `stelvio`, 24.24 km; line, gradients, segments, race rules and the 48 numbered bends as before. Prato at first light, a stream gorge with cut rock, the fort of Gomagoi, a sunlit hamlet, the Ortler (moved about 4 km nearer) over Trafoi with an ice fall, dark woods, Weisser Knott, deep snow from Franzenshöhe, coloured smoke running up the whole wall of bends, walled bends with a find at most of them, an open pass, and a finish view back over every bend.
+- **Work** in `tools/stelvio/`, called from `treated()` in `tools/iconic_scenes.py`; models in `models/stelvio/`.
+- **New parts, off unless asked:** `terraceWalls`, `groundMesh.terraces`, `fanSmoke` keys `onM`, `farM`, `cloudFall` keys `front`, `liftM`, `snowWalls.crisp`. Test: `test/stelvio-parts.test.mjs`.
+- **Review agent 18/30, own score 26/30 after the fixes.** Trafoi 340 to 194 draws with shadows. Ortler 0.7° to 21.6° of the picture. New download 1.6 MB zipped. Not checked: real frame rate, a real phone, motion.
 
 ## v1.122.0 — Roubaix: the Pittsburgh treatment (branch `treat-roubaix-test`, PR #369, 25–26 Dec)
 

@@ -344,6 +344,9 @@ def true_metres(rid, S):
     return S
 def treated(rid, S):
     """[haleakala treatment, 24 Dec 2026] A route's own parts, in metres ridden (tools/haleakala/)."""
+    if rid == 'stelvio':      # [stelvio treatment, 25 Dec 2026] (tools/stelvio/)
+        import stelvio as V
+        return V.dress(S, dict(put=put, R=random.Random(2757)))
     if rid != 'haleakala': return S
     import haleakala as H
     from polish.banks import Banks
