@@ -169,11 +169,7 @@ FINISH_LOOK = {
     'deathroad': (250, 'left', {'pushM': 24}), 'patios': (331, 'left', {'clearM': 300, 'liftM': 42, 'pushM': 14, 'pitchDeg': -9}), 'nuwaraeliya': (25, 'left', {'clearM': 90}), 'flanders': (195, 'left', {'liftM': 15}), 'haivan': (26, 'left', {'liftM': 6, 'pushM': 9}), 'jaizkibel': (80, 'right', {'liftM': 12}),
     'paris': (295, 'left', {'turnDeg': 14, 'liftM': 1, 'pushM': -7, 'pitchDeg': 6, 'arcM': 3, 'arcUpM': .5, 'swingS': 5}), 'jebeljais': (90, 'right', {'liftM': 26, 'pitchDeg': -6}),
     'dades': (345, 'left', {}), 'letras': (183, 'left', {}),
-<<<<<<< HEAD
-    'tourmalet': (195, 'right', {}), 'icefields': (5, 'right', {'clearM': 150}), 'hanoi': (272, 'right', {'clearM': 150, 'pushM': 14, 'liftM': 7}),
-=======
-    'tourmalet': (195, 'right', {}), 'hanoi': (258, 'right', {'clearM': 150}),
->>>>>>> origin/main
+    'tourmalet': (195, 'right', {}), 'hanoi': (272, 'right', {'clearM': 150, 'pushM': 14, 'liftM': 7}),
     'hardknott': (46, 'right', {'liftM': 26, 'clearM': 240, 'pushM': 6, 'pitchDeg': 0, 'wideDeg': -27}), 'lemmon': (280, 'left', {'clearM': 90}), 'cocora': (320, 'left', {'clearM': 110}),
     'rastro': (30, 'right', {'clearM': 110}),
 }

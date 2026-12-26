@@ -125,10 +125,11 @@ def jaizkibel():
 
 # ====================================================================================== Sa Calobra
 def sacalobra():
-    END = 10090; FIN = END - 40; NUS = 9550; GAP = 2240
+    from sacalobra import dress, way as W      # [sacalobra treatment, 26 Dec 2026] the ride's own metres, bends smoothed
+    END = int(W.END); FIN = END - 40; NUS = 9502
     R = random.Random(72)
     S = base('sacalobra', 'Sa Calobra', 'Escorca, Mallorca, Spain',
-             'The most beautiful dead end in cycling, climbed from the sea: ten kilometres from the cove of Sa Calobra through olive terraces and bare fluted limestone, hairpin over hairpin, to the knot where the road loops under its own bridge, and the Coll dels Reis. A still, blue May morning.', 7202,
+             'The most beautiful dead end in cycling, climbed from the sea: ten kilometres from the cove of Sa Calobra through olive terraces and bare fluted limestone, hairpin over hairpin, to the knot where the road loops under its own bridge, and the Coll dels Reis. A clear May morning, warm on the pale rock.', 7202,
              ['models/espana/calobra.json', 'models/italia/kit.json'])
     S['sea'] = True; S['oceanSide'] = 'left'
     S['roadAlign'] = {'turns': {'minRadiusM': 11, 'maxShiftM': 5, 'marginM': 25}}
@@ -149,32 +150,22 @@ def sacalobra():
     S['weather'] = {'presets': ['clear', 'clouds'], 'labels': {'clear': 'A still May morning', 'clouds': 'Cloud on the Tramuntana'}}
     S['water'] = {'lakeReachM': 3000}
     S['road'] = {'markings': 'fr', 'surface': 'worn', 'zones': [{'fromM': 0, 'toM': 420, 'surface': 'worn', 'tone': 1.3, 'warm': .2, 'pavedM': 5.4, 'centre': 0, 'edges': False}, {'fromM': 420, 'toM': END, 'surface': 'worn', 'tone': 1.32, 'warm': .2, 'pavedM': 5.8, 'centre': 0, 'patches': .15}]}
-    S['groundMesh'].update(easeM=[9, 34], fineRoad=True); S['switchbacks'] = True; S['hairpinWalls'] = {'minDropM': 1, 'parapetM': .55, 'color': '#c2b494', 'skip': [[9528, 9574]]}
+    S['groundMesh'].update(easeM=[9, 34], fineRoad=True); S['switchbacks'] = True; S['hairpinWalls'] = {'minDropM': 1, 'parapetM': .55, 'color': '#c2b494', 'skip': [[9470, 9540]]}
     S['verge']['markers']['climbs'] = [{'name': 'Coll dels Reis', 'fromM': 0, 'toM': END}]; S['verge']['debris'] = [{'fromM': 1500, 'toM': END - 200, 'density': .45}]
     STON = ['#c2b494', '#b3a584', '#cfc2a4']
     S['mountainRoad'].update(guardwalls=[{'fromM': a, 'toM': b, 'dropM': 3, 'openAtBuildingsM': 12, 'stones': STON} for a, b in ((500, 9380), (9600, FIN - 60))], culverts={'fromM': 400, 'toM': END, 'minDepthM': 3.5, 'maxCount': 20}, chevrons={'fromM': 700, 'chevronDeg': 70})
-    S['bridges'] = [{'fromM': 9532, 'toM': 9568, 'name': 'Nus de sa Corbata', 'style': 'nus'}]; S['bridgeColors'] = {'structure': '#bfb191', 'rail': '#cabd9f'}
+    S['bridges'] = [{'fromM': 9482, 'toM': 9524, 'name': 'Nus de sa Corbata', 'style': 'nus'}]; S['bridgeColors'] = {'structure': '#bfb191', 'rail': '#cabd9f'}
     S['buildingKit'] = kit([{'preset': 'mallorquin'}])
     S['paving'] = [{'fromM': 0, 'toM': 160, 'reachM': 15, 'color': '#c2b79c', 'pattern': 'slab'}, {'fromM': FIN - 110, 'toM': END, 'reachM': 15, 'color': '#bdb196', 'pattern': 'plain'}]
-    S['raceDay'] = race(FIN, END, [(0, 160, .5, 2, .65, 'Port de Sa Calobra'), (7900, 8060, .3, 1, .8, 'Sa Volta Llarga'), (NUS - 170, NUS + 130, .7, 2, .9, 'Nus de sa Corbata'), (FIN - 330, FIN - 120, .8, 2, .92, 'Últimes corbes'), (FIN - 120, END, 1.2, 3, .95, 'Coll dels Reis')],
+    S['raceDay'] = race(FIN, END, [(0, 160, .5, 2, .65, 'Port de Sa Calobra'), (7900, 8060, .3, 1, .8, 'Sa Volta Llarga'), (NUS - 60, NUS - 24, .5, 1, .9, 'Nus de sa Corbata'), (FIN - 330, FIN - 120, .8, 2, .92, 'Últimes corbes'), (FIN - 120, END, 1.2, 3, .95, 'Coll dels Reis')],
                         ['ÀNIMS!', 'AMUNT!', 'VINGA!', 'SA CORBATA', 'VINT-I-SIS REVOLTS', 'SA CALOBRA ♥'], 72, [ES] * 3 + [['h', '#f0b81e', '#b8202c', '#f0b81e', '#b8202c', '#f0b81e', '#b8202c', '#f0b81e']] * 2, kom=[(FIN - 60, 'Coll dels Reis')])
     S['raceDay']['kmToGo'] = [5, 4, 3, 2, 1]
     S['raceDay']['barriers'] = [{'fromM': 0, 'toM': 130}, {'fromM': FIN - 150, 'toM': END}]
     S['boards'] = [info(40, 'Pujada de sa Corbata', 'Coll dels Reis', '10,1 km · 7 %'), *town(250, 'Sa Calobra'), info(2100, 'Cala Tuent', '3 km', side='right'), info(7900, 'Sa Volta Llarga', 'alt. 525 m'), info(NUS - 260, 'Nus de sa Corbata', '270°'), col(FIN - 30, 'Coll dels Reis', 682)]
-    side = I.uphill('sacalobra', .5); opp = {'right': 'left', 'left': 'right'}; up = lambda m: side(m) or 'right'; P = S['place']
-    P += [pinned('es_nus', 39.832019, 2.815954, 44, yAbs=655.9), pinned('es_barcoll', 39.83199, 2.81628, 224, clearM=14, boxM=[16, 12]), put('es_torre', 1010, 'left', 70, clearM=8), put('es_chiringuito', 128, 'right', 11, clearM=7, unlessBuilt=3), put('es_chiringuito', 1560, 'left', 12, clearM=7, unlessBuilt=5)]
-    P += [put('es_llaut', m, sd, l, rot=r, clearM=4, unlessBuilt=2) for m, sd, l, r in ((24, 'right', 8, 20), (32, 'right', 8.4, 35), (96, 'right', 12, 15), (103, 'right', 12.5, 30))]
-    P += [put('es_autocar', m, sd, 7.2, facing='along', rot=0 if sd == 'right' else 180, clearM=6, unlessBuilt=3) for m, sd in ((520, 'left'), (534, 'left'), (FIN - 185, 'right'))]
-    # ([shared rocks, 19 Dec 2026] the fluted rock at the road's edge: S['rocks'], tools/rocks.py; only the two needles at the gap stay)
-    P += [put('es_aguja', GAP, sd, 15.5, rot=r, clearM=8, scale=1.0) for sd, r in (('left', 40), ('right', 160))]
-    P += [put('es_cabras', m, up(m), l, clearM=5, unlessBuilt=4) for m, l in ((2700, 11), (4100, 12), (5700, 11), (7200, 11), (8350, 11), (9200, 12))]
-    P += walls('sacalobra', ((300, 900), (1100, 1500), (2600, 3200), (3500, 4700), (4900, 5300)), R, 5.4)
-    P += [put('es_mojon', m, 'right', 4.6) for m in range(1000, 10000, 1000)]
-    P += parked(R, CARS, [(m, up(m)) for m in (440, 462, 474, 1580, 7985, 7997, FIN - 160, FIN - 148)])
     S['life'].update(eagles=3, ravens=6)
     S['finishView'] = {**FINISH_VIEW, 'coastM': 26, 'brakeMps2': 4, 'bearingDeg': 330, 'side': 'left', 'pushM': 20, 'liftM': 22, 'pitchDeg': -10, 'arcM': 10, 'arcUpM': 8}   # (back down over the hairpins to the sea)
     S['preview'] = {'positionM': 8900, 'camera': 'chase'}
-    return S
+    return dress(S, {'END': END, 'FIN': FIN, 'NUS': NUS, 'R': R})      # each part of the road has a file of its own (tools/sacalobra/<part>.py: apply(S, api))
 
 
 # ====================================================================================== Angliru
