@@ -30,9 +30,10 @@ def base(X, Y):
 
 
 def river(R):
-    """the Tasman's gravel: x, y, half width, height of its bed, downstream; between plan.BRAIDS' metres it lies beside the road"""
+    """the Tasman's gravel: x, y, half width, height of its bed, downstream; between plan.BRAIDS' metres it lies beside the road, below them where plan.BELOW says, on the valley's own floor"""
     P = []
     for m, off, half, down in plan.BRAIDS: i = int(np.clip(m / 5, 0, len(R.P) - 1)); g = R.g[i]; P.append((R.P[i, 0] + g[1] * off, R.P[i, 1] - g[0] * off, half, R.P[i, 2] - down))
+    z = P[-1][3]; n = len(plan.BELOW); P += [(x, y, h, z + (plan.LAKE + 1.2 - z) * ((k + 1) / n) ** .85) for k, (x, y, h) in enumerate(plan.BELOW)]
     q = soft(np.array(P), 25); q[:, 3] = np.minimum.accumulate(ndimage.gaussian_filter1d(q[:, 3], 6, mode='nearest')); return q
 
 
@@ -72,6 +73,10 @@ def shape(X, Y, h, lake):
     h = np.where(lk, np.minimum(h, li - 2 - np.minimum(di * .25, 22)), np.where((do < 200) & ~foot, h + (np.clip(h, li + .6 + do * .02, li + 1 + do * .16) - h) * S(200, 90, do), h)); ids[lk] = 3
     for sg in (-1, 1):      # old side moraines that lead the eye to the ice
         c = plan.ICE[0] + sg * (560 + .10 * (27800 - Y)); g = 58 * np.exp(-((X - c) / 95) ** 2) * S(26250, 26700, Y) * S(28700, 28100, Y) * (1 + .3 * noise(X, Y, 170, 76)); h = np.where(~lk, np.maximum(h, np.where(g > 3, ez - 34 + g, h)), h)
+    # the walls beside the village: buttresses and gullies in place of one smooth face
+    b = (Y > 20500) & (Y < 27200) & (X > -3600) & (X < 1500); hb = h[b.any(1)][:, b.any(0)]; from relief import ribs; rn = np.random.default_rng(5); g0 = np.gradient(ndimage.gaussian_filter(hb, 5), CELL); st = S(.55, 1.0, np.hypot(*g0)) * S(110, 260, r[b.any(1)][:, b.any(0)])
+    for size, dp in ((260, .30), (120, .34)): g = np.gradient(ndimage.gaussian_filter(hb, size * .22 / CELL), CELL); q = ribs(hb.astype(np.float32), g[0].astype(np.float32), g[1].astype(np.float32), size, CELL, rn); hb = hb + np.where(q > 0, q * .5, q * 1.25) * size * dp * .5 * st
+    h[np.ix_(b.any(1), b.any(0))] = hb
     # the road's seat
     h = h + (road - .5 - h) * S(16, 10.5, r); ids[r < 14] = 0; return h, ids
 
@@ -87,12 +92,12 @@ def baked():
 
 def height(x, y):
     """the baked ground, its fine blocks where there are any"""
-    G = baked(); H, F = G.H, G.H['fine']; x, y = np.broadcast_arrays(np.asarray(x, float), np.asarray(y, float)); la, lo = ll(x, y); j = np.clip((H['north'] - la) / (H['north'] - H['south']) * (F['ny'] - 1), 0, F['ny'] - 1.001); i = np.clip((lo - H['west']) / (H['east'] - H['west']) * (F['nx'] - 1), 0, F['nx'] - 1.001); st = H['coarse']['step']
+    G = baked(); H, F = G.H, G.H['fine']; shape_ = np.shape(np.asarray(x) + np.asarray(y)); x, y = np.broadcast_arrays(np.atleast_1d(np.asarray(x, float)), np.atleast_1d(np.asarray(y, float))); la, lo = ll(x, y); j = np.clip((H['north'] - la) / (H['north'] - H['south']) * (F['ny'] - 1), 0, F['ny'] - 1.001); i = np.clip((lo - H['west']) / (H['east'] - H['west']) * (F['nx'] - 1), 0, F['nx'] - 1.001); st = H['coarse']['step']
     out = np.atleast_1d(ndimage.map_coordinates(G.coarse, [j / st, i / st], order=1, mode='nearest')); j, i = np.atleast_1d(j), np.atleast_1d(i); a, b = (j // F['block']).astype(int), (i // F['block']).astype(int); k = a * F['bnx'] + b
     if not hasattr(G, 'own'): G.own = {v: n for n, v in enumerate(F['blocks'])}
     for q in np.unique(k):
         if q in G.own: m = k == q; out[m] = ndimage.map_coordinates(G.fine[G.own[q]], [(j - a * F['block'])[m], (i - b * F['block'])[m]], order=1)
-    return out.reshape(np.shape(x)) if np.shape(x) else float(out[0])
+    return out.reshape(shape_) if shape_ else float(out[0])
 
 
 def near_land():

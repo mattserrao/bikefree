@@ -177,6 +177,10 @@ def wall(far):      # 4 m of a low field-stone wall
     m = M(42); m.box(0, -.4, 0, 4.05, 1.1, .5, '#6a6760')
     if not far: [m.box(-2 + (k % 9 + .5) * .45, -.05 + .25 * (k // 9), sd * .24, m.R.uniform(.34, .44), .22, .10, hue('#8d877b', ('#6a6760', '#a59d8c')[k % 2], m.R.random())) for k in range(27) for sd in (-1, 1)]
     m.box(0, .7, 0, 4.05, .12, .62, STONEL); return m
+@thing('ak_rail', 220, 0)
+def lookrail(far): m = M(50); [m.box(x, -.5, 0, .17, 1.5, .17, WOODD) for x in (-2, 0)]; [m.box(0, y, 0, 4.05, .14, .07, WOOD) for y in (.38, .84)]; return m      # 4 m of a lay-by's timber rail
+@thing('ak_table', 200, .4)
+def table(far): m = M(51); m.box(0, .72, 0, 1.9, .07, .8, WOOD); [m.box(0, .42, q * .72, 1.9, .06, .28, WOOD) for q in (-1, 1)]; [m.box(q * .7, 0, 0, .10, .72, 1.5, WOODD) for q in (-1, 1)]; return m
 @thing('ak_jetty', 420, .2)
 def jetty(far):      # into the lake along −z, y 0 the water; two dinghies tied to it
     m = M(43); L = 16.; n = 26 if not far else 8; [m.box(0, .75, -L * (k + .5) / n + 2, 1.9, .08, L / n * .86, hue(WOOD, WOODD, (k * 37 % 10) / 14)) for k in range(n)]; [m.box(q * .9, -3, z, .2, 4.7, .2, WOODD) for q in (-1, 1) for z in (1.5, -3, -7.5, -12, -13.8)]

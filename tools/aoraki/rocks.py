@@ -14,5 +14,12 @@ def heap(far):
     return m
 
 
-KIT = {'ak_rocka': B.boulder(61, 3.1, 2.7, 2.7), 'ak_rockb': B.boulder(62, 4.6, 4.3, 4.0), 'ak_rockc': B.boulder(63, 1.9, 1.35, 2.3), 'ak_rockd': heap}
+def lupins(far):      # a drift of them, 14 m along x (the engine draws its own flowers in its place: js/engine/prop-models.js)
+    import numpy as np
+    m = M(88); R = np.random.default_rng(88)
+    for k in range((90, 44, 20)[far]): x, z, h = R.uniform(-7, 7), R.uniform(-1.6, 1.6), R.uniform(.6, 1.05); w = (.07, .10, .16)[far]; m.box(x, 0, z, w * 2.4, h * .5, w * 2.4, '#5f8a42'); m.box(x, h * .42, z, w, h * .6, w, ('#7a55b8', '#5a4fb0', '#c8609c', '#e6a0c4', '#8a6ac8', '#f0e8f2')[int(R.integers(6))])
+    return m
+
+
+KIT = {'ak_lupins': lupins, 'ak_rocka': B.boulder(61, 3.1, 2.7, 2.7), 'ak_rockb': B.boulder(62, 4.6, 4.3, 4.0), 'ak_rockc': B.boulder(63, 1.9, 1.35, 2.3), 'ak_rockd': heap}
 if __name__ == '__main__': write(os.path.join(ROOT, 'models/aoraki/rocks.json'), KIT, 'Aoraki: erratics — tools/aoraki/rocks.py')

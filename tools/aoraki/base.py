@@ -1,5 +1,6 @@
 """What every part stands on: files, colours, the road, the morning, the mountain, the words. (The engine's own light, ground and undergrowth: js/engine/routes.js "aoraki".)"""
-from aoraki import plan
+import json, os
+from aoraki import plan, way as W
 from aoraki.plan import ll
 
 TEXT = ('First light on the highest mountain in the country, and a road that runs straight at it. Along the milky turquoise of Lake Pukaki between lupins, past the sheep station at Glentanner, over an old moraine and beside the hundred arms of the Tasman. '
@@ -24,9 +25,10 @@ def apply(S, api):
     S['effects'] = {'canopyShade': {}, 'grade': {'saturation': .95, 'contrast': .07, 'warm': .14, 'lift': .02, 'sun': 1.12, 'sky': .97}, 'sky': {'clouds': .16, 'glow': .42, 'burst': 1}}
     S['suite']['clouds'] = .12
     # the mountain, and the river it feeds
-    S['sculptedRock'] = {'file': 'models/aoraki/rock.bin.gz', 'nearM': 9500, 'farM': 17500, 'reachM': 60000}; S['braids'] = braids(); S['keepClear'] = True
+    S['sculptedRock'] = {'file': 'models/aoraki/rock.bin.gz', 'nearM': 9500, 'farM': 17500, 'reachM': 60000, 'overLand': True}; S['braids'] = braids(); S['keepClear'] = True
     la, lo = ll(*plan.PEAK[:2]); S['sights'] = [{'name': 'Aoraki / Mount Cook', 'lat': round(float(la), 5), 'lon': round(float(lo), 5), 'topM': 3724, 'wideM': 5200}]
     S['summitLight'] = {'azDeg': 112, 'upDeg': 7, 'color': '#ff6f48', 'softM': 260, 'assets': 'none', 'rock': 'aoraki_peak', 'keys': [[0, 2500, 2.6], [1500, 2050, 2.7], [3200, 1450, 2.2], [5200, 900, .9], [6800, 700, 0]]}
+    S['landPaint'] = {'file': 'textures/land/aoraki.webp', 'box': json.load(open(os.path.join(plan.ROOT, 'tools/aoraki/box.json'))), 'nearM': 5.2}; q = plan.TARN[9]; la, lo = W.at(q[0], q[1] * .8); S['stillLake'] = {'lat': la, 'lon': lo, 'fromM': 19980, 'toM': 20800, 'easeM': 60, 'ripple': .7, 'strong': .92}
     # the road: a chip-sealed country road, worn pale, a middle line and nothing else
     S['road'] = {'markings': 'fr', 'surface': 'worn', 'zones': [{'fromM': 0, 'toM': END, 'surface': 'worn', 'tone': 1.16, 'warm': .03, 'pavedM': 6.8, 'centre': .95, 'edges': False, 'patches': .12}]}
     S['mountainRoad'] = {'tunnels': [], 'waterfalls': [], 'guardwalls': [], 'culverts': {'fromM': 400, 'toM': 27000, 'minDepthM': 2.5, 'maxCount': 14}}; S['boards'] = [b for b in S['boards'] if b['atM'] < 25500]
