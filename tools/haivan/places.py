@@ -77,7 +77,7 @@ def apply(S, api):
     for m, sd, l, a in ((GATE - 2, -1, 15.5, 'quanpho'), (GATE + 10, -1, 15.5, 'sap0'), (GATE + 18, -1, 15.5, 'caphe'), (GATE + 6, 1, 13.5, 'trada'), (GATE + 16, 1, 15, 'sap3')): it(a, m, sd, l, y=round(e, 2))
     [folk(GATE + 8, sd, 11.5, 7, 13, deep=5) for sd in (-1, 1)]
     for sd in (-1, 1):
-        for j in range(7): line(f'le{j % 3}', NORTH + 4.2, SOUTH - 3.6, sd * (5.6 + 3.45 * j), 4.0, .05 + .004 * j, 180 if sd > 0 else 0, lean=0)
+        for j in range(7): line(f'le{j % 3}', NORTH + 4.2, SOUTH - 3.6, sd * (5.6 + 3.32 * j), 3.72, .05 + .004 * j, 180 if sd > 0 else 0, lean=0)
     # beyond it: a wall to sit on over the drop, silver grass, people who have come up from the other side
     line('tuongvoi', SOUTH + 60, SOUTH + 190, 7.2, 4.0, -.05, 180); folk(SOUTH + 84, 1, 6.2, 5, 14); it('giay', SOUTH + 36, 1, 10.5); it('xemay5', SOUTH + 24, 1, 8.4); it('xemay3', SOUTH + 48, -1, 8.4)
     for k in range(46): it('lau', SOUTH + 8 + k * 2.6 + R.uniform(-1, 1), R.choice((-1, -1, 1)), R.uniform(9, 19), rot=R.randrange(360), scale=round(R.uniform(.55, .95), 2))
