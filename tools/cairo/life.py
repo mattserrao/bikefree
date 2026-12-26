@@ -29,7 +29,10 @@ def apply(S, api):
             else: group(q, sd * 5.15, R.choice((1, 1, 2)), .5)
     for q in np.arange(P.QUAY + 30, P.BR0 - 30, 15): group(q, R.uniform(7.0, 10.5) if Y.bank(q) > 11 else 7.0, R.choice((1, 2, 2, 3)), .7); R.random() < .6 and group(q + 6, -R.uniform(6.2, 9.0), R.choice((1, 2)), .6)
     for q in np.arange(P.BR0 + 40, P.BR1 - 30, 58): group(q, R.choice((-4.75, 4.75)), 2, .42)
-    S['streetPeople'] = {'seed': 2512, 'smooth': True, 'look': {'shirts': ['#efe8da', '#d9e2e8', '#c9b79a', '#8fa3b5', '#f2efe6', '#a87a5a', '#6a7f8a', '#e8d3a8', '#b85a42', '#3f6a7a'], 'pants': ['#e6dcc8', '#6b5a48', '#3a4252', '#cbbca0', '#4a4a4a'], 'sleeves': .8, 'skirts': .35, 'jackets': .1, 'caps': .12, 'packs': .06}, 'zones': [], 'here': H}
+    for a, b in (Y.V1, Y.V2):      # the villages at evening: neighbours before their doors, children on the verge
+        for sd in (-1, 1):
+            for q in np.arange(a + 8 + 4 * (sd > 0), b - 6, 11.5): R.random() < .8 and group(q, sd * R.uniform(5.6, 6.5), R.choice((1, 2, 3, 3)), .6)
+    S['streetPeople'] = {'seed': 2512, 'smooth': True, 'look': {'shirts': ['#efe8da', '#d9e2e8', '#c9b79a', '#8fa3b5', '#f2efe6', '#a87a5a', '#6a7f8a', '#e8d3a8', '#b85a42', '#3f6a7a'], 'pants': ['#8a7458', '#6b5a48', '#3a4252', '#7a6a52', '#4a4a4a'], 'sleeves': .8, 'skirts': .35, 'jackets': .1, 'caps': .12, 'packs': .06}, 'zones': [], 'here': H}
     # ---- the race: crowds only where it starts, at the gate, in the villages, on the pass, and all along the last square
     c = lambda a, b, per, rows, cheer, name, **o: {'fromM': m(a) if a else 4, 'toM': min(m(b), END), 'perM': per, 'rows': rows, 'flags': .1, 'orange': .12, 'cheer': cheer, 'name': name, **o}
     fin = m(P.END - 58); S['raceDay'] = {'crowd': [c(0, 128, .9, 2, .92, 'Khan el-Khalili'), c(P.GATE - 62, P.GATE - 18, .7, 2, .9, 'The great gate'), c(P.PASS - 34, P.PASS + 12, .6, 1, .9, 'The pass', barrier=False), c(P.SPHINXM - 60, P.END + 4, 1.0, 3, .97, 'The pyramids')], 'noCrowd': [], 'barriers': [{'fromM': 0, 'toM': m(134)}, {'fromM': m(P.SPHINXM - 66), 'toM': END}], 'kom': [{'atM': m(P.PASS), 'title': 'The Red Canyon'}], 'startM': m(62), 'kmToGo': [10, 5, 3], 'flammeRouge': True, 'finishM': fin, 'helicopter': False,

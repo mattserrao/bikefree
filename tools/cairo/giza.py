@@ -43,6 +43,9 @@ def apply(S, api):
         for yy in np.arange(-470, -40, 34): [put('ds_torch', (cx + sd * 9, yy), (0, -1), y=h, scale=1.5) for sd in (-1, 1)]
     for i, (px, py) in enumerate(((-120, -430), (-190, -380), (120, -440), (200, -390), (-240, -440), (270, -450), (-90, -250), (100, -230), (240, -250), (-220, -240))): put('ds_tent' if i % 3 else 'ca_lamp', (px, py), (R.uniform(-.4, .4), -1), y=h, scale=1.5); put('ds_fire', (px + 7, py - 11), (0, -1), y=h, scale=1.3)
     for i, xx in enumerate(range(-150, 160, 30)): abs(xx) > 20 and put('av_ram', (xx, -150), (0, -1), y=h, scale=1.6)
+    e = at(P.END)      # fires lead on from the line to the middle pyramid
+    for k in range(8):
+        for sd in (-1, 1): put('ds_torch', (e[0] + sd * 6.5, e[1] + 9 + 11 * k), (0, -1), y=h, scale=1.35)
     # ---- lit windows in the dark: a village on both sides of the avenue, fires out on the sand
     for i in range(130):
         q = P.TEMPLE1 + 90 + (P.END - P.TEMPLE1 - 60) * R.random(); d = (1 if i % 2 else -1) * (62 + 190 * R.random() ** 1.4); p = off(q, d); f = at(q) - p

@@ -88,7 +88,7 @@ def wall(far): m = V(517); m.box(0, -1, 1, 12.02, 8.0, 2, tint(C, .97)); m.box(-
 @thing('tm_wallbike', K, 12, 2, 1500, glow=[9, '#ffb868', .9, 3])
 def wallbike(far): m = V(518); m.box(0, -1, 1, 12.02, 8.6, 2, tint(C, 1.02)); m.F(-3.6, 3.6, .9, 6.9, -.012, '#ecd8b0', .10); wheelman(m, 0, 1.2, -.03, 2.15, '#3a2c24'); m.box(0, 6.9, -.1, 7.4, .2, .3, '#c9963a'); glyphs(m, -5.8, -3.8, 1.0, 6.8, -.02, 57, far, k=1.1); glyphs(m, 3.8, 5.8, 1.0, 6.8, -.02, 58, far, k=1.1); return m
 @thing('tm_king', K, 6, 8, 3500, glow=[12, '#ffd0a0', .7, 3])
-def giant(far): m = V(520); statues.seated(m, 700 if far else 4000, .26 if far else .125, 1.18); return m.flood(.35, 7)
+def giant(far): m = V(520); statues.seated(m, 900 if far else 5600, .26 if far else .11, 1.18); return m.flood(.35, 7)
 @thing('tm_obelisk', K, 4, 4, 5000, glow=[13, '#ffc080', .9, 4])
 def obelisk(far): m = V(521); G = '#c98a6c'; m.box(0, -1, 0, 4.4, 2.4, 4.4, C2); P = [(1.35, 1.4), (.92, 23.0), (.02, 25.6)]; [m.lathe(0, 0, 0, [(a[0] * 1.414, a[1]), (b[0] * 1.414, b[1])], 4, c, g, .4) for a, b, c, g in ((P[0], P[1], G, 0), (P[1], P[2], GOLD, .3))]; m.V = [np.array((v[0] * .7071 - v[2] * .7071, v[1], v[0] * .7071 + v[2] * .7071)) if abs(v[1] - .2) > 1.21 else v for v in m.V]; m.N = [np.array((n[0] * .7071 - n[2] * .7071, n[1], n[0] * .7071 + n[2] * .7071)) for n in m.N]; far or [m.box(0, y, -1.36 + .43 * (y - 1.4) / 21.6 - .01, .5, .7, .05, ['#4a2a20', '#d9a84a'][i % 3 == 0]) for i, y in enumerate(np.arange(3, 21.5, 1.15))]; return m
 @thing('tm_falcon', K, 3, 3, 900)

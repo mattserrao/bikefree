@@ -2,7 +2,7 @@
 from .models import *
 from .town_kit import CLOTH
 from . import statues
-from .sculpt import ball, box, cut, limb, melt, mirror, skin, stone
+from .sculpt import ball, box, cut, facet, limb, melt, mirror, skin, stone
 K = 'desert'
 def flat(m):      # broken rock: every face its own plane
     I = list(m.I); V, C, Q = [m.V[i] for i in I], [m.C[i] for i in I], [m.K[i] for i in I]; N = []
@@ -25,8 +25,8 @@ def torch(far): m = V(402); [m.rod((.42 * math.cos(a), 0, .42 * math.sin(a)), (.
 def king(far):
     """a fallen giant: a king's stone head and one hand, up to the chin in sand"""
     m = V(405); k = 1.25; f = lambda p: np.minimum.reduce(statues.king(mirror(p), p)); st = stone('#d8b088', .12, 7, 1.7)
-    def col(V_, N): C = statues.kingcol(V_, 1, '#d0a078', 1); return .30 * C + .70 * st(V_, N)
-    skin(f, (-6.2, -1.2, -4.4), (6.2, 8.6, 4.8), .3 if far else .16, 1200 if far else 4700, col, m, ao=(.35, 4), scale=k, at=(0, .2, 0), yaw=-24, floor=False)
+    col = st
+    skin(f, (-6.2, -1.2, -4.4), (6.2, 8.6, 4.8), .3 if far else .16, 800 if far else 1750, col, m, dark=.45, ao=(.28, 4), scale=k, at=(0, .2, 0), yaw=-24, floor=False); far or facet(m)
     def hand(p): return melt(box(p, (0, 0, 0), (1.5, .45, 1.6), .35), *[limb(p, (x, .1, -1.4), (x * 1.05, -.1, -3.6 + abs(x - .2) * .5), .36, .28) for x in (-1.05, -.35, .35, 1.05)], limb(p, (1.5, 0, .4), (2.4, -.1, -1.2), .36, .28), k=.2)
     skin(hand, (-2.4, -1, -4.4), (3.2, 1.2, 2.2), .3 if far else .14, 300 if far else 900, st, m, ao=(.2, 3), scale=1.35, at=(-9, .5, -5), yaw=30); return m
 @thing('ds_dig', K, 10, 8, 600, glow=[8, '#ffd08a', .7, 2])
@@ -41,7 +41,7 @@ def feet(far):      # two vast legs of stone, and nothing above the knee
         q = mirror(p); return melt(limb(q, (2.3, 1.2, .8), (2.1, 9.6, 1.0), 1.55, 1.75), box(q, (2.3, 1.7, -1.6), (1.25, .9, 2.9), .7), k=.5)
     toes = lambda p: np.minimum.reduce([limb(mirror(p), (1.25 + .70 * i, 1.38, -3.6), (1.22 + .72 * i, 1.22, -5.2 + .22 * i), .36 - .03 * i, .34 - .03 * i) for i in range(4)])
     def g(p): d = np.minimum(f(p), toes(p)); x, y, z = p[..., 0], p[..., 1], p[..., 2]; top = y - np.where(x > 0, 8.6 + .5 * np.sin(x * 2.1 + z * 1.4), 6.3 + .7 * np.sin(x * 1.7 - z * 1.9)); return np.maximum(np.maximum(d, top), .3 - y)
-    skin(g, (-5.4, -1.3, -6.6), (5.4, 9.8, 4.2), .32 if far else .17, 700 if far else 4200, stone('#a97c55', .30, 5, 1.1), m, ao=(.4, 4), scale=1.45, floor=False)      # (on a plinth of great blocks)
+    skin(g, (-5.4, -1.3, -6.6), (5.4, 9.8, 4.2), .32 if far else .17, 600 if far else 2900, stone('#a97c55', .30, 5, 1.1), m, ao=(.4, 4), scale=1.45, floor=False)      # (on a plinth of great blocks)
     [m.box(1.45 * (-3.68 + 2.45 * i), 1.45 * (-1.2 + 1.0 * k), 1.45 * (-5.0 + 2.5 * j), 3.50, 1.42, 3.57, tint('#b98a5e', .78 + .30 * ((i * 7 + j * 5 + k * 3) % 5) / 4)) for i in range(4) for j in range(4) for k in range(2)]; return m
 @thing('ds_whale', K, 24, 6, 700)
 def whale(far):      # the bones of a whale: there was a sea here once

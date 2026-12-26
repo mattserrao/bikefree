@@ -11,7 +11,7 @@ def box(): L = P.L; return L[:, 0].min() - PAD, L[:, 0].max() + PAD, L[:, 1].min
 
 def grid():
     x0, x1, y0, y1 = box(); nx, ny = int((x1 - x0) / CELL) + 1, int((y1 - y0) / CELL) + 1; x1, y0 = x0 + (nx - 1) * CELL, y1 - (ny - 1) * CELL
-    xs, ys, H = P.land(x0, x1, y0, y1, CELL); X, Y = np.meshgrid(xs, ys); D, _ = P.near(X, Y); H = np.where(D < 90, np.round(H * 20) / 20, np.where(D < 260, np.round(H * 10) / 10, np.round(H * 4) / 4)); c, w = P.nile(Y)
+    xs, ys, H = P.land(x0, x1, y0, y1, CELL); X, Y = np.meshgrid(xs, ys); D, _ = P.near(X, Y); H = np.where(D < 60, np.round(H * 20) / 20, np.where(D < 260, np.round(H * 10) / 10, np.round(H * 4) / 4)); c, w = P.nile(Y)
     k = np.abs(X - c) < w + 60; far = np.abs(H) < .4; H = np.where(far & ~k, .5, H)      # (dry land never dips under the river's level)
     H = H - .38 * np.clip((9.5 - D) / 3.5, 0, 1) * (np.abs(X - c) > w + 2); g = open(os.path.join(B.ROOT, 'routes/parks/cairo.gpx')).read(); pts = np.array([(float(a), float(b)) for a, b in re.findall(r'lat="([\d.-]+)" lon="([\d.-]+)"', g)])
     north, west = P.ll(x0, y1); south, east = P.ll(x1, y0); cfg = dict(padM=PAD, coarseM=40, fineM=420, fineCellM=CELL, floorM=-12)

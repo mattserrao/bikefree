@@ -45,5 +45,7 @@ def apply(S, api):
             for j in range(3): p = off(a + (b - a) * (.2 + .3 * j) + 20 * sd, sd * 13); put(f'vl_dove{(j + vi) % 2}', p, at(find(*p)) - p, y=ground(p) - .1); G.add(Point(*(p + (p - at(find(*p))) * .25)).buffer(5.5))
             holes, ln = row(pts(a, b, sd * 7.6), -sd, [f'vl_house{k}' for k in range(4)], MUDC, SIZE, gap=.9, road=6.4, seed=70 + vi * 2 + sd)
             row(pts(a + 6, b - 6, sd * 21), -sd, [f'vl_house{k}' for k in range(4)], MUDC, SIZE, gap=3.0, road=15, seed=80 + vi * 2 + sd)
-        for i, q in enumerate(np.arange(a + 12, b - 8, 21)): sd = 1 if i % 2 else -1; beside(['vl_oven', 'st_pots', 'st_tea', 'vl_sheaves', 'st_fruit', 'st_rugs', 'st_bread'][i % 7], q, sd * 6.0, 'road', y=-.05, scale=.85); i % 3 == 0 and beside('ds_torch', q + 7, -sd * 5.6, 'road', scale=.8)
+        for i, q in enumerate(np.arange(a + 12, b - 8, 14)): sd = 1 if i % 2 else -1; beside(['vl_oven', 'st_pots', 'st_tea', 'vl_sheaves', 'st_fruit', 'st_rugs', 'st_bread'][i % 7], q, sd * 6.0, 'road', y=-.05, scale=.85); i % 3 == 0 and beside('ds_torch', q + 7, -sd * 5.6, 'road', scale=.8)
+        for i, q in enumerate(np.linspace(a + 60, b - 60, 4)): beside(f'ca_shade{i % 3}', q, .01, 'back', y=.0); beside('ca_strings', q + 24, .01, 'back', y=.2)
+        for i, q in enumerate(np.arange(a + 30, b - 20, 37)): beside('ca_wallv', q, (6.9 if i % 2 else -6.9), 'road', y=-.1, scale=.9); beside('st_tree', q + 17, (6.6 if i % 2 else -6.6), 'road', y=-.1, scale=.9)
         people((a + b) / 2, 5.9, 9, 'cheer', 60, kids=.6); people((a + b) / 2 + 20, -5.9, 8, 'mixed', 70, kids=.4); spot(a + 60, 6.6, 'goatWhite', 3, 2)

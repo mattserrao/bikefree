@@ -2,7 +2,7 @@
 import math
 import numpy as np
 from pittsburgh_kit import rgb
-from .sculpt import ball, box, cut, limb, ln, melt, mirror, skin, stone
+from .sculpt import ball, beds, box, cut, facet, limb, ln, melt, mirror, skin, stone
 SAND, PALE, ROSE, GRAN, DARK, BLUE, GOLD, RED = '#d9b27c', '#e6cda0', '#c08a6c', '#8d7a70', '#3a3634', '#2f5f9a', '#e0b040', '#b5523a'
 wedge = lambda p, w, z0, z1, y0, y1: np.maximum.reduce([np.abs(p[..., 0]) - w(p[..., 1]), z0 - p[..., 2], p[..., 2] - z1, y0 - p[..., 1], p[..., 1] - y1]) * .86
 
@@ -35,11 +35,12 @@ def sphinx(m, tris, cell, s=1.62):
         q = mirror(p); y = p[..., 1]; b = box(q, (0, 5.4, 20), (4.6, 4.6, 26), 3.2); b = melt(b, ball(q, (0, 7.2, -1.5), (4.7, 7.4, 6.0)), k=2.4); b = melt(b, ball(q, (4.2, 5.3, 38), (3.2, 5.7, 8.5)), k=1.0); b = melt(b, limb(q, (4.4, 7.4, 0), (4.3, 2.2, -5), 2.5, 1.7), k=1.2); b = cut(b, limb(q, (8.0, 5.0, 11), (8.0, 6.4, 27), 3.0), k=1.6)
         b = melt(b, limb(q, (0, 10, -3.6), (0, 15, -5.4), 4.0, 3.2), k=1.8); leg = box(q, (4.2, 1.85, -15), (1.75, 1.85, 15), 1.0); b = melt(b, leg, k=.7); paw = melt(ball(q, (4.2, 1.6, -30), (2.2, 1.75, 2.9)), *[limb(q, (4.2 + d, 1.45, -31), (4.2 + d, 1.0, -33.2), .64, .5) for d in (-1.35, -.45, .45, 1.35)], k=.18); b = melt(b, paw, k=.5)
         b = melt(b, box(q, (6.2, 1.2, 30), (1.5, 1.2, 8.5), .8), k=.5); b = melt(b, limb(q, (6.9, 1.0, 46), (8.0, 1.4, 31), .7, .6), k=.3); return b + .10 * np.exp(-(((y + .4 * np.sin(p[..., 2] * .13)) % 1.5) / .16) ** 2) * (y > 2) + .05 * np.sin(p[..., 2] * .9) * np.sin(y * 1.3)
-    base = stone(SAND, .10, 3, 1.5, 6)
-    def bcol(V, N): bed = np.exp(-(((V[:, 1] + .4 * np.sin(V[:, 2] * .13)) % 1.5) / .16) ** 2); return base(V, N) * (1 - .30 * bed * (V[:, 1] > 2))[:, None]
-    k = skin(body, (-9.5, -.3, -35), (9.5, 17, 50), cell, int(tris * .42), bcol, m, ao=(1.0, 4), scale=s)
+    far = tris < 4000; back = lambda p: np.maximum(body(p), np.maximum(-p[..., 2] - 7.0, .0 - p[..., 1])); front = lambda p: np.maximum(body(p), np.maximum(p[..., 2] + 6.4, p[..., 1] - 5.5))
+    beds(back, (-9.6, 0, -8), (9.6, 17.2, 49), m, ['#d9b27c', '#cfa56c', '#e2bf8c', '#c79a62', '#dcb884'], (1.0, 1.7) if far else (.45, .95), .8 if far else .5, .55 if far else .34, s, 7, .16)      # (the body as wind and sand have left it, bed by bed)
+    base = stone('#dcb67e', .05, 3, 1.5, 3); k = skin(front, (-7.5, -.3, -35), (7.5, 5.6, -6), cell, 400 if far else 2600, base, m, ao=(.5, 4), scale=s)
+    if not far: [m.box(s * (sd * 4.2), s * y, s * z, s * 3.62, .10, s * .07, '#a07a4c') for sd in (-1, 1) for y in (.9, 1.8, 2.7) for z in ()]
     def h(p): return np.minimum.reduce(king(mirror(p), p))
-    return k + skin(h, (-6.2, -5, -4.4), (6.2, 8.6, 4.8), cell * .36, int(tris * .58), lambda V, N: kingcol(V, 1, '#c98a5e', 1), m, ao=(.35, 4), scale=s * K, at=tuple(s * v for v in H), floor=False)
+    return k + skin(h, (-6.2, -5, -4.4), (6.2, 8.6, 4.8), cell * .36, 1100 if far else 3700, lambda V, N: kingcol(V, 1, '#c98a5e', 1), m, ao=(.35, 4), scale=s * K, at=tuple(s * v for v in H), floor=False)
 def ram(m, tris, cell):
     """a ram-headed sphinx on its plinth, 2.9 m high: the avenue's own"""
     def f(p):
@@ -50,13 +51,21 @@ def seated(m, tris, cell, s=1.0):
     """a king on his throne, about 12 m: hands on his knees"""
     H = (0, 9.0, -.35); K = .42
     def body(p):
-        q = mirror(p); t = box(q, (0, 7.2, .35), (1.45, 1.5, .85), .7); t = melt(t, ball(q, (1.55, 8.15, .35), (.75, .62, .7)), k=.4); t = melt(t, box(q, (0, 5.3, .25), (1.1, 1.0, .85), .6), k=.5); arm = melt(limb(q, (1.95, 8.0, .35), (2.0, 5.9, .25), .50, .42), limb(q, (2.0, 5.85, .2), (1.15, 5.15, -2.5), .40, .30), k=.2); hand = box(q, (1.0, 5.0, -3.0), (.36, .14, .55), .12)
-        th = limb(q, (.85, 4.4, .3), (.92, 4.35, -2.8), .78, .62); sh = limb(q, (.92, 4.2, -2.85), (.92, .8, -2.7), .60, .40); ft = box(q, (.92, .32, -3.45), (.42, .32, 1.1), .24); kilt = box(q, (0, 4.3, -1.5), (1.45, .75, 1.6), .5); return melt(melt(t, arm, k=.25), hand, th, sh, ft, kilt, k=.22)
+        q = mirror(p); t = box(q, (0, 7.2, .35), (1.45, 1.5, .85), .7); t = melt(t, ball(q, (1.55, 8.15, .35), (.75, .62, .7)), k=.4); t = melt(t, box(q, (0, 5.3, .25), (1.1, 1.0, .85), .6), k=.5); arm = melt(limb(q, (1.95, 8.0, .35), (2.0, 5.9, .25), .50, .42), limb(q, (2.0, 5.85, .2), (1.15, 5.15, -2.5), .40, .30), k=.2); hand = np.minimum(box(q, (1.0, 5.12, -2.75), (.38, .14, .35), .1), np.minimum.reduce([limb(q, (.73 + .18 * i, 5.12, -3.0), (.73 + .18 * i, 5.02, -3.62), .085, .07) for i in range(4)]))
+        th = limb(q, (.85, 4.4, .3), (.92, 4.35, -2.8), .78, .62); sh = limb(q, (.92, 4.2, -2.85), (.92, .8, -2.7), .60, .40); ft = np.minimum(box(q, (.92, .32, -3.2), (.42, .32, .85), .2), np.minimum.reduce([limb(q, (.63 + .19 * i, .22, -3.7), (.61 + .20 * i, .17, -4.5 + .09 * i), .12, .10) for i in range(4)])); kilt = box(q, (0, 4.3, -1.5), (1.50, .78, 1.72), .22) + .035 * np.sign(np.sin(p[..., 0] * 13)) * (p[..., 1] < 5.02); return np.minimum(melt(melt(t, arm, k=.25), th, sh, kilt, k=.22), np.minimum(hand, ft))
     chair = lambda p: np.minimum(box(p, (0, 2.0, .9), (1.85, 2.0, 1.75), .06), np.minimum(box(p, (0, 4.6, 2.3), (1.5, 4.4, .35), .06), box(p, (0, .0, -.6), (2.0, .16, 4.2), .04)))
-    def f(p): r = (p - np.array(H)) / K; return np.minimum(melt(body(p), np.minimum.reduce(king(mirror(r), r)) * K, k=.12), chair(p))
-    base = stone(ROSE, .07, 9, 2.2, 3)
-    def col(V, N): r = (V - np.array(H)) / K; on = (V[:, 1] > 8.6) & (np.minimum.reduce(king(mirror(r), r)) * K < body(V)); C = kingcol(r, 1, '#c79272', 1); return np.where(on[:, None], .55 * C + .45 * base(V, N), base(V, N))
-    return skin(f, (-2.8, 0, -4.9), (2.8, 12.4, 2.9), cell, tris, col, m, ao=(.4, 4), scale=s)
+    far = tris < 2000; base = stone(ROSE, .05, 9, 2.2, 2)
+    def paint(V, N):      # what is left of the paint: a broad collar
+        C = base(V, N); y, z, x = V[:, 1], V[:, 2], np.abs(V[:, 0]); c = (y > 7.75) & (x < 1.5) & (z < 0); C[c] = np.where((np.floor((y[c] - 7.75) / .22) % 2 > 0)[:, None], rgb('#3f6f96'), rgb('#d0a040')); return C
+    n = skin(body, (-2.8, 0, -4.9), (2.8, 9.0, 1.4), cell, int(tris * .30), paint, m, ao=(.3, 4), scale=s, dark=.45); far or facet(m)
+    skin(lambda p: np.minimum.reduce(king(mirror(p), p)), (-6.2, -5, -4.4), (6.2, 8.6, 4.8), .55 if far else .24, int(tris * .32), lambda V, N: .6 * kingcol(V, 1, '#c79272', 1) + .4 * base(V, N), m, ao=(.35, 4), scale=s * K, at=tuple(s * v for v in H), floor=False)
+    B = lambda x, y, z, w, h, d, c: m.box(x * s, y * s, z * s, w * s, h * s, d * s, c); B(0, 0, .9, 3.7, 4.0, 3.5, '#b67f62'); B(0, 0, 2.35, 3.1, 9.0, .75, '#a87258'); B(0, 0, -.7, 4.2, .28, 8.6, '#a06a50')
+    if not far:
+        for q in (-1, 1):
+            for y, c in ((.45, '#3a6a8a'), (3.45, '#c9963a')): B(q * 1.86, y, .9, .06, .22, 3.3, c)
+            for k in range(4): B(q * 1.86, 1.0 + .58 * k, .9, .05, .10, 2.9, '#8a5a44')
+            for z in (-.55, .9, 2.35): B(q * 1.86, .7, z, .07, 2.75, .14, '#8a5a44')
+    return n
 def falcon(m, tris, cell, s=1.0):
     def f(p):
         q = mirror(p); b = melt(limb(q, (0, 1.0, .35), (0, 2.6, -.05), .62, .55), ball(q, (0, 3.25, -.12), (.50, .52, .56)), k=.3); b = melt(b, limb(q, (0, 3.18, -.55), (0, 2.92, -.82), .20, .05), k=.1); w = ball(q, (.50, 1.75, .38), (.22, 1.25, .55)); b = melt(b, w, k=.1); b = melt(b, box(q, (0, .7, 1.05), (.38, .10, .75), .08, pitch=-38), k=.12); leg = limb(q, (.26, .9, -.1), (.27, .1, -.25), .24, .17); return melt(b, leg, *[limb(q, (.27 + d, .1, -.3), (.27 + d * 1.5, .07, -.66), .09, .06) for d in (-.11, 0, .11)], k=.08)

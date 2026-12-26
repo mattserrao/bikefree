@@ -41,6 +41,26 @@ def skin(f, lo, hi, cell, tris, colour, m, dark=.55, ao=(1.0, 4), at=(0, 0, 0), 
     occ = np.zeros(len(V)); step = ao[0]
     for k in range(1, ao[1] + 1): h = step * k; occ += np.clip((h - f(V + N * h)) / h, 0, 1) / 2 ** (k - 1)
     shade = np.clip(1 - occ * .62, dark, 1); C = np.clip(colour(V, N) * shade[:, None], 0, 255); t = np.radians(yaw); c, s = np.cos(t), np.sin(t); R = np.array([[c, 0, s], [0, 1, 0], [-s, 0, c]]); used = np.unique(F); remap = np.zeros(len(V), int); remap[used] = np.arange(len(used)); m.add((V[used] @ R.T) * scale + np.array(at, float), N[used] @ R.T, C[used], remap[F].ravel().tolist()); return len(F)
+def facet(m, n0=0):
+    """from corner list place n0 on, every face its own plane: cut stone, not clay"""
+    I = m.I[n0:]; V, C, K = [m.V[i] for i in I], [m.C[i] for i in I], [m.K[i] for i in I]; N = []
+    for k in range(0, len(V), 3): n = np.cross(np.subtract(V[k + 1], V[k]), np.subtract(V[k + 2], V[k])); N += [n / (np.linalg.norm(n) + 1e-9)] * 3; C[k] = C[k + 1] = C[k + 2] = np.mean(C[k:k + 3], 0)
+    b = len(m.V); m.V += V; m.N += N; m.C += C; m.K += K; m.I = m.I[:n0] + list(range(b, b + len(V))); used = sorted(set(m.I)); at = {j: i for i, j in enumerate(used)}; m.V, m.N, m.C, m.K = ([L[j] for j in used] for L in (m.V, m.N, m.C, m.K)); m.I = [at[i] for i in m.I]
+def beds(f, lo, hi, m, cols, thick=(.5, 1.2), step=.4, tol=.42, scale=1, seed=20, out=.0, at=(0, 0, 0), vary=.03):
+    """weathered rock in its layers: every bed of f(points) is cut out by itself with an upright face, the hard ones standing further out (out), each in a colour of its own"""
+    from skimage.measure import approximate_polygon, find_contours
+    import mapbox_earcut as ec
+    from paris.street_kit import tint
+    R = np.random.default_rng(seed); y = lo[1]; ax, az = np.arange(lo[0], hi[0] + .01, step), np.arange(lo[2], hi[2] + .01, step); X, Z = np.meshgrid(ax, az, indexing='ij'); n = 0; at = np.array(at, float); G = lambda x, y, z: (x * scale + at[0], y * scale + at[1], z * scale + at[2])
+    while y < hi[1]:
+        h = R.uniform(*thick); D = f(np.stack([X, 0 * X + y + h / 2, Z], -1)) - (out if n % 3 == 1 else 0); D[0] = D[-1] = 1; D[:, 0] = D[:, -1] = 1; base = cols[int(R.integers(0, len(cols)))]; n += 1
+        for c in find_contours(D, 0):
+            P_ = approximate_polygon(c, tol)[:-1] * step + (lo[0], lo[2])
+            if len(P_) < 4: continue
+            if sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(P_, np.roll(P_, -1, 0))) < 0: P_ = P_[::-1]
+            for a, b in zip(P_, np.roll(P_, -1, 0)): m.quad(G(b[0], y, b[1]), G(a[0], y, a[1]), G(a[0], y + h, a[1]), G(b[0], y + h, b[1]), tint(base, R.uniform(1 - vary, 1 + vary)))
+            T = ec.triangulate_float64(P_, np.array([len(P_)], np.uint32)).reshape(-1, 3); V_ = np.array([G(p[0], y + h, p[1]) for p in P_]); q = np.cross(V_[T[:, 1]] - V_[T[:, 0]], V_[T[:, 2]] - V_[T[:, 0]])[:, 1]; m.add(V_, [(0, 1, 0)] * len(V_), rgb(tint(base, 1.06)), np.where(q[:, None] > 0, T, T[:, ::-1]).ravel().tolist())
+        y += h
 def stone(col, vary=.10, seed=3, bed=1.6, foot=None):
     """weathered stone: beds, blotches, darker at the foot"""
     base = rgb(col).astype(float)
