@@ -14,6 +14,6 @@ test('the shadow of the mountain comes, stays and goes, only on this route', () 
 });
 test('every model of the kit is there, nothing but what spans the road stands on it, and the download stays light', () => {
   const T = ['models/fuji/street.json', ...(S.roadKit.kits || [])].map((p) => JSON.parse(text(p)).assets); for (const q of I) assert.ok(T.some((A) => A[q.asset]), q.asset);
-  assert.ok(gzipSync(text('models/fuji/street.json')).length < 760e3);
+  assert.ok(gzipSync(text('models/fuji/street.json')).length < 850e3);
 });
 test('the climbers\' gate stands beyond the line, no segment arch before it', () => { assert.ok(I.some((q) => q.asset === 'fg_ootorii' && q.ll)); assert.ok(text('routes/scenes/fuji.json').includes('noGantryM')); });

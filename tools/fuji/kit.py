@@ -324,7 +324,7 @@ for i in range(3):
     def koke(far, i=i):      # humps of old lava under the pines: dark flanks, moss on everything that looks up
         m = M(170 + i); R = np.random.default_rng(400 + i); L = [(0, .1, 0, 1.9), (2.1, -.1, .5, 1.3), (-1.9, -.15, -.4, 1.35)][: 3 if i != 1 else 2] + ([] if far else [(R.uniform(-3, 3), -.05, R.uniform(-1.9, 1.9), R.uniform(.3, .6)) for _ in range(4)])
         for k, (x, y, z, r) in enumerate(L):
-            a = len(m.C); rockball(m, x, y + r * .25, z, r, 420 + i * 9 + k, '#26221f', '#3a342e')
+            a = len(m.C); bomb(m, x, y + r * .25, z, r, 420 + i * 9 + k, '#26221f', '#3a342e', (1 if r < 1 else 2) if far else 3 if r > 1.5 else 2 if r > 1 else 1)
             for q in range(a, len(m.C)):
                 if m.N[q][1] > .12: t = min(1, (m.N[q][1] - .12) / .55); m.C[q] = np.array(m.C[q]) * (1 - t) + rgb(('#3c4a27', '#46532b', '#354426')[i]) * t * R.uniform(.85, 1.12)
         return m

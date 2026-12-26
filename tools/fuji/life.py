@@ -59,7 +59,7 @@ def apply(S, api):
     S['snowPatches'] = []
     for i, m in enumerate(range(19700, 26330, 74)):
         k = (m - 19700) / 6600
-        if R.random() < .55 + .35 * k and not inside(m) and not any(a - 60 < m < b + 40 for a, b in GAL): sd = side_up(m) if R.random() < .78 else -side_up(m); S['snowPatches'].append({'atM': m + R.randrange(-20, 21), 'side': 'right' if sd > 0 else 'left', 'lat': round(R.uniform(11, 21), 1), 'longM': round(R.uniform(17, 24 + 22 * k), 1), 'wideM': round(R.uniform(7, 9 + 6 * k), 1), 'deepM': round(R.uniform(.22, .4), 2), 'turn': R.randrange(-24, 25), 'seed': i + 1, 'old': 1.5})
+        if m != 22364 and R.random() < .55 + .35 * k and not inside(m) and not any(a - 60 < m < b + 40 for a, b in GAL): sd = side_up(m) if R.random() < .78 else -side_up(m); S['snowPatches'].append({'atM': m + R.randrange(-20, 21), 'side': 'right' if sd > 0 else 'left', 'lat': round(R.uniform(11, 21), 1), 'longM': round(R.uniform(17, 24 + 22 * k), 1), 'wideM': round(R.uniform(7, 9 + 6 * k), 1), 'deepM': round(R.uniform(.22, .4), 2), 'turn': R.randrange(-24, 25), 'seed': i + 1, 'old': 1.5})
     S['viewLanes'] += [{'lat': way.at(q['atM'], (1 if q['side'] == 'right' else -1) * q['lat'])[0], 'lon': way.at(q['atM'], (1 if q['side'] == 'right' else -1) * q['lat'])[1], 'widthM': round(q['longM'] * .55, 1)} for q in S['snowPatches']]      # (nothing grows out of the snow)
     # the first lamps' light on the ground, stretch by stretch
     S['lampPools'] = {'fromM': 0, 'color': '#ffc98a', 'points': [[*way.at(q['atM'], (1 if q['side'] == 'right' else -1) * (q['lat'] - .4)), 6.5, .55] for q in kit(S)['items'] if q['asset'] == 'fu_suzuran']}
