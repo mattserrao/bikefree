@@ -14,7 +14,7 @@ export const COUNTRIES = {
   Austria: { name: 'ÖSTERREICH', colors: ['#c8102e', '#f2efe6', '#1d2430', '#2f6f4a'], flag: ['h', '#c8102e', '#f4f5f0', '#c8102e'], cheers: ['AUF GEHT’S!', 'HOPP HOPP', 'SERVUS!', 'ZIEH!'] },
   Belgium: { name: 'BELGIË', colors: ['#1d2430', '#f2c818', '#d8262e', '#f2efe6'], flag: ['v', '#1a1a1a', '#fdda24', '#ef3340'], cheers: ['ALLEZ ALLEZ', 'HUP HUP', 'VLAANDEREN!', 'ALLEZ BELGIQUE'] },
   Bolivia: { name: 'BOLIVIA', colors: ['#d52b1e', '#f2c818', '#007a3d', '#1d2430'], flag: ['h', '#d52b1e', '#f9e300', '#007934'], cheers: ['¡VAMOS BOLIVIA!', '¡FUERZA!', '¡ARRIBA!', '¡DALE!'] },
-  Canada: { name: 'CANADA', colors: ['#d52b1e', '#f2efe6', '#1d2430', '#2f6f4a'], flag: ['v', '#d52b1e', '#f4f5f0', '#d52b1e'], cheers: ['GO CANADA GO', 'ALLEZ CANADA', 'GIVE’ER!', 'LET’S GO!'] },
+  Canada: { name: 'CANADA', colors: ['#d52b1e', '#f2efe6', '#1d2430', '#2f6f4a'], flag: ['ca'], cheers: ['GO CANADA GO', 'ALLEZ CANADA', 'GIVE’ER!', 'LET’S GO!'] },
   Chile: { name: 'CHILE', colors: ['#d52b1e', '#0039a6', '#f2efe6', '#1d2430'], flag: ['cl'], cheers: ['¡VAMOS CHILE!', '¡CHI CHI CHI, LE LE LE!', '¡FUERZA!', '¡DALE!'] },
   Argentina: { name: 'ARGENTINA', colors: ['#75aadb', '#f2efe6', '#f2b21c', '#1d2430'], flag: ['ar'], cheers: ['¡VAMOS ARGENTINA!', '¡AGUANTE!', '¡DALE, DALE!', '¡FUERZA!'] },
   Colombia: { name: 'COLOMBIA', colors: ['#f2c818', '#003893', '#ce1126', '#1d2430'], flag: ['co'], cheers: ['¡VAMOS COLOMBIA!', '¡QUÉ VIVA COLOMBIA!', '¡DALE, DALE!', '¡ÁNIMO!'] },

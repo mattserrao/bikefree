@@ -1,0 +1,796 @@
+{
+ "format": "bikefree-scene-1",
+ "style": "stylized",
+ "trees": {
+  "look": "fine",
+  "trunks": "v2",
+  "nearM": 50,
+  "note": "user, 26 Nov: the Zwift look rolled out (near grown trees, dappled canopy shade, grade)"
+ },
+ "effects": {
+  "canopyShade": {},
+  "grade": {
+   "saturation": 0.98,
+   "contrast": 0.08,
+   "warm": 0.06,
+   "lift": 0.012,
+   "sun": 1.12,
+   "sky": 1.0
+  },
+  "sky": {
+   "clouds": 0.22,
+   "glow": 0.42,
+   "burst": 1
+  }
+ },
+ "terrain": "real-mountain",
+ "roadAlign": {
+  "turns": {
+   "minRadiusM": 11,
+   "maxShiftM": 5,
+   "marginM": 25
+  }
+ },
+ "realHorizon": false,
+ "assets": "models/scenery/coastal.json",
+ "extraAssets": [
+  "models/scenery/regional.json"
+ ],
+ "biome": "desert",
+ "palette": {
+  "grass": "#b48258",
+  "meadow": "#ac8a58",
+  "rock": "#a8735a",
+  "cliff": "#9c6a52",
+  "argillite": "#8c8679",
+  "snow": "#f6f3ee",
+  "water": "#5a8a80",
+  "shallowWater": "#8fae94",
+  "forest": "#8a9454",
+  "canopy": "#7c8a4c",
+  "sand": "#c09878",
+  "farTint": "#b898a0",
+  "farTintAmount": 0.34,
+  "ice": "#dfe9ef",
+  "scree": "#ac8066",
+  "cutRock": "#ac7a60",
+  "burn": "#a6a196",
+  "fireweed": "#c4669c",
+  "shrub": "#a08a58",
+  "hay": "#b8a060",
+  "farmland": "#86a050",
+  "village": "#bc8660",
+  "villageAmount": 0.5,
+  "alpineScree": 0.6,
+  "turfNeutral": 0.95
+ },
+ "snowLineM": 3300,
+ "treelineM": 4000,
+ "vegetation": {
+  "layout": "forest-edge",
+  "canopyM": 14,
+  "edge": {
+   "mownM": 5,
+   "shrubM": 8
+  },
+  "treeScale": [
+   0.8,
+   1.15
+  ],
+  "cover": [
+   "buisson",
+   "alfa",
+   "rosier",
+   "seche",
+   "buisson",
+   "herbe",
+   "laurier",
+   "alfa",
+   "coquelicot",
+   "seche"
+  ],
+  "coverScale": [
+   0.6,
+   1.1
+  ],
+  "vergeDensity": 0.6,
+  "forestDensity": 0.5,
+  "rich": true,
+  "coverBoost": 1.5,
+  "sliceScatter": true,
+  "tierKeep": [
+   1,
+   0.66,
+   0.5
+  ],
+  "offRoad": true,
+  "windows": {
+   "everyM": 620,
+   "lengthM": 230,
+   "reachM": 340,
+   "downhill": true,
+   "downhillM": 220,
+   "keep": 0.1,
+   "atLengthM": 240,
+   "at": [
+    2000,
+    4400,
+    6600,
+    7870,
+    12600,
+    14600,
+    16200,
+    17250,
+    18090,
+    21000,
+    23400,
+    26600,
+    28100,
+    28900
+   ]
+  },
+  "zones": {
+   "pack": "maghreb",
+   "dryBelowM": 0,
+   "bands": [
+    {
+     "mix": {
+      "amandier": 0.45,
+      "noyer": 0.3,
+      "olivo": 0.1,
+      "tamaris": 0.15
+     }
+    }
+   ],
+   "town": {
+    "amandier": 0.4,
+    "noyer": 0.3,
+    "olivo": 0.15,
+    "cipresso": 0.15
+   },
+   "crowns": {
+    "olivo": [
+     3.2,
+     1.5
+    ],
+    "leccio": [
+     5,
+     3.2
+    ],
+    "roverella": [
+     5.5,
+     4.6
+    ],
+    "castagno": [
+     7.5,
+     6
+    ],
+    "cipresso": [
+     1.3,
+     0.6
+    ],
+    "pinodom": [
+     6.2,
+     10.5
+    ],
+    "palmizio": [
+     3.6,
+     8.5
+    ],
+    "mimosa": [
+     3.2,
+     1.8
+    ],
+    "dattier": [
+     3.4,
+     4
+    ],
+    "oranger": [
+     1.5,
+     1.6
+    ],
+    "amandier": [
+     2.1,
+     1.8
+    ],
+    "noyer": [
+     4.8,
+     4.2
+    ],
+    "tamaris": [
+     1.9,
+     1.6
+    ],
+    "genevrier": [
+     1.7,
+     1.9
+    ]
+   },
+   "broadleaf": {
+    "amandier": 0.5,
+    "noyer": 0.5
+   },
+   "conifer": {
+    "tamaris": 1
+   },
+   "alpine": {
+    "amandier": 1
+   },
+   "roles": {
+    "snag": [
+     "genevrier1",
+     "amandier1"
+    ],
+    "regrowth": [
+     "amandier1",
+     "genevrier1"
+    ],
+    "fireweed": "souci",
+    "log": [
+     "gres0",
+     "gres0"
+    ],
+    "stump": "gres0",
+    "moss": "herbe",
+    "branch": "alfa",
+    "stone": "gres0",
+    "creekShrub": "laurier",
+    "dryShrub": "buisson",
+    "moistShrub": [
+     "laurier",
+     "rosier"
+    ],
+    "krummholz": [
+     "genevrier1",
+     "coussin"
+    ],
+    "chute": [
+     "coussin",
+     "alfa"
+    ],
+    "talus": [
+     "gres0",
+     "gres1"
+    ],
+    "openPlant": [
+     "buisson",
+     "jujubier"
+    ],
+    "dryPlant": "buisson",
+    "giants": "noyer|cipresso|dattier",
+    "broadCrowns": "noyer|olivo"
+   },
+   "swap": {
+    "alpineflowers": "souci",
+    "sage": "buisson",
+    "shrub0": "rosier",
+    "shrub1": "buisson",
+    "rock0": "gres0",
+    "rock1": "gres1",
+    "fern": "alfa",
+    "grass": "herbe",
+    "beargrass": "alfa",
+    "paintbrush": "coquelicot",
+    "glacierlily": "asphodele",
+    "huckleberry": "buisson",
+    "lupine": "asphodele"
+   },
+   "grasses": {
+    "east": [
+     [
+      "seche",
+      0.45
+     ],
+     [
+      "alfa",
+      0.75
+     ],
+     [
+      "herbe",
+      1
+     ]
+    ],
+    "alpine": [
+     [
+      "seche",
+      0.45
+     ],
+     [
+      "alfa",
+      0.75
+     ],
+     [
+      "herbe",
+      1
+     ]
+    ],
+    "subalpine": [
+     [
+      "seche",
+      0.45
+     ],
+     [
+      "alfa",
+      0.75
+     ],
+     [
+      "herbe",
+      1
+     ]
+    ],
+    "valley": [
+     [
+      "seche",
+      0.45
+     ],
+     [
+      "alfa",
+      0.75
+     ],
+     [
+      "herbe",
+      1
+     ]
+    ]
+   },
+   "under": [
+    "buisson",
+    "alfa",
+    "herbe",
+    "seche"
+   ]
+  }
+ },
+ "vista": {
+  "rock": {
+   "ribs": 1.1,
+   "ledges": 1.4,
+   "scree": 0.6,
+   "cuts": 0.8
+  },
+  "meadow": {
+   "mottle": 1.2
+  },
+  "forest": {
+   "crowns": 0.4,
+   "boost": 1.1
+  },
+  "haze": {
+   "strength": 0.2,
+   "rangeM": 20000,
+   "falloffM": 1200,
+   "blue": 0.25
+  },
+  "ridgeInk": {
+   "strength": 0.3,
+   "thresh": 0.22,
+   "startM": 400
+  },
+  "clouds": {
+   "count": 9,
+   "minM": 7000,
+   "maxM": 18000,
+   "spanM": 1000
+  }
+ },
+ "atmosphere": {
+  "fogNearM": 7000,
+  "fogFarM": 90000,
+  "airDensity": 6e-05,
+  "airFalloff": 0.0012,
+  "haze": 0.22,
+  "air": 0.35
+ },
+ "weather": {
+  "presets": [
+   "clear",
+   "clouds",
+   "rain"
+  ],
+  "labels": {
+   "clear": "Warm mid-morning",
+   "clouds": "Cloud off the Atlas",
+   "rain": "Spring rain"
+  }
+ },
+ "water": {
+  "lakeReachM": 1000
+ },
+ "packs": [
+  "maghreb",
+  "italia",
+  "alps"
+ ],
+ "post": true,
+ "bridgeColors": {
+  "structure": "#b47a54",
+  "rail": "#cc9870"
+ },
+ "road": {
+  "markings": "fr",
+  "surface": "worn",
+  "zones": [
+   {
+    "fromM": 0,
+    "toM": 10,
+    "surface": "worn",
+    "tone": 1.14,
+    "warm": 0.16,
+    "pavedM": 6.8,
+    "centre": 1
+   },
+   {
+    "fromM": 10,
+    "toM": 190,
+    "surface": "fresh",
+    "tone": 0.92,
+    "warm": 0.1,
+    "centre": 1
+   },
+   {
+    "fromM": 190,
+    "toM": 1400,
+    "surface": "worn",
+    "tone": 1.14,
+    "warm": 0.16,
+    "pavedM": 6.8,
+    "centre": 1
+   },
+   {
+    "fromM": 1400,
+    "toM": 15222,
+    "surface": "worn",
+    "tone": 1.2,
+    "warm": 0.16,
+    "pavedM": 5.8,
+    "centre": 0.7,
+    "patches": 0.35
+   },
+   {
+    "fromM": 15222,
+    "toM": 15405,
+    "surface": "fresh",
+    "tone": 0.92,
+    "warm": 0.1,
+    "centre": 0.7
+   },
+   {
+    "fromM": 15405,
+    "toM": 17250,
+    "surface": "worn",
+    "tone": 1.2,
+    "warm": 0.16,
+    "pavedM": 5.8,
+    "centre": 0.7,
+    "patches": 0.35
+   },
+   {
+    "fromM": 17250,
+    "toM": 17555,
+    "surface": "worn",
+    "tone": 1.2,
+    "warm": 0.16,
+    "pavedM": 5.6,
+    "centre": 0.5,
+    "patches": 0.45
+   },
+   {
+    "fromM": 17555,
+    "toM": 17690,
+    "surface": "fresh",
+    "tone": 0.92,
+    "warm": 0.1,
+    "centre": 0.5
+   },
+   {
+    "fromM": 17690,
+    "toM": 28100,
+    "surface": "worn",
+    "tone": 1.2,
+    "warm": 0.16,
+    "pavedM": 5.6,
+    "centre": 0.5,
+    "patches": 0.45
+   },
+   {
+    "fromM": 28100,
+    "toM": 29210,
+    "surface": "fresh",
+    "tone": 1.14,
+    "warm": 0.16,
+    "pavedM": 5.8,
+    "centre": 1
+   }
+  ]
+ },
+ "verge": {
+  "markers": {
+   "units": "km",
+   "climbs": [
+    {
+     "name": "Les lacets du Dadès",
+     "fromM": 26700,
+     "toM": 29150
+    }
+   ]
+  },
+  "poles": [],
+  "posts": [],
+  "debris": [
+   {
+    "fromM": 17250,
+    "toM": 28810,
+    "density": 0.3
+   }
+  ],
+  "reachM": 1300,
+  "rails": false
+ },
+ "terrainBuild": {
+  "lakes": false,
+  "padM": 8000,
+  "coarseM": 40,
+  "fineM": 900,
+  "fineCellM": 10,
+  "minLakeHa": 3,
+  "osmWater": false,
+  "inland": true
+ },
+ "timeOfDay": "morning",
+ "lighting": {
+  "windowM": 6000,
+  "baked": "morning",
+  "sun": {
+   "elev": 27,
+   "az": 124
+  },
+  "shade": [
+   1,
+   0.62
+  ],
+  "fine": {
+   "spanM": 170,
+   "aheadM": 45,
+   "zones": [
+    [
+     0,
+     230
+    ],
+    [
+     15182,
+     15445
+    ],
+    [
+     17515,
+     17730
+    ]
+   ]
+  },
+  "tune": {
+   "elev": 27,
+   "az": 124,
+   "top": "#2f74c4",
+   "horizon": "#ecdcc4",
+   "sun": "#ffddae",
+   "hemiSky": "#ece8e2",
+   "hemiGround": "#b08c70",
+   "hemiI": 1.5,
+   "sunI": 2.9,
+   "exposure": 1.06
+  }
+ },
+ "mountainRoad": {
+  "tunnels": [],
+  "waterfalls": [],
+  "guardwalls": [
+   {
+    "fromM": 1600,
+    "toM": 15222,
+    "dropM": 3,
+    "openAtBuildingsM": 12,
+    "stones": [
+     "#a88470",
+     "#9c7862",
+     "#b4927c"
+    ]
+   },
+   {
+    "fromM": 15405,
+    "toM": 17555,
+    "dropM": 3,
+    "openAtBuildingsM": 12,
+    "stones": [
+     "#a88470",
+     "#9c7862",
+     "#b4927c"
+    ]
+   },
+   {
+    "fromM": 17690,
+    "toM": 27900,
+    "dropM": 3,
+    "openAtBuildingsM": 12,
+    "stones": [
+     "#a88470",
+     "#9c7862",
+     "#b4927c"
+    ]
+   }
+  ],
+  "culverts": {
+   "fromM": 1600,
+   "toM": 28850,
+   "minDepthM": 2.5,
+   "maxCount": 14
+  },
+  "chevrons": {
+   "fromM": 1500,
+   "chevronDeg": 70
+  }
+ },
+ "osm": {
+  "corridorM": 1500,
+  "tileDeg": 0.02,
+  "buildingRelations": true
+ },
+ "places": {
+  "buildingsM": 320,
+  "liftsM": 0,
+  "powerM": 0,
+  "landcoverCellM": 20,
+  "footprints": [
+   "osm",
+   "ms"
+  ],
+  "landcover": "worldcover",
+  "streets": true,
+  "trimM": 5.4
+ },
+ "buildings": {
+  "reachM": 6000,
+  "chunkM": 1500
+ },
+ "buildingKit": {
+  "detailM": 120,
+  "dressingM": 70,
+  "chunkM": 400,
+  "detailBudgetMs": 2,
+  "lowKeepM": 220,
+  "reachM": 4000,
+  "detailReachM": 400,
+  "styles": [
+   {
+    "preset": "ksour"
+   }
+  ]
+ },
+ "cables": {
+  "lifts": false,
+  "power": true,
+  "reachM": 4000
+ },
+ "life": {
+  "kit": "wildlife",
+  "name": "Vallée du Dadès",
+  "ravens": 4,
+  "eagles": 2,
+  "moments": []
+ },
+ "groundMesh": {
+  "fineCells": 32,
+  "easeM": [
+   6.5,
+   24
+  ],
+  "fineRoad": true
+ },
+ "switchbacks": true,
+ "reflectorPosts": false,
+ "suite": {
+  "kit": "common",
+  "note": "the common suite with Morocco’s grown trees",
+  "trees": {
+   "olivo0": "olivo",
+   "olivo1": "olivo",
+   "leccio0": "leccio",
+   "leccio1": "leccio",
+   "roverella0": "roverella",
+   "roverella1": "roverella",
+   "castagno0": "castagno",
+   "castagno1": "castagno",
+   "mimosa0": "mimosa",
+   "cipresso0": "cipresso",
+   "cipresso1": "cipresso",
+   "cipresso2": "cipresso",
+   "pinodom0": "pinodom",
+   "pinodom1": "pinodom",
+   "palmizio0": "palm",
+   "dattier0": "dattier",
+   "dattier1": "dattier",
+   "oranger0": "oranger",
+   "oranger1": "oranger",
+   "amandier0": "amandier",
+   "amandier1": "amandier",
+   "noyer0": "noyer",
+   "noyer1": "noyer",
+   "tamaris0": "tamaris",
+   "tamaris1": "tamaris",
+   "genevrier0": "genevrier",
+   "genevrier1": "genevrier"
+  },
+  "treesNote": "almonds in flower, walnuts and figs by the river, rose hedges along the fields",
+  "clouds": 0.22,
+  "vergeCards": {
+   "density": 0.24,
+   "outM": 11,
+   "tint": [
+    "#b89a5c",
+    "#a89a54",
+    "#c4a868",
+    "#98984e"
+   ],
+   "flowers": 0.08
+  }
+ },
+ "kits": [
+  "models/maghreb/dades.json"
+ ],
+ "placeLodM": [
+  140,
+  420
+ ],
+ "coastRocks": false,
+ "roadStub": {
+  "lengthM": 4,
+  "markings": "it"
+ },
+ "grade": {
+  "contact": 0,
+  "bloom": 0.12,
+  "temperature": 0.02,
+  "saturation": 0.96,
+  "highlights": [
+   0.53,
+   0.51,
+   0.48
+  ]
+ },
+ "sky": {
+  "shafts": 1,
+  "flare": 2
+ },
+ "rocks": {
+  "kind": "bedded",
+  "amount": 1.1,
+  "sizeM": 11,
+  "veg": 0.08,
+  "crags": 1.1
+ },
+ "scrub": {
+  "kinds": {
+   "thorn": 3,
+   "sage": 3,
+   "karoo": 1
+  },
+  "perHa": 130,
+  "stones": 1,
+  "tufts": 0.2,
+  "tuftTint": [
+   0.9,
+   0.74,
+   0.42
+  ]
+ },
+ "relief": {
+  "amount": 1.1,
+  "drama": 0.3,
+  "sharpen": 0.9,
+  "gullyM": 400,
+  "depth": 0.24
+ },
+ "homes": {
+  "set": "atlas",
+  "map": true,
+  "seed": 513
+ }
+}

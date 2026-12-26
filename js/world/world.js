@@ -1232,7 +1232,7 @@ export class World {
     if (F?.t > 0 && (this._fv || this.route.scene?.finishView)?.pushM && this._camInit) {
       const fv = this._fv || this.route.scene.finishView, cam = this.camera;
       const u = F.u ?? 1, e = u * u * u * (u * (u * 6 - 15) + 10), ea = Math.min(1, u * 1.2), ee = ea * ea * ea * (ea * (ea * 6 - 15) + 10);
-      const vx = Math.cos(F.view), vz = -Math.sin(F.view), R = fv.pushM, H = K.up + (fv.liftM ?? 2);
+      const out = fv.pushDeg != null ? (90 - fv.pushDeg) * Math.PI / 180 : F.view, vx = Math.cos(out), vz = -Math.sin(out), R = fv.pushM, H = K.up + (fv.liftM ?? 2);
       const p0 = F.p0, p1x = vx * R, p1z = vz * R;
       // the control point: halfway, pushed out sideways from the rider (the side the start lies on), and up
       let nx = -(p1z - p0.z), nz = p1x - p0.x; const nl = Math.hypot(nx, nz) || 1; nx /= nl; nz /= nl;
