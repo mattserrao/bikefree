@@ -12,7 +12,7 @@ def apply(S, api):
     add = lambda a, m, s, l, **o: P.append(put(a, m, s, l, **{'clearM': 2, 'keep': True, **o}))
     # Lake Louise: the station, red-roofed cabins, rail fences
     add('ic_station', 330, 'right', 29, clearM=10)
-    S['linesideTrain'] = {'fromM': 90, 'toM': 1470, 'side': 'right', 'lat': 16.2, 'inM': 170, 'outM': 330, 'inLat': 60, 'outLat': 92, 'gaugeM': 1.24, 'setOutM': 262, 'standM': 352, 'leaveM': 1080, 'leadM': 70, 'maxMps': 16, 'cars': [['ic_loco', 9.6], ['ic_tender', 4.9], ['ic_coach', 11.4], ['ic_coach', 11.4], ['ic_coach', 11.4]], 'chimney': [0, 4.35, -3.55], 'rods': ['ic_rods', .24, .54], 'smoke': '#e9ecee', 'bed': '#8c877c', 'sleeper': '#4d4037', 'rail': '#8d8a86', 'slope': '#7d7a42'}
+    S['linesideTrain'] = {'fromM': 90, 'toM': 1470, 'side': 'right', 'lat': 16.2, 'inM': 170, 'outM': 330, 'inLat': 60, 'outLat': 92, 'gaugeM': 1.24, 'setOutM': 262, 'standM': 352, 'leaveM': 1080, 'leadM': 70, 'maxMps': 16, 'cars': [['ic_loco', 9.6], ['ic_tender', 4.9], ['ic_coach', 11.4], ['ic_coach', 11.4], ['ic_coach', 11.4]], 'chimney': [0, 4.35, -3.55], 'rods': ['ic_rods', .24, .54], 'smoke': '#e9ecee', 'bed': '#8c877c', 'sleeper': '#4d4037', 'rail': '#8d8a86'}
     for m, s, l, r in ((150, 'left', 24, 6), (214, 'left', 31, -8), (292, 'left', 23, 4), (372, 'left', 29, -5), (520, 'right', 26, 8), (596, 'left', 24, -6), (690, 'right', 29, 5)): add('ic_cabin', m, s, l, rot=r, clearM=7)
     fence = lambda a, b, s, l: [add('ic_jackleg', m, s, l, facing='along', rot=90, clearM=1, lean=True) for m in [a + 6 * k for k in range(int((b - a) / 6))]]
     fence(560, 1010, 'left', 11); fence(560, 1000, 'right', 9.5)
