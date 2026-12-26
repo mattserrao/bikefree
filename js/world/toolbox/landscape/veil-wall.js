@@ -2,6 +2,7 @@
 //
 //   scene "veilWall": [{ "at": [lat, lon]: the middle of its lip, "bearing": the compass way the water runs, "line": [[metres on from the lip, height above the sea, half the water's width], …] from the lip down,
 //     "beds": how many ledges (18), "bankM": bare rock beyond the water at each side (26), "jointM": width of a block (7), "deepM": how far blocks stand out (1.7), "color", "color2": the rock's two tones, "full": 0–1 how much of the rock the water hides (.6; the first one's counts), "fine": how many times finer its strands and ledges are than a hundred-metre fall's (1; a brook 10 m wide: 5; "jointM", "deepM", "bankM" are then in the large fall's metres), "seed" }]
+//     "phone" (on the first): its paint's share of brightness on the phone renderer, for warm rock that comes out white there, 1 [iten treatment]
 //   const V = new VeilWall(parent, list, { toLocal, heightAt, uTime, low, gain })      V.group · V.tick() · V.dispose()
 // The ground under it is lowered beforehand (tools/dynjandi/land.py for one). Two draws for all that lie within 2.5 km of each other. Spray, a bow and the river below it: "stepFalls".
 import * as THREE from '../../../../vendor/three.js';

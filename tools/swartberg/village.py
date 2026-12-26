@@ -41,5 +41,5 @@ def apply(S, api):
     # shade: oaks and wild olives whose crowns meet over the pavement, a cypress now and then
     S['treeRows'] += [row(176, 790, 15, 'both', ('roverella0', 'roverella1'), 40, scale=.62), row(806, 1390, 7.8, 'both', ('roverella0', 'olivo0', 'roverella1'), 40, scale=.66)]
     for q in S['treeRows'][-2:]: q['lateralM'] = 7.4 if q['fromM'] < 800 else 8.0; q['everyM'] = 17 if q['fromM'] < 800 else 21; q['sides'] = ['left', 'right']
-    for m, s in ((240, 'left'), (330, 'right'), (412, 'left'), (505, 'right'), (590, 'left'), (668, 'right'), (742, 'left')): folk(S, m, s, [5.4, 7.6], 5, 7)
+    for m, s in ((240, 'left'), (330, 'right'), (412, 'left'), (505, 'right'), (590, 'left'), (668, 'right'), (742, 'left')): folk(S, m, s, [5.4, 7.6], 5, 7, roadYM=.25)
     S['place'] += [api['put']('za_donkiekar', 1452, 'right', 8.5, facing='along', rot=90, clearM=4)]

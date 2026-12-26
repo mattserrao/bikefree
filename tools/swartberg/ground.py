@@ -24,7 +24,7 @@ def gorge(out, x, y, r, m, sd, road):
         top = np.maximum(ref, road - 4) + high * (1 + .09 * noise(x, y, 70, 5)) + .16 * np.maximum(0, o - 26) + 6 * noise(x, y, 48, 6); k = S(2, 22, g) * on * S(300, 150, o)
         # the floor
         fl = road - .15 + .10 * np.maximum(0, r - 7); q = S(1.5, -2.5, o) * on * S(5, 14, g); out = out + (np.clip(out, road - .6, fl) - out) * q
-        h = road - .1 + (top - road + .1) * S(8, 20, o); out = np.where(on, out + (np.where(o < 24, h, np.maximum(out, top)) - out) * k * S(-1, 2, o), out)
+        h = road - .1 + (top - road + .1) * S(12, 23, o); out = np.where(on, out + (np.where(o < 25, h, np.maximum(out, top)) - out) * k * S(-1, 2, o), out)
     return out
 
 

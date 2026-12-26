@@ -54,23 +54,23 @@
   "aoraki-11470.webp": {
    "park": "aoraki",
    "s": 11470,
-   "inputs": "d80791181e7c703f",
-   "sha": "40497a70881c74c85ad04b1966a791722855eea377f21a2ca38096ea3be3ff46",
-   "bytes": 19044
+   "inputs": "c7e79fca3fb1f52f",
+   "sha": "fa811925f700c677921c4137561574420e4c144f9ff3ee78b884356f751c249c",
+   "bytes": 18012
   },
   "aoraki-20.webp": {
    "park": "aoraki",
    "s": 20,
-   "inputs": "38eb856b13e245e7",
-   "sha": "4b0563de20daf9f251280be107ccdc8848cb1229680297a484bbafa9f217b4b6",
-   "bytes": 14890
+   "inputs": "e4aad05cf075aab1",
+   "sha": "7feb0062d157e83bbebfb2357cb832dc26b8fa13a23ff25d3d879d10da7a9990",
+   "bytes": 19636
   },
-  "aoraki-27970.webp": {
+  "aoraki-25870.webp": {
    "park": "aoraki",
-   "s": 27970,
-   "inputs": "3ed2e5b225c289a6",
-   "sha": "af16d791ed4571ec248bfd13d04575b321dcbbe143572ec67ac49b320b530156",
-   "bytes": 21468
+   "s": 25870,
+   "inputs": "29ec0d1bce269c91",
+   "sha": "3a325b52e0d6f2d9c424541c909d1c3f0b76bf7b21686fc50b02452f67eab5a9",
+   "bytes": 17902
   },
   "apostles-20.webp": {
    "park": "apostles",
@@ -440,26 +440,26 @@
    "sha": "b6bf0c6af4304686def42aef4e4ae2353f003ec2f8222bac4080a1adba8ad611",
    "bytes": 18606
   },
-  "fuji-20.webp": {
+  "fuji-13100.webp": {
    "park": "fuji",
-   "s": 20,
-   "inputs": "c0c66ec00b2c8a4d",
-   "sha": "91a69f7a8f63faa812a080b3f15500ca5843343ff555859593ca5f3264fd2a5e",
-   "bytes": 19224
+   "s": 13100,
+   "inputs": "44b1127da0de1f0c",
+   "sha": "78f5a0b19180817f7510f4782d103c106e3b688640c2d9d4e8f09d296c2edad1",
+   "bytes": 17398
   },
-  "fuji-23870.webp": {
+  "fuji-26730.webp": {
    "park": "fuji",
-   "s": 23870,
-   "inputs": "68b2b0d6a81535a2",
-   "sha": "9e933ad8c7d57fddba08d3fdd8973fdb687be705937657045ebd191de249006a",
-   "bytes": 14932
+   "s": 26730,
+   "inputs": "6c411df19561dfc3",
+   "sha": "4677817d7913bb11608e867e167f2352c8114f006f392322ed9a4ff9273d4a53",
+   "bytes": 18066
   },
-  "fuji-4220.webp": {
+  "fuji-300.webp": {
    "park": "fuji",
-   "s": 4220,
-   "inputs": "4b1a76414600fb9f",
-   "sha": "4c23e7aa905185e6474bbab8b39d5e47da1da165853b73183a558a74d670dc21",
-   "bytes": 13378
+   "s": 300,
+   "inputs": "21ec0197a41dfecb",
+   "sha": "0148b8b06e7cd2a5fed66c8dc5054250806577963c9c683b942fa2116220a88e",
+   "bytes": 18724
   },
   "furka-13830.webp": {
    "park": "furka",

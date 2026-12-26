@@ -8,7 +8,6 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 from pittsburgh_kit import M, two, rgb
 from paris.street_kit import tint
 from hellsgate.kit import leopard
-from athens.kit import leaves
 P = lambda *a: os.path.join(ROOT, *a); EXTRA, REACH, FOOT = {}, {}, {}; N = lambda far, a, b: b if far else a
 WHITE, PLINTH, GLASS, GREEN, OXIDE, ZINC, TEAL = '#f3eee2', '#b9ab96', '#3a474e', '#2f5a44', '#8a3f30', '#9ba09e', '#3c6a74'
 STONES = ('#b39c88', '#a48f7c', '#bfa990', '#a98a74', '#aa9b8a')
@@ -96,6 +95,15 @@ def slab(far): m = M(22); m.box(0, -.1, 0, 1.7, .30, 1.36, '#b7a48c'); return m 
 @thing('dam', 700, .2)
 def dam(far):      # a farm's round reservoir of white plaster, a ladder, water to the brim
     m = M(23); n = N(far, 28, 12); m.lathe(0, -.8, 0, [(3.3, 0), (3.3, 2.5), (3.42, 2.5), (3.42, 2.66), (3.08, 2.66), (3.08, 2.3)], n, WHITE); m.lathe(0, 1.58, 0, [(3.1, 0), (.01, .01)], n, '#4f8480', gloss=.9); [m.box(q, 0, -3.5, .06, 2.1, .06, '#6a5236') for q in (-.25, .25)]; [m.box(0, y, -3.5, .5, .05, .05, '#6a5236') for y in (.4, .8, 1.2, 1.6)]; return m
+
+
+@thing('hek', 700, .2)
+def farmgate(far):      # a farm's white gateposts, wing walls that curve down from them, a gate of poles that stands open
+    m = M(24)
+    for s in (-1, 1):
+        m.box(s * 2.3, -.8, 0, .8, 3.2, .8, WHITE); m.box(s * 2.3, 2.4, 0, 1.0, .18, 1.0, tint(WHITE, .95)); m.ball(s * 2.3, 2.86, 0, .30, WHITE, N(far, 10, 6)); n = N(far, 6, 3)
+        for i in range(n): x0, x1 = 2.7 + 3.2 * i / n, 2.7 + 3.2 * (i + 1) / n; h = .75 + 1.15 * (1 - (i + .5) / n) ** 2; m.box(s * (x0 + x1) / 2, -.8, .1 * (i + .5) ** 1.3, x1 - x0 + .02, .8 + h, .36, WHITE)
+    [m.rod((1.9, y, .1), (2.3, y, 3.6), .05, .05, 5, '#7a5a38') for y in (.35, .75, 1.15, 1.55)]; m.rod((2.3, .2, 3.6), (2.3, 1.75, 3.6), .06, .06, 5, '#7a5a38'); return m
 
 
 # ---------------------------------------------------------------------------------------------------------------- stone laid dry
@@ -192,7 +200,10 @@ for _k in range(3): thing(f'aalwyn{_k}', 420, .7)(aloe(_k))
 def sugarbush(k):
     def f(far):      # a sugarbush in flower: grey-green, each bloom a goblet of pink bracts about a pale heart, a third over life
         m = M(110 + k); R = np.random.default_rng(110 + k); s = (1., .78, 1.25)[k]; pink = (('#d8708a', '#c9506e'), ('#e8b98a', '#d98f7a'), ('#cf5f7c', '#e08aa0'))[k]
-        for x, z, r in ((0, 0, .82), (.62, .2, .6), (-.55, .28, .62)): leaves(m, x * s, .35 * s, z * s, r * s, ('#7f8f70', '#8b9a79', '#76876a')[k], far, 13, sy=1.05, dark=.72, thin=.4)
+        C = ('#8a9a76', '#97a684', '#7e8f70')
+        for q, (x, z, r) in enumerate(((0, 0, .80), (.62, .2, .58), (-.55, .28, .60))):      # stiff grey-green leaves that all stand up and out, stems between them
+            oval(m, (x * s, .42 * s * r, z * s), (r * s * .62, 0, 0), (0, r * s * .60, 0), (0, 0, r * s * .62), tint(C[k], .60 if not far else .95), N(far, 8, 6), N(far, 5, 4)); n = N(far, 62, 12) if q == 0 else N(far, 36, 8)
+            for i in range(n): a, u = i * 2.39996 + q, (i + .5) / n; e = math.acos(1 - 1.12 * u); d = np.array([math.sin(e) * math.cos(a), max(.02, math.cos(e)), math.sin(e) * math.sin(a)]); b = np.array([x * s, .42 * s * r, z * s]) + d * r * s * .56; blade(m, b, d + [0, .75, 0], R.uniform(.34, .48) * s * (1 if not far else 1.5), (.085 if not far else .24) * s, tint(C[(i + k) % 3], R.uniform(.82, 1.14)), .10)
         for i in range(N(far, 17, 8)):
             a, t = i * 2.39996, (i + .5) / N(far, 17, 8); e = math.acos(1 - .95 * t); d = np.array([math.sin(e) * math.cos(a), math.cos(e), math.sin(e) * math.sin(a)]); c = np.array([0, .72 * s, .1]) + d * [1.12 * s, 1.0 * s, .92 * s]; u = d * .6 + [0, .55, 0]; u /= np.linalg.norm(u); g = .135 if not far else .20
             m.lathe(*(c - u * g * .4), [(g * .26, 0, '#8d9a70'), (g * .72, g * .55, pink[1]), (g * .86, g * 1.25, pink[0]), (g * .62, g * 1.65, '#f6dfe0')], N(far, 8, 5), pink[0], axis=u); (not far) and oval(m, c + u * g * .95, (g * .55, 0, 0), u * g * .5, np.cross((1, 0, 0), u) * g * .55, '#f2e4d2', 7, 4)
@@ -211,7 +222,7 @@ def reeds(far):      # reeds at the water, 2.6 m, with pale plumes
 def boulder(k):
     def f(far):
         from scipy.spatial import ConvexHull
-        m = M(130 + k); R = np.random.default_rng(130 + k); n = N(far, 24, 12); v = R.normal(size=(n, 3)); v /= np.linalg.norm(v, axis=1)[:, None]; v = v * R.uniform(.84, 1.08, n)[:, None] * ((1.25, .80, .95), (1.0, .95, .85), (1.5, .64, 1.0))[k] + (0, .25, 0); h = ConvexHull(v); C = ('#94705c', '#a18069', '#8a7563')[k]
+        m = M(130 + k); R = np.random.default_rng(130 + k); n = N(far, 24, 12); v = R.normal(size=(n, 3)); v /= np.linalg.norm(v, axis=1)[:, None]; v = v * R.uniform(.84, 1.08, n)[:, None] * ((1.25, .80, .95), (1.0, .95, .85), (1.5, .64, 1.0))[k] + (0, .25, 0); h = ConvexHull(v); C = ('#7f6250', '#8a6c59', '#776556')[k]
         for q, e in zip(h.simplices, h.equations): p = v[q]; o = e[:3]; p = p if np.dot(np.cross(p[1] - p[0], p[2] - p[0]), o) > 0 else p[::-1]; m.add(list(p), [tuple(o)] * 3, rgb(C) * (.84 + .24 * max(0, o[1])) * R.uniform(.92, 1.08), [0, 1, 2])
         return m
     return f
