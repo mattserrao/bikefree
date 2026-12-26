@@ -5,16 +5,16 @@ the streams' beds; the falling side of the upper bends cut back to a terrace wal
 import base64, json, math, os, sys
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from stelvio import ortler, way, water
+from stelvio import bends, ortler, way, water
 from citylib.grid_edit import Grid
 from scipy.spatial import cKDTree
 ROOT = way.ROOT; NOTE = 'tools/stelvio/ground.py'; K, KX = way.K, way.KX; GRID, FAR = (os.path.join(ROOT, 'routes/scenes', n) for n in ('stelvio-terrain.grid.bin.gz', 'stelvio-far.json'))
 S = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((np.asarray(x, float) - a) / (b - a), 0, 1))
 PEAK = ortler.PEAK
 OLD = (46.5086, 10.5447); PX, PY = (PEAK[1] - way.LO0) * KX, (PEAK[0] - way.LA0) * K
-UPHILL = np.array([way.beside(m, 14) - way.beside(m, -14) for m in np.arange(len(way.A)) * way.STEP])      # (> 0: the hill is on the right)
+UPHILL = np.array([way.side_up(m) for m in np.arange(len(way.A)) * way.STEP])      # (> 0: the hill is on the right)
 # level ground: from, to, metres right of the road from, to, over the road, how wide its slope
-PADS = []
+PADS = [(m - h - 4, m + h + 4, *((3, o + 3) if sd == 'right' else (-o - 3, -3)), -.10, 5) for m, sd, h, o in bends.BAYS] + [(9880, 10446, -25, 23, -.12, 24), (2600, 2650, 13, 40, -2.6, 12), (24052, 24239, -11, 46, -.10, 26), (14440, 14620, -30, -3, -.10, 12), (17812, 17985, -24, -3, -.10, 6)]
 
 
 def mountain(h, lat, lon):
@@ -46,29 +46,35 @@ def streams(h, lat, lon, r, road):
     p = np.c_[((lon - way.LO0) * KX).ravel(), ((lat - way.LA0) * K).ravel()]
     for t, q in W:
         d, i = t.query(p, workers=-1); d, half, z = d.reshape(h.shape), q[i, 2].reshape(h.shape), q[i, 3].reshape(h.shape); n = q[i, :2] - p
-        cut = z - 1.6 + np.maximum(0, d - half - 1) * .42; toward = r < 26      # its bed, and banks that fall evenly to it; the road's own side comes down from the road's edge
+        cut = z - .45 + np.maximum(0, d - half - 1) * .42; toward = r < 26      # its bed, and banks that fall evenly to it; the road's own side comes down from the road's edge
         want = np.minimum(h, cut); k = S(46, 30, d) * S(4.5, 9, r); h = h + (want - h) * k
     return h
 
 
-def terraces(h, r, m, side, road, up):
-    """the falling side of the road under a wall: 5–7 m down at the wall's foot, on every leg above the last trees; the bends in the woods 3 m"""
-    deep = (9.2 + 2.6 * np.sin(m / 190.)) * S(17150, 17500, m) * (1 - S(23700, 23800, m)) + 3.4 * S(11600, 11750, m) * S(15600, 15450, m); falls = side * up < 0; far = np.maximum(0, r - 8); want = road - deep - .35 * far
-    k = S(4.2, 7.5, r) * S(30, 14, r) * falls * S(1.5, 4, np.abs(up)) * (deep > .1); return h + (np.minimum(h, want) - h) * k
+DEEP = lambda m: (9.2 + 2.6 * np.sin(m / 190.)) * S(17150, 17500, m) * (1 - S(23700, 23800, m)) + 5.2 * S(11600, 11750, m) * S(15600, 15450, m)      # how far under the road the land lies at its wall's foot: the bends in the woods 3 m, the great wall 7–12
+def terraces(h, lat, lon, r, m, road):
+    """the falling side of every leg cut back to its wall's foot, also where the point lies nearer to the leg below; never lower than that leg's own bank"""
+    out = h.copy(); near_ = (r < 34) & (((m > 11500) & (m < 15700)) | (m > 17000)); p = np.c_[((lon - way.LO0) * KX)[near_], ((lat - way.LA0) * K)[near_]]
+    if not len(p): return out
+    d, i = T.query(p, k=48, distance_upper_bound=32, workers=-1); ok = np.isfinite(d); i = np.where(ok, i, 0); A = way.A[i]; v = p[:, None] - way.XY[i]; right = v[..., 0] * A[..., 3] - v[..., 1] * A[..., 4]; deep = DEEP(i * way.STEP); fall = (right * UPHILL[i] < 0) & ok & (deep > .1) & (np.abs(v[..., 0] * A[..., 4] + v[..., 1] * A[..., 3]) < 6)      # (measured square to the leg)
+    want = np.where(fall, A[..., 2] - deep - .35 * np.maximum(0, d - 8), 1e9); k = S(4.2, 7.5, d) * S(32, 20, d); g = h[near_]; low = np.min(np.where(fall, g[:, None] + (np.minimum(g[:, None], want) - g[:, None]) * k, 1e9), 1); floor = road[near_] + .10 * np.maximum(0, r[near_] - 5); own = np.any(fall & (d < r[near_][:, None] + .5), 1)
+    out[near_] = np.where(low < 1e8, np.minimum(g, np.where(own, low, np.maximum(low, np.minimum(g, floor)))), g); return out
 
 
-def pads(h, lat, lon):
+def pads(h, lat, lon, r, m):
     for a, b, r0, r1, up, slope in PADS:
         la, lo = way.at((a + b) / 2); X0 = np.hypot((lat - la) * K, (lon - lo) * KX) < (b - a) / 2 + max(-r0, r1) + slope + 25
         if not X0.any(): continue
         P = np.arange(a - 40, b + 41, 2.); Q = np.array([way.row(s) for s in P]); X = np.c_[(Q[:, 1] - way.LO0) * KX, (Q[:, 0] - way.LA0) * K]; f = np.c_[(lon[X0] - way.LO0) * KX, (lat[X0] - way.LA0) * K]; i = cKDTree(X).query(f)[1]; v = f - X[i]; right = v[:, 0] * Q[i, 3] - v[:, 1] * Q[i, 4]
-        off = np.hypot(np.maximum(np.maximum(r0 - right, right - r1), 0), np.maximum(np.maximum(a - P[i], P[i] - b), 0)); k = S(slope, 0, off); h = h.copy(); h[X0] = h[X0] * (1 - k) + (Q[i, 2] + up) * k
+        off = np.hypot(np.maximum(np.maximum(r0 - right, right - r1), 0), np.maximum(np.maximum(a - P[i], P[i] - b), 0)); k = S(slope, 0, off) * np.where((m[X0] < a - 6) | (m[X0] > b + 6), S(20, 30, r[X0]), 1); h = h.copy(); h[X0] = h[X0] * (1 - k) + (Q[i, 2] + up) * k
     return h
 
 
+SEAT = (np.arange(len(way.A)) * way.STEP, way.A[:, 2] - .14)
 def shape(h, lat, lon):
     lat, lon = np.broadcast_to(lat, h.shape), np.broadcast_to(lon, h.shape); r, m, side, road, up = near(lat, lon); g = view(h, lat, lon); g = mountain(g, lat, lon); h = h + (g - h) * S(250, 600, r)
-    return pads(streams(terraces(h, r, m, side, road, up), lat, lon, r, road), lat, lon)
+    h = streams(h, lat, lon, r, road); smooth = np.interp(m, SEAT[0], SEAT[1]); h = h + (smooth - h) * S(15.5, 9.0, r)      # (its own seat: level with the road for some nine metres, or the ground's mesh cuts through its edge)
+    return pads(terraces(h, lat, lon, r, m, road), lat, lon, r, m)
 
 
 def gardens():

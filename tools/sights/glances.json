@@ -2887,6 +2887,18 @@
    "easeM": 50
   },
   {
+   "name": "Marmots on the snow",
+   "fromM": 18655,
+   "toM": 18700,
+   "lat": 46.5334347,
+   "lon": 10.4771661,
+   "topM": 2.4,
+   "maxDeg": 30,
+   "backM": 3.6,
+   "wideDeg": -10,
+   "easeM": 22
+  },
+  {
    "name": "Under the wall",
    "fromM": 19050,
    "toM": 19270,
@@ -2898,6 +2910,42 @@
    "wideDeg": -14,
    "downDeg": -3,
    "easeM": 50
+  },
+  {
+   "name": "The old roller",
+   "fromM": 19490,
+   "toM": 19540,
+   "lat": 46.532652,
+   "lon": 10.4709475,
+   "topM": 1.5,
+   "maxDeg": 42,
+   "backM": 2.5,
+   "wideDeg": -6,
+   "easeM": 22
+  },
+  {
+   "name": "Bread at bend fourteen",
+   "fromM": 19660,
+   "toM": 19705,
+   "lat": 46.5334629,
+   "lon": 10.4727144,
+   "topM": 1.5,
+   "maxDeg": 40,
+   "backM": 2.5,
+   "wideDeg": -6,
+   "easeM": 22
+  },
+  {
+   "name": "The bearded vulture",
+   "fromM": 20745,
+   "toM": 20830,
+   "lat": 46.5310936,
+   "lon": 10.4620158,
+   "topM": 0,
+   "maxDeg": 40,
+   "backM": 4,
+   "wideDeg": -8,
+   "easeM": 30
   },
   {
    "name": "Down over the bends",

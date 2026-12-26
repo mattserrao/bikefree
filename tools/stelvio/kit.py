@@ -21,6 +21,9 @@ def mountain():
 
 
 KIT = {}
+# built for other rides and wanted here too: file → names (copied, so that this ride need not load the whole of them)
+FROM = {'models/glockner/road.json': ['gk_heu', 'gk_stoss', 'gk_alm', 'gk_saege', 'gk_crag', 'gk_cragb', 'gk_fraese', 'gk_ski', 'gk_schneemann', 'gk_loch', 'gk_terrasse', 'gk_stange', 'gk_steinbock', 'gk_steinbockb'],
+        'models/icone/stelvio.json': ['al_bil', 'al_bilb', 'al_motorrad', 'al_flaggat', 'al_benk', 'al_chalet', 'al_chaletb', 'al_stadel', 'al_stand', 'al_steinmann', 'al_alphorn', 'al_holz', 'al_gasthof', 'al_marmot', 'al_madonna', 'ic_passhotel', 'ic_passhotelb', 'ic_passhotelc', 'ic_tibet', 'ic_franzen', 'ic_forte', 'ic_maglie', 'ic_stele', 'ic_turm']}
 
 
 def main():
@@ -29,6 +32,11 @@ def main():
     for n, f in KIT.items():
         if only and n not in only: continue
         for l, tail in enumerate(('', '-lod1', '-lod2')): A[n + tail] = pack(f(l))
+    for f, names in FROM.items():
+        B = json.load(open(os.path.join(ROOT, f)))['assets']
+        for n in names:
+            for tail in ('', '-lod1', '-lod2', '-glow'):
+                if n + tail in B: A[n + tail] = B[n + tail]
     os.makedirs(os.path.dirname(OUT), exist_ok=True); json.dump({'format': json.load(open(os.path.join(ROOT, 'models/southern/falls.json')))['format'], 'positionScale': SCALE, 'note': 'Stelvio: the Ortler and what stands beside the road — tools/stelvio/kit.py', 'assets': A}, open(OUT, 'w'), ensure_ascii=False, separators=(',', ':'))
     import gzip; print({k: v['triangles'] for k, v in A.items()}, os.path.getsize(OUT) // 1024, 'KB,', len(gzip.compress(open(OUT, 'rb').read(), 6, mtime=0)) // 1024, 'KB zipped')
 

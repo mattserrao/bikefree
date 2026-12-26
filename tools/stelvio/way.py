@@ -55,3 +55,15 @@ def level(m, side, lat, r, reach=24, most=1.6, out=7, wide=None):      # the mos
             q = k + abs(dm) * .012 + abs(dl) * .05
             if best is None or q < best[0]: best = (q, k, m + dm, l)
     return (best[2], best[3]) if best and best[1] <= most else None
+
+
+@functools.lru_cache(None)
+def legs():      # the metres of the bends, and for each stretch between two of them how far the land on its right stands over that on its left
+    import importlib.util as u; q = u.spec_from_file_location('sv', os.path.join(HERE, '__init__.py')); m = u.module_from_spec(q); q.loader.exec_module(m); return np.array(m.BENDS)
+def side_up(m):      # the land on the right over that on the left, 14 m out; close to a bend as it is a little way along the same leg, for at the bend itself neither side is the hill's
+    B = legs(); i = int(np.abs(B - m).argmin()); b = float(B[i])
+    if m > 11400 and abs(m - b) < 42:
+        far = 46 if m >= b else -46; o = B[i + 1] if m >= b and i + 1 < len(B) else B[i - 1] if m < b and i else None
+        if o is not None and abs(o - b) < 92: far = (o - b) / 2
+        m = b + float(far)
+    return beside(m, 14) - beside(m, -14)

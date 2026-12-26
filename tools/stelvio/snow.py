@@ -4,9 +4,10 @@ from . import way
 
 # metre: (hill side, falling side) in metres
 HIGH = [(17240, 0, 0), (17300, .5, 0), (17380, .3, 0), (17470, .8, 0), (17560, .4, 0), (17660, .9, 0), (17760, .6, 0), (17820, 0, 0), (17990, 0, 0), (18040, .9, 0), (18200, 1.1, 0), (18330, .9, 0), (18480, 1.5, 0), (18700, 1.9, 0), (18950, 2.2, 0), (19250, 2.0, 0), (19560, 2.6, 0), (19800, 2.9, 0), (20150, 2.5, 0), (20450, 3.1, 0), (20800, 3.6, 0), (21150, 3.3, 0), (21450, 4.2, 0), (21750, 4.6, 0),
-        (22050, 4.0, 0), (22300, 4.8, 1.2), (22520, 5.4, 1.4), (22700, 5.0, 0), (22900, 5.6, 0), (23050, 6.0, 0), (23250, 6.4, 1.6), (23420, 6.2, 0), (23600, 5.4, 0), (23720, 4.2, 0), (23850, 3.2, .6), (23960, 1.6, .5), (24020, 0, 0), (24230, 0, 0)]
-CROWD = []      # (from, to, metres from the road's middle): behind the crowds the snow stands further back
-NICHES = []     # (metre, side, half as long, how far back)
+        (22050, 4.0, 0), (22300, 4.8, 1.2), (22520, 5.4, 1.4), (22700, 5.0, 0), (22900, 5.6, 0), (23050, 6.0, 0), (23250, 6.4, 1.6), (23420, 6.2, 0), (23600, 5.4, 0), (23720, 4.2, 0), (23850, 3.2, .6), (23990, 2.4, 0), (24040, 0, 0), (24230, 0, 0)]
+CROWD = [(17590, 17800, 8.6), (23440, 24070, 8.4)]      # (from, to, metres from the road's middle): behind the crowds the snow stands further back
+from .bends import BAYS
+NICHES = [(m, sd, h, o) for m, sd, h, o in BAYS]     # (metre, side, half as long, how far back)
 FROM, STEP = 17240, 10
 
 
@@ -25,7 +26,8 @@ def foot(m, side):
 
 
 def tall(m, right):      # the height there, by the side the hill is on
-    s = sum(way.beside(m + q, 14) - way.beside(m + q, -14) for q in (-20, 0, 20)) / 3; w = max(0, min(1, .5 + s / 5)); up, dn = lerp(m, 1), lerp(m, 2); return dn + (up - dn) * (w if right else 1 - w)
+    s = sum(way.side_up(m + q) for q in (-8, 0, 8)) / 3; w = max(0, min(1, .5 + s / 5)); up, dn = lerp(m, 1), lerp(m, 2); h = dn + (up - dn) * (w if right else 1 - w); l = foot(m, 'right' if right else 'left'); fall = min(way.beside(m + q, (l + o) * (1 if right else -1)) for q in (-8, 0, 8) for o in (2, 5, 8))
+    return h * max(0, min(1, (fall + 3.2) / 2.2))      # (none where the land falls away behind it: its back would hang over the leg below)
 
 
 def apply(S, api):
