@@ -10,7 +10,7 @@ def pin(asset, x, z, y, **o): la, lo = way.latlon(x, z); return {'asset': asset,
 def apply(S, api):
     P = S['place']; gone = ('an_fortaleza', 'an_colcas', 'an_maiz', 'an_quinua', 'an_barbecho', 'an_muroinca', 'an_portada'); P[:] = [q for q in P if q['asset'] not in gone]; S['kits'] = S['kits'] + ['models/vallesagrado/city.json', 'models/vallesagrado/peak.json']
     P += [pin('vs_olla' + t, *city.MID, land.BASE) for t in ('', '_ashlar', '_cesped')] + [pin('vs_mantas', *city.MID, land.BASE)]
-    for n in land.FLIGHTS: mid, y0 = city.flight(n)[:2]; P += [pin(a, *mid, y0) for a in (['vs_sal'] if n == 'sal' else [f'vs_{n}_ashlar', f'vs_{n}_cesped'])]
+    for n in land.FLIGHTS: mid, y0 = city.middle(n); P += [pin(a, *mid, y0) for a in (['vs_sal'] if n == 'sal' else [f'vs_{n}_ashlar', f'vs_{n}_cesped'])]
     P += [pin('vs_' + k, x, z, y - .02, rot=yaw) for _, x, z, y, yaw, k in json.load(open(os.path.join(HERE, 'beds.json')))]
     P.append(pin('vs_nevado_wornrock', peak.PX, peak.PZ, peak.MIDY, scale=peak.K))
     S['placeReachM'] = {**S.get('placeReachM', {}), 'vs_nevado_wornrock': 40000, 'vs_mantas': 4200, 'vs_sal': 4000, **{'vs_olla' + t: 5200 for t in ('', '_ashlar', '_cesped')}, **{f'vs_{n}{t}': 1500 for n in ('maizal', 'pachar') for t in ('_ashlar', '_cesped')}, **{'vs_' + k: 620 for k in ('maiz', 'quinua', 'kiwicha', 'papa')}}

@@ -8,7 +8,7 @@ at = way.at; F = lambda n, d=0: at(layout.FINDS[n][0], layout.FINDS[n][1] * (lay
 LOOKS = [
     ('The market', 296, 396, at(404, 17), 2, 30, dict(backM=1, liftM=1.6, downDeg=2, wideDeg=2, easeM=30)),
     ('Foot ploughs', 3592, 3636, F('yunta'), 1.4, 30, dict(backM=0, wideDeg=-6, easeM=20)),
-    ('The salt pans', 5210, 5400, at(5760, 120), 30, 22, dict(backM=3, downDeg=-4, wideDeg=-14, easeM=46)),
+    ('The salt pans', 5440, 5590, at(5780, 90), 30, 26, dict(backM=3, downDeg=-4, wideDeg=-14, easeM=46)),
     ('Salt workers', 5650, 5694, F('salineros'), 1.4, 30, dict(backM=0, wideDeg=-4, easeM=20)),
     ('Red and gold', 7090, 7172, at(7230, 46), 0, 30, dict(backM=2, liftM=4.5, downDeg=5, wideDeg=4, easeM=36)),
     ('The weaver', 9552, 9596, F('tejedora'), 1.4, 30, dict(backM=0, wideDeg=-6, easeM=20)),

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Ollantaytambo's great steps with the temple on their crest, the salt pans of Maras above km 5.7, the maize terraces of the narrows: built on land.py's surfaces with the Inca parts (tools/inca). Three levels each; fitted stone apart from lawn, thatch and salt.
   python3 tools/vallesagrado/city.py      → models/vallesagrado/city.json, tools/vallesagrado/beds.json (strips of crops), models/vallesagrado/dancers.json (who stands where at the festival)"""
+import functools
 import json, math, os, sys
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'falls'))
@@ -37,13 +38,13 @@ def dress(lawn, stone, T, step, g, far, grass=.55, cols=None, size=None):
 
 # ---------------------------------------------------------------- Ollantaytambo
 MID = tuple(float(q) for q in land.xz(165, 0)); H = lambda x, z: land.hill(*land.uv(np.asarray(x) + MID[0], np.asarray(z) + MID[1])) - land.BASE
-at = lambda u, v: tuple(float(q) - m for q, m in zip(land.xz(u, v), MID)); REG = shape(lambda x, z: land.built(*land.uv(x + MID[0], z + MID[1])), (-190, -190, 190, 190))
+at = lambda u, v: tuple(float(q) - m for q, m in zip(land.xz(u, v), MID)); REG = functools.cache(lambda: shape(lambda x, z: land.built(*land.uv(x + MID[0], z + MID[1])), (-190, -190, 190, 190)))      # (worked out when a model is built: the scene's script runs where contourpy is not installed)
 front = lambda k, v: float(land.foot(v)) + k * land.STEP / land.SLOPE      # (u of the wall whose lawn is the k-th)
 STAIRS = (-38., 40.)
 
 
 def olla(far):
-    soft, stone, lawn = M(1), M(2), M(3); g = np.random.default_rng(31); dress(lawn, stone, I.terraces(lawn, M(0), H, REG, 0., land.STEP, far, 5, cols=STONE, green=GREEN, grid=(1., 1.5, 3.)[far], drop=1.6), land.STEP, g, far)
+    soft, stone, lawn = M(1), M(2), M(3); g = np.random.default_rng(31); dress(lawn, stone, I.terraces(lawn, M(0), H, REG(), 0., land.STEP, far, 5, cols=STONE, green=GREEN, grid=(1., 1.5, 3.)[far], drop=1.6), land.STEP, g, far)
     for v, w in zip(STAIRS, (4.4, 2.8)):      # flights of steps from the square to the crest, pale, so that they read as lines from the street
         k1 = int((float(land.crest(v)) - land.BASE) // land.STEP); u0, u1 = front(0, v) - 1, front(k1, v) + 2; n = max(6, int((u1 - u0) / (.9, 1.8, 7)[far]))
         for a, b in zip(np.linspace(u0, u1, n)[:-1], np.linspace(u0, u1, n)[1:]): c = (a + b) / 2; x, z = at(c, v); y = max(0, float(land.hill(c, v)) - land.BASE); stone.box(x, y - 4, z, w, 4.75, (b - a) * 1.03, ('#d8c8ae', '#cbbb9f')[int(g.integers(2))], YAW)
@@ -76,8 +77,11 @@ def ribbons(far):
 
 
 # ---------------------------------------------------------------- flights beside the road
+def middle(name): a, b, sd, off, k, st, top = land.FLIGHTS[name]; return way.plan((a + b) / 2, sd * (off + top / k * .4)), way.ele((a + b) / 2)
+
+
 def flight(name):
-    a, b, sd, off, k, st, top = land.FLIGHTS[name]; mid = way.plan((a + b) / 2, sd * (off + top / k * .4)); y0 = way.ele((a + b) / 2); f = lambda x, z: land.flight(name, np.asarray(x) + mid[0], np.asarray(z) + mid[1]); return mid, y0, (lambda x, z: f(x, z)[0] - y0), shape(lambda x, z: f(x, z)[1], (-330, -330, 330, 330), 2.), st
+    st = land.FLIGHTS[name][5]; mid, y0 = middle(name); f = lambda x, z: land.flight(name, np.asarray(x) + mid[0], np.asarray(z) + mid[1]); return mid, y0, (lambda x, z: f(x, z)[0] - y0), shape(lambda x, z: f(x, z)[1], (-330, -330, 330, 330), 2.), st
 
 
 SALTW = ('#bd9470', '#b58b66', '#c49d79', '#b99070', '#c8a482')      # (mud walls under a brim of salt: all white they read as a stadium's seats)
@@ -107,7 +111,7 @@ def steps(name, far):
 
 
 def beds():
-    out = []; q = I.beds(REG, H, 0., land.STEP, lambda x, z: 0, 1, inset=1.3)
+    out = []; q = I.beds(REG(), H, 0., land.STEP, lambda x, z: 0, 1, inset=1.3)
     for x, z, y, yaw, _ in q:
         k = int(round(y / land.STEP)); u, v = land.uv(x + MID[0], z + MID[1])
         if k < 1 or k in DANCE or k > 15 or min(abs(v - s) for s in STAIRS) < 5 or u - front(k, float(v)) > 3.6: continue
