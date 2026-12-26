@@ -122913,6 +122913,7 @@
       30
     ],
     "routing": {
+      "note": "the real road to km 26.3, then drawn by tools/aoraki/road.py",
       "profile": "fastbike",
       "expect_km": [
         26,
@@ -122924,8 +122925,8 @@
           170.129532
         ],
         [
-          -43.736203,
-          170.098212
+          -43.72873,
+          170.11031
         ]
       ],
       "profile_opts": {
@@ -122942,8 +122943,8 @@
           170.129532
         ],
         "Aoraki / Mount Cook Village": [
-          -43.736203,
-          170.098212
+          -43.72873,
+          170.11031
         ]
       },
       "legs": [
