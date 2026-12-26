@@ -27,7 +27,7 @@ def apply(S, api):
     for b in S['bridges']:
         if b['name'].startswith('Bush'): b['toM'] = 12333      # (its far bank lies a little skew)
     # the mountain, and the river it feeds
-    S['sculptedRock'] = {'file': 'models/aoraki/rock.bin.gz', 'nearM': 9500, 'farM': 17500, 'reachM': 60000, 'overLand': True}; S['braids'] = braids(); S['keepClear'] = True
+    S['sculptedRock'] = {'file': 'models/aoraki/rock.bin.gz', 'nearM': 9500, 'farM': 17500, 'reachM': 60000, 'overLand': True, 'phone': {'_crag': .32}}; S['braids'] = braids(); S['keepClear'] = True
     la, lo = ll(*plan.PEAK[:2]); S['sights'] = [{'name': 'Aoraki / Mount Cook', 'lat': round(float(la), 5), 'lon': round(float(lo), 5), 'topM': 3724, 'wideM': 5200}]
     S['summitLight'] = {'azDeg': 112, 'upDeg': 7, 'color': '#ff6f48', 'softM': 260, 'assets': 'none', 'rock': 'aoraki_peak', 'keys': [[0, 2500, 2.6], [1500, 2050, 2.7], [3200, 1450, 2.2], [5200, 900, .9], [6800, 700, 0]]}
     S['landPaint'] = {'file': 'textures/land/aoraki.webp', 'box': json.load(open(os.path.join(plan.ROOT, 'tools/aoraki/box.json'))), 'nearM': 5.2}; q = plan.TARN[9]; la, lo = W.at(q[0], q[1] * .8); S['stillLake'] = {'lat': la, 'lon': lo, 'fromM': 19980, 'toM': 20800, 'easeM': 60, 'ripple': .7, 'strong': .92}
