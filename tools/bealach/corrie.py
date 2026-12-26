@@ -17,11 +17,12 @@ def build():
     def lies(m, sd, l, half, deep):      # how much the ground rises and falls under it, along and across
         g = 1 if sd == 'right' else -1; q = np.array([way.plan(m + u, g * (l + v)) for u in (-half, 0, half) for v in (-deep, 0, deep)]); h = L.at(*q.T); return float(np.ptp(h))
     def free(m, sd, l, need): return way.near(*way.plan(m, l if sd == 'right' else -l))[0] > need and not any(p - 12 < m < q + 12 and s_ == sd for p, q, s_, *_ in CUTS) and not any(abs(m - h) < 26 and sd == s_ for h, s_ in hs)
+    DEER = lambda m, sd: sd == 'left' and 12640 < m < 13980      # (the red deer run here)
     def rock(m, sd, o, s):
-        if free(m, sd, o, 5.4 + 1.7 * s) and lies(m, sd, o, 1.3 * s, 1.1 * s) < .75 * s: out.append(['be_rock' + 'abc'[R.randrange(3)], round(m, 1), sd, round(o, 1), R.randrange(360), round(s, 2)])
+        if not DEER(m, sd) and free(m, sd, o, 5.4 + 1.7 * s) and lies(m, sd, o, 1.3 * s, 1.1 * s) < .75 * s: out.append(['be_rock' + 'abc'[R.randrange(3)], round(m, 1), sd, round(o, 1), R.randrange(360), round(s, 2)])
     def crag(m, sd, l, k, s):
         a, b = CRAG[k]
-        if free(m, sd, l, b * s + 5.2) and lies(m, sd, l, a * s * .8, b * s * .6) < 1.15 * b * s: out.append([k, round(m, 1), sd, round(l, 1), round(R.uniform(-14, 14), 1), round(s, 2)])
+        if not DEER(m, sd) and free(m, sd, l, b * s + 5.2) and lies(m, sd, l, a * s * .8, b * s * .6) < 1.15 * b * s: out.append([k, round(m, 1), sd, round(l, 1), round(R.uniform(-14, 14), 1), round(s, 2)])
     for i, m in enumerate(range(5040, 9440, 96)):
         m += R.randrange(-26, 26); sd = 'right' if m > 6500 or i % 3 else 'left'; k = 'be_crag' + 'abcd'[R.randrange(4)]; s = R.uniform(1.0, 1.5); crag(m, sd, CRAG[k][1] * s + R.uniform(5.6, 10), k, s)
         for _ in range(R.randrange(5, 11)): s = R.uniform(.5, 1.9) if m > 6800 else R.uniform(.45, 1.2); rock(m + R.uniform(-34, 34), sd, 5.6 + 1.9 * s + R.uniform(0, 14), s)
