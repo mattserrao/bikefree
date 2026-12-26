@@ -123,7 +123,7 @@ def vhouse(k):
         n = max(2, round(W / 2.5)); X = np.linspace(-W / 2, W / 2, n + 1); X = (X[1:] + X[:-1]) / 2; dd = {0: 1, 1: 2, 2: 0, 3: 2, 4: 1, 5: 1}[k]
         shop = k in (2, 4)
         if shop:
-            x0, x1 = (-W / 2 + 2.6, W / 2 - .5) if dd == 0 else (-W / 2 + .5, W / 2 - .5); col = ['#2f4a3a', '#6b2f26'][k == 4]; m.F(x0, x1, .1, 3.2, -.05, col); q = [(x0 + .3, (x0 + x1) / 2 - (.6 if dd else .15)), ((x0 + x1) / 2 + (.6 if dd else .15), x1 - .3)]; [m.F(a, b, .75, 2.5, -.08, tint(LIT, .95), .55) for a, b in q]; m.box((x0 + x1) / 2, 2.65, -.1, x1 - x0, .55, .16, tint(col, 1.1)); m.word(['CAFE', 'BOULANGERIE'][0] if k == 2 else 'BOULANGER', (x0 + x1) / 2, 2.76, -.2, .32, '#f0e2b0', bold=.18); dd and m.F((x0 + x1) / 2 - .5, (x0 + x1) / 2 + .5, .12, 2.5, -.09, tint(col, .7)); dd == 0 and door(m, X[0] + .1, 1.0, 2.15, sh, far)
+            x0, x1 = (-W / 2 + 2.6, W / 2 - .5) if dd == 0 else (-W / 2 + .5, W / 2 - .5); col = ['#2f4a3a', '#6b2f26'][k == 4]; m.F(x0, x1, .1, 3.2, -.05, col); q = [(x0 + .3, (x0 + x1) / 2 - (.6 if dd else .15)), ((x0 + x1) / 2 + (.6 if dd else .15), x1 - .3)]; [m.F(a, b, .75, 2.5, -.08, tint('#b99c74', .95), .22, .35) for a, b in q]; not far and [m.F(a + (b - a) * t - .035, a + (b - a) * t + .035, .75, 2.5, -.09, WHITE) for a, b in q for t in (.33, .66)]; m.box((x0 + x1) / 2, 2.65, -.1, x1 - x0, .55, .16, tint(col, 1.1)); m.word(['CAFE', 'BOULANGERIE'][0] if k == 2 else 'BOULANGER', (x0 + x1) / 2, 2.76, -.2, .32, '#f0e2b0', bold=.18); dd and m.F((x0 + x1) / 2 - .5, (x0 + x1) / 2 + .5, .12, 2.5, -.09, tint(col, .7)); dd == 0 and door(m, X[0] + .1, 1.0, 2.15, sh, far)
             if not far: m.quad((x0, 3.2, -.1), (x1, 3.2, -.1), (x1, 2.75, -1.35), (x0, 2.75, -1.35), ['#c8283a', '#e8dcc0'][k == 4], both=True); m.quad((x0, 2.75, -1.35), (x1, 2.75, -1.35), (x1, 2.5, -1.37), (x0, 2.5, -1.37), WHITE, both=True)
         else:
             for i, x in enumerate(X):
@@ -178,11 +178,11 @@ GLAZE = ['#e8dfc8', '#8a4a38', '#d8b878', '#b56a4e', '#6f3a30', '#cfd4cc', '#a85
 def town(k):
     W, H, lv, roof, wall, kind = [(7.2, 10.4, 3, SLATE, 0, 'bow'), (8.4, 11.8, 3, SLATE, 1, 'shop'), (6.6, 10.0, 3, TILE, 2, 'plain'), (9.6, 13.4, 4, SLATE, 4, 'shop'), (7.6, 11.0, 3, SLATE, 3, 'gable'), (8.8, 12.0, 3, SLATE, 5, 'bow'), (12.0, 13.8, 4, SLATE, 6, 'corner'), (7.0, 9.6, 3, TILE, 1, 'gable')][k]; D = 11.0; SIZE[f'rx_h{k}'] = (W, D); wall = GLAZE[wall]
     def f(far):
-        m = K(970 + k); brick = wall; band = STONE if k not in (0, 5) else '#a85a40'; shell(m, W, D, H, brick, far); fh = 3.7; uh = (H - fh - .5) / (lv - 1); n = 2 if W < 7.5 else 3 if W < 11 else 4; X = np.linspace(-W / 2, W / 2, n + 1); X = (X[1:] + X[:-1]) / 2; pal = ['#24443a', '#6b2f26', '#2a3f5a', '#3a2a22', '#8a2a2a', '#24486f', '#2f4f3f', '#5a4a34'][k]
+        m = K(970 + k); brick = wall; band = STONE if k not in (0, 5) else '#a85a40'; shell(m, W, D, H, brick, far, sides=False); [m.face((s * W / 2, 0, 0), (s * W / 2, 0, D), (s * W / 2, H, D), (s * W / 2, H, 0), tint(BRICK2, .96), (s, 0, 0)) for s in (-1, 1)]; fh = 3.7; uh = (H - fh - .5) / (lv - 1); n = 2 if W < 7.5 else 3 if W < 11 else 4; X = np.linspace(-W / 2, W / 2, n + 1); X = (X[1:] + X[:-1]) / 2; pal = ['#24443a', '#6b2f26', '#2a3f5a', '#3a2a22', '#8a2a2a', '#24486f', '#2f4f3f', '#5a4a34'][k]
         m.F(-W / 2, W / 2, .02, .7, -.02, '#5a5450'); sidewin(m, W, D, [(D * q, fh + .9 + uh * j) for j in range(lv - 1) for q in (.3, .7)], far)
         if kind in ('shop', 'corner'):
             x0, x1 = -W / 2 + .35, W / 2 - .35; m.F(x0, x1, .1, 3.35, -.06, pal); q = np.linspace(x0 + .2, x1 - .2, n + 1); mid = n // 2
-            for i in range(n): a, b = q[i] + .1, q[i + 1] - .1; m.F(a, b, .65 if i != mid else .1, 2.55, -.09, tint(LIT, .85 + .2 * m.R.random()), .75)
+            for i in range(n): a, b = q[i] + .1, q[i + 1] - .1; m.F(a, b, .65 if i != mid else .1, 2.55, -.09, tint('#c9a878', .8 + .2 * m.R.random()), .30, .35)
             m.box(0, 2.75, -.14, x1 - x0, .62, .22, tint(pal, 1.12)); m.word(['', 'CHEZ LOUIS', '', 'ESTAMINET', '', '', 'GRAND CAFE'][k], 0, 2.88, -.27, .36, '#f0dca8', bold=.18, glow=.35)
             if not far: m.quad((x0, 3.4, -.12), (x1, 3.4, -.12), (x1, 2.9, -1.5), (x0, 2.9, -1.5), ['', '#c8283a', '', '#2d4a9a', '', '', '#f0e6d0'][k], both=True); m.quad((x0, 2.9, -1.5), (x1, 2.9, -1.5), (x1, 2.62, -1.52), (x0, 2.62, -1.52), WHITE, both=True)
         else: door(m, X[0], 1.15, 2.5, pal, far, .6 if k % 2 else 0); [m.win(x, 1.1, 1.25, 1.9, 0, far, .6 if (i + k) % 2 else 0, lintel=band) for i, x in enumerate(X[1:])]
@@ -205,7 +205,7 @@ def town(k):
             for i in range(5): m.box(0, H + i * .78, .25, W - i * W * .2, .78, .5, brick); m.box(0, H + .78 * (i + 1), .25, W - i * W * .2 + .1, .12, .62, band)
             m.F(-.55, .55, H + .4, H + 1.9, -.03, GLASS, 0, .4)
         # a slate roof, steep to the street, with dormers
-        m.face((-W / 2, H, -.1), (W / 2, H, -.1), (W / 2, H + 2.6, 1.7), (-W / 2, H + 2.6, 1.7), roof, (0, 1, -1)); m.face((-W / 2, H + 2.6, 1.7), (W / 2, H + 2.6, 1.7), (W / 2, H + 3.1, D / 2), (-W / 2, H + 3.1, D / 2), tint(roof, 1.1), (0, 1, 0)); m.face((-W / 2, H, D), (W / 2, H, D), (W / 2, H + 3.1, D / 2), (-W / 2, H + 3.1, D / 2), roof, (0, 1, 1)); [m.add([(s * W / 2, H, 0), (s * W / 2, H + 2.6, 1.7), (s * W / 2, H + 3.1, D / 2), (s * W / 2, H, D)], [(s, 0, 0)] * 4, rgb(tint(brick, .9)), [0, 1, 2, 0, 2, 3, 0, 2, 1, 0, 3, 2]) for s in (-1, 1)]
+        m.face((-W / 2, H, -.1), (W / 2, H, -.1), (W / 2, H + 2.6, 1.7), (-W / 2, H + 2.6, 1.7), roof, (0, 1, -1)); m.face((-W / 2, H + 2.6, 1.7), (W / 2, H + 2.6, 1.7), (W / 2, H + 3.1, D / 2), (-W / 2, H + 3.1, D / 2), tint(roof, 1.1), (0, 1, 0)); m.face((-W / 2, H, D), (W / 2, H, D), (W / 2, H + 3.1, D / 2), (-W / 2, H + 3.1, D / 2), roof, (0, 1, 1)); [m.add([(s * W / 2, H, 0), (s * W / 2, H + 2.6, 1.7), (s * W / 2, H + 3.1, D / 2), (s * W / 2, H, D)], [(s, 0, 0)] * 4, rgb(tint(BRICK2, .9)), [0, 1, 2, 0, 2, 3, 0, 2, 1, 0, 3, 2]) for s in (-1, 1)]
         if kind != 'gable': [(m.box(x, H + .35, .95, 1.35, 1.6, 1.9, band), m.F(x - .42, x + .42, H + .6, H + 1.7, -.02, GLASS, 0, .4), m.box(x, H + 1.95, .9, 1.7, .22, 2.2, roof)) for x in (X[::2] if n > 2 else X[:1])]
         chimney(m, -W / 2 + .55, H + 2.4, D * .42, 2.0, far, .9); return m
     return f

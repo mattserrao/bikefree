@@ -26,7 +26,7 @@ def apply(S, api):
     # ---- the village: a tight street; the church stands where the first straight ends; a square farm before it, barns after it
     q = ahead(13, 34); f = -H(LEGS[12][0]); big('vl_church', q, f, 16, 36, 2)
     big('vl_cense', off(11215, 30), off(11215, 0) - off(11215, 30), 54, 50, 3); big('vl_barn', off(11190, -24), off(11190, 0) - off(11190, -24), 22, 11, 2); big('vl_barn', off(13010, 22), off(13010, 0) - off(13010, 22), 22, 11, 2); big('vl_cense', off(13030, -34), off(13030, 0) - off(13030, -34), 54, 50, 3)
-    VL = [f'vl_h{k}' for k in range(6)]
+    VL = ['vl_h1', 'vl_h3', 'vl_h0', 'vl_h2', 'vl_h1', 'vl_h4', 'vl_h3', 'vl_h5']
     for i, (m_, sd, L_, tn) in enumerate(((11560, -1, 100, 0), (11700, 1, 90, 0), (12030, -1, 110, 8), (12250, 1, 100, -6), (12560, -1, 90, 0), (12740, 1, 100, 0))): cross(m_, sd, L_, VL, seed=20 + i, front=5.6, turn=tn, name='Rue de l’Église')
     n['village'] = sum(row(Y, beside_line(a, b, sd * 6.95), -sd, VL, SIZE, gap=.05, seed=80 + k) for k, (a, b, sd) in enumerate(((11330, 12975, -1), (11330, 12965, 1))))
     # ---- the canal: mills along its far bank, their chimneys over them, sheds behind; cottages of the lock on this side

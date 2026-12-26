@@ -93,6 +93,10 @@ _m = np.arange(-400, END + 400, 2.0); _h = np.interp(_m, *np.array(KNOTS).T); _w
 _d = np.abs(_m - CANAL_M); _b = np.where(_d < 14, 1, np.clip(1 - (_d - 14) / 92, 0, 1)); _b = np.convolve(np.pad(_b, 14, mode='edge'), np.hanning(29) / np.hanning(29).sum(), 'valid'); BRIDGE = 4.6; _s = _s + BRIDGE * _b
 def height(m): return float(np.interp(m, _m, _s))
 
+from scipy.spatial import cKDTree
+ROADT = cKDTree(L)
+GATE_M = IN - 56.0      # the gatehouse (arena.gate_at)
+
 
 def write():
     """the road into routes/catalog.json, as text: nothing else in that file is touched"""

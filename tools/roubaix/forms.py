@@ -12,8 +12,15 @@ FONT = {'A': [[(0, 0), (.5, 1), (1, 0)], [(.2, .38), (.8, .38)]], 'B': [[(0, 0),
 FONT['É'] = FONT['E'] + [[(.4, 1.14), (.75, 1.36)]]
 
 
+def mark(C, N):      # what a face is made of, read off its colour and its lie: 254 brick, 253 tiles or slates, 252 plaster, stone, concrete (js/world/toolbox/materials/kit-walls.js)
+    r, g, b = np.clip(np.array(C, float), 1, 255).T; up = np.array(N, float)[:, 1]; a = np.full(len(r), 255); red = (r > 48) & (r / g > 1.38) & (r / g < 2.5) & (g / b > .95) & (g / b < 1.48); slate = (np.abs(r - g) < 14) & (r < 118) & (b >= r - 2) & (b - r < 26) & (r > 50)
+    a[(r > 100) & (r - g >= 0) & (r - g < 40) & (g - b >= -2) & (g - b < 52)] = 252; a[red & (np.abs(up) < .3)] = 254; a[(red | slate) & (up > .28)] = 253; return a.astype(np.uint8)
 class K(V):
-    fine = 100
+    fine = 100; marks = True
+    def pack(s):
+        d = super().pack()
+        if s.marks: import base64; c = np.frombuffer(base64.b64decode(d['c']), np.uint8).reshape(-1, 4).copy(); c[:, 3] = np.where(np.array(s.K)[:, 0] > 0, 255, mark(s.C, s.N)); d['c'] = base64.b64encode(c.tobytes()).decode()
+        return d
     def face(s, a, b, c, d, col, to, glow=0, gloss=0):      # a flat face that looks towards `to`
         A, B, D = (np.array(q, float) for q in (a, b, d)); n = np.cross(B - A, D - A); s.quad(a, b, c, d, col, glow, gloss) if n @ np.array(to, float) >= 0 else s.quad(a, d, c, b, col, glow, gloss)
     def tri(s, a, b, c, col, to, glow=0):
