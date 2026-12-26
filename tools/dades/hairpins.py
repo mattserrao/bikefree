@@ -18,3 +18,6 @@ def apply(S, api):
     it('cafe', FIN + 34, 'left', 15, foot=False)
     S['finishView'] = {**S['finishView'], 'coastM': 26, 'bearingDeg': 187, 'pushDeg': 241, 'side': 'left', 'pushM': 112, 'liftM': 31, 'pitchDeg': -15, 'arcM': 8, 'arcUpM': 4, 'clearM': 60}
     S['preview'] = {'positionM': 27150, 'camera': 'chase'}
+    for b in S['boards']: b['front'] = True
+    from .villages import pinned, tidy; tidy(S); pinned(S)
+    S['placeReachM'] = {**S.get('placeReachM', {}), **{f'dd_banc{k}_vrachos': 1500 for k in 'abcde'}}

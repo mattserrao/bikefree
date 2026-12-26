@@ -3,7 +3,7 @@ import math
 import numpy as np
 from . import plan as P, way as W
 sg = lambda s: -1 if s == 'left' else 1
-TONES = (('#a85a3c', '#c98260'), ('#9a5038', '#bd7452'), ('#b06a48', '#d3966c'))
+TONES = (('#b0765a', '#c99a7c'), ('#a86c52', '#c08c70'), ('#b98468', '#d3aa8c'))
 
 
 def apply(S, api):
@@ -16,16 +16,16 @@ def apply(S, api):
     S['streams'] = [{'name': n, 'path': [W.ll7(q[0], q[1]) for q in r[::-1][::2]], 'widthM': w, 'minRoadM': 0, 'roadKeepM': 10, 'belowRoadM': 1, 'bedM': .5, 'color': '#3f7f78', 'bank': '#b98f6e', **o} for n, r, w, o in zip(('Dadès, lower', 'Dadès, middle', 'Dadès, upper'), P.rivers(), (15, 14, 10), ({'beck': .10}, {'beck': .14}, {'wild': .45, 'riffle': .3, 'foam': .25}))]
     S['bridges'] = [{'fromM': P.BRIDGE - 17, 'toM': P.BRIDGE + 17, 'name': 'Pont d’Aït Oudinar', 'style': 'haunch', 'piers': [], 'haunchM': 16}]
     # ---- rock where the road is cut into the hill, and blocks at its foot
-    S['rockCuts'] = [{'fromM': a, 'toM': b, 'side': s, 'footM': 6.9, 'maxM': (7, 10, 8, 12, 6)[k % 5], 'minM': 1.4, 'backM': 8, 'bedM': (1.7, 2.3, 1.4)[k % 3], 'jointM': 10, 'deepM': .8, 'color': TONES[k % 3][0], 'color2': TONES[k % 3][1], 'wet': 0, 'phone': .10, 'seed': k} for k, (a, b, s) in enumerate(P.ROCK)]
+    S['rockCuts'] = [{'fromM': a, 'toM': b, 'side': s, 'footM': 6.9, 'maxM': (7, 10, 8, 12, 6)[k % 5], 'minM': 1.4, 'backM': 8, 'bedM': (1.7, 2.3, 1.4)[k % 3], 'jointM': 10, 'deepM': .8, 'color': TONES[k % 3][0], 'color2': TONES[k % 3][1], 'wet': 0, 'phone': .10, 'seed': k, **({'plain': True} if not k else {})} for k, (a, b, s) in enumerate(P.ROCK)]
     for a, b, s in P.ROCK:
-        for m in np.arange(a, b, 19): R.random() < .55 and it(f'bloc{R.randrange(3)}', m + R.uniform(-7, 7), s, R.uniform(6.6, 7.8), scale=round(R.uniform(.3, .75), 2), rot=R.randrange(360), up=-.1)
+        for m in np.arange(a, b, 19): R.random() < .55 and it(f'roc{R.randrange(3)}', m + R.uniform(-7, 7), s, R.uniform(6.6, 7.8), scale=round(R.uniform(.3, .75), 2), rot=R.randrange(360), up=-.1)
     flat = lambda m, s, e=8: any(a - e < m < b + e and q == s for a, b, q, *_ in P.BENCHES + P.STEPS); cut = lambda m, s: any(a - 14 < m < b + 14 and q == s for a, b, q in P.ROCK)
     for m in range(1450, 26000, 47):      # shelves of rock on the hill's side, goats on some of them
         s = 'left' if m < P.BRIDGE else 'right'; k = R.random()
         if flat(m, s, 14) or cut(m, s): continue
-        if k < .46: it(f'banc_roche{R.randrange(4)}', m, s, R.uniform(16, 36), rot=R.randrange(-18, 19), scale=round(R.uniform(.7, 1.4), 2), up=-.7, foot=False)
+        if k < .46: S['place'].append(api['put'](f'dd_banc{R.choice("abcde")}_vrachos', m, s, round(R.uniform(17, 30), 1), rot=R.randrange(-16, 17), scale=round(R.uniform(.75, 1.3), 2), clearM=4, unlessBuilt=0))
         elif k < .60: [it(f'chevre{R.randrange(5)}', m + R.uniform(-8, 8), s, R.uniform(9, 20), rot=R.randrange(360), scale=1.1) for _ in range(6)]
-        elif k < .86: c = R.choice((.7, 1.0, 1.5, 2.1)); it(f'bloc{R.randrange(3)}', m, s, 9 + c + R.uniform(0, 7), scale=c, rot=R.randrange(360), up=round(-.34 * c, 2))
+        elif k < .86: c = R.choice((.7, 1.0, 1.5, 2.1)); it(f'roc{R.randrange(3)}', m, s, 9 + c + R.uniform(0, 7), scale=c, rot=R.randrange(360), up=round(-.34 * c, 2))
     # ---- what grows by the water: each part of the ride its own trees (metres from the water's middle; + beyond it)
     q = np.concatenate([np.array(r, float) for r in P.RUNS]); lat = lambda m: float(np.interp(m, q[:, 0], q[:, 1])); T = S['treeRows']; T.clear()
     def bank(a, b, kinds, d, every, scale, step=170, **o):
@@ -56,6 +56,10 @@ def apply(S, api):
         elif k > 3:
             for m in np.arange(a, b, 4.0): it('seguia', m, 'right', 8.2, foot=False, up=.06)
         it(f'gens{(k * 3 + 1) % 8}', (a + b) / 2, 'right', 9.8, rot=R.randrange(360)); it(f'gens{(k * 5) % 8}', (a + b) / 2 + 13, 'right', 14, rot=R.randrange(360))
+    # palms, tamarisks and almonds in small groups close to the road, so that no kilometre is without shade
+    for a, s, kinds, l, e, c in ((1700, 'right', PALM, 9.6, 11, .8), (2640, 'right', PALM, 9.4, 9, .85), (3010, 'left', PALM, 10, 12, .8), (3700, 'right', PALM, 9.6, 10, .9), (4130, 'right', PALM, 9.2, 9, .8), (4800, 'left', PALM, 10, 10, .85), (5480, 'right', PALM, 10, 9, .9), (5780, 'right', PALM, 10, 8, .8), (6420, 'right', PALM, 9.6, 10, .9), (6820, 'right', PALM, 9.4, 9, .85), (8180, 'left', BLOOM, 9, 9, 1.), (8780, 'right', NUT, 11, 18, .75), (9720, 'right', BLOOM, 8.8, 9, 1.), (10560, 'left', BLOOM, 9, 9, 1.),
+                                 (11180, 'left', POP, 9, 6, .8), (11330, 'right', BLOOM, 8.8, 9, 1.), (11760, 'left', NUT, 11, 17, .75), (12780, 'left', BLOOM, 9, 9, 1.), (13500, 'left', BLOOM, 9, 9, 1.), (13760, 'right', BLOOM, 8.8, 9, 1.), (14600, 'left', PALM, 10, 11, .8), (14980, 'left', PALM, 10, 10, .85), (15880, 'right', PALM, 9.6, 10, .7), (16420, 'left', PALM, 10, 10, .75), (17120, 'right', PALM, 9.6, 9, .85), (17900, 'right', PALM, 9.4, 10, .9), (18360, 'right', NUT, 11, 18, .75), (21460, 'right', NUT, 11, 17, .75), (22260, 'left', BLOOM, 9, 9, 1.05), (22480, 'left', BLOOM, 9, 9, 1.), (22980, 'left', BLOOM, 9, 9, 1.05), (23780, 'left', BLOOM, 9, 9, 1.), (24640, 'left', BLOOM, 9, 9, 1.05)):
+        T.append(row(a, a + 74, l, s, kinds, e, scale=c, gap=.1))
     # stones of the river bars
     for r in P.rivers():
         mm = W.near(r[:, 0], r[:, 1])[1]
@@ -63,7 +67,7 @@ def apply(S, api):
             x, y, half, lev = r[k]; t = r[k + 1, :2] - r[k, :2]; n = np.array([t[1], -t[0]]) / (np.hypot(*t) or 1)
             if R.random() < .62:
                 e = R.choice((-1, 1)) * (half + R.uniform(.2, 4.5)); X, Y = x + n[0] * e, y + n[1] * e
-                if float(W.near(X, Y)[0]) > 10: it(f'bloc{R.randrange(3)}', mm[k], 'right', 30, ll=W.ll7(X, Y), yaw=R.randrange(360), scale=round(R.uniform(.35, 1.1), 2), up=-.25)
+                if float(W.near(X, Y)[0]) > 10: it(f'roc{R.randrange(3)}', mm[k], 'right', 30, ll=W.ll7(X, Y), yaw=R.randrange(360), scale=round(R.uniform(.35, 1.1), 2), up=-.25)
     V = S['vegetation']; V['zones'].update(town={'dattier': 1}, broadleaf={'amandier': 1}, bands=[{'mix': {'genevrier': 1}}], conifer={'genevrier': 1}); V.update(forestDensity=0, vergeDensity=.35, treeScale=[.85, 1.2]); S['treeTileM'] = 640
     S['suite']['trees'] = {**S['suite']['trees']}
     for g in S['mountainRoad'].get('guardwalls', []): pass

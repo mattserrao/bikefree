@@ -78,11 +78,43 @@ def apply(S, api):
     for m, s, l, k in ((9080, 'left', 12, 22), (12830, 'left', 13, 26), (14060, 'left', 11, 24), (16700, 'right', 11, 16), (17080, 'left', 12, 20), (11840, 'left', 12, 24), (13560, 'left', 12, 20), (16080, 'right', 10, 18)):      # flocks where the land is bare
         for i in range(k): it(('mouton0', 'mouton1', 'mouton0', 'chevre1', 'mouton1', 'mouton2', 'chevre3')[i % 7], m + R.uniform(-17, 17), s, l + R.uniform(0, 12), rot=R.randrange(360), scale=round(R.uniform(1.15, 1.4), 2))
         it('gens5', m + 13, s, l - 1.6, rot=R.randrange(-40, 40))
-    it('arganier', 12080, 'right', 13, scale=1.5); it('arganier', 14440, 'left', 13, scale=1.4)
-    it('tapis', 16520, 'left', 6.9, foot=False, up=.3); it('tapis', 20620, 'left', 6.9, foot=False, up=.3); it('stall1', 20648, 'left', 7.6); folk(20646, 'left', 6.8, 2, 3)
+    it('arganier', 14440, 'left', 13, scale=1.4)
+    it('tapis', 9585, 'left', 6.5, foot=False, up=.5); it('stall1', 9602, 'left', 7.4); folk(9600, 'left', 6.9, 2, 3); it('tapis', 14055, 'right', 6.5, foot=False, up=.5)
+    # ---- one thing of size more on every stretch that had none: a rock by the road, a lone tower, a tent, a goat tree, a threshing floor
+    BUSY = [(a, b) for a, b, *_ in P.BENCHES] + [(m - 14, m + 14) for _, m, r, _ in KASBAHS if abs(r) < 30]; kinds = ('bancb', 'tour', 'banca', 'bance', 'bancc', 'tente', 'bancd', 'ruine', 'banca', 'puits')
+    for i, m in enumerate(range(1690, 25900, 172)):
+        s = 'left' if m < P.BRIDGE else 'right'
+        if any(a - 26 < m < b + 26 for a, b in BUSY) or any(a - 12 < m < b + 12 and q == s for a, b, q in P.ROCK): continue
+        h = [W.beside(m + d, sg(s) * l) for d in (-7, 7) for l in (10, 22)]; steep = max(h) - min(h); k = kinds[i * 3 % 10]
+        if steep > 5 and not k.startswith('banc'): k = ('bancb', 'bancc', 'banca')[i % 3]
+        if k.startswith('banc'): c = round(R.uniform(.95, 1.35), 2); S['place'].append(api['put'](f'dd_{k}_vrachos', m, s, round(8.6 + 5.2 * c, 1), rot=R.randrange(-14, 15), scale=c, clearM=5, unlessBuilt=0)); [it(f'roc{j}', m + (-1) ** j * (6 + 3 * j) * c, s, 9 + j, scale=(1.4, .9, .6)[j], rot=70 * j + i * 31, up=-.3) for j in range(3)]
+        if k == 'tour': it('tour', m, s, 14, rot=R.randrange(-14, 15), foot=False); folk(m + 6, s, 9, 2, 4)
+        if k == 'ruine': it('kasruine', m, s, 15, rot=R.randrange(-14, 15), foot=False, scale=.85)
+        if k == 'arganier': it('arganier', m, s, 12.5, scale=1.4); it('gens5', m + 9, s, 9, rot=30)
+        if k == 'tente': it('khaima', m, s, 14.5, rot=R.randrange(-12, 13)); tea(m + 9, s, 9.6); it('mule3', m - 10, s, 11, rot=60)
+        if k == 'puits': it('puits', m, s, 10); it('mule0', m + 5, s, 9.6, rot=70); [it(f'mouton{j % 3}', m - 4 - 2 * j, s, 10 + (j * 3) % 5, rot=80 * j) for j in range(6)]
     # ---- the people: long coats, headscarves, turbans; in the race too
     from tichka.land import LOOK
     S['raceDay'].update(look=LOOK, mild=True, ownLook=True, trousers=True, hats=.12, tops=LOOK['shirts'] + ['#e8d8b8', '#f4f2ea', '#8a6a4a', '#6a4a36']); S['people'] = {'region': 'maghreb', 'tempC': 21}
+
+
+def tidy(S):
+    """no rock stands in another, in a house, a tent or a terrace wall"""
+    I = [(*W.pos(q['atM'], sg(q['side']) * q['lat']), 13 if q['asset'].startswith(('kas', 'mosq')) else 8.5 if q['asset'].startswith(('dar', 'han', 'tour', 'kha', 'arg', 'sta', 'aire', 'cig')) else 3.5) for q in S['roadKit']['items'] if 'll' not in q and q['asset'].startswith(('kas', 'mosq', 'dar', 'han', 'tour', 'kha', 'arg', 'sta', 'aire', 'cig', 'mur', 'tapis', 'ane', 'pot', 'ligne', 'laine', 'the', 'ruche'))]; I += [(*W.pos(m, sg(r['sides']) * r['lateralM']), 4) for r in S['treeRows'] if r.get('sides') == 'left' for m in range(r['fromM'], r['toM'], 9)]; out, had = [], []
+    for p in S['place']:
+        if 'vrachos' in p['asset'] and 'atM' in p:
+            L = {'a': 8.5, 'b': 12.5, 'c': 5.2, 'd': 14.5, 'e': 4.2}[p['asset'][7]] * p.get('scale', 1); x, y = W.pos(p['atM'], sg(p['side']) * p['lateralM'])
+            if any(math.hypot(x - a, y - b) < c + L * .85 for a, b, c in I + had) or any(a - L - 4 < p['atM'] < b + L + 4 and s == p['side'] for a, b, s in P.ROCK): continue
+            had.append((x, y, L * .85))
+        out.append(p)
+    print('  rocks left out:', len(S['place']) - len(out)); S['place'][:] = out
+
+
+def pinned(S):
+    """everything of size gets its place on the map, so that the measuring tools count it (tools/polish/ride_check.mjs)"""
+    for q in S['roadKit']['items']:
+        if q['asset'].startswith(('kas', 'dar', 'hanut', 'mosquee', 'dalle', 'tour', 'cigognes', 'arganier', 'khaima', 'cafe', 'stall')) and 'll' not in q and 'face' not in q:
+            s = sg(q['side']); h = math.radians(W.head(q['atM'])); fx, fz = math.sin(h), -math.cos(h); nx, nz = fz * s, -fx * s; q['ll'] = list(W.at(q['atM'], s * q['lat'])); q['yaw'] = round(math.degrees(math.atan2(-nx, -nz)) + q.pop('rot', 0), 1)
 
 
 def over(m, d=0.):

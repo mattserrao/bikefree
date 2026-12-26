@@ -98,6 +98,10 @@ def cigognes(far):      # a tower by itself, a stork's nest as wide as a cart on
     stork(m, -.55, y + .45, 2.4, 1, far, 1); stork(m, .7, y + .45, 2.9, -1, far); return m
 
 
+@thing('tour', 1800, .3)
+def tour(far): m = M(415); base(m, 0, 2.6, 5, 5); tower(m, 0, 2.6, 5.4, 11.4, RED2, far, 44, .75); pise(m, 5.6, -1, 1.6, 6.4, .6, 3.2, RED3, far, .04, 45); return m
+
+
 @thing('mosquee', 1800, .3)
 def mosquee(far):      # a village mosque of earth: a low hall behind a row of plain arches, a square tower with a smaller one on it; no writing, no signs
     m = M(405); E = RED3; base(m, 0, 5, 13, 10); block(m, 0, 5, 12, 9, 4.6, E, far, 51, False, 0); w = 3.5; pise(m, 5.4, -1, 1.7, w, w, 13.4, tint(E, 1.05), far, .22, 53); m.box(5.4, 12.3, 1.7, 3.3, .35, 3.3, tint(E, .9)); crown(m, 5.4, 12.6, 1.7, 3.0, 3.0, E, far, 3); pise(m, 5.4, 12.4, 1.7, 1.5, 1.5, 2.6, tint(E, 1.05), far, .1, 55); m.lathe(5.4, 15, 1.7, [(.85, 0), (.8, .35), (.45, .8), (.02, 1.05)], N(far, 10, 6), LIME)
@@ -184,6 +188,12 @@ def terrasse(far):      # 6 m of a terrace's edge: flagstones, a low coped wall 
     m = M(414); m.box(0, -4., 1.6, 6.02, 4.02, 4.2, STONE2); R = np.random.default_rng(15)
     for i in range(N(far, 6, 1)): [m.box(-2.5 + i, .02, z, .95, .05, .98, tint('#c99a72', R.uniform(.9, 1.1))) for z in (.4, 1.4, 2.4, 3.3)] if not far else m.box(0, .02, 1.7, 6, .05, 3.9, '#c99a72')
     m.box(0, 0, -.34, 6.02, .78, .4, tint(RED3, 1.0)); m.box(0, .78, -.34, 6.02, .12, .52, tint(RED3, 1.2)); return m
+
+
+def block_(k):
+    def f(far): m = M(430 + k); from_ = K.EXTRA[f'bloc{k}'](far); m.V, m.N, m.C, m.K, m.I = from_.V, from_.N, [np.asarray(c, float) * np.array([1.16, .92, .80]) for c in from_.C], from_.K, from_.I; return m
+    return f
+for _k in range(3): thing(f'roc{_k}', 420, .8)(block_(_k))
 
 
 def main():
