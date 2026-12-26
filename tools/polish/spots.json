@@ -1263,35 +1263,47 @@
 "why": "start"
 },
 {
-"atM": 6890,
-"why": "between"
-},
-{
-"atM": 13720,
+"atM": 2940,
 "why": "a sight"
 },
 {
-"atM": 16370,
+"atM": 4860,
 "why": "a sight"
 },
 {
-"atM": 21000,
-"why": "between"
-},
-{
-"atM": 25620,
+"atM": 6650,
 "why": "a sight"
 },
 {
-"atM": 27920,
-"why": "emptiest stretch"
-},
-{
-"atM": 33170,
+"atM": 8900,
 "why": "between"
 },
 {
-"atM": 38420,
+"atM": 11580,
+"why": "a sight"
+},
+{
+"atM": 12950,
+"why": "a sight"
+},
+{
+"atM": 15270,
+"why": "a sight"
+},
+{
+"atM": 15710,
+"why": "a sight"
+},
+{
+"atM": 17110,
+"why": "a sight"
+},
+{
+"atM": 18900,
+"why": "a sight"
+},
+{
+"atM": 19800,
 "why": "finish"
 }
 ],
@@ -3552,35 +3564,39 @@
 "why": "start"
 },
 {
-"atM": 4680,
+"atM": 2900,
+"why": "a sight"
+},
+{
+"atM": 5900,
+"why": "a sight"
+},
+{
+"atM": 8560,
+"why": "a sight"
+},
+{
+"atM": 10800,
+"why": "a sight"
+},
+{
+"atM": 12250,
+"why": "a sight"
+},
+{
+"atM": 13130,
+"why": "a sight"
+},
+{
+"atM": 15950,
 "why": "between"
 },
 {
-"atM": 9300,
-"why": "emptiest stretch"
+"atM": 17900,
+"why": "a sight"
 },
 {
-"atM": 13920,
-"why": "between"
-},
-{
-"atM": 18550,
-"why": "between"
-},
-{
-"atM": 23180,
-"why": "between"
-},
-{
-"atM": 27800,
-"why": "longest without anything new"
-},
-{
-"atM": 34810,
-"why": "between"
-},
-{
-"atM": 41820,
+"atM": 20120,
 "why": "finish"
 }
 ],

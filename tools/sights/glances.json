@@ -1,4 +1,170 @@
 {
+ "timanfaya": [
+  {
+   "name": "The church of Yaiza",
+   "fromM": 655,
+   "toM": 735,
+   "lat": 28.954077,
+   "lon": -13.759944,
+   "topM": 9,
+   "maxDeg": 34,
+   "easeM": 35,
+   "wideDeg": 2,
+   "backM": 1
+  },
+  {
+   "name": "Up the slope of La Geria",
+   "fromM": 2700,
+   "toM": 2860,
+   "lat": 28.961241,
+   "lon": -13.739791,
+   "topM": 14,
+   "maxDeg": 30,
+   "easeM": 50,
+   "wideDeg": 2,
+   "backM": 1,
+   "riseM": 3.2
+  },
+  {
+   "name": "The white wine house",
+   "fromM": 3225,
+   "toM": 3318,
+   "lat": 28.965119,
+   "lon": -13.73867,
+   "topM": 4,
+   "maxDeg": 26,
+   "easeM": 40,
+   "wideDeg": 2,
+   "backM": 1
+  },
+  {
+   "name": "A chapel in the black",
+   "fromM": 5850,
+   "toM": 5945,
+   "lat": 28.978223,
+   "lon": -13.756294,
+   "topM": 4,
+   "maxDeg": 26,
+   "easeM": 35,
+   "wideDeg": 2,
+   "backM": 1
+  },
+  {
+   "name": "The camels pass",
+   "fromM": 8270,
+   "toM": 8375,
+   "lat": 28.986262,
+   "lon": -13.778862,
+   "topM": 2,
+   "maxDeg": 18,
+   "easeM": 40,
+   "wideDeg": 2,
+   "backM": 1
+  },
+  {
+   "name": "Into the red crater",
+   "fromM": 8390,
+   "toM": 8560,
+   "lat": 28.989615,
+   "lon": -13.779553,
+   "topM": 70,
+   "maxDeg": 44,
+   "easeM": 60,
+   "wideDeg": 2,
+   "backM": 2,
+   "liftM": 7
+  },
+  {
+   "name": "A lake without a bottom",
+   "fromM": 10742,
+   "toM": 10880,
+   "lat": 28.98074,
+   "lon": -13.801152,
+   "topM": -2,
+   "maxDeg": 46,
+   "easeM": 38,
+   "wideDeg": 2,
+   "backM": 1,
+   "riseM": 0.6
+  },
+  {
+   "name": "The salt of Janubio",
+   "fromM": 12090,
+   "toM": 12340,
+   "lat": 28.977266,
+   "lon": -13.817372,
+   "topM": 61,
+   "maxDeg": 64,
+   "easeM": 60,
+   "wideDeg": 2,
+   "backM": 2,
+   "liftM": 13
+  },
+  {
+   "name": "The green lagoon",
+   "fromM": 13030,
+   "toM": 13200,
+   "lat": 28.984381,
+   "lon": -13.821284,
+   "topM": 0,
+   "maxDeg": 62,
+   "easeM": 55,
+   "wideDeg": 2,
+   "backM": 2,
+   "liftM": 9
+  },
+  {
+   "name": "The sun goes down",
+   "fromM": 13430,
+   "toM": 13620,
+   "lat": 28.987831,
+   "lon": -13.824216,
+   "topM": 6,
+   "maxDeg": 46,
+   "easeM": 60,
+   "wideDeg": 2,
+   "backM": 1
+  },
+  {
+   "name": "Lava runs into the sea",
+   "fromM": 14700,
+   "toM": 14880,
+   "lat": 29.006704,
+   "lon": -13.818594,
+   "topM": 12,
+   "maxDeg": 34,
+   "easeM": 55,
+   "wideDeg": 2,
+   "backM": 1,
+   "liftM": 3
+  },
+  {
+   "name": "The river of fire",
+   "fromM": 17760,
+   "toM": 17900,
+   "lat": 29.005814,
+   "lon": -13.785532,
+   "topM": -1,
+   "maxDeg": 24,
+   "easeM": 45,
+   "wideDeg": 2,
+   "backM": 1,
+   "riseM": 1.6
+  },
+  {
+   "name": "Over the burning arm",
+   "fromM": 18290,
+   "toM": 18400,
+   "lat": 29.006694,
+   "lon": -13.780503,
+   "topM": -2,
+   "maxDeg": 34,
+   "easeM": 30,
+   "wideDeg": 2,
+   "backM": 1,
+   "riseM": 1.5
+  }
+ ],
  "dynjandi": [
   {
    "name": "The hot pool",
@@ -4745,6 +4911,14 @@
    "backM": 1,
    "easeM": 20
   }
+ ],
+ "giants": [
+  {"name": "The South Fork from the far bank", "fromM": 4640, "toM": 4980, "lat": 40.281582, "lon": -123.890468, "topM": 6, "maxDeg": 30, "backM": 3, "clearM": 0, "easeM": 70, "wideDeg": 8, "riseM": 2.6},
+  {"name": "The fallen giant", "fromM": 6640, "toM": 6706, "lat": 40.294345, "lon": -123.897116, "topM": 9, "maxDeg": 16, "backM": 3, "clearM": 0, "easeM": 36, "wideDeg": 10},
+  {"name": "The elk run", "fromM": 12690, "toM": 13180, "lat": 40.335839, "lon": -123.934324, "topM": 8, "maxDeg": 13, "backM": 3, "clearM": 0, "easeM": 70, "wideDeg": 4},
+  {"name": "The Founders Tree", "fromM": 15200, "toM": 15296, "lat": 40.351142, "lon": -123.926782, "topM": 60, "maxDeg": 20, "backM": 6, "clearM": 0, "easeM": 40, "wideDeg": 14, "upDeg": 16},
+  {"name": "The Eel from Dyerville Bridge", "fromM": 15650, "toM": 15764, "lat": 40.355441, "lon": -123.920386, "topM": 6, "maxDeg": 36, "backM": 3, "clearM": 0, "easeM": 36, "wideDeg": 10, "riseM": 2.2},
+  {"name": "The fall in the fern canyon", "fromM": 17070, "toM": 17124, "lat": 40.365571, "lon": -123.920548, "topM": 10, "maxDeg": 24, "backM": 3, "clearM": 0, "easeM": 26, "wideDeg": 8}
  ],
  "masca": [
   {
