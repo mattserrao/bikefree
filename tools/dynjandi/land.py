@@ -61,8 +61,10 @@ def _shape(X, Y, h, sea):
     # a road half way up a long side, not on a dam: on its right the slope goes on upwards for a while (the climb out of the dip, the way down from the second summit)
     kept = np.maximum(S(12.3, 12.7, km) * S(14.0, 13.7, km), S(14.75, 15.1, km) * S(17.3, 16.9, km)) * (side > 0); lift = road - .5 + .075 * np.minimum(o, 170) + .5 * hump * S(12, 60, r) - .34 * np.maximum(o - 170, 0); lo = np.maximum(lo, lo + (lift - lo) * kept); top = np.maximum(top, lo + .5)
     h = np.where(land, np.clip(h, lo, top), h)
-    for m0, sd, lat, rad in plan.SEATS:      # (level ground for a house, a fold, a cairn)
-        i = int(m0 / 5); g = R.g[i]; x, y = R.P[i, 0] + g[1] * lat * sd, R.P[i, 1] - g[0] * lat * sd; d = np.hypot(X - x, Y - y); z = float(R.P[i, 2]) + float(np.clip(h[np.unravel_index(d.argmin(), d.shape)] - R.P[i, 2], -.12 * lat, .10 * lat)); h = h + (z - h) * S(rad + 16, rad, d) * S(10, 17, r)
+    for m0, sd, lat, rad, *dz in plan.SEATS:      # (level ground for a house, a fold, a cairn)
+        i = int(m0 / 5); g = R.g[i]; x, y = R.P[i, 0] + g[1] * lat * sd, R.P[i, 1] - g[0] * lat * sd; d = np.hypot(X - x, Y - y); z = float(R.P[i, 2]) + float(np.clip(h[np.unravel_index(d.argmin(), d.shape)] - R.P[i, 2], -.12 * lat, .10 * lat)) if not dz else float(R.P[i, 2]) + dz[0]; h = h + (z - h) * S(rad + 16, rad, d) * S(10, 17, r)
+    for m0, sd, foot, half in [(*q[:3], plan.NICHES[q[0]]) for q in plan.CASCADES if q[0] in plan.NICHES]:      # (the niches of the small falls: a level floor by the road, a sheer back, sides that close in)
+        i = int(m0 / 5); g = R.g[i]; dx, dy = X - R.P[i, 0], Y - R.P[i, 1]; a = dx * g[0] + dy * g[1]; b = (dx * g[1] - dy * g[0]) * sd; f = float(R.P[i, 2]) - .4 + .03 * np.maximum(b - 12, 0) + 3.2 * np.maximum(b - foot, 0) + 1.5 * np.maximum(np.abs(a) - half * S(foot + 30, foot - 10, b) - 3 * noise(X, Y, 40, 91), 0); h = np.where((b > 9) & (b < foot + 60) & (np.abs(a) < half + 60), np.minimum(h, f), h)
     h = np.where(land | (r > 30), h, h + (road - .5 - h) * S(30, 14, r))
     # the last bends: no bank beside the road on the side of the fall
     fu, fv = fall_uv(X, Y); tail = S(20150, 20350, m) * (side < 0) * S(420, 260, r); h = h + (np.minimum(h, np.maximum(road - .9, 0) + .09 * np.maximum(r - 12, 0) + .22 * np.maximum(r - 120, 0)) - h) * tail
@@ -75,11 +77,11 @@ def _shape(X, Y, h, sea):
     # the river: a bed a little under its water, banks of turf and stone
     Q = plan.RIVER; pts = []; 
     for a, c in zip(Q, Q[1:]): n = max(1, int(math.hypot(c[0] - a[0], c[1] - a[1]) / 4)); pts += [tuple(p + (q - p) * k / n for p, q in zip(a, c)) for k in range(n)]
-    T = Line(np.array(pts + [Q[-1]])); d, along, _, V = T.near(X, Y); z, half = V[..., 3], V[..., 2]; o = np.maximum(d - half, 0); bed = z - 1.6 * S(3, -5, d - half) + np.minimum(o * .22, 40); on = S(60, 26, o) * (fu > 88); h = h + (np.minimum(h, bed) - h) * on; h = np.where((o < 14) & (fu > 88) & (sea < -4), np.maximum(h, z - 1.7), h)
+    T = Line(np.array(pts + [Q[-1]])); d, along, _, V = T.near(X, Y); z, half = V[..., 3], V[..., 2]; o = np.maximum(d - half, 0); fin = (Y > np.interp(X, T.P[::-1, 0], T.P[::-1, 1])) & (fu > 150); bed = z - 1.6 * S(3, -5, d - half) + np.where(fin, .5 * S(0, 5, o) + .045 * o + .25 * np.maximum(o - 110, 0), np.minimum(o * .22, 40)); far = np.where(fin, S(190, 120, o), S(60, 26, o)); on = far * (fu > 88); h = h + (np.minimum(h, bed) - h) * on; h = np.where((o < 14) & (fu > 88) & (sea < -4), np.maximum(h, z - 1.7), h)
     ids = np.zeros(h.shape, np.uint8)
     for i, t in enumerate(plan.TARNS):
-        x, y, g, level = tarn_place(R, t); dx, dy = X - x, Y - y; a, c = dx * g[0] + dy * g[1], dx * g[1] - dy * g[0]; q = np.hypot(a / t[4], c / t[5]) + .16 * noise(X, Y, 90, 50 + i) + .08 * noise(X, Y, 34, 60 + i); wet = (q < 1) & (r > 15.5) & (ids == 0); near = np.hypot(a, c) < t[4] + 260
-        o = ndimage.distance_transform_edt(~wet) * CELL; dw = ndimage.distance_transform_edt(wet) * CELL; bank = level + .35 + o * .05 + np.maximum(o - 50, 0) * .16; k = near & (o < 170) & ~wet; h = np.where(k & (r > 12) & (ids == 0), np.minimum(h, np.maximum(bank, level + .3)), h); h = np.where(k & (o < 70) & (ids == 0), np.maximum(h, level + .3 + .02 * np.minimum(o, 40)), h)
+        x, y, g, level = tarn_place(R, t); dx, dy = X - x, Y - y; a, c = dx * g[0] + dy * g[1], dx * g[1] - dy * g[0]; q = np.hypot(a / t[4], c / t[5]) + .16 * noise(X, Y, 90, 50 + i) + .08 * noise(X, Y, 34, 60 + i); wet = (q < 1) & (r > 15.5) & (ids == 0); near = np.hypot(a, c) < t[4] + 430
+        o = ndimage.distance_transform_edt(~wet) * CELL; dw = ndimage.distance_transform_edt(wet) * CELL; bank = level + .35 + o * .05 + np.maximum(o - 50, 0) * .16; k = near & (o < 170) & ~wet; h = np.where(k & (r > 12) & (ids == 0), np.minimum(h, np.maximum(bank, level + .3)), h); keep = near & ~wet & (ids == 0) & (o < 420) & (r > 12); h = np.where(keep, np.maximum(h, level + .35 + .03 * np.minimum(o, 90) - .22 * np.maximum(o - 90, 0)), h)
         h = np.where(wet, level - .5 - np.minimum(dw * .09, 4), h); ids[wet] = i + 1
     h = h + (road - .5 - h) * S(17, 11.5, r); return h, ids
 

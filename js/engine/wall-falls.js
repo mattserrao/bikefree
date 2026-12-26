@@ -28,7 +28,7 @@ void main() {
   float A = 1. - (1. - a) * (1. - veil) * (1. - dark); if (A < .01) discard; vec3 c = (water * (1. - (1. - a) * (1. - veil)) + wetC * dark) / A;
   gl_FragColor = vec4(air(c, vW), A);
 }`;
-/** list: the scene's own falls [{ lat, lon, upM, downM, widthM }]; h(x, z): the ground; local(lat, lon) → { x, z } */
+/** list: the scene's own falls [{ lat, lon, upM, downM, widthM, footK (1: it thins out over its last third; 1.3: white down to its foot) [dynjandi treatment] }]; h(x, z): the ground; local(lat, lon) → { x, z } */
 export function makeWallFalls(list, h, local, { widthK = 1, wet = .5 } = {}) {
   const P = [], W = [], C = [], O = [], I = []; let q = 11; const r = () => ((q = (q * 16807) % 2147483647) - 1) / 2147483646, K = [-1, -.5, 0, .5, 1];
   for (const f of list || []) {
@@ -36,7 +36,7 @@ export function makeWallFalls(list, h, local, { widthK = 1, wet = .5 } = {}) {
     const S = [0]; for (let i = 1; i < R.length; i++) S.push(S[i - 1] + Math.hypot(R[i][0] - R[i - 1][0], R[i][1] - R[i - 1][1], R[i][2] - R[i - 1][2])); const len = S.at(-1), half = (f.widthM || 10) * widthK * .8, id = r(), n0 = P.length / 3, gx = R.at(-1)[0] - R[0][0], gz = R.at(-1)[2] - R[0][2], gl = Math.hypot(gx, gz) || 1, ox = gx / gl, oz = gz / gl;
     // its line drawn smooth: the steepest way zigzags from step to step
     const M = R.map((_, i) => { let x = 0, z = 0, n = 0; for (let k = -3; k <= 3; k++) { const p = R[Math.max(0, Math.min(R.length - 1, i + k))]; x += p[0]; z += p[2]; n++; } return [x / n, z / n]; });
-    M.forEach(([x, z], i) => { const w = half * spread(S[i] / len); for (const k of K) { P.push(x - oz * k * w, h(x, z), z + ox * k * w); W.push(k, S[i], len, id); C.push(x, z); O.push(ox, oz); } if (i) for (let k = 0; k < K.length - 1; k++) { const b = n0 + i * K.length + k, a = b - K.length; I.push(a, b, a + 1, a + 1, b, b + 1); } });
+    M.forEach(([x, z], i) => { const w = half * spread(S[i] / len); for (const k of K) { P.push(x - oz * k * w, h(x, z), z + ox * k * w); W.push(k, S[i], len * (f.footK ?? 1), id); C.push(x, z); O.push(ox, oz); } if (i) for (let k = 0; k < K.length - 1; k++) { const b = n0 + i * K.length + k, a = b - K.length; I.push(a, b, a + 1, a + 1, b, b + 1); } });
   }
   if (!I.length) return null; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('aW', new THREE.Float32BufferAttribute(W, 4)); g.setAttribute('aC', new THREE.Float32BufferAttribute(C, 2)); g.setAttribute('aO', new THREE.Float32BufferAttribute(O, 2)); g.setIndex(I); g.computeBoundingSphere();
   const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: { ...G, uWet: { value: wet } }, transparent: true, depthWrite: false, side: THREE.DoubleSide })); m.name = 'Engine wall falls'; m.renderOrder = 3; m.frustumCulled = false; return m;

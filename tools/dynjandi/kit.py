@@ -12,7 +12,7 @@ GREY = ('#5c5a57', '#6c6a66', '#4c4a49', '#7a7771', '#625d57')
 
 def stonewall(m, P, h, wide, far, seed=1, closed=False):
     """a dry-stone wall along points [(x, z)], built stone by stone in courses, a little rough on top"""
-    r = np.random.default_rng(seed); P = [np.array(p, float) for p in P] + ([np.array(P[0], float)] if closed else []); n = (4, 2, 1)[far]; size = (.62, 1.1, 2.4)[far]
+    r = np.random.default_rng(seed); P = [np.array(p, float) for p in P] + ([np.array(P[0], float)] if closed else []); n = max(1, round(h / (.24, .5, 1.2)[far])); size = (.50, 1.0, 2.4)[far]
     for a, b in zip(P, P[1:]):
         L = float(np.hypot(*(b - a))); d = (b - a) / L; yaw = math.atan2(-d[1], d[0])
         for k in range(n):
@@ -43,17 +43,23 @@ def saeluhus(far):      # the refuge: thick stone walls, a low door, a turf roof
     return m
 
 
-def steinkarl(far):      # the stone man: the road builders' great cairn with arms and a head, 6 m tall
-    m = M(30); r = np.random.default_rng(31); s = (11, 8, 5)[far]; y = -.3
-    for k, (w, h) in enumerate(((2.0, .8), (1.8, .75), (1.62, .72), (1.45, .7), (1.32, .66), (1.25, .62))):
-        for q in range((7, 6, 4)[far]): a = 6.283 * q / (7, 6, 4)[far] + k * .5; lump(m, (w * .62 * math.cos(a), y + h * .5, w * .55 * math.sin(a)), (w * .46, h * .60, w * .42), 60 + k * 9 + q, s, GREY[int(r.integers(0, 5))], top='#8b8874', rough=.22, topfrom=.7)
-        lump(m, (0, y + h * .5, 0), (w * .7, h * .56, w * .62), 40 + k, s, GREY[2], rough=.15); y += h * .95
-    for sd in (-1, 1):
-        for q in range(3): lump(m, (sd * (1.15 + .52 * q), y - .55 - .42 * q, -.05), (.44, .33, .40), 120 + q + 5 * (sd > 0), s, GREY[(q + 1) % 5], rough=.2)
-    lump(m, (0, y + .02, 0), (.52, .2, .48), 140, s, GREY[1], rough=.15); lump(m, (0, y + .62, 0), (.66, .62, .60), 141, s + 3, '#76736d', top='#8b8874', rough=.12); lump(m, (0, y + 1.22, .02), (.74, .16, .70), 142, s, GREY[2], rough=.12)
+def slabs(m, P, far, r, thick=.17):
+    """flat field stones laid in rings round a line of [x, y, z, radius]: a figure built like a dry-stone wall"""
+    P = np.array(P, float); y, top = P[0, 1], P[-1, 1]; t = thick * (1, 1.7, 3)[far]
+    while y < top - .02:
+        x, z, R = (float(np.interp(y + t / 2, P[:, 1], P[:, k])) for k in (0, 2, 3)); n = max(3, int(round(6.283 * R / ((.62, .95, 1.6)[far])))); q = r.uniform(0, 6.28); m.lathe(x, y - .02, z, [(R * .80, 0), (R * .80, t + .04)], 8, '#3f3d3b')
+        for k in range(n): a = q + 6.283 * k / n; w = 6.283 * R / n * r.uniform(.86, 1.08); d = R * .34 * r.uniform(.85, 1.2); rr = R * r.uniform(.84, .93); m.box(x + rr * math.cos(a), y, z + rr * math.sin(a), w, t * r.uniform(.86, 1.02), d, mix(GREY[int(r.integers(0, 5))], '#85825a', .3 * (r.random() < .2)), yaw=-a + math.pi / 2)
+        y += t
+
+
+def steinkarl(far):      # the stone man: the road builders' great cairn with shoulders, arms and a head, 6 m tall
+    m = M(30); r = np.random.default_rng(31)
+    slabs(m, [(0, -.3, 0, 1.75), (0, 1.0, 0, 1.38), (0, 2.4, 0, 1.12), (0, 3.4, 0, 1.22), (0, 3.95, 0, 1.18), (0, 4.35, 0, .62)], far, r)
+    for sd in (-1, 1): slabs(m, [(sd * 1.62, 1.75, -.05, .30), (sd * 1.52, 2.6, -.05, .34), (sd * 1.32, 3.6, 0, .42), (sd * 1.15, 3.9, 0, .30)], far, r)
+    slabs(m, [(0, 4.35, 0, .46), (0, 4.75, 0, .62), (0, 5.3, 0, .60), (0, 5.55, 0, .46)], far, r, .15); slabs(m, [(0, 5.55, 0, .82), (0, 5.72, 0, .80)], far, r, .16); slabs(m, [(0, 5.72, 0, .42), (0, 6.05, 0, .22)], far, r, .15)
     if far < 2:
-        for sd in (-1, 1): lump(m, (sd * .24, y + .74, -.55), (.11, .09, .08), 150 + sd, 6, '#1d1b1a'); lump(m, (sd * .25, y + .90, -.55), (.17, .05, .08), 153 + sd, 6, GREY[2])
-        lump(m, (0, y + .57, -.62), (.10, .16, .12), 156, 7, '#8d8a82'); m.box(0, y + .30, -.585, .42, .06, .06, '#24211f')
+        for sd in (-1, 1): m.box(sd * .23, 5.10, -.60, .17, .12, .12, '#171514'); m.box(sd * .24, 5.25, -.62, .30, .08, .16, GREY[2])
+        m.box(0, 4.92, -.66, .15, .28, .20, '#8d8a82'); m.box(0, 4.74, -.60, .40, .06, .10, '#1c1a19')
     return m
 
 
@@ -68,7 +74,7 @@ def laug(far):      # a hot pool ringed with stones, steps of flat rock, a towel
 
 def refur(far):      # an arctic fox in its brown summer coat, sitting, looking back over its shoulder, on a stone
     m = M(50); s = (12, 9, 6)[far]; B, L = '#5f4b3a', '#b9a788'
-    lump(m, (0, .28, .05), (1.0, .55, .8), 300, s, '#5c5a57', top='#7c7a50', rough=.25, topfrom=.6); y = .78
+    lump(m, (.1, .22, .05), (.95, .50, .70), 300, s, '#5c5a57', top='#7c7a50', rough=.42, topfrom=.6); lump(m, (.8, .10, .25), (.45, .26, .4), 299, s, '#55534f', rough=.35); y = .70
     lump(m, (0, y + .26, .10), (.19, .30, .24), 301, s, B, rough=.05); lump(m, (0, y + .22, -.08), (.13, .26, .11), 302, s, L, rough=.04); lump(m, (.02, y + .66, -.10), (.15, .135, .16), 303, s, B, rough=.03); m.lathe(.05, y + .63, -.21, [(.085, 0), (.06, .10), (.025, .17), (.002, .18)], s, B, axis=(.25, -.15, -1)); m.ball(.098, y + .605, -.385, .024, '#171412', 6)
     for sd in (-1, 1): m.lathe(sd * .095, y + .75, -.07, [(.062, 0), (.045, .07), (.002, .15)], 6, B, axis=(sd * .15, 1, .05)); m.rod((sd * .075, y + .24, -.13), (sd * .08, y, -.17), .038, .03, 6, '#4a3a2d'); m.ball(sd * .058 + .03, y + .69, -.225, .017, '#0e0c0b', 5)
     P = [(.10, y + .06, .28), (.30, y + .03, .30), (.44, y + .05, .10), (.40, y + .07, -.12)]
@@ -76,11 +82,11 @@ def refur(far):      # an arctic fox in its brown summer coat, sitting, looking 
     return m
 
 
-def svanur(far, col='#eeece4'):      # a whooper swan afloat, y 0 the water, front −z, half as large again as life
-    m = M(52); s = (12, 9, 6)[far]; lump(m, (0, .16, .12), (.34, .30, .72), 310, s, col, rough=.03); lump(m, (0, .30, .55), (.20, .16, .42), 311, s, '#e2dfd4', rough=.04)
-    P = [(0, .28, -.42), (0, .55, -.60), (0, .88, -.62), (0, 1.16, -.60), (0, 1.27, -.68)]
-    for a, b, q0, q1 in zip(P, P[1:], (.13, .085, .072, .07), (.085, .072, .07, .08)): m.rod(a, b, q0, q1, 7 if far < 2 else 5, col)
-    m.lathe(0, 1.27, -.66, [(.085, 0), (.095, .07), (.05, .18), (.045, .20)], 7, col, axis=(0, -.12, -1)); m.lathe(0, 1.245, -.85, [(.05, 0), (.035, .12), (.008, .17)], 6, '#e0b02c', axis=(0, -.2, -1)); m.ball(0, 1.215, -1.01, .026, '#1b1a19', 5); return m
+def svanur(far, col='#eeece4'):      # a whooper swan afloat, y 0 the water, front −z
+    m = M(52); s = (12, 9, 6)[far]; lump(m, (0, .13, .10), (.27, .25, .60), 310, s, col, rough=.02); lump(m, (0, .27, .42), (.17, .12, .34), 311, s, '#e4e1d6', rough=.03); m.lathe(0, .24, .62, [(.12, 0), (.07, .16), (.01, .28)], s, col, axis=(0, .35, 1))
+    P = [(0, .24, -.36), (0, .40, -.50), (0, .60, -.54), (0, .80, -.50), (0, .93, -.50), (0, .97, -.56)]
+    for a, b, q0, q1 in zip(P, P[1:], (.105, .062, .046, .040, .040), (.062, .046, .040, .040, .046)): m.rod(a, b, q0, q1, 7 if far < 2 else 5, col); m.ball(*b, q1, col, 6)
+    m.ball(0, .965, -.58, .062, col, 8, sy=.85); m.lathe(0, .96, -.61, [(.040, 0), (.028, .08), (.008, .15)], 6, '#e0b02c', axis=(0, -.25, -1)); m.ball(0, .925, -.755, .016, '#1b1a19', 5); return m
 
 
 def tjald(far, col='#d2702c'):      # a small tunnel tent, its fly guyed down, a rucksack before it

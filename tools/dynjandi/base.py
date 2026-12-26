@@ -10,5 +10,5 @@ def apply(S, api):
     S['places'] = {'buildingsM': 60, 'liftsM': 0, 'powerM': 0, 'landcoverCellM': 20, 'trimM': 5.4}; S.pop('osm', None); S.pop('relief', None)
     S['landPaint'] = {'file': 'textures/land/dynjandi.webp', 'box': BOX, 'nearM': 3.9}
     S['vegetation'].update(forestDensity=.55, vergeDensity=.18, coverBoost=.6); S['suite'] = {**S['suite'], 'vergeCards': {**S['suite']['vergeCards'], 'density': .08, 'flowers': .02}}
-    S['mountainRoad']['guardwalls'] = []; S['coastRocks'] = False
+    S['rocks'] = {**S['rocks'], 'crags': 0}; S['mountainRoad']['guardwalls'] = []; S['coastRocks'] = False
     S['place'] = [p for p in S['place'] if p['asset'] == 'il_stika']

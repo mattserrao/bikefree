@@ -8,10 +8,10 @@ from dynjandi.squeeze import ll, ROOT
 _f = land.fall_xy(60, 0)
 FOSS = lambda n, a, b, most, **o: (n, a, b, *_f, 74, most, dict(o))
 TURNS = [('The hot pool', 560, 622, 0, 0, 1, 24, dict(at=(630, -19), easeM=26, wideDeg=-8, backM=0)), ('Horses along the fence', 1160, 1400, 0, 0, 2, 16, dict(at=(1480, 20), easeM=40, wideDeg=-6, backM=0)), ('Water down the hillside', 2900, 3060, 0, 0, 14, 30, dict(at=(3080, -60), easeM=45, wideDeg=-2, backM=1)),
-         ('The old fold', 4580, 4690, 0, 0, 2, 26, dict(at=(4700, -36), easeM=40, wideDeg=-6, backM=0, riseM=1.6)), ('Between two tarns', 5800, 5930, 0, 0, 1, 34, dict(at=(5960, -120), easeM=45, wideDeg=2, backM=1, riseM=1.5)), ('The refuge', 7510, 7585, 0, 0, 3, 18, dict(at=(7600, 25), easeM=30, wideDeg=-6, backM=0)),
+         ('The old fold', 4580, 4690, 0, 0, 2, 26, dict(at=(4700, 38), easeM=40, wideDeg=-6, backM=0, riseM=1.6)), ('Between two tarns', 5800, 5930, 0, 0, 1, 34, dict(at=(5960, -120), easeM=45, wideDeg=2, backM=1, riseM=1.5)), ('The refuge', 7510, 7585, 0, 0, 3, 18, dict(at=(7600, 25), easeM=30, wideDeg=-6, backM=0)),
          ('The stone man', 10130, 10235, 0, 0, 7, 22, dict(at=(10250, 24), easeM=40, wideDeg=-6, backM=0)), ('The sky in the tarn', 12500, 12800, 0, 0, 2, 42, dict(at=(12860, -170), easeM=60, wideDeg=4, backM=2, riseM=1.2)), ('Out over Arnarfjörður', 15200, 15620, -1500, 1300, 0, 46, dict(easeM=70, wideDeg=2, backM=2, riseM=2)),
          ('A fox', 16100, 16150, 0, 0, 1, 16, dict(at=(16160, 11.5), easeM=20, wideDeg=-14, backM=0)), ('Swans on Afréttarvatn', 17280, 17420, 0, 0, 1, 38, dict(at=(17450, -90), easeM=50, wideDeg=0, backM=1, riseM=1.4)),
-         FOSS('First sight of Dynjandi', 19700, 19920, 50, easeM=50, wideDeg=-16, backM=0, riseM=2), FOSS('Dynjandi over the valley', 20260, 20620, 36, easeM=70, wideDeg=-14, backM=0, riseM=1), FOSS('Dynjandi from the last slope', 21150, 21330, 56, easeM=60, wideDeg=-8, backM=1, riseM=1), FOSS('Dynjandi, nearer', 21650, 21930, 24, easeM=60, wideDeg=-6, backM=1), FOSS('Under the veil', 21990, 22235, 54, easeM=60, wideDeg=2, backM=2)]
+         FOSS('First sight of Dynjandi', 19700, 19920, 50, easeM=50, wideDeg=5, backM=3), FOSS('Dynjandi over the valley', 20260, 20620, 36, easeM=70, wideDeg=0, backM=2), FOSS('Dynjandi from the last slope', 21150, 21330, 56, easeM=60, wideDeg=-2, backM=1), FOSS('Dynjandi, nearer', 21650, 21930, 24, easeM=60, wideDeg=-2, backM=1), FOSS('Under the veil', 21990, 22235, 54, easeM=60, wideDeg=2, backM=2)]
 
 
 def block():

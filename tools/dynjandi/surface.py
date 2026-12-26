@@ -27,7 +27,7 @@ def fields():
 def paint(F):
     x, y, h, sl, r, m, u, v = (F[k] for k in ('x', 'y', 'h', 'sl', 'r', 'm', 'u', 'v')); mix = lambda A, B, k: A + (B - A) * np.clip(k, 0, 1)[..., None]; one = np.ones(h.shape + (3,)); a, b, c = fbm(x, y, 420, 61), fbm(x, y, 130, 62), fbm(x, y, 48, 63); km = m / 1000
     # stone broken by the frost: warm grey, pale and dark by turns
-    C = mix(mix(one * rgb('#686866'), rgb('#8f8d88'), S(-.10, .26, b)), rgb('#4c4d4e'), S(.03, .30, a + .3 * c))
+    C = mix(mix(one * rgb('#716b60'), rgb('#989080'), S(-.10, .26, b)), rgb('#524d46'), S(.03, .30, a + .3 * c))
     # how bare it is, by the ride's metres and by height: birch and heath below, stone above
     bare = np.interp(km, [0, 1, 3.6, 4.6, 5.6, 6.8, 9, 14.8, 17, 18.6, 19.4, 20.4, 22.5], [-.8, -.75, -.55, -.28, .16, .34, .46, .50, .36, .12, -.18, -.42, -.48]) + .25 * S(330, 480, h) * S(500, 1200, r); A = S(-.10, .13, bare + a * .75 + b * .55)
     # moss: cushions that glow on the stone, thickest in the hollows

@@ -40,8 +40,8 @@
    "name": "The old fold",
    "fromM": 4580,
    "toM": 4690,
-   "lat": 65.648274,
-   "lon": -23.211634,
+   "lat": 65.648708,
+   "lon": -23.210408,
    "topM": 2,
    "maxDeg": 26,
    "easeM": 40,
@@ -146,9 +146,8 @@
    "topM": 74,
    "maxDeg": 50,
    "easeM": 50,
-   "wideDeg": -16,
-   "backM": 0,
-   "riseM": 2
+   "wideDeg": 5,
+   "backM": 3
   },
   {
    "name": "Dynjandi over the valley",
@@ -159,9 +158,8 @@
    "topM": 74,
    "maxDeg": 36,
    "easeM": 70,
-   "wideDeg": -14,
-   "backM": 0,
-   "riseM": 1
+   "wideDeg": 0,
+   "backM": 2
   },
   {
    "name": "Dynjandi from the last slope",
@@ -172,9 +170,8 @@
    "topM": 74,
    "maxDeg": 56,
    "easeM": 60,
-   "wideDeg": -8,
-   "backM": 1,
-   "riseM": 1
+   "wideDeg": -2,
+   "backM": 1
   },
   {
    "name": "Dynjandi, nearer",
@@ -185,7 +182,7 @@
    "topM": 74,
    "maxDeg": 24,
    "easeM": 60,
-   "wideDeg": -6,
+   "wideDeg": -2,
    "backM": 1
   },
   {

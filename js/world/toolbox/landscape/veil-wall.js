@@ -34,8 +34,7 @@ export class VeilWall {
         for (let k = 0; k < n; k++) { const b0 = P.length / 3; for (let j = 0; j <= T; j++) for (const { e } of D) {
           const t = j / T, w0 = along(L, Y[k])[1], u0 = e * w0, g = col(u0, true), hi = g[k].y, lo = g[k + 1].y, y = mix(hi, lo, t), w = along(L, y)[1], u = e * w * (1 + .05 * wave(y / 13, seed + (e < 0 ? 1 : 2))), drop = hi - lo, s = g[k].s + .10 * drop * t + J.deepM * .8 + .4 + (.55 + .55 * sheet + .35 * wave(u / 11 + k * 3.7, seed + 5)) * Math.sqrt(Math.max(0, t * drop) / 3), [x, z] = at(s, u);
           P.push(x, y - (t === 1 ? .1 : 0), z); N.push(fx * .80, .60, fz * .80); A.push(u, L[0][1] - y, t * drop, 1 - Math.abs(e)); B.push(k + t, sheet, t, (L[0][1] - y) / (L[0][1] - foot));
-        } for (let j = 1; j <= T; j++) for (let i = 1; i <= M; i++) { const d = b0 + j * (M + 1) + i, h = d - M - 1; I.push(h - 1, d - 1, d, h - 1, d, h); }
-          if (k) for (let i = 1; i <= M; i++) { const d = b0 + i, h = d - M - 1; I.push(h - 1, d - 1, d, h - 1, d, h); } }      // (over the ledge to the next leap)
+        } for (let j = 1; j <= T; j++) for (let i = 1; i <= M; i++) { const d = b0 + j * (M + 1) + i, h = d - M - 1; I.push(h - 1, d - 1, d, h - 1, d, h); } }
       }
       this.full = q.full ?? .6;
     }
@@ -51,7 +50,7 @@ export class VeilWall {
           float body = lane * .40 + strand * .40 + mix(cord, .5, far * .5) * .20, need = mix(.30, .485, smoothstep(.0, .26, down)) - .012 - .10 * smoothstep(.86, 1., down) - ${((this.full - .5) * .2).toFixed(3)};
           float cover = smoothstep(need - .02, need + .11 + .05 * far, body + .07 * (fine - .5) * (1. - far)), ragged = smoothstep(.0, .14, edge + (lane - .5) * .22 + (strand - .5) * .16 - .03);
           float splash = vBed.z * vBed.z * vBed.z * smoothstep(need - .10, need + .08, body) * (.25 + .35 * fine), film = .16 * smoothstep(need - .20, need, body); float a = ragged * clamp(max(cover * mix(.78 + .3 * cord, .95, far * .7), max(splash, film)), 0., 1.);
-          a = mix(a, ragged * smoothstep(.48, .78, gust * .6 + lane * .4) * .38, sheet); float lit = clamp(.30 + cover * .50 + .55 * (cord - .45) + .30 * (fine - .5) * (1. - far) + far * .18, 0., 1.); diffuseColor.rgb = mix(vec3(.50, .60, .66), vec3(1.62, 1.66, 1.68), lit); diffuseColor.a = a * .97; if (diffuseColor.a < .02) discard; }`);
+          a = mix(a, ragged * smoothstep(.48, .78, gust * .6 + lane * .4) * .38, sheet); float lit = clamp(.38 + cover * .55 + .55 * (cord - .45) + .30 * (fine - .5) * (1. - far) + far * .18, 0., 1.); diffuseColor.rgb = mix(vec3(.50, .60, .66), vec3(1.62, 1.66, 1.68), lit); diffuseColor.a = a * .97; if (diffuseColor.a < .02) discard; }`);
     };
     const m = new THREE.Mesh(g, water); m.name = 'Veil wall water'; m.renderOrder = 8; m.receiveShadow = true; m.userData.engS = 1; m.userData.bake = false; this.group.add(m);
   }
