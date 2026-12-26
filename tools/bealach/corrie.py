@@ -30,6 +30,7 @@ def build():
         for sd in ('left', 'right'):
             if R.random() < .8: s = R.uniform(.4, 1.25); rock(m + R.uniform(-28, 28), sd, R.uniform(7.5, 34), s)
         if R.random() < .42: k = 'be_crag' + 'abcd'[R.randrange(4)]; s = R.uniform(.8, 1.2); crag(m, R.choice(('left', 'right')), CRAG[k][1] * s + R.uniform(5.6, 12), k, s)
+    crag(13130, 'right', 13, 'be_cragd', 1.15); crag(14420, 'left', 13, 'be_cragb', 1.2); crag(10980, 'right', 14, 'be_cragb', 1.1); crag(300, 'right', 40, 'be_cragb', 1.0)
     # where a wall runs out, red blocks close it into the hillside
     for p, q, g in P.LEGS:
         for m, w in ((p + 17, 1), (q - 17, -1)):
@@ -39,11 +40,31 @@ def build():
     json.dump(out, open(FILE, 'w'), separators=(',', ':')); print(len(out), 'stones', sum('crag' in q[0] for q in out), 'crags')
 
 
+def settle():
+    """after the scene script: a stone that hangs over the slope is let down into it, one the slope has swallowed is taken away (the app's own ground: tools/polish/world.mjs)"""
+    import math, subprocess, tempfile
+    import numpy as np
+    sys.path.insert(0, os.path.join(way.ROOT, 'tools/polish')); from models import Kit
+    tmp = os.path.join(tempfile.mkdtemp(), 'w.json'); subprocess.run(['node', os.path.join(way.ROOT, 'tools/polish/world.mjs'), 'bealach', tmp], check=True, capture_output=True)
+    W = json.load(open(tmp)); H = np.fromfile(tmp.replace('.json', '.bin'), np.float32).reshape(W['nz'], W['nx']); K = Kit(os.path.join(way.ROOT, 'models/bealach/rocks.json')); size = {}; st = json.load(open(FILE)); out = []; down = gone = 0
+    def h(x, z): u, v = (x - W['x0']) / W['c'], (z - W['z0']) / W['c']; i, j = int(u), int(v); a, b = u - i, v - j; return float((H[j, i] * (1 - a) + H[j, i + 1] * a) * (1 - b) + (H[j + 1, i] * (1 - a) + H[j + 1, i + 1] * a) * b)
+    mine = [g for g in W['PL'] if g['asset'].startswith(('be_rock', 'be_crag'))]; assert len(mine) == len(st), (len(mine), len(st))
+    for g, q in zip(mine, st):
+        assert g['asset'] == q[0]
+        if q[0] not in size: p, _ = K.load(q[0], False); size[q[0]] = (p.min(0), p.max(0))
+        lo, hi = size[q[0]]; s = q[5]; t = math.radians(g.get('rot') or 0); C = [h(g['x'] + s * (u * math.cos(t) + v * math.sin(t)), g['z'] + s * (-u * math.sin(t) + v * math.cos(t))) - g['ground'] - lo[1] * s for u in (lo[0], hi[0]) for v in (lo[2], hi[2])]
+        tall = (hi[1] - lo[1]) * s; low = max(0, -min(C) - .25)
+        if (sorted(C)[2] + low) > .62 * tall: gone += 1; continue
+        if low > .05: q = [*q[:6], round(-low, 2)]; down += 1
+        out.append(q)
+    json.dump(out, open(FILE, 'w'), separators=(',', ':')); print(len(out), 'stones stay,', down, 'let down,', gone, 'taken away')
+
+
 def apply(S, api):
     L = lambda x, z: [round(float(v), 6) for v in way.latlon(x, z)]
     S['sculptedRock'] = {'file': 'models/bealach/rock.bin.gz', 'nearM': 230, 'farM': 800, 'reachM': 4200, 'phone': {'_vrachosbeds': .3, '_skye': .6}}
     S['place'] = [q for q in S['place'] if q['asset'] not in ('gb_buttress', 'gb_grid', 'gb_kerb', 'gb_snowpole', 'gb_passing', 'gb_boat', 'gb_phone', 'gb_toposcope')]
-    c, s_ = L(1900, 700), L(-14090, -300); S['sights'] = [{'name': 'Sgùrr a’ Chaorachain', 'lat': c[0], 'lon': c[1], 'topM': 760, 'wideM': 1300}, {'name': 'Skye', 'lat': s_[0], 'lon': s_[1], 'topM': 1010, 'wideM': 8000, 'minDeg': 3}]
+    c, s_ = L(2860, 1139), L(-14090, -300); S['sights'] = [{'name': 'Sgùrr a’ Chaorachain', 'lat': c[0], 'lon': c[1], 'topM': 588, 'wideM': 1100}, {'name': 'Skye', 'lat': s_[0], 'lon': s_[1], 'topM': 1010, 'wideM': 8000, 'minDeg': 3}]
     a, b = P.STACK; wall = {'color': '#93857a', 'cope': '#c6bcab', 'offM': 5.0, 'parapetM': .5, 'leanM': .20, 'maxM': 9, 'pierM': 0, 'minDropM': .7, 'verge': '#7b7038', 'earth': True, 'turf': True, 'coursesM': .55, 'nearM': 4.6, 'closeM': 16, 'edgeM': 1.9}
     S['terraceWalls'] = [{'fromM': p - (4 if i else 0), 'toM': q + (4 if i < len(P.LEGS) - 1 else 0), 'side': 'left' if sd < 0 else 'right', **wall} for i, (p, q, sd) in enumerate(P.LEGS)]
     marks = [a - 7, *P.TIPS, b + 7]; S['groundMesh'] = {**S['groundMesh'], 'fineCells': 48, 'easeM': [5.4, 13], 'abreast': True, 'terraces': [[p + 7, q - 7] for p, q in zip(marks, marks[1:]) if q - p > 24], 'wallFeet': True}
@@ -51,7 +72,7 @@ def apply(S, api):
     # ---- where the ramp is cut into the hill the sandstone stands beside the wheels
     S['rockCuts'] = [{'fromM': p, 'toM': q, 'side': sd, 'footM': 5.0, 'maxM': h, 'minM': 1.2, 'backM': 9, 'bedM': bed, 'jointM': jo, 'deepM': 1.1, 'plain': True, 'color': '#604a3e', 'color2': '#846753', 'wet': .22, 'phone': .15, 'seed': i} for i, (p, q, sd, h, bed, jo) in enumerate(CUTS)]
     S['kits'].append('models/bealach/rocks.json')
-    if os.path.exists(FILE): S['place'] += [{'asset': k, 'atM': m, 'side': sd, 'lateralM': l, 'facing': 'road', 'turn': rot, 'scale': sc, 'clearM': 0, 'pinned': True} for k, m, sd, l, rot, sc in json.load(open(FILE))]
+    if os.path.exists(FILE): S['place'] += [{'asset': k, 'atM': m, 'side': sd, 'lateralM': l, 'facing': 'road', 'turn': rot, 'scale': sc, 'clearM': 0, 'pinned': True, **({'y': more[0]} if more else {})} for k, m, sd, l, rot, sc, *more in json.load(open(FILE))]
 
 
-if __name__ == '__main__': build()
+if __name__ == '__main__': settle() if 'settle' in sys.argv else build()
