@@ -58,12 +58,12 @@ test('[france] Routes: the painted map on top, a row of cards a region; a card o
   assert.deepEqual(names('france'), ['Roubaix', 'Mont Ventoux', "Alpe d'Huez", 'Paris', 'Col du Tourmalet']);
   assert.deepEqual(names('andes'), ['Valle Sagrado', 'Machu Picchu', 'Death Road', 'Salar de Uyuni']);
   assert.deepEqual(names('spain'), ['Jaizkibel', 'Sa Calobra', 'Angliru', 'Madrid']);
-  assert.deepEqual(names('nz'), ['Aoraki / Mount Cook', 'Crown Range', 'Milford Road', 'Queenstown']);
+  assert.deepEqual(names('nz'), ['Aoraki / Mount Cook', 'Crown Range', 'Milford Road']);
   assert.deepEqual(names('morocco'), ['Merzouga', 'Dadès Gorge', 'Tizi n’Tichka', 'Marrakech']);
   assert.deepEqual([names('hawaii'), names('taiwan'), names('mannin')], [['Haleakalā'], ['Wuling Pass'], ['Snaefell Mountain']]); assert.ok(names('italy').includes('Stelvio'));
-  assert.deepEqual(names('patagonia'), ['Torres del Paine', 'Fitz Roy', 'Cerro Castillo', 'Ushuaia']);
+  assert.deepEqual(names('patagonia'), ['Torres del Paine', 'Fitz Roy', 'Cerro Castillo']);
   assert.deepEqual(names('australia'), ['Twelve Apostles', 'Silverton', 'Falls Creek', 'Sydney']);
-  assert.deepEqual(names('safrica'), ['Cape Point', 'Franschhoek Pass', 'Swartberg Pass', 'Chapman’s Peak']);
+  assert.deepEqual(names('safrica'), ['Cape Point', 'Swartberg Pass', 'Chapman’s Peak']);
   assert.deepEqual(names('alps'), ['Tremola', 'Furka Pass', 'Grossglockner', 'Lavaux']);
   assert.deepEqual(names('norway'), ['Atlantic Road', 'Trollstigen', 'Dalsnibba', 'Lofoten']);
   assert.deepEqual(names('greece'), ['Santorini', 'Meteora', 'Mount Olympus', 'Athens']);

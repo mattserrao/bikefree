@@ -142584,6 +142584,7 @@
   },
   {
     "id": "queenstown",
+    "retired": true,
     "onePass": true,
     "name": "Queenstown",
     "park": "Arrowtown → Lake Hayes → Frankton → Queenstown Bay, Otago, New Zealand",
@@ -219928,6 +219929,7 @@
   },
   {
     "id": "franschhoek",
+    "retired": true,
     "name": "Franschhoek Pass",
     "park": "Franschhoek → the pass → Theewaterskloof, Western Cape, South Africa",
     "file": "routes/parks/franschhoek.gpx",
@@ -346067,6 +346069,7 @@
   },
   {
     "id": "ushuaia",
+    "retired": true,
     "name": "Ushuaia",
     "park": "Ushuaia waterfront → Tierra del Fuego National Park → Bahía Lapataia, Argentina",
     "file": "routes/parks/ushuaia.gpx",
@@ -446277,6 +446280,7 @@
   },
   {
     "id": "windypoint",
+    "retired": true,
     "name": "Mount Lemmon · Windy Point",
     "park": "Tucson → Molino Canyon → Windy Point, Arizona, United States",
     "file": "routes/parks/windypoint.gpx",
@@ -511154,6 +511158,7 @@
   },
   {
     "id": "buttertubs",
+    "retired": true,
     "name": "Buttertubs",
     "park": "Hawes → Buttertubs → Muker → Reeth, Yorkshire, Britain",
     "file": "routes/parks/buttertubs.gpx",

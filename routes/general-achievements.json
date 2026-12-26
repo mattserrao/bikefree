@@ -72,8 +72,7 @@
   "NZ": [
    "aoraki",
    "crownrange",
-   "milford",
-   "queenstown"
+   "milford"
   ],
   "NO": [
    "atlantic",
@@ -89,7 +88,6 @@
   ],
   "ZA": [
    "capepoint",
-   "franschhoek",
    "swartberg",
    "chapmans"
   ],
@@ -119,8 +117,7 @@
   "PT": [
    "paine",
    "chalten",
-   "castillo",
-   "ushuaia"
+   "castillo"
   ],
   "NR": [
    "amalfi",
@@ -150,7 +147,6 @@
    "rastro"
   ],
   "GB": [
-   "buttertubs",
    "hardknott",
    "bealach",
    "london"
@@ -262,10 +258,10 @@
   "kigali": "RW",
   "rio": "BX",
   "rastro": "BX",
-  "buttertubs": "GB",
   "hardknott": "GB",
   "bealach": "GB",
   "london": "GB",
+  "buttertubs": "GB",
   "hunza": "PK",
   "songkul": "KG",
   "nuwaraeliya": "LK",
@@ -584,7 +580,7 @@
    "id": "general-region-nz",
    "xp": 250,
    "name": "Silver Fern",
-   "description": "Ride all four routes in New Zealand",
+   "description": "Ride all three routes in New Zealand",
    "group": "Places",
    "criteria": {
     "type": "region",
@@ -620,7 +616,7 @@
    "id": "general-region-za",
    "xp": 250,
    "name": "Protea",
-   "description": "Ride all four routes in South Africa",
+   "description": "Ride all three routes in South Africa",
    "group": "Places",
    "criteria": {
     "type": "region",
@@ -716,7 +712,7 @@
    "id": "general-region-gb",
    "xp": 250,
    "name": "The Isles",
-   "description": "Ride all four routes in Britain",
+   "description": "Ride all three routes in Britain",
    "group": "Places",
    "criteria": {
     "type": "region",
@@ -728,7 +724,7 @@
    "id": "general-region-pt",
    "xp": 250,
    "name": "End of the world",
-   "description": "Ride all four routes in Patagonia",
+   "description": "Ride all three routes in Patagonia",
    "group": "Places",
    "criteria": {
     "type": "region",

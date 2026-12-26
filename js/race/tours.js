@@ -53,10 +53,10 @@ export const TOURS = [
     stages: [{ item: 'builtin-park-santorini', name: 'Santorini', sub: 'Up the caldera wall, then the rim to Oia at sunset' }, { item: 'builtin-park-meteora', name: 'Meteora', laps: 2, sub: 'Two laps under the monasteries' },
       { item: 'builtin-park-olympus', name: 'Mount Olympus', sub: 'The queen stage: 950 m of climbing to Prionia' }, { item: 'builtin-park-athens', name: 'Athens', sub: 'Forty-two kilometres to the marble stadium' }] },
   // [new zealand, 16 Dec] (owner: through Homer Tunnel to its far end)
-  // the mountain, the tussock, the tunnel, the lake
-  { id: 'tour-long-white-cloud', name: 'Tour of the Long White Cloud', where: 'New Zealand · glacier lakes, tussock, rainforest and the lakeshore', region: 'New Zealand', image: 'routes/places/aoraki.webp', field: { size: 30, mode: 'teams' },
+  // the mountain, the tussock, the tunnel
+  { id: 'tour-long-white-cloud', name: 'Tour of the Long White Cloud', where: 'New Zealand · glacier lakes, tussock and rainforest', region: 'New Zealand', image: 'routes/places/aoraki.webp', field: { size: 30, mode: 'teams' },
     stages: [{ item: 'builtin-park-aoraki', name: 'Aoraki / Mount Cook', sub: 'Up the Tasman valley to the foot of the mountain' }, { item: 'builtin-park-crownrange', name: 'Crown Range', sub: 'The Zig Zag, the terrace and a last wall at 11 %' },
-      { item: 'builtin-park-milford', name: 'Milford Road', sub: 'The queen stage: from the fiord up through Homer Tunnel' }, { item: 'builtin-park-queenstown', name: 'Queenstown', sub: 'Fast along the lake to the beach' }] },
+      { item: 'builtin-park-milford', name: 'Milford Road', sub: 'The queen stage: from the fiord up through Homer Tunnel' }] },
   // [norway, 17 Dec] (owner: Lofoten "moonlit and easy to read")
   // the sea, the ladder, the summit, the night
   { id: 'tour-of-the-fjords', name: 'Tour of the Fjords', where: 'Norway · a storm road, the trolls’ ladder, a snow summit and the northern lights', region: 'Norway', image: 'routes/places/trollstigen.webp', field: { size: 30, mode: 'teams' },
@@ -67,18 +67,18 @@ export const TOURS = [
   { id: 'tour-high-passes', name: 'Tour of the High Passes', where: 'Switzerland and Austria · three great passes and a vineyard evening by the lake', region: 'Switzerland and Austria', image: 'routes/places/glockner.webp', field: { size: 30, mode: 'teams' },
     stages: [{ item: 'builtin-park-tremola', name: 'Tremola', sub: 'Granite setts to the Gotthard' }, { item: 'builtin-park-furka', name: 'Furka Pass', sub: 'Past the glacier to 2,429 m' },
       { item: 'builtin-park-glockner', name: 'Grossglockner', sub: 'The queen stage: 1,700 m up, between walls of snow' }, { item: 'builtin-park-lavaux', name: 'Lavaux', sub: 'A fast run along Lake Geneva to Ouchy' }] },
-  // [south africa, 17 Dec] the cape, the vineyards, the gravel mountain, the sunset
-  { id: 'tour-cape', name: 'Cape Tour', where: 'South Africa · the end of the Peninsula, the winelands, a gravel mountain and the Atlantic at sunset', region: 'South Africa', image: 'routes/places/chapmans.webp', field: { size: 30, mode: 'teams' },
-    stages: [{ item: 'builtin-park-capepoint', name: 'Cape Point', sub: 'Penguins, fynbos and a wind from the south-east' }, { item: 'builtin-park-franschhoek', name: 'Franschhoek Pass', sub: 'Up out of the vineyards at harvest' },
+  // [south africa, 17 Dec] the cape, the gravel mountain, the sunset
+  { id: 'tour-cape', name: 'Cape Tour', where: 'South Africa · the end of the Peninsula, a gravel mountain and the Atlantic at sunset', region: 'South Africa', image: 'routes/places/chapmans.webp', field: { size: 30, mode: 'teams' },
+    stages: [{ item: 'builtin-park-capepoint', name: 'Cape Point', sub: 'Penguins, fynbos and a wind from the south-east' },
       { item: 'builtin-park-swartberg', name: 'Swartberg Pass', sub: 'The mountain stage: gravel to 1,583 m' }, { item: 'builtin-park-chapmans', name: 'Chapman’s Peak', sub: 'Over the sea at sunset to a sprint at Green Point' }] },
   // [australia, 17 Dec] the cliffs, the outback, the High Country, the harbour
   { id: 'tour-southern-cross', name: 'Southern Cross Tour', where: 'Australia · the Southern Ocean, the outback at sunset, the High Country and Sydney at blue hour', region: 'Australia', image: 'routes/places/sydney.webp', field: { size: 30, mode: 'teams' },
     stages: [{ item: 'builtin-park-apostles', name: 'Twelve Apostles', sub: 'Cliff tops and a stormy swell' }, { item: 'builtin-park-silverton', name: 'Silverton & Mundi Mundi', sub: 'One red road into the sunset' },
       { item: 'builtin-park-falls', name: 'Falls Creek', sub: 'The mountain stage: out of the fog to 1,531 m' }, { item: 'builtin-park-sydney', name: 'Sydney', sub: 'Twice over the Harbour Bridge to the Opera House' }] },
-  // [patagonia, 18 Dec] four days south
-  { id: 'tour-fin-del-mundo', name: 'Vuelta al Fin del Mundo', where: 'Patagonia · the Castle, the Towers of Paine, Fitz Roy at sunrise and the last road in the world', region: 'Patagonia', image: 'routes/places/paine.webp', field: { size: 30, mode: 'teams' },
+  // [patagonia, 18 Dec] three days south
+  { id: 'tour-fin-del-mundo', name: 'Vuelta al Fin del Mundo', where: 'Patagonia · the Castle, the Towers of Paine and Fitz Roy at sunrise', region: 'Patagonia', image: 'routes/places/paine.webp', field: { size: 30, mode: 'teams' },
     stages: [{ item: 'builtin-park-castillo', name: 'Cerro Castillo', sub: 'The mountain stage: the Devil’s Slope in red lenga' }, { item: 'builtin-park-paine', name: 'Torres del Paine', sub: 'Wind, guanacos and three blue lakes' },
-      { item: 'builtin-park-chalten', name: 'Fitz Roy', sub: 'Straight at the granite as the sun comes up' }, { item: 'builtin-park-ushuaia', name: 'Ushuaia', sub: 'To the board where the road ends' }] },
+      { item: 'builtin-park-chalten', name: 'Fitz Roy', sub: 'Straight at the granite as the sun comes up' }] },
   // [morocco, 17 Dec] the dunes, the gorge, the pass, the red walls
   // [new regions, 22 Dec 2026]
   { id: 'tour-dragon', name: 'Dragon Tour', where: 'Vietnam · rice fields, the Ocean Cloud pass, the deepest gorge and Hanoi at dusk', region: 'Vietnam', image: 'routes/places/mapileng.webp', field: { size: 30, mode: 'teams' },
@@ -89,8 +89,8 @@ export const TOURS = [
     stages: [{ item: 'builtin-park-hellsgate', name: 'Hell’s Gate', sub: 'Gravel, and a hard climb to the rim' }, { item: 'builtin-park-iten', name: 'Iten', sub: 'The queen stage: out of the Rift to the home of champions' }, { item: 'builtin-park-kigali', name: 'Kigali', sub: 'The Worlds circuit and the cobbles of Kimihurura' }] },
   { id: 'tour-americas', name: 'Tour of the Americas', where: 'Arizona, California and Brazil · desert, redwoods, Rio and the Serra', region: 'Brazil', image: 'routes/places/rastro.webp', field: { size: 30, mode: 'teams' },
     stages: [{ item: 'builtin-park-lemmon', name: 'Mount Lemmon', sub: 'From cactus to fir forest' }, { item: 'builtin-park-giants', name: 'Avenue of the Giants', sub: 'Fast and flat, under the tallest trees' }, { item: 'builtin-park-rio', name: 'Rio de Janeiro', sub: 'Copacabana, then the wall to the Chinese pavilion' }, { item: 'builtin-park-rastro', name: 'Serra do Rio do Rastro', sub: 'The queen stage, last: the folded wall' }] },
-  { id: 'tour-isles', name: 'Tour of the Isles', where: 'Britain · the Dales, the Lakes, the Highlands and London', region: 'Britain', image: 'routes/places/bealach.webp', field: { size: 30, mode: 'teams' },
-    stages: [{ item: 'builtin-park-buttertubs', name: 'Buttertubs', sub: 'Over the pass and down Swaledale' }, { item: 'builtin-park-hardknott', name: 'Hardknott', sub: 'The steepest road in England' }, { item: 'builtin-park-bealach', name: 'Bealach na Bà', sub: 'The queen stage: the pass of the cattle' }, { item: 'builtin-park-london', name: 'London', sub: 'A sprint in front of the Palace' }] },
+  { id: 'tour-isles', name: 'Tour of the Isles', where: 'The Isle of Man and Britain · the Mountain, the Lakes, the Highlands and London', region: 'Britain', image: 'routes/places/bealach.webp', field: { size: 30, mode: 'teams' },
+    stages: [{ item: 'builtin-park-snaefell', name: 'Snaefell Mountain', sub: 'Over the mountain from Ramsey, then down to Douglas' }, { item: 'builtin-park-hardknott', name: 'Hardknott', sub: 'The steepest road in England' }, { item: 'builtin-park-bealach', name: 'Bealach na Bà', sub: 'The queen stage: the pass of the cattle' }, { item: 'builtin-park-london', name: 'London', sub: 'A sprint in front of the Palace' }] },
   // [new regions, 22 Dec 2026] three stages on two islands, all of it lava
   { id: 'tour-fire-islands', name: 'Tour of the Fire Islands', where: 'Lanzarote and Tenerife · a lava sea, the Masca ravine and the crater of Teide', region: 'Canary Islands', image: 'routes/places/teide.webp', field: { size: 30, mode: 'teams' },
     stages: [{ item: 'builtin-park-timanfaya', name: 'Lanzarote', sub: 'Wine pits, red craters and a lava tunnel, to a burning mountain at night' }, { item: 'builtin-park-masca', name: 'Masca', sub: 'Down the wall, up the other side, and on to the sea' },
@@ -147,8 +147,24 @@ export const TOURS = [
 export const TOUR_BY_ID = Object.fromEntries(TOURS.map((t) => [t.id, t]));
 /** A stage on a map or route that is gone → the one that took its place (tours under way and tours of your own). */
 export const itemNow = (id) => { const s = String(id || ''); return /^builtin-graph-cny\b/.test(s) ? 'builtin-park-eriecanal' : /^builtin-graph-skan\b/.test(s) ? 'builtin-park-skaneateles' : /^builtin-graph-(outwest|ow)\b/.test(s) ? (/butte-valley|johnson-canyon/.test(s) ? 'builtin-park-buttevalley' : 'builtin-park-kanab') : s === 'builtin-park-pghchristmas' || /^builtin-graph-pgh\b/.test(s) ? 'builtin-park-pghoakland' : /^builtin-graph-nyc\b/.test(s) ? 'builtin-park-centralpark' : id; };
+/** [retired routes, 26 Dec 2026] The routes taken off the menu (routes/catalog.json "retired") → a neighbour, for a stage that still has to be ridden. */
+export const RETIRED = { 'builtin-park-windypoint': 'builtin-park-lemmon', 'builtin-park-queenstown': 'builtin-park-crownrange', 'builtin-park-franschhoek': 'builtin-park-swartberg', 'builtin-park-ushuaia': 'builtin-park-chalten', 'builtin-park-buttertubs': 'builtin-park-snaefell' };
+/** A tour's stages without the retired routes. Ridden ones stay as they were. In one of our tours under way a coming stage is dropped where the tour itself
+ *  dropped it, unless it is the only one left (the tour still needs its finish); otherwise the neighbour takes its place, ridden whole. */
+function withoutRetired(t, active) {
+  if (!Array.isArray(t?.stages)) return;
+  const at = active ? t.stage || 0 : 0, def = active ? TOUR_BY_ID[t.id] : null;
+  for (let i = t.stages.length - 1; i >= at; i--) {
+    const now = RETIRED[t.stages[i]?.item]; if (!now) continue;
+    if (def && !def.stages.some((s) => s.item === now && !t.stages.some((x) => x.item === now)) && t.stages.length - at > 1) { t.stages.splice(i, 1); continue; }
+    const { name, sub } = def?.stages.find((s) => s.item === now) || {}, st = t.stages[i]; st.item = now;
+    for (const k of ['startM', 'lengthM', 'km', 'climbM', 'part', 'name', 'sub']) delete st[k];
+    if (name) Object.assign(st, { name, sub });
+  }
+}
 /** A rider's saved tours ({ active, mine }) with every stage on a route that is still there: a replaced one is ridden whole. */
 export function stagesNow(d) {
+  withoutRetired(d?.active, true); for (const t of d?.mine || []) withoutRetired(t, false);
   for (const t of [d?.active, ...(d?.mine || [])]) for (const st of t?.stages || []) { const now = itemNow(st.item); if (now === st.item) continue; st.item = now; for (const k of ['startM', 'lengthM', 'km', 'climbM', 'part', 'name', 'sub']) delete st[k]; }
   return d;
 }

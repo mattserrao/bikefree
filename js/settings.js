@@ -91,6 +91,7 @@ export function loadSettings() {
     if (/^builtin-graph-skan\b/.test(s.scenery)) s.scenery = 'builtin-park-skaneateles';
     if (/^builtin-graph-(outwest|ow)\b/.test(s.scenery)) s.scenery = /butte-valley|johnson-canyon/.test(s.scenery) ? 'builtin-park-buttevalley' : 'builtin-park-kanab';
     if (s.scenery === 'builtin-graph-nyc') s.scenery = 'builtin-park-centralpark';   // [central park, 19 Dec 2026]
+    { const gone = { windypoint: 'lemmon', queenstown: 'crownrange', franschhoek: 'swartberg', ushuaia: 'chalten', buttertubs: 'hardknott' }, id = /^builtin-park-(\w+)$/.exec(s.scenery)?.[1]; if (gone[id]) s.scenery = `builtin-park-${gone[id]}`; }   // [retired routes, 26 Dec 2026]
     if (!s.veloHome) { if (s.scenery === 'builtin-park-goingtothesun') s.scenery = 'builtin-velodrome'; s.veloHome = true; }
     if (s.worldQuality === 'ultra') s.worldQuality = 'high';   // [visual rework, 6 Dec] Ultra folded into High (its PBR trims and look are High's now)
     // 23 Nov (user: "on mobile set default to off"): phones ride without the minimap — set once; turning it on is kept
