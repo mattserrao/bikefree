@@ -39,9 +39,9 @@ def apply(S, api):
     # below the road, km 4.6–4.9: stone farms among their terraces, well under the eye, none of them across the gorge
     for m, l, n, t in ((4745, 42, 'mc_casa0', 180), (4790, 56, 'mc_casa4', 165), (4868, 40, 'mc_casa5', 180)): put(S, n, m, 'left', l, rot=t)
     for i, m in enumerate(range(4690, 4930, 9)): [put(S, ('mc_bancalv', 'mc_bancal', 'mc_bancalp')[(i // 4 + r) % 3], m + 3 * r, 'left', 22 + 9 * r, rot=180) for r in range(2) if not any(abs(m + 3 * r - q) < 13 and r > 0 for q in (4745, 4868)) and R.random() < .85]
-    # the street side at the square: two houses and the bar across from the church
-    for m, sd, l, n in ((5058, 'right', 8.6, 'mc_casa3'), (5080, 'right', 8.8, 'mc_casa4'), (5136, 'right', 9, 'mc_casa1'), (5158, 'right', 9, 'mc_casa6')): put(S, n, m, sd, l)
-    for m in range(4990, 5046, 6): put(S, 'mc_muro', m, 'right', 7.6)
-    B.walk(S, 5046, 5172, ('left', 'right')); [put(S, 'mc_muro', m, 'left', 9.0) for m in range(5049, 5172, 6) if not 5070 < m < 5130]; [put(S, n, m, sd, l, scale=k) for m, sd, l, n, k in ((5030, 'right', 10, 'drago', 1.6), (5108, 'right', 8.6, 'mc_parra', 1), (5096, 'right', 7.2, 'macetas', 1), (5122, 'right', 7.2, 'banco', 1), (5178, 'right', 9.5, 'chumbera', 1.5))]
+    # the street side at the square: two houses and an open bank before them, so that the camera can swing out over it
+    for m, sd, l, n in ((5134, 'right', 9, 'mc_casa1'), (5153, 'right', 9, 'mc_casa6')): put(S, n, m, sd, l)
+    for m in range(4990, 5110, 6): put(S, 'mc_muro', m, 'right', 7.6)
+    B.walk(S, 5046, 5172, ('left', 'right')); [put(S, 'mc_muro', m, 'left', 9.0) for m in range(5049, 5172, 6) if not 5070 < m < 5130]; [put(S, n, m, sd, l, scale=k) for m, sd, l, n, k in ((5113, 'right', 8.6, 'mc_parra', 1), (5122, 'right', 7.2, 'banco', 1), (5178, 'right', 9.5, 'chumbera', 1.5))]
     P = lambda a, b, e, lat, side, **o: {'fromM': a, 'toM': b, 'everyM': e, 'lateralM': lat, 'sides': side, 'species': ['palmizio0'], 'gap': .2, **o}
     S.setdefault('treeRows', []); S['treeRows'] += [P(4680, 4930, 26, 34, 'left', latToM=70, scale=.8), P(4980, 5050, 22, 12, 'right', latToM=22, scale=.85), P(5180, 5460, 30, 14, 'left', latToM=60, scale=.85)]
