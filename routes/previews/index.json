@@ -2,7 +2,7 @@
  "format": "bikefree-previews-1",
  "size": "480x270",
  "images": 192,
- "bytes": 3396858,
+ "bytes": 3396322,
  "routes": {
   "alpedhuez": [
    {
@@ -1065,21 +1065,21 @@
     "caption": "Start · Roubaix",
     "role": "start",
     "atM": 20,
-    "v": "1fbc833f"
+    "v": "a04f8b16"
    },
    {
     "file": "roubaix-2420.webp",
     "caption": "Highlight · Secteur d’Haveluy",
     "role": "highlight",
     "atM": 2420,
-    "v": "543c2230"
+    "v": "432ec9ca"
    },
    {
     "file": "roubaix-21640.webp",
     "caption": "Highlight · Boulevard du Vélodrome",
     "role": "highlight",
     "atM": 21640,
-    "v": "01115d90"
+    "v": "370ec8a0"
    }
   ],
   "sacalobra": [

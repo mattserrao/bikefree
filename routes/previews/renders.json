@@ -1334,23 +1334,23 @@
   "roubaix-20.webp": {
    "park": "roubaix",
    "s": 20,
-   "inputs": "38ad53b5505cff28",
-   "sha": "1fbc833ff54a3f0408e910d89123c3060563f6f0cf964ca17a4c3340ed69497b",
-   "bytes": 17428
+   "inputs": "5267b680029b3fc8",
+   "sha": "a04f8b16635cb4d6374e0bb31ca0a07a25557218d5daf099d61ecfa607ab7367",
+   "bytes": 17584
   },
   "roubaix-21640.webp": {
    "park": "roubaix",
    "s": 21640,
-   "inputs": "fc9dc4782490dfcc",
-   "sha": "01115d90d0f696160e962061d31bd1b7d330fabc9096ceaa1f9295868b980816",
-   "bytes": 18700
+   "inputs": "9cec276ff336aa3b",
+   "sha": "370ec8a00e88102f55dcb83a6c1f505b06d693bc04d2535bb17ce03217ee64d0",
+   "bytes": 18220
   },
   "roubaix-2420.webp": {
    "park": "roubaix",
    "s": 2420,
-   "inputs": "aed7cb0d2d3a9659",
-   "sha": "543c22301cf9d977cd38a295af3156e581b1f880f100e58055c111822905237c",
-   "bytes": 11640
+   "inputs": "a83c9187b7670877",
+   "sha": "432ec9ca1a9009917e37e45f2cb5a9987ef55b6aa6be6ac57c278406c038df88",
+   "bytes": 11428
   }
  },
  "checks": {
