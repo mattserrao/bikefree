@@ -16,7 +16,7 @@ def apply(S, api):
         p, u = g(s), g(s + 1) - g(s - 1); u /= np.hypot(*u); n = np.array((u[1], -u[0]))
         for sd in (-1, 1): Y.put('cn_quay', p + n * sd * (ground.CW / 2 + .3), -n * sd, y=W0, foot=False)
     def boat(a, m_, r, turn=0): q = off(m_, 31 + r); u = ug(m_); a_ = math.radians(turn); Y.put(a, q, (u[0] * math.cos(a_) - u[1] * math.sin(a_), u[0] * math.sin(a_) + u[1] * math.cos(a_)), y=W0 - .1, foot=False)
-    boat('cn_barge1', 17990, 7.5); boat('cn_barge2', 18240, 7.8, 180); boat('cn_barge0', 18620, -7.2); boat('cn_barge1', 18905, 7.4); q = g(d[np.argmin(np.hypot(*(CN - at(CANAL_M)).T))] - 95); u = g(d[np.argmin(np.hypot(*(CN - at(CANAL_M)).T))] - 90) - q; Y.put('cn_barge2', q, u, y=W0 - .1, foot=False)
+    boat('cn_barge1', 17990, 7.5); boat('cn_barge2', 18240, 7.8, 180); boat('cn_barge0', 18620, -7.2); boat('cn_barge1', 18905, 7.4); boat('cn_barge0', 19060, -7.2, 180); boat('cn_barge2', 19190, 7.6); q = g(d[np.argmin(np.hypot(*(CN - at(CANAL_M)).T))] - 95); u = g(d[np.argmin(np.hypot(*(CN - at(CANAL_M)).T))] - 90) - q; Y.put('cn_barge2', q, u, y=W0 - .1, foot=False)
     Y.put('cn_bridge', at(CANAL_M), -ug(CANAL_M), y=round(plan.rode(CANAL_M), 2), foot=False)
     # ---- the pit's edge, the rail bridge before the wood
     for m_, l, t in ((2210, 13, 8), (2620, -14, -6), (3420, 13, 4)): B('mn_wagon', m_, l, 'along', t + 90)
@@ -34,7 +34,7 @@ def apply(S, api):
     for (a, b), step in ((SECT['haveluy'], 21), ((SECT['arenberg'][0], SECT['arenberg'][1]), 17), (SECT['mons'], 26)):
         q = a + 12
         while q < b - 10:
-            l = R.choice((-2.5, -2.2, 2.3, 2.6, -1.7, 1.9)); Y.put(f'pd_{R.randrange(4) if abs(l) > 2 else 0}', off(q, l), ug(q), m=q, y=round(plan.rode(q) + .025, 3), foot=False, scale=round(R.uniform(.75, 1.15), 2)); q += step * R.uniform(.5, 1.5)
+            l = R.choice((-2.5, -2.2, 2.3, 2.6, -1.7, 1.9)); Y.put(f'pd_{R.randrange(4) if abs(l) > 2 else 0}', off(q, l), ug(q), m=q, y=round(plan.rode(q) + .04, 3), foot=False, scale=round(R.uniform(.75, 1.15), 2)); q += step * R.uniform(.5, 1.5)
     # ---- the crossroads: two corners and the straight between them turned into a fairground
     X0, X1 = C[16], C[17]      # its two corners
     P = [('rc_stand0', 13800, -15, 0), ('rc_stand1', 14010, 14.5, 0), ('rc_stand2', 14100, -15, 0), ('rc_stand0', 14230, 15, 0), ('rc_stand1', 14360, -15.5, 0), ('rc_stand2', 14560, 16, 0), ('rc_stand0', 14680, -15, 0)]

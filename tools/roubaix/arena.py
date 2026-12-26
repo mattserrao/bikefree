@@ -106,7 +106,13 @@ def cutwalls(far):
             if T[i] is None or T[i + 1] is None: continue
             a, b = W[i], W[i + 1]; h = max(T[i], T[i + 1]); q = lambda p, y, e=0: (p[0] + N[i][0] * sd * e, y, -(p[1] + N[i][1] * sd * e)); c = tint(CONC2 if (i // 6) % 2 else CONC, .95)
             m.face(q(a, -.3), q(b, -.3), q(b, h), q(a, h), c, to(i)); m.face(q(a, h, -.05), q(b, h, -.05), q(b, h, .35), q(a, h, .35), WHITE, (0, 1, 0)); m.face(q(a, h - .22, -.05), q(b, h - .22, -.05), q(b, h, -.05), q(a, h, -.05), WHITE, to(i)); m.face(q(a, -.3, .35), q(b, -.3, .35), q(b, h, .35), q(a, h, .35), tint(CONC2, .8), tuple(-v for v in to(i)))
-            if h > 3.4 and i % 6 == 3: m.face(q(a, 1.0, -.03), q(W[min(i + 1, len(W) - 1)] * 2 - a, 1.0, -.03) if False else q(b + (b - a) * 1.6, 1.0, -.03), q(b + (b - a) * 1.6, 2.5, -.03), q(a, 2.5, -.03), ['#22408c', '#c8283a', '#f2cf1c', '#2f8a5a'][(i // 6) % 4], to(i))
+            if h > 3.4 and not far:
+                for lo, hi, cc in ((-.2, .95, '#22408c'), (.95, 1.12, WHITE), (3.05, 3.22, WHITE), (3.22, 3.62, '#c8283a')): m.face(q(a, lo, -.02), q(b, lo, -.02), q(b, hi, -.02), q(a, hi, -.02), cc, to(i))
+            if h > 3.4 and i % 6 == 3: m.face(q(a - (b - a) * .1, 1.32, -.025), q(b + (b - a) * 1.7, 1.32, -.025), q(b + (b - a) * 1.7, 2.88, -.025), q(a - (b - a) * .1, 2.88, -.025), WHITE, to(i))
+            if h > 3.4 and i % 6 == 3: m.face(q(a, 1.42, -.05), q(W[min(i + 1, len(W) - 1)] * 2 - a, 1.0, -.03) if False else q(b + (b - a) * 1.6, 1.42, -.05), q(b + (b - a) * 1.6, 2.78, -.05), q(a, 2.78, -.05), ['#22408c', '#c8283a', '#f2cf1c', '#2f8a5a'][(i // 6) % 4], to(i))
+            if h > 3.4 and i % 6 == 3 and not far:      # a white wheel painted on each
+                v = to(i); g_ = lambda e: q((a + b) / 2 + (b - a) * .8, 2.1, e)
+                for r_, e, cc in ((.56, -.07, WHITE), (.45, -.085, ['#22408c', '#c8283a', '#f2cf1c', '#2f8a5a'][(i // 6) % 4]), (.10, -.10, WHITE)): m.lathe(*g_(e), [(r_, 0), (.01, .004)], 16, cc, axis=v)
     # its floor: concrete slabs from the gate to the track
     for i in range(0, len(GP) - 3, 3):
         if GM[i] < gate_at() - 9: continue

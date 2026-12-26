@@ -21,6 +21,7 @@ def apply(S, api):
     for x, tw in ((-1.75, 1), (1.75, -1)): t = np.array((h1[1], -h1[0])); q = p + t * x; Y.items.append({'asset': 'mn_wheel', 'atM': m(520), 'll': way.ll(*q), 'yaw': round(math.degrees(math.atan2(-t[0], t[1])), 1), 'y': round(plan.height(520) + 38.0, 2), 'spin': {'rpm': 9 * tw}, 'foot': False})
     r = np.array((h1[1], -h1[0])); big('mn_hall', off(392, 21), off(392, 0) - off(392, 21), 41, 15); big('mn_stack', p + r * 38 - h1 * 14, h1, 7, 7); big('rx_shed', p - r * 40 - h1 * 8, h1, 34, 20)
     for i, (m_, sd, L_) in enumerate(((330, -1, 110), (760, -1, 130), (905, 1, 120), (1290, -1, 120), (1455, 1, 130), (1880, -1, 110), (1930, 1, 90))): cross(m_, sd, L_, ['mn_row0', 'mn_row1', 'mn_row2'], seed=i, front=8.6, name='Rue de la Fosse')
+    q = ahead(2, 74); f = -H(LEGS[1][0]); big('vl_church', q, f, 16, 36, 2)      # the miners' church, straight ahead for the second straight
     MN = ['mn_row0', 'mn_row1', 'mn_row2']; n = {}
     n['pit'] = sum(row(Y, beside_line(a, b, sd * 10.3), -sd, MN + ['mn_semi0', 'mn_semi1'], SIZE, gap=2.6, seed=70 + k) for k, (a, b, sd) in enumerate(((24, 300, -1), (24, 330, 1), (352, 1180, -1), (560, 1130, 1), (1190, 2080, -1), (1180, 2080, 1))))
     # ---- the village: a tight street; the church stands where the first straight ends; a square farm before it, barns after it

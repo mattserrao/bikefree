@@ -70,7 +70,7 @@ def railbridge(far):
         for i, (a, b) in enumerate(zip(X, X[1:])): m.rod((a, y0 + .3, z), (b, y0 + h + .2, z) if i % 2 else (b, y0 + .3, z), .15 if i % 2 else .01, .15 if i % 2 else .01, 4, c2); (i % 2 == 0) and m.rod((a, y0 + h + .2, z), (b, y0 + .3, z), .15, .15, 4, c2); m.box(a, y0, z, .28, h + .3, .42, c)
     for x in np.linspace(-W - 1, W + 1, 6 if far else 14): m.box(x, y0 - .15, 0, .34, .32, 5.0, c2)
     m.box(0, y0 + .5, 0, 2 * W + 4, .12, 4.2, '#4a3c30'); [m.box(0, y0 + .62, z, 2 * W + 4, .14, .10, '#8a8078') for z in (-.72, .72)]
-    for s in (-1, 1): m.box(s * (W - 5.8), -1, 0, 2.2, y0 + .86, 6.4, BRICK2); m.box(s * (W - 5.8), y0 - .3, 0, 2.7, .35, 6.9, STONE); m.box(s * (W + 4.5), -2, 0, 8.0, y0 + 2.6, 7.4, BRICK); m.box(s * (W + 4.5), y0 + .6, 0, 8.3, .4, 7.8, STONE)
+    for s in (-1, 1): m.box(s * (W - 5.8), -1, 0, 2.2, y0 + .86, 6.4, BRICK2); m.box(s * (W - 5.8), y0 - .3, 0, 2.7, .35, 6.9, STONE); m.box(s * (W + 4.5), -2, 0, 8.0, y0 + 2.6, 7.4, BRICK); m.box(s * (W + 4.5), y0 + .6, 0, 8.3, .4, 7.8, STONE); m.box(s * (W + 4.5), .55, 0, 8.16, .3, 7.56, STONE); [m.box(s * (W + 4.5) + e * 3.85, y, z * 3.5, .7, .42, .5, STONE) for e in (-1, 1) for z in (-1, 1) for y in np.arange(1.2, y0 + .4, .95)]; m.box(s * (W + 4.5), 2.3, -3.74, 6.0, 1.9, .08, '#e6dfd0'); m.word('MINES' if s > 0 else 'DU NORD', s * (W + 4.5), 2.75, -3.82, 1.05 if s > 0 else .85, '#2d4a7a', bold=.18)
     for z, t in ((-2.6, -1), (2.6, 1)): m.box(0, y0 + 1.1, z, 9.0, 1.5, .10, '#e6dfd0'); m.word('ARENBERG', 0, y0 + 1.42, z + t * .08, .86, '#3a2a26', back=t > 0, bold=.17)
     return m
 @thing('mn_wagon', reach=800, foot=.6)
@@ -217,7 +217,7 @@ def wallad(k):
 for _k in range(4): thing(f'tw_ad{_k}', reach=600)(wallad(_k))
 def puddle(k):
     def f(far):      # standing water on the stones, the sky in it
-        m = K(1160 + k); R = np.random.default_rng(40 + k); n = 9 if far else 16; r = [.62, .85, .5, 1.05][k]; P = [(r * (1 + .28 * math.sin(2 * t + k) + .16 * math.sin(5 * t + 2 * k)) * math.cos(t) * .5, r * (1 + .24 * math.sin(3 * t + k)) * math.sin(t) * 1.9) for t in np.linspace(0, 6.283, n + 1)[:-1]]; c = rgb('#33302c'); m.add([(0, 0, 0)] + [(x, 0, z) for x, z in P], [(0, 1, 0)] * (n + 1), c, [i for j in range(n) for i in (0, (j + 1) % n + 1, j + 1)], 0, .72); return m
+        m = K(1160 + k); R = np.random.default_rng(40 + k); n = 10 if far else 24; r = [.62, .85, .5, 1.05][k]; P = [(r * (1 + .28 * math.sin(2 * t + k) + .16 * math.sin(5 * t + 2 * k)) * math.cos(t) * .5, r * (1 + .24 * math.sin(3 * t + k)) * math.sin(t) * 1.9) for t in np.linspace(0, 6.283, n + 1)[:-1]]; I = [i for j in range(n) for i in (0, (j + 1) % n + 1, j + 1)]; m.add([(0, -.012, 0)] + [(x * 1.16, -.012, z * 1.09) for x, z in P], [(0, 1, 0)] * (n + 1), rgb('#4b4640'), I, 0, .25); m.add([(0, 0, 0)] + [(x, 0, z) for x, z in P], [(0, 1, 0)] * (n + 1), rgb('#33302c'), I, 0, .72); return m
     return f
 for _k in range(4): thing(f'pd_{_k}', reach=150)(puddle(_k))
 
