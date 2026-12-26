@@ -95,7 +95,7 @@ def apply(S, api):
     for k, (m, l, r) in enumerate(((13925, 24, 60), (13932, 27, 75), (13985, 25, 100), (14052, 24, 70), (14062, 28, 120), (14100, 25, 40), (14120, 22, 85))): T(f'barca{k % 3}', m, 'left', l, rot=r)
     for n, m, l in (('redes', 13940, 17), ('pescado', 13950, 13), ('redes', 14070, 16), ('pescado', 14090, 12.5), ('gato', 13946, 9.5), ('gato', 14030, 9)): T(n, m, 'left', l)
     for k, m in enumerate(range(13815, 14420, 37)): T(('macetas', 'aloe', 'banco', 'buganvilla')[k % 4], m, 'right', 7.2)
-    for m, s, l in ((12250, 'right', 11), (12420, 'left', 11), (12560, 'right', 12), (11700, 'left', 10), (14500, 'right', 11), (14580, 'right', 13)): T('agave' if m % 3 else 'chumbera', m, s, l, scale=1.2)
+    for m, s, l in ((12250, 'right', 11), (12420, 'left', 11), (12560, 'right', 12), (11700, 'left', 10)): T('agave' if m % 3 else 'chumbera', m, s, l, scale=1.2)
     at_ = 18455; T('puente', at_, 'right', 0, face='along', rot=90, foot=False, y=round(W.ele(at_) - .02, 2), lean=0)
     # a stone every kilometre
     for k in range(1, 20):

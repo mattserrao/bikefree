@@ -9,12 +9,12 @@ def line(P, every=2): Q = list(P[::every]) + [P[-1]]; return [[round(float(v), 6
 
 
 def apply(S, api):
-    R = land.road_line(); at = lambda x, y: [round(float(v), 6) for v in ll(x, y)]; vx, vy = plan.VENT; y0 = float(land.river(R)[0][3])
+    R = land.road_line(); at = lambda x, y: [round(float(v), 6) for v in ll(x, y)]; vx, vy = plan.VENT; y0 = round(float(land.river(R)[0][3]), 1)
     # where the ground opens before the great river: narrow cracks right of the road, small fountains at their hornitos
     bumps = lambda m, k: .5 * math.sin(m / 17 + k) + .5 * math.sin(m / 41 + k * 2.3)
     jag = random.Random(77)
     crack = lambda a, b, side, lat, half, k: {'line': [[*W.at(m, (1 if side == 'right' else -1) * (lat + 2.4 * bumps(m, k) + jag.uniform(-1, 1) * .8 * half)), round(max(.12, half * min(1, (m - a) / 30 + .1, (b - m) / 30 + .1) * (.15 if bumps(m * 1.7, k + 9) < -.45 else jag.uniform(.25, 1.35))), 2)] for m in range(a, b + 1, 4)], 'hot': .6, 'speed': .35, 'lamp': True, 'rag': .5, 'bank': .42}
-    CR = [crack(15060, 15250, 'right', 13, 2.4, 1), crack(15420, 15640, 'left', 12, 1.9, 2), crack(15800, 16060, 'right', 12, 2.3, 3), crack(16180, 16480, 'left', 12.5, 2.6, 4), crack(16420, 16700, 'right', 13, 2.4, 5), crack(14560, 14800, 'right', 13, 2.3, 7), crack(16770, 17010, 'left', 12.5, 2.6, 8), crack(18960, 19240, 'right', 14, 2.2, 6)]
+    CR = [crack(15060, 15250, 'right', 13, 2.4, 1), crack(15420, 15640, 'left', 12, 1.9, 2), crack(15800, 16060, 'right', 12, 2.3, 3), crack(16180, 16480, 'left', 12.5, 2.6, 4), crack(16420, 16700, 'right', 13, 2.4, 5), crack(14560, 14800, 'right', 13, 2.3, 7), crack(16770, 17010, 'left', 12.5, 2.6, 8), crack(14850, 15045, 'left', 13, 2.2, 9), crack(18960, 19240, 'right', 14, 2.2, 6)]
     # two old craters wake as well: a thin red stream down the side that the road looks at
     CO = {c[0]: c for c in plan.cones()}
     def flow(name, m, half, k, off=0, long=1.12, start=.92):
