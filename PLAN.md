@@ -4149,6 +4149,13 @@ One damp road surface with about 200 junctions, PPG Place as mirrored glass, the
 - [x] Shared engine: distance to the road line for trees and poles, heights kept for things at sea, homes by their front door, rock, wet roads, own weather on five routes, Uyuni's gold and mirror
 - [ ] Still open: famous sights, repeated faults, the weakest routes (Project doc route-audit-fixes-2026-12-23)
 
+## v1.130.0 — Kyoto: the Pittsburgh treatment (branch `treat-kyoto-test`, PR #363, 26 Dec)
+
+- Accepted by the owner on 26 Dec 2026. One evening in cherry week: a tunnel of vermilion gates in the last gold, a market street, the pagoda closing its lane, Gion at sunset, a canal under cherries, a night market, weavers' silk over the street, tea fields with a lantern-lit tea house, the golden pavilion mirrored, red gates up a hillside, stepped rice fields with fireflies, bamboo, the timber bridge at Arashiyama, then floating lanterns, fires on the hills and fireworks.
+- His choices: old Kyoto only, sunset at Gion, all three set pieces at the finish, 22.7 → 16.05 km (records and segments start again).
+- Built in `tools/kyoto/` (plan, land, ground, houses, sights), models in `models/kyoto/`. New parts, off unless asked: `fieldFireflies`, `sakura.bands`, `street.shadow`, `water.lakeBlock`, `lipSlope`, `lipReachM`, `stillLake` as a list with `hide`, `shoreFires` on a hill (`dry`), `lakeStep` in `tools/build_terrain_grid.py`.
+- **Reviews 19 and 22/30 (each before its fixes), own score 27/30 after them.** Left: long plain asphalt, the crude street dog (shared), 2.25 MB zipped (limit 2). Not checked: real frame rate, motion, a real phone.
+
 ## v1.129.0 — Masca: the Pittsburgh treatment (branch `treat-masca-test`, PR #375, 26 Dec)
 
 - Accepted by the owner on 26 Dec 2026. Late sun all the way: white Santiago, a rock-wall descent, the gorge opening on the sea, Masca's stone houses on a knife-edge, a hamlet, terraces and look-outs, laurel forest in cloud, Las Portelas, the cut volcano, El Palmar, banana fields, Buenavista, and the finish on the shore.

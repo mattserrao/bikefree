@@ -1,8 +1,8 @@
 {
  "format": "bikefree-previews-1",
  "size": "480x270",
- "images": 192,
- "bytes": 3396322,
+ "images": 193,
+ "bytes": 3416980,
  "routes": {
   "alpedhuez": [
    {
@@ -676,18 +676,25 @@
   ],
   "kyoto": [
    {
-    "file": "kyoto-20.webp",
-    "caption": "Start · Fushimi Inari",
+    "file": "kyoto-60.webp",
+    "caption": "Start · the vermilion gates",
     "role": "start",
-    "atM": 20,
-    "v": "3f3c98a8"
+    "atM": 60,
+    "v": "8cb08834"
    },
    {
-    "file": "kyoto-4330.webp",
-    "caption": "Highlight · Gion",
+    "file": "kyoto-2720.webp",
+    "caption": "Highlight · the pagoda lane",
     "role": "highlight",
-    "atM": 4330,
-    "v": "dce880ff"
+    "atM": 2720,
+    "v": "7d2c01af"
+   },
+   {
+    "file": "kyoto-14960.webp",
+    "caption": "Highlight · the lantern river",
+    "role": "highlight",
+    "atM": 14960,
+    "v": "f5db8264"
    }
   ],
   "lavaux": [
