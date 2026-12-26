@@ -4149,13 +4149,21 @@ One damp road surface with about 200 junctions, PPG Place as mirrored glass, the
 - [x] Shared engine: distance to the road line for trees and poles, heights kept for things at sea, homes by their front door, rock, wet roads, own weather on five routes, Uyuni's gold and mirror
 - [ ] Still open: famous sights, repeated faults, the weakest routes (Project doc route-audit-fixes-2026-12-23)
 
-## v1.134.0 — Icefields Parkway: the Pittsburgh treatment (branch `treat-icefields-test`, PR #378, 26 Dec)
+## v1.135.0 — Icefields Parkway: the Pittsburgh treatment (branch `treat-icefields-test`, PR #378, 26 Dec)
 
 - Accepted by the owner on 26 Dec 2026. A clear late-September morning, golden larches: Lake Louise and its train, Herbert Lake, an old burn, Hector Lake, the Bow's gravel river, elk and a grizzly, ice breaking off the Crowfoot, Bow Lake with its glacier and red-roofed lodge, a larch avenue, and a finish that looks down on Peyto Lake.
 - Liberties he agreed to: the valley drawn together (42.3 → 24.16 km, about 462 m up), a new last 500 m to the view over Peyto Lake, Bow Lake larger than life with its glacier behind the water.
 - Built in `tools/icefields/`, models in `models/icefields/`. New, off unless asked: `js/engine/rockies-trees.js`, `iceTongues.pale` and `brokenM`, `braids[].colors.soft`. For every route: Canada's race flags carry the maple leaf; a route may swap the serviceberry for a tree of its own.
 - Going-to-the-Sun is built from the route's old scene, kept in `tools/icefields/template.json`.
 - **Review agent 17/30, own score 26/30 after the fixes.** Heaviest of 11 places 175 draws, 1.98 M triangles, shadows counted. Left: the same clouds hang ahead at km 15–24, lay-bys show their edge, lakes very bright in rain. Not checked: real frame rate, motion, a real phone.
+
+## v1.134.0 — Dalsnibba: the Pittsburgh treatment (branch `treat-dalsnibba-test`, PR #380, 26 Dec)
+
+- Accepted by the owner on 26 Dec 2026. Early June, from cool shade to glare: a white ship on a blue fjord beside the quay, below the ledge at Flydalsjuvet (moved to the bend at km 3.4) and as a speck from the summit; farms and birches, a waterfall beside the road at km 7.4, a bare pass with a brook, cairns and reindeer, ice breaking up on Djupvatnet, snow walls that close in and stop at the last bend, where the edge opens over the fjord. Line, distance, climbs, segments, race rules and the upper-half start unchanged.
+- Built by `tools/dalsnibba/` (hooked into the end of `dalsnibba()` in `norway_scenes.py`); `ground.py` there is run on main's own grid and places files of before this version.
+- **New switches, off unless a route asks** (`js/engine/routes.js`): `road.wide` (a ragged verge that begins behind the wall's foot), `road.grassyTo` (no turf on the shoulder above this height), `under.stonesTo`, `ground.slab.keepM`.
+- Review 17/30 before its fixes, own score 22/30 after them. **Left:** the shade of km 0.5–3 is even, km 15 is plain, birches without white bark (shared pack), the rider's shadow is a blotch (shared), the road's surface changes in a hard line behind the start, no waterfall at km 7.4 on Light.
+- **Not checked:** frame rate, a whole ride in motion, a real phone.
 
 ## v1.133.0 — Transfăgărășan: the Pittsburgh treatment (branch `treat-transfagarasan-test`, PR #381, 26 Dec)
 
