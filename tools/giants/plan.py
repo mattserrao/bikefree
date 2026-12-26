@@ -36,7 +36,7 @@ def river(name): return line(ease(line(survey(name)), 90), 15.)
 def bole(kind, m, right, r, **o): return {'kind': kind, 'atM': m, 'right': right, 'r': r, 'seed': int(m) % 97, **o}
 
 
-TUNNEL, FALLEN, TOWN, GROVE, FINISH = 2990, 6620, (10900, 11780), 15300, 19820
+TUNNEL, FALLEN, TOWN, GROVE, FINISH = 2990, 6620, (11370, 11860), 15300, 19820
 BOLES = [
     bole('stand', 92, -10.2, 4.2), bole('stand', 210, 9.8, 3.8, scar=.6), bole('hollow', 395, -10.4, 4.3), bole('stand', 640, 9.6, 3.7), bole('stand', 668, -11, 4.4), bole('stand', 905, 10.4, 4.2, scar=.9), bole('stand', 1180, -9.8, 3.9), bole('stand', 1215, 10.6, 4.4), bole('stand', 1540, -10.4, 4.3), bole('hollow', 1760, 10.2, 4.1), bole('stand', 1985, -10, 4),
     bole('stand', 2380, 10.2, 4), bole('stand', 2620, -10.4, 4.2, scar=.7), bole('tunnel', TUNNEL, 0, 6.6, crown=1.25, gapM=6.8, highM=6.2), bole('stand', 3290, 10.4, 4.2), bole('stand', 3620, -10, 4),

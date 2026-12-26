@@ -22,7 +22,7 @@ def main():
     # the burned grove
     b = S(7900, 8020, m) * S(9930, 9800, m) * S(330, 230, r + 60 * (fbm(90, 4) - .5)); c = mix(np.ones((H, W, 3)) * rgb('#3d342d'), rgb('#8b8377'), S(.50, .66, fbm(30, 5))); c = mix(c, rgb('#231e1b'), S(.54, .68, fbm(46, 6))); C = mix(C, c, b); A = np.maximum(A * (1 - b), b * S(.70, .56, fbm(42, 7)) * .95)
     # trodden ground: the town, the great tree, the tunnel tree, the finish
-    for m0, m1, R in ((10960, 11720, 26), (plan.GROVE - 40, plan.GROVE + 60, 17), (plan.TUNNEL - 60, plan.TUNNEL + 50, 13)): t = S(m0 - 30, m0, m) * S(m1 + 30, m1, m) * S(R + 6, R - 5, r + 12 * (fbm(24, 8) - .5)); C = mix(C, rgb('#8a7358'), t * .9); A = np.maximum(A, t * .8)
+    for m0, m1, R in ((11410, 11800, 26), (plan.GROVE - 40, plan.GROVE + 60, 17), (plan.TUNNEL - 60, plan.TUNNEL + 50, 13)): t = S(m0 - 30, m0, m) * S(m1 + 30, m1, m) * S(R + 6, R - 5, r + 12 * (fbm(24, 8) - .5)); C = mix(C, rgb('#8a7358'), t * .9); A = np.maximum(A, t * .8)
     # the river's bars
     for n in WIDE:
         P = plan.river(n); X, Z = way.xz(*plan.ll(*P.T)); q, i = cKDTree(np.c_[X, Z]).query(np.c_[x.ravel(), z.ravel()], distance_upper_bound=200); q, i = q.reshape(x.shape), np.where(np.isinf(q), 0, i).reshape(x.shape); half, bar = WIDE[n]; w = 1 + .22 * np.sin(i * .11) + .12 * np.sin(i * .047 + 2); br = bar * np.maximum(.35, w + .5 * np.sin(i * .031 + 1)); k = S(half + br + 9, half + br - 4, q + 14 * (fbm(28, 9) - .5)) * S(12, 24, r); c = mix(np.ones((H, W, 3)) * rgb('#b7ad98'), rgb('#8f887b'), S(.44, .66, fbm(22, 10))); c = mix(c, rgb('#cfc6b2'), S(.56, .70, fbm(50, 11))); C = mix(C, c, k * 1.4); A = np.maximum(A, k)

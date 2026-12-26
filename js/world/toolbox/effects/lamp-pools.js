@@ -6,8 +6,8 @@ import * as THREE from '../../../../vendor/three.js';
 
 const SIDES = 20, RINGS = [0, .22, .48, .74, 1];
 export class LampPools {
-  constructor(parent, cfg, { toLocal, heightAt, metre, land = () => null, low = false }) {
-    this.c = cfg; this.o = { metre, land }; const P = [], U = [], I = [], n = 1 + SIDES * (RINGS.length - 1); this.at = []; this.n = n;
+  constructor(parent, cfg, { toLocal, heightAt, metre, land = () => null, road = () => null, low = false }) {
+    this.c = cfg; this.o = { metre, land, road }; const P = [], U = [], I = [], n = 1 + SIDES * (RINGS.length - 1); this.at = []; this.n = n;
     for (const [la, lo, r, k = 1] of cfg.points || []) { const q = toLocal(la, lo), o = P.length / 3; this.at.push({ x: q.x, z: q.z, o }); for (let i = 0; i < RINGS.length; i++) for (let j = 0; j < (i ? SIDES : 1); j++) { const a = j / SIDES * 6.283, e = RINGS[i] * r, x = q.x + Math.cos(a) * e, z = q.z + Math.sin(a) * e; P.push(x, heightAt(x, z) + .10, z); U.push(RINGS[i], k); } for (let i = 1; i < RINGS.length; i++) for (let j = 0; j < SIDES; j++) { const b = o + 1 + (i - 1) * SIDES, e = b + j, f = b + (j + 1) % SIDES; if (i === 1) I.push(o, f, e); else I.push(e - SIDES, f, e, e - SIDES, f - SIDES, f); } }
     const g = this.g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('aU', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(I); this.u = { uC: { value: new THREE.Color(cfg.color || '#ff9d45') }, uK: { value: (cfg.k ?? 1) * (low ? .8 : 1) } };
     const m = new THREE.ShaderMaterial({ uniforms: this.u, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, forceSinglePass: true, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6,
@@ -18,7 +18,7 @@ export class LampPools {
   tick(_dt, camera) {
     const c = camera?.position || camera; if (!c) return; const s = this.o.metre(c), on = s != null && s > (this.c.fromM ?? 0) - 200; this.m.visible = on; if (!on) return;
     const L = this.o.land(), p = this.g.attributes.position; if (!L?.linAt) return;
-    for (let k = 0; k < 6; k++) { const q = this.at[this.i++ % this.at.length]; if (!q || q.down || (q.x - c.x) ** 2 + (q.z - c.z) ** 2 > 14400 || !L.has?.(q.x, q.z)) continue; for (let i = q.o; i < q.o + this.n; i++) { const y = L.linAt(p.getX(i), p.getZ(i)); if (y != null) p.setY(i, y + .07); } p.needsUpdate = true; q.down = true; }
+    for (let k = 0; k < 6; k++) { const q = this.at[this.i++ % this.at.length]; if (!q || q.down || (q.x - c.x) ** 2 + (q.z - c.z) ** 2 > 14400 || !L.has?.(q.x, q.z)) continue; for (let i = q.o; i < q.o + this.n; i++) { const X = p.getX(i), Z = p.getZ(i), y = this.o.road(X, Z) ?? L.linAt(X, Z); if (y != null) p.setY(i, y + .07); } p.needsUpdate = true; q.down = true; }
   }
   dispose() { this.g.dispose(); this.m.material.dispose(); this.m.removeFromParent(); }
 }
