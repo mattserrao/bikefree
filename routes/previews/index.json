@@ -1,8 +1,8 @@
 {
  "format": "bikefree-previews-1",
  "size": "480x270",
- "images": 187,
- "bytes": 3316616,
+ "images": 192,
+ "bytes": 3396858,
  "routes": {
   "alpedhuez": [
    {
@@ -151,6 +151,20 @@
     "role": "start",
     "atM": 20,
     "v": "39982008"
+   },
+   {
+    "file": "bigsur-15390-bixby-creek-bridge.webp",
+    "caption": "Highlight · Bixby Creek Bridge",
+    "role": "highlight",
+    "atM": 15393,
+    "v": "377b3e8d"
+   },
+   {
+    "file": "bigsur-20850.webp",
+    "caption": "Highlight · Little Sur River",
+    "role": "highlight",
+    "atM": 20850,
+    "v": "fba9e794"
    }
   ],
   "capepoint": [
@@ -417,6 +431,13 @@
     "v": "e3b58705"
    },
    {
+    "file": "deathroad-22700-puente-rio-carmen.webp",
+    "caption": "Highlight · Puente Río Carmen",
+    "role": "highlight",
+    "atM": 22700,
+    "v": "2ea9a082"
+   },
+   {
     "file": "deathroad-27040.webp",
     "caption": "Highlight · Chuspipata",
     "role": "highlight",
@@ -552,6 +573,13 @@
     "v": "b74f2251"
    },
    {
+    "file": "goingtothesun-20640.webp",
+    "caption": "Highlight · Logan Pass",
+    "role": "highlight",
+    "atM": 20640,
+    "v": "8fd5e6fb"
+   },
+   {
     "file": "goingtothesun-15630.webp",
     "caption": "Climb · 8 %",
     "role": "climb",
@@ -578,7 +606,7 @@
   "hetchhetchy": [
    {
     "file": "hetchhetchy-20.webp",
-    "caption": "Start · the dam",
+    "caption": "Start · O'Shaughnessy Dam",
     "role": "start",
     "atM": 20,
     "v": "4f5ea32b"
@@ -750,7 +778,7 @@
    },
    {
     "file": "madrid-930.webp",
-    "caption": "Highlight · Recoletos",
+    "caption": "Highlight · Colón",
     "role": "highlight",
     "atM": 930,
     "v": "3d1e7f8f"
@@ -766,10 +794,17 @@
   "marrakech": [
    {
     "file": "marrakech-20.webp",
-    "caption": "Start · Jemaa el-Fna",
+    "caption": "Start · La Koutoubia",
     "role": "start",
     "atM": 20,
     "v": "2d19d43c"
+   },
+   {
+    "file": "marrakech-1680.webp",
+    "caption": "Highlight · Bab Doukkala",
+    "role": "highlight",
+    "atM": 1680,
+    "v": "47ff51f5"
    },
    {
     "file": "marrakech-4700.webp",
@@ -819,7 +854,7 @@
    },
    {
     "file": "meteora-3600.webp",
-    "caption": "Climb · The gate, 10 %",
+    "caption": "Climb · Great Meteoron, 10 %",
     "role": "climb",
     "atM": 3600,
     "v": "bc3d5642"

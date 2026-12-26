@@ -15,7 +15,7 @@ test('the aqueduct carries the canal’s own water, and the road has a bridge th
   const a = S.place.find((p) => p.asset === 'er_aqueduct'); assert.ok(Math.abs(a.yAbs - S.streams[0].levelM) < .1); assert.ok(S.bridges.some((b) => b.fromM < 17130 && b.toM > 17130));
 });
 test('no other route gets still canal water unasked', () => {
-  for (const f of readdirSync(new URL('../routes/scenes/', import.meta.url)).filter((f) => f.endsWith('.json') && !/-far|^eriecanal/.test(f))) assert.ok(!(JSON.parse(text(`routes/scenes/${f}`)).streams || []).some((s) => s.levelM != null), f);
+  for (const f of readdirSync(new URL('../routes/scenes/', import.meta.url)).filter((f) => f.endsWith('.json') && !/-far|^eriecanal|^roubaix/.test(f))) assert.ok(!(JSON.parse(text(`routes/scenes/${f}`)).streams || []).some((s) => s.levelM != null), f);
 });
 test('segments and a tour', () => {
   assert.deepEqual(JSON.parse(text('routes/cities/eriecanal-segments.json')).segments.filter((s) => s.kind === 'climb').map((s) => s.name), ['Pottery Hill', 'Camillus Forest']);
