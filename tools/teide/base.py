@@ -7,7 +7,7 @@ BOX = [28.2900, 28.1500, -16.7050, -16.6000]      # (paint.py)
 
 
 def apply(S, api):
-    END = api['END']; S['place'] = []; S['paving'] = []; S.pop('poles', None); S['frontRow'] = {'sets': []}; S['cables'] = {'lifts': True, 'power': False, 'reachM': 9000, 'cabinK': 1.7}; S['kits'] = ['models/nextregions/canarias.json', 'models/italia/kit.json']; S['keepClear'] = True; S['roadStub'] = {'lengthM': 4}; S['mountainRoad'].update(chevrons={'fromM': 1100, 'chevronDeg': 80})
+    END = api['END']; S['place'] = []; S['paving'] = []; S.pop('poles', None); S['frontRow'] = {'sets': []}; S['cables'] = {'lifts': True, 'power': False, 'reachM': 9000, 'cabinK': 1.7}; S['kits'] = []; S['keepClear'] = True; S['roadStub'] = {'lengthM': 4}; S['mountainRoad'].update(chevrons={'fromM': 1100, 'chevronDeg': 80})
     if os.path.exists(os.path.join(HERE, 'none.json')): S['places'].update(none=json.load(open(os.path.join(HERE, 'none.json'))))
     S['places']['lanes'] = False; S['homes'].update(villages=[], place=[], fields=[]); S['noHerds'] = True
     S['weather'] = {'presets': ['clear', 'clouds', 'rain'], 'labels': {'clear': 'Clear morning above the clouds', 'clouds': 'High cloud over the crater', 'rain': 'Cloud over the rim'}}
@@ -21,7 +21,9 @@ def apply(S, api):
     G = S['mountainRoad']['guardwalls'][0]; ST = ['#6a5850', '#574740', '#7c6a5e']; L = lambda a, b, **o: {**G, 'fromM': a, 'toM': b, 'stones': ST, 'hairpins': False, 'minRunM': 40, 'dropM': 3, **o}
     S['mountainRoad']['guardwalls'] = [L(980, 4935), L(5045, 8545), L(8675, 10755), L(10845, 14250)]
     # the pines, each age in its own country
-    V = S['vegetation']; Z = V['zones']; V.update(forestDensity=.52, bareAboveM=9000, vergeDensity=.35, coverBoost=1.0); V.pop('bareKeep', None); S['treelineM'] = 2400
+    V = S['vegetation']; Z = V['zones']; V.update(forestDensity=.52, bareAboveM=9000, vergeDensity=.05, coverBoost=.22, cover=['aulaga', 'cerrillo', 'aulaga']); V.pop('bareKeep', None); S['treelineM'] = 2400
     Z['crowns'].update(scots=[2.2, 3], arolle=[1.8, .8], alarch=[4.6, 3.4]); st = lambda a, b, reach, **mix: {'fromM': a, 'toM': b, 'reachM': reach, 'share': 1, 'mix': mix}
     Z['stands'] = [st(0, 1100, 420, pinocanario=.7, arolle=.3), st(1100, 5350, 420, pinocanario=1), st(5350, 8300, 420, scots=1), st(8300, 11700, 420, alarch=.7, pinocanario=.3), st(11700, 14400, 420, alarch=1)]
     S['viewLanes'] = [{'fromM': a, 'toM': b, 'widthM': w} for a, b, w in ((0, 560, 32), (4900, 5060, 130), (5960, 6060, 60), (7080, 7320, 60), (8500, 8700, 420), (8960, 9080, 60), (10700, 10900, 160), (12300, 14300, 26), (14300, END, 900))]
+    # (the version phones use: no broom and no towers of jewels along every verge; ours stand where they were planted)
+    [d.update({k: 'malpais0' for k, v in d.items() if v == 'tajinaste'}) for d in (Z['roles'], Z['swap'])]; S['suite'] = {**S['suite'], 'vergeCards': {**S['suite']['vergeCards'], 'density': .03, 'flowers': 0}}

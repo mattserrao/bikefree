@@ -506,6 +506,6 @@ ENGINE_ROUTES.teide = { green: .88, rockKind: 'volcanic', settle: true, seat: tr
   trees: { palmizio0: 'palmacanaria', palmizio1: 'palmajoven', pinocanario0: 'pinoviejo', pinocanario1: 'pinoalto', scots0: 'pinoquemado', scots1: 'pinotizon', arolle0: 'pinojoven', arolle1: 'pinojoven', alarch0: 'pinocumbre', alarch1: 'pinocumbre' },
   look: { label: 'Clear morning above the clouds', cleared: true, sun: [26, 112], sky: 'high-clear', exp: .40, key: .186, haze: .55, sat: 1.10, con: 1.07, mist: 0, clean: .6, fill: 1.6, shade: .6, veg: [1, .94, .86], lo: [.96, .985, 1.06], hi: [1.07, 1, .92] },
   rideLight: { turnAz: 140, keys: [{ atM: 1200, look: {} }, { atM: 9000, look: { sun: [31, 118] } }, { atM: 14300, look: { sun: [36, 126], exp: .385, hi: [1.04, 1, .95] } }, { atM: 24000, look: { sun: [42, 138], exp: .375, haze: .45 } }] },
-  rainLook: { label: 'Cloud over the rim', sun: [34, 150], storm: .7, wet: .8, exp: .48 },
+  rainLook: { label: 'Cloud over the rim', sun: [34, 150], storm: .9, wet: .8, exp: .43 },
   ground: { turf: '#4d4137', dry: '#5d4b3d', soil: '#4c3a33', rock: '#54453f', rock2: '#6a4a3c', wall: '#5a4c46', wood: '#5a3f2c', gravel: '#4a3e39', town: [.04, .16], gully: 0, ledge: 0, steep0: 1.6, steep1: 2.4, kind: { lava: 1, cover: .5 } },
   under: { grass: .10, tall: .3, shrub: .22, sage: .25, fern: 0, flower: .10, stones: .8, more: ['clinker', 'aa'], shrubC: ['#4a5a36', '#7d8a52'], sageC: ['#76785a', '#a5a27c'], flowerC: ['#c8322c', '#e8c22e', '#efe9dc'] } };
