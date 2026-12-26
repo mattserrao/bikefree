@@ -29,6 +29,9 @@ def fan(out, x, y, r, eye, targets, clear=1.5, wide=.62, soft=5., keep=(9, 17), 
     low = np.where(over > soft, cap, np.where(over > -soft, out - (over + soft) ** 2 / (4 * soft), out)); low = np.maximum(low, out - most); return out + (low - out) * S(*keep, r) * S(4, 18, d)
 
 
+UNDER = ((18990, 19058, 13.), (19900, 19938, 13.), (20530, 20610, 11.), (20998, 21106, 10.5), (21298, 21338, 9.5), (21558, 21614, 9.5), (21682, 21746, 9.5), (21814, 21862, 9.5))      # where the next leg's wall stands right over the road: level up to its foot
+
+
 def legs(): return [(*W.pos(q), W.ele(q) + .4) for q in range(P.STACK[0], P.STACK[1], 10)]
 
 
@@ -66,7 +69,7 @@ def shape(h, la, lo):
     # ---- and last the road's own bed: nothing of the land stands over it or falls away under its edge
     bed = S(15, 8, r); water = S(P.RIVER_HALF, P.RIVER_HALF + 4, d); out = out + (road - .12 - out) * bed * np.where(on > 0, water, 1); lo_, hi_ = road - .15 - 1.0 * np.maximum(0, r - 8.2), road + 1.7 * np.maximum(0, r - 7.5); out = out + (np.clip(out, lo_, np.maximum(lo_, hi_)) - out) * S(20, 12, r) * np.where(on > 0, water, 1)
     # (where two legs of a bend run closer than the grid can tell apart, the land keeps to the lower one: the upper stands on its wall)
-    q = np.arange(16400, 22260, 5); Q = np.array([(*W.pos(a), W.ele(a), 11. if 20530 < a < 20610 else 6.5) for a in q]); near = (r < 16) & (m > 16380) & (m < 22280); at = np.argwhere(near)
+    q = np.arange(16400, 22260, 5); Q = np.array([(*W.pos(a), W.ele(a), next((f for p, q_, f in UNDER if p < a < q_), 6.5)) for a in q]); near = (r < 16) & (m > 16380) & (m < 22280); at = np.argwhere(near)
     for c in at: c = tuple(c); out[c] = min(out[c], float((Q[:, 2] - .12 + 2.6 * np.maximum(0, np.hypot(Q[:, 0] - x[c], Q[:, 1] - y[c]) - Q[:, 3])).min()))
     return out
 
