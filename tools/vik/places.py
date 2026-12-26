@@ -4,7 +4,7 @@ from vik import land, plan, way as W
 from vik.squeeze import ll, LAT0, LON0, KX, KY
 
 BRIDGE = (5500, 5572)      # over the Jökulsá, by the ride's metres
-WRECK = (6260, 46)
+WRECK = (6260, 33)
 spot = lambda x, y: (lambda r, m, s, _: (float(m[0]), 'left' if s[0] < 0 else 'right', float(r[0])))(*W.near(*(float(v) for v in ll(x, y))))
 ground = None
 
@@ -17,7 +17,7 @@ def town():
         L = math.hypot(x1 - x0, y1 - y0); n = int(L / every)
         for i in range(n + 1):
             t = (i + .5 * odd) / n if n else 0; x, y = x0 + (x1 - x0) * t + rg.uniform(-7, 7), y0 + (y1 - y0) * t + rg.uniform(-5, 5); r = float(R.near(x, y)[0])
-            if t > 1 or r < 19 or math.hypot(x - cx, y - cy) < 118: continue
+            if t > 1 or r < 34 or math.hypot(x - cx, y - cy) < 106: continue
             # the way to the church, seen from the road; the way to the sea from the last bend
             if any(abs((x - ax) * (cy - ay) - (y - ay) * (cx - ax)) / math.hypot(cx - ax, cy - ay) < 13 and 0 < (x - ax) * (cx - ax) + (y - ay) * (cy - ay) < (cx - ax) ** 2 + (cy - ay) ** 2 for ax, ay in ((150, 236), (290, 222), (420, 214))): continue
             if 560 < x < 760 and y < 190: continue
@@ -34,7 +34,7 @@ def apply(S, api):
     a, b = BRIDGE; n = round((b - a) / 4); P += [{**put('is_bru', round(a + (b - a) * (k + .5) / n, 2), 'right', 0, facing='along', overRoad=True, clearM=0), 'rot': 90, 'lean': True, 'roadYM': 0} for k in range(n)] + [{**put('is_stolpi', a + (b - a) * k / 3, 'right', 0, facing='along', overRoad=True, clearM=0), 'rot': 90, 'roadYM': 0} for k in (1, 2)]
     S['bridges'] = [{'fromM': a, 'toM': b, 'name': 'Jökulsá', 'style': 'placed', 'halfM': 5}]
     # Skógar: cars by the pool, the turf farm and its church across from the cliffs, washing in the wind, horses behind a fence
-    cars = [(596, 'right'), (606, 'right'), (616, 'right'), (628, 'right'), (4212, 'left'), (4222, 'left'), (4236, 'left'), (6206, 'right'), (6216, 'right'), (10920, 'right'), (10932, 'right'), (10950, 'right')]
+    cars = [(596, 'right'), (606, 'right'), (616, 'right'), (628, 'right'), (4212, 'left'), (4222, 'left'), (4236, 'left'), (6330, 'right'), (6341, 'right'), (10920, 'right'), (10932, 'right'), (10950, 'right')]
     P += [put(('is_auto', 'is_ute', 'is_bilb')[i % 3], m, s, 14.5, facing='along', rot=0 if s == 'right' else 180, clearM=2, unlessBuilt=0) for i, (m, s) in enumerate(cars)]
     P += [put('is_torfbaer', 1130, 'right', 31, clearM=14, keep=True), put('is_torfkirkja', 1062, 'right', 30, clearM=9, keep=True), put('is_hlada', 1190, 'right', 28, clearM=7, keep=True), put('is_hlada', 1222, 'right', 33, clearM=7, keep=True, rot=12), put('vk_snura', 1164, 'right', 21, clearM=2, keep=True, rot=10)]
     P += [put('vk_grindverk', 1262 + 9 * k, 'right', 13, clearM=0, keep=True) for k in range(38) if k != 12] + [put('vk_hlid', 1262 + 9 * 12, 'right', 13, clearM=0, keep=True)]
@@ -43,7 +43,7 @@ def apply(S, api):
     P += at('is_steinmann', (4560, 'left', 9), (4900, 'right', 9), (5260, 'left', 10), (5760, 'right', 9), (6420, 'left', 9), (6640, 'right', 10), (15240, 'right', 10), clear=2) + at('il_varda', (13570, 'left', 10), clear=2)
     P += [put(q, m, s, l, scale=k, rot=r, clearM=6, keep=True) for q, m, s, l, k, r in (('is_klettur', 5140, 'left', 62, 1.6, 0), ('is_kletturb', 5205, 'left', 40, 1.0, 60), ('is_kletturb', 6540, 'right', 48, 1.3, 120), ('is_klettur', 12620, 'right', 60, 1.2, 200))]
     P.append(put('vk_flugvel', WRECK[0], 'right', WRECK[1], rot=28, scale=1.25, clearM=0, keep=True))
-    P += at('il_skilti', (560, 'right', 7), (4180, 'left', 7), (6170, 'right', 7), (10880, 'right', 7), clear=2)
+    P += at('il_skilti', (560, 'right', 7), (4180, 'left', 7), (6360, 'right', 7), (10880, 'right', 7), clear=2)
     # farms
     H = S['homes']; H['map'] = False
     F = [('ih_gisti', 300, 'right', 40), ('ih_hus', 372, 'right', 52), ('ih_fjos', 2700, 'left', 64), ('ih_hus', 2760, 'left', 46), ('ih_skemma', 2650, 'left', 70), ('ih_hus', 3080, 'right', 34), ('ih_fjos', 3140, 'right', 50), ('ih_tvilyft', 3700, 'left', 44), ('ih_fjos', 3770, 'left', 62),
@@ -51,7 +51,7 @@ def apply(S, api):
          ('ih_sjoppa', 11010, 'right', 27), ('ih_sumarhus', 13690, 'left', 74), ('ih_sumarhus', 13716, 'left', 80), ('ih_sumarhus', 13742, 'left', 86), ('ih_hus', 13280, 'left', 52), ('ih_fjos', 13220, 'left', 70), ('ih_hus', 12880, 'left', 36), ('ih_fjos', 12820, 'left', 54), ('ih_sumarhus', 19060, 'left', 40), ('ih_hus', 19140, 'left', 34), ('ih_gisti', 19230, 'left', 30), ('ih_steinhus', 19270, 'right', 30)]
     H['place'] = [{'asset': a, 'atM': m, 'side': s, 'offM': o} for a, m, s, o in F]
     for x, y, a in town(): m, s, r = spot(x, y); H['place'].append({'asset': a, 'atM': round(m, 1), 'side': s, 'offM': round(r - 4, 1), 'turn': rg.choice((0, 0, 0, 180))})
-    H['place'] += [{'asset': a, 'atM': m, 'side': s, 'offM': o} for a, m, s, o in (('ih_sjoppa', 19620, 'right', 22), ('ih_gisti', 19780, 'right', 24), ('ih_steinhus', 20020, 'right', 24))]
+    H['villages'] = [{'fromM': 19420, 'toM': 20110, 'setbackM': 11, 'sides': ['right'], 'centre': ['ih_sjoppa', 'ih_gisti'], 'houses': ['ih_hus', 'ih_steinhus', 'ih_tvilyft', 'ih_hus', 'ih_lina', 'ih_sumarhus']}, {'fromM': 19330, 'toM': 19760, 'setbackM': 11, 'sides': ['left'], 'houses': ['ih_hus', 'ih_steinhus', 'ih_hus', 'ih_tvilyft', 'ih_sumarhus']}]
     H['fields'] = [{'fromM': a, 'toM': b, 'side': s, 'offM': [14, 90], 'asset': ['fm_rullur']} for a, b, s in ((880, 1010, 'right'), (2460, 2640, 'right'), (2560, 2900, 'left'), (3000, 3300, 'right'), (3600, 3900, 'left'), (6950, 7350, 'left'), (7950, 8300, 'left'), (8900, 9300, 'right'), (12760, 13000, 'left'))]
     # lupins round Pétursey and on the way out of the sands
     for a, b, s, rows in ((7560, 8020, 'right', 5), (7620, 7920, 'left', 4), (8260, 8620, 'left', 5), (8300, 8640, 'right', 4), (6800, 6960, 'right', 3)):

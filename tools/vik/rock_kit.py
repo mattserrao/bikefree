@@ -38,37 +38,45 @@ class File:
     def save(s, path): j = json.dumps({'scale': SCALE, 'rocks': s.rocks}, separators=(',', ':')).encode(); j += b' ' * (-len(j) % 4); os.makedirs(os.path.dirname(path), exist_ok=True); open(path, 'wb').write(gzip.compress(len(j).to_bytes(4, 'little') + j + bytes(s.b), 9, mtime=0)); print(len(s.rocks), 'rocks', os.path.getsize(path) // 1024, 'KB')
 
 
-PIECE = 150.; STEP = 2.6
 
 
-def cliff_pieces(h, F):
-    """the first of plan.CLIFFS, from its west end to the glacier, in pieces"""
-    L = land.Line(land.soft(plan.CLIFFS[0], 25)); a = next(d for d, p in zip(L.d, L.P) if p[0] > -15900); b = next(d for d, p in zip(L.d, L.P) if p[0] > -10470); n = int(round((b - a) / PIECE)); fx, fy = plan.FOSS['at']
-    u = np.arange(a, b + STEP * .5, STEP); X, Y, high = (np.interp(u, L.d, L.P[:, i]) for i in range(3)); g = np.stack([np.interp(u, L.d, ndimage.gaussian_filter1d(L.g[:, i], 6)) for i in (0, 1)], 1); g /= np.hypot(*g.T)[:, None]; ix, iy = -g[:, 1], g[:, 0]      # (into the hill)
-    t = np.arange(-60, 130, 2.); T = h(X[:, None] + ix[:, None] * t, Y[:, None] + iy[:, None] * t); T = np.maximum.accumulate(T, 1); foot = T[:, 6]; top = np.minimum(T[:, -14], foot + high * 1.04); rows = 54; k = np.linspace(0, 1, rows) ** 1.0
-    lev = foot[:, None] - 1.5 + (top - foot + 1.5)[:, None] * k; at = np.stack([np.interp(lev[i], T[i] + np.arange(len(t)) * 1e-4, t) for i in range(len(u))])      # (how far in the land has each height)
-    at = ndimage.gaussian_filter(at, (1.1, .6)); near = S(60, 26, np.hypot(X - fx, Y - fy - 14))[:, None]; U = np.repeat(u[:, None], rows, 1)
-    # beds of lava, each with its own face, cracked upright into columns, broken at the edges
-    beds = (lev + 3.5 * noise(U, U * 0, 160, 5) + 1.2 * noise(U, lev, 34, 6)); q = beds / 7.6; i0 = np.floor(q); fr = q - i0; own = noise(U, i0 * 97., 46, 7) * 4.2 + noise(U, i0 * 31., 17, 8) * 2.6; col = np.abs(((U + 6 * noise(U, i0 * 53, 40, 9)) / 5.2) % 1 - .5) * 2; crack = S(.30, .0, np.abs(noise(U, lev * .22, 21, 11))) * 2.2; out = 3.4 + own + 1.5 * col * S(.05, .3, fr) * S(1, .8, fr) - 2.6 * S(.18, 0, fr) - crack + 1.2 * noise(U, lev, 9, 10)
-    fall = near * S(.80, .93, k)[None, :]; out = np.clip(out, .3, 9.5); at = at - out; lip = (fy + 10.5) - Y[:, None]; at = at + (np.where(np.abs(iy[:, None]) > .3, lip / np.maximum(iy[:, None], .3), at) - at) * fall * .96; back = near * S(.90, .70, k)[None, :] * S(0, .06, k)[None, :]; at = at + 5 * back
-    PX, PY = X[:, None] + ix[:, None] * at, Y[:, None] + iy[:, None] * at
-    # nowhere near the road: there the road's own hewn rock takes over
-    R = land.road_line(); r, _, sd, _ = R.near(PX, PY); m0, m1 = plan.BEHIND; rm = R.near(PX, PY)[1]; push = np.maximum(0, 11.5 + 30 * S(m0 - 50, m0 + 10, rm) * S(m1 + 50, m1 - 10, rm) - np.where(sd < 0, r, -r)); PX, PY = PX + ix[:, None] * push, PY + iy[:, None] * push
-    dn = np.gradient(at, axis=1) / np.maximum(np.gradient(lev, axis=1), .3); flat = S(.55, 1.5, ndimage.gaussian_filter(dn, (.8, .5)))      # (how level the rock lies there: a ledge)
-    n1, n2, n3 = noise(PX, lev * 3, 60, 21), noise(U, lev * 2, 15, 22), noise(U, lev, 200, 23); C = DARK + (MID - DARK) * np.clip(.5 + .7 * n2 + .3 * (own / 3), 0, 1)[..., None]; C = C + (WARM - C) * (np.clip(n3 * 1.2 + .1, 0, 1) * .5)[..., None]; C = C * ((.45 + .55 * S(-.02, .22, fr)) * (1 - .45 * np.clip(crack / 2.2, 0, 1)))[..., None]
-    C = C + (WET - C) * (S(.12, .4, noise(U, lev * .16, 13, 24)) * .55)[..., None]; moss = np.clip(flat + S(.05, .35, n1 * .6 + n2 * .4 + .34 * S(.36, 0, k) + .25 * S(.88, 1, k)) * .85, 0, 1) * (1 - .8 * near * S(24, 12, np.abs(X - fx))[:, None]); C = C + ((MOSS + (MOSS2 - MOSS) * np.clip(.5 + n2, 0, 1)[..., None]) - C) * moss[..., None]
+def brooks(X, ix, iy, at, lev, PX, PY, rows):
     # where the brooks come down it: the wall as a run of [metres out from the hill, height] at each of plan.BROOKS
     out_ = []
     for bx, w0 in plan.BROOKS:
         i = int(np.argmin(np.abs(X - bx))); d = (at[i].max() - at[i]); line = [[round(float(d[k_] - d[-1]) + 1.1, 1), round(float(lev[i, k_]), 1)] for k_ in range(rows - 1, -1, -3)]; la, lo = ll(PX[i, -1], PY[i, -1]); fx_, fy_ = -ix[i], -iy[i]; out_.append({'at': [round(float(la), 6), round(float(lo), 6)], 'bearing': round(math.degrees(math.atan2(fx_, fy_)) % 360, 1), 'line': line, 'half': w0})
     json.dump(out_, open(os.path.join(ROOT, 'tools/vik/brooks.json'), 'w'), separators=(',', ':'))
+
+
+def sheet(h, F, name, pts, x0=None, x1=None, STEP=2.6, rows=54, PIECE=150., back=130, ahead=60, foss=False, bed=7.6, bold=1., grains=((1, 1), (2, 2), (5, 5))):
+    """a wall of rock along a line (its foot, how high it stands): the baked land behind it, dressed in beds, cracks, ledges and moss, in pieces"""
+    L = land.Line(land.soft(pts, 25)); a = next((d for d, p in zip(L.d, L.P) if p[0] > x0), 0) if x0 else 0; b = next((d for d, p in zip(L.d, L.P) if p[0] > x1), L.d[-1]) if x1 else L.d[-1]; n = max(1, int(round((b - a) / PIECE))); fx, fy = plan.FOSS['at']
+    u = np.arange(a, b + STEP * .5, STEP); X, Y, high = (np.interp(u, L.d, L.P[:, i]) for i in range(3)); g = np.stack([np.interp(u, L.d, ndimage.gaussian_filter1d(L.g[:, i], 6)) for i in (0, 1)], 1); g /= np.hypot(*g.T)[:, None]; ix, iy = -g[:, 1], g[:, 0]      # (into the hill)
+    t = np.arange(-ahead, back, 2.); T = h(X[:, None] + ix[:, None] * t, Y[:, None] + iy[:, None] * t); T = np.maximum.accumulate(T, 1); foot = T[:, max(0, ahead // 2 - 24)]; top = np.minimum(T[:, -14], foot + high * 1.04) ; k = np.linspace(0, 1, rows) ** 1.0
+    lev = foot[:, None] - 1.5 + (top - foot + 1.5)[:, None] * k; at = np.stack([np.interp(lev[i], T[i] + np.arange(len(t)) * 1e-4, t) for i in range(len(u))])      # (how far in the land has each height)
+    at = ndimage.gaussian_filter(at, (1.1, .6)); near = S(60, 26, np.hypot(X - fx, Y - fy - 14))[:, None] * foss; U = np.repeat(u[:, None], rows, 1)
+    # beds of lava, each with its own face, cracked upright into columns, broken at the edges
+    beds = (lev + 3.5 * noise(U, U * 0, 160, 5) + 1.2 * noise(U, lev, 34, 6)); q = beds / bed; i0 = np.floor(q); fr = q - i0; own = noise(U, i0 * 97., 46, 7) * 4.2 + noise(U, i0 * 31., 17, 8) * 2.6; col = np.abs(((U + 6 * noise(U, i0 * 53, 40, 9)) / 5.2) % 1 - .5) * 2; crack = S(.30, .0, np.abs(noise(U, lev * .22, 21, 11))) * 2.2; out = 3.4 + own + 1.5 * col * S(.05, .3, fr) * S(1, .8, fr) - 2.6 * S(.18, 0, fr) - crack + 1.2 * noise(U, lev, 9, 10)
+    fall = near * S(.80, .93, k)[None, :]; out = np.clip(out, .3, 9.5) * bold; at = at - out; lip = (fy + 10.5) - Y[:, None]; at = at + (np.where(np.abs(iy[:, None]) > .3, lip / np.maximum(iy[:, None], .3), at) - at) * fall * .96; back = near * S(.90, .70, k)[None, :] * S(0, .06, k)[None, :]; at = at + 5 * back
+    PX, PY = X[:, None] + ix[:, None] * at, Y[:, None] + iy[:, None] * at
+    # nowhere near the road: there the road's own hewn rock takes over
+    R = land.road_line(); r, _, sd, _ = R.near(PX, PY); m0, m1 = plan.BEHIND; rm = R.near(PX, PY)[1]; push = np.maximum(0, 11.5 + 30 * S(m0 - 50, m0 + 10, rm) * S(m1 + 50, m1 - 10, rm) - np.where(sd < 0, r, -r)) * foss; PX, PY = PX + ix[:, None] * push, PY + iy[:, None] * push
+    dn = np.gradient(at, axis=1) / np.maximum(np.gradient(lev, axis=1), .3); flat = S(.55, 1.5, ndimage.gaussian_filter(dn, (.8, .5)))      # (how level the rock lies there: a ledge)
+    n1, n2, n3 = noise(PX, lev * 3, 60, 21), noise(U, lev * 2, 15, 22), noise(U, lev, 200, 23); C = DARK + (MID - DARK) * np.clip(.5 + .7 * n2 + .3 * (own / 3), 0, 1)[..., None]; C = C + (WARM - C) * (np.clip(n3 * 1.2 + .1, 0, 1) * .5)[..., None]; C = C * ((.45 + .55 * S(-.02, .22, fr)) * (1 - .45 * np.clip(crack / 2.2, 0, 1)))[..., None]
+    C = C + (WET - C) * (S(.12, .4, noise(U, lev * .16, 13, 24)) * .55)[..., None]; moss = np.clip(flat + S(.05, .35, n1 * .6 + n2 * .4 + .34 * S(.36, 0, k) + .25 * S(.88, 1, k)) * .85, 0, 1) * (1 - .8 * near * S(24, 12, np.abs(X - fx))[:, None]); C = C + ((MOSS + (MOSS2 - MOSS) * np.clip(.5 + n2, 0, 1)[..., None]) - C) * moss[..., None]
+    if foss: brooks(X, ix, iy, at, lev, PX, PY, rows)
     for j in range(n):
-        s0, s1 = a + (b - a) * j / n, a + (b - a) * (j + 1) / n; i0_, i1_ = int(round((s0 - a) / STEP)), int(round((s1 - a) / STEP)); mid = (i0_ + i1_) // 2; ox, oy, oz = float(X[mid]), float(Y[mid]), float(foot[mid]); r = F.rock(f'hamar{j}' + SKIN[j % len(SKIN)], ox, oy, oz)
-        for tail, si, sk in (('', 1, 1), ('-lod1', 2, 2), ('-lod2', 5, 5)):
+        s0, s1 = a + (b - a) * j / n, a + (b - a) * (j + 1) / n; i0_, i1_ = int(round((s0 - a) / STEP)), int(round((s1 - a) / STEP)); mid = (i0_ + i1_) // 2; ox, oy, oz = float(X[mid]), float(Y[mid]), float(foot[mid]); r = F.rock(f'{name}{j}' + SKIN[j % len(SKIN)], ox, oy, oz)
+        for si, sk in grains:
             I = sorted({*range(i0_, i1_ + 1, si), i1_}); I = [i for i in I if i < len(u)]; K = sorted({*range(0, rows, sk), rows - 1}); m = np.ix_(I, K); V = np.stack([PX[m] - ox, lev[m] - oz, -(PY[m] - oy)], -1); c = C[m]
             # over the rim, and down into the hill
             r1 = V[:, -1] + np.stack([ix[I] * 5, 0 * ix[I] + .5, -iy[I] * 5], -1); r2 = V[:, -1] + np.stack([ix[I] * 16, 0 * ix[I] - 3, -iy[I] * 16], -1); V = np.concatenate([V, r1[:, None], r2[:, None]], 1); green = np.repeat((MOSS2 * .9)[None, None], len(I), 0); c = np.concatenate([c, green, green], 1)
             F.level(r, V.reshape(-1, 3), c.reshape(-1, 3), grid=V.shape[:2])
+
+
+def cliffs(F):
+    h = heights(); sheet(h, F, 'hamar', plan.CLIFFS[0], -15900, -10470, foss=True); sheet(h, F, 'dalur', plan.CLIFFS[1], STEP=6.0, rows=26, PIECE=330., back=150, bed=11., bold=1.7, grains=((1, 1), (2, 1), (3, 2)))
+    cx, cy, up, ra, rb = plan.PETURSEY; T = np.linspace(0, math.tau, 40)[::-1] + math.pi / 2; e = [(cx + (ra * .96 * math.cos(t) * .94 - rb * .96 * math.sin(t) * .34), cy + (ra * .96 * math.cos(t) * .34 + rb * .96 * math.sin(t) * .94), up) for t in T]; sheet(h, F, 'petursey', e[::-1], STEP=5.0, rows=34, PIECE=360., back=170, ahead=40, bed=12., bold=1.6, grains=((1, 1), (2, 1), (4, 2)))
 
 
 # across the road behind the fall, from the foot of the wall on its left over the rider's head to the lip and on up to the turf: metres right of the road's middle, height; first where the vault is whole, then where it has died away into the cliff
@@ -91,7 +99,7 @@ def vault(F):
     for a, b in ((1, 1), (2, 2), (5, 4)): I = sorted({*range(0, len(s), a), len(s) - 1}); K = sorted({*range(0, n, b), n - 1}); m = np.ix_(I, K); F.level(r, Q[m].reshape(-1, 3), C[m].reshape(-1, 3), grid=(len(I), len(K)))
 
 
-def solid(F, name, x, y, turn, field, box, cells=(3.0, 4.6, 8.0), top=.80, paint=None):
+def solid(F, name, x, y, turn, field, box, cells=(3.2, 4.8, 8.5), top=.80, paint=None):
     """a rock given as a field (under 0: inside) over local metres east, up, north, cut out in three grains; turn: degrees clockwise"""
     from skimage.measure import marching_cubes
     r = F.rock(name, x, y, 0); (x0, x1), (y0, y1), (z0, z1) = box; a = math.radians(turn); ca, sa = math.cos(a), math.sin(a)
@@ -125,4 +133,4 @@ def stacks(F):
 
 
 SKIN = ['_crag'] if '--try' not in sys.argv else ['_crag', '_wornrock', '_vrachos']
-if __name__ == '__main__': F = File(); cliff_pieces(heights(), F); vault(F); arch(F); stacks(F); F.save(OUT)
+if __name__ == '__main__': F = File(); cliffs(F); vault(F); arch(F); stacks(F); F.save(OUT)

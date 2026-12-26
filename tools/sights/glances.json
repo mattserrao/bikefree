@@ -2,15 +2,15 @@
  "vik": [
   {
    "name": "Skógafoss",
-   "fromM": 440,
-   "toM": 640,
+   "fromM": 400,
+   "toM": 585,
    "lat": 63.499612,
    "lon": -19.277274,
-   "topM": 62,
-   "maxDeg": 64,
-   "easeM": 70,
-   "wideDeg": 4,
-   "backM": 2
+   "topM": 58,
+   "maxDeg": 56,
+   "easeM": 80,
+   "wideDeg": 12,
+   "backM": 4
   },
   {
    "name": "The turf farm of Skógar",
@@ -162,8 +162,8 @@
    "name": "The church on its hill",
    "fromM": 19560,
    "toM": 19900,
-   "lat": 63.421611,
-   "lon": -18.992851,
+   "lat": 63.421162,
+   "lon": -18.993513,
    "topM": 56,
    "maxDeg": 26,
    "easeM": 60,

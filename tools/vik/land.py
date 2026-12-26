@@ -58,6 +58,7 @@ def _shape(X, Y, h):
     for F in plan.CLIFFS:
         F = Line(soft(F, 25)); fr, fm, fs, V = F.near(X, Y); near_ = S(170, 60, np.hypot(X - plan.FOSS['at'][0], Y - plan.FOSS['at'][1])); d = -fr * fs + (24 * noise(X, Y, 190, 71) + 9 * noise(X, Y, 66, 72)) * (1 - near_); high = V[..., 2] * (1 + .10 * noise(X, Y, 340, 73)); gorge = np.exp(-((X - plan.FOSS['at'][0] - 10) / 20) ** 2) * 13 * S(-20, 40, d)
         foot = V[..., 2] * 0 + np.minimum(np.where(west, road - .5, 40), 48); g1, g2 = 18 * noise(X, Y, 170, 76), .05 * noise(X, Y, 230, 77); steps = (.26 + g2) * S(-34, 10, d) + .33 * S(4, 18, d) + .08 * S(18, 34, d) + (.25 - g2) * S(32 + .4 * g1, 45 + .4 * g1, d) + .08 * S(45, 74, d); wall = foot + high * (steps * (1 - near_) + (.08 * S(-20, 2, d) + .92 * S(-2, 24, d)) * near_) + .20 * np.maximum(d - 44, 0) + (5 * noise(X, Y, 150, 74) + 9 * noise(X, Y, 380, 75)) * S(60, 260, d) - gorge * (d > 0); ends = S(0, 60, fm) * S(0, 60, F.d[-1] - fm)
+        h = h + (np.minimum(h, foot + 3 + .055 * np.abs(d)) - h) * (d < 0) * S(-760, -420, d) * ends * west
         k = S(-30, 0, d) * S(900, 420, d) * ends; h = np.where(k > 0, h + (np.maximum(wall, np.where(d > 200, h * .96, wall)) - h) * k, h)
     # where the road runs in behind the fall, the rock begins at its edge
     m0, m1 = plan.BEHIND; t = t2 = S(m0 - 46, m0 + 4, m) * S(m1 + 46, m1 - 4, m) * (side < 0); rise = road + 46 * S(5, 27, r) + .3 * np.maximum(r - 34, 0); h = np.where((t > 0) & (r < 120), h + (np.maximum(rise, h) - h) * t * S(120, 70, r), h)
@@ -70,7 +71,7 @@ def _shape(X, Y, h):
     for n in plan.TONGUES:
         z, into = ice(n, X, Y); up = Line(soft(plan.TONGUES[n], 30)).near(X, Y)[1]; bed = plan.TONGUE_FOOT - 1.5 + (ndimage.gaussian_filter(z, 2) - 6. - plan.TONGUE_FOOT) * S(8, 44, into); k = S(0, 12, into); h = h + (np.where(up < 1200, z - 7, bed) - h) * k; bank = 9 * np.exp(-((into + 60) / 34) ** 2) * (.6 + .6 * noise(X, Y, 90, 41)); h = np.where(into <= 0, h + np.maximum(bank, 0) * S(40, 140, r) * S(300, 1100, up), h)
     # Pétursey, the green mountain that stands alone on the plain
-    cx, cy, up, ra, rb = plan.PETURSEY; u, v = (X - cx) * .94 + (Y - cy) * .34, (Y - cy) * .94 - (X - cx) * .34; q = np.hypot(u / ra, v / rb) + .07 * noise(X, Y, 210, 61) + .035 * noise(X, Y, 80, 62); hill = 26 + up * (.30 * S(1.3, .84, q) + .52 * S(.90, .70, q) + .18 * S(.72, .1, q)) + 7 * noise(X, Y, 120, 63) * S(1, .6, q); h = np.where((q < 1.3) & (r > 60), np.maximum(h, hill), h)
+    cx, cy, up, ra, rb = plan.PETURSEY; u, v = (X - cx) * .94 + (Y - cy) * .34, (Y - cy) * .94 - (X - cx) * .34; q = np.hypot(u / ra, v / rb) + .07 * noise(X, Y, 210, 61) + .035 * noise(X, Y, 80, 62); hill = 26 + up * (.24 * S(1.3, .92, q) + .30 * S(.98, .86, q) + .06 * S(.86, .80, q) + .22 * S(.80, .70, q) + .18 * S(.72, .1, q)) + 7 * noise(X, Y, 120, 63) * S(1, .6, q); h = np.where((q < 1.3) & (r > 60), np.maximum(h, hill), h)
     # the columns beside the shore road stand before a green hill
     B = Line(soft(plan.BASALT, 12)); br, bm, bs, V = B.near(X, Y); d = -br * bs; e = S(0, 40, bm) * S(0, 40, B.d[-1] - bm); wall = road + V[..., 2] * S(2, 11, d) * (d > 0) + .22 * np.maximum(d - 11, 0); k = (d > 0) * S(260, 120, d) * e; h = h + (np.maximum(h, wall) - h) * k
     # beside the shore road the land drops to the beach, so that the surf is seen from the saddle

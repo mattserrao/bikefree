@@ -13,6 +13,6 @@ def braids():
 def apply(S, api):
     S['terrainBuild'] = {'note': 'built by tools/vik/land.py'}; S['palette'].update(water='#48768a', shallowWater='#86aeb8', grass='#66763a', meadow='#7d8a46')
     S['places'] = {'buildingsM': 60, 'liftsM': 0, 'powerM': 0, 'landcoverCellM': 20, 'trimM': 5.4}; S.pop('osm', None); S.pop('relief', None)
-    S['landPaint'] = {'file': 'textures/land/vik.webp', 'box': BOX, 'nearM': 3.9}; S['braids'] = braids(); S['vegetation'].update(forestDensity=.6, vergeDensity=.14, coverBoost=.45, cover=['lyng', 'blabar', 'lyng', 'strandrug', 'blabar']); S['suite'] = {**S['suite'], 'vergeCards': {**S['suite']['vergeCards'], 'density': .06, 'flowers': .012}}
+    S['landPaint'] = {'file': 'textures/land/vik.webp', 'box': BOX, 'nearM': 3.9}; S['braids'] = braids(); S['vegetation'].update(forestDensity=0, vergeDensity=.14, coverBoost=.45, cover=['lyng', 'blabar', 'lyng', 'strandrug', 'blabar']); S['suite'] = {**S['suite'], 'vergeCards': {**S['suite']['vergeCards'], 'density': .06, 'flowers': .012}}
     S['place'] = [p for p in S['place'] if p['asset'] == 'il_stika' and all(abs(p['atM'] - m) > 160 for m in (0, 550, 2120, 5540)) and p['atM'] < 18800]; S['homes'].update(villages=[], place=[], fields=[])
     S['coastRocks'] = False      # (the stacks and the arch are models of their own)
