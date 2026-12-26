@@ -2,6 +2,7 @@
 <gpx version="1.1" creator="bikefree" xmlns="http://www.topografix.com/GPX/1/1">
   <metadata><name>Teide</name><desc>Vilaflor → Boca Tauce → Roques de García → the cable car, Tenerife, Canary Islands. Routed with BRouter on OpenStreetMap data (© OpenStreetMap contributors, ODbL); elevation from AWS Terrain Tiles.</desc></metadata>
   <!-- bikefree-provenance {"tool":"tools/build_park_routes.py","toolSha256":"0c8cb1eb9951","sources":["BRouter (brouter.de) on OpenStreetMap, live at fetch time (ODbL)","AWS Terrain Tiles (terrarium z14; USGS 3DEP and others)"],"inputs":{"files":11,"bytes":1163563,"sha256":"048e300d70a3ff4d1b889e6c3e63c4ffb41cdc86db3e3fb79ba487a0d8ccd87c","fetched":["2026-12-22","2026-12-22"]}} -->
+  <!-- the last 208 m, up to the square, are drawn by hand: tools/teide/line.py -->
   <trk><name>Teide</name><trkseg>
     <trkpt lat="28.159111" lon="-16.636304"><ele>1424.4</ele></trkpt>
     <trkpt lat="28.159187" lon="-16.636359"><ele>1424.8</ele></trkpt>
@@ -2498,5 +2499,31 @@
     <trkpt lat="28.253572" lon="-16.625134"><ele>2303.0</ele></trkpt>
     <trkpt lat="28.253634" lon="-16.625060"><ele>2303.0</ele></trkpt>
     <trkpt lat="28.253684" lon="-16.624985"><ele>2303.0</ele></trkpt>
+    <trkpt lat="28.2537347" lon="-16.6249272"><ele>2303.3</ele></trkpt>
+    <trkpt lat="28.2537861" lon="-16.6248702"><ele>2303.5</ele></trkpt>
+    <trkpt lat="28.2538382" lon="-16.6248140"><ele>2303.8</ele></trkpt>
+    <trkpt lat="28.2538909" lon="-16.6247585"><ele>2304.0</ele></trkpt>
+    <trkpt lat="28.2539443" lon="-16.6247039"><ele>2304.2</ele></trkpt>
+    <trkpt lat="28.2539983" lon="-16.6246501"><ele>2304.4</ele></trkpt>
+    <trkpt lat="28.2540530" lon="-16.6245972"><ele>2304.6</ele></trkpt>
+    <trkpt lat="28.2541083" lon="-16.6245450"><ele>2304.8</ele></trkpt>
+    <trkpt lat="28.2541642" lon="-16.6244937"><ele>2305.0</ele></trkpt>
+    <trkpt lat="28.2542207" lon="-16.6244433"><ele>2305.2</ele></trkpt>
+    <trkpt lat="28.2542778" lon="-16.6243937"><ele>2305.3</ele></trkpt>
+    <trkpt lat="28.2543354" lon="-16.6243450"><ele>2305.5</ele></trkpt>
+    <trkpt lat="28.2543936" lon="-16.6242972"><ele>2305.6</ele></trkpt>
+    <trkpt lat="28.2544524" lon="-16.6242503"><ele>2305.7</ele></trkpt>
+    <trkpt lat="28.2545118" lon="-16.6242043"><ele>2305.8</ele></trkpt>
+    <trkpt lat="28.2545717" lon="-16.6241592"><ele>2305.9</ele></trkpt>
+    <trkpt lat="28.2546321" lon="-16.6241150"><ele>2306.0</ele></trkpt>
+    <trkpt lat="28.2546930" lon="-16.6240718"><ele>2306.1</ele></trkpt>
+    <trkpt lat="28.2547544" lon="-16.6240294"><ele>2306.2</ele></trkpt>
+    <trkpt lat="28.2548164" lon="-16.6239880"><ele>2306.3</ele></trkpt>
+    <trkpt lat="28.2548788" lon="-16.6239476"><ele>2306.4</ele></trkpt>
+    <trkpt lat="28.2549417" lon="-16.6239081"><ele>2306.5</ele></trkpt>
+    <trkpt lat="28.2550050" lon="-16.6238696"><ele>2306.6</ele></trkpt>
+    <trkpt lat="28.2550688" lon="-16.6238320"><ele>2306.7</ele></trkpt>
+    <trkpt lat="28.2551331" lon="-16.6237954"><ele>2306.8</ele></trkpt>
+    <trkpt lat="28.2551977" lon="-16.6237598"><ele>2306.9</ele></trkpt>
   </trkseg></trk>
 </gpx>

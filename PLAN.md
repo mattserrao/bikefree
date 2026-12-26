@@ -4880,3 +4880,36 @@ Second route of the list. One session, no subagents. Scripts: `tools/london/` (g
 - [x] Six regions on the globe, six tours, kit, segments, achievements, menu pictures (scenes: `tools/nextregions_scenes.py`; guide: `tools/sources/new-regions/README.md`)
 - [x] The new engine: 17 tree kinds (Big Sur's redwoods are redwoods), lava, moss, savanna, rice, limestone towers, icebergs, waterfalls, steam; spectators who look like the country's own people on these regions
 - [ ] Ride them on the Mac: frame rate and motion; the Classic view on a phone; the globe on screen
+
+## v1.138.0 — Teide: the Pittsburgh treatment (branch `treat-teide-test`, PR #387, 26 Dec)
+
+- Accepted by the owner on 26 Dec 2026. One clear morning above the sea of cloud: a white street in Vilaflor, the giant old pine, a burnt forest in new green with its fire tower, look-outs at km 5.0, 8.6 and 10.8, a pitch kiln and a water gallery, red tajinaste gardens, a dark cleft and then the whole cone, black and brown lava rivers, the pale plain with the Queen's Shoe, Roque Cinchado 43 m from the road at km 21.45, Teide's eggs. Teide is steeper, about 1 km nearer, with a pale tip.
+- The ride is 208 m longer (25.1 km) and ends on a level square that looks at the summit. Both timed climbs and the race rules are unchanged; "Ride 25 km" can now be earned here.
+- Built by `tools/teide/` (hooked into `teide()` in `nextregions_scenes.py`); `ground.py` there is run on main's own grid and far files of before this version.
+- **New, off unless a scene asks:** `lavaSea` zone keys `tint` and `stout`; Canary pines by age in `js/engine/canary-pines.js`.
+- Review 22/30 before its fixes, own score 26/30 after them. **Left:** little close to the road at km 20.3–22.3, the same brown road edge throughout, one boulder at km 24.45 with a corner 0.4 m off the ground.
+- **Not checked:** frame rate, motion by eye, a real phone.
+
+## v1.140.0 — Mount Fuji: the Pittsburgh treatment (branch `treat-fuji-test`, PR #382, 26 Dec)
+
+- Accepted by the owner on 26 Dec 2026. First light to sunrise: a lamp-lit 1960s shopping street with a copper gate and the cone at its end, cherries, red pines on mossy lava, a forest in cloud with a great red gate, the breakout above the sea of cloud (km 12.6), the mountain's own shadow on it (km 16.6), black and red slag with wind-bent trees and old snow, and a last straight at the cone to the Fifth Station's square and climbers' gate.
+- His choices: first light to sunrise, start and finish laid anew (same length and climb), breakout and shadow, the 1960s street. Metres after km 2.4 are about 590 less than before.
+- Built in `tools/fuji/`, models in `models/fuji/street.json`. New, off unless asked: `peakShadow` (`js/engine/peak-shadow.js`), `cloudSea.shadow`, `snowPatches[].old` over 1 (ash and grit), trees `kazelarch`, `kazelow`, `dakekanba`, `karekanba`, `wakaba` (`js/engine/fuji-trees.js`).
+- **Review agent 20/30, own score 26/30 after the fixes.** Heaviest of 12 places 157 draws and 1.77 M triangles with shadows (325 draws before). Left: km 10.8–12.3 is plain forest in cloud, km 2–5 is dark before sunrise, the Light version stays greener on the slag. Not checked: real frame rate, motion, a real phone.
+
+## v1.141.0 — Furka Pass: the Pittsburgh treatment (branch `treat-furka-test`, PR #383, 26 Dec)
+
+- Accepted by the owner on 26 Dec 2026. An afternoon that turns to evening on the way up to the ice: Oberwald with its church, a gorge beside the young Rhone, Gletsch as one grand hotel in an empty valley under the glacier of about 1900, a steam train that keeps pace, bends stacked on pale stone walls, an open wall of blue ice with a grotto where a tower breaks off as the ride comes by, the Belvedere in its hairpin, a look back down over the bends, old snow and black-nosed sheep, and a finish that faces the Galenstock in the last light with fires on the pass.
+- Line, distance, climbs and race rules are unchanged. The gates of the climbs are left out where a sight stands behind them.
+- Built by `tools/furka/` (hooked into the end of `furka()` in `alps_scenes.py`): `ground.py`, `kit.py`, `street_kit.py`, `looks.py`, then `cover.py` on main's places file, the scene script, `drop_houses.py` and the scene script again.
+- **New, off unless a scene asks:** `iceBreaks`, `groundMesh.abreast` (no land through the walls of steep stacked legs), `iceTongues[].fineM`, `crackK`, `bandK`, `raceDay.kom[].arch: false`. Black-nosed sheep, marmots, broken granite and a cattle grid in `tools/furka/street_kit.py`.
+- Review 22/30 before its fixes, own score 27/30 after them. **Left:** the falling ice stands out little from the wall behind it, the brook at km 4.9 looks a bit flat, 1.2 km without anything large in the ride check (it does not count the walls).
+
+## v1.139.0 — Aoraki / Mount Cook: the Pittsburgh treatment (branch `treat-aoraki-test`, PR #384, 26 Dec)
+
+- Accepted by the owner on 26 Dec 2026. First light into a clear morning, straight at one white mountain that grows all the way: Aoraki stands about ten kilometres nearer, Mount Wakefield is let down to a shoulder. Milky turquoise Pukaki with its chapel, the sheep station, an old moraine and its cutting, the braided Tasman, a sea of lupins, beech and a tarn that mirrors the mountain, ski planes, a rock wall with a waterfall, a village of low dark lodges in place of the five-storey blocks. Over the last kilometre ice breaks off the mountain; the finish camera shows it whole.
+- The last kilometre is turned north to the mountain (still 28.0 km). Both sprints, "The moraine" and the race rules are unchanged; old times on the climb "Mount Cook Village" no longer compare.
+- Built by `tools/aoraki/` (hooked into the end of `aoraki()` in `newzealand_scenes.py`; the order to run is in its `__init__.py`). Hunza copies this route's old scene, kept in `tools/aoraki/template.json`.
+- **New, off unless a scene asks:** `sculptedRock.overLand` (a mountain laid over the land), `summitLight.rock`, `cloudFall.billow` (powder snow), `js/engine/southern-beech.js`, stones named `…_erratic`, `tools/aoraki/wall.py` (a rock wall with a gully for a fall).
+- Review 20/30 before its fixes, own score 27/30 after them. **Left:** fine banding on the hillside behind the finish crowd, plain large boulders close up (km 10.9).
+- **Not checked:** frame rate, motion by eye, a real phone.
