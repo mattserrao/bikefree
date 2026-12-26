@@ -57,7 +57,12 @@ def _shape(X, Y, h, sea):
     # stony ground is never smooth: low swells and hummocks, on the heath most
     bump = np.interp(km, [0, 1.2, 4.5, 6, 9, 12, 15, 18, 19, 21, 22.5], [.2, .4, .5, 1., 1., 1.1, 1.2, 1., .5, .5, .3]); hump = 3.4 * np.maximum(0, noise(X, Y, 120, 1) + .1) ** 1.2 + 1.5 * noise(X, Y, 46, 2) + 2.6 * noise(X, Y, 300, 3); h = h + hump * bump * S(16, 70, r) * S(2600, 1400, r) * land
     up = np.interp(km, [0, 1, 5, 9, 10.5, 18, 19, 22.5], [.45, .6, .5, .32, .26, .26, .5, .34]); dn = np.interp(km, [0, 1, 5, 9, 10.5, 18.5, 19.2, 20.5, 22.5], [.12, .5, .40, .28, .24, .30, .5, .42, .10])
-    o = np.maximum(r - 9, 0); lo, top = road - .5 - dn * o - np.maximum(o - 200, 0) * .8, road - .45 + up * o + np.maximum(o - 90, 0) * .6; h = np.where(land, np.clip(h, lo, top), h)
+    o = np.maximum(r - 9, 0); lo, top = road - .5 - dn * o - np.maximum(o - 200, 0) * .8, road - .45 + up * o + np.maximum(o - 90, 0) * .6
+    # a road half way up a long side, not on a dam: on its right the slope goes on upwards for a while (the climb out of the dip, the way down from the second summit)
+    kept = np.maximum(S(12.3, 12.7, km) * S(14.0, 13.7, km), S(14.75, 15.1, km) * S(17.3, 16.9, km)) * (side > 0); lift = road - .5 + .075 * np.minimum(o, 170) + .5 * hump * S(12, 60, r) - .34 * np.maximum(o - 170, 0); lo = np.maximum(lo, lo + (lift - lo) * kept); top = np.maximum(top, lo + .5)
+    h = np.where(land, np.clip(h, lo, top), h)
+    for m0, sd, lat, rad in plan.SEATS:      # (level ground for a house, a fold, a cairn)
+        i = int(m0 / 5); g = R.g[i]; x, y = R.P[i, 0] + g[1] * lat * sd, R.P[i, 1] - g[0] * lat * sd; d = np.hypot(X - x, Y - y); z = float(R.P[i, 2]) + float(np.clip(h[np.unravel_index(d.argmin(), d.shape)] - R.P[i, 2], -.12 * lat, .10 * lat)); h = h + (z - h) * S(rad + 16, rad, d) * S(10, 17, r)
     h = np.where(land | (r > 30), h, h + (road - .5 - h) * S(30, 14, r))
     # the last bends: no bank beside the road on the side of the fall
     fu, fv = fall_uv(X, Y); tail = S(20150, 20350, m) * (side < 0) * S(420, 260, r); h = h + (np.minimum(h, np.maximum(road - .9, 0) + .09 * np.maximum(r - 12, 0) + .22 * np.maximum(r - 120, 0)) - h) * tail
