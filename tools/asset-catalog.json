@@ -105481,6 +105481,7 @@
     "js/world/toolbox/roadside/road-kit.js",
     "js/world/toolbox/roadside/road-on.js",
     "js/world/toolbox/scene-schema.js",
+    "js/world/world.js",
     "roubaix"
    ]
   },

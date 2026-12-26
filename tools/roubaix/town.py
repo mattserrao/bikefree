@@ -46,6 +46,18 @@ def apply(S, api):
         P = np.array(ln.coords); u = np.gradient(P, axis=0); u /= np.hypot(*u.T)[:, None]; nn = np.c_[u[:, 1], -u[:, 0]]; k0 = 3 if hs is RX else 4
         for sd in (-1, 1): n['side'] = n.get('side', 0) + row(Y, [tuple(v) for v in (P + nn * sd * (front if hs is not None else 9))[k0:]], -sd, hs, SIZE, gap=.05 if hs is not MN else 2.0, seed=200 + seed + sd, road=6.0)
     for k, (a, b, d, hs) in enumerate(((560, 2060, 47, MN), (30, 300, -47, MN), (350, 2060, -47, MN), (11360, 12950, 36, VL), (11360, 12950, -36, VL), (19830, 21480, 46, RX), (19830, 21480, -46, RX))): n['behind'] = n.get('behind', 0) + row(Y, beside_line(a, b, d, 6), int(np.sign(d)), hs, SIZE, gap=.1 if hs is not MN else 6, seed=300 + k, road=14)
+    # ---- a painted name on the gable a rider sees where a row begins (at the edge of town, after a side street)
+    ends = {}; k = 0
+    for q in Y.items:
+        if q['asset'][:4] not in ('vl_h', 'rx_h') or q['asset'] == 'rx_hall' or 'm_' not in q: continue
+        m0 = q['m_']; u = plan.way(m0); d = (np.array(q['p_']) - plan.at(m0)) @ np.array((u[1], -u[0])); abs(d) < 12.5 and ends.setdefault(int(np.sign(d)), []).append((m0, abs(d), q['asset']))
+    for sd, R_ in ends.items():
+        R_.sort()
+        for (m1, _, a1), (m2, d2, a2) in zip([(R_[0][0] - 99, 0, R_[0][2])] + R_, R_):
+            W1, (W2, D2) = SIZE[a1][0], SIZE[a2]
+            if m2 - m1 - (W1 + W2) / 2 < 5 or D2 < 7.6: continue
+            e = m2 - W2 / 2 - .10; Y.put(f'tw_ad{k % 4}', off(e, sd * (d2 + D2 / 2)), -plan.way(m2), m=e, up=3.4 if a2[0] == 'r' else .9, scale=min(1.15, D2 / 8.4)); k += 1
+    for q in Y.items: q.pop('m_', None), q.pop('p_', None)
     print('  houses', n, 'items', len(Y.items))
 
 

@@ -13,7 +13,7 @@ class Yard:
     def hit(s, g, tol=.3): return any(o.intersects(g) and o.intersection(g).area > tol for k in s.keys(g) for o in s.c.get(k, ()))
     def put(s, asset, p, f=(0, 1), m=None, **o):
         """asset at the map place p, its front looking along f (east, north)"""
-        m = plan.find(*p) if m is None else m; f = np.array(f, float); s.items.append({'asset': asset, 'atM': way.m(m), 'll': way.ll(*p), 'yaw': round(math.degrees(math.atan2(-f[0], f[1])), 1), **o})
+        m = plan.find(*p) if m is None else m; f = np.array(f, float); s.items.append({'asset': asset, 'atM': way.m(m), 'll': way.ll(*p), **({'m_': float(m), 'p_': (float(p[0]), float(p[1]))} if asset[:4] in ('vl_h', 'rx_h') else {}), 'yaw': round(math.degrees(math.atan2(-f[0], f[1])), 1), **o})
     def beside(s, asset, m, d, face='road', turn=0, **o):
         """asset d metres right of the road at metre m; it looks at the road, along it (up the road), back, or away"""
         u = plan.way(m); r = np.array((u[1], -u[0])); f = {'road': -r * np.sign(d or 1), 'away': r * np.sign(d or 1), 'along': u, 'back': -u}[face]; a = math.radians(turn); f = np.array((f[0] * math.cos(a) - f[1] * math.sin(a), f[0] * math.sin(a) + f[1] * math.cos(a))); s.put(asset, off(m, d), f, m=m, **o)
