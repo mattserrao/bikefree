@@ -47,12 +47,12 @@ test('only the Atlantic Road asks for them (Lofoten for the shore rocks, Central
 test('the guardrail joins only where asked; the road past the finish is kept by the engine for the routes that ask (this one, Skaneateles Lake, Going-to-the-Sun, Torres del Paine, Linn Cove, Hunza, the Grossglockner, Kotor, Roubaix)', () => {
   const S = JSON.parse(readFileSync(new URL('../routes/scenes/atlantic.json', import.meta.url))), src = (f) => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
   assert.ok(S.mountainRoad.guardwalls.every((g) => g.joined)); assert.ok(S.afloat.filter((q) => q.kind === 'rotor').length >= 3);
-  assert.match(src('js/world/toolbox/structures/mountain-road.js'), /whole \|\| c\.joined \? step/); assert.equal((src('js/engine/routes.js').match(/roadOn: true/g) || []).length, 10);
+  assert.match(src('js/world/toolbox/structures/mountain-road.js'), /whole \|\| c\.joined \? step/); assert.equal((src('js/engine/routes.js').match(/roadOn: true/g) || []).length, 11);
 });
 
 test('the soft verge, the quiet names and the herds\' reach are off unless a route asks', () => {
   const src = (f) => readFileSync(new URL('../js/engine/' + f, import.meta.url), 'utf8');
   assert.match(src('ground.js'), /o\.softVerge \?/); assert.match(src('adopt.js'), /own\?\.quiet\?\.test/); assert.match(src('props.js'), /own\?\.herdM/);
-  for (const [k, n] of [['softVerge:', 49], ['quiet:', 3]]) assert.equal(src('routes.js').split(k).length - 1, n, k);      // (softVerge: aoraki, teide, dades, sacalobra, icefields, dalsnibba, haivan, kyoto, ninhbinh, timanfaya, giants, dynjandi, vik, masca, eriecanal, cairo, santorini, marrakech, hardknott, hellsgate, skaneateles, wuling, trecime, trollstigen, amalfi, atlantic, castillo, chalten, chapmans, denali, haleakala, lavaux, mapileng, roubaix; quiet: atlantic, centralpark, shimanami, siena, linncove, hunza, goingtothesun, kotor, hetchhetchy, tichka, bigsur, rio, machupicchu)
+  for (const [k, n] of [['softVerge:', 50], ['quiet:', 3]]) assert.equal(src('routes.js').split(k).length - 1, n, k);      // (softVerge: aoraki, teide, dades, sacalobra, icefields, dalsnibba, haivan, kyoto, ninhbinh, timanfaya, giants, dynjandi, vik, masca, eriecanal, cairo, santorini, marrakech, hardknott, hellsgate, skaneateles, wuling, trecime, trollstigen, amalfi, atlantic, castillo, chalten, chapmans, denali, haleakala, lavaux, mapileng, roubaix; quiet: atlantic, centralpark, shimanami, siena, linncove, hunza, goingtothesun, kotor, hetchhetchy, tichka, bigsur, rio, machupicchu)
   assert.deepEqual(src('routes.js').split('\n').filter((l) => l.includes('herdM:')).map((l) => l.trim().split(':')[0]), ['atlantic', 'chicamocha']);      // (the routes that asked)
 });

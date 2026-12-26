@@ -17,5 +17,5 @@ test('it is two draws, light on Light, and every corner is a number', () => {
   assert.equal(hi.children.length, 2); assert.ok(n(hi) < 90000 && n(lo) < n(hi) / 4, `${n(hi)} ${n(lo)}`); for (const m of hi.children) assert.ok(m.geometry.attributes.position.array.every(Number.isFinite));
 });
 test('only the scene that asks has it, and the birch keeps its names', () => {
-  assert.ok(SCENE_FIELDS.veilWall); for (const f of readdirSync(new URL('../routes/scenes/', import.meta.url))) if (/^[a-z]+\.json$/.test(f) && f !== 'dynjandi.json' && f !== 'transfagarasan.json') assert.ok(!('veilWall' in read(`routes/scenes/${f}`)), f); assert.deepEqual(Object.keys(ICELAND_KINDS), ['dalbirki', 'kjarrbirki']);
+  assert.ok(SCENE_FIELDS.veilWall); for (const f of readdirSync(new URL('../routes/scenes/', import.meta.url))) if (/^[a-z]+\.json$/.test(f) && f !== 'dynjandi.json' && f !== 'furka.json' && f !== 'transfagarasan.json') assert.ok(!('veilWall' in read(`routes/scenes/${f}`)), f); assert.deepEqual(Object.keys(ICELAND_KINDS), ['dalbirki', 'kjarrbirki']);
 });
