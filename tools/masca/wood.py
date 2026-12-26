@@ -2,7 +2,7 @@
 import random
 from . import way as W
 from .build import put
-A, Z = 10480, 12340
+A, Z = 10380, 12340
 
 
 def apply(S, api):
@@ -13,10 +13,10 @@ def apply(S, api):
     m = A + 10
     while m < Z - 10:
         sd = R.choice(('left', 'right')); q = R.random(); n, l, k = ('mc_helecho', R.uniform(5.6, 8.5), R.uniform(.9, 1.5)) if q < .74 else ('mc_tocon', R.uniform(7, 9), R.uniform(.9, 1.3)) if q < .90 else ('mc_tronco', R.uniform(8, 10), 1.1)
-        put(S, n, m, sd, l, scale=round(k, 2), rot=R.randrange(360) if n != 'mc_tronco' else R.choice((-25, 12, 30, 200))); m += R.uniform(4, 9)
-    for m, sd, l in ((10330, 'left', 13), (10352, 'left', 14), (10374, 'left', 15)): put(S, 'mc_atrapa', m, sd, l, rot=20)
+        put(S, n, m, sd, l, scale=round(k, 2), rot=R.randrange(360) if n != 'mc_tronco' else R.choice((-25, 12, 30, 200))); m += R.uniform(2.6, 5.5)
+    for m, sd, l in ((10290, 'left', 13), (10312, 'left', 14), (10334, 'left', 15)): put(S, 'mc_atrapa', m, sd, l, rot=20)
     # over the ridge (left of the road in the first bends, from the north-east) down into the bowl of El Palmar
-    at = lambda m, r: list(W.at(m, r)); S['cloudFall'] = [{'path': PATHS[0], 'widthM': [620, 760], 'count': 330, 'sizeM': [80, 190], 'mps': 7, 'deepM': 46, 'seed': 77}]
+    at = lambda m, r: list(W.at(m, r)); S['cloudFall'] = [{'path': PATHS[0], 'widthM': [620, 760], 'count': 460, 'sizeM': [80, 190], 'mps': 7, 'deepM': 64, 'seed': 77}]
 
 
 PATHS = [[[28.333077, -16.847686], [28.330022, -16.851258], [28.327956, -16.85432], [28.327103, -16.856157], [28.325531, -16.858096], [28.323554, -16.860137], [28.321578, -16.861974]]]

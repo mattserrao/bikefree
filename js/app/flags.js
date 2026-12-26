@@ -45,6 +45,7 @@ export const FLAGS = [
   { code: 'TW', name: 'Taiwan', svg: '<rect width="30" height="20" fill="#fe0000"/><rect width="15" height="10" fill="#000095"/><circle cx="7.5" cy="5" r="3.1" fill="none" stroke="#fff" stroke-width="1.7" stroke-dasharray=".95 .67"/><circle cx="7.5" cy="5" r="1.9" fill="#fff"/>' },   // [iconic]
   { code: 'IM', name: 'Isle of Man', svg: '<rect width="30" height="20" fill="#cf142b"/><g fill="none" stroke="#f7f5ee" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M15 10l1.2-4.6 4.3 1.5 1-1.2"/><path d="M15 10l3.4 3.4-3.4 3-.6 1.5" /><path d="M15 10l-4.6 1.2-.9-4.5-1.5-.3"/></g>' },   // [iconic]
   { code: 'MA', name: 'Morocco', svg: '<rect width="30" height="20" fill="#c1272d"/><path d="M15 4.6l3.2 9.8-8.4-6.1h10.4l-8.4 6.1z" fill="none" stroke="#0f6b3c" stroke-width="1.2" stroke-linejoin="round"/>' },   // [morocco]
+  { code: 'EG', name: 'Egypt', svg: '<rect width="30" height="20" fill="#fff"/><rect width="30" height="6.67" fill="#ce1126"/><rect y="13.33" width="30" height="6.67" fill="#000"/><path d="M15 7.3l.8.7 1.9-.4-.4 3.2-1.2.3.5 1.4h-3.2l.5-1.4-1.2-.3-.4-3.2 1.9.4z" fill="#c09300"/>' },   // [cairo]
   // (invented: the coast's mist over the sea, a white wave, its lighthouse's gold light)
   { code: 'BR', name: 'Côte des Brumes', svg: '<rect width="30" height="20" fill="#1d3f66"/><rect width="30" height="9" fill="#9fb4c8"/><path d="M0 11 q4 -3 7.5 0 t7.5 0 t7.5 0 t7.5 0 v2 q-4 -3 -7.5 0 t-7.5 0 t-7.5 0 t-7.5 0z" fill="#eef1f4"/><circle cx="23" cy="5" r="2.2" fill="#e6b422"/>' },
 ];

@@ -26,7 +26,7 @@ def apply(S, api):
     [B.street(S, a, b, sd, 27, RUST, 21 + i, gap=(6, 18)) for i, (a, b, sd) in enumerate(((12950, 13040, 'left'), (13090, 13300, 'left'), (13090, 13300, 'right')))]
     # between Las Portelas and El Palmar: fields in the cinder, vines, the volcano that the quarry cut like a cake
     x, z, y = L.CUT; pin(S, 'mc_cortada', x, z, y - 1.5, HEAD, foot=False)
-    fields(S, 13380, 14960, 31); fields(S, 15240, 15850, 32); fields(S, 16380, 17900, 33); fields(S, 18900, 19700, 34)
+    fields(S, 13380, 14960, 31); fields(S, 15240, 15850, 32); fields(S, 16380, 17900, 33); fields(S, 17960, 20400, 34); terraces(S, 12690, 12900, 'right', (12.5, 20.5, 28.5), ('mc_bancalv', 'mc_bancal'), 35); terraces(S, 16700, 17100, 'left', (13, 21), ('mc_bancalv', 'mc_bancalp'), 36); terraces(S, 18450, 18900, 'left', (13, 21), ('mc_bancal', 'mc_bancalv'), 37); terraces(S, 20100, 20380, 'left', (13, 21), ('mc_bancalp', 'mc_bancal'), 38)
     for m, sd, l, n, t in ((13520, 'right', 14, 'casa3', 0), (13980, 'left', 15, 'mc_casa0', 0), (14420, 'left', 16, 'casa7', 0), (14446, 'left', 15, 'mc_pajar', 0), (15330, 'left', 15, 'casona1', 0), (15560, 'left', 14, 'casa1', 0), (15700, 'right', 15, 'mc_casa4', 0), (16660, 'left', 15, 'casa5', 0), (17260, 'left', 16, 'casa3', 0), (17760, 'right', 16, 'casa4', 0), (18420, 'right', 16, 'mc_casa0', 0), (19080, 'left', 17, 'casona0', 0), (19640, 'right', 17, 'casa7', 0), (20260, 'left', 16, 'casa1', 0)):
         q = B.box(*W.plan(m, (1 if sd == 'right' else -1) * l), W.head(m) - 90 * (1 if sd == 'right' else -1), *B.SIZE[n])
         if B.ROAD.distance(q) > 8: put(S, n, m, sd, l, rot=t, up=.1); put(S, 'drago' if m % 3 else 'chumbera', m + 13, sd, 11, scale=1.4)

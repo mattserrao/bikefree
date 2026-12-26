@@ -198,13 +198,13 @@ def moss(m, a, b, r, far, seed):
     m.rod(a, b, r, r * .72, 10 if not far else 6, '#5d5a34'); R = np.random.default_rng(seed); a, b = np.array(a, float), np.array(b, float)
     for i in range(24 if not far else 7): t = R.random(); p = a + (b - a) * t; leaves(m, p[0] + R.uniform(-.3, .3) * r, p[1] + r * .85, p[2] + R.uniform(-.5, .5) * r, .26 if not far else .5, ('#6a8a34', '#55752a', '#7c9a3e')[i % 3], far, n=3)
 def ferns(m, x, y, z, k, far, seed, n=9):
-    R = np.random.default_rng(seed); n = n if not far else 5
+    """a fern: arching fronds cut into leaflets, dark below, a little lighter at the tips"""
+    R = np.random.default_rng(seed); n = n if not far else 6
     for i in range(n):
-        a = 6.2832 * i / n + R.uniform(-.2, .2); L = k * R.uniform(.8, 1.2); s = np.array([-math.sin(a), 0, math.cos(a)]); c = rgb(tint('#5f8a35', R.uniform(.8, 1.2))); prev = None
-        for t in np.linspace(0, 1, 5 if not far else 3):
-            p = np.array([x + math.cos(a) * L * t, y + L * (1.0 * t - .95 * t * t), z + math.sin(a) * L * t]); w = s * (.17 * L * math.sin(math.pi * min(1, .12 + .88 * t)) + .005); row = (p - w, p + w)
-            if prev: m.quad(prev[0], prev[1], row[1], row[0], c, both=True)
-            prev = row
+        a = 6.2832 * i / n + R.uniform(-.2, .2); L = k * R.uniform(.7, 1.15); f = np.array([math.cos(a), 0, math.sin(a)]); s = np.array([-math.sin(a), 0, math.cos(a)]); lift = R.uniform(.75, 1.1); at = lambda t: np.array([x, y, z]) + f * L * t + np.array([0, L * (lift * t - .95 * t * t), 0]); c0 = rgb(tint('#35521f', R.uniform(.8, 1.15))); c1 = rgb(tint('#5b7a30', R.uniform(.85, 1.15))); q = 9 if not far else 4
+        for j in range(q):
+            t = .12 + .86 * j / q; w = .30 * L * math.sin(math.pi * min(1, .16 + .84 * t)) ** .8; p, e = at(t), at(min(1, t + .62 / q)); c = c0 + (c1 - c0) * t
+            for d in (-1, 1): tip = (p + e) / 2 + s * d * w + f * .10 * L + np.array([0, -.10 * w, 0]); nn = np.array([.2 * d * s[0], .95, .2 * d * s[2]]); m.add([p, e, tip], [nn] * 3, c, [0, 1, 2, 0, 2, 1])
 @thing('mc_tronco', 700, 0)
 def tronco(far): m = M(89); moss(m, (-4.2, .25, .3), (4.0, 1.0, -.3), .55, far, 3); moss(m, (.6, .7, -.1), (2.2, 2.6, -1.6), .22, far, 4); [ferns(m, x, .1, z, 1.1, far, i) for i, (x, z) in enumerate(((-2.8, 1.1), (1.4, 1.2), (-.4, -1.1), (3.2, .9)))]; return m
 @thing('mc_tocon', 600, 0)

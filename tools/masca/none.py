@@ -12,6 +12,6 @@ if __name__ == '__main__':
     for b in F['buildings']:
         r = b['ring']; r = np.array(json.loads(r) if isinstance(r, str) else r, float); la, lo = r.mean(0); x, z = way.xz(la, lo); X, Z = way.xz(r[:, 0], r[:, 1]); p = np.c_[X, Z] - [X.mean(), Z.mean()]; L = np.ptp(p @ np.linalg.svd(p, full_matrices=False)[2].T, axis=0)
         d, m, side, _ = (float(q) for q in way.near(np.array(x), np.array(z))); e, s = x - land.O[0], z - land.O[1]
-        go = L.max() > 20.5 or L[0] * L[1] > 300 or (-430 < e < 440 and -90 < s < 620) or any(a <= m <= c and d < w for a, c, w in STREETS) or (m > 21800 and d < 46) or (m > 23000 and d < 320) or np.hypot(x - land.CUT[0], z - land.CUT[1]) < 235 or d < 10
+        go = L.max() > 20.5 or L[0] * L[1] > 300 or (-430 < e < 440 and -90 < s < 620) or any(a <= m <= c and d < w for a, c, w in STREETS) or (m > 21800 and d < 46) or (m > 23000 and d < 320) or np.hypot(x - land.CUT[0], z - land.CUT[1]) < 235 or d < 27
         if go and d < 1700: out.append([round(float(la), 6), round(float(lo), 6), 2]); n += 1
     json.dump(out, open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'none.json'), 'w'), separators=(',', ':')); print(n, 'of', len(F['buildings']), 'go')

@@ -15,4 +15,5 @@ def apply(S, api):
     G = S['mountainRoad']['guardwalls'][0]; ST = ['#a08a70', '#8d775f', '#7c6753']; L = lambda a, b, **o: {**G, 'fromM': a, 'toM': b, 'stones': ST, **o}
     S['mountainRoad']['guardwalls'] = [L(900, 4900), L(5210, 5840), L(6010, 7170), L(7320, 12380), L(13360, 15840, dropM=3.5), L(16380, 20820, dropM=3), L(22130, 23180, dropM=2.2)]; S['hairpinWalls']['color'] = '#8d775f'
     S['viewLanes'] = [{'fromM': a, 'toM': b, 'widthM': w} for a, b, w in ((1370, 5460, 80), (5820, 6020, 30), (6380, 6700, 70), (7100, 8250, 60), (9780, 10060, 60), (12380, 13360, 34), (13360, 15400, 70), (15840, 16360, 36), (16700, 18100, 40), (20820, 22120, 30), (22120, END, 120))]
+    Z = S['vegetation']['zones']; Z['broadleaf'] = {'palmizio': .7, 'cardonero': .3}; Z['conifer'] = {'palmizio': .6, 'drago': .4}
     S['vegetation'].update(forestDensity=.26, coverBoost=1.7)
