@@ -32,6 +32,7 @@ def apply(S, api):
     put(S, 'mc_vista', 2318, 'left', 10.4, rot=180)
     # El Turrón, km 5.86–6.0: a stone hamlet at the road
     B.street(S, 5862, 5992, 'left', 8.2, ['mc_casa4', 'mc_casa0', 'mc_casa2', 'mc_pajar'], 61, wall=['mc_muro']); B.street(S, 5870, 5985, 'right', 8.6, ['mc_casa0', 'mc_casa4', 'mc_casa6'], 62, wall=['mc_muro']); B.walk(S, 5862, 5994, ('left', 'right'))
+    for i in range(4): m = 6676.75 + 10.5 * i; B.pin(S, f'mc_cara{i}', *W.plan(m), W.ele(m), 0, foot=False)      # the high wall between two legs of the road, faced with the village's stone
     terraces(S, 5560, 5850, 'right', (13, 21, 29), (MZ, VI, PA), 63); terraces(S, 6010, 6240, 'right', (12.5, 20.5, 28.5), (VI, PA, MZ), 64)
     for m, sd, l, n, k in ((5700, 'right', 9, 'drago', 1.7), (5745, 'left', 12, 'mc_era', 1), (5852, 'right', 9, 'mc_colmenas', 1.2), (6004, 'left', 8.5, 'chumbera', 1.6), (6120, 'left', 8.6, 'mc_pajar', 1), (6330, 'right', 11, 'mc_pajar', 1), (6345, 'right', 8, 'chumbera', 1.5)): put(S, n, m, sd, l, scale=k)
     # the walls of dry stone that carried the old mule road
@@ -42,7 +43,7 @@ def apply(S, api):
     put(S, 'mc_bar', 7243, 'right', 15.5); put(S, 'mc_vista', 7236, 'left', 10.4, rot=180); [put(S, n, m, 'right', l) for n, m, l in (('banco', 7222, 7), ('macetas', 7262, 7.4), ('cartel_camello', 7000, 90))][:2]; S['roadKit']['items'] = [q for q in S['roadKit']['items'] if q['asset'] != 'cartel_camello']
     put(S, 'drago', 7278, 'right', 10, scale=1.9); put(S, 'drago', 7208, 'right', 11, scale=1.4); B.walk(S, 7212, 7278, ('right',))
     # the teeth of rock over the second gorge, one after another, each another shape
-    for m, r, n, k, up in ((7566, 30, 'mediana', 1.0, 6), (7596, 40, 'grande', .9, 11), (8036, -34, 'menuda', 1.2, -5), (8118, 24, 'mediana', .9, -5), (8262, 30, 'mediana', .8, 2), (9270, -32, 'mediana', 1.1, -10), (9790, 30, 'menuda', 1.2, 5)): B.rock(S, n, *W.plan(m, r), W.ele(m) + up, m * 7, k)
+    for m, r, n, k, up in ((3508, 26, 'menuda', 1.0, 5), (7566, 30, 'mediana', 1.0, 6), (7596, 40, 'grande', .9, 11), (8036, -34, 'menuda', 1.2, -5), (8118, 24, 'mediana', .9, -5), (8262, 30, 'mediana', .8, 2), (9270, -32, 'mediana', 1.1, -10), (9790, 30, 'menuda', 1.2, 5)): B.rock(S, n, *W.plan(m, r), W.ele(m) + up, m * 7, k)
     for m, sd, l, n, k in ((6690, 'left', 10.5, 'mc_pajar', 1), (6712, 'left', 9.4, 'mc_horno', 1), (6730, 'left', 9, 'chumbera', 1.7), (7030, 'right', 9.4, 'drago', 1.8), (7045, 'right', 8.4, 'mc_colmenas', 1.2), (7480, 'right', 9.4, 'chumbera', 1.8), (9085, 'right', 11, 'mc_casa0', 1), (9106, 'right', 9.2, 'drago', 1.5), (9500, 'right', 9.3, 'cardon', 2.2), (9700, 'right', 9.2, 'chumbera', 1.9), (9900, 'right', 9.4, 'drago', 1.9), (10060, 'right', 11, 'mc_pajar', 1), (10082, 'right', 8.6, 'mc_colmenas', 1.3), (10160, 'left', 9.3, 'agave', 1.5), (10240, 'right', 9.4, 'cardon', 2.0)): put(S, n, m, sd, l, scale=k)
     put(S, 'mc_vista', 8186, 'left', 10.4, rot=180); put(S, 'mc_vista', 9968, 'left', 10.4, rot=180)
     # Los Carrizales, km 8.55–8.9: palms, terraces down the ravine, three houses at the bus stop

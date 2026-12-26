@@ -169,6 +169,20 @@ def camino(far): m = M(83); slabs(m, -1.9, 1.9, -3.05, 3.05, 0, 5, 11, far, 3, [
 @thing('mc_plaza', 900, 0)
 def plaza(far): m = M(84); slabs(m, -5.02, 5.02, -5.02, 5.02, 0, 8, 12, far, 4, ['#a8987e', '#b5a48a', '#998a72', '#a2927a'], '#6a5c4a'); return m
 from masca import pave
+def cara(m, a, b, far, seed):
+    """the village's own masonry in front of the retaining wall between the two legs above El Turrón, with what hangs down over it"""
+    W = pave.W; mid = (a + b) / 2; x0, z0 = W.plan(mid); y0 = W.ele(mid); R = np.random.default_rng(seed); e = np.arange(a, b + .1, 3.5 if not far else 7)
+    P = lambda q, l: (lambda p: (p[0] - x0, p[1] - z0))(W.plan(q, l)); top = lambda q: W.ele(q) - y0 + .64
+    for i, (u, v) in enumerate(zip(e, e[1:])):
+        stones(m, P(u, 5.03), P(v, 5.03), W.ele(6600) - y0 - 1.4, lambda t, u=u, v=v: top(u) + (top(v) - top(u)) * t - .12, far, seed * 9 + i, 1.25)
+        A_, B_, C_, D_ = P(u, 4.22), P(v, 4.22), P(v, 5.16), P(u, 5.16); tu, tv = top(u) + .03, top(v) + .03; c = rgb(tint('#cdb899', R.uniform(.9, 1.08))); o = np.array([C_[0] - B_[0], 0, C_[1] - B_[1]]); o /= np.linalg.norm(o)
+        m.add([(A_[0], tu, A_[1]), (B_[0], tv, B_[1]), (C_[0], tv, C_[1]), (D_[0], tu, D_[1])], [(0, 1, 0)] * 4, c, [0, 2, 1, 0, 3, 2]); m.add([(D_[0], tu, D_[1]), (C_[0], tv, C_[1]), (C_[0], tv - .17, C_[1]), (D_[0], tu - .17, D_[1])], [tuple(o)] * 4, c, [0, 1, 2, 0, 2, 3]); m.add([(D_[0], tu, D_[1]), (C_[0], tv, C_[1]), (C_[0], tv - .17, C_[1]), (D_[0], tu - .17, D_[1])], [tuple(o)] * 4, c, [0, 2, 1, 0, 3, 2])
+    for i in range(2):
+        q = a + (b - a) * (i + R.uniform(.25, .75)) / 2; k = R.uniform(.7, 1.15)
+        for d in np.arange(-1.6, 1.7, .55 if not far else 1.1):      # a curtain of strands, longest in the middle
+            for j in range(max(1, int((4.2 - abs(d) * 1.7) * k + R.uniform(0, 1.6)))): p = P(q + d * k + R.uniform(-.12, .12), 5.12); leaves(m, p[0], top(q + d * k) - .1 - j * .36, p[1], R.uniform(.36, .5) - j * .025, ('#5d7f3a', '#4c6e33', '#56783a')[int(R.integers(3))] if (i + j) % 3 or i else '#c23d86', far, n=2, sy=.9)
+    return m
+for _i in range(4): thing(f'mc_cara{_i}', 900, 0)(lambda far, i=_i: cara(M(86), 6671.5 + 10.5 * i, 6682 + 10.5 * i, far, 31 + i))
 for _q in pave.sections(): thing(_q[0], 900, 0)(lambda far, q=_q: pave.model(M(85), *q[1:], far, rgb, tint))
 
 

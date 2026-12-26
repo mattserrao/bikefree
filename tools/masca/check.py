@@ -15,7 +15,7 @@ if __name__ == '__main__':
         d = np.hypot(W.X - p[0], W.Z - p[1]); near[:len(d)][d[:len(near)] < 40] = True
     for q in S['roadKit']['items']:
         a = q['asset']; k = q.get('scale', 1)
-        if a in SMALL or a.startswith('mc_paso'): continue
+        if a in SMALL or a.startswith(('mc_paso', 'mc_cara')): continue
         s = 1 if q.get('side') == 'right' else -1; p = tuple(float(v) for v in W.xz(*q['ll'])) if 'll' in q else W.plan(q['atM'], s * q['lat'])
         if a in B.SIZE and 'll' not in q: d = B.ROAD.distance(B.box(*p, W.head(q['atM']) - 90 * s + 0 - q.get('rot', 0), *B.SIZE[a])); lim = 4.0
         else: d = B.ROAD.distance(Point(p)) - R.get(a, .5) * k * (1 if a not in B.SIZE else 0); lim = 3.6

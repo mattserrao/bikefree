@@ -15,7 +15,7 @@ _d = json.load(open(FILE)); LA, LO, KX = _d['lat'], _d['lon'], K * math.cos(math
 M = np.arange(0, END + .5, 1.); X, Z, Y = (np.interp(M, _m, _d[k]) for k in 'xzy')
 _f = np.c_[np.r_[X[4:], [X[-1]] * 4] - np.r_[[X[0]] * 4, X[:-4]], np.r_[Z[4:], [Z[-1]] * 4] - np.r_[[Z[0]] * 4, Z[:-4]]]; _f /= np.hypot(*_f.T)[:, None]; FX, FZ = _f.T; _t = cKDTree(np.c_[X, Z])
 xz = lambda la, lo: ((np.asarray(lo) - LO) * KX, (LA - np.asarray(la)) * K)
-latlon = lambda x, z: (round(LA - float(z) / K, 6), round(LO + float(x) / KX, 6))
+latlon = lambda x, z: (round(LA - float(z) / K, 8), round(LO + float(x) / KX, 8))
 idx = lambda m: int(np.clip(round(m), 0, len(M) - 1))
 
 
