@@ -132,7 +132,7 @@ SIGHTS = {
     'shimanami': [g('Kurushima-Kaikyō Bridge', 34.12, 132.99, h=180, w=4000, minDeg=4)],
     'snaefell': [g('Snaefell', 54.263, -4.462, 621, w=2500)],
     'machupicchu': [g('Huayna Picchu', -13.156086, -72.545535, 2806, w=260), g('The citadel', -13.16185, -72.5451, 2452, w=220), g('Putucusi', -13.153, -72.53, 2560, w=600)],
-    'vallesagrado': [g('Ollantaytambo', -13.258, -72.265, h=60, w=300, minDeg=3)],
+    'vallesagrado': [g('Ollantaytambo', -13.25769, -72.26645, 2908, w=165, minDeg=3), g('The white mountain', -13.23847, -72.35202, 6200, w=3600)],
     'meteora': [g('Varlaam', 39.7246, 21.6296, h=230, w=130), g('The Great Meteoron', 39.7258, 21.6257, h=250, w=170)],
     'siena': [g('Torre del Mangia', 43.318, 11.3317, h=102, w=12, minDeg=3)],
     'ventoux': [g('The summit', 44.1739, 5.2785, 1909, w=3000)],
@@ -169,7 +169,7 @@ FINISH_LOOK = {
     'deathroad': (250, 'left', {'pushM': 24}), 'patios': (331, 'left', {'clearM': 300, 'liftM': 42, 'pushM': 14, 'pitchDeg': -9}), 'nuwaraeliya': (25, 'left', {'clearM': 90}), 'flanders': (195, 'left', {'liftM': 15}), 'haivan': (26, 'left', {'liftM': 6, 'pushM': 9}), 'jaizkibel': (80, 'right', {'liftM': 12}),
     'paris': (295, 'left', {'turnDeg': 14, 'liftM': 1, 'pushM': -7, 'pitchDeg': 6, 'arcM': 3, 'arcUpM': .5, 'swingS': 5}), 'jebeljais': (90, 'right', {'liftM': 26, 'pitchDeg': -6}),
     'dades': (187, 'left', {}), 'letras': (183, 'left', {}),
-    'tourmalet': (195, 'right', {}), 'hanoi': (272, 'right', {'clearM': 150, 'pushM': 14, 'liftM': 7}),
+    'hanoi': (272, 'right', {'clearM': 150, 'pushM': 14, 'liftM': 7}),
     'hardknott': (46, 'right', {'liftM': 26, 'clearM': 240, 'pushM': 6, 'pitchDeg': 0, 'wideDeg': -27}), 'lemmon': (280, 'left', {'clearM': 90}), 'cocora': (320, 'left', {'clearM': 110}),
     'rastro': (30, 'right', {'clearM': 110}),
 }

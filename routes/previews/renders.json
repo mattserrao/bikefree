@@ -1177,26 +1177,26 @@
    "sha": "888acb90b212043a430d20beb21e7cf9dacdbeb576c93a92f71f4e750d78dded",
    "bytes": 15464
   },
-  "tourmalet-11240.webp": {
+  "tourmalet-15800.webp": {
    "park": "tourmalet",
-   "s": 11240,
-   "inputs": "ce2fea6167cf17d2",
-   "sha": "c6f27c1b6a36bfcfa6b9afd206e29ebbf6fc1fae9dc80c86921214f2e69f61f3",
-   "bytes": 18172
+   "s": 15800,
+   "inputs": "2ad313c1c79af8b5",
+   "sha": "417ab8007105687796b51048a3ffca9c7e16a1c2c0fb08b2603eccaadcd612b8",
+   "bytes": 11238
   },
-  "tourmalet-14990.webp": {
+  "tourmalet-18600.webp": {
    "park": "tourmalet",
-   "s": 14990,
-   "inputs": "3c52f7b548aabf1c",
-   "sha": "bb0d938ee63029c948daa25c60221b9bf0f9fbbdfa32da92c90ca1a5b69fcb83",
-   "bytes": 17964
+   "s": 18600,
+   "inputs": "9577aa7c180272bb",
+   "sha": "957bb07d32437e16888dbbb27b860c3c0ce6f1f484b3704201c957e6649c2afe",
+   "bytes": 13282
   },
-  "tourmalet-20.webp": {
+  "tourmalet-40.webp": {
    "park": "tourmalet",
-   "s": 20,
-   "inputs": "bbd2d1ad8ecf8c16",
-   "sha": "da9bdf664540ac8720ba6fb5e09e1625d04479caf4e5bd761d526a7712ca7b15",
-   "bytes": 22752
+   "s": 40,
+   "inputs": "04239866a4926744",
+   "sha": "9657fc3cf13bc3e75fc1ae1aac04189b4a1a91a2c471136f2aec7c40b2da313c",
+   "bytes": 25632
   },
   "transfagarasan-20.webp": {
    "park": "transfagarasan",
