@@ -73,7 +73,7 @@ def apply(S, api):
     [fence(it, m - 24, m + 24, sd, 7.4, 'ripas') for m, sd in ((1880, 'left'), (6330, 'right'), (7900, 'left'), (8480, 'right'), (9620, 'right'), (10120, 'left'))]
     # ---- trees: shade over the town, then groves between the farms, each stretch with a kind of its own
     taken = [(m - 34, m + 36, sd) for m, sd, *_ in FARMS] + GARDENS + [(a, b, sd) for a, b, sd, _ in VINES] + [(7490, 7690, 'left'), (7490, 7690, 'right')] + [(m - 28, m + 28, sd) for m, sd in ((1880, 'left'), (6330, 'right'), (7900, 'left'), (8480, 'right'), (9620, 'right'), (10120, 'left'))] + [(600, 2360, 'right'), (CHAPEL - 34, CHAPEL + 40, 'left'), (10860, 11010, 'right'), (4940, 5780, 'left'), (4940, 5780, 'right'), (0, 1240, 'left'), (0, 1240, 'right')]
-    for a, b, kinds, every in ((1240, 3000, ['mango0', 'guamo0', 'palma0'], 11), (3000, 4940, ['guamo0', 'yarumo0', 'mango0'], 11), (5780, 7200, ['roble0', 'guamo1', 'guayacan0'], 12), (7200, 8900, ['guamo0', 'guayacan0', 'roble1'], 12), (8900, 11200, ['roble0', 'guamo1', 'yarumo1', 'encenillo0'], 10)):
+    for a, b, kinds, every in ((1240, 3000, ['mango0', 'guamo0', 'palma0'], 11), (3000, 4940, ['guamo0', 'yarumo0', 'mango0'], 11), (5780, 7200, ['roble0', 'guamo1', 'mango0', 'guayacan0'], 12), (7200, 8900, ['guamo0', 'guayacan0', 'roble1', 'guamo1', 'mango0'], 12), (8900, 11200, ['roble0', 'guamo1', 'yarumo1', 'encenillo0'], 10)):
         for sd in ('left', 'right'):
             free, m = [], a
             for p, q, _ in sorted(t for t in taken if t[2] == sd and t[1] > a and t[0] < b):
@@ -81,4 +81,4 @@ def apply(S, api):
                 m = max(m, q)
             if m < b: free.append((m, b))
             S['treeRows'] = S.get('treeRows', []) + [row(p, q, every, 10, sd, kinds, .95, to=24, gap=.25) for p, q in free if q - p > 26]
-    S['treeRows'] += [row(28, 560, 44, 6.6, sd, ['guamo0', 'mango0'], .42, gap=.15) for sd in ('left', 'right')] + [row(5010, 5730, 48, 6.6, sd, ['guayacan0', 'mango0'], .42, gap=.2) for sd in ('left', 'right')] + [row(7500, 7680, 11, 8.4, 'both', ['palma0'], .8, gap=0), row(7505.5, 7680, 11, 8.4, 'both', ['palma1'], .72, gap=0)]
+    S['treeRows'] += [row(28, 560, 44, 6.6, sd, ['guamo0', 'mango0'], .42, gap=.15) for sd in ('left', 'right')] + [row(5010, 5730, 48, 6.6, sd, ['mango0', 'guamo0', 'guayacan0'], .42, gap=.2) for sd in ('left', 'right')] + [row(7500, 7680, 11, 8.4, 'both', ['palma0'], .8, gap=0), row(7505.5, 7680, 11, 8.4, 'both', ['palma1'], .72, gap=0)]

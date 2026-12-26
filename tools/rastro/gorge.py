@@ -34,6 +34,12 @@ def apply(S, api):
         if level(m, sd, 21, 6, 4): H.append({'asset': h, 'atM': m, 'side': sd, 'offM': 17, 'turn': 0}); it('lampiao', m + 5, sd, 9); fence(it, m - 16, m + 16, sd, 7.8, 'taipa', holes=[(m - 2, m + 2)])
     # ---- what grows at the road, one kind leading in each part
     cut = lambda m, sd: any(sd == W.uphill(m, 13) and a - 6 < m < b + 6 for a, b in ROCK) or abs(m - P.FALL) < 34 and sd == 'left' or abs(m - P.INN) < 54 and sd == 'right' or BAMBOO[0] - 10 < m < BAMBOO[1] + 10
+    # (the slope over the road: a thicket of young trees and tree ferns under the high ones, no lawn)
+    m = 11230.
+    while m < 16290:
+        sd = W.uphill(m, 20)
+        if not (abs(m - P.FALL) < 46 and sd == 'left' or abs(m - P.GATE) < 40): [S['treeRows'].append(row(round(m, 1), round(m + .5, 1), 5, round(l + R.uniform(-2, 2), 1), sd, [R.choice(('encenillo0', 'encenillo1', 'sarro0', 'encenillo0'))], round(R.uniform(.55, 1.0), 2), gap=0)) for l in (15, 22, 30) if R.random() < .8]
+        m += R.uniform(5, 9)
     for a, b, kinds, plants, every in ((11220, 12980, ['guamo0', 'sarro0', 'platano0', 'roble0'], ('heliconia', 'samambaia'), 9.5), (13450, 14880, ['sarro0', 'sarro1', 'sarro0', 'roble0'], ('samambaia', 'samambaia'), 8), (14880, 16300, ['guamo1', 'roble0', 'yarumo0', 'guamo1', 'sarro0', 'roble1', 'guayacan0'], ('heliconia', 'samambaia'), 10)):
         for sd in ('left', 'right'):
             m = a + R.uniform(0, 6)

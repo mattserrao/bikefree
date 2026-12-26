@@ -5,7 +5,12 @@ CLEAR = 17690      # by here the mist on the road has gone
 
 
 def apply(S, api):
-    END = api['END']; S['timeOfDay'] = 'golden'; S['lighting'] = {'baked': 'golden', 'sun': {'elev': 19, 'az': 283}, 'shade': [1, .66], 'windowM': 6000, 'tune': {'elev': 19, 'az': 283, 'top': '#3f74b8', 'horizon': '#f6d3a6', 'sun': '#ffd09a', 'hemiSky': '#e9e8ee', 'hemiGround': '#a59a80', 'hemiI': 1.6, 'sunI': 2.8, 'exposure': 1.1}}
+    END = api['END']; S['timeOfDay'] = 'golden'; S['lighting'] = {'tune': {'elev': 19, 'az': 283, 'top': '#3f74b8', 'horizon': '#f6d3a6', 'sun': '#ffd09a', 'hemiSky': '#e9e8ee', 'hemiGround': '#a59a80', 'hemiI': 1.6, 'sunI': 2.8, 'exposure': 1.1}}
+    # (phones: the same evening in five steps; the engine has its own, in js/engine/routes.js)
+    S['rideLight'] = [{'fromM': a, 'toM': b, 'to': q} for a, b, q in ((6500, 12000, {'elev': 11, 'az': 281, 'top': '#4a72b0', 'horizon': '#ffc88e', 'sun': '#ffbc78', 'sunI': 2.4}), (12600, 16300, {'elev': 5, 'az': 279, 'top': '#4a62a4', 'horizon': '#f0a880', 'sun': '#ffa86c', 'sunI': 1.3, 'hemiSky': '#c4bcd6', 'hemiGround': '#88846c', 'hemiI': 2.0, 'exposure': 1.22}),
+        (16400, 18000, {'elev': 7, 'az': 281, 'top': '#4668a8', 'horizon': '#c8b4b4', 'sun': '#f0d0b0', 'sunI': 1.7, 'hemiSky': '#c0d0de', 'hemiGround': '#94a080', 'hemiI': 2.6, 'exposure': 1.32}), (19000, 23200, {'elev': 7, 'top': '#365492', 'horizon': '#b0a4b8', 'sun': '#d0d0d8', 'sunI': 1.4, 'hemiSky': '#b4c6dc', 'hemiGround': '#8c987c', 'hemiI': 2.5, 'exposure': 1.3}))]
+    S['palette'] = {**S['palette'], 'rock': '#5f6256', 'cliff': '#51554a', 'cutRock': '#5c6052', 'scree': '#6a6a5a', 'forest': '#26472a', 'canopy': '#234626', 'grass': '#577a38', 'meadow': '#648440'}
+    S['suite']['trees']['guayacan0'] = 'gualanday'      # (phones: violet in flower, as the hills are in the engine; its own is yellow)
     S['weather'] = {'presets': ['clear', 'clouds', 'rain'], 'labels': {'clear': 'Last gold, then lamplight', 'clouds': 'Grey over the Serra', 'rain': 'Rain on the wall'}, 'mist': {'fromM': 16420, 'rampM': 420, 'toM': CLEAR, 'fadeM': 60, 'amount': .55, 'closeM': 800, 'grey': .4}}
     S['atmosphere'].update(fogNearM=6000, fogFarM=80000, haze=.18); S['vista']['haze'] = {'strength': .3, 'rangeM': 15000, 'falloffM': 1400, 'blue': .4}; S['vista'].setdefault('clouds', {}); S['vista']['clouds'] = {**S['vista']['clouds'], 'minM': 12000, 'maxM': 22000}
     # the bank before the wall: whole until the bend at km 17.7, then it tears from its foot upward while the lamps come on

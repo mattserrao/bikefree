@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""[rastro treatment, 26 Dec 2026] What the map says stands and grows there, put right in the baked places file: its houses go within 95 m of the road (the villages and farms are built whole: valley.py); town and field ground there becomes meadow;
+"""[rastro treatment, 26 Dec 2026] What the map says stands and grows there, put right in the baked places file: its houses go within 330 m of the road (the villages and farms are built whole: valley.py); town and field ground there becomes meadow;
 no wood stands between the bends of the folded road or in the lines of sight to it, from below and from the lookout; the highland is open grass. Run it on the file as it is in main:
    git checkout origin/main -- routes/scenes/rastro-places.bin.gz && python3 tools/rastro/cover.py"""
 import math, os, sys
@@ -24,7 +24,7 @@ def sight(shape, cell, eyes, legs):
 
 if __name__ == '__main__':
     p = os.path.join(W.ROOT, 'routes/scenes/rastro-places.bin.gz'); magic, H, body = read(p); B = H['buildings']; x, y = W.xy(np.array([b[0] for b in B]), np.array([b[1] for b in B])); d, m, _, _ = W.near(x, y)
-    keep = (d > 95) & (m < 21000); H['buildings'] = [b for b, k in zip(B, keep) if k]; H['streets'] = []; print(len(B), 'buildings,', int(keep.sum()), 'left')
+    keep = (d > 330) & (m < 21000); H['buildings'] = [b for b, k in zip(B, keep) if k]; H['streets'] = []; print(len(B), 'buildings,', int(keep.sum()), 'left')
     L = H['landcover']; o, n = L['h']['$bin']; C = np.frombuffer(body, np.uint8, n, o).copy().reshape(L['ny'], L['nx']); N = H['landcoverClasses'].index; j, i = np.mgrid[0:L['ny'], 0:L['nx']]; x, y = W.xy(L['north'] - (j + .5) * L['cellM'] / L['mlat'], L['west'] + (i + .5) * L['cellM'] / L['mlon']); d, m, sd, _ = W.near(x, y)
     C[np.isin(C, [N('built'), N('farmland')]) & (d < 900)] = N('meadow'); C[(m < 11150) & (d < 46)] = N('meadow'); river = (m > 11250) & (m < 12950) & (sd > 0) & (d > 36) & (d < 260); C[river] = N('broadleaf'); C[(m > 11150) & (m < 17700) & (d < 240) & np.isin(C, [N('pasture'), N('meadow'), N('scrub')]) & (np.abs(m - P.INN) > 60)] = N('broadleaf')
     C[(sd < 0) & (d < 52) & (np.abs(m - P.FALL) < 44)] = N('meadow')

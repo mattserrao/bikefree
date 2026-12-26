@@ -115,8 +115,9 @@ def hortensia(k):      # hydrangeas as they grow beside the highland's roads, bl
     def f(far):
         m = K(70 + k); m.marks = False; R = m.R; C = (['#5f7fd0', '#7d93dc', '#4d68b8'], ['#a77fd0', '#c495d8', '#8f6fc4'])[k]
         for x, z, r in ((-.9, 0, .75), (.1, .15, .95), (1.0, -.05, .8)):
-            m.ball(x, r * .55, z, r, LEAFD, 8 if not far else 5, sy=.85)
-            for i in range(26 if not far else 5): a, e = i * 2.4, .05 + 1.3 * ((i * .618) % 1); m.ball(x + r * math.cos(a) * math.cos(e), r * .55 + r * .84 * math.sin(e), z + r * math.sin(a) * math.cos(e), R.uniform(.12, .18) * (1 if not far else 2), tint(C[i % 3], R.uniform(.88, 1.1)), 7 if not far else 4, sy=.75)
+            m.ball(x, r * .5, z, r * .92, LEAFD, 8 if not far else 5, sy=.9)
+            for e, n in ((.12, 9), (.55, 8), (.98, 5), (1.45, 1)) if not far else ((.3, 5), (1.0, 3)):      # heads of flowers all over the dome, leaves between them
+                for i in range(n): a, t = 6.283 * (i + .5 * (e > .5)) / n + R.uniform(-.2, .2), e + R.uniform(-.13, .13); m.ball(x + r * math.cos(a) * math.cos(t), r * .5 + r * .9 * math.sin(t), z + r * math.sin(a) * math.cos(t), r * R.uniform(.19, .27) * (1 if not far else 1.5), tint(C[int(R.integers(3))], R.uniform(.86, 1.12)), 6 if not far else 4, sy=.72)
         return m
     return f
 for k in range(2): thing(f'hortensia{k}', 260, .9)(hortensia(k))
@@ -208,6 +209,11 @@ def quati(k):      # a coati: ringed tail up, long nose down; on the parapet or 
         return m
     return f
 for k in range(2): thing(f'quati{k}', 130, .4)(quati(k))
+@thing('toco', 160, .3)
+def toco(far):      # a broken trunk with one bare branch over the road: the toucan's place
+    m = K(61); s = 8 if not far else 5; m.lathe(0, -.4, 0, [(.24, 0), (.17, .7), (.15, 1.5), (.12, 2.15)], s, WOODD); m.rod((0, 1.45, 0), (-.95, 1.86, 0), .07, .04, s - 3, WOODD); m.ball(0, 1.72, 0, .13, MOSS, s, sy=.5)
+    if not far: [m.ball(.13 * math.cos(a), h, .13 * math.sin(a), .1, MOSS, 5, sy=.8) for a, h in ((.4, .3), (2.6, .75), (4.4, 1.2))]
+    return m
 @thing('mirante', 900, 0)
 def mirante(far):      # the round lookout at the end of the road: a floor of pale flags in a half circle past the origin, a coped wall and a balustrade round it (−z: out over the drop), its foot in the rock
     m = K(50); R, n = 13., 30 if not far else 14; A = [math.radians(-12 + 204 * i / n) for i in range(n + 1)]; P = lambda a, r: (r * math.cos(a), -1.2 - r * math.sin(a)); rings = [2.6, 5.2, 7.8, 10.4, R]

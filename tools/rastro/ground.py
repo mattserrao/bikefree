@@ -62,7 +62,11 @@ def shape(h, la, lo):
     out = out + (np.minimum(out, W.ele(W.END) - 2 - 1.5 * np.maximum(0, ahead - 15)) - out) * S(15, 19, ahead) * S(150, 90, np.abs(across)) * S(9, 14, r)
     out = fan(out, x, y, r, (ex + 13 * math.sin(hd), ey + 13 * math.cos(hd), W.ele(W.END) + 7), L, clear=1.2, wide=.8, most=40, keep=(10, 19))
     # ---- and last the road's own bed: nothing of the land stands over it or falls away under its edge
-    bed = S(15, 8, r); water = S(P.RIVER_HALF, P.RIVER_HALF + 4, d); out = out + (road - .12 - out) * bed * np.where(on > 0, water, 1); lo_, hi_ = road - .15 - 1.0 * np.maximum(0, r - 8.2), road + 1.7 * np.maximum(0, r - 7.5); return out + (np.clip(out, lo_, np.maximum(lo_, hi_)) - out) * S(20, 12, r) * np.where(on > 0, water, 1)
+    bed = S(15, 8, r); water = S(P.RIVER_HALF, P.RIVER_HALF + 4, d); out = out + (road - .12 - out) * bed * np.where(on > 0, water, 1); lo_, hi_ = road - .15 - 1.0 * np.maximum(0, r - 8.2), road + 1.7 * np.maximum(0, r - 7.5); out = out + (np.clip(out, lo_, np.maximum(lo_, hi_)) - out) * S(20, 12, r) * np.where(on > 0, water, 1)
+    # (where two legs of a bend run closer than the grid can tell apart, the land keeps to the lower one: the upper stands on its wall)
+    q = np.arange(16400, 22260, 5); Q = np.array([(*W.pos(a), W.ele(a), 11. if 20530 < a < 20610 else 6.5) for a in q]); near = (r < 16) & (m > 16380) & (m < 22280); at = np.argwhere(near)
+    for c in at: c = tuple(c); out[c] = min(out[c], float((Q[:, 2] - .12 + 2.6 * np.maximum(0, np.hypot(Q[:, 0] - x[c], Q[:, 1] - y[c]) - Q[:, 3])).min()))
+    return out
 
 
 def main():
