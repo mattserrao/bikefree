@@ -271,35 +271,43 @@
 "why": "start"
 },
 {
-"atM": 3870,
+"atM": 4900,
+"why": "a sight"
+},
+{
+"atM": 7300,
+"why": "a sight"
+},
+{
+"atM": 8300,
 "why": "between"
 },
 {
-"atM": 7680,
-"why": "between"
+"atM": 9560,
+"why": "set piece"
 },
 {
-"atM": 9580,
-"why": "between"
+"atM": 10310,
+"why": "a sight"
 },
 {
-"atM": 11490,
-"why": "between"
+"atM": 11080,
+"why": "a sight"
 },
 {
-"atM": 13400,
-"why": "between"
+"atM": 13200,
+"why": "set piece"
 },
 {
-"atM": 15300,
-"why": "longest without anything new"
+"atM": 13800,
+"why": "a sight"
 },
 {
-"atM": 17260,
-"why": "between"
+"atM": 17200,
+"why": "a sight"
 },
 {
-"atM": 19220,
+"atM": 19600,
 "why": "finish"
 }
 ],
