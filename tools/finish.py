@@ -133,7 +133,7 @@ SIGHTS = {
     'snaefell': [g('Snaefell', 54.263, -4.462, 621, w=2500)],
     'machupicchu': [g('Huayna Picchu', -13.1572, -72.5458, 2720, w=400), g('Putucusi', -13.153, -72.53, 2560, w=600)],
     'vallesagrado': [g('Ollantaytambo', -13.258, -72.265, h=60, w=300, minDeg=3)],
-    'meteora': [g('Varlaam', 39.7275, 21.6297, h=300, w=300), g('The Great Meteoron', 39.7230, 21.6260, h=320, w=300)],
+    'meteora': [g('Varlaam', 39.7246, 21.6296, h=230, w=130), g('The Great Meteoron', 39.7258, 21.6257, h=250, w=170)],
     'siena': [g('Torre del Mangia', 43.318, 11.3317, h=102, w=12, minDeg=3)],
     'ventoux': [g('The summit', 44.1739, 5.2785, 1909, w=3000)],
     'merzouga': [g('Erg Chebbi', 31.15, -3.99, h=150, w=8000, minDeg=3)],
@@ -170,7 +170,7 @@ FINISH_LOOK = {
     'paris': (295, 'left', {'turnDeg': 14, 'liftM': 1, 'pushM': -7, 'pitchDeg': 6, 'arcM': 3, 'arcUpM': .5, 'swingS': 5}), 'jebeljais': (90, 'right', {'liftM': 26, 'pitchDeg': -6}),
     'dades': (345, 'left', {}), 'letras': (183, 'left', {}),
     'tourmalet': (195, 'right', {}), 'icefields': (5, 'right', {'clearM': 150}), 'hanoi': (258, 'right', {'clearM': 150}),
-    'hardknott': (315, 'left', {}), 'lemmon': (280, 'left', {'clearM': 90}), 'cocora': (320, 'left', {'clearM': 110}),
+    'hardknott': (46, 'right', {'liftM': 26, 'clearM': 240, 'pushM': 6, 'pitchDeg': 0, 'wideDeg': -27}), 'lemmon': (280, 'left', {'clearM': 90}), 'cocora': (320, 'left', {'clearM': 110}),
     'rastro': (30, 'right', {'clearM': 110}), 'transfagarasan': (325, 'left', {'pitchDeg': -8, 'pushM': 14}),
 }
 

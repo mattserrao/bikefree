@@ -4149,6 +4149,26 @@ One damp road surface with about 200 junctions, PPG Place as mirrored glass, the
 - [x] Shared engine: distance to the road line for trees and poles, heights kept for things at sea, homes by their front door, rock, wet roads, own weather on five routes, Uyuni's gold and mirror
 - [ ] Still open: famous sights, repeated faults, the weakest routes (Project doc route-audit-fixes-2026-12-23)
 
+## v1.117.0 — Marrakech: the Pittsburgh treatment (branch `treat-marrakech-test`, PR #362, 25 Dec)
+
+- Accepted by the owner on 25 Dec 2026. One evening long: lap 1 from gold to night, lap 2 all by lamplight. Red walls in the last sun, gates over the road, red arcades, a palm grove with a blue garden, a flea market, potters, the tanners' vats, balloons before the Atlas, a pool with its pavilion, straight into the sunset, the covered market, then the great square, where the tower lights from its foot to its top and the lamps come on one by one.
+- Liberties he agreed to: the tower 1.4 times life size with the square at its foot, the Atlas about twice as high, pool and pavilion beside the road. Distance, laps, segments and race rules are unchanged; the last sprint has no start arch, because it covered the tower.
+- Built in `tools/marrakech/` and `tools/blender/town/town_marrakech.py`. New parts, off unless a scene asks: `lampRise` (`effects/lamp-rise.js`), `oldTown.lamplit`.
+- Review 20/30 before its fixes, own score 27 after them. Left: the ramparts are long, the olive groves (km 6.9–7.5) plain, the Atlas snow pale on phones; frame rate, motion and a real phone not checked.
+- [ ] Shared fault, not fixed: `road.damp` tears the asphalt into pale patches under a low sun where its value crosses .02
+
+## v1.116.0 — Meteora: the Pittsburgh treatment (branch `treat-meteora-test`, PR #364, 25 Dec)
+
+- Accepted by the owner on 25 Dec 2026. From a dark Kalambaka through Kastraki as the first sun reaches one monastery after another; a gate of rock at km 2.9, a rope net going up a cliff, balloons over a sea of mist, oaks and planes in autumn, cotton and vines on the plain, and a finish in an open market square with a monastery on its tower above. Lap two of a race stays in gold morning. Line, distance, climbs and race rules as before.
+- Built in `tools/meteora/`; the pillars are smooth weathered rock of their own (`models/meteora/rock.json`), and the old 8 MB kit is no longer loaded. New parts, off unless asked: `js/engine/weathered-rock.js` (models named `…_vrachos…`), `hoists` (`effects/rope-hoist.js`), `summitLight.once`, `oldTown.litBy: 'lamps'`, `mountainRoad.guardwalls[].footFlush`.
+- Review 21/30 before its fixes, own score 26 after them. Heaviest place measured on High: 243 draws (was 392), 2.44 M triangles, shadows included. Left: km 7.8–9 is quiet; the road's edge is rough at km 4.6; no side road leads anywhere; phones show daylight and no mist; frame rate, motion, a full second lap, Reverse and a real phone not checked.
+
+## v1.115.0 — Hardknott: the Pittsburgh treatment (branch `treat-hardknott-test`, PR #360, 25 Dec)
+- The owner chose: two real stacks of hairpins and a longer ride (24.2 km, the same climbing), the fort and the Scafells nearer, a green June day, a fell gather.
+- The land, the line, the becks, walls, villages, woods and life are built by `tools/hardknott/`; the British parts for Bealach na Bà and Buttertubs are in `tools/britain/`, `models/britain/`, `js/engine/british-trees.js` and `js/engine/fell-plants.js`.
+- New, off unless asked: `streams[].beck`, `homes.slate`, `rockCuts[].plain`, animals `herdwick` and `herdlamb`; in `routes.js` `road.patched`, `road.tight`, `ground.laneK`, `ground.cloudRun`, `ground.fell`.
+- Review agent 19/30 before its fixes, own score 26/30 after them. Not checked: real frame rate, motion by eye, a real phone.
+
 ## v1.114.0 — Jökulsárlón: the Pittsburgh treatment (branch `treat-jokulsarlon-test`, PR #359, 25 Dec)
 
 - Accepted by the owner on 25 Dec 2026. A cold clear morning from the green fields of Hof to the ice: turf farm and church, Icelandic horses, a waterfall over basalt, the road through a tunnel of blue ice, a field of cairns, a basalt gate, a wreck, Fjallsárlón before its wall of ice, lupins, and the lagoon, where an iceberg turns over beside the road, ice drifts under the bridge and lies on black sand.
