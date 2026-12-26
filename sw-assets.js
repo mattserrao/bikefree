@@ -1302,7 +1302,7 @@ self.BIKEFREE_DATA_FILES = {
  "models/timanfaya/street.json": "bf7958e95b",
  "models/tokyo/oldtown.json": "4fdfba9b92",
  "models/tokyo/street.json": "886f5be1a3",
- "models/tourmalet/street.json": "28adff5bc0",
+ "models/tourmalet/street.json": "d9e7de5b71",
  "models/tourmalet/summit.json": "332fdbcd26",
  "models/town/town-al.json": "2964a16e57",
  "models/town/town-as.json": "8a997093d6",

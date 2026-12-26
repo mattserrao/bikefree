@@ -216,6 +216,7 @@ def sawmill(far):      # an open sawmill: slates on posts, the great saw, trunks
     m.box(4.6, -1, d - .6, 5., 1 + y, .2, WOODL); m.box(-.5, .7, 3.2, 8, .16, .9, WOODD); [m.box(x, -.4, 3.2, .2, 1.2, .8, WOODD) for x in (-4, -1.5, 1, 3.2)]; m.rod((-3.6, 1.15, 3.2), (1.0, 1.15, 3.2), .34, .30, 9 if not far else 5, '#a9753f'); m.lathe(1.5, 1.1, 3.1, [(.01, 0), (1.05, .0), (1.05, .06), (.01, .06)], 26 if not far else 10, '#c4c8cc', axis=(0, 0, 1))
     n = 9 if not far else 5
     for x0, rows in ((-11.8, 4), (11.6, 3)):      # trunks, their pale ends to the road
+        m.box(x0 + (.0), -2, 2.8, rows + 1.6, 2.02, 6.4, STONED)      # (on a stone footing)
         for j in range(rows):
             for i in range(rows + 1 - j): X = x0 - (rows - j) * .5 + i * 1.0; Y = .45 + j * .84; m.rod((X, Y, -.6), (X, Y, 6.2), .48, .44, n, '#6e4c31'); m.lathe(X, Y, -.62, [(.01, -.01), (.43, 0)], n, '#dcb77c', axis=(0, 0, 1)); m.lathe(X, Y, -.66, [(.01, 0), (.2, 0)], n, '#b98a50', axis=(0, 0, 1))
     [m.box(4.4 + .1 * (j % 2), .1 + .3 * j, 1.6, 4.2, .22, 1.7, ('#dcb77c', '#cfa565')[j % 2]) for j in range(6)]; m.lathe(-1.2, 0, 1.0, [(1.5, 0), (.9, .5), (.05, .9)], 9, '#e0c48e'); person(m, -4.6, 1.9, .4, far, '#a8443a', '#3f5472', '#d9c48e', arms=((-.3, 1.1, -.4), (.3, 1.1, -.4))); return m
