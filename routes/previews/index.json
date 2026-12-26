@@ -2,7 +2,7 @@
  "format": "bikefree-previews-1",
  "size": "480x270",
  "images": 193,
- "bytes": 3416980,
+ "bytes": 3401324,
  "routes": {
   "alpedhuez": [
    {
@@ -1091,25 +1091,25 @@
   ],
   "sacalobra": [
    {
-    "file": "sacalobra-20.webp",
+    "file": "sacalobra-110.webp",
     "caption": "Start · Port de Sa Calobra",
     "role": "start",
-    "atM": 20,
-    "v": "f1fa2157"
+    "atM": 110,
+    "v": "a995989c"
    },
    {
-    "file": "sacalobra-8050.webp",
-    "caption": "Highlight · Sa Volta Llarga",
+    "file": "sacalobra-9450.webp",
+    "caption": "Highlight · Nus de sa Corbata",
     "role": "highlight",
-    "atM": 8050,
-    "v": "affdbfe4"
+    "atM": 9450,
+    "v": "1456ad97"
    },
    {
-    "file": "sacalobra-3060.webp",
-    "caption": "Climb · 13 %",
-    "role": "climb",
-    "atM": 3060,
-    "v": "2a40bb5f"
+    "file": "sacalobra-9620.webp",
+    "caption": "Highlight · the bends above the sea",
+    "role": "highlight",
+    "atM": 9620,
+    "v": "c5594266"
    }
   ],
   "santorini": [
