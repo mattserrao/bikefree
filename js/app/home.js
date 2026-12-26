@@ -280,7 +280,7 @@ function ago(t) {
 async function renderAchCard(me) {
   const u = profiles.active?.id || 'local';
   const [state, maps] = await Promise.all([dataStore().getAchievements(u).catch(() => []), segmentMaps()]);
-  const mapList = (maps || []).filter((m) => m.achievements), ids = mapList.map((m) => m.id), mapName = new Map(mapList.map((m) => [m.id, m.name]));
+  const mapList = (maps || []).filter((m) => m.achievements || m.retired), ids = mapList.map((m) => m.id), mapName = new Map(mapList.map((m) => [m.id, m.name]));
   const docs = await Promise.all([...ids.map((m) => loadAchievementsDoc(m).catch(() => null)),
     fetch('routes/general-achievements.json').then((r) => (r.ok ? r.json() : null)).catch(() => null)]);
   if (me !== run) return;

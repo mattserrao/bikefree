@@ -20,7 +20,7 @@ test('the Achievements panel: Long Valley\'s achievements, locked, with their pr
   await page.until(() => /Pèlerin/.test($('achList').textContent) && /Montée du Pic/.test($('achList').textContent), 8000, 'the panel filled');
   const list = $('achList');
   // (every map with segments or achievements: routes/cities/segment-maps.json — graph maps and scene routes)
-  const index = JSON.parse(readFileSync(new URL('../routes/cities/segment-maps.json', import.meta.url), 'utf8'));
+  const index = JSON.parse(readFileSync(new URL('../routes/cities/segment-maps.json', import.meta.url), 'utf8')); index.maps = index.maps.filter((m) => !m.retired);   // ([retired routes] theirs only for who earned something)
   await page.until(() => list.querySelectorAll('.ach-map').length === index.maps.length, 8000, 'every map listed');
   const heads = [...list.querySelectorAll('.ach-map')];
   // ([features, 12 Dec] the map the menu is on first — Côte des Brumes here, the only city listed — then the rest in order)
@@ -93,5 +93,17 @@ test('no online account set up: the account box says so, and the leaderboards sh
   $('lbSeg').value = defs[1].id; $('lbSeg').dispatchEvent(new page.window.Event('change'));
   await page.until(() => /no times on it/.test($('lbTable').textContent), 2000, 'none on the other segment');
   assert.ok(!page.fetched.some((p) => /supabase|rest\/v1|auth\/v1/.test(p)), 'no request to Supabase');
+  assert.deepEqual(page.errors.map(String), []);
+});
+
+test('[retired routes] what you earned on a route off the menu is still in the panel, marked as such; the other retired routes and the leaderboards stay clear of them', async () => {
+  const { dataStore } = await import('../js/data/index.js');
+  for (const d of ['achievements', 'leaderboard', 'settings']) if ($(d).open) $(d).close();
+  await dataStore().unlockAchievement(page.bike.profiles.active.id, 'queenstown-stage', { at: Date.now() });
+  const { openAchievements } = await import('../js/app/segments-ui.js'); await openAchievements();
+  const heads = [...$('achList').querySelectorAll('.ach-map')].map((h) => h.textContent);
+  assert.ok(heads.includes('Queenstown 1 earned · retired route'), heads.filter((h) => /Queens/.test(h)).join()); assert.ok(!heads.some((h) => /^(Ushuaia|Buttertubs|Franschhoek)/.test(h)));
+  const sec = $('achList').querySelector('.ach-sec[data-place="queenstown"]'); assert.equal(sec.querySelectorAll('.ach').length, 1); assert.match(sec.textContent, /Lakes District Dash finisher/); assert.ok(!sec.querySelector('[data-go]'), 'nothing there to open');
+  $('achievements').close(); $('lbBtn').click(); await page.until(() => $('lbMap').options.length > 5, 8000, 'the leaderboard maps'); assert.ok(![...$('lbMap').options].some((o) => ['queenstown', 'ushuaia', 'windypoint'].includes(o.value)));
   assert.deepEqual(page.errors.map(String), []);
 });
