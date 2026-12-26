@@ -4149,13 +4149,20 @@ One damp road surface with about 200 junctions, PPG Place as mirrored glass, the
 - [x] Shared engine: distance to the road line for trees and poles, heights kept for things at sea, homes by their front door, rock, wet roads, own weather on five routes, Uyuni's gold and mirror
 - [ ] Still open: famous sights, repeated faults, the weakest routes (Project doc route-audit-fixes-2026-12-23)
 
-## v1.123.0 — Vík: the Pittsburgh treatment (branch `treat-vik-test`, PR #377, 26 Dec)
+## v1.124.0 — Vík: the Pittsburgh treatment (branch `treat-vik-test`, PR #377, 26 Dec)
 
 - Accepted by the owner on 26 Dec 2026. Sun between dark showers: straight at a 90 m Skógafoss in its cliff, behind a second fall, a glacier, black sand with an aeroplane wreck, Pétursey and its lupins, Dyrhólaey's arch and basalt columns, the pass, then Vík with its church on the hill and a finish over the black beach to the sea stacks.
 - **Shorter:** 20.5 km (was 33.7), 160 m of climbing (was 226), by the owner's choice. The land along the road was squeezed and shaped anew; the pass keeps its old road and land. The timed Reynisfjall climb measures 2.24 km (was 2.16), so old times don't compare.
 - Built in `tools/vik/` (plan, land, paint, rock sculpted in Python), own models in `models/vik/`, Iceland's shared ones from `models/island/`.
 - **New part, off unless asked:** `sculptedRock` (`toolbox/landscape/sculpted-rock.js`: large cliffs from one packed file, with a level for far off); `braids[].colors.bank`.
 - **Review agent 22/30, own score 25/30 after the fixes.** Average 97 draws, 1.31 M triangles on High. Still weak: fair-weather clouds low in the sky, km 13–15 plain, faint village lanes. Not checked: real frame rate, a real phone, motion.
+
+## v1.123.0 — Stelvio: the Pittsburgh treatment (branch `treat-stelvio-test`, PR #372, 26 Dec)
+
+- **The ride:** `stelvio`, 24.24 km; line, gradients, segments, race rules and the 48 numbered bends as before. Prato at first light, a stream gorge with cut rock, the fort of Gomagoi, a sunlit hamlet, the Ortler (moved about 4 km nearer) over Trafoi with an ice fall, dark woods, Weisser Knott, deep snow from Franzenshöhe, coloured smoke running up the whole wall of bends, walled bends with a find at most of them, an open pass, and a finish view back over every bend.
+- **Work** in `tools/stelvio/`, called from `treated()` in `tools/iconic_scenes.py`; models in `models/stelvio/`.
+- **New parts, off unless asked:** `terraceWalls`, `groundMesh.terraces`, `fanSmoke` keys `onM`, `farM`, `cloudFall` keys `front`, `liftM`, `snowWalls.crisp`. Test: `test/stelvio-parts.test.mjs`.
+- **Review agent 18/30, own score 26/30 after the fixes.** Trafoi 340 to 194 draws with shadows. Ortler 0.7° to 21.6° of the picture. New download 1.6 MB zipped. Not checked: real frame rate, a real phone, motion.
 
 ## v1.122.0 — Roubaix: the Pittsburgh treatment (branch `treat-roubaix-test`, PR #369, 25–26 Dec)
 
