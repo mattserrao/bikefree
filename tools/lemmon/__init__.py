@@ -2,7 +2,7 @@
 The scene, called at the end of lemmon() in tools/nextregions_scenes.py (the retired Windy Point keeps the rest of that function): base, then the parts, each with apply(S, api)."""
 TEXT = ('From Mexico to Canada in one morning, after a night of rain. The Catalina Highway leaves the last houses of Tucson among saguaros and palo verde, swings up through Molino Canyon and the oaks into a gorge of golden granite, and climbs between giant hoodoos to Windy Point, with the whole desert below and balloons over it. '
         'Then come the pines, then the firs, and on the far side of the mountain the cabins and cookies of Summerhaven.')
-PARTS = ['base']
+PARTS = ['base', 'rock', 'places']
 
 
 def dress(S, api):

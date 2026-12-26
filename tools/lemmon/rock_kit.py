@@ -1,0 +1,111 @@
+#!/usr/bin/env python3
+"""[lemmon treatment, 26 Dec 2026] The golden granite of the Catalinas, sculpted: hoodoos (columns of rounded blocks, each on the shoulders of the one below, joints dark between them, a cap that ought to have fallen long ago), domes and heaps of the same blocks.
+A dozen shapes, each standing in two or three places (SPOTS): the packed file holds its corners once.      python3 tools/lemmon/rock_kit.py      → models/lemmon/rock.bin.gz (after land.py; the scene's sculptedRock)"""
+import json, math, os, sys
+import numpy as np
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from lemmon import way as W
+from lemmon.squeeze import ROOT, LAT0
+from paine.ground import noise
+import vik.rock_kit as V
+OUT = os.path.join(ROOT, 'models/lemmon/rock.bin.gz'); SKIN = '_wornrock'
+S = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((np.asarray(x, float) - a) / (b - a), 0, 1))
+rgb = lambda h: np.array([int(h[i:i + 2], 16) for i in (1, 3, 5)], float)
+GOLD, HONEY, PALE, SHADE, RUST, INK, LICHEN = map(rgb, ('#c39a62', '#ad7f4c', '#d8b988', '#7d6147', '#a8693c', '#57493d', '#8f9062'))
+V.ll = lambda x, y: tuple(round(float(q), 7) for q in W.ll(x, y))
+
+
+def column(R, H, G, lean=.05, cap=None):
+    """blocks from the ground to the top: (x, y, z, half wide, half high, half deep, turned)"""
+    out, y, x, z = [], -.4 * R, 0., 0.; a = G.uniform(0, 6.3)
+    while y < H:
+        t = max(0., y / H); r = R * (1.18 - .50 * t) * G.uniform(.82, 1.14); h = R * G.uniform(.34, .66) * (1.1 - .25 * t); out.append((x, y + h, z, r, h * 1.10, r * G.uniform(.80, 1.02), G.uniform(0, 1.57))); y += h * 1.82; x += math.cos(a) * lean * R + G.uniform(-.10, .10) * R; z += math.sin(a) * lean * R + G.uniform(-.10, .10) * R
+    if cap: r = R * cap; out.append((x, y + r * .42, z, r, r * .5, r * .86, G.uniform(0, 1.57)))
+    return out
+
+
+def group(seed, spires, heap=0, wide=0., deep=0.):
+    """spires: [(x, z, radius, height, cap)] on a foot of fallen blocks"""
+    G = np.random.default_rng(seed); B = []
+    for x, z, R, H, cap in spires: B += [(q[0] + x, q[1], q[2] + z, *q[3:]) for q in column(R, H, G, .06, cap)]
+    for _ in range(heap): r = G.uniform(1.5, 4.2); B.append((G.uniform(-wide, wide), r * G.uniform(-.1, .45), G.uniform(-deep, deep), r, r * G.uniform(.55, .8), r * G.uniform(.7, 1.), G.uniform(0, 1.57)))
+    return B
+
+
+# name: blocks. The tallest, close to the road, first
+SHAPES = {
+    'gate': group(3, [(0, 0, 4.6, 25, 1.05), (7.5, 2.5, 3.6, 17, None), (-7, 3, 3.9, 14, .95), (2.5, 8.5, 4.4, 20, None), (-11.5, -1, 2.8, 8, None)], 12, 13, 8),
+    'tower': group(5, [(0, 0, 5.2, 31, 1.12), (6.8, 4, 4.0, 20, None), (-6.5, 4.5, 3.5, 23, 1.0), (0, 9, 4.6, 16, None)], 10, 11, 10),
+    'row': group(8, [(-19, 0, 3.7, 15, .95), (-11.5, 1.5, 4.2, 21, None), (-3.5, -.5, 3.9, 26, 1.1), (4.5, 1.5, 4.4, 19, None), (12.5, 0, 3.6, 23, 1.0), (19.5, 1.5, 3.6, 12, None)], 14, 22, 6),
+    'pair': group(13, [(-4.5, 0, 3.6, 22, 1.08), (4.8, 1, 3.2, 16, None)], 8, 9, 6),
+    'finger': group(21, [(0, 0, 3.0, 19, 1.25)], 6, 6, 5),
+    'crown': group(34, [(0, 0, 5.4, 14, None), (8, -2, 4.4, 18, 1.0), (-8.5, -1, 4.6, 11, None), (3, 8, 5.0, 21, .95), (-5, 9, 4.2, 16, None)], 14, 14, 12),
+    'balance': group(55, [(0, 0, 3.4, 6.5, 1.55), (6.5, 1.5, 3.0, 5, None)], 7, 8, 5),
+    'heap': group(89, [(0, 0, 4.4, 5.5, None), (6.5, 1, 3.6, 4, None), (-6, 1, 3.8, 5, None)], 12, 11, 6),
+    'dome': group(144, [(0, 0, 8.5, 9, None), (11, 2, 7.0, 7, None), (-11.5, 3, 7.4, 8, None), (2, 11, 8.0, 14, None)], 12, 18, 9),
+}
+CELLS = {'balance': (.7, 1.3, 2.6), 'heap': (.75, 1.4, 2.8), 'finger': (.75, 1.4, 2.8), 'dome': (1.15, 2.1, 4.0)}
+# where they stand: shape, metre, side, how near its foot comes to the road's middle, how far let into the ground
+SPOTS = [('tower', 14020, 1, 8.5, 1.0), ('pair', 13560, -1, 8, .8), ('heap', 13150, 1, 8, .8), ('finger', 12860, -1, 8, .6), ('crown', 14330, -1, 9, 1.2),
+         ('balance', 14600, 1, 8, .6), ('row', 14830, 1, 7.6, 1.0), ('pair', 14930, -1, 8, .8), ('finger', 15080, 1, 8, .6), ('gate', 15230, 1, 7.2, .8), ('tower', 15236, -1, 8.5, .8), ('row', 15470, 1, 7.6, 1.0), ('balance', 15590, -1, 8, .5), ('crown', 15690, 1, 9, 1.0),
+         ('gate', 15905, 1, 7.2, .8), ('finger', 15800, -1, 8, .6), ('pair', 15985, -1, 8, .6), ('tower', 16130, 1, 8.5, .8), ('heap', 16215, -1, 8, .8), ('row', 16365, 1, 7.6, 1.0), ('finger', 16452, -1, 8, .5), ('gate', 16590, -1, 7.2, .8), ('tower', 16630, 1, 8.5, .8), ('crown', 16850, 1, 9, 1.0), ('pair', 16905, -1, 8, .8), ('balance', 17070, -1, 8, .5),
+         ('row', 15320, 1, 34, 1.0), ('crown', 15560, 1, 44, 1.2), ('tower', 15760, 1, 46, 1.0), ('pair', 15610, 1, 11, .8), ('tower', 15420, -1, 46, 1.0), ('crown', 15640, -1, 40, 1.0), ('pair', 15150, -1, 9, .8), ('heap', 14720, -1, 8, .8), ('gate', 14760, 1, 30, 1.0), ('finger', 15400, 1, 9, .6), ('row', 15990, 1, 9, 1.0), ('crown', 16040, 1, 40, 1.0), ('tower', 16060, -1, 52, 1.0), ('gate', 16260, 1, 14, .8), ('tower', 16440, 1, 26, 1.0), ('pair', 16500, 1, 9, .8),
+         ('row', 16700, -1, 9, 1.0), ('finger', 16740, 1, 9, .6), ('tower', 16960, 1, 11, .8), ('gate', 14180, 1, 12, .8), ('row', 14440, 1, 10, 1.0), ('heap', 13760, 1, 8, .8), ('finger', 13360, -1, 9, .6), ('pair', 17230, 1, 10, .8), ('crown', 17330, -1, 14, 1.2),
+         ('dome', 4790, 1, 8, 1.6), ('heap', 4900, -1, 8, .8), ('dome', 5330, -1, 8, 1.6), ('balance', 5480, 1, 8, .6), ('heap', 6150, 1, 8, .8), ('heap', 8480, -1, 8, .8), ('dome', 9140, 1, 8, 1.6), ('heap', 9820, -1, 8, .8), ('dome', 10420, 1, 8, 1.6), ('balance', 10880, -1, 8, .6), ('dome', 11620, 1, 8, 1.6), ('heap', 12150, -1, 8, .8), ('heap', 12420, 1, 8, .8),
+         ('heap', 17560, 1, 8, .8), ('balance', 18150, 1, 8, .6), ('heap', 19420, 1, 8, .8), ('heap', 21420, 1, 8, .8), ('balance', 22620, -1, 8, .6), ('heap', 24080, 1, 8, .8)]
+
+
+def field(B, X, Y, Z, seed):
+    D = np.full(X.shape, 99.)
+    for x, y, z, a, b, c, t in B:
+        near = (np.abs(X - x) < a * 1.5 + 2) & (np.abs(Y - y) < b * 1.5 + 2) & (np.abs(Z - z) < max(a, c) * 1.5 + 2)
+        if not near.any(): continue
+        p, q, u = X[near] - x, Z[near] - z, Y[near] - y; ct, st = math.cos(t), math.sin(t); p, q = p * ct + q * st, -p * st + q * ct; k = 3.2
+        d = ((np.abs(p) / a) ** k + (np.abs(u) / b) ** k + (np.abs(q) / c) ** k) ** (1 / k) - 1; D[near] = np.minimum(D[near], d * min(a, b, c))
+    return D + .34 * noise(X + Z * .6, Y + Z * .3, 5.5, seed) + .16 * noise(X - Z * .7, Y * 1.2 + X * .2, 2.1, seed + 1)
+
+
+def paint(P, n, seed):
+    e, u, s = P.T; q = e * .8 + s * .6; t1, t2, t3 = noise(q, u + s * .4, 13, seed + 2), noise(q, u * .16, 3.4, seed + 3), noise(e + s, u * 2, 6, seed + 4)
+    C = GOLD + (HONEY - GOLD) * np.clip(.35 + .9 * t1, 0, 1)[:, None]; C = C + (PALE - C) * (S(.05, .45, t3) * .5 + S(.5, .9, n[:, 1]) * .35)[:, None]; C = C + (RUST - C) * (S(.15, .45, -t1) * .35)[:, None]
+    C = C + (INK - C) * (S(.22, .48, t2) * S(.6, .2, np.abs(n[:, 1])) * .45)[:, None]; C = C + (LICHEN - C) * (S(.2, .45, t3) * S(.1, .5, n[:, 1]) * .35)[:, None]; return C + (SHADE - C) * (S(-.15, -.75, n[:, 1]) * .55)[:, None]
+
+
+def build(F, name, B, seed):
+    from skimage.measure import marching_cubes
+    A_ = np.array(B); lo = (A_[:, :3] - np.c_[A_[:, 3], A_[:, 4], A_[:, 3]]).min(0) - 2; hi = (A_[:, :3] + np.c_[A_[:, 3], A_[:, 4], A_[:, 3]]).max(0) + 2; lo[1] = -5.; out = []
+    for c in CELLS.get(name, (1.0, 1.9, 3.6)):
+        gx, gy, gz = (np.arange(lo[k], hi[k] + c, c) for k in range(3)); X, Y, Z = np.meshgrid(gx, gy, gz, indexing='ij'); D = field(B, X, Y, Z, seed)
+        for k in (0, -1): D[k] = np.maximum(D[k], .5); D[:, k] = np.maximum(D[:, k], .5); D[:, :, k] = np.maximum(D[:, :, k], .5)
+        A, I, _, _ = marching_cubes(D, 0., spacing=(c, c, c), gradient_direction='ascent'); A += [gx[0], gy[0], gz[0]]; f = np.cross(A[I[:, 1]] - A[I[:, 0]], A[I[:, 2]] - A[I[:, 0]]); vol = (A[I[:, 0]] * f).sum()
+        if vol < 0: I = I[:, [0, 2, 1]]; f = -f
+        I = I[A[I][:, :, 1].max(1) > -3.4]; keep = np.unique(I); new = np.zeros(len(A), int); new[keep] = np.arange(len(keep)); A, I = A[keep], new[I]; f = np.cross(A[I[:, 1]] - A[I[:, 0]], A[I[:, 2]] - A[I[:, 0]]); n = np.zeros_like(A); [np.add.at(n, I[:, k], f) for k in range(3)]; n /= np.linalg.norm(n, axis=1, keepdims=True) + 1e-9
+        mean = A
+        for _ in range(max(1, round(1.7 / c))):
+            N = np.zeros_like(A); k = np.zeros(len(A))
+            for a, b in ((0, 1), (1, 2), (2, 0)):
+                for p, q in ((a, b), (b, a)): np.add.at(N, I[:, p], mean[I[:, q]]); np.add.at(k, I[:, p], 1)
+            mean = N / np.maximum(k, 1)[:, None]
+        hollow = ((mean - A) * n).sum(1) / c; shade = np.clip(1 - 1.7 * hollow, .36, 1.06); r = {'levels': []}; F.level(r, A, paint(A, n, seed) * shade[:, None], I=I); out += r['levels']
+    return out
+
+
+def turned(name, deg):
+    """a shape's blocks, its x along a road that heads to this bearing"""
+    a = math.radians(deg - 90); c, s = math.cos(a), math.sin(a); return [(x * c - z * s, y, x * s + z * c, a_, b, c_, t + a) for x, y, z, a_, b, c_, t in SHAPES[name]]
+
+
+def room(B, x, y):
+    """how near its blocks (those lower than 8 m) come to the road's middle, stood at x, y"""
+    P = np.array([(x + q[0], y - q[2], q[3]) for q in B if q[1] - q[4] < 8]); return float((W.near(P[:, 1] / W.R, P[:, 0] / W.KX)[0] - P[:, 2]).min())
+
+
+if __name__ == '__main__':
+    F = V.File(); made = {}; got = []
+    for i, (n, m, sd, gap, sunk) in enumerate(SPOTS):
+        deg = round(W.head(m) / 45) * 45 % 180 if n in ('row', 'gate', 'dome') else {'tower': 0, 'crown': 0}.get(n, (i % 2) * 90); key = (n, deg)
+        if key not in made: B = turned(n, deg); made[key] = (B, build(F, n, B, 100 + 7 * len(made)))
+        B, L = made[key]; off = 4.
+        while off < 60 and room(B, *W.xy(*W.at(m, sd * off))) < gap: off += .5
+        la, lo = W.at(m, sd * off); x, y = W.xy(la, lo); z = min(W.ground(*W.ll(x + a * 5, y + b * 5)) for a, b in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1))); F.rocks.append({'name': f'{n}{i}{SKIN}', 'at': [la, lo], 'y': round(z - sunk, 2), 'levels': L}); got.append((off, n, m, round(z - W.ele(m), 1)))
+    print(len(made), 'shapes; middle, metres out, over the road:', got); F.save(OUT)

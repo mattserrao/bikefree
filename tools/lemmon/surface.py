@@ -31,13 +31,13 @@ def fields():
 
 def paint(F):
     x, y, h, sl, r, m, side, past = (F[k] for k in ('x', 'y', 'h', 'sl', 'r', 'm', 'side', 'past')); mix = lambda A, B, k: A + (B - A) * np.clip(k, 0, 1)[..., None]; one = np.ones(h.shape + (3,)); a, b, c = fbm(x, y, 420, 61), fbm(x, y, 130, 62), fbm(x, y, 48, 63); z = h + 55 * a + 25 * b
-    C = one * rgb('#b27a4c'); A = np.zeros(h.shape)
+    C = one * rgb('#a98260'); A = np.zeros(h.shape)
     def lay(col, k): nonlocal C, A; k = np.clip(k, 0, 1); C = mix(C, col, k); A = np.maximum(A, k) if A.any() else k
     belt = lambda lo, hi, w=35: S(lo - w, lo + w, z) * S(hi + w, hi - w, z)
-    lay(mix(one * rgb('#bb7d4c'), rgb('#a3663f'), S(-.15, .3, b)), belt(-1e4, OAK) * (.50 + .30 * S(-.1, .25, c + .5 * b))); lay(mix(one * rgb('#c0a45e'), rgb('#a88c4c'), S(-.12, .25, c)), belt(OAK, GOLD) * .62)
-    lay(mix(one * rgb('#c99a58'), rgb('#b08048'), S(-.15, .2, b)), belt(GOLD, PINE) * (.40 + .40 * S(-.15, .2, c + .4 * b))); lay(mix(one * rgb('#9a6a40'), rgb('#7f5836'), S(-.15, .2, c)), belt(PINE, FIRS, 26) * (.55 + .25 * S(-.2, .1, b)))
+    lay(mix(one * rgb('#a98260'), rgb('#946c4e'), S(-.15, .3, b)), belt(-1e4, OAK) * (.50 + .30 * S(-.1, .25, c + .5 * b))); lay(mix(one * rgb('#ada06e'), rgb('#948657'), S(-.12, .25, c)), belt(OAK, GOLD) * .62)
+    lay(mix(one * rgb('#b99a68'), rgb('#a08158'), S(-.15, .2, b)), belt(GOLD, PINE) * (.40 + .40 * S(-.15, .2, c + .4 * b))); lay(mix(one * rgb('#866a4e'), rgb('#6f563f'), S(-.15, .2, c)), belt(PINE, FIRS, 26) * (.55 + .25 * S(-.2, .1, b)))
     lay(mix(one * rgb('#4f5f2c'), rgb('#6d5a36'), S(.02, .3, c + .4 * b)), belt(FIRS, 1e4, 26) * .45)
-    lay(mix(one * rgb('#d2a868'), rgb('#e0bd80'), S(-.1, .2, c)), S(.75, 1.05, sl) * belt(1000, PINE + 40) * .55); lay(one * rgb('#c08c5c'), S(-300, 200, past) * S(FIRS - 60, FIRS - 200, z) * .7)
+    lay(mix(one * rgb('#c4a574'), rgb('#cfb68a'), S(-.1, .2, c)), S(.75, 1.05, sl) * belt(1000, PINE + 40) * .55); lay(one * rgb('#b39272'), S(-300, 200, past) * S(FIRS - 60, FIRS - 200, z) * .7)
     hh, ww = h.shape; P = np.zeros((hh * 2, ww, 3), np.uint8); P[:hh] = np.clip(C, 0, 255); P[hh:, :, 0] = np.clip(A, 0, 1) * 255; os.makedirs(os.path.dirname(PICTURE), exist_ok=True); Image.fromarray(P).save(PICTURE, quality=74, method=6); print(PICTURE.split('/')[-1], (ww, hh * 2), os.path.getsize(PICTURE) // 1024, 'KB', BOX)
 
 

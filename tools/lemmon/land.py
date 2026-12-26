@@ -38,6 +38,11 @@ def shape(X, Y, h):
     hi = road - .5 + rise * o + .010 * np.maximum(o - 45, 0) ** 1.6 + .5 * hump * S(4, 26, o); lo = road - .5 - fall * o - .010 * np.maximum(o - 60, 0) ** 1.6 + .5 * hump * S(4, 26, o); windy = left & (m > 14450) & (m < 16500); lo = np.where(windy, -1e4, lo)
     k = S(250, 110, r); h = h + (np.clip(h, np.minimum(lo, hi), hi) - h) * k; h = h + (road - .5 + .12 * hump * S(10, 24, r) - h) * S(flat + 7, flat - .5, r)
     for a, b, sg, reach, over in PADS: k = S(a - 24, a, m) * S(b + 24, b, m) * (side == sg) * S(reach + 26, reach, r); h = np.where(r > 8, h + (road - .5 + over + .1 * hump - h) * k, h)
+    # the ribs the road is cut through, and the wall last night's rain falls over
+    rib = np.full(h.shape, -1e4); away = S(4, 9, np.abs(m - plan.CREEK) - 24)
+    for a, b, sg, hi_ in plan.CUTS: k = S(a, a + 60, m) * S(b, b - 60, m) * (side == sg); rib = np.maximum(rib, np.where((k > 0) & (r < 120), road - .5 + (hi_ + 3 * noise(X, Y, 90, 61)) * S(8.5, 15.5, r) * S(120, 48, r) * k * away - .5 * np.maximum(r - 48, 0), -1e4))
+    h = np.where(r > 8, np.maximum(h, rib), h)
+    q = plan.FALL; z = float(R.P[int(q['at'] / 5), 2]); u = np.abs(m - q['at']); back = q['off'] + 6 + 10 * S(38, 26, u); wall = S(back, back + 11, r + 5 * noise(X, Y, 40, 63) * S(30, 50, u)); k = S(q['halfM'] + 40, q['halfM'], u) * (side > 0) * S(230, 130, r); h = np.where(r > 13, h + (z - 1. + (q['high'] + .16 * np.maximum(r - 46, 0) - 3.2 * S(10, 0, u)) * wall - h) * k * S(13, 19, r), h)
     # Molino's creek: a hollow across the road, a culvert's width below it
     cx, cy, cz = R.P[int(plan.CREEK / 5)]; gx, gy = R.g[int(plan.CREEK / 5)]; along = (X - cx) * gx + (Y - cy) * gy; across = (X - cx) * gy - (Y - cy) * gx; along = along + 7 * np.sin(across / 23) * S(12, 40, np.abs(across)); bed = cz - 3.4 + np.where(across < 0, across * .03, across * .02); k = S(13, 4, np.abs(along)) * S(190, 120, np.abs(across)); h = h + (np.minimum(h, bed + np.maximum(np.abs(along) - 4, 0) * .4) - h) * k
     # behind the finish: a few metres of meadow, then the mountain falls to the desert in the north

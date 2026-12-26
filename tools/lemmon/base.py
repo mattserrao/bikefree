@@ -11,7 +11,7 @@ def apply(S, api):
     END, FIN, zones, climbs, US = (api[k] for k in ('END', 'FIN', 'zones', 'climbs', 'US'))
     S['timeOfDay'] = 'morning'; S['switchbacks'] = False; S['placeTrim'] = True; S['placeLodM'] = [110, 340]; S['placeReachM'] = {}; S['keepClear'] = True; S['noHerds'] = True; S['coastRocks'] = False
     for k in ('paving', 'treeRows', 'viewLanes', 'boards', 'lookouts', 'place', 'roadsidePeople'): S[k] = []
-    S.pop('osm', None); S['places'] = {'buildingsM': 0, 'liftsM': 0, 'powerM': 0, 'landcoverCellM': 20, 'trimM': 5.2}; S['terrainBuild'] = {'note': 'built by tools/lemmon/land.py'}; S['roadStub'] = {'lengthM': 4, 'markings': 'us'}; S.pop('roadAlign', None)
+    S.pop('osm', None); S['places'] = {'buildingsM': 0, 'liftsM': 0, 'powerM': 0, 'landcoverCellM': 20, 'trimM': 5.2}; S['terrainBuild'] = {'note': 'built by tools/lemmon/land.py'}; S['roadStub'] = {'lengthM': 4, 'markings': 'us'}; S['roadAlign'] = {'turns': {'minRadiusM': 10, 'maxShiftM': 4, 'marginM': 25}}
     S['homes'] = {'set': 'summerhaven', 'map': False, 'seed': 77, 'yards': False, 'place': []}; S['rocks'] = {'kind': 'granite', 'amount': 0, 'crags': 0, 'veg': 0, 'sizeM': 9}; S['scrub'] = {**S['scrub'], 'perHa': 60}
     S['palette'] = {**S['palette'], 'grass': '#8c8450', 'meadow': '#b09a5e', 'rock': '#b8915f', 'cliff': '#a98253', 'cutRock': '#c09a66', 'scree': '#c0a071', 'sand': '#c79c6c', 'forest': '#3f5230', 'canopy': '#384a2b', 'farTint': '#a3a6bb', 'farTintAmount': .3, 'shrub': '#6f7240'}
     S['weather'] = {'presets': ['clear', 'clouds', 'rain'], 'labels': {'clear': 'A morning after rain', 'clouds': 'Thunderheads building', 'rain': 'Monsoon rain'}}
@@ -23,6 +23,7 @@ def apply(S, api):
     Z = V['zones']; mix = {'desert': {'saguaro': .50, 'paloverde': .36, 'ocotillo': .14}, 'oak': {'roverella': .55, 'leccio': .30, 'olivo': .15}, 'gold': {'olivo': .4, 'cipresso': .3, 'scots': .3}, 'pine': {'scots': .72, 'arolle': .28}, 'fir': {'aspruce': .55, 'afir': .45}}
     Z.update(dryBelowM=0, bands=[{'maxM': 1125, 'mix': mix['desert']}, {'maxM': 1300, 'mix': mix['oak']}, {'maxM': 1680, 'mix': mix['gold']}, {'maxM': 1800, 'mix': mix['pine']}, {'mix': mix['fir']}], broadleaf=mix['oak'], conifer=mix['pine'], alpine=mix['fir'], evergreen=mix['oak'], town={'paloverde': .7, 'saguaro': .3}, broadleafMaxM=0)
     Z['roles'].update(snag=['scots0', 'arolle0'], regrowth=['olivo0', 'olivo1'], giants='saguaro|scots|aspruce'); Z['stands'] = [{'fromM': a, 'toM': b, 'reachM': 190, 'share': k, 'mix': q} for a, b, k, q in STANDS]
+    S['kits'] = ['models/nextregions/lemmon.json']; S['place'].append(api['put']('lm_torre', 18400, 'right', 24, clearM=10, keep=True))      # (an empty list of placed models would hide the rock, people and animals too)
     S['packs'] = ['sonora', 'italia', 'alps', 'kaap']
     # ---- the road: a mountain highway, dark and patched low down, a yellow middle line and no line at its edges
     S['road'] = {'markings': 'us', 'surface': 'worn', 'zones': [{'fromM': a, 'toM': b, 'surface': 'worn', 'tone': t, 'warm': w, 'pavedM': 7., 'centre': 1, 'edges': False, 'patches': q} for a, b, t, w, q in ((0, 5700, 1.10, .06, .12), (5700, 12600, 1.18, .05, .30), (12600, 17000, 1.24, .08, .14), (17000, 25900, 1.02, .02, .22), (25900, END, .96, .02, .05))]}
