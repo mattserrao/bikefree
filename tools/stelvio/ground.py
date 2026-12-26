@@ -88,7 +88,7 @@ def gardens():
     p = os.path.join(ROOT, 'routes/scenes/stelvio-places.bin.gz'); magic, H, body = read(p); L = H['landcover']
     if NOTE in H.get('provenance', {}).get('edits', []): return
     a = np.frombuffer(body, np.uint8, L['nx'] * L['ny']).reshape(L['ny'], L['nx']).copy(); J, I = np.nonzero(a == 10); lat, lon = L['north'] - (J + .5) * L['cellM'] / L['mlat'], L['west'] + (I + .5) * L['cellM'] / L['mlon']; a[J, I] = 4
-    J, I = np.mgrid[0:L['ny'], 0:L['nx']]; lat, lon = L['north'] - (J + .5) * L['cellM'] / L['mlat'], L['west'] + (I + .5) * L['cellM'] / L['mlon']; d = np.hypot((lat - PEAK[0]) * K, (lon - PEAK[1]) * KX); a[(d < 1900) & (a != 8)] = 7; write(p, magic, H, a.tobytes(), NOTE); print('gardens to grass; bare rock under the Ortler')
+    J, I = np.mgrid[0:L['ny'], 0:L['nx']]; lat, lon = L['north'] - (J + .5) * L['cellM'] / L['mlat'], L['west'] + (I + .5) * L['cellM'] / L['mlon']; d = np.hypot((lat - PEAK[0]) * K, (lon - PEAK[1]) * KX); a[(d < 1900) & (a != 8)] = 7; r = near(lat, lon)[0]; low = np.vectorize(way.ground)(lat[::4, ::4], lon[::4, ::4]).repeat(4, 0).repeat(4, 1)[:a.shape[0], :a.shape[1]]; a[(r > 300) & (low < 1800) & (lat < 46.565) & np.isin(a, (4, 5, 6, 13))] = 2; write(p, magic, H, a.tobytes(), NOTE); print('gardens to grass; bare rock under the Ortler')
 
 
 if __name__ == '__main__':

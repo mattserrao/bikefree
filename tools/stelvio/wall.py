@@ -2,11 +2,11 @@
 from . import way
 from .bends import BAYS
 
-WOODS, UPPER = (11560, 15470), (16980, 24186)
+WOODS, UPPER = (11560, 16975), (16980, 24186)
 
 TIP = (23420, 23780)
 STEP, FLOAT, MESH = 'verge-step', 'road-floating', 'mesh-coarse'
-DROPS = [(11600, 11660, (STEP, MESH)), (12240, 12480, (STEP, FLOAT, MESH)), (13700, 13870, (STEP, FLOAT, MESH)), (14600, 15190, (STEP, FLOAT, MESH)), (17470, 17520, (STEP, FLOAT, MESH)), (18260, 18440, (STEP, FLOAT, MESH)), (19150, 19340, (STEP, FLOAT, MESH)), (19910, 20300, (STEP, FLOAT, MESH)), (21450, 21580, (STEP, FLOAT, MESH)), (22270, 22400, (FLOAT, MESH))]      # (as tools/qc_course.mjs names them; road-buried is never let through)
+DROPS = [(11600, 11660, (STEP, MESH)), (12240, 12480, (STEP, FLOAT, MESH)), (13700, 13870, (STEP, FLOAT, MESH)), (14600, 15190, (STEP, FLOAT, MESH)), (16390, 16410, (MESH,)), (17470, 17520, (STEP, FLOAT, MESH)), (18260, 18440, (STEP, FLOAT, MESH)), (19150, 19340, (STEP, FLOAT, MESH)), (19910, 20300, (STEP, FLOAT, MESH)), (21450, 21580, (STEP, FLOAT, MESH)), (22270, 22400, (FLOAT, MESH))]      # (as tools/qc_course.mjs names them; road-buried is never let through)
 
 def hill(side, a, b):      # stretches of a leg with the mountain on this side: no wall there, whatever little hollow the land has
     from . import BENDS
@@ -26,7 +26,7 @@ def legs(a, b):      # between the bends' tips: at the tip itself the ground sta
 def apply(S, api):
     grey = {'color': '#77736c', 'cope': '#96928a', 'side': 'fall', 'offM': 4.72, 'parapetM': .74, 'leanM': .45}
     grey['bays'] = [[m, sd, h, round(o - 4.72 - .3, 1)] for m, sd, h, o in BAYS]
-    S['terraceWalls'] = [{'fromM': WOODS[0], 'toM': WOODS[1], **grey, 'verge': '#4c5a34', 'maxM': 17, 'pierM': 0, 'minDropM': 1.2}, {'fromM': UPPER[0], 'toM': UPPER[1], **grey, 'color': '#756f66', 'cope': '#a09a90', 'maxM': 18, 'pierM': 0, 'driftM': 1.5, 'snow': .55}]
+    S['terraceWalls'] = [{'fromM': WOODS[0], 'toM': WOODS[1], **grey, 'verge': '#6f6a5c', 'maxM': 17, 'pierM': 0, 'minDropM': 1.2}, {'fromM': UPPER[0], 'toM': UPPER[1], **grey, 'color': '#756f66', 'cope': '#a09a90', 'maxM': 18, 'pierM': 0, 'driftM': 1.5, 'snow': .55}]
     top = S['terraceWalls'].pop(); S['terraceWalls'] += [{**top, 'toM': TIP[0]}, {**top, 'fromM': TIP[0], 'toM': TIP[1], 'offM': 4.0, 'nearM': 3.5, 'bays': []}, {**top, 'fromM': TIP[1]}]      # (bends 3 and 2: three legs nine metres apart: the walls stand closer to the road)
     q = S['terraceWalls'].pop(0); q['bays'] = [*q['bays'], [14530, 'left', 78, 24.0]]; S['terraceWalls'] += [{**q, 'toM': 14420}, {**q, 'fromM': 14420, 'toM': 14642, 'verge': '#8d887e'}, {**q, 'fromM': 14642}]
     for q in S['terraceWalls'][:3]: q['bays'] = [*q['bays'], [17896, 'left', 72, 18.0]]      # (the terraces at Weisser Knott and Franzenshöhe: the same wall swings out round them)
