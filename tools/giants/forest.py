@@ -37,6 +37,6 @@ def apply(S, api):
     Z['crowns'] = {'giantredwood': [3.5, 22], 'molid': [3.4, 5], 'fag': [5, 4], 'paltin': [6, 5], 'scots': [2, 9]}
     Z['stands'] = [{'fromM': a, 'toM': b, 'reachM': r, 'share': s, 'mix': m} for a, b, r, s, m in ((3950, 5900, 200, .75, {'paltin': .5, 'fag': .3, 'molid': .2}), (7900, 9880, 420, 1, {'scots': 1}), (9900, 10900, 200, .5, {'paltin': .5, 'fag': .5}), (12000, 14050, 160, .6, {'paltin': .5, 'molid': .5}), (15800, 16900, 160, .5, {'paltin': .6, 'fag': .4}))]
     lane = lambda a, b, w: {'fromM': a, 'toM': b, 'widthM': w}
-    S['viewLanes'] = [lane(4330, 5450, 90), lane(10900, 11780, 46), lane(12060, 13980, 40), lane(15640, 15820, 80)]
+    S['viewLanes'] = [lane(4330, 5450, 100), lane(10900, 11780, 46), lane(12060, 13980, 105), lane(15640, 15820, 80)]
     boles = [dict(b) for b in plan.BOLES]; taken = [[b['atM'] + (b.get('longM', 0) / 2), b['right'], b.get('longM', 0) / 2 + b['r'] * 1.7 + 1.5, b['r'] * 1.7 + 1.5] for b in boles] + [list(q) for q in plan.ROOM]
     S['grandTrees'] = {'boles': boles, 'trees': rows(taken), 'phone': {OLD: 'giantredwood0', TALL: 'giantredwood1', YOUNG: 'molid0', TAN: 'fag0', MAPLE: 'paltin0', LOW: 'paltin1', BURNT: 'scots0', SPAR: None, 'avcrown': 'giantredwood0'}}

@@ -9,8 +9,8 @@ const v3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), UP = v3(0, 1, 0)
 /** name → [form, height, reach, leaves' colour (linear)], as in species.js */
 export const AVENUE_KINDS = {
   avold: ['avenueold', 74, 8.0, [.036, .068, .026]], avtall: ['avenueold', 60, 6.0, [.042, .078, .029]], avyoung: ['avenueyoung', 24, 3.6, [.056, .104, .034]],
-  avcrown: ['avenuecrown', 92, 12.5, [.036, .068, .026]], avburnt: ['avenueburnt', 48, 2.6, [.105, .200, .040]], avspar: ['avenuespar', 19, 1.4, [.1, .1, .1]],
-  avtanoak: ['tanoak', 13, 5.6, [.066, .112, .036]], avmaple: ['mossmaple', 17, 7.4, [.112, .178, .036]], avmaplelow: ['mossmaple', 9.5, 4.8, [.125, .195, .038]],
+  avcrown: ['avenuecrown', 92, 12.5, [.036, .068, .026]], avburnt: ['avenueburnt', 48, 2.6, [.078, .150, .034]], avspar: ['avenuespar', 19, 1.4, [.1, .1, .1]],
+  avtanoak: ['tanoak', 13, 5.6, [.044, .074, .028]], avmaple: ['mossmaple', 17, 7.4, [.066, .108, .028]], avmaplelow: ['mossmaple', 9.5, 4.8, [.078, .122, .030]],
 };
 export const AVENUE_BARK = { avenueold: ['#94705a', '#46322a'], avenuecrown: ['#94705a', '#46322a'], avenueyoung: ['#9a6a50', '#523529'], avenueburnt: ['#37302c', '#15110f'], avenuespar: ['#3a332f', '#171311'], tanoak: ['#8c8578', '#5a5348'], mossmaple: ['#7b8054', '#4b4a34'] };
 /** crowns drawn by trees.js' own clump grower: light ones, there are many of them */
@@ -56,8 +56,8 @@ export const AVENUE_FORMS = {
     const { H, r, detail } = o, near = detail === 0, rad = (y) => 1.85 * (1 - .92 * clamp((y - H * .32) / (H * .68))), at = bole(g, r, { H, y0: H * .32, y1: H * .98, rad, S: near ? 18 : 10, rings: 8, k: .10, wrap: 5, lean: 0 }); boughs(g, o, at, rad, [190, 130, 170][detail], .385);
   },
   avenueburnt(g, o) {
-    const { H, R, r, detail, SPRAY } = o, near = detail === 0, rad = taper(H * .0215, H, .55), at = bole(g, r, { H, y1: H * .97, rad, S: near ? 30 : 11, rings: near ? 12 : 7, k: near ? .22 : .15, wrap: 5 }), n = [520, 230, 330][detail];
-    for (let k = 0; k < n; k++) { const u = (k + r()) / n, y = H * (.05 + .93 * u), a = k * GOLD + r() * 1.4, thick = .62 + .38 * Math.sin(u * 23 + a * .3); if (thick < .34) continue; const o = v3(Math.cos(a), 0, Math.sin(a)), z = R * (.17 + .13 * u) * thick * (.8 + .6 * r()) * [1, 1.55, 1.3][detail], p = at(y).addScaledVector(o, rad(y) + z * .35); g.card(p, o.clone().add(v3((r() - .5) * 1.2, .25 + r() * .5, (r() - .5) * 1.2)).normalize(), z, r() * 6.283, SPRAY.fine, v3(o.x * .8, .6, o.z * .8).normalize(), .45 + .45 * r(), r(), H, 1); }      // (new leaves right out of the black bark, all the way up)
+    const { H, R, r, detail, SPRAY } = o, near = detail === 0, rad = taper(H * .0215, H, .55), at = bole(g, r, { H, y1: H * .97, rad, S: near ? 30 : 11, rings: near ? 12 : 7, k: near ? .22 : .15, wrap: 5 }), n = [620, 260, 380][detail];
+    for (let k = 0; k < n; k++) { const u = (k + r()) / n, y = H * (.13 + .85 * u), a = k * GOLD + r() * 1.4, thick = .62 + .38 * Math.sin(u * 23 + a * .3); if (thick < .34) continue; const o = v3(Math.cos(a), 0, Math.sin(a)), z = R * (.11 + .13 * u) * thick * (.8 + .6 * r()) * [1, 1.55, 1.3][detail], p = at(y).addScaledVector(o, rad(y) + z * .35); g.card(p, o.clone().add(v3((r() - .5) * 1.2, .25 + r() * .5, (r() - .5) * 1.2)).normalize(), z, r() * 6.283, SPRAY.tuft, v3(o.x * .8, .6, o.z * .8).normalize(), .45 + .45 * r(), r(), H, 1); }      // (new leaves right out of the black bark, all the way up)
   },
   avenuespar(g, { H, r, detail }) {
     const near = detail === 0, rad = taper(H * .048, H * 1.7, .5), at = bole(g, r, { H, y1: H * (.80 + .12 * r()), rad, S: near ? 22 : 9, rings: near ? 8 : 5, k: .22, wrap: 4, lean: .05 }), top = at(H * .86);

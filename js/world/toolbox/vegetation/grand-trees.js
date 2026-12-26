@@ -90,7 +90,7 @@ function stump(P, b, far) {
 export class GrandTrees {
   constructor(parent, cfg, { frameAt, heightAt, low = false }) {
     this.group = new THREE.Group(); this.group.name = 'Grand trees'; parent.add(this.group); this.reach = cfg.reachM || 420; this.list = [];
-    const P = { bark: COL(cfg.color || '#8d6a55'), dark: COL(cfg.color2 || '#35251e'), moss: COL(cfg.moss || '#566a2c'), char: COL('#141110'), wood: COL('#8a5a40'), earth: COL('#6a4634') };
+    const P = { bark: COL(cfg.color || '#8d6a55'), dark: COL(cfg.color2 || '#35251e'), moss: COL(cfg.moss || '#566a2c'), char: COL('#0d0b0a'), wood: COL('#8a5a40'), earth: COL('#6a4634') };
     this.material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .95, metalness: 0, side: THREE.DoubleSide }); this.material.shadowSide = THREE.FrontSide;
     const make = { tunnel, fallen, stump };
     for (const b of cfg.boles || []) {

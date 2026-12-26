@@ -1,0 +1,72 @@
+"""What stands along the way, chapter by chapter: the bridges and the river, the town, the relics of the logging days, the signs, the lanterns of the last grove, the people and the small finds."""
+import math, random
+from . import plan, way
+
+TRUSS, COVERED, CREEK, DYER = (4469, 4565), (5311, 5361), (14528, 14552), (15636, 15766)
+
+
+def apply(S, api):
+    END, FIN, US = api['END'], api['FIN'], api['US']; I = []; R = random.Random(5)
+    def put(asset, m, right, face='road', rot=0, scale=1., **o): I.append({'asset': asset, 'atM': round(m, 2), 'side': 'left' if right < 0 else 'right', 'lat': round(abs(right), 2), 'face': face, **({'rot': rot} if rot else {}), **({'scale': scale} if scale != 1 else {}), **o})
+    sign = lambda a, m, right=6.9, turn=-8, k=1.15: put(a, m, right, 'along', 180 + (turn if right > 0 else -turn), k)      # (its face to whoever comes)
+    deck = lambda m, up=0.: round(way.ele(m) + up, 2)
+    # ---- the river
+    river = lambda n, w, **o: {'path': [list(way.latlon(*way.xz(*plan.ll(x, y)))) for x, y in plan.river(n)[::3]], 'widthM': w, 'color': '#2a4f42', 'shallow': '#5d7f62', 'bar': '#a59d8a', 'foam': .28, 'depthM': 1.55, 'stepM': 14, **o}
+    S['gorgeRiver'] = [river('southFork', 44), river('eel', 66)]
+    # ---- the bridges
+    S['bridges'] = [{'fromM': TRUSS[0], 'toM': TRUSS[1], 'name': 'The old steel bridge', 'style': 'quay'}, {'fromM': COVERED[0], 'toM': COVERED[1], 'name': 'The covered bridge', 'style': 'quay'}, {'fromM': CREEK[0], 'toM': CREEK[1], 'name': 'Creek bridge'}, {'fromM': DYER[0], 'toM': DYER[1], 'name': 'Dyerville Bridge', 'arch': True}]
+    S['bridgeColors'] = {'structure': '#b9b2a2', 'rail': '#c4bdac'}
+    for m in (4493, 4541): put('truss', m, .01, 'along', y=deck(m), lean=0, foot=False)
+    put('pier', 4517, .01, 'along', y=deck(4517), foot=False); put('covered', 5336, .01, 'along', y=deck(5336), foot=False); [put('pier', m, .01, 'along', y=deck(m), foot=False) for m in (5312, 5360)]
+    # ---- signs
+    sign('sg_avenue', 46, 7.4); sign('sg_tree', 2790); sign('sg_river', 4392); sign('sg_fallen', 6556); sign('sg_burn', 7962); sign('sg_mill', 9990); sign('sg_elk', 12030, -7.2); sign('sg_dyer', 14470); sign('sg_founders', 14985, 7.4, k=1.3); sign('sg_last', 17990)
+    # ---- 1 fog: what one hardly sees
+    put('owl', 1010, -8.6, scale=1.25); put('bench', 652, -7); put('rails', 420, 7.4, 'road')
+    for m in range(424, 480, 4): put('rails', m, 7.4)
+    # ---- 2 the tree
+    for k, (m, r, a) in enumerate(((2940, 7.4, 200), (2944, 8.6, 160), (3008, -8.6, 20), (3040, 7.6, 190))): put(f'walker{k}', m, r, rot=a)
+    put('bench', 3052, 8.4); put('slab', 2895, -10.5, 'along', 180 + 24, 1.25)
+    for m in range(2860, 2972, 4): put('rails', m, -7.2); put('rails', m, 7.2) if m > 2900 else None
+    # ---- 3 the river bar: canoes, tents, a fire, driftwood
+    for a, m, r, t in (('canoe0', 4400, -24, 60), ('canoe1', 4404, -27, 48), ('canoe2', 4640, 22, 100), ('canoe0', 4700, 34, 20), ('canoe1', 5260, 30, 70), ('tent', 4740, 26, 30), ('tent', 4752, 33, -20), ('tent', 4730, 36, 60), ('driftwood', 4660, 40, 20), ('driftwood', 4830, 44, 70), ('driftwood', 5180, 42, 140), ('driftwood', 4380, -36, 50), ('driftwood', 3700, -44, 30)): put(a, m, r, rot=t, scale=1.2)
+    for k in range(26): m = R.choice((R.uniform(4350, 4450), R.uniform(4590, 5290))); put(f'rocks{k % 2}', m, (-1 if m < 4450 else 1) * R.uniform(22, 60), rot=R.uniform(0, 360), scale=round(R.uniform(.7, 1.7), 2))
+    # ---- 4 the fallen giant
+    put('walker2', 6700, 4.6, rot=8); put('walker3', 6702, 5.0, rot=-20); put('slug', 7012, 7.4, rot=8, scale=1.3); put('bench', 6804, -7)
+    # ---- 6 the logging show
+    put('donkey', 10190, 13, rot=24, scale=1.2); put('logdeck', 10262, 13.5, 'along', 0, 1.0); put('logdeck', 10560, -14, 'along', 0, 1.1); put('slab', 10460, 9.4, 'along', 180, 1.2)
+    # ---- 7 the town
+    T0, T1 = plan.TOWN; put('townbear', T0 + 26, 9.2, 'along', 180 - 26, 1.0); put('store', 11262, 15.5); put('bears', 11236, -9.4, scale=1.25); put('bear', 11304, 9, scale=1.2); put('bear', 11420, -8.8, scale=1.15); put('bear', 11040, 8.6, scale=1.1); put('slab', 11330, 10, 'road', 0, 1.2); put('logdeck', 11690, 17, 'along', 4, 1.0)
+    S['homes'] = {'set': 'redwoodtown', 'seed': 7, 'place': [{'asset': a, 'atM': m, 'side': sd, 'offM': o, 'turn': t} for a, m, sd, o, t in (
+        ('rt_watertower', 10965, 'left', 24, 0), ('rt_cabin', 10990, 'right', 15, 4), ('rt_craftsman', 11022, 'left', 14, 0), ('rt_victoria', 11062, 'right', 15, 0), ('rt_burl', 11082, 'left', 12, 0), ('rt_chapel', 11128, 'right', 19, 0), ('rt_front', 11122, 'left', 11.5, 0), ('rt_gas', 11176, 'left', 13, 0), ('rt_front2', 11210, 'right', 12, 0), ('rt_motel', 11290, 'left', 15, 0),
+        ('rt_front', 11338, 'right', 12, 0), ('rt_craftsman', 11374, 'right', 14, 0), ('rt_front2', 11352, 'left', 12, 0), ('rt_victoria', 11396, 'left', 15, 0), ('rt_cabin', 11412, 'right', 15, -4), ('rt_craftsman', 11452, 'left', 15, 0), ('rt_cabin', 11466, 'right', 17, 8), ('rt_mill', 11606, 'right', 26, 0), ('rt_watertower', 11650, 'right', 17, 0), ('rt_cabin', 11520, 'left', 18, -6))]}
+    for m in (11008, 11096, 11150, 11230, 11312, 11366, 11440, 11498): put('lantern', m, -6.2 if (m // 2) % 2 else 6.2)
+    # ---- 8 the elk's meadow: a rail fence along its edge, open where they cross
+    for a, b in ((12036, 12600), (13340, 13500), (13640, 13980)):
+        for m in range(a, b, 4): put('rails', m, -7.4)
+    # ---- 9 Founders Grove
+    G = plan.GROVE + 14; put('huggers', G - 1, 5.2, 'away', scale=1.05)
+    for k, (m, r, a) in enumerate(((15266, -8, 200), (15268, -9.2, 170), (15352, 8, 150), (15238, 8.4, 190), (15440, -7.6, 10))): put(f'walker{k}', m, r, rot=a)
+    for m in range(15250, 15286, 4): put('boardwalk', m, 8.4); 
+    for m in range(15334, 15420, 4): put('boardwalk', m, 8.4)
+    put('bench', 15390, -7); put('slab', 15205, 9.6, 'along', 180 - 20, 1.25); put('cub', 15405, -6.2, 'away', scale=1.2, up=3.4, held=False)
+    # ---- 11 the last grove: lanterns on posts, candles at the feet of the boles
+    for k, m in enumerate(range(18240, int(END) - 20, 34)): put('lantern', m, 5.7 if k % 2 else -5.7, scale=1.1)
+    for m in range(18620, int(END), 13): put('candle', m, R.choice((-1, 1)) * R.uniform(5.0, 7.4), rot=R.uniform(0, 360), scale=round(R.uniform(1, 1.5), 2))
+    for b in plan.BOLES:
+        if b['atM'] > 18600:
+            for a in (-1.1, -.35, .4, 1.1): put('candle', b['atM'] + math.sin(a) * (b['r'] * 1.75 + .5), b['right'] - math.copysign(math.cos(a) * (b['r'] * 1.75 + .5), b['right']), scale=1.3)
+    S['roadKit'] = {'kit': 'models/giants/street.json', 'items': I, 'lie': {'rails': 4, 'boardwalk': 4}, 'bare': [[4400, -25, 9], [4745, 30, 13], [10190, 13, 8], [10262, 13, 10], [10560, -14, 10], [11690, 17, 11], [T0 + 26, 9.2, 4], [G, 7, 5], [2940, 7.6, 5]]}
+    S['kits'] = ['models/nextregions/redwoods.json']; S['place'] = [api['put']('rw_picknick', m, sd, l, clearM=3) for m, sd, l in ((4760, 'right', 20), (4775, 'right', 23), (11500, 'right', 11), (15222, 'left', 11), (640, 'right', 18))] + [api['put']('rw_laster', 11560, 'right', 9.5, facing='along', clearM=5), api['put']('rw_laster', 10330, 'right', 11, facing='along', clearM=5)]
+    S['paving'] = [{'fromM': 11230, 'toM': 11300, 'reachM': 9, 'color': '#8d8272', 'mesh': False, 'town': False}]
+    # ---- the road: smooth in the fog, patched under the trees, worn planks' colour in town
+    api['zones'](S, (0, 4460, {'surface': 'worn', 'tone': .96, 'pavedM': 6.2, 'centre': 1, 'patches': .25}), (4460, 5900, {'surface': 'worn', 'tone': 1.14, 'pavedM': 6.2, 'centre': 1, 'patches': .1}), (5900, 10900, {'surface': 'patched', 'tone': 1.0, 'pavedM': 6.2, 'centre': 1, 'patches': .4}), (10900, 11800, {'surface': 'fresh', 'tone': 1.05, 'pavedM': 7.4, 'edges': True, 'centre': 1}), (11800, 14900, {'surface': 'worn', 'tone': 1.08, 'pavedM': 6.2, 'centre': 1, 'patches': .2}), (14900, END, {'surface': 'fresh', 'tone': .95, 'pavedM': 6.2, 'centre': 1}))
+    # ---- race and people: crowds only at the start, in town and at the finish; elsewhere a handful, or nobody
+    D = S['raceDay']; c = lambda a, b, per, rows, cheer, name, **o: {'fromM': a, 'toM': b, 'perM': per, 'rows': rows, 'cheer': cheer, 'name': name, 'flags': .1, **o}
+    D['crowd'] = [c(6, 90, .5, 2, .8, 'Myers Flat'), c(11180, 11342, .55, 2, .9, 'Weott', barrier=False), c(15244, 15262, .5, 1, .8, 'Founders Grove', barrier=False), c(FIN - 90, END - 2, .9, 2, .95, 'The last grove')]
+    D['barriers'] = [{'fromM': 0, 'toM': 60}, {'fromM': FIN - 88, 'toM': END}]; D['paint'] = []
+    for k in ('camps', 'helicopter', 'perches'): D.pop(k, None)
+    S['boards'] = [b for b in S['boards'] if b.get('atM', 0) > 1e9]
+    S['roadsidePeople'] = [{'atM': 4746, 'side': 'right', 'lat': 24, 'count': 7, 'pose': 'sit', 'face': 'around'}, {'atM': 4690, 'side': 'right', 'lat': 31, 'count': 4, 'pose': 'cheer', 'face': 'road'}, {'atM': 11480, 'side': 'right', 'lat': 9, 'count': 4, 'pose': 'talk', 'face': 'around'}, {'atM': 11200, 'side': 'left', 'lat': 8.4, 'count': 4, 'pose': 'cheer', 'face': 'road'}]
+    S['burns'] = [{'name': 'The burned grove', 'lat': way.at(8920)[0], 'lon': way.at(8920)[1], 'lengthM': 2150, 'widthM': 520, 'angle': round(way.head(8920) % 180, 1)}]
+    S['roadStub'] = {'lengthM': 60}
+    S['finishView'] = {'coastM': 26, 'brakeMps2': 3.4, 'side': 'left', 'pushM': 4, 'liftM': 2.5, 'pitchDeg': 14, 'arcM': 7, 'arcUpM': 3, 'bearingDeg': round(way.head(END - 30), 1)}
