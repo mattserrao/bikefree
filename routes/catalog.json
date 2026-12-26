@@ -98022,15 +98022,16 @@
   {
     "id": "olympus",
     "name": "Mount Olympus",
-    "park": "Litochoro → Enipeas gorge → Prionia, Mount Olympus, Macedonia, Greece",
+    "park": "Litochoro → Enipeas gorge → the palace of the gods, Mount Olympus, Greece",
     "file": "routes/parks/olympus.gpx",
     "outAndBack": false,
     "oneWay": true,
     "expectedKm": [
-      17,
-      19.5
+      20.3,
+      21.8
     ],
     "routing": {
+      "note": "the real road to km 17.9, then drawn by tools/olympus/line.py",
       "profile": "car-fast",
       "expect_km": [
         17,
@@ -98062,6 +98063,10 @@
         "Prionia": [
           40.084096,
           22.407055
+        ],
+        "The palace of the gods": [
+          40.066341,
+          22.386519
         ]
       },
       "legs": [
