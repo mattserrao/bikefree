@@ -82,7 +82,9 @@ def cover():
     """village plots and ploughed earth to grass; nothing that needs a tree above Super-Barèges; bare rock where it is steep up there"""
     from far_cover import read, write
     p = os.path.join(ROOT, PLACES); open(p, 'wb').write(raw(PLACES)); magic, H, body = read(p); L = H['landcover']; a = np.frombuffer(body, np.uint8, L['nx'] * L['ny']).reshape(L['ny'], L['nx']).copy(); a[np.isin(a, (5, 10, 12))] = 4; J, I = np.mgrid[0:L['ny'], 0:L['nx']]; la, lo = L['north'] - (J + .5) * L['cellM'] / L['mlat'], L['west'] + (I + .5) * L['cellM'] / L['mlon']
-    H_ = np.vectorize(way.ground)(la[::3, ::3], lo[::3, ::3]).repeat(3, 0).repeat(3, 1)[:a.shape[0], :a.shape[1]]; x = (lo - way.LO0) * KX; a[((H_ > 1520) | (x > plan.xy(*way.at(11080))[0])) & np.isin(a, (1, 2, 3))] = 4; a[(H_ > 1240) & np.isin(a, (1, 3))] = 2; write(p, magic, H, a.tobytes(), NOTE); print('cover')
+    H_ = np.vectorize(way.ground)(la[::3, ::3], lo[::3, ::3]).repeat(3, 0).repeat(3, 1)[:a.shape[0], :a.shape[1]]; x = (lo - way.LO0) * KX; a[((H_ > 1520) | (x > plan.xy(*way.at(11080))[0])) & np.isin(a, (1, 2, 3))] = 4; a[(H_ > 1240) & np.isin(a, (1, 3))] = 2; m = plan.SKI[0] + 66; s = 1 if plan.hut(m, -1)[0] == 'right' else -1
+    H['lifts'] = [{'kind': 'chair_lift', 'name': 'Télésiège', 'pts': [[round(float(v), 7) for v in way.at(m, s * q)] for q in (21, -140, -330, -560)]}]; H['power'] = []      # (one chairlift, from the house at Super-Barèges over the road and up the slope: the map's twenty-three stood about as white sheds)
+    write(p, magic, H, a.tobytes(), NOTE); print('cover, one lift')
 
 
 if __name__ == '__main__':

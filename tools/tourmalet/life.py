@@ -7,6 +7,7 @@ def apply(S, api):
     it = adder(S); R = S['raceDay']; base = R['crowd'][0]; END = way.END; up = way.uphill; mk = lambda a, b, per, rows, cheer, name, **o: {**base, 'fromM': a, 'toM': b, 'perM': per, 'rows': rows, 'cheer': cheer, 'name': name, **o}
     R['crowd'] = [mk(4, 190, .8, 2, .85, 'Luz-Saint-Sauveur'), mk(7112, 7352, .8, 2, .9, 'Barèges'), mk(plan.SKI[0] + 2, plan.SKI[1] - 2, .7, 1, .9, 'Super-Barèges', sides=up(11260))]
     marks = [17290, 17955, 18330, 18560]; R['crowd'] += [mk(a + 18, b - 18, 1.0, 2, .95, 'Derniers lacets', sides=up((a + b) / 2)) for a, b in zip(marks, marks[1:])] + [mk(18566, END, 1.3, 3, .98, 'Col du Tourmalet')]
+    R['flags'] = [['v', '#0055a4', '#f4f5f0', '#ef4135'], ['h', '#2f7a4a', '#f2cf1c'], ['v', '#0055a4', '#f4f5f0', '#ef4135'], ['h', '#f2cf1c', '#1f4f9a']]      # (France; two of the fans' own: none of them another country's)
     R['barriers'] = [{'fromM': 0, 'toM': 192}, {'fromM': 7110, 'toM': 7354}, {'fromM': 18560, 'toM': END}]; S['noGantryM'] = [END - 40, END - 60]
     for m, n in ((14630, 6), (15070, 5), (15260, 5), (15440, 5), (16600, 6), (16930, 7), (17275, 7)): people(S, (m + 22, up(m + 22), [6, 8], 10, n, 'cheer', 'road')); it(f'tm_drapeau{m % 3}', m + 26, up(m + 26), 9.5)
     for m in (15090, 16960, 17650): it('tm_tente', m, up(m), 13)

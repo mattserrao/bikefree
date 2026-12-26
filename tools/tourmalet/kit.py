@@ -218,7 +218,7 @@ def flag(seed, cols, hor=False):
                 k = len(cols) if hor else 1; y0, y1 = y + H * (1 - (j + 1) / k), y + H * (1 - j / k); m.quad((a[0], y0, a[1]), (b[0], y0, b[1]), (b[0], y1, b[1]), (a[0], y1, a[1]), c, both=True)
         return m
     return f
-thing('tm_drapeau0', 460, 0)(flag(85, ('#22408c', '#f4f5f0', '#c8283a'))); thing('tm_drapeau1', 460, 0)(flag(86, ('#c8281f', '#f2cf1c', '#c8281f'), True)); thing('tm_drapeau2', 460, 0)(flag(87, ('#f2cf1c', '#f2cf1c', '#f2cf1c')))
+thing('tm_drapeau0', 460, 0)(flag(85, ('#22408c', '#f4f5f0', '#c8283a'))); thing('tm_drapeau1', 460, 0)(flag(86, ('#2f7a4a', '#f2cf1c'), True)); thing('tm_drapeau2', 460, 0)(flag(87, ('#f2cf1c', '#f2cf1c', '#f2cf1c')))
 
 
 @thing('tm_tente', 420)

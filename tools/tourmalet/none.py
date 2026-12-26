@@ -13,7 +13,7 @@ def main():
         p = np.array(b[2], float).reshape(-1, 2) / 10; x, y = p.T; area = abs(np.dot(x, np.roll(y, 1)) - np.dot(y, np.roll(x, 1))) / 2; m, r, sd = way.metre(b[0], b[1]); q = None; X, Y = plan.xy(b[0], b[1]); edge = min(way.metre(*plan.ll(X + u, Y + v))[1] for u, v in zip(x, y)) if r < 120 else r
         if (m < 500 or 6880 < m < 7500) and edge < 24: q = 'the street'
         elif m > 10380 and r < 700: q = 'the open valley'
-        elif edge < 11: q = 'on the verge'
+        elif edge < 34: q = 'by the road: our own farms stand there'
         elif min(t.query(np.c_[X + x, Y + y])[0].min() for t in W) < 12: q = 'in the water'
         elif area > 300 and r < 420: q = 'a slab'
         elif np.hypot(X - plan.CASTLE[0], Y - plan.CASTLE[1]) < 70: q = 'the castle'
