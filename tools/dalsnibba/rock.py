@@ -34,13 +34,12 @@ def pieces():
     return out
 
 
-WEEP = [(4470, 4640, 'left'), (7330, 7490, 'left')]      # meltwater comes over the wall
+WEEP = [(4470, 4640, 'left')]      # meltwater comes over the wall: wet and dark, no white strips
 
 
 def apply(S, api):
     P = S['place']; R = random.Random(77); P[:] = [q for q in P if q['asset'] not in ('no_tind', 'no_varde')]
-    S['rockCuts'] = [dict(fromM=a, toM=b, side=sd, color='#3a4043' if a < 9000 else '#43484a', color2='#5b6163' if a < 9000 else '#666b6d', deepM=1.0, bedM=(1.2, 2.3, 1.6)[i % 3], jointM=(5.5, 9, 7)[i % 3], backM=9, maxM=6.5 if a < 5000 else 8.5, minM=1.6, wet=.45 if a < 11000 else .25, seed=i, phone=.6, **({'plain': True} if not i else {})) for i, (a, b, sd) in enumerate(sorted([q for q in pieces() if not any(q[0] < y + 40 and q[1] > x - 40 for x, y, _ in WEEP)] + WEEP))]
-    S['weepWall'] = [{'fromM': a + 12, 'toM': b - 12, 'side': sd, 'footM': 7.2, 'highM': 8, 'leanM': 1.2, 'everyM': 6, 'full': [{'atM': (a + b) / 2, 'wideM': 5, 'outM': 1.6}, {'atM': a + 44, 'wideM': 3, 'outM': 1.0}], 'spray': .8, 'seed': k + 3} for k, (a, b, sd) in enumerate(WEEP)]
+    S['rockCuts'] = [dict(fromM=a, toM=b, side=sd, color='#3a4043' if a < 9000 else '#43484a', color2='#5b6163' if a < 9000 else '#666b6d', deepM=(1.5, 1.1, 1.9)[i % 3], bedM=(1.0, 2.6, 1.7)[i % 3], jointM=(5.5, 9, 7)[i % 3], footM=(7.2, 7.8, 7.4)[i % 3], backM=(9, 13, 11)[i % 3], maxM=(5.0, 9.5, 7.0)[i % 3], minM=1.6, wet=.95 if a == 4470 else .45 if a < 11000 else .25, seed=i, phone=.6, **({'plain': True} if not i else {})) for i, (a, b, sd) in enumerate(sorted([q for q in pieces() if not any(q[0] < y + 40 and q[1] > x - 40 for x, y, _ in WEEP + [(7350, 7560, 'left')])] + WEEP))]
     S['groundMesh']['easeM'] = [7, 18]
     for m in range(11350, 17000, 64):      # what the ice left behind
         for _ in range(2):

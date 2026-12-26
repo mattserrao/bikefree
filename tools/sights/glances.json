@@ -1628,7 +1628,7 @@
   {"name":"The fjord wall","fromM":270,"toM":520,"lat":62.0953,"lon":7.1905,"topM":380,"maxDeg":46,"backM":4,"clearM":300,"easeM":60},
   {"name":"Flydalsjuvet","fromM":3336,"toM":3468,"lat":62.111,"lon":7.1853,"topM":0,"maxDeg":64,"backM":5,"riseM":4,"clearM":420,"easeM":46},
   {"name":"Djupvatnet","fromM":16040,"toM":16290,"lat":62.0275,"lon":7.299,"topM":0,"maxDeg":44,"backM":5,"riseM":3,"clearM":0,"easeM":60},
-  {"name":"The edge","fromM":19898,"toM":19976,"lat":62.1100,"lon":7.1880,"topM":0,"maxDeg":14,"backM":6,"liftM":10,"downDeg":9,"wideDeg":-3,"clearM":0,"easeM":28,"outM":30}
+  {"name":"The edge","fromM":19898,"toM":19976,"lat":62.1100,"lon":7.1880,"topM":0,"maxDeg":14,"backM":6,"liftM":5,"downDeg":6,"wideDeg":-3,"clearM":0,"easeM":28,"outM":30}
  ],
  "deathroad": [
   {
