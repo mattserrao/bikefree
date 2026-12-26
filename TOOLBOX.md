@@ -619,6 +619,15 @@ js/world/toolbox/
 | `effects/balloons.js` | `balloons` | [uyuni treatment, 24 Dec 2026] Hot-air balloons low over open country, lit from inside toward evening: `list: [{ atM, side, latM, upM, r, paints, swayM }]`, `homeOnly` (an out-and-back: only on the way home), `riseM: [from, to]`, `glow`, `y`. One draw each |
 | `landmarks/cased-pyramids.js` | `casedPyramids` | [cairo, 25 Dec 2026] Pyramids as they were when new: courses and joints worked out in the shader, gilded tips, or in steps (`steps`); by night a light show that climbs the stone (`show`), a cyclist of light (`rider`), searchlights (`beams`), plain ones on the horizon (`far`). No download, two draws |
 | `effects/rope-hoist.js` | `hoists` | [meteora treatment, 25 Dec 2026] A net with sacks and a man in it, drawn up a cliff on a rope as the rider comes near: `[{ lat, lon, footM, topM, riseM: [from, to], sizeK }]`. Two draws each |
+| `effects/lava-fire.js` | `lavaFire` | [timanfaya treatment, 25 Dec 2026] A volcano that burns: fountains that grow as the ride comes nearer, smoke lit from below, rivers of lava, sparks and ash, and their light on road, rocks and riders. Any volcano (Hawaiʻi, Iceland, Etna) |
+| `effects/lava-river.js` | (code) | [timanfaya] One river of lava as a ribbon; `LAVA_GLSL` for glowing cracks elsewhere |
+| `landscape/lava-tube.js` | `lavaTube` | [timanfaya] The road through a lava tube with lamps, glowing cracks and a lake that mirrors the roof. Cut the land open along it beforehand (`tools/timanfaya/land.py`); in the engine add `bore: { …, halfM: .04, lit: true }` |
+| `landscape/lava-sea.js` | `lavaSea` | [timanfaya] Frozen lava by the slab beside a road, its torn edge as high as wanted. Skin: `js/engine/lava-skin.js` |
+| `landscape/wine-pits.js` | `winePits` | [timanfaya] La Geria's vines, each in a pit of ash behind a half-moon of stones, by the thousand |
+| `landscape/shore-rock.js` | `shoreRock` | [timanfaya] A wall of coloured tuff beds beside a coast road; lava stacks and arches in the surf |
+| `landscape/salt-pans.js` | `saltPans` | [timanfaya] Sea-salt pans on a level terrace, seen from a road above: each basin at its own stage, rows of salt cones (Salinas, Guérande, Maras) |
+| `landscape/hornitos.js` | `hornitos` | [timanfaya] Chimneys of spattered lava beside a road, cold or burning; small `lavaFire.fountains` with `seenM` play on them (Etna, Hawaiʻi, Iceland) |
+| `life/camel-train.js` | `camelTrain` | [timanfaya] Camels in single file with people in their side seats (Merzouga, Dadès) |
 | `effects/ground-steam.js` | `groundSteam` | [hellsgate treatment, 25 Dec 2026] Hot ground that steams beside a road: `vents` that breathe all day and `bursts` that blow while the rider is on their stretch. One draw for the vents, one a burst |
 | `effects/soft-puffs.js` | (code) | [hellsgate treatment] Soft lit puffs in one draw, for steam, dust or smoke: `set(i, x, y, z, birth, high, wide, thick)` |
 | `core/mirror-view.js` | (code) | [uyuni treatment, 24 Dec 2026] A still sheet of water that mirrors whatever stands on it: the scene drawn once more from under the surface. Used by `js/engine/salt-pan.js` |
@@ -660,6 +669,7 @@ js/world/toolbox/
 | `city/street-movers.js` kind `escort` | [kigali] A company that rides beside the rider between two metres of the route (moto-taxis), each with its own place (`off`: m ahead, asset, m aside), sideways by `lats`; gathers and leaves softly. |
 | `road.settRough` | [kigali] Setts of uneven height and tone, some sunk, for a rough cobbled climb (js/engine/one-road.js). Off unless asked. |
 | `js/engine/kigali-trees.js` | [kigali] Trees `jakaranda`, `umuvumu`, `gereveriya`, `umwembe` for `treeRows`. |
+| `js/engine/canary-trees.js` | [timanfaya] `palmacanaria`, `palmajoven`: the stout date palm of the Canaries, for `trees` in routes.js (Teide, Masca, any warm town) |
 | `js/engine/iceland-trees.js` | [dynjandi] Iceland's birch by name for `trees` in routes.js: `dalbirki` (the low tree of a sheltered valley), `kjarrbirki` (its thicket). |
 | `js/engine/british-trees.js` | [hardknott] Trees of northern Britain by name for `trees` in routes.js or `treeRows`: `felloak`, `mossoak`, `parkoak`, `fellash`, `fellsycamore`, `silverbirch`, `beckalder`, `maythorn` (white with may), `greenthorn`, `windthorn`, `intakelarch`. |
 | `tools/build_park_routes.py` `ele_lap`, `seamBend` | [kigali] For a lap: heights given over a stretch, and one even bend where its line lies in a sharp corner (the rider no longer turns on the spot there). Mind `cityBlocks.lightHighM` on high ground: [lowest ground, height held], in metres above the sea; wrong, the lamps light only the road. |

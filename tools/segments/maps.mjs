@@ -510,15 +510,16 @@ export const MAPS = {
       return [...A, ...andeanStage(ctx, 'Masca', 'Ride the Clásica de Teno to the line in Buenavista'), ...standardAchievements(ctx, { name: 'Masca', ride: 22, total: [100, 500], firstKom: 'First summit prize', allKoms: 'King of Teno' })];
     },
   },
-  timanfaya: {
-    kind: 'scene', name: 'Lanzarote', banner: ES,
-    climbs: [{ name: 'Fire Mountains', sub: 'Yaiza → the lava sea', fromM: 1200, toM: 6100, slackM: 300 }],
+  timanfaya: {      // [timanfaya treatment, 25 Dec 2026] the new road: Yaiza → La Geria → the lava → El Golfo → the Fire Mountains
+    kind: 'scene', name: 'Lanzarote', banner: ES, retired: 'retired-timanfaya.json',
+    climbs: [{ name: 'Into the fire', sub: 'El Golfo → the burning crater', fromM: 14700, toM: 20130, slackM: 300 }, { name: 'La Geria', sub: 'Yaiza → the last wine pits', fromM: 2000, toM: 4600, slackM: 300, minAvg: 1.2 }],
     achievements(ctx) {
-      const A = [], { sets } = ctx, c = seg(ctx, 'Fire Mountains');
-      sets.vuelta = [['fuego', 'Montañas del Fuego', 5880], ['blanca', 'Mancha Blanca', 14010], ['geria', 'La Geria', 35000], ['uga', 'Uga', 39300]].map(([i, n, m]) => ctx.atPoint(i, n, m, 80));
-      A.push({ id: 'vuelta', name: 'Lap of fire', description: 'Ride past the Fire Mountains, Mancha Blanca, La Geria and Uga', icon: 'landmark', criteria: visit('vuelta') });
-      if (c) A.push({ id: 'climb', name: 'Hot tarmac', description: 'Climb from Yaiza into the lava', icon: 'kom', criteria: c });
-      return [...A, ...andeanStage(ctx, 'Lanzarote', 'Finish the Vuelta de Fuego in Yaiza'), ...standardAchievements(ctx, { name: 'Lanzarote', ride: 42, total: [100, 500], firstKom: 'First summit prize', allKoms: 'King of the Fire Mountains' })];
+      const A = [], { sets } = ctx, c = seg(ctx, 'Into the fire');
+      sets.vuelta = [['yaiza', 'Yaiza', 731], ['geria', 'La Geria', 3330], ['rojo', 'Caldera Roja', 8600], ['golfo', 'El Golfo', 13940]].map(([i, n, m]) => ctx.atPoint(i, n, m, 80)); sets.lago = [ctx.atPoint('lago', 'The lake in the lava tube', 10800, 60)];
+      A.push({ id: 'vuelta', name: 'Island of fire', description: 'Ride through Yaiza, La Geria, the red craters and El Golfo', icon: 'landmark', criteria: visit('vuelta') });
+      A.push({ id: 'lago', name: 'No bottom', description: 'Pass the lake inside the lava tube', icon: 'landmark', criteria: visit('lago') });
+      if (c) A.push({ id: 'climb', name: 'Hot tarmac', description: 'Climb from the sea to the burning crater', icon: 'kom', criteria: c });
+      return [...A, ...andeanStage(ctx, 'Lanzarote', 'Finish the Vuelta de Fuego below the burning crater'), ...standardAchievements(ctx, { name: 'Lanzarote', ride: 20, total: [100, 500], firstKom: 'First summit prize', allKoms: 'King of the Fire Mountains' })];
     },
   },
   // [new regions, 22 Dec 2026] Bogotá's own climb

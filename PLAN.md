@@ -4149,6 +4149,13 @@ One damp road surface with about 200 junctions, PPG Place as mirrored glass, the
 - [x] Shared engine: distance to the road line for trees and poles, heights kept for things at sea, homes by their front door, rock, wet roads, own weather on five routes, Uyuni's gold and mirror
 - [ ] Still open: famous sights, repeated faults, the weakest routes (Project doc route-audit-fixes-2026-12-23)
 
+## v1.127.0 — Lanzarote: the Pittsburgh treatment (branch `treat-timanfaya-test`, PR #368, 26 Dec)
+
+- **The ride:** `timanfaya`, redrawn from a 42 km lap to 20.19 km one way, about 336 m up. White morning in Yaiza, a cactus garden with a windmill, La Geria's vines in their pits, a road through frozen lava, red craters and a camel train, a lava tunnel with a lake, salt pans and a lighthouse at sunset, El Golfo, then night beside a river of lava to the finish below an invented eruption.
+- **Built from one plan** (`tools/timanfaya/plan.py`) in `tools/timanfaya/`; the shared `tools/haleakala/template.json` is untouched. Last climb now "Into the fire" (new id, so old best times don't mix); the 42 km achievement is retired, not removed.
+- **New parts, off unless asked:** `lavaFire`, `lavaTube`, `lavaSea`, `winePits`, `saltPans`, `hornitos`, `shoreRock`, `camelTrain`, `lava-skin.js`, `canary-trees.js`, `bore.lit`. `ride_check` counts them.
+- **Review agent 22/30, own score 26/30 after the fixes.** Worst places about 290 draws and 2.7 M triangles with shadows. Phones stay in daylight. Not checked: real frame rate, a real phone, motion.
+
 ## v1.126.0 — Avenue of the Giants: the Pittsburgh treatment (branch `treat-giants-test`, PR #370, 26 Dec)
 
 - Accepted by the owner on 26 Dec 2026. One day from fog to dusk among redwoods larger than life: a tree ridden straight through, two old bridges over the river bar, a fallen giant from root to crown, a burned grove, a logging show, Weott, elk running beside the rider, Founders Grove, a fern canyon, then lanterns and fireflies to the finish.
