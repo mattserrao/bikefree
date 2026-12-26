@@ -186,6 +186,8 @@ Object.assign(KINDS, FORMOSA_KINDS);
 import { HAGIANG_KINDS } from './hagiang.js';
 Object.assign(KINDS, HAGIANG_KINDS);      // (Hà Giang's sa mộc, by name only: hagiang.js [mapileng treatment])
 Object.assign(KINDS, ATLAS_KINDS); Object.assign(CROWNS_MORE, ATLAS_CROWNS); Object.assign(BARK_MORE, ATLAS_BARK);      // (the High Atlas, by name only: atlas-trees.js)
+import { PLATEAU_KINDS, PLATEAU_CROWNS, PLATEAU_BARK } from './plateau-trees.js';
+Object.assign(KINDS, PLATEAU_KINDS); Object.assign(CROWNS_MORE, PLATEAU_CROWNS); Object.assign(BARK_MORE, PLATEAU_BARK);      // (the Colorado Plateau, by name only: plateau-trees.js) [buttevalley treatment]
 // Central Vietnam: the flame tree and the crape myrtle: annam-trees.js [haivan treatment]
 import { ANNAM_KINDS } from './annam-trees.js';
 Object.assign(KINDS, ANNAM_KINDS);

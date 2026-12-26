@@ -12,6 +12,7 @@
 // A walker goes slowly round a small circle about its spot (a pond bird drifts round it); the rest stand grazing.
 // Animation is all in the vertex shader (uTime): no per-frame CPU work.
 import { islandicHorses } from './animals-iceland.js';
+import { mustangs } from './animals-mustang.js';      // [buttevalley treatment]
 import * as THREE from '../../../../../vendor/three.js';
 import { VehBuilder } from './vehicles.js';
 import { vhash } from '../../core/random.js';
@@ -369,7 +370,7 @@ export const ANIMALS = {
   gooseShore: { build: (M) => goose(M, { swim: false }), walk: 0.3, peck: true },
   duckPekin: { build: (M) => duck(M), walk: 0.15, swim: true },
   duckMallard: { build: (M) => duck(M, { body: '#8a7a64', head: '#1f5a3a', bill: '#d8c040' }), walk: 0.15, swim: true },
-  ...groveAnimals(P), ...eastAnimals(P), ...northAnimals(P), ...islandicHorses(P), ...moreAnimals(P, { cow, deer, horse }), ...riderAnimals(P, { horse, dromedary }),   // (the new regions')
+  ...groveAnimals(P), ...eastAnimals(P), ...northAnimals(P), ...islandicHorses(P), ...mustangs(P), ...moreAnimals(P, { cow, deer, horse }), ...riderAnimals(P, { horse, dromedary }),   // (the new regions')
 };
 
 const CACHE = new Map();
@@ -474,6 +475,8 @@ export function animalMaterial(kind, uTime) {
           float s = mix(z.z * 43. - (z.y - 1.) * 34. * hn, dot(z - vec3(0., 1.2, .6), vec3(0., .74, .67)) * 52. + 26., nk); s = mix(s, z.y * 66. + 4., lg) + warp; float w = fwidth(s), bias = mix(.12, -.30, lg) - .5 * smoothstep(1.02, .84, z.y) * (1. - lg);
           float q = clamp(log2(max(w, .01) / .9), 0., 2.99), L = exp2(floor(q)), e = min(w / L, 2.) * .6 + .10, dk = mix(smoothstep(-e, e, sin(s / L) + bias), smoothstep(-e, e, sin(s / L * .5) + bias), smoothstep(.55, 1., fract(q)) * step(q, 2.98));      // (far off, where its stripes would melt into a pale horse, they are drawn broader)
           diffuseColor.rgb = mix(diffuseColor.rgb * (.90 + .16 * vn3(z * 9.)), vec3(.030, .025, .022), mix(dk, .86, smoothstep(6., 12., w)));
+        } else if (vAnimPart > 49.5) {   // [buttevalley treatment] a short summer coat: smooth over the muscles, a little darker and lighter from place to place, dust low on the legs
+          float c1 = vn3(vAnimP * 3.1 + 5.), c2 = vn3(vAnimP * vec3(11., 7., 6.)); diffuseColor.rgb *= (.84 + .30 * c1) * (.93 + .14 * c2); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.30, .16, .10), .35 * smoothstep(.55, .05, vAnimP.y)); furN = (vec3(c2, vn3(vAnimP * vec3(9., 8., 6.) + 3.), c1) - .5) * .10;
         } else if (vAnimPart > 39.5) {   // fur (animals-north.js): strands that lie back along the body, in clumps, darker on the back's hollows
           float fz = length(vViewPosition), f1 = vn3(vAnimP * vec3(74., 30., 26.) + vn3(vAnimP * 9.) * 2.5), f2 = vn3(vAnimP * vec3(17., 10., 8.)), f3 = vn3(vAnimP * 3.3 + 7.), near_ = smoothstep(26., 5., fz);
           diffuseColor.rgb *= mix(1., .50 + 1.0 * f1, .85 * near_) * mix(1., .74 + .52 * f2, smoothstep(70., 25., fz)) * (.80 + .40 * f3); furN = (vec3(f1, f2, vn3(vAnimP * vec3(60., 34., 30.) + 31.)) - .5) * (.55 * near_ + .20); furRim = 1.;
@@ -492,7 +495,7 @@ export function animalMaterial(kind, uTime) {
         if (ap > 7.5 && ap < 8.5) { totalEmissiveRadiance = vec3(0.); }
         if (furRim > .5) { normal = normalize(normal + furN); diffuseColor.rgb *= 1. + 1.1 * pow(1. - clamp(dot(normal, normalize(vViewPosition)), 0., 1.), 3.); }`);
   };
-  m.customProgramCacheKey = () => 'bf-animals-4';
+  m.customProgramCacheKey = () => 'bf-animals-5';
   const d = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
   d.onBeforeCompile = (shader) => inject(shader, uniforms, true);
   d.customProgramCacheKey = () => 'bf-animals-depth-2';

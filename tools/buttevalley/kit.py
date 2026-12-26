@@ -1,0 +1,118 @@
+#!/usr/bin/env python3
+"""[buttevalley treatment, 26 Dec 2026] Butte Valley's own models in the scenery kits' form (js/world/toolbox/city/kit-loader.js; y up, the front −z), three levels each: a freight train without any company's name (engine, box cars, tank, hopper, a flat with containers),
+the slab with the old carvings, a film crew's camera on rails, the painted ends of the film street, a coyote and a hawk on its post.      python3 tools/buttevalley/kit.py      → models/buttevalley/things.json"""
+import base64, gzip, json, math, os, sys
+import numpy as np
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from silverton.kit import M, SCALE, ROOT, rgb
+from paris.street_kit import write
+IRON, WHEEL = '#2a2724', '#4a3a32'
+
+
+def bogie(m, z, r=.46):
+    for q in (-.9, .9):
+        for x in (-.75, .75): m.lathe(x, r + .16, z + q, [(.01, -.07), (r, -.07), (r, .07), (.01, .07)], (14, 8, 5)[m.l], WHEEL, axis=(1, 0, 0))
+    for x in (-.98, .98): m.box(x, .42, z, .16, .42, 2.6, IRON)
+def under(m, L, col=IRON):
+    m.box(0, .98, 0, 2.7, .24, L - .5, col); [bogie(m, z) for z in (-L * .34, L * .34)]
+    for z in (-L / 2 + .1, L / 2 - .1): m.box(0, .82, z, .32, .3, .5, IRON)
+def loco(m):      # a road engine: a low nose, a wide cab, a long hood with fans and grilles; rust red with a cream band
+    A, B, D = '#8e3324', '#ead9b4', '#2b2a2a'; L = 19.6; m.box(0, 1.05, 0, 3.0, .42, L, D); [bogie(m, z, .54) for z in (-6.6, -5.0, 5.0, 6.6)]; m.box(0, .46, 0, 2.5, .62, 5.6, '#3a3734')
+    m.box(0, 1.47, -8.4, 2.3, 1.35, 1.9, A); m.box(0, 1.47, -6.1, 3.0, 2.75, 2.7, A); m.box(0, 4.22, -6.1, 3.1, .14, 2.9, D); m.box(0, 1.47, 2.3, 1.95, 2.55, 14.0, A); m.box(0, 4.02, 2.3, 1.7, .22, 13.6, D)
+    for x in (-1.51, 1.51):
+        m.box(x, 2.05, -6.1, .03, .34, 2.72, B); m.quad((x * 1.012, 2.95, -7.1), (x * 1.012, 2.95, -5.1), (x * 1.012, 3.78, -5.1), (x * 1.012, 3.78, -7.1), '#ffd79a', .55, both=True)
+        for z in (-9.4, 9.4): m.box(x * .93, 1.47, z, .05, 1.05, .05, B)
+        m.rod((x * .93, 2.45, -9.4), (x * .93, 2.45, 9.4), .025, .025, 4, B) if m.l < 2 else None
+    for x in (-.99, .99): m.box(x, 2.25, 2.3, .03, .34, 14.02, B); [m.box(x, 2.8, z, .05, .9, 1.7, '#3b3431') for z in ((-2.6, -.4, 1.8, 4, 6.2, 8.2) if m.l < 2 else (0, 6))]
+    m.quad((-1.25, 3.0, -7.47), (1.25, 3.0, -7.47), (1.25, 3.85, -7.47), (-1.25, 3.85, -7.47), '#2c3a44', both=True); m.box(0, 2.0, -9.37, 2.32, .32, .04, B)
+    for x in (-.42, .42): m.ball(x, 2.55, -9.38, .17, '#fff3cf', 8, 1)
+    m.ball(0, 4.05, -7.5, .2, '#fff3cf', 8, 1)
+    for z in ((3.4, 5.4, 7.4) if m.l < 2 else ()): m.lathe(0, 4.24, z, [(.72, 0), (.72, .14), (.01, .14)], 14, '#4a4542')
+def boxcar(cols):
+    def f(m):
+        L = 16.6; c = cols[0]; under(m, L); m.box(0, 1.22, 0, 2.95, 3.05, L - 1.0, c); m.box(0, 4.27, 0, 2.75, .16, L - 1.1, '#8d8578')
+        for x in (-1.49, 1.49):
+            m.box(x, 1.35, .3, .06, 2.7, 3.0, cols[1]); [m.box(x, 1.24, z, .07, 3.0, .10, cols[1]) for z in (np.arange(-7.4, 7.6, 1.24) if m.l == 0 else (-7.4, 7.4))]
+        for z in (-L / 2 + .5, L / 2 - .5): m.box(.95, 1.3, z, .5, 2.9, .06, IRON)
+    return f
+def tank(m):
+    L = 15.4; under(m, L); m.lathe(0, 2.72, -L / 2 + .9, [(.01, 0), (1.0, .10), (1.36, .5), (1.42, .9), (1.42, L - 2.7), (1.36, L - 2.3), (1.0, L - 1.9), (.01, L - 1.8)], (20, 12, 7)[m.l], '#2f2d2c', axis=(0, 0, 1)); m.lathe(0, 4.0, 0, [(.62, 0), (.62, .5), (.01, .52)], (14, 9, 6)[m.l], '#3d3a38')
+    for z in (-4.6, 0, 4.6): m.lathe(0, 2.72, z, [(1.45, -.07), (1.45, .07)], (20, 12, 7)[m.l], '#8f8a80', axis=(0, 0, 1))
+def hopper(m):
+    L = 14.4; under(m, L); c = rgb('#77705f'); W = 1.5; H = L / 2 - .6
+    for x in (-1, 1): m.quad((x * W, 1.9, -H), (x * W, 1.9, H), (x * W, 4.1, H), (x * W, 4.1, -H), c, both=True); m.quad((x * W, 1.9, -H + .4), (x * W, 1.9, H - .4), (x * .55, .75, H - 2.4), (x * .55, .75, -H + 2.4), c * .72, both=True); [m.box(x * W, 1.9, z, .09, 2.2, .14, '#5c5648') for z in (np.linspace(-H, H, 10) if m.l == 0 else (-H, H))]
+    for z in (-H, H): m.quad((-W, 1.9, z), (W, 1.9, z), (W, 4.1, z), (-W, 4.1, z), c * .85, both=True)
+    m.solid(lambda u, v: ((u * 2 - 1) * W * .96, 3.8 + .75 * (1 - abs(u * 2 - 1)) * (.75 + .25 * math.sin(v * 19)), (v * 2 - 1) * (H - .1)), 6, 14, '#5b3d2f', .12, 3) if hasattr(m, 'solid') else m.box(0, 3.8, 0, W * 1.9, .4, H * 1.9, '#5b3d2f')
+def flat(m):
+    L = 18.6; under(m, L, '#5a4236')
+    for z, a, b in ((-4.5, '#3f6b70', '#b9542f'), (4.5, '#c79a3e', '#7d7f78')):
+        for k, c in enumerate((a, b)):
+            y = 1.24 + k * 2.55; m.box(0, y, z, 2.5, 2.5, 8.6, c)
+            for x in (-1.26, 1.26): [m.box(x, y + .1, z + q, .05, 2.3, .16, rgb(c) * .82) for q in (np.arange(-3.9, 4.1, .6) if m.l == 0 else (-3, 0, 3) if m.l == 1 else ())]
+# ------------------------------------------------------------------------------------------------ the carved slab: dark varnish on red stone, pale figures pecked through it
+def stroke(m, P, w, z, col='#f0cfa4'):
+    for (x0, y0), (x1, y1) in zip(P, P[1:]):
+        d = math.hypot(x1 - x0, y1 - y0) + 1e-6; nx, ny = -(y1 - y0) / d * w / 2, (x1 - x0) / d * w / 2; ex, ey = (x1 - x0) / d * w * .3, (y1 - y0) / d * w * .3; m.quad((x0 + nx - ex, y0 + ny - ey, z), (x1 + nx + ex, y1 + ny + ey, z), (x1 - nx + ex, y1 - ny + ey, z), (x0 - nx - ex, y0 - ny - ey, z), col, both=True)
+def sheep(m, x, y, k, z, f=1):
+    q = lambda *P: [(x + a * k * f, y + b * k) for a, b in P]; m.quad(*[(a, b, z) for a, b in q((-.9, .62), (.75, .55), (.95, 1.1), (-.8, 1.25))], '#f0cfa4', both=True); [stroke(m, q((a, .7), (a + .06, 0)), .15 * k, z) for a in (-.75, -.42, .42, .72)]; stroke(m, q((.85, 1.0), (1.12, 1.45), (1.5, 1.38)), .2 * k, z); stroke(m, [(x + (1.02 - .5 * math.sin(t) * 1.0) * k * f, y + (1.62 + .42 * math.cos(t + .6)) * k) for t in np.linspace(-.7, 2.6, 8)], .1 * k, z); stroke(m, q((-.85, 1.15), (-1.08, 1.32)), .1 * k, z)
+def man(m, x, y, k, z, up=1):
+    q = lambda *P: [(x + a * k, y + b * k) for a, b in P]; m.quad(*[(a, b, z) for a, b in q((-.24, .9), (.24, .9), (.46, 2.0), (-.46, 2.0))], '#f0cfa4', both=True); m.lathe(x, y + 2.32 * k, z, [(.01, 0), (.2 * k, 0)], 10, '#f0cfa4', axis=(0, 0, -1)); [stroke(m, q((s * .16, .95), (s * .3, .45), (s * .26, 0), (s * .42, 0)), .13 * k, z) for s in (-1, 1)]; [stroke(m, q((s * .42, 1.9), (s * .85, 1.75), (s * .9, 2.45 if up else 1.2)), .12 * k, z) for s in (-1, 1)]; [stroke(m, q((s * .1, 2.5), (s * .24, 2.9)), .07 * k, z) for s in (-1, 1)]
+def carving(m):
+    R = np.random.default_rng(4); W_, H_ = 5.6, 5.4; n = 30; T = np.linspace(0, math.tau, n, endpoint=False); e = [(math.copysign(abs(math.cos(t)) ** .55, math.cos(t)) * W_ * (1 + .07 * R.uniform(-1, 1)), H_ * .52 + math.copysign(abs(math.sin(t)) ** .55, math.sin(t)) * H_ * .5 * (1 + .06 * R.uniform(-1, 1))) for t in T]
+    for (x0, y0), (x1, y1) in zip(e, e[1:] + e[:1]):
+        k0, k1 = (rgb('#5a2e23') * (.92 + .16 * R.random()) for _ in range(2)); m.quad((0, H_ * .52, 0), (x0, y0, .02), (x1, y1, .02), (0, H_ * .52, 0), k0, both=True); m.quad((x0, y0, .02), (x1, y1, .02), (x1 * 1.09, H_ * .52 + (y1 - H_ * .52) * 1.10, 1.3), (x0 * 1.09, H_ * .52 + (y0 - H_ * .52) * 1.10, 1.3), rgb('#a8523a') * (.86 + .2 * R.random()), both=True)
+    z = -.05; sheep(m, -3.1, 1.5, 1.05, z); sheep(m, -.9, .85, .8, z); sheep(m, -3.3, 3.45, .75, z); man(m, 1.5, 1.2, 1.05, z); man(m, 3.0, 1.5, .8, z, 0); stroke(m, [(.1 + .11 * t * math.cos(t), 3.9 + .11 * t * math.sin(t)) for t in np.linspace(.3, 13, 40 if m.l < 2 else 16)][:], .10, z); stroke(m, [(2.2 + .35 * i, 4.35 + .22 * (i % 2)) for i in range(8)], .12, z); [stroke(m, [(-4.5 + i * .35, .75), (-4.35 + i * .35, .75)], .15, z) for i in range(9 if m.l < 2 else 3)]
+# ------------------------------------------------------------------------------------------------ the film crew
+def figure(m, x, z, yaw, coat, leg='#4a4f5a', hat=None, arm=0, sit=0):
+    c, s = math.cos(yaw), math.sin(yaw); P = lambda a, y, b: (x + a * c + b * s, y, z - a * s + b * c); d = -.42 * sit; n = (8, 6, 4)[m.l]
+    for q in (-.1, .1): m.rod(P(q, .04 if not sit else .05, -.42 * sit), P(q, .84 + d * .9, -.42 * sit), .075, .09, n, leg); (m.rod(P(q, .48, -.42), P(q, .5, .02), .09, .1, n, leg) if sit else None)
+    m.rod(P(0, .82 + d, 0), P(0, 1.46 + d, 0), .17, .2, n, coat); m.ball(*P(0, 1.67 + d, 0), .125, '#c8936e', n); m.lathe(*P(0, 1.72 + d, 0), [(.24 if hat else .13, 0), (.13, .03), (.12, .13), (.01, .15)], n, hat or '#3a2a22')
+    for q in (-1, 1): m.rod(P(q * .21, 1.4 + d, 0), P(q * .26, 1.1 + d + arm * .28, -.24 - .2 * arm), .055, .045, n, coat)
+def crew(m):      # a camera and its seat on a little railway of its own, a lamp on a stand, the director's chair
+    for x in (-.45, .45): m.box(x, .10, 0, .06, .07, 11, '#a9b0b4')
+    for i in range(9 if m.l < 2 else 4): m.box(0, 0, -5 + i * 1.25 * (1 if m.l < 2 else 2.4), 1.3, .10, .16, '#8a6a4c')
+    m.box(0, .3, .6, 1.2, .12, 1.7, '#33363a'); [m.lathe(x, .28, z, [(.14, -.04), (.14, .04)], 8, IRON, axis=(1, 0, 0)) for x in (-.45, .45) for z in (0, 1.2)]
+    m.rod((0, .4, .5), (0, 1.5, .5), .07, .06, 8, '#4a4f55'); m.box(0, 1.5, .45, .34, .42, .85, '#1e2022'); m.lathe(0, 1.70, -.02, [(.01, 0), (.10, 0), (.15, -.26), (.13, -.27)], 10, '#0f1011', axis=(0, 0, 1)); [m.lathe(0, y, z, [(.01, -.05), (.2, -.05), (.2, .05), (.01, .05)], 12, '#26282b', axis=(1, 0, 0)) for y, z in ((2.08, .3), (2.08, .72))]
+    figure(m, 0, 1.25, 0, '#6b4a3a', hat='#c8b48a', arm=1); figure(m, 1.6, 2.4, .2, '#2f4f6a', hat='#e6ddc8', arm=1, sit=1); figure(m, -1.8, 1.6, -.3, '#a8432a', arm=1)
+    for q in (-.3, .3): m.rod((1.6 + q, 0, 2.05), (1.6 - q, .62, 2.05), .03, .03, 4, '#c9a878'); m.rod((1.6 + q, 0, 2.7), (1.6 - q, .62, 2.7), .03, .03, 4, '#c9a878')
+    m.box(1.6, .55, 2.4, .62, .05, .6, '#23415e'); m.box(1.6, .95, 2.72, .62, .28, .04, '#23415e')
+    m.rod((-3.0, 0, .4), (-3.0, 3.4, .4), .05, .04, 6, '#5a5f64'); [m.rod((-3.0, .7, .4), (-3.0 + .8 * math.cos(a), 0, .4 + .8 * math.sin(a)), .03, .03, 4, '#5a5f64') for a in (0, 2.1, 4.2)]; m.box(-3.0, 3.3, .3, .9, .7, .3, '#2b2e31'); m.quad((-3.4, 3.34, .14), (-2.6, 3.34, .14), (-2.6, 3.96, .14), (-3.4, 3.96, .14), '#fff0c4', 1, both=True)
+def endwall(k):      # the end of a row of false fronts: boards, a painted sign as large as the wall, a door or shuttered windows, barrels at its foot
+    def f(m):
+        W_, H_ = 9.4, 6.6; R = np.random.default_rng(3 + k); n = (26, 13, 6)[m.l]; base = rgb(('#9a7f60', '#8c6f58')[k])
+        for i in range(n): a, b = -W_ / 2 + W_ * i / n, -W_ / 2 + W_ * (i + 1) / n; m.quad((a, -.6, 0), (b, -.6, 0), (b, H_, 0), (a, H_, 0), base * (.86 + .22 * R.random()), both=True)
+        for y in (0, H_ - .2): m.box(0, y, -.05, W_ + .2, .22, .12, '#5e4836')
+        for x in (-W_ / 2, W_ / 2): m.box(x, -.6, -.05, .24, H_ + .75, .14, '#5e4836')
+        c = ('#7d2a20', '#24485a')[k]; m.quad((-4.1, 3.2, -.05), (4.1, 3.2, -.05), (4.1, 6.0, -.05), (-4.1, 6.0, -.05), c, both=True); write(m, ('RED ROCK', 'SUNDOWN')[k], 0, 4.75, -.08, .95, '#f2dfb4', most=7.6, px=11 if m.l < 1 else 7); write(m, ('PICTURE RANCH', 'SALOON AND HOTEL')[k], 0, 3.62, -.08, .5, '#f2dfb4', most=7.2, px=9 if m.l < 1 else 6)
+        for x in (-2.7, 2.7): m.box(x, .9, -.04, 1.2, 1.6, .06, '#2a211c'); [m.box(x + s * .98, .86, -.08, .62, 1.68, .06, '#4d6b5e') for s in (-1, 1)]; m.box(x, 1.66, -.09, 1.2, .06, .05, '#d8c8a4')
+        for x, r in ((-.5, .34), (.35, .38), (-4.1, .36)): m.lathe(x, 0, -.6, [(.01, 0), (r * .85, 0), (r, .45), (r * .85, .9), (.01, .88)], (12, 8, 6)[m.l], '#7a5638')
+        m.box(1.4, 0, -.65, .8, .6, .8, '#a98a5c')
+    return f
+def coyote(m):
+    n = (9, 7, 5)[m.l]; F, U, D = '#a8835c', '#d9c3a0', '#6f5139'; m.rod((0, .72, .48), (0, .80, -.38), .17, .20, n, F); m.ball(0, .72, .5, .19, F, n); m.ball(0, .82, -.42, .20, U, n); m.rod((0, .88, -.48), (0, 1.16, -.72), .13, .10, n, F); m.ball(0, 1.20, -.80, .13, F, n); m.rod((0, 1.17, -.86), (0, 1.12, -1.10), .07, .035, n, U)
+    for x in (-.07, .07): m.rod((x, 1.28, -.76), (x * 1.5, 1.48, -.74), .05, .008, 4, D)
+    for x in (-.1, .1): m.rod((x, .74, -.40), (x, 0, -.42), .055, .035, 5, U); m.rod((x, .68, .46), (x, .36, .60), .08, .045, 5, F); m.rod((x, .36, .60), (x, 0, .52), .045, .035, 5, U)
+    m.rod((0, .74, .62), (0, .42, .96), .06, .10, n, F); m.rod((0, .42, .96), (0, .28, 1.10), .10, .02, n, D)
+def hawk(m):
+    m.rod((0, 0, 0), (0, 1.7, 0), .10, .09, 7, '#8d7a64'); F = '#7a4a2e'; m.ball(0, 2.02, .02, .17, F, 9, sy=1.55); m.ball(0, 1.98, -.09, .13, '#e6d3b0', 8, sy=1.5); m.ball(0, 2.36, -.04, .10, '#5e3824', 8); m.rod((0, 2.35, -.12), (0, 2.31, -.20), .03, .008, 5, '#e0b04a'); m.quad((-.10, 1.82, .16), (.10, 1.82, .16), (.12, 1.46, .26), (-.12, 1.46, .26), '#b0522e', both=True)
+    for x in (-.15, .15): m.quad((x, 2.2, -.04), (x * 1.1, 2.15, .16), (x * .7, 1.62, .24), (x * .9, 1.75, .02), '#5a3622', both=True)
+
+
+KIT = {'by_loco': loco, 'by_boxcar': boxcar(('#8a4a34', '#74392a')), 'by_boxcarb': boxcar(('#b59a5e', '#97804c')), 'by_tank': tank, 'by_hopper': hopper, 'by_flat': flat, 'by_carving': carving, 'by_crew': crew, 'by_enda': endwall(0), 'by_endb': endwall(1), 'by_coyote': coyote, 'by_hawk': hawk}
+
+
+def main():
+    A = {}
+    for n, f in KIT.items():
+        T = []
+        for l in range(3):
+            m = M(7); m.l = l; f(m); q = m.out(); T.append(q['triangles']); A[n + ('' if not l else f'-lod{l}')] = q
+            if l == 0:
+                I = np.array(m.I).reshape(-1, 3); g = np.array([m.K[t[0]][0] for t in I]) > 100
+                if g.any(): m2 = M(7); m2.V = [np.array(v) + np.array(n_) * .012 for v, n_ in zip(m.V, m.N)]; m2.N, m2.C, m2.K, m2.I = m.N, m.C, m.K, list(I[g].reshape(-1)); A[n + '-glow'] = m2.out()
+        print(f'{n:14}', *T)
+    out = os.path.join(ROOT, 'models/buttevalley/things.json'); json.dump({'format': 'bikefree-scenery-1', 'positionScale': SCALE, 'note': 'Butte Valley (buttevalley treatment, 26 Dec 2026) — tools/buttevalley/kit.py', 'assets': A}, open(out, 'w'), separators=(',', ':'))
+    print(os.path.getsize(out) // 1024, 'KB,', len(gzip.compress(open(out, 'rb').read(), 6, mtime=0)) // 1024, 'KB zipped')
+
+
+if __name__ == '__main__': main()
