@@ -34,6 +34,8 @@ def apply(S, api):
     # a warden's cabin by the river, another at the meadow's edge, both with their fences
     add('ca_cabana', 9760, 'right', 24, clearM=8); add('ic_cabin', 11620, 'right', 25, clearM=7, rot=-8); fence(11560, 11700, 'right', 13); fence(12010, 12480, 'right', 10.5)
     add('ic_beaver', 13040, 'left', 78, roadYM=round(plan.POND - .1 - W.ele(13040), 2), clearM=0)
+    # a hikers' hut among the larches, its table and trail panel
+    add('ic_cabin', 21820, 'right', 25, clearM=8, rot=-7); add('ic_picnic', 21796, 'right', 15, rot=15); add('ic_panel', 21770, 'right', 10); fence(21720, 21880, 'right', 12)
     # the lodge, its boathouse and jetty, canoes on the grass
     add('ic_lodge', LODGE, 'left', 37, clearM=18, scale=1.22); add('ic_boathouse', 18640, 'left', 47, clearM=4, roadYM=round(plan.BOW + .9 - W.ele(18640), 2)); add('ic_jetty', 18560, 'left', 50, clearM=0, roadYM=round(plan.BOW + .1 - W.ele(18560), 2)); [add('ic_canoe', 18735 + 5 * k, 'left', 16 + (k % 2), rot=84, clearM=1, lean=True) for k in range(4)]
     add('ic_cabin', 19150, 'left', 27, clearM=7, rot=6); add('ic_cabin', 19230, 'right', 27, clearM=7, rot=-6); add('ic_cabin', 18930, 'right', 25, clearM=7); add('ca_scaune', 18762, 'left', 15, rot=180); add('ic_picnic', 18770, 'left', 14, rot=15)
