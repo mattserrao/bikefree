@@ -35,8 +35,8 @@ def cut(q, c):
 def main():
     A = {}
     for k, q in SHAPES.items():
-        for l, c in enumerate((.68, 1.25, 2.4)): A[f'dd_banc{k}_vrachos' + ('' if not l else f'-lod{l}')] = cut(q, c)
-        print(k, [A[f'dd_banc{k}_vrachos' + s]['triangles'] for s in ('', '-lod1', '-lod2')])
+        for l, c in enumerate((.68, 1.25, 2.4)): A[f'dd_banc{k}_vrachosbeds' + ('' if not l else f'-lod{l}')] = cut(q, c)
+        print(k, [A[f'dd_banc{k}_vrachosbeds' + s]['triangles'] for s in ('', '-lod1', '-lod2')])
     old = json.load(open(os.path.join(ROOT, 'models/maghreb/dades.json')))['assets']; A.update({k: v for k, v in old.items() if k.startswith('ma_borne')}); f = os.path.join(ROOT, 'models/dades/place.json')
     json.dump({'format': 'bikefree-scenery-1', 'positionScale': SCALE, 'note': 'The Dadès Gorge: tools/dades/outcrop_kit.py', 'assets': A}, open(f, 'w'), separators=(',', ':')); print(os.path.getsize(f) // 1024, 'KB,', len(gzip.compress(open(f, 'rb').read(), 9, mtime=0)) // 1024, 'zipped')
 

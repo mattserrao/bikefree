@@ -20,3 +20,6 @@ test('the walls of the gorge look at the road, from both sides', () => {
     const o = walls.filter((z) => z.name.startsWith(other)).sort((x, y) => Math.hypot(x.at[0] - r.at[0], x.at[1] - r.at[1]) - Math.hypot(y.at[0] - r.at[0], y.at[1] - r.at[1]))[0], east = (o.at[1] - r.at[1]) * Math.cos(r.at[0] * Math.PI / 180), south = r.at[0] - o.at[0]; assert.ok(sum[0] * east + sum[1] * south > 0, name);
   }
 });
+test('the horsemen gallop on their own side and never come near the lane', async () => {
+  const { herdPath } = await import('../js/world/toolbox/life/stampede.js'); assert.equal(S.stampede.length, 1); const c = S.stampede[0]; assert.ok(c.stays); for (let s = c.fromM - 300; s < c.toM + 200; s += 3) { const h = herdPath(c, s); assert.ok(h.lat - c.wideM / 2 > 3, `at ${s}: ${h.lat}`); }
+});

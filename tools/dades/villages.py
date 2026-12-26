@@ -80,7 +80,12 @@ def apply(S, api):
     for m, s, l in ((3620, 'left', 7.4), (13350, 'right', 7.4), (20160, 'left', 7.4), (24340, 'left', 7.4)): it('ane', m, s, l, face='along', rot=180 if m == 13350 else 0, scale=1.15)
     for m, s, k in ((12700, 'left', 4), (15820, 'left', 5), (21900, 'left', 3), (6380, 'left', 4)): it('gens1', m + 4 * k, s, 7.6, face='along'); [it(f'mule{(0, 1, 2, 4, 1)[i]}', m + 3.9 * i, s, 7.8 + .3 * (i % 2), face='along') for i in range(k)]
     for m, s, l, k in ((9080, 'left', 12, 22), (12830, 'left', 13, 26), (14060, 'left', 11, 24), (16700, 'right', 11, 16), (17080, 'left', 12, 20), (11840, 'left', 12, 24), (13560, 'left', 12, 20), (16080, 'right', 10, 18)):      # flocks where the land is bare
-        for i in range(k): it(('mouton0', 'mouton1', 'mouton0', 'chevre1', 'mouton1', 'mouton2', 'chevre3')[i % 7], m + R.uniform(-17, 17), s, l + R.uniform(0, 12), rot=R.randrange(360), scale=round(R.uniform(1.15, 1.4), 2))
+        near = []
+        for i in range(k):      # (each with ground of its own, or they run into one dark heap)
+            for _ in range(40):
+                u, v = R.uniform(-20, 20), R.uniform(0, 14)
+                if all(math.hypot(u - c, v - d) > 2.5 for c, d in near): break
+            near.append((u, v)); it(('mouton0', 'mouton0', 'mouton1', 'mouton0', 'chevre1', 'mouton0', 'mouton2')[i % 7], m + u, s, l + v, rot=R.randrange(360), scale=round(R.uniform(1.15, 1.4), 2))
         it('gens5', m + 13, s, l - 1.6, rot=R.randrange(-40, 40))
     it('arganier', 14440, 'left', 13, scale=1.4)
     it('tapis', 9585, 'left', 6.5, foot=False, up=.5); it('stall1', 9602, 'left', 7.4); folk(9600, 'left', 6.9, 2, 3); it('tapis', 14055, 'right', 6.5, foot=False, up=.5)
@@ -91,7 +96,7 @@ def apply(S, api):
         if any(a - 26 < m < b + 26 for a, b in BUSY) or any(a - 12 < m < b + 12 and q == s for a, b, q in P.ROCK): continue
         h = [W.beside(m + d, sg(s) * l) for d in (-7, 7) for l in (10, 22)]; steep = max(h) - min(h); k = kinds[i * 3 % 10]
         if steep > 5 and not k.startswith('banc'): k = ('bancb', 'bancc', 'banca')[i % 3]
-        if k.startswith('banc'): c = round(R.uniform(.95, 1.35), 2); S['place'].append(api['put'](f'dd_{k}_vrachos', m, s, round(8.6 + 5.2 * c, 1), rot=R.randrange(-14, 15), scale=c, clearM=5, unlessBuilt=0)); [it(f'roc{j}', m + (-1) ** j * (6 + 3 * j) * c, s, 9 + j, scale=(1.4, .9, .6)[j], rot=70 * j + i * 31, up=-.3) for j in range(3)]
+        if k.startswith('banc'): c = round(R.uniform(.95, 1.35), 2); S['place'].append(api['put'](f'dd_{k}_vrachosbeds', m, s, round(8.6 + 5.2 * c, 1), rot=R.randrange(-14, 15), scale=c, clearM=5, unlessBuilt=0)); [it(f'roc{j}', m + (-1) ** j * (6 + 3 * j) * c, s, 9 + j, scale=(1.4, .9, .6)[j], rot=70 * j + i * 31, up=-.3) for j in range(3)]
         if k == 'tour': it('tour', m, s, 14, rot=R.randrange(-14, 15), foot=False); folk(m + 6, s, 9, 2, 4)
         if k == 'ruine': it('kasruine', m, s, 15, rot=R.randrange(-14, 15), foot=False, scale=.85)
         if k == 'arganier': it('arganier', m, s, 12.5, scale=1.4); it('gens5', m + 9, s, 9, rot=30)

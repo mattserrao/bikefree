@@ -2214,6 +2214,19 @@
  ],
  "dades": [
   {
+   "name": "The goats in the argan tree",
+   "fromM": 14372,
+   "toM": 14432,
+   "lat": 31.440172,
+   "lon": -5.991775,
+   "topM": 5,
+   "maxDeg": 30,
+   "backM": 2,
+   "clearM": 40,
+   "wideDeg": -12,
+   "easeM": 26
+  },
+  {
    "name": "The fingers of Tamellalt over the shoulder",
    "fromM": 16850,
    "toM": 16990,
@@ -2277,6 +2290,19 @@
    "clearM": 40,
    "wideDeg": -4,
    "easeM": 30
+  },
+  {
+   "name": "Laundry by the river",
+   "fromM": 20972,
+   "toM": 21036,
+   "lat": 31.476233,
+   "lon": -5.96372,
+   "topM": 2,
+   "maxDeg": 30,
+   "backM": 2,
+   "clearM": 40,
+   "wideDeg": -12,
+   "easeM": 26
   },
   {
    "name": "The hairpins, out of the gorge",

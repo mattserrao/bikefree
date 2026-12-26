@@ -14,7 +14,7 @@ def apply(S, api):
     S.pop('poles', None); S['paving'] = [{**q, 'color': '#b98e6c'} for q in S['paving'] if q['fromM'] < 200 or q['fromM'] > 29000]; S['viewLanes'] = [{'fromM': 16400, 'toM': 18300, 'widthM': 70}, {'fromM': 25900, 'toM': api['END'], 'widthM': 60}]
     # ---- the Dadès: jade-green water over pale stones, between bars of gravel
     S['streams'] = [{'name': n, 'path': [W.ll7(q[0], q[1]) for q in r[::-1][::2]], 'widthM': w, 'minRoadM': 0, 'roadKeepM': 13, 'belowRoadM': 1, 'bedM': .5, 'color': '#3f7f78', 'bank': '#b98f6e', **o} for n, r, w, o in zip(('Dadès, lower', 'Dadès, middle', 'Dadès, upper'), P.rivers(), (15, 14, 10), ({'beck': .10}, {'beck': .14}, {'wild': .45, 'riffle': .3, 'foam': .25}))]
-    S['bridges'] = [{'fromM': P.BRIDGE - 17, 'toM': P.BRIDGE + 17, 'name': 'Pont d’Aït Oudinar', 'style': 'haunch', 'piers': [], 'haunchM': 16}]
+    S['bridges'] = [{'fromM': P.BRIDGE - 17, 'toM': P.BRIDGE + 17, 'name': 'Pont d’Aït Oudinar', 'style': 'haunch', 'piers': [], 'haunchM': 16, 'joined': True}]
     # ---- rock where the road is cut into the hill, and blocks at its foot
     S['rockCuts'] = [{'fromM': a, 'toM': b, 'side': s, 'footM': 6.9, 'maxM': (7, 10, 8, 12, 6)[k % 5], 'minM': 1.4, 'backM': 8, 'bedM': (1.7, 2.3, 1.4)[k % 3], 'jointM': 10, 'deepM': .8, 'color': TONES[k % 3][0], 'color2': TONES[k % 3][1], 'wet': 0, 'phone': .10, 'seed': k, **({'plain': True} if not k else {})} for k, (a, b, s) in enumerate(P.ROCK)]
     for a, b, s in P.ROCK:
@@ -23,7 +23,7 @@ def apply(S, api):
     for m in range(1450, 26000, 47):      # shelves of rock on the hill's side, goats on some of them
         s = 'left' if m < P.BRIDGE else 'right'; k = R.random()
         if flat(m, s, 14) or cut(m, s): continue
-        if k < .46: S['place'].append(api['put'](f'dd_banc{R.choice("abcde")}_vrachos', m, s, round(R.uniform(17, 30), 1), rot=R.randrange(-16, 17), scale=round(R.uniform(.75, 1.3), 2), clearM=4, unlessBuilt=0))
+        if k < .46: S['place'].append(api['put'](f'dd_banc{R.choice("abcde")}_vrachosbeds', m, s, round(R.uniform(17, 30), 1), rot=R.randrange(-16, 17), scale=round(R.uniform(.75, 1.3), 2), clearM=4, unlessBuilt=0))
         elif k < .60: [it(f'chevre{R.randrange(5)}', m + R.uniform(-8, 8), s, R.uniform(9, 20), rot=R.randrange(360), scale=1.1) for _ in range(6)]
         elif k < .86: c = R.choice((.7, 1.0, 1.5, 2.1)); it(f'roc{R.randrange(3)}', m, s, 9 + c + R.uniform(0, 7), scale=c, rot=R.randrange(360), up=round(-.34 * c, 2))
     # ---- what grows by the water: each part of the ride its own trees (metres from the water's middle; + beyond it)

@@ -21114,7 +21114,7 @@
    "landmark": false
   },
   {
-   "id": "dd_banca_vrachos",
+   "id": "dd_banca_vrachosbeds",
    "kit": "models/dades/place.json",
    "kind": "other",
    "lods": [
@@ -21129,7 +21129,7 @@
    "landmark": false
   },
   {
-   "id": "dd_bancb_vrachos",
+   "id": "dd_bancb_vrachosbeds",
    "kit": "models/dades/place.json",
    "kind": "other",
    "lods": [
@@ -21144,7 +21144,7 @@
    "landmark": false
   },
   {
-   "id": "dd_bancc_vrachos",
+   "id": "dd_bancc_vrachosbeds",
    "kit": "models/dades/place.json",
    "kind": "other",
    "lods": [
@@ -21159,7 +21159,7 @@
    "landmark": false
   },
   {
-   "id": "dd_bancd_vrachos",
+   "id": "dd_bancd_vrachosbeds",
    "kit": "models/dades/place.json",
    "kind": "other",
    "lods": [
@@ -21174,7 +21174,7 @@
    "landmark": false
   },
   {
-   "id": "dd_bance_vrachos",
+   "id": "dd_bance_vrachosbeds",
    "kit": "models/dades/place.json",
    "kind": "other",
    "lods": [

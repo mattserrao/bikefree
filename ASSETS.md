@@ -2794,11 +2794,11 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 | `co_renault` | colombia/letras.json | 3076 / 1412 / 296 | letras, patios |
 | `co_renaultb` | colombia/letras.json | 3076 / 1412 / 296 | letras, patios |
 | `co_vacas` | colombia/letras.json | 312 / 264 / 168 | letras, patios |
-| `dd_banca_vrachos` | dades/place.json | 3773 / 1152 / 272 | dades |
-| `dd_bancb_vrachos` | dades/place.json | 7367 / 2360 / 592 | dades |
-| `dd_bancc_vrachos` | dades/place.json | 3552 / 1068 / 232 | dades |
-| `dd_bancd_vrachos` | dades/place.json | 6150 / 1968 / 484 | dades |
-| `dd_bance_vrachos` | dades/place.json | 2120 / 565 / 150 | dades |
+| `dd_banca_vrachosbeds` | dades/place.json | 3773 / 1152 / 272 | dades |
+| `dd_bancb_vrachosbeds` | dades/place.json | 7367 / 2360 / 592 | dades |
+| `dd_bancc_vrachosbeds` | dades/place.json | 3552 / 1068 / 232 | dades |
+| `dd_bancd_vrachosbeds` | dades/place.json | 6150 / 1968 / 484 | dades |
+| `dd_bance_vrachosbeds` | dades/place.json | 2120 / 565 / 150 | dades |
 | `ma_borne` | dades/place.json | 72 / 56 / 40 | dades |
 | `ane` | dades/street.json | — | dades |
 | `cafe` | dades/street.json | — | dades |
@@ -9455,7 +9455,7 @@ Every field a route's scene may have (`js/world/toolbox/scene-schema.js` has the
 | `karstTowers` | list, footY, rock, rock2, leaf, leaf2, reachM, massif | [ninhbinh treatment] limestone towers that stand straight up out of a plain or a lake, wooded on their backs: list [[lat, lon, height m, width m, turn °, wood 0–1, shape 0–6], …]; massif { fromM, toM, halfM, highM }: a mountain the road goes through; both ren… | 1 |
 | `waterMist` | spots, y, color, gold, sunDeg, reachM, nearM | [ninhbinh treatment] long low veils of mist on still water, gold towards the sun: spots [[lat, lon, width m, height m, thickness 0–1], …]; both renderers | 1 |
 | `riverCave` | fromM, toM, side, waterY, leadM, seed, halls, colors, boats, gain | [ninhbinh treatment] a river that takes the road through a mountain: a vault of dripstone, boats beside the road, lanterns that kindle ahead of the rider; both renderers | 1 |
-| `stampede` | fromM, toM, side, kind, count, lat, wideM, longM, awayM, dust, scale, stays, leadM, fileM, gait | ([cairo] stays: they turn off on their own side, never over the road; fileM: one behind the other, that far apart; gait 0–1: a lope instead of a gallop) [hellsgate treatment] a great herd that gallops beside the rider in its dust, draws ahead, crosses the roa… | 2 |
+| `stampede` | fromM, toM, side, kind, count, lat, wideM, longM, awayM, dust, scale, stays, leadM, fileM, gait | ([cairo] stays: they turn off on their own side, never over the road; fileM: one behind the other, that far apart; gait 0–1: a lope instead of a gallop) [hellsgate treatment] a great herd that gallops beside the rider in its dust, draws ahead, crosses the roa… | 3 |
 | `casedPyramids` | list, show, beams, far | [cairo] pyramids in smooth pale casing with gilded tips, or in steps, drawn without a download; by night a show of light climbs their stone (show: fromM, fullM, colors, k), searchlights (beams), plain ones on the horizon (far) | 1 |
 | `grandTrees` | boles, crownKind, trees, phone, color, color2, moss, reachM | [giants treatment] the great trees of an old grove set one by one: boles as wide as a house (stand, hollow, burnt), one the road runs through (tunnel), one that lies along the road (fallen), sawn stumps, and trees round them: [metre, metres right, kind, size] | 1 |
 | `columnRock` | walls, towers, stones, color, color2, fresh, stain, dust, grass, reachM, phone | [hellsgate treatment] cliffs and towers of columnar lava: columns of every width that lean in groups, split and break off slanting, clefts, rubble and fallen drums; the land behind a wall is raised beforehand | 2 |
