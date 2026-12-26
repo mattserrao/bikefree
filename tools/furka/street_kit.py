@@ -84,6 +84,30 @@ def parasol(far):      # a table under a red and white parasol, four chairs
     return m
 
 
+def schaf(graze):
+    def f(far):      # the black-nosed sheep of this valley: long white wool to the ground, black face, ears and knees, horns wound outward; nose −z
+        m = M(61 + graze); W, WD, B = '#efe9dc', '#cfc6b4', '#1d1b1b'; n = 11 if not far else 6
+        lump(m, (0, .60, .06), np.array((.34, .33, .56)), 61, n, W, rough=.13); lump(m, (0, .74, -.36), np.array((.24, .27, .27)), 62, max(6, n - 2), W, rough=.12)
+        for x in (-.17, .17):
+            for z in (-.30, .38): m.rod((x, 0, z), (x, .22, z), .045, .055, 5, W); m.rod((x, .20, z), (x, .32, z), .075, .10, 5, B if z < 0 else W); m.rod((x, 0, z), (x, .05, z), .055, .05, 5, B)
+        hy, hz, dy, dz = (.36, -.74, -.24, -.16) if graze else (.98, -.62, -.10, -.27)
+        lump(m, (0, (hy + .74) / 2, (hz - .40) / 2 - .02), np.array((.17, abs(hy - .74) / 2 + .15, .18)), 63, max(6, n - 3), W, rough=.10); lump(m, (0, hy + .07, hz + .03), np.array((.15, .12, .14)), 64, max(6, n - 3), W, rough=.14)
+        m.rod((0, hy, hz), (0, hy + dy, hz + dz), .105, .065, 7, B); m.ball(0, hy + dy, hz + dz, .068, B, 6)
+        for x in (-1, 1):
+            m.rod((x * .10, hy + .02, hz + .02), (x * .27, hy - .05, hz + .05), .045, .02, 5, B)
+            if not far: q = [(x * (.09 + .055 * a), hy + .10 + .10 * math.sin(a * 1.9), hz + .06 + .10 * math.cos(a * 1.9)) for a in np.linspace(0, 3.4, 9)]; [m.rod(u, v, .034 - .003 * i, .031 - .003 * i, 5, '#c9b38a') for i, (u, v) in enumerate(zip(q, q[1:]))]
+        for i, v in enumerate(m.V):
+            if m.C[i][0] > 150: m.C[i] = m.C[i] * (.74 + .26 * min(1, max(0, (v[1] - .25) / .5)))
+        return m
+    return f
+thing('fu_schaf0', 260, 0)(schaf(0)); thing('fu_schaf1', 260, 0)(schaf(1))
+
+
+@thing('sv_zaun', 190, 0)
+def fence(far):      # the valley's post and rail, its larch gone grey
+    m = SV.KIT['sv_zaun'](far); g = rgb('#8d8477'); m.C = [g * (.45 + .75 * float(np.mean(c)) / 150) for c in m.C]; return m
+
+
 def worn(seed, a, b, c):
     def f(far):      # granite the ice has ground smooth: a long whale's back, scratched along its length
         m = M(seed); lump(m, (0, 0, 0), np.array((a, b, c)), seed, 14 if not far else 8, GRAN, rough=.05)

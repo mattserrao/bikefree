@@ -41,11 +41,22 @@ def apply(S, api):
     S['viewLanes'] = [{'fromM': 3560, 'toM': 4260, 'widthM': 34}, {'fromM': 4380, 'toM': 4980, 'widthM': 34}, {'fromM': 5640, 'toM': 6120, 'widthM': 40}, {'fromM': 6120, 'toM': way.END, 'widthM': 60}]; S['vegetation']['windows']['at'] = [2200, 3000, 4000, 4700, 5400, 6400, 7300, 8000]
     # ---- the herds: this valley's brown cattle, black-nosed sheep's cousins on the high pasture, ibex near the ice
     S['noHerds'] = True; S['life'].update(cows=[], moments=[], marmots=[]); H = []
-    for m, sd, l, k, n in ((620, 'right', 18, ['brownSwiss'], 6), (1040, 'left', 26, ['brownSwiss', 'jersey'], 7), (1960, 'right', 15, ['brownSwiss'], 6), (3240, 'left', 18, ['haflinger'], 5), (6560, 'left', 42, ['brownSwiss'], 8), (7180, 'right', 17, ['brownSwiss'], 7), (9330, 'right', 16, ['brownSwiss', 'jersey'], 8), (10960, 'right', 18, ['brownSwiss'], 8), (15160, 'left', 18, ['sheep'], 12), (15900, 'right', 18, ['sheep'], 10)):
+    for m, sd, l, k, n in ((620, 'right', 18, ['brownSwiss'], 6), (1040, 'left', 26, ['brownSwiss', 'jersey'], 7), (1960, 'right', 15, ['brownSwiss'], 6), (3240, 'left', 18, ['haflinger'], 5), (6560, 'left', 42, ['brownSwiss'], 8), (7180, 'right', 17, ['brownSwiss'], 7), (9330, 'right', 16, ['brownSwiss', 'jersey'], 8), (10960, 'right', 18, ['brownSwiss'], 8), (12680, 'left', 19, ['goatBrown', 'goatWhite'], 7)):
         q = way.level(m, sd, l, 7, 80, 6, 14) or (m, l); H.append({'atM': q[0], 'side': sd, 'lat': round(q[1], 1), 'kind': k, 'count': n, 'spreadM': 9, 'walk': .25, 'scale': 1.2})
     S['herdSpots'] = H
     for a, m, l, r, s in (('gk_steinbock', 12380, 8.4, 70, 1.35), ('gk_steinbockb', 12390, 10, -20, 1.25), ('gk_steinbock', 14900, 8.6, 60, 1.35), ('al_marmot', 10250, 9, 60, 1.7), ('al_marmot', 15420, 8, 90, 1.9), ('al_steinmann', 15620, 12, 0, 1.4), ('al_steinmann', 16120, 11, 0, 1.5)):
         sd = way.uphill(m); q = way.level(m, sd, l, 1.6, 40, 1.1, 5); q and P.append(put(a, q[0], sd, round(q[1], 1), rot=r, scale=s, clearM=1, unlessBuilt=0))
+
+    # the black-nosed sheep, some of them right at the road's edge; the mail coach standing out, its horses let off to graze
+    for m, sd, n in ((11420, 'right', 9), (12640, 'right', 8), (14860, 'left', 11), (15240, 'left', 14), (15960, 'left', 12)):
+        for k in range(n):
+            l = 6.8 + (k % 3) * 2.6 + R.uniform(-.6, 1.4); a = m + (k - n / 2) * 2.7 + R.uniform(-1.4, 1.4); it(f'fu_schaf{k % 2}', round(a, 1), sd, round(l, 1), rot=R.randrange(360), scale=round(R.uniform(.98, 1.22) * (.62 if k % 6 == 5 else 1), 2))
+    q = (12172, 7.6); sd = 'left'
+    if q: it('fu_kutsche', q[0], sd, round(q[1], 1), face='along'); S['herdSpots'].append({'atM': q[0] - 13, 'side': sd, 'lat': round(q[1] + 1.5, 1), 'kind': ['ponyBay', 'haflinger'], 'count': 4, 'spreadM': 4, 'walk': .1, 'scale': 1.25}); people(S, (q[0] + 7, sd, [6.4, 8], 6, 4, 'cheer', 'road'))
+    # old snow in the hollows, more of it the higher the road
+    S['snowPatches'] = []
+    for k, m in enumerate((11300, 11640, 12100, 12380, 12860, 13330, 13620, 14210, 14480, 14700, 14790, 14960, 15060, 15140, 15330, 15430, 15560, 15660, 15780, 15860, 16080, 16160, 16240)):
+        up = min(1, (m - 11000) / 4500); sd = way.uphill(m) if k % 4 != 3 or m < 14700 else way.downhill(m); S['snowPatches'].append({'atM': m, 'side': sd, 'lat': round(7.4 + (4.5 + 5 * up + 2 * (k % 3)) / 2 + (1 - up) * 7 + 3 * (k % 2), 1), 'longM': round(9 + 17 * up + 7 * (k % 2)), 'wideM': round(4.5 + 5 * up + 2 * (k % 3)), 'deepM': round(.35 + .45 * up, 2), 'turn': (k * 37) % 40 - 20, 'seed': k, 'old': 1})
 
 
 WIDE = {'sv_fels0': (1.16, 1.0), 'sv_fels1': (1.72, 1.59), 'sv_fels2': (2.56, 2.49), 'sv_bachfels0': (1.22, 1.13), 'sv_bachfels1': (1.99, 1.73), 'sv_bachfels2': (2.72, 2.4), 'fu_buckel0': (5.58, 1.91), 'fu_buckel1': (3.79, 1.5), 'fu_buckel2': (7.6, 2.5)}      # how far each boulder reaches from its middle, how high it stands
