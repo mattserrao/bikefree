@@ -35,7 +35,7 @@ def paint(F):
     # a rusty bloom of heath where the stone begins and where it ends
     red = (S(4.4, 5.2, km) * S(7.6, 6.6, km) + S(16.8, 17.6, km) * S(20.0, 19.2, km)) * S(.05, .28, fbm(x, y, 260, 64) + .3 * b); C = mix(C, rgb('#6b5140'), red * .42); A = np.maximum(A, red * .4)
     # scree and dark beds of basalt on the steep sides
-    steep = S(.40, .75, sl + .15 * b); band = S(-.2, .5, np.sin(h / 7.5 + 1.6 * b) + .5 * c); C = mix(C, mix(one * rgb('#4c4642'), rgb('#2f2c2b'), band), steep); A = np.maximum(A, steep * (.35 + .55 * band))
+    steep = S(.40, .75, sl + .15 * b); band = S(-.2, .5, np.sin(h / 7.5 + 1.6 * b) + .5 * c); C = mix(C, mix(one * rgb('#5a534c'), rgb('#3f3a36'), band), steep); A = np.maximum(A, steep * (.35 + .55 * band))
     wall = S(330, 240, np.abs(v)) * S(-60, -10, u) * S(170, 120, u) * S(.35, .6, sl); C = mix(C, mix(one * rgb('#2b2928'), rgb('#443d38'), S(-.2, .3, b)), wall); A = np.maximum(A, wall * .9)
     # shores of the tarns: dark wet stones
     dw = ndimage.distance_transform_edt(~F['wet']) * CELL; sh = S(34, 10, dw + 22 * c); C = mix(C, rgb('#3a3937'), sh * .75); A = np.maximum(A, sh * .85)
@@ -49,7 +49,7 @@ def paint(F):
 def cover(F, A):
     q = 2; k = lambda q_: q_[::q, ::q]; x, y, h, sl, r, m, side, wet = (k(F[n]) for n in ('x', 'y', 'h', 'sl', 'r', 'm', 'side', 'wet')); A = k(A); n1, n2 = fbm(x, y, 70, 71), fbm(x, y, 240, 72); km = m / 1000; out = np.full(h.shape, HEATH)
     out = np.where(((km < 1.3) | (km > 20.2)) & (sl < .25) & (n2 > -.12) & (r < 500), GRASS, out); out = np.where((km > .7) & (km < 4.9) & (h < 330) & (n2 + .7 * n1 > -.10 + .25 * S(3.2, 4.9, km)) & (sl < .62) & (r > 10), BIRCH, out); out = np.where((km > 19.5) & (km < 21.4) & (n2 + .6 * n1 > .14) & (sl < .6) & (side > 0), BIRCH, out)
-    for t in plan.CASCADES: i = np.array(W.xy(*W.at(t[0], t[1] * 30))); o = np.array(W.xy(*W.at(t[0], 0))); s = (x - (i[0] + o[0]) / 2 + LON_X) ** 2 + (y - (i[1] + o[1]) / 2 + LAT_Y) ** 2; out = np.where((s < 62 ** 2) & (out == BIRCH), HEATH, out)      # (the brooks stay in sight)
+    for t in plan.CASCADES: i = np.array(W.xy(*W.at(t[0], t[1] * 30))); o = np.array(W.xy(*W.at(t[0], 0))); s = (x - (i[0] + o[0]) / 2 + LON_X) ** 2 + (y - (i[1] + o[1]) / 2 + LAT_Y) ** 2; out = np.where((s < 95 ** 2) & (out == BIRCH), HEATH, out)      # (the brooks stay in sight)
     out = np.where(A > .55, SCREE, out); out = np.where((sl > .72) | (h > 560), ROCK, out); out = np.where(wet | (h < .3), WATER, out); ny, nx = out.shape; c = CELL * q; la0, lo0 = ll(X0, Y1); la1, lo1 = ll(X0 + nx * c, Y1 - ny * c)
     P = {'format': 'bikefree-places-1', 'attribution': 'Painted by tools/dynjandi/surface.py', 'provenance': {'tool': 'tools/dynjandi/surface.py'}, 'kinds': ['house'], 'roofs': ['gabled'], 'landcoverClasses': ['unknown', 'broadleaf', 'conifer', 'mixed', 'meadow', 'farmland', 'scrub', 'rock', 'scree', 'glacier', 'built', 'water', 'orchard', 'pasture'],
          'landcover': {'north': float(la0), 'south': float(la1), 'west': float(lo0), 'east': float(lo1), 'cellM': 20, 'nx': nx, 'ny': ny, 'mlat': KY, 'mlon': KX, 'h': {}}, 'buildings': [[*W.at(420, 230), [-20, -20, 20, -20, 20, 20, -20, 20], 1, 0, 0, 3, 420, 230]], 'lifts': [], 'power': [], 'dams': [], 'streets': []}

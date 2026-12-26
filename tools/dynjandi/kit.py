@@ -74,7 +74,7 @@ def laug(far):      # a hot pool ringed with stones, steps of flat rock, a towel
 
 def refur(far):      # an arctic fox in its brown summer coat, sitting, looking back over its shoulder, on a stone
     m = M(50); s = (12, 9, 6)[far]; B, L = '#5f4b3a', '#b9a788'
-    lump(m, (.1, .22, .05), (.95, .50, .70), 300, s, '#5c5a57', top='#7c7a50', rough=.42, topfrom=.6); lump(m, (.8, .10, .25), (.45, .26, .4), 299, s, '#55534f', rough=.35); y = .70
+    lump(m, (.1, .22, .05), (.95, .50, .70), 300, s, '#5c5a57', top='#696650', rough=.42, topfrom=.6); lump(m, (.8, .10, .25), (.45, .26, .4), 299, s, '#55534f', rough=.35); y = .70
     lump(m, (0, y + .26, .10), (.19, .30, .24), 301, s, B, rough=.05); lump(m, (0, y + .22, -.08), (.13, .26, .11), 302, s, L, rough=.04); lump(m, (.02, y + .66, -.10), (.15, .135, .16), 303, s, B, rough=.03); m.lathe(.05, y + .63, -.21, [(.085, 0), (.06, .10), (.025, .17), (.002, .18)], s, B, axis=(.25, -.15, -1)); m.ball(.098, y + .605, -.385, .024, '#171412', 6)
     for sd in (-1, 1): m.lathe(sd * .095, y + .75, -.07, [(.062, 0), (.045, .07), (.002, .15)], 6, B, axis=(sd * .15, 1, .05)); m.rod((sd * .075, y + .24, -.13), (sd * .08, y, -.17), .038, .03, 6, '#4a3a2d'); m.ball(sd * .058 + .03, y + .69, -.225, .017, '#0e0c0b', 5)
     P = [(.10, y + .06, .28), (.30, y + .03, .30), (.44, y + .05, .10), (.40, y + .07, -.12)]
@@ -108,7 +108,20 @@ def batur(far):      # a rowing boat drawn up on the shore
     return m
 
 
-KIT = {'dy_rett_steingard': rett, 'dy_saeluhus': saeluhus, 'dy_steinkarl_rock': steinkarl, 'dy_laug': laug, 'dy_refur': refur, 'dy_svanur': svanur, 'dy_tjald': tjald, 'dy_tjaldb': lambda f: tjald(f, '#5b8a4a'), 'dy_batur': batur}
+def bjarg(seed, size, extra=()):      # a block the ice broke out of the wall and let go: flat faces, sharp edges, half in the ground, pieces of it round its foot
+    def one(m, at, size, sd, n, col):
+        from scipy.spatial import ConvexHull
+        r = np.random.default_rng(sd); P = r.normal(size=(n, 3)); P /= np.linalg.norm(P, axis=1)[:, None]; P = np.sign(P) * np.abs(P) ** .62; P *= np.array(size) * r.uniform(.80, 1.0, (n, 1)); H = ConvexHull(P); c0 = np.array([int(col[i:i + 2], 16) for i in (1, 3, 5)], float)
+        for s, e in zip(H.simplices, H.equations):
+            q = P[s]; N = np.cross(q[1] - q[0], q[2] - q[0]); q = q if N @ e[:3] > 0 else q[::-1]; k = .80 + .30 * max(0, e[1]) + .10 * r.random(); m.add(q + np.array(at, float), np.tile(e[:3], (3, 1)), np.tile(np.clip(c0 * k, 0, 255), (3, 1)), [0, 1, 2])
+    def f(far):
+        m = M(seed); one(m, (0, size[1] * .55, 0), size, seed, (20, 14, 9)[far], '#5d5852')
+        for i, (x, z, k) in enumerate(extra): one(m, (x, size[1] * k * .4, z), tuple(v * k for v in size), seed + 7 + i, (12, 9, 6)[far], '#66605a')
+        return m
+    return f
+
+
+KIT = {'dy_rockfallsa': bjarg(401, (3.0, 2.3, 2.4), ((4.0, -1.3, .32), (-3.3, -2.0, .22))), 'dy_rockfallsb': bjarg(417, (2.2, 3.1, 2.0), ((-2.9, -1.2, .30),)), 'dy_rockfallsc': bjarg(433, (3.8, 1.7, 2.7), ((3.9, -2.2, .28), (-1.0, -3.4, .20))), 'dy_rett_steingard': rett, 'dy_saeluhus': saeluhus, 'dy_steinkarl_rock': steinkarl, 'dy_laug': laug, 'dy_refur': refur, 'dy_svanur': svanur, 'dy_tjald': tjald, 'dy_tjaldb': lambda f: tjald(f, '#5b8a4a'), 'dy_batur': batur}
 if __name__ == '__main__':
     A = {k + tail: pack(f(l)) for k, f in KIT.items() for l, tail in enumerate(('', '-lod1', '-lod2'))}
     p = os.path.join(ROOT, 'models', 'dynjandi', 'heath.json'); os.makedirs(os.path.dirname(p), exist_ok=True); json.dump({'format': json.load(open(os.path.join(ROOT, 'models/nextregions/denali.json')))['format'], 'positionScale': SCALE, 'note': 'Dynjandisheiði: hot pool, sheepfold, refuge, stone man, fox, swans, tent, boat — tools/dynjandi/kit.py', 'assets': A}, open(p, 'w'), separators=(',', ':'), ensure_ascii=False); print(os.path.getsize(p) // 1024, 'KB', {k: len(f(0).V) and sum(len(np.atleast_1d(i)) for i in [np.concatenate([np.ravel(q) for q in f(0).I])]) // 3 for k, f in KIT.items()})
