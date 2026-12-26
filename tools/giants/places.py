@@ -33,7 +33,7 @@ def apply(S, api):
     # ---- 4 the fallen giant
     put('walker2', 6700, 4.6, rot=8); put('walker3', 6702, 5.0, rot=-20); put('slug', 7012, 7.4, rot=8, scale=1.3); put('bench', 6804, -7)
     # ---- 6 the logging show
-    put('donkey', 10190, 13, rot=24, scale=1.2); put('logdeck', 10262, 13.5, 'along', 0, 1.0); put('logdeck', 10560, -14, 'along', 0, 1.1); put('slab', 10460, 9.4, 'along', 180, 1.2)
+    put('donkey', 10190, 13, rot=24, scale=1.2); put('logdeck', 10262, 13.5, 'along', 0, 1.0); put('logdeck', 10585, -14, 'along', 0, 1.1); put('loco', 10490, -11.5, scale=1.15); put('loghouse', 11010, 12.5, rot=6, scale=1.1); put('bench', 11024, 8.6); put('slab', 10460, 9.4, 'along', 180, 1.2)
     # ---- 7 the town
     T0, T1 = plan.TOWN; put('townbear', T0 + 26, 9.2, 'along', 180 - 26, 1.0); put('bears', 11588, -8.6, scale=1.25); put('bear', 11621, 8.4, scale=1.2); put('bear', 11666, -8.4, scale=1.15); put('bear', 11524, 8.4, scale=1.1); put('slab', 11742, 9.5, 'along', 180 - 18, 1.2); put('logdeck', 11856, 17, 'along', 4, 1.0)
     rows_ = {'left': (11414, [('rt_watertower', 24), ('rt_craftsman', 13), ('rt_cabin', 14), ('rt_victoria', 13), ('rt_burl', 11), ('rt_front', 11), ('rt_front2', 11), ('rt_gas', 11.5), ('rt_motel', 14), ('rt_front2', 11), ('rt_front', 11), ('rt_craftsman', 14), ('rt_victoria', 14), ('rt_cabin', 15), ('rt_cabin', 15), ('rt_craftsman', 16)]),
@@ -47,6 +47,7 @@ def apply(S, api):
             if a in ('rt_front', 'rt_front2', 'rt_burl'): n = len([q for q in I if q['asset'].startswith('nm_')]); put('nm_' + ('burl' if a == 'rt_burl' else ('diner', 'tackle', 'bakery', 'gifts')[n % 4]), m - 1.2, (-1 if sd == 'left' else 1) * (off - .16), foot=False)
             m += w / 2 + (9 if a in ('rt_cabin', 'rt_victoria', 'rt_craftsman') else 3.5)
     homes += [{'asset': 'rt_mill', 'atM': 11790, 'side': 'right', 'offM': 26, 'turn': 0}, {'asset': 'rt_watertower', 'atM': 11824, 'side': 'right', 'offM': 17, 'turn': 0}]
+    homes += [{'asset': 'rt_cabin', 'atM': 16215, 'side': 'left', 'offM': 15, 'turn': 0, 'yard': True}]
     S['homes'] = {'set': 'redwoodtown', 'seed': 7, 'place': homes}; put('store', store, 13.5); print('store', store, 'row ends', homes[15]['atM'], homes[-3]['atM'])
     for m in (11432, 11474, 11516, 11558, 11600, 11642, 11684, 11726): put('lantern', m, -6.2 if (m // 2) % 2 else 6.2)
     # ---- 8 the elk's meadow: a rail fence along its edge, open where they cross
@@ -58,6 +59,8 @@ def apply(S, api):
     for m in range(15250, 15286, 4): put('boardwalk', m, 8.4); 
     for m in range(15334, 15420, 4): put('boardwalk', m, 8.4)
     put('bench', 15390, -7); put('slab', 15205, 9.6, 'along', 180 - 20, 1.25); put('cub', 15405, -6.2, 'away', scale=1.2, up=3.4, held=False)
+    # ---- the far side of the Eel: a cabin, a camp on the bar
+    for a, m, r, t in (('canoe1', 16420, 25, 70), ('canoe0', 16426, 27, 84), ('tent', 16446, 27, 200), ('driftwood', 16400, 30, 30)): put(a, m, r, rot=t, scale=1.2)
     # ---- 10 the fern canyon and its fall
     C0, C1 = plan.CANYON; mid = (C0 + C1) / 2; k = 0; m = C0 + 4.
     while m < C1:
@@ -72,12 +75,12 @@ def apply(S, api):
     for b in plan.BOLES:
         if b['atM'] > 18600:
             for a in (-1.1, -.35, .4, 1.1): (abs(abs(b['right']) - math.cos(a) * (b['r'] * 1.75 + .5)) > 3.9) and put('candle', b['atM'] + math.sin(a) * (b['r'] * 1.75 + .5), b['right'] - math.copysign(math.cos(a) * (b['r'] * 1.75 + .5), b['right']), scale=1.3)
-    pts = []
+    [put('lantern', m, r) for m, r in ((17560, 6.2), (17690, -6.2), (17850, 6.2), (17990, -6.2), (18120, 6.2))]; pts = []
     for q in I:
         if q['asset'] in ('lantern', 'candle') and q['atM'] > 12000: s = -1 if q['side'] == 'left' else 1; l = q['lat'] - (.72 * q.get('scale', 1) if q['asset'] == 'lantern' else 0); pts.append((q['atM'], [*way.at(q['atM'], s * l), round((2.95 if q['asset'] == 'lantern' else .22) * q.get('scale', 1), 2)]))
-    pts.sort(key=lambda q: q[0]); S['lampRise'] = {'lamps': {'fromM': 18150, 'fullM': 19700, 'points': [p for _, p in pts], 'colors': ['#ffb45a', '#ffc97a', '#ff9f4a'], 'sizeM': .62, 'k': 1.2}, 'wakeAt': .1}
-    S['lampPools'] = {'fromM': 17900, 'points': [[*way.at(q['atM'], (-1 if q['side'] == 'left' else 1) * (q['lat'] - (1.2 if q['asset'] == 'lantern' else 0))), 6.5 if q['asset'] == 'lantern' else 2.6, 1 if q['asset'] == 'lantern' else .8] for q in I if q['asset'] in ('lantern', 'candle') and q['atM'] > 12000]}
-    S['roadKit'] = {'kit': 'models/giants/street.json', 'items': I, 'lie': {'rails': 4, 'boardwalk': 4}, 'bare': [[4400, -25, 9], [4745, 30, 13], [10190, 13, 8], [10262, 13, 10], [10560, -14, 10], [11856, 17, 11], [T0 + 26, 9.2, 4], [G, 7, 5], [2940, 7.6, 5]]}
+    pts.sort(key=lambda q: q[0]); S['lampRise'] = {'lamps': {'fromM': 17450, 'fullM': 19700, 'points': [p for _, p in pts], 'colors': ['#ffb45a', '#ffc97a', '#ff9f4a'], 'sizeM': .62, 'k': 1.2}, 'wakeAt': .1}
+    S['lampPools'] = {'fromM': 17480, 'points': [[*way.at(q['atM'], (-1 if q['side'] == 'left' else 1) * (q['lat'] - (1.2 if q['asset'] == 'lantern' else 0))), 6.5 if q['asset'] == 'lantern' else 2.6, 1 if q['asset'] == 'lantern' else .8] for q in I if q['asset'] in ('lantern', 'candle') and q['atM'] > 12000]}
+    S['roadKit'] = {'kit': 'models/giants/street.json', 'items': I, 'lie': {'rails': 4, 'boardwalk': 4}, 'bare': [[4400, -25, 9], [4745, 30, 13], [10190, 13, 8], [10262, 13, 10], [10585, -14, 10], [10490, -12, 13], [11010, 12.5, 9], [11856, 17, 11], [T0 + 26, 9.2, 4], [G, 7, 5], [2940, 7.6, 5]]}
     S['kits'] = ['models/nextregions/redwoods.json']; S['place'] = [api['put']('rw_picknick', m, sd, l, clearM=3) for m, sd, l in ((4760, 'right', 20), (4775, 'right', 23), (11750, 'right', 11), (15222, 'left', 11), (640, 'right', 18))] + [api['put']('rw_laster', 11762, 'right', 9.5, facing='along', clearM=5)]
     S['paving'] = [{'fromM': 11570, 'toM': 11645, 'reachM': 9, 'color': '#8d8272', 'mesh': False, 'town': False}]
     # ---- the road: smooth in the fog, patched under the trees, worn planks' colour in town
@@ -88,7 +91,7 @@ def apply(S, api):
     D['barriers'] = [{'fromM': 0, 'toM': 60}, {'fromM': FIN - 88, 'toM': END}]; D['paint'] = []
     for k in ('camps', 'helicopter', 'perches'): D.pop(k, None)
     S['boards'] = [b for b in S['boards'] if b.get('atM', 0) > 1e9]
-    S['roadsidePeople'] = [{'atM': 4746, 'side': 'right', 'lat': 24, 'count': 7, 'pose': 'sit', 'face': 'around'}, {'atM': 4690, 'side': 'right', 'lat': 31, 'count': 4, 'pose': 'cheer', 'face': 'road'}, {'atM': 11638, 'side': 'right', 'lat': 8, 'count': 4, 'pose': 'talk', 'face': 'around'}, {'atM': 11676, 'side': 'left', 'lat': 8.4, 'count': 4, 'pose': 'cheer', 'face': 'road'}]
+    S['roadsidePeople'] = [{'atM': 16434, 'side': 'right', 'lat': 24, 'count': 4, 'pose': 'sit', 'face': 'around'}, {'atM': 4746, 'side': 'right', 'lat': 24, 'count': 7, 'pose': 'sit', 'face': 'around'}, {'atM': 4690, 'side': 'right', 'lat': 31, 'count': 4, 'pose': 'cheer', 'face': 'road'}, {'atM': 11638, 'side': 'right', 'lat': 8, 'count': 4, 'pose': 'talk', 'face': 'around'}, {'atM': 11676, 'side': 'left', 'lat': 8.4, 'count': 4, 'pose': 'cheer', 'face': 'road'}]
     S['burns'] = [{'name': 'The burned grove', 'lat': way.at(8920)[0], 'lon': way.at(8920)[1], 'lengthM': 2150, 'widthM': 520, 'angle': round(way.head(8920) % 180, 1)}]
     from .paint import BOX
     S['landPaint'] = {'file': 'textures/land/giants.webp', 'box': BOX, 'nearM': 3.8}

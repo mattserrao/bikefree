@@ -146,6 +146,38 @@ def donkey(far):      # a steam donkey on its sledge of logs, left where the las
     m.lathe(1.25, 1.55, -1.0, [(.95, 0), (.95, .14)], n, '#5a2f1e', axis=(1, 0, 0)); m.box(.5, 1.0, .1, .4, .4, 1.5, '#6e3b26'); m.rod((.5, 1.4, .6), (1.3, 1.9, -1.0), .06, .06, 6, '#8d8a80'); [m.ball(x, y, z, r, MOSS, 7, sy=.4) for x, y, z, r in ((.4, 3.62, 2.2, .5), (-1.1, .72, -3.6, .4), (1.1, .72, 3.2, .5), (-.6, .84, 0, .4))]; return m
 
 
+@thing('loco', 420, .4)
+def loco(far):      # the mill's little engine, asleep on forty yards of its old line with one car of logs: black once, rust and moss now, its bell and rods still bright; 21 m, its nose to +x
+    m = M(31); n = N(far, 18, 9); X = (1, 0, 0); R = np.random.default_rng(4); BODY, RST, BR = '#33302e', '#7a4128', '#b08a3e'
+    [m.box(x, -.12, 0, .24, .20, 2.5, tint('#4e3a2c', R.uniform(.8, 1.15))) for x in np.arange(-10.6, 10.7, N(far, .72, 2.9))]; [m.box(0, .08, q * .72, 21.4, .14, .08, RST) for q in (-1, 1)]
+    wheel = lambda x, r, c: [m.lathe(x, .22 + r, q * .72 - .06, [(r, 0), (r, .12), (r * .82, .13), (.01, .13)] if q > 0 else [(.01, -.01), (r * .82, -.01), (r, 0), (r, .12)], n, c, axis=(0, 0, 1)) for q in (-1, 1)]
+    [wheel(x, .58, RST) for x in (2.1, 3.5, 4.9)]; wheel(7.0, .36, RST); [m.lathe(1.4, 2.30, 0, [(1.0, 0), (1.02, .02), (1.02, .1), (.92, .12), (.92, 3.9), (.97, 3.92), (.97, 4.7), (.94, 4.78), (.50, 4.80), (.46, 4.88), (.01, 4.9)], n, BODY, axis=X)]
+    [m.lathe(1.4 + x, 2.30, 0, [(.945, 0), (.945, .08)], n, BR, axis=X) for x in (1.2, 2.5, 3.7)]; m.box(4.0, 1.12, 0, 7.0, .30, 1.9, '#5a2f1e'); m.box(7.55, 1.0, 0, .24, .42, 2.3, '#8a2f22')
+    m.lathe(5.7, 3.1, 0, [(.26, 0), (.24, .7), (.62, 1.5), (.66, 1.62), (.50, 1.75), (.34, 1.8)], n, BODY); m.lathe(3.9, 3.05, 0, [(.36, 0), (.36, .5), (.22, .68), (.01, .72)], n, BR); m.lathe(2.7, 3.05, 0, [(.40, 0), (.40, .4), (.26, .62), (.01, .66)], n, BODY); m.lathe(4.8, 3.2, 0, [(.20, 0), (.17, .16), (.09, .30), (.01, .32)], n, BR); m.box(6.35, 2.95, 0, .34, .40, .34, BODY); m.lathe(6.52, 3.15, 0, [(.15, 0), (.15, .06)], n, '#e8dcb0', axis=X)
+    for q in (-1, 1): m.lathe(6.0, 1.05, q * 1.12, [(.01, 0), (.26, .01), (.26, .95), (.01, .96)], n, '#4a423c', axis=X); m.rod((2.1, .80, q * .92), (6.0, 1.02, q * 1.12), .055, .055, 6, '#a7a297'); m.box(3.5, .78, q * .88, 2.9, .11, .05, '#a7a297')
+    for z in (-1.12, 1.12): m.box(.2, 1.25, z, 2.3, 1.25, .08, '#4d2a1f'); [m.box(x, 2.5, z, .16, 1.35, .08, '#4d2a1f') for x in (-.87, .2, 1.27)]
+    m.box(1.35, 1.25, 0, .08, 1.0, 2.2, '#4d2a1f'); m.box(.15, 3.85, 0, 3.0, .10, 2.8, '#5a2f1e'); m.box(.15, 3.95, 0, 2.0, .08, 1.7, MOSS); m.box(-1.7, 1.1, 0, 1.6, .9, 2.0, BODY); m.box(-1.7, 2.0, 0, 1.4, .25, 1.8, '#4e3222')
+    m.box(-6.4, .95, 0, 7.4, .24, 1.9, '#5a3b28'); [wheel(x, .36, RST) for x in (-9.3, -8.3, -4.5, -3.5)]
+    for y, z, r in ((1.95, -.72, .74), (1.95, .76, .72), (3.15, .02, .72)): m.lathe(-10.0, y, z, [(.01, -.01), (r * .55, -.01), (r * .56, 0), (r * .86, .01), (r, .02), (r * .97, 7.1), (r * .84, 7.11), (r * .5, 7.12), (.01, 7.12)], n, '#6b4430', axis=X); m.lathe(-2.89, y, z, [(r * .84, 0), (.01, .02)], n, '#c08a58', axis=X)
+    [m.ball(x, y, z, r, MOSS, 7, sy=.35) for x, y, z, r in ((2.4, 3.24, .2, .6), (-6, 3.85, 0, .9), (-8.6, 3.8, .1, .6), (1.8, 1.45, -1.0, .4))]; return m
+
+
+@thing('loghouse', 380, .4)
+def loghouse(far):      # a house in one log: a length of a fallen giant, hollowed, with a door, warm windows, a stove pipe and a shingled porch; 11 m
+    m = M(32); n = N(far, 26, 11); X = (1, 0, 0); r = 2.35; R = np.random.default_rng(6); m.lathe(-5.5, r - .15, 0, [(r * .80, .04), (r * .86, 0), (r * 1.04, .02), (r * 1.02, 2.5), (r, 5.5), (r * .97, 8.5), (r * .95, 10.98), (r * .80, 11), (r * .78, 10.96)], n, '#6b4632', axis=X)
+    [m.lathe(q, r - .15, 0, [(r * .80, 0), (.01, .01)] if q > 0 else [(.01, -.01), (r * .82, 0)], n, '#b07a4c', axis=X) for q in (-5.46, 5.44)]
+    if not far:
+        for k in range(34): a = R.uniform(-2.9, 1.2); x0, L = R.uniform(-5.4, 2), R.uniform(2.5, 5); y, z = r - .15 + math.sin(a + math.pi / 2) * r * 1.01, -math.cos(a + math.pi / 2) * r * 1.01; m.rod((x0, y, z), (min(5.4, x0 + L), y, z * .99), .055, .03, 4, tint('#573627', R.uniform(.8, 1.25)))
+        [m.ball(R.uniform(-5, 5), 2 * r - .22, R.uniform(-.7, .7), R.uniform(.4, .8), MOSS, 7, sy=.25) for _ in range(9)]
+    m.box(0, .02, -r - .55, 4.6, .16, 1.7, RED2); m.box(0, .18, -r * 1.03, 1.05, 2.05, .14, '#3f6a5a'); m.box(0, .18, -r * 1.03 + .03, 1.25, 2.2, .10, CREAM); m.ball(.36, 1.15, -r * 1.03 - .1, .05, '#d8b04a', 6)
+    for x in (-3.6, -1.75, 1.75, 3.6): m.box(x, 1.15, -r * 1.03, 1.1, 1.0, .16, CREAM); m.box(x, 1.23, -r * 1.03 - .04, .92, .84, .14, WARM, glow=.55); m.box(x, 1.61, -r * 1.03 - .09, .92, .05, .08, CREAM); m.box(x, 1.23, -r * 1.03 - .09, .05, .84, .08, CREAM)
+    for x in (-2.15, 2.15): m.lathe(x, .1, -r - 1.25, [(.10, 0), (.09, 2.55)], 7, RED3)
+    m.quad((-2.5, 2.62, -r - 1.55), (2.5, 2.62, -r - 1.55), (2.5, 3.55, -r + .75), (-2.5, 3.55, -r + .75), SHAKE, both=True); m.box(0, 2.5, -r - 1.5, 5.0, .16, .10, RED3); m.lathe(3.2, 4.2, .6, [(.14, 0), (.14, 1.5), (.24, 1.52), (.05, 1.72)], 8, '#3a3634')
+    m.box(0, 2.72, -r - 1.62, 3.5, .52, .08, '#5d3a27')
+    if not far: write(m, 'ONE-LOG HOUSE', 0, 2.84, -r - 1.67, .27, CREAM, most=3.2)
+    return m
+
+
 # ---------------------------------------------------------------------------------------------------------------- the road's own things
 def sign(name, rows, W=3.4, H=1.5):      # a park sign: planks on two redwood posts, cream letters cut in them
     @thing(name, 230, .4)

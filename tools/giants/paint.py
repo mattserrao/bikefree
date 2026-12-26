@@ -12,7 +12,7 @@ from giants.ground import S, WIDE
 from hellsgate.paint import noise, rgb
 OUT = os.path.join(way.ROOT, 'textures/land/giants.webp'); BOX = [40.3960, 40.2620, -123.9440, -123.8480]; W, H = 1360, 2480      # (north, south, west, east; 6 m a pixel)
 # from, to, how much of the floor is needles, how far from the road
-NEEDLES = [(-50, 3950, .62, 90), (5900, 7950, .50, 80), (9880, 10900, .66, 90), (11800, 12050, .6, 60), (14000, 15640, .74, 110), (15860, 16900, .45, 70), (16900, 19990, .72, 100)]
+NEEDLES = [(-50, 3950, .62, 90), (5900, 7950, .50, 80), (9880, 10900, .66, 90), (11800, 12050, .6, 60), (14000, 15530, .74, 110), (15860, 16900, .45, 70), (16900, 19990, .72, 100)]
 
 
 def main():
