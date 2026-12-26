@@ -279,13 +279,13 @@ def vik():      # [vik treatment, 25 Dec 2026] drawn together to 20.6 km; the ro
     from vik import dress; return dress(S, dict(END=END, FIN=FIN, R=R, put=put, at=at, along=along, IS=IS, DYR=DYR, REY=REY))
 
 
-def dynjandi():
-    H1 = 13500
-    S, END, FIN, R = icel('dynjandi', 'Dynjandi', 'Westfjords', 'The emptiest road in Iceland, over the Dynjandisheiði in the light that does not end. From the ferry shore at Flókalundur up onto a stony plateau of tarns and snow patches at five hundred metres, down, up again, and then the long drop into Arnarfjörður, where Dynjandi spreads down the mountain like a bridal veil a hundred metres high.', 32041,
-        [sight('Dynjandi', 65.7327, -23.1995, heightM=100, wideM=60)], sea='left', lakes=True, light='golden', sun=(9, 340), tune={'sun': '#ffd6a0', 'horizon': '#f4d4b0', 'top': '#5a86bc', 'exposure': 1.16}, preview=27900)
-    S['snowLineM'] = 620; S['sound'] = {'note': 'snipe drumming, meltwater everywhere, a whooper swan, then the fall from two kilometres off', 'base': {'woods': .05, 'open': .5}}; climbs(S, ('Dynjandisheiði', 300, 11000), ('Second summit', 16800, 19000)); rail(S, 2000, END - 800, drop=5)
-    race(S, IS, FIN, END, 32041, ['VESTFIRÐIR', 'DYNJANDI'], [(11000, 'Dynjandisheiði')], 'Flókalundur', 'Dynjandi', (H1, 'Dynjandisheiði')); signs(S, IS, END, 'Vestfjarðahringur', 'Flókalundur', 'Dynjandi', 6); S['homes']['place'] = [{'asset': 'ih_gisti', 'atM': 120, 'side': 'left', 'offM': 24}, {'asset': 'ih_sumarhus', 'atM': 260, 'side': 'right', 'offM': 24}]
-    S['place'] += [put('il_dynjandi', 29420, 'left', 622, pinned=True, clearM=40)] + at('il_varda', *[(m, sd, 9) for m, sd in ((6200, 'left'), (8800, 'right'), (11200, 'left'), (14600, 'right'), (18900, 'left'))], clear=2) + at('il_skilti', (900, 'right', 6), (END - 900, 'right', 6), clear=2) + at('il_rett', (2600, 'left', 40), clear=14) + IS.parked(R, [(END - 160, 'right'), (END - 200, 'right')]); return S
+def dynjandi():      # [dynjandi treatment, 25 Dec 2026] drawn together to 22.5 km; the road, the land, the waterfall and all that stands there: tools/dynjandi/
+    SUM, TJORN, SKARD, AFR = 10250, 12700, 14600, 17480
+    S, END, FIN, R = icel('dynjandi', 'Dynjandi', 'Westfjords', 'The emptiest road in Iceland, over the Dynjandisheiði in the light that does not end. From the ferry shore at Flókalundur up through birch onto bare stone, past still tarns and the last snow at five hundred metres, down, up again, and then the long drop into Arnarfjörður, where Dynjandi grows with every bend until it stands over the finish like a bridal veil.', 32041,
+        __import__('dynjandi.sights', fromlist=['x']).sights(sight), sea='left', lakes=True, light='golden', sun=(9, 340), tune={'sun': '#ffd6a0', 'horizon': '#f4d4b0', 'top': '#5a86bc', 'exposure': 1.16}, preview=21860)
+    S['snowLineM'] = 620; S['sound'] = {'note': 'snipe drumming, meltwater everywhere, a whooper swan, then the fall from two kilometres off', 'base': {'woods': .05, 'open': .5}}; climbs(S, ('Dynjandisheiði', 300, 10150), ('The second summit', TJORN, SKARD))
+    race(S, IS, FIN, END, 32041, ['VESTFIRÐIR', 'DYNJANDI'], [(SUM, 'Dynjandisheiði')], 'Flókalundur', 'Dynjandi', (SUM, 'Dynjandisheiði')); signs(S, IS, END, 'Vestfjarðahringur', 'Flókalundur', 'Dynjandi', 6)
+    from dynjandi import dress; return dress(S, dict(END=END, FIN=FIN, R=R, put=put, at=at, along=along, IS=IS, SUM=SUM, TJORN=TJORN, SKARD=SKARD, AFR=AFR))
 
 
 def jokulsarlon():      # [jokulsarlon treatment, 25 Dec 2026] drawn together to 19.7 km; the road, the land, the ice and all that stands there: tools/jokulsarlon/
