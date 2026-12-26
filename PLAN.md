@@ -3015,6 +3015,13 @@ User: "Merge the open PR first, then work on a new test branch. List the action 
 - Late tweak: five of eight barrio house variants are bare brick between columns; wall paint softened; red removed from road graffiti inks (it smeared into blobs).
 - Checks: Balanced 150–258 calls, 1.10–1.81 M tris; phone (low) renderer peak 705 MB; qc_course strict OK; qc:trees 0 overhangs.
 
+## v1.137.0 — Dadès Gorge: the Pittsburgh treatment (branch `treat-dades-test`, PR #379, 26 Dec)
+
+- Accepted by the owner on 26 Dec 2026. A spring afternoon that turns gold: Boumalne's market, a green river with palms, kasbahs and almonds in flower, horsemen who gallop beside the rider (km 5), a goat tree, the rock fingers of Tamellalt (km 17.5), rose hedges, a gorge between sheer walls with blossom blown through (km 26.2–27.2), the hairpins from below, and a finish view back down over all of them.
+- His choices: afternoon into gold, a 1 km gorge that opens on the hairpins, the hairpin line kept, the almond blossom storm. Distance, climb and segments are unchanged.
+- Built in `tools/dades/`, models in `models/dades/`. Jebel Jais is built from the old scene, kept in `tools/dades/template.json`. New, off unless asked: the rock skin `…_vrachosbeds` (`js/engine/weathered-rock.js`), `finishView.pushDeg`.
+- **Review agent 22/30, own score 27/30 after the fixes.** Heaviest of 9 places 159 draws (km 22.9) and 1.10 M triangles (km 29.1), shadows counted. Left: km 1–4 repeats palms and river, a tall plain brick wall at km 28.56, about 2.0 MB of new models (the limit). Not checked: real frame rate, motion, a real phone.
+
 ## v1.27.0 — Patagonia row, Athens, the region toolbox (branch `patagonia-test`, 18 Dec)
 
 Owner: a new region on the new toolbox, measured "out of the box"; then its faults fixed in the toolbox, one rebuild, and Athens polished numbers-first; "yes" to kit and merge.
@@ -4874,7 +4881,7 @@ Second route of the list. One session, no subagents. Scripts: `tools/london/` (g
 - [x] The new engine: 17 tree kinds (Big Sur's redwoods are redwoods), lava, moss, savanna, rice, limestone towers, icebergs, waterfalls, steam; spectators who look like the country's own people on these regions
 - [ ] Ride them on the Mac: frame rate and motion; the Classic view on a phone; the globe on screen
 
-## v1.137.0 — Teide: the Pittsburgh treatment (branch `treat-teide-test`, PR #387, 26 Dec)
+## v1.138.0 — Teide: the Pittsburgh treatment (branch `treat-teide-test`, PR #387, 26 Dec)
 
 - Accepted by the owner on 26 Dec 2026. One clear morning above the sea of cloud: a white street in Vilaflor, the giant old pine, a burnt forest in new green with its fire tower, look-outs at km 5.0, 8.6 and 10.8, a pitch kiln and a water gallery, red tajinaste gardens, a dark cleft and then the whole cone, black and brown lava rivers, the pale plain with the Queen's Shoe, Roque Cinchado 43 m from the road at km 21.45, Teide's eggs. Teide is steeper, about 1 km nearer, with a pale tip.
 - The ride is 208 m longer (25.1 km) and ends on a level square that looks at the summit. Both timed climbs and the race rules are unchanged; "Ride 25 km" can now be earned here.
