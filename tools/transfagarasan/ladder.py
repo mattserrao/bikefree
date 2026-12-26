@@ -40,4 +40,4 @@ def apply(S, api):
     import random; R = random.Random(1970)
     for k in range(120):
         m = R.uniform(24300, 30250); sd = way.uphill(m); l = R.uniform(8.5, 20); la, lo = way.at(m, l if sd == 'right' else -l)
-        if way.metre(la, lo)[1] > 8 and way.metre(la, lo)[0] < 30280 and way.rise(m, l if sd == 'right' else -l, 2.6)[0] < 1.8: it(f'tf_stanca{k % 3}', m, sd, l, rot=R.randrange(360), scale=round(R.uniform(.7, 1.5), 2), up=-.35)
+        if way.metre(la, lo)[1] > 8 and way.metre(la, lo)[0] < 30280 and way.rise(m, l if sd == 'right' else -l, 2.6)[0] < 1.4: it(f'tf_stanca{k % 3}', m, sd, l, rot=R.randrange(360), scale=round(R.uniform(.7, 1.5), 2), up=-.35)

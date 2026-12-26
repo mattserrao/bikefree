@@ -23,7 +23,7 @@ def apply(S, api):
     S['viewLanes'] = S.get('viewLanes', []) + [{'lat': way.at(m0, 14 * (1 if sd == 'right' else -1))[0], 'lon': way.at(m0, 14 * (1 if sd == 'right' else -1))[1], 'widthM': 22} for m0, sd, _ in plan.SPOUTS]
     a, b = plan.CHALET; m = (a + b) / 2
     it('tf_cabana', a + 26, 'right', 20, y=round(way.h(a + 26) - .5, 2)); it('tf_statie', b - 22, 'right', 21, y=round(way.h(b - 22) - .5, 2))
-    [it('sv_tisch', a + 12 + 5 * i, 'right', 13 + 2.4 * (i % 2), rot=30 * i) for i in range(7)]; [it('sv_kuebel', q, 'right', 8.6) for q in range(a + 8, b - 4, 12)]; it('tf_taraba', a - 14, 'left', 9.5); it('tf_taraba', a - 4, 'left', 10)
+    [it('sv_tisch', a + 12 + 5 * i, 'right', 13 + 2.4 * (i % 2), rot=30 * i) for i in range(7)]; [it('sv_kuebel', q, 'right', 8.6) for q in range(a + 8, b - 4, 12)]; it('tf_taraba', a - 14, 'left', 9.5)
     people(S, (a + 28, 'right', [10, 16], 28, 14, 'talk', 'around'), (b - 24, 'right', [8, 13], 16, 9, 'mixed', 'road'))
     # the place to stand and look: a terrace on the hill's side, a rail on the other
     [it('tf_scara', q, 'right', 5.6, foot=False) for q in range(plan.TERRACE[0] - 60, plan.TERRACE[1] + 200, 4)]; [it('sv_fernrohr', q, 'left', 5.6, rot=180) for q in (22912, 22990)]

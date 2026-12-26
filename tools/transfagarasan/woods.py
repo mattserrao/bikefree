@@ -26,14 +26,14 @@ def apply(S, api):
     # ---- the storm's glade
     for i in range(130):
         m = R.uniform(19950, 20230); sd = R.choice(('left', 'right')); l = R.uniform(9, 34); k, near = way.rise(m, (max(l, 12) if i % 2 else l) * (1 if sd == 'right' else -1), 4 if i % 2 else 1.5)
-        if k > (6 if i % 2 else 2.5) or near < 8: continue
+        if k > (3.4 if i % 2 else 2.5) or near < 8: continue
         it('tf_trunchi' if i % 2 else 'tf_ciot', m, sd, max(l, 12) if i % 2 else l, face='along', rot=90 + R.uniform(-16, 16), scale=round(R.uniform(.8, 1.15), 2), foot=False)
     # ---- rock blasted open, and boulders where no other thing stands
     S['rockCuts'] = [dict(fromM=a, toM=b, side=way.uphill((a + b) / 2), color='#5d5f5e', color2='#7d7c74', deepM=.9, bedM=1.6, backM=7, maxM=h, wet=w, phone=.4, seed=50 + i) for i, (a, b, h, w) in enumerate(((12560, 12700, 6, .3), (13660, 13840, 7, .4), (15080, 15330, 8, .5), (16080, 16300, 8, .5), (16620, 16780, 8, .4), (16960, 17120, 8, .5), (18170, 18350, 8, .7), (19040, 19260, 8, .6), (20600, 20860, 8, .8), (21560, 21800, 8, .6)))]
     m = 8450.
     while m < 22500:
         sd = R.choice(('left', 'right')); l = R.uniform(8.2, 11)
-        if not any(a - 14 < m < b + 14 for a, b in plan.TUNNELS) and not any(c['fromM'] - 8 < m < c['toM'] + 8 and c['side'] == sd for c in S['rockCuts']) and way.beside(m, l if sd == 'right' else -l) > -4: k = R.choice((0, 1, 1, 2, 2)); it(f'tf_stanca{k}', m, sd, l + k, rot=R.randrange(360), scale=round(R.uniform(.9, 1.5), 2), up=-.25)
+        if not any(a - 14 < m < b + 14 for a, b in plan.TUNNELS) and not any(c['fromM'] - 8 < m < c['toM'] + 8 and c['side'] == sd for c in S['rockCuts']) and way.beside(m, l if sd == 'right' else -l) > -4 and way.rise(m, l if sd == 'right' else -l, 2.6)[0] < 1.4: k = R.choice((0, 1, 1, 2, 2)); it(f'tf_stanca{k}', m, sd, l + k, rot=R.randrange(360), scale=round(R.uniform(.9, 1.5), 2), up=-.25)
         m += R.uniform(60, 190)
     # ---- a yard of cut beech with the horses that haul it, a forester's hut, a second spring, the sharp bend with its lookout
     for m, sd, l, a in ((7350, 'left', 13, 'tf_stana'), (6420, 'left', 14, 'tf_salvamont'), (8330, 'right', 11, 'tf_busteni'), (13060, 'left', 11, 'tf_busteni'), (13070, 'left', 11, 'tf_busteni'), (13160, 'right', 11, 'tf_busteni'), (13500, 'left', 12, 'tf_busteni'), (15450, 'left', 11, 'tf_izvor'), (16420, 'right', 13, 'tf_stana'), (17120, 'left', 10, 'tf_izvor'), (21560, 'right', 12, 'tf_stana'), (22180, 'left', 11, 'tf_izvor'), (17480, 'right', 11, 'tf_foisor'), (17640, 'right', 10, 'tf_taraba'), (11980, 'right', 11, 'tf_busteni'), (21860, 'left', 11, 'tf_busteni')):
