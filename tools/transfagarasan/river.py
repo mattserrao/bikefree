@@ -10,7 +10,7 @@ def river_lat(m): q = np.array(plan.RIVER, float); return float(np.interp(m, q[:
 
 
 def bridge(it, a, b):      # stone parapets along the deck, a round arch to be seen from the bank
-    [it('tf_podul', m, sd, 5.9, foot=False, y=round(way.h(m) - .02, 2)) for sd in ('left', 'right') for m in np.arange(a + 2, b - 1, 4.)]; m = (a + b) / 2; k = (b - a) / 26.
+    [it('tf_podul', m, sd, 5.9, foot=False, y=round(way.h(m) - .02, 3), lean=round((way.h(m + 4) - way.h(m - 4)) / 8 * (1 if sd == 'right' else -1), 4)) for sd in ('left', 'right') for m in np.arange(a - 1, b + 3, 4.)]; m = (a + b) / 2; k = (b - a) / 26.
     [it('tf_arc', m, sd, 6.15, face='away', foot=False, y=round(way.h(m), 2), scale=round(min(1.25, k), 2)) for sd in ('left', 'right')]
 
 
