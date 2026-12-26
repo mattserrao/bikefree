@@ -265,7 +265,7 @@ export function engineFor(route, settings) {
  */
 const STRAW = { turf: '#6e6a3c', dry: '#8a7a4a' }, HEATH = { turf: '#5b5133', dry: '#786443' }, STONY = { turf: '#716c52', dry: '#8b8264' };
 const HIGH = {
-  transfagarasan: [1480, 1850, STRAW, [1900, 2150]], glockner: [1850, 2200, STRAW, [2200, 2450]], stelvio: [1900, 2300, STRAW, [2350, 2600]], furka: [1850, 2200, STRAW, [2300, 2600]], tremola: [1650, 2000, STRAW, [2150, 2450]],
+  transfagarasan: [1480, 1850, STRAW, [1900, 2150]], glockner: [1850, 2200, STRAW, [2200, 2450]], stelvio: [1900, 2300, STRAW, [2350, 2600]], furka: [1850, 2250, { turf: '#585f38', dry: '#77704a' }, [2300, 2600]], tremola: [1650, 2000, STRAW, [2150, 2450]],
   tourmalet: [1600, 1950, STRAW, [2150, 2450]], alpedhuez: [1650, 2000, STRAW], trecime: [1900, 2150, STONY, [1990, 2260], '#97938b'], angliru: [1150, 1480, STRAW], dalsnibba: [620, 950, STONY, [860, 1180], '#7b7c77'], trollstigen: [480, 760, STRAW, [800, 1050]],
   letras: [3230, 3440, { turf: '#5f6446', dry: '#a19570' }], fuji: [1720, 2040, { turf: '#463a33', dry: '#5a4a3f' }, [1850, 2150], '#4a3b35'], swartberg: [1050, 1350, HEATH], crownrange: [600, 860, { turf: '#75502f', dry: '#916b40' }], castillo: [760, 1000, { turf: '#6e4c33', dry: '#83683f' }, [960, 1200]],
   snaefell: [170, 330, HEATH], hardknott: [130, 300, HEATH], buttertubs: [330, 460, HEATH], bealach: [150, 380, HEATH], milford: [440, 620, { turf: '#59623c', dry: '#77754c' }, [980, 1300], '#6d706a'], goingtothesun: [1750, 2000, STRAW], icefields: [2050, 2300, STRAW],

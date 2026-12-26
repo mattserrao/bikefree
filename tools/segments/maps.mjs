@@ -1191,7 +1191,7 @@ export const MAPS = {
   },
   furka: {
     kind: 'scene', name: 'Furka Pass', banner: DACH,
-    climbs: [{ name: 'Gletsch', sub: 'Beside the young Rhône', fromM: 1200, toM: 6410, slackM: 150 }, { name: 'Belvédère', sub: 'The famous bends to the hotel', fromM: 8300, toM: 13920, slackM: 150 }, { name: 'Furka Pass', sub: 'Oberwald → the pass', fromM: 500, toM: 16570, slackM: 200 }],
+    climbs: [{ name: 'Gletsch', sub: 'Beside the young Rhône', fromM: 1200, toM: 6410, slackM: 150, arch: false }, { name: 'Belvédère', sub: 'The famous bends to the hotel', fromM: 8300, toM: 13920, slackM: 150, arch: false }, { name: 'Furka Pass', sub: 'Oberwald → the pass', fromM: 500, toM: 16570, slackM: 200 }],
     sprints: [],
     achievements(ctx) {
       const A = [], { sets } = ctx, c = seg(ctx, 'Furka Pass');

@@ -3,7 +3,7 @@ way.py: the road as the ride counts it (road.json: tools/road_rows.mjs furka). p
 After a change of the raw land: git checkout origin/main -- the grid, the far file and the places → ground.py → kit.py → tools/alps_scenes.py furka → tools/drop_houses.py furka."""
 import importlib
 
-PARTS = ('ice', 'peak', 'walls')
+PARTS = ('gletsch', 'ice', 'peak', 'walls', 'belvedere', 'train', 'valley', 'crowd')
 
 
 def dress(S, api):
