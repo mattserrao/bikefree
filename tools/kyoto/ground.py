@@ -2,7 +2,7 @@
   python3 -m kyoto.ground        (in tools/) → routes/scenes/kyoto-terrain.grid.bin.gz, kyoto-places.bin.gz, kyoto-far.json"""
 import base64, gzip, json, math, os, re, struct, sys
 import numpy as np
-from shapely import contains_xy
+from shapely import contains_xy, prepare
 from shapely.geometry import Polygon
 from scipy import ndimage
 from scipy.spatial import cKDTree
@@ -14,12 +14,11 @@ CELL, PAD = 5, 3300
 BANKED = [(0, 98), (610, plan.NIGHT[1] + 60), (plan.KAMO + 40, plan.TEA[0]), (plan.KINB - 330, plan.KINB - 40), (plan.NINNA - 150, plan.CHERRY[0] + 60), (plan.BAMBOO[1] + 40, plan.END)]      # where streets run: the ground lies under their pavements
 
 
-def raster(shape, x0, y1, geom, cell=CELL, k=2):
-    im = Image.new('L', (shape[1] * k, shape[0] * k), 0); d = ImageDraw.Draw(im); at = lambda P: [(round((x - x0) / cell * k + .5, 2) + .003, round((y1 - y) / cell * k + .5, 2) + .003) for x, y in P]      # (rounded: another computer's last digit must not move a cell)
-    for g in getattr(geom, 'geoms', [geom]):
-        if g.geom_type != 'Polygon' or g.is_empty: continue
-        d.polygon(at(g.exterior.coords), fill=255); [d.polygon(at(h.coords), fill=0) for h in g.interiors]
-    return np.asarray(im.resize((shape[1], shape[0]), Image.BOX), float) / 255
+def raster(shape, x0, y1, geom, cell=CELL):
+    """which cells have their middle in a shape: reckoned, not drawn (a drawn edge falls out differently on another computer's processor)"""
+    out = np.zeros(shape); prepare(geom); a, b, c, d = geom.bounds; j0, j1 = max(0, int((a - x0) / cell) - 1), min(shape[1], int((c - x0) / cell) + 3); i0, i1 = max(0, int((y1 - d) / cell) - 1), min(shape[0], int((y1 - b) / cell) + 3)
+    if i1 > i0 and j1 > j0: X, Y = np.meshgrid(x0 + np.arange(j0, j1) * cell, y1 - np.arange(i0, i1) * cell); out[i0:i1, j0:j1] = contains_xy(geom, X, Y)
+    return out
 
 
 def frame():
@@ -53,10 +52,10 @@ def field():
     # the waters: beds well below, banks that fall inside the walls
     ids = np.zeros((ny, nx), np.uint8)
     for n, (name, geom, lv) in enumerate(land.WATERS, 1):
-        ins = raster((ny, nx), x0, y1, geom) > .5 if name[:5] != 'Paddy' else contains_xy(geom, X, Y);      # (a field by the middle of each cell: the drawn polygon's edge falls out differently on another computer)
+        ins = raster((ny, nx), x0, y1, geom) > .5
         far = ndimage.distance_transform_edt(ins) * CELL; out = ndimage.distance_transform_edt(~ins) * CELL; canal = name in ('Shirakawa', 'Sosui') or name[:5] == 'Paddy'
         H = np.where(ins, np.minimum(H, lv - .5 - np.minimum(far * .22, 2.2)), H); bank = lv + .30 + (out - 0) * (.55 if not canal else 3); near_ = (out > 0) & (out < (60 if name[:5] != 'Paddy' else 7.3))
-        H = np.where(near_ & ~canal & (out < 22), np.minimum(H, np.maximum(bank, lv + .3)), H); H = np.where(near_, np.maximum(H, lv + .28), H); ids[(ndimage.binary_dilation(ins, iterations=2 if not canal else 3) if name[:5] != 'Paddy' else ins) & (ids == 0)] = n
+        H = np.where(near_ & ~canal & (out < 22), np.minimum(H, np.maximum(bank, lv + .3)), H); H = np.where(near_, np.maximum(H, lv + .28), H); ids[(ndimage.binary_dilation(ins, iterations=3 if canal else 1 if name in ('Hirosawa', 'Kyōko-chi') else 2) if name[:5] != 'Paddy' else ins) & (ids == 0)] = n
     br = np.zeros_like(st)
     for b in plan.BR: br |= (metre >= b['m'] - b['half'] + (26 if b['half'] > 60 else 8)) & (metre <= b['m'] + b['half'] - 8)
     ids[(d < np.where((metre > plan.TOGE - 120) & (metre < plan.TOGE), 15, np.where((metre > plan.SHIRA[0] - 40) & (metre < plan.PATH[1] + 60), 6.6, 11.4))) & ~br] = 0      # (the road's own strip is land, off the bridges)

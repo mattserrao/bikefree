@@ -125,7 +125,7 @@ def stand(api):
     lane(10380, 10500, 40, 15, False)
     for m in np.arange(NINNA - 40, NINNA + 42, 5.02): beside('ky_wall', m, -13, 'road', y=g(m, -13) + .05)      # a temple wall across from the great gate, cherries over it
     for m in (NINNA - 32, NINNA - 16, NINNA, NINNA + 16, NINNA + 32): beside('la_stone', m, -8.2, 'road', y=g(m, -8.2), scale=1.5); spot(off(m, -10), 15, .8)
-    for m in np.arange(QUAY[0] - 58, QUAY[0] - 24, 8): beside('la_andon', m, 7.6, 'road', y=g(m, 7.6) + .03); spot(off(m, 9.5), 13, 1.0)
+    for m in np.arange(QUAY[0] - 58, QUAY[0] - 24, 8): beside('la_andon', m, 8.6, 'road', y=height(m) + .02); spot(off(m, 9.5), 13, 1.0)
     for i, m in enumerate(np.arange(LAST[0] + 48, FIN - 20, 26)): beside('st_nodate', m, -9.2, 'road', y=g(m, -9.2)); spot(off(m, -9), 12, .8)
     for m in np.arange(LAST[0] + 24, END - 26, 6.5): beside('la_andon', m, -7.4, 'road', y=g(m, -7.4) + .02)
     kx, ky = land.KNOLL[:2]; q = np.array(at(8720)) - (kx, ky); f = unit(q); top = ground(kx, ky); put('te_house', (kx, ky), f, top + .35, scale=1.7); spot(np.array((kx, ky)), 24, 1.0, '#ffc484')
