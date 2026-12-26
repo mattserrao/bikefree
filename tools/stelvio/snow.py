@@ -25,7 +25,8 @@ def foot(m, side):
     return d
 
 
-def tall(m, right):      # the height there, by the side the hill is on
+def tall(m, right):
+    if 23470 < m < 23575 or any(abs(m - q) < 17 and (sd == 'left') == right for q, sd, *_ in BAYS): return 0      # (none on the inside of a bend's tip)      # the height there, by the side the hill is on
     s = sum(way.side_up(m + q) for q in (-8, 0, 8)) / 3; w = max(0, min(1, .5 + s / 5)); up, dn = lerp(m, 1), lerp(m, 2); h = dn + (up - dn) * (w if right else 1 - w); l = foot(m, 'right' if right else 'left'); fall = min(way.beside(m + q, (l + o) * (1 if right else -1)) for q in (-8, 0, 8) for o in (2, 5, 8))
     return h * max(0, min(1, (fall + 3.2) / 2.2))      # (none where the land falls away behind it: its back would hang over the leg below)
 
