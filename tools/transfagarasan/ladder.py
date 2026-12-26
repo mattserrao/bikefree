@@ -18,7 +18,7 @@ def hill(side, a, b):
 
 # (as tools/qc_course.mjs names them: where the land drops right behind a wall; each looked at from the road and from below)
 DROPS = [(24780, 25010, ('mesh-coarse', 'road-floating', 'verge-step')), (25340, 25640, ('mesh-coarse', 'road-floating', 'verge-step')), (25920, 25980, ('mesh-coarse', 'road-floating', 'verge-step')), (26300, 26370, ('mesh-coarse', 'road-floating', 'verge-step')), (27300, 27640, ('mesh-coarse', 'road-floating', 'verge-step')), (27720, 27840, ('mesh-coarse', 'road-floating', 'verge-step')), (28180, 28820, ('mesh-coarse', 'road-floating', 'verge-step')), (29260, 29420, ('mesh-coarse', 'road-floating')), (29960, 30150, ('road-floating', 'verge-step'))]
-FLOCK = 24310      # (open grass on both sides, below the first wall)
+FLOCK = 24402      # (gentle grass on both sides, 150 m straight ahead of the rider, below the first wall)
 def apply(S, api):
     it = adder(S); A, B = plan.LADDER; wall = {'color': '#a8a191', 'cope': '#d4cdbd', 'offM': 4.95, 'parapetM': .74, 'leanM': .5, 'verge': '#5a5630', 'vergeLowM': .16, 'maxM': 12, 'pierM': 0, 'minDropM': 1.0}
     S['terraceWalls'] = [{'fromM': A, 'toM': B, 'side': sd, **wall, 'gaps': hill(sd, A, B)} for sd in ('left', 'right')]
@@ -30,8 +30,8 @@ def apply(S, api):
     c = way.at(27400); S['cloudVeil'] = {'lat': round(c[0], 6), 'lon': round(c[1], 6), 'along': [1500, 700, 95], 'highM': [1660, 2060], 'sizeM': [220, 480], 'count': 70, 'dense': 1, 'windDeg': 80, 'mps': 7, 'keys': [[21800, .9], [23330, 1], [23560, 0]], 'liftM': 260}
     S['qcAccept'] = S.get('qcAccept', []) + [{'check': c, 'fromM': a, 'toM': b, 'why': 'the outer edge of a leg stands on a coped wall (scene "terraceWalls"): the land drops right behind it (looked at from the road and from below: no gap)'} for a, b, cs in DROPS for c in cs]
     # the flock
-    S['herdCrossing'] = [{'atM': FLOCK + d, 'from': way.uphill(FLOCK), 'kind': ['sheep', 'sheep', 'sheepSuffolk'], 'count': 60, 'flock': True, 'fromLat': 15 + 2 * i, 'toLat': 9, 'leadM': 330, 'clearM': 60, 'fileM': 56, 'slantM': 22, 'scale': 1.15} for i, d in enumerate((-14, 6, 26))]
-    S['herdSpots'] += [{'atM': m, 'side': way.uphill(m), 'lat': 13, 'kind': ['sheep', 'sheepSuffolk'], 'count': 24, 'flock': True, 'spreadM': 14, 'walk': .3, 'scale': 1.15} for m in (FLOCK - 60, FLOCK + 80)]
+    S['herdCrossing'] = [{'atM': FLOCK + d, 'from': way.uphill(FLOCK), 'kind': ['sheep', 'sheep', 'sheepSuffolk'], 'count': 60, 'flock': True, 'fromLat': 15 + 2 * i, 'toLat': 9, 'leadM': 165, 'clearM': 44, 'fileM': 36, 'slantM': 22, 'scale': 1.15} for i, d in enumerate((-18, -6, 6))]
+    S['herdSpots'] += [{'atM': m, 'side': way.uphill(m), 'lat': 13, 'kind': ['sheep', 'sheepSuffolk'], 'count': 24, 'flock': True, 'spreadM': 14, 'walk': .3, 'scale': 1.15} for m in (FLOCK - 118, FLOCK - 14)]
     people(S, (FLOCK - 40, way.uphill(FLOCK - 40), [8, 10], 3, 2, 'mixed', 'road'))
     it('tf_stana', 23900, 'left', 16); [it('tf_tarc', 23912 + 4 * i, 'left', 9.5, foot=False) for i in range(5)]
     for m, n in ((24620, 4), (25130, 5), (25760, 4), (26120, 6), (26800, 5), (27110, 6), (27970, 5), (28900, 6), (29060, 4), (29700, 6), (30180, 4)):      # a few people at every other bend, on the hill's side
