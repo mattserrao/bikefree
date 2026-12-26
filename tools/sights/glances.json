@@ -76,6 +76,21 @@
    "easeM": 50
   },
   {
+   "name": "Out into the sun",
+   "fromM": 12706,
+   "toM": 12778,
+   "lat": 16.152252,
+   "lon": 108.146603,
+   "topM": 0,
+   "maxDeg": 62,
+   "backM": 4,
+   "liftM": 3.4,
+   "riseM": 0,
+   "downDeg": 3,
+   "wideDeg": 8,
+   "easeM": 34
+  },
+  {
    "name": "The bay of Đà Nẵng",
    "fromM": 13190,
    "toM": 13380,

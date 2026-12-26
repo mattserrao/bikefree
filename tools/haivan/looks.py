@@ -9,6 +9,7 @@ LOOKS = [
     ('The train by the sea', 5170, 5290, ('plan', 900, -4500), 0, 44, dict(backM=4, liftM=3.6, riseM=0, downDeg=4, wideDeg=2, easeM=50)),
     ('Lăng Cô from the clouds', 9050, 9170, ('plan', 0, -5000), 0, 52, dict(backM=4, liftM=3.6, riseM=0, downDeg=5, wideDeg=5, easeM=44)),
     ('The northern bay', 11560, 11690, ('plan', 600, -5200), 0, 46, dict(backM=4, liftM=3.2, riseM=0, downDeg=4, wideDeg=5, easeM=50)),
+    ('Out into the sun', 12706, 12778, ('plan', 4200, 3600), 0, 62, dict(backM=4, liftM=3.4, riseM=0, downDeg=3, wideDeg=8, easeM=34)),
     ('The bay of Đà Nẵng', 13190, 13380, ('plan', 4400, 3600), 0, 30, dict(backM=5, liftM=3.6, riseM=0, downDeg=4, wideDeg=6, easeM=60)),
     ('The red-legged monkeys', 14766, 14790, ('road', 14801, -6), 2, 30, dict(backM=-1, wideDeg=-18, easeM=22)),
     ('Suối Lương', 16296, 16362, ('road', 16392, 62), 30, 52, dict(backM=2, liftM=0, wideDeg=4, easeM=34)),

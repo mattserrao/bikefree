@@ -272,6 +272,24 @@ def lowwall(far):      # 4 m of the viewpoints' wall: rough granite with a flat 
     m.box(0, .70, 0, 4.06, .13, .78, '#b3afa3'); return m
 
 
+def retain(k):
+    """4 m of a retaining wall of squared granite, k metres high, leaning into the bank; a coping, weep holes, ferns in its joints"""
+    def f(far):
+        m = M(762 + k); R = np.random.default_rng(k); n = max(2, round(k / (.46 if not far else 2.))); h = k / n; b = lambda y: .10 * y
+        m.box(0, -2, .9, 4.04, 2.0, 1.6, '#6f6b62'); m.quad((2.03, 0, .12), (-2.03, 0, .12), (-2.03, k, b(k) + .12), (2.03, k, b(k) + .12), '#6a665c')
+        for j in range(n):
+            x = -2.03
+            while x < 1.97: L = R.uniform(.55, 1.15) if not far else 2.1; L = 2.03 - x if 2.03 - x - L < .35 else L; y = j * h; m.quad((x + L - .012, y + .012, b(y)), (x + .012, y + .012, b(y)), (x + .012, y + h - .012, b(y + h)), (x + L - .012, y + h - .012, b(y + h)), rgb('#928c7e') * R.uniform(.80, 1.12)); x += L
+        m.box(0, k, b(k) + .42, 4.06, .22, 1.0, '#b3afa3'); [m.quad((s * 2.03, 0, 0), (s * 2.03, 0, 1.4), (s * 2.03, k, 1.4), (s * 2.03, k, b(k)), '#7d786c', both=True) for s in (-1, 1)]
+        m.quad((-2.03, -1, 1.4), (2.03, -1, 1.4), (2.03, k, 1.4), (-2.03, k, 1.4), '#8b8577')
+        if not far:
+            for _ in range(5 + k): x, y = R.uniform(-1.9, 1.9), R.uniform(.4, k); [m.quad((x, y, b(y) - .02), (x + math.cos(a) * .14, y + .18, b(y) - .16), (x + math.cos(a) * .42, y - .05, b(y) - .26), (x + math.cos(a) * .2, y - .06, b(y) - .06), rgb('#55722f') * R.uniform(.7, 1.3), both=True) for a in (0, 1.1, 2.1, 3.1)]
+        return m
+    return f
+KE = (2, 3, 4, 5, 6, 7, 8, 10)
+for k in KE: thing(f'ke{k}', 700, 0)(retain(k))
+
+
 def boulder(m, x, y, z, r, seed, far, col='#8d8a83', flat=.72):
     """one rounded block of granite, its flanks stained, moss on what faces up"""
     R = np.random.default_rng(seed); nu, nv = N(far, (13, 7), (8, 4)); ph = R.uniform(0, 6.28, 6); V, C = [], []
