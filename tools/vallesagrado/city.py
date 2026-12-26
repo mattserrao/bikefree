@@ -29,10 +29,10 @@ def dress(lawn, stone, T, step, g, far, grass=.55, cols=None, size=None):
             if n < .4: continue
             o = np.array([d[1], -d[0]]) / n; e = .06; A, B = a + o * e, b + o * e
             for r in range(rows):
-                y0, y1 = y - step * (r + 1) / rows - (1.6 if r == rows - 1 else 0), y - step * r / rows; c = rgb((cols or STONE)[int(g.integers(len(cols or STONE)))]) * (.72 + .52 * g.random() if not cols else .90 + .13 * g.random()) * (1.04 - .10 * r); q = .05 if far == 0 else 0; stone.quad((A[0], y0 + q, A[1]), (A[0], y1 - q, A[1]), (B[0], y1 - q, B[1]), (B[0], y0 + q, B[1]), c, both=False) if r or True else None
+                y0, y1 = y - step * (r + 1) / rows - (1.6 if r == rows - 1 else 0), y - step * r / rows; c = rgb((cols or STONE)[int(g.integers(len(cols or STONE)))]) * (.72 + .52 * g.random() if not cols else .90 + .13 * g.random()) * (1.04 - .10 * r) * (1.24 if far == 2 and grass else 1); q = .05 if far == 0 else 0; stone.quad((A[0], y0 + q, A[1]), (A[0], y1 - q, A[1]), (B[0], y1 - q, B[1]), (B[0], y0 + q, B[1]), c, both=False) if r or True else None
             if cols and far < 2: stone.quad((A[0] + o[0] * .12, y - step * .42, A[1] + o[1] * .12), (A[0], y + .08, A[1]), (B[0], y + .08, B[1]), (B[0] + o[0] * .12, y - step * .42, B[1] + o[1] * .12), rgb('#fbf6ec') * (.93 + .08 * g.random()), both=False)      # the brim, white with salt
             if grass:
-                c = mix(GREEN[0], GREEN[1], g.random()) * (.9 + .25 * g.random()); h = grass * (.7 + .6 * g.random()); A, B, E, F = a - o * .15, b - o * .15, b + o * .28, a + o * .28; lawn.quad((A[0], y + h, A[1]), (B[0], y + h, B[1]), (E[0], y - .22, E[1]), (F[0], y - .22, F[1]), c, both=True)
+                c = mix(GREEN[0], GREEN[1], g.random()) * (.9 + .25 * g.random()) * (.78 if far == 2 else 1); h = grass * (.7 + .6 * g.random()); A, B, E, F = a - o * .15, b - o * .15, b + o * .28, a + o * .28; lawn.quad((A[0], y + h, A[1]), (B[0], y + h, B[1]), (E[0], y - .22, E[1]), (F[0], y - .22, F[1]), c, both=True)
 
 
 # ---------------------------------------------------------------- Ollantaytambo

@@ -25,3 +25,8 @@ def apply(S, api):
     for u, v, a, r in ((22, -22, 'llama', 60), (27, -26, 'llamab', 140), (24, 21, 'llamac', 300), (29, 26, 'llama', 200), (34, -17, 'comadres', 20), (33, 16, 'comadres', 120), (38, -52, 'comadres', 220), (38, 50, 'comadres', 80), (90, -26, 'llamac', 80), (92, 30, 'llamab', 110)): it(a, 19240, 'left', 0, ll=list(land.latlon(u, v)), yaw=r)
     S['paving'] = [q for q in S['paving'] if q['fromM'] < 19150] + [{'fromM': 19150, 'toM': END, 'reachM': 20, 'color': '#b09b84', 'pattern': 'sett'}]
     face = 100; S['roadsidePeople'] = S.get('roadsidePeople', []) + [{'atM': 19240, 'side': 'right', 'at': list(land.latlon(u, v)), 'yM': land.BASE, 'faceDeg': face, 'lat': [9, 15], 'alongM': 11, 'count': 16, 'pose': 'mixed', 'look': CLOTHES} for u, v in ((44, -46), (44, 44), (84, -52), (84, 56))]
+    # the first sight of Ollantaytambo, from km 14.3 on down the straight: no trees, poles or wires on the side where it stands
+    S['poles']['gaps'] = [q for q in S['poles']['gaps'] if q[0] != 15300] + [[14300, 16350]]; S['cables'] = {**S['cables'], 'power': False}
+    for q in S['treeRows']:
+        if q['fromM'] == 15150: q.update(toM=15700, sides='right')
+    S['viewLanes'] += [{'lat': la, 'lon': lo, 'widthM': 30} for m in range(14400, 16300, 90) for d in (45, 100, 160) for la, lo in [way.at(m + d, -d * .19)]]
