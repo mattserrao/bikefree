@@ -115,11 +115,12 @@ def teide():
 
 
 def masca():
-    CHE, MAS, POR, PAL, BUE = 1430, 5160, 14380, 15540, 21000
+    CHE, MAS, POR, PAL, BUE = 1430, 5160, 12960, 15880, 20900
     S, END, FIN, R = island('masca', 'Masca', 'Tenerife', 'The road that should not be there. Over a windy col from Santiago del Teide, then down a wall of rock in bends as tight as a stair to the stone houses of Masca, hung on a knife-edge above the ocean. '
-        'Up again and over the Teno mountains, round one green ravine after another, and a long run through El Palmar to the sea at Buenavista. Late sun on the cliffs.', 32012,
-        [sight('Masca on its ridge', 28.3045, -16.8410, heightM=80, wideM=300), sight('The gorge to the sea', 28.2960, -16.8480, 700, 900)], [{'maxM': 420, 'mix': {'cardonero': .6, 'drago': .1, 'palmizio': .3}}, {'maxM': 900, 'mix': {'palmizio': .5, 'cardonero': .3, 'drago': .2}}, {'mix': {'pinocanario': .6, 'palmizio': .4}}], (24, 262),
+        'Up again round one green ravine after another, into the cloud and the dark laurel forest on the ridge, past a volcano cut open like a cake, and a long run through El Palmar and white Buenavista down to the edge of the sea. Late sun on the cliffs.', 32012,
+        [sight('Masca on its ridge', 28.30333, -16.84058, heightM=90, wideM=380), sight('The gorge to the sea', 28.2960, -16.8480, 700, 900), sight('Montaña Cortada', 28.33905, -16.84865, heightM=86, wideM=300)], [{'maxM': 420, 'mix': {'cardonero': .6, 'drago': .1, 'palmizio': .3}}, {'maxM': 900, 'mix': {'palmizio': .5, 'cardonero': .3, 'drago': .2}}, {'mix': {'pinocanario': .6, 'palmizio': .4}}], (24, 262),
         tune={'sun': '#ffe2b4', 'horizon': '#e6dccb'}, preview=MAS - 700)
+    from masca import way; END = int(way.END); FIN = END - 60      # (the ride's own metres, bends smoothed)
     S['sea'] = True; S['oceanSide'] = 'left'; S['timeOfDay'] = 'golden'; S['lighting']['baked'] = 'golden'; S['vegetation'].update(forestDensity=.22, coverBoost=1.8)
     S['palette'].update(grass='#7f8a4c', meadow='#8c9454', shrub='#66793c'); S['roadAlign'] = {'turns': {'minRadiusM': 9, 'maxShiftM': 6, 'marginM': 25}}; S['switchbacks'] = True
     S['sound'] = {'note': 'a horn before each blind bend, goats, a guitar from a terrace in Masca, wind up the gorge', 'base': {'woods': .15, 'open': .35}}
@@ -127,26 +128,21 @@ def masca():
     ST = ['#6a5448', '#7a6456', '#5a4a40']; S['mountainRoad'].update(guardwalls=[{'fromM': 900, 'toM': POR - 300, 'dropM': 2.5, 'openAtBuildingsM': 10, 'stones': ST}], chevrons={'fromM': CHE, 'chevronDeg': 70}); S['hairpinWalls'] = {'minDropM': 1, 'parapetM': .5, 'color': '#6a5448'}
     S['homes']['villages'] = [{'fromM': MAS - 420, 'toM': MAS - 60, 'setbackM': 7, 'houses': ['gc_masca', 'gc_piedra', 'gc_casita']}]; S['homes']['place'] = [{'asset': a, 'atM': m, 'side': sd, 'offM': o, 'turn': t} for a, m, sd, o, t in (('gc_masca', MAS + 40, 'right', 10, 0), ('gc_piedra', MAS + 80, 'right', 12, 8), ('gc_pajar', MAS + 130, 'left', 12, 0), ('gc_pajar', 8000, 'right', 16, 20))]
     S['raceDay'] = CAN.race(FIN, END, [crowd(0, 180, .5, 2, .85, 'Santiago del Teide'), crowd(CHE - 60, CHE + 60, .6, 2, .9, 'Cherfe'), crowd(MAS - 200, MAS + 60, .6, 2, .92, 'Masca'), crowd(POR - 60, POR + 80, .3, 2, .85, 'Las Portelas'), crowd(FIN - 250, END, 1.1, 3, .95, 'Buenavista')], ['MASCA', 'TENO', 'BUENAVISTA'], 32012, kom=[(CHE, 'Degollada de Cherfe'), (11200, 'Baracán')])
-    S['boards'] = boards(CAN, ('info', 60, 'Clásica de Teno', (f'Buenavista {END / 1000:.1f} km',)), ('town', 90, 'Santiago del Teide', ()), ('col', CHE - 20, 'Cherfe', 1040), ('info', CHE + 60, 'Masca', ('Curvas peligrosas',)), ('town', MAS - 480, 'Masca', ()), ('town', POR - 200, 'Las Portelas', ()), ('town', PAL, 'El Palmar', ()), ('town', BUE, 'Buenavista del Norte', ()))
+    S['boards'] = boards(CAN, ('info', 60, 'Clásica de Teno', (f'Buenavista {END / 1000:.1f} km',)), ('town', 90, 'Santiago del Teide', ()), ('col', CHE - 20, 'Cherfe', 1040), ('info', CHE + 60, 'Masca', ('Curvas peligrosas',)), ('town', MAS - 640, 'Masca', ()), ('town', POR - 200, 'Las Portelas', ()), ('town', PAL, 'El Palmar', ()), ('town', BUE, 'Buenavista del Norte', ()))
     P = S['place']; P += [put('gk_mirador', m, sd, 11, clearM=7) for m, sd in ((2830, 'left'), (7600, 'left'), (10900, 'right'))] + CAN.parked(R, [(CHE - 30, 'right'), (CHE + 20, 'right'), (MAS - 120, 'left'), (15600, 'right'), (18300, 'left')])
     S['homes']['fields'] = [{'fromM': POR + 300, 'toM': 19800, 'side': sd, 'offM': [10, 48]} for sd in ('left', 'right')]
-    S['viewLanes'] = open_view((CHE - 60, MAS + 300, 80), (7200, 8200, 60)); S['finishView'].update(bearingDeg=200); S['qcAccept'] = [{'check': 'verge-step', 'fromM': 2780, 'toM': 2880, 'why': 'a grassed bank on the inside of a bend, a centimetre over the limit (looked at from the saddle)'}]; return S
+    S['viewLanes'] = open_view((CHE - 60, MAS + 300, 80), (7200, 8200, 60)); S['finishView'].update(bearingDeg=200); S['qcAccept'] = [{'check': 'verge-step', 'fromM': 2780, 'toM': 2880, 'why': 'a grassed bank on the inside of a bend, a centimetre over the limit (looked at from the saddle)'}]; from masca import dress
+    return dress(S, {'END': END, 'FIN': FIN})      # [masca treatment, 25 Dec 2026] each part of the road has a file of its own (tools/masca/<part>.py: apply(S, api))
 
 
-def timanfaya():
-    FIRE, CAM, CTR, MAN, GER, GE2, UGA = 5880, 4750, 11360, 14010, 32860, 38400, 39300
-    S, END, FIN, R = island('timanfaya', 'Lanzarote', 'Lanzarote', 'A lap of the island that burned for six years. From white Yaiza straight across the lava sea of Timanfaya, black and brown to the horizon with the Fire Mountains red on the left; through the low white villages round Mancha Blanca, '
-        'and back down La Geria, where every vine grows in its own pit of black ash behind a half-moon of stones. Few climbs, no trees, and always the wind.', 32013,
-        [sight('Montañas del Fuego', 29.0060, -13.7530, 510, 2200), sight('La Geria', 28.9720, -13.7070, heightM=60, wideM=800)], [{'mix': {'palmizio': .7, 'cardonero': .3}}], (50, 160), preview=FIRE + 1200)
-    S['vegetation']['zones'].update(broadleaf={'palmizio': 1}, conifer={'palmizio': 1}, alpine={'palmizio': 1}); S['vegetation'].update(forestDensity=.02, coverBoost=.8, vergeDensity=.35, bareAboveM=9000); S['road']['zones'][0].update(edges=True, centre=1, pavedM=6.6, surface='fresh', tone=.95)
-    S['sound'] = {'note': 'the trade wind, tyres on smooth tarmac, camel bells at the foot of the Fire Mountains, a cockerel in Yaiza', 'base': {'woods': .05, 'open': .5}}
-    climbs(S, ('Montañas del Fuego', 1200, 6200)); zones(S, (0, END, {'surface': 'fresh', 'tone': .98, 'edges': True, 'centre': 1, 'pavedM': 6.8}))
-    S['homes']['fields'] = [{'fromM': a, 'toM': b, 'side': sd, 'offM': [9, 70], 'asset': ['fm_zoco'], 'crop': .92} for a, b in ((GER - 900, GE2),) for sd in ('left', 'right')] + [{'fromM': 26000, 'toM': 28200, 'side': sd, 'offM': [10, 46], 'asset': ['fm_zoco']} for sd in ('left', 'right')]
-    S['homes']['place'] = [{'asset': a, 'atM': m, 'side': sd, 'offM': 22} for a, m, sd in (('gc_bodega', 33900, 'right'), ('gc_bodega', 35600, 'left'), ('gc_bodega', 37200, 'right'), ('gc_aljibe', 29900, 'left'), ('gc_gofio', 15600, 'right'))]
-    S['raceDay'] = CAN.race(FIN, END, [crowd(0, 220, .7, 2, .88, 'Yaiza'), crowd(FIRE - 80, FIRE + 80, .3, 2, .85, 'Timanfaya'), crowd(MAN - 60, MAN + 100, .4, 2, .88, 'Mancha Blanca'), crowd(35500, 35700, .4, 2, .88, 'La Geria'), crowd(FIN - 260, END, 1.1, 3, .95, 'Yaiza')], ['LANZAROTE', 'TIMANFAYA', 'LA GERIA ♥'], 32013, kom=[(6200, 'Montañas del Fuego')])
-    S['boards'] = boards(CAN, ('info', 60, 'Vuelta de Fuego', (f'{END / 1000:.1f} km',)), ('info', 2600, 'Parque Nacional', ('de Timanfaya',)), ('info', CTR - 200, 'Centro de Visitantes', ()), ('town', MAN - 300, 'Mancha Blanca', ()), ('town', 14900, 'La Vegueta', ()), ('town', 22300, 'Tiagua', ()), ('info', GER, 'La Geria', ('Bodegas',)), ('town', UGA - 200, 'Uga', ()), ('town', END - 500, 'Yaiza', ()))
-    P = S['place']; P += [put('gk_cono', 8600, 'left', 620, clearM=170), put('gk_conoroto', 10300, 'right', 520, clearM=130), put('gk_conoroto', 30800, 'left', 560, clearM=130), put('gk_mirador', 35000, 'left', 13, clearM=8), put('gk_mirador', FIRE + 400, 'right', 13, clearM=8)] + CAN.parked(R, [(CAM, 'left'), (CAM + 40, 'left'), (CTR, 'right'), (MAN + 60, 'left'), (33950, 'left'), (35640, 'right')])
-    return S
+def timanfaya():      # [timanfaya treatment, 25 Dec 2026] a road of its own, 20 km, one way, from Yaiza to the burning mountain; the road, the land, the fire and all that stands there: tools/timanfaya/
+    from timanfaya import dress, stretches as M, sights
+    S, END, FIN, R = island('timanfaya', 'Lanzarote', 'Lanzarote', 'Out of white Yaiza with its green shutters, through La Geria, where every vine grows in its own pit of black ash, and into a sea of frozen lava. Red craters close in on both sides and camels cross the ash. Then the road goes underground, past lava that still glows and a lake as still as glass, and comes out above El Golfo as the sun sinks into the Atlantic. Night falls on the climb to the Fire Mountains, and this time they are burning.', 32013,
+        sights(sight), [{'mix': {'palmizio': .7, 'cardonero': .3}}], (52, 150), preview=M.HOLLOW)
+    climbs(S, ('Montañas del Fuego', M.UP, END - 60)); zones(S, (0, END, {'surface': 'fresh', 'tone': .90, 'edges': True, 'centre': 1, 'pavedM': 6.8}))
+    S['raceDay'] = CAN.race(FIN, END, [crowd(0, 214, .8, 2, .9, 'Yaiza'), crowd(M.BODEGA - 60, M.BODEGA + 64, .3, 1, .85, 'La Geria'), crowd(M.VILLAGE - 70, M.VILLAGE + 80, .5, 2, .9, 'El Golfo'), crowd(FIN - 260, END, 1.1, 3, .96, 'Montañas del Fuego')], ['LANZAROTE', 'FUEGO', 'LA GERIA ♥', 'EL GOLFO'], 32013, kom=[(END - 60, 'Montañas del Fuego')])
+    S['boards'] = boards(CAN, ('info', 120, 'Vuelta de Fuego', (f'{END / 1000:.1f} km',)), ('town', 330, 'Yaiza', ()), ('info', M.GERIA + 60, 'La Geria', ('Bodegas',)), ('info', M.LAVA + 40, 'Parque Nacional', ('de Timanfaya',)), ('info', M.TUBE - 170, 'Cueva del Lago', ('700 m',)), ('town', M.VILLAGE - 190, 'El Golfo', ()), ('info', M.UP + 40, 'Montañas del Fuego', (f'{(END - M.UP) / 1000:.1f} km',)))
+    return dress(S, dict(END=END, FIN=FIN, R=R, put=put, at=at, along=along, CAN=CAN))
 
 
 # ====================================================================================== the other seven regions
@@ -216,14 +212,15 @@ def viet(rid, title, where, desc, seed, sights, homes='vietnam', bands=None, **o
     S['packs'] = ['annam', 'cordillera', 'andes']; S['suite'].setdefault('vergeCards', {}).update(tint=['#7a9c44', '#8aa84e', '#6a8c3a', '#98a65c']); S['poles'] = {'side': 'left', 'spacingM': 44, 'lateralM': 6.4}; return S, END, FIN, R
 
 
-def ninhbinh():
-    TRA, HOA = 6410, 10230
-    S, END, FIN, R = viet('ninhbinh', 'Ninh Bình', 'Ninh Bình', 'Flat as a pond, and nowhere else looks like it. A loop from the boat landing of Tam Cốc through flooded rice fields the green of a traffic light, with limestone towers standing straight up out of them on every side; past Tràng An’s lakes to the old capital at Hoa Lư, and home along the dykes in the morning mist.', 32030,
-        [sight('The towers of Tràng An', 20.2527, 105.9080, heightM=150, wideM=1200), sight('Hoa Lư', 20.2855, 105.9065, heightM=120, wideM=600)], lakes=True, forest=.12, sun=(22, 104), tune={'sun': '#ffe6c0', 'horizon': '#e2e4dc', 'top': '#5a90c4'}, preview=5200)
-    S['atmosphere'].update(fogNearM=1800, fogFarM=26000, haze=.36); S['vista']['haze'] = {'strength': .4, 'rangeM': 9000, 'falloffM': 500, 'blue': .25}; S['sound'] = {'note': 'frogs and herons, a sculling oar, water buffalo, scooters on the dyke', 'base': {'woods': .2, 'open': .4}}
-    zones(S, (0, END, {'surface': 'worn', 'tone': 1.14, 'pavedM': 6, 'centre': .4, 'edges': False, 'patches': .25})); climbs(S); race(S, VN, FIN, END, 32030, ['NINH BÌNH', 'TAM CỐC ♥'], [(HOA, 'Hoa Lư')], 'Tam Cốc', 'Tam Cốc', (TRA, 'Tràng An'), (HOA, 'Hoa Lư')); signs(S, VN, END, 'Ninh Bình Tour', 'Tam Cốc', 'Tam Cốc', 3, (TRA - 200, 'Tràng An'), (HOA - 200, 'Hoa Lư'))
-    S['homes']['villages'] = [{'fromM': a, 'toM': b, 'setbackM': 9} for a, b in ((250, 700), (TRA - 400, TRA - 60), (HOA + 200, HOA + 800), (17320, 18020), (END - 800, END - 120))]; S['homes']['fields'] = []
-    S['place'] += at('vk_thuyen', (120, 'left', 14), (150, 'left', 17), (TRA + 40, 'left', 14), (TRA + 70, 'left', 16), clear=3) + at('vk_xemay5', (180, 'right', 7), (HOA + 60, 'right', 7), clear=2) + along('vk_xemay', (3300, 'right', 6), (9200, 'left', 6), (15800, 'right', 6), clear=2) + along('vk_xemayhang', (12600, 'left', 6), (20100, 'right', 6), clear=2) + at('vk_moc', *[(m, 'right', 5) for m in range(1000, END - 500, 2000)], clear=1) + at('vk_ganh', (420, 'right', 6), (18100, 'left', 6), clear=1); S['qcAccept'] = [{'check': 'mesh-coarse', 'fromM': 8640, 'toM': 8760, 'why': 'the foot of the limestone wall, grassed, 6 m from the road (looked at from the saddle)'}]; return S
+def ninhbinh():      # [ninhbinh treatment, 25 Dec 2026] a loop drawn by hand (tools/ninhbinh/plan.py): the road, the water, the cave and all that stands there: tools/ninhbinh/
+    from ninhbinh import dress, plan, way
+    m = way.m; TRA, HOA, TOP = m(plan.GROVES_AT), m(plan.HOA), m(plan.TOP)
+    S, END, FIN, R = viet('ninhbinh', 'Ninh Bình', 'Ninh Bình', 'A drowned world in the first gold of the day. From the boat landing of Tam Cốc along the river and out onto a causeway through flooded rice, limestone towers standing on their own reflections; through a mountain beside its river by lantern light; past the lake temples of Tràng An, in at the old gates of Hoa Lư, down a valley of lotus, and up one climb to a stone dragon with the whole plain at its feet.', 32030,
+        [sight(n, *way.place(x, y), heightM=h, wideM=w) for n, (x, y), h, w in plan.SIGHTS], lakes=True, forest=.5, sun=(14, 80), tune={'sun': '#ffd9a0', 'horizon': '#f3dcb4', 'top': '#5486bd'}, preview=round(m(4150)))
+    END = way.END; FIN = END - 60      # (its points are not ten metres apart)
+    S['sound'] = {'note': 'frogs and herons, a sculling oar, water dripping in the cave, water buffalo', 'base': {'woods': .2, 'open': .4}}
+    climbs(S, ('Núi Rồng', round(m(plan.FOOT)), round(TOP))); race(S, VN, FIN, END, 32030, ['NINH BÌNH', 'TAM CỐC ♥'], [(TOP, 'Núi Rồng')], 'Tam Cốc', 'Tam Cốc', (HOA, 'Hoa Lư')); signs(S, VN, END, 'Ninh Bình Tour', 'Tam Cốc', 'Tam Cốc', 3, (TRA - 200, 'Tràng An'), (m(plan.GATE1) - 180, 'Hoa Lư'))
+    return dress(S, dict(END=END, FIN=FIN, put=put, at=at, along=along, VN=VN, R=R, ROOT=ROOT))
 
 
 def haivan():

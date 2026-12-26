@@ -292,14 +292,17 @@ export const MAPS = {
       return [...A, ...japanStage(ctx, "Windy Point", "Finish at Windy Point"), ...standardAchievements(ctx, { name: "Windy Point", ride: 24, total: [100, 500], firstKom: 'First summit prize', allKoms: 'King of Windy Point' })];
     },
   },
-  ninhbinh: {
-    kind: 'scene', name: "Ninh Bình", banner: { kom: 'ĐÈO', summit: 'ĐỈNH', sprint: 'NƯỚC RÚT', finish: 'ĐÍCH' },
-    climbs: [],
+  ninhbinh: {      // [ninhbinh treatment, 25 Dec 2026] the redrawn loop (tools/ninhbinh/plan.py)
+    kind: 'scene', name: "Ninh Bình", banner: { kom: 'ĐÈO', summit: 'ĐỈNH', sprint: 'NƯỚC RÚT', finish: 'ĐÍCH' }, retired: 'retired-ninhbinh.json',
+    climbs: [{ name: "Núi Rồng", sub: "The rice → the stone dragon", fromM: 16150, toM: 17926, slackM: 20 }],
     achievements(ctx) {
       const A = [], { sets } = ctx;
-      sets.loop = [["trangan", "Tràng An", 6410], ["hoalu", "Hoa Lư", 10230], ["dyke", "The dykes", 17620]].map(([i, n, m]) => ctx.atPoint(i, n, m, 80));
-      A.push({ id: "loop", name: "Towers in the rice", description: "Ride past Tràng An and Hoa Lư and home along the dykes", icon: 'landmark', criteria: visit("loop") });
-      return [...A, ...japanStage(ctx, "Ninh Bình", "Finish the loop at Tam Cốc"), ...standardAchievements(ctx, { name: "Ninh Bình", ride: 25, total: [100, 500], firstKom: 'First summit prize', allKoms: 'King of Ninh Bình' })];
+      sets.loop = [["trangan", "Tràng An", 7658], ["hoalu", "Hoa Lư", 11116]].map(([i, n, m]) => ctx.atPoint(i, n, m, 80));
+      A.push({ id: "loop", name: "Towers in the rice", description: "Ride past the lakes of Tràng An and through the gates of Hoa Lư", icon: 'landmark', criteria: visit("loop") });
+      sets.water = [["causeway", "The causeway", 4394], ["cave", "The river cave", 6440], ["lotus", "The lotus valley", 14382]].map(([i, n, m]) => ctx.atPoint(i, n, m, 80));
+      A.push({ id: "water", name: "By lantern light", description: "Ride the causeway, the river cave and the lotus valley", icon: 'landmark', criteria: visit("water") });
+      { const c = seg(ctx, "Núi Rồng"); if (c) A.push({ id: "dragon", name: "The dragon’s ridge", description: "Climb Núi Rồng to the stone dragon", icon: 'kom', criteria: c }); }
+      return [...A, ...japanStage(ctx, "Ninh Bình", "Finish the loop at Tam Cốc"), ...standardAchievements(ctx, { name: "Ninh Bình", ride: 22, total: [100, 500], firstKom: 'First summit prize', allKoms: 'King of Ninh Bình' })];
     },
   },
   haivan: {
@@ -504,21 +507,22 @@ export const MAPS = {
     climbs: [{ name: 'Out of Masca', sub: 'The ravine → the ridge', fromM: 5300, toM: 11150, slackM: 300 }, { name: 'Cherfe', sub: 'Santiago → the windy col', fromM: 80, toM: 1430, slackM: 150 }],
     achievements(ctx) {
       const A = [], { sets } = ctx, c = seg(ctx, 'Out of Masca');
-      sets.teno = [['santiago', 'Santiago del Teide', 120], ['cherfe', 'Cherfe', 1430], ['masca', 'Masca', 5100], ['portelas', 'Las Portelas', 14380], ['buenavista', 'Buenavista', 21600]].map(([i, n, m]) => ctx.atPoint(i, n, m, 80));
-      A.push({ id: 'teno', name: 'The road that should not be there', description: 'Ride from Santiago over Cherfe and through Masca to the sea at Buenavista', icon: 'landmark', criteria: visit('teno') });
+      sets.teno = [['santiago', 'Santiago del Teide', 120], ['cherfe', 'Cherfe', 1430], ['masca', 'Masca', 5100], ['portelas', 'Las Portelas', 13000], ['buenavista', 'Buenavista', 21600]].map(([i, n, m]) => ctx.atPoint(i, n, m, 80));
+      A.push({ id: 'teno', name: 'The road that should not be there', description: 'Ride from Santiago over Cherfe and through Masca to Buenavista', icon: 'landmark', criteria: visit('teno') });
       if (c) A.push({ id: 'climb', name: 'Out of the ravine', description: 'Climb out of Masca to the ridge', icon: 'kom', criteria: c });
-      return [...A, ...andeanStage(ctx, 'Masca', 'Ride the Clásica de Teno to the line in Buenavista'), ...standardAchievements(ctx, { name: 'Masca', ride: 22, total: [100, 500], firstKom: 'First summit prize', allKoms: 'King of Teno' })];
+      return [...A, ...andeanStage(ctx, 'Masca', 'Ride the Clásica de Teno to the line by the sea below Buenavista'), ...standardAchievements(ctx, { name: 'Masca', ride: 22, total: [100, 500], firstKom: 'First summit prize', allKoms: 'King of Teno' })];
     },
   },
-  timanfaya: {
-    kind: 'scene', name: 'Lanzarote', banner: ES,
-    climbs: [{ name: 'Fire Mountains', sub: 'Yaiza → the lava sea', fromM: 1200, toM: 6100, slackM: 300 }],
+  timanfaya: {      // [timanfaya treatment, 25 Dec 2026] the new road: Yaiza → La Geria → the lava → El Golfo → the Fire Mountains
+    kind: 'scene', name: 'Lanzarote', banner: ES, retired: 'retired-timanfaya.json',
+    climbs: [{ name: 'Into the fire', sub: 'El Golfo → the burning crater', fromM: 14700, toM: 20130, slackM: 300 }, { name: 'La Geria', sub: 'Yaiza → the last wine pits', fromM: 2000, toM: 4600, slackM: 300, minAvg: 1.2 }],
     achievements(ctx) {
-      const A = [], { sets } = ctx, c = seg(ctx, 'Fire Mountains');
-      sets.vuelta = [['fuego', 'Montañas del Fuego', 5880], ['blanca', 'Mancha Blanca', 14010], ['geria', 'La Geria', 35000], ['uga', 'Uga', 39300]].map(([i, n, m]) => ctx.atPoint(i, n, m, 80));
-      A.push({ id: 'vuelta', name: 'Lap of fire', description: 'Ride past the Fire Mountains, Mancha Blanca, La Geria and Uga', icon: 'landmark', criteria: visit('vuelta') });
-      if (c) A.push({ id: 'climb', name: 'Hot tarmac', description: 'Climb from Yaiza into the lava', icon: 'kom', criteria: c });
-      return [...A, ...andeanStage(ctx, 'Lanzarote', 'Finish the Vuelta de Fuego in Yaiza'), ...standardAchievements(ctx, { name: 'Lanzarote', ride: 42, total: [100, 500], firstKom: 'First summit prize', allKoms: 'King of the Fire Mountains' })];
+      const A = [], { sets } = ctx, c = seg(ctx, 'Into the fire');
+      sets.vuelta = [['yaiza', 'Yaiza', 731], ['geria', 'La Geria', 3330], ['rojo', 'Caldera Roja', 8600], ['golfo', 'El Golfo', 13940]].map(([i, n, m]) => ctx.atPoint(i, n, m, 80)); sets.lago = [ctx.atPoint('lago', 'The lake in the lava tube', 10800, 60)];
+      A.push({ id: 'vuelta', name: 'Island of fire', description: 'Ride through Yaiza, La Geria, the red craters and El Golfo', icon: 'landmark', criteria: visit('vuelta') });
+      A.push({ id: 'lago', name: 'No bottom', description: 'Pass the lake inside the lava tube', icon: 'landmark', criteria: visit('lago') });
+      if (c) A.push({ id: 'climb', name: 'Hot tarmac', description: 'Climb from the sea to the burning crater', icon: 'kom', criteria: c });
+      return [...A, ...andeanStage(ctx, 'Lanzarote', 'Finish the Vuelta de Fuego below the burning crater'), ...standardAchievements(ctx, { name: 'Lanzarote', ride: 20, total: [100, 500], firstKom: 'First summit prize', allKoms: 'King of the Fire Mountains' })];
     },
   },
   // [new regions, 22 Dec 2026] Bogotá's own climb
