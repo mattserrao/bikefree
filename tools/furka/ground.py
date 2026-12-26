@@ -69,7 +69,7 @@ PADS = [(13896, 13992, -26, -3, -.1, 10), (8622, 10900, -30, -14, -2.9, 20), (85
 def brooks(h, x, y):
     for m, top, foot, w in water.FALLS:
         L = np.array(water.leaps(m, top, foot))[::-1]; cx, cy = way.xy(m); r = way.row(m); u, v = x - cx, y - cy; lat = -(u * r[3] - v * r[4]); along = np.abs(u * r[4] + v * r[3]); n = (lat > foot - 4) & (lat < top + 14) & (along < 26)
-        want = np.interp(lat[n], L[:, 0], L[:, 1]) - 1.1; h[n] = h[n] + (want - h[n]) * S(17, w + 4.5, along[n]) * S(top + 14, top + 2, lat[n])
+        want = np.interp(lat[n], L[:, 0], L[:, 1]) - 1.1; h[n] = h[n] + (want - h[n]) * S(9.5, w + 1.6, along[n]) * S(top + 14, top + 2, lat[n])
     return h
 
 

@@ -35,4 +35,4 @@ def leaps(m, top, foot, n=4):
 
 
 def brooks(S):
-    S['veilWall'] = [{'name': f'Brook {m}', 'at': [round(v, 7) for v in way.at(m, -a)], 'bearing': round((way.head(m) + 90) % 360, 1), 'line': [[round(L[0][0] - lat, 2), round(h, 2), round(w * (.75 + .5 * i / len(L)), 2)] for i, (lat, h) in enumerate(L)], 'beds': 13, 'bankM': 15, 'jointM': 6, 'deepM': 2.6, 'color': '#5f5c56', 'color2': '#8f8b82', 'fine': 5, 'full': .62, 'seed': 9 + m % 7} for m, a, b, w in FALLS for L in [leaps(m, a, b)] for a in [L[0][0]]]
+    S['veilWall'] = [{'name': f'Brook {m}', 'at': [round(v, 7) for v in way.at(m, -a)], 'bearing': round((way.head(m) + 90) % 360, 1), 'line': [[round(L[0][0] - lat, 2), round(h, 2), round(w * (.75 + .5 * i / len(L)), 2)] for i, (lat, h) in enumerate(L)], 'beds': 13, 'bankM': 7, 'jointM': 34, 'deepM': 1.4, 'color': '#7d7a73', 'color2': '#a19d94', 'fine': 5, 'full': .48, 'seed': 9 + m % 7} for m, a, b, w in FALLS for L in [leaps(m, a, b)] for a in [L[0][0]]]

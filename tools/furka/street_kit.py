@@ -112,6 +112,18 @@ def fence(far):      # the valley's post and rail, its larch gone grey
 def steg(far): m = SV.KIT['sv_steg'](far); g = rgb('#857b6d'); m.C = [g * (.45 + .75 * float(np.mean(c)) / 150) if c[0] > c[2] * 1.25 else c for c in m.C]; return m
 
 
+@thing('fu_wegkreuz', 260)
+def wegkreuz(far):      # a wayside cross: larch under a small shingled gable, on a block of granite, alpine roses in a tin at its foot
+    m = M(71); lump(m, (0, .22, 0), np.array((.55, .42, .45)), 71, 9 if not far else 6, GRAN, rough=.08); W = '#5b4330'
+    m.box(0, .4, 0, .20, 2.75, .16, W); m.box(0, 2.15, 0, 1.25, .18, .13, W)
+    for s in (-1, 1): m.quad((0, 3.42, -.36), (s * .92, 2.72, -.36), (s * .92, 2.72, .30), (0, 3.42, .30), '#6f6357', both=True); m.rod((0, 3.38, -.34), (s * .90, 2.70, -.34), .035, .035, 5, W)
+    m.box(0, 2.42, -.10, .46, .20, .03, '#e9e1cd')
+    if not far:
+        for i in range(9): a = i * .7; m.ball(math.cos(a) * .22, .78 + .07 * (i % 3), -.38 + math.sin(a) * .13, .075, ('#d8345a', '#e86a86', '#4d7a35')[i % 3], 5)
+        m.box(0, .60, -.38, .46, .16, .22, '#8d8f8c')
+    return m
+
+
 def worn(seed, a, b, c):
     def f(far):      # granite the ice has ground smooth: a long whale's back, scratched along its length
         m = M(seed); lump(m, (0, 0, 0), np.array((a, b, c)), seed, 14 if not far else 8, GRAN, rough=.05)

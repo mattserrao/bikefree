@@ -21,6 +21,10 @@ def apply(S, api):
     for m, l in ((1700, 11), (2640, 11), (3300, 11), (5480, 11)):
         sd = way.uphill(m); q = way.level(m, sd, l, 3.5, 60, 3.2, 10); q and P.append(put('gk_stoss', q[0], sd, round(q[1], 1), clearM=5, unlessBuilt=2, rot=8))
     stand(S, 'al_kirche', -281, 171, 80, clearM=12)      # the village church, where the map has a white box
+    for m in (1640, 2120, 2820, 4020, 5560): sd = way.uphill(m); q = way.level(m, sd, 6.4, .8, 60, 1.6, 5); q and it('fu_wegkreuz', q[0], sd, round(q[1], 1))      # wayside crosses on the old mule track
+    turn = lambda m: (way.head(m + 14) - way.head(m - 14) + 540) % 360 - 180
+    for k, b in enumerate(q for q in way.BENDS if 6880 < q < 8900 or 11080 < q < 14760):      # rock at the walls' ends, inside each bend
+        for j, (d, l, s) in enumerate(((-13, 7.4, 1.25), (-9, 8.2, .8), (12, 7.2, 1.1), (15, 6.6, .6))): it(f'sv_fels{(k + j) % 2}', b + d, 'right' if turn(b) > 0 else 'left', l, rot=(k * 57 + j * 90) % 360, scale=s, up=-.35)
     # farms, huts, hay: on level ground alone
     for a, m, sd, l, r in (('al_chalet', 560, 'right', 19, 6), ('al_chaletb', 740, 'left', 20, 6), ('al_stadel', 660, 'left', 17, 4), ('al_stadel', 880, 'right', 17, 4), ('gk_heu', 960, 'left', 13, 4), ('al_chalet', 1010, 'left', 18, 6), ('al_stadel', 1420, 'right', 16, 4), ('al_kapelle', 1500, 'right', 14, 4), ('gk_heu', 1880, 'right', 13, 4), ('al_stadel', 2060, 'right', 16, 4), ('al_chalet', 3230, 'right', 18, 6), ('al_stadel', 3290, 'left', 15, 4), ('gk_heu', 3190, 'left', 13, 4), ('gk_alm', 5760, 'left', 15, 5), ('gk_alm', 6060, 'left', 15, 5), ('gk_alm', 7560, 'right', 16, 5), ('gk_alm', 9640, 'right', 15, 5), ('gk_alm', 11020, 'right', 16, 5), ('gk_alm', 15080, 'left', 16, 5), ('gk_alm', 15820, 'right', 15, 5)):
         if a == 'al_kapelle': continue
