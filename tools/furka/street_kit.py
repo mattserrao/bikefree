@@ -124,6 +124,35 @@ def wegkreuz(far):      # a wayside cross: larch under a small shingled gable, o
     return m
 
 
+def murmel(up):
+    def f(far):      # a marmot: sitting up on its hind legs to whistle, or flat on a warm stone; nose −z
+        m = M(91 + up); B, D, L = '#8a7256', '#5a4a3a', '#b39a78'; n = 10 if not far else 6
+        if up: lump(m, (0, .24, .03), np.array((.15, .26, .14)), 91, n, B, rough=.05); lump(m, (0, .28, -.07), np.array((.10, .18, .09)), 92, n, L, rough=.04); hy, hz = .55, -.03
+        else: lump(m, (0, .13, .08), np.array((.16, .14, .28)), 93, n, B, rough=.05); hy, hz = .20, -.24
+        lump(m, (0, hy, hz), np.array((.10, .10, .12)), 94, n, B, rough=.03); lump(m, (0, hy - .02, hz - .10), np.array((.055, .05, .06)), 95, 6, L, rough=.02); m.ball(0, hy, hz - .155, .018, '#1d1a18', 5)
+        for x in (-1, 1): m.ball(x * .06, hy + .035, hz - .075, .016, '#17120f', 5); m.ball(x * .08, hy + .075, hz + .03, .028, D, 5); m.rod((x * .09, .30 if up else .10, -.08 if up else -.12), (x * .06, .22 if up else .02, -.18 if up else -.24), .03, .022, 5, D); lump(m, (x * .10, .05, .02 if up else .2), np.array((.05, .05, .10)), 96, 6, D, rough=.03)
+        m.rod((0, .06, .16 if up else .32), (0, .04, .38 if up else .56), .05, .03, 6, D); return m
+    return f
+thing('fu_murmel0', 160, 0)(murmel(1)); thing('fu_murmel1', 160, 0)(murmel(0))
+
+
+def fels(seed, reach, high):      # a granite block with broken faces: planes cut off a lump, a paler top, lichen where it lies flat
+    def f(far):
+        from scipy.spatial import ConvexHull, HalfspaceIntersection
+        m = M(seed); R = np.random.default_rng(seed); n = 24 if not far else 13; d = R.normal(size=(n, 3)); d /= np.linalg.norm(d, axis=1)[:, None]; d = np.r_[d, [[0, 1, 0], [0, -1, 0], [1, 0, 0], [-1, 0, 0], [0, 0, 1], [0, 0, -1]]]; off = np.r_[R.uniform(.80, 1.0, n), .9, .5, .95, .95, .9, .9]
+        P = HalfspaceIntersection(np.c_[d, -off], np.zeros(3)).intersections; P = P[np.unique(np.round(P, 5), axis=0, return_index=True)[1]]; P = P * [reach * .92, high * .62, reach * .74]; P[:, 1] += high * .36; H = ConvexHull(P); faces = {}
+        for tri, eq in zip(H.simplices, H.equations): faces.setdefault(tuple(np.round(eq, 3)), []).append(tri)
+        for eq, T in sorted(faces.items()):
+            N = np.array(eq[:3]); N = N / np.linalg.norm(N); c = rgb('#98948a') * (.80 + .16 * R.random() + .14 * max(0, N[1])); c = c * (1 - .35 * max(0, N[1] - .7)) + rgb('#8a8a5c') * .35 * max(0, N[1] - .7)
+            for a, b, e in T:
+                A, B, C = P[a], P[b], P[e]
+                if np.dot(np.cross(B - A, C - A), N) < 0: B, C = C, B
+                k = [c * (.62 + .38 * min(1, max(0, q[1] / (.5 * high)))) for q in (A, B, C)]; m.add([A, B, C], [N] * 3, np.array(k), [0, 1, 2])
+        return m
+    return f
+for n_, s_, r_, h_ in (('sv_fels0', 81, 1.16, 1.0), ('sv_fels1', 82, 1.72, 1.55), ('sv_fels2', 83, 2.5, 2.35), ('sv_bachfels0', 84, 1.2, 1.1), ('sv_bachfels1', 85, 1.95, 1.7), ('sv_bachfels2', 86, 2.7, 2.35)): KIT[n_] = fels(s_, r_, h_)
+
+
 def worn(seed, a, b, c):
     def f(far):      # granite the ice has ground smooth: a long whale's back, scratched along its length
         m = M(seed); lump(m, (0, 0, 0), np.array((a, b, c)), seed, 14 if not far else 8, GRAN, rough=.05)

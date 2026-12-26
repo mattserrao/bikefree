@@ -49,7 +49,7 @@ def apply(S, api):
     for m, sd, l, k, n in ((620, 'right', 18, ['brownSwiss'], 6), (1040, 'left', 26, ['brownSwiss', 'jersey'], 7), (1960, 'right', 15, ['brownSwiss'], 6), (3240, 'left', 18, ['haflinger'], 5), (6560, 'left', 42, ['brownSwiss'], 8), (7180, 'right', 17, ['brownSwiss'], 7), (9330, 'right', 16, ['brownSwiss', 'jersey'], 8), (10960, 'right', 18, ['brownSwiss'], 8), (12680, 'left', 19, ['goatBrown', 'goatWhite'], 7)):
         q = way.level(m, sd, l, 7, 80, 6, 14) or (m, l); H.append({'atM': q[0], 'side': sd, 'lat': round(q[1], 1), 'kind': k, 'count': n, 'spreadM': 9, 'walk': .25, 'scale': 1.2})
     S['herdSpots'] = H
-    for a, m, l, r, s in (('gk_steinbock', 12380, 8.4, 70, 1.35), ('gk_steinbockb', 12390, 10, -20, 1.25), ('gk_steinbock', 14900, 8.6, 60, 1.35), ('al_marmot', 10250, 9, 60, 1.7), ('al_marmot', 15420, 8, 90, 1.9), ('al_steinmann', 15620, 12, 0, 1.4), ('al_steinmann', 16120, 11, 0, 1.5)):
+    for a, m, l, r, s in (('gk_steinbock', 12490, 9.4, 70, 1.5), ('gk_steinbockb', 12500, 11, -20, 1.4), ('gk_steinbock', 12512, 9, 120, 1.4), ('gk_steinbock', 15040, 8.6, 60, 1.5), ('gk_steinbockb', 15050, 9.6, 160, 1.4), ('al_steinmann', 15620, 12, 0, 1.4), ('al_steinmann', 16120, 11, 0, 1.5)):
         sd = way.uphill(m); q = way.level(m, sd, l, 1.6, 40, 1.1, 5); q and P.append(put(a, q[0], sd, round(q[1], 1), rot=r, scale=s, clearM=1, unlessBuilt=0))
 
     # the black-nosed sheep, some of them right at the road's edge; the mail coach standing out, its horses let off to graze
@@ -58,6 +58,7 @@ def apply(S, api):
             l = 6.8 + (k % 3) * 2.6 + R.uniform(-.6, 1.4); a = m + (k - n / 2) * 2.7 + R.uniform(-1.4, 1.4); it(f'fu_schaf{k % 2}', round(a, 1), sd, round(l, 1), rot=R.randrange(360), scale=round(R.uniform(.98, 1.22) * (.62 if k % 6 == 5 else 1), 2))
     q = (12172, 7.6); sd = 'left'
     if q: it('fu_kutsche', q[0], sd, round(q[1], 1), face='along'); S['herdSpots'].append({'atM': q[0] - 13, 'side': sd, 'lat': round(q[1] + 1.5, 1), 'kind': ['ponyBay', 'haflinger'], 'count': 4, 'spreadM': 4, 'walk': .1, 'scale': 1.25}); people(S, (q[0] + 7, sd, [6.4, 8], 6, 4, 'cheer', 'road'))
+    for m in (10250, 11660, 15420): sd = way.uphill(m); [it(f'fu_murmel{k % 2}', m + d, sd, l, face='road' if k % 2 == 0 else 'along', rot=r, scale=1.7) for k, (d, l, r) in enumerate(((0, 6.8, 20), (1.6, 7.6, 60), (3.4, 6.9, -30), (5.2, 8.2, 150)))]
     # old snow in the hollows, more of it the higher the road
     S['snowPatches'] = []
     for k, m in enumerate((11300, 11640, 12100, 12380, 12860, 13330, 13620, 14210, 14480, 14700, 14790, 14960, 15060, 15140, 15330, 15430, 15560, 15660, 15780, 15860, 16080, 16160, 16240)):
