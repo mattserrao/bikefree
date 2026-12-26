@@ -63,6 +63,10 @@ def ridge():
         inner = -1 if p < bend1 else 1 if p < bend2 else -1; h = R.uniform(7, 19); w = h * R.uniform(.8, 1.4); x, y = plan.at(p + R.uniform(-9, 9), inner * (w * .55 + R.uniform(9, 15)))
         if near(x, y)[0] < w * .55 + 7.4: continue
         out.append({'x': round(float(x), 1), 'y': round(float(y), 1), 'h': round(h, 1), 'w': round(w, 1), 'wood': .4, 'kind': R.choice((0, 2, 3, 4, 5, 6)), 'land': True})
+    for b_, sd in ((bend1, 1), (bend2, -1)):      # over the outside of each hairpin
+        for _ in range(12):
+            h = R.uniform(9, 22); w = h * R.uniform(.7, 1.1); x, y = plan.at(b_ + R.uniform(-60, 60), sd * R.uniform(22, 60))
+            if near(x, y)[0] > w * .6 + 12 and all(math.hypot(x - q['x'], y - q['y']) > (w + q['w']) * .5 for q in out): out.append({'x': round(float(x), 1), 'y': round(float(y), 1), 'h': round(h, 1), 'w': round(w, 1), 'wood': .5, 'kind': R.choice((1, 2, 2, 4, 6)), 'land': True})
     return out
 
 

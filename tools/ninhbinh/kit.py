@@ -444,9 +444,19 @@ def hang(far):      # 5 m of a clipped hedge behind a low fence of split bamboo
     m = M(630); R = np.random.default_rng(2); [m.ball(x + R.uniform(-.1, .1), .42 + R.uniform(-.05, .12), .22 + R.uniform(-.16, .16), R.uniform(.34, .52), tint('#4d7a34', R.uniform(.8, 1.2)), N(far, 8, 5), sy=1.1) for x in np.arange(-2.4, 2.5, .3 if not far else .8)]; (not far) and [m.quad((x, y, z), (x + .16, y + .1, z), (x + .13, y + .30, z - .05), (x - .02, y + .2, z - .05), tint('#6a9a3e', R.uniform(.8, 1.25)), both=True) for x, y, z in ((R.uniform(-2.5, 2.4), R.uniform(.3, .85), R.uniform(-.25, .6)) for _ in range(90))]
     if not far: [m.rod((x, 0, -.32), (x + .02, .95, -.32), .025, .02, 4, '#b89a60') for x in np.arange(-2.45, 2.5, .22)]
     m.box(0, .72, -.34, 5, .05, .04, '#a88a50'); return m
+def thatch(m, hw, hd, y, rise, far, seed=4):
+    """a roof of palm thatch: ragged courses over each other, darker towards their feet"""
+    R = np.random.default_rng(seed); n = N(far, 5, 2); g = N(far, 16, 3)
+    for s in (-1, 1):
+        for j in range(n):
+            t0, t1 = j / n, min(1, (j + 1.35) / n); xs = np.linspace(-hw, hw, g + 1)
+            for a, b in zip(xs, xs[1:]): d = R.uniform(-.05, .10); z0, z1 = s * hd * (1 - t0) + s * d, s * hd * (1 - t1); y0, y1 = y + rise * t0 - .02 + .03 * (n - j) - d * .6, y + rise * t1 + .03 * (n - j) - .03; c = tint('#a88b56', R.uniform(.74, 1.14)); m.quad((a, y0, z0), (b, y0, z0), (b * .97, y1, z1), (a * .97, y1, z1), c, both=True)
+    m.box(0, y + rise - .02, 0, hw * 1.96, .14, .26, '#8a7044')
+
+
 @thing('quan', 300, .6)
 def quan(far):      # a stall for drinks: a thatched roof on canes, coconuts, two low tables
-    m = M(631); [m.rod((x, 0, z), (x, 2.5, z), .05, .05, 5, '#a88a50') for x in (-1.8, 1.8) for z in (-1.1, 1.1)]; [m.quad((-2.3, 2.4, s * 1.7), (2.3, 2.4, s * 1.7), (2.1, 3.4, 0), (-2.1, 3.4, 0), '#b89a5c', both=True) for s in (-1, 1)]; m.box(0, 0, .4, 3.0, .95, .7, WOOD2); [m.ball(-1.2 + .35 * i, 1.12, .35, .17, ('#7a9a3c', '#8a6a3c')[i % 2], N(far, 8, 5)) for i in range(8)]; [(m.box(x, .38, -1.9, .8, .05, .8, '#c8452e'), [m.box(x + a, 0, -1.9 + b, .28, .28, .28, '#3a7ab0') for a, b in ((-.7, 0), (.7, 0), (0, -.7))]) for x in (-1.4, 1.4)]; nguoi(m, .3, 1.1, 0, far, '#c8508a', None); silk(m, -1.8, 2.1, -1.3, .22, '#e89a34', far); return m
+    m = M(631); [m.rod((x, 0, z), (x, 2.5, z), .05, .05, 5, '#a88a50') for x in (-1.8, 1.8) for z in (-1.1, 1.1)]; thatch(m, 2.3, 1.7, 2.4, 1.05, far); m.box(0, 0, .4, 3.0, .95, .7, WOOD2); [m.ball(-1.2 + .35 * i, 1.12, .35, .17, ('#7a9a3c', '#8a6a3c')[i % 2], N(far, 8, 5)) for i in range(8)]; [(m.box(x, .38, -1.9, .8, .05, .8, '#c8452e'), [m.box(x + a, 0, -1.9 + b, .28, .28, .28, '#3a7ab0') for a, b in ((-.7, 0), (.7, 0), (0, -.7))]) for x in (-1.4, 1.4)]; nguoi(m, .3, 1.1, 0, far, '#c8508a', None); silk(m, -1.8, 2.1, -1.3, .22, '#e89a34', far); return m
 @thing('co_xi', 420, .5)
 def co_xi(k_): m = M(632); far = k_; m.rod((0, 0, 0), (0, 6.6, 0), .06, .035, 6, '#d8cfae'); m.quad((.03, 6.4, 0), (.75, 6.1, .12), (.62, 2.6, .2), (.03, 2.4, 0), '#d8442c', both=True); m.quad((.03, 6.4, .01), (.26, 6.3, .05), (.22, 2.5, .08), (.03, 2.4, .01), '#f0c050', both=True); return m      # a tall plain pennant
 
@@ -462,11 +472,11 @@ def da(far):      # the old banyan by the village gate: a trunk of many stems gr
         if not far:
             m.rod(k1, k1 + [math.cos(a + 1.0) * 2.2, 2.6, math.sin(a + 1.0) * 2.2], .20, .08, 6, '#75654f')
             for t_ in np.linspace(.15, .98, 9): p = k1 + (b - k1) * t_; e = p + [R.uniform(-.25, .25), 0, R.uniform(-.25, .25)]; e[1] = R.choice((-.2, R.uniform(1.5, 5), R.uniform(3, 6))); m.rod(p, e, .045, .022, 4, tint('#8a775c', R.uniform(.8, 1.1)))
-    LUMP += [(math.cos(q * 1.05) * 3.3, 11.4 + .5 * (q % 2), math.sin(q * 1.05) * 3.3, 2.9) for q in range(6)] + [(0, 12.6, 0, 3.1)] + [(math.cos(q * .7 + .3) * 8.6, 9.6 + .8 * (q % 3 - 1), math.sin(q * .7 + .3) * 8.6, 1.9) for q in range(9)]
+    LUMP += [(math.cos(q * 1.05) * 3.3, 11.4 + .5 * (q % 2), math.sin(q * 1.05) * 3.3, 2.9) for q in range(6)] + [(0, 12.6, 0, 3.4)] + [(math.cos(q * .7 + .3) * 8.6, 9.6 + .8 * (q % 3 - 1), math.sin(q * .7 + .3) * 8.6, 2.5) for q in range(9)]
     for x, y, z, r in LUMP:
-        m.ball(x, y + .3, z, r * .80, tint('#2f5220', R.uniform(.85, 1.1)), N(far, 9, 6), sy=.62)
-        for _ in range(95 if not far else 13):
-            d = R.normal(size=3); d /= np.linalg.norm(d); d[1] = d[1] * .8 + .16; p = np.array([x, y + .3, z]) + d * [r, r * .68, r] * R.uniform(.80, 1.12); s = R.uniform(.34, .62) * (1 if not far else 2.3); e = np.cross(d, R.normal(size=3)); e /= np.linalg.norm(e) + 1e-9; w = np.cross(e, d) * .8 + d * R.uniform(-.1, .45); lit = .62 + .52 * max(0, d[1]) + .14 * R.random(); c = tint('#578a34' if R.random() < .7 else '#74a13c', lit); q0 = p - e * s * .5; m.add([q0, p + w * s * .42, p + e * s * .5, p - w * s * .42], [d * .8 + np.array([0, .25, 0])] * 4, rgb(c), [0, 1, 2, 0, 2, 3, 0, 2, 1, 0, 3, 2])
+        m.ball(x, y + .2, z, r * .82, tint('#345c22', R.uniform(.85, 1.1)), N(far, 9, 6), sy=.60)
+        for _ in range(230 if not far else 16):
+            d = R.normal(size=3); d /= np.linalg.norm(d); d[1] = d[1] * .8 + .16; p = np.array([x, y + .3, z]) + d * [r, r * .68, r] * R.uniform(.80, 1.16); s = R.uniform(.34, .66) * (1 if not far else 3.0); e = np.cross(d, R.normal(size=3)); e /= np.linalg.norm(e) + 1e-9; w = np.cross(e, d) * .8 + d * R.uniform(-.1, .45); lit = .62 + .52 * max(0, d[1]) + .14 * R.random(); c = tint('#578a34' if R.random() < .7 else '#74a13c', lit); q0 = p - e * s * .5; m.add([q0, p + w * s * .42, p + e * s * .5, p - w * s * .42], [d * .8 + np.array([0, .25, 0])] * 4, rgb(c), [0, 1, 2, 0, 2, 3, 0, 2, 1, 0, 3, 2])
     return m
 
 

@@ -1,5 +1,7 @@
 """What stands beside the road and in the water, as one street kit (scene "roadKit", models: kit.py), and what moves by itself (scene "street" movers: rowers, a flock of ducks). Metres and sides of the plan (plan.py); y: a height of its own over the sea."""
-import math, random
+import math, os, random
+import numpy as np
+from PIL import Image
 from shapely.geometry import Point
 from shapely.ops import unary_union
 from shapely.prepared import prep
@@ -88,10 +90,11 @@ def apply(S, api):
     A, T = plan.FOOT, plan.TOP; bend1, bend2 = plan.find(875, 3200, A, T), plan.find(788, 3600, A, T)
     outer = lambda p: 1 if p < bend1 else -1 if p < bend2 else 1      # (the valley's side)
     for a_, b_, sd in ((A + 130, bend1 + 57, 1), (bend1 + 63, bend2 + 57, -1), (bend2 + 63, plan.DOWN - 220, 1)):      # each piece where the last one ends, along the wall's own line, so round a bend too
-        p = a_
+        k = lambda p: (lambda i, f: (np.array(plan.at(2 * i, sd * 5.6)) * (1 - f) + np.array(plan.at(2 * i + 2, sd * 5.6)) * f, W.ele(m(2 * i)) * (1 - f) + W.ele(m(2 * i + 2)) * f))(int(p // 2), p / 2 - p // 2); p = a_
         while p < b_:
-            e = p + 3.97 * 24 / math.dist(plan.at(p - 10, sd * 5.6), plan.at(p + 14, sd * 5.6))      # (a metre on the road is more or less than one along the wall)
-            q = (p + e) / 2; it('tuongda', q, sd, 5.6, foot=False, y=round(W.ele(m(q)) - .08, 2), lean=round(sd * (W.ele(m(q + 6)) - W.ele(m(q - 6))) / 12, 4)); p = e
+            (u, h0), e = k(p), p + 2.
+            while math.dist(u, k(e)[0]) < 3.97 and e < p + 8: e += .02
+            v, h1 = k(e); pl('tuongda', *((u + v) / 2), math.degrees(math.atan2(v[1] - u[1], v[0] - u[0])), foot=False, y=round((h0 + h1) / 2 - .08, 3), lean=round((h1 - h0) / 3.97, 4)); p = e
     # the dragon on its bed of needles beside the crest, its head towards those who come up; the stairs to the pavilion on the top of the ridge
     x0, y0 = plan.DRAGON; h0 = plan.head(plan.TOP + 128); g0 = max(api['ground'](*plan.at(plan.TOP + 128 + q, -29)) for q in (-40, -20, 0, 20, 40)); pl('rong', x0, y0, 90 - h0 + 180 - 180, y=round(g0 + 1.6, 2), scale=1.5, foot=False)
     X1, Y1 = plan.PEAK; q0, q1 = plan.at(plan.CREST[1] - 60, -9), (X1 - 3, Y1 - 5); L_ = math.dist(q0, q1); n = max(1, round(L_ / 3.9)); yaw = math.degrees(math.atan2(q1[1] - q0[1], q1[0] - q0[0])); [pl('bac', q0[0] + (q1[0] - q0[0]) * (j + .5) / n, q0[1] + (q1[1] - q0[1]) * (j + .5) / n, yaw, foot=False) for j in range(n)]; pl('vongcanh', X1, Y1, 0, foot=False, scale=1.5, up=1.2)
@@ -116,9 +119,30 @@ def apply(S, api):
             p += every * R.uniform(.5, 1.6); sd = R.choice((-1, 1)); r = shore(p, sd)
             if busy(p) or r is None or math.sin(p / 61 + sd) < -.25: continue
             for q in range(R.choice((1, 2, 2, 3))): it(f'say{R.choice((0, 0, 1))}', p + 2.7 * q, sd, r + 1.3 + R.uniform(-.5, .7), y=Y, rot=R.uniform(-25, 25) + (180 if R.random() < .5 else 0), scale=round(R.uniform(.75, 1.2), 2), foot=False)
+    fields(I, m)
     # nothing in the lane, nothing twice in one place
     S['roadKit'] = {'kit': 'models/ninhbinh/street.json', 'kits': [], 'items': I, 'lie': {'bac': 4}}
     move(S, m)
+
+
+def fields(I, m):
+    """harvesters and sheaves belong in ripe rice, planters in young, a buffalo on grass: each that stands in the wrong field goes to the nearest right one (the painted picture says which is which: surface.py)"""
+    from . import surface as F
+    A = np.asarray(Image.open(F.PICTURE).convert('RGB')); n = A.shape[0] // 2; red = lambda x, y: int(A[n + min(n - 1, max(0, int((F.Y1 - y) / F.CELL))), min(A.shape[1] - 1, max(0, int((x - F.X0) / F.CELL))), 0])
+    kind = lambda x, y: (lambda v: 'ripe' if v > 229 else 'young' if v > 200 else 'none')(red(x, y)); WANT = {'gat': 'ripe', 'luabo': 'ripe', 'cay': 'young', 'trau1': 'none', 'trau2': 'none', 'trau_co': 'none', 'trau_be': 'none'}
+    for q in I:
+        if q.get('y') is not None or 'atM' not in q: continue
+        if q['asset'] == 'cayruong': q['asset'] = 'trau1'      # (one ploughs under water only)
+        w = WANT.get(q['asset']); sd = -1 if q['side'] == 'left' else 1
+        if not w: continue
+        base = q['atM'] / m(20000) * 20000; best = None
+        for dp in range(-90, 91, 5):
+            for lat in np.arange(9.5 if w != 'none' else 8.4, 21, 1.5):
+                c = [plan.at(base + dp + a, sd * (lat + b)) for a, b in ((0, 0), (3, 0), (-3, 0), (0, 2))]
+                if all(kind(*p) == w and not IN.contains(Point(*p)) for p in c): s = abs(dp) + 4 * abs(lat - q['lat']); best = min(best or (1e9,), (s, dp, float(lat)))
+        if not best and w == 'ripe': q['asset'] = None
+        if best: q['atM'] = round(q['atM'] + best[1], 1); q['lat'] = round(best[2], 1)
+    I[:] = [q for q in I if q['asset']]
 
 
 def move(S, m):

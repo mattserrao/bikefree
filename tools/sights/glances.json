@@ -2,14 +2,14 @@
  "ninhbinh": [
   {
    "name": "Boats at the landing",
-   "fromM": 60,
-   "toM": 150,
-   "lat": 20.218613,
-   "lon": 105.943721,
+   "fromM": 236,
+   "toM": 318,
+   "lat": 20.220157,
+   "lon": 105.943227,
    "topM": 3,
-   "maxDeg": 26,
+   "maxDeg": 24,
    "wideDeg": 3,
-   "easeM": 34
+   "easeM": 30
   },
   {
    "name": "The three great towers",
@@ -91,14 +91,14 @@
   },
   {
    "name": "The kings’ temple",
-   "fromM": 11064,
-   "toM": 11110,
+   "fromM": 10926,
+   "toM": 11032,
    "lat": 20.286876,
    "lon": 105.932585,
-   "topM": 8,
-   "maxDeg": 52,
-   "wideDeg": 4,
-   "easeM": 30
+   "topM": 9,
+   "maxDeg": 24,
+   "wideDeg": -6,
+   "easeM": 40
   },
   {
    "name": "Lotus pickers",
