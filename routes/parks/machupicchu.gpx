@@ -2,6 +2,7 @@
 <gpx version="1.1" creator="bikefree" xmlns="http://www.topografix.com/GPX/1/1">
   <metadata><name>Machu Picchu</name><desc>Machupicchu Pueblo → Carretera Hiram Bingham → Machu Picchu, Cusco, Peru. Routed with BRouter on OpenStreetMap data (© OpenStreetMap contributors, ODbL); elevation from AWS Terrain Tiles.</desc></metadata>
   <!-- bikefree-provenance {"tool":"tools/build_park_routes.py","toolSha256":"f58e0f0880b9","sources":["BRouter (brouter.de) on OpenStreetMap, live at fetch time (ODbL)","AWS Terrain Tiles (terrarium z14; USGS 3DEP and others)"],"inputs":{"files":4,"bytes":421501,"sha256":"096ec8d0ffd36ec6e4f50a5b70f8b5894c89ef60e6118283654a2869b1673bcf","fetched":["2026-12-16","2026-12-16"]}} -->
+  <!-- the last 340 m, from the gate to the edge of the city, are drawn by hand: tools/machupicchu/line.py -->
   <trk><name>Machu Picchu</name><trkseg>
     <trkpt lat="-13.155349" lon="-72.525447"><ele>2046.0</ele></trkpt>
     <trkpt lat="-13.155288" lon="-72.525515"><ele>2045.8</ele></trkpt>
@@ -863,5 +864,47 @@
     <trkpt lat="-13.165940" lon="-72.542760"><ele>2418.3</ele></trkpt>
     <trkpt lat="-13.165894" lon="-72.542840"><ele>2418.3</ele></trkpt>
     <trkpt lat="-13.165855" lon="-72.542900"><ele>2418.3</ele></trkpt>
+    <trkpt lat="-13.165812" lon="-72.542960"><ele>2418.3</ele></trkpt>
+    <trkpt lat="-13.165768" lon="-72.543020"><ele>2418.4</ele></trkpt>
+    <trkpt lat="-13.165726" lon="-72.543080"><ele>2418.5</ele></trkpt>
+    <trkpt lat="-13.165686" lon="-72.543143"><ele>2418.8</ele></trkpt>
+    <trkpt lat="-13.165651" lon="-72.543208"><ele>2419.2</ele></trkpt>
+    <trkpt lat="-13.165619" lon="-72.543275"><ele>2419.7</ele></trkpt>
+    <trkpt lat="-13.165589" lon="-72.543343"><ele>2420.4</ele></trkpt>
+    <trkpt lat="-13.165560" lon="-72.543412"><ele>2421.3</ele></trkpt>
+    <trkpt lat="-13.165533" lon="-72.543482"><ele>2422.2</ele></trkpt>
+    <trkpt lat="-13.165506" lon="-72.543551"><ele>2423.0</ele></trkpt>
+    <trkpt lat="-13.165479" lon="-72.543620"><ele>2423.9</ele></trkpt>
+    <trkpt lat="-13.165453" lon="-72.543690"><ele>2424.8</ele></trkpt>
+    <trkpt lat="-13.165426" lon="-72.543759"><ele>2425.6</ele></trkpt>
+    <trkpt lat="-13.165400" lon="-72.543829"><ele>2426.5</ele></trkpt>
+    <trkpt lat="-13.165373" lon="-72.543898"><ele>2427.4</ele></trkpt>
+    <trkpt lat="-13.165346" lon="-72.543967"><ele>2428.3</ele></trkpt>
+    <trkpt lat="-13.165317" lon="-72.544036"><ele>2429.1</ele></trkpt>
+    <trkpt lat="-13.165286" lon="-72.544103"><ele>2430.0</ele></trkpt>
+    <trkpt lat="-13.165252" lon="-72.544170"><ele>2430.9</ele></trkpt>
+    <trkpt lat="-13.165215" lon="-72.544234"><ele>2431.7</ele></trkpt>
+    <trkpt lat="-13.165174" lon="-72.544296"><ele>2432.6</ele></trkpt>
+    <trkpt lat="-13.165129" lon="-72.544355"><ele>2433.5</ele></trkpt>
+    <trkpt lat="-13.165079" lon="-72.544409"><ele>2434.3</ele></trkpt>
+    <trkpt lat="-13.165024" lon="-72.544459"><ele>2435.2</ele></trkpt>
+    <trkpt lat="-13.164965" lon="-72.544504"><ele>2436.1</ele></trkpt>
+    <trkpt lat="-13.164902" lon="-72.544542"><ele>2437.0</ele></trkpt>
+    <trkpt lat="-13.164836" lon="-72.544574"><ele>2437.8</ele></trkpt>
+    <trkpt lat="-13.164768" lon="-72.544599"><ele>2438.7</ele></trkpt>
+    <trkpt lat="-13.164697" lon="-72.544618"><ele>2439.6</ele></trkpt>
+    <trkpt lat="-13.164626" lon="-72.544632"><ele>2440.4</ele></trkpt>
+    <trkpt lat="-13.164553" lon="-72.544643"><ele>2441.3</ele></trkpt>
+    <trkpt lat="-13.164481" lon="-72.544651"><ele>2442.2</ele></trkpt>
+    <trkpt lat="-13.164409" lon="-72.544658"><ele>2443.1</ele></trkpt>
+    <trkpt lat="-13.164336" lon="-72.544663"><ele>2443.9</ele></trkpt>
+    <trkpt lat="-13.164264" lon="-72.544669"><ele>2444.5</ele></trkpt>
+    <trkpt lat="-13.164191" lon="-72.544676"><ele>2445.1</ele></trkpt>
+    <trkpt lat="-13.164119" lon="-72.544683"><ele>2445.6</ele></trkpt>
+    <trkpt lat="-13.164047" lon="-72.544691"><ele>2446.0</ele></trkpt>
+    <trkpt lat="-13.163975" lon="-72.544700"><ele>2446.4</ele></trkpt>
+    <trkpt lat="-13.163902" lon="-72.544708"><ele>2446.6</ele></trkpt>
+    <trkpt lat="-13.163830" lon="-72.544716"><ele>2446.9</ele></trkpt>
+    <trkpt lat="-13.163758" lon="-72.544723"><ele>2447.0</ele></trkpt>
   </trkseg></trk>
 </gpx>

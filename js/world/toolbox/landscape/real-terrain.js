@@ -544,7 +544,7 @@ export function makeRealCoastLandscape(config, proj, index, route) {
     }
     return best;
   };
-  const HAIRPIN_CORE = 9.5, LOW_REACH = 8, ROAD_SURF = 3.6;   // LOW_REACH: road edge (3.5 m) + a 3 m mesh cell's diagonal   // a 6 m ground mesh needs the road's level held this far out (a cell's diagonal past the edge)
+  const HAIRPIN_CORE = config.groundMesh?.coreM ?? 9.5, LOW_REACH = 8, ROAD_SURF = 3.6;   // LOW_REACH: road edge (3.5 m) + a 3 m mesh cell's diagonal   // a 6 m ground mesh needs the road's level held this far out (a cell's diagonal past the edge)
   const hairpinBank = (x, z, hit, h, roadA) => {
     const P = partners[outbound(hit.i)];
     if (!P) return h;
