@@ -28,5 +28,5 @@ test('the rocks build in a route, and nothing grows in the bore', () => {
 test('its ground comes with it, its segments, tour and picture are there', () => {
   assert.equal(S.terrainBuild.given, true); assert.ok(existsSync(new URL('../routes/places/kanab.webp', import.meta.url)));
   assert.deepEqual(JSON.parse(text('routes/cities/kanab-segments.json')).segments.filter((s) => s.kind === 'climb').map((s) => s.name), ['The range', 'Kanab Creek Canyon']);
-  assert.ok(TOUR_BY_ID['canyon-country'].stages.some((s) => s.item === 'builtin-park-kanab'));
+  assert.ok(!TOUR_BY_ID['canyon-country'].stages.some((s) => s.item === 'builtin-park-kanab'));   // [retired routes, 26 Dec 2026]
 });

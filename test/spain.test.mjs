@@ -24,11 +24,11 @@ test('every planted species and building style exists', () => {
 });
 
 test('the kit hangs on achievements and a tour that exist', () => {
-  const ach = new Set([...IDS.flatMap((id) => read(`routes/cities/${id}-achievements.json`).achievements.map((a) => a.id)), ...read('routes/general-achievements.json').achievements.map((a) => a.id)]);
+  const ach = new Set([...IDS.flatMap((id) => [...read(`routes/cities/${id}-achievements.json`).achievements, ...(read(`routes/cities/${id}-achievements.json`).retired || [])].map((a) => a.id)), ...read('routes/general-achievements.json').achievements.map((a) => a.id)]);
   const mine = KIT_ITEMS.flatMap((i) => i.unlock.map((u) => [i.id, u])).filter(([, u]) => u.type === 'achievement' && u.ids.some((a) => IDS.some((id) => a.startsWith(`${id}-`)) || a === 'general-region-es'));
   assert.ok(mine.length >= 12);
   for (const [id, u] of mine) for (const a of u.ids) assert.ok(ach.has(a), `${id}: ${a}`);
-  assert.deepEqual(TOURS.find((t) => t.id === 'vuelta-cuatro-vientos').stages.map((s) => s.item), IDS.map((id) => `builtin-park-${id}`));
+  assert.deepEqual(TOURS.find((t) => t.id === 'vuelta-cuatro-vientos').stages.map((s) => s.item), IDS.filter((id) => id !== 'jaizkibel').map((id) => `builtin-park-${id}`));
   for (const id of IDS) assert.equal(countryOf(PARK[id].park), 'Spain');
 });
 
@@ -54,7 +54,7 @@ test('the Angliru is the real one: over 22 % on the Cueña les Cabres, 13 % over
 
 test('Madrid: a closed lap, ridden as laps, four in a race and in the tour', () => {
   assert.equal(PARK.madrid.lapLoop, true); assert.equal(PARK.madrid.raceLaps, 4);
-  const st = TOURS.find((t) => t.id === 'vuelta-cuatro-vientos').stages[3]; assert.equal(st.laps, 4);
+  const st = TOURS.find((t) => t.id === 'vuelta-cuatro-vientos').stages[2]; assert.equal(st.laps, 4);
   const P = points('madrid'), km = P.length / 100; assert.ok(km > 5.8 && km < 6.4);
   assert.ok(Math.abs(P[0][2] - P.at(-1)[2]) < 1);
 });

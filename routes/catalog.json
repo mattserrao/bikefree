@@ -22385,6 +22385,7 @@
   },
   {
     "id": "cipressapoggio",
+    "retired": true,
     "name": "Cipressa e Poggio",
     "park": "San Lorenzo al Mare → Cipressa → Poggio → Sanremo, Liguria, Italy",
     "file": "routes/parks/cipressapoggio.gpx",
@@ -72854,6 +72855,7 @@
   },
   {
     "id": "jaizkibel",
+    "retired": true,
     "name": "Jaizkibel",
     "park": "Hondarribia → Alto de Jaizkibel → Pasaia → Donostia-San Sebastián, Basque Country, Spain",
     "file": "routes/parks/jaizkibel.gpx",
@@ -139910,6 +139912,7 @@
   },
   {
     "id": "queenstown",
+    "retired": true,
     "onePass": true,
     "name": "Queenstown",
     "park": "Arrowtown → Lake Hayes → Frankton → Queenstown Bay, Otago, New Zealand",
@@ -217254,6 +217257,7 @@
   },
   {
     "id": "franschhoek",
+    "retired": true,
     "name": "Franschhoek Pass",
     "park": "Franschhoek → the pass → Theewaterskloof, Western Cape, South Africa",
     "file": "routes/parks/franschhoek.gpx",
@@ -343393,6 +343397,7 @@
   },
   {
     "id": "ushuaia",
+    "retired": true,
     "name": "Ushuaia",
     "park": "Ushuaia waterfront → Tierra del Fuego National Park → Bahía Lapataia, Argentina",
     "file": "routes/parks/ushuaia.gpx",
@@ -443603,6 +443608,7 @@
   },
   {
     "id": "windypoint",
+    "retired": true,
     "name": "Mount Lemmon · Windy Point",
     "park": "Tucson → Molino Canyon → Windy Point, Arizona, United States",
     "file": "routes/parks/windypoint.gpx",
@@ -508480,6 +508486,7 @@
   },
   {
     "id": "buttertubs",
+    "retired": true,
     "name": "Buttertubs",
     "park": "Hawes → Buttertubs → Muker → Reeth, Yorkshire, Britain",
     "file": "routes/parks/buttertubs.gpx",
@@ -548315,6 +548322,7 @@
   },
   {
     "id": "kanab",
+    "retired": true,
     "name": "Kanab Canyon",
     "park": "Kanab → the arches → Kanab Creek Canyon → Hoodoo Rim → the tunnel, Utah, United States",
     "file": "routes/parks/kanab.gpx",
