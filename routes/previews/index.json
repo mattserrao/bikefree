@@ -2,7 +2,7 @@
  "format": "bikefree-previews-1",
  "size": "480x270",
  "images": 193,
- "bytes": 3416980,
+ "bytes": 3419502,
  "routes": {
   "alpedhuez": [
    {
@@ -382,21 +382,21 @@
     "caption": "Start · Boumalne Dadès",
     "role": "start",
     "atM": 20,
-    "v": "d21cbf23"
+    "v": "31f35a49"
    },
    {
     "file": "dades-17290.webp",
     "caption": "Highlight · Doigts de singe",
     "role": "highlight",
     "atM": 17290,
-    "v": "b9cb6e33"
+    "v": "09a4fc85"
    },
    {
     "file": "dades-27460.webp",
     "caption": "Climb · منعرجات دادس|Les lacets, 11 %",
     "role": "climb",
     "atM": 27460,
-    "v": "4810ec0f"
+    "v": "6991fbdd"
    }
   ],
   "dalsnibba": [
