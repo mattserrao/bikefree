@@ -4890,6 +4890,13 @@ Second route of the list. One session, no subagents. Scripts: `tools/london/` (g
 - Review 22/30 before its fixes, own score 26/30 after them. **Left:** little close to the road at km 20.3–22.3, the same brown road edge throughout, one boulder at km 24.45 with a corner 0.4 m off the ground.
 - **Not checked:** frame rate, motion by eye, a real phone.
 
+## v1.141.0 — Valle Sagrado: the Pittsburgh treatment (branch `treat-vallesagrado-test`, PR #385, 26 Dec)
+
+- Accepted by the owner on 26 Dec 2026. A clear market morning from Urubamba to Ollantaytambo: market stalls, maize and red and gold quinoa, salt pans above km 5.7, the Urubamba beside the road with a rope bridge, terraces in the narrows, a fitted-stone gate, and a last street and finish straight at the great terraces, with dancers on them and one white peak above.
+- His choices: clear morning, terraces in line with the street and a third larger than life, the festival on the terraces, one great peak ahead raised to 6,200 m.
+- Built in `tools/vallesagrado/`, models in `models/vallesagrado/`. New, off unless asked: `terraceDance`, crops `sacredcrops` (`js/engine/sacred-crops.js`), `homes.leave`, `homes.dropM`, `earth` (true or "lime") for `homes` and `oldTown`.
+- **Review agent 18/30, own score 26/30 after the fixes.** The same 27 pictures: 186 → 124 draws, 1.62 → 1.45 M triangles on High, without shadows. Left: Ollantaytambo is small from afar (km 15.8–16.1) and in view for 3.4 % of the ride by the check, similar farms at km 1–5, a plain mountain wall at km 16.8, new download about 2.1 MB. Not checked: real frame rate, motion by eye, a real phone.
+
 ## v1.140.0 — Mount Fuji: the Pittsburgh treatment (branch `treat-fuji-test`, PR #382, 26 Dec)
 
 - Accepted by the owner on 26 Dec 2026. First light to sunrise: a lamp-lit 1960s shopping street with a copper gate and the cone at its end, cherries, red pines on mossy lava, a forest in cloud with a great red gate, the breakout above the sea of cloud (km 12.6), the mountain's own shadow on it (km 16.6), black and red slag with wind-bent trees and old snow, and a last straight at the cone to the Fifth Station's square and climbers' gate.
