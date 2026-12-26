@@ -17,10 +17,10 @@ def thing(name, kit, W=0, D=0, reach=300, foot=0, glow=None):
         if glow: GLOW[name] = glow
         return fn
     return f
-def fire(m, x, y, z, r, h, far, k=1.0):
+def fire(m, x, y, z, r, h, far, k=.58):
     """flames: a few tongues, each bright at the root"""
     n = 3 if far else 8
-    for i in range(n): a = i * 2.4; q = .55 * r * (i > 0); u = 1 - .085 * i + .10 * (i % 2); m.lathe(x + q * math.cos(a), y, z + q * math.sin(a), [(r * .42, 0, '#fff0b8'), (r * .46, h * .16 * u, '#ffd070'), (r * .30, h * .42 * u, '#ff9a34'), (r * .12, h * .72 * u, '#f8701e'), (.01, h * u, '#e04a14')], 5 if far else 7, '#ffb04a', k)
+    for i in range(n): a = i * 2.4; q = .55 * r * (i > 0); u = 1 - .085 * i + .10 * (i % 2); m.lathe(x + q * math.cos(a), y, z + q * math.sin(a), [(r * .42, 0, '#ffd880'), (r * .46, h * .16 * u, '#ffb84a'), (r * .30, h * .42 * u, '#ff8a24'), (r * .12, h * .72 * u, '#f05a14'), (.01, h * u, '#d03a0c')], 5 if far else 7, '#ffb04a', k)
 def lantern(m, x, y, z, k, far, col=None, i=0):
     """a pierced brass lantern, its glass coloured: y is its hook"""
     c = col or GLASS4[i % 5]; s = 5 if far else 8

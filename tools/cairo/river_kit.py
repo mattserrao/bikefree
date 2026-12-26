@@ -40,7 +40,7 @@ def houseboat(far):      # a two-decked river house, lamps along its rails
 @thing('nl_pylon', K, 4, 4, 2000, glow=[17, '#ffd08a', 1.0, 9])
 def pylon(far):      # the bridge's end: a tapering tower of pale stone, a bronze lion on a plinth before it, a lamp on top
     m = V(310); C = '#e3cfa6'; [m.box(0, y0, 0, w, y1 - y0, w, c) for y0, y1, w, c in ((-6, .8, 3.9, tint(C, .9)), (.8, 9.6, 2.7, C), (9.6, 10.4, 3.5, C), (10.4, 10.8, 3.0, '#c8452f'), (10.8, 11.2, 3.2, '#e0a83a'))]; far or [m.box(0, y, 0, 2.78, .10, 2.78, tint(C, .72)) for y in np.arange(1.8, 9.4, 1.1)]
-    m.lathe(0, 11.2, 0, [(.7, 0), (.95, .4), (.8, 1.9), (.1, 2.5)], 7 if far else 14, '#ffd48a', .95); m.box(0, -6, -5.2, 3.2, 8.2, 7.2, tint(C, .95)); m.box(0, 2.2, -5.2, 3.5, .3, 7.5, C); q = V(1); statues.lion(q, 420 if far else 1700, .09 if far else .06, 1.15); i = len(m.V); m.V += [v + np.array((0, 2.5, -5.0)) for v in q.V]; m.N += q.N; m.C += q.C; m.K += q.K; m.I += [i + j for j in q.I]; return m
+    m.lathe(0, 11.2, 0, [(.7, 0), (.95, .4), (.8, 1.9), (.1, 2.5)], 7 if far else 14, '#ffd48a', .95); m.box(0, -6, -5.2, 3.2, 8.2, 7.2, tint(C, .95)); m.box(0, 2.2, -5.2, 3.5, .3, 7.5, C); q = V(1); statues.lion(q, 420 if far else 1050, .09 if far else .06, 1.15); i = len(m.V); m.V += [v + np.array((0, 2.5, -5.0)) for v in q.V]; m.N += q.N; m.C += q.C; m.K += q.K; m.I += [i + j for j in q.I]; return m
 
 
 @thing('nl_rail', K, reach=260)

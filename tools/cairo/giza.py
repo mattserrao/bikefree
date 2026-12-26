@@ -29,7 +29,7 @@ def apply(S, api):
     beside('tm_exit', b, .01, 'back', y=0)
     for q, d, k in ((a + 45, 9.6, 'tm_drum'), (a + 118, -9.4, 'tm_drum'), (a + 160, 9.9, 'tm_drum')): beside(k, q, d, 'road', y=0)
     # the finds: who lives in the ruin
-    beside('tm_mummywave', a + 60.6, 6.7, 'back', y=.05, turn=-24, scale=1.2); beside('tm_mummy', a + 122.8, -5.0, 'back', y=.05, turn=22, scale=1.2); beside('tm_bike', a + 164.6, 4.9, 'along', y=.07, turn=8, scale=1.2); beside('tm_cat', a + 102, -5.5, 'back', y=.05, turn=35); [beside('tm_falcon', b - 9, sd * 5.4, 'back', y=0) for sd in (-1, 1)]
+    beside('tm_mummywave', a + 60.6, 6.15, 'back', y=.05, turn=-24, scale=1.2); beside('tm_mummy', a + 122.8, -5.0, 'back', y=.05, turn=22, scale=1.2); beside('tm_bike', a + 164.6, 4.9, 'along', y=.07, turn=8, scale=1.2); beside('tm_cat', a + 102, -5.5, 'back', y=.05, turn=35); [beside('tm_falcon', b - 9, sd * 5.4, 'back', y=0) for sd in (-1, 1)]
     # ---- the avenue: eighty rams; one of them ready to ride
     for i, q in enumerate(np.arange(P.AVENUE - 20, P.SPHINXM - 96, 14.5)): [beside('av_ram', q, sd * 8.6, 'road', y=0) for sd in (-1, 1)]; i == 21 and beside('av_ramcap', q, -8.6, 'road', y=0); i % 4 == 2 and [beside('ds_torch', q + 7.2, sd * 5.6, 'road') for sd in (-1, 1)]
     x, y, *_ = P.SPHINX; put('gz_sphinx', (x, y), (0, -1), y=ground((x, y - 20)) + .0); put('gz_stela', (x, y - 44), (0, -1), y=ground((x, y - 44)))

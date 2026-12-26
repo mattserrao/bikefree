@@ -13,7 +13,7 @@ def apply(S, api):
         for sd in (-1, 1):
             if R.random() < .5 + .3 * math.sin(q / 170): d = 5.6 + 9 * R.random() ** 2; beside(f'ds_tuft{R.randrange(2)}', q + R.uniform(-3, 3), sd * d, 'road', y='land', scale=R.uniform(.7, 1.5))
     for i, q in enumerate(np.arange(P.EDGE + 150, P.MOUTH - 60, 97)):      # small things close to the wheel: way marks, jars, worn walls; none where the riders and the caravan go
-        sd = 1 if (i * 7) % 5 % 2 else -1; k = ('ds_jars', 'ds_cairn', 'ds_ruin', 'tm_drum', 'ds_jars', 'ds_ruin', 'ds_cairn', 'ds_crate')[i % 8]; sd = -1 if P.VIEW + 480 < q < P.VIEW + 1750 else 1 if P.STEPM + 280 < q < P.MOUTH - 700 else sd; d = {'ds_ruin': 13, 'tm_drum': 15}.get(k, 6.6); beside(k, q, sd * d, 'road', y='land', turn=R.uniform(-35, 35), scale=R.uniform(.85, 1.2))
+        sd = 1 if (i * 7) % 5 % 2 else -1; k = ('ds_jars', 'ds_cairn', 'ds_ruin', 'ds_cairn', 'ds_jars', 'ds_ruin', 'ds_cairn', 'ds_crate')[i % 8]; sd = -1 if P.VIEW + 480 < q < P.VIEW + 1750 else 1 if P.STEPM + 280 < q < P.MOUTH - 700 else sd; d = {'ds_ruin': 13, 'tm_drum': 15}.get(k, 6.6); beside(k, q, sd * d, 'road', y='land', turn=R.uniform(-35, 35), scale=R.uniform(.85, 1.2))
     for q in np.arange(P.EDGE + 140, P.MOUTH - 200, 26):      # thorn and dry grass in clumps up the feet of the dunes
         sd = 1 if R.random() < .5 else -1; d = R.uniform(9, 30)
         if P.VIEW + 480 < q < P.VIEW + 1750 and sd > 0 or P.STEPM + 280 < q < P.MOUTH - 700 and sd < 0: continue

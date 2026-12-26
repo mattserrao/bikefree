@@ -97,7 +97,7 @@ def falcon(far): m = V(522); m.box(0, -1, .1, 2.6, 2.6, 3.4, C2); q = V(1); stat
 def catbig(far): m = V(523); m.box(0, -1, .1, 1.6, 2.0, 1.9, C2); q = V(1); statues.cat(q, 260 if far else 1300, .06 if far else .035, 1.15); q.V = [v + np.array((0, 1.0, 0)) for v in q.V]; join(m, q); m.lathe(0, 3.32, -.14, [(.36, 0), (.35, .10), (.20, .22), (.02, .25)], 8 if far else 14, '#f0ece0'); m.box(0, 3.33, -.52, .42, .03, .26, '#c8452f'); [m.box(0, 3.36 + .0, z, .66, .20, .05, '#c8452f') for z in (-.14,)]; return m      # (a racing cap)
 def join(m, q): i = len(m.V); m.V += q.V; m.N += q.N; m.C += q.C; m.K += q.K; m.I += [i + j for j in q.I]
 @thing('tm_mummy', K, 3, 2, 420, glow=[7, '#ffd08a', 1.0, 2])
-def mummywalk(far): m = V(524); statues.mummy(m, 450 if far else 2600, .035 if far else .018, 0, 1.22); return m
+def mummywalk(far): m = V(524); statues.mummy(m, 450 if far else 2000, .035 if far else .018, 0, 1.22); return m
 @thing('tm_mummywave', K, 3, 4, 420, glow=[7, '#ffd08a', 1.0, 2])
 def mummywave(far):      # sitting up is hard work: he stands in his open coffin and waves
     m = V(525); W = [(-.55, 0), (-.75, .8), (-.95, 1.7), (-.62, 2.3), (0, 2.5), (.62, 2.3), (.95, 1.7), (.75, .8), (.55, 0)]
