@@ -12,7 +12,7 @@ LOOKS = [
     ('The wall of bends', 17360, 17660, WALL, 40, 18, dict(backM=10, liftM=-.8, wideDeg=-24, downDeg=-4, easeM=50)), ('Franzenshöhe', 17800, 17900, WALL, 0, 16, dict(backM=7, wideDeg=-18, downDeg=-3, easeM=36)), ('All forty-eight', 18170, 18480, WALL, 60, 16, dict(backM=14, liftM=-1, wideDeg=-28, downDeg=-5, easeM=50)), ('Under the wall', 19050, 19270, WALL, 0, 16, dict(backM=6, wideDeg=-14, downDeg=-3, easeM=50)),
     ('Down over the bends', 20985, 21185, BELOW, 0, 66, dict(backM=3, liftM=20, downDeg=10, wideDeg=4, easeM=46)), ('Down again', 21930, 22070, BELOW, 0, 74, dict(backM=3, liftM=24, downDeg=10, wideDeg=4, easeM=40)), ('The whole ladder below', 22595, 22725, BELOW, 0, 70, dict(backM=3, liftM=26, downDeg=9, wideDeg=4, easeM=40)), ('One last look down', 23655, 23775, BELOW, 0, 72, dict(backM=3, liftM=26, downDeg=9, wideDeg=5, easeM=36)),
     ('Marmots on the snow', 18655, 18700, way.at(18702, -6.1 if way.uphill(18700) == 'left' else 6.1), 2.4, 30, dict(backM=3.6, wideDeg=-10, easeM=22)), ('The old roller', 19490, 19540, way.at(19542, -10.4), 1.5, 42, dict(backM=2.5, wideDeg=-6, easeM=22)),
-    ('The bearded vulture', 20745, 20830, way.at(20860, -50 if way.uphill(20800) == 'right' else 50), 0, 40, dict(backM=4, wideDeg=-8, easeM=30)), ('Bread at bend fourteen', 19660, 19705, way.at(19716, 12), 1.5, 40, dict(backM=2.5, wideDeg=-6, easeM=22)),
+    ('The bearded vulture', 20745, 20830, way.at(20860, -50 if way.uphill(20800) == 'right' else 50), 4, 15, dict(backM=3, wideDeg=-6, easeM=30)), ('Bread at bend fourteen', 19660, 19705, way.at(19716, 12), 1.5, 40, dict(backM=2.5, wideDeg=-6, easeM=22)),
 ]
 
 

@@ -9,6 +9,7 @@ def apply(S, api):
     pin = lambda a, m, right, rot=0., up=0., **o: P.append({'asset': a, 'lat': way.at(m, right)[0], 'lon': way.at(m, right)[1], 'pinned': True, 'overRoad': True, 'unlessBuilt': 0, 'rot': round(-way.head(m) + (90 if right > 0 else -90) + rot, 1), 'yAbs': round(way.h(m) - .1 + up, 2), 'clearM': 12, **o})
     # ---- Weisser Knott: a terrace over the drop
     P[:] = [p for p in P if not (p['asset'] in ('al_gasthof', 'al_stand', 'ic_maglie', 'al_flaggat', 'al_alphorn', 'ic_stele') and p.get('atM', way.metre(p['lat'], p['lon'])[0] if 'lat' in p else 0) > 14000) and not p['asset'].startswith(('ic_passhotel', 'ic_tibet', 'ic_franzen'))]
+    [p.update(lateralM=9.5) for p in P if p['asset'] == 'al_madonna' and p.get('atM', 0) > 14400]
     S['paving'] = [q for q in S['paving'] if q['toM'] < 14000]
     pin('al_gasthof', 14572, -21, 0); [it('sv_tisch', 14530 + 5 * i, 'left', l, rot=30 * i) for i, l in enumerate((12, 15, 11.5, 14.5, 12))]; [it('sv_trog', m, 'left', 7.4) for m in (14524, 14532, 14540, 14548)]; it('sv_fernrohr', 14516, 'left', 14, rot=180); it('sv_wimpel', 14536, 'left', 18.5)
     people(S, (14538, 'left', [10, 15], 14, 7, 'talk', 'around'), (14514, 'left', [12, 14], 3, 2, 'talk', 'away'))

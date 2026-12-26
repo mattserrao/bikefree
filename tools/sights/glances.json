@@ -3061,10 +3061,10 @@
    "toM": 20830,
    "lat": 46.5310936,
    "lon": 10.4620158,
-   "topM": 0,
-   "maxDeg": 40,
-   "backM": 4,
-   "wideDeg": -8,
+   "topM": 4,
+   "maxDeg": 15,
+   "backM": 3,
+   "wideDeg": -6,
    "easeM": 30
   },
   {
