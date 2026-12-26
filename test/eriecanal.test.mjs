@@ -9,7 +9,7 @@ const P = [...text('routes/parks/eriecanal.gpx').matchAll(/lat="([\d.-]+)" lon="
 
 const CANAL = S.streams.filter((s) => /^Erie Canal/.test(s.name)), LAID = S.roadKit.items, one = (n) => LAID.filter((q) => q.asset === n);
 test('the canal lies level, just under a level towpath', () => {
-  assert.equal(CANAL.length, 6); assert.equal(new Set(CANAL.map((s) => s.levelM)).size, 1); const w = CANAL[0].levelM;
+  assert.equal(CANAL.length, 7); assert.equal(new Set(CANAL.map((s) => s.levelM)).size, 1); const w = CANAL[0].levelM;
   for (const [a, b] of [[2000, 5200], [16000, 18800]]) for (let m = a; m <= b; m += 100) { const d = P[m / 10][2] - w; assert.ok(d > .5 && d < 1.2, `${m} m: ${d.toFixed(2)} m over the water`); }
 });
 test('the aqueduct lies under the road and between the canal’s two ends; the road has its bridges there and at Amboy', () => {

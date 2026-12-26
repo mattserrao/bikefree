@@ -113,11 +113,11 @@
   {
    "name": "The arches",
    "fromM": 20550,
-   "toM": 20790,
+   "toM": 20752,
    "lat": 43.059001,
    "lon": -76.285747,
    "topM": 20,
-   "maxDeg": 118,
+   "maxDeg": 132,
    "clearM": 0,
    "easeM": 62,
    "wideDeg": -10,

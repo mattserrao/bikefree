@@ -63,7 +63,7 @@ def aqueduct(far):
         x = -X + i * (span + pier) + pier / 2
         for z in (Z1, Z0): m.lathe(x, foot, z, [(pier / 2 + .18, 0), (pier / 2 + .18, 2), (pier / 2, 2.4), (pier / 2, spring - foot - 1.2), (pier / 2 + .2, spring - foot - 1.1), (pier / 2 + .2, spring - foot - .75), (.05, spring - foot + .5)], 14 if not far else 7, '#b5ab95')
     for sx in (-1, 1):      # the ends run on into the banks, with wing walls that step down
-        ashlar(m, *sorted((sx * X, sx * (X + 16))), foot, top, Z1, 1, far, 3); ashlar(m, *sorted((sx * X, sx * (X + 16))), foot, top, Z0, -1, far, 4); m.box(sx * (X + 8), top - 1.2, -7.9, 16, 1.7, Z1 - Z0 - .3, '#a89e88')
+        ashlar(m, *sorted((sx * X, sx * (X + 16))), foot, top, Z1, 1, far, 3); ashlar(m, *sorted((sx * X, sx * (X + 16))), foot, top, Z0, -1, far, 4); m.box(sx * (X + 8), top - 1.2, -7.9, 16, 1.15, Z1 - Z0 - .3, '#a89e88')
         for j in range(5): m.box(sx * (X + 16.6 + j * 1.3), foot, Z1 - .5 + j * .5, 1.4, top - foot - .2 - j * 1.9, 1.2, LIME[j % 5]); m.box(sx * (X + 16.6 + j * 1.3), foot, Z0 + .5 - j * .5, 1.4, top - foot - .2 - j * 1.9, 1.2, LIME[(j + 2) % 5])
     # the towpath and its rail of squared timber
     m.box(0, top + .2, (Z1 - 7.4) / 2 + .1, 2 * X + 32, -top - .30, Z1 + 7.2, '#8f8068'); m.box(0, -.10, (Z1 - 7.4) / 2, 2 * X + 32, .06, Z1 + 7.0, GRAVEL)
@@ -77,9 +77,7 @@ def aqueduct(far):
         if not far:
             for y in np.arange(-2.7, .3, .42): m.box(0, y, z + sd * .16, 2 * X + 8, .045, .03, TIMBERD)
         for i in range(int((2 * X) / (3.8 if not far else 7.6)) + 1): m.box(-X + i * (3.8 if not far else 7.6), -3.1, z + sd * .3, .32, 3.45, .34, TIMBERD)
-    [m.box(sx * (X + 4.4), -3.4, z, 1.1, 4.2, 1.0, '#c4bba6') for sx in (-1, 1) for z in (-7.7, -20.2)]; m.box(0, -3.2, -13.95, 2 * X + 8, .4, 12.6, TIMBERD); m.box(0, -.9, -13.95, 2 * X + 8.4, .06, 12.2, '#24382f', gloss=.9)
-    if not far:
-        for i in range(30): x = -X + 2 * X * m.R.random(); z = -8.4 if i % 2 else -19.4; m.quad(*[(x + a, -.825, z + b + (m.R.random() - .5) * 1.2) for a, b in ((-.22, -.1), (-.22, .1), (.22, .1), (.22, -.1))], ('#d8902a', '#c8542a', '#d8b84a')[i % 3], both=True)
+    [m.box(sx * (X + 4.4), -3.4, z, 1.1, 4.2, 1.0, '#c4bba6') for sx in (-1, 1) for z in (-7.7, -20.2)]; m.box(0, -3.2, -13.95, 2 * X + 8, .4, 12.6, TIMBERD)      # (its water is the canal's own, one sheet from bank to bank: water.py)
     return m
 
 
@@ -358,6 +356,7 @@ def coveredbridge(far):
         for sd in (-1, 1): m.quad((x + sx * 1.2, H - .62, sd * (Z + 1.15)), (x + sx * 1.2, H + 2.78, 0), (x + sx * 1.2, H + 3.1, 0), (x + sx * 1.2, H - .3, sd * (Z + 1.15)), WHITE, both=True)
         far or lettersx(m, 'AMBOY 1839', x + sx * .06, H + .55, 0, .62, '#f4e6b8', sx, 4.6)
         m.box(sx * (X + 1.5), -5.5, 0, 3.4, 5.35, 2 * Z + 3.2, '#a89e88'); ashlar(m, *sorted((sx * (X - .2), sx * (X + 3.2))), -5.5, -.2, Z + 1.62, 1, far, 2); ashlar(m, *sorted((sx * (X - .2), sx * (X + 3.2))), -5.5, -.2, -Z - 1.62, -1, far, 3)
+    for sd in (-1, 1): m.box(0, -.4, sd * 3.92, 2 * X + 5.4, .56, .82, '#7a6146'); m.box(0, .10, sd * 3.50, 2 * X + 5.4, .16, .16, '#8a7050')      # a raised plank walk on each side, out over the abutments: no grass indoors
     return m
 @thing('feedmill', 900, 0)
 def feedmill(far):      # the feed mill beside the railway in Warners: a tall boarded elevator, sheds, a sign
@@ -367,7 +366,19 @@ def feedmill(far):      # the feed mill beside the railway in Warners: a tall bo
 @thing('crossbuck', 260, .3)
 def crossbuck(far):      # the railway crossing's white cross and lamps
     m = M(115); m.rod((0, -.2, 0), (0, 4.0, 0), .07, .06, 6, '#d8d6cc'); [m.box(0, 3.35, -.10, 1.7, .24, .05, '#f6f4ea', yaw=0) if 0 else m.add([(math.cos(a) * r - math.sin(a) * w, 3.45 + math.sin(a) * r + math.cos(a) * w, -.11) for r, w in ((-.9, -.12), (.9, -.12), (.9, .12), (-.9, .12))], [(0, 0, -1)] * 4, rgb('#f6f4ea'), [0, 1, 2, 0, 2, 3, 0, 2, 1, 0, 3, 2]) for a in (.62, -.62)]; m.box(0, 2.3, 0, 1.3, .08, .08, '#33302c'); [m.lathe(x, 2.34, -.1, [(.24, 0), (.24, .06), (.13, .07), (.01, .08)], 12, '#2a2826', axis=(0, 0, -1)) for x in (-.52, .52)]; [m.lathe(x, 2.34, -.16, [(.12, 0), (.01, .03)], 9, '#b8261c', axis=(0, 0, -1), glow=.2) for x in (-.52, .52)]; return m
-@thing('rails', 160, 0)
+@boat('ec_driver')
+def driver(far):      # the boy who drives the mules, astride the last one; y 0 its back, looking to −z
+    m = M(131); s = 10 if not far else 6; m.lathe(0, -.04, 0, [(.17, 0), (.155, .22), (.19, .42), (.17, .52), (.06, .58)], s, '#c8402e'); m.ball(0, .73, -.02, .115, '#c98f6a', s); m.lathe(0, .79, -.02, [(.30, 0), (.31, .02), (.135, .05), (.12, .16), (.01, .18)], s + 4, STRAW); m.lathe(0, .825, -.02, [(.138, 0), (.132, .045)], s, '#24405e')
+    for q in (-1, 1): m.rod((q * .09, .03, -.04), (q * .36, -.22, -.24), .095, .07, 7, '#3f4f68'); m.rod((q * .36, -.22, -.24), (q * .37, -.62, -.12), .066, .05, 7, '#3f4f68'); m.box(q * .37, -.70, -.17, .10, .10, .25, '#3a2a1e'); m.rod((q * .19, .44, 0), (q * .24, .20, -.20), .052, .042, 6, '#c8402e'); m.rod((q * .24, .20, -.20), (q * .08, .14, -.42), .038, .032, 6, '#c98f6a'); m.rod((q * .07, .40, -.15), (q * .08, .0, -.17), .02, .02, 4, '#5a4632')
+    m.rod((.08, .14, -.42), (.42, .85, -.75), .010, .006, 4, '#6a4a30'); return m
+@thing('canalhead', 420, 0)
+def canalhead(far):      # where the canal ends: a stone wall across it, 15.4 m along x, its top at y 0, the water side −z; a white rail, tubs of asters, the year
+    m = M(132); m.box(0, -2.6, .35, 15.4, 2.35, 1.6, '#8f8674'); ashlar(m, -7.7, 7.7, -2.6, -.26, -.46, -1, far, 5); m.box(0, -.28, .35, 15.5, .30, 1.9, '#cdc3ae')
+    for i in range(8): m.box(-7.2 + i * 2.057, 0, .9, .12, 1.05, .12, WHITE)
+    for y in (.5, .98): m.box(0, y, .9, 14.5, .09, .07, WHITE)
+    for x in (-6.2, 6.2): m.lathe(x, 0, .1, [(.38, 0), (.46, .5), (.40, .52)], 12 if not far else 6, TIMBER); [m.ball(x + .26 * math.cos(k * 2.4), .62 + .1 * (k % 3), .1 + .26 * math.sin(k * 2.4), .17, ('#8a6ab8', '#d89a2a', '#c8402e')[k % 3], 6) for k in range(9 if not far else 4)]
+    m.box(0, .25, .84, 3.8, .85, .08, GREEND); far or write(m, 'ERIE CANAL 1825', 0, .50, .79, .38, '#f4e6b8', most=3.4); return m
+@thing('rails', 420, 0)
 def rails(far):      # 12 m of single track away from the road (+z), sleepers and ballast
     m = M(116); m.box(0, -.35, 6, 3.4, .42, 12, '#8d857a'); [m.box(0, .06, .3 + k * .6, 2.5, .13, .24, '#5a4a3a') for k in range(20 if not far else 0)]; [m.box(x, .16 if not far else .1, 6, .08, .14, 12, '#7a6a5c', gloss=.4) for x in (-.72, .72)]; return m
 @thing('railcross', 160, 0)

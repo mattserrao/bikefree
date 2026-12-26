@@ -62,6 +62,9 @@ def shape(h, la, lo):
     k = bay(m, 19560, 20560, 60) * (lat > 0) * S(5, 16, r) * S(260, 200, r); o = o + (np.minimum(o, road - .5 - .05 * np.maximum(r - 8, 0)) - o) * k
     # the finish: a level hilltop round the line
     k = S(23780, 23860, m) * S(46, 26, r); o = o + (road - .16 - o) * k
+    # the railway runs straight and level out of sight on both sides, in a shallow cutting or on a low bank
+    for M_ in (8041, 12877):
+        h = np.radians(W.head(M_)); px, py = W.xy(M_); al, ac = (x - px) * np.cos(h) - (y - py) * np.sin(h), (x - px) * np.sin(h) + (y - py) * np.cos(h); k = S(17, 4.5, np.abs(ac)) * S(236, 206, np.abs(al)) * S(4, 7, r); o = o + (W.ele(M_) - .34 - o) * k
     for sx, sy, ax, ay, a, b, t in seats_:
         dx, dy = x - sx, y - sy; c = np.abs(dx) + np.abs(dy) < 90
         if c.any(): p, w = np.abs(dx[c] * ax + dy[c] * ay), np.abs(dx[c] * ay - dy[c] * ax); e = np.hypot(np.maximum(p - a, 0), np.maximum(w - b, 0)); o[c] += (t - o[c]) * S(13, 1, e) * S(4.6, 7.5, r[c])
