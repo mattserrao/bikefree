@@ -416,13 +416,13 @@ export function makeRealCoastLandscape(config, proj, index, route) {
   // lake beds: shallows near the shore deepening to 14 m; a low lip just above the water on land
   const lakeBed = (x, z, h) => {
     const d = shore.sample(x, z);
-    if (d == null || d > 40) return h;
+    if (d == null || d > (config.lipReachM ?? 40)) return h;
     if (sea && T.at(x, z) < 1) return h;
     const lake = lakes.lakeAt(x, z) || (d > 0 ? nearLake(x, z) : null);
     if (!lake) return h;
     // (the bank is lifted clear of the water — but ground far below the lake's level is a gorge beyond a dam, not a
     //  bank: [hh dam] the river's gorge under O'Shaughnessy Dam had been lifted to a shelf at the reservoir's level)
-    return d < 0 ? Math.min(h, lake.level - Math.min(14, .6 - d * .12)) : h < lake.level - 8 ? h : Math.max(h, lake.level + .35 + d * .04);
+    return d < 0 ? Math.min(h, lake.level - Math.min(14, .6 - d * .12)) : h < lake.level - 8 ? h : Math.max(h, lake.level + .35 + d * (config.lipSlope ?? .04));
   };
   const nearLake = (x, z) => {
     for (const r of [14, 26, 40]) for (let k = 0; k < 8; k++) { const l = lakes.lakeAt(x + Math.cos(k * .785) * r, z + Math.sin(k * .785) * r); if (l) return l; }
