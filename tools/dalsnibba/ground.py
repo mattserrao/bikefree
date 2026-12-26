@@ -28,7 +28,7 @@ def lakes(G):
 
 
 def beds(G):
-    H = G.H; L, v, level = lakes(G); D = {i: distance_transform_edt(v == i) * L['cellM'] for i in (4, 46)}
+    H = G.H; L, v, level = lakes(G); D = {i: distance_transform_edt(v == i) * L['cellM'] for i in (1, 4, 46)}      # (1: the fjord, baked at the water's own height: from the summit its grey bed showed instead of blue)
     def f(h, la, lo):
         j = np.clip(np.round((H['north'] - la) / (H['north'] - H['south']) * (L['ny'] - 1)).astype(int), 0, L['ny'] - 1); i = np.clip(np.round((lo - H['west']) / (H['east'] - H['west']) * (L['nx'] - 1)).astype(int), 0, L['nx'] - 1); out = h
         for k, d in D.items(): q = d[j, i]; out = np.where(q > 0, np.minimum(out, level[k] - 1.2 - .22 * np.minimum(q, 90)), out)
