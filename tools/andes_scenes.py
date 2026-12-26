@@ -180,6 +180,7 @@ def vallesagrado():
     I.old_town(S, [(16, 820, TOWN + ['ladrillo', 'azulejo']), (8790, 9260), (18356, 19150)], seed=31, sun=(21, 292), baked='afternoon', region='valle', colours={'top': '#2f6ab0', 'horizon': '#b4c8d6', 'sun': '#ffd09a', 'hemiSky': '#e8e2d6', 'hemiGround': '#948468'}, hemiI=1.7, sunI=3.2, exposure=1.1, saturation=.94, air=.45,
                lines=True, busy=[(0, 260), (8800, 9200), (18310, 18770)], grade={'saturation': .98, 'contrast': .08, 'warm': .12, 'lift': .01, 'sun': 1.14, 'sky': 1.02})
     S['preview'] = {'positionM': 6100, 'camera': 'chase'}
+    importlib.import_module('vallesagrado').dress(S, dict(put=put, race=race, town=town, info=info, END=END, FIN=FIN, OLLA=OLLA))      # (tools/vallesagrado/)
     return S
 
 
