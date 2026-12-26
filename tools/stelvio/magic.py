@@ -12,3 +12,7 @@ def apply(S, api):
     for m in range(A, B, 26):
         u = (m - A) / (B - A); near = min(1, (m - 18700) / 1800); out.append({'atM': m, 'right': 6.5 if way.uphill(m) == 'left' else -6.5, 'color': cols[min(5, int(u * 6))], 'highM': round(5 + 4 * near), 'wideM': round(8 + 6 * near), 'puffs': 9, 'onM': [round(18160 + 170 * u), 18780], 'farM': 3200})
     S['fanSmoke'] = out
+    # what the hill swallows or leaves hanging (tools/polish/place_check.py), taken out
+    from . import way
+    gone = {'al_stadel': (2780, 3500), 'gk_heu': (4950,), 'gk_crag': (11010, 12770, 13560), 'gk_cragb': (5320, 8890), 'al_marmot': (16480,), 'gk_steinbock': (13280,)}
+    S['place'] = [p for p in S['place'] if not any(abs((way.metre(p['lat'], p['lon'])[0] if 'lat' in p and 'lon' in p else p['atM']) - m) < 25 for m in gone.get(p['asset'], ()))]
