@@ -7,7 +7,7 @@ EARTHS = [{'wall': w, 'trim': t, 'frame': '#5a4030', 'accent': a} for w, t, a in
 MARKET = (292, 448)      # (the houses on the right stand back here round a square)
 
 
-def item(S): items = S.setdefault('roadKit', {'kit': 'models/vallesagrado/street.json', 'items': [], 'lie': {'tapia': 6, 'manteles': 6}, 'shadow': {'none': ['manteles', 'acequia']}})['items']; return lambda a, m, sd, lat, **o: items.append({'asset': a, 'atM': round(m, 1), 'side': sd, 'lat': round(lat, 1), 'face': 'road', **o})
+def item(S): items = S.setdefault('roadKit', {'kit': 'models/vallesagrado/street.json', 'items': [], 'lie': {'tapia': 6, 'muro': 6, 'huerta': 8, 'huertab': 8, 'manteles': 6}, 'shadow': {'none': ['manteles', 'acequia']}})['items']; return lambda a, m, sd, lat, **o: items.append({'asset': a, 'atM': round(m, 1), 'side': sd, 'lat': round(lat, 1), 'face': 'road', **o})
 SD = {1: 'right', -1: 'left'}
 
 
@@ -41,7 +41,8 @@ def apply(S, api):
     market(S, it, R)
     for i, (m, s, lat, r) in enumerate(layout.FARMS): farm(it, R, m, s, lat, i)
     F = layout.FINDS; on = lambda n: (F[n][0], SD[F[n][1]], F[n][2]); it('yunta', *on('yunta'), rot=0, scale=1.3); it('tejedora', *on('tejedora'), scale=1.3); it('salineros', *on('salineros'), scale=1.35); it('choclero', *on('choclo')); it('manteles', *on('secadero')); it('manteles', *on('secadero2'))
-    for n in ('gavillas', 'gavillas2', 'gavillas3'): m, sd, l = on(n); [it('gavilla', m + (i % 5 - 2) * 2.3, sd, l - 2 + (i // 5) * 2.6 + .4 * (i % 2), scale=round(R.uniform(1, 1.3), 2)) for i in range(15)]
+    for n in ('adobera', 'adobera2'): m, sd, l = on(n); it('adobera', m, sd, l)
+    for n in ('gavillas', 'gavillas2', 'gavillas3', 'gavillas4', 'gavillas5'): m, sd, l = on(n); [it('gavilla', m + (i % 5 - 2) * 2.3, sd, l - 2 + (i // 5) * 2.6 + .4 * (i % 2), scale=round(R.uniform(1, 1.3), 2)) for i in range(15)]
     for m, sd, l, k in ((1900, 'right', 10, 3), (3080, 'left', 11, 4), (6640, 'right', 10.5, 5), (8060, 'right', 10, 4), (12040, 'right', 9.5, 5), (14560, 'right', 9.5, 4), (10060, 'right', 10.5, 4), (13420, 'right', 9.5, 3), (16420, 'right', 10.5, 5), (17020, 'left', 9.5, 3)):
         for i in range(k): it(('llama', 'llamab', 'llamac')[(i + m) % 3], m + 2.6 * i + R.uniform(-.8, .8), sd, l + R.uniform(-1.4, 2.6), rot=R.randrange(360))
     bridge(it)
@@ -49,7 +50,7 @@ def apply(S, api):
     N = S['places']['none']; N += [[*way.at(m, s * lat), r + 6] for m, s, lat, r in layout.clear()] + [[*way.at(m, 24), 26] for m in range(MARKET[0] + 6, MARKET[1], 24)] + [[*way.at(m, -40), 38] for a, b in ((10480, 11950), (12450, 13900), (15330, 15660), (16880, 17320)) for m in range(a, b, 50)]
     Q = S['oldTown']['stretches'][0]; Q['gaps'] = Q.get('gaps', []) + [[MARKET[0], MARKET[1], 'right']]
     S['paving'] = [{**q, 'toM': MARKET[0] - 4} if q['fromM'] == 16 else q for q in S['paving']] + [{'fromM': MARKET[0] - 4, 'toM': MARKET[1] + 4, 'reachM': 32, 'color': '#a8957c', 'pattern': 'slab'}, {'fromM': MARKET[1] + 4, 'toM': 820, 'reachM': 14, 'color': '#a09584', 'pattern': 'slab'}]
-    S['homes'] = {'set': 'sacredvalley', 'map': True, 'seed': 1269, 'leave': ['sg_blanca'], 'walls': ['#a4866a', '#947459', '#c9ad8a', '#b3967a', '#bfa283'], 'trims': [['#5a4030', '#9a5f45'], ['#2f5474', '#a5694a'], ['#4a3424', '#8f573f']], 'yardWalls': .5, 'earth': True, 'dropM': 130}; S['places']['lanes'] = False; S['oldTown']['earth'] = True
+    S['homes'] = {'set': 'sacredvalley', 'map': True, 'seed': 1269, 'leave': ['sg_blanca', 'sg_casona'], 'walls': ['#a4866a', '#947459', '#c9ad8a', '#b3967a', '#bfa283'], 'trims': [['#5a4030', '#9a5f45'], ['#2f5474', '#a5694a'], ['#4a3424', '#8f573f']], 'yardWalls': .5, 'earth': 'lime', 'dropM': 130}; S['places']['lanes'] = False; S['oldTown']['earth'] = True
     for q in S['buildingKit']['styles']: q.update(shutters=0, balconies=.1, blockBalconies=0, walls={'rough': .92, 'rubble': .08}, schemes=EARTHS, archetypes={**q.get('archetypes', {}), 'block': 0, 'chalet': 0, 'mazot': 0, 'farmhouse': 0}, maxFloors=2)
     S['andenes']['zones'] = [[0, 10], [826, 900], [8750, 8784], [9266, 9400]]; S['raceDay'].update(look=CLOTHES, tops=CLOTHES['shirts'], ownLook=True, trousers=True, hats=.55)
     S['streams'] = [q for q in S['streams'] if 'Patacancha' not in q['name']]      # (the brook lay under the finish square: an open pit beside the crowd)

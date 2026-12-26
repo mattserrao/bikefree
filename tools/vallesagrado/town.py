@@ -13,9 +13,11 @@ def apply(S, api):
     # the way in: fitted Inca walls on both sides, trees that hide the backs of the first houses, a farm's front at the bend
     S['andenes']['zones'] = [[0, 10]]      # (no paved apron out in the grass at the edges of the towns)
     it('portada', 18353, 'left', 0, ll=list(way.at(18353, 0)), yaw=round(math.degrees(math.atan2(way.FX[way.idx(18353)], way.FZ[way.idx(18353)])), 1))
+    it('umbral', 18350, 'left', 0, y=round(way.ele(18350) + .02, 2), ll=list(way.at(18350, 0)), yaw=round(math.degrees(math.atan2(way.FX[way.idx(18350)], way.FZ[way.idx(18350)])), 1))
+    for i, m in enumerate(range(18482, 18612, 8)): it('huerta' if i % 2 else 'huertab', m, 'left', 17.2, rot=180)      # (orchards in front of the blind backs of the upper street, as seen from the way in)
     for m in range(18192, 18346, 6):
         for sd in ('left', 'right'): it('muro', m + 3, sd, 7.2)
-    S['treeRows'] = S['treeRows'] + [{'fromM': 18190, 'toM': 18345, 'everyM': 8, 'lateralM': 10.5, 'species': ['guayabo0', 'guamo0'], 'gap': .1}]; N += [[*way.at(m, l), 17] for m in range(18190, 18350, 16) for l in (-14, 14)]
+    S['treeRows'] = S['treeRows'] + [{'fromM': 18190, 'toM': 18345, 'everyM': 8, 'lateralM': 10.5, 'species': ['guayabo0', 'guamo0'], 'gap': .1}, *({'fromM': a, 'toM': 18346, 'everyM': e, 'lateralM': l, 'sides': 'left', 'species': ['eucalipto0', 'eucalipto1'], 'gap': 0} for a, e, l in ((18262, 6, 15), (18272, 7, 22), (18280, 7, 30)))]; N += [[*way.at(m, l), 17] for m in range(18190, 18350, 16) for l in (-14, 14)]
     for m, a, l in ((12236, 'llama', 8.2), (12241, 'llamab', 9.6), (12250, 'comadres', 8.4), (6262, 'llamac', 8.4), (6268, 'llama', 9.8), (6282, 'comadres', 8)): it(a, m, 'right', l, rot=(m * 37) % 360)
     for m in (18560, 18612, 18904, 18962, 19012): it(('comadres', 'flores', 'llama')[m % 3], m, 'right' if m % 2 else 'left', 6.4 if m % 3 else 6.2)
     # behind the last crowd: a mud wall, stalls, women talking, llamas

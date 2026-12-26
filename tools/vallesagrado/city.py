@@ -22,7 +22,7 @@ def shape(f, bounds, grid=1.5, least=60):      # where f(x, z) > 0, as shapes
 def dress(lawn, stone, T, step, g, far, grass=.55, cols=None, size=None):
     """what a rider sees who looks up at terraces: every wall in courses of blocks of different size and shade, a fringe of grass and flowers along its brow"""
     from shapely.geometry import LineString as L_
-    size = (size or (3.4, 7., 14.))[far]; rows = (3, 2, 1)[far] if not cols else 1
+    size = (size or (3.4, 7., 26.))[far]; rows = (3, 2, 1)[far] if not cols else 1
     for p, y in T:
         R = np.array(L_(p.exterior.coords).segmentize(size).coords); R = R[::-1] if shapely.is_ccw(p.exterior) else R      # (the outside on the left, as in inca.rim)
         for i in range(len(R) - 1):
@@ -30,7 +30,7 @@ def dress(lawn, stone, T, step, g, far, grass=.55, cols=None, size=None):
             if n < .4: continue
             o = np.array([d[1], -d[0]]) / n; e = .06; A, B = a + o * e, b + o * e
             for r in range(rows):
-                y0, y1 = y - step * (r + 1) / rows - (1.6 if r == rows - 1 else 0), y - step * r / rows; c = rgb((cols or STONE)[int(g.integers(len(cols or STONE)))]) * (.72 + .52 * g.random() if not cols else .90 + .13 * g.random()) * (1.04 - .10 * r) * (1.24 if far == 2 and grass else 1); q = .05 if far == 0 else 0; stone.quad((A[0], y0 + q, A[1]), (A[0], y1 - q, A[1]), (B[0], y1 - q, B[1]), (B[0], y0 + q, B[1]), c, both=False) if r or True else None
+                y0, y1 = y - step * (r + 1) / rows - (1.6 if r == rows - 1 else 0), y - step * r / rows; c = rgb((cols or STONE)[int(g.integers(len(cols or STONE)))]) * ((.72 + .52 * g.random() if far < 2 else .94 + .12 * g.random()) if not cols else .90 + .13 * g.random()) * (1.04 - .10 * r) * (1.24 if far == 2 and grass else 1); q = .05 if far == 0 else 0; stone.quad((A[0], y0 + q, A[1]), (A[0], y1 - q, A[1]), (B[0], y1 - q, B[1]), (B[0], y0 + q, B[1]), c, both=False) if r or True else None
             if cols and far < 2: stone.quad((A[0] + o[0] * .12, y - step * .42, A[1] + o[1] * .12), (A[0], y + .08, A[1]), (B[0], y + .08, B[1]), (B[0] + o[0] * .12, y - step * .42, B[1] + o[1] * .12), rgb('#fbf6ec') * (.93 + .08 * g.random()), both=False)      # the brim, white with salt
             if grass:
                 c = mix(GREEN[0], GREEN[1], g.random()) * (.9 + .25 * g.random()) * (.78 if far == 2 else 1); h = grass * (.7 + .6 * g.random()); A, B, E, F = a - o * .15, b - o * .15, b + o * .28, a + o * .28; lawn.quad((A[0], y + h, A[1]), (B[0], y + h, B[1]), (E[0], y - .22, E[1]), (F[0], y - .22, F[1]), c, both=True)
@@ -59,7 +59,7 @@ def olla(far):
     for v, a in ((-40, 3), (52, 4)):      # the temple's outer wall, along the crest
         P = [at(top(q, a), q) for q in np.arange(v, v + 26, 5.)]; [I.wallpiece(stone, p, q, H(*p) - 5, H(*p) + 3.4, 1.2, STONE[1], g) for p, q in zip(P, P[1:])]
     for row, (v0, up) in enumerate(((97, 34), (103, 52), (111, 71))):      # storehouses on the steep side, three rows of them, thatched
-        for i in range(4): v = v0 + i * 13.5; u = float(land.foot(v)) + up / land.SLOPE + i * 1.2; x, z = at(u, v); I.house(soft, stone, x, z, float(land.hill(u, v)) - land.BASE - .4, 11, 7.4, math.atan2(-land.D[0], -land.D[1]) + math.pi, g, max(far, 1), True, h=5.6, pitch=.92, doors=3, deep=8)
+        for i in range(4): v = v0 + i * 13.5; u = float(land.foot(v)) + up / land.SLOPE + i * 1.2; x, z = at(u, v); y = float(land.hill(u, v)) - land.BASE + 2.6; I.house(soft, stone, x, z, y, 11, 7.4, math.atan2(-land.D[0], -land.D[1]) + math.pi, g, max(far, 1), True, h=5.6, pitch=.92, doors=3, deep=14); [stone.box(*(lambda q: (q[0], y + .5, q[1]))(at(u - 3.62, v + d)), 1.25, 2.7, .5, '#2c2521', YAW) for d in (-3.3, 0, 3.3)]; stone.box(*(lambda q: (q[0], y - 7, q[1]))(at(u - 4.6, v)), 13.4, 7.0, 2.2, STONE[1], YAW)      # (each on a stone step of its own, or the slope swallowed them)
     return soft, stone, lawn
 
 

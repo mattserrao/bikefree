@@ -16,7 +16,7 @@ LOOKS = [
     ('Down on the river', 11180, 11380, at(11560, -84), 0, 24, dict(backM=3, liftM=5, downDeg=4, wideDeg=3, easeM=46)),
     ('Corn and cheese', 12512, 12556, F('choclo'), 1.4, 30, dict(backM=0, wideDeg=-6, easeM=20)),
     ('The river in the narrows', 13330, 13470, at(13640, -74), 0, 32, dict(backM=3, liftM=5, downDeg=4, wideDeg=3, easeM=42)),
-    ('Terraces, far off', 15800, 16110, HERO, 60, 20, dict(backM=3, downDeg=-3, wideDeg=-32, easeM=60)),
+    ('Terraces, far off', 15800, 16110, HERO, 60, 20, dict(backM=5, downDeg=-7.5, wideDeg=-38, easeM=60)),
     ('Under the festival', 18520, 18720, HERO, 90, 8, dict(backM=3, downDeg=-5, wideDeg=-14, easeM=50)),
     ('The great steps', 19090, 19214, HERO, 56, 18, dict(backM=3, liftM=2.2, wideDeg=3, easeM=36)),
 ]

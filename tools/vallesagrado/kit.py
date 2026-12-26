@@ -41,10 +41,10 @@ def roof(m, x0, x1, z0, z1, y, rise, far, col=TILE, out=.55, seed=1, thatch=Fals
             a, b = X0 + (X1 - X0) * i / n, X0 + (X1 - X0) * (i + 1) / n
             for j in range(R):
                 t0, t1 = j / R, (j + 1) / R; za, zb = zc + s * (h + out) * (1 - t0), zc + s * (h + out) * (1 - t1); ya, yb = e + (y + rise - e) * t0, e + (y + rise - e) * t1; lip = .07 if not far else 0; c = tint(col, .80 + .36 * g.random()) if not thatch else mix('#a48a55', '#7a6540', .2 + .6 * g.random()); up = 0 if far or thatch else .07 * (i % 2)
-                Q = ((a, ya + lip + up, za), (b, ya + lip + up, za), (b, yb + up, zb), (a, yb + up, zb)); m.quad(*(Q if s < 0 else Q[::-1]), c); j == 0 and m.quad((a, ya - .10, za), (b, ya - .10, za), (b, ya + lip + up, za), (a, ya + lip + up, za), tint(TILED, .8), both=True)
-        Q = ((X0, e - .1, zc + s * (h + out)), (X1, e - .1, zc + s * (h + out)), (X1, y + rise - .12, zc), (X0, y + rise - .12, zc)); m.quad(*(Q[::-1] if s < 0 else Q), tint(WOODD, .8))
+                Q = ((a, ya + lip + up, za), (b, ya + lip + up, za), (b, yb + up, zb), (a, yb + up, zb)); m.quad(*(Q[::-1] if s < 0 else Q), c); j == 0 and m.quad((a, ya - .10, za), (b, ya - .10, za), (b, ya + lip + up, za), (a, ya + lip + up, za), tint(TILED, .8), both=True)
+        Q = ((X0, e - .1, zc + s * (h + out)), (X1, e - .1, zc + s * (h + out)), (X1, y + rise - .12, zc), (X0, y + rise - .12, zc)); m.quad(*(Q if s < 0 else Q[::-1]), tint(WOODD, .8))
     m.rod((X0, y + rise + .06, zc), (X1, y + rise + .06, zc), .15, .15, N(far, 7, 4), TILEL if not thatch else '#7a6540')
-    for x, s in ((x0, -1), (x1, 1)): m.add([(x, y, z0), (x, y + rise - .1, zc), (x, y, z1)], [(s, 0, 0)] * 3, rgb(ADOBE) * .94, [0, 1, 2] if s < 0 else [0, 2, 1])
+    for x, s in ((x0, -1), (x1, 1)): m.add([(x, y, z0), (x, y + rise - .1, zc), (x, y, z1)], [(s, 0, 0)] * 3, rgb(ADOBE) * .94, [0, 1, 2] if s < 0 else [0, 2, 1]); m.add([(x + s * .01, y, z0), (x + s * .01, y + rise - .1, zc), (x + s * .01, y, z1)], [(s, 0, 0)] * 3, rgb(ADOBE) * .94, [0, 2, 1] if s < 0 else [0, 1, 2])      # (closed from both sides, whichever way it winds)
 
 
 def door(m, x, z, w, h, col, far): m.box(x, 0, z - .03, w + .24, h + .16, .10, WOODD); m.box(x, 0, z - .07, w, h, .08, col); far or [m.box(x + i * w / 4 - w * .375, .1, z - .12, .02, h - .2, .03, tint(col, .7)) for i in range(4)]
@@ -81,10 +81,36 @@ def tapia(far):      # six metres of mud wall under a cap of tiles
     return m
 
 
+def courses(m, g, far, C):      # Inca coursed stone: level beds, great blocks below and small ones above, joints as thin as a knife, each block a little proud
+    Y = (-.7, .18, .80, 1.28, 1.62, 1.90); back = lambda y: -.45 + (y + .7) * .09; m.quad((-3.02, -.7, back(-.7) + .02), (-3.02, 1.9, back(1.9) + .02), (3.02, 1.9, back(1.9) + .02), (3.02, -.7, back(-.7) + .02), tint(C[2], .62))
+    for j, (y0, y1) in enumerate(zip(Y, Y[1:])):
+        w0 = (1.25, 1.0, .82, .66, .55)[j] * N(far, 1, 2.4); n = max(3, round(6.04 / w0)); X = [-3.02] + [-3.02 + 6.04 * (i + g.uniform(-.22, .22)) / n for i in range(1, n)] + [3.02]
+        for a, b in zip(X, X[1:]):
+            c = tint(C[int(g.integers(len(C)))], g.uniform(.90, 1.10)); e = .012; P = [(a + e, y0 + e), (a + e, y1 - e), (b - e, y1 - e), (b - e, y0 + e)]; q = .035; I_ = [(a + q, y0 + q), (a + q, y1 - q), (b - q, y1 - q), (b - q, y0 + q)]; F = [(x, y, back(y)) for x, y in P]; G = [(x, y, back(y) - .035) for x, y in I_]; m.quad(*G, c)
+            far or [m.quad(F[i], F[(i + 1) % 4], G[(i + 1) % 4], G[i], tint(c, (.92, 1.06, .92, .78)[i])) for i in range(4)]
+
+
 @thing('muro', 320, .3)
 def muro(far):      # six metres of fitted Inca stone, taller than a man, leaning back a little
     import inca as I
-    m = M(5); g = np.random.default_rng(12); C = ('#b7a084', '#c4ae92', '#a58e74'); I.blocks(m, -3.02, 3.02, -.7, 1.9, -.45, g, far, cols=C, lean=.09, size=.58, out=.045); m.box(0, 1.84, .06, 6.04, .16, .72, C[1]); m.quad((3.02, -.7, .5), (3.02, 1.9, .5), (-3.02, 1.9, .5), (-3.02, -.7, .5), C[2]); return m
+    m = M(5); g = np.random.default_rng(12); C = ('#b7a084', '#c4ae92', '#a58e74'); courses(m, g, far, C); m.box(0, 1.84, .06, 6.04, .16, .72, C[1]); m.quad((3.02, -.7, .5), (3.02, 1.9, .5), (-3.02, 1.9, .5), (-3.02, -.7, .5), C[2]); return m
+
+
+def _orchard(far, seed, blossom):      # eight metres of a walled garden on a slope: mud wall under tiles, fruit trees and a creeper over it, blankets airing
+    m = M(seed); g = np.random.default_rng(seed); wall(m, -4.05, 4.05, 0, .4, 2.3, far, seed, ADOBEL); [m.quad((-4.1, 2.62, .2), (4.1, 2.62, .2), (4.1, 2.28, z), (-4.1, 2.28, z), tint(TILE, .9 + .1 * (z > 0)), both=True) for z in (-.25, .65)]; m.box(0, -3.2, .2, 8.1, 3.4, .5, tint(STONE, .9))
+    for x, h, r in ((-2.9, 4.6, 1.7), (-.2, 5.6, 2.0), (2.7, 4.9, 1.8)):
+        x += g.uniform(-.4, .4); m.rod((x, -1, 1.5), (x + .1, h, 1.6), .16, .10, N(far, 6, 4), '#6a5442')
+        for k in range(N(far, 9, 4)): a = k * 2.4; q = r * (.25 + .55 * ((k % 5) / 4)); m.ball(x + math.cos(a) * q, h + g.uniform(-.7, 1.1), 1.7 + math.sin(a) * q * .8, r * g.uniform(.42, .60), tint(('#5f7a3a', '#6f8a44', '#4f6b34')[k % 3], g.uniform(.88, 1.12)), N(far, 7, 5))
+    for k in range(N(far, 16, 6)): m.ball(g.uniform(-3.8, 3.8), 2.5 + g.uniform(-.9, .35), -.28, g.uniform(.20, .42), blossom if k % 3 else '#5f7a3a', N(far, 6, 4))
+    return m
+
+
+thing('huerta', 520, 3.)(lambda far: _orchard(far, 31, '#c23a78')); thing('huertab', 520, 3.)(lambda far: _orchard(far, 37, '#d8842a'))
+
+
+@thing('umbral', 200, .1)
+def umbral(far):      # a sill of long pale stones across the way in, where the asphalt ends and the cobbles begin
+    m = M(28); g = np.random.default_rng(2); [m.box(-4.4 + (i + .5) * .8, -.2, z, .78, .225, .52, tint('#b7a084', g.uniform(.84, 1.12))) for i in range(11) for z in (-.27, .27)]; return m
 
 
 @thing('portada', 700, .3)
@@ -191,7 +217,26 @@ def puente(far):      # a bridge of plaited grass over the river, 34 m along x, 
         for z in (-.62, .62): m.rod((a, Y(a), z), (b, Y(b), z), .11, .11, N(far, 6, 3), '#a88c52'); m.rod((a, R(a), z * 1.3), (b, R(b), z * 1.3), .10, .10, N(far, 6, 3), '#b89a5c'); far or m.rod((a, Y(a), z), (b, R(b), z * 1.3), .025, .025, 3, '#9a8048'); far or m.rod((b, Y(b), z), (a, R(a), z * 1.3), .025, .025, 3, '#9a8048')
         m.quad((a, Y(a) + .06, -.6), (b, Y(b) + .06, -.6), (b, Y(b) + .06, .6), (a, Y(a) + .06, .6), tint('#8a7040', .85 + .25 * (i % 2)), both=True)
         for z in (-.84, .84): c = WEAVE[i % 6]; m.quad((a + .08, R(a) - .85, z), (b - .08, R(b) - .85, z), (b - .08, R(b), z), (a + .08, R(a), z), c, both=True) if i % 2 == 0 else None
-    for s in (-1, 1): m.box(s * (L + 1.3), -4.0, 0, 3.0, 8.6, 3.6, STONE); m.box(s * (L + 1.3), 4.6, 0, 3.3, .3, 3.9, STONED)
+    g = np.random.default_rng(6)
+    for s in (-1, 1):      # piers of fitted stone that narrow upward, steps down their back, a thatched watch-hut on each
+        for k in range(7):
+            y = -4 + k * 1.08; w = 5.0 - .22 * k; [m.box(s * (L + 2.2) + (i - 1) * w / 3, y, 0, w / 3 - .03, 1.06, 4.8 - .2 * k, tint(STONE, g.uniform(.80, 1.18))) for i in range(3)]
+        [m.box(s * (L + 5.1 + .55 * i), -4, 0, .6, 6.6 - .62 * i, 2.6, tint(STONE, g.uniform(.85, 1.1))) for i in range(9)]
+        for z in (-1.7, 1.7): m.box(s * (L + 2.4), 3.5, z, 2.6, 1.9, .45, tint(STONE, 1.08))
+        X = s * (L + 2.4); [m.quad(*(lambda Q: Q)([(X - 2, 5.1, z * 2.6), (X + 2, 5.1, z * 2.6), (X + 2, 7.2, 0), (X - 2, 7.2, 0)]), tint('#a48a55', 1 if z < 0 else .85), both=True) for z in (-1, 1)]
+    for i, (x, c, h) in enumerate(((-11, '#c8242e', 1.7), (-5.5, '#1f8a86', 1.6), (-4.4, '#e8a21f', 1.65), (2.5, '#b3205e', 1.6), (8, '#2b5fa8', 1.7), (9.2, '#c8242e', 1.3))):      # people going over to the festival in a row, a bright cloth on each back
+        y = Y(x) + .06; m.rod((x, y, 0), (x, y + h * .52, 0), .30, .20, N(far, 9, 5), '#2a2622'); m.rod((x, y + h * .46, 0), (x, y + h * .84, 0), .27, .19, N(far, 9, 5), c); m.ball(x, y + h * .93, 0, .15, '#8f5f40', N(far, 8, 5)); m.rod((x, y + h, 0), (x, y + h * 1.06, 0), .30, .30, N(far, 10, 6), '#7a4a2c'); m.ball(x + .24, y + h * .68, 0, .24, WEAVE[i % 6], N(far, 8, 5))
+    return m
+
+
+@thing('adobera', 340, .6)
+def adobera(far):      # a yard where mud bricks are made: rows laid flat to dry, stacks, the wet heap, a man with his mould
+    m = M(27); g = np.random.default_rng(9)
+    for r in range(5):
+        for i in range(N(far, 13, 4)): k = N(far, 1, 3.25); m.box(-5.4 + (i + .5) * .62 * k, .02, .3 + r * .8, .52 * k, .13, .34, tint(ADOBE, g.uniform(.82, 1.12)))
+    for x, n in ((4.2, 7), (5.6, 5)):
+        for j in range(n): m.box(x, .13 * j + .02 * j, 1.2, 1.15 + .04 * (j % 2), .13, 2.6 - .05 * j, tint(ADOBEL, g.uniform(.84, 1.08)))
+    m.lathe(4.6, -.05, 4.4, [(1.5, 0), (1.2, .4), (.6, .75), (.01, .85)], N(far, 12, 7), tint(ADOBED, .8)); x, z = 1.9, 2.6; m.rod((x, 0, z), (x, .85, z), .17, .20, N(far, 8, 5), '#3a4a6a'); m.rod((x, .8, z), (x - .1, 1.45, z - .15), .23, .19, N(far, 8, 5), '#b3303a'); m.ball(x - .14, 1.64, z - .2, .15, '#8f5f40', N(far, 8, 5)); m.rod((x - .14, 1.72, z - .2), (x - .14, 1.78, z - .2), .30, .30, N(far, 10, 6), '#d8c08a'); m.box(x - .5, .3, z - .7, .6, .16, .4, WOOD)
     return m
 @thing('acequia', 200, .1)
 def acequia(far):      # six metres of a narrow stone channel full of quick water

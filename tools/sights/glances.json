@@ -5655,9 +5655,9 @@
    "lon": -72.266585,
    "topM": 60,
    "maxDeg": 20,
-   "backM": 3,
-   "downDeg": -3,
-   "wideDeg": -32,
+   "backM": 5,
+   "downDeg": -7.5,
+   "wideDeg": -38,
    "easeM": 60
   },
   {
