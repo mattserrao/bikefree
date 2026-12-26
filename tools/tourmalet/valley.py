@@ -18,7 +18,9 @@ def apply(S, api):
     # the old avalanche walls and the new racks, tier over tier on the open slope
     for m, r0, n, tiers in ((11780, 70, 4, 4), (12560, 74, 4, 4), (13560, 72, 5, 4)):
         for t in range(tiers):
-            for i in range(n): it('tm_ratelier' if t == tiers - 1 else 'tm_paravalanche', m - n * 15 + i * 30 + 15 * (t % 2), up(m), r0 + 28 * t, foot=False)
+            for i in range(n):
+                a, l = m - n * 15 + i * 30 + 15 * (t % 2), r0 + 28 * t
+                if way.metre(*way.at(a, l if up(m) == 'right' else -l))[1] > 34: it('tm_ratelier' if t == tiers - 1 else 'tm_paravalanche', a, up(m), l, foot=False)      # (none by the road, where it bends in under them)
     S['herdSpots'] += [{'atM': m, 'side': up(m), 'lat': 18, 'kind': plan.COWS, 'count': n, 'spreadM': 14, 'walk': .2, 'scale': 1.15} for m, n in ((11860, 7), (12500, 6), (13500, 9))] + [{'atM': 13900, 'side': down(13900), 'lat': 12, 'kind': plan.COWS, 'count': 5, 'spreadM': 8, 'walk': .1, 'scale': 1.15}]
     # boulders that came down with the snow
     m = 11440.
@@ -27,10 +29,12 @@ def apply(S, api):
         rise, near = way.rise(m, g * l, r)
         if rise < 1.5 * r and near > r + 5.4 and all(abs(m - h) > 13 for h, _ in plan.HUTS) and not any(p - 8 < m < q + 8 for p, q in ((plan.FLOCK - 90, plan.FLOCK + 60), plan.SKI, (17380, 17480), (13130, 13200))) and not (s == down(m) and any(p < m < q for p, q in plan.TERRACES)): it(f'tm_roche{k}', m, s, l, rot=R.randrange(360), scale=round(R.uniform(.5, .95), 2), up=-.3)
         m += R.uniform(14, 46)
+    # marmots on their mound: two on the watch, two at the grass
+    [it(a, 13148 + d, up(13150), l, rot=r, scale=1.5, up=.05) for a, d, l, r in (('tm_marmotte', 0, 7.6, 10), ('tm_marmotte', 3.2, 8.6, -25), ('tm_marmotte1', 5.4, 7.4, 60), ('tm_marmotte1', 1.6, 9.6, -120))]; it('tm_roche0', 13154, up(13154), 9.6, rot=30, scale=.8, up=-.3)
     # the torches: rose at the foot, gold under the pass
     cols = ['#f3746a', '#f58c62', '#f6a562', '#f6bf68', '#f6d472', '#f6e48e']; A, B, out = 14420, 18480, []
     for m, i in [(a + 8 * i, i) for a in range(A, B, 190) for i in range(9)]: u = (m - A) / (B - A); out.append({'atM': m, 'right': 6.5 if up(m) == 'left' else -6.5, 'color': cols[min(5, int(u * 6))], 'highM': round((8 + 3 * i - .37 * i * i) * (1.25 + .4 * u)), 'wideM': round(13 + 5 * u), 'puffs': 13, 'onM': [round(12860 + 190 * u), 14060], 'farM': 3400})
     S['fanSmoke'] = out + [{'atM': m, 'right': (6.4 if up(m) == 'right' else -6.4), 'color': c, 'highM': 8, 'wideM': 6, 'puffs': 26} for m, c in ((17330, '#ffbc48'), (17520, '#ff5a4a'), (17820, '#3f7fd0'), (18420, '#ffd95c'))]
     # the flock
-    f = plan.FLOCK; S['herdCrossing'] = [{'atM': f + d, 'from': up(f), 'kind': ['sheep'], 'count': 60, 'flock': True, 'fromLat': 12 + 2 * i, 'toLat': 10, 'leadM': 150, 'clearM': 44, 'fileM': 38, 'slantM': 20, 'scale': 1.2} for i, d in enumerate((-16, -5, 6))]
+    f = plan.FLOCK; S['herdCrossing'] = [{'atM': f + d, 'from': up(f), 'kind': ['sheep'], 'count': 60, 'flock': True, 'fromLat': 12 + 2 * i, 'toLat': 17.5, 'climbs': True, 'leadM': 150, 'clearM': 44, 'fileM': 38, 'slantM': 11, 'scale': 1.2} for i, d in enumerate((-16, -5, 6))]
     S['herdSpots'] += [{'atM': f - 100, 'side': up(f), 'lat': 13, 'kind': ['sheep'], 'count': 22, 'flock': True, 'spreadM': 13, 'walk': .3, 'scale': 1.2}, {'atM': f - 34, 'side': down(f), 'lat': 7.4, 'kind': [plan.DOG], 'count': 1, 'spreadM': .6, 'walk': 0, 'scale': 1.7}]; people(S, (f - 28, down(f), [7, 9], 3, 2, 'mixed', 'road'), (f + 44, up(f), [8, 10], 3, 2, 'talk', 'road'))

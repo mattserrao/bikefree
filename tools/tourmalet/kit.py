@@ -195,10 +195,26 @@ def hut(far):      # a shepherd's hut on the summer grass: dry stone, slates wei
 
 @thing('tm_forge', 260)
 def forge(far):      # an open forge: under a slate lean-to the glowing hearth, the anvil with a broken fork on it, a smith, and the bicycle waiting without its front wheel
-    m = K(82); m.box(0, -.8, 4.2, 7.6, 4.6, .6, STONE); [m.box(s * 3.6, -.8, 2.2, .5, 4.2, 4.4, STONE) for s in (-1, 1)]; m.face((-4.2, 2.9, -.6), (4.2, 2.9, -.6), (4.2, 4.6, 4.9), (-4.2, 4.6, 4.9), SLATE, (0, 1, -1)); m.face((-4.2, 2.75, -.6), (4.2, 2.75, -.6), (4.2, 4.45, 4.9), (-4.2, 4.45, 4.9), WOODD, (0, -1, 0)); m.box(0, 2.6, -.4, 8.0, .28, .28, WOODD)
+    m = K(82); m.box(0, -.8, 4.2, 7.6, 4.6, .6, STONE); [m.box(s * 3.6, -.8, 2.2, .5, 4.2, 4.4, STONE) for s in (-1, 1)]; far or (rubble(m, -3.35, 3.35, 0, 4.0, 3.9, STONE), [(rubble(m, .02, 4.35, 0, 3.0, s * 3.85, STONE, s, None, 1), rubble(m, 0, 3.9, 0, 3.0, s * 3.35, STONE, -s, None, 1), rubble(m, s * 3.6 - .25, s * 3.6 + .25, 0, 2.9, 0, STONE)) for s in (-1, 1)]); m.face((-4.2, 2.9, -.6), (4.2, 2.9, -.6), (4.2, 4.6, 4.9), (-4.2, 4.6, 4.9), SLATE, (0, 1, -1)); m.face((-4.2, 2.75, -.6), (4.2, 2.75, -.6), (4.2, 4.45, 4.9), (-4.2, 4.45, 4.9), WOODD, (0, -1, 0)); m.box(0, 2.6, -.4, 8.0, .28, .28, WOODD)
     m.box(1.7, 0, 3.0, 2.2, 1.05, 1.5, STONED); m.box(1.7, 1.05, 2.9, 1.3, .14, .8, '#ff7a2a', glow=1.0); m.box(1.7, 2.2, 3.2, 1.8, 2.6, 1.2, STONED); m.lathe(-.6, 0, .9, [(.42, 0), (.42, .62), (.02, .63)], 9, WOODD); m.box(-.6, .62, .9, .42, .20, .30, IRON); m.box(-.6, .82, .9, .95, .17, .30, IRON); m.rod((-1.0, 1.05, .8), (-.3, 1.05, .95), .035, .03, 5, '#c9332b'); m.rod((-.2, 1.05, .7), (.28, 1.12, 1.05), .035, .03, 5, '#c9332b')
     person(m, -.6, 0, 1.75, far, '#d9d2c2', '#3c3f45', '#6b4a2f', arms=((-.35, 1.15, -.5), (.45, 1.75, -.25)))
     Y = '#e2b21c'; r = .46; m.ring(-2.6, .52, -.2, r, .035, 18 if not far else 9, IRON, (0, 0, 1), 4); [m.rod(a, b, .035, .035, 5, Y) for a, b in (((-2.6, .52, -.2), (-2.15, .5, -.2)), ((-2.15, .5, -.2), (-2.3, 1.18, -.2)), ((-2.6, .52, -.2), (-2.28, 1.08, -.2)), ((-2.28, 1.08, -.2), (-1.55, 1.14, -.2)), ((-2.15, .5, -.2), (-1.55, 1.0, -.2)))]; m.box(-2.32, 1.2, -.2, .3, .07, .14, IRON); m.rod((-1.55, 1.0, -.2), (-1.52, 1.3, -.2), .03, .03, 4, IRON); m.box(-1.5, .5, -.2, .4, .5, .3, WOODL); m.box(-1.4, 1.3, -.2, .32, .05, .42, IRON); return m
+
+
+def marmot(watch):
+    def f(far):      # a marmot: upright on the watch, or down at the grass
+        m = K(94 + watch); n = 12 if not far else 6; F, B, L, D = '#7d6446', '#a88a5c', '#c2a878', '#3a2c22'
+        if watch:
+            m.lathe(0, 0, 0, [(.01, 0), (.13, .02), (.165, .12), (.15, .28), (.115, .42), (.085, .50), (.02, .53)], n, F); m.ball(0, .24, -.055, .125, L, n, sy=1.45); hy, hz = .58, -.035; [m.ball(s * .075, .03, -.13, .045, D, 6, sy=.6) for s in (-1, 1)]; [(m.rod((s * .10, .40, -.05), (s * .055, .30, -.17), .028, .02, 6, F), m.ball(s * .05, .295, -.175, .024, D, 5)) for s in (-1, 1)]; m.rod((0, .05, .13), (.05, .03, .36), .05, .03, 6, D)
+        else:
+            m.lathe(0, .17, -.24, [(.02, 0), (.10, .05), (.15, .18), (.165, .32), (.12, .46), (.02, .52)], n, F, axis=(0, 0, 1)); m.ball(0, .21, .02, .135, B, n, sy=.9); hy, hz = .20, -.33; [m.rod((x, .10, z), (x, 0, z - .02), .035, .03, 5, D) for x in (-.09, .09) for z in (-.14, .16)]; m.rod((0, .16, .27), (.03, .08, .47), .05, .03, 6, D)
+        m.ball(0, hy, hz, .088, F, n, sy=.95); m.ball(0, hy - .022, hz - .072, .05, L, max(6, n - 3), sy=.8); m.ball(0, hy - .008, hz - .118, .017, D, 5)
+        if not far: [(m.ball(s * .052, hy + .028, hz - .066, .013, '#14100d', 5), m.ball(s * .072, hy + .068, hz + .012, .022, B, 5)) for s in (-1, 1)]; [m.box(s * .009, hy - .058, hz - .112, .014, .024, .008, '#e8dfc4') for s in (-1, 1)]
+        return m
+    return f
+
+
+thing('tm_marmotte', 120, 0)(marmot(True)); thing('tm_marmotte1', 120, 0)(marmot(False))
 
 
 @thing('tm_buvette', 300)
@@ -297,7 +313,6 @@ def pic():
     eyes = np.array([((r[1] - way.LO0) * way.KX - px, (r[0] - way.LA0) * way.K - py, r[2] + 25) for r in (way.row(m) for m in [*range(7000, 14000, 700), *range(14000, 18740, 200)])]); V, N, C = peak.model(land, eyes); assert np.abs(V).max() * SCALE < 32767, np.abs(V).max() * SCALE
     A = {'tm_pic_wornrock': {'position': b(np.round(V * SCALE).astype('<i2')), 'normal': b(np.round(N * 127).astype('i1')), 'color': b(np.clip(C, 0, 255).astype('u1')), 'triangles': len(V) // 3}}; ms, pack = observatory()
     for m, tail in zip(ms, ('', '-lod1', '-lod2')): m.V = [np.array(v) / 4 for v in m.V]; A['tm_observatoire' + tail] = pack(m)
-    B = json.load(open(os.path.join(ROOT, 'models/stelvio/stelvio.json')))['assets']; A.update({'al_marmot' + t: B['al_marmot' + t] for t in ('', '-lod1', '-lod2') if 'al_marmot' + t in B})      # (copied, so that this ride need not load the whole of them)
     out = os.path.join(ROOT, 'models/tourmalet/summit.json'); os.makedirs(os.path.dirname(out), exist_ok=True); json.dump({'format': json.load(open(os.path.join(ROOT, 'models/southern/falls.json')))['format'], 'positionScale': SCALE, 'note': 'The Pic du Midi and its observatory — tools/tourmalet/kit.py pic', 'assets': A}, open(out, 'w'), ensure_ascii=False, separators=(',', ':')); print({k: v['triangles'] for k, v in A.items()}, os.path.getsize(out) // 1024, 'KB,', len(gzip.compress(open(out, 'rb').read(), 6, mtime=0)) // 1024, 'KB zipped')
 
 

@@ -13,7 +13,7 @@ def apply(S, api):
     for m, n in ((14630, 6), (15070, 5), (15260, 5), (15440, 5), (16600, 6), (16930, 7), (17275, 7)): people(S, (m + 22, up(m + 22), [6, 8], 10, n, 'cheer', 'road')); it(f'tm_drapeau{m % 3}', m + 26, up(m + 26), 9.5)
     for m in (15090, 16960, 17650, 18060): it('tm_tente', m, up(m), 13)
     for m in (17690, 18200): it('tm_buvette', m, up(m), 9.5)
-    S['roadKit']['items'].append({'asset': 'sv_geier', 'atM': 8700, 'side': 'left', 'lat': 60, 'foot': False, 'up': 0, 'spin': {'rpm': 1.4, 'axis': 'y', 'up': 34}}); S['roadKit']['items'].append({'asset': 'sv_geier', 'atM': 17480, 'side': 'right', 'lat': 70, 'foot': False, 'up': 0, 'spin': {'rpm': 1.2, 'axis': 'y', 'up': 40}})
+    for m, sd, l, u, r in ((8690, 'left', 55, 24, 1.4), (8760, 'left', 95, 38, 1.1), (17560, 'right', 80, 4, 1.2), (17500, 'right', 130, 16, 1.0)): S['roadKit']['items'].append({'asset': 'sv_geier', 'atM': m, 'side': sd, 'lat': l, 'y': round(way.h(m) + u, 2), 'foot': False, 'spin': {'rpm': r, 'axis': 'y'}})      # (vultures over the gorge and over the great bowl)
     S['life'].update(cows=[], sheep=[], moments=[], marmots=[]); S['noHerds'] = True; S['people'] = {'tempC': 22}
     S['boards'] = [{**b, 'front': True} for b in S['boards']]
     S['cables'] = {**S.get('cables', {}), 'power': False, 'lifts': True, 'move': True}

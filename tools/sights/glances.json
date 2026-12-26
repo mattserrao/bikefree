@@ -5174,11 +5174,11 @@
    "topM": 0,
    "maxDeg": 44,
    "backM": 5,
-   "liftM": 4,
-   "downDeg": -5,
+   "liftM": 3,
+   "downDeg": -8,
    "easeM": 50,
    "clearM": 110,
-   "wideDeg": 2
+   "wideDeg": 4
   },
   {
    "name": "The Pic over the pass",
@@ -5189,11 +5189,11 @@
    "topM": 0,
    "maxDeg": 40,
    "backM": 5,
-   "liftM": 4,
-   "downDeg": -5,
+   "liftM": 3.5,
+   "downDeg": -12,
    "easeM": 50,
    "clearM": 110,
-   "wideDeg": 2
+   "wideDeg": 6
   }
  ],
  "transfagarasan": [
