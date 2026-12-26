@@ -575,7 +575,7 @@ export const KIT_ITEMS = [
   { id: 'tyres-red', slot: 'tyres', name: 'Red wall', how: 'Set the top time on a sprint, or complete every sprint on a map', unlock: [{ type: 'segmentTop', kind: 'sprint' }, { type: 'achievement', ids: ['*-all-sprints'] }], color: '#c8202a' },
   { id: 'tyres-white', slot: 'tyres', name: 'White wall', how: 'Set the top time on a timed climb, or complete every climb on a map', unlock: [{ type: 'segmentTop', kind: 'climb' }, { type: 'achievement', ids: ['*-all-koms'] }], color: '#ecebe6' },
   { id: 'tyres-gravel', slot: 'tyres', name: 'Gravel', how: 'Ride both white-road sectors above Siena', unlock: [{ type: 'achievement', ids: ['siena-settori'] }], color: '#a67c4a' },   // [italy]
-  { id: 'tyres-paves', slot: 'tyres', name: 'Cobble cream', how: 'Ride all three cobbled sectors to Roubaix', unlock: [{ type: 'achievement', ids: ['roubaix-secteurs'] }], color: '#d9cfae' },   // [france]
+  { id: 'tyres-paves', slot: 'tyres', name: 'Cobble cream', how: 'Ride all five cobbled sectors to Roubaix', unlock: [{ type: 'achievement', ids: ['roubaix-secteurs'] }], color: '#d9cfae' },   // [france]
   { id: 'tyres-sal', slot: 'tyres', name: 'Salt white', how: 'Ride out and back across the Salar de Uyuni', unlock: [{ type: 'achievement', ids: ['uyuni-stage'] }], color: '#dfe6ea' },   // [peru-bolivia]
   { id: 'tyres-granate', slot: 'tyres', name: 'Garnet', how: 'Ride four laps of the Madrid circuit', unlock: [{ type: 'achievement', ids: ['madrid-stage'] }], color: '#7a1f2e' },   // [spain]
   { id: 'tyres-ai', slot: 'tyres', name: 'Indigo', how: 'Ride four laps of the Tokyo circuit', unlock: [{ type: 'achievement', ids: ['tokyo-stage'] }], color: '#2b3f7a' },   // [japan]
