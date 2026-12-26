@@ -59,7 +59,7 @@ def main():
     for k, b in enumerate(names): m = P[b]; V += list(m.V); N += list(m.N); C += list(m.C); B += [k] * len(m.V); I += [n + i for i in m.I]; n += len(m.V)
     V, N, C = np.array(V), np.array(N, float), np.clip(np.array(C), 0, 255); N /= np.linalg.norm(N, axis=1, keepdims=True) + 1e-9; b64 = lambda a: base64.b64encode(a.tobytes()).decode(); assert n < 65536; J, K = order(np.array(I), n); V, N, C, B, I, n = np.round(V[K] * 2500) / 2500, np.round(N[K] * 21) / 21.17, np.round(C[K] / 5) * 5, np.array(B)[K], J, len(K)
     d = {'format': 'bikefree-rigid-1', 'note': 'tools/olympus/pegasus.py', 'scale': 8000, 'n': n, 'bones': [{'name': k, 'parent': names.index(p) if p else -1, 'at': list(a)} for k, (p, a) in BONES.items()], 'p': b64(np.round(V * 8000).astype('<i2')), 'm': b64(np.round(N * 127).astype(np.int8)), 'c': b64(np.round(C).astype(np.uint8)), 'b': b64(np.array(B, np.uint8)), 'i': b64(np.array(I, '<u2'))}
-    o = os.path.join(ROOT, 'models/olympus/pegasus.json'); j = json.dumps(d, separators=(',', ':')); open(o, 'w').write(j); print(n, 'corners', len(I) // 3, 'triangles', len(gzip.compress(j.encode(), 6)) // 1024, 'KB zipped')
+    o = os.path.join(ROOT, 'models/olympus/pegasus.json'); j = json.dumps(d, separators=(',', ':')); open(o, 'w').write(j); print(n, 'corners', len(I) // 3, 'triangles', len(gzip.compress(j.encode(), 6, mtime=0)) // 1024, 'KB zipped')
 
 
 if __name__ == '__main__': main()

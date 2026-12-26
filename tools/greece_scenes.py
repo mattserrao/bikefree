@@ -324,7 +324,7 @@ class Lie:
 def olympus():
     """[olympus treatment, 26 Dec 2026] a mortal's ride to the home of the gods: everything of its own is in tools/olympus/ (scene.py calls the parts); here only what it shares with the row"""
     from olympus import scene, way
-    S = base('olympus', 'Mount Olympus', 'Greece, in the days of the gods', '', 93, ['models/ellada/olympos.json'])
+    S = base('olympus', 'Mount Olympus', 'The days of the gods, Greece', '', 93, ['models/ellada/olympos.json'])
     S['palette'] = {**S['palette'], 'grass': '#8d944d', 'meadow': '#a39e5a', 'rock': '#b7b2a7', 'cliff': '#b0a99a', 'cutRock': '#a59c89', 'scree': '#d8d5cf', 'forestFloor': '#8d7a4d', 'forest': '#3f5c36', 'canopy': '#34502e', 'shrub': '#6f7f44', 'water': '#3f86a0', 'shallowWater': '#7fb6b4', 'hay': '#b0a868', 'farmland': '#a0a45c', 'village': '#a59a86', 'villageAmount': 0, 'farTint': '#b4aebc', 'farTintAmount': .3, 'alpineScree': 1.15, 'turfNeutral': .3}
     S['vegetation'] = med_vegetation([{'maxM': 520, 'mix': {'leccio': .34, 'roverella': .26, 'blackpine': .2, 'olivo': .1, 'cipresso': .1}, 'wet': {'platane': .8, 'ash': .2}}, {'maxM': 900, 'mix': {'blackpine': .6, 'roverella': .2, 'beech': .2}, 'shady': {'beech': .5, 'blackpine': .5}}, {'maxM': 1500, 'mix': {'blackpine': .56, 'beech': .3, 'afir': .14}, 'shady': {'beech': .6, 'afir': .2, 'blackpine': .2}}, {'mix': {'blackpine': 1}}],
                                      {'cipresso': .5, 'olivo': .5}, GREEN, ['pratino', 'erbaverde', 'pratino', 'malva', 'erbasecca', 'erbaverde'], {'beech': .5, 'roverella': .3, 'leccio': .2}, forestDensity=.7, offRoad=True, vergeDensity=.85, treeScale=[.7, 1.0])

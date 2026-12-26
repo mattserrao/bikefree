@@ -19,7 +19,7 @@ const read = (p) => JSON.parse(readFileSync(new URL(`../${p}`, import.meta.url),
 test('storm deck: laid over the sky\'s own text, the open sky still there under another name; a look sets it, none clears it', () => {
   const g = decked(SKY_GLSL); assert.equal(g.split('vec3 skyFull(').length, 2); assert.ok(g.includes('vec3 skyOpen(vec3 d, float lod){')); assert.throws(() => decked('void main(){}'));
   assert.ok(hideDisc('x * pow(1. - cov * .98, 3.);').includes('deckAt')); setDeck([.9, .1, .5, .2]); assert.deepEqual(DECK.value.toArray(), [.9, .1, .5, .2]); setDeck(null); assert.equal(DECK.value.x, 0);
-  assert.deepEqual(Object.keys(ENGINE_ROUTES).filter((k) => ENGINE_ROUTES[k].deck), ['vik', 'atlantic', 'hetchhetchy', 'roubaix']); for (const q of ENGINE_ROUTES.atlantic.rideLight.keys) if (q.look.deck) assert.ok(q.look.deck.length === 4 && q.look.deck.every((v) => v >= 0 && v <= 1));
+  assert.deepEqual(Object.keys(ENGINE_ROUTES).filter((k) => ENGINE_ROUTES[k].deck), ['vik', 'atlantic', 'hetchhetchy', 'olympus', 'roubaix']); for (const q of ENGINE_ROUTES.atlantic.rideLight.keys) if (q.look.deck) assert.ok(q.look.deck.length === 4 && q.look.deck.every((v) => v >= 0 && v <= 1));
 });
 
 test('wind-bent trees: their names are known, their forms grow, and all turn one way', () => { for (const [k, [form]] of Object.entries(WIND_KINDS)) { assert.equal(kindOf(k)[0], k); assert.ok(WIND_FORMS[form] && WINDWARD.test(form)); } assert.ok(!WINDWARD.test('birch')); });
