@@ -3822,5 +3822,142 @@
    "wideDeg": 6,
    "easeM": 50
   }
+ ],
+ "santorini": [
+  {
+   "name": "The wall and its seven bends",
+   "fromM": 250,
+   "toM": 350,
+   "lat": 36.388402,
+   "lon": 25.434356,
+   "topM": 150,
+   "maxDeg": 40,
+   "backM": 4,
+   "riseM": 1,
+   "easeM": 50
+  },
+  {
+   "name": "The quay far below",
+   "fromM": 2560,
+   "toM": 2640,
+   "lat": 36.386285,
+   "lon": 25.429461,
+   "topM": 0,
+   "maxDeg": 70,
+   "backM": 3,
+   "riseM": 5,
+   "downDeg": 8,
+   "easeM": 45
+  },
+  {
+   "name": "The caldera opens",
+   "fromM": 5330,
+   "toM": 5470,
+   "lat": 36.407552,
+   "lon": 25.427418,
+   "topM": 0,
+   "maxDeg": 42,
+   "backM": 3,
+   "riseM": 2.5,
+   "easeM": 60
+  },
+  {
+   "name": "The buried city",
+   "fromM": 5500,
+   "toM": 5562,
+   "lat": 36.393774,
+   "lon": 25.43895,
+   "topM": 6,
+   "maxDeg": 24,
+   "backM": 1,
+   "riseM": 1.4,
+   "downDeg": 0,
+   "easeM": 40
+  },
+  {
+   "name": "The painted gallery",
+   "fromM": 5668,
+   "toM": 5712,
+   "lat": 36.395223,
+   "lon": 25.438652,
+   "topM": 1,
+   "maxDeg": 24,
+   "backM": 1,
+   "riseM": 0.6,
+   "easeM": 36
+  },
+  {
+   "name": "Fira’s blue domes",
+   "fromM": 8230,
+   "toM": 8300,
+   "lat": 36.416503,
+   "lon": 25.43146,
+   "topM": 2,
+   "maxDeg": 42,
+   "backM": 1,
+   "riseM": 2.4,
+   "downDeg": 2,
+   "easeM": 45
+  },
+  {
+   "name": "Oia, white on its cliff",
+   "fromM": 10290,
+   "toM": 10350,
+   "lat": 36.4615,
+   "lon": 25.378,
+   "topM": 430,
+   "maxDeg": 34,
+   "backM": 0,
+   "wideDeg": -6,
+   "riseM": 0.8,
+   "easeM": 40
+  },
+  {
+   "name": "Skaros rock",
+   "fromM": 10900,
+   "toM": 11040,
+   "lat": 36.435079,
+   "lon": 25.424723,
+   "topM": 20,
+   "maxDeg": 40,
+   "backM": 0,
+   "riseM": 2.5,
+   "easeM": 55
+  },
+  {
+   "name": "Bride and groom",
+   "fromM": 10944,
+   "toM": 10972,
+   "lat": 36.433536,
+   "lon": 25.427386,
+   "topM": 2,
+   "maxDeg": 24,
+   "backM": 0.5,
+   "easeM": 14
+  },
+  {
+   "name": "Oia over the water",
+   "fromM": 12000,
+   "toM": 12140,
+   "lat": 36.4615,
+   "lon": 25.378,
+   "topM": 330,
+   "maxDeg": 74,
+   "backM": 4,
+   "wideDeg": -10,
+   "riseM": 1.5,
+   "easeM": 60
+  },
+  {
+   "name": "The donkeys",
+   "fromM": 14270,
+   "toM": 14312,
+   "lat": 36.458869,
+   "lon": 25.417899,
+   "topM": 1.5,
+   "maxDeg": 30,
+   "backM": 1,
+   "easeM": 20
+  }
  ]
 }
