@@ -15,3 +15,4 @@ def apply(S, api):
     # what the hill swallows or leaves hanging (tools/polish/place_check.py), taken out
     gone = {'al_stadel': (2780, 3500), 'gk_heu': (4950,), 'gk_crag': (11010, 12770, 13560), 'gk_cragb': (5320, 8890), 'al_marmot': (16480,), 'gk_steinbock': (13280,)}
     S['place'] = [p for p in S['place'] if not any(abs((way.metre(p['lat'], p['lon'])[0] if 'lat' in p and 'lon' in p else p['atM']) - m) < 25 for m in gone.get(p['asset'], ()))]
+    S['description'] = S['description'].replace('Out of Prato beside the stream', 'Out of Prato at first light, beside the stream').replace('with June’s last snow cut through at the top. A clear early-summer morning, 2,757 metres.', 'deep in snow, and then you ride it. The last thing you see from the pass is every bend you came up by. 2,757 metres.')
