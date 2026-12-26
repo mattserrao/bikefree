@@ -1,4 +1,6 @@
 """Where the camera turns for the rider: the wall of bends from the town, the bends from beside, the look down at bend 7 and from the balcony, the lake, the cols."""
+from .base import crowd
+from .town import gables
 from . import plan, way
 SEVEN = plan.AT[7]
 # name, from, to, place, its height over the ground there, turn at most, the rest
@@ -13,7 +15,9 @@ LOOKS = [
 def spot(q): return way.at(q[0], q[1]) if q[1] is not None else way.at(q[0], q[2] * (1 if way.uphill(q[0]) == 'right' else -1))
 def apply(S, api):
     S['glances'] = [{'name': n, 'fromM': a, 'toM': b, 'lat': spot(p)[0], 'lon': spot(p)[1], 'topM': top, 'maxDeg': most, **o} for n, a, b, p, top, most, o in sorted(LOOKS, key=lambda q: q[1])]
-    for q in S['paving']: q['reachM'] = min(q['reachM'], 11) if not 111500 < q['fromM'] < 111600 else q['reachM']      # (as far as the houses' fronts)
+    for q in S['paving']: q.update(reachM=min(q['reachM'], 11), mesh=False) if not 111500 < q['fromM'] < 111600 else None      # (as far as the houses' fronts)
     # the phones' picture takes its day from the scene (js/engine/routes.js "alpedhuez" has the same hours): morning in Gap, noon over the cols, evening gold at the top
     S['lighting'].pop('baked', None); S['lighting'].update(sun={'elev': 24, 'az': 100}); S['lighting']['tune'].update(elev=24, az=100, horizon='#ecdcc4', sun='#ffdfae', sunI=2.9)
     S['rideLight'] = [{'fromM': a, 'toM': b, 'to': {'elev': e, 'az': az, 'sun': sun, 'horizon': hz, 'sunI': 2.95}} for a, b, e, az, sun, hz in ((4000, 16000, 38, 122, '#fff0d8', '#d6e0e2'), (22000, 50000, 54, 165, '#fff6e8', '#cddbe0'), (62000, 95000, 52, 215, '#fff4e2', '#cddbe0'), (100000, 111000, 40, 248, '#ffe8c0', '#e4dcc8'), (112500, 120000, 30, 262, '#ffd8a0', '#efd8b4'), (121000, 126000, 22, 270, '#ffc884', '#f4cd9c'))]
+    gables(S); T = S['roadKit']['items']; T.append({'asset': 'ah_depart', 'atM': 1, 'll': list(way.at(0, 0)), 'yaw': round(-(way.head(2) + 180), 1), 'y': round(way.h(0), 2), 'foot': False})      # (the start: a blue carpet over the line)
+    crowd(S, 117296, 117434, .8, 2, name='La Garde'); S['raceDay']['barriers'].append({'fromM': 117296, 'toM': 117434})

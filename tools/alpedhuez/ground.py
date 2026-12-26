@@ -44,7 +44,7 @@ def pads(h, x, y, r, m):
 
 def gorge(h, x, y, r, m, side, road):
     """the Souloise gorge: on the hill's side the rock stands straight up beside the road, across the stream a second wall; they close in, open, close in again"""
-    A, B = plan.GORGE; on = S(A - 90, A + 60, m) * S(B + 110, B - 40, m); tun = np.abs(m - 41579) < 46; near_ = 8.2 + 2.4 * np.sin(m / 97.) + 1.6 * np.sin(m / 41.); tall = 46 + 14 * np.sin(m / 130.); s = np.where(m < 42730, side, -side); u = r - near_
+    A, B = plan.GORGE; on = S(A - 90, A + 60, m) * S(B + 110, B - 40, m); tun = np.abs(m - 41579) < 46; near_ = 7.2 + 1.3 * np.sin(m / 97.) + .8 * np.sin(m / 41.); tall = 46 + 14 * np.sin(m / 130.); s = np.where(m < 42730, side, -side); u = r - near_
     wall = road + np.minimum(np.maximum(0, u) * 2.6, tall) + np.maximum(0, u - 24) * .35; hill = np.where((s > 0) & (u > 0), np.maximum(h, wall) * S(120, 60, r) + h * (1 - S(120, 60, r)), h)
     v = r - (27 + 4 * np.sin(m / 73.)); far = road - 3 + np.minimum(np.maximum(0, v) * 2.4, tall * .85); hill = np.where((s < 0) & (v > 0) & (m < 42730), np.maximum(hill, far) * S(130, 70, r) + hill * (1 - S(130, 70, r)), hill)
     bed = np.where((s < 0) & (m < 42730), np.minimum(hill, road - 1.0 - 2.4 * S(8, 13, r)) * 1.0, hill); hill = np.where((s < 0) & (r < 27) & (m < 42730), h + (np.maximum(bed, road - 4.2) - h), hill)

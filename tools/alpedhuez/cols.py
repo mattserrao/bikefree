@@ -3,7 +3,7 @@ import random
 from . import plan, way
 from .base import adder, crowd, people
 OPEN = [(40700, 43560, 15), (3300, 3900, 40), (4880, 6050, 40), (5700, 7600, 26), (8300, 10200, 30), (13000, 14900, 44), (16300, 17200, 40), (22550, 25500, 60), (26300, 28400, 44), (29000, 29700, 30), (33300, 34600, 50), (36000, 36700, 30), (46300, 49200, 44), (51250, 52700, 22), (53300, 54600, 34), (56100, 57900, 34), (59700, 60600, 40), (62600, 64200, 46), (66200, 67500, 30), (69100, 70200, 34), (75700, 76700, 30), (80600, 82900, 34), (88700, 90200, 30), (96700, 99100, 60), (99800, 101200, 40), (108900, 110950, 34)]
-STANDS = [(300, 4800, {'oak': .6, 'scots': .4}), (5300, 7700, {'scots': .5, 'aspruce': .5}), (7700, 18600, {'ash': .7, 'oak': .3}), (18900, 22600, {'alarch': 1}), (25300, 31500, {'blackpine': .75, 'alarch': .25}), (34600, 40300, {'beech': .7, 'afir': .3}), (40300, 43200, {'ash': .7, 'aspruce': .3}), (43200, 46300, {'aspruce': .8, 'afir': .2}), (49200, 55000, {'ash': .5, 'oak': .5}), (57900, 62600, {'walnut': .6, 'ash': .4}), (64200, 69000, {'oak': .7, 'ash': .3}), (70200, 75700, {'beech': 1}), (76700, 80600, {'ash': .8, 'walnut': .2}), (83000, 88700, {'beech': .4, 'aspruce': .6}), (90200, 96700, {'aspruce': .85, 'alarch': .15}), (101200, 104900, {'beech': .9, 'ash': .1}), (105400, 108900, {'ash': .5, 'aspruce': .5}), (113200, 116000, {'walnut': .75, 'ash': .25}), (116000, 121200, {'alarch': 1}), (121200, 125200, {'alarch': .8, 'aspruce': .2})]
+STANDS = [(300, 4800, {'oak': .6, 'scots': .4}), (5300, 7700, {'scots': .5, 'aspruce': .5}), (7700, 18600, {'ash': .7, 'oak': .3}), (18900, 22600, {'alarch': 1}), (25300, 31500, {'blackpine': .75, 'alarch': .25}), (34600, 40300, {'beech': .7, 'afir': .3}), (40300, 43200, {'ash': .7, 'aspruce': .3}), (43200, 46300, {'aspruce': .8, 'afir': .2}), (49200, 55000, {'ash': .5, 'oak': .5}), (57900, 60000, {'walnut': .7, 'ash': .3}), (60000, 62600, {'blackpine': .85, 'oak': .15}), (64200, 66100, {'beech': 1}), (66100, 69000, {'oak': .7, 'ash': .3}), (70200, 75700, {'beech': 1}), (76700, 80600, {'ash': .8, 'walnut': .2}), (83000, 88700, {'beech': .4, 'aspruce': .6}), (90200, 96700, {'aspruce': .85, 'alarch': .15}), (101200, 104900, {'beech': .9, 'ash': .1}), (105400, 108900, {'ash': .5, 'aspruce': .5}), (113200, 116000, {'walnut': .75, 'ash': .25}), (116000, 121200, {'alarch': 1}), (121200, 125200, {'alarch': .8, 'aspruce': .2})]
 FLOCK = 23560
 
 
@@ -17,12 +17,12 @@ def apply(S, api):
     S['treeRows'] = S.get('treeRows', []) + [row(15150, 16250, 8.2, ['ash0', 'ash1'], 15), row(48100, 49000, 8.2, ['walnut0'], 17), row(66300, 67400, 8.2, ['walnut0'], 16), row(77300, 79300, 9.5, P, 9, 'left'), row(81000, 82700, 9.5, P, 9), row(109650, 110850, 9.5, P, 9, 'right'), row(5750, 7500, 14, ['aspruce0', 'scots0'], 48, to=34), row(8350, 10100, 13, ['ash0', 'oak0'], 46, to=36), row(26400, 28300, 15, ['blackpine0'], 42, to=40), row(33400, 34500, 16, ['blackpine0', 'alarch0'], 38, to=44),
                                              row(46400, 48000, 13, ['ash0', 'oak0'], 52, to=36), row(63500, 64100, 13, ['oak0'], 48, to=34), row(88800, 90100, 13, ['ash0', 'aspruce0'], 46, to=30), row(57000, 57850, 12, ['oak0'], 9, 'right', 13), row(57000, 57850, 21, ['oak0'], 9, 'right', 22), row(59800, 60500, 12, ['oak0'], 9, 'right', 13), row(59800, 60500, 21, ['oak0'], 9, 'right', 22)]
     from row_fields import rows
-    F, clear = rows('alpedhuez', [('lavender', 3420, 'right', 90, 60), ('lavender', 3560, 'left', 110, 55), ('lavender', 3740, 'right', 120, 60), ('vine', 113320, 'left', 90, 46)]); S['rowFields'] = F; S['viewLanes'] += clear
+    F, clear = rows('alpedhuez', [('lavender', 3420, 'right', 90, 60), ('lavender', 3560, 'left', 110, 55), ('lavender', 3740, 'right', 120, 60), ('vine', 113320, 'left', 90, 46), ('lavender', 59640, 'left', 130, 50)]); S['rowFields'] = F; S['viewLanes'] += clear
     # farm things, spread so that something of size comes by every few hundred metres
     def field(a, b, sd, what='sunflowers', near=9, deep=3, e=7.6, step=5.):
         m = a
         while m < b: [it(what, m, sd, near + step * k, foot=False) for k in range(deep)]; m += e
-    field(13350, 13480, 'right'); field(63000, 63140, 'left'); field(69500, 69600, 'right'); field(110150, 110290, 'left', 'corn'); field(81600, 81720, 'right', 'corn')
+    field(13350, 13480, 'right'); field(63000, 63140, 'left'); field(69500, 69600, 'right'); field(110150, 110290, 'left', 'corn'); field(56590, 56710, 'right'); field(60190, 60300, 'right', 'corn'); field(65750, 65860, 'right'); field(81600, 81720, 'right', 'corn')
     for a, b in ((13050, 14850), (16350, 17100), (46400, 49000), (62700, 64100), (66300, 67400), (69200, 70100), (75800, 76600), (110000, 110900), (8400, 10100), (33400, 34500)):
         for m in range(a, b, 210): sd = R.choice(('left', 'right')); k = way.rise(m, 15 if sd == 'right' else -15, 4)[0]; k < 1.6 and it('ah_balles' if R.random() < .7 else 'hayrack', m + R.randrange(60), sd, R.uniform(13, 22), rot=R.randrange(-30, 30))
     for m, sd, a in ((2350, 'right', 'ah_charrette'), (9100, 'left', 'fd_tractor'), (13700, 'left', 'fd_tractor'), (47200, 'right', 'fd_tractor'), (63700, 'right', 'ah_charrette'), (76100, 'left', 'fd_tractor')): it(a, m, sd, 13, rot=25)
@@ -42,14 +42,16 @@ def apply(S, api):
     # ---- the Dévoluy: ponies that run along, a sheepfold
     S['herdRun'] = S.get('herdRun', []) + [{'fromM': 27050, 'toM': 27420, 'side': 'right', 'lat': 15, 'outLat': 60, 'kind': 'tolterDun', 'count': 7, 'leadM': 14, 'spreadM': 8}]; it('tf_stana', 33776, 'left', 16); it('sv_trog', 29400, way.uphill(29400), 8)
     # ---- the Souloise gorge: pale walls close in on the road, the stream runs white beside it
-    pale = {'reachM': 60, 'steep': 1.05, 'stepM': 3.2, 'bedM': 3.4, 'jointM': 8.5, 'deepM': 1.3, 'merge': .4, 'bare': True, 'wet': .3, 'color': '#a59f90', 'color2': '#8b8578', 'rim': '#97917f', 'roadM': 6.5}; C = S['cliffFaces'] = S.get('cliffFaces', []); n = 0
-    for a in range(plan.GORGE[0], plan.GORGE[1] - 40, 120):
-        b = a + 128
-        if a < 41640 and b > 41530: a, b = (a, 41528) if a < 41500 else (41632, b)
+    pale = {'reachM': 60, 'steep': 1.05, 'stepM': 3.2, 'bedM': 3.4, 'jointM': 8.5, 'deepM': 2.7, 'merge': .3, 'bare': True, 'wet': .3, 'color': '#a59f90', 'color2': '#8b8578', 'rim': '#97917f', 'roadM': 6.5}; C = S['cliffFaces'] = S.get('cliffFaces', []); n = 0
+    for a in range(plan.GORGE[0], plan.GORGE[1] - 40, 84):
+        b = a + 142      # (each wall runs out over 16 m at either end: they overlap by half)
+        if a < 41640 and b > 41530: a, b = (min(a, 41420), 41528) if a < 41510 else (41632, max(b, 41730))
         for sd in (1, -1):
             hill = (sd > 0) == (b < 42760)
             if not hill and b > 42720: continue
-            o = 6.2 if hill else 22; p, q = way.at(a, sd * o), way.at(b, sd * o); y = way.h((a + b) / 2); C.append({'from': list(p), 'to': list(q), 'into': round((way.head((a + b) / 2) + 90 * sd) % 360, 1), 'low': round(y - 3, 1), 'high': round(y + 58, 1), 'seed': n, **pale}); n += 1
+            o = 6.0 if hill else 22; p, q = way.at(a, sd * o), way.at(b, sd * o); y = way.h((a + b) / 2); C.append({'from': list(p), 'to': list(q), 'into': round((way.head((a + b) / 2) + 90 * sd) % 360, 1), 'low': round(y - 3, 1), 'high': round(y + 58, 1), 'seed': n, **pale}); n += 1
+    for a0, b0, sd in ((73790, 73970, 1), (106960, 107170, -1)):      # (two smooth banks of rock further on get beds and joints too)
+        for a in range(a0 - 30, b0 - 30, 60): b = a + 120; p, q = way.at(a, sd * 6.6), way.at(b, sd * 6.6); y = way.h((a + b) / 2); C.append({'from': list(p), 'to': list(q), 'into': round((way.head((a + b) / 2) + 90 * sd) % 360, 1), 'low': round(y - 3, 1), 'high': round(y + 34, 1), 'seed': n, **pale}); n += 1
     brook = [way.at(m, -(15.5 + 2.2 * __import__('math').sin(m / 47))) for m in range(40300, 41500, 12)], [way.at(m, -(16 + 2.2 * __import__('math').sin(m / 41))) for m in range(41660, 42680, 12)]
     S['streams'] = S.get('streams', []) + [{'name': 'La Souloise', 'path': [list(p) for p in b], 'widthM': 8, 'minRoadM': 11, 'belowRoadM': 3.2, 'bedM': .8, 'color': '#3f7a78', 'bank': '#b8b2a4', 'wild': .4, 'riffle': .4, 'foam': .35, 'roadKeepM': 10} for b in brook]
     # ---- the Beaumont and the Bonne: orchards (the oaks in rows), bees, a well

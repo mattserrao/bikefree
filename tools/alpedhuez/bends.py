@@ -8,7 +8,7 @@ facing = lambda m: -(way.head(m) + 180)      # its front down the road, at whoev
 
 def apply(S, api):
     it = adder(S); T = kit(S); A, B = plan.CLIMB; R = S['raceDay']
-    wall = {'color': '#b3ab9b', 'cope': '#dcd5c6', 'offM': 4.9, 'parapetM': .72, 'leanM': .4, 'verge': '#6d6a4c', 'vergeLowM': .12, 'maxM': 11, 'pierM': 0, 'minDropM': 1.0, 'coursesM': .7}; bays = [[m, sd, h, round(o - 4.9 - .3, 1)] for m, sd, h, o in plan.BAYS]
+    wall = {'color': '#b3ab9b', 'cope': '#dcd5c6', 'offM': 4.9, 'parapetM': .72, 'leanM': .2, 'verge': '#6d6a4c', 'vergeLowM': .12, 'maxM': 11, 'pierM': 15, 'minDropM': 1.0, 'coursesM': .7}; bays = [[m, sd, h, round(o - 4.9 - .3, 1)] for m, sd, h, o in plan.BAYS]
     S['terraceWalls'] = [{'fromM': A, 'toM': B, 'side': sd, **wall, 'bays': [b for b in bays if b[1] == sd], 'gaps': plan.hill(sd, A, B) + [[123420, 123462], [117282, 117448], [121972, 122238], [122492, 122608]]} for sd in ('left', 'right')]
     S['mountainRoad']['guardwalls'] = [q for q in S['mountainRoad']['guardwalls'] if q['toM'] < 111300]; S['hairpinWalls'] = {**S['hairpinWalls'], 'skip': [[A, B]]}
     S['groundMesh'] = {'fineCells': 32, 'fineRoad': True, 'wallFeet': True, 'abreast': True, 'easeM': [6.5, 26], 'terraces': [[a, b] for a, b in plan.legs(A, B)]}
@@ -29,7 +29,7 @@ def apply(S, api):
     # the crowd: how thick at each bend, and how it thins out between them
     MOOD = {21: (1.25, 3), 20: (.45, 2), 19: (.5, 2), 18: (0, 0), 17: (.3, 1), 16: (1.0, 3), 15: (.35, 2), 14: (0, 0), 13: (.4, 2), 12: (1.2, 3), 11: (.6, 2), 10: (1.1, 3), 9: (0, 0), 8: (1.2, 3), 6: (.9, 3), 5: (.4, 2), 4: (1.1, 3), 3: (.5, 2), 2: (0, 0), 1: (1.3, 3)}; R['noCrowd'] = list(R.get('noCrowd', []))
     for n, (per, rows) in MOOD.items():
-        m = AT[n]; R['noCrowd'].append({'fromM': m + min(0, plan.STONES[n][1]) - (32 if n in (21, 10) else 15), 'toM': m + 12})
+        m = AT[n]; R['noCrowd'].append({'fromM': m + min(0, plan.STONES[n][1]) - (32 if n in (21, 10, 3) else 15), 'toM': m + 12})
         if per: slope(S, n, m - 52, m + 56, per, rows, barrier=False, cheer=.75 if per > .9 else .5, name=f'Bend {n}'); per > .9 and (slope(S, n, m - 104, m - 54, .5, 2, barrier=False), slope(S, n, m + 58, m + 98, .4, 2, barrier=False))
     for a, b, e in ((114260, 114700, 44), (117900, 120480, 95), (120500, 121200, 24), (122300, 124800, 110)): R['paint'] += [{'fromM': m, 'toM': m + 4, 'perKm': 8} for m in range(a, b, e)]      # (one word at a time, never one over another)
     R['paintWords'] = ['ALLEZ', 'HOP HOP', 'COURAGE', '21', 'VIVE LE VÉLO', 'ALLEZ JULES', 'PLUS HAUT', 'ALLEZ LÉA']; R['paintMany'] = True

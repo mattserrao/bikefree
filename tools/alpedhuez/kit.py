@@ -72,11 +72,11 @@ def chapel(far):
 
 @thing('ah_eglise', 1800, .4)
 def church(far):      # the church over bend 7: a squat stone nave, a square tower, bells in its open top
-    m = K(5); T = STONEL; m.box(0, -2, 0, 5.8, 15.5, 5.8, T); [m.box(sx * 2.75, -2, sz * 2.75, .9, 15.5, .9, STONE) for sx in (-1, 1) for sz in (-1, 1)]; m.box(0, 13.4, 0, 6.5, .35, 6.5, STONE)
+    m = K(5); T = STONEL; m.box(0, -11, 0, 5.8, 24.5, 5.8, T); [m.box(sx * 2.75, -11, sz * 2.75, .9, 24.5, .9, STONE) for sx in (-1, 1) for sz in (-1, 1)]; m.box(0, 13.4, 0, 6.5, .35, 6.5, STONE)
     [m.box(sx * 2.5, 13.7, sz * 2.5, 1.1, 3.6, 1.1, T) for sx in (-1, 1) for sz in (-1, 1)]; m.box(0, 17.2, 0, 6.7, .5, 6.7, STONE); [m.lathe(x, 14.5, z, [(.95, 0), (.82, .25), (.55, 1.3), (.35, 1.75), (.03, 1.9)], 12 if not far else 7, '#b8893a', gloss=.6) for x, z in ((-.9, 0), (1.0, .2))]; m.rod((-2.4, 16.6, 0), (2.4, 16.6, 0), .12, .12, 5, WOODD)
     P = lambda r, y: [(-r, y, -r), (r, y, -r), (r, y, r), (-r, y, r)]; A = P(3.6, 17.7); [m.tri(A[i], A[(i + 1) % 4], (0, 25.5, 0), SLATE, (A[i][0] + A[(i + 1) % 4][0], 3, A[i][2] + A[(i + 1) % 4][2])) for i in range(4)]; m.rod((0, 25.3, 0), (0, 27.4, 0), .07, .05, 5, IRON); m.rod((-.5, 26.7, 0), (.5, 26.7, 0), .06, .06, 4, IRON)
     for a, b in ((0, -1), (-1, 0), (1, 0)): m.lathe(a * 2.93, 11.2, b * 2.93, [(1.05, 0), (1.05, .08), (.02, .09)], 16 if not far else 9, WHITE, axis=(a, 0, b)); m.box(a * 3.05, 11.2, b * 3.05, .09 if b else .06, .8, .09 if a else .06, IRON); m.box(a * 2.95, 6, b * 2.95, .6 if b else .12, 2.0, .6 if a else .12, GLASS)
-    m.box(0, -2, 12.2, 9.6, 9.3, 18.8, PLASTER); m.box(0, -2, 12.2, 9.9, 3.0, 19.1, STONE); gable_roof(m, 9.6, 18.8, 7.3, 4.6, SLATE, .6, 2.8); m.tri((-4.8, 7.3, 2.8), (4.8, 7.3, 2.8), (0, 11.9, 2.8), PLASTER, (0, 0, -1)); m.tri((-4.8, 7.3, 21.6), (4.8, 7.3, 21.6), (0, 11.9, 21.6), PLASTER, (0, 0, 1))
+    m.box(0, -2, 12.2, 9.6, 9.3, 18.8, PLASTER); m.box(0, -11, 12.2, 9.9, 12.0, 19.1, STONE); gable_roof(m, 9.6, 18.8, 7.3, 4.6, SLATE, .6, 2.8); m.tri((-4.8, 7.3, 2.8), (4.8, 7.3, 2.8), (0, 11.9, 2.8), PLASTER, (0, 0, -1)); m.tri((-4.8, 7.3, 21.6), (4.8, 7.3, 21.6), (0, 11.9, 21.6), PLASTER, (0, 0, 1))
     [m.box(sx * 4.86, 2.4, 6 + i * 4.3, .12, 2.9, 1.1, GLASS, gloss=.4) for sx in (-1, 1) for i in range(4)]; m.box(0, -1, -2.95, 1.9, 3.9, .15, WOODD); m.box(0, 2.9, -3.0, 2.4, .3, .25, STONE); return m
 
 
@@ -167,7 +167,9 @@ def chalet(k, w, d, floors, wall, trim):
             y = f0 + f1 * j
             if j % 2 == 0 or far: m.box(0, y + .02, -.75, w + .4, .18, 1.6, WOODD); m.box(0, y + .85, -1.5, w + .4, .14, .1, WOODL); m.box(0, y + .3, -1.5, w + .4, .5, .06, trim); not far and [lump(m, (-h + (i + .5) * w / (N * 2), y + 1.02, -1.55), np.array((.5, .22, .22)), 200 + i + j * 40, 6, [RED, '#e88ab0', RED, WHITE][i % 4], rough=.25) for i in range(N * 2)]
             for i in range(N): x = -h + (i + .5) * w / N; m.F(x - .62, x + .62, y + .35, y + 2.25, -.04, GLASS, gloss=.5); not far and [m.box(x + s * .93, y + .35, -.05, .5, 1.9, .08, trim) for s in (-1, 1)]
-            for sx in (-1, 1): [m.box(sx * (h + .02), y + .8, (i + .5) * d / M, .08, 1.3, 1.1, GLASS, gloss=.4) for i in range(M)]
+            for sx in (-1, 1):
+                for i in range(M): z = (i + .5) * d / M; m.box(sx * (h + .02), y + .6, z, .08, 1.5, 1.1, GLASS, gloss=.4); m.box(sx * (h + .06), y + .42, z, .22, .14, 1.4, WOODL); m.box(sx * (h + .06), y + 2.1, z, .16, .16, 1.4, WOODL); not far and [m.box(sx * (h + .05), y + .6, z + e * .86, .1, 1.5, .5, trim) for e in (-1, 1)]
+                m.box(sx * (h + .05), y + 2.75, d / 2, .12, .14, d, WOODL)
             [m.box(-h + (i + .5) * w / N, y + .8, d + .02, 1.1, 1.3, .08, GLASS, gloss=.4) for i in range(N)]
         for i in range(N): x = -h + (i + .5) * w / N; m.F(x - .9, x + .9, .3 if i % 2 else 0, 2.7, -.19, GLASS if i % 2 else WOODD, gloss=.3); m.box(x, 2.72, -.25, 2.2, .22, .2, WOODD)
         m.box(h * .45, H + rise * .35, d * .45, 1.3, 2.6, 1.3, STONE); m.box(h * .45, H + rise * .35 + 2.6, d * .45, 1.6, .2, 1.6, STONEL); return m
@@ -243,6 +245,27 @@ def mural(far):      # painted on a gable at the edge of Le Bourg-d'Oisans: the 
     L = lambda a, b, r, c: m.rod((*a, -.1), (*b, -.1), r, r, 5, c)
     L((-3.0, 1.75), (-2.55, 2.55), .05, RED); L((-2.55, 2.55), (-1.75, 2.6), .05, RED); L((-2.35, 1.85), (-1.75, 2.6), .05, RED); L((-1.55, 1.75), (-1.72, 2.75), .05, RED); L((-3.0, 1.75), (-2.35, 1.85), .05, RED); L((-2.6, 2.75), (-1.95, 3.35), .2, YELLOW); L((-1.95, 3.3), (-1.65, 2.78), .09, YELLOW); L((-2.6, 2.75), (-2.1, 2.45), .13, '#22262a'); L((-2.1, 2.45), (-2.3, 1.7), .09, '#d6a070'); m.ball(-1.75, 3.58, -.12, .2, WHITE, 8)
     m.F(-w, w, 0, .82, -.08, YELLOW); text(m, 'AU PIED DES 21 VIRAGES', 0, .2, -.1, .44, '#1d2024', 2 * w - .5); return m
+
+
+def gable_end(k):
+    def f(far):      # what a village paints or grows on a bare house end
+        m = K(60 + k); w = 3.9; R = np.random.default_rng(60 + k)
+        bg, ink, L = {0: ('#3f6a4a', '#f4e9c8', (('NOIX', 1.25), ('DU DAUPHINÉ', .72), ('SÉCHÉES AU VENT', .5))), 3: ('#6a4a86', '#f6ead0', (('MIEL', 1.3), ('DE MONTAGNE', .72), ('ET LAVANDE', .55))), 1: ('#2f5f8f', WHITE, (('CAFÉ', 1.25), ('DU COL', 1.0), ('SUR LA PLACE', .5))), 2: ('#d9a53a', '#5a2418', (('FROMAGES', .95), ('DES ALPAGES', .75), ('AU LAIT CRU', .55))), 4: ('#8f3a2c', '#f4e3bd', (('PAIN', 1.35), ('AU FEU DE BOIS', .62), ('CHAUD À MIDI', .5)))}[k]
+        m.F(-w, w, 1.3, 6.1, -.03, bg); [m.F(-w + .15, w - .15, y, y + .12, -.05, ink) for y in (1.45, 5.83)]; y = 5.5
+        for s, h in L: y -= h + .32; text(m, s, 0, y, -.07, h, ink, 2 * w - .9)
+        for i in range(5): x = -3.4 + i * 1.7; m.box(x, 0, -.4, 1.2, .5, .6, WOODD); not far and [lump(m, (x + e, .62, -.4), np.array((.34, .28, .28)), 90 + i, 6, (RED, '#e88ab0', YELLOW)[(i + int(e > 0)) % 3], rough=.2) for e in (-.3, .3)]
+        return m
+    return f
+for k in range(5): thing(f'ah_pignon{k}', 520, 0)(gable_end(k))
+
+
+@thing('ah_depart', 160, 0)
+def start_carpet(far):      # the start: a blue carpet from kerb to kerb over the line, its edges white, a row of chequers across the front
+    m = K(70); m.box(0, -.5, -5.5, 8.4, .69, 11, BLUE); [m.box(s * 3.95, -.5, -5.5, .28, .70, 11, WHITE) for s in (-1, 1)]; G = lambda z: .19 + .055 * z      # (behind the line it lies level, before it on the hill)
+    q = lambda x0, x1, z0, z1, c, u=0: m.face((x0, G(z0) + u, z0), (x1, G(z0) + u, z0), (x1, G(z1) + u, z1), (x0, G(z1) + u, z1), c, (0, 1, 0)); q(-4.2, 4.2, 0, 2.6, BLUE)
+    for r in range(3):
+        for i in range(16): q(-4.2 + i * .525, -4.2 + (i + 1) * .525, 1.0 + r * .5, 1.5 + r * .5, WHITE if (i + r) % 2 else '#1d2024', .012)
+    return m
 
 
 @thing('ah_calvaire', 480, .4)
