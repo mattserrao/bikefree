@@ -57,6 +57,11 @@ def cliff_pieces(h, F):
     dn = np.gradient(at, axis=1) / np.maximum(np.gradient(lev, axis=1), .3); flat = S(.55, 1.5, ndimage.gaussian_filter(dn, (.8, .5)))      # (how level the rock lies there: a ledge)
     n1, n2, n3 = noise(PX, lev * 3, 60, 21), noise(U, lev * 2, 15, 22), noise(U, lev, 200, 23); C = DARK + (MID - DARK) * np.clip(.5 + .7 * n2 + .3 * (own / 3), 0, 1)[..., None]; C = C + (WARM - C) * (np.clip(n3 * 1.2 + .1, 0, 1) * .5)[..., None]; C = C * ((.45 + .55 * S(-.02, .22, fr)) * (1 - .45 * np.clip(crack / 2.2, 0, 1)))[..., None]
     C = C + (WET - C) * (S(.12, .4, noise(U, lev * .16, 13, 24)) * .55)[..., None]; moss = np.clip(flat + S(.05, .35, n1 * .6 + n2 * .4 + .34 * S(.36, 0, k) + .25 * S(.88, 1, k)) * .85, 0, 1) * (1 - .8 * near * S(24, 12, np.abs(X - fx))[:, None]); C = C + ((MOSS + (MOSS2 - MOSS) * np.clip(.5 + n2, 0, 1)[..., None]) - C) * moss[..., None]
+    # where the brooks come down it: the wall as a run of [metres out from the hill, height] at each of plan.BROOKS
+    out_ = []
+    for bx, w0 in plan.BROOKS:
+        i = int(np.argmin(np.abs(X - bx))); d = (at[i].max() - at[i]); line = [[round(float(d[k_] - d[-1]) + 1.1, 1), round(float(lev[i, k_]), 1)] for k_ in range(rows - 1, -1, -3)]; la, lo = ll(PX[i, -1], PY[i, -1]); fx_, fy_ = -ix[i], -iy[i]; out_.append({'at': [round(float(la), 6), round(float(lo), 6)], 'bearing': round(math.degrees(math.atan2(fx_, fy_)) % 360, 1), 'line': line, 'half': w0})
+    json.dump(out_, open(os.path.join(ROOT, 'tools/vik/brooks.json'), 'w'), separators=(',', ':'))
     for j in range(n):
         s0, s1 = a + (b - a) * j / n, a + (b - a) * (j + 1) / n; i0_, i1_ = int(round((s0 - a) / STEP)), int(round((s1 - a) / STEP)); mid = (i0_ + i1_) // 2; ox, oy, oz = float(X[mid]), float(Y[mid]), float(foot[mid]); r = F.rock(f'hamar{j}' + SKIN[j % len(SKIN)], ox, oy, oz)
         for tail, si, sk in (('', 1, 1), ('-lod1', 2, 2), ('-lod2', 5, 5)):

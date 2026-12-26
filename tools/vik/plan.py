@@ -67,5 +67,6 @@ RIVERS = {
     'Jökulsá': dict(at=5540, line=[(-10040, 8180, 30), (-9900, 8060, 60), (-9640, 7760, 80), (-9420, 7300, 100), (-9330, 7030, 74), None, (-9330, 6640, 95), (-9480, 6200, 130), (-9640, 5600, 140), (-9700, 4900, 120), (-9650, 4300, 90)]),
 }
 BED = 3.2
+BROOKS = [(-14560, 2.2), (-13040, 1.8), (-11560, 2.6), (-11170, 1.6), (-10870, 3.0)]      # thin falls down the old sea cliffs: x, half their width
 BEHIND = (2030, 2205)      # where the road runs in behind the fall, by the ride's metres
 FALL2 = 2122
