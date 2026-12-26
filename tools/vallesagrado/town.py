@@ -14,6 +14,6 @@ def apply(S, api):
     for sd in ('left', 'right'):
         for m in range(19166, 19236, 6): it('tapia', m + 3, sd, 21.5)
         for i, m in enumerate((19164, 19170, 19176, 19182, 19188, 19194, 19200, 19206, 19212, 19218, 19224)): it(('mantas', 'choclos', 'flores', 'papas', 'ollas')[(i + (sd == 'left') * 2) % 5], m, sd, 14.2)
-    for u, v, a, r in ((24, -34, 'llama', 60), (29, -30, 'llamab', 140), (27, 30, 'llamac', 300), (33, 34, 'llama', 200), (38, -22, 'comadres', 20), (36, 24, 'comadres', 120), (44, -36, 'comadres', 220)): it(a, 19240, 'left', 0, ll=list(land.latlon(u, v)), yaw=r)
+    for u, v, a, r in ((22, -22, 'llama', 60), (27, -26, 'llamab', 140), (24, 21, 'llamac', 300), (29, 26, 'llama', 200), (34, -17, 'comadres', 20), (33, 16, 'comadres', 120), (38, -52, 'comadres', 220), (38, 50, 'comadres', 80), (90, -26, 'llamac', 80), (92, 30, 'llamab', 110)): it(a, 19240, 'left', 0, ll=list(land.latlon(u, v)), yaw=r)
     S['paving'] = [q for q in S['paving'] if q['fromM'] < 19150] + [{'fromM': 19150, 'toM': END, 'reachM': 20, 'color': '#b09b84', 'pattern': 'sett'}]
     face = 100; S['roadsidePeople'] = S.get('roadsidePeople', []) + [{'atM': 19240, 'side': 'right', 'at': list(land.latlon(u, v)), 'yM': land.BASE, 'faceDeg': face, 'lat': [9, 15], 'alongM': 11, 'count': 16, 'pose': 'mixed', 'look': CLOTHES} for u, v in ((44, -46), (44, 44), (84, -52), (84, 56))]

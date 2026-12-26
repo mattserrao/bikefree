@@ -18,10 +18,10 @@ def shape(f, bounds, grid=1.5, least=60):      # where f(x, z) > 0, as shapes
     q = [Polygon(p[o[0]:o[1]], [p[a:b] for a, b in zip(o[1:], o[2:])]).buffer(0) for p, o in zip(P, O)]; return shapely.unary_union([p for p in q if p.area > least]).buffer(-1).buffer(1)
 
 
-def dress(lawn, stone, T, step, g, far, grass=.55):
+def dress(lawn, stone, T, step, g, far, grass=.55, cols=None, size=None):
     """what a rider sees who looks up at terraces: every wall in courses of blocks of different size and shade, a fringe of grass and flowers along its brow"""
     from shapely.geometry import LineString as L_
-    size = (3., 6.5, 14.)[far]; rows = (3, 2, 1)[far]
+    size = (size or (3.4, 7., 14.))[far]; rows = (3, 2, 1)[far] if not cols else 1
     for p, y in T:
         R = np.array(L_(p.exterior.coords).segmentize(size).coords); R = R[::-1] if shapely.is_ccw(p.exterior) else R      # (the outside on the left, as in inca.rim)
         for i in range(len(R) - 1):
@@ -29,7 +29,7 @@ def dress(lawn, stone, T, step, g, far, grass=.55):
             if n < .4: continue
             o = np.array([d[1], -d[0]]) / n; e = .06; A, B = a + o * e, b + o * e
             for r in range(rows):
-                y0, y1 = y - step * (r + 1) / rows, y - step * r / rows; c = rgb(STONE[int(g.integers(3))]) * (.72 + .52 * g.random()) * (1.04 - .10 * r); q = .05 if far == 0 else 0; stone.quad((A[0], y0 + q, A[1]), (A[0], y1 - q, A[1]), (B[0], y1 - q, B[1]), (B[0], y0 + q, B[1]), c, both=False) if r or True else None
+                y0, y1 = y - step * (r + 1) / rows - (1.6 if r == rows - 1 else 0), y - step * r / rows; c = rgb((cols or STONE)[int(g.integers(len(cols or STONE)))]) * (.72 + .52 * g.random() if not cols else .90 + .13 * g.random()) * (1.04 - .10 * r); q = .05 if far == 0 else 0; stone.quad((A[0], y0 + q, A[1]), (A[0], y1 - q, A[1]), (B[0], y1 - q, B[1]), (B[0], y0 + q, B[1]), c, both=False) if r or True else None
             if grass:
                 c = mix(GREEN[0], GREEN[1], g.random()) * (.9 + .25 * g.random()); h = grass * (.7 + .6 * g.random()); A, B, E, F = a - o * .15, b - o * .15, b + o * .28, a + o * .28; lawn.quad((A[0], y + h, A[1]), (B[0], y + h, B[1]), (E[0], y - .22, E[1]), (F[0], y - .22, F[1]), c, both=True)
 
@@ -42,11 +42,15 @@ STAIRS = (-38., 40.)
 
 
 def olla(far):
-    soft, stone, lawn = M(1), M(2), M(3); g = np.random.default_rng(31); dress(lawn, stone, I.terraces(lawn, stone, H, REG, 0., land.STEP, far, 5, cols=STONE, green=GREEN, grid=(1., 1.5, 3.)[far], drop=1.6), land.STEP, g, far)
+    soft, stone, lawn = M(1), M(2), M(3); g = np.random.default_rng(31); dress(lawn, stone, I.terraces(lawn, M(0), H, REG, 0., land.STEP, far, 5, cols=STONE, green=GREEN, grid=(1., 1.5, 3.)[far], drop=1.6), land.STEP, g, far)
     for v, w in zip(STAIRS, (4.4, 2.8)):      # flights of steps from the square to the crest, pale, so that they read as lines from the street
         k1 = int((float(land.crest(v)) - land.BASE) // land.STEP); u0, u1 = front(0, v) - 1, front(k1, v) + 2; n = max(6, int((u1 - u0) / (.9, 1.8, 7)[far]))
         for a, b in zip(np.linspace(u0, u1, n)[:-1], np.linspace(u0, u1, n)[1:]): c = (a + b) / 2; x, z = at(c, v); y = max(0, float(land.hill(c, v)) - land.BASE); stone.box(x, y - 4, z, w, 4.75, (b - a) * 1.03, ('#d8c8ae', '#cbbb9f')[int(g.integers(2))], YAW)
     lvl = lambda u, v: float(land.level(u, v)) - land.BASE; top = lambda v, a=0: float(land.foot(v)) + (float(land.crest(v)) - land.BASE) / land.SLOPE + a
+    k = (7., 14., 30.)[far]; n = int((float(land.foot(0)) - 9) / k)      # the paved way from the finish to the steps, a low kerb on both sides
+    for i in range(n):
+        for v in np.arange(-3.75, 3.8, (2.5, 3.75, 7.5)[far]): x, z = at(9 + (i + .5) * k, v if far < 2 else 0); stone.box(x, -1.2, z, (2.4, 3.65, 7.4)[far], 1.44 + .03 * g.random(), k * .98, STONE[int(g.integers(3))], YAW)
+        for v in (-5.3, 5.3): x, z = at(9 + (i + .5) * k, v); stone.box(x, -1.2, z, .5, 1.72, k * .98, '#b8a68e', YAW)
     for i in range(6):      # the temple's six great stones, rose-coloured, thin fillets between them
         v = -10 + i * 4.9; x, z = at(top(18, 9), v); y = lvl(top(18, 9), v); stone.box(x, y - 3, z, 4.2, 10.6 + .5 * math.sin(i * 2.1), 1.9, ('#c79f88', '#bd937d', '#cfab95')[i % 3], YAW + math.pi * 0); i < 5 and stone.box(*(lambda q: (q[0], y - 3, q[1]))(at(top(18, 9), v + 2.45)), .55, 9.8, 1.5, '#a88872', YAW)
     for v, da, w, d, roof in ((-26, 11, 9, 6.5, True), (-27, 23, 10, 6.5, False), (27, 10, 11, 7, True), (41, 12, 10, 6.5, False), (28, 25, 12, 7, False), (46, 27, 10, 7, True), (3, 25, 13, 7.5, False), (-13, 27, 9, 6.5, True)): x, z = at(top(v, da), v); I.house(soft, stone, x, z, lvl(top(v, da), v), w, d, math.atan2(-land.D[0], -land.D[1]) + math.pi, g, max(far, 1), roof, h=3.6, pitch=.8, deep=6, wear=.15)
@@ -75,14 +79,16 @@ def flight(name):
     a, b, sd, off, k, st, top = land.FLIGHTS[name]; mid = way.plan((a + b) / 2, sd * (off + top / k * .4)); y0 = way.ele((a + b) / 2); f = lambda x, z: land.flight(name, np.asarray(x) + mid[0], np.asarray(z) + mid[1]); return mid, y0, (lambda x, z: f(x, z)[0] - y0), shape(lambda x, z: f(x, z)[1], (-330, -330, 330, 330), 2.), st
 
 
+SALTW = ('#fdfaf4', '#f6eee0', '#ffffff', '#efe0ca', '#fbf6ec', '#dcbf9c', '#f4ead8', '#fffdf8')
 SALT = ('#fbf7ee', '#f4ead9', '#fdfbf6', '#ecd9c0', '#f7efe2', '#e2c3a4', '#fbf8f1', '#d9b48f', '#cfd8d2')
 
 
 def salt(far):
     """thousands of shallow pans, one spring's water: white crust, cream, rose-brown brine, each behind its low mud wall"""
-    mid, y0, h, reg, st = flight('sal'); m = M(7); g = np.random.default_rng(8); lawn, wall = M(5), M(6); T = I.terraces(lawn, wall, h, reg, 0., st, max(far, 1), 9, cols=('#f7f0e4', '#e6d3b8', '#fffaf0', '#d6b790', '#fbf5ea', '#efe2cd'), green=('#d8bd98', '#c9a67e'), grid=(1.5, 2.2, 4.)[far], drop=.9, cell=None)
+    mid, y0, h, reg, st = flight('sal'); m = M(7); g = np.random.default_rng(8); lawn, wall = M(5), M(6); T = I.terraces(lawn, M(0), h, reg, 0., st, max(far, 1), 9, cols=('#f7f0e4', '#e6d3b8', '#fffaf0', '#d6b790', '#fbf5ea', '#efe2cd'), green=('#d8bd98', '#c9a67e'), grid=(1.5, 2.2, 4.)[far], drop=.9, cell=None)
+    dress(M(1), wall, T, st, g, far, 0, SALTW, (4.2, 9., 20.))
     for q in (lawn, wall): m.add(np.array(q.V), np.array(q.N), np.array(q.C), q.I)
-    c = (7.5, 10., 20.)[far]; ca, sa = math.cos(.5), math.sin(.5)
+    c = (9., 14., 28.)[far]; ca, sa = math.cos(.5), math.sin(.5)
     for p, y in T:
         q0 = shapely.affinity.rotate(p, -.5, origin=(0, 0), use_radians=True).buffer(-.32); x0, z0, x1, z1 = q0.bounds if not q0.is_empty else (0, 0, 0, 0)
         for i in range(int(x0 // c), int(x1 // c) + 1):
@@ -96,7 +102,7 @@ def salt(far):
 
 
 def steps(name, far):
-    mid, y0, h, reg, st = flight(name); lawn, stone = M(5), M(6); dress(lawn, stone, I.terraces(lawn, stone, h, reg, 0., st, far, 9, cols=STONE, green=GREEN, grid=(1., 1.5, 3.)[far], drop=1.2), st, np.random.default_rng(3), far); return stone, lawn
+    mid, y0, h, reg, st = flight(name); lawn, stone = M(5), M(6); dress(lawn, stone, I.terraces(lawn, M(0), h, reg, 0., st, far, 9, cols=STONE, green=GREEN, grid=(1., 1.5, 3.)[far], drop=1.2), st, np.random.default_rng(3), far); return stone, lawn
 
 
 def beds():
@@ -120,8 +126,12 @@ def dancers():
             while v < land.RIGHT - 4:
                 if land.BASE + k * land.STEP < float(land.crest(v)) - 3 and min(abs(v - s) for s in STAIRS) > 3.4: x, z = land.xz(front(k, v) + 1.5 + 1.5 * line, v + .6 * line); out.append([float(x), float(z), land.BASE + k * land.STEP + .02, face, k, DANCE.index(k) % 3])
                 v += 1.25
-    for r, n, c in ((9, 26, 0), (13.5, 40, 1)):
-        for i in range(n): a = 2 * math.pi * i / n; x, z = land.xz(62 + r * math.cos(a), 6 + r * math.sin(a)); out.append([float(x), float(z), None, a, 100, c])
+    for v0 in (-30, 30):      # two sets of rings on the grass, and a guard of honour along the paved way
+        for r, n, c in ((5, 14, 2), (9.5, 26, 0), (14, 38, 1)):
+            for i in range(n): a = 2 * math.pi * i / n; x, z = land.xz(66 + r * math.cos(a), v0 + r * math.sin(a)); out.append([float(x), float(z), None, math.pi / 2 - a + land.AZ, 100, c])
+    for u in np.arange(20, 100, 1.9):
+        for s in (-1, 1):
+            for q in (0, 1): x, z = land.xz(u + .9 * q, s * (7.2 + 1.7 * q)); out.append([float(x), float(z), None, face, 101, q])
     return out
 
 

@@ -30,7 +30,7 @@ def built(u, v):
 level = lambda u, v: BASE + STEP * np.floor((hill(u, v) - BASE) / STEP + 1e-6)
 
 # name: (from, to, side + right, first wall this far off the road, slope, step, highest over the road)
-FLIGHTS = {'sal': (5520., 5960., 1, 13.5, .43, 2.1, 104.), 'maizal': (17125., 17480., 1, 11.5, .62, 2.6, 44.), 'pachar': (13930., 14270., 1, 12.5, .62, 2.6, 36.)}
+FLIGHTS = {'sal': (5520., 5960., 1, 13.5, .43, 2.5, 104.), 'maizal': (17125., 17480., 1, 11.5, .62, 2.6, 44.), 'pachar': (13930., 14270., 1, 12.5, .62, 2.6, 36.)}
 
 
 def flight(name, x, z):

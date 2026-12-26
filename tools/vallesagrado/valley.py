@@ -40,7 +40,7 @@ def apply(S, api):
     it = item(S); R = random.Random(17); P = S['place']; END, FIN = api['END'], api['FIN']; gone = ('an_puesto', 'an_adobes', 'an_chicha', 'an_minibus', 'as_auto', 'an_llamas', 'an_alpacas', 'an_mototaxi'); P[:] = [q for q in P if q['asset'] not in gone]
     market(S, it, R)
     for i, (m, s, lat, r) in enumerate(layout.FARMS): farm(it, R, m, s, lat, i)
-    F = layout.FINDS; on = lambda n: (F[n][0], SD[F[n][1]], F[n][2]); it('yunta', *on('yunta'), rot=0); it('tejedora', *on('tejedora')); it('salineros', *on('salineros')); it('choclero', *on('choclo')); it('manteles', *on('secadero')); it('manteles', *on('secadero2'))
+    F = layout.FINDS; on = lambda n: (F[n][0], SD[F[n][1]], F[n][2]); it('yunta', *on('yunta'), rot=0, scale=1.3); it('tejedora', *on('tejedora'), scale=1.3); it('salineros', *on('salineros'), scale=1.35); it('choclero', *on('choclo')); it('manteles', *on('secadero')); it('manteles', *on('secadero2'))
     for n in ('gavillas', 'gavillas2'): m, sd, l = on(n); [it('gavilla', m + (i % 5 - 2) * 2.3, sd, l - 2 + (i // 5) * 2.6 + .4 * (i % 2), scale=round(R.uniform(1, 1.3), 2)) for i in range(15)]
     for m, sd, l, k in ((1900, 'right', 10, 3), (3080, 'left', 11, 4), (6640, 'right', 10.5, 5), (8060, 'right', 10, 4), (10060, 'right', 10.5, 4), (13420, 'right', 9.5, 3), (16420, 'right', 10.5, 5), (17020, 'left', 9.5, 3)):
         for i in range(k): it(('llama', 'llamab', 'llamac')[(i + m) % 3], m + 2.6 * i + R.uniform(-.8, .8), sd, l + R.uniform(-1.4, 2.6), rot=R.randrange(360))
