@@ -7,7 +7,7 @@ import { RideLight } from '../js/engine/ride-light.js';
 const text = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8'), S = JSON.parse(text('routes/scenes/santorini.json'));
 
 test('only Santorini has them', () => {
-  for (const f of readdirSync(new URL('../routes/scenes/', import.meta.url)).filter((f) => /^[a-z0-9]+\.json$/.test(f) && f !== 'santorini.json')) { const s = JSON.parse(text(`routes/scenes/${f}`)); assert.ok(!s.road?.marble && !s.roadKit?.live && (!s.roadKit?.fade || f === 'masca.json' || f === 'sacalobra.json') && !(s.rockCuts || []).some((q) => q.bands), f); }
+  for (const f of readdirSync(new URL('../routes/scenes/', import.meta.url)).filter((f) => /^[a-z0-9]+\.json$/.test(f) && f !== 'santorini.json')) { const s = JSON.parse(text(`routes/scenes/${f}`)); assert.ok(!s.road?.marble && !s.roadKit?.live && (!s.roadKit?.fade || f === 'teide.json' || f === 'masca.json' || f === 'sacalobra.json') && !(s.rockCuts || []).some((q) => q.bands), f); }
   assert.deepEqual(Object.entries(ENGINE_ROUTES).filter(([, r]) => r.rideLight?.linger).map(([id]) => id), ['santorini']);
 });
 test('a road kit thing may lean along its length; without the word nothing is added', () => {
