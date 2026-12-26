@@ -115,11 +115,12 @@ def teide():
 
 
 def masca():
-    CHE, MAS, POR, PAL, BUE = 1430, 5160, 14380, 15540, 21000
+    CHE, MAS, POR, PAL, BUE = 1430, 5160, 12960, 15880, 20900
     S, END, FIN, R = island('masca', 'Masca', 'Tenerife', 'The road that should not be there. Over a windy col from Santiago del Teide, then down a wall of rock in bends as tight as a stair to the stone houses of Masca, hung on a knife-edge above the ocean. '
-        'Up again and over the Teno mountains, round one green ravine after another, and a long run through El Palmar to the sea at Buenavista. Late sun on the cliffs.', 32012,
-        [sight('Masca on its ridge', 28.3045, -16.8410, heightM=80, wideM=300), sight('The gorge to the sea', 28.2960, -16.8480, 700, 900)], [{'maxM': 420, 'mix': {'cardonero': .6, 'drago': .1, 'palmizio': .3}}, {'maxM': 900, 'mix': {'palmizio': .5, 'cardonero': .3, 'drago': .2}}, {'mix': {'pinocanario': .6, 'palmizio': .4}}], (24, 262),
+        'Up again round one green ravine after another, into the cloud and the dark laurel forest on the ridge, past a volcano cut open like a cake, and a long run through El Palmar and white Buenavista down to the edge of the sea. Late sun on the cliffs.', 32012,
+        [sight('Masca on its ridge', 28.30333, -16.84058, heightM=90, wideM=380), sight('The gorge to the sea', 28.2960, -16.8480, 700, 900), sight('Montaña Cortada', 28.33905, -16.84865, heightM=86, wideM=300)], [{'maxM': 420, 'mix': {'cardonero': .6, 'drago': .1, 'palmizio': .3}}, {'maxM': 900, 'mix': {'palmizio': .5, 'cardonero': .3, 'drago': .2}}, {'mix': {'pinocanario': .6, 'palmizio': .4}}], (24, 262),
         tune={'sun': '#ffe2b4', 'horizon': '#e6dccb'}, preview=MAS - 700)
+    from masca import way; END = int(way.END); FIN = END - 60      # (the ride's own metres, bends smoothed)
     S['sea'] = True; S['oceanSide'] = 'left'; S['timeOfDay'] = 'golden'; S['lighting']['baked'] = 'golden'; S['vegetation'].update(forestDensity=.22, coverBoost=1.8)
     S['palette'].update(grass='#7f8a4c', meadow='#8c9454', shrub='#66793c'); S['roadAlign'] = {'turns': {'minRadiusM': 9, 'maxShiftM': 6, 'marginM': 25}}; S['switchbacks'] = True
     S['sound'] = {'note': 'a horn before each blind bend, goats, a guitar from a terrace in Masca, wind up the gorge', 'base': {'woods': .15, 'open': .35}}
@@ -127,10 +128,11 @@ def masca():
     ST = ['#6a5448', '#7a6456', '#5a4a40']; S['mountainRoad'].update(guardwalls=[{'fromM': 900, 'toM': POR - 300, 'dropM': 2.5, 'openAtBuildingsM': 10, 'stones': ST}], chevrons={'fromM': CHE, 'chevronDeg': 70}); S['hairpinWalls'] = {'minDropM': 1, 'parapetM': .5, 'color': '#6a5448'}
     S['homes']['villages'] = [{'fromM': MAS - 420, 'toM': MAS - 60, 'setbackM': 7, 'houses': ['gc_masca', 'gc_piedra', 'gc_casita']}]; S['homes']['place'] = [{'asset': a, 'atM': m, 'side': sd, 'offM': o, 'turn': t} for a, m, sd, o, t in (('gc_masca', MAS + 40, 'right', 10, 0), ('gc_piedra', MAS + 80, 'right', 12, 8), ('gc_pajar', MAS + 130, 'left', 12, 0), ('gc_pajar', 8000, 'right', 16, 20))]
     S['raceDay'] = CAN.race(FIN, END, [crowd(0, 180, .5, 2, .85, 'Santiago del Teide'), crowd(CHE - 60, CHE + 60, .6, 2, .9, 'Cherfe'), crowd(MAS - 200, MAS + 60, .6, 2, .92, 'Masca'), crowd(POR - 60, POR + 80, .3, 2, .85, 'Las Portelas'), crowd(FIN - 250, END, 1.1, 3, .95, 'Buenavista')], ['MASCA', 'TENO', 'BUENAVISTA'], 32012, kom=[(CHE, 'Degollada de Cherfe'), (11200, 'Baracán')])
-    S['boards'] = boards(CAN, ('info', 60, 'Clásica de Teno', (f'Buenavista {END / 1000:.1f} km',)), ('town', 90, 'Santiago del Teide', ()), ('col', CHE - 20, 'Cherfe', 1040), ('info', CHE + 60, 'Masca', ('Curvas peligrosas',)), ('town', MAS - 480, 'Masca', ()), ('town', POR - 200, 'Las Portelas', ()), ('town', PAL, 'El Palmar', ()), ('town', BUE, 'Buenavista del Norte', ()))
+    S['boards'] = boards(CAN, ('info', 60, 'Clásica de Teno', (f'Buenavista {END / 1000:.1f} km',)), ('town', 90, 'Santiago del Teide', ()), ('col', CHE - 20, 'Cherfe', 1040), ('info', CHE + 60, 'Masca', ('Curvas peligrosas',)), ('town', MAS - 640, 'Masca', ()), ('town', POR - 200, 'Las Portelas', ()), ('town', PAL, 'El Palmar', ()), ('town', BUE, 'Buenavista del Norte', ()))
     P = S['place']; P += [put('gk_mirador', m, sd, 11, clearM=7) for m, sd in ((2830, 'left'), (7600, 'left'), (10900, 'right'))] + CAN.parked(R, [(CHE - 30, 'right'), (CHE + 20, 'right'), (MAS - 120, 'left'), (15600, 'right'), (18300, 'left')])
     S['homes']['fields'] = [{'fromM': POR + 300, 'toM': 19800, 'side': sd, 'offM': [10, 48]} for sd in ('left', 'right')]
-    S['viewLanes'] = open_view((CHE - 60, MAS + 300, 80), (7200, 8200, 60)); S['finishView'].update(bearingDeg=200); S['qcAccept'] = [{'check': 'verge-step', 'fromM': 2780, 'toM': 2880, 'why': 'a grassed bank on the inside of a bend, a centimetre over the limit (looked at from the saddle)'}]; return S
+    S['viewLanes'] = open_view((CHE - 60, MAS + 300, 80), (7200, 8200, 60)); S['finishView'].update(bearingDeg=200); S['qcAccept'] = [{'check': 'verge-step', 'fromM': 2780, 'toM': 2880, 'why': 'a grassed bank on the inside of a bend, a centimetre over the limit (looked at from the saddle)'}]; from masca import dress
+    return dress(S, {'END': END, 'FIN': FIN})      # [masca treatment, 25 Dec 2026] each part of the road has a file of its own (tools/masca/<part>.py: apply(S, api))
 
 
 def timanfaya():      # [timanfaya treatment, 25 Dec 2026] a road of its own, 20 km, one way, from Yaiza to the burning mountain; the road, the land, the fire and all that stands there: tools/timanfaya/
