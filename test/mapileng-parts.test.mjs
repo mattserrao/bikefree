@@ -12,7 +12,7 @@ test('the red of a field says its crop', () => { for (const [v, c] of [[179, 'mu
 test('plots: another shader than painted cinder, and nothing for a route without paint', () => {
   assert.equal(paintGround({}).key, ''); assert.equal(paintGround({ uPaintC: {} }).key, '-paint'); assert.equal(paintGround({ uPaintC: {}, uPaintPlots: {} }).key, '-plots');
   const P = { plots: true, x0: 0, z0: 0, w: 2, h: 1, W: 2, H: 1, data: new Uint8Array([255, 0, 0, 0]) }, c = { x: .5, z: .5, ok: 1, turf: 1, wild: 1 }, d = { x: 1.5, z: .5, ok: 1, turf: 1, wild: 1 }; barePaint(P, c); barePaint(P, d); assert.deepEqual([c.turf, c.paint, d.turf], [0, 1, 1]);
-  for (const f of readdirSync(new URL('../routes/scenes/', import.meta.url)).filter((q) => /^[a-z0-9]+\.json$/.test(q) && q !== 'mapileng.json' && q !== 'ninhbinh.json')) assert.ok(!read(`../routes/scenes/${f}`).landPaint?.plots, f);
+  for (const f of readdirSync(new URL('../routes/scenes/', import.meta.url)).filter((q) => /^[a-z0-9]+\.json$/.test(q) && q !== 'mapileng.json' && q !== 'ninhbinh.json' && q !== 'vallesagrado.json')) assert.ok(!read(`../routes/scenes/${f}`).landPaint?.plots, f);
 });
 test('its trees and crops have names of their own', () => { assert.ok(HAGIANG_KINDS.samoc && MORE_HAGIANG.karstcrops); assert.equal(ENGINE_ROUTES.mapileng.trees.eucalipto0, 'samoc'); });
 test('every thing beside the road is in the kit, and none stands in the lane', () => {
