@@ -641,7 +641,7 @@ js/world/toolbox/
 | `effects/lava-fire.js` | `lavaFire` | [timanfaya treatment, 25 Dec 2026] A volcano that burns: fountains that grow as the ride comes nearer, smoke lit from below, rivers of lava, sparks and ash, and their light on road, rocks and riders. Any volcano (Hawaiʻi, Iceland, Etna) |
 | `effects/lava-river.js` | (code) | [timanfaya] One river of lava as a ribbon; `LAVA_GLSL` for glowing cracks elsewhere |
 | `landscape/lava-tube.js` | `lavaTube` | [timanfaya] The road through a lava tube with lamps, glowing cracks and a lake that mirrors the roof. Cut the land open along it beforehand (`tools/timanfaya/land.py`); in the engine add `bore: { …, halfM: .04, lit: true }` |
-| `landscape/lava-sea.js` | `lavaSea` | [timanfaya] Frozen lava by the slab beside a road, its torn edge as high as wanted. Skin: `js/engine/lava-skin.js` |
+| `landscape/lava-sea.js` | `lavaSea` | [timanfaya] Frozen lava by the slab beside a road, its torn edge as high as wanted; a zone's `stout: 1` lays thick blocks without thin plates, its `tint` gives an old flow a colour of its own (brown, rust) [teide]. Skin: `js/engine/lava-skin.js` |
 | `landscape/wine-pits.js` | `winePits` | [timanfaya] La Geria's vines, each in a pit of ash behind a half-moon of stones, by the thousand |
 | `landscape/shore-rock.js` | `shoreRock` | [timanfaya] A wall of coloured tuff beds beside a coast road; lava stacks and arches in the surf |
 | `landscape/salt-pans.js` | `saltPans` | [timanfaya] Sea-salt pans on a level terrace, seen from a road above: each basin at its own stage, rows of salt cones (Salinas, Guérande, Maras) |
@@ -689,6 +689,7 @@ js/world/toolbox/
 | `road.settRough` | [kigali] Setts of uneven height and tone, some sunk, for a rough cobbled climb (js/engine/one-road.js). Off unless asked. |
 | `js/engine/kigali-trees.js` | [kigali] Trees `jakaranda`, `umuvumu`, `gereveriya`, `umwembe` for `treeRows`. |
 | `js/engine/canary-trees.js` | [timanfaya] `palmacanaria`, `palmajoven`: the stout date palm of the Canaries, for `trees` in routes.js (Teide, Masca, any warm town) |
+| `js/engine/canary-pines.js` | (tree names) | [teide treatment, 26 Dec 2026] The Canary pine in its ages: `pinoviejo` (old, ragged, 32 m), `pinoalto`, `pinoquemado` and `pinotizon` (after a fire: charcoal bark, new green out of it), `pinojoven`, `pinocumbre` (wind-worn, wide); for `trees` in routes.js |
 | `js/engine/iceland-trees.js` | [dynjandi] Iceland's birch by name for `trees` in routes.js: `dalbirki` (the low tree of a sheltered valley), `kjarrbirki` (its thicket). |
 | `js/engine/british-trees.js` | [hardknott] Trees of northern Britain by name for `trees` in routes.js or `treeRows`: `felloak`, `mossoak`, `parkoak`, `fellash`, `fellsycamore`, `silverbirch`, `beckalder`, `maythorn` (white with may), `greenthorn`, `windthorn`, `intakelarch`. |
 | `tools/build_park_routes.py` `ele_lap`, `seamBend` | [kigali] For a lap: heights given over a stretch, and one even bend where its line lies in a sharp corner (the rider no longer turns on the spot there). Mind `cityBlocks.lightHighM` on high ground: [lowest ground, height held], in metres above the sea; wrong, the lamps light only the road. |
