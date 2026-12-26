@@ -4345,15 +4345,15 @@
   {
    "name": "Under the chalet",
    "fromM": 22900,
-   "toM": 23120,
+   "toM": 23150,
    "lat": 45.6254945,
    "lon": 24.6120799,
    "topM": 30,
-   "maxDeg": 44,
-   "backM": 4,
-   "liftM": 5,
-   "wideDeg": -8,
-   "downDeg": 3,
+   "maxDeg": 52,
+   "backM": 2,
+   "liftM": 13,
+   "wideDeg": -10,
+   "downDeg": 5,
    "easeM": 50
   },
   {
@@ -4414,14 +4414,14 @@
   },
   {
    "name": "The lake",
-   "fromM": 30492,
-   "toM": 30550,
+   "fromM": 30484,
+   "toM": 30596,
    "lat": 45.6028033,
    "lon": 24.6163469,
    "topM": 0,
-   "maxDeg": 40,
+   "maxDeg": 44,
    "backM": 3,
-   "liftM": 2.5,
+   "liftM": 3.5,
    "wideDeg": 4,
    "easeM": 30
   }

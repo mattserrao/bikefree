@@ -13,5 +13,9 @@ def apply(S, api):
     S['boards'] = [b for b in S['boards'] if b['title'] not in ('Bâlea Cascadă',)]; S['verge']['rails'] = False; S['verge']['markers']['climbs'] = S['verge']['markers'].get('climbs', [])
     S['cables'] = {**S.get('cables', {}), 'lifts': True, 'power': False, 'move': True, 'cabinK': 1.7, 'cabinEveryM': 340, 'reachM': 5000}
     S['weather'] = {'presets': ['clear', 'clouds', 'rain'], 'labels': {'clear': 'Autumn mist to a clear afternoon', 'clouds': 'Cloud on the ridge', 'rain': 'Cold rain'}, 'mist': {'fromM': -900, 'rampM': 600, 'toM': 2600, 'fadeM': 3600, 'amount': .5, 'grey': .25}}
+    # the phones' older world: the same autumn
+    S['palette'].update(grass='#868a48', meadow='#998e4c', forest='#5a5230', canopy='#8a6a30', shrub='#8a5c32', hay='#b59a55', farmland='#a08f52', turfNeutral=.35); S['suite']['trees'].update(fag0='psugar', fag1='predoak', paltin0='pginkgo', paltin1='pelm', ash0='pelm', ash1='pelm', oak0='pginkgo', oak1='pelm'); S['suite']['treesNote'] = 'early October: beech gold and copper, sycamore maple yellow, spruce dark'
+    if S['suite'].get('vergeCards'): S['suite']['vergeCards'].update(tint=['#8a9150', '#a39250', '#7a8248', '#a98a3e'])
+    S['lighting']['tune'].update(sun='#fff0dc')
     S['sights'] = [{'name': 'The ladder of bends', 'lat': way.at(27400)[0], 'lon': way.at(27400)[1], 'topM': 2010, 'wideM': 900}, {'name': 'Bâlea fall', 'lat': plan.ll(*plan.LIP)[0], 'lon': plan.ll(*plan.LIP)[1], 'topM': plan.TOP, 'wideM': 60}]
     S['description'] = 'The road over the Făgăraș mountains from the north, on a clear day in early autumn. Out of the Saxon street of Cârțișoara while mist still lies on the hay meadows, up beside the river, through golden beech and black spruce. Then a tunnel, and the Bâlea fall under its chalet; one more corner, and the cloud lifts off the whole ladder of hairpins at once. You ride every one of them, to the lake under the peaks at 2,034 m.'
