@@ -35,7 +35,7 @@ def apply(S, api):
     for m_, d, a in ((18058, 30, 'rx_stack'), (18215, 34, 'rx_stack2'), (18505, 32, 'rx_stack2'), (18622, 30, 'rx_stack'), (18765, 32, 'rx_stack2'), (18860, 28, 'rx_stack')): p = off(m_, far + d); big(a, p, off(m_, 0) - p, 7, 7)
     for m_, d, a in ((18100, 62, 'rx_mill1'), (18300, 70, 'rx_shed'), (18560, 64, 'rx_mill0'), (18820, 66, 'rx_shed')): p = off(m_, far + d); W, D = SIZE[a]; big(a, p, off(m_, 0) - p, W, D)
     # ---- Roubaix: a narrower street up from the canal, the town hall at its end, then the boulevard straight at the gate
-    q = ahead(23, 60); f = -H(LEGS[22][0]); big('rx_hall', q, f, 47, 18, 2)
+    q = ahead(23, 104) + np.array((-H(LEGS[22][0])[1], H(LEGS[22][0])[0])) * -8; f = -H(LEGS[22][0]); big('rx_hall', q, f, 47, 18, 2)
     RX = [f'rx_h{k}' for k in range(8)]; api['streets_town'] = []
     for i, (m_, sd, L_, tn) in enumerate(((19905, -1, 120, 0), (20030, 1, 120, 0), (20290, -1, 130, 0), (20440, 1, 130, 0), (20620, -1, 130, 0), (20760, 1, 120, 0), (20985, -1, 130, 0), (21060, 1, 130, 0), (21240, -1, 130, 0), (21300, 1, 110, 0))): cross(m_, sd, L_, RX, seed=40 + i, front=6.2, turn=tn, hw=3.0, name='Rue des Filatures')
     n['town'] = sum(row(Y, beside_line(a, b, sd * d), -sd, RX, SIZE, gap=.05, seed=90 + k) for k, (a, b, sd, d) in enumerate(((19822, 20770, -1, 6.95), (19822, 20770, 1, 6.95), (20792, 21490, -1, 10.3), (20792, 21490, 1, 10.3))))

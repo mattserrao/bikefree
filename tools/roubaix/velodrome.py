@@ -5,7 +5,7 @@ from .plan import IN, FIN, LINE_Y, LS, TRACK_Y, RB, track
 
 
 def apply(S, api):
-    m = api['m']; la, lo = way.ll(0, 0); y = TRACK_Y + .11; I = S.setdefault('roadKit', {'kit': 'models/roubaix/arena.json', 'kits': [], 'walls': True, 'items': []})['items']
+    m = api['m']; la, lo = way.ll(0, 0); y = TRACK_Y + .14; I = S.setdefault('roadKit', {'kit': 'models/roubaix/arena.json', 'kits': [], 'walls': True, 'items': []})['items']
     big = lambda a, **o: I.append({'asset': a, 'atM': m(IN), 'll': [la, lo], 'yaw': 0, 'y': y, 'foot': False, **o})
     for a in ('vd_track', 'vd_terr0', 'vd_terr1', 'vd_terr2', 'vd_terr3', 'vd_cut', 'vd_roof0', 'vd_roof1'): big(a)
     from . import arena
