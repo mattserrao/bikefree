@@ -8,7 +8,7 @@ def lookout(S, m, side, cars=0, scope=True):
     """a balcony of stone over the drop, its floor level with the road"""
     y = W.ele(m); put(S, 'td_vista', m, side, 13.4, rot=180, y=round(y - .20, 2), lean=round((W.ele(m + 6) - W.ele(m - 6)) / 12 * (1 if side == 'left' else -1), 4), foot=False)
     if scope: put(S, 'td_catalejo', m + 2.2, side, 17.0, y=round(y - .10, 2), rot=180)
-    put(S, 'td_letrero', m - 10, side, 8.0)
+    put(S, 'td_letrero0', m - 10, side, 8.0)
 
 
 def apply(S, api):
@@ -17,11 +17,16 @@ def apply(S, api):
     I('td_refugio', 3296, 'left', 15.5, y=round(W.ele(3296) - .15, 2)); I('td_lena', 3282, 'left', 12, rot=90); I('td_lena', 3277, 'left', 14.5, rot=90); I('td_mesa', 3310, 'left', 11); I('burro', 3316, 'left', 13, rot=40); [I('td_muro', m, 'left', 21) for m in range(3270, 3322, 6)]
     for m, sd, l in ((1960, 'left', 9), (2470, 'left', 9.5), (3920, 'right', 10), (4300, 'left', 10)): I('td_lena', m, sd, l, rot=90)
     lookout(S, 4990, 'left'); lookout(S, 8602, 'left'); lookout(S, 8627, 'left'); lookout(S, 10800, 'left')
+    I('td_remate', 13700.6, 'right', 4.72)
     # after the fire
     for i, m in enumerate(range(5420, 8260, 74)): sd = ('left', 'right')[i % 2]; I(('td_tronco', 'td_tocon', 'td_tocon')[i % 3], m + R.uniform(-12, 12), sd, R.uniform(8.5, 14) + (3 if i % 3 == 0 else 0), rot=R.randrange(360), scale=round(R.uniform(.9, 1.35), 2))
-    I('td_torre', 6886, 'right', 14, y=round(W.ele(6886) - .2, 2)); I('td_letrero', 6868, 'right', 8); I('td_mesa', 6902, 'right', 11)
+    I('td_torre', 6886, 'right', 14, y=round(W.ele(6886) - .2, 2)); I('td_letrero3', 6868, 'right', 8); I('td_mesa', 6902, 'right', 11)
+    # between the look-outs: a pitch kiln, a water gallery, goats on the red cinder
+    I('td_horno', 9075, 'right', 14, y=round(W.ele(9075) - .32, 2)); I('td_letrero5', 9058, 'right', 8); I('td_lena', 9091, 'right', 11, rot=90)
+    I('td_galeria', 10190, 'right', 12.0, y=round(W.ele(10190) + .1, 2)); I('td_letrero6', 10176, 'right', 8); I('td_mesa', 10203, 'right', 9)
+    S['herdSpots'] = [{'atM': m, 'side': sd, 'lat': l, 'kind': ['goatBrown', 'goatWhite'], 'count': n, 'spreadM': 9, 'walk': .25} for m, sd, l, n in ((9720, 'left', 10, 6), (11510, 'left', 10, 9), (13180, 'left', 11, 7))]
     # the high edge: hives, then the red spires, thicker towards the crater
-    I('td_colmenas', 12404, 'right', 13, y=round(W.ele(12404) - .28, 2)); I('td_letrero', 12390, 'right', 8.5); I('td_mesa', 12418, 'right', 10.5)
+    I('td_colmenas', 12404, 'right', 13, y=round(W.ele(12404) - .28, 2)); I('td_letrero2', 12390, 'right', 8.5); I('td_mesa', 12418, 'right', 10.5)
     def flowers(a, b, n, seed, sides=('left', 'right'), lo=7.2, hi=30):
         r = random.Random(seed)
         for _ in range(n):      # (in families, a tall one with its young round it)

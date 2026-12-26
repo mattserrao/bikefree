@@ -15,7 +15,7 @@ CLEFT = (14336, 14596); WALL = 14.5
 def wall_high(m): return 17.5 * S(CLEFT[0] - 34, CLEFT[0] + 40, m) * (1 - S(CLEFT[1] - 26, CLEFT[1] + 14, m)) + 1.6 * np.sin(np.asarray(m, float) / 17.)
 CINCHADO = (21452, -43.)      # metre of the ride, metres right of the road (minus: left)
 # level ground beside the road: from, to, how far out on the left and on the right
-BENCH = [(0, 470, 26, 44), (1150, 1214, 7, 27), (3268, 3322, 24, 8), (4950, 5030, 25, 8), (6860, 6910, 7, 22), (8560, 8660, 23, 7), (10770, 10830, 18, 7), (14960, 15010, 8, 20), (12380, 12430, 8, 18), (21520, 21640, 12, 30), (24900, END + 60, 40, 46)]
+BENCH = [(0, 470, 26, 44), (1150, 1214, 7, 27), (3268, 3322, 24, 8), (4950, 5030, 25, 8), (6860, 6910, 7, 22), (8560, 8660, 23, 7), (10770, 10830, 18, 7), (14960, 15010, 8, 20), (12380, 12430, 8, 18), (9056, 9098, 5, 20), (10172, 10208, 5, 13), (21520, 21640, 12, 30), (24900, END + 60, 40, 46)]
 
 
 def noise(x, z, L, seed):      # smooth value noise, −1…1, L metres a cell

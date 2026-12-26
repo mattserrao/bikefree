@@ -99,8 +99,8 @@ def island(rid, title, where, desc, seed, sights, bands, sun, homes=41, tune=Non
 
 def teide():
     BOC, UCA, ROQ = 14890, 17460, 21540
-    S, END, FIN, R = island('teide', 'Teide', 'Tenerife', 'Up Spain’s highest mountain, out of the white village of Vilaflor. Fifteen kilometres of Canary pine standing in black cinders, then the trees stop and the road drops into another planet: '
-        'the floor of a crater ten miles across, rivers of brown and black lava, the leaning Roque Cinchado, and the cone of Teide filling the sky all the way to the cable car at 2,300 metres.', 32011,
+    S, END, FIN, R = island('teide', 'Teide', 'Tenerife', 'Up Spain’s highest mountain, out of the white village of Vilaflor. Twelve kilometres of Canary pine above a sea of cloud, red flower towers, a dark cleft in the rock, and then the whole volcano at once: '
+        'the floor of a crater ten miles across, rivers of brown and black lava, the leaning Roque Cinchado, and the cone of Teide growing all the way to the cable car at 2,300 metres.', 32011,
         [sight('Teide', 28.2655, -16.6445, 3780, 3500), sight('Roque Cinchado', 28.2243, -16.6310, heightM=27, wideM=20, minDeg=2)], [{'maxM': 2080, 'mix': {'pinocanario': 1}}, {'mix': {'pinocanario': 1}}], (38, 122), preview=BOC + 2600)
     from teide import way; END = int(way.END); FIN = END - 60      # (the ride's own metres, bends smoothed; 200 m more than the survey's line)
     S['vegetation']['bareAboveM'] = 2090; S['vegetation']['bareKeep'] = .03; S['treelineM'] = 2100

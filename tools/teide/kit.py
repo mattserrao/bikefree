@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """[teide treatment, 26 Dec 2026] What stands beside the road up Teide, as one street kit (js/world/toolbox/city/tokyo-street.js; helpers: tools/pittsburgh_kit.py, tools/athens/kit.py, tools/masca/kit.py). Fronts look out along −z. The white houses, the church, palms, cactus and the lizard are Lanzarote's (tools/timanfaya/kit.py).
   td_paso… pavements and the square at the finish (pave.py) · td_muro 6 m of wall in dark lava stone · td_vista the look-out's balcony · td_estacion the cable car's station · td_taji the red tajinaste, a spire of flowers as tall as a man and a half, td_mata its young rosettes, td_retama the white broom of Teide, td_codeso the yellow ·
-  td_refugio a forester's stone hut, td_lena a stack of logs, td_mesa a picnic table, td_torre the fire watch's tower, td_tronco a burnt trunk that lies, td_tocon a burnt stump, td_colmenas a row of beehives, td_catalejo a telescope on its post, td_letrero a wooden signpost
+  td_refugio a forester's stone hut, td_lena a stack of logs, td_mesa a picnic table, td_torre the fire watch's tower, td_tronco a burnt trunk that lies, td_tocon a burnt stump, td_colmenas a row of beehives, td_catalejo a telescope on its post, td_letrero0–6 wooden boards with words, td_horno a pitch kiln, td_galeria the mouth of a water gallery, td_remate a wall's end pillar
   python3 tools/teide/kit.py → models/teide/street.json"""
 import base64, json, math, os, sys
 import numpy as np
@@ -9,6 +9,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 import masca.kit as K
 from masca.kit import A, EXTRA, FOOT, GLOW, M, REACH, leaves, rgb, stones, thing, tiles, tint, two
 from teide import pave
+from wuling.kit import text as words
 P = lambda *a: os.path.join(ROOT, *a)
 for q in (EXTRA, REACH, FOOT, GLOW): q.clear()
 LAVA = ['#5a4c46', '#6b5a50', '#4b403c', '#776457', '#625049', '#51453f']; JOINT = '#2f2826'; WHITE, WOOD, DARKW, GLASS, STEEL = '#efeae0', '#8a5f3c', '#4d3626', '#2a3238', '#8f979c'
@@ -21,6 +22,10 @@ def muro(far):
     for i in range(5 if not far else 2): n = 5 if not far else 2; m.box(-3 + 6 * (i + .5) / n, .80, 0, 6 / n - .03, .17, .60, tint('#8a7566', .9 + .2 * m.R.random()))
     for q in (-1, 1): m.quad((q * 3.02, -1.1, q * .22), (q * 3.02, -1.1, -q * .22), (q * 3.02, .82, -q * .22), (q * 3.02, .82, q * .22), LAVA[2])
     return m
+
+
+@thing('td_remate', 200, 0)
+def remate(far): m = M(25); [stones(m, a, b, -.8, 1.02, far, 9, 1.15, LAVA, JOINT) for a, b in (((.36, -.36), (-.36, -.36)), ((-.36, .36), (.36, .36)), ((.36, .36), (.36, -.36)), ((-.36, -.36), (-.36, .36)))]; m.box(0, 1.0, 0, .92, .16, .92, '#8a7566'); return m      # (the pillar a wall ends in)
 
 
 @thing('td_vista', 1400, 0)
@@ -129,7 +134,29 @@ def colmenas(far):      # painted hives that wait for the broom to flower
 
 
 @thing('td_letrero', 220, .3)
-def letrero(far): m = M(21); [m.rod((x, -.4, 0), (x, 2.2, 0), .08, .08, 6, DARKW) for x in (-.9, .9)]; m.box(0, 1.25, 0, 2.2, .85, .10, '#6b4329'); m.box(0, 1.55, -.06, 1.7, .10, .02, '#e8dcc0'); m.box(0, 1.36, -.06, 1.2, .07, .02, '#e8dcc0'); return m
+def letrero(far): m = M(21); [m.rod((x, -.4, 0), (x, 2.2, 0), .08, .08, 6, DARKW) for x in (-.9, .9)]; m.box(0, 1.25, 0, 2.2, .85, .10, '#6b4329'); m.box(0, 2.10, 0, 2.4, .07, .22, DARKW); return m
+for _i, _w in enumerate(('MIRADOR', 'EL PINO GORDO', 'COLMENAS', 'TORRE DE FUEGO', 'ROQUE CINCHADO', 'HORNO DE BREA', 'GALERÍA')):      # (what stands there, in its own letters)
+    thing(f'td_letrero{_i}', 900, .3)(lambda far, w=_w: (lambda m: (setattr(m, 'l', 0), words(m, w, 0, 1.68, -.09, min(.40, 1.9 / (len(w) * .98)), '#f0e6cc') if not far else None, m)[-1])(letrero(far)))
+
+
+@thing('td_horno', 1500, 0)
+def horno(far):
+    """a kiln where resinous pine was baked for pitch: a round drum of lava stone, its black mouth, casks and split wood beside it"""
+    m = M(23); n = 14 if not far else 8; m.lathe(0, 0, 0, [(3.0, -.8), (2.85, .6), (2.55, 2.2), (2.35, 2.9), (1.75, 2.95), (1.55, 2.3), (.01, 2.2)], n, LAVA[0])
+    for k in range(5 if not far else 2): m.lathe(0, .1 + .58 * k, 0, [(2.93 - .115 * k, 0), (2.99 - .115 * k, .14), (2.87 - .115 * k, .30)], n, LAVA[(k * 2 + 1) % 6])
+    m.box(0, 0, -2.75, 1.7, 1.75, .55, LAVA[3]); m.box(0, .0, -3.05, 1.0, 1.25, .06, '#0e0b0a'); m.box(0, 1.75, -2.80, 2.1, .22, .7, LAVA[1])
+    for x, z in ((2.9, -2.6), (3.6, -2.1), (3.3, -3.2)): m.lathe(x, -.05, z, [(.30, 0), (.38, .42), (.30, .86), (.001, .86)], 9 if not far else 6, '#6e4a30'); m.lathe(x, .16, z, [(.365, 0), (.385, .07)], 9 if not far else 6, '#2b2624')
+    for j in range(3):
+        for i in range(5 - j): m.rod((-4.6 + .42 * i + .21 * j, .18 + .36 * j, -3.4), (-4.6 + .42 * i + .21 * j, .18 + .36 * j, -1.5), .19, .19, 6 if not far else 4, tint('#8a5636', .85 + .3 * m.R.random()))
+    return m
+
+
+@thing('td_galeria', 1500, 0)
+def galeria(far):
+    """the mouth of a water gallery: a portal of dressed stone before the bank, its dark drift, a channel that fills a trough"""
+    m = M(24); m.l = 0; [stones(m, (x0, -.0), (x1, -.0), -1.2, h, far, 7 + int(x0 * 3) % 5, 1.15, LAVA, JOINT) for x0, x1, h in ((4.6, 1.25, 2.6), (-1.25, -4.6, 2.6))]; m.box(0, 2.15, .25, 3.4, .55, .7, LAVA[3]); m.box(0, 2.6, .3, 9.6, .22, .9, LAVA[1]); m.box(0, -1.2, 1.1, 2.6, 3.4, .1, '#0c0b0b'); [m.box(q * 1.32, -1.2, .55, .16, 3.4, 1.1, '#1d1918') for q in (-1, 1)]
+    m.box(0, -.35, -1.6, .9, .45, 3.2, LAVA[4]); m.box(0, .06, -1.6, .55, .06, 3.2, '#476a6c'); m.box(0, -.6, -3.7, 4.2, .95, 1.4, LAVA[2]); m.box(0, .30, -3.7, 3.7, .07, 1.0, '#3f6266'); words(m, '1912', 0, 2.42, -.14, .34, '#e8dcc0') if not far else None
+    return m
 
 
 def main():

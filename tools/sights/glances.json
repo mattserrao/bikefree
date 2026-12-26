@@ -5454,6 +5454,33 @@
    "easeM": 32
   },
   {
+   "name": "Teide, all at once",
+   "fromM": 14566,
+   "toM": 14985,
+   "lat": 28.2655,
+   "lon": -16.6445,
+   "topM": 0,
+   "maxDeg": 62,
+   "backM": 4,
+   "liftM": 1.2,
+   "wideDeg": 11,
+   "downDeg": -3,
+   "easeM": 48
+  },
+  {
+   "name": "Teide between the flows",
+   "fromM": 15690,
+   "toM": 15800,
+   "lat": 28.2655,
+   "lon": -16.6445,
+   "topM": 0,
+   "maxDeg": 64,
+   "backM": 3,
+   "liftM": 1.6,
+   "wideDeg": 5,
+   "easeM": 50
+  },
+  {
    "name": "Teide over the black lava",
    "fromM": 16190,
    "toM": 16300,
@@ -5465,6 +5492,19 @@
    "liftM": 2,
    "wideDeg": 2,
    "easeM": 50
+  },
+  {
+   "name": "The chimneys and Teide",
+   "fromM": 17330,
+   "toM": 17475,
+   "lat": 28.2655,
+   "lon": -16.6445,
+   "topM": 0,
+   "maxDeg": 80,
+   "backM": 3,
+   "liftM": 1.8,
+   "wideDeg": 6,
+   "easeM": 46
   },
   {
    "name": "Teide over the pale plain",
@@ -5515,6 +5555,20 @@
    "backM": 5,
    "wideDeg": 11,
    "easeM": 100
+  },
+  {
+   "name": "Teide over the square",
+   "fromM": 24945,
+   "toM": 25112,
+   "lat": 28.2655,
+   "lon": -16.6445,
+   "topM": 0,
+   "maxDeg": 88,
+   "backM": 4,
+   "liftM": 5.2,
+   "wideDeg": 14,
+   "downDeg": -6,
+   "easeM": 34
   }
  ]
 }

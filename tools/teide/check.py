@@ -5,7 +5,7 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from shapely.geometry import Point
 from teide import build as B, way as W
-R = {'td_muro': .6, 'td_vista': 6.6, 'td_estacion': 0, 'td_taji': .5, 'td_mata': .5, 'td_retama': 1.1, 'td_codeso': 1.1, 'td_refugio': 4.6, 'td_torre': 2.7, 'td_tronco': 5.2, 'td_lena': 2.2, 'td_colmenas': 4, 'td_mesa': 1.1, 'iglesia': 10, 'fuente': 2.6, 'drago': 1.6, 'cardon': 1.5, 'chumbera': 1.4, 'mesas': 4}
+R = {'td_remate': 0, 'td_muro': .6, 'td_vista': 6.6, 'td_estacion': 0, 'td_taji': .5, 'td_mata': .5, 'td_retama': 1.1, 'td_codeso': 1.1, 'td_refugio': 4.6, 'td_torre': 2.7, 'td_tronco': 5.2, 'td_lena': 2.2, 'td_colmenas': 4, 'td_mesa': 1.1, 'iglesia': 10, 'fuente': 2.6, 'drago': 1.6, 'cardon': 1.5, 'chumbera': 1.4, 'mesas': 4}
 BIG = set(B.SIZE) | {'td_refugio', 'td_torre', 'td_vista', 'iglesia', 'td_estacion', 'drago'}
 ROCK = {'cinchado': 14, 'catedral': 50, 'torre': 14, 'muro': 40, 'dedo': 8, 'zapatilla': 12, 'huevoa': 2.2, 'huevob': 2.2}
 

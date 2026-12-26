@@ -40,6 +40,8 @@ def main():
     C = mix(one * rgb('#6b4a34'), rgb('#84583a'), S(-.05, .25, b)); C = mix(C, rgb('#4d3a2e'), S(.05, .3, a)); C = mix(C, rgb('#8d7354'), (1 - S(500, 1000, m)) * .8)
     k = band(5350, 8300); C = mix(C, mix(mix(one * rgb('#26211f'), rgb('#3a3230'), S(-.1, .25, b)), rgb('#5b5450'), S(.12, .34, d_ + .4 * b) * .5), k)
     k = band(8300, 11800); C = mix(C, mix(mix(one * rgb('#74463a'), rgb('#8a5a48'), S(-.05, .25, b)), rgb('#463733'), S(.06, .30, a + .3 * d_)), k)
+    # (three grounds one after another up there: bright red cinder, a carpet of fallen needles, black sand)
+    for p, q_, c0, c1 in ((8900, 9650, '#7c3f30', '#955040'), (9950, 10700, '#7c583a', '#926c46'), (10980, 11650, '#2c2524', '#453936')): C = mix(C, mix(one * rgb(c0), rgb(c1), S(-.12, .22, b + .4 * d_)), band(p, q_, 70) * .92)
     k = band(11800, 14450); C = mix(C, mix(mix(one * rgb('#8b6848'), rgb('#a27f58'), S(-.05, .25, b)), rgb('#6e4a3c'), S(.10, .30, a)), k); crater = S(14350, 14520, m)
     # the crater: tan ground, its walls in beds of ochre, rust, grey and violet
     floor = mix(mix(one * rgb('#7d654d'), rgb('#94785a'), S(-.05, .25, b)), rgb('#5d4a3e'), S(.05, .30, a)); C = mix(C, floor, crater); beds = .5 + .5 * np.sin(h / 17 + 2.6 * noise(x, z, 260, 38)); two = .5 + .5 * np.sin(h / 47 + 3.1 * noise(x, z, 420, 39)); wall = S(.34, .62, slope) * crater

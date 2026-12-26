@@ -10,11 +10,15 @@ LOOKS = [
     ('The sea of cloud', 4915, 4992, at(4990, -900), 260, 62, dict(backM=3, liftM=3.2, wideDeg=4, downDeg=2, easeM=36)),
     ('Over the clouds to the horizon', 8515, 8622, at(8640, -900), 300, 66, dict(backM=3, liftM=3.4, wideDeg=6, downDeg=2, easeM=40)),
     ('The last sight of the sea', 10730, 10802, at(10800, -900), 300, 58, dict(backM=3, liftM=3, wideDeg=4, downDeg=2, easeM=32)),
+    ('Teide, all at once', 14566, 14985, TOP, 0, 62, dict(backM=4, liftM=1.2, wideDeg=11, downDeg=-3, easeM=48)),
+    ('Teide between the flows', 15690, 15800, TOP, 0, 64, dict(backM=3, liftM=1.6, wideDeg=5, easeM=50)),
     ('Teide over the black lava', 16190, 16300, TOP, 0, 66, dict(backM=3, liftM=2, wideDeg=2, easeM=50)),
+    ('The chimneys and Teide', 17330, 17475, TOP, 0, 80, dict(backM=3, liftM=1.8, wideDeg=6, easeM=46)),
     ('Teide over the pale plain', 19020, 19200, TOP, 0, 66, dict(backM=3, liftM=1.6, wideDeg=4, easeM=60)),
     ('Roque Cinchado', 21330, 21424, ROCK, 26, 34, dict(backM=5, wideDeg=8, downDeg=-3, easeM=40)),
     ('Teide over the straight', 21640, 22470, TOP, 0, 14, dict(backM=3, wideDeg=7, easeM=110)),
     ('Up to the summit', 22640, 23400, TOP, 0, 22, dict(backM=5, wideDeg=11, easeM=100)),
+    ('Teide over the square', 24945, 25112, TOP, 0, 88, dict(backM=4, liftM=5.2, wideDeg=14, downDeg=-6, easeM=34)),
 ]
 
 if __name__ == '__main__':

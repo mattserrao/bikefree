@@ -28,5 +28,5 @@ def apply(S, api):
     S.setdefault('treeRows', []); S['treeRows'] += [row(PL - 24, PL + 26, 13, 18, 'right'), row(20, 430, 34, 40, 'left', to=80), row(120, 430, 34, 40, 'right', to=80), row(452, 640, 22, 15, 'right', to=30)]
     # the old pine of Vilaflor, 45 m high, in its ring of stone
     S['grandTrees'] = {'trees': [[1182, 15.5, 'pinoviejo', 1.62]], 'phone': {'pinoviejo': 'pinocanario0'}}
-    for k in range(7): put(S, 'td_muro', 1163 + 6.2 * k, 'right', 8.2)
-    put(S, 'td_letrero', 1158, 'right', 7.6); put(S, 'td_mesa', 1204, 'right', 13); put(S, 'td_mesa', 1210, 'right', 17, rot=30)
+    for k in range(7): put(S, 'td_muro', 1163 + 5.92 * k, 'right', 8.2)
+    put(S, 'td_letrero1', 1158, 'right', 7.6); put(S, 'td_mesa', 1204, 'right', 13); put(S, 'td_mesa', 1210, 'right', 17, rot=30)
