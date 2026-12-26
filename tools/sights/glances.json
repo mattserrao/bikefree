@@ -7028,15 +7028,15 @@
   },
   {
    "name": "The man who mends the wall",
-   "fromM": 13730,
-   "toM": 13766,
+   "fromM": 13738,
+   "toM": 13773,
    "lat": -33.317455,
    "lon": 22.043016,
    "topM": 1.5,
-   "maxDeg": 40,
+   "maxDeg": 48,
    "backM": 2,
    "clearM": 0,
-   "wideDeg": -16,
+   "wideDeg": -20,
    "easeM": 22
   },
   {
@@ -7057,14 +7057,14 @@
   {
    "name": "The leopard on the ledge",
    "fromM": 14440,
-   "toM": 14488,
+   "toM": 14486,
    "lat": -33.320441,
    "lon": 22.037367,
-   "topM": 8,
-   "maxDeg": 32,
+   "topM": 9,
+   "maxDeg": 48,
    "backM": 2,
    "clearM": 0,
-   "wideDeg": -16,
+   "wideDeg": -20,
    "easeM": 26
   },
   {

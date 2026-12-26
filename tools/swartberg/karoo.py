@@ -23,6 +23,10 @@ def apply(S, api):
     S['treeRows'] += [row(a, b, 8.4, s, ('soetdoring0', 'soetdoring1'), 15, scale=1.1) for a, b, s in ((1800, 1862, 'right'), (2590, 2660, 'left'), (3140, 3210, 'left'), (3560, 3610, 'right'), (4170, 4240, 'left'), (4560, 4640, 'right'), (5000, 5050, 'left'), (5970, 6020, 'right'), (6600, 6690, 'left'), (6760, 6810, 'right'), (7060, 7130, 'left'))]
     for m in range(1450, 7750, 24):      # stones lie about everywhere, some as large as a cart
         s = R.choice(('left', 'right')); k = R.uniform(.25, .9) if R.random() < .85 else R.uniform(1.2, 2.2); it(f'rots{R.randrange(3)}', m, s, 6.4 + k + R.random() ** 1.6 * 22, scale=round(k, 2), rot=R.randrange(360), up=round(-.28 * k, 2))
+    # chapters of the plain: an orchard behind a hedge of cypresses, a gate of red koppies, an avenue of blue gums whose shade lies over the road
+    S['treeRows'] += [row(1250, 1450, l, 'right', ('olivo0', 'olivo1'), 11, scale=.8) for l in (13, 21, 29)] + [row(4090, 4330, 9.5, s, ('bloekom0', 'bloekom1'), 15, scale=1.05) for s in ('left', 'right')] + [row(1990, 2050, 9, 'left', ('soetdoring0', 'soetdoring1'), 14, scale=1.2)]
+    S['place'] += [put(f'sb_{a}_vrachosfold', m, s, l, rot=r, scale=k, clearM=4, unlessBuilt=0, y=-.8) for a, m, s, l, r, k in (('toringd', 2835, 'left', 34, 8, .55), ('toringb', 2842, 'right', 27, -10, .7), ('toringa', 2885, 'right', 30, 20, .55), ('toringb', 3630, 'left', 34, 6, .6), ('toringa', 3680, 'left', 32, -14, .6))]
+    it('rooster', 7210, 'right', 0, face='along', y=round(W.ele(7210) + .075, 3), foot=False)
     S['place'].append(put('za_donkiekar', 5930, 'left', 8.5, facing='along', rot=90, clearM=4)); folk(S, 5938, 'left', [7.6, 9], 2, 2)
     # ---- the gorge: what fell from its walls, a leopard on a ledge, the stream with its reeds, a stone table under the olives
     for i, N in enumerate(P.NARROWS):

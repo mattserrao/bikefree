@@ -5,7 +5,7 @@ from . import plan as P, way as W
 from .outcrop_kit import SHAPES
 from .village import folk, tool, sg
 #        what, metre, side, metres off, scale, turned
-TOWERS = [('toringb', 10680, 'right', 34, .9, 10), ('toringa', 11330, 'right', 38, .9, -20), ('toringc', 13700, 'right', 34, .8, 30), ('toringd', 14060, 'right', 48, .9, -8), ('toringa', 14620, 'right', 40, .9, 15), ('toringb', 15280, 'left', 46, .8, 20), ('toringd', 16240, 'right', 40, 1.0, 6), ('toringc', 16330, 'right', 62, 1.0, 40), ('toringa', 16760, 'left', 42, 1.0, -14), ('toringb', 16860, 'right', 34, .9, 24), ('toringa', 17230, 'right', 36, 1.05, 32), ('toringc', 17280, 'right', 54, 1.1, -10),
+TOWERS = [('toringb', 15690, 'right', 30, .8, 12), ('toringd', 17800, 'right', 34, .8, -14), ('toringb', 10680, 'right', 34, .9, 10), ('toringa', 11330, 'right', 38, .9, -20), ('toringc', 13700, 'right', 34, .8, 30), ('toringd', 14060, 'right', 48, .9, -8), ('toringa', 14620, 'right', 40, .9, 15), ('toringb', 15280, 'left', 46, .8, 20), ('toringd', 16240, 'right', 40, 1.0, 6), ('toringc', 16330, 'right', 62, 1.0, 40), ('toringa', 16760, 'left', 42, 1.0, -14), ('toringb', 16860, 'right', 34, .9, 24), ('toringa', 17230, 'right', 36, 1.05, 32), ('toringc', 17280, 'right', 54, 1.1, -10),
           ('toringb', 17420, 'left', 34, .9, 12), ('toringd', 17860, 'right', 42, .95, -16), ('toringc', 18060, 'left', 40, .9, 22), ('toringa', 18260, 'right', 38, 1.0, -24), ('toringb', 18560, 'right', 36, .85, 8), ('toringd', 18990, 'left', 44, .85, 14), ('toringa', 19330, 'right', 40, .9, -12), ('toringc', 19660, 'right', 38, .75, 26)]
 
 
@@ -20,10 +20,12 @@ def apply(S, api):
         h = [float(W.ground(x + p, y + q)) for p, q in ((L * .7, 0), (-L * .7, 0), (0, L * .7), (0, -L * .7))]; busy.append((x, y, L)); S['place'].append(put(f'sb_{a}_vrachosfold', m, s, round(l, 1), rot=rot, scale=k, clearM=4, unlessBuilt=0, y=-round(min(3.5, (max(h) - min(h)) * (.22 if a.startswith('toring') else .16)), 1))); return True
     for m, s, l in ((18790, 'right', 15), (17606, 'right', 15)): busy.append((*W.pos(m, l), 14))
     n = sum(rock(*q) for q in TOWERS); print('  towers:', n, 'of', len(TOWERS))
-    big('tolhuis', 18810, 'right', 13, foot=False); big('barak', 17610, 'right', 13, foot=False, rot=6); folk(S, 17596, 'right', [8, 10.5], 4, 5); folk(S, 18800, 'right', [8, 11], 5, 8); folk(S, 13040, 'right', [6.6, 9], 5, 7, 'photo'); folk(S, 13776.5, 'right', [7.6, 7.9], 1, .3); [it(f'bobbejaan{k}', m, 'left', 4.32, y=round(W.ele(m) + .60, 2), rot=r, foot=False) for m, k, r in ((12096, 0, 20), (12098.4, 2, -30), (12103, 0, 160))]; big('baken', 16510, 'right', 13); big('baken', 19450, 'left', 11, scale=.85); it('messelaar', 13776, 'right', 8.4, rot=8, scale=1.15); big('luiperd', 14506, 'right', 10.5, rot=0, scale=1.7)
+    big('tolhuis', 18810, 'right', 13, foot=False); big('barak', 17610, 'right', 13, foot=False, rot=6); folk(S, 17596, 'right', [8, 10.5], 4, 5); folk(S, 18800, 'right', [8, 11], 5, 8); folk(S, 13040, 'right', [6.6, 9], 5, 7, 'photo'); [it(f'bobbejaan{k}', m, 'left', 4.32, y=round(W.ele(m) + .60, 2), rot=r, foot=False) for m, k, r in ((12096, 0, 20), (12098.4, 2, -30), (12103, 0, 160))]; big('baken', 16510, 'right', 13); big('baken', 19450, 'left', 11, scale=.85); it('messelaar', 13776, 'right', 8.2, rot=8, scale=1.4); big('luiperd', 14506, 'right', 10.5, rot=0, scale=1.25)
     for m, s, l in ((13776, 'right', 8.4), (14506, 'right', 10.5), (16510, 'right', 13)): busy.append((*W.pos(m, sg(s) * l), 7))
     for m, s, l, k in ((11054, 'right', 9.6, 0), (11060, 'right', 11, 1), (16505, 'right', 8.6, 1), (19950, 'left', 8.8, 0), (19956, 'left', 9.6, 2)): it(f'bobbejaan{k}', m, s, l, rot=R.randrange(-60, 60))
-    S['place'].append(put('sb_klipl_vrachosfold', 14506, 'right', 10.5, rot=0, scale=1.7, clearM=4, unlessBuilt=0, y=0))      # (the leopard's ledge)
+    S['place'].append(put('sb_klipl_vrachosfold', 14506, 'right', 10.5, rot=0, scale=1.25, clearM=4, unlessBuilt=0, y=0))      # (the leopard's ledge)
+    for j, m in enumerate(np.arange(13008, 13064, 3.9)): it(f'klip{j % 2}', float(m), 'right', 4.75, foot=False, y=round(W.ele(float(m)) - .12, 2))      # (the lookout: its edge has no wall of its own)
+    folk(S, 7216, 'right', [7.5, 9.5], 5, 6, 'cheer'); folk(S, 15880, 'left', [7, 8.5], 4, 5, 'photo')
     # outcrops on the hill's side, a few stones at the foot of each
     i = 0
     for m in range(10640, 20440, 92):

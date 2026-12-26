@@ -7,14 +7,15 @@ import numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); sys.path.insert(0, os.path.join(ROOT, 'tools'))
 from pittsburgh_kit import M, two, rgb
 from paris.street_kit import tint
-from hellsgate.kit import leopard
 P = lambda *a: os.path.join(ROOT, *a); EXTRA, REACH, FOOT = {}, {}, {}; N = lambda far, a, b: b if far else a
 WHITE, PLINTH, GLASS, GREEN, OXIDE, ZINC, TEAL = '#f3eee2', '#b9ab96', '#3a474e', '#2f5a44', '#8a3f30', '#9ba09e', '#3c6a74'
 STONES = ('#b39c88', '#a48f7c', '#bfa990', '#a98a74', '#aa9b8a')
 
 
 def thing(name, reach=120, foot=.6):
-    def f(fn): EXTRA[name] = fn; REACH[name] = reach; FOOT[name] = foot; return fn
+    def f(fn):
+        def whole(far): m = fn(far); m.N = [q if np.dot(q, q) > .2 else (0., 1., 0.) for q in m.N]; V, I = np.array(m.V), np.array(m.I).reshape(-1, 3); A = np.linalg.norm(np.cross(V[I[:, 1]] - V[I[:, 0]], V[I[:, 2]] - V[I[:, 0]]), axis=1); m.I = [int(i) for i in I[A > 3e-5].ravel()]; return m      # (a face folded to a line has no normal and glares white; one without area sparkles far off)
+        EXTRA[name] = whole; REACH[name] = reach; FOOT[name] = foot; return fn
     return f
 
 
@@ -109,13 +110,14 @@ def farmgate(far):      # a farm's white gateposts, wing walls that curve down f
 # ---------------------------------------------------------------------------------------------------------------- stone laid dry
 def laid(m, a, b, H, far, seed, thick=.55, top=None, y0=-.8, holes=()):
     """a wall of loose stones from a to b (x, z), H high; top(t): what share of it still stands there; holes: (from, to, from height, to height) in metres along"""
-    R = np.random.default_rng(seed); a, b = np.array(a, float), np.array(b, float); L = float(np.hypot(*(b - a))); d = (b - a) / L; yaw = -math.atan2(d[1], d[0]); top = top or (lambda t: 1.); k = .56 if far else .235; y = y0
+    R = np.random.default_rng(seed); a, b = np.array(a, float), np.array(b, float); L = float(np.hypot(*(b - a))); d = (b - a) / L; yaw = -math.atan2(d[1], d[0]); top = top or (lambda t: 1.); y = y0
     while y < H:
+        k = .56 if far else R.uniform(.15, .30)
         x = -R.uniform(0, .3)
         while x < L:
             w = R.uniform(.26, .70) * (2.2 if far else 1); x0, x1 = max(0, x), min(L, x + w); x += w; c = (x0 + x1) / 2
             if x1 - x0 < .08 or y + k * .5 > H * top(c / L) or any(p < c < q and r <= y + k * .5 < s for p, q, r, s in holes): continue
-            p = a + d * c; m.box(p[0] + R.uniform(-.02, .02), y, p[1] + R.uniform(-.02, .02), x1 - x0 - .025, k - .02, thick + R.uniform(-.06, .08), tint(STONES[R.integers(5)], R.uniform(.86, 1.08)), yaw=yaw + R.uniform(-.03, .03))
+            p = a + d * c; m.box(p[0] + R.uniform(-.02, .02), y, p[1] + R.uniform(-.02, .02), x1 - x0 - .025, k - .02, thick + R.uniform(-.06, .08), tint(STONES[R.integers(5)], R.uniform(.92, 1.2)), yaw=yaw + R.uniform(-.04, .04))
         y += k
     return m
 
@@ -146,8 +148,13 @@ def beacon(far):      # a tall beacon of stones on the high ground, 5 m
 @thing('messelaar', 260, .3)
 def mason(far):      # a man who mends the wall as it was built: half a wall, his string, a heap of stones, a barrow
     m = M(37); laid(m, (-2.6, .5), (2.4, .5), 1.25, far, 80, .6, lambda t: 1 - .72 * max(0, t - .35) / .65); R = np.random.default_rng(81)
-    for i in range(N(far, 26, 9)): a, r = R.uniform(0, 6.28), R.uniform(0, 1); m.box(2.9 + r * math.cos(a), .02 + (1 - r) * .42 * R.random(), -.5 + .7 * r * math.sin(a), R.uniform(.25, .5), R.uniform(.16, .28), R.uniform(.22, .4), tint(STONES[R.integers(5)], R.uniform(.85, 1.15)), yaw=a)
-    m.rod((-2.7, 1.38, .16), (3.2, 1.38, .16), .012, .012, 4, '#f4f0e0'); [m.box(x, 0, .16, .07, 1.5, .07, '#7a5a38') for x in (-2.7, 3.2)]; m.box(-2.2, .42, -1.0, 1.0, .10, .62, OXIDE); [m.box(-2.2, .5, -1.0 + s * .3, 1.0, .22, .05, OXIDE) for s in (-1, 1)]; m.lathe(-2.9, .22, -1.04, [(.2, 0), (.2, .08)], 10, '#2c2a28', axis=(0, 0, 1)); [m.rod((-1.7, .45, -1.0 + s * .26), (-.8, .62, -1.0 + s * .30), .03, .03, 5, '#7a5a38') for s in (-1, 1)]; [m.box(-1.75, 0, -1.0 + s * .26, .05, .45, .05, '#7a5a38') for s in (-1, 1)]; return m
+    for i in range(N(far, 26, 9)): a, r = R.uniform(0, 6.28), R.uniform(0, 1); m.box(3.3 + r * math.cos(a), .02 + (1 - r) * .42 * R.random(), -.2 + .7 * r * math.sin(a), R.uniform(.25, .5), R.uniform(.16, .28), R.uniform(.22, .4), tint(STONES[R.integers(5)], R.uniform(.85, 1.15)), yaw=a)
+    X, n, r_ = 1.25, N(far, 9, 6), lambda a, b, r0, r1, c: m.rod(a, b, r0, r1, N(far, 9, 6), c)      # bent over the low end, both hands on the stone he sets
+    SHIRT, SKIN, TR, HAT = '#efe6d0', '#8a5a3c', '#4a6a8c', '#d8b468'
+    for q in (-1, 1): r_((X + q * .13, .10, -.62 + .10 * q), (X + q * .12, .52, -.50 + .06 * q), .072, .085, TR); r_((X + q * .12, .52, -.50 + .06 * q), (X + q * .10, .94, -.62), .085, .115, TR); m.box(X + q * .13, 0, -.56 + .10 * q, .12, .11, .30, '#5a3d28'); r_((X + q * .21, 1.27, -.14), (X + q * .27, 1.04, .10), .066, .055, SHIRT); r_((X + q * .27, 1.04, .10), (X + q * .19, .97, .36), .050, .040, SKIN); m.ball(X + q * .17, .97, .40, .055, SKIN, 6)
+    oval(m, (X, .97, -.58), (.165, 0, 0), (0, .15, 0), (0, 0, .15), TR, n, 6); oval(m, (X, 1.13, -.34), (.19, 0, 0), (0, .19, .22), (0, -.12, .13), SHIRT, n, 7); oval(m, (X, 1.27, -.15), (.235, 0, 0), (0, .10, .06), (0, -.07, .13), SHIRT, n, 6); r_((X, 1.30, -.10), (X, 1.38, .02), .055, .05, SKIN); oval(m, (X, 1.44, .08), (.095, 0, 0), (0, .12, .02), (0, -.02, .105), SKIN, n, 6)
+    m.lathe(X, 1.49, .07, [(.25, 0), (.24, .022), (.125, .03), (.115, .13), (.06, .16), (.001, .162)], N(far, 14, 8), HAT, axis=(0, 1, .22)); m.box(X, .90, .46, .46, .22, .34, '#c0a48a', yaw=.1)
+    m.box(4.9, .42, -.9, 1.0, .10, .62, OXIDE); [m.box(4.9, .5, -.9 + s * .3, 1.0, .22, .05, OXIDE) for s in (-1, 1)]; m.lathe(5.6, .22, -.94, [(.2, 0), (.2, .08)], 10, '#2c2a28', axis=(0, 0, 1)); [m.rod((4.4, .45, -.9 + s * .26), (3.5, .62, -.9 + s * .30), .03, .03, 5, '#7a5a38') for s in (-1, 1)]; [m.box(4.45, 0, -.9 + s * .26, .05, .45, .05, '#7a5a38') for s in (-1, 1)]; return m
 
 
 # ---------------------------------------------------------------------------------------------------------------- what grows in the dry: larger than life where it must be seen
@@ -209,7 +216,7 @@ def sugarbush(k):
             m.lathe(*(c - u * g * .4), [(g * .26, 0, '#8d9a70'), (g * .72, g * .55, pink[1]), (g * .86, g * 1.25, pink[0]), (g * .62, g * 1.65, '#f6dfe0')], N(far, 8, 5), pink[0], axis=u); (not far) and oval(m, c + u * g * .95, (g * .55, 0, 0), u * g * .5, np.cross((1, 0, 0), u) * g * .55, '#f2e4d2', 7, 4)
         return m
     return f
-for _k in range(3): thing(f'suikerbos{_k}', 260, .8)(sugarbush(_k))
+for _k in range(3): thing(f'suikerbos{_k}', 420, .8)(sugarbush(_k))
 
 
 @thing('riet', 200, .7)
@@ -230,17 +237,47 @@ for _k in range(3): thing(f'rots{_k}', 380, .7)(boulder(_k))
 
 
 # ---------------------------------------------------------------------------------------------------------------- the living
+@thing('rooster', 260, 0)
+def rooster(far):      # a cattle grid where the tar ends: steel bars over a pit from edge to edge, white posts and a short wing of rails at each side
+    m = M(141); m.box(0, 0, 0, 7.6, .012, 2.5, '#17181a')
+    for k in range(N(far, 9, 5)): m.box(0, .012, -1.1 + 2.2 * k / (N(far, 9, 5) - 1), 7.6, .022, .13, '#8b8e90')
+    for s in (-1, 1): m.box(s * 3.9, -.1, 0, .24, .16, 2.9, '#b7b2a6'); [m.rod((s * 4.3, -.3, z), (s * 4.3, 1.35, z), .10, .09, 8, '#f4f1e8') for z in (-1.3, 1.3)]; [m.rod((s * 4.3, h, -1.3), (s * 4.3, h, 1.3), .035, .035, 6, '#b9b2a4') for h in (.5, 1.0)]; [m.box(s * (4.4 + .8 * i), -.3, 1.3, .11, 1.5, .11, '#8a6f50') for i in range(1, 6)]; [m.box(s * 6.4, h, 1.3, 4.1, .11, .05, '#9a8060') for h in (.35, .68, 1.0)]
+    return m
+
+
 @thing('luiperd', 420, .5)
 def ledge(far):      # a leopard that lies on a ledge of red rock (outcrop_kit's klipl, set at the same spot by climb.py) and watches the road; larger than life
     from swartberg.outcrop_kit import SHAPES, mesh
-    m = M(140); V = mesh(SHAPES['klipl'], .34)[0]; top = min(float(V[(np.abs(V[:, 0] - .2 * q) < .9) & (np.abs(V[:, 2]) < .4), 1].max()) for q in (-1, 1)); leopard(m, .1, top + .16, 0, math.radians(28), 2.5, far); return m
+    m = M(140); V = mesh(SHAPES['klipl'], .34)[0]; top = min(float(V[(np.abs(V[:, 0] - .2 * q) < .9) & (np.abs(V[:, 2]) < .4), 1].max()) for q in (-1, 1)); cat(m, .1 + .55 * math.sin(math.radians(48)), top - .10, .55 * math.cos(math.radians(48)), math.radians(48), 3.0, far); return m
+
+
+def cat(m, x, y, z, yaw, k, far):
+    """a leopard at rest: forelegs stretched out before it, haunches folded, head up, the tail laid round; flat rosettes on back, flanks, haunches and neck"""
+    c, s = math.cos(yaw), math.sin(yaw); w = lambda a, b, d: np.array((x + (a * c + d * s) * k, y + b * k, z + (-a * s + d * c) * k)); D = lambda a, b, d: np.array((a * c + d * s, b, -a * s + d * c)) * k; n = N(far, 12, 7); C, B, L, K, F = '#c9924e', '#b9803f', '#ecdcba', '#2a1c12', '#6b4322'
+    o = lambda p, u, v, q, col, sg_=n, rg=N(far, 8, 5): oval(m, w(*p), D(*u), D(*v), D(*q), col, sg_, rg); rod = lambda a, b, r0, r1, col=C: m.rod(w(*a), w(*b), r0 * k, r1 * k, N(far, 9, 6), col)
+    o((0, .19, 0), (.165, 0, 0), (0, .165, 0), (0, 0, .56), C); o((0, .11, -.02), (.155, 0, 0), (0, .11, 0), (0, 0, .50), L); o((0, .23, -.36), (.165, 0, 0), (0, .165, 0), (0, .05, .19), C); o((0, .18, -.49), (.11, 0, 0), (0, .14, 0), (0, 0, .09), L)
+    o((0, .36, -.52), (.105, 0, 0), (0, .15, -.09), (0, .06, .10), C); o((0, .50, -.63), (.108, 0, 0), (0, .10, 0), (0, 0, .125), C); o((0, .465, -.735), (.062, 0, 0), (0, .046, 0), (0, 0, .070), L); o((0, .492, -.79), (.024, 0, 0), (0, .017, 0), (0, 0, .018), K, 6, 4)
+    for q in (-1, 1):
+        o((q * .072, .585, -.60), (.034, 0, 0), (q * .012, .042, 0), (0, 0, .018), B, 7, 5); o((q * .050, .527, -.735), (.017, 0, 0), (0, .014, 0), (0, 0, .012), K, 6, 4); o((q * .036, .435, -.72), (.03, 0, 0), (0, .02, 0), (0, 0, .045), L, 6, 4)
+        o((q * .145, .15, .34), (.085, 0, 0), (0, .155, 0), (0, 0, .20), C); o((q * .19, .045, .16), (.05, 0, 0), (0, .042, 0), (0, 0, .15), C); o((q * .195, .035, .02), (.045, 0, 0), (0, .032, 0), (0, 0, .06), L, 7, 5)
+        rod((q * .115, .15, -.40), (q * .12, .055, -.66), .062, .048); rod((q * .12, .055, -.66), (q * .12, .04, -.90), .048, .040); o((q * .12, .037, -.93), (.047, 0, 0), (0, .034, 0), (0, 0, .062), L, 7, 5)
+    T = [(0, .12, .54), (.14, .05, .72), (.33, .035, .72), (.46, .05, .56), (.50, .10, .42)]; [rod(a, b, .040 - .004 * i, .036 - .004 * i, (C, C, B, K)[i]) for i, (a, b) in enumerate(zip(T, T[1:]))]
+    if far: return
+    R = np.random.default_rng(9)
+    def spots(p, ax, cnt, size, lo=-.2):      # flat marks on an ellipsoid (middle, three half axes), its upper part
+        p, ax = np.array(p, float), np.array(ax, float)
+        for i in range(cnt):
+            u = (i + .5) / cnt; h = 1 - u * (1 - lo); a = i * 2.39996 + R.uniform(-.2, .2); d = np.array((math.sqrt(max(0, 1 - h * h)) * math.cos(a), h, math.sqrt(max(0, 1 - h * h)) * math.sin(a))); g = d / ax; g /= np.linalg.norm(g); e = np.cross(g, (0, 0, 1)); e = e / np.linalg.norm(e) if np.linalg.norm(e) > .1 else np.array((1., 0, 0)); f = np.cross(g, e); r = size * R.uniform(.8, 1.2); q = p + d * ax + g * .002
+            oval(m, w(*q), D(*(e * r)), D(*(g * .006)), D(*(f * r * 1.15)), K, 7, 4); r > size * .85 and oval(m, w(*(q + g * .0035)), D(*(e * r * .5)), D(*(g * .006)), D(*(f * r * .55)), F, 6, 4)
+    spots((0, .19, 0), (.165, .165, .56), 78, .023); spots((0, .23, -.36), (.165, .165, .19), 26, .020); spots((0, .50, -.63), (.108, .10, .125), 26, .009, .1); spots((0, .37, -.52), (.108, .15, .11), 20, .014)
+    for q in (-1, 1): spots((q * .145, .15, .34), (.085, .155, .20), 30, .021, -.5)
 
 
 def baboon(m, x, y, z, yaw, k, far, sit=True, baby=False):
-    c, s = math.cos(yaw), math.sin(yaw); w = lambda a, b, d: np.array((x + (a * c + d * s) * k, y + b * k, z + (-a * s + d * c) * k)); D = lambda a, b, d: np.array((a * c + d * s, b, -a * s + d * c)) * k; n = N(far, 9, 6); C, C2, F = '#7d674c', '#8f785a', '#46382f'; o = lambda p, u, v, q, col: oval(m, w(*p), D(*u), D(*v), D(*q), col, n, N(far, 6, 4)); rod = lambda a, b, r, col=C: m.rod(w(*a), w(*b), r * k, r * .8 * k, n, col)
+    c, s = math.cos(yaw), math.sin(yaw); w = lambda a, b, d: np.array((x + (a * c + d * s) * k, y + b * k, z + (-a * s + d * c) * k)); D = lambda a, b, d: np.array((a * c + d * s, b, -a * s + d * c)) * k; n = N(far, 9, 6); C, C2, F = '#84704f', '#6b5940', '#46382f'; o = lambda p, u, v, q, col: oval(m, w(*p), D(*u), D(*v), D(*q), col, n, N(far, 6, 4)); rod = lambda a, b, r, col=C: m.rod(w(*a), w(*b), r * k, r * .8 * k, n, col)
     if sit:
-        o((0, .34, .06), (.20, 0, 0), (0, .34, -.05), (0, .05, .20), C); o((0, .60, -.02), (.22, 0, 0), (0, .20, 0), (0, 0, .18), C2); o((0, .84, -.12), (.105, 0, 0), (0, .115, 0), (0, 0, .12), C2); o((0, .79, -.27), (.055, 0, 0), (0, .052, 0), (0, 0, .12), F); [(rod((q * .17, .62, -.08), (q * .19, .34, -.24), .055), rod((q * .19, .34, -.24), (q * .13, .06, -.30), .045, F), o((q * .17, .12, -.12), (.075, 0, 0), (0, .10, 0), (0, 0, .19), C)) for q in (-1, 1)]; rod((0, .12, .24), (.10, .02, .62), .03)
-        o((0, .70, -.05), (.17, 0, 0), (0, .21, -.05), (0, .05, .15), C); [(o((q * .15, .15, .12), (.12, 0, 0), (0, .15, 0), (0, 0, .17), C2), o((q * .10, .885, -.10), (.022, 0, 0), (0, .034, 0), (0, 0, .026), F)) for q in (-1, 1)]; o((0, .885, -.215), (.075, 0, 0), (0, .022, 0), (0, 0, .03), F); o((0, .13, .27), (.075, 0, 0), (0, .05, 0), (0, 0, .03), '#8a5a4e')      # (the mane, the haunches, ears, brow)
+        o((0, .34, .06), (.20, 0, 0), (0, .34, -.05), (0, .05, .20), C); o((0, .60, -.02), (.22, 0, 0), (0, .20, 0), (0, 0, .18), C2); o((0, .84, -.12), (.105, 0, 0), (0, .115, 0), (0, 0, .12), C2); o((0, .79, -.27), (.050, 0, 0), (0, .046, .01), (0, -.03, .15), F); [(rod((q * .17, .62, -.08), (q * .19, .34, -.24), .055), rod((q * .19, .34, -.24), (q * .13, .06, -.30), .045, F), o((q * .17, .12, -.12), (.075, 0, 0), (0, .10, 0), (0, 0, .19), C)) for q in (-1, 1)]; rod((0, .12, .24), (.10, .02, .62), .03)
+        o((0, .70, -.05), (.17, 0, 0), (0, .21, -.05), (0, .05, .15), C); o((0, .44, -.09), (.13, 0, 0), (0, .25, -.02), (0, .02, .13), '#a08c68'); [(blade(m, w(math.sin(i * 2.4) * .17, .80 - .011 * i, -.04 + math.cos(i * 2.4) * .15), D(math.sin(i * 2.4) * .5, -1, math.cos(i * 2.4) * .5), .17 * k, .035 * k, tint(C if i % 3 else C2, .85 + .012 * (i % 20)), .1)) for i in range(0 if far else 40)]; [(o((q * .15, .15, .12), (.12, 0, 0), (0, .15, 0), (0, 0, .17), C2), o((q * .10, .885, -.10), (.022, 0, 0), (0, .034, 0), (0, 0, .026), F)) for q in (-1, 1)]; o((0, .885, -.215), (.075, 0, 0), (0, .022, 0), (0, 0, .03), F); o((0, .13, .27), (.075, 0, 0), (0, .05, 0), (0, 0, .03), '#8a5a4e')      # (the mane, the haunches, ears, brow)
     else:
         o((0, .56, .05), (.16, 0, 0), (0, .17, 0), (0, 0, .36), C); o((0, .66, -.26), (.19, 0, 0), (0, .20, 0), (0, 0, .19), C2); o((0, .74, -.48), (.10, 0, 0), (0, .11, 0), (0, 0, .12), C2); o((0, .68, -.63), (.052, 0, 0), (0, .05, 0), (0, 0, .12), F); [(rod((q * .10, .52, -.24), (q * .11, 0, -.28), .05), rod((q * .10, .52, .28), (q * .11, 0, .30), .055)) for q in (-1, 1)]; o((0, .70, -.34), (.15, 0, 0), (0, .16, 0), (0, 0, .17), C); [o((q * .095, .79, -.45), (.02, 0, 0), (0, .032, 0), (0, 0, .024), F) for q in (-1, 1)]; o((0, .785, -.57), (.07, 0, 0), (0, .02, 0), (0, 0, .03), F); rod((0, .64, .38), (0, .84, .54), .028); rod((0, .84, .54), (0, .42, .74), .024)
     if baby: o((0, .82 if not sit else .42, .02 if not sit else -.26), (.08, 0, 0), (0, .09, 0), (0, 0, .13), F)
