@@ -57,7 +57,6 @@ def semi(k):
         for s in (-1, 1):
             x = s * (W / 2 - 2.3); m.box(x, 0, -.35, 4.0, H, .7, brick); m.tri((x - 2.2, H, -.7), (x + 2.2, H, -.7), (x, H + 2.9, -.7), brick, (0, 0, -1)); [m.face((x + e * 2.4, H - .25, -.95), (x, H + 3.0, -.95), (x, H + 3.0, D / 2), (x + e * 2.4, H - .25, D / 2 - 3.4), [SLATE, TILE][k], (e, 1, 0)) for e in (-1, 1)]; [m.rod((x + e * 2.4, H - .3, -.96), (x, H + 2.95, -.96), .10, .10, 4, WHITE) for e in (-1, 1)]
             z = -.7; lit = .7 if m.R.random() < .7 else 0; m.win(x, 1.1, 1.9, 1.6, z, far, lit, lintel=band); m.win(x, H - .5, 1.2, 1.5, z, far, 0, lintel=band); door(m, s * 1.5, 1.0, 2.1, '#2f4a3a' if s > 0 else '#5a2a24', far); m.win(s * 1.5, 3.1, .9, 1.2, 0, far, lit, lintel=band); chimney(m, s * 1.6, H + 2.9, D / 2, 1.8, far, 1.0)
-            for e in (-1, 1): m.box(x + e * 1.95, 0, -.42, .24, H, .82, band) if not far else None
         m.box(0, 0, -3.4, W + 1, .8, .26, brick); m.box(0, .8, -3.4, W + 1.1, .1, .38, band); return m
     return f
 for _k in range(2): thing(f'mn_semi{_k}', reach=900, foot=.5)(semi(_k)); SIZE[f'mn_semi{_k}'] = (14.4, 9)

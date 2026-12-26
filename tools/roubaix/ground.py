@@ -19,7 +19,7 @@ smooth = lambda a, b, v: (lambda t: t * t * (3 - 2 * t))(np.clip((v - a) / (b - 
 HEAPS = [(3150, -300, 118, 205, 4), (2520, 330, 92, 190, 42), (1500, -640, 74, 170, 5), (3700, -620, 66, 150, 30)]
 def heap_at(k): m, r, h, w, t = HEAPS[k]; return np.array(off(m, r)), h, w, t
 # ---- the canal: from far on the right, beside the road from C20 on, away from it, under its bridge and off to the north-west
-CW, WATER = 24.0, 21.6      # its width; its level
+CW, WATER = 24.0, 23.3      # its width; its level
 def _canal():
     C = plan.C; m0, m1 = C[20] + 170, C[22] - 430; X = plan.CANAL_M; q = [off(m0, 2300, -500), off(m0, 900, -120), off(m0, 330, 30), off(m0 + 40, 95, 0)] + [off(m, 31) for m in np.arange(m0 + 150, m1, 60)] + [off(m1 + 60, 40), off(m1 + 170, 72), off(X, 78, -58), off(X, 0), off(X, -90, 52), off(X, -420, 170), off(X, -1500, 420), off(X, -3200, 300)]
     q = np.array(q); d = np.r_[0, np.cumsum(np.hypot(*np.diff(q, axis=0).T))]; from scipy.interpolate import PchipInterpolator; s = np.arange(0, d[-1], 8.0); return np.c_[PchipInterpolator(d, q[:, 0])(s), PchipInterpolator(d, q[:, 1])(s)]
@@ -59,7 +59,7 @@ def main():
         c, h, w_, top = heap_at(n); r = np.hypot(X - c[0], Y - c[1]); a = np.arctan2(Y - c[1], X - c[0]); g = 1 + .035 * np.sin(a * 11 + n) + .025 * np.sin(a * 23 + 2 * n) + .05 * (noise(a * 40, r * .2, 9, 20 + n) - .5); q = np.clip((w_ * g - r) / (w_ - top), 0, 1); hh = h * (q ** 1.12) * (1 - .0) ; hh = np.where(r < top * .9, np.minimum(hh, h * .985), hh); H = H + ndimage.gaussian_filter(hh * smooth(16, 45, D), .8)
     # ---- the canal: a bed 3 m deep between straight banks, a level towpath either side
     cT = cKDTree(CANAL); cn = np.zeros((ny, nx)) + 1e3; j0 = np.argwhere(ndimage.zoom(np.ones((1, 1)), 1)); mask = raster((ny, nx), x0, y1, [[tuple(p + 75 * n) for p, n in zip(CANAL, _norm(CANAL))] + [tuple(p - 75 * n) for p, n in zip(CANAL[::-1], _norm(CANAL)[::-1])]]); dd, _ = cT.query(np.c_[X[mask], Y[mask]]); cn[mask] = dd
-    bank = WATER + 2.3; tow = 1 - smooth(CW / 2 + 14, CW / 2 + 62, cn); H = H * (1 - tow) + np.where(D < 30, HR, np.clip(H, bank - .4, bank + .5)) * tow; H = np.where(cn < CW / 2 + 1.5, np.minimum(H, WATER - 3.0 * np.clip((CW / 2 + 1.5 - cn) / 3.0, 0, 1) + 2.0 * np.clip((cn - CW / 2 + .5) / 2, 0, 1)), H)
+    bank = WATER + .95; tow = 1 - smooth(CW / 2 + 14, CW / 2 + 62, cn); H = H * (1 - tow) + np.where(D < 30, HR, np.clip(H, bank - .4, bank + .5)) * tow; H = np.where(cn < CW / 2 + 1.5, np.minimum(H, WATER - 3.0 * np.clip((CW / 2 + 1.5 - cn) / 3.0, 0, 1) + .75 * np.clip((cn - CW / 2 + .5) / 2, 0, 1)), H)
     # ditches beside the fields' roads
     fld = ((m_ > plan.CH['fields'][0]) & (m_ < plan.CH['fields'][1])) | ((m_ > plan.CH['gold'][0]) & (m_ < plan.CH['gold'][1] - 60)) | ((m_ > plan.SECT['haveluy'][0]) & (m_ < plan.SECT['haveluy'][1])); H = H - .75 * np.exp(-((D - 11.5) / 2.6) ** 2) * fld
     g = open(os.path.join(B.ROOT, 'routes/parks/roubaix.gpx')).read(); pts = np.array([(float(p), float(q)) for p, q in re.findall(r'lat="([\d.-]+)" lon="([\d.-]+)"', g)])
@@ -82,7 +82,7 @@ def cover(X, Y, D, m, cn, x0, y1, nx, ny):
     k = 4; X, Y, D, m, cn = (q[::k, ::k] for q in (X, Y, D, m, cn)); C = np.full(X.shape, 5, np.uint8); C[noise(X, Y, 210, 11) > .78] = 4; big, small = woods(X, Y, D, m); C[small] = 1; C[big] = 1
     for a, b, w in ((0, plan.C[4] + 60, 170), (*plan.CH['village'], 95), (plan.C[21] - 200, plan.IN, 330)): C[(D < w) & (m >= a) & (m <= b) & (D < 329)] = 10
     C[np.hypot(X, Y) < 330] = 10
-    for n in range(len(HEAPS)): c, h, w, t = heap_at(n); C[np.hypot(X - c[0], Y - c[1]) < w + 30] = 6
+    for n in range(len(HEAPS)): c, h, w, t = heap_at(n); C[np.hypot(X - c[0], Y - c[1]) < w * 1.06] = 8
     C[cn < plan_canal() / 2 + 30] = 4; C[cn < plan_canal() / 2 + 4] = 11
     n_, w_ = plan.ll(x0, y1); s_, e_ = plan.ll(x0 + (nx - 1) * CELL, y1 - (ny - 1) * CELL); shed = plan.ll(*off(9000, 2300))
     H = {'format': 'bikefree-places-1', 'attribution': 'An invented plain (tools/roubaix/plan.py)', 'kinds': ['house', 'farm', 'barn', 'shed', 'church', 'chapel', 'apartments', 'hotel', 'commercial', 'public', 'garage', 'industrial', 'chalet', 'ruin'], 'roofs': ['gabled', 'hipped', 'flat', 'pyramidal', 'skillion'],

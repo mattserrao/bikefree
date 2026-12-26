@@ -23,9 +23,9 @@ def person(m, x=0, z=0, turn=0, y=0, k=1.0, shirt='#c8283a', legs='#26324a', hai
 @thing('cn_bridge', reach=3000)
 def canalbridge(far):
     """a riveted bowstring bridge, its road 44 m long; y 0: the road's height at its middle"""
-    m = K(1100); L2, W = 19.0, 5.6; g = '#4f6a66'; n = 8 if far else 14; X = np.linspace(-L2, L2, n + 1); Y = lambda z: 5.2 * (1 - (z / L2) ** 2)
-    drop = lambda z: -max(0, abs(z) - 14) * .045
-    for a, b in zip(X, X[1:]): m.box(0, -.95 + drop((a + b) / 2), (a + b) / 2, 2 * W + .4, .78, b - a + .02, '#565c5a')
+    from . import plan; m = K(1100); L2, W = 21.0, 5.6; g = '#4f6a66'; n = 8 if far else 14; X = np.linspace(-L2, L2, n + 1); Y = lambda z: 5.2 * (1 - (z / L2) ** 2)
+    H0 = plan.height(plan.CANAL_M); drop = lambda z: plan.height(plan.CANAL_M - z) - H0
+    for a, b in zip(X, X[1:]): m.box(0, -.95 + drop((a + b) / 2), (a + b) / 2, 2 * W + .4, .78, b - a + .02, '#565c5a'); m.face((-W, .10 + drop(a), a), (W, .10 + drop(a), a), (W, .10 + drop(b), b), (-W, .10 + drop(b), b), '#4c4b4a', (0, 1, 0)); m.face((-W, -.6, a), (W, -.6, a), (W, .10 + drop(a), a), (-W, .10 + drop(a), a), '#4c4b4a', (0, 0, -1)) if a == X[0] else None; m.face((-W, -.6, b), (W, -.6, b), (W, .10 + drop(b), b), (-W, .10 + drop(b), b), '#4c4b4a', (0, 0, 1)) if b == X[-1] else None; [m.face((e - .05, .115 + drop(a), a), (e + .05, .115 + drop(a), a), (e + .05, .115 + drop(b), b), (e - .05, .115 + drop(b), b), '#c9c4b8', (0, 1, 0)) for e in (0,) if int(round(a / 2.7)) % 2 == 0]
     for s in (-1, 1):
         for a, b in zip(X, X[1:]):
             m.rod((s * W, Y(a) + .15, a), (s * W, Y(b) + .15, b), .26, .26, 4, g); m.box(s * W, -.55 + drop(a), (a + b) / 2, .34, .75, b - a + .04, g)
@@ -33,13 +33,13 @@ def canalbridge(far):
         for z in np.arange(-L2 + .5, L2, 2.2 if not far else 6): m.box(s * (W - .28), -.1 + drop(z), z, .06, 1.2, .06, '#39464a')
         for y in (.45, 1.05): m.box(s * (W - .28), y, 0, .06, .06, 2 * L2, '#39464a')
         for z in (-1, 1): m.box(s * (W + .1), -4.6, z * (L2 + 1.0), 1.7, 5.7, 2.6, BRICK2); m.box(s * (W + .1), 1.1, z * (L2 + 1.0), 2.0, .3, 2.9, STONE); m.lathe(s * (W + .1), 1.4, z * (L2 + 1.0), [(.14, 0), (.09, .5), (.07, 2.2), (.02, 2.3)], 6, '#2c3436'); m.ball(s * (W + .1), 3.95, z * (L2 + 1.0), .3, '#ffe6b8', 8, .8)
-    for z in (-1, 1): m.box(0, -7.4, z * (L2 + .6), 2 * W + 1.6, 6.45, 3.2, BRICK); m.box(0, -.98, z * (L2 + .6), 2 * W + 1.8, .22, 3.4, STONE)
+    for z in (-1, 1): m.box(0, -7.4, z * (L2 + .6), 2 * W + 1.6, 6.45, 3.2, BRICK); m.box(0, -1.4, z * (L2 + .6), 2 * W + 1.8, .22, 3.4, STONE)
     for z in (-6.3, 0, 6.3): m.rod((-W, Y(z) + .1, z), (W, Y(z) + .1, z), .12, .12, 4, g) if Y(z) > 4.4 else None
     return m
 @thing('cn_quay', reach=900)
-def quay(far):      # 8 m of a canal's edge: old brick under a stone coping; y 0 the water, its top 2.3 m over it
-    m = K(1101); m.wall(-4.05, 4.05, -1.0, 2.05, 0, BRICK2, lo=.55, n=1 if far else 2); m.box(0, 2.05, .35, 8.1, .3, .95, STONE); m.F(-4.05, 4.05, -.1, .35, -.02, '#3c4234')
-    if not far: m.lathe(0, 2.35, .45, [(.17, 0), (.13, .32), (.22, .40), (.20, .5), (.02, .54)], 8, '#2c3032'); [m.box(-2.6, .3 + .3 * i, -.05, .5, .05, .08, '#3a3432') for i in range(6)]
+def quay(far):      # 8 m of a canal's edge: old brick under a stone coping; y 0 the water, its top 1 m over it
+    m = K(1101); m.wall(-4.05, 4.05, -1.0, .75, 0, BRICK2, lo=.55, n=1 if far else 2); m.box(0, .75, .35, 8.1, .3, .95, STONE); m.F(-4.05, 4.05, -.1, .35, -.02, '#3c4234')
+    if not far: m.lathe(0, 1.05, .45, [(.17, 0), (.13, .32), (.22, .40), (.20, .5), (.02, .54)], 8, '#2c3032'); [m.box(-2.6, .1 + .3 * i, -.05, .5, .05, .08, '#3a3432') for i in range(3)]
     return m
 def barge(k):
     def f(far):      # a freight barge of the north, 38 m: black hull, painted rail, hatches, the wheelhouse aft; y 0 the water
@@ -194,7 +194,7 @@ def wallad(k):
 for _k in range(4): thing(f'tw_ad{_k}', reach=600)(wallad(_k))
 def puddle(k):
     def f(far):      # standing water on the stones, the sky in it
-        m = K(1160 + k); R = np.random.default_rng(40 + k); n = 9 if far else 16; r = [1.0, 1.5, .8, 2.0][k]; P = [(r * (1 + .28 * math.sin(2 * t + k) + .16 * math.sin(5 * t + 2 * k)) * math.cos(t) * .62, r * (1 + .24 * math.sin(3 * t + k)) * math.sin(t) * 1.5) for t in np.linspace(0, 6.283, n + 1)[:-1]]; c = rgb('#3a3c3c'); m.add([(0, 0, 0)] + [(x, 0, z) for x, z in P], [(0, 1, 0)] * (n + 1), c, [i for j in range(n) for i in (0, (j + 1) % n + 1, j + 1)], 0, 1.0); return m
+        m = K(1160 + k); R = np.random.default_rng(40 + k); n = 9 if far else 16; r = [.62, .85, .5, 1.05][k]; P = [(r * (1 + .28 * math.sin(2 * t + k) + .16 * math.sin(5 * t + 2 * k)) * math.cos(t) * .5, r * (1 + .24 * math.sin(3 * t + k)) * math.sin(t) * 1.9) for t in np.linspace(0, 6.283, n + 1)[:-1]]; c = rgb('#33302c'); m.add([(0, 0, 0)] + [(x, 0, z) for x, z in P], [(0, 1, 0)] * (n + 1), c, [i for j in range(n) for i in (0, (j + 1) % n + 1, j + 1)], 0, .72); return m
     return f
 for _k in range(4): thing(f'pd_{_k}', reach=150)(puddle(_k))
 

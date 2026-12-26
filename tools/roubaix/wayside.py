@@ -20,7 +20,7 @@ def apply(S, api):
     Y.put('cn_bridge', at(CANAL_M), -ug(CANAL_M), y=height(CANAL_M) + .02, foot=False)
     # ---- the pit's edge, the rail bridge before the wood
     for m_, l, t in ((2210, 13, 8), (2620, -14, -6), (3420, 13, 4)): B('mn_wagon', m_, l, 'along', t + 90)
-    q = SECT['arenberg'][0] - 34; Y.put('hp_bridge', at(q), -ug(q), y=height(q), foot=False)
+    q = CH['forest'][0] + 158; Y.put('hp_bridge', at(q), -ug(q), y=height(q), foot=False)
     # ---- the open plain
     for m_, l in ((8480, 46), (10110, -52)): p = off(m_, l); f = -np.array(plan.H(250)); Y.put('fd_mill', p, f, m=m_); y = None; Y.items.append({'asset': 'fd_sails', 'atM': m(m_), 'll': way.ll(*(p + f * 4.7)), 'yaw': round(math.degrees(math.atan2(-f[0], f[1])), 1), 'spin': {'rpm': 3.2, 'up': 15.3}, 'foot': False}); Y.add(Point(*p).buffer(9))
     a, h = off(7350, 430), plan.H(338); f = np.array((-h[1], h[0]))      # the power line: across the plain, over the road between the plots
@@ -34,7 +34,7 @@ def apply(S, api):
     for (a, b), step in ((SECT['haveluy'], 21), ((SECT['arenberg'][0], SECT['arenberg'][1]), 17), (SECT['mons'], 26)):
         q = a + 12
         while q < b - 10:
-            l = R.choice((-2.5, -2.2, 2.3, 2.6, -1.7, 1.9)); Y.put(f'pd_{R.randrange(4) if abs(l) > 2 else 0}', off(q, l), ug(q), m=q, y=round(height(q) + .145, 3), foot=False, scale=round(R.uniform(.7, 1.0), 2)); q += step * R.uniform(.5, 1.5)
+            l = R.choice((-2.5, -2.2, 2.3, 2.6, -1.7, 1.9)); Y.put(f'pd_{R.randrange(4) if abs(l) > 2 else 0}', off(q, l), ug(q), m=q, y=round(height(q) + .145, 3), foot=False, scale=round(R.uniform(.75, 1.15), 2)); q += step * R.uniform(.5, 1.5)
     # ---- the crossroads: two corners and the straight between them turned into a fairground
     X0, X1 = C[16], C[17]      # its two corners
     P = [('rc_stand0', 13800, -15, 0), ('rc_stand1', 14010, 14.5, 0), ('rc_stand2', 14100, -15, 0), ('rc_stand0', 14230, 15, 0), ('rc_stand1', 14360, -15.5, 0), ('rc_stand2', 14560, 16, 0), ('rc_stand0', 14680, -15, 0)]
@@ -48,14 +48,14 @@ def apply(S, api):
             if not taken(p, 1.8) and plan.ROADT.query(p)[0] > 13: Y.put('rc_table' if R.random() < .6 else 'rc_queue', p, off(m_, 0) - p, m=m_); Y.add(Point(*p).buffer(2))
     for m_ in (13850, 13874, 13892, 14470, 14488, 14506): [B('rc_bales', m_ + e, 6.4 * (1 if m_ < 14000 else -1), 'road') for e in (-3.8, 0, 3.8)]
     TORCH = [(13730, 6.9, '#e8482e'), (13790, -7.1, '#f0c419'), (13930, 7.2, '#f0c419'), (14040, -7.0, '#2f7fd0'), (14080, 7.2, '#e8e4da'), (14200, -7.2, '#e8482e'), (14330, 7.0, '#f0c419'), (14410, -7.2, '#2f7fd0'), (14520, 7.4, '#e8482e'), (14600, -7.1, '#f0c419'), (14740, 7.2, '#e8482e'), (5150, -7.4, '#e8482e'), (5700, 7.4, '#f0c419'), (6250, -7.4, '#e8e4da'), (21420, 9.4, '#e8482e'), (21420, -9.4, '#f0c419')]
-    S['fanSmoke'] = [{'atM': m(a), 'right': b, 'color': c, 'highM': 9, 'wideM': 6.5, 'puffs': 34} for a, b, c in TORCH]
+    S['fanSmoke'] = [{'atM': m(a), 'right': b, 'color': c, 'highM': 15, 'wideM': 8, 'puffs': 46} for a, b, c in TORCH]
     S['roadDust'] = [{'fromM': m(SECT['arenberg'][0] - 60), 'toM': m(SECT['arenberg'][1] + 40), 'color': '#a9b4b4', 'amount': .55, 'highM': 3.4, 'wideM': 13}, {'fromM': m(SECT['arbre'][0] + 100), 'toM': m(SECT['arbre'][1]), 'color': '#d9bd92', 'amount': .75, 'highM': 2.6, 'wideM': 7}, {'fromM': m(SECT['hem'][0] - 30), 'toM': m(SECT['hem'][1] + 40), 'color': '#e6c08a', 'amount': 1, 'highM': 3.0, 'wideM': 8}]
     # ---- streets: lamps, pennants over the way, benches and tubs, painted walls
     def lamps(a, b, l, step=34):
         for i, q in enumerate(np.arange(a, b, step)):
             for sd in ((1, -1)[i % 2],): any(abs(m(q) - s['s']) < 8 for s in S['avenue']['streets']) or B('tw_lamp', q, sd * l, 'road')
     lamps(20, C[4] - 60, 6.1); lamps(11345, 12960, 6.0); lamps(19830, 20760, 6.0); lamps(20800, 21530, 9.2, 26)
-    for a, b, k, h, step in ((130, 470, '', 6.6, 34), (11620, 12900, '', 6.4, 31), (20140, 20760, '', 7.4, 38), (20830, 21500, '2', 8.6, 30)):
+    for a, b, k, h, step in ((150, 470, '', 6.6, 78), (11620, 12900, '', 6.4, 31), (20140, 20760, '', 7.4, 38), (20830, 21500, '2', 8.6, 30)):
         for q in np.arange(a, b, step): Y.put('tw_bunting' + k, at(q), ug(q), m=q, y=round(height(q) + h, 2), foot=False)
     for a, b, l in ((60, 2050, 6.2), (11350, 12950, 6.25), (19840, 20760, 6.25), (20810, 21500, 9.6)):
         q = a
