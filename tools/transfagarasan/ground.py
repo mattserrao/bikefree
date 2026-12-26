@@ -14,7 +14,7 @@ S = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((np.asarray(x, float
 RAW = '3075e44'      # main before the treatment: the raw land
 UPHILL = np.array([way.side_up(m) for m in np.arange(len(way.A)) * way.STEP]); T = cKDTree(way.XY); SEAT = (np.arange(len(way.A)) * way.STEP, way.A[:, 2] - .14)
 # level ground: from, to, metres right of the road from, to, over the road, how wide its slope
-PADS = [(24, 1300, -34, 34, -.16, 34), (plan.TERRACE[0], plan.TERRACE[1], -11, -3, -.10, 10), (plan.CHALET[0], plan.CHALET[1], 3, 46, -.4, 20), (30290, 30395, -12, -3, -.1, 12), (30380, 30650, 3, 15, -.12, 10), (30470, 30650, -24, -3, -.12, 18), (26095, 26165, -14, 14, -.12, 9)]
+PADS = [(24, 1300, -34, 34, -.16, 34), (10556, 10622, -26, -3, -.1, 16), (23880, 23930, -30, -3, -.1, 16), (14628, 14653, 3, 16, -.25, 10), (5730, 5757, 29, 40, -1.0, 8), (plan.TERRACE[0], plan.TERRACE[1], -11, -3, -.10, 10), (plan.CHALET[0], plan.CHALET[1], 3, 46, -.4, 20), (30290, 30395, -12, -3, -.1, 12), (30380, 30650, 3, 15, -.12, 10), (30470, 30650, -24, -3, -.12, 18), (26095, 26165, -14, 14, -.12, 9)]
 
 
 def near(x, y):
@@ -38,7 +38,7 @@ def falls(h, x, y, r):
     return h + (lip - h) * k
 
 
-DEEP = lambda m: (6.2 + 1.8 * np.sin(m / 170.)) * S(plan.LADDER[0], plan.LADDER[0] + 160, m) * (1 - S(plan.LADDER[1] - 90, plan.LADDER[1], m))
+DEEP = lambda m: (8.2 + 1.8 * np.sin(m / 170.)) * S(plan.LADDER[0], plan.LADDER[0] + 160, m) * (1 - S(plan.LADDER[1] - 90, plan.LADDER[1], m))
 def terraces(h, x, y, r, m, road):
     """the falling side of every leg cut back to its wall's foot, never lower than the leg below's own bank (as tools/stelvio/ground.py)"""
     out = h.copy(); near_ = (r < 32) & (m > plan.LADDER[0] - 20) & (m < plan.LADDER[1] + 20); p = np.c_[x[near_], y[near_]]
@@ -69,10 +69,10 @@ def lake(h, x, y, r):
 def shape(h, lat, lon):
     lat, lon = np.broadcast_to(lat, h.shape), np.broadcast_to(lon, h.shape); x, y = (lon - way.LO0) * KX, (lat - way.LA0) * K
     if x.max() < way.XY[:, 0].min() - 700 or x.min() > way.XY[:, 0].max() + 700 or y.max() < way.XY[:, 1].min() - 700: return h
-    r, m, side, road = near(x, y); h = falls(h, x, y, r); h = pads(h, x, y, r, m); h = streams(h, x, y, r); h = lake(h, x, y, r); h = terraces(h, x, y, r, m, road); smooth = np.interp(m, *SEAT)
+    r, m, side, road = near(x, y); h = falls(h, x, y, r); h = pads(h, x, y, r, m); h = streams(h, x, y, r); h = lake(h, x, y, r); smooth = np.interp(m, *SEAT)
     tun = np.zeros(h.shape, bool)
     for a, b in plan.TUNNELS: tun |= (m > a + 2) & (m < b - 2)
-    seat = S(15.5, 9.0, r); return h + (smooth - h) * np.where(tun, S(7, 5.5, r), seat)
+    seat = S(15.5, 9.0, r); h = h + (smooth - h) * np.where(tun, S(7, 5.5, r), seat); return terraces(h, x, y, r, m, road)      # (last: the land drops right behind the walls)
 
 
 def cells(G):
@@ -84,7 +84,7 @@ def cells(G):
 def cover():
     """village plots and ploughed earth to grass; high heath; the cable car from the chalet by the fall to the lake"""
     from far_cover import read, write
-    p = os.path.join(ROOT, PLACES); open(p, 'wb').write(subprocess.check_output(['git', '-C', ROOT, 'show', f'{RAW}:{PLACES}'])); magic, H, body = read(p); L = H['landcover']; a = np.frombuffer(body, np.uint8, L['nx'] * L['ny']).reshape(L['ny'], L['nx']).copy(); a[np.isin(a, (5, 10, 12))] = 4; J, I = np.mgrid[0:L['ny'], 0:L['nx']]; la, lo = L['north'] - (J + .5) * L['cellM'] / L['mlat'], L['west'] + (I + .5) * L['cellM'] / L['mlon']; x, y = (lo - way.LO0) * KX, (la - way.LA0) * K; a[plan.lake(x, y) < 1.05] = 11
+    p = os.path.join(ROOT, PLACES); open(p, 'wb').write(subprocess.check_output(['git', '-C', ROOT, 'show', f'{RAW}:{PLACES}'])); magic, H, body = read(p); L = H['landcover']; a = np.frombuffer(body, np.uint8, L['nx'] * L['ny']).reshape(L['ny'], L['nx']).copy(); a[np.isin(a, (5, 10, 12))] = 4; J, I = np.mgrid[0:L['ny'], 0:L['nx']]; la, lo = L['north'] - (J + .5) * L['cellM'] / L['mlat'], L['west'] + (I + .5) * L['cellM'] / L['mlon']; x, y = (lo - way.LO0) * KX, (la - way.LA0) * K; a[plan.lake(x, y) < 1.05] = 11; H_ = np.vectorize(way.ground)(la[::4, ::4], lo[::4, ::4]).repeat(4, 0).repeat(4, 1)[:a.shape[0], :a.shape[1]]; a[(H_ > 1290) & np.isin(a, (1, 3))] = 2      # (no beech above 1,300 m)
     from transfagarasan.cable import LINE
     H['lifts'] = [{'kind': 'gondola', 'name': 'Telecabina Bâlea', 'pts': [list(q) for q in LINE]}]; H['power'] = []; write(p, magic, H, a.tobytes(), NOTE); print('cover, cable car')
 

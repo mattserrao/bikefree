@@ -3,13 +3,14 @@
 import json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from transfagarasan import plan, way
+from transfagarasan.life import BEAR
 FALL = plan.ll(*plan.fall(18, 0)); LADDER = way.at(28800); LOW = way.at(26000); LAKE = plan.ll(*plan.LAKE)
 # name, from, to, place, its height over the ground there, turn at most, the rest
 LOOKS = [
-    ('The walled church', 640, 690, way.at(705, 38), 12, 34, dict(backM=2, wideDeg=2, easeM=30)), ('The mill', 5690, 5722, way.at(5742, 31), 2, 42, dict(backM=2.5, wideDeg=-4, easeM=26)), ('The fold in the beeches', 10500, 10544, way.at(10566, 17 if way.uphill(10560) == 'right' else -17), 1, 36, dict(backM=2.5, wideDeg=-4, easeM=26)),
-    ('The bear', 18600, 18636, way.at(18651, 8.4 if way.uphill(18650) == 'right' else -8.4), 1, 34, dict(backM=2.5, wideDeg=-8, easeM=24)),
+    ('The walled church', 640, 690, way.at(705, 38), 12, 34, dict(backM=2, wideDeg=2, easeM=30)), ('The mill', 5690, 5722, way.at(5742, 31), 2, 42, dict(backM=2.5, wideDeg=-4, easeM=26)), ('The fold in the beeches', 10500, 10544, way.at(10574, -15), 1, 36, dict(backM=2.5, wideDeg=-4, easeM=26)),
+    ('The bear', BEAR[0] - 50, BEAR[0] - 14, way.at(BEAR[0], -7.4 if BEAR[1] == 'left' else 7.4), 1, 34, dict(backM=2.5, wideDeg=-8, easeM=24)),
     ('The Bâlea fall', 22690, 22840, FALL, 40, 34, dict(backM=3, liftM=2, wideDeg=-18, downDeg=0, easeM=40)), ('Under the chalet', 22900, 23120, FALL, 30, 44, dict(backM=4, liftM=5, wideDeg=-8, downDeg=3, easeM=50)),
-    ('The whole ladder', 23560, 23810, LADDER, 60, 26, dict(backM=5, liftM=1.5, wideDeg=-30, downDeg=-13, easeM=50)), ('The ladder, close', 24900, 25040, LADDER, 0, 24, dict(backM=6, wideDeg=-10, downDeg=-3, easeM=40)),
+    ('The whole ladder', 23560, 23810, LADDER, 60, 26, dict(backM=8, liftM=24, wideDeg=-36, downDeg=-11, easeM=60)), ('The ladder, close', 24850, 25060, LADDER, 30, 24, dict(backM=5, liftM=14, wideDeg=-24, downDeg=-12, easeM=50)),
     ('Down over the bends', 27990, 28070, LOW, 0, 120, dict(backM=3, liftM=22, downDeg=9, wideDeg=4, easeM=40)), ('The whole road below', 29560, 29650, LOW, 0, 150, dict(backM=3, liftM=24, downDeg=9, wideDeg=4, easeM=40)),
     ('The lake', 30492, 30550, LAKE, 0, 40, dict(backM=3, liftM=2.5, wideDeg=4, easeM=30)),
 ]

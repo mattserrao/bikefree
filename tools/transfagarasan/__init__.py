@@ -8,4 +8,14 @@ PARTS = ('village', 'river', 'woods', 'cascade', 'ladder', 'lake', 'life')
 
 def dress(S, api):
     for p in PARTS: importlib.import_module(f'{__name__}.{p}').apply(S, api)
+    from . import way
+    side = lambda q: q['lat'] if q['side'] == 'right' else -q['lat']
+    def stands(q):      # boulders and heaps only where the slope lets them sit, barns and houses clear of every leg of the road
+        if 'll' in q: return True
+        if q['asset'].startswith('tf_stanca'): r = (1.2, 1.9, 2.8)[int(q['asset'][-1])] * q.get('scale', 1); k, near = way.rise(q['atM'], side(q), r); return k < .95 * r and near > r + 5.2
+        if q['asset'] == 'tf_sura': return min(way.metre(*way.at(q['atM'] + a, side(q) + b))[1] for a in (-9, 0, 9) for b in (-1, 10)) > 24
+        return True
+    S['roadKit']['items'] = [q for q in S['roadKit']['items'] if stands(q)]
+    for q in S['roadKit']['items']:      # (their place on the map as well: the ride check counts what it finds there)
+        if 'll' not in q and not q['asset'].startswith(('tf_trotuar', 'tf_pod', 'tf_gard', 'tf_nuiele', 'tf_tarc', 'tf_scara', 'sv_bachfels')): q['ll'] = [round(float(v), 7) for v in way.at(q['atM'], q['lat'] if q['side'] == 'right' else -q['lat'])]
     return S

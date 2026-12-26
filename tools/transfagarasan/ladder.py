@@ -18,7 +18,7 @@ def hill(side, a, b):
 
 FLOCK = 26300
 def apply(S, api):
-    it = adder(S); A, B = plan.LADDER; wall = {'color': '#928c7e', 'cope': '#c8c1b1', 'offM': 4.72, 'parapetM': .74, 'leanM': .4, 'verge': '#8b8064', 'maxM': 15, 'pierM': 0, 'minDropM': 1.0}
+    it = adder(S); A, B = plan.LADDER; wall = {'color': '#a8a191', 'cope': '#d4cdbd', 'offM': 4.72, 'parapetM': .74, 'leanM': .4, 'verge': '#8b8064', 'maxM': 12, 'pierM': 0, 'minDropM': 1.0}
     S['terraceWalls'] = [{'fromM': A, 'toM': B, 'side': sd, **wall, 'gaps': hill(sd, A, B)} for sd in ('left', 'right')]
     S['mountainRoad']['guardwalls'] = [{'fromM': a, 'toM': b, 'style': 'wbeam', 'dropM': 3, 'openAtBuildingsM': 14, 'tidy': True, 'minRunM': 24} for a, b in ((9000, 16780), (16880, 17850), (17950, 22530), (22650, plan.TERRACE[0] - 62), (23500, A - 6))]
     S['mountainRoad']['chevrons'] = {'fromM': 23000, 'chevronDeg': 50}; S['hairpinWalls'] = {'skip': [[A, B]]}; S['groundMesh'].update(easeM=[5.2, 24], terraces=[[a, b] for a, b in legs(A, B)])
@@ -29,6 +29,7 @@ def apply(S, api):
     S['herdCrossing'] = [{'atM': FLOCK + d, 'from': way.uphill(FLOCK), 'kind': ['sheep', 'sheep', 'sheepSuffolk'], 'count': 60, 'flock': True, 'fromLat': 15 + 2 * i, 'toLat': 9, 'leadM': 330, 'clearM': 60, 'fileM': 56, 'slantM': 22, 'scale': 1.15} for i, d in enumerate((-14, 6, 26))]
     S['herdSpots'] += [{'atM': m, 'side': way.uphill(m), 'lat': 13, 'kind': ['sheep', 'sheepSuffolk'], 'count': 24, 'flock': True, 'spreadM': 14, 'walk': .3, 'scale': 1.15} for m in (FLOCK - 60, FLOCK + 80)]
     people(S, (FLOCK - 40, way.uphill(FLOCK - 40), [8, 10], 3, 2, 'mixed', 'road'))
+    it('tf_stana', 23900, 'left', 16); [it('tf_tarc', 23912 + 4 * i, 'left', 9.5, foot=False) for i in range(5)]
     # boulders in the turf, and one thing at some bends
     import random; R = random.Random(1970)
     for k in range(120):

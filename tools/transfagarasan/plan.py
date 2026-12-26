@@ -9,10 +9,10 @@ ll = lambda x, y: (round(LA0 + y / K, 7), round(LO0 + x / KX, 7))
 # ---- the village: rows of houses, their yards level with the street
 VILLAGE = (24, 1290)
 # ---- the river (metre, metres right of the road, half the bed's width, how far the water lies under the road)
-RIVER = [(3560, -74, 5, 4), (3800, -46, 6, 3.4), (4100, -30, 6, 3.0), (4450, -25, 6.5, 3.0), (4800, -27, 6.5, 3.0), (5150, -23, 6.5, 3.4), (5370, -20, 6.5, 3.8), (5481, 0, 6.5, 4.4), (5590, 20, 6.5, 4.0), (5900, 22, 6.5, 3.4), (6200, 19, 6.5, 3.4), (6600, 25, 6.5, 4.4), (7000, 21, 6, 3.8), (7300, 21, 6, 3.8), (7460, 30, 5.5, 4.4), (7540, 62, 5, 4.6), (7575, 105, 5, 4.4)]
+RIVER = [(3560, -74, 5, 4), (3800, -46, 6, 3.4), (4100, -30, 6, 3.0), (4450, -25, 6.5, 3.0), (4800, -27, 6.5, 3.0), (5150, -23, 6.5, 3.4), (5430, -24, 6.5, 4.0), (5481, 0, 6.5, 4.4), (5532, 24, 6.5, 4.2), (5900, 22, 6.5, 3.4), (6200, 19, 6.5, 3.4), (6600, 25, 6.5, 4.4), (7000, 21, 6, 3.8), (7300, 21, 6, 3.8), (7460, 30, 5.5, 4.4), (7540, 62, 5, 4.6), (7575, 105, 5, 4.4)]
 # brooks that cross under the road: metre, half width, how far under the road, [metres right …] downstream
 BROOKS = [(3111, 5, 3.6, (150, 110, 70, 40, 15, 0, -15, -40, -75, -110)), (7135, 2.6, 3.4, (-46, -34, -22, -10, 0, 8, 15, 21)), (8183, 2.6, 3.6, (52, 40, 26, 12, 0, -12, -26, -44, -66))]
-BRIDGES = [(3095, 3127), (5462, 5500), (7124, 7146), (8172, 8194)]
+BRIDGES = [(3095, 3127), (5438, 5524), (7124, 7146), (8172, 8194)]
 TUNNELS = [(16800, 16858), (17872, 17930), (22556, 22636)]
 
 # ---- the Bâlea fall: its lip, the way the water runs, its height
@@ -50,7 +50,7 @@ def waters():
 
 def measure():
     m = np.arange(RIVER[0][0], RIVER[-1][0] + 1, 8.); r = np.array(RIVER, float); lat, half, deep = (np.interp(m, r[:, 0], r[:, k]) for k in (1, 2, 3)); k = np.hanning(11)[1:-1]; k /= k.sum(); soft = lambda a, n: a if not n else soft(np.convolve(np.pad(a, 4, mode='reflect', reflect_type='odd'), k, 'valid'), n - 1)
-    lat = soft(lat + 1.7 * np.sin(m / 57.) + 1.0 * np.sin(m / 21.), 1); R = np.array([way.row(a) for a in m]); fx, fy = soft(R[:, 3], 2), soft(R[:, 4], 2); a, b = R[:, 3], R[:, 4]
+    q = np.array([1, 2, 3, 2, 1]) / 9; lat = np.convolve(np.pad(lat + 1.7 * np.sin(m / 57.) + 1.0 * np.sin(m / 21.), 2, mode='edge'), q, 'valid'); R = np.array([way.row(a) for a in m]); fx, fy = soft(R[:, 3], 2), soft(R[:, 4], 2); a, b = R[:, 3], R[:, 4]
     x, y = (R[:, 1] - LO0) * KX + a * lat, (R[:, 0] - LA0) * K - b * lat; z = np.minimum.accumulate((R[:, 2] - deep)[::-1])[::-1]; out = {'Cârțișoara': np.c_[soft(x, 2), soft(y, 2), half, soft(z, 1)][::-1]}
     for m0, h, d, L in BROOKS:
         z0 = way.h(m0) - d; P = []

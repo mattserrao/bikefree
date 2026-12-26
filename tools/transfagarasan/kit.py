@@ -8,7 +8,7 @@ from roubaix.forms import K
 from linncove.kit import lump, person, hue
 import stelvio.street_kit as SV
 KIT, REACH, FOOT = {}, {}, {}
-TILE, TILE2, TILE3, PLINTH, STONE, STONED, STONEL, WOOD, WOODD, WOODL, GREYW, WHITE, CREAM, IRON, STRAW, STRAWD, GREEN, GLASS, SHINGLE = '#96503a', '#85452f', '#a35c42', '#8f897d', '#9b968b', '#6f6b63', '#bcb7ab', '#7a5233', '#503522', '#a37a50', '#857a6c', '#f0ebdf', '#e9dfc8', '#2c2f31', '#c2a055', '#96793c', '#4d6a30', '#2f3a40', '#5b5650'
+TILE, TILE2, TILE3, PLINTH, STONE, STONED, STONEL, WOOD, WOODD, WOODL, GREYW, WHITE, CREAM, IRON, STRAW, STRAWD, GREEN, GLASS, SHINGLE = '#96503a', '#85452f', '#a35c42', '#8f897d', '#9b968b', '#6f6b63', '#bcb7ab', '#7a5233', '#503522', '#a37a50', '#857a6c', '#f0ebdf', '#e9dfc8', '#2c2f31', '#a3874f', '#7d6636', '#4d6a30', '#2f3a40', '#5b5650'
 
 
 def thing(name, reach=150, foot=.5):
@@ -105,7 +105,7 @@ def ditchbridge(far): m = K(74); m.box(0, -.35, 0, 3.4, .42, 2.6, STONED); [m.bo
 
 
 @thing('tf_trotuar', 200, 0)
-def walk(far): m = K(75); m.box(0, -.5, 0, 7.1, .56, 1.7, '#a19a8c'); m.box(0, -.5, -.92, 7.1, .60, .16, STONEL); return m
+def walk(far): m = K(75); m.box(0, -.5, 0, 7.1, .56, 1.7, '#8f887a'); m.box(0, -.5, -.92, 7.1, .575, .16, '#9d968a'); return m
 
 
 @thing('tf_banca', 120)
@@ -129,8 +129,8 @@ def stork(far):      # a pole with a cartwheel on it, the great nest of sticks, 
 
 @thing('tf_capita', 320)
 def haystack(far):      # hay heaped round a pole, taller than a man, its foot drawn in
-    m = K(79); s = 16 if not far else 8; m.lathe(0, 0, 0, [(1.25, 0), (1.75, .7), (1.85, 1.4), (1.6, 2.3), (1.05, 3.2), (.42, 4.0), (.10, 4.35)], s, STRAW); i = 0
-    for j, v in enumerate(m.V): k = 1 + .07 * math.sin(7 * math.atan2(v[2], v[0]) + v[1] * 2) + .04 * math.sin(13 * math.atan2(v[2], v[0])); m.V[j] = np.array((v[0] * k, v[1], v[2] * k)); m.C[j] = m.C[j] * (.80 + .30 * min(1, v[1] / 3) + .10 * math.sin(11 * math.atan2(v[2], v[0]) + v[1]))
+    m = K(79); s = 16 if not far else 8; m.lathe(0, 0, 0, [(1.35, 0), (1.72, .5), (1.88, 1.0), (1.84, 1.5), (1.66, 2.1), (1.36, 2.7), (.98, 3.3), (.50, 3.9), (.12, 4.25)], s, STRAW); i = 0
+    for j, v in enumerate(m.V): k = 1 + .08 * math.sin(5 * math.atan2(v[2], v[0]) + v[1] * 2.6) + .06 * math.sin(11 * math.atan2(v[2], v[0]) - v[1] * 3.1); m.V[j] = np.array((v[0] * k, v[1], v[2] * k)); m.C[j] = m.C[j] * (.70 + .32 * min(1, v[1] / 3) + .16 * math.sin(9 * math.atan2(v[2], v[0]) + v[1] * 2.2))
     m.rod((0, 3.9, 0), (.05, 5.4, 0), .06, .04, 5, GREYW); [m.rod((math.cos(a) * 1.75, .0, math.sin(a) * 1.75), (math.cos(a) * .5, 3.9, math.sin(a) * .5), .03, .025, 4, GREYW) for a in (0.4, 2.5, 4.6)]; return m
 
 
@@ -191,6 +191,15 @@ def pavilion(far):      # a wooden lookout, eight-sided
 def windthrow(far):      # a spruce the storm has laid down: root plate up, bare broken limbs; along x, 15 m
     m = K(89); m.rod((-6.5, .75, 0), (8.5, .42, .8), .42, .14, 9 if not far else 5, '#6f5c4a'); m.lathe(-6.9, .9, 0, [(.02, 0), (1.5, .05), (1.75, .3), (1.1, .62), (.4, .8)], 11 if not far else 7, '#54402e', axis=(1, 0, 0)); R = m.R
     [m.rod((-6.8, .9, 0), (-7.2 + R.uniform(-.3, .3), .9 + math.sin(a) * R.uniform(1.7, 2.4), math.cos(a) * R.uniform(1.7, 2.4)), .13, .03, 4, '#5d4836') for a in np.linspace(-.3, 3.5, 11 if not far else 5)]; [m.rod((x, .68 - .02 * x, .05 * x), (x + .5, .7 + R.uniform(.5, 1.5), R.uniform(-1.4, 1.4)), .05, .015, 3, '#7d6b58') for x in np.linspace(-3.5, 7.4, 20 if not far else 8)]; return m
+
+
+@thing('tf_busteni', 320)
+def logs(far):      # beech logs in a neat stack between two posts, 6 m long, their cut ends to the road
+    m = K(91); r = .27; n = 0; [m.box(s * 2.5, -.3, z, .16, 2.9, .16, WOODD) for s in (-1, 1) for z in (.4, 4.6)]
+    for j in range(5):
+        for i in range(8 - j % 2):
+            x = -1.95 + (j % 2) * r + i * 2 * r; y = r + j * r * 1.75; z = m.R.uniform(-.18, .18); m.rod((x, y, z), (x, y, z + 5), r * .97, r * .93, 8 if not far else 5, hue('#8c877c', '#6f6a60', m.R.random())); m.lathe(x, y, z, [(r * .96, 0), (.01, .012)], 8 if not far else 5, hue('#cfa873', '#b98d58', m.R.random()), axis=(0, 0, -1))
+    return m
 
 
 @thing('tf_ciot', 130)
