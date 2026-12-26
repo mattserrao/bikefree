@@ -223,6 +223,20 @@ for _k in range(4): thing(f'pd_{_k}', reach=150)(puddle(_k))
 
 
 # ---------------------------------------------------------------------------------------------------------------- small finds
+@thing('fd_tower', reach=5000, foot=.5)
+def watertower(far):      # a water tower of the plain: a concrete stem that opens into a bowl, a door, a ring of windows
+    m = K(1170); n = 12 if far else 26; m.lathe(0, 0, 0, [(3.4, -1), (3.0, .5), (2.3, 6), (2.1, 17), (2.6, 21), (5.2, 25.5), (8.2, 28.6), (8.4, 29.4), (8.4, 33.6), (8.7, 33.8), (8.7, 34.4), (5.0, 36.0), (.2, 36.8)], n, '#c4bcab'); m.lathe(0, 30.0, 0, [(8.47, 0), (8.47, 2.6)], n, '#2d4a7a'); m.lathe(0, 24.6, 0, [(4.95, 0), (5.2, .5)], n, '#8f8778'); m.F(-.7, .7, .1, 2.5, -3.35, '#2f4a3a')
+    for t in np.linspace(0, 6.283, 13)[:-1]: m.rod((2.9 * math.cos(t), 1, 2.9 * math.sin(t)), (2.12 * math.cos(t), 17, 2.12 * math.sin(t)), .16, .13, 4, '#b3ab9a')
+    m.rod((0, 36.6, 0), (0, 42, 0), .09, .04, 4, '#5a6064'); return m
+@thing('fd_strawbike', reach=2200, foot=.6)
+def strawbike(far):      # a bicycle as high as a house, built of straw by the farmers for the race to see; its front looks along -z
+    m = K(1171); c, d = '#d8b24a', '#b98f34'; n = 12 if far else 24
+    for x in (-5.2, 5.2):
+        P = [(x + 3.9 * math.cos(t), 4.3 + 3.9 * math.sin(t)) for t in np.linspace(0, 2 * math.pi, n + 1)]
+        for k, ((a, b), (e, f)) in enumerate(zip(P, P[1:])): m.rod((a, b, 0), (e, f, 0), .52, .52, 6, c if k % 2 else d)
+        for t in np.linspace(0, math.pi, 5)[:-1]: m.rod((x - 3.5 * math.cos(t), 4.3 - 3.5 * math.sin(t), 0), (x + 3.5 * math.cos(t), 4.3 + 3.5 * math.sin(t), 0), .09, .09, 4, '#7a5a34')
+    for a, b, r in (((-5.2, 4.3), (-.9, 4.0), .4), ((-.9, 4.0), (-2.6, 10.2), .42), ((-5.2, 4.3), (-2.2, 9.0), .34), ((-2.3, 9.4), (4.0, 10.0), .42), ((-.9, 4.0), (4.2, 9.2), .42), ((5.2, 4.3), (3.7, 11.4), .42), ((3.7, 11.4), (5.4, 11.7), .34), ((5.4, 11.7), (5.7, 10.4), .30), ((-3.7, 10.5), (-1.4, 10.6), .42)): m.rod((*a, 0), (*b, 0), r, r, 6, c)
+    m.lathe(-.9, 4.0, -.3, [(1.0, 0), (1.0, .6), (.01, .6)], 14, d, axis=(0, 0, 1)); return m
 @thing('fn_pony', reach=600, foot=.6)
 def pony(far):      # an old pit pony, grey about the muzzle, looking over its fence
     m = K(1170); c = '#4a372c'; n = 7 if far else 11; m.lathe(0, 1.02, .72, [(.05, 0), (.34, .12), (.40, .5), (.36, 1.0), (.38, 1.35), (.10, 1.55)], n, c, axis=(0, .02, -1)); [m.rod((sx * .20, .05, z), (sx * .22, .95, z), .062, .12, 6, c) for sx in (-1, 1) for z in (-.55, .52)]; [m.lathe(sx * .20, 0, z, [(.085, 0), (.065, .12)], 6, '#2a2220') for sx in (-1, 1) for z in (-.55, .52)]; m.rod((0, 1.18, -.68), (0, 1.72, -1.10), .26, .16, n, c); m.rod((0, 1.76, -1.02), (0, 1.40, -1.58), .16, .09, n, c); m.ball(0, 1.38, -1.60, .095, '#9a8f84', 7); [m.rod((sx * .08, 1.86, -1.02), (sx * .10, 2.02, -1.02), .045, .01, 4, c) for sx in (-1, 1)]

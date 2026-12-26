@@ -874,7 +874,7 @@ export const MAPS = {
     climbs: [],
     // [roubaix treatment, 25 Dec 2026] a new road (tools/roubaix/plan.py): five sectors, each under a name of its own, so no time ridden on the old road stands beside a new one; the achievements keep their ids (kit hangs on them)
     sprints: [{ name: 'Pavé d’Haveluy', sub: 'Pavés ★★★', a: 2254, b: 3590, lengthM: 1250, maxAvg: 4 }, { name: 'Trouée d’Arenberg', sub: 'Pavés ★★★★★', a: 4179, b: 6575, lengthM: 2300, maxAvg: 4 }, { name: 'Pavé de Mons-en-Pévèle', sub: 'Pavés ★★★★★', a: 7472, b: 10376, lengthM: 2800, maxAvg: 4 },
-      { name: 'Pavé du Carrefour de l’Arbre', sub: 'Pavés ★★★★★', a: 13167, b: 15299, lengthM: 2050, maxAvg: 4 }, { name: 'Pavé de Hem', sub: 'Pavés ★★', a: 15648, b: 17361, lengthM: 1650, maxAvg: 4 }, { name: 'Le dernier tour', sub: 'Vélodrome', a: 21640, b: 22146, lengthM: 495, maxAvg: 4 }],
+      { name: 'Pavé du Carrefour de l’Arbre', sub: 'Pavés ★★★★★', a: 13167, b: 15299, lengthM: 2050, maxAvg: 4 }, { name: 'Pavé de Hem', sub: 'Pavés ★★', a: 15648, b: 17361, lengthM: 1650, maxAvg: 4 }, { name: 'Vélodrome', sub: 'Tour de piste', a: 21640, b: 22146, lengthM: 495, maxAvg: 4 }],
     achievements(ctx) {
       const A = [], { sets } = ctx;
       sets.secteurs = [ctx.atPoint('haveluy', 'Haveluy', 3500, 50), ctx.atPoint('arenberg', 'Trouée d’Arenberg', 6480, 50), ctx.atPoint('mons-en-pevele', 'Mons-en-Pévèle', 10290, 50), ctx.atPoint('carrefour-de-l-arbre', 'Carrefour de l’Arbre', 15220, 50), ctx.atPoint('hem', 'Hem', 17290, 50)];

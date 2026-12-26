@@ -22,23 +22,21 @@ def apply(S, api):
     for m_, l, t in ((2210, 13, 8), (2620, -14, -6), (3420, 13, 4)): B('mn_wagon', m_, l, 'along', t + 90)
     q = CH['forest'][0] + 158; Y.put('hp_bridge', at(q), -ug(q), y=round(plan.rode(q), 2), foot=False)
     # ---- the open plain
-    for m_, l in ((8480, 46), (10110, -52)): p = off(m_, l); f = -np.array(plan.H(250)); Y.put('fd_mill', p, f, m=m_); y = None; Y.items.append({'asset': 'fd_sails', 'atM': m(m_), 'll': way.ll(*(p + f * 4.7)), 'yaw': round(math.degrees(math.atan2(-f[0], f[1])), 1), 'spin': {'rpm': 3.2, 'up': 15.3}, 'foot': False}); Y.add(Point(*p).buffer(9))
+    for m_, l in ((8480, 40), (10110, -46)): p = off(m_, l); f = -np.array(plan.H(250)); Y.put('fd_mill', p, f, m=m_, scale=1.45); y = None; Y.items.append({'asset': 'fd_sails', 'atM': m(m_), 'll': way.ll(*(p + f * 4.7 * 1.45)), 'yaw': round(math.degrees(math.atan2(-f[0], f[1])), 1), 'spin': {'rpm': 3.2, 'up': 15.3 * 1.45}, 'scale': 1.45, 'foot': False}); Y.add(Point(*p).buffer(9))
     a, h = off(7350, 430), plan.H(338); f = np.array((-h[1], h[0]))      # the power line: across the plain, over the road between the plots
     for i in range(-2, 22): p = a + h * 240 * i; (plan.ROADT.query(p)[0] > 14) and Y.put('fd_pylon', p, f, m=plan.find(*p))
+    for a, m_, l in (('fd_tower', 7980, -58), ('fd_tower', 16250, 64), ('fd_tower', 19330, -70)): B(a, m_, l, 'road'); Y.add(Point(*off(m_, l)).buffer(9))
+    p = off(9060, -38); Y.put('fd_strawbike', p, off(8985, 0) - p, m=9060, scale=1.15); Y.add(Point(*p).buffer(10))
+    for m_, l in ((9040, -24), (9075, -26), (9090, -40), (16020, -14), (16060, 13), (16420, -13)): B('rc_bales', m_, l, 'road')
     for m_, l in ((7650, 9.5), (8700, -9.8), (9480, 9.6), (10560, -9.8), (13260, 9.8), (15640, -9.6), (16700, 9.8), (17480, -9.8)): B('fd_beets', m_, l, 'road')
     for m_, l, t in ((8130, 24, 30), (10250, -30, -50), (16140, 26, 70), (14950, -22, 12)): B('fd_tractor', m_, l, 'along', t)
-    for m_, l in ((9180, -11.5), (13980, 12.5), (15120, 12), (16620, -11.5)): B('fd_trailer', m_, l, 'road', 90 if l > 0 else -90)
+    for m_, l in ((8790, 11.8), (9180, -11.5), (9360, 11.8), (13980, 12.5), (16040, 11.5), (15120, 12), (16620, -11.5)): B('fd_trailer', m_, l, 'road', 90 if l > 0 else -90)
     for m_, l, a in ((8010, 70, 'vl_barn'), (9250, 85, 'vl_cense'), (10420, -88, 'vl_cense'), (15600, 64, 'vl_cense'), (16900, -76, 'vl_cense'), (16350, 92, 'vl_barn'), (7300, -72, 'vl_barn'), (13420, -86, 'vl_cense')): p = off(m_, l); f = off(m_, 0) - p; G = foot(p, f, 54 if 'cense' in a else 24, 50 if 'cense' in a else 13, 2); (not Y.hit(G)) and (Y.put(a, p, f, m=m_), Y.add(G))
     for p, k in ((off(9900, -1900), 1.0), (off(8200, 2100), 1.0), (off(16200, 1700), 1.0), (off(14500, -2300), 1.05)): Y.put('vl_church', p, (0, -1), m=plan.find(*p))      # other villages' spires on the horizon
-    # ---- puddles: in the coal, in the wood, thinning out over the plain
-    for (a, b), step in ((SECT['haveluy'], 21), ((SECT['arenberg'][0], SECT['arenberg'][1]), 17), (SECT['mons'], 26)):
-        q = a + 12
-        while q < b - 10:
-            l = R.choice((-2.5, -2.2, 2.3, 2.6, -1.7, 1.9)); Y.put(f'pd_{R.randrange(4) if abs(l) > 2 else 0}', off(q, l), ug(q), m=q, y=round(plan.rode(q) + .04, 3), foot=False, scale=round(R.uniform(.75, 1.15), 2)); q += step * R.uniform(.5, 1.5)
     # ---- the crossroads: two corners and the straight between them turned into a fairground
     X0, X1 = C[16], C[17]      # its two corners
     P = [('rc_stand0', 13800, -15, 0), ('rc_stand1', 14010, 14.5, 0), ('rc_stand2', 14100, -15, 0), ('rc_stand0', 14230, 15, 0), ('rc_stand1', 14360, -15.5, 0), ('rc_stand2', 14560, 16, 0), ('rc_stand0', 14680, -15, 0)]
-    for a, m_, l, t in P: B(a, m_, l, 'road', t); B('rc_queue', m_ + 1, l - math.copysign(3.6, l), 'away', 0); Y.add(Point(*off(m_, l + math.copysign(1.5, l))).buffer(5))
+    for a, m_, l, t in P: l += math.copysign(1.6, l); B(a, m_, l, 'road', t, scale=1.5); B('rc_queue', m_ + 1, l - math.copysign(4.8, l), 'away', 0); Y.add(Point(*off(m_, l + math.copysign(1.5, l))).buffer(5))
     for a, m_, l in (('rc_tent', 13905, 17), ('rc_tent', 14290, -17), ('rc_tent', 14440, 18)): B(a, m_, l, 'road'); Y.add(foot(off(m_, l), off(m_, 0) - off(m_, l), 16, 10, 1))
     m_ = 14150; l = 13.6; B('rc_dais', m_, l, 'road'); Y.add(foot(off(m_, l), off(m_, 0) - off(m_, l), 11, 8, 1))
     for k, e, o in ((5, 0, -1.5), (1, -3.4, .7), (4, -2.1, .6), (1, -.8, .7), (4, .6, .6), (3, 2.0, .7), (1, 3.3, .8), (0, -2.8, 2.4), (0, -.9, 2.5), (2, 1.3, 2.4), (3, 3.0, 2.5)): B(f'rc_band{k}', m_ + e, l + o + .4, 'road', turn=(180 if k == 5 else e * 3), up=.55 if o > -1 else 0, scale=1.12)
@@ -54,9 +52,9 @@ def apply(S, api):
     for a, m_, l in (('rc_tent', 13800, 36), ('rc_tent', 14020, -34), ('rc_tent', 14330, 38), ('rc_tent', 14560, -34), ('rc_stand1', 13900, -33), ('rc_stand2', 14400, 36), ('rc_stand0', 14060, 34), ('rc_stand2', 14720, 30), ('rc_screen', 14020, 27)):
         G = foot(off(m_, l), off(m_, 0) - off(m_, l), 15 if 'tent' in a else 8, 9 if 'tent' in a else 4, .5); (not Y.hit(G)) and (B(a, m_, l, 'road'), Y.add(G))
     for i, m_ in enumerate(np.arange(13690, 14900, 27)): p = off(m_, (9.4 if i % 2 else -9.4)); taken(p, .4) or Y.put('rc_flag%d' % (i % 4), p, ug(m_), m=m_)
-    TORCH = [(13730, 6.9, '#e8482e'), (13790, -7.1, '#f0c419'), (13930, 7.2, '#f0c419'), (14040, -7.0, '#2f7fd0'), (14080, 7.2, '#e8e4da'), (14200, -7.2, '#e8482e'), (14330, 7.0, '#f0c419'), (14410, -7.2, '#2f7fd0'), (14520, 7.4, '#e8482e'), (14600, -7.1, '#f0c419'), (14740, 7.2, '#e8482e'), (5150, -7.4, '#e8482e'), (5700, 7.4, '#f0c419'), (6250, -7.4, '#e8e4da'), (21420, 9.4, '#e8482e'), (21420, -9.4, '#f0c419')]
+    TORCH = [(13730, 6.9, '#e8482e'), (13790, -7.1, '#f0c419'), (13930, 7.2, '#f0c419'), (14040, -7.0, '#2f7fd0'), (14080, 7.2, '#e8e4da'), (14200, -7.2, '#e8482e'), (14330, 7.0, '#f0c419'), (14410, -7.2, '#2f7fd0'), (14520, 7.4, '#e8482e'), (14600, -7.1, '#f0c419'), (14740, 7.2, '#e8482e'), *((a, b, c) for a, b, c in zip((4420, 4980, 5110, 5240, 5380, 5520, 5660, 5800, 6150, 6420), (7.4, -7.4, 7.4, -7.4, 7.4, -7.4, 7.4, -7.4, 7.4, -7.4), ('#e8e4da', '#e8482e', '#e8482e', '#f0572e', '#e8482e', '#f0572e', '#e8482e', '#e8482e', '#e8e4da', '#f0c419'))), (21420, 9.4, '#e8482e'), (21420, -9.4, '#f0c419')]
     S['fanSmoke'] = [{'atM': m(a), 'right': b, 'color': c, 'highM': 15, 'wideM': 8, 'puffs': 46} for a, b, c in TORCH]
-    S['roadDust'] = [{'fromM': m(SECT['arenberg'][0] - 60), 'toM': m(SECT['arenberg'][1] + 40), 'color': '#a9b4b4', 'amount': .55, 'highM': 3.4, 'wideM': 13}, {'fromM': m(SECT['arbre'][0] + 100), 'toM': m(SECT['arbre'][1]), 'color': '#d9bd92', 'amount': .75, 'highM': 2.6, 'wideM': 7}, {'fromM': m(SECT['hem'][0] - 30), 'toM': m(SECT['hem'][1] + 40), 'color': '#e6c08a', 'amount': 1, 'highM': 3.0, 'wideM': 8}]
+    S['roadDust'] = [{'fromM': m(SECT['arenberg'][0] - 60), 'toM': m(SECT['arenberg'][1] + 40), 'color': '#a9b4b4', 'amount': .55, 'highM': 3.4, 'wideM': 13}, {'fromM': m(SECT['arbre'][0] + 100), 'toM': m(SECT['arbre'][1]), 'color': '#d9bd92', 'amount': 1.0, 'highM': 3.4, 'wideM': 9}, {'fromM': m(SECT['hem'][0] - 30), 'toM': m(SECT['hem'][1] + 40), 'color': '#ecc48a', 'amount': 1.6, 'highM': 4.4, 'wideM': 10}]
     # ---- streets: lamps, pennants over the way, benches and tubs, painted walls
     def lamps(a, b, l, step=34):
         for i, q in enumerate(np.arange(a, b, step)):

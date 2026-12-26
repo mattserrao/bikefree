@@ -16,9 +16,9 @@ def apply(S, api):
     R = S['raceDay'] = race(FINM, END, K, ['PAVÉS ♥', 'LE CARREFOUR', 'PLEIN NORD', 'ROUBAIX !'], 81, kom=[])
     A = {k: m(v) for k, v in dict(a0=A0, a1=A1).items()}
     for q in R['crowd']:
-        if q['name'] == 'Trouée d’Arenberg': q['barrier'] = True
+        if q['name'] == 'Trouée d’Arenberg': q['barrier'] = not (m(A0 + 800) < q['fromM'] < m(A0 + 1500))
         if q['name'].startswith('Secteur') or q['name'] == 'Mons-en-Pévèle': q['barrier'] = False
-    R.update(barriers=[{'fromM': 0, 'toM': m(290)}, {'fromM': A['a0'], 'toM': A['a1']}, {'fromM': m(X0), 'toM': m(X1)}, {'fromM': m(20800), 'toM': m(GATE_M - 12)}], noCrowd=[{'fromM': m(GATE_M - 10), 'toM': END}], bankM=1.0, ownArch=True, flags=FLAGS, startM=22, kmToGo=[20, 15, 10, 5, 3, 2], flammeRouge=True, helicopter=True, hats=.3, mild=True,
+    R.update(barriers=[{'fromM': 0, 'toM': m(290)}, {'fromM': A['a0'], 'toM': m(A0 + 760)}, {'fromM': m(A0 + 1640), 'toM': A['a1']}, {'fromM': m(X0), 'toM': m(X1)}, {'fromM': m(20800), 'toM': m(GATE_M - 12)}], noCrowd=[{'fromM': m(GATE_M - 10), 'toM': END}], bankM=1.0, ownArch=True, flags=FLAGS, startM=22, kmToGo=[20, 15, 10, 5, 3, 2], flammeRouge=True, helicopter=True, hats=.3, mild=True,
              cheers=['ALLEZ ALLEZ', 'VIVE LE VÉLO', 'COURAGE', 'À BLOC', 'CHAPEAU'], labels={'finish': 'ARRIVÉE', 'flamme': 'DERNIER KM', 'km': '{n} KM', 'start': 'DÉPART'},
              paint=[{'fromM': m(a), 'toM': m(b), 'perKm': 24, 'words': .85} for a, b in ((60, 420), (11600, 11900), (20820, 21500))])
     S['streetPeople'] = {'seed': 1896, 'smooth': True, 'kerbM': .5, 'zones': [{'fromM': m(a), 'toM': m(b), 'per100': n} for a, b, n in ((300, 1080, 5), (1240, 2060, 4), (11350, 11870, 7), (12190, 12950, 6), (19830, 20250, 9), (20490, 20780, 9))], 'look': {'caps': .2, 'jackets': .45, 'sleeves': .8, 'skirts': .1}}

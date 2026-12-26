@@ -14,7 +14,12 @@ def bank(m):      # how high the bank's lip stands
     m %= LAP; b = math.pi * RB; e = min(((m - c + LAP / 2) % LAP) - LAP / 2 for c in (0,)) if False else 0
     def into(a, z): return min(m - a, z - m) if a <= m <= z else -min((a - m) % LAP, (m - z) % LAP)
     return 1.5 + 2.9 * max(ease((into(LS, LS + b) + 16) / 34), ease((into(2 * LS + b, LAP) + 16) / 34))
-def lip(o, m): t = max(0, (o - O0) / (O1 - O0)); return bank(m) * t ** 1.45
+def lip(o, m): t = max(0, (o - O0) / (O1 - O0)); return bank(m) * t ** 1.45 * open_(m)
+_OP = {}
+def open_(m):      # 0 where the road comes in over it, 1 a good way off: there the bank flattens out
+    k = round(m % LAP, 2)
+    if k not in _OP: _OP[k] = ease((min(cutd(k, o) for o in (6.5, 8.5, O1)) - HALF + .4) / 15.)
+    return _OP[k]
 HOME, BACK = (47., 117.), (LS + math.pi * RB + 22, LS + math.pi * RB + 100)      # the two stands with roofs
 def tiers(m):      # steps, rise, depth
     m %= LAP
@@ -32,17 +37,15 @@ def snapped(Q): return sorted(set([round(v, 3) for v in Q if min(abs(v - e) for 
 def vtrack(far):
     m = K(700); Q = grid(4 if far else 2); OO = [O0, 4.0, 5.6, 7.3, 9.0, O1] if not far else [O0, 5.6, O1]; R = np.random.default_rng(3)
     for a, b in zip(Q, Q[1:]):
-        k = .93 + .12 * R.random(); mid = (a + b) / 2
+        k = .985 + .03 * R.random(); mid = (a + b) / 2
         for o, p in zip(OO, OO[1:]):
-            if cutd(mid, (o + p) / 2) < HALF: continue
             t = tint(CONC, k * (1.0 - .10 * (p - O0) / 8)); m.face(P3(a, o, lip(o, a) + .025), P3(b, o, lip(o, b) + .025), P3(b, p, lip(p, b) + .025), P3(a, p, lip(p, a) + .025), t, (0, 1, 0))
         for o, p in ((-4.6, -1.2), (-1.2, O0)): m.face(P3(a, o, .035), P3(b, o, .035), P3(b, p, .035), P3(a, p, .035), tint(CONC, k * (1.0 if o < -2 else 1.02)), (0, 1, 0))      # (the flat the riders use, over the road's own surface)
         if cutd(mid, 10.6) > HALF:      # the lip: a white rail over a low wall with painted boards
-            h0, h1 = bank(a), bank(b); c = [WHITE, '#22408c', '#c8283a', WHITE, '#f2cf1c', '#2f6fc0'][int(mid // 8) % 6]; q = lambda s_, o, y: P3(s_, o, y)
+            h0, h1 = bank(a), bank(b); l0, l1 = lip(O1, a) - .05, lip(O1, b) - .05; c = [WHITE, '#22408c', '#c8283a', WHITE, '#f2cf1c', '#2f6fc0'][int(mid // 8) % 6]; q = lambda s_, o, y: P3(s_, o, y)
             inn = np.array(track(mid, 0)[0] - track(mid, 1)[0]); to = (inn[0], 0, -inn[1])
-            m.face(q(a, O1, h0), q(b, O1, h1), q(b, O1, h1 + .95), q(a, O1, h0 + .95), c, to); m.face(q(a, O1 + .12, h0), q(b, O1 + .12, h1), q(b, O1 + .12, h1 + .95), q(a, O1 + .12, h0 + .95), tint(CONC2, .9), (-to[0], 0, -to[2])); m.face(q(a, O1 - .02, h0 + .95), q(b, O1 - .02, h1 + .95), q(b, O1 + .16, h1 + .95), q(a, O1 + .16, h0 + .95), WHITE, (0, 1, 0))
+            m.face(q(a, O1, l0), q(b, O1, l1), q(b, O1, h1 + .95), q(a, O1, h0 + .95), c, to); m.face(q(a, O1 + .12, h0), q(b, O1 + .12, h1), q(b, O1 + .12, h1 + .95), q(a, O1 + .12, h0 + .95), tint(CONC2, .9), (-to[0], 0, -to[2])); m.face(q(a, O1 - .02, h0 + .95), q(b, O1 - .02, h1 + .95), q(b, O1 + .16, h1 + .95), q(a, O1 + .16, h0 + .95), WHITE, (0, 1, 0))
         for o, w, c in ((-3.1, .95, '#5a93c4'), (-2.45, .10, '#2b2b2b'), (-.35, .07, '#2b2b2b'), (O0 - .1, .13, '#b4382e'), (6.4, .11, '#3a63a8')):      # the painted lines: the blue band inside, the black, the red, the stayers'
-            if o > 2 and cutd(mid, o) < HALF - .3: continue
             y = lambda s_, q_: (lip(q_, s_) if q_ > O0 else 0) + (.055 if o > -2 else .05); m.face(P3(a, o - w / 2, y(a, o - w / 2)), P3(b, o - w / 2, y(b, o - w / 2)), P3(b, o + w / 2, y(b, o + w / 2)), P3(a, o + w / 2, y(a, o + w / 2)), c, (0, 1, 0))
     # the finish: a white band and a black line from the grass to the lip
     f = plan.LINE_Y + LS / 2
@@ -96,8 +99,7 @@ def cutwalls(far):
         r = math.hypot(x, y + LS / 2); a = math.atan2(x, -(y + LS / 2)); return (math.pi / 2 - a) * -RB, r - RB
     def top(p):
         s_, o = ohere(p)
-        if o < O0: return None
-        if o < O1: return lip(o, s_) + (.95 if o > O1 - .7 else .05)
+        if o < O1 - .15: return None
         n, r, d = tiers(s_); i = min(n, max(0, int((o - O2) / d) + 1)); return bank(s_) + .45 + i * r + 1.05 if o < O2 + n * d + .6 else None
     N = np.c_[np.gradient(GP[:, 1]), -np.gradient(GP[:, 0])]; N /= np.hypot(*N.T)[:, None]
     for sd in (-1, 1):
@@ -116,11 +118,11 @@ def cutwalls(far):
     # its floor: concrete slabs from the gate to the track
     for i in range(0, len(GP) - 3, 3):
         if GM[i] < gate_at() - 9: continue
-        a, b = GP[i], GP[i + 3]; q = lambda p, j, w: (p[0] + N[j][0] * w, .05, -(p[1] + N[j][1] * w)); far_ = min(HALF + .1, 9)
+        a, b = GP[i], GP[i + 3]; q = lambda p, j, w: (p[0] + N[j][0] * w, .012, -(p[1] + N[j][1] * w)); far_ = min(HALF + .1, 9)
         for w0, w1 in ((-far_, 0), (0, far_)):
             c = [(p[0] + N[j][0] * w, p[1] + N[j][1] * w) for p, j, w in ((a, i, w0), (b, i + 3, w0), (b, i + 3, w1), (a, i, w1))]
-            if min(ohere(v)[1] for v in c) < -.6 : continue
-            m.face(q(a, i, w0), q(b, i + 3, w0), q(b, i + 3, w1), q(a, i, w1), tint(CONC, .95 + .05 * (i % 2)), (0, 1, 0))
+            if max(ohere(v)[1] for v in c) < O1: continue
+            m.face(q(a, i, w0), q(b, i + 3, w0), q(b, i + 3, w1), q(a, i, w1), tint(CONC, .97), (0, 1, 0))
     F = np.array([plan.at(v) for v in np.arange(gate_at() - 9, plan.IN + 12.1, 3.0)]); U = np.gradient(F, axis=0); U /= np.hypot(*U.T)[:, None]; M_ = np.c_[U[:, 1], -U[:, 0]]
     for i in range(len(F) - 1):      # and under it and the track's cut edge a second one, so that no gap opens on the way in
         q = lambda j, w: (F[j][0] + M_[j][0] * w, -.012, -(F[j][1] + M_[j][1] * w)); m.face(q(i, -6.5), q(i + 1, -6.5), q(i + 1, 7.2), q(i, 7.2), tint(CONC, .97), (0, 1, 0))
@@ -188,7 +190,7 @@ def mast(far):      # a floodlight mast, its bank of lamps lit
 @thing('vd_board', reach=900)
 def board(far):      # the great board over the bend: the last lap
     m = K(741); [m.lattice((x, 0, .6), (x, 7.2, .6), (1.2, .9), 4, '#5d6a6c', .09) for x in (-7, 7)]; m.box(0, 7.0, .3, 18.6, 6.4, .7, '#1e2a3a'); m.box(0, 6.7, .3, 19.2, .3, 1.0, WHITE); m.box(0, 13.4, .3, 19.2, .3, 1.0, WHITE)
-    m.word('DERNIER TOUR', 0, 10.4, -.08, 1.75, '#ffd46a', glow=.95, bold=.17); m.word('ALLEZ', -3.2, 7.75, -.08, 1.6, WHITE, glow=.75, bold=.17); m.F(2.2, 8.2, 7.7, 9.5, -.07, '#c8283a', .35)
+    m.word('ROUBAIX', 0, 10.3, -.08, 1.95, '#ffd46a', glow=.95, bold=.17); m.word('ALLEZ ALLEZ', 0, 7.75, -.08, 1.6, WHITE, glow=.75, bold=.17)
     return m
 
 

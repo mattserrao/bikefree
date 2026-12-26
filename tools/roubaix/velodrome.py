@@ -18,5 +18,5 @@ def apply(S, api):
     S['finishView'] = {'coastM': 30, 'brakeMps2': 4.0, 'lane': -.28, 'turnDeg': 70, 'side': 'left', 'swingS': 6, 'holdS': 4, 'arcM': 8, 'arcUpM': 4, 'liftM': 3.4, 'summaryDelayS': 30, 'pushM': -24, 'pitchDeg': 3, 'bearingDeg': 122}
     S['road']['floorM'] = [m(plan.GATE_M - 5), api['END'] + 60]      # (from the gate on the track's own concrete is the road: the game draws none)
     S.setdefault('viewLanes', []).append({'lat': la, 'lon': lo, 'widthM': 112})      # nothing grows on the track or its field
-    S['roadStub'] = {'lengthM': 4, 'markings': 'none'}
+    S.pop('roadStub', None)
     S['road']['colour'] = [[m(IN - 62), api['END'] + 60, '#a39a8c']]
