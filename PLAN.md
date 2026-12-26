@@ -4149,12 +4149,21 @@ One damp road surface with about 200 junctions, PPG Place as mirrored glass, the
 - [x] Shared engine: distance to the road line for trees and poles, heights kept for things at sea, homes by their front door, rock, wet roads, own weather on five routes, Uyuni's gold and mirror
 - [ ] Still open: famous sights, repeated faults, the weakest routes (Project doc route-audit-fixes-2026-12-23)
 
-## v1.122.0 — Lanzarote: the Pittsburgh treatment (branch `treat-timanfaya-test`, PR #368, 26 Dec)
+## v1.123.0 — Lanzarote: the Pittsburgh treatment (branch `treat-timanfaya-test`, PR #368, 26 Dec)
 
 - **The ride:** `timanfaya`, redrawn from a 42 km lap to 20.19 km one way, about 336 m up. White morning in Yaiza, a cactus garden with a windmill, La Geria's vines in their pits, a road through frozen lava, red craters and a camel train, a lava tunnel with a lake, salt pans and a lighthouse at sunset, El Golfo, then night beside a river of lava to the finish below an invented eruption.
 - **Built from one plan** (`tools/timanfaya/plan.py`) in `tools/timanfaya/`; the shared `tools/haleakala/template.json` is untouched. Last climb now "Into the fire" (new id, so old best times don't mix); the 42 km achievement is retired, not removed.
 - **New parts, off unless asked:** `lavaFire`, `lavaTube`, `lavaSea`, `winePits`, `saltPans`, `hornitos`, `shoreRock`, `camelTrain`, `lava-skin.js`, `canary-trees.js`, `bore.lit`. `ride_check` counts them.
 - **Review agent 22/30, own score 26/30 after the fixes.** Worst places about 290 draws and 2.7 M triangles with shadows. Phones stay in daylight. Not checked: real frame rate, a real phone, motion.
+
+## v1.122.0 — Roubaix: the Pittsburgh treatment (branch `treat-roubaix-test`, PR #369, 25–26 Dec)
+
+- Accepted by the owner on 26 Dec 2026. The road is redrawn whole on an invented plan (`tools/roubaix/plan.py`): 22.2 km, 46 m up. A brick pit town at grey dawn, slag heaps, five sectors of old cobbles, the dead straight forest between walls of fans, open fields with a storm along the horizon, a village, the crossroads turned into a fair, gold dust, the canal and its mills, Roubaix, then a gate and one whole 500 m lap of a packed old velodrome.
+- **Race, segments, achievements:** six timed stretches (five sectors and the track), the achievement ids kept.
+- **New parts, off unless asked:** `bowlCrowd` (a packed stadium that rises as the rider passes), `roadDust`, `roadKit.walls`, `road.pave` (old farm cobbles with ruts and standing water), `road.middle`, `road.floorM`, `vegetation.loneTrees`; in `routes.js` `road.even` and rain over 1 in `deck`; tree `northpoplar`. `ride_check` now counts kit things set down on the map.
+- **Flemish Ardennes** was made from the old Roubaix scene: it is kept in `tools/roubaix/template.json`.
+- **Review agent 18/30 before its fixes, own score 27/30 after them.** Heaviest measured place on High 142 draws, 2.5 M triangles with shadows. Not checked: real frame rate, a real phone, motion by eye.
+- [ ] Still weak: `ride_check` reports 3.5 km without change from km 4.1; phones get a sunny version without the storm.
 
 ## v1.121.0 — Erie Canal: the Pittsburgh treatment (branch `treat-eriecanal-test`, PR #376, 26 Dec)
 

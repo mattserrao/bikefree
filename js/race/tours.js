@@ -127,7 +127,7 @@ export const TOURS = [
   // [france, 15 Dec] (owner: "Alp is stage 3, and a flat, fast finish is stage 4"; "1. Ventoux 2. Include Montmartre 3. Yes. Keep it"
   // — the Alpine tour stays beside it) the cobbles, the white mountain, the 21 bends, Paris
   { id: 'tour-legendes', name: 'Tour des Légendes', where: 'France · cobbles, two mountains and Paris', region: 'France', image: 'routes/places/paris.webp', field: { size: 30, mode: 'teams' },
-    stages: [{ item: 'builtin-park-roubaix', name: 'Roubaix', sub: 'Three cobbled sectors, then a lap of the velodrome' }, { item: 'builtin-park-ventoux', name: 'Mont Ventoux', sub: 'Up to the white summit from Bédoin' },
+    stages: [{ item: 'builtin-park-roubaix', name: 'Roubaix', sub: 'Five cobbled sectors, then a lap of the velodrome' }, { item: 'builtin-park-ventoux', name: 'Mont Ventoux', sub: 'Up to the white summit from Bédoin' },
       { item: 'builtin-park-alpedhuez', name: 'Les 21 Virages', startM: 111020, km: 15.9, climbM: 1120, sub: "Le Bourg-d'Oisans → Alpe d'Huez, a summit finish" }, { item: 'builtin-park-paris', name: 'Paris', sub: 'Over Montmartre to the sprint on the Champs-Élysées' }] },
   { id: 'alpine', name: 'Alpine tour', where: 'France', region: 'France', image: 'routes/places/alpedhuez.webp', field: { size: 30, mode: 'teams' },
     stages: [{ item: 'builtin-park-alpedhuez', name: "Gap → Alpe d'Huez" }, { item: 'builtin-park-alpedhuez', name: 'Les 21 Virages', startM: 111020, km: 15.9, climbM: 1120, sub: "Le Bourg-d'Oisans → Alpe d'Huez, a summit finish" }] },
