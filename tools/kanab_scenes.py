@@ -120,7 +120,7 @@ def kanab():
 
 
 def buttevalley():
-    US89, GRAVEL, NORTH, PAVED = 800, 6700, 9010, 16860; rid = 'buttevalley'; L = line(rid); RANCH = ((2500, 'right'), (5750, 'left'), (11500, 'right'), (15650, 'left'))
+    US89, GRAVEL, NORTH, PAVED = 800, 6590, 9010, 16860; rid = 'buttevalley'; L = line(rid); RANCH = ((2500, 'right'), (5750, 'left'), (11500, 'right'), (15650, 'left'))
     S, END, FIN, R = land(rid, 'swartberg', 'Butte Valley', 'Utah, United States',
         'The last hour of a June day, and the light going red. East from Kanab on the highway, past the Three Sisters, then off onto the gravel: down one side of the valley and back up the other, with the two great Mittens standing over you. '
         'Under Merrick Butte, along the back road past Totem Spire, and up Johnson Canyon to a street of false fronts where the westerns were made. A country put together from the best of southern Utah.', 34004,
@@ -148,6 +148,9 @@ def buttevalley():
     S['paving'] = [pave(0, 470, 9, '#b8a894'), pave(FIN - 60, END, 9, '#b08e74')]
     old_town(S, [(20, 465, None, {}), (END - 205, END - 48, ['falsefront', 'falsefront', 'cottage'], {})], region='western', seed=84, sun=(11, 288), baked='golden', colours=GLOW, light=False)
     S['poles'] = {'side': 'left', 'spacingM': 52, 'lateralM': 9, 'gaps': [[0, 480], [4350, 4950], [GRAVEL, PAVED], [END - 260, END]]}; S['finishView'].update(bearingDeg=230, liftM=15, pushM=8, side='left', clearM=200)
+    # [buttevalley treatment, 26 Dec 2026] each part of the ride has a file of its own (tools/buttevalley/<part>.py: apply(S, api)); where everything lies: tools/buttevalley/plan.py
+    import importlib; api = {'END': END, 'FIN': FIN, 'UT': UT, 'R': R, 'L': L, 'rid': rid, 'row': row, 'pave': pave, 'crowd': crowd, 'pinned': pinned, 'zones': zones, 'old_town': old_town, 'open_view': open_view}
+    for part in ('light', 'land', 'road', 'life', 'finish'): importlib.import_module(f'buttevalley.{part}').apply(S, api)
     return S
 
 
