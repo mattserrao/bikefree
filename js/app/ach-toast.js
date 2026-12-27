@@ -1,5 +1,5 @@
 // [1.4.0] Achievement pop-ups (owner: "Achievement unlocks: need to linger 2x as long … bigger card with its icon"): a card
-// at the top centre with the achievement's icon, its name and what it was for, on screen 14 s (twice the 7 s toast);
+// at the top centre (bottom right on a computer: css/style.css) with the achievement's icon, its name and what it was for, on screen 14 s (twice the 7 s toast);
 // several at once stack (up to three; the oldest goes first).
 // (Part of the app: js/app.js imports every module in js/app/.)
 import { escapeHtml, inUnits } from './core.js';

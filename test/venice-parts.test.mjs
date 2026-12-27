@@ -7,7 +7,7 @@ import { TOURS } from '../js/race/tours.js';
 const read = (f) => readFileSync(new URL('../' + f, import.meta.url), 'utf8'), json = (f) => JSON.parse(read(f));
 
 test('only Venice asks for the water mirror, its own board words and a named street', () => {
-  assert.deepEqual(Object.entries(ENGINE_ROUTES).filter(([, q]) => q.sea?.mirror).map(([id]) => id), ['venice']);
+  assert.deepEqual(Object.entries(ENGINE_ROUTES).filter(([, q]) => q.sea?.mirror).map(([id]) => id).sort(), ['monaco', 'venice']);
   const S = json('routes/scenes/venice.json'); assert.equal(S.street.name, 'City houses'); assert.ok(S.raceDay.cheers.every((w) => w.length && !/italia/i.test(w)));
 });
 

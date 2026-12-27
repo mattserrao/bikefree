@@ -1736,6 +1736,14 @@ dialog:has(> form > .dlg-x) { position: fixed; }
 @media (min-width: 861px) { .setup[data-view="home"] header #profileBtn { display: none; } }
 /* [1.6.2] on the ride: an achievement's card under the top row of the HUD, not over the speed or the grade */
 body:has(#rideScreen:not([hidden])) .ach-toasts { top: calc(env(safe-area-inset-top) + 112px); width: min(400px, 56vw); }
+/* [monaco, 27 Dec 2026] (owner: unlocks "block a critical portion of the screen": on desktop, bottom right) over the power strip on a ride, in the menu's corner; the newest at the bottom. A phone keeps its own places */
+@media (min-width: 861px) and (min-height: 521px) {
+  .ach-toasts, body:has(#rideScreen:not([hidden])) .ach-toasts { left: auto; right: calc(env(safe-area-inset-right) + 20px); top: auto; bottom: 24px; transform: none; width: min(360px, 34vw); }
+  body:has(#rideScreen:not([hidden])) .ach-toasts { bottom: calc(var(--ride-strip-top, 200px) + 12px); }
+  .ach-toast { transform: translateX(16px); }
+}
+/* (a wide screen: beside the power panel, in the corner itself, over the profile) */
+@media (min-width: 1400px) and (min-height: 521px) { body:has(#rideScreen:not([hidden])) .ach-toasts { bottom: calc(var(--hud-strip-bottom, 88px) + 8px); } }
 /* a phone held upright: the open middle of the screen, clear of the HUD's panels */
 @media (max-width: 560px) and (orientation: portrait) { body:has(#rideScreen:not([hidden])) .ach-toasts { top: 46%; width: min(340px, 88vw); } }
 

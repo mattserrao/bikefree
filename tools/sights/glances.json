@@ -9104,5 +9104,59 @@
    "wideDeg": 8,
    "easeM": 36
   }
- ]
+ ],
+"monaco": [
+ {
+  "name": "The Casino",
+  "fromM": 728,
+  "toM": 874,
+  "lat": 43.739963,
+  "lon": 7.426495,
+  "topM": 70,
+  "maxDeg": 40,
+  "backM": 5,
+  "liftM": 2.2,
+  "wideDeg": 4,
+  "easeM": 42
+ },
+ {
+  "name": "The harbour from the tunnel",
+  "fromM": 1934,
+  "toM": 2022,
+  "lat": 43.734434,
+  "lon": 7.424254,
+  "topM": 12,
+  "maxDeg": 26,
+  "backM": 5,
+  "liftM": 2.4,
+  "wideDeg": 4,
+  "easeM": 42
+ },
+ {
+  "name": "The palace on the Rock",
+  "fromM": 2375,
+  "toM": 2480,
+  "lat": 43.731739,
+  "lon": 7.420698,
+  "topM": 82,
+  "maxDeg": 24,
+  "backM": 4,
+  "liftM": 1.8,
+  "wideDeg": 4,
+  "easeM": 42
+ },
+ {
+  "name": "The harbour",
+  "fromM": 2790,
+  "toM": 2860,
+  "lat": 43.734164,
+  "lon": 7.425746,
+  "topM": 14,
+  "maxDeg": 40,
+  "backM": 5,
+  "liftM": 2.6,
+  "wideDeg": 4,
+  "easeM": 42
+ }
+]
 }

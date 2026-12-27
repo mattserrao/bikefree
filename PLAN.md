@@ -4905,6 +4905,14 @@ Second route of the list. One session, no subagents. Scripts: `tools/london/` (g
 - **New, off unless a scene asks:** `iceBreaks`, `groundMesh.abreast` (no land through the walls of steep stacked legs), `iceTongues[].fineM`, `crackK`, `bandK`, `raceDay.kom[].arch: false`. Black-nosed sheep, marmots, broken granite and a cattle grid in `tools/furka/street_kit.py`.
 - Review 22/30 before its fixes, own score 27/30 after them. **Left:** the falling ice stands out little from the wall behind it, the brook at km 4.9 looks a bit flat, 1.2 km without anything large in the ride check (it does not count the walls).
 
+## v1.163.0 — Monaco, achievement pop-ups, menu pictures (branch `treat-monaco-test`, PR #409, 27 Dec)
+
+- **Monaco** (`monaco`), a new route: one lap of the street circuit, 3.34 km, 41 m of climbing, six laps in a race. Gold, sunset and night run over the six laps, with fireworks over the harbour on the last. The Casino stands left of its square (in life on the right), so that the climb looks straight at it. Built by `tools/monaco/` and `tools/riviera_scenes.py`. Review 19/30 before its fixes, own score 27 after them.
+- **Achievement pop-ups** sit at the bottom right on a computer; phones as before.
+- **Main menu:** route and race pictures (78) and the small pictures along each route (175) are drawn by the new engine. Maps that ride in the old engine (Osnabrück, Pittsburgh: Highlights, Côte des Brumes) keep theirs. `tools/build_previews.mjs` still draws with the old engine.
+- **New, off unless asked:** `rideLight.laps`, `bore.night`, `sea.mirror.spans`, `bowlCrowd.floodK`, `fireworks.duringRide`, `cityBlocks.dayGlass`, `ele_ring` in `tools/build_park_routes.py`.
+- **Left:** Casino small from km 0.76 on the first laps, yachts simple close up, the tunnel is the plainest stretch. Not checked: a full six-lap race, motion, frame rate, a real phone.
+
 ## v1.162.0 — Shared faults: one mend for every route (branch `shared-faults-test`, PR #410, 27 Dec)
 
 - Accepted by the owner on 27 Dec 2026. The first thirty route reviews named the same faults again and again; those with one cause in shared code are mended once, for all routes.

@@ -212,6 +212,9 @@ export const KIT_ITEMS = [
   { id: 'helmet-hajar', slot: 'helmet', name: "Hajar", how: 'Climb Jebel Jais from the first hairpin', unlock: [{ type: 'achievement', ids: ['jebeljais-climb'] }], color: '#e8623a' },
   { id: 'jersey-tundra', slot: 'jersey', name: "Autumn tundra", how: 'Finish at Polychrome Overlook', unlock: [{ type: 'achievement', ids: ['denali-stage'] }], a: '#a8322a', b: '#e0a23a', p: '#5a6f86', pattern: 'bands3' },
   { id: 'gloves-pretty', slot: 'gloves', name: "Pretty Rocks", how: 'Ride over Sable Pass and the Pretty Rocks bridge', unlock: [{ type: 'achievement', ids: ['denali-road'] }], color: '#c98a5a' },
+  // [monaco, 27 Dec 2026] the kerbs' red and white, the harbour at night
+  { id: 'jersey-riviera', slot: 'jersey', name: 'Principality', how: 'Finish six laps, or any lap, on the harbour in Monaco', unlock: [{ type: 'achievement', ids: ['monaco-stage'] }], a: '#c8202c', b: '#f7f5f0', p: '#e2b85a', pattern: 'sash' },
+  { id: 'glasses-riviera', slot: 'glasses', name: 'Harbour night', how: 'Ride past the five sights of Monaco', unlock: [{ type: 'achievement', ids: ['monaco-principaute'] }], color: '#2f5fa8' },
   // [venice, 24 Dec 2026] Burano's house fronts, a gondolier's stripes, the masks' gold
   { id: 'jersey-burano', slot: 'jersey', name: 'Burano', how: 'Finish in St Mark’s Square in Venice', unlock: [{ type: 'achievement', ids: ['venice-stage'] }], a: '#e0405a', b: '#1f9fb0', p: '#f4c23a', pattern: 'hoops' },
   { id: 'socks-gondolier', slot: 'socks', name: 'Gondolier', how: 'Ride past the five great sights of Venice', unlock: [{ type: 'achievement', ids: ['venice-canalazzo'] }], color: '#c8282f' },

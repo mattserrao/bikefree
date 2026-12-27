@@ -588,6 +588,12 @@ def build(key):
                 if d < 40: e2[i] = (e3[i] + e3[k]) / 2
             e3 = [sum(e2[(i + o) % n] * w for o, w in zip(range(-4, 5), (1, 2, 3, 4, 5, 4, 3, 2, 1))) / 25 for i in range(n)]
         eles = e3 + e3[:1]
+    elif park.get('ele_ring'):
+        # [monaco, 27 Dec 2026] a whole lap's heights given [[m, ele], …], no survey read (it has a city's houses in it); the last point is the first again
+        K = park['ele_ring']; end = sum(haversine(p, q) for p, q in zip(pts, pts[1:])); D = 0.0; eles = []
+        for i, p in enumerate(pts):
+            D += haversine(pts[i - 1], p) if i else 0.0; m = min(D, end) * K[-1][0] / end; j = max(0, min(len(K) - 2, next((k for k, q in enumerate(K) if q[0] >= m), len(K) - 1) - 1)); (c, x), (d, y) = K[j], K[j + 1]; eles.append(x + (y - x) * max(0, min(1, (m - c) / (d - c))))
+        eles[-1] = eles[0]
     else:
         eles = [max(park.get('min_ele', -1e9), elevation(lat, lon)) for lat, lon in pts]
     if not one and not oab:      # [kigali treatment, 25 Dec 2026] a lap's heights given over a stretch [[m, ele], …], eased out of the model's over 60 m at either end (as above for one-way roads)
