@@ -4,8 +4,8 @@ from .steppe import adder, herd, horses, kit, people, thing, yurt
 
 
 def apply(S, api):
-    it = adder(S); E = way.END; e = plan.xy(E); a, b = plan.ll(e[0] - 6500, e[1] + 12500), plan.ll(e[0] + 4600, e[1] + 12800); shore = lambda m: float(__import__('numpy').interp(m, *plan.EDGE))
-    S['farStorm'] = {'from': list(a), 'to': list(b), 'keys': [[24800, 0], [26600, .85], [27800, 1], [round(E), 1]], 'groundM': plan.LEVEL, 'baseM': 1750, 'topM': 6400, 'wideM': 17000, 'bow': .3, 'shadeM': 3200}
+    it = adder(S); E = way.END; e = plan.xy(E); a, b = plan.ll(e[0] - 6500, e[1] + 12500), plan.ll(e[0] + 2300, e[1] + 12800); shore = lambda m: float(__import__('numpy').interp(m, *plan.EDGE))
+    S['farStorm'] = {'from': list(a), 'to': list(b), 'keys': [[24800, 0], [26600, .85], [27800, 1], [round(E), 1]], 'groundM': plan.LEVEL, 'baseM': 1750, 'topM': 6400, 'wideM': 22000, 'bow': .3, 'shadeM': 3200}
     S['vista'] = {**S['vista'], 'clouds': {**S['vista']['clouds'], 'minM': 12000, 'maxM': 26000}}
     # across the road from the water
     for m, l, k, smoke in ((28470, 22, 'sk_boz', 1), (28488, 29, 'sk_boz2', 0), (28540, 21, 'sk_boz', 1), (28596, 24, 'sk_boz', 0), (29726, 22, 'sk_boz', 1), (29745, 29, 'sk_boz', 0), (29800, 21, 'sk_boz2', 1)): yurt(S, api, m, 'right', l, k, smoke)
@@ -13,13 +13,14 @@ def apply(S, api):
     for m, q in ((28120, 1), (28320, 2), (28860, 0), (29120, 3), (29560, 1), (29960, 2), (30180, 0), (30420, 3)): it(f'ks_kesek{q}', m, 'right', 14, rot=(m * 7) % 360, up=-.8); it('ks_tash2', m + 12, 'right', 17, rot=m % 360, up=-.4)
     horses(S, 28980, 'right', 24, 12, 20, 3); horses(S, 30300, 'right', 24, 9, 15, 2)
     # in the water and at its edge
-    horses(S, 28930, 'left', shore(28930) + 3, 8, 12, walk=0); horses(S, 30080, 'left', shore(30080) + 2, 7, 10, 2, walk=0)
+    horses(S, 28930, 'left', shore(28930) - 7, 8, 7, walk=0); horses(S, 30080, 'left', shore(30080) - 7, 7, 7, 2, walk=0)
     for m in range(28060, round(E) + 40, 26): it(f'ks_tash{(m // 26) % 3}', min(m, E - 2), 'left', shore(m) + ((m // 26) % 4) * 1.6 - 3, rot=m % 360, scale=.8 + .3 * ((m // 26) % 3))
     s = shore(28780); q = way.at(28780, -s + 5); it('ks_prichal', 28780, 'left', s - 5, face='away', y=round(plan.LEVEL + .62, 2)); it('ks_kayik', 28766, 'left', s - 5, rot=70); it('ks_kayik', 28757, 'left', s - 6, rot=55)
     # the tongue of land
     m, r, la, wi = plan.SPIT
-    for du, dv, k, smoke in ((-44, 2, 'sk_boz', 1), (-26, -5, 'sk_boz', 0), (-6, 3, 'sk_boz', 1), (14, -4, 'sk_boz2', 0), (34, 2, 'sk_boz', 1)): yurt(S, api, m + du, 'left', -r - dv, k, smoke)
-    horses(S, m + 58, 'left', -r + 4, 4, 6, walk=0)
+    for du, dv, k, smoke in ((-56, 2, 'sk_boz', 1), (-36, -6, 'sk_boz', 0), (-14, 4, 'sk_boz', 1), (8, -6, 'sk_boz2', 0), (30, 3, 'sk_boz', 1), (50, -3, 'sk_boz', 0)): yurt(S, api, m + du, 'left', -r - dv, k, smoke)
+    horses(S, m + 10, 'left', -r - 26, 7, 14, 2, walk=0); it('ks_kayik', m - 4, 'left', -r - 31, rot=80)
+    horses(S, E - 14, 'left', shore(E) - 14, 7, 8, 2, walk=0)
     # the last camp and the line
     for dm, l, k, smoke in ((-470, 24, 'sk_boz', 1), (-452, 29, 'sk_boz2', 0), (-400, 22, 'sk_boz', 1), (-318, 23, 'sk_boz', 0), (-302, 30, 'sk_boz', 1), (-236, 22, 'sk_boz', 1), (-160, 27, 'sk_boz2', 0), (-142, 34, 'sk_boz', 1)): yurt(S, api, E + dm, 'right', l, k, smoke)
     it('ks_altybakan', E - 355, 'right', 18); it('ks_kilem', E - 270, 'right', 14); [thing(S, api, q, E + dm, 'right', l, clearM=c) for q, dm, l, c in (('sk_at', -430, 13, 5), ('sk_dasturkon', -384, 11, 3), ('sk_kashaa', -540, 27, 9), ('sk_dasturkon', -216, 11, 3), ('sk_gaz', -196, 13, 4))]

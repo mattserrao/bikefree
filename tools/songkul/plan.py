@@ -11,7 +11,7 @@ CAMP = (20700, 21160)                # the great summer camp, both sides of a st
 GALLOP = (23260, 24380)              # the horsemen, on the right
 POND = (25840, -118, 150, 62, -3.4)  # a tarn beside the road: metre, metres right of the road (− left), half its length and breadth, its level against the road's
 SHORE = 27650                        # the bay lies beside the road from here on
-SPIT = (30800, -150, 80, 30)         # a tongue of land with yurts in the bay: metre, metres right (− left), half its length and breadth, along the road
+SPIT = (way.END - 72, -172, 86, 33)         # a tongue of land with yurts in the bay: metre, metres right (− left), half its length and breadth, along the road
 # the bay's edge, metres left of the road
 EDGE = ([26000, 27000, 27500, 27900, 28300, 28650, 29000, 29330, 29420, 29520, 29900, 30250, 30500, 30800, way.END, way.END + 400], [1500, 900, 330, 120, 56, 46, 60, 52, 46, 54, 46, 60, 52, 50, 46, 46])
 

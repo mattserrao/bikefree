@@ -12,7 +12,7 @@ KIT, REACH, FOOT = {}, {}, {}
 POLE, POLED, ROPE, FELT, FELTD, IRON, RED, BLUE, GOLD, GREEN, STONE, STONED = '#8f6f4c', '#6a5038', '#b8a888', '#efece2', '#cfc9ba', '#2d2c2b', '#b5352a', '#2f5f86', '#d9a636', '#4f7a42', '#9a948a', '#75706a'
 def boulder(m, *a, **k):      # Tourmalet's worn blocks in warmer, darker granite with paler beds
     i = len(m.C); worn(m, *a, **k); V = np.array(m.V[i:], float)
-    for j, v in enumerate(V): m.C[i + j] = np.array(m.C[i + j], float) * np.array((1.10, 1.04, .95)) * (.93 + .09 * math.sin(v[1] * 5 + v[0] * 1.3) + .08 * math.sin(v[0] * 3.1 + v[2] * 4.3 + v[1] * 2))
+    for j, v in enumerate(V): m.C[i + j] = np.array(m.C[i + j], float) * np.array((1.02, 1.01, .97)) * (.93 + .09 * math.sin(v[1] * 5 + v[0] * 1.3) + .08 * math.sin(v[0] * 3.1 + v[2] * 4.3 + v[1] * 2))
 def thing(name, reach=200, foot=.5):
     def f(fn): KIT[name] = fn; REACH[name] = reach; FOOT[name] = foot; return fn
     return f
@@ -100,7 +100,7 @@ def hunter(far):      # on a crag as tall as a man, his eagle on the raised glov
 
 for i, (h, w, a) in enumerate(((2.3, .52, .05), (1.8, .46, -.09), (2.7, .60, .03))):
     def stone(far, i=i, h=h, w=w, a=a):      # an old standing stone, roughly hewn, a face only just to be seen
-        m = K(30 + i); m.marks = False; TF.crag(m, (w, h * .74, w * .52), 700 + i, 24 if far else 120, '#a09a8e'); 
+        m = K(30 + i); TF.crag(m, (w, h * .74, w * .52), 700 + i, 24 if far else 120, '#a09a8e'); 
         for j, v in enumerate(m.V): m.V[j] = np.array((v[0] + v[1] * a, v[1], v[2]))
         return m
     thing(f'ks_balbal{i}', 300)(stone)
@@ -137,10 +137,10 @@ def stage(far):      # a landing stage: planks on posts, out over the water alon
 
 for i, (sz, sd) in enumerate((((3.4, 3.0, 2.6), 41), ((4.6, 3.9, 3.0), 57), ((2.6, 4.6, 2.2), 73), ((5.6, 2.7, 3.4), 91))):
     def rock(far, i=i, sz=sz, sd=sd):      # a crag out of the turf with its broken pieces round it
-        m = K(40 + i); m.marks = False; boulder(m, sz, sd, 1 if far else 3); [boulder(m, np.array(sz) * k, sd + 7 + j, 1 if far else 2, at=(math.cos(a) * sz[0] * 1.02, 0, math.sin(a) * sz[2] * 1.15)) for j, (a, k) in enumerate(((.5, .42), (2.5, .30), (3.6, .50), (5.2, .24)))]; return m
+        m = K(40 + i); boulder(m, sz, sd, 1 if far else 3); [boulder(m, np.array(sz) * k, sd + 7 + j, 1 if far else 2, at=(math.cos(a) * sz[0] * 1.02, 0, math.sin(a) * sz[2] * 1.15)) for j, (a, k) in enumerate(((.5, .42), (2.5, .30), (3.6, .50), (5.2, .24)))]; return m
     thing(f'ks_kesek{i}', 420)(rock)
 for i, sz in enumerate(((1.1, .75, .9), (1.6, 1.05, 1.3), (2.3, 1.4, 1.8))):
-    def small(far, i=i, sz=sz): m = K(60 + i); m.marks = False; boulder(m, sz, 160 + i, 1 if far else 2); far or [boulder(m, np.array(sz) * k, 170 + i * 5 + j, 1, at=(math.cos(a) * sz[0] * 1.2, 0, math.sin(a) * sz[2] * 1.2)) for j, (a, k) in enumerate(((.6, .34), (3.1, .26)))]; return m
+    def small(far, i=i, sz=sz): m = K(60 + i); boulder(m, sz, 160 + i, 1 if far else 2); far or [boulder(m, np.array(sz) * k, 170 + i * 5 + j, 1, at=(math.cos(a) * sz[0] * 1.2, 0, math.sin(a) * sz[2] * 1.2)) for j, (a, k) in enumerate(((.6, .34), (3.1, .26)))]; return m
     thing(f'ks_tash{i}', 240)(small)
 for n in ('tf_capita', 'tf_gard'): KIT[n], REACH[n], FOOT[n] = TF.KIT[n], TF.REACH[n], TF.FOOT[n]
 KIT['sv_wimpel'], REACH['sv_wimpel'], FOOT['sv_wimpel'] = TF.KIT['sv_wimpel'], TF.REACH['sv_wimpel'], TF.FOOT['sv_wimpel']

@@ -19,7 +19,7 @@ LOOKS = [
     ('First sight of the lake', 26640, 27120, FIRST, 0, 30, dict(backM=4, liftM=5, downDeg=0, wideDeg=2, easeM=90)),
     ('Beside the water', 27960, 29420, BAY, 0, 27, dict(backM=3, liftM=3.6, downDeg=3, wideDeg=5, easeM=110)),
     ('The wide lake', 29680, 30440, FAR, 0, 38, dict(backM=4, liftM=5, downDeg=4, wideDeg=6, easeM=100)),
-    ('The yurts in the bay', 30640, 31000, way.at(30930, -150), 0, 38, dict(backM=3, liftM=4, downDeg=2, wideDeg=5, easeM=70)),
+    ('The yurts in the bay', 30640, 31000, way.at(way.END - 72, -172), 0, 38, dict(backM=3, liftM=4, downDeg=2, wideDeg=5, easeM=70)),
 ]
 
 

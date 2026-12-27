@@ -5,7 +5,7 @@ KIT = 'models/songkul/street.json'
 SHORE = 28000
 
 
-def kit(S): return S.setdefault('roadKit', {'kit': KIT, 'items': [], 'lie': {'sv_wimpel': 6, 'tf_gard': 4}})['items']
+def kit(S): return S.setdefault('roadKit', {'kit': KIT, 'walls': True, 'items': [], 'lie': {'sv_wimpel': 6, 'tf_gard': 4}})['items']
 def adder(S):
     T = kit(S)
     def it(a, m, sd, lat, **o): T.append({'asset': a, 'atM': round(m, 1), 'side': sd, 'lat': round(lat, 1), 'll': [round(float(v), 7) for v in way.at(m, lat if sd == 'right' else -lat)], **o})
@@ -66,7 +66,7 @@ def apply(S, api):
 
     # the flock: three files, one after the other, well ahead of the rider
     F = plan.FLOCK; sd = 'left'
-    S['herdCrossing'] = [{'atM': F + d, 'from': sd, 'kind': ['sheep', 'sheep', 'sheepSuffolk'], 'count': 58, 'flock': True, 'fromLat': 14 + 3 * i, 'toLat': 11 + 2 * i, 'leadM': 200 - 22 * i, 'clearM': 62 - 9 * i, 'fileM': 38, 'slantM': 20, 'scale': 1.15} for i, d in enumerate((-20, -6, 8))]
+    S['herdCrossing'] = [{'atM': F + d, 'from': sd, 'kind': ['sheep', 'sheep', 'sheepSuffolk'], 'count': 58, 'flock': True, 'fromLat': 14 + 3 * i, 'toLat': 11 + 2 * i, 'leadM': 160 - 16 * i, 'clearM': 45 - 4 * i, 'fileM': 38, 'slantM': 20, 'scale': 1.15} for i, d in enumerate((-20, -6, 8))]
     herd(S, F - 96, 'left', 18, ['sheep', 'sheepSuffolk'], 26, 15, flock=True); herd(S, F + 40, 'right', 22, ['sheep', 'goatBrown'], 22, 14, flock=True); herd(S, F - 44, 'left', 11, ['chabanGrey'], 1, 2, walk=0); herd(S, F + 22, 'right', 12, ['chabanBay'], 1, 2, walk=0); herd(S, F - 60, 'right', 9, ['mountainDog'], 2, 5, scale=1.25)
 
     # the great summer camp
