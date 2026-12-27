@@ -46,7 +46,7 @@ def nuwaraeliya():
     zones(S, (0, 700, {'surface': 'patched', 'tone': 1.1}), (700, TOWN, {'surface': 'worn', 'tone': 1.14, 'patches': .25}), (TOWN, END, {'surface': 'fresh', 'tone': 1.08, 'pavedM': 8, 'edges': True}))
     climbs(S, ('Ramboda Pass', 1000, TOP))
     S['mountainRoad'].update(guardwalls=[{'fromM': 900, 'toM': TOP - 300, 'dropM': 3.2, 'openAtBuildingsM': 12, 'segmentM': 6, 'stones': ['#a39c8c', '#928b7c', '#b0a896']}], waterfalls=[], culverts={'fromM': 600, 'toM': TOP, 'minDepthM': 3, 'maxCount': 18}); S['hairpinWalls'] = {'minDropM': 1, 'parapetM': .5, 'color': '#9a9282', 'courses': True}
-    S['raceDay'] = LK.race(FIN, END, [crowd(0, 200, .5, 2, .85, 'Ramboda'), crowd(PAL - 60, PAL + 60, .3, 1, .8, 'Palagolla'), crowd(LAB - 120, LAB + 120, .6, 2, .9, 'Labookellie'), crowd(TOP - 140, TOP + 40, .7, 2, .92, 'The top of the road'), crowd(FIN - 260, END, 1.2, 3, .96, 'Nuwara Eliya')],
+    S['raceDay'] = LK.race(FIN, END, [crowd(0, 200, .5, 2, .85, 'Ramboda'), crowd(PAL - 60, PAL + 60, .3, 1, .8, 'Palagolla'), crowd(LAB - 120, LAB + 120, .6, 2, .9, 'Labookellie'), crowd(TOP - 140, TOP + 40, .5, 2, .92, 'The top of the road'), crowd(FIN - 260, END, 1.2, 3, .96, 'Nuwara Eliya')],
                            ['RAMBODA', 'TWO LEAVES', 'AND A BUD', 'NUWARA ELIYA'], 33001, kom=[(TOP, 'The top of the road')])
     S['boards'] = boards(LK, ('info', 60, 'Tea Country Classic', (f'Nuwara Eliya {END / 1000:.1f} km',)), ('town', 120, 'Ramboda', ()), ('info', 1180, 'Ramboda Falls', ('300 m',)), ('town', PAL - 120, 'Palagolla', ()), ('info', 6000, 'Nuwara Eliya', ('14 km',)), ('info', LAB - 420, 'Labookellie', ('Tea factory', '400 m')), ('info', 12700, 'Nuwara Eliya', ('8 km',)),
                          ('col', TOP, 'The top of the road', 2012), ('town', TOWN - 60, 'Nuwara Eliya', ()))
@@ -68,7 +68,7 @@ def nuwaraeliya():
     S['finishView'].update(bearingDeg=150, liftM=12)
     S.pop('relief', None)      # (the grid is used as surveyed: tools/relief.py is not run on it)
     S['qcAccept'] = [{'check': 'path-jog', 'fromM': 15770, 'toM': 15870, 'why': 'a tight bend, as mapped (looked at: it rides as a corner)'}, {'check': 'heading-jitter', 'fromM': 16780, 'toM': 16880, 'why': 'a tight bend, as mapped (looked at: it rides as a corner)'}, {'check': 'path-jog', 'fromM': 17830, 'toM': 17930, 'why': 'a tight bend, as mapped (looked at: it rides as a corner)'}]      # (each spot looked at in the engine, 22 Dec 2026)
-    return S
+    from nuwaraeliya import dress; return dress(S, dict(END=END, FIN=FIN, R=R, put=put, row=row, LK=LK))      # [nuwaraeliya treatment, 26 Dec 2026] the route's own parts (tools/nuwaraeliya/)
 
 
 # (which piece of hillside the falls come down: metre, side, metres off the road to the foot of the rock)

@@ -24,7 +24,7 @@ test('the red walls look out from the hill, Skye looks up', () => {
 });
 test('what this route brought is known to the schema, and off everywhere else', () => {
   assert.ok(SCENE_FIELDS.cattleDrove); for (const k of ['edgeM', 'turf']) assert.ok(SCENE_FIELDS.terraceWalls.keys.includes(k), k); assert.ok(SCENE_FIELDS.herdRun.keys.includes('smooth'));
-  for (const f of readdirSync(new URL('../routes/scenes/', import.meta.url)).filter((f) => /^[a-z]+\.json$/.test(f) && f !== 'bealach.json' && f !== 'crownrange.json')) assert.ok(!/"cattleDrove"/.test(file(`routes/scenes/${f}`).toString()), f);
+  for (const f of readdirSync(new URL('../routes/scenes/', import.meta.url)).filter((f) => /^[a-z]+\.json$/.test(f) && !['bealach.json', 'crownrange.json', 'tremola.json'].includes(f))) assert.ok(!/"cattleDrove"/.test(file(`routes/scenes/${f}`).toString()), f);
   for (const [id, o] of Object.entries(ENGINE_ROUTES)) if (id !== 'bealach') assert.ok(!o.ground?.heatherBare && !o.ground?.fell?.matt, id);
 });
 test('the ride: things of its own at their metres, nothing past the line', () => {

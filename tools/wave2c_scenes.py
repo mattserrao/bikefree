@@ -83,6 +83,11 @@ def jebeljais():
     S['finishView'].update(bearingDeg=145, liftM=16, side='right', pitchDeg=-6, turnDeg=60)
     S.pop('relief', None)      # (the grid is used as surveyed: tools/relief.py is not run on it)
     S['qcAccept'] = [{'check': 'verge-wall', 'fromM': 3600, 'toM': 3720, 'why': 'the road’s own rock cutting'}, {'check': 'verge-wall', 'fromM': 21100, 'toM': 21280, 'why': 'the road’s own rock cutting'}, {'check': 'verge-step', 'fromM': 21100, 'toM': 21280, 'why': 'the road’s own rock cutting'}, {'check': 'mesh-coarse', 'fromM': 21100, 'toM': 21280, 'why': 'the road’s own rock cutting'}, {'check': 'lookout-floating', 'fromM': 15600, 'toM': 15800, 'why': 'a lay-by built out on its own wall above the slope'}, {'check': 'lookout-floating', 'fromM': 18800, 'toM': 19000, 'why': 'a lay-by built out on its own wall above the slope'}, {'check': 'lookout-floating', 'fromM': 25200, 'toM': 25460, 'why': 'a lay-by built out on its own wall above the slope'}, {'check': 'lookout-floating', 'fromM': 26000, 'toM': 26160, 'why': 'a lay-by built out on its own wall above the slope'}]      # (each spot looked at in the engine, 22 Dec 2026)
+    # [jebeljais treatment, 26 Dec 2026] each part of the ride has a file of its own (tools/jebeljais/<part>.py: apply(S, api)); where everything lies: tools/jebeljais/plan.py
+    import importlib; S['place'][:] = []; S['roadKit'] = {'kit': 'models/jebeljais/street.json', 'items': [], 'lie': {'jidar': 4, 'silsila': 4, 'falaj': 4}}
+    S['sculptedRock'] = {'file': 'models/jebeljais/rock.bin.gz', 'nearM': 260, 'farM': 900, 'reachM': 7000, 'thin': True, 'phone': {'_vrachosbeds': .22}}
+    it = lambda a, m, sd, lat, **o: S['roadKit']['items'].append({'asset': a, 'atM': round(float(m), 1), 'side': sd, 'lat': round(float(lat), 1), **{k: (round(v, 2) if isinstance(v, float) else v) for k, v in o.items()}})
+    for part in ('light', 'land', 'bends', 'places', 'life'): importlib.import_module(f'jebeljais.{part}').apply(S, dict(END=END, FIN=FIN, R=random.Random(2612), row=row, it=it, put=put))
     return S
 
 
