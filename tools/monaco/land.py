@@ -34,9 +34,10 @@ ROCKTOP = 54.0
 WALL = 7.4
 LOWER = [(DEVOTE + 22, 655)]
 # where the great sights stand: the middle of the front, the way it looks (east, north)
-CASINO = ((252, 330), (-.94, .34)); HOTEL = ((206, 262), (.25, .97)); CAFE = ((146, 352), (1, -.12))
+CASINO = ((126, 380), (.72, -.69)); HOTEL = ((266, 270), (-1, .10)); CAFE = ((240, 348), (-.96, .28))      # (the Casino is moved across its square, so that the climb's last bend looks straight at it; in life it stands on the right)
+SQ = Polygon([(120, 318), (176, 286), (226, 262), (262, 250), (262, 300), (238, 330), (246, 366), (214, 402), (184, 420), (150, 430), (100, 372)])
 def foot(p, f, W, D, grow=0): f = np.array(f, float) / np.hypot(*f); t = np.array((-f[1], f[0])); p = np.array(p, float); return Polygon([p + t * (W / 2 + grow) + f * grow, p - t * (W / 2 + grow) + f * grow, p - t * (W / 2 + grow) - f * (D + grow), p + t * (W / 2 + grow) - f * (D + grow)])
-FLATS = [(foot(*CASINO, 66, 60, 5), 43.6), (foot(*HOTEL, 46, 24, 3), 43.4), (foot(*CAFE, 34, 16, 4), 43.6), (Polygon([(150, 300), (240, 290), (262, 372), (205, 415), (130, 420), (120, 330)]), 43.5)]
+FLATS = [(foot(*CASINO, 66, 60, 5), 43.6), (foot(*HOTEL, 46, 24, 3), 43.4), (foot(*CAFE, 34, 16, 4), 43.6), (SQ, 43.6)]
 _g = {}
 def field():
     """the ground on a 5 m grid: H (rows from the north), and how far each cell is from the road"""

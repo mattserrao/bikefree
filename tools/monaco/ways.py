@@ -53,8 +53,8 @@ def barriers():
         for sd in (-1, 1):
             f = side(-sd)
             for y0, y1 in ((.32, .60), (.68, .96), (1.04, 1.30)):
-                band('ba', m, m + 3, sd * BAR, sd * BAR, y0, y1, '#d3d9dc', want=f, gloss=.35, far=y0 > .9); band('ba', m, m + 3, sd * (BAR + .1), sd * (BAR + .1), y0, y1, '#aab2b6', want=side(sd), far=False)
-            band('ba', m, m + 3, sd * BAR, sd * (BAR + .1), 1.30, 1.30, '#e4e8ea', far=False); band('ba', m, m + 3, sd * BAR, sd * BAR, .32, 1.30, '#c6cdd0', want=f, near=False)
+                band('ba', m, m + 3, sd * BAR, sd * BAR, y0, y1, '#aab3b8', want=f, gloss=.45, far=y0 > .9); band('ba', m, m + 3, sd * (BAR + .1), sd * (BAR + .1), y0, y1, '#aab2b6', want=side(sd), far=False)
+            band('ba', m, m + 3, sd * BAR, sd * (BAR + .1), 1.30, 1.30, '#c4ccd0', far=False); band('ba', m, m + 3, sd * BAR, sd * BAR, .32, 1.30, '#a4adb2', want=f, near=False)
             c = cell('ba', at(m)); p = off(m, sd * (BAR + .18)); x, y, z = c.P(p, height(m)); c.m[False].box(x, y, z, .14, 1.32, .14, '#7f888c')
 
 

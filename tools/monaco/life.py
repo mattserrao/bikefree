@@ -55,8 +55,10 @@ def stand(api):
     for a, b, d, step, k in ((LAST + 40, END - 300, -8.4, 13, 2), (CHICANE - 90, CHICANE - 40, 8.0, 9, 2), (PORTIER + 4, TUN0 - 6, 8.6, 9, 1), (TABAC - 4, POOL, -8.0, 14, 2), (2660, RASCASSE - 20, -8.2, 14, 1), (RASCASSE + 8, LAST + 20, -9, 8, 2), (MIRABEAU + 30, HAIRPIN - 40, 8.4 if ways._side(MIRABEAU + 90, 1300) < 0 else -8.4, 10, 3)):
         for m in np.arange(a, b, step): p = off(m, d); free(p) and put(f'tr_palm{k}', p, (R.uniform(-1, 1), R.uniform(-1, 1)), y=height(m) + .05, scale=R.uniform(.88, 1.12)); G.add(Point(*p).buffer(.7)) if free(p) else None
     # ---- Casino Square: a ring of palms, flower beds, tables, a waiter; gardens running up behind the cafe
-    c = np.array((188, 392)); q = off(SQUARE, 0)
-    for i in range(12): a = i / 12 * 6.283; p = c + 12.5 * np.array((math.cos(a), math.sin(a))); free(p, .6, 7.4) and put('tr_palm1', p, y=43.6); p = c + 9.2 * np.array((math.cos(a + .26), math.sin(a + .26))); free(p, 1.0, 7.4) and put('gd_bed', p, N8(c - p), y=43.65)
+    c = np.array((150, 356)); inside = lambda p, r=1: land.SQ.buffer(-r).contains(Point(*p)) and ROAD.distance(Point(*p)) > 7.8
+    for i in range(10): a = i / 10 * 6.283; p = c + 10.5 * np.array((math.cos(a), math.sin(a))); inside(p) and put('gd_bed', p, N8(c - p), y=43.65)
+    for i, m in enumerate(np.arange(SQUARE - 120, SQUARE + 50, 11)):
+        for sd in (-1, 1): p = off(m, sd * 10.5); inside(p) and math.dist(p, c) > 9 and put('st_lamp' if i % 3 == 1 else 'tr_palm1', p, way(m), y=43.65, scale=1 if i % 3 == 1 else R.uniform(.9, 1.1))
     cf = np.array(land.CAFE[0]); f = N8(land.CAFE[1]); t = np.array((-f[1], f[0]))
     for i in range(7):
         for r in (5.6, 9.4): p = cf + t * (-15 + 5 * i) + f * r; ROAD.distance(Point(*p)) > 7.6 and put('st_cafe', p, f, y=43.7, foot=True, paint=['#c8202c', '#f7f5f0'][(i + int(r)) % 2])
@@ -64,7 +66,7 @@ def stand(api):
     cs = np.array(land.CASINO[0]); f = N8(land.CASINO[1]); t = np.array((-f[1], f[0]))
     for s in (-1, 1):
         for i in range(4): p = cs + t * s * (13 + 6.6 * i) + f * (7 + (i % 2) * 5); ROAD.distance(Point(*p)) > 8 and put('gd_bed' if i % 2 else 'tr_palm1', p, f, y=43.7)
-        for i in range(2): p = cs + t * s * 12 + f * (12 + 9 * i); ROAD.distance(Point(*p)) > 7.4 and put('st_lamp', p, f, y=43.7)
+        for i in range(3): p = cs + t * s * 13 + f * (10 + 10 * i); inside(p) and put('st_lamp', p, f, y=43.7)
     for i in range(4): p = cs + f * (15 + 1.2 * (i % 2)) + t * (-9 + 6 * i); ROAD.distance(Point(*p)) > 9 and put(f'fi_racer{(i + 1) % 5}', p, N8(f + .5 * t), y=43.75, foot=True, scale=1.2)
     # ---- the pits: old cars drawn up on the apron, flags, light masts; tyres at the bends
     for i in range(6): m = END - 224 + 27 * i; beside(f'fi_racer{i % 5}', m, 9.4, 'road', y=height(m) + .1, turn=28, foot=True, scale=1.25)
@@ -93,11 +95,19 @@ def apply(S, api):
     line(['yb_tender'], [(-150, -90), (-60, -100), (60, -90), (120, -130), (170, -210)], 3.2); line(['yb_tender'], [(80, -330), (40, -240), (-90, -170), (-190, -60)], 2.8, offset=60); line(['yb_s2'], [(760, -420), (620, -120), (640, 180), (760, 460)], 2.2); line(['yb_s1'], [(520, -420), (700, -160), (780, 140)], 1.9, offset=120); line(['yb_2'], [(420, -520), (300, -160), (110, -110), (0, -170)], 2.4, offset=40); line(['yb_s2'], [(900, 520), (820, 160), (720, -260)], 2.0, offset=200)
     S['treeRows'] = []
     from italy_scenes import race
-    S['raceDay'] = {**race(20, E, [(E - 40, E - 8, .6, 1, .9, 'La ligne'), (60, 90, .5, 1, .9, 'Les stands')], words=['MONACO', 'ALLEZ', 'DAGHE'], seed=1929, heli=True), 'barriers': [], 'kmToGo': [], 'flammeRouge': False, 'banners': False, 'startM': None, 'paint': [], 'spray': False, 'ownLook': True, 'ownArch': 'all', 'labels': {'finish': 'ARRIV\u00c9E', 'flamme': 'DERNIER KM', 'km': '{n} KM', 'start': 'D\u00c9PART'}, 'cheers': ['ALLEZ !', 'DAGHE !', 'BRAVO !', 'ENCORE !']}
+    S['raceDay'] = {**race(20, E, [], words=['MONACO', 'ALLEZ', 'DAGHE'], seed=1929, heli=True), 'barriers': [], 'kmToGo': [], 'flammeRouge': False, 'banners': False, 'startM': None, 'paint': [], 'spray': False, 'ownLook': True, 'ownArch': 'all', 'labels': {'finish': 'ARRIV\u00c9E', 'flamme': 'DERNIER KM', 'km': '{n} KM', 'start': 'D\u00c9PART'}, 'cheers': ['ALLEZ !', 'DAGHE !', 'BRAVO !', 'ENCORE !']}
     S['company'] = 4
     z = lambda a, b, n, side, w=(1.7, 2.7): {'fromM': a, 'toM': b, 'per100': n, 'side': side, 'walk': list(w)}
     S['streetPeople'] = {'seed': 1929, 'smooth': True, 'kerbM': 1.4, 'look': {'shirts': ['#f7f5f0', '#c8202c', '#2f5a8a', '#e2b04a', '#f4ead8', '#7a9ab0', '#e8b0a0', '#f4f1ea'], 'pants': ['#2c3446', '#8b7a5c', '#e4dccb', '#4a5060'], 'sleeves': .3, 'skirts': .35, 'jackets': .12, 'caps': .16, 'packs': .05}, 'zones': [z(190, 640, 7, 'left'), z(230, 640, 4, 'right'), z(720, 960, 16, 'left'), z(760, 960, 12, 'right'), z(2100, 2330, 10, 'right'), z(2100, 2330, 6, 'left'), z(2380, 2500, 6, 'left'), z(2660, 2860, 6, 'left')]}
+    H = []; Q = random.Random(9)
+    for x, y, n, r in ((168, 330, 7, 5), (160, 378, 6, 5), (140, 338, 7, 5), (152, 400, 6, 4), (232, 318, 6, 5), (226, 372, 7, 5), (252, 262, 6, 4), (176, 408, 5, 4), (128, 352, 6, 4)):
+        for _ in range(n):
+            a = Q.uniform(0, 6.28); p = (x + r * math.sqrt(Q.random()) * math.cos(a), y + r * math.sqrt(Q.random()) * math.sin(a))
+            if ROAD.distance(Point(*p)) < 7.2: continue
+            q = rd.xz(*p); H.append({'x': round(q[0], 2), 'z': round(q[1], 2), 'y': 43.62, 'yaw': round(Q.uniform(-3.1, 3.1), 2), 'clip': Q.choice(['look', 'phone', 'chat', 'idle', 'chat'])})
+    S['streetPeople']['here'] = H
+    spot = lambda p, r, k: {'lat': plan.ll(*p)[0], 'lon': plan.ll(*p)[1], 'r': r, 'p': k}
     S['life'] = {'kit': 'coast', 'name': 'the harbour', 'gulls': 16, 'moments': []}
     F = [(-60, -120), (20, -190), (-30, -260), (90, -150), (-110, -190), (60, -60)]
-    S['fireworks'] = {'atM': 30, 'side': 'right', 'lat': 0, 'reachM': 60, 'seconds': 34, 'from': [[*LL(p), 6] for p in F], 'high': [70, 165], 'sizeK': 2.6, 'salvo': 2, 'sparkK': 1.4, 'lastLap': [2000, 3337]}
+    S['fireworks'] = {'atM': 30, 'side': 'right', 'lat': 0, 'reachM': 60, 'seconds': 34, 'from': [[*LL(p), 6] for p in F], 'high': [70, 165], 'sizeK': 2.6, 'salvo': 2, 'sparkK': 1.4, 'duringRide': [round(5 * E + 1960), round(6 * E)]}
     S['cityBlocks']['dayGlass'] = True

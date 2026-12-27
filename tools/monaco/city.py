@@ -58,11 +58,11 @@ def lay():
     sight('ms_casino', *CASINO, 66, 74, 1, y=43.9); sight('ms_hotel', *HOTEL, 46, 24, 1, y=43.6); sight('ms_cafe', *CAFE, 34, 16, 1, y=43.8)
     sight('ms_chapel', off(DEVOTE + 4, -26), N8(off(DEVOTE - 30, 0) - off(DEVOTE + 4, -26)), 11, 17, 2, y=7.4); m = (TUN0 + TUN1) / 2 + 40; sight('ms_terrace', off(m, -3), -rd.right(m), 92, 44, 1, y=height(m) + 6.7)
     sight('ms_palace', (-352, -508), (.22, .97), 110, 60, 2, y=land.ROCKTOP); sight('ms_cathedral', (-120, -560), (-.3, 1), 26, 40, 2, y=land.ROCKTOP)
-    G.add(Polygon([(150, 300), (240, 290), (262, 372), (205, 415), (150, 400), (140, 330)]).buffer(-1)); G.add(rd.strip(TUN0 - 4, TUN1 + 8, -14, 21)); put('gd_fountain', (188, 392), y=43.7); G.add(Point(188, 392).buffer(8))
+    G.add(land.SQ.buffer(-1)); G.add(rd.strip(TUN0 - 4, TUN1 + 8, -14, 21)); put('gd_fountain', (150, 356), y=43.7)
     # ---- the harbour side: stands, the pool, the pits
     pool = off(2612, 34); sight('hb_pool', pool, (1, .1), 33, 66, 0, y=3.5) if False else (put('hb_pool', off(2600, 27), -rd.right(2600), 3.45), G.add(rd.strip(2562, 2640, 10, 45)))
     for i in range(20): m = END - 262 + 14.05 * i; beside('ms_pits', m, 14.2, 'road', y=height(m) + .05); G.add(foot(off(m, 14.2), -rd.right(m), 14, 9))
-    n['stands'] = stands(2 + LAST + 30, END - 285, 9.2) + stands(END - 250, END - 10, -8.6) + stands(20, 130, -8.6) + stands(TABAC - 70, TABAC - 6, 8.6) + stands(TABAC + 24, POOL + 30, 9) + stands(2650, 2720, 9) + stands(2740, RASCASSE - 24, 9) + stands(SQUARE - 60, SQUARE - 6, 8.4) + stands(HAIRPIN - 14, HAIRPIN + 18, -8.6)
+    n['stands'] = stands(2 + LAST + 30, END - 285, 9.2) + stands(END - 250, END - 10, -8.6) + stands(20, 130, -8.6) + stands(TABAC - 70, TABAC - 6, 8.6) + stands(TABAC + 24, POOL + 30, 9) + stands(2650, 2720, 9) + stands(2740, RASCASSE - 24, 9) + stands(HAIRPIN - 14, HAIRPIN + 18, -8.6)
     # ---- streets, wall to wall
     n['boulevard'] = row(pts(LAST + 34, END - 4, -19.5), 1, BEL, WALL_, seed=1) + row(pts(6, DEVOTE - 34, -19.5), 1, BEL, WALL_, seed=2)
     n['climb'] = row(pts(DEVOTE + 38, MASSENET - 30, -7.5), 1, BEL, WALL_, seed=3); n['massenet'] = row(pts(MASSENET + 6, MASSENET + 80, 7.6), -1, BEL, WALL_, seed=4)
@@ -75,6 +75,8 @@ def lay():
     for x, y, W, D, deg, fill, lv, nm in land.O['buildings']:
         p0 = np.array((x, y)); d = ROAD.distance(Point(x, y))
         if 90 < x < 660 and y < 95 and x > 165 or 90 < x < 215 and y < 80 or y < -330 and x > 165: continue      # (nothing on the moles)
+        m = find(x, y)
+        if TUN0 - 30 < m < TUN1 + 30 and (p0 - at(m)) @ rd.right(m) < 0: continue      # (nothing between the tunnel and the sea)
         if d < 13 or land.SEA.buffer(3).contains(Point(x, y)): continue
         rock = land.ROCK.buffer(-6).contains(Point(x, y)); near = min(rd.L, key=lambda q: math.dist(q, p0)) if d < 260 else np.array((0, -120)); u = np.array((math.cos(math.radians(deg)), math.sin(math.radians(deg)))); f = np.array((-u[1], u[0])); f = f if f @ (near - p0) > 0 else -f
         want = ['mv_1', 'mv_2', 'mv_3', 'mv_4'] if rock or W * D < 170 else (['mc_a5', 'mc_a7', 'mc_a3', 'mv_5', 'mc_a1', 'mt_6'] if d < 330 else ['mv_5', 'mt_6', 'mt_1', 'mt_3']) if W * D < 520 else ['mt_1', 'mt_5', 'mt_2', 'mt_7', 'mt_3', 'mt_4']; R.shuffle(want)

@@ -1,6 +1,6 @@
 """Monaco's scene, part by part (each has apply(S, api)). All metres in here are plan.py's; api['m'] makes the ride's of them. [monaco, 27 Dec 2026]"""
 import importlib
-from . import land, plan, way
+from . import land, plan, rd, way
 from .plan import CHICANE, DEVOTE, END, HAIRPIN, LAST, MASSENET, MIRABEAU, POOL, PORTIER, RASCASSE, SQUARE, TABAC, TUN0, TUN1
 from italy_scenes import FINISH_VIEW
 
@@ -17,6 +17,7 @@ def dress(S):
     S['road'] = {'markings': 'fr', 'surface': 'fresh', 'one': 1, 'summer': 1, 'wear': .7, 'damp': [[0, 0], [E, 0]], 'zones': [{'fromM': 0, 'toM': E, 'surface': 'fresh', 'tone': 1.0, 'warm': 0, 'edges': False, 'centre': 0}]}
     S['paving'] = [{'fromM': 0, 'toM': E, 'reachM': 12, 'color': '#b3aca0', 'pattern': 'plain', 'cellM': 5, 'mesh': False}]
     S['cityBlocks'] = {'dusk': .3, 'streetLight': 1, 'live': True, 'zones': [], 'areas': [], 'lightHighM': [0, 60]}
+    S['vista']['rock'].update(ribs=0, ledges=.2, scree=.3) if 'vista' in S else None; S['cityBlocks']['lightSpots'] = [{'x': rd.xz(*p)[0], 'z': rd.xz(*p)[1], 'r': r, 'color': '#ffd9a4', 'p': .8} for p, r in (((138, 366), 26), ((160, 340), 22), ((176, 390), 20), ((232, 345), 20), ((250, 270), 20))]
     S['place'] = []; S['boards'] = []; S['streetFurniture'] = False
     from region_kit import sight
     S['sights'] = [sight(n, *(round(float(v), 6) for v in plan.ll(*p)), topM=t, wideM=w) for n, p, t, w in SIGHTS]
@@ -31,4 +32,4 @@ def dress(S):
     return S
 
 
-SIGHTS = [('The Casino', (268, 322), 78, 66), ('The Prince’s Palace', (-366, -560), 86, 90), ('Sainte-Dévote chapel', (-250, 92), 26, 14), ('The harbour', (0, -140), 14, 260)]
+SIGHTS = [('The Casino', (104, 402), 78, 66), ('The Prince’s Palace', (-366, -560), 86, 90), ('Sainte-Dévote chapel', (-250, 92), 26, 14), ('The harbour', (0, -140), 14, 260)]
