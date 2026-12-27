@@ -1,4 +1,4 @@
-"""The gods' own building, as wide as a mountain's crown: marble podiums in steps with a stair of light up the middle, a great temple under a roof of gold, a round hall behind it with a golden dome, lower temples on the wings, twelve columns that carry golden figures.
+"""The gods' own building, as wide as a mountain's crown: marble podiums in steps with a stair of light up the middle, a great temple under a roof of gold, a higher temple behind it on a pillared hall, a golden sun over all, lower temples on the wings, twelve columns that carry golden figures.
 Corners (metres: right, up, towards the rider), colours, triangles; written into models/olympus/rock.bin.gz by mountain.py. One marble, one gold: MARBLE, SHADE, GOLD are the look of everything the gods made (kit.py uses them too)."""
 import math
 import numpy as np
@@ -51,9 +51,12 @@ def podium(g, y, w, d, h, z, bays, stair):
 def palace(fine=1.):
     g = Geo(fine); podium(g, 0, 1260, 620, 74, -10, 26, 190); podium(g, 74, 860, 470, 74, -60, 18, 160); podium(g, 148, 540, 380, 66, -90, 12, 130)
     temple(g, 0, 214, -80, 360, 330, 300, 8, 8, 10)
-    # the round hall behind it, its dome of gold, a crown of light
-    y, z = 148, -330; g.round(0, y, z, [(250, 0, WARM), (250, 60, WARM), (240, 60, GOLD2), (240, 66, MARBLE), (0.1, 66, MARBLE)], 32, WARM); [g.column(math.sin(a) * 214, y + 66, z + math.cos(a) * 214, 17, 330, 8) for a in np.arange(22) / 22 * 2 * math.pi]; g.round(0, y + 66, z, [(172, 0, DEEP), (172, 330, DEEP)], 24, DEEP); g.round(0, y + 396, z, [(236, 0, MARBLE), (236, 30, MARBLE), (240, 30, GOLD2), (240, 48, GOLD2), (214, 48, MARBLE), (210, 86, WARM)], 32, MARBLE)
-    g.round(0, y + 482, z, [(206 * math.cos(t), 190 * math.sin(t), GOLD if k % 2 else GOLD2) for k, t in enumerate(np.linspace(0, 1.40, 10))], 32, GOLD); g.round(0, y + 668, z, [(36, 0, MARBLE), (36, 40, MARBLE), (44, 40, GOLD), (30, 62, GOLD), (8, 80, GOLD), (5, 150, LIGHT), (0.1, 190, LIGHT)], 12, GOLD)
+    # behind and above it the great hall: a pillared storey, on that the highest temple, its gable to the rider, a golden sun over it
+    y, z = 148, -330; g.box(0, y, z, 560, 60, 330, WARM, MARBLE, SHADE); g.box(0, y + 60, z, 566, 8, 334, GOLD2); g.box(0, y + 68, z, 420, 235, 250, DEEP, DEEP, DEEP); X = np.linspace(-255, 255, 14)
+    for x in X: g.column(x, y + 68, z + 140, 14, 235, 8)
+    for x in (-255, 255): [g.column(x, y + 68, z + b, 14, 235, 6) for b in (-130, -65, 0, 70)]
+    g.box(0, y + 303, z, 548, 22, 318, MARBLE, side=SHADE); g.box(0, y + 325, z, 554, 14, 322, GOLD2); temple(g, 0, y + 339, z, 440, 270, 345, 10, 7, 9)
+    top = y + 339 + 345 * 1.045; g.round(0, top, z + 120, [(26, 0, MARBLE), (18, 30, GOLD), (30, 44, GOLD), (8, 52, GOLD)], 10, GOLD); a = np.arange(29) / 28 * 2 * math.pi; g.add([(0, top + 98, z + 126)] + [(math.sin(q) * (46 if k % 2 else 74), top + 98 + math.cos(q) * (46 if k % 2 else 74), z + 120) for k, q in enumerate(a)], LIGHT, [v for k in range(28) for v in (0, k + 2, k + 1)]); g.add([(0, top + 98, z + 114)] + [(math.sin(q) * (46 if k % 2 else 74), top + 98 + math.cos(q) * (46 if k % 2 else 74), z + 120) for k, q in enumerate(a)], GOLD, [v for k in range(28) for v in (0, k + 1, k + 2)])
     for e in (-1, 1):
         temple(g, e * 330, 148, -40, 150, 230, 165, 6, 7, 8); temple(g, e * 520, 74, 40, 170, 250, 150, 6, 7, 8)
         for k, a in enumerate((130, 226, 322, 418, 514, 600)):      # twelve columns, a golden figure on each

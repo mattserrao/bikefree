@@ -4631,15 +4631,17 @@
  "olympus": [
   {
    "name": "Between the watchers",
-   "fromM": 1270,
+   "fromM": 1250,
    "toM": 1450,
    "lat": 40.033004,
    "lon": 22.337265,
    "topM": 900,
    "maxDeg": 24,
    "backM": 3,
-   "wideDeg": -14,
-   "easeM": 70
+   "wideDeg": -8,
+   "easeM": 70,
+   "liftM": 0.4,
+   "downDeg": -9
   },
   {
    "name": "The feast of Dionysus",
@@ -4663,7 +4665,9 @@
    "maxDeg": 24,
    "backM": 1,
    "wideDeg": -20,
-   "easeM": 45
+   "easeM": 45,
+   "liftM": 2.2,
+   "downDeg": 0
   },
   {
    "name": "The nymphs’ spring",
@@ -4686,10 +4690,10 @@
    "topM": 1000,
    "maxDeg": 30,
    "backM": 1,
-   "wideDeg": -20,
+   "wideDeg": -16,
    "easeM": 45,
-   "liftM": 2.8,
-   "downDeg": -2
+   "liftM": 2.2,
+   "downDeg": 0
   },
   {
    "name": "Poseidon from the pines",
@@ -4702,7 +4706,7 @@
    "backM": 1,
    "wideDeg": -22,
    "easeM": 45,
-   "liftM": 3.2,
+   "liftM": 4.2,
    "downDeg": -2
   },
   {
@@ -4778,16 +4782,30 @@
    "wideDeg": 2
   },
   {
+   "name": "The eagle of Zeus",
+   "fromM": 18815,
+   "toM": 18890,
+   "lat": 40.080248,
+   "lon": 22.397724,
+   "topM": 7,
+   "maxDeg": 24,
+   "easeM": 40,
+   "backM": 0,
+   "wideDeg": -6
+  },
+  {
    "name": "The palace of the gods",
    "fromM": 20260,
-   "toM": 20880,
+   "toM": 21200,
    "lat": 40.033004,
    "lon": 22.337265,
    "topM": 300,
    "maxDeg": 8,
    "backM": 3,
    "wideDeg": -4,
-   "easeM": 140
+   "easeM": 140,
+   "liftM": 0.5,
+   "downDeg": -11
   }
  ],
  "paine": [

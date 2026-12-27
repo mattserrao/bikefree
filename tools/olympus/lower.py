@@ -24,7 +24,7 @@ def apply(S, api):
     # old field walls
     for a, n, sd in ((720, 12, 'left'), (930, 14, 'right'), (1130, 14, 'left'), (3060, 12, 'right'), (3240, 14, 'right'), (3440, 12, 'right'), (3850, 12, 'left')): [put('toichos', a + 4.05 * i, sd, 7.6, gap=-.6, lane=6) for i in range(n)]
     # the nymphs' spring, small stones and herms in the wood
-    put('nymfi', 5010, 'right', 23, bare=8); [put('fotia', m, sd, 7) for m, sd in ((4985, 'right'), (5034, 'right'))]
+    put('nymfi', 5010, 'right', 18.5, bare=8, scale=1.7); [put('fotia', m, sd, 7) for m, sd in ((4985, 'right'), (5034, 'right'))]
     for m, sd, r_ in ((4330, 'right', 60), (4690, 'left', -40), (5470, 'right', 80), (5760, 'right', 20)): put('nymfi', m, sd, 11.5, rot=r_, scale=.42)      # her sisters among the oaks
     for m, sd in ((4180, 'right'), (4560, 'right'), (5330, 'right'), (5620, 'right'), (5880, 'left')): put('kionas2', m, sd, 11, rot=R.uniform(0, 90), scale=.8)
     # among the pines: what is left of an older road of the gods

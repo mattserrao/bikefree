@@ -114,10 +114,44 @@ def lekani(far):      # a wide marble bowl on a foot, fire-coloured flowers in i
     return m
 
 
+@thing('pylonas_l', 'gods', 1500, 0)
+def pylonas(far, e=-1):      # where the gods' own road begins: a marble pier with a sun on it, fire on top, a wall running out from it (e: which way)
+    m = M(60); m.box(0, -1.2, 0, 4.6, 1.5, 4.6, WARM); m.box(0, .3, 0, 4.0, .5, 4.0, MARBLE); m.box(0, .8, 0, 3.3, 8.0, 3.3, MARBLE); m.box(0, 1.5, 0, 3.4, .22, 3.4, GOLD2); m.box(0, 8.8, 0, 3.8, .5, 3.8, GOLD2); m.box(0, 9.3, 0, 4.2, .5, 4.2, MARBLE); m.box(0, 9.8, 0, 3.0, .6, 3.0, WARM)
+    for s in (-1, 1): m.lathe(0, 5.6, s * 1.66, [(1.12, 0), (1.12, .10), (.9, .14), (.01, .16)], 24 if not far else 12, GOLD, axis=(0, 0, s), gloss=.5)
+    m.lathe(0, 10.4, 0, [(.5, 0), (.35, .3), (1.0, .85), (1.3, 1.15), (1.1, 1.18)], 14 if not far else 7, GOLD2, gloss=.5); B.flames(m, 0, 11.45, 0, 2.0, 2.8, 5)
+    m.box(e * 7.4, -2.6, 0, 11.6, 4.0, .9, MARBLE); m.box(e * 7.4, 1.4, 0, 11.8, .28, 1.2, WARM); m.box(e * 7.4, .75, 0, 11.62, .14, .94, GOLD2); return m
+thing('pylonas_r', 'gods', 1500, 0)(lambda far: pylonas(far, 1))
+
+
+@thing('aetos', 'gods', 1500, 0)
+def aetos(far):      # the eagle of Zeus, wings lifted, a bolt under its claws
+    m = M(61); m.box(0, -1.5, 0, 6.4, 2.0, 6.4, WARM); m.box(0, .5, 0, 5.4, 3.6, 5.4, MARBLE); m.box(0, 4.1, 0, 6.0, .5, 6.0, GOLD2); y0 = 4.6; g = F.tone('#efe7d8', .06, foot=.01)
+    def f(p): b = melt(ball(p, (0, 2.7, .15), (1.05, 1.75, 1.0)), ball(p, (0, 4.3, -.25), (.62, .85, .66)), ball(p, (0, 5.15, -.62), (.50, .48, .56)), k=.45); legs = np.minimum(limb(p, (-.5, 1.7, -.1), (-.55, .25, -.35), .46, .20), limb(p, (.5, 1.7, -.1), (.55, .25, -.35), .46, .20)); tail = box(p, (0, .95, 1.15), (.72, .85, .12), .1, pitch=-32); return melt(b, legs, tail, k=.25)
+    skin(f, (-2, 0, -2.2), (2, 6, 2.6), .11 if not far else .24, 5200 if not far else 1100, g, m, at=(0, y0, 0), ao=(.4, 4), floor=False, dark=.5)
+    beak = '#e3ab35'; m.rod((0, y0 + 5.12, -1.05), (0, y0 + 5.02, -1.50), .24, .13, 7, beak); m.rod((0, y0 + 5.02, -1.50), (0, y0 + 4.72, -1.60), .13, .02, 6, beak); [m.ball(e * .34, y0 + 5.28, -1.0, .08, '#6a4a16', 5) for e in (-1, 1)]; [m.rod((e * .55 + d, y0 + .22, -.4), (e * .55 + d * 1.6, y0 + .06, -.95), .11, .04, 5, beak) for e in (-1, 1) for d in (-.18, 0, .18)]
+    m.rod((-2.6, y0 + .12, -.55), (2.6, y0 + .12, -.55), .16, .16, 6, GOLD); [m.rod((e * 2.4, y0 + .12, -.55), (e * 3.6, y0 + .12 + q, -.55), .13, .02, 5, GOLD) for e in (-1, 1) for q in (-.35, 0, .35)]
+    for e in (-1, 1):      # long flight feathers from an arm that lifts, two rows of coverts over them
+        S_, E_, T_ = A(e * .8, y0 + 3.6, .2), A(e * 2.9, y0 + 5.6, .55), A(e * 4.7, y0 + 7.6, .45); arm = lambda u: S_ + (E_ - S_) * min(1, u * 2) + (T_ - E_) * max(0, u * 2 - 1); [m.rod(arm(k / 6), arm((k + 1) / 6), .42 * (1 - .11 * k), .42 * (1 - .11 * (k + 1)), 7, '#efe7d8') for k in range(6)]
+        for n, L0, L1, w, z, c, tip in ((13, 2.7, 4.6, .60, .0, '#efe7d8', GOLD), (12, 1.6, 2.4, .54, -.13, '#e2d8c5', '#efe7d8'), (11, .85, 1.2, .48, -.24, '#f4eee2', GOLD2)):
+            n = n if not far else n // 2; w = w if not far else w * 1.9
+            for k in range(n):
+                u = k / (n - 1); q = arm(u) + A(0, .1, z); an = math.radians(-78 + 128 * u ** 1.25); d = A(e * math.cos(an), math.sin(an), .16); sd = A(-e * math.sin(an), math.cos(an), 0); L = L0 + (L1 - L0) * u; pts = [(0, .55), (.45, 1.), (.82, .85), (1., .12)]
+                for (a_, wa), (b_, wb) in zip(pts, pts[1:]): m.quad(q + d * L * a_ - sd * w * wa / 2, q + d * L * b_ - sd * w * wb / 2, q + d * L * b_ + sd * w * wb / 2, q + d * L * a_ + sd * w * wa / 2, tip if a_ > .8 else c, both=True)
+    return m
+
+
+@thing('tholos', 'gods', 1500, 0)
+def tholos(far):      # the hearth of the gods: a ring of columns, a roof of gold, the fire that never goes out
+    m = M(62); s = 32 if not far else 14; [m.lathe(0, -1.6 + .32 * k, 0, [(6.6 - .55 * k, 0), (6.6 - .55 * k, 1.62), (0.01, 1.62)], s, (WARM, MARBLE)[k % 2]) for k in range(3)]; y = .66
+    for k in range(12): a = 6.2832 * k / 12; B.drum(m, math.sin(a) * 4.7, y, math.cos(a) * 4.7, .36, 6.2, 12 if not far else 6)
+    m.lathe(0, y + 6.2, 0, [(4.1, 0), (5.3, 0), (5.3, .55), (5.4, .55, GOLD2), (5.4, .95, GOLD2), (5.7, .95), (5.7, 1.2)], s, MARBLE); m.lathe(0, y + 7.4, 0, [(5.8, 0), (4.4, .75, GOLD2), (2.9, 1.45), (1.4, 2.05, GOLD2), (.35, 2.4), (.5, 2.7), (.02, 3.6)], s, GOLD, gloss=.5); m.lathe(0, y + 6.2, 0, [(4.1, 0), (2.4, .7), (.01, 1.0)], s, '#3f5a8a')
+    m.lathe(0, y, 0, [(1.5, 0), (1.5, .3), (.95, .45), (.85, 1.1), (1.35, 1.5), (1.45, 1.75), (1.2, 1.7)], 18 if not far else 9, MARBLE); B.flames(m, 0, y + 1.6, 0, 2.1, 2.6, 9); return m
+
+
 @thing('exedra', 'gods', 900, 0)
 def exedra(far):      # past the line: a wide marble floor with a gold sun let in, three steps down on every side, a rail round its far end (the rider comes in at z 0 and looks along −z)
     m = M(65); w, d = 34., 22.
-    for k in range(4): e = .9 * (3 - k); m.box(0, -.9 - .16 * (3 - k), -d / 2, w + 2 * e, .92, d + 2 * e if k < 3 else d, (WARM, MARBLE)[k % 2])
+    for k in range(6): e = .75 * (5 - k); m.box(0, -1.9 - .18 * (5 - k), -d / 2, w + 2 * e, 1.92, d + 2 * e, (WARM, MARBLE)[k % 2])
     y = .03; n = 24; cz = -d / 2; P = lambda a, r: (math.cos(a) * r, y, cz + math.sin(a) * r); a = [k / n * 6.2832 for k in range(n + 1)]
     for k in range(n): u = (a[k] + a[k + 1]) / 2; m.quad(P(a[k + 1], 8.2), P(a[k], 8.2), P(a[k], 7.7), P(a[k + 1], 7.7), GOLD2); m.quad(P(a[k + 1], 2.6), P(a[k], 2.6), (0, y, cz), (0, y, cz), GOLD2); k % 2 or m.quad(P(a[k + 1], 2.9), P(u, 7.2), P(a[k], 2.9), P(u, 2.8), '#8f6a3a')
     for x in range(-8, 9, 1 if not far else 2):
@@ -125,7 +159,7 @@ def exedra(far):      # past the line: a wide marble floor with a gold sun let i
     m.box(0, .97, -d + .8, w - 1, .2, .5, MARBLE); 
     for e in (-1, 1):
         X, Z_ = e * (w / 2 - 1.2), -d + 1.6; m.box(X, .02, Z_, 1.9, 1.5, 1.9, MARBLE); m.lathe(X, 1.52, Z_, [(.5, 0), (.34, .3), (.95, .85), (1.25, 1.15), (1.05, 1.18)], 14 if not far else 8, GOLD2)
-        for dx, dz, r, h in ((0, 0, .62, 2.5), (.38, .2, .4, 1.7), (-.36, -.12, .42, 1.9), (.05, -.42, .36, 1.4)): m.lathe(X + dx, 2.62, Z_ + dz, [(r * .7, 0), (r, h * .22), (r * .55, h * .6), (.02, h)], 7, '#ff9a2a', glow=1)
+        B.flames(m, X, 2.6, Z_, 2.0, 2.7, 7)
     return m
 
 
@@ -193,10 +227,12 @@ def gorgo(far):      # Medusa's own face, five metres high, carved in a broken w
             w = min(half - x, R.uniform(1.5, 2.9)); m.box(x + w / 2, .7 + 1.12 * r, 1.7 + R.uniform(-.07, .07), w - .05, 1.09, 2.0, B.tint(('#8f897c', '#9a9385', '#837d71')[int(R.integers(0, 3))], R.uniform(.92, 1.06))); x += w
     [m.box(x, 0, z, w, h, d, '#8a8477', yaw=y_) for x, z, w, h, d, y_ in ((-8.4, -1.2, 1.7, .9, 1.2, 25), (8.1, -1.6, 1.4, .8, 1.5, -40), (6.6, -2.4, 1.1, .7, .9, 10), (-6.5, -2.1, .9, .6, 1.0, 55))]
     skin(lambda p: F.head(p, None, at=(0, 0, 0)), (-.13, -.16, -.14), (.13, .14, .10), .0062 if not far else .016, 7000 if not far else 1300, F.tone('#a29d90', foot=.01), m, ao=(.02, 4), scale=26, at=(0, 5.2, .5), floor=False, dark=.38)
-    for k in range(15 if not far else 9):
-        n = 15 if not far else 9; a = math.radians(-118 + 236 * k / (n - 1)); P = [A(math.sin(a) * r_ + .5 * math.sin(r_ * 2.2 + k * 1.7) * math.cos(a), 5.8 + math.cos(a) * r_ - .5 * math.sin(r_ * 2.2 + k * 1.7) * math.sin(a), .1 - .9 * math.sin((r_ - 1.6) * .9)) for r_ in np.linspace(1.7, 4.7 + .5 * math.sin(k * 2.3), 9 if not far else 5)]
-        for i, (p, q) in enumerate(zip(P, P[1:])): m.rod(p, q, .34 * (1 - .055 * i), .34 * (1 - .055 * (i + 1)), 7 if not far else 5, B.tint('#8d9182', 1 - .10 * (i % 2)))
-        m.ball(*P[-1], .30, '#9aa08c', 7, sy=.8); far or [m.ball(P[-1][0] + e * .12, P[-1][1] + .1, P[-1][2] - .22, .055, '#d8c04a', 5, glow=.6) for e in (-1, 1)]
+    for k in range(17 if not far else 11):      # her hair: snakes that taper to the neck and lift their heads
+        n = 17 if not far else 11; a = math.radians(-122 + 244 * k / (n - 1)); long = 5.0 + .8 * math.sin(k * 2.3); N_ = 15 if not far else 7; ph = k * 1.7
+        def at(u): r_ = 1.6 + (long - 1.6) * u; w = .62 * math.sin(u * 7.5 + ph) * (.35 + .65 * u); return A(math.sin(a) * r_ + w * math.cos(a), 5.8 + math.cos(a) * r_ - w * math.sin(a), .25 - 1.0 * math.sin(u * 3.0) - .5 * u * u)
+        P = [at(u) for u in np.linspace(0, 1, N_)]; rad = lambda u: .40 * (1 - u) ** .8 + .13
+        for i, (p, q) in enumerate(zip(P, P[1:])): u = i / (N_ - 1); m.rod(p, q, rad(u), rad((i + 1) / (N_ - 1)), 8 if not far else 5, B.tint(('#8d9182', '#7c8272')[i % 2], 1)); i and m.ball(*p, rad(u) * .99, '#868b7b', 6 if not far else 4)
+        h = P[-1]; d_ = P[-1] - P[-2]; d_ = d_ / np.linalg.norm(d_); d_ = d_ * .6 + A(0, 0, -.8); d_ /= np.linalg.norm(d_); m.rod(h - d_ * .1, h + d_ * .34, .17, .29, 7, '#8d9182'); m.rod(h + d_ * .34, h + d_ * .80, .29, .10, 7, '#989d8b'); far or [m.ball(*(h + d_ * .42 + A(e * .20, .16, 0)), .07, '#d8c04a', 5, glow=.6) for e in (-1, 1)]
     return m
 
 
@@ -238,6 +274,8 @@ def propylo(far):      # the gods' gate at the end of the road: three tall colum
         m.box(e * 11.4, 0, 0, 11, .8, 9.5, WARM); m.box(e * 11.4, .8, 0, 10, .6, 8.5, MARBLE)
         for x in (7.9, 11.4, 14.9): B.drum(m, e * x, 1.4, -2.7, 1.0, 15, seg); B.drum(m, e * x, 1.4, 2.7, 1.0, 15, max(8, seg - 8))
     m.box(0, 17.5, 0, 35, 1.8, 8.2, MARBLE); m.box(0, 19.3, 0, 35.2, 1.5, 8.4, GOLD2); far or [m.box(-16.6 + 1.66 * k, 19.42, s * 4.24, .8, 1.25, .12, MARBLE) for k in range(21) for s in (-1, 1)]; m.box(0, 20.8, 0, 36.6, .7, 9.6, MARBLE)
+    for x0, x1, z0, z1, y, c in ((-17.5, 17.5, -4.1, 4.1, 17.5, WARM), (-18.3, 18.3, -4.8, -4.1, 20.8, MARBLE), (-18.3, 18.3, 4.1, 4.8, 20.8, MARBLE)): m.quad((x0, y, z1), (x0, y, z0), (x1, y, z0), (x1, y, z1), c, both=True)
+    for k in range(9 if not far else 0): x = -5.6 + 1.4 * k; [m.quad((x - .5, 17.47, z + .9), (x - .5, 17.47, z - .9), (x + .5, 17.47, z - .9), (x + .5, 17.47, z + .9), ('#3f5a8a', GOLD2)[(k + q) % 2], both=True) for q, z in enumerate((-2.2, 0, 2.2))]      # (a painted ceiling, seen from under it)
     for s in (-1, 1): z = s * 4.6; P = [(-18.2, 21.5, z), (0, 27.6, z), (18.2, 21.5, z)]; P = P if s < 0 else P[::-1]; m.add(P, [(0, 0, s)] * 3, rgb(WARM), [0, 1, 2]); m.lathe(0, 23.9, z + s * .1, [(2.0, 0), (2.0, .35), (1.6, .45), (.01, .5)], 26 if not far else 12, GOLD, axis=(0, 0, s), glow=.25, gloss=.5); [m.rod((math.cos(a) * 2.2, 23.9 + math.sin(a) * 2.2, z + s * .3), (math.cos(a) * r_, 23.9 + math.sin(a) * r_ * .75, z + s * .3), .16, .02, 4, GOLD) for a, r_ in [(math.pi * k / 10, 3.6 + 2.6 * abs(math.cos(math.pi * k / 10))) for k in range(11)]]
     m.quad((18.6, 21.5, -5.0), (0, 27.9, -5.0), (0, 27.9, 5.0), (18.6, 21.5, 5.0), GOLD, both=True); m.quad((0, 27.9, -5.0), (-18.6, 21.5, -5.0), (-18.6, 21.5, 5.0), (0, 27.9, 5.0), GOLD, both=True); [m.lathe(x, y, 0, [(.7, 0), (1.0, 1.2), (.01, 3.4)], 8, GOLD, gloss=.5) for x, y in ((0, 27.8), (-18.4, 21.5), (18.4, 21.5))]; return m
 
@@ -256,7 +294,7 @@ def wave(p, k, a, s=0): return a * (np.sin(p[..., 0] / k + s) * np.sin(p[..., 2]
 def sidirourgeio(far):      # the smith god's door in the rock: a glowing cave between two bronze-shod pillars, an anvil as big as a cart
     m = M(80)
     def f(p): y = p[..., 1]; r = box(p, (0, 9, 11), (19 - .35 * 9, 13, 9.5), 4) + wave(p, 5.2, 1.5, 1) + np.clip(y - 13, 0, 9) * .55 - 1.2; cave = melt(box(p, (0, 3.4, 4), (4.4, 4.0, 9), 1.5), ball(p, (0, 6.4, 4), (4.6, 3.6, 9)), k=1.2); return np.maximum(r, -cave)
-    if far is None: return crag(m, f, (-23, -4, -3), (23, 22, 24), DARKROCK, False, (.8, 1.9), .6, 3)
+    if far is None: return crag(m, f, (-23, -4, -3), (23, 22, 24), DARKROCK, False, (1.8, 4.0), .6, 3, out=.5)
     m.quad((5.2, .1, 7.5), (-5.2, .1, 7.5), (-5.2, 9.8, 7.5), (5.2, 9.8, 7.5), '#5a1c0c', glow=.5); Q_ = np.random.default_rng(5)
     for z_, c_, n_, h_ in ((7.0, '#a8330f', 9, 7.2), (6.2, '#e0601a', 8, 5.6), (5.4, '#ff9a30', 7, 4.0), (4.6, '#ffd27a', 5, 2.4)):      # tongues of fire, each row paler and lower than the one behind
         for k in range(n_): x = -4.4 + 8.8 * (k + .5) / n_ + Q_.uniform(-.3, .3); h = h_ * Q_.uniform(.7, 1.1); w_ = 8.8 / n_ * .85; s_ = Q_.uniform(-.5, .5); P_ = [(x - w_, .1), (x - w_ * .8, h * .34), (x - w_ * .2 + s_ * .4, h * .66), (x + s_, h), (x + w_ * .45 + s_ * .4, h * .60), (x + w_ * .85, h * .30), (x + w_, .1)]; [m.quad((P_[6 - i][0], P_[6 - i][1], z_), (P_[i][0], P_[i][1], z_), (P_[i + 1][0], P_[i + 1][1], z_), (P_[5 - i][0] + (.02 if i == 2 else 0), P_[5 - i][1], z_), c_, glow=1) for i in range(3)]
@@ -277,8 +315,8 @@ def atlas(far):      # Atlas: his feet beside the road, his hands under a slab o
 
 def cleft(far, e):      # one half of the rock that Zeus split: its inner face black and fused, veins of light still in it
     m = M(82 + e)
-    def f(p): x = p[..., 0] * e; y = p[..., 1]; top = 34 + 5 * np.sin(p[..., 2] * .21 + e); face = 0.9 * np.sin(y * .55 + 1.2 * np.sin(p[..., 2] * .4)) + .7 * np.sin(p[..., 2] * .8 + y * .3); r = box(p, (e * 14, 15, 0), (13.5, 22, 15), 6) + wave(p, 5.5, 1.8, e) + np.clip(y - 6, 0, 40) * .16 * (x > 4) + np.maximum(y - top, 0); return np.maximum(r, (.4 + .10 * y * 0 + face * .5) - x)
-    if far is None: return crag(m, f, (-31, -12, -19), (31, 41, 19), ROCK, False, (1.0, 2.5), .6, 8 + e, out=.45)
+    def f(p): x = p[..., 0] * e; y = p[..., 1]; top = 41 + 3.5 * np.sin(p[..., 2] * .21 + e) + 2.2 * np.sin(x * .33 + e) - .84 * np.maximum(0, x - 6); face = 0.9 * np.sin(y * .55 + 1.2 * np.sin(p[..., 2] * .4)) + .7 * np.sin(p[..., 2] * .8 + y * .3); r = box(p, (e * 27, 15, 0), (26.5, 30, 15), 6) + wave(p, 7.5, 2.4, e) + np.clip(y - 6, 0, 40) * .10 + np.clip(np.abs(p[..., 2]) - 9 + .22 * np.clip(y, 0, 40), 0, 20) * .35 + np.maximum(y - top, 0); return np.maximum(r, (.4 + .10 * y * 0 + face * .5) - x)
+    if far is None: return crag(m, f, (.2 if e > 0 else -58, -14, -19), (58 if e > 0 else -.2, 49, 19), ROCK, False, (1.6, 4.2), .8, 8 + e, out=.6)
     R = np.random.default_rng(3 + e)
     skin_x = lambda y, z: e * (.10 + .5 * (.9 * math.sin(y * .55 + 1.2 * math.sin(z * .4)) + .7 * math.sin(z * .8 + y * .3)))
     for k in range(7 if not far else 4):      # the bolt's veins: thin, jagged, running up the fused face, forking

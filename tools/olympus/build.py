@@ -107,8 +107,23 @@ def naos(far, w=8, d=13, h=5.2, n=4, k=6, paint=True, ruin=0, seg=14, col=None, 
     return m.shade(1.2, .85)
 
 
+def flames(m, x, y, z, w, h, seed=1, planes=3):
+    """tongues of fire as crossed sheets, each layer paler and lower than the one behind it; seen from every side"""
+    R = np.random.default_rng(seed)
+    for p in range(planes):
+        a = math.pi * p / planes + .3; c, s = math.cos(a), math.sin(a)
+        for col, n, k, off in (('#d8420f', 3, 1., 0), ('#ff8a1e', 3, .74, .02), ('#ffd062', 2, .48, .04)):
+            for q in range(n):
+                u = (q + .5) / n * 2 - 1; cx = u * w * .5 * k; ww = w / n * .62; H = h * k * (1 - .45 * u * u) * R.uniform(.85, 1.1); lean = R.uniform(-.25, .25) * w
+                L = [(-ww, 0), (-ww * 1.05, .22), (-ww * .55, .58)]; M_ = [(ww, 0), (ww * .95, .20), (ww * .30, .52)]; tip = (lean, 1.)
+                P = lambda e, side: (x + (cx + e[0] + lean * e[1] * .5) * c - side * off * s, y + e[1] * H, z + (cx + e[0] + lean * e[1] * .5) * s + side * off * c)
+                for side in (-1, 1):
+                    for (l0, l1), (r0, r1) in zip(((L[0], L[1]), (L[1], L[2]), (L[2], tip)), ((M_[0], M_[1]), (M_[1], M_[2]), (M_[2], (tip[0] + .012, 1.)))):
+                        A_, B_, C_, D_ = P(r0, side), P(l0, side), P(l1, side), P(r1, side); m.quad(*((A_, B_, C_, D_) if side < 0 else (B_, A_, D_, C_)), col, glow=1)
+
+
 def brazier(far, gods=False):
     """a bowl of fire on a tall foot"""
-    m = M(90); s = 10 if not far else 6; c, k = (GOLD, 1.5) if gods else ('#7a5630', 1.); m.lathe(0, 0, 0, [(.42 * k, 0), (.42 * k, .10 * k), (.16 * k, .24 * k), (.09 * k, .5 * k), (.13 * k, 1.0 * k), (.09 * k, 1.4 * k), (.20 * k, 1.62 * k), (.56 * k, 1.86 * k), (.62 * k, 2.02 * k), (.50 * k, 1.94 * k)], s, c, gloss=.5); m.lathe(0, 1.90 * k, 0, [(.50 * k, 0), (.40 * k, .16 * k)], s, '#ff9a30', glow=1)
-    for q, (x, z, h) in enumerate(((0, 0, 1.15), (.20, .08, .80), (-.18, .10, .90), (.04, -.2, .72), (-.08, .2, .62))): m.lathe(x * k, 1.94 * k, z * k, [(.17 * k, 0), (.21 * k, .16 * k * h, '#ffb23a'), (.11 * k, .55 * k * h, '#ffd35a'), (.005, 1.0 * k * h, '#fff0a0')], 6, '#ff8420', glow=1)
-    return m
+    m = M(90); s = 12 if not far else 6; c, d, k = (GOLD, '#b57a20', 1.5) if gods else ('#7a5630', '#5d4024', 1.)
+    m.lathe(0, 0, 0, [(.46 * k, 0), (.46 * k, .08 * k), (.36 * k, .12 * k), (.17 * k, .24 * k, d), (.085 * k, .5 * k), (.075 * k, .92 * k), (.15 * k, .98 * k, d), (.15 * k, 1.06 * k, d), (.08 * k, 1.12 * k), (.09 * k, 1.44 * k), (.22 * k, 1.60 * k, d), (.50 * k, 1.78 * k), (.63 * k, 1.98 * k), (.66 * k, 2.03 * k, d), (.52 * k, 1.95 * k, d)], s, c, gloss=.5); m.lathe(0, 1.90 * k, 0, [(.52 * k, 0), (.40 * k, .10 * k)], s, '#a8330f', glow=1)
+    flames(m, 0, 1.92 * k, 0, 1.0 * k, 1.35 * k, 3, 3 if not far else 2); return m
