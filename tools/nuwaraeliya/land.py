@@ -37,12 +37,12 @@ def railway(h, x, y, r, m, lat, road):
     deep = S(a, a + 90, s) * S(b, b - 90, s) * S(150, 20, d) * S(24, 95, r); h = h - 11 * deep
     # past it: a shallow cutting up to a tunnel's mouth, a knoll of tea over that
     h = h + (np.maximum(h, z - .55 - .62 * np.maximum(d - 4.2, 0)) - h) * S(b - 5, b + 1, s) * S(60, 40, d)
-    c = S(b - 14, b + 8, s) * S(26, 10, d); h = h + (np.minimum(h, z - .55 + .75 * np.maximum(d - 3.4, 0)) - h) * c; e = P.RAIL_S[-1]; k2 = S(24, 10, d) * S(e - 26, e - 16, s); k2 = np.maximum(k2, S(26, 11, d) * S(36, 22, s) * S(7, 14, r)); return h + (np.maximum(h, z + 8.5) - h) * k2
+    c = S(b - 14, b + 8, s) * S(26, 10, d); h = h + (np.minimum(h, z - .55 + .75 * np.maximum(d - 3.4, 0)) - h) * c; e = P.RAIL_S[-1]; k2 = S(24, 10, d) * S(e - 26, e - 16, s); k2 = np.maximum(k2, S(26, 11, d) * S(36, 22, s) * S(7, 14, r)); return h + (np.maximum(h, z + 10.2) - h) * k2
 
 
 def near(h, x, y, r, m, lat, road):
     n = noise(x, y, 34, 5) - .5; n2 = noise(x, y, 12, 6) - .5; r1, h1, r2, h2, m1, m2 = legs(x, y)
-    cap = road - .15 + .18 * np.clip(r - 5.5, 0, 1.4) + (.56 + .18 * n) * np.maximum(r - 6.9, 0) + 1.2 * n2 * S(9, 20, r); foot = road - .45 - (.60 + .16 * n) * np.maximum(r - 6.6, 0)
+    cap = road - .15 + .18 * np.clip(r - 5.5, 0, 1.4) + (.40 + .12 * n) * np.maximum(r - 6.9, 0) + (.16 + .06 * n) * np.maximum(r - 20, 0) + 1.2 * n2 * S(9, 20, r); foot = road - .45 - (.60 + .16 * n) * np.maximum(r - 6.6, 0)
     soft = np.clip(h, foot, np.maximum(cap, foot)); one = h + (soft - h) * S(118, 44, r)
     # between two legs: one even slope from verge to verge
     up = h2 > h1; lo, hi, ml = np.where(up, h1, h2), np.where(up, h2, h1), np.where(up, m2, m1); A, B = P.WALLS; wall = np.minimum(4.4, (hi - lo) * .26) * S(A, A + 26, ml) * S(B, B - 26, ml)      # (in the stack of bends the upper leg stands on a wall, the slope below it is the gentler for it)
@@ -84,12 +84,12 @@ def cover():
     x, y = W.local(L['north'] - (j + .5) * L['cellM'] / L['mlat'], L['west'] + (i + .5) * L['cellM'] / L['mlon']); r, m, lat, _ = W.near(x, y); a, b = P.WOOD; n1 = noise(x, y, 90, 61)
     tea = (m > 640) & (m < a) & (r < 700) & np.isin(C, [K('built'), K('farmland'), K('pasture'), K('meadow')]); C[tea] = K('orchard'); wood = (m > a) & (m < b) & (r < 420) & (n1 > .12); C[wood] = K('broadleaf')
     town = (m >= b) & (r < 700) & np.isin(C, [K('built'), K('farmland')]); C[town] = K('meadow'); s, u = P.fall_uv(x, y); C[(np.abs(u) < 130) & (s > -14) & (s < 58)] = K('rock'); C[(np.abs(u) < 90) & (s >= 58) & (s < 130)] = K('meadow'); hx, hy = P.HOTEL['xy']; C[np.hypot(x - hx, y - hy) < 170] = K('meadow')
-    for m0, l0, rr in [(12330, 24, 25), (P.POT[0], P.POT[2] - 4, 17)] + [(q[0], (11 if q[1] == 'right' else -11), 11) for q in P.SHEDS + P.TEASHOPS]: X, Y = W.xy(m0, l0); C[np.hypot(x - X, y - Y) < rr] = K('meadow')      # (no bushes in a yard)
+    for m0, l0, rr in [(12330, 24, 25), (P.POT[0], P.POT[2] - 4, 17)] + [(q[0], (11 if q[1] == 'right' else -11), 11) for q in P.SHEDS + P.TEASHOPS] + [(q[0], 8 if q[1] == 'right' else -8, 11) for q in P.LORRIES]: X, Y = W.xy(m0, l0); C[np.hypot(x - X, y - Y) < rr] = K('meadow')      # (no bushes in a yard)
     # the map's buildings: no blocks of flats in this country (they came out six floors high), none beside the road where the route has its own houses, none under the falls, on the factory's spur, by the viaduct or round the garden
     keep = []
     for b in H['buildings']:
-        c = np.array(b[2], float).reshape(-1, 2) / 10; size = np.ptp(c, axis=0); x, y = W.local(b[0], b[1]); r = float(W.near(x, y)[0]); s, u = P.fall_uv(x, y); far = lambda q, d: np.hypot(x - q[0], y - q[1]) > d
-        if max(size) < 19 and r > 40 and not (abs(u) < 230 and -300 < s < 190) and far(P.FACTORY['xy'], 95) and far(P.HOTEL['xy'], 190) and far(P.BRIDGE_MID, 190): keep.append(b)
+        c = np.array(b[2], float).reshape(-1, 2) / 10; size = np.ptp(c, axis=0); x, y = W.local(b[0], b[1]); r, m0 = (float(v) for v in W.near(x, y)[:2]); s, u = P.fall_uv(x, y); far = lambda q, d: np.hypot(x - q[0], y - q[1]) > d
+        if max(size) < 19 and r > (40 if m0 > 19150 or m0 < 640 else 115) and not (abs(u) < 230 and -300 < s < 190) and far(P.FACTORY['xy'], 95) and far(P.HOTEL['xy'], 190) and far(P.BRIDGE_MID, 190): keep.append(b)
     print(len(H['buildings']), 'buildings,', len(keep), 'kept'); H['buildings'] = keep
     out = bytearray(body); out[o:o + n] = C.tobytes(); write(F(PLACES), magic, H, bytes(out), NOTE)
 

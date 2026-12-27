@@ -24,7 +24,7 @@ def brooks(S):
         e, top = W.ele(m), foot + 9; a, b = W.xy(m, sd * top), W.xy(m, sd * 5); y0 = e - 1.2; bear = math.degrees(math.atan2(b[0] - a[0], b[1] - a[1])) % 360; L = [[-20, e + H + 7, 1.0], [-7, e + H + 2.0, 1.5], [0, e + H, 1.9], [3.0, e + H * .66, 2.5], [4.4, e + H * .56, 3.0], [7.4, e + H * .16, 3.4], [8.8, y0, 3.9]]; place = {'name': f'Brook {m}', 'at': at(*a), 'bearing': round(bear, 1)}
         S['veilWall'].append({**place, 'line': [[q, round(y, 2), w] for q, y, w in L], 'beds': 14, 'bankM': 18, 'jointM': 5.5, 'deepM': 2.4, 'color': '#141412', 'color2': '#2f2c25', 'fine': 5, 'seed': 11 + m % 7})
         S['stepFalls'].append({**place, 'rock': False, 'line': [[8.8 + q, round(y0 + y, 2), w, w + 1.6, w + 1.6, 0] for q, y, w in ((-1.2, .5, 3.6), (.6, .42, 3.6), (2.2, .3, 3.2), (4, .1, 2.2), (6, -.2, 1.5))], 'pool': '#3f5a50', 'foam': 1, 'foamM': 14, 'seed': 3, 'tuck': True, 'spray': [{'along': 9, 'y': round(y0 + 1, 1), 'n': 8, 'wide': 7, 'size': 3, 'rise': 3.6, 'thick': .12, 'drift': [3, 0], 'rate': .1, 'across': 0}]})
-        S['streams'].append({'name': f'Brook {m}', 'path': [[round(v, 6) for v in W.at(m + 1.6 * math.sin(q / 7), sd * q)] for q in (foot - 1, foot - 4, 9, 6.5, 0, -7, -13, -22, -34, -50, -70, -95)], 'widthM': 2.2, 'beck': 1, 'bedM': .6, 'bank': False, 'roadKeepM': 6.5})
+        S['streams'].append({'name': f'Brook {m}', 'path': [[round(v, 6) for v in W.at(m + 1.6 * math.sin(q / 7), sd * q)] for q in (foot - 1, foot - 4, 9, 6.5, 0, -7, -13, -22, -34, -50, -70, -95)], 'widthM': 2.2, 'beck': 1, 'bedM': .6, 'bank': False, 'roadKeepM': 9.5})
 
 
 def train(S):
