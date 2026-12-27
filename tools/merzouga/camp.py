@@ -33,6 +33,14 @@ def apply(S, api):
     import re; g = [tuple(map(float, v)) for v in re.findall(r'lat="([-\d.]+)" lon="([-\d.]+)"', open(W.ROOT + '/routes/parks/merzouga.gpx').read())]; la0, lo0 = (min(v) + max(v) for v in zip(*g)); la0, lo0 = la0 / 2, lo0 / 2; kx = W.K * math.cos(math.radians(la0))
     def spot(m, lat, r): la, lo = W.at(m, lat); return {'x': round((lo - lo0) * kx, 1), 'z': round((la0 - la) * W.K, 1), 'r': r}
     S['skyLanterns'] = {'fromM': C - 260, 'toM': END + 500, 'areas': [spot(END + 90, 60, 46), spot(END + 60, -70, 50), spot(C + 120, 74, 40)], 'y': round(W.ele(END), 1), 'count': 420, 'highM': 170, 'mps': 2.4, 'size': 1.5, 'wind': [.7, .25], 'colors': ['#ffb45a', '#ff9a48', '#ffd08a']}
+    # ---- what the finish view looks at: a great fire on the sand with camels lying round it, drummers, dark tents, and a way of lamps on to the foot of the dune
+    F = lambda b, d: P.from_finish(b, d); fx, fz = F(270, 27); put.at('ds_fire', fx, fz, 0., scale=2.2)
+    for i in range(11): a = math.radians(i * 32.7 + 60); x, z = fx + 10 * math.cos(a), fz + 10 * math.sin(a); put.at(f'mz_camel{i % 3}', x, z, (fx, fz), scale=1.25) if i % 11 not in (1, 2) else None
+    for b, d in ((248, 25), (296, 27)): put.at('mz_drum', *F(b, d), F(270, 6), scale=1.25)
+    for b, d, k in ((250, 56, 0), (262, 64, 1), (276, 62, 0), (289, 54, 1)): put.at(f'mz_khaima{k}', *F(b, d), (fx, fz), scale=1.2)
+    for b, d in ((262, 15.5), (282, 15.5)): put.at('mz_carpet', *F(b, d), F(266, 10), scale=1.2, foot=False)
+    for i in range(34):
+        for s in (-1, 1): d = 60 + 8. * i; x, z = F(266 + 5 * math.sin(i / 6) + s * math.degrees(3.4 / d), d); put.at('mz_lampe', x, z, 0., y=round(top(x, z) - .02, 2), scale=round(1.2 + i / 22, 2), foot=False)
     # ---- who has come
     RD = S['raceDay']; base = {k: v for k, v in RD['crowd'][-1].items()}; RD['crowd'] = [q for q in RD['crowd'] if q['toM'] < 1000] + [{**base, 'fromM': C - 208, 'toM': C + 100, 'perM': .85, 'rows': 2, 'orange': 0, 'name': 'Merzouga'}, {**base, 'fromM': C + 100, 'toM': W.END, 'perM': 1.4, 'rows': 3, 'orange': 0, 'name': 'Arrivée'}]
     RD['paint'] = [{'fromM': C - 100, 'toM': C + 300, 'perKm': 24, 'words': .85}]; RD['flammeRouge'] = True

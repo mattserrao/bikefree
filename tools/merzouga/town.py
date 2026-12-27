@@ -17,6 +17,7 @@ def apply(S, api):
     for i, m in enumerate(range(670, 1130, 23)): put(('dar0', 'dar3', 'dar7', 'dar4')[i % 4], m, 23 + 3 * (i % 3), rot=R.uniform(-6, 6)); put(('dar4', 'dar7', 'dar0', 'dar3')[i % 4], m + 9, -(23 + 3 * ((i + 1) % 3)), rot=R.uniform(-6, 6))
     for m, l, n in ((700, 16, 9), (742, 17, 8), (724, -17, 8), (770, -16, 7)): put.herd('donkey', m, l, n, 9)
     put('kasc', 1080, -34); put('puits', 1046, 10)
+    [put('mk_rugs', m, l, scale=1.25) for m, l in ((250, 8.3), (268, -8.3), (268, 8.3))]      # (carpets for sale against the gate's white arches)
     # ---- people: shoppers, sellers, tea drinkers, those who came to see the start
     S['andenes']['zones'] = [[0, 1200]]; S['streetPeople'] = {'zones': [{'fromM': 6, 'toM': 236, 'per100': 26, 'walk': [.5, 1.7]}, {'fromM': 288, 'toM': 660, 'per100': 20, 'walk': [.5, 1.7]}, {'fromM': 660, 'toM': 1120, 'per100': 8, 'walk': [.5, 1.7]}], 'smooth': 1}
     for m in range(24, 640, 19):

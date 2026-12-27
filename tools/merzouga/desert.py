@@ -41,6 +41,9 @@ def apply(S, api):
     # ---- km 27.2 and on: the first sand
     trees(S, 27080, 27330, 9, 8, 70, 'both', TA); put('mz_khaima0', 26420, 26, rot=8); put.herd('dromedarySaddle', 26470, 20, 6, 9); put('mz_khaima1', 28360, 22); put.folk(28356, 12, 4, 6, 'talk')
     crest(S, put)
+    # ---- km 29.5: the village that the sand took: roofs, a tower and broken walls, sunk to their shoulders, on the open side of the road
+    for a, m, l, deep, rot, k in (('tour', 29560, 34, 2.6, 8, 1.1), ('kasruine', 29610, 52, 2.8, -20, 1.), ('dar4', 29505, 31, 1.9, 6, 1.), ('dar0', 29655, 30, 2.3, -9, 1.), ('dar7', 29700, 46, 2.7, 14, 1.), ('mz_wall0', 29482, 24, 1.2, 80, 1.1), ('mz_wall1', 29532, 22, 1.6, 12, 1.), ('mz_wall0', 29584, 21, 1.5, 4, 1.), ('mz_wall2', 29630, 22, 2.6, 30, 1.), ('mz_wall1', 29676, 23, 1.7, 96, 1.), ('mz_wall0', 29730, 26, 1.9, -12, 1.), ('mz_wall2', 29545, 58, 2.4, 40, 1.), ('mz_wall1', 29660, 66, 1.8, 70, 1.2), ('mz_wall0', 29450, 40, 1.7, 30, 1.)):
+        x, z = W.plan(m, l); put(a, m, l, rot=rot, scale=k, y=round(W.ele(m) - deep, 2), foot=False)
     hassi(S, put, R, old)
 
 
