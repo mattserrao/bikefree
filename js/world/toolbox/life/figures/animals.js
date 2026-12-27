@@ -327,8 +327,6 @@ function penguin(M) {
   const H = [P.HEAD, 0.48, 0, 0.35]; M.paint('#1f2226', ...H).blob([0, 0.56, 0.01], [0.065, 0.075, 0.07], 0, 4, 7); M.paint('#f2efe6', ...H); for (const s of [1, -1]) M.blob([s * 0.05, 0.56, 0.02], [0.02, 0.05, 0.04], 0, 2, 5); M.paint('#2a2a2a', ...H).blob([0, 0.55, 0.1], [0.015, 0.015, 0.045], 0, 2, 4);
   for (const [s, part] of [[1, P.FL], [-1, P.FR]]) M.paint('#3a3432', part, 0.08, 0, 0.5).blob([s * 0.05, 0.02, 0.05], [0.035, 0.02, 0.06], 0, 2, 5);
 }
-/** A zebra: the horse's shape, its white coat striped in the shader (a part + 20). */
-function zebra(M) { const own = M.paint; M.paint = function (c, part = P.BODY, ...r) { return own.call(this, c, c === '#f0ebe0' ? part + 20 : part, ...r); }; horse(M, { coat: '#f0ebe0', mane: '#1e1a18', lean: 0.62 }); M.paint = own; }
 /** A zebu: the white humped cattle of the Cauca valley. */
 function zebu(M) { cow(M, { coat: '#ece7dc', patches: false, jersey: true, face: '#d5cdbd' }); M.paint('#d9d3c6').blob([0, 1.4, 0.45], [0.16, 0.21, 0.26], -0.2, 4, 8); }
 
@@ -369,7 +367,7 @@ export const ANIMALS = {
   reindeer: { build: (M) => deer(M, { coat: '#7a6858', neck: '#d9d0c0', rump: '#efe8da', antler: '#b8a486', thick: 1.2 }), walk: 0.5 }, redDeer: { build: (M) => deer(M, { coat: '#8f5c38', antler: '#c9b690' }), walk: 0.5 }, redDeerHind: { build: (M) => deer(M, { coat: '#9a6a46' }), walk: 0.5 }, sika: { build: (M) => deer(M, { coat: '#a8693c', spots: true, s: .82 }), walk: 0.5 },
   chamois: { build: (M) => deer(M, { coat: '#6b4c34', horns: '#1f1a16', mask: '#e6d6ba', s: .78, thick: 1.1 }), walk: 0.5 }, springbok: { build: (M) => deer(M, { coat: '#b9794a', horns: '#2a2420', belly: '#f2eadc', mask: '#f2eadc', s: .78 }), walk: 0.6 },
   ponyBay: { build: (M) => horse(M, { coat: '#6a3a20', mane: '#1b1310', socks: '#1b1310', lean: .62 }), walk: .7 }, ponyChestnut: { build: (M) => horse(M, { coat: '#9a5228', mane: '#d9b98a', socks: '#e8e0d0', lean: .62 }), walk: .7 }, ponyGrey: { build: (M) => horse(M, { coat: '#bdb8ae', mane: '#8c877e', lean: .62 }), walk: .7 },
-  penguin: { build: (M) => penguin(M), walk: 0.2 }, zebra: { build: (M) => zebra(M), walk: 0.6 }, zebu: { build: (M) => zebu(M), walk: 0.4 },
+  penguin: { build: (M) => penguin(M), walk: 0.2 }, zebu: { build: (M) => zebu(M), walk: 0.4 },
   brownSwiss: { build: (M) => cow(M, { coat: '#8f7660', patches: false, jersey: true, face: '#5f4c3c' }), walk: 0.4 }, charolais: { build: (M) => cow(M, { coat: '#efe6d2', patches: false, jersey: true, face: '#e8dcc2' }), walk: 0.4 }, angus: { build: (M) => cow(M, { coat: '#2a2624', patches: false }), walk: 0.4 },
   goose: { build: (M) => goose(M), walk: 0.18, swim: true },
   gooseGrey: { build: (M) => goose(M, { plumage: '#8f8a80', bill: '#d27a2a' }), walk: 0.18, swim: true },
@@ -378,6 +376,8 @@ export const ANIMALS = {
   duckMallard: { build: (M) => duck(M, { body: '#8a7a64', head: '#1f5a3a', bill: '#d8c040' }), walk: 0.15, swim: true },
   ...highlandAnimals(P), ...musterAnimals(P), ...alpineAnimals(P), ...groveAnimals(P), ...eastAnimals(P), ...northAnimals(P), ...islandicHorses(P), ...mustangs(P), ...moreAnimals(P, { cow, deer, horse }), ...riderAnimals(P, { horse, dromedary, donkey }), ...capeAnimals(P, { deer }),   // (the new regions')
 };
+
+ANIMALS.zebra = ANIMALS.plainszebra;      // [shared faults, 27 Dec 2026] (one zebra: the older one's stripes broke off at every joint)
 
 const CACHE = new Map();
 /** A breed's geometry (shared; disposeAnimalGeometries()). */

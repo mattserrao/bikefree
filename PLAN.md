@@ -4905,13 +4905,21 @@ Second route of the list. One session, no subagents. Scripts: `tools/london/` (g
 - **New, off unless a scene asks:** `iceBreaks`, `groundMesh.abreast` (no land through the walls of steep stacked legs), `iceTongues[].fineM`, `crackK`, `bandK`, `raceDay.kom[].arch: false`. Black-nosed sheep, marmots, broken granite and a cattle grid in `tools/furka/street_kit.py`.
 - Review 22/30 before its fixes, own score 27/30 after them. **Left:** the falling ice stands out little from the wall behind it, the brook at km 4.9 looks a bit flat, 1.2 km without anything large in the ride check (it does not count the walls).
 
-## v1.162.0 — Monaco, achievement pop-ups, menu pictures (branch `treat-monaco-test`, PR #409, 27 Dec)
+## v1.163.0 — Monaco, achievement pop-ups, menu pictures (branch `treat-monaco-test`, PR #409, 27 Dec)
 
 - **Monaco** (`monaco`), a new route: one lap of the street circuit, 3.34 km, 41 m of climbing, six laps in a race. Gold, sunset and night run over the six laps, with fireworks over the harbour on the last. The Casino stands left of its square (in life on the right), so that the climb looks straight at it. Built by `tools/monaco/` and `tools/riviera_scenes.py`. Review 19/30 before its fixes, own score 27 after them.
 - **Achievement pop-ups** sit at the bottom right on a computer; phones as before.
 - **Main menu:** route and race pictures (78) and the small pictures along each route (175) are drawn by the new engine. Maps that ride in the old engine (Osnabrück, Pittsburgh: Highlights, Côte des Brumes) keep theirs. `tools/build_previews.mjs` still draws with the old engine.
 - **New, off unless asked:** `rideLight.laps`, `bore.night`, `sea.mirror.spans`, `bowlCrowd.floodK`, `fireworks.duringRide`, `cityBlocks.dayGlass`, `ele_ring` in `tools/build_park_routes.py`.
 - **Left:** Casino small from km 0.76 on the first laps, yachts simple close up, the tunnel is the plainest stretch. Not checked: a full six-lap race, motion, frame rate, a real phone.
+
+## v1.162.0 — Shared faults: one mend for every route (branch `shared-faults-test`, PR #410, 27 Dec)
+
+- Accepted by the owner on 27 Dec 2026. The first thirty route reviews named the same faults again and again; those with one cause in shared code are mended once, for all routes.
+- **What every route has without asking** now stands in `js/engine/defaults.js`: `settle`, `seat`, `softVerge: 'fine'` and `roadPast`. A route's own entry in `routes.js` goes first; `false` says no. A street from kerb to kerb (`road.one`) gets only `settle`. No road past the finish on Vík (the sea) and Merzouga (the camp).
+- Shadows start at their foot and are sharper (`world.js`, bias scaled to each quality level). Rain falls at the route's own hour (`place.js`), unless it has a `rainLook`; a ride through the hours takes the light of its middle. The land's sideways push agrees where two rings meet (`ground.js pushOut`), so no cracks open there.
+- Signs face the coming rider, posts behind them; `"front": false` turns one round. The gate at a climb's foot says KOM in every language, and a timed climb that ends half way up a hill has no "summit". Side flags have a back of their own, the last-kilometre arch shows its words, spectators stand in knots, lane paint is a warmer white, lay-bys run out at their ends, Italy cheers FORZA RAGAZZI, and the old zebra is gone.
+- Seen in one photo pass over 17 routes (High; the shadow on Low too). **Left:** lay-by ends still show an edge where the land falls away; sunken houses, blank walls, torn paving, slab-like waterfalls and missed camera turns have a cause of their own on each route. **Not checked:** motion, frame rate, a real phone.
 
 ## v1.161.0 — Crown Range: the Pittsburgh treatment (branch `treat-crownrange-test`, PR #403, 27 Dec)
 
