@@ -23,7 +23,7 @@ def thing(name, reach=140, foot=.5):
 def hedge(seed, L=9.0, H=5.6, W=2.5):
     """a macrocarpa windbreak clipped flat by a tractor's saw, along x: dense needles in small sprays all over, bare trunks at its foot, its top a little uneven; both ends closed, so that lengths join and any end looks right"""
     def f(far):
-        m = M(seed); R = np.random.default_rng(seed); DK, MD, LT = '#26361f', '#3f5630', '#6b7d45'; low = .75; lum = lambda x, y: .5 + .5 * math.sin(x * 1.7 + seed) * math.sin(y * 1.9 + seed * 2)
+        m = M(seed); R = np.random.default_rng(seed); DK, MD, LT = '#2b381d', '#4a5a2c', '#7b8444'; low = .75; lum = lambda x, y: .5 + .5 * math.sin(x * 1.7 + seed) * math.sin(y * 1.9 + seed * 2)
         for i in range(5 if not far else 3): n = 5 if not far else 3; x = -L / 2 + L * (i + .5) / n; m.rod((x, -.6, R.uniform(-.2, .2)), (x + R.uniform(-.2, .2), 1.5, R.uniform(-.15, .15)), .21, .16, 6 if not far else 4, '#6a5a49')
         top = lambda x: H + .16 * math.sin(x * 1.3 + seed) + .10 * math.sin(x * 3.7 + 2 * seed); half = lambda y: W / 2 * (1 - .10 * (y - low) / (H - low)); nx = 12 if not far else 3
         for i in range(nx):      # the dark inside, a closed box
@@ -138,16 +138,15 @@ def snowpole(far): m = M(43); m.box(0, -.2, 0, .10, 2.5, .10, '#d8842a'); [m.box
 
 
 # ---------------------------------------------------------------------------------------------------------------- broken schist: slabs that lie as they fell
-def slabby(seed, w, h, d, n):
+def fallen(seed, a, b, c):
+    """a block as it fell: split along its leaves, tipped, its edges sharp"""
     def f(far):
-        m = M(seed); R = np.random.default_rng(seed); k = 11 if not far else 6; y = -.35 * h; tilt = R.uniform(-.16, .16, 2)
-        for i in range(n if not far else max(2, n // 2)):
-            q = n if not far else max(2, n // 2); t = i / q; hh = (h * 1.35) / q * R.uniform(.8, 1.2); a = np.sort(np.linspace(0, 2 * math.pi, k, endpoint=False) + R.uniform(-.16, .16, k)); rr = (1 - .42 * t ** 1.5) * R.uniform(.80, 1.08, k); ox, oz = R.uniform(-.08, .08, 2) * w; X, Z = np.cos(a) * rr * w / 2 + ox, np.sin(a) * rr * d / 2 + oz; up = lambda x, z: tilt[0] * x + tilt[1] * z; c = tint(hue(SCHIST[0], SCHIST[1 + (i % 2)], R.random() * .7), .92 + .16 * R.random())
-            for j in range(k): b = (j + 1) % k; m.quad((X[b], y + up(X[b], Z[b]), Z[b]), (X[j], y + up(X[j], Z[j]), Z[j]), (X[j] * .95, y + hh + up(X[j], Z[j]), Z[j] * .95), (X[b] * .95, y + hh + up(X[b], Z[b]), Z[b] * .95), tint(c, .82 + .16 * ((j * .618) % 1)))
-            cx, cz = X.mean() * .95, Z.mean() * .95; m.add([(cx, y + hh + up(cx, cz), cz)] + [(X[j] * .95, y + hh + up(X[j], Z[j]), Z[j] * .95) for j in range(k)], [(0, 1, 0)] * (k + 1), rgb(tint(c, 1.12)), [v for j in range(k) for v in (0, 1 + (j + 1) % k, 1 + j)]); y += hh * .94
-        return m
+        m = M(seed); R = np.random.default_rng(seed); n, k = (15, 10) if not far else (8, 5); tip = R.uniform(-.30, .30, 2); cuts = [(np.array([math.cos(q) * math.cos(e), math.sin(e), math.sin(q) * math.cos(e)]), R.uniform(.60, .86)) for q, e in zip(R.uniform(0, 6.28, 7), R.uniform(-.25, .45, 7))]; T, V = np.meshgrid(np.linspace(0, 2 * math.pi, n + 1), np.linspace(-1, 1, k + 1), indexing='ij')
+        d = np.stack([np.cos(T) * np.sqrt(np.clip(1 - np.abs(V) ** 4, 0, 1)), V * .92, np.sin(T) * np.sqrt(np.clip(1 - np.abs(V) ** 4, 0, 1))], -1)
+        for w, q in cuts: o = np.maximum(0, d @ w - q); d = d - o[..., None] * w
+        j = np.floor((d[..., 1] + .1 * d[..., 0]) * 3.2); s = 1 + .07 * (((j * .618 + seed * .13) % 1) - .5) * 2; X, Y, Z = d[..., 0] * a * s, d[..., 1] * b, d[..., 2] * c * s; Y = Y + tip[0] * X + tip[1] * Z + b * .55; g = ((j * .377 + .2) % 1)[..., None]; C = rgb(SCHIST[1]) + (rgb(SCHIST[2]) - rgb(SCHIST[1])) * (.25 + .6 * g); C = C * (.98 + .30 * np.clip(d[..., 1:2] + .4, 0, 1)); X[-1], Y[-1], Z[-1] = X[0], Y[0], Z[0]; skin(m, X, Y, Z, C); return m
     return f
-for _n, _q in {'cr_slaba': (51, 1.5, .8, 1.1, 3), 'cr_slabb': (52, 2.3, 1.0, 1.6, 4), 'cr_slabc': (53, .9, .45, .7, 2), 'cr_slabd': (54, 3.4, 1.7, 2.4, 5)}.items(): thing(_n, 260 if _q[1] < 2 else 420, 0)(slabby(*_q))
+for _n, _q in {'cr_slaba': (51, .85, .42, .62), 'cr_slabb': (52, 1.25, .62, .9), 'cr_slabc': (53, .5, .26, .4), 'cr_slabd': (54, 1.9, 1.0, 1.35)}.items(): thing(_n, 260 if _q[1] < 1.5 else 420, 0)(fallen(*_q))
 
 
 def main():

@@ -10,7 +10,7 @@ from citylib.grid_edit import Grid
 from dades import rock_kit as D
 from crownrange import ground as G, plan as P, way
 noise, S = D.noise, G.S; OUT = os.path.join(way.ROOT, 'models/crownrange/rock.bin.gz')
-GREY, PALE, DARK, RUST, LICHEN, STRAW = map(D.rgb, ('#8f8c88', '#b0aca3', '#5e5d60', '#9a7a58', '#a9a878', '#8d7448'))
+GREY, PALE, DARK, RUST, LICHEN, STRAW, TURF = map(D.rgb, ('#8f8c88', '#b0aca3', '#5e5d60', '#9a7a58', '#a9a878', '#8d7448', '#6f6a35'))
 D.W = type('Way', (), {'ll7': staticmethod(lambda x, y: [round(float(way.LA + y / way.K), 7), round(float(way.LO + x / way.KX), 7)])})      # (the writer's own frame: x east, y north)
 leaf = lambda x, y, z: y * .93 + x * .26 + z * .20 + .42 * np.sin(x / 23. + z / 31.) + .10 * np.sin((x - z) / 5.3 + y / 9.)
 _r = np.random.default_rng(77).random(65536)
@@ -22,7 +22,7 @@ def slabs(q, u, seed, big=1.):
     out = 0
     for thick, wide, k, dep, sh in ((2.9, 6.5, .75, .42, 3), (1.45, 3.4, .52, .30, 1), (.62, 1.7, .22, .12, 2)):
         b = q / thick; j = np.floor(b); f = b - j; w = u / (wide * (.7 + .8 * rnd(j, 0, sh + seed))) + 9 * rnd(j, 1, sh + seed); i = np.floor(w); g = w - i
-        out = out + big * k * (2 * rnd(j, i, sh + 5 + seed) - 1) - big * dep * np.maximum(S(.16, 0, np.minimum(f, 1 - f)), .8 * S(.06, 0, np.minimum(g, 1 - g)) * (rnd(j, i, 40 + sh) > .35))
+        out = out + big * k * (2 * rnd(j, i, sh + 5 + seed) - 1) + big * k * 1.5 * ((g - .5) * (rnd(j, i, 60 + sh) - .5) + (f - .5) * (rnd(j, i, 70 + sh) - .5)) - big * dep * np.maximum(S(.16, 0, np.minimum(f, 1 - f)), .8 * S(.06, 0, np.minimum(g, 1 - g)) * (rnd(j, i, 40 + sh) > .35))
     return out
 
 
@@ -38,13 +38,13 @@ def turned(Q, C, look):      # look: which way out, for each column
 
 def cutting(F, L, i, a, b, sd, high):
     g = 1 if sd == 'right' else -1; step = .42; m = np.arange(a, b + step / 2, step); n = len(m); X, Z = (np.interp(m, way.M, v) for v in (way.X, way.Z)); fx, fz = np.interp(m, way.M, way.FX), np.interp(m, way.M, way.FZ); ox, oz = -fz * g, fx * g      # (into the hill)
-    e = np.interp(m, way.M, way.Y); u = m - a; ends = S(0, 20, u) * S(u[-1], u[-1] - 20, u); foot = 5.75 + .5 * noise(u, 0 * u, 17, 60 + i) + 1.7 * (1 - ends) ** 2
-    land = L.at(X + ox * 16, Z + oz * 16) - e; top = np.minimum(high * (1 + .16 * noise(u, 0 * u, 24, 70 + i) + .10 * noise(u, 0 * u, 7, 71 + i)), gaussian_filter1d(land, 8) + 1.3); top = np.maximum(.3, .3 + (top - .3) * (.05 + .95 * ends)); top = gaussian_filter1d(top, 1.2)
+    e = np.interp(m, way.M, way.Y); u = m - a; ends = S(0, 15, u) * S(u[-1], u[-1] - 15, u); foot = 5.75 + .5 * noise(u, 0 * u, 17, 60 + i) + 2.6 * (1 - ends) ** 1.5
+    land = L.at(X + ox * 16, Z + oz * 16) - e; top = np.minimum(high * (1 + .16 * noise(u, 0 * u, 24, 70 + i) + .10 * noise(u, 0 * u, 7, 71 + i)), gaussian_filter1d(land, 8) + 1.3); top = np.maximum(.3, .3 + (top - .3) * (.05 + .95 * ends)); top = gaussian_filter1d(top + .5 * (rnd(np.floor(u / 1.9), i, 33) - .5) * S(.5, 2.5, top), .8)      # (its rim breaks off slab by slab)
     rows = max(10, int(high / .29)); V = np.linspace(0, 1, rows); lo = -.9; Y = e[:, None] + lo + (top[:, None] - lo) * V; h = Y - e[:, None]; U = np.repeat(u[:, None], rows, 1); lie = foot[:, None] + .21 * np.maximum(0, h) + .010 * np.maximum(0, h - 3) ** 2
-    bx, bz = X[:, None] + ox[:, None] * lie, Z[:, None] + oz[:, None] * lie; k = (.25 + .75 * ends)[:, None]; out = slabs(leaf(bx, Y, bz), U, 11 * i) + .50 * noise(U, h, 15, 80 + i) + .16 * noise(U, h, 4.5, 81 + i); belly = .5 * S(.2, .5, V) * S(1, .6, V); R = lie - (out + belly) * k; R = np.maximum(R, 5.15 + .10 * np.maximum(0, h)); R = R + 1.0 * S(.90, 1, V) ** 2 * k
+    bx, bz = X[:, None] + ox[:, None] * lie, Z[:, None] + oz[:, None] * lie; k = (.55 + .45 * ends)[:, None]; out = slabs(leaf(bx, Y, bz), U, 11 * i) + .50 * noise(U, h, 15, 80 + i) + .16 * noise(U, h, 4.5, 81 + i); belly = .5 * S(.2, .5, V) * S(1, .6, V); R = lie - (out + belly) * k; R = np.maximum(R, 5.15 + .10 * np.maximum(0, h)); R = R + 1.0 * S(.90, 1, V) ** 2 * k
     PX, PZ = X[:, None] + ox[:, None] * R, Z[:, None] + oz[:, None] * R; C = paint(PX, Y, PZ, U, 100 + i); C = C * (.72 + .28 * S(-.2, 1.4, h))[..., None]; d = np.array([way.near(PX[:, q], PZ[:, q])[0] for q in range(0, rows, 4)]); assert d.min() > 4.9, (a, d.min())
     Q, K = [np.stack([PX, Y, PZ], -1)], [C]; tone = C[:, -2:].mean(1)      # (over its rim and down into the grass behind)
-    for back, dip in ((1.2, .1), (3.4, .45), (7.5, 1.)): q = R[:, -1] + back; x, z = X + ox * q, Z + oz * q; gr = L.at(x, z) - (.25 + 1.1 * (dip == 1.)); y = Y[:, -1] + .10 * back * (1 - dip) + (np.minimum(gr, Y[:, -1] + 1.2) - Y[:, -1]) * dip; Q.append(np.stack([x, y, z], -1)[:, None]); K.append((tone + (STRAW - tone) * (.25 + .75 * dip))[:, None])
+    for back, dip in ((.6, .15), (1.5, .55), (2.8, 1.)): q = R[:, -1] + back; x, z = X + ox * q, Z + oz * q; gr = L.at(x, z) - (.25 + 1.1 * (dip == 1.)); y = Y[:, -1] + .10 * back * (1 - dip) + (np.minimum(gr, Y[:, -1] + 1.2) - Y[:, -1]) * dip; Q.append(np.stack([x, y, z], -1)[:, None]); K.append((tone * .8 + (TURF - tone * .8) * (.35 + .65 * dip))[:, None])
     Q, K = np.concatenate(Q, 1), np.concatenate(K, 1); c = n // 2; o = np.array([X[c], e[c], Z[c]]); r = F.rock(f'cut{i}_vrachosschist', o[0], -o[2], o[1]); q, w = turned(Q - o, K, np.stack([-ox, 0 * ox, -oz], -1)); F.level(r, q.reshape(-1, 3), w.reshape(-1, 3), grid=q.shape[:2]); r['levels'] += [{'thin': [3, 2]}, {'thin': [8, 5]}]; return q.shape[0] * q.shape[1]
 
 

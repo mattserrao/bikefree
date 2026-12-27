@@ -33,4 +33,5 @@ def apply(S, api):
     it('br_quad', 9880, 'left', 13.5, rot=30); it('cr_musterer', 9874, 'left', 12.5, rot=10)
     spot = lambda m, sd, l, n, sp, k='sheepMerino', **o: {'atM': m, 'side': sd, 'lat': l, 'kind': k, 'count': n, 'spreadM': sp, 'walk': .3, **o}
     S['herdSpots'] = [spot(8880, 'right', 26, 9, 14), spot(9060, 'left', 24, 7, 12, 'sheepMerinoPale'), spot(9440, 'right', 25, 10, 15), spot(9868, 'left', 22, 26, 6.5, 'sheepMerinoDust', flock=True), spot(10220, 'right', 24, 9, 14, 'sheepMerinoPale'), spot(11200, 'right', 26, 10, 15), spot(11680, 'left', 22, 8, 13, 'sheepMerinoPale')]
+    S['herdSpots'] += [spot(5600, 'right', 15, 5, 9), spot(6330, 'right', 13, 5, 8, 'sheepMerinoPale'), spot(6700, 'right', 15, 6, 9), spot(7700, 'right', 15, 6, 9, 'sheepMerinoDust'), spot(5180, 'left', 26, 8, 13), spot(8420, 'right', 24, 8, 13)]
     S['life']['movers'] = []; S['noHerds'] = True

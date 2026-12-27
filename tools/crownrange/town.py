@@ -17,13 +17,14 @@ def apply(S, api):
     vine = api['put']; R = api['R']; S['place'] += [vine('nz_vineyard', m, sd, l, lean=True, y=1.6, unlessBuilt=2) for l in (14, 22.5, 31) for a, b, sd in ((3640, 3890, 'right'), (4210, 4330, 'left'), (4300, 4450, 'right')) for m in range(a, b, 27)]
     # ---- trees: maples in the street, then the long poplar avenue in lengths, each with its own light between
     S['treeRows'] = [row(40, 620, 8.2, sp=('maplegold0', 'maplered0'), e=15), row(660, 960, 9.5, sp=('maplegold0',), e=17), row(1000, 1480, 9.5, e=8), row(1760, 2000, 9.5, 'left', e=8), row(2060, 2380, 10, 'right', ('maplered0', 'maplegold0'), 21), row(3180, 3420, 9.5, e=8), row(3500, 3620, 9.5, 'left', e=8), row(3800, 4200, 9.5, 'left', e=8), row(3920, 4180, 10.5, 'right', ('maplegold0',), 19),
-                     row(4470, 4620, 15, 'left', ('wiro0',), 12, latToM=60), row(4900, 5200, 14, 'right', ('wiro0', 'maplegold0'), 17), row(4930, 5250, 24, 'left', ('maplegold0', 'poplar0'), 21),
+                     row(4470, 4620, 15, 'left', ('wiro0',), 12, latToM=60), row(4900, 5200, 14, 'right', ('wiro0', 'maplegold0'), 17), row(4930, 5060, 24, 'left', ('maplegold0', 'poplar0'), 21), row(5080, 5290, 10, 'left', e=9), row(5210, 5320, 10, 'right', ('maplered0', 'maplegold0'), 18),
                      # the terrace: one poplar break, one belt of old gold trees by the woolshed
                      row(8790, 8980, 12, 'left', e=7), row(10020, 10160, 13, 'left', ('maplegold0', 'wiro0'), 16), row(11120, 11330, 12, 'left', e=7), row(11560, 11760, 13, 'right', ('tawhairiki0',), 13)]
     S['treeTileM'] = 640; S['vegetation'].update(forestDensity=.42, loneTrees=.4)
     S['leafGust'] = {'zones': [{'fromM': 40, 'toM': 1500, 'k': 1}, {'fromM': 4420, 'toM': 5250, 'k': .85}], 'colors': ['#d99a2b', '#c8702a', '#e0b84a', '#a8482a'], 'windDeg': 140, 'mps': 8}
     W = lambda a, b, sd, lat, k=DRY, **o: walls.beside(T, way, a, b, sd, lat, k, **{'ruin': False, **o})
     W(1500, 1740, 'right', 6.6, gates=(1610,)); W(2010, 2300, 'left', 6.6, gates=(2150,)); W(2420, 2520, 'right', 6.4); W(4460, 4690, 'right', 6.6, LOW); W(4775, 4900, 'left', 6.4, LOW)
+    W(5070, 5300, 'right', 6.6, gates=(5190,)); it('cr_hut', 5150, 'left', 19, foot=False)
     for m, sd in ((1498, 'right'), (1742, 'right'), (2008, 'left'), (2302, 'left')): it('cr_wallpier', m, sd, 6.6)
     F = lambda a, b, sd, lat=7.6: [it('cr_fence', m + 2.5, sd, lat, face='along', rot=90, foot=False) for m in range(a, b - 4, 5)]
     F(2640, 3170, 'left'); F(3180, 3470, 'right', 7.2); F(3560, 3790, 'left')

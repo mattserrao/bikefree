@@ -14,7 +14,9 @@ def apply(S, api):
         g = 1 if sd == 'right' else -1; a, b, l = m - h, m + h, 5 + d - .8; walls.over(T, way, [way.plan(a - 6, g * 7.2), way.plan(a, g * l), way.plan(m, g * (l + .6)), way.plan(b, g * l), way.plan(b + 6, g * 7.2)], LOW, seed=m, clear=5.4)
         [it('cr_seat', m + u, sd, l - 2.2, face='away') for u in (-h * .45, h * .45)]
     # low walls on the outer side, open where the view is best
-    for a, b in ((12420, 12600), (12660, 12900), (12960, 13170), (13290, 13470), (13560, 13780), (13880, 14040), (14230, 14400), (14620, 14760), (14860, 15030), (15140, 15330), (15420, 15560)): W(a, b, 'right', 5.6)
+    rim = {k: v for k, v in S['terraceWalls'][0].items() if k not in ('fromM', 'toM', 'side', 'gaps')}
+    for a, b in ((12400, 12700), (12850, 13185), (13290, 13460), (13580, 13800), (13900, 14060), (14260, 14470), (14860, 15040)):
+        S['terraceWalls'].append({'fromM': a, 'toM': b, 'side': 'right', **rim, 'maxM': 3, 'parapetM': .55}); [it('cr_slabb', m, 'right', 5.6, rot=r, foot=False, up=-.1, scale=1.05) for m, r in ((a - 1.5, 20), (b + 1.5, 200))]
     for m in range(12300, 15960, 90): it('cr_snowpole', m, 'left' if (m // 90) % 2 else 'right', 4.9)
     for a, m, sd, off, _, _ in P.FARM[3:]: it(a, m, sd, off, foot=False)
     W(13670, 13690, 'left', 8.5, DRY); W(13722, 13745, 'left', 8.5, DRY)

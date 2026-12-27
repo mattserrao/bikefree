@@ -1,5 +1,6 @@
 // Red tussock, the high country's own grass: waist-high fountains of copper blades with straw-pale tips, standing close, and gusts that run over the whole hillside as waves of light. [crownrange treatment, 26 Dec 2026]
 // A route's ENGINE_ROUTES entry: under: { more: ['redtussock'] } plants it from where ground.high begins; ground: { windWaves: { k: how strong the waves are, .55; reachM: how far off the eye still sees them, 1700; clump: how lumpy the hill reads past the plants, .8 } } lets the same gusts run over the slopes behind.
+// ground.high.tilt: [x0, z0, x1, z1, down, up]: where the heights begin is told by the way along the ride too: on the line from the first place to the second (metres on the route's plan) the land counts as so many metres lower before it and higher past it, so that level farmland ends at a line.
 // Both read one field of wind (plants.js WIND), so a wave seen far off arrives in the blades beside the road. A route that does not ask has its shaders as before.
 import * as THREE from '../../vendor/three.js';
 import { Build, rng, ss } from './plants.js';
@@ -20,17 +21,24 @@ const BLADES = (deep) => /* glsl */`float t_ = clamp(vT.x, 0., 1.), g_ = smooths
   alb = mix(mix(foot, mid, smoothstep(0., .5, t_)), tip, smoothstep(.55, 1., t_ + (vI.y - .5) * .25) * (.50 + .50 * g_)); alb *= (.80 + .34 * vI.y) * (1. + .26 * g_ * t_); nW = normalize(mix(nW, vec3(0., 1., 0.), .5)); rough = .72; ao = mix(${deep}, 1., smoothstep(0., .62, t_)); thru = alb * .42 * ao; bfGloss = .14;`;
 export const MORE_TUSSOCK = {
   redtussock: (x) => {
-    const m = x.uni.uHigh.value, on = (c) => moorAt(c.h, [m.x, m.y], c.nz[0]) * (c.wild ?? 1) * (1 - c.crop) * (1 - c.built) * ss(1.45, 1.05, c.sl) * (c.hard ? 0 : 1), snow = x.place?.snow || [9e3, 9e3], bald = (c) => ss(snow[1] + 40, snow[0], c.h), gap = (c) => .55 + .45 * ss(.30, .46, c.nz[1] * .55 + c.nz[2] * .45), edge = (a, b) => (c) => .45 + .55 * ss(a, b, c.road);
+    const m = x.uni.uHigh.value, tilt = x.place?.high?.tilt, on = (c) => (tilt ? ss(m.x, m.y, c.h + tiltAt(tilt, c.x, c.z) + (c.nz[0] - .5) * 36) : moorAt(c.h, [m.x, m.y], c.nz[0])) * (c.wild ?? 1) * (1 - c.crop) * (1 - c.built) * ss(1.45, 1.05, c.sl) * (c.hard ? 0 : 1), snow = x.place?.snow || [9e3, 9e3], bald = (c) => ss(snow[1] + 40, snow[0], c.h), gap = (c) => .55 + .45 * ss(.30, .46, c.nz[1] * .55 + c.nz[2] * .45), edge = (a, b) => (c) => .45 + .55 * ss(a, b, c.road);
     return [
-      { name: 'rtus1', title: 'Engine red tussock near', build: stand(rng(71), 2, 17, 3, .036, .42), far: { build: stand(rng(71), 2, 10, 2, .062, .42), from: 15 }, count: 8200, span: 78, seed: 71, wind: .52, road: 4.2, where: (c) => { x.read(c); c.s = (.84 + .50 * c.r) * edge(4.8, 9)(c); return ss(4.6, 5.8, c.road) * on(c) * gap(c) * bald(c); }, surface: BLADES('.22') },
+      { name: 'rtus1', title: 'Engine red tussock near', build: stand(rng(71), 2, 17, 3, .036, .42), far: { build: stand(rng(71), 2, 10, 2, .062, .42), from: 15 }, count: 8200, span: 78, seed: 71, wind: .52, road: 3.95, where: (c) => { x.read(c); c.s = (.84 + .50 * c.r) * edge(4.2, 6.6)(c); return ss(4.1, 4.8, c.road) * on(c) * gap(c) * bald(c); }, surface: BLADES('.22') },
       { name: 'rtus2', title: 'Engine red tussock', build: stand(rng(72), 3, 6, 2, .105, .95), far: { build: stand(rng(73), 3, 4, 1, .24, 1.05), from: 95 }, count: 34000, span: 300, seed: 72, wind: .40, road: 6, where: (c) => { x.read(c); c.s = (1.0 + .60 * c.r) * edge(6.5, 13)(c); return ss(6.4, 9, c.road) * on(c) * gap(c) * bald(c); }, surface: BLADES('.34') }];
   },
 };
-export const tussockUniforms = (p) => (p.windWaves ? { uWaves: { value: new THREE.Vector4(p.windWaves.k ?? .55, p.windWaves.reachM ?? 1700, p.windWaves.clump ?? .8, 0) } } : {});
+/** metres the land counts for higher at (x, z)        pure */
+export const tiltAt = (t, x, z) => { if (!t) return 0; const [x0, z0, x1, z1, lo, hi] = t, dx = x1 - x0, dz = z1 - z0, k = Math.max(0, Math.min(1, ((x - x0) * dx + (z - z0) * dz) / (dx * dx + dz * dz))); return lo + (hi - lo) * k; };
+const TILT = 'uniform vec4 uTiltP; uniform vec2 uTiltH; float highUp(vec2 p){ vec2 d = uTiltP.zw - uTiltP.xy; return mix(uTiltH.x, uTiltH.y, clamp(dot(p - uTiltP.xy, d) / dot(d, d), 0., 1.)); } ';
+/** the plants' own reading of the height, with the tilt in it */
+export const tiltBlades = (glsl, U) => { if (!U.uTiltP) return glsl; const a = 'float hiK(){', b = 'uHigh.y + 15., vW.y)'; if (!glsl.includes(a) || !glsl.includes(b)) throw new Error('red-tussock: hiK has changed'); return glsl.replace(a, TILT + a).replace(b, 'uHigh.y + 15., vW.y + highUp(vW.xz))'); };
+/** the text that tells how high up a place lies, with the tilt in it, for a route that has one */
+export const tiltHigh = (glsl, U) => { if (!U.uTiltP) return glsl; const a = 'float highK(){', b = 'vW.y + (textureLod(uNoise, vW.xz / 540., 3.).g - .5) * 170.', c = 'vW.y > uHigh.x - 90. ?'; if (!glsl.includes(a) || !glsl.includes(b) || !glsl.includes(c)) throw new Error('red-tussock: highK has changed'); return glsl.replace(a, TILT + a).replace(b, 'vW.y + highUp(vW.xz) + (textureLod(uNoise, vW.xz / 540., 3.).g - .5) * 60.').replace(c, 'vW.y > uHigh.x - 150. ?'); };
+export const tussockUniforms = (p) => ({ ...(p.high?.tilt ? { uTiltP: { value: new THREE.Vector4(...p.high.tilt.slice(0, 4)) }, uTiltH: { value: new THREE.Vector2(...p.high.tilt.slice(4)) } } : {}), ...(p.windWaves ? { uWaves: { value: new THREE.Vector4(p.windWaves.k ?? .55, p.windWaves.reachM ?? 1700, p.windWaves.clump ?? .8, 0) } } : {}) });
 /** After the ground's rock: the hill past the plants has their colour, their lumps and their waves. s, n, h, far, sl, road, rock, wood, built, nz, nm, nb as there. */
 const LATE = /* glsl */`
-      { float up_ = smoothstep(uHigh.x, uHigh.y, h + (nz.r - .5) * 90.) * (1. - built) * (1. - wood * .8) * (1. - rock) * smoothstep(1.35, .95, sl) * smoothstep(5., 8., road); if (up_ > .01) {
+      { float up_ = smoothstep(uHigh.x, uHigh.y, h + (nz.r - .5) * NOISE_TILT) * (1. - built) * (1. - wood * .8) * (1. - rock) * smoothstep(1.35, .95, sl) * smoothstep(5., 8., road); if (up_ > .01) {
         float g0 = texture2D(uNoise, p / 46. - uTime * vec2(.075, .05)).r, g1 = texture2D(uNoise, p / 190. - uTime * vec2(.018, .012)).g, w_ = smoothstep(.40, .74, g0) * (.55 + .9 * smoothstep(.38, .66, g1)), seen = smoothstep(uWaves.y, uWaves.y * .35, far);
         vec4 c0 = texture2D(uNoise, p / 3.1), c1 = texture2D(uNoise, p / 7.7); float lump = smoothstep(.28, .72, c0.r * .6 + c1.g * .4), fine = 1. - smoothstep(120., 520., far); vec3 low_ = mix(cHigh, cHighDry, smoothstep(.36, .64, nm.g * .6 + nz.g * .4));
         vec3 q_ = low_ * mix(1., .50 + .86 * lump, uWaves.z * (.35 + .65 * fine)) * (.88 + .24 * nz.r); q_ = mix(q_, q_ * vec3(1.42, 1.44, 1.46) + vec3(.030, .022, .010), w_ * uWaves.x * seen); s.a = mix(s.a, q_, up_ * .92); s.r = mix(s.r, .92, up_); n = normalize(n + vec3(c0.r - .5, 0., c0.g - .5) * .55 * fine * up_); } }`;
-export const tussockGround = (U) => (U.uWaves ? { key: '-waves', pars: 'uniform vec4 uWaves;', late: LATE } : { key: '', pars: '', late: '' });
+export const tussockGround = (U) => (U.uWaves ? { key: U.uTiltP ? '-waves-tilt' : '-waves', pars: 'uniform vec4 uWaves;', late: LATE.replace('NOISE_TILT', U.uTiltP ? '36. + highUp(p)' : '90.') } : { key: '', pars: '', late: '' });
