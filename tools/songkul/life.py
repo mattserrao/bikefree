@@ -13,4 +13,4 @@ def apply(S, api):
     S['description'] = 'Gravel, a horse’s pace and an enormous sky. From a plank bridge in a dry valley up past herders’ cottages and stands of dark, narrow spruce, until the wood opens and the whole Moldo-Ashuu stands ahead: bend over bend on pale walls, up to 3,225 metres. Over the top there are no more trees: only grass, flowers, yurts with their smoke, a flock on the road and herders who gallop beside you. The last three kilometres follow the lake, wide and blue, while a storm crosses its far shore.'
     S['finishView'].update(bearingDeg=6, liftM=8, pitchDeg=0, pushM=2, side='left', wideDeg=8)
     for z in S['road']['zones']: z['surface'] = 'tierra'
-    S['road'].update(surface='tierra')
+    S['road'].update(surface='tierra', earth='#a8906c')

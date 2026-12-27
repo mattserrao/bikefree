@@ -426,6 +426,7 @@ ENGINE_ROUTES.songkul = { ...ENGINE_ROUTES.songkul, green: .99, rockKind: 'grani
   lake: { water: '#1f6fae', shallow: '#62c0cc', gain: 1.9, mirror: .32 },
   look: { label: 'July, a storm over the lake', cleared: true, sun: [30, 128], sky: 'low-fair', exp: .50, key: .172, haze: .95, sat: 1.08, con: 1.04, mist: 0, fill: 1.8, veg: [.92, .82, .84], lo: [.96, .99, 1.06], hi: [1.07, 1, .91] },
   rideLight: { turnAz: 230, keys: [{ atM: 1200, look: {} }, { atM: 6000, look: { sun: [42, 172], exp: .47, haze: .8 } }, { atM: 14500, look: { sun: [48, 206], exp: .455, haze: .7, fill: 1.65 } }, { atM: 21000, look: { sun: [36, 236], exp: .47, hi: [1.09, 1, .89] } }, { atM: 27000, look: { sun: [27, 247], exp: .485, sat: 1.12, con: 1.06, hi: [1.11, 1, .86], lo: [.95, .99, 1.07] } }, { atM: 30600, look: { sun: [23, 250], exp: .50 } }] },
+  rainLook: { label: 'Hail, then sun', dusk: 0, sun: [28, 236], sky: 'low-fair', storm: .5, wet: .34, exp: .56, haze: 1.4, mist: .2, fill: 1.8, sunK: .55, lo: [.96, .99, 1.05], hi: [1.03, 1, .97] },
   ground: { turf: '#5c6b34', dry: '#8c8a4c', soil: '#76704a', rock: '#837b6e', rock2: '#6f685d', scree: '#9c917f', gravel: '#b5a78e', town: [1, 0], gully: 0, ledge: 0, steep0: .92, steep1: 1.45, rugged: { rock: 1, south: .62 } },
 };
 // [tourmalet treatment, 26 Dec 2026] the Col du Tourmalet: clear July light all the way (the owner's choice), from late morning to afternoon, so that the Pic du Midi and the walls of the last bends stand in it (tools/tourmalet/)
