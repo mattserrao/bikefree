@@ -6,7 +6,7 @@ COACH = {'fromM': 7440, 'headM': 10390, 'pace': 1.45, 'toM': 9420}
 
 def apply(S, api):
     R = S['raceDay']; base = R['crowd'][0]; E = way.END; mk = lambda a, b, per, rows, cheer, name, **o: {**base, 'fromM': a, 'toM': b, 'perM': per, 'rows': rows, 'cheer': cheer, 'name': name, **o}
-    R['crowd'] = [mk(2, 172, .8, 2, .8, 'Airolo'), mk(11690, 11782, .8, 2, .94, 'San Gottardo'), mk(11782, 11946, 1.3, 3, .97, 'Arrivo')]; R['barriers'] = [{'fromM': 0, 'toM': 174}, {'fromM': 11690, 'toM': 11948}]
+    R['crowd'] = [mk(2, 172, .8, 2, .8, 'Airolo'), mk(11690, 11782, .8, 2, .94, 'San Gottardo', sides='right'), mk(11782, 11946, 1.2, 3, .97, 'Arrivo', sides='right'), mk(11862, 11946, 1.0, 2, .97, 'Arrivo')]; R['barriers'] = [{'fromM': 0, 'toM': 174}, {'fromM': 11690, 'toM': 11862, 'sides': 'right'}, {'fromM': 11862, 'toM': 11948}]
     R['flags'] = [api.TI, api.CH, api.TI]; R['cheers'] = ['SU SU SU', 'DAI DAI', 'TREMOLA', 'FORZA', 'BRAVI']; R['paint'] = []; R['kom'] = [{**k, 'atM': 11890, 'arch': False} for k in R['kom']]
     S['noGantryM'] = [750, 5570, {'start': 0}]
     S['boards'] = [b for b in S['boards'] if b['atM'] < 5000] + [api.sign('ch')[0](5330, 'Motto Bartola', '1527 m'), api.sign('ch')[0](6900, 'Val Tremola', 'Selciato · 5 km'), api.sign('ch')[2](11680, 'Passo del San Gottardo', 2106)]; [b.update(front=True, postBehind=True) for b in S['boards']]

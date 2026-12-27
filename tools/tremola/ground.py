@@ -18,16 +18,18 @@ def near(x, y):
     p = np.c_[x.ravel(), y.ravel()]; d, i = TREE.query(p, workers=-1); r = way.A[i]; v = p - way.XY[i]; side = np.where(v[:, 0] * r[:, 3] - v[:, 1] * r[:, 4] > 0, 1, -1); q = lambda a: a.reshape(x.shape); return q(d), q(i * way.STEP), q(side), q(r[:, 2])
 
 
+TIPS = [q for q in way.BENDS if plan.STACK[0] < q < plan.STACK[1]]
+turns = lambda q: 1. if (way.head(q + 14) - way.head(q - 14) + 540) % 360 - 180 > 0 else -1.      # + to the right
 def hill(m):
-    """in the stack the next leg up tells where the hill is: the side where the road comes by again, higher"""
-    p = way.XY[int(m / way.STEP)]; k = IN & (np.abs(M - m) > 25) & (M > m) & (M < m + 330); r = way.row(m); v = way.XY[k] - p; right = v[:, 0] * r[3] - v[:, 1] * r[4]; w = np.exp(-np.hypot(*v.T) / 40); return 1. if (right * w).sum() > 0 else -1.
+    """the side the mountain is on: a road in stacked bends always turns towards it at its next bend"""
+    n = next((q for q in TIPS if q > m), None); return turns(n) if n else -turns(TIPS[-1])
 
 
 def slope(h, x, y):
     """the ground between the legs: from leg to leg, as if a cloth lay over the road; easing out into the mountain"""
-    n = (x > -3150) & (x < -2150) & (y > 1200) & (y < 2430)
+    n = (x > -3250) & (x < -2050) & (y > 1160) & (y < 2520)
     if not n.any(): return h
-    p = np.c_[x[n], y[n]]; d, i = LEGS.query(p, k=90, workers=-1); w = 1 / (d ** 2 + 6.) ** 1.6; z = (w * LZ[i]).sum(1) / w.sum(1); k = S(150, 34, d[:, 0]); g = h[n]; h[n] = g + (z - g) * k; return h
+    p = np.c_[x[n], y[n]]; d, i = LEGS.query(p, k=90, workers=-1); w = 1 / (d ** 2 + 6.) ** 1.6; z = (w * LZ[i]).sum(1) / w.sum(1); k = S(270, 30, d[:, 0]); g = h[n]; h[n] = g + (z - g) * k; return h
 
 
 def lakes(h, x, y, r, road):
@@ -52,13 +54,22 @@ def gate(h, x, y):
     return h + (np.minimum(h, lid) - h) * w
 
 
+# inside a bend's tip the land stays level right across: there the cut runs out (IN_: which side is the inside of the nearest bend, TIPK: how much of the cut is left)
+IN_ = np.array([turns(min(TIPS, key=lambda q: abs(q - m))) for m in M]); TIPK = np.array([S(8, 17, min(abs(m - q) for q in TIPS)) for m in M])
 # how far under the road the land lies at its wall's foot
-DEEP = lambda m: (5.4 + 1.3 * np.sin(m / 97.)) * S(7625, 7690, m) * S(10690, 10620, m)
+def _deep():
+    """5–7 m as a rule; where the end of one bend hangs right over the leg below, as much as it takes for the bank between them to stay a gentle one"""
+    d = (5.4 + 1.3 * np.sin(M / 97.)); X = way.XY; h = way.A[:, 2]
+    for i in np.nonzero(IN)[0]:
+        j = np.nonzero((M < M[i] - 25) & (M > M[i] - 420))[0]; q = np.hypot(*(X[j] - X[i]).T); k = q < 38
+        if k.any(): d[i] = max(d[i], float((h[i] - h[j[k]] - 1.2 - .30 * np.maximum(0, q[k] - 12)).max()))
+    d = np.minimum(d, 14.5); d = ndimage.maximum_filter1d(d, 5); return ndimage.gaussian_filter1d(d, 2) * S(7625, 7690, M) * S(10690, 10640, M)
+DEEP_ = _deep(); AFTER = np.array([min([m - q for q in TIPS if q <= m] or [999]) for m in M])
 def terraces(h, x, y, r, m, road):
     """the falling side of every leg cut back to its wall's foot; never lower than the bank of the leg below (as tools/furka/ground.py)"""
     n = (r < 34) & (m > 7560) & (m < 10760); p = np.c_[x[n], y[n]]
     if not len(p): return h
-    d, i = TREE.query(p, k=64, distance_upper_bound=32, workers=-1); ok = np.isfinite(d); i = np.where(ok, i, 0); A = way.A[i]; v = p[:, None] - way.XY[i]; right = v[..., 0] * A[..., 3] - v[..., 1] * A[..., 4]; deep = DEEP(i * way.STEP); fall = (right * SIDE[i] < 0) & ok & (deep > .1) & (np.abs(v[..., 0] * A[..., 4] + v[..., 1] * A[..., 3]) < 6)
+    d, i = TREE.query(p, k=64, distance_upper_bound=32, workers=-1); ok = np.isfinite(d); i = np.where(ok, i, 0); A = way.A[i]; v = p[:, None] - way.XY[i]; right = v[..., 0] * A[..., 3] - v[..., 1] * A[..., 4]; deep = DEEP_[i] * np.where(np.sign(right) == IN_[i], TIPK[i], 1.); outer = (np.sign(right) == -IN_[i]) & (AFTER[i] < 26); deep = np.where(outer & (right * SIDE[i] > 0), deep * S(26, 15, AFTER[i]), deep); fall = ((right * SIDE[i] < 0) | outer) & ok & (deep > .1) & (np.abs(v[..., 0] * A[..., 4] + v[..., 1] * A[..., 3]) < 6)
     want = np.where(fall, A[..., 2] - deep - .16 * np.maximum(0, d - 8), 1e9); k = S(2.2, 4.4, d) * S(32, 20, d); g = h[n]; low = np.min(np.where(fall, g[:, None] + (np.minimum(g[:, None], want) - g[:, None]) * k, 1e9), 1); floor = road[n] + .10 * np.maximum(0, r[n] - 5); own = np.any(fall & (d < r[n][:, None] + .5), 1)
     h[n] = np.where(low < 1e8, np.minimum(g, np.where(own, low, np.maximum(low, np.minimum(g, floor)))), g); return h
 

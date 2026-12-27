@@ -29,7 +29,7 @@ def words(m, text, x, y, z, high, col, wide=None, glow=0, back=False):
 # ---------------------------------------------------------------- walls of laid granite
 def stones(m, x0, x1, y0, y1, z, far, face=-1, turn=0, holes=(), high=.36, deep=.035, tone=GR):
     """a wall's face: courses of blocks, each with a tone of its own; face −1: looks to −z (turn 0) or −x (turn 1). holes: (x0, x1, y0, y1) left out"""
-    if far: high *= 2.6
+    if far: high *= 1.7
     n = max(1, round((y1 - y0) / high)); h = (y1 - y0) / n; R = m.R
     for j in range(n):
         x = x0 - (0 if j % 2 else R.uniform(.1, .5)); a, b = y0 + j * h, y0 + (j + 1) * h
@@ -39,7 +39,7 @@ def stones(m, x0, x1, y0, y1, z, far, face=-1, turn=0, holes=(), high=.36, deep=
             parts = [(p, q)]
             for hx0, hx1, hy0, hy1 in holes:
                 if b > hy0 + .02 and a < hy1 - .02: parts = [r for u, v in parts for r in ((u, min(v, hx0)), (max(u, hx1), v)) if r[1] - r[0] > .03]
-            c = rgb(tone[int(R.integers(len(tone)))]) * R.uniform(.92, 1.06); g = .012 if not far else 0
+            c = rgb(tone[int(R.integers(len(tone)))]) * R.uniform(.92, 1.06); c = c if not far else c * .45 + rgb(tone[1]) * .55; g = .012 if not far else 0
             for u, v in parts:
                 zz = z + face * R.uniform(0, deep); P = [(v - g, a + g), (u + g, a + g), (u + g, b - g), (v - g, b - g)]; P = P if face < 0 else [P[1], P[0], P[3], P[2]]
                 m.quad(*[((s, t, zz) if not turn else (zz, t, -s if face < 0 else s)) for s, t in P], c) if not turn else m.quad(*[(zz, t, s) for s, t in (P if face > 0 else [P[1], P[0], P[3], P[2]])][::1], c, both=True)
@@ -361,6 +361,8 @@ def parasols(far): return KIT['fu_schirm'](far)
 
 def main():
     from pack_kit import pack
+    from tremola import pave
+    for n, a, b, sd, deep in pave.sections(): KIT[n], REACH[n], FOOT[n] = pave.model(M, rgb, a, b, sd, deep), 420, 0
     A = {n: two(f) for n, f in KIT.items()}; T = json.load(open(os.path.join(ROOT, 'models/nippon/tokyo-street.json'))); out = os.path.join(ROOT, 'models/tremola/street.json'); os.makedirs(os.path.dirname(out), exist_ok=True)
     json.dump({'format': T['format'], 'note': 'The Tremola: tools/tremola/street_kit.py', 'sheet': T['sheet'], 'assets': A, 'glow': {}, 'reach': REACH, 'foot': FOOT}, open(out, 'w'), separators=(',', ':'), ensure_ascii=False); pack(out)
     import gzip; print(os.path.getsize(out) // 1024, 'KB,', len(gzip.compress(open(out, 'rb').read(), 6, mtime=0)) // 1024, 'KB zipped')

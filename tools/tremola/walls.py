@@ -19,19 +19,19 @@ def uphill_runs(side):      # where the mountain is on this side: no wall there
     return [[p - 4, q + 4] for p, q in out if q - p > 12]
 
 
-def tips(side): return [[m - 13, m + 13] for m in T if ('right' if turn(m) > 0 else 'left') == side]      # round the inside of a bend's tip it would fold up on itself
+def tips(side): return [[m - 8, m + 8] for m in T if ('right' if turn(m) > 0 else 'left') == side]      # round the inside of a bend's tip it would fold up on itself
 def legs(): marks = [A - 7, *T, B + 7]; return [(p + 7, q - 7) for p, q in zip(marks, marks[1:]) if q - p > 24]
 
 
 def apply(S, api):
-    W = {'color': '#a5a198', 'cope': '#cbc7bc', 'offM': 4.35, 'parapetM': .16, 'thickM': .62, 'leanM': .22, 'verge': '#8d8a80', 'maxM': 9, 'pierM': 0, 'minDropM': 1.1, 'coursesM': .62, 'blunt': True, 'leastM': 20}
+    W = {'color': '#a5a198', 'cope': '#cbc7bc', 'offM': 4.35, 'parapetM': .16, 'thickM': .62, 'leanM': .16, 'verge': '#8d8a80', 'maxM': 16, 'pierM': 0, 'minDropM': 1.1, 'coursesM': .62, 'blunt': True, 'leastM': 20}
     S['terraceWalls'] = [{'fromM': A, 'toM': B, **W, 'side': sd, 'gaps': sorted(uphill_runs(sd) + tips(sd))} for sd in ('left', 'right')]
     S['groundMesh'].update(abreast=True, wallFeet=True, easeM=[5.4, 22], terraces=[[a, b] for a, b in legs()])
     S['qcAccept'] += [{'check': c, 'fromM': A - 20, 'toM': B + 20, 'why': 'the outer edge of a leg stands on a coped wall (scene "terraceWalls"): the land drops right behind it (looked at from above, from below and from the saddle: no gap, nothing through the road)'} for c in (STEP, FLOAT, MESH)] + [{'check': c, 'fromM': 7560, 'toM': 10760, 'why': 'twenty-four bends of ten to eleven metres in radius, as the old road has them'} for c in ('heading-sharp', 'heading-jitter')]
     # the guard stones: on the wall, two to a rider's length and a half; none on the hill's side
     m = A + 6.
     while m < B - 4:
-        sd = fall(m); inner = any(abs(m - t) < 14 and ('right' if turn(t) > 0 else 'left') == sd for t in T)
+        sd = fall(m); inner = any(abs(m - t) < 10 and ('right' if turn(t) > 0 else 'left') == sd for t in T)
         if not inner: item(S, 'tr_paracarro', round(m, 1), sd, 4.66, face='along', y=round(way.h(m) + .12, 2), foot=False, rot=0)
         m += 4.6
     for a, b, sd in ((7090, 7600, None), (10712, 11740, None)):

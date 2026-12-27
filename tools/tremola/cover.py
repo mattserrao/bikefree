@@ -13,4 +13,4 @@ if __name__ == '__main__':
     for a, b in P[1060:]: near |= np.hypot(x - a, y - b) < 60
     for a, b in P[690:1075]: near |= np.hypot(x - a, y - b) < 90
     meadow = K.index('meadow'); C2 = C.copy(); C2[C == K.index('built')] = meadow; raw = [K.index(k) for k in K if k in ('rock', 'scree', 'unknown')]; C2[near & np.isin(C, raw)] = meadow
-    out = bytearray(body); out[o:o + n] = C2.tobytes(); write(p, magic, H, bytes(out), 'tools/tremola/cover.py'); print(int((C2 != C).sum()), 'cells changed')
+    e = way.xy(way.END); far = np.hypot(x - e[0], y - e[1]) < 1500; C2[far & np.isin(C, [K.index(k) for k in ('scree', 'unknown', 'rock', 'glacier') if k in K])] = K.index('pasture'); out = bytearray(body); out[o:o + n] = C2.tobytes(); write(p, magic, H, bytes(out), 'tools/tremola/cover.py'); print(int((C2 != C).sum()), 'cells changed')

@@ -17,7 +17,8 @@ def apply(S, api):
     for m in (2930, 3250, 3700, 4080, 4560, 4800, 5120, 6120, 6420): sd = way.uphill(m); q = way.level(m, sd, 8.5, 2.6, 60, 2.6, 7); q and it('tr_catasta', q[0], sd, round(q[1], 1), foot=False)
     for m in (1180, 2300, 3020, 4310, 4890, 6580): sd = way.uphill(m); q = way.level(m, sd, 7.6, 1, 40, 1.6, 6); q and it('tr_madonna', q[0], sd, round(q[1], 1), foot=False)
     # hewn granite where the hill comes down to the road
-    for k, m in enumerate(range(2700, 7560, 118)):
+    for k, m in enumerate(range(2700, 7420, 118)):
+        if 5250 < m < 5560 or 6880 < m < 7120: continue
         sd = way.uphill(m); z = R.uniform(.5, 1.15); n, r = HEWN[k % 3]; q = way.level(m, sd, 6.8 + r * z, r * z * .6, 50, 4.4, 12, wide=r * z)
         if q: la, lo = way.at(q[0], q[1] * (1 if sd == 'right' else -1)); P.append({'asset': n, 'y': round(-.3 * z, 2), 'lat': la, 'lon': lo, 'pinned': True, 'overRoad': True, 'unlessBuilt': 0, 'rot': k * 67 % 360, 'scale': round(z, 2), 'clearM': 2})
     # ---- Motto Bartola
