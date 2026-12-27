@@ -4905,6 +4905,23 @@ Second route of the list. One session, no subagents. Scripts: `tools/london/` (g
 - **New, off unless a scene asks:** `iceBreaks`, `groundMesh.abreast` (no land through the walls of steep stacked legs), `iceTongues[].fineM`, `crackK`, `bandK`, `raceDay.kom[].arch: false`. Black-nosed sheep, marmots, broken granite and a cattle grid in `tools/furka/street_kit.py`.
 - Review 22/30 before its fixes, own score 27/30 after them. **Left:** the falling ice stands out little from the wall behind it, the brook at km 4.9 looks a bit flat, 1.2 km without anything large in the ride check (it does not count the walls).
 
+## v1.147.0 — Alpe d'Huez: the Pittsburgh treatment (branch `treat-alpedhuez-test`, PR #396, 26 Dec)
+
+- Accepted by the owner on 26 Dec 2026. A mountain stage on race day, all 127 km under its real name: morning in Gap, noon over Col Bayard, Col du Noyer and Col d'Ornon, a white gorge at the Souloise, Corps by its lake, a hot street in Le Bourg-d'Oisans that opens onto the wall of bends, then 21 bends with numbers three metres high, pale walls under every leg, something of its own at each, an orange bend 7 with smoke and fans who run along, and evening gold over a wooden ski village. After the finish the camera flies out over the last bends.
+- His choices: real name and length; the climb in full, the cols, gorge and Corps as chapters; the day passes; smoke and runners, no jets; number stones and platforms larger than life, no camper vans. Distances, gradients, tours, segments and achievements are unchanged. Riders' names are off the bend signs.
+- Built by `tools/alpedhuez/` and `tools/alpedhuez_scenes.py` (`build.sh`: land, houses, scene), models in `models/alpedhuez/`. The scene as it was stays in `tools/alpedhuez/template.json` for the routes that copy from it.
+- **New, off unless a scene asks:** `fanRun` (fans who run beside the rider and step back), `boards[].postBehind`. `ride_check` counts `roadKit` and `cliffFaces` on scenes with `fanRun`.
+- **Review agent 20/30, own score 26/30 after the fixes.** Heaviest measured places: 350 → 297 draws, 3.95 → 2.6 M triangles on High, shadows included. **Left:** 1.25 km without anything large on the Col du Noyer (km 23.1), some smooth rock at km 42.7, three small sheds that look half sunk in the finish view, a sunny climb in the rain look. Not checked: real frame rate, a full ride in motion, a real phone.
+
+## v1.146.0 — Bealach na Bà: the Pittsburgh treatment (branch `treat-bealach-test`, PR #392, 26 Dec)
+
+Accepted by the owner on 26 Dec 2026. A clear gold afternoon over the Pass of the Cattle: the sea back in Loch Kishorn and Applecross Bay, where the survey had filled them with land; red sandstone terraces on both sides of the ramp; walls under the four hairpins, seen from below and from above; Skye large, about 14 km off, in view for 19 % of the ride (0 before); a finish 0.3 km further on, by the inn on the shore (19.7 km).
+
+- Set pieces: Highland cattle driven down through the hairpins, red deer that run beside the rider on the moor. Finds: a tarn (km 13.9), standing stones (km 14.6), a croft (km 16.0).
+- Parts: `tools/bealach/` (its `__init__.py` gives the order for rebuilding), `models/bealach/`. New, off unless asked: `cattleDrove`, `herdRun[].smooth`, `terraceWalls` keys `edgeM` and `turf`, a rock's own `reachM` in `sculptedRock`, `pools` in a terrain `waterFile`; in `routes.js` `ground.heatherBare` and `ground.fell.matt`; animals `kyloe*`, `redStag`, `redHind`, `redCalf`.
+- Review agent 20/30 before its fixes, self-scored 26/30 after them. Average of ten places on High 188 draws and 1.77 M triangles (limit 1.75), worst 281 and 2.21 M; new download 1.7 MB zipped.
+- Not checked: real frame rate, motion by eye, a real phone.
+
 ## v1.145.0 — Mount Lemmon: the Pittsburgh treatment (branch `treat-lemmon-test`, PR #394, 26 Dec)
 
 - Accepted by the owner on 26 Dec 2026. From Mexico to Canada in one morning: adobe houses and a mission, a saguaro forest on a wet road, granite walls and oaks with a ranch, a waterfall in Bear Canyon, giant hoodoos on both sides of Windy Point with the whole desert below, a mirror lake, red pines, firs and aspens, then the street of Summerhaven and a last lookout to the north.
