@@ -24,7 +24,7 @@ def apply(S, api):
     # ---- km 14.3–20, 20.9–21.8: black stones, thick and thin; nothing else grows or stands
     def stones(a, b, step, k):
         m = a
-        while m < b: sd = R.choice((-1, 1)); put(f'mz_rocks{R.randrange(4)}', m, sd * (6.4 + 34 * R.random() ** 1.6), rot=R.uniform(0, 360), scale=round(R.uniform(.8, k), 2), foot=False); m += step * R.uniform(.5, 1.5)
+        while m < b: sd = R.choice((-1, 1)); put(f'mz_rocks{R.randrange(4)}', m, sd * (13 + 32 * R.random() ** 1.5), rot=R.uniform(0, 360), scale=round(R.uniform(.8, k), 2), foot=False); m += step * R.uniform(.5, 1.5)
     stones(10300, 13100, 26, 1.3); stones(14300, 17500, 7.5, 1.9); stones(17500, 19950, 10, 1.7); stones(20850, 22500, 8, 1.8); stones(22700, 25900, 40, 1.2)
     # ---- km 16: the sea that was here: an ammonite taller than a man, tables of polished stone
     f = P.FOSSIL; put('mz_ammo', f, 15, 'along', rot=188, scale=1.5); old('ma_fossils', f + 16, 'right', 12, clearM=5); old('ma_fossils', f - 26, 'right', 13, clearM=5); put('mz_khaima1', f + 34, 21); old('ma_quatre', f + 52, 'right', 9.5, facing='along', rot=90, clearM=3); put.folk(f + 20, 7, 6, 12, 'mixed', 'around', .2); put('mz_ammo', f + 60, -13, 'along', rot=172, scale=.8)
