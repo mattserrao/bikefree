@@ -46,6 +46,7 @@ const ROUTE = {
   sacalobra: [{ k: ['goatBrown'], n: [4, 8], w: 2 }, { k: ['sheep'], n: [6, 10] }], santorini: [{ k: ['donkey', 'donkeyBrown'], n: [2, 4], w: 2 }, { k: ['goatWhite'], n: [4, 7] }], lofoten: [{ k: ['sheep', 'sheepSuffolk'], n: [5, 10] }, { k: ['reindeer'], n: [3, 6], w: .6 }],
   roubaix: [{ k: ['charolais', 'holstein'], n: [5, 9], w: 2 }, { k: ['ponyGrey', 'ponyBay'], n: [2, 4] }, { k: ['sheep'], n: [7, 12] }], falls: [{ k: ['kangaroo'], n: [4, 8], w: 2 }, { k: ['angus'], n: [4, 8] }, { k: ['emu'], n: [2, 4], w: .6 }],
   hardknott: [{ k: ['herdwick'], n: [7, 13], w: 2 }],      // [hardknott treatment]
+  snaefell: [{ k: ['loaghtan'], n: [5, 10], w: 2 }, { k: ['sheep'], n: [6, 11], below: 330 }],      // [snaefell treatment]
   dalsnibba: [{ k: ['sheep'], n: [5, 9], below: 820 }, { k: ['goatWhite', 'goatBrown'], n: [4, 7], below: 820 }, { k: ['reindeer'], n: [5, 9], above: 820, below: 1040, w: 1.4 }],      // [dalsnibba treatment] (nothing grazes on the snow)
   denali: [],      // [denali treatment] (its animals have places of their own: herdSpots, herdCrossing)
   vallesagrado: [],      // [vallesagrado treatment] (chance stood them in the maize: herdSpots)

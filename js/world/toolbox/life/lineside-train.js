@@ -2,7 +2,7 @@
 //
 //   scene "linesideTrain": { "fromM", "toM": the road's metres its line runs beside, "side", "lat": m from the road's middle, "inM" / "inLat", "outM" / "outLat": how it comes in and leaves,
 //     "setOutM": the rider's metre when it starts, "standM": where its nose stands until then, "leaveM": from here on it draws away, "leadM": how far ahead of him its nose is, "maxMps",
-//     "cars": [[asset of the scene's kits, its length m], …] engine first, noses −z; "chimney": [x, y, z] in the engine, "rods": [asset, throw m, wheel radius m], "gaugeM", "smoke", "bed", "sleeper", "rail": colours, "slope": the grown-over foot of its bank (the bed's own, darker) }
+//     "cars": [[asset of the scene's kits, its length m], …] engine first, noses −z; "chimney": [x, y, z] in the engine, "rods": [asset, throw m, wheel radius m], "gaugeM", "smoke" (false: none, a tram), "bed", "sleeper", "rail": colours, "slope": the grown-over foot of its bank (the bed's own, darker) }
 //   const T = new LinesideTrain(parent, cfg, { frameAt, heightAt, kits, index, dist, low })      T.tick(dt, camera) · T.laid (what the engine keeps its land under) · T.dispose()
 // Silent. It never comes on the road: the line keeps its distance, and the train goes no faster than maxMps. About ten draws while it is near, none from two kilometres off.
 import * as THREE from '../../../../vendor/three.js';
@@ -22,7 +22,7 @@ export class LinesideTrain {
     const wide = 9; R.forEach((p, i) => { let s = 0, w = 0; for (let k = -wide; k <= wide; k++) { const q = R[i + k]; if (q) { const a = 1 - Math.abs(k) / (wide + 1); s += q.h * a; w += a; } } p.y = s / w + .5; });
     this.S = [0]; for (let i = 1; i < R.length; i++) this.S.push(this.S[i - 1] + Math.hypot(R[i].x - R[i - 1].x, R[i].z - R[i - 1].z)); this.L = this.S.at(-1); this.long = cfg.cars.reduce((o, q) => o + q[1], 0);
     R.forEach((p, i) => { const a = R[Math.max(0, i - 1)], b = R[Math.min(R.length - 1, i + 1)], l = Math.hypot(b.x - a.x, b.z - a.z); p.fx = (b.x - a.x) / l; p.fz = (b.z - a.z) / l; });
-    this._bed(heightAt); this._cars(); this._smoke(); this.p = this.stand = this.along(cfg.standM ?? cfg.setOutM + 190); this.state = 'stands'; this._put();
+    this._bed(heightAt); this._cars(); if (cfg.smoke !== false) this._smoke();      /* ([snaefell treatment] smoke: false: a tram) */ this.p = this.stand = this.along(cfg.standM ?? cfg.setOutM + 190); this.state = 'stands'; this._put();
   }
   /** metres of line up to the road's metre m */
   along(m) { const R = this.R, k = Math.max(0, Math.min(R.length - 1.001, (m - R[0].m) / 6)), i = Math.floor(k); return this.S[i] + (this.S[i + 1] - this.S[i]) * (k - i); }
@@ -77,10 +77,10 @@ export class LinesideTrain {
     for (const q of this.sets) { const g = far > 260 ? q.far : q.near; if (q.im.geometry !== g) q.im.geometry = g; } this._put(); this._puff(dt, c, far);
   }
   _puff(dt, c, far) {
-    const rate = this.state === 'runs' ? 5 + this.v * .55 : 2.2, S = this.smoke, m = this._m, q = this._q ||= new THREE.Quaternion(), P = this._p ||= new THREE.Vector3(), Z = this._z ||= new THREE.Vector3(), f = this._f ||= new THREE.Vector3(); this.due += dt * rate * (this.low ? .45 : 1); const at = this.cfg.chimney || [0, 4, -3];
+    if (!this.smoke) return; const rate = this.state === 'runs' ? 5 + this.v * .55 : 2.2, S = this.smoke, m = this._m, q = this._q ||= new THREE.Quaternion(), P = this._p ||= new THREE.Vector3(), Z = this._z ||= new THREE.Vector3(), f = this._f ||= new THREE.Vector3(); this.due += dt * rate * (this.low ? .45 : 1); const at = this.cfg.chimney || [0, 4, -3];
     while (this.due > 1) { this.due -= 1; const o = this.puffs[this.next]; this.next = (this.next + 1) % this.puffs.length; P.set(...at).applyMatrix4(this.engine); f.set(0, 0, -1).transformDirection(this.engine).multiplyScalar(this.v * .45); const k = this.next * 2.399; Object.assign(o, { t: 0, life: 6 + 2 * Math.sin(k), x: P.x, y: P.y, z: P.z, vx: f.x + .35 * Math.sin(k), vy: 2.3 + .4 * Math.cos(k), vz: f.z + .35 * Math.cos(k * 1.7), r: k }); }
     let n = 0; for (const o of this.puffs) { o.t += dt; if (o.t > o.life) continue; const a = Math.exp(-o.t * .7), t = (1 - a) / .7; P.set(o.x + o.vx * t + .5 * o.t, o.y + o.vy * t + .30 * o.t, o.z + o.vz * t + .25 * o.t); const k = o.t / o.life; (this._l ||= new THREE.Matrix4()).lookAt(c, P, THREE.Object3D.DEFAULT_UP); q.setFromRotationMatrix(this._l); this._t ||= new THREE.Quaternion(); q.multiply(this._t.setFromAxisAngle(Z.set(0, 0, 1), o.r)); const w = .9 + 5.6 * Math.sqrt(k) + 1.4 * k; m.compose(P, q, f.set(w, w, w)); S.setMatrixAt(n, m); this.fade.setX(n, Math.min(1, o.t * 5) * (1 - k) ** 1.4 * .72 * Math.min(1, 900 / Math.max(1, far))); n++; }
     S.count = n; S.instanceMatrix.needsUpdate = true; this.fade.needsUpdate = true;
   }
-  dispose() { this.group.traverse((o) => { if (o.isInstancedMesh) o.dispose(); }); this.line.geometry.dispose(); this.mat.dispose(); this.ties?.geometry.dispose(); this.ties?.material.dispose(); for (const m of this.mats) m.dispose(); this.smoke.geometry.dispose(); this.smokeMat.map.dispose(); this.smokeMat.dispose(); this.group.removeFromParent(); }
+  dispose() { this.group.traverse((o) => { if (o.isInstancedMesh) o.dispose(); }); this.line.geometry.dispose(); this.mat.dispose(); this.ties?.geometry.dispose(); this.ties?.material.dispose(); for (const m of this.mats) m.dispose(); this.smoke?.geometry.dispose(); this.smokeMat?.map.dispose(); this.smokeMat?.dispose(); this.group.removeFromParent(); }
 }
