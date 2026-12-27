@@ -176,7 +176,8 @@ def merzouga():
     S['place'] = settle(P, {'ma_pierres': (12, 5, .6, 16, 8, True), 'ma_dalle': (19, 5, .8, 60, 12, False), 'ma_khettara': (40, 6, .8, 60, 16, False), 'ma_tent': (6, 4, .4, 24, 10, False), 'ma_haima': (11, 6, .6, 24, 10, False), 'ma_camels': (4, 2.5, .3, 24, 8, False), 'ma_caravan': (9, 1, .4, 60, 3, False), 'ma_goats': (5, 2.5, .3, 24, 8, False)})
     S['life'] = {'kit': 'wildlife', 'name': 'Erg Chebbi', 'ravens': 3, 'eagles': 1, 'moments': []}
     S['finishView'] = {**FINISH_VIEW, 'coastM': 26, 'bearingDeg': 62, 'side': 'left', 'pushM': 10, 'liftM': 9, 'pitchDeg': 3, 'arcM': 8, 'arcUpM': 5}
-    S['preview'] = {'positionM': 33200, 'camera': 'chase'}; return S
+    S['preview'] = {'positionM': 33200, 'camera': 'chase'}
+    import merzouga as MZ; return MZ.dress(S, dict(END=END, FIN=FIN, row=N.row))      # [merzouga treatment, 26 Dec 2026] its own parts: tools/merzouga/
 
 
 # ====================================================================================== the Dadès Gorge

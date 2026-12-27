@@ -24,7 +24,7 @@ def picture():
     a, b, c = noise(x, z, 1500, 1), noise(x, z, 420, 2), noise(x, z, 130, 3); g = np.random.default_rng(3); f = ndimage.gaussian_filter(g.standard_normal(x.shape), 2.0); f /= f.std() * 2.2; mw = m + 240 * b + 110 * c; S2 = lambda p, q, e=160: SM(p - e, p + e, mw) * SM(q + e, q - e, mw)
     w = math.radians(118); al, ac = x * math.sin(w) - z * math.cos(w), x * math.cos(w) + z * math.sin(w); streak = noise(al / 7, ac, 95, 7) * .7 + noise(al / 5, ac, 37, 8) * .4 + .25 * b      # (drawn out along the wind)
     C = mix(one * rgb('#bb8558'), rgb('#a56d47'), SM(-.1, .5, a + .5 * c)); C = mix(C, rgb('#cfa57a'), SM(.15, .6, b + .3 * f)); C = mix(C, mix(one * rgb('#e0c39a'), rgb('#cda678'), SM(-.2, .5, c)), S2(8900, 10300) * SM(-.35, .1, b + .3 * c + .25))      # (the pale pan)
-    C = mix(C, mix(one * rgb('#93664a'), rgb('#7a5440'), SM(-.3, .4, b)), S2(10700, 13150) * .85); black = mix(one * rgb('#3a302c'), rgb('#57423a'), SM(0, .55, b + .5 * c)); black = mix(black, rgb('#2a2422'), SM(.1, .5, f + .4 * c) * .7); far = SM(5200, 2500, r)
+    C = mix(C, mix(one * rgb('#93664a'), rgb('#7a5440'), SM(-.3, .4, b)), S2(10700, 13150) * .85); black = mix(one * rgb('#594a43'), rgb('#735a4c'), SM(0, .55, b + .5 * c)); black = mix(black, rgb('#463a35'), SM(.1, .5, f + .4 * c) * .7); far = SM(5200, 2500, r)
     kb = np.maximum(S2(14250, 20000), S2(20800, 22450, 90)); hole = SM(.38, .62, streak + .12 * f); C = mix(C, black, kb * (1 - .8 * hole * (mw > 17200)) * (.35 + .65 * far)); C = mix(C, mix(one * rgb('#c98f62'), rgb('#b0744c'), SM(-.2, .5, c)), S2(22600, 60000, 90) * (1 - far * 0))
     q = P.in_lake(x, z); mud = SM(-95, -55, q + 14 * c) ; C = mix(C, mix(one * rgb('#dcc099'), rgb('#c9a67c'), SM(-.2, .4, f + c)), mud); C = mix(C, rgb('#8c6547'), SM(-14, -5, q + 4 * c)); C = mix(C, rgb('#6a4c37'), SM(-2, 4, q))
     D = P.look(P.raster(), x, z); D = np.maximum(D, 0); near = ndimage.gaussian_filter(np.maximum(D > .25, 0).astype(float), 3.2); s = SM(.10, .55, near + .18 * f); part = P.sandy(m); s = np.maximum(s, SM(1.02 - 1.02 * part, 1.42 - 1.02 * part, .55 + .5 * streak + .12 * f) * SM(12500, 13500, m)); s = np.where(P.HASSI[0] - 100 < m, np.maximum(s * 1., 0), s)
@@ -39,7 +39,7 @@ def cover():
     bare = (m > 6300 + 260 * noise(x, z, 420, 2)) | (r > 2600); g[bare] = 8
     for at, ang, wide in WADIS[1:]: v, u = wadi(x, z, at, ang, wide); on = (u < 1500) & (v > 1.1) & (v < 2.3) & (noise(x, z, 60, 11) > .12); g[on] = 6
     for a, b_, w in ((*P.HASSI, 330), (P.MERZ - 100, P.TURN - 60, 200)): g[(m > a) & (m < b_) & (r < w) & (side < 0) & (r > 40) & (noise(x, z, 90, 12) > -.1)] = 5      # (the villages' gardens under their palms)
-    g[P.in_lake(x, z) > 0] = 11; H.setdefault('provenance', {}); js = json.dumps(H, separators=(',', ':'), ensure_ascii=False).encode(); pad = (4 - (8 + len(js)) % 4) % 4; rest = body[L['nx'] * L['ny']:]
+    g[P.in_lake(x, z) > 0] = 11; H['buildings'] = [q for q in H['buildings'] if float(W.near(*W.xz(q[0], q[1]))[1].max() if hasattr(W.near(*W.xz(q[0], q[1]))[1], 'max') else 0) < 6000]; H.setdefault('provenance', {}); js = json.dumps(H, separators=(',', ':'), ensure_ascii=False).encode(); pad = (4 - (8 + len(js)) % 4) % 4; rest = body[L['nx'] * L['ny']:]
     open(PLACES, 'wb').write(gzip.compress(b'BFTG' + struct.pack('<I', len(js)) + js + b'\0' * pad + g.tobytes() + rest, 9, mtime=0)); print('cover', os.path.getsize(PLACES) // 1024, 'KB', dict(zip(*[v.tolist() for v in np.unique(g, return_counts=True)])))
 
 
