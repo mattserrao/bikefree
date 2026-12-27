@@ -74,9 +74,10 @@ def lay():
     n['town'] = 0
     for x, y, W, D, deg, fill, lv, nm in land.O['buildings']:
         p0 = np.array((x, y)); d = ROAD.distance(Point(x, y))
+        if 90 < x < 660 and y < 95 and x > 165 or 90 < x < 215 and y < 80 or y < -330 and x > 165: continue      # (nothing on the moles)
         if d < 13 or land.SEA.buffer(3).contains(Point(x, y)): continue
         rock = land.ROCK.buffer(-6).contains(Point(x, y)); near = min(rd.L, key=lambda q: math.dist(q, p0)) if d < 260 else np.array((0, -120)); u = np.array((math.cos(math.radians(deg)), math.sin(math.radians(deg)))); f = np.array((-u[1], u[0])); f = f if f @ (near - p0) > 0 else -f
-        want = ['mv_1', 'mv_2', 'mv_3', 'mv_4'] if rock or W * D < 170 else ['mv_5', 'mt_6', 'mt_1', 'mt_3'] if W * D < 520 else ['mt_1', 'mt_5', 'mt_2', 'mt_7', 'mt_3', 'mt_4']; R.shuffle(want)
+        want = ['mv_1', 'mv_2', 'mv_3', 'mv_4'] if rock or W * D < 170 else (['mc_a5', 'mc_a7', 'mc_a3', 'mv_5', 'mc_a1', 'mt_6'] if d < 330 else ['mv_5', 'mt_6', 'mt_1', 'mt_3']) if W * D < 520 else ['mt_1', 'mt_5', 'mt_2', 'mt_7', 'mt_3', 'mt_4']; R.shuffle(want)
         if lv > 20 and not rock: want = ['mt_8', 'mt_4'] + want
         elif d < 90 and not rock: want = [q for q in want if q not in ('mt_4', 'mt_8', 'mt_2')] or ['mv_5']
         for a in want + ['mv_4', 'mv_1']:
@@ -111,10 +112,8 @@ def crowd():
 def apply(S_, api):
     m_ = api['m']; T = S_['street'] = {'name': 'City houses', 'kit': 'models/monaco/city.json', 'kits': ['models/monaco/harbour.json', 'models/monaco/ways.json'], 'fade': True, 'signals': False, 'roofs': False, 'zones': [], 'lamps': [], 'every': [], 'fences': [], 'cars': [], 'movers': [], 'items': []}; lay(); api['put'], api['beside'] = put, beside
     for n, p in json.load(open(os.path.join(plan.ROOT, 'tools/monaco/pieces.json'))).items(): put(n, p, (0, 1), y=0)
-    try:
-        from . import life
-        life.stand(api)
-    except ImportError: pass
+    from . import life
+    life.stand(api)
     c = crowd(); la, lo = plan.ll(*c); S_['bowlCrowd'] = {'file': 'models/monaco/crowd.json', 'lat': round(la, 7), 'lon': round(lo, 7), 'yM': 0, 'shirts': ['#f7f5f0', '#c8202c', '#f2efe6', '#e2b04a', '#2f6fa8', '#d8343a', '#f4f1ea', '#8fb8a8', '#f0a0a8'], 'paints': [['#c8202c', '#c8202c', '#f7f5f0']], 'roar': [[0, .5], [180, .12], [800, .3], [960, .12], [1220, .4], [1300, .1], [2250, .3], [2900, .35], [3100, .6], [3337, .7]], 'nearM': 58, 'reachM': 700, 'thinM': 170}
     for q in ITEMS: x, z = rd.xz(*q['p']); T['items'].append({'asset': q['asset'], 'atM': round(q['m'], 1), 'side': 'right', 'lat': 30, 'r': .3, 'xz': [round(x, 2), round(z, 2)], 'yaw': q['yaw'], 'y': q['y'], 'foot': bool(q.get('foot', False)), **({'paint': q['paint']} if q.get('paint') else {}), **({'scale': q['scale']} if q.get('scale') else {})})
     print('  things', len(T['items']))

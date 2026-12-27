@@ -1,0 +1,103 @@
+"""Who and what lives in Monaco on race day: yachts at every quay, lamps, palms, cafe tables, flags, people; the great moment (fireworks over the harbour on the last lap) and the small finds (old racing cars before the pits, a waiter, a party on a sun deck, washing and a cat over the climb). [monaco, 27 Dec 2026]"""
+import math, random
+import numpy as np
+from shapely.geometry import LineString, Point
+from . import land, plan, rd, ways
+from .city import G, N8, SIZE
+from .land import foot
+from .rd import CHICANE, DEVOTE, END, HAIRPIN, LAST, MASSENET, MIRABEAU, POOL, PORTIER, RASCASSE, ROAD, SQUARE, TABAC, TUN0, TUN1, at, find, height, off, way
+T_ = ways.QTOP; BOATS = {'yb_1': (14, 4.4), 'yb_7': (18, 5), 'yb_2': (24, 6.2), 'yb_3': (38, 8.2), 'yb_4': (38, 8.2), 'yb_party': (38, 8.2), 'yb_5': (58, 11), 'yb_6': (78, 13.5), 'yb_s1': (12, 3.8), 'yb_s2': (20, 5.2), 'yb_tender': (7, 2.4)}
+AFLOAT = []
+
+
+def stand(api):
+    put, beside = api['put'], api['beside']; R = random.Random(78)
+    def boat(k, p, b, gap=.9):
+        """a boat with its middle at p, its bow towards b"""
+        L, B = BOATS[k]; b = N8(b); t = np.array((-b[1], b[0])); p = np.array(p, float); from shapely.geometry import Polygon
+        g = Polygon([p + b * L / 2 + t * B / 2, p + b * L / 2 - t * B / 2, p - b * L / 2 - t * B / 2, p - b * L / 2 + t * B / 2])
+        if g.difference(land.SEA).area > .4 or any(g.distance(q) < gap for q in AFLOAT): return False
+        AFLOAT.append(g); put(k, p, (-b[1], b[0]), y=.05); return True
+    def shore(m):      # how far to the left the water begins
+        for d in np.arange(6, 34, .5):
+            if land.SEA.contains(Point(*off(m, -d))): return d
+    # ---- stern to the quay, bows to the harbour, all along the street
+    n = 0
+    boat('yb_party', off(2215, -((shore(2215) or 9) + 21)), -rd.right(2215))
+    for a, b, big in ((CHICANE + 40, TABAC - 10, ['yb_3', 'yb_4', 'yb_2', 'yb_3', 'yb_s2']), (TABAC + 12, POOL + 20, ['yb_2', 'yb_7', 'yb_s2', 'yb_1', 'yb_3']), (2640, RASCASSE - 20, ['yb_7', 'yb_2', 'yb_s1', 'yb_1', 'yb_s2'])):
+        m = a
+        while m < b:
+            k = R.choice(big); d = shore(m); L = BOATS[k][0]
+            if d and boat(k, off(m, -(d + 1.8 + L / 2)), -rd.right(m)): n += 1; m += BOATS[k][1] * .5
+            m += 2.5
+    # ---- pontoons where the real ones lie, boats on both sides of each
+    for P in land.O['piers']:
+        ln = LineString(P); c = list(ln.simplify(1).coords)
+        if ln.length < 30: continue
+        a, b = max(((c[i], c[j]) for i in range(len(c)) for j in range(i)), key=lambda q: math.dist(*q)); a, b = np.array(a), np.array(b); u = N8(b - a); t = np.array((-u[1], u[0])); L = math.dist(a, b)
+        for s in np.arange(6, L - 3, 12): p = a + u * s; land.SEA.contains(Point(*p)) and put('hb_pontoon', p, t, y=0)
+        for sd in (-1, 1):
+            s = 5
+            while s < L - 4:
+                k = R.choice(['yb_1', 'yb_s1', 'yb_7', 'yb_2', 'yb_s2', 'yb_1', 'yb_s1']); n += boat(k, a + u * s + sd * t * (1.8 + BOATS[k][0] / 2), sd * t); s += BOATS[k][1] * .5 + 2.2
+    # ---- the great ones along the moles and at anchor
+    for k, p, b in (('yb_6', (150, -36), (.17, -1)), ('yb_5', (236, 10), (.2, -1)), ('yb_6', (300, -150), (.66, .75)), ('yb_5', (60, -290), (1, .2)), ('yb_5', (20, -130), (.9, -.3)), ('yb_4', (-70, -210), (1, .1)), ('yb_3', (110, -170), (-1, .2)), ('yb_5', (560, 180), (.3, 1)), ('yb_6', (690, 20), (-.4, 1)), ('yb_3', (600, 330), (1, .4)), ('yb_5', (520, -260), (1, .3))): n += boat(k, p, b, 4)
+    for _ in range(260):
+        p = (R.uniform(-220, 200), R.uniform(-400, 40)); n < 190 and boat(R.choice(['yb_1', 'yb_s1', 'yb_tender', 'yb_s2']), p, (R.choice((-1, 1)), R.uniform(-.4, .4)), 9) and (n := n + 1)
+    for p in ((176, -92), (206, -178)): put('hb_light', p, y=3.4)
+    print('  afloat', len(AFLOAT))
+    # ---- lamps on alternate sides, masts over the stands, palms along the water
+    free = lambda p, r=.8, road=6.0: not G.hit(Point(*p).buffer(r), .05) and ROAD.distance(Point(*p)) > road and not land.SEA.buffer(.4).contains(Point(*p))
+    for i, m in enumerate(np.arange(10, END - 8, 25)):
+        if TUN0 - 6 < m < TUN1 + 6: continue
+        for sd in ((-1, 1) if i % 2 else (1, -1)):
+            if free(off(m, sd * 6.3), .4, 5.8): beside('st_lamp', m, sd * 6.3, 'along'); break
+    for a, b, d, step, k in ((LAST + 40, END - 300, -8.4, 13, 2), (CHICANE - 90, CHICANE - 40, 8.0, 9, 2), (PORTIER + 4, TUN0 - 6, 8.6, 9, 1), (TABAC - 4, POOL, -8.0, 14, 2), (2660, RASCASSE - 20, -8.2, 14, 1), (RASCASSE + 8, LAST + 20, -9, 8, 2), (MIRABEAU + 30, HAIRPIN - 40, 8.4 if ways._side(MIRABEAU + 90, 1300) < 0 else -8.4, 10, 3)):
+        for m in np.arange(a, b, step): p = off(m, d); free(p) and put(f'tr_palm{k}', p, (R.uniform(-1, 1), R.uniform(-1, 1)), y=height(m) + .05, scale=R.uniform(.88, 1.12)); G.add(Point(*p).buffer(.7)) if free(p) else None
+    # ---- Casino Square: a ring of palms, flower beds, tables, a waiter; gardens running up behind the cafe
+    c = np.array((188, 392)); q = off(SQUARE, 0)
+    for i in range(12): a = i / 12 * 6.283; p = c + 12.5 * np.array((math.cos(a), math.sin(a))); free(p, .6, 7.4) and put('tr_palm1', p, y=43.6); p = c + 9.2 * np.array((math.cos(a + .26), math.sin(a + .26))); free(p, 1.0, 7.4) and put('gd_bed', p, N8(c - p), y=43.65)
+    cf = np.array(land.CAFE[0]); f = N8(land.CAFE[1]); t = np.array((-f[1], f[0]))
+    for i in range(7):
+        for r in (5.6, 9.4): p = cf + t * (-15 + 5 * i) + f * r; ROAD.distance(Point(*p)) > 7.6 and put('st_cafe', p, f, y=43.7, foot=True, paint=['#c8202c', '#f7f5f0'][(i + int(r)) % 2])
+    m = SQUARE - 34; p = off(m, -7.0); put('fi_waiter', p, rd.right(m), y=height(m) + T_, scale=1.45, foot=True)
+    cs = np.array(land.CASINO[0]); f = N8(land.CASINO[1]); t = np.array((-f[1], f[0]))
+    for s in (-1, 1):
+        for i in range(4): p = cs + t * s * (13 + 6.6 * i) + f * (7 + (i % 2) * 5); ROAD.distance(Point(*p)) > 8 and put('gd_bed' if i % 2 else 'tr_palm1', p, f, y=43.7)
+        for i in range(2): p = cs + t * s * 12 + f * (12 + 9 * i); ROAD.distance(Point(*p)) > 7.4 and put('st_lamp', p, f, y=43.7)
+    for i in range(4): p = cs + f * (15 + 1.2 * (i % 2)) + t * (-9 + 6 * i); ROAD.distance(Point(*p)) > 9 and put(f'fi_racer{(i + 1) % 5}', p, N8(f + .5 * t), y=43.75, foot=True, scale=1.2)
+    # ---- the pits: old cars drawn up on the apron, flags, light masts; tyres at the bends
+    for i in range(6): m = END - 224 + 27 * i; beside(f'fi_racer{i % 5}', m, 9.4, 'road', y=height(m) + .1, turn=28, foot=True, scale=1.25)
+    for m in np.arange(END - 250, END + 20, 30): beside('rc_flag', m, 7.2, 'along')
+    for m in np.arange(8, 160, 38): beside('rc_flag', m, 7.2, 'along')
+    for m, d in ((60, -17.6), (END - 60, -17.6), (END - 170, -17.6), (2300, 17), (2420, 18), (2680, 18), (2800, 18), (1240, -17)): put('st_mast', off(m, d), rd.right(m) * np.sign(d), y=height(m))
+    for m0, sd in ((DEVOTE - 4, -1), (MIRABEAU - 4, -1), (HAIRPIN, 1), (PORTIER - 14, -1), (CHICANE + 6, 1), (TABAC, 1), (RASCASSE + 6, -1), (LAST + 2, -1)):
+        for e in (-9, -4.5, 0, 4.5, 9): free(off(m0 + e, sd * 5.75), .2, 5.4) and beside('rc_tyres', m0 + e, sd * 5.75, 'road')
+    beside('ms_gantry', 0, 0, 'along', y=height(0)); beside('rc_podium', 34, 11.6, 'road', y=height(34) + .1)
+    beside('fi_washing', 520, -5.9, 'road', y=height(520) + 7.4, scale=1.25); beside('fi_washing', 1010, -6.0, 'road', y=height(1010) + 6.6, scale=1.25)
+    # ---- the open corners: oleanders, benches, tables, pines, wherever a rider sees bare paving
+    n = 0
+    for m in np.arange(4, END, 7):
+        if TUN0 - 10 < m < TUN1 + 10: continue
+        for sd in (-1, 1):
+            for d in (8.6, 13.5, 20, 28):
+                p = off(m, sd * d)
+                if not free(p, 1.9, 7.6) or land.ground(*p) > height(m) + 4 or land.ground(*p) < height(m) - 1.6 or R.random() < .3: continue
+                k = R.choice(['st_oleander', 'gd_bed', 'st_cafe', 'st_bench', 'st_pots', 'tr_palm3', 'st_oleander'] if d < 16 else ['tr_palm1', 'tr_pine', 'tr_palm2', 'st_oleander']); y = height(m) + T_ if d < 9 else land.ground(*p) + .05; put(k, p, -rd.right(m) * sd, y=y, foot=True, **({'paint': R.choice(['#c8202c', '#f7f5f0', '#e2b04a'])} if k == 'st_cafe' else {})); G.add(Point(*p).buffer(3.4 if k == 'tr_pine' else 1.9)); n += 1
+    print('  corners dressed', n)
+
+
+def apply(S, api):
+    m_, E = api['m'], api['END']; T = S['street']; LL = lambda p: [round(float(v), 6) for v in plan.ll(*p)]; M = T['movers']
+    def line(cars, P, speed, y=.02, offset=0, **o): M.append({'kind': 'line', 'cars': cars, 'path': [LL(p) for p in P], 'y': y, 'speed': speed, 'offsetM': offset, 'restM': 30, **o})
+    line(['yb_tender'], [(-150, -90), (-60, -100), (60, -90), (120, -130), (170, -210)], 3.2); line(['yb_tender'], [(80, -330), (40, -240), (-90, -170), (-190, -60)], 2.8, offset=60); line(['yb_s2'], [(760, -420), (620, -120), (640, 180), (760, 460)], 2.2); line(['yb_s1'], [(520, -420), (700, -160), (780, 140)], 1.9, offset=120); line(['yb_2'], [(420, -520), (300, -160), (110, -110), (0, -170)], 2.4, offset=40); line(['yb_s2'], [(900, 520), (820, 160), (720, -260)], 2.0, offset=200)
+    S['treeRows'] = []
+    from italy_scenes import race
+    S['raceDay'] = {**race(20, E, [(E - 40, E - 8, .6, 1, .9, 'La ligne'), (60, 90, .5, 1, .9, 'Les stands')], words=['MONACO', 'ALLEZ', 'DAGHE'], seed=1929, heli=True), 'barriers': [], 'kmToGo': [], 'flammeRouge': False, 'banners': False, 'startM': None, 'paint': [], 'spray': False, 'ownLook': True, 'ownArch': 'all', 'labels': {'finish': 'ARRIV\u00c9E', 'flamme': 'DERNIER KM', 'km': '{n} KM', 'start': 'D\u00c9PART'}, 'cheers': ['ALLEZ !', 'DAGHE !', 'BRAVO !', 'ENCORE !']}
+    S['company'] = 4
+    z = lambda a, b, n, side, w=(1.7, 2.7): {'fromM': a, 'toM': b, 'per100': n, 'side': side, 'walk': list(w)}
+    S['streetPeople'] = {'seed': 1929, 'smooth': True, 'kerbM': 1.4, 'look': {'shirts': ['#f7f5f0', '#c8202c', '#2f5a8a', '#e2b04a', '#f4ead8', '#7a9ab0', '#e8b0a0', '#f4f1ea'], 'pants': ['#2c3446', '#8b7a5c', '#e4dccb', '#4a5060'], 'sleeves': .3, 'skirts': .35, 'jackets': .12, 'caps': .16, 'packs': .05}, 'zones': [z(190, 640, 7, 'left'), z(230, 640, 4, 'right'), z(720, 960, 16, 'left'), z(760, 960, 12, 'right'), z(2100, 2330, 10, 'right'), z(2100, 2330, 6, 'left'), z(2380, 2500, 6, 'left'), z(2660, 2860, 6, 'left')]}
+    S['life'] = {'kit': 'coast', 'name': 'the harbour', 'gulls': 16, 'moments': []}
+    F = [(-60, -120), (20, -190), (-30, -260), (90, -150), (-110, -190), (60, -60)]
+    S['fireworks'] = {'atM': 30, 'side': 'right', 'lat': 0, 'reachM': 60, 'seconds': 34, 'from': [[*LL(p), 6] for p in F], 'high': [70, 165], 'sizeK': 2.6, 'salvo': 2, 'sparkK': 1.4, 'lastLap': [2000, 3337]}
+    S['cityBlocks']['dayGlass'] = True
