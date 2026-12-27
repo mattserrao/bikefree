@@ -44,7 +44,7 @@ test('the kit hangs on achievements and a tour that exist', () => {
 
 test('the Swartberg: gravel from the end of the tar to the top, walls on the drop side', () => {
   const s = read('routes/scenes/swartberg.json'), g = s.road.zones.filter((z) => z.surface === 'tierra'), e = points('swartberg').map((p) => p[2]);
-  assert.ok(g[0].fromM < 7300 && g.at(-1).toM >= e.length * 10 - 20); assert.ok(e.at(-1) > 1550 && e[0] < 640); assert.ok(s.place.filter((p) => p.asset === 'za_klipmuur').length > 600);
+  assert.ok(g[0].fromM < 7300 && g.at(-1).toM >= e.length * 10 - 20); assert.ok(e.at(-1) > 1550 && e[0] < 640); assert.ok(['left', 'right'].every((side) => s.terraceWalls.some((q) => q.dry && q.side === side && q.fromM < 10700 && q.toM > 20300)));      // ([swartberg treatment] one dry-laid wall on the road's own line, in place of 1,173 loose pieces)
 });
 
 test('Chapman’s Peak: the half-tunnel is where the map has it, and Hout Bay is a second start', () => {

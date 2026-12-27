@@ -1103,23 +1103,23 @@
   "swartberg-11610.webp": {
    "park": "swartberg",
    "s": 11610,
-   "inputs": "216e7ca39803cc79",
-   "sha": "24e210768e5c0da136ec1f8455f4cf7924ee43a40c2bb1d8a63cccb8e312ca3e",
-   "bytes": 17254
+   "inputs": "4407ec0c38b3d543",
+   "sha": "2bae17ce6ff89fa59fa0935b19093645221c14d4e9458799fb7308e73b13bc7b",
+   "bytes": 17488
   },
   "swartberg-20.webp": {
    "park": "swartberg",
    "s": 20,
-   "inputs": "bae496da67e12e19",
-   "sha": "1fa2898d2e73677088f4546b288403e4f2319626327e490ae6a97cf9d506581a",
-   "bytes": 20902
+   "inputs": "cd761f96b4cf1675",
+   "sha": "e8d39992b4e45b2458da03fc4a61e05104dda9421c44dbd72b5a18128e23a599",
+   "bytes": 18746
   },
-  "swartberg-7270.webp": {
+  "swartberg-20230.webp": {
    "park": "swartberg",
-   "s": 7270,
-   "inputs": "8fc242b8a1c4f8ca",
-   "sha": "b7c745612a7fce07a5b6868dcb80cc47a5d6cd6e0dd388680c6cf92bfec15fdc",
-   "bytes": 15354
+   "s": 20230,
+   "inputs": "58685cfef2c33ef6",
+   "sha": "24f362b8733050cb62f6b2bf203ed2a29137d642d5beb9e98fddb290cdcb0c55",
+   "bytes": 14624
   },
   "sydney-20.webp": {
    "park": "sydney",
