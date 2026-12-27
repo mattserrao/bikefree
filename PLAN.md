@@ -4905,13 +4905,21 @@ Second route of the list. One session, no subagents. Scripts: `tools/london/` (g
 - **New, off unless a scene asks:** `iceBreaks`, `groundMesh.abreast` (no land through the walls of steep stacked legs), `iceTongues[].fineM`, `crackK`, `bandK`, `raceDay.kom[].arch: false`. Black-nosed sheep, marmots, broken granite and a cattle grid in `tools/furka/street_kit.py`.
 - Review 22/30 before its fixes, own score 27/30 after them. **Left:** the falling ice stands out little from the wall behind it, the brook at km 4.9 looks a bit flat, 1.2 km without anything large in the ride check (it does not count the walls).
 
-## v1.155.0 — Jebel Jais: the Pittsburgh treatment (branch `treat-jebeljais-test`, PR #405, 27 Dec)
+## v1.156.0 — Jebel Jais: the Pittsburgh treatment (branch `treat-jebeljais-test`, PR #405, 27 Dec)
 
 - Accepted by the owner on 27 Dec 2026. Gold sunrise in a green wadi with a clear stream, palms and farms; a gate of grey rock; then the whole road stacked on the mountain above the rider (km 4.0–5.2). Up past grey steps, folded ochre beds, an abandoned village (km 11.2) and camels (km 17.9) to the viewing decks with every bend below (km 19.5), under a sheer dark wall with people flying over on the zip line (km 21.7), its launch tower (km 25.1), a falconer and an old tower, and a finish that looks over the bends to blue ridges.
 - His choices: gold sunrise to clear morning; the decks moved to km 19.5; the real zip line, lowered to about 30 m over the road; a clear stream after winter rain. Line, distance, climbs and race rules are unchanged.
 - Built by `tools/jebeljais/` from `jebeljais()` in `tools/wave2c_scenes.py`; the ground always starts from main's file at commit d062636. Models in `models/jebeljais/` (about 1.4 MB zipped).
 - **New, off unless a scene asks:** `zipLine` (`toolbox/effects/zip-line.js`), `farLand.tone` (phones); in `routes.js` `airM` (blue distance for inland routes, which had none), `tarPads: 'even'` (smooth car parks without rings of shadow), `road.crisp` (new asphalt with a straight edge).
 - Review agent 20/30 before its fixes, own score 26/30 after them. Something of size beside the road 21 → 38 % by the ride check, 63 % with the sculpted rock it does not count; 170 → 144 draws, 1.27 → 0.83 M triangles on average, shadows included; heaviest 229 draws and 1.0 M. **Left:** the pale retaining walls are plain close up, one far slope at km 19.5 still looks a little like a lake, phones show simpler rock, the rider's shadow is blotchy (shared). Not checked: real frame rate, motion by eye, a full ride, a real phone.
+
+## v1.155.0 — Snaefell Mountain: the Pittsburgh treatment (branch `treat-snaefell-test`, PR #402, 27 Dec)
+
+- Accepted by the owner on 27 Dec 2026. Out of Ramsey in bright light through banks of gorse and heather with four-horned sheep, into the island's own cloud past a hooded stone giant, beside the mountain tram to the Bungalow; on the top (km 12.56) the cloud tears open on a gold evening sea; down to the inn at Creg-ny-Baa with its yard of old motorbikes, green lanes, Onchan's street, and Douglas in lamplight with a finish view over its bay.
+- His choices: the coast drawn in to about 4.5 km from the road; bright, cloud, then gold; the opening cloud as the great moment; the same line with the camera out over the bay. Distance, climbs, segments and race rules are unchanged.
+- Built by `tools/snaefell/` from a hook in `tools/iconic_scenes.py`; models in `models/snaefell/` (about 0.3 MB zipped), a painted land picture of 0.2 MB. Hardknott, Bealach na Bà and Buttertubs copy this route's old scene, kept in `tools/snaefell/template.json`.
+- **New, off unless a scene asks:** `js/engine/moor-plants.js` (gorse `whin`, heather `ling`, with `ground.moor`), the Loaghtan sheep `loaghtan`, `linesideTrain.smoke: false` (a tram), `raceDay.poleFlag`.
+- Review agent 21/30 before its fixes, own score 25/30 after them. Something of size beside the road 21 → 32 % (limit 40), longest stretch without it 4,850 → 1,700 m (limit 1,000; the check does not see the street kit: tram, crofts, walls). **Left:** Snaefell itself is in view for 4 % of the ride, phones show afternoon light throughout and no cloud. Not checked: real frame rate, motion by eye, a real phone.
 
 ## v1.154.0 — Angliru: the Pittsburgh treatment (branch `treat-angliru-test`, PR #404, 27 Dec)
 
