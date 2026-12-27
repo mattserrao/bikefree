@@ -33,6 +33,10 @@ ROCKTOP = 54.0
 # the climb's falling side: down to the harbour street's own level behind a wall WALL m right of the road
 WALL = 7.4
 LOWER = [(DEVOTE + 22, 655)]
+# where the great sights stand: the middle of the front, the way it looks (east, north)
+CASINO = ((252, 330), (-.94, .34)); HOTEL = ((206, 262), (.25, .97)); CAFE = ((146, 352), (1, -.12))
+def foot(p, f, W, D, grow=0): f = np.array(f, float) / np.hypot(*f); t = np.array((-f[1], f[0])); p = np.array(p, float); return Polygon([p + t * (W / 2 + grow) + f * grow, p - t * (W / 2 + grow) + f * grow, p - t * (W / 2 + grow) - f * (D + grow), p + t * (W / 2 + grow) - f * (D + grow)])
+FLATS = [(foot(*CASINO, 66, 60, 5), 43.6), (foot(*HOTEL, 46, 24, 3), 43.4), (foot(*CAFE, 34, 16, 4), 43.6), (Polygon([(150, 300), (240, 290), (262, 372), (205, 415), (130, 420), (120, 330)]), 43.5)]
 _g = {}
 def field():
     """the ground on a 5 m grid: H (rows from the north), and how far each cell is from the road"""
@@ -61,6 +65,8 @@ def field():
     low = ras(Polygon([tuple(off(m, WALL + 1.5)) for m in np.arange(DEVOTE + 24, 660, 4)] + [tuple(off(m, 0)) for m in np.arange(TUN1 + 10, TABAC - 6, 4)])); H = np.where(low, np.minimum(H, 3.4), H)
     # the tunnel: the road runs at the sea's level under a deck; the hill begins behind its inner wall
     tun = legs(TUN0 - 6, TUN1 + 6, -16, 15); H = np.where(tun, 4.0, H); H = np.where(legs(TUN0 - 20, TUN1 + 20, -60, 0), np.minimum(H, 3.2), H)
+    # level ground under the great sights
+    for g, h in FLATS: k_ = ndimage.distance_transform_edt(~ras(g)) * CELL; H = np.where(k_ < 14, h * (1 - smooth(0, 14, k_)) + H * smooth(0, 14, k_), H)
     # beside every leg its own level, under road and pavement (the lower leg wins where two are close)
     for a, b in ((0, END),):
         for m in np.arange(a, b, 2.5): _set(H, X, Y, *off(m), 7.0, height(m) - .45, d)
