@@ -20,7 +20,7 @@ function hedge(r, nx, nm, leaves) {
   return B;
 }
 export const MORE_TEA = {
-  cliptea: (x, r) => [{ name: 'cliptea', title: 'Engine tea hedges', build: hedge(r, 8, 7, 360), far: { build: hedge(r, 4, 4, 0), from: 20 }, grid: 1.3, span: 200, count: 1, seed: 38, wind: .012, road: 6.2, uniforms: x.uni, pars: `${x.pars}${TEA_PARS}`,
-    where: (c) => { x.read(c); if (!(c.tea > .2) || c.hard) return 0; const w = teaRow(c, x.land); if (!w) return 0; c.s = Math.max(.84, Math.min(1.16, w / 1.3)) * (.96 + .08 * c.r); return (c.tea > .5 ? 1 : c.tea * 1.6) * (1 - c.built) * ss(6.3, 6.6, c.road) * ss(1.2, 1.0, c.sl) * ss(1, .85, c.wet); },
+  cliptea: (x, r) => [{ name: 'cliptea', title: 'Engine tea hedges', build: hedge(r, 8, 7, 360), far: { build: hedge(r, 4, 4, 0), from: 20 }, grid: 1.3, span: 200, count: 1, seed: 38, wind: .012, road: 6.7, uniforms: x.uni, pars: `${x.pars}${TEA_PARS}`,
+    where: (c) => { x.read(c); if (!(c.tea > .2) || c.hard) return 0; const w = teaRow(c, x.land); if (!w) return 0; c.s = Math.max(.84, Math.min(1.16, w / 1.3)) * (.96 + .08 * c.r); return (c.tea > .5 ? 1 : c.tea * 1.6) * (1 - c.built) * ss(6.8, 7.1, c.road) * ss(1.2, 1.0, c.sl) * ss(1, .85, c.wet); },
     surface: '{ vec3 c = teaC(vW.xz); float a = texture2D(uNoise, vW.xz / 1.3 + vW.y * .8).r, b = texture2D(uNoise, vW.xz / .43 + vW.y).g, t = clamp(vT.x * .70 + (a - .5) * .7 + (b - .5) * .6 + (vT.z - .5) * .7, 0., 1.); alb = mix(c * .42, c * vec3(1.08, 1.06, .74), t); nW = normalize(nW + (vec3(a, b, texture2D(uNoise, vW.xz / .5).b) - .5) * .55); rough = .82; ao = mix(.20, 1., smoothstep(.02, .85, vT.x)); thru = alb * vec3(1.1, 1.15, .35) * ao * .20; bfGloss = .10; }' }],
 };

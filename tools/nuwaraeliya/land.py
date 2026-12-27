@@ -84,7 +84,7 @@ def cover():
     x, y = W.local(L['north'] - (j + .5) * L['cellM'] / L['mlat'], L['west'] + (i + .5) * L['cellM'] / L['mlon']); r, m, lat, _ = W.near(x, y); a, b = P.WOOD; n1 = noise(x, y, 90, 61)
     tea = (m > 640) & (m < a) & (r < 700) & np.isin(C, [K('built'), K('farmland'), K('pasture'), K('meadow')]); C[tea] = K('orchard'); wood = (m > a) & (m < b) & (r < 420) & (n1 > .12); C[wood] = K('broadleaf')
     town = (m >= b) & (r < 700) & np.isin(C, [K('built'), K('farmland')]); C[town] = K('meadow'); s, u = P.fall_uv(x, y); C[(np.abs(u) < 130) & (s > -14) & (s < 58)] = K('rock'); C[(np.abs(u) < 90) & (s >= 58) & (s < 130)] = K('meadow'); hx, hy = P.HOTEL['xy']; C[np.hypot(x - hx, y - hy) < 170] = K('meadow')
-    for m0, l0, rr in [(12330, 24, 25), (P.POT[0], P.POT[2] - 4, 17)] + [(q[0], (11 if q[1] == 'right' else -11), 11) for q in P.SHEDS + P.TEASHOPS] + [(q[0], 8 if q[1] == 'right' else -8, 11) for q in P.LORRIES]: X, Y = W.xy(m0, l0); C[np.hypot(x - X, y - Y) < rr] = K('meadow')      # (no bushes in a yard)
+    for m0, l0, rr in [(12330, 24, 25), (P.POT[0], P.POT[2] - 4, 17)] + [(q[0], (11 if q[1] == 'right' else -11), 11) for q in P.SHEDS + P.TEASHOPS] + [(q[0], 8 if q[1] == 'right' else -8, 11) for q in P.LORRIES] + [(m, l, 9) for m, l in P.STANDING]: X, Y = W.xy(m0, l0); C[np.hypot(x - X, y - Y) < rr] = K('meadow')      # (no bushes in a yard)
     # the map's buildings: no blocks of flats in this country (they came out six floors high), none beside the road where the route has its own houses, none under the falls, on the factory's spur, by the viaduct or round the garden
     keep = []
     for b in H['buildings']:

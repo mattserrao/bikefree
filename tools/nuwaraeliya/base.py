@@ -19,7 +19,7 @@ def apply(S, api):
     for q in S['boards']: q['front'] = True
     S['noHerds'] = True
     # the stack of bends above the falls
-    look = {'color': '#867e6c', 'cope': '#b5ad9b', 'coursesM': 420, 'offM': 6.8, 'parapetM': .74, 'leanM': .5, 'verge': '#4c5c2c', 'vergeLowM': .16, 'maxM': 12, 'pierM': 0, 'minDropM': 1.0}; A, B = P.WALLS; marks = [A - 7, *P.TIPS, B + 7]
+    look = {'color': '#867e6c', 'cope': '#b5ad9b', 'coursesM': 420, 'offM': 5.0, 'parapetM': .74, 'leanM': .5, 'verge': '#4c5c2c', 'vergeLowM': .16, 'earth': True, 'maxM': 12, 'pierM': 0, 'minDropM': 1.0}; A, B = P.WALLS; marks = [A - 7, *P.TIPS, B + 7]
     from .height import at as h
     def hill(sd):
         out = []; g = 1 if sd == 'right' else -1
@@ -28,8 +28,8 @@ def apply(S, api):
                 if out and m - out[-1][1] <= 5: out[-1][1] = m
                 else: out.append([m, m])
         return [[p - 4, q + 4] for p, q in out if q - p > 15]
-    NARROW = [[2255, 'right', 190, 6.8], [2850, 'right', 310, 6.8]]      # (km 2.45–2.53: two legs only eleven metres apart, the wall keeps close to its road)
-    S['terraceWalls'] = [{'fromM': A, 'toM': B, 'side': sd, **look, 'gaps': hill(sd), **({'offM': 4.95, 'bays': NARROW} if sd == 'right' else {})} for sd in ('left', 'right')]; S['hairpinWalls'] = {**S['hairpinWalls'], 'skip': [[A, B]]}; S['groundMesh'] = {'fineCells': 48, 'fineRoad': True, 'wallFeet': True, 'abreast': True, 'easeM': [7, 26], 'terraces': [[a + 7, b - 7] for a, b in zip(marks, marks[1:])]}
+    S['terraceWalls'] = [{'fromM': A, 'toM': B, 'side': sd, **look, 'gaps': hill(sd)} for sd in ('left', 'right')]; q = S['terraceWalls'][0]; S['terraceWalls'][:1] = [{**q, 'toM': 2234}, {**q, 'fromM': 2236, 'toM': 2412, 'leanM': .06, 'maxM': 5}, {**q, 'fromM': 2414}]      # (km 2.24–2.41, over the highest slope: a low wall on a green bank)
+    S['hairpinWalls'] = {**S['hairpinWalls'], 'skip': [[A, B]]}; S['groundMesh'] = {'fineCells': 48, 'fineRoad': True, 'wallFeet': True, 'abreast': True, 'easeM': [7, 26], 'terraces': [[a + 7, b - 7] for a, b in zip(marks, marks[1:])]}
     g = S['mountainRoad']['guardwalls'][0]; S['mountainRoad']['guardwalls'] = [{**g, 'fromM': a, 'toM': b, 'minRunM': 18} for a, b in ((g['fromM'], A - 6), (B + 6, 8340), (8960, g['toM']))] + [{**g, 'fromM': 8340, 'toM': 8950, 'dropM': .8, 'minRunM': 60}]
     S['roadStub'] = {**S.get('roadStub', {}), 'lengthM': 4}
     S['road']['zones'] = [{**z, 'pavedM': 6.4} for z in S['road']['zones']]; S['paving'] = []

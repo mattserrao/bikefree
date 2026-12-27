@@ -39,6 +39,7 @@ HOMES = [('sl_shop', 24, 'left', 13), ('sl_house', 40, 'left', 13), ('sl_house2'
 SHEDS = [(1960, 'left', 13), (5690, 'right', 13), (7020, 'left', 13), (11240, 'left', 13), (13300, 'right', 13), (14820, 'right', 13)]
 TEASHOPS = [(180, 'left'), (1215, 'left'), (3490, 'left'), (6340, 'left'), (9860, 'left'), (12480, 'left'), (15160, 'right')]
 LORRIES = [(960, 'right', 180), (5735, 'right', 180), (8990, 'right', 180), (9560, 'left', 0), (11275, 'left', 0), (14560, 'left', 0)]
+STANDING = [(m, 8 if sd == 'right' else -8) for m, sd in ((3400, 'left'), (6362, 'left'), (6410, 'left'), (6430, 'left'), (9900, 'left'), (10610, 'left'), (10630, 'left'), (4420, 'left'), (12500, 'left'), (13100, 'right'), (13980, 'left'), (1192, 'left'), (3330, 'left'), (6880, 'left'))]      # (tuk-tuks, stalls, buses, shelters, the school’s children: no bushes where they stand)
 POT = (11990, 'right', 19)      # (the teapot)
 TOWN = [('sl_bungalow', 18700, 'left', 21), ('sl_house2', 18780, 'right', 14), ('sl_tudor', 18860, 'left', 19), ('sl_bungalow', 18940, 'right', 21), ('sl_tudor', 19060, 'right', 19), ('sl_house2', 19130, 'left', 14), ('sl_bungalow', 19220, 'left', 21), ('sl_house', 19280, 'right', 14),
         ('sl_house2', 19330, 'right', 14), ('sl_house', 19350, 'left', 14), ('sl_tudor', 19420, 'left', 19), ('sl_bungalow', 19520, 'right', 21), ('sl_house', 19580, 'right', 14), ('sl_house2', 19600, 'left', 14), ('sl_bungalow', 19640, 'left', 21), ('sl_tudor', 19680, 'right', 19),
