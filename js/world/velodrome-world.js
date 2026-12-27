@@ -51,7 +51,7 @@ export class VelodromeWorld {
     this.gfx = {}; this.k = base.trackScale || 1; this.show = { ...SHOW.calm }; this.roar = 0; this.pics = 0;
 
     const Q = LEVEL[this.qualityKey], R = this.renderer = createRenderer({ container, quality: this.qualityKey, antialias: false });
-    R.shadowMap.enabled = this.qualityKey !== 'low' && !MOBILE; R.shadowMap.type = THREE.PCFShadowMap;
+    R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFShadowMap;
     this.governor = new QualityGovernor({ quality: this.qualityKey, onScale: () => this._resize() });
     this.pic = new Picture(R, { samples: Q.samples }); this.pic.noAO = !Q.ao;
     { const U = this.pic.m.final.uniforms; U.uAuto.value = 0; U.uExp.value = LOOK.exp; U.uSat.value = LOOK.sat; U.uCon.value = LOOK.con; U.uLo.value.fromArray(LOOK.lo); U.uHi.value.fromArray(LOOK.hi); }
@@ -62,7 +62,7 @@ export class VelodromeWorld {
     setHall({ tints: [SIDE.finish.tint, SIDE.east.tint, SIDE.back.tint, SIDE.west.tint], tunnel: { ...LOWER, halfM: TUNNEL.halfM, halfW: TUNNEL.halfW, top: TUNNEL.top } }); setClimate(climateOf({}));
     this.env = hallEnvironment(R); this.scene.environment = this.env.texture; this.scene.environmentIntensity = .62;
     this.sun = new THREE.DirectionalLight('#fff3e2', 2.5); this.sunDir = new THREE.Vector3(.20, 1, .15).normalize();
-    if (R.shadowMap.enabled) { this.sun.castShadow = true; const sh = this.sun.shadow, ms = this.qualityKey === 'high' ? 2048 : 1536; sh.mapSize.set(ms, ms); sh.radius = 2.4; sh.bias = -.0003; sh.normalBias = .03; Object.assign(sh.camera, { near: 20, far: 100, left: -13, right: 13, top: 13, bottom: -13 }); sh.camera.updateProjectionMatrix(); }
+    if (R.shadowMap.enabled) { this.sun.castShadow = true; const sh = this.sun.shadow, ms = this.qualityKey === 'high' ? 2048 : this.qualityKey === 'low' || MOBILE ? 1024 : 1536; sh.mapSize.set(ms, ms); sh.radius = 2.4; sh.bias = -.0003; sh.normalBias = .03; Object.assign(sh.camera, { near: 20, far: 100, left: -13, right: 13, top: 13, bottom: -13 }); sh.camera.updateProjectionMatrix(); }
     this.scene.add(this.sun, this.sun.target); RIDER_RIM.value.set('#fff1dc').multiplyScalar(.10);
 
     this.group = new THREE.Group(); this.group.name = 'Velodrome'; this.scene.add(this.group);
@@ -207,7 +207,7 @@ export class VelodromeWorld {
     const field = this.raceSource?.() || null;
     if (!field?.length) { if (this.raceRiders) { this.raceRiders.dispose(); this.raceRiders = null; } return; }
     if (this.raceRiders && this.raceRiders.capacity < field.length) { this.raceRiders.dispose(); this.raceRiders = null; }
-    this.raceRiders ||= new RaceRiders(this, { capacity: field.length, near: RACE_NEAR[this.qualityKey] ?? 8, shadows: this.qualityKey === 'high', loadRider });
+    this.raceRiders ||= new RaceRiders(this, { capacity: field.length, near: RACE_NEAR[this.qualityKey] ?? 8, shadows: false, loadRider });
     this._dressRace();
     const total = this.route.total || LAP_M, wrap = (x) => ((x % total) + total) % total;
     this.raceRiders.tick(dt, field.map((f) => ({ ...f, pos: wrap(f.pos) })), (p, lane, out) => this._place(wrap(p), lane, out), (cur, target, speed, t) => {
@@ -262,8 +262,9 @@ export class VelodromeWorld {
   // ---------- the arena ----------
   _build() {
     const low = this.qualityKey === 'low' || MOBILE, g = this.group, ads = this.ads = adSheet(), scr = bigScreen(), solid = buildMaterial({ rough: .8, wash: .8, key: 'stand', house: .78 }), body = buildMaterial({ rough: .62, wash: .45, key: 'body' });
-    stands(g, solid); this.lamp = shell(g, { low }).lamp; g.add(floor());
-    const T = this.boards = boards({ low, ads, screens: SCREENS.map((q) => ({ ...q, map: scr.map })) }); g.add(T.mesh, this._barrier = barriers(ads)); const B = new Build(); bridge(B); g.add(B.mesh(body, 'velodrome-bridge'));
+    stands(g, solid); this.lamp = shell(g, { low }).lamp; g.add(floor(ads));
+    const T = this.boards = boards({ low, ads, screens: SCREENS.map((q) => ({ ...q, map: scr.map })) }); g.add(T.mesh, this._barrier = barriers(ads)); if (low) this._barrier.castShadow = false;   // (Light and phones: the riders' shadows alone)
+    const B = new Build(); bridge(B); g.add(B.mesh(body, 'velodrome-bridge'));
     this.crowd = new HallCrowd(g, { quality: low ? 'low' : this.qualityKey }); this.infield = new Infield(g, ads, { quality: low ? 'low' : this.qualityKey });
     // [1.5.0] the arena's kit: markings, the screens, the lap board, the pacer lights, the power trail, flags and banners; the show's light
     const lb = lapBoard(), pl = pacerLights(), trail = powerTrail(), dress = dressing(), show = lightShow({ low }), gate = portal(); this.kit = { screen: scr, lapBoard: lb, pacer: pl, trail, dress, show, portal: gate };

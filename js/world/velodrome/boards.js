@@ -106,10 +106,10 @@ export function bridge(B, team = null) {
     if (Math.min(p.y, q.y) > .5) { const t = trackAt(s), rx = -t.hz * side * .06, rz = t.hx * side * .06; B.beam([p.x + rx, p.y - .22, p.z + rz], [q.x + rx, q.y - .22, q.z + rz], .05, .07, '#ffb35c', 1.8); }
   }
   // the slab: from the tunnel's ceiling up to the fans' floor, a little wider than the way under it
-  const w = T.halfW + .38, L = T.halfM; B.quad(at(LOWER, -L, w, T.top), at(LOWER, L, w, T.top), at(LOWER, L, -w, T.top), at(LOWER, -L, -w, T.top), '#5a5148'); B.quad(at(LOWER, -L, -T.halfW, T.ceiling), at(LOWER, L, -T.halfW, T.ceiling), at(LOWER, L, T.halfW, T.ceiling), at(LOWER, -L, T.halfW, T.ceiling), '#8a6640');
+  const w = T.halfW + .38, L = T.halfM; B.quad(at(LOWER, -L, w, T.top), at(LOWER, L, w, T.top), at(LOWER, L, -w, T.top), at(LOWER, -L, -w, T.top), '#5a5148'); B.quad(at(LOWER, -L, -T.halfW, T.ceiling), at(LOWER, L, -T.halfW, T.ceiling), at(LOWER, L, T.halfW, T.ceiling), at(LOWER, -L, T.halfW, T.ceiling), '#b39c7e');
   for (const d of [-1, 1]) {
     const f = T.halfW * d, o = w * d, face = (a, b, c, e, col, g) => (d < 0 ? B.quad(a, b, c, e, col, g) : B.quad(b, a, e, c, col, g));
-    face(at(LOWER, -L, f, 0), at(LOWER, L, f, 0), at(LOWER, L, f, T.ceiling), at(LOWER, -L, f, T.ceiling), '#a07a50'); face(at(LOWER, L, o, 0), at(LOWER, -L, o, 0), at(LOWER, -L, o, T.top), at(LOWER, L, o, T.top), wood);
+    face(at(LOWER, -L, f, 0), at(LOWER, L, f, 0), at(LOWER, L, f, T.ceiling), at(LOWER, -L, f, T.ceiling), '#c2ab8c'); face(at(LOWER, L, o, 0), at(LOWER, -L, o, 0), at(LOWER, -L, o, T.top), at(LOWER, L, o, T.top), wood);
     for (const e of [-1, 1]) B.beam(at(LOWER, e * (L + .02), (f + o) / 2, 0), at(LOWER, e * (L + .02), (f + o) / 2, T.top), .5, .5, pale);
     // the lines of light: one long tube each side, so nothing pulses as you ride by
     B.beam(at(LOWER, -L + .4, f - d * .16, T.ceiling - .28), at(LOWER, L - .4, f - d * .16, T.ceiling - .28), .12, .12, '#ffc27a', 5); B.beam(at(LOWER, -L + .4, f - d * .05, 1.32), at(LOWER, L - .4, f - d * .05, 1.32), .05, .05, '#ff9a4a', 2.6);

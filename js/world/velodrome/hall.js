@@ -13,7 +13,7 @@ export const SIDE = {
   east: { tint: '#35d0b4', seat: ['#11756b', '#0f665e'], front: '#0c4f49' }, bridge: { tint: '#3f74ff', seat: ['#27407e', '#22386f'], front: '#182a57' }, back: { tint: '#3f74ff', seat: ['#27407e', '#22386f'], front: '#182a57' },
   west: { tint: '#c25cff', seat: ['#5a2c82', '#4d2570'], front: '#3d1c5c' },
 };
-export const SECTORS = 26;
+export const SECTORS = 40;
 const AISLE_M = 15.4, AISLE = .62;
 /** Whether the ring at m metres round is a stair. */
 export const aisle = (m) => { const k = m % AISLE_M; return k < AISLE * 2; };
@@ -26,9 +26,9 @@ export function stands(group, mat) {
     const B = new Build(), i0 = Math.round((k / SECTORS) * n), i1 = Math.round(((k + 1) / SECTORS) * n);
     for (let i = i0; i < i1; i++) {
       const u = i / n, v = (i + 1) / n, pt = (w, d, y) => { ringAt(w, d, r); return [r.x, y, r.z]; }; ringAt(u + .5 / n, 6, q); const Z = SIDE[q.zone], ya = standBase(ringAt(u, 6, r).s), yb = standBase(ringAt(v, 6, r).s), F = RING.front;
-      const sheet = (d0, h0, d1, h1, c, g = 0) => B.quad(pt(v, d0, yb + h0), pt(u, d0, ya + h0), pt(u, d1, ya + h1), pt(v, d1, yb + h1), c, g);
+      const sheet = (d0, h0, d1, h1, c, g = 0) => B.quad(pt(u, d0, ya + h0), pt(v, d0, yb + h0), pt(v, d1, yb + h1), pt(u, d1, ya + h1), c, g);
       // the front: a wall with the side's cloth, a thread of light and a rail
-      B.quad(pt(v, F - .3, -.05), pt(u, F - .3, -.05), pt(u, F - .3, ya + .72), pt(v, F - .3, yb + .72), Z.front, .04); sheet(F - .3, .72, F - .16, .72, '#15181e'); B.quad(pt(u, F - .16, ya), pt(v, F - .16, yb), pt(v, F - .16, yb + .72), pt(u, F - .16, ya + .72), '#15181e');
+      B.quad(pt(u, F - .3, -.05), pt(v, F - .3, -.05), pt(v, F - .3, yb + .72), pt(u, F - .3, ya + .72), Z.front, .10); sheet(F - .3, .72, F - .16, .72, '#15181e'); B.quad(pt(v, F - .16, yb), pt(u, F - .16, ya), pt(u, F - .16, ya + .72), pt(v, F - .16, yb + .72), '#15181e');
       sheet(F - .31, .60, F - .31, .66, Z.tint, 1.5); B.beam(pt(u, F - .2, ya + 1.02), pt(v, F - .2, yb + 1.02), .05, .05, '#c9ccd2');
       for (let k2 = 0; k2 < RING.rows; k2++) {
         const d = F + k2 * RING.depth, h = k2 * RING.rise, e = d + RING.depth; sheet(d - .16, h, e - .16, h, '#50535a'); sheet(e - .16, h, e - .16, h + RING.rise, '#3c3f46');
@@ -49,10 +49,10 @@ export function shell(group, { low }) {
   // the wall: tall timber fins over a dark ground, a band of light where it meets the stands, a gallery of lit windows over the finish
   const parts = 8, n = 264; for (let k = 0; k < parts; k++) { const B = new Build(); for (let i = Math.round(k * n / parts); i < Math.round((k + 1) * n / parts); i++) {
     const u = i / n, v = (i + 1) / n, pt = (w, d, y) => { ringAt(w, d, r); return [r.x, y, r.z]; }; ringAt(u + .5 / n, RING.wall, q); const Z = SIDE[q.zone], ya = standBase(ringAt(u, 6, r).s) + top, yb = standBase(ringAt(v, 6, r).s) + top, W = RING.wall, E = RING.eaves + .3;
-    B.quad(pt(v, W, yb), pt(u, W, ya), pt(u, W, E), pt(v, W, E), '#8c94a6'); B.quad(pt(v, W - .1, yb + 2.7), pt(u, W - .1, ya + 2.7), pt(u, W - .1, ya + 2.92), pt(v, W - .1, yb + 2.92), Z.tint, 1.25);
+    B.quad(pt(u, W, ya), pt(v, W, yb), pt(v, W, E), pt(u, W, E), '#5d6678'); B.quad(pt(u, W - .1, ya + 2.7), pt(v, W - .1, yb + 2.7), pt(v, W - .1, yb + 2.92), pt(u, W - .1, ya + 2.92), Z.tint, 1.25);
     ringAt(u + .5 / n, W - .22, q); const yaw = Math.atan2(q.nx, q.nz), y0 = Math.max(ya, yb) + 3.2; for (let f = -1; f < 2; f++) { ringAt(u + (.5 + f * .33) / n, W - .24, q); B.box(q.x, (y0 + E) / 2, q.z, .34, E - y0, .42, yaw, i % 2 ? '#a8773f' : '#97693a'); }
     if (i % 6 === 2) { ringAt(u + .5 / n, W - .12, q); B.box(q.x, Math.max(ya, yb) + 1.15, q.z, 2.3, 2.3, .1, yaw, '#ffe0b0', .55); }      // (the lit doors to the foyer)
-    if ((q.zone === 'finish' || q.zone === 'far') && (i < 24 || i > n - 25)) { const g0 = y0 + .4; ringAt(u + .5 / n, W - 1.1, q); B.box(q.x, g0 + 1.15, q.z, 3.9, .18, 2.2, yaw, '#23262d'); B.box(q.x, g0 + 3.6, q.z, 3.9, .3, 2.4, yaw, '#23262d'); ringAt(u + .5 / n, W - 1.95, q); B.box(q.x, g0 + 2.35, q.z, 3.6, 2.1, .06, yaw, i % 3 ? '#d9a868' : '#c08a4c', .34); for (const f of [-.3, 0, .3]) { ringAt(u + (.5 + f) / n, W - 2.0, q); B.box(q.x, g0 + 2.35, q.z, .08, 2.1, .1, yaw, '#23262d'); } for (const f of [-.17, .14]) { ringAt(u + (.5 + f) / n, W - 2.0, q); B.box(q.x, g0 + 1.9, q.z, .42, 1.0, .02, yaw, '#1a1c22'); B.tube(q.x, g0 + 2.42, q.z, .12, .24, '#1a1c22', 0, 6); }; }
+    if ((q.zone === 'finish' || q.zone === 'far') && (i < 24 || i > n - 25)) { const g0 = y0 + .4; ringAt(u + .5 / n, W - 1.1, q); B.box(q.x, g0 + 1.15, q.z, 3.9, .18, 2.2, yaw, '#23262d'); B.box(q.x, g0 + 3.6, q.z, 3.9, .3, 2.4, yaw, '#23262d'); ringAt(u + .5 / n, W - 1.95, q); B.box(q.x, g0 + 2.35, q.z, 3.6, 2.1, .06, yaw, i % 3 ? '#d9a868' : '#c08a4c', .34); for (const f of [-.3, 0, .3]) { ringAt(u + (.5 + f) / n, W - 2.0, q); B.box(q.x, g0 + 2.35, q.z, .08, 2.1, .1, yaw, '#23262d'); }; }
   } out.push(B.mesh(wallMat, `velodrome-wall ${k}`)); }
   // the roof: boards between the arches, the arches themselves, purlins along
   const dx = 12.4, xs = []; for (let x = -Math.floor(HALL_X / dx) * dx; x <= HALL_X; x += dx) if (wallZ(x) > 4) xs.push(x); const F = [-1, -.9, -.75, -.6, -.45, -.3, -.15, 0, .15, .3, .45, .6, .75, .9, 1], pt = (x, f, lift = 0) => { const w = wallZ(x), z = f * w; return [x, roofY(x, z) + lift, z]; };
@@ -69,13 +69,15 @@ export function shell(group, { low }) {
 }
 
 /** The floor: smooth sports floor in the two loops, each its own colour with painted lanes; bare concrete elsewhere. */
-export function floor() {
-  const m = indoor(new THREE.MeshStandardMaterial({ roughness: .5 }), { key: 'floor', pars: /* glsl */`${LAMP_GLSL} float fbar(float d, float w, float f){ return clamp((w * .5 - abs(d)) / f + .5, 0., 1.) * min(1., w / f + .2); }`,
+export function floor(ads) {
+  const m = indoor(new THREE.MeshStandardMaterial({ roughness: .5 }), { key: 'floor', uniforms: { uAds: ads.uniform }, pars: /* glsl */`uniform sampler2D uAds; ${LAMP_GLSL} float fbar(float d, float w, float f){ return clamp((w * .5 - abs(d)) / f + .5, 0., 1.) * min(1., w / f + .2); }`,
     surface: /* glsl */`{ vec2 p = vec2(abs(vW.x), vW.z), c = p - vec2(${LOOP_X.toFixed(3)}, 0.); float leg = p.x * ${Math.abs(LOWER.z).toFixed(5)} - abs(p.y) * ${LOWER.x.toFixed(5)}, e = c.x * ${LOWER.x.toFixed(5)} + abs(p.y) * ${Math.abs(LOWER.z).toFixed(5)}, r = length(c);
       float in0 = ${TRACK.R.toFixed(1)} - r, d = (dot(p, vec2(${LOWER.x.toFixed(5)}, ${Math.abs(LOWER.z).toFixed(5)}) * vec2(1., sign(p.y))) < ${(TRACK.R / Math.tan((TRACK.thetaDeg * Math.PI) / 180)).toFixed(3)}) ? leg : in0; e = 0.;      // (d: metres inside the track's middle line)
-      float f = fwidth(d) + 1e-3, west = step(vW.x, 0.); vec3 A = mix(vec3(.018, .070, .085), vec3(.050, .026, .085), west), B = mix(vec3(.026, .115, .125), vec3(.085, .038, .125), west), line = vec3(.62);
+      float f = fwidth(d) + 1e-3, west = step(vW.x, 0.); vec3 A = mix(vec3(.022, .060, .072), vec3(.046, .030, .072), west), B = mix(vec3(.030, .092, .102), vec3(.070, .040, .104), west), line = vec3(.62);
       if (d > 3.4) { alb = mix(A, B, smoothstep(-f, f, 11.6 - d) * smoothstep(-f, f, d - 6.2)); alb = mix(alb, line, fbar(d - 6.2, .09, f)); alb = mix(alb, line, fbar(d - 11.6, .09, f)); float a = atan(c.y, c.x) * 24., dash = step(.5, fract(a / 3.)); alb = mix(alb, line, fbar(d - 8.9, .07, f) * dash * .7);
-        alb = mix(alb, B * 1.25, fbar(r - 20., .5, f)); alb = mix(alb, line, fbar(r - 8., .12, f)); alb *= .96 + .08 * vn2(vW.xz * .7); rough = .34; wash = .5; }
+        alb = mix(alb, B * 1.25, fbar(r - 20., .5, f)); alb = mix(alb, line, fbar(r - 8., .12, f)); 
+        { vec2 L = vec2(${LOWER.x.toFixed(5)}, ${LOWER.z.toFixed(5)}), q = vec2(dot(vW.xz, L), dot(vW.xz, vec2(-L.y, L.x))) * (vW.x < 0. ? vec2(1., -1.) : vec2(1., 1.)); float a = abs(q.x), k = floor((a - 34.) / 30.); vec2 o = vec2(fract((a - 34.) / 30.) * 30. / 24., (q.y - 5.9) / 5.0); if (k >= 0. && k < 3. && o.x < 1. && o.y > 0. && o.y < 1.) { float row = k == 1. ? 0. : k == 0. ? 11. : 8. ; vec2 gx = dFdx(q) / 24., gy = dFdy(q) / 24.; vec3 t = textureGrad(uAds, vec2(1. - o.x, 1. - (row + .98 - .96 * o.y) / 12.), vec2(gx.x, gx.y * .4), vec2(gy.x, gy.y * .4)).rgb; alb = mix(alb, t * .55, .85); } }
+        alb *= .96 + .08 * vn2(vW.xz * .7); rough = .34; wash = .5; }
       if (d > 3.4) { vec3 V = normalize(vW - cameraPosition), R = reflect(V, vec3(0., 1., 0.)); float F = .04 + .45 * pow(1. - clamp(-V.y, 0., 1.), 4.); glow = vec3(1., .92, .80) * lampRow(vW, R, vec2(.16, .10)) * 2.6 * F * uHouse; }
       else { alb = vec3(.10, .10, .11) * (.85 + .3 * vn2(vW.xz * .5)); rough = .85; wash = .4; } }` });
   const mesh = new THREE.Mesh(new THREE.PlaneGeometry(2 * HALL_X, 176).rotateX(-Math.PI / 2).translate(0, -.012, 0), m); mesh.name = 'velodrome-floor'; mesh.receiveShadow = true; mesh.matrixAutoUpdate = false; return mesh;

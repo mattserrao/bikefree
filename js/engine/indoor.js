@@ -34,7 +34,7 @@ export function indoor(mat, o = {}) {
       .replace(anchor('#include <fog_vertex>'), '#include <fog_vertex>\n{ vec4 q = vec4(transformed, 1.);\n#ifdef USE_INSTANCING\nq = instanceMatrix * q;\n#endif\nvW = (modelMatrix * q).xyz; }');
     // (a figure's own shader has already moved its corners: only what is asked for is patched there)
     if (o.vnormal) sh.vertexShader = sh.vertexShader.replace(anchor('#include <beginnormal_vertex>'), `#include <beginnormal_vertex>\n${o.vnormal}`); if (o.vertex) sh.vertexShader = sh.vertexShader.replace(anchor('#include <begin_vertex>'), `#include <begin_vertex>\n${o.vertex}`);
-    let f = sh.fragmentShader.replace(anchor('#include <common>'), `#include <common>\n${HALL_GLSL}\nvarying vec3 vW; vec3 hKey = vec3(0.), hRaw = vec3(0.), glow = vec3(0.); float wash = 1., house = 1.;\n${o.pars || ''}`)
+    let f = sh.fragmentShader.replace(anchor('#include <common>'), `#include <common>\n${HALL_GLSL}\nvarying vec3 vW; vec3 hKey = vec3(0.), hRaw = vec3(0.), glow = vec3(0.); float wash = .45, house = 1.;\n${o.pars || ''}`)
       // the lamps: none of them reaches into the tunnel
       .replace(anchor('#include <lights_fragment_begin>'), THREE.ShaderChunk.lights_fragment_begin
         .replace(anchor('getDirectionalLightInfo( directionalLight, directLight );'), 'getDirectionalLightInfo( directionalLight, directLight ); directLight.color *= uHouse * house * (1. - .985 * inTunnel(vW)); hRaw = hKey = directLight.color;')
@@ -45,7 +45,7 @@ export function indoor(mat, o = {}) {
           // each side's own colour on what stands there
           reflectedLight.indirectDiffuse += D * sideTint(vW) * wash * (1. - tun) * (.55 + .45 * abs(N.y)) * (.42 * mix(.55, 1., uHouse) + .62 * uGala);
           // the tunnel's two lines of light along its upper corners and the glow off its walls
-          if (tun > 0.) { float d = dot(vW.xz, uTunA.zw); vec3 L1 = vec3(uTunA.z, 0., uTunA.w), T = vec3(0.); for (int i = 0; i < 2; i++) { float s = i == 0 ? 1. : -1.; vec2 q = vec2(s * (uTunB.y - .35) - d, uTunB.z - 1. - vW.y); float r2 = dot(q, q) + .5; vec3 dir = normalize(L1 * q.x + vec3(0., q.y, 0.)); T += TUN_C() * (.42 + .58 * max(dot(N, dir), 0.)) * 11.5 / r2; } reflectedLight.indirectDiffuse += D * T * tun * (.8 + .5 * uGala) * mix(.72, 1., shade); }
+          if (tun > 0.) { float d = dot(vW.xz, uTunA.zw); vec3 L1 = vec3(uTunA.z, 0., uTunA.w), T = TUN_C() * (.55 + .45 * max(N.y, 0.)); for (int i = 0; i < 2; i++) { float s = i == 0 ? 1. : -1.; vec2 q = vec2(s * (uTunB.y - .35) - d, uTunB.z - 1. - vW.y); float r2 = dot(q, q) + .5; vec3 dir = normalize(L1 * q.x + vec3(0., q.y, 0.)); T += TUN_C() * (.42 + .58 * max(dot(N, dir), 0.)) * 11.5 / r2; } reflectedLight.indirectDiffuse += D * T * tun * (.8 + .5 * uGala) * mix(.72, 1., shade); }
           // the spotlight that keeps with you
           if (uSpotK > 0.) { vec3 q = vW - uHallRider; float r = length(q.xz - vec2(0.)), pool = smoothstep(6.2, 3.4, r) * smoothstep(5., 2.6, abs(q.y)) * (1. - tun); reflectedLight.directDiffuse += D * vec3(1., .955, .88) * pool * uSpotK * 4.4 * (.35 + .65 * max(N.y, 0.)) * mix(.32, 1., shade); } }`)
       .replace(anchor('#include <emissivemap_fragment>'), '#include <emissivemap_fragment>\ntotalEmissiveRadiance += glow;')
