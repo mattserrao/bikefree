@@ -15,7 +15,7 @@ def corners(L):
 
 
 def main():
-    rid = sys.argv[1]; half = float(sys.argv[sys.argv.index('--half') + 1]) if '--half' in sys.argv else 3.2; S = json.load(open(os.path.join(ROOT, f'routes/scenes/{rid}.json'))); T = S.get('street') or (S.get('roadKit') if S.get('grandTrees') or S.get('terraceDance') or S.get('iceBreaks') or S.get('zipLine') else None)      # (a country road's kit too)
+    rid = sys.argv[1]; half = float(sys.argv[sys.argv.index('--half') + 1]) if '--half' in sys.argv else 3.2; S = json.load(open(os.path.join(ROOT, f'routes/scenes/{rid}.json'))); T = S.get('street') or (S.get('roadKit') if S.get('zipLine') or S.get('grandTrees') or S.get('terraceDance') or S.get('iceBreaks') or S.get('phantomShip') else None)      # (a country road's kit too: jebeljais)
     if not T: print(f'{rid}: no street kit'); return 0
     K = {}
     for f in [T.get('kit') or 'models/nippon/tokyo-street.json', *T.get('kits', [])]: K.update(json.load(open(os.path.join(ROOT, f)))['assets'])
@@ -24,7 +24,7 @@ def main():
     s = np.arange(0, D[-1], 1.0); Q = np.stack([np.interp(s, D, X[:, 0]), np.interp(s, D, X[:, 1])], 1); E = np.interp(s, D, G[:, 2]); hw, found, mesh = half, {}, {}
     way = lambda m: (lambda v: v / (np.hypot(*v) + 1e-9))(np.array([np.interp(m + 5, D, X[:, k]) - np.interp(m - 5, D, X[:, k]) for k in (0, 1)]))
     for q in T.get('items', []):
-        if q['asset'] not in K: continue
+        if q['asset'] not in K or 'atM' not in q: continue      # ([capepoint treatment] a thing placed by "ll" has no metre of the ride)
         if q['asset'] not in mesh: mesh[q['asset']] = corners(K[q['asset']][0])
         P, I = mesh[q['asset']]; k = q.get('scale', 1); m = q['atM']; u = way(m); r = np.array([-u[1], u[0]]); sd = -1 if q.get('side') == 'left' else 1
         if 'xz' in q: c = np.array(q['xz'], float)

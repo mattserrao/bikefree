@@ -247,8 +247,8 @@ export function outwestLandmarkModels({ S, glows, local, L, host }) {
       { const wq = F.at(wa0, wb0), g = H(wq.x, wq.z); S.color('#7a5b3c'); S.box(wq.x, g + .9, wq.z, 1.6, .5, 3.6, F.yawU);
         for (const [da, db] of [[-1.3, -.95], [1.3, -.95], [-1.3, .95], [1.3, .95]]) { const p = F.at(wa0 + da, wb0 + db); S.color('#4a3a2a'); S.cylinder(p.x, g + .55, p.z, .55, .08, 12); }
         const t0 = F.at(wa0 + 1.8, wb0), t1 = F.at(wa0 + 4.4, wb0); S.color('#5a4634'); S.beam(V3(t0, g + .9), V3(t1, g + .4), .1, .1); }
-      // the church at the street's far end: white boards, a steep roof, a steeple
-      { const cq = F.at(ca0, cb0), g = H(cq.x, cq.z); S.color('#e9e2d2'); S.box(cq.x, g - .5, cq.z, 9, 6.5, 14, F.yawU); S.color('#4a4038'); S.pyramid(cq.x, g + 6, cq.z, 9.4, 3.6, 14.4, F.yawU);
+      // the church at the street's far end (church: false: none, the route has its own [buttevalley treatment]): white boards, a steep roof, a steeple
+      if (l.church !== false) { const cq = F.at(ca0, cb0), g = H(cq.x, cq.z); S.color('#e9e2d2'); S.box(cq.x, g - .5, cq.z, 9, 6.5, 14, F.yawU); S.color('#4a4038'); S.pyramid(cq.x, g + 6, cq.z, 9.4, 3.6, 14.4, F.yawU);
         const sq = F.at(ca0 + 6.5, cb0); S.color('#e9e2d2'); S.box(sq.x, g - .5, sq.z, 3, 11, 3, F.yawU); S.color('#4a4038'); S.pyramid(sq.x, g + 10.5, sq.z, 3.3, 5, 3.3, F.yawU);
         const dq = F.at(ca0 + 8, cb0); S.color('#5a3a2a'); S.box(dq.x, g, dq.z, 1.4, 2.4, .1, F.yawU); clear(cq.x, cq.z, 14); }
       // the water tower at the street's other end
