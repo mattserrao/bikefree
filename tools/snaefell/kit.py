@@ -145,6 +145,13 @@ def farmhouse(far, seed=1, bays=3, lit=(1, 0, 0, 1, 1, 0)):      # two floors, s
 for n_, a_ in (('sn_farma', (1, 3)), ('sn_farmb', (2, 4)), ('sn_farmc', (3, 3))): thing(n_, 900, .4)(lambda far, a=a_: farmhouse(far, *a))
 
 
+@thing('sn_byre', 700, .4)
+def _(far):      # a long low byre, limewashed, slate on it, a cart door and two half doors
+    m = M(44); W, D, H = 11.0, 5.0, 2.9; w = '#e9e4d6'; m.box(0, -.8, 0, W, H + .8, D, w); m.box(0, -.8, 0, W + .06, 1.1, D + .06, '#4b4c4e')
+    for s in (-1, 1): m.quad((-s * (W / 2 + .25), H - .1, s * (D / 2 + .3)), (s * (W / 2 + .25), H - .1, s * (D / 2 + .3)), (s * (W / 2 + .25), H + 1.9, 0), (-s * (W / 2 + .25), H + 1.9, 0), SLATE, both=True); x = s * W / 2; m.quad((x, H - .05, -D / 2), (x, H - .05, D / 2), (x, H + 1.82, .02), (x, H + 1.82, -.02), w, both=True)
+    m.box(-2.6, 0, -D / 2 - .03, 2.5, 2.5, .08, RED); [m.box(x, 0, -D / 2 - .03, 1.0, 1.9, .08, GREEN) for x in (.8, 3.2)]; not far and [m.box(x, .95, -D / 2 - .08, 1.04, .06, .03, '#1d2a24') for x in (.8, 3.2)]; return m
+
+
 @thing('sn_hut', 500, .3)
 def _(far):      # a shooting hut of black boards on the open moor, a stove pipe, one lit window
     m = M(41); W, D, H = 5.6, 3.6, 2.3; m.box(0, -.5, 0, W, H + .5, D, '#2e2f31')
