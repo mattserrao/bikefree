@@ -4905,6 +4905,14 @@ Second route of the list. One session, no subagents. Scripts: `tools/london/` (g
 - **New, off unless a scene asks:** `iceBreaks`, `groundMesh.abreast` (no land through the walls of steep stacked legs), `iceTongues[].fineM`, `crackK`, `bandK`, `raceDay.kom[].arch: false`. Black-nosed sheep, marmots, broken granite and a cattle grid in `tools/furka/street_kit.py`.
 - Review 22/30 before its fixes, own score 27/30 after them. **Left:** the falling ice stands out little from the wall behind it, the brook at km 4.9 looks a bit flat, 1.2 km without anything large in the ride check (it does not count the walls).
 
+## v1.150.0 — Cape Point: the Pittsburgh treatment (branch `treat-capepoint-test`, PR #399, 26 Dec)
+
+- [x] **The owner's choices:** a bright morning throughout; the penguins at km 2.5–3.1, where the road runs over the water; the reserve larger than life; all three set pieces. Distance, climbs, segments and race rules are unchanged.
+- [x] **The ride:** a penguin colony among granite boulders on both sides, some crossing ahead of the rider; low cottages for the pale blocks of Simon's Town; bathing boxes, milkwoods and aloes along the bay; sandstone out of the cliff at km 9 for the floating trees; a rock garden with giant proteas, silver trees, wind pumps, a farm, a great cross, a lake with flamingos; a lighthouse that grows to a finish between two seas.
+- [x] **Set pieces:** baboons along the sea wall (km 9.1–9.7), ostriches that race the rider (km 18.0–18.6), a ghost ship out of the fog behind a wreck (km 22.8).
+- [x] **New parts, off unless a scene asks:** `phantomShip` (`toolbox/effects/phantom-ship.js`); `stampede` keys `onM`, `smooth`, `looseM`, `dust: false`; animals `capepenguin`, `chacma`, `chacmaYoung`, `bontebok`. Route parts in `tools/capepoint/`.
+- [x] **Checks:** something of size beside the road 18 → 71 % of the ride, longest stretch without change 10.3 → 1.1 km; the same ten places 184 → 140 draws, 1.98 → 1.75 M triangles. Review 21/30, self-scored 26/30 after the fixes. Not checked: real frame rate, motion by eye, a real phone.
+
 ## v1.149.0 — Serra do Rio do Rastro: the Pittsburgh treatment (branch `treat-rastro-test`, PR #393, 26 Dec)
 
 - Accepted by the owner on 26 Dec 2026. Out of the coal town of Lauro Müller in the last gold, beside a coal train, through banana gardens, Guatá and the settlers' vineyards with a water mill and a wooden chapel; a river, bamboo, an invented gate of rock and a waterfall where the valley closes; then the green wall: a folded road of pale poured concrete on tall coped walls, a lamp every 36 m, cloud that lifts as they come on, seen whole from km 17.8, from above at km 20.6 and 22.0, and from the finish on the rim among araucarias.
