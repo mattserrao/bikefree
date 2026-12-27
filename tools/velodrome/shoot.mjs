@@ -8,7 +8,7 @@ const touch = A.includes('--touch') && !!A.splice(A.indexOf('--touch'), 1), [pla
 const { server } = await serve(root), b = await chromium.launch({ executablePath: findChrome(), args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--no-sandbox'] });
 const ua = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1';
 const p = await (await b.newContext({ viewport: { width: W, height: H }, ...(touch ? { userAgent: ua, hasTouch: true, isMobile: true, deviceScaleFactor: 2 } : {}) })).newPage(); p.setDefaultTimeout(150000);
-let bad = 0; p.on('console', (m) => { const t = m.text(); if (/error|warn/.test(m.type()) && !/GPU stall|ReadPixels|software|404/i.test(t) && bad++ < 8) console.log(`[${m.type()}]`, t.slice(0, 900)); }); p.on('pageerror', (e) => { bad++; console.log('[page]', String(e.stack).slice(0, 600)); });
+let bad = 0; p.on('console', (m) => { const t = m.text(); if (/error|warn/.test(m.type()) && !/GPU stall|ReadPixels|software|404/i.test(t) && bad++ < 8) console.log(`[${m.type()}]`, t.slice(0, 900)); }); p.on('pageerror', (e) => { if (bad++ < 4) console.log('[page]', String(e.stack).slice(0, 600)); });
 await p.goto(`http://127.0.0.1:${server.address().port}/tools/velodrome/view.html?q=${q}`); await p.waitForFunction('window.viewerReady', null, { polling: 300 });
 const all = {};
 for (const [name, o] of Object.entries(P)) { if (only.length && !only.includes(name)) continue; const r = await p.evaluate((o) => window.shot(o), o); fs.writeFileSync(path.join(out, `${name}.jpg`), Buffer.from(r.url.split(',')[1], 'base64')); all[name] = { sum: r.sum, by: r.by };

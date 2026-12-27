@@ -9,7 +9,7 @@ let s = +P.get('s') || 64, call = '', togo = 6, show = {};
 const w = window.w = new VelodromeWorld(document.getElementById('w'), route, { quality: P.get('q') || 'high', log: (...a) => console.log('[log]', ...a) });
 w.setSource(() => ({ pos: s / w.k, speed: 0, cadence: 0, power: 210, ftp: 230, grade: 0, riding: true }));
 w.setArena({ board: () => ({ title: 'BIKEFREE VELODROME', big: '1:12.4', rows: ['LAST 1:24.6   BEST 1:22.9', `214 W   ·   ${togo} TO GO`], call, accent: '#ffcf3a', count: null }),
-  lapBoard: () => ({ big: String(togo), sub: togo === 1 ? 'LAST LAP' : 'LAPS TO GO', bell: togo === 1 }), pacer: () => (show.pacer ? { pos: ((s + 9) % 996) / w.k } : null), trail: () => (show.trail ? '#33c36b' : null), show: () => show });
+  lapBoard: () => ({ big: String(togo), sub: togo === 1 ? 'LAST LAP' : 'LAPS TO GO', bell: togo === 1 }), pacer: () => (show.pacer ? { pos: ((s + 9) % 996) / w.k } : null), trail: () => (show.trail ? '#33c36b' : null), session: () => ({ ...(show.session || {}), togo: show.session?.togo ?? (show.togo || null) }) });
 w.setDress({ team: { name: 'Lakeside Wheelers', code: 'LAK', a: '#ff7a1a', b: '#1f2a44' }, flags: [['#c8202a', '#fff', '#c8202a'], ['#1f3b73', '#fff', '#c8202a'], ['#1d7a5a', '#fff', '#c8202a'], ['#151517', '#c8202a', '#f2a81d'], ['#1f3b73', '#f2cf1c', '#c8202a']].map((c) => c.map((h, i) => `<rect x="${i * 10}" width="10" height="20" fill="${h}"/>`).join('')) });
 const step = () => { cancelAnimationFrame(w._raf); w.running = true; w._frame(performance.now()); w.running = false; cancelAnimationFrame(w._raf); };
 while (!w.readiness().ready) { step(); await new Promise((r) => setTimeout(r, 60)); }
@@ -20,10 +20,10 @@ window.shot = async (o = {}) => {
   w.p = s / w.k; w._camInit = false; const was = w._updateCamera, n = o.n || 14;
   if (o.eye || o.xyz) w._updateCamera = () => { const c = w.camera; c.fov = o.fov || 58; c.position.copy(o.eye ? at(o.eye) : new THREE.Vector3(...o.xyz)); c.updateProjectionMatrix(); c.lookAt(o.at ? at(o.at) : new THREE.Vector3(...o.to)); };
   else if (o.yaw) w._updateCamera = (...a) => { was.apply(w, a); const c = w.camera, f = c.getWorldDirection(new THREE.Vector3()).applyAxisAngle(new THREE.Vector3(0, 1, 0), -o.yaw * Math.PI / 180); f.y = o.pitch || 0; c.lookAt(c.position.clone().add(f)); };
-  for (let i = 0; i < n; i++) { step(); w.settle?.(); if (i % 5 === 0) await new Promise((r) => setTimeout(r, 0)); }
+  const settle = () => { if (w.show && w.want) Object.assign(w.show, window.SHOW[w.want]); if (w.roar != null && show.cheer) { w.cheer(); w.roar = 1; } }; for (let i = 0; i < n; i++) { step(); settle(); w.settle?.(); if (i % 5 === 0) await new Promise((r) => setTimeout(r, 0)); }
   const R = w.renderer, D = R.renderBufferDirect, by = {}, sum = [0, 0, 0, 0];
-  R.renderBufferDirect = (cam, scene, geo, mat, ob, group) => { const I = R.info.render, c0 = I.calls, t0 = I.triangles; D.call(R, cam, scene, geo, mat, ob, group); const i = scene ? 0 : 2; let k = ob.name; for (let q = ob; !k && q; q = q.parent) k = q.name; k ||= ob.type; if (geo.attributes.position?.count <= 4 && !ob.name && cam.isOrthographicCamera) return; const e = by[k] ||= [0, 0, 0, 0], a = I.calls - c0, b = I.triangles - t0; e[i] += a; e[i + 1] += b; sum[i] += a; sum[i + 1] += b; };
+  R.renderBufferDirect = (cam, scene, geo, mat, ob, group) => { const I = R.info.render, c0 = I.calls, t0 = I.triangles; D.call(R, cam, scene, geo, mat, ob, group); const i = scene ? 0 : 2; let k = ob.name; for (let q = ob; !k && q; q = q.parent) k = q.name; k ||= ob.type; if (cam.isOrthographicCamera && !ob.name && scene) return; const e = by[k] ||= [0, 0, 0, 0], a = I.calls - c0, b = I.triangles - t0; e[i] += a; e[i + 1] += b; sum[i] += a; sum[i + 1] += b; };
   step(); R.renderBufferDirect = D; const url = R.domElement.toDataURL('image/jpeg', .92); w._updateCamera = was; return { url, sum, by };
 };
-window.viewerReady = true;
+window.SHOW = (await import('../../js/velodrome/show.js').catch(() => ({}))).SHOW; window.viewerReady = true;
 </script>

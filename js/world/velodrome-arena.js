@@ -3,29 +3,40 @@
 // mark every 50 m), the pacer lights along the barriers, the power trail on the boards, the flags under the roof, your
 // team on the banners, the FTP test's spotlight and the crowd's roar. The app says what to show (js/app/velodrome-ui.js
 // through world.setArena / setDress); this draws it. Built by js/world/velodrome-world.js.
+// [velodrome treatment, 26 Dec 2026] In the new engine's light (js/engine/indoor.js): two great screens at the ends of the straights and the clock over the crossing share one
+// picture; the pacer lights run along the barriers' top rail; the flags are one drawing; beams of light, phone lights and confetti for the show (js/velodrome/show.js). The hall
+// itself: js/world/velodrome/.
 import * as THREE from '../../vendor/three.js';
+import { indoor } from '../engine/indoor.js';
 import { trackAt, surfaceAt, TRACK, LAP_M, FINISH_S } from '../velodrome/track.js';
+import { barrierH, ringAt, RING, RING_M, standBase, LOWER, LOOP_X } from '../velodrome/ring.js';
+import { SCREENS, SIDE } from './velodrome/hall.js';
+import { Build, buildMaterial } from './velodrome/build.js';
 
 export const ARENA_KIT = {
-  screen: { w: 18, h: 9, y: 15.5, every: 6 },   // the big screen: its size (m), height, redrawn every 6 frames
-  pacer: { blockM: 14, y: .42 },                  // the pacer lights: the lit block's length (m), its height on the barrier
+  screen: { w: 12, h: 6, y: 23.4, every: 6 },   // the clock over the crossing: its size (m), height, redrawn every 6 frames (the great screens: velodrome/hall.js SCREENS)
+  pacer: { blockM: 14, highM: .10 },              // the pacer lights: the lit block's length (m), how high the strip under the barrier's top rail is
   trail: { lane: .45, width: .16 },                // the power trail: right of the line (m), its width
   marks: { everyM: 50 },
 };
 
 const canvas = (w, h) => { const c = (typeof document !== 'undefined' ? document.createElement('canvas') : new OffscreenCanvas(w, h)); c.width = w; c.height = h; return c; };
 
-/** The big screen: four faces round a box (every straight sees one), a canvas drawn from the app's board(). */
+/** The big screens: a great one square to each straight at its end, and four faces over the crossing; one canvas, drawn from the app's board(). */
 export function bigScreen() {
   const S = ARENA_KIT.screen, cv = canvas(1024, 512), tex = new THREE.CanvasTexture(cv);
-  tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
-  const face = new THREE.MeshBasicMaterial({ map: tex, toneMapped: false }), shell = new THREE.MeshStandardMaterial({ color: '#15181f', roughness: .6, metalness: .3 });
-  const box = new THREE.Mesh(new THREE.BoxGeometry(S.w, S.h, S.w * .55), [face, face, shell, shell, face, face]);
-  box.position.set(0, S.y, 0); box.name = 'velodrome-big-screen';
-  const g = new THREE.Group(); g.add(box);
-  const cable = new THREE.Mesh(new THREE.BoxGeometry(.1, 24 - S.y - S.h / 2, .1), shell);
-  for (const [x, z] of [[-S.w / 3, 0], [S.w / 3, 0]]) { const c = cable.clone(); c.position.set(x, S.y + S.h / 2 + c.geometry.parameters.height / 2, z); g.add(c); }
-  return { group: g, draw(d) { drawBoard(cv.getContext('2d'), d); tex.needsUpdate = true; }, dispose() { tex.dispose(); face.dispose(); shell.dispose(); box.geometry.dispose(); cable.geometry.dispose(); } };
+  tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+  const face = new THREE.MeshBasicMaterial({ map: tex }), g = new THREE.Group(), B = new Build(); g.name = 'velodrome-big-screen';
+  face.color.setScalar(1.15);
+  const P = [], U = [], I = [], sheet = (x, y, z, nx, nz, w, h) => { const k = P.length / 3, rx = nz, rz = -nx; for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { P.push(x + rx * a * w / 2, y + b * h / 2, z + rz * a * w / 2); U.push((a + 1) / 2, (b + 1) / 2); } I.push(k, k + 1, k + 2, k, k + 2, k + 3); };
+  for (const q of SCREENS) {
+    const yaw = Math.atan2(q.nx, q.nz); sheet(q.x + q.nx * .32, q.y, q.z + q.nz * .32, q.nx, q.nz, q.w, q.h); B.box(q.x, q.y, q.z, q.w + .9, q.h + .9, .5, yaw, '#14171d');
+    for (const e of [-1, 1]) { B.box(q.x + q.nx * .3, q.y + e * (q.h / 2 + .3), q.z + q.nz * .3, q.w + .9, .14, .1, yaw, '#ffb066', 1.6); const x = q.x + q.nz * e * q.w * .42, z = q.z - q.nx * e * q.w * .42; B.beam([x, q.y + q.h / 2, z], [x, 30, z], .16, .16, '#3a3f49'); }
+  }
+  { const y = S.y; for (const [nx, nz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const off = nx ? S.w / 2 : S.w * .275; sheet(nx * (off + .04), y, nz * (off + .04), nx, nz, nx ? S.w * .55 : S.w, S.h); } B.box(0, y, 0, S.w, S.h + .3, S.w * .55, 0, '#14171d'); B.box(0, y - S.h / 2 - .2, 0, S.w + .3, .12, S.w * .55 + .3, 0, '#ffb066', 1.4); for (const x of [-S.w / 3, S.w / 3]) B.beam([x, y + S.h / 2, 0], [x, 30.5, 0], .1, .1, '#3a3f49'); }
+  const q = new THREE.BufferGeometry(); q.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); q.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); q.setIndex(I);
+  const shown = new THREE.Mesh(q, face), shell = buildMaterial({ rough: .5, key: 'kit', wash: .4 }); shown.name = 'velodrome-screens'; shown.matrixAutoUpdate = false; g.add(shown, B.mesh(shell, 'velodrome-screen-frames'));
+  return { group: g, map: tex, draw(d) { drawBoard(cv.getContext('2d'), d); tex.needsUpdate = true; }, dispose() { tex.dispose(); face.dispose(); shell.dispose(); q.dispose(); } };
 }
 function drawBoard(ctx, d = {}) {
   const W = 1024, H = 512;
@@ -43,8 +54,8 @@ function drawBoard(ctx, d = {}) {
 /** The lap board at the finish line: the laps to go on a post by the track, the bell over it. */
 export function lapBoard() {
   const cv = canvas(256, 256), tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
-  const face = new THREE.MeshBasicMaterial({ map: tex, toneMapped: false }), post = new THREE.MeshStandardMaterial({ color: '#2a2f38', roughness: .5, metalness: .4 });
-  const bellMat = new THREE.MeshStandardMaterial({ color: '#d4a72c', roughness: .3, metalness: .9, emissive: '#000000' });
+  const face = new THREE.MeshBasicMaterial({ map: tex, toneMapped: false }), post = indoor(new THREE.MeshStandardMaterial({ color: '#2a2f38', roughness: .5, metalness: .4 }), { key: 'post' });
+  const bellMat = indoor(new THREE.MeshStandardMaterial({ color: '#d4a72c', roughness: .3, metalness: .9, emissive: '#000000' }), { key: 'post' });
   const g = new THREE.Group(); g.name = 'velodrome-lap-board';
   const t = trackAt(FINISH_S), p = surfaceAt(FINISH_S, TRACK.width / 2 + 1.4);
   const board = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 1.6), face); board.position.set(0, 3.2, 0);
@@ -86,7 +97,7 @@ export function markings() {
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(pos), 3)); g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(col), 3));
   g.setIndex(idx); g.computeVertexNormals();
-  const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .5, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }));
+  const m = new THREE.Mesh(g, indoor(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .5, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }), { key: 'marks' }));
   m.name = 'velodrome-markings'; m.receiveShadow = true;
   return m;
 }
@@ -96,8 +107,8 @@ export function pacerLights() {
   const n = Math.ceil(LAP_M), W = TRACK.width / 2 + .02, pos = [], uv = [], idx = [], p = {};   // (on the barrier's face to the track)
   for (const side of [-1, 1]) for (let i = 0; i <= n; i++) {
     const s = Math.min(LAP_M, i), k = pos.length / 3;
-    surfaceAt(s, side * W, p);
-    pos.push(p.x, p.y + ARENA_KIT.pacer.y - .04, p.z, p.x, p.y + ARENA_KIT.pacer.y + .04, p.z); uv.push(s, 0, s, 1);
+    surfaceAt(s, side * W, p); const h = barrierH(side, s) - .005;   // ([velodrome treatment] right under the top rail, clear of the adverts)
+    pos.push(p.x, p.y + h - ARENA_KIT.pacer.highM, p.z, p.x, p.y + h, p.z); uv.push(s, 0, s, 1);
     if (i < n) idx.push(k, k + 1, k + 2, k + 1, k + 3, k + 2);
   }
   const g = new THREE.BufferGeometry();
@@ -108,7 +119,7 @@ export function pacerLights() {
     fragmentShader: `uniform float uPacerS, uOn, uLap, uBlock; varying float vS;
       void main() { float d = mod(uPacerS - vS + uLap * 1.5, uLap) - uLap * .5;   // (metres behind the block's front: + behind)
         float lit = uOn * step(0., d) * (1. - smoothstep(uBlock * .7, uBlock, d)) * (.55 + .45 * step(.5, fract(vS * 1.25)));
-        vec3 off = vec3(.06, .07, .09), on = vec3(.2, 2.4, .9);
+        vec3 off = vec3(.012, .014, .02), on = vec3(.25, 3.4, 1.2);
         gl_FragColor = vec4(mix(off, on, lit), 1.); }` });
   const m = new THREE.Mesh(g, mat); m.name = 'velodrome-pacer-lights'; m.frustumCulled = false;
   return { mesh: m, set(s) { u.uOn.value = s == null ? 0 : 1; if (s != null) u.uPacerS.value = s; }, dispose() { g.dispose(); mat.dispose(); } };
@@ -148,54 +159,53 @@ export function powerTrail() {
     dispose() { g.dispose(); mat.dispose(); } };
 }
 
-/** Flags under the roof (SVG strings, a 30 × 20 viewBox each) and your team's two banners on the long walls. */
-export function dressing(hall) {
+/** Flags under the roof (SVG strings, a 30 × 20 viewBox each) and your team's two banners, all in one drawing: a row down the middle of each straight's roof and one before the finish stand. */
+export function dressing() {
   const g = new THREE.Group(); g.name = 'velodrome-dressing';
-  const mats = [];
-  const svgTexture = (svg, w, h, then) => {
-    const cv = canvas(w, h), tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
-    if (typeof Image !== 'undefined') {
-      const img = new Image();
-      img.onload = () => { cv.getContext('2d').drawImage(img, 0, 0, w, h); tex.needsUpdate = true; };
-      img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 30 20" width="${w}" height="${h}">${svg}</svg>`)}`;
-    }
-    then?.(cv); return tex;
-  };
-  return { group: g,
+  const COLS = 4, ROWS = 4, cv = canvas(1024, 1024), tex = new THREE.CanvasTexture(cv), u = { uFlags: { value: tex }, uSway: { value: 0 } }; tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+  const mat = indoor(new THREE.MeshStandardMaterial({ roughness: .8, side: THREE.DoubleSide }), { key: 'flags', uniforms: u, twoSided: true, vpars: 'uniform float uSway; attribute vec3 aHang; varying vec2 vU;', vertex: 'vU = uv; { float w = uSway * 1.1 + aHang.z * 6.28, k = 1. - aHang.y; transformed += normal * (sin(w + aHang.x * 2.4) * .16 + sin(w * .53) * .20) * k; }', pars: 'uniform sampler2D uFlags; varying vec2 vU;', surface: 'alb = texture2D(uFlags, vU).rgb; glow = alb * .10; wash = .35; if (!gl_FrontFacing) alb *= .9;' });
+  let mesh = null, turn = 0;
+  const cell = (k, f) => { const x = (k % COLS) * 256, y = Math.floor(k / COLS) * 192, c = cv.getContext('2d'); f(c, x, y); tex.needsUpdate = true; };
+  return { group: g, tick(dt) { u.uSway.value = (u.uSway.value + dt) % 1000; },
     set({ flags = [], team = null } = {}) {
-      for (const m of mats) { m.map?.dispose(); m.dispose(); }
-      mats.length = 0; g.traverse((o) => o.geometry?.dispose()); g.clear();
-      // the flags: hung in a row along each long side, under the trusses
-      const list = flags.length ? flags : [];
-      const n = 14;
-      for (let i = 0; i < n && list.length; i++) for (const side of [-1, 1]) {
-        const svg = list[(i + (side > 0 ? 3 : 0)) % list.length], tex = svgTexture(svg, 192, 128), mat = new THREE.MeshStandardMaterial({ map: tex, side: THREE.DoubleSide, roughness: .8 });
-        mats.push(mat);
-        const f = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 2.8), mat);
-        f.position.set(-hall.x + 30 + i * ((2 * hall.x - 60) / (n - 1)), hall.h - 6.5, side * (hall.z - 22)); f.rotation.y = side > 0 ? Math.PI : 0;
-        g.add(f);
-      }
-      // your team: a banner on each long wall, its name on its colours
-      if (team) {
-        const cv = canvas(1024, 160), ctx = cv.getContext('2d');
-        ctx.fillStyle = team.a || '#ff7a1a'; ctx.fillRect(0, 0, 1024, 160); ctx.fillStyle = team.b || '#1f2a44'; ctx.fillRect(0, 120, 1024, 40);
-        ctx.fillStyle = '#ffffff'; ctx.font = '800 84px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.fillText(`${team.name || ''}`.toUpperCase().slice(0, 22), 512, 64);
-        const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
-        const mat = new THREE.MeshStandardMaterial({ map: tex, roughness: .7, emissive: '#ffffff', emissiveMap: tex, emissiveIntensity: .25 }); mats.push(mat);
-        for (const side of [-1, 1]) {
-          const b = new THREE.Mesh(new THREE.PlaneGeometry(60, 9.4), mat);
-          b.position.set(0, hall.h - 12.5, side * (hall.z - .3)); b.rotation.y = side > 0 ? Math.PI : 0;
-          g.add(b);
-        }
-      }
+      const now = ++turn, list = flags.slice(0, 16); mesh?.geometry.dispose(); if (mesh) g.remove(mesh); mesh = null; const P = [], N = [], U = [], H = [], I = [];
+      cv.getContext('2d').clearRect(0, 0, 1024, 1024);
+      list.forEach((svg, k) => { if (typeof Image === 'undefined') return; const img = new Image(); img.onload = () => { if (now === turn) cell(k, (c, x, y) => c.drawImage(img, x, y, 256, 171)); }; img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 30 20" width="256" height="171">${svg}</svg>`)}`; });
+      const banner = (c) => { c.fillStyle = team?.a || '#ff7a1a'; c.fillRect(0, 768, 1024, 256); c.fillStyle = team?.b || '#1f2a44'; c.fillRect(0, 976, 1024, 48); c.fillStyle = '#ffffff'; let q = 150; do { c.font = `800 ${q}px system-ui, sans-serif`; q -= 6; } while (c.measureText(`${team?.name || 'BIKEFREE'}`.toUpperCase().slice(0, 22)).width > 950); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(`${team?.name || 'BIKEFREE'}`.toUpperCase().slice(0, 22), 512, 876); }; banner(cv.getContext('2d'));
+      const hang = (x, y, z, nx, nz, w, h, u0, v0, u1, v1, seed) => { const o = P.length / 3, S = 6; for (let j = 0; j <= 3; j++) for (let i = 0; i <= S; i++) { const a = i / S - .5, b = j / 3; P.push(x + nz * a * w, y - h * (1 - b), z - nx * a * w); N.push(nx, 0, nz); U.push(u0 + (u1 - u0) * (a + .5), v0 + (v1 - v0) * b); H.push(i / S, b, seed); } for (let j = 0; j < 3; j++) for (let i = 0; i < S; i++) { const k = o + j * (S + 1) + i; I.push(k, k + 1, k + S + 2, k, k + S + 2, k + S + 1); } };
+      const flag = (k, x, y, z, nx, nz, w) => { const c = k % Math.max(1, list.length), X = (c % COLS) / COLS, Y = Math.floor(c / COLS) * 192 / 1024; hang(x, y, z, nx, nz, w, w * .667, X + .002, 1 - Y - 170 / 1024, X + .248, 1 - Y - .001, (k * .37) % 1); };
+      // across each straight, high up, square to who rides there: three by three
+      let k = 0; if (list.length) { for (const A of [LOWER, { x: -LOWER.x, z: LOWER.z, rx: LOWER.rx, rz: -LOWER.rz }]) for (const t of [-104, -78, -52, 52, 78, 104]) for (const d of [-7.2, 0, 7.2]) flag(k++, A.x * t + A.rx * d, 16.6, A.z * t + A.rz * d, -A.x, -A.z, 4.6);
+        for (const e of [-1, 1]) for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2 + .13; flag(k++, e * LOOP_X + Math.cos(a) * 44, 17.2, Math.sin(a) * 44, Math.cos(a), Math.sin(a), 4.6); } }
+      // your team over the finish stand and across the hall from it
+      const q = {}; for (const [u0, d] of [[.052, RING.wall - 1.2], [.448, RING.wall - 1.2], [.948, RING.wall - 1.2], [.552, RING.wall - 1.2]]) { ringAt(u0, d, q); hang(q.x, standBase(q.s) + 15.4, q.z, -q.nx, -q.nz, 17, 4.25, .001, .001, .999, .249, u0); }
+      const b = new THREE.BufferGeometry(); for (const [key, v, n] of [['position', P, 3], ['normal', N, 3], ['uv', U, 2], ['aHang', H, 3]]) b.setAttribute(key, new THREE.Float32BufferAttribute(v, n)); b.setIndex(I); mesh = new THREE.Mesh(b, mat); mesh.name = 'velodrome-flags'; mesh.frustumCulled = false; mesh.matrixAutoUpdate = false; g.add(mesh); tex.needsUpdate = true;
     },
-    dispose() { for (const m of mats) { m.map?.dispose(); m.dispose(); } g.traverse((o) => o.geometry?.dispose()); } };
+    dispose() { turn++; mesh?.geometry.dispose(); mat.dispose(); tex.dispose(); } };
 }
 
-/** The barrier's advertising colours: the sponsors, every third panel your team's colour. */
-export function adColors(team) {
-  const base = ['#e9e4d8', '#1f3b73', '#e9e4d8', '#c8202a', '#e9e4d8', '#f2a81d', '#e9e4d8', '#1d7a5a'];
-  if (team?.a) { base[1] = team.a; base[5] = team.b || team.a; }
-  return base.map((c) => new THREE.Color(c));
+/** The show's light: slow beams under the roof, phone lights in the west stand, confetti over the line. tick(dt, show, cheer 0–1): nothing here changes in less than a second. */
+export function lightShow({ low = false } = {}) {
+  const g = new THREE.Group(); g.name = 'velodrome-light show'; const u = { uT: { value: 0 }, uK: { value: 0 }, uGold: { value: 0 }, uPhones: { value: 0 }, uFall: { value: 0 } }, r = (() => { let q = 5; return () => ((q = (q * 16807) % 2147483647) - 1) / 2147483646; })();
+  // the beams: open cones, brightest at the lamp, each swinging a few degrees in half a minute
+  const n = low ? 10 : 22, seg = low ? 8 : 12, P = [], A = [], B = [], C = [], I = [], col = new THREE.Color(); for (let k = 0; k < n; k++) { const e = k % 2 ? 1 : -1, a = (k / n) * Math.PI * 2 * 2.0 + .4, x = e * LOOP_X * .92 + Math.cos(a) * 46, z = Math.sin(a) * 44; col.set([SIDE.finish, SIDE.east, SIDE.back, SIDE.west][Math.abs(x) > 70 ? (x > 0 ? 1 : 3) : z < 0 ? 0 : 2].tint); const o = P.length / 3;
+    for (let j = 0; j <= 1; j++) for (let i = 0; i <= seg; i++) { const q = i / seg * 6.2832; P.push(Math.cos(q), -j, Math.sin(q)); A.push(x, 19.4, z, r()); B.push(Math.cos(a + 2.2) * .42, Math.sin(a + 2.2) * .42); C.push(col.r, col.g, col.b); } for (let i = 0; i < seg; i++) I.push(o + i, o + seg + 1 + i, o + i + 1, o + i + 1, o + seg + 1 + i, o + seg + 2 + i); }
+  const b = new THREE.BufferGeometry(); for (const [k, v, w] of [['position', P, 3], ['aLamp', A, 4], ['aLean', B, 2], ['aTint', C, 3]]) b.setAttribute(k, new THREE.Float32BufferAttribute(v, w)); b.setIndex(I);
+  const beam = new THREE.ShaderMaterial({ uniforms: u, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+    vertexShader: `uniform float uT; attribute vec4 aLamp; attribute vec2 aLean; attribute vec3 aTint; varying vec3 vTint, vN, vE; varying float vDown;
+      void main() { float w = aLamp.w * 6.2832, t = uT * .20; vec2 L = aLean + vec2(sin(t + w), cos(t * .83 + w)) * .22; float h = 19., d = -position.y * h, R = mix(.16, 2.3, -position.y); vec3 p = vec3(aLamp.x + L.x * d + position.x * R, aLamp.y - d, aLamp.z + L.y * d + position.z * R); vDown = -position.y; vTint = aTint; vN = normalize(vec3(position.x, .1, position.z)); vE = cameraPosition - p; gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.); }`,
+    fragmentShader: `uniform float uK, uGold; varying vec3 vTint, vN, vE; varying float vDown; void main() { float L = length(vE), f = pow(abs(dot(normalize(vN), vE / L)), 2.2) * pow(1. - vDown, 1.35) * smoothstep(3., 16., L); gl_FragColor = vec4(mix(vTint, vec3(1., .70, .32), uGold * .55) * f * uK * .42, 1.); }` });
+  const beams = new THREE.Mesh(b, beam); beams.name = 'velodrome-beams'; beams.frustumCulled = false; beams.matrixAutoUpdate = false; g.add(beams);
+  // phone lights: each comes and goes over several seconds, the west stand's most
+  const pp = [], ps = [], q = {}; for (let k = 0; k < (low ? 260 : 760); k++) { const west = r() < .72, m = west ? .5 + (r() * .30 + .13) * 1 : r(), row = 1 + Math.floor(r() * (RING.rows - 1)); ringAt(m, RING.front + row * RING.depth + .1, q); if (west && q.zone !== 'west') continue; pp.push(q.x - q.nx * .25, standBase(q.s) + row * RING.rise + 1.75 + r() * .35, q.z - q.nz * .25); ps.push(r()); }
+  const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.Float32BufferAttribute(pp, 3)); pg.setAttribute('aSeed', new THREE.Float32BufferAttribute(ps, 1)); const pm = new THREE.ShaderMaterial({ uniforms: u, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    vertexShader: 'uniform float uT, uPhones; attribute float aSeed; varying float vK; void main() { float t = uT * (.10 + .08 * aSeed) + aSeed * 40.; vK = smoothstep(.15, .75, .5 + .5 * sin(t * 6.2832 * .8)) * step(aSeed, uPhones + .001) * min(1., uPhones * 2.); vec4 p = viewMatrix * vec4(position + vec3(.10 * sin(uT * .9 + aSeed * 30.), 0., .10 * cos(uT * .8 + aSeed * 50.)), 1.); gl_Position = projectionMatrix * p; gl_PointSize = clamp(projectionMatrix[1][1] * 95. / -p.z, 1.6, 15.); }',
+    fragmentShader: 'varying float vK; void main() { float d = length(gl_PointCoord - .5) * 2.; float a = smoothstep(1., 0., d); gl_FragColor = vec4(vec3(.92, .96, 1.) * (a * a * .7 + smoothstep(.30, .12, d) * 1.6) * vK, 1.); }' });
+  const phones = new THREE.Points(pg, pm); phones.name = 'velodrome-phones'; phones.frustumCulled = false; phones.matrixAutoUpdate = false; g.add(phones);
+  // confetti: gold and paper, slow, over the finish straight only
+  let paper = null; if (!low) { const N = 900, cg = new THREE.InstancedBufferGeometry(); cg.setAttribute('position', new THREE.Float32BufferAttribute([-.5, -.5, 0, .5, -.5, 0, .5, .5, 0, -.5, .5, 0], 3)); cg.setIndex([0, 1, 2, 0, 2, 3]); const S = new Float32Array(N * 4), K = new Float32Array(N * 3), c = new THREE.Color(), t0 = trackAt(FINISH_S); for (let i = 0; i < N; i++) { S.set([r(), r(), r(), r()], i * 4); c.set(['#ffcf6a', '#fff3d6', '#ff9a3a', '#ffe7a8', '#d8382e'][i % 5]); K.set([c.r, c.g, c.b], i * 3); } cg.setAttribute('aS', new THREE.InstancedBufferAttribute(S, 4)); cg.setAttribute('aC', new THREE.InstancedBufferAttribute(K, 3)); cg.instanceCount = N;
+    const cm = new THREE.ShaderMaterial({ uniforms: { ...u, uAt: { value: new THREE.Vector4(t0.x, t0.z, t0.hx, t0.hz) } }, side: THREE.DoubleSide, vertexShader: 'uniform float uT, uFall; uniform vec4 uAt; attribute vec4 aS; attribute vec3 aC; varying vec3 vC; void main() { float v = .8 + .5 * aS.w, y = 17. - mod(uT * v + aS.y * 34., 17.), a = uT * (1.2 + 1.6 * aS.w) + aS.w * 40.; vec3 p = position * vec3(.09, .13, 1.); p = vec3(p.x, p.y * cos(a), p.y * sin(a)); p = vec3(p.x * cos(a * .6) + p.z * sin(a * .6), p.y, -p.x * sin(a * .6) + p.z * cos(a * .6)); float s = (aS.x - .42) * 74., d = (aS.z - .5) * 22.; vec3 w = vec3(uAt.x + uAt.z * s - uAt.w * d + .9 * sin(uT * .6 + aS.w * 20.), y + .1, uAt.y + uAt.w * s + uAt.z * d); vC = aC * (.45 + .5 * abs(sin(a))); gl_Position = projectionMatrix * viewMatrix * vec4(w + p * step(aS.w * .98 + .01, uFall), 1.); }', fragmentShader: 'varying vec3 vC; void main() { gl_FragColor = vec4(vC, 1.); }' });
+    paper = new THREE.Mesh(cg, cm); paper.name = 'velodrome-confetti'; paper.frustumCulled = false; paper.visible = false; paper.matrixAutoUpdate = false; g.add(paper); }
+  return { group: g, tick(dt, show, fall = 0) { u.uT.value = (u.uT.value + dt) % 5000; u.uK.value = .10 * show.house + .55 * show.spot * (1 - show.gala) * .5 + 1.0 * show.gala; u.uGold.value = show.gala; u.uPhones.value = Math.min(1, .10 + .5 * show.spot + .9 * show.gala); u.uFall.value += Math.max(-dt * .25, Math.min(dt * .5, fall - u.uFall.value)); if (paper) paper.visible = u.uFall.value > .02; },
+    dispose() { for (const q2 of [beams, phones, paper]) if (q2) { q2.geometry.dispose(); q2.material.dispose(); } } };
 }
