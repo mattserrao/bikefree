@@ -21,6 +21,7 @@ import { riderAnimals } from './animals-riders.js';   // [cairo]
 import { northAnimals } from './animals-north.js';
 import { groveAnimals } from './animals-grove.js';
 import { highlandAnimals } from './animals-highland.js';
+import { musterAnimals } from './animals-muster.js';      // [crownrange treatment]
 import { alpineAnimals } from './animals-alps.js';      // [tremola treatment]
 import { eastAnimals } from './animals-east.js';
 import { capeAnimals } from './animals-cape.js';   // [capepoint treatment]
@@ -375,7 +376,7 @@ export const ANIMALS = {
   gooseShore: { build: (M) => goose(M, { swim: false }), walk: 0.3, peck: true },
   duckPekin: { build: (M) => duck(M), walk: 0.15, swim: true },
   duckMallard: { build: (M) => duck(M, { body: '#8a7a64', head: '#1f5a3a', bill: '#d8c040' }), walk: 0.15, swim: true },
-  ...highlandAnimals(P), ...alpineAnimals(P), ...groveAnimals(P), ...eastAnimals(P), ...northAnimals(P), ...islandicHorses(P), ...mustangs(P), ...moreAnimals(P, { cow, deer, horse }), ...riderAnimals(P, { horse, dromedary, donkey }), ...capeAnimals(P, { deer }),   // (the new regions')
+  ...highlandAnimals(P), ...musterAnimals(P), ...alpineAnimals(P), ...groveAnimals(P), ...eastAnimals(P), ...northAnimals(P), ...islandicHorses(P), ...mustangs(P), ...moreAnimals(P, { cow, deer, horse }), ...riderAnimals(P, { horse, dromedary, donkey }), ...capeAnimals(P, { deer }),   // (the new regions')
 };
 
 const CACHE = new Map();

@@ -2,7 +2,7 @@
  "format": "bikefree-previews-1",
  "size": "480x270",
  "images": 193,
- "bytes": 3439066,
+ "bytes": 3445056,
  "routes": {
   "alpedhuez": [
    {
@@ -355,25 +355,25 @@
   ],
   "crownrange": [
    {
-    "file": "crownrange-20.webp",
+    "file": "crownrange-60.webp",
     "caption": "Start · Arrowtown",
     "role": "start",
-    "atM": 20,
-    "v": "bba01fae"
+    "atM": 60,
+    "v": "24c49d88"
    },
    {
-    "file": "crownrange-6350.webp",
-    "caption": "Highlight · The Zig Zag",
+    "file": "crownrange-8060.webp",
+    "caption": "Highlight · Down over the Zig Zag",
     "role": "highlight",
-    "atM": 6350,
-    "v": "41f42463"
+    "atM": 8060,
+    "v": "33531fd2"
    },
    {
-    "file": "crownrange-13790.webp",
-    "caption": "Climb · the overlook, 13 %",
+    "file": "crownrange-14180.webp",
+    "caption": "Climb · the tussock and the basin",
     "role": "climb",
-    "atM": 13790,
-    "v": "d8760c35"
+    "atM": 14180,
+    "v": "0bf9eb71"
    }
   ],
   "dades": [

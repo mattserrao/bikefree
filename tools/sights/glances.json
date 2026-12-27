@@ -1,4 +1,78 @@
 {
+ "crownrange": [
+  {
+   "name": "The Zig Zag from afar",
+   "fromM": 2640,
+   "toM": 2900,
+   "lat": -44.975528,
+   "lon": 168.862745,
+   "topM": 60,
+   "maxDeg": 30,
+   "backM": 4,
+   "liftM": 2.2,
+   "downDeg": -9,
+   "wideDeg": -36,
+   "easeM": 80,
+   "clearM": 1900
+  },
+  {
+   "name": "The Zig Zag from the river",
+   "fromM": 4500,
+   "toM": 4585,
+   "lat": -44.97427,
+   "lon": 168.862147,
+   "topM": 30,
+   "maxDeg": 30,
+   "backM": 5,
+   "liftM": 3.0,
+   "downDeg": 0,
+   "wideDeg": -20,
+   "easeM": 45,
+   "clearM": 700
+  },
+  {
+   "name": "Gold in the Arrow",
+   "fromM": 4640,
+   "toM": 4698,
+   "lat": -44.977474,
+   "lon": 168.851394,
+   "topM": 0,
+   "maxDeg": 74,
+   "backM": 2,
+   "liftM": 2.6,
+   "downDeg": 7,
+   "wideDeg": -24,
+   "easeM": 20
+  },
+  {
+   "name": "Down over the Zig Zag",
+   "fromM": 8000,
+   "toM": 8110,
+   "lat": -45.000997,
+   "lon": 168.810848,
+   "topM": 0,
+   "maxDeg": 72,
+   "backM": 2,
+   "liftM": 21,
+   "downDeg": 9,
+   "wideDeg": 4,
+   "easeM": 50
+  },
+  {
+   "name": "The basin",
+   "fromM": 14115,
+   "toM": 14225,
+   "lat": -45.018756,
+   "lon": 168.835942,
+   "topM": 0,
+   "maxDeg": 84,
+   "backM": 5,
+   "liftM": 4.5,
+   "downDeg": 3,
+   "wideDeg": 2,
+   "easeM": 55
+  }
+ ],
  "merzouga": [
   {
    "name": "The great well",
