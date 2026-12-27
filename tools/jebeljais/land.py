@@ -19,19 +19,19 @@ def apply(S, api):
     for n, s, kd, t in P.WALLS: foot(t[1][0], t[-2][0], s, lambda m: float(P.side(m, t, 1)) - 1.5, 1.0)
     # great blocks that came down: thick at the balcony, a few everywhere on the mountain's side
     for m in np.arange(13800, 17300, 34):
-        s = W.uphill(m); g_ = 1 if s == 'right' else -1; flat(m, s) or abs(W.beside(m, 17 * g_) - W.beside(m, 11 * g_)) > 3.2 or any(a - 12 < m < b + 12 and q == s for a, b, q in P.CUTS) or any(t[0][0] < m < t[-1][0] and q == s for _, q, _, t in P.WALLS) or R.random() < .78 and S['place'].append(api['put'](f"jais_grigia{R.choice('abe')}_vrachosbeds", int(m), s, round(R.uniform(11.5, 21), 1), rot=R.randrange(360), scale=round(R.uniform(.24, .52), 2), clearM=2, unlessBuilt=0))
+        s = W.uphill(m); g_ = 1 if s == 'right' else -1; flat(m, s) or (lambda h: max(h) - min(h) > 3.4)([W.beside(m + a_, l_ * g_) + W.ele(m + a_) for a_ in (-7, 0, 7) for l_ in (11, 17)]) or any(a - 12 < m < b + 12 and q == s for a, b, q in P.CUTS) or any(t[0][0] < m < t[-1][0] and q == s for _, q, _, t in P.WALLS) or R.random() < .78 and S['place'].append(api['put'](f"jais_grigia{R.choice('abe')}_vrachosbeds", int(m), s, round(R.uniform(11.5, 21), 1), rot=R.randrange(360), scale=round(R.uniform(.24, .52), 2), clearM=2, unlessBuilt=0))
     for m in np.arange(5500, 25800, 88):
         s = W.uphill(m); flat(m, s) or 13800 < m < 17300 or R.random() < .5 and it(f'{part(m)[3]}{R.randrange(3)}', m, s, R.uniform(9, 20), scale=round(R.uniform(.6, 1.2), 2), rot=R.randrange(360), up=-.3)
     for m, s in ((14330, 'right'), (17060, 'left')): W.beside(m, 16 * (1 if s == 'right' else -1)) < 3.5 and S['place'].append(api['put']('jais_grigiab_vrachosbeds', m, s, 13, rot=20, scale=.6, clearM=2, unlessBuilt=0))
     # beds of limestone that break out of the mountain's side, and on the valley's slopes
     near_ = lambda m, s: flat(m, s, 16) or any(a - 24 < m < b + 24 and q == s for a, b, q in P.CUTS) or any(t[0][0] - 10 < m < t[-1][0] + 10 and q == s for _, q, _, t in P.WALLS)
-    for m in range(280, 26050, 74):
+    for m in range(280, 26050, 52):
         s = W.uphill(m)
         if near_(m, s) or min(abs(m - t) for t in W.TIPS) < 45: continue
-        for _ in range(9):      # (where the hill lets one sit: level along its length, clear of every other leg)
+        for _ in range(14):      # (where the hill lets one sit: level along its length, clear of every other leg)
             k, c, lat = R.choice('abd'), round(R.uniform(.8, 1.45), 2), round(R.uniform(15, 27), 1); half = {'a': 8.5, 'b': 12.5, 'd': 14.5}[k] * c; sg = 1 if s == 'right' else -1; h = [W.beside(m + q, sg * lat) + W.ele(m + q) for q in (-half, -half / 2, 0, half / 2, half)]; far_ = min(float(W.near(*W.pos(m + q, sg * lat))[0]) for q in (-half, 0, half))
             f = [W.beside(m + q, sg * (lat - 5.5 * c)) + W.ele(m + q) for q in (-half, 0, half)]
-            if max(h) - min(h) < 2.4 and min(f) > h[2] - 2.6 and far_ > lat - 1.5 and not (10650 < m < 10800) and m < 25800: S['place'].append(api['put'](f"jais_{'ocra' if part(m)[3] == 'ochre' else 'grigia'}{k}_vrachosbeds", m, s, lat, scale=c, clearM=4, unlessBuilt=0)); break
+            if max(h) - min(h) < 1.9 and min(f) > h[2] - 2.6 and far_ > lat - 1.5 and not (10650 < m < 10800) and not (20480 < m < 20540) and m < 25800: S['place'].append(api['put'](f"jais_{'ocra' if part(m)[3] == 'ochre' else 'grigia'}{k}_vrachosbeds", m, s, lat, scale=c, clearM=4, unlessBuilt=0)); break
     S['placeReachM'] = {f'jais_{t}{k}_vrachosbeds': 1600 for t in ('grigia', 'ocra') for k in 'abde'}
     # stones along the water
     for r in P.rivers():
