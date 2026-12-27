@@ -20,6 +20,7 @@ def shape(h, la, lo):
     # a calm verge everywhere: no bank against the road, and by the sea the land falls away so that the water shows
     k = S(34, 12, r); cap = road + .25 + .20 * np.maximum(0, r - 7) + .25 * noise(x, y, 24, 3) + 40 * S(8100, 8300, m) * S(10600, 10400, m); out = out + (np.minimum(out, cap) - out) * k * .9
     sea = (sd < 0) * S(3950, 4150, m) * S(10500, 10300, m); fall = road - .3 - .42 * np.maximum(0, r - 7.5); out = out + (np.minimum(out, fall) - out) * sea * S(5.5, 9, r) * S(70, 40, r) * (out > 3)
+    k = (sd > 0) * S(8080, 8220, m) * S(10520, 10380, m) * S(150, 85, r); lim = road + .3 + .60 * np.maximum(0, r - 7.5) + 1.2 * noise(x, y, 26, 5) * S(12, 24, r); out = out + (np.minimum(out, lim) - out) * k      # (steeper than this the hill's side is drawn in broken facets)
     # the penguins' cove
     k = (sd < 0) * S(P.COVE[0] - 70, P.COVE[0] + 30, m) * S(P.COVE[1] + 70, P.COVE[1] - 30, m) * S(5, 7.5, r) * S(150, 105, r); lay = P.cove_to_sea(r + 5 * noise(x, y, 60, 21) * S(26, 44, r), road) + .35 * noise(x, y, 13, 22) * S(14, 22, r) * S(48, 38, r); out = out + (lay - out) * k
     # knolls under the rocks and the cross

@@ -13,7 +13,7 @@ def apply(S, api):
             if wall: [t.it('muur', q, side, 6.9, face='road', foot=False, y=round(W.ele(q) + .02, 2)) for q in [m - w / 2 + 2 + 4 * i for i in range(int(w // 4) + 1)] if abs(q - m) > 2.4]
             [t.it('aronskelk' if (k + j) % 3 else 'protea1', m + q, side, 8.3 + R.random(), rot=R.randrange(360)) for j, q in enumerate((-w * .36, w * .3, w * .44))]; m += w / 2 + gap * R.uniform(.7, 1.4); k += 1
     row(930, 1500, 'right', 12.2, 7); row(1560, 2400, 'right', 12.0, 13); row(3425, 3745, 'right', 12.0, 12); row(3930, 4060, 'right', 12.0, 14)
-    for a, b in ((905, 1420), (1420, 2440), (2440, 3170), (3170, 4120), (18500, 18860), (11690, 11790), (24300, 24420)): none += [[*W.at(m, s * 17), 19] for m in range(a, b, 22) for s in (1, -1)] + [[*W.at(m, s * 34), 17] for m in range(a, b, 26) for s in (1, -1) if a > 1400]
+    for a, b in ((905, 1420), (1420, 2440), (2440, 3170), (3170, 4120), (18500, 18860), (5930, 6090), (11690, 11790), (24300, 24420)): none += [[*W.at(m, s * 17), 19] for m in range(a, b, 22) for s in (1, -1)] + [[*W.at(m, s * 34), 17] for m in range(a, b, 26) for s in (1, -1) if a > 1400]
     S['places']['none'] = none
     for m in range(915, 1420, 44): t.big('za_lamp', m, 'left', 5.6, clearM=0, unlessBuilt=0)
     for m in range(930, 1400, 4): W.beside(m, -12) < -1.2 and t.it('muur', m, 'left', 5.3, rot=180, foot=False, y=round(W.ele(m) + .0, 2))      # (over the bay)

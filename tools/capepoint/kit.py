@@ -196,9 +196,9 @@ for _k in range(3): thing(f'protea{_k}', 260, .9)(protea(_k))
 def silver(k):
     def f(far):      # a silver tree, 5 to 7 m: a straight pale stem, a few steep limbs, tufts of long shining leaves
         m = M(75 + k); R = np.random.default_rng(75 + k); H = (6.4, 5.3, 7.0)[k]; m.rod((0, -.4, 0), (.12, H * .55, .05), .17, .11, N(far, 7, 5), '#8f8778'); m.rod((.12, H * .55, .05), (.2, H * .9, .1), .11, .04, N(far, 6, 4), '#8f8778'); C = ('#a9bab0', '#bccac0', '#8fa498', '#d0dad2'); tips = [(.2, H * .93, .1, .9)]
-        for i in range(N(far, 13, 9)): a, h = i * 2.4, H * (.30 + .058 * i); L = 1.75 - .085 * i + R.uniform(-.2, .2); e = (math.cos(a) * L, h + L * .75, math.sin(a) * L); m.rod((.08, h, .03), e, .05, .02, 4, '#8f8778'); tips += [(*e, 1.0), (e[0] * .62, h + L * .52, e[2] * .62, .8)]
+        for i in range(N(far, 16, 11)): a, h = i * 2.4, H * (.28 + .048 * i); L = 1.75 - .085 * i + R.uniform(-.2, .2); e = (math.cos(a) * L, h + L * .75, math.sin(a) * L); m.rod((.08, h, .03), e, .05, .02, 4, '#8f8778'); tips += [(*e, 1.0), (e[0] * .62, h + L * .52, e[2] * .62, .8)]
         for i, (x, y, z, s) in enumerate(tips):
-            for j in range(N(far, 21, 8)): u, v = j * 2.4 + i, 1 - 1.7 * (j + .5) / N(far, 21, 8); r = math.sqrt(max(0, 1 - v * v)); leaf(m, (x, y, z), (math.cos(u) * r, v + .35, math.sin(u) * r), s * R.uniform(.55, .85), .20 * N(far, 1, 2.1), tint(C[(i + j) % 4], R.uniform(.82, 1.12)), .16)
+            for j in range(N(far, 32, 11)): u, v = j * 2.4 + i, 1 - 1.7 * (j + .5) / N(far, 32, 11); r = math.sqrt(max(0, 1 - v * v)); leaf(m, (x, y, z), (math.cos(u) * r, v + .35, math.sin(u) * r), s * R.uniform(.50, .74), .15 * N(far, 1, 2.2), tint(C[(i + j) % 4], R.uniform(.70, 1.0)), .16)
         return m
     return f
 for _k in range(3): thing(f'silwer{_k}', 620, 1.2)(silver(_k))
@@ -270,11 +270,11 @@ def barn(far): m = M(111); gable_house(m, 0, 3, 11, 6, 3.0, WHITE, '#8c7a5a', 2.
 def ruin(far):      # what is left of the old gate's house: rough walls with gaps, one gable
     m = M(112); R = np.random.default_rng(112)
     def row(a, b, H, top, holes=()):
-        L = math.dist(a, b); n = max(2, round(L / N(far, .75, 1.6))); yaw = -math.atan2(b[1] - a[1], b[0] - a[0]); k = N(far, .36, .8)
+        L = math.dist(a, b); n = max(2, round(L / N(far, .75, 1.0))); yaw = -math.atan2(b[1] - a[1], b[0] - a[0]); k = N(far, .36, .54)
         for i in range(n):
             t = (i + .5) / n; y = -.8; h = H * top(t)
             while y < h:
-                if not any(p < t * L < q and u < y < v for p, q, u, v in holes): m.box(a[0] + (b[0] - a[0]) * t, y, a[1] + (b[1] - a[1]) * t, L / n * 1.03, k, .55 + R.uniform(-.05, .05), tint(('#b8ab94', '#a59880', '#c4b8a2', '#9a8d78')[R.integers(4)], R.uniform(.92, 1.06)), yaw)
+                if not any(p < t * L < q and u < y < v for p, q, u, v in holes): m.box(a[0] + (b[0] - a[0]) * t, y, a[1] + (b[1] - a[1]) * t, L / n * 1.03, k, .55 + R.uniform(-.05, .05), tint(('#b0a48e', '#aa9d87', '#b6aa95')[R.integers(3)], R.uniform(.96, 1.04)), yaw)
                 y += k
     row((-4.6, 0), (4.6, 0), 2.7, lambda t: .95 - .5 * (t > .72) - .12 * abs(math.sin(9 * t)), ((3.9, 5.1, -2, 2.1), (1.4, 2.4, .8, 1.9))); row((-4.6, 5), (4.6, 5), 2.3, lambda t: .5 + .4 * abs(math.sin(4 * t + 1))); row((-4.6, 0), (-4.6, 5), 4.7, lambda t: .55 + .45 * (1 - abs(2 * t - 1))); row((4.6, 0), (4.6, 5), 2.2, lambda t: .9 - .6 * t); m.box(0, -.75, 2.5, 9, .8, 4.8, '#a39a7e'); return m
 @thing('tafel', 220, .6)

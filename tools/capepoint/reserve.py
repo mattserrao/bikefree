@@ -30,7 +30,7 @@ def apply(S, api):
     bank(12000, 22600, ('protea0', 'protea2', 'protea1'), .07, 6.6, 12)
     # silver trees in a loose grove, a few at the farm, bent by the wind
     a, b = P.GROVE
-    for i in range(92):
+    for i in range(120):
         m = a + (b - a) * ((i * .618034) % 1); s = ('left', 'right')[i % 2]; l = 8.6 + 22 * R.random() ** 1.4
         if t.free(m, s, l, 2.2, 5.6): t.it(f'silwer{i % 3}', m, s, l, r=1.6, scale=round(R.uniform(.8, 1.25), 2), rot=R.randrange(360))
     for i, (m, l) in enumerate(((18676, 18), (18684, 24), (18692, 17), (18804, 15), (18812, 21), (18822, 27), (18790, 48), (18700, 46))): t.it(f'silwer{i % 3}', m, 'right', l, r=1.6, scale=1.25, rot=R.randrange(360))
