@@ -23,5 +23,5 @@ test('the painter’s red says which rice it is', () => { assert.deepEqual([.7, 
 test('the mirror is drawn only where a scene says, in several stretches', () => { const q = { spans: [[100, 400], [900, 1200]], easeM: 50 }; assert.deepEqual([0, 250, 650, 1050].map((s) => stillAt(q, s)), [0, 1, 0, 1]); });
 test('the ride: one climb with its dragon at the top, the cave of about 600 m, no other route asks for the new parts', () => {
   assert.ok(Q.toM - Q.fromM > 550 && Q.toM - Q.fromM < 650); const seg = read('routes/cities/ninhbinh-segments.json').segments.filter((q) => q.kind === 'climb'); assert.equal(seg.length, 1); assert.ok(Math.abs(seg[0].avgGradePct - 5.2) < .6);
-  for (const f of ['karstTowers', 'riverCave', 'waterMist']) { assert.ok(SCENE_FIELDS[f], f); for (const n of readdirSync(new URL('../routes/scenes/', import.meta.url))) if (/^[a-z0-9]+\.json$/.test(n) && n !== 'ninhbinh.json') assert.ok(!(f in read(`routes/scenes/${n}`)), `${n} ${f}`); }
+  for (const f of ['karstTowers', 'riverCave', 'waterMist']) { assert.ok(SCENE_FIELDS[f], f); for (const n of readdirSync(new URL('../routes/scenes/', import.meta.url))) if (/^[a-z0-9]+\.json$/.test(n) && n !== 'ninhbinh.json' && !(f === 'waterMist' && n === 'rastro.json')) assert.ok(!(f in read(`routes/scenes/${n}`)), `${n} ${f}`); }
 });

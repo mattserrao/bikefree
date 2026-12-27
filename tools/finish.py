@@ -171,7 +171,7 @@ FINISH_LOOK = {
     'dades': (187, 'left', {}), 'letras': (183, 'left', {}),
     'hanoi': (272, 'right', {'clearM': 150, 'pushM': 14, 'liftM': 7}),
     'hardknott': (46, 'right', {'liftM': 26, 'clearM': 240, 'pushM': 6, 'pitchDeg': 0, 'wideDeg': -27}), 'cocora': (320, 'left', {'clearM': 110}),
-    'rastro': (30, 'right', {'clearM': 110}),
+    'rastro': (150, 'left', {}),
 }
 
 
