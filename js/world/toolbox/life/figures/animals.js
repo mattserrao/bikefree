@@ -21,6 +21,7 @@ import { riderAnimals } from './animals-riders.js';   // [cairo]
 import { northAnimals } from './animals-north.js';
 import { groveAnimals } from './animals-grove.js';
 import { highlandAnimals } from './animals-highland.js';
+import { alpineAnimals } from './animals-alps.js';      // [tremola treatment]
 import { eastAnimals } from './animals-east.js';
 import { capeAnimals } from './animals-cape.js';   // [capepoint treatment]
 import { HASH_GLSL } from '../../materials/glsl-noise.js';   // [review 27 Nov] the shared sin-free hash and value noise
@@ -346,6 +347,8 @@ export const ANIMALS = {
   sheepSuffolk: { build: (M) => sheep(M, { face: '#1f1b18' }), walk: 0.4 },
   // [hardknott treatment, 25 Dec 2026] the Lake District's Herdwick: grey fleece, white face; its lambs are nearly black
   herdwick: { build: (M) => sheep(M, { wool: '#8b8a86', face: '#ece8e0' }), walk: 0.4 }, herdlamb: { build: (M) => sheep(M, { wool: '#3d3733', face: '#6a625b' }), walk: 0.5 },
+  // [snaefell treatment, 26 Dec 2026] the Isle of Man's Loaghtan: moorit brown, a darker face, four horns
+  loaghtan: { build: (M) => { sheep(M, { wool: '#8f6644', face: '#5f412c' }); M.paint('#d2c29c', P.HEAD, 0.78, 0.42, 0.75); for (const s of [1, -1]) for (const [q, r] of [[[[.045, .93, .62], [.10, 1.17, .60], [.17, 1.34, .47]], .026], [[[.09, .91, .62], [.26, .93, .59], [.31, .77, .66], [.24, .66, .76]], .024]]) for (let i = 0; i + 1 < q.length; i++) M.rod([s * q[i][0], q[i][1], q[i][2]], [s * q[i + 1][0], q[i + 1][1], q[i + 1][2]], r * (1 - .22 * i), 4); }, walk: 0.4 },
   goatWhite: { build: (M) => goat(M), walk: 0.4 },
   goatBrown: { build: (M) => goat(M, { coat: '#6b4a30', horn: '#5a5048' }), walk: 0.4 },
   chickenWhite: { build: (M) => chicken(M), walk: 0.25, peck: true },
@@ -372,7 +375,7 @@ export const ANIMALS = {
   gooseShore: { build: (M) => goose(M, { swim: false }), walk: 0.3, peck: true },
   duckPekin: { build: (M) => duck(M), walk: 0.15, swim: true },
   duckMallard: { build: (M) => duck(M, { body: '#8a7a64', head: '#1f5a3a', bill: '#d8c040' }), walk: 0.15, swim: true },
-  ...highlandAnimals(P), ...groveAnimals(P), ...eastAnimals(P), ...northAnimals(P), ...islandicHorses(P), ...mustangs(P), ...moreAnimals(P, { cow, deer, horse }), ...riderAnimals(P, { horse, dromedary, donkey }), ...capeAnimals(P, { deer }),   // (the new regions')
+  ...highlandAnimals(P), ...alpineAnimals(P), ...groveAnimals(P), ...eastAnimals(P), ...northAnimals(P), ...islandicHorses(P), ...mustangs(P), ...moreAnimals(P, { cow, deer, horse }), ...riderAnimals(P, { horse, dromedary, donkey }), ...capeAnimals(P, { deer }),   // (the new regions')
 };
 
 const CACHE = new Map();

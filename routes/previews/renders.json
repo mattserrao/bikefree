@@ -30,26 +30,26 @@
    "sha": "db4b6da08940639f2cc8134b92c6673ec49f811b928d905c399f25cf7a12a4fe",
    "bytes": 24234
   },
-  "angliru-10400.webp": {
+  "angliru-10640.webp": {
    "park": "angliru",
-   "s": 10400,
-   "inputs": "e874c96ccc28696e",
-   "sha": "3eee2a131b80b8b60e4319fd2fdfbd4c995327995a13059d0e01936bfef23f29",
-   "bytes": 17736
+   "s": 10640,
+   "inputs": "57fd21623e2cd2f8",
+   "sha": "82f7c52b1d1b06aa7362e06320d35355af3c1bdc802ba7d6d946f7305713d651",
+   "bytes": 14536
+  },
+  "angliru-11230.webp": {
+   "park": "angliru",
+   "s": 11230,
+   "inputs": "8a2aa1fe0db9ca58",
+   "sha": "e0c22ba9b06e1f72b67eb9d0d9d2d6933d8d2352c9ed75306d809e9dbb0d9ae1",
+   "bytes": 15516
   },
   "angliru-20.webp": {
    "park": "angliru",
    "s": 20,
-   "inputs": "9acb41acd31edaaa",
-   "sha": "05b996988413f643e98db9c278f46479423096127ec7e0b5857095b51fcd728f",
-   "bytes": 21416
-  },
-  "angliru-5550.webp": {
-   "park": "angliru",
-   "s": 5550,
-   "inputs": "b150b9780708e605",
-   "sha": "b944e626b248b44abc130b34b8a81aa7b1bf08333c2ac52ac29a25b021c9f8b6",
-   "bytes": 17114
+   "inputs": "f5d61c727a933195",
+   "sha": "a00d132657e0ea41acd6fc701ede179081331869ff840ff199b70df1a0681f08",
+   "bytes": 23352
   },
   "aoraki-11470.webp": {
    "park": "aoraki",
@@ -150,6 +150,27 @@
    "inputs": "b9c11fccbff421c1",
    "sha": "fba9e7946c5f653a30f209f0bda81d51ffb48a7402b0be5793c12f7474bb84d5",
    "bytes": 16168
+  },
+  "capepoint-20.webp": {
+   "park": "capepoint",
+   "s": 20,
+   "inputs": "b5c1908fd211c29b",
+   "sha": "4b4e7c553b6bb9a02210ac35b62c3ca6815a39cf86624fddb11f37552ce4703b",
+   "bytes": 26708
+  },
+  "capepoint-24340.webp": {
+   "park": "capepoint",
+   "s": 24340,
+   "inputs": "4b2015af538ae0b5",
+   "sha": "c45bff1042c87d2d347b9f5642091d83e4969c1bf65e97e29381b677c90d6741",
+   "bytes": 24342
+  },
+  "capepoint-2750.webp": {
+   "park": "capepoint",
+   "s": 2750,
+   "inputs": "dc343e53897d0ec9",
+   "sha": "b6402ad6e3df000a36359b1a2f42b7c9ebb3b676d670f56b5fff94da508e1104",
+   "bytes": 26714
   },
   "cartagena-20.webp": {
    "park": "cartagena",
@@ -1041,22 +1062,22 @@
    "park": "snaefell",
    "s": 11430,
    "inputs": "f7326f53984db0c5",
-   "sha": "bef21a5700ce8628b62e2ebf02986c92b23fc40b3904574ed80d077b15bc1802",
-   "bytes": 15600
+   "sha": "50bad874bb631044d0f4b808cbdb2ada66f70a5534649881928d5b894fa1d8d3",
+   "bytes": 13502
   },
   "snaefell-20.webp": {
    "park": "snaefell",
    "s": 20,
    "inputs": "9dbc36d104f376e1",
-   "sha": "48867fe090c858fa391eb84f70e03484e9469258c7a03dfaace990876a7b8b5b",
-   "bytes": 15274
+   "sha": "1adfe4eddb33ffaab8f6b735d4c7c3d4be40e685d1f348bd70164a500e42f44a",
+   "bytes": 20086
   },
   "snaefell-2980.webp": {
    "park": "snaefell",
    "s": 2980,
    "inputs": "72a3d420c86e74e7",
-   "sha": "73a78541b730c0ccfba2715834dd05920ce933d7e48d9ebddcbcf981d3a474ee",
-   "bytes": 12010
+   "sha": "7ea59dc0d1dc5bf2d308ea379cb14128db314fc1e19b6cdf1300f6c456e57251",
+   "bytes": 23728
   },
   "stelvio-14580.webp": {
    "park": "stelvio",
@@ -1205,27 +1226,6 @@
    "sha": "70da833179eaa1153396743fd7fc835b2bc87c2f1f03184bc436ad88fb496505",
    "bytes": 21684
   },
-  "tremola-10160.webp": {
-   "park": "tremola",
-   "s": 10160,
-   "inputs": "38ae6f5ce1692050",
-   "sha": "868c45a495567d4d8bc56e8cc92aac94aa2ca70aba55fa5e20cb738dfb9e831b",
-   "bytes": 14644
-  },
-  "tremola-20.webp": {
-   "park": "tremola",
-   "s": 20,
-   "inputs": "87c66753faf47faf",
-   "sha": "7a1b61f0c1a622793c66962a0c417e17eed58fa6514ff799ad44ad53de992ca0",
-   "bytes": 21514
-  },
-  "tremola-5480.webp": {
-   "park": "tremola",
-   "s": 5480,
-   "inputs": "4796b08641a4abca",
-   "sha": "2e2e84d18e6554066eb66366c13ec3bb277f0e2773695f43acf1e1aca21a6f0e",
-   "bytes": 16978
-  },
   "trollstigen-16460.webp": {
    "park": "trollstigen",
    "s": 16460,
@@ -1338,26 +1338,26 @@
    "sha": "88b17fffc177be402d93dc59a4ba42ac6de61c7901eca41fae9ace402603debc",
    "bytes": 18694
   },
-  "capepoint-20.webp": {
-   "park": "capepoint",
+  "tremola-11780.webp": {
+   "park": "tremola",
+   "s": 11780,
+   "inputs": "e4e0751b3c5889ac",
+   "sha": "75f0ab67ce41a38ffa39ae2f3f5d9be0531bb332356f381b19020d966113b19a",
+   "bytes": 18292
+  },
+  "tremola-20.webp": {
+   "park": "tremola",
    "s": 20,
-   "inputs": "b5c1908fd211c29b",
-   "sha": "4b4e7c553b6bb9a02210ac35b62c3ca6815a39cf86624fddb11f37552ce4703b",
-   "bytes": 26708
+   "inputs": "4c7721d8c56dbaf1",
+   "sha": "736d0049a2fff689d8aac029b6f5c5820b57476c3f5c8d66cf57d5791e403365",
+   "bytes": 23502
   },
-  "capepoint-2750.webp": {
-   "park": "capepoint",
-   "s": 2750,
-   "inputs": "dc343e53897d0ec9",
-   "sha": "b6402ad6e3df000a36359b1a2f42b7c9ebb3b676d670f56b5fff94da508e1104",
-   "bytes": 26714
-  },
-  "capepoint-24340.webp": {
-   "park": "capepoint",
-   "s": 24340,
-   "inputs": "4b2015af538ae0b5",
-   "sha": "c45bff1042c87d2d347b9f5642091d83e4969c1bf65e97e29381b677c90d6741",
-   "bytes": 24342
+  "tremola-6320.webp": {
+   "park": "tremola",
+   "s": 6320,
+   "inputs": "19afbecaca264676",
+   "sha": "e96a137d4d08f0d1f5f0f2fae76d9d6277e1f296c9d4b619fcc4aac5c5ff485e",
+   "bytes": 16320
   }
  },
  "checks": {

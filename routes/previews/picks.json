@@ -33,5 +33,6 @@
  "tourmalet": {"start": {"atM": 40, "name": "Luz-Saint-Sauveur"}, "highlight": {"atM": 15800, "name": "a flock below the Pic du Midi"}, "third": {"atM": 18600, "name": "the pass"}},
  "alpedhuez": {"start": {"atM": 60, "name": "Gap"}, "highlight": {"atM": 120640, "name": "bend 7"}, "third": {"atM": 112330, "name": "the 21 bends from Le Bourg-d'Oisans"}},
   "capepoint": { "highlight": { "atM": 2745, "name": "Penguins at Boulders" }, "third": { "atM": 24340, "name": "The light over two seas" } },
- "olympus": {"start": {"atM": 1430, "name": "between the watchers"}, "highlight": {"atM": 20620, "name": "the palace of the gods"}, "third": {"atM": 14150, "name": "Pegasus over the clouds"}}
+ "olympus": {"start": {"atM": 1430, "name": "between the watchers"}, "highlight": {"atM": 20620, "name": "the palace of the gods"}, "third": {"atM": 14150, "name": "Pegasus over the clouds"}},
+  "angliru": { "highlight": { "atM": 10640, "name": "Cueña les Cabres" }, "third": { "atM": 11225, "name": "The gate of El Aviru" } }
 }
