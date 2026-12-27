@@ -61,7 +61,7 @@ test('[1.3.1] the emotes: a tab in the kit screen (played, not worn); the ride s
   $('pdKit').click();
   $('kitTabs').querySelector('[data-slot="emote"]').click();
   const items = [...$('kitGrid').querySelectorAll('.kit-item')];
-  assert.equal(items.length, 20);
+  assert.equal(items.length, 21);
   assert.ok(!items[0].classList.contains('locked') && !items[1].classList.contains('locked') && items[6].classList.contains('locked'));
   items[0].click();
   assert.match($('kitDetail').textContent, /key 1/);
@@ -70,8 +70,8 @@ test('[1.3.1] the emotes: a tab in the kit screen (played, not worn); the ride s
   const menu = $('emoteMenu');
   assert.equal(menu.hidden, false);
   const bs = [...menu.querySelectorAll('button[data-emote]')];
-  assert.deepEqual(bs.map((b) => b.dataset.emote), ['armsUp', 'wave', 'fistPump', 'pointSky', 'zip', 'crossedArms', 'bow', 'bacio', 'sante', 'inti', 'ole', 'taiko', 'syrtaki', 'whistle', 'poling', 'jodel', 'penguin', 'roo', 'the', 'view']);
-  assert.deepEqual(bs.map((b) => b.disabled), [false, false, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true]);
+  assert.deepEqual(bs.map((b) => b.dataset.emote), ['armsUp', 'wave', 'fistPump', 'pointSky', 'zip', 'crossedArms', 'bow', 'bacio', 'sante', 'inti', 'ole', 'taiko', 'syrtaki', 'whistle', 'poling', 'jodel', 'penguin', 'roo', 'the', 'view', 'thunder']);
+  assert.deepEqual(bs.map((b) => b.disabled), [false, false, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true]);
   assert.match(bs[6].title, /Grand Tour des Brumes/);
   $('emoteBtn').click();
   assert.equal(menu.hidden, true);

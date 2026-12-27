@@ -104,6 +104,8 @@ export const KIT_ITEMS = [
     a: '#8f877b', b: '#3a3632', p: '#f0c890', pattern: 'sash' },
   { id: 'jersey-olympios', slot: 'jersey', name: 'Olympios', how: 'Reach Prionia on Mount Olympus', unlock: [{ type: 'achievement', ids: ['olympus-stage', 'olympus-anavasi'] }],
     a: '#f4f7fa', b: '#2c3f78', p: '#7fa4dc', pattern: 'fade' },
+  { id: 'jersey-zeus', slot: 'jersey', name: 'Zeus: storm and gold', how: 'Ride to the palace of the gods on Mount Olympus', unlock: [{ type: 'achievement', ids: ['olympus-palace'] }],
+    a: '#2b4688', b: '#0a1330', p: '#ffcb45', q: '#fff3c4', pattern: 'storm' },   // [olympus treatment, 26 Dec 2026] the whole set comes at once, with the emote "Thunderbolt"; it glows (js/world/rider.js uZs)
   { id: 'jersey-messenger', slot: 'jersey', name: 'Messenger', how: 'Ride from Marathon to the Panathenaic Stadium', unlock: [{ type: 'achievement', ids: ['athens-stage', 'athens-marathon'] }],
     a: '#f2e8d4', b: '#6a4f26', p: '#c09a3c', pattern: 'panel' },
   { id: 'jersey-meandros', slot: 'jersey', name: 'Meandros', how: 'Ride all four routes in Greece', unlock: [{ type: 'achievement', ids: ['general-region-gr'] }],
@@ -405,6 +407,7 @@ export const KIT_ITEMS = [
   { id: 'shorts-atlas', slot: 'shorts', name: 'Atlas', how: 'Win the Tour de l’Atlas', unlock: [{ type: 'tour', kind: 'win', tour: 'tour-atlas' }], color: '#12492f' },   // [morocco]
   { id: 'shorts-condores', slot: 'shorts', name: 'Condor', how: 'Win the Vuelta de los Cóndores', unlock: [{ type: 'tour', kind: 'win', tour: 'vuelta-condores' }], color: '#12302a' },   // [colombia 2]
   { id: 'shorts-classics', slot: 'shorts', name: 'World Classics', how: 'Win the Tour of the World Classics', unlock: [{ type: 'tour', kind: 'win', tour: 'tour-world-classics' }], color: '#1f2f4a' },   // [iconic]
+  { id: 'shorts-zeus', slot: 'shorts', name: 'Zeus', how: 'Ride to the palace of the gods on Mount Olympus', unlock: [{ type: 'achievement', ids: ['olympus-palace'] }], color: '#152552', bolts: true },   // [olympus treatment]
   // ---------- frames (main colour, accents)
   { id: 'frame-bikefree', slot: 'frame', name: 'bikefree', how: 'Your first bike', unlock: [{ type: 'default' }], a: '#1f2a44', b: '#ff7a1a' },
   { id: 'frame-rosso', slot: 'frame', name: 'Rosso', how: 'Reach level 5', unlock: [{ type: 'level', level: 5 }], a: '#b3121f', b: '#f4f4f0' },
@@ -461,11 +464,13 @@ export const KIT_ITEMS = [
   // ([iconic] dawn over the crater; British racing green with a straw-yellow line)
   { id: 'frame-dawn', slot: 'frame', name: 'First light', how: 'Ride past every overlook on Haleakalā', unlock: [{ type: 'achievement', ids: ['haleakala-overlooks'] }], a: '#5a2f5a', b: '#f29a4a', design: 'fade' },
   { id: 'frame-racing-green', slot: 'frame', name: 'Racing green', how: 'Finish the Tour of the World Classics', unlock: [{ type: 'tour', kind: 'finish', tour: 'tour-world-classics' }], a: '#1c4a34', b: '#f2d24a', design: 'twotone' },
+  { id: 'frame-zeus', slot: 'frame', name: 'Zeus', how: 'Ride to the palace of the gods on Mount Olympus', unlock: [{ type: 'achievement', ids: ['olympus-palace'] }], a: '#1c3170', b: '#ffcb45', design: 'storm' },   // [olympus treatment]
   // ---------- wheels (the rims)
   { id: 'wheels-black', slot: 'wheels', name: 'Black rims', how: 'Your first wheels', unlock: [{ type: 'default' }], color: '#16171a' },
   { id: 'wheels-carbon', slot: 'wheels', name: 'Carbon rims', how: 'Reach level 25', unlock: [{ type: 'level', level: 25 }], color: '#2a2a2c' },
   { id: 'wheels-gold', slot: 'wheels', name: 'Gold rims', how: 'Reach level 45', unlock: [{ type: 'level', level: 45 }], color: '#c9a227' },
   { id: 'wheels-white', slot: 'wheels', name: 'White rims', how: 'Reach level 8', unlock: [{ type: 'level', level: 8 }], color: '#e9e9e6' },
+  { id: 'wheels-zeus', slot: 'wheels', name: 'Sparking wheels', how: 'Ride to the palace of the gods on Mount Olympus', unlock: [{ type: 'achievement', ids: ['olympus-palace'] }], color: '#c9982e', sparks: true },   // [olympus treatment]
   // ---------- helmets ([home, 14 Dec] owner: "New slots": the helmet's colour; "Kit colours" follows the jersey, as before)
   { id: 'helmet-kit', slot: 'helmet', name: 'Kit colours', how: 'Your first helmet', unlock: [{ type: 'default' }], color: null },
   { id: 'helmet-white', slot: 'helmet', name: 'White', how: 'Free', unlock: [{ type: 'free' }], color: '#eeeeea' },
@@ -490,6 +495,7 @@ export const KIT_ITEMS = [
   { id: 'helmet-saffron', slot: 'helmet', name: 'Saffron', how: 'Climb from Taddert to the Tizi n’Tichka', unlock: [{ type: 'achievement', ids: ['tichka-climb'] }], color: '#f0a81e' },   // [morocco]
   { id: 'helmet-palma', slot: 'helmet', name: 'Palm green', how: 'Climb from the river to the Valle de Cocora', unlock: [{ type: 'achievement', ids: ['cocora-climb'] }], color: '#4f7f64' },   // [colombia 2]
   { id: 'helmet-neve', slot: 'helmet', name: 'June snow', how: 'Climb the Stelvio from Gomagoi', unlock: [{ type: 'achievement', ids: ['stelvio-climb'] }], color: '#e6eef5' },   // [iconic]
+  { id: 'helmet-zeus', slot: 'helmet', name: 'Winged helmet', how: 'Ride to the palace of the gods on Mount Olympus', unlock: [{ type: 'achievement', ids: ['olympus-palace'] }], color: '#f0eadc', wings: true },   // [olympus treatment]
   // ---------- glasses ([home, 14 Dec] the aero visor's lens: the eyes are behind it)
   { id: 'glasses-dark', slot: 'glasses', name: 'Dark lens', how: 'Your first visor', unlock: [{ type: 'default' }], color: null },
   { id: 'glasses-smoke', slot: 'glasses', name: 'Smoke', how: 'Free', unlock: [{ type: 'free' }], color: '#4a4d52' },
@@ -550,6 +556,7 @@ export const KIT_ITEMS = [
   { id: 'socks-fern', slot: 'socks', name: 'Sword fern', how: 'Ride through Weott, Founders Grove and the lantern grove', unlock: [{ type: 'achievement', ids: ['giants-road'] }], color: '#4f7a3a' },
   { id: 'gloves-calcadao', slot: 'gloves', name: 'Calçadão', how: 'Climb to the Vista Chinesa', unlock: [{ type: 'achievement', ids: ['rio-climb'] }], color: '#22242a' },
   { id: 'glasses-lamplight', slot: 'glasses', name: 'Lamplight', how: 'Climb the folded wall of the Serra', unlock: [{ type: 'achievement', ids: ['rastro-climb'] }], color: '#f0b040' },
+  { id: 'glasses-zeus', slot: 'glasses', name: 'Lightning', how: 'Ride to the palace of the gods on Mount Olympus', unlock: [{ type: 'achievement', ids: ['olympus-palace'] }], color: '#ffc83a' },   // [olympus treatment]
   { id: 'socks-drystone', slot: 'socks', name: 'Drystone', how: 'Complete both timed climbs in Hardknott', unlock: [{ type: 'achievement', ids: ['hardknott-all-koms', 'buttertubs-climb'] }], color: '#a89f88' },
   { id: 'gloves-bracken', slot: 'gloves', name: 'Bracken', how: 'Climb the Hardknott', unlock: [{ type: 'achievement', ids: ['hardknott-climb'] }], color: '#a86a30' },
   { id: 'socks-tartan', slot: 'socks', name: 'Heather', how: 'Climb the Bealach na Bà', unlock: [{ type: 'achievement', ids: ['bealach-climb'] }], color: '#7a4a80' },
@@ -557,6 +564,7 @@ export const KIT_ITEMS = [
   { id: 'socks-pinar', slot: 'socks', name: 'Canary pine', how: 'Climb from Vilaflor to El Retamar', unlock: [{ type: 'achievement', ids: ['teide-pinar'] }], color: '#4f7a3f' },   // [new regions]
   { id: 'socks-zoco', slot: 'socks', name: 'Wine pit', how: 'Ride through La Geria and El Golfo on Lanzarote', unlock: [{ type: 'achievement', ids: ['timanfaya-vuelta'] }], color: '#5a2436' },   // [new regions]
   { id: 'socks-azalea', slot: 'socks', name: 'Rhododendron', how: 'Ride through Dayuling and Xiaofengkou to the Hehuan lodge', unlock: [{ type: 'achievement', ids: ['wuling-stops'] }], color: '#e07a9e' },   // [iconic]
+  { id: 'socks-zeus', slot: 'socks', name: 'Zeus', how: 'Ride to the palace of the gods on Mount Olympus', unlock: [{ type: 'achievement', ids: ['olympus-palace'] }], color: '#e2ad38' },   // [olympus treatment]
   // ---------- [1.3.0] the bike's shape (models/bike: looks only, the same ride)
   { id: 'bike-road', slot: 'bike', name: 'Road', how: 'Your first bike', unlock: [{ type: 'default' }], shape: 'road' },
   { id: 'bike-aero', slot: 'bike', name: 'Aero', how: 'Reach level 14', unlock: [{ type: 'level', level: 14 }], shape: 'aero' },
@@ -589,6 +597,7 @@ export const KIT_ITEMS = [
   { id: 'tyres-pise', slot: 'tyres', name: 'Red earth walls', how: 'Pass the six gates of Marrakech', unlock: [{ type: 'achievement', ids: ['marrakech-gates'] }], color: '#b4583c' },   // [morocco]
   { id: 'tyres-muralla', slot: 'tyres', name: 'Old walls', how: 'Ride round the walls of Cartagena', unlock: [{ type: 'achievement', ids: ['cartagena-murallas'] }], color: '#a8674a' },   // [colombia 2]
   { id: 'tyres-kerb', slot: 'tyres', name: 'Painted kerb', how: 'Ride every famous corner of the Mountain Road', unlock: [{ type: 'achievement', ids: ['snaefell-corners'] }], color: '#c8322a' },   // [iconic]
+  { id: 'tyres-zeus', slot: 'tyres', name: 'Zeus', how: 'Ride to the palace of the gods on Mount Olympus', unlock: [{ type: 'achievement', ids: ['olympus-palace'] }], color: '#d9a63a' },   // [olympus treatment]
   // ---------- [1.3.0] bar tape
   { id: 'tape-black', slot: 'tape', name: 'Black', how: 'Your first tape', unlock: [{ type: 'default' }], color: null },
   { id: 'tape-white', slot: 'tape', name: 'White', how: 'Free', unlock: [{ type: 'free' }], color: '#efeee9' },
@@ -615,6 +624,7 @@ export const KIT_ITEMS = [
   { id: 'tape-zellige', slot: 'tape', name: 'Blue and saffron', how: 'Ride all four routes in Morocco', unlock: [{ type: 'achievement', ids: ['general-region-ma'] }], color: '#2456a8', b: '#eaa62c', pattern: 'twotone' },   // [morocco]
   { id: 'tape-palma', slot: 'tape', name: 'Mist and palm', how: 'Ride Cocora, Chicamocha, Letras and Cartagena', unlock: [{ type: 'achievement', ids: ['general-region-condores'] }], color: '#cfddd0', b: '#3f6b52', pattern: 'twotone' },   // [colombia 2]
   { id: 'tape-classics', slot: 'tape', name: 'Navy and orange', how: 'Ride the Stelvio, Haleakalā, Wuling Pass and Snaefell Mountain', unlock: [{ type: 'achievement', ids: ['general-region-wc'] }], color: '#1f2f4a', b: '#e8862c', pattern: 'twotone' },   // [iconic]
+  { id: 'tape-zeus', slot: 'tape', name: 'Zeus', how: 'Ride to the palace of the gods on Mount Olympus', unlock: [{ type: 'achievement', ids: ['olympus-palace'] }], color: '#1c3170', b: '#e2ad38', pattern: 'twotone' },   // [olympus treatment]
   // ---------- [1.3.0] gloves
   { id: 'gloves-kit', slot: 'gloves', name: 'Black', how: 'Your first gloves', unlock: [{ type: 'default' }], color: null },
   { id: 'gloves-white', slot: 'gloves', name: 'White', how: 'Free', unlock: [{ type: 'free' }], color: '#efeee9' },
@@ -636,6 +646,7 @@ export const KIT_ITEMS = [
   { id: 'gloves-lulo', slot: 'gloves', name: 'Lulo juice', how: 'Climb the Alto de Patios from Calle 85', unlock: [{ type: 'achievement', ids: ['patios-climb'] }], color: '#8fae3a' },   // [new regions]
   { id: 'gloves-paramo', slot: 'gloves', name: 'Cold hands', how: 'Climb from Delgaditas to the Alto de Letras', unlock: [{ type: 'achievement', ids: ['letras-climb'] }], color: '#8fac9c' },   // [colombia 2]
   { id: 'gloves-straw', slot: 'gloves', name: 'Straw bale', how: 'Finish in Douglas', unlock: [{ type: 'achievement', ids: ['snaefell-stage'] }], color: '#d0b060' },   // [iconic]
+  { id: 'gloves-zeus', slot: 'gloves', name: 'Zeus', how: 'Ride to the palace of the gods on Mount Olympus', unlock: [{ type: 'achievement', ids: ['olympus-palace'] }], color: '#e2ad38' },   // [olympus treatment]
   // ---------- [1.3.1] emotes (not worn: unlocked to play — js/app/emotes-ui.js, keys 1–7; js/world/rider.js EMOTES)
   { id: 'emote-arms-up', slot: 'emote', name: 'Arms up', how: 'Your first salute', unlock: [{ type: 'default' }], emote: 'armsUp', icon: '🙌' },
   { id: 'emote-wave', slot: 'emote', name: 'Wave', how: 'Free', unlock: [{ type: 'free' }], emote: 'wave', icon: '👋' },
@@ -657,6 +668,7 @@ export const KIT_ITEMS = [
   { id: 'emote-roo', slot: 'emote', name: 'Kangaroo', how: 'Finish the Southern Cross Tour', unlock: [{ type: 'tour', kind: 'finish', tour: 'tour-southern-cross' }], emote: 'roo', icon: '🦘' },   // [australia]
   { id: 'emote-the', slot: 'emote', name: 'Mint tea', how: 'Finish the Tour de l’Atlas', unlock: [{ type: 'tour', kind: 'finish', tour: 'tour-atlas' }], emote: 'the', icon: '🫖' },   // [morocco]
   { id: 'emote-view', slot: 'emote', name: 'The view', how: 'Finish the Tour of the World Classics', unlock: [{ type: 'tour', kind: 'finish', tour: 'tour-world-classics' }], emote: 'view', icon: '🔭' },   // [iconic]
+  { id: 'emote-thunder', slot: 'emote', name: 'Thunderbolt', how: 'Ride to the palace of the gods on Mount Olympus', unlock: [{ type: 'achievement', ids: ['olympus-palace'] }], emote: 'thunder', icon: '⚡' },   // [olympus treatment]
   // ---------- skin tones ([rider body, 13 Dec] owner: "skin tone"; all free to choose)
   { id: 'skin-1', slot: 'skin', name: 'Light', how: 'Free', unlock: [{ type: 'free' }], color: '#f1cfb3' },
   { id: 'skin-2', slot: 'skin', name: 'Fair', how: 'Free', unlock: [{ type: 'free' }], color: '#e5b893' },
@@ -734,7 +746,8 @@ export function cleanChoice(choice = {}, unlocked = null) {
 export function resolveKit(choice) {
   const c = cleanChoice(choice), J = KIT_BY_ID[c.jersey], F = KIT_BY_ID[c.frame];
   const T = KIT_BY_ID[c.tape];
-  return { jersey: { a: J.a, b: J.b, p: J.p || J.a, q: J.q || J.b, pattern: J.pattern || 'plain', ...(J.logo ? { logo: J.logo } : {}) }, shorts: KIT_BY_ID[c.shorts].color, frame: { a: F.a, b: F.b, design: F.design || 'plain' }, wheels: KIT_BY_ID[c.wheels].color, skin: KIT_BY_ID[c.skin].color,
+  const S = KIT_BY_ID[c.shorts], W = KIT_BY_ID[c.wheels], H = KIT_BY_ID[c.helmet], storm = S.bolts || W.sparks || H?.wings ? { storm: { shorts: !!S.bolts, sparks: !!W.sparks, wings: !!H?.wings } } : {};   // ([olympus treatment] what is more than paint: js/world/rider-storm.js)
+  return { ...storm, jersey: { a: J.a, b: J.b, p: J.p || J.a, q: J.q || J.b, pattern: J.pattern || 'plain', ...(J.logo ? { logo: J.logo } : {}) }, shorts: KIT_BY_ID[c.shorts].color, frame: { a: F.a, b: F.b, design: F.design || 'plain' }, wheels: KIT_BY_ID[c.wheels].color, skin: KIT_BY_ID[c.skin].color,
     helmet: KIT_BY_ID[c.helmet]?.color ?? null, glasses: KIT_BY_ID[c.glasses]?.color ?? null, socks: KIT_BY_ID[c.socks]?.color ?? null,
     // ([1.3.0] the bike's shape and wheelset (js/world/rider.js: its variants), the tyres' walls, the tape, the gloves)
     bike: KIT_BY_ID[c.bike]?.shape || 'road', wheelset: KIT_BY_ID[c.wheelset]?.depth || 'mid', tyres: KIT_BY_ID[c.tyres]?.color ?? null,

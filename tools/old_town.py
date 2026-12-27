@@ -136,7 +136,6 @@ def old_town(S, stretches, *, seed, sun, baked, colours, hemiI=1.95, sunI=3.5, e
 # map's buildings line the road (counted from the footprint plan). The rows' scene writer calls towns() last (tools/italy_scenes.py main).
 TOWNS = {
     'meteora': ('horio', [(20, 950), (1500, 2450), (12850, 13480)]),      # Kalambaka, Kastraki, Kalambaka again at the lap's end
-    'olympus': ('horio', [(100, 500)]),                                     # Litochoro
     'glockner': ('tirol', [(20, 700)]),                                     # Fusch
     'furka': ('tirol', [(20, 300)]),                                        # Oberwald
     'snaefell': ('manx', [(20, 1100), (20100, 21100)]),                     # Ramsey, Onchan

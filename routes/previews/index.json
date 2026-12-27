@@ -2,7 +2,7 @@
  "format": "bikefree-previews-1",
  "size": "480x270",
  "images": 193,
- "bytes": 3407122,
+ "bytes": 3399262,
  "routes": {
   "alpedhuez": [
    {
@@ -885,25 +885,25 @@
   ],
   "olympus": [
    {
-    "file": "olympus-20.webp",
-    "caption": "Start · Litochoro",
+    "file": "olympus-1430.webp",
+    "caption": "Start · between the watchers",
     "role": "start",
-    "atM": 20,
-    "v": "8758b90d"
+    "atM": 1430,
+    "v": "174d3387"
    },
    {
-    "file": "olympus-9650.webp",
-    "caption": "Highlight · Stavros",
+    "file": "olympus-20620.webp",
+    "caption": "Highlight · the palace of the gods",
     "role": "highlight",
-    "atM": 9650,
-    "v": "8eefabec"
+    "atM": 20620,
+    "v": "6b1e4057"
    },
    {
-    "file": "olympus-13110.webp",
-    "caption": "Highlight · Όλυμπος|Olympus",
+    "file": "olympus-14150.webp",
+    "caption": "Highlight · Pegasus over the clouds",
     "role": "highlight",
-    "atM": 13110,
-    "v": "736dcb5f"
+    "atM": 14150,
+    "v": "c918a07a"
    }
   ],
   "osnabrueck": [
