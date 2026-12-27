@@ -358,6 +358,7 @@ def main():
     from pack_kit import pack
     from tremola import pave
     for n, a, b, sd, deep in pave.sections(): KIT[n], REACH[n], FOOT[n] = pave.model(M, rgb, a, b, sd, deep), 420, 0
+    for n, a in pave.SILLS.items(): KIT[n], REACH[n], FOOT[n] = pave.sill(M, rgb, a), 160, 0
     A = {n: two(f) for n, f in KIT.items()}; T = json.load(open(os.path.join(ROOT, 'models/nippon/tokyo-street.json'))); out = os.path.join(ROOT, 'models/tremola/street.json'); os.makedirs(os.path.dirname(out), exist_ok=True)
     json.dump({'format': T['format'], 'note': 'The Tremola: tools/tremola/street_kit.py', 'sheet': T['sheet'], 'assets': A, 'glow': {}, 'reach': REACH, 'foot': FOOT}, open(out, 'w'), separators=(',', ':'), ensure_ascii=False); pack(out)
     import gzip; print(os.path.getsize(out) // 1024, 'KB,', len(gzip.compress(open(out, 'rb').read(), 6, mtime=0)) // 1024, 'KB zipped')

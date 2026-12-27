@@ -13,7 +13,18 @@ def sections():
     for sd in ('left', 'right'):
         C = cuts(sd)
         for a, b in zip(C, C[1:]): n = max(1, round((b - a) / 26)); out += [(f'tr_lastre{sd[0]}{int(a + (b - a) * i / n)}', a + (b - a) * i / n, a + (b - a) * (i + 1) / n, sd, back((a + b) / 2, sd)) for i in range(n)]
+    # the forecourt of Motto Bartola: inn and fort on one side, the barracks on the other
+    for sd, a0, a1, deep in (('right', 5376., 5464., 12.5), ('left', 5354., 5424., 9.4)): n = round((a1 - a0) / 18); out += [(f'tr_lastrem{sd[0]}{i}', a0 + (a1 - a0) * i / n, a0 + (a1 - a0) * (i + 1) / n, sd, deep) for i in range(n)]
     return out
+
+
+SILLS = {'tr_soglia0': 745., 'tr_soglia1': 6998.}      # a row of long granite stones across the road where the setts begin or end
+def sill(M, rgb, at_):
+    def f(far):
+        m = M(int(at_)); o = at(at_, 0, 0); e = np.linspace(-3.25, 3.25, 8)
+        for l0, l1 in zip(e, e[1:]): p = [tuple(at(at_ + d, l, TOP + .012 + .075 * (1 - (l / 3.25) ** 2)) - o) for d, l in ((-.34, l0 + .015), (.34, l0 + .015), (.34, l1 - .015), (-.34, l1 - .015))]; g = np.cross(np.subtract(p[1], p[0]), np.subtract(p[3], p[0])); m.add(p if g[1] > 0 else p[::-1], [(0, 1, 0)] * 4, rgb('#a39f95') * m.R.uniform(.93, 1.07), [0, 1, 2, 0, 2, 3])
+        return m
+    return f
 
 
 def at(m, r, h): x, y = way.xy(m, r); return np.array((x, way.h(m) + h, -y))

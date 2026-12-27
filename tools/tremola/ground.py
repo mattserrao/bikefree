@@ -75,7 +75,7 @@ def terraces(h, x, y, r, m, road):
 
 
 # level ground: from, to, metres right of the road from, to, over the road, how wide its slope
-PADS = [(7040, 7072, 6, 19, -1.2, 7), (3548, 3572, -20, -5, -.12, 12), (4440, 4470, -20, -5, -.12, 12), (6296, 6326, -20, -5, -.12, 12), (6630, 6652, -20, -5, -.12, 12), (-6, 700, -19, 19, -.12, 14), (5330, 5480, -26, 26, -.12, 14), (6930, 6990, -22, -3, -.12, 9), (11700, 11830, 3, 26, -.12, 14)]
+PADS = [(2972, 2998, 5, 19, -.12, 12), (2548, 2572, -20, -5, -.12, 12), (11526, 11548, 5, 19, -.12, 12), (7040, 7072, 6, 19, -1.2, 7), (3548, 3572, -20, -5, -.12, 12), (4440, 4470, -20, -5, -.12, 12), (6296, 6326, -20, -5, -.12, 12), (6630, 6652, -20, -5, -.12, 12), (-6, 700, -19, 19, -.12, 14), (5330, 5480, -26, 26, -.12, 14), (6930, 6990, -22, -3, -.12, 9), (11700, 11830, 3, 26, -.12, 14)]
 def pads(h, x, y, r, m):
     for a, b, r0, r1, up, slope_ in PADS:
         cx, cy = way.xy(max(0, (a + b) / 2)); n = np.hypot(x - cx, y - cy) < (b - a) / 2 + max(-r0, r1) + slope_ + 25
@@ -87,7 +87,7 @@ def pads(h, x, y, r, m):
 
 def shape(h, lat, lon):
     lat, lon = np.broadcast_to(lat, h.shape), np.broadcast_to(lon, h.shape); x, y = (lon - way.LO0) * KX, (lat - way.LA0) * K; h = h.astype(float).copy(); r, m, side, road = near(x, y)
-    h = slope(h, x, y); g = mountain(gate(h.copy(), x, y), x, y); h = h + (g - h) * S(11, 40, r); h = pads(h, x, y, r, m); h = lakes(h, x, y, r, road); h = h + (road - .14 - h) * S(15.5, 9., r); bank = road + .12 + .42 * np.maximum(0, r - 7) + 1.1 * np.maximum(0, r - 17); h = np.where((m > 1850) & (m < 6900) & (r < 40), np.minimum(h, bank), h); return terraces(h, x, y, r, m, road)
+    h = slope(h, x, y); g = mountain(gate(h.copy(), x, y), x, y); h = h + (g - h) * S(11, 40, r); h = pads(h, x, y, r, m); h = lakes(h, x, y, r, road); h = h + (road - .14 - h) * S(15.5, 9., r); bank = road + .12 + .42 * np.maximum(0, r - 7) + 1.1 * np.maximum(0, r - 17); h = np.where((m > 1850) & (m < 6900) & (r < 40), np.minimum(h, bank), h); low = road + .4 + .085 * np.maximum(0, r - 7) + .6 * np.maximum(0, r - 60) + 40 * (1 - S(7385, 7440, m) * S(7660, 7612, m)); h = np.where((side > 0) & (m > 7385) & (m < 7660), np.minimum(h, low), h); return terraces(h, x, y, r, m, road)      # (low: the bank that hid the staircase at its first sight)
 
 
 def waters(H):

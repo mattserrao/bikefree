@@ -1,6 +1,15 @@
 // Alpine cattle dressed for the way down in autumn: a high crown of flowers and fir twigs between the horns, a great bell on a broad strap. [tremola treatment, 26 Dec 2026]
 // M: the builder; P: its parts. A little over life size; the front +Z.
+import { steed } from './animals-riders.js';
 const F = 40;
+
+/** a coach horse: Song-Kul's strong horse with collar, girth, traces and bridle */
+function harnessed(M, P, o) {
+  steed(M, P, { ...o, nod: .10 }); const H = [P.HEAD, 1.45, .72, .10], L = '#2a1c14', brass = '#c99a3c';
+  M.paint(L).blob([0, 1.40, .66], [.262, .335, .075], -.42, 5, 10); M.paint('#a5392c').blob([0, 1.41, .70], [.232, .30, .062], -.42, 4, 10); M.paint(brass).blob([0, 1.80, .60], [.035, .07, .035], 0, 2, 5);
+  M.paint(L).blob([0, 1.30, .02], [.292, .325, .055], 0, 4, 10); for (const s of [1, -1]) { M.rod([s * .29, 1.26, .58], [s * .30, 1.12, -.95], .022, 4); M.rod([s * .19, 1.55, .02], [s * .17, 1.60, -.72], .016, 4); M.blob([s * .295, 1.26, .02], [.02, .05, .05], 0, 2, 5); }
+  M.paint(L, ...H); M.blob([0, 1.83, 1.20], [.084, .098, .030], .85, 2, 7); M.blob([0, 1.95, 1.02], [.108, .125, .026], .3, 2, 7); for (const s of [1, -1]) { M.blob([s * .108, 1.90, 1.15], [.012, .050, .055], 0, 2, 4); M.rod([s * .08, 1.86, 1.02], [s * .078, 1.76, 1.26], .010, 3); M.rod([s * .085, 1.76, 1.26], [s * .15, 1.62, .55], .010, 3); }
+}
 
 function crowned(M, P, { coat = '#8a705a', dark = '#66503f', pale = '#c9b8a2', tall = 1, bloom = ['#d8283c', '#f4d23a', '#f6f2ea', '#e2569a'], k = 1 } = {}) {
   const v = (a) => a.map((q) => q * k), B = (c, r, p = 0, a = 5, b = 9) => M.blob(v(c), v(r), p, a, b), H = [P.HEAD + F, 1.22 * k, .74 * k, .30];
@@ -17,5 +26,6 @@ function crowned(M, P, { coat = '#8a705a', dark = '#66503f', pale = '#c9b8a2', t
 }
 
 export const alpineAnimals = (P) => ({
+  coachBay: { walk: .7, size: 1.9, build: (M) => harnessed(M, P, { coat: '#6e3d22', mane: '#1b1310', sock: '#1f1511' }) }, coachChestnut: { walk: .7, size: 1.9, build: (M) => harnessed(M, P, { coat: '#96502a', mane: '#c9a06a', sock: '#e4dccb' }) }, coachGrey: { walk: .7, size: 1.9, build: (M) => harnessed(M, P, { coat: '#a9a49c', mane: '#5f5b57', sock: '#6b6661', muzzle: '#57504c' }) },
   crownedCow: { walk: .4, size: 1.8, build: (M) => crowned(M, P) }, crownedCowGrey: { walk: .4, size: 1.8, build: (M) => crowned(M, P, { coat: '#a39a8d', dark: '#7a7167', pale: '#d9d2c6', bloom: ['#f4d23a', '#e2569a', '#f6f2ea', '#7a4fb0'], tall: .8 }) }, crownedCowDark: { walk: .4, size: 1.8, build: (M) => crowned(M, P, { coat: '#5e4736', dark: '#443226', pale: '#b7a48e', bloom: ['#f6f2ea', '#d8283c', '#f08a2c', '#f4d23a'], tall: 1.15, k: 1.03 }) },
 });

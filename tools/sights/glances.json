@@ -6508,9 +6508,9 @@
    "lon": 8.5693517,
    "topM": 10,
    "maxDeg": 46,
-   "backM": 5,
-   "liftM": 5,
-   "downDeg": -3,
+   "backM": 12,
+   "liftM": 8,
+   "downDeg": 1,
    "wideDeg": -6,
    "easeM": 60
   },

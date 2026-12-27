@@ -7,7 +7,7 @@ at = way.xy; ll = way.ll
 MIDDLE, LOW, HIGH_, FOOT = ll(-2640, 1800), ll(-2560, 1640), ll(-2720, 2000), ll(-2420, 1500)
 # name, from, to, place, its height over the ground there, turn at most, the rest
 LOOKS = [
-    ('The staircase from below', 7440, 7625, MIDDLE, 10, 46, dict(backM=5, liftM=5, downDeg=-3, wideDeg=-6, easeM=60)),
+    ('The staircase from below', 7440, 7625, MIDDLE, 10, 46, dict(backM=12, liftM=8, downDeg=1, wideDeg=-6, easeM=60)),
     ('Within the staircase', 8990, 9050, LOW, 0, 90, dict(backM=3, liftM=24, downDeg=8, wideDeg=4, easeM=40)),
     ('Down over the bends', 10530, 10600, ll(-2560, 1650), 0, 80, dict(backM=3, liftM=30, downDeg=8, wideDeg=2, easeM=44)),
     ('Pizzo Lucendro', 11290, 11440, G.PEAK[:2], 200, 24, dict(backM=4, wideDeg=-8, easeM=60)),

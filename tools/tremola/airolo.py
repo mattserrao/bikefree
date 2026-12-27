@@ -21,6 +21,7 @@ def apply(S, api):
                 if m + w > stop + 1.5: break
                 c = m + w / 2; it(n, round(c, 1), sd, round(front(c) + (.0, .35, .1)[k % 3], 2), y=lv(c), foot=False); m += w + .12
     for n, a, b, sd, _ in pave.sections(): m = (a + b) / 2; kit(S).append({'asset': n, 'atM': round(m, 1), 'll': list(way.at(m)), 'yaw': 0, 'y': round(way.h(m), 3), 'foot': False})
+    for n, m in pave.SILLS.items(): kit(S).append({'asset': n, 'atM': m, 'll': list(way.at(m)), 'yaw': 0, 'y': round(way.h(m), 3), 'foot': False})
     S['raceDay']['floors'] = [[0, 178, g, pave.TOP, True] for g in (-1, 1)]
     # the church stands back on its own square, its tower seen from the start
     it('tr_chiesa', 226, 'right', 15.5, y=lv(226), foot=False); it('tr_fontana', 208, 'right', 8.6, y=lv(208), rot=0, foot=False); [it('fu_schirm', m, 'left', l, y=lv(m), foot=False) for m, l in ((214, 9), (221, 11.5), (229, 9.2), (237, 11.4), (245, 9))]; [it('sv_trog', m, 'left', 5.6, y=lv(m)) for m in (211, 219, 241, 251)]

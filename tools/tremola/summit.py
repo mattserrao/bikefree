@@ -1,7 +1,7 @@
 """The pass: two lakes, ice-worn granite between them, the chapel of the dead, the customs house, the hospice on the shore and Pizzo Lucendro over it."""
 import math, random
 from . import lucendro as G, plan, way
-from .things import folk, item, people, spot
+from .things import folk, item, people, spot, beside
 
 
 def bearing(a, b): return math.degrees(math.atan2(b[0] - a[0], b[1] - a[1]))
@@ -11,6 +11,9 @@ def apply(S, api):
     hx, hy, _ = plan.HOSPICE; look = bearing((hx, hy), way.xy(way.END - 60)); spot(S, 'tr_ospizio', hx, hy, look, y=round(way.h(way.END) - .1, 2), foot=False)
     S['sights'] = [{'name': 'Pizzo Lucendro', 'lat': la, 'lon': lo, 'topM': top, 'wideM': 2200}, {'name': 'The Gotthard hospice', 'lat': way.ll(hx, hy)[0], 'lon': way.ll(hx, hy)[1], 'heightM': 20, 'wideM': 27, 'minDeg': 5, 'share': .008}]
     it('tr_dogana', 11765, 'right', 13, y=round(way.h(11765) - .12, 2), foot=False); q = way.level(11020, 'left', 22, 4, 90, 3, 20); q and it('tr_cappella', q[0], 'left', round(q[1], 1), foot=False)
+    # the alp above the bends: a cross on the edge of the pass, cairns, a dairy
+    it('tr_casa1', 11537, 'right', 12.5, y=round(way.h(11537) - .1, 2), foot=False); it('tr_catasta', 11549, 'right', 9.6, foot=False)
+    for a, m, sd, l, z in (('tr_croce', 11165, 'left', 9.5, 1.5), ('al_steinmann', 11235, 'right', 8, 1.7), ('al_steinmann', 11400, 'left', 7.2, 1.5)): it(a, m, sd, l, foot=False, scale=z) if a[0] == 't' else beside(S, a, m, l if sd == 'right' else -l, scale=z, clearM=3)
     # granite the ice has ground smooth, on both sides, never before the water
     k = 0
     for m in range(10760, 11720, 46):
