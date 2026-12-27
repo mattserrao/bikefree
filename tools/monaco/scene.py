@@ -1,0 +1,34 @@
+"""Monaco's scene, part by part (each has apply(S, api)). All metres in here are plan.py's; api['m'] makes the ride's of them. [monaco, 27 Dec 2026]"""
+import importlib
+from . import land, plan, way
+from .plan import CHICANE, DEVOTE, END, HAIRPIN, LAST, MASSENET, MIRABEAU, POOL, PORTIER, RASCASSE, SQUARE, TABAC, TUN0, TUN1
+from italy_scenes import FINISH_VIEW
+
+
+def dress(S):
+    E = round(way.END, 1); m = way.m
+    for k in ('osm', 'cables', 'buildings', 'verge', 'mountainRoad', 'scrub', 'suite'): S.pop(k, None)
+    S['terrain'] = 'real-mountain'; S['sea'] = True; S['terrainBuild'] = {}; S['kits'] = []; S['places'] = {'buildingsM': 400, 'liftsM': 0, 'powerM': 0, 'landcoverCellM': 20, 'streets': True, 'trimM': .01}
+    S['shoreCellM'] = 5; S['groundMesh'] = {'fineCells': 48, 'easeM': [4.4, 6.6]}; S['roadAlign'] = {'turns': {'minRadiusM': 9, 'maxShiftM': 3, 'marginM': 25}}; S['switchbacks'] = False; S['noHerds'] = True; S['reflectorPosts'] = False; S['hairpinWalls'] = {'minDropM': 99}
+    S['farLand'] = {'file': 'routes/scenes/monaco-far.json', 'nearM': 5200, 'holeM': 3000, 'visibilityM': 120000}; S['packs'] = ['italia']
+    import json, os      # (the coast's own plants and trees, as Amalfi has them)
+    A = json.load(open(os.path.join(plan.ROOT, 'routes/scenes/amalfi.json'))); S['vegetation'] = A['vegetation']; S['suite'] = A['suite']; S['vegetation'].update(forestDensity=.55, vergeDensity=0, coverBoost=0); S['vegetation']['zones'].update(bands=[{'maxM': 9000, 'mix': {'pinodom': .46, 'leccio': .26, 'cipresso': .14, 'olivo': .14}}], town={'pinodom': .6, 'cipresso': .4})
+    S['lighting'] = {'baked': 'golden', 'sun': {'elev': 20, 'az': 262}, 'windowM': 5000, 'tune': {'elev': 20, 'az': 262, 'top': '#4a7fc0', 'horizon': '#f3d9b8', 'sun': '#ffe0b4', 'hemiSky': '#e8edf0', 'hemiGround': '#a8a090', 'hemiI': 1.4, 'sunI': 2.2, 'exposure': 1.08}}; S['timeOfDay'] = 'golden'
+    S['road'] = {'markings': 'fr', 'surface': 'fresh', 'one': 1, 'summer': 1, 'wear': .7, 'damp': [[0, 0], [E, 0]], 'zones': [{'fromM': 0, 'toM': E, 'surface': 'fresh', 'tone': 1.0, 'warm': 0, 'edges': False, 'centre': 0}]}
+    S['paving'] = [{'fromM': 0, 'toM': E, 'reachM': 12, 'color': '#b3aca0', 'pattern': 'plain', 'cellM': 5, 'mesh': False}]
+    S['cityBlocks'] = {'dusk': .3, 'streetLight': 1, 'live': True, 'zones': [], 'areas': [], 'lightHighM': [0, 60]}
+    S['place'] = []; S['boards'] = []; S['streetFurniture'] = False
+    from region_kit import sight
+    S['sights'] = [sight(n, *(round(float(v), 6) for v in plan.ll(*p)), topM=t, wideM=w) for n, p, t, w in SIGHTS]
+    S['finishView'] = {**{k: v for k, v in FINISH_VIEW.items() if k != 'viewDeg'}, 'bearingDeg': 100, 'side': 'right', 'pushM': 0, 'liftM': 6, 'pitchDeg': 3, 'arcM': 6, 'arcUpM': 3, 'clearM': 60}; S['preview'] = {'positionM': round(m(SQUARE - 60)), 'camera': 'chase'}
+    api = dict(END=E, m=m)
+    for part in ('road', 'city', 'life'):
+        try: q = importlib.import_module(f'monaco.{part}')
+        except ModuleNotFoundError as e:
+            if part in str(e): continue
+            raise
+        q.apply(S, api)
+    return S
+
+
+SIGHTS = [('The Casino', (268, 322), 78, 66), ('The Prince’s Palace', (-366, -560), 86, 90), ('Sainte-Dévote chapel', (-250, 92), 26, 14), ('The harbour', (0, -140), 14, 260)]
