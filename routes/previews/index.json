@@ -2,7 +2,7 @@
  "format": "bikefree-previews-1",
  "size": "480x270",
  "images": 193,
- "bytes": 3396610,
+ "bytes": 3419428,
  "routes": {
   "alpedhuez": [
    {
@@ -173,21 +173,21 @@
     "caption": "Start · Simon’s Town",
     "role": "start",
     "atM": 20,
-    "v": "148e045c"
+    "v": "4b4e7c55"
    },
    {
-    "file": "capepoint-12650.webp",
-    "caption": "Highlight · Smitswinkel",
+    "file": "capepoint-2750.webp",
+    "caption": "Highlight · Penguins at Boulders",
     "role": "highlight",
-    "atM": 12650,
-    "v": "fc77e713"
+    "atM": 2750,
+    "v": "b6402ad6"
    },
    {
-    "file": "capepoint-9080.webp",
-    "caption": "Highlight · Baboons",
+    "file": "capepoint-24340.webp",
+    "caption": "Highlight · The light over two seas",
     "role": "highlight",
-    "atM": 9080,
-    "v": "79575f06"
+    "atM": 24340,
+    "v": "c45bff10"
    }
   ],
   "cartagena": [

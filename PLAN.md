@@ -4905,7 +4905,7 @@ Second route of the list. One session, no subagents. Scripts: `tools/london/` (g
 - **New, off unless a scene asks:** `iceBreaks`, `groundMesh.abreast` (no land through the walls of steep stacked legs), `iceTongues[].fineM`, `crackK`, `bandK`, `raceDay.kom[].arch: false`. Black-nosed sheep, marmots, broken granite and a cattle grid in `tools/furka/street_kit.py`.
 - Review 22/30 before its fixes, own score 27/30 after them. **Left:** the falling ice stands out little from the wall behind it, the brook at km 4.9 looks a bit flat, 1.2 km without anything large in the ride check (it does not count the walls).
 
-## v1.151.0 — Mount Olympus: the Pittsburgh treatment (branch `treat-olympus-test`, PR #397, 26 Dec)
+## v1.152.0 — Mount Olympus: the Pittsburgh treatment (branch `treat-olympus-test`, PR #397, 26 Dec)
 
 - Accepted by the owner on 26 Dec 2026. A fantasy ride in the days of the gods: an ancient town at dawn, a gate of two marble guardians, Dionysus's vineyards, Poseidon in the bay (km 6.0), the nymphs' wood; then the storm with the forge of Hephaestus, Medusa's stone garden and Atlas; a split in the rock, gold light over a sea of cloud with Pegasus (km 14.1), a ruined temple, a sleeping Titan, and a white marble road between statues of the gods to the palace on the summit.
 - His choices: myth from the start line; dawn, storm, gold; the palace; a new last climb of 3.2 km; only Pegasus moves; all eight myths; the Zeus kit. The ride is now 21.0 km with about 1,210 m of climbing. The three older timed climbs keep their line and records, "The white road" is the fourth; whole-route bests start again; route and achievement ids are unchanged. "King of the gods' mountain" needs all four climbs for those who have not earned it.
@@ -4913,6 +4913,14 @@ Second route of the list. One session, no subagents. Scripts: `tools/london/` (g
 - Built by `tools/olympus/` from `olympus()` in `tools/greece_scenes.py`; models in `models/olympus/` (about 2.2 MB zipped, over the 2 MB limit, accepted by the owner).
 - **New, off unless a scene asks:** `effects/sky-bolt.js` (lightning by metre), `life/winged-horse.js`, `raceDay.ownArch: 'all'`, `cloudSea.rideM`, wardrobe `ancient`; in `routes.js` `road.marble: 2`, `ashlar`, `road.kerbM`.
 - Review agent 19/30 before its fixes, an independent rating 21/30 after them, own score 23/30 after the last fixes. Heaviest measured, shadows included, 153 draws and 1.7 M triangles. **Left:** the terrace at the finish is bare, the same grey paving for 18 km, the sea of cloud can look like snow, phones may show dark setts on the marble road. Not checked: real frame rate, motion by eye, a real phone, sound.
+
+## v1.151.0 — Cape Point: the Pittsburgh treatment (branch `treat-capepoint-test`, PR #399, 26 Dec)
+
+- Accepted by the owner on 26 Dec 2026. **His choices:** a bright morning throughout; the penguins at km 2.5–3.1, where the road runs over the water; the reserve larger than life; all three set pieces. Distance, climbs, segments and race rules are unchanged.
+- **The ride:** a penguin colony among granite boulders on both sides, some crossing ahead of the rider; low cottages for the pale blocks of Simon's Town; bathing boxes, milkwoods and aloes along the bay; sandstone out of the cliff at km 9 for the floating trees; a rock garden with giant proteas, silver trees, wind pumps, a farm, a great cross, a lake with flamingos; a lighthouse that grows to a finish between two seas.
+- **Set pieces:** baboons along the sea wall (km 9.1–9.7), ostriches that race the rider (km 18.0–18.6), a ghost ship out of the fog behind a wreck (km 22.8).
+- **New parts, off unless a scene asks:** `phantomShip` (`toolbox/effects/phantom-ship.js`); `stampede` keys `onM`, `smooth`, `looseM`, `dust: false`; animals `capepenguin`, `chacma`, `chacmaYoung`, `bontebok`. Route parts in `tools/capepoint/`.
+- **Checks:** something of size beside the road 18 → 71 % of the ride, longest stretch without change 10.3 → 1.1 km; the same ten places 184 → 140 draws, 1.98 → 1.75 M triangles. Review 21/30, self-scored 26/30 after the fixes. **Left:** the baboons look alike from behind, the lighthouse stays small until km 23. Not checked: real frame rate, motion by eye, a real phone.
 
 ## v1.150.0 — Song-Kul: the Pittsburgh treatment (branch `treat-songkul-test`, PR #398, 26 Dec)
 
