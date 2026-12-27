@@ -15,7 +15,7 @@ def main():
     ex, ey = W.pos(W.END); d = np.hypot(x - ex, y - ey); b = (np.degrees(np.arctan2(x - ex, y - ey)) - P.VIEW + 180) % 360 - 180; k = S(64, 40, np.abs(b)); a = np.radians(b) * d; out = H.copy()
     for q, (r, top, w) in enumerate(ROWS):
         crest = top * (1 + .13 * noise(a, 0 * a, r * .30, 11 + q) + .07 * noise(a, 0 * a, r * .11, 31 + q)); off = np.abs(d + .16 * r * noise(a, 0 * a, r * .5, 51 + q) - r) / w; ridge = crest * (1 - .42 * off ** 1.15) * (1 + .05 * noise(x, y, 1100, 71 + q)); out = np.maximum(out, np.where(off < 1.7, out + (ridge - out) * k, out))
-    low = S(80, 300, out) * S(6200, 9000, d); out = out + low * (150 * np.abs(noise(x, y, 2600, 91)) + 90 * noise(x, y, 1100, 92))      # (no valley floor lies flat: in the haze it read as a lake)
+    low = S(80, 300, out) * S(9500, 13000, d); out = out + low * (150 * np.abs(noise(x, y, 2600, 91)) + 90 * noise(x, y, 1100, 92))      # (no valley floor lies flat: in the haze it read as a lake)
     F['h'] = base64.b64encode(np.clip(np.round(out), -500, 9000).astype('<i2').tobytes()).decode(); F['note'] += '; ' + 'tools/jebeljais/far.py'; json.dump(F, open(os.path.join(W.ROOT, FILE), 'w'), separators=(',', ':')); print('raised', int((out - H > 5).sum()), 'cells')
 
 
