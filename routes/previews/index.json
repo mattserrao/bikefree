@@ -2,7 +2,7 @@
  "format": "bikefree-previews-1",
  "size": "480x270",
  "images": 193,
- "bytes": 3419428,
+ "bytes": 3416566,
  "routes": {
   "alpedhuez": [
    {
@@ -42,21 +42,21 @@
     "caption": "Start · La Vega",
     "role": "start",
     "atM": 20,
-    "v": "05b99698"
+    "v": "a00d1326"
    },
    {
-    "file": "angliru-5550.webp",
-    "caption": "Highlight · Viapará",
+    "file": "angliru-10640.webp",
+    "caption": "Highlight · Cueña les Cabres",
     "role": "highlight",
-    "atM": 5550,
-    "v": "b944e626"
+    "atM": 10640,
+    "v": "82f7c52b"
    },
    {
-    "file": "angliru-10400.webp",
-    "caption": "Climb · Cueña les Cabres, 24 %",
-    "role": "climb",
-    "atM": 10400,
-    "v": "3eee2a13"
+    "file": "angliru-11230.webp",
+    "caption": "Highlight · The gate of El Aviru",
+    "role": "highlight",
+    "atM": 11230,
+    "v": "e0c22ba9"
    }
   ],
   "aoraki": [
