@@ -37,7 +37,7 @@ def apply(S, api):
     for i in range(5): t.it(f'hok{i}', 2946 + 3.4 * i, 'left', 46, face='road', rot=180)
     # ---- coves further on: a heap every few turns of the pedals, by twos and threes, none where the bay itself is the view
     for i, m in enumerate((4090, 4150, 4215, 4260, 4330, 4385, 4450, 4510, 4560, 4640, 4690, 4760, 4830, 4880, 4950, 5010, 5080, 5130, 5200, 5270, 5320, 5400, 5460, 5530, 5580, 5930, 6010, 6090, 6160, 7020, 7230, 7470, 7650, 7880, 8110)):
-        big(m, 'right', (10.8, 12.5, 11.4, 14)[i % 4], ('dage', 'bfe', 'cie', 'dbfae')[i % 4], (.95, 1.2, .8, 1.3)[(i * 3) % 4])
+        big(m, 'right', (10.8, 12.5, 11.4, 14)[i % 4], ('dae', 'bae', 'ae', 'dbae')[i % 4], (.95, 1.2, .8, 1.3)[(i * 3) % 4])
         if i % 2: s = shore(m); s and s < 150 and big(m + 30, 'left', s - 3, ('dabc', 'adcb', 'ddac')[i % 3], (1.8, 2.3, 2.0)[i % 3], .6)
     for i, m in enumerate((3840, 4120, 4300, 4470, 4600, 4730, 4900, 5060, 5240, 5380, 5520, 6080, 7180, 7700)): big(m, 'left', 11.5, ('ce', 'ace', 'ac', 'bce')[i % 4], (.85, .7, .75, .9)[i % 4])
     # ---- Miller's Point: boats drawn up on the grass, a tidal pool, people
