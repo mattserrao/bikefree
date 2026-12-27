@@ -3,7 +3,7 @@ from . import plan as P, way
 
 
 def apply(S, api):
-    S['sculptedRock'] = {'file': 'models/crownrange/rock.bin.gz', 'nearM': 110, 'farM': 420, 'reachM': 3600, 'phone': {'_vrachosschist': .35}}
+    S['sculptedRock'] = {'file': 'models/crownrange/rock.bin.gz', 'nearM': 110, 'farM': 420, 'reachM': 3600, 'phone': {'_vrachosschist': .11}}
     gone = ('nz_briar', 'nz_tuft', 'nz_rockstack', 'nz_cutting', 'nz_cutstack', 'nz_beltstack'); S['place'] = [q for q in S['place'] if q['asset'] not in gone]
     a, b = P.STACK; wall = {'color': '#b3ada0', 'cope': '#cfc9ba', 'offM': 4.9, 'parapetM': .62, 'leanM': .16, 'maxM': 8, 'pierM': 0, 'minDropM': .7, 'verge': '#7a6f45', 'earth': True, 'turf': True, 'dry': True, 'stones': ['#a3a39d', '#b9b6ab', '#8b8c8a', '#a69f8e'], 'coursesM': .3, 'nearM': 4.6, 'closeM': 14, 'edgeM': 3.4, 'gaps': [[m - h - 3, m + h + 3] for m, h, *_ in P.LOOKOUTS[:1]]}
     S['terraceWalls'] = [{'fromM': p + (15 if i else 0), 'toM': q + (30 if i < len(P.LEGS) - 1 else 0), 'side': 'left' if sd < 0 else 'right', **wall} for i, (p, q, sd) in enumerate(P.LEGS)]

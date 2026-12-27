@@ -8,7 +8,7 @@ def apply(S, api):
     T = walls.kit(S); S['roadKit']['kits'] = ['models/crownrange/street.json']; S['roadKit']['lie'].update({'cr_walla': 4, 'cr_wallb': 4, 'cr_lowwall': 4, 'cr_fence': 5, 'cr_rail': 4, 'cr_hedgea': 9, 'cr_hedgeb': 9}); row, put = api['row'], api['put']; it = lambda a, m, sd, lat, **o: T.append({'asset': a, 'atM': m, 'side': sd, 'lat': lat, **o})
     S['weather']['labels'] = {'clear': 'Wind and torn cloud', 'clouds': 'Cloud over the basin', 'rain': 'A southerly'}
     S['description'] = 'The highest main road in the country, on a day of wind and torn cloud with the first snow on the tops. Out of Arrowtown under gold trees and down to the river, then straight up the Zig Zag, seven legs on schist walls stacked over the Wakatipu basin. Across the high sheep country of the Crown Terrace, where the autumn muster is coming down, and up into red tussock that runs in waves before the wind, to a saddle that looks out over all of it.'
-    for b in S.get('boards') or []: b['front'] = True
+    for b in S.get('boards') or []: b['front'] = b['postBehind'] = True
     # ---- the street: no shop inside another; hedges and greens that stood in houses or in the bank are out
     shops = [q for q in S['place'] if q['asset'] in ('nz_shop', 'nz_shopb', 'nz_shopc', 'nz_pub')]; gap = {('nz_shopc', 14, 'left'): 10, ('nz_shopb', 77.4, 'left'): 79}
     S['place'] = [q for q in S['place'] if q['asset'] not in ('nz_golfgreen', 'nz_schistwall', 'nz_hedge', 'nz_taiapa', 'nz_vineyard', 'nz_camper')]
