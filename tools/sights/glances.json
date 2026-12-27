@@ -8490,5 +8490,77 @@
    "liftM": 1.5,
    "downDeg": -8
   }
+ ],
+ "angliru": [
+  {
+   "name": "Out of the cloud",
+   "fromM": 8640,
+   "toM": 8860,
+   "lat": 43.2345557,
+   "lon": -5.9392644,
+   "topM": 20,
+   "maxDeg": 24,
+   "backM": 6,
+   "liftM": 1.5,
+   "wideDeg": -6,
+   "downDeg": -3,
+   "easeM": 60
+  },
+  {
+   "name": "The Cueña above",
+   "fromM": 9230,
+   "toM": 9330,
+   "lat": 43.2345557,
+   "lon": -5.9392644,
+   "topM": 20,
+   "maxDeg": 44,
+   "backM": 6,
+   "liftM": 1.5,
+   "wideDeg": 2,
+   "downDeg": -3,
+   "easeM": 40
+  },
+  {
+   "name": "Down on the road just climbed",
+   "fromM": 10476,
+   "toM": 10576,
+   "lat": 43.2368912,
+   "lon": -5.9362337,
+   "topM": 0,
+   "maxDeg": 92,
+   "backM": 2,
+   "liftM": 10,
+   "downDeg": 9,
+   "wideDeg": -14,
+   "easeM": 34
+  },
+  {
+   "name": "The gate of El Aviru",
+   "fromM": 11150,
+   "toM": 11225,
+   "lat": 43.2297575,
+   "lon": -5.9358839,
+   "topM": 12,
+   "maxDeg": 20,
+   "backM": 4,
+   "liftM": 0.5,
+   "wideDeg": 0,
+   "downDeg": -5,
+   "easeM": 30
+  },
+  {
+   "name": "The sea of cloud",
+   "fromM": 12160,
+   "toM": 12240,
+   "lat": 43.2452038,
+   "lon": -5.909123,
+   "topM": 0,
+   "maxDeg": 100,
+   "backM": 3,
+   "liftM": 6,
+   "downDeg": 4,
+   "wideDeg": 8,
+   "easeM": 36
+  }
  ]
 }

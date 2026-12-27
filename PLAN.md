@@ -4905,13 +4905,21 @@ Second route of the list. One session, no subagents. Scripts: `tools/london/` (g
 - **New, off unless a scene asks:** `iceBreaks`, `groundMesh.abreast` (no land through the walls of steep stacked legs), `iceTongues[].fineM`, `crackK`, `bandK`, `raceDay.kom[].arch: false`. Black-nosed sheep, marmots, broken granite and a cattle grid in `tools/furka/street_kit.py`.
 - Review 22/30 before its fixes, own score 27/30 after them. **Left:** the falling ice stands out little from the wall behind it, the brook at km 4.9 looks a bit flat, 1.2 km without anything large in the ride check (it does not count the walls).
 
-## v1.154.0 — Jebel Jais: the Pittsburgh treatment (branch `treat-jebeljais-test`, PR #405, 27 Dec)
+## v1.155.0 — Jebel Jais: the Pittsburgh treatment (branch `treat-jebeljais-test`, PR #405, 27 Dec)
 
 - Accepted by the owner on 27 Dec 2026. Gold sunrise in a green wadi with a clear stream, palms and farms; a gate of grey rock; then the whole road stacked on the mountain above the rider (km 4.0–5.2). Up past grey steps, folded ochre beds, an abandoned village (km 11.2) and camels (km 17.9) to the viewing decks with every bend below (km 19.5), under a sheer dark wall with people flying over on the zip line (km 21.7), its launch tower (km 25.1), a falconer and an old tower, and a finish that looks over the bends to blue ridges.
 - His choices: gold sunrise to clear morning; the decks moved to km 19.5; the real zip line, lowered to about 30 m over the road; a clear stream after winter rain. Line, distance, climbs and race rules are unchanged.
 - Built by `tools/jebeljais/` from `jebeljais()` in `tools/wave2c_scenes.py`; the ground always starts from main's file at commit d062636. Models in `models/jebeljais/` (about 1.4 MB zipped).
 - **New, off unless a scene asks:** `zipLine` (`toolbox/effects/zip-line.js`), `farLand.tone` (phones); in `routes.js` `airM` (blue distance for inland routes, which had none), `tarPads: 'even'` (smooth car parks without rings of shadow), `road.crisp` (new asphalt with a straight edge).
 - Review agent 20/30 before its fixes, own score 26/30 after them. Something of size beside the road 21 → 38 % by the ride check, 63 % with the sculpted rock it does not count; 170 → 144 draws, 1.27 → 0.83 M triangles on average, shadows included; heaviest 229 draws and 1.0 M. **Left:** the pale retaining walls are plain close up, one far slope at km 19.5 still looks a little like a lake, phones show simpler rock, the rider's shadow is blotchy (shared). Not checked: real frame rate, motion by eye, a full ride, a real phone.
+
+## v1.154.0 — Angliru: the Pittsburgh treatment (branch `treat-angliru-test`, PR #404, 27 Dec)
+
+- Accepted by the owner on 27 Dec 2026. Up a mountain hidden in its own cloud: La Vega on market morning, a valley with one kind of tree to each stretch, Viapará's meadow, a beech wood in cloud, then out into the sun at km 8.6 with smoke marking the Cueña les Cabres above. The ramp is one lane between fans who run along, with a look down on the road just climbed; goats leap down a rock wall; limestone towers and a gate of rock at El Aviru, a summer village at km 12, and a finish whose camera flies out over the towers and a sea of cloud.
+- His choices: out of the cloud at km 8.6; no barriers on the Cueña; invented rock towers and a gate; the finish out over the cloud. The rim there was not lowered: the camera flies past it. Line, distance, gradients, climbs and race rules are unchanged.
+- Built by `tools/angliru/` (hooked into the end of `angliru()` in `tools/spain_scenes.py`; the whole of it with `build.sh`); models in `models/angliru/`.
+- **New, off unless a route asks:** rock names ending in `_vrachoskarst` (fluted limestone, `weathered-rock.js`), `js/engine/asturian-trees.js`.
+- Review agent 17/30 before its fixes, own score 24/30 after them. Something of size beside the road 17 → 70 %, longest stretch without it 2,800 → 750 m; 30 pictures 152 → 100 draws, 2.11 → 1.49 M triangles on average. **Left:** the birches don't read as birches, dark clouds in the morning sky, a plain green hill ahead on the last metres. Not checked: real frame rate, motion by eye, a real phone.
 
 ## v1.153.0 — Mount Olympus: the Pittsburgh treatment (branch `treat-olympus-test`, PR #397, 26 Dec)
 
