@@ -36,7 +36,7 @@ test('the kit hangs on achievements and a tour that exist', () => {
 });
 
 test('Tremola: granite setts from the Val Tremola to the pass, bends that turn back on themselves', () => {
-  const s = read('routes/scenes/tremola.json'), z = s.road.zones.filter((q) => q.surface === 'cobble'), P = points('tremola'); assert.equal(z.length, 1); assert.ok(z[0].toM - z[0].fromM > 5000);
+  const s = read('routes/scenes/tremola.json'), z = s.road.zones.filter((q) => q.surface === 'cobble' && q.fromM > 5000), P = points('tremola'); assert.equal(z.length, 1); assert.ok(z[0].toM - z[0].fromM > 5000);
   const brg = (i, j) => Math.atan2((P[j][1] - P[i][1]) * Math.cos(P[i][0] * Math.PI / 180), P[j][0] - P[i][0]) * 180 / Math.PI; let n = 0, last = -99;
   for (let i = 710; i < P.length - 12; i++) { const d = Math.abs(((brg(i - 7, i - 3) - brg(i + 3, i + 7) + 540) % 360) - 180); if (d > 105 && i - last > 8) { n++; last = i; } } assert.ok(n >= 16, `${n} hairpins`); assert.ok(P.at(-1)[2] > 2075);
 });

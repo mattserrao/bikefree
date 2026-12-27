@@ -4905,13 +4905,21 @@ Second route of the list. One session, no subagents. Scripts: `tools/london/` (g
 - **New, off unless a scene asks:** `iceBreaks`, `groundMesh.abreast` (no land through the walls of steep stacked legs), `iceTongues[].fineM`, `crackK`, `bandK`, `raceDay.kom[].arch: false`. Black-nosed sheep, marmots, broken granite and a cattle grid in `tools/furka/street_kit.py`.
 - Review 22/30 before its fixes, own score 27/30 after them. **Left:** the falling ice stands out little from the wall behind it, the brook at km 4.9 looks a bit flat, 1.2 km without anything large in the ride check (it does not count the walls).
 
-## v1.156.0 — Tea Country: the Pittsburgh treatment (branch `treat-nuwaraeliya-test`, PR #400, 27 Dec)
+## v1.157.0 — Tea Country: the Pittsburgh treatment (branch `treat-nuwaraeliya-test`, PR #400, 27 Dec)
 
 - Accepted by the owner on 27 Dec 2026. A golden morning in the tea that ends in mist: Ramboda, its falls far, near and from the walled bends above, slopes of clipped bushes with pickers and workers' houses, an avenue of tulip trees, two brooks, a blue train that keeps pace and crosses a stone viaduct (km 7.7–8.8), the long white factory on its spur, kites, a giant teapot, a planter's bungalow, white letters on a hillside, mossy cloud forest closing in to the top (km 17.6), then a hill town of gables and jacarandas and a finish beside a garden hotel.
 - His choices: gold, mist, thin mist with sun; train and viaduct; falls taller and nearer and the factory moved to the spur; the garden hotel. Line, distance, climbs, segments and race rules are unchanged.
 - Built by `tools/nuwaraeliya/` (hooked into the end of `nuwaraeliya()` in `wave2b_scenes.py`): `plan.py` holds everything shaped by hand, `land.py` the ground, `kit.py` the models (`models/nuwaraeliya/tea.json`).
 - **New, off unless a route asks:** `teaPickers`, `linesideTrain` keys `path`, `keep`, `bridge`; in `routes.js` `under.more: ['cliptea']` (tea bushes solid right up to the road), the tree `kudaella`, `pastOver` (no wedge where the road past the line begins in a bend).
 - Review agent 17/30 before its fixes, own score 24/30 after them. Beside the road something of size on 58 % of the ride (was 24 %). Heaviest measured, shadows included, 204 draws and 2.6 M triangles. **Left:** the falls' rock looks blocky close up, the hill town (km 19–20) is loose houses rather than a street, tea after km 12.5 repeats, phones show tea only beside the road. Not checked: motion by eye, real frame rate, a real phone.
+
+## v1.156.0 — Tremola: the Pittsburgh treatment (branch `treat-tremola-test`, PR #406, 27 Dec)
+
+- Accepted by the owner on 27 Dec 2026. The old Gotthard road just after the rain: Airolo as a closed street of granite houses, hay meadows, woods with a chapel, a dairy and barns, Motto Bartola with barracks, inn and fort, a waterfall where the granite setts begin (km 7.0), then the staircase: 24 bends one above another, each leg on its own wall, shown from below (km 7.5), within (km 9.0) and above (km 10.5). The old mail coach with five horses comes down and passes (km 8.6), cows with crowns of flowers go down from the alp (km 9.9–10.3); at the top two lakes, the hospice and Pizzo Lucendro mirrored behind the line.
+- His choices: rain just over, sun at the lakes; Lucendro moved into the gap above the finish; the three groups of bends drawn together; coach and cows both. The ride is now 11.95 km (was 12.44) with about 894 m of climbing: times on "The setts" and "Gotthard Pass" no longer compare with older ones. Segment and achievement ids are unchanged.
+- Built by `tools/tremola/` from `tremola()` in `tools/alps_scenes.py`; models in `models/tremola/` (about 1.4 MB zipped).
+- **New, off unless a scene or route asks:** `mailCoach` (`life/mail-coach.js`), `road.puddles` in `routes.js`, animals `crownedCow`, `crownedCowGrey`, `crownedCowDark`, `coachBay`, `coachChestnut`, `coachGrey`. `ride_check` counts terrace walls and `roadKit`, and `lane_check` reads `roadKit`, on routes with a `mailCoach`.
+- Review agent 18/30 before its fixes, own score 26/30 after them. Heaviest measured, shadows included: 192 draws (km 5.4), 2.66 M triangles (start). **Left:** small dark notches where walls end inside some bends; km 5.7–6.9 is plain; the sky is grey one way and blue the other; a tent covers the hospice's foot just before the line. Not checked: real frame rate, motion by eye, a real phone.
 
 ## v1.155.0 — Snaefell Mountain: the Pittsburgh treatment (branch `treat-snaefell-test`, PR #402, 27 Dec)
 
