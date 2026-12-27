@@ -122,8 +122,7 @@ def kanab():
 def buttevalley():
     US89, GRAVEL, NORTH, PAVED = 800, 6590, 9010, 16860; rid = 'buttevalley'; L = line(rid); RANCH = ((2500, 'right'), (5750, 'left'), (11500, 'right'), (15650, 'left'))
     S, END, FIN, R = land(rid, 'swartberg', 'Butte Valley', 'Utah, United States',
-        'The last hour of a June day, and the light going red. East from Kanab on the highway, past the Three Sisters, then off onto the gravel: down one side of the valley and back up the other, with the two great Mittens standing over you. '
-        'Under Merrick Butte, along the back road past Totem Spire, and up Johnson Canyon to a street of false fronts where the westerns were made. A country put together from the best of southern Utah.', 34004,
+        'The last hour of a June day, with the sun on your back and a storm standing black in the east. From Kanab past the Three Sisters, then off onto the gravel under the two great Mittens. Wild horses run beside you in their dust, a freight train keeps you company over the plain, and Johnson Canyon closes in. Round the last bend, one huge butte burns red at the end of the street where the westerns were made. An invented country, put together from the best of southern Utah.', 34004,
         [sight('West Mitten Butte', *side_of(rid, 7970, 430), heightM=160, wideM=190, minDeg=8), sight('East Mitten Butte', *side_of(rid, 9700, 400), heightM=150, wideM=180, minDeg=8), sight('Merrick Butte', *side_of(rid, 12510, -500), heightM=120, wideM=240, minDeg=8)],
         UT, 'sonora', [], 'tucson', [{'mix': {'oak': 1}}], {'oak': 1}, (11, 288), 'kanab-western', light='golden', tune=GLOW, forest=.12, rocks='bedded', markings='us', palette=DESERT, preview=9200, paved=7)
     S['kits'] = ['models/outwest/country.json', 'models/outwest/country-props.json', 'models/outwest/country-sites.json', 'models/vehicles/style.json']; desert(S, fall=False)

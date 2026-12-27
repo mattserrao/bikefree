@@ -42,7 +42,7 @@
   "mountainRoad": {"tunnels": [], "waterfalls": [], "guardwalls": []},
   "title": "Butte Valley",
   "region": "Utah, United States",
-  "description": "The last hour of a June day, and the light going red. East from Kanab on the highway, past the Three Sisters, then off onto the gravel: down one side of the valley and back up the other, with the two great Mittens standing over you. Under Merrick Butte, along the back road past Totem Spire, and up Johnson Canyon to a street of false fronts where the westerns were made. A country put together from the best of southern Utah.",
+  "description": "The last hour of a June day, with the sun on your back and a storm standing black in the east. From Kanab past the Three Sisters, then off onto the gravel under the two great Mittens. Wild horses run beside you in their dust, a freight train keeps you company over the plain, and Johnson Canyon closes in. Round the last bend, one huge butte burns red at the end of the street where the westerns were made. An invented country, put together from the best of southern Utah.",
   "seed": 34004,
   "sights": [{"name": "West Mitten Butte", "lat": 37.021692, "lon": -112.46736, "wideM": 220, "heightM": 190, "minDeg": 8}, {"name": "East Mitten Butte", "lat": 37.027954, "lon": -112.455656, "wideM": 210, "heightM": 178, "minDeg": 8}, {"name": "Merrick Butte", "lat": 37.041047, "lon": -112.439857, "wideM": 270, "heightM": 168, "minDeg": 8}, {"name": "Totem Spire", "lat": 37.03978, "lon": -112.429649, "wideM": 28, "heightM": 128, "minDeg": 8}, {"name": "Sundown Butte", "lat": 37.081268, "lon": -112.391183, "wideM": 310, "heightM": 232, "minDeg": 8}],
   "terrainGridFile": "routes/scenes/buttevalley-terrain.grid.bin.gz",
