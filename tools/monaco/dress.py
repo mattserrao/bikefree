@@ -19,6 +19,7 @@ PARTS = [(0, DEVOTE + 30, 'CRITERIUM DU ROCHER', RED_, WHITE_, (WHITE_, RED_)), 
 def text(W, words, m0, m1, sd, col, y=.44, high=.66):
     """painted letters on a panel from m0 to m1, read from the road; only near by"""
     px = high / 7; w = sum(len(FONT[c][0]) + 1 for c in words) - 1; px_ = min(px * 1.15, (m1 - m0 - .5) / w); u = (m0 + m1) / 2 + sd * w * px_ / 2; d = sd * (W.BAR - .035); f = W.side(-sd)(m0)
+    def on(e): k0 = m0 + 3 * min(int((m1 - m0) // 3) - 1, max(0, int((e - m0) // 3))); t = (e - k0) / 3; A, B = off(k0, d), off(k0 + 3, d); return A + (B - A) * t, height(k0) * (1 - t) + height(k0 + 3) * t      # (on the panel's own straight pieces, or a bend swallows letters)
     for ch in words:
         g = FONT[ch]
         for j, row in enumerate(g):
@@ -27,7 +28,7 @@ def text(W, words, m0, m1, sd, col, y=.44, high=.66):
                 if row[i] == '0': i += 1; continue
                 k = i
                 while k < len(row) and row[k] == '1': k += 1
-                a, b = u - sd * i * px_, u - sd * k * px_; h = height(a); c = W.cell('ba', at(m0)); p, q = off(a, d), off(b, d); y0 = h + y + high - (j + 1) * px; c.look(f, c.P(p, y0), c.P(q, y0), c.P(q, y0 + px), c.P(p, y0 + px), col, far=False); i = k
+                a, b = u - sd * i * px_, u - sd * k * px_; c = W.cell('ba', at(m0)); (p, h), (q, _) = on(a), on(b); y0 = h + y + high - (j + 1) * px; c.look(f, c.P(p, y0), c.P(q, y0), c.P(q, y0 + px), c.P(p, y0 + px), col, far=False); i = k
         u -= sd * (len(g[0]) + 1) * px_
 
 
@@ -77,7 +78,7 @@ def paint(W):
 
 def garden(W):
     """the slope between the Casino and the first houses: lawns in steps, clipped hedges along the contours"""
-    A = rd.strip(SQUARE - 16, SQUARE + 200, -96, -7.6).difference(land.SQ.buffer(1)).union(rd.strip(SQUARE + 24, SQUARE + 70, -64, -9.6)).difference(land.foot(*land.CASINO, 66, 74, 3)).difference(ROAD.buffer(7.6)); x0, y0, x1, y1 = A.bounds; s = 3.0; n = 0
+    A = rd.strip(SQUARE - 16, SQUARE + 200, -96, -7.6).difference(land.SQ.buffer(1)).union(rd.strip(SQUARE + 24, SQUARE + 70, -64, -9.6)).difference(land.foot(*land.CASINO, 66, 74, 3)).union(rd.strip(MIRABEAU - 50, HAIRPIN - 14, 7.6, 60)).difference(ROAD.buffer(7.6)); x0, y0, x1, y1 = A.bounds; s = 3.0; n = 0
     for x in np.arange(x0, x1, s):
         for y in np.arange(y0, y1, s):
             if not A.contains(Point(x + s / 2, y + s / 2)): continue
