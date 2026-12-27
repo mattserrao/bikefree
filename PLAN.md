@@ -4905,6 +4905,22 @@ Second route of the list. One session, no subagents. Scripts: `tools/london/` (g
 - **New, off unless a scene asks:** `iceBreaks`, `groundMesh.abreast` (no land through the walls of steep stacked legs), `iceTongues[].fineM`, `crackK`, `bandK`, `raceDay.kom[].arch: false`. Black-nosed sheep, marmots, broken granite and a cattle grid in `tools/furka/street_kit.py`.
 - Review 22/30 before its fixes, own score 27/30 after them. **Left:** the falling ice stands out little from the wall behind it, the brook at km 4.9 looks a bit flat, 1.2 km without anything large in the ride check (it does not count the walls).
 
+## v1.146.0 — Bealach na Bà: the Pittsburgh treatment (branch `treat-bealach-test`, PR #392, 26 Dec)
+
+Accepted by the owner on 26 Dec 2026. A clear gold afternoon over the Pass of the Cattle: the sea back in Loch Kishorn and Applecross Bay, where the survey had filled them with land; red sandstone terraces on both sides of the ramp; walls under the four hairpins, seen from below and from above; Skye large, about 14 km off, in view for 19 % of the ride (0 before); a finish 0.3 km further on, by the inn on the shore (19.7 km).
+
+- Set pieces: Highland cattle driven down through the hairpins, red deer that run beside the rider on the moor. Finds: a tarn (km 13.9), standing stones (km 14.6), a croft (km 16.0).
+- Parts: `tools/bealach/` (its `__init__.py` gives the order for rebuilding), `models/bealach/`. New, off unless asked: `cattleDrove`, `herdRun[].smooth`, `terraceWalls` keys `edgeM` and `turf`, a rock's own `reachM` in `sculptedRock`, `pools` in a terrain `waterFile`; in `routes.js` `ground.heatherBare` and `ground.fell.matt`; animals `kyloe*`, `redStag`, `redHind`, `redCalf`.
+- Review agent 20/30 before its fixes, self-scored 26/30 after them. Average of ten places on High 188 draws and 1.77 M triangles (limit 1.75), worst 281 and 2.21 M; new download 1.7 MB zipped.
+- Not checked: real frame rate, motion by eye, a real phone.
+
+## v1.145.0 — Mount Lemmon: the Pittsburgh treatment (branch `treat-lemmon-test`, PR #394, 26 Dec)
+
+- Accepted by the owner on 26 Dec 2026. From Mexico to Canada in one morning: adobe houses and a mission, a saguaro forest on a wet road, granite walls and oaks with a ranch, a waterfall in Bear Canyon, giant hoodoos on both sides of Windy Point with the whole desert below, a mirror lake, red pines, firs and aspens, then the street of Summerhaven and a last lookout to the north.
+- His choices: about 27 km with the old grades (26.8 instead of 41.8 km, 1,153 m up), giant hoodoos on both sides, a summer morning after rain, hot-air balloons as the set piece. Both timed climbs are new, so old times no longer compare.
+- Built in `tools/lemmon/`, models in `models/lemmon/`, trees in `js/engine/skyisland-trees.js`. The routes made from Swartberg's scene now copy it from `tools/swartberg/template.json`; the retired Windy Point is unchanged. New, off unless asked: `sculptedRock.thin`, `farLand.desert`, `landcover.beyond` in a places file; in `routes.js` `road.vergeSoil`, `under.byM`.
+- **Review agent 18/30, own score 26/30 after the fixes.** Heaviest measured place with shadows: 256 → 276 draws, 1.69 → 1.52 M triangles on High. Left: km 20–24 is mostly forest, a thin bright line at the rock's foot near km 11.4, smeared rock and a fir at the road's edge (km 24.9) in the version phones use. Not checked: real frame rate, motion by eye, rain, a real phone.
+
 ## v1.144.0 — Col du Tourmalet: the Pittsburgh treatment (branch `treat-tourmalet-test`, PR #391, 26 Dec)
 
 - Accepted by the owner on 26 Dec 2026. Out of a green gorge into a bare, bright valley: grey streets under steep slates in Luz and Barèges, the Bastan beside the road with a mill, an old hump-backed bridge, a chapel, a sawmill and a forge, avalanche walls, then no tree above Super-Barèges; the whole last climb ahead under coloured smoke, a flock across the road, coped walls and crowds, and the Pic du Midi with its observatory over the pass.

@@ -7,29 +7,29 @@
    {
     "id": "molino",
     "name": "Molino Canyon",
-    "lat": 32.336847,
-    "lon": -110.690742,
+    "lat": 32.343979,
+    "lon": -110.703799,
     "r": 80
    },
    {
     "id": "windy",
     "name": "Windy Point",
-    "lat": 32.368575,
-    "lon": -110.716642,
+    "lat": 32.36813,
+    "lon": -110.716541,
     "r": 80
    },
    {
     "id": "palisades",
     "name": "Palisades",
-    "lat": 32.410748,
-    "lon": -110.714549,
+    "lat": 32.394732,
+    "lon": -110.704984,
     "r": 80
    },
    {
     "id": "summerhaven",
     "name": "Summerhaven",
-    "lat": 32.441493,
-    "lon": -110.759501,
+    "lat": 32.409313,
+    "lon": -110.738906,
     "r": 80
    }
   ],
@@ -37,8 +37,8 @@
    {
     "id": "finish",
     "name": "Finish, Mount Lemmon",
-    "lat": 32.440743,
-    "lon": -110.758906,
+    "lat": 32.413948,
+    "lon": -110.738221,
     "r": 40
    }
   ]
@@ -115,13 +115,13 @@
    }
   },
   {
-   "id": "lemmon-ride-42",
+   "id": "lemmon-ride-26",
    "name": "Big day out in Mount Lemmon",
-   "description": "Ride 42 km in Mount Lemmon in one ride",
+   "description": "Ride 26 km in Mount Lemmon in one ride",
    "icon": "distance",
    "criteria": {
     "type": "distance",
-    "km": 42,
+    "km": 26,
     "scope": "ride"
    }
   },
@@ -146,6 +146,14 @@
     "km": 500,
     "scope": "total"
    }
+  }
+ ],
+ "retired": [
+  {
+   "id": "lemmon-ride-42",
+   "name": "Big day out in Mount Lemmon",
+   "description": "Ride 42 km in Mount Lemmon in one ride",
+   "icon": "distance"
   }
  ]
 }
