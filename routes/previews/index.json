@@ -1,8 +1,8 @@
 {
  "format": "bikefree-previews-1",
  "size": "480x270",
- "images": 183,
- "bytes": 3256800,
+ "images": 193,
+ "bytes": 3422518,
  "routes": {
   "alpedhuez": [
    {
@@ -151,6 +151,20 @@
     "role": "start",
     "atM": 20,
     "v": "39982008"
+   },
+   {
+    "file": "bigsur-15390-bixby-creek-bridge.webp",
+    "caption": "Highlight · Bixby Creek Bridge",
+    "role": "highlight",
+    "atM": 15393,
+    "v": "377b3e8d"
+   },
+   {
+    "file": "bigsur-20850.webp",
+    "caption": "Highlight · Little Sur River",
+    "role": "highlight",
+    "atM": 20850,
+    "v": "fba9e794"
    }
   ],
   "capepoint": [
@@ -394,8 +408,15 @@
     "v": "43d7a74f"
    },
    {
+    "file": "dalsnibba-3730.webp",
+    "caption": "Highlight · Flydalsjuvet",
+    "role": "highlight",
+    "atM": 3730,
+    "v": "c4bfa013"
+   },
+   {
     "file": "dalsnibba-18150.webp",
-    "caption": "Climb · 14 %",
+    "caption": "Climb · Dalsnibba, 14 %",
     "role": "climb",
     "atM": 18150,
     "v": "d7f825a3"
@@ -408,6 +429,13 @@
     "role": "start",
     "atM": 20,
     "v": "e3b58705"
+   },
+   {
+    "file": "deathroad-22700-puente-rio-carmen.webp",
+    "caption": "Highlight · Puente Río Carmen",
+    "role": "highlight",
+    "atM": 22700,
+    "v": "2ea9a082"
    },
    {
     "file": "deathroad-27040.webp",
@@ -490,6 +518,13 @@
     "v": "199a787b"
    },
    {
+    "file": "furka-13830.webp",
+    "caption": "Highlight · Belvédère",
+    "role": "highlight",
+    "atM": 13830,
+    "v": "5582e25b"
+   },
+   {
     "file": "furka-4720.webp",
     "caption": "Climb · 11 %",
     "role": "climb",
@@ -538,6 +573,13 @@
     "v": "b74f2251"
    },
    {
+    "file": "goingtothesun-20640.webp",
+    "caption": "Highlight · Logan Pass",
+    "role": "highlight",
+    "atM": 20640,
+    "v": "8fd5e6fb"
+   },
+   {
     "file": "goingtothesun-15630.webp",
     "caption": "Climb · 8 %",
     "role": "climb",
@@ -564,7 +606,7 @@
   "hetchhetchy": [
    {
     "file": "hetchhetchy-20.webp",
-    "caption": "Start · the dam",
+    "caption": "Start · O'Shaughnessy Dam",
     "role": "start",
     "atM": 20,
     "v": "4f5ea32b"
@@ -743,7 +785,7 @@
    },
    {
     "file": "madrid-930.webp",
-    "caption": "Highlight · Recoletos",
+    "caption": "Highlight · Colón",
     "role": "highlight",
     "atM": 930,
     "v": "3d1e7f8f"
@@ -759,10 +801,17 @@
   "marrakech": [
    {
     "file": "marrakech-20.webp",
-    "caption": "Start · Jemaa el-Fna",
+    "caption": "Start · La Koutoubia",
     "role": "start",
     "atM": 20,
     "v": "2d19d43c"
+   },
+   {
+    "file": "marrakech-1680.webp",
+    "caption": "Highlight · Bab Doukkala",
+    "role": "highlight",
+    "atM": 1680,
+    "v": "47ff51f5"
    },
    {
     "file": "marrakech-4700.webp",
@@ -812,7 +861,7 @@
    },
    {
     "file": "meteora-3600.webp",
-    "caption": "Climb · The gate, 10 %",
+    "caption": "Climb · Great Meteoron, 10 %",
     "role": "climb",
     "atM": 3600,
     "v": "bc3d5642"
@@ -1072,6 +1121,13 @@
     "v": "8660d8d7"
    },
    {
+    "file": "santorini-4190.webp",
+    "caption": "Highlight · The rim",
+    "role": "highlight",
+    "atM": 4190,
+    "v": "4e920764"
+   },
+   {
     "file": "santorini-10930.webp",
     "caption": "Highlight · Ημεροβίγλι|Imerovigli",
     "role": "highlight",
@@ -1304,8 +1360,15 @@
     "v": "456c915e"
    },
    {
+    "file": "transfagarasan-23020.webp",
+    "caption": "Highlight · Bâlea Cascadă",
+    "role": "highlight",
+    "atM": 23020,
+    "v": "9c00df95"
+   },
+   {
     "file": "transfagarasan-28570.webp",
-    "caption": "Climb · Serpentinele, 11 %",
+    "caption": "Climb · The hairpins, 11 %",
     "role": "climb",
     "atM": 28570,
     "v": "96fc6637"
@@ -1405,6 +1468,13 @@
     "role": "start",
     "atM": 20,
     "v": "5e4317a5"
+   },
+   {
+    "file": "vallesagrado-18460.webp",
+    "caption": "Highlight · Punku Punku",
+    "role": "highlight",
+    "atM": 18460,
+    "v": "35283629"
    },
    {
     "file": "vallesagrado-8930.webp",

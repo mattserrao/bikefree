@@ -199,7 +199,7 @@ def main():
     for path, names in TAKEN.items():
         q = json.load(open(P(path)))
         for n in names: d['assets'][n] = q['assets'][n]; [d[k].__setitem__(n, q[k][n]) for k in ('glow', 'reach', 'foot') if n in q.get(k, {})]
-    open(f, 'w').write(json.dumps(d, separators=(',', ':'), ensure_ascii=False)); import gzip; print(len(d['assets']), 'things', os.path.getsize(f) // 1024, 'KB,', len(gzip.compress(open(f, 'rb').read(), 6)) // 1024, 'zipped')
+    open(f, 'w').write(json.dumps(d, separators=(',', ':'), ensure_ascii=False)); print(len(d["assets"]), "things", os.path.getsize(f) // 1024, "KB")
     q = json.load(open(P('models/maghreb/sahara.json'))); keep = ('ma_souk', 'ma_dar', 'ma_darh', 'ma_mur'); q['assets'] = {n: a for n, a in q['assets'].items() if n.split('-')[0] in keep}; g = P('models/merzouga/old.json'); open(g, 'w').write(json.dumps(q, separators=(',', ':'), ensure_ascii=False)); print('old', os.path.getsize(g) // 1024, 'KB', [k for k in q if k != 'assets'])
     if '-v' in sys.argv: print({n: [len(f_(k).I) // 3 for k in (0, 1)] for n, f_ in EXTRA.items()})
 
