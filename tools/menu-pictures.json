@@ -103,7 +103,7 @@
  "hunza": "engine:s=25260,eye=25150/2/4,at=25900/50/260,fov=52",
  "songkul": "engine:s=30160",
  "nuwaraeliya": "9000",
- "buttevalley": "9300",
+ "buttevalley": "engine:s=11980,eye=11980/2/2.4,at=12050/-22/14,fov=55",
  "kanab": "11780",
  "eriecanal": "2660",
  "skaneateles": "20600",
