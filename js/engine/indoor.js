@@ -22,7 +22,7 @@ uniform float uHouse, uSpotK, uGala, uHallT; uniform vec3 uHallRider, uTint[4]; 
 vec3 sideTint(vec3 w){ float e = smoothstep(45., 125., w.x), v = smoothstep(45., 125., -w.x), n = smoothstep(14., -14., w.z); return mix(mix(mix(uTint[2], uTint[0], n), uTint[1], e), uTint[3], v); }
 /** 1 inside the tunnel under the bridge, soft at its ends. */
 float inTunnel(vec3 w){ float a = abs(dot(w.xz, uTunA.xy)), d = abs(dot(w.xz, uTunA.zw)); return smoothstep(uTunB.x + 5., uTunB.x - 4., a) * step(d, uTunB.y + .35) * step(w.y, uTunB.z - .12); }
-vec3 TUN_C(){ return mix(vec3(1., .66, .34), vec3(1., .52, .30), uGala); }
+vec3 TUN_C(){ return mix(vec3(1., .86, .68), vec3(1., .78, .54), uGala); }
 /** The haze of a full hall. */
 vec3 haze(vec3 c, vec3 w){ float L = distance(w, cameraPosition), f = (1. - exp(-max(L - 14., 0.) * .0021)) * (1. - .8 * inTunnel(cameraPosition)); vec3 h = mix(vec3(.050, .052, .060), sideTint(w) * .16, .55) * (.42 + .58 * uHouse) * (1. + .5 * uGala); return mix(c, h, f); }`;
 
@@ -43,9 +43,9 @@ export function indoor(mat, o = {}) {
         { vec3 N = inverseTransformDirection(normal, viewMatrix), D = material.diffuseColor * RECIPROCAL_PI; float tun = inTunnel(vW), shade = hRaw.g > 1e-4 ? clamp(hKey.g / hRaw.g, 0., 1.) : 1., open = mix(1., .10, tun) * mix(.30, 1., uHouse);
           reflectedLight.indirectDiffuse *= open * house; reflectedLight.indirectSpecular *= open * house;
           // each side's own colour on what stands there
-          reflectedLight.indirectDiffuse += D * sideTint(vW) * wash * (1. - tun) * (.55 + .45 * abs(N.y)) * (.42 + .30 * (1. - uHouse) + .75 * uGala);
+          reflectedLight.indirectDiffuse += D * sideTint(vW) * wash * (1. - tun) * (.55 + .45 * abs(N.y)) * (.42 * mix(.55, 1., uHouse) + .62 * uGala);
           // the tunnel's two lines of light along its upper corners and the glow off its walls
-          if (tun > 0.) { float d = dot(vW.xz, uTunA.zw); vec3 L1 = vec3(uTunA.z, 0., uTunA.w), T = vec3(0.); for (int i = 0; i < 2; i++) { float s = i == 0 ? 1. : -1.; vec2 q = vec2(s * (uTunB.y - .35) - d, uTunB.z - 1. - vW.y); float r2 = dot(q, q) + .5; vec3 dir = normalize(L1 * q.x + vec3(0., q.y, 0.)); T += TUN_C() * (.25 + .75 * max(dot(N, dir), 0.)) * 5.2 / r2; } reflectedLight.indirectDiffuse += D * T * tun * (.8 + .5 * uGala) * mix(.72, 1., shade); }
+          if (tun > 0.) { float d = dot(vW.xz, uTunA.zw); vec3 L1 = vec3(uTunA.z, 0., uTunA.w), T = vec3(0.); for (int i = 0; i < 2; i++) { float s = i == 0 ? 1. : -1.; vec2 q = vec2(s * (uTunB.y - .35) - d, uTunB.z - 1. - vW.y); float r2 = dot(q, q) + .5; vec3 dir = normalize(L1 * q.x + vec3(0., q.y, 0.)); T += TUN_C() * (.42 + .58 * max(dot(N, dir), 0.)) * 11.5 / r2; } reflectedLight.indirectDiffuse += D * T * tun * (.8 + .5 * uGala) * mix(.72, 1., shade); }
           // the spotlight that keeps with you
           if (uSpotK > 0.) { vec3 q = vW - uHallRider; float r = length(q.xz - vec2(0.)), pool = smoothstep(6.2, 3.4, r) * smoothstep(5., 2.6, abs(q.y)) * (1. - tun); reflectedLight.directDiffuse += D * vec3(1., .955, .88) * pool * uSpotK * 4.4 * (.35 + .65 * max(N.y, 0.)) * mix(.32, 1., shade); } }`)
       .replace(anchor('#include <emissivemap_fragment>'), '#include <emissivemap_fragment>\ntotalEmissiveRadiance += glow;')
@@ -64,7 +64,7 @@ export function dressFor(group, { cast = false } = {}) {
 /** What the glossy things mirror and what fills the shade: a rough model of the hall, drawn once: dark walls, rows of lamps, a warm floor. */
 export function hallEnvironment(renderer, { lamps = 5 } = {}) {
   const S = new THREE.Scene(), B = (w, h, d, x, y, z, c, k = 1) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(k), side: THREE.DoubleSide })); m.position.set(x, y, z); S.add(m); return m; };
-  B(120, .1, 90, 0, -3, 0, '#8a6238', .55); B(120, 24, 90, 0, 9, 0, '#3a4252', .55); B(119, .1, 89, 0, 20, 0, '#6a5236', .45);
+  B(120, .1, 90, 0, -3, 0, '#85745e', .55); B(120, 24, 90, 0, 9, 0, '#3a4252', .55); B(119, .1, 89, 0, 20, 0, '#5e564c', .55);
   for (let i = -lamps; i <= lamps; i++) for (let j = -3; j <= 3; j++) B(6, .2, .9, i * 9, 15.5, j * 10, '#fff2dc', 26);
   const P = new THREE.PMREMGenerator(renderer), t = P.fromScene(S, .012, .1, 300); P.dispose(); S.traverse((o) => { o.geometry?.dispose(); o.material?.dispose(); }); return t;
 }

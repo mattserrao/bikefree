@@ -241,7 +241,7 @@ export class VelodromeWorld {
     K.show.tick(step, this.show, this._cheerT > 0 ? 1 : 0); K.dress.tick(step); this._life = step;
   }
   /** The people, once the camera is where it will be. */
-  _updateLife() { inView.frame(this.camera); this.crowd?.tick(this._life || 0, this.camera, this.rider.group.position, this.roar, this.want === 'test' ? .35 : 1); this.infield?.tick(this._life || 0, this.camera); }
+  _updateLife() { inView.frame(this.camera); this.crowd?.tick(this._life || 0, this.camera, this.rider.group.position, this.roar, this.want === 'test' ? .35 : 1, reachAt(this.p * this.k)); this.infield?.tick(this._life || 0, this.camera); }
   _updateCamera(riderPos, flat, fwd, dt) {
     let K = CAMERAS[this.camKey] || CHASE;
     // ([1.5.0] a phone held upright: higher and a little further back, so the banking reads)
@@ -283,6 +283,8 @@ export class VelodromeWorld {
 }
 const _a = {}, _b = {}, _c = {}, _t = {};
 
+/** Out of the tunnel and up to the line the wave runs far ahead of you: the roar of the finish straight. */
+const reachAt = (s) => { const u = ((s - (LAP_M - 24)) % LAP_M + LAP_M) % LAP_M; return u < 112 ? 2.3 : 1; };
 /** A box rider until the model loads. */
 function standIn() {
   const group = new THREE.Group(); group.name = 'rider';

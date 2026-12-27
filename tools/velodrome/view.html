@@ -17,6 +17,7 @@ for (let i = 0; i < 10; i++) { step(); await new Promise((r) => setTimeout(r, 60
 const at = ([m, d, h]) => { const p = surfaceAt(m, Math.max(-3.5, Math.min(3.5, d)), {}), t = trackAt(m), k = d - Math.max(-3.5, Math.min(3.5, d)); return new THREE.Vector3(p.x - t.hz * k, p.y + h, p.z + t.hx * k); };
 window.shot = async (o = {}) => {
   show = o.show || {}; call = show.call || ''; togo = show.togo ?? 6; w.setMood(o.mood || 'normal'); if (o.s != null) s = o.s;
+  w.scene.traverse((q) => { if (q.userData.was != null) { q.visible = q.userData.was; delete q.userData.was; } if (o.hide && q.name && new RegExp(o.hide).test(q.name)) { q.userData.was = q.visible; q.visible = false; } });
   w.p = s / w.k; w._camInit = false; const was = w._updateCamera, n = o.n || 14;
   if (o.eye || o.xyz) w._updateCamera = () => { const c = w.camera; c.fov = o.fov || 58; c.position.copy(o.eye ? at(o.eye) : new THREE.Vector3(...o.xyz)); c.updateProjectionMatrix(); c.lookAt(o.at ? at(o.at) : new THREE.Vector3(...o.to)); };
   else if (o.yaw) w._updateCamera = (...a) => { was.apply(w, a); const c = w.camera, f = c.getWorldDirection(new THREE.Vector3()).applyAxisAngle(new THREE.Vector3(0, 1, 0), -o.yaw * Math.PI / 180); f.y = o.pitch || 0; c.lookAt(c.position.clone().add(f)); };
