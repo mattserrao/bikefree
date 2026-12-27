@@ -2,29 +2,29 @@
  "format": "bikefree-previews-1",
  "size": "480x270",
  "images": 193,
- "bytes": 3395704,
+ "bytes": 3399262,
  "routes": {
   "alpedhuez": [
    {
-    "file": "alpedhuez-20.webp",
+    "file": "alpedhuez-60.webp",
     "caption": "Start · Gap",
     "role": "start",
-    "atM": 20,
-    "v": "1d99ff02"
+    "atM": 60,
+    "v": "cdd5ffc6"
    },
    {
-    "file": "alpedhuez-3150.webp",
-    "caption": "Highlight · Col Bayard",
+    "file": "alpedhuez-120640.webp",
+    "caption": "Highlight · bend 7",
     "role": "highlight",
-    "atM": 3150,
-    "v": "fa689630"
+    "atM": 120640,
+    "v": "72f2d7d2"
    },
    {
-    "file": "alpedhuez-23320.webp",
-    "caption": "Climb · Col du Noyer, 14 %",
-    "role": "climb",
-    "atM": 23320,
-    "v": "10177b02"
+    "file": "alpedhuez-112330.webp",
+    "caption": "Highlight · the 21 bends from Le Bourg-d'Oisans",
+    "role": "highlight",
+    "atM": 112330,
+    "v": "7e4be3b6"
    }
   ],
   "amalfi": [
