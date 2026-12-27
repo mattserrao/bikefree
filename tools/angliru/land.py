@@ -3,7 +3,7 @@
 
 def apply(S, api):
     S['relief'] = {'amount': 0, 'drama': .3, 'sharpen': .8, 'gullyM': 460, 'depth': .2, 'clearM': [45, 260]}
-    S['groundMesh'] = {'fineCells': 48, 'fineRoad': True, 'easeM': [7, 26], 'wallFeet': True, 'abreast': True}
+    S['groundMesh'] = {'fineCells': 48, 'fineRoad': True, 'easeM': [5.5, 16], 'wallFeet': True, 'abreast': True}
     S['switchbacks'] = False; S.pop('hairpinWalls', None)
     S['rocks'] = {**(S.get('rocks') or {}), 'kind': 'karst', 'amount': .6, 'sizeM': 10, 'veg': .7, 'crags': 0, 'cutFace': 0}
     S['road']['narrow'] = {'k': .60, 'keep': [[0, 5480], [12960, round(api['END'])]], 'easeM': 140}; S['road']['zones'][1]['toM'] = 13110; S['road']['zones'][0]['toM'] = 5480; S['road']['zones'][1]['fromM'] = 5480

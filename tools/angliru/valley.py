@@ -17,12 +17,13 @@ def apply(S, api):
         q = W.level(m, sd, l, r, 70, most, 16)
         if not q: return print('no level ground for', a, m, sd)
         S['place'].append(put_(a, q[0], sd, q[1], clearM=r + 3, unlessBuilt=r)); return q
-    for m, sd, l in ((620, 'right', 15), (1180, 'left', 14), (1860, 'left', 14), (2700, 'left', 14), (3040, 'left', 14), (3340, 'right', 15), (3600, 'left', 15), (4250, 'left', 14), (5380, 'left', 14), (5660, 'left', 17)): house('es_horreo', m, sd, l, 5)
+    for m, sd, l in ((620, 'right', 15), (1180, 'left', 14), (1860, 'left', 14), (2700, 'left', 14), (3040, 'left', 14), (3340, 'right', 14), (3600, 'left', 15), (4250, 'left', 14), (5380, 'left', 14), (5660, 'left', 17)): house('es_horreo', m, sd, l, 5, .7)
     for m, sd, l in ((700, 'left', 19), (1220, 'left', 20), (1560, 'left', 17), (1960, 'left', 20), (4790, 'right', 20)): house('es_caseria', m, sd, l, 7, 3.6)
     house('es_sidreria', P.VIAP - 20, 'left', 13, 7); S['place'].append(put_('es_fuente', 1700, 'right', 7.2, clearM=3)); S['place'].append(put_('es_fuente', P.VIAP + 96, 'left', 11, clearM=4))
     # ---- the mill in the oak wood, the woodcutters' stacks, the birch chapel
     B = P.brook(); S['streams'] = [{'name': 'Reguero de la Juncar', 'path': [[round(float(v), 7) for v in W.latlon(a[0], a[1])] for a in B[::2]], 'widthM': 4.2, 'minRoadM': 0, 'roadKeepM': 8, 'belowRoadM': 1.8, 'bedM': .5, 'color': '#4f7a72', 'bank': False, 'beck': .3}]
-    it('tm_moulin', P.MILL, 'left', 24, y=round(W.ele(P.MILL) - 1.9, 2), face='road'); T.append({'asset': 'sv_wasserrad', 'atM': P.MILL + 5.6, 'side': 'left', 'lat': 18.1, 'face': 'road', 'foot': False, 'y': round(W.ele(P.MILL) - 1.3, 2), 'spin': {'rpm': 4.5, 'up': 0}}); people(S, (P.MILL - 16, 'left', [5.6, 7.4], 10, 4, 'cheer', 'road'))
+    it('tm_moulin', P.MILL, 'left', 24, y=round(W.ele(P.MILL) - 1.9, 2), face='road'); T.append({'asset': 'sv_wasserrad', 'atM': P.MILL + 3.6, 'side': 'left', 'lat': 18.1, 'face': 'road', 'foot': False, 'y': round(W.ele(P.MILL) - 1.3, 2), 'spin': {'rpm': 4.5, 'up': 0}}); people(S, (P.MILL - 16, 'left', [5.6, 7.4], 10, 4, 'cheer', 'road'))
+    for m, l, k in ((4060, -15.6, 1), (4063, -18.4, 1), (4066, -16.6, 0)): it(f'an_roca{k}', m, 'left', -l, rot=m * 53 % 360, up=-.3, foot=False)      # (the brook comes out between these)
     R = random.Random(9)
     for i in range(16): m = 3800 + 23 * i + R.uniform(-8, 8); it(f'an_roca{R.choice((0, 0, 1))}', m, 'left', float(np.interp(m, [q[0] for q in P.BROOK], [-q[1] for q in P.BROOK])) + R.uniform(-3.4, 3.4), rot=R.randrange(360), scale=round(R.uniform(.55, .95), 2), up=-.35, foot=False)
     for m, sd in ((900, 'right'), (2480, 'right'), (3850, 'right'), (4480, 'left'), (7420, 'right')): put('tf_busteni', m, sd, 9, 3, 2.4, 50)

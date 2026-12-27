@@ -4,6 +4,7 @@ Run after  python3 tools/relief.py angliru  (it refuses a second time):   python
 import math, os, sys
 import numpy as np
 from scipy import ndimage
+from scipy.ndimage import map_coordinates
 from scipy.spatial import cKDTree
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from angliru import plan as P, way as W
@@ -49,17 +50,23 @@ def shape(h, la, lo):
     cap = road + .5 + np.interp(r, [0, 7, 14, 40, 90], [0, 0, 2.6, 13, 34]) * (1 + .16 * noise(x, z, 60, 3)); k = S(95, 45, r) * zone(m, 560, 8900, 60); h = h + (np.minimum(h, cap) - h) * k * .9
     # ---- the meadows above the cloud, the same a little steeper
     cap = road + .5 + np.interp(r, [0, 7, 14, 40, 90], [0, .2, 4.0, 19, 46]) * (1 + .2 * noise(x, z, 50, 5)); k = S(95, 45, r) * zone(m, 8960, 10290, 40); h = h + (np.minimum(h, cap) - h) * k * .8
+    # ---- the last shoulder before the top: grass, not grey banks
+    cap = road + .4 + np.interp(r, [0, 7, 14, 40, 90], [0, .2, 3.0, 15, 40]) * (1 + .2 * noise(x, z, 50, 5)); k = S(95, 45, r) * zone(m, 12440, 12960, 40); h = h + (np.minimum(h, cap) - h) * k * .92
+    # ---- the rock over the road: bulges and hollows, not a curtain's even folds
+    for (a, b), F in FACES: k = zone(m, a, b, 26) * (side > 0) * S(5.5, 8, r) * S(66, 46, r); g = road + map_coordinates(F, [m - a + 80, np.maximum(0, r - (8.5 if a < 11000 else 4)) / 2], order=1, mode='nearest').reshape(h.shape) * (1 + .22 * noise(x, z, 34, 7)); h = h + (g - h) * k
     # ---- the Cueña: its left side falls away from four metres out, so that the eye goes down over it
     a, b = P.CUENA; k = zone(m, a + 14, b + 60, 24) * (side < 0) * S(60, 24, r); low = road - np.interp(r, [0, 4.2, 8, 16, 30, 60], [0, .15, 2.4, 7.4, 16, 32]); h = h + (np.minimum(h, low) - h) * k
-    h = brook(h, x, z, r); h = fan(h, x, z, r); h = pads(h, x, z, m)
+    h = brook(h, x, z, r); X, Z = W.plan(P.MILL, -27); d = np.hypot(x - X, z - Z); k = S(17, 7.5, d); h = np.where(k > 0, h + (np.maximum(h, W.ele(P.MILL) - 1.75) - h) * k, h); h = fan(h, x, z, r); h = pads(h, x, z, m)
+    k = S(15, 7, r) * zone(m, 10600, 10710, 20) * (side > 0); h = h + (road + .1 - h) * k
     return h + (road - .13 - h) * S(8.6, 4.4, r)      # (and last the road's own bed)
 
 
-RISE = None
+RISE, FACES = None, []
 def main():
     global RISE
     G = Grid(PATH); assert NOTE not in G.H.get('provenance', {}).get('edits', []), 'already shaped: run tools/relief.py angliru first'
     f = W.sampler(G); q = 15.; RISE = ndimage.gaussian_filter1d(f(W.X - W.FZ * q, W.Z + W.FX * q) - f(W.X + W.FZ * q, W.Z - W.FX * q), 7).tolist()
+    for a, b in ((10540, 10770), (11280, 11412)): i = np.arange(a - 80, b + 81); FACES.append(((a, b), ndimage.gaussian_filter(np.stack([f(W.X[i] - W.FZ[i] * q, W.Z[i] + W.FX[i] * q) - W.Y[i] for q in range(0, 62, 2)], 1), (24, 4.2), mode='nearest')))      # (what lies over the road there, evened along it, its foot a curve: the grid's cells are ten metres, and a sharp foot comes out of them in pleats)
     G.each(lambda h, la, lo: shape(np.array(h, float), *(np.broadcast_to(v, np.shape(h)).copy() for v in (la, lo)))); G.save(NOTE)
 
 

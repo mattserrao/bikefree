@@ -15,16 +15,17 @@ BENDS = (1825, 2192, 2394, 3134, 3196, 3302, 3706, 3921, 4525, 6727, 6861, 7025,
 TOWERS = [('bruxa', 7655, 14, 5.6, 19, 151, 3), ('bruxo', 7702, -13.5, 4.6, 14, 157, 2), ('vieya', 8150, 14.5, 6.2, 22, 163, 4),
           ('picona', 9668, 15.5, 6.5, 24, 11, 4), ('piconb', 9726, 14.5, 5.0, 17, 23, 3), ('piconc', 9612, -17, 5.0, 15, 31, 2),
           ('aguja', 10812, 17, 7.0, 31, 41, 5), ('fraile', 10905, 15, 5.0, 21, 53, 3), ('monja', 11140, 16, 5.6, 24, 61, 3), ('dedo', 11352, -13, 4.6, 19, 71, 2),
-          ('torrea', 11510, -15, 6.2, 26, 83, 4), ('torreb', 11690, 15, 6.0, 23, 97, 3), ('torrec', 11884, -14.5, 5.4, 20, 103, 3), ('hermano', 12040, 15, 5.2, 18, 113, 3), ('centinela', 12262, 17, 6.4, 25, 127, 4), ('perro', 12580, -20, 5.4, 12, 131, 4)]
+          ('torrea', 11510, -15, 6.2, 26, 83, 4), ('torreb', 11690, 15, 6.0, 23, 97, 3), ('torrec', 11884, -14.5, 5.4, 20, 103, 3), ('hermano', 12040, 15, 5.2, 18, 113, 3), ('centinela', 12262, 17, 6.4, 25, 127, 4), ('perro', 12604, -19, 5.0, 12, 131, 4),
+          ('fina', 13040, -15.5, 4.6, 21, 137, 3), ('finb', 13046, 17, 5.2, 26, 139, 4)]      # (the last two: needles the road runs out between)
 
 # level ground beside the road: from, to, metres right of it from, to, over the road, how wide its slope
-PADS = [(VIAP - 60, VIAP + 130, -34, -4, -.18, 22), (VIAP - 40, VIAP + 90, 4, 30, -.18, 18), (12930, END + 40, -26, 30, -.14, 22)]
+PADS = [(VIAP - 60, VIAP + 130, -34, -4, -.18, 22), (VIAP - 40, VIAP + 90, 4, 30, -.18, 18), (12930, END + 40, -26, 30, -.14, 22)] + [(m - 6, m + 6, *((-20, -8) if g < 0 else (8, 21)), .1, 13) for m, g in ((1860, -1), (2700, -1), (3040, -1), (3340, 1), (3600, -1), (4250, -1))]      # (the last: a granary's own ground)
 # lines of sight kept open: the eye (metre, metres over the road), the stretch of road it looks at
 EYES = [((9240, 3.2), (10356, 10720)), ((9640, 3.2), (10356, 10720)), ((10470, 6), (8760, 10040)), ((10530, 6), (8760, 10160)), ((10580, 7), (8800, 10160))]
 WALL = (10772, 10924)              # the goats' wall over the end of the Cueña: from, to
 # the brook in the oak wood: metre, metres right of the road (minus: left), half the bed's width, how far the water lies under the road; it runs down with the road, so against the ride
-BROOK = [(3752, -74, 2.0, 11), (3790, -38, 2.2, 5.4), (3840, -19, 2.4, 3.0), (3960, -16.5, 2.4, 2.4), (4060, -16.5, 2.4, 2.4), (4130, -21, 2.3, 2.6), (4176, -40, 2.1, 3.6), (4200, -70, 2.0, 5.0)]
-MILL = 4040
+BROOK = [(3752, -74, 2.0, 11), (3790, -38, 2.2, 5.4), (3840, -19, 2.4, 3.0), (3960, -16.5, 2.4, 2.4), (4048, -16.5, 2.4, 2.4), (4062, -17.5, 1.6, 2.3)]
+MILL = 4040; MAJADA = 11990
 
 
 def brook():
