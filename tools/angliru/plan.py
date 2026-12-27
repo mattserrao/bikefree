@@ -20,7 +20,7 @@ TOWERS = [('bruxa', 7655, 14, 5.6, 19, 151, 3), ('bruxo', 7702, -13.5, 4.6, 14, 
 # level ground beside the road: from, to, metres right of it from, to, over the road, how wide its slope
 PADS = [(VIAP - 60, VIAP + 130, -34, -4, -.18, 22), (VIAP - 40, VIAP + 90, 4, 30, -.18, 18), (12930, END + 40, -26, 30, -.14, 22)]
 # lines of sight kept open: the eye (metre, metres over the road), the stretch of road it looks at
-EYES = [((8720, 3.2), (10356, 10720)), ((8880, 3.2), (10356, 10720)), ((9240, 3.2), (10356, 10720)), ((9640, 3.2), (10356, 10720)), ((10470, 6), (8760, 10040)), ((10530, 6), (8760, 10160)), ((10580, 7), (8800, 10160))]
+EYES = [((9240, 3.2), (10356, 10720)), ((9640, 3.2), (10356, 10720)), ((10470, 6), (8760, 10040)), ((10530, 6), (8760, 10160)), ((10580, 7), (8800, 10160))]
 WALL = (10772, 10924)              # the goats' wall over the end of the Cueña: from, to
 # the brook in the oak wood: metre, metres right of the road (minus: left), half the bed's width, how far the water lies under the road; it runs down with the road, so against the ride
 BROOK = [(3752, -74, 2.0, 11), (3790, -38, 2.2, 5.4), (3840, -19, 2.4, 3.0), (3960, -16.5, 2.4, 2.4), (4060, -16.5, 2.4, 2.4), (4130, -21, 2.3, 2.6), (4176, -40, 2.1, 3.6), (4200, -70, 2.0, 5.0)]
