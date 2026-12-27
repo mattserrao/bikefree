@@ -17,6 +17,11 @@ test('a train may have a line of its own across a corner of the road', () => {
 test('the freight train: no key in disorder, it leaves before its line ends', () => {
   for (let i = 1; i < T.line.length; i++) assert.ok(T.line[i][0] > T.line[i - 1][0]); assert.ok(T.setOutM > T.fromM && T.leaveM < T.toM && T.cars.length > 20); for (const q of T.line) assert.ok(q[2] > 30);
 });
+test('the railway never comes near the road, its bends eased too', () => {
+  const R = JSON.parse(readFileSync(new URL('../tools/buttevalley/road.json', import.meta.url), 'utf8')), k = 6378137 * Math.PI / 180, kx = k * Math.cos(37.045 * Math.PI / 180), X = R.rows.map((q) => [(q[1] + 112.46) * kx, -(q[0] - 37.045) * k]);
+  const frameAt = (s) => { const i = Math.min(X.length - 2, Math.round(s / R.stepM)), [x, z] = X[i], dx = X[i + 1][0] - x, dz = X[i + 1][1] - z, l = Math.hypot(dx, dz); return { x, z, fx: dx / l, fz: dz / l }; };
+  const near = Math.min(...ownLine(T, frameAt).map((p) => Math.min(...X.map(([x, z]) => Math.hypot(p.x - x, p.z - z))))); assert.ok(near > 30, `${near} m`);
+});
 test('wild horses run beside the rider and are in the kit; no other route has them yet', () => {
   for (const k of S.stampede[0].kind) assert.ok(ANIMALS[k], k); assert.ok(S.stampede[0].kind.every((k) => k.startsWith('mustang')));
 });

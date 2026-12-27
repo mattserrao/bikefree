@@ -84,7 +84,7 @@ def cliff(F, name, c, seed, step, rows):
         a, z = round(i * (len(m) - 1) / per), round((i + 1) * (len(m) - 1) / per); z = min(z + 8, len(m) - 1); q = slice(a, z + 1); h = (a + z) // 2; ox, oy, oz = float(X[h]), float(Y[h]), float(base[h]); R = F.rock(f'{name}{i}_vrachos', ox, oy, oz); put(F, R, np.stack([px[q] - ox, y[q] - oz, -(py[q] - oy)], -1), C[q], [(2, 2), (4, 3)])
 
 
-def wall(F, name, table, sd, seed, step=1.25, rows=44):
+def wall(F, name, table, sd, seed, step=1.42, rows=42):
     """a face of rock beside the road, on the road's own line, never nearer than plan.WALLS says less its bulges (least 6.6 m from the middle)"""
     a, z = table[0][0], table[-1][0]; m = np.arange(a, z + .1, step); g = lambda q, s: ndimage.gaussian_filter1d(q, s, mode='nearest'); foot, high = g(P.side(m, table, 1), 6), g(P.side(m, table, 2), 7); i = np.arange(len(W.M)); k = np.clip(m / W.STEP, 0, len(i) - 1); f = lambda q: np.interp(k, i, q)
     rx, ry = g(f(W.RX), 14), g(f(W.RY), 14); q = np.hypot(rx, ry); rx, ry = sd * rx / q, sd * ry / q; X, Y, H = f(W.X), f(W.Y), f(W.H); s = np.r_[0, np.cumsum(np.hypot(np.diff(X + rx * foot), np.diff(Y + ry * foot)))]; v = np.linspace(0, 1, rows) ** 1.15; V = np.repeat(v[None], len(m), 0); A = np.repeat(s[:, None], rows, 1)
