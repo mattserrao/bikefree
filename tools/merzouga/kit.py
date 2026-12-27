@@ -162,6 +162,19 @@ def rocks(k):
     return f
 for _k in range(4): thing(f'mz_rocks{_k}', 170, 0)(rocks(_k))
 
+def gara(k):
+    def f(far):      # a table mountain of the hamada, a quarter of its size: a skirt of scree, two hard beds, a flat top
+        m = M(90 + k); R = m.R; n = 36 if not far else 20; w = [1 + .16 * math.sin(2 * 6.2832 * i / n + k * 2.1) + .10 * math.sin(5 * 6.2832 * i / n + k) + R.uniform(-.035, .035) for i in range(n)]; L = (1.7, 1.1, 1.0)[k]; H = (13., 17., 10.)[k]
+        P_ = lambda i, q, y, j: (math.cos(i / n * 6.2832) * 40 * L * (1 + (w[i % n] - 1) * j) * q, y, math.sin(i / n * 6.2832) * 40 * (1 + (w[i % n] - 1) * j) * q)
+        B = [(1.0, -2.5, 1.0, None), (.80, .30 * H, 1.15, '#a8744f'), (.66, .58 * H, 1.3, '#9c6846'), (.645, .74 * H, 1.3, '#7a4a34'), (.60, .80 * H, 1.35, '#a26c49'), (.585, 1.0 * H, 1.35, '#6e4331')]
+        for (q0, y0, j0, _), (q1, y1, j1, c) in zip(B, B[1:]):
+            for i in range(n): m.quad(P_(i + 1, q0, y0, j0), P_(i, q0, y0, j0), P_(i, q1, y1, j1), P_(i + 1, q1, y1, j1), tint(c, R.uniform(.90, 1.10)))
+        q, y, j, _ = B[-1]
+        for i in range(n): b = P_(i, q, y, j); m.quad((0, y + .2, 0), P_(i + 1, q, y, j), b, b, '#b07c56')
+        return m
+    return f
+for _k in range(3): thing(f'mz_gara{_k}', 6000, 0)(gara(_k))
+
 TAKEN = {'models/marrakech/street.json': ['mk_lampsell', 'mk_rugs', 'mk_basketsell', 'mk_pots', 'mk_potstack', 'mk_cart', 'mk_carpetline', 'mk_tent', 'mk_torch', 'mk_tagines', 'mk_string', 'mk_goal'], 'models/tichka/street.json': ['dar0', 'dar3', 'dar4', 'dar7', 'stall1', 'stall3', 'ammonite', 'puits'], 'models/dades/street.json': ['kasc', 'kasruine', 'tour'], 'models/cairo/desert.json': ['ds_fire', 'ds_tuft0', 'ds_tuft1']}
 
 

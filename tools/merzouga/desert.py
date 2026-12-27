@@ -36,6 +36,8 @@ def apply(S, api):
     trees(S, 20230, 20480, 10, 8, 70, 'both', TA); put('mz_khaima0', 20560, 24, rot=10); put('mz_khaima1', 20586, 27, rot=-16); [put(f'mz_camel{i % 3}', 20610 + 6.5 * i, 15 + 3 * (i % 2), rot=70 + R.uniform(-14, 14), scale=1.15) for i in range(7)]; put.folk(20572, 13, 6, 10, 'talk')
     [put(f'mz_camel{i % 3}', 22080 + 7 * i, -(11 + 3 * (i % 2)), rot=95 + R.uniform(-10, 10), scale=1.15) for i in range(6)]; put.folk(22102, -8.2, 5, 9, 'sit', 'away')      # (inside it: a caravan waits, backs to the wind)
     S['roadDust'] = [{'fromM': 21500, 'toM': 22900, 'color': '#c89664', 'amount': 1, 'highM': 3.4, 'wideM': 9}, {'fromM': 27900, 'toM': 31300, 'color': '#e2ab7c', 'amount': .42, 'highM': .9, 'wideM': 8}, {'fromM': 33300, 'toM': 34700, 'color': '#e8b084', 'amount': .4, 'highM': .9, 'wideM': 8}]      # (sand that runs over the road)
+    # ---- the skyline of the open side: table mountains, one behind another, that turn slowly as one rides by; none where the sun goes down
+    for m, l, k, s, r in ((8900, 1350, 1, 5.2, 20), (9700, 720, 2, 5.6, 100), (10900, 1150, 1, 5., 50), (9900, 2100, 0, 7.5, 60), (11900, 900, 0, 4.4, 15), (12700, 1500, 1, 6.6, 80), (13900, 2300, 2, 8.5, 0), (15300, 1050, 2, 5.4, 40), (16300, 1700, 1, 7.4, 120), (17900, 1250, 0, 5.6, 70), (18900, 1900, 2, 8., 10), (20600, 1500, 1, 5.6, 45)): x, z = W.plan(m, l); put.at(f'mz_gara{k}', x, z, r, scale=s, foot=False)
     # ---- km 24.3–25.3: the lake
     lake(S, put, R)
     # ---- km 27.2 and on: the first sand
