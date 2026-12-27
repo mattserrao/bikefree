@@ -10,6 +10,7 @@ def apply(S, api):
     for l in D['landmarks']:
         if l['model'] == 'ow_buttes': continue
         if l['model'] == 'ow_landforms': l = {**l, 'cliffs': []}
+        if l['model'] == 'ow_frontier': l = {**l, 'church': False, 'wagon': [44, -34]}      # (the street has a chapel of its own)
         keep.append(l)
     json.dump({**D, 'landmarks': keep}, open(ROCKS, 'w'), separators=(',', ':'), ensure_ascii=False)
     S['sculptedRock'] = {'file': 'models/buttevalley/rock.bin.gz', 'nearM': 260, 'farM': 900, 'reachM': 14000, 'phone': {'_vrachosbeds': .24}}

@@ -22,7 +22,7 @@ test('the road ridden twice near km 6.7 and 10.2 has one height', () => {
   const E = [...text('routes/parks/buttevalley.gpx').matchAll(/<ele>([\d.-]+)/g)].map((m) => +m[1]); let n = 0; for (let i = 662; i < 682; i++) for (let j = 1008; j < 1030; j++) if (Math.hypot(P[i].x - P[j].x, P[i].z - P[j].z) < 7) { n++; assert.ok(Math.abs(E[i] - E[j]) < .35, `${i} ${j}: ${E[i]} ${E[j]}`); } assert.ok(n > 5);
 });
 test('the movie street stands on both sides of the last stretch; its church, tower and wagon keep off the road', () => {
-  const st = S.oldTown.stretches.at(-1), end = (P.length - 1) * 10, F = of('ow_frontier'); assert.ok(st.fromM > end - 260 && st.toM < end - 20); assert.ok(F.drive); for (const k of ['church', 'tower', 'wagon']) assert.ok(Math.abs(F[k][1]) >= 9, k);
+  const st = S.oldTown.stretches.at(-1), end = (P.length - 1) * 10, F = of('ow_frontier'); assert.ok(st.fromM > end - 260 && st.toM < end - 20); assert.ok(F.drive); assert.ok(S.place.some((p) => p.asset === 'by_chapel' && p.lateralM > 14)); for (const k of ['tower', 'wagon']) assert.ok(Math.abs(F[k][1]) >= 9, k);
 });
 test('gravel in the valley, tarmac before and after', () => {
   const at = (m) => S.road.zones.find((z) => m >= z.fromM && m < z.toM)?.surface; assert.notEqual(at(5000), 'gravel'); for (const m of [7500, 9700, 12500, 16000]) assert.equal(at(m), 'gravel'); assert.notEqual(at(18000), 'gravel');

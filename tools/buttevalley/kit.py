@@ -109,8 +109,43 @@ def screen(m):      # an old open-air cinema: the white screen on its frame, two
         for j in (0, 1): m.rod((-7 + i * 4.6, -.3, -9 - j * 5), (-7 + i * 4.6, 1.25, -9 - j * 5), .06, .05, 6, '#8f8a80'); m.box(-7 + i * 4.6, 1.15, -9 - j * 5, .5, .34, .24, '#4a5a5e')
     m.box(0, -.2, -.1, W_ - 1, 2.4, .12, '#7d2a20'); write(m, 'STARLIGHT DRIVE IN', 0, .75, -.2, 1.0, '#f2dfb4', most=16, px=9 if m.l < 1 else 6)
 
+def chapel(m):      # the film street's little church: white boards, a shingled roof, tall windows with light behind them, a porch, an open belfry with its bell
+    W_, L, H = 6.4, 11.0, 4.2; c = rgb('#e4ddd0'); n = (13, 7, 1)[m.l]
+    for i in range(n):
+        y0, y1 = -.6 + (H + .6) * i / n, -.6 + (H + .6) * (i + 1) / n; k = c * (.93 + .07 * (i % 2))
+        for x in (-W_ / 2, W_ / 2): m.quad((x, y0, 0), (x, y0, L), (x, y1, L), (x, y1, 0), k, both=True)
+        for z in (0, L): m.quad((-W_ / 2, y0, z), (W_ / 2, y0, z), (W_ / 2, y1, z), (-W_ / 2, y1, z), k, both=True)
+    for z in (0, L): m.quad((-W_ / 2, H, z), (W_ / 2, H, z), (0, H + 3.3, z), (0, H + 3.3, z), c, both=True)
+    for s in (-1, 1):
+        r = (9, 5, 1)[m.l]
+        for i in range(r): a, b = i / r, (i + 1) / r; m.quad((s * (W_ / 2 + .45) * (1 - a), H - .4 + 3.8 * a, -.5), (s * (W_ / 2 + .45) * (1 - a), H - .4 + 3.8 * a, L + .4), (s * (W_ / 2 + .45) * (1 - b), H - .4 + 3.8 * b, L + .4), (s * (W_ / 2 + .45) * (1 - b), H - .4 + 3.8 * b, -.5), rgb('#6b4a3a') * (.86 + .2 * ((i * 7) % 3) / 2), both=True)
+        for z in (2.2, 5.5, 8.8): x = s * (W_ / 2 + .03); m.quad((x, 1.3, z - .5), (x, 1.3, z + .5), (x, 3.2, z + .5), (x, 3.2, z - .5), '#ffcf84', .8, both=True); m.quad((x, 3.2, z - .5), (x, 3.2, z + .5), (x, 3.75, z), (x, 3.75, z), '#ffcf84', .8, both=True); [m.box(x, 1.2, z + q, .10, 2.1, .12, '#8a5a40') for q in (-.55, 0, .55)]; m.box(x, 2.2, z, .10, .09, 1.1, '#8a5a40')
+    m.box(0, 0, -.06, 1.7, 2.7, .12, '#7d2a20'); m.box(0, 0, -.12, .06, 2.7, .05, '#4a1a14'); m.box(0, 2.72, -.8, 2.8, .16, 1.7, '#6b4a3a'); [m.box(x, 0, -1.5, .16, 2.75, .16, c) for x in (-1.2, 1.2)]; m.box(0, -.4, -.9, 3.2, .55, 1.9, '#8a6a4c')
+    m.box(0, H + 1.6, 1.4, 2.1, 2.0, 2.1, c); [m.box(x, H + 3.6, 1.4 + z, .2, 1.7, .2, c) for x in (-.9, .9) for z in (-.9, .9)]; m.lathe(0, H + 4.1, 1.4, [(.45, 0), (.30, .3), (.22, .7), (.01, .8)], 10, '#b8863c')
+    for a, b in (((-1.25, .15), (1.25, .15)), ((1.25, .15), (1.25, 2.65)), ((1.25, 2.65), (-1.25, 2.65)), ((-1.25, 2.65), (-1.25, .15))): m.quad((a[0], H + 5.3, a[1]), (b[0], H + 5.3, b[1]), (0, H + 8.0, 1.4), (0, H + 8.0, 1.4), '#6b4a3a', both=True)
+    m.box(0, H + 8.0, 1.4, .1, 1.1, .1, '#e8dcc0'); m.box(0, H + 8.6, 1.4, .6, .1, .1, '#e8dcc0')
 
-KIT = {'by_post': post, 'by_arrow': arrow, 'by_screen': screen, 'by_loco': loco, 'by_boxcar': boxcar(('#8a4a34', '#74392a')), 'by_boxcarb': boxcar(('#b59a5e', '#97804c')), 'by_tank': tank, 'by_hopper': hopper, 'by_flat': flat, 'by_carving': carving, 'by_crew': crew, 'by_enda': endwall(0), 'by_endb': endwall(1)}
+def wagon(m):      # a covered wagon: a bowed canvas on hoops, a boarded box, four spoked wheels, a barrel on its side, a lantern lit under the hoop
+    B, C = '#7a5236', '#e6dac0'; m.box(0, 1.05, 0, 1.6, .75, 4.0, B); [m.box(x, 1.1, z, .06, .8, .12, '#54382a') for x in (-.83, .83) for z in (-1.7, -.6, .6, 1.7)]
+    n = (12, 8, 5)[m.l]; r = (7, 4, 2)[m.l]
+    for i in range(r):
+        z0, z1 = -2.3 + 4.6 * i / r, -2.3 + 4.6 * (i + 1) / r
+        for j in range(n): a, b = math.pi * j / n, math.pi * (j + 1) / n; f = lambda t, z: (1.02 * math.cos(t), 1.75 + (1.45 + .10 * (z / 2.3) ** 2 - .06 * math.sin(z * 4)) * math.sin(t), z); m.quad(f(a, z0), f(a, z1), f(b, z1), f(b, z0), rgb(C) * (.90 + .10 * (i % 2)), both=True)
+    for x in (-.98, .98):
+        for z, q in ((-1.35, .56), (1.35, .70)):
+            k = (14, 9, 6)[m.l]; m.lathe(x, q, z, [(q, -.05), (q, .05), (q - .09, .05), (q - .09, -.05), (q, -.05)], k, '#54382a', axis=(1, 0, 0)); [m.rod((x, q, z), (x, q + (q - .05) * math.cos(t), z + (q - .05) * math.sin(t)), .035, .03, 4, '#8a6244') for t in np.linspace(0, math.tau, 10 if m.l < 2 else 4, endpoint=False)]; m.lathe(x, q, z, [(.01, -.1), (.12, -.1), (.12, .1), (.01, .1)], 8, '#54382a', axis=(1, 0, 0))
+    m.rod((0, .8, -2.0), (0, .35, -4.6), .06, .05, 6, B); m.lathe(1.12, 1.15, .1, [(.01, 0), (.2, 0), (.25, .3), (.2, .6), (.01, .6)], 10, '#8a6244'); m.ball(0, 2.75, -2.1, .13, '#ffd690', 8, 1)
+def camp(m):      # a fire in a ring of stones, a pot on its iron, three who sit round it
+    R = np.random.default_rng(6)
+    for t in np.linspace(0, math.tau, 9, endpoint=False): m.ball(.62 * math.cos(t), .08, .62 * math.sin(t), .17 * R.uniform(.8, 1.2), '#7a5a4c', 7)
+    for t in (0, 1.1, 2.2): m.rod((-.5 * math.cos(t), .10, -.5 * math.sin(t)), (.5 * math.cos(t), .16, .5 * math.sin(t)), .06, .06, 5, '#3a2820')
+    for t, h, c in ((0, .95, '#ff9a34'), (2.1, .7, '#ffb84a'), (4.2, .78, '#ff7a24'), (1, .5, '#ffe08a')): x, z = .14 * math.cos(t), .14 * math.sin(t); [m.quad((x - .2 * a, .12, z - .2 * b), (x + .2 * a, .12, z + .2 * b), (x + .02, .12 + h, z), (x - .02, .12 + h, z), c, 1, both=True) for a, b in ((1, 0), (0, 1))]
+    for x in (-.8, .8): m.rod((x, 0, 0), (x * .94, 1.25, 0), .03, .03, 5, IRON)
+    m.rod((-.8, 1.2, 0), (.8, 1.2, 0), .025, .025, 5, IRON); m.lathe(0, .82, 0, [(.01, 0), (.16, .02), (.19, .14), (.17, .28), (.01, .28)], 10, IRON)
+    for t, c, h in ((.6, '#a8432a', '#c8b48a'), (2.5, '#2f4f6a', '#e6ddc8'), (4.3, '#6b5a3a', '#7a5a3c')): x, z = 1.75 * math.cos(t), 1.75 * math.sin(t); figure(m, x, z, math.atan2(x, z), c, hat=h, sit=1, arm=1); m.rod((x * 1.18 - .5 * math.sin(t), .24, z * 1.18 + .5 * math.cos(t)), (x * 1.18 + .5 * math.sin(t), .24, z * 1.18 - .5 * math.cos(t)), .20, .20, 7, '#5a4030')
+
+
+KIT = {'by_wagon': wagon, 'by_camp': camp, 'by_chapel': chapel, 'by_post': post, 'by_arrow': arrow, 'by_screen': screen, 'by_loco': loco, 'by_boxcar': boxcar(('#8a4a34', '#74392a')), 'by_boxcarb': boxcar(('#b59a5e', '#97804c')), 'by_tank': tank, 'by_hopper': hopper, 'by_flat': flat, 'by_carving': carving, 'by_crew': crew, 'by_enda': endwall(0), 'by_endb': endwall(1)}
 
 
 def main():
