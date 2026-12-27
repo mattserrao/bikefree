@@ -8,7 +8,7 @@ const b = await chromium.launch({ executablePath: findChrome(), args: ['--ignore
 const p = await b.newPage({ viewport: { width: 640, height: 640 } });
 p.on('pageerror', (e) => console.log('E', e.message));
 for (const cam of cams.split(',')) {
-  await p.goto(`${base}/tools/rider-preview.html?still=1&posture=seated&cam=${cam}&crank=1.2${extra}`);
+  const [c, at] = cam.split('@'); await p.goto(`${base}/tools/rider-preview.html?still=1&posture=seated&cam=${c}&crank=1.2${at ? `&emoteT=${at}` : ''}${extra}`);
   await p.waitForTimeout(9000);
   await p.screenshot({ path: `${prefix}-${cam}.png` });
 }

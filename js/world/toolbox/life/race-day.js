@@ -586,7 +586,7 @@ export class RaceDay {
     const finish = this.cfg.finishM ?? this.end - 40;
     for (const km of this.cfg.kmToGo || []) if (finish - km * 1000 > 0) items.push({ atM: finish - km * 1000, kind: 'km', text: (this.cfg.labels?.km || '{n} km').replace('{n}', km) });
     if (this.cfg.flammeRouge) items.push({ atM: finish - 1000, kind: 'flamme', text: '1 km' });
-    items.push({ atM: finish, kind: 'finish', text: 'Arrivée' });
+    if (this.cfg.ownArch !== 'all') items.push({ atM: finish, kind: 'finish', text: 'Arrivée' }); if (!items.length) return;      // ([olympus treatment] "ownArch": "all": the route's own gate stands over the line in the older renderer too)
     const { tex, rows } = bannerTexture(items, this.cfg.labels);
     const P = [], U = [], N = [], I = [], posts = new Builder();
     items.forEach((it, i) => {

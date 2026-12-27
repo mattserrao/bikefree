@@ -1049,17 +1049,20 @@ export const MAPS = {
       return [...A, ...standardAchievements(ctx, { name: 'Meteora', ride: 40, rideKm: 26, total: [100, 500], firstKom: 'First summit prize', allSprints: 'Plateia sprinter' })];
     },
   },
-  olympus: {
+  olympus: {      // [olympus treatment, 26 Dec 2026] the ride of the myths: every earlier id is kept (records and kit hang on them); the last climb, its finish and the old powers are new
     kind: 'scene', name: 'Mount Olympus', banner: EL,
-    climbs: [{ name: 'Mount Olympus', sub: 'Litochoro → the high bend', fromM: 900, toM: 13500, slackM: 250 }, { name: 'The upper loops', sub: 'Through the black pines', fromM: 7900, toM: 13500, slackM: 200 }, { name: 'Prionia', sub: 'The last wall', fromM: 16300, toM: 17820, slackM: 80, minGain: 35 }],
+    climbs: [{ name: 'Mount Olympus', sub: 'From the mortals’ town into the storm', fromM: 900, toM: 13500, slackM: 250 }, { name: 'The upper loops', sub: 'Past the forge, Medusa and Atlas', fromM: 7900, toM: 13500, slackM: 200 }, { name: 'Prionia', sub: 'The wall in the beech wood', fromM: 16220, toM: 17830, slackM: 0, minGain: 35 }, { name: 'The white road', sub: 'The gods’ own marble, up to their gate', fromM: 17850, toM: 20950, slackM: 0 }],
     sprints: [],
     achievements(ctx) {
       const A = [], { sets } = ctx, c = seg(ctx, 'Mount Olympus'), u = seg(ctx, 'The upper loops');
-      sets.olympos = [['stavros', 'Stavros refuge', 5910], ['dionysios', 'Saint Dionysios', 14610], ['prionia', 'Prionia', 17700]].map(([i, n, m]) => ctx.atPoint(i, n, m, 70));
-      A.push({ id: 'pantheon', name: 'Pantheon', description: 'Ride past the Stavros refuge, Saint Dionysios and Prionia', icon: 'landmark', criteria: visit('olympos') });
+      sets.olympos = [['stavros', 'The nymphs’ spring', 5010], ['dionysios', 'The temple over the clouds', 15790], ['prionia', 'The white road', 17850]].map(([i, n, m]) => ctx.atPoint(i, n, m, 70));
+      sets.powers = [['gorgo', 'Medusa', 10420], ['titanas', 'The sleeping Titan', 11600], ['atlas', 'Atlas', 12660]].map(([i, n, m]) => ctx.atPoint(i, n, m, 70)); sets.anaktoro = [ctx.atPoint('anaktoro', 'The gate of the palace', Math.min(ctx.scene.raceDay.finishM, ctx.outM - 5), 40)];
+      A.push({ id: 'pantheon', name: 'Pantheon', description: 'Ride past the nymphs’ spring, the temple over the clouds and the first marble of the white road', icon: 'landmark', criteria: visit('olympos') });
+      A.push({ id: 'powers', name: 'The old powers', description: 'Ride past Medusa, the sleeping Titan and Atlas', icon: 'landmark', criteria: visit('powers') });
+      A.push({ id: 'palace', name: 'Guest of the gods', description: 'Ride to the gate of the gods’ palace: it earns the whole Zeus kit', icon: 'landmark', criteria: visit('anaktoro') });
       if (u) A.push({ id: 'loops', name: 'Among the black pines', description: 'Climb the upper loops to the high bend', icon: 'kom', criteria: u });
-      if (c) { A.push({ id: 'anavasi', name: 'The gods’ road', description: 'Climb Mount Olympus from Litochoro to the high bend', icon: 'kom', criteria: c }); A.push({ id: 'anavasi-60', name: 'Winged sandals', description: 'Climb Mount Olympus from Litochoro in under 60 minutes', icon: 'kom', criteria: { ...c, maxS: 3600 } }); }
-      return [...A, ...japanStage(ctx, 'Prionia', 'Ride the Climb of the Gods to the line at Prionia'), ...standardAchievements(ctx, { name: 'Mount Olympus', ride: 17, total: [100, 500], firstKom: 'First summit prize', allKoms: 'King of the gods’ mountain' })];
+      if (c) { A.push({ id: 'anavasi', name: 'The gods’ road', description: 'Climb Mount Olympus from the town to the high bend', icon: 'kom', criteria: c }); A.push({ id: 'anavasi-60', name: 'Winged sandals', description: 'Climb Mount Olympus from the town to the high bend in under 60 minutes', icon: 'kom', criteria: { ...c, maxS: 3600 } }); }
+      return [...A, ...japanStage(ctx, 'the palace of the gods', 'Ride the Climb of the Gods to the line at the palace'), ...standardAchievements(ctx, { name: 'Mount Olympus', ride: 17, total: [100, 500], firstKom: 'First summit prize', allKoms: 'King of the gods’ mountain' })];
     },
   },
   athens: {

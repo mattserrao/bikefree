@@ -99,9 +99,12 @@ export function swatchCss(it) {
   if (it.slot === 'frame' && it.design && it.design !== 'plain') {
     if (it.design === 'fade') return `linear-gradient(90deg, ${it.b}, ${it.a})`;
     if (it.design === 'splatter') return `radial-gradient(circle at 25% 30%, ${it.b} 0 9%, transparent 10%), radial-gradient(circle at 70% 60%, ${it.b} 0 12%, transparent 13%), radial-gradient(circle at 45% 80%, ${it.b} 0 6%, transparent 7%), ${it.a}`;
+    if (it.design === 'storm') return `${svgUrl(`<path d='M36 2 L22 21 L31 21 L25 38 L43 16 L33 16 Z' fill='${it.b}'/>`)}, ${it.a}`;   // [olympus treatment]
     if (it.design === 'twotone') return `linear-gradient(${it.a} 0 50%, ${it.b} 50%)`;
     if (it.design === 'pearl') return `linear-gradient(135deg, ${it.a} 0 40%, ${it.b} 70%, ${it.a})`;
   }
+  if (it.bolts || it.sparks) return `${svgUrl(`<path d='M36 2 L22 21 L31 21 L25 38 L43 16 L33 16 Z' fill='${it.bolts ? '#ffcb45' : '#fff'}'/>`)}, ${it.color}`;   // [olympus treatment]
+  if (it.wings) return `${svgUrl(`<path d='M30 30 Q8 30 4 6 Q12 14 28 16 Z M34 30 Q56 30 60 6 Q52 14 36 16 Z' fill='#d9a63a'/>`)}, ${it.color}`;
   if (it.slot === 'glasses') return it.color ? `linear-gradient(160deg, #fff6 0 20%, ${it.color} 45%, #0008)` : '#1b2230';
   if (it.slot === 'helmet' || it.slot === 'socks') return it.color || 'linear-gradient(135deg, #ff7a1a 0 50%, #1f2a44 50%)';   // ([home, 14 Dec] "Kit colours" / no socks)
   if (it.slot === 'shorts' || it.slot === 'wheels' || it.slot === 'skin') return it.color;
@@ -128,6 +131,7 @@ export function swatchCss(it) {
     case 'cardon': return `linear-gradient(${q} 0 4px, ${a} 4px 8px, ${it.b} 8px 11px, transparent 11px), linear-gradient(0deg, ${it.b} 0 4px, ${a} 4px 8px, ${q} 8px 11px, transparent 11px), linear-gradient(90deg, transparent 5px, ${p} 5px 7px, transparent 7px 10px, ${p} 10px 13px, transparent 13px 16px, ${p} 16px 18px, transparent 18px) 0 0 / 24px 100%, ${a}`;   // [colombia 2]
     case 'hairpins': return `repeating-linear-gradient(24deg, ${p} 0 2px, transparent 2px 9px), repeating-linear-gradient(-24deg, transparent 0 4.5px, ${q} 4.5px 6px, transparent 6px 9px), ${a}`;   // [iconic]
     case 'zellige': return `radial-gradient(circle, ${q} 2px, transparent 2.5px) 0 0 / 14px 14px, conic-gradient(from 22.5deg at 50% 50%, ${p} 0 45deg, #2f7a52 45deg 90deg, ${p} 90deg 135deg, #2f7a52 135deg 180deg, ${p} 180deg 225deg, #2f7a52 225deg 270deg, ${p} 270deg 315deg, #2f7a52 315deg) 0 0 / 14px 14px, ${a}`;   // [morocco]
+    case 'storm': return `${svgUrl(`<path d='M36 2 L22 21 L31 21 L25 38 L43 16 L33 16 Z' fill='${p}' stroke='${q}' stroke-width='1'/>`)}, linear-gradient(${a}, ${it.b})`;   // [olympus treatment]
     case 'aguayo': return `repeating-linear-gradient(${q} 0 8px, ${a} 8px 10px, ${p} 10px 12px, ${a} 12px 14px, ${p} 14px 21px, ${a} 21px 23px, ${q} 23px 25px, ${a} 25px 29px)`;   // [peru-bolivia]
     default: return a;
   }
@@ -169,7 +173,7 @@ function detailHtml(it, general) {
   const head = (tag, cls) => `<div class="kd-top">${sw}<div><b>${escapeHtml(it.name)}</b><em class="kd-tag ${cls}">${tag}</em></div></div>`;
   if (got) {
     const e = earnedBy(it, { ...records, levels: levelTimes(records.awards) }), at = e?.at || kitSeen()[it.id] || null;
-    const key = it.slot === 'emote' ? `<p>On the ride screen: the 🙌 button or key ${escapeHtml('1234567890-=\\[];\',./'[EMOTE_ITEMS.indexOf(it)] || '')}</p>` : '';
+    const key = it.slot === 'emote' ? `<p>On the ride screen: the 🙌 button or key ${escapeHtml('1234567890-=\\[];\',./`'[EMOTE_ITEMS.indexOf(it)] || '')}</p>` : '';
     return `${head(it.slot !== 'emote' && choice[it.slot] === it.id ? 'Wearing' : 'Unlocked', 'got')}${e?.free ? '<p>Yours from the start.</p>' : `<small>How you earned it</small><p>${how}</p>${at ? `<p class="kd-when">${escapeHtml(day(at))}${e?.note ? ` · ${escapeHtml(e.note)}` : ''}</p>` : ''}`}${key}`;
   }
   const L = levelGoal(it, records.xp), go = goOfItem(it, general);
