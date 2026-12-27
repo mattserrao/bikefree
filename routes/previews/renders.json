@@ -151,27 +151,6 @@
    "sha": "fba9e7946c5f653a30f209f0bda81d51ffb48a7402b0be5793c12f7474bb84d5",
    "bytes": 16168
   },
-  "capepoint-12650.webp": {
-   "park": "capepoint",
-   "s": 12650,
-   "inputs": "4b2015af538ae0b5",
-   "sha": "fc77e713257817345cb77bfde30a2371140a9f3c37585af234a079f4ea4ee408",
-   "bytes": 14762
-  },
-  "capepoint-20.webp": {
-   "park": "capepoint",
-   "s": 20,
-   "inputs": "62429535f0498423",
-   "sha": "148e045c8b52daf2636ccc606162102af3fa385887a6b42bfab697bacbf110be",
-   "bytes": 23942
-  },
-  "capepoint-9080.webp": {
-   "park": "capepoint",
-   "s": 9080,
-   "inputs": "57dea18c9f95780a",
-   "sha": "79575f06f64a36cc6f4cc97c076d60bbd7630e31aa14361743fcd241be2a3fc9",
-   "bytes": 16242
-  },
   "cartagena-20.webp": {
    "park": "cartagena",
    "s": 20,
@@ -797,26 +776,26 @@
    "sha": "dc417df83d4b344d3d8cae2621e76e6aebce9d92a2b1580289af0c63f285d812",
    "bytes": 17816
   },
-  "olympus-13110.webp": {
+  "olympus-14150.webp": {
    "park": "olympus",
-   "s": 13110,
-   "inputs": "568814b76e5f33fd",
-   "sha": "736dcb5f3b84d6d271f55aaf8abac943fdc8e2de273d28fc67802dfc169ac561",
-   "bytes": 20124
+   "s": 14150,
+   "inputs": "e07d972a4357e8f1",
+   "sha": "c918a07ae6732e50d09e50cf105059e79c4f7378eb80bc1ece6c24433a7874cc",
+   "bytes": 16658
   },
-  "olympus-20.webp": {
+  "olympus-1430.webp": {
    "park": "olympus",
-   "s": 20,
-   "inputs": "207136dec896fa20",
-   "sha": "8758b90d922a7fb87aacf9bcc78a18a775d70b0091f5f87173ee3e8dfa71ec0e",
-   "bytes": 21434
+   "s": 1430,
+   "inputs": "1c4cd104006c818b",
+   "sha": "174d3387ba407e52a60daa8e5cfc306ae7a3b44da92d5a9e3f80a5f2af18b512",
+   "bytes": 18536
   },
-  "olympus-9650.webp": {
+  "olympus-20620.webp": {
    "park": "olympus",
-   "s": 9650,
-   "inputs": "888cc9e0e0e42630",
-   "sha": "8eefabec9f7e9db998d6d354c6bf4787cb490cb75fa6a07e161301f85e863817",
-   "bytes": 16070
+   "s": 20620,
+   "inputs": "25169d2ab3fa1eb3",
+   "sha": "6b1e405742fae26f1e044413ec658e68b34bba73d4d7aafce92b27ecab190ad8",
+   "bytes": 14574
   },
   "osnabrueck-20.webp": {
    "park": "osnabrueck",
@@ -1358,6 +1337,27 @@
    "inputs": "487c089dd3bd43a2",
    "sha": "88b17fffc177be402d93dc59a4ba42ac6de61c7901eca41fae9ace402603debc",
    "bytes": 18694
+  },
+  "capepoint-20.webp": {
+   "park": "capepoint",
+   "s": 20,
+   "inputs": "b5c1908fd211c29b",
+   "sha": "4b4e7c553b6bb9a02210ac35b62c3ca6815a39cf86624fddb11f37552ce4703b",
+   "bytes": 26708
+  },
+  "capepoint-2750.webp": {
+   "park": "capepoint",
+   "s": 2750,
+   "inputs": "dc343e53897d0ec9",
+   "sha": "b6402ad6e3df000a36359b1a2f42b7c9ebb3b676d670f56b5fff94da508e1104",
+   "bytes": 26714
+  },
+  "capepoint-24340.webp": {
+   "park": "capepoint",
+   "s": 24340,
+   "inputs": "4b2015af538ae0b5",
+   "sha": "c45bff1042c87d2d347b9f5642091d83e4969c1bf65e97e29381b677c90d6741",
+   "bytes": 24342
   }
  },
  "checks": {
