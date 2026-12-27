@@ -4905,6 +4905,16 @@ Second route of the list. One session, no subagents. Scripts: `tools/london/` (g
 - **New, off unless a scene asks:** `iceBreaks`, `groundMesh.abreast` (no land through the walls of steep stacked legs), `iceTongues[].fineM`, `crackK`, `bandK`, `raceDay.kom[].arch: false`. Black-nosed sheep, marmots, broken granite and a cattle grid in `tools/furka/street_kit.py`.
 - Review 22/30 before its fixes, own score 27/30 after them. **Left:** the falling ice stands out little from the wall behind it, the brook at km 4.9 looks a bit flat, 1.2 km without anything large in the ride check (it does not count the walls).
 
+## v1.159.0 — The velodrome: the Pittsburgh treatment (branch `treat-velodrome-test`, PR #408, 27 Dec)
+**Goal:** a packed track-cycling night in the indoor figure 8; every quarter of the lap has its own look, and once a lap you dive through a lit tunnel under the bridge.
+- [x] The velodrome runs on the new engine throughout, phones too, in a world of its own like Isla Ceniza's: the engine's picture stage and a light for halls (`js/engine/indoor.js`)
+- [x] New hall (`js/world/velodrome/`, its plan in `js/velodrome/ring.js`): timber arches, steep stands with some 23,000 people, glossy boards that mirror the lamps, readable adverts from invented sponsors and your team, two great screens, hoops of light over the bridge, the tunnel
+- [x] Infield life: team pits, cabins and rollers in the east; stage, podium, medical corner and stalls in the west; warm-up riders on both lanes
+- [x] The light follows the session (`js/velodrome/show.js`): calm, spotlight in hard steps, the full show on the last lap; every change takes up to some five seconds, nothing flashes. The crowd near you rises as you pass
+- [x] Unchanged: track, lap, physics, records, events, races, ghost, power trail. The pacer lights moved up to the barriers' top rail
+- [x] High, 12 places: 28 → 64 draws, 0.70 → 1.32 M triangles. Pictures and costs: `tools/velodrome/shoot.mjs`; a demo ride in the real app: `tools/velodrome/app_check.mjs`
+- [ ] Left: far spectators look blocky, team cars and cabins are simple close up, the west bend's warm-up lane is plain; frame rate, motion and a real phone not checked
+
 ## v1.158.0 — Jebel Jais: the Pittsburgh treatment (branch `treat-jebeljais-test`, PR #405, 27 Dec)
 
 - Accepted by the owner on 27 Dec 2026. Gold sunrise in a green wadi with a clear stream, palms and farms; a gate of grey rock; then the whole road stacked on the mountain above the rider (km 4.0–5.2). Up past grey steps, folded ochre beds, an abandoned village (km 11.2) and camels (km 17.9) to the viewing decks with every bend below (km 19.5), under a sheer dark wall with people flying over on the zip line (km 21.7), its launch tower (km 25.1), a falconer and an old tower, and a finish that looks over the bends to blue ridges.
