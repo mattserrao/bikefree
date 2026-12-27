@@ -234,11 +234,13 @@ def main():
         if cfg.get('mapLakes'): map_lakes(rid, cfg, H, pts, south, north, west, east, mlat, mlon)
         if cfg.get('waterFile'):   # [new regions] a lagoon the map holds only in pieces: its shore joined, { level, rings: [[[lat, lon], …], …] }; name it in lakeLevels too
             from PIL import ImageDraw
-            wf = json.load(open(ROOT / cfg['waterFile'])); im = Image.new('L', (H.shape[1], H.shape[0]), 0); fm_ = cfg['fineCellM']
-            for ring in wf['rings']: ImageDraw.Draw(im).polygon([((lo - west) * mlon / fm_, (north - la) * mlat / fm_) for la, lo in ring], fill=1)
-            w = np.asarray(im) > 0; near = np.zeros(H.shape, bool)
-            for p in pts: near[int((north - p[0]) * mlat / fm_), int((p[1] - west) * mlon / fm_)] = True
-            w &= ndimage.distance_transform_edt(~near) * fm_ > 9; H[~w & (H < wf['level'] + .6) & (ndimage.distance_transform_edt(~w) * fm_ < 160)] = wf['level'] + .6; H[w] = wf['level']; print(f'  lagoon laid: {int(w.sum())} cells')
+            whole = json.load(open(ROOT / cfg['waterFile'])); fm_ = cfg['fineCellM']      # ([bealach treatment] "pools": [{ level, rings }, …]: more of them, each at its own level)
+            for wf in [whole, *whole.get('pools', [])]:
+                im = Image.new('L', (H.shape[1], H.shape[0]), 0)
+                for ring in wf['rings']: ImageDraw.Draw(im).polygon([((lo - west) * mlon / fm_, (north - la) * mlat / fm_) for la, lo in ring], fill=1)
+                w = np.asarray(im) > 0; near = np.zeros(H.shape, bool)
+                for p in pts: near[int((north - p[0]) * mlat / fm_), int((p[1] - west) * mlon / fm_)] = True
+                w &= ndimage.distance_transform_edt(~near) * fm_ > 9; H[~w & (H < wf['level'] + .6) & (ndimage.distance_transform_edt(~w) * fm_ < 160)] = wf['level'] + .6; H[w] = wf['level']; print(f'  lagoon laid: {int(w.sum())} cells')
         ids, lakes = find_lakes(H, cfg, north, west, mlat, mlon, osm, pts)
         finish(rid, cfg, pts, gpx, M, H, north, west, south, east, fnx, fny, mlat, mlon, ids, lakes)
         return
