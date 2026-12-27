@@ -437,7 +437,7 @@ export const MAPS = {
   },
   rastro: {
     kind: 'scene', name: "Serra do Rio do Rastro", banner: { kom: 'KOM', summit: 'CUME', sprint: 'SPRINT', finish: 'CHEGADA' },
-    climbs: [{ name: "The Serra", sub: "The foot → the lookout", fromM: 15500, toM: 23900, slackM: 300 }],
+    climbs: [{ name: "The Serra", sub: "The foot → the lookout", fromM: 15500, toM: 23900, slackM: 300, arch: false }],
     achievements(ctx) {
       const A = [], { sets } = ctx;
       sets.serra = [["lauro", "Lauro Müller", 150], ["foot", "The foot of the Serra", 16300], ["mirante", "The lookout", 23800]].map(([i, n, m]) => ctx.atPoint(i, n, m, 80));

@@ -4905,6 +4905,14 @@ Second route of the list. One session, no subagents. Scripts: `tools/london/` (g
 - **New, off unless a scene asks:** `iceBreaks`, `groundMesh.abreast` (no land through the walls of steep stacked legs), `iceTongues[].fineM`, `crackK`, `bandK`, `raceDay.kom[].arch: false`. Black-nosed sheep, marmots, broken granite and a cattle grid in `tools/furka/street_kit.py`.
 - Review 22/30 before its fixes, own score 27/30 after them. **Left:** the falling ice stands out little from the wall behind it, the brook at km 4.9 looks a bit flat, 1.2 km without anything large in the ride check (it does not count the walls).
 
+## v1.149.0 — Serra do Rio do Rastro: the Pittsburgh treatment (branch `treat-rastro-test`, PR #393, 26 Dec)
+
+- Accepted by the owner on 26 Dec 2026. Out of the coal town of Lauro Müller in the last gold, beside a coal train, through banana gardens, Guatá and the settlers' vineyards with a water mill and a wooden chapel; a river, bamboo, an invented gate of rock and a waterfall where the valley closes; then the green wall: a folded road of pale poured concrete on tall coped walls, a lamp every 36 m, cloud that lifts as they come on, seen whole from km 17.8, from above at km 20.6 and 22.0, and from the finish on the rim among araucarias.
+- His choices: late gold into blue hour; the last 420 m laid as a loop that ends on the rim (length unchanged, 23.87 km); sights brought to the road at km 11–16; lamps, cloud and coal train.
+- Built by `tools/rastro/` from `rastro()` in `tools/nextregions_scenes.py`; models in `models/rastro/` (about 1.3 MB zipped).
+- **New, off unless a route asks:** `road.poured` and `castWalls` in `js/engine/routes.js` (poured slabs with pools of lamplight; terrace walls of weathered concrete, `js/engine/cast-wall.js`).
+- Review agent 22/30 before its fixes, own score 27/30 after them. Something of size beside the road 22 → 78 %; 141 → 117 draws, 1.28 → 1.48 M triangles on average; heaviest measured, shadows included, 212 draws and 2.53 M. **Left:** from the bike the balustrade hides the bends at the line (the finish camera shows them), frayed grass at the village pavements, double centre line on phones. Not checked: real frame rate, a full ride in motion, a real phone.
+
 ## v1.148.0 — Swartberg Pass: the Pittsburgh treatment (branch `treat-swartberg-test`, PR #395, 26 Dec)
 
 - Accepted by the owner on 26 Dec 2026. Out of white Prince Albert, with its shade and water furrows, across the dry Karoo (an orchard, koppies, an avenue of blue gums, wind pumps), over a cattle grid where the tar breaks off, into a gorge of red rock folded like cloth: two narrows with a river pocket between. Then hairpins on walls of laid stone with aloes, a high valley of rock towers, ruins and proteas, and Die Top, where the finish camera looks back down over the bends.
