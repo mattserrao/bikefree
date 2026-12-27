@@ -17,7 +17,6 @@ LOOKS = [
     ('The west coast', 14500, 14900, off(14700, 246, 5000), 0, 56, dict(backM=4, liftM=5.5, downDeg=5, wideDeg=8, easeM=120)),
     ('A cat without a tail', 16296, 16322, way.at(16330, 5.4), 2, 30, dict(backM=0, wideDeg=-14, easeM=26)),
     ('The inn at Creg-ny-Baa', 16440, 16700, way.at(17205, -10), 8, 10, dict(backM=5, liftM=3, downDeg=1, wideDeg=-22, easeM=110)),
-    ('Douglas Bay', 21560, 21790, off(21700, 158, 1500), 0, 60, dict(backM=4, liftM=6, downDeg=5, wideDeg=8, easeM=90)),
 ]
 
 if __name__ == '__main__':

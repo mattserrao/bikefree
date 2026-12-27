@@ -133,20 +133,6 @@
    "downDeg": 1,
    "wideDeg": -22,
    "easeM": 110
-  },
-  {
-   "name": "Douglas Bay",
-   "fromM": 21560,
-   "toM": 21790,
-   "lat": 54.158832,
-   "lon": -4.460641,
-   "topM": 0,
-   "maxDeg": 60,
-   "backM": 4,
-   "liftM": 6,
-   "downDeg": 5,
-   "wideDeg": 8,
-   "easeM": 90
   }
  ],
  "bealach": [

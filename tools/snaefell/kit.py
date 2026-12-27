@@ -164,13 +164,17 @@ def _(far):      # a shooting hut of black boards on the open moor, a stove pipe
 def _(far):      # an old crofter's house without its roof: two gables, a hearth open to the sky, stones and nettles in the door
     from britain.kit import SLATE as A, SLATED as B, SLATEL as C
     m = M(43); W, D = 9.0, 4.8
-    def side(x0, z0, x1, z1, top, seed):
-        L = math.hypot(x1 - x0, z1 - z0); q = M(seed); drystone(q, L, 3.0, far, (A, B, C), .35, top=top, W=.62, thru=False, seed=seed); a = math.atan2(z1 - z0, x1 - x0); c, s = math.cos(a), math.sin(a); V = np.array(q.V); N = np.array(q.N); T = lambda P, o: np.c_[P[:, 0] * c - P[:, 2] * s + o * (x0 + x1) / 2, P[:, 1], P[:, 0] * s + P[:, 2] * c + o * (z0 + z1) / 2]; m.add(T(V, 1), T(N, 0), np.array(q.C), q.I)
+    def side(x0, z0, x1, z1, top, seed, H=3.0):
+        L = math.hypot(x1 - x0, z1 - z0); q = M(seed); drystone(q, L, H, far, (A, B, C), .35, top=top, W=.62, thru=False, seed=seed); a = math.atan2(z1 - z0, x1 - x0); c, s = math.cos(a), math.sin(a); V = np.array(q.V); N = np.array(q.N); T = lambda P, o: np.c_[P[:, 0] * c - P[:, 2] * s + o * (x0 + x1) / 2, P[:, 1], P[:, 0] * s + P[:, 2] * c + o * (z0 + z1) / 2]; m.add(T(V, 1), T(N, 0), np.array(q.C), q.I)
     side(W / 2, -D / 2, 1.0, -D / 2, lambda x: .85 - .25 * abs(math.sin(x * 2.1)), 1); side(-.2, -D / 2, -W / 2, -D / 2, lambda x: .62 + .25 * math.sin(x * 1.7), 2); side(-W / 2, D / 2, W / 2, D / 2, lambda x: .80 - .3 * abs(math.sin(x * 1.1 + 1)), 3)
-    for s in (-1, 1):
-        n = 9 if not far else 4
-        for j in range(n): y = 4.9 * j / n; h = 4.9 / n; w = D + .5 if y < 2.7 else max(.7, (D + .5) * (1 - (y - 2.7) / 2.5)); m.box(s * W / 2 + .02 * (j % 2), y - .4 * (j == 0), 0, .72, h + .4 * (j == 0) - .03, w, hue(A, C, m.R.random() * .8))
-        m.box(s * W / 2, 4.6, 0, .95, 1.1, .95, hue(B, A, .5))
+    G_, G2 = hue('#a9a79c', A, .35), hue('#8d8d86', A, .5); h = D / 2 + .32
+    for s in (-1, 1):      # the gables: whole, some limewash left on them, a dark hearth inside
+        for x, f in ((s * W / 2 - .34, -1), (s * W / 2 + .34, 1)):
+            low = [(x, -.6, -h), (x, -.6, h), (x, 2.7, h), (x, 2.7, -h)]; up = [(x, 2.7, -h), (x, 2.7, h), (x, 4.95, .42), (x, 4.95, -.42)]
+            for q, c in ((low, G2), (up, G_)): m.quad(*(q if f < 0 else q[::-1]), c)
+            for i in range(9 if not far else 0): y = m.R.uniform(.2, 4.0); z = m.R.uniform(-1, 1) * (h - .5 if y < 2.6 else (h - .5) * (4.6 - y) / 2.2); m.box(x + f * .01, y, z, .05, .24, m.R.uniform(.3, .7), hue(A, C, m.R.random()))
+        for z in (-1, 1): a, b = s * W / 2 - .34, s * W / 2 + .34; m.quad((a, -.6, z * h), (b, -.6, z * h), (b, 2.7, z * h), (a, 2.7, z * h), G2, both=True); m.quad((a, 2.7, z * h), (b, 2.7, z * h), (b, 4.95, z * .42), (a, 4.95, z * .42), C, both=True)
+        m.box(s * W / 2, 4.9, 0, .8, .85, .9, G2)
     m.box(W / 2 - .42, .1, 0, .3, 1.1, 1.3, '#1d1e20'); [lump(m, (m.R.uniform(-1.5, 2.5), .05, -D / 2 - m.R.uniform(.5, 1.6)), (.34, .26, .3), 40 + i, 6, hue(A, C, m.R.random()), None, .2) for i in range(7 if not far else 0)]; return m
 
 
