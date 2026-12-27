@@ -4905,6 +4905,12 @@ Second route of the list. One session, no subagents. Scripts: `tools/london/` (g
 - **New, off unless a scene asks:** `iceBreaks`, `groundMesh.abreast` (no land through the walls of steep stacked legs), `iceTongues[].fineM`, `crackK`, `bandK`, `raceDay.kom[].arch: false`. Black-nosed sheep, marmots, broken granite and a cattle grid in `tools/furka/street_kit.py`.
 - Review 22/30 before its fixes, own score 27/30 after them. **Left:** the falling ice stands out little from the wall behind it, the brook at km 4.9 looks a bit flat, 1.2 km without anything large in the ride check (it does not count the walls).
 
+## v1.165.0 — Alpe d'Huez: the finish view plays (branch `alpe-finish-test`, PR #412, 27 Dec)
+
+- Accepted by the owner on 27 Dec 2026. The route review found that the finish view never came up: the scene had `finishView.coastM: 0`, and `_finishEase` in `js/world/world.js` divided by it. It is 26 m now, and a roll-out of 0 counts as 1 m for any route; a test keeps watch.
+- The road past the line runs on in its own asphalt and white lines (`roadStub` 4 m, so `road-on.js` finds the way) in place of the dark strip with a yellow line, a hump and bushes in it.
+- **Left:** three half-sunk sheds in the finish view, two blank gables at km 125.975.
+
 ## v1.164.0 — the passport (branch `flags-passport-test`, 27 Dec)
 The flags on the home screen and in the profile open a passport (owner: "a way to better explore where you've been and haven't"): a page about the rider, then a stamp per country, A to Z, six a page (`js/passport-stamps.js`: a drawing, a shape and an ink of its own; the first ride's day; not ridden: a dashed outline), All / Been / Not yet. A stamp opens its country (`js/app/passport-ui.js`): totals, its routes (not yet, ridden, ★ finished: the rides on it add up to its length) with Ride, which opens the route, and the achievements and kit still to earn. Facts: `js/passport.js`, pure.
 - Counted now, in the General achievements too: a workout ridden on a route (it had no place), rides on a route renamed since (found by its id), and Venice (it had no country; Italy).
