@@ -5,7 +5,7 @@ import * as THREE from '../vendor/three.js';
 const read = (f) => JSON.parse(readFileSync(new URL(`../${f}`, import.meta.url))), S = read('routes/scenes/giants.json');
 
 test('only this ride asks for them', () => {
-  for (const f of readdirSync(new URL('../routes/scenes/', import.meta.url)).filter((q) => q.endsWith('.json') && q !== 'giants.json')) { const t = readFileSync(new URL(`../routes/scenes/${f}`, import.meta.url), 'utf8'); for (const k of ['"grandTrees":', '"sunBeams":', '"lampPools":', '"fireflies":']) assert.ok(f === 'teide.json' && k === '"grandTrees":' || !t.includes(k) || (f === 'fuji.json' && k === '"lampPools":') || (f === 'lemmon.json' && k === '"sunBeams":') || (f === 'transfagarasan.json' && k === '"sunBeams":') || (f === 'transfagarasan.json' && k === '"sunBeams":') || (f === 'transfagarasan.json' && k === '"sunBeams":'), `${f}: ${k}`); }
+  for (const f of readdirSync(new URL('../routes/scenes/', import.meta.url)).filter((q) => q.endsWith('.json') && q !== 'giants.json')) { const t = readFileSync(new URL(`../routes/scenes/${f}`, import.meta.url), 'utf8'); for (const k of ['"grandTrees":', '"sunBeams":', '"lampPools":', '"fireflies":']) assert.ok(f === 'rastro.json' && k === '"fireflies":' || f === 'teide.json' && k === '"grandTrees":' || !t.includes(k) || (f === 'fuji.json' && k === '"lampPools":') || (f === 'lemmon.json' && k === '"sunBeams":') || (f === 'transfagarasan.json' && k === '"sunBeams":') || (f === 'transfagarasan.json' && k === '"sunBeams":') || (f === 'transfagarasan.json' && k === '"sunBeams":'), `${f}: ${k}`); }
 });
 test('every tree the ride plants is one the engine knows, and stands clear of the lane', () => {
   for (const k of Object.values(ENGINE_ROUTES.giants.trees)) assert.equal(kindOf(k)[0], k);

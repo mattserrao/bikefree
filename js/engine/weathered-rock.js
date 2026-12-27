@@ -37,3 +37,11 @@ const BED_SKIN = SKIN.replace('float some = smoothstep(.40, .62, mid.g * .6 + bi
     c = mix(c, c * lum * warm * (1. - jn) * (1. - .42 * vj), side); ao *= 1. - .30 * max(jn, vj) * side; float lip = wbJoint(y + .16 * .86, .86, 5.1, px, .16) - wbJoint(y, .86, 5.1, px, .16); bfGn += vec3(0., 1., 0.) * lip * .35 * side * nr; }
   c = mix(c, own * .52 * (.62 + .5 * mid.g + .32 * texture2D(uNoise, vW.xz / 6.3).r), up * .8); c = mix(c, mix(cDry, cTurf`).replace('mid.r + (nG.y - .8)) * .8);', 'mid.r + (nG.y - .8)) * 0.);');      // (no turf on its ledges)
 export const beddedRock = (uniforms, pars) => ({ ...weathered(uniforms, pars), key: 'ad-weathered-beds', pars: `vec3 bfGn = vec3(0.); ${pars}${PARS}${BED_PARS}`, after: BED_SKIN });
+// [swartberg treatment, 26 Dec 2026] The same beds folded like cloth, for names that end in "_vrachosfold": quartzite stood on end and bent back on itself, the folds' axes running east and west, so that a gorge cut from north to south shows them in section. foldAt: how far a bed lies over or under where it would lie level
+// (tools/swartberg/plan.py fold() says the same, so the rock's own corners follow the beds drawn on them).
+export const FOLDED = /_vrachosfold( |$)/i;
+const FOLD_PARS = /* glsl */`
+  float wfTri(float q){ return asin(.95 * sin(q)) * .6366; }
+  float foldAt(vec3 w){ float u = w.z + .42 * w.y; return (10. + 6. * sin(u / 143. + 1.)) * wfTri(u / 7.6) + 3.4 * wfTri(u / 2.9 + 1.7 * sin(u / 61.)) + .5 * sin(u / 1.3 + 2. * sin(u / 23.)); }`;
+const FOLD_SKIN = BED_SKIN.replace(/float swell = [^;]*, y = [^;]*; y \+= [^;]*;/, 'float y = vW.y - foldAt(vW);').replace('wbBed(y, 11., 3.7, px), b1 = wbBed(y, 3.3, 11.3, px)', 'wbBed(y, 9.5, 3., px), b1 = wbBed(y, 2.9, 11., px)').replaceAll('wbJoint(y, 3.3, 11.3,', 'wbJoint(y, 2.9, 11.,').replace('floor(y / 3.3 + 11.3)', 'floor(y / 2.9 + 11.)').replace('vec3 c = own * .52 *', 'vec3 c = own * .64 *').replace('own * .52 * (.62 + .5 * mid.g', 'own * .60 * (.62 + .5 * mid.g').replace('up * .8)', 'up * .22)').replace('side = 1. - up;', 'side = 1. - .3 * up;');
+export const foldedRock = (uniforms, pars) => ({ ...weathered(uniforms, pars), key: 'ad-weathered-fold', pars: `vec3 bfGn = vec3(0.); ${pars}${PARS}${BED_PARS}${FOLD_PARS}`, after: FOLD_SKIN });
