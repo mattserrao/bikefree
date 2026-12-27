@@ -9,6 +9,7 @@ import { $, escapeHtml } from './core.js';
 /** The flags, in the order shown: { code, name, svg (a 30 × 20 viewBox) }. */
 export const FLAGS = [
   { code: 'US', name: 'United States', svg: `<rect width="30" height="20" fill="#fff"/>${Array.from({ length: 7 }, (_, i) => `<rect y="${(i * 20 / 6.5).toFixed(2)}" width="30" height="1.54" fill="#b22234"/>`).join('')}<rect width="13" height="10.8" fill="#3c3b6e"/>${[[2, 2], [5, 2], [8, 2], [11, 2], [3.5, 4.5], [6.5, 4.5], [9.5, 4.5], [2, 7], [5, 7], [8, 7], [11, 7], [3.5, 9.3], [6.5, 9.3], [9.5, 9.3]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r=".55" fill="#fff"/>`).join('')}` },
+  { code: 'MC', name: 'Monaco', svg: '<rect width="30" height="20" fill="#fff"/><rect width="30" height="10" fill="#ce1126"/>' },   // [monaco, 27 Dec 2026]
   { code: 'FR', name: 'France', svg: '<rect width="10" height="20" fill="#0055a4"/><rect x="10" width="10" height="20" fill="#fff"/><rect x="20" width="10" height="20" fill="#ef4135"/>' },
   { code: 'DE', name: 'Germany', svg: '<rect width="30" height="6.67" fill="#000"/><rect y="6.67" width="30" height="6.67" fill="#dd0000"/><rect y="13.33" width="30" height="6.67" fill="#ffce00"/>' },
   { code: 'IT', name: 'Italy', svg: '<rect width="10" height="20" fill="#009246"/><rect x="10" width="10" height="20" fill="#fff"/><rect x="20" width="10" height="20" fill="#ce2b37"/>' },   // [italy]

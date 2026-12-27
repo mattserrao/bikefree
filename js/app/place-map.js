@@ -47,6 +47,7 @@ const COUNTRIES = [['France', /\b(France|French)\b/], ['Germany', /\b(Germany|Ge
   ['Portugal', /\b(Portugal|Portuguese)\b/], ['Romania', /\b(Romania|Romanian)\b/], ['United Kingdom', /\b(United Kingdom|UK|England|Scotland|Wales)\b/],
   ['Ireland', /\b(Ireland|Irish)\b/], ['Norway', /\b(Norway|Norwegian)\b/], ['Canada', /\bCanada\b/], ['Mexico', /\bMexico\b/], ['Colombia', /\bColombia\b/], ['Peru', /\bPeru\b/], ['Bolivia', /\bBolivia\b/],   // ([km18, 12 Dec] KM 18, Cali)
   ['Pakistan', /\bPakistan\b/], ['Kyrgyzstan', /\b(Kyrgyzstan|Kyrgyz)\b/], ['Sri Lanka', /\bSri Lanka\b/], ['United Arab Emirates', /\bUnited Arab Emirates\b/], ['Montenegro', /\bMontenegro\b/],   // [new regions 2, 22 Dec 2026]
+  ['Monaco', /\bMonaco\b/],   // [monaco, 27 Dec 2026] too small to draw: in France's group on the globe
   ['Hawaii', /\bHawaii\b/], ['Alaska', /\bAlaska\b/]];
 export function countryOf(sub) {
   const s = String(sub || '');

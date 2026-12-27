@@ -70,10 +70,11 @@ def field():
     for g, h in FLATS: k_ = ndimage.distance_transform_edt(~ras(g)) * CELL; H = np.where(k_ < 14, h * (1 - smooth(0, 14, k_)) + H * smooth(0, 14, k_), H)
     # beside every leg its own level, under road and pavement (the lower leg wins where two are close)
     for a, b in ((0, END),):
-        for m in np.arange(a, b, 2.5): _set(H, X, Y, *off(m), 7.0, height(m) - .45, d)
+        for m in np.arange(a, b, 2.5): _set(H, X, Y, *off(m), 9.5, height(m) - .55, d)
+    for m in np.arange(HAIRPIN + 18, HAIRPIN + 104, 2.0): i, j = int(round((Y1 - off(m)[1]) / CELL)), int(round((off(m)[0] - X0) / CELL)); q = np.hypot(X[i - 3:i + 4, j - 3:j + 4] - off(m)[0], Y[i - 3:i + 4, j - 3:j + 4] - off(m)[1]); w = H[i - 3:i + 4, j - 3:j + 4]; w[q < 13] = np.minimum(w[q < 13], height(m) - .75)      # (by the hairpin the lower leg wins: the upper one stands on its wall)
     hl = ndimage.gaussian_filter(H, .7); H = np.where(d > 11, hl, H)
     # the sea's bed, and the beach nobody sees
-    e = ndimage.distance_transform_edt(sea) * CELL; H = np.where(sea, np.minimum(-1.6, -1.2 - np.minimum(e * .09, 24)), np.maximum(H, 1.2)); _g.update(H=H, d=d, x=x, y=y, sea=sea); return H, d
+    e = ndimage.distance_transform_edt(sea) * CELL; sea = sea & (d > 7.2); H = np.where(sea, np.minimum(-1.6, -1.2 - np.minimum(e * .09, 24)), np.maximum(H, 1.2)); _g.update(H=H, d=d, x=x, y=y, sea=sea); return H, d
 def _set(H, X, Y, px, py, r, h, d):
     i0, i1 = int((Y1 - py - r) / CELL), int((Y1 - py + r) / CELL) + 2; j0, j1 = int((px - r - X0) / CELL), int((px + r - X0) / CELL) + 2; q = np.hypot(X[i0:i1, j0:j1] - px, Y[i0:i1, j0:j1] - py); w = H[i0:i1, j0:j1]; own = np.abs(q - d[i0:i1, j0:j1]) < 1.3; w[(q < r) & own] = h
 def ground(x, y):

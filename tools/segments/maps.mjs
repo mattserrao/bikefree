@@ -1328,6 +1328,18 @@ export const MAPS = {
       return [...A, ...japanStage(ctx, 'the Opera House', 'Ride the Harbour Lights Grand Prix to the line by the Opera House'), ...standardAchievements(ctx, { name: 'Sydney', ride: 14, total: [100, 500], firstKom: 'First climber’s prize', allSprints: 'Harbour sprinter' })];
     },
   },
+  // [monaco, 27 Dec 2026] up to Casino Square, along the harbour (the kit hangs on -stage, -principaute: js/kit/catalog.js)
+  monaco: {
+    kind: 'scene', name: 'Monaco', banner: FR,
+    climbs: [{ name: 'Beau Rivage', sub: 'Sainte-Dévote → Casino Square', fromM: 190, toM: 870, slackM: 40 }],
+    sprints: [{ name: 'The harbour', sub: 'Out of the tunnel, along the yachts', a: 1950, b: 2340, lengthM: 350, maxAvg: 2 }],
+    achievements(ctx) {
+      const A = [], { sets } = ctx, at = (i, n, m, r = 50) => ctx.atPoint(i, n, m, r);
+      sets.principaute = [at('devote', 'Sainte-Dévote', 177), at('casino', 'Casino Square', 860), at('hairpin', 'The Hairpin', 1239), at('tunnel', 'The tunnel', 1700), at('rascasse', 'La Rascasse', 2884)];
+      A.push({ id: 'principaute', name: 'La Principauté', description: 'Ride past Sainte-Dévote, Casino Square, the Hairpin, the tunnel and La Rascasse', icon: 'landmark', criteria: visit('principaute') });
+      return [...A, ...frenchStage(ctx, 'the harbour straight', 'Ride the Critérium du Rocher to the line on the harbour'), ...standardAchievements(ctx, { name: 'Monaco', ride: 20, total: [100, 500], firstKom: 'Up to the Casino', allSprints: 'Harbour sprinter' })];
+    },
+  },
   // [venice, 24 Dec 2026] the canal, the causeway, Burano (the kit hangs on -stage, -canalazzo, -laguna: js/kit/catalog.js)
   venice: {
     kind: 'scene', name: 'Venice and Burano', banner: IT,
