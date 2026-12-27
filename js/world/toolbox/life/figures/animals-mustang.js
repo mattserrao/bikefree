@@ -17,7 +17,7 @@ function mustang(M, P, { coat, belly, mane, socks, patch = null, blaze = null, m
   // legs: forearm and thigh with some muscle, a slim cannon, a hoof
   for (const [x, z, part, hind] of [[.150, .52, P.FL, 0], [-.150, .52, P.FR, 0], [.155, -.62, P.BL, 1], [-.155, -.62, P.BR, 1]]) {
     M.paint(coat, part, 1.10, z, .3); if (hind) M.blob([x, 1.03, z + .02], [.095, .27, .185], .16, 3, 5).rod([x, .84, z - .03], [x, .56, z - .12], .070, 6); else M.blob([x, .98, z], [.078, .23, .115], 0, 3, 5).rod([x, .86, z], [x, .54, z + .02], .058, 6);
-    const k = hind ? -.12 : .02, f = hind ? -.05 : .03; M.paint(socks, part, 1.10, z, .3).blob([x, .54, z + k], [.052, .070, .060], 0, 3, 5).rod([x, .54, z + k], [x, .16, z + f], .038, 5).rod([x, .16, z + f], [x, .075, z + f + .04], .046, 5); M.paint('#2b2522', part, 1.10, z, .3).rod([x, .085, z + f + .035], [x, .004, z + f + .055], .062, 5);
+    const k = hind ? -.12 : .02, f = hind ? -.05 : .03; M.paint(socks, part, 1.10, z, .3).blob([x, .54, z + k], [.052, .070, .060], 0, 3, 5).rod([x, .54, z + k], [x, .16, z + f], .038, 5).rod([x, .16, z + f], [x, .075, z + f + .04], .046, 5); M.paint('#2b2522', part, 1.10, z, .3).rod([x, .085, z + f + .035], [x, .016, z + f + .05], .062, 5);
   }
   M.paint = own;
 }
