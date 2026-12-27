@@ -28,6 +28,7 @@ def apply(S, api):
     it('lawha', 13310, 'left', 8.4); folk(13304, 'left', 9.4, 3, 5); it('hajar2', 15120, 'left', 13); run('silsila', 4, 15092, 15112, 'left', 9.2)
     it('lawha', 18340, 'right', 8.4); folk(18334, 'right', 9.4, 3, 5); it('burj', 20068, 'left', 17); run('silsila', 4, 20048, 20060, 'left', 9.4)
     it('hajar1', 23262, 'right', 13); run('silsila', 4, 23240, 23256, 'right', 9.2); it('hawai', 25562, 'left', 44); it('car0', 25540, 'left', 9.6, face='along', rot=90); it('saqqar', 26182, 'left', 8.8, rot=10); folk(26176, 'left', 10, 2, 3)
+    it('khaima', 26424, 'left', 13); it('car3', 26412, 'left', 10.5, face='along', rot=84); folk(26428, 'left', 9.4, 2, 3); it('burj', 26622, 'right', 16.5); run('silsila', 4, 26602, 26614, 'right', 9.4); folk(26628, 'right', 9.4, 3, 5)
     # ---- lay-bys
     LAY = [(6160, 'left', 0), (9138, 'left', 1), (10695, 'left', 2), (14605, 'left', 3), (25345, 'right', 4)]
     S['lookouts'] = [{'atM': m, 'side': 'inland' if sd == 'left' else 'right', 'widthM': 13, 'lengthM': 50, 'style': 'asphalt'} for m, sd, _ in LAY] + [{'atM': m, 'side': 'right', 'widthM': 16, 'lengthM': l, 'style': 'asphalt'} for m, l in ((19398, 128), (19632, 104), (25088, 60))]

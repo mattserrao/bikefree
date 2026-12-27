@@ -10319,7 +10319,7 @@ Every field a route's scene may have (`js/world/toolbox/scene-schema.js` has the
 | `placesFile` |  | real places from OpenStreetMap: land cover, buildings, lifts, power (tools/build_places.py) | 108 |
 | `places` | none, extra, buildingsM, liftsM, powerM, landcoverCellM, footprints, landcover, splitLots, streets, trimM, lawn, recast, reachCells, lanes | settings for tools/build_places.py (lanes: false: tools/drop_houses.py takes the map's side lanes out) ([italy] trimM: houses reaching into the road are trimmed back to this many metres from its centre line, not dropped — old towns with lanes narrower than th… | 108 |
 | `osm` | corridorM, tileDeg, buildingRelations | OpenStreetMap corridor for the real-place tools (tools/fetch_osm_corridor.py; [italy] buildingRelations: the buildings with courtyards too) | 106 |
-| `farLand` | file, nearM, holeM, visibilityM, desert, why | (desert: true — bare red-gold land instead of green on phones [lemmon treatment]) [km18 open items] the land out to ~45 km beyond a route scene's ground (tools/far_terrain_route.py): far ridges across a valley; sunk under the ground inside nearM | 93 |
+| `farLand` | file, nearM, holeM, visibilityM, desert, tone, why | (tone: "#…" — bare rock of that colour, in beds, on phones [jebeljais treatment]) (desert: true — bare red-gold land instead of green on phones [lemmon treatment]) [km18 open items] the land out to ~45 km beyond a route scene's ground (tools/far_terrain_route… | 93 |
 | `realHorizon` |  | false: the stylized ground reaches the horizon (no streamed real terrain) | 120 |
 | `reliefM` |  | authored relief height | 1 |
 | `baseElevationM` |  | authored base elevation | 0 |

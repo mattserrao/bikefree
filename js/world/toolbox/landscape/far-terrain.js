@@ -28,7 +28,7 @@ const VERT = /* glsl */`
   }`;
 
 const FRAG = /* glsl */`
-  uniform vec3 uSunDir, uSunCol, uAmb, uHaze, uHazeFar; uniform float uVis, uDesert, uCrag; uniform vec2 uSnow;
+  uniform vec3 uSunDir, uSunCol, uAmb, uHaze, uHazeFar; uniform float uVis, uDesert, uCrag; uniform vec2 uSnow; uniform vec4 uTone;
   varying vec3 vN; varying float vD; varying vec3 vW;
 ${HASH_GLSL}
   // [route polish, Queenstown] ridged spurs running down a face: 0 a gully's floor, 1 a spur's edge
@@ -67,6 +67,7 @@ ${HASH_GLSL}
         c = mix(c, vec3(.66, .7, .77), snow * uCrag);
       }
     }
+    if (uTone.w > 0.) c = mix(c, uTone.rgb * (.78 + .34 * smoothstep(.2, .8, .5 + .5 * sin(h * .16 + vn2(vW.xz * .0004) * 6.)) * smoothstep(.1, .35, sl) + .1 * vn2(vW.xz * .0012)), uTone.w);   // ([jebeljais treatment] tone: bare rock of the scene's own colour, in beds)
     c *= .9 + .2 * vn2(vW.xz * .003);
     vec3 L = c * (uSunCol * max(dot(n, uSunDir), 0.) * shade + uAmb * (.6 + .4 * n.y));
     // aerial perspective by the true distance: the near haze, then the far blue
@@ -79,8 +80,8 @@ ${HASH_GLSL}
 
 const GREY = new THREE.Color();
 export class FarTerrain {
-  /** data: <id>-far.json; proj: the map's projection (toLocal); opts.desert: the red-rock palette. */
-  constructor(data, proj, { desert = false, nearM = 4000, farPlane = 8600, visibilityM = 55000, holeM = null, compress = true } = {}) {
+  /** data: <id>-far.json; proj: the map's projection (toLocal); opts.desert: the red-rock palette; opts.tone: "#…", bare rock of that colour. */
+  constructor(data, proj, { desert = false, tone = null, nearM = 4000, farPlane = 8600, visibilityM = 55000, holeM = null, compress = true } = {}) {
     this.sunK = data.sunK || 0;
     const n = data.n, cell = data.cellM, [clat, clon] = data.center;
     const raw = Uint8Array.from(atob(data.h), (ch) => ch.charCodeAt(0));
@@ -114,7 +115,7 @@ export class FarTerrain {
     this.uniforms = {
       uCam: { value: new THREE.Vector3() }, uNear: { value: nearM }, uK: { value: compress ? (farPlane - nearM) / Math.max(1, maxR * 1.5 - nearM) : 1 }, uSinkM: { value: 80 },
       uSunDir: { value: new THREE.Vector3(0, 1, 0) }, uSunCol: { value: new THREE.Color(1, 1, 1) }, uAmb: { value: new THREE.Color(.3, .32, .36) },
-      uHaze: { value: new THREE.Color(.6, .6, .65) }, uHazeFar: { value: new THREE.Color(.45, .55, .72) }, uVis: { value: visibilityM }, uDesert: { value: desert ? 1 : 0 }, uCrag: { value: data.crag || 0 },   // ([route polish] data.crag 0–1: rock ribs and snow gullies on the faces; absent: as before)
+      uHaze: { value: new THREE.Color(.6, .6, .65) }, uHazeFar: { value: new THREE.Color(.45, .55, .72) }, uVis: { value: visibilityM }, uDesert: { value: desert ? 1 : 0 }, uTone: { value: tone ? new THREE.Vector4(...new THREE.Color(tone).toArray(), 1) : new THREE.Vector4(0, 0, 0, 0) }, uCrag: { value: data.crag || 0 },   // ([route polish] data.crag 0–1: rock ribs and snow gullies on the faces; absent: as before)
      
       uSnow: { value: new THREE.Vector2(...(data.snow || [0, 0])) },   // ([cdb polish 2] the snow line and where it's full, m)
     };
