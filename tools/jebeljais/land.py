@@ -53,4 +53,4 @@ def apply(S, api):
     for m, l in ((720, 14), (1610, 13), (2300, 12), (6300, 12), (8070, 13), (10380, 13), (12900, 12), (15480, 12), (18460, 12), (20060, 13), (23850, 12)):
         s = W.uphill(m); [it(f'maiz{R.randrange(3)}', m + R.uniform(-9, 9), s, l + R.uniform(-3, 4), rot=R.randrange(360), scale=1.15) for _ in range(5)]
     S['herdSpots'] = [{'atM': m, 'side': s, 'lat': 15, 'kind': ['dromedary'], 'count': n, 'spreadM': 13, 'walk': .25, 'scale': 1.05} for m, s, n in ((860, 'left', 4), (2420, 'left', 3))]
-    S['verge']['debris'] = []; S['scrub'] = {'kinds': {'thorn': 2, 'sage': 2}, 'perHa': 18, 'stones': 1.5, 'tufts': .05, 'tuftTint': [.84, .78, .55]}
+    S['verge']['debris'] = []; S['scrub'] = {'kinds': {'thorn': 2, 'sage': 2}, 'perHa': 18, 'stones': 1.5, 'stoneColor': '#8d8679', 'tufts': .05, 'tuftTint': [.84, .78, .55]}
