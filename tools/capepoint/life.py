@@ -16,9 +16,9 @@ def apply(S, api):
     S['herdSpots'] = []
     for i, m in enumerate(range(2478, 3130, 21)):      # (nobody can miss them: a group every twenty metres on the sea side, every third one across the road)
         if 2664 < m < 2708: continue
-        S['herdSpots'].append(herd(m, 'left', (7.6, 8.8, 7.2)[i % 3], 'capepenguin', (13, 17, 11, 15)[i % 4], (5.6, 6.2, 5)[i % 3], scale=(1.12, 1.0, 1.2)[i % 3], faceDeg=round(W.head(m) + (120, 165, 205, 80)[i % 4]) % 360))
-        if i % 2: S['herdSpots'].append(herd(m + 8, 'right', 8.2, 'capepenguin', 13, 5.4, scale=1.1, faceDeg=round(W.head(m) + 215) % 360))
-    S['herdSpots'] += [herd(m, 'left', l, 'capepenguin', n, 14, scale=1.15, flock=True) for m, l, n in ((2530, 47, 24), (2650, 47, 26), (2800, 49, 28), (2925, 49, 24), (3040, 48, 24))]
+        S['herdSpots'].append(herd(m, 'left', (7.6, 8.8, 7.2)[i % 3], 'capepenguin', (12, 15, 10, 13)[i % 4], (5.6, 6.2, 5)[i % 3], scale=(1.12, 1.0, 1.2)[i % 3], faceDeg=round(W.head(m) + (120, 165, 205, 80)[i % 4]) % 360))
+        if i % 2: S['herdSpots'].append(herd(m + 8, 'right', 8.2, 'capepenguin', 11, 5.2, scale=1.1, faceDeg=round(W.head(m) + 215) % 360))
+    S['herdSpots'] += [herd(m, 'left', l, 'capepenguin', n, 14, scale=1.15, flock=True) for m, l, n in ((2530, 47, 16), (2650, 47, 18), (2800, 49, 18), (2925, 49, 16), (3040, 48, 16))]
     S['herdSpots'] += [herd(m, sd, l, k, n, sp, scale=z) for m, sd, l, k, n, sp, z in GRAZE]
     S['herdCrossing'] = [{'atM': m, 'from': f, 'kind': 'capepenguin', 'count': n, 'fromLat': 8.5, 'toLat': 14, 'leadM': 105, 'clearM': 26, 'fileM': 9, 'slantM': 2, 'scale': 1.1} for m, f, n in ((2575, 'left', 9), (2776, 'right', 11), (2972, 'left', 12))]
     S['roadKit']['bare'] = [[m, l if sd == 'right' else -l, sp + 2.5] for m, sd, l, k, n, sp, z in GRAZE]      # (a trodden clearing under each herd, so that nothing hides it)
