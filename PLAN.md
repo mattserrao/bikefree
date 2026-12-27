@@ -4905,6 +4905,14 @@ Second route of the list. One session, no subagents. Scripts: `tools/london/` (g
 - **New, off unless a scene asks:** `iceBreaks`, `groundMesh.abreast` (no land through the walls of steep stacked legs), `iceTongues[].fineM`, `crackK`, `bandK`, `raceDay.kom[].arch: false`. Black-nosed sheep, marmots, broken granite and a cattle grid in `tools/furka/street_kit.py`.
 - Review 22/30 before its fixes, own score 27/30 after them. **Left:** the falling ice stands out little from the wall behind it, the brook at km 4.9 looks a bit flat, 1.2 km without anything large in the ride check (it does not count the walls).
 
+## v1.154.0 — Angliru: the Pittsburgh treatment (branch `treat-angliru-test`, PR #404, 27 Dec)
+
+- Accepted by the owner on 27 Dec 2026. Up a mountain hidden in its own cloud: La Vega on market morning, a valley with one kind of tree to each stretch, Viapará's meadow, a beech wood in cloud, then out into the sun at km 8.6 with smoke marking the Cueña les Cabres above. The ramp is one lane between fans who run along, with a look down on the road just climbed; goats leap down a rock wall; limestone towers and a gate of rock at El Aviru, a summer village at km 12, and a finish whose camera flies out over the towers and a sea of cloud.
+- His choices: out of the cloud at km 8.6; no barriers on the Cueña; invented rock towers and a gate; the finish out over the cloud. The rim there was not lowered: the camera flies past it. Line, distance, gradients, climbs and race rules are unchanged.
+- Built by `tools/angliru/` (hooked into the end of `angliru()` in `tools/spain_scenes.py`; the whole of it with `build.sh`); models in `models/angliru/`.
+- **New, off unless a route asks:** rock names ending in `_vrachoskarst` (fluted limestone, `weathered-rock.js`), `js/engine/asturian-trees.js`.
+- Review agent 17/30 before its fixes, own score 24/30 after them. Something of size beside the road 17 → 70 %, longest stretch without it 2,800 → 750 m; 30 pictures 152 → 100 draws, 2.11 → 1.49 M triangles on average. **Left:** the birches don't read as birches, dark clouds in the morning sky, a plain green hill ahead on the last metres. Not checked: real frame rate, motion by eye, a real phone.
+
 ## v1.153.0 — Mount Olympus: the Pittsburgh treatment (branch `treat-olympus-test`, PR #397, 26 Dec)
 
 - Accepted by the owner on 26 Dec 2026. A fantasy ride in the days of the gods: an ancient town at dawn, a gate of two marble guardians, Dionysus's vineyards, Poseidon in the bay (km 6.0), the nymphs' wood; then the storm with the forge of Hephaestus, Medusa's stone garden and Atlas; a split in the rock, gold light over a sea of cloud with Pegasus (km 14.1), a ruined temple, a sleeping Titan, and a white marble road between statues of the gods to the palace on the summit.
