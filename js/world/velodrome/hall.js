@@ -28,7 +28,7 @@ export function stands(group, mat) {
       const u = i / n, v = (i + 1) / n, pt = (w, d, y) => { ringAt(w, d, r); return [r.x, y, r.z]; }; ringAt(u + .5 / n, 6, q); const Z = SIDE[q.zone], ya = standBase(ringAt(u, 6, r).s), yb = standBase(ringAt(v, 6, r).s), F = RING.front;
       const sheet = (d0, h0, d1, h1, c, g = 0) => B.quad(pt(u, d0, ya + h0), pt(v, d0, yb + h0), pt(v, d1, yb + h1), pt(u, d1, ya + h1), c, g);
       // the front: a wall with the side's cloth, a thread of light and a rail
-      B.quad(pt(u, F - .3, -.05), pt(v, F - .3, -.05), pt(v, F - .3, yb + .72), pt(u, F - .3, ya + .72), Z.front, .10); sheet(F - .3, .72, F - .16, .72, '#15181e'); B.quad(pt(v, F - .16, yb), pt(u, F - .16, ya), pt(u, F - .16, ya + .72), pt(v, F - .16, yb + .72), '#15181e');
+      B.quad(pt(u, F - .3, -.05), pt(v, F - .3, -.05), pt(v, F - .3, yb + .72), pt(u, F - .3, ya + .72), Z.front, .55); sheet(F - .3, .72, F - .16, .72, '#15181e'); B.quad(pt(v, F - .16, yb), pt(u, F - .16, ya), pt(u, F - .16, ya + .72), pt(v, F - .16, yb + .72), '#15181e');
       sheet(F - .31, .60, F - .31, .66, Z.tint, 1.5); B.beam(pt(u, F - .2, ya + 1.02), pt(v, F - .2, yb + 1.02), .05, .05, '#c9ccd2');
       for (let k2 = 0; k2 < RING.rows; k2++) {
         const d = F + k2 * RING.depth, h = k2 * RING.rise, e = d + RING.depth; sheet(d - .16, h, e - .16, h, '#50535a'); sheet(e - .16, h, e - .16, h + RING.rise, '#3c3f46');
