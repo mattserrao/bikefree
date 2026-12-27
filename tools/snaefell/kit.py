@@ -100,7 +100,7 @@ def _(far): m = M(12); m.rod((-15, 5.12, 0), (15, 5.12, 0), .016, .016, 3, '#3a3
 
 @thing('sn_station', 420, .4)
 def _(far):      # the Bungalow: a green and cream station of boards and tin, a verandah over its platform, lamps on; the platform side looks along −z
-    m = M(13); W, D = 12.5, 4.6; m.box(0, -.6, -1.1, W + 5, 1.0, D + 4.2, '#8f8d86'); m.box(0, .4, -1.1, W + 5.1, .05, D + 4.3, '#b9b5aa'); m.box(0, .45, 0, W, 2.7, D, CREAM); m.box(0, .45, 0, W + .06, .95, D + .06, GREEN)
+    m = M(13); W, D = 12.5, 4.6; m.box(0, -2.4, -1.1, W + 5, 2.8, D + 4.2, '#8f8d86'); m.box(0, .4, -1.1, W + 5.1, .05, D + 4.3, '#b9b5aa'); m.box(0, .45, 0, W, 2.7, D, CREAM); m.box(0, .45, 0, W + .06, .95, D + .06, GREEN)
     if not far:
         for i in range(26): m.box(-W / 2 + .25 + i * .48, .45, -D / 2 - .045, .03, 2.7, .03, tint(CREAM, .9))
     for i, x in enumerate((-4.9, -2.9, -.9, 1.1, 3.1, 5.1)):
@@ -172,7 +172,13 @@ def _(far):      # an old crofter's house without its roof: two gables, a hearth
         for x, f in ((s * W / 2 - .34, -1), (s * W / 2 + .34, 1)):
             low = [(x, -.6, -h), (x, -.6, h), (x, 2.7, h), (x, 2.7, -h)]; up = [(x, 2.7, -h), (x, 2.7, h), (x, 4.95, .42), (x, 4.95, -.42)]
             for q, c in ((low, G2), (up, G_)): m.quad(*(q if f < 0 else q[::-1]), c)
-            for i in range(9 if not far else 0): y = m.R.uniform(.2, 4.0); z = m.R.uniform(-1, 1) * (h - .5 if y < 2.6 else (h - .5) * (4.6 - y) / 2.2); m.box(x + f * .01, y, z, .05, .24, m.R.uniform(.3, .7), hue(A, C, m.R.random()))
+            y = 0.
+            while y < 4.7 and not far:      # its stones, course on course; the limewash hangs on in the middle
+                t = m.R.uniform(.24, .36); w = h if y + t < 2.7 else .42 + (h - .42) * max(0., 4.95 - y - t) / 2.25; z = -w
+                while z < w - .12:
+                    l = min(m.R.uniform(.34, .85), w - z); k = min(1., max(0., .5 + .9 * math.sin(z * 1.3 + s * 2 + f) * math.sin(y * 1.1 + .6) + m.R.uniform(-.18, .18))); c = hue(hue('#6f716c', '#8b8a81', m.R.random()), '#b9b5a6', k * .75); a, b = z + .015, z + l - .015; o = x + f * m.R.uniform(.012, .05); q = [(o, y + .015, a), (o, y + .015, b), (o, y + t - .015, b), (o, y + t - .015, a)]; m.quad(*(q if f < 0 else q[::-1]), c); z += l
+                y += t
+            if s * f > 0: m.box(x + f * .03, 2.75, .55, .08, .75, .6, '#17181a')      # a loft window
         for z in (-1, 1): a, b = s * W / 2 - .34, s * W / 2 + .34; m.quad((a, -.6, z * h), (b, -.6, z * h), (b, 2.7, z * h), (a, 2.7, z * h), G2, both=True); m.quad((a, 2.7, z * h), (b, 2.7, z * h), (b, 4.95, z * .42), (a, 4.95, z * .42), C, both=True)
         m.box(s * W / 2, 4.9, 0, .8, .85, .9, G2)
     m.box(W / 2 - .42, .1, 0, .3, 1.1, 1.3, '#1d1e20'); [lump(m, (m.R.uniform(-1.5, 2.5), .05, -D / 2 - m.R.uniform(.5, 1.6)), (.34, .26, .3), 40 + i, 6, hue(A, C, m.R.random()), None, .2) for i in range(7 if not far else 0)]; return m
@@ -276,6 +282,14 @@ def row(far, seed=1):      # a street of eight small houses, two floors, 44 m; s
         x += w
     return m
 for i_ in (1, 2): thing(f'sn_row{i_}', 4000, 1.)(lambda far, s=i_: row(far, s))
+
+
+@thing('sn_street', 2600, 1.)
+def _(far):      # 24 m of a street in Douglas as it lies on its slope: asphalt, kerbs, pavements, a garden wall on both sides, a lamp and its light
+    m = M(83); L = 24.6; m.box(0, -1.6, 0, L, 1.66, 6.2, '#3c3e42')
+    for s in (-1, 1): m.box(0, -1.6, s * 4.0, L, 1.78, 1.8, '#8d8a82'); m.box(0, -1.6, s * 5.05, L, 2.55, .3, '#b7b0a0')
+    m.box(0, .06, 3.3, 6.5, .03, 3.0, '#d9a45a', glow=.35); m.box(4, .06, -3.3, 6.5, .03, 3.0, '#d9a45a', glow=.35)
+    m.lathe(0, 0, 4.6, [(.09, 0), (.06, 4.6)], 5, '#26332f'); m.lathe(0, 4.5, 4.6, [(.18, 0), (.30, .55), (.02, .8)], 6, '#ffe2a0', 1); return m
 
 
 @thing('sn_lighthouse', 6000, 1.)

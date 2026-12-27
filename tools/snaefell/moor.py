@@ -19,6 +19,7 @@ def apply(S, api):
             if R.random() < .42 and not TRAM(m, sd, l) and not 11250 < m < 11600: put('br_rock' + 'abc'[R.randrange(3)], round(m + R.uniform(-36, 36), 1), sd, round(l, 1), R.randrange(360), round(s, 2))
     # turf cut for winter, in rows
     for m, sd, l in ((6860, 'right', 9), (6872, 'right', 13), (6884, 'right', 9.5), (6900, 'right', 14), (7120, 'left', 10), (7134, 'left', 13.5), (7150, 'left', 10.5), (7700, 'right', 10), (7716, 'right', 13), (12110, 'right', 10), (12126, 'right', 13)): it('sn_peat', m, sd, l, rot=R.randrange(-20, 20), scale=1.25)
+    it('sn_farma', 3700, 'left', 21, rot=6); it('sn_byre', 3726, 'left', 26, rot=50); it('sn_tholtan', 4330, 'right', 17, rot=-12, scale=1.1); it('sn_thatchb', 5420, 'left', 19, rot=8, scale=1.15)
     it('sn_tholtan', 7190, 'left', 17.5, rot=14, scale=1.1); it('sn_tholtan', 15320, 'right', 17.5, rot=-8, scale=1.1); it('br_shepherd', 6892, 'right', 11.4, rot=60, scale=1.1); it('br_quad', 6914, 'right', 10, rot=30)
     it('sn_hut', 8055, 'left', 20, rot=-14); it('sn_table', 8040, 'left', 13, rot=80)
     it('sn_ramrock', 6206, 'left', 25, rot=60, scale=1.35); it('sn_giant', 8905, 'left', 27, rot=38, up=-.6)
