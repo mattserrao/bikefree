@@ -15,4 +15,4 @@ def apply(S, api):
         q = way.level(m, sd, l, 7, 80, 7, 16); q and H.append({'atM': q[0], 'side': sd, 'lat': round(q[1], 1), 'kind': k, 'count': n, 'spreadM': 9, 'walk': .25, 'scale': 1.2})
     S['herdSpots'] = H
     S['mailCoach'] = [{'asset': 'tr_carrozza', 'wheels': [[f'tr_ruota{w}', z, r, x] for w, z, r in (('a', -1.75, .62), ('p', 1.55, .86)) for x in (-.98, .98)], **COACH, 'lat': -1.75, 'scale': 1.08, 'team': {'kind': ['ponyBay', 'ponyChestnut', 'ponyBay', 'ponyGrey', 'ponyBay'], 'at': [[4.6, -.62], [4.6, .62], [7.9, -1.12], [7.9, 0], [7.9, 1.12]], 'scale': 1.32}}]
-    S['cattleDrove'] = [{'fromM': 9050, 'toM': 10560, 'headM': 10370, 'gapM': 5.2, 'pace': .14, 'side': 'left', 'lat': 3.9, 'kind': ['crownedCow', 'crownedCowGrey', 'crownedCowDark'], 'count': 30, 'roomM': 60, 'scale': 1.14, 'dogs': 2}]
+    S['cattleDrove'] = [{'fromM': 9050, 'toM': 10560, 'headM': 10370, 'gapM': 5.2, 'pace': .14, 'side': 'left', 'lat': 3.45, 'kind': ['crownedCow', 'crownedCowGrey', 'crownedCowDark'], 'count': 30, 'roomM': 60, 'scale': 1.14, 'dogs': 2}]

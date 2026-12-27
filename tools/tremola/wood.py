@@ -26,6 +26,7 @@ def apply(S, api):
     it('tr_forte', 5440, up, 15, y=lv, foot=False); it('tr_caserma', 5378, dn, 13, y=round(way.h(5378) - .12, 2), foot=False); [it('sv_trog', m, dn, 7.2) for m in (5366, 5372, 5386, 5392)]; it('tr_fontana', 5410, dn, 8.4, y=lv, foot=False)
     S['paving'] += [{'fromM': 5345, 'toM': 5470, 'reachM': 14, 'color': '#8f8c84', 'pattern': 'slab', 'mesh': False, 'town': False}]
     people(S, (5404, dn, [6.5, 9], 14, 7, 'cheer', 'road'), (5450, up, [6.5, 10], 16, 8, 'cheer', 'road'))
+    c = way.level(5398, up, 14, 6, 14, 3, 8, wide=8) or (5398, 14); it('tr_osteria', c[0], up, c[1], y=lv, foot=False); [it('sv_tisch', round(c[0] + d, 1), up, 7.4, y=lv, foot=False) for d in (-6, -2, 2, 6)]; [it('sv_kuebel', round(c[0] + d, 1), up, 5.7, y=lv, foot=False) for d in (-8.5, 8.5)]
     for k in range(6): it('tr_vessilli', 5350 + 22 * k, (up, dn)[k % 2], 6.2)
     # ---- the woods, one kind of tree at a time; none before the staircase
     Z = S['vegetation']['zones']; Z['stands'] = [{'fromM': a, 'toM': b, 'reachM': 150, 'share': .92, 'mix': m} for a, b, m in ((760, 1900, {'ash': .5, 'fieldmaple': .5}), (1940, 2760, {'beech': .7, 'aspruce': .3}), (2800, 4000, {'aspruce': .85, 'alarch': .15}), (4040, 5300, {'alarch': .9, 'aspruce': .1}), (5500, 6900, {'alarch': .6, 'arolle': .4}))]

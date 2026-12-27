@@ -12,4 +12,4 @@ def apply(S, api):
     S['andenes']['zones'] = []; S['paving'] = []; S['verge']['markers']['climbs'] = [{'name': 'Tremola', 'fromM': plan.PON, 'toM': plan.FIN}]
     w = lambda a, b, **o: {'fromM': a, 'toM': b, 'surface': 'worn', 'tone': 1.10, 'warm': .02, **o}
     S['road'] = {'markings': 'fr', 'surface': 'worn', 'zones': [{'fromM': 0, 'toM': 745, 'surface': 'cobble', 'tone': 1.42, 'warm': .2, 'pavedM': 6.4, 'edges': False, 'centre': 0}, w(745, 5380, pavedM=6.6, centre=.85, patches=.25), w(5380, plan.SETT, pavedM=6.2, centre=0, patches=.4), {'fromM': plan.SETT, 'toM': E + 60, 'surface': 'cobble', 'tone': 1.5, 'warm': .22, 'pavedM': 6.2, 'edges': False, 'centre': 0}]}
-    S['qcAccept'] = []; S['roadStub'] = {'lengthM': 4, 'markings': 'none'}; S['bridges'] = [{'fromM': 7040, 'toM': 7075, 'style': 'haunch', 'joined': True}]
+    S['qcAccept'] = []; S['roadStub'] = {'lengthM': 4, 'markings': 'none'}; S['bridges'] = [{'fromM': 7040, 'toM': 7075, 'joined': True}]

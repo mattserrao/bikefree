@@ -11,4 +11,4 @@ def past(f, r): return _x + _hx * f + _hy * r, _y + _hy * f - _hx * r      # f m
 LAKES = {'Lago della Piazza': (2079.6, [(*past(70, -112), 98), (*past(-20, -118), 96), (*past(-78, -112), 70), (*past(150, -78), 72), (*past(205, -36), 50)]),
          'Lago dei Morti': (2041.4, [(*way.xy(11300, 62), 44), (*way.xy(11350, 78), 60), (*way.xy(11410, 84), 58), (*way.xy(11460, 76), 40)])}
 SHORE = 13.                                  # no water nearer to the road's middle than this
-HOSPICE = (*past(104, 37), 0)
+HOSPICE = (*past(104, 49), 0)

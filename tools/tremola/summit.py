@@ -14,8 +14,8 @@ def apply(S, api):
     # granite the ice has ground smooth, on both sides, never before the water
     k = 0
     for m in range(10760, 11720, 46):
-        sd = 'left' if 11150 < m < 11470 or k % 2 else 'right'; s = R.uniform(.8, 1.5); q = way.level(m, sd, 10 + 4 * s, 3 * s, 30, 5, 16, wide=5.4 * s); k += 1
-        if q: it(f'fu_buckel{k % 3}', q[0], sd, round(q[1], 1), face='along', rot=R.randrange(-30, 30), scale=round(s, 2), up=-.35, foot=False)
+        sd = 'left' if 11150 < m < 11470 or k % 2 else 'right'; s = R.uniform(.8, 1.5); q = way.level(m, sd, 10 + 4 * s, 3 * s, 30, 1.7 * s, 16, wide=5.4 * s); k += 1
+        if q and way.beside(q[0], q[1] * (1 if sd == 'right' else -1)) < 1.3: it(f'fu_buckel{k % 3}', q[0], sd, round(q[1], 1), face='along', rot=R.randrange(-30, 30), scale=round(s, 2), up=round(-.55 * s, 2), foot=False)
     # stones on the shores
     for name, (level, C) in plan.LAKES.items():
         for _ in range(90):
