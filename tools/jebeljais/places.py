@@ -1,0 +1,54 @@
+"""The places on the way: farms and palm gardens in the wadi, the tower at the gate, the old stone hamlet, lay-bys with a shade, the viewing decks over the bends, the zip line with people flying past, the open top."""
+import math
+from . import plan as P, way as W
+
+
+def apply(S, api):
+    R, it, END, FIN = api['R'], api['it'], api['END'], api['FIN']; r = lambda a: R.uniform(-a, a)
+    run = lambda a, k, m0, m1, s, lat, **o: [it(a, m0 + k / 2 + k * i, s, lat, foot=False, **o) for i in range(int((m1 - m0) / k))]
+    folk = lambda m, s, lat, n, spread=6: [it(f'nas{R.randrange(7)}', m + r(spread), s, lat + r(1.2), rot=R.randrange(360)) for _ in range(n)]
+    # ---- farms: a house, a wall along the road with a gap at the gate, beds of fodder, water on its way
+    for k, (a, b, s, out, _) in enumerate([q for q in P.BENCHES if q[1] < 4950]):
+        c = (a + b) / 2; big = b - a > 80; it(f'bayt{k % 3}', c + (12 if big else 0), s, 17.5 if big else 13.5, rot=(4, -5, 0)[k % 3])
+        if big: it(f'bayt{(k + 1) % 3}', b - 16, s, 21, rot=-8); run('jidar', 4, a + 8, c - 4, s, 9.4); run('falaj', 4, a + 6, c - 8, s, 7.9, up=.05); [it('barsim', a + 14 + 4.1 * i, s, 13 + 5.6 * j, foot=False, up=.05) for i in range(int((c - a - 20) / 4.1)) for j in range(2)]
+        else: run('jidar', 4, a + 4, a + 20, s, 9.4); [it('barsim', b - 8 - 4.1 * i, s, 12, foot=False, up=.05) for i in range(4)]
+        folk(c - 2, s, 10.6, 2, 4); it(f'car{k % 5}', b - 8, s, 9.8, face='along', rot=90 + (k % 3) * 6) if k % 2 == 0 else None
+    it('birka', 682, 'left', 8.6); it('birka', 4176, 'left', 8.6); it('nar', 2168, 'left', 11.5); it('khaima', 2184, 'left', 14.5); folk(2174, 'left', 9, 2, 5); it('car1', 2152, 'left', 11, face='along', rot=80)
+    it('khaima', 4894, 'left', 13); it('car3', 4912, 'left', 11, face='along', rot=100); it('saqqar', 1218, 'left', 8.6, rot=14); folk(1212, 'left', 10.5, 2, 3)
+    it('burj', 2430, 'right', 15, scale=1.1); it('burj', 4965, 'left', 16)
+    # ---- the hamlet on the ochre shelf: stone houses, some fallen in, fields in steps
+    a, b, s = P.HAMLET
+    for m, l, k, t in ((11186, 14, 0, 6), (11204, 19, 1, -8), (11226, 13, 2, 0), (11242, 20, 0, 12), (11262, 14, 1, 4), (11284, 21, 2, -6), (11300, 13.5, 0, -10)): it(f'hajar{k}', m, s, l, rot=t, scale=1.08)
+    run('silsila', 4, 11168, 11220, s, 9.0); run('silsila', 4, 11248, 11312, s, 9.0); [it('barsim', 11190 + 4.1 * i, s, 29, foot=False, up=.04) for i in range(14)]; it('maiz0', 11236, s, 10); it('maiz2', 11240, s, 11.5); folk(11232, s, 10, 1, 2)
+    # ---- lay-bys
+    LAY = [(6160, 'left', 0), (9138, 'left', 1), (10695, 'left', 2), (14605, 'left', 3), (25345, 'right', 4)]
+    S['lookouts'] = [{'atM': m, 'side': 'inland' if sd == 'left' else 'right', 'widthM': 13, 'lengthM': 50, 'style': 'asphalt'} for m, sd, _ in LAY] + [{'atM': m, 'side': 'right', 'widthM': 16, 'lengthM': l, 'style': 'asphalt'} for m, l in ((19398, 128), (19632, 104), (25088, 60))]
+    S['paving'] = [{'fromM': 0, 'toM': 90, 'reachM': 8.5, 'mesh': False, 'color': '#a99c86', 'pattern': 'plain', 'town': False}, {'fromM': FIN - 60, 'toM': END, 'reachM': 20, 'mesh': False, 'color': '#8f8674', 'pattern': 'plain', 'town': False}]
+    for m, s, k in LAY: it('mizalla', m + 6, s, 12.5); it(f'car{k % 5}', m - 9, s, 10, face='along', rot=90); it(f'car{(k + 2) % 5}', m - 13.5, s, 10, face='along', rot=90); folk(m + 4, s, 11, 3, 5)
+    it('nar', 14620, 'left', 10.5)
+    # ---- the viewing decks: cars before them, the terrace over the drop, coffee, people along the rail
+    c = 19510; it('deck', c, 'right', 7.4, y=round(W.ele(c) + .14, 2)); it('kushk', c + 28, 'left', 10.5, rot=-4); it('mizalla', c - 98, 'right', 17)
+    for i, m in enumerate((*range(19322, 19430, 4), *range(19620, 19680, 4))):
+        if i % 7 != 5: it(f'car{(i * 3 + i // 4) % 5}', m, 'right', 14.5 + .2 * r(1), face='along', rot=90 + r(3))
+    y = W.ele(c) + .21
+    for i in range(26): x = -20 + 40 * (i + .5) / 26 + r(.5); it(f'nas{i % 7}', c + x, 'right', 7.4 + (20.0 if abs(x) > 6 else 29.4 if abs(x) < 4 else 20.4) + r(.3), y=round(y, 2), face='away', rot=r(25))
+    for i in range(12): it(f'nas{(i * 5) % 7}', c - 18 + 3.2 * i, 'right', 11 + (i * 7) % 8, y=round(y, 2), rot=R.randrange(360))
+    # ---- the zip line
+    S['zipLine'] = [{'path': [[*W.ll7(x, y_), round(z, 2)] for x, y_, z in P.zipline(61)], 'apartM': 4.4, 'count': 30, 'mps': 23, 'scale': 2.6, 'fromM': 15600, 'toM': 25500, 'suits': ['#e2402c', '#f2b32a', '#2f7fc4', '#f2efe6', '#e8702a', '#2f9a72']}]
+    m, l = P.TOWER; it('qafza', m, 'right', l - 11.5, y=round(W.ele(m), 2)); [it(f'car{i}', 25074 + 4.2 * i, 'right', 9.4, face='along', rot=90) for i in range(3)]; folk(25122, 'right', 8.6, 4, 5)
+    m, l = P.LAND; Z = P.zipline(121); x, y_, z = Z[-1]; x0, y0, _ = Z[-6]; it('hubut', m, 'right', l, ll=W.ll7(x, y_), yaw=round((90 - math.degrees(math.atan2(x0 - x, y0 - y_))) % 360 * -1 % 360 + 0, 1), y=round(z - 6.6, 2)); folk(16756, 'right', 9.4, 4, 6); it('car0', 16726, 'right', 9.6, face='along', rot=90); it('car4', 16730.5, 'right', 9.6, face='along', rot=90)
+    # ---- the top
+    ex, ey = W.pos(W.END); hd = math.radians(W.head(W.END - 3)); past = lambda a, d, lat, turn=0, **o: it(a, W.END, 'left', 40, ll=W.ll7(ex + d * math.sin(hd) + lat * math.cos(hd), ey + d * math.cos(hd) - lat * math.sin(hd)), yaw=round(-math.degrees(hd) + turn, 1), **o)      # (beyond the line: metres on, metres right)
+    past('kushk', 22, -13, 90); past('mizalla', 36, -15, 90); it('saqqar', END - 74, 'left', 14); past('nar', 10, -15); [past(f'car{i % 5}', 48 + 4.2 * i, -9.5, 90) for i in range(7)]
+    # and its rim, where the view goes out: a low wall to lean on, people, a tent and a coffee fire
+    rim = lambda a, br, d, turn=0, **o: it(a, W.END, 'right', 40, ll=W.ll7(ex + d * math.sin(math.radians(br)), ey + d * math.cos(math.radians(br))), yaw=round(-br + turn, 1), **o)
+    for br in range(150, 232, 4): rim('silsila', br, 67, foot=False)
+    for br, a_, d, t in ((158, 'nas3', 64.5, 0), (163, 'nas0', 65, 20), (166, 'nas2', 65, -10), (174, 'nas4', 64.5, 0), (186, 'nas5', 65, 0), (188.5, 'nas1', 65, 8), (199, 'nas6', 64.5, 0), (212, 'nas3', 64.5, 10), (216, 'nas0', 65, -20), (224, 'nas4', 64.5, 0)): rim(a_, br, d, t)
+    rim('khaima', 153, 52, 200); rim('nar', 164, 50, 170); rim('saqqar', 207, 58, 150); rim('mizalla', 226, 54, 180)
+    # what stands on a car park stands on its asphalt, a tenth over the road's own height, and leans with it
+    for q in S['roadKit']['items']:
+        if 'y' in q or 'll' in q: continue
+        if any(q['side'] == ('left' if p['side'] == 'inland' else 'right') and abs(q['atM'] - p['atM']) < p['lengthM'] / 2 + 1 and q['lat'] < 3.5 + p['widthM'] for p in S['lookouts']):
+            m = q['atM']; k = (W.ele(min(END, m + 5)) - W.ele(m - 5)) / 10; q['y'] = round(W.ele(m) + .1, 2)
+            if q.get('face') == 'along': q['lean'] = round(k, 4)
+            elif q['asset'] in ('nar', 'khaima', 'mizalla'): q['lean'] = round(k if q['side'] == 'right' else -k, 4)
