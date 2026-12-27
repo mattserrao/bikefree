@@ -17,10 +17,10 @@ def apply(S, api):
     S['roadsidePeople'] = P; S['life'] = {**S.get('life', {}), 'eagles': 5, 'ravens': 2}
     dove = {'spreadM': 8, 'riseM': 32, 'span': .7, 'body': '#f6f3ec', 'back': '#e8e4da', 'wing': '#fbf9f4'}; crow = {'spreadM': 9, 'riseM': 30, 'span': .9, 'body': '#25242a', 'back': '#1d1c22', 'wing': '#2c2b32'}
     S['groundFlocks'] = [{'atM': m, 'side': sd, 'lat': l, 'count': n, **b} for m, sd, l, n, b in ((1440, 'left', 13, 26, dove), (10240, 'left', 17, 24, crow), (15760, 'left', 22, 30, dove), (20560, 'right', 14, 34, dove))]
-    S['fireflies'] = {'zones': [{'fromM': 4050, 'toM': 5900, 'perM': .5, 'k': 1.0}], 'colors': ['#ffe9a0', '#c8f0c0', '#fff4d0']}
+    S['fireflies'] = {'zones': [{'fromM': 4050, 'toM': 5900, 'perM': 1.5, 'k': 1.5}], 'colors': ['#ffe9a0', '#c8f0c0', '#fff4d0']}
     # Zeus: far strokes first, then the one that splits the rock just before the road runs through it
     C = plan.CLEFT; S['skyBolts'] = [{'fromM': f, 'atM': f, 'right': r, 'aheadM': d, 'upM': u, 'highM': h, 'width': w, 'lean': l, 'flash': k, 'seed': s} for f, d, r, u, h, w, l, k, s in (
-        (8900, 1500, 420, -620, 1500, 7, 260, .22, 3), (9780, 700, 170, -20, 700, 4, -140, .26, 5), (10620, 1500, -420, -700, 1600, 7, 220, .24, 8), (11180, 620, -150, 0, 560, 4, -110, .36, 13), (12130, 760, -230, -20, 700, 4, 150, .28, 21), (12560, 520, 150, 10, 560, 3.6, 130, .34, 34), (13180, 640, -190, 20, 700, 4, 110, .30, 55))]
+        (8900, 1500, 420, -620, 1500, 7, 260, .22, 3), (9780, 700, 170, -20, 700, 4, -140, .26, 5), (10620, 1500, -420, -700, 1600, 7, 220, .24, 8), (11180, 620, -150, 0, 560, 4, -110, .36, 13), (12130, 760, -230, -20, 700, 4, 150, .28, 21), (12890, 600, 120, 10, 600, 4, -120, .32, 44), (12560, 520, 150, 10, 560, 3.6, 130, .34, 34), (13180, 640, -190, 20, 700, 4, 110, .30, 55))]
     S['skyBolts'].append({'fromM': C - 210, 'atM': C, 'right': 0, 'upM': 3, 'highM': 460, 'width': 4.6, 'lean': 70, 'flash': .6, 'seed': 71, 'sparks': 260})
     # Pegasus: up out of the cloud, along beside the rider, and away to the palace
     S['wingedHorse'] = {'file': 'models/olympus/pegasus.json', 'scale': 2.1, 'beatS': 1.7, 'keys': [[13800, 90, -120, -70], [13960, 46, -34, 2], [14120, 21, -10.5, 4.5], [14420, 17, -9, 3.6], [14700, 20, -9.5, 4.4], [14980, 17, -9, 3.8], [15200, 30, -14, 9], [15420, 120, -60, 45], [15640, 420, -160, 130]]}

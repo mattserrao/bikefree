@@ -152,7 +152,7 @@ def tholos(far):      # the hearth of the gods: a ring of columns, a roof of gol
 def exedra(far):      # past the line: a wide marble floor with a gold sun let in, three steps down on every side, a rail round its far end (the rider comes in at z 0 and looks along −z)
     m = M(65); w, d = 34., 22.
     for k in range(6): e = .75 * (5 - k); m.box(0, -1.9 - .18 * (5 - k), -d / 2, w + 2 * e, 1.92, d + 2 * e, (WARM, MARBLE)[k % 2])
-    y = .03; n = 24; cz = -d / 2; P = lambda a, r: (math.cos(a) * r, y, cz + math.sin(a) * r); a = [k / n * 6.2832 for k in range(n + 1)]
+    y = .085; n = 24; cz = -d / 2; P = lambda a, r: (math.cos(a) * r, y, cz + math.sin(a) * r); a = [k / n * 6.2832 for k in range(n + 1)]
     for k in range(n): u = (a[k] + a[k + 1]) / 2; m.quad(P(a[k + 1], 8.2), P(a[k], 8.2), P(a[k], 7.7), P(a[k + 1], 7.7), GOLD2); m.quad(P(a[k + 1], 2.6), P(a[k], 2.6), (0, y, cz), (0, y, cz), GOLD2); k % 2 or m.quad(P(a[k + 1], 2.9), P(u, 7.2), P(a[k], 2.9), P(u, 2.8), '#8f6a3a')
     for x in range(-8, 9, 1 if not far else 2):
         X = x * 2.; m.lathe(X, .02, -d + .8, [(.16, 0), (.24, .3), (.13, .62), (.17, .95)], 9 if not far else 5, MARBLE)
@@ -212,9 +212,9 @@ POSES = [dict(r=[(.20, 1.43, 0), (.44, 1.44, .06), (.36, 1.70, -.02)], l=[(-.20,
 
 
 def warrior(far, k):      # one of Medusa's: turned to stone in mid-step
-    m = M(30 + k); c = [STONE, '#9a978e', '#84837f', '#94908a'][k]; s = 1.55; statue(m, POSES[k], 4200 if not far else 800, .018 if not far else .038, robe='skirt', cloak=k == 1, col=c, scale=s, hair=None, helmet=k != 3) if k != 3 else statue(m, POSES[k], 4200 if not far else 800, .018 if not far else .038, robe='skirt', col=c, scale=s, beard=True)
+    m = M(30 + k); c = [STONE, '#9a978e', '#84837f', '#94908a'][k]; s = 1.55; statue(m, POSES[k], 4200 if not far else 800, .018 if not far else .038, robe='skirt', cloak=False, col=c, scale=s, hair=None, helmet=k != 3) if k != 3 else statue(m, POSES[k], 4200 if not far else 800, .018 if not far else .038, robe='skirt', cloak=False, col=c, scale=s, beard=True)
     if k in (0, 2): j = POSES[k]['r'][2]; d = A(0, .10, -1) if k == 0 else A(.15, .9, -.5); d /= np.linalg.norm(d); p = A(*j) * s; m.rod(p - d * 1.1, p + d * 1.4, .026, .026, 5, B.tint(c, .8)); m.lathe(*(p + d * 1.4), [(.05, 0), (.001, .28)], 4, B.tint(c, .8), axis=d)
-    j = POSES[k]['l'][2]; m.lathe(j[0] * s, j[1] * s - .1, j[2] * s - .12, [(.50, -.03), (.50, .01), (.42, .03), (.12, .13), (.001, .15)], 16 if not far else 8, B.tint(c, .92), axis=(-.15, .05, -1)); m.box(0, -.25, 0, 1.5, .30, 1.5, B.tint(c, .8)); return m
+    j = POSES[k]['l'][2]; m.lathe(j[0] * s, j[1] * s - .1, j[2] * s - .12, [(.50, -.03), (.50, .01), (.42, .03), (.12, .13), (.001, .15)], 16 if not far else 8, B.tint(c, .92), axis=(-.15, .05, -1)); m.lathe(0, -1.0, 0, [(1.02, 0), (.86, .80), (.72, 1.03), (.01, 1.05)], 7, B.tint(c, .8)); return m
 for k_ in range(4): thing(f'polemistis{k_}', 'gods', 500)(lambda far, k=k_: warrior(far, k))
 
 
@@ -300,6 +300,16 @@ def sidirourgeio(far):      # the smith god's door in the rock: a glowing cave b
         for k in range(n_): x = -4.4 + 8.8 * (k + .5) / n_ + Q_.uniform(-.3, .3); h = h_ * Q_.uniform(.7, 1.1); w_ = 8.8 / n_ * .85; s_ = Q_.uniform(-.5, .5); P_ = [(x - w_, .1), (x - w_ * .8, h * .34), (x - w_ * .2 + s_ * .4, h * .66), (x + s_, h), (x + w_ * .45 + s_ * .4, h * .60), (x + w_ * .85, h * .30), (x + w_, .1)]; [m.quad((P_[6 - i][0], P_[6 - i][1], z_), (P_[i][0], P_[i][1], z_), (P_[i + 1][0], P_[i + 1][1], z_), (P_[5 - i][0] + (.02 if i == 2 else 0), P_[5 - i][1], z_), c_, glow=1) for i in range(3)]
     m.quad((4.6, .12, 7.4), (4.6, .12, -1), (-4.6, .12, -1), (-4.6, .12, 7.4), '#c8501a', glow=.7, both=True)
     for e in (-1, 1): B.drum(m, e * 5.6, 0, -1.6, .85, 8.2, 16 if not far else 8, '#6a5a50', '#b57a34', order='doric')
+    R_ = np.random.default_rng(12)      # the fire inside shows through the rock: cracks that glow, on the sides one rides past
+    def out_(d_, z_, y_):      # how far out the rock's face lies on that side
+        q = np.linspace(27, 8, 120); P_ = np.stack([d_ * q, np.full(120, y_), np.full(120, z_)], 1); k = int(np.argmax(f(P_) < 0)); return d_ * (q[k] + .16)
+    for d_ in (-1, 1):
+        for k in range(6 if not far else 4):
+            z_, y_ = R_.uniform(3, 19), R_.uniform(.3, 2.5); wd = R_.uniform(.12, .22)
+            for i in range(9 if not far else 5):
+                q = 1 if not far else 2; z2, y2 = z_ + R_.uniform(-1.3, 1.3), y_ + R_.uniform(.7, 1.6) * q
+                if y2 > 15: break
+                n_ = len(m.V); m.rod((out_(d_, z_, y_), y_, z_), (out_(d_, z2, y2), y2, z2), wd * (1 - i / 10), wd * (1 - (i + 1) / 10), 4, '#ff7a22'); m.K[n_:] = [(255, 0, 0, 0)] * (len(m.V) - n_); z_, y_ = z2, y2
     m.box(0, 9.0, -1.6, 14, 1.4, 2.4, '#6a5a50'); m.box(0, 9.25, -1.6, 14.1, .8, 2.5, '#b57a34'); m.box(0, 0, -4.6, 2.4, 1.0, 1.5, '#4a3f38'); m.box(0, 1.0, -4.6, 1.3, .7, .9, '#3a3633'); m.box(0, 1.7, -4.6, 3.0, .7, 1.2, '#57524e', gloss=.5); m.lathe(1.5, 2.05, -4.6, [(.34, 0), (.01, 1.2)], 6, '#57524e', axis=(1, 0, 0)); m.box(-.3, 2.4, -4.6, .9, .18, .3, '#ffb050', glow=1); m.rod((2.3, .2, -5.4), (1.0, 2.9, -4.9), .10, .10, 6, B.WOOD); m.box(.9, 2.7, -4.9, 1.1, .6, .6, '#6a6560', gloss=.4)
     [m.lathe(x, 0, z, [(.6, 0), (.8, .5), (.7, .55), (.3, .75, '#ffcf5a')], 8, '#ff6a18', glow=1) for x, z in ((-3.4, -4.2), (3.9, -3.4))]; return m
 
