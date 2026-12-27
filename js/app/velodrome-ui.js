@@ -170,16 +170,23 @@ function boardData() {
     d.rows[0] = ev.def.timeS ? `${fmtDist(session.routeRidden ?? 0, 2)} ${distUnit()} so far` : `${fmtDist(Math.max(0, ev.def.distM - (session.routeRidden ?? 0)), 2)} ${distUnit()} to go`;
     if (!session.running && !t) d.call ||= 'Pedal to start';
   }
+  d.gate = togo != null ? (togo === 1 ? 'LAST LAP' : `${togo} TO GO`) : `LAP ${Math.max(1, tracker?.lapN || 1)}`;   // ([velodrome treatment] over the tunnel's mouth)
   return d;
 }
 const fmtClock = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+/** [velodrome treatment, 26 Dec 2026] What the hall's light follows (js/velodrome/show.js): the workout's step and how hard it is, the laps to go, an event, a race. */
+function sessionState() {
+  const inW = !!session.inWorkout && !session.workoutDone, seg = inW ? session.segment : null, target = session.workoutTarget, t = clock();
+  return { workout: inW, kind: `${seg?.kind || ''} ${seg?.label || ''}`, share: target > 0 ? target / Math.max(1, settings.ftp || 200) : null,
+    togo: ev?.def.timeS && !ev.done && ev.def.timeS - t < VELO_UI.finalMinuteS ? 1 : lapsToGo(), event: !!ev && !ev.done, race: !!world?.raceSource?.()?.length, done: !!ev?.done };
+}
 function lapBoardData() {
   const togo = lapsToGo();
   return togo != null ? { big: String(togo), sub: togo === 1 ? 'LAST LAP' : 'LAPS TO GO', bell: togo === 1 } : { big: String(Math.max(1, tracker?.lapN || 1)), sub: 'LAP', bell: false };
 }
 function wire() {
   wired = world;
-  world.setArena?.({ board: boardData, lapBoard: lapBoardData, pacer: () => (lightPos == null ? null : { pos: ((lightPos % total()) + total()) % total() }), trail: trailColor });
+  world.setArena?.({ board: boardData, lapBoard: lapBoardData, pacer: () => (lightPos == null ? null : { pos: ((lightPos % total()) + total()) % total() }), trail: trailColor, session: sessionState });
   try {
     const team = raceTeam(), mine = FLAGS.find((f) => f.code === team.flag);
     world.setDress?.({ team: { name: team.name, code: team.code, a: team.kit?.jersey?.a || '#ff7a1a', b: team.kit?.jersey?.b || '#1f2a44' }, flags: [...(mine ? [mine] : []), ...FLAGS.filter((f) => f !== mine)].map((f) => f.svg) });

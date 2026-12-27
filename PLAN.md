@@ -4905,13 +4905,23 @@ Second route of the list. One session, no subagents. Scripts: `tools/london/` (g
 - **New, off unless a scene asks:** `iceBreaks`, `groundMesh.abreast` (no land through the walls of steep stacked legs), `iceTongues[].fineM`, `crackK`, `bandK`, `raceDay.kom[].arch: false`. Black-nosed sheep, marmots, broken granite and a cattle grid in `tools/furka/street_kit.py`.
 - Review 22/30 before its fixes, own score 27/30 after them. **Left:** the falling ice stands out little from the wall behind it, the brook at km 4.9 looks a bit flat, 1.2 km without anything large in the ride check (it does not count the walls).
 
-## v1.159.0 — Merzouga: the Pittsburgh treatment (branch `treat-merzouga-test`, PR #407, 27 Dec)
+## v1.160.0 — Merzouga: the Pittsburgh treatment (branch `treat-merzouga-test`, PR #407, 27 Dec)
 
 - Accepted by the owner on 27 Dec 2026. Out of Rissani's market and great gate into nothing, towards a thin pink line of dunes that keeps growing: palm gardens, an inn, a great well with its caravan (km 11.15), black stones with a man-high ammonite (km 16.05) and a lone doorway (km 18.0), a wall of blown sand one rides through (km 21.85–22.65), a ruined fort, a lake with flamingos (km 24.75), sand and small dunes, a half-buried village, Hassilabied, then the last 1.5 km turns west round the foot of the Great Dune into the sun, to white tents, drums, a caravan on the crest and paper lanterns.
 - His choices: 36.5 km kept; the finish behind the Great Dune (new line for the last 1.57 km, the finish point moved with it); the wall of sand ridden through; caravan and lanterns both. The three sprints lie where they were; the arch at the first says SPRINT, not ARRIVÉE.
 - Built by `tools/merzouga/` from `merzouga()` in `tools/morocco_scenes.py` (order of the scripts: road, terrain grid, ground, dunes, paint, kit, scene). `tools/cairo/scene.py` now reads the old scene from `tools/merzouga/template.json`, and Cairo did not change.
 - **New, off unless a scene asks:** `duneField` (a whole erg in one draw), `sandWall`, `landPaint.sand` (rippled sand on the ground and over the road's edge, `js/engine/dune-sand.js`), `camelTrain` keys `line`, `kind`, `farM`. `ride_check` counts the dune field and the wall of sand.
 - Review agent 20/30 before its fixes, own score 24/30 after them. Erg Chebbi 1.6° → 26° in the picture; `place_check` 589 → 2; 262 → 119 draws and 1.55 → 0.92 M triangles on average, shadows included; heaviest 179 draws and 1.79 M. **Left:** 5.75 km "without change" from km 14.3 in the ride check (it does not count single finds), km 8–10 is plain, the caravan on the crest is small until the last few hundred metres, about 2.2 MB of new download (limit 2 MB). Not checked: real frame rate, motion by eye, a real phone.
+
+## v1.159.0 — The velodrome: the Pittsburgh treatment (branch `treat-velodrome-test`, PR #408, 27 Dec)
+**Goal:** a packed track-cycling night in the indoor figure 8; every quarter of the lap has its own look, and once a lap you dive through a lit tunnel under the bridge.
+- [x] The velodrome runs on the new engine throughout, phones too, in a world of its own like Isla Ceniza's: the engine's picture stage and a light for halls (`js/engine/indoor.js`)
+- [x] New hall (`js/world/velodrome/`, its plan in `js/velodrome/ring.js`): timber arches, steep stands with some 23,000 people, glossy boards that mirror the lamps, readable adverts from invented sponsors and your team, two great screens, hoops of light over the bridge, the tunnel
+- [x] Infield life: team pits, cabins and rollers in the east; stage, podium, medical corner and stalls in the west; warm-up riders on both lanes
+- [x] The light follows the session (`js/velodrome/show.js`): calm, spotlight in hard steps, the full show on the last lap; every change takes up to some five seconds, nothing flashes. The crowd near you rises as you pass
+- [x] Unchanged: track, lap, physics, records, events, races, ghost, power trail. The pacer lights moved up to the barriers' top rail
+- [x] High, 12 places: 28 → 64 draws, 0.70 → 1.32 M triangles. Pictures and costs: `tools/velodrome/shoot.mjs`; a demo ride in the real app: `tools/velodrome/app_check.mjs`
+- [ ] Left: far spectators look blocky, team cars and cabins are simple close up, the west bend's warm-up lane is plain; frame rate, motion and a real phone not checked
 
 ## v1.158.0 — Jebel Jais: the Pittsburgh treatment (branch `treat-jebeljais-test`, PR #405, 27 Dec)
 
