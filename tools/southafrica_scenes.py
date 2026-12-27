@@ -210,7 +210,9 @@ def swartberg():
     old_town(S, [(8, 795)], region='karoo', seed=133, sun=(27, 312), baked='afternoon', colours={'top': '#2468b8', 'horizon': '#e8d8be', 'sun': '#ffdcae', 'hemiSky': '#e8ecf0', 'hemiGround': '#ac8664'}, hemiI=1.55, sunI=3.0, exposure=1.07, saturation=.98, air=.35, lines=True, bounce=.28, strings=False,
              busy=[(8, 165)], grade={'saturation': 1.0, 'contrast': .08, 'warm': .08, 'lift': .012, 'sun': 1.12, 'sky': 1.0})
     S['finishView'] = {**FINISH_VIEW, 'coastM': 26, 'bearingDeg': 20, 'side': 'right', 'pushM': 8, 'liftM': 14, 'pitchDeg': -6, 'arcM': 8, 'arcUpM': 5}
-    S['preview'] = {'positionM': 12000, 'camera': 'chase'}; return S
+    S['preview'] = {'positionM': 12000, 'camera': 'chase'}
+    # [swartberg treatment, 26 Dec 2026] each part of the ride has a file of its own (tools/swartberg/<part>.py: apply(S, api)); where everything lies: tools/swartberg/plan.py
+    from swartberg import dress; return dress(S, dict(END=END, FIN=FIN, R=random.Random(1888), put=put, pinned=pinned, race=race, info=info, town=town, alt=alt, row=N.row, base_race=S['raceDay']))
 
 
 # ====================================================================================== Chapman's Peak
