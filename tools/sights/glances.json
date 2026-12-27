@@ -5023,11 +5023,11 @@
   {
    "name": "The viaduct",
    "fromM": 8360,
-   "toM": 8790,
+   "toM": 8730,
    "lat": 7.028568,
    "lon": 80.71527,
    "topM": 6,
-   "maxDeg": 62,
+   "maxDeg": 72,
    "backM": 2,
    "clearM": 90,
    "wideDeg": 4,
@@ -5049,16 +5049,30 @@
    "easeM": 30
   },
   {
+   "name": "Kites over the tea",
+   "fromM": 10130,
+   "toM": 10230,
+   "lat": 7.022423,
+   "lon": 80.721468,
+   "topM": 22,
+   "maxDeg": 24,
+   "backM": 1,
+   "clearM": 90,
+   "wideDeg": 2,
+   "easeM": 35,
+   "upDeg": 4
+  },
+  {
    "name": "A pot of tea",
-   "fromM": 11880,
-   "toM": 11950,
+   "fromM": 11890,
+   "toM": 11972,
    "lat": 7.013859,
    "lon": 80.728381,
    "topM": 3,
-   "maxDeg": 20,
-   "backM": 0,
+   "maxDeg": 34,
+   "backM": 1,
    "clearM": 20,
-   "wideDeg": -4,
+   "wideDeg": 4,
    "easeM": 30
   },
   {
@@ -5099,6 +5113,20 @@
    "clearM": 90,
    "wideDeg": -12,
    "easeM": 60
+  },
+  {
+   "name": "The garden",
+   "fromM": 20296,
+   "toM": 20440,
+   "lat": 6.974574,
+   "lon": 80.767083,
+   "topM": 6,
+   "maxDeg": 56,
+   "backM": 1,
+   "clearM": 90,
+   "wideDeg": -2,
+   "easeM": 45,
+   "outM": 3
   }
  ],
  "olympus": [

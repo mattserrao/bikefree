@@ -19,7 +19,7 @@ def apply(S, api):
         for r_ in (17, 25): [at(('nu_rosesgold', 'nu_rosesred')[(i + r_) % 2], 16 + 10 * i, sd * r_, 90) for i in range(5)]
     at('nu_gate', 74, 0)
     for q, m, sd, o in P.TOWN: home(q, m, sd, o)
-    for a_, b_, sd in ((18830, 18900, 'left'), (18905, 18980, 'right'), (19030, 19095, 'right'), (19185, 19260, 'left'), (19385, 19460, 'left'), (19490, 19560, 'right'), (19650, 19720, 'right'), (19830, 19900, 'left')): L.extend(put('nu_hedge', m, sd, 8.2, facing='along', rot=90, keep=True, clearM=1, unlessBuilt=0, pinned=True) for m in range(a_, b_, 4) if not (a_ + b_) // 2 - 4 < m < (a_ + b_) // 2 + 3)
+    for a_, b_, sd in ((18830, 18900, 'left'), (18905, 18980, 'right'), (19058, 19095, 'right'), (19185, 19260, 'left'), (19385, 19460, 'left'), (19490, 19560, 'right'), (19650, 19720, 'right'), (19830, 19900, 'left'), (19110, 19175, 'left'), (19200, 19262, 'right'), (19296, 19372, 'right'), (19300, 19378, 'left'), (19470, 19560, 'left'), (19570, 19640, 'right'), (19580, 19644, 'left'), (19730, 19780, 'right'), (19726, 19790, 'left'), (19905, 19950, 'left'), (19960, 20010, 'right'), (19965, 20010, 'left')): L.extend(put('nu_hedge', m, sd, 8.2, facing='along', rot=90, keep=True, clearM=1, unlessBuilt=0, pinned=True) for m in range(a_, b_, 4) if not (a_ + b_) // 2 - 4 < m < (a_ + b_) // 2 + 3)
     S['placeReachM'].update(nu_hotel=1600, nu_hedge=260, nu_coneyew=320, nu_ballyew=320, nu_birdyew=320, nu_rosesred=240, nu_rosesgold=240, nu_fountain=400, nu_gate=400, nu_walk=300, te_postoffice=1200)
     S['treeRows'] = S['treeRows'] + [api['row'](18900, 20160, 9.2, 'both', ('gualanday0',), 34, gap=.15, scale=.8)]
     D = S['raceDay']; T = W.END      # (the first script counted the road 130 m long)

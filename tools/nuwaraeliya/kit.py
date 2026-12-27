@@ -387,7 +387,63 @@ def teastrip(far, L=16.4):
     return m
 
 
-KIT = {'nu_teastrip': teastrip, 'nu_loco': loco, 'nu_coach': lambda f: coach(f, 31), 'nu_coachb': lambda f: coach(f, 47), 'nu_viaduct_ashlar': viaduct, 'nu_portalstack_ashlar': portal, 'nu_halt': halt, 'nu_factory': factory, 'nu_shed': shed, 'nu_pickera': lambda f: picker(f, '#c4452f', '#e8b23a', 41), 'nu_pickerb': lambda f: picker(f, '#2f7f86', '#f1eee4', 42), 'nu_pickerc': lambda f: picker(f, '#d98a2a', '#b8336a', 43), 'nu_pickerd': lambda f: picker(f, '#7a4a9a', '#f0c4a0', 44),
+LANTANA = ('#e8762c', '#f0b83a', '#d8487a', '#f3e6c4')
+
+
+def shrub(far):
+    """a mound of lantana in flower, its foot deep in the ground: at the inside of a bend, beside a brook, round a wall's end"""
+    m = M(61); m.l = far; r = np.random.default_rng(61); n = (9, 6, 5)[far]
+    for i in range((9, 6, 4)[far]):
+        a = i * 2.4; d = .95 * math.sqrt(i / 9); w = r.uniform(.62, .9) * (1, 1.1, 1.3)[far]; m.blob(math.cos(a) * d * 1.7, r.uniform(.05, .3), math.sin(a) * d, w, r.uniform(.6, .85), w * .9, mix('#2f5320', '#567d2c', r.uniform(0, 1)), n, a)
+    m.box(0, -2.2, 0, 2.6, 2.4, 1.7, '#2b4a1e')
+    for i in range((90, 26, 0)[far]):
+        a, e = r.uniform(0, 6.28), r.uniform(.15, 1.3); m.blob(math.cos(a) * math.cos(e) * 2.15, .15 + math.sin(e) * .85, math.sin(a) * math.cos(e) * 1.45, .055 * (1, 2, 1)[far], .045, .055 * (1, 2, 1)[far], LANTANA[i % 4], 5)
+    return m
+
+
+def creeper(far, bloom='#c8397a', seed=63):
+    """bougainvillea that hangs over a parapet and down a leaning wall: its top at 0, the wall leans out half a metre for every metre down (towards −z)"""
+    m = M(seed); m.l = far; r = np.random.default_rng(seed); q = r.uniform(0, 6.28, 5); deep = lambda x: (3.6 + 1.2 * math.sin(x * 4 + q[0]) + .7 * math.sin(x * 11 + q[1])) * (1 - .55 * x * x)
+    def f(u, v):
+        x = 2 * u - 1; y = .35 - (deep(x) + .35) * v; e = min(1, 5 * min(u, 1 - u), 6 * v + .15, 5 * (1 - v)); return x * 3.7 + .16 * math.sin(v * 9 + q[2]), y, .25 - .5 * max(0, -y - .7) - e * (.62 + .20 * math.sin(x * 13 + v * 7 + q[3]) + .16 * math.sin(x * 23 - v * 15 + q[4]))
+    m.surf(f, (18, 10, 5)[far], (10, 6, 3)[far], lambda u, v: mix('#2f5420', '#6b9238' if math.sin(u * 31 + q[1]) * math.sin(v * 17 + q[2]) < .15 else bloom, .5 + .5 * math.sin(u * 47 + v * 29 + q[3])), both=True)
+    for i in range((60, 24, 7)[far]):
+        u, v = r.uniform(.04, .96), r.uniform(.03, .95); x, y, z = f(u, v); w = r.uniform(.15, .27) * (1, 1.5, 2.4)[far]; m.blob(x, y, z - .05, w * 1.3, w, w * .6, mix(bloom, '#ffd0e2' if seed == 63 else '#ffe0a0', r.uniform(0, .5)), (6, 5, 4)[far])
+    return m
+
+
+def kites(far):
+    """seven paper kites on their strings over a slope, tails in the wind; the children who fly them stand below (gardens.py)"""
+    m = M(67); m.l = far; r = np.random.default_rng(67); C = ['#e0452f', '#f0b23a', '#2f7fb8', '#f4f1e8', '#8a4a9a', '#3a9a6a', '#e87a2c']
+    for i in range(7):
+        x, y, z = -26 + 8.6 * i + r.uniform(-2, 2), (17, 27, 21, 34, 24, 30, 19)[i], r.uniform(-9, 9); s = 1.7 + .5 * (i % 3); c, d = C[i], C[(i + 3) % 7]; T, B, L, R, O = (x, y + s, z + .3 * s), (x, y - 1.35 * s, z - .3 * s), (x - s, y, z), (x + s, y, z), (x, y, z - .22 * s)
+        for a, b, col in ((T, R, c), (R, B, d), (B, L, c), (L, T, d)): m.tri(a, b, O, col, both=True)
+        p = B
+        for j in range((9, 5, 3)[far]):
+            q = (p[0] + .55 * math.sin(j * 1.3 + i) + .35, p[1] - (.62, 1.1, 1.8)[far], p[2] + .3); m.limb(p, q, .03, .03, '#f4f1e8', 4); m.tri((q[0] - .3, q[1] + .1, q[2]), (q[0] + .3, q[1] - .12, q[2]), (q[0], q[1] + .22, q[2]), C[(i + j) % 7], both=True); p = q
+        g = (-7 + 2.3 * i, 1.1, 0); Q = [tuple(g[k] + (O[k] - g[k]) * t - (2.2 * math.sin(math.pi * t) if k == 1 else 0) for k in range(3)) for t in np.linspace(0, 1, (9, 5, 3)[far])]; [m.limb(a, b, .012, .012, '#e8e4d6', 3) for a, b in zip(Q, Q[1:])]
+    return m
+
+
+FONT = {'T': ['11111', '00100', '00100', '00100', '00100', '00100', '00100'], 'E': ['11111', '10000', '10000', '11110', '10000', '10000', '11111'], 'A': ['01110', '10001', '10001', '11111', '10001', '10001', '10001'], 'C': ['01111', '10000', '10000', '10000', '10000', '10000', '01111'], 'O': ['01110', '10001', '10001', '10001', '10001', '10001', '01110'], 'U': ['10001', '10001', '10001', '10001', '10001', '10001', '01110'], 'N': ['10001', '11001', '11001', '10101', '10011', '10011', '10001'], 'R': ['11110', '10001', '10001', '11110', '10100', '10010', '10001'], 'Y': ['10001', '10001', '01010', '00100', '00100', '00100', '00100']}
+
+
+def letters(ch):
+    """one white letter, eight metres high, on two posts: they stand on a hillside of tea, each on its own piece of ground"""
+    def f(far):
+        m = M(71); m.l = far; c = 1.15; G = FONT[ch]
+        for j, row in enumerate(G):
+            i = 0
+            while i < 5:
+                if row[i] == '0': i += 1; continue
+                k = i
+                while k < 5 and row[k] == '1': k += 1
+                m.box(-((i + k) / 2 - 2.5) * c, 1.0 + (6 - j) * c, 0, (k - i) * c, c, .34, '#f6f4ec', under=True); i = k
+        far < 2 and [m.box(x, -3, .3, .2, 5, .2, '#6a5a48') for x in (-1.8, 1.8)]; return m
+    return f
+
+
+KIT = {'nu_shrub': shrub, 'nu_creeper': creeper, 'nu_creeperb': lambda f: creeper(f, '#e8862c', 64), 'nu_kites': kites, **{f'nu_letter{c.lower()}': letters(c) for c in 'TEACOUNRY'}, 'nu_teastrip': teastrip, 'nu_loco': loco, 'nu_coach': lambda f: coach(f, 31), 'nu_coachb': lambda f: coach(f, 47), 'nu_viaduct_ashlar': viaduct, 'nu_portalstack_ashlar': portal, 'nu_halt': halt, 'nu_factory': factory, 'nu_shed': shed, 'nu_pickera': lambda f: picker(f, '#c4452f', '#e8b23a', 41), 'nu_pickerb': lambda f: picker(f, '#2f7f86', '#f1eee4', 42), 'nu_pickerc': lambda f: picker(f, '#d98a2a', '#b8336a', 43), 'nu_pickerd': lambda f: picker(f, '#7a4a9a', '#f0c4a0', 44),
        'nu_lorry_truck': lorry, 'nu_teapot': teapot, 'nu_langurs': langurs, 'nu_hotel': hotel, 'nu_hedge': hedge, 'nu_coneyew': lambda f: topiary(f, 0), 'nu_ballyew': lambda f: topiary(f, 1), 'nu_birdyew': lambda f: topiary(f, 2), 'nu_rosesred': lambda f: roses(f, '#c42a48', '#e8708a'), 'nu_rosesgold': lambda f: roses(f, '#f0b23a', '#f6ead0'), 'nu_fountain': fountain, 'nu_gate': gate, 'nu_pond': pond, 'nu_washing': washing, 'nu_walk': walk, 'nu_ropeway': ropeway, 'nu_vegstall': stall}
 
 if __name__ == '__main__':
