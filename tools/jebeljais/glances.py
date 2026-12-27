@@ -9,7 +9,7 @@ LIST = [g('The falconer', 1150, 1202, (1218, -8.6), topM=3, maxDeg=26, wideDeg=-
         g('The bends, first sight', 3965, 4110, (9300, 0), topM=60, maxDeg=24, wideDeg=-20, backM=5, liftM=1.2, downDeg=-4, easeM=45),
         g('The bends stacked on the mountain', 4425, 4600, (12350, 0), topM=30, maxDeg=44, wideDeg=-14, backM=9, liftM=4.6, downDeg=-6, easeM=50),
         g('The bends from their foot', 5120, 5262, (9950, 0), topM=60, maxDeg=30, wideDeg=-4, backM=8, liftM=3.4, downDeg=-9, easeM=45),
-        g('First look down over the bends', 14700, 14930, (7900, 0), topM=0, maxDeg=78, wideDeg=-20, backM=7, liftM=8, downDeg=1, easeM=40),
+        g('First look down over the bends', 14790, 14945, (7900, 0), topM=0, maxDeg=78, wideDeg=-20, backM=7, liftM=8, downDeg=1, easeM=40),
         g('The bends stacked below, from the viewing decks', 19415, 19650, (15690, 0), topM=0, maxDeg=116, wideDeg=-26, backM=8, liftM=9.5, downDeg=1, easeM=55),
         g('People fly over the bend', 21540, 21680, (21715, 8), topM=24, maxDeg=50, wideDeg=2, backM=7, liftM=.8, downDeg=-9, easeM=45),
         g('The tower of the zip line', 24975, 25062, (25100, 16), topM=12, maxDeg=36, wideDeg=2, backM=4, easeM=30)]

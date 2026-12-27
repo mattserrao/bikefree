@@ -13,7 +13,7 @@ def tinted(q, tone):
 
 def main():
     A = {}
-    for k in 'abd':
+    for k in 'abde':
         for l, c in enumerate((.85, 1.5, 2.8)):
             q = O.cut(O.SHAPES[k], c)
             for t, tone in TONE.items(): A[f'jais_{t}{k}_vrachosbeds' + ('' if not l else f'-lod{l}')] = tinted(q, tone)

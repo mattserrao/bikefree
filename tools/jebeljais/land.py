@@ -2,7 +2,7 @@
 import numpy as np
 from . import plan as P, way as W
 #        up to the metre: the colours of cut rock, height of its beds, which blocks lie at its foot
-PARTS = ((9000, ('#8b867d', '#a59d8f'), 1.9, 'hasa'), (13500, ('#a98354', '#c8a472'), 1.3, 'ochre'), (17400, ('#998c79', '#bcae96'), 2.4, 'hasa'), (20700, ('#a48a68', '#c4ad88'), 1.6, 'ochre'), (23400, ('#6f675f', '#8b7f73'), 2.8, 'hasa'), (99999, ('#bdb19b', '#ddd2bc'), 1.2, 'hasa'))
+PARTS = ((9000, ('#8b867d', '#a59d8f'), 1.9, 'hasa'), (13500, ('#9c8058', '#ba9d74'), 1.3, 'ochre'), (17400, ('#998c79', '#bcae96'), 2.4, 'hasa'), (20700, ('#8f7a5e', '#ab9675'), 1.6, 'ochre'), (23400, ('#6f675f', '#8b7f73'), 2.8, 'hasa'), (99999, ('#a0957f', '#c0b59e'), 1.2, 'hasa'))
 def part(m): return next(q for q in PARTS if m < q[0])
 
 
@@ -18,10 +18,10 @@ def apply(S, api):
     for n, s, kd, t in P.WALLS: foot(t[1][0], t[-2][0], s, lambda m: float(P.side(m, t, 1)) - 1.5, 1.0)
     # great blocks that came down: thick at the balcony, a few everywhere on the mountain's side
     for m in np.arange(13800, 17300, 34):
-        s = W.uphill(m); flat(m, s) or R.random() < .55 and it(f'hasa{R.randrange(3)}', m, s, R.uniform(10.5, 26), scale=round(R.uniform(1.4, 4.6), 2), rot=R.randrange(360), up=-.7)
+        s = W.uphill(m); flat(m, s) or any(a - 12 < m < b + 12 and q == s for a, b, q in P.CUTS) or any(t[0][0] < m < t[-1][0] and q == s for _, q, _, t in P.WALLS) or R.random() < .6 and S['place'].append(api['put']('jais_grigiae_vrachosbeds', int(m), s, round(R.uniform(11.5, 25), 1), rot=R.randrange(360), scale=round(R.uniform(.45, 1.15), 2), clearM=2, unlessBuilt=0))
     for m in np.arange(5500, 26000, 88):
-        s = W.uphill(m); flat(m, s) or 13800 < m < 17300 or R.random() < .5 and it(f'{part(m)[3]}{R.randrange(3)}', m, s, R.uniform(10, 24), scale=round(R.uniform(1.0, 2.8), 2), rot=R.randrange(360), up=-.45)
-    for m, s in ((14330, 'left'), (16910, 'right')): it('hasa1', m, s, 9.2, scale=3.4, rot=40, up=-.6)
+        s = W.uphill(m); flat(m, s) or 13800 < m < 17300 or R.random() < .5 and it(f'{part(m)[3]}{R.randrange(3)}', m, s, R.uniform(9, 20), scale=round(R.uniform(.6, 1.2), 2), rot=R.randrange(360), up=-.3)
+    for m, s in ((14330, 'right'), (17060, 'left')): S['place'].append(api['put']('jais_grigiae_vrachosbeds', m, s, 11.5, rot=40, scale=1.2, clearM=2, unlessBuilt=0))
     # beds of limestone that break out of the mountain's side, and on the valley's slopes
     near_ = lambda m, s: flat(m, s, 16) or any(a - 24 < m < b + 24 and q == s for a, b, q in P.CUTS) or any(t[0][0] - 10 < m < t[-1][0] + 10 and q == s for _, q, _, t in P.WALLS)
     for m in range(280, 26050, 74):
@@ -29,8 +29,9 @@ def apply(S, api):
         if near_(m, s) or min(abs(m - t) for t in W.TIPS) < 45: continue
         for _ in range(9):      # (where the hill lets one sit: level along its length, clear of every other leg)
             k, c, lat = R.choice('abd'), round(R.uniform(.8, 1.45), 2), round(R.uniform(15, 27), 1); half = {'a': 8.5, 'b': 12.5, 'd': 14.5}[k] * c; sg = 1 if s == 'right' else -1; h = [W.beside(m + q, sg * lat) + W.ele(m + q) for q in (-half, -half / 2, 0, half / 2, half)]; far_ = min(float(W.near(*W.pos(m + q, sg * lat))[0]) for q in (-half, 0, half))
-            if max(h) - min(h) < 2.4 and far_ > lat - 2.5 and W.beside(m, sg * (lat - 5)) > -1.5: S['place'].append(api['put'](f"jais_{'ocra' if part(m)[3] == 'ochre' else 'grigia'}{k}_vrachosbeds", m, s, lat, scale=c, clearM=4, unlessBuilt=0)); break
-    S['placeReachM'] = {f'jais_{t}{k}_vrachosbeds': 1600 for t in ('grigia', 'ocra') for k in 'abd'}
+            f = [W.beside(m + q, sg * (lat - 5.5 * c)) + W.ele(m + q) for q in (-half, 0, half)]
+            if max(h) - min(h) < 2.4 and min(f) > h[2] - 2.6 and far_ > lat - 1.5 and not (10650 < m < 10800): S['place'].append(api['put'](f"jais_{'ocra' if part(m)[3] == 'ochre' else 'grigia'}{k}_vrachosbeds", m, s, lat, scale=c, clearM=4, unlessBuilt=0)); break
+    S['placeReachM'] = {f'jais_{t}{k}_vrachosbeds': 1600 for t in ('grigia', 'ocra') for k in 'abde'}
     # stones along the water
     for r in P.rivers():
         mm = W.near(r[:, 0], r[:, 1])[1]

@@ -62,7 +62,7 @@ def terraces(h, x, y, r, m, road):
     out = h.copy(); near_ = (r < 46) & (P.deep(m) > .3); p = np.c_[x[near_], y[near_]]
     if not len(p): return out
     d, i = T.query(p, k=64, distance_upper_bound=44, workers=-1); ok = np.isfinite(d); i = np.where(ok, i, 0); v = p[:, None] - XY[i]; right = v[..., 0] * W.RX[i] + v[..., 1] * W.RY[i]; fall = (right * UP[i] < 0) & ok & (np.abs(right) > d * .82) & (DEEP[i] > .5)
-    want = np.where(fall, W.H[i] - DEEP[i] - .16 * np.maximum(0, d - 8), 1e9); k = S(.4, 3.6, d) * S(44, 26, d); g = h[near_]; low = np.min(np.where(fall, g[:, None] + (np.minimum(g[:, None], want) - g[:, None]) * k, 1e9), 1); floor = road[near_] + .10 * np.maximum(0, r[near_] - 7); own = np.take_along_axis(fall, np.zeros((len(p), 1), int), 1)[:, 0]
+    want = np.where(fall, W.H[i] - DEEP[i] - .30 * np.maximum(0, d - 8), 1e9); k = S(.4, 3.6, d) * S(44, 26, d); g = h[near_]; low = np.min(np.where(fall, g[:, None] + (np.minimum(g[:, None], want) - g[:, None]) * k, 1e9), 1); floor = road[near_] + .10 * np.maximum(0, r[near_] - 7); own = np.take_along_axis(fall, np.zeros((len(p), 1), int), 1)[:, 0]
     out[near_] = np.where(low < 1e8, np.minimum(g, np.where(own, low, np.maximum(low, np.minimum(g, floor)))), g); return out
 
 

@@ -46,12 +46,12 @@ def bayt1(far): m = M(11); C = SANDS[1]; cube(m, -2, 4, 9, 7.6, 3.6, C, far, win
 def bayt2(far): m = M(12); C = SANDS[2]; cube(m, 0, 5, 11, 9, 6.7, C, far, win='fblr', rows=2); cube(m, 7.6, 4, 5, 6, 3.3, tint(C, 1.05), far, win='fr'); opening(m, 'f', 0, 0, .5, 1.5, 2.5, '#2f5f7a', far); m.box(0, 3.35, -.3, 5, .16, 1.9, CREAM); [m.box(x, 0, -1.1, .22, 3.35, .22, CREAM) for x in (-2.2, 2.2)]; [m.box(0, 3.5 + q, -1.15, 5, .06, .05, WOOD) for q in (.3, .6, .9)]; return m
 @thing('burj', 2600, .3)
 def burj(far):      # a round watch tower of rough stone on its knoll, as they stand all over these hills
-    m = M(13); s = N(far, 18, 9); m.lathe(0, -3, 4, [(4.6, 0), (3.9, 2.4, '#978a77'), (3.55, 3.2), (3.3, 7), (3.05, 12.2), (3.35, 12.5, '#c8b99c'), (3.35, 13.6), (3.0, 13.6), (3.0, 12.7), (.01, 12.7)], s, '#b3a489')
-    for i in range(8): a = i * .785; m.box(math.cos(a) * 3.2, 10.6, 4 + math.sin(a) * 3.2, .95, .75, .5, '#c8b99c', -a + 1.571)
+    m = M(13); s = N(far, 18, 9); m.lathe(0, -3, 4, [(4.6, 0), (3.9, 2.4, '#8a7e6c'), (3.55, 3.2), (3.3, 7), (3.05, 12.2), (3.35, 12.5, '#b3a58b'), (3.35, 13.6), (3.0, 13.6), (3.0, 12.7), (.01, 12.7)], s, '#a0937c')
+    for i in range(8): a = i * .785; m.box(math.cos(a) * 3.2, 10.6, 4 + math.sin(a) * 3.2, .95, .75, .5, '#b3a58b', -a + 1.571)
     for a, y in ((-1.57, 2.6), (-1.1, 6.4), (-2.1, 6.4), (-1.57, 8.4)): r = 3.62 - .055 * y; m.box(math.cos(a) * r, y, 4 + math.sin(a) * r, .7 if y > 3 else 1.1, .9 if y > 3 else 1.7, .3, '#3a332b', -a + 1.571)
     if not far:
         R = m.R
-        for i in range(70): a, y = R.uniform(0, 6.28), R.uniform(0, 9); r = 3.75 - .055 * y - (.0 if y > .4 else 0); m.box(math.cos(a) * (r - .12), y, 4 + math.sin(a) * (r - .12), R.uniform(.5, 1.1), R.uniform(.25, .45), .3, tint('#b3a489', R.uniform(.82, 1.12)), -a + 1.571)
+        for i in range(70): a, y = R.uniform(0, 6.28), R.uniform(0, 9); r = 3.75 - .055 * y - (.0 if y > .4 else 0); m.box(math.cos(a) * (r - .12), y, 4 + math.sin(a) * (r - .12), R.uniform(.5, 1.1), R.uniform(.25, .45), .3, tint('#9b8e78', R.uniform(.88, 1.08)), -a + 1.571)
     return m
 
 
@@ -61,7 +61,7 @@ def drystone(m, x0, x1, z, h, far, seed, thick=.6, broken=0.):
         x = x0
         for i in range(n):
             w = (x1 - x0) / n; top = h * (1 - broken * abs(math.sin(i * .9 + seed)))
-            if (j + .4) * h / rows < top: m.box(x + w / 2, j * h / rows - (.5 if j == 0 else 0), z + R.uniform(-.07, .07), w * R.uniform(.92, 1.0), h / rows * 1.0 + (.5 if j == 0 else 0), thick * R.uniform(.9, 1.1), tint('#a59579', R.uniform(.90, 1.07)))
+            if (j + .4) * h / rows < top: m.box(x + w / 2, j * h / rows - (.5 if j == 0 else 0), z + R.uniform(-.07, .07), w * R.uniform(.92, 1.0), h / rows * 1.0 + (.5 if j == 0 else 0), thick * R.uniform(.9, 1.1), tint('#938872', R.uniform(.90, 1.07)))
             x += w
 def hut(m, w, d, h, far, seed, roof=True, broken=0., x=0., z=0.):
     m2 = M(seed); drystone(m2, -w / 2, -.55, 0, h, far, seed, broken=broken); drystone(m2, .55, w / 2, 0, h, far, seed + 1, broken=broken); drystone(m2, -w / 2, w / 2, d, h, far, seed + 2, broken=broken)
@@ -193,6 +193,19 @@ def khaima(far):      # a long low tent of dark wool with one bright band, open 
         m.quad((a, p * .93 + .03, .5), (a, p * .965 + .03, 1.0), (b, q * .965 + .03, 1.0), (b, q * .93 + .03, .5), '#b5342c', both=True)
     [m.rod((x, 0, 1.7), (x, H[i], 1.7), .05, .05, 4, WOOD) for i, x in enumerate(xs)]; [m.rod((x, H[i] * .86, -.4), (x * 1.05, 0, -2.0), .012, .012, 3, CREAM) for i, x in enumerate(xs)]; m.box(0, .01, 1.8, 8, .06, 3.2, '#8a2f2a'); [m.box(x, .06, 3.0, 1.5, .4, .6, c) for x, c in ((-2.8, '#b5342c'), (-.9, '#d9b23a'), (1.0, '#1f5f5a'), (2.9, '#b5342c'))]; return m
 for k_ in range(3): thing(f'maiz{k_}', 240, .6)((lambda k: lambda far: (lambda m: ([goat(m, x, 0, z, s, c, far, y, d) for x, z, s, c, y, d in ((0, 0, 1.05, ('#5a4636', '#e6ddcb', '#2f2a28')[k], .4 * k, (0, 1, 0)[k]), (1.1, .5, .8, ('#b99a72', '#4a3a30', '#d8c9ae')[k], 2.1 - k, (1, 0, 1)[k]))], m)[1])(M(70 + k)))(k_))
+
+
+@thing('hawai', 5200, 0)
+def hawai(far):      # the mast on the ridge: 46 m of red and white lattice, dishes at its head, a white hut at its foot
+    m = M(75); H = 46; w = lambda y: 2.1 - 1.7 * y / H; n = N(far, 14, 7)
+    for i in range(n):
+        y0, y1 = H * i / n, H * (i + 1) / n; c = '#c8302a' if i % 2 == 0 else '#eceff0'
+        for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1)): m.rod((a * w(y0), y0 - (4 if i == 0 else 0), b * w(y0)), (a * w(y1), y1, b * w(y1)), .10, .09, 4, c)
+        for (a, b), (d, e) in (((-1, -1), (1, -1)), ((1, -1), (1, 1)), ((1, 1), (-1, 1)), ((-1, 1), (-1, -1))): m.rod((a * w(y0), y0, b * w(y0)), (d * w(y1), y1, e * w(y1)), .055, .055, 3, c)
+    m.rod((0, H, 0), (0, H + 6, 0), .06, .03, 4, '#eceff0'); [m.lathe(x, y, z, [(.05, 0), (r, .3), (r, .36), (.02, .1)], N(far, 12, 7), '#e3e6e6', axis=a) for x, y, z, r, a in ((.9, 37, -.6, 1.3, (.3, 0, -1)), (-1.0, 33, .2, 1.5, (-1, 0, .2)), (.6, 41, .5, .9, (1, 0, .4)))]; cube(m, 7, 2, 5, 4, 3, '#eceae2', far, win='f'); return m
+@thing('lawha', 420, .4)
+def lawha(far):      # a hikers' board with a map of the paths and a post of arrows
+    m = M(76); [m.box(x, -.4, 0, .14, 2.6, .14, WOOD) for x in (-1.1, 1.1)]; m.box(0, .85, 0, 2.5, 1.35, .1, '#2f5a4e'); m.box(0, .95, -.06, 2.3, 1.15, .02, '#e9e0c6'); [m.rod((-1 + .5 * i, 1.2 + .25 * math.sin(i * 2.), -.08), (-.5 + .5 * i, 1.2 + .25 * math.sin(i * 2. + 2), -.08), .025, .025, 4, '#c8302a') for i in range(4)]; m.box(0, 2.2, 0, 2.9, .12, .7, '#7a5a3c'); m.rod((2.2, -.3, 0), (2.2, 2.7, 0), .06, .06, 6, WOOD); [m.box(2.2 + d * .45, y, 0, 1.0, .22, .06, '#e9e0c6', a) for d, y, a in ((1, 2.35, .3), (-1, 2.0, -.2), (1, 1.65, -.5))]; return m
 
 
 # ---------------------------------------------------------------------------------------------------------------- stones

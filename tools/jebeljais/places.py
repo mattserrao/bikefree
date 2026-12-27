@@ -20,6 +20,14 @@ def apply(S, api):
     a, b, s = P.HAMLET
     for m, l, k, t in ((11186, 14, 0, 6), (11204, 19, 1, -8), (11226, 13, 2, 0), (11242, 20, 0, 12), (11262, 14, 1, 4), (11284, 21, 2, -6), (11300, 13.5, 0, -10)): it(f'hajar{k}', m, s, l, rot=t, scale=1.08)
     run('silsila', 4, 11168, 11220, s, 9.0); run('silsila', 4, 11248, 11312, s, 9.0); [it('barsim', 11190 + 4.1 * i, s, 29, foot=False, up=.04) for i in range(14)]; it('maiz0', 11236, s, 10); it('maiz2', 11240, s, 11.5); folk(11232, s, 10, 1, 2)
+    # ---- one thing to ride to on every plain stretch
+    it('khaima', 2262, 'left', 13); it('car1', 2246, 'left', 10.5, face='along', rot=84); [it('barsim', 2284 + 4.1 * i, 'left', 13, foot=False, up=.05) for i in range(3)]
+    it('burj', 6792, 'right', 17); it('hajar1', 6826, 'right', 13, rot=6); run('silsila', 4, 6806, 6850, 'right', 9)
+    it('hajar0', 10318, 'right', 13, rot=-6); run('silsila', 4, 10296, 10312, 'right', 9.4); run('silsila', 4, 10326, 10346, 'right', 9.4)
+    [run('silsila', 4, 11680 + 8 * j, 11800 - 6 * j, 'left', 10 + 6 * j) for j in range(4)]; it('hajar2', 11812, 'left', 13)
+    it('lawha', 13310, 'left', 8.4); folk(13304, 'left', 9.4, 3, 5); it('hajar2', 15120, 'left', 13); run('silsila', 4, 15092, 15112, 'left', 9.2)
+    it('lawha', 18340, 'right', 8.4); folk(18334, 'right', 9.4, 3, 5); it('burj', 20068, 'left', 17); run('silsila', 4, 20048, 20060, 'left', 9.4)
+    it('hajar1', 23262, 'right', 13); run('silsila', 4, 23240, 23256, 'right', 9.2); it('hawai', 25562, 'left', 44); it('car0', 25540, 'left', 9.6, face='along', rot=90); it('saqqar', 26182, 'left', 8.8, rot=10); folk(26176, 'left', 10, 2, 3)
     # ---- lay-bys
     LAY = [(6160, 'left', 0), (9138, 'left', 1), (10695, 'left', 2), (14605, 'left', 3), (25345, 'right', 4)]
     S['lookouts'] = [{'atM': m, 'side': 'inland' if sd == 'left' else 'right', 'widthM': 13, 'lengthM': 50, 'style': 'asphalt'} for m, sd, _ in LAY] + [{'atM': m, 'side': 'right', 'widthM': 16, 'lengthM': l, 'style': 'asphalt'} for m, l in ((19398, 128), (19632, 104), (25088, 60))]
