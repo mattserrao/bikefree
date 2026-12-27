@@ -1522,7 +1522,7 @@ export const MAPS = {
   },
   // [morocco, 17 Dec] the Morocco row (the kit hangs on -stage, -hamada, -kasbahs, -lacets, -climb, -villages, -gates: js/kit/catalog.js)
   merzouga: {
-    kind: 'scene', name: 'Merzouga', banner: ATLAS,
+    kind: 'scene', name: 'Merzouga', banner: { ...ATLAS, finish: 'SPRINT' },
     sprints: [{ name: 'Tafilalet', sub: 'Out of the palms', a: 2500, b: 6500, lengthM: 1000, maxAvg: 2 }, { name: 'Hamada', sub: 'Flat out over the gravel', a: 15000, b: 20500, lengthM: 1000, maxAvg: 2 }, { name: 'Erg Chebbi', sub: 'Along the foot of the dunes', a: 33000, b: 36000, lengthM: 800, maxAvg: 2 }],
     achievements(ctx) {
       const A = [], { sets } = ctx;

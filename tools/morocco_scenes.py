@@ -110,7 +110,7 @@ def merzouga():
     sun. The ground's colours and the dunes' places: tools/morocco_ground.py; their models: tools/blender/maghreb/sahara.py."""
     END = (len(line('merzouga')) - 1) * 10; FIN = END - 60; R = random.Random(151); TRE, VIEW, REG_, AFR, HAS = 8130, 19530, 14700, 31140, 32600
     S = base('merzouga', 'Merzouga', 'Drâa-Tafilalet, Morocco',
-             'To the sand. From the arcades and the great gate of Rissani the road winds out between old earth walls and the last palm groves, then goes straight over ochre gravel and black stones, flat, fast and empty, with the wind for company. A pink line comes up on the left and does not stop growing: the dunes of Erg Chebbi, a hundred and fifty metres high. The finish is at their feet, with the sun going down and the camels coming in.', 15101, ['models/maghreb/merzouga.json', 'models/maghreb/sahara.json', 'models/fronts/ma.json'])
+             'To the sand. Out of the date market and the great gate of Rissani, past earth walls and palms, and into the open: ochre gravel, black stones, a road like a ruled line. A thin pink thread lies on the horizon and never stops growing. On the way a caravan drinks at the great well, a lone doorway stands on the plain, and a wall of blown sand closes over the road and lets go again beside a lake full of flamingos. Then the dunes of Erg Chebbi are beside you, and over you: the road bends round the foot of the Great Dune into the last sun, to white tents, drums and a sky of paper lanterns.', 15101, ['models/maghreb/merzouga.json', 'models/maghreb/sahara.json', 'models/fronts/ma.json'])
     S['treelineM'] = 4000; S['osm'].update(corridorM=1500); S['places'].update(buildingsM=420, footprints=['osm', 'ms'], trimM=5.4); S['terrainBuild'].update(padM=9000)
     S['sound'] = {'note': 'wind over gravel, a moped a long way off; drums and a crowd at the dunes', 'base': {'woods': .05, 'open': .5}}
     S['timeOfDay'] = 'golden'; S['lighting'] = {'tune': {'elev': 36, 'az': 214, 'top': '#3f84cc', 'horizon': '#dce6e8', 'sun': '#fff0d4', 'hemiSky': '#eaf0f4', 'hemiGround': '#cbab86', 'sunI': 1.8, 'hemiI': 1.05, 'exposure': 1.1}}
@@ -176,7 +176,8 @@ def merzouga():
     S['place'] = settle(P, {'ma_pierres': (12, 5, .6, 16, 8, True), 'ma_dalle': (19, 5, .8, 60, 12, False), 'ma_khettara': (40, 6, .8, 60, 16, False), 'ma_tent': (6, 4, .4, 24, 10, False), 'ma_haima': (11, 6, .6, 24, 10, False), 'ma_camels': (4, 2.5, .3, 24, 8, False), 'ma_caravan': (9, 1, .4, 60, 3, False), 'ma_goats': (5, 2.5, .3, 24, 8, False)})
     S['life'] = {'kit': 'wildlife', 'name': 'Erg Chebbi', 'ravens': 3, 'eagles': 1, 'moments': []}
     S['finishView'] = {**FINISH_VIEW, 'coastM': 26, 'bearingDeg': 62, 'side': 'left', 'pushM': 10, 'liftM': 9, 'pitchDeg': 3, 'arcM': 8, 'arcUpM': 5}
-    S['preview'] = {'positionM': 33200, 'camera': 'chase'}; return S
+    S['preview'] = {'positionM': 33200, 'camera': 'chase'}
+    import merzouga as MZ; return MZ.dress(S, dict(END=END, FIN=FIN, row=N.row))      # [merzouga treatment, 26 Dec 2026] its own parts: tools/merzouga/
 
 
 # ====================================================================================== the Dadès Gorge

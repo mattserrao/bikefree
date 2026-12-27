@@ -73,6 +73,106 @@
    "easeM": 55
   }
  ],
+ "merzouga": [
+  {
+   "name": "The great well",
+   "fromM": 10960,
+   "toM": 11104,
+   "lat": 31.27937,
+   "lon": -4.171271,
+   "topM": 4,
+   "maxDeg": 20,
+   "easeM": 60,
+   "wideDeg": 2,
+   "backM": 1,
+   "riseM": 1.2
+  },
+  {
+   "name": "The stone ammonite",
+   "fromM": 15930,
+   "toM": 16016,
+   "lat": 31.248801,
+   "lon": -4.136182,
+   "topM": 3,
+   "maxDeg": 16,
+   "easeM": 50,
+   "wideDeg": 2,
+   "backM": 1
+  },
+  {
+   "name": "A door to the dunes",
+   "fromM": 17850,
+   "toM": 17960,
+   "lat": 31.232661,
+   "lon": -4.128258,
+   "topM": 5,
+   "maxDeg": 26,
+   "easeM": 55,
+   "wideDeg": 2,
+   "backM": 1
+  },
+  {
+   "name": "The lake after rain",
+   "fromM": 24420,
+   "toM": 24940,
+   "lat": 31.183459,
+   "lon": -4.086778,
+   "topM": 20,
+   "maxDeg": 58,
+   "easeM": 110,
+   "wideDeg": 4,
+   "backM": 2,
+   "liftM": 2.6
+  },
+  {
+   "name": "A fox on the crest",
+   "fromM": 28557,
+   "toM": 28641,
+   "lat": 31.155047,
+   "lon": -4.064014,
+   "topM": 5,
+   "maxDeg": 30,
+   "easeM": 45,
+   "wideDeg": -8,
+   "backM": 1
+  },
+  {
+   "name": "Down on a board",
+   "fromM": 30571,
+   "toM": 30667,
+   "lat": 31.139409,
+   "lon": -4.052993,
+   "topM": 6,
+   "maxDeg": 34,
+   "easeM": 45,
+   "wideDeg": -8,
+   "backM": 1
+  },
+  {
+   "name": "Under the great sand",
+   "fromM": 33780,
+   "toM": 34060,
+   "lat": 31.119589,
+   "lon": -4.027423,
+   "topM": 110,
+   "maxDeg": 52,
+   "easeM": 90,
+   "wideDeg": 6,
+   "backM": 2
+  },
+  {
+   "name": "The Great Dune",
+   "fromM": 35120,
+   "toM": 35560,
+   "lat": 31.101841,
+   "lon": -4.043625,
+   "topM": 200,
+   "maxDeg": 44,
+   "easeM": 120,
+   "wideDeg": 4,
+   "backM": 2
+  }
+ ],
  "snaefell": [
   {
    "name": "Ramsey Bay",

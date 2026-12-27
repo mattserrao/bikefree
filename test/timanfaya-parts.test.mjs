@@ -38,7 +38,7 @@ test('no salt pan lies on another; a chimney of lava narrows to its lip', () => 
   for (const r of S.lavaFire.rivers.filter((r) => r.lamp && r.line[0][3] === undefined)) for (const q of r.line) assert.ok(q[2] < 5);
 });
 test('only Lanzarote asks for any of this (Teide for the frozen lava and its chimneys), and everything it places is in its kit', () => {
-  for (const k of KEYS) { assert.ok(SCENE_FIELDS[k] && S[k], k); for (const f of readdirSync(new URL('../routes/scenes/', import.meta.url))) if (/^[a-z]+\.json$/.test(f) && f !== 'timanfaya.json' && !(f === 'teide.json' && (k === 'lavaSea' || k === 'hornitos'))) assert.ok(!(k in read(`routes/scenes/${f}`)), `${f}: ${k}`); }
+  for (const k of KEYS) { assert.ok(SCENE_FIELDS[k] && S[k], k); for (const f of readdirSync(new URL('../routes/scenes/', import.meta.url))) if (/^[a-z]+\.json$/.test(f) && f !== 'timanfaya.json' && !(f === 'teide.json' && (k === 'lavaSea' || k === 'hornitos')) && !(f === 'merzouga.json' && k === 'camelTrain')) assert.ok(!(k in read(`routes/scenes/${f}`)), `${f}: ${k}`); }
   const A = read(S.roadKit.kit).assets; for (const q of S.roadKit.items) { assert.ok(A[q.asset], q.asset); if (q.asset !== 'puente') assert.ok(q.lat > 3.5, `${q.asset} at ${q.atM}: ${q.lat} m`); }
 });
 test('the ride: 20 km, one way, about 340 m up, its last climb to the fire', () => {

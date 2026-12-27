@@ -2,7 +2,7 @@
  "format": "bikefree-previews-1",
  "size": "480x270",
  "images": 193,
- "bytes": 3441966,
+ "bytes": 3445056,
  "routes": {
   "alpedhuez": [
    {
@@ -827,21 +827,21 @@
     "caption": "Start · Rissani",
     "role": "start",
     "atM": 20,
-    "v": "922a85d7"
+    "v": "4ca499ea"
    },
    {
-    "file": "merzouga-36110.webp",
+    "file": "merzouga-36040.webp",
     "caption": "Highlight · Merzouga",
     "role": "highlight",
-    "atM": 36110,
-    "v": "c1860415"
+    "atM": 36040,
+    "v": "971dac66"
    },
    {
     "file": "merzouga-14580.webp",
     "caption": "Highlight · الحمادة|Hamada",
     "role": "highlight",
     "atM": 14580,
-    "v": "a374a38e"
+    "v": "c1df9f3a"
    }
   ],
   "meteora": [
