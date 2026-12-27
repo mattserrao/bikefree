@@ -151,7 +151,7 @@ def fallen(seed, a, b, c):
             for g in {tuple(np.round(e, 3)) for e in K.equations}:
                 nn = np.array(g[:3]); I = np.unique([i for e, s in zip(K.equations, K.simplices) if np.abs(np.round(e, 3) - g).max() < .002 for i in s]); P = V[I]; o = P.mean(0); t = np.cross(nn, [0, 1, 0] if abs(nn[1]) < .9 else [1, 0, 0]); t /= np.linalg.norm(t); s = np.cross(nn, t); P = P[np.argsort(np.arctan2((P - o) @ s, (P - o) @ t))]
                 if nn[1] < -.8: continue
-                k = float(np.clip(.45 + own + R.uniform(-.22, .22) + .35 * max(0, nn[1]), 0, 1)); C = rgb(SCHIST[1]) + (rgb(SCHIST[2]) - rgb(SCHIST[1])) * k; P = P.copy(); P[:, 1] += tilt[0] * P[:, 0] + tilt[1] * P[:, 2]; nn = nn - np.array([tilt[0], 0, tilt[1]]) * nn[1]; nn /= np.linalg.norm(nn); idx = [v for i in range(1, len(P) - 1) for v in (0, i, i + 1)]
+                k = float(np.clip(.45 + own + R.uniform(-.22, .22) + .35 * max(0, nn[1]), 0, 1)); C = (rgb(SCHIST[1]) + (rgb(SCHIST[2]) - rgb(SCHIST[1])) * k) * .84; P = P.copy(); P[:, 1] += tilt[0] * P[:, 0] + tilt[1] * P[:, 2]; nn = nn - np.array([tilt[0], 0, tilt[1]]) * nn[1]; nn /= np.linalg.norm(nn); idx = [v for i in range(1, len(P) - 1) for v in (0, i, i + 1)]
                 if np.dot(np.cross(P[1] - P[0], P[2] - P[0]), nn) < 0: idx = [v for i in range(1, len(P) - 1) for v in (0, i + 1, i)]
                 m.add(P, [nn] * len(P), [C * (.72 + .28 * min(1, max(0, (y + .3) / b))) for y in P[:, 1]], idx)
         return m
