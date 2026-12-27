@@ -7,7 +7,7 @@ test('its trees are known by name', () => { for (const n of Object.values(ENGINE
 test('undergrowth by height: a kind without a table stays as it was', () => {
   const o = { name: 'fern', where: () => .8 }, w = o.where; assert.equal(byHeight(o, { sage: [[0, 1]] }).where, w);
   const f = byHeight({ name: 'stone1', where: () => 1 }, { stone: [[1000, 0], [1200, 1]] }).where; assert.equal(f({ h: 900 }), 0); assert.equal(f({ h: 1100 }), .5); assert.equal(f({ h: 1300 }), 1);
-  assert.deepEqual(Object.entries(ENGINE_ROUTES).filter(([, r]) => r.under?.byM).map(([id]) => id), ['lemmon']);
+  assert.deepEqual(Object.entries(ENGINE_ROUTES).filter(([, r]) => r.under?.byM).map(([id]) => id), ['lemmon', 'crownrange']);
 });
 test('hoodoos stand on both sides at Windy Point, each shape kept once', () => {
   const b = gunzipSync(readFileSync(new URL('../models/lemmon/rock.bin.gz', import.meta.url))), J = JSON.parse(b.subarray(4, 4 + b.readUInt32LE(0)).toString()); assert.ok(J.rocks.length > 60); assert.ok(new Set(J.rocks.filter((r) => !r.name.startsWith('wall')).map((r) => r.levels[0].v[0])).size < 30);
