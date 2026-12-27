@@ -41,8 +41,8 @@ export class Infield {
     const who = (F, a, y, f, yaw, clip, opts = {}) => { const [x, , z] = F.at(a, 0, f), look = randomLook(r, { kids: 0, ...opts.look }); if (opts.shirt) look.shirt = new THREE.Color(opts.shirt); if (opts.pants) look.pants = new THREE.Color(opts.pants); this.people.push({ x, y, z, yaw: F.yaw + yaw, look, clip: CLIP[clip] ?? CLIP.idle, phase: r() }); };
     const pedal = (F, a, y, f, col) => { const [x, , z] = F.at(a, 0, f), look = randomLook(r, { helmet: true, sporty: true, kids: 0 }); look.shirt = new THREE.Color(col); look.pants = new THREE.Color('#17181c'); this.bikes.push({ x, y, z, yaw: F.yaw, look, phase: r(), rate: 5 + 3 * r() }); };
     // ---- east: the pits, a wheel of ten tents that open towards the track
-    for (let k = 0; k < 10; k++) {
-      const a = (k + .5) / 10 * Math.PI * 2, R = 32, x = LOOP_X + Math.cos(a) * R, z = Math.sin(a) * R, F = frame(x, z, Math.atan2(Math.cos(a), Math.sin(a))), [c, d] = TEAMS[k], row = (k + 1) % 11;
+    for (let k = 0; k < 13; k++) {
+      const a = (k + .5) / 13 * Math.PI * 2, R = 41, x = LOOP_X + Math.cos(a) * R, z = Math.sin(a) * R, F = frame(x, z, Math.atan2(Math.cos(a), Math.sin(a))), [c, d] = TEAMS[k % 10], row = (k + 1) % 11;
       E.box(...F.at(0, .012, 1.6), 7.6, .03, 7.6, F.yaw, c, .02); E.box(...F.at(0, .03, 1.6), 7.0, .02, 7.0, F.yaw, '#2a2d34'); tent(E, F, 6.4, 3.6, 2.7, c, d); E.box(...F.at(0, 1.25, -1.72), 6.2, 2.5, .05, F.yaw, '#23262d'); S.put(F, 0, 1.35, -1.66, 6.0, .94, row); S.put(F, 0, 2.86, 1.90, 5.2, .82, row); E.box(...F.at(0, 3.27, 1.86), 5.3, .9, .05, F.yaw, '#23262d');
       // a rail with the team's bikes, a work stand, wheels, chests, a bench
       E.beam(F.at(-2.9, 1.05, .1), F.at(.4, 1.05, .1), .05, .05, '#c9ccd2'); for (const e of [-2.9, .4]) E.beam(F.at(e, 0, .1), F.at(e, 1.05, .1), .05, .05, '#c9ccd2'); if (!low) for (let j = 0; j < 4; j++) bike(E, frame(...(([q, , w]) => [q, w])(F.at(-2.5 + j * .85, 0, .1)), F.yaw + .12), 0, .03, 0, j % 2 ? d : c, 1, { seg: 8 }); else bike(E, F, -1.2, .03, .1, c, 1, { seg: 6 });

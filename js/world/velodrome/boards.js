@@ -35,7 +35,7 @@ export function boards({ screens, ads, low }) {
       float pk = floor((d + 3.5) / .0875), board = floor(s / 4.2 + hw21(vec2(pk, 7.)) * 9.), tone = (hw21(vec2(pk, board)) - .5) * smoothstep(.16, .03, fd) + (vn2(vec2(d * 2.2, s * .05)) - .5) * .35;
       float grain = (vn2(vec2(d * 160., s * 3.1)) - .5) * smoothstep(.02, .004, fd) + (vn2(vec2(d * 46., s * .8)) - .5) * .5 * smoothstep(.05, .01, fd);
       float gap = bar(mod(d + 3.5, .0875), 0., .005, fd) + bar(mod(d + 3.5, .0875), .0875, .005, fd), end = bar(fract(s / 4.2 + hw21(vec2(pk, 7.)) * 9.) * 4.2, .006, .008, fs) * smoothstep(.05, .02, fd);
-      alb = vec3(.640, .385, .185) * (1. + .15 * tone + .13 * grain); alb *= 1. - .42 * clamp(gap * smoothstep(.06, .012, fd) + end, 0., 1.);
+      alb = vec3(.470, .270, .125) * (1. + .15 * tone + .13 * grain); alb *= 1. - .42 * clamp(gap * smoothstep(.06, .012, fd) + end, 0., 1.);
       // the paint: the blue bands at both edges, the measuring line, the red line, the blue stayers' line
       float e = ${W.toFixed(2)} - abs(d), wear = .93 + .07 * vn2(vec2(d * 9., s * 2.)); vec3 blue = vec3(.045, .27, .60);
       alb = mix(alb, blue * wear, bar(e, .25, .5, fd)); alb = mix(alb, vec3(.012), bar(e, .75, .06, fd)); alb = mix(alb, vec3(.62, .018, .022), bar(d, 0., .055, fd));
@@ -50,7 +50,7 @@ export function boards({ screens, ads, low }) {
       alb *= 1. - .10 * exp(-pow((d - .1) / .55, 2.)) * (.6 + .4 * vn2(vec2(d * 6., s * .2)));
       rough = .40 + .05 * grain; wash = .55;
       // the varnish: what lies along the mirrored ray, stronger the flatter you look
-      { vec3 V = normalize(vW - cameraPosition); vec3 n = normalize(nW + vec3(0., 0., 0.) + (vec3(vHead.y, 0., -vHead.x) * (hw21(vec2(pk, 3.)) - .5) * .010 * smoothstep(.12, .02, fd))); vec3 R = reflect(V, n); float F = .045 + .58 * pow(1. - clamp(dot(-V, n), 0., 1.), 4.2), tun = inTunnel(vW); vec3 M = vec3(0.);
+      { vec3 V = normalize(vW - cameraPosition); vec3 n = normalize(nW + vec3(0., 0., 0.) + (vec3(vHead.y, 0., -vHead.x) * (hw21(vec2(pk, 3.)) - .5) * .010 * smoothstep(.12, .02, fd))); vec3 R = reflect(V, n); float F = .07 + .68 * pow(1. - clamp(dot(-V, n), 0., 1.), 3.4), tun = inTunnel(vW); vec3 M = vec3(0.);
         vec2 soft = vec2(.10, .035); float hx = abs(vHead.x); soft = mix(soft.yx, soft.xy, hx * hx) * (1. + .25 * grain);
         M += vec3(1., .90, .76) * lampRow(vW, R, soft) * uHouse * (1. - tun) * 5.2 * uLampOn;
         for (int i = 0; i < 2; i++) { vec4 A = uScrA[i], B = uScrB[i]; float dn = dot(R.xz, B.xy); if (dn < -.01) { float t = dot(A.xz - vW.xz, B.xy) / dn; vec3 h = vW + R * t; vec2 k = vec2(dot(h.xz - A.xz, vec2(B.y, -B.x)) / A.w, (h.y - A.y) / B.z); float b = clamp(t * .0045, .01, .4), m = smoothstep(1. + b, 1. - b, abs(k.x)) * smoothstep(1. + b * 2., 1. - b * 2., abs(k.y)); if (m > 0. && t > 0.) M += textureLod(uScr, clamp(k, -1., 1.) * .5 + .5, 3.2).rgb * m * 2.0 * (1. - tun); } }
@@ -95,7 +95,7 @@ export function barriers(ads) {
 const at = (A, a, d, y) => [A.x * a + A.rx * d, y, A.z * a + A.rz * d];
 /** The bridge's and the banking's timber sides, the slab under the bridge, the tunnel and the fans' floor over it. B: solid; G: what gives light. */
 export function bridge(B, team = null) {
-  const wood = '#7a4d28', dark = '#4c3120', pale = '#b98850', T = TUNNEL, p = {}, q = {};
+  const wood = '#6d4a2c', dark = '#46311f', pale = '#ab8152', T = TUNNEL, p = {}, q = {};
   // the sides from the boards' edge to the floor: posts and slats, open where the lower straight goes through
   for (const side of [-1, 1]) for (let s = 0; s < LAP_M; s += 1.5) {
     const e = Math.min(LAP_M, s + 1.5); surfaceAt(s, side * (W + .13), p); surfaceAt(e, side * (W + .13), q); if (Math.max(p.y, q.y) < .12 || underBridge((p.x + q.x) / 2, (p.z + q.z) / 2, .1)) continue;
