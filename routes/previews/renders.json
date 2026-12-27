@@ -1226,27 +1226,6 @@
    "sha": "70da833179eaa1153396743fd7fc835b2bc87c2f1f03184bc436ad88fb496505",
    "bytes": 21684
   },
-  "tremola-10160.webp": {
-   "park": "tremola",
-   "s": 10160,
-   "inputs": "38ae6f5ce1692050",
-   "sha": "868c45a495567d4d8bc56e8cc92aac94aa2ca70aba55fa5e20cb738dfb9e831b",
-   "bytes": 14644
-  },
-  "tremola-20.webp": {
-   "park": "tremola",
-   "s": 20,
-   "inputs": "87c66753faf47faf",
-   "sha": "7a1b61f0c1a622793c66962a0c417e17eed58fa6514ff799ad44ad53de992ca0",
-   "bytes": 21514
-  },
-  "tremola-5480.webp": {
-   "park": "tremola",
-   "s": 5480,
-   "inputs": "4796b08641a4abca",
-   "sha": "2e2e84d18e6554066eb66366c13ec3bb277f0e2773695f43acf1e1aca21a6f0e",
-   "bytes": 16978
-  },
   "trollstigen-16460.webp": {
    "park": "trollstigen",
    "s": 16460,
@@ -1358,6 +1337,27 @@
    "inputs": "487c089dd3bd43a2",
    "sha": "88b17fffc177be402d93dc59a4ba42ac6de61c7901eca41fae9ace402603debc",
    "bytes": 18694
+  },
+  "tremola-11780.webp": {
+   "park": "tremola",
+   "s": 11780,
+   "inputs": "e4e0751b3c5889ac",
+   "sha": "75f0ab67ce41a38ffa39ae2f3f5d9be0531bb332356f381b19020d966113b19a",
+   "bytes": 18292
+  },
+  "tremola-20.webp": {
+   "park": "tremola",
+   "s": 20,
+   "inputs": "4c7721d8c56dbaf1",
+   "sha": "736d0049a2fff689d8aac029b6f5c5820b57476c3f5c8d66cf57d5791e403365",
+   "bytes": 23502
+  },
+  "tremola-6320.webp": {
+   "park": "tremola",
+   "s": 6320,
+   "inputs": "19afbecaca264676",
+   "sha": "e96a137d4d08f0d1f5f0f2fae76d9d6277e1f296c9d4b619fcc4aac5c5ff485e",
+   "bytes": 16320
   }
  },
  "checks": {
