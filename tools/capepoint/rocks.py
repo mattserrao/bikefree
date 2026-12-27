@@ -47,7 +47,7 @@ def packed(V, I, n, C):
     I = np.asarray(I).ravel(); e = lambda v, t: base64.b64encode(v.astype(t).tobytes()).decode(); return {'position': e(np.round(V[I] * SCALE), '<i2'), 'normal': e(np.round(n[I] * 24) * 5, 'i1'), 'color': e(np.clip(np.round(C[I] / 5) * 5, 0, 255), 'u1'), 'triangles': len(I) // 3, 'osTrim': base64.b64encode(bytes(len(I))).decode()}
 
 
-SKIN = {k: '_wornrock' for k in SHAPES}
+SKIN = {k: '_wornrockk' for k in SHAPES}
 
 
 def kit():

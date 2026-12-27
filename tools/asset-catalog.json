@@ -17172,7 +17172,7 @@
    "landmark": false
   },
   {
-   "id": "kp_klipa_wornrock",
+   "id": "kp_klipa_wornrockk",
    "kit": "models/capepoint/place.json",
    "kind": "rock",
    "lods": [
@@ -17187,7 +17187,7 @@
    "landmark": false
   },
   {
-   "id": "kp_kliparch_wornrock",
+   "id": "kp_kliparch_wornrockk",
    "kit": "models/capepoint/place.json",
    "kind": "rock",
    "lods": [
@@ -17202,7 +17202,7 @@
    "landmark": false
   },
   {
-   "id": "kp_klipb_wornrock",
+   "id": "kp_klipb_wornrockk",
    "kit": "models/capepoint/place.json",
    "kind": "rock",
    "lods": [
@@ -17217,7 +17217,7 @@
    "landmark": false
   },
   {
-   "id": "kp_klipc_wornrock",
+   "id": "kp_klipc_wornrockk",
    "kit": "models/capepoint/place.json",
    "kind": "rock",
    "lods": [
@@ -17232,7 +17232,7 @@
    "landmark": false
   },
   {
-   "id": "kp_klipd_wornrock",
+   "id": "kp_klipd_wornrockk",
    "kit": "models/capepoint/place.json",
    "kind": "rock",
    "lods": [
@@ -17247,7 +17247,7 @@
    "landmark": false
   },
   {
-   "id": "kp_klipe_wornrock",
+   "id": "kp_klipe_wornrockk",
    "kit": "models/capepoint/place.json",
    "kind": "rock",
    "lods": [
