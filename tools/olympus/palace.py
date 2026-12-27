@@ -5,7 +5,7 @@ from olympus.place import off_road
 
 def apply(S, api):
     G = api['G']; put = G.put; FIN = api['FIN']
-    for m in range(17880, 20480, 78): [put('kion', m, sd, 7.9, gap=.1) for sd in ('left', 'right')]
+    for m in range(17880, 20480, 78): [put('kion', m, sd, 7.9, gap=.1) for sd in ('left', 'right') if (m, sd) not in ((18816, 'right'), (18894, 'right'), (19518, 'left'))]
     for k in range(12): put(f'theos{(0, 1, 4, 5, 2, 3, 6, 7, 8, 10, 9, 11)[k]}', FIN - 66 - 62 * (5 - k // 2), ('left', 'right')[k % 2], 11.2, face='back', rot=(-38, 38)[k % 2], check=False)
     for m in range(20590, FIN - 60, 62): [put('fotia', m, sd, 7.0, gap=.1) for sd in ('left', 'right')]
     for a, sd in (('pylonas_r', 'left'), ('pylonas_l', 'right')): put(a, plan.NEWROAD + 3, sd, 7.6, face='back', check=False, y=round(W.ele(plan.NEWROAD + 3) + .1, 2))      # (its front to whoever comes: x runs on across the road)
