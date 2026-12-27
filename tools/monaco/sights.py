@@ -130,6 +130,8 @@ def terrace(far):
 def pits(far):
     """one bay of the pit building: open garage below, a glass box above, a white roof that flies out"""
     m = V(108); W, D = 14, 9; m.box(0, -.4, D / 2 + .3, W, .5, D, '#8d9092'); m.box(0, 0, D - .2, W, 7.4, .4, WHITE_); [m.box(x, 0, D / 2, .35, 3.9, D, WHITE_) for x in (-W / 2 + .17, 0)]; m.F(-W / 2, W / 2, .1, 3.7, D - .45, '#d8dde0', .35)
+    B_ = lambda x0, x1, y0, y1, c, o=.03, **k: m.quad((x0, y0, D + o), (x1, y0, D + o), (x1, y1, D + o), (x0, y1, D + o), c, **k)
+    [B_(x - 1.35, x + 1.35, 4.5, 6.6, '#5d7a88') for x in (-5.2, -1.75, 1.75, 5.2)]; B_(-W / 2, W / 2, 3.75, 4.1, RED_); B_(-5.9, -2.6, 0, 3.1, '#8b959a'); B_(2.2, 3.5, 0, 2.5, '#5a6468'); far or [B_(-5.9, -2.6, y, y + .07, '#737d82', .05) for y in (.8, 1.55, 2.3)]
     m.box(0, 3.8, D / 2, W, .5, D, WHITE_); m.box(0, 3.75, -.1, W, .62, .3, RED_); m.F(-W / 2 + .1, W / 2 - .1, 4.5, 6.9, .5, '#6b8793', .3, .7); [m.box(x, 4.3, .5, .1, 2.8, .1, WHITE_) for x in np.linspace(-W / 2 + .1, W / 2 - .1, 3 if far else 7)]; m.box(0, 7.1, D / 2 - 1.2, W, .3, D + 2.6, WHITE_); m.box(0, 3.55, D / 2, W * .92, .08, .3, '#fff4dc', glow=.9)
     if not far:
         for x in (-3.5, 3.5): m.box(x - 2.4, 0, D - 1.4, 1.5, 1.1, .8, RED_); m.box(x + 2, 0, D - 1.4, 1.2, 1.7, .7, '#3a4046'); [m.lathe(x + .4, .28 * j, D - 1.6, [(.36, 0), (.4, .06), (.4, .22), (.36, .28)], 10, '#24272a') for j in range(4)]

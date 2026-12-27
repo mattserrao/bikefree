@@ -10,7 +10,7 @@ from monaco import land, plan
 
 def main():
     H, d = land.field(); ny, nx = H.shape; g = open(os.path.join(B.ROOT, 'routes/parks/monaco.gpx')).read(); pts = np.array([(float(a), float(b)) for a, b in re.findall(r'lat="([\d.-]+)" lon="([\d.-]+)"', g)])
-    north, west = plan.ll(land.X0, land.Y1); south, east = plan.ll(land.X1, land.Y0); cfg = dict(padM=3000, coarseM=40, fineM=700, fineCellM=land.CELL, floorM=-30)
+    north, west = plan.ll(land.X0, land.Y1); south, east = plan.ll(land.X1, land.Y0); cfg = dict(padM=3000, coarseM=20, fineM=700, fineCellM=land.CELL, floorM=-30)
     class Flat: sample = staticmethod(lambda la, lo: np.full(np.shape(la), 3.0))
     B.finish('monaco', cfg, pts, g, Flat, np.round(H, 2), north, west, south, east, nx, ny, plan.KY, plan.KX, None); cover(H, d)
 

@@ -67,12 +67,49 @@ def wall(kind, a, b, d, top, foot, sd, col='#c9b796', cope=.55, step=3.0, parape
     band(kind, a, b, d - sd * .06, d - sd * .06, T(.1), T(parapet), tint(col, 1.06), want=f, step=step); band(kind, a, b, d - sd * .36, d - sd * .36, T(0), T(parapet), tint(col, 1.0), want=side(-sd), step=step); band(kind, a, b, d - sd * cope, d + sd * .1, T(parapet), T(parapet), '#e9dfca', step=step)
 
 
+def arches(kind, a, b, d, sd, top, foot, gap=7.0):
+    """blind arches along a tall wall, each with its pale ring; every third holds a hanging green"""
+    m, i = a + 3, 0
+    while m < b - 3:
+        h = top(m) - foot(m) - 1.0; i += 1; r = 1.9; u = way(m); m0 = m; m += gap
+        if h < 4.6: continue
+        y0 = foot(m0) + 1.05; ys = y0 + min(h - 2.9, 5.2) ; c = cell(kind, at(m0)); q = off(m0, d); rt = rd.right(m0) * sd; w = (rt[0], 0, -rt[1])
+        ring = [(-r, y0)] + [(-r * math.cos(t), ys + r * math.sin(t)) for t in np.linspace(0, math.pi, 9)] + [(r, y0)]; P = lambda x, y, o: c.P(q + u * x + rt * o, y)
+        for (x0, v0), (x1, v1) in zip(ring, ring[1:]):
+            c.look(w, P(x0, v0, .05), P(x1, v1, .05), P(x1 * .0, v1 if y0 >= v1 else max(y0, min(v1, ys)), .05), P(x0 * .0, max(y0, min(v0, ys)), .05), '#8f8167', far=False)
+            k = lambda x, v: (x * 1.17, v if v <= ys else ys + (v - ys) * 1.17); (X0, V0), (X1, V1) = k(x0, v0), k(x1, v1); c.look(w, P(x0, v0, .08), P(x1, v1, .08), P(X1, V1, .08), P(X0, V0, .08), '#eadfc8', far=False)
+        if i % 3 == 0:
+            for j in range(9): x = -1.7 + .42 * j; L = 1.2 + 1.5 * ((j * 7) % 5) / 5; t = top(m0) + .1; c.look(w, P(x - .3, t, .22), P(x + .34, t, .22), P(x + .16, t - L, .3), P(x - .1, t - L, .3), ['#5d7d3c', '#6f8f45', '#4f6f38'][j % 3], far=False); c.look(w, P(x - .14, t - L * .5, .34), P(x + .14, t - L * .5, .34), P(x + .1, t - L * .5 - .3, .34), P(x - .1, t - L * .5 - .3, .34), '#d8547a', far=False)
+
+
 def walls():
     low = lambda m: 2.6
-    wall('wl', DEVOTE + 24, 662, land.WALL, height, low, 1)      # the climb over the harbour street
-    # beside the hairpin the upper leg stands on a wall whose foot is the lower leg's own ground
-    lower = lambda m: min(height(m) - .2, height(_near(m, 1262, 1345)) - .5)
-    wall('wl', MIRABEAU + 52, HAIRPIN - 30, -5.6 if _side(MIRABEAU + 90, 1300) < 0 else 5.6, height, lower, _side(MIRABEAU + 90, 1300), step=2.0)
+    wall('wl', DEVOTE + 24, 662, land.WALL, height, low, 1); arches('wl', DEVOTE + 24, 662, land.WALL, 1, height, lambda m: 3.4, 9)      # the climb over the harbour street
+    # beside the hairpin the upper leg stands on a planted terrace, held up by a wall along the lower leg's own pavement
+    a, b = HAIRPIN + 14, HAIRPIN + 112; sd = _side((a + b) / 2, 1180); up = lambda m: _near(m, MIRABEAU + 24, HAIRPIN - 12); top = lambda m: max(height(m) + .3, height(up(m)) - .15); wall('wl', a, b, sd * 6.1, top, lambda m: height(m) - 1.0, -sd, step=2.0); arches('wl', a, b, sd * 6.1, -sd, top, height)
+    for m in np.arange(a, b - 1.9, 2.0):
+        c = cell('wl', at(m)); P = [off(m, sd * 6.1), off(m + 2, sd * 6.1)]; Q = [at(up(q)) + (p - at(up(q))) / np.hypot(*(p - at(up(q)))) * 5.4 for q, p in zip((m, m + 2), P)]
+        if np.hypot(*(P[0] - at(up(m)))) > 5.6: c.look(UP, c.P(P[0], top(m)), c.P(P[1], top(m + 2)), c.P(Q[1], height(up(m + 2)) + .1), c.P(Q[0], height(up(m)) + .1), '#7d8a4e')
+
+
+def floors():
+    """pale paving over every quay and mole a rider looks at"""
+    from shapely import constrained_delaunay_triangles as cdt
+    from shapely.geometry import box
+    from shapely.ops import unary_union
+    A = unary_union([box(-330, -480, 250, 75), box(-330, 40, 420, 150), box(95, -110, 215, 95), box(160, -470, 640, 75)]).intersection(box(-330, -480, 640, 150)); A = A.difference(unary_union([land.SEA.buffer(.6), ROAD.buffer(6.9), land.ROCK.buffer(4), rd.strip(0, 720, -200, 9), rd.strip(TUN0, TUN1, -7, 40)])); k = 0
+    for i in range(-4, 8):
+        for j in range(-6, 2):
+            q = A.intersection(box(i * 90, j * 90, i * 90 + 90, j * 90 + 90))
+            for g in getattr(q, 'geoms', [q]):
+                if g.geom_type != 'Polygon' or g.area < 12: continue
+                g = g.simplify(.3); c = cell('fl', g.representative_point().coords[0])
+                for t in cdt(g).geoms:
+                    p = [np.array(v) for v in t.exterior.coords[:3]]; h = [3.41 if v[0] > -262 else max(3.41, land.ground(*v) + .12) for v in p]; cr = (p[1] - p[0])[0] * (p[2] - p[0])[1] - (p[1] - p[0])[1] * (p[2] - p[0])[0]; o = (0, 1, 2) if cr > 0 else (0, 2, 1); k += 1
+                    for m in c.m.values(): m.add([c.P(p[n], h[n]) for n in o], [(0, 1, 0)] * 3, rgb('#c3b8a2'), [0, 1, 2])
+    print('  floor pieces', k)
+
+
 def _near(m, a, b): p = at(m); k = np.flatnonzero((S >= a) & (S <= b)); return float(S[k[np.argmin(np.hypot(*(rd.L[k] - p).T))]])
 def _side(m, other): return 1 if float((at(_near(m, other - 40, other + 40)) - at(m)) @ rd.right(m)) > 0 else -1
 
@@ -110,6 +147,6 @@ def tunnel():
 
 
 def build():
-    kerbs(); barriers(); walls(); n = quays(); tunnel(); A = {}
+    kerbs(); barriers(); walls(); floors(); n = quays(); tunnel(); A = {}
     for k, p in pieces.items(): name = f'{k[0]}{k[1]}_{k[2]}'.replace('-', 'n'); A[name] = (p.m[False], p.m[True])
     print('  pieces', len(A), 'quay walls', n, 'corners', sum(len(a.V) for a, _ in A.values()), 'far', sum(len(b.V) for _, b in A.values())); return A

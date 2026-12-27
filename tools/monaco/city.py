@@ -3,7 +3,7 @@ import json, math, os, random
 import numpy as np
 from shapely.geometry import LineString, Point, Polygon
 from . import forms, houses, land, plan, rd, sights, things, ways
-from .land import CAFE, CASINO, HOTEL, foot, ground
+from .land import CAFE, CASINO, HOTEL, foot, ground, stand as standing
 from .rd import CHICANE, DEVOTE, END, HAIRPIN, LAST, MASSENET, MIRABEAU, POOL, PORTIER, RASCASSE, ROAD, SQUARE, TABAC, TUN0, TUN1, at, find, height, off, way
 SIZE = forms.SIZE; T_ = ways.QTOP; R = random.Random(1929); ITEMS, SEATS = [], []
 WALL_ = ['#f6e7c8', '#f3d9b4', '#f7efe0', '#eec9a0', '#f2d3bd', '#e9d8bd', '#f8e3b6', '#efc3a4', '#f5ead6', '#e8cfae']; ROCK_ = ['#f0b98a', '#e89a78', '#f4d08c', '#f2c3b0', '#e8b06a', '#f5dcb0', '#d98a70', '#f3e2c4']; PALE = ['#f7f2e8', '#efe6d6', '#f4e6cc', '#e8dccb', '#f6ead8', '#f0dcc0']
@@ -12,7 +12,7 @@ N8 = lambda v: np.array(v, float) / np.hypot(*v)
 
 def put(asset, p, f=(0, 1), y=None, **o):
     """asset at the map place p, its front looking along f (east, north), y over the sea (the ground's own if not said)"""
-    ITEMS.append({'asset': asset, 'p': (float(p[0]), float(p[1])), 'm': find(*p), 'yaw': round(math.degrees(math.atan2(-f[0], f[1])), 1), 'y': round(float(ground(*p) if y is None else y), 2), **o})
+    ITEMS.append({'asset': asset, 'p': (float(p[0]), float(p[1])), 'm': find(*p), 'yaw': round(math.degrees(math.atan2(-f[0], f[1])), 1), 'y': round(float(standing(*p) if y is None else y), 2), **o})
 def beside(asset, m, d, face='road', y=None, turn=0, **o):
     u = way(m); r = rd.right(m); f = {'road': -r * np.sign(d or 1), 'away': r * np.sign(d or 1), 'along': u, 'back': -u}[face]; a = math.radians(turn); f = np.array((f[0] * math.cos(a) - f[1] * math.sin(a), f[0] * math.sin(a) + f[1] * math.cos(a))); put(asset, off(m, d), f, height(m) + T_ if y is None else y, **o)
 class Grid:

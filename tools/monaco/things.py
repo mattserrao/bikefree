@@ -77,7 +77,10 @@ STEP, RISE_, ROWS = .85, .46, 9
 def stand(far):
     m = V(400); W = 12
     for i in range(ROWS): y, z = 1.3 + RISE_ * i, STEP * i; m.box(0, y - .1, z + STEP / 2, W, .1, STEP, '#b9c0c4'); m.F(-W / 2, W / 2, y - RISE_, y, z, '#8d969b'); m.box(0, y, z + STEP * .7, W, .30, .3, [WHITE_, WHITE_, RED_][i % 3]) if not far or i % 3 == 2 else None
-    y, z = 1.3 + RISE_ * (ROWS - 1), STEP * ROWS; m.quad((-W / 2, 0, z), (W / 2, 0, z), (W / 2, y + 1.1, z), (-W / 2, y + 1.1, z), WHITE_, both=True); m.F(-W / 2, W / 2, 0, 1.25, -.06, RED_); m.box(0, 1.25, -.05, W, .9, .06, '#dfe5e8'); m.F(-W / 2 + .4, W / 2 - .4, .35, .9, -.09, WHITE_)
+    y, z = 1.3 + RISE_ * (ROWS - 1), STEP * ROWS; m.quad((-W / 2, 0, z), (W / 2, 0, z), (W / 2, y + 1.1, z), (-W / 2, y + 1.1, z), '#59656b', both=True)
+    for i in range(4): x0 = -W / 2 + 3 * i; m.quad((x0 + .2, 2.9, z + .12), (x0 + 2.8, 2.9, z + .12), (x0 + 2.8, y + 1.1, z + .12), (x0 + .2, y + 1.1, z + .12), [WHITE_, RED_][i % 2]); m.box(x0 + .1, (y + 1.1) / 2 - (y + 1.1) / 2, z + .2, .14, y + 1.2, .14, '#dfe5e8')
+    m.box(0, 2.75, z + .2, W, .12, .12, '#dfe5e8')
+    m.F(-W / 2, W / 2, 0, 1.25, -.06, RED_); m.box(0, 1.25, -.05, W, .9, .06, '#dfe5e8'); m.F(-W / 2 + .4, W / 2 - .4, .35, .9, -.09, WHITE_)
     for s in (-1, 1): a, b, c = (s * W / 2, 0, 0), (s * W / 2, 0, z), (s * W / 2, y + .8, z); m.quad(a, b, c, (s * W / 2, 1.4, 0), '#aab4b9', both=True)
     return m
 def seats(R, n=20):      # places on one stand: x, y, z in its own metres, which row
@@ -110,7 +113,11 @@ def pine(far):      # an umbrella pine
     for i in range(6 if far else 13): a = i * 2.4; r = 3.6 * math.sqrt((i + .3) / (6 if far else 13)); m.ball(math.cos(a) * r, 9.5 + .55 * (1 - r / 3.6), math.sin(a) * r, 1.75, ['#4f6d38', '#5b7a3e', '#456032'][i % 3], 6 if far else 8, sy=.52)
     return m
 @thing('gd_bed', reach=420)
-def bed(far): m = V(424); m.box(0, 0, 0, 5.2, .35, 1.5, STONE); [m.ball(x, .5, z, .42, c, 5, sy=.75) for i, (x, z) in enumerate((q, w) for q in np.linspace(-2.2, 2.2, 5 if far else 9) for w in (-.35, .35)) for c in [['#c8202c', '#f7f5f0', '#5b7a3e'][(i // 2) % 3]]]; return m
+def bed(far):
+    m = V(424); m.box(0, 0, 0, 5.2, .42, 1.6, STONE); m.box(0, .42, 0, 4.9, .10, 1.3, '#4c6b38')
+    for i, x in enumerate(np.linspace(-2.25, 2.25, 6 if far else 15)):
+        for k, z in enumerate((-.42, 0, .42)): m.ball(x + .1 * (k % 2), .58, z, .30 if far else .17, [RED_, WHITE_, RED_][k] if (i + k) % 5 else '#5b7a3e', 5, sy=.8)
+    return m
 @thing('gd_fountain', reach=700, glow=[14, '#cfe6ff', .6, 1.4])
 def fountain(far):
     m = V(425); n = 14 if far else 32; m.lathe(0, 0, 0, [(6.4, 0), (6.4, .7), (5.8, .7), (5.8, .5)], n, STONE); m.lathe(0, .52, 0, [(5.8, 0), (.05, .02)], n, '#7fb6c4', .12, .8); m.lathe(0, .4, 0, [(.9, 0), (.6, .8), (.4, 1.6), (1.9, 2.1), (1.9, 2.3), (.05, 2.2)], n // 2, STONE)

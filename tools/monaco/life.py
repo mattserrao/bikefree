@@ -47,7 +47,8 @@ def stand(api):
     for p in ((176, -92), (206, -178)): put('hb_light', p, y=3.4)
     print('  afloat', len(AFLOAT))
     # ---- lamps on alternate sides, masts over the stands, palms along the water
-    free = lambda p, r=.8, road=6.0: not G.hit(Point(*p).buffer(r), .05) and ROAD.distance(Point(*p)) > road and not land.SEA.buffer(.4).contains(Point(*p))
+    TERR = rd.strip(HAIRPIN + 8, HAIRPIN + 116, *sorted((ways._side(HAIRPIN + 63, 1180) * 5.9, ways._side(HAIRPIN + 63, 1180) * 13)))      # (the planted terrace between the Hairpin's legs)
+    free = lambda p, r=.8, road=6.0: not G.hit(Point(*p).buffer(r), .05) and ROAD.distance(Point(*p)) > road and not TERR.contains(Point(*p)) and not land.SEA.buffer(.4).contains(Point(*p))
     for i, m in enumerate(np.arange(10, END - 8, 25)):
         if TUN0 - 6 < m < TUN1 + 6: continue
         for sd in ((-1, 1) if i % 2 else (1, -1)):
@@ -85,7 +86,7 @@ def stand(api):
             for d in (8.6, 13.5, 20, 28):
                 p = off(m, sd * d)
                 if not free(p, 1.9, 7.6) or land.ground(*p) > height(m) + 4 or land.ground(*p) < height(m) - 1.6 or R.random() < .3: continue
-                k = R.choice(['st_oleander', 'gd_bed', 'st_cafe', 'st_bench', 'st_pots', 'tr_palm3', 'st_oleander'] if d < 16 else ['tr_palm1', 'tr_pine', 'tr_palm2', 'st_oleander']); y = height(m) + T_ if d < 9 else land.ground(*p) + .05; put(k, p, -rd.right(m) * sd, y=y, foot=True, **({'paint': R.choice(['#c8202c', '#f7f5f0', '#e2b04a'])} if k == 'st_cafe' else {})); G.add(Point(*p).buffer(3.4 if k == 'tr_pine' else 1.9)); n += 1
+                k = R.choice(['st_oleander', 'gd_bed', 'st_cafe', 'st_bench', 'st_pots', 'tr_palm3', 'st_oleander'] if d < 16 else ['tr_palm1', 'tr_pine', 'tr_palm2', 'st_oleander']); y = height(m) + T_ if d < 9 else land.stand(*p) + .03; put(k, p, -rd.right(m) * sd, y=y, foot=True, **({'paint': R.choice(['#c8202c', '#f7f5f0', '#e2b04a'])} if k == 'st_cafe' else {})); G.add(Point(*p).buffer(3.4 if k == 'tr_pine' else 1.9)); n += 1
     print('  corners dressed', n)
 
 

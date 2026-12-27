@@ -16,7 +16,7 @@ SEA0 = unary_union([Polygon(p, h).buffer(0) for p, h in O['sea']])
 EDGE = 7.6
 QUAYS = [(PORTIER + 20, CHICANE - 30), (CHICANE + 34, TABAC - 14), (TABAC + 18, POOL - 24), (2650, 2715), (2735, RASCASSE - 30)]      # where the water (or the sea) lies on the left
 SEA = SEA0.buffer(3).buffer(-6).buffer(3).difference(ROAD.buffer(EDGE)); SEA = unary_union([g for g in getattr(SEA, 'geoms', [SEA]) if g.area > 4000])
-SEA = SEA.simplify(.4)
+SEA = SEA.union(strip(TUN0 + 6, TUN1 - 6, -130, -9.2).buffer(-4).buffer(4)).buffer(.3).simplify(.4)      # (the sea comes right under the tunnel's open side)
 MOLES = [box(100, -100, 210, 80).difference(SEA0), box(170, -330, 640, 60).difference(SEA0)]
 LANDS = box(-2600, -2400, 2600, 2600)      # (the survey says where the coast runs beyond the map's edge)
 
@@ -43,7 +43,8 @@ def field():
     """the ground on a 5 m grid: H (rows from the north), and how far each cell is from the road"""
     if _g: return _g['H'], _g['d']
     x, y = np.arange(X0, X1 + 1, CELL), np.arange(Y1, Y0 - 1, -CELL); X, Y = np.meshgrid(x, y); D = _dem()
-    bare = ndimage.gaussian_filter(ndimage.grey_opening(D, (11, 11)), 2.0); bare = ndimage.zoom(bare, 4, order=1)[:X.shape[0], :X.shape[1]] if False else ndimage.map_coordinates(bare, [(Y1 - Y) / 20, (X - X0) / 20], order=1, mode='nearest')
+    bare = ndimage.gaussian_filter(ndimage.grey_opening(D, (11, 11)), 2.0); wild = ndimage.gaussian_filter(D, .9); hi = smooth(170, 300, ndimage.gaussian_filter(D, 4)); bare = bare * (1 - hi) + (wild + .9 * (wild - ndimage.gaussian_filter(D, 6))) * hi      # (above the town the survey's own cliffs and gullies, a little sharper)
+    bare = ndimage.map_coordinates(bare, [(Y1 - Y) / 20, (X - X0) / 20], order=3, mode='nearest')      # (cubic: straight pieces between the survey's points drew ribs down the mountain)
     far = np.maximum(X ** 2 + Y ** 2, 1) ** .5; wet0 = bare < 1.5
     def ras(geom, grow=0):
         from PIL import Image, ImageDraw
@@ -74,11 +75,15 @@ def field():
     for m in np.arange(HAIRPIN + 18, HAIRPIN + 104, 2.0): i, j = int(round((Y1 - off(m)[1]) / CELL)), int(round((off(m)[0] - X0) / CELL)); q = np.hypot(X[i - 3:i + 4, j - 3:j + 4] - off(m)[0], Y[i - 3:i + 4, j - 3:j + 4] - off(m)[1]); w = H[i - 3:i + 4, j - 3:j + 4]; w[q < 13] = np.minimum(w[q < 13], height(m) - .75)      # (by the hairpin the lower leg wins: the upper one stands on its wall)
     hl = ndimage.gaussian_filter(H, .7); H = np.where(d > 11, hl, H)
     # the sea's bed, and the beach nobody sees
-    e = ndimage.distance_transform_edt(sea) * CELL; sea = sea & (d > 7.2); H = np.where(sea, np.minimum(-1.6, -1.2 - np.minimum(e * .09, 24)), np.maximum(H, 1.2)); _g.update(H=H, d=d, x=x, y=y, sea=sea); return H, d
+    e = ndimage.distance_transform_edt(sea) * CELL; sea = sea & (d > 7.2); H = np.where(sea, np.minimum(-1.6, -1.2 - np.minimum(e * .09, 24)), np.maximum(H, 1.2)); H = np.where(flat & (d > 9) & (X > -258), np.minimum(H, 2.9), H); _g.update(H=H, d=d, x=x, y=y, sea=sea); return H, d
 def _set(H, X, Y, px, py, r, h, d):
     i0, i1 = int((Y1 - py - r) / CELL), int((Y1 - py + r) / CELL) + 2; j0, j1 = int((px - r - X0) / CELL), int((px + r - X0) / CELL) + 2; q = np.hypot(X[i0:i1, j0:j1] - px, Y[i0:i1, j0:j1] - py); w = H[i0:i1, j0:j1]; own = np.abs(q - d[i0:i1, j0:j1]) < 1.3; w[(q < r) & own] = h
 def ground(x, y):
     H, _ = field(); i, j = (Y1 - y) / CELL, (x - X0) / CELL; a, b = int(i), int(j); u, v = i - a, j - b; return float((H[a, b] * (1 - v) + H[a, b + 1] * v) * (1 - u) + (H[a + 1, b] * (1 - v) + H[a + 1, b + 1] * v) * u)
+
+def stand(x, y):
+    """where a thing stands: on the quays' paving (ways.floors), else on the ground"""
+    g = ground(x, y); return max(g, 3.41) if 2.2 < g < 3.41 and -330 < x < 640 and -480 < y < 150 else g
 
 
 if __name__ == '__main__':

@@ -17,7 +17,8 @@ def dress(S):
     S['road'] = {'markings': 'fr', 'surface': 'fresh', 'one': 1, 'summer': 1, 'wear': .7, 'damp': [[0, 0], [E, 0]], 'zones': [{'fromM': 0, 'toM': E, 'surface': 'fresh', 'tone': 1.0, 'warm': 0, 'edges': False, 'centre': 0}]}
     S['paving'] = [{'fromM': 0, 'toM': E, 'reachM': 12, 'color': '#b3aca0', 'pattern': 'plain', 'cellM': 5, 'mesh': False}]
     S['cityBlocks'] = {'dusk': .3, 'streetLight': 1, 'live': True, 'zones': [], 'areas': [], 'lightHighM': [0, 60]}
-    S['vista']['rock'].update(ribs=0, ledges=.2, scree=.3) if 'vista' in S else None; S['cityBlocks']['lightSpots'] = [{'x': rd.xz(*p)[0], 'z': rd.xz(*p)[1], 'r': r, 'color': '#ffd9a4', 'p': .8} for p, r in (((138, 366), 26), ((160, 340), 22), ((176, 390), 20), ((232, 345), 20), ((250, 270), 20))]
+    S['vista']['rock'].update(ribs=0, ledges=0, scree=0, cuts=0) if 'vista' in S else None; S['cityBlocks']['lightSpots'] = [{'x': rd.xz(*p)[0], 'z': rd.xz(*p)[1], 'r': r, 'color': '#ffd9a4', 'p': .8} for p, r in (((138, 366), 26), ((160, 340), 22), ((176, 390), 20), ((232, 345), 20), ((250, 270), 20))]
+    S['rocks'] = {'kind': 'karst', 'amount': .7, 'sizeM': 9, 'veg': .6, 'crags': 0}
     S['keepClear'] = True; S['viewLanes'] = [{'lat': round(plan.ll(*p)[0], 7), 'lon': round(plan.ll(*p)[1], 7), 'widthM': 44} for p in ((180, 330), (160, 352), (142, 368), (190, 372), (200, 300), (215, 270), (236, 330), (165, 395))] + [{'fromM': 0, 'toM': E, 'widthM': 24}]
     S['qcAccept'] = [{'check': c, 'fromM': 0, 'toM': E, 'why': 'a street circuit between barriers: quays, retaining walls and stands beside the road are models (tools/monaco/ways.py, city.py), looked at from the saddle and from above'} for c in ('verge-step', 'verge-wall', 'mesh-coarse', 'road-floating', 'road-in-lake')]
     S['place'] = []; S['boards'] = []; S['streetFurniture'] = False
