@@ -4905,6 +4905,14 @@ Second route of the list. One session, no subagents. Scripts: `tools/london/` (g
 - **New, off unless a scene asks:** `iceBreaks`, `groundMesh.abreast` (no land through the walls of steep stacked legs), `iceTongues[].fineM`, `crackK`, `bandK`, `raceDay.kom[].arch: false`. Black-nosed sheep, marmots, broken granite and a cattle grid in `tools/furka/street_kit.py`.
 - Review 22/30 before its fixes, own score 27/30 after them. **Left:** the falling ice stands out little from the wall behind it, the brook at km 4.9 looks a bit flat, 1.2 km without anything large in the ride check (it does not count the walls).
 
+## v1.151.0 — Cape Point: the Pittsburgh treatment (branch `treat-capepoint-test`, PR #399, 26 Dec)
+
+- Accepted by the owner on 26 Dec 2026. **His choices:** a bright morning throughout; the penguins at km 2.5–3.1, where the road runs over the water; the reserve larger than life; all three set pieces. Distance, climbs, segments and race rules are unchanged.
+- **The ride:** a penguin colony among granite boulders on both sides, some crossing ahead of the rider; low cottages for the pale blocks of Simon's Town; bathing boxes, milkwoods and aloes along the bay; sandstone out of the cliff at km 9 for the floating trees; a rock garden with giant proteas, silver trees, wind pumps, a farm, a great cross, a lake with flamingos; a lighthouse that grows to a finish between two seas.
+- **Set pieces:** baboons along the sea wall (km 9.1–9.7), ostriches that race the rider (km 18.0–18.6), a ghost ship out of the fog behind a wreck (km 22.8).
+- **New parts, off unless a scene asks:** `phantomShip` (`toolbox/effects/phantom-ship.js`); `stampede` keys `onM`, `smooth`, `looseM`, `dust: false`; animals `capepenguin`, `chacma`, `chacmaYoung`, `bontebok`. Route parts in `tools/capepoint/`.
+- **Checks:** something of size beside the road 18 → 71 % of the ride, longest stretch without change 10.3 → 1.1 km; the same ten places 184 → 140 draws, 1.98 → 1.75 M triangles. Review 21/30, self-scored 26/30 after the fixes. **Left:** the baboons look alike from behind, the lighthouse stays small until km 23. Not checked: real frame rate, motion by eye, a real phone.
+
 ## v1.150.0 — Song-Kul: the Pittsburgh treatment (branch `treat-songkul-test`, PR #398, 26 Dec)
 
 - Accepted by the owner on 26 Dec 2026. Low mist and early sun at the start, spruce woods, then a stack of gravel bends on pale coped walls with a look down over them at km 14.5; over the pass the summer pasture: a flock across the road, a yurt camp with smoke, a family on the move with loaded camels, standing stones, about 20 horsemen in felt hats galloping beside the rider (km 23.3–24.4), loose horses; then the lake right beside the road for the last 3 km under a storm over the far shore, with a piece of a rainbow.
