@@ -6,127 +6,145 @@
    "park": "alpedhuez",
    "s": 112330,
    "inputs": "05005cb8e1a43cdd",
-   "sha": "7e4be3b6912b2866c71edd22537a1f6df51905172eb151912662b8f47e583522",
-   "bytes": 17828
+   "sha": "c9089143fa4557dab28f3c1c48e0e0daca0342727318648146738bce5a4774d2",
+   "bytes": 17828,
+   "by": "engine"
   },
   "alpedhuez-120640.webp": {
    "park": "alpedhuez",
    "s": 120640,
    "inputs": "aa726b94cf0d126f",
-   "sha": "72f2d7d268e2baa1fb792c2ca0842311a2bd9479d70c39d86b80d875ff25a462",
-   "bytes": 17686
+   "sha": "8104f2a8a337facb813666c5fcc27d9a6fb5d392aa265d55ee7cd60715d94832",
+   "bytes": 17686,
+   "by": "engine"
   },
   "alpedhuez-60.webp": {
    "park": "alpedhuez",
    "s": 60,
    "inputs": "00cce076db05ddb7",
-   "sha": "cdd5ffc6efb390d181a8b2657112a94f68194d6056763e801ea72e6d8a90d921",
-   "bytes": 23690
+   "sha": "2ef21762c9c7c014950b2c901624a8d76deb5c6bf0bbfb70b8611baa4ad8b215",
+   "bytes": 23690,
+   "by": "engine"
   },
   "amalfi-20.webp": {
    "park": "amalfi",
    "s": 20,
    "inputs": "6220786af7a3392a",
-   "sha": "db4b6da08940639f2cc8134b92c6673ec49f811b928d905c399f25cf7a12a4fe",
-   "bytes": 24234
+   "sha": "eebeef1b56b60044de83524c611e1dbbf41c0f20bd5439d340724dbc6fb77ab8",
+   "bytes": 24234,
+   "by": "engine"
   },
   "angliru-10640.webp": {
    "park": "angliru",
    "s": 10640,
    "inputs": "57fd21623e2cd2f8",
-   "sha": "82f7c52b1d1b06aa7362e06320d35355af3c1bdc802ba7d6d946f7305713d651",
-   "bytes": 14536
+   "sha": "5ad105aa122a1c3f8c37f036706a622ce668e6c755c81cea315d7e8a4765075c",
+   "bytes": 14536,
+   "by": "engine"
   },
   "angliru-11230.webp": {
    "park": "angliru",
    "s": 11230,
    "inputs": "8a2aa1fe0db9ca58",
-   "sha": "e0c22ba9b06e1f72b67eb9d0d9d2d6933d8d2352c9ed75306d809e9dbb0d9ae1",
-   "bytes": 15516
+   "sha": "f26bc583d5588587e1ae35f2010154728a4542d729faa4d23182929efd8d1418",
+   "bytes": 15516,
+   "by": "engine"
   },
   "angliru-20.webp": {
    "park": "angliru",
    "s": 20,
    "inputs": "f5d61c727a933195",
-   "sha": "a00d132657e0ea41acd6fc701ede179081331869ff840ff199b70df1a0681f08",
-   "bytes": 23352
+   "sha": "f4c433d2e59d28fdded5a184dfa972300b91d6efd9b74331ccec13c8d3d89a48",
+   "bytes": 23352,
+   "by": "engine"
   },
   "aoraki-11470.webp": {
    "park": "aoraki",
    "s": 11470,
    "inputs": "c7e79fca3fb1f52f",
-   "sha": "fa811925f700c677921c4137561574420e4c144f9ff3ee78b884356f751c249c",
-   "bytes": 18012
+   "sha": "daea247a51c1e6c8ac8ade31d07f64dfd949d7357821361e8251ed57321f11e9",
+   "bytes": 18012,
+   "by": "engine"
   },
   "aoraki-20.webp": {
    "park": "aoraki",
    "s": 20,
    "inputs": "e4aad05cf075aab1",
-   "sha": "7feb0062d157e83bbebfb2357cb832dc26b8fa13a23ff25d3d879d10da7a9990",
-   "bytes": 19636
+   "sha": "12aeddd61aa67084410c1b5ac5ec7caa7a53916519ddf01233c8b22cc1d25157",
+   "bytes": 19636,
+   "by": "engine"
   },
   "aoraki-25870.webp": {
    "park": "aoraki",
    "s": 25870,
    "inputs": "29ec0d1bce269c91",
-   "sha": "3a325b52e0d6f2d9c424541c909d1c3f0b76bf7b21686fc50b02452f67eab5a9",
-   "bytes": 17902
+   "sha": "e080f5a4c8e6f1d0ef7d5031612219bd72859dbf337c84f2895d1e63ef834d80",
+   "bytes": 17902,
+   "by": "engine"
   },
   "apostles-20.webp": {
    "park": "apostles",
    "s": 20,
    "inputs": "b805ced5ec1e3b47",
-   "sha": "0f8a034f40a785e1d8256d7e8f6078b5e0d26761857feac8004032ee3b770e1b",
-   "bytes": 19934
+   "sha": "6e308ff32c42876544770655ad55e7c4a72f902f1a8144d4b47846696365257a",
+   "bytes": 19934,
+   "by": "engine"
   },
   "apostles-6340.webp": {
    "park": "apostles",
    "s": 6340,
    "inputs": "d149b9507ccc561d",
-   "sha": "9581f283b9bd74086bf38558c0f9dc809e7e452f774055f387597c45738ea18f",
-   "bytes": 14870
+   "sha": "7827de260d32a46867efc3df1b6918dfa20bba2f953f4781a3460f1d77a8f050",
+   "bytes": 14870,
+   "by": "engine"
   },
   "apostles-9840.webp": {
    "park": "apostles",
    "s": 9840,
    "inputs": "3c0fd0401ba148e3",
-   "sha": "6d72f93274145dd0b4ddb62f58f8fbacc1cb488af9d25d1b83b4daf003d0e358",
-   "bytes": 11954
+   "sha": "8f2bbd491a4f47d2f71ac9b6f3ca9efae10f383bc3ba1469c902bf68d1a1c21e",
+   "bytes": 11954,
+   "by": "engine"
   },
   "athens-20.webp": {
    "park": "athens",
    "s": 20,
    "inputs": "f42b94c0434387d3",
-   "sha": "6bb88e15f1e96c121159b41dc7ccae5f90bbe66ce67e847634b27a8fc4739fc3",
-   "bytes": 20114
+   "sha": "47f1cf1d49b670e5be5abb2c048ee49bb357254f749051b193ca56a6ea8100a6",
+   "bytes": 20114,
+   "by": "engine"
   },
   "athens-30920.webp": {
    "park": "athens",
    "s": 30920,
    "inputs": "704adaac1ac52f9b",
-   "sha": "c5122449a84513bce721ef3d010c3d4047b8b67fed52eced3a3a36dee5668522",
-   "bytes": 25144
+   "sha": "a8d493a272f1c22dace9add956a04ac50b973a235af41bcf203d99081759063c",
+   "bytes": 25144,
+   "by": "engine"
   },
   "athens-4720.webp": {
    "park": "athens",
    "s": 4720,
    "inputs": "586859c9702550b9",
-   "sha": "6276458857ecf26154c7366bc4033481dc9b0e7852bbc195d1ac09557fe9c09a",
-   "bytes": 13708
+   "sha": "ffe24cc2f14f0aa9835ffdf7c343a96dd0e00151ebad7ecf6c9b6ae64a368a71",
+   "bytes": 13708,
+   "by": "engine"
   },
   "atlantic-20.webp": {
    "park": "atlantic",
    "s": 20,
    "inputs": "7c809aaa8845f2c1",
-   "sha": "ce38f981ee13bd0f689ddf91881c57281db15c8ddbd0717bbf9ce709a4b8dd25",
-   "bytes": 17760
+   "sha": "c33b70be107202a20c5fbf949889f191634d34c59ddfd9882a0511561276e8be",
+   "bytes": 17760,
+   "by": "engine"
   },
   "atlantic-6960.webp": {
    "park": "atlantic",
    "s": 6960,
    "inputs": "94956311f00ac898",
-   "sha": "cf5787074571d9534e0e6f8d8ff012fe68f13ee8a3203240e68125d4bce3ee73",
-   "bytes": 15792
+   "sha": "b1c245d91afff658ec742aa811f59d206d2f9b6c282de67ecda3010a85f161e1",
+   "bytes": 15792,
+   "by": "engine"
   },
   "bigsur-15390-bixby-creek-bridge.webp": {
    "park": "bigsur",
@@ -134,148 +152,169 @@
    "subject": "Bixby Creek Bridge",
    "frac": 0.24,
    "inputs": "6a8080549796cbdb",
-   "sha": "377b3e8d99dadec8be6e6842f3e3bd2b9be0de4c0b0d4af9696266171a4b3123",
-   "bytes": 12558
+   "sha": "6dfac1170bd8f6c5115769cfbdd4d3dd46b0f0e8afb3bf7e6dbd5167e91c46bb",
+   "bytes": 12558,
+   "by": "engine"
   },
   "bigsur-20.webp": {
    "park": "bigsur",
    "s": 20,
    "inputs": "c33d2f336f4e8b20",
-   "sha": "39982008699fa0041fb3341899d191bd76753731732e9ec6c1df16c8a924fe90",
-   "bytes": 20126
+   "sha": "5be72027c914ba8d4b204c0dd9dec2727c12839c054edb937c4216e7de28ed0d",
+   "bytes": 20126,
+   "by": "engine"
   },
   "bigsur-20850.webp": {
    "park": "bigsur",
    "s": 20850,
    "inputs": "b9c11fccbff421c1",
-   "sha": "fba9e7946c5f653a30f209f0bda81d51ffb48a7402b0be5793c12f7474bb84d5",
-   "bytes": 16168
+   "sha": "e72035c96ef870dd5a7ccec70c31568370a86c390d43206f6154e3feeaa8bd78",
+   "bytes": 16168,
+   "by": "engine"
   },
   "capepoint-20.webp": {
    "park": "capepoint",
    "s": 20,
    "inputs": "b5c1908fd211c29b",
-   "sha": "4b4e7c553b6bb9a02210ac35b62c3ca6815a39cf86624fddb11f37552ce4703b",
-   "bytes": 26708
+   "sha": "ced6b4f01681ee5462008c235f947c8cdd72a7f5b9f03f1c49b20cd4c49902ec",
+   "bytes": 26708,
+   "by": "engine"
   },
   "capepoint-24340.webp": {
    "park": "capepoint",
    "s": 24340,
    "inputs": "4b2015af538ae0b5",
-   "sha": "c45bff1042c87d2d347b9f5642091d83e4969c1bf65e97e29381b677c90d6741",
-   "bytes": 24342
+   "sha": "0dd2133df4daf78b8ec2a2f71bcc705082bfd7525b000b151aad78af952995c4",
+   "bytes": 24342,
+   "by": "engine"
   },
   "capepoint-2750.webp": {
    "park": "capepoint",
    "s": 2750,
    "inputs": "dc343e53897d0ec9",
-   "sha": "b6402ad6e3df000a36359b1a2f42b7c9ebb3b676d670f56b5fff94da508e1104",
-   "bytes": 26714
+   "sha": "390996f638aba56eeca306aa8136e2da5e703a409475e9a8ef84a84e1494ec9c",
+   "bytes": 26714,
+   "by": "engine"
   },
   "cartagena-20.webp": {
    "park": "cartagena",
    "s": 20,
    "inputs": "4db5c2532b7ccf9f",
-   "sha": "d9fabb810718db0e967b1476aff11907d9bf41db57faa5bdbe9becc80f2ac9c7",
-   "bytes": 16662
+   "sha": "3da6c1b3f363b800e64912b6f1be0caadf9beb9152a20f1cc68aa19d01db6795",
+   "bytes": 16662,
+   "by": "engine"
   },
   "cartagena-5430.webp": {
    "park": "cartagena",
    "s": 5430,
    "inputs": "8ccf4830667724bb",
-   "sha": "b5475d049f557324e4c4855ea39e630d5bb7b370101eaa6620a7e53ceedfc4d3",
-   "bytes": 21060
+   "sha": "c4b51ca43dbb418796531920458082fd90f3110a7a5f23d85dd095ec8a525580",
+   "bytes": 21060,
+   "by": "engine"
   },
   "cartagena-9180.webp": {
    "park": "cartagena",
    "s": 9180,
    "inputs": "a716057bee78cee3",
-   "sha": "94c686bdc87785c47b2366c633c69e60752c43ba4da30386ad291c420bdc12f2",
-   "bytes": 12446
+   "sha": "dcd316c988f44d8b1f8135cf558459b5832cc116f0ca7d58fc091ab7491580b0",
+   "bytes": 12446,
+   "by": "engine"
   },
   "castillo-11270.webp": {
    "park": "castillo",
    "s": 11270,
    "inputs": "ccea5f2d9df81bba",
-   "sha": "4db7ca6c5a31f65aa6d6e7f6e9527341fca9d0997f315f0d4ee1b8df082126f1",
-   "bytes": 14672
+   "sha": "d7c581e5353017bbfa7d879d922451b740cc03f7afd874d178273f9edbb8b5be",
+   "bytes": 14672,
+   "by": "engine"
   },
   "castillo-20.webp": {
    "park": "castillo",
    "s": 20,
    "inputs": "72d57edb9ab59976",
-   "sha": "3201dcbd91a9eab9701b833066d6b9e574165c385f28cfc48b55e123523db30b",
-   "bytes": 23070
+   "sha": "3cdf6ad43c1ba3c7bb9e64ae87fdec93b06b23f93cfead06f1726ae045c1a4a5",
+   "bytes": 23070,
+   "by": "engine"
   },
   "centralpark-1400.webp": {
    "park": "centralpark",
    "s": 1400,
    "inputs": "46a48e48836bd3cc",
-   "sha": "ca99e03766b7453ea0dbabb937c23e4fa8a738dbde97dc419b7b129edb9c8fd7",
-   "bytes": 16238
+   "sha": "38174efb78d8f9a6b1d6434817b6c635f09d763ca2762d2d0d9c6df4efc18e40",
+   "bytes": 16238,
+   "by": "engine"
   },
   "centralpark-20.webp": {
    "park": "centralpark",
    "s": 20,
    "inputs": "970005b76ab4d355",
-   "sha": "66f2c5b756638a5687961b5b06e5e6263a384740d390ef0c1b4a97110f6ea03a",
-   "bytes": 23020
+   "sha": "30d6dff59ec44de29f2121d53541d21ca992cd146095aa5b9ab8c95d2d2c939f",
+   "bytes": 23020,
+   "by": "engine"
   },
   "centralpark-5800.webp": {
    "park": "centralpark",
    "s": 5800,
    "inputs": "2a006ea0ea5f9cbc",
-   "sha": "e7cfb82462ad47728c6d80068a76c99c1cc3901a85fff22978498a10c2d2afbf",
-   "bytes": 17514
+   "sha": "1d2f586a997a9f237a3accbddb0c0be7c5a6b3d5bead54a94edaec09f0bbc775",
+   "bytes": 17514,
+   "by": "engine"
   },
   "chalten-20.webp": {
    "park": "chalten",
    "s": 20,
    "inputs": "b06a4a1d911e6b36",
-   "sha": "2022d55df732a263587aa0370eeef11cde5bc56e85e32f75843a87f84483270a",
-   "bytes": 16488
+   "sha": "5aa874158e4e6ecef835c8decd49810a50e8772e1dde79da5d87ce7ae81fb2ff",
+   "bytes": 16488,
+   "by": "engine"
   },
   "chapmans-13570.webp": {
    "park": "chapmans",
    "s": 13570,
    "inputs": "c8ac5d022b617eb9",
-   "sha": "43c3993b6241a06b5b7b18eaf9b89488f025c9ee95526a2ad753ebffa9d62c40",
-   "bytes": 14634
+   "sha": "f1b8c0ca64989e5a2004a82bb8c0caaeffaf06de3e885fb52c7487648cff69e9",
+   "bytes": 14634,
+   "by": "engine"
   },
   "chapmans-20.webp": {
    "park": "chapmans",
    "s": 20,
    "inputs": "71a01b3081a0a086",
-   "sha": "96b86c9c96300f632101acfc60c56f5d7cc7e77fa2f8b0ff34f3156ed86b2ce1",
-   "bytes": 18108
+   "sha": "acc1ac73a766cd0cb94b780952ab6aed94ee077b7306de5bc5199069bd93ed78",
+   "bytes": 18108,
+   "by": "engine"
   },
   "chapmans-4410.webp": {
    "park": "chapmans",
    "s": 4410,
    "inputs": "b1a8d802fa304e13",
-   "sha": "22052265493a5506865d8d0e1c6d221dfcefb0ecba431ddf812a0051f2b9d2fe",
-   "bytes": 18076
+   "sha": "af9af0020f1a70a4023733d1b43502dbdb6bec20d20770c899489ecdc1f147e4",
+   "bytes": 18076,
+   "by": "engine"
   },
   "chicamocha-13300.webp": {
    "park": "chicamocha",
    "s": 13300,
    "inputs": "6ca9b4a9ca45e30b",
-   "sha": "e84e772c65714033838b3c011c1829e4639508b6ee5ee5ff28cc5d3cbb932abd",
-   "bytes": 16360
+   "sha": "0db2844466ac6f0e939c536c3d06fbc4dac37f32c3ab55e9678aee3e3b6e9d8c",
+   "bytes": 16360,
+   "by": "engine"
   },
   "chicamocha-20.webp": {
    "park": "chicamocha",
    "s": 20,
    "inputs": "9ebab1d354f5f328",
-   "sha": "fe456c3f6a0a4bc89ae436c66c42418bf58c8409017994d6cdfd7664d22fec32",
-   "bytes": 21880
+   "sha": "c0cc7b7b1c9e07fb94d816c2d637f7760d104fb68e969a2a2c9b04c0c21d49b2",
+   "bytes": 21880,
+   "by": "engine"
   },
   "chicamocha-6630.webp": {
    "park": "chicamocha",
    "s": 6630,
    "inputs": "003f37a103d0d23b",
-   "sha": "e99501a66498b0530fa9067948ee3ef725dbb927283ad62427752f960637824a",
-   "bytes": 16126
+   "sha": "49bb8babbf3f9a7725051cbddfe7328ba8a9582cd55fb86dcfd22014be9d56bc",
+   "bytes": 16126,
+   "by": "engine"
   },
   "cipressapoggio-20.webp": {
    "park": "cipressapoggio",
@@ -302,22 +341,25 @@
    "park": "cocora",
    "s": 11090,
    "inputs": "bcce52f719fb425a",
-   "sha": "dcd8dc1f60a0ac22e4765481fa269b41e12f7d1f4e483438edc1573f4cd2066a",
-   "bytes": 20596
+   "sha": "2c93bce471be780535287f05e85063bb78eb417a74442b367089bbf775fd5ed7",
+   "bytes": 20596,
+   "by": "engine"
   },
   "cocora-20.webp": {
    "park": "cocora",
    "s": 20,
    "inputs": "6807416c3df249e0",
-   "sha": "ea24103ce6ccc9b3b98850b8ebbc45fbc0f15c3ae628dd9600da045a39fe5f4f",
-   "bytes": 18824
+   "sha": "845ffbb8f0dc259e421aca7bfdfbbfa9e5a3fb5696fce967007e62e8830bd605",
+   "bytes": 18824,
+   "by": "engine"
   },
   "cocora-9390.webp": {
    "park": "cocora",
    "s": 9390,
    "inputs": "852b837bba2dd451",
-   "sha": "57f01479d1d70ff92adce09dc688da329a8ea33fc323b4b001180f6e71225f88",
-   "bytes": 19552
+   "sha": "2ffd8e31bd95131b828a6f2479b86cfa819b5c6a5aab2d26ac9707ad6ffea887",
+   "bytes": 19552,
+   "by": "engine"
   },
   "crownrange-13790.webp": {
    "park": "crownrange",
@@ -344,50 +386,57 @@
    "park": "dades",
    "s": 17290,
    "inputs": "94bdc0f0f8b0deb5",
-   "sha": "09a4fc85dcc50ff2f88c96265a5f6b3b491414db77a001d2c4add97cc324509b",
-   "bytes": 16710
+   "sha": "218b8511c713c330f907aecc3bdb8ba420cec8fb3b38e188aaf891c54f52030e",
+   "bytes": 16710,
+   "by": "engine"
   },
   "dades-20.webp": {
    "park": "dades",
    "s": 20,
    "inputs": "04ac0317271a70d3",
-   "sha": "31f35a499995913e79396e67f59bbd4ee06d35a484ff1f9f392af49d62301b87",
-   "bytes": 20476
+   "sha": "e2526f86d087450902b22fdefe0b4a680673cba7f470c54c42836cf6f22656cb",
+   "bytes": 20476,
+   "by": "engine"
   },
   "dades-27460.webp": {
    "park": "dades",
    "s": 27460,
    "inputs": "18853fac69725ea8",
-   "sha": "6991fbddf1328ff565c414803e2b2f891d0b303b1ce87f2f3e2720ca5fff1ad2",
-   "bytes": 17582
+   "sha": "7432ab523b33345a743dc3a13a6eec58310bdfa7ae3f6d69954249a558f61f3e",
+   "bytes": 17582,
+   "by": "engine"
   },
   "dalsnibba-18150.webp": {
    "park": "dalsnibba",
    "s": 18150,
    "inputs": "c4b832828bb5cd07",
-   "sha": "d7f825a31c3834a83b4877aeb9a904c4825f0dee88cb095e3ca2abda38de2ac8",
-   "bytes": 13368
+   "sha": "15418741a081391ee6219d9ed28ed42cc2fa51760c698da2f308cf6787d1819b",
+   "bytes": 13368,
+   "by": "engine"
   },
   "dalsnibba-20.webp": {
    "park": "dalsnibba",
    "s": 20,
    "inputs": "2d86d1369cb6b3e3",
-   "sha": "43d7a74fc03f7930b9d9a5006e53111c99a1c859c99b579d649a70ff1998eeea",
-   "bytes": 21954
+   "sha": "1b9e9e61c905a5af096e8ed8ea6841542b9a460e42f4c39beda67aff1b971912",
+   "bytes": 21954,
+   "by": "engine"
   },
   "dalsnibba-3730.webp": {
    "park": "dalsnibba",
    "s": 3730,
    "inputs": "400e7578e1229a9a",
-   "sha": "c4bfa01351c9271d9717bb6cfb3346e0d55ffeeed6d89a1bcc9eeaa3219840fb",
-   "bytes": 15320
+   "sha": "004600a52ccb905ae8176db85a5ac9e3f379db399cf9a4875feb23794aa11078",
+   "bytes": 15320,
+   "by": "engine"
   },
   "deathroad-20.webp": {
    "park": "deathroad",
    "s": 20,
    "inputs": "f0b8e658cea47e82",
-   "sha": "e3b5870590be37a1dc253e4fe2f8e94f0e40e39c1be36e32d33cd8849cf48ed1",
-   "bytes": 18750
+   "sha": "0bdcd378f6da77c4004276be112de1328334ad1bed512299080d6cc6f264a835",
+   "bytes": 18750,
+   "by": "engine"
   },
   "deathroad-22700-puente-rio-carmen.webp": {
    "park": "deathroad",
@@ -395,36 +444,41 @@
    "subject": "Puente Río Carmen",
    "frac": 0.365,
    "inputs": "e237b7cf2606c9e0",
-   "sha": "2ea9a0826a3740a613b460ed1668d097142b53d9285380d9cacb50833bc9f96e",
-   "bytes": 15196
+   "sha": "1aba4f396e0110ac6c4a5ef713539794b99e75644c91ee619949626ad94aa860",
+   "bytes": 15196,
+   "by": "engine"
   },
   "deathroad-27040.webp": {
    "park": "deathroad",
    "s": 27040,
    "inputs": "17f380e7c543daca",
-   "sha": "c5dbfe26576e38401815cf9c3e5ff5419e6595efb0254baa55810aa05b45aea8",
-   "bytes": 12456
+   "sha": "62f77e8262d443152d2f3a063072e087710a03a94be3a9dca6f3475f42be7187",
+   "bytes": 12456,
+   "by": "engine"
   },
   "falls-20.webp": {
    "park": "falls",
    "s": 20,
    "inputs": "87011dcbdd94c1a1",
-   "sha": "7c8345e3580477338ef0ce9e0bdf68a5f12040c16231c5cafb607b45fca2a12f",
-   "bytes": 22024
+   "sha": "7cec6805834edac69e188a5b301a8d48a1b2e4921d4a22cfb2658386d1bc10c3",
+   "bytes": 22024,
+   "by": "engine"
   },
   "flanders-18760.webp": {
    "park": "flanders",
    "s": 18760,
    "inputs": "0885b25bd99e23eb",
-   "sha": "f9a4ade7e723ae13a7e3d774645fc96b17f3533bde68ee9ea548126be801f20f",
-   "bytes": 12466
+   "sha": "bc80526e55c87781ffa6580ec5a114424a13a9d8f68549b6f91dbc6b06db69cc",
+   "bytes": 12466,
+   "by": "engine"
   },
   "flanders-20.webp": {
    "park": "flanders",
    "s": 20,
    "inputs": "6867f2aaaa9bc398",
-   "sha": "79be2ac9a356623f0505c97850befcb7b1985f82edddf4802176748569c79bed",
-   "bytes": 24600
+   "sha": "c4ce93ebb9169ca07fcc7732da95b5ca175b55912606fc28d33528ab63208e28",
+   "bytes": 24600,
+   "by": "engine"
   },
   "franschhoek-20.webp": {
    "park": "franschhoek",
@@ -444,134 +498,153 @@
    "park": "fuji",
    "s": 13100,
    "inputs": "44b1127da0de1f0c",
-   "sha": "78f5a0b19180817f7510f4782d103c106e3b688640c2d9d4e8f09d296c2edad1",
-   "bytes": 17398
+   "sha": "92f0a05c10c1d29586ae0db7b455f20654d7d63e3f1fe63af8063dc5021d59b2",
+   "bytes": 17398,
+   "by": "engine"
   },
   "fuji-26730.webp": {
    "park": "fuji",
    "s": 26730,
    "inputs": "6c411df19561dfc3",
-   "sha": "4677817d7913bb11608e867e167f2352c8114f006f392322ed9a4ff9273d4a53",
-   "bytes": 18066
+   "sha": "056f9afe119736e3b7d775bfb0cfb1432cbe9ed8ca877d36f2b7ced3e6aeb9e9",
+   "bytes": 18066,
+   "by": "engine"
   },
   "fuji-300.webp": {
    "park": "fuji",
    "s": 300,
    "inputs": "21ec0197a41dfecb",
-   "sha": "0148b8b06e7cd2a5fed66c8dc5054250806577963c9c683b942fa2116220a88e",
-   "bytes": 18724
+   "sha": "89c9903a13b6d6030d581a325304f733cc0603624ac364da8ed76aaa3311c086",
+   "bytes": 18724,
+   "by": "engine"
   },
   "furka-13830.webp": {
    "park": "furka",
    "s": 13830,
    "inputs": "623c32892722cbcf",
-   "sha": "5582e25b0f93ffdcbd669e8cb4692ed92fb1ef256edc774979fef95d65d0e621",
-   "bytes": 13346
+   "sha": "f1f702cc0657229b8971d75ee761e3fc56a7094506caa79035a12d982cce8699",
+   "bytes": 13346,
+   "by": "engine"
   },
   "furka-20.webp": {
    "park": "furka",
    "s": 20,
    "inputs": "e9bb8fcb7a62ec83",
-   "sha": "199a787b870b8633012a3a396a6bfc4ac72f60632c7ae54c8a8ada3a01800e18",
-   "bytes": 23856
+   "sha": "29ca5d5cf286732a16100a4711d62cd8e899b2b88690b55c033d7682dc13ba5a",
+   "bytes": 23856,
+   "by": "engine"
   },
   "furka-4720.webp": {
    "park": "furka",
    "s": 4720,
    "inputs": "794312ace8d45a6f",
-   "sha": "fed4a7b6b2380774715fd02d81edb21455e9190ce61e45f3b871a0dcdca0cdb2",
-   "bytes": 13084
+   "sha": "a9706d6341bbade1d582a63786b0955fd85dd67b51ff54b8c698dfa694dca209",
+   "bytes": 13084,
+   "by": "engine"
   },
   "ghisallo-20.webp": {
    "park": "ghisallo",
    "s": 20,
    "inputs": "88e23a2265a9f201",
-   "sha": "46f455149d809282d09407a5fac4273ebbb9fd44f40899cb3656a130ea62bdf7",
-   "bytes": 16838
+   "sha": "6e162c35bda62f35682b307e232152145a775ce85fd936996c1c5bc157eff695",
+   "bytes": 16838,
+   "by": "engine"
   },
   "glockner-10750.webp": {
    "park": "glockner",
    "s": 10750,
    "inputs": "f78fc3c4b306f094",
-   "sha": "9c8a591c3486de188460cc4742d831b7d9ad48f847f296f807490d2c594bec4a",
-   "bytes": 16226
+   "sha": "ca04a59b5cde8bca8db58365ace4bd79b462f986fe0d6d9398ca6903d8ba6056",
+   "bytes": 16226,
+   "by": "engine"
   },
   "glockner-20.webp": {
    "park": "glockner",
    "s": 20,
    "inputs": "a1db65d15c977274",
-   "sha": "df185f56947515d04cf303d7b59f3df24b3e1f2d727d69ca5bc7271ceca457de",
-   "bytes": 23518
+   "sha": "7d9cb3bd1d9d93aa654d0d6a0508c46179150564944a37aed41cec485c85393c",
+   "bytes": 23518,
+   "by": "engine"
   },
   "glockner-20330.webp": {
    "park": "glockner",
    "s": 20330,
    "inputs": "a8f0e3bd1e6f9a3c",
-   "sha": "a6b6e50a75e2dd88c2074dcd41dc8d49d3a230a3d3b19e074ed06cac5428da76",
-   "bytes": 15402
+   "sha": "ead9d04fd83fc2cd38ea8b4a490aca6f10860ff98caef726cf3e0af9d5670476",
+   "bytes": 15402,
+   "by": "engine"
   },
   "goingtothesun-15630.webp": {
    "park": "goingtothesun",
    "s": 15630,
    "inputs": "d12ff39e82f13083",
-   "sha": "f0a33b3fbdb0bca2b321394102a0b773b8099515fefd197d86b2c10a378a5e10",
-   "bytes": 14008
+   "sha": "4d36a5e9570d63edbb11bffa64f991b8f009a9e585d5f0971198ee35ff1aab9f",
+   "bytes": 14008,
+   "by": "engine"
   },
   "goingtothesun-20.webp": {
    "park": "goingtothesun",
    "s": 20,
    "inputs": "f8167a9c1783d009",
-   "sha": "b74f22510361a52819c01ad64074881bc473531a903c06a853d98d54221abfa3",
-   "bytes": 23904
+   "sha": "0bd9efeec5183a771ab6d955a9912f00de24c4baecf495dd75468443d7c92054",
+   "bytes": 23904,
+   "by": "engine"
   },
   "goingtothesun-20640.webp": {
    "park": "goingtothesun",
    "s": 20640,
    "inputs": "4653fea82cd0568d",
-   "sha": "8fd5e6fb0c9818bc65586692d9bb273b3cf0bf8e935fb03d447d71a847b0adae",
-   "bytes": 17806
+   "sha": "0a72651b214e7331d24356df5d883100284c4dc4ac9a0de793c67accd5ef29e8",
+   "bytes": 17806,
+   "by": "engine"
   },
   "haleakala-17030.webp": {
    "park": "haleakala",
    "s": 17030,
    "inputs": "b8ab7900b2f3a3d8",
-   "sha": "757901bb910d869b4276836c3e812579fcdccf4821cdd2ca589a55d51de723f1",
-   "bytes": 13634
+   "sha": "2f8e786ceadb9b26280af8d8a5487422b052408ce749f438ecb122a97978ce82",
+   "bytes": 13634,
+   "by": "engine"
   },
   "haleakala-20.webp": {
    "park": "haleakala",
    "s": 20,
    "inputs": "182d9605541e8357",
-   "sha": "a2147f1e29a7f89da13586442946e121609cbec7c2a1e702139c1147eeb6f144",
-   "bytes": 13774
+   "sha": "6d40f3cacf19135950fc4b234698dbf2f3cbc0e7848f56463e8edf1d2f0cbc8f",
+   "bytes": 13774,
+   "by": "engine"
   },
   "hetchhetchy-20.webp": {
    "park": "hetchhetchy",
    "s": 20,
    "inputs": "094284f7b88c3239",
-   "sha": "4f5ea32baed8f2789f57a56c08db452e4b423dabcf3ff58314bab0d810f1b43d",
-   "bytes": 23860
+   "sha": "7a49659cb6fe86ae83e5989028cd2fd7930425ac73e6648dfb29fbb6ded04a8f",
+   "bytes": 23860,
+   "by": "engine"
   },
   "icefields-18860.webp": {
    "park": "icefields",
    "s": 18860,
    "inputs": "de0fb5d38b3a46f0",
-   "sha": "ee35eb4b7eb2cc1109a9007cf7afbda1aac64cb1ab15b2b251d6de89661fb2f1",
-   "bytes": 15804
+   "sha": "3bb0f2db6ba00572400a0e755317858ea317dcb7c1ddbad57c639912c182e677",
+   "bytes": 15804,
+   "by": "engine"
   },
   "icefields-20.webp": {
    "park": "icefields",
    "s": 20,
    "inputs": "841d26aad89a877d",
-   "sha": "40bdc88e50beba062ea53fb4438aad4b396d99ae0ee454261640cef4dd5b6dd9",
-   "bytes": 23402
+   "sha": "a4a2a7b57683905779540b1b467645a31ddc3748d7aa615a30ce65877c1efa53",
+   "bytes": 23402,
+   "by": "engine"
   },
   "icefields-23520.webp": {
    "park": "icefields",
    "s": 23520,
    "inputs": "b8554479cefb495f",
-   "sha": "59b39da6e45c0434f80decc472ba20b989d4e4e094a5fd43f8e2d24a246645f6",
-   "bytes": 15316
+   "sha": "7c79ac79a73c26db47968c8e4d66f2992c091dd326d836ee51bc5ba42417407b",
+   "bytes": 15316,
+   "by": "engine"
   },
   "jaizkibel-20.webp": {
    "park": "jaizkibel",
@@ -591,232 +664,265 @@
    "park": "km18",
    "s": 20,
    "inputs": "a83104f2d1d2b11b",
-   "sha": "ab83ef413d72a2fb089ec650b8376f07154118eb28cdbda058851fd8c43e6aa2",
-   "bytes": 21022
+   "sha": "8627c2c869be7f25dc170e0a11d014a78295dc6c98078880fc3fcdfd3091893a",
+   "bytes": 21022,
+   "by": "engine"
   },
   "km18-2820.webp": {
    "park": "km18",
    "s": 2820,
    "inputs": "6d5e4f1a8ba2a81d",
-   "sha": "b958de3229b0d4a157f107a7875efff7f69a2cc0f5cac66103409e28f43b5c58",
-   "bytes": 18664
+   "sha": "b2ef180c7120d17cc926aaa981338e7defc05bf7e9d0d4128ef853f20788a739",
+   "bytes": 18664,
+   "by": "engine"
   },
   "km18-8390.webp": {
    "park": "km18",
    "s": 8390,
    "inputs": "f9c5428db3b918cf",
-   "sha": "747666fa0a2a9a1e69125a93a790c2dc026958567d747e4504c8264844363bb4",
-   "bytes": 17882
+   "sha": "ddad88424ca896c38f0ebf29d1cf29093d885a432c68a662a8412ce5f483ffc2",
+   "bytes": 17882,
+   "by": "engine"
   },
   "kyoto-14960.webp": {
    "park": "kyoto",
    "s": 14960,
    "inputs": "a5e80de8999235e7",
-   "sha": "f5db82644986b6db974c99178fd8a56a8e8bd400613668263ca41d62f997841e",
-   "bytes": 9678
+   "sha": "f6ce0d52c48fff4b084d126c59b0de1812e2a5b360f3c4476810eae20a0e9556",
+   "bytes": 9678,
+   "by": "engine"
   },
   "kyoto-2720.webp": {
    "park": "kyoto",
    "s": 2720,
    "inputs": "8f3520a434e601bd",
-   "sha": "7d2c01af04e82875e3607bff6e83991e5cfaffd88a74390a87a4f622b8872685",
-   "bytes": 19158
+   "sha": "fc93b158f75a2fe0df0ec9c6327140d8cb3e5d4d1c6c2b71c1e63581b51aaa2b",
+   "bytes": 19158,
+   "by": "engine"
   },
   "kyoto-60.webp": {
    "park": "kyoto",
    "s": 60,
    "inputs": "f3974ff75b590459",
-   "sha": "8cb0883403a4c553516d20e6631d050852c54e2456b578d43ca2468243a21982",
-   "bytes": 21704
+   "sha": "fcea4de8c4df6ad8d6ed45193887b7cd39796901a77f67776fc4a3601d016ade",
+   "bytes": 21704,
+   "by": "engine"
   },
   "lavaux-20.webp": {
    "park": "lavaux",
    "s": 20,
    "inputs": "7344a4db44aeae47",
-   "sha": "65f335dde0f7a32e8b1b2402b7aaca4136500d916a1d7cb15410d211f6531f02",
-   "bytes": 15944
+   "sha": "c88439bc026bed6be6acf996bda84d13d60924e0e9ea1b51114ae96a95b30dd2",
+   "bytes": 15944,
+   "by": "engine"
   },
   "lavaux-28000.webp": {
    "park": "lavaux",
    "s": 28000,
    "inputs": "72aca15dfba02ef9",
-   "sha": "a2ffb55cca4f16739a009163df8eab0794d613d53d88e6d7f476d5a0a7f6a428",
-   "bytes": 15304
+   "sha": "5c9c13f366e51e4251207cf477e1baa505d919ac54b1a4d687e0805f85e9786f",
+   "bytes": 15304,
+   "by": "engine"
   },
   "lavaux-9840.webp": {
    "park": "lavaux",
    "s": 9840,
    "inputs": "7f247316326c4adb",
-   "sha": "c9448638e166b5b9cd98b57e13cadcc0bc2139f7fe2cfb64713846fc65f8a028",
-   "bytes": 15168
+   "sha": "7004d99cc1fa28458e00850710570c091331e488eaf9042305878fb23065a6fb",
+   "bytes": 15168,
+   "by": "engine"
   },
   "letras-20.webp": {
    "park": "letras",
    "s": 20,
    "inputs": "c46d8847f45972af",
-   "sha": "acd03340718028cd0c325b04c7593d622065f6126ef62ae4b3e15ba50122a5ca",
-   "bytes": 24540
+   "sha": "404011f8f599acc61af5de4bedc4d3ed04ec20b633cf56b983afe6eeccfec154",
+   "bytes": 24540,
+   "by": "engine"
   },
   "lofoten-20.webp": {
    "park": "lofoten",
    "s": 20,
    "inputs": "562c7ca82820b3af",
-   "sha": "56d63a182d0bcf2840b03606b1fe62f8e5d74dd6ff1c9718e1e6bffb0f00945a",
-   "bytes": 18314
+   "sha": "47e7e2a34018c81d0fc4fc13a7dce74f406bc2fd2335536ad613576eb699c950",
+   "bytes": 18314,
+   "by": "engine"
   },
   "lofoten-21370.webp": {
    "park": "lofoten",
    "s": 21370,
    "inputs": "21910abb9f16ff27",
-   "sha": "379a436e25c902862b0eff0c2c57f3145d768ed8c6cccab3a3b8c7498b8b7b1e",
-   "bytes": 11336
+   "sha": "10f573187d8b864402ca160ae72409d71989032588f1447026e62291e5103f5a",
+   "bytes": 11336,
+   "by": "engine"
   },
   "lofoten-25060.webp": {
    "park": "lofoten",
    "s": 25060,
    "inputs": "d793932434fc31fd",
-   "sha": "ef394cda73e66115f50133d52145b7e3a2e39012f553efc01ab33cd386c94411",
-   "bytes": 22522
+   "sha": "a90c70c616b0e3612e6c9a254dde5ed9f2f4a19f34d03144a856d67a630ed5a6",
+   "bytes": 22522,
+   "by": "engine"
   },
   "machupicchu-1720.webp": {
    "park": "machupicchu",
    "s": 1720,
    "inputs": "941baced19afc810",
-   "sha": "6ca1961182451b47cbb70acf25a738006dd5028000ce6617b39b82485745f8e3",
-   "bytes": 17588
+   "sha": "eec6c1ab5c59ae6fe3a5d71397fcbb2c66c74f60787257f6d2815f730b69f359",
+   "bytes": 17588,
+   "by": "engine"
   },
   "machupicchu-20.webp": {
    "park": "machupicchu",
    "s": 20,
    "inputs": "a0157cc1aa2aa5fa",
-   "sha": "29b93a0ee4713e4e2b359fac20fff0cb348ff4c4a85920e5b9e1e1ddd4d9cdb8",
-   "bytes": 20346
+   "sha": "5680d1f9192039d01624f8c1dc2445b3a2c333a25dd7f47b0dfb2a92fddb9d77",
+   "bytes": 20346,
+   "by": "engine"
   },
   "machupicchu-6150.webp": {
    "park": "machupicchu",
    "s": 6150,
    "inputs": "c33199bc591059b1",
-   "sha": "0909051a203bfbe687bf6baa600c30e57b5ace9c75d04151c9cdff8806adce90",
-   "bytes": 20012
+   "sha": "2cc7dcb3b77036048d157a99aca74373990eb9b0e74a51ee39fabb82258ba0fd",
+   "bytes": 20012,
+   "by": "engine"
   },
   "madrid-20.webp": {
    "park": "madrid",
    "s": 20,
    "inputs": "dfac3ec869febb02",
-   "sha": "2e79fa9fd399031d058bf645e04c275f72cd87d49923685123b39a9ad1e153fa",
-   "bytes": 15426
+   "sha": "3ca971b58a5c41249d4d860d2d43ea7c8b7497f46d600dbbae06acab159e1592",
+   "bytes": 15426,
+   "by": "engine"
   },
   "madrid-2170.webp": {
    "park": "madrid",
    "s": 2170,
    "inputs": "ce5e7fe7f94087e4",
-   "sha": "372a8f77c688d63a9e827564fb4813a6d26e17c9517f13aa35c7014f79dca787",
-   "bytes": 27918
+   "sha": "1aaf47bd4fe1f9fe88b51926db47bc85a00133f66b3490f30f8bce483dcffe9f",
+   "bytes": 27918,
+   "by": "engine"
   },
   "madrid-930.webp": {
    "park": "madrid",
    "s": 930,
    "inputs": "3ce81e9167e1d041",
-   "sha": "3d1e7f8f83c4679103a6af0b0b8fac91b0ec9ad4813177c20fa0a4524073b812",
-   "bytes": 15124
+   "sha": "d51f77cb0c1212afa74db930ecc11b6a3c0fa8d393e2e0909b378595b9028ceb",
+   "bytes": 15124,
+   "by": "engine"
   },
   "marrakech-1680.webp": {
    "park": "marrakech",
    "s": 1680,
    "inputs": "f7cfa8c79ff92de7",
-   "sha": "47ff51f50224074fea5ae48989d5632d2031899d52324a1a946c25b1688f4814",
-   "bytes": 18514
+   "sha": "8f48f21af7c23f0326753b19b0b2fb708c9dbb8227ca18d5f027e6dced833082",
+   "bytes": 18514,
+   "by": "engine"
   },
   "marrakech-20.webp": {
    "park": "marrakech",
    "s": 20,
    "inputs": "23a8fc0de6e4fcb6",
-   "sha": "2d19d43c9da04606dceea3bf32888e35d9935e3499600c54c60d3eebdc30051b",
-   "bytes": 13334
+   "sha": "e99e5e3e8d992439865efc0ffffab62ba4960ae3f1dc09d9cbb486421348597b",
+   "bytes": 13334,
+   "by": "engine"
   },
   "marrakech-4700.webp": {
    "park": "marrakech",
    "s": 4700,
    "inputs": "8379babf3fb2796f",
-   "sha": "a00869831b41f18f009b69a85d723b0a9872c982eaed2610312e6bf719e697df",
-   "bytes": 14796
+   "sha": "06cd426cdcd4c89d8c51d5c8550071868a39ce3d6a44ef70c79d5e1250d78a13",
+   "bytes": 14796,
+   "by": "engine"
   },
   "merzouga-14580.webp": {
    "park": "merzouga",
    "s": 14580,
    "inputs": "c3d4bdd1603d7d83",
-   "sha": "c1df9f3a3378a7f2421c6e131a631a9bb381b604208120d6e4fcc58f63b81435",
-   "bytes": 9448
+   "sha": "42d4dc26d0dab13037ade2615dbc26ff7763332a144039ea2327a7492560f27b",
+   "bytes": 9448,
+   "by": "engine"
   },
   "merzouga-20.webp": {
    "park": "merzouga",
    "s": 20,
    "inputs": "2ce5117630dfdc7a",
-   "sha": "4ca499ea78283a6ac67c4ffb439dda010a3ce9ab480dcd2732e868647ca8c1ac",
-   "bytes": 17862
+   "sha": "2114f98e6b43b9b5a26fc0ea6041e677df57ef4e84659725e3649bc1965487c0",
+   "bytes": 17862,
+   "by": "engine"
   },
   "merzouga-36040.webp": {
    "park": "merzouga",
    "s": 36040,
    "inputs": "2460790bf2382c19",
-   "sha": "971dac66a4095f289cac9f1deac46a7b54c04e86d47bf72b8bb024b88b4c1f9e",
-   "bytes": 16708
+   "sha": "e066d09757f93637dcc23a8a8faa24c1fe24e058eabea644f6cb0b89a82f6bed",
+   "bytes": 16708,
+   "by": "engine"
   },
   "meteora-1580.webp": {
    "park": "meteora",
    "s": 1580,
    "inputs": "06b12db677b4eba8",
-   "sha": "46fc3016e4bb95edbc04f084b7f55fe0e52a59e4c4efa74f60601ba35e46d352",
-   "bytes": 19936
+   "sha": "a160411ce73f4ce58bf718ddeb927a5bdaa6ebe3c255d06592b30ebfddef5385",
+   "bytes": 19936,
+   "by": "engine"
   },
   "meteora-20.webp": {
    "park": "meteora",
    "s": 20,
    "inputs": "cb1409baf31942b2",
-   "sha": "bf1a6ccc97a3ae33c662dc04065eacd26b47d9c566155e1e9d6d361b9ea9a7db",
-   "bytes": 19988
+   "sha": "5e8acd48090e68ac151a813bae242c8b328a14ec0d0b931147e0ff314ed456e5",
+   "bytes": 19988,
+   "by": "engine"
   },
   "meteora-3600.webp": {
    "park": "meteora",
    "s": 3600,
    "inputs": "772546c8837901c0",
-   "sha": "bc3d56424eddef7f4bb523763e2813fb1401cd8039b7f48fe770946be4be7308",
-   "bytes": 18368
+   "sha": "76e114487329662bfee8e5801e5b599cf8f8ff3216d94e3d59230ca3addfb5ce",
+   "bytes": 18368,
+   "by": "engine"
   },
   "milford-11320.webp": {
    "park": "milford",
    "s": 11320,
    "inputs": "d84db1b483ba3070",
-   "sha": "f43dc49b8fafff41396c0b67be791fd004e66f7fefa596cde3f25f3e8b23ab29",
-   "bytes": 18720
+   "sha": "1bccb9b1a7c8a1776ad72c93ac03c2990f306b6bc15c6e886eab25344ae4ebde",
+   "bytes": 18720,
+   "by": "engine"
   },
   "milford-20.webp": {
    "park": "milford",
    "s": 20,
    "inputs": "b84256aaa5f2fa65",
-   "sha": "dc417df83d4b344d3d8cae2621e76e6aebce9d92a2b1580289af0c63f285d812",
-   "bytes": 17816
+   "sha": "5b2a443db5fad9932026c5ba427b8ab0ed3aa700fb670c1894074480b945dc37",
+   "bytes": 17816,
+   "by": "engine"
   },
   "olympus-14150.webp": {
    "park": "olympus",
    "s": 14150,
    "inputs": "e07d972a4357e8f1",
-   "sha": "c918a07ae6732e50d09e50cf105059e79c4f7378eb80bc1ece6c24433a7874cc",
-   "bytes": 16658
+   "sha": "833891dc730e19b4ccc06975ccbb05877175b3b3e91d6adbf190b20c257088f8",
+   "bytes": 16658,
+   "by": "engine"
   },
   "olympus-1430.webp": {
    "park": "olympus",
    "s": 1430,
    "inputs": "1c4cd104006c818b",
-   "sha": "174d3387ba407e52a60daa8e5cfc306ae7a3b44da92d5a9e3f80a5f2af18b512",
-   "bytes": 18536
+   "sha": "7d04cb97f8dcaafa5acda6af557e829339e3d9e0e9dedebd144b7cfc64265298",
+   "bytes": 18536,
+   "by": "engine"
   },
   "olympus-20620.webp": {
    "park": "olympus",
    "s": 20620,
    "inputs": "25169d2ab3fa1eb3",
-   "sha": "6b1e405742fae26f1e044413ec658e68b34bba73d4d7aafce92b27ecab190ad8",
-   "bytes": 14574
+   "sha": "bbc92d879f23a0d0cbcc5270a4a37083f8290d63f089845aa9726d3a94403989",
+   "bytes": 14574,
+   "by": "engine"
   },
   "osnabrueck-20.webp": {
    "park": "osnabrueck",
@@ -845,57 +951,65 @@
    "park": "paine",
    "s": 13790,
    "inputs": "51996b77adc045b6",
-   "sha": "952e6757e819e3f9148decd3a087238e9aa7da9c8d3de0072177e85a22b8b8bf",
-   "bytes": 13194
+   "sha": "0f90c3b470f093b3b154e80a0395f9c9674475cf9d6a450e1b83e50b9aa6411d",
+   "bytes": 13194,
+   "by": "engine"
   },
   "paine-20.webp": {
    "park": "paine",
    "s": 20,
    "inputs": "c4b6a51cd02fea55",
-   "sha": "dffb58c457fa16c8d441ab0a5b8cb44101741e4100b122c879215ec1f872d7bf",
-   "bytes": 18778
+   "sha": "11b20879e35306ff8e83b23d42730d69f049806a07ac1d229ce49532bca9b998",
+   "bytes": 18778,
+   "by": "engine"
   },
   "paine-9170.webp": {
    "park": "paine",
    "s": 9170,
    "inputs": "cb55f9b13a98c13f",
-   "sha": "0909c9b9b4bf978b979eb0405f96bc29f07edd62aee48dfc861aa66b97925617",
-   "bytes": 10748
+   "sha": "91aefea3af4f0da61fb39e75247d4a3ae922c891c2f3713dba0040a68fa5ac9a",
+   "bytes": 10748,
+   "by": "engine"
   },
   "paris-20.webp": {
    "park": "paris",
    "s": 20,
    "inputs": "f115e3e79cc4366f",
-   "sha": "3d666681ea10c83bfd36d21f9f3aaa75924850ab6baa2ecfcc080d703df8ed06",
-   "bytes": 18238
+   "sha": "0f78f73216c83eee79c9eed26b3c6a6dbd9003adb0f07b6bef0e5f19df6eef0d",
+   "bytes": 18238,
+   "by": "engine"
   },
   "paris-3790.webp": {
    "park": "paris",
    "s": 3790,
    "inputs": "daae83b822b7e6c1",
-   "sha": "b4ebcc50455c3bae0f2e33280eacbffdef2c715119ee3fbbd47c23cdb1b82c38",
-   "bytes": 26312
+   "sha": "1d340c46e505b5cb40cac48eea301c31d02eed0d4dff80ea4fd79e859f49d437",
+   "bytes": 26312,
+   "by": "engine"
   },
   "paris-9790.webp": {
    "park": "paris",
    "s": 9790,
    "inputs": "589258d40188f1ac",
-   "sha": "20e65947ad8664e59b6a92101670b5e9d11a6e217011569119f067d1f8f55cd0",
-   "bytes": 11212
+   "sha": "0b21612b71c7b4e3b77c0b5d55845c640d78b392d6409141c4cee0251d9cc0de",
+   "bytes": 11212,
+   "by": "engine"
   },
   "picodeaguila-11840.webp": {
    "park": "picodeaguila",
    "s": 11840,
    "inputs": "4678f5f7c911f432",
-   "sha": "f213a77d4eec7ca5f2dce06627f8fb82389fb9bd35199b4babe855717586e5cc",
-   "bytes": 15518
+   "sha": "6ffd9facd6e0aaf5cf6cba5bf7c977c26423ef13cc193d23f8ecc60ef7f356ea",
+   "bytes": 15518,
+   "by": "engine"
   },
   "picodeaguila-20.webp": {
    "park": "picodeaguila",
    "s": 20,
    "inputs": "72761bb38ea4f287",
-   "sha": "4012b5f56ade6561912911d3b71d3be03b8c94b31ef57075cf5870f332e0f14e",
-   "bytes": 16808
+   "sha": "eabbde212e98c518a5908dd74f3661714c9bbdac2317c68eab1d7f76a9309399",
+   "bytes": 16808,
+   "by": "engine"
   },
   "pittsburgh-oakland-4720.webp": {
    "park": "pittsburgh-oakland",
@@ -943,309 +1057,353 @@
    "park": "roubaix",
    "s": 20,
    "inputs": "5267b680029b3fc8",
-   "sha": "a04f8b16635cb4d6374e0bb31ca0a07a25557218d5daf099d61ecfa607ab7367",
-   "bytes": 17584
+   "sha": "af7d051f0f59d4f219c912a0ab4ff8ea7a4f017e5034d67b92ccaad8cb50e993",
+   "bytes": 17584,
+   "by": "engine"
   },
   "roubaix-21640.webp": {
    "park": "roubaix",
    "s": 21640,
    "inputs": "9cec276ff336aa3b",
-   "sha": "370ec8a00e88102f55dcb83a6c1f505b06d693bc04d2535bb17ce03217ee64d0",
-   "bytes": 18220
+   "sha": "af96825ffe91c37c5eb008b7502a917be99d17537bd4225c3f8a92f3d5654009",
+   "bytes": 18220,
+   "by": "engine"
   },
   "roubaix-2420.webp": {
    "park": "roubaix",
    "s": 2420,
    "inputs": "a83c9187b7670877",
-   "sha": "432ec9ca1a9009917e37e45f2cb5a9987ef55b6aa6be6ac57c278406c038df88",
-   "bytes": 11428
+   "sha": "9f8eb3ae1943d29b8dc93bcabd1af4d767d4a471b4c8e46d613746024c14bb6a",
+   "bytes": 11428,
+   "by": "engine"
   },
   "sacalobra-110.webp": {
    "park": "sacalobra",
    "s": 110,
    "inputs": "8cb906404f4e2eac",
-   "sha": "a995989c5a21e03c990a04b38ae3f30afd3722d2ecf7878a4c8e8e2f84640c24",
-   "bytes": 12280
+   "sha": "754c9248dfbc195c405fe08a37e151d278bb0807963f7315f1d1e4f5d5c7c3fd",
+   "bytes": 12280,
+   "by": "engine"
   },
   "sacalobra-9450.webp": {
    "park": "sacalobra",
    "s": 9450,
    "inputs": "d6e234711d24e2b9",
-   "sha": "1456ad97957d8f9265d144078bd4b5b37c47d42e1ce207c4b36ef2b4d22d7aff",
-   "bytes": 13204
+   "sha": "d2fc1d390060e8b775441fecc17f3fbde5fe72158b0b073985b734a9657a9b58",
+   "bytes": 13204,
+   "by": "engine"
   },
   "sacalobra-9620.webp": {
    "park": "sacalobra",
    "s": 9620,
    "inputs": "5b6b1f90c05093a1",
-   "sha": "c55942662ff35945ba13c9a6749c7fb0bb6a32683ccbfd3c6d57cd677c6a1327",
-   "bytes": 16060
+   "sha": "0a177500e97e664b0a166d3c737d4c98072044cd685ff090f3191a6205a96492",
+   "bytes": 16060,
+   "by": "engine"
   },
   "santorini-10930.webp": {
    "park": "santorini",
    "s": 10930,
    "inputs": "e265fbc7dc71f873",
-   "sha": "6330df965220fba0ee2cd445fcdc14952d2df262f4ef0856f0d2769143633d66",
-   "bytes": 14716
+   "sha": "66cd6712c130a8e3833ed24ca2b6934f592b5e8424fb3c7afd4d06993ec5e8e3",
+   "bytes": 14716,
+   "by": "engine"
   },
   "santorini-20.webp": {
    "park": "santorini",
    "s": 20,
    "inputs": "3844180afca6e457",
-   "sha": "8660d8d7ede047d62d879e2117af8d9ec10b4fd9b1b00b28f35e12a9566f9b86",
-   "bytes": 15664
+   "sha": "f4864b7b4289c5a07eab17bbde2969de701818888c8e92333b317b6ce697b3f4",
+   "bytes": 15664,
+   "by": "engine"
   },
   "santorini-4190.webp": {
    "park": "santorini",
    "s": 4190,
    "inputs": "a8984e5325701cc5",
-   "sha": "4e9207640a628af2f02a3d8e28dc0881c94d8d89a61c96c524d67b89f18555f6",
-   "bytes": 14720
+   "sha": "b7f2f5dc374cbf61cb35d9d7bee7c06d93ec740d9164dc1c3fa23c86d24ad589",
+   "bytes": 14720,
+   "by": "engine"
   },
   "shimanami-20.webp": {
    "park": "shimanami",
    "s": 20,
    "inputs": "95b1cfa24a81d0f4",
-   "sha": "113a68cfb6b55bb6647afffe9b056b9ccdf67d59699b86e20c62579278d364a4",
-   "bytes": 18808
+   "sha": "4e41be4a65ad0ef125cd930f2bcbfaf61c948a720388f1bd0276e7f7d02bc313",
+   "bytes": 18808,
+   "by": "engine"
   },
   "shimanami-7490.webp": {
    "park": "shimanami",
    "s": 7490,
    "inputs": "8517fe9b539b353d",
-   "sha": "a0801914edd9fdfcf4db302c401a674d732bda8e314258ae706e944862de7e3a",
-   "bytes": 15460
+   "sha": "f156444948eaa1951ea3aecca0d6f7575fc4fac2d422a531aa5b5d3bff75da84",
+   "bytes": 15460,
+   "by": "engine"
   },
   "siena-10870.webp": {
    "park": "siena",
    "s": 10870,
    "inputs": "bae283f5ddc8dde5",
-   "sha": "74a9e223becfa926f1d16bf3d17036617bd71316bf5389362a52cff93afa80ef",
-   "bytes": 14582
+   "sha": "9855caea7da490ea0af3003333c8e2317162f3f1ba1a117d191ad32497b09488",
+   "bytes": 14582,
+   "by": "engine"
   },
   "siena-20.webp": {
    "park": "siena",
    "s": 20,
    "inputs": "73aba143c07a757a",
-   "sha": "7b1bad0c9b1d687fbe4b093901aa5f3c1544df331dfe799cc120d35c09631d47",
-   "bytes": 17028
+   "sha": "8768e7b8909bf8d8cac3781a5cceba4536abc1a481a035428b7c624fddbf6825",
+   "bytes": 17028,
+   "by": "engine"
   },
   "siena-4350.webp": {
    "park": "siena",
    "s": 4350,
    "inputs": "8b2e938379633102",
-   "sha": "2f94b29a25bdb68eb4bfb72ded5040ecb98f7aa634af84a28c058eccce9c79aa",
-   "bytes": 16312
+   "sha": "bb0dc06bd29bdef988908732f05824b32f03ec3a563d52bb5369669b48bc7467",
+   "bytes": 16312,
+   "by": "engine"
   },
   "silverton-20.webp": {
    "park": "silverton",
    "s": 20,
    "inputs": "a559a1b98322cc2c",
-   "sha": "369e89f19e910933fe9e1a6019b2204843f1e304136897df6855f5ad978bf40a",
-   "bytes": 16314
+   "sha": "595695804f17b10effe72d20e6189f6d597809518a10ce79197f748536007729",
+   "bytes": 16314,
+   "by": "engine"
   },
   "silverton-30840.webp": {
    "park": "silverton",
    "s": 30840,
    "inputs": "65f7bf4e4ea1b3de",
-   "sha": "23c597e2f45416b47b2f64c45146d404aba21058a4c6608c3af131b4861bc6fb",
-   "bytes": 14164
+   "sha": "101afc011ddaa51a3df9589faa91ffa33067298a09c5e9ee414ad15f6cfa8f82",
+   "bytes": 14164,
+   "by": "engine"
   },
   "silverton-4080.webp": {
    "park": "silverton",
    "s": 4080,
    "inputs": "93ac213666502862",
-   "sha": "00f1ee5046c49a1cca57e2580a0354a0354cc6558e60b710e9f24a614c30da43",
-   "bytes": 11318
+   "sha": "7bd0034382c1e42362cdd02732b431cf54be44a9705e1f8672d707d69aaba0d9",
+   "bytes": 11318,
+   "by": "engine"
   },
   "snaefell-11430.webp": {
    "park": "snaefell",
    "s": 11430,
    "inputs": "f7326f53984db0c5",
-   "sha": "50bad874bb631044d0f4b808cbdb2ada66f70a5534649881928d5b894fa1d8d3",
-   "bytes": 13502
+   "sha": "e425b2d990741d2bcf778cbf2efaae5767e4013f70de7c8228c21d9cedb1cbfd",
+   "bytes": 13502,
+   "by": "engine"
   },
   "snaefell-20.webp": {
    "park": "snaefell",
    "s": 20,
    "inputs": "9dbc36d104f376e1",
-   "sha": "1adfe4eddb33ffaab8f6b735d4c7c3d4be40e685d1f348bd70164a500e42f44a",
-   "bytes": 20086
+   "sha": "60f43e4321ea0a3c07fcae9a89952843a4c9f7051fe3995bc59229c033f3a833",
+   "bytes": 20086,
+   "by": "engine"
   },
   "snaefell-2980.webp": {
    "park": "snaefell",
    "s": 2980,
    "inputs": "72a3d420c86e74e7",
-   "sha": "7ea59dc0d1dc5bf2d308ea379cb14128db314fc1e19b6cdf1300f6c456e57251",
-   "bytes": 23728
+   "sha": "7037606f9aecc1093b03f5d95e5fe70bd2286cf93627237c1ff30f336ca0253b",
+   "bytes": 23728,
+   "by": "engine"
   },
   "stelvio-14580.webp": {
    "park": "stelvio",
    "s": 14580,
    "inputs": "7abc59072e26c686",
-   "sha": "1812c9b666b18223eaab7026861b5365508a886a063cc55203f0c0af5df44a24",
-   "bytes": 21548
+   "sha": "8437881499143ac72ac4e9ebb82291062439a5c5cf629fa321a353539cbff844",
+   "bytes": 21548,
+   "by": "engine"
   },
   "stelvio-20.webp": {
    "park": "stelvio",
    "s": 20,
    "inputs": "b8073dd38fafa956",
-   "sha": "8136afeb6fc0d403d0bb50ff64699ec941d9813343dbfa751356eae490373ab8",
-   "bytes": 22824
+   "sha": "ac28c88152d51ae97f021ac1afe4db04f0e8ddb19b0e5e117e0934b115af70be",
+   "bytes": 22824,
+   "by": "engine"
   },
   "stelvio-23890.webp": {
    "park": "stelvio",
    "s": 23890,
    "inputs": "e622e19142e7fea9",
-   "sha": "7105d380ebbf338bd1d0007279fd7c7b652126800557f656ddee464d69efedfa",
-   "bytes": 16184
+   "sha": "669c6532223f8970a4b78b8dc8f373b8dbcd79e37ff834451ebc1d2beb2c9398",
+   "bytes": 16184,
+   "by": "engine"
   },
   "swartberg-11610.webp": {
    "park": "swartberg",
    "s": 11610,
    "inputs": "4407ec0c38b3d543",
-   "sha": "2bae17ce6ff89fa59fa0935b19093645221c14d4e9458799fb7308e73b13bc7b",
-   "bytes": 17488
+   "sha": "f9cd63db69ad6d4d9b0c5a9514ee8103d46b10ffc1f2b39f402778aa1a602ab7",
+   "bytes": 17488,
+   "by": "engine"
   },
   "swartberg-20.webp": {
    "park": "swartberg",
    "s": 20,
    "inputs": "cd761f96b4cf1675",
-   "sha": "e8d39992b4e45b2458da03fc4a61e05104dda9421c44dbd72b5a18128e23a599",
-   "bytes": 18746
+   "sha": "d3cc251116a83a1d6c51e500a22349bcf19a767b90ac2081cf7dabb21ac8330e",
+   "bytes": 18746,
+   "by": "engine"
   },
   "swartberg-20230.webp": {
    "park": "swartberg",
    "s": 20230,
    "inputs": "58685cfef2c33ef6",
-   "sha": "24f362b8733050cb62f6b2bf203ed2a29137d642d5beb9e98fddb290cdcb0c55",
-   "bytes": 14624
+   "sha": "c80030f2f11214fa5877223966317c5af29c0dbc88379b19afaede044c1c8c43",
+   "bytes": 14624,
+   "by": "engine"
   },
   "sydney-20.webp": {
    "park": "sydney",
    "s": 20,
    "inputs": "ce40af606b6059ba",
-   "sha": "f509e9f215c8d7e943f5f0a248ce82ff80a0652831dd7ef0788774f9a26259ed",
-   "bytes": 19802
+   "sha": "470df5548536164e65360b8009fa097f25c1c1f285f71300a8afe635553d03f3",
+   "bytes": 19802,
+   "by": "engine"
   },
   "sydney-2660.webp": {
    "park": "sydney",
    "s": 2660,
    "inputs": "c0c8c078a242f917",
-   "sha": "9184d3d40e71361754d0288da11ba583e1937cea6d1845af40cbd162c01aa904",
-   "bytes": 16570
+   "sha": "c99daf8aa3d1b81e05d1901eb74868078053db0f727799067d60dd4c57d0b739",
+   "bytes": 16570,
+   "by": "engine"
   },
   "tichka-15810.webp": {
    "park": "tichka",
    "s": 15810,
    "inputs": "72043f0c9911c4f1",
-   "sha": "60ea1b9c51e854c81c1ed5e4a309f7301e32834963838fa909eb0b04b89b291f",
-   "bytes": 20504
+   "sha": "e1f00992e5b191eaee0fc0bafafa909743be1aa5c287bef0431b58c6a3c334b7",
+   "bytes": 20504,
+   "by": "engine"
   },
   "tichka-20.webp": {
    "park": "tichka",
    "s": 20,
    "inputs": "30ecffea38338a54",
-   "sha": "12cceffa9550077cd96dca6afdae02b71edff1669ddbbf2c7f1774691c4c4641",
-   "bytes": 22746
+   "sha": "fe11b83c251cfcc9cb81409c4a77faa2c109ebe1b46d7225f3a4a93da13c4907",
+   "bytes": 22746,
+   "by": "engine"
   },
   "tichka-22870.webp": {
    "park": "tichka",
    "s": 22870,
    "inputs": "0733374f00124438",
-   "sha": "b8e9247d700c27cf7f8eec1d2460d2d05808c536e0e09e12d89fbe33d57e865b",
-   "bytes": 14760
+   "sha": "9509d4c3e1a787c404018183cf931fad3eaf9a4409aa8a5154df1b330b140f70",
+   "bytes": 14760,
+   "by": "engine"
   },
   "tokyo-1240.webp": {
    "park": "tokyo",
    "s": 1240,
    "inputs": "be36ac3490f51e1b",
-   "sha": "32c127c2e63ef041cebd614a650441031cde27e0542fdd27555fb0f564226fbf",
-   "bytes": 26344
+   "sha": "81a3a8b8bb65a8f5328c44b3f9cd877b7e7196bb5e7edb94215d46c19f7668e6",
+   "bytes": 26344,
+   "by": "engine"
   },
   "tokyo-20.webp": {
    "park": "tokyo",
    "s": 20,
    "inputs": "ebc40d29ea7ff4db",
-   "sha": "886e303ca4ab0e2104135661a2bf5135c7255d7ff49a0a71bdd3b7cfa98f28ed",
-   "bytes": 23288
+   "sha": "6e76f59bad102bbdf17712a442b720d1d7ef0154ebeacc6f27382a799e5d3ac4",
+   "bytes": 23288,
+   "by": "engine"
   },
   "tokyo-3530.webp": {
    "park": "tokyo",
    "s": 3530,
    "inputs": "a31b5bbf36581a01",
-   "sha": "888acb90b212043a430d20beb21e7cf9dacdbeb576c93a92f71f4e750d78dded",
-   "bytes": 15464
+   "sha": "5d2605755cbfb5200e0d0a0347f0d47df4108bb9e2fd5f1473a5b107bb8dbe27",
+   "bytes": 15464,
+   "by": "engine"
   },
   "tourmalet-15800.webp": {
    "park": "tourmalet",
    "s": 15800,
    "inputs": "2ad313c1c79af8b5",
-   "sha": "417ab8007105687796b51048a3ffca9c7e16a1c2c0fb08b2603eccaadcd612b8",
-   "bytes": 11238
+   "sha": "bdeba50f6b604e632ec72284d8a06d8dbe61f377a123decf9f5801b7c3fc650c",
+   "bytes": 11238,
+   "by": "engine"
   },
   "tourmalet-18600.webp": {
    "park": "tourmalet",
    "s": 18600,
    "inputs": "9577aa7c180272bb",
-   "sha": "957bb07d32437e16888dbbb27b860c3c0ce6f1f484b3704201c957e6649c2afe",
-   "bytes": 13282
+   "sha": "68ef5dfedd501f1d4120a0d4880d501193d9fa62fface2e577387e851a76a893",
+   "bytes": 13282,
+   "by": "engine"
   },
   "tourmalet-40.webp": {
    "park": "tourmalet",
    "s": 40,
    "inputs": "04239866a4926744",
-   "sha": "9657fc3cf13bc3e75fc1ae1aac04189b4a1a91a2c471136f2aec7c40b2da313c",
-   "bytes": 25632
+   "sha": "841f0aa34b7704b76dc04d2a449f692baa20b8af83ca7bccb3a4f33f2461fc70",
+   "bytes": 25632,
+   "by": "engine"
   },
   "transfagarasan-20.webp": {
    "park": "transfagarasan",
    "s": 20,
    "inputs": "1228a398dcd8254c",
-   "sha": "456c915e36454405d845348bbdde9f39316027dc354b5962671fa06c29717c59",
-   "bytes": 21392
+   "sha": "98578ad533308ca9cb7d26e27863cb5ad11efbeda15b587e59d046a39cee8831",
+   "bytes": 21392,
+   "by": "engine"
   },
   "transfagarasan-23020.webp": {
    "park": "transfagarasan",
    "s": 23020,
    "inputs": "39e355befdbf1d65",
-   "sha": "9c00df954df0613d21ab3e24fa421fe3eed8f037a909e0807fa7338ccd595709",
-   "bytes": 20630
+   "sha": "d001ef6813d040859b1808abff7ef7722ff313a9a1f5666291fadb512d5a50a1",
+   "bytes": 20630,
+   "by": "engine"
   },
   "transfagarasan-28570.webp": {
    "park": "transfagarasan",
    "s": 28570,
    "inputs": "78fc9f09758de01e",
-   "sha": "96fc663751d2708666c383bba69ee925aafb2805e842819952b79452a35437eb",
-   "bytes": 26260
+   "sha": "be0332fa3565cb38702818d5ac8339b732777e4abc364ba34a3d375012534c1b",
+   "bytes": 26260,
+   "by": "engine"
   },
   "trecime-20.webp": {
    "park": "trecime",
    "s": 20,
    "inputs": "0af7badf3d9fba13",
-   "sha": "70da833179eaa1153396743fd7fc835b2bc87c2f1f03184bc436ad88fb496505",
-   "bytes": 21684
+   "sha": "3d1264865681610515b634d92e231f601ef0603b6760d24e4e2a6c75870c7fbf",
+   "bytes": 21684,
+   "by": "engine"
   },
   "trollstigen-16460.webp": {
    "park": "trollstigen",
    "s": 16460,
    "inputs": "f8b9fb161932bf25",
-   "sha": "a74ec316c93ae37f71f621cea29f33e5236d9ef7f20e3b1305001c9f39670dab",
-   "bytes": 14076
+   "sha": "69bf2bdacf639383e720cf8e0ebcb451b592857c4661a61d7480e32394e2abcc",
+   "bytes": 14076,
+   "by": "engine"
   },
   "trollstigen-20.webp": {
    "park": "trollstigen",
    "s": 20,
    "inputs": "940af8c66baf775a",
-   "sha": "961ea8823d3153609d29b86bf6cdd0795c4f906906b3d3310756dda7da5d0641",
-   "bytes": 14962
+   "sha": "15d06c0b851d9f796963278ef3318640765b2270c3118cdeec6007084a40d01e",
+   "bytes": 14962,
+   "by": "engine"
   },
   "trollstigen-9980.webp": {
    "park": "trollstigen",
    "s": 9980,
    "inputs": "37b522d7fb3896f2",
-   "sha": "c8f51b7698d6adf6f11c54e165a8b670627d36af567ee2985e01974fa21396b2",
-   "bytes": 15880
+   "sha": "abd5323d10ffc902bb4e64b687bbf6151fa9e2cb13edcbc8f4303cca25b33028",
+   "bytes": 15880,
+   "by": "engine"
   },
   "ushuaia-20.webp": {
    "park": "ushuaia",
@@ -1265,99 +1423,113 @@
    "park": "uyuni",
    "s": 11770,
    "inputs": "5bfca27e8a250ffb",
-   "sha": "ebc1fd0ba0a294bb973700896959bc202f11a13135c4a996020326a3435ec786",
-   "bytes": 7778
+   "sha": "c558ff75b7d5865c43a5664da7263eb9b889d959bfc7a478b30912ed61b2890a",
+   "bytes": 7778,
+   "by": "engine"
   },
   "uyuni-20.webp": {
    "park": "uyuni",
    "s": 20,
    "inputs": "ddd9252202a403c6",
-   "sha": "1929aae5196ee354da793247c155e56894e43639262036682b3e1d4d3a15237e",
-   "bytes": 16170
+   "sha": "0e9ce456c3bdd7da8a5e1a7ab5ea5ad6ba4639d68c36d0cc441f38c6aac08610",
+   "bytes": 16170,
+   "by": "engine"
   },
   "vallesagrado-18460.webp": {
    "park": "vallesagrado",
    "s": 18460,
    "inputs": "ee0dbccd87f658b8",
-   "sha": "35283629598d129a838f75180691e4020f7323453eb8c25cc21aa36f3de1e673",
-   "bytes": 21460
+   "sha": "f46a222399735c615264163b6d94234242efe49a61d60f083038e39c4d5768ae",
+   "bytes": 21460,
+   "by": "engine"
   },
   "vallesagrado-20.webp": {
    "park": "vallesagrado",
    "s": 20,
    "inputs": "f00fa0f454254a94",
-   "sha": "5e4317a5e3cd2aa96b97db11650bd49e4e9bf97f7b49ee9b84d2c0b02f1deb6b",
-   "bytes": 23134
+   "sha": "250764026e98c491d5c0c108e52cf4a403cf0edd7dcc685aca9b421f9326ac08",
+   "bytes": 23134,
+   "by": "engine"
   },
   "vallesagrado-8930.webp": {
    "park": "vallesagrado",
    "s": 8930,
    "inputs": "c7c0a0d680cced3c",
-   "sha": "fc3122d837d6fcc920f79eb86b94a88cad4fc53b00827e983287e9adbb392425",
-   "bytes": 21504
+   "sha": "ec3e3f4cbf9ca97873efa6f8fb8d142bb3facc9f2a41c1726dfb1ca00d8b6b1b",
+   "bytes": 21504,
+   "by": "engine"
   },
   "ventoux-20.webp": {
    "park": "ventoux",
    "s": 20,
    "inputs": "04d9ea956e4e1cd3",
-   "sha": "7fdb4772591431bdf04e72a4ab68bd44a664d733252584cdcdc773fa3135ae1b",
-   "bytes": 25850
+   "sha": "1c157eff32edb288151be9e31012f16b5a3a15581f48b20249517c982812c49c",
+   "bytes": 25850,
+   "by": "engine"
   },
   "ventoux-20500.webp": {
    "park": "ventoux",
    "s": 20500,
    "inputs": "56d65ef9e215b2d1",
-   "sha": "cbc8c4b3c5ac31630d66336ca581aa9d77ae2210d63b85af12cafe8bd0d9046f",
-   "bytes": 11052
+   "sha": "758b8af58fcb94da938fa162ca972dde79819e25758381934fb61cc662e57c9d",
+   "bytes": 11052,
+   "by": "engine"
   },
   "ventoux-5690.webp": {
    "park": "ventoux",
    "s": 5690,
    "inputs": "ed9f6c488a7bd1ac",
-   "sha": "c371d2b6645dd068e77ea962958d385bb093c0801de836cde76878c57848bc91",
-   "bytes": 25990
+   "sha": "b88d78506179b80f3904a04cc4df17791ce439e23c0bf0ef5303b9a586f2151b",
+   "bytes": 25990,
+   "by": "engine"
   },
   "wuling-13540.webp": {
    "park": "wuling",
    "s": 13540,
    "inputs": "d51af9a3acfb442c",
-   "sha": "725d2158a36fdb4fc074956ca4d1602582e2e70a511da86e739d185fab6008e6",
-   "bytes": 14706
+   "sha": "b65d328a9b64befbe270a4c0d39f5f469f624ef61e582112d5881a56b6a07dd8",
+   "bytes": 14706,
+   "by": "engine"
   },
   "wuling-20.webp": {
    "park": "wuling",
    "s": 20,
    "inputs": "43cf4143aaa9c7c1",
-   "sha": "1ceebe14928080635cd8765b47c4f22dddf8b4db66001dad91a26efa37374021",
-   "bytes": 19874
+   "sha": "6180ee145b178e15ce2bee3d231d8a2eb23f761b5c14ae464a9e1cedd62a1834",
+   "bytes": 19874,
+   "by": "engine"
   },
   "wuling-4140.webp": {
    "park": "wuling",
    "s": 4140,
    "inputs": "487c089dd3bd43a2",
-   "sha": "88b17fffc177be402d93dc59a4ba42ac6de61c7901eca41fae9ace402603debc",
-   "bytes": 18694
+   "sha": "bf06f3b6fd159403121695a6924e45d259ea8c47cb4fc573b006fcc1ef98a005",
+   "bytes": 18694,
+   "by": "engine"
   },
   "tremola-11780.webp": {
    "park": "tremola",
    "s": 11780,
    "inputs": "e4e0751b3c5889ac",
-   "sha": "75f0ab67ce41a38ffa39ae2f3f5d9be0531bb332356f381b19020d966113b19a",
-   "bytes": 18292
+   "sha": "acf8c63c619de129d2e25f773de3ef4a7c3216b91ec8c7da421af4bebfec60ee",
+   "bytes": 18292,
+   "by": "engine"
   },
   "tremola-20.webp": {
    "park": "tremola",
    "s": 20,
    "inputs": "4c7721d8c56dbaf1",
-   "sha": "736d0049a2fff689d8aac029b6f5c5820b57476c3f5c8d66cf57d5791e403365",
-   "bytes": 23502
+   "sha": "165e2e203a828fc4b4371870a6b809ec77f6c25a2a4b3621bc69f81593023042",
+   "bytes": 23502,
+   "by": "engine"
   },
   "tremola-6320.webp": {
    "park": "tremola",
    "s": 6320,
    "inputs": "19afbecaca264676",
-   "sha": "e96a137d4d08f0d1f5f0f2fae76d9d6277e1f296c9d4b619fcc4aac5c5ff485e",
-   "bytes": 16320
+   "sha": "5fe5c62c2b12584aab7d35220a3eec90a9b669484f76cef299626a451576e16c",
+   "bytes": 16320,
+   "by": "engine"
   }
  },
  "checks": {

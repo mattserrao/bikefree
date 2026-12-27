@@ -2,6 +2,7 @@
 // Route preview images (PLAN 6.8): 2–3 small pictures along every route in the menu, rendered from the app's own
 // 3D world (tools/world-preview.html, as tools/snap_scene.mjs does) and kept in the repo as WebP files.
 //
+// [27 Dec 2026] The pictures of the scenic routes (renders.json: "by": "engine") were drawn by the new engine, with tools/showcase/rshoot.mjs at the same metres; this tool still draws with the old one.
 //   node tools/build_previews.mjs                 # plan every route, render every picture, write the manifests
 //   node tools/build_previews.mjs --stale         # render only missing and stale pictures (inputs changed)
 //   node tools/build_previews.mjs --only bigsur   # one route (its pictures; shared ones are re-rendered too)
