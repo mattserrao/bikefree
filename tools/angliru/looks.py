@@ -7,7 +7,7 @@ RAMP = W.at(10540)
 LOOKS = [
     ('Out of the cloud', 8640, 8860, RAMP, 20, 24, dict(backM=6, liftM=1.5, wideDeg=-6, downDeg=-3, easeM=60)),
     ('The Cueña above', 9230, 9330, RAMP, 20, 44, dict(backM=6, liftM=1.5, wideDeg=2, downDeg=-3, easeM=40)),
-    ('Down on the road just climbed', 10476, 10576, W.at(9560), 0, 88, dict(backM=3, liftM=9, downDeg=13, wideDeg=8, easeM=34)),
+    ('Down on the road just climbed', 10476, 10576, W.at(9640), 0, 92, dict(backM=2, liftM=10, downDeg=9, wideDeg=-14, easeM=34)),
     ('The gate of El Aviru', 11150, 11225, W.at(P.GATE), 12, 20, dict(backM=4, liftM=.5, wideDeg=0, downDeg=-5, easeM=30)),
     ('The sea of cloud', 12160, 12240, W.at(5200), 0, 100, dict(backM=3, liftM=6, downDeg=4, wideDeg=8, easeM=36)),
 ]

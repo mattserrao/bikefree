@@ -101,6 +101,38 @@ def cart(far):      # an apple cart in the orchard, heaped red and yellow, ladde
     return m
 
 
+# four metres of field wall: stones laid without mortar, flat ones along the top, all of one height, moss on them in the valley, bare and pale on the mountain; no stone stands proud
+def fieldwall(seed, col, top, moss):
+    def f(far):
+        m = K(seed); h, d = .92, .54
+        if far: m.box(0, -1.3, 0, 4.03, 1.3 + h, d, hue(col, '#000000', .10)); m.box(0, h, 0, 4.03, .12, d + .06, hue(top, moss, .5) if moss else top); return m
+        m.box(0, -1.3, 0, 4.02, 1.3 + h, d - .10, hue(col, '#000000', .24)); [m.F(-2.0, 2.0, -1.3, h, s * (d / 2 - .06), hue(col, '#000000', .24)) for s in (-1,)]
+        TM.rubble(m, -2.01, 2.01, -.5, h, -d / 2 + .03, col, -1, k=.72); TM.rubble(m, -2.01, 2.01, -.5, h, d / 2 - .03, col, 1, k=.72); x = -2.02
+        while x < 1.98: w = m.R.uniform(.42, .78); w = 2.02 - x if 2.02 - x - w < .3 else w; m.box(x + w / 2, h - .02, 0, w - .02, .14 + m.R.uniform(0, .02), d + .08, hue(top, moss or '#cfcabb', m.R.uniform(.1, .5) if moss else m.R.uniform(0, .5))); x += w
+        return m
+    return f
+for n, s, c, t, g in (('an_mura', 480, '#8b8878', '#8f8d7a', '#6a7a3a'), ('an_murb', 481, '#8b8878', '#8f8d7a', '#6a7a3a'), ('an_murc', 482, '#b4afa1', '#c9c4b5', None), ('an_murd', 483, '#b4afa1', '#c9c4b5', None)): thing(n, 420, 0)(fieldwall(s, c, t, g))
+
+
+@thing('an_corripa', 420)
+def corripa(far):      # the round pen of dry stone where chestnuts are stored in their husks; a heap of them inside, a basket and a rake
+    m = K(484); r, n = 3.1, 22 if not far else 9
+    for i in range(n):
+        a = 6.283 * (i + .5) / n; w = 6.283 * r / n * 1.12
+        if abs(a - 4.71) < .22: continue      # (its gap looks at the road)
+        for j in range(4 if not far else 1): h = .30 if not far else 1.2; m.box(r * math.cos(a), -.6 * (j == 0) + .30 * j, r * math.sin(a), .58, h + .6 * (j == 0), w * (1 - .04 * (j % 2)), hue('#8b8878', ('#7a7668', '#a09c8c')[(i + j) % 2], .4), yaw=-math.degrees(a) if False else -a)
+        far or m.box(r * math.cos(a), 1.2, r * math.sin(a), .64, .13, w, hue('#8f8d7a', '#6a7a3a', .35), yaw=-a)
+    m.lathe(0, 0, 0, [(2.5, 0), (2.0, .55), (1.0, .95), (.01, 1.05)], n, '#7d6a3a'); R = np.random.default_rng(3)
+    far or [m.ball(2.2 * q * math.cos(t), .55 + .5 * (1 - q), 2.2 * q * math.sin(t), .13, ('#8a5a2c', '#9aa04a', '#6b4424')[k % 3], 6) for k, (q, t) in enumerate(zip(R.uniform(.1, .95, 60), R.uniform(0, 6.28, 60)))]
+    m.lathe(1.2, 0, -4.2, [(.30, 0), (.42, .4), (.40, .42), (.30, .3), (.01, .34)], 12 if not far else 6, WOODL); return m
+
+
+@thing('an_cruceru', 420)
+def wayside(far):      # a wayside cross of old limestone on three steps, flowers at its foot
+    m = K(485); [m.box(0, -.4 + .32 * i, 0, 2.6 - .7 * i, .72 if i == 0 else .32, 2.6 - .7 * i, hue(LIME, LIMED, .3 * i)) for i in range(3)]; m.box(0, .8, 0, .34, 3.0, .34, LIME); m.box(0, 2.75, 0, 1.5, .34, .32, LIME); m.lathe(0, .72, 0, [(.42, 0), (.42, .2), (.22, .34)], 10, LIMED)
+    far or [m.ball(-.8 + .16 * i, .42, -.95 + .05 * (i % 3), .11, ('#c3322c', '#d9a53a', '#e6e0f0')[i % 3], 6) for i in range(11)]; return m
+
+
 # limestone blocks, pale and worn, turf on top
 def block(i, sz):
     def f(far):

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The land of the Angliru, shaped once from main's own grid (tools/relief.py first takes the drawn ribs off it): no sheer earth banks in the valley, the Cueña a ledge with its falling side let down, the lines of sight to it and down from it kept clear, level ground for the meadow and the finish, the rim behind the line let down so that the ride ends over the cloud.
+"""The land of the Angliru, shaped once from main's own grid (tools/relief.py first takes the drawn ribs off it): no sheer earth banks in the valley, the Cueña a ledge with its falling side let down, the lines of sight to it and down from it kept clear and level ground for the meadow and the finish.
 Run after  python3 tools/relief.py angliru  (it refuses a second time):   python3 tools/angliru/ground.py"""
 import math, os, sys
 import numpy as np
@@ -42,13 +42,8 @@ def brook(h, x, z, r):
     cut = y - .55 + np.maximum(0, d - half - .5) * .45; k = S(34, 20, d) * S(4.5, 8.5, r); h = h + (np.minimum(h, cut) - h) * k; low = y - .6; k = S(half + 8, half + 1, d) * S(6, 10, r); return np.maximum(h, h + (low - h) * k * (h < low))
 
 
-def rim(h, x, z, r):
-    a0, a1, up, down = P.RIM; X, Z = W.plan(W.END); Y = W.ele(W.END); v = np.degrees(np.arctan2(x - X, -(z - Z))); d = np.hypot(x - X, z - Z); w = S(a0 - 13, a0, v) * S(a1 + 13, a1, v) * S(45, 120, d) * S(2600, 1500, d) * S(11, 34, r)
-    cap = Y + up - d * math.tan(math.radians(down)) - 2 - 1.6 * noise(x, z, 70, 8); return h + (np.minimum(h, np.maximum(cap, h - 46)) - h) * w
-
-
 def shape(h, la, lo):
-    x, z = (lo - W.LO) * W.KX, (W.LA - la) * W.K; r, m, side, road = W.near(x, z); up = side == np.where(np.array(RISE)[np.clip(m.astype(int), 0, len(RISE) - 1)] > 0, 1, -1); h = rim(h, x, z, r)
+    x, z = (lo - W.LO) * W.KX, (W.LA - la) * W.K; r, m, side, road = W.near(x, z); up = side == np.where(np.array(RISE)[np.clip(m.astype(int), 0, len(RISE) - 1)] > 0, 1, -1);
     if r.min() > 260: return fan(h, x, z, r) if r.min() < 900 else h
     # ---- the valley: grass runs up from the verge, no bare banks
     cap = road + .5 + np.interp(r, [0, 7, 14, 40, 90], [0, 0, 2.6, 13, 34]) * (1 + .16 * noise(x, z, 60, 3)); k = S(95, 45, r) * zone(m, 560, 8900, 60); h = h + (np.minimum(h, cap) - h) * k * .9
