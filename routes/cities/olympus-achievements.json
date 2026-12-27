@@ -6,32 +6,64 @@
   "olympos": [
    {
     "id": "stavros",
-    "name": "Stavros refuge",
-    "lat": 40.111033,
-    "lon": 22.478221,
+    "name": "The nymphs’ spring",
+    "lat": 40.116143,
+    "lon": 22.478976,
     "r": 70
    },
    {
     "id": "dionysios",
-    "name": "Saint Dionysios",
-    "lat": 40.099009,
-    "lon": 22.431234,
+    "name": "The temple over the clouds",
+    "lat": 40.095671,
+    "lon": 22.420407,
     "r": 70
    },
    {
     "id": "prionia",
-    "name": "Prionia",
-    "lat": 40.085264,
-    "lon": 22.406829,
+    "name": "The white road",
+    "lat": 40.083954,
+    "lon": 22.407134,
     "r": 70
+   }
+  ],
+  "powers": [
+   {
+    "id": "gorgo",
+    "name": "Medusa",
+    "lat": 40.107832,
+    "lon": 22.461174,
+    "r": 70
+   },
+   {
+    "id": "titanas",
+    "name": "The sleeping Titan",
+    "lat": 40.105963,
+    "lon": 22.458037,
+    "r": 70
+   },
+   {
+    "id": "atlas",
+    "name": "Atlas",
+    "lat": 40.10376,
+    "lon": 22.450532,
+    "r": 70
+   }
+  ],
+  "anaktoro": [
+   {
+    "id": "anaktoro",
+    "name": "The gate of the palace",
+    "lat": 40.066748,
+    "lon": 22.387143,
+    "r": 40
    }
   ],
   "finish": [
    {
     "id": "finish",
-    "name": "Finish, Prionia",
-    "lat": 40.084206,
-    "lon": 22.407011,
+    "name": "Finish, the palace of the gods",
+    "lat": 40.066748,
+    "lon": 22.387143,
     "r": 40
    }
   ]
@@ -40,12 +72,36 @@
   {
    "id": "olympus-pantheon",
    "name": "Pantheon",
-   "description": "Ride past the Stavros refuge, Saint Dionysios and Prionia",
+   "description": "Ride past the nymphs’ spring, the temple over the clouds and the first marble of the white road",
    "icon": "landmark",
    "criteria": {
     "type": "visit",
     "sets": [
      "olympos"
+    ]
+   }
+  },
+  {
+   "id": "olympus-powers",
+   "name": "The old powers",
+   "description": "Ride past Medusa, the sleeping Titan and Atlas",
+   "icon": "landmark",
+   "criteria": {
+    "type": "visit",
+    "sets": [
+     "powers"
+    ]
+   }
+  },
+  {
+   "id": "olympus-palace",
+   "name": "Guest of the gods",
+   "description": "Ride to the gate of the gods’ palace: it earns the whole Zeus kit",
+   "icon": "landmark",
+   "criteria": {
+    "type": "visit",
+    "sets": [
+     "anaktoro"
     ]
    }
   },
@@ -64,7 +120,7 @@
   {
    "id": "olympus-anavasi",
    "name": "The gods’ road",
-   "description": "Climb Mount Olympus from Litochoro to the high bend",
+   "description": "Climb Mount Olympus from the town to the high bend",
    "icon": "kom",
    "criteria": {
     "type": "segments",
@@ -76,7 +132,7 @@
   {
    "id": "olympus-anavasi-60",
    "name": "Winged sandals",
-   "description": "Climb Mount Olympus from Litochoro in under 60 minutes",
+   "description": "Climb Mount Olympus from the town to the high bend in under 60 minutes",
    "icon": "kom",
    "criteria": {
     "type": "segments",
@@ -89,7 +145,7 @@
   {
    "id": "olympus-stage",
    "name": "Climb of the Gods finisher",
-   "description": "Ride the Climb of the Gods to the line at Prionia",
+   "description": "Ride the Climb of the Gods to the line at the palace",
    "icon": "distance",
    "criteria": {
     "type": "visit",
@@ -112,7 +168,7 @@
   {
    "id": "olympus-all-koms",
    "name": "King of the gods’ mountain",
-   "description": "Complete every timed climb in Mount Olympus (3)",
+   "description": "Complete every timed climb in Mount Olympus (4)",
    "icon": "kom",
    "criteria": {
     "type": "segments",
