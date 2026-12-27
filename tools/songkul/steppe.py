@@ -96,8 +96,12 @@ def apply(S, api):
         else: herd(S, m, sd, 13, ['sheep', 'sheepSuffolk', 'goatBrown'], 16, 11, flock=True)
 
     # the gallop
-    a, b = plan.GALLOP; K = ['chabanGrey', 'chabanBay', 'chabanDun', 'chabanBlack', 'chabanChestnut']; run = {'toM': b, 'side': 'right', 'wideM': 6, 'awayM': 170, 'dust': '#c9b48a', 'scale': 1.18, 'stays': True}
-    S['stampede'] = [{'fromM': a, 'kind': K, 'count': 10, 'lat': 8.2, 'longM': 34, 'leadM': 13, **run}, file_, {'fromM': a + 30, 'kind': K[3:] + K[:3], 'count': 10, 'lat': 15, 'longM': 40, 'leadM': 17, **run}]
+    # a small camp between the foals and the stones; riders waiting below the pass
+    for m, sd, l, k, sm in ((22556, 'right', 21, 'sk_boz', 1), (22574, 'right', 28, 'sk_boz', 0), (22592, 'right', 20, 'sk_boz2', 1)): yurt(S, api, m, sd, l, k, sm)
+    it('ks_kilem', 22616, 'right', 13); it('ks_kazan', 22540, 'right', 12); people(S, (22566, 'right', [9, 12], 14, 6, 'mixed', 'road'))
+    herd(S, 17900, 'right', 13, ['chabanDun', 'chabanBay', 'chabanBlack'], 5, 7, walk=0); yurt(S, api, 18020, 'right', 21, smoke=1); thing(S, api, 'sk_at', 18046, 'right', 14, clearM=5)
+    a, b = plan.GALLOP; K = ['chabanGrey', 'chabanBay', 'chabanDun', 'chabanBlack', 'chabanChestnut']; run = {'toM': b, 'side': 'right', 'wideM': 3, 'awayM': 170, 'dust': '#c9b48a', 'scale': 1.18, 'stays': True}
+    S['stampede'] = [file_] + [{'fromM': a + 8 * i, 'kind': K[i:] + K[:i], 'count': 4, 'lat': 8.2 + 2.6 * i, 'longM': 34 + 3 * i, 'leadM': 12 + (i * 3) % 7, **run} for i in range(5)]
     horses(S, 24260, 'left', 26, 12, 22)
 
     # the tarn: cranes, reeds' stones, horses drinking
