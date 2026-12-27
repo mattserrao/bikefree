@@ -4,7 +4,7 @@
 //   "town"     the town entry sign (white, red border, the name in capitals); "townEnd" adds the red bar
 //   "col"      a pass summit (the col's name and altitude)
 //   "info"     any short text board
-// "front": true turns a board's lettering to the rider who comes (without it most countries' boards show him their plain back). [paris, 23 Dec 2026]
+// A board's lettering faces the rider who comes, its posts stand behind it; "front": false turns it round. ("front": true and "postBehind", in many scenes, ask for what is now the rule.)
 // Placed by distance and side like every roadside kit. Portable: a scene's "boards" list.
 //
 //   "boards": [ { "atM": 120781, "kind": "bend", "number": 7, "alt": 1390, "lines": ["Gianni Bugno 1990"], "side": "left" },
@@ -209,7 +209,7 @@ export class Boards {
       const side = b.side === 'left' ? -1 : 1;
       const { position: p, forward: f } = roadFrame(route, index, b.atM, side * (b.lateralM ?? 4.9));
       // facing the oncoming rider: the board's front looks back along the road
-      const own = b.front || b.style === 'me' || b.style === 'lk' ? -1 : 1;   // [new regions 2] (the quads below put the lettering on the side away from the coming rider: right for these two; the other routes' boards are as they were)
+      const own = b.front === false ? 1 : -1;   // [shared faults, 27 Dec 2026] the lettering looks at the coming rider unless the scene says "front": false; it was the other way round, and 285 boards showed him their blank back.
       const fx = -f.x * own, fz = -f.z * own, L = Math.hypot(fx, fz) || 1, nx = fx / L, nz = fz / L, rx = -nz, rz = nx;
       const y0 = p.y + foot, y1 = y0 + h;
       const c = [[-w / 2, y0], [w / 2, y0], [w / 2, y1], [-w / 2, y1]].map(([a, y]) => [p.x + rx * a, y, p.z + rz * a]);
@@ -224,7 +224,7 @@ export class Boards {
       idx.push(back, back + 1, back + 2, back, back + 2, back + 3);
       // posts: one (small boards) or two
       for (const a of w > 1.2 ? [-w / 2 + .12, w / 2 - .12] : [0]) {
-        const off = b.postBehind ? .05 * own : .05, px = p.x + rx * a - nx * off, pz = p.z + rz * a - nz * off, s = .035, pb = post.length / 3;
+        const off = .05 * own, px = p.x + rx * a - nx * off, pz = p.z + rz * a - nz * off, s = .035, pb = post.length / 3;
         for (const [ox, oz] of [[-s, -s], [s, -s], [s, s], [-s, s]]) { post.push(px + ox, p.y - .2, pz + oz, px + ox, y1 - .05, pz + oz); }
         for (let e = 0; e < 4; e++) { const a0 = pb + e * 2, a1 = pb + ((e + 1) % 4) * 2; postIdx.push(a0, a1, a1 + 1, a0, a1 + 1, a0 + 1); }
       }

@@ -7,7 +7,7 @@
 export const BLUE = '#2563eb';
 // country → its boards: its name in its own language, colours (bikefree blue added), the flag (race-day.js flag specs), its cheers (short; as fans write them)
 export const COUNTRIES = {
-  Italy: { name: 'ITALIA', colors: ['#0f8a4a', '#c8282e', '#f2efe6', '#1d2430'], flag: ['v', '#008c45', '#f4f5f0', '#cd212a'], cheers: ['FORZA ITALIA', 'DAI DAI DAI', 'VAI!', 'FORZA!'] },
+  Italy: { name: 'ITALIA', colors: ['#0f8a4a', '#c8282e', '#f2efe6', '#1d2430'], flag: ['v', '#008c45', '#f4f5f0', '#cd212a'], cheers: ['FORZA RAGAZZI', 'DAI DAI DAI', 'VAI!', 'FORZA!'] },
   France: { name: 'FRANCE', colors: ['#1f3a8a', '#d8323a', '#f2efe6', '#1d2430'], flag: ['v', '#0055a4', '#f4f5f0', '#ef4135'], cheers: ['ALLEZ ALLEZ', 'VIVE LE VÉLO', 'ALLEZ LA FRANCE', 'COURAGE !'] },
   Spain: { name: 'ESPAÑA', colors: ['#c8202e', '#f2b81e', '#1d2430', '#f2efe6'], flag: ['h', '#c60b1e', '#ffc400', '#ffc400', '#c60b1e'], cheers: ['¡VAMOS!', '¡ÁNIMO!', '¡VENGA, VENGA!', '¡A POR ELLOS!'] },
   Switzerland: { name: 'SCHWEIZ · SUISSE', colors: ['#d52b1e', '#f2efe6', '#1d2430', '#0f8a4a'], flag: ['ch'], cheers: ['HOPP SCHWIIZ', 'HOPP HOPP', 'ALLEZ LA SUISSE', 'FORZA SVIZZERA'] },

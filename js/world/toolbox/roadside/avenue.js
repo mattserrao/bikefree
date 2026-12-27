@@ -245,7 +245,7 @@ export class Avenue {
     // [tokyo treatment] (one) the same where real streets meet: the two diagonals of the corner's square, scrambleM long
     if (cfg.scramble && cfg.one) { const c = F(cfg.scramble), half = (cfg.scrambleM || 24) / 2, o = cfg.scrambleOut || 0, cx = c.x - c.fz * o, cz = c.z + c.fx * o; for (const [ux, uz] of [[c.fx, c.fz], [-c.fz, c.fx]]) for (let t = -half; t < half; t += .95) { const X = (a, b) => { const x = cx + ux * a - uz * b, z = cz + uz * a + ux * b; return [x, (road(x, z)?.y ?? c.y) + Y, z]; }; put(X(t, -2.2), X(t + .48, -2.2), X(t + .48, 2.2), X(t, 2.2)); } }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); const n = new Float32Array(v.length); for (let i = 1; i < n.length; i += 3) n[i] = 1; g.setAttribute('normal', new THREE.BufferAttribute(n, 3)); g.computeBoundingSphere();
-    this.paint = new THREE.MeshStandardMaterial({ color: cfg.paintTone || '#cfd0cc', roughness: .8, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -8 }); const m = new THREE.Mesh(g, this.paint); m.name = 'Avenue paint'; m.receiveShadow = true; m.userData.bake = false; m.renderOrder = 4; this.group.add(m);
+    this.paint = new THREE.MeshStandardMaterial({ color: cfg.paintTone || '#d8d1c0', roughness: .8, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -8 }); const m = new THREE.Mesh(g, this.paint); m.name = 'Avenue paint'; m.receiveShadow = true; m.userData.bake = false; m.renderOrder = 4; this.group.add(m);
   }
 
   /** "one": lane lines that go with the road's width (two lanes each way on the broad streets, a parking lane's line on the others), crossings and stop lines where there are signals, and the side streets' own. */

@@ -222,7 +222,8 @@ export class SceneSegmentArches {
       const r = s.route;
       if (s.arch === false || !r || !Number.isFinite(r.fromM) || !Number.isFinite(r.toM)) continue;
       const dir = r.toM >= r.fromM ? 1 : -1;
-      const [start, finish] = bannerTexts(s, doc.banner);
+      const [start, finish] = bannerTexts(s, doc.banner), over = (m) => { const y = (q) => landscape.frameAt(Math.max(0, Math.min(end, q)))?.y ?? -1e9, y0 = y(m); for (let q = m + 100; q <= Math.min(end, m + 2000); q += 100) if (y(q) > y0 + 30) return true; return false; };
+      if (s.kind === 'climb' && dir > 0 && over(r.toM)) finish.title = start.title;      // [shared faults, 27 Dec 2026] (a timed climb that ends half way up is no summit: the road climbs on past its gate)
       for (const [m, words, kind] of [[r.fromM, start, 'start'], [r.toM, finish, 'finish']]) {
         if ((kind === 'finish' && skipM.some((k) => Math.abs(k - m) < 150)) || (kind === 'start' && skipStartM.some((k) => Math.abs(k - m) < 150))) { this.skipped++; continue; }      // (skipStartM: scene noStartGantryM, denali treatment)
         if (kind === 'start' && skipM.some((k) => Math.abs(k?.start - m) < 150)) { this.skipped++; continue; }   // [atlantic treatment] { "start": metres }: no gate where a sight first shows

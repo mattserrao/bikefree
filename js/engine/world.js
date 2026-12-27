@@ -28,6 +28,7 @@ import { Picture } from './post.js';
 import { planBraids } from '../world/toolbox/landscape/braid-plan.js';
 import { looksFor, groundFor, underFor } from './place.js';
 import { ENGINE_ROUTES } from './routes.js';
+import { settingsOf } from './defaults.js';
 import { adopt } from './adopt.js';
 import { MOBILE } from '../world/graph/device.js';
 import { avenueShade } from './avenue-shade.js';
@@ -93,13 +94,13 @@ export class EngineWorld extends World {
   static filesFor(scene, id) { const l = looksFor(scene, ENGINE_ROUTES[id] || {}); return [`js/engine/skies/${l.own.sky}.webp`, ...(scene.trimSheet || scene.buildingKit ? ['textures/ktx2/os-trim-albedo.ktx2', 'textures/ktx2/os-trim-nra.ktx2'] : [])]; }
   constructor(container, route, opts = {}) {
     super(container, trimmed(route), opts);
-    this.full = route.scene; this.rid = route.id; this.own = ENGINE_ROUTES[route.id] || {}; this.engine = true; flecks.k = this.own.flecks || 0; this.t = 0; this.steps2 = { land: 0, sky: 0, dress: 0 };
+    this.full = route.scene; this.rid = route.id; this.own = settingsOf(route.id, route.scene); this.engine = true; flecks.k = this.own.flecks || 0; this.t = 0; this.steps2 = { land: 0, sky: 0, dress: 0 };
     const R = this.renderer, L = LEVEL[this.qualityKey]; R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFShadowMap; this.scene.fog = null;
     this.sun.castShadow = false; this.sun.intensity = 0; this.hemi.intensity = 0; this.scene.remove(this.sky, this.sun, this.sun.target, this.hemi);
     this.camera.near = .35; this.camera.far = 45000; this.camera.updateProjectionMatrix();
     this.looks = looksFor(this.full, this.own); const g = this.place = groundFor(this.full, this.own); if (this.full.rowFields?.length) g.rows = rowsIn(this.full.rowFields, this.proj); if (this.full.braids?.length) { g.braids = planBraids(this.full.braids, (la, lo) => this.proj.toLocal(la, lo)); g.braids.colors = this.full.braids[0].colors; } G.uRun.value.set(...(g.cloudRun || [1, 120, .30])); this.U = { ...groundUniforms(g), ...vineUniforms(this.full.vineTerraces, this.proj), ...stillUniforms(this.full.stillWater, this.proj), ...pavedUniforms(this.full.pavedTown, this.proj) }; if (this.full.landPaint) { const q = this.paint = landPaint(this.full.landPaint, (la, lo) => this.proj.toLocal(la, lo)); Object.assign(this.U, q.uniforms, { _paint: { value: q } }); } this.U3 = { ...this.U };
     this.pic = new Picture(R, { samples: L.samples }); this.tex = makeTextures(R, 1024, { kind: g.rockTex, layers: 10, later: true }); G.uAlb.value = this.tex.alb; G.uNrm.value = this.tex.nrm; G.uNoise.value = this.tex.noise;
-    this.sun2 = new SunLight(0xffffff, 1); this.sun2.castShadow = true; const sh = this.sun2.shadow; sh.mapSize.set(L.shadow, L.shadow); sh.camera.far = L.far; sh.every = L.every; sh.bias = -.0004; sh.normalBias = .06; sh.radius = 1.6; this.scene.add(this.sun2);
+    this.sun2 = new SunLight(0xffffff, 1); this.sun2.castShadow = true; const sh = this.sun2.shadow; sh.mapSize.set(L.shadow, L.shadow); sh.camera.far = L.far; sh.every = L.every; sh.bias = -.00008 * 3072 / L.shadow; sh.normalBias = .06; sh.radius = .7;      /* [shared faults, 27 Dec 2026] (−.0004 set every shadow some 15 cm off its foot: the wheels threw none; 1.6 texels of blur tore thin ones to blotches) */ this.scene.add(this.sun2);
     G.uClouds.value = new THREE.DataTexture(new Uint8Array(4), 1, 1); G.uClouds.value.needsUpdate = true;
     const ask = new URLSearchParams(globalThis.location?.search || '').get('look'); this._setLook(this.looks[ask] ? ask : 'own'); this.skyMesh = makeSky(R, this.own.deck ? stormDeck : null, this.own.earth); if (this.own.fogSky) fogSky(this.skyMesh, this.own.fogSky); this.scene.add(this.skyMesh.mesh); this._light();
     steadySunShadow(R, this.sun2, () => G.uCam.value, () => this._cd); this.gate = new ShaderGate(R, this.scene, { target: () => this.pic.main || null, before: () => { this._hide(); this._streetLamps(); adopt(this); this.thin.scan(); avenueShade(this, (this.view || this.camera).position); drawOrder(this.scene); } }); this.thin = new Thinner(this.scene, { atLeast: this.own.pieces }); this.picReady = this.pic.ahead();

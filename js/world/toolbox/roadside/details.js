@@ -151,19 +151,23 @@ export class RoadsideDetails {
       // ([goingtothesun treatment] color: the yard's own, where its gravel is not the coast's pale sand; benches: false: none)
       const pad = new Quads(), rail = new Quads(), top = .1, W0 = 3.42, W1 = 3.5 + width, N = Math.ceil(length / 4), L0 = lookout.atM - length / 2, C = (h) => new THREE.Color(h);
       const at = (s, lat, y = top) => { const v = roadFrame(this.route, this.index, s, side * lat).position; v.y += y; return v; };
-      const flat = (q, a, b, c, d, col) => (side > 0 ? q.quad(a, d, c, b, col) : q.quad(a, b, c, d, col));
+      const flat = (q, a, b, c, d, col) => (side > 0 ? q.quad(a, b, c, d, col) : q.quad(a, d, c, b, col));   // (upward: it was wound the other way, its light upside down)
       const base = C(lookout.color || (concrete ? '#a9a59c' : asphalt ? '#85827e' : '#b3a78a')), edge = C(concrete ? '#8f8b82' : asphalt ? '#a9a59c' : '#8f8268');
       // (the near edge lies just under the road's, the pad climbing to its height over the first half metre)
       const lats = [W0, W0 + .6, (W0 + W1) / 2, W1], ys = [-.04, top, top, top];
       for (let k = 0; k < N; k++) {
         const s0 = L0 + length * k / N, s1 = L0 + length * (k + 1) / N;
         for (let j = 0; j < 3; j++) flat(pad, at(s0, lats[j], ys[j]), at(s0, lats[j + 1], ys[j + 1]), at(s1, lats[j + 1], ys[j + 1]), at(s1, lats[j], ys[j]), base);
-        flat(pad, at(s0, W1), at(s0, W1 + .05, -1.1), at(s1, W1 + .05, -1.1), at(s1, W1), edge);
+        flat(pad, at(s0, W1), at(s0, W1 + .3, -1.1), at(s1, W1 + .3, -1.1), at(s1, W1), edge);
       }
       if (asphalt && width >= 9) for (let s = L0 + 2.5; s < L0 + length - 2; s += 2.6) flat(pad, at(s, W1 - 5.6, top + .03), at(s, W1 - .8, top + .03), at(s + .15, W1 - .8, top + .03), at(s + .15, W1 - 5.6, top + .03), C('#e4e2dc'));   // the bays
       for (const [s, dir] of [[L0, -1], [L0 + length, 1]]) {
-        const a = at(s, W0, -.04), b = at(s, W1), c = at(s + dir * .05, W1, -1.1), d = at(s + dir * .05, W0, -1.1);
-        if (dir * side > 0) pad.quad(a, b, c, d, edge); else pad.quad(a, d, c, b, edge);
+        // [shared faults, 27 Dec 2026] the yard runs out along the road at either end, its far edge drawing in to the road's and down into the ground (it ended in a step across, a hand high)
+        const OUT = Math.min(9, 3 + width * .6), K = 5, far = (k) => W1 - (W1 - W0 - .15) * (k / K) ** 1.4, dip = (k) => top - (top + .05) * (k / K) ** 2;
+        for (let k = 0; k < K; k++) {
+          const sa = s + dir * OUT * k / K, sb = s + dir * OUT * (k + 1) / K, P = [at(sa, W0, ys[0]), at(sa, W0 + (far(k) - W0) * .12, dip(k)), at(sa, far(k), dip(k)), at(sa, far(k) + .3, -1.1)], Q = [at(sb, W0, ys[0]), at(sb, W0 + (far(k + 1) - W0) * .12, dip(k + 1)), at(sb, far(k + 1), dip(k + 1)), at(sb, far(k + 1) + .3, -1.1)];
+          for (let j = 0; j < 3; j++) { const col = j < 2 ? base : edge; if (dir > 0) flat(pad, P[j], P[j + 1], Q[j + 1], Q[j], col); else flat(pad, Q[j], Q[j + 1], P[j + 1], P[j], col); }
+        }
       }
       const padMaterial = pavedGround(this._material('#ffffff', { vertexColors: true, side: THREE.DoubleSide })); padMaterial.userData.shadeLift = .6;
       const add = (q, material, name, cast) => { const g = q.geometry(); this.geometries.add(g); const m = new THREE.Mesh(g, material); m.name = name; m.receiveShadow = true; m.castShadow = cast; this.group.add(m); return m; };
