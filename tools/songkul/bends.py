@@ -19,7 +19,7 @@ DROPS = [(7340, 7880), (8200, 8340), (8690, 9340), (9660, 10000), (10360, 10960)
 
 def inner(side, a, b):      # no wall round the inside of a bend's tip, where it would fold into itself
     turn = lambda m: ((way.head(m + 22) - way.head(m - 22) + 180) % 360) - 180
-    return [[m - 17, m + 17] for m in BENDS if a < m < b and ('right' if turn(m) > 0 else 'left') == side]
+    return [[m - 17, m + 10] for m in BENDS if a < m < b and ('right' if turn(m) > 0 else 'left') == side]
 
 
 def apply(S, api):
