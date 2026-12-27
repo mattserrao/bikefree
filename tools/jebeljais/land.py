@@ -48,7 +48,7 @@ def apply(S, api):
     for a, b, s, *_ in P.BENCHES:
         if b < 4950: T += [row(a + 4, b - 2, 27 if b - a > 80 else 22, s, PALM, 8.5, scale=1.0), row(a + 6, b - 4, 33 if b - a > 80 else 28, s, PALM, 10, scale=1.05)]
     T += [row(11165, 11318, 34, 'left', THORN, 34, scale=1.), row(11180, 11300, 9.4, 'left', ('dattier1',), 58, scale=.85)]
-    for m in range(5700, 26000, 440): s = W.uphill(m); flat(m, s, 20) or T.append(row(m, m + 60, 12 + m % 7, s, THORN, 40, scale=.8, gap=.2))
+    for m in range(5700, 26000, 440): s = W.uphill(m); flat(m, s, 20) or any(t[0][0] - 70 < m < t[-1][0] + 10 and q == s for _, q, _, t in P.WALLS) or T.append(row(m, m + 60, 12 + m % 7, s, THORN, 40, scale=.8, gap=.2))
     V = S['vegetation']; V['zones'].update(town={'dattier': 1}, broadleaf={'genevrier': 1}, bands=[{'mix': {'tamaris': 1}}], conifer={'tamaris': 1}); V.update(forestDensity=0, vergeDensity=.12); V['zones'] = json.loads(json.dumps(V['zones']).replace('"gres0"', '"seche"').replace('"gres1"', '"alfa"'))      # (the pack's stones are red sandstone: orange balls on grey rock. This road's stones are the scrub's)
     S['farLand']['tone'] = '#8f8a82'; S['treeTileM'] = 640
     S['life'] = {k: v for k, v in S['life'].items() if k not in ('goats', 'moments', 'movers')}; S['noHerds'] = True

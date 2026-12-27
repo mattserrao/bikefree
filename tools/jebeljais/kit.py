@@ -56,13 +56,15 @@ def burj(far):      # a round watch tower of rough stone on its knoll, as they s
 
 
 def drystone(m, x0, x1, z, h, far, seed, thick=.6, broken=0.):
-    R = np.random.default_rng(seed); n = max(2, int((x1 - x0) / N(far, .5, 1.6))); rows = N(far, max(2, int(h / .27)), max(1, int(h / 1.1)))
+    """a wall laid without mortar: long flat stones in level courses, each joint over the middle of the stone below; a dark heart behind them; `broken`: fallen in, highest at its ends"""
+    R = np.random.default_rng(seed); L = x1 - x0; rows = max(1, int(round(h / N(far, .27, .8)))); hh = h / rows; topat = lambda x: h * (1 - broken * (.5 - .5 * math.cos(6.283 * (x - x0) / L)) * (.8 + .2 * math.sin(x * 2.1 + seed)))
     for j in range(rows):
-        x = x0
-        for i in range(n):
-            w = (x1 - x0) / n; top = h * (1 - broken * abs(math.sin(i * .9 + seed)))
-            if (j + .4) * h / rows < top: m.box(x + w / 2, j * h / rows - (.5 if j == 0 else 0), z + R.uniform(-.07, .07), w * R.uniform(.92, 1.0), h / rows * 1.0 + (.5 if j == 0 else 0), thick * R.uniform(.9, 1.1), tint('#938872', R.uniform(.90, 1.07)))
-            x += w
+        x = x0 - (R.uniform(.15, .5) if j % 2 else 0); lo = j * hh - (.6 if j == 0 else 0)
+        while x < x1 - .05:
+            w = R.uniform(.55, 1.05) * (3 if far else 1); a, b = max(x, x0), min(x + w, x1); x += w
+            if b - a > .08 and (j + .55) * hh < topat((a + b) / 2): m.box((a + b) / 2, lo, z + R.uniform(-.018, .018), b - a - (0 if far else .025), hh - (0 if far else .022) + (.6 if j == 0 else 0), thick * R.uniform(.96, 1.04), tint('#94876f', R.uniform(.88, 1.08)))
+    if not far:
+        for i in range(max(1, int(L / 1.2))): u = L / max(1, int(L / 1.2)); c = x0 + u * (i + .5); m.box(c, -.6, z, u, max(.1, min(topat(c - u / 2), topat(c), topat(c + u / 2)) - .3) + .6, thick * .8, '#4d4437')
 def hut(m, w, d, h, far, seed, roof=True, broken=0., x=0., z=0.):
     m2 = M(seed); drystone(m2, -w / 2, -.55, 0, h, far, seed, broken=broken); drystone(m2, .55, w / 2, 0, h, far, seed + 1, broken=broken); drystone(m2, -w / 2, w / 2, d, h, far, seed + 2, broken=broken)
     s = M(seed + 5); drystone(s, 0, d, 0, h, far, seed + 3, broken=broken)
@@ -111,7 +113,7 @@ def sail(m, pts, col, far):      # a stretched cloth between three or four point
         for u, v, w in ((a, k, c), (k, b, c)): n = np.cross(v - u, w - u); n = n / (np.linalg.norm(n) + 1e-9); n = n if n[1] > 0 else -n; m.add([u, v, w], [n] * 3, K.rgb(col), [0, 1, 2] if np.cross(v - u, w - u)[1] > 0 else [0, 2, 1]); m.add([u, v, w], [-n] * 3, K.rgb(tint(col, .72)) if isinstance(tint(col, .72), str) else tint(col, .72), [0, 2, 1] if np.cross(v - u, w - u)[1] > 0 else [0, 1, 2])
 @thing('deck', 2600, 0)
 def deck(far):      # the main terrace: 44 m of boards on steel legs, hung out over the drop; its rail lies 21 m behind its front; y 0 is the road
-    m = M(30); m.box(0, -3.4, 1.35, 44, 3.2, .7, STONE); m.box(0, -.28, 11, 44, .3, 20, '#a98660'); m.box(0, -.75, 20.6, 44, .5, .4, '#5a6066'); m.box(0, -.75, 11, 44, .5, .4, '#5a6066')
+    m = M(30); m.box(0, -3.4, 1.35, 44, 3.2, .7, STONE); [m.box(0, -.62 - .36 * i, .96, 44, .32, .12, tint('#a98660', (.92, 1.04, .97, 1.08)[i % 4])) for i in range(9)]; [m.box(x, -3.8, .9, .16, 3.7, .12, '#5a6066') for x in np.arange(-22, 22.1, 4)]; m.box(0, -.28, 11, 44, .3, 20, '#a98660'); m.box(0, -.75, 20.6, 44, .5, .4, '#5a6066'); m.box(0, -.75, 11, 44, .5, .4, '#5a6066')
     if not far: [m.box(0, .02, 1.6 + 1.25 * i, 44, .03, 1.18, tint('#a98660', (.94, 1.05, 1.0, .9)[i % 4])) for i in range(16)]
     for x in np.arange(-20, 21, 8): m.rod((x, -.5, 20.2), (x, -12, 15.5), .22, .22, 6, STEEL); m.rod((x, -.5, 14), (x, -9, 14), .22, .22, 6, STEEL)
     for a, b in (((-22, 21), (-6, 21)), ((6, 21), (22, 21)), ((-22, 5), (-22, 21)), ((22, 5), (22, 21))): rail(m, a, b, .05, far)
@@ -140,9 +142,17 @@ def qafza(far):      # the zip line's launch: a white steel tower beside the roa
         for z in (1, 7): m.box(x, -4, z, .34, H + 4 + (4.6 if z > 2 else 0), .34, W_)
     for y in (0, 3.05, 6.1):
         for a, b in (((-3, 1), (3, 1)), ((-3, 7), (3, 7)), ((-3, 1), (-3, 7)), ((3, 1), (3, 7))): m.rod((a[0], y + .1, a[1]), (b[0], y + 3.0, b[1]), .07, .07, 4, '#c8302a' if not far else W_); m.rod((a[0], y + 3.05, a[1]), (b[0], y + 3.05, b[1]), .08, .08, 4, W_)
-    m.box(0, H - .25, 6.8, 8.4, .25, 12.4, '#8d6f4c'); m.box(0, H - .5, 6.8, 8.6, .26, .3, STEEL); [rail(m, a, b, H, far) for a, b in (((-4.2, .7), (4.2, .7)), ((-4.2, .7), (-4.2, 12.6)), ((4.2, .7), (4.2, 12.6)))]; m.rod((-3, H - .4, 12.4), (-3, H - 4, 7), .1, .1, 5, W_); m.rod((3, H - .4, 12.4), (3, H - 4, 7), .1, .1, 5, W_)
-    for i in range(N(far, 24, 6)):      # the stair, up its near side
-        k = i / N(far, 24, 6); u = (k * 2) % 1; x = (-2.6 + 5.2 * u) if k < .5 else (2.6 - 5.2 * u); m.box(x, k * H, (.1 if k < .5 else -1.0), .3 if not far else 1.1, .08, 1.0, STEEL)
+    m.box(0, H - .25, 6.8, 8.4, .25, 12.4, '#8d6f4c'); m.quad((-4.2, H - .26, .6), (4.2, H - .26, .6), (4.2, H - .26, 13), (-4.2, H - .26, 13), '#6a543a', both=True)      # (its boards from below: a box has no underside)
+    for z in (.9, 3, 5, 7, 9, 11, 12.7): m.rod((-4.2, H - .40, z), (4.2, H - .40, z), .11, .11, 4, STEEL)
+    for x in (-3, 3): m.rod((x, H - .42, .7), (x, H - .42, 13), .14, .14, 4, W_); m.rod((x, H - .4, 12.4), (x, H - 4, 7), .1, .1, 5, W_)
+    [rail(m, a, b, H, far) for a, b in (((-4.2, .7), (4.2, .7)), ((-4.2, .7), (-4.2, 12.6)), ((4.2, 2.3), (4.2, 12.6)))]
+    # the stair on its far side: two flights between side beams, a landing at each turn, a handrail all the way
+    def flight(x, z0, y0, z1, y1):
+        for q in (-.55, .55):
+            m.rod((x + q, y0 - .1, z0), (x + q, y1 - .1, z1), .12, .12, 4, W_); m.rod((x + q, y0 + 1.0, z0), (x + q, y1 + 1.0, z1), .045, .045, 4, WOOD); [m.rod((x + q, y0 + (y1 - y0) * k / 4, z0 + (z1 - z0) * k / 4), (x + q, y0 + (y1 - y0) * k / 4 + 1.0, z0 + (z1 - z0) * k / 4), .035, .035, 4, STEEL) for k in range(5)]
+        n = N(far, 22, 8); [m.box(x, y0 + (y1 - y0) * (i + .5) / n - .04, z0 + (z1 - z0) * (i + .5) / n, 1.1, .07, abs(z1 - z0) / n * 1.12, '#a9b0b5') for i in range(n)]
+    flight(4.95, 1.8, 0, 8.4, H / 2); flight(6.2, 8.4, H / 2, 1.8, H); m.box(5.55, H / 2 - .1, 9.1, 2.6, .12, 1.5, '#a9b0b5'); m.box(5.45, H - .12, 1.2, 2.7, .12, 1.4, '#a9b0b5'); rail(m, (4.3, 9.8), (6.8, 9.8), H / 2, far); rail(m, (4.2, .5), (6.8, .5), H, far); rail(m, (6.8, .5), (6.8, 1.8), H, far)
+    for x, z, y in ((4.4, 9.7, H / 2), (6.8, 9.7, H / 2), (6.8, .6, H), (6.8, 1.9, H)): m.rod((x, -4, z), (x, y, z), .1, .1, 5, W_)
     m.quad((-5, H + 4.4, -.4), (-5, H + 4.9, 9), (5, H + 4.9, 9), (5, H + 4.4, -.4), '#d9824a'); m.quad((-5, H + 4.36, -.4), (5, H + 4.36, -.4), (5, H + 4.86, 9), (-5, H + 4.86, 9), '#a55f34'); m.box(0, H + 3.6, 8.2, 7.4, .3, .3, W_)      # (the beam the ropes hang from)
     for x, z, y, c, h, a in ((-1.6, 10.4, 3.1, '#d9422e', '#e8c13a', .9), (1.6, 9.0, 2.6, '#2a2c30', '#e8c13a', .2), (2.6, 4.2, 0, '#2f6fa8', '#c8302a', .1), (-.4, 3.4, .4, '#3f8a5a', '#f0ece2', .1), (.9, 2.6, 0, '#d98a2e', '#c8302a', .2)): person(m, far, x, H, z, y, c, '#3a3f48', h, 1.1, a)
     K.sign(m, 'JAIS FLIGHT', 0, H - 1.5, .55, 7.2, '#c8302a', '#f7f4ee', far, 1.0); return m
@@ -166,6 +176,18 @@ def car(m, col, far, pick=False, dark=False):      # its nose to −x, 4.9 m; y 
     for x in (-1.52, 1.5):
         for s in (-1, 1): m.rod((x, .40, s * .72), (x, .40, s * .97), .40, .40, N(far, 14, 8), '#1f2124'); m.lathe(x, .40, s * .97, [(.40, 0), (.24, .015, '#1f2124'), (.23, .02), (.06, .03), (.001, .035)], N(far, 12, 6), '#a9b0b5', axis=(0, 0, s))
 for k_, (c_, p_) in enumerate((('#f2f0ea', False), ('#b9a88a', False), ('#8e2f26', False), ('#e9e6de', True), ('#46606e', True))): thing(f'car{k_}', 420, .9)((lambda c, p, k: lambda far: (lambda m: (car(m, c, far, p), m)[1])(M(40 + k)))(c_, p_, k_))
+
+
+# ---------------------------------------------------------------------------------------------------------------- camels, their nose to −x
+def camel(m, far, x, z, yaw, col, k=1., down=False):
+    c, s = math.cos(yaw), math.sin(yaw); n = N(far, 9, 5); w = lambda a, b, d: (x + (a * c - d * s) * k, b * k, z + (a * s + d * c) * k); rod = lambda a, b, r0, r1, q=col: m.rod(w(*a), w(*b), r0 * k, r1 * k, n, q); ball = lambda a, r, q=col, sy=1.: m.ball(*w(*a), r * k, q, n, sy=sy)
+    rod((-.70, 1.36, 0), (.05, 1.33, 0), .36, .41); rod((.05, 1.33, 0), (.72, 1.40, 0), .41, .31); ball((-.70, 1.36, 0), .36); ball((.72, 1.40, 0), .31); m.lathe(*w(.05, 1.62, 0), [(.40 * k, 0), (.34 * k, .2 * k), (.19 * k, .40 * k), (.001, .50 * k)], n, tint(col, .9))
+    P = ((-.95, 1.42, 0), (-1.32, 1.28, 0), (-1.60, 1.50, 0), (-1.72, 1.98, 0)) if not down else ((-.95, 1.35, 0), (-1.35, 1.0, 0), (-1.62, .62, 0), (-1.72, .36, 0)); R_ = (.25, .19, .155, .125)
+    for p, q, a, b in zip(P, P[1:], R_, R_[1:]): rod(p, q, a, b); ball(q, b)
+    h = P[-1]; nose = (h[0] - .46, h[1] - (.08 if not down else .20), 0); rod(h, nose, .135, .085); ball(nose, .09, tint(col, .88)); [rod((h[0] + .04, h[1] + .08, q * .08), (h[0] + .08, h[1] + .22, q * .12), .035, .01) for q in (-1, 1)]
+    for a, d in ((-.66, -.2), (-.60, .2), (.70, -.19), (.78, .19)): f = .07 if d > 0 else -.05; rod((a, 1.22, d), (a + f, .66, d), .15, .075); rod((a + f, .66, d), (a, .06, d), .065, .05, tint(col, .92)); ball((a - .03, .05, d), .10, tint(col, .7), .6)
+    rod((1.05, 1.45, 0), (1.16, .85, 0), .045, .03, tint(col, .8))
+for k_, (c_, d_) in enumerate((('#a8875f', False), ('#8a6a48', True), ('#c4ab86', False))): thing(f'jamal{k_}', 420, .5)((lambda c, d, k: lambda far: (lambda m: (camel(m, far, 0, 1.0, 0, c, 1.12 - .1 * k, d), m)[1])(M(90 + k)))(c_, d_, k_))
 
 
 # ---------------------------------------------------------------------------------------------------------------- people

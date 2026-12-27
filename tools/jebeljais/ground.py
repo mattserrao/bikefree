@@ -100,6 +100,7 @@ def shape(h, la, lo):
     d, half, _ = P.river(x, y); bed = S(16.5, 9, r) * S(half + .5, half + 4, d); out = out + (road - .14 - out) * bed; hi = road + 1.5 * np.maximum(0, r - 7.5); w = np.zeros(np.shape(r))
     for n, s, kd, t in P.WALLS: w = np.maximum(w, (sd == sg(s)) & (m > t[0][0]) & (m < t[-1][0]))
     out = np.where(w > 0, out, out + (np.minimum(out, hi) - out) * S(27, 17, r)); lo_ = road - .15 - .9 * np.maximum(0, r - 8.4); out = out + (np.maximum(out, lo_) - out) * S(27, 17, r) * S(half + .5, half + 5, d)
+    out = out + S(2300, 3800, r) * S(60, 300, raw) * (95 * np.abs(noise(x, y, 640, 201)) + 24 * noise(x, y, 260, 202) - 30)      # (spurs and gullies on the far slopes: a smooth one in the shade read as a lake)
     cut = terraces(out, x, y, r, m, road); return out + (cut - out) * (1 - on_pad(m, sd) * S(32, 28, r))
 
 

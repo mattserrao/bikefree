@@ -13,9 +13,9 @@ def hill(side, a, b):
     return [[p - 4, q + 4] for p, q in out if q - p > 15]
 
 
-PALE = {'color': '#bdb29c', 'cope': '#ded5c3', 'offM': 4.95, 'parapetM': .74, 'leanM': .4, 'verge': '#8a7f6a', 'earth': True, 'maxM': 13, 'pierM': 0, 'minDropM': 1.0, 'coursesM': 1.1}
+PALE = {'color': '#bdb29c', 'cope': '#ded5c3', 'offM': 4.95, 'parapetM': .74, 'leanM': .4, 'verge': '#8a7f6a', 'earth': True, 'maxM': 13, 'pierM': 12, 'minDropM': 1.0, 'coursesM': 1.1}
 # each part of the climb its own stone and height; where the parapet is only a kerb, steel rail or nothing stands between the saddle and the view
-GREY, SAND, KERB, STEEL, DARK = {'color': '#aca699', 'cope': '#d2cdc0'}, {'color': '#c0a67e', 'cope': '#e0cda6', 'parapetM': .52}, {'parapetM': .34, 'color': '#b9ae98', 'cope': '#ddd4c2'}, {'parapetM': .10, 'color': '#b9ae98', 'cope': '#cfc6b3'}, {'color': '#8d8880', 'cope': '#c9c3b7'}
+GREY, SAND, KERB, STEEL, DARK = {'color': '#aca699', 'cope': '#d2cdc0'}, {'color': '#a8926f', 'cope': '#d9c59e', 'parapetM': .52}, {'parapetM': .34, 'color': '#a99e87', 'cope': '#ddd4c2'}, {'parapetM': .10, 'color': '#a99e87', 'cope': '#cfc6b3'}, {'color': '#8d8880', 'cope': '#c9c3b7'}
 LOOKS = [(0, 6900, GREY), (6900, 8965, {**GREY, 'parapetM': .5}), (8965, 10770, SAND), (10770, 13575, {**SAND, 'parapetM': .36}), (13575, 15015, KERB), (15015, 17480, {**GREY, 'parapetM': .74}), (17480, 19300, STEEL), (19300, 21000, {**SAND, 'parapetM': .74}), (21000, 23415, DARK), (23415, 24500, STEEL), (24500, 26000, KERB)]
 def apply(S, api):
     END = api['END']; spans = [(a, b) for a, _, b in P.STACK]

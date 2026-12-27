@@ -4,8 +4,8 @@ from . import plan as P, way as W
 
 def apply(S, api):
     END, FIN = api['END'], api['FIN']; C = S['raceDay']['crowd']; base = C[-1]; mk = lambda a, b, per, rows, cheer, name, **o: {**base, 'fromM': a, 'toM': b, 'perM': per, 'rows': rows, 'cheer': cheer, 'name': name, **o}
-    S['raceDay']['crowd'] = [mk(4, 152, .5, 2, .85, 'The wadi'), mk(5346, 5368, .8, 1, .9, 'First hairpin', barrier=False), mk(19452, 19484, .7, 1, .92, 'The viewing decks', barrier=False), mk(FIN - 86, END + 3, 1.3, 2, .98, 'The top')]
-    S['raceDay']['barriers'] = [{'fromM': 0, 'toM': 156}, {'fromM': FIN - 90, 'toM': END + 4}]; S['raceDay'].pop('flammeRouge', None); S['raceDay']['paintWords'] = [w for w in S['raceDay']['paintWords'] if w != 'ALLEZ!']; S['raceDay']['paint'] = [{'fromM': q['fromM'], 'toM': q['toM'], 'perKm': 22, 'words': .85} for q in S['raceDay']['crowd']]; S['noGantryM'] = [FIN - 1000, FIN - 2000, FIN - 5000]
+    S['raceDay']['crowd'] = [mk(4, 152, .5, 2, .85, 'The wadi'), mk(5346, 5368, .8, 1, .9, 'First hairpin', barrier=False), mk(FIN - 86, END + 3, 1.3, 2, .98, 'The top')]
+    S['raceDay']['barriers'] = [{'fromM': 0, 'toM': 156}, {'fromM': FIN - 90, 'toM': END + 4}]; S['raceDay'].pop('flammeRouge', None); S['raceDay']['fanShirts'] = ['#f4f2ec', '#f4f2ec', '#e6e0d2', '#c8202a', '#00732f', '#1d2430']; S['raceDay']['paintWords'] = [w for w in S['raceDay']['paintWords'] if w != 'ALLEZ!']; S['raceDay']['paint'] = [{'fromM': q['fromM'], 'toM': q['toM'], 'perKm': 22, 'words': .85} for q in S['raceDay']['crowd']]; S['noGantryM'] = [FIN - 1000, FIN - 2000, FIN - 5000]
     B = S['boards']
     for b in B:
         b['front'] = True
