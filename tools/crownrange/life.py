@@ -13,12 +13,13 @@ def apply(S, api):
     it('cr_musterwoman', 10500, 'left', 9.6, rot=20, scale=1.08); it('cr_musterer', 10438, 'left', 8.8, rot=-20, scale=1.08); it('cr_musterwoman', 12118, 'right', 8.4, rot=10, scale=1.08)
     # gliders over the basin, below the lookout of the Zig Zag
     glide = lambda m, side, l, n, alt, r: {'kind': 'gliders', 'kit': 'mv_paraglider', 'label': 'paragliders over the basin', 'center': {'atM': m, 'side': side, 'lateralM': l}, 'count': n, 'alt': alt, 'r': r, 'spread': 60, 'speed': 8, 'bank': .26, 'bob': 12, 'scale': 1.6}
-    S['life']['movers'] = [glide(8040, 1, 330, 3, [-30, 45], 110)]; S['life'].update(eagles=4, ravens=2)
+    S['life']['movers'] = [glide(8040, 1, 330, 3, [-30, 45], [90, 150])]; S['life'].update(eagles=4, ravens=2)
     Q = lambda m, sd, l0, l1, n, pose, face, **o: {'atM': m, 'side': sd, 'lat': [l0, l1], 'alongM': o.pop('along', 8), 'count': n, 'pose': pose, 'face': face, 'kids': .1, 'look': {'shorts': .1, 'packs': .5, 'caps': .3, 'kids': .1}, **o}
     S['roadsidePeople'] = [Q(8024, 'right', 9, 14, 7, 'talk', 'away', along=16), Q(13230, 'right', 9, 14, 6, 'talk', 'away', along=14), Q(14526, 'right', 11, 17, 9, 'talk', 'away', along=24), Q(9894, 'left', 13, 16, 4, 'talk', 'around')]
     S['visitors'] = {'spots': []}
     # ---- the race: people only where it matters
     C = [q for q in S['raceDay']['crowd'] if q.get('name') not in ('The Zig Zag', 'The Zig Zag lookout', 'The last wall')]; look = [q for q in S['raceDay']['crowd'] if q.get('name') == 'The Zig Zag lookout']; S['raceDay']['crowd'] = C
+    S['raceDay']['kom'] = [{**q, 'arch': False} for q in S['raceDay']['kom']]; S['raceDay']['paint'] = [q for q in S['raceDay']['paint'] if not 14500 < q['fromM'] < 15000]
     # ---- the finish: the camera leaves the rider and looks out over the shoulder to the basin, the lake and The Remarkables
     S['finishView'] = {**S['finishView'], 'coastM': 20, 'bearingDeg': 247, 'side': 'left', 'pushM': 16, 'liftM': 13, 'pitchDeg': -4, 'arcM': 8, 'arcUpM': 4}
     S['preview'] = {'positionM': 13560, 'camera': 'chase'}

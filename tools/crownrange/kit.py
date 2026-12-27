@@ -46,7 +46,7 @@ for _n, _s in (('cr_hedgea', 3), ('cr_hedgeb', 8)): thing(_n, 900, .5)(hedge(_s)
 
 # ---------------------------------------------------------------------------------------------------------------- walls, fences
 for _k, _s in (('a', 1), ('b', 2)): thing('cr_wall' + _k, 380, 0)(lambda far, s=_s: B.drystone(M(s), 4.05, 1.12, far, SCHIST, .10, W=.70, thru=False, seed=s))
-thing('cr_lowwall', 380, 0)(lambda far: B.drystone(M(5), 4.05, .72, far, SCHIST, .06, W=.62, thru=False, seed=5))
+LOWS = ('#a29d94', '#88837b', '#b9b3a6'); thing('cr_lowwall', 420, 0)(lambda far: B.drystone(M(5), 4.05, .78, far, LOWS, .05, W=.62, thru=False, seed=5))
 @thing('cr_wallpier', 300, .2)
 def pier(far): m = M(6); R = m.R; n = 6 if not far else 2; [m.box(R.uniform(-.03, .03), 1.45 * i / n - (.4 if i == 0 else 0), R.uniform(-.03, .03), .92 - .02 * i, 1.45 / n + (.4 if i == 0 else 0), .92 - .02 * i, tint(hue(*SCHIST[:2], R.random()), 1.05), yaw=R.uniform(-.06, .06)) for i in range(n)]; m.box(0, 1.45, 0, 1.08, .14, 1.08, SCHIST[2]); return m
 @thing('cr_fence', 200, 0)

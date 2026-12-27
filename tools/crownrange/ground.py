@@ -58,8 +58,8 @@ def benches(L):
 
 def river(L):
     """the Arrow's floor at the bridge: a wide level of shingle, the stream sunk in it, banks one can see down from the road"""
-    q = np.array([way.plan(m, v) for m, v in P.ARROW]); d_ = np.r_[0, np.cumsum(np.hypot(*np.diff(q, axis=0).T))]; t = np.arange(0, d_[-1], 4.); X, Z = np.interp(t, d_, q[:, 0]), np.interp(t, d_, q[:, 1]); s = L.box(X.min() - 90, X.max() + 90, Z.min() - 90, Z.max() + 90); x, z = np.meshgrid(L.x[s[1]], L.z[s[0]]); A = L.A[s]; dd = np.hypot(x[..., None] - X, z[..., None] - Z); d = dd.min(-1); u = t[dd.argmin(-1)]
-    k = S(0, 45, u) * S(t[-1], t[-1] - 45, u); w = P.SHINGLE + 5 * np.sin(u / 23.); floor = P.ARROW_Y + .55 - 2.0 * S(9.5, 4.5, d) + .02 * d; bank = floor + .46 * np.maximum(0, d - w); B = np.where(d < w, floor, np.minimum(A, bank)); r = way.near(x, z)[0]; L.A[s] = A + (B - A) * k * S(70, 60, d) * np.where(d < w + 2, 1, S(5.5, 9, r))
+    q = np.array([way.plan(m, v) for m, v in P.ARROW]); d_ = np.r_[0, np.cumsum(np.hypot(*np.diff(q, axis=0).T))]; t = np.arange(0, d_[-1], 4.); X, Z = np.interp(t, d_, q[:, 0]), np.interp(t, d_, q[:, 1]); s = L.box(X.min() - 130, X.max() + 130, Z.min() - 130, Z.max() + 130); x, z = np.meshgrid(L.x[s[1]], L.z[s[0]]); A = L.A[s]; dd = np.hypot(x[..., None] - X, z[..., None] - Z); d = dd.min(-1); u = t[dd.argmin(-1)]
+    k = S(0, 45, u) * S(t[-1], t[-1] - 45, u); w = P.SHINGLE + 5 * np.sin(u / 23.); floor = P.ARROW_Y + .55 - 1.3 * S(9.5, 4.5, d) + .02 * d - .004 * u; bank = floor + .40 * np.maximum(0, d - w); B = np.where(d < w, floor, np.minimum(A, bank)); r = way.near(x, z)[0]; L.A[s] = A + (B - A) * k * S(125, 85, d) * np.where(d < w + 2, 1, S(5.5, 9, r))
 
 
 def banks(L):

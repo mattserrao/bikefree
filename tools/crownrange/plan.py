@@ -22,9 +22,9 @@ VIEW = dict(at=16010, b0=234., b1=274., soft=7., near=(330., 620.), far=(2700., 
 LOOKOUTS = ((8018, 25, 'right', 11.), (13228, 22, 'right', 11.), (14527, 32, 'right', 15.))
 
 # ---- the Arrow at the bridge: its bed (metre of the ride, metres right of it), how high its water lies over the sea, how wide the shingle is; the painted ground's box (north, south, west, east)
-ARROW = ((4738, -150), (4736, -100), (4731, -47), (4729, 0), (4727, 30), (4724, 69), (4716, 103), (4696, 137), (4690, 169))
+ARROW = ((4752, -235), (4744, -195), (4738, -150), (4736, -100), (4731, -47), (4729, 0), (4727, 30), (4724, 69), (4716, 103), (4696, 137), (4690, 169), (4702, 204))
 ARROW_Y, SHINGLE = 361.0, 25.
-RIVER_BOX = [-44.9742, -44.9800, 168.8480, 168.8562]
+RIVER_BOX = [-44.9736, -44.9802, 168.8478, 168.8568]
 
 # ---- the Crown Terrace: the woolshed and its yards; ground.py gives each a level seat: model, metre, side, how far from the road's middle to its middle, half its length and depth
 FARM = (('cr_woolshed', 9905, 'left', 33, 15, 12), ('cr_yards', 9862, 'left', 27, 13, 12), ('cr_implement', 9950, 'left', 34, 9, 7), ('cr_hut', 13705, 'left', 20, 6, 5))
