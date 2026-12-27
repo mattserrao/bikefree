@@ -33,7 +33,7 @@ export function bigScreen() {
     const yaw = Math.atan2(q.nx, q.nz); sheet(q.x + q.nx * .32, q.y, q.z + q.nz * .32, q.nx, q.nz, q.w, q.h); B.box(q.x, q.y, q.z, q.w + .9, q.h + .9, .5, yaw, '#14171d');
     for (const e of [-1, 1]) { B.box(q.x + q.nx * .3, q.y + e * (q.h / 2 + .3), q.z + q.nz * .3, q.w + .9, .14, .1, yaw, '#ffb066', 1.6); const x = q.x + q.nz * e * q.w * .42, z = q.z - q.nx * e * q.w * .42; B.beam([x, q.y + q.h / 2, z], [x, 30, z], .16, .16, '#3a3f49'); }
   }
-  { const y = S.y; for (const [nx, nz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const off = nx ? S.w / 2 : S.w * .275; sheet(nx * (off + .04), y, nz * (off + .04), nx, nz, nx ? S.w * .55 : S.w, S.h); } B.box(0, y, 0, S.w, S.h + .3, S.w * .55, 0, '#14171d'); B.box(0, y - S.h / 2 - .2, 0, S.w + .3, .12, S.w * .55 + .3, 0, '#ffb066', 1.4); for (const x of [-S.w / 3, S.w / 3]) B.beam([x, y + S.h / 2, 0], [x, 30.5, 0], .1, .1, '#3a3f49'); }
+  { const y = S.y; for (const [nx, nz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const off = nx ? S.w / 2 : S.w * .275; sheet(nx * (off + .04), y, nz * (off + .04), nx, nz, nx ? S.w * .55 : S.w, S.h); } B.box(0, y, 0, S.w, S.h + .3, S.w * .55, 0, '#14171d'); for (const e of [-1, 1]) { B.box(0, y - S.h / 2 - .2, e * (S.w * .275 + .1), S.w + .3, .12, .12, 0, '#ffb066', 1.6); B.box(e * (S.w / 2 + .1), y - S.h / 2 - .2, 0, .12, .12, S.w * .55 + .3, 0, '#ffb066', 1.6); } for (const x of [-S.w / 3, S.w / 3]) B.beam([x, y + S.h / 2, 0], [x, 30.5, 0], .1, .1, '#3a3f49'); }
   const q = new THREE.BufferGeometry(); q.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); q.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); q.setIndex(I);
   const shown = new THREE.Mesh(q, face), shell = buildMaterial({ rough: .5, key: 'kit', wash: .4 }); shown.name = 'velodrome-screens'; shown.matrixAutoUpdate = false; g.add(shown, B.mesh(shell, 'velodrome-screen-frames'));
   return { group: g, map: tex, draw(d) { drawBoard(cv.getContext('2d'), d); tex.needsUpdate = true; }, dispose() { tex.dispose(); face.dispose(); shell.dispose(); q.dispose(); } };
@@ -59,9 +59,10 @@ export function lapBoard() {
   const g = new THREE.Group(); g.name = 'velodrome-lap-board';
   const t = trackAt(FINISH_S), p = surfaceAt(FINISH_S, TRACK.width / 2 + 1.4);
   const board = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 1.6), face); board.position.set(0, 3.2, 0);
-  const back = new THREE.Mesh(new THREE.BoxGeometry(1.7, 1.7, .08), post); back.position.set(0, 3.2, -.05);
-  const pole = new THREE.Mesh(new THREE.CylinderGeometry(.06, .06, 3.2, 8), post); pole.position.y = 1.6;
+  const back = new THREE.Mesh(new THREE.BoxGeometry(1.7, 1.7, .08), post); back.position.set(0, 3.2, -.10);
+  const pole = new THREE.Mesh(new THREE.CylinderGeometry(.06, .06, 3.2, 8), post); pole.position.set(0, 1.6, -.24);   // (behind the board, clear of its figures)
   const bell = new THREE.Mesh(new THREE.SphereGeometry(.22, 14, 10, 0, Math.PI * 2, 0, Math.PI * .62), bellMat); bell.position.set(.55, 4.25, 0); bell.rotation.x = Math.PI;
+  for (const m of [board, back]) { m.scale.setScalar(1.45); m.position.y = 3.5; } bell.position.y = 4.95; pole.scale.y = 1.2; pole.position.y = 1.92;   // ([velodrome treatment] large enough to read from the last bend)
   g.add(board, back, pole, bell);
   g.position.set(p.x, p.y, p.z); g.lookAt(p.x - t.hx, p.y, p.z - t.hz);   // (facing the riders coming to the line)
   let ring = 0, last = '';
@@ -91,8 +92,8 @@ export function markings() {
   for (const s of [FINISH_S, FINISH_S + LAP_M / 2]) quad(s + 2.4, s + 2.55, -W, W, red);  // the pursuit lines (each rider's start, half a lap apart)
   for (let s = 0; s < LAP_M; s += ARENA_KIT.marks.everyM) {                               // every 50 m: a tick on both edges, longer every 250
     const long = s % 250 === 0 ? 1.1 : .55;
-    quad(FINISH_S + s - .05, FINISH_S + s + .05, -W + .55, -W + .55 + long, black);
-    quad(FINISH_S + s - .05, FINISH_S + s + .05, W - .55 - long, W - .55, black);
+    quad(FINISH_S + s - .05, FINISH_S + s + .05, -W + .84, -W + .84 + long, black);
+    quad(FINISH_S + s - .05, FINISH_S + s + .05, W - .84 - long, W - .84, black);
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(pos), 3)); g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(col), 3));

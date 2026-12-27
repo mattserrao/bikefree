@@ -89,7 +89,7 @@ export function barriers(ads) {
       if (kind < .5) { float L = 6.4 * 1.0, x = vU.x / L, id = floor(x), u = right > .5 ? 1. - fract(x) : fract(x), r = mod(id * 5. + right * 3., 12.); if (hw21(vec2(id, 9. + right)) < .17) r = 11.; float lo = .07;
         vec2 gx = vec2(dFdx(vU.x), dFdy(vU.x)) / L, gy = vec2(dFdx(vU.y), dFdy(vU.y)) / 12.; vec3 a = textureGrad(uAds, vec2(u, 1. - (r + 1. - clamp((vU.y - lo) / (1. - lo - .08), .004, .996)) / 12.), vec2(gx.x, gy.x), vec2(gx.y, gy.y)).rgb;
         float fy = fwidth(vU.y) + 1e-4; a = mix(a, vec3(.03), clamp((lo - vU.y) / fy + .5, 0., 1.)); a = mix(a, vec3(.03), clamp((vU.y - .925) / fy + .5, 0., 1.)); a *= 1. - .5 * clamp((.03 - min(fract(x), 1. - fract(x)) * L) / (fwidth(vU.x) + 1e-4) + .5, 0., 1.) * smoothstep(.6, .1, fwidth(vU.x)); alb = a * .9; glow = a * (.16 + .10 * uGala); }
-      else if (kind < 1.5) { alb = vec3(.10, .11, .13); rough = .3; } else { alb = vec3(.085, .09, .105); }` });
+      else if (kind < 1.5) { alb = vec3(.10, .11, .13); rough = .3; } else { alb = mix(vec3(.30, .17, .085), vec3(.24, .135, .066), step(.5, fract(vU.x / 1.2))); rough = .7; }` });
   const mesh = new THREE.Mesh(g, m); mesh.name = 'velodrome-barriers'; mesh.receiveShadow = true; mesh.castShadow = true; mesh.matrixAutoUpdate = false; return mesh;
 }
 
@@ -115,12 +115,14 @@ export function bridge(B, team = null) {
     B.beam(at(LOWER, -L + .4, f - d * .16, T.ceiling - .28), at(LOWER, L - .4, f - d * .16, T.ceiling - .28), .12, .12, '#ffc27a', 5); B.beam(at(LOWER, -L + .4, f - d * .05, 1.32), at(LOWER, L - .4, f - d * .05, 1.32), .05, .05, '#ff9a4a', 2.6);
   }
   for (const e of [-1, 1]) B.beam(at(LOWER, e * (L + .16), -w, T.top - .56), at(LOWER, e * (L + .16), w, T.top - .56), .2, 1.24, '#23262d');
+  // over the crest of the bridge: three hoops of bent timber, each with a thread of light, the lap's high point
+  for (const [a, h] of [[-4.2, 5.1], [0, 5.9], [4.2, 5.1]]) { const w2 = W + .62, y0 = TRACK.bridgeH - .4, N = 18, q = (k, r = 1) => { const t = Math.PI * k / N; return at(UPPER, a, Math.cos(t) * w2 * r, y0 + .4 + Math.sin(t) ** .72 * h * r); }; for (let k = 0; k < N; k++) { B.beam(q(k), q(k + 1), .34, .42, '#c49a66', .02); B.beam(q(k, .955), q(k + 1, .955), .09, .07, '#ffc27a', 3.2); } }
   // the gate at each mouth: two pylons with a line of light, a lintel under the lit board
-  for (const e of [-1, 1]) for (const d of [-1, 1]) { const m = (k, y) => at(LOWER, e * (L + .35), d * (w + k), y); B.beam(m(.38, 0), m(.38, 7.7), .72, .72, '#8d6439'); for (const k of [.02, .74]) B.beam([m(k, .3)[0] + LOWER.x * e * .38, .3, m(k, .3)[2] + LOWER.z * e * .38], [m(k, .3)[0] + LOWER.x * e * .38, 7.5, m(k, .3)[2] + LOWER.z * e * .38], .07, .07, '#ffb35c', 3.4); B.beam(m(.38, 7.7), m(.38, 7.95), .95, .95, '#ffcf90', 1.6); }
+  for (const e of [-1, 1]) for (const d of [-1, 1]) { const m = (k, y) => at(LOWER, e * (L + .35), d * (w + k), y); B.beam(m(.38, 0), m(.38, 7.7), .72, .72, '#8d6439'); for (const k of [.02, .74]) for (const f of [-1, 1]) B.beam([m(k, .3)[0] + LOWER.x * f * .38, .3, m(k, .3)[2] + LOWER.z * f * .38], [m(k, .3)[0] + LOWER.x * f * .38, 7.5, m(k, .3)[2] + LOWER.z * f * .38], .07, .07, '#ffb35c', 3.4); B.beam(m(.38, 7.7), m(.38, 7.95), .95, .95, '#ffcf90', 1.6); }
   // frames of glued timber, close and even
   for (let a = -L + .9; a < L; a += 3.3) { for (const d of [-1, 1]) { B.beam(at(LOWER, a, d * (T.halfW - .1), 0), at(LOWER, a, d * (T.halfW - .1), T.ceiling - .6), .24, .2, pale); B.beam(at(LOWER, a, d * (T.halfW - .1), T.ceiling - .75), at(LOWER, a, d * (T.halfW - 1.1), T.ceiling - .1), .24, .24, pale); } B.beam(at(LOWER, a, -T.halfW + .9, T.ceiling - .12), at(LOWER, a, T.halfW - .9, T.ceiling - .12), .24, .24, pale); }
   // rails round the fans' floor
-  for (const d of [-1, 1]) for (let a = -L; a < L; a += 1.5) { const u = at(LOWER, a, d * w, 0), v = at(LOWER, a + 1.5, d * w, 0), near = (x, z) => Math.abs(x * UPPER.rx + z * UPPER.rz) < W + .5; if (near(u[0], u[2]) || near(v[0], v[2])) continue; u[1] = v[1] = T.top + 1.05; B.beam(u, v, .07, .07, '#c9ccd2'); u[1] = v[1] = T.top + .55; B.beam(u, v, .03, .9, '#1b2230'); }
+  for (const d of [-1, 1]) for (let a = -L; a < L; a += 1.5) { const u = at(LOWER, a, d * w, 0), v = at(LOWER, a + 1.5, d * w, 0), near = (x, z) => Math.abs(x * UPPER.rx + z * UPPER.rz) < W + .5; if (near(u[0], u[2]) || near(v[0], v[2])) continue; u[1] = v[1] = T.top + 1.05; B.beam(u, v, .07, .07, '#c9ccd2'); u[1] = v[1] = T.top + .55; B.beam(u, v, .03, .9, d < 0 ? '#c8452c' : '#2a4fa0', .08); }
 }
 /** The bridge's two lit boards over the tunnel's mouths: the lap's clock towards who comes, the arena's name behind. → { mesh, draw(text) } */
 export function portal() {

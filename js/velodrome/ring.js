@@ -37,7 +37,7 @@ export function ringAt(u, d, out = {}) {
 }
 
 /** How high the first row's floor lies: over the barrier on the straights, up with the banking in the bends. */
-export const standBase = (s) => .85 + (TRACK.width * Math.sin(bankAt(s).bank));
+export const standBase = (s) => 1.12 + (TRACK.width * Math.sin(bankAt(s).bank));
 /** The barrier's height: the inner one low, so the infield shows; both full over the bridge and on the lower straight near it. */
 export function barrierH(side, s) {
   s = wrap(s); let u = Math.abs(s - BRIDGE_S), v = Math.min(s, LAP_M - s); const b = bankAt(s), ease = (x) => { const t = Math.max(0, Math.min(1, x)); return t * t * (3 - 2 * t); };

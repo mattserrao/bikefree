@@ -37,7 +37,7 @@ export function indoor(mat, o = {}) {
     let f = sh.fragmentShader.replace(anchor('#include <common>'), `#include <common>\n${HALL_GLSL}\nvarying vec3 vW; vec3 hKey = vec3(0.), hRaw = vec3(0.), glow = vec3(0.); float wash = .45, house = 1.;\n${o.pars || ''}`)
       // the lamps: none of them reaches into the tunnel
       .replace(anchor('#include <lights_fragment_begin>'), THREE.ShaderChunk.lights_fragment_begin
-        .replace(anchor('getDirectionalLightInfo( directionalLight, directLight );'), 'getDirectionalLightInfo( directionalLight, directLight ); directLight.color *= uHouse * house * (1. - .985 * inTunnel(vW)); hRaw = hKey = directLight.color;')
+        .replace(anchor('getDirectionalLightInfo( directionalLight, directLight );'), 'getDirectionalLightInfo( directionalLight, directLight ); directLight.color *= uHouse * house * (.80 + .26 * vn2(vW.xz / 11. + 3.7)) * (1. - .985 * inTunnel(vW)); hRaw = hKey = directLight.color;')
         .replace(/(\? getShadow\( directionalShadowMap[^;]*;)/, '$1\n hKey = directLight.color;'))
       .replace(anchor('#include <lights_fragment_end>'), `#include <lights_fragment_end>
         { vec3 N = inverseTransformDirection(normal, viewMatrix), D = material.diffuseColor * RECIPROCAL_PI; float tun = inTunnel(vW), shade = hRaw.g > 1e-4 ? clamp(hKey.g / hRaw.g, 0., 1.) : 1., open = mix(1., .10, tun) * mix(.13, 1., uHouse);
