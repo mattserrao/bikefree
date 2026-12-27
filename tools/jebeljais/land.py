@@ -19,7 +19,7 @@ def apply(S, api):
     for n, s, kd, t in P.WALLS: foot(t[1][0], t[-2][0], s, lambda m: float(P.side(m, t, 1)) - 1.5, 1.0)
     # great blocks that came down: thick at the balcony, a few everywhere on the mountain's side
     for m in np.arange(13800, 17300, 34):
-        s = W.uphill(m); g_ = 1 if s == 'right' else -1; flat(m, s) or abs(W.beside(m, 17 * g_) - W.beside(m, 11 * g_)) > 3.2 or any(a - 12 < m < b + 12 and q == s for a, b, q in P.CUTS) or any(t[0][0] < m < t[-1][0] and q == s for _, q, _, t in P.WALLS) or R.random() < .6 and S['place'].append(api['put'](f"jais_grigia{R.choice('abe')}_vrachosbeds", int(m), s, round(R.uniform(11.5, 21), 1), rot=R.randrange(360), scale=round(R.uniform(.24, .52), 2), clearM=2, unlessBuilt=0))
+        s = W.uphill(m); g_ = 1 if s == 'right' else -1; flat(m, s) or abs(W.beside(m, 17 * g_) - W.beside(m, 11 * g_)) > 3.2 or any(a - 12 < m < b + 12 and q == s for a, b, q in P.CUTS) or any(t[0][0] < m < t[-1][0] and q == s for _, q, _, t in P.WALLS) or R.random() < .78 and S['place'].append(api['put'](f"jais_grigia{R.choice('abe')}_vrachosbeds", int(m), s, round(R.uniform(11.5, 21), 1), rot=R.randrange(360), scale=round(R.uniform(.24, .52), 2), clearM=2, unlessBuilt=0))
     for m in np.arange(5500, 25800, 88):
         s = W.uphill(m); flat(m, s) or 13800 < m < 17300 or R.random() < .5 and it(f'{part(m)[3]}{R.randrange(3)}', m, s, R.uniform(9, 20), scale=round(R.uniform(.6, 1.2), 2), rot=R.randrange(360), up=-.3)
     for m, s in ((14330, 'right'), (17060, 'left')): W.beside(m, 16 * (1 if s == 'right' else -1)) < 3.5 and S['place'].append(api['put']('jais_grigiab_vrachosbeds', m, s, 13, rot=20, scale=.6, clearM=2, unlessBuilt=0))
@@ -48,7 +48,7 @@ def apply(S, api):
     for a, b, s, *_ in P.BENCHES:
         if b < 4950: T += [row(a + 4, b - 2, 27 if b - a > 80 else 22, s, PALM, 8.5, scale=1.0), row(a + 6, b - 4, 33 if b - a > 80 else 28, s, PALM, 10, scale=1.05)]
     T += [row(11165, 11318, 34, 'left', THORN, 34, scale=1.), row(11180, 11300, 9.4, 'left', ('dattier1',), 58, scale=.85)]
-    for m in range(5700, 26000, 640): s = W.uphill(m); flat(m, s, 20) or T.append(row(m, m + 60, 12 + m % 7, s, THORN, 40, scale=.8, gap=.2))
+    for m in range(5700, 26000, 440): s = W.uphill(m); flat(m, s, 20) or T.append(row(m, m + 60, 12 + m % 7, s, THORN, 40, scale=.8, gap=.2))
     V = S['vegetation']; V['zones'].update(town={'dattier': 1}, broadleaf={'genevrier': 1}, bands=[{'mix': {'tamaris': 1}}], conifer={'tamaris': 1}); V.update(forestDensity=0, vergeDensity=.12); V['zones'] = json.loads(json.dumps(V['zones']).replace('"gres0"', '"seche"').replace('"gres1"', '"alfa"'))      # (the pack's stones are red sandstone: orange balls on grey rock. This road's stones are the scrub's)
     S['farLand']['tone'] = '#8f8a82'; S['treeTileM'] = 640
     S['life'] = {k: v for k, v in S['life'].items() if k not in ('goats', 'moments', 'movers')}; S['noHerds'] = True
