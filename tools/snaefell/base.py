@@ -19,6 +19,8 @@ def apply(S, api):
     for q in R['crowd']:
         if q['name'] == 'Creg-ny-Baa': q['toM'] = 17148      # (the yard itself is open: people stand among the motorbikes)
     keep = lambda q: any(c['fromM'] - 40 < q['fromM'] < c['toM'] + 40 for c in R['crowd']); R['paint'] = [q for q in R['paint'] if keep(q)]; R['paintWords'] = [w for w in R['paintWords'] if w not in ('CREG-NY-BAA', 'ALLEZ ALLEZ')]
+    for q in P:
+        if q['asset'] == 'sn_cottage': q.update(atM=16372, lateralM=17)      # (on its own level ground)
     for b in S['boards']: b['front'] = True
     S['boards'] = [b for b in S['boards'] if b.get('title') not in ('The Black Hut', 'The top of the road', 'Bedstead')]
     import old_town      # (Ramsey and Onchan: clean limewash, lamps that follow the evening)

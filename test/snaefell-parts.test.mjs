@@ -9,8 +9,8 @@ import { SCENE_FIELDS } from '../js/world/toolbox/scene-schema.js';
 
 const text = (p) => readFileSync(new URL('../' + p, import.meta.url), 'utf8'), S = JSON.parse(text('routes/scenes/snaefell.json'));
 test('gorse and ling: near and far kinds, light enough, only on this route', () => {
-  const x = { place: ENGINE_ROUTES.snaefell }; for (const [k, most] of [['whin', 2600], ['ling', 200]]) { const L = MORE_MOOR[k](x); assert.equal(L.length, 2); for (const q of L) { const t = q.build.i.length / 3; assert.ok(t > 10 && t < most, `${q.name} ${t}`); assert.ok(!q.shadow); } assert.ok(L[0].far.build.i.length < L[0].build.i.length); }
-  assert.deepEqual(Object.entries(ENGINE_ROUTES).filter(([, r]) => r.under?.more?.includes('whin') || r.moor).map(([id]) => id), ['snaefell']);
+  const x = { place: ENGINE_ROUTES.snaefell.ground }; for (const [k, most] of [['whin', 2600], ['ling', 200]]) { const L = MORE_MOOR[k](x); assert.equal(L.length, 2); for (const q of L) { const t = q.build.i.length / 3; assert.ok(t > 10 && t < most, `${q.name} ${t}`); assert.ok(!q.shadow); } assert.ok(L[0].far.build.i.length < L[0].build.i.length); }
+  assert.deepEqual(Object.entries(ENGINE_ROUTES).filter(([, r]) => r.under?.more?.includes('whin') || r.ground?.moor).map(([id]) => id), ['snaefell']);
 });
 test('the Loaghtan stands in the scene, the tram has no smoke, the flags are the race’s own', () => {
   assert.ok(ANIMALS.loaghtan.build); assert.ok(S.herdSpots.some((h) => h.kind === 'loaghtan')); assert.equal(S.linesideTrain.smoke, false); assert.ok(SCENE_FIELDS.raceDay.keys.includes('poleFlag') && S.raceDay.poleFlag);

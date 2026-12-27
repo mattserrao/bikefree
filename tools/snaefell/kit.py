@@ -105,9 +105,9 @@ def _(far):      # the Bungalow: a green and cream station of boards and tin, a 
         for i in range(26): m.box(-W / 2 + .25 + i * .48, .45, -D / 2 - .045, .03, 2.7, .03, tint(CREAM, .9))
     for i, x in enumerate((-4.9, -2.9, -.9, 1.1, 3.1, 5.1)):
         if i == 2: m.box(x, .45, -D / 2 - .06, 1.15, 2.2, .10, '#7a2620'); continue
-        m.box(x, 1.45, -D / 2 - .05, 1.25, 1.25, .10, WHITE); m.box(x, 1.53, -D / 2 - .08, 1.09, 1.09, .08, '#ffd98c', glow=.8, gloss=.5); m.box(x, 1.53, -D / 2 - .125, .05, 1.09, .02, WHITE); m.box(x, 2.05, -D / 2 - .125, 1.09, .05, .02, WHITE)
+        m.box(x, 1.45, -D / 2 - .05, 1.25, 1.25, .10, WHITE); m.box(x, 1.53, -D / 2 - .08, 1.09, 1.09, .08, '#f2a94e', glow=.8, gloss=.5); m.box(x, 1.53, -D / 2 - .125, .05, 1.09, .02, WHITE); m.box(x, 2.05, -D / 2 - .125, 1.09, .05, .02, WHITE)
     for s in (-1, 1):
-        m.quad((-W / 2 - .5, 3.05, s * (D / 2 + .5)), (W / 2 + .5, 3.05, s * (D / 2 + .5)), (W / 2 + .5, 4.75, 0), (-W / 2 - .5, 4.75, 0), '#7a2a24', both=True); x = s * W / 2; m.quad((x, 3.1, -D / 2), (x, 3.1, D / 2), (x, 4.7, .02), (x, 4.7, -.02), CREAM, both=True); m.box(x, 1.5, 0, .10, 1.2, 1.1, '#ffd98c', glow=.8)
+        m.quad((-W / 2 - .5, 3.05, s * (D / 2 + .5)), (W / 2 + .5, 3.05, s * (D / 2 + .5)), (W / 2 + .5, 4.75, 0), (-W / 2 - .5, 4.75, 0), '#7a2a24', both=True); x = s * W / 2; m.quad((x, 3.1, -D / 2), (x, 3.1, D / 2), (x, 4.7, .02), (x, 4.7, -.02), CREAM, both=True); m.box(x, 1.5, 0, .10, 1.2, 1.1, '#f2a94e', glow=.8)
     m.quad((-W / 2 - .3, 3.05, -D / 2 - .1), (-W / 2 - .3, 2.72, -D / 2 - 2.5), (W / 2 + .3, 2.72, -D / 2 - 2.5), (W / 2 + .3, 3.05, -D / 2 - .1), '#d9d4c6', both=True); [m.rod((x, .45, -D / 2 - 2.35), (x, 2.74, -D / 2 - 2.35), .06, .06, 6, GREEN) for x in np.linspace(-W / 2, W / 2, 6)]
     for x in (-3.6, 3.6): m.box(x, .45, -D / 2 - .75, 1.8, .45, .5, TEAK); m.ball(x, 2.62, -D / 2 - 1.3, .13, '#fff0c4', 8, glow=1)
     m.box(0, 2.78, -D / 2 - 2.52, 4.9, .86, .08, GREEN); board(m, 0, 2.86, 4.6, .72, ('BUNGALOW',), GREEN, CREAM, far, .42, z=-D / 2 - 2.62); m.box(3.9, 4.0, .6, .6, 1.5, .6, '#8a4a38'); return m
@@ -125,7 +125,7 @@ def thatched(far, W=8.6, D=4.4, H=2.25, seed=1, lit=(1, 0, 1), door=GREEN):     
         for i in range(9):
             x = x0 + .4 + (x1 - x0 - .8) * i / 8; [m.rod((x, ya + .03, za), (x, yb + .03, zb), .018, .018, 3, '#6b5a3a') for (za, ya), (zb, yb) in zip(pts, pts[1:])]
         for y_ in (2, 4, 6): z_, h_ = pts[y_]; m.rod((x0, h_ + .04, z_), (x1, h_ + .04, z_), .018, .018, 3, '#6b5a3a')
-    for i, x in enumerate((-W * .32, W * .16, W * .36)): m.box(x, .95, -D / 2 - .01, .92, .86, .06, '#55585a'); m.box(x, 1.0, -D / 2 - .035, .78, .74, .06, '#ffd790' if lit[i] else '#2a3238', glow=.75 * lit[i], gloss=.6); m.box(x, 1.0, -D / 2 - .07, .05, .74, .02, WHITE); m.box(x, 1.35, -D / 2 - .07, .78, .05, .02, WHITE)
+    for i, x in enumerate((-W * .32, W * .16, W * .36)): m.box(x, .95, -D / 2 - .01, .92, .86, .06, '#55585a'); m.box(x, 1.0, -D / 2 - .035, .78, .74, .06, '#f2a94e' if lit[i] else '#2a3238', glow=.75 * lit[i], gloss=.6); m.box(x, 1.0, -D / 2 - .07, .05, .74, .02, WHITE); m.box(x, 1.35, -D / 2 - .07, .78, .05, .02, WHITE)
     m.box(-W * .08, 0, -D / 2 - .03, 1.0, 1.95, .08, door); m.box(-W * .08, -.05, -D / 2 - .5, 1.4, .12, .9, '#77787a'); [m.box(s * (W / 2 - .55), H + 1.1, 0, .75, 1.25, .75, w) for s in (-1, 1)]; [m.box(s * (W / 2 - .55), H + 2.35, 0, .86, .10, .86, '#55585a') for s in (-1, 1)]
     return m
 thing('sn_thatcha', 700, .4)(lambda far: thatched(far)); thing('sn_thatchb', 700, .4)(lambda far: thatched(far, 11.4, 4.6, 2.3, 2, (0, 1, 1), RED))
@@ -138,9 +138,9 @@ def farmhouse(far, seed=1, bays=3, lit=(1, 0, 0, 1, 1, 0)):      # two floors, s
         x = (i - (bays - 1) / 2) * 2.9
         for j, y in enumerate((.95, 3.25)):
             if j == 0 and i == bays // 2: m.box(x, 0, -D / 2 - .55, 1.7, 2.45, 1.1, w); m.quad((x - 1.0, 2.4, -D / 2), (x - 1.0, 2.4, -D / 2 - 1.3), (x, 3.0, -D / 2 - 1.3), (x, 3.0, -D / 2), SLATE, both=True); m.quad((x + 1.0, 2.4, -D / 2), (x + 1.0, 2.4, -D / 2 - 1.3), (x, 3.0, -D / 2 - 1.3), (x, 3.0, -D / 2), SLATE, both=True); m.box(x, 0, -D / 2 - 1.12, .98, 2.05, .06, (GREEN, RED, '#2f4a6b')[seed % 3]); continue
-            q = lit[(i * 2 + j + seed) % 6]; m.box(x, y, -D / 2 - .02, 1.16, 1.42, .06, '#d6d0c0' if w == WHITE else WHITE); m.box(x, y + .06, -D / 2 - .05, .98, 1.28, .05, '#ffd790' if q else '#2b343b', glow=.75 * q, gloss=.6); m.box(x, y + .06, -D / 2 - .085, .05, 1.28, .02, WHITE); m.box(x, y + .68, -D / 2 - .085, .98, .05, .02, WHITE)
+            q = lit[(i * 2 + j + seed) % 6]; m.box(x, y, -D / 2 - .02, 1.16, 1.42, .06, '#d6d0c0' if w == WHITE else WHITE); m.box(x, y + .06, -D / 2 - .05, .98, 1.28, .05, '#f2a94e' if q else '#2b343b', glow=.75 * q, gloss=.6); m.box(x, y + .06, -D / 2 - .085, .05, 1.28, .02, WHITE); m.box(x, y + .68, -D / 2 - .085, .98, .05, .02, WHITE)
             m.box(x, y, D / 2 + .02, 1.0, 1.3, .06, '#2b343b', gloss=.6)
-    for s in (-1, 1): m.box(s * (W / 2 + .02), 3.3, 1.2, .06, 1.2, .9, '#2b343b', gloss=.6); m.box(s * (W / 2 + .02), 1.0, -1.1, .06, 1.2, .9, '#ffd790', glow=.6, gloss=.6)
+    for s in (-1, 1): m.box(s * (W / 2 + .02), 3.3, 1.2, .06, 1.2, .9, '#2b343b', gloss=.6); m.box(s * (W / 2 + .02), 1.0, -1.1, .06, 1.2, .9, '#f2a94e', glow=.6, gloss=.6)
     return m
 for n_, a_ in (('sn_farma', (1, 3)), ('sn_farmb', (2, 4)), ('sn_farmc', (3, 3))): thing(n_, 900, .4)(lambda far, a=a_: farmhouse(far, *a))
 
@@ -150,7 +150,21 @@ def _(far):      # a shooting hut of black boards on the open moor, a stove pipe
     m = M(41); W, D, H = 5.6, 3.6, 2.3; m.box(0, -.5, 0, W, H + .5, D, '#2e2f31')
     if not far: [m.box(-W / 2 + .2 + i * .31, 0, -D / 2 - .02, .03, H, .03, '#1f2021') for i in range(18)]
     for s in (-1, 1): m.quad((-s * (W / 2 + .3), H - .08, s * (D / 2 + .3)), (s * (W / 2 + .3), H - .08, s * (D / 2 + .3)), (s * (W / 2 + .3), H + 1.15, 0), (-s * (W / 2 + .3), H + 1.15, 0), '#7b3a30', both=True); x = s * W / 2; m.quad((x, H - .05, -D / 2), (x, H - .05, D / 2), (x, H + 1.1, .02), (x, H + 1.1, -.02), '#2e2f31', both=True)
-    m.box(-1.1, 0, -D / 2 - .05, 1.0, 1.95, .08, WHITE); m.box(1.1, .95, -D / 2 - .04, 1.2, .9, .08, WHITE); m.box(1.1, 1.02, -D / 2 - .07, 1.04, .76, .06, '#ffd790', glow=.85); m.box(1.1, 1.02, -D / 2 - .105, .05, .76, .02, WHITE); m.lathe(1.9, H + .5, .5, [(.09, 0), (.09, 1.3), (.15, 1.32), (.15, 1.5)], 8, '#4a4b4d'); m.box(2.35, 0, -D / 2 - .7, 1.5, .45, .5, TEAK); return m
+    m.box(-1.1, 0, -D / 2 - .05, 1.0, 1.95, .08, WHITE); m.box(1.1, .95, -D / 2 - .04, 1.2, .9, .08, WHITE); m.box(1.1, 1.02, -D / 2 - .07, 1.04, .76, .06, '#f2a94e', glow=.85); m.box(1.1, 1.02, -D / 2 - .105, .05, .76, .02, WHITE); m.lathe(1.9, H + .5, .5, [(.09, 0), (.09, 1.3), (.15, 1.32), (.15, 1.5)], 8, '#4a4b4d'); m.box(2.35, 0, -D / 2 - .7, 1.5, .45, .5, TEAK); return m
+
+
+@thing('sn_tholtan', 420, .4)
+def _(far):      # an old crofter's house without its roof: two gables, a hearth open to the sky, stones and nettles in the door
+    from britain.kit import SLATE as A, SLATED as B, SLATEL as C
+    m = M(43); W, D = 9.0, 4.8
+    def side(x0, z0, x1, z1, top, seed):
+        L = math.hypot(x1 - x0, z1 - z0); q = M(seed); drystone(q, L, 3.0, far, (A, B, C), .35, top=top, W=.62, thru=False, seed=seed); a = math.atan2(z1 - z0, x1 - x0); c, s = math.cos(a), math.sin(a); V = np.array(q.V); N = np.array(q.N); T = lambda P, o: np.c_[P[:, 0] * c - P[:, 2] * s + o * (x0 + x1) / 2, P[:, 1], P[:, 0] * s + P[:, 2] * c + o * (z0 + z1) / 2]; m.add(T(V, 1), T(N, 0), np.array(q.C), q.I)
+    side(W / 2, -D / 2, 1.0, -D / 2, lambda x: .85 - .25 * abs(math.sin(x * 2.1)), 1); side(-.2, -D / 2, -W / 2, -D / 2, lambda x: .62 + .25 * math.sin(x * 1.7), 2); side(-W / 2, D / 2, W / 2, D / 2, lambda x: .80 - .3 * abs(math.sin(x * 1.1 + 1)), 3)
+    for s in (-1, 1):
+        n = 9 if not far else 4
+        for j in range(n): y = 4.9 * j / n; h = 4.9 / n; w = D + .5 if y < 2.7 else max(.7, (D + .5) * (1 - (y - 2.7) / 2.5)); m.box(s * W / 2 + .02 * (j % 2), y - .4 * (j == 0), 0, .72, h + .4 * (j == 0) - .03, w, hue(A, C, m.R.random() * .8))
+        m.box(s * W / 2, 4.6, 0, .95, 1.1, .95, hue(B, A, .5))
+    m.box(W / 2 - .42, .1, 0, .3, 1.1, 1.3, '#1d1e20'); [lump(m, (m.R.uniform(-1.5, 2.5), .05, -D / 2 - m.R.uniform(.5, 1.6)), (.34, .26, .3), 40 + i, 6, hue(A, C, m.R.random()), None, .2) for i in range(7 if not far else 0)]; return m
 
 
 @thing('sn_peat', 160, .3)
@@ -233,8 +247,8 @@ def seafront(far, seed=1):      # 58 m of the front at Douglas: tall boarding ho
         m.box(cx - 1.55, H - 1, -D / 2 - .5, 2.6, 2.2, 1.2, hue(c, '#ffffff', .35)); m.quad((cx - 3.0, H + 1.2, -D / 2 - 1.2), (cx - .1, H + 1.2, -D / 2 - 1.2), (cx - .7, H + 2.6, -1.5), (cx - 2.4, H + 2.6, -1.5), SLATE, both=True); m.box(x + .3, H + 1.6, 1.2, .8, 2.4, 1.6, c)
         for j in range(5):
             y = .6 + j * 3.05
-            for q, X in enumerate((cx - 1.8, cx + 1.8)): m.box(X, y + .1, D / 2 + .03, 1.1, 1.6, .06, '#ffd28a' if (i + j * 3 + q * 2 + seed) % 4 == 0 else '#38444c', glow=.9 if (i + j * 3 + q * 2 + seed) % 4 == 0 else 0, gloss=.5)      # (the back)
-            for q, X in enumerate((cx - 1.55, cx + 1.75)): on = (i * 3 + j * 5 + q * 7 + seed) % 5 < 3; m.box(X, y, -D / 2 - (1.42 if q == 0 else .03), 1.9 if q == 0 else 1.15, 1.75, .06, '#ffd28a' if on else '#38444c', glow=.9 if on else 0, gloss=.5)
+            for q, X in enumerate((cx - 1.8, cx + 1.8)): m.box(X, y + .1, D / 2 + .03, 1.1, 1.6, .06, '#f2a94e' if (i + j * 3 + q * 2 + seed) % 4 == 0 else '#38444c', glow=.9 if (i + j * 3 + q * 2 + seed) % 4 == 0 else 0, gloss=.5)      # (the back)
+            for q, X in enumerate((cx - 1.55, cx + 1.75)): on = (i * 3 + j * 5 + q * 7 + seed) % 5 < 3; m.box(X, y, -D / 2 - (1.42 if q == 0 else .03), 1.9 if q == 0 else 1.15, 1.75, .06, '#f2a94e' if on else '#38444c', glow=.9 if on else 0, gloss=.5)
         x += w
     return m
 for i_ in (1, 2, 3): thing(f'sn_front{i_}', 5200, 1.)(lambda far, s=i_: seafront(far, s))
@@ -246,7 +260,7 @@ def row(far, seed=1):      # a street of eight small houses, two floors, 44 m; s
         c = cols[(i * 3 + seed) % 5]; cx = x + w / 2; h = H + (i * 5 + seed) % 3 * .35; m.box(cx, -4, 0, w, h + 4, D, c); m.quad((x, h, -D / 2 - .2), (x + w, h, -D / 2 - .2), (x + w, h + 2.4, 0), (x, h + 2.4, 0), SLATE, both=True); m.quad((x + w, h, D / 2 + .2), (x, h, D / 2 + .2), (x, h + 2.4, 0), (x + w, h + 2.4, 0), SLATE, both=True); m.box(x + .5, h + 1.2, 0, .8, 2.2, 1.0, c)
         for s in (0, w): m.quad((x + s, h, -D / 2), (x + s, h, D / 2), (x + s, h + 2.35, .02), (x + s, h + 2.35, -.02), c, both=True)
         for sd in (-1, 1):
-            for q, (X, y) in enumerate(((cx - 1.3, 3.3), (cx + 1.3, 3.3), (cx + 1.3, .8))): on = (i * 3 + q * 2 + sd + seed) % 5 < 2; m.box(X, y, sd * (D / 2 + .02), 1.1, 1.35, .06, '#ffd28a' if on else '#36424a', glow=.9 if on else 0, gloss=.5)
+            for q, (X, y) in enumerate(((cx - 1.3, 3.3), (cx + 1.3, 3.3), (cx + 1.3, .8))): on = (i * 3 + q * 2 + sd + seed) % 5 < 2; m.box(X, y, sd * (D / 2 + .02), 1.1, 1.35, .06, '#f2a94e' if on else '#36424a', glow=.9 if on else 0, gloss=.5)
             m.box(cx - 1.3, 0, sd * (D / 2 + .02), 1.0, 2.1, .06, (GREEN, RED, '#2f4a6b')[(i + seed) % 3])
         x += w
     return m
@@ -254,7 +268,7 @@ for i_ in (1, 2): thing(f'sn_row{i_}', 4000, 1.)(lambda far, s=i_: row(far, s))
 
 
 @thing('sn_lighthouse', 6000, 1.)
-def _(far): m = M(80); s = 18 if not far else 10; m.lathe(0, -2, 0, [(3.3, 0), (3.1, 3), (2.4, 18), (2.4, 18.2), (3.1, 18.6), (3.1, 19.1)], s, WHITE); m.lathe(0, 17.1, 0, [(1.7, 0), (1.7, 2.6)], s, '#fff2c0', 1, .7); m.lathe(0, 19.7, 0, [(2.1, 0), (1.5, 1.0), (.2, 1.7), (.2, 2.4)], s, '#2b2f33'); m.box(9, -2, 2, 9, 6, 6, WHITE); m.quad((4.3, 4, -1.2), (13.7, 4, -1.2), (13.7, 6.2, 2), (4.3, 6.2, 2), SLATE, both=True); m.quad((4.3, 4, 5.2), (13.7, 4, 5.2), (13.7, 6.2, 2), (4.3, 6.2, 2), SLATE, both=True); [m.box(x, .4, -1.04, 1, 1.4, .06, '#ffd28a', glow=.9) for x in (6.5, 9, 11.5)]; return m
+def _(far): m = M(80); s = 18 if not far else 10; m.lathe(0, -2, 0, [(3.3, 0), (3.1, 3), (2.4, 18), (2.4, 18.2), (3.1, 18.6), (3.1, 19.1)], s, WHITE); m.lathe(0, 17.1, 0, [(1.7, 0), (1.7, 2.6)], s, '#fff2c0', 1, .7); m.lathe(0, 19.7, 0, [(2.1, 0), (1.5, 1.0), (.2, 1.7), (.2, 2.4)], s, '#2b2f33'); m.box(9, -2, 2, 9, 6, 6, WHITE); m.quad((4.3, 4, -1.2), (13.7, 4, -1.2), (13.7, 6.2, 2), (4.3, 6.2, 2), SLATE, both=True); m.quad((4.3, 4, 5.2), (13.7, 4, 5.2), (13.7, 6.2, 2), (4.3, 6.2, 2), SLATE, both=True); [m.box(x, .4, -1.04, 1, 1.4, .06, '#f2a94e', glow=.9) for x in (6.5, 9, 11.5)]; return m
 
 
 def ferry(l):      # the evening boat, 92 m, white over dark blue, all its windows lit; bow −z

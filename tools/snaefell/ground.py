@@ -14,7 +14,7 @@ BASE = '21511e9'; PATH, FAR = (os.path.join(way.ROOT, 'routes/scenes', f) for f 
 TRAM = (9290, 11480, 13.0)      # from, to, metres left of the road
 BAY = dict(m=21900, left=1750, r=1050)      # Douglas Bay: a circle of water, its middle so far left of the road at m
 # yards: metre, metres right (− left), radius, height over the road
-YARDS = [(11425, 27, 34, -.9), (17215, -34, 36, .25), (17190, 26, 24, .1), (4560, -26, 13, 1.1), (8055, -24, 11, 1.4), (13985, -22, 14, .5), (18330, -26, 20, .5), (18960, 27, 20, .5), (19560, -30, 22, .3), (6080, 17, 9, -3.4), (16372, -17, 13, .8)]
+YARDS = [(11425, 27, 34, -.9), (17215, -34, 36, .25), (17190, 26, 24, .1), (4560, -26, 13, 1.1), (8055, -24, 11, 1.4), (13985, -22, 14, .5), (18330, -26, 20, .5), (18960, 27, 20, .5), (19560, -30, 22, .3), (7190, -18, 12, 1.2), (15320, 18, 11, -3.2), (6080, 17, 9, -3.4), (16372, -17, 13, .8)]
 
 
 def S(a, b, x): t = np.clip((np.asarray(x, float) - a) / (b - a), 0, 1); return t * t * (3 - 2 * t)
