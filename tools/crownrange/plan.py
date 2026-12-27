@@ -16,7 +16,10 @@ TORS = ((9240, 'right', 30, 5., 7.), (11460, 'left', 19, 5.5, 8.), (11880, 'left
         (14690, 'left', 19, 9., 11.), (14700, 'left', 40, 12., 14.), (14990, 'left', 18, 7.5, 9.), (15120, 'left', 42, 11., 13.), (15560, 'left', 20, 9., 11.), (15780, 'left', 24, 6., 8.), (15770, 'right', 21, 6.5, 9.), (16030, 'left', 34, 8., 12.))
 
 # ---- the shoulder in front of the saddle's view: seen from the finish, between these compass bearings, let down by at most DEEP metres under a line that falls so steeply
-VIEW = dict(at=16010, b0=234., b1=274., soft=7., near=(330., 620.), far=(2700., 2050.), fall=.100, start=12., deep=165.)
+VIEW = dict(at=16010, b0=236., b1=274., soft=7., near=(330., 620.), far=(2700., 2050.), fall=.135, start=12., deep=190.)
+
+# ---- the lake in the basin, larger than life and a little nearer, in the line of the finish: compass bearing and distance of its middle from there, half its length along that line, half its width, its level (the map's own lake no. 6)
+LAKE = dict(at=16060, bearing=259.0, d=7650., long=2350., wide=930., level=320.02, id=6)
 
 # ---- level benches beside the road where one stops and looks: metre, half its length, side, how deep (m)
 LOOKOUTS = ((8018, 25, 'right', 11.), (13228, 22, 'right', 11.), (14527, 32, 'right', 15.))

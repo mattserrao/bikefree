@@ -69,14 +69,32 @@ def banks(L):
     dry = np.where((m > 4640) & (m < 4790), 0, 1); line = e + .2 + .56 * np.maximum(0, r - 6.5) + .006 * np.maximum(0, r - 34) ** 2; B = B - np.maximum(0, B - line) * S(75, 48, r) * (1 - cut)
     # the falling side of the last climb goes down at once, so that one looks out over it
     open_ = np.maximum(S(12700, 12850, m) * S(13180, 13120, m), S(13290, 13400, m) * S(15260, 15120, m)) * (side > 0); B = B - np.maximum(0, B - (e - .5 - .30 * np.maximum(0, r - 6.5))) * open_ * S(80, 45, r)
-    B = np.where(r < 110, gaussian_filter(B, .7) * S(9, 18, r) * S(110, 70, r) + B * (1 - S(9, 18, r) * S(110, 70, r)), B); B = np.where((r < 9) & (B > e - .3) & (cut < .3), np.minimum(B, e - .1), B); B = np.where((r < 6.2) & (dry > 0), e - .35, B); L.A[s] = np.where(dry > 0, B, A)
+    B = np.where(r < 110, gaussian_filter(B, .7) * S(9, 18, r) * S(110, 70, r) + B * (1 - S(9, 18, r) * S(110, 70, r)), B); B = np.where((r < 9) & (B > e - .3) & (cut < .3), np.minimum(B, e - .1), B); B = np.where((r < 6.2) & (dry > 0), e - .35, B)
+    # behind a wall of the Zig Zag the land falls in one even plane from under the road: a step there came out as teeth, one for every cell
+    ends = np.min([S(10, 32, np.abs(m - t)) for t in P.TIPS], 0) * S(P.STACK[0], P.STACK[0] + 40, m) * S(P.STACK[1], P.STACK[1] - 60, m) * S(30, 60, np.abs(m - 8018)); k = P.falls(m, side) * ends * S(16, 9, r); B = B + (e - .3 - 1.02 * np.maximum(0, r - 2.2) + .02 * np.maximum(0, r - 7) ** 2 - B) * k; up = (1 - P.falls(m, side)) * ends * (r < 6.2) * (cut < .3); B = B + (e - .12 - B) * up; L.A[s] = np.where(dry > 0, B, A)
+
+
+def lake(L, H):
+    """the water of the basin: its bed, low shores, and its place in the lakes' own picture"""
+    V = P.LAKE; X, Z = way.plan(V['at']); a = math.radians(V['bearing']); fx, fz = math.sin(a), -math.cos(a); cx, cz = X + fx * V['d'], Z + fz * V['d']
+    def inside(x, z):      # over 0: water; one arm to the south, a headland on either side
+        u, v = ((x - cx) * fx + (z - cz) * fz) / V['long'], (-(x - cx) * fz + (z - cz) * fx) / V['wide']; w = 1 + .22 * np.sin(u * 5.1 + .8) * np.sin(v * 1.3 + 2) + .13 * np.sin(u * 11. + v * 2.) + .06 * np.sin(u * 23. - v * 3.); return w - np.sqrt(u * u + (v + .35 * np.sin(u * 2.4)) ** 2)
+    s = L.box(cx - 3400, cx + 3400, cz - 3400, cz + 3400); x, z = np.meshgrid(L.x[s[1]], L.z[s[0]]); A = L.A[s]; q = inside(x, z) * V['wide']; B = np.where(q > 0, np.minimum(A, V['level'] - 1.5 - 9 * S(0, 130, q)), np.maximum(np.minimum(A, V['level'] + 1.2 + .035 * -q + .0002 * q * q), V['level'] + 1.0 + .01 * np.minimum(-q, 200))); L.A[s] = np.where(q > -1500, B, A)
+    K = H['lakes']; r = K['rle']; v = np.repeat(r[0::2], r[1::2]).reshape(K['ny'], K['nx']); lat, lon = np.meshgrid(H['north'] - np.arange(K['ny']) / (K['ny'] - 1) * (H['north'] - H['south']), H['west'] + np.arange(K['nx']) / (K['nx'] - 1) * (H['east'] - H['west']), indexing='ij'); wet = inside((lon - way.LO) * way.KX, -(lat - way.LA) * way.K) > 0
+    v[v == V['id']] = 0; v[wet] = V['id']; f = v.ravel(); cut = np.r_[0, np.flatnonzero(np.diff(f)) + 1, len(f)]; K['rle'] = [int(t) for p, e in zip(cut[:-1], cut[1:]) for t in (f[p], e - p)]; left = set(np.unique(v).tolist()); K['list'] = [t for t in K['list'] if t['id'] in left]; me = next(t for t in K['list'] if t['id'] == V['id']); c = way.latlon(cx, cz); me.update(areaHa=round(float(wet.sum()) * K['cellM'] ** 2 / 1e4, 1), lat=round(c[0], 5), lon=round(c[1], 5)); print('lake', me)
+
+
+def rounded(L):
+    """ice went over this country: the combed ribs on its lower slopes (tools/relief.py) worn down"""
+    s = L.box(way.X.min() - 2600, way.X.max() + 1200, way.Z.min() - 2200, way.Z.max() + 2200); x, z = np.meshgrid(L.x[s[1]], L.z[s[0]]); A = L.A[s]; n = 4; near = way.near(x[::n, ::n], z[::n, ::n])[0]; r = np.kron(near, np.ones((n, n)))[:A.shape[0], :A.shape[1]]; r = gaussian_filter(r, 3)
+    L.A[s] = A + (gaussian_filter(A, 3.4) - A) * .85 * S(60, 150, r) * S(1150, 950, A)
 
 
 def shape(L):
-    A0 = L.A.copy(); shoulder(L); zigzag(L); cuts(L); river(L); banks(L); benches(L); return A0
+    A0 = L.A.copy(); rounded(L); shoulder(L); zigzag(L); cuts(L); river(L); banks(L); benches(L); return A0
 
 
 if __name__ == '__main__':
     G = Grid(PATH); assert NOTE not in G.H.get('provenance', {}).get('edits', []), 'already shaped: start from the untouched grid (tools/crownrange/build.sh)'
-    L = Land(G); A0 = shape(L); D = np.round(L.A - A0, 2); H = G.H; ny, nx = D.shape
+    L = Land(G); A0 = shape(L); lake(L, G.H); D = np.round(L.A - A0, 2); H = G.H; ny, nx = D.shape
     G.each(lambda h, la, lo: h + map_coordinates(D, [(H['north'] - np.broadcast_to(la, h.shape)) / (H['north'] - H['south']) * (ny - 1), (np.broadcast_to(lo, h.shape) - H['west']) / (H['east'] - H['west']) * (nx - 1)], order=1, mode='nearest')); print('raised', D.max().round(), 'lowered', D.min().round()); G.save(NOTE)

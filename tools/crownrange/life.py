@@ -20,6 +20,6 @@ def apply(S, api):
     # ---- the race: people only where it matters
     C = [q for q in S['raceDay']['crowd'] if q.get('name') not in ('The Zig Zag', 'The Zig Zag lookout', 'The last wall')]; look = [q for q in S['raceDay']['crowd'] if q.get('name') == 'The Zig Zag lookout']; S['raceDay']['crowd'] = C
     S['raceDay']['kom'] = [{**q, 'arch': False} for q in S['raceDay']['kom']]; S['raceDay']['paint'] = [q for q in S['raceDay']['paint'] if not 14500 < q['fromM'] < 15000]
-    # ---- the finish: the camera leaves the rider and looks out over the shoulder to the basin, the lake and The Remarkables
-    S['finishView'] = {**S['finishView'], 'coastM': 20, 'bearingDeg': 247, 'side': 'left', 'pushM': 16, 'liftM': 13, 'pitchDeg': -4, 'arcM': 8, 'arcUpM': 4}
+    # ---- the finish: the camera rises behind the rider and looks back over the line and the road he came by, out to the lake in the basin and The Remarkables
+    S['finishView'] = {**S['finishView'], 'coastM': 20, 'bearingDeg': 257, 'side': 'left', 'pushM': -68, 'liftM': 46, 'pitchDeg': -10, 'arcM': 8, 'arcUpM': 4}; S['water'] = {**S.get('water', {}), 'lakeReachM': 12500}
     S['preview'] = {'positionM': 13560, 'camera': 'chase'}
