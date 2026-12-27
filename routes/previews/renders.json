@@ -135,26 +135,26 @@
    "sha": "39982008699fa0041fb3341899d191bd76753731732e9ec6c1df16c8a924fe90",
    "bytes": 20126
   },
-  "capepoint-12650.webp": {
-   "park": "capepoint",
-   "s": 12650,
-   "inputs": "4b2015af538ae0b5",
-   "sha": "fc77e713257817345cb77bfde30a2371140a9f3c37585af234a079f4ea4ee408",
-   "bytes": 14762
-  },
   "capepoint-20.webp": {
    "park": "capepoint",
    "s": 20,
-   "inputs": "62429535f0498423",
-   "sha": "148e045c8b52daf2636ccc606162102af3fa385887a6b42bfab697bacbf110be",
-   "bytes": 23942
+   "inputs": "b5c1908fd211c29b",
+   "sha": "4b4e7c553b6bb9a02210ac35b62c3ca6815a39cf86624fddb11f37552ce4703b",
+   "bytes": 26708
   },
-  "capepoint-9080.webp": {
+  "capepoint-24340.webp": {
    "park": "capepoint",
-   "s": 9080,
-   "inputs": "57dea18c9f95780a",
-   "sha": "79575f06f64a36cc6f4cc97c076d60bbd7630e31aa14361743fcd241be2a3fc9",
-   "bytes": 16242
+   "s": 24340,
+   "inputs": "4b2015af538ae0b5",
+   "sha": "c45bff1042c87d2d347b9f5642091d83e4969c1bf65e97e29381b677c90d6741",
+   "bytes": 24342
+  },
+  "capepoint-2750.webp": {
+   "park": "capepoint",
+   "s": 2750,
+   "inputs": "dc343e53897d0ec9",
+   "sha": "b6402ad6e3df000a36359b1a2f42b7c9ebb3b676d670f56b5fff94da508e1104",
+   "bytes": 26714
   },
   "cartagena-20.webp": {
    "park": "cartagena",
@@ -691,23 +691,23 @@
   "merzouga-14580.webp": {
    "park": "merzouga",
    "s": 14580,
-   "inputs": "d94c6171e8a58638",
-   "sha": "853ed95c5e31fc69d02bd1e092c635aada2c47e2902de285d1629a5fbf226953",
-   "bytes": 9408
+   "inputs": "c3d4bdd1603d7d83",
+   "sha": "c1df9f3a3378a7f2421c6e131a631a9bb381b604208120d6e4fcc58f63b81435",
+   "bytes": 9448
   },
   "merzouga-20.webp": {
    "park": "merzouga",
    "s": 20,
-   "inputs": "684dcf65fa12b85a",
-   "sha": "9d7840b56a1c6b3623bb6f103af990ebfa55855a0774942c58dca38584dbf555",
-   "bytes": 17888
+   "inputs": "2ce5117630dfdc7a",
+   "sha": "4ca499ea78283a6ac67c4ffb439dda010a3ce9ab480dcd2732e868647ca8c1ac",
+   "bytes": 17862
   },
   "merzouga-36040.webp": {
    "park": "merzouga",
    "s": 36040,
-   "inputs": "ab2338ff72f1556c",
-   "sha": "83ee02234bdea2fad07347798146d3bda81ccba603b570246b4fedb2ed00c161",
-   "bytes": 16526
+   "inputs": "2460790bf2382c19",
+   "sha": "971dac66a4095f289cac9f1deac46a7b54c04e86d47bf72b8bb024b88b4c1f9e",
+   "bytes": 16708
   },
   "meteora-1580.webp": {
    "park": "meteora",
@@ -744,26 +744,26 @@
    "sha": "dc417df83d4b344d3d8cae2621e76e6aebce9d92a2b1580289af0c63f285d812",
    "bytes": 17816
   },
-  "olympus-13110.webp": {
+  "olympus-14150.webp": {
    "park": "olympus",
-   "s": 13110,
-   "inputs": "568814b76e5f33fd",
-   "sha": "736dcb5f3b84d6d271f55aaf8abac943fdc8e2de273d28fc67802dfc169ac561",
-   "bytes": 20124
+   "s": 14150,
+   "inputs": "e07d972a4357e8f1",
+   "sha": "c918a07ae6732e50d09e50cf105059e79c4f7378eb80bc1ece6c24433a7874cc",
+   "bytes": 16658
   },
-  "olympus-20.webp": {
+  "olympus-1430.webp": {
    "park": "olympus",
-   "s": 20,
-   "inputs": "207136dec896fa20",
-   "sha": "8758b90d922a7fb87aacf9bcc78a18a775d70b0091f5f87173ee3e8dfa71ec0e",
-   "bytes": 21434
+   "s": 1430,
+   "inputs": "1c4cd104006c818b",
+   "sha": "174d3387ba407e52a60daa8e5cfc306ae7a3b44da92d5a9e3f80a5f2af18b512",
+   "bytes": 18536
   },
-  "olympus-9650.webp": {
+  "olympus-20620.webp": {
    "park": "olympus",
-   "s": 9650,
-   "inputs": "888cc9e0e0e42630",
-   "sha": "8eefabec9f7e9db998d6d354c6bf4787cb490cb75fa6a07e161301f85e863817",
-   "bytes": 16070
+   "s": 20620,
+   "inputs": "25169d2ab3fa1eb3",
+   "sha": "6b1e405742fae26f1e044413ec658e68b34bba73d4d7aafce92b27ecab190ad8",
+   "bytes": 14574
   },
   "osnabrueck-20.webp": {
    "park": "osnabrueck",

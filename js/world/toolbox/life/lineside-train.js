@@ -2,7 +2,7 @@
 //
 //   scene "linesideTrain": { "fromM", "toM": the road's metres its line runs beside, "side", "lat": m from the road's middle, "inM" / "inLat", "outM" / "outLat": how it comes in and leaves,
 //     "setOutM": the rider's metre when it starts, "standM": where its nose stands until then, "leaveM": from here on it draws away, "leadM": how far ahead of him its nose is, "maxMps",
-//     "cars": [[asset of the scene's kits, its length m], …] engine first, noses −z; "chimney": [x, y, z] in the engine, "rods": [asset, throw m, wheel radius m], "gaugeM", "smoke", "bed", "sleeper", "rail": colours, "slope": the grown-over foot of its bank (the bed's own, darker) }
+//     "cars": [[asset of the scene's kits, its length m], …] engine first, noses −z; "chimney": [x, y, z] in the engine, "rods": [asset, throw m, wheel radius m], "gaugeM", "smoke", "bed", "sleeper", "rail": colours, "slope": the grown-over foot of its bank (the bed's own, darker), "line": [[metre of the ride, the road's metre it is measured from, m right of it there], …] a line of its own instead of "lat" [buttevalley treatment] }
 //   const T = new LinesideTrain(parent, cfg, { frameAt, heightAt, kits, index, dist, low })      T.tick(dt, camera) · T.laid (what the engine keeps its land under) · T.dispose()
 // Silent. It never comes on the road: the line keeps its distance, and the train goes no faster than maxMps. About ten draws while it is near, none from two kilometres off.
 import * as THREE from '../../../../vendor/three.js';
@@ -11,6 +11,13 @@ import { anchor } from '../core/shader-patch.js';
 const ease = (k) => { const t = Math.max(0, Math.min(1, k)); return t * t * (3 - 2 * t); };
 /** how far from the road the line lies at metre m        pure */
 export const latAt = (c, m) => { const i = 1 - ease((m - c.fromM) / (c.inM || 1)), o = ease((m - (c.toM - (c.outM || 0))) / (c.outM || 1)); return c.lat + ((c.inLat ?? c.lat) - c.lat) * i + ((c.outLat ?? c.lat) - c.lat) * o; };
+/** [buttevalley treatment] a line of its own over the plain, cut across a corner of the road: cfg.line [[metre of the ride it belongs to, the road's metre it is measured from, m right of the road there], …] → a point every 6 m of the ride, its bends eased        pure */
+export function ownLine(cfg, frameAt) {
+  const K = cfg.line.map(([m, s, r]) => { const f = frameAt(s); return { m, x: f.x - f.fz * r, z: f.z + f.fx * r }; }), P = []; let k = 0;
+  for (let m = cfg.fromM; m <= cfg.toM; m += 6) { while (k < K.length - 2 && m > K[k + 1].m) k++; const a = K[k], b = K[k + 1], t = Math.max(0, Math.min(1, (m - a.m) / (b.m - a.m))); P.push({ x: a.x + (b.x - a.x) * t, z: a.z + (b.z - a.z) * t }); }
+  for (let pass = 0; pass < 3; pass++) { const Q = P.map((p) => ({ ...p })), w = 14; P.forEach((p, i) => { const n = Math.min(w, i, P.length - 1 - i); if (!n) return; let x = 0, z = 0; for (let j = -n; j <= n; j++) { x += Q[i + j].x; z += Q[i + j].z; } p.x = x / (2 * n + 1); p.z = z / (2 * n + 1); }); }
+  return P;
+}
 /** its speed a moment later: it hurries or dawdles towards its place beside a rider at pace vr, err metres behind (+) or ahead of that place        pure */
 export function nextSpeed(v, vr, err, dt, { max = 17, leaving = false } = {}) { const want = leaving ? Math.max(9, vr + 3.5) : Math.max(0, vr + Math.max(-6, Math.min(7, err * .14))), a = .75 * dt; return Math.max(0, Math.min(max, v + Math.max(-a * 1.3, Math.min(a, want - v)))); }
 
@@ -18,7 +25,7 @@ export class LinesideTrain {
   constructor(parent, cfg, { frameAt, heightAt, kits, index = null, dist = null, low = false }) {
     this.cfg = cfg; this.kits = kits; this.index = index; this.dist = dist; this.low = low; this.v = 0; this.vr = 7; this.n = 0; this.group = new THREE.Group(); this.group.name = 'Lineside train'; parent.add(this.group); const sg = cfg.side === 'left' ? -1 : 1;
     // the line: every 6 m, its height the land's own, evened out
-    const R = this.R = []; for (let m = cfg.fromM; m <= cfg.toM; m += 6) { const f = frameAt(m), l = sg * latAt(cfg, m), x = f.x - f.fz * l, z = f.z + f.fx * l; R.push({ m, x, z, h: heightAt(x, z) }); }
+    const R = this.R = [], own = cfg.line && ownLine(cfg, frameAt); for (let m = cfg.fromM; m <= cfg.toM; m += 6) { const f = frameAt(m), l = sg * latAt(cfg, m), q = own?.[R.length], x = q ? q.x : f.x - f.fz * l, z = q ? q.z : f.z + f.fx * l; R.push({ m, x, z, h: heightAt(x, z) }); }
     const wide = 9; R.forEach((p, i) => { let s = 0, w = 0; for (let k = -wide; k <= wide; k++) { const q = R[i + k]; if (q) { const a = 1 - Math.abs(k) / (wide + 1); s += q.h * a; w += a; } } p.y = s / w + .5; });
     this.S = [0]; for (let i = 1; i < R.length; i++) this.S.push(this.S[i - 1] + Math.hypot(R[i].x - R[i - 1].x, R[i].z - R[i - 1].z)); this.L = this.S.at(-1); this.long = cfg.cars.reduce((o, q) => o + q[1], 0);
     R.forEach((p, i) => { const a = R[Math.max(0, i - 1)], b = R[Math.min(R.length - 1, i + 1)], l = Math.hypot(b.x - a.x, b.z - a.z); p.fx = (b.x - a.x) / l; p.fz = (b.z - a.z) / l; });

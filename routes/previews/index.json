@@ -2,7 +2,7 @@
  "format": "bikefree-previews-1",
  "size": "480x270",
  "images": 183,
- "bytes": 3241646,
+ "bytes": 3256800,
  "routes": {
   "alpedhuez": [
    {
@@ -159,21 +159,21 @@
     "caption": "Start · Simon’s Town",
     "role": "start",
     "atM": 20,
-    "v": "148e045c"
+    "v": "4b4e7c55"
    },
    {
-    "file": "capepoint-12650.webp",
-    "caption": "Highlight · Smitswinkel",
+    "file": "capepoint-2750.webp",
+    "caption": "Highlight · Penguins at Boulders",
     "role": "highlight",
-    "atM": 12650,
-    "v": "fc77e713"
+    "atM": 2750,
+    "v": "b6402ad6"
    },
    {
-    "file": "capepoint-9080.webp",
-    "caption": "Highlight · Baboons",
+    "file": "capepoint-24340.webp",
+    "caption": "Highlight · The light over two seas",
     "role": "highlight",
-    "atM": 9080,
-    "v": "79575f06"
+    "atM": 24340,
+    "v": "c45bff10"
    }
   ],
   "cartagena": [
@@ -778,21 +778,21 @@
     "caption": "Start · Rissani",
     "role": "start",
     "atM": 20,
-    "v": "9d7840b5"
+    "v": "4ca499ea"
    },
    {
     "file": "merzouga-36040.webp",
     "caption": "Highlight · Merzouga",
     "role": "highlight",
     "atM": 36040,
-    "v": "83ee0223"
+    "v": "971dac66"
    },
    {
     "file": "merzouga-14580.webp",
     "caption": "Highlight · الحمادة|Hamada",
     "role": "highlight",
     "atM": 14580,
-    "v": "853ed95c"
+    "v": "c1df9f3a"
    }
   ],
   "meteora": [
@@ -836,25 +836,25 @@
   ],
   "olympus": [
    {
-    "file": "olympus-20.webp",
-    "caption": "Start · Litochoro",
+    "file": "olympus-1430.webp",
+    "caption": "Start · between the watchers",
     "role": "start",
-    "atM": 20,
-    "v": "8758b90d"
+    "atM": 1430,
+    "v": "174d3387"
    },
    {
-    "file": "olympus-9650.webp",
-    "caption": "Highlight · Stavros",
+    "file": "olympus-20620.webp",
+    "caption": "Highlight · the palace of the gods",
     "role": "highlight",
-    "atM": 9650,
-    "v": "8eefabec"
+    "atM": 20620,
+    "v": "6b1e4057"
    },
    {
-    "file": "olympus-13110.webp",
-    "caption": "Highlight · Όλυμπος|Olympus",
+    "file": "olympus-14150.webp",
+    "caption": "Highlight · Pegasus over the clouds",
     "role": "highlight",
-    "atM": 13110,
-    "v": "736dcb5f"
+    "atM": 14150,
+    "v": "c918a07a"
    }
   ],
   "osnabrueck": [
