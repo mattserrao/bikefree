@@ -4,7 +4,7 @@
 //   showFor(state) → { mood, house 0–1, spot 0–1, gala 0–1 }
 //     state: { workout: true in one, kind: the step's ('warmup' | 'cooldown' | 'erg' | 'free' …), share: target ÷ FTP | null, togo: laps to go | null, event: a track event is on, race: true, test: the FTP test, done }
 //   easeShow(now, want, dt) → now, moved (in place)
-export const SHOW = { hardShare: .95, easeS: 5, calm: { house: 1, spot: 0, gala: 0 }, steady: { house: .86, spot: .15, gala: .12 }, hard: { house: .34, spot: 1, gala: .3 }, test: { house: .22, spot: 1, gala: 0 }, last: { house: .62, spot: .75, gala: 1 } };
+export const SHOW = { hardShare: .95, easeS: 5, calm: { house: 1, spot: 0, gala: 0 }, steady: { house: .86, spot: .15, gala: .12 }, hard: { house: .24, spot: 1, gala: .3 }, test: { house: .12, spot: 1, gala: 0 }, last: { house: .40, spot: .75, gala: 1 } };
 
 export function showFor({ workout = false, kind = '', share = null, togo = null, event = false, race = false, test = false, done = false } = {}) {
   const say = (mood) => ({ mood, ...SHOW[mood] });

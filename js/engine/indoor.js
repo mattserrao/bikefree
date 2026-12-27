@@ -24,7 +24,7 @@ vec3 sideTint(vec3 w){ float e = smoothstep(45., 125., w.x), v = smoothstep(45.,
 float inTunnel(vec3 w){ float a = abs(dot(w.xz, uTunA.xy)), d = abs(dot(w.xz, uTunA.zw)); return smoothstep(uTunB.x + 5., uTunB.x - 4., a) * step(d, uTunB.y + .35) * step(w.y, uTunB.z - .12); }
 vec3 TUN_C(){ return mix(vec3(1., .86, .68), vec3(1., .78, .54), uGala); }
 /** The haze of a full hall. */
-vec3 haze(vec3 c, vec3 w){ float L = distance(w, cameraPosition), f = (1. - exp(-max(L - 14., 0.) * .0021)) * (1. - .8 * inTunnel(cameraPosition)); vec3 h = mix(vec3(.050, .052, .060), sideTint(w) * .16, .55) * (.42 + .58 * uHouse) * (1. + .5 * uGala); return mix(c, h, f); }`;
+vec3 haze(vec3 c, vec3 w){ float L = distance(w, cameraPosition), f = (1. - exp(-max(L - 14., 0.) * .0021)) * (1. - .8 * inTunnel(cameraPosition)); vec3 h = mix(vec3(.050, .052, .060), sideTint(w) * .16, .55) * (.25 + .75 * uHouse) * (1. + .8 * uGala); return mix(c, h, f); }`;
 
 export function indoor(mat, o = {}) {
   const prev = mat.onBeforeCompile;
@@ -40,14 +40,14 @@ export function indoor(mat, o = {}) {
         .replace(anchor('getDirectionalLightInfo( directionalLight, directLight );'), 'getDirectionalLightInfo( directionalLight, directLight ); directLight.color *= uHouse * house * (1. - .985 * inTunnel(vW)); hRaw = hKey = directLight.color;')
         .replace(/(\? getShadow\( directionalShadowMap[^;]*;)/, '$1\n hKey = directLight.color;'))
       .replace(anchor('#include <lights_fragment_end>'), `#include <lights_fragment_end>
-        { vec3 N = inverseTransformDirection(normal, viewMatrix), D = material.diffuseColor * RECIPROCAL_PI; float tun = inTunnel(vW), shade = hRaw.g > 1e-4 ? clamp(hKey.g / hRaw.g, 0., 1.) : 1., open = mix(1., .10, tun) * mix(.30, 1., uHouse);
+        { vec3 N = inverseTransformDirection(normal, viewMatrix), D = material.diffuseColor * RECIPROCAL_PI; float tun = inTunnel(vW), shade = hRaw.g > 1e-4 ? clamp(hKey.g / hRaw.g, 0., 1.) : 1., open = mix(1., .10, tun) * mix(.13, 1., uHouse);
           reflectedLight.indirectDiffuse *= open * house; reflectedLight.indirectSpecular *= open * house;
           // each side's own colour on what stands there
-          reflectedLight.indirectDiffuse += D * sideTint(vW) * wash * (1. - tun) * (.55 + .45 * abs(N.y)) * (.42 * mix(.55, 1., uHouse) + .62 * uGala);
+          reflectedLight.indirectDiffuse += D * sideTint(vW) * wash * (1. - tun) * (.55 + .45 * abs(N.y)) * (.42 * mix(.45, 1., uHouse) + .70 * uGala);
           // the tunnel's two lines of light along its upper corners and the glow off its walls
           if (tun > 0.) { float d = dot(vW.xz, uTunA.zw); vec3 L1 = vec3(uTunA.z, 0., uTunA.w), T = TUN_C() * (.55 + .45 * max(N.y, 0.)); for (int i = 0; i < 2; i++) { float s = i == 0 ? 1. : -1.; vec2 q = vec2(s * (uTunB.y - .35) - d, uTunB.z - 1. - vW.y); float r2 = dot(q, q) + .5; vec3 dir = normalize(L1 * q.x + vec3(0., q.y, 0.)); T += TUN_C() * (.42 + .58 * max(dot(N, dir), 0.)) * 11.5 / r2; } reflectedLight.indirectDiffuse += D * T * tun * (.8 + .5 * uGala) * mix(.72, 1., shade); }
           // the spotlight that keeps with you
-          if (uSpotK > 0.) { vec3 q = vW - uHallRider; float r = length(q.xz - vec2(0.)), pool = smoothstep(6.2, 3.4, r) * smoothstep(5., 2.6, abs(q.y)) * (1. - tun); reflectedLight.directDiffuse += D * vec3(1., .955, .88) * pool * uSpotK * 4.4 * (.35 + .65 * max(N.y, 0.)) * mix(.32, 1., shade); } }`)
+          if (uSpotK > 0.) { vec3 q = vW - uHallRider; float r = length(q.xz - vec2(0.)), pool = smoothstep(5.6, 2.4, r) * smoothstep(5., 2.6, abs(q.y)) * (1. - tun); reflectedLight.directDiffuse += D * vec3(1., .955, .88) * pool * uSpotK * 3.9 * (.35 + .65 * max(N.y, 0.)) * mix(.32, 1., shade); } }`)
       .replace(anchor('#include <emissivemap_fragment>'), '#include <emissivemap_fragment>\ntotalEmissiveRadiance += glow;')
       .replace(anchor('#include <tonemapping_fragment>'), 'gl_FragColor.rgb = haze(gl_FragColor.rgb, vW);');
     if (o.surface) f = f.replace(anchor('#include <map_fragment>'), `${o.keepMap ? '#include <map_fragment>' : ''}\nvec3 alb = diffuseColor.rgb, nW = normalize(inverseTransformDirection(normalize(vNormal), viewMatrix)); float rough = roughness, metal = metalness;\n${o.twoSided ? 'if (!gl_FrontFacing) nW = -nW;' : ''}\n${o.surface}\ndiffuseColor.rgb = alb;`)

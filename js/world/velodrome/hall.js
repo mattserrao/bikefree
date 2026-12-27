@@ -18,7 +18,7 @@ const AISLE_M = 15.4, AISLE = .62;
 /** Whether the ring at m metres round is a stair. */
 export const aisle = (m) => { const k = m % AISLE_M; return k < AISLE * 2; };
 /** The two great screens: at the end of each straight, square to it. */
-export const SCREENS = [LOWER, UPPER].map((A) => ({ x: A.x * 164, y: 16.7, z: A.z * 164, nx: -A.x, nz: -A.z, w: 24, h: 12 }));
+export const SCREENS = [LOWER, UPPER].map((A) => ({ x: A.x * 157, y: 16.9, z: A.z * 157, nx: -A.x, nz: -A.z, w: 27, h: 13.5 }));
 
 export function stands(group, mat) {
   const r = {}, q = {}, seg = 3.85, n = Math.round(RING_M / seg), meshes = [];
@@ -45,7 +45,7 @@ export function stands(group, mat) {
 }
 
 export function shell(group, { low }) {
-  const wallMat = buildMaterial({ rough: .85, wash: 1.5, key: 'wall', house: .8, more: 'wash = 1.4 + 5.2 * smoothstep(20.5, 9., vW.y); glow += alb * vec3(1., .74, .46) * .16 * smoothstep(22., 11., vW.y) * mix(.35, 1., uHouse);' }), wood = buildMaterial({ rough: .6, wash: .5, key: 'wood', house: .9, more: 'wash = 1.5; glow += alb * vec3(1., .80, .56) * (.20 + .16 * smoothstep(29., 20., vW.y)) * mix(.30, 1., uHouse);' }), r = {}, q = {}, top = RING.rows * RING.rise, out = [];
+  const wallMat = buildMaterial({ rough: .85, wash: 1.5, key: 'wall', house: .8, more: 'wash = 1.4 + 5.2 * smoothstep(20.5, 9., vW.y); glow += alb * vec3(1., .74, .46) * .16 * smoothstep(22., 11., vW.y) * mix(.18, 1., uHouse);' }), wood = buildMaterial({ rough: .6, wash: .5, key: 'wood', house: .9, more: 'wash = 1.5; glow += alb * vec3(1., .80, .56) * (.20 + .16 * smoothstep(29., 20., vW.y)) * mix(.10, 1., uHouse);' }), r = {}, q = {}, top = RING.rows * RING.rise, out = [];
   // the wall: tall timber fins over a dark ground, a band of light where it meets the stands, a gallery of lit windows over the finish
   const parts = 8, n = 264; for (let k = 0; k < parts; k++) { const B = new Build(); for (let i = Math.round(k * n / parts); i < Math.round((k + 1) * n / parts); i++) {
     const u = i / n, v = (i + 1) / n, pt = (w, d, y) => { ringAt(w, d, r); return [r.x, y, r.z]; }; ringAt(u + .5 / n, RING.wall, q); const Z = SIDE[q.zone], ya = standBase(ringAt(u, 6, r).s) + top, yb = standBase(ringAt(v, 6, r).s) + top, W = RING.wall, E = RING.eaves + .3;
@@ -62,7 +62,7 @@ export function shell(group, { low }) {
     out.push(B.mesh(wood, `velodrome-roof ${k}`), A.mesh(wood, `velodrome-arches ${k}`)); }
   for (const m of out) group.add(m);
   // the lamps: long bars on wires, in the grid the boards mirror
-  const spots = []; for (let i = -16; i < 16; i++) for (let j = -5; j < 5; j++) { const x = (i + .5) * LAMPS.dx, z = (j + .5) * LAMPS.dz; if (Math.abs(z) > wallZ(x) - 9 || SCREENS.some((s) => Math.hypot(s.x - x, s.z - z) < 16) || roofY(x, z) < LAMPS.y + 1.2) continue; spots.push([x, z]); }
+  const spots = []; for (let i = -16; i < 16; i++) for (let j = -5; j < 5; j++) { const x = (i + .5) * LAMPS.dx, z = (j + .5) * LAMPS.dz; if (Math.abs(z) > wallZ(x) - 9 || SCREENS.some((s) => Math.hypot(s.x - x, s.z - z) < 19) || roofY(x, z) < LAMPS.y + 1.2) continue; spots.push([x, z]); }
   const lamp = new THREE.MeshBasicMaterial({ color: '#fff0d8' }), body = new Build(), M = new THREE.Matrix4(), bars = new THREE.InstancedMesh(new THREE.BoxGeometry(LAMPS.len, .10, LAMPS.wide), lamp, spots.length); spots.forEach(([x, z], i) => { bars.setMatrixAt(i, M.makeTranslation(x, LAMPS.y, z)); body.box(x, LAMPS.y + .14, z, LAMPS.len + .2, .2, LAMPS.wide + .16, 0, '#2a2d34'); if (!low) for (const e of [-1, 1]) body.box(x + e * 2.4, (LAMPS.y + roofY(x, z)) / 2 + .3, z, .03, roofY(x, z) - LAMPS.y, .03, 0, '#777'); });
   bars.name = 'velodrome-lamps'; bars.frustumCulled = false; group.add(bars, body.mesh(buildMaterial({ rough: .5, key: 'lampbody', wash: .3 }), 'velodrome-lamp-bodies'));
   return { lamp, spots };
@@ -77,6 +77,8 @@ export function floor(ads) {
       if (d > 3.4) { alb = mix(A, B, smoothstep(-f, f, 11.6 - d) * smoothstep(-f, f, d - 6.2)); alb = mix(alb, line, fbar(d - 6.2, .09, f)); alb = mix(alb, line, fbar(d - 11.6, .09, f)); float a = atan(c.y, c.x) * 24., dash = step(.5, fract(a / 3.)); alb = mix(alb, line, fbar(d - 8.9, .07, f) * dash * .7);
         alb = mix(alb, B * 1.25, fbar(r - 20., .5, f)); alb = mix(alb, line, fbar(r - 8., .12, f)); 
         { vec2 L = vec2(${LOWER.x.toFixed(5)}, ${LOWER.z.toFixed(5)}), q = vec2(dot(vW.xz, L), dot(vW.xz, vec2(-L.y, L.x))) * (vW.x < 0. ? vec2(1., -1.) : vec2(1., 1.)); float a = abs(q.x), k = floor((a - 34.) / 30.); vec2 o = vec2(fract((a - 34.) / 30.) * 30. / 24., (q.y - 5.9) / 5.0); if (k >= 0. && k < 3. && o.x < 1. && o.y > 0. && o.y < 1.) { float row = k == 1. ? 0. : k == 0. ? 11. : 8. ; vec2 gx = dFdx(q) / 24., gy = dFdy(q) / 24.; vec3 t = textureGrad(uAds, vec2(1. - o.x, 1. - (row + .98 - .96 * o.y) / 12.), vec2(gx.x, gx.y * .4), vec2(gy.x, gy.y * .4)).rgb; alb = mix(alb, t * .55, .85); } }
+        // and in each bend the arena's name along the warm-up lane, for who rides outside it
+        { float a = atan(c.y, c.x), side = vW.x < 0. ? 1. : -1., k = floor((a + 1.95) / .98), w = (a + 1.95 - k * .98) * 51.1, x = (side > 0. ? w : 24. - w) / 24.; vec2 o = vec2(x, (d - 6.55) / 4.7); if (k >= 0. && k < 4. && o.x > 0. && o.x < 1. && o.y > 0. && o.y < 1.) { float fw = max(fwidth(d) / 4.7, 1e-4), row = mod(k, 2.) < 1. ? 0. : 11.; vec3 t = textureGrad(uAds, vec2(o.x, 1. - (row + .98 - .96 * o.y) / 12.), vec2(fw * .2, 0.), vec2(0., fw * .08)).rgb; alb = mix(alb, t * .50, .8); } }
         alb *= .96 + .08 * vn2(vW.xz * .7); rough = .34; wash = .5; }
       if (d > 3.4) { vec3 V = normalize(vW - cameraPosition), R = reflect(V, vec3(0., 1., 0.)); float F = .04 + .45 * pow(1. - clamp(-V.y, 0., 1.), 4.); glow = vec3(1., .92, .80) * lampRow(vW, R, vec2(.16, .10)) * 2.6 * F * uHouse; }
       else { alb = vec3(.10, .10, .11) * (.85 + .3 * vn2(vW.xz * .5)); rough = .85; wash = .4; } }` });
