@@ -776,26 +776,26 @@
    "sha": "dc417df83d4b344d3d8cae2621e76e6aebce9d92a2b1580289af0c63f285d812",
    "bytes": 17816
   },
-  "olympus-13110.webp": {
+  "olympus-14150.webp": {
    "park": "olympus",
-   "s": 13110,
-   "inputs": "568814b76e5f33fd",
-   "sha": "736dcb5f3b84d6d271f55aaf8abac943fdc8e2de273d28fc67802dfc169ac561",
-   "bytes": 20124
+   "s": 14150,
+   "inputs": "e07d972a4357e8f1",
+   "sha": "c918a07ae6732e50d09e50cf105059e79c4f7378eb80bc1ece6c24433a7874cc",
+   "bytes": 16658
   },
-  "olympus-20.webp": {
+  "olympus-1430.webp": {
    "park": "olympus",
-   "s": 20,
-   "inputs": "207136dec896fa20",
-   "sha": "8758b90d922a7fb87aacf9bcc78a18a775d70b0091f5f87173ee3e8dfa71ec0e",
-   "bytes": 21434
+   "s": 1430,
+   "inputs": "1c4cd104006c818b",
+   "sha": "174d3387ba407e52a60daa8e5cfc306ae7a3b44da92d5a9e3f80a5f2af18b512",
+   "bytes": 18536
   },
-  "olympus-9650.webp": {
+  "olympus-20620.webp": {
    "park": "olympus",
-   "s": 9650,
-   "inputs": "888cc9e0e0e42630",
-   "sha": "8eefabec9f7e9db998d6d354c6bf4787cb490cb75fa6a07e161301f85e863817",
-   "bytes": 16070
+   "s": 20620,
+   "inputs": "25169d2ab3fa1eb3",
+   "sha": "6b1e405742fae26f1e044413ec658e68b34bba73d4d7aafce92b27ecab190ad8",
+   "bytes": 14574
   },
   "osnabrueck-20.webp": {
    "park": "osnabrueck",
@@ -1041,22 +1041,22 @@
    "park": "snaefell",
    "s": 11430,
    "inputs": "f7326f53984db0c5",
-   "sha": "bef21a5700ce8628b62e2ebf02986c92b23fc40b3904574ed80d077b15bc1802",
-   "bytes": 15600
+   "sha": "50bad874bb631044d0f4b808cbdb2ada66f70a5534649881928d5b894fa1d8d3",
+   "bytes": 13502
   },
   "snaefell-20.webp": {
    "park": "snaefell",
    "s": 20,
    "inputs": "9dbc36d104f376e1",
-   "sha": "48867fe090c858fa391eb84f70e03484e9469258c7a03dfaace990876a7b8b5b",
-   "bytes": 15274
+   "sha": "1adfe4eddb33ffaab8f6b735d4c7c3d4be40e685d1f348bd70164a500e42f44a",
+   "bytes": 20086
   },
   "snaefell-2980.webp": {
    "park": "snaefell",
    "s": 2980,
    "inputs": "72a3d420c86e74e7",
-   "sha": "73a78541b730c0ccfba2715834dd05920ce933d7e48d9ebddcbcf981d3a474ee",
-   "bytes": 12010
+   "sha": "7ea59dc0d1dc5bf2d308ea379cb14128db314fc1e19b6cdf1300f6c456e57251",
+   "bytes": 23728
   },
   "stelvio-14580.webp": {
    "park": "stelvio",

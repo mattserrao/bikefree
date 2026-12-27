@@ -51,7 +51,7 @@ export const TOURS = [
   // the island, the rocks, the mountain, the messenger's road
   { id: 'tour-of-the-gods', name: 'Tour of the Gods', where: 'Greece · caldera, monasteries, the gods’ mountain and the road from Marathon', region: 'Greece', image: 'routes/places/santorini.webp', field: { size: 30, mode: 'teams' },
     stages: [{ item: 'builtin-park-santorini', name: 'Santorini', sub: 'Up the caldera wall, then the rim to Oia at sunset' }, { item: 'builtin-park-meteora', name: 'Meteora', laps: 2, sub: 'Two laps under the monasteries' },
-      { item: 'builtin-park-olympus', name: 'Mount Olympus', sub: 'The queen stage: 950 m of climbing to Prionia' }, { item: 'builtin-park-athens', name: 'Athens', sub: 'Forty-two kilometres to the marble stadium' }] },
+      { item: 'builtin-park-olympus', name: 'Mount Olympus', sub: 'The queen stage: 1,200 m of climbing to the palace of the gods' }, { item: 'builtin-park-athens', name: 'Athens', sub: 'Forty-two kilometres to the marble stadium' }] },
   // [new zealand, 16 Dec] (owner: through Homer Tunnel to its far end)
   // the mountain, the tussock, the tunnel
   { id: 'tour-long-white-cloud', name: 'Tour of the Long White Cloud', where: 'New Zealand · glacier lakes, tussock and rainforest', region: 'New Zealand', image: 'routes/places/aoraki.webp', field: { size: 30, mode: 'teams' },
