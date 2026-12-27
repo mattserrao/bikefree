@@ -2,7 +2,7 @@
 After a change of the ground or the rock:  bash tools/crownrange/build.sh   (after a change of the road first  python3 tools/crownrange/way.py)"""
 import importlib
 
-PARTS = ('zigzag',)
+PARTS = ('town', 'zigzag', 'terrace', 'tussock', 'life')
 
 
 def dress(S, api):

@@ -56,18 +56,24 @@ def benches(L):
         d = np.hypot(np.maximum(0, np.abs(u) - long_), np.maximum(0, np.abs(v) - deep)); y = .6 * float(L.at(cx, cz)) + .4 * way.ele(m0); L.A[s] = A + (y - A) * S(26, 2, d) * S(7, 12, way.near(x, z)[0])
 
 
+def river(L):
+    """the Arrow's floor at the bridge: a wide level of shingle, the stream sunk in it, banks one can see down from the road"""
+    q = np.array([way.plan(m, v) for m, v in P.ARROW]); d_ = np.r_[0, np.cumsum(np.hypot(*np.diff(q, axis=0).T))]; t = np.arange(0, d_[-1], 4.); X, Z = np.interp(t, d_, q[:, 0]), np.interp(t, d_, q[:, 1]); s = L.box(X.min() - 90, X.max() + 90, Z.min() - 90, Z.max() + 90); x, z = np.meshgrid(L.x[s[1]], L.z[s[0]]); A = L.A[s]; dd = np.hypot(x[..., None] - X, z[..., None] - Z); d = dd.min(-1); u = t[dd.argmin(-1)]
+    k = S(0, 45, u) * S(t[-1], t[-1] - 45, u); w = P.SHINGLE + 5 * np.sin(u / 23.); floor = P.ARROW_Y + .55 - 2.0 * S(9.5, 4.5, d) + .02 * d; bank = floor + .46 * np.maximum(0, d - w); B = np.where(d < w, floor, np.minimum(A, bank)); r = way.near(x, z)[0]; L.A[s] = A + (B - A) * k * S(70, 60, d) * np.where(d < w + 2, 1, S(5.5, 9, r))
+
+
 def banks(L):
     s = L.box(way.X.min() - 300, way.X.max() + 300, way.Z.min() - 300, way.Z.max() + 300); x, z = np.meshgrid(L.x[s[1]], L.z[s[0]]); A = L.A[s]; r, m, side, e = way.near(x, z); B = A.copy(); cut = np.zeros_like(A)
     for a, b, sd, _ in P.CUTS: cut = np.maximum(cut, (side == (1 if sd == 'right' else -1)) * S(a - 10, a + 20, m) * S(b + 10, b - 20, m))
     # the hill beside the road rises no steeper than grass can hold, but for the cuttings
-    line = e + .2 + .56 * np.maximum(0, r - 6.5) + .006 * np.maximum(0, r - 34) ** 2; B = B - np.maximum(0, B - line) * S(75, 48, r) * (1 - cut)
+    dry = np.where((m > 4640) & (m < 4790), 0, 1); line = e + .2 + .56 * np.maximum(0, r - 6.5) + .006 * np.maximum(0, r - 34) ** 2; B = B - np.maximum(0, B - line) * S(75, 48, r) * (1 - cut)
     # the falling side of the last climb goes down at once, so that one looks out over it
     open_ = np.maximum(S(12700, 12850, m) * S(13180, 13120, m), S(13290, 13400, m) * S(15260, 15120, m)) * (side > 0); B = B - np.maximum(0, B - (e - .5 - .30 * np.maximum(0, r - 6.5))) * open_ * S(80, 45, r)
-    B = np.where(r < 110, gaussian_filter(B, .7) * S(9, 18, r) * S(110, 70, r) + B * (1 - S(9, 18, r) * S(110, 70, r)), B); B = np.where((r < 9) & (B > e - .3) & (cut < .3), np.minimum(B, e - .1), B); B = np.where(r < 6.2, e - .35, B); L.A[s] = B
+    B = np.where(r < 110, gaussian_filter(B, .7) * S(9, 18, r) * S(110, 70, r) + B * (1 - S(9, 18, r) * S(110, 70, r)), B); B = np.where((r < 9) & (B > e - .3) & (cut < .3), np.minimum(B, e - .1), B); B = np.where((r < 6.2) & (dry > 0), e - .35, B); L.A[s] = np.where(dry > 0, B, A)
 
 
 def shape(L):
-    A0 = L.A.copy(); shoulder(L); zigzag(L); cuts(L); banks(L); benches(L); return A0
+    A0 = L.A.copy(); shoulder(L); zigzag(L); cuts(L); river(L); banks(L); benches(L); return A0
 
 
 if __name__ == '__main__':
