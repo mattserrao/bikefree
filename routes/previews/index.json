@@ -2,7 +2,7 @@
  "format": "bikefree-previews-1",
  "size": "480x270",
  "images": 193,
- "bytes": 3421544,
+ "bytes": 3435976,
  "routes": {
   "alpedhuez": [
    {
@@ -1203,21 +1203,21 @@
     "caption": "Start · Ramsey",
     "role": "start",
     "atM": 20,
-    "v": "48867fe0"
+    "v": "1adfe4ed"
    },
    {
     "file": "snaefell-11430.webp",
     "caption": "Highlight · The Bungalow",
     "role": "highlight",
     "atM": 11430,
-    "v": "bef21a57"
+    "v": "50bad874"
    },
    {
     "file": "snaefell-2980.webp",
     "caption": "Climb · The Gooseneck, 9 %",
     "role": "climb",
     "atM": 2980,
-    "v": "73a78541"
+    "v": "7ea59dc0"
    }
   ],
   "stelvio": [

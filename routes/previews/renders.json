@@ -1062,22 +1062,22 @@
    "park": "snaefell",
    "s": 11430,
    "inputs": "f7326f53984db0c5",
-   "sha": "bef21a5700ce8628b62e2ebf02986c92b23fc40b3904574ed80d077b15bc1802",
-   "bytes": 15600
+   "sha": "50bad874bb631044d0f4b808cbdb2ada66f70a5534649881928d5b894fa1d8d3",
+   "bytes": 13502
   },
   "snaefell-20.webp": {
    "park": "snaefell",
    "s": 20,
    "inputs": "9dbc36d104f376e1",
-   "sha": "48867fe090c858fa391eb84f70e03484e9469258c7a03dfaace990876a7b8b5b",
-   "bytes": 15274
+   "sha": "1adfe4eddb33ffaab8f6b735d4c7c3d4be40e685d1f348bd70164a500e42f44a",
+   "bytes": 20086
   },
   "snaefell-2980.webp": {
    "park": "snaefell",
    "s": 2980,
    "inputs": "72a3d420c86e74e7",
-   "sha": "73a78541b730c0ccfba2715834dd05920ce933d7e48d9ebddcbcf981d3a474ee",
-   "bytes": 12010
+   "sha": "7ea59dc0d1dc5bf2d308ea379cb14128db314fc1e19b6cdf1300f6c456e57251",
+   "bytes": 23728
   },
   "stelvio-14580.webp": {
    "park": "stelvio",
