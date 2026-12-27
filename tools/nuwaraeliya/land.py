@@ -46,10 +46,10 @@ def near(h, x, y, r, m, lat, road):
     soft = np.clip(h, foot, np.maximum(cap, foot)); one = h + (soft - h) * S(118, 44, r)
     # between two legs: one even slope from verge to verge
     up = h2 > h1; lo, hi, ml = np.where(up, h1, h2), np.where(up, h2, h1), np.where(up, m2, m1); A, B = P.WALLS; wall = np.minimum(4.4, (hi - lo) * .26) * S(A, A + 26, ml) * S(B, B - 26, ml)      # (in the stack of bends the upper leg stands on a wall, the slope below it is the gentler for it)
-    t = np.clip((r1 - 6.6) / np.maximum(r1 + r2 - 13.2, 1), 0, 1); t = np.where(up, t, 1 - t); both = lo - .3 + (hi - .3 - wall - lo + .3) * t; k = S(175, 120, r1 + r2) * (r1 > 5); g = one + (both - one) * k; own = ~up & (r2 < 1e8) & (k > .4); g = np.where(own & (r < 8.5), np.minimum(g, hi - .3 - wall * S(.4, 3.4, r)), g)      # (the land drops right behind the wall, not beyond it)
+    t = np.clip((r1 - 6.6) / np.maximum(r1 + r2 - 13.2, 1), 0, 1); t = np.where(up, t, 1 - t); both = lo - .3 + (hi - .3 - wall - lo + .3) * t; rl, rh = np.where(up, r1, r2), np.where(up, r2, r1); both = np.where(wall > .3, both, np.maximum(np.minimum(both, lo - .3 + .70 * np.maximum(rl - 6.6, 0)), hi - .3 - 1.5 * np.maximum(rh - 6.6, 0))); k = S(175, 120, r1 + r2) * (r1 > 5); g = one + (both - one) * k; own = ~up & (r2 < 1e8) & (k > .4); g = np.where(own & (r < 8.5), np.minimum(g, hi - .3 - wall * S(.4, 3.4, r)), g)      # (the land drops right behind the wall, not beyond it)
     # km 8.4–8.8: the ground falls straight away from the verge, so that the valley, the arches and the train on them lie open below
     for m0, sd, foot, H in P.BROOKS:      # (a niche for each brook: a level floor by the road, a steep back, its sides closing in)
-        dm = np.abs(m - m0); q = (np.sign(lat) == sd) * S(23, 9 + 3 * n, dm) * S(5.4, 7.4, r) * S(foot + 40, foot + 16, r); back = road - .5 + np.clip((r - foot - 1) / 7.5, 0, 1) * H + .42 * np.maximum(r - foot - 8.5, 0); g = g + (back - g) * q
+        dm = np.abs(m - m0); q = (np.sign(lat) == sd) * S(23, 9 + 3 * n, dm) * S(7.8, 11, r) * S(foot + 40, foot + 16, r); back = road - .5 + np.clip((r - foot - 1) / 7.5, 0, 1) * H + .42 * np.maximum(r - foot - 8.5, 0); g = g + (back - g) * q
     a, b = P.OPEN; f = S(a, a + 60, m) * S(b, b - 40, m) * (lat > 0) * S(5.6, 8, r); return g + (np.minimum(g, road - .5 - .62 * np.maximum(r - 7, 0)) - g) * f
 
 
@@ -84,13 +84,13 @@ def cover():
     x, y = W.local(L['north'] - (j + .5) * L['cellM'] / L['mlat'], L['west'] + (i + .5) * L['cellM'] / L['mlon']); r, m, lat, _ = W.near(x, y); a, b = P.WOOD; n1 = noise(x, y, 90, 61)
     tea = (m > 640) & (m < a) & (r < 700) & np.isin(C, [K('built'), K('farmland'), K('pasture'), K('meadow')]); C[tea] = K('orchard'); wood = (m > a) & (m < b) & (r < 420) & (n1 > .12); C[wood] = K('broadleaf')
     town = (m >= b) & (r < 700) & np.isin(C, [K('built'), K('farmland')]); C[town] = K('meadow'); s, u = P.fall_uv(x, y); C[(np.abs(u) < 130) & (s > -14) & (s < 58)] = K('rock'); C[(np.abs(u) < 90) & (s >= 58) & (s < 130)] = K('meadow'); hx, hy = P.HOTEL['xy']; C[np.hypot(x - hx, y - hy) < 170] = K('meadow')
+    for m0, l0, rr in [(12330, 24, 25), (P.POT[0], P.POT[2] - 4, 17)] + [(q[0], (11 if q[1] == 'right' else -11), 11) for q in P.SHEDS + P.TEASHOPS]: X, Y = W.xy(m0, l0); C[np.hypot(x - X, y - Y) < rr] = K('meadow')      # (no bushes in a yard)
     # the map's buildings: no blocks of flats in this country (they came out six floors high), none beside the road where the route has its own houses, none under the falls, on the factory's spur, by the viaduct or round the garden
     keep = []
     for b in H['buildings']:
         c = np.array(b[2], float).reshape(-1, 2) / 10; size = np.ptp(c, axis=0); x, y = W.local(b[0], b[1]); r = float(W.near(x, y)[0]); s, u = P.fall_uv(x, y); far = lambda q, d: np.hypot(x - q[0], y - q[1]) > d
         if max(size) < 19 and r > 40 and not (abs(u) < 230 and -300 < s < 190) and far(P.FACTORY['xy'], 95) and far(P.HOTEL['xy'], 190) and far(P.BRIDGE_MID, 190): keep.append(b)
     print(len(H['buildings']), 'buildings,', len(keep), 'kept'); H['buildings'] = keep
-    for m0, l0, rr in [(12330, 24, 25), (P.POT[0], P.POT[2] - 4, 17)] + [(q[0], (11 if q[1] == 'right' else -11), 11) for q in P.SHEDS + P.TEASHOPS]: X, Y = W.xy(m0, l0); C[np.hypot(x - X, y - Y) < rr] = K('meadow')      # (no bushes in a yard)
     out = bytearray(body); out[o:o + n] = C.tobytes(); write(F(PLACES), magic, H, bytes(out), NOTE)
 
 

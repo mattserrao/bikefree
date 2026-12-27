@@ -7,7 +7,7 @@ GONE = ('te_falls', 'te_factory', 'te_factory2', 'te_arch', 'te_rows', 'te_drain
 def apply(S, api):
     END = api['END']; S['kits'] = ['models/nextregions/tea.json', 'models/nuwaraeliya/tea.json']; S['place'] = [p for p in S['place'] if p['asset'] not in GONE]; S['placeReachM'] = {'te_kmpost': 160, 'te_lamp': 420}
     S['terrainBuild'] = {'note': 'built by tools/nuwaraeliya/land.py from the survey’s grid'}; S.pop('osm', None); S['places'] = {'buildingsM': 950, 'landcoverCellM': 20, 'trimM': 5.6}
-    S['weather']['mist'] = {'fromM': 15200, 'rampM': 1500, 'toM': 18500, 'fadeM': 1500, 'amount': .8, 'closeM': 420, 'grey': .7}; S['weather']['labels']['clear'] = 'Gold on the tea, mist at the top'
+    S['weather']['mist'] = {'fromM': 15200, 'rampM': 1500, 'toM': 20600, 'fadeM': 600, 'amount': .8, 'closeM': 420, 'grey': .7}; S['weather']['labels']['clear'] = 'Gold on the tea, mist at the top'
     S['homes'].update(yardFlat=.6, dropM=140); S['homes']['map'] = True
     V = S['vegetation']; Z = V['zones']; V['windows'] = {**V['windows'], 'keep': .3}; a, b = P.WOOD
     Z['bands'] = [{'maxM': 1880, 'mix': {'eucalipto': .84, 'guamo': .10, 'sarro': .06}}, {'mix': {'encenillo': .40, 'roble': .40, 'sarro': .20}}]; Z['broadleaf'] = Z['orchard'] = {'eucalipto': .94, 'sarro': .06}; Z['town'] = {'gualanday': .2, 'pino': .5, 'eucalipto': .3}
@@ -19,7 +19,7 @@ def apply(S, api):
     for q in S['boards']: q['front'] = True
     S['noHerds'] = True
     # the stack of bends above the falls
-    look = {'color': '#867e6c', 'cope': '#b5ad9b', 'coursesM': 420, 'offM': 4.95, 'parapetM': .74, 'leanM': .5, 'verge': '#4c5c2c', 'vergeLowM': .16, 'maxM': 9, 'pierM': 0, 'minDropM': 1.0}; A, B = P.WALLS; marks = [A - 7, *P.TIPS, B + 7]
+    look = {'color': '#867e6c', 'cope': '#b5ad9b', 'coursesM': 420, 'offM': 6.8, 'parapetM': .74, 'leanM': .3, 'verge': '#4c5c2c', 'vergeLowM': .16, 'maxM': 12, 'pierM': 0, 'minDropM': 1.0}; A, B = P.WALLS; marks = [A - 7, *P.TIPS, B + 7]
     from .height import at as h
     def hill(sd):
         out = []; g = 1 if sd == 'right' else -1

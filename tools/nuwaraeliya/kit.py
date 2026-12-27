@@ -286,7 +286,7 @@ def hotel(far):
 
 def hedge(far, L=4.0, h=1.15, w=.95):
     """four metres of clipped box, laid end to end"""
-    m = M(17); m.l = far; r = np.random.default_rng(17); n = (12, 4, 1)[far]; G = ['#3f6428', '#486e2e', '#385a24']; f = lambda x, y, z: (x, y + .025 * math.sin(x * 5 + z * 9), z + .03 * math.sin(x * 7 + y * 6))
+    m = M(17); m.l = far; r = np.random.default_rng(17); n = (12, 4, 1)[far]; G = ['#4c6024', '#566a2a', '#435620']; f = lambda x, y, z: (x, y + .025 * math.sin(x * 5 + z * 9), z + .03 * math.sin(x * 7 + y * 6))
     for i in range(n):
         a, b = -L / 2 + L * i / n, -L / 2 + L * (i + 1) / n; c = G[i % 3]
         for s in (-1, 1): q = [f(a, -.5, s * w / 2), f(b, -.5, s * w / 2), f(b, h, s * w / 2 * .94), f(a, h, s * w / 2 * .94)]; m.quad(*(q if s > 0 else q[::-1]), mix(c, '#203a14', .25))
