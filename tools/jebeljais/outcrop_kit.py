@@ -4,7 +4,7 @@ import base64, gzip, json, os, sys
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import dades.outcrop_kit as O
-ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); TONE = {'grigia': (.92, .90, .84), 'ocra': (1.12, .92, .66)}
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); TONE = {'grigia': (.92, .90, .84), 'ocra': (1.03, .90, .72)}
 
 
 def tinted(q, tone):

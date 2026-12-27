@@ -13,7 +13,7 @@ def apply(S, api):
         if big: it(f'bayt{(k + 1) % 3}', b - 16, s, 21, rot=-8); run('jidar', 4, a + 8, c - 4, s, 9.4); run('falaj', 4, a + 6, c - 8, s, 7.9, up=.05); [it('barsim', a + 14 + 4.1 * i, s, 13 + 5.6 * j, foot=False, up=.05) for i in range(int((c - a - 20) / 4.1)) for j in range(2)]
         else: run('jidar', 4, a + 4, a + 20, s, 9.4); [it('barsim', b - 8 - 4.1 * i, s, 12, foot=False, up=.05) for i in range(4)]
         folk(c - 2, s, 10.6, 2, 4); it(f'car{k % 5}', b - 8, s, 9.8, face='along', rot=90 + (k % 3) * 6) if k % 2 == 0 else None
-    it('birka', 682, 'left', 8.6); it('birka', 4176, 'left', 8.6); it('nar', 2168, 'left', 11.5); it('khaima', 2184, 'left', 14.5); folk(2174, 'left', 9, 2, 5); it('car1', 2152, 'left', 11, face='along', rot=80)
+    it('birka', 682, 'left', 8.6); it('birka', 4176, 'left', 8.6); it('nar', 2158, 'left', 9.8); it('khaima', 2184, 'left', 14.5); folk(2150, 'left', 9.4, 2, 2); it('car1', 2138, 'left', 11, face='along', rot=80)
     it('khaima', 4894, 'left', 13); it('car3', 4912, 'left', 11, face='along', rot=100); it('saqqar', 1218, 'left', 8.6, rot=14); folk(1212, 'left', 10.5, 2, 3)
     it('burj', 2430, 'right', 15, scale=1.1); it('burj', 4965, 'left', 16)
     # ---- the hamlet on the ochre shelf: stone houses, some fallen in, fields in steps

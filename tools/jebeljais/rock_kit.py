@@ -12,7 +12,7 @@ S, rgb = W.S, D.rgb; OUT = os.path.join(W.ROOT, 'models/jebeljais/rock.bin.gz');
 #        main, lighter, palest, darkest, stain; thick and thin beds; how far beds step out; how sheer (metres back for each metre up); suffix
 LOOK = {P.GREY: (*map(rgb, ('#8f8a82', '#a39c90', '#beb6a6', '#68645f', '#57524d')), (6.4, 2.2), 1.5, .16, '_vrachosbeds'),
         P.OCHRE: (*map(rgb, ('#a38d6e', '#b8a382', '#d3c2a0', '#84705a', '#6c5d4e')), (9.5, 2.6), .8, .07, '_vrachosbeds'),
-        P.DARK: (*map(rgb, ('#5f5e5e', '#737170', '#8f8b86', '#454448', '#36363a')), (13, 4.1), .9, .03, '_vrachosbeds'),
+        P.DARK: (*map(rgb, ('#6f6c69', '#838079', '#9d978f', '#524f50', '#424145')), (13, 4.1), .9, .03, '_vrachosbeds'),
         P.PALE: (*map(rgb, ('#c0b49e', '#d2c7b0', '#e6ddc9', '#98897a', '#8d7f6c')), (4.2, 1.5), 1.7, .20, '_vrachosbeds')}
 
 

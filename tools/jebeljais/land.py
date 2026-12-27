@@ -18,10 +18,10 @@ def apply(S, api):
     for n, s, kd, t in P.WALLS: foot(t[1][0], t[-2][0], s, lambda m: float(P.side(m, t, 1)) - 1.5, 1.0)
     # great blocks that came down: thick at the balcony, a few everywhere on the mountain's side
     for m in np.arange(13800, 17300, 34):
-        s = W.uphill(m); flat(m, s) or any(a - 12 < m < b + 12 and q == s for a, b, q in P.CUTS) or any(t[0][0] < m < t[-1][0] and q == s for _, q, _, t in P.WALLS) or R.random() < .6 and S['place'].append(api['put']('jais_grigiae_vrachosbeds', int(m), s, round(R.uniform(11.5, 25), 1), rot=R.randrange(360), scale=round(R.uniform(.45, 1.15), 2), clearM=2, unlessBuilt=0))
+        s = W.uphill(m); g_ = 1 if s == 'right' else -1; flat(m, s) or abs(W.beside(m, 17 * g_) - W.beside(m, 11 * g_)) > 3.2 or any(a - 12 < m < b + 12 and q == s for a, b, q in P.CUTS) or any(t[0][0] < m < t[-1][0] and q == s for _, q, _, t in P.WALLS) or R.random() < .6 and S['place'].append(api['put'](f"jais_grigia{R.choice('abe')}_vrachosbeds", int(m), s, round(R.uniform(11.5, 21), 1), rot=R.randrange(360), scale=round(R.uniform(.24, .52), 2), clearM=2, unlessBuilt=0))
     for m in np.arange(5500, 26000, 88):
         s = W.uphill(m); flat(m, s) or 13800 < m < 17300 or R.random() < .5 and it(f'{part(m)[3]}{R.randrange(3)}', m, s, R.uniform(9, 20), scale=round(R.uniform(.6, 1.2), 2), rot=R.randrange(360), up=-.3)
-    for m, s in ((14330, 'right'), (17060, 'left')): S['place'].append(api['put']('jais_grigiae_vrachosbeds', m, s, 11.5, rot=40, scale=1.2, clearM=2, unlessBuilt=0))
+    for m, s in ((14330, 'right'), (17060, 'left')): W.beside(m, 16 * (1 if s == 'right' else -1)) < 3.5 and S['place'].append(api['put']('jais_grigiab_vrachosbeds', m, s, 13, rot=20, scale=.6, clearM=2, unlessBuilt=0))
     # beds of limestone that break out of the mountain's side, and on the valley's slopes
     near_ = lambda m, s: flat(m, s, 16) or any(a - 24 < m < b + 24 and q == s for a, b, q in P.CUTS) or any(t[0][0] - 10 < m < t[-1][0] + 10 and q == s for _, q, _, t in P.WALLS)
     for m in range(280, 26050, 74):
