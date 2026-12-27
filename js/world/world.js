@@ -205,7 +205,7 @@ export class World {
     const FL = this.stylized && route.scene?.farLand;
     if (FL?.file) fetch(new URL(`../../${FL.file}`, import.meta.url)).then((r) => (r.ok ? r.json() : null)).then((j) => {
       if (!j || this.disposed) return;
-      this.farLand = new FarTerrain(j, this.proj, { nearM: FL.nearM ?? 8000, holeM: FL.holeM, compress: false, visibilityM: FL.visibilityM ?? 40000 });
+      this.farLand = new FarTerrain(j, this.proj, { nearM: FL.nearM ?? 8000, holeM: FL.holeM, compress: false, visibilityM: FL.visibilityM ?? 40000, desert: !!FL.desert });
       this.scene.add(this.farLand.mesh);
       // [iconic, 17 Dec] scene.cloudSea: the sea of cloud below a high road (toolbox/effects/cloud-sea.js), its shores thinned by this grid's ground
       if (route.scene.cloudSea) { const q = this.index.sample?.(this.index.length / 2) || { x: 0, z: 0 }; this.cloudSea = new CloudSea(route.scene.cloudSea, q, (x, z) => this.farLand?.heightAt(x, z), this.qualityKey); this.scene.add(this.cloudSea.mesh); }

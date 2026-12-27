@@ -1,5 +1,5 @@
 // What grows on a British fellside in June: bracken in bright waist-high drifts, foxgloves standing out of it, white cotton grass in the wet valley floor. [hardknott treatment, 25 Dec 2026]
-// under: { more: ['bracken', 'foxglove', 'cottongrass'] } in routes.js; its place's "fell": { bracken: how much of the open slope it holds (0–1, .5), topM: it stops at this height (430), hill: the least slope it likes (.10), wetM: [from, to] heights of the cotton grass's floor }
+// under: { more: ['bracken', 'foxglove', 'cottongrass'] } in routes.js; its place's "fell": { bracken: how much of the open slope it holds (0–1, .5), topM: it stops at this height (430), hill: the least slope it likes (.10), wetM: [from, to] heights of the cotton grass's floor, matt: true: dry fronds that do not flash white against a low sun (bealach) }
 import * as THREE from '../../vendor/three.js';
 import { Build, leaf, rng, ss } from './plants.js';
 
@@ -20,6 +20,7 @@ function foxglove(r) {
 function cotton(r) { const B = new Build(); for (let k = 0; k < 9; k++) { const a = k * 2.4, d = v3(Math.cos(a) * .3, 1, Math.sin(a) * .3).normalize(), H = .26 + r() * .16, f = v3(Math.cos(a) * .07, 0, Math.sin(a) * .07), c = r(); leaf(B, f, d, v3(-d.z, 0, d.x).normalize(), H, .007, .6, c, UP); for (let i = 0; i < 4; i++) { const q = i * 1.6, e = v3(Math.cos(q) * .7, .55 - i * .2, Math.sin(q) * .7).normalize(); leaf(B, f.clone().addScaledVector(d, H), e, v3(-e.z, 0, e.x).normalize(), .055, .024, 1.7, c, UP); } } return B; }
 
 const FROND = 'float t = vI.y; alb = mix(vec3(.060, .135, .018), vec3(.150, .235, .040), clamp(t * .65 + vT.z * .5, 0., 1.)); alb *= .30 + .86 * smoothstep(.1, 1., vT.x); nW = normalize(mix(nW, vec3(0., 1., 0.), .35)); rough = .52; ao = .22 + .78 * smoothstep(.15, .9, vT.x); thru = alb * vec3(1.15, 1.25, .45) * vT.x * .8; bfGloss = .32;';
+const MATT = FROND.replace('rough = .52', 'rough = .86').replace('bfGloss = .32', 'bfGloss = .04');
 const BELL = 'if (vT.x > 1.5) { alb = mix(vec3(.42, .055, .24), vec3(.62, .20, .42), vT.z); thru = alb * .4; } else { alb = vec3(.085, .15, .040) * (.6 + .5 * vI.y); thru = alb * .5; } rough = .6; bfGloss = .2; ao = .6 + .4 * min(1., vT.x);';
 const WOOL = 'if (vT.x > 1.5) { alb = vec3(.80, .79, .74); thru = alb * .35; nW = normalize(mix(nW, vec3(0., 1., 0.), .6)); } else { alb = vec3(.15, .17, .06); thru = alb * .5; } rough = .9; bfGloss = .05; ao = .8;';
 const F = (x) => ({ bracken: .5, topM: 430, hill: .10, wetM: [215, 262], ...x.place.fell });
@@ -27,8 +28,8 @@ const F = (x) => ({ bracken: .5, topM: 430, hill: .10, wetM: [215, 262], ...x.pl
 const drift = (f, x) => (c) => ss(1 - f.bracken - .10, 1 - f.bracken + .06, c.nb[1] * .62 + c.nz[1] * .24 + x.nm[0] * .24 + .10 * ss(f.hill, f.hill + .25, c.sl) - .04) * ss(f.topM + 40, f.topM - 60, c.h) * ss(f.hill * .5, f.hill, c.sl + (c.nz[0] - .5) * .1) * (1 - c.crop) * (1 - c.wood * .6);
 export const MORE_FELL = {
   bracken(x, r) { const f = F(x), on = drift(f, x), grow = (near, k) => (c) => { x.read(c); c.s = k * (.72 + .55 * c.r) * (.50 + .5 * ss(near, near + 7, c.road)); return on(c) * ss(near - .6, near + .8, c.road) * c.ok * (c.hard ? 0 : 1) * ss(1.45, 1.1, c.sl); };
-    return [{ name: 'bracken1', title: 'Engine bracken near', build: bracken(rng(91), 6, 9), far: { build: bracken(rng(91), 5, 4), from: 11 }, count: 6000, span: 88, seed: 91, wind: .13, road: 4.6, where: grow(5.2, 1.05), surface: FROND },
-      { name: 'bracken2', title: 'Engine bracken', build: bracken(rng(92), 4, 2), count: 14500, span: 330, seed: 92, wind: .08, road: 6, where: grow(6.4, 1.9), surface: FROND }]; },
+    return [{ name: 'bracken1', title: 'Engine bracken near', build: bracken(rng(91), 6, 9), far: { build: bracken(rng(91), 5, 4), from: 11 }, count: 6000, span: 88, seed: 91, wind: .13, road: 4.6, where: grow(5.2, 1.05), surface: F(x).matt ? MATT : FROND },
+      { name: 'bracken2', title: 'Engine bracken', build: bracken(rng(92), 4, 2), count: 14500, span: 330, seed: 92, wind: .08, road: 6, where: grow(6.4, 1.9), surface: F(x).matt ? MATT : FROND }]; },
   foxglove(x) { const f = F(x), on = drift(f, x); return [{ name: 'foxglove', title: 'Engine foxgloves', build: foxglove(rng(93)), count: 2600, span: 120, seed: 93, wind: .06, road: 4.6, where: (c) => { x.read(c); c.s = .75 + .55 * c.r; return ss(4.8, 6, c.road) * ss(46, 20, c.road) * c.ok * (c.hard ? 0 : 1) * ss(.50, .62, c.nz[2] * .6 + c.nb[2] * .4) * (.25 + .75 * on(c)) * (1 - c.crop) * ss(f.topM + 30, f.topM - 30, c.h); }, surface: BELL }]; },
   cottongrass(x) { const f = F(x); return [{ name: 'cotton', title: 'Engine cotton grass', build: cotton(rng(94)), count: 5200, span: 130, seed: 94, wind: .20, road: 5, where: (c) => { x.read(c); c.s = .9 + .7 * c.r; return ss(5.2, 7, c.road) * c.ok * (c.hard ? 0 : 1) * ss(f.wetM[0] - 4, f.wetM[0] + 4, c.h) * ss(f.wetM[1] + 8, f.wetM[1] - 4, c.h) * ss(.16, .07, c.sl) * ss(.50, .60, c.nb[2] * .55 + c.nz[3] * .45); }, surface: WOOL }]; },
 };
