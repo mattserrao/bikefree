@@ -347,6 +347,9 @@ def treated(rid, S):
     if rid == 'stelvio':      # [stelvio treatment, 25 Dec 2026] (tools/stelvio/)
         import stelvio as V
         return V.dress(S, dict(put=put, R=random.Random(2757)))
+    if rid == 'snaefell':      # [snaefell treatment, 26 Dec 2026] (tools/snaefell/)
+        import snaefell as N
+        return N.dress(S, dict(put=put))
     if rid != 'haleakala': return S
     import haleakala as H
     from polish.banks import Banks

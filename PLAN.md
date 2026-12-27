@@ -4905,13 +4905,21 @@ Second route of the list. One session, no subagents. Scripts: `tools/london/` (g
 - **New, off unless a scene asks:** `iceBreaks`, `groundMesh.abreast` (no land through the walls of steep stacked legs), `iceTongues[].fineM`, `crackK`, `bandK`, `raceDay.kom[].arch: false`. Black-nosed sheep, marmots, broken granite and a cattle grid in `tools/furka/street_kit.py`.
 - Review 22/30 before its fixes, own score 27/30 after them. **Left:** the falling ice stands out little from the wall behind it, the brook at km 4.9 looks a bit flat, 1.2 km without anything large in the ride check (it does not count the walls).
 
-## v1.155.0 — Tea Country: the Pittsburgh treatment (branch `treat-nuwaraeliya-test`, PR #400, 27 Dec)
+## v1.156.0 — Tea Country: the Pittsburgh treatment (branch `treat-nuwaraeliya-test`, PR #400, 27 Dec)
 
 - Accepted by the owner on 27 Dec 2026. A golden morning in the tea that ends in mist: Ramboda, its falls far, near and from the walled bends above, slopes of clipped bushes with pickers and workers' houses, an avenue of tulip trees, two brooks, a blue train that keeps pace and crosses a stone viaduct (km 7.7–8.8), the long white factory on its spur, kites, a giant teapot, a planter's bungalow, white letters on a hillside, mossy cloud forest closing in to the top (km 17.6), then a hill town of gables and jacarandas and a finish beside a garden hotel.
 - His choices: gold, mist, thin mist with sun; train and viaduct; falls taller and nearer and the factory moved to the spur; the garden hotel. Line, distance, climbs, segments and race rules are unchanged.
 - Built by `tools/nuwaraeliya/` (hooked into the end of `nuwaraeliya()` in `wave2b_scenes.py`): `plan.py` holds everything shaped by hand, `land.py` the ground, `kit.py` the models (`models/nuwaraeliya/tea.json`).
 - **New, off unless a route asks:** `teaPickers`, `linesideTrain` keys `path`, `keep`, `bridge` and `smoke: false`; in `routes.js` `under.more: ['cliptea']` (tea bushes solid right up to the road), the tree `kudaella`, `pastOver` (no wedge where the road past the line begins in a bend).
 - Review agent 17/30 before its fixes, own score 24/30 after them. Beside the road something of size on 58 % of the ride (was 24 %). Heaviest measured, shadows included, 204 draws and 2.6 M triangles. **Left:** the falls' rock looks blocky close up, the hill town (km 19–20) is loose houses rather than a street, tea after km 12.5 repeats, phones show tea only beside the road. Not checked: motion by eye, real frame rate, a real phone.
+
+## v1.155.0 — Snaefell Mountain: the Pittsburgh treatment (branch `treat-snaefell-test`, PR #402, 27 Dec)
+
+- Accepted by the owner on 27 Dec 2026. Out of Ramsey in bright light through banks of gorse and heather with four-horned sheep, into the island's own cloud past a hooded stone giant, beside the mountain tram to the Bungalow; on the top (km 12.56) the cloud tears open on a gold evening sea; down to the inn at Creg-ny-Baa with its yard of old motorbikes, green lanes, Onchan's street, and Douglas in lamplight with a finish view over its bay.
+- His choices: the coast drawn in to about 4.5 km from the road; bright, cloud, then gold; the opening cloud as the great moment; the same line with the camera out over the bay. Distance, climbs, segments and race rules are unchanged.
+- Built by `tools/snaefell/` from a hook in `tools/iconic_scenes.py`; models in `models/snaefell/` (about 0.3 MB zipped), a painted land picture of 0.2 MB. Hardknott, Bealach na Bà and Buttertubs copy this route's old scene, kept in `tools/snaefell/template.json`.
+- **New, off unless a scene asks:** `js/engine/moor-plants.js` (gorse `whin`, heather `ling`, with `ground.moor`), the Loaghtan sheep `loaghtan`, `linesideTrain.smoke: false` (a tram), `raceDay.poleFlag`.
+- Review agent 21/30 before its fixes, own score 25/30 after them. Something of size beside the road 21 → 32 % (limit 40), longest stretch without it 4,850 → 1,700 m (limit 1,000; the check does not see the street kit: tram, crofts, walls). **Left:** Snaefell itself is in view for 4 % of the ride, phones show afternoon light throughout and no cloud. Not checked: real frame rate, motion by eye, a real phone.
 
 ## v1.154.0 — Angliru: the Pittsburgh treatment (branch `treat-angliru-test`, PR #404, 27 Dec)
 
