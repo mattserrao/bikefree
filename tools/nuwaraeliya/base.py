@@ -17,6 +17,7 @@ def apply(S, api):
     S['mountainRoad']['culverts'] = {}; S['mountainRoad'].pop('culverts'); S['poles'] = {**S['poles'], 'spacingM': 46}; S['scrub'] = {**S['scrub'], 'perHa': 40, 'kinds': {'bracken': 5, 'bush': 1}}
     for q in S['mountainRoad']['guardwalls']: q.update(segmentM=6, footFlush=True)
     for q in S['boards']: q['front'] = True
+    S['noHerds'] = True
     # the stack of bends above the falls
     look = {'color': '#867e6c', 'cope': '#b5ad9b', 'coursesM': 420, 'offM': 4.95, 'parapetM': .74, 'leanM': .5, 'verge': '#4c5c2c', 'vergeLowM': .16, 'maxM': 9, 'pierM': 0, 'minDropM': 1.0}; A, B = P.WALLS; marks = [A - 7, *P.TIPS, B + 7]
     from .height import at as h

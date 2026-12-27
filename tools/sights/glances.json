@@ -4302,6 +4302,32 @@
    "easeM": 30
   },
   {
+   "name": "A brook by the road",
+   "fromM": 5390,
+   "toM": 5455,
+   "lat": 7.041247,
+   "lon": 80.7061,
+   "topM": 9,
+   "maxDeg": 28,
+   "backM": 1,
+   "clearM": 90,
+   "wideDeg": 4,
+   "easeM": 30
+  },
+  {
+   "name": "A brook in the tea",
+   "fromM": 7070,
+   "toM": 7130,
+   "lat": 7.036358,
+   "lon": 80.708104,
+   "topM": 8,
+   "maxDeg": 28,
+   "backM": 1,
+   "clearM": 90,
+   "wideDeg": 4,
+   "easeM": 30
+  },
+  {
    "name": "The blue train",
    "fromM": 7830,
    "toM": 7960,

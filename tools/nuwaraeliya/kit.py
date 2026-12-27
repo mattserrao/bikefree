@@ -336,6 +336,21 @@ def washing(far):
     return m
 
 
+def ropeway(far):
+    """the wire the leaf goes down on: a trestle on each side of the road, two cables between, sacks and baskets riding on them; along x, the road under its middle"""
+    m = M(35); m.l = far; X = 27; T = 13.5; n = (14, 8, 4)[far]; cab = lambda x, z: T - .1 - 2.2 * (1 - (x / X) ** 2) if abs(x) <= X else T - .1 + (abs(x) - X) * .22 * (1 if x > 0 else -1)
+    for s in (-1, 1):
+        for z in (-1.5, 1.5): m.limb((s * X - 1.5, -9, z * 1.7), (s * X, T, z * .8), .20, .14, TIMBER, 6); m.limb((s * X + 1.5, -9, z * 1.7), (s * X, T, z * .8), .20, .14, TIMBER, 6)
+        m.box(s * X, T - .2, 0, .35, .4, 3.6, TIMBER, under=True); [m.box(s * X, y, 0, 1.0 + (T - y) * .13, .16, 2.6 + (T - y) * .12, WOOD, under=True) for y in (2, 6, 10)] if far < 2 else 0; [m.lathe(s * X, T + .30, z, [(.02, -.08), (.42, -.08), (.36, 0), (.42, .08), (.02, .08)], 12 if far == 0 else 7, IRON, axis=(0, 0, 1)) for z in (-1.15, 1.15)]
+    for z in (-1.15, 1.15):
+        P_ = [(x, cab(x, z), z) for x in np.linspace(-X, X, n + 1)] + [(X + 34, cab(X + 34, z), z)]; P_ = [(-X - 34, cab(-X - 34, z), z)] + P_; [m.limb(a, b, .035 if far < 2 else .06, .035 if far < 2 else .06, '#2e3033', 4) for a, b in zip(P_, P_[1:])]
+    for i, (x, z) in enumerate(((-21, -1.15), (-12.5, 1.15), (-4, -1.15), (5.5, 1.15), (13, -1.15), (21.5, 1.15))):
+        y = cab(x, z); m.limb((x, y, z), (x, y - 1.0, z), .03, .03, IRON, 4); m.blob(x, y + .05, z, .12, .10, .06, IRON, 6)
+        if i % 2: basket(m, x, y - 2.0, z, .55)
+        else: m.blob(x, y - 1.6, z, .50, .68, .46, ('#cbb485', '#d9c79a')[i // 2 % 2], (10, 6, 5)[far]); m.box(x, y - 1.95, z, .92, .10, .86, '#a43a2c')
+    return m
+
+
 def walk(far):
     """four metres of a raked gravel walk, 5 m wide, a stone edge at each side"""
     m = M(33); m.l = far; m.box(0, -.4, 0, 4.02, .46, 5.0, '#cdbd9c'); [m.box(0, -.4, s * 2.56, 4.02, .50, .16, '#b0a592') for s in (-1, 1)]; return m
@@ -362,7 +377,7 @@ def stall(far):
 
 
 KIT = {'nu_loco': loco, 'nu_coach': lambda f: coach(f, 31), 'nu_coachb': lambda f: coach(f, 47), 'nu_viaduct_ashlar': viaduct, 'nu_portalstack_ashlar': portal, 'nu_halt': halt, 'nu_factory': factory, 'nu_shed': shed, 'nu_pickera': lambda f: picker(f, '#c4452f', '#e8b23a', 41), 'nu_pickerb': lambda f: picker(f, '#2f7f86', '#f1eee4', 42), 'nu_pickerc': lambda f: picker(f, '#d98a2a', '#b8336a', 43), 'nu_pickerd': lambda f: picker(f, '#7a4a9a', '#f0c4a0', 44),
-       'nu_lorry_truck': lorry, 'nu_teapot': teapot, 'nu_langurs': langurs, 'nu_hotel': hotel, 'nu_hedge': hedge, 'nu_coneyew': lambda f: topiary(f, 0), 'nu_ballyew': lambda f: topiary(f, 1), 'nu_birdyew': lambda f: topiary(f, 2), 'nu_rosesred': lambda f: roses(f, '#c42a48', '#e8708a'), 'nu_rosesgold': lambda f: roses(f, '#f0b23a', '#f6ead0'), 'nu_fountain': fountain, 'nu_gate': gate, 'nu_pond': pond, 'nu_washing': washing, 'nu_walk': walk, 'nu_vegstall': stall}
+       'nu_lorry_truck': lorry, 'nu_teapot': teapot, 'nu_langurs': langurs, 'nu_hotel': hotel, 'nu_hedge': hedge, 'nu_coneyew': lambda f: topiary(f, 0), 'nu_ballyew': lambda f: topiary(f, 1), 'nu_birdyew': lambda f: topiary(f, 2), 'nu_rosesred': lambda f: roses(f, '#c42a48', '#e8708a'), 'nu_rosesgold': lambda f: roses(f, '#f0b23a', '#f6ead0'), 'nu_fountain': fountain, 'nu_gate': gate, 'nu_pond': pond, 'nu_washing': washing, 'nu_walk': walk, 'nu_ropeway': ropeway, 'nu_vegstall': stall}
 
 if __name__ == '__main__':
     os.makedirs(os.path.dirname(OUT), exist_ok=True); A = {}
