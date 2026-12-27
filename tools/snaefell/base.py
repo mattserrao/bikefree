@@ -23,6 +23,7 @@ def apply(S, api):
     S['boards'] = [b for b in S['boards'] if b.get('title') not in ('The Black Hut', 'The top of the road', 'Bedstead')]
     import old_town      # (Ramsey and Onchan: clean limewash, lamps that follow the evening)
     S['homes'] = {'set': 'manx', 'map': True, 'seed': 842, 'dropM': 260, 'wear': .12}; old_town.towns('snaefell', S); S['oldTown'].update(dressed=True, wear=.10, thinShadow=True)
+    S['andenes']['zones'] = [[0, 14]]; import scrub; S['scrub'] = {**json.loads(json.dumps(__import__('finish').CLIMATE['moor'][0])), 'kinds': {'bracken': 3, 'heather': 1}, 'perHa': 45}      # (the gorse is the engine's own now)
     trees(S); stone(T)
 
 
@@ -46,5 +47,8 @@ def stone(T):
     W(2310, 2620, R, 5.6, X); W(2420, 2640, L, 5.6, D, gates=(2520,)); W(2810, 3330, L, 5.6, D, gates=(3040,)); W(3420, 4100, R, 5.4, D, gates=(3700,)); W(4230, 4530, L, 5.6, D, gates=(4400,)); W(4600, 4720, L, 5.6, D); W(4860, 5180, R, 5.4, D, gates=(5000,)); W(5900, 6020, R, 5.2, D); W(6480, 6820, R, 5.0, K, ruin=False); W(7300, 7520, L, 5.8, D)
     W(9120, 9330, L, 5.6, D); W(9620, 9900, R, 5.4, D, gates=(9760,)); W(10320, 10560, R, 5.4, D); W(10900, 11260, R, 5.6, D, gates=(11100,)); W(11640, 11880, L, 5.6, D); W(13120, 13320, R, 4.9, K, ruin=False); W(14540, 14900, R, 4.9, K, ruin=False); W(15180, 15560, L, 5.6, D, gates=(15400,)); W(15540, 15820, R, 5.0, K, ruin=False)
     W(16190, 16340, R, 5.4, D); W(16420, 16990, R, 5.6, D, gates=(16700,)); W(16450, 16980, L, 5.6, D, gates=(16820,)); W(17330, 18060, L, 5.6, X, gates=(17620, 17900)); W(17360, 18280, R, 5.6, D, gates=(17800,)); W(18420, 18900, R, 5.4, X, gates=(18700,)); W(18380, 18620, L, 5.4, X); W(19020, 19500, L, 5.4, X, gates=(19260,)); W(19040, 19470, R, 5.4, D); W(19660, 20060, L, 5.4, X, gates=(19850,)); W(19660, 20060, R, 5.4, X)
+    ring = lambda m, l, r, k=9: walls.over(T, way, [way.plan(m + r * math.cos(6.283 * i / k), l + r * math.sin(6.283 * i / k)) for i in range(1, k + 1)], D, seed=m, clear=4.8)      # (sheepfolds)
+    for m, l, r in ((5460, -19, 7.5), (10720, 20, 7), (14330, 17, 7.5), (15380, 18, 7), (18080, -30, 9)): ring(m, l, r)
+    W(13900, 14120, R, 5.4, D, gates=(14010,)); W(12180, 12330, L, 5.6, D)
     # old boundary walls that climb straight over the moor: they give the hills their size
     for m, l0, l1, lean in ((3360, -7, -210, 40), (4160, 7, 190, -40), (5230, -7, -230, -50), (5890, 7, 200, 40), (7280, -7, -190, 30), (12020, -8, -200, 40), (13560, -8, -210, -40), (14440, -9, -180, 30), (15150, -8, -230, -50), (16150, 7, 170, 40)): walls.over(T, way, [way.plan(m, l0), way.plan(m + lean * .5, (l0 + l1) / 2), way.plan(m + lean, l1)], D, seed=m, clear=5)

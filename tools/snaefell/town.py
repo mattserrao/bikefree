@@ -14,7 +14,11 @@ def apply(S, api):
     T = walls.kit(S); it = lambda asset, m, sd, lat, **o: T.append({'asset': asset, 'atM': m, 'side': sd, 'lat': lat, **o}); ll = lambda x, z: [round(v, 7) for v in way.latlon(x, z)]
     it('sn_thatcha', 4560, 'left', 20, rot=8, scale=1.15); it('sn_thatchb', 13985, 'left', 18, rot=-10, scale=1.15); it('sn_farma', 18330, 'left', 24, rot=6); it('br_barn', 18352, 'left', 30, rot=60); it('sn_farmb', 18960, 'right', 24, rot=-5); it('br_barn', 18936, 'right', 31, rot=-70); it('sn_farmc', 19560, 'left', 26, rot=4); it('sn_thatchb', 19586, 'left', 30, rot=-30); it('sn_thatcha', 17700, 'right', 17, rot=-6, scale=1.1); it('br_barn', 19300, 'right', 40)
     it('br_phone', 18372, 'right', 5.4); it('br_postbox', 19532, 'right', 5.2)
-    n = 0
+    # the edge of Douglas: short rows and villas behind garden walls, lamps on both sides; open where the road looks down on the bay
+    H = [(21190, 'right', 'sn_farmb'), (21240, 'left', 'sn_row1'), (21262, 'right', 'sn_row2'), (21318, 'right', 'sn_farmc'), (21330, 'left', 'sn_row2'), (21400, 'right', 'sn_row1'), (21420, 'left', 'sn_farma'), (21466, 'left', 'sn_farmc'), (21470, 'right', 'sn_farma'), (21530, 'right', 'sn_row2'), (21600, 'right', 'sn_farmb'), (21660, 'right', 'sn_row1'), (21735, 'right', 'sn_farmc'), (21795, 'right', 'sn_row2'), (21850, 'left', 'sn_row1'), (21870, 'right', 'sn_farma'), (21930, 'left', 'sn_farmb')]
+    for m, sd, a in H: it(a, m, sd, 21 if 'row' in a else 19)
+    for a, b, sd in ((21140, 21500, 'left'), (21140, 21960, 'right'), (21820, 21960, 'left')): walls.beside(T, way, a, b, sd, 6.0, walls.GRIT, ruin=False, gates=[q for q in range(a + 40, b - 20, 90)])
+    L = [(m, ('left', 'right')[k % 2]) for k, m in enumerate(range(21130, 22000, 34))]; [it('sn_lamp', m, sd, 5.1) for m, sd in L]; S['lampPools'] = {'points': [[*way.at(m, -4.4 if sd == 'left' else 4.4), 7.5, .8] for m, sd in L], 'fromM': 20700, 'color': '#ffcf88', 'k': 1}
     for i, d in enumerate(range(-84, 58, 4)):
         x, z, y = shoreline(d, 46); T.append({'asset': f'sn_front{1 + (i * 2) % 3}', 'll': ll(x, z), 'yaw': round(y, 1), 'scale': 1.25, 'foot': False})
     # the streets behind it, climbing to the road: rows round the slope, none nearer to the road than its own trees and gardens

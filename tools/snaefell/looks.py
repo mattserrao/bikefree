@@ -10,7 +10,7 @@ LOOKS = [
     ('Ramsey Bay', 1440, 1610, off(1540, 62, 3000), 0, 46, dict(backM=3, liftM=3, downDeg=4, wideDeg=6, easeM=70)),
     ('Back over Ramsey', 2850, 3230, off(3000, 18, 5200), 0, 104, dict(backM=4, liftM=5.5, downDeg=4, wideDeg=8, easeM=120)),
     ('The northern plain and the sea', 4140, 4430, off(4280, 338, 5200), 0, 88, dict(backM=4, liftM=5, downDeg=5, wideDeg=8, easeM=110)),
-    ('The ram on his rock', 6120, 6184, way.at(6206, -25), 4, 40, dict(backM=1, wideDeg=-10, easeM=36)),
+    ('The ram on his rock', 6056, 6142, way.at(6206, -25), 4, 30, dict(backM=1, wideDeg=-14, easeM=34)),
     ('The giant in the cloud', 8800, 8874, way.at(8905, -27), 16, 40, dict(backM=2, wideDeg=2, easeM=44)),
     ('The tram sets off', 9400, 9660, way.at(9600, -13), 3, 26, dict(backM=4, liftM=1.5, downDeg=2, wideDeg=5, easeM=90)),
     ('The cloud opens', 12592, 13120, off(12800, 226, 5200), 0, 46, dict(backM=5, liftM=8, downDeg=5, wideDeg=10, easeM=130)),

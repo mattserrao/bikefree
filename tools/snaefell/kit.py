@@ -217,6 +217,10 @@ def _(far):      # 9 m of lamps on a string between two posts, along x
 def _(far): m = M(61); m.box(0, .74, 0, 2.0, .06, .8, TEAKL); [m.box(0, .44, z, 2.0, .05, .28, TEAKL) for z in (-.72, .72)]; [m.rod((x, 0, s * .8), (x, .76, s * .2), .04, .04, 4, TEAK) for x in (-.75, .75) for s in (-1, 1)]; [m.lathe(x, .80, z, [(.045, 0), (.05, .15)], 7, '#c98a2e', .15, .6) for x, z in ((-.6, .15), (.1, -.2), (.7, .1))]; m.lathe(0, .80, .1, [(.06, 0), (.06, .10), (.03, .12), (.001, .20)], 7, '#ffd070', 1); return m
 
 
+@thing('sn_lamp', 420, .3)
+def _(far): m = M(63); s = 7 if not far else 4; m.lathe(0, -.3, 0, [(.16, 0), (.16, .9), (.075, 1.0), (.06, 4.0), (.10, 4.05)], s, '#26332f'); m.rod((-.35, 3.75, 0), (.35, 3.75, 0), .025, .025, 4, '#26332f'); m.lathe(0, 3.78, 0, [(.10, 0), (.22, .52)], 6, '#ffe2a0', 1, .5); m.lathe(0, 4.30, 0, [(.27, 0), (.10, .20), (.03, .36)], 6, '#26332f'); return m
+
+
 @thing('sn_innsign', 260, .3)
 def _(far): m = M(62); m.rod((0, 0, 0), (0, 4.4, 0), .09, .08, 7, WHITE); m.box(0, 4.35, 0, .2, .1, .2, BLACK); board(m, 0, 2.75, 3.6, 1.45, ('Creg-ny-Baa',), '#213a30', GOLD, far, .44, z=-.16, edge=GOLD); [m.ball(x, 4.36, -.35, .09, '#fff0c8', 7, glow=1) for x in (-1.3, 1.3)]; return m
 

@@ -44,15 +44,15 @@
   },
   {
    "name": "The ram on his rock",
-   "fromM": 6120,
-   "toM": 6184,
+   "fromM": 6056,
+   "toM": 6142,
    "lat": 54.28672,
    "lon": -4.421433,
    "topM": 4,
-   "maxDeg": 40,
+   "maxDeg": 30,
    "backM": 1,
-   "wideDeg": -10,
-   "easeM": 36
+   "wideDeg": -14,
+   "easeM": 34
   },
   {
    "name": "The giant in the cloud",
