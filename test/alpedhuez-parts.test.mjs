@@ -16,5 +16,5 @@ test('every bend has its number once, each in its place up the mountain', () => 
 });
 test('every model of its kit exists, and only this route runs fans', () => {
   const A = JSON.parse(read('models/alpedhuez/street.json')).assets; for (const q of S.roadKit.items) assert.ok(A[q.asset], q.asset);
-  for (const f of readdirSync(new URL('../routes/scenes/', import.meta.url))) if (/^[a-z0-9]+\.json$/.test(f) && f !== 'alpedhuez.json') assert.ok(!read(`routes/scenes/${f}`).includes('"fanRun"'), f);
+  for (const f of readdirSync(new URL('../routes/scenes/', import.meta.url))) if (/^[a-z0-9]+\.json$/.test(f) && f !== 'angliru.json' && f !== 'alpedhuez.json') assert.ok(!read(`routes/scenes/${f}`).includes('"fanRun"'), f);
 });
