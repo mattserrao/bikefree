@@ -4905,13 +4905,21 @@ Second route of the list. One session, no subagents. Scripts: `tools/london/` (g
 - **New, off unless a scene asks:** `iceBreaks`, `groundMesh.abreast` (no land through the walls of steep stacked legs), `iceTongues[].fineM`, `crackK`, `bandK`, `raceDay.kom[].arch: false`. Black-nosed sheep, marmots, broken granite and a cattle grid in `tools/furka/street_kit.py`.
 - Review 22/30 before its fixes, own score 27/30 after them. **Left:** the falling ice stands out little from the wall behind it, the brook at km 4.9 looks a bit flat, 1.2 km without anything large in the ride check (it does not count the walls).
 
-## v1.154.0 — Tremola: the Pittsburgh treatment (branch `treat-tremola-test`, PR #406, 27 Dec)
+## v1.155.0 — Tremola: the Pittsburgh treatment (branch `treat-tremola-test`, PR #406, 27 Dec)
 
 - Accepted by the owner on 27 Dec 2026. The old Gotthard road just after the rain: Airolo as a closed street of granite houses, hay meadows, woods with a chapel, a dairy and barns, Motto Bartola with barracks, inn and fort, a waterfall where the granite setts begin (km 7.0), then the staircase: 24 bends one above another, each leg on its own wall, shown from below (km 7.5), within (km 9.0) and above (km 10.5). The old mail coach with five horses comes down and passes (km 8.6), cows with crowns of flowers go down from the alp (km 9.9–10.3); at the top two lakes, the hospice and Pizzo Lucendro mirrored behind the line.
 - His choices: rain just over, sun at the lakes; Lucendro moved into the gap above the finish; the three groups of bends drawn together; coach and cows both. The ride is now 11.95 km (was 12.44) with about 894 m of climbing: times on "The setts" and "Gotthard Pass" no longer compare with older ones. Segment and achievement ids are unchanged.
 - Built by `tools/tremola/` from `tremola()` in `tools/alps_scenes.py`; models in `models/tremola/` (about 1.4 MB zipped).
 - **New, off unless a scene or route asks:** `mailCoach` (`life/mail-coach.js`), `road.puddles` in `routes.js`, animals `crownedCow`, `crownedCowGrey`, `crownedCowDark`, `coachBay`, `coachChestnut`, `coachGrey`. `ride_check` counts terrace walls and `roadKit`, and `lane_check` reads `roadKit`, on routes with a `mailCoach`.
 - Review agent 18/30 before its fixes, own score 26/30 after them. Heaviest measured, shadows included: 192 draws (km 5.4), 2.66 M triangles (start). **Left:** small dark notches where walls end inside some bends; km 5.7–6.9 is plain; the sky is grey one way and blue the other; a tent covers the hospice's foot just before the line. Not checked: real frame rate, motion by eye, a real phone.
+
+## v1.154.0 — Angliru: the Pittsburgh treatment (branch `treat-angliru-test`, PR #404, 27 Dec)
+
+- Accepted by the owner on 27 Dec 2026. Up a mountain hidden in its own cloud: La Vega on market morning, a valley with one kind of tree to each stretch, Viapará's meadow, a beech wood in cloud, then out into the sun at km 8.6 with smoke marking the Cueña les Cabres above. The ramp is one lane between fans who run along, with a look down on the road just climbed; goats leap down a rock wall; limestone towers and a gate of rock at El Aviru, a summer village at km 12, and a finish whose camera flies out over the towers and a sea of cloud.
+- His choices: out of the cloud at km 8.6; no barriers on the Cueña; invented rock towers and a gate; the finish out over the cloud. The rim there was not lowered: the camera flies past it. Line, distance, gradients, climbs and race rules are unchanged.
+- Built by `tools/angliru/` (hooked into the end of `angliru()` in `tools/spain_scenes.py`; the whole of it with `build.sh`); models in `models/angliru/`.
+- **New, off unless a route asks:** rock names ending in `_vrachoskarst` (fluted limestone, `weathered-rock.js`), `js/engine/asturian-trees.js`.
+- Review agent 17/30 before its fixes, own score 24/30 after them. Something of size beside the road 17 → 70 %, longest stretch without it 2,800 → 750 m; 30 pictures 152 → 100 draws, 2.11 → 1.49 M triangles on average. **Left:** the birches don't read as birches, dark clouds in the morning sky, a plain green hill ahead on the last metres. Not checked: real frame rate, motion by eye, a real phone.
 
 ## v1.153.0 — Mount Olympus: the Pittsburgh treatment (branch `treat-olympus-test`, PR #397, 26 Dec)
 
