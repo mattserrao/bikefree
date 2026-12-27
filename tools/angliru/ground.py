@@ -32,7 +32,7 @@ def fan(h, x, z, r):
         for tx, tz, ty in T:
             L = math.hypot(tx - ex, tz - ez)
             if L < 60: continue
-            ux, uz = (tx - ex) / L, (tz - ez) / L; t = vx * ux + vz * uz; off = np.abs(vx * uz - vz * ux); line = ey + (ty - ey) * t / L - .9 + .45 * np.maximum(0, off - 9); ok = (t > 14) & (t < L - 8) & (off < 40); cap = np.where(ok, np.minimum(cap, line), cap)
+            ux, uz = (tx - ex) / L, (tz - ez) / L; t = vx * ux + vz * uz; off = np.abs(vx * uz - vz * ux); line = ey + (ty - ey) * t / L - .9 + .22 * np.maximum(0, off - 9); ok = (t > 14) & (t < L - 8) & (off < 60); cap = np.where(ok, np.minimum(cap, line), cap)
         k = S(8, 16, r[near]); h[near] = g + (np.maximum(np.minimum(g, cap), g - 9) - g) * k      # (never more than nine metres: a deeper cut would be a pit)
     return h
 
