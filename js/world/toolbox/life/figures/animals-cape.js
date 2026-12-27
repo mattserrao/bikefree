@@ -1,10 +1,10 @@
 // The Cape's own animals, built like the rest (animals.js): the chacma baboon on all fours, its tail in a broken arch, with and without a young one on its back; the bontebok, dark plum with a white face, belly and rump. [capepoint treatment, 26 Dec 2026]
 // M: the builder; P: its parts; B: animals.js' own { deer }.
 const chacma = (P, young) => ({ walk: .9, size: 1.1, build: (M) => {
-  const coat = '#7d6d50', mane = '#5f5340', dark = '#38302a', H = [.74, .34, .6]; M.shadow(.24, .48);
+  const coat = '#7d6d50', mane = '#5f5340', dark = '#38302a', H = [.80, .32, .6]; M.shadow(.24, .48);
   M.paint(coat).blob([0, .60, -.06], [.155, .165, .36], .16, 6, 9); M.paint(mane).blob([0, .70, .20], [.185, .195, .22], 0, 5, 9); M.paint(coat).blob([0, .57, -.32], [.15, .155, .16], 0, 4, 8); M.paint('#94705f').blob([0, .57, -.47], [.075, .06, .03], 0, 3, 6);
-  M.paint(mane, P.HEAD, ...H).blob([0, .79, .42], [.115, .12, .13], 0, 5, 8); M.paint(dark, P.HEAD, ...H).blob([0, .725, .575], [.056, .055, .135], .18, 4, 7); M.paint(coat, P.HEAD, ...H).blob([0, .855, .485], [.082, .026, .05], 0, 3, 6); M.paint(dark, P.HEAD, ...H); for (const s of [1, -1]) M.blob([s * .112, .80, .40], [.018, .036, .028], 0, 2, 5);
-  M.paint(coat, P.TAIL, .66, -.44, .15).rod([0, .66, -.44], [0, .86, -.62], .026, 5).rod([0, .86, -.62], [0, .40, -.80], .021, 5); M.legs(.105, .58, .22, -.30, .042, coat, dark, .5);
+  M.paint(mane, P.HEAD, ...H).blob([0, .90, .40], [.128, .135, .14], 0, 5, 8); M.paint(dark, P.HEAD, ...H).blob([0, .845, .565], [.060, .058, .145], .12, 4, 7); M.paint(coat, P.HEAD, ...H).blob([0, .975, .475], [.082, .026, .05], 0, 3, 6); M.paint(dark, P.HEAD, ...H); for (const s of [1, -1]) M.blob([s * .126, .92, .38], [.018, .036, .028], 0, 2, 5);
+  M.paint(coat, P.TAIL, .66, -.44, .15).rod([0, .66, -.44], [0, .90, -.58], .032, 5).rod([0, .90, -.58], [0, .84, -.74], .029, 5).rod([0, .84, -.74], [0, .36, -.84], .024, 5); M.legs(.105, .58, .22, -.30, .042, coat, dark, .5);
   if (young) { M.paint('#4a4036').blob([0, .86, -.02], [.075, .085, .13], .1, 4, 7); M.paint('#4a4036').blob([0, .94, .12], [.055, .058, .06], 0, 4, 6); M.paint('#a98772').blob([0, .925, .175], [.03, .03, .03], 0, 3, 5); } } });
 
 // an African penguin, built at 1.15 m so that its skin is fine enough for its marks: white front, a black horseshoe over the breast, a white ring round a black face, a pink brow, a banded bill

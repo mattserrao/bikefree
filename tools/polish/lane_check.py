@@ -24,7 +24,7 @@ def main():
     s = np.arange(0, D[-1], 1.0); Q = np.stack([np.interp(s, D, X[:, 0]), np.interp(s, D, X[:, 1])], 1); E = np.interp(s, D, G[:, 2]); hw, found, mesh = half, {}, {}
     way = lambda m: (lambda v: v / (np.hypot(*v) + 1e-9))(np.array([np.interp(m + 5, D, X[:, k]) - np.interp(m - 5, D, X[:, k]) for k in (0, 1)]))
     for q in T.get('items', []):
-        if q['asset'] not in K: continue
+        if q['asset'] not in K or 'atM' not in q: continue      # ([capepoint treatment] a thing placed by "ll" has no metre of the ride)
         if q['asset'] not in mesh: mesh[q['asset']] = corners(K[q['asset']][0])
         P, I = mesh[q['asset']]; k = q.get('scale', 1); m = q['atM']; u = way(m); r = np.array([-u[1], u[0]]); sd = -1 if q.get('side') == 'left' else 1
         if 'xz' in q: c = np.array(q['xz'], float)

@@ -7722,6 +7722,21 @@
    "easeM": 50,
    "liftM": 6,
    "downDeg": 2
+  },
+  {
+   "name": "Under the light",
+   "fromM": 24190,
+   "toM": 24419,
+   "lat": -34.35266,
+   "lon": 18.48938,
+   "topM": 70,
+   "maxDeg": 30,
+   "backM": 6,
+   "clearM": 0,
+   "wideDeg": 0,
+   "easeM": 45,
+   "liftM": 1.5,
+   "downDeg": -8
   }
  ]
 }

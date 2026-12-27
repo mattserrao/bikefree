@@ -277,6 +277,22 @@ def ruin(far):      # what is left of the old gate's house: rough walls with gap
                 if not any(p < t * L < q and u < y < v for p, q, u, v in holes): m.box(a[0] + (b[0] - a[0]) * t, y, a[1] + (b[1] - a[1]) * t, L / n * 1.03, k, .55 + R.uniform(-.05, .05), tint(('#b0a48e', '#aa9d87', '#b6aa95')[R.integers(3)], R.uniform(.96, 1.04)), yaw)
                 y += k
     row((-4.6, 0), (4.6, 0), 2.7, lambda t: .95 - .5 * (t > .72) - .12 * abs(math.sin(9 * t)), ((3.9, 5.1, -2, 2.1), (1.4, 2.4, .8, 1.9))); row((-4.6, 5), (4.6, 5), 2.3, lambda t: .5 + .4 * abs(math.sin(4 * t + 1))); row((-4.6, 0), (-4.6, 5), 4.7, lambda t: .55 + .45 * (1 - abs(2 * t - 1))); row((4.6, 0), (4.6, 5), 2.2, lambda t: .9 - .6 * t); m.box(0, -.75, 2.5, 9, .8, 4.8, '#a39a7e'); return m
+@thing('windpomp', 900)
+def pump(far):      # a farm's wind pump, 9.7 m to its hub, with a round tank of tin beside it; its wheel is a thing of its own that turns
+    m = M(121); G = '#8d9396'; w = lambda y: 1.25 - .115 * y
+    for a, b in ((1, 1), (1, -1), (-1, 1), (-1, -1)): m.rod((a * w(0), -.6, b * w(0)), (a * w(9.3), 9.3, b * w(9.3)), .075, .05, N(far, 5, 3), G)
+    for k in range(4):
+        y, z = .2 + 2.2 * k, 2.4 + 2.2 * k
+        for a, b, c, d in ((1, 1, 1, -1), (1, -1, -1, -1), (-1, -1, -1, 1), (-1, 1, 1, 1)): m.rod((a * w(z), z, b * w(z)), (c * w(z), z, d * w(z)), .04, .04, 3, G); far or m.rod((a * w(y), y, b * w(y)), (c * w(z), z, d * w(z)), .028, .028, 3, G)
+    m.box(0, 9.2, 0, .9, .08, .9, '#8d745a'); m.box(0, 9.45, .1, .32, .42, .9, '#6d7478'); m.rod((0, 9.7, .4), (0, 9.7, 2.5), .05, .04, 4, G); m.box(0, 9.15, 2.9, .05, 1.1, 1.5, '#a8382c'); m.rod((0, .3, 0), (0, 9.2, 0), .04, .04, 3, '#5a5148')
+    n = N(far, 20, 10); m.lathe(3.9, -.5, .4, [(2.0, 0), (2.0, 1.75), (2.06, 1.8), (1.9, 1.8), (1.9, 1.55)], n, '#9aa19f'); m.lathe(3.9, 1.05, .4, [(1.92, 0), (.02, .01)], n, '#2f4a4c'); [m.lathe(3.9, .02 + .5 * k, .4, [(2.0, 0), (2.06, .06), (2.0, .12)], n, '#858d8c') for k in range(3) if not far]; m.rod((0, 2.0, 0), (2.5, 1.9, .3), .05, .05, 4, G); return m
+@thing('windwiel', 900)
+def wheel(far):      # eighteen blades of tin round a hub, 2.3 m each, turned a little to the wind
+    m = M(122); n = N(far, 18, 12); z = -.75
+    for k in range(n):
+        a = 2 * math.pi * k / n; c, s = math.cos(a), math.sin(a); p = lambda r, t, d: np.array((c * r - s * t, s * r + c * t, z + d)); w0, w1 = 1.1 / n, 4.9 / n; A, B, C, D = p(.75, -w0, -.05), p(.75, w0, .07), p(2.3, w1 * .8, .16), p(2.3, -w1 * .8, -.10); col = '#dfe3e2' if k % 6 else '#a8382c'; tri(m, A, B, C, col); tri(m, A, C, D, col)
+        if k % 3 == 0: m.rod((0, 0, z + .05), tuple(p(2.2, 0, .1)), .03, .025, 3, '#8d9396')
+    m.rod((0, 0, z - .15), (0, 0, .1), .16, .16, 6, '#6d7478'); return m
 @thing('tafel', 220, .6)
 def table(far): m = M(113); m.box(0, .72, 0, 2.2, .12, .95, '#a08c70'); [m.box(q * .8, -.2, 0, .12, .95, .8, '#8d745a') for q in (-1, 1)]; [m.box(0, .40, s * .92, 2.2, .09, .32, '#a08c70') for s in (-1, 1)]; [m.box(q * .8, -.2, s * .92, .12, .62, .22, '#8d745a') for q in (-1, 1) for s in (-1, 1)]; return m
 

@@ -16,7 +16,12 @@ def apply(S, api):
     for a, b in ((905, 1420), (1420, 2440), (2440, 3170), (3170, 4120), (18500, 18860), (5930, 6090), (11690, 11790), (24300, 24420)): none += [[*W.at(m, s * 17), 19] for m in range(a, b, 22) for s in (1, -1)] + [[*W.at(m, s * 34), 17] for m in range(a, b, 26) for s in (1, -1) if a > 1400]
     S['places']['none'] = none
     for sd in ('left', 'right'):      # (gardens before the bare ends of the second street)
-        for i, (m, l, k, z) in enumerate(((3157, 9.6, 'silwer0', 1.15), (3152, 13.4, 'silwer2', 1.3), (3158, 16.6, 'silwer1', 1.2), (3160, 7.9, 'protea0', 1.3), (3159, 11.8, 'protea1', 1.4), (3155, 11.4, 'aalwyn0', 1.3), (3151, 9.0, 'protea1', 1.1), (3160, 14.6, 'aalwyn1', 1.4), (3154, 16.0, 'protea0', 1.4))): t.it(k, m, sd, l, r=1, scale=z, rot=40 * i)
+        for i, (m, l, k, z) in enumerate(((3141, 9.6, 'silwer0', 1.0), (3143, 17.5, 'silwer1', 1.25), (3158.5, 8.6, 'silwer2', .95), (3144, 7.6, 'protea0', 1.2), (3143, 12.5, 'aalwyn0', 1.2), (3142, 14.5, 'protea1', 1.3))): t.it(k, m, sd, l, r=1, scale=z, rot=40 * i)
+    for m, s in ((3151, 'left'), (3151, 'right')): t.it('huis3' if s == 'left' else 'huis0', m, s, 12.4, y=round(W.ele(m) + .1, 2))      # (a cottage before each bare end wall)
+    for m, d in ((906.5, 1), (3163.5, -1), (3401.5, 1), (3773.5, -1), (3906.5, 1)):      # (where a pavement ends: a low wall across it, a bed of flowers before it)
+        for s in ('left', 'right'):
+            W.beside(m, -8 if s == 'left' else 8) < -2.5 or t.it('muur', m, s, 7.1, face='along', foot=False, scale=.8, y=round(W.ele(m) + .02, 2))
+            for j, (q, l, k) in enumerate(((1.1, 5.7, 'protea1'), (1.4, 7.0, 'aalwyn1'), (1.2, 8.2, 'protea0'), (2.4, 6.3, 'aronskelk'))): t.it(k, m + d * q, s, l, scale=.8, rot=70 * j)
     for m in range(915, 1420, 44): t.big('za_lamp', m, 'left', 5.6, clearM=0, unlessBuilt=0)
     for m in range(930, 1400, 4): W.beside(m, -12) < -1.2 and t.it('muur', m, 'left', 5.3, rot=180, foot=False, y=round(W.ele(m) + .0, 2))      # (over the bay)
     for m, s in ((60, 'right'), (110, 'left'), (205, 'left'), (640, 'left')): t.big('za_vlag', m, s, 7.0, clearM=0, unlessBuilt=0)
