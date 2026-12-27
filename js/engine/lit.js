@@ -10,7 +10,7 @@ export const G = {
   uTime: { value: 0 }, uHeight: { value: null }, uSlope: { value: null }, uLight: { value: null }, uShore: { value: null },
   uAlb: { value: null }, uNrm: { value: null }, uNoise: { value: null }, uSky: { value: null }, uSunDir: { value: SUN }, uSunCol: { value: new THREE.Color() },
   uCam: { value: new THREE.Vector3() }, uCentre: { value: new THREE.Vector2() }, uRider: { value: new THREE.Vector3() }, uClouds: { value: null }, uSkyAmb: { value: new THREE.Color() },
-  uWin: { value: new THREE.Vector4() }, uFarN: { value: new THREE.Vector4(0, 0, 1, 0) }, uFarH: { value: null }, uFarI: { value: null }, uFarO: { value: new THREE.Vector4(0, 0, 1, 0) }, uCover: { value: null }, uSea: { value: 0 }, uLandMid: { value: new THREE.Vector2() }, uHere: { value: new Float32Array(256) },   // (the box round the rider where the fine land is whole; its middle and the weights at its tiles' corners, land.js _melt; the far land, and its finer middle: corner, cell, size; ground cover; the sea's level)
+  uWin: { value: new THREE.Vector4() }, uFarN: { value: new THREE.Vector4(0, 0, 1, 0) }, uFarH: { value: null }, uFarI: { value: null }, uFarO: { value: new THREE.Vector4(0, 0, 1, 0) }, uCover: { value: null }, uSea: { value: 0 }, uAirM: { value: -1e4 }, uLandMid: { value: new THREE.Vector2() }, uHere: { value: new Float32Array(256) },   // (the box round the rider where the fine land is whole; its middle and the weights at its tiles' corners, land.js _melt; the far land, and its finer middle: corner, cell, size; ground cover; the sea's level)
   uSkyTurn: { value: 0 }, uLamp: { value: new THREE.Vector4(0, 1, 0, 0) },   // (w: more light on what is underground, bore-light.js)
   uNight: { value: 0 }, uAurora: { value: new THREE.Vector2(1, 0) }, uDusk: { value: 0 }, uMist: { value: new THREE.Vector4(0, 0, 0, 34) }, uShade: { value: 0 }, uRun: { value: new THREE.Vector3(1, 120, .30) }, uWaterC: { value: new THREE.Color(.0045, .030, .038) }, uShoal: { value: new THREE.Color(.004, .050, .046) }, uBed: { value: new THREE.Color(.05, .048, .046) },   // (uShade: how far the shade's blue is taken back, as the eye does; uRun: the cloud shadows on the land: how fast they run, how far off they begin (m), how much sun is left under them: routes.js ground.cloudRun [hardknott treatment])
   uVeg: { value: new THREE.Vector3(1, 1, 1) }, uLook: { value: new THREE.Vector4(0, 0, 1, 0) },   // (the look's: clean, wet, haze, storm)
@@ -18,7 +18,7 @@ export const G = {
 
 export const COMMON = /* glsl */`
 #define PI2x 6.28318530718
-uniform float uTime; uniform sampler2D uSlope, uLight, uShore, uNoise, uSky, uFarI, uCover; uniform highp sampler2D uHeight, uFarH; uniform vec4 uFarO, uFarN, uWin; uniform float uSea; uniform vec2 uLandMid; uniform vec4 uHere[64]; uniform highp sampler2DArray uAlb, uNrm;
+uniform float uTime; uniform sampler2D uSlope, uLight, uShore, uNoise, uSky, uFarI, uCover; uniform highp sampler2D uHeight, uFarH; uniform vec4 uFarO, uFarN, uWin; uniform float uSea, uAirM; uniform vec2 uLandMid; uniform vec4 uHere[64]; uniform highp sampler2DArray uAlb, uNrm;
 uniform vec3 uSunDir, uSunCol, uCam, uRider, uSkyAmb; uniform vec2 uCentre; uniform vec3 uVeg; uniform vec4 uLook; uniform float uShade; uniform vec4 uLamp, uMist; uniform vec3 uRun;
 vec2 fieldUV(vec2 p){ return (p + ${HALF}. + 1.) / ${FIELD}.; }
 float hash12(vec2 p){ vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
@@ -47,7 +47,7 @@ vec3 air(vec3 c, vec3 w){
   vec3 v = w - uCam; float L = length(v);
   if (uCam.y < uSea - 1.5) { vec3 Tw = exp(-L * vec3(.085, .026, .021)); return c * Tw + vec3(.006, .085, .115) * uSkyAmb.g * 1.6 * (1. - Tw); }                 // under the reef
   vec3 d = v / max(L, 1e-3);
-  float k1 = .00115, k2 = .012, y0 = uCam.y - uSea, dy = v.y;                                        // clean air, and the sea's haze low down
+  float k1 = .00115, k2 = .012, y0 = uCam.y - max(uSea, uAirM), dy = v.y;                                        // clean air, and the sea's haze low down
   float a = exp(-k1 * max(y0, 0.)) * (abs(dy) > .5 ? (1. - exp(-k1 * dy)) / (k1 * dy) : 1.), b = exp(-k2 * max(y0, 0.)) * (abs(dy) > .5 ? (1. - exp(-k2 * dy)) / (k2 * dy) : 1.);
   vec3 od = uLook.z * L * (vec3(.000040, .000062, .000112) * a + vec3(.000085) * b); vec3 T = exp(-od);
   vec3 s = skyLut(normalize(vec3(d.x, max(d.y, .012) , d.z)));

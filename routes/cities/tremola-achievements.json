@@ -7,22 +7,22 @@
    {
     "id": "motto",
     "name": "Motto Bartola",
-    "lat": 46.533961,
-    "lon": 8.584334,
+    "lat": 46.533754,
+    "lon": 8.583797,
     "r": 60
    },
    {
     "id": "ponte",
     "name": "Val Tremola bridge",
-    "lat": 46.540162,
-    "lon": 8.579625,
+    "lat": 46.54051,
+    "lon": 8.578975,
     "r": 60
    },
    {
     "id": "hospice",
     "name": "Gotthard hospice",
-    "lat": 46.555801,
-    "lon": 8.567172,
+    "lat": 46.556012,
+    "lon": 8.567301,
     "r": 60
    }
   ],
@@ -30,8 +30,8 @@
    {
     "id": "finish",
     "name": "Finish, the Gotthard Pass",
-    "lat": 46.55741,
-    "lon": 8.566586,
+    "lat": 46.557447,
+    "lon": 8.566535,
     "r": 40
    }
   ]

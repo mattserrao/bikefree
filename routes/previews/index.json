@@ -2,7 +2,7 @@
  "format": "bikefree-previews-1",
  "size": "480x270",
  "images": 193,
- "bytes": 3419428,
+ "bytes": 3435976,
  "routes": {
   "alpedhuez": [
    {
@@ -42,21 +42,21 @@
     "caption": "Start · La Vega",
     "role": "start",
     "atM": 20,
-    "v": "05b99698"
+    "v": "a00d1326"
    },
    {
-    "file": "angliru-5550.webp",
-    "caption": "Highlight · Viapará",
+    "file": "angliru-10640.webp",
+    "caption": "Highlight · Cueña les Cabres",
     "role": "highlight",
-    "atM": 5550,
-    "v": "b944e626"
+    "atM": 10640,
+    "v": "82f7c52b"
    },
    {
-    "file": "angliru-10400.webp",
-    "caption": "Climb · Cueña les Cabres, 24 %",
-    "role": "climb",
-    "atM": 10400,
-    "v": "3eee2a13"
+    "file": "angliru-11230.webp",
+    "caption": "Highlight · The gate of El Aviru",
+    "role": "highlight",
+    "atM": 11230,
+    "v": "e0c22ba9"
    }
   ],
   "aoraki": [
@@ -1203,21 +1203,21 @@
     "caption": "Start · Ramsey",
     "role": "start",
     "atM": 20,
-    "v": "48867fe0"
+    "v": "1adfe4ed"
    },
    {
     "file": "snaefell-11430.webp",
     "caption": "Highlight · The Bungalow",
     "role": "highlight",
     "atM": 11430,
-    "v": "bef21a57"
+    "v": "50bad874"
    },
    {
     "file": "snaefell-2980.webp",
     "caption": "Climb · The Gooseneck, 9 %",
     "role": "climb",
     "atM": 2980,
-    "v": "73a78541"
+    "v": "7ea59dc0"
    }
   ],
   "stelvio": [
@@ -1389,21 +1389,21 @@
     "caption": "Start · Airolo",
     "role": "start",
     "atM": 20,
-    "v": "7a1b61f0"
+    "v": "736d0049"
    },
    {
-    "file": "tremola-5480.webp",
-    "caption": "Highlight · Motto Bartola",
+    "file": "tremola-11780.webp",
+    "caption": "Highlight · San Gottardo",
     "role": "highlight",
-    "atM": 5480,
-    "v": "2e2e84d1"
+    "atM": 11780,
+    "v": "75f0ab67"
    },
    {
-    "file": "tremola-10160.webp",
-    "caption": "Highlight · Tremola",
-    "role": "highlight",
-    "atM": 10160,
-    "v": "868c45a4"
+    "file": "tremola-6320.webp",
+    "caption": "Climb · Val Tremola, 12 %",
+    "role": "climb",
+    "atM": 6320,
+    "v": "e96a137d"
    }
   ],
   "trollstigen": [
