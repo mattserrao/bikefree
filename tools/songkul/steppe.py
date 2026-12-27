@@ -39,7 +39,7 @@ def apply(S, api):
         for i, (lat, every) in enumerate(((9.5, 9), (14, 10), (20, 9))): G.append({'fromM': a + 7 * i, 'toM': b - 5 * i, 'lateralM': lat, 'everyM': every, 'species': list(SP), 'gap': .18, 'sides': s})
     S['treeRows'] = [*S['treeRows'], *G, {'fromM': 1980, 'toM': 2080, 'lateralM': 9, 'everyM': 11, 'species': list(BR), 'gap': .1, 'sides': 'both'}]
     for m, sd, l in ((980, 'left', 17), (1560, 'left', 20), (2780, 'right', 15), (3880, 'left', 19), (4440, 'left', 15), (5540, 'left', 16)): herd(S, m, sd, l, ['brownSwiss', 'sheep', 'goatBrown'][len(S['herdSpots']) % 3], 6, 9)
-    [it('ks_kesek1', m, sd, l, rot=q, up=-.9) for m, sd, l, q in ((760, 'left', 14, 20), (1450, 'right', 14, 200), (3340, 'right', 13, 90), (5250, 'right', 14, 300))]
+    [it('ks_kesek1', m, sd, l, rot=q, up=-.9) for m, sd, l, q in ((760, 'left', 14, 20), (1450, 'right', 14, 200))]
 
     # the valley's floor: hay in ricks behind a rail, horses let out; the herders' own low white houses only, not the map's large ones
     for m, sd, l in ((180, 'right', 14), (205, 'right', 19), (232, 'right', 15), (330, 'left', 24), (900, 'right', 15), (925, 'right', 20), (1130, 'left', 15), (1156, 'left', 20), (1182, 'left', 16), (2850, 'left', 24)): it('tf_capita', m, sd, l, rot=m % 360, scale=1.1)
@@ -53,12 +53,14 @@ def apply(S, api):
         sd = way.uphill(m); near = any(a - 12 < m < b + 12 for a, b in ((g['fromM'], g['toM']) for g in G if g['fromM'] > 7300)); k += 1
         for l in (13, 11, 16, 19):
             up, off = way.rise(m, l if sd == 'right' else -l, 3.2)
-            if off > 9.6 and up < 4.2 and not near and abs(m - plan.VIEW) > 70: it(f'ks_kesek{k % 4}', m, sd, l, rot=R.randrange(360), scale=round(R.uniform(.8, 1.15), 2), up=-.9); break
+            if off > 9.6 and up < 2.9 and not near and abs(m - plan.VIEW) > 70: it(f'ks_kesek{k % 4}', m, sd, l, rot=R.randrange(360), scale=round(R.uniform(.8, 1.15), 2), up=-.9); break
+        else:
+            if not near and abs(m - plan.VIEW) > 70 and way.rise(m, 11.5 if sd == 'right' else -11.5, 2)[1] > 9: it('ks_tash2', m, sd, 11.5, rot=R.randrange(360), scale=round(R.uniform(1.6, 2.1), 2), up=-.5)      # (steep ground: a fallen block)
 
     for m, k in ((12930, 1), (13130, 0), (13330, 3), (13980, 2), (16330, 1), (16500, 0), (16950, 2), (17120, 3)):
         sd = way.uphill(m)
         for l in (12, 14, 16, 18, 21):
-            if way.rise(m, l if sd == 'right' else -l, 3.6)[1] > 11: it(f'ks_kesek{k}', m, sd, l, rot=m % 360, scale=1.35, up=-1.6); break
+            if (q := way.rise(m, l if sd == 'right' else -l, 3.6))[1] > 11 and q[0] < 3.6: it(f'ks_kesek{k}', m, sd, l, rot=m % 360, scale=1.35, up=-1.6); break
 
     # who else is on the climb: goats above the bends, a herder's camp on a shelf, riders looking down, a few people at two bends
     for m, n, k in ((7900, 7, ['goatBrown', 'goatWhite']), (9080, 6, ['goatWhite', 'goatBrown']), (10860, 8, ['goatBrown', 'goatWhite']), (11520, 7, ['sheep', 'goatBrown']), (12080, 9, ['goatWhite', 'goatBrown']), (12700, 6, ['atBay', 'atGrey', 'atDun']), (13500, 10, ['sheep', 'sheepSuffolk']), (14120, 6, ['atChestnut', 'atBay', 'atBlack']), (15080, 7, ['atBay', 'atDun', 'atGrey']), (15860, 9, ['goatBrown', 'sheep']), (17220, 7, ['atGrey', 'atBay'])): herd(S, m, way.uphill(m), 13, k, n, 9)
@@ -104,7 +106,7 @@ def apply(S, api):
     # loose horses that run along a little way
     S['herdRun'] = [{'fromM': 24560 + 6 * i, 'toM': 25060, 'side': 'left', 'lat': 10 + 3 * i, 'outLat': 60, 'kind': k, 'count': n, 'leadM': 16 + 5 * i, 'spreadM': 13, 'scale': 1.16} for i, (k, n) in enumerate((('atBay', 8), ('atChestnut', 6), ('atGrey', 4)))]
     # tors: rock in the open grass, as high as a house
-    for m, sd, l, k, z in ((21330, 'right', 17, 0, 1.7), (21352, 'right', 22, 2, 1.8), (22020, 'right', 17, 1, 1.5), (24480, 'left', 18, 2, 1.7), (24500, 'left', 23, 1, 1.6), (25235, 'left', 16, 0, 1.6), (26230, 'right', 17, 2, 2.0), (26252, 'right', 21, 1, 2.0), (26276, 'right', 17, 3, 1.6), (26790, 'left', 17, 2, 1.7), (26812, 'left', 21, 0, 1.6), (27480, 'right', 17, 1, 1.8), (27890, 'right', 17, 2, 1.6), (6520, 'right', 15, 1, 1.4), (6960, 'left', 15, 3, 1.4), (17960, 'right', 16, 2, 1.7), (18270, 'right', 16, 0, 1.6), (19620, 'right', 16, 1, 1.7), (20060, 'right', 17, 2, 1.6), (20340, 'left', 17, 0, 1.7), (23370, 'left', 16, 2, 1.7), (23760, 'left', 17, 0, 1.8), (24140, 'left', 16, 3, 1.7), (25110, 'left', 17, 2, 1.7), (25620, 'right', 17, 1, 1.8), (25960, 'right', 17, 0, 1.6), (30160, 'right', 17, 2, 1.7)): it(f'ks_kesek{k}', m, sd, l, rot=(m * 13) % 360, scale=z, up=-1.0)
+    for m, sd, l, k, z in ((21330, 'right', 17, 0, 1.7), (21352, 'right', 22, 2, 1.8), (22020, 'right', 17, 1, 1.5), (24480, 'left', 18, 2, 1.7), (24500, 'left', 23, 1, 1.6), (25235, 'left', 16, 0, 1.6), (26230, 'right', 17, 2, 2.0), (26252, 'right', 21, 1, 2.0), (26276, 'right', 17, 3, 1.6), (26790, 'left', 17, 2, 1.7), (26812, 'left', 21, 0, 1.6), (27480, 'right', 17, 1, 1.8), (27890, 'right', 17, 2, 1.6), (6960, 'left', 15, 3, 1.4), (17960, 'right', 16, 2, 1.7), (18270, 'right', 16, 0, 1.6), (19620, 'right', 16, 1, 1.7), (20060, 'right', 17, 2, 1.6), (20340, 'left', 17, 0, 1.7), (23370, 'left', 16, 2, 1.7), (23760, 'left', 17, 0, 1.8), (24140, 'left', 16, 3, 1.7), (25110, 'left', 17, 2, 1.7), (25620, 'right', 17, 1, 1.8), (25960, 'right', 17, 0, 1.6), (30160, 'right', 17, 2, 1.7)): it(f'ks_kesek{k}', m, sd, l, rot=(m * 13) % 360, scale=z, up=-1.0)
     # herds near the road, never far apart
     for i, (m, sd, n) in enumerate(((18480, 'left', 9), (19360, 'left', 8), (20420, 'left', 10), (21480, 'right', 10), (21960, 'right', 9), (22620, 'right', 10), (23160, 'left', 9), (23560, 'left', 12), (23980, 'left', 10), (25280, 'left', 9), (26060, 'right', 11), (26380, 'left', 9), (27040, 'left', 12), (27380, 'left', 10), (28220, 'right', 9))):
         if i % 3 != 2: horses(S, m, sd, 14, n, 13, (0, 2, 0, 3)[i % 4])
