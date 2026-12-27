@@ -38,7 +38,7 @@
   {"id":"tokyo","name":"Tokyo","kind":"scene","segments":2,"achievements":7},
   {"id":"santorini","name":"Santorini","kind":"scene","segments":3,"achievements":9},
   {"id":"meteora","name":"Meteora","kind":"scene","segments":2,"achievements":8},
-  {"id":"olympus","name":"Mount Olympus","kind":"scene","segments":3,"achievements":10},
+  {"id":"olympus","name":"Mount Olympus","kind":"scene","segments":4,"achievements":12},
   {"id":"athens","name":"Athens","kind":"scene","segments":4,"achievements":10},
   {"id":"aoraki","name":"Aoraki / Mount Cook","kind":"scene","segments":4,"achievements":8},
   {"id":"crownrange","name":"Crown Range","kind":"scene","segments":4,"achievements":11},

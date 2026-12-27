@@ -1,0 +1,1 @@
+"""Mount Olympus's own parts [olympus treatment, 26 Dec 2026]: a mortal rides from an ancient town by the sea through a storm to the palace of the gods. The map: plan.py (the new last climb, the mountain's place), road.py → the GPX, way.py (the ride's metres). In that order, each only when the plan changes."""
