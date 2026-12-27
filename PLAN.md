@@ -4905,13 +4905,21 @@ Second route of the list. One session, no subagents. Scripts: `tools/london/` (g
 - **New, off unless a scene asks:** `iceBreaks`, `groundMesh.abreast` (no land through the walls of steep stacked legs), `iceTongues[].fineM`, `crackK`, `bandK`, `raceDay.kom[].arch: false`. Black-nosed sheep, marmots, broken granite and a cattle grid in `tools/furka/street_kit.py`.
 - Review 22/30 before its fixes, own score 27/30 after them. **Left:** the falling ice stands out little from the wall behind it, the brook at km 4.9 looks a bit flat, 1.2 km without anything large in the ride check (it does not count the walls).
 
-## v1.157.0 — Jebel Jais: the Pittsburgh treatment (branch `treat-jebeljais-test`, PR #405, 27 Dec)
+## v1.158.0 — Jebel Jais: the Pittsburgh treatment (branch `treat-jebeljais-test`, PR #405, 27 Dec)
 
 - Accepted by the owner on 27 Dec 2026. Gold sunrise in a green wadi with a clear stream, palms and farms; a gate of grey rock; then the whole road stacked on the mountain above the rider (km 4.0–5.2). Up past grey steps, folded ochre beds, an abandoned village (km 11.2) and camels (km 17.9) to the viewing decks with every bend below (km 19.5), under a sheer dark wall with people flying over on the zip line (km 21.7), its launch tower (km 25.1), a falconer and an old tower, and a finish that looks over the bends to blue ridges.
 - His choices: gold sunrise to clear morning; the decks moved to km 19.5; the real zip line, lowered to about 30 m over the road; a clear stream after winter rain. Line, distance, climbs and race rules are unchanged.
 - Built by `tools/jebeljais/` from `jebeljais()` in `tools/wave2c_scenes.py`; the ground always starts from main's file at commit d062636. Models in `models/jebeljais/` (about 1.4 MB zipped).
 - **New, off unless a scene asks:** `zipLine` (`toolbox/effects/zip-line.js`), `farLand.tone` (phones); in `routes.js` `airM` (blue distance for inland routes, which had none), `tarPads: 'even'` (smooth car parks without rings of shadow), `road.crisp` (new asphalt with a straight edge).
 - Review agent 20/30 before its fixes, own score 26/30 after them. Something of size beside the road 21 → 38 % by the ride check, 63 % with the sculpted rock it does not count; 170 → 144 draws, 1.27 → 0.83 M triangles on average, shadows included; heaviest 229 draws and 1.0 M. **Left:** the pale retaining walls are plain close up, one far slope at km 19.5 still looks a little like a lake, phones show simpler rock, the rider's shadow is blotchy (shared). Not checked: real frame rate, motion by eye, a full ride, a real phone.
+
+## v1.157.0 — Tea Country: the Pittsburgh treatment (branch `treat-nuwaraeliya-test`, PR #400, 27 Dec)
+
+- Accepted by the owner on 27 Dec 2026. A golden morning in the tea that ends in mist: Ramboda, its falls far, near and from the walled bends above, slopes of clipped bushes with pickers and workers' houses, an avenue of tulip trees, two brooks, a blue train that keeps pace and crosses a stone viaduct (km 7.7–8.8), the long white factory on its spur, kites, a giant teapot, a planter's bungalow, white letters on a hillside, mossy cloud forest closing in to the top (km 17.6), then a hill town of gables and jacarandas and a finish beside a garden hotel.
+- His choices: gold, mist, thin mist with sun; train and viaduct; falls taller and nearer and the factory moved to the spur; the garden hotel. Line, distance, climbs, segments and race rules are unchanged.
+- Built by `tools/nuwaraeliya/` (hooked into the end of `nuwaraeliya()` in `wave2b_scenes.py`): `plan.py` holds everything shaped by hand, `land.py` the ground, `kit.py` the models (`models/nuwaraeliya/tea.json`).
+- **New, off unless a route asks:** `teaPickers`, `linesideTrain` keys `path`, `keep`, `bridge`; in `routes.js` `under.more: ['cliptea']` (tea bushes solid right up to the road), the tree `kudaella`, `pastOver` (no wedge where the road past the line begins in a bend).
+- Review agent 17/30 before its fixes, own score 24/30 after them. Beside the road something of size on 58 % of the ride (was 24 %). Heaviest measured, shadows included, 204 draws and 2.6 M triangles. **Left:** the falls' rock looks blocky close up, the hill town (km 19–20) is loose houses rather than a street, tea after km 12.5 repeats, phones show tea only beside the road. Not checked: motion by eye, real frame rate, a real phone.
 
 ## v1.156.0 — Tremola: the Pittsburgh treatment (branch `treat-tremola-test`, PR #406, 27 Dec)
 

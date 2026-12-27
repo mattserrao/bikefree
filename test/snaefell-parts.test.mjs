@@ -14,6 +14,6 @@ test('gorse and ling: near and far kinds, light enough, only on this route', () 
 });
 test('the Loaghtan stands in the scene, the tram has no smoke, the flags are the race’s own', () => {
   assert.ok(ANIMALS.loaghtan.build); assert.ok(S.herdSpots.some((h) => h.kind === 'loaghtan')); assert.equal(S.linesideTrain.smoke, false); assert.ok(SCENE_FIELDS.raceDay.keys.includes('poleFlag') && S.raceDay.poleFlag);
-  for (const f of readdirSync(new URL('../routes/scenes/', import.meta.url)).filter((f) => /^[a-z0-9]+\.json$/.test(f) && f !== 'snaefell.json')) { const q = JSON.parse(text(`routes/scenes/${f}`)); assert.ok(!q.raceDay?.poleFlag && q.linesideTrain?.smoke !== false, f); }
+  for (const f of readdirSync(new URL('../routes/scenes/', import.meta.url)).filter((f) => /^[a-z0-9]+\.json$/.test(f) && f !== 'snaefell.json')) { const q = JSON.parse(text(`routes/scenes/${f}`)); assert.ok(!q.raceDay?.poleFlag && (f === 'nuwaraeliya.json' || q.linesideTrain?.smoke !== false), f); }
 });
 test('the inn’s name is on no road but its own', () => assert.ok(!S.raceDay.paintWords.some((w) => /CREG/i.test(w))));
