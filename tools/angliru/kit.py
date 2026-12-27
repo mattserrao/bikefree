@@ -50,11 +50,11 @@ thing('an_bandera0', 420, .1)(lambda far: flagpole(K(420), far, BLUE, GOLD)); th
 @thing('an_teito', 900)
 def teito(far):      # a shepherd's hut of the high pastures: low walls of limestone laid dry, a steep roof thatched with broom down almost to the ground
     m = K(430); w, d, y = 6.6, 5.0, 1.75; m.box(0, -1.4, d / 2, w, 1.4 + y, d, hue(LIME, '#000000', .3) if not far else LIME); far or (TM.rubble(m, -w / 2, w / 2, -.6, y, 0, LIME), [TM.rubble(m, 0, d, -.6, y, s * w / 2, LIME, s, None, 1) for s in (-1, 1)])
-    rise, over = 3.5, .55; n = 7 if not far else 2      # (the thatch: lapped courses, each a tone of its own, shaggy at the hem)
+    rise, over = 3.5, .55; n = 12 if not far else 2      # (the thatch: lapped courses, each a tone of its own, shaggy at the hem)
     for s in (-1, 1):
         zm = d / 2; q = lambda t: (y - .35 + (rise + .35) * t, zm + s * (d / 2 + over) * (1 - t))
         for i in range(n):
-            (y0, z0), (y1, z1) = q(i / n), q((i + 1) / n + (.04 if i < n - 1 else 0)); e = .14 * (n - i) / n + .05; c = hue(BROOM, ('#6f5c36', '#a08a58')[i % 2], .35); m.face((-w / 2 - .4, y0, z0 + s * e), (w / 2 + .4, y0, z0 + s * e), (w / 2 + .3, y1, z1 + s * .03), (-w / 2 - .3, y1, z1 + s * .03), c, (0, 1, s)); m.face((-w / 2 - .4, y0 - .16, z0 + s * (e - .06)), (w / 2 + .4, y0 - .16, z0 + s * (e - .06)), (w / 2 + .4, y0, z0 + s * e), (-w / 2 - .4, y0, z0 + s * e), hue(BROOM, '#000000', .35), (0, 0, s))
+            (y0, z0), (y1, z1) = q(i / n), q((i + 1) / n + (.04 if i < n - 1 else 0)); e = .14 * (n - i) / n + .05; c = hue(BROOM, ('#6f5c36', '#94804f', '#7d6a42')[i % 3], .30); m.face((-w / 2 - .4, y0, z0 + s * e), (w / 2 + .4, y0, z0 + s * e), (w / 2 + .3, y1, z1 + s * .03), (-w / 2 - .3, y1, z1 + s * .03), c, (0, 1, s)); m.face((-w / 2 - .4, y0 - .16, z0 + s * (e - .06)), (w / 2 + .4, y0 - .16, z0 + s * (e - .06)), (w / 2 + .4, y0, z0 + s * e), (-w / 2 - .4, y0, z0 + s * e), hue(BROOM, '#000000', .35), (0, 0, s))
     for t in (-1, 1): x = t * (w / 2 + .32); m.tri((x, y - .35, -over), (x, y - .35, d + over), (x, y + rise, d / 2), hue(BROOM, '#000000', .28), (t, 0, 0)); m.tri((t * w / 2, y, .1), (t * w / 2, y, d - .1), (t * w / 2, y + rise * .9, d / 2), LIME, (t, 0, 0))
     m.box(0, y + rise - .08, d / 2, w + .8, .26, .5, '#6f5c36'); far or [m.rod((x, y + rise + .1, d / 2 - .5), (x + .1, y + rise - .5, d / 2 + .75), .05, .05, 4, WOODD) for x in np.linspace(-w / 2, w / 2, 8)]
     m.F(-.55, .55, 0, 1.72, -.05, WOODD); m.box(0, 1.72, -.05, 1.6, .2, .35, LIMEL); m.box(2.0, .95, -.03, .45, .45, .08, IRON); return m

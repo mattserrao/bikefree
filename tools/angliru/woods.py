@@ -12,7 +12,7 @@ def apply(S, api):
     V.update(forestDensity=.6, vergeDensity=.7, bareAboveM=1010, bareKeep=0, canopyM=15, windows={'everyM': 1e5, 'lengthM': 100, 'reachM': 100, 'at': [], 'keep': 0, 'atLengthM': 100, 'downhill': False, 'downhillM': 0})
     row = lambda a, b, l, sp, e, sd='both', to=None, k=1., **o: {'fromM': a, 'toM': b, 'lateralM': l, 'everyM': e, 'species': list(sp), 'gap': .15, 'scale': k, **({} if sd == 'both' else {'sides': sd}), **({'latToM': to} if to else {}), **o}
     S['treeRows'] = [row(780, 1070, 9.5, ('ash0',), 15, to=20), row(1310, 1690, 9.5, ('ash0',), 14, to=20), row(2030, 2680, 10, ('castano0', 'castano1'), 17, to=24), row(2920, 3170, 10, ('castano0', 'castano1'), 16, to=24),
-                     row(3215, 3700, 11, ('tilleul0', 'oak0'), 10, 'left', 12), row(3215, 3700, 21, ('oak0', 'tilleul0'), 10, 'left', 22), row(3215, 3700, 13, ('tilleul0', 'oak0'), 10, 'right', 14), row(3215, 3700, 23, ('tilleul0', 'oak0'), 10, 'right', 24),
+                     row(3215, 3700, 14, ('tilleul0', 'oak0'), 10, 'left', 15), row(3215, 3700, 21, ('oak0', 'tilleul0'), 10, 'left', 22), row(3215, 3700, 15, ('tilleul0', 'oak0'), 10, 'right', 14), row(3215, 3700, 23, ('tilleul0', 'oak0'), 10, 'right', 24),
                      row(3740, 4170, 10, ('carballo0',), 17, to=22), row(4340, 4620, 10, ('carballo0',), 17, to=22), row(4660, 4980, 10, ('fieldmaple0',), 24, 'left', 16), row(5070, 5320, 9, ('fieldmaple0',), 10, to=24),
                      row(6430, 6880, 8.6, ('haya0',), 12, to=20), row(7030, 8300, 8.6, ('haya0', 'haya0', 'haya1'), 12, to=22), row(8300, 8560, 9, ('haya1',), 13, to=18),
                      row(8900, 9500, 12, ('walnut0',), 46, to=26, k=.9), row(9780, 10240, 12, ('walnut0',), 44, to=24, k=.9)]

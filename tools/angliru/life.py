@@ -12,6 +12,6 @@ def apply(S, api):
     S['life'].update(cows=[], sheep=[], moments=[]); S['noHerds'] = True; S['people'] = {'tempC': 16}
     S['boards'] = [{**b, 'front': True} for b in S['boards'] if b['atM'] < 6000 or b['atM'] == 12290]
     S['mountainRoad']['guardwalls'] = [{'fromM': 1320, 'toM': 5300, 'style': 'wbeam', 'dropM': 6, 'openAtBuildingsM': 14, 'tidy': True, 'minRunM': 40}]; S['mountainRoad']['chevrons'] = {'fromM': 1e6, 'chevronDeg': 65}
-    S['poles'] = {'side': 'left', 'spacingM': 46, 'lateralM': 7.2, 'fromM': 480, 'toM': 3100}; S['verge']['debris'] = []; S['cables'] = {**S.get('cables', {}), 'power': False}
+    S['poles'] = {'side': 'left', 'spacingM': 46, 'lateralM': 7.2, 'fromM': 480, 'toM': 1060}; S['verge']['debris'] = []; S['cables'] = {**S.get('cables', {}), 'power': False}
     S['places']['none'] = json.load(open(os.path.join(os.path.dirname(__file__), 'none.json'))); S['places']['lanes'] = False
     S['description'] = 'El Infierno. Out of La Vega on its market morning, past granaries, chestnuts and an orchard in fruit to the meadow of Viapará. Then the cloud closes over a beech wood, and at km 8.6 you ride out of it into the sun. Above you hangs the Cueña les Cabres, 23.5 % on a single lane between the people; behind it limestone towers, a gate of rock, and a finish over a white sea. The real gradients, every one.'

@@ -8,7 +8,7 @@ STONES = [(6905, 'left'), (8330, 'right'), (9566, 'left'), (10064, 'right'), (10
 
 
 def apply(S, api):
-    it = adder(S); R = random.Random(86); S['sculptedRock'] = {'file': 'models/angliru/rock.bin.gz', 'nearM': 130, 'farM': 520, 'reachM': 6000, 'thin': True}; S['noGantryM'] = [10120, 10150, 10680, 5800, 12500, 12490, round(W.END) - 40, round(W.END) - 60]
+    it = adder(S); R = random.Random(86); S['sculptedRock'] = {'file': 'models/angliru/rock.bin.gz', 'nearM': 130, 'farM': 520, 'reachM': 6000, 'thin': True, 'phone': {'_vrachoskarst': .3}}; S['noGantryM'] = [10120, 10150, 10680, 5800, 12500, 12490, round(W.END) - 40, round(W.END) - 60]
     for i, (m, sd) in enumerate(STONES): it(f'an_piedra{i}', m, sd, 5.6 if i != 4 else 6.2, rot=14 if sd == 'right' else -14, up=-.15)
     m = 8700.
     while m < 12900:
