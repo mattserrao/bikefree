@@ -39,14 +39,14 @@ def panels(W):
         G = int((b - a) // 24); step = (b - a) / max(1, G); K = np.arange(0, G)
         for i in K:
             for sd in (-1, 1):
-                m = a + i * step + (0 if sd > 0 else 9); d = sd * (W.BAR - .02); f = W.side(-sd); long = len(words) > 12; w = 12 if long else 9
+                m = 3 * round((a + i * step + (0 if sd > 0 else 9)) / 3); d = sd * (W.BAR - .02); f = W.side(-sd); long = len(words) > 12; w = 12 if long else 9
                 if m + 24 > b: continue
                 if (i + (sd > 0)) % 2 == 0 or i % 3 == 0:
                     W.band('ba', m, m + w, d, d, .24, 1.28, ground, want=f, step=3.0); W.band('ba', m, m + w, d - sd * .01, d - sd * .01, .24, .33, ink, want=f, step=3.0, far=False); text(W, words, m, m + w, sd, ink); n += 1
                 else:
                     for j in range(4 if long else 3): W.band('ba', m + 3 * j, m + 3 * j + 3, d, d, .24, 1.28, c1 if j % 2 else c0, want=f, step=3.0)
-                for j in range(2): q = m + w + 1.5 + 1.5 * j; W.band('ba', q, q + 1.5, d, d, .24, 1.28, c1 if j else c0, want=f, step=1.5)
-                box(W, m + w + 6.0, sd, n)
+                for j in range(2): q = m + w + 3 + 3 * j; W.band('ba', q, q + 3, d, d, .24, 1.28, c1 if j else c0, want=f, step=3.0)
+                box(W, m + w + (1.5 if long else 10.5), sd, n)
     print('  named panels', n)
 
 
