@@ -224,7 +224,7 @@ export class Boards {
       idx.push(back, back + 1, back + 2, back, back + 2, back + 3);
       // posts: one (small boards) or two
       for (const a of w > 1.2 ? [-w / 2 + .12, w / 2 - .12] : [0]) {
-        const px = p.x + rx * a - nx * .05, pz = p.z + rz * a - nz * .05, s = .035, pb = post.length / 3;
+        const off = b.postBehind ? .05 * own : .05, px = p.x + rx * a - nx * off, pz = p.z + rz * a - nz * off, s = .035, pb = post.length / 3;
         for (const [ox, oz] of [[-s, -s], [s, -s], [s, s], [-s, s]]) { post.push(px + ox, p.y - .2, pz + oz, px + ox, y1 - .05, pz + oz); }
         for (let e = 0; e < 4; e++) { const a0 = pb + e * 2, a1 = pb + ((e + 1) % 4) * 2; postIdx.push(a0, a1, a1 + 1, a0, a1 + 1, a0 + 1); }
       }
