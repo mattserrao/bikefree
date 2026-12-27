@@ -23,8 +23,8 @@ def thing(name, reach=140, foot=.5):
 def hedge(seed, L=9.0, H=5.6, W=2.5):
     """a macrocarpa windbreak clipped flat by a tractor's saw, along x: dense needles in small sprays all over, bare trunks at its foot, its top a little uneven; both ends closed, so that lengths join and any end looks right"""
     def f(far):
-        m = M(seed); R = np.random.default_rng(seed); DK, MD, LT = '#2b381d', '#4a5a2c', '#7b8444'; low = .75; lum = lambda x, y: .5 + .5 * math.sin(x * 1.7 + seed) * math.sin(y * 1.9 + seed * 2)
-        for i in range(5 if not far else 3): n = 5 if not far else 3; x = -L / 2 + L * (i + .5) / n; m.rod((x, -.6, R.uniform(-.2, .2)), (x + R.uniform(-.2, .2), 1.5, R.uniform(-.15, .15)), .21, .16, 6 if not far else 4, '#6a5a49')
+        m = M(seed); R = np.random.default_rng(seed); DK, MD, LT = '#2b381d', '#4a5a2c', '#7b8444'; low = .30; lum = lambda x, y: .5 + .5 * math.sin(x * 1.7 + seed) * math.sin(y * 1.9 + seed * 2)
+        for i in range(5 if not far else 3): n = 5 if not far else 3; x = -L / 2 + L * (i + .5) / n; m.rod((x, -.6, R.uniform(-.2, .2)), (x + R.uniform(-.2, .2), 1.5, R.uniform(-.15, .15)), .21, .16, 6 if not far else 4, '#2e281f')
         top = lambda x: H + .16 * math.sin(x * 1.3 + seed) + .10 * math.sin(x * 3.7 + 2 * seed); half = lambda y: W / 2 * (1 - .10 * (y - low) / (H - low)); nx = 12 if not far else 3
         for i in range(nx):      # the dark inside, a closed box
             x0, x1 = -L / 2 + L * i / nx, -L / 2 + L * (i + 1) / nx; y0, y1 = top(x0) - .14, top(x1) - .14; c = tint(DK, .85 if not far else 1.35)
@@ -139,12 +139,22 @@ def snowpole(far): m = M(43); m.box(0, -.2, 0, .10, 2.5, .10, '#d8842a'); [m.box
 
 # ---------------------------------------------------------------------------------------------------------------- broken schist: slabs that lie as they fell
 def fallen(seed, a, b, c):
-    """a block as it fell: split along its leaves, tipped, its edges sharp"""
+    """a block as it broke off: flat faces, sharp corners, a cleft or two along its leaves, tipped a little"""
+    from scipy.spatial import HalfspaceIntersection, ConvexHull
     def f(far):
-        m = M(seed); R = np.random.default_rng(seed); n, k = (15, 10) if not far else (8, 5); tip = R.uniform(-.30, .30, 2); cuts = [(np.array([math.cos(q) * math.cos(e), math.sin(e), math.sin(q) * math.cos(e)]), R.uniform(.60, .86)) for q, e in zip(R.uniform(0, 6.28, 7), R.uniform(-.25, .45, 7))]; T, V = np.meshgrid(np.linspace(0, 2 * math.pi, n + 1), np.linspace(-1, 1, k + 1), indexing='ij')
-        d = np.stack([np.cos(T) * np.sqrt(np.clip(1 - np.abs(V) ** 4, 0, 1)), V * .92, np.sin(T) * np.sqrt(np.clip(1 - np.abs(V) ** 4, 0, 1))], -1)
-        for w, q in cuts: o = np.maximum(0, d @ w - q); d = d - o[..., None] * w
-        j = np.floor((d[..., 1] + .1 * d[..., 0]) * 3.2); s = 1 + .07 * (((j * .618 + seed * .13) % 1) - .5) * 2; X, Y, Z = d[..., 0] * a * s, d[..., 1] * b, d[..., 2] * c * s; Y = Y + tip[0] * X + tip[1] * Z + b * .55; g = ((j * .377 + .2) % 1)[..., None]; C = rgb(SCHIST[1]) + (rgb(SCHIST[2]) - rgb(SCHIST[1])) * (.25 + .6 * g); C = C * (.98 + .30 * np.clip(d[..., 1:2] + .4, 0, 1)); X[-1], Y[-1], Z[-1] = X[0], Y[0], Z[0]; skin(m, X, Y, Z, C); return m
+        m = M(seed); R = np.random.default_rng(seed); tilt = R.choice([-1, 1], 2) * R.uniform(.10, .34, 2); lay = 1 if far else 2; y0 = -.55 * b; top = b
+        for q in range(lay):
+            h0, h1 = y0 + (top - y0) * (q / lay if q else 0), y0 + (top - y0) * ((q + 1) / lay if q + 1 < lay else 1) - (.03 if q + 1 < lay else 0); w = 1 - .16 * q; H = [[0, 1, 0, -h1], [0, -1, 0, h0], [R.uniform(-.5, .5), 1, R.uniform(-.5, .5), -h1 * .92], [R.uniform(-.9, .9), 1, R.uniform(-.9, .9), -h1 * 1.05]]; n = 6 if not far else 5; q0 = R.uniform(0, 6.28)
+            for i in range(n): u = q0 + math.tau * (i + R.uniform(-.42, .42)) / n; e = R.uniform(-.05, .24); r = w * R.uniform(.70, 1.0) / math.hypot(math.cos(u) / a, math.sin(u) / c); H.append([math.cos(u), e, math.sin(u), -r - e * h0 * .3])
+            if not far: [H.append([math.cos(u) * .7, .72, math.sin(u) * .7, -(w * .62 / math.hypot(math.cos(u) / a, math.sin(u) / c) + .66 * h1)]) for u in R.uniform(0, 6.28, 4)]      # (its upper corners gone)
+            V = HalfspaceIntersection(np.array(H, float), np.array([0, (h0 + h1) / 2, 0])).intersections; K = ConvexHull(V); own = R.uniform(-.10, .10)
+            for g in {tuple(np.round(e, 3)) for e in K.equations}:
+                nn = np.array(g[:3]); I = np.unique([i for e, s in zip(K.equations, K.simplices) if np.abs(np.round(e, 3) - g).max() < .002 for i in s]); P = V[I]; o = P.mean(0); t = np.cross(nn, [0, 1, 0] if abs(nn[1]) < .9 else [1, 0, 0]); t /= np.linalg.norm(t); s = np.cross(nn, t); P = P[np.argsort(np.arctan2((P - o) @ s, (P - o) @ t))]
+                if nn[1] < -.8: continue
+                k = float(np.clip(.45 + own + R.uniform(-.22, .22) + .35 * max(0, nn[1]), 0, 1)); C = rgb(SCHIST[1]) + (rgb(SCHIST[2]) - rgb(SCHIST[1])) * k; P = P.copy(); P[:, 1] += tilt[0] * P[:, 0] + tilt[1] * P[:, 2]; nn = nn - np.array([tilt[0], 0, tilt[1]]) * nn[1]; nn /= np.linalg.norm(nn); idx = [v for i in range(1, len(P) - 1) for v in (0, i, i + 1)]
+                if np.dot(np.cross(P[1] - P[0], P[2] - P[0]), nn) < 0: idx = [v for i in range(1, len(P) - 1) for v in (0, i + 1, i)]
+                m.add(P, [nn] * len(P), [C * (.72 + .28 * min(1, max(0, (y + .3) / b))) for y in P[:, 1]], idx)
+        return m
     return f
 for _n, _q in {'cr_slaba': (51, .85, .42, .62), 'cr_slabb': (52, 1.25, .62, .9), 'cr_slabc': (53, .5, .26, .4), 'cr_slabd': (54, 1.9, 1.0, 1.35)}.items(): thing(_n, 260 if _q[1] < 1.5 else 420, 0)(fallen(*_q))
 

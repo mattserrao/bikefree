@@ -49,7 +49,7 @@ def cuts(L):
 
 def benches(L):
     for m0, half, sd, deep in P.LOOKOUTS:
-        X, Z = way.plan(m0); s = L.box(X - 130, X + 130, Z - 130, Z + 130); x, z = np.meshgrid(L.x[s[1]], L.z[s[0]]); A = L.A[s]; r, m, side, e = way.near(x, z); g = 1 if sd == 'right' else -1; k = (side == g) * S(half + 24, half, np.abs(m - m0)); lev = e - .35 - .012 * r
+        X, Z = way.plan(m0); s = L.box(X - 130, X + 130, Z - 130, Z + 130); x, z = np.meshgrid(L.x[s[1]], L.z[s[0]]); A = L.A[s]; r, m, side, e = way.near(x, z); g = 1 if sd == 'right' else -1; k = (side == g) * S(half + 24, half, np.abs(m - m0)); lev = e - .35 - .012 * r + (.33 + .012 * r) * S(half - 11, half - 3, np.abs(m - m0)) * S(5 + deep + 6, 5 + deep, r)      # (at both ends the ground comes up to the gravel)
         d = np.maximum(0, r - 5 - deep); B = np.maximum(A, lev - .62 * d - 1.2 * S(0, 7, d)); B = np.minimum(B, lev + 60 * S(0, 8, d)); L.A[s] = A + (B - A) * k * S(70, 45, r)
     for _, m0, sd, off, long_, deep in P.FARM:
         g = 1 if sd == 'right' else -1; cx, cz = way.plan(m0, g * off); i = way.idx(m0); fx, fz = way.FX[i], way.FZ[i]; s = L.box(cx - 90, cx + 90, cz - 90, cz + 90); x, z = np.meshgrid(L.x[s[1]], L.z[s[0]]); A = L.A[s]; u, v = (x - cx) * fx + (z - cz) * fz, -(x - cx) * fz + (z - cz) * fx
