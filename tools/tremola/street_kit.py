@@ -288,11 +288,6 @@ def mender(far):      # the men who mend the setts: one on his knees with a hamm
     m.box(-2.95, 1.0, -.9, .2, .3, .2, '#ffcf7a', glow=.8); m.box(-2.95, 1.3, -.9, .26, .06, .26, IRON); return m
 
 
-@thing('tr_camino', 1500, 0)
-def shaft(far):      # the ventilation shaft of the road tunnel deep below: a tall tapering tower of pale concrete, slats round its head
-    m = M(440); s = 22 if not far else 11; m.lathe(0, -3, 0, [(4.6, 0, '#a9a69d'), (4.2, 5, '#b8b5ab'), (3.4, 15, '#c2bfb5'), (3.2, 21, '#c6c3b9'), (4.4, 23.4, '#cbc8be'), (4.4, 23.9, '#cbc8be')], s, '#bdbab0'); m.lathe(0, 20.9, 0, [(3.7, 0), (3.7, 3.2)], s, '#23272a'); [m.box(math.cos(a) * 4.0, 20.9, math.sin(a) * 4.0, .28, 3.2, .5, '#d2cfc6', yaw=-a) for a in np.linspace(0, math.tau, s, endpoint=False)]; m.lathe(0, 24.1, 0, [(4.8, 0), (4.8, .5), (.05, 1.3)], s, '#d2cfc6'); m.box(0, -.5, -4.4, 1.6, 2.8, .6, '#4d5a46'); [m.box(0, 5 + 5 * k, 0, .1, .1, .1, IRON) for k in range(1)]; return m
-
-
 @thing('tr_ponte', 900, 0)
 def oldbridge(far):      # a mule bridge of the old track: one high arch of laid granite, no rail but a low coping; along x
     m = M(450); L, R0, w = 15., 5.4, 1.25; n = 22 if not far else 10; A = np.linspace(0, math.pi, n + 1); top = lambda x: 5.6 - .035 * x * x

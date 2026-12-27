@@ -36,7 +36,7 @@ def lakes(h, x, y, r, road):
     for level, C in plan.LAKES.values():
         d = np.min([np.hypot(x - a, y - b) - c for a, b, c in C], 0); n = d < 90
         if not n.any(): continue
-        into = np.minimum(-d[n], (r[n] - plan.SHORE) * .9); bed = level - np.minimum(9, .5 + np.maximum(into, 0) * .42); bank = level + .35 + np.maximum(-into, 0) * .11; g = h[n]; want = np.where(into > 0, bed, np.minimum(np.maximum(g, level + .5), np.maximum(bank, 0)))
+        into = np.minimum(-d[n], (r[n] - np.where(road[n] < level + 1.1, 46, plan.SHORE)) * .9); bed = level - np.minimum(9, .5 + np.maximum(into, 0) * .42); bank = level + .35 + np.maximum(-into, 0) * .11; g = h[n]; want = np.where(into > 0, bed, np.minimum(np.maximum(g, level + .5), np.maximum(bank, 0)))
         h[n] = g + (want - g) * S(80, 26, d[n]) * S(5.5, plan.SHORE - 2, r[n])
     return h
 
@@ -87,15 +87,15 @@ def pads(h, x, y, r, m):
 
 def shape(h, lat, lon):
     lat, lon = np.broadcast_to(lat, h.shape), np.broadcast_to(lon, h.shape); x, y = (lon - way.LO0) * KX, (lat - way.LA0) * K; h = h.astype(float).copy(); r, m, side, road = near(x, y)
-    h = slope(h, x, y); g = mountain(gate(h.copy(), x, y), x, y); h = h + (g - h) * S(11, 40, r); h = pads(h, x, y, r, m); h = lakes(h, x, y, r, road); h = h + (road - .14 - h) * S(15.5, 9., r); return terraces(h, x, y, r, m, road)
+    h = slope(h, x, y); g = mountain(gate(h.copy(), x, y), x, y); h = h + (g - h) * S(11, 40, r); h = pads(h, x, y, r, m); h = lakes(h, x, y, r, road); h = h + (road - .14 - h) * S(15.5, 9., r); bank = road + .12 + .42 * np.maximum(0, r - 7) + 1.1 * np.maximum(0, r - 17); h = np.where((m > 1850) & (m < 6900) & (r < 40), np.minimum(h, bank), h); return terraces(h, x, y, r, m, road)
 
 
 def waters(H):
     """the lakes' picture: the new shores drawn into it"""
-    L = H['lakes']; v = L['rle']; a = np.concatenate([np.full(v[k + 1], v[k], np.int32) for k in range(0, len(v), 2)]).reshape(L['ny'], L['nx']); J, I = np.mgrid[0:L['ny'], 0:L['nx']]; la = H['north'] - J / (L['ny'] - 1) * (H['north'] - H['south']); lo = H['west'] + I / (L['nx'] - 1) * (H['east'] - H['west']); x, y = (lo - way.LO0) * KX, (la - way.LA0) * K; r = near(x, y)[0]
+    L = H['lakes']; v = L['rle']; a = np.concatenate([np.full(v[k + 1], v[k], np.int32) for k in range(0, len(v), 2)]).reshape(L['ny'], L['nx']); J, I = np.mgrid[0:L['ny'], 0:L['nx']]; la = H['north'] - J / (L['ny'] - 1) * (H['north'] - H['south']); lo = H['west'] + I / (L['nx'] - 1) * (H['east'] - H['west']); x, y = (lo - way.LO0) * KX, (la - way.LA0) * K; r, _, _, ro = near(x, y)
     old = [q['id'] for q in L['list'] if q.get('name') in plan.LAKES or np.hypot(*(np.array(way.xy(way.END)) - ((q['lon'] - way.LO0) * KX, (q['lat'] - way.LA0) * K))) < 6000]; a[np.isin(a, old)] = 0; L['list'] = [q for q in L['list'] if q['id'] not in old]
     for name, (level, C) in plan.LAKES.items():
-        d = np.min([np.hypot(x - p, y - q) - c for p, q, c in C], 0); wet = (d < 16) & (r > plan.SHORE - 5); i = max([q['id'] for q in L['list']] + [0]) + 1; a[wet] = i; cx, cy = C[0][:2]; q = way.ll(cx, cy); L['list'].append({'id': i, 'level': round(level, 2), 'areaHa': round(float(wet.sum()) * L['cellM'] ** 2 / 1e4, 1), 'lat': round(q[0], 5), 'lon': round(q[1], 5), 'name': name})
+        d = np.min([np.hypot(x - p, y - q) - c for p, q, c in C], 0); wet = (d < 16) & (r > np.where(ro < level + 1.1, 40, plan.SHORE - 5)); i = max([q['id'] for q in L['list']] + [0]) + 1; a[wet] = i; cx, cy = C[0][:2]; q = way.ll(cx, cy); L['list'].append({'id': i, 'level': round(level, 2), 'areaHa': round(float(wet.sum()) * L['cellM'] ** 2 / 1e4, 1), 'lat': round(q[0], 5), 'lon': round(q[1], 5), 'name': name})
     f = a.ravel(); cut = np.r_[0, np.flatnonzero(np.diff(f)) + 1, len(f)]; L['rle'] = [int(q) for p, e in zip(cut[:-1], cut[1:]) for q in (f[p], e - p)]; print('lakes', L['list'])
 
 

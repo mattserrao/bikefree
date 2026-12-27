@@ -9,7 +9,7 @@ def apply(S, api):
     R = random.Random(1779); it = lambda *a, **o: item(S, *a, **o); P = S['place']
     for m, sd, l in ((800, 'right', 12), (1010, 'left', 11), (1130, 'right', 12), (1420, 'right', 12), (1560, 'left', 12), (1880, 'right', 12), (2140, 'left', 12), (2260, 'right', 13), (2480, 'right', 12), (2640, 'left', 12), (3120, 'left', 12), (3560, 'right', 13), (3960, 'left', 12), (4400, 'right', 13)):
         q = way.level(m, sd, l, 5, 60, 4.6, 14, wide=5)
-        if q: it('tr_fienile', q[0], sd, round(q[1], 1), rot=R.uniform(-14, 14), foot=False)
+        if q and way.metre(*way.at(q[0], q[1] * (1 if sd == 'right' else -1)))[1] > 10.5: it('tr_fienile', q[0], sd, round(q[1], 1), rot=R.uniform(-14, 14), foot=False)
     for m, sd in ((760, 'left'), (930, 'right'), (1240, 'left'), (1700, 'right'), (2380, 'right'), (2830, 'left')):      # houses of the meadows, each in its own garden
         q = way.level(m, sd, 11, 6, 50, 5, 12, wide=6)
         if q:
@@ -17,10 +17,10 @@ def apply(S, api):
     for m in (2930, 3250, 3700, 4080, 4560, 4800, 5120, 6120, 6420): sd = way.uphill(m); q = way.level(m, sd, 8.5, 2.6, 60, 2.6, 7); q and it('tr_catasta', q[0], sd, round(q[1], 1), foot=False)
     for m in (1180, 2300, 3020, 4310, 4890, 6580): sd = way.uphill(m); q = way.level(m, sd, 7.6, 1, 40, 1.6, 6); q and it('tr_madonna', q[0], sd, round(q[1], 1), foot=False)
     # hewn granite where the hill comes down to the road
-    for k, m in enumerate(range(2700, 7420, 118)):
+    for k, m in enumerate(range(5590, 7420, 96)):
         if 5250 < m < 5560 or 6880 < m < 7120: continue
         sd = way.uphill(m); z = R.uniform(.5, 1.15); n, r = HEWN[k % 3]; q = way.level(m, sd, 6.8 + r * z, r * z * .6, 50, 4.4, 12, wide=r * z)
-        if q: la, lo = way.at(q[0], q[1] * (1 if sd == 'right' else -1)); P.append({'asset': n, 'y': round(-.3 * z, 2), 'lat': la, 'lon': lo, 'pinned': True, 'overRoad': True, 'unlessBuilt': 0, 'rot': k * 67 % 360, 'scale': round(z, 2), 'clearM': 2})
+        if q and abs(way.beside(q[0], (q[1] + r * z * .7) * (1 if sd == 'right' else -1)) - way.beside(q[0], (q[1] - r * z * .7) * (1 if sd == 'right' else -1))) < r * z * 1.0: la, lo = way.at(q[0], q[1] * (1 if sd == 'right' else -1)); P.append({'asset': n, 'y': round(-.3 * z, 2), 'lat': la, 'lon': lo, 'pinned': True, 'overRoad': True, 'unlessBuilt': 0, 'rot': k * 67 % 360, 'scale': round(z, 2), 'clearM': 2})
     # ---- Motto Bartola
     up, dn = way.uphill(5400), way.downhill(5400); lv = round(way.h(5405) - .12, 2)
     it('tr_forte', 5440, up, 15, y=lv, foot=False); it('tr_caserma', 5378, dn, 13, y=round(way.h(5378) - .12, 2), foot=False); [it('sv_trog', m, dn, 7.2) for m in (5366, 5372, 5386, 5392)]; it('tr_fontana', 5410, dn, 8.4, y=lv, foot=False)
@@ -40,8 +40,8 @@ def clear(S):
     keep = []
     for q in S['place']:
         if q['asset'] in REACH:
-            near = way.metre(q['lat'], q['lon'])[1]; z = min(q['scale'], round((near - 5.6) / REACH[q['asset']], 2))
-            if z < .2: continue
+            near = way.metre(q['lat'], q['lon'])[1]; z = min(q['scale'], round((near - 6.6) / REACH[q['asset']], 2))
+            if z < .2 or min(abs(way.metre(q['lat'], q['lon'])[0] - k) for k in (6010, 7120)) < 22: continue      # (there the bank falls away under them)
             q = {**q, 'scale': z}
         keep.append(q)
     S['place'] = keep

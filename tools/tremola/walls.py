@@ -26,6 +26,7 @@ def legs(): marks = [A - 7, *T, B + 7]; return [(p + 7, q - 7) for p, q in zip(m
 def apply(S, api):
     W = {'color': '#a5a198', 'cope': '#cbc7bc', 'offM': 4.35, 'parapetM': .16, 'thickM': .62, 'leanM': .16, 'verge': '#8d8a80', 'maxM': 16, 'pierM': 0, 'minDropM': 1.1, 'coursesM': .62, 'blunt': True, 'leastM': 20}
     S['terraceWalls'] = [{'fromM': A, 'toM': B, **W, 'side': sd, 'gaps': sorted(uphill_runs(sd) + tips(sd))} for sd in ('left', 'right')]
+    S['qcAccept'] = S['qcAccept'] + [{'check': c, 'fromM': a, 'toM': b, 'why': 'the road is cut into the hill: a bank of bare granite well clear of the shoulder (looked at from the saddle)'} for a, b in ((2230, 2300), (2630, 2690), (3750, 3820)) for c in ('verge-wall', MESH)]
     S['groundMesh'].update(abreast=True, wallFeet=True, easeM=[5.4, 22], terraces=[[a, b] for a, b in legs()])
     S['qcAccept'] += [{'check': c, 'fromM': A - 20, 'toM': B + 20, 'why': 'the outer edge of a leg stands on a coped wall (scene "terraceWalls"): the land drops right behind it (looked at from above, from below and from the saddle: no gap, nothing through the road)'} for c in (STEP, FLOAT, MESH)] + [{'check': c, 'fromM': 7560, 'toM': 10760, 'why': 'twenty-four bends of ten to eleven metres in radius, as the old road has them'} for c in ('heading-sharp', 'heading-jitter')]
     # the guard stones: on the wall, two to a rider's length and a half; none on the hill's side

@@ -17,5 +17,6 @@ def apply(S, api):
     put(23, 'tr_madonna', -17, 6.8); put(22, 'tr_vessilli', -14, 5.6); put(22, 'tr_vessilli', -9, 5.9); crowd(22, 7); put(20, 'tr_selciatore', -20, 7.0, scale=1.25); put(18, 'al_benk'.replace('al_benk', 'sv_tisch'), -17, 6.8); crowd(18, 5, 'talk'); put(16, 'fu_murmel0', -14, 6.0, scale=2.0); put(16, 'fu_murmel1', -12, 6.8, rot=60, scale=2.0); put(16, 'fu_murmel0', -10.4, 6.2, rot=-40, scale=1.9)
     put(14, 'tr_vessilli', -14, 5.6); put(14, 'tr_vessilli', -10, 5.9); crowd(14, 8); put(12, 'sv_bachfels1', -17, 7.2, rot=40, scale=.9); put(12, 'sv_bachfels0', -13, 6.6, rot=150); put(11, 'sv_fernrohr', -14, 6.0); crowd(11, 4, 'talk'); put(9, 'tr_madonna', -17, 6.8); put(7, 'tr_vessilli', -14, 5.6); crowd(7, 9); put(5, 'tr_catasta', -20, 8.4, rot=90, scale=.7); put(3, 'tr_vessilli', -15, 5.6); put(3, 'tr_vessilli', -9, 5.9); crowd(3, 10); crowd(1, 8); put(1, 'tr_vessilli', -13, 5.6)
     for k in range(6): m = 6962 + 860 * k; sd = way.uphill(m); it(f'tr_km{122 + k}', m, sd, 4.9, up=-.05, foot=False, scale=1.25)
-    # the foot of the setts: the ventilation shaft of the tunnel far below, an old mule bridge over the brook
-    m = 7180; q = way.level(m, 'right', 34, 6, 80, 6, 26) or way.level(m, 'left', 34, 6, 80, 8, 26); q and it('tr_camino', q[0], 'right', round(q[1], 1), foot=False)
+    # the foot of the setts: the road-mender's house, its wood stacked beside it
+    q = way.level(7190, 'right', 13, 5, 60, 4, 14, wide=6)
+    if q: it('tr_casa1', q[0], 'right', round(q[1], 1), foot=False); it('tr_catasta', q[0] + 10, 'right', round(q[1], 1), foot=False); [it('tr_secco', round(q[0] + d, 1), 'right', 6.2, up=-.12, foot=False) for d in (-7, -2, 3, 8)]
