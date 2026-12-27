@@ -13,7 +13,7 @@ def apply(S, api):
         if l['model'] == 'ow_frontier': l = {**l, 'church': False, 'wagon': [44, -34]}      # (the street has a chapel of its own)
         keep.append(l)
     json.dump({**D, 'landmarks': keep}, open(ROCKS, 'w'), separators=(',', ':'), ensure_ascii=False)
-    S['sculptedRock'] = {'file': 'models/buttevalley/rock.bin.gz', 'nearM': 260, 'farM': 900, 'reachM': 14000, 'phone': {'_vrachosbeds': .24}}
+    S['sculptedRock'] = {'file': 'models/buttevalley/rock.bin.gz', 'nearM': 260, 'farM': 900, 'reachM': 14000, 'phone': {'_vrachosbeds': .24, '_vrachos': .24}}
     S['viewLanes'] = [q for q in S['viewLanes'] if 'lat' not in q or q['widthM'] < 60]      # (the old buttes' own clearings)
     for name, m, o, half, high, long_, *_ in (*P.BUTTES, (P.HERO[0], 0, 0, *P.HERO[3:])): la, lo = P.latlon(name); S['viewLanes'].append({'lat': la, 'lon': lo, 'widthM': round(half * long_ ** .5 + high * (.42 if half < 20 else .95))})
     for name, s, T, _ in P.WALLS:

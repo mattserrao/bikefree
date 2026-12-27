@@ -59,8 +59,9 @@ def man(m, x, y, k, z, up=1):
     q = lambda *P: [(x + a * k, y + b * k) for a, b in P]; m.quad(*[(a, b, z) for a, b in q((-.24, .9), (.24, .9), (.46, 2.0), (-.46, 2.0))], '#f0cfa4', both=True); m.lathe(x, y + 2.32 * k, z, [(.01, 0), (.2 * k, 0)], 10, '#f0cfa4', axis=(0, 0, -1)); [stroke(m, q((s * .16, .95), (s * .3, .45), (s * .26, 0), (s * .42, 0)), .13 * k, z) for s in (-1, 1)]; [stroke(m, q((s * .42, 1.9), (s * .85, 1.75), (s * .9, 2.45 if up else 1.2)), .12 * k, z) for s in (-1, 1)]; [stroke(m, q((s * .1, 2.5), (s * .24, 2.9)), .07 * k, z) for s in (-1, 1)]
 def carving(m):
     R = np.random.default_rng(4); W_, H_ = 5.6, 5.4; n = 30; T = np.linspace(0, math.tau, n, endpoint=False); e = [(math.copysign(abs(math.cos(t)) ** .55, math.cos(t)) * W_ * (1 + .07 * R.uniform(-1, 1)), H_ * .52 + math.copysign(abs(math.sin(t)) ** .55, math.sin(t)) * H_ * .5 * (1 + .06 * R.uniform(-1, 1))) for t in T]
-    for (x0, y0), (x1, y1) in zip(e, e[1:] + e[:1]):
-        k0, k1 = (rgb('#5a2e23') * (.92 + .16 * R.random()) for _ in range(2)); m.quad((0, H_ * .52, 0), (x0, y0, .02), (x1, y1, .02), (0, H_ * .52, 0), k0, both=True); m.quad((x0, y0, .02), (x1, y1, .02), (x1 * 1.09, H_ * .52 + (y1 - H_ * .52) * 1.10, 1.3), (x0 * 1.09, H_ * .52 + (y0 - H_ * .52) * 1.10, 1.3), rgb('#a8523a') * (.86 + .2 * R.random()), both=True)
+    wall, dark = rgb('#a24a34'), rgb('#61322a'); mid = [(x * .80, H_ * .52 + (y - H_ * .52) * .80) for x, y in e]; k = [R.uniform(.55, 1) for _ in e]
+    for i in range(n):
+        q = (i + 1) % n; a, b = dark * (.94 + .1 * k[i]), dark * (.94 + .1 * k[q]); m.quad((0, H_ * .52, 0), (*mid[i], .02), (*mid[q], .02), (0, H_ * .52, 0), np.array([dark, a, b, dark]), both=True); m.quad((*mid[i], .02), (*e[i], .10), (*e[q], .10), (*mid[q], .02), np.array([a, wall * (.9 + .12 * k[i]), wall * (.9 + .12 * k[q]), b]), both=True); m.quad((*e[i], .10), (*e[q], .10), (e[q][0] * 1.12, H_ * .52 + (e[q][1] - H_ * .52) * 1.12, 2.4), (e[i][0] * 1.12, H_ * .52 + (e[i][1] - H_ * .52) * 1.12, 2.4), wall * .92, both=True)
     z = -.05; sheep(m, -3.1, 1.5, 1.05, z); sheep(m, -.9, .85, .8, z); sheep(m, -3.3, 3.45, .75, z); man(m, 1.5, 1.2, 1.05, z); man(m, 3.0, 1.5, .8, z, 0); stroke(m, [(.1 + .11 * t * math.cos(t), 3.9 + .11 * t * math.sin(t)) for t in np.linspace(.3, 13, 40 if m.l < 2 else 16)][:], .10, z); stroke(m, [(2.2 + .35 * i, 4.35 + .22 * (i % 2)) for i in range(8)], .12, z); [stroke(m, [(-4.5 + i * .35, .75), (-4.35 + i * .35, .75)], .15, z) for i in range(9 if m.l < 2 else 3)]
 # ------------------------------------------------------------------------------------------------ the film crew
 def figure(m, x, z, yaw, coat, leg='#4a4f5a', hat=None, arm=0, sit=0):
@@ -102,12 +103,33 @@ def post(m):      # an old trading post by the highway: adobe, beams through the
 def arrow(m):      # a great arrow stuck in the ground by the road, red shaft, feathers
     m.rod((0, -.5, 0), (2.6, 8.2, 0), .20, .18, 9, '#a8322a')
     for k, c in enumerate(('#f2dfb4', '#2f6f8a', '#f2dfb4')): y = 5.4 + k * .95; [m.quad((y * .2989, y, z * .2), (y * .2989 + .32, y + 1.05, z * .2), (y * .2989 + .32 - z * .5, y + 1.25, z * 1.15), (y * .2989 - z * .5, y + .25, z * 1.15), c, both=True) for z in (-1, 1)]; m.quad((y * .2989 - .2, y + .06, 0), (y * .2989 + .12, y + 1.1, 0), (y * .2989 - .8, y + 1.5, 0), (y * .2989 - 1.1, y + .4, 0), c, both=True)
-def screen(m):      # an old open-air cinema: the white screen on its frame, two rows of loudspeaker posts, a car body left behind
-    W_, H_ = 19, 9.4; m.quad((-W_ / 2, 3.2, 0), (W_ / 2, 3.2, 0), (W_ / 2, 3.2 + H_, -.7), (-W_ / 2, 3.2 + H_, -.7), '#e2d8c6', both=True); m.box(0, 2.9, .05, W_ + .5, .32, .3, '#5a4a3e'); m.box(0, 3.1 + H_, -.7, W_ + .5, .32, .3, '#5a4a3e')
-    for x in (-W_ / 2, -W_ / 6, W_ / 6, W_ / 2): m.rod((x, -.6, .3), (x, 3.2 + H_, -.55), .16, .13, 6, '#5a4a3e'); m.rod((x, -.6, 5), (x, 9.6, -.2), .13, .11, 6, '#5a4a3e')
-    for i in range(4 if m.l < 2 else 2):
-        for j in (0, 1): m.rod((-7 + i * 4.6, -.3, -9 - j * 5), (-7 + i * 4.6, 1.25, -9 - j * 5), .06, .05, 6, '#8f8a80'); m.box(-7 + i * 4.6, 1.15, -9 - j * 5, .5, .34, .24, '#4a5a5e')
-    m.box(0, -.2, -.1, W_ - 1, 2.4, .12, '#7d2a20'); write(m, 'STARLIGHT DRIVE IN', 0, .75, -.2, 1.0, '#f2dfb4', most=16, px=9 if m.l < 1 else 6)
+def screen(m):      # an old open-air cinema with tonight's film on: a rider under a red sun, the white frame, its name along the foot, loudspeaker posts and three cars
+    W_, H_ = 19, 9.4; Y = lambda y: 3.2 + y; Z = lambda y: -.075 * y
+    P = lambda x0, x1, y0, y1, c0, c1, g, o=0: m.quad((x0, Y(y0), Z(y0) - o), (x1, Y(y0), Z(y0) - o), (x1, Y(y1), Z(y1) - o), (x0, Y(y1), Z(y1) - o), np.array([rgb(c0), rgb(c0), rgb(c1), rgb(c1)]), g, both=True)
+    P(-W_ / 2, W_ / 2, 0, 3, '#e8733a', '#f2a050', .55); P(-W_ / 2, W_ / 2, 3, 6.4, '#f2a050', '#c9707a', .55); P(-W_ / 2, W_ / 2, 6.4, H_, '#c9707a', '#5a4a72', .55); D = '#2a1a20'
+    for r, c in ((1.9, '#ffe2a0'),):
+        T = np.linspace(0, math.tau, 22); [m.quad((3.5, Y(3.6), Z(3.6) - .03), (3.5 + r * math.cos(a), Y(3.6 + r * math.sin(a)), Z(3.6 + r * math.sin(a)) - .03), (3.5 + r * math.cos(b), Y(3.6 + r * math.sin(b)), Z(3.6 + r * math.sin(b)) - .03), (3.5, Y(3.6), Z(3.6) - .03), c, .8, both=True) for a, b in zip(T, T[1:])]
+    s = lambda pts: [m.quad((a[0], Y(0), Z(0) - .06), (b[0], Y(0), Z(0) - .06), (b[0], Y(b[1]), Z(b[1]) - .06), (a[0], Y(a[1]), Z(a[1]) - .06), D, 0, both=True) for a, b in zip(pts, pts[1:])]; s([(-9.5, 1.6), (-7.6, 1.8), (-7.2, 4.3), (-4.6, 4.5), (-4.2, 1.9), (-1, 1.2), (3, 1.0), (6.5, 1.5), (6.8, 2.8), (8.6, 2.9), (9.5, 1.4)])
+    b = lambda x0, x1, y0, y1: P(x0, x1, y0, y1, D, D, 0, .09)      # (the horse and its rider, against the sun)
+    b(2.2, 4.9, 2.7, 3.7); b(4.5, 5.2, 3.3, 4.7); b(4.9, 5.8, 4.4, 4.9); [b(x, x + .2, 1.0, 2.8) for x in (2.3, 2.75, 4.2, 4.6)]; b(1.9, 2.25, 2.0, 3.5); b(3.2, 3.8, 3.6, 5.1); b(3.28, 3.72, 5.1, 5.55); b(2.9, 4.1, 5.5, 5.64); b(3.2, 3.8, 5.6, 5.95)
+    for x0, x1, y0, y1 in ((-W_ / 2 - .3, W_ / 2 + .3, -.35, 0), (-W_ / 2 - .3, W_ / 2 + .3, H_, H_ + .35), (-W_ / 2 - .35, -W_ / 2, -.35, H_ + .35), (W_ / 2, W_ / 2 + .35, -.35, H_ + .35)): P(x0, x1, y0, y1, '#e8dcc4', '#e8dcc4', 0, .12)
+    for x in (-W_ / 2 + .3, -W_ / 6, W_ / 6, W_ / 2 - .3): m.rod((x, -.6, .7), (x, 3.2 + H_, .0), .16, .13, 6, '#5a4a3e'); m.rod((x, -.6, 5), (x, 9.6, .1), .13, .11, 6, '#5a4a3e')
+    for i in range(4 if m.l < 2 else 2): m.rod((-7 + i * 4.6, -.3, -7), (-7 + i * 4.6, 1.25, -7), .06, .05, 6, '#8f8a80'); m.box(-7 + i * 4.6, 1.15, -7, .5, .34, .24, '#4a5a5e')
+    m.box(0, .7, -.1, W_ - 1, 1.9, .12, '#7d2a20'); write(m, 'STARLIGHT DRIVE IN', 0, 1.1, -.2, 1.15, '#ffe2a8', most=16, px=9 if m.l < 1 else 6, glow=.7)
+    for x, c in ((-5.6, '#7fb0a8'), (-.4, '#b5432f'), (5.0, '#e0d2b0')):      # three old cars, their tails to the road
+        m.box(x, .38, -8.6, 1.9, .62, 5.0, c); m.box(x, 1.0, -8.3, 1.6, .58, 2.5, c); m.box(x, 1.06, -8.3, 1.64, .40, 2.2, '#2a3138'); m.box(x, .45, -11.12, 1.9, .14, .1, '#d8d4c8')
+        for q in (-.82, .82): m.box(x + q, .7, -11.12, .16, .22, .06, '#ff5a3a', glow=.9); [m.lathe(x + q, .36, z, [(.01, -.1), (.36, -.1), (.36, .1), (.01, .1)], (12, 8, 6)[m.l], '#1e1c1c', axis=(1, 0, 0)) for z in (-10.2, -7.0)]
+def motel(m):      # a low motel with lit doors and, by the road, its tall sign with an arrow of bulbs
+    A = '#d9b48c'; m.box(1, -.5, 8, 22, 3.8, 6, A); m.box(1, 3.3, 7, 23, .28, 8.6, '#8e3f30')
+    for i in range(5): x = -7.6 + i * 4.3; m.box(x, 0, 4.96, 1.0, 2.1, .1, ('#2f6f78', '#b5432f')[i % 2]); m.quad((x + .9, .9, 4.93), (x + 2.5, .9, 4.93), (x + 2.5, 2.1, 4.93), (x + .9, 2.1, 4.93), '#ffcf84', .8, both=True); m.box(x + 1.7, .8, 4.9, 1.8, .08, .08, '#8e3f30'); m.ball(x + .72, 2.35, 4.85, .10, '#fff0cc', 7, 1); m.box(x - .9, 0, 3.0, .14, 3.3, .14, '#8e3f30')
+    m.box(1, -.3, 3.9, 22, .36, 2.2, '#b9a48c'); X = -9.0
+    for q in (-.8, .8): m.box(X + q, -.5, 0, .24, 9.4, .24, '#3a3f44')
+    m.box(X, 5.6, 0, 5.4, 2.5, .42, '#1f5a66'); m.box(X, 8.1, 0, 4.0, 1.0, .42, '#b5432f'); m.box(X, 4.5, 0, 3.2, .8, .34, '#e8dcc4')
+    for f in (-1, 1):
+        q = M(3); q.l = m.l; write(q, 'RED ROCK', 0, 8.28, 0, .62, '#ffe2a8', most=3.6, px=9 if m.l < 1 else 7, glow=1); write(q, 'MOTEL', 0, 6.15, 0, 1.35, '#ff9a6a', most=4.9, px=11 if m.l < 1 else 8, glow=1); write(q, 'VACANCY', 0, 4.66, 0, .46, '#7d2a20', most=2.9, px=7)
+        n = len(q.V); m.add([(X + f * v[0] * 1.0 * (1 if f > 0 else 1), v[1], -.23 * f) for v in q.V], [(0, 0, -f)] * n, np.array(q.C), list(q.I), 0); m.K[-n:] = q.K
+    for t in np.linspace(0, 1, 9 if m.l < 2 else 4): m.ball(X + 2.9 + 1.5 * math.sin(t * 2.6), 8.9 - 3.6 * t, 0, .13, '#ffd68a', 6, 1)
+
 
 def chapel(m):      # the film street's little church: white boards, a shingled roof, tall windows with light behind them, a porch, an open belfry with its bell
     W_, L, H = 6.4, 11.0, 4.2; c = rgb('#e4ddd0'); n = (13, 7, 1)[m.l]
@@ -145,7 +167,7 @@ def camp(m):      # a fire in a ring of stones, a pot on its iron, three who sit
     for t, c, h in ((.6, '#a8432a', '#c8b48a'), (2.5, '#2f4f6a', '#e6ddc8'), (4.3, '#6b5a3a', '#7a5a3c')): x, z = 1.75 * math.cos(t), 1.75 * math.sin(t); figure(m, x, z, math.atan2(x, z), c, hat=h, sit=1, arm=1); m.rod((x * 1.18 - .5 * math.sin(t), .24, z * 1.18 + .5 * math.cos(t)), (x * 1.18 + .5 * math.sin(t), .24, z * 1.18 - .5 * math.cos(t)), .20, .20, 7, '#5a4030')
 
 
-KIT = {'by_wagon': wagon, 'by_camp': camp, 'by_chapel': chapel, 'by_post': post, 'by_arrow': arrow, 'by_screen': screen, 'by_loco': loco, 'by_boxcar': boxcar(('#8a4a34', '#74392a')), 'by_boxcarb': boxcar(('#b59a5e', '#97804c')), 'by_tank': tank, 'by_hopper': hopper, 'by_flat': flat, 'by_carving': carving, 'by_crew': crew, 'by_enda': endwall(0), 'by_endb': endwall(1)}
+KIT = {'by_motel': motel, 'by_wagon': wagon, 'by_camp': camp, 'by_chapel': chapel, 'by_post': post, 'by_arrow': arrow, 'by_screen': screen, 'by_loco': loco, 'by_boxcar': boxcar(('#8a4a34', '#74392a')), 'by_boxcarb': boxcar(('#b59a5e', '#97804c')), 'by_tank': tank, 'by_hopper': hopper, 'by_flat': flat, 'by_carving': carving, 'by_crew': crew, 'by_enda': endwall(0), 'by_endb': endwall(1)}
 
 
 def main():

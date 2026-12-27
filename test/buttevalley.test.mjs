@@ -11,7 +11,7 @@ const toLocal = (la, lo) => ({ x: (lo + 112.46) * 88800, z: -(la - 37.04) * 1113
 
 const rocks = () => { const b = gunzipSync(readFileSync(new URL(`../${S.sculptedRock.file}`, import.meta.url))), n = b.readUInt32LE(0), J = JSON.parse(b.subarray(4, 4 + n).toString()); return { J, body: new Uint8Array(b.subarray(4 + n)) }; };
 test('seven buttes, the cliffs, ledges and blocks are sculpted; none of it reaches the road', () => {
-  const { J, body } = rocks(), names = J.rocks.map((r) => r.name); for (const n of ['sundown', 'merrick', 'westmitten', 'westmittenthumb', 'eastmitten', 'totem', 'sentinel', 'sistera', 'sisterb', 'sisterc', 'ledgec0', 'canyonl0', 'lastbend0']) assert.ok(names.includes(`${n}_vrachosbeds`), n);
+  const { J, body } = rocks(), names = J.rocks.map((r) => r.name); for (const n of ['sundown', 'merrick', 'westmitten', 'westmittenthumb', 'eastmitten', 'totem', 'sentinel', 'sistera', 'sisterb', 'sisterc', 'ledgec0', 'canyonl0', 'lastbend0']) assert.ok(names.some((q) => q.startsWith(`${n}_vrachos`)), n);
   assert.equal(of('ow_buttes'), undefined); assert.equal(of('ow_landforms').cliffs.length, 0);
   for (const r of J.rocks) { const o = toLocal(...r.at), { pos } = unpackLevel(r.levels[0], body, J.scale); let near = 1e9; for (let i = 0; i < pos.length; i += 3) for (let k = 0; k < P.length; k += 1) { const d = Math.hypot(P[k].x - o.x - pos[i], P[k].z - o.z - pos[i + 2]); if (d < near) near = d; } assert.ok(near > 6, `${r.name}: ${near.toFixed(1)} m`); }
 });

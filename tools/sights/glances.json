@@ -94,6 +94,20 @@
    "downDeg": 2
   },
   {
+   "name": "The horses go over the road",
+   "fromM": 11070,
+   "toM": 11270,
+   "lat": 37.035822,
+   "lon": -112.451139,
+   "topM": 2,
+   "maxDeg": 10,
+   "backM": 1,
+   "clearM": 0,
+   "wideDeg": -26,
+   "easeM": 40,
+   "liftM": 0.6
+  },
+  {
    "name": "Merrick Butte",
    "fromM": 11800,
    "toM": 12260,
@@ -164,10 +178,10 @@
   },
   {
    "name": "The film crew",
-   "fromM": 18860,
+   "fromM": 18850,
    "toM": 18912,
-   "lat": 37.066477,
-   "lon": -112.393433,
+   "lat": 37.066476,
+   "lon": -112.393466,
    "topM": 2,
    "maxDeg": 26,
    "backM": 2,

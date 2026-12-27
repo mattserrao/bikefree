@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """[buttevalley treatment, 26 Dec 2026] The red rock of Butte Valley, sculpted: buttes (a fan of rubble, a belt of thin ledges, one sheer face split by upright joints, a hard cap), mittens with their thumbs, spires, the long cliffs far off, and the ledges and canyon walls beside the road.
-Each is a grid of columns (round it, or along it) and rows (upwards), so its triangles need not be stored; packed for the scene's "sculptedRock"; its skin: js/engine/weathered-rock.js ("…_vrachosbeds": level beds, no turf).
+Each is a grid of columns (round it, or along it) and rows (upwards), so its triangles need not be stored; packed for the scene's "sculptedRock"; its skin: js/engine/weathered-rock.js ("…_vrachos": one sheer mass with dark runs of water, for what stands far off, where drawn courses read as brickwork; "…_vrachosbeds": level beds, for the ledges and walls at the road).
    python3 tools/buttevalley/rock_kit.py      → models/buttevalley/rock.bin.gz (after ground.py)"""
 import json, math, os, sys
 import numpy as np
@@ -35,6 +35,7 @@ def paint(A, Z, face, talus, top, cleft, seed, high):
     n1, n2, band = noise(A, Z * .4, 42, seed + 41), noise(A, Z, 10, seed + 42), noise(0 * A + 5, Z + 3 * noise(A, 0 * A, 90, seed), 9, 44)
     C = mix(np.broadcast_to(RED, A.shape + (3,)), ROSE, np.clip(.42 + .55 * n1 + .35 * band, 0, 1)); C = mix(C, SAND, np.clip(band * 1.3 - .35, 0, 1) * .5); C = mix(C, DEEP, np.clip(-band * 1.3 - .2, 0, 1) * .5)
     run = S(.06, .42, noise(A, Z * .05, 9, seed + 43)) * .6 + S(.2, .5, noise(A, Z * .03, 3.6, seed + 45)) * .35; C = mix(C, STAIN, np.clip(run, 0, .72) * face); C = C * (1 - .45 * np.clip(cleft / 5, 0, 1) * face)[..., None]
+    wide_ = noise(0 * A + 3, Z + 5 * noise(A, 0 * A, 140, seed + 3), 21, seed + 47); C = C * (1 + .20 * np.clip(wide_ * 1.6, -1, 1) * face)[..., None]
     C = mix(C, mix(np.broadcast_to(RUBBLE, A.shape + (3,)), DEEP, np.clip(.35 + .7 * noise(A, Z * 2.2, 17, seed + 46), 0, 1) * .55), talus); C = mix(C, SAND, top * .35); return C * (1 + .07 * n2)[..., None]
 
 
@@ -60,7 +61,7 @@ def butte(F, name, x0, y0, half, high, long_, turn, kind, seed, cols, reach=None
         s = S(.35, .62, (ox / a)); Z = np.where(U > ft + belt, Z - s * (Z - high * (ft + belt)) * .40, Z)
     land = W.ground(px, py) - base; wk = S(ft * .9, 0, U); Z = Z + land * wk; Z[:, 0] = land[:, 0] - 5
     C = paint(A, Z + base, face, tal, top, cl, seed, high); hol = np.clip((ndimage.gaussian_filter(r, (3, 2), mode=('wrap', 'nearest')) - r) * .20, 0, 1) * face; C = C * (1 - .34 * hol)[..., None]; C[-1] = C[0]
-    R = F.rock(f'{name}_vrachosbeds', x0, y0, base); Q = np.stack([px - x0, Z, -(py - y0)], -1); put(F, R, Q, C, [(2, 2), (5, 4)]); return px, py
+    R = F.rock(f'{name}_vrachos', x0, y0, base); Q = np.stack([px - x0, Z, -(py - y0)], -1); put(F, R, Q, C, [(2, 2), (5, 4)]); return px, py
 
 
 def put(F, R, Q, C, thin):
@@ -80,7 +81,7 @@ def cliff(F, name, c, seed, step, rows):
     px, py = X[:, None] + bx[:, None] * B, Y[:, None] + by[:, None] * B; base = W.ground(X, Y); land = W.ground(px, py); low = np.minimum(land, base[:, None] + 12); y = base[:, None] + Z + (low - base[:, None]) * S(ft, 0, U); y[:, 0] = land[:, 0] - 6; y[:, -1] = land[:, -1] - 8; y[:, -2] = np.minimum(y[:, -2], np.maximum(land[:, -2], base + high * .5)); fade = S(-.02, .16, e / R_)[:, None]; y = np.where(j[None] < 1, y, land - 6 + (y - land + 6) * fade) if L > 300 else y
     C = paint(A, y, face, tal, top, cl, seed, high); c0 = len(m) // 2; ox, oy, oz = float(X[c0]), float(Y[c0]), float(base[c0]); per = max(1, round(L / 640))
     for i in range(per):
-        a, z = round(i * (len(m) - 1) / per), round((i + 1) * (len(m) - 1) / per); z = min(z + 1, len(m) - 1); q = slice(a, z + 1); h = (a + z) // 2; ox, oy, oz = float(X[h]), float(Y[h]), float(base[h]); R = F.rock(f'{name}{i}_vrachosbeds', ox, oy, oz); put(F, R, np.stack([px[q] - ox, y[q] - oz, -(py[q] - oy)], -1), C[q], [(2, 2), (4, 3)])
+        a, z = round(i * (len(m) - 1) / per), round((i + 1) * (len(m) - 1) / per); z = min(z + 8, len(m) - 1); q = slice(a, z + 1); h = (a + z) // 2; ox, oy, oz = float(X[h]), float(Y[h]), float(base[h]); R = F.rock(f'{name}{i}_vrachos', ox, oy, oz); put(F, R, np.stack([px[q] - ox, y[q] - oz, -(py[q] - oy)], -1), C[q], [(2, 2), (4, 3)])
 
 
 def wall(F, name, table, sd, seed, step=1.25, rows=44):
@@ -95,7 +96,7 @@ def wall(F, name, table, sd, seed, step=1.25, rows=44):
     for bk_, dip in ((3.5, .10), (9, .55), (16, 1.)): bx, by = PX[:, -1] + rx * bk_, PY[:, -1] + ry * bk_; gr = g(np.minimum(W.ground(bx, by), Z[:, -1] + .5), 5) - (.2 + 2.4 * (dip == 1.)); hz = Z[:, -1] + (gr - Z[:, -1]) * dip + (1 - dip) * .6 * noise(s, 0 * s + bk_, 8, seed + 30); ext.append(np.stack([bx, hz, by], -1)[:, None]); cc.append((tone * .97)[:, None])
     Q, C = np.concatenate(ext, 1), np.concatenate(cc, 1); n = max(1, round((z - a) / 150))
     for j in range(n):
-        i0, i1 = round(j * (len(m) - 1) / n), round((j + 1) * (len(m) - 1) / n); c = (i0 + i1) // 2; o = np.array([X[c], H[c], Y[c]]); i1 = min(i1 + 1, len(m) - 1); q = Q[i0:i1 + 1] - o;      # (one column over the next piece: no slit at the join)
+        i0, i1 = round(j * (len(m) - 1) / n), round((j + 1) * (len(m) - 1) / n); c = (i0 + i1) // 2; o = np.array([X[c], H[c], Y[c]]); i1 = min(i1 + 11, len(m) - 1); q = Q[i0:i1 + 1] - o;      # (some columns over the next piece: no slit at the join, near or far)
         q = np.stack([q[..., 0], q[..., 1], -q[..., 2]], -1); c_ = C[i0:i1 + 1]; R = F.rock(f'{name}{j}_vrachosbeds', *(float(o[0]), float(o[2]), float(o[1])))
         if sd > 0: q, c_ = q[::-1], c_[::-1]      # (its faces look at the road)
         F.level(R, q.reshape(-1, 3), c_.reshape(-1, 3), grid=q.shape[:2]); R['levels'] += [{'thin': [2, 2]}, {'thin': [5, 4]}]

@@ -9,4 +9,4 @@ def apply(S, api):
     S['atmosphere'].update(haze=.22)
     # the last red light on the great butte, while the street lies in the shade already (js/engine/summit-light.js)
     from . import plan as P, way as W
-    foot = float(W.ground(*P.hero())); S['summitLight'] = {'azDeg': 232, 'upDeg': 7, 'color': '#ff6a34', 'softM': 46, 'rock': 'sundown_vrachosbeds', 'keys': [[19150, round(foot + 100), 0], [19420, round(foot + 72), .9], [19700, round(foot + 82), 1.5], [19850, round(foot + 96), 1.7]]}
+    foot = float(W.ground(*P.hero())); S['summitLight'] = {'azDeg': 232, 'upDeg': 7, 'color': '#ff6a34', 'softM': 46, 'rock': 'sundown_vrachos', 'keys': [[19150, round(foot + 100), 0], [19420, round(foot + 72), .9], [19700, round(foot + 82), 1.5], [19850, round(foot + 96), 1.7]]}
