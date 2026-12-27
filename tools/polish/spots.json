@@ -442,43 +442,51 @@
 }
 ],
 "capepoint": [
-{
-"atM": 60,
-"why": "start"
-},
-{
-"atM": 2960,
-"why": "between"
-},
-{
-"atM": 5860,
-"why": "between"
-},
-{
-"atM": 8770,
-"why": "between"
-},
-{
-"atM": 11670,
-"why": "a sight"
-},
-{
-"atM": 17000,
-"why": "longest without anything new"
-},
-{
-"atM": 19690,
-"why": "between"
-},
-{
-"atM": 22380,
-"why": "emptiest stretch"
-},
-{
-"atM": 24220,
-"why": "finish"
-}
-],
+  {
+   "atM": 60,
+   "why": "start"
+  },
+  {
+   "atM": 1700,
+   "why": "cottages over the bay"
+  },
+  {
+   "atM": 2750,
+   "why": "the penguins"
+  },
+  {
+   "atM": 5820,
+   "why": "bathing boxes"
+  },
+  {
+   "atM": 9300,
+   "why": "baboons on the wall"
+  },
+  {
+   "atM": 12120,
+   "why": "a wind pump"
+  },
+  {
+   "atM": 15150,
+   "why": "sandstone and proteas"
+  },
+  {
+   "atM": 18300,
+   "why": "ostriches"
+  },
+  {
+   "atM": 20080,
+   "why": "the cross"
+  },
+  {
+   "atM": 22850,
+   "why": "the ghost ship"
+  },
+  {
+   "atM": 24340,
+   "why": "finish"
+  }
+ ],
 "cartagena": [
 {
 "atM": 60,
