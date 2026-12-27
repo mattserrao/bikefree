@@ -4905,6 +4905,14 @@ Second route of the list. One session, no subagents. Scripts: `tools/london/` (g
 - **New, off unless a scene asks:** `iceBreaks`, `groundMesh.abreast` (no land through the walls of steep stacked legs), `iceTongues[].fineM`, `crackK`, `bandK`, `raceDay.kom[].arch: false`. Black-nosed sheep, marmots, broken granite and a cattle grid in `tools/furka/street_kit.py`.
 - Review 22/30 before its fixes, own score 27/30 after them. **Left:** the falling ice stands out little from the wall behind it, the brook at km 4.9 looks a bit flat, 1.2 km without anything large in the ride check (it does not count the walls).
 
+## v1.148.0 — Swartberg Pass: the Pittsburgh treatment (branch `treat-swartberg-test`, PR #395, 26 Dec)
+
+- Accepted by the owner on 26 Dec 2026. Out of white Prince Albert, with its shade and water furrows, across the dry Karoo (an orchard, koppies, an avenue of blue gums, wind pumps), over a cattle grid where the tar breaks off, into a gorge of red rock folded like cloth: two narrows with a river pocket between. Then hairpins on walls of laid stone with aloes, a high valley of rock towers, ruins and proteas, and Die Top, where the finish camera looks back down over the bends.
+- His choices: afternoon sinking to gold; two narrows with a pocket; km 14–20 larger than life; both set pieces, ostriches that race the rider (km 5.1–5.6) and cloud that pours over Die Top. Finds: baboons on a wall, a wall mender, a leopard on a ledge. Line, distance, climbs and race rules are unchanged.
+- Built in `tools/swartberg/` (hooked into the end of `swartberg()` in `southafrica_scenes.py`), models in `models/swartberg/`. The old scene is kept in `tools/swartberg/template.json`; the six routes made from it are unchanged, byte for byte.
+- **New, off unless asked:** `terraceWalls[].dry` and `stones` (`js/engine/dry-stone.js`), rocks named `…_vrachosfold` (folded beds), `road.tarEnd` in `routes.js`.
+- **Review agent 21/30, own score 26/30 after the fixes.** Average with shadows on High: 173 → 146 draws, 1.82 → 1.71 M triangles; heaviest 198 draws, 2.08 M. **Left:** a one-pixel green sparkle on a far plant at km 19.0, simple baboons close up, plain km 4.4–5, new download about 2.15 MB. Not checked: real frame rate, motion by eye, a real phone.
+
 ## v1.147.0 — Alpe d'Huez: the Pittsburgh treatment (branch `treat-alpedhuez-test`, PR #396, 26 Dec)
 
 - Accepted by the owner on 26 Dec 2026. A mountain stage on race day, all 127 km under its real name: morning in Gap, noon over Col Bayard, Col du Noyer and Col d'Ornon, a white gorge at the Souloise, Corps by its lake, a hot street in Le Bourg-d'Oisans that opens onto the wall of bends, then 21 bends with numbers three metres high, pale walls under every leg, something of its own at each, an orange bend 7 with smoke and fans who run along, and evening gold over a wooden ski village. After the finish the camera flies out over the last bends.
