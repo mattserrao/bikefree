@@ -57,14 +57,14 @@ export const PLACE_FLAG = { longvalley: 'BR' };
 
 /** A flag drawn inline (earned, or greyed). */
 export function flagHtml(f, earned = true) {
-  return `<span class="flag${earned ? '' : ' off'}" title="${escapeHtml(earned ? f.name : `${f.name} — ride there to earn it`)}"><svg viewBox="0 0 30 20" aria-hidden="true">${f.svg}</svg></span>`;
+  return `<span class="flag${earned ? '' : ' off'}" data-code="${f.code}" title="${escapeHtml(earned ? f.name : `${f.name} — ride there to earn it`)}"><svg viewBox="0 0 30 20" aria-hidden="true">${f.svg}</svg></span>`;
 }
 
 /** The row: every flag, the earned ones in colour; and how many. */
 export async function renderFlags() {
   let have = new Set();
   try { have = await countriesRidden(); } catch { /* none yet */ }
-  const html = FLAGS.map((f) => flagHtml(f, have.has(f.code))).join('') + `<small>Countries ridden · ${FLAGS.filter((f) => have.has(f.code)).length} of ${FLAGS.length}</small>`;   // ([1.6.2] not the profile icon's flag)
+  const html = `<button type="button" class="flags-open" data-passport title="Open your passport">${FLAGS.map((f) => flagHtml(f, have.has(f.code))).join('')}<small>Countries ridden · ${FLAGS.filter((f) => have.has(f.code)).length} of ${FLAGS.length}<b>Open passport ›</b></small></button>`;   // ([1.6.2] not the profile icon's flag; [passport] they open it: js/app/passport-ui.js)
   for (const id of ['hpFlags', 'pdFlags']) { const el = $(id); if (el) el.innerHTML = html; }
   return have;
 }

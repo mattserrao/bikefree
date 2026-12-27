@@ -4905,6 +4905,10 @@ Second route of the list. One session, no subagents. Scripts: `tools/london/` (g
 - **New, off unless a scene asks:** `iceBreaks`, `groundMesh.abreast` (no land through the walls of steep stacked legs), `iceTongues[].fineM`, `crackK`, `bandK`, `raceDay.kom[].arch: false`. Black-nosed sheep, marmots, broken granite and a cattle grid in `tools/furka/street_kit.py`.
 - Review 22/30 before its fixes, own score 27/30 after them. **Left:** the falling ice stands out little from the wall behind it, the brook at km 4.9 looks a bit flat, 1.2 km without anything large in the ride check (it does not count the walls).
 
+## v1.164.0 — the passport (branch `flags-passport-test`, 27 Dec)
+The flags on the home screen and in the profile open a passport (owner: "a way to better explore where you've been and haven't"): a page about the rider, then a stamp per country, A to Z, six a page (`js/passport-stamps.js`: a drawing, a shape and an ink of its own; the first ride's day; not ridden: a dashed outline), All / Been / Not yet. A stamp opens its country (`js/app/passport-ui.js`): totals, its routes (not yet, ridden, ★ finished: the rides on it add up to its length) with Ride, which opens the route, and the achievements and kit still to earn. Facts: `js/passport.js`, pure.
+- Counted now, in the General achievements too: a workout ridden on a route (it had no place), rides on a route renamed since (found by its id), and Venice (it had no country; Italy).
+
 ## v1.163.0 — Monaco, achievement pop-ups, menu pictures (branch `treat-monaco-test`, PR #409, 27 Dec)
 
 - **Monaco** (`monaco`), a new route: one lap of the street circuit, 3.34 km, 41 m of climbing, six laps in a race. Gold, sunset and night run over the six laps, with fireworks over the harbour on the last. The Casino stands left of its square (in life on the right), so that the climb looks straight at it. Built by `tools/monaco/` and `tools/riviera_scenes.py`. Review 19/30 before its fixes, own score 27 after them.

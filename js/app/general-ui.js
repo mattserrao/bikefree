@@ -41,7 +41,8 @@ async function facts() {
   const [rides, awards, placeOf, tours] = await Promise.all([store.listRides().catch(() => []), dataStore().getXpAwards(u).catch(() => []), places(), tourFacts().catch(() => [])]);
   const mine = rides.filter((r) => !r.demo && (r.profileId == null ? profiles.all.length <= 1 || u === profiles.all[0]?.id : r.profileId === u));
   return {
-    rides: mine.map((r) => ({ startedAt: r.startedAt, distanceM: r.summary?.distanceM || 0, ascentM: r.summary?.ascentM || 0, mode: r.mode, name: r.name, place: r.place || placeOf(r.name) })),
+    // ([passport] a ride's route by its id first (its name may have changed since), a workout's by the route it was on)
+    rides: mine.map((r) => ({ startedAt: r.startedAt, distanceM: r.summary?.distanceM || 0, ascentM: r.summary?.ascentM || 0, mode: r.mode, name: r.name, place: r.place || /^builtin-park-(.+)$/.exec(r.itemId || '')?.[1] || placeOf(r.onRoute || r.name), itemId: r.itemId, onRoute: r.onRoute, timerS: r.summary?.timerS || 0 })),
     races: awards.flatMap((a) => (a.items || []).filter((i) => i.kind === 'race').map((i) => i.race || (() => { const m = /(\d+)\D+of (\d+)/.exec(i.label); return m ? { place: +m[1], field: +m[2], difficulty: 'medium' } : null; })()).filter(Boolean)),
     // ([home, 14 Dec] tours from the awards: a tour's end, and the stages you won)
     tours: [...tours, ...awards.flatMap((a) => (a.items || []).filter((i) => i.kind === 'tour' && i.tour).map((i) => ({ id: i.tour.id, finished: true, won: i.tour.gcPlace === 1, jerseys: i.tour.jerseys || [] }))),   // ([brumes tours] which tour: its own achievements)
@@ -91,6 +92,12 @@ export async function countriesRidden() {
   const [doc, f, { PLACE_FLAG }] = await Promise.all([loadDoc(), facts(), import('./flags.js')]);
   const map = { ...(doc?.countries || {}), ...PLACE_FLAG };
   return new Set(f.rides.map((r) => map[r.place]).filter(Boolean));
+}
+
+/** [passport, 27 Dec 2026] The rider's saved rides with their places, and the General list (js/app/passport-ui.js). */
+export async function passportFacts() {
+  const [doc, f, { PLACE_FLAG }] = await Promise.all([loadDoc(), facts(), import('./flags.js')]);
+  return { doc, rides: f.rides, codeOf: { ...(doc?.countries || {}), ...PLACE_FLAG } };
 }
 
 // [1.6.2] (owner: "the app's units everywhere") a milestone's distances and climbs in your units: its name, its words, its
