@@ -26,3 +26,6 @@ test('no climb begins under the word for its summit; Italy cheers without a part
 test('a sign looks at the coming rider, its posts behind it; a shadow starts at its foot', () => {
   assert.match(src('world/toolbox/roadside/boards.js'), /b\.front === false \? 1 : -1/); assert.match(src('world/toolbox/roadside/boards.js'), /const off = \.05 \* own/); assert.match(src('engine/world.js'), /sh\.bias = -\.00008 \* 3072 \/ L\.shadow/);
 });
+test('every finish view has a roll-out: with none it never came up (Alpe d\'Huez, 27 Dec 2026)', () => {
+  for (const id of Object.keys(ENGINE_ROUTES)) { const f = scene(id).finishView; if (f) assert.ok((f.coastM ?? 45) >= 1, id); } assert.match(src('world/world.js'), /const c = Math\.max\(1, fv\.coastM/);
+});

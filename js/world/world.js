@@ -1053,7 +1053,7 @@ export class World {
 
   /** [km18 realism, 13 Dec] 0 → 1 over a finish view's last coastM metres before the ride's end (eased). */
   _finishEase(fv, total) {
-    const c = fv.coastM ?? 45, k = this.s > total + 1 ? 0 : Math.max(0, Math.min(1, (this.s - (total - c)) / c));   // (past it: the way back of a there-and-back)
+    const c = Math.max(1, fv.coastM ?? 45), k = this.s > total + 1 ? 0 : Math.max(0, Math.min(1, (this.s - (total - c)) / c));   // (past it: the way back of a there-and-back)
     if (!k) { if (this._fin) this._fin = null; return 0; }
     return k * k * (3 - 2 * k);
   }
