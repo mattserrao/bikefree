@@ -128,28 +128,12 @@
    "sha": "cf5787074571d9534e0e6f8d8ff012fe68f13ee8a3203240e68125d4bce3ee73",
    "bytes": 15792
   },
-  "bigsur-15390-bixby-creek-bridge.webp": {
-   "park": "bigsur",
-   "s": 15390,
-   "subject": "Bixby Creek Bridge",
-   "frac": 0.24,
-   "inputs": "6a8080549796cbdb",
-   "sha": "377b3e8d99dadec8be6e6842f3e3bd2b9be0de4c0b0d4af9696266171a4b3123",
-   "bytes": 12558
-  },
   "bigsur-20.webp": {
    "park": "bigsur",
    "s": 20,
    "inputs": "c33d2f336f4e8b20",
    "sha": "39982008699fa0041fb3341899d191bd76753731732e9ec6c1df16c8a924fe90",
    "bytes": 20126
-  },
-  "bigsur-20850.webp": {
-   "park": "bigsur",
-   "s": 20850,
-   "inputs": "b9c11fccbff421c1",
-   "sha": "fba9e7946c5f653a30f209f0bda81d51ffb48a7402b0be5793c12f7474bb84d5",
-   "bytes": 16168
   },
   "capepoint-12650.webp": {
    "park": "capepoint",
@@ -375,28 +359,12 @@
    "sha": "43d7a74fc03f7930b9d9a5006e53111c99a1c859c99b579d649a70ff1998eeea",
    "bytes": 21954
   },
-  "dalsnibba-3730.webp": {
-   "park": "dalsnibba",
-   "s": 3730,
-   "inputs": "400e7578e1229a9a",
-   "sha": "c4bfa01351c9271d9717bb6cfb3346e0d55ffeeed6d89a1bcc9eeaa3219840fb",
-   "bytes": 15320
-  },
   "deathroad-20.webp": {
    "park": "deathroad",
    "s": 20,
    "inputs": "f0b8e658cea47e82",
    "sha": "e3b5870590be37a1dc253e4fe2f8e94f0e40e39c1be36e32d33cd8849cf48ed1",
    "bytes": 18750
-  },
-  "deathroad-22700-puente-rio-carmen.webp": {
-   "park": "deathroad",
-   "s": 22700,
-   "subject": "Puente Río Carmen",
-   "frac": 0.365,
-   "inputs": "e237b7cf2606c9e0",
-   "sha": "2ea9a0826a3740a613b460ed1668d097142b53d9285380d9cacb50833bc9f96e",
-   "bytes": 15196
   },
   "deathroad-27040.webp": {
    "park": "deathroad",
@@ -461,13 +429,6 @@
    "sha": "0148b8b06e7cd2a5fed66c8dc5054250806577963c9c683b942fa2116220a88e",
    "bytes": 18724
   },
-  "furka-13830.webp": {
-   "park": "furka",
-   "s": 13830,
-   "inputs": "623c32892722cbcf",
-   "sha": "5582e25b0f93ffdcbd669e8cb4692ed92fb1ef256edc774979fef95d65d0e621",
-   "bytes": 13346
-  },
   "furka-20.webp": {
    "park": "furka",
    "s": 20,
@@ -523,13 +484,6 @@
    "inputs": "f8167a9c1783d009",
    "sha": "b74f22510361a52819c01ad64074881bc473531a903c06a853d98d54221abfa3",
    "bytes": 23904
-  },
-  "goingtothesun-20640.webp": {
-   "park": "goingtothesun",
-   "s": 20640,
-   "inputs": "4653fea82cd0568d",
-   "sha": "8fd5e6fb0c9818bc65586692d9bb273b3cf0bf8e935fb03d447d71a847b0adae",
-   "bytes": 17806
   },
   "haleakala-17030.webp": {
    "park": "haleakala",
@@ -720,13 +674,6 @@
    "sha": "3d1e7f8f83c4679103a6af0b0b8fac91b0ec9ad4813177c20fa0a4524073b812",
    "bytes": 15124
   },
-  "marrakech-1680.webp": {
-   "park": "marrakech",
-   "s": 1680,
-   "inputs": "f7cfa8c79ff92de7",
-   "sha": "47ff51f50224074fea5ae48989d5632d2031899d52324a1a946c25b1688f4814",
-   "bytes": 18514
-  },
   "marrakech-20.webp": {
    "park": "marrakech",
    "s": 20,
@@ -744,23 +691,23 @@
   "merzouga-14580.webp": {
    "park": "merzouga",
    "s": 14580,
-   "inputs": "c3549ec41dd4bd32",
-   "sha": "a374a38e62fc113d1d886cff0309a981e719dc41c868b9aa59701e1250502ef8",
-   "bytes": 9130
+   "inputs": "d94c6171e8a58638",
+   "sha": "853ed95c5e31fc69d02bd1e092c635aada2c47e2902de285d1629a5fbf226953",
+   "bytes": 9408
   },
   "merzouga-20.webp": {
    "park": "merzouga",
    "s": 20,
-   "inputs": "8d01da59f5924e2f",
-   "sha": "922a85d70f66bd1a9a81c5fdf925f5599ba424e9bd45ea840e0912bc8e300a95",
-   "bytes": 15330
+   "inputs": "684dcf65fa12b85a",
+   "sha": "9d7840b56a1c6b3623bb6f103af990ebfa55855a0774942c58dca38584dbf555",
+   "bytes": 17888
   },
-  "merzouga-36110.webp": {
+  "merzouga-36040.webp": {
    "park": "merzouga",
-   "s": 36110,
-   "inputs": "db4c93b42f04a80f",
-   "sha": "c18604158e8ad80674266799aeb3e5ebf0dd0128a046a1e3a2501ef39dc0984a",
-   "bytes": 16468
+   "s": 36040,
+   "inputs": "ab2338ff72f1556c",
+   "sha": "83ee02234bdea2fad07347798146d3bda81ccba603b570246b4fedb2ed00c161",
+   "bytes": 16526
   },
   "meteora-1580.webp": {
    "park": "meteora",
@@ -995,13 +942,6 @@
    "sha": "8660d8d7ede047d62d879e2117af8d9ec10b4fd9b1b00b28f35e12a9566f9b86",
    "bytes": 15664
   },
-  "santorini-4190.webp": {
-   "park": "santorini",
-   "s": 4190,
-   "inputs": "a8984e5325701cc5",
-   "sha": "4e9207640a628af2f02a3d8e28dc0881c94d8d89a61c96c524d67b89f18555f6",
-   "bytes": 14720
-  },
   "shimanami-20.webp": {
    "park": "shimanami",
    "s": 20,
@@ -1205,13 +1145,6 @@
    "sha": "456c915e36454405d845348bbdde9f39316027dc354b5962671fa06c29717c59",
    "bytes": 21392
   },
-  "transfagarasan-23020.webp": {
-   "park": "transfagarasan",
-   "s": 23020,
-   "inputs": "39e355befdbf1d65",
-   "sha": "9c00df954df0613d21ab3e24fa421fe3eed8f037a909e0807fa7338ccd595709",
-   "bytes": 20630
-  },
   "transfagarasan-28570.webp": {
    "park": "transfagarasan",
    "s": 28570,
@@ -1296,13 +1229,6 @@
    "sha": "1929aae5196ee354da793247c155e56894e43639262036682b3e1d4d3a15237e",
    "bytes": 16170
   },
-  "vallesagrado-18460.webp": {
-   "park": "vallesagrado",
-   "s": 18460,
-   "inputs": "ee0dbccd87f658b8",
-   "sha": "35283629598d129a838f75180691e4020f7323453eb8c25cc21aa36f3de1e673",
-   "bytes": 21460
-  },
   "vallesagrado-20.webp": {
    "park": "vallesagrado",
    "s": 20,
@@ -1361,14 +1287,6 @@
   }
  },
  "checks": {
-  "goingtothesun-26150-baring-creek-bridge.webp": {
-   "park": "goingtothesun",
-   "world": "ed9a57aef67b3be5",
-   "ok": false,
-   "frac": 0.09,
-   "seen": "3/3",
-   "why": "too small (9 % of the frame)"
-  },
   "osnabrueck-2220-eversburg-landwehr-bank-and-ditch.webp": {
    "park": "osnabrueck",
    "world": "9bc3dc1a71baac02",

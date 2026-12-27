@@ -18,6 +18,8 @@ def apply(S, api):
     for m, l, n in ((700, 16, 9), (742, 17, 8), (724, -17, 8), (770, -16, 7)): put.herd('donkey', m, l, n, 9)
     put('kasc', 1080, -34); put('puits', 1046, 10)
     [put('mk_rugs', m, l, scale=1.25) for m, l in ((250, 8.3), (268, -8.3), (268, 8.3))]      # (carpets for sale against the gate's white arches)
+    # ---- pomegranates and olives under the date palms, so that the gardens are green to the ground
+    for a_, b_, sd, e in ((1200, 2340, 'right', 5), (1200, 1590, 'left', 6), (2070, 2750, 'left', 5), (3160, 3890, 'right', 6), (3360, 3990, 'left', 6), (4360, 4980, 'both', 6), (5260, 6090, 'left', 10)): trees(S, a_, b_, e, 15, 72, sd, ('tamaris0', 'tamaris1'), .52)
     # ---- people: shoppers, sellers, tea drinkers, those who came to see the start
     S['andenes']['zones'] = [[0, 1200]]; S['streetPeople'] = {'zones': [{'fromM': 6, 'toM': 236, 'per100': 26, 'walk': [.5, 1.7]}, {'fromM': 288, 'toM': 660, 'per100': 20, 'walk': [.5, 1.7]}, {'fromM': 660, 'toM': 1120, 'per100': 8, 'walk': [.5, 1.7]}], 'smooth': 1}
     for m in range(24, 640, 19):
