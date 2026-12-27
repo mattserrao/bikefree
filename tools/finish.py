@@ -136,7 +136,7 @@ SIGHTS = {
     'meteora': [g('Varlaam', 39.7246, 21.6296, h=230, w=130), g('The Great Meteoron', 39.7258, 21.6257, h=250, w=170)],
     'siena': [g('Torre del Mangia', 43.318, 11.3317, h=102, w=12, minDeg=3)],
     'ventoux': [g('The summit', 44.1739, 5.2785, 1909, w=3000)],
-    'merzouga': [g('Erg Chebbi', 31.15, -3.99, h=150, w=8000, minDeg=3)],
+    'merzouga': [g('Erg Chebbi', 31.1018, -4.0436, h=262, w=1700, minDeg=3)],
     'chapmans': [g("Chapman's Peak", -34.08, 18.36, 593, w=1200), g('The Sentinel', -34.06, 18.35, 331, w=800)],
     'capepoint': [g('Cape Point lighthouse', -34.3523, 18.4964, h=240, w=200, minDeg=3)],
 }

@@ -694,7 +694,10 @@ js/world/toolbox/
 | `landscape/shore-rock.js` | `shoreRock` | [timanfaya] A wall of coloured tuff beds beside a coast road; lava stacks and arches in the surf |
 | `landscape/salt-pans.js` | `saltPans` | [timanfaya] Sea-salt pans on a level terrace, seen from a road above: each basin at its own stage, rows of salt cones (Salinas, Guérande, Maras) |
 | `landscape/hornitos.js` | `hornitos` | [timanfaya] Chimneys of spattered lava beside a road, cold or burning; small `lavaFire.fountains` with `seenM` play on them (Etna, Hawaiʻi, Iceland) |
-| `life/camel-train.js` | `camelTrain` | [timanfaya] Camels in single file with people in their side seats (Merzouga, Dadès) |
+| `life/camel-train.js` | `camelTrain` | [timanfaya; merzouga] Camels in single file with people in their side seats (Merzouga, Dadès); `line` with heights instead of `path`: over open country, down the crest of a dune; `kind`, `farM` |
+| `landscape/dune-field.js` | `duneField` | [merzouga treatment, 26 Dec 2026] A whole erg as one field, up to 260 m high with sharp crests, from a file of height tiles (`tools/merzouga/dunes.py`): `{ file, nearM, farM, color, phone }`. One draw, three levels of detail; its skin with ripples and slid faces is `js/engine/dune-sand.js` |
+| `effects/sand-wall.js` | `sandWall` | [merzouga treatment, 26 Dec 2026] A wall of blown sand across the plain that grows, swallows the rider and lets him out: `{ fromM, toM, highM, wideM, seenM, color, dark, thick, windDeg, bright }`. One draw outside, one inside, silent |
+| `js/engine/dune-sand.js` (option) | `landPaint: { sand: true }` | [merzouga treatment, 26 Dec 2026] The paint picture's blue lays rippled dune sand over the ground and blows it over the road's edge in tongues |
 | `effects/ground-steam.js` | `groundSteam` | [hellsgate treatment, 25 Dec 2026] Hot ground that steams beside a road: `vents` that breathe all day and `bursts` that blow while the rider is on their stretch. One draw for the vents, one a burst |
 | `effects/soft-puffs.js` | (code) | [hellsgate treatment] Soft lit puffs in one draw, for steam, dust or smoke: `set(i, x, y, z, birth, high, wide, thick)` |
 | `core/mirror-view.js` | (code) | [uyuni treatment, 24 Dec 2026] A still sheet of water that mirrors whatever stands on it: the scene drawn once more from under the surface. Used by `js/engine/salt-pan.js` |

@@ -7,8 +7,8 @@ import { RideLight } from '../js/engine/ride-light.js';
 const text = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8'), S = JSON.parse(text('routes/scenes/santorini.json'));
 
 test('only Santorini has them', () => {
-  for (const f of readdirSync(new URL('../routes/scenes/', import.meta.url)).filter((f) => /^[a-z0-9]+\.json$/.test(f) && f !== 'santorini.json' && f !== 'snaefell.json' && f !== 'olympus.json')) { const s = JSON.parse(text(`routes/scenes/${f}`)); assert.ok(!s.road?.marble && (f === 'rastro.json' || !s.roadKit?.live || f === 'fuji.json' || f === 'aoraki.json') && (f === 'rastro.json' || !s.roadKit?.fade || f === 'fuji.json' || f === 'teide.json' || f === 'masca.json' || f === 'sacalobra.json') && !(s.rockCuts || []).some((q) => q.bands && f !== 'iten.json'), f); }
-  assert.deepEqual(Object.entries(ENGINE_ROUTES).filter(([, r]) => r.rideLight?.linger).map(([id]) => id), ['santorini']);
+  for (const f of readdirSync(new URL('../routes/scenes/', import.meta.url)).filter((f) => /^[a-z0-9]+\.json$/.test(f) && f !== 'santorini.json' && f !== 'snaefell.json' && f !== 'olympus.json')) { const s = JSON.parse(text(`routes/scenes/${f}`)); assert.ok(!s.road?.marble && (f === 'rastro.json' || !s.roadKit?.live || f === 'fuji.json' || f === 'aoraki.json') && (f === 'rastro.json' || !s.roadKit?.fade || f === 'fuji.json' || f === 'teide.json' || f === 'masca.json' || f === 'sacalobra.json' || f === 'merzouga.json') && !(s.rockCuts || []).some((q) => q.bands && f !== 'iten.json'), f); }
+  assert.deepEqual(Object.entries(ENGINE_ROUTES).filter(([, r]) => r.rideLight?.linger).map(([id]) => id).sort(), ['merzouga', 'santorini']);
 });
 test('a road kit thing may lean along its length; without the word nothing is added', () => {
   const at = { frameAt: () => ({ x: 0, z: 0, fx: 0, fz: -1 }), heightAt: () => 5, toLocal: () => ({ x: 0, z: 0 }) }, [a, b] = planRoadKit([{ asset: 'x', atM: 1, y: 5, lean: .05 }, { asset: 'x', atM: 1 }], at);

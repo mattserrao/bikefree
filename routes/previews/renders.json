@@ -744,23 +744,23 @@
   "merzouga-14580.webp": {
    "park": "merzouga",
    "s": 14580,
-   "inputs": "c3549ec41dd4bd32",
-   "sha": "a374a38e62fc113d1d886cff0309a981e719dc41c868b9aa59701e1250502ef8",
-   "bytes": 9130
+   "inputs": "c3d4bdd1603d7d83",
+   "sha": "c1df9f3a3378a7f2421c6e131a631a9bb381b604208120d6e4fcc58f63b81435",
+   "bytes": 9448
   },
   "merzouga-20.webp": {
    "park": "merzouga",
    "s": 20,
-   "inputs": "8d01da59f5924e2f",
-   "sha": "922a85d70f66bd1a9a81c5fdf925f5599ba424e9bd45ea840e0912bc8e300a95",
-   "bytes": 15330
+   "inputs": "2ce5117630dfdc7a",
+   "sha": "4ca499ea78283a6ac67c4ffb439dda010a3ce9ab480dcd2732e868647ca8c1ac",
+   "bytes": 17862
   },
-  "merzouga-36110.webp": {
+  "merzouga-36040.webp": {
    "park": "merzouga",
-   "s": 36110,
-   "inputs": "db4c93b42f04a80f",
-   "sha": "c18604158e8ad80674266799aeb3e5ebf0dd0128a046a1e3a2501ef39dc0984a",
-   "bytes": 16468
+   "s": 36040,
+   "inputs": "2460790bf2382c19",
+   "sha": "971dac66a4095f289cac9f1deac46a7b54c04e86d47bf72b8bb024b88b4c1f9e",
+   "bytes": 16708
   },
   "meteora-1580.webp": {
    "park": "meteora",

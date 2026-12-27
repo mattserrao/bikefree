@@ -6,7 +6,7 @@ import * as THREE from '../../../../vendor/three.js';
 export function landPaint(cfg, toLocal, load = readPicture) {
   if (!cfg?.file) return null; const [n, s, w, e] = cfg.box, a = toLocal(n, w), b = toLocal(s, e), P = { nearM: cfg.nearM, x0: a.x, z0: a.z, w: b.x - a.x, h: b.z - a.z, W: 1, H: 1, data: new Uint8Array(2), col: new THREE.DataTexture(new Uint8Array(4), 1, 1), mask: new THREE.DataTexture(new Uint8Array(4), 1, 1) };
   for (const t of [P.col, P.mask]) { t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; } P.col.colorSpace = THREE.SRGBColorSpace;
-  P.plots = !!cfg.plots; P.uniforms = { uPaintC: { value: P.col }, uPaintM: { value: P.mask }, uPaintO: { value: new THREE.Vector4(P.x0, P.z0, 1 / P.w, 1 / P.h) } }; if (cfg?.plots) P.uniforms.uPaintPlots = { value: 1 }; if (cfg?.dry) P.uniforms.uPaintDry = { value: 1 };
+  P.plots = !!cfg.plots; P.uniforms = { uPaintC: { value: P.col }, uPaintM: { value: P.mask }, uPaintO: { value: new THREE.Vector4(P.x0, P.z0, 1 / P.w, 1 / P.h) } }; if (cfg?.plots) P.uniforms.uPaintPlots = { value: 1 }; if (cfg?.dry) P.uniforms.uPaintDry = { value: 1 }; if (cfg?.sand) { P.sand = true; P.uniforms.uPaintSand = { value: 1 }; }      // ([merzouga treatment] sand: the picture's blue is how much desert sand lies there: js/engine/dune-sand.js)
   P.ready = Promise.resolve(load(new URL(`../../../../${cfg.file}`, import.meta.url).href)).then((q) => { if (q && !P.gone) fill(P, q); }).catch((err) => console.warn('land paint:', err.message));
   P.dispose = () => { P.gone = true; P.col.dispose(); P.mask.dispose(); }; return P;
 }
@@ -15,7 +15,7 @@ async function readPicture(url) {
 }
 /** The picture's two halves → the two textures, and the masks kept for whoever plants. */
 export function fill(P, { width: W, height: H2, data }) {
-  const H = H2 >> 1, N = W * H, m = new Uint8Array(N * 4), d = new Uint8Array(N * 2); for (let i = 0; i < N; i++) { const q = (N + i) * 4; m[i * 4] = d[i * 2] = data[q] < 6 ? 0 : data[q]; m[i * 4 + 1] = d[i * 2 + 1] = data[q + 1] < 6 ? 0 : data[q + 1]; m[i * 4 + 3] = 255; }
+  const H = H2 >> 1, N = W * H, m = new Uint8Array(N * 4), d = new Uint8Array(N * 2); for (let i = 0; i < N; i++) { const q = (N + i) * 4; m[i * 4] = d[i * 2] = data[q] < 6 ? 0 : data[q]; m[i * 4 + 1] = d[i * 2 + 1] = data[q + 1] < 6 ? 0 : data[q + 1]; m[i * 4 + 3] = 255; if (P.sand) m[i * 4 + 2] = data[q + 2] < 6 ? 0 : data[q + 2]; }
   Object.assign(P, { W, H, data: d }); const set = (t, a, mip) => { t.dispose(); t.image = { data: a, width: W, height: H }; t.generateMipmaps = mip; t.minFilter = mip ? THREE.LinearMipmapLinearFilter : THREE.LinearFilter; t.needsUpdate = true; }; set(P.col, new Uint8Array(data.buffer.slice(data.byteOffset, data.byteOffset + N * 4)), true); set(P.mask, m, false);
 }
 /** How much paint (c 0) or young lava (c 1) lies at a place, 0–1        pure */
