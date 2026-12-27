@@ -15,7 +15,7 @@ def apply(S, api):
     glide = lambda m, side, l, n, alt, r: {'kind': 'gliders', 'kit': 'mv_paraglider', 'label': 'paragliders over the basin', 'center': {'atM': m, 'side': side, 'lateralM': l}, 'count': n, 'alt': alt, 'r': r, 'spread': 60, 'speed': 8, 'bank': .26, 'bob': 12, 'scale': 1.6}
     S['life']['movers'] = [glide(8040, 1, 330, 3, [-30, 45], [90, 150])]; S['life'].update(eagles=4, ravens=2)
     Q = lambda m, sd, l0, l1, n, pose, face, **o: {'atM': m, 'side': sd, 'lat': [l0, l1], 'alongM': o.pop('along', 8), 'count': n, 'pose': pose, 'face': face, 'kids': .1, 'look': {'shorts': .1, 'packs': .5, 'caps': .3, 'kids': .1}, **o}
-    S['roadsidePeople'] = [Q(8024, 'right', 9, 14, 7, 'talk', 'away', along=16), Q(13230, 'right', 9, 14, 6, 'talk', 'away', along=14), Q(14526, 'right', 11, 17, 9, 'talk', 'away', along=24), Q(9894, 'left', 13, 16, 4, 'talk', 'around')]
+    S['roadsidePeople'] = [Q(8024, 'right', 9, 14, 7, 'talk', 'away', roadYM=.12, along=16), Q(13230, 'right', 9, 14, 6, 'talk', 'away', roadYM=.12, along=14), Q(14526, 'right', 11, 17, 9, 'talk', 'away', roadYM=.12, along=24), Q(9894, 'left', 13, 16, 4, 'talk', 'around')]
     S['visitors'] = {'spots': []}
     # ---- the race: people only where it matters
     C = [q for q in S['raceDay']['crowd'] if q.get('name') not in ('The Zig Zag', 'The Zig Zag lookout', 'The last wall')]; look = [q for q in S['raceDay']['crowd'] if q.get('name') == 'The Zig Zag lookout']; S['raceDay']['crowd'] = C

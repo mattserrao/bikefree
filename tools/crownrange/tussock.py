@@ -17,13 +17,14 @@ def apply(S, api):
         S['roadKit'].setdefault('bare', []).extend([[round(u, 1), g * (5 + d * .5), d * .5 + .6] for u in range(int(m - h + 4), int(m + h - 2), 6)])
     # whoever has stopped stands on the gravel
     S['place'] = [q for q in S['place'] if not (q['asset'] in ('nz_waka', 'nz_wakab', 'nz_ute') and (7950 < q['atM'] < 8100 or 13100 < q['atM'] < 14700))]
-    S['place'] += [{'asset': a, 'atM': m, 'side': 'right', 'lateralM': l, 'facing': 'along', 'rot': r, 'roadYM': .1, 'unlessBuilt': 0} for a, m, l, r in (('nz_wakab', 8012, 10.5, 14), ('nz_ute', 13220, 11, 10), ('nz_wakab', 14512, 12.5, 24), ('nz_ute', 14519, 13.5, 24), ('nz_waka', 14545, 13, 200))]
+    S['place'] += [{'asset': a, 'atM': m, 'side': 'right', 'lateralM': l, 'facing': 'along', 'rot': r, 'roadYM': .1, 'unlessBuilt': 0} for a, m, l, r in (('nz_waka', 8012, 10.5, 14), ('nz_ute', 13220, 11, 10), ('nz_wakab', 14512, 12.5, 24), ('nz_ute', 14519, 13.5, 24), ('nz_waka', 14545, 13, 200))]
     # low walls on the outer side, open where the view is best
     rim = {k: v for k, v in S['terraceWalls'][0].items() if k not in ('fromM', 'toM', 'side', 'gaps')}
     for a, b in ((12400, 12700), (12850, 13185), (13290, 13460), (13580, 13800), (13900, 14060), (14260, 14470), (14860, 15040)):
         S['terraceWalls'].append({'fromM': a, 'toM': b, 'side': 'right', **rim, 'maxM': 3, 'parapetM': .55, 'color': '#8f897c', 'cope': '#9d978a', 'stones': ['#8b867b', '#9c9688', '#77736a', '#8f8470']}); [it('cr_slabb', m, 'right', 5.6, rot=r, foot=False, up=-.1, scale=1.05) for m, r in ((a - 1.5, 20), (b + 1.5, 200))]
     for m in range(12300, 15960, 90): it('cr_snowpole', m, 'left' if (m // 90) % 2 else 'right', 4.9)
-    for a, m, sd, off, _, _ in P.FARM[3:]: it(a, m, sd, off, foot=False)
+    for a, m, sd, off, _, _ in P.FARM[3:]: it(a, m, sd, off, foot=False, up=.8)
+    S['roadKit'].setdefault('bare', []).extend([[13705, -19, 6], [13702, -11, 4]])      # (the grass trodden down before the hut)
     W(13670, 13690, 'left', 8.5, DRY); W(13722, 13745, 'left', 8.5, DRY)
     # an old sheepfold, a ring of dry stone with a gap, and the few that found shelter in it
     c = way.plan(14640, -18); ring = [(c[0] + 8.5 * math.cos(q), c[1] + 7.5 * math.sin(q)) for q in [.35 + i * (2 * math.pi - .7) / 14 for i in range(15)]]; walls.over(T, way, ring, DRY, seed=5, clear=6.0); S['herdSpots'].append({'atM': 14640, 'side': 'left', 'lat': 18, 'kind': 'sheepMerinoDust', 'count': 9, 'spreadM': 4.2, 'walk': .1})

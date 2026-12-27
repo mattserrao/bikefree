@@ -23,17 +23,17 @@ def apply(S, api):
     S['treeTileM'] = 640; S['vegetation'].update(forestDensity=.42, loneTrees=.4)
     S['leafGust'] = {'zones': [{'fromM': 40, 'toM': 1500, 'k': 1}, {'fromM': 4420, 'toM': 5250, 'k': .85}], 'colors': ['#d99a2b', '#c8702a', '#e0b84a', '#a8482a'], 'windDeg': 140, 'mps': 8}
     W = lambda a, b, sd, lat, k=DRY, **o: walls.beside(T, way, a, b, sd, lat, k, **{'ruin': False, **o})
-    W(1500, 1740, 'right', 6.6, gates=(1610,)); W(2010, 2300, 'left', 6.6, gates=(2150,)); W(2420, 2520, 'right', 6.4); W(4460, 4690, 'right', 6.6, LOW); W(4775, 4900, 'left', 6.4, LOW)
+    W(1500, 1740, 'right', 6.6, gates=(1610,)); W(2010, 2300, 'left', 6.6, gates=(2150,)); W(2420, 2520, 'right', 6.4); W(4460, 4640, 'right', 6.6, LOW); W(4775, 4900, 'left', 6.4, LOW)
     W(5070, 5300, 'right', 6.6, gates=(5190,)); it('cr_hut', 5150, 'left', 19, foot=False)
     for m, sd in ((1498, 'right'), (1742, 'right'), (2008, 'left'), (2302, 'left')): it('cr_wallpier', m, sd, 6.6)
     F = lambda a, b, sd, lat=7.6: [it('cr_fence', m + 2.5, sd, lat, face='along', rot=90, foot=False) for m in range(a, b - 4, 5)]
     F(2640, 3170, 'left'); F(3180, 3470, 'right', 7.2); F(3560, 3790, 'left')
     # ---- the Arrow: a wide bed of shingle, clear water in it, an old hand with a pan where Arrowtown's gold was found
     for q in S['streams']:
-        if q['name'] == 'Arrow River': q.update(widthM=11, belowRoadM=5, minRoadM=0, path=[[round(float(v), 6) for v in way.at(m, o)] for m, o in P.ARROW[1:-1]], beck=.18, wild=.4, riffle=.15, bank=False); q.pop('color', None)
+        if q['name'] == 'Arrow River': q.update(widthM=11, belowRoadM=5, minRoadM=0, path=[[round(float(v), 6) for v in way.at(m, o)] for m, o in P.ARROW[1:-1]], beck=.18, wild=.1, riffle=.15, bank=False); q.pop('color', None)
     S['homes'] = {'set': 'southisland', 'map': True, 'seed': 1078, 'dropM': 95}; S['poles']['gaps'] = [[2540, 2960], [4500, 5400]]
     S['landPaint'] = {'file': 'textures/land/crownrange.webp', 'box': P.RIVER_BOX, 'dry': True}
-    for a, sd, off, y, rot in (('cr_panner', 'right', 24, 0, -70), ('cr_tent', 'right', 37, 0, 20)): T.append({'asset': a, 'atM': 4722 if a == 'cr_panner' else 4709, 'side': sd, 'lat': off, 'rot': rot, 'foot': False})
+    for a, sd, off, y, rot in (('cr_panner', 'right', 21, 0, 40), ('cr_tent', 'right', 27, 0, 115)): T.append({'asset': a, 'atM': 4735.5 if a == 'cr_panner' else 4749, 'side': sd, 'lat': off, 'rot': rot, 'foot': False, 'scale': 1.5 if a == 'cr_panner' else 1.2})
     S['bridgeColors'] = {'structure': '#8f8a80', 'rail': '#d8d5ca'}
 
 

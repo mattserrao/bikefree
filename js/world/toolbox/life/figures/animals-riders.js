@@ -13,7 +13,7 @@ function rider(M, P, y, z, { robe = '#efe8d8', cloak = null, sash = '#b8442e', c
   M.paint(skin).blob(H, [.088, .115, .10], 0, 5, 8); M.paint(cloth).blob([0, H[1] + .055, H[2] - .012], [.125, .085, .135], 0, 4, 9); M.blob([0, H[1] - .10, H[2] - .02], [.115, .07, .115], 0, 3, 8); M.blob([0, H[1] - .10, H[2] - .22], [.055, .16, .10], 1.0, 3, 6);
 }
 /** [songkul treatment] a horse of the high steppe: deep chest, round haunches, legs with a thigh and a hock, a thick mane and forelock, a tail that grows out of the croup; ears forward */
-function steed(M, P, { coat, mane, sock = null, muzzle = '#2a2220' }) {
+export function steed(M, P, { coat, mane, sock = null, muzzle = '#2a2220' }) {
   M.shadow(.5, 1.05); M.paint(coat).blob([0, 1.27, -.06], [.27, .31, .66], 0, 5, 10); M.blob([0, 1.36, -.60], [.275, .29, .31], 0, 4, 9); M.blob([0, 1.33, .47], [.25, .33, .31], 0, 4, 9);
   const H = [P.HEAD, 1.45, .72, 1.05], T = [P.TAIL, 1.50, -.82, .4]; M.paint(coat, ...H).blob([0, 1.60, .80], [.135, .36, .20], -.66, 4, 8); M.blob([0, 1.90, 1.06], [.10, .14, .17], .5, 3, 8); M.blob([0, 1.80, 1.26], [.072, .085, .22], .85, 3, 7); M.paint(muzzle, ...H).blob([0, 1.69, 1.40], [.066, .070, .080], .6, 3, 6); for (const s of [1, -1]) M.paint('#14100e', ...H).blob([s * .088, 1.90, 1.14], [.016, .022, .022], 0, 2, 4);
   M.paint(mane, ...H).blob([0, 1.74, .70], [.045, .36, .13], -.66, 3, 6); M.blob([0, 2.00, 1.06], [.040, .07, .10], .5, 2, 5); M.paint(coat, ...H); for (const s of [1, -1]) M.blob([s * .06, 2.08, .98], [.026, .085, .030], .1, 2, 4);

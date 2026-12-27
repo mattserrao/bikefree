@@ -121,7 +121,7 @@ def panner(far):      # an old hand on his haunches at the water's edge, swirlin
     m.box(1.55, .28, .1, .5, .04, 2.9, '#8a7350'); not far and [m.box(1.55, .32, -1.1 + .4 * i, .48, .05, .05, '#6f5c40') for i in range(7)]; [m.box(1.55, -.2, z, .62, .5, .08, '#7f6b4c') for z in (-1.0, 1.1)]; m.lathe(-.95, 0, .3, [(.15, 0), (.19, .34), (.20, .34), (.16, .02)], 10 if not far else 6, '#8f9698', gloss=.4); m.rod((-.7, .0, .9), (-1.0, 1.35, 1.05), .022, .02, 5, '#a08763'); m.box(-1.03, 1.3, 1.06, .24, .34, .04, '#5b6166'); return m
 @thing('cr_tent', 420, 0)
 def tent(far):      # a canvas ridge tent on the shingle, a fire ring, a billy
-    m = M(32); L, W, H = 2.9, 2.3, 1.75; C_ = '#e0d5b8'
+    m = M(32); L, W, H = 2.9, 2.3, 1.75; C_ = '#c9b68c'
     for s in (-1, 1): [m.quad((-L / 2 + L * i / 4, 0, s * W / 2), (-L / 2 + L * (i + 1) / 4, 0, s * W / 2), (-L / 2 + L * (i + 1) / 4, H - .05 * math.sin(math.pi * (i + 1) / 4), 0), (-L / 2 + L * i / 4, H - .05 * math.sin(math.pi * i / 4), 0), tint(C_, .95 + .05 * (i % 2)), both=True) for i in range(4)]; m.quad((s * L / 2, 0, -W / 2), (s * L / 2, 0, W / 2 if s > 0 else -W * .06), (s * L / 2, H, 0), (s * L / 2, H, 0), tint(C_, .82), both=True); m.rod((s * (L / 2 + .05), -.1, 0), (s * (L / 2 + .05), H + .16, 0), .03, .03, 5, '#8a7350')
     [m.ball(-3.0 + .42 * math.cos(a), .06, .42 * math.sin(a), .14, SCHIST[int(a * 2) % 3], 6) for a in np.arange(0, 6.2, .75)]; [m.rod((-3.0 + math.cos(a) * .3, .03, math.sin(a) * .3), (-3.0, .3, 0), .04, .03, 5, '#3a2e26') for a in (0, 2.1, 4.2)]; return m
 

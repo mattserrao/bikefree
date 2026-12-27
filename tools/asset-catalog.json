@@ -141499,6 +141499,7 @@
    "module": "life/figures/animals-riders.js",
    "folder": "life",
    "exports": [
+    "steed",
     "riderAnimals"
    ],
    "desc": "Animals with somebody in the saddle: horsemen in white and indigo robes, a caravan's camels with riders or with loads. [cairo, 25 Dec 2026]",

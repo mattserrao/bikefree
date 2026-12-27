@@ -17,8 +17,8 @@
   },
   {
    "name": "The Zig Zag from the river",
-   "fromM": 4515,
-   "toM": 4602,
+   "fromM": 4505,
+   "toM": 4592,
    "lat": -44.97427,
    "lon": 168.862147,
    "topM": 30,
@@ -32,17 +32,17 @@
   },
   {
    "name": "Gold in the Arrow",
-   "fromM": 4688,
+   "fromM": 4648,
    "toM": 4716,
-   "lat": -44.977539,
-   "lon": 168.851459,
+   "lat": -44.977523,
+   "lon": 168.851636,
    "topM": 0,
    "maxDeg": 74,
    "backM": 3,
-   "liftM": 3.4,
-   "downDeg": 7,
-   "wideDeg": -10,
-   "easeM": 28
+   "liftM": 3.0,
+   "downDeg": 6,
+   "wideDeg": -14,
+   "easeM": 24
   },
   {
    "name": "Down over the Zig Zag",
