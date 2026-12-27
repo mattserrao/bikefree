@@ -393,7 +393,7 @@ ENGINE_ROUTES.kanab = { green: .16, rockKind: 'bedded', trees: { oak0: 'juniper'
   under: { grass: .4, tall: .8, shrub: .5, sage: 1.9, fern: 0, flower: .8, agave: 0, stones: 1.1, shrubC: ['#6b7346', '#938f5a'], sageC: ['#7a8268', '#a4a688'], flowerC: ['#dcae2c', '#e2b93c', '#c99a30'] } };
 // [grid replacements, 24 Dec 2026] the same invented country at sunset in June: open valley floor, red sand, green cottonwoods
 // [buttevalley treatment, 26 Dec 2026] Butte Valley: gold behind the rider sinking to the last red, a storm standing in the east behind the buttes (tools/buttevalley/, storm-deck.js, ride-light.js; trees: plateau-trees.js)
-ENGINE_ROUTES.buttevalley = { green: .10, rockKind: 'bedded', settle: true, seat: true, roadPast: true, road: { fine: true, dusty: .5, ruts: true, frayed: true }, cardsM: 800, pieces: 9000,
+ENGINE_ROUTES.buttevalley = { green: .10, rockKind: 'bedded', settle: true, seat: true, roadPast: true, road: { fine: true, dusty: .5, ruts: true, tarEnd: true }, cardsM: 800, pieces: 9000,
   shade: { smallM: 3.2, far: 'LOD 1', near: 'Building detail|boulders|board|chevron|gantries|Street|things|Road kit', none: 'LOD 2|Birds|footings' },
   trees: { oak0: 'utahjuniper', oak1: 'utahjuniperlow', scots0: 'mesapinyon', scots1: 'mesapinyonlow', paloverde0: 'washcottonwood', paloverde1: 'washcottonwoodsmall' },
   deck: { looks: { rain: [1, .08, .8, 1], golden: [.5, .4, .5, .1] } },

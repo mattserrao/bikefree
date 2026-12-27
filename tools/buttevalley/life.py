@@ -9,4 +9,4 @@ def apply(S, api):
     S['linesideTrain'] = {'fromM': P.RAIL[0][0], 'toM': P.RAIL[-1][0], 'side': 'right', 'lat': 36, 'line': [list(q) for q in P.RAIL], 'gaugeM': 1.5, 'setOutM': 14150, 'standM': 14420, 'leaveM': 16620, 'leadM': 150, 'maxMps': 19, 'cars': [*map(list, f), *([q, LEN[q]] for q in c)], 'chimney': [0, 4.4, 1.5], 'smoke': '#4a4440', 'bed': '#a8785c', 'sleeper': '#4f3c30', 'rail': '#a08a7a'}
     S['herdSpots'] = [q for q in S['herdSpots'] if q['atM'] not in (8450, 10450, 14350, 16500)] + [{'atM': m, 'side': sd, 'lat': l, 'kind': ['jersey', 'brownSwiss'], 'count': n, 'spreadM': 9} for m, sd, l, n in ((5560, 'right', 15, 8), (15230, 'left', 19, 9), (8450, 'left', 17, 9), (14560, 'left', 16, 9), (16340, 'left', 17, 8), (18420, 'right', 22, 7))]
     m, l = P.CARVED
-    place += [put('by_carving', m, 'left', -l + .5, clearM=9, y=round(W.beside(m, l) - .15, 2)), put('by_crew', 18935, 'right', 11, clearM=6, scale=1.75)]
+    place += [put('by_carving', m, 'left', -l + .5, clearM=9, y=round(W.beside(m, l) - .15, 2)), put('by_crew', 18935, 'right', 13.5, clearM=6, scale=1.6)]
