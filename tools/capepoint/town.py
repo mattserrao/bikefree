@@ -15,6 +15,8 @@ def apply(S, api):
     row(930, 1500, 'right', 12.2, 7); row(1560, 2400, 'right', 12.0, 13); row(3425, 3745, 'right', 12.0, 12); row(3930, 4060, 'right', 12.0, 14)
     for a, b in ((905, 1420), (1420, 2440), (2440, 3170), (3170, 4120), (18500, 18860), (5930, 6090), (11690, 11790), (24300, 24420)): none += [[*W.at(m, s * 17), 19] for m in range(a, b, 22) for s in (1, -1)] + [[*W.at(m, s * 34), 17] for m in range(a, b, 26) for s in (1, -1) if a > 1400]
     S['places']['none'] = none
+    for sd in ('left', 'right'):      # (gardens before the bare ends of the second street)
+        for i, (m, l, k, z) in enumerate(((3157, 9.6, 'silwer0', 1.15), (3152, 13.4, 'silwer2', 1.3), (3158, 16.6, 'silwer1', 1.2), (3160, 7.9, 'protea0', 1.3), (3159, 11.8, 'protea1', 1.4), (3155, 11.4, 'aalwyn0', 1.3), (3151, 9.0, 'protea1', 1.1), (3160, 14.6, 'aalwyn1', 1.4), (3154, 16.0, 'protea0', 1.4))): t.it(k, m, sd, l, r=1, scale=z, rot=40 * i)
     for m in range(915, 1420, 44): t.big('za_lamp', m, 'left', 5.6, clearM=0, unlessBuilt=0)
     for m in range(930, 1400, 4): W.beside(m, -12) < -1.2 and t.it('muur', m, 'left', 5.3, rot=180, foot=False, y=round(W.ele(m) + .0, 2))      # (over the bay)
     for m, s in ((60, 'right'), (110, 'left'), (205, 'left'), (640, 'left')): t.big('za_vlag', m, s, 7.0, clearM=0, unlessBuilt=0)

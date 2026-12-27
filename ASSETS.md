@@ -9079,11 +9079,11 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 | `cp_kransruin_wornrock` | capepoint/place.json | 424 / 388 / 220 | capepoint |
 | `cp_kransseal_wornrock` | capepoint/place.json | 1128 / 648 / 492 | capepoint |
 | `kp_klipa_wornrock` | capepoint/place.json | 5487 / 1443 / 404 | capepoint |
-| `kp_kliparch_erratic` | capepoint/place.json | 9315 / 2434 / 600 | capepoint |
-| `kp_klipb_erratic` | capepoint/place.json | 7045 / 1725 / 444 | capepoint |
+| `kp_kliparch_wornrock` | capepoint/place.json | 9315 / 2434 / 600 | capepoint |
+| `kp_klipb_wornrock` | capepoint/place.json | 7045 / 1725 / 444 | capepoint |
 | `kp_klipc_wornrock` | capepoint/place.json | 6528 / 1644 / 366 | capepoint |
-| `kp_klipd_erratic` | capepoint/place.json | 7531 / 1951 / 496 | capepoint |
-| `kp_klipe_erratic` | capepoint/place.json | 2402 / 597 / 135 | capepoint |
+| `kp_klipd_wornrock` | capepoint/place.json | 7531 / 1951 / 496 | capepoint |
+| `kp_klipe_wornrock` | capepoint/place.json | 2402 / 597 / 135 | capepoint |
 | `cq_wornrockcat` | centralpark/sights.json | 2464 / 720 / 224 | centralpark |
 | `cq_wornrockoa` | centralpark/sights.json | 2464 / 720 / 224 | centralpark |
 | `cq_wornrockob` | centralpark/sights.json | 2464 / 720 / 224 | centralpark |

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""[capepoint treatment, 26 Dec 2026] The sandstone of the Cape as the wind leaves it: pillows of rock stacked bed on bed, joints that part them into towers, caps that hang over, an arch you look through. Closed skins cut from a field, three levels each; drawn in their own colours with a close grain (names "…_erratic": js/engine/adopt.js).
+"""[capepoint treatment, 26 Dec 2026] The sandstone of the Cape as the wind leaves it: pillows of rock stacked bed on bed, joints that part them into towers, caps that hang over, an arch you look through. Closed skins cut from a field, three levels each; drawn as rock that wind and rain keep bare (names "…_wornrock": js/engine/adopt.js).
 kit(): name → packed model, for tools/capepoint/kit.py, which writes models/capepoint/place.json."""
 import base64, math, os, sys
 import numpy as np
@@ -47,7 +47,7 @@ def packed(V, I, n, C):
     I = np.asarray(I).ravel(); e = lambda v, t: base64.b64encode(v.astype(t).tobytes()).decode(); return {'position': e(np.round(V[I] * SCALE), '<i2'), 'normal': e(np.round(n[I] * 24) * 5, 'i1'), 'color': e(np.clip(np.round(C[I] / 5) * 5, 0, 255), 'u1'), 'triangles': len(I) // 3, 'osTrim': base64.b64encode(bytes(len(I))).decode()}
 
 
-SKIN = {'a': '_wornrock', 'c': '_wornrock'}
+SKIN = {k: '_wornrock' for k in SHAPES}
 
 
 def kit():
