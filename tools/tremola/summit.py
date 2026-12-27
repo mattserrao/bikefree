@@ -9,7 +9,7 @@ def apply(S, api):
     R = random.Random(1237); it = lambda *a, **o: item(S, *a, **o); la, lo, top = G.PEAK; E = way.xy(way.END)
     S['place'].append({'asset': 'tr_lucendro_wornrock', 'lat': la, 'lon': lo, 'rot': G.ROT, 'pinned': True, 'overRoad': True, 'unlessBuilt': 0, 'yAbs': G.MIDY, 'scale': G.shape.K, 'clearM': 0}); S['placeReachM'] = {'tr_lucendro_wornrock': 30000}
     hx, hy, _ = plan.HOSPICE; look = bearing((hx, hy), way.xy(way.END - 60)); spot(S, 'tr_ospizio', hx, hy, look, y=round(way.h(way.END) - .1, 2), foot=False)
-    S['sights'] = [{'name': 'Pizzo Lucendro', 'lat': la, 'lon': lo, 'topM': top, 'wideM': 2200}, {'name': 'The Gotthard hospice', 'lat': way.ll(hx, hy)[0], 'lon': way.ll(hx, hy)[1], 'heightM': 20, 'wideM': 27, 'minDeg': 5, 'share': .012}]
+    S['sights'] = [{'name': 'Pizzo Lucendro', 'lat': la, 'lon': lo, 'topM': top, 'wideM': 2200}, {'name': 'The Gotthard hospice', 'lat': way.ll(hx, hy)[0], 'lon': way.ll(hx, hy)[1], 'heightM': 20, 'wideM': 27, 'minDeg': 5, 'share': .008}]
     it('tr_dogana', 11765, 'right', 13, y=round(way.h(11765) - .12, 2), foot=False); q = way.level(11020, 'left', 22, 4, 90, 3, 20); q and it('tr_cappella', q[0], 'left', round(q[1], 1), foot=False)
     # granite the ice has ground smooth, on both sides, never before the water
     k = 0

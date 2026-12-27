@@ -10,12 +10,15 @@ def apply(S, api):
     for m, sd, l in ((800, 'right', 12), (1010, 'left', 11), (1130, 'right', 12), (1420, 'right', 12), (1560, 'left', 12), (1880, 'right', 12), (2140, 'left', 12), (2260, 'right', 13), (2480, 'right', 12), (2640, 'left', 12), (3120, 'left', 12), (3560, 'right', 13), (3960, 'left', 12), (4400, 'right', 13)):
         q = way.level(m, sd, l, 5, 60, 4.6, 14, wide=5)
         if q and way.metre(*way.at(q[0], q[1] * (1 if sd == 'right' else -1)))[1] > 10.5: it('tr_fienile', q[0], sd, round(q[1], 1), rot=R.uniform(-14, 14), foot=False)
-    for m, sd in ((760, 'left'), (930, 'right'), (1240, 'left'), (1700, 'right'), (2380, 'right'), (2830, 'left')):      # houses of the meadows, each in its own garden
+    for m, sd in ((760, 'left'), (930, 'right'), (1240, 'left'), (1640, 'right'), (2380, 'right'), (2830, 'left')):      # houses of the meadows, each in its own garden
         q = way.level(m, sd, 11, 6, 50, 5, 12, wide=6)
         if q:
             it(R.choice(('tr_casa5', 'tr_casa1', 'tr_casa4', 'tr_casa3')), q[0], sd, round(q[1], 1), foot=False); [it('tr_secco', round(q[0] + d, 1), sd, 5.9, up=-.12, foot=False) for d in (-7.5, -2.5, 5.5, 10.5)]
     for m in (2930, 3250, 3700, 4080, 4560, 4800, 5120, 6120, 6420): sd = way.uphill(m); q = way.level(m, sd, 8.5, 2.6, 60, 2.6, 7); q and it('tr_catasta', q[0], sd, round(q[1], 1), foot=False)
     for m in (1180, 2300, 3020, 4310, 4890, 6580): sd = way.uphill(m); q = way.level(m, sd, 7.6, 1, 40, 1.6, 6); q and it('tr_madonna', q[0], sd, round(q[1], 1), foot=False)
+    # one thing of size in each wood, on ground levelled for it: chapel, saw yard, the alp's dairy, a hay barn
+    put = lambda a, m, l, **o: it(a, m, 'left', l, y=round(way.h(m) - .1, 2), foot=False, **o)
+    put('tr_cappella', 3560, 13, rot=-50); put('tr_fienile', 4448, 12.5, rot=8); put('tr_catasta', 4462, 9.5); put('tr_catasta', 4467, 12.5); put('tr_casa1', 6306, 12.6); put('tr_catasta', 6319, 9.8); put('tr_fontana', 6296, 8.6); put('tr_fienile', 6641, 12.4, rot=-6); people(S, (6300, 'left', [6.8, 9], 9, 3, 'talk', 'around'))
     # hewn granite where the hill comes down to the road
     for k, m in enumerate(range(5590, 7420, 96)):
         if 5250 < m < 5560 or 6880 < m < 7120: continue
@@ -30,8 +33,8 @@ def apply(S, api):
     for k in range(6): it('tr_vessilli', 5350 + 22 * k, (up, dn)[k % 2], 6.2)
     # ---- the woods, one kind of tree at a time; none before the staircase
     Z = S['vegetation']['zones']; Z['stands'] = [{'fromM': a, 'toM': b, 'reachM': 150, 'share': .92, 'mix': m} for a, b, m in ((760, 1900, {'ash': .5, 'fieldmaple': .5}), (1940, 2760, {'beech': .7, 'aspruce': .3}), (2800, 4000, {'aspruce': .85, 'alarch': .15}), (4040, 5300, {'alarch': .9, 'aspruce': .1}), (5500, 6900, {'alarch': .6, 'arolle': .4}))]
-    S['treeRows'] = [{'fromM': a, 'toM': b, 'everyM': e, 'lateralM': l, 'sides': sd, 'species': sp, 'scale': 1.05, 'gap': .15} for a, b, e, l, sd, sp in ((716, 890, 12, 9.4, 'left', ['ash0', 'fieldmaple0']), (1340, 1480, 13, 9.4, 'left', ['fieldmaple0', 'fieldmaple1']), (2090, 2230, 12, 9.4, 'right', ['ash0', 'ash1']), (2800, 3340, 15, 9.8, 'right', ['aspruce0', 'aspruce1']), (3440, 3820, 15, 9.8, 'left', ['aspruce1', 'aspruce2']), (4060, 4600, 15, 9.8, 'right', ['alarch0', 'alarch1']), (4700, 5280, 16, 9.8, 'left', ['alarch1', 'alarch0']), (5520, 5720, 18, 10, 'right', ['alarch0', 'arolle0']), (6180, 6860, 20, 10, 'left', ['arolle0', 'alarch0']))]
-    S['viewLanes'] = [{'fromM': 6940, 'toM': way.END, 'widthM': 90}]; S['vegetation']['windows']['at'] = [2000, 3600, 5200]; c = way.xy(9300); f = way.xy(7560)
+    S['treeRows'] = [{'fromM': a, 'toM': b, 'everyM': e, 'lateralM': l, 'sides': sd, 'species': sp, 'scale': 1.05, 'gap': .15} for a, b, e, l, sd, sp in ((716, 890, 12, 9.4, 'left', ['ash0', 'fieldmaple0']), (1340, 1480, 13, 9.4, 'left', ['fieldmaple0', 'fieldmaple1']), (2090, 2230, 12, 9.4, 'right', ['ash0', 'ash1']), (2800, 3340, 15, 9.8, 'right', ['aspruce0', 'aspruce1']), (3590, 3720, 15, 9.8, 'left', ['aspruce1', 'aspruce2']), (4060, 4600, 15, 9.8, 'right', ['alarch0', 'alarch1']), (4700, 5280, 16, 9.8, 'left', ['alarch1', 'alarch0']), (5520, 5720, 18, 10, 'right', ['alarch0', 'arolle0']), (6180, 6860, 20, 10, 'left', ['arolle0', 'alarch0']))]
+    S['viewLanes'] = [*({'fromM': m - 34, 'toM': m + 10, 'widthM': 40} for m in (3560, 4452, 6306, 6641)), {'fromM': 6940, 'toM': way.END, 'widthM': 90}]; S['vegetation']['windows']['at'] = [2000, 3600, 5200]; c = way.xy(9300); f = way.xy(7560)
     S['places']['none'].append([*[round(v, 6) for v in way.ll(*c)], 20])
 
 
