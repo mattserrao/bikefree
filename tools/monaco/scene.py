@@ -19,12 +19,13 @@ def dress(S):
     S['cityBlocks'] = {'dusk': .3, 'streetLight': 1, 'live': True, 'zones': [], 'areas': [], 'lightHighM': [0, 60]}
     S['vista']['rock'].update(ribs=0, ledges=0, scree=0, cuts=0) if 'vista' in S else None; S['cityBlocks']['lightSpots'] = [{'x': rd.xz(*p)[0], 'z': rd.xz(*p)[1], 'r': r, 'color': '#ffd9a4', 'p': .8} for p, r in (((138, 366), 26), ((160, 340), 22), ((176, 390), 20), ((232, 345), 20), ((250, 270), 20))]
     S['rocks'] = {'kind': 'karst', 'amount': .7, 'sizeM': 9, 'veg': .6, 'crags': 0}
+    S['placeLodM'] = [105, 600]
     S['keepClear'] = True; S['viewLanes'] = [{'lat': round(plan.ll(*p)[0], 7), 'lon': round(plan.ll(*p)[1], 7), 'widthM': 44} for p in ((180, 330), (160, 352), (142, 368), (190, 372), (200, 300), (215, 270), (236, 330), (165, 395))] + [{'fromM': 0, 'toM': E, 'widthM': 24}]
     S['qcAccept'] = [{'check': c, 'fromM': 0, 'toM': E, 'why': 'a street circuit between barriers: quays, retaining walls and stands beside the road are models (tools/monaco/ways.py, city.py), looked at from the saddle and from above'} for c in ('verge-step', 'verge-wall', 'mesh-coarse', 'road-floating', 'road-in-lake')]
     S['place'] = []; S['boards'] = []; S['streetFurniture'] = False
     from region_kit import sight
     S['sights'] = [sight(n, *(round(float(v), 6) for v in plan.ll(*p)), topM=t, wideM=w) for n, p, t, w in SIGHTS]
-    S['finishView'] = {**{k: v for k, v in FINISH_VIEW.items() if k != 'viewDeg'}, 'bearingDeg': 100, 'side': 'right', 'pushM': 0, 'liftM': 6, 'pitchDeg': 3, 'arcM': 6, 'arcUpM': 3, 'clearM': 60}; S['preview'] = {'positionM': round(m(SQUARE - 60)), 'camera': 'chase'}
+    S['finishView'] = {**{k: v for k, v in FINISH_VIEW.items() if k != 'viewDeg'}, 'bearingDeg': 352, 'side': 'right', 'pushM': 15, 'liftM': 7, 'pitchDeg': 3, 'arcM': 6, 'arcUpM': 3, 'clearM': 60}; S['preview'] = {'positionM': round(m(SQUARE - 60)), 'camera': 'chase'}
     api = dict(END=E, m=m)
     for part in ('road', 'city', 'life'):
         try: q = importlib.import_module(f'monaco.{part}')

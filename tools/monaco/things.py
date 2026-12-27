@@ -2,6 +2,11 @@
 from .forms import *
 from venice import houses as VT, things as _vt
 for _n in ('st_cafe', 'st_oleander', 'st_pots', 'st_bench'): THINGS[_n] = VT.THINGS[_n]; REACH[_n] = VT.REACH.get(_n, 300); FOOT[_n] = 1
+def _plain(name, f):      # the borrowed street things, a plainer model of our own far off
+    near = THINGS[name]; THINGS[name] = lambda far: f(V(440)) if far else near(False)
+def _oleander(m): m.lathe(0, 0, 0, [(.34, 0), (.48, .55)], 6, '#b8623a'); m.lathe(0, .5, 0, [(.10, 0), (.62, .5), (.78, 1.0), (.5, 1.55), (.05, 1.8)], 6, '#40682f'); [m.ball(.62 * math.cos(a), h, .62 * math.sin(a), .16, '#f0a9b8', 4) for a, h in ((.4, 1.2), (1.9, 1.6), (3.3, 1.1), (4.8, 1.5))]; return m
+def _pots(m): [(m.box(x, 0, 0, .34, .34, .34, '#b8623a'), m.box(x, .34, 0, .44, .32, .44, c)) for x, c in ((-.75, '#d8547a'), (-.25, '#e8b83a'), (.25, '#f7f5f0'), (.75, '#c8202c'))]; return m
+for _n, _f in (('st_oleander', _oleander), ('st_pots', _pots)): _plain(_n, _f)
 TEAK, HULL, NAVY, GLASSY = '#c79a62', '#fbfaf6', '#22304a', '#26333d'
 
 
@@ -115,7 +120,8 @@ def pine(far):      # an umbrella pine
 @thing('gd_bed', reach=420)
 def bed(far):
     m = V(424); m.box(0, 0, 0, 5.2, .42, 1.6, STONE); m.box(0, .42, 0, 4.9, .10, 1.3, '#4c6b38')
-    for i, x in enumerate(np.linspace(-2.25, 2.25, 6 if far else 15)):
+    if far: [m.box(x, .52, z, .86, .24, .36, RED_ if k != 1 else WHITE_) for k, z in enumerate((-.42, 0, .42)) for x in np.linspace(-1.9, 1.9, 5)]; return m
+    for i, x in enumerate(np.linspace(-2.25, 2.25, 15)):
         for k, z in enumerate((-.42, 0, .42)): m.ball(x + .1 * (k % 2), .58, z, .30 if far else .17, [RED_, WHITE_, RED_][k] if (i + k) % 5 else '#5b7a3e', 5, sy=.8)
     return m
 @thing('gd_fountain', reach=700, glow=[14, '#cfe6ff', .6, 1.4])
@@ -128,7 +134,10 @@ def fountain(far):
 
 # ---- race week
 @thing('rc_tyres', reach=300)
-def tyres(far): m = V(430); [m.lathe(x, .30 * j, 0, [(.34, 0), (.38, .05), (.38, .25), (.34, .3)], 6 if far else 9, ['#24272a', '#24272a', '#c8202c', '#f7f5f0'][(j + i) % 4]) for i, x in enumerate(np.linspace(-1.9, 1.9, 6)) for j in range(4)]; return m
+def tyres(far):
+    m = V(430)
+    if far: [m.box(0, .30 * j, 0, 4.5, .29, .7, ['#24272a', '#c8202c', '#24272a', '#f7f5f0'][j]) for j in range(4)]; return m
+    [m.lathe(x, .30 * j, 0, [(.34, 0), (.38, .05), (.38, .25), (.34, .3)], 6 if far else 9, ['#24272a', '#24272a', '#c8202c', '#f7f5f0'][(j + i) % 4]) for i, x in enumerate(np.linspace(-1.9, 1.9, 6)) for j in range(4)]; return m
 def racer(col, seed, num=True):
     """a racing car of the nineteen-thirties to fifties, nobody's own: a cigar on wire wheels"""
     def f(far):

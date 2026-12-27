@@ -97,7 +97,7 @@ def floors():
     from shapely import constrained_delaunay_triangles as cdt
     from shapely.geometry import box
     from shapely.ops import unary_union
-    A = unary_union([box(-330, -480, 250, 75), box(-330, 40, 420, 150), box(95, -110, 215, 95), box(160, -470, 640, 75)]).intersection(box(-330, -480, 640, 150)); A = A.difference(unary_union([land.SEA.buffer(.6), ROAD.buffer(6.9), land.ROCK.buffer(4), rd.strip(0, 720, -200, 9), rd.strip(TUN0, TUN1, -7, 40)])); k = 0
+    A = unary_union([box(-330, -480, 250, 75), box(-330, 40, 420, 150), box(95, -110, 215, 95), box(160, -470, 640, 75)]).intersection(box(-330, -480, 640, 150)); A = A.difference(unary_union([land.SEA.buffer(.6), ROAD.buffer(6.9), land.ROCK.buffer(4), rd.strip(DEVOTE - 24, 720, -200, 9), rd.strip(TUN0, TUN1, -7, 40)])); k = 0
     for i in range(-4, 8):
         for j in range(-6, 2):
             q = A.intersection(box(i * 90, j * 90, i * 90 + 90, j * 90 + 90))

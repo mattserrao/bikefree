@@ -6,7 +6,9 @@ from pack_kit import pack
 from monaco import forms, houses, sights, things
 
 
+FAR = lambda v: v if v >= 1500 else 1500 if v >= 800 else max(560, v * 1.8)      # (the engine shows the near model inside .16 x .35 of the reach: city.py 'fade')
 def write(name, A, note, reach, foot, glow):
+    reach = {n: round(FAR(v)) for n, v in reach.items()}
     sheet = json.load(open(os.path.join(ROOT, 'models/nippon/tokyo-street.json')))['sheet']; fmt = json.load(open(os.path.join(ROOT, 'models/tokyo/oldtown.json')))['format']; Q = {}
     for n, (a, b) in A.items(): q = [a.pack(), b.pack()]; Q[n] = q[:1] if q[0] == q[1] else q
     if '-v' in sys.argv: print({n: [p['n'] for p in q] for n, q in Q.items()})
