@@ -19,6 +19,7 @@ import { MORE_HAGIANG } from './hagiang.js';
 import { MORE_DELTA } from './delta-crops.js';
 import { MORE_SACRED } from './sacred-crops.js';      // [vallesagrado treatment]
 import { MORE_FELL } from './fell-plants.js';
+import { MORE_TEA } from './tea-hedge.js';      // [nuwaraeliya treatment]
 
 const v3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), UP = v3(0, 1, 0), clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), GOLD = 2.39996;
 
@@ -71,7 +72,7 @@ export const TEA_GLSL = /* glsl */`
         vec3 c = teaC(p) * (.80 + .40 * texture2D(uNoise, p / 5.).g); Surf q = tint(flatS(p, 1.2, 2.), 2., c, .45); q.n = normalize(vec3(q.n.xy * .6 + up * f * 2. * near * .95, 1.)); q.o *= mix(1., .55, e * e * near); q.a *= mix(1., .72, e * e * near); q.r = .62;
         Surf d = tint(flatS(p, 1.6, 7.), 7., mix(cSoil * .55, cTurf * .5, .35), .6); d.o *= .6; q = mixS(d, q, bush * (1. - path * .9)); s = mixS(s, q, tk); s.n = normalize(mix(s.n, q.n, tk)); } }`;
 /** The nearest row to c, whose place, height and turn are moved onto it; → how wide the row lies there. */
-function teaRow(c, land) {
+export function teaRow(c, land) {
   const at = (x, z) => land.linAt(x, z), gx = (at(c.x + 12, c.z) - at(c.x - 12, c.z)) / 24, gz = (at(c.x, c.z + 12) - at(c.x, c.z - 12)) / 24, sl = Math.hypot(gx, gz);
   if (sl < .07) { const w = (c.x * .8 + c.z * .6) / 1.3, m = (Math.floor(w) + .5 - w) * 1.3; c.x += m * .8; c.z += m * .6; c.h = at(c.x, c.z); c.turn = Math.atan2(.8, -.6); return 1.3; }
   const k = .16 * 2 ** (Math.floor(Math.log2(sl * 8.125) * 2 + .5) / 2), to = (Math.floor(c.h / k) + .5) * k; let ax = gx, az = gz;
@@ -103,6 +104,7 @@ export const MORE = {
   ...MORE_DELTA,
   ...MORE_SACRED,
   ...MORE_FELL,
+  get cliptea() { return MORE_TEA.cliptea; },      // (read when asked for: the two files know each other)
   clinker: (x, r) => [[2600, 74, .30, .85, 5.4], [3400, 250, .9, 2.9, 8]].map(([n, span, s0, s1, near], i) => ({ name: `clinker${i}`, title: i ? 'Engine lava blocks' : 'Engine lava rubble', shadow: true, build: clinker(r), count: n, span, seed: 36 + i, wind: 0, road: near, uniforms: x.uni, pars: x.sp, where: (c) => { x.read(c); x.noise211(c); c.s = (s0 + (s1 - s0) * c.r ** 2) * (i ? .55 + .45 * ss(8, 20, c.road) : 1); const K = x.place.kind || {}, o = K.cover ?? .6, moss = K.moss ? .45 : 1; return (K.lava || 0) * moss * (1 - c.built) * ss(near, near + 2, c.road) * ss(1.2, .8, c.sl) * ss(1 - o - .035, 1 - o + .035, (c.nb[1] * .55 + x.nm[0] * .45) * 1.15 - .08) * (.35 + .65 * ss(.40, .55, c.nz[0] * .5 + c.nz[2] * .5)); }, surface: `{ Surf q = stone(vW * 1.7, nW, distance(vW, uCam)); float l = dot(q.a, vec3(.333)) / max(dot(mix(cRock, cRock2, .5), vec3(.333)), .01); alb = mix(${x.C(x.place.kind?.lavaC || '#2b2726')}, ${x.C('#5b3a2c')}, step(.80, vI.y) * .7) * clamp(l, .4, 1.9) * (.8 + .5 * vT.z); ${x.place.kind?.moss ? `alb = mix(alb, ${x.C(x.place.kind.mossC || '#7e8a4a')} * (.7 + .4 * vT.z), smoothstep(.35, .75, nW.y + (vT.z - .5) * .4) * .92);` : ''} nW = q.n; rough = .92; ao = q.o * (.30 + .70 * smoothstep(.05, .6, vT.x)); }` })),
   savanna: (x, r) => [
     { name: 'sav1', title: 'Engine savanna grass near', build: tuft(12, 3, .22, .020, r), count: 15000, span: 70, seed: 31, wind: .5, uniforms: x.uni, pars: x.pars, where: (c) => { x.read(c); c.s = (1.05 + .75 * c.r) * (.62 + .55 * ss(.35, .7, c.nz[0])) * (.55 + .45 * ss(5, 9, c.road)); return ss(4.4, 5.8, c.road) * c.ok * (1 - c.crop) * ss(.30, .46, c.nz[1] * .6 + c.nb[1] * .4); }, surface: GRASS('vec3(.40, .285, .095)', 'vec3(.62, .47, .20)') },
