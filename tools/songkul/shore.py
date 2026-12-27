@@ -15,6 +15,14 @@ def apply(S, api):
     # in the water and at its edge
     horses(S, 28930, 'left', shore(28930) - 7, 8, 7, walk=0); horses(S, 30080, 'left', shore(30080) - 7, 7, 7, 2, walk=0)
     for m in range(28060, round(E) + 40, 26): it(f'ks_tash{(m // 26) % 3}', min(m, E - 2), 'left', shore(m) + ((m // 26) % 4) * 1.6 - 3, rot=m % 360, scale=.8 + .3 * ((m // 26) % 3))
+    # reeds in stands along the edge, with open water between; geese on the bank; horses that run between road and water; boats out on the lake
+    import random; R = random.Random(28)
+    for a, n in ((28060, 9), (28330, 7), (28620, 10), (28860, 8), (29080, 9), (29240, 12), (29520, 8), (29800, 7), (30000, 9), (30180, 6), (30340, 9), (30560, 7), (30700, 8), (30900, 6)):
+        for i in range(n): m = a + i * 5.5 + R.uniform(-2, 2); it('ks_kamysh', m, 'left', shore(m) + 7 * __import__('math').sin(m / 63.) + 4 * __import__('math').sin(m / 21. + 1) + R.uniform(-1, 4), rot=R.randrange(360), y=round(plan.LEVEL - .1, 2), scale=round(R.uniform(.9, 1.4), 2), foot=False)
+    S['herdRun'] += [{'fromM': 29030 + 8 * i, 'toM': 29560, 'side': 'left', 'lat': 13 + 4 * i, 'outLat': 34, 'kind': k, 'count': n, 'leadM': 18 + 6 * i, 'spreadM': 12, 'scale': 1.16} for i, (k, n) in enumerate((('atDun', 6), ('atBay', 6), ('atGrey', 4)))]
+    herd(S, 29870, 'left', shore(29870) - 12, ['gooseShore'], 16, 10, scale=1.3); herd(S, 28400, 'left', shore(28400) - 13, ['gooseShore'], 12, 8, scale=1.3)
+    for m, l, r_ in ((29340, 74, 30), (29372, 82, 140), (29760, 78, 60), (30250, 92, 200)): it('ks_kayik', m, 'left', l, rot=r_, y=round(plan.LEVEL - .12, 2), foot=False)
+    it('ks_prichal', 29930, 'left', shore(29930) - 5, face='away', y=round(plan.LEVEL + .62, 2)); it('ks_kilem', 29905, 'left', 17, rot=0); people(S, (29918, 'left', [14, 18], 12, 5, 'talk', 'away'))
     s = shore(28780); q = way.at(28780, -s + 5); it('ks_prichal', 28780, 'left', s - 5, face='away', y=round(plan.LEVEL + .62, 2)); it('ks_kayik', 28766, 'left', s - 5, rot=70); it('ks_kayik', 28757, 'left', s - 6, rot=55)
     # the tongue of land
     m, r, la, wi = plan.SPIT

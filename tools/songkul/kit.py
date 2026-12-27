@@ -146,7 +146,28 @@ for n in ('tf_capita', 'tf_gard'): KIT[n], REACH[n], FOOT[n] = TF.KIT[n], TF.REA
 KIT['sv_wimpel'], REACH['sv_wimpel'], FOOT['sv_wimpel'] = TF.KIT['sv_wimpel'], TF.REACH['sv_wimpel'], TF.FOOT['sv_wimpel']
 
 
+@thing('ks_kamysh', 260, 0)
+def reeds(far):      # a stand of reeds at the water's edge
+    m = K(77); m.marks = False; R = np.random.default_rng(5)
+    for i in range(26 if far else 70):
+        x, z = R.normal(0, 1.7), R.normal(0, .7); h = R.uniform(.9, 1.7) * (1.15 if far else 1); a = R.uniform(0, 3.14); w = .075 if not far else .13; dx, dz = math.cos(a) * w, math.sin(a) * w; lx, lz = R.normal(.12, .10), R.normal(0, .10); c = ('#6f7a3a', '#87873f', '#a3975a', '#5f7034')[i % 4]
+        for s in (1, -1): m.tri((x - dx, -.7, z - dz), (x + dx, -.7, z + dz), (x + lx, h, z + lz), c, (s * math.sin(a), 0, -s * math.cos(a)))
+        if i % 3 == 0 and not far: m.rod((x + lx * .92, h * .86, z + lz * .92), (x + lx * 1.05, h * 1.06, z + lz * 1.05), .035, .022, 4, '#7a5a38')
+    return m
+
+
+def rocks():
+    """the great rocks as placed models, so that the engine gives them its own stone (names ending in _stack: js/engine/adopt.js) → models/songkul/rocks.json"""
+    import base64; b = lambda a: base64.b64encode(a.tobytes()).decode(); SC = 1000; A = {}
+    for i in range(4):
+        for tail, lv in (('', 0), ('-lod1', 1)):
+            m = KIT[f'ks_kesek{i}'](lv); V = np.array(m.V, float)[m.I]; V[:, 1] -= .9; F = V.reshape(-1, 3, 3); fn = np.cross(F[:, 1] - F[:, 0], F[:, 2] - F[:, 0]); ok = np.linalg.norm(fn, axis=1) > 1e-7; N = np.array(m.N, float)[m.I]; C = np.array(m.C, float)[m.I]; keep = np.repeat(ok, 3); V, N, C = V[keep], N[keep], C[keep]
+            A[f'ks_tor{i}_stack{tail}'] = {'position': b(np.round(V * SC).astype('<i2')), 'normal': b(np.clip(np.round(N * 127), -127, 127).astype('i1')), 'color': b(np.clip(C, 0, 255).astype('u1')), 'triangles': len(V) // 3}; assert np.abs(V).max() * SC < 32767
+    p = os.path.join(ROOT, 'models/songkul/rocks.json'); json.dump({'format': json.load(open(os.path.join(ROOT, 'models/southern/falls.json')))['format'], 'positionScale': SC, 'note': 'Song-Kul: tools/songkul/kit.py rocks', 'assets': A}, open(p, 'w'), separators=(',', ':'), ensure_ascii=False); print({k: v['triangles'] for k, v in A.items()}, os.path.getsize(p) // 1024, 'KB')
+
+
 def main():
+    rocks(); [KIT.pop(f'ks_kesek{i}') for i in range(4)]
     from pack_kit import pack
     from pittsburgh_kit import two
     A = {n: two(f) for n, f in KIT.items()}; T = json.load(open(os.path.join(ROOT, 'models/nippon/tokyo-street.json'))); out = os.path.join(ROOT, 'models/songkul/street.json'); os.makedirs(os.path.dirname(out), exist_ok=True)

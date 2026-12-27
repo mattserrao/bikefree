@@ -16,6 +16,8 @@ from citylib.grid_edit import Grid
 S = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((np.asarray(x, float) - a) / (b - a), 0, 1))
 M = np.arange(len(way.A)) * way.STEP; UPHILL = np.array([way.side_up(m) for m in M]); T = cKDTree(way.XY); SEAT = (M, way.A[:, 2] - .14); L_ = plan.LEVEL
 C = plan.CAMP
+TURN = np.array([((way.head(m + 22) - way.head(m - 22) + 180) % 360) - 180 for m in M]); INNER = np.array([min(abs(m - b) for b in BENDS) < 36 for m in M])      # (inside a bend's tip the ground stays a plain bank)
+W_ = np.array([(q[0], q[1]) for q in STREAM]) if (STREAM := __import__('json').load(open(os.path.join(ROOT, 'tools/sources/new-regions/wave2a-rivers.json')))['songkul/Kurtka']) else None; W_ = np.c_[(W_[:, 1] - way.LO0) * KX, (W_[:, 0] - way.LA0) * K]; WT = cKDTree(W_)
 # level ground: from, to, metres right of the road from, to, over the road, how wide its slope
 PADS = [(plan.VIEW - 40, plan.VIEW + 70, 3, 15, -.10, 10), (17640, 17790, 3, 22, -.2, 14), (17660, 17760, -20, -3, -.2, 14), (18080, 18420, -40, -3, -.3, 26), (17990, 18060, 3, 34, -.3, 20), (22530, 22630, 3, 40, -.3, 24), (18670, 18712, -18, -3, -.2, 14), (19020, 19130, -46, -3, -.3, 26), (plan.FLOCK - 110, plan.FLOCK + 50, -44, 44, -.2, 30), (C[0] - 30, C[1] + 30, -64, 60, -.25, 34), (22060, 22560, -44, -3, -.4, 30),
         (plan.GALLOP[0] - 60, plan.GALLOP[1] + 160, 3, 34, -.2, 40), (27120, 27230, 4, 44, -.3, 26), (28440, 28640, 4, 52, -.2, 26), (29700, 29860, 4, 48, -.3, 22), (30560, way.END, 3, 58, -.2, 26), (30900, way.END + 60, -24, -3, -.2, 16)]
@@ -43,6 +45,9 @@ def shores(h, lat, lon, x, y, r, m, side, road):
     on = (side < 0) & (m > 27300) & (D >= 0) & (r < 150); t = np.clip(D / np.maximum(D + r - 6, 1), 0, 1); even = L_ + .45 + (road - .25 - L_ - .45) * np.clip(t, 0, 1) ** 1.25; k = S(27300, 27800, m) * S(150, 90, r) * on * S(5, 9, r); h = h + (even - h) * k      # from the road's edge evenly down to the water
     q = plan.spit(x, y); h = np.where((q < 1.7) & (D > -90), np.maximum(h, L_ + 1.9 * S(1.02, .62, q) + .4 * S(1.1, .95, q) - 5 * S(1.0, 1.5, q)), h)
     p = plan.pond(x, y); out = (p - 1) * 100; z = plan.PONDL + np.where(out < 0, np.maximum(-4, out * .12), np.minimum(out * .06, 3)); h = h + (z - h) * S(110, 26, out) * S(7, 16, r)
+    # the valley's stream where the road looks over it: the meadow falls evenly to its bank
+    on = (m > 5850) & (m < 7250) & (side < 0) & (r < 130)
+    if on.any(): d = WT.query(np.c_[x.ravel(), y.ravel()], workers=-1)[0].reshape(h.shape); t = np.clip((r - 7) / np.maximum(r - 7 + d - 3, 1), 0, 1); low = road - .3 - 3.2 * t; h = np.where(on & (d < 90), h + (np.minimum(h, low) - h) * S(7, 14, r) * S(5850, 5950, m) * S(7250, 7150, m), h)
     return h
 
 
@@ -52,7 +57,7 @@ def terraces(h, x, y, r, m, road):
     out = h.copy(); near_ = (r < 32) & (m > plan.WALLS[0] - 20) & (m < plan.WALLS[1] + 20); p = np.c_[x[near_], y[near_]]
     if not len(p): return out
     d, i = T.query(p, k=48, distance_upper_bound=30, workers=-1); ok = np.isfinite(d); i = np.where(ok, i, 0); A = way.A[i]; v = p[:, None] - way.XY[i]; right = v[..., 0] * A[..., 3] - v[..., 1] * A[..., 4]; deep = DEEP(i * way.STEP); fall = (right * UPHILL[i] < 0) & ok & (np.abs(right) > d * .82) & (deep > .5) & (np.abs(UPHILL[i]) > 3)
-    want = np.where(fall, A[..., 2] - deep - .35 * np.maximum(0, d - 8), 1e9); k = S(.4, 3.6, d) * S(30, 19, d); g = h[near_]; low = np.min(np.where(fall, g[:, None] + (np.minimum(g[:, None], want) - g[:, None]) * k, 1e9), 1); floor = road[near_] + .10 * np.maximum(0, r[near_] - 7); own = np.take_along_axis(fall, np.zeros((len(p), 1), int), 1)[:, 0]
+    want = np.where(fall, A[..., 2] - deep - .35 * np.maximum(0, d - 8), 1e9); tip = INNER[i] & (right * TURN[i] > 0); fall &= ~tip; want = np.where(fall, want, 1e9); k = S(.4, 3.6, d) * S(30, 19, d); g = h[near_]; low = np.min(np.where(fall, g[:, None] + (np.minimum(g[:, None], want) - g[:, None]) * k, 1e9), 1); floor = road[near_] + .10 * np.maximum(0, r[near_] - 7); own = np.take_along_axis(fall, np.zeros((len(p), 1), int), 1)[:, 0]
     out[near_] = np.where(low < 1e8, np.minimum(g, np.where(own, low, np.maximum(low, np.minimum(g, floor)))), g); return out
 
 
