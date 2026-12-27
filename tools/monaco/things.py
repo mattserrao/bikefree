@@ -44,7 +44,8 @@ def motor(L, B, decks, col=HULL, stripe=None, mast=True, lights=True):
         if lights:      # a string of lamps from bow to mast to stern, for the night
             top = np.array(((a + b) / 2, y + .9 + L * .06, 0)); n = 7 if far else 14
             for e in (np.array((L * .47, h * 1.3 + .4, 0)), np.array((-L * .48, h + 1.0, 0))):
-                for i in range(1, n): p = e + (top - e) * i / n; p[1] -= math.sin(i / n * math.pi) * L * .02; m.box(p[0], p[1], p[2], .16 if not far else .34, .16 if not far else .34, .16 if not far else .34, '#ffe9bf', glow=1)
+                for i in range(1, n): p = e + (top - e) * i / n; p[1] -= math.sin(i / n * math.pi) * L * .02; m.box(p[0], p[1], p[2], .11 if not far else .3, .11 if not far else .3, .11 if not far else .3, '#ffe9bf', glow=1)
+                if not far: W_ = [e + (top - e) * i / 7 - np.array((0, math.sin(i / 7 * math.pi) * L * .02 - .05, 0)) for i in range(8)]; [m.rod(tuple(p), tuple(q), .018, .018, 3, '#5a5f62') for p, q in zip(W_, W_[1:])]
         return m
     return f
 for n, L, B, a in (('yb_1', 14, 4.4, dict(decks=1, mast=False)), ('yb_2', 24, 6.2, dict(decks=2)), ('yb_3', 38, 8.2, dict(decks=3)), ('yb_4', 38, 8.2, dict(decks=2, col=NAVY)), ('yb_5', 58, 11, dict(decks=4)), ('yb_6', 78, 13.5, dict(decks=4, col=NAVY)), ('yb_7', 18, 5, dict(decks=1, stripe=NAVY))):
@@ -95,8 +96,10 @@ def seats(R, n=20):      # places on one stand: x, y, z in its own metres, which
 @thing('st_lamp', reach=520, glow=[17, '#ffd9a4', 1.0, 5.4])
 def lamp(far):
     m = V(410); m.lathe(0, 0, 0, [(.24, 0), (.20, .5), (.09, .7), (.07, 4.6), (.14, 4.75)], 5 if far else 9, '#2f4a42')
-    for s in (-1, 1): m.box(s * .38, 4.7, 0, .76, .06, .06, '#2f4a42'); m.lathe(s * .74, 4.75, 0, [(.10, 0), (.21, .12), (.24, .5), (.05, .72)], 5 if far else 8, '#ffe6b8', .95); far or m.lathe(s * .74, 5.45, 0, [(.26, 0), (.04, .22)], 8, '#2f4a42')
+    for s in (-1, 1): m.box(s * .38, 4.7, 0, .76, .06, .06, '#2f4a42'); m.lathe(s * .74, 4.75, 0, [(.10, 0), (.21, .12), (.24, .56)], 5 if far else 8, '#ffe6b8', .95); m.lathe(s * .74, 5.28, 0, [(.30, 0), (.30, .06), (.07, .26), (.03, .40)], 5 if far else 8, '#2f4a42')
     return m
+@thing('tn_lamp', reach=700, glow=[17, '#ffd49a', 1.0, 4.6])
+def tunnel_lamp(far): m = V(411); m.box(0, 5.05, 0, .7, .22, .3, '#5a5f62'); m.box(0, 4.93, 0, .62, .12, .24, '#ffe6b8', glow=.95); return m
 @thing('st_mast', reach=1100, glow=[26, '#fff0dc', 1.0, 13])
 def mast(far): m = V(411); m.lathe(0, 0, 0, [(.2, 0), (.11, 13)], 5 if far else 8, STEEL); m.box(0, 12.7, -.5, 2.6, .5, .5, '#5a6266'); [m.F(x - .45, x + .45, 12.72, 13.15, -.78, '#fff6e6', 1) for x in (-.8, .25, 0.9)][:0]; m.F(-1.2, 1.2, 12.74, 13.16, -.78, '#fff6e6', 1); return m
 
@@ -158,6 +161,21 @@ def washing(far):      # a line of shirts between two windows and a cat on the s
     m.box(4.3, -.6, .2, 1.4, .1, .5, STONE); m.ball(4.2, -.3, .15, .19, '#c98a4a', 7, sy=.95); m.ball(4.42, -.08, .12, .12, '#c98a4a', 6); [m.lathe(4.42 + e, .0, .12, [(.04, 0), (.002, .09)], 3, '#c98a4a') for e in (-.06, .06)]; return m
 @thing('rc_podium', reach=400, foot=1)
 def podium(far): m = V(452); [m.box(x, 0, 0, 1.7, h, 1.5, c) for x, h, c in ((0, 1.1, RED_), (-1.75, .75, WHITE_), (1.75, .5, WHITE_))]; m.box(0, 0, 2.2, 8, 4.2, .2, RED_); [m.F(-3.6 + 1.2 * i, -3.0 + 1.2 * i, 2.8, 3.6, 2.08, WHITE_) for i in range(7)]; return m
+@thing('rc_drape', reach=1500)
+def drape(far):
+    """a great cloth down a bare house end: red and white lozenges, a gold hem"""
+    m = V(455); W, H = 6.4, 12; nx, ny = 4, 8; a, b = W / nx, H / ny; m.box(0, H, -.10, W + .5, .16, .16, '#6a4a2c'); m.box(0, -.12, -.06, W, .22, .05, '#d8a93c')
+    for i in range(nx):
+        for j in range(ny):
+            x, y = -W / 2 + a * i, b * j; m.quad((x + a, y, -.05), (x, y, -.05), (x, y + b, -.05), (x + a, y + b, -.05), WHITE_, both=True); m.quad((x + a, y + b / 2, -.075), (x + a / 2, y, -.075), (x, y + b / 2, -.075), (x + a / 2, y + b, -.075), RED_, both=True)
+    return m
+@thing('rc_post', reach=700)
+def post(far):
+    """a marshals' post at a bend: a white stand with a striped roof, a rack of coloured flags"""
+    m = V(456); m.box(0, 0, 0, 2.2, .5, 1.5, WHITE_); [m.box(x, .5, z, .08, 2.1, .08, '#d8d8d4') for x in (-1, 1) for z in (-.65, .65)]; [m.box(-1.0 + .4 * i, 2.6, 0, .4, .14, 1.9, RED_ if i % 2 else WHITE_) for i in range(6)]; m.box(0, .5, -.7, 2.2, .75, .06, '#e2a63c')
+    if not far:
+        for i, c in enumerate(('#e8c33c', '#2f8a4a', '#2f5a9a', '#f7f5f0')): x = -.8 + .52 * i; m.rod((x, .9, .5), (x + .18, 2.3, .2), .02, .02, 4, '#8a6a40'); m.quad((x + .1, 1.75, .3), (x + .62, 1.6, .28), (x + .68, 2.1, .2), (x + .17, 2.25, .2), c, both=True)
+    return m
 @thing('rc_flag', reach=600)
 def flag(far): m = V(453); m.lathe(0, 0, 0, [(.07, 0), (.04, 8)], 5, '#e4e4e4'); [m.quad((0, y, 0), (1.1, y - .12, .16), (1.1, y + 1.1, .16), (0, y + 1.2, 0), c, both=True) or m.quad((1.1, y - .12, .16), (2.3, y + .02, -.05), (2.3, y + 1.2, -.05), (1.1, y + 1.1, .16), tint(c, .92), both=True) for y, c in ((6.7, RED_), (5.5, WHITE_))]; return m
 @thing('rc_crane', reach=700)

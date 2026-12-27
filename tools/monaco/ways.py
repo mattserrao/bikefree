@@ -133,8 +133,8 @@ def quays():
 def tunnel():
     """the road under the hotel: a lined wall on the land side, columns and a parapet to the sea, two rows of lamps"""
     a, b, H = TUN0, TUN1, 5.6; R, Lf = 6.0, -6.0; roof = lambda m: height(m) + H; DEEP = 15
-    band('tu', a, b, R, R, 0, 1.1, '#5f6468', want=side(-1)); band('tu', a, b, R, R, 1.1, 3.4, '#d9d3c4', want=side(-1), gloss=.12); band('tu', a, b, R, R, 3.4, H, '#a59c8a', want=side(-1)); band('tu', a, b, R - .03, R - .03, 1.05, 1.25, RED_, want=side(-1))
-    band('tu', a, b, Lf - .9, R, H, H, '#8f887b', want=(0, -1, 0)); band('tu', a, b, Lf, Lf, 0, 1.0, '#cfc7b6', want=side(1)); band('tu', a, b, Lf - .4, Lf - .4, -1.8, 1.0, '#c4b698', want=side(-1)); band('tu', a, b, Lf - .4, Lf, 1.0, 1.0, '#e6dcc6')
+    band('tu', a, b, R, R, 0, 1.1, '#5f6468', want=side(-1)); band('tu', a, b, R, R, 1.1, 3.4, '#d9d3c4', want=side(-1), glow=.07); band('tu', a, b, R, R, 3.4, H, '#b5aa94', want=side(-1), glow=.06); band('tu', a, b, R - .03, R - .03, 1.05, 1.25, RED_, want=side(-1))
+    band('tu', a, b, Lf - .9, R, H, H, '#a0957f', want=(0, -1, 0), glow=.05); band('tu', a, b, Lf, Lf, 0, 1.0, '#cfc7b6', want=side(1)); band('tu', a, b, Lf - .4, Lf - .4, -1.8, 1.0, '#c4b698', want=side(-1)); band('tu', a, b, Lf - .4, Lf, 1.0, 1.0, '#e6dcc6')
     band('tu', a, b, Lf - .9, Lf - .9, H, H + 1.3, '#efe9dc', want=side(-1)); band('tu', a, b, Lf - .9, R + DEEP, H + 1.0, H + 1.0, '#c9bba0')
     for m in np.arange(a + 3, b - 1, 6.0):
         c = cell('tu', at(m)); u = way(m); yaw = math.atan2(u[1], u[0])
@@ -147,6 +147,6 @@ def tunnel():
 
 
 def build():
-    kerbs(); barriers(); walls(); floors(); n = quays(); tunnel(); A = {}
+    kerbs(); barriers(); walls(); floors(); n = quays(); tunnel(); from . import dress; dress.dress(__import__('sys').modules[__name__]); A = {}
     for k, p in pieces.items(): name = f'{k[0]}{k[1]}_{k[2]}'.replace('-', 'n'); A[name] = (p.m[False], p.m[True])
     print('  pieces', len(A), 'quay walls', n, 'corners', sum(len(a.V) for a, _ in A.values()), 'far', sum(len(b.V) for _, b in A.values())); return A

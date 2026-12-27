@@ -62,7 +62,7 @@ def tower(W, D, seed, floors, h=3.1, style='slab', top=1, col='#ffffff', bay=4.2
                 m.quad(*(((w / 2, y0, zz), (-w / 2, y0, zz), (-w / 2, y1, zz), (w / 2, y1, zz)) if s < 0 else ((-w / 2, y0, zz), (w / 2, y0, zz), (w / 2, y1, zz), (-w / 2, y1, zz))), '#c4d2d6' if style == 'slab' else WHITE_, 0, .35 if style == 'slab' else 0, both=not far)
                 if not far:
                     [m.box(x, y, z + q / 2, .12, h, deep, WHITE_) for x in np.linspace(-w / 2, w / 2, n + 1)[1:-1]]
-                    if m.R.random() < .5: x = m.R.uniform(-w / 2 + 1, w / 2 - 1); m.ball(x, y + 1.05, z + q * .85, .5, '#5b7a3e', 5)
+                    if m.R.random() < .5: x = m.R.uniform(-w / 2 + 1, w / 2 - 1); m.box(x, y + .06, z + q * .8, .9, .5, .36, '#a85a36'); [m.ball(x + e, y + .78, z + q * .8, .27, c, 5) for e, c in ((-.28, '#5b7a3e'), (.05, '#d8547a'), (.32, '#5b7a3e'))]
         for k in range(floors): level(k, -1); level(k, 1); [leafs(m, s, W, D, 4.2 + h * k + .5, 1.6, 2 if not far else 1, True, z0=D * .3) for s in (-1, 1)]
         m.F(-W / 2 + .8, W / 2 - .8, .3, 3.4, -.1, GLOWW, .5); m.box(0, 3.6, -.9, W * .5, .2, 1.9, WHITE_)
         if top: m.box(0, H, D / 2, W * .62, 2.8, D * .6, tint(CREAM, .98)); m.F(-W * .29, W * .29, H + .4, H + 2.3, D * .2 - .05, GLOWW, .5); m.box(0, H + 2.8, D / 2, W * .7, .2, D * .7, WHITE_)

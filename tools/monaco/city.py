@@ -67,9 +67,10 @@ def lay():
     n['boulevard'] = row(pts(LAST + 34, END - 4, -19.5), 1, BEL, WALL_, seed=1) + row(pts(6, DEVOTE - 34, -19.5), 1, BEL, WALL_, seed=2)
     n['climb'] = row(pts(DEVOTE + 38, MASSENET - 30, -7.5), 1, BEL, WALL_, seed=3); n['massenet'] = row(pts(MASSENET + 6, MASSENET + 80, 7.6), -1, BEL, WALL_, seed=4)
     top = lambda p: height(find(*p, DEVOTE + 10, 690)); HL = {q: 4.6 + 3.6 * f + .6 for q, f in (('mc_l1', 1), ('mc_l2', 2), ('mc_l3', 3), ('mc_l4', 5))}
-    low = lambda a, p, f, g: 3.4 + HL[a] < top(p) + 1.2 or (int(p[0]) // 75) % 3 == 0 and HL[a] < top(p) + 7      # (mostly no higher than the road above them: that is where the harbour shows)
+    low = lambda a, p, f, g: 3.4 + HL[a] < top(p) + 1.2 or (int(p[0]) // 75) % 3 == 0 and HL[a] < top(p) + 2.4      # (mostly no higher than the road above them: that is where the harbour shows)
     n['quay'] = row(pts(TUN1 + 16, TABAC - 78, 8.3), -1, list(HL), WALL_, seed=5, ok=low, y=lambda p, f, W: 3.5)
     n['spelugues'] = row(pts(SQUARE + 62, MIRABEAU - 14, -7.6), 1, BEL, WALL_, seed=6) + row(pts(MIRABEAU - 8, MIRABEAU + 40, -8.4), 1, BEL, WALL_, seed=7) + row(pts(HAIRPIN + 84, PORTIER - 22, -8), 1, BEL, WALL_, seed=8)
+    put('rc_drape', off(SQUARE + 61.2, -11.4), -way(SQUARE + 61), height(SQUARE + 61) + 4.0)      # (over the first house's bare end, seen from the square)
     # ---- the hillside: a house where the real town has one
     n['town'] = 0
     for x, y, W, D, deg, fill, lv, nm in land.O['buildings']:
@@ -78,15 +79,18 @@ def lay():
         m = find(x, y)
         if TUN0 - 30 < m < TUN1 + 30 and (p0 - at(m)) @ rd.right(m) < 0: continue      # (nothing between the tunnel and the sea)
         if d < 13 or land.SEA.buffer(3).contains(Point(x, y)): continue
+        v0, v1 = p0 - at(700), np.array(CASINO[0]) - at(700); behind = math.hypot(*v0) > 170 and abs(math.atan2(v0[0] * v1[1] - v0[1] * v1[0], v0 @ v1)) < .42 and d < 420      # (nothing tall behind the Casino, seen from the climb's last bend: it stands out against the hill)
         rock = land.ROCK.buffer(-6).contains(Point(x, y)); near = min(rd.L, key=lambda q: math.dist(q, p0)) if d < 260 else np.array((0, -120)); u = np.array((math.cos(math.radians(deg)), math.sin(math.radians(deg)))); f = np.array((-u[1], u[0])); f = f if f @ (near - p0) > 0 else -f
         want = ['mv_1', 'mv_2', 'mv_3', 'mv_4'] if rock or W * D < 170 else (['mc_a5', 'mc_a7', 'mc_a3', 'mv_5', 'mc_a1', 'mt_6'] if d < 330 else ['mv_5', 'mt_6', 'mt_1', 'mt_3']) if W * D < 520 else ['mt_1', 'mt_5', 'mt_2', 'mt_7', 'mt_3', 'mt_4']; R.shuffle(want)
         if lv > 20 and not rock: want = ['mt_8', 'mt_4'] + want
         elif d < 90 and not rock: want = [q for q in want if q not in ('mt_4', 'mt_8', 'mt_2')] or ['mv_5']
+        if behind: want = ['mv_1', 'mv_2', 'mv_3', 'mv_4', 'mv_5']
         for a in want + ['mv_4', 'mv_1']:
             w, dd = SIZE[a]; p = p0 + f * dd / 2; g = foot(p, f, w, dd)
             if G.hit(g, 1.5) or ROAD.distance(g) < 9 or g.intersects(land.SEA): continue
             c = [q for q in g.exterior.coords[:4]]; h = [ground(*q) for q in c]
             if max(h) - min(h) > 15: continue
+            if 190 < m < 680 and (p0 - at(m)) @ rd.right(m) > 0 and d < 90 and min(max(h), min(h) + 9) + {'mc': 15, 'mv': 9, 'mt': 22}[a[:2]] > height(m) + 1.5: continue      # (nothing that stands higher than the climb between it and the harbour)
             put(a, p, f, min(max(h), min(h) + 9), paint=R.choice(ROCK_ if rock else PALE if a[:2] == 'mt' else WALL_)); G.add(g); n['town'] += 1; break
     # ---- beyond the map: the slopes above, in terraces that look at the sea
     n['above'] = 0
@@ -116,6 +120,6 @@ def apply(S_, api):
     for n, p in json.load(open(os.path.join(plan.ROOT, 'tools/monaco/pieces.json'))).items(): put(n, p, (0, 1), y=0)
     from . import life
     life.stand(api)
-    c = crowd(); la, lo = plan.ll(*c); S_['bowlCrowd'] = {'file': 'models/monaco/crowd.json', 'lat': round(la, 7), 'lon': round(lo, 7), 'yM': 0, 'shirts': ['#f7f5f0', '#c8202c', '#f2efe6', '#e2b04a', '#2f6fa8', '#d8343a', '#f4f1ea', '#8fb8a8', '#f0a0a8'], 'paints': [['#c8202c', '#c8202c', '#f7f5f0']], 'roar': [[0, .5], [180, .12], [800, .3], [960, .12], [1220, .4], [1300, .1], [2250, .3], [2900, .35], [3100, .6], [3337, .7]], 'nearM': 58, 'reachM': 700, 'thinM': 170}
+    c = crowd(); la, lo = plan.ll(*c); S_['bowlCrowd'] = {'floodK': .62, 'file': 'models/monaco/crowd.json', 'lat': round(la, 7), 'lon': round(lo, 7), 'yM': 0, 'shirts': ['#f7f5f0', '#c8202c', '#f2efe6', '#e2b04a', '#2f6fa8', '#d8343a', '#f4f1ea', '#8fb8a8', '#f0a0a8'], 'paints': [['#c8202c', '#c8202c', '#f7f5f0']], 'roar': [[0, .5], [180, .12], [800, .3], [960, .12], [1220, .4], [1300, .1], [2250, .3], [2900, .35], [3100, .6], [3337, .7]], 'nearM': 58, 'reachM': 700, 'thinM': 170}
     for q in ITEMS: x, z = rd.xz(*q['p']); T['items'].append({'asset': q['asset'], 'atM': round(q['m'], 1), 'side': 'right', 'lat': 30, 'r': .3, 'xz': [round(x, 2), round(z, 2)], 'yaw': q['yaw'], 'y': q['y'], 'foot': bool(q.get('foot', False)), **({'paint': q['paint']} if q.get('paint') else {}), **({'scale': q['scale']} if q.get('scale') else {})})
     print('  things', len(T['items']))

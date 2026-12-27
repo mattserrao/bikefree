@@ -48,7 +48,8 @@ def stand(api):
     print('  afloat', len(AFLOAT))
     # ---- lamps on alternate sides, masts over the stands, palms along the water
     TERR = rd.strip(HAIRPIN + 8, HAIRPIN + 116, *sorted((ways._side(HAIRPIN + 63, 1180) * 5.9, ways._side(HAIRPIN + 63, 1180) * 13)))      # (the planted terrace between the Hairpin's legs)
-    free = lambda p, r=.8, road=6.0: not G.hit(Point(*p).buffer(r), .05) and ROAD.distance(Point(*p)) > road and not TERR.contains(Point(*p)) and not land.SEA.buffer(.4).contains(Point(*p))
+    VIEW = LineString([at(745), land.CASINO[0]]).buffer(15).difference(ROAD.buffer(9))      # (the first look at the Casino)
+    free = lambda p, r=.8, road=6.0: not VIEW.contains(Point(*p)) and not G.hit(Point(*p).buffer(r), .05) and ROAD.distance(Point(*p)) > road and not TERR.contains(Point(*p)) and not land.SEA.buffer(.4).contains(Point(*p))
     for i, m in enumerate(np.arange(10, END - 8, 25)):
         if TUN0 - 6 < m < TUN1 + 6: continue
         for sd in ((-1, 1) if i % 2 else (1, -1)):
@@ -76,8 +77,10 @@ def stand(api):
     for m, d in ((60, -17.6), (END - 60, -17.6), (END - 170, -17.6), (2300, 17), (2420, 18), (2680, 18), (2800, 18), (1240, -17)): put('st_mast', off(m, d), rd.right(m) * np.sign(d), y=height(m))
     for m0, sd in ((DEVOTE - 4, -1), (MIRABEAU - 4, -1), (HAIRPIN, 1), (PORTIER - 14, -1), (CHICANE + 6, 1), (TABAC, 1), (RASCASSE + 6, -1), (LAST + 2, -1)):
         for e in (-9, -4.5, 0, 4.5, 9): free(off(m0 + e, sd * 5.75), .2, 5.4) and beside('rc_tyres', m0 + e, sd * 5.75, 'road')
-    beside('ms_gantry', 0, 0, 'along', y=height(0)); beside('rc_podium', 34, 11.6, 'road', y=height(34) + .1)
+    beside('ms_gantry', 0, 0, 'along', y=height(0)); [beside('rc_post', m, sd * 6.35, 'road', y=height(m) + T_) for m, sd in ((DEVOTE + 14, 1), (MIRABEAU + 12, -1), (HAIRPIN + 20, 1), (PORTIER + 12, -1), (CHICANE - 20, 1), (POOL + 14, -1), (RASCASSE - 14, -1))]; beside('rc_podium', 34, 11.6, 'road', y=height(34) + .1)
     beside('fi_washing', 520, -5.9, 'road', y=height(520) + 7.4, scale=1.25); beside('fi_washing', 1010, -6.0, 'road', y=height(1010) + 6.6, scale=1.25)
+    for m, d, k in ((904, 17, 'gd_bed'), (904, 26, 'gd_bed'), (916, 20, 'st_oleander'), (916, 34, 'gd_bed'), (928, 15, 'gd_bed'), (928, 26, 'st_oleander'), (934, 36, 'tr_palm3'), (908, 40, 'tr_palm3')): put(k, off(m, -d), rd.right(m), y=land.ground(*off(m, -d)) + .14); G.add(Point(*off(m, -d)).buffer(2.5))      # (the lawn beside the Casino)
+    for i, m in enumerate(np.arange(TUN0 + 6, TUN1 - 4, 15)): sd = -1 if i % 2 else 1; put('tn_lamp', off(m, sd * 5.3), way(m), y=height(m))      # (lamps on the tunnel's walls: they light the road)
     # ---- the open corners: oleanders, benches, tables, pines, wherever a rider sees bare paving
     n = 0
     for m in np.arange(4, END, 7):
@@ -85,7 +88,7 @@ def stand(api):
         for sd in (-1, 1):
             for d in (8.6, 13.5, 20, 28):
                 p = off(m, sd * d)
-                if not free(p, 1.9, 7.6) or land.ground(*p) > height(m) + 4 or land.ground(*p) < height(m) - 1.6 or R.random() < .3: continue
+                if not free(p, 1.9, 7.6) or DEVOTE + 24 < m < 662 and sd > 0 and d < 16 or land.ground(*p) > height(m) + 4 or land.ground(*p) < height(m) - 1.6 or R.random() < .3: continue
                 k = R.choice(['st_oleander', 'gd_bed', 'st_cafe', 'st_bench', 'st_pots', 'tr_palm3', 'st_oleander'] if d < 16 else ['tr_palm1', 'tr_pine', 'tr_palm2', 'st_oleander']); y = height(m) + T_ if d < 9 else land.stand(*p) + .03; put(k, p, -rd.right(m) * sd, y=y, foot=True, **({'paint': R.choice(['#c8202c', '#f7f5f0', '#e2b04a'])} if k == 'st_cafe' else {})); G.add(Point(*p).buffer(3.4 if k == 'tr_pine' else 1.9)); n += 1
     print('  corners dressed', n)
 
@@ -106,9 +109,16 @@ def apply(S, api):
             a = Q.uniform(0, 6.28); p = (x + r * math.sqrt(Q.random()) * math.cos(a), y + r * math.sqrt(Q.random()) * math.sin(a))
             if ROAD.distance(Point(*p)) < 7.2: continue
             q = rd.xz(*p); H.append({'x': round(q[0], 2), 'z': round(q[1], 2), 'y': 43.62, 'yaw': round(Q.uniform(-3.1, 3.1), 2), 'clip': Q.choice(['look', 'phone', 'chat', 'idle', 'chat'])})
+    # at the rail, in little groups, facing the road: every bend and every stretch between the stands
+    for a, b, sd, gap in ((196, 330, 1, 24), (330, 640, -1, 26), (700, 860, -1, 14), (770, 960, 1, 13), (1000, 1100, 1, 22), (1110, 1215, 1, 14), (1262, 1340, 1, 12), (1345, 1470, 1, 17), (1940, 2100, 1, 20), (2100, 2320, -1, 24), (2352, 2480, -1, 15), (2520, 2640, -1, 17), (2700, 2860, -1, 15), (2870, 2985, -1, 14), (2990, 3060, 1, 13), (3060, 3330, 1, 24)):
+        m = a
+        while m < b:
+            for i in range(Q.randint(2, 5)):
+                e = m + i * .75 + Q.uniform(-.15, .15); p = off(e, sd * Q.uniform(5.75, 6.25)); q = rd.xz(*p); c = rd.xz(*off(e, 0)); H.append({'x': round(q[0], 2), 'z': round(q[1], 2), 'y': round(height(e) + .17, 2), 'yaw': round(math.atan2(c[0] - q[0], c[1] - q[1]) + Q.uniform(-.5, .5), 2), 'clip': Q.choice(['cheer', 'look', 'cheer', 'phone', 'idle', 'cheer'])})
+            m += gap * Q.uniform(.7, 1.3)
     S['streetPeople']['here'] = H
     spot = lambda p, r, k: {'lat': plan.ll(*p)[0], 'lon': plan.ll(*p)[1], 'r': r, 'p': k}
     S['life'] = {'kit': 'coast', 'name': 'the harbour', 'gulls': 16, 'moments': []}
-    F = [(-60, -120), (20, -190), (-30, -260), (90, -150), (-110, -190), (60, -60)]
+    F = [(-60, -120), (20, -190), (-30, -260), (90, -150), (-110, -190), (60, -60), (-215, -330), (-120, -400), (-240, 250), (-60, 330)]      # (from the water, and from the quay and the slope that lie ahead of the rider on the pool's bends and on the last straight)
     S['fireworks'] = {'atM': 30, 'side': 'right', 'lat': 0, 'reachM': 60, 'seconds': 34, 'from': [[*LL(p), 6] for p in F], 'high': [70, 165], 'sizeK': 2.6, 'salvo': 2, 'sparkK': 1.4, 'duringRide': [round(5 * E + 1960), round(6 * E)]}
     S['cityBlocks']['dayGlass'] = True
