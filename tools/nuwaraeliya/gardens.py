@@ -31,3 +31,20 @@ def apply(S, api):
     S['roadsidePeople'] = [G(180, 'left', [7.4, 8.6], 6, 4, 'talk', 'around'), G(1222, 'left', [6.9, 8.4], 8, 7, 'photo', 'road'), G(1966, 'left', [9, 11], 5, 4, 'talk', 'around'), G(3490, 'left', [7.4, 8.6], 6, 4, 'mixed', 'around'), G(5766, 'right', [8.5, 10], 5, 4, 'talk', 'around'), G(6340, 'left', [7.2, 8.6], 6, 5, 'talk', 'road'), G(9860, 'left', [7.4, 8.6], 6, 4, 'mixed', 'road'), G(10630, 'left', [6.8, 7.4], 5, 3, 'talk', 'road'), G(11248, 'left', [8.6, 10], 5, 4, 'talk', 'around'), G(11982, 'right', [9.5, 13], 9, 8, 'photo', 'away'), G(12484, 'left', [7.4, 8.6], 6, 4, 'cheer', 'road'), G(13306, 'right', [8.6, 10], 5, 4, 'talk', 'around'), G(13980, 'left', [6.8, 7.4], 5, 3, 'cheer', 'road'), G(15180, 'right', [7, 8.4], 8, 5, 'mixed', 'road'), G(18656, 'right', [6.9, 7.4], 12, 6, 'mixed', 'road'), G(19130, 'left', [6.9, 7.4], 5, 3, 'cheer', 'road')]
     S['roadsidePeople'] += [{'atM': 6880, 'side': 'left', 'lat': [6.8, 8.4], 'alongM': 16, 'count': 16, 'pose': 'cheer', 'face': 'road', 'kids': 1, 'look': {'packs': .5, 'jackets': 0, 'hoodies': 0, 'caps': 0, 'shirts': ['#ffffff', '#f6f4ec'], 'pants': ['#2b3a66', '#f1eee4'], 'shorts': ['#2b3a66', '#2b3a66'], 'skirtCols': ['#ffffff', '#f1eee4']}}]      # (the estate school has come out to the road)
     S['company'] = 4
+    phones(S, put)
+
+
+def phones(S, put):
+    """Phones draw no tea of their own (the engine does, and leaves these out: noPlace in js/engine/routes.js): rows of clipped bushes along the road, round houses, sheds, brooks, walls and the railway"""
+    from .height import at
+    busy = [(m, sd, P._W[a][0] / 2 + 11) for a, m, sd, _ in P.HOMES] + [(m, sd, 15) for m, sd, _ in P.SHEDS] + [(m, sd, 16) for m, sd in P.TEASHOPS] + [(m, sd, 14) for m, sd, _ in P.LORRIES] + [(m, 'right' if sd > 0 else 'left', 16) for m, sd, _, _ in P.BROOKS] + [(P.POT[0], P.POT[1], 28), (12330, 'right', 38), (9450, 'left', 30), (9450, 'right', 30)]
+    for sd in ('left', 'right'):
+        g = 1 if sd == 'right' else -1
+        for m in range(660, 15440, 16):
+            if P.WALLS[0] - 10 < m < P.WALLS[1] + 10 or any(q == sd and abs(m - a) < r for a, q, r in busy): continue
+            for l in (8.3, 12.3):
+                if sd == 'right' and 7710 < m < 8310 and l > 9: continue
+                h = [at(m + u, g * (l + v)) for u in (-6, 6) for v in (0, 2)]; dy = W.ele(m + 6) - W.ele(m - 6)
+                if max(h) - min(h) > 2.6 or abs((h[2] - h[0]) - dy) > 1.1: continue
+                S['place'].append(put('nu_teastrip', m, sd, l, lean=True, clearM=.01))
+    S['placeReachM']['nu_teastrip'] = 150

@@ -376,11 +376,22 @@ def stall(far):
     return m
 
 
-KIT = {'nu_loco': loco, 'nu_coach': lambda f: coach(f, 31), 'nu_coachb': lambda f: coach(f, 47), 'nu_viaduct_ashlar': viaduct, 'nu_portalstack_ashlar': portal, 'nu_halt': halt, 'nu_factory': factory, 'nu_shed': shed, 'nu_pickera': lambda f: picker(f, '#c4452f', '#e8b23a', 41), 'nu_pickerb': lambda f: picker(f, '#2f7f86', '#f1eee4', 42), 'nu_pickerc': lambda f: picker(f, '#d98a2a', '#b8336a', 43), 'nu_pickerd': lambda f: picker(f, '#7a4a9a', '#f0c4a0', 44),
+def teastrip(far, L=16.4):
+    """Two rows of clipped tea along the road, for phones: there the engine's own bushes don't grow (gardens.py sets them out, the engine leaves them away: noPlace)"""
+    m = M(97 + far); m.l = far; n = (22, 14, 8)[far]; k = (6, 5, 4)[far]
+    for z0, sh in ((0, 0), (-1.95, 1.3)):
+        def f(u, v):
+            x = (u - .5) * L; a = math.pi * v; e = 1 - .30 * max(0, math.cos((x + sh) * 2 * math.pi / 2.75)) ** 6; s = max(0, math.sin(a)); return x, (-1.2 if v in (0, 1) else .95 * s ** .4 * e + .05 * math.sin(x * 1.7 + sh)), z0 - math.cos(a) * .74 * (.82 + .18 * e)
+        def c(u, v): s = max(0, math.sin(math.pi * v)); x = (u - .5) * L; g = max(0, math.cos((x + sh) * 2 * math.pi / 2.75)) ** 6; return mix('#23401c', mix('#5f8f30', '#7fa83a', .5 + .5 * math.sin(x * 2.3 + sh)), min(1, s * 1.25) * (1 - .45 * g))
+        m.surf(f, n, k, c)
+    return m
+
+
+KIT = {'nu_teastrip': teastrip, 'nu_loco': loco, 'nu_coach': lambda f: coach(f, 31), 'nu_coachb': lambda f: coach(f, 47), 'nu_viaduct_ashlar': viaduct, 'nu_portalstack_ashlar': portal, 'nu_halt': halt, 'nu_factory': factory, 'nu_shed': shed, 'nu_pickera': lambda f: picker(f, '#c4452f', '#e8b23a', 41), 'nu_pickerb': lambda f: picker(f, '#2f7f86', '#f1eee4', 42), 'nu_pickerc': lambda f: picker(f, '#d98a2a', '#b8336a', 43), 'nu_pickerd': lambda f: picker(f, '#7a4a9a', '#f0c4a0', 44),
        'nu_lorry_truck': lorry, 'nu_teapot': teapot, 'nu_langurs': langurs, 'nu_hotel': hotel, 'nu_hedge': hedge, 'nu_coneyew': lambda f: topiary(f, 0), 'nu_ballyew': lambda f: topiary(f, 1), 'nu_birdyew': lambda f: topiary(f, 2), 'nu_rosesred': lambda f: roses(f, '#c42a48', '#e8708a'), 'nu_rosesgold': lambda f: roses(f, '#f0b23a', '#f6ead0'), 'nu_fountain': fountain, 'nu_gate': gate, 'nu_pond': pond, 'nu_washing': washing, 'nu_walk': walk, 'nu_ropeway': ropeway, 'nu_vegstall': stall}
 
 if __name__ == '__main__':
     os.makedirs(os.path.dirname(OUT), exist_ok=True); A = {}
     for k, f in KIT.items():
         for l, tail in enumerate(('', '-lod1', '-lod2')): A[k + tail] = pack(f(l))
-    json.dump({'format': json.load(open(os.path.join(W.ROOT, 'models/southern/falls.json')))['format'], 'positionScale': SCALE, 'note': 'Tea Country’s own models: tools/nuwaraeliya/kit.py', 'assets': A}, open(OUT, 'w'), ensure_ascii=False, separators=(',', ':')); import gzip; print(os.path.getsize(OUT) // 1024, 'KB,', len(gzip.compress(open(OUT, 'rb').read())) // 1024, 'zipped', {k: v['triangles'] for k, v in A.items() if 'lod2' not in k})
+    json.dump({'format': json.load(open(os.path.join(W.ROOT, 'models/southern/falls.json')))['format'], 'positionScale': SCALE, 'note': 'Tea Country’s own models: tools/nuwaraeliya/kit.py', 'assets': A}, open(OUT, 'w'), ensure_ascii=False, separators=(',', ':')); import gzip; print(os.path.getsize(OUT) // 1024, 'KB,', len(gzip.compress(open(OUT, 'rb').read(), mtime=0)) // 1024, 'zipped', {k: v['triangles'] for k, v in A.items() if 'lod2' not in k})
