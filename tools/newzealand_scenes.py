@@ -317,7 +317,8 @@ def crownrange():
     S['life']['movers'] = [flock(9450, 9940, 1, 22, 30), flock(11560, 12060, 1, 20, 30)]
     S['life'].update(eagles=5, ravens=3)
     S['finishView'] = {**FINISH_VIEW, 'coastM': 24, 'brakeMps2': 4, 'bearingDeg': 232, 'side': 'left', 'pushM': 10, 'liftM': 14, 'pitchDeg': -3, 'arcM': 8, 'arcUpM': 5}
-    S['preview'] = {'positionM': 14800, 'camera': 'chase'}; return S
+    S['preview'] = {'positionM': 14800, 'camera': 'chase'}
+    from crownrange import dress; return dress(S, dict(R=R, put=put, pinned=pinned, row=row, info=info, town=town, alt=alt, race=race, END=END, FIN=FIN, FLAGS=[FERN, NZ, FERN, NZ, GOLD, JADE]))      # [crownrange treatment, 26 Dec 2026] (tools/crownrange/: the ride as it is now)
 
 
 # ====================================================================================== Queenstown
