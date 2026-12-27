@@ -52,7 +52,7 @@ export const REGIONS = {
   montenegro:  { tint: [1.18, 1.06, .92], lines: { open: [3, 6], town: [3, 3], warn: [3, 1.5], solid: 1, col: W, barred: W, edge: { dash: null, col: W }, w: [.1, .1] } },
   bolivia:     { tint: [1.28, 1.05, .82], lines: { open: [4.5, 7.5], town: [3, 5], warn: [4.5, 7.5], solid: 2, col: Y, barred: Y, edge: { dash: null, col: W }, w: [.1, .1] } },
 };
-const BY_NAME = [[/france$|french alps$/i, 'france'], [/italy$/i, 'italy'], [/spain$/i, 'spain'], [/greece$/i, 'greece'], [/switzerland$/i, 'switzerland'], [/austria$/i, 'austria'], [/norway$/i, 'norway'],
+const BY_NAME = [[/france$|french alps$|^monaco$/i, 'france'], [/italy$/i, 'italy'], [/spain$/i, 'spain'], [/greece$/i, 'greece'], [/switzerland$/i, 'switzerland'], [/austria$/i, 'austria'], [/norway$/i, 'norway'],
   [/japan$/i, 'japan'], [/new zealand$/i, 'newzealand'], [/australia$/i, 'australia'], [/south africa$/i, 'southafrica'], [/morocco$/i, 'morocco'], [/egypt$/i, 'egypt'], [/^(california-coast|glacier-alpine|sierra-nevada)$/, 'usa'],
   [/united states$/i, 'usa'], [/taiwan$/i, 'taiwan'], [/isle of man$/i, 'isleofman'], [/colombia$/i, 'colombia'], [/chile$/i, 'chile'], [/argentina$/i, 'argentina'], [/peru$/i, 'peru'], [/bolivia$/i, 'bolivia'], [/belgium$/i, 'belgium'], [/romania$/i, 'romania'], [/canada$/i, 'canada'],
   [/canary islands$/i, 'canaries'], [/vietnam$/i, 'vietnam'], [/kenya$/i, 'kenya'], [/rwanda$/i, 'rwanda'], [/iceland$/i, 'iceland'], [/brazil$/i, 'brazil'], [/britain$/i, 'britain'],

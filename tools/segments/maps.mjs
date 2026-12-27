@@ -1337,7 +1337,7 @@ export const MAPS = {
       const A = [], { sets } = ctx, at = (i, n, m, r = 50) => ctx.atPoint(i, n, m, r);
       sets.principaute = [at('devote', 'Sainte-Dévote', 177), at('casino', 'Casino Square', 860), at('hairpin', 'The Hairpin', 1239), at('tunnel', 'The tunnel', 1700), at('rascasse', 'La Rascasse', 2884)];
       A.push({ id: 'principaute', name: 'La Principauté', description: 'Ride past Sainte-Dévote, Casino Square, the Hairpin, the tunnel and La Rascasse', icon: 'landmark', criteria: visit('principaute') });
-      return [...A, ...frenchStage(ctx, 'the harbour straight', 'Ride the Critérium du Rocher to the line on the harbour'), ...standardAchievements(ctx, { name: 'Monaco', ride: 20, total: [100, 500], firstKom: 'Up to the Casino', allSprints: 'Harbour sprinter' })];
+      return [...A, ...frenchStage(ctx, 'the harbour straight', 'Ride the Critérium du Rocher to the line on the harbour'), ...standardAchievements(ctx, { name: 'Monaco', ride: 20, total: [100, 500], firstKom: 'Up to the Casino', allSprints: 'Fastest on the quay' })];
     },
   },
   // [venice, 24 Dec 2026] the canal, the causeway, Burano (the kit hangs on -stage, -canalazzo, -laguna: js/kit/catalog.js)
