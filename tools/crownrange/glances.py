@@ -7,8 +7,8 @@ def off(m, bearing, d): x, z = way.plan(m); a = math.radians(bearing); return wa
 # name, from, to, place, its height over the ground there, turn at most, the rest
 LOOKS = [
     ('The Zig Zag from afar', 2640, 2900, way.at(7050), 60, 30, dict(backM=4, liftM=2.2, downDeg=-9, wideDeg=-36, easeM=80, clearM=1900)),
-    ('The Zig Zag from the river', 4505, 4592, way.at(6900), 30, 30, dict(backM=5, liftM=3.0, downDeg=0, wideDeg=-20, easeM=45, clearM=700)),
-    ('Gold in the Arrow', 4648, 4716, way.at(4736, 20), 0, 74, dict(backM=3, liftM=3.0, downDeg=6, wideDeg=-14, easeM=24)),
+    ('The Zig Zag from the river', 4500, 4585, way.at(6900), 30, 30, dict(backM=5, liftM=3.0, downDeg=0, wideDeg=-20, easeM=45, clearM=700)),
+    ('Gold in the Arrow', 4640, 4698, way.at(4716, 19), 0, 74, dict(backM=2, liftM=2.6, downDeg=7, wideDeg=-24, easeM=20)),
     ('Down over the Zig Zag', 8000, 8110, off(8060, 235, 5200), 0, 72, dict(backM=2, liftM=21, downDeg=9, wideDeg=4, easeM=50)),
     ('The basin', 14115, 14225, off(14180, 247, 7000), 0, 84, dict(backM=5, liftM=4.5, downDeg=3, wideDeg=2, easeM=55)),
 ]

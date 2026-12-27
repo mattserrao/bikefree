@@ -30,10 +30,11 @@ def apply(S, api):
     F(2640, 3170, 'left'); F(3180, 3470, 'right', 7.2); F(3560, 3790, 'left')
     # ---- the Arrow: a wide bed of shingle, clear water in it, an old hand with a pan where Arrowtown's gold was found
     for q in S['streams']:
-        if q['name'] == 'Arrow River': q.update(widthM=11, belowRoadM=5, minRoadM=0, path=[[round(float(v), 6) for v in way.at(m, o)] for m, o in P.ARROW[1:-1]], beck=.18, wild=.1, riffle=.15, bank=False); q.pop('color', None)
+        if q['name'] == 'Arrow River': q.update(widthM=11, belowRoadM=5, minRoadM=0, path=[[round(float(v), 6) for v in way.at(m, o)] for m, o in P.ARROW[1:-1]], beck=.18, riffle=.35, bank=False); [q.pop(k, None) for k in ('color', 'wild')]
     S['homes'] = {'set': 'southisland', 'map': True, 'seed': 1078, 'dropM': 95}; S['poles']['gaps'] = [[2540, 2960], [4500, 5400]]
     S['landPaint'] = {'file': 'textures/land/crownrange.webp', 'box': P.RIVER_BOX, 'dry': True}
-    for a, sd, off, y, rot in (('cr_panner', 'right', 21, 0, 40), ('cr_tent', 'right', 27, 0, 115)): T.append({'asset': a, 'atM': 4735.5 if a == 'cr_panner' else 4749, 'side': sd, 'lat': off, 'rot': rot, 'foot': False, 'scale': 1.5 if a == 'cr_panner' else 1.2})
+    for a, sd, off, y, rot in (('cr_panner', 'right', 18.5, 0, 150), ('cr_tent', 'right', 27, 0, 115)): T.append({'asset': a, 'atM': 4714 if a == 'cr_panner' else 4749, 'side': sd, 'lat': off, 'rot': rot, 'foot': False, 'scale': 1.7 if a == 'cr_panner' else 1.2})
+    S['cables'] = {**S['cables'], 'power': False}
     S['bridgeColors'] = {'structure': '#8f8a80', 'rail': '#d8d5ca'}
 
 

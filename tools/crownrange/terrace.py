@@ -34,4 +34,9 @@ def apply(S, api):
     spot = lambda m, sd, l, n, sp, k='sheepMerino', **o: {'atM': m, 'side': sd, 'lat': l, 'kind': k, 'count': n, 'spreadM': sp, 'walk': .3, **o}
     S['herdSpots'] = [spot(8880, 'right', 26, 9, 14), spot(9060, 'left', 24, 7, 12, 'sheepMerinoPale'), spot(9440, 'right', 25, 10, 15), spot(9868, 'left', 22, 26, 6.5, 'sheepMerinoDust', flock=True), spot(10220, 'right', 24, 9, 14, 'sheepMerinoPale'), spot(11200, 'right', 26, 10, 15), spot(11680, 'left', 22, 8, 13, 'sheepMerinoPale')]
     S['herdSpots'] += [spot(5600, 'right', 15, 5, 9), spot(6330, 'right', 13, 5, 8, 'sheepMerinoPale'), spot(6700, 'right', 15, 6, 9), spot(7700, 'right', 15, 6, 9, 'sheepMerinoDust'), spot(5180, 'left', 26, 8, 13), spot(8420, 'right', 24, 8, 13)]
+    # ---- the road down to the river, each stretch with one thing of its own: horses under the maples, a deer farm in the open, a shed with its hay, clipped hedges
+    S['herdSpots'] += [spot(1960, 'right', 16, 4, 8, 'horseGrey'), spot(1990, 'right', 17, 4, 7, 'horseChestnut'), spot(2925, 'left', 19, 9, 12, 'redHind'), spot(2945, 'left', 21, 3, 7, 'redStag'), spot(11080, 'left', 18, 7, 9, 'sheepMerinoDust')]
+    along(1760, 1880, 'right', 11.5); belt(1885, 'right', 11, 70, 4); along(3300, 3420, 'left', 12.5); along(4215, 4330, 'left', 12)
+    it('cr_implement', 3085, 'right', 24, foot=False); it('cr_bales', 3062, 'right', 15, rot=20); it('cr_bales', 3056, 'right', 18, rot=70); F(1900, 2050, 'right'); F(2790, 2960, 'right', 9)
+    it('cr_implement', 11165, 'left', 20, foot=False); it('cr_bales', 11138, 'left', 14, rot=10); it('cr_bales', 11146, 'left', 17.5, rot=65); along(11235, 11330, 'left', 12)
     S['life']['movers'] = []; S['noHerds'] = True

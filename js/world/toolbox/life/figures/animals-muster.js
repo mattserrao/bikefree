@@ -9,7 +9,7 @@ function merino(M, P, { wool = '#d9cfb6', dirt = '#b9a988', face = '#e9ddcb', ho
   M.paint(wool, ...H); B([0, .86, .48], [.185, .225, .20], -.25, 5, 8); B([0, .66, .52], [.13, .15, .10], .1, 3, 7); B([0, 1.04, .60], [.115, .085, .12], 0, 4, 7); M.paint(face, ...H); B([0, .93, .74], [.080, .095, .165], .55, 5, 8); M.paint('#c9a596', ...H); B([0, .845, .865], [.045, .038, .040], .4, 3, 6);
   M.paint(face, ...H); for (const s of [1, -1]) B([s * .145, .985, .64], [.080, .026, .042], 0, 2, 5); M.paint('#2a231e', ...H); for (const s of [1, -1]) B([s * .068, .985, .775], [.014, .017, .018], 0, 2, 5);
   if (horn) { M.paint(horn, ...H); for (const s of [1, -1]) { const c = [s * .20, 1.0, .58]; let q = null; for (let i = 0; i <= 7; i++) { const a = 1.9 + i * .72, r = .13 - i * .009, p = [c[0] + s * (.02 + i * .013), c[1] + Math.sin(a) * r, c[2] - Math.cos(a) * r]; if (q) M.rod(v(q), v(p), (.040 - i * .0036) * k, 5); q = p; } } }
-  M.paint(wool, P.TAIL, .72 * k, -.55 * k, .3); B([0, .60, -.58], [.055, .11, .05], 0, 2, 5); M.legs(.13 * k, .48 * k, .29 * k, -.32 * k, .036 * k, face, '#3a322b', .36, 5);
+  M.paint(wool, P.TAIL, .72 * k, -.55 * k, .3); B([0, .60, -.58], [.055, .11, .05], 0, 2, 5); M.legs(.13 * k, .46 * k, .29 * k, -.32 * k, .029 * k, '#9a8468', '#241e1a', .36, 5);
 }
 /** astride at seat height y: oilskin open over the horse's back, moleskins, boots, a wide felt hat; a stockwhip coiled in one hand */
 function rider(M, P, y, z, { coat = '#59603f', legs = '#c2ad86', hat = '#8a6d49', skin = '#c4906e', reins } = {}) {

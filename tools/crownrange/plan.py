@@ -30,7 +30,7 @@ ARROW_Y, SHINGLE = 361.0, 25.
 RIVER_BOX = [-44.9736, -44.9802, 168.8478, 168.8568]
 
 # ---- the Crown Terrace: the woolshed and its yards; ground.py gives each a level seat: model, metre, side, how far from the road's middle to its middle, half its length and depth
-FARM = (('cr_woolshed', 9905, 'left', 33, 15, 12), ('cr_yards', 9862, 'left', 27, 13, 12), ('cr_implement', 9950, 'left', 34, 9, 7), ('cr_hut', 13705, 'left', 20, 6, 5))
+FARM = (('cr_woolshed', 9905, 'left', 33, 15, 12), ('cr_yards', 9862, 'left', 27, 13, 12), ('cr_implement', 9950, 'left', 34, 9, 7), ('cr_hut', 14820, 'left', 14.5, 6, 5))
 
 # ---- the two musters: the rider's metres between which each is on its way, where its head stands at the first
 MUSTER = dict(terrace=(10080, 11250, 10760), tussock=(12000, 12620, 12330))

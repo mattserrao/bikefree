@@ -61,5 +61,19 @@ def tor(F, L, i, m, sd, off, high, wide):
     return total
 
 
+def fallen(F, L, i, u, sd, lat, size, seed):
+    """one block that came down: flat faces cut along its leaves and across them, lying a little sunk"""
+    R = np.random.default_rng(seed); cx, cz = way.plan(u, lat if sd == 'right' else -lat); base = float(L.at(cx, cz)); a, b, c = size * R.uniform(.85, 1.25), size * R.uniform(.42, .62), size * R.uniform(.6, .9); t, p = np.meshgrid(np.linspace(.03, math.pi * .66, 12), np.linspace(0, math.tau, 21), indexing='ij'); d = np.stack([np.sin(t) * np.cos(p), np.cos(t), np.sin(t) * np.sin(p)], 2); r = np.full(t.shape, 1.25)
+    for n, q in [((R.uniform(-.25, .25), 1, R.uniform(-.25, .25)), .62)] + [((math.cos(w), R.uniform(-.1, .35), math.sin(w)), R.uniform(.72, .95)) for w in R.uniform(0, 6.28) + np.arange(7) * .9 + R.uniform(-.25, .25, 7)] + [((math.cos(w), 1.1, math.sin(w)), R.uniform(.74, .92)) for w in R.uniform(0, 6.28, 4)]: n = np.array(n) / np.linalg.norm(n); k = d @ n; r = np.where(k > .1, np.minimum(r, q / np.maximum(k, .1)), r)
+    q = d * r[..., None] * [a, b / .62, c]; w = R.uniform(0, 6.28); X, Z = cx + q[..., 0] * math.cos(w) - q[..., 2] * math.sin(w), cz + q[..., 0] * math.sin(w) + q[..., 2] * math.cos(w); Y = base + q[..., 1] + b * .28; assert way.near(X, Z)[0].min() > 4.4, (u, way.near(X, Z)[0].min()); X[:, -1], Y[:, -1], Z[:, -1] = X[:, 0], Y[:, 0], Z[:, 0]; C = paint(X, Y, Z, X + Z, 900 + seed) * (.7 + .3 * S(-.1, b, Y - base))[..., None]
+    Q = np.stack([X - cx, Y - base, Z - cz], -1); f = np.cross(Q[1:, :-1] - Q[:-1, :-1], Q[:-1, 1:] - Q[:-1, :-1]); Q, C = (Q, C) if float((f * Q[:-1, :-1]).sum()) > 0 else (Q[::-1], C[::-1]); k = F.rock(f'fall{i}_vrachosschist', cx, -cz, base); k['reachM'] = 210; F.level(k, Q.reshape(-1, 3), C.reshape(-1, 3), grid=Q.shape[:2]); k['levels'] += [{'thin': [1, 2]}, {'thin': [3, 4]}]
+
+
+def falls(F, L):
+    R = np.random.default_rng(41); i = 0
+    for a, b, sd, high in P.CUTS:
+        for u, lat, s in ((a - 5, 7.6, .95), (a + 2, 6.6, .5), (b + 4, 7.4, 1.15), (b - 1, 6.4, .45)): fallen(F, L, i, u + R.uniform(-2, 2), sd, lat + R.uniform(0, .8), s * R.uniform(.8, 1.2), 700 + i); i += 1
+
+
 if __name__ == '__main__':
-    L = G.Land(Grid(G.PATH)); F = D.File(); n = sum(cutting(F, L, i, *c) for i, c in enumerate(P.CUTS)); k = sum(tor(F, L, i, *c) for i, c in enumerate(P.TORS)); F.save(OUT); print('corners: cuttings', n, 'tors', k)
+    L = G.Land(Grid(G.PATH)); F = D.File(); n = sum(cutting(F, L, i, *c) for i, c in enumerate(P.CUTS)); k = sum(tor(F, L, i, *c) for i, c in enumerate(P.TORS)); falls(F, L); F.save(OUT); print('corners: cuttings', n, 'tors', k)
