@@ -67,7 +67,7 @@ def cows(*spots): return [{'atM': m, 'radiusM': r, 'count': n, 'lateralM': 90} f
 
 # ====================================================================================== Tremola
 def tremola():
-    END = (len(line('tremola')) - 1) * 10; FIN = END - 60; R = random.Random(121); BAR, PON, SETT, HOS = 5420, 7050, 7000, 12240
+    END = (len(line('tremola')) - 1) * 10; FIN = END - 60; R = random.Random(121); BAR, PON, SETT, HOS = 5420, 7050, 7000, 11750
     S = base('tremola', 'Tremola', 'Ticino, Switzerland',
              'The old Gotthard road. From Airolo’s granite houses up through the larches, the motorway humming somewhere under the mountain, to the mouth of the Val Tremola, the trembling valley. There the asphalt stops. Twenty-four hairpins of hand-laid granite setts, stacked like a staircase one above another, every one of them held up by a wall, to the lakes and the old hospice on the pass.', 12101, ['models/alpen/gotthard.json'])
     S['places'].update(powerM=0, none=[[46.55553, 8.56800, 34], [46.5552, 8.5669, 22], [46.5568, 8.56835, 40], [46.52857, 8.58604, 30], [46.5281, 8.5845, 40], [46.53377, 8.58761, 30], [46.55191, 8.57076, 30]])
@@ -106,7 +106,9 @@ def tremola():
     S['life'] = {'kit': 'wildlife', 'name': 'Gotthard', 'ravens': 6, 'eagles': 2, 'moments': [{'kind': 'marmot', 'atM': 9800, 'count': 2, 'where': 'uphill', 'lateralM': [10, 20], 'spacingM': 7}], 'cows': cows((1500, 200, 8), (2500, 200, 8), (4150, 220, 9), (5900, 220, 8)), 'marmots': [{'atM': 8900, 'radiusM': 160, 'count': 3}]}
     S['finishView'] = {**FINISH_VIEW, 'brakeMps2': 4, 'bearingDeg': 150, 'side': 'right', 'pushM': 6, 'liftM': 13, 'pitchDeg': -5, 'arcM': 8, 'arcUpM': 5}
     S['qcAccept'] = [{'check': c, 'fromM': 10400, 'toM': 14400, 'why': 'the two smallest hairpins of the old road, eight metres in radius, as surveyed'} for c in ('heading-sharp', 'heading-jitter')]
-    S['preview'] = {'positionM': 9400, 'camera': 'chase'}; return S
+    S['preview'] = {'positionM': 7560, 'camera': 'chase'}
+    from tremola import dress      # [tremola treatment, 26 Dec 2026] the granite street, the staircase of walls, the lakes and the hospice under Pizzo Lucendro: tools/tremola/
+    return dress(S, sys.modules[__name__])
 
 
 # ====================================================================================== Furka Pass
