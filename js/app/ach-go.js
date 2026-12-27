@@ -53,7 +53,7 @@ export function goLabel(go) {
 export async function goTo(go) {
   const [k, id, km] = String(go).split(':');
   const { setView, openRoute } = await import('./home.js');
-  for (const d of ['achievements', 'kitDlg', 'profileDlg']) if ($(d).open) $(d).close();
+  for (const d of ['achievements', 'kitDlg', 'passportDlg', 'profileDlg']) if ($(d).open) $(d).close();
   const velo = () => routeFacts().find((f) => f.item.velodrome)?.item;
   const workouts = () => { if ($('wkPick').hidden) $('wkOpen').click(); $('wkPick').scrollIntoView?.({ block: 'center' }); };
   const easy = async () => { const { easySpin } = await import('./today.js'); return (easySpin()?.f || routeFacts()[0])?.item; };

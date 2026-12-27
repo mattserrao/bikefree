@@ -36,6 +36,7 @@
   <link rel="modulepreload" href="js/app/load-tips.js">
   <link rel="modulepreload" href="js/app/offline-ui.js">
   <link rel="modulepreload" href="js/app/pacer-ui.js">
+  <link rel="modulepreload" href="js/app/passport-ui.js">
   <link rel="modulepreload" href="js/app/pause-graphics.js">
   <link rel="modulepreload" href="js/app/place-hero.js">
   <link rel="modulepreload" href="js/app/place-map.js">
@@ -98,6 +99,8 @@
   <link rel="modulepreload" href="js/offline.js">
   <link rel="modulepreload" href="js/pacer.js">
   <link rel="modulepreload" href="js/parsers.js">
+  <link rel="modulepreload" href="js/passport-stamps.js">
+  <link rel="modulepreload" href="js/passport.js">
   <link rel="modulepreload" href="js/physics.js">
   <link rel="modulepreload" href="js/profiles.js">
   <link rel="modulepreload" href="js/race/draft.js">
@@ -800,6 +803,17 @@
         <button type="button" id="pdNew" class="ghost">+ New rider</button>
         <button type="button" id="pdDelete" class="ghost danger">Delete rider</button>
       </div>
+    </form>
+  </dialog>
+
+  <!-- [passport, 27 Dec 2026] The flags open it: a stamp for every country, been or not yet (js/app/passport-ui.js) -->
+  <dialog id="passportDlg" class="pass-dlg" aria-labelledby="passTitle">
+    <form method="dialog">
+      <div class="pass-top"><h2 id="passTitle">Passport</h2><button type="button" class="link" id="passBack" hidden>‹ All stamps</button>
+        <div class="rb-chips" id="passShow" role="group" aria-label="Show"><button type="button" data-show="all">All</button><button type="button" data-show="been">Been</button><button type="button" data-show="not">Not yet</button></div></div>
+      <button value="close" class="dlg-x" aria-label="Close" title="Close" formnovalidate>×</button>
+      <div class="p-desk"><div class="p-book" id="passBook"></div><div class="p-lid" id="passCover" aria-hidden="true"><span class="pl-in"><b>bikefree</b><svg viewBox="0 0 100 100" fill="none" stroke="currentColor"><circle cx="50" cy="50" r="40" stroke-width="3"/><circle cx="50" cy="50" r="34" stroke-width="1"/><circle cx="50" cy="50" r="5" stroke-width="2.500"/><path stroke-width="1.200" d="M50 45V16M50 55v29M45 50H16M55 50h29M46.500 46.500L26 26M53.500 53.500L74 74M53.500 46.500L74 26M46.500 53.500L26 74"/></svg><i>Passport</i></span></div></div>
+      <div class="pass-nav"><button type="button" id="passPrev">‹</button><span id="passAt" aria-live="polite"></span><button type="button" id="passNext">›</button></div>
     </form>
   </dialog>
 

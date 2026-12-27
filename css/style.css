@@ -2020,3 +2020,75 @@ header { padding: 10px 0; }
 .snow-jump.on i { animation-play-state: running; }
 @keyframes snow-jump { to { transform: translate3d(-480px, 480px, 0); } }
 @media (prefers-reduced-motion: reduce) { .snow-jump i { display: none; } }
+
+/* [passport, 27 Dec 2026] The passport (js/app/passport-ui.js): the flags open it. Paper is paper in the dark theme too. */
+.flags .flags-open { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; width: 100%; padding: 6px; margin: 0 -6px; border: 0; border-radius: 10px; background: none; color: inherit; text-align: left; cursor: pointer; }
+.flags .flags-open:hover { background: var(--hover); }
+.flags .flags-open small { display: flex; justify-content: space-between; gap: 10px; flex: 1 0 100%; margin: 3px 0 0; opacity: 1; color: var(--muted); }
+.flags .flags-open small b { color: var(--accent); font-weight: 600; white-space: nowrap; }
+dialog.pass-dlg { --paper: #f4ecd8; --paper-2: #e9dfc6; --pen: #2f2a22; --pen-2: #665c4b; --rule: rgba(80,62,30,.2); --gold: #a8740c; --leather: #1c2b4a; width: min(1000px, 96vw); max-height: 96dvh; padding: 18px 22px 14px; overflow: hidden; }
+.pass-dlg form { gap: 12px; }
+.pass-top { display: flex; align-items: center; gap: 14px; min-height: 36px; padding-right: 46px; flex-wrap: wrap; }
+.pass-top h2 { margin: 0; }
+#passBack { min-height: 36px; }
+.p-desk { position: relative; perspective: 2200px; }
+.p-book { position: relative; display: grid; grid-template-columns: 1fr; height: min(640px, calc(96dvh - 150px)); padding: 9px; border-radius: 12px; background: var(--leather); box-shadow: 0 10px 26px rgba(0,0,0,.35); transform-style: preserve-3d; }
+.p-book.spread { grid-template-columns: 1fr 1fr; }
+.pp { position: relative; grid-row: 1; min-width: 0; min-height: 0; overflow: auto; padding: 18px 18px 26px; color: var(--pen); color-scheme: light; border-radius: 6px; background: repeating-radial-gradient(circle at 50% 118%, transparent 0 11px, rgba(120,92,40,.055) 11px 12px), var(--paper); }
+.p-book.spread .pp:nth-child(1) { border-radius: 6px 0 0 6px; box-shadow: inset -26px 0 24px -20px rgba(70,48,14,.36); }
+.p-book.spread .pp:nth-child(2) { border-radius: 0 6px 6px 0; box-shadow: inset 26px 0 24px -20px rgba(70,48,14,.36); }
+.pp small { color: var(--pen-2); } .pp .avatar:not(.has-flag) { background: var(--paper-2); color: #1d4ed8; }
+.pp-no { position: absolute; bottom: 7px; left: 0; right: 0; text-align: center; font: 11px ui-monospace, Menlo, Consolas, monospace; color: var(--pen-2); }
+.pp-star { color: var(--gold); }
+.pp-help, .pp-none { margin: 10px 0 0; font-size: 13px; line-height: 1.45; color: var(--pen-2); }
+.pp-none { text-align: center; padding-top: 40%; font-size: 15px; }
+/* you */
+.pp-you { display: flex; align-items: center; gap: 14px; padding-bottom: 14px; border-bottom: 1px solid var(--rule); }
+.pp-you b { display: block; font: 600 22px/1.2 Georgia, "Times New Roman", serif; overflow-wrap: anywhere; }
+.pp-id { display: flex; flex-direction: column; } .pp-mrz { margin: auto 0 -8px; padding-top: 14px; font: 12.5px/1.6 ui-monospace, Menlo, Consolas, monospace; letter-spacing: .06em; white-space: nowrap; overflow: hidden; color: var(--pen-2); }
+.pp-facts { margin: 6px 0 0; }
+.pp-facts div { display: flex; justify-content: space-between; gap: 14px; padding: 8px 0; border-bottom: 1px solid var(--rule); font-size: 14px; }
+.pp-facts dt { color: var(--pen-2); } .pp-facts dd { margin: 0; font-weight: 600; text-align: right; }
+/* the stamps */
+.p-grid { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(3, 1fr); gap: 4px 10px; height: 100%; }
+.p-cell { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 0; min-height: 0; padding: 4px; border: 0; border-radius: 10px; background: none; color: var(--pen); cursor: pointer; }
+.p-cell:hover { background: rgba(120,92,40,.1); }
+.p-cell .p-stamp { flex: 1 1 0; min-height: 0; width: 100%; }
+.p-cell.lit { box-shadow: 0 0 0 2px var(--gold); }
+.pass-dlg .pp :focus-visible { outline-color: #1d4ed8; }
+.p-cap { display: flex; align-items: center; gap: 6px; max-width: 100%; margin-top: 3px; font-size: 13px; font-weight: 600; line-height: 1.2; }
+.p-cell small { font-size: 12px; }
+.p-fl { display: inline-block; flex: none; width: 18px; height: 12px; } .p-fl svg { display: block; width: 100%; height: 100%; border-radius: 1.5px; box-shadow: 0 0 0 1px rgba(0,0,0,.18); }
+.p-stamp { display: block; overflow: visible; color: var(--ink-c); fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; transform: rotate(var(--tilt)); }
+.p-stamp text { fill: currentColor; stroke: none; text-anchor: middle; font-family: "Avenir Next Condensed", "Arial Narrow", "Roboto Condensed", Arial, sans-serif; font-weight: 700; letter-spacing: .06em; }
+.p-stamp .f { fill: currentColor; stroke: none; }
+.p-stamp.inked { mix-blend-mode: multiply; opacity: .9; }
+.p-stamp.blank { color: #7d705a; opacity: .62; } .p-stamp.blank > circle, .p-stamp.blank > rect, .p-stamp.blank > polygon { stroke-dasharray: 4 4; stroke-width: 1.2; }
+.p-stamp.blank .pm { opacity: .6; }
+/* a country */
+.pc-top { display: flex; align-items: center; gap: 16px; } .pc-top .p-stamp { flex: none; width: 128px; height: 128px; }
+.pc-top h3 { margin: 0; font: 600 23px/1.2 Georgia, "Times New Roman", serif; outline: none; } .pc-top h3 .p-fl { width: 24px; height: 16px; } .pc-top p { margin: 6px 0 0; font-size: 14px; line-height: 1.4; color: var(--pen-2); }
+.pc-tot { display: grid; grid-template-columns: repeat(4, auto); gap: 8px; margin-top: 12px; padding: 10px 0; border: solid var(--rule); border-width: 1px 0; } .pc-tot b { display: block; font-size: 15px; white-space: nowrap; } .pc-tot small { font-size: 12px; }
+.pp h4 { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin: 16px 0 6px; font-size: 14px; } .pp h4 small { font-weight: 400; font-size: 12.5px; } .pp > h4:first-child { margin-top: 0; }
+.pp ul { list-style: none; margin: 0; padding: 0; }
+.p-route { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--rule); }
+.p-route img, .p-route canvas { flex: none; width: 76px; height: 50px; object-fit: cover; border-radius: 6px; background: var(--paper-2); } .p-route.open img { filter: saturate(.35) opacity(.75); }
+.p-route > div { flex: 1; min-width: 0; font-size: 12.5px; } .p-route small { font-size: 12px; } .p-route b { display: block; font-size: 14px; line-height: 1.25; } .p-route div > b + small { display: block; margin: 1px 0 2px; }
+.p-st { color: var(--pen-2); } .p-st.did { color: #1d6b45; font-weight: 600; } .p-st.fin { color: #805600; font-weight: 600; }
+.p-ride { flex: none; min-width: 60px; min-height: 40px; padding: 0 14px; border: 0; border-radius: 9px; background: var(--leather); color: #fff; font-weight: 600; } .p-ride:hover { background: #2b4170; }
+.pc-earn li, .pc-earn li > button { display: flex; align-items: center; gap: 10px; text-align: left; font-size: 13px; } .pc-earn li { padding: 5px 0; }
+.pc-earn li > button { width: 100%; padding: 4px; margin: -4px; border: 0; border-radius: 8px; background: none; color: inherit; } .pc-earn li > button:hover { background: rgba(120,92,40,.1); }
+.pc-earn b, .pc-earn li small { display: block; line-height: 1.3; } .pc-earn li small { font-size: 12px; } .pc-earn li > span:last-child, .pc-earn button > span:last-child { flex: 1; min-width: 0; }
+.pe-ic { flex: none; width: 34px; height: 34px; padding: 6px; border-radius: 50%; background: var(--paper-2); color: var(--pen-2); } .pe-ic svg { display: block; width: 100%; height: 100%; }
+.pc-earn .kit-sw { border-color: rgba(0,0,0,.18); } .pc-earn .kit-sw.drawn { background-color: #eef0f2 !important; } .pc-earn .ach-bar { background: var(--paper-2); }
+.pc-earn summary { padding: 8px 0; font-size: 13px; color: #1d4ed8; cursor: pointer; }
+/* the leaves, the cover */
+.p-leaf { position: absolute; inset: 9px; transform-style: preserve-3d; transform-origin: 0 50%; z-index: 3; pointer-events: none; } .p-leaf.r { left: 50%; } .p-leaf.l { right: 50%; transform-origin: 100% 50%; }
+.p-face { position: absolute; inset: 0; display: grid; backface-visibility: hidden; -webkit-backface-visibility: hidden; } .p-face.b { transform: rotateY(180deg); } .p-face > * { min-width: 0; overflow: hidden; visibility: visible !important; }
+.p-old { position: absolute; inset: 9px; z-index: 1; overflow: hidden; } .p-old.l { right: 50%; } .p-old.r { left: 50%; }
+.p-lid { display: none; } .p-cover, .shut .p-lid { display: grid; place-items: center; padding: 26px; border-radius: 8px; background: linear-gradient(120deg, #24375e, #16223c); color: #d8b45c; text-align: center; box-shadow: inset 0 0 0 1px rgba(255,255,255,.07); }
+.shut .p-lid { position: absolute; inset: 9px; z-index: 4; } .shut .p-book.spread + .p-lid { left: 50%; } .shut .p-book.spread .pp:first-child { visibility: hidden; }
+.pl-in { display: grid; justify-items: center; gap: 26px; font: 600 30px Georgia, "Times New Roman", serif; letter-spacing: .04em; } .pl-in svg { width: 132px; height: 132px; } .pl-in i { font-style: normal; font-size: 22px; letter-spacing: .22em; text-transform: uppercase; margin-right: -.22em; }
+.pass-nav { display: flex; align-items: center; justify-content: center; gap: 16px; font-size: 13px; color: var(--muted); } .pass-nav span { min-width: 130px; text-align: center; } .pass-nav button { width: 44px; height: 44px; padding: 0; font-size: 22px; border-radius: 50%; } .pass-nav button:disabled { opacity: .3; }
+@media (max-width: 799px) { dialog.pass-dlg { width: 100vw; max-width: 100vw; height: 100dvh; max-height: 100dvh; padding: 12px 10px 6px; border: 0; border-radius: 0; } .pass-dlg form { height: 100%; grid-template-rows: auto minmax(0, 1fr) auto; gap: 8px; } .p-desk { min-height: 0; } .p-book { height: 100%; padding: 6px; } .p-leaf, .p-old, .shut .p-lid { inset: 6px; } .pp { padding: 14px 14px 24px; } .pc-top .p-stamp { width: 104px; height: 104px; } .pass-top .rb-chips button { min-height: 36px; } }
+@media (max-height: 520px) { .pp-no { display: none; } .p-book { height: calc(96dvh - 104px); } .p-grid { grid-template-columns: repeat(3, 1fr); grid-template-rows: none; grid-auto-rows: 158px; height: auto; } dialog.pass-dlg { padding-top: 8px; padding-bottom: 4px; } .pass-dlg form { gap: 6px; } .pass-nav button { width: 38px; height: 38px; } .pc-top .p-stamp { width: 92px; height: 92px; } }
