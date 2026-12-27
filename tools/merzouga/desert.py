@@ -27,17 +27,22 @@ def apply(S, api):
         while m < b: sd = R.choice((-1, 1)); put(f'mz_rocks{R.randrange(4)}', m, sd * (6.4 + 34 * R.random() ** 1.6), rot=R.uniform(0, 360), scale=round(R.uniform(.8, k), 2), foot=False); m += step * R.uniform(.5, 1.5)
     stones(10300, 13100, 26, 1.3); stones(14300, 17500, 7.5, 1.9); stones(17500, 19950, 10, 1.7); stones(20850, 22500, 8, 1.8); stones(22700, 25900, 40, 1.2)
     # ---- km 16: the sea that was here: an ammonite taller than a man, tables of polished stone
-    f = P.FOSSIL; put('ammonite', f, 12.5, 'along', rot=205, scale=3.4); old('ma_fossils', f + 16, 'right', 12, clearM=5); old('ma_fossils', f - 26, 'right', 13, clearM=5); put('mz_khaima1', f + 34, 21); old('ma_quatre', f + 52, 'right', 9.5, facing='along', rot=90, clearM=3); put.folk(f + 8, 8, 8, 18, 'mixed', 'around', .2); put('ammonite', f + 60, -13, 'along', rot=160, scale=1.7)
+    f = P.FOSSIL; put('mz_ammo', f, 15, 'along', rot=188, scale=1.5); old('ma_fossils', f + 16, 'right', 12, clearM=5); old('ma_fossils', f - 26, 'right', 13, clearM=5); put('mz_khaima1', f + 34, 21); old('ma_quatre', f + 52, 'right', 9.5, facing='along', rot=90, clearM=3); put.folk(f + 20, 7, 6, 12, 'mixed', 'around', .2); put('mz_ammo', f + 60, -13, 'along', rot=172, scale=.8)
     # ---- km 18: a doorway with nothing behind it but the desert and, small in it, the dunes
     d = P.DOOR; x, z = W.plan(d, -21); ex, ez = W.plan(d - 62, -.3); put.at('mz_porte', x, z, (ex, ez), scale=1.15); h = math.atan2(x - ex, z - ez)
     for i, (u, v, k, t) in enumerate(((-11, 4, 1, 8), (12, 7, 0, -12), (-20, 13, 0, 62), (22, 20, 2, 30), (9, 27, 2, 75), (-18, 32, 1, 5), (-30, 26, 2, 20), (30, 9, 1, 70))): put.at(f'mz_wall{k}', x + u * math.cos(h) + v * math.sin(h), z - u * math.sin(h) + v * math.cos(h), 145 + t)
-    put('kasruine', d + 150, 44, rot=20); put('mk_rugs', d - 16, -9.4); put.folk(d - 14, -8, 3, 6, 'talk')
+    put('kasruine', d + 150, 44, rot=20); put('mk_rugs', d - 16, -10.4); put.folk(d - 2, -7.6, 3, 5, 'talk', wide=1.2)
     # ---- km 20.35: a thin dry river, the nomads who have seen what comes: camels down, tents tied
     trees(S, 20230, 20480, 10, 8, 70, 'both', TA); put('mz_khaima0', 20560, 24, rot=10); put('mz_khaima1', 20586, 27, rot=-16); [put(f'mz_camel{i % 3}', 20610 + 6.5 * i, 15 + 3 * (i % 2), rot=70 + R.uniform(-14, 14), scale=1.15) for i in range(7)]; put.folk(20572, 13, 6, 10, 'talk')
     [put(f'mz_camel{i % 3}', 22080 + 7 * i, -(11 + 3 * (i % 2)), rot=95 + R.uniform(-10, 10), scale=1.15) for i in range(6)]; put.folk(22102, -8.2, 5, 9, 'sit', 'away')      # (inside it: a caravan waits, backs to the wind)
     S['roadDust'] = [{'fromM': 21500, 'toM': 22900, 'color': '#c89664', 'amount': 1, 'highM': 3.4, 'wideM': 9}, {'fromM': 27900, 'toM': 31300, 'color': '#e2ab7c', 'amount': .42, 'highM': .9, 'wideM': 8}, {'fromM': 33300, 'toM': 34700, 'color': '#e8b084', 'amount': .4, 'highM': .9, 'wideM': 8}]      # (sand that runs over the road)
     # ---- the skyline of the open side: table mountains, one behind another, that turn slowly as one rides by; none where the sun goes down
-    for m, l, k, s, r in ((8900, 1350, 1, 5.2, 20), (9700, 720, 2, 5.6, 100), (10900, 1150, 1, 5., 50), (9900, 2100, 0, 7.5, 60), (11900, 900, 0, 4.4, 15), (12700, 1500, 1, 6.6, 80), (13900, 2300, 2, 8.5, 0), (15300, 1050, 2, 5.4, 40), (16300, 1700, 1, 7.4, 120), (17900, 1250, 0, 5.6, 70), (18900, 1900, 2, 8., 10), (20600, 1500, 1, 5.6, 45)): x, z = W.plan(m, l); put.at(f'mz_gara{k}', x, z, r, scale=s, foot=False)
+    for m, l, k, s, r in ((7700, 820, 0, 4.6, 30), (8500, 1500, 2, 6.6, 110), (8900, 1350, 1, 5.2, 20), (9700, 720, 2, 5.6, 100), (10900, 1150, 1, 5., 50), (9900, 2100, 0, 7.5, 60), (11900, 900, 0, 4.4, 15), (12700, 1500, 1, 6.6, 80), (13900, 2300, 2, 8.5, 0), (15300, 1050, 2, 5.4, 40), (16300, 1700, 1, 7.4, 120), (17900, 1250, 0, 5.6, 70), (18900, 1900, 2, 8., 10), (20600, 1500, 1, 5.6, 45)): x, z = W.plan(m, l); put.at(f'mz_gara{k}', x, z, r, scale=s, foot=False)
+    # ---- before the inn: nomads on the move; past the storm: an old caravan fort, its corner towers still up, camels resting in its lee
+    put('mz_khaima0', 7180, 24, rot=12); put('mz_khaima1', 7212, 28, rot=-10); put.herd('goatBrown', 7120, 13, 16, 12, flock=True); put.folk(7190, 12, 4, 7, 'talk'); put('mz_wall2', 7560, -22, rot=30); put('mz_wall0', 7590, -26, rot=75)
+    q = 23330
+    for a_, u, v, r_, k_ in (('tour', 0, 34, 0, 1.2), ('tour', 52, 34, 0, 1.2), ('kasruine', 26, 62, 8, 1.2), ('mz_wall0', 14, 33, 0, 1.25), ('mz_wall1', 25, 33, 4, 1.15), ('mz_wall0', 38, 33, -3, 1.2), ('mz_wall2', 55, 50, 88, 1.3), ('mz_wall1', 0, 50, 90, 1.3)): put(a_, q + u, v, rot=r_, scale=k_, foot=False)
+    [put(f'mz_camel{i % 3}', q + 6 + 6.5 * i, 20 + 2.5 * (i % 2), rot=R.uniform(-30, 30), scale=1.15) for i in range(6)]; put.folk(q + 28, 12, 5, 9, 'talk'); trees(S, 23760, 23900, 12, 10, 50, 'right', TA)
     # ---- km 24.3–25.3: the lake
     lake(S, put, R)
     # ---- km 27.2 and on: the first sand
@@ -69,8 +74,8 @@ def crest(S, put):
     top = lambda x, z: float(G.floor(*(__import__('numpy').array([q]) for q in (x, z)))[0] + P.dunes(*(__import__('numpy').array([q]) for q in (x, z)))[0])
     for what, lo, hi, tall in (('fox', 28500, 29500, 2.8), ('boy', 29500, 30900, 5.2)):
         m, r, sd, x, z, h, w, wide = min((q for q in C if lo < q[0] < hi and q[5] > tall), key=lambda q: q[1]); u = (math.sin(w), -math.cos(w)); d = -.06 * wide - (1.0 if what == 'fox' else -2.2); px, pz = x + u[0] * d, z + u[1] * d
-        if what == 'fox': put.at('mz_fennec', px, pz, tuple(W.plan(m - 30)), y=round(top(px, pz) - .06, 2), scale=2.0)
-        else: put.at('mz_slide', px, pz, (px + u[0], pz + u[1]), y=round(top(px, pz) - .02, 2), scale=1.5); put.folk(m, sd * max(7, r - wide * .5 - 4), 6, 9, 'cheer', 'away', .8, 2)
+        if what == 'fox': put.at('mz_fennec', px, pz, tuple(W.plan(m - 30)), y=round(top(px, pz) - .06, 2), scale=1.35)
+        else: put.at('mz_slide', px, pz, (px + u[0], pz + u[1]), y=round(top(px, pz) - .02, 2), scale=2.6); put.folk(m, sd * max(7, r - wide * .5 - 4), 6, 9, 'cheer', 'away', .8, 2)
         print(what, round(m), round(r * sd), 'crest', round(h, 1)); S.setdefault('_finds', {})[what] = (round(m), round(px, 1), round(pz, 1))
     json_ = __import__('json'); os_ = __import__('os'); json_.dump(S.pop('_finds'), open(os_.path.join(W.ROOT, 'tools/merzouga/finds.json'), 'w'))
 
@@ -80,6 +85,8 @@ def hassi(S, put, R, old):
     a, b = P.HASSI; K = ('dar0', 'dar3', 'dar4', 'dar7')
     for i, m in enumerate(range(a + 20, b - 10, 27)):
         put(K[i % 4], m, 15 + 2 * (i % 2), rot=R.uniform(-5, 5)); put(K[(i + 2) % 4], m + 11, -(15 + 2.5 * (i % 3 == 0)), rot=R.uniform(-5, 5)); i % 2 and put(K[(i + 1) % 4], m + 5, 36, rot=R.uniform(-10, 10)); i % 3 == 0 and put(K[(i + 3) % 4], m + 3, -38, rot=R.uniform(-10, 10))
+    for i in range(12): m = a + 18 + 27 * i; sd = 1 if i % 2 else -1; put(('mk_pots', 'mk_rugs', 'mk_basketsell', 'mz_melons', 'mk_lampsell', 'mk_potstack')[i % 6], m + 8, sd * 8.0, rot=R.uniform(-8, 8)); put.folk(m + 2, -sd * 6.8, 4, 8, ('talk', 'mixed', 'cheer')[i % 3], ('around', 'around', 'road')[i % 3], .3)
+    trees(S, a - 20, a + 420, 13, 10.5, 13, 'both')
     put('kasc', a + 330, -46); put('tour', a + 770, 42); old('ma_mosque', a + 560, 'right', 52, clearM=12); put.row(['mk_rugs', 'mk_lampsell', 'mk_potstack', 'mz_sacks', 'mk_tagines', 'mk_basketsell', 'mz_dates'], a + 330, b - 300, 8.2, 14, R, 2); put.row(['mz_sacks', 'mk_rugs', 'mk_pots', 'mz_melons', 'mk_lampsell'], a + 340, b - 310, -8.2, 15, R, 2)
     trees(S, a - 60, b + 40, 17, 28, 80, 'both'); [put('mk_torch', m, sd * 6.6) for m in range(a + 30, b, 60) for sd in (-1, 1)]; [put.folk(m, 6.6 * (1 if m % 4 else -1), 5, 10, ('mixed', 'talk', 'cheer')[m % 3], ('around', 'around', 'road')[m % 3], .25) for m in range(a + 60, b - 20, 83)]
     m = P.MERZ; old('ma_kasbah', m + 40, 'left', 44, clearM=14); old('ma_auberge', m - 90, 'left', 40, clearM=16); put('mz_khaima0', m + 120, -24); [put('mk_torch', m + d, -8) for d in range(-120, 140, 40)]; put.herd('dromedarySaddle', m + 170, -16, 8, 10); trees(S, m - 160, m + 150, 19, 26, 66, 'left'); put.folk(m + 20, -8, 8, 24, 'cheer', 'road'); [put(f'mz_camel{i % 3}', m - 10 + 7 * i, -(14 + 3 * (i % 2)), rot=R.uniform(-40, 40), scale=1.15) for i in range(5)]

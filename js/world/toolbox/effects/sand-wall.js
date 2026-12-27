@@ -1,6 +1,6 @@
 // A wall of sand on the wind: it stands across the plain ahead, grows until it hangs over the road, swallows the rider and lets him out again at its far side. [merzouga treatment, 26 Dec 2026]
 //
-//   scene "sandWall": { "fromM", "toM": the stretch of road inside it, "highM": 170, "wideM": how far it reaches to either side, 2600, "seenM": from how far off it is seen, 2600, "color": "#b98456", "dark": its folds, "#7d5233", "thick": 0–1 how much it hides inside, .9, "windDeg": the compass way it blows, 118, "bright": .8 }
+//   scene "sandWall": { "fromM", "toM": the stretch of road inside it, "highM": 170, "wideM": how far it reaches to either side, 2600, "seenM": from how far off it is seen, 2600, "color": "#b98456", "dark": its folds, "#7d5233", "thick": 0–1 how much it hides inside, .9, "windDeg": the compass way it blows, 118, "bright": .8, "foot": the plain's colour, that its foot goes over into }
 //   const W = new SandWall(parent, cfg, { frameAt, heightAt, ride: () => metre | null, low })      W.tick(dt, camera) · W.dispose()
 // Outside it is a curtain of rolling cloud, drawn in one piece; inside, a few thin veils of blown sand round the camera, near ones and far ones, so that what is close still shows. Two draws, only one of them at a time but at its edge; fewer veils on Light. Silent.
 import * as THREE from '../../../../vendor/three.js';
@@ -17,7 +17,7 @@ const END = '#include <tonemapping_fragment>\n#include <colorspace_fragment>';
 
 export class SandWall {
   constructor(parent, cfg, { frameAt, heightAt, ride = () => null, low = false }) {
-    this.c = { highM: 170, wideM: 2600, seenM: 2600, thick: .9, ...cfg }; this.ride = ride; this.heightAt = heightAt; const c = this.c, F = frameAt(c.fromM), U = this.U = { uT: { value: 0 }, uC: { value: new THREE.Color(c.color || '#b98456') }, uD: { value: new THREE.Color(c.dark || '#7d5233') }, uK: { value: 0 }, uIn: { value: 0 }, uB: { value: c.bright ?? .8 }, uH: { value: c.highM } }; this.group = new THREE.Group(); this.group.name = 'Sand wall'; parent.add(this.group);
+    this.c = { highM: 170, wideM: 2600, seenM: 2600, thick: .9, ...cfg }; this.ride = ride; this.heightAt = heightAt; const c = this.c, F = frameAt(c.fromM), U = this.U = { uT: { value: 0 }, uC: { value: new THREE.Color(c.color || '#b98456') }, uD: { value: new THREE.Color(c.dark || '#7d5233') }, uF: { value: new THREE.Color(c.foot || c.dark || '#7d5233') }, uK: { value: 0 }, uIn: { value: 0 }, uB: { value: c.bright ?? .8 }, uH: { value: c.highM } }; this.group = new THREE.Group(); this.group.name = 'Sand wall'; parent.add(this.group);
     // the curtain: bowed towards the rider's sides, its head and its face pushed out in rolls
     const n = low ? 60 : 130, m = low ? 8 : 18, pos = [], uv = [], idx = []; for (let j = 0; j <= m; j++) for (let i = 0; i <= n; i++) { const u = i / n * 2 - 1, v = j / m, l = u * c.wideM, away = 14 + Math.abs(u) ** 1.7 * c.wideM * .30 + v * v * 26, x = F.x + F.fx * away - F.fz * l, z = F.z + F.fz * away + F.fx * l; pos.push(x, (j ? 0 : -30) + heightAt(x, z) * 0 + F.y, z); uv.push(l, v); }
     for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) { const a = j * (n + 1) + i; idx.push(a, a + 1, a + n + 1, a + 1, a + n + 2, a + n + 1); }
@@ -32,11 +32,12 @@ export class SandWall {
       }`, fragmentShader: /* glsl */`
       #include <common>
       #include <logdepthbuf_pars_fragment>
-      uniform float uT, uK, uB; uniform vec3 uC, uD; varying vec2 vP; varying float vV; ${NOISE}
+      uniform float uT, uK, uB; uniform vec3 uC, uD, uF; varying vec2 vP; varying float vV; ${NOISE}
       void main(){
         #include <logdepthbuf_fragment>
         vec2 q = vec2(vP.x / 92., vP.y / 74. - uT * .055); vec2 w = vec2(fb(q * .7 + uT * .02), fb(q * .7 + 5.2)) - .5; float b = puff(q * .55 + w * .9), f = puff(q * 1.7 + w * 1.3 + 7.), h = b * .68 + f * .32, up = puff(q * .55 + w * .9 + vec2(.05, .10));
         float lit = clamp(.52 + (b - up) * 2.1 + (h - .5) * .5, 0., 1.); vec3 c = mix(uD, uC, lit) * mix(.72, 1.16, smoothstep(0., .9, vV)); c = mix(c, uC * 1.22, smoothstep(.72, 1., vV) * .5);
+        c = mix(uF / uB, c, smoothstep(-.02, .11 + .10 * fb(vec2(vP.x / 41., 2.) + uT * .03), vV - .02));      // (its foot takes the plain's own colour, unevenly, so that it stands in the dust and not on a line)
         float edge = vV + (h - .55) * .55; float a = smoothstep(1.0, .70, edge) * smoothstep(-.02, .05, vV + .06) * smoothstep(1., .62, abs(vP.x) / ${c.wideM.toFixed(1)} + (h - .5) * .25); if (a * uK < .004) discard; gl_FragColor = vec4(c * uB, a * uK);
         ${END}
       }` })); this.curtain.name = 'Sand wall curtain'; this.curtain.frustumCulled = false; this.curtain.renderOrder = 4;
@@ -56,7 +57,7 @@ export class SandWall {
       void main(){
         #include <logdepthbuf_fragment>
         vec2 w = vec2(${Math.sin(wd).toFixed(4)}, ${(-Math.cos(wd)).toFixed(4)}); float s = 1. / (.34 * vR.x + 3.), al = dot(vW.xz, w) - uT * (15. + 5. * vR.y), ac = dot(vW.xz, vec2(-w.y, w.x)); vec2 q = vec2(al * s * .32 + ac * s * .7, vW.y * s * 1.9 + ac * s * .4); float n = fb(q), g = fb(q * vec2(.9, 3.4) + 7.);
-        float low_ = smoothstep(.55, -.15, vU.y), a = mix(.55, 1.45, n) * mix(1., .55 + g, .6) * mix(1., 1.25, low_) * mix(.75, 1.9, vR.y); a = 1. - exp(-a * uThick * 3.1); a *= smoothstep(0., .16 * vR.x + .4, vW.y - uFoot); vec3 c = mix(uD, uC, clamp(.35 + .75 * smoothstep(-.2, 1.1, vU.y) + (n - .5) * .5, 0., 1.)); gl_FragColor = vec4(c * uB, a * uIn);
+        float low_ = smoothstep(.55, -.15, vU.y), a = mix(.30, 1.75, smoothstep(.22, .72, n)) * mix(1., .55 + g, .6) * mix(1., 1.25, low_) * (mix(.75, 1.9, vR.y) + 16. * smoothstep(.80, 1., vR.y)); a = 1. - exp(-a * uThick * 3.1); a *= smoothstep(0., .16 * min(vR.x, 16.) + .4, vW.y - uFoot) * smoothstep(-.42, -.06, vU.y); vec3 c = mix(uD, uC, clamp(.35 + .75 * smoothstep(-.2, 1.1, vU.y) + (n - .5) * 1.1, 0., 1.)); gl_FragColor = vec4(c * uB, a * uIn);
         ${END}
       }` })); this.veils.name = 'Sand wall veils'; this.veils.frustumCulled = false; this.veils.renderOrder = 7; for (const q of [this.curtain, this.veils]) { q.visible = false; q.userData.bake = false; q.userData.noShadow = true; this.group.add(q); }
   }

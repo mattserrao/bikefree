@@ -12,7 +12,7 @@ def apply(S, api):
     S['terrainBuild'] = {**S['terrainBuild'], 'note': 'shaped by tools/merzouga/ground.py'}; S['water'] = {'lakeReachM': 1500}
     S['landPaint'] = {'file': 'textures/land/merzouga.webp', 'box': BOX, 'nearM': 2.4, 'dry': True, 'sand': True}; S['duneField'] = {'file': 'models/merzouga/erg.bin.gz', 'nearM': 300, 'farM': 1100, 'color': '#dc9a68', 'phone': 1.0}
     S['vegetation'].update(forestDensity=.12, vergeDensity=.05, coverBoost=.1); S['noHerds'] = True; S['viewLanes'] = [{'fromM': 6600, 'toM': END, 'widthM': 90}]
-    a, b = P.STORM; S['sandWall'] = {'fromM': a, 'toM': b, 'highM': 190, 'wideM': 2800, 'seenM': 3400, 'color': '#d3a070', 'dark': '#946442', 'thick': .92, 'windDeg': 118}
+    a, b = P.STORM; S['sandWall'] = {'fromM': a, 'toM': b, 'highM': 190, 'wideM': 2800, 'seenM': 3400, 'color': '#d3a070', 'dark': '#946442', 'thick': .97, 'foot': '#5a3c2b', 'windDeg': 118}
     S['paving'] = [q for q in S['paving'] if q['toM'] < 2000]; S['roadStub'] = {'lengthM': 4, 'markings': 'fr'}
     S['finishView'] = {**{k: v for k, v in S['finishView'].items() if k != 'viewDeg'}, 'bearingDeg': 268, 'side': 'left', 'pushM': -9, 'liftM': 2.2, 'pitchDeg': 7, 'arcM': 5, 'arcUpM': 2}
     S['vista']['clouds'] = {**S['vista']['clouds'], 'count': 0}      # (heaps of white cloud stood dead ahead for the whole ride: an empty sky here)

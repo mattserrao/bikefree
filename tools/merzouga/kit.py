@@ -44,9 +44,9 @@ for _k in range(2): thing(f'mz_khaima{_k}', 1300, .3)(khaima(_k))
 
 def camel(k):
     def f(far):      # lying down, legs folded under, a saddle of rugs on the hump
-        m = M(20 + k); C = ('#c4945f', '#b0804e', '#d6ae7c')[k]; s = 10 if not far else 6; B = lambda x, y, z, r, sy=1, sz=1, c=C: (lambda n: [m.V.__setitem__(i, np.array([m.V[i][0], m.V[i][1], (m.V[i][2] - z) * sz + z])) for i in range(n, len(m.V))])((lambda n: (m.ball(x, y, z, r, c, s, sy=sy), n)[1])(len(m.V)))
-        B(0, .78, 0, .62, .92, 1.75); B(0, 1.32, .1, .40, .95, 1.15); [B(q * .46, .30, z, .27, .8, 1.9, tint(C, .85)) for q in (-1, 1) for z in (-.55, .62)]; B(0, .72, -.95, .36, 1.0, 1.2)
-        pts = [(0, .85, -1.15), (0, 1.05, -1.62), (0, 1.50, -1.86), (0, 2.02, -1.80)]; [m.rod(a, b, r0, r1, s - 2, C) for a, b, r0, r1 in zip(pts, pts[1:], (.27, .20, .16), (.20, .16, .145))]; B(0, 2.12, -1.98, .19, .92, 1.5); B(0, 2.02, -2.30, .125, .9, 1.3, tint(C, .9)); [m.ball(q * .13, 2.19, -2.03, .035, '#1a1210', 5) for q in (-1, 1)]; [m.lathe(q * .14, 2.26, -1.82, [(.045, 0), (.05, .06), (.005, .15)], 5, C) for q in (-1, 1)]
+        m = M(20 + k); C = ('#a08262', '#8c6d50', '#b39a7c')[k]; s = 10 if not far else 6; B = lambda x, y, z, r, sy=1, sz=1, c=C: (lambda n: [m.V.__setitem__(i, np.array([m.V[i][0], m.V[i][1], (m.V[i][2] - z) * sz + z])) for i in range(n, len(m.V))])((lambda n: (m.ball(x, y, z, r, c, s, sy=sy), n)[1])(len(m.V)))
+        B(0, .74, .05, .50, 1.0, 2.05); B(0, 1.24, .1, .34, 1.15, 1.2); B(0, .70, -.86, .38, 1.12, 1.35); [(m.rod((q * .38, .62, z), (q * .60, .20, z + (-.62 if z < 0 else .42)), .17, .10, s - 2, tint(C, .92)), m.rod((q * .60, .17, z + (-.62 if z < 0 else .42)), (q * .46, .10, z + (.10 if z < 0 else -.36)), .095, .07, s - 3, tint(C, .82))) for q in (-1, 1) for z in (-.62, .72)]
+        pts = [(0, .85, -1.15), (0, 1.05, -1.62), (0, 1.50, -1.86), (0, 2.02, -1.80)]; [m.rod(a, b, r0, r1, s - 2, C) for a, b, r0, r1 in zip(pts, pts[1:], (.25, .165, .13), (.165, .13, .12))]; B(0, 2.10, -1.97, .165, .92, 1.7); B(0, 2.00, -2.28, .115, .9, 1.4, tint(C, .85)); [m.ball(q * .13, 2.19, -2.03, .035, '#1a1210', 5) for q in (-1, 1)]; [m.lathe(q * .14, 2.26, -1.82, [(.045, 0), (.05, .06), (.005, .15)], 5, C) for q in (-1, 1)]
         m.rod((0, .8, 1.02), (.10, .35, 1.22), .05, .03, 5, tint(C, .8)); K = (RED, INDIGO, SAF)[k]; m.lathe(0, 1.12, .1, [(.66, 0), (.60, .28), (.44, .44), (.30, .47)], s + 2, K); m.lathe(0, 1.10, .1, [(.675, 0), (.67, .09)], s + 2, CREAM); m.lathe(0, 1.55, .1, [(.30, 0), (.34, .10), (.12, .16), (.1, .02)], s, ('#e0c080', RED, INDIGO)[k]); m.rod((0, 1.85, .32), (0, 1.55, .32), .05, .05, 4, WOOD)
         if not far: [m.ball(q * .66, .98 - .02 * j, .1 + (j - 2) * .27, .05, (SAF, RED, WHITE)[j % 3], 4) for q in (-1, 1) for j in range(5)]
         return m
@@ -56,7 +56,7 @@ for _k in range(3): thing(f'mz_camel{_k}', 420, .9)(camel(_k))
 
 @thing('mz_fennec', 260, .5)
 def fennec(far):      # a desert fox sitting up, ears first; larger than life
-    m = M(24); C = '#e8bd8a'; s = 9 if not far else 5; m.lathe(0, 0, .12, [(.30, 0), (.34, .18), (.25, .46), (.14, .66)], s, C); m.lathe(0, .06, -.10, [(.16, 0), (.17, .3), (.12, .55)], s, '#f6e6cc'); [m.rod((q * .10, .5, -.12), (q * .11, .0, -.22), .055, .045, 5, C) for q in (-1, 1)]; m.ball(0, .82, -.04, .19, C, s, sy=.9); m.lathe(0, .77, -.16, [(.10, 0), (.055, .12), (.02, .2)], 6, '#f6e6cc', axis=(0, -.15, -1)); m.ball(0, .745, -.37, .026, '#1a1210', 5); [m.ball(q * .085, .87, -.19, .026, '#1a1210', 5) for q in (-1, 1)]
+    m = M(24); C = '#a8683a'; s = 9 if not far else 5; m.lathe(0, 0, .12, [(.30, 0), (.34, .18), (.25, .46), (.14, .66)], s, C); m.lathe(0, .06, -.10, [(.16, 0), (.17, .3), (.12, .55)], s, '#e2bd94'); [m.rod((q * .10, .5, -.12), (q * .11, .0, -.22), .055, .045, 5, C) for q in (-1, 1)]; m.ball(0, .82, -.04, .19, C, s, sy=.9); m.lathe(0, .77, -.16, [(.10, 0), (.055, .12), (.02, .2)], 6, '#e2bd94', axis=(0, -.15, -1)); m.ball(0, .745, -.37, .026, '#1a1210', 5); [m.ball(q * .085, .87, -.19, .026, '#1a1210', 5) for q in (-1, 1)]
     for q in (-1, 1): a, b, c, t = (q * .06, .93, -.02), (q * .22, .88, .0), (q * .15, .9, .06), (q * .25, 1.36, .02); m.quad(a, b, t, t, '#f0c9a0', both=True); m.quad(a, c, t, t, C, both=True); m.quad(b, c, t, t, C, both=True); m.quad((q * .09, .95, -.035), (q * .19, .92, -.03), (q * .235, 1.28, -.0), (q * .235, 1.28, 0), '#e08f78', both=True)
     for i in range(6 if not far else 3): t = i / 5; m.ball(.28 + .16 * math.sin(t * 2.6), .10, .28 - .55 * t, .12 - .055 * t, C if t < .8 else '#3a2a20', 6)
     return m
@@ -78,7 +78,7 @@ for _k in range(4): thing(f'mz_flam{_k}', 700, 0)(flamingo(_k))
 
 @thing('mz_slide', 500, .3)
 def slide(far):      # a boy on a board, arms out, half way down
-    m = M(35); m.box(0, .02, 0, .34, .05, 1.5, '#c8322a'); robe(m, 0, 0, 90, far, 5, y=.07, arms='up', k=.86, hat=SAF); return m
+    m = M(35); m.box(0, .02, 0, .34, .05, 1.5, '#c8322a'); robe(m, 0, 0, 90, far, 5, y=.07, arms='up', k=.86, hat=SAF); m.quad((-.26, .015, .7), (.26, .015, .7), (.16, .015, 5.6), (-.16, .015, 5.6), '#a8643c', both=True); m.quad((.1, 1.12, .05), (.1, 1.28, .05), (.5, 1.42, 1.3), (.45, 1.20, 1.25), RED, both=True); return m
 
 
 # ---------------------------------------------------------------------------------------------------------------- the ksar that was
@@ -161,6 +161,20 @@ def rocks(k):
         return m
     return f
 for _k in range(4): thing(f'mz_rocks{_k}', 170, 0)(rocks(_k))
+
+@thing('mz_ammo', 900, .5)
+def ammo(far):      # the stone ammonite on its block: a ribbed tube wound flat, each turn lying against the last, polished lighter on its ribs
+    m = M(97); m.box(0, 0, 0, 5.6, .9, 2.6, '#6e6058'); m.box(0, .9, 0, 5.0, .22, 2.2, '#837268'); T = 3.55; n, g = (150, 12) if not far else (56, 6); cy = 3.62
+    r = lambda t: 2.05 * math.exp(-.195 * (T * 6.2832 - t)) * 1.0; w = lambda t: r(t) * .345
+    def ring(i):
+        t = T * 6.2832 * i / n; rib = 1 + .055 * math.sin(t * 9 + .4); q = w(t) * rib; c, s = math.cos(-t - .5), math.sin(-t - .5); R_ = r(t)
+        return [((R_ + q * math.cos(a)) * c, cy + (R_ + q * math.cos(a)) * s, q * 1.18 * math.sin(a)) for a in (j / g * 6.2832 for j in range(g))], (R_ * c, cy + R_ * s, 0), math.sin(t * 9 + .4)
+    A = [ring(i) for i in range(n + 1)]
+    for (p, _, u), (q, _, _) in zip(A, A[1:]):
+        c = tint('#a98a68', .88 + .16 * u)
+        for j in range(g): k = (j + 1) % g; m.quad(p[j], p[k], q[k], q[j], c)
+    p, c, _ = A[-1]; [m.quad(c, p[(j + 1) % g], p[j], p[j], '#5a4638', both=True) for j in range(g)]; m.lathe(0, cy, 0, [(.42, -.16), (.42, .16)], g, '#7d6249', axis=(0, 0, 1)); m.box(0, 1.1, 0, 1.7, .75, 1.3, '#6e6058'); return m
+
 
 def gara(k):
     def f(far):      # a table mountain of the hamada, a quarter of its size: a skirt of scree, two hard beds, a flat top

@@ -43,7 +43,7 @@ def apply(S, api):
         for s in (-1, 1): d = 60 + 8. * i; x, z = F(266 + 5 * math.sin(i / 6) + s * math.degrees(3.4 / d), d); put.at('mz_lampe', x, z, 0., y=round(top(x, z) - .02, 2), scale=round(1.2 + i / 22, 2), foot=False)
     # ---- who has come
     RD = S['raceDay']; base = {k: v for k, v in RD['crowd'][-1].items()}; RD['crowd'] = [q for q in RD['crowd'] if q['toM'] < 1000] + [{**base, 'fromM': C - 208, 'toM': C + 100, 'perM': .85, 'rows': 2, 'orange': 0, 'name': 'Merzouga'}, {**base, 'fromM': C + 100, 'toM': W.END, 'perM': 1.4, 'rows': 3, 'orange': 0, 'name': 'Arrivée'}]
-    RD['paint'] = [{'fromM': C - 100, 'toM': C + 300, 'perKm': 24, 'words': .85}]; RD['flammeRouge'] = True
+    RD['paint'] = []; RD['flammeRouge'] = True
     for m, l, n in ((C + 40, 24, 9), (C + 160, -25, 9), (C + 250, 26, 10), (END + 8, -19, 9)): put.folk(m, l, n, 16, 'talk', 'around')
     for i in range(5): put(('mk_lampsell', 'mk_rugs', 'mk_tagines')[i % 3], C - 226 - 11 * i, (8.6, -8.6)[i % 2])
     trees(S, C - 200, END, 34, 48, 74, 'both')

@@ -12,7 +12,9 @@ export const SAND_GLSL = /* glsl */`
     { float L = 2.6, k = smoothstep(.40, .10, px / L) * lie * smoothstep(.38, .60, b.b * .5 + c.r * .5) * .8; if (k > .01) { float f = q0 + (c.g - .5) * 3.2 + (b.r - .5) * 16., d = .25, u = sandWave(f / L), v = sandWave((f + d) / L); t += w * (u - v) / d * .070 * k; s *= 1. - .06 * k * (1. - u); } }
     if (slid > .01) { vec2 dn = normalize(n.xz + 1e-5), ac = vec2(-dn.y, dn.x); float st = texture2D(uNoise, vec2(dot(p, ac) / 9., dot(p, dn) / 170.)).g; s *= mix(1., .90 + .20 * st, slid * smoothstep(900., 200., far)); }
     return s; }`;
-const SKIN = /* glsl */`{ vec3 nG = normalize(inverseTransformDirection(normalize(vNormal), viewMatrix)); vec2 rp; float far = distance(vW, uCam); diffuseColor.rgb = sandAt(vW.xz, vW.y, nG, far, rp); bfGn = -vec3(rp.x, 0., rp.y); bfGloss = .12; }`;
+const SKIN = /* glsl */`{ vec3 nG = normalize(inverseTransformDirection(normalize(vNormal), viewMatrix)); vec2 rp; float far = distance(vW, uCam); diffuseColor.rgb = sandAt(vW.xz, vW.y, nG, far, rp); bfGn = -vec3(rp.x, 0., rp.y); bfGloss = .12;
+  { vec3 V = normalize(uCam - vW), L = normalize(uSunDir); float back = max(0., dot(-V, L)) * smoothstep(.34, .16, L.y), graze = 1. - max(0., dot(nG, V)); diffuseColor.rgb *= 1. + vec3(.95, .62, .38) * smoothstep(.35, .95, back) + vec3(3., 1.9, .9) * smoothstep(.55, 1., back) * graze * graze * graze; }      // (sand against a low sun lets the light through at its crests)
+}`;
 export const duneSkin = (U) => ({ key: 'ad-dune', uniforms: U, pars: `vec3 bfGn = vec3(0.); ${SURF}${SAND_GLSL}`, after: SKIN, normal: 'normal = normalize(normal + (viewMatrix * vec4(bfGn, 0.)).xyz);' });
 /** On the painted ground (land-paint.js), after the paint itself: p, h, far, road, nz, nm, n, nW, s, rock as there. */
 export const SAND_LATE = /* glsl */`
