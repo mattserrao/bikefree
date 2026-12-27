@@ -148,17 +148,21 @@ def drum(far):      # five drummers in white with indigo turbans in a bow round 
 
 
 def rocks(k):
-    def f(far):      # a scatter of black stones, polished by the wind, flat side down
+    def f(far):      # a scatter of black stones, worn round by the wind, flat side down
         m = M(70 + k); R = m.R
         for i in range((9, 12, 7, 14)[k] if not far else 5):
-            r = R.uniform(.16, .46) * (1.7 if i == 0 else 1); x, z = R.normal(0, (2.2, 3.2, 1.5, 4.2)[k]), R.normal(0, (1.4, 1.8, 1.1, 2.2)[k]); n = 6 if not far else 4; a0 = R.uniform(0, 6); h = r * R.uniform(.45, .85); c = tint('#4a3d38', R.uniform(.7, 1.3)); V = []
-            for j in range(n): a = a0 + j / n * 6.2832; q = r * R.uniform(.75, 1.2); V.append((x + math.cos(a) * q, z + math.sin(a) * q, math.cos(a), math.sin(a)))
-            for j in range(n): p, q = V[j], V[(j + 1) % n]; s = .62; m.quad((q[0], -.12, q[1]), (p[0], -.12, p[1]), (x + (p[0] - x) * s, h, z + (p[1] - z) * s), (x + (q[0] - x) * s, h * R.uniform(.8, 1.1), z + (q[1] - z) * s), c); k_ = (x + (p[0] - x) * s, h, z + (p[1] - z) * s); m.quad((x, h * 1.06, z), (x + (q[0] - x) * s, h, z + (q[1] - z) * s), k_, k_, tint(c, 1.2))
+            r = R.uniform(.13, .36) * (1.6 if i == 0 else 1); x, z = R.normal(0, (2.2, 3.2, 1.5, 4.2)[k]), R.normal(0, (1.4, 1.8, 1.1, 2.2)[k]); n = 8 if not far else 5; a0 = R.uniform(0, 6); h = r * R.uniform(.42, .72); lx, lz = R.uniform(-.22, .22) * r, R.uniform(-.22, .22) * r; long, turn = R.uniform(1., 1.6), R.uniform(0, 3.1); c = tint('#4a3a33', R.uniform(.8, 1.2)); W = [R.uniform(.82, 1.14) for _ in range(n)]
+            rings = [(1., -.14), (1.03, h * .34), (.80, h * .76), (.42, h * .97)] if not far else [(1., -.14), (.8, h * .7)]
+            def at(j, q, y): a = a0 + j / n * 6.2832; u, v = math.cos(a) * r * W[j % n] * q * long, math.sin(a) * r * W[j % n] * q; g = max(0, y) / h; return (x + u * math.cos(turn) - v * math.sin(turn) + lx * g, y * (1 + .10 * math.sin(j * 2.4 + i)), z + u * math.sin(turn) + v * math.cos(turn) + lz * g)
+            for (q0, y0), (q1, y1) in zip(rings, rings[1:]):
+                for j in range(n): m.quad(at(j + 1, q0, y0), at(j, q0, y0), at(j, q1, y1), at(j + 1, q1, y1), tint(c, .92 + .12 * y1 / h))
+            q0, y0 = rings[-1]; top = (x + lx, h, z + lz)
+            for j in range(n): b = at(j, q0, y0); m.quad(top, at(j + 1, q0, y0), b, b, tint(c, 1.06))
         return m
     return f
 for _k in range(4): thing(f'mz_rocks{_k}', 170, 0)(rocks(_k))
 
-TAKEN = {'models/marrakech/street.json': ['mk_lampsell', 'mk_rugs', 'mk_basketsell', 'mk_pots', 'mk_potstack', 'mk_cart', 'mk_carpetline', 'mk_tent', 'mk_torch', 'mk_tagines', 'mk_string'], 'models/tichka/street.json': ['dar0', 'dar3', 'dar4', 'dar7', 'stall1', 'stall3', 'ammonite', 'puits'], 'models/dades/street.json': ['kasc', 'kasruine', 'tour'], 'models/cairo/desert.json': ['ds_fire', 'ds_tuft0', 'ds_tuft1']}
+TAKEN = {'models/marrakech/street.json': ['mk_lampsell', 'mk_rugs', 'mk_basketsell', 'mk_pots', 'mk_potstack', 'mk_cart', 'mk_carpetline', 'mk_tent', 'mk_torch', 'mk_tagines', 'mk_string', 'mk_goal'], 'models/tichka/street.json': ['dar0', 'dar3', 'dar4', 'dar7', 'stall1', 'stall3', 'ammonite', 'puits'], 'models/dades/street.json': ['kasc', 'kasruine', 'tour'], 'models/cairo/desert.json': ['ds_fire', 'ds_tuft0', 'ds_tuft1']}
 
 
 def main():

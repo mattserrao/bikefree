@@ -25,7 +25,7 @@ def apply(S, api):
     for i in range(9): put(f'mz_camel{i % 3}', C + 60 + 8.4 * i, -(17.4 + 1.6 * (i % 2)), rot=R.uniform(-30, 30), scale=1.15)
     # ---- the caravan: down the long crest that falls away to the right, out of the sun; and one that is already here, coming in beside the road
     q = P.crests()[0][0]; pts = q[(q[:, 2] < 212) & (q[:, 2] > 5)][::3]; line = [[*W.latlon(x, z), round(top(x, z) - .1, 2)] for x, z, _ in pts]
-    S['camelTrain'] += [{'line': line, 'count': 30, 'gapM': 5.2, 'atM': .80, 'mps': 1.5, 'riders': 0, 'kind': 'camelLoad', 'scale': 2.6, 'farM': 2400}, {'path': [[C - 560, 120], [C - 430, 62], [C - 330, 32], [C - 250, 19], [C - 170, 15.5], [C - 60, 16], [C + 90, 17]], 'count': 18, 'gapM': 4.5, 'atM': .60, 'mps': .8, 'riders': .5, 'scale': 1.25}]
+    S['camelTrain'] += [{'line': line, 'count': 26, 'gapM': 3.5, 'atM': .74, 'mps': .6, 'riders': 0, 'kind': 'camelLoad', 'scale': 4.4, 'farM': 1400}, {'path': [[C - 560, 120], [C - 430, 62], [C - 330, 32], [C - 250, 19], [C - 170, 15.5], [C - 60, 16], [C + 90, 17]], 'count': 18, 'gapM': 4.5, 'atM': .60, 'mps': .8, 'riders': .5, 'scale': 1.25}]
     # ---- a thread of lanterns from the camp up the dune's near arm to its top
     q = P.crests()[2][0]; d = np.r_[0, np.cumsum(np.hypot(*np.diff(q[:, :2], axis=0).T))]
     for u in np.arange(150, d[-1] - 8, 9.): x, z = np.interp(u, d, q[:, 0]), np.interp(u, d, q[:, 1]); put.at('mz_lampe', x, z, 0., y=round(top(x, z) - .02, 2), scale=round(1.6 + 2.6 * (1 - u / d[-1]), 2), foot=False)

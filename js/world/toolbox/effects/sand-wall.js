@@ -35,9 +35,9 @@ export class SandWall {
       uniform float uT, uK, uB; uniform vec3 uC, uD; varying vec2 vP; varying float vV; ${NOISE}
       void main(){
         #include <logdepthbuf_fragment>
-        vec2 q = vec2(vP.x / 92., vP.y / 74. - uT * .055); vec2 w = vec2(fb(q * .7 + uT * .02), fb(q * .7 + 5.2)) - .5; float b = puff(q * .55 + w * 1.4), f = puff(q * 1.7 + w * 2.2 + 7.), h = b * .68 + f * .32, up = puff(q * .55 + w * 1.4 + vec2(.05, .10));
-        float lit = clamp(.52 + (b - up) * 2.6 + (h - .5) * .7, 0., 1.); vec3 c = mix(uD, uC, lit) * mix(.72, 1.16, smoothstep(0., .9, vV)); c = mix(c, uC * 1.22, smoothstep(.72, 1., vV) * .5);
-        float edge = vV + (h - .55) * .55; float a = smoothstep(1.0, .70, edge) * smoothstep(-.02, .05, vV + .06); if (a * uK < .004) discard; gl_FragColor = vec4(c * uB, a * uK);
+        vec2 q = vec2(vP.x / 92., vP.y / 74. - uT * .055); vec2 w = vec2(fb(q * .7 + uT * .02), fb(q * .7 + 5.2)) - .5; float b = puff(q * .55 + w * .9), f = puff(q * 1.7 + w * 1.3 + 7.), h = b * .68 + f * .32, up = puff(q * .55 + w * .9 + vec2(.05, .10));
+        float lit = clamp(.52 + (b - up) * 2.1 + (h - .5) * .5, 0., 1.); vec3 c = mix(uD, uC, lit) * mix(.72, 1.16, smoothstep(0., .9, vV)); c = mix(c, uC * 1.22, smoothstep(.72, 1., vV) * .5);
+        float edge = vV + (h - .55) * .55; float a = smoothstep(1.0, .70, edge) * smoothstep(-.02, .05, vV + .06) * smoothstep(1., .62, abs(vP.x) / ${c.wideM.toFixed(1)} + (h - .5) * .25); if (a * uK < .004) discard; gl_FragColor = vec4(c * uB, a * uK);
         ${END}
       }` })); this.curtain.name = 'Sand wall curtain'; this.curtain.frustumCulled = false; this.curtain.renderOrder = 4;
     // the veils: open cylinders round the camera, each its own depth, the sand running across them
