@@ -4336,16 +4336,16 @@
   },
   {
    "name": "Poseidon again",
-   "fromM": 5185,
-   "toM": 5265,
+   "fromM": 5975,
+   "toM": 6050,
    "lat": 40.088771,
    "lon": 22.532296,
    "topM": 1000,
-   "maxDeg": 40,
+   "maxDeg": 30,
    "backM": 1,
    "wideDeg": -20,
    "easeM": 45,
-   "liftM": 3.2,
+   "liftM": 2.8,
    "downDeg": -2
   },
   {

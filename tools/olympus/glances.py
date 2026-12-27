@@ -7,7 +7,7 @@ from olympus.plan import ll, ROOT
 UP = lambda n, a, b, most, down, wide, **o: (n, a, b, None, down, most, {'backM': 3, 'wideDeg': wide, 'easeM': 70, **o})
 SEA = lambda n, a, b, most, wide, **o: (n, a, b, 'sea', 1000, most, {'backM': 1, 'wideDeg': wide, 'easeM': 45, **o})
 AT = lambda n, a, b, at, top, most, **o: (n, a, b, at, top, most, {'easeM': 40, 'backM': 0, 'wideDeg': -4, **o})
-TURNS = [UP('Between the watchers', 1270, 1450, 24, 900, -14), AT('The feast of Dionysus', 2235, 2306, (2326, 26), 4, 34, wideDeg=0), SEA('Poseidon in the bay', 2975, 3060, 24, -20), AT('The nymphs’ spring', 4925, 4992, (5010, 24), 2, 34, wideDeg=-6), SEA('Poseidon again', 5185, 5265, 40, -20, liftM=3.2, downDeg=-2), SEA('Poseidon from the pines', 6815, 6950, 26, -22, liftM=3.2, downDeg=-2),
+TURNS = [UP('Between the watchers', 1270, 1450, 24, 900, -14), AT('The feast of Dionysus', 2235, 2306, (2326, 26), 4, 34, wideDeg=0), SEA('Poseidon in the bay', 2975, 3060, 24, -20), AT('The nymphs’ spring', 4925, 4992, (5010, 24), 2, 34, wideDeg=-6), SEA('Poseidon again', 5975, 6050, 30, -20, liftM=2.8, downDeg=-2), SEA('Poseidon from the pines', 6815, 6950, 26, -22, liftM=3.2, downDeg=-2),
          AT('The forge', 8300, 8392, (plan.FORGE + 14, 27), 5, 30, wideDeg=-6), UP('The palace over the stone garden', 9610, 9790, 20, 0, -20), AT('Medusa', 10255, 10385, (plan.GORGO, 33), 8, 40, wideDeg=-10), AT('The sleeping Titan', 11310, 11520, (plan.TITAN, plan.FACE), 24, 30, wideDeg=-10), UP('Over the clouds', 13765, 13880, 30, 0, -10), AT('The temple over the clouds', 15540, 15640, (plan.TEMPLE, -58), 5, 84, wideDeg=2), UP('The palace of the gods', 20260, 20880, 8, 300, -4, easeM=140)]
 
 

@@ -4,7 +4,7 @@ import numpy as np
 from olympus import plan, way as W
 
 
-TEETH = ((0, 9040, 15, 200), (1, 9360, -17, 160), (2, 10760, 19, 180), (0, 11080, 17, 0), (1, 11840, 16, 0), (2, 12210, 17, 0), (0, 12930, -17, 0), (1, 13130, 17, 0), (2, 13330, 16, 0))      # (which shape, metre, metres right, its turn: only the first copy's counts)
+TEETH = ((0, 9040, 15, 200), (1, 9360, -17, 160), (2, 10760, 19, 180), (0, 11080, 17, 0), (1, 11840, 16, 0), (2, 12210, 17, 0), (0, 12930, -17, 0), (1, 13130, 17, 0), (2, 13330, 16, 0), (1, 11290, 19, 0), (0, 11990, 18, 0), (2, 12430, 20, 0), (1, 12800, 19, 0), (0, 8720, -18, 0), (2, 9500, 19, 0))      # (which shape, metre, metres right, its turn: only the first copy's counts)
 
 
 def lay(F, name, m, x, y, h, front):

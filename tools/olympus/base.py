@@ -30,8 +30,8 @@ def apply(S, api):
     S['landPaint'] = {'file': 'textures/land/olympus.webp', 'box': json.load(open(os.path.join(plan.ROOT, 'tools/olympus/box.json'))), 'nearM': 4.6}
     S['sculptedRock'] = {'file': 'models/olympus/rock.bin.gz', 'nearM': 9000, 'farM': 17000, 'reachM': 60000, 'overLand': True, 'phone': {'_peak': .5, '_palace': .8}}
     la, lo = ll(*plan.PEAK[:2]); S['sights'] = [{'name': 'The palace of the gods', 'lat': round(float(la), 5), 'lon': round(float(lo), 5), 'topM': 3500, 'wideM': 2600}]
-    S['noGantryM'] = [710, 7820, 13250, 13300, 16220, 17830, 20950, {'start': 17850}, {'start': 16220}]
+    S['noGantryM'] = [13250, 13300, 17830, 20950, {'start': 710}, {'start': 7820}, {'start': 17850}, {'start': 16220}]
     S['summitLight'] = {'azDeg': 92, 'upDeg': 14, 'color': '#ffab66', 'softM': 420, 'assets': 'none', 'rock': 'olympus_(palace|peak)', 'keys': [[0, 2200, 1.5], [3000, 2350, 1.1], [7600, 2700, .7], [8900, 2860, 1.0], [plan.CLEFT - 30, 2860, 1.1], [plan.CLEFT + 80, 2300, .9], [W.END, 2400, .8]]}
-    S['sunBeams'] = {'zones': [[4120, 4950, 1.2], [5080, 5180, .7], [5300, 5920, 1.0], [16250, 17300, .9]], 'everyM': 7, 'acrossM': 30, 'highM': 30, 'wideM': [.9, 3.2], 'k': 1}
+    S['sunBeams'] = {'zones': [[4120, 4950, .65], [5300, 5920, .6], [16250, 17300, .55]], 'everyM': 7, 'acrossM': 30, 'highM': 30, 'wideM': [.9, 3.2], 'k': 1}
     S['cloudSea'] = {'topM': 905, 'reliefM': 80, 'cover': .97, 'windMps': 3, 'windDeg': 70, 'lit': '#fff1da', 'shade': '#b7b3c6', 'rim': '#ffd9a0', 'visibilityM': 60000, 'reachM': 34000, 'aboveM': [900, 940], 'rideM': [plan.CLEFT, plan.CLEFT + 60], 'riseM': [1090, 1310, 1130], 'puff': 1, 'cool': .4}
     S['finishView'] = {**{k: v for k, v in api['FINISH_VIEW'].items() if k != 'viewDeg'}, 'coastM': 24, 'brakeMps2': 3, 'side': 'left', 'bearingDeg': 228, 'pushM': -19, 'liftM': 1.2, 'pitchDeg': 6.5, 'wideDeg': -10, 'keep': True, 'arcM': 5, 'arcUpM': 1.5, 'clearM': 300}; S['preview'] = {'positionM': 20350, 'camera': 'chase'}
