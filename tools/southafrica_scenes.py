@@ -117,7 +117,9 @@ def capepoint():
     old_town(S, [(8, 905), (3165, 3400), (3775, 3905)], region='simonstad', seed=131, sun=(27, 66), baked='morning', colours={'top': '#2c74c6', 'horizon': '#d2e0e6', 'sun': '#ffe2b4', 'hemiSky': '#e8eff4', 'hemiGround': '#a39c80'}, hemiI=1.6, sunI=3.0, exposure=1.08, saturation=.98, air=.35, lines=True, bounce=.22, strings=False,
              busy=[(8, 160)], grade={'saturation': 1.0, 'contrast': .08, 'warm': .1, 'lift': .012, 'sun': 1.12, 'sky': 1.0})
     S['finishView'] = {**FINISH_VIEW, 'coastM': 26, 'bearingDeg': 118, 'side': 'right', 'pushM': 8, 'liftM': 12, 'pitchDeg': 3, 'arcM': 8, 'arcUpM': 5}
-    S['preview'] = {'positionM': 16000, 'camera': 'chase'}; return S
+    S['preview'] = {'positionM': 16000, 'camera': 'chase'}
+    # [capepoint treatment, 26 Dec 2026] each part of the ride has a file of its own (tools/capepoint/<part>.py: apply(S, api)); where everything lies: tools/capepoint/plan.py
+    from capepoint import dress; return dress(S, dict(END=END, FIN=FIN, R=random.Random(1488), info=info, town=town, alt=alt))
 
 
 # ====================================================================================== Franschhoek Pass
