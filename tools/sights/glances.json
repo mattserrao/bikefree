@@ -1,4 +1,32 @@
 {
+ "sleepyhollow": [
+  {
+   "name": "He is behind you",
+   "fromM": 7435.7,
+   "toM": 7560.7,
+   "lat": 41.09379232,
+   "lon": -73.83849825,
+   "topM": 2,
+   "maxDeg": 165,
+   "backM": 1.5,
+   "wideDeg": 6,
+   "easeM": 32,
+   "outM": 32
+  },
+  {
+   "name": "The rearing horse",
+   "fromM": 9103.8,
+   "toM": 9183.8,
+   "lat": 41.09055494,
+   "lon": -73.85786285,
+   "topM": 2,
+   "maxDeg": 165,
+   "backM": 1.5,
+   "wideDeg": 2,
+   "easeM": 22,
+   "outM": 26
+  }
+ ],
  "crownrange": [
   {
    "name": "The Zig Zag from afar",

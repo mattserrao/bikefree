@@ -949,6 +949,7 @@ export class World {
 
     this._updateCamera(riderPos, this._fin?.camFlat || flat, this._fin?.camFwd || fwd, dt, C ? C.v : src.speed || 0);   // ([km18 realism] the finish view turns the camera, not the road)
     inView.frame(this.camera);   // [cull] the view the life pools test against (core/in-view.js)
+    rideSpot.effort = src; if (this.route.scene?.pursuer) { const P = this.s, near = (q) => q && Math.abs((q.pos ?? 1e9) - P) < 40; rideSpot.others = (this.raceSource?.() || []).filter(near).length + (near(this.pacerSource?.()) ? 1 : 0); }   // [sleepy hollow] (who hunts him asks how hard he works, and who else is there)
     rideSpot.ride = this.s ?? null;   // [big sur treatment] (what a toolbox part asks to tell the way home from the way out)
     this._updateRace(dt);   // [features, 12 Dec] (after the view: its far figures are culled against it)
     this._updateGhost(dt);   // [1.3.2]
