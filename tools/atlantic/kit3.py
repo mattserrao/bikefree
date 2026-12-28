@@ -126,7 +126,30 @@ def boards(lod):
     return m, None
 
 
-KIT = {'at_rorbu': lambda l: cabin(l, RED, 1), 'at_rorbuoc': lambda l: cabin(l, OCHRE, 2, 6.0, 8.4, 2.6, 2.3), 'at_rorbuhv': lambda l: cabin(l, CREAM, 3, 7.0, 10.4, 3.9, 2.7), 'at_landing': landing, 'at_quay': quay, 'at_trawler': wreck, 'at_boards': boards}
+def mole(lod):
+    """where the road ends: a stone mole seventy metres long, granite blocks with a coping, a rail of iron bollards, lamps, an anchor, benches that look over the water. Its zero the road's middle at the line, the way on −z."""
+    m, g = M2(), M2(); R = np.random.default_rng(6); G1, G2 = rgb('#8f8d86'), rgb('#aaa79d'); w, L = 14., 70.; nx, nz = ((10, 26), (5, 13), (1, 1))[lod]
+    for i in range(nx):
+        for j in range(nz): x, z = -w + 2 * w * (i + .5) / nx, -.6 - L * (j + .5) / nz; m.box((x, -.09, z), (2 * w / nx - (.05 if lod < 2 else 0), .12, L / nz - (.05 if lod < 2 else 0)), mix(G1, G2, R.random()))
+    m.box((0, -.2, -.6 - L / 2), (2 * w, .16, L), rgb('#5c5a54')); rows, k = (4, 26) if lod == 0 else (4, 9) if lod == 1 else (1, 1)
+    for sg in (-1, 1):
+        for r in range(rows):
+            for j in range(k): z = -.6 - L * (j + .5 + .5 * (r % 2) * (rows > 1)) / k; z = max(z, -.6 - L + .5 * L / k); m.box((sg * (w - .2 + .16 * r), -.6 - 1.15 * r, z), (.9, 1.15, L / k - .05), mix(G1, WET, np.clip(.12 + .30 * r + .15 * R.random(), 0, .9)))
+        m.box((sg * (w - .1), .14, -.6 - L / 2), (.9, .34, L), G2)
+    for r in range(rows):
+        q = max(1, k // 3)
+        for i in range(q): m.box((-w + 2 * w * (i + .5) / q, -.6 - 1.15 * r, -.6 - L + .2 - .16 * r), (2 * w / q - .05, 1.15, .9), mix(G1, WET, np.clip(.12 + .30 * r + .15 * R.random(), 0, .9)))
+    m.box((0, .14, -.6 - L + .1), (2 * w, .34, .9), G2)
+    for sg in (-1, 1):
+        for z in np.arange(-6, -L, -10.5): m.rod((sg * (w - 1.1), 0, z), (sg * (w - 1.1), .7, z), .19, WET, 8); m.rod((sg * (w - 1.1), .62, z), (sg * (w - 1.1), .78, z), .28, WET, 8)
+        for z in (-14, -35, -56): m.rod((sg * (w - 1.6), 0, z), (sg * (w - 1.6), 4.2, z), .07, WET, 6); g.box((sg * (w - 1.6), 4.35, z), (.4, .42, .4), LIT); m.box((sg * (w - 1.6), 4.62, z), (.6, .1, .6), WET)
+        for z in (-24, -45): m.box((sg * (w - 3.2), .46, z), (.5, .08, 1.9), WOOD); [m.box((sg * (w - 3.2), .22, z + d), (.44, .44, .12), WET) for d in (-.7, .7)]
+    A = np.array([0, 0, -L + 8.]); m.box(A + [0, .3, 0], (3.2, .7, 2.2), G1); m.rod(A + [0, .6, 0], A + [0, 4.0, .3], .15, WET, 8); m.rod(A + [-1.1, 3.6, .3], A + [1.1, 3.6, .3], .11, WET, 6); t = np.linspace(-1.15, 1.15, 9); [m.rod(A + [1.7 * math.sin(p), 2.3 - 1.7 * math.cos(p), .1], A + [1.7 * math.sin(q), 2.3 - 1.7 * math.cos(q), .1], .15, WET, 6) for p, q in zip(t[:-1], t[1:])]      # the anchor
+    for i in range(10): m.box((-w + 3 + .9 * (i % 5), .24 + .42 * (i // 5), -8.5 + .1 * R.random()), (.8, .4, .7), rgb(('#e2e0d6', '#d7a437', '#3f7089', '#b9533a')[i % 4]))
+    return m, g
+
+
+KIT = {'at_mole': mole, 'at_rorbu': lambda l: cabin(l, RED, 1), 'at_rorbuoc': lambda l: cabin(l, OCHRE, 2, 6.0, 8.4, 2.6, 2.3), 'at_rorbuhv': lambda l: cabin(l, CREAM, 3, 7.0, 10.4, 3.9, 2.7), 'at_landing': landing, 'at_quay': quay, 'at_trawler': wreck, 'at_boards': boards}
 
 if __name__ == '__main__':
     A = {}

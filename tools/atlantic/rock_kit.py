@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The coast's rock, sculpted: old grey gneiss. The cliffs along the new shore (edge.py), broken into blocks with a cut foot; the worn slabs that go down into the water round every skerry, black where the swell reaches, orange with lichen above it; sea stacks and one arch. Three levels each.
+"""The coast's rock, sculpted: old grey gneiss. The cliffs along the new shore (edge.py), broken into blocks with a cut foot; the worn slabs that go down into the water round every skerry, black where the swell reaches, orange with lichen above it; steep bare holms before the coves. Three levels each.
 Plan: x east, z south; every rock's zero is the sea.      python3 tools/atlantic/rock_kit.py      → models/atlantic/rock.bin.gz (after coast.py; the scene's sculptedRock)"""
 import math, os, sys
 import numpy as np
@@ -12,10 +12,7 @@ from atlantic.way import Way
 import apostles.rock_kit as A
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); OUT = os.path.join(ROOT, 'models/atlantic/rock.bin.gz'); GRID = os.path.join(ROOT, 'routes/scenes/atlantic-terrain.grid.bin.gz'); W = Way(); rgb, ST, mix = A.rgb, A.ST, A.mix
 GREY, PALE, ROSE, DARK, RUST, WET, WEED, LICHEN, TURF, TURF2 = map(rgb, ('#7d7e7c', '#a3a19a', '#8f8178', '#4d5052', '#7a6552', '#25282a', '#3b3a26', '#b57f35', '#68703a', '#7d7a44'))
-# sea stacks: (metre, metres right, height, radius), and the arch: (metre, metres right, half its length, height, turned)
-STACKS = [(3310, -152, 27, 13), (4300, -118, 30, 13), (4370, -205, 21, 10), (5120, -128, 33, 14), (5210, -190, 22, 11), (8880, -124, 34, 14), (8950, -196, 25, 12), (9560, -250, 30, 15), (11420, -122, 31, 13), (11500, -184, 20, 10), (12330, -205, 26, 13), (13930, -132, 37, 15), (14010, -196, 26, 12), (14060, -262, 19, 11), (15010, -122, 28, 12), (15080, -178, 18, 10)]
-ARCHES = [(13170, -150, 34, 30, 68)]
-A.W = W; A.TURF, A.TURF2 = TURF, TURF2
+A.W = W
 
 
 class Land:
@@ -27,15 +24,9 @@ class Land:
     def at(s, x, z): j, i = s.cell(x, z); q = map_coordinates(s.A, [np.ravel(j), np.ravel(i)], order=1, mode='nearest'); return q.reshape(np.shape(j)) if np.ndim(j) else float(q[0])
 
 
-# the same tables the stacks and the arch are cut by: rough level sheets, none of them soft
-R0 = np.random.default_rng(12); T = [-6.]
-while T[-1] < 90: T.append(T[-1] + R0.uniform(2.6, 7.5))
-T = np.array(T); HARD = R0.uniform(-.7, 1., len(T)); TONE = np.array([mix(GREY, (PALE, ROSE, DARK)[i % 3], R0.uniform(.1, .6)) for i in range(len(T))])
-def beds(y): i = np.clip(np.searchsorted(T, y), 1, len(T) - 1); u = (y - T[i - 1]) / (T[i] - T[i - 1]); return HARD[i - 1] + (HARD[i] - HARD[i - 1]) * ST(0, .18, u), TONE[i]
-def paint(col, y, top, u, g, side=None):
+def paint(col, y, top, u, g):
     n1, n2, n3 = noise(u, y * 2.2, 22, 71), noise(u, y * .10, 7, 72), noise(u, y * .5, 70, 73); c = col * (1 + .15 * n1 + .10 * n3)[..., None]; c = mix(c, DARK, ST(.10, .55, n2) * .55 * ST(3, 9, y)); c = mix(c, RUST, ST(.35, .8, n3) * .4); c = c * (1 - .42 * np.clip(g, 0, 1))[..., None]
     c = mix(c, LICHEN, ST(4.6, 6.2, y) * ST(9.5, 7, y) * ST(.0, .6, n1) * .45); return mix(c, WET, ST(5.4 + 1.6 * n1, 1.6, y) * .9)
-A.beds, A.paint = beds, paint
 
 
 def blocks(U, Y, seed):
@@ -73,7 +64,7 @@ def slabs(F, L_, STEP=4.2, PIECE=210.):
     for c in find_contours(np.where(mask, L_.A, np.nan), .45):
         x, z = L_.plan(c[:, 0], c[:, 1]); q = np.c_[x, z]; closed = np.hypot(*(q[0] - q[-1])) < 1; d = np.r_[0, np.cumsum(np.hypot(*np.diff(q, axis=0).T))]
         if d[-1] < 70: continue
-        r, m, sd, road = W.near(x, z); t, i = T_.query(q); mine = (r < 150) & ((m > 16800) | (sd < 0) & (t < 60) & (E['slab'][i] > .4)) | (r < 120) & (m > 12600) & (sd > 0); mine |= np.hypot(x - W.xz(W.END)[0], z - W.xz(W.END)[1]) < 330
+        r, m, sd, road = W.near(x, z); t, i = T_.query(q); mine = (r < 280) & (m < 16500) & (sd < 0) & (t > 30) | (r < 150) & ((m > 16800) | (sd < 0) & (t < 60) & (E['slab'][i] > .4)) | (r < 120) & (m > 12600) & (sd > 0); mine |= np.hypot(x - W.xz(W.END)[0], z - W.xz(W.END)[1]) < 330
         n = max(8, int(d[-1] / STEP)); u = np.linspace(0, d[-1], n + 1); g = lambda v, s=2.: gaussian_filter1d(np.interp(u, d, v), s, mode='wrap' if closed else 'nearest'); X, Z = g(x), g(z)
         if closed: X[-1], Z[-1] = X[0], Z[0]
         tx, tz = np.gradient(gaussian_filter1d(X, 1.5, mode='wrap' if closed else 'nearest')), np.gradient(gaussian_filter1d(Z, 1.5, mode='wrap' if closed else 'nearest')); l = np.hypot(tx, tz) + 1e-9; nx, nz = tz / l, -tx / l
@@ -88,17 +79,11 @@ def slabs(F, L_, STEP=4.2, PIECE=210.):
             n1, n2 = noise(UU, OO, 8, 36), noise(UU, OO, 26, 37); C = mix(mix(np.broadcast_to(GREY, Y.shape + (3,)), PALE, np.clip(.45 + .7 * n2 + .5 * one, 0, 1)), ROSE, ST(.2, .7, n1) * .4) * (1 + .12 * one - .16 * ST(.16, 0, fr))[..., None]; C = mix(C, LICHEN, ST(1.55, 1.95, Y) * ST(2.75, 2.3, Y) * ST(-.15, .5, n1) * .6); C = mix(C, WET, ST(1.75 + .4 * n1, 1.1, Y) * .88); C = mix(C, WEED, ST(.75, .2, Y) * .7); C[:, 0] = TURF; C[:, 1] = mix(C[:, 1], TURF, np.full(b - a, .5))
             pieces = max(1, round((b - a) * STEP / PIECE)); tot += (b - a) * m_
             for j in range(pieces):
-                i0, i1 = round(j * (b - a - 1) / pieces), round((j + 1) * (b - a - 1) / pieces) + 1; s = slice(i0, i1); mid = (i0 + i1) // 2; ox, oz = float(x_[mid]), float(z_[mid]); r_ = F.rock(f'slab{len(F.rocks)}_vrachos', ox, oz, reach=2600); Q = np.stack([PX[s] - ox, Y[s], PZ[s] - oz], -1); cc = C[s]; f = np.cross(Q[1:, :-1] - Q[:-1, :-1], Q[:-1, 1:] - Q[:-1, :-1])[..., 1].sum()
+                i0, i1 = round(j * (b - a - 1) / pieces), round((j + 1) * (b - a - 1) / pieces) + 1; s = slice(i0, i1); mid = (i0 + i1) // 2; ox, oz = float(x_[mid]), float(z_[mid]); r_ = F.rock(f'slab{len(F.rocks)}_wornslab', ox, oz, reach=2600); Q = np.stack([PX[s] - ox, Y[s], PZ[s] - oz], -1); cc = C[s]; f = np.cross(Q[1:, :-1] - Q[:-1, :-1], Q[:-1, 1:] - Q[:-1, :-1])[..., 1].sum()
                 if f < 0: Q, cc = Q[::-1], cc[::-1]
                 F.level(r_, Q.reshape(-1, 3), cc.reshape(-1, 3), grid=Q.shape[:2]); r_['levels'] += [{'thin': [2, 1]}, {'thin': [4, 2]}]
         ku += d[-1] + 50
     print('slabs', tot, 'corners')
 
 
-def stacks(F):
-    for i, (m, right, H, R) in enumerate(STACKS):
-        x, z = W.xz(m, right); v, c = A.stack(700 + i, H, R, n=40, m=30); n, k = v.shape[:2]; r = F.rock(f'stack{i}_vrachos', x, z, reach=5000); F.level(r, v.reshape(-1, 3), c.reshape(-1, 3), I=A.around(n, k, 1, 1)); F.faces(r, A.around(n, k, 2, 2)); F.faces(r, A.around(n, k, 4, 4))
-    for i, q in enumerate(ARCHES): A.arch(F, i, *q, cells=(2.2, 3.4, 6.)); F.rocks[-1]['name'] = f'arch{i}_vrachos'
-
-
-if __name__ == '__main__': F = A.File(); L_ = Land(); walls(F, L_); slabs(F, L_); stacks(F); F.save(OUT)
+if __name__ == '__main__': F = A.File(); L_ = Land(); walls(F, L_); slabs(F, L_); F.save(OUT)
