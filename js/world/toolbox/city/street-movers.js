@@ -8,9 +8,11 @@
 //                           { "kind": "escort", "asset", "fromM", "toM": the ride's metres it goes along with you, "off": [[metres before you (− behind), "asset"?, how far out of its line m], …], "lats": [[metre, m right of the road's middle (− left)], …], "phase"? }      [kigali treatment, 25 Dec 2026]
 //                             a company that comes up from behind at fromM, keeps your pace, dawdling and catching up a little, and pulls away after toM
 //                           { "kind": "leaf", "asset", "at": [lat, lon], "y" (its hinge), "yaw", "keys": [[ride metre, degrees up], …] } [chicago, 28 Dec 2026]                    a drawbridge's leaf: it turns up about its hinge (the model's own x axis; it reaches out along -z) by the ride's metre, so every rider sees it rise whatever his pace
+//                           { "kind": "ridden", "asset", "path": [[ride metre, lat, lon], …], "y", "scale"? } [chicago, 28 Dec 2026]                                              a boat whose place on its path is told by the ride's metre; not there before its first metre or after its last
 //   const M = new StreetMovers(parent, StreetKit, kitData, specs, { frameAt, heightAt, toLocal, low, sky })      M.tick(dt, camera) · M.light(fn) · M.dispose()
 // The street kit's own models, in a batch apart (what moves sends its places again every frame). Nothing here is ever on the ridden road.
 import { rider } from '../core/ride-spot.js';
+import { boatOn } from '../effects/ride-boats.js';
 const D = 180 / Math.PI;
 /** a line of points as one that knows its length: at(s) → { x, z, y, fx, fz }        pure */
 export function track(pts) {
@@ -36,6 +38,7 @@ export class StreetMovers {
     for (const m of specs) {
       if (m.kind === 'spin') { const p = toLocal(m.at[0], m.at[1]); this.items.push({ asset: m.asset, x: p.x, y: m.y, z: p.z, rot: m.yaw || 0, scale: m.scale || 1, moves: true, foot: false, m }); continue; }
       if (m.kind === 'leaf') { const p = toLocal(m.at[0], m.at[1]); this.items.push({ asset: m.asset, x: p.x, y: m.y, z: p.z, rot: m.yaw || 0, scale: 1, moves: true, foot: false, m }); continue; }
+      if (m.kind === 'ridden') { const R = m.path.map(([s, la, lo]) => { const p = toLocal(la, lo); return [s, p.x, p.z]; }); this.items.push({ asset: m.asset, x: R[0][1], y: m.y || 0, z: R[0][2], rot: 0, scale: m.scale || 1, moves: true, foot: false, m, R }); continue; }
       if (m.kind === 'escort') { const p = side(m.fromM, latAt(m.lats, m.fromM)); (low ? m.off.filter((_, i) => i % 2 === 0) : m.off).forEach(([off, asset, out], i) => this.items.push({ asset: asset || m.asset, x: p.x, y: p.y, z: p.z, rot: 0, scale: m.scale || 1, moves: true, m, off, out: out || 0, seed: i + (m.phase || 0), u: null })); this.frameAt = frameAt; continue; }
       const sg = m.side === 'left' ? -1 : 1; let pts = [];
       if (m.path) pts = m.path.map(([la, lo], i) => { const p = toLocal(la, lo); return { x: p.x, z: p.z, y: m.ys?.[i] ?? m.y ?? heightAt(p.x, p.z) + (m.upM || 0) }; });
@@ -45,7 +48,7 @@ export class StreetMovers {
       if (m.reverse) pts.reverse(); if (pts.length < 2) continue; const T = track(pts), n = m.kind === 'sled' ? (low ? 1 : m.count || 2) : 1, cars = m.cars || [m.asset];
       for (let k = 0; k < n; k++) cars.forEach((asset, i) => this.items.push({ asset, x: pts[0].x, y: pts[0].y, z: pts[0].z, rot: 0, paint: m.paints?.[(i + k) % m.paints.length], scale: m.scale || 1, moves: true, T, m: { ...m, phase: (m.phase || 0) + k / n, offsetM: (m.offsetM || 0) - i * (m.gapM || 0) + (m.gapM ? cars.length * m.gapM : 0) } }));
     }
-    this.kit = new StreetKit(parent, kit, this.items, { low, sky, name: 'Movers', fade }); this.items = this.kit.items || []; this.spins = this.items.filter((q) => q.m.kind === 'spin'); if (this.spins.length) this.items = this.items.filter((q) => q.m.kind !== 'spin'); this.leaves = this.items.filter((q) => q.m.kind === 'leaf'); if (this.leaves.length) this.items = this.items.filter((q) => q.m.kind !== 'leaf'); this.group = this.kit.group;
+    this.kit = new StreetKit(parent, kit, this.items, { low, sky, name: 'Movers', fade }); this.items = this.kit.items || []; this.spins = this.items.filter((q) => q.m.kind === 'spin'); if (this.spins.length) this.items = this.items.filter((q) => q.m.kind !== 'spin'); this.leaves = this.items.filter((q) => q.m.kind === 'leaf'); if (this.leaves.length) this.items = this.items.filter((q) => q.m.kind !== 'leaf'); this.sailed = this.items.filter((q) => q.m.kind === 'ridden'); if (this.sailed.length) this.items = this.items.filter((q) => q.m.kind !== 'ridden'); this.group = this.kit.group;
   }
   tick(dt, camera) {
     this.t += dt; const c = camera.position || camera, s = this.met.size || this._asks !== false ? this.roadAt?.(c.x, c.z)?.s : null;
@@ -56,6 +59,7 @@ export class StreetMovers {
     for (const q of this.items) { if (q.m.kind === 'escort') continue; const w = q.m.meet ? this._timed(q) : q.m.meetM != null ? this._meet(q) : placeAt(q.m, this.t, q.T.length), p = q.T.at(w.s); q.hidden = !w.on; if (q.hidden || Math.hypot(p.x - c.x, p.z - c.z) > q.reach + 80) { q.x = p.x; q.z = p.z; continue; } const d = q.m.turns === false ? 1 : w.dir; this.kit.move(q, p.x, p.y, p.z, Math.atan2(-p.fx * d, -p.fz * d) * D + (q.m.rot || 0)); }
     for (const q of this.spins) if (Math.hypot(q.x - c.x, q.z - c.z) < q.reach) { this.kit.move(q, q.x, q.y, q.z, q.rot); this._put ||= this.kit._m.clone(); this._turn ||= this.kit._m.clone(); this._put.copy(this.kit._m).multiply(this._turn[q.m.axis === 'y' ? 'makeRotationY' : 'makeRotationZ'](this.t * (q.m.rpm || 4) * Math.PI / 30)); this.kit.mesh.setMatrixAt(q.i, this._put); if (q.twin != null) this.kit.mesh.setMatrixAt(q.twin, this._put); }
     if (this.leaves.length) this._lift(dt, c, rider.ride ?? s);
+    if (this.sailed.length) { const r = rider.ride ?? s; if (r != null) for (const q of this.sailed) { q.hidden = r < q.R[0][0] || r > q.R.at(-1)[0]; const p = boatOn(q.R, r), e = q.at || (q.at = { x: p.x, z: p.z }), k = Math.hypot(p.x - e.x, p.z - e.z) > 60 || !(dt > 0) ? 1 : Math.min(1, dt * 1.5); e.x += (p.x - e.x) * k; e.z += (p.z - e.z) * k; const w = Math.atan2(-p.dx, -p.dz) * D; q.way = q.way == null || k === 1 ? w : q.way + ((((w - q.way) % 360) + 540) % 360 - 180) * Math.min(1, dt); this.kit.move(q, e.x, q.y + .06 * Math.sin(this.t * .9), e.z, q.way); } }
     this.kit.tick(dt, camera);
   }
   /** The leaves of drawbridges: each eases towards the angle its keys give for the rider's metre (at once after a jump). */

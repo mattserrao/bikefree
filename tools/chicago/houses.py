@@ -195,3 +195,9 @@ def underlamp(col):
     def f(far): m = V(3); m.box(0, 0, 0, .3, .06, .3, col, glow=1); return m
     return f
 thing('lo_amber', reach=420, glow=[10, '#ffab4e', 1.25, .6])(underlamp('#ffb864')); thing('lo_green', reach=420, glow=[10, '#8df0a4', 1.05, .6])(underlamp('#a8f0b8'))
+def news(far):
+    """a news stand: a green hut, papers and magazines in rows"""
+    m = V(12); m.box(0, 0, 0, 2.4, 2.5, 1.3, '#2f5546'); m.box(0, 2.5, -.25, 2.8, .14, 2.0, '#24443a'); m.F(-1.05, 1.05, .9, 2.2, -.66, '#ffd9a0', .6)
+    for i in range(0 if far else 12): x, y = -.86 + .34 * (i % 6), 1.0 + .55 * (i // 6); m.F(x - .13, x + .13, y, y + .42, -.69, ['#c8463a', '#f4efe0', '#2f6f96', '#e2b04a', '#7a4a6a'][i % 5], .25)
+    m.box(0, 0, -.9, 2.2, .8, .5, '#3c6a58'); far or [m.box(-.8 + .4 * i, .8, -.9, .3, .14, .4, '#efe9da') for i in range(5)]; return m
+thing('st_news', reach=260, glow=[6, '#ffd09a', .6, 2])(news)

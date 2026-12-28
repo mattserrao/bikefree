@@ -2,7 +2,7 @@
 import json, math, os, random
 import numpy as np
 from shapely.geometry import LineString, Point, Polygon
-from . import forms, houses, land, plan, rd, ways
+from . import forms, houses, sights, land, plan, rd, ways
 from .land import ground
 from .rd import *
 from .rd import way
@@ -34,17 +34,101 @@ def row(P, sd, names, colours, y=None, gap=.04, road=None, seed=0, step=1.5, ok=
             C = colours[a[:2]] if isinstance(colours, dict) else colours; c = rr.choice([q for q in C if q not in lc[-2:]]); h = y(p, f, W) if callable(y) else y if y is not None else height(find(*(p + f * 6))) + T_; put(a, p, f, h, paint=c); G.add(g); last.append(a); lc.append(c); t += W + gap; n += 1; done = True; break
         if not done: t += step
     return n
-COL = {'cl': BRICKS, 'cs': PALE, 'cg': GREY}; TEST = True
+COL = {'cl': BRICKS, 'cs': PALE, 'cg': GREY}
+# ---- the city's grid: streets that cross the ride's (x of those that run north, y of those that run east), kept free of houses and laid as side streets
+NS = [(-1360, -1150, 2100), (-1230, 470, 2100), (-1112, -1150, 200), (-990, -1150, 2100), (-880, -1150, 200), (-880, 330, 2100), (-762, -1150, 200), (-762, 330, 2100), (-640, -1150, 200), (-640, 330, 2100), (-499, -1150, 200), (-499, 330, 2100), (-345, -1150, 200), (-345, 480, 2100), (-206, -1150, 340), (-190, 480, 1650), (-20, 560, 1700), (180, 560, 1500), (390, 560, 1250)]
+EW = [(-1031, -1500, -190), (-905, -1500, -190), (-792, -1500, -190), (-678, -1500, -190), (-548, -1500, -190), (-415, -1500, -190), (-292, -1500, -190), (-170, -1500, -190), (-44, -1500, -190), (85, -1500, 30), (466, -1500, 640), (562, -1500, 640), (652, -1500, 640), (744, -1500, 640), (838, -1500, 640), (934, -1500, 620), (1030, -1500, 560), (1130, -1500, 510), (1232, -1500, 460), (1338, -1500, 400), (1440, -1500, 350), (1545, -1500, 300), (1650, -1500, 250), (1752, -1500, 60), (1860, -1500, -60), (1980, -1500, -160), (2106, -1500, -200)]
+LINES = [LineString([(x, a), (x, b)]) for x, a, b in NS] + [LineString([(a, y), (b, y)]) for y, a, b in EW]
+def near(m, d=30): return ROAD.distance(Point(*off(m, d)))
+
+
+def side_streets():
+    """where a street of the grid meets the ride: a real mouth of a street, both ways, unless water, the lower road or the ride itself lies there"""
+    out = []; bad = [(ways.DOWN0 - 170, ways.DOWN1 + 14), *[(a - 8, b + 8) for a, b in ways.DECK.values()], (0, OAK + 20)]
+    for ln in LINES:
+        (x0, y0), (x1, y1) = ln.coords; u = N8((x1 - x0, y1 - y0)); hits = []
+        for m in np.arange(60, END - 60, 1.0):
+            p = at(m); d = abs((p[0] - x0) * u[1] - (p[1] - y0) * u[0]); s = (p - (x0, y0)) @ u
+            if d < .8 and -4 < s < ln.length + 4 and abs(way(m) @ u) < .35: hits.append(m) if not hits or m - hits[-1] > 20 else None
+        for m in hits:
+            if any(a < m < b for a, b in bad): continue
+            for sg in (-1, 1):
+                L = 84; w = u * sg; c = at(m); e = c + w * L; r = rd.right(m) @ w; s = (e - (x0, y0)) @ u
+                if not -30 < s < ln.length + 30: continue
+                path = [c + w * k for k in np.arange(0, L + 1, 6)]; own = [q for q in path[4:] if ROAD.distance(Point(*q)) < 9 or WATER.buffer(4).contains(Point(*q)) or q[0] > 640]
+                if own: L = max(0, 6 * (path.index(own[0]) if False else next(i for i, q in enumerate(path) if q is own[0])) - 14); path = [q for q in path if (q - c) @ w <= L]
+                if L < 34: continue
+                out.append({'s': round(float(m), 1), 'side': 1 if r > 0 else -1, 'hw': 4.4, 'L': L, 'way': [[round(v, 1) for v in rd.xz(*q)] for q in path], 'one': 1, **({'cars': 1} if L > 60 and len(out) % 3 == 0 else {})})
+    return out
 
 
 def lay():
     if ITEMS: return ITEMS
     n = {}; front = lambda m, sd: ways.half(m) + ways.walk(m, sd)
-    MIX = list(houses.LOFTS) + ['cs_1', 'cs_4']
-    for sd in (-1, 1): n[f'wells{sd}'] = row(pts(8160, 8620, sd * front(8300, sd)), -sd, MIX, COL, seed=5 + sd)
-    n['wacker'] = row(pts(11560, 12700, -23), 1, ['cs_1', 'cs_2', 'cs_3', 'cs_4', 'cs_5'], COL, y=10.6, road=9, seed=9)
-    for i, m in enumerate(np.arange(8170, 8620, 24)): sd = 1 if i % 2 else -1; beside('st_lamp', m, sd * (ways.half(m) + 1.4), 'along')
+    for ln in LINES: G.add(ln.buffer(7.2, cap_style=2))
+    def sight(a, p, f, k=1, grow=2, y=None, **o): W, D = SIZE.get(a, (10, 10)); put(a, p, f, y, **({'scale': k} if k != 1 else {}), **o); G.add(foot(p, f, W * k, D * k, grow))
+    # ---- the sights
+    m = find(-190, 545, MICH, OVER); sight('sg_clock', off(m, front(m, 1) + 2.4), -rd.right(m), y=height(m) + T_); m = find(-182, 600, MICH, OVER); sight('sg_gothic', off(m, -front(m, -1) - 2.4), rd.right(m), y=height(m) + T_)
+    m = 10372; sight('sg_theatre', off(m, front(m, 1) + .1), -rd.right(m), y=height(m) + T_)
+    p = off(2, 0) - way(2) * 84; put('sg_planetarium', p, way(2), 4.3); G.add(Point(*p).buffer(30))
+    sight('sg_mart', (-1098, 346), (0, -1), .82, y=8.2); m = find(-192, -560, MICHLAKE2, CONGRESS); sight('sg_museum', off(m, -front(m, -1) - 14), rd.right(m), y=height(m) + .12, grow=6)
+    put('sg_fountain', plan.FOUNTAIN, (0, 1), 5.15); G.add(Point(*plan.FOUNTAIN).buffer(100)); from .scene import HERO; sight('sk_meridian', HERO, (0, 1), y=5.8, grow=3)
+    # ---- the lake
+    put('lk_pierhead', (752, 774), (-1, 0), 2.25); [put('lk_pierhall', (905 + 104 * i, 774), (0, -1), 2.25) for i in range(5) if i != 2]; put('lk_pierdome', (1492, 774), (-1, 0), 2.25); put('lk_wheelfoot', (1113, 774), (0, -1), 2.25); put('lk_light', (1240, 562), (-1, 0), 2.2); m = 4300; put('lk_beachhouse', off(m, 34), -rd.right(m), max(1.7, ground(*off(m, 34))) + .1)
+    # ---- the houses, stretch by stretch: each has its own kind
+    L_, ST = list(houses.LOFTS), list(houses.STONES); GR = list(houses.GREYS)
+    def rows(k, a, b, sds, names, seed, extra=0, y=None, road=None, dd=None):
+        for sd in sds: n[k] = n.get(k, 0) + row(pts(a, b, sd * ((dd if dd else front((a + b) / 2, sd)) + extra)), -sd, names, COL, seed=seed + sd, y=y, road=road)
+    rows('drive', 3420, 4180, (-1,), ['cs_1', 'cs_4', 'cs_2', 'cs_5'], 11, 34); rows('oak', 4180, 5310, (-1,), ['cs_4', 'cs_2', 'cs_1', 'cs_3'], 12, 10); rows('off', 5338, 5360, (-1,), GR, 13)
+    rows('division', 5385, 5900, (-1, 1), GR, 14, 1.8); rows('division2', 5905, 6150, (-1, 1), ['cl_5', 'cl_3', 'cg_4', 'cl_6'], 15); rows('wells1', 6195, 6560, (-1, 1), ['cl_5', 'cl_3', 'cg_4', 'cg_2', 'cl_6'], 16); rows('wells2', 6560, 7110, (-1, 1), ['cl_3', 'cl_1', 'cl_5', 'cg_4', 'cl_6'], 17); rows('wells3', 7110, 7760, (-1, 1), ['cl_1', 'cl_2', 'cl_4', 'cl_6'], 18); rows('wells4', 7760, 7915, (-1, 1), ['cl_4', 'cl_2', 'cl_6'], 19)
+    rows('loop1', 8050, 8640, (-1, 1), L_ + ['cs_1', 'cs_4'], 20); rows('loop2', 8640, 9150, (-1, 1), ['cs_1', 'cs_4', 'cl_2', 'cl_4', 'cs_3'], 21); rows('vanburen', 9180, 9768, (-1, 1), ['cl_1', 'cl_4', 'cl_6', 'cl_2', 'cs_4'], 22); rows('wabash1', 9796, 10290, (-1, 1), ['cs_4', 'cl_6', 'cs_1', 'cl_2'], 23); rows('wabash2', 10290, 10735, (-1, 1), ['cs_1', 'cs_4', 'cs_3', 'cl_6'], 24); rows('lake', 10770, 10885, (-1, 1), ['cs_4', 'cl_4', 'cs_1'], 25); rows('ramp', 10912, 11040, (-1, 1), ['cs_1', 'cs_4', 'cs_3'], 26)
+    up = plan.UPPER + .11; rows('upper', 11130, 12030, (-1,), ['cs_1', 'cs_2', 'cs_3', 'cs_4', 'cs_5'], 27, 0, y=up, road=9, dd=21.6); rows('wacker', 12030, 12590, (-1,), ['cs_5', 'cs_2', 'cs_1', 'cs_3', 'cs_4'], 28, 5, y=up, road=9)
+    rows('orleans', 12770, 12880, (-1,), ['cl_2', 'cl_4'], 29); rows('kinzie', 12905, 13600, (-1, 1), ['cl_1', 'cl_2', 'cl_4', 'cl_5', 'cl_3'], 30); rows('state', 13630, 13950, (-1, 1), ['cl_4', 'cs_4', 'cl_2', 'cl_6'], 31); rows('ohio', 13980, 14268, (-1, 1), ['cs_4', 'cl_6', 'cl_2', 'cs_1'], 32)
+    rows('mag', 14300, 14560, (-1, 1), ['cs_1', 'cs_3', 'cs_4'], 33); rows('mich', 14800, 16125, (1,), ['cs_1', 'cs_3', 'cs_4', 'cs_2', 'cs_5'], 34); rows('michl', 14800, 15120, (-1,), ['cs_1', 'cs_3', 'cs_2'], 35)
+    # the north bank of the river, seen across the water; the corners a rider looks into
+    n['bank'] = row([(-330, 470), (-478, 352), (-970, 346)], -1, ['cl_2', 'cs_1', 'cl_4', 'cs_3', 'cs_4', 'cl_1'], COL, y=7.2, seed=40) + row([(-1262, 352), (-1700, 360)], -1, ['cl_4', 'cl_2', 'cl_1'], COL, y=5, seed=41, road=12) + row([(-160, 492), (560, 452)], -1, ['cs_1', 'cs_3', 'cs_4', 'cs_2'], COL, y=6.0, seed=42)
+    # behind the fronts: second rows along the grid, then the towers
+    R = random.Random(1871); n['behind'] = 0; n['towers'] = 0
+    HX, HY = HERO; order = []
+    for x in np.arange(-1500, 620, 34):
+        for y in np.arange(-1180, 2080, 34): order.append((x + R.uniform(-8, 8), y + R.uniform(-8, 8)))
+    R.shuffle(order); hole = LineString([(-1130, 270), (-3600, 275)]).buffer(150); T = 0
+    lake_view = LineString([at(6300), HERO]).buffer(26)
+    for pas in (0, 1):
+        for x, y in order:
+            d = ROAD.distance(Point(x, y)); park = x > -150 and y < -70 or x > 330 and y < 330; loop = -1300 < x < -215 and -1180 < y < 190; north = 480 < y < 1750
+            if park or hole.contains(Point(x, y)) or WATER.buffer(14).contains(Point(x, y)) or not land.LAND.contains(Point(x, y)) or x > 560: continue
+            if pas == 0 and (loop or (north and x > -420)) and d > 34 and n['towers'] < 74:
+                k = R.choice([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 0, 3, 7]); a = f'sk_{k}'; W, D = SIZE[a]; s = R.uniform(.72, 1.02) * (1.08 if loop else .92); f = R.choice([(0, 1), (0, -1), (1, 0), (-1, 0)]); g = foot((x, y), f, W * s, D * s, 4)
+                if G.hit(g, 1) or ROAD.distance(g) < 26 or math.hypot(x - HX, y - HY) < 95 or lake_view.intersects(g): continue
+                if any(math.hypot(x - q['p'][0], y - q['p'][1]) < (170 if q['asset'] == a else 62) for q in ITEMS if q['asset'][:3] == 'sk_'): continue
+                put(a, (x, y), f, 5.6, scale=round(s, 2)); G.add(g); n['towers'] += 1
+            if pas == 1 and 20 < d < 330 and n['behind'] < 230:
+                a = R.choice(['cl_2', 'cl_4', 'cs_1', 'cs_3', 'cs_4', 'cl_1'] if not (y > 1300 and x < -240) else ['cl_1', 'cl_3', 'cg_4', 'cl_5']); W, D = SIZE[a]; f = R.choice([(0, 1), (0, -1), (1, 0), (-1, 0)]); g = foot((x, y), f, W, D, .3)
+                if G.hit(g, .5) or ROAD.distance(g) < 15 or g.intersects(WATER.buffer(4)): continue
+                put(a, (x, y), f, 5.8, paint=R.choice(COL[a[:2]])); G.add(g); n['behind'] += 1
+    # ---- lamps along every street, small things at the kerb
+    lo = lambda m: ways.DOWN0 - 60 < m < ways.DOWN1 + 6
+    for i, m in enumerate(np.arange(40, END - 20, 27)):
+        if lo(m) or any(a - 6 < m < b + 6 for a, b in ways.DECK.values()): continue
+        sds = (-1, 1) if m > 14290 or m < 1000 else ((1,) if i % 2 else (-1,))
+        for sd in sds:
+            e = ways.half(m) + (.95 if ways.walk(m, sd) > 2 else .6); p = off(m, sd * e)
+            if any(ln.distance(Point(*p)) < 5.6 for ln in LINES) and m > OFF: continue
+            beside('st_lamp', m, sd * e, 'along')
+    R2 = random.Random(7)
+    for m in np.arange(OFF + 40, END - 30, 13.0):
+        if lo(m) or any(a - 6 < m < b + 6 for a, b in ways.DECK.values()): continue
+        for sd in (-1, 1):
+            q = R2.random(); e = ways.half(m) + ways.walk(m, sd) - .75; p = off(m, sd * e)
+            if q < .42 and not any(ln.distance(Point(*p)) < 6.5 for ln in LINES): beside(R2.choice(['st_planter', 'st_hydrant', 'st_box', 'st_planter', 'st_news']) if ways.walk(m, sd) > 3 else 'st_hydrant', m, sd * (e if q < .3 else ways.half(m) + .8), 'road', foot=True)
     for i, m in enumerate(np.arange(ways.DOWN0 + 5.5, ways.DOWN1 - 1, 14.0)): beside('lo_amber' if i % 3 or abs(m - UNDER) < 30 else 'lo_green', m, -3.3 if i % 2 else 3.0, 'along', y=ways.CEIL - .42)
+    # ---- keepers' houses at the bridges
+    a, b = ways.DECK['michigan']; w = ways.half(MBRIDGE) + ways.walk(MBRIDGE, 1) + 3.7
+    for m in (a - 3, OVER - 24):
+        for sd in (-1, 1): beside('br_house', m, sd * w, 'road', y=height(m) + .1, scale=1.25)
+    for x in (-762, -880): [put('br_house', (x + s * 12.4, y), (0, 1), up) for s in (-1, 1) for y in (rd.at(CLARK)[1] + 11.5, 330)]
+    for m, s in ((ways.DECK['franklin'][0] + 2, 1), (ways.DECK['franklin'][1] + 3, 1)): [beside('br_house', m, sd * 11.4, 'road', y=height(m) + .1) for sd in (-1, 1)]
     print('  buildings', n, 'in all', len(ITEMS)); return ITEMS
 
 
@@ -54,6 +138,6 @@ def apply(S_, api):
     C = ways.TRACK; LL = lambda p: [round(float(v), 7) for v in plan.ll(*p[:2])]
     for tr, o in ((2.1, 0), (2.1, 1500), (2.1, 3100), (-2.1, 700), (-2.1, 2300), (-2.1, 3900)):      # trains on both tracks, one every few hundred metres
         P = [(*C.off(s, tr), C.h(s) + 1.13) for s in np.arange(4, C.len - 4, 7)]; P = P if tr > 0 else P[::-1]; T['movers'].append({'kind': 'line', 'cars': ['el_cab', 'el_car', 'el_car', 'el_cab'], 'gapM': 14.9, 'path': [LL(p) for p in P], 'ys': [round(p[2], 2) for p in P], 'speed': 9, 'offsetM': o, 'restM': 60})
-    if (li := __import__('importlib').util.find_spec('chicago.life')): __import__('chicago.life', fromlist=['x']).stand(api)
+    from . import life; api['S'] = S_; life.stand(api)
     for q in ITEMS: x, z = rd.xz(*q['p']); T['items'].append({'asset': q['asset'], 'atM': round(q['m'], 1), 'side': 'right', 'lat': 30, 'r': .3, 'xz': [round(x, 2), round(z, 2)], 'yaw': q['yaw'], 'y': q['y'], 'foot': bool(q.get('foot', False)), **({'paint': q['paint']} if q.get('paint') else {}), **({'scale': q['scale']} if q.get('scale') else {})})
     print('  things', len(T['items']))
