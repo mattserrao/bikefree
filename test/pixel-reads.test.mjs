@@ -41,7 +41,7 @@ test('lean light by default on every map; its sky light from nine SH numbers', (
 });
 
 test('shadows: one hardware-filtered read on Balanced and lower, the soft disk on High and Ultra', () => {
-  assert.match(THREE.ShaderChunk.shadowmap_pars_fragment, /if \( frustumTest && shadowRadius <= 0\.0 \) \{\s+shadow = texture\( shadowMap, shadowCoord\.xyz \);/);
+  assert.match(THREE.ShaderChunk.shadowmap_pars_fragment, /if \( frustumTest && shadowRadius <= 0\.0 \) \{\s+shadow = textureLod\( shadowMap, shadowCoord\.xyz, 0\.0 \);/);
   assert.equal(shadowRadiusFor('balanced', 2.2), 0);
   assert.equal(shadowRadiusFor('high', 2.2), 2.2);
 });
