@@ -4905,6 +4905,9 @@ Second route of the list. One session, no subagents. Scripts: `tools/london/` (g
 - **New, off unless a scene asks:** `iceBreaks`, `groundMesh.abreast` (no land through the walls of steep stacked legs), `iceTongues[].fineM`, `crackK`, `bandK`, `raceDay.kom[].arch: false`. Black-nosed sheep, marmots, broken granite and a cattle grid in `tools/furka/street_kit.py`.
 - Review 22/30 before its fixes, own score 27/30 after them. **Left:** the falling ice stands out little from the wall behind it, the brook at km 4.9 looks a bit flat, 1.2 km without anything large in the ride check (it does not count the walls).
 
+## v1.171.1 — the velodrome's screens show times and figures (branch `velodrome-screens-test`, 28 Dec)
+Owner: "change the TVs to not be live. They're causing massive stuttering." The live pictures drew the hall a second time every fourth frame, so every fourth frame was long; an average hid it. The great screens and the clock now show the lap, last, best, power and laps to go in the broadcast picture too; the slow replay on them is gone with the cameras (`velodrome/live.js`). The TV cameras for your own view stay (they draw nothing twice). The boards' sheets go to the graphics card one at a time, and only when they change.
+
 ## v1.171.0 — the velodrome: six steps further (branch `velodrome-fixes-test`, 28 Dec)
 Owner, from the list in Project doc `claude/velodrome-next-ideas-2026-12-28.md`: "2, 3, 4, 5, 6, 7 on this branch please" (numbers of the chat's list).
 - **You in the varnish** (broadcast picture): whoever rides near you is drawn from under the boards at half size (`_reflect`, layer 5) and mirrored, sharp at the tyre and softer above (`boards.js` SELF).
