@@ -36,8 +36,11 @@ SWAP = {'alpineflowers': 'sumire', 'sage': 'susuki', 'shrub0': 'tsubaki', 'shrub
 every = range
 
 
+FIRST = {}      # [atlantic, second round] route id → an older line its first scene is still built on, for as long as its script says so
+
+
 def line(rid):
-    return [tuple(map(float, m)) for m in re.findall(r'lat="([\d.-]+)" lon="([\d.-]+)"><ele>([\d.-]+)', open(os.path.join(I.ROOT, 'routes', 'parks', f'{rid}.gpx')).read())]
+    return [tuple(map(float, m)) for m in re.findall(r'lat="([\d.-]+)" lon="([\d.-]+)"><ele>([\d.-]+)', open(FIRST.get(rid) or os.path.join(I.ROOT, 'routes', 'parks', f'{rid}.gpx')).read())]
 
 
 def near(rid, lat, lon):
