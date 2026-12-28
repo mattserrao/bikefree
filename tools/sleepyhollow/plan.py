@@ -10,7 +10,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 LAT0, LON0 = 41.0903, -73.8617; R = 6378137.0; KY = math.pi / 180 * R; KX = KY * math.cos(math.radians(LAT0)); RIDE = 6371008.8 / R      # (the app counts its metres on the smaller earth)
 ll = lambda x, y: (LAT0 + y / KY, LON0 + x / KX)
 xy = lambda la, lo: ((lo - LON0) * KX, (la - LAT0) * KY)
-MOON = (76, 11)      # compass bearing and height, degrees: ahead at the mill pond and on the way to the hollow, behind him in the chase
+MOON = (88, 8)      # compass bearing and height, degrees: ahead at the mill pond and on the way to the hollow, behind him in the chase
 DUSK = 250           # where the last of the sun lies
 
 # x, y, radius of the bend there

@@ -7,6 +7,7 @@
 // Nobody can fail: he never comes nearer to the cyclist than 3 m, stands in his way or changes his speed. His place follows from the ride's own metre and from one slow number, how hard the cyclist works (core/ride-spot.js "effort"): so he keeps any pace, and stands when the cyclist stands. Four or five draws. Silent.
 import * as THREE from '../../../../vendor/three.js';
 import { rider } from '../core/ride-spot.js';
+import { anchor } from '../core/shader-patch.js';
 
 const cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), ease = (k) => { const t = cl(k); return t * t * (3 - 2 * t); }, mix = (a, b, t) => a + (b - a) * t, tab = (T, x) => { let i = 1; while (i < T.length - 1 && x > T[i][0]) i++; const [a, u] = T[i - 1], [b, w] = T[i]; return mix(u, w, cl((x - a) / (b - a))); };
 
@@ -24,7 +25,7 @@ export function think(st, cfg, dt, q) {
   // a soft spring; he gains no faster than 2.4 m/s, and never has to step backwards
   const W = .8, most = 2.4 / k, back = Math.min(most * 1.25, Math.max(0, q.speed * .8) / k); st.ev += (W * W * (want - st.e) - 2 * W * st.ev) * h; st.ev = cl(st.ev, -most, back); st.e = cl(st.e + st.ev * h); if (st.e === 0 || st.e === 1) st.ev = 0;
   st.race += ((q.others ? 1 : 0) - st.race) * (1 - Math.exp(-h * .9)); if (!p) return null; const far = cfg.raceLat ?? 8.5, lat = mix(p.lat, -Math.max(far, Math.min(14, Math.abs(p.lat))), st.race);      // (among others he keeps to the left verge all the way and never crosses the road)
-  let m = q.s + p.lead - p.k * st.e + 9 * st.race * cl(p.k / 13);      // (out there he has to ride farther ahead to be seen)
+  let m = q.s + p.lead - p.k * st.e + 9 * st.race * cl(p.k / 11);      // (out there he has to ride farther ahead to be seen)
   if (cfg.haltM != null) m = Math.min(m, cfg.haltM); return { m, lat, e: st.e };
 }
 /** The stride at v m/s: { L (metres a stride covers), duty (what share of it each foot stands), ph (when each lands: fore left, fore right, hind left, hind right), run 0–1 }        pure */
@@ -37,11 +38,11 @@ const FADE = 'if (uGone > 0.) { vec3 q3 = fract(vec3(gl_FragCoord.xyx) * .1031);
 /** moonlight along his edges, the lantern's own light on him, and his going */
 function dress(mat, U, key, o = {}) {
   mat.onBeforeCompile = (sh) => {
-    Object.assign(sh.uniforms, U); sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>\nuniform float uT, uWind; ${o.hair ? 'attribute float aF;' : ''} varying vec3 vPw;`)
-      .replace('#include <begin_vertex>', `#include <begin_vertex>\n${o.hair ? 'transformed += aF * vec3(sin(uT * 7.3 + position.y * 9. + position.z * 5.) * .30, (.35 + .25 * sin(uT * 9.1 + position.z * 11.)) * uWind, -(.55 + .2 * sin(uT * 6.1 + position.x * 30.)) * uWind);' : ''}`)
-      .replace('#include <project_vertex>', '#include <project_vertex>\nvPw = (modelMatrix * vec4(transformed, 1.)).xyz;');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uRimC, uLampC, uLampP; uniform float uGone; varying vec3 vPw;').replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>\n${FADE}`)
-      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\n{ vec3 ve = normalize(cameraPosition - vPw), wn = inverseTransformDirection(normal, viewMatrix); float f = 1. - abs(dot(wn, ve)); totalEmissiveRadiance += uRimC * (f * f * f * .85 + .035) * (.55 + .45 * wn.y);
+    Object.assign(sh.uniforms, U); sh.vertexShader = sh.vertexShader.replace(anchor('#include <common>'), `#include <common>\nuniform float uT, uWind; ${o.hair ? 'attribute float aF;' : ''} varying vec3 vPw;`)
+      .replace(anchor('#include <begin_vertex>'), `#include <begin_vertex>\n${o.hair ? 'transformed += aF * vec3(sin(uT * 7.3 + position.y * 9. + position.z * 5.) * .30, (.35 + .25 * sin(uT * 9.1 + position.z * 11.)) * uWind, -(.55 + .2 * sin(uT * 6.1 + position.x * 30.)) * uWind);' : ''}`)
+      .replace(anchor('#include <project_vertex>'), '#include <project_vertex>\nvPw = (modelMatrix * vec4(transformed, 1.)).xyz;');
+    sh.fragmentShader = sh.fragmentShader.replace(anchor('#include <common>'), '#include <common>\nuniform vec3 uRimC, uLampC, uLampP; uniform float uGone; varying vec3 vPw;').replace(anchor('#include <clipping_planes_fragment>'), `#include <clipping_planes_fragment>\n${FADE}`)
+      .replace(anchor('#include <emissivemap_fragment>'), `#include <emissivemap_fragment>\n{ vec3 ve = normalize(cameraPosition - vPw), wn = inverseTransformDirection(normal, viewMatrix); float f = 1. - abs(dot(wn, ve)); totalEmissiveRadiance += uRimC * (f * f * f * .85 + .035) * (.55 + .45 * wn.y);
           vec3 l = uLampP - vPw; float d2 = dot(l, l); totalEmissiveRadiance += (diffuseColor.rgb + .012) * uLampC * max(0., .25 + .75 * dot(wn, l / sqrt(d2 + 1e-4))) / (.10 + d2 * 1.6); }`);
   }; mat.customProgramCacheKey = () => `pursuer-${key}`; return mat;
 }
@@ -73,9 +74,9 @@ export class Pursuer {
   /** a pumpkin cut into a face, a flame in it, hung from his hand */
   _lantern() {
     const g = new THREE.SphereGeometry(.185, this.low ? 24 : 44, this.low ? 16 : 28), p = g.attributes.position, q = new THREE.Vector3(); for (let i = 0; i < p.count; i++) { q.fromBufferAttribute(p, i); const a = Math.atan2(q.x, q.z), r = Math.hypot(q.x, q.z) / .185, k = 1 - .075 * Math.pow(Math.abs(Math.cos(a * 5)), 6) * r; q.x *= k * 1.06; q.z *= k * 1.06; q.y *= .86 * (1 - .16 * Math.exp(-SQ(r / .32)) * Math.sign(q.y) * Math.sign(q.y)); p.setXYZ(i, q.x, q.y, q.z); } g.computeVertexNormals();
-    const m = new THREE.MeshStandardMaterial({ color: '#b4541a', roughness: .6 }); dress(m, this.U, 'lantern'); const was = m.onBeforeCompile; m.onBeforeCompile = (sh, r) => { was(sh, r); sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vO;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvO = position / .185;');
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vO; float tri(vec2 p, vec2 a, vec2 b, vec2 c){ vec2 e0 = b - a, e1 = c - b, e2 = a - c; float s = -sign(e0.x * e2.y - e0.y * e2.x); vec2 n0 = normalize(vec2(e0.y, -e0.x)) * s, n1 = normalize(vec2(e1.y, -e1.x)) * s, n2 = normalize(vec2(e2.y, -e2.x)) * s; return max(max(dot(p - a, n0), dot(p - b, n1)), dot(p - c, n2)); }`)
-        .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\n{ vec2 q = vec2(atan(vO.x, vO.z), vO.y); vec2 s = vec2(abs(q.x), q.y); float eye = tri(s, vec2(.16, .10), vec2(.66, .44), vec2(.60, .12)), nose = tri(s, vec2(-.10, -.10), vec2(0., .08), vec2(.10, -.10)), ar = -.30 + .34 * s.x * s.x, mouth = max(abs(q.y - ar - .02) - .115 * (1. - s.x * .9), s.x - .82); float tooth = step(.5, fract(q.x * 3.2 + .25)); mouth = max(mouth, tooth * (.035 - (q.y - ar - .02)) * step(q.y, ar + .10)); float h = min(min(eye, nose), mouth); if (vO.z < 0.) h = 1.;
+    const m = new THREE.MeshStandardMaterial({ color: '#b4541a', roughness: .6 }); dress(m, this.U, 'lantern'); const was = m.onBeforeCompile; m.onBeforeCompile = (sh, r) => { was(sh, r); sh.vertexShader = sh.vertexShader.replace(anchor('#include <common>'), '#include <common>\nvarying vec3 vO;').replace(anchor('#include <begin_vertex>'), '#include <begin_vertex>\nvO = position / .185;');
+      sh.fragmentShader = sh.fragmentShader.replace(anchor('#include <common>'), `#include <common>\nvarying vec3 vO; float tri(vec2 p, vec2 a, vec2 b, vec2 c){ vec2 e0 = b - a, e1 = c - b, e2 = a - c; float s = -sign(e0.x * e2.y - e0.y * e2.x); vec2 n0 = normalize(vec2(e0.y, -e0.x)) * s, n1 = normalize(vec2(e1.y, -e1.x)) * s, n2 = normalize(vec2(e2.y, -e2.x)) * s; return max(max(dot(p - a, n0), dot(p - b, n1)), dot(p - c, n2)); }`)
+        .replace(anchor('#include <emissivemap_fragment>'), `#include <emissivemap_fragment>\n{ vec2 q = vec2(atan(vO.x, vO.z), vO.y); vec2 s = vec2(abs(q.x), q.y); float eye = tri(s, vec2(.16, .10), vec2(.66, .44), vec2(.60, .12)), nose = tri(s, vec2(-.10, -.10), vec2(0., .08), vec2(.10, -.10)), ar = -.30 + .34 * s.x * s.x, mouth = max(abs(q.y - ar - .02) - .115 * (1. - s.x * .9), s.x - .82); float tooth = step(.5, fract(q.x * 3.2 + .25)); mouth = max(mouth, tooth * (.035 - (q.y - ar - .02)) * step(q.y, ar + .10)); float h = min(min(eye, nose), mouth); if (vO.z < 0.) h = 1.;
             float hole = smoothstep(.012, -.012, h), rim = smoothstep(.10, 0., h) * (1. - hole); totalEmissiveRadiance = totalEmissiveRadiance * (1. - hole) + uLampC * (hole * mix(vec3(1.), vec3(1., .8, .45), .5) * 3.6 + rim * .16 + .045); diffuseColor.rgb *= 1. - .8 * hole; }`); }; m.customProgramCacheKey = () => 'pursuer-lantern2';
     this.lamp = new THREE.Mesh(g, m); this.lamp.name = 'Pursuer lantern'; this.lamp.castShadow = false; this.lamp.frustumCulled = false; const stem = new THREE.Mesh(new THREE.CylinderGeometry(.016, .030, .09, 7), new THREE.MeshStandardMaterial({ color: '#4a4a2c', roughness: .9 })); stem.position.y = .175; stem.rotation.z = .25; this.lamp.add(stem); this.group.add(this.lamp); this.swing = new THREE.Vector2(); this.sv = new THREE.Vector2();
   }

@@ -712,7 +712,7 @@ ENGINE_ROUTES.tremola = { ...ENGINE_ROUTES.tremola, green: .95, rockKind: 'grani
 };
 
 // [sleepy hollow, 28 Dec 2026] One late-October night in the 1790s (tools/sleepyhollow/): the moon stands where the light comes from, ahead on the way into the hollow, behind the rider in the chase (life/pursuer.js)
-ENGINE_ROUTES.sleepyhollow = { green: .55, trees: { aoak0: 'ghostash', aoak1: 'ghostash', amaple0: 'fallbeech', amaple1: 'falloak' }, settle: true, seat: true, roadPast: true, softVerge: 'fine', road: { fine: true, dusty: true, ruts: .8, tone: 1.5 }, cardsM: 800, pieces: 9000,
-  look: { label: 'Moonlight', cleared: true, sun: [8, 76], sky: 'low-clear', night: 1, skyK: .42, lamp: 0, aurora: [0, 0], exp: 3.7, key: .085, sat: .92, con: 1.08, haze: 1.2, fill: 1.5, mist: .6, mistH: 14, lo: [.94, 1, 1.10], hi: [1.04, 1, .96] },
-  moon: { fromM: 0, toM: 7000, az: 76, el: [2, 8], size: 4.6, glow: 1.6, bright: 3 }, fogSky: { heightM: 60, reachM: 500, bank: 11 },
+ENGINE_ROUTES.sleepyhollow = { green: .55, nameless: true, trees: { aoak0: 'ghostash', aoak1: 'ghostash', amaple0: 'fallbeech', amaple1: 'falloak' }, settle: true, seat: true, roadPast: true, softVerge: 'fine', road: { fine: true, dusty: true, ruts: .8, tone: 1.5 }, cardsM: 800, pieces: 9000,
+  look: { label: 'Moonlight', cleared: true, sun: [8, 88], sky: 'low-clear', night: 1, skyK: .42, lamp: 0, aurora: [0, 0], exp: 3.7, key: .085, sat: .92, con: 1.08, haze: 1.2, fill: 1.5, mist: .6, mistH: 14, lo: [.94, 1, 1.10], hi: [1.04, 1, .96] },
+  moon: { fromM: 0, toM: 7000, az: 88, el: [2, 8], size: 4.6, glow: 1.6, bright: 3 }, fogSky: { heightM: 60, reachM: 500, bank: 11 },
   ground: { turf: '#5c5a34', dry: '#7a6a40', wood: '#5a4426', soil: '#5a4a36', gully: 0, ledge: 0, town: [0, 0] }, under: { grass: .8, tall: .5, shrub: 0, sage: 0, fern: 0, flower: 0, stones: .15 } };

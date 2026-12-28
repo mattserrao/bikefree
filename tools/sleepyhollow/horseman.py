@@ -149,5 +149,5 @@ def write(tris=(16000, 20000), far=(2600, 1900), name='horseman'):
         for q in S: T.append(q[1] + o); o += len(q[0])
         v, n, c, B, W, F = (np.concatenate([q[i] for q in S]) for i in (0, 2, 3, 4, 5, 6)); T = np.concatenate(T); w = np.round(W * 255).astype(int); w[:, 0] += 255 - w.sum(1)
         out[lod] = {'n': len(v), 'tris': len(T), 'p': b64(np.round(v * 8192).astype('<i2')), 'm': b64(np.round(np.clip(n, -1, 1) * 127).astype(np.int8)), 'c': b64(np.clip(np.round(c), 0, 255).astype(np.uint8)), 'b': b64(B.astype(np.uint8)), 'w': b64(np.clip(w, 0, 255).astype(np.uint8)), 'f': b64(np.round(F * 255).astype(np.uint8)), 'i': b64(T.astype('<u2'))}; assert len(v) < 65536; print(lod, len(v), 'corners', len(T), 'triangles')
-    f = os.path.join(ROOT, f'models/sleepyhollow/{name}.json'); os.makedirs(os.path.dirname(f), exist_ok=True); json.dump(out, open(f, 'w'), separators=(',', ':')); import gzip; print(os.path.getsize(f) // 1024, 'KB,', len(gzip.compress(open(f, 'rb').read(), 9)) // 1024, 'KB zipped')
+    f = os.path.join(ROOT, f'models/sleepyhollow/{name}.json'); os.makedirs(os.path.dirname(f), exist_ok=True); json.dump(out, open(f, 'w'), separators=(',', ':')); import gzip; print(os.path.getsize(f) // 1024, 'KB,', len(gzip.compress(open(f, 'rb').read(), 9, mtime=0)) // 1024, 'KB zipped')
 if __name__ == '__main__': write()
