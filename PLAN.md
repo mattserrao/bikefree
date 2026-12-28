@@ -4905,12 +4905,21 @@ Second route of the list. One session, no subagents. Scripts: `tools/london/` (g
 - **New, off unless a scene asks:** `iceBreaks`, `groundMesh.abreast` (no land through the walls of steep stacked legs), `iceTongues[].fineM`, `crackK`, `bandK`, `raceDay.kom[].arch: false`. Black-nosed sheep, marmots, broken granite and a cattle grid in `tools/furka/street_kit.py`.
 - Review 22/30 before its fixes, own score 27/30 after them. **Left:** the falling ice stands out little from the wall behind it, the brook at km 4.9 looks a bit flat, 1.2 km without anything large in the ride check (it does not count the walls).
 
-## v1.167.1 — the velodrome: four faults mended (branch `velodrome-fixes-test`, 28 Dec)
+## v1.169.0 — the velodrome: four faults mended (branch `velodrome-fixes-test`, 28 Dec)
 Owner's list after riding v1.167.0, and what was behind each:
 - "infield bleachers don't make a lot of sense": the round stand in the east loop and the steps along the bridge's ramps are gone (about 2,000 fans who looked at tents and cars). In their place a garden round the hub (tables, small trees, strings of lamps); along the ramps sponsors' boards and a clipped hedge.
 - "bikers in the infield need to be the high quality model": `js/world/velodrome/peloton.js`. The rider's own model on the track bike, as many as needed in a few drawings, the pedalling read from a sheet of bone matrices, each in his team's colours; the parked bikes and those on the cars too. Light and phones keep the simple figures.
 - "scoreboards clip into bleacher stands": the great screens hang over the track 130 m out (were 157), 20 × 10 m (27 × 13.5), clear of fans, roof and riders (a test keeps watch).
 - "people transitioning from sitting to other positions is jarring": the lower body jumped half way, feet slid back, and at a part-full roar a fifth of the hall stuck half way up. Now they bend forward with their feet in place, straighten, then lift their arms, in some two seconds at any riding speed; the photographs of those far off melt into each other over ten steps (`crowd.js` fanPose, rise; `crowd-cards.js`).
+
+## v1.168.0 — Twelve Apostles, second round *(branch `treat-apostles-test`)* ✅
+**Goal:** the weakest route of the review round (17/30) made worth riding: cliffs and sea at the road, late sun into sunset.
+- [x] The coast brought to the road (`tools/apostles/coastline.py`, `cliffs.py`); the road's line, length and climbs stay
+- [x] Sculpted cliffs, 44 sea stacks and two arches in one packed file (`rock_kit.py`)
+- [x] An Apostle that collapses as you ride past (new, off unless a scene asks: `stackFall`), whales close in (`breach.glow`)
+- [x] Marsh with a hide, surf beaches, Gibson Steps, a timber bridge, the wreck of the Loch Ard, Port Campbell's bay at sunset
+- [x] Independent review 24/30 before its points were fixed
+- Not checked: real motion, frame rate, sound, a real phone
 
 ## v1.167.0 — the velodrome as on television (branch `velodrome-broadcast-test`, 28 Dec)
 Owner: "There is a lot of room for higher demanding graphics. With a closed circuit indoors, we have the opportunity to push the boundaries of the game engine." His choices: a realistic television look; a top setting for strong computers; a track bike in the velodrome only; the track's shape and lap length untouched; small flashes allowed; fewer triangles in the crowd with a better effect.
