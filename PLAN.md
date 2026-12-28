@@ -4905,6 +4905,17 @@ Second route of the list. One session, no subagents. Scripts: `tools/london/` (g
 - **New, off unless a scene asks:** `iceBreaks`, `groundMesh.abreast` (no land through the walls of steep stacked legs), `iceTongues[].fineM`, `crackK`, `bandK`, `raceDay.kom[].arch: false`. Black-nosed sheep, marmots, broken granite and a cattle grid in `tools/furka/street_kit.py`.
 - Review 22/30 before its fixes, own score 27/30 after them. **Left:** the falling ice stands out little from the wall behind it, the brook at km 4.9 looks a bit flat, 1.2 km without anything large in the ride check (it does not count the walls).
 
+## v1.168.0 — half the graphics card's work (branch `performance-test`, 28 Dec)
+Owner: "Create a performance-test branch and work on your suggested fixes 1-4", measured on his M4 Air with no frame-rate cap: Mount Olympus, Pittsburgh Highlights, the velodrome.
+- **The sun's shadow lookup** (`js/world/render-core.js`): three's loop over the two shadow maps written out, the depth map's one level named. The same samples, the same picture; on Olympus a third of a frame. Every route in the engine has it.
+- **1 Texture filtering:** anisotropy 8 → 4 on High, 2 on Balanced and Light (`LEVEL.aniso`).
+- **2 Smoothing:** Balanced two samples a pixel (was four). High keeps four: two saved about 1 ms and broke the grass into specks; it is now the first thing High gives up when frames run slow (`EASE`).
+- **3 Ground:** a layer is read only where it weighs (second copy of a texture, litter, far woods, town plots, fine rock far off, shore, far slope); each layer's mean is a number, not a dozen reads a pixel (`uMeanA`).
+- **4 Shadows:** the map without its colour layer nobody read (75 MB a frame at High); the far map every 4th frame.
+- The velodrome is unchanged: nothing of 1–4 gave more than noise there but fewer samples, and it draws at about 140 fps uncapped.
+- `tools/perf/ab.html`: two versions side by side on a real graphics card, drawn in turns, uncapped, with the picture compared.
+- Numbers: Project doc claude/performance-test-results-2026-12-28.md. Not checked: a ride by eye, the Windows PC, a phone.
+
 ## v1.167.0 — the velodrome as on television (branch `velodrome-broadcast-test`, 28 Dec)
 Owner: "There is a lot of room for higher demanding graphics. With a closed circuit indoors, we have the opportunity to push the boundaries of the game engine." His choices: a realistic television look; a top setting for strong computers; a track bike in the velodrome only; the track's shape and lap length untouched; small flashes allowed; fewer triangles in the crowd with a better effect.
 - **Everyone (Balanced and High; most of it on Light too):** a new crowd: figures near by, pictures of those same figures further off (no change of person or clothes on the way), about half the triangles; the hall's bounce light traced beforehand (`tools/velodrome/light`, `models/velodrome/light.gz.bin`, 480 KB; not on Light and phones); track bike with one gear and no brakes, aero helmet (`js/world/rider-track.js`); grain, brushing and stains on wood, metal and concrete; LED barriers whose adverts change and colour the boards; a light that runs ahead of you through the tunnel; beams in the haze without edges, two follow spots; the hall builds lap by lap (`heatOf`).
