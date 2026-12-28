@@ -1,0 +1,44 @@
+#!/usr/bin/env python3
+"""Sleepy Hollow's own models, in numpy, three levels each: the open plank bridge, the white stone church. y up, front −z. [sleepy hollow, 28 Dec 2026]
+  python3 tools/sleepyhollow/kit.py      → models/sleepyhollow/hollow.json"""
+import math, os, sys
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); sys.path[:0] = [os.path.join(ROOT, q) for q in ('tools', 'tools/falls', 'tools/pghoakland', 'tools/linncove')]
+from pittsburgh_kit import M
+import importlib.util
+_s = importlib.util.spec_from_file_location('lc_kit', os.path.join(ROOT, 'tools/linncove/kit.py')); lc = importlib.util.module_from_spec(_s); _s.loader.exec_module(lc)
+PLANK, PLANKD, BEAM, STONE, STONED, WALL, WALLD, SHAKE, TRIM, LIT = '#a08c70', '#85735a', '#6e5c46', '#8f8b84', '#6b6862', '#e4dfd0', '#c9c2b0', '#5c5348', '#f1ede0', '#ffc46a'
+LONG, WIDE = 24.0, 6.4      # the bridge: its deck is what is ridden on (scene road.floorM leaves the road out)
+
+
+def bridge(far):
+    m = M(7); n = (80, 40, 1)[far]; w = LONG / n
+    for i in range(n): k = lc.R01(i); m.box(0, -.12 + .012 * (k - .5) * (far == 0), -LONG / 2 + w * (i + .5), WIDE + .25 * (k - .5) * (far == 0), .12, w * (.955 if far < 2 else 1), lc.hue(PLANK, PLANKD, k))
+    for x in (-2.7, -.9, .9, 2.7): m.box(x, -.52, 0, .28, .40, LONG - .4, BEAM)
+    for x in (-1, 1):
+        N = 9
+        for i in range(N): z = -LONG / 2 + .5 + (LONG - 1) * i / (N - 1); m.box(x * (WIDE / 2 + .02), -.5, z, .20, 1.72, .20, BEAM, yaw=.04 * (lc.R01(i + 3) - .5)); m.rod((x * (WIDE / 2 + .75), -.5, z), (x * (WIDE / 2 + .08), .75, z), .06, .05, 5, BEAM) if i % 2 and far < 2 else None
+        for y, h in ((1.02, .15), (.52, .13)): m.box(x * (WIDE / 2 - .10), y, 0, .09, h, LONG - .5, PLANK)
+    for z in (-1, 1):      # stone at both banks, down into the brook's bed
+        for j in range(5 if far < 2 else 1): h = 4.2 / (5 if far < 2 else 1); m.box(.06 * math.sin(j * 5), -.52 - h * (j + 1), z * (LONG / 2 - .9), WIDE + 1.6 + .14 * math.sin(j * 7), h * .97, 1.7 + .1 * j, lc.hue(STONE, STONED, lc.R01(j)))
+    return m
+
+
+def church(far):
+    """rough white walls, a gambrel roof of shakes, an open eight-sided belfry with its vane at the west end; the door looks at −z"""
+    m = M(9); W, L, H = 10.4, 16.5, 5.4; x, z = W / 2, L / 2; m.box(0, -2.5, 0, W + .5, 2.9, L + .5, STONE); m.box(0, 0, 0, W, H, L, WALL)
+    P = [(-x - .45, H - .15), (-x * .60, H + 3.3), (0, H + 5.0), (x * .60, H + 3.3), (x + .45, H - .15)]
+    for (a, b), (c, d) in zip(P, P[1:]): m.quad((a, b, z + .45), (c, d, z + .45), (c, d, -z - .45), (a, b, -z - .45), SHAKE, both=True)
+    for s in (-1, 1):
+        Q = [(-x, H), (-x * .60, H + 3.25), (0, H + 4.9), (x * .60, H + 3.25), (x, H)]
+        for (a, b), (c, d) in zip(Q, Q[1:]): m.quad((a, H, s * z), (c, H, s * z), (c, d, s * z), (a, b, s * z), WALLD if far < 2 else WALL, both=True)
+        for i in range(3):
+            q = -z + L * (i + .8) / 3.4; m.box(s * (x + .02), 1.5, q, .10, 2.7, 1.5, LIT, glow=1); m.lathe(s * (x + .02), 4.2, q, [(.75, -.05), (.75, .05)], 14, LIT, glow=1, axis=(1, 0, 0)) if far < 2 else None
+            if far == 0: [m.box(s * (x + .09), 1.5, q + d, .06, 3.2, .06, TRIM) for d in (-.75, -.25, .25, .75)]; [m.box(s * (x + .09), 1.5 + h, q, .06, .06, 1.5, TRIM) for h in (.0, .9, 1.8, 2.7)]
+    m.box(0, 0, -z - .06, 2.0, 3.0, .14, '#5a2f22'); m.box(0, 3.0, -z - .06, 2.0, .7, .12, LIT, glow=1); m.box(0, 0, -z - 1.0, 3.2, .3, 2.0, STONE); y = H + 4.0; o = -z + 2.2
+    m.box(0, y - .4, o, 2.5, 1.6, 2.5, WALL); s = 8
+    for i in range(s): a = i / s * 6.2832; m.rod((math.cos(a) * 1.05, y + 1.2, o + math.sin(a) * 1.05), (math.cos(a) * 1.05, y + 3.0, o + math.sin(a) * 1.05), .09, .09, 5, TRIM)
+    m.lathe(0, y + 1.1, o, [(1.3, 0), (1.3, .15)], s, TRIM); m.lathe(0, y + 2.95, o, [(1.5, 0), (1.35, .15), (.95, .9), (.45, 2.1), (.06, 3.4)], s, SHAKE); m.lathe(0, y + 1.9, o, [(.05, .55), (.24, .42), (.32, .1), (.46, -.12)], 10, '#7a6a3c'); m.rod((0, y + 6.2, o), (0, y + 7.6, o), .04, .03, 5, '#c9a24a'); m.box(0, y + 7.0, o, .05, .38, 1.1, '#c9a24a'); return m
+
+
+KIT = {'sh_bridge': bridge, 'sh_church': church}
+if __name__ == '__main__': lc.write('sleepyhollow/hollow.json', KIT, 'Sleepy Hollow in the 1790s: the plank bridge, the old church — tools/sleepyhollow/kit.py')

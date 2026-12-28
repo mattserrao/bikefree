@@ -15,16 +15,16 @@
   },
   {
    "name": "The rearing horse",
-   "fromM": 9103.8,
-   "toM": 9183.8,
-   "lat": 41.09055494,
-   "lon": -73.85786285,
+   "fromM": 9083.8,
+   "toM": 9199.8,
+   "lat": 41.09059813,
+   "lon": -73.85787921,
    "topM": 2,
    "maxDeg": 165,
    "backM": 1.5,
-   "wideDeg": 2,
-   "easeM": 22,
-   "outM": 26
+   "wideDeg": -20,
+   "easeM": 24,
+   "outM": 34
   }
  ],
  "crownrange": [
