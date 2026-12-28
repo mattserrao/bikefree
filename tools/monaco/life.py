@@ -104,8 +104,10 @@ def stand(api):
 
 def apply(S, api):
     m_, E = api['m'], api['END']; T = S['street']; LL = lambda p: [round(float(v), 6) for v in plan.ll(*p)]; M = T['movers']
-    def line(cars, P, speed, y=.02, offset=0, **o): M.append({'kind': 'line', 'cars': cars, 'path': [LL(p) for p in P], 'y': y, 'speed': speed, 'offsetM': offset, 'restM': 30, **o})
+    def line(cars, P, speed, y=.02, offset=0, **o): M.append({'kind': 'line', 'cars': cars, 'path': [LL(p) for p in P], 'y': y, 'speed': speed, 'offsetM': offset, **{'restM': 30, **o}})
     line(['yb_tender'], [(-150, -90), (-60, -100), (60, -90), (120, -130), (170, -210)], 3.2); line(['yb_tender'], [(80, -330), (40, -240), (-90, -170), (-190, -60)], 2.8, offset=60); line(['yb_s2'], [(760, -420), (620, -120), (640, 180), (760, 460)], 2.2); line(['yb_s1'], [(520, -420), (700, -160), (780, 140)], 1.9, offset=120); line(['yb_2'], [(420, -520), (300, -160), (110, -110), (0, -170)], 2.4, offset=40); line(['yb_s2'], [(900, 520), (820, 160), (720, -260)], 2.0, offset=200)
+    ring = lambda x, y, a, b, t0, n=28: [(x + a * math.cos(t0 + 2 * math.pi * i / n), y + b * math.sin(t0 + 2 * math.pi * i / n)) for i in range(n + 1)]      # boats dressed with lamps go round in the open water of the basin; at the far side of its ring each begins again
+    for k, P, v, o in (('yb_2', ring(-70, -138, 36, 30, 0), 2.6, 0), ('yb_s1', ring(-70, -138, 24, 19, 0), 1.7, 60), ('yb_party', ring(28, -204, 30, 17, 0), 2.0, 0), ('yb_7', ring(60, -34, 26, 15, .5), 2.2, 20)): line([k], P, v, offset=o, restM=0)
     S['treeRows'] = []
     from italy_scenes import race
     S['raceDay'] = {**race(20, E, [], flags=[['h', '#c8202c', '#f7f5f0']] * 5 + [['h', '#f7f5f0']], words=['MONACO', 'ALLEZ', 'DAGHE'], seed=1929, heli=True), 'barriers': [], 'kmToGo': [], 'flammeRouge': False, 'banners': False, 'startM': None, 'paint': [], 'spray': False, 'fanShirts': ['#c8202c', '#f7f5f0', '#e2b04a'], 'ownLook': True, 'ownArch': 'all', 'labels': {'finish': 'ARRIV\u00c9E', 'flamme': 'DERNIER KM', 'km': '{n} KM', 'start': 'D\u00c9PART'}, 'cheers': ['ALLEZ !', 'DAGHE !', 'BRAVO !', 'ENCORE !']}

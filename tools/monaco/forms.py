@@ -98,7 +98,7 @@ def bloom(m, p, d, r, col, eye='#f4d46a', lite=False):
     d = np.array(d, float); d /= np.linalg.norm(d); u = np.cross(d, (0, 1, .02)); u /= np.linalg.norm(u) + 1e-9; v = np.cross(u, d); p = np.array(p, float); a0 = m.R.uniform(0, 1.2)
     if lite: m.add([p + d * r * .3] + [p + (u * math.cos(a0 + i * 1.2566) + v * math.sin(a0 + i * 1.2566)) * r for i in range(5)], [d] * 6, np.array([rgb(tint(col, .8))] + [rgb(col)] * 5), [k for i in range(5) for k in (0, 1 + i, 1 + (i + 1) % 5)] + [k for i in range(5) for k in (0, 1 + (i + 1) % 5, 1 + i)]); return
     V, C = [p + d * r * .10], [rgb(eye)]
-    for i in range(10): a = a0 + i * math.pi / 5; k = 1 if i % 2 == 0 else .46; V.append(p + (u * math.cos(a) + v * math.sin(a)) * r * k + d * r * (.22 if i % 2 == 0 else 0)); C.append(rgb(tint(col, 1.06 if i % 2 == 0 else .82)))
+    for i in range(10): a = a0 + i * math.pi / 5; k = 1 if i % 2 == 0 else .74; V.append(p + (u * math.cos(a) + v * math.sin(a)) * r * k + d * r * (.22 if i % 2 == 0 else 0)); C.append(rgb(tint(col, 1.04 if i % 2 == 0 else .90)))
     m.add(V, [d] * 11, np.array(C), [k for i in range(10) for k in (0, 1 + i, 1 + (i + 1) % 10)] + [k for i in range(10) for k in (0, 1 + (i + 1) % 10, 1 + i)])
 def flowers(m, x, y, z, r, n, cols, size=.075, sy=.85, low=-.25, lite=False):
     """n flowers over a round bush"""

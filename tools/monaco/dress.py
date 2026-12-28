@@ -62,18 +62,18 @@ def paint(W):
     for m in (DEVOTE + 42, MASSENET + 34, SQUARE + 84, TUN1 + 62, 2290, LAST + 46): [w(m, m + 2.6, -3.2 + 1.05 * j, -2.7 + 1.05 * j, white, step=2.6) for j in range(7)]
     Q = np.random.default_rng(29)
     for m, sd in ((DEVOTE, 1), (MASSENET, -1), (SQUARE + 6, 1), (MIRABEAU, 1), (HAIRPIN, -1), (PORTIER, 1), (CHICANE, -1), (TABAC, -1), (POOL, 1), (POOL + 190, -1), (RASCASSE, 1), (LAST, 1)):
-        for _ in range(3):
+        for _ in range(2):
             L = Q.uniform(16, 36); e = m - Q.uniform(4, 16); d0 = Q.uniform(-2.2, 2.4); d1 = d0 + sd * Q.uniform(.4, 1.4); M = np.linspace(e - L, e, 15)
             for g in (0, 1.25):
                 P = [((v - M[0]) / L, d0 + (d1 - d0) * ((v - M[0]) / L) ** 2 + g, .075 * math.sin(math.pi * min(1, .04 + (v - M[0]) / L)) ** .6 * Q.uniform(.75, 1.1), v) for v in M]      # (they swell and run out to nothing)
                 P[0] = (*P[0][:2], 0, P[0][3]); P[-1] = (*P[-1][:2], 0, P[-1][3])
                 for (_, da, wa, a), (_, db, wb, b) in zip(P, P[1:]):
-                    c = W.cell('rd', at(a)); c.look(W.UP, c.P(off(a, da - wa), height(a) + .017), c.P(off(b, db - wb), height(b) + .017), c.P(off(b, db + wb), height(b) + .017), c.P(off(a, da + wa), height(a) + .017), '#2e2e30', far=False)
+                    c = W.cell('rd', at(a)); c.look(W.UP, c.P(off(a, da - wa), height(a) + .017), c.P(off(b, db - wb), height(b) + .017), c.P(off(b, db + wb), height(b) + .017), c.P(off(a, da + wa), height(a) + .017), '#3f3f41', far=False)
 
 
 def garden(W):
     """the slope between the Casino and the first houses: lawns in steps, clipped hedges along the contours"""
-    A = rd.strip(SQUARE - 16, SQUARE + 200, -96, -7.6).difference(land.SQ.buffer(1)).union(rd.strip(SQUARE + 24, SQUARE + 70, -64, -9.6)).difference(land.foot(*land.CASINO, 66, 74, 3)).union(rd.strip(MIRABEAU - 50, HAIRPIN - 14, 7.6, 60)).difference(ROAD.buffer(7.6)); x0, y0, x1, y1 = A.bounds; s = 3.0; n = 0
+    A = rd.strip(SQUARE - 16, SQUARE + 200, -96, -7.6).difference(land.SQ.buffer(1)).union(rd.strip(SQUARE + 24, SQUARE + 70, -64, -9.6)).difference(land.foot(*land.CASINO, 66, 74, 3)).union(rd.strip(700, SQUARE - 20, -150, -67).difference(land.SQ.buffer(2))).union(rd.strip(MIRABEAU - 50, HAIRPIN - 14, 7.6, 60)).difference(ROAD.buffer(7.6)); x0, y0, x1, y1 = A.bounds; s = 3.0; n = 0
     for x in np.arange(x0, x1, s):
         for y in np.arange(y0, y1, s):
             if not A.contains(Point(x + s / 2, y + s / 2)): continue
@@ -106,6 +106,14 @@ def casino_gardens(W):
             if not land.SQ.buffer(-1.5).contains(Point(*mid)) or ROAD.distance(Point(*mid)) < 9.4: continue
             c = W.cell('gn', mid); q = [c.P(p, 43.62 + up) for p in P]; g = [c.P(p, 43.5) for p in P]; c.look(W.UP, *q, col); n += 1
             if up > .3: [c.look(tuple(np.sign(j - .5) * np.array(((P[0] - o)[0], 0, -(P[0] - o)[1]))), g[x], g[y], q[y], q[x], tint(col, .85)) for j, (x, y) in enumerate(((0, 1), (3, 2)))]
+    z = land.SQ.buffer(-3).difference(ROAD.buffer(15.2)).difference(Point(*o).buffer(24.5)).difference(land.foot(*land.CASINO, 66, 74, 13)).difference(land.foot(*land.HOTEL, 46, 24, 15)).difference(land.foot(*land.CAFE, 34, 16, 13)); s = 2.0; x0, y0, x1, y1 = z.bounds      # what is left of it: lawns behind a low hedge, gravel between
+    for x in np.arange(x0, x1, s):
+        for y in np.arange(y0, y1, s):
+            q = Point(x + s / 2, y + s / 2)
+            if not z.contains(q): continue
+            e = z.exterior.distance(q) if z.geom_type == 'Polygon' else min(g.exterior.distance(q) for g in z.geoms); c = W.cell('gn', (x, y)); P = [np.array(p) for p in ((x, y), (x + s, y), (x + s, y + s), (x, y + s))]; n += 1
+            c.look(W.UP, *[c.P(p, 43.76) for p in P], LAWN[int(x // 6 + y // 6) % 2])
+            if e < 1.5: X, Y, Z = c.P((x + s / 2, y + s / 2), 43.6); [M_.box(X, Y, Z, s, .62, s * .5, '#3f6a34') for M_ in c.m.values()]
     print('  casino gardens', n)
 LAWN = ('#6d9446', '#77a04e')
 
@@ -116,7 +124,7 @@ def frieze(W):
     a = 3 * math.ceil(TUN0 / 3) + 3; n = int((TUN1 - 4 - a) // 12); L = 6.0; k = 2.0; d = 5.96; G = lambda t: art.box(0, 0, L, 1.15); m = a
     sea = lambda i: [(G(0), '#17405e'), *[(art.wave(L, .9 - .24 * j, .05, 5), c) for j, c in enumerate(('#1f5878', '#2a7492', '#3a93a8'))], *[s for q in range(3) for s in fish(.9 + 2 * q + .4 * (i % 2), .30 + .22 * ((q + i) % 3), .42, ('#f0b83a', '#f7f5f0', '#e0705a')[(q + i) % 3])], *(art.boat(4.6, .80, .30, '#f3e6c8', '#c8202c') if i % 3 == 1 else [])]
     race = lambda i: [(G(0), '#8fc4cf'), (art.disc(L * .5, .74, .26, 8), '#f7f5f0'), (art.Polygon([(0, 0), (0, .60), (1.1, .84), (2.2, .52), (3.4, .70), (4.7, .44), (6, .60), (6, 0)]), '#5f8f86'), (art.wave(L, .26, .02, 6), '#2f8fa8'), (art.box(0, 0, L, .12), '#24282c'), *[s for q in range(3) for s in art.rider(1.0 + 2 * q, .12, .58, ('#c8202c', '#f0b83a', '#f07a24', '#1e3354')[(q + i) % 4], '#24282c')]]
-    town = lambda i: [(G(0), '#f2c9a0'), *[(art.box(.14 + .48 * j, .10, .14 + .48 * j + .40, .46 + .13 * ((j * 5 + i) % 4)), ('#e0705a', '#f3e6c8', '#e2a63c', '#d98a70', '#8fb8a8')[(j + i) % 5]) for j in range(12)], *[(art.box(.24 + .48 * j + .13 * q, .30, .24 + .48 * j + .13 * q + .06, .40), '#5a4a44') for j in range(12) for q in range(2)], (art.wave(L, .13, .02, 6), '#2f8fa8'), *art.palm(1.5, .06, .70, '#7a4a30', '#1f4a3c'), *art.palm(4.6, .06, .62, '#7a4a30', '#1f4a3c')]
+    town = lambda i: [(G(0), '#f2c9a0'), *[(art.box(.14 + .48 * j, .10, .14 + .48 * j + .40, .46 + .13 * ((j * 5 + i) % 4)), ('#e0705a', '#f3e6c8', '#e2a63c', '#d98a70', '#8fb8a8')[(j + i) % 5]) for j in range(12)], *[(art.Polygon([(.10 + .48 * j, y1), (.58 + .48 * j, y1), (.34 + .48 * j, y1 + .10)]), '#b85a3c') for j in range(12) for y1 in (.46 + .13 * ((j * 5 + i) % 4),) if (j + i) % 3], *[(art.box(.20 + .48 * j + .12 * q, y1, .20 + .48 * j + .12 * q + .055, y1 + .075), '#5a4a44' if (j + q) % 4 else '#f7e08a') for j in range(12) for q in range(3) for y1 in np.arange(.21, .40 + .13 * ((j * 5 + i) % 4), .13)], (art.wave(L, .13, .02, 6), '#2f8fa8'), *art.palm(1.5, .06, .70, '#7a4a30', '#1f4a3c'), *art.palm(4.6, .06, .62, '#7a4a30', '#1f4a3c')]
     dusk = lambda i: [(G(0), '#e2843c'), *art.rays(3.0, .30, 7, 30, '#f0a850'), (art.disc(3.0, .30, .42, 9), '#c8202c'), (art.wave(L, .34, .03, 6), '#8a3a5a'), (art.wave(L, .18, .03, 6), '#4a2a50'), *art.boat(1.2, .34, .55, '#f3e6c8', '#24282c'), *art.boat(4.9, .33, .40, '#f3e6c8', '#24282c')]
     for i in range(n):
         S_ = (sea, race, town, dusk)[min(3, i * 4 // n)](i); f = W.side(-1)(m + 6)
@@ -128,8 +136,8 @@ def frieze(W):
                 nn = np.cross(np.subtract(P[1], P[0]), np.subtract(P[2], P[0])); B_.setdefault((id(c), col), (c, []))[1].append(P if float(np.dot(nn, f)) >= 0 else [P[0], P[2], P[1]])
             for (_, col), (c, T) in B_.items(): weld(c.m[far], T, f, col, .10)
         m += 12
-    e = lambda q: _mix(((0, '#58c8e8'), (.34, '#7ad8c8'), (.62, '#ff8a6a'), (1, '#ffc45a')), (q - TUN0) / (TUN1 - TUN0))
-    W.band('tu', TUN0 + 2, TUN1 - 1, 5.9, 5.9, 3.52, 3.66, e, want=W.side(-1), glow=1); W.band('tu', TUN0 + 2, TUN1 - 1, 5.9, 5.98, 3.52, 3.52, e, want=(0, -1, 0), glow=1)
+    e = lambda q: _mix(((0, '#1488d8'), (.34, '#18b89c'), (.62, '#f0482c'), (1, '#f09018')), (q - TUN0) / (TUN1 - TUN0))
+    W.band('tu', TUN0 + 2, TUN1 - 1, 5.9, 5.9, 3.52, 3.66, e, want=W.side(-1), glow=.55); W.band('tu', TUN0 + 2, TUN1 - 1, 5.9, 5.98, 3.52, 3.52, e, want=(0, -1, 0), glow=.55)
 def fish(x, y, k, col):
     from . import art
     return [(art.affinity.scale(art.disc(x, y, .20 * k, 6), 1.7, 1), col), (art.Polygon([(x - .28 * k, y), (x - .56 * k, y + .19 * k), (x - .50 * k, y), (x - .56 * k, y - .19 * k)]), col), (art.disc(x + .20 * k, y + .04 * k, .035 * k, 3), '#24282c')]

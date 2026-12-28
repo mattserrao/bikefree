@@ -26,7 +26,8 @@ def dress(S):
     S['place'] = []; S['boards'] = []; S['streetFurniture'] = False
     from region_kit import sight
     S['sights'] = [sight(n, *(round(float(v), 6) for v in plan.ll(*p)), topM=t, wideM=w) for n, p, t, w in SIGHTS]
-    S['finishView'] = {**{k: v for k, v in FINISH_VIEW.items() if k != 'viewDeg'}, 'bearingDeg': 352, 'side': 'right', 'pushM': 15, 'liftM': 7, 'pitchDeg': 3, 'arcM': 6, 'arcUpM': 3, 'clearM': 60}; S['preview'] = {'positionM': round(m(SQUARE - 60)), 'camera': 'chase'}
+    FIN = 112      # over the harbour, its yachts and the pool's bends, the Rock at the right
+    S['finishView'] = {**{k: v for k, v in FINISH_VIEW.items() if k != 'viewDeg'}, 'bearingDeg': FIN, 'side': 'right', 'pushM': 12, 'liftM': 19, 'pitchDeg': -7, 'arcM': 6, 'arcUpM': 3, 'clearM': 60, 'swingS': 7, 'holdS': 6}; S['preview'] = {'positionM': round(m(SQUARE - 60)), 'camera': 'chase'}
     api = dict(END=E, m=m)
     for part in ('road', 'city', 'life'):
         try: q = importlib.import_module(f'monaco.{part}')

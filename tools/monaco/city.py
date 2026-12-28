@@ -6,7 +6,7 @@ from . import forms, houses, land, plan, rd, sights, things, ways
 from .land import CAFE, CASINO, HOTEL, foot, ground, stand as standing
 from .rd import CHICANE, DEVOTE, END, HAIRPIN, LAST, MASSENET, MIRABEAU, POOL, PORTIER, RASCASSE, ROAD, SQUARE, TABAC, TUN0, TUN1, at, find, height, off, way
 SIZE = forms.SIZE; T_ = ways.QTOP; R = random.Random(1929); ITEMS, SEATS = [], []
-WALL_ = ['#f6e7c8', '#efc27a', '#e8a184', '#f7efe0', '#eab07e', '#e9b5a4', '#f4d694', '#dd9468', '#f0cbb4', '#f3dcb0', '#e6a45c', '#cddcd0']; ROCK_ = ['#f0b98a', '#e89a78', '#f4d08c', '#f2c3b0', '#e8b06a', '#f5dcb0', '#d98a70', '#f3e2c4']; PALE = ['#f7f0e2', '#f2d9b8', '#eec3a2', '#f3dfae', '#e6cfc0', '#f0b898', '#ecd8c4', '#dfe0d2']
+WALL_ = ['#f6e7c8', '#ecc890', '#e8a184', '#f7efe0', '#eab07e', '#e9b5a4', '#f2dcac', '#dd9468', '#f0cbb4', '#f3dcb0', '#e6a45c', '#cddcd0']; ROCK_ = ['#f0b98a', '#e89a78', '#f4d08c', '#f2c3b0', '#e8b06a', '#f5dcb0', '#d98a70', '#f3e2c4']; PALE = ['#f7f0e2', '#f2d9b8', '#eec3a2', '#f3dfae', '#e6cfc0', '#f0b898', '#ecd8c4', '#dfe0d2']
 N8 = lambda v: np.array(v, float) / np.hypot(*v)
 
 
