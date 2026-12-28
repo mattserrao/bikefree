@@ -19,4 +19,9 @@ def apply(S, api):
     for m, l, n, t in ((23410, 11.5, 'barca1', 25), (23428, 12, 'mesas', 180), (23446, 11, 'macetas', 0), (23462, 12, 'barca0', 45), (23478, 11, 'redes', 0), (23492, 12, 'barca1', 60), (23510, 11.5, 'barca0', 15), (23330, 12, 'barca1', 40)): put(S, n, m, 'right', l, rot=t)
     x, z = W.plan(END, 0); fx, fz = W.FX[-1], W.FZ[-1]
     for a, r, k, n, y in ((330, 6, .9, 'grande', -4), (372, -30, .75, 'mediana', -4), (560, 170, 1.0, 'mediana', -4), (600, 205, 1.0, 'menuda', -4)): B.rock(S, n, x + fx * a - fz * r, z + fz * a + fx * r, y, a * 3 + r, k)
+    # where the road ends: a flagged lookout with a low wall, a bench and a lamp (the marked lane ran straight on into the sea)
+    at = B.square(S, END, 2, 3, lat=-10, up=.07); h = W.head(END); g = lambda f, r: (x + fx * f - fz * r, z + fz * f + fx * r)
+    for y in (-.02, -1.75):      # (a second course under it: the ground falls away to the water)
+        [B.pin(S, 'mc_muro', *g(10.2, r), at(10) + y, h, foot=False) for r in (-12, -6, 0, 6, 12)]; [B.pin(S, 'mc_muro', *g(f, r), at(f) + y, h + (90 if r > 0 else -90), foot=False) for f in (7, 1, -5) for r in (-15, 15)]
+    [B.pin(S, n, *g(f, r), at(f), h + t, foot=False) for n, f, r, t in (('banco', 8.6, -4.5, 180), ('banco', 8.6, 4.5, 180), ('farol', 8.8, 0, 0), ('macetas', 8.7, -9, 0), ('macetas', 8.7, 9, 0))]
     S['treeRows'] += [{'fromM': 23200, 'toM': 23510, 'everyM': 21, 'lateralM': 17, 'latToM': 34, 'sides': 'left', 'species': ['palmizio0'], 'scale': .95, 'gap': .1}, {'fromM': 22140, 'toM': 23160, 'everyM': 44, 'lateralM': 16, 'latToM': 70, 'sides': 'left', 'species': ['palmizio0'], 'scale': .85, 'gap': .2}]
