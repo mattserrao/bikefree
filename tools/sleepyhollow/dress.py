@@ -10,7 +10,7 @@ GLOW = {'sh_rope': (12, .8), 'sh_overroad': (13, .85), 'sh_stonehouse': (15, .8)
 _x = lambda a, b: dict(zip(('lat', 'lon'), way.ll(a, b)))
 
 
-def light(x, y, r, p=.8, color='#ffb765'): LIGHTS.append({**_x(x, y), 'r': r, 'color': color, 'p': p})
+def light(x, y, r, p=.8, color='#ffc68a'): LIGHTS.append({**_x(x, y), 'r': r, 'color': color, 'p': p})
 def yaw(v): return math.degrees(math.atan2(-v[0], v[1])) % 360      # a model's front (−z) towards the plan's vector v
 def put(asset, m, right, face='road', turn=0, scale=1.0, up=0.0, lit=None, keep=None, **o):
     """a thing at plan metre m, so many metres right of the road's middle (− left); face: road | along | away | a point (x, y)"""
@@ -59,6 +59,8 @@ def hudson():
     S = [(-1105, -2380, 200, 1.0), (-1260, -2150, 170, 1.0), (-1085, -1930, 185, 1.05), (-1330, -1700, 20, 1.0), (-1120, -1480, 190, 1.0), (-1230, -1190, 175, 1.0), (-1075, -1010, 200, .9), (-1500, -2420, 160, 1.05), (-1560, -1360, 190, 1.05)]
     for x, y, d, k in S: x += 122; k *= 1.2; at('sh_sloop', x, y, d, k, y=-.15); light(x, y, 26, .5)
     put('sh_cordwood', 2296, 10.5); put('sh_boulders', 2640, -13); put('sh_boulders', 2920, 14); put('sh_fallen', 3230, 14, 'along', 10)
+    put('sh_redhouse', 1986, 20, turn=10); lamp(1972, 7.0); run('sh_rail', 1900, 1960, 8.6, 6); put('sh_well', 2010, 12); folk(1978, 8.8, 4, 'greet', 1.3, 4); [put('sh_corn', 1800 + 6 * i, q) for i in range(12) for q in (11, 13, 15)]
+    y1 = -1330.; s1 = float(np.interp(y1, *np.array(sorted((b, a) for a, b in land.RIVER)).T)); at('sh_dock', s1 - 4, y1, 90, y=1.0); at('sh_sloop', s1 - 16, y1 - 6.4, 84, 1.0, y=-.15); at('sh_lantern', s1 + 7, y1 + 3, 40, 1.2); light(s1 - 14, y1, 18, .5); at('sh_tanhouse', s1 + 20, y1 + 17, yaw((-.2, -1)), .85)
     # the landing: a jetty from the bank, a storehouse, barrels, a lamp at its end
     y0 = -1905.; sx = float(np.interp(y0, *np.array(sorted((b, a) for a, b in land.RIVER)).T)); [at('sh_dock', sx - 4 - 18 * i, y0, 90, y=1.0) for i in range(2)]; at('sh_sloop', sx - 34, y0 - 6.5, 90, 1.15, y=-.15); light(sx - 30, y0, 20, .6); at('sh_tanhouse', sx + 26, y0 + 20, yaw((-.2, -1)), .95); at('sh_lantern', sx + 9, y0 + 4, 40, 1.2); at('sh_wagon', sx + 22, y0 - 10, 70); PEOPLE.append({'atM': 0, 'at': way.ll(sx + 16, y0 + 1), 'yM': 1.7, 'faceDeg': 90, 'side': 'right', 'lat': [9, 15], 'alongM': 4, 'count': 4, 'pose': 'talk', 'face': 'around'})
     m = plan.find(-800, -1905); put('sh_whitehouse', m + 46, 24); lamp(m - 6, -6.6); lamp(m + 30, 6.8); folk(m + 36, 8.8, 5, 'greet', 1.6, 5); put('sh_jacks', m + 22, 7.6); put('sh_signpost', m - 14, -7.2, 'along')
@@ -106,7 +108,7 @@ def chase():
     C, B = plan.CHASE, plan.BRIDGE
     run('sh_broken', C + 60, C + 230, 8.8, 5); run('sh_wall', C + 300, C + 470, 9.0, 5); put('sh_gate', C + 250, 8.8); put('sh_wagon', C + 392, -12.5, 'along', 150, tilt=False); put('sh_jack', C + 398, -9.6); run('sh_wall', C + 480, C + 660, -9.6, 5); put('sh_ruin', C + 560, 24, turn=12)
     for i in range(26): put('sh_shock', C + 720 + (i % 9) * 17 + 5 * R.random(), -(13 + (i // 9) * 12 + 4 * R.random()), turn=360 * R.random(), scale=round(.95 + .3 * R.random(), 2))
-    [run('sh_corn', C + 905, C + 1070, q, 6) for q in (-9.6, -11.6, -13.6, -15.6)]; put('sh_snag', C + 1150, 13.5, plan.at(C + 1120)); put('sh_boulders', C + 1205, -14.5, scale=1.2); put('sh_fallen', C + 1262, -15, 'along', 8); put('sh_boulders', C + 620, 13.5)
+    [run('sh_corn', C + 905, C + 1070, q, 6) for q in (-9.6, -11.6, -13.6, -15.6)]; put('sh_snag', C + 1150, 13.5, plan.at(C + 1120)); put('sh_boulders', C + 1205, -14.5, scale=1.2); put('sh_wallfaces', C + 1262, -9.6); put('sh_fallen', C + 1300, -15, 'along', 8); put('sh_boulders', C + 620, 13.5)
     run('sh_rail', C + 700, C + 880, -9.4, 6); put('sh_scarecrow2', C + 806, -12, plan.at(C + 770), scale=1.75, keep=5); put('sh_signpost', C + 930, -7.4, 'along')
     pass; run('sh_wall', C + 1230, C + 1330, 8.8, 5); run('sh_wall', C + 1360, B - 190, 8.8, 5); run('sh_rail', B - 130, B - 26, 8.2, 6); lamp(B - 34, 5.6)
 
@@ -118,8 +120,9 @@ def home():
     # houses along the lane and round the green at its end
     F = ['sh_whitehouse', 'sh_stonehouse', 'sh_redhouse', 'sh_greyhouse', 'sh_tanhouse']
     for i, m in enumerate(np.arange(B + 214, E - 186, 37)): put(F[(i * 2) % 5], m, -(16 + 3 * R01(i)), turn=8 * (R01(i + 2) - .5)) if i != 7 else put('sh_barn', m, -26)
+    put('sh_greyhouse', E - 196, -20); put('sh_whitehouse', E - 152, -22, turn=10); put('sh_redhouse', E - 112, -24, turn=14)
     for i, m in enumerate(np.arange(B + 236, E - 8, 26)): lamp(m, -6.0 if i % 2 else 6.0)
-    for m in (B + 250, B + 400, B + 530, E - 118, E - 62, E - 14): put('sh_overroad', m, 0, 'along')
+    for m in (B + 250, B + 400, B + 530, E - 118, E - 62, E - 34): put('sh_overroad', m, 0, 'along')
     put('sh_jacks', B + 300, -7.6); put('sh_pumpkins', B + 362, -8.0, scale=1.2); put('sh_well', B + 306, -12); put('sh_wagon', B + 440, 11, 'along', 10); put('sh_table', E - 96, -10.5); put('sh_table', E - 78, -10.2); put('sh_rope', E - 86, -14.4, 'road'); put('sh_wallfaces', E - 34, -8.6); put('sh_pumpkins', E - 50, 8.2, scale=1.3); put('sh_jacks', E - 24, 7.8)
     for i, m in enumerate(np.arange(B + 226, E - 2, 20.5)):
         for q in (-1, 1): folk(m + 5 * q, q * 7.3, int(4 + 6 * min(1, (m - B - 200) / 420)), 'greet', 1.4, 9, kids=.2, lamps=.45)
@@ -130,7 +133,7 @@ def home():
     for i in range(16): q = p + u * (-1.4 + 3.2 * i); at('sh_steps', *q, yaw(-u), y=round(max(g(q), plan.height(E) - .1) + (.02 if i > 1 else -.05), 2))
     for i in range(7): [at('sh_lantern', *(p + u * (3 + 7 * i) + n * s * 3.6), yaw(-n * s), 1.0) for s in (-1, 1)]
     for s in (-1, 1):
-        for k, c in ((8, 9), (20, 9), (32, 8)): q = p + u * k + n * s * 6.2; PEOPLE.append({'atM': 0, 'at': [round(v, 8) for v in plan.ll(*q)], 'yM': round(g(q) + .02, 2), 'faceDeg': round(math.degrees(math.atan2(*(-u * .8 - n * s))) % 360, 1), 'side': 'right', 'lat': [11, 13], 'alongM': 4.6, 'count': c, 'pose': 'greet', 'face': 'road', 'lamps': .5, 'kids': .2})
+        for k, c in ((4, 9), (11, 11), (20, 11), (31, 9)): q = p + u * k + n * s * 5.6; PEOPLE.append({'atM': 0, 'at': [round(v, 8) for v in plan.ll(*q)], 'yM': round(g(q) + .02, 2), 'faceDeg': round(math.degrees(math.atan2(*(-u * .8 - n * s))) % 360, 1), 'side': 'right', 'lat': [11, 13], 'alongM': 4.6, 'count': c, 'pose': 'greet', 'face': 'road', 'lamps': .5, 'kids': .2})
 
 
 def country():
@@ -145,7 +148,7 @@ def country():
     F = ['sh_stonehouse', 'sh_whitehouse', 'sh_greyhouse', 'sh_redhouse', 'sh_tanhouse']
     for i, (m, r) in enumerate(((420, 150), (500, -170), (700, 170), (980, -120), (1330, 120), (1620, 150), (2080, 120), (2480, 140), (2860, 110), (3420, 130), (4120, 120), (4360, 160), (4690, -110), (4780, 130), (5560, 110), (5700, -120), (6020, -110))): put(F[i % 5], m, r, turn=30 * (R01(i) - .5)); put('sh_barn', m + 26, r * 1.12, scale=.85, turn=50 * R01(i + 2), lit=False) if i % 2 else None
     H = lambda m, r, kind, n, **o: HERDS.append({'atM': way.m(m), 'side': 'left' if r < 0 else 'right', 'lat': abs(r), 'kind': kind, 'count': n, 'spreadM': 11, **o})
-    H(536, 24, ['sheep', 'sheepSuffolk'], 9); H(1060, 24, ['angus', 'jersey'], 5); H(1690, 22, ['sheep'], 10); H(2380, 22, ['angus', 'hereford'], 6); H(2940, 24, ['sheepSuffolk', 'sheep'], 9); H(3360, 20, ['horseBay', 'horseChestnut'], 3); H(4250, -17, ['goose', 'gooseGrey'], 9, spreadM=6, scale=1.5); H(4600, -22, ['sheep'], 9); H(5520, 20, ['jersey', 'angus'], 4); H(236, -20, ['horseBay', 'horseGrey'], 3, spreadM=5)
+    H(536, 24, ['sheep', 'sheepSuffolk'], 9); H(1060, 24, ['angus', 'jersey'], 5); H(1690, 22, ['sheep'], 10); H(2380, 22, ['angus', 'hereford'], 6); H(1840, -19, ['sheep', 'sheepSuffolk'], 9); H(2940, 24, ['sheepSuffolk', 'sheep'], 9); H(3360, 20, ['horseBay', 'horseChestnut'], 3); H(4250, -17, ['goose', 'gooseGrey'], 9, spreadM=6, scale=1.5); H(4600, -22, ['sheep'], 9); H(5520, 20, ['jersey', 'angus'], 4); H(236, -20, ['horseBay', 'horseGrey'], 3, spreadM=5)
 HERDS = []
 R01 = lambda k: (k * .6180339 + .137) % 1
 

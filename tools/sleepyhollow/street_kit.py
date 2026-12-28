@@ -153,7 +153,7 @@ def wall(far):
     m.box(0, -.6, 0, 5.0, 1.45, .42, '#4c4841')
     for j in range(4):
         x = -2.5
-        while x < 2.47: w = min(2.5 - x, R.uniform(.32, .75)); c = tint('#8a857a', R.uniform(.74, 1.16)); m.box(x + w / 2, -.18 + j * .28, 0, w - .025, .265, .60 + R.uniform(-.05, .06), c, yaw=R.uniform(-.03, .03)); x += w
+        while x < 2.47: w = min(2.5 - x, R.uniform(.32, .75)); c = tint('#847d70', R.uniform(.84, 1.10)); m.box(x + w / 2, -.18 + j * .28, 0, w - .025, .265, .60 + R.uniform(-.05, .06), c, yaw=R.uniform(-.03, .03)); x += w
     return m
 @thing('sh_shock', 420, .6)
 def shock(far):
