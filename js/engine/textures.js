@@ -63,16 +63,18 @@ const NOISE = /* glsl */`${LIB} void main(){ vec4 c = cell(warp(vUv, 8, .06, 4),
 
 /** Draws them all. → { alb, nrm (texture arrays), noise, noisePx, dispose() }. later: the textures are there at once but drawn when their shaders
  *  are built, and the noise read back without waiting on the graphics card: noisePx and the pictures are there once `ready` (a promise) is kept. */
-export function makeTextures(renderer, S = 1024, { kind = 0, layers = 6, later = false } = {}) {
+export function makeTextures(renderer, S = 1024, { kind = 0, layers = 6, later = false, aniso = 8 } = {}) {
   const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), scene = new THREE.Scene(), quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)); quad.frustumCulled = false; scene.add(quad);
   const mat = (fragmentShader, uniforms = {}) => new THREE.ShaderMaterial({ vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }', fragmentShader, uniforms, depthTest: false, depthWrite: false });
   const opt = { depthBuffer: false, wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter };
-  const hrt = new THREE.WebGLRenderTarget(S, S, { ...opt, type: THREE.HalfFloatType }), arr = () => { const t = new THREE.WebGLArrayRenderTarget(S, S, layers, opt); t.texture.anisotropy = 8; return t; };
+  const hrt = new THREE.WebGLRenderTarget(S, S, { ...opt, type: THREE.HalfFloatType }), arr = () => { const t = new THREE.WebGLArrayRenderTarget(S, S, layers, opt); t.texture.anisotropy = aniso; return t; };
   const A = arr(), N = arr(), noise = new THREE.WebGLRenderTarget(512, 512, opt);
   const L = { value: 0 }, Kd = { value: kind }, H = { value: hrt.texture }, K = { value: 1 }, mh = mat(HEIGHT, { uLayer: L, uKind: Kd }), ma = mat(ALBEDO, { uLayer: L, uH: H, uKind: Kd }), mn = mat(NORMAL, { uLayer: L, uH: H, uK: K }), mo = mat(NOISE);
   const draw = (m, t, l) => { quad.material = m; renderer.setRenderTarget(t, l); renderer.render(scene, cam); };
   const paint = () => { const keep = renderer.getRenderTarget(); [24, 12, 9, 14, 3.2, 30, 16, 13, 6, 18].slice(0, layers).forEach((k, i) => { L.value = i; K.value = (k * S) / 1024; draw(mh, hrt); draw(ma, A, i); draw(mn, N, i); }); draw(mo, noise); renderer.setRenderTarget(keep); };
   const tidy = () => { for (const m of [mh, ma, mn, mo]) m.dispose(); hrt.dispose(); quad.geometry.dispose(); }, px = new Uint8Array(512 * 512 * 4), out = { alb: A.texture, nrm: N.texture, noise: noise.texture, noisePx: px, ready: Promise.resolve(), dispose() { this.gone = true; A.dispose(); N.dispose(); noise.dispose(); } };
+  /** Each layer's mean colour as the ground's shader wants it (squared: light, not paint; never quite black) → [[r, g, b] …], read from the smallest level. */
+  const means = async () => { const t = new THREE.WebGLRenderTarget(layers, 1, { depthBuffer: false, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter }), m = mat('precision highp float; uniform highp sampler2DArray uA; void main(){ gl_FragColor = vec4(textureLod(uA, vec3(.5, .5, floor(gl_FragCoord.x)), 12.).rgb, 1.); }', { uA: { value: A.texture } }), q = new Uint8Array(layers * 4), keep = renderer.getRenderTarget(); draw(m, t); renderer.setRenderTarget(keep); await renderer.readRenderTargetPixelsAsync(t, 0, 0, layers, 1, q); t.dispose(); m.dispose(); return Array.from({ length: layers }, (_, i) => [0, 1, 2].map((c) => Math.max(.004, (q[i * 4 + c] / 255) ** 2))); };
   if (!later) { paint(); tidy(); renderer.readRenderTargetPixels(noise, 0, 0, 512, 512, px); return out; }
-  for (const t of [A, N, noise]) renderer.initRenderTarget(t); out.ready = (async () => { await buildAhead(renderer, scene, cam, quad, [mh, ma, mn, mo], hrt).wait(); if (out.gone) return; paint(); tidy(); await renderer.readRenderTargetPixelsAsync(noise, 0, 0, 512, 512, px); })(); return out;
+  for (const t of [A, N, noise]) renderer.initRenderTarget(t); out.ready = (async () => { await buildAhead(renderer, scene, cam, quad, [mh, ma, mn, mo], hrt).wait(); if (out.gone) return; paint(); out.means = await means(); if (out.gone) return; tidy(); await renderer.readRenderTargetPixelsAsync(noise, 0, 0, 512, 512, px); })(); return out;
 }

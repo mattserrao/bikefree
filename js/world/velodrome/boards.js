@@ -26,8 +26,13 @@ export const LAMP_GLSL = /* glsl */`
       /** The light of the rows of lamps along a mirrored ray, softened by the varnish (soft: metres at the roof). */
       float lampRow(vec3 p, vec3 r, vec2 soft){ if (r.y < .012) return 0.; float t = (${LAMPS.y.toFixed(1)} - p.y) / r.y; vec2 q = p.xz + r.xz * t; vec2 g = vec2(${LAMPS.dx.toFixed(1)}, ${LAMPS.dz.toFixed(1)}), c = abs(fract(q / g) - .5) * g, h = vec2(${(LAMPS.len / 2).toFixed(2)}, ${(LAMPS.wide / 2).toFixed(2)}); vec2 k = soft * t + .06, a = smoothstep(h + k, max(h - k, vec2(-.2) * h), c) * min(vec2(1.), h * 1.6 / k); return a.x * a.y * step(abs(q.x), 206.) * step(abs(q.y), 78.) * smoothstep(260., 90., t); }`;
 /** What the boards mirror of the last picture (the broadcast picture only): its colours at half size and at a quarter, how far each spot of it was, and where the camera stood. */
+/** You in the varnish (the broadcast picture only): a picture of the riders taken from under the boards (velodrome-world.js _reflect), and the camera that took it. */
+export const SELF = { uSelf: { value: null }, uSelfVP: { value: new THREE.Matrix4() }, uSelfOn: { value: 0 } };
 export const MIRROR = { uPrev: { value: null }, uPrevSoft: { value: null }, uPrevZ: { value: null }, uPrevVP: { value: new THREE.Matrix4() }, uPrevOn: { value: 0 } };
-const MIRROR_GLSL = /* glsl */`uniform sampler2D uPrev, uPrevSoft, uPrevZ; uniform mat4 uPrevVP; uniform float uPrevOn;
+const SELF_GLSL = /* glsl */`uniform sampler2D uSelf; uniform mat4 uSelfVP; uniform float uSelfOn;
+      /** Sharp at the tyre, softer the higher the thing it mirrors. rgb is already times the share a. */
+      vec4 self(vec3 p, vec3 r, float j){ if (uSelfOn < .5) return vec4(0.); vec4 c = uSelfVP * vec4(p, 1.); if (c.w < .2) return vec4(0.); vec2 u = c.xy / c.w * .5 + .5; if (any(lessThan(u, vec2(0.))) || any(greaterThan(u, vec2(1.)))) return vec4(0.); float h = distance(p, uHallRider) * max(r.y, 0.) / max(length(r.xz), .08); u.x += j * .0035 * min(h, 1.6); return textureLod(uSelf, u, clamp(h * 1.15, 0., 2.6)) * smoothstep(9., 5., distance(p, uHallRider)); }`;
+export const MIRROR_GLSL = /* glsl */`uniform sampler2D uPrev, uPrevSoft, uPrevZ; uniform mat4 uPrevVP; uniform float uPrevOn;
       /** Along the mirrored ray through the last picture: rgb, and how sure (0: nothing of it in view). */
       vec4 mirror(vec3 p, vec3 n, vec3 r){ if (uPrevOn < .5) return vec4(0.); vec3 o = p + n * .03; float t = .14, last = 0., got = 0.; vec2 at = vec2(0.);
         for (int i = 0; i < 26; i++) { vec4 c = uPrevVP * vec4(o + r * t, 1.); if (c.w < .3) break; vec2 u = c.xy / c.w * .5 + .5; if (any(lessThan(u, vec2(.002))) || any(greaterThan(u, vec2(.998)))) break; float z = textureLod(uPrevZ, u, 0.).g, d = c.w - z;
@@ -36,13 +41,13 @@ const MIRROR_GLSL = /* glsl */`uniform sampler2D uPrev, uPrevSoft, uPrevZ; unifo
         if (got < .5) return vec4(0.); vec2 e = smoothstep(vec2(0.), vec2(.10, .06), at) * smoothstep(vec2(1.), vec2(.90, .97), at); vec3 c = mix(textureLod(uPrev, at, 0.).rgb, textureLod(uPrevSoft, at, 0.).rgb, smoothstep(1.5, 14., t)); return vec4(min(c, vec3(5.)), e.x * e.y * smoothstep(110., 60., t)); }`;
 export function boards({ screens, ads, low, tv = false }) {
   const S = screens.map((q) => q), sheet = lettering(), u = { uWords: { value: sheet }, uScr: { value: S[0].map }, uScrA: { value: S.map((q) => new THREE.Vector4(q.x, q.y, q.z, q.w / 2)) }, uScrB: { value: S.map((q) => new THREE.Vector4(q.nx, q.nz, q.h / 2, 0)) }, uAds: ads.uniform, uLampOn: { value: 1 } };
-  if (tv) Object.assign(u, MIRROR);
+  if (tv) Object.assign(u, MIRROR, SELF);
   const m = indoor(new THREE.MeshStandardMaterial({ roughness: .4 }), { key: `boards${low ? '-low' : tv ? '-tv' : ''}`, uniforms: u, vpars: 'attribute vec3 aHead; varying vec2 vT; varying vec3 vHead;', vertex: 'vT = uv; vHead = aHead;',
     pars: /* glsl */`varying vec2 vT; varying vec3 vHead; uniform sampler2D uWords, uScr, uAds; uniform vec4 uScrA[2], uScrB[2]; uniform float uLampOn;
       float bar(float d, float c, float w, float f){ return clamp((w * .5 - abs(d - c)) / f + .5, 0., 1.) * min(1., w / f + .25); }
 ${LAMP_GLSL}
 ${AD_GLSL}
-${tv ? MIRROR_GLSL : ''}`,
+${tv ? MIRROR_GLSL + SELF_GLSL : ''}`,
     surface: /* glsl */`
       float d = vT.x, s = vT.y, fd = fwidth(d) + 1e-4, fs = min(fwidth(s), 6.) + 1e-4, far = distance(vW, cameraPosition);
       // planks of nine centimetres, each of its own tone; the gaps between them fade out before they could shimmer
@@ -74,12 +79,12 @@ ${tv ? MIRROR_GLSL : ''}`,
         // the light of the boards beside the track on the wood at their foot
         { float rs = d > 0. ? 1. : 0., a = s / 6.4, id = floor(a); vec3 w = adNow(id, rs, uHallT); vec3 c = textureLod(uAds, vec2(.5, 1. - (mix(w.x, w.y, step(.5, w.z)) + .5) / 12.), 9.).rgb, c2 = textureLod(uAds, vec2(.5, 1. - (adNow(id + (fract(a) > .5 ? 1. : -1.), rs, uHallT).x + .5) / 12.), 9.).rgb; spill = mix(c, c2, abs(fract(a) - .5)) * exp(-e * 1.35) * .62; }`}
         if (tun > 0.) { float r = R.y > .01 ? t : 0.; float y = R.y * t, on = smoothstep(.42, .10, abs(y - ${(TUNNEL.top - 1.0).toFixed(2)})); M += TUN_C() * on * tun * 5.; }
-        ${tv ? 'vec4 mir = mirror(vW, n, R); M = mix(M, mir.rgb, mir.a * (1. - .88 * tun));' : ''}
+        ${tv ? 'vec4 mir = mirror(vW, n, R); M = mix(M, mir.rgb, mir.a * (1. - .88 * tun) * smoothstep(.7, 1.7, distance(vW, uHallRider))); { vec4 me = self(vW, R, hw21(vec2(pk, 5.)) - .5); M = M * (1. - me.a) + me.rgb * 2.4; F = mix(F, F * 1.2 + .14, me.a); alb *= 1. - .46 * me.a; }' : ''}
         glow = M * F + spill * alb; }` });
   const mesh = new THREE.Mesh(trackGeometry(), m); mesh.name = 'velodrome-track'; mesh.receiveShadow = true; mesh.matrixAutoUpdate = false; return { mesh, uniforms: u,
     /** After each picture: what the next one's boards mirror. pic: js/engine/post.js Picture. */
     seen(pic, cam) { if (!tv) return; const ok = !this.still && !pic.noAO && pic.d; MIRROR.uPrevOn.value = ok ? 1 : 0; if (!ok) return; MIRROR.uPrev.value = pic.d[0].texture; MIRROR.uPrevSoft.value = pic.u[1].texture; MIRROR.uPrevZ.value = pic.a[0].texture; MIRROR.uPrevVP.value.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); },
-    dispose() { sheet.dispose(); MIRROR.uPrevOn.value = 0; MIRROR.uPrev.value = MIRROR.uPrevSoft.value = MIRROR.uPrevZ.value = null; } };
+    dispose() { sheet.dispose(); MIRROR.uPrevOn.value = 0; SELF.uSelfOn.value = 0; SELF.uSelf.value = null; MIRROR.uPrev.value = MIRROR.uPrevSoft.value = MIRROR.uPrevZ.value = null; } };
 }
 
 // ---------- the barriers ----------

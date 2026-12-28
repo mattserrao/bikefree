@@ -4905,6 +4905,37 @@ Second route of the list. One session, no subagents. Scripts: `tools/london/` (g
 - **New, off unless a scene asks:** `iceBreaks`, `groundMesh.abreast` (no land through the walls of steep stacked legs), `iceTongues[].fineM`, `crackK`, `bandK`, `raceDay.kom[].arch: false`. Black-nosed sheep, marmots, broken granite and a cattle grid in `tools/furka/street_kit.py`.
 - Review 22/30 before its fixes, own score 27/30 after them. **Left:** the falling ice stands out little from the wall behind it, the brook at km 4.9 looks a bit flat, 1.2 km without anything large in the ride check (it does not count the walls).
 
+## v1.171.1 — the velodrome's screens show times and figures (branch `velodrome-screens-test`, 28 Dec)
+Owner: "change the TVs to not be live. They're causing massive stuttering." The live pictures drew the hall a second time every fourth frame, so every fourth frame was long; an average hid it. The great screens and the clock now show the lap, last, best, power and laps to go in the broadcast picture too; the slow replay on them is gone with the cameras (`velodrome/live.js`). The TV cameras for your own view stay (they draw nothing twice). The boards' sheets go to the graphics card one at a time, and only when they change.
+
+## v1.171.0 — the velodrome: six steps further (branch `velodrome-fixes-test`, 28 Dec)
+Owner, from the list in Project doc `claude/velodrome-next-ideas-2026-12-28.md`: "2, 3, 4, 5, 6, 7 on this branch please" (numbers of the chat's list).
+- **You in the varnish** (broadcast picture): whoever rides near you is drawn from under the boards at half size (`_reflect`, layer 5) and mirrored, sharp at the tyre and softer above (`boards.js` SELF).
+- **Lighting rig** (not on Light and phones): box trusses along both straights and round each loop, moving heads that point where their beams go, loudspeakers, pools of light on the infield; on the last lap the heads sweep in a wave, at most about a turn in five seconds, none blinks (`js/world/velodrome/rig.js`). The roof is a little brighter.
+- **Infield floor:** rolls and their seams, tyre marks, skids, scuffs, tape, uneven shine; in the broadcast picture it mirrors what stands on it.
+- **Band of light** along the finish straight: lap, clock, gap to your best lap, best, a workout's target; calls take the whole of it (`js/world/velodrome/band.js`).
+- **TV cameras:** eleven seconds after a finish before the summary opens, or as a camera of its own (pause menu, or the V key): ahead of you, beside the track, above, low beside the cranks; background soft on High (`js/world/velodrome/director.js`).
+- **Speed** (High, setting "Motion blur"): from 38 km/h what stands still streaks past, fully at 60; the Close camera widens by up to 5° and hums a few millimetres (`post.js` LENS, drawn only when wanted: no other world pays for it). Off with reduced motion.
+
+## v1.170.0 — the velodrome: four faults mended (branch `velodrome-fixes-test`, 28 Dec)
+Owner's list after riding v1.167.0, and what was behind each:
+- "infield bleachers don't make a lot of sense": the round stand in the east loop and the steps along the bridge's ramps are gone (about 2,000 fans who looked at tents and cars). In their place a garden round the hub (tables, small trees, strings of lamps); along the ramps sponsors' boards and a clipped hedge.
+- "bikers in the infield need to be the high quality model": `js/world/velodrome/peloton.js`. The rider's own model on the track bike, as many as needed in a few drawings, the pedalling read from a sheet of bone matrices, each in his team's colours; the parked bikes and those on the cars too. Light and phones keep the simple figures.
+- "scoreboards clip into bleacher stands": the great screens hang over the track 130 m out (were 157), 20 × 10 m (27 × 13.5), clear of fans, roof and riders (a test keeps watch).
+- "people transitioning from sitting to other positions is jarring": the lower body jumped half way, feet slid back, and at a part-full roar a fifth of the hall stuck half way up. Now they bend forward with their feet in place, straighten, then lift their arms, in some two seconds at any riding speed; the photographs of those far off melt into each other over ten steps (`crowd.js` fanPose, rise; `crowd-cards.js`).
+
+## v1.169.0 — half the graphics card's work (branch `performance-test`, PR #417, 28 Dec)
+Owner: "Create a performance-test branch and work on your suggested fixes 1-4", measured on his M4 Air with no frame-rate cap: Mount Olympus, Pittsburgh Highlights, the velodrome.
+- **The sun's shadow lookup** (`js/world/render-core.js`): three's loop over the two shadow maps written out, the depth map's one level named. The same samples, the same picture; on Olympus a third of a frame. Every route in the engine has it.
+- **1 Texture filtering:** anisotropy 8 → 4 on High, 2 on Balanced and Light (`LEVEL.aniso`).
+- **2 Smoothing:** left at four samples a pixel. Two saved about 1 ms, but the grass broke into specks and half as much again of it flickered (measured on Olympus at 1.4 km after the owner saw plants flicker on his Intel PC).
+- **Flowers no longer flicker** (`js/engine/lit.js`, twoSided 'plant'): a petal seen from its other side had a normal of no length, so its light was left to chance. In main too. Flickering ground at that spot 0.60 → 0.02 % of the picture.
+- **3 Ground:** a layer is read only where it weighs (second copy of a texture, litter, far woods, town plots, fine rock far off, shore, far slope); each layer's mean is a number, not a dozen reads a pixel (`uMeanA`).
+- **4 Shadows:** the map without its colour layer nobody read (75 MB a frame at High). Drawing the far map every 4th frame was tried and taken back: no gain, and shadows a few frames late.
+- The velodrome is unchanged: nothing of 1–4 gave more than noise there but fewer samples, and it draws at about 140 fps uncapped.
+- `tools/perf/ab.html`: two versions side by side on a real graphics card, drawn in turns, uncapped, with the picture compared.
+- Numbers: Project doc claude/performance-test-results-2026-12-28.md. Not checked: a ride by eye, the Windows PC, a phone.
+
 ## v1.168.0 — Twelve Apostles, second round *(branch `treat-apostles-test`)* ✅
 **Goal:** the weakest route of the review round (17/30) made worth riding: cliffs and sea at the road, late sun into sunset.
 - [x] The coast brought to the road (`tools/apostles/coastline.py`, `cliffs.py`); the road's line, length and climbs stay

@@ -33,6 +33,16 @@ THREE.ShaderChunk.shadowmap_pars_fragment = patchShader(THREE.ShaderChunk.shadow
   const four = RG.map(([x, y]) => `texture( shadowMap, vec3( shadowCoord.xy + vec2( ${(x * 2).toFixed(3)}, ${(y * 2).toFixed(3)} ) * radius, shadowCoord.z ) )`);
   THREE.ShaderChunk.shadowmap_pars_fragment = patchShader(src, from, `shadow = ( ${four.join(' + ')} ) * 0.25;`, 'replace');
 }
+// [performance test, 28 Dec 2026] The sun's two shadow maps looked up without three's loop, and with the depth map's one level named
+// (it has no others). The same taps at the same places and the same mix of the two, but on Apple's M4 the loop and the unnamed level
+// took a third of a frame (Mount Olympus, High: 21.1 → 14.2 ms).
+{
+  const lod = (src) => src.replace(/texture\( shadowMap, (vec3\( shadowCoord\.xy \+ vec2\( [-\d.]+, [-\d.]+ \) \* radius, shadowCoord\.z \)|shadowCoord\.xyz) \)/g, 'textureLod( shadowMap, $1, 0.0 )');
+  const src = lod(THREE.ShaderChunk.shadowmap_pars_fragment), a = src.indexOf('for ( int i = SUN_LIGHT_CASCADES - 1; i >= 0; i -- ) {'), b = src.indexOf('return shadow;', a);
+  if (a < 0 || b < 0 || !src.includes('textureLod( shadowMap, shadowCoord.xyz, 0.0 )')) throw new Error('render-core: three\'s sun shadow lookup has changed');
+  const one = (i) => `{ vec4 cascade = sunShadowCascade[ cascadeOffset + ${i} ]; if ( viewDepth >= cascade.x && viewDepth < cascade.y ) shadow = mix( getShadow( shadowMap, sunLightShadow.shadowMapSize, sunLightShadow.shadowIntensity, sunLightShadow.shadowBias, sunLightShadow.shadowRadius, sunShadowMatrix[ cascadeOffset + ${i} ] * shadowWorldPosition ), shadow, smoothstep( cascade.z, cascade.y, viewDepth ) ); }`;
+  THREE.ShaderChunk.shadowmap_pars_fragment = `${src.slice(0, a)}\n#if SUN_LIGHT_CASCADES == 2\n${one(1)}\n${one(0)}\n#else\n${src.slice(a, b)}\n#endif\n${src.slice(b)}`;
+}
 /** [pixel reads] The sun shadow's PCF radius for a level (0: one read). */
 export const shadowRadiusFor = (key, soft) => (key === 'high' ? soft : 0);
 import { disposeAnimalGeometries } from './toolbox/life/figures/animals.js';
