@@ -1,8 +1,26 @@
-"""Where the stacks stand: metres along, metres to the right of the road (− left), the model, its scale. None higher than what stood in its place before the treatment, only better made.
-H, R: each model's height and foot (kit.py)."""
-H = dict(a=45, b=37, c=50, d=41, e=33); R = dict(a=15, b=19, c=13, d=14, e=17)
-Q = lambda m, right, k, s: dict(atM=m, right=right, model=f'ap_stack{k}', scale=s, r=R[k] * s, h=H[k] * s)
-STACKS = [Q(6080, -140, 'c', .95), Q(6350, -190, 'a', 1.15), Q(6480, -118, 'b', 1.35), Q(6700, -235, 'd', 1.45), Q(6860, -135, 'a', 1.3), Q(7030, -190, 'e', 1.6), Q(7170, -112, 'c', 1.25), Q(7340, -265, 'd', 1.7),
-          Q(7480, -150, 'b', 1.7), Q(7660, -112, 'c', 1.4), Q(7850, -215, 'a', 1.6), Q(8010, -132, 'd', 1.55), Q(8230, -170, 'c', 1.35), Q(8420, -125, 'e', 1.55), Q(8640, -225, 'b', 1.7),
-          # the great ones farther out, ahead of the rider from km 7 on, and Gog and Magog off Gibson Beach
-          Q(8462, -560, 'c', 2.45), Q(8518, -470, 'a', 2.25), Q(8702, -533, 'd', 3.3), Q(9258, -493, 'a', 2.9), Q(9268, -625, 'b', 2.5), Q(9432, -585, 'd', 3.0), Q(5994, -185, 'a', 1.6), Q(6034, -265, 'd', 1.5)]
+"""The sea stacks beside the ride: (metre, metres right of the road (− left), height, radius at the foot, group). Larger than life and closer (the owner, 28 Dec 2026): the real ones are 45 m high and hide under the cliff's edge;
+these stand off the coves with their heads over the rider's own, and their feet in the surf. rock_kit.py sculpts each; cliffs.py lays the shelf the swell breaks on; coast.py throws the spray."""
+STACKS = [(4925, -150, 54, 19, 'gog'), (5075, -238, 64, 26, 'gog'), (5385, -245, 58, 18, 'gog'),
+          (5640, -158, 74, 23, 'gibson'), (5765, -285, 68, 29, 'gibson'), (5885, -190, 84, 23, 'gibson'), (6105, -275, 66, 18, 'gibson'),
+          (6370, -146, 96, 27, 'first'), (6495, -270, 80, 31, 'first'), (6610, -172, 104, 29, 'first'), (6740, -345, 86, 35, 'first'), (6800, -212, 84, 20, 'first'),
+          (6985, -262, 92, 20, 'second'), (7245, -300, 84, 29, 'second'), (7440, -172, 118, 33, 'second'), (7565, -338, 96, 33, 'second'),
+          (7745, -268, 98, 20, 'third'), (8015, -148, 114, 31, 'third'), (8105, -300, 94, 35, 'third'), (8225, -196, 120, 32, 'third'),
+          (8540, -285, 96, 20, 'last'), (8815, -158, 102, 26, 'last'), (8960, -275, 90, 33, 'last'), (9250, -330, 70, 24, 'last'),
+          (9905, -345, 52, 23, 'lochard'), (10230, -350, 56, 21, 'lochard'), (11650, -176, 52, 20, 'sherbrooke'), (11850, -262, 46, 24, 'sherbrooke'),
+          (12985, -170, 70, 23, 'rutledge'), (13110, -300, 62, 27, 'rutledge'), (12650, -276, 58, 21, 'wreck'), (12385, -262, 52, 17, 'wreck'), (13500, -164, 92, 27, 'hill'), (13625, -290, 80, 30, 'hill'), (14330, -158, 92, 27, 'farms'), (14465, -285, 78, 30, 'farms'),
+          (15150, -158, 106, 28, 'sentinel'), (15290, -280, 88, 30, 'sentinel'), (15640, -285, 92, 20, 'sentinel'), (15930, -152, 104, 26, 'sentinel'), (16060, -270, 88, 31, 'sentinel'),
+          (16420, -290, 82, 20, 'west'), (16770, -158, 90, 26, 'west'), (16905, -275, 76, 28, 'west'),
+          (-232, 470, 58, 19, 'bay'), (-239, 600, 66, 24, 'bay'), (-229, 720, 60, 21, 'bay'), (-243, 830, 70, 27, 'bay')]      # (off Port Campbell, before the sunset: compass from the finish with a minus, metres)
+
+
+def where(W, s):
+    """a stack's place, x and z"""
+    from apostles.coastline import spot; return spot(W, -s[0], s[1]) if s[0] < 0 else W.xz(s[0], s[1])
+
+
+# the one that falls as you ride past, as one did on 3 July 2005 (fall.py; js/world/toolbox/effects/stack-fall.js)
+FALL = (7318, -138, 106, 24)
+# two arches: off the gorge, and in the bay before the Sherbrooke River's far bank: (metre, right, half width of the block, height, how far round (0: broadside to the road))
+WRECK = (12500, -186, 62)      # (metre, right, half its shelf): the Loch Ard on the rocks
+BRIDGE = (10876, 10950)      # (the Sherbrooke River runs under the road at 10,910)
+ARCHES = [(9480, -372, 62, 48, 10), (11960, -215, 52, 40, -14)]
