@@ -20,6 +20,10 @@ const GLSL = `
   vec4 slTex(vec2 w) { vec2 u = (w - uSlBox.xy) * uSlBox.zw; vec4 t = texture2D(uSlMap, u); vec2 e = smoothstep(vec2(0.), vec2(.02), u) * smoothstep(vec2(0.), vec2(.02), 1. - u); return vec4(t.rgb * t.rgb * ${MAX.toFixed(1)} * uSlK * e.x * e.y, t.a * uSlH + uSlY); }`;
 const WORLD = `(vec4(-vViewPosition - viewMatrix[3].xyz, 0.) * viewMatrix).xyz`;
 
+/** What stands over a wet road, upside down in it: drawn out toward the eye and soft where the asphalt is rough, clear in the puddles; stronger the flatter one looks. */
+const MIRROR = /* glsl */`
+          if (uRmK > 0.) { vec4 rq = uRmM * vec4(slP, 1.); vec2 ru = rq.xy / rq.w; float pk = smoothstep(.35, .85, bfPoolK), fr = uRmK * smoothstep(.05, .6, bfDampK) * (.07 + .78 * pow(1. - up, 2.4)) * mix(.62, 1., pk), sp = mix(.0150, .0030, pk); vec2 jr = vec2(dot(bfDampN, side), dot(bfDampN, d)) * mix(vec2(.055, .20), vec2(.012, .03), pk); vec4 mc = vec4(0.); float ws = 0.;
+            for (int i = 0; i < 7; i++) { float f = float(i) - 2., g = exp(-f * f * .09); mc += texture2D(uRmT, clamp(ru + jr * (1. + .25 * f) + vec2(sin(f * 2.4) * sp * .42, -f * sp), .002, .998)) * g; ws += g; } mc /= ws; mc.rgb = min(mc.rgb, vec3(3.)); outgoingLight = outgoingLight * (1. - clamp(mc.a, 0., 1.) * fr) + mc.rgb * fr; }`;
 export class StreetLight {
   constructor({ x0, z0, x1, z1 }, { cellM = 2.5, k = 1, y0 = 0, highM = 64, fx = false } = {}) {   // highM: how far above y0 the picture reaches
       // y0: the lowest ground (the picture holds 64 m above it)
@@ -82,15 +86,16 @@ export class StreetLight {
   surface(m, wet, { damp = false } = {}) {
     if (wet) this.u.uSlWet = wet; else this.u.uSlWet ||= { value: 0 };
     if (damp) { this.u.uSlAt ||= { value: Array.from({ length: NEAR }, () => new THREE.Vector3(0, -999, 0)) }; this.u.uSlCo ||= { value: Array.from({ length: NEAR }, () => new THREE.Vector3()) };
-      this._patch(m, 'damp', `{ vec3 slP = ${WORLD}, slV = slP - cameraPosition; float slL = length(slV); slV /= max(slL, 1e-3); vec4 slT = slTex(slP.xz); outgoingLight += diffuseColor.rgb * slT.rgb * .9 * (1. - .30 * bfDampK);
+      if (this.mirrorView) Object.assign(this.u, this.u.uRmT ? {} : { uRmT: { value: null }, uRmM: { value: new THREE.Matrix4() }, uRmK: { value: 0 } });      // ([monaco polish] cityBlocks.mirror.view: a true mirror, its picture drawn by js/engine/road-mirror.js)
+      this._patch(m, this.mirrorView ? 'damp-view' : 'damp', `{ vec3 slP = ${WORLD}, slV = slP - cameraPosition; float slL = length(slV); slV /= max(slL, 1e-3); vec4 slT = slTex(slP.xz); outgoingLight += diffuseColor.rgb * slT.rgb * .9 * (1. - .30 * bfDampK);
         if (bfDampK > .02) { float up = clamp(-slV.y, .008, 1.), F = .028 + .62 * pow(1. - up, 5.), flat_ = length(slV.xz) + 1e-4; vec2 d = slV.xz / flat_, side = vec2(-d.y, d.x), n = bfDampN * mix(1., .45, smoothstep(12., 60., slL));
           // the glow of shop fronts and trees, read along the ray the road sends back: at each height a window or a lamp may hang, as far on as the ray needs to climb there
           vec3 s = vec3(0.); float t = flat_ / up; vec2 j = side * (n.x * d.y + n.y * d.x) * 5.; s += slTex(slP.xz + d * min(1.3 * t, 26.) + j).rgb * .34; s += slTex(slP.xz + d * min(2.8 * t, 40.) + j * 1.6).rgb * .30; s += slTex(slP.xz + d * min(4.8 * t, 58.) - j).rgb * .22; s += slTex(slP.xz + d * min(8. * t, 80.) + j * 2.).rgb * .14;
           outgoingLight += s * F * bfDampK * .8;
           // the lamps themselves: a long soft streak each, from under the lamp to the eye (a rough mirror's lobe)
           vec3 k = vec3(0.); for (int i = 0; i < ${NEAR}; i++) { vec3 l = uSlAt[i] - slP; float q = dot(l, l); vec3 h = l * inversesqrt(q) - slV; vec2 e = h.xz / max(h.y, .02) - n * .5; float c = dot(e, e); k += uSlCo[i] * (exp(-c * 110.) * 1.5 + exp(-c * 24.) * .22) * (h.y > 0. ? 1. : 0.) / (1. + q * .0009); }
-          outgoingLight += k * uSlK * F * bfDampK * 2.; outgoingLight -= reflectedLight.directSpecular * .85; } }`);      // (the low sun's own glint was a white hole in the road)
-      const prev = m.onBeforeCompile; m.onBeforeCompile = (s, r) => { prev.call(m, s, r); s.fragmentShader = s.fragmentShader.replace('uniform float uSlK;', `uniform float uSlK; uniform vec3 uSlAt[${NEAR}], uSlCo[${NEAR}];\n#ifndef BF_DAMP\n#define BF_DAMP\nfloat bfDampK = 0.; vec2 bfDampN = vec2(0.);\n#endif\n`); }; return; }
+          outgoingLight += k * uSlK * F * bfDampK * 2.${this.mirrorView ? ' * (1. - .45 * uRmK)' : ''}; outgoingLight -= reflectedLight.directSpecular * .85;${this.mirrorView ? MIRROR : ''} } }`);      // (the low sun's own glint was a white hole in the road)
+      const prev = m.onBeforeCompile; m.onBeforeCompile = (s, r) => { prev.call(m, s, r); s.fragmentShader = s.fragmentShader.replace('uniform float uSlK;', `uniform float uSlK; uniform vec3 uSlAt[${NEAR}], uSlCo[${NEAR}];\n#ifndef BF_DAMP\n#define BF_DAMP\nfloat bfDampK = 0., bfPoolK = 0.; vec2 bfDampN = vec2(0.);\n#endif\n${this.mirrorView ? 'uniform sampler2D uRmT; uniform mat4 uRmM; uniform float uRmK;\n' : ''}`); }; return; }
     this._patch(m, 'surface', `{ vec3 slP = ${WORLD}, slV = normalize(slP - cameraPosition); vec4 slT = slTex(slP.xz); outgoingLight += diffuseColor.rgb * slT.rgb * .9 * (1. - .45 * clamp(uSlWet, 0., 1.));
       float slF = pow(1. - clamp(-slV.y, 0., 1.), 3.); vec2 slD = normalize(slV.xz + 1e-5); if (uSlWet > .02) { vec3 s = vec3(0.); float n = vn2(slP.xz * 1.3) - .5; vec2 j = vec2(-slD.y, slD.x) * n * 1.6;
         for (int i = 1; i < 6; i++) { float a = float(i); s += slTex(slP.xz + slD * a * (2.2 + a * .9) + j * a * .5).rgb * (1.15 - a * .17); } float pud = smoothstep(.5, .66, vn2(slP.xz * .23) * .65 + vn2(slP.xz * .9) * .35); s = max(s - 1.1, 0.) * .55;

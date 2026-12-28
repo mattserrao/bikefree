@@ -60,15 +60,6 @@ def paint(W):
     for k in range(3):
         for j in range(12): w(END - 1.6 + .5 * k, END - 1.1 + .5 * k, -3.6 + .6 * j, -3.0 + .6 * j, white if (j + k) % 2 else '#1f2022', step=.5)
     for m in (DEVOTE + 42, MASSENET + 34, SQUARE + 84, TUN1 + 62, 2290, LAST + 46): [w(m, m + 2.6, -3.2 + 1.05 * j, -2.7 + 1.05 * j, white, step=2.6) for j in range(7)]
-    Q = np.random.default_rng(29)
-    for m, sd in ((DEVOTE, 1), (MASSENET, -1), (SQUARE + 6, 1), (MIRABEAU, 1), (HAIRPIN, -1), (PORTIER, 1), (CHICANE, -1), (TABAC, -1), (POOL, 1), (POOL + 190, -1), (RASCASSE, 1), (LAST, 1)):
-        for _ in range(2):
-            L = Q.uniform(16, 36); e = m - Q.uniform(4, 16); d0 = Q.uniform(-2.2, 2.4); d1 = d0 + sd * Q.uniform(.4, 1.4); M = np.linspace(e - L, e, 15)
-            for g in (0, 1.25):
-                P = [((v - M[0]) / L, d0 + (d1 - d0) * ((v - M[0]) / L) ** 2 + g, .075 * math.sin(math.pi * min(1, .04 + (v - M[0]) / L)) ** .6 * Q.uniform(.75, 1.1), v) for v in M]      # (they swell and run out to nothing)
-                P[0] = (*P[0][:2], 0, P[0][3]); P[-1] = (*P[-1][:2], 0, P[-1][3])
-                for (_, da, wa, a), (_, db, wb, b) in zip(P, P[1:]):
-                    c = W.cell('rd', at(a)); c.look(W.UP, c.P(off(a, da - wa), height(a) + .017), c.P(off(b, db - wb), height(b) + .017), c.P(off(b, db + wb), height(b) + .017), c.P(off(a, da + wa), height(a) + .017), '#3f3f41', far=False)
 
 
 def garden(W):
