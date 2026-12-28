@@ -161,7 +161,7 @@ def shock(far):
     m = M(72); n = 9 if far else 26
     for i in range(n): a = i * 2.4; r = .75 * math.sqrt((i + .5) / n) + .1; b = (math.cos(a) * r, 0, math.sin(a) * r); t = (math.cos(a) * r * .34, 1.55, math.sin(a) * r * .34); e = (math.cos(a) * r * .85, 2.35 + .2 * R01(i), math.sin(a) * r * .85); c = tint('#b59a5c', .74 + .4 * R01(i)); m.rod(b, t, .10, .06, 4, c); m.rod(t, e, .06, .012, 3, c)
     m.lathe(0, 0, 0, [(.72, 0), (.33, 1.5), (.38, 1.7), (.05, 2.1)], 7, '#9c8450'); m.lathe(0, 1.42, 0, [(.40, 0), (.40, .14)], 8, '#6e5a34'); return m
-def pumpkin(m, x, y, z, r, far, col='#c8641e', face=0, yaw=0):
+def pumpkin(m, x, y, z, r, far, col='#a34c14', face=0, yaw=0):
     s = 8 if far else 20; V, N, C, I, K = [], [], [], [], []; L = 5 if far else 9
     for j in range(L + 1):
         t = math.pi * j / L
@@ -176,12 +176,12 @@ def pumpkin(m, x, y, z, r, far, col='#c8641e', face=0, yaw=0):
         for k in range(8): a, b = -.8 + k * .2, -.6 + k * .2; low = lambda u: -.52 + .30 * u * u; top = -.20 if k % 2 else -.30; m.quad(E(a, low(a)), E(a, top + .1 * a * a), E(b, top + .1 * b * b), E(b, low(b)), LIT, glow=1, both=True)
 @thing('sh_pumpkins', 260, .4)
 def pumpkins(far):
-    m = M(73); [pumpkin(m, x, 0, z, r, far, c) for x, z, r, c in ((0, 0, .34, '#c8641e'), (.62, .12, .26, '#d0762a'), (-.58, .1, .29, '#b9581c'), (.2, .55, .30, '#c8641e'), (-.25, -.48, .22, '#d98a3a'), (.55, -.42, .20, '#bd5f22'))]; pumpkin(m, .05, .48, .18, .24, far, '#d0762a'); return m
+    m = M(73); [pumpkin(m, x, 0, z, r, far, c) for x, z, r, c in ((0, 0, .34, '#a34c14'), (.62, .12, .26, '#ad5a1c'), (-.58, .1, .29, '#964312'), (.2, .55, .30, '#a34c14'), (-.25, -.48, .22, '#b56c28'), (.55, -.42, .20, '#994816'))]; pumpkin(m, .05, .48, .18, .24, far, '#ad5a1c'); return m
 @thing('sh_jack', 260, .3)
 def jack(far): m = M(74); pumpkin(m, 0, 0, 0, .36, far, face=1); return m
 @thing('sh_jacks', 260, .3)
 def jacks(far):
-    m = M(75); m.box(0, 0, .1, 1.9, .55, .7, WOODD); [pumpkin(m, x, y, z, r, far, c, 1, w) for x, y, z, r, c, w in ((-.55, .55, 0, .30, '#c8641e', .2), (.18, .55, .05, .24, '#cfc3a0', -.1), (.70, .55, .05, .21, '#d9cfae', -.3), (-1.35, 0, .1, .38, '#bd5f22', .3))]; return m
+    m = M(75); m.box(0, 0, .1, 1.9, .55, .7, WOODD); [pumpkin(m, x, y, z, r, far, c, 1, w) for x, y, z, r, c, w in ((-.55, .55, 0, .30, '#a34c14', .2), (.18, .55, .05, .24, '#cfc3a0', -.1), (.70, .55, .05, .21, '#d9cfae', -.3), (-1.35, 0, .1, .38, '#994816', .3))]; return m
 @thing('sh_lantern', 420, .15)
 def lantern(far):
     """a pierced tin lantern on a post of split oak"""
@@ -330,7 +330,7 @@ def wallfaces(far):
         for j in range(4):
             x = -3.5
             while x < 3.47: w = min(3.5 - x, R.uniform(.34, .8)); m.box(x + w / 2, -.18 + j * .27, 0, w - .025, .255, .66, tint('#8a857a', R.uniform(.74, 1.14))); x += w
-    for i in range(7): pumpkin(m, -3 + i * 1.0, .90, -.04, (.34, .25, .30, .38, .26, .33, .28)[i], far, ('#c8641e', '#d6cba6', '#bd5f22', '#d0762a', '#ded3b0', '#c8641e', '#d6cba6')[i], 1, (-.3, .1, -.1, .2, -.2, .1, .3)[i])
+    for i in range(7): pumpkin(m, -3 + i * 1.0, .90, -.04, (.34, .25, .30, .38, .26, .33, .28)[i], far, ('#a34c14', '#d6cba6', '#994816', '#ad5a1c', '#ded3b0', '#a34c14', '#d6cba6')[i], 1, (-.3, .1, -.1, .2, -.2, .1, .3)[i])
     return m
 @thing('sh_cat', 260)
 def cat(far):
@@ -361,6 +361,55 @@ def master(far):
     # he: long shanks, short stirrups, coat-tails, a tiny hat, a nose like a weathercock's
     for x in (-1, 1): tube(m, [(x * .12, 1.60, .08), (x * .34, 1.50, -.34), (x * .33, 1.08, -.10), (x * .33, .98, -.16)], [.085, .068, .048, .05], 7, br); m.box(x * .33, .90, -.22, .10, .10, .30, '#1c1814'); tube(m, [(x * .15, 2.16, .04), (x * .50, 1.98, .02), (x * .22, 1.82, -.36)], [.065, .052, .04], 7, coat); m.ball(x * .20, 1.82, -.40, .05, skin, 6); tube(m, [(x * .12, 1.70, .16), (x * .22, 1.44, .40), (x * .26, 1.14, .52)], [.14, .11, .05], 6, coat, .6)
     tube(m, [(0, 1.56, .10), (0, 1.86, .06), (0, 2.14, .00), (0, 2.24, -.02)], [.15, .145, .165, .07], s, coat, 1.05); m.lathe(0, 2.20, -.02, [(.062, 0), (.055, .14)], 7, skin); m.lathe(0, 2.19, -.02, [(.10, 0), (.075, .07)], 8, '#e4dcc8'); m.ball(0, 2.45, -.04, .115, skin, 9, sy=1.25); m.rod((0, 2.46, -.13), (0, 2.41, -.27), .030, .010, 5, skin); [m.ball(x * .115, 2.46, -.03, .040, skin, 5) for x in (-1, 1)]; [m.ball(x * .045, 2.49, -.145, .020, '#dff0d8', 5, .35) for x in (-1, 1)]; m.lathe(0, 2.55, -.03, [(.17, 0), (.165, .02), (.095, .03), (.085, .14), (.02, .16)], 9, '#1c1814'); tube(m, [(0, 2.36, .08), (0, 2.18, .16)], [.03, .012], 5, dk); m.rod((.22, 1.82, -.40), (.34, 2.42, -.62), .012, .008, 4, '#7a6a48')
+    return m
+@thing('sh_corn', 420)
+def corn(far):
+    """six metres of standing dry corn, two rows deep: stalks, drooping blades, a few cobs, tassels"""
+    m = M(113); R = np.random.default_rng(31); n = 9 if far else 24
+    for i in range(n):
+        x, z = -2.9 + 5.8 * (i + .5) / n + R.uniform(-.08, .08), (-.42 if i % 2 else .42) + R.uniform(-.15, .15); h = R.uniform(2.1, 2.75); lean = R.uniform(-.14, .14); c = tint('#b39a62', R.uniform(.72, 1.15)); top = np.array((x + lean, h, z + R.uniform(-.1, .1))); m.rod((x, -.1, z), top, .035 if far else .022, .014, 3, c)
+        for k in range(3 if far else 5):
+            t = .28 + .6 * k / (3 if far else 5) + R.uniform(-.04, .04); p = np.array((x, 0, z)) * (1 - t) + top * t; a = R.uniform(0, 6.283); d = np.array((math.cos(a), 0, math.sin(a))); L = R.uniform(.45, .8); w = np.array((-d[2], 0, d[0])) * (.075 if far else .05); q = p + d * L * .5 + (0, .16, 0); e = p + d * L + (0, -.22 - .2 * R.random(), 0); c2 = tint('#bda36a', R.uniform(.66, 1.12)); m.quad(p - w * .5, q - w, q + w, p + w * .5, c2, both=True); m.quad(q - w, e, e, q + w, c2, both=True)
+        if not far and i % 3 == 0: m.lathe(x + .05, h * .48, z, [(.03, 0), (.045, .06), (.03, .22), (.006, .30)], 6, '#cf9a3c')
+        [m.rod(top, top + (R.uniform(-.12, .12), .22, R.uniform(-.12, .12)), .010, .004, 3, '#c9b27a') for _ in range(1 if far else 3)]
+    return m
+@thing('sh_fallen', 700, 1.0)
+def fallen(far):
+    """an old tree that came down long ago, its root plate standing up, moss along its back"""
+    m = M(114); s = 7 if far else 14; tube(m, [(-5.4, .55, .2), (-2.5, .72, 0), (1.2, .80, .1), (3.9, 1.0, 0)], [.34, .52, .66, .82], s, '#4a4138'); R = np.random.default_rng(8)
+    for i in range(6 if far else 15): a = i / (6 if far else 15) * 6.283; L = R.uniform(1.0, 2.1); tube(m, [(3.8, 1.0, 0), (4.3, 1.0 + math.sin(a) * L * .6, math.cos(a) * L * .6), (4.5 + R.uniform(0, .5), 1.0 + math.sin(a) * L, math.cos(a) * L)], [.30, .16, .03], 5, '#3b322a')
+    for x, a, L in ((-1.6, .9, 2.0), (-3.4, 2.1, 1.7), (.4, 1.6, 1.5)): tube(m, [(x, .8, 0), (x - .3, .8 + L * .7, math.cos(a) * L * .6), (x - .9, .8 + L, math.cos(a) * L)], [.17, .10, .02], 5, '#4a4138')
+    [m.ball(-4.6 + i * .8, 1.12 + .06 * (i % 3) + i * .02, .06 * (i % 2), .30, '#56613a', 6, sy=.42) for i in range(5 if far else 10)]; return m
+@thing('sh_boulders', 600, .8)
+def boulders(far):
+    m = M(115); R = np.random.default_rng(12)
+    for x, z, r in ((0, 0, 1.35), (1.9, .5, .95), (-1.7, .4, 1.05), (.7, -1.4, .6), (-.8, -1.2, .45), (2.7, -.7, .4)):
+        s, L = (7, 5) if far else (13, 9); V, N, C, I = [], [], [], []; ph = R.uniform(0, 6, 4)
+        for j in range(L + 1):
+            t = math.pi * j / L
+            for i in range(s): a = i / s * 6.2832; k = r * (1 + .13 * math.sin(a * 2 + ph[0]) + .10 * math.sin(a * 3 + t * 4 + ph[1]) + .07 * math.sin(t * 5 + ph[2])); n = np.array((math.sin(t) * math.cos(a), -math.cos(t), math.sin(t) * math.sin(a))); V.append(np.array((x, r * .42, z)) + n * k * (1, .74, 1)); N.append(n); C.append(rgb('#8b877c') * (.72 + .22 * n[1]) if n[1] < .55 + .2 * math.sin(a * 3) else rgb('#646d44') * .9)
+        for j in range(L):
+            for i in range(s): a, b, c, d = j * s + i, j * s + (i + 1) % s, (j + 1) * s + i, (j + 1) * s + (i + 1) % s; I += [a, c, b, b, c, d]
+        m.add(V, N, np.array(C), I)
+    return m
+def owl(m, x, y, z, k, s, b='#8a7556'):
+    m.lathe(x, y, z, [(.05 * k, 0), (.17 * k, .08 * k), (.21 * k, .28 * k), (.19 * k, .46 * k), (.10 * k, .56 * k)], s, b); m.ball(x, y + .62 * k, z, .185 * k, '#a08a68', s); [m.ball(x + q * .075 * k, y + .65 * k, z - .135 * k, .062 * k, LIT, 7, .8) for q in (-1, 1)]; [m.ball(x + q * .075 * k, y + .65 * k, z - .185 * k, .026 * k, '#14100c', 5) for q in (-1, 1)]; m.rod((x, y + .60 * k, z - .17 * k), (x, y + .54 * k, z - .20 * k), .028 * k, .008 * k, 4, '#3a3024'); [m.rod((x + q * .10 * k, y + .74 * k, z), (x + q * .15 * k, y + .88 * k, z), .045 * k, .008 * k, 4, b) for q in (-1, 1)]
+@thing('sh_snag', 600, .8)
+def snag(far):
+    """a dead stub of a tree with an owl on its broken arm and one looking out of its hollow"""
+    m = M(116); s = 7 if far else 13; tube(m, [(0, -.5, 0), (.05, 1.4, 0), (-.08, 3.0, .05), (.06, 4.6, 0)], [.62, .44, .37, .26], s, '#5a5046'); [tube(m, [(.06, 4.4, 0), (.06 + .16 * math.cos(a), 5.0, .16 * math.sin(a)), (.1 + .2 * math.cos(a), 5.3 + .3 * R01(a), .2 * math.sin(a))], [.12, .07, .01], 4, '#5a5046') for a in (0, 2, 4)]
+    tube(m, [(0, 3.1, 0), (.8, 3.35, -.1), (1.5, 3.25, -.15), (2.0, 3.6, -.1)], [.17, .13, .10, .03], 6, '#5a5046'); tube(m, [(-.1, 2.4, 0), (-.8, 3.0, .1), (-1.1, 3.9, .1)], [.13, .08, .02], 5, '#5a5046'); owl(m, 1.25, 3.42, -.13, 1.15, 7 if far else 12); m.ball(-.03, 2.35, -.33, .22, '#17130f', 8, sy=1.4); [m.ball(-.03 + q * .07, 2.40, -.51, .045, LIT, 6, .9) for q in (-1, 1)]; return m
+@thing('sh_cordwood', 420, .8)
+def cordwood(far):
+    m = M(117); n = 0; [m.box(x, -.3, 0, .12, 1.9, .12, WOODD) for x in (-1.75, 1.75)]
+    for j in range(6):
+        for i in range(12 - (j % 2)): m.rod((-1.6 + .28 * i + .14 * (j % 2), .15 + .24 * j, -.55), (-1.6 + .28 * i + .14 * (j % 2), .15 + .24 * j, .55), .135, .135, 5 if far else 7, tint('#7a6650', .72 + .5 * R01(j * 13 + i)))
+    if not far: [m.lathe(-1.6 + .28 * i + .14 * (j % 2), .15 + .24 * j, -.555, [(.12, 0), (.001, .004)], 7, tint('#c2a474', .8 + .3 * R01(j * 5 + i)), axis=(0, 0, -1)) for j in range(6) for i in range(12 - (j % 2))]
+    m.lathe(2.7, 0, .2, [(.36, 0), (.33, .55)], 9, '#7a6650'); m.rod((2.7, .5, .2), (3.05, 1.15, .1), .025, .025, 4, WOODD); return m
+@thing('sh_ladder', 300, .4)
+def ladder(far):
+    m = M(118); [m.rod((q * .25, 0, -.5), (q * .16, 3.4, .55), .035, .03, 4, WOOD) for q in (-1, 1)]; [m.rod((-.23 + .01 * i, .35 + .42 * i, -.40 + .13 * i), (.23 - .01 * i, .35 + .42 * i, -.40 + .13 * i), .02, .02, 3, WOOD) for i in range(7)]
+    for x, z in ((.8, -.4), (1.25, .1)): m.lathe(x, 0, z, [(.20, 0), (.27, .30)], 9, '#a5834e'); [m.ball(x + .14 * math.cos(a) * q, .32 + .05 * (1 - q), z + .14 * math.sin(a) * q, .065, '#a8322a', 5) for q in (0, 1) for a in range(0, 6)]
     return m
 @thing('sh_rick', 1200, 1.0)
 def rick(far):

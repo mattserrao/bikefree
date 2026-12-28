@@ -6,8 +6,8 @@ from .plan import BRIDGE, CHASE, END, H, KNOLL, L, S, TOP, at, height, off, way
 ss = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1))
 RIVER = [(-1080, -4600), (-1010, -3400), (-940, -2600), (-925, -2330), (-893, -2060), (-830, -1770), (-893, -1450), (-852, -1160), (-905, -760), (-1010, -420), (-940, 100), (-1020, 900), (-960, 3200)]      # the Hudson's eastern shore, south to north
 BROOK = [(1500, 1750), (1290, 1330), (1130, 900), (900, 640), (640, 470), (430, 270), tuple(at(BRIDGE)), (215, -110), (90, -210), (-60, -270)]      # the Pocantico above its pond
-OUT = [(-470, -330), (-640, -350), (-800, -400), (-1010, -430)]      # and below the mill
-POND = [(-470, -330, 60), (-360, -300, 88), (-230, -290, 100), (-90, -290, 74), (10, -250, 42), (-262, -396, 72), (-176, -414, 74), (-86, -412, 78), (-10, -376, 66)]; POND_Y = 7.6      # its water: rounds joined into one shape
+OUT = [(-440, -372), (-488, -440), (-560, -452), (-690, -436), (-830, -424), (-1010, -430)]      # and below the mill
+POND = [(-470, -330, 60), (-360, -300, 88), (-230, -290, 100), (-90, -290, 74), (10, -250, 42), (-262, -396, 72), (-176, -414, 74), (-86, -412, 78), (-10, -376, 66), (-432, -388, 40)]; POND_Y = 7.6      # its water: rounds joined into one shape
 STAND = (2215, -398)      # where the still figure waits, above the road and before the moon
 CHURCH_Y = 24.6
 def dense(P, step=6): P = np.array(P, float); d = np.r_[0, np.cumsum(np.hypot(*np.diff(P, axis=0).T))]; t = np.arange(0, d[-1], step); return np.c_[np.interp(t, d, P[:, 0]), np.interp(t, d, P[:, 1])], t / d[-1]

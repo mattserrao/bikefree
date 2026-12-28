@@ -31,20 +31,21 @@ def run(asset, a, b, right, step, skip=(), lat=None, **o):
         p, q = plan.off(m - step / 2, r), plan.off(m + step / 2, r); v = q - p; s = np.hypot(*v) / step; at(asset, *((p + q) / 2), yaw((v[1], -v[0]) if right < 0 else (-v[1], v[0])), round(float(min(1.25, max(.8, s))), 3), **o)
 def folk(m, right, count, pose='talk', wide=2.5, along=5, face='road', **o): PEOPLE.append({'atM': way.m(m), 'side': 'left' if right < 0 else 'right', 'lat': [round(max(4.6, abs(right) - wide), 1), round(abs(right) + wide, 1)], 'alongM': along, 'count': count, 'pose': pose, 'face': face, **o})
 FIRES = []
-def fire(p, size=2.4): at('sh_logpile', *p, 0, keep=5); FIRES.append(p); light(*p, 27, 1.25, '#ff9a48'); light(*p, 11, .7, '#ff8a3a')
+def fire(p, size=2.4): at('sh_logpile', *p, 0, keep=5); FIRES.append(p); light(*p, 26, .85, '#ffae6a'); light(*p, 11, .5, '#ff9a4a')
 def lamp(m, right, **o): put('sh_lantern', m, right, 'road', **o)
 
 
 def party():
     """0–12 %: the harvest party in the last red light"""
-    put('sh_stonehouse', 128, -19); put('sh_barn', 196, 26, scale=1.05); put('sh_well', 74, -13); put('sh_table', 96, 10.5, 'road'); put('sh_table', 112, 13.5, 'road', turn=4); put('sh_table', 158, -11.5, 'road'); put('sh_table', 172, -11.0, 'road', turn=-3); put('sh_wagon', 58, 12, 'along', 25); put('sh_wagon', 246, -13, 'along', 160)
+    put('sh_stonehouse', 128, -19); put('sh_barn', 196, 26, scale=1.05); put('sh_well', 74, -13); put('sh_table', 96, 10.5, 'road'); put('sh_table', 112, 13.5, 'road', turn=4); put('sh_table', 158, -11.5, 'road'); put('sh_table', 172, -11.0, 'road', turn=-3); put('sh_wagon', 66, 12.5, 'along', 25); put('sh_wagon', 246, -13, 'along', 160)
     for m, r in ((22, -6.2), (48, 6.4), (84, -6.4), (120, 6.2), (150, -6.4), (186, 7.0), (222, -6.2), (262, 6.2)): lamp(m, r)
-    folk(14, -7.6, 8, 'greet', 1.6, 7, kids=.25); folk(28, 7.8, 9, 'greet', 1.8, 8, kids=.2); folk(56, -7.6, 8, 'greet', 1.6, 8, kids=.2); folk(100, 8.6, 14, 'talk', 2.4, 10, 'around', kids=.2, lamps=.2); folk(142, 13.4, 15, 'dance', 3.6, 3, 'around', kids=.1); folk(140, 7.2, 8, 'talk', .9, 8, 'around'); folk(120, -8.6, 10, 'talk', 2.2, 8, kids=.2); folk(164, -7.6, 12, 'greet', 1.4, 9, kids=.2); folk(196, 8.0, 12, 'greet', 1.8, 9, kids=.2, lamps=.3); folk(228, -7.6, 9, 'greet', 1.4, 7, kids=.4); folk(250, 7.6, 5, 'greet', 1.2, 4, kids=.3)
+    [folk(8 + 19 * i, s * 7.2, 7, 'greet', 1.5, 9, kids=.2, lamps=.15) for i in range(5) for s in (-1, 1)]; put('sh_whitehouse', 36, 18.5, turn=-6); put('sh_table', 22, -11.5); put('sh_table', 40, -11.0, turn=4); put('sh_rope', 31, -14.8, 'road'); folk(100, 8.6, 14, 'talk', 2.4, 10, 'around', kids=.2, lamps=.2); folk(142, 13.4, 15, 'dance', 3.6, 3, 'around', kids=.1); folk(140, 7.2, 8, 'talk', .9, 8, 'around'); folk(120, -8.6, 10, 'talk', 2.2, 8, kids=.2); folk(164, -7.6, 12, 'greet', 1.4, 9, kids=.2); folk(196, 8.0, 12, 'greet', 1.8, 9, kids=.2, lamps=.3); folk(228, -7.6, 9, 'greet', 1.4, 7, kids=.4); folk(250, 7.6, 5, 'greet', 1.2, 4, kids=.3)
     put('sh_overroad', 72, 0, 'along'); put('sh_overroad', 176, 0, 'along'); [put('sh_rope', m, r, 'road') for m, r in ((104, 15.8), (92, 8.2), (164, -14.2), (150, -9.2))]
     fire(plan.off(142, 13.4), 2.6)
-    put('sh_jacks', 214, 7.4); put('sh_jack', 20, 6.6); put('sh_pumpkins', 64, -8.5); put('sh_pumpkins', 180, 8.2, scale=1.2); put('sh_pumpkins', 252, 8.4, scale=1.3); put('sh_shock', 30, -11); put('sh_shock', 32, 13); put('sh_shock', 218, 13, scale=1.15); put('sh_shock', 224, 16.5)
+    put('sh_jacks', 214, 7.4); put('sh_jack', 20, 6.6); put('sh_pumpkins', 64, -8.5); put('sh_pumpkins', 180, 8.2, scale=1.2); put('sh_pumpkins', 252, 8.4, scale=1.3);  put('sh_shock', 218, 13, scale=1.15); put('sh_shock', 224, 16.5)
     run('sh_rail', 270, 474, -8.6, 6, skip=((372, 8),)); run('sh_rail', 276, 520, 8.8, 6); put('sh_gate', 372, -8.6)
-    for i in range(34): m = 300 + (i % 12) * 17 + 5 * R.random(); put('sh_shock', m, 15 + (i // 12) * 13 + 4 * R.random(), 'road', turn=360 * R.random(), scale=round(.9 + .3 * R.random(), 2))      # stooks in rows over the field
+    for i in range(34): m = 300 + (i % 12) * 17 + 5 * R.random(); put('sh_shock', m, 21 + (i // 12) * 13 + 4 * R.random(), 'road', turn=360 * R.random(), scale=round(.9 + .3 * R.random(), 2))      # stooks in rows over the field
+    [run('sh_corn', 316, 414, q, 6) for q in (12.0, 14.0, 16.0)]; [run('sh_corn', 470, 548, q, 6) for q in (-11.5, -13.5, -15.5)]; [run('sh_corn', 1134, 1212, q, 6) for q in (11.5, 13.5, 15.5)]; [put('sh_ladder', m, q, turn=40 * i) for i, (m, q) in enumerate(((590, 15), (668, 17), (706, 14), (742, 18)))]
     put('sh_scarecrow', 428, 13.5, plan.at(400), scale=1.7, keep=5)      # (find 1: he looks at the road; seen again he looks at you)
     # the orchard, its press and cart; a second farm
     run('sh_wall', 560, 790, -8.8, 5, skip=((640, 7),)); put('sh_gate', 640, -8.8); put('sh_wagon', 612, 11.5, 'along', 12); put('sh_pumpkins', 626, 9.6, scale=1.2); lamp(640, -7.6)
@@ -56,31 +57,33 @@ def hudson():
     """12–33 %: down to the river: a tenant farm, a landing with sloops at anchor, lamps on the water"""
     put('sh_tanhouse', 1246, -22); lamp(1232, -7.2); put('sh_shock', 1262, -12); folk(1240, -8.8, 3, 'greet', 1.4, 3); run('sh_rail', 1130, 1220, -8.8, 6); run('sh_wall', 1280, 1500, 8.6, 5); put('sh_milestone', 1392, 7.0, plan.at(1370), scale=1.0); run('sh_rail', 1540, 1720, -8.8, 6); put('sh_wagon', 1600, 12, 'along', -20); lamp(1760, 6.8)
     S = [(-1105, -2380, 200, 1.0), (-1260, -2150, 170, 1.0), (-1085, -1930, 185, 1.05), (-1330, -1700, 20, 1.0), (-1120, -1480, 190, 1.0), (-1230, -1190, 175, 1.0), (-1075, -1010, 200, .9), (-1500, -2420, 160, 1.05), (-1560, -1360, 190, 1.05)]
-    for x, y, d, k in S: x += 88; at('sh_sloop', x, y, d, k, y=-.15); light(x, y, 26, .5)
+    for x, y, d, k in S: x += 122; k *= 1.2; at('sh_sloop', x, y, d, k, y=-.15); light(x, y, 26, .5)
+    put('sh_cordwood', 2296, 10.5); put('sh_boulders', 2640, -13); put('sh_boulders', 2920, 14); put('sh_fallen', 3230, 14, 'along', 10)
     # the landing: a jetty from the bank, a storehouse, barrels, a lamp at its end
-    y0 = -1905.; sx = float(np.interp(y0, *np.array(sorted((b, a) for a, b in land.RIVER)).T)); [at('sh_dock', sx - 4 - 18 * i, y0, 90, y=1.0) for i in range(2)]; at('sh_tanhouse', sx + 26, y0 + 20, yaw((-.2, -1)), .95); at('sh_lantern', sx + 9, y0 + 4, 40, 1.2); at('sh_wagon', sx + 22, y0 - 10, 70); PEOPLE.append({'atM': 0, 'at': way.ll(sx + 16, y0 + 1), 'yM': 1.7, 'faceDeg': 90, 'side': 'right', 'lat': [9, 15], 'alongM': 4, 'count': 4, 'pose': 'talk', 'face': 'around'})
+    y0 = -1905.; sx = float(np.interp(y0, *np.array(sorted((b, a) for a, b in land.RIVER)).T)); [at('sh_dock', sx - 4 - 18 * i, y0, 90, y=1.0) for i in range(2)]; at('sh_sloop', sx - 34, y0 - 6.5, 90, 1.15, y=-.15); light(sx - 30, y0, 20, .6); at('sh_tanhouse', sx + 26, y0 + 20, yaw((-.2, -1)), .95); at('sh_lantern', sx + 9, y0 + 4, 40, 1.2); at('sh_wagon', sx + 22, y0 - 10, 70); PEOPLE.append({'atM': 0, 'at': way.ll(sx + 16, y0 + 1), 'yM': 1.7, 'faceDeg': 90, 'side': 'right', 'lat': [9, 15], 'alongM': 4, 'count': 4, 'pose': 'talk', 'face': 'around'})
     m = plan.find(-800, -1905); put('sh_whitehouse', m + 46, 24); lamp(m - 6, -6.6); lamp(m + 30, 6.8); folk(m + 36, 8.8, 5, 'greet', 1.6, 5); put('sh_jacks', m + 22, 7.6); put('sh_signpost', m - 14, -7.2, 'along')
     run('sh_rail', 2090, 2320, -8.4, 6); run('sh_wall', 2700, 2900, 8.4, 5); run('sh_rail', 2960, 3150, -8.4, 6); put('sh_wagon', 2830, -12, 'along', 170); put('sh_greyhouse', 3046, 25); lamp(3034, 7.0); put('sh_well', 3066, 13); folk(3040, 8.8, 3, 'greet', 1.2, 3)
 
 
 def mill():
     """33–50 %: the manor by its brook, the mill and its pond, the church across the water"""
+    put('sh_cordwood', 3408, 10.5); put('sh_cordwood', 3416, 12.8, turn=6); fire(plan.off(3436, 13), 1.6); put('sh_wagon', 3452, 13, 'along', 200); put('sh_snag', 3530, -10.5, plan.at(3505)); put('sh_fallen', 3590, -13, 'along', -8)
     at('sh_manor', -672, -566, yaw((.55, -.83))); lamp(3700, -7.0); lamp(3768, -7.0); run('sh_wall', 3560, 3860, 8.4, 5); run('sh_wall', 3640, 3850, -9.0, 5, skip=((3734, 6),)); folk(3742, -9.4, 6, 'greet', 1.8, 6)
     # the mill stands at the pond's western end, over the way out of the water; its wheel on the brook's side
-    c = np.array((-498., -396.)); v = np.array((.30, -.954)); at('sh_mill', *c, yaw(v)); side = np.array((-v[1], v[0])); w = c + side * -6.9 * -1; a = yaw(side); at('sh_wheel', *w, a, 1.15, up=2.2, spin={'rpm': 5, 'up': 2.6}, keep=6); at('sh_wagon', *(c + v * 13 + side * 6), 120); at('sh_lantern', *(c + v * 11 - side * 3), a, 1.1)
-    m = plan.find(-498, -500); folk(m, -13, 5, 'talk', 3, 5, 'around'); folk(m + 34, -9.2, 4, 'greet', 1.4, 4); lamp(m + 6, -7.2); lamp(m + 60, -7.0); put('sh_jack', m + 26, -7.0)
+    c = np.array((-510., -476.)); v = np.array((.45, -.893)); at('sh_mill', *c, yaw(v)); side = np.array((-v[1], v[0])); w = c + side * -6.9 * -1; a = yaw(side); at('sh_wheel', *w, a, 1.15, up=2.2, spin={'rpm': 5, 'up': 2.6}, keep=6); at('sh_wagon', *(c + v * 13 + side * 6), 120); at('sh_lantern', *(c + v * 11 - side * 3), a, 1.1)
+    m = plan.find(-480, -520); folk(m, -13, 5, 'talk', 3, 5, 'around'); folk(m + 34, -9.2, 4, 'greet', 1.4, 4); lamp(m + 6, -7.2); lamp(m + 60, -7.0); put('sh_jack', m + 26, -7.0)
     run('sh_rail', m + 74, m + 116, -8.0, 6); run('sh_wall', 4060, 4420, 8.6, 5)
     put('sh_redhouse', 4560, 24); lamp(4548, 7.0); run('sh_rail', 4640, 4860, -8.6, 6); put('sh_shock', 4730, 13); put('sh_shock', 4742, 17); put('sh_shock', 4752, 12.5); put('sh_shock', 4766, 16); put('sh_wagon', 4820, 11.5, 'along', 8)
 
 
 def village():
     """50–62 %: the lane goes to bed: lit windows, then fewer, then none; the schoolhouse"""
-    H = ['sh_whitehouse', 'sh_stonehouse', 'sh_redhouse', 'sh_greyhouse', 'sh_tanhouse', 'sh_whitehouse', 'sh_stonehouse', 'sh_redhouse', 'sh_greyhouse', 'sh_whitehouse', 'sh_tanhouse', 'sh_stonehouse']
-    for i, a in enumerate(H): m = 4940 + i * 58; s = -1 if i % 2 else 1; put(a, m, s * (17.5 + 3 * R01(i)), turn=6 * (R01(i + 4) - .5))
+    F = ['sh_whitehouse', 'sh_stonehouse', 'sh_redhouse', 'sh_greyhouse', 'sh_tanhouse']
+    for i in range(18): m = 4930 + i * 35.5; q = -1 if i % 2 else 1; put(F[(i * 3 + i // 5) % 5], m, q * (15.6 + 3.4 * R01(i)), turn=8 * (R01(i + 4) - .5), scale=.94)
     for i in range(13): lamp(4914 + i * 54, (6.8 if i % 2 else -6.8))
-    folk(4950, 8.6, 7, 'greet', 1.6, 6, kids=.2); folk(5004, -8.6, 5, 'talk', 1.6, 4, 'around'); folk(5118, 8.8, 5, 'greet', 1.6, 4, kids=.3); folk(5236, -8.8, 3, 'talk', 1.4, 3, 'around'); folk(5352, 8.8, 2, 'talk', 1.0, 2, 'around')
-    put('sh_well', 5090, -13); put('sh_jacks', 5150, -7.8); put('sh_jack', 5024, 7.0); put('sh_pumpkins', 5210, 8.0); put('sh_wagon', 5290, 11.5, 'along', 6); put('sh_barn', 5416, -30, scale=.9)
-    run('sh_rail', 4972, 5030, 8.6, 6); run('sh_rail', 5090, 5150, 8.6, 6); run('sh_wall', 5140, 5240, -8.6, 5, skip=((5150, 5),)); run('sh_wall', 5300, 5400, -8.6, 5); run('sh_rail', 5440, 5560, 8.6, 6)
+    folk(4918, -7.6, 6, 'greet', 1.4, 6, kids=.3); folk(4968, -8.0, 5, 'talk', 1.4, 4, 'around'); folk(5046, 7.8, 6, 'greet', 1.4, 5, kids=.2, lamps=.4); folk(5080, -7.8, 6, 'greet', 1.4, 5, lamps=.4); folk(5176, 7.8, 4, 'talk', 1.2, 3, 'around'); folk(4950, 8.6, 7, 'greet', 1.6, 6, kids=.2); folk(5004, -8.6, 5, 'talk', 1.6, 4, 'around'); folk(5118, 8.8, 5, 'greet', 1.6, 4, kids=.3); folk(5236, -8.8, 3, 'talk', 1.4, 3, 'around'); folk(5352, 8.8, 2, 'talk', 1.0, 2, 'around')
+    put('sh_well', 5100, -10.5); put('sh_jacks', 5150, -7.8); put('sh_jack', 5024, 7.0); put('sh_pumpkins', 5210, 8.0); put('sh_wagon', 5268, -10.5, 'along', 6); put('sh_barn', 5416, -36, scale=.9)
+    pass; pass; run('sh_wall', 5140, 5240, -8.6, 5, skip=((5150, 5),)); run('sh_wall', 5300, 5400, -8.6, 5); run('sh_rail', 5440, 5560, 8.6, 6)
     put('sh_wallfaces', 5668, 7.8, scale=1.0); put('sh_cat', 5604, -7.6, 'road', scale=1.0); run('sh_wall', 5610, 5640, -7.8, 5); run('sh_wall', 5574, 5600, -7.8, 5); put('sh_darkhouse', 5744, 19); put('sh_darkhouse', 5800, -20); run('sh_wall', 5650, 5790, 8.4, 5, skip=((5668, 6),)); run('sh_rail', 5820, 5900, -8.4, 6)
     put('sh_school', 5948, -17); lamp(5932, -7.0); put('sh_well', 5974, -12); run('sh_rail', 5990, 6110, -8.6, 6); run('sh_rail', 5880, 6060, 8.6, 6); put('sh_shock', 6010, 12); put('sh_shock', 6022, 15); put('sh_master', 6086, -7.2, plan.at(6060) + 0, scale=1.45, keep=5); light(*plan.off(6086, -7.2), 9, .7)
 
@@ -90,6 +93,7 @@ def hollow():
     p = plan.off(6318, -15.5); at('sh_tree', *p, yaw(plan.way(6318)) + 78, 1.0, keep=21); put('sh_lantern', 6190, 6.8); put('sh_milestone', 6240, 6.8, plan.at(6214), scale=1.15)
     run('sh_wall', 6130, 6280, 8.6, 5); run('sh_broken', 6400, 6560, -8.4, 5); put('sh_signpost', 6600, 7.2, 'along'); run('sh_broken', 6660, 6820, 8.6, 5); run('sh_rail', 6880, 7010, -8.6, 6); put('sh_gate', 7022, -8.6); put('sh_ruin', 7090, 22, turn=-14); run('sh_broken', 7060, 7130, 8.8, 5); put('sh_wagon', 7204, -11, 'along', 24)
     run('sh_wall', 7290, 7420, 8.6, 5); run('sh_broken', 7440, 7560, -8.8, 5)
+    put('sh_snag', 6552, 11.5, plan.at(6524)); put('sh_fallen', 6940, 13.5, 'along', 14); put('sh_boulders', 7010, 12); put('sh_snag', 7160, -11, plan.at(7130)); put('sh_boulders', 7196, 14, scale=1.3); put('sh_fallen', 7330, -14, 'along', -12); put('sh_boulders', 7378, -12.5); put('sh_well', 7500, 12.5, scale=1.1); put('sh_snag', 7590, 11, plan.at(7562)); put('sh_cordwood', 7250, 12)
     # the old burying ground on the left, a low wall about it
     C = plan.CHASE
     for i in range(38):
@@ -102,6 +106,7 @@ def chase():
     C, B = plan.CHASE, plan.BRIDGE
     run('sh_broken', C + 60, C + 230, 8.8, 5); run('sh_wall', C + 300, C + 470, 9.0, 5); put('sh_gate', C + 250, 8.8); put('sh_wagon', C + 392, -12.5, 'along', 150, tilt=False); put('sh_jack', C + 398, -9.6); run('sh_wall', C + 480, C + 660, -9.6, 5); put('sh_ruin', C + 560, 24, turn=12)
     for i in range(26): put('sh_shock', C + 720 + (i % 9) * 17 + 5 * R.random(), -(13 + (i // 9) * 12 + 4 * R.random()), turn=360 * R.random(), scale=round(.95 + .3 * R.random(), 2))
+    [run('sh_corn', C + 905, C + 1070, q, 6) for q in (-9.6, -11.6, -13.6, -15.6)]; put('sh_snag', C + 1150, 13.5, plan.at(C + 1120)); put('sh_boulders', C + 1205, -14.5, scale=1.2); put('sh_fallen', C + 1262, -15, 'along', 8); put('sh_boulders', C + 620, 13.5)
     run('sh_rail', C + 700, C + 880, -9.4, 6); put('sh_scarecrow2', C + 806, -12, plan.at(C + 770), scale=1.75, keep=5); put('sh_signpost', C + 930, -7.4, 'along')
     pass; run('sh_wall', C + 1230, C + 1330, 8.8, 5); run('sh_wall', C + 1360, B - 190, 8.8, 5); run('sh_rail', B - 130, B - 26, 8.2, 6); lamp(B - 34, 5.6)
 
@@ -111,11 +116,13 @@ def home():
     B, E = plan.BRIDGE, plan.END
     lamp(B + 30, 5.8); run('sh_rail', B + 34, B + 130, -7.6, 6); run('sh_wall', B + 40, B + 170, 7.8, 5); lamp(B + 110, -6.6); lamp(B + 190, 6.4); put('sh_milestone', B + 150, -6.8, plan.at(B + 126))
     # houses along the lane and round the green at its end
-    put('sh_whitehouse', B + 268, -20); put('sh_stonehouse', B + 334, -21); put('sh_redhouse', B + 404, -23, turn=8); put('sh_barn', B + 474, -30); put('sh_greyhouse', B + 548, -21); put('sh_whitehouse', B + 612, -22); put('sh_tanhouse', B + 668, -23, turn=-8)
+    F = ['sh_whitehouse', 'sh_stonehouse', 'sh_redhouse', 'sh_greyhouse', 'sh_tanhouse']
+    for i, m in enumerate(np.arange(B + 214, E - 186, 37)): put(F[(i * 2) % 5], m, -(16 + 3 * R01(i)), turn=8 * (R01(i + 2) - .5)) if i != 7 else put('sh_barn', m, -26)
     for i, m in enumerate(np.arange(B + 236, E - 8, 26)): lamp(m, -6.0 if i % 2 else 6.0)
     for m in (B + 250, B + 400, B + 530, E - 118, E - 62, E - 14): put('sh_overroad', m, 0, 'along')
     put('sh_jacks', B + 300, -7.6); put('sh_pumpkins', B + 362, -8.0, scale=1.2); put('sh_well', B + 306, -12); put('sh_wagon', B + 440, 11, 'along', 10); put('sh_table', E - 96, -10.5); put('sh_table', E - 78, -10.2); put('sh_rope', E - 86, -14.4, 'road'); put('sh_wallfaces', E - 34, -8.6); put('sh_pumpkins', E - 50, 8.2, scale=1.3); put('sh_jacks', E - 24, 7.8)
-    for m, r, n in ((B + 262, -7.4, 6), (B + 330, -7.6, 7), (B + 396, 7.6, 7), (B + 420, -7.6, 8), (B + 468, 7.6, 7), (B + 500, -7.6, 8), (E - 170, -7.6, 9), (E - 150, 7.6, 8), (E - 122, -7.4, 10), (E - 104, 7.6, 10), (E - 66, -7.4, 11), (E - 62, 7.6, 12), (E - 40, 7.4, 12), (E - 26, -7.2, 9), (E - 10, 7.4, 12), (E - 8, -7.4, 12)): folk(m, r, n, 'greet', 1.5, 9, kids=.2, lamps=.45)
+    for i, m in enumerate(np.arange(B + 226, E - 2, 20.5)):
+        for q in (-1, 1): folk(m + 5 * q, q * 7.3, int(4 + 6 * min(1, (m - B - 200) / 420)), 'greet', 1.4, 9, kids=.2, lamps=.45)
     folk(E - 128, 19, 13, 'dance', 3.4, 3, 'around'); fire(plan.off(E - 128, 19), 2.4)
     # past the line: a broad flagged path up to the door, and the whole village on both sides of it
     u, p = plan.way(E - 4), plan.at(E); n = np.array((u[1], -u[0])); g = lambda q: float(land.heights(*np.meshgrid(np.array([q[0] - 5., q[0]]), np.array([q[1] + 5., q[1]])), 5)[1, 1])

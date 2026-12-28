@@ -7,7 +7,7 @@ KINDS = ['vintereik0', 'vintereik1', 'vintereik2', 'vinterbjork0']      # gnarle
 HIGH, REACH = [15, 21, 13, 14], [7.2, 7.4, 6.0, 3.4]
 C, B = plan.CHASE, plan.BRIDGE
 SHADOW = [(C + 185, C + 640)]      # where he rides beside the cyclist, the moon behind them
-VIEWS = [((0, 0), 26, [(C + 60, C + 480), (C + 640, C + 1010), (C + 1080, B + 10)], 7), ((0, 0), 26, [(3740, 4460)], 10), (land.STAND, 62, [(plan.SCHOOL + 120, plan.KNOLL + 40)], 9), (tuple(plan.off(6318, -15.5)), 20, [(6170, 6290)], 17), ((-498, -396), 12, [(3640, 4000)], 10)]      # what is looked at, how high it stands, from where, how wide a gap
+VIEWS = [((0, 0), 26, [(C + 60, C + 480), (C + 640, C + 1010), (C + 1080, B + 10)], 7), ((0, 0), 26, [(3740, 4460)], 10), (land.STAND, 62, [(plan.SCHOOL + 120, plan.KNOLL + 40)], 9), (tuple(plan.off(6318, -15.5)), 20, [(6170, 6290)], 17), ((-510, -476), 12, [(3640, 4000)], 10)]      # what is looked at, how high it stands, from where, how wide a gap
 
 
 def wood(m, r, x, y):
@@ -55,10 +55,11 @@ def plant():
         if dist < 170 and m > C - 60:      # his shadow: nothing between the moon and that stretch of lane
             q = a - lane; f = q @ moon; s = np.abs(q @ np.array((moon[1], -moon[0]))); h = hy(x, y) + HIGH[kind] * size
             if np.any((f > 0) & (s < REACH[kind] * size * .55 + .6) & (h > plan.height(m) + f * tan)): continue
+        if math.hypot(x - land.STAND[0], y - land.STAND[1]) < 75: continue
         blocked = False
         for E, goal, wide in eyes:
             q = goal - E; L = np.hypot(*q.T); q = q / L[:, None]; v = a - E; f = (v * q).sum(1); s = np.abs(v[:, 0] * q[:, 1] - v[:, 1] * q[:, 0])
-            if np.any((f > 12) & (f < L) & (s < wide * .5 + 1.5)): blocked = True; break
+            if np.any((f > 12) & (f < L + (420 if goal[0] == land.STAND[0] else 0)) & (s < wide * .5 + 1.5)): blocked = True; break
         if blocked: continue
         out.append((x, y, kind, size)); grid.setdefault(g, []).append((x, y))
     return out

@@ -14,7 +14,7 @@ def apply(S):
     G = lambda name, a, b, p, **o: {'name': name, 'fromM': round(a, 1), 'toM': round(b, 1), **ll(p), 'topM': 2, 'maxDeg': 165, 'backM': 1.5, 'wideDeg': 6, 'easeM': 32, 'outM': 32, **o}
     p = lambda m, r: plan.off(m / plan.RIDE, r)
     # (tools/finish.py takes the camera turns from tools/sights/glances.json: only this route's block in it is written)
-    L = [G('He is behind you', C + 60, C + 185, p(C + 20, -22)), G('He cannot cross', B + 0, B + 108, p(B - 18, -9), easeM=24, outM=34, wideDeg=-20)]
+    L = [G('He is behind you', C + 60, C + 185, p(C + 20, -22)), G('He cannot cross', B + 0, B + 82, p(B - 18, -9), easeM=24, outM=34, wideDeg=-20)]
     f = os.path.join(plan.ROOT, 'tools/sights/glances.json'); T = open(f).read(); D = json.loads(T); mine = json.dumps(L, indent=1, ensure_ascii=False).replace('\n', '\n ')
     if D.get('sleepyhollow') != L:
         if 'sleepyhollow' in D: a = T.index(' "sleepyhollow": ['); b = T.index('\n ]', a) + 3; T = T[:a] + ' "sleepyhollow": ' + mine + T[b:]
