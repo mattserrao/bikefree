@@ -8,7 +8,7 @@ export const SUN = new THREE.Vector3(.7236, 0, .5557).normalize().multiplyScalar
 /** Uniforms every material shares (one object each: set once, seen everywhere). */
 export const G = {
   uTime: { value: 0 }, uHeight: { value: null }, uSlope: { value: null }, uLight: { value: null }, uShore: { value: null },
-  uAlb: { value: null }, uNrm: { value: null }, uNoise: { value: null }, uSky: { value: null }, uSunDir: { value: SUN }, uSunCol: { value: new THREE.Color() },
+  uAlb: { value: null }, uMeanA: { value: Array.from({ length: 10 }, () => new THREE.Vector3(.18, .18, .18)) }, uNrm: { value: null }, uNoise: { value: null }, uSky: { value: null }, uSunDir: { value: SUN }, uSunCol: { value: new THREE.Color() },
   uCam: { value: new THREE.Vector3() }, uCentre: { value: new THREE.Vector2() }, uRider: { value: new THREE.Vector3() }, uClouds: { value: null }, uSkyAmb: { value: new THREE.Color() },
   uWin: { value: new THREE.Vector4() }, uFarN: { value: new THREE.Vector4(0, 0, 1, 0) }, uFarH: { value: null }, uFarI: { value: null }, uFarO: { value: new THREE.Vector4(0, 0, 1, 0) }, uCover: { value: null }, uSea: { value: 0 }, uAirM: { value: -1e4 }, uLandMid: { value: new THREE.Vector2() }, uHere: { value: new Float32Array(256) },   // (the box round the rider where the fine land is whole; its middle and the weights at its tiles' corners, land.js _melt; the far land, and its finer middle: corner, cell, size; ground cover; the sea's level)
   uSkyTurn: { value: 0 }, uLamp: { value: new THREE.Vector4(0, 1, 0, 0) },   // (w: more light on what is underground, bore-light.js)
