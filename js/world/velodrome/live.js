@@ -6,7 +6,7 @@
 //   new Live(world)            .map (what the screens show, and the boards mirror) · tick(n) once a frame, after the picture · dispose()
 import * as THREE from '../../../vendor/three.js';
 import { trackAt, surfaceAt, bankAt, LAP_M, FINISH_S, TRACK } from '../../velodrome/track.js';
-import { MIRROR } from './boards.js';
+import { MIRROR, SELF } from './boards.js';
 
 const W = TRACK.width / 2;
 /** Low by the barrier, from the infield as a rule; in the bends' middle high up; one under the tunnel's ceiling. */
@@ -39,7 +39,7 @@ export class Live {
     const was = r.getRenderTarget(), sh = r.shadowMap.autoUpdate, info = r.info.autoReset; r.shadowMap.autoUpdate = false; r.info.autoReset = false;
     if (this.play >= 0) { this.play += step * SLOW * 15; const N = this.full, a = Math.floor(this.play); if (a >= N - 1 + 14) { this.play = -1; this.full = 0; } else { const at = (k) => (this.head - N + Math.min(N - 1, k) + KEPT * 2) % KEPT, u = this.again.uniforms; u.uTape.value = this.tape.texture; u.uA.value = at(a); u.uB.value = at(a + 1); u.uK.value = this.play - a; this._flat(this.again, this.out); } }
     else {
-      this._aim(s, w.rider.group.position, step); const on = MIRROR.uPrevOn.value, tm = r.toneMapping; MIRROR.uPrevOn.value = 0; r.toneMapping = THREE.NoToneMapping; r.setRenderTarget(this.shot); r.clear(); r.render(w.scene, this.cam); MIRROR.uPrevOn.value = on; r.toneMapping = tm; this._flat(this.tone, this.out);
+      this._aim(s, w.rider.group.position, step); const on = MIRROR.uPrevOn.value, tm = r.toneMapping; const me = SELF.uSelfOn.value; MIRROR.uPrevOn.value = SELF.uSelfOn.value = 0; r.toneMapping = THREE.NoToneMapping; r.setRenderTarget(this.shot); r.clear(); r.render(w.scene, this.cam); MIRROR.uPrevOn.value = on; SELF.uSelfOn.value = me; r.toneMapping = tm; this._flat(this.tone, this.out);
       const u = ((s - FINISH_S) % LAP_M + LAP_M * 1.5) % LAP_M - LAP_M / 2; if ((last || this.rec) && u > -46 && u < 16) { if (!this.tape) { this.tape = new THREE.WebGLArrayRenderTarget(SIZE[0] / 2, SIZE[1] / 2, KEPT, { type: THREE.UnsignedByteType, depthBuffer: false }); this.tape.texture.minFilter = this.tape.texture.magFilter = THREE.LinearFilter; } if (!this.rec) this.full = 0; this.rec = 1; this._flat(this.tone, this.tape, this.head); this.head = (this.head + 1) % KEPT; this.full = Math.min(KEPT, this.full + 1); }
       else if (this.rec) { this.rec = 0; if (this.full > 20 && u >= 16) this.play = 0; }
     }

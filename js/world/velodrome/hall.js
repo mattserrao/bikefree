@@ -5,7 +5,8 @@ import { indoor } from '../../engine/indoor.js';
 import { TRACK, FINISH_S } from '../../velodrome/track.js';
 import { ringAt, RING, RING_M, standBase, wallZ, roofY, HALL_X, LOWER, UPPER, LOOP_X } from '../../velodrome/ring.js';
 import { Build, buildMaterial, SPONSORS, canvas, words, picture } from './build.js';
-import { LAMPS, LAMP_GLSL } from './boards.js';
+import { LAMPS, LAMP_GLSL, MIRROR, MIRROR_GLSL } from './boards.js';
+import { BAND } from './band.js';
 
 /** Each side's own light, the seats and the cloth on the fascia. (finish: warm gold, east: sea green, back: deep blue, west: violet) */
 export const SIDE = {
@@ -17,8 +18,9 @@ export const SECTORS = 40;
 const AISLE_M = 15.4, AISLE = .62;
 /** Whether the ring at m metres round is a stair. */
 export const aisle = (m) => { const k = m % AISLE_M; return k < AISLE * 2; };
-/** The two great screens: at the end of each straight, square to it. */
-export const SCREENS = [LOWER, UPPER].map((A) => ({ x: A.x * 157, y: 16.9, z: A.z * 157, nx: -A.x, nz: -A.z, w: 27, h: 13.5 }));
+/** The two great screens: over the track towards the end of each straight, square to it; low enough to read, clear of the rows beside them and of the roof (test/velodrome-hall.test.mjs).
+ *  [28 Dec 2026, the owner: "scoreboards clip into bleacher stands"; they had hung 157 m out, 27 m wide, their sides in the upper rows] */
+export const SCREENS = [LOWER, UPPER].map((A) => ({ x: A.x * 130, y: 15.2, z: A.z * 130, nx: -A.x, nz: -A.z, w: 20, h: 10 }));
 
 export function stands(group, mat) {
   const r = {}, q = {}, seg = 3.85, n = Math.round(RING_M / seg), meshes = [];
@@ -49,7 +51,7 @@ const SHEETS = [['ONE MORE LAP!', '#f3efe4', '#c8282f'], ['HUP HUP HUP', '#ff8a1
 export function banners(group, { low = false } = {}) {
   const [c, x] = canvas(1024, 768), P = [], N = [], U = [], I = [], q = {}, r = {}, rnd = (() => { let k = 91; return () => ((k = (k * 16807) % 2147483647) - 1) / 2147483646; })();
   SHEETS.forEach(([t, bg, ink], i) => { const X = (i % 2) * 512, Y = Math.floor(i / 2) * 128; x.save(); x.beginPath(); x.rect(X, Y, 512, 128); x.clip(); x.fillStyle = bg; x.fillRect(X, Y, 512, 128); x.globalAlpha = .10; for (let k = 0; k < 14; k++) { x.fillStyle = k % 2 ? '#000' : '#fff'; x.fillRect(X + rnd() * 512, Y, 3 + rnd() * 16, 128); } x.globalAlpha = 1; x.translate(X + 256, Y + 66); x.rotate((rnd() - .5) * .05); x.lineJoin = 'round'; words(x, t, 0, 0, 455, 88, ink, 900); x.restore(); });
-  const tex = picture(c); for (let m = 9, k = 0; m < RING_M; m += (low ? 21 : 12) + rnd() * 15, k++) { const w = 3.6 + rnd() * 2.6, h = .92 + rnd() * .16, n = 7, d = Math.floor(rnd() * SHEETS.length), o = P.length / 3, seed = rnd() * 6;
+  const tex = picture(c); for (let m = 9, k = 0; m < RING_M; m += (low ? 21 : 12) + rnd() * 15, k++) { if (m < BAND.to + 5) continue; const w = 3.6 + rnd() * 2.6, h = .92 + rnd() * .16, n = 7, d = Math.floor(rnd() * SHEETS.length), o = P.length / 3, seed = rnd() * 6;
     for (let j = 0; j < 2; j++) for (let i = 0; i <= n; i++) { const u = (m + (i / n - .5) * w) / RING_M; ringAt(u, RING.front - .36 - j * .04 - .05 * Math.sin(i * 1.7 + seed) * (1 - j * .2), q); const sag = .06 * Math.sin(Math.PI * ((i / n * 3) % 1)) * (1 - j * .3); P.push(q.x, standBase(q.s) + .70 - sag - j * h, q.z); N.push(-q.nx, .05, -q.nz); U.push(((d % 2) + .01 + .98 * i / n) / 2, 1 - (Math.floor(d / 2) + .02 + .96 * j) / 6); }
     for (let i = 0; i < n; i++) { const a = o + i, b = a + n + 1; I.push(a, a + 1, b + 1, a, b + 1, b); } }
   void r; const g = new THREE.BufferGeometry(); for (const [k, v, w] of [['position', P, 3], ['normal', N, 3], ['uv', U, 2]]) g.setAttribute(k, new THREE.Float32BufferAttribute(v, w)); g.setIndex(I); g.computeBoundingSphere();
@@ -58,7 +60,7 @@ export function banners(group, { low = false } = {}) {
 }
 
 export function shell(group, { low }) {
-  const wallMat = buildMaterial({ rough: .85, wash: 1.5, key: 'wall', house: .8, more: 'wash = 1.4 + 5.2 * smoothstep(20.5, 9., vW.y); glow += alb * vec3(1., .74, .46) * .16 * smoothstep(22., 11., vW.y) * mix(.18, 1., uHouse);' }), wood = buildMaterial({ rough: .6, wash: .5, key: 'wood', house: .9, more: 'wash = 1.5; glow += alb * vec3(1., .80, .56) * (.20 + .16 * smoothstep(29., 20., vW.y)) * mix(.10, 1., uHouse);' }), r = {}, q = {}, top = RING.rows * RING.rise, out = [];
+  const wallMat = buildMaterial({ rough: .85, wash: 1.5, key: 'wall', house: .8, more: 'wash = 1.4 + 5.2 * smoothstep(20.5, 9., vW.y); glow += alb * vec3(1., .74, .46) * .16 * smoothstep(22., 11., vW.y) * mix(.18, 1., uHouse);' }), wood = buildMaterial({ rough: .6, wash: .5, key: 'wood', house: .9, more: 'wash = 1.5; glow += alb * vec3(1., .80, .56) * (.26 + .18 * smoothstep(29., 20., vW.y)) * mix(.10, 1., uHouse); glow += alb * mix(vec3(.5), sideTint(vW), .55) * (.08 + .20 * uGala);' }), r = {}, q = {}, top = RING.rows * RING.rise, out = [];
   // the wall: tall timber fins over a dark ground, a band of light where it meets the stands, a gallery of lit windows over the finish
   const parts = 8, n = 264; for (let k = 0; k < parts; k++) { const B = new Build(); for (let i = Math.round(k * n / parts); i < Math.round((k + 1) * n / parts); i++) {
     const u = i / n, v = (i + 1) / n, pt = (w, d, y) => { ringAt(w, d, r); return [r.x, y, r.z]; }; ringAt(u + .5 / n, RING.wall, q); const Z = SIDE[q.zone], ya = standBase(ringAt(u, 6, r).s) + top, yb = standBase(ringAt(v, 6, r).s) + top, W = RING.wall, E = RING.eaves + .3;
@@ -82,9 +84,9 @@ export function shell(group, { low }) {
 }
 
 /** The floor: smooth sports floor in the two loops, each its own colour with painted lanes; bare concrete elsewhere. */
-export function floor(ads) {
-  const m = indoor(new THREE.MeshStandardMaterial({ roughness: .5 }), { key: 'floor', uniforms: { uAds: ads.uniform }, pars: /* glsl */`uniform sampler2D uAds; ${LAMP_GLSL} float fbar(float d, float w, float f){ return clamp((w * .5 - abs(d)) / f + .5, 0., 1.) * min(1., w / f + .2); }`,
-    surface: /* glsl */`{ vec2 p = vec2(abs(vW.x), vW.z), c = p - vec2(${LOOP_X.toFixed(3)}, 0.); float leg = p.x * ${Math.abs(LOWER.z).toFixed(5)} - abs(p.y) * ${LOWER.x.toFixed(5)}, e = c.x * ${LOWER.x.toFixed(5)} + abs(p.y) * ${Math.abs(LOWER.z).toFixed(5)}, r = length(c);
+export function floor(ads, { tv = false } = {}) {
+  const m = indoor(new THREE.MeshStandardMaterial({ roughness: .5 }), { key: tv ? 'floor-tv' : 'floor', uniforms: { uAds: ads.uniform, ...(tv ? MIRROR : {}) }, pars: /* glsl */`uniform sampler2D uAds; ${LAMP_GLSL} ${tv ? MIRROR_GLSL : ''} float fbar(float d, float w, float f){ return clamp((w * .5 - abs(d)) / f + .5, 0., 1.) * min(1., w / f + .2); }`,
+    surface: /* glsl */`{ float polish = 1.; vec2 p = vec2(abs(vW.x), vW.z), c = p - vec2(${LOOP_X.toFixed(3)}, 0.); float leg = p.x * ${Math.abs(LOWER.z).toFixed(5)} - abs(p.y) * ${LOWER.x.toFixed(5)}, e = c.x * ${LOWER.x.toFixed(5)} + abs(p.y) * ${Math.abs(LOWER.z).toFixed(5)}, r = length(c);
       float in0 = ${TRACK.R.toFixed(1)} - r, d = (dot(p, vec2(${LOWER.x.toFixed(5)}, ${Math.abs(LOWER.z).toFixed(5)}) * vec2(1., sign(p.y))) < ${(TRACK.R / Math.tan((TRACK.thetaDeg * Math.PI) / 180)).toFixed(3)}) ? leg : in0; e = 0.;      // (d: metres inside the track's middle line)
       float f = fwidth(d) + 1e-3, west = step(vW.x, 0.); vec3 A = mix(vec3(.022, .060, .072), vec3(.046, .030, .072), west), B = mix(vec3(.030, .092, .102), vec3(.070, .040, .104), west), line = vec3(.62);
       if (d > 3.4) { alb = mix(A, B, smoothstep(-f, f, 11.6 - d) * smoothstep(-f, f, d - 6.2)); alb = mix(alb, line, fbar(d - 6.2, .09, f)); alb = mix(alb, line, fbar(d - 11.6, .09, f)); float a = atan(c.y, c.x) * 24., dash = step(.5, fract(a / 3.)); alb = mix(alb, line, fbar(d - 8.9, .07, f) * dash * .7);
@@ -92,8 +94,15 @@ export function floor(ads) {
         { vec2 L = vec2(${LOWER.x.toFixed(5)}, ${LOWER.z.toFixed(5)}), q = vec2(dot(vW.xz, L), dot(vW.xz, vec2(-L.y, L.x))) * (vW.x < 0. ? vec2(1., -1.) : vec2(1., 1.)); float a = abs(q.x), k = floor((a - 34.) / 30.); vec2 o = vec2(fract((a - 34.) / 30.) * 30. / 24., (q.y - 5.9) / 5.0); if (k >= 0. && k < 3. && o.x < 1. && o.y > 0. && o.y < 1.) { float row = k == 1. ? 0. : k == 0. ? 11. : 8. ; vec2 gx = dFdx(q) / 24., gy = dFdy(q) / 24.; vec3 t = textureGrad(uAds, vec2(1. - o.x, 1. - (row + .98 - .96 * o.y) / 12.), vec2(gx.x, gx.y * .4), vec2(gy.x, gy.y * .4)).rgb; alb = mix(alb, t * .55, .85); } }
         // and in each bend the arena's name along the warm-up lane, for who rides outside it
         { float a = atan(c.y, c.x), side = vW.x < 0. ? 1. : -1., k = floor((a + 1.95) / .98), w = (a + 1.95 - k * .98) * 51.1, x = (side > 0. ? w : 24. - w) / 24.; vec2 o = vec2(x, (d - 6.55) / 4.7); if (k >= 0. && k < 4. && o.x > 0. && o.x < 1. && o.y > 0. && o.y < 1.) { float fw = max(fwidth(d) / 4.7, 1e-4), row = mod(k, 2.) < 1. ? 0. : 11.; vec3 t = textureGrad(uAds, vec2(o.x, 1. - (row + .98 - .96 * o.y) / 12.), vec2(fw * .2, 0.), vec2(0., fw * .08)).rgb; alb = mix(alb, t * .50, .8); } }
-        alb *= .96 + .08 * vn2(vW.xz * .7); rough = .34; wash = .5; }
-      if (d > 3.4) { vec3 V = normalize(vW - cameraPosition), R = reflect(V, vec3(0., 1., 0.)); float F = .04 + .45 * pow(1. - clamp(-V.y, 0., 1.), 4.); glow = vec3(1., .92, .80) * lampRow(vW, R, vec2(.16, .10)) * 2.6 * F * uHouse; }
+        // years of use: rolls of sheet welded every two metres, tyres' marks along the lane and across it, scuffs, tape, the swirls of the mop in its shine
+        { float px = fwidth(vW.x) + fwidth(vW.z) + 1e-4, near = smoothstep(.10, .015, px), mid = smoothstep(.45, .08, px); vec2 P2 = vW.xz; float roll = abs(fract(P2.x / 2. + .25) - .5) * 2., seam = clamp((.012 - (1. - roll)) / px + .5, 0., 1.) * mid; vec2 id = floor(vec2(P2.x / 2. + .75, P2.y / 11.)); alb *= 1. + mid * .10 * (hw21(id) - .5); alb = mix(alb, alb * .55, seam * .8);
+          float ang = atan(c.y, c.x) * 51.1, wob = d + .55 * (vn2(vec2(ang * .045, 3.)) - .5), lane = exp(-pow((d - 8.7) / 1.5, 2.)), tyre = 0.; for (int i = 0; i < 4; i++) { float o = float(i), cut = wob - 7.4 - o * .72 - .35 * sin(ang * (.021 + .013 * o) + o * 2.1); tyre += clamp((.022 - abs(cut)) / px + .5, 0., 1.) * smoothstep(.42, .66, vn2(vec2(ang * .11 + o * 7., o))) * min(1., .044 / px + .15); }
+          vec2 cell = floor(P2 / 5.5), o2 = (vec2(hw21(cell), hw21(cell + 17.)) - .5) * 3., lp = P2 - (cell + .5) * 5.5 - o2; float th = hw21(cell + 3.) * 3.1416, bend = .16 * (hw21(cell + 9.) - .5); vec2 rp = vec2(lp.x * cos(th) + lp.y * sin(th), -lp.x * sin(th) + lp.y * cos(th)); rp.y += bend * rp.x * rp.x; float skid = step(.55, hw21(cell + 21.)) * smoothstep(1.7, .5, abs(rp.x)) * clamp((.026 - abs(rp.y)) / px + .5, 0., 1.) * min(1., .05 / px + .12);
+          alb *= 1. - .62 * clamp(tyre * .75 + skid * .8, 0., 1.) * (.5 + .5 * mid); float scuff = smoothstep(.60, .80, vn2(P2 * vec2(3.1, 9.7) + 11.)) * vn2(P2 * 31.); alb *= 1. - .22 * scuff * near; alb = mix(alb, alb + .012, smoothstep(.52, .78, vn2(P2 * .37 + 5.)) * .7);
+          { vec2 tq = abs(lp - vec2(1.2, -.8)); float tape = step(.86, hw21(cell + 33.)) * (clamp((.025 - min(tq.x, tq.y)) / px + .5, 0., 1.) * step(max(tq.x, tq.y), .22)); alb = mix(alb, vec3(.55, .50, .16), tape * mid); }
+          float mop = vn2(P2 * .9 + 1.6 * vec2(vn2(P2 * .31), vn2(P2.yx * .31 + 9.))); alb *= .95 + .10 * vn2(vW.xz * .7); rough = .25 + .16 * mop + .22 * clamp(tyre + skid, 0., 1.); polish = 1.35 - .75 * mop - .5 * clamp(tyre + skid, 0., 1.); }
+        wash = .5; }
+      if (d > 3.4) { vec3 V = normalize(vW - cameraPosition), R = reflect(V, vec3(0., 1., 0.)); float F = .04 + .45 * pow(1. - clamp(-V.y, 0., 1.), 4.); vec3 M = vec3(1., .92, .80) * lampRow(vW, R, vec2(.12, .075)) * 3.4 * uHouse; ${tv ? 'vec4 mir = mirror(vW, vec3(0., 1., 0.), R); M = mix(M, mir.rgb, mir.a);' : ''} glow = M * F * polish * 1.25; }
       else { alb = vec3(.10, .10, .11) * (.85 + .3 * vn2(vW.xz * .5)); rough = .85; wash = .4; } }` });
   const mesh = new THREE.Mesh(new THREE.PlaneGeometry(2 * HALL_X, 176).rotateX(-Math.PI / 2).translate(0, -.012, 0), m); mesh.name = 'velodrome-floor'; mesh.receiveShadow = true; mesh.matrixAutoUpdate = false; return mesh;
 }
