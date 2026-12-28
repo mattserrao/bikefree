@@ -14,7 +14,7 @@ def main():
 def cover(H):
     """town, grass by the lake, water; one shed far off, because the city's builder wants a house on its map"""
     k = 4; h = H[::k, ::k]; ny, nx = h.shape; X, Y = np.meshgrid(land._g['x'][::k], land._g['y'][::k]); lc = np.full(h.shape, 10, np.uint8)
-    park = (X > 60) & (Y < -120) & (Y > -2200) | (X > 330) & (Y < 1700) & (Y > -2000) | (land.raster(land.POINT, h.shape, cell=20) > .3); lc = np.where(park, 4, lc); lc = np.where(h < -.2, 11, lc).astype(np.uint8)
+    park = (X > -178) & (Y < -120) & (Y > -2200) | (X > 330) & (Y < 1700) & (Y > -2000) | (land.raster(land.POINT, h.shape, cell=20) > .3); lc = np.where(park, 4, lc); lc = np.where(h < -.2, 11, lc).astype(np.uint8)
     north, west = plan.ll(land.X0, land.Y1); south, east = plan.ll(land.X1, land.Y0)
     J = {'format': 'bikefree-places-1', 'attribution': 'Drawn by tools/chicago/ground.py', 'kinds': ['house', 'farm', 'barn', 'shed', 'church', 'chapel', 'apartments', 'hotel', 'commercial', 'public', 'garage', 'industrial', 'chalet', 'ruin'], 'roofs': ['gabled', 'hipped', 'flat', 'pyramidal', 'skillion'],
          'landcoverClasses': ['unknown', 'broadleaf', 'conifer', 'mixed', 'meadow', 'farmland', 'scrub', 'rock', 'scree', 'glacier', 'built', 'water', 'orchard', 'pasture'], 'landcover': {'north': north, 'south': south, 'west': west, 'east': east, 'cellM': 20, 'nx': nx, 'ny': ny, 'mlat': plan.KY, 'mlon': plan.KX, 'h': {'$bin': [0, lc.size]}}, 'buildings': [[*(round(v, 6) for v in plan.ll(-3300, -3300)), [-20, -20, 20, -20, 20, 20, -20, 20], 1, 0, 2, 3, 0, 300]], 'lifts': [], 'power': [], 'dams': []}

@@ -47,7 +47,7 @@ thing('sk_meridian', 40, 40, 9000)(meridian)
 
 def clock(far):
     """the white tower at the bridge: glazed terracotta, a great clock on each side, a little temple on top"""
-    m = V(101); c = '#f7f3ea'; stage(m, -26, 26, 0, 30, 0, 62, 3.6, 3.9, .4, c, far, .5); m.box(0, 60.5, 15, 53.4, 2.6, 31.4, tint(c, .97)); m.box(0, 9.5, 15, 53, .8, 31, tint(c, .94))
+    m = V(101); c = '#ece2cd'; stage(m, -26, 26, 0, 30, 0, 62, 3.6, 3.9, .4, c, far, .5); m.box(0, 60.5, 15, 53.4, 2.6, 31.4, tint(c, .97)); m.box(0, 9.5, 15, 53, .8, 31, tint(c, .94))
     for i in range(12): x = -23.8 + 4.33 * i; far or m.F(x - 1.5, x + 1.5, .6, 8.4, -.14, '#ffd9a0', .55)
     for i in range(9 if not far else 0): x = -24 + 6 * i; m.lathe(x, 63, .6, [(.5, 0), (.3, 1.1), (.45, 1.7), (.1, 3.2)], 6, c)
     stage(m, -8.5, 8.5, 5, 22, 62, 102, 3.4, 3.9, .35, c, far, .5); m.box(0, 101, 13.5, 19, 1.6, 19, c)
@@ -60,7 +60,7 @@ def clock(far):
     m.box(0, 115, C, 17, 1.4, 17, c); far or [m.lathe(a * 7.6, 116.4, C + b * 7.6, [(.7, 0), (.5, 1.6), (.7, 2.4), (.05, 5)], 7, c) for a in (-1, 1) for b in (-1, 1)]
     m.lathe(0, 116.4, C, [(6.2, 0), (6.2, 8), (6.8, 8.4), (6.8, 9.2), (4.6, 9.4), (4.6, 14), (5.0, 14.4), (3.2, 17), (1.4, 19.5), (.6, 21), (.4, 26), (.05, 29)], 8 if far else 16, c)
     for i in range(8): a = i * .785 + .39; x, z = 6.25 * math.sin(a), C + 6.25 * math.cos(a); d = np.array((math.sin(a), 0, math.cos(a))); t = np.array((d[2], 0, -d[0])); q = np.array((x, 0, z)) + d * .02; m.quad(q - t * .8 + (0, 117.4, 0), q + t * .8 + (0, 117.4, 0), q + t * .8 + (0, 123, 0), q - t * .8 + (0, 123, 0), '#ffdda0', .8, both=True)
-    m.flood(.34, 60); return m
+    m.flood(.13, 60); return m
 thing('sg_clock', 54, 32, 6000)(clock)
 def gothic(far):
     """the grey Gothic tower across from it: a tall shaft of ribs and a crown of flying buttresses"""
@@ -76,7 +76,7 @@ def gothic(far):
             for s in (-1, 1): m.quad(p + t * .5 * s + (0, y0 - 1.6, 0), p + t * .5 * s + (0, y0, 0), e + t * .5 * s + (0, y1, 0), e + t * .5 * s + (0, y1 - 1.6, 0), c, both=True)
             m.quad(p - t * .5 + (0, y0, 0), p + t * .5 + (0, y0, 0), e + t * .5 + (0, y1, 0), e - t * .5 + (0, y1, 0), tint(c, 1.1), both=True)
         q = o + d * (r + .4); m.lathe(q[0], 123.5, q[2], [(1.0, 0), (.8, 3), (.05, 9)], 6, tint(c, 1.06))
-    m.lathe(0, 123.5, C, [(6.4, 0), (6.4, 5), (4.6, 7), (.1, 12)], 8, '#7d8a86'); m.flood(.30, 70); return m
+    m.lathe(0, 123.5, C, [(6.4, 0), (6.4, 5), (4.6, 7), (.1, 12)], 8, '#7d8a86'); m.flood(.15, 70); return m
 thing('sg_gothic', 36, 32, 6000)(gothic)
 
 
@@ -87,10 +87,10 @@ def theatre(far):
     window(m, 0, 9.5, 17, 13, far, 'r', .85, z=-.85, frame=c, o=.9); n = 6 if far else 14
     for i in range(n): a = math.pi * (i + .5) / n; m.box(5.6 * math.cos(a), 17 + 5.6 * math.sin(a), -1.0, .5, .5, .2, ['#ffce5a', '#ff8a5a', '#8ad8e0', '#e8a0d0'][i % 4], glow=.9)
     for s in (-1, 1): m.box(s * 8.6, 0, -1.0, 1.7, 23, 1.0, tint(c, 1.03)); m.box(s * 8.6, 22.6, -1.1, 2.4, 1.3, 1.5, c); far or [m.box(s * 8.6, 3 + 3.2 * i, -1.55, 1.2, 1.7, .1, tint(c, .9)) for i in range(6)]
-    y = 5.0; m.box(0, y, -3.6, 21, 2.7, 6.4, '#7c1f24'); m.box(0, y - .06, -3.6, 21.2, .1, 6.6, '#ffe6b0', glow=1); m.box(0, y + 2.6, -3.6, 21.4, .24, 6.8, GOLD, glow=.4)
-    m.F(-9.6, 9.6, y + .35, y + 2.3, -6.86, '#fff6dc', .95); far or (_words(m, 'TONIGHT', -4.6, y + 1.45, -6.9, .55, 8, '#a82026'), _words(m, 'LAKE TO FOUNTAIN', 0, y + .55, -6.9, .72, 18, '#22262c'), _words(m, 'SOLD OUT', 5.0, y + 1.45, -6.9, .55, 8, '#a82026'))
+    y = 5.0; m.box(0, y, -3.6, 21, 2.7, 6.4, '#7c1f24'); m.box(0, y - .06, -3.6, 21.2, .1, 6.6, '#f0c070', glow=.6); m.box(0, y + 2.6, -3.6, 21.4, .24, 6.8, GOLD, glow=.4)
+    m.F(-9.6, 9.6, y + .35, y + 2.3, -6.86, '#f3e2b8', .6); far or (_words(m, 'TONIGHT', -4.6, y + 1.45, -6.9, .55, 8, '#a82026'), _words(m, 'LAKE TO FOUNTAIN', 0, y + .55, -6.9, .72, 18, '#22262c'), _words(m, 'SOLD OUT', 5.0, y + 1.45, -6.9, .55, 8, '#a82026'))
     for i in range(0 if far else 44): x = -10.4 + i * 20.8 / 43; [m.box(x, yy, -6.95, .16, .16, .1, '#fff0b8', glow=1) for yy in (y + .1, y + 2.42)]
-    for s in (-1, 1): m.box(s * 10.62, y + .35, -3.6, .06, 1.95, 5.8, '#fff6dc', glow=.95)
+    for s in (-1, 1): m.box(s * 10.62, y + .35, -3.6, .06, 1.95, 5.8, '#f3e2b8', glow=.6)
     bx = -12.4; m.box(bx, 9, -2.1, .9, 19.5, 3.4, '#7c1f24'); m.box(bx, 28.4, -2.1, 1.3, 1.0, 4.0, GOLD, glow=.5); m.box(bx, 8.4, -2.1, 1.3, .8, 4.0, GOLD, glow=.5)
     for i, ch in enumerate('STARLING'):      # the blade: read from both ways along the street
         yy = 25.9 - 2.25 * i
@@ -256,7 +256,7 @@ def leaf(L, W, road_, col='#7a4636', deep=3.4):
 thing('br_leaf', reach=2200)(leaf(41.2, 15, False)); thing('br_home', reach=2200)(leaf(49.7, 14.5, True, deep=4.2))
 def pierhouse(far):
     """a bridge keeper's tower, stone below, copper above, a lit room all round"""
-    m = V(122); m.box(0, -12, 0, 6.4, 13, 6.4, LIME2); m.box(0, 1, 0, 5.6, 5.4, 5.6, LIME); m.box(0, 3.1, 0, 5.72, 2.4, 3.6, '#ffd39a', glow=.75); m.box(0, 3.1, 0, 3.6, 2.4, 5.72, '#ffd39a', glow=.75); m.box(0, 6.4, 0, 6.6, .45, 6.6, LIME); m.lathe(0, 6.85, 0, [(4.6, 0), (3.6, 1.7), (1.2, 3.0), (.1, 4.4)], 4, '#6f9a86'); return m
+    m = V(122); m.box(0, -12, 0, 6.4, 13, 6.4, LIME2); m.box(0, 1, 0, 5.6, 5.4, 5.6, LIME); m.box(0, 3.1, 0, 5.72, 2.4, 3.6, '#d8a052', glow=.34); m.box(0, 3.1, 0, 3.6, 2.4, 5.72, '#d8a052', glow=.34); m.box(0, 6.4, 0, 6.6, .45, 6.6, LIME); m.lathe(0, 6.85, 0, [(4.6, 0), (3.6, 1.7), (1.2, 3.0), (.1, 4.4)], 4, '#6f9a86'); return m
 thing('br_house', reach=1800, glow=[12, '#ffcf94', .8, 4])(pierhouse)
 
 

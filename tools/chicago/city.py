@@ -2,6 +2,7 @@
 import json, math, os, random
 import numpy as np
 from shapely.geometry import LineString, Point, Polygon
+from shapely.ops import unary_union
 from . import forms, houses, sights, land, plan, rd, ways
 from .land import ground
 from .rd import *
@@ -39,6 +40,10 @@ COL = {'cl': BRICKS, 'cs': PALE, 'cg': GREY}
 NS = [(-1360, -1150, 2100), (-1230, 470, 2100), (-1112, -1150, 200), (-990, -1150, 2100), (-880, -1150, 200), (-880, 330, 2100), (-762, -1150, 200), (-762, 330, 2100), (-640, -1150, 200), (-640, 330, 2100), (-499, -1150, 200), (-499, 330, 2100), (-345, -1150, 200), (-345, 480, 2100), (-206, -1150, 340), (-190, 480, 1650), (-20, 560, 1700), (180, 560, 1500), (390, 560, 1250)]
 EW = [(-1031, -1500, -190), (-905, -1500, -190), (-792, -1500, -190), (-678, -1500, -190), (-548, -1500, -190), (-415, -1500, -190), (-292, -1500, -190), (-170, -1500, -190), (-44, -1500, -190), (85, -1500, 30), (466, -1500, 640), (562, -1500, 640), (652, -1500, 640), (744, -1500, 640), (838, -1500, 640), (934, -1500, 620), (1030, -1500, 560), (1130, -1500, 510), (1232, -1500, 460), (1338, -1500, 400), (1440, -1500, 350), (1545, -1500, 300), (1650, -1500, 250), (1752, -1500, 60), (1860, -1500, -60), (1980, -1500, -160), (2106, -1500, -200)]
 LINES = [LineString([(x, a), (x, b)]) for x, a, b in NS] + [LineString([(a, y), (b, y)]) for y, a, b in EW]
+def _own(ln):
+    """a street without the lengths where the ride itself runs along it: there the ride is the street"""
+    (x0, y0), (x1, y1) = ln.coords; u = N8((x1 - x0, y1 - y0)); M = [m for m in np.arange(0, END, 12.0) if abs(way(m) @ u) > .9 and ln.distance(Point(*at(m))) < 42]
+    g = ln.difference(unary_union([Point(*at(m)).buffer(46) for m in M])) if M else ln; return [q for q in getattr(g, 'geoms', [g]) if q.length > 30]
 def near(m, d=30): return ROAD.distance(Point(*off(m, d)))
 
 
@@ -65,7 +70,7 @@ def side_streets():
 def lay():
     if ITEMS: return ITEMS
     n = {}; front = lambda m, sd: ways.half(m) + ways.walk(m, sd)
-    for ln in LINES: G.add(ln.buffer(7.2, cap_style=2))
+    for ln in LINES: [G.add(q.buffer(7.2, cap_style=2)) for q in _own(ln)]
     def sight(a, p, f, k=1, grow=2, y=None, **o): W, D = SIZE.get(a, (10, 10)); put(a, p, f, y, **({'scale': k} if k != 1 else {}), **o); G.add(foot(p, f, W * k, D * k, grow))
     # ---- the sights
     m = find(-190, 545, MICH, OVER); sight('sg_clock', off(m, front(m, 1) + 2.4), -rd.right(m), y=height(m) + T_); m = find(-182, 600, MICH, OVER); sight('sg_gothic', off(m, -front(m, -1) - 2.4), rd.right(m), y=height(m) + T_)
@@ -84,7 +89,7 @@ def lay():
     rows('loop1', 8050, 8640, (-1, 1), L_ + ['cs_1', 'cs_4'], 20); rows('loop2', 8640, 9150, (-1, 1), ['cs_1', 'cs_4', 'cl_2', 'cl_4', 'cs_3'], 21); rows('vanburen', 9180, 9768, (-1, 1), ['cl_1', 'cl_4', 'cl_6', 'cl_2', 'cs_4'], 22); rows('wabash1', 9796, 10290, (-1, 1), ['cs_4', 'cl_6', 'cs_1', 'cl_2'], 23); rows('wabash2', 10290, 10735, (-1, 1), ['cs_1', 'cs_4', 'cs_3', 'cl_6'], 24); rows('lake', 10770, 10885, (-1, 1), ['cs_4', 'cl_4', 'cs_1'], 25); rows('ramp', 10912, 11040, (-1, 1), ['cs_1', 'cs_4', 'cs_3'], 26)
     up = plan.UPPER + .11; rows('upper', 11130, 12030, (-1,), ['cs_1', 'cs_2', 'cs_3', 'cs_4', 'cs_5'], 27, 0, y=up, road=9, dd=21.6); rows('wacker', 12030, 12590, (-1,), ['cs_5', 'cs_2', 'cs_1', 'cs_3', 'cs_4'], 28, 5, y=up, road=9)
     rows('orleans', 12770, 12880, (-1,), ['cl_2', 'cl_4'], 29); rows('kinzie', 12905, 13600, (-1, 1), ['cl_1', 'cl_2', 'cl_4', 'cl_5', 'cl_3'], 30); rows('state', 13630, 13950, (-1, 1), ['cl_4', 'cs_4', 'cl_2', 'cl_6'], 31); rows('ohio', 13980, 14268, (-1, 1), ['cs_4', 'cl_6', 'cl_2', 'cs_1'], 32)
-    rows('mag', 14300, 14560, (-1, 1), ['cs_1', 'cs_3', 'cs_4'], 33); rows('mich', 14800, 16125, (1,), ['cs_1', 'cs_3', 'cs_4', 'cs_2', 'cs_5'], 34); rows('michl', 14800, 15120, (-1,), ['cs_1', 'cs_3', 'cs_2'], 35)
+    rows('mag', 14300, 14396, (-1, 1), ['cs_1', 'cs_3', 'cs_4'], 33); rows('mich', 14800, 16125, (1,), ['cs_1', 'cs_3', 'cs_4', 'cs_2', 'cs_5'], 34); rows('michl', 14800, 15120, (-1,), ['cs_1', 'cs_3', 'cs_2'], 35)
     # the north bank of the river, seen across the water; the corners a rider looks into
     n['bank'] = row([(-330, 470), (-478, 352), (-970, 346)], -1, ['cl_2', 'cs_1', 'cl_4', 'cs_3', 'cs_4', 'cl_1'], COL, y=7.2, seed=40) + row([(-1262, 352), (-1700, 360)], -1, ['cl_4', 'cl_2', 'cl_1'], COL, y=5, seed=41, road=12) + row([(-160, 492), (560, 452)], -1, ['cs_1', 'cs_3', 'cs_4', 'cs_2'], COL, y=6.0, seed=42)
     # behind the fronts: second rows along the grid, then the towers
@@ -123,11 +128,16 @@ def lay():
             q = R2.random(); e = ways.half(m) + ways.walk(m, sd) - .75; p = off(m, sd * e)
             if q < .42 and not any(ln.distance(Point(*p)) < 6.5 for ln in LINES): beside(R2.choice(['st_planter', 'st_hydrant', 'st_box', 'st_planter', 'st_news']) if ways.walk(m, sd) > 3 else 'st_hydrant', m, sd * (e if q < .3 else ways.half(m) + .8), 'road', foot=True)
     for i, m in enumerate(np.arange(ways.DOWN0 + 5.5, ways.DOWN1 - 1, 14.0)): beside('lo_amber' if i % 3 or abs(m - UNDER) < 30 else 'lo_green', m, -3.3 if i % 2 else 3.0, 'along', y=ways.CEIL - .42)
+    for p, q in ways.PATHS:      # lamps along the park's paths
+        C = ways.Walk(p, q)
+        for m in np.arange(14, C.len - 8, 46):
+            z = C.off(m, 3.2)
+            if ROAD.distance(Point(*z)) > 14: put('st_lamp', z, C.u, C.h(m) - .1)
     # ---- keepers' houses at the bridges
     a, b = ways.DECK['michigan']; w = ways.half(MBRIDGE) + ways.walk(MBRIDGE, 1) + 3.7
     for m in (a - 3, OVER - 24):
         for sd in (-1, 1): beside('br_house', m, sd * w, 'road', y=height(m) + .1, scale=1.25)
-    for x in (-762, -880): [put('br_house', (x + s * 12.4, y), (0, 1), up) for s in (-1, 1) for y in (rd.at(CLARK)[1] + 11.5, 330)]
+    for x in (-762, -880): [put('br_house', (x + s * 12.4, y), (0, 1), up) for s in (-1, 1) for y in (330,)]
     for m, s in ((ways.DECK['franklin'][0] + 2, 1), (ways.DECK['franklin'][1] + 3, 1)): [beside('br_house', m, sd * 11.4, 'road', y=height(m) + .1) for sd in (-1, 1)]
     print('  buildings', n, 'in all', len(ITEMS)); return ITEMS
 

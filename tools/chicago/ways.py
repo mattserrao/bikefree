@@ -178,9 +178,9 @@ def lower():
 def crossing():
     """Michigan Avenue where it lies over the lower road and over the river: its deck, parapets and the bridge's steel"""
     k, C = 'mb', Ride; a, b = DECK['michigan']; h = half(MBRIDGE); w = h + walk(MBRIDGE, 1); river0, river1 = a, next(m for m in range(int(MBRIDGE), int(b) + 40) if not land.RIVER.buffer(2).contains(Point(*at(m))))
-    e0, e1 = a - 4, b + 26; band(k, C, e0, e1, -h, h, -.035, -.035, '#3b3a3c')
+    e0, e1 = a - 4, b + 26; band(k, C, e0, e1, -h, h, -.3, -.3, '#3b3a3c')
     for sd in (-1, 1):
-        band(k, C, e0, e1, sd * h, sd * (w + .5), .16, .16, '#b4b0a6'); band(k, C, e0, e1, sd * h, sd * h, 0, .17, '#cfcbc0', want=side(C, -sd))
+        band(k, C, e0, e1, sd * h, sd * (w + .5), .16, .16, '#96928a'); band(k, C, e0, e1, sd * h, sd * h, 0, .17, '#cfcbc0', want=side(C, -sd))
         band(k, C, e0, e1, sd * (w + .5), sd * (w + .5), -1.0, .3, '#6e4a3a', want=side(C, sd))
         for y0, y1, t in ((.16, .4, .3), (1.0, 1.16, .34)): beam(k, C, e0, e1, sd * (w + .3), t, y0, y1, '#7a4c3a')
         for m in np.arange(e0, e1, 1.25):
@@ -200,7 +200,7 @@ def bridges():
     """the other bridges the ride goes over: the double-deck one with the railway on its back, and the Drive's over the river's mouth"""
     C, k = Ride, 'br'
     a, b = DECK['wells']; h = half(WBRIDGE); w = h + 3.4; e0, e1 = a - 6, b + 6; col = '#7a4636'; T = lambda m: TRACK.h(TS(*at(m), T_BR0 - 40, T_BR1 + 40))
-    band(k, C, e0, e1, -h, h, -.035, -.035, '#3b3a3c'); band(k, C, e0, e1, -w - .4, w + .4, -.7, -.7, '#4a3a32', want=DOWN)
+    band(k, C, e0, e1, -h, h, -.3, -.3, '#3b3a3c'); band(k, C, e0, e1, -w - .4, w + .4, -.7, -.7, '#4a3a32', want=DOWN)
     for sd in (-1, 1):
         band(k, C, e0, e1, sd * h, sd * w, .16, .16, '#8a7660'); band(k, C, e0, e1, sd * h, sd * h, 0, .17, '#cfcbc0', want=side(C, -sd)); band(k, C, e0, e1, sd * (w + .4), sd * (w + .4), -1.6, .2, tint(col, .9), want=side(C, sd))
         x = sd * (h + .75); beam(k, C, a, b, x, .5, .2, .75, col); beam(k, C, a, b, x, .5, lambda m: T(m) - 1.0, lambda m: T(m) - .1, col)      # the great trusses between road and pavement carry the tracks
@@ -213,9 +213,9 @@ def bridges():
         for m in np.arange(e0, e1, 1.4): cell(k, at(m)).slab(off(m, sd * (w + .2)), way(m), height(m) + .2, .08, .9, .08, col, far=False)
         for m, e in ((a - 5, 1), (b + 5, -1)):      # a keeper's house at each corner, copper on its roof
             c = cell(k, at(m)); p = off(m, sd * (w + 3.4)); u = way(m); c.slab(p, u, -1, 5.2, height(m) + 1.4, 5.2, LIME2); c.slab(p, u, height(m) + .4, 4.6, 4.8, 4.6, LIME); [c.slab(p, u, height(m) + 1.4, a_, 2.6, b_, '#e6b47a', glow=.5) for a_, b_ in ((4.64, 2.4), (2.4, 4.64))]; c.slab(p, u, height(m) + 5.2, 5.4, .4, 5.4, LIME); x_, _, z_ = c.P(p, 0); [M_.lathe(x_, height(m) + 5.6, z_, [(3.7, 0), (2.2, 1.9), (.1, 3.0)], 4, '#6f9a86') for M_ in c.m.values()]
-    a, b = DECK['drive']; h = half(rd.MOUTH); w = h + 3; band(k, C, a - 6, b + 6, -h, h, -.035, -.035, '#3b3a3c'); band(k, C, a - 6, b + 6, -w - .5, w + .5, -1.4, -1.4, '#8d8a83', want=DOWN)
+    a, b = DECK['drive']; h = half(rd.MOUTH); w = h + 3; band(k, C, a - 6, b + 6, -h, h, -.3, -.3, '#3b3a3c'); band(k, C, a - 6, b + 6, -w - .5, w + .5, -1.4, -1.4, '#8d8a83', want=DOWN)
     for sd in (-1, 1):
-        band(k, C, a - 6, b + 6, sd * h, sd * (w + .5), .16, .16, '#b4b0a6'); band(k, C, a - 6, b + 6, sd * h, sd * h, 0, .17, '#cfcbc0', want=side(C, -sd)); arch = lambda m: height(m) - 1.4 - 3.6 * (2 * (min(max(m, a), b) - a) / (b - a) - 1) ** 2; band(k, C, a - 6, b + 6, sd * (w + .5), sd * (w + .5), arch, lambda m: height(m) + .2, LIME2, want=side(C, sd))
+        band(k, C, a - 6, b + 6, sd * h, sd * (w + .5), .16, .16, '#96928a'); band(k, C, a - 6, b + 6, sd * h, sd * h, 0, .17, '#cfcbc0', want=side(C, -sd)); arch = lambda m: height(m) - 1.4 - 3.6 * (2 * (min(max(m, a), b) - a) / (b - a) - 1) ** 2; band(k, C, a - 6, b + 6, sd * (w + .5), sd * (w + .5), arch, lambda m: height(m) + .2, LIME2, want=side(C, sd))
         for y0, y1, t_ in ((.16, .4, .42), (1.0, 1.2, .46)): beam(k, C, a - 6, b + 6, sd * (w + .25), t_, y0, y1, LIME)
         for m in np.arange(a - 6, b + 6, 1.1): cell(k, at(m)).slab(off(m, sd * (w + .25)), way(m), height(m) + .38, .3, .64, .24, LIME2, far=False)
         for m in np.arange(a - 4, b + 5, 17): cell(k, at(m)).slab(off(m, sd * (w + .25)), way(m), height(m) + .16, .8, 1.35, .7, LIME)
@@ -247,8 +247,24 @@ def quays():
     print('  river and lake walls', n)
 
 
+class Walk:      # a path across the park from p to q, on the lawn
+    def __init__(s, p, q): s.p, s.u = np.array(p, float), np.subtract(q, p) / math.dist(p, q); s.len = math.dist(p, q); s.n = np.array((s.u[1], -s.u[0]))
+    at = lambda s, m: s.p + s.u * m; right = lambda s, m: s.n; way = lambda s, m: s.u; off = lambda s, m, d: s.at(m) + s.n * d; h = lambda s, m: land.ground(*s.at(m)) + .1
+FX, FY = plan.FOUNTAIN
+PATHS = [((-126, -150), (-126, -500)), ((-126, -625), (-126, -1000)), ((-126, -1052), (-126, -1700)), ((20, -150), (20, -1010)), ((20, -1042), (20, -1700)), *[((-176, y), (330, y)) for y in (-250, -420, -700, -860, -1200, -1380, -1560)], *[((FX + 66 * math.cos(a), FY + 66 * math.sin(a)), (FX + 150 * math.cos(a), FY + 150 * math.sin(a))) for a in (math.radians(v) for v in (215, 250, 290, 325, 40, 140))]]
+def park():
+    """paths of pale gravel across the park, and a round one about the fountain"""
+    for p, q in PATHS:
+        C = Walk(p, q); N = [m for m in np.arange(0, C.len - 6, 6) if ROAD.distance(Point(*C.at(m + 3))) > 11]
+        for m in N: band('pk', C, m, m + 6, -2.4, 2.4, 0, 0, '#b9ab8c', step=6)
+    n = 40
+    for i in range(n):
+        a, b = i * math.tau / n, (i + 1) * math.tau / n; C = Walk((FX + 66 * math.cos(a), FY + 66 * math.sin(a)), (FX + 66 * math.cos(b), FY + 66 * math.sin(b)))
+        if ROAD.distance(Point(*C.at(5))) > 9: band('pk', C, 0, C.len, -3, 3, 0, 0, '#b9ab8c', step=11)
+
+
 def build(only=None):
-    for f in (railway, stations, lower, crossing, bridges, quays):
+    for f in (railway, stations, lower, crossing, bridges, quays, park):
         if only is None or f.__name__ in only: f()
     A = {}
     for k, p in pieces.items(): name = f'{k[0]}{k[1]}_{k[2]}'.replace('-', 'n'); A[name] = (p.m[False], p.m[True])
