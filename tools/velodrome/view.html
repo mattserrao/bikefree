@@ -6,7 +6,7 @@ import { makeVelodromeRoute, surfaceAt, trackAt } from '../../js/velodrome/track
 import { VelodromeWorld } from '../../js/world/velodrome-world.js';
 const P = new URLSearchParams(location.search), route = await makeVelodromeRoute();
 let s = +P.get('s') || 64, call = '', togo = 6, show = {};
-const w = window.w = new VelodromeWorld(document.getElementById('w'), route, { quality: P.get('q') || 'high', log: (...a) => console.log('[log]', ...a) });
+const w = window.w = new VelodromeWorld(document.getElementById('w'), route, { quality: P.get('q') || 'high', broadcast: P.has('tv'), log: (...a) => console.log('[log]', ...a) });
 w.setSource(() => ({ pos: s / w.k, speed: 0, cadence: 0, power: 210, ftp: 230, grade: 0, riding: true }));
 w.setArena({ board: () => ({ title: 'BIKEFREE VELODROME', big: '1:12.4', rows: ['LAST 1:24.6   BEST 1:22.9', `214 W   ·   ${togo} TO GO`], call, accent: '#ffcf3a', count: null }),
   lapBoard: () => ({ big: String(togo), sub: togo === 1 ? 'LAST LAP' : 'LAPS TO GO', bell: togo === 1 }), pacer: () => (show.pacer ? { pos: ((s + 9) % 996) / w.k } : null), trail: () => (show.trail ? '#33c36b' : null), session: () => ({ ...(show.session || {}), togo: show.session?.togo ?? (show.togo || null) }) });
