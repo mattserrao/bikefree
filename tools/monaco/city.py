@@ -6,7 +6,7 @@ from . import forms, houses, land, plan, rd, sights, things, ways
 from .land import CAFE, CASINO, HOTEL, foot, ground, stand as standing
 from .rd import CHICANE, DEVOTE, END, HAIRPIN, LAST, MASSENET, MIRABEAU, POOL, PORTIER, RASCASSE, ROAD, SQUARE, TABAC, TUN0, TUN1, at, find, height, off, way
 SIZE = forms.SIZE; T_ = ways.QTOP; R = random.Random(1929); ITEMS, SEATS = [], []
-WALL_ = ['#f6e7c8', '#f3d9b4', '#f7efe0', '#eec9a0', '#f2d3bd', '#e9d8bd', '#f8e3b6', '#efc3a4', '#f5ead6', '#e8cfae']; ROCK_ = ['#f0b98a', '#e89a78', '#f4d08c', '#f2c3b0', '#e8b06a', '#f5dcb0', '#d98a70', '#f3e2c4']; PALE = ['#f7f2e8', '#efe6d6', '#f4e6cc', '#e8dccb', '#f6ead8', '#f0dcc0']
+WALL_ = ['#f6e7c8', '#ecc890', '#e8a184', '#f7efe0', '#eab07e', '#e9b5a4', '#f2dcac', '#dd9468', '#f0cbb4', '#f3dcb0', '#e6a45c', '#cddcd0']; ROCK_ = ['#f0b98a', '#e89a78', '#f4d08c', '#f2c3b0', '#e8b06a', '#f5dcb0', '#d98a70', '#f3e2c4']; PALE = ['#f7f0e2', '#f2d9b8', '#eec3a2', '#f3dfae', '#e6cfc0', '#f0b898', '#ecd8c4', '#dfe0d2']
 N8 = lambda v: np.array(v, float) / np.hypot(*v)
 
 
@@ -50,7 +50,7 @@ def stands(a, b, d, y=None):
     return n
 
 
-BEL = list(houses.BELLE)
+BEL = list(houses.BELLE); BAR_M = 2880
 def lay():
     if ITEMS: return ITEMS
     n = {}
@@ -58,10 +58,10 @@ def lay():
     sight('ms_casino', *CASINO, 66, 74, 1, y=43.9); sight('ms_hotel', *HOTEL, 46, 24, 1, y=43.6); sight('ms_cafe', *CAFE, 34, 16, 1, y=43.8)
     sight('ms_chapel', off(DEVOTE + 4, -26), N8(off(DEVOTE - 30, 0) - off(DEVOTE + 4, -26)), 11, 17, 2, y=7.4); m = (TUN0 + TUN1) / 2 + 40; sight('ms_terrace', off(m, -3), -rd.right(m), 92, 44, 1, y=height(m) + 6.7)
     sight('ms_palace', (-352, -508), (.22, .97), 110, 60, 2, y=land.ROCKTOP); sight('ms_cathedral', (-120, -560), (-.3, 1), 26, 40, 2, y=land.ROCKTOP)
-    G.add(land.SQ.buffer(-1)); G.add(rd.strip(TUN0 - 4, TUN1 + 8, -14, 21)); put('gd_fountain', (150, 356), y=43.7)
+    p = off(BAR_M, 15.4); sight('ms_corner', p, -rd.right(BAR_M), 17, 13, 2.5, y=height(BAR_M) + T_); G.add(land.SQ.buffer(-1)); G.add(rd.strip(TUN0 - 4, TUN1 + 8, -14, 21)); put('gd_fountain', (150, 356), y=43.7)
     # ---- the harbour side: stands, the pool, the pits
     pool = off(2612, 34); sight('hb_pool', pool, (1, .1), 33, 66, 0, y=3.5) if False else (put('hb_pool', off(2600, 27), -rd.right(2600), 3.45), G.add(rd.strip(2562, 2640, 10, 45)))
-    for i in range(20): m = END - 262 + 14.05 * i; beside('ms_pits', m, 14.2, 'road', y=height(m) + .05); G.add(foot(off(m, 14.2), -rd.right(m), 14, 9))
+    for i in range(20): m = END - 262 + 14.05 * i; beside(('ms_pits', 'ms_pits2', 'ms_pits3', 'ms_pits4')[i % 4], m, 14.2, 'road', y=height(m) + .05); G.add(foot(off(m, 14.2), -rd.right(m), 14, 9))
     n['stands'] = stands(2 + LAST + 30, END - 285, 9.2) + stands(END - 250, END - 10, -8.6) + stands(20, 130, -8.6) + stands(TABAC - 70, TABAC - 6, 8.6) + stands(TABAC + 24, POOL + 30, 9) + stands(2650, 2720, 9) + stands(2740, RASCASSE - 24, 9) + stands(HAIRPIN - 14, HAIRPIN + 18, -8.6)
     # ---- streets, wall to wall
     n['boulevard'] = row(pts(LAST + 34, END - 4, -19.5), 1, BEL, WALL_, seed=1) + row(pts(6, DEVOTE - 34, -19.5), 1, BEL, WALL_, seed=2)
@@ -118,6 +118,7 @@ def crowd():
 def apply(S_, api):
     m_ = api['m']; T = S_['street'] = {'name': 'City houses', 'shadow': {}, 'kit': 'models/monaco/city.json', 'kits': ['models/monaco/harbour.json', 'models/monaco/ways.json'], 'fade': .35, 'signals': False, 'roofs': False, 'zones': [], 'lamps': [], 'every': [], 'fences': [], 'cars': [], 'movers': [], 'items': []}; lay(); api['put'], api['beside'] = put, beside
     for n, p in json.load(open(os.path.join(plan.ROOT, 'tools/monaco/pieces.json'))).items(): put(n, p, (0, 1), y=0)
+    for n, x, z, fx, fy, h in json.load(open(os.path.join(plan.ROOT, 'tools/monaco/plants.json'))): put(n, (x, z), (fx, fy), y=h, foot=n[:6] == 'gd_rib')
     from . import life
     life.stand(api)
     c = crowd(); la, lo = plan.ll(*c); S_['bowlCrowd'] = {'floodK': .62, 'file': 'models/monaco/crowd.json', 'lat': round(la, 7), 'lon': round(lo, 7), 'yM': 0, 'shirts': ['#f7f5f0', '#c8202c', '#f2efe6', '#e2b04a', '#2f6fa8', '#d8343a', '#f4f1ea', '#8fb8a8', '#f0a0a8'], 'paints': [['#c8202c', '#c8202c', '#f7f5f0']], 'roar': [[0, .5], [180, .12], [800, .3], [960, .12], [1220, .4], [1300, .1], [2250, .3], [2900, .35], [3100, .6], [3337, .7]], 'nearM': 58, 'reachM': 700, 'thinM': 170}
