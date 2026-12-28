@@ -177,16 +177,16 @@ def rocket_(far):
 @thing('cn_bridge', 40, 8, 1400)
 def bridge(far):
     """a footbridge over the whole road: a glass-sided deck on two stair towers with their moving stairs, a band of lit words along it"""
-    m = M(305); Y, W, D = 7.3, 15.4, 5.2; m.box(0, Y - .9, 0, 2 * W, .9, D, '#d8d0dc'); m.quad((W, Y - .92, -D / 2), (-W, Y - .92, -D / 2), (-W, Y - .92, D / 2), (W, Y - .92, D / 2), '#ffe2b8', .55)
+    m = M(305); Y, W, D = 7.3, 15.4, 5.2; m.box(0, Y - .9, 0, 2 * W, .9, D, '#d8d0dc'); m.quad((W, Y - .92, -D / 2), (-W, Y - .92, -D / 2), (-W, Y - .92, D / 2), (W, Y - .92, D / 2), '#ffe2b8', .55, both=True)
     for s in (-1, 1):
-        z = s * D / 2; m.quad(*((((W, Y - 1.7, z - .06), (-W, Y - 1.7, z - .06), (-W, Y + .45, z - .06), (W, Y + .45, z - .06)) if s < 0 else ((-W, Y - 1.7, z + .06), (W, Y - 1.7, z + .06), (W, Y + .45, z + .06), (-W, Y + .45, z + .06)))), '#1a1430', .05); m.box(0, Y + 1.62, z, 2 * W, .09, .12, '#e8e4f0'); [m.box(x, Y + .4, z, .08, 1.25, .08, '#c8c0d0') for x in np.linspace(-W, W, 5 if far else 17)]
+        z = s * D / 2; m.quad(*((((W, Y - 1.7, z - .06), (-W, Y - 1.7, z - .06), (-W, Y + .45, z - .06), (W, Y + .45, z - .06)) if s < 0 else ((-W, Y - 1.7, z + .06), (W, Y - 1.7, z + .06), (W, Y + .45, z + .06), (-W, Y + .45, z + .06)))), '#1a1430', .05, both=True); m.box(0, Y + 1.62, z, 2 * W, .09, .12, '#e8e4f0'); [m.box(x, Y + .4, z, .08, 1.25, .08, '#c8c0d0') for x in np.linspace(-W, W, 5 if far else 17)]
         for y, c in ((Y - 1.72, HOT), (Y + .5, AQUA)): m.tube([(-W, y, z * 1.03), (W, y, z * 1.03)], c, .09, WAVE, 0, .02)
     m.word('YOU MADE IT TO THE STRIP', 0, Y - 1.25, -D / 2 - .10, 1.25, '#ffe8c8', 'black', None, WAVE, pw=.95, wide=26)
     for s in (-1, 1):
         x = s * (W + 2.3); m.box(x, 0, .6, 4.2, Y + 4.6, 7.0, '#33264a', 0, .4); m.F(x - 1.8, x + 1.8, .3, Y + 4.2, -2.96, '#8ad8f0', .30, .6); m.tube([(x - 2.1, .1, -3.0), (x - 2.1, Y + 4.7, -3.0), (x + 2.1, Y + 4.7, -3.0), (x + 2.1, .1, -3.0)], VIOLET, .12)
         for k in (0, 1): _bar(m, (x - s * 1.4, .5 + k * .0, -3.02 - k * .05), (x + s * 1.4, Y - .2, -3.02 - k * .05), .5 - .3 * k, ('#1c1628', '#ffe2a0')[k], .8 * k)
         m.box(x, Y + 4.6, .6, 5.0, .5, 7.8, '#e8e4f0', .1); m.bulbs([(x - 2.5, Y + 4.85, -3.4), (x + 2.5, Y + 4.85, -3.4)], '#fff0c8', .7, .13, RUN)
-    m.box(0, Y + 4.4, 0, 2 * W, .35, D + .8, '#e8e4f0', .1); m.quad((W, Y + 4.38, -D / 2), (-W, Y + 4.38, -D / 2), (-W, Y + 4.38, D / 2), (W, Y + 4.38, D / 2), '#ffd8a8', .7); m.bulbs([(-W, Y + 4.55, -D / 2 - .45), (W, Y + 4.55, -D / 2 - .45)], '#fff0c8', .9, .14, RUN, 0, .1); [m.box(x, Y, z, .22, 4.4, .22, '#c8c0d0') for x in (-10, -3.4, 3.4, 10) for z in (-D / 2, D / 2)]; return m
+    m.box(0, Y + 4.4, 0, 2 * W, .35, D + .8, '#e8e4f0', .1); m.quad((W, Y + 4.38, -D / 2), (-W, Y + 4.38, -D / 2), (-W, Y + 4.38, D / 2), (W, Y + 4.38, D / 2), '#ffd8a8', .7, both=True); m.bulbs([(-W, Y + 4.55, -D / 2 - .45), (W, Y + 4.55, -D / 2 - .45)], '#fff0c8', .9, .14, RUN, 0, .1); [m.box(x, Y, z, .22, 4.4, .22, '#c8c0d0') for x in (-10, -3.4, 3.4, 10) for z in (-D / 2, D / 2)]; return m
 
 
 def car(name, L, col, roof, lamp=None, windows=3, high=1.5):

@@ -129,6 +129,7 @@ def lay():
         for e in (0, 6, -6, 12, -12, 18, -18, 26):
             p, f = off(m + e, sd * 10.4), -right(m + e) * sd; g = rect(p, f, 11.5, 86)
             if rd.ROAD.distance(g) > 9.2 and not any(g.intersects(q) for q in TAKEN if q.area < 5e4): put('sd_road', p, f, height(m) + .06, own=m); TAKEN.append(g); n['streets'] += 1; [pool(off(m + e, sd * r), 13, '#ffd090', .8) for r in (24, 50, 74)]; break
+    for m, sd in ((5268, 1), (5500, -1), (5735, 1)): p = off(m, sd * 101); g = rect(p, -right(m) * sd, 34, 12); free(g, 30) and (put('bk_motel', p, -right(m) * sd, height(m) + .1), TAKEN.append(g), pool(off(m, sd * 92), 22, '#ffc890', 1.0))      # (a street leads to something)
     for i, m in enumerate((4133, 4180, 4467, 4514, 4561)): beside(f'lk_arcade{i % 2}', m, 57, 'road', y=height(m) + .1); TAKEN.append(rect(off(m, 57), -right(m), 44, 10, 1)); pool(off(m, 54), 22, ('#ff9ac0', '#8fe0f0')[i % 2], .9)
     # ---- Harmon Avenue: low houses behind desert gardens
     for m, d in ((5232, -27), (5300, 26), (5378, -25), (5452, 28), (5538, -27), (5610, 25), (5700, -26), (5778, 27), (5852, -25)): block('hm_house', m, d); pool(off(m, d * .8), 20, '#ffc890', 1.0); pool(off(m, d * .55), 12, '#ffb070', .6)

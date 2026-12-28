@@ -82,12 +82,27 @@ def ground():
     """what lies between the promenade and the houses, in broad bands; where the road bends towards it, only as far as the bend's middle"""
     N = 2 * round(END / 12)
     for i in range(N):
-        m, e = END * i / N, END * (i + 1) / N; _, _, d1, col = next(q for q in FLOOR if q[0] <= m < q[1] + 1)
+        m, e = END * i / N, END * (i + 1) / N
+        if BENDY[0] <= m < BENDY[1]: continue
+        _, _, d1, col = next(q for q in FLOOR if q[0] <= m < q[1] + 1)
         for sd in (-1, 1):
             k = max(0, *(turn(m + x) * sd for x in (-20, 0, 20))); D = min(d1, .82 / k if k > 1e-4 else 1e9)
             if D < WALK + 1 or (sd < 0 and (m < IN[1] or m > END + IN[0])): continue
             X = np.linspace(WALK, D, 5 if d1 > 20 else 2)
             for j, (p, q) in enumerate(zip(X, X[1:])): band('fl', m, e, sd * p, sd * q, .10, .10, tint(col, (.985, 1.015, .99, 1.02)[(j + i // 2) % 4]), step=e - m)
+
+
+BENDY = (1424, 2110)      # the bends round the lantern: one even floor on both sides, cut from the road's own outline (bands along so sharp a bend end in steps)
+def round_the_lantern():
+    from shapely.geometry import LineString, box
+    a, b = (END * round(q / END * 2 * round(END / 12)) / (2 * round(END / 12)) for q in BENDY); P = LineString([tuple(at(m)) for m in np.arange(a, b + 1, 3)]).buffer(46, cap_style='flat').buffer(30).buffer(-30).difference(rd.ROAD.buffer(WALK - .02)); x0, y0, x1, y1 = P.bounds; T = 12
+    for i in range(int((x1 - x0) / T) + 1):
+        for j in range(int((y1 - y0) / T) + 1):
+            for g in art.parts(P.intersection(box(x0 + i * T, y0 + j * T, x0 + (i + 1) * T, y0 + (j + 1) * T))):
+                if g.area < .02: continue
+                c = cell('fl', (g.centroid.x, g.centroid.y)); h = height(rd.find(g.centroid.x, g.centroid.y, a, b)) + .10
+                for t in cdt(g).geoms:
+                    Q = [c.P((x, y), h) for x, y in t.exterior.coords[:3]]; n = np.cross(np.subtract(Q[1], Q[0]), np.subtract(Q[2], Q[0])); Q = Q if n[1] > 0 else Q[::-1]; [m.add(Q, [UP] * 3, rgb(tint('#8a6c94', (.99, 1.02)[(i + j) % 2])), [0, 1, 2]) for m in c.m.values()]
 
 
 IN = (-60, 410)      # the first bend's inner side, all of it a square: from, to
@@ -118,4 +133,4 @@ def shore():
             band('fl', m, m + 6, d - s * .9, d, .62, .62, '#e0ccb8', step=3); band('fl', m, m + 6, d - s * .9, d - s * .9, .05, .62, '#b89c88', want=side(-s), step=3); band('fl', m, m + 6, d, d, .2, .62, '#a88c7c', want=side(s), step=3); NEON.append((0, AQUA, WAVE, m * .01, .01, .05, 0, .9, [(*off(m, d - s * .93), height(m) + .5), (*off(m + 6, d - s * .93), height(m + 6) + .5)], m))
 
 
-def build(a, b): pieces.clear(); PIECES.clear(); NEON.clear(); barriers(a, b); kerbs(a, b); paint(0, END); ground(); square(); shore(); return {f'{k[0]}{k[1]}_{k[2]}'.replace('-', 'n'): (p.m[False], p.m[True]) for k, p in pieces.items()}
+def build(a, b): pieces.clear(); PIECES.clear(); NEON.clear(); barriers(a, b); kerbs(a, b); paint(0, END); ground(); round_the_lantern(); square(); shore(); return {f'{k[0]}{k[1]}_{k[2]}'.replace('-', 'n'): (p.m[False], p.m[True]) for k, p in pieces.items()}
