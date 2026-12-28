@@ -24,7 +24,7 @@ def dress(S):
     S['people'] = {'tempC': 22}; S['place'] = []; S['boards'] = []; S['streetFurniture'] = False
     from region_kit import sight
     S['sights'] = [sight(n, *(round(float(v), 6) for v in plan.ll(*p)), topM=t, wideM=w) for n, p, t, w in SIGHTS]
-    S['finishView'] = {**{k: v for k, v in FINISH_VIEW.items() if k != 'viewDeg'}, 'bearingDeg': 116, 'side': 'left', 'pushM': 19, 'pushDeg': 50, 'liftM': 5, 'pitchDeg': 5, 'arcM': 5, 'arcUpM': 2, 'clearM': 60}; S['preview'] = {'positionM': LOOKOUT - 60, 'camera': 'chase'}
+    S['finishView'] = {**{k: v for k, v in FINISH_VIEW.items() if k != 'viewDeg'}, 'bearingDeg': 119, 'side': 'left', 'pushM': 44, 'pushDeg': 104, 'swingS': 8, 'liftM': 5, 'pitchDeg': 5, 'arcM': 5, 'arcUpM': 2, 'clearM': 60, 'lap': {'bearingDeg': 119, 'pushM': 19, 'pushDeg': 50, 'swingS': 6}}; S['preview'] = {'positionM': LOOKOUT - 60, 'camera': 'chase'}
     api = dict(END=E)
     for part in ('road', 'city', 'life'):
         try: q = importlib.import_module(f'guanajuato.{part}')

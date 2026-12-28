@@ -27,7 +27,8 @@ def stand(api):
     for i, (x, y) in enumerate(((-122, 138), (-84, 138), (-150, 158), (-64, 78), (-96, 158), (-70, 144), (-60, 122), (-88, 112), (-44, 118))):
         p = np.array((x, y), float)
         if free(p, 3.6, 9.6): put('fe_ring', p, (1, 0), y=Y, foot=True); claim(p, 3.9)
-    p0, p1 = np.array((-112., 146.)), b + f * 33 + t * 3; u = N8(p1 - p0); far_ = np.hypot(*(p1 - p0))      # the way of petals over the square, from the finish to the church's door
+    p0, p1 = np.array((-126., 152.)), b + f * 33 + t * 3; u = N8(p1 - p0); far_ = np.hypot(*(p1 - p0))      # the way of petals over the square, from the finish to the church's door
+    from shapely.geometry import LineString; WAY = LineString([(-150, 168), tuple(p1)])
     for s_ in np.arange(1, far_ - 5, 14.2):
         p = p0 + u * s_
         if sq.contains(Point(*p)) and ROAD.distance(Point(*p)) > 9: put('fe_carpet', p, u, y=Y, foot=True); OWN.add(foot(p, u, 6.4, 14))
@@ -35,7 +36,7 @@ def stand(api):
     for i in range(900):
         p = np.array((R.uniform(-190, -10), R.uniform(20, 180)))
         if not sq.contains(Point(*p)) or not free(p, .9, 6.6): continue
-        k = R.choice(['fi_vela', 'tr_laurel', 'fi_kin0', 'fi_kin1', 'fi_vela', 'fi_kin2', 'st_table', 'fi_kin3', 'fi_vela']); k = 'fi_vela' if k == 'tr_laurel' and (not free(p, 2.4, 9) or R.random() < .5 or np.hypot(*(p - (-112, 142))) < 34) else k; q = at(find(*p)); put(k, p, N8(q - p) if k[:6] == 'fi_kin' else (R.uniform(-1, 1), R.uniform(-1, 1)), y=Y, foot=True); claim(p, 1.25); n += 1
+        k = R.choice(['fi_vela', 'tr_laurel', 'fi_kin0', 'fi_kin1', 'fi_vela', 'fi_kin2', 'st_table', 'fi_kin3', 'fi_vela']); k = 'fi_vela' if k == 'tr_laurel' and (not free(p, 2.4, 9) or R.random() < .5 or WAY.distance(Point(*p)) < 17) else k; q = at(find(*p)); put(k, p, N8(q - p) if k[:6] == 'fi_kin' else (R.uniform(-1, 1), R.uniform(-1, 1)), y=Y, foot=True); claim(p, 1.25); n += 1
         if n > 165: break
     for i in range(700):      # both sides of the way between the tunnel's mouth and the square: the same feast, right up to the road
         m = R.uniform(CANDLE1 + 9, END + 16); d = R.choice((-1, 1)) * R.uniform(8.6, 30); p = off(m, d)
@@ -50,7 +51,8 @@ def stand(api):
     for a, e, gap in ((4, SUNK[0][0], 21), (SUNK[0][1], K(2320), 21), (K(7000), SUNK[1][0], 24), (SUNK[1][1] + 4, END - 4, 17)):
         for i, m in enumerate(np.arange(a, e, gap)): sd = 1 if i % 2 else -1; free(off(m, sd * 6.0), .3, 5.4) and beside('st_farol', m, sd * 6.0, 'along')
     for i, m in enumerate(np.arange(K(2330), K(3420), 27)): sd = 1 if i % 2 else -1; beside('st_farol', m, sd * 5.05, 'along') if not LOOKOUT - 330 < m < LOOKOUT + 30 or sd > 0 else None
-    for i, m in enumerate(np.arange(K(3430), K(7000), 46)): beside('st_farol', m, (1 if i % 2 else -1) * 5.05, 'along')
+    for i, m in enumerate(np.r_[np.arange(K(3430), K(4960), 40), np.arange(K(5790), K(7000), 25)]): beside('st_farol', m, (1 if i % 2 else -1) * 5.05, 'along')
+    for i, m in enumerate(np.arange(K(5860), K(6980), 56)): put('st_string', at(m), way(m), y=height(m))
     for a, e, gap in ((UNDER0 + 4, MID0 - 2, 11), (MID0 + 6, MID1 - 4, 14), (MID1 + 5, UNDER1 - 2, 11), (SUNK[0][0] + 24, UNDER0 - 6, 14), (UNDER1 + 8, SUNK[0][1] - 20, 14), (CANDLE0 + 4, c_(.30) - 4, 15), (SUNK[1][0] + 18, CANDLE0 - 3, 9), (c_(.62) + 6, CANDLE1 - 3, 22)):
         for i, m in enumerate(np.arange(a, e, gap)): sd = 1 if i % 2 else -1; beside('tn_lamp', m, sd * (TW - .02), 'road')
     for i, m in enumerate(np.arange(c_(.30) + 6, c_(.62) - 3, 13)): sd = 1 if i % 2 else -1; beside('tn_lamp', m, sd * (TW + 1.55), 'road')
@@ -86,6 +88,19 @@ def stand(api):
     beside('fi_burro', u_(.62), -5.2, 'along', foot=True, scale=1.1); beside('fi_burro', K(2452), 5.0, 'back', foot=True, scale=1.15)
     # ---- the dam and its park: boats on the water, old trees, benches; the gardens' road under pepper trees
     for i, (x, y) in enumerate(((905, -1470), (948, -1462), (990, -1500), (1032, -1490), (960, -1522), (1012, -1532))): put('dm_boat', (x, y), (math.cos(i * 1.9), math.sin(i * 1.9)), y=land.WATER + .02, scale=1.25)
+    n_sh = 0
+    for i in range(900):      # the lake by candlelight, thickest under the road
+        p = np.array((R.uniform(*np.array(land.LAKE.bounds)[[0, 2]]), R.uniform(*np.array(land.LAKE.bounds)[[1, 3]]))); e = ROAD.distance(Point(*p))
+        if land.LAKE.buffer(-5).contains(Point(*p)) and e < 110 and R.random() < 1.15 - e / 100 and not OWN.hit(Point(*p).buffer(3.4), .05): put('dm_vela', p, (R.uniform(-1, 1), R.uniform(-1, 1)), y=land.WATER + .02, scale=1.5); OWN.add(Point(*p).buffer(3.4))
+    for i in range(420):      # families along the shore, between the road and the water: tables, candles, an altar, clipped laurels
+        m = R.uniform(5195, 5700); d = -R.uniform(7.6, 24); p = off(m, d); k = R.choice(['fi_vela', 'st_table', 'fi_kin0', 'fi_kin2', 'tr_laurel', 'fi_vela', 'st_table', 'fe_altar2', 'fe_stall4', 'fi_kin3', 'st_bench'])
+        if land.LAKE.buffer(3).contains(Point(*p)) or not free(p, 1.5, 7) or abs(land.ground(*p) - height(m)) > 3.5 or n_sh > 74: continue
+        q = at(find(*p)); put(k, p, N8(q - p), y=land.ground(*p) + .03, foot=True); claim(p, 2.3 if k[:2] == 'fe' or k == 'tr_laurel' else 1.7); n_sh += 1
+    for m in np.arange(LOOKOUT - 320, LOOKOUT + 78, 6.4):      # across from the parapet, those who have come up for the view
+        k = R.choice(['fi_vela', 'st_table', 'fe_altar2', 'st_pots', 'fe_stall4', 'fi_kin1', 'st_bench', 'fe_stall1', 'fi_kin3', 'st_pots']); d = R.uniform(7.6, 9.6); p = off(m, d)
+        if free(p, 1.5, 6.4): put(k, p, -rd.right(m), y=surface(*p) + .03, foot=True); claim(p, 1.9)
+    for i, m in enumerate(np.arange(K(4920), K(5760), 11)): sd = 1 if i % 2 else -1; q = off(m, sd * 4.95); put('tn_glow', q, -sd * rd.right(m), y=height(m) + T_, foot=True, scale=1.1)
+    for m in np.arange(K(4990), K(5760), 48): put('st_string', at(m), way(m), y=height(m)); [beside('st_farol', m, sd * 7.05 if False else sd * 5.05, 'along') for sd in (-1, 1)]
     n = 0; ROWS = [('pl_cempa', K(3300), K(3530), (-1, 1)), ('pl_oro', K(3610), K(3790), (-1, 1)), ('pl_cempa', K(3830), K(4060), (-1, 1)), ('pl_tercio', K(4090), K(4210), (1,)), ('pl_cempa', K(4290), K(4500), (-1, 1)), ('pl_tercio', K(4500), K(4620), (-1,)), ('pl_oro', K(4530), K(4700), (1,)), ('pl_cempa', K(4660), K(4880), (-1, 1))]; from .city import foot as _ft
     for k, a, e, sds in ROWS:      # the flower fields of the ridge, both sides, a belt of rows that ends where a house or a grave stands
         for sd in sds:
@@ -131,7 +146,7 @@ def apply(S, api):
     P = []
     for i in range(1500):
         x, y = Q.uniform(-820, 560), Q.uniform(-420, 520); d = ROAD.distance(Point(x, y))
-        if d < 9 or (x < -80 and y < -150): continue
+        if d < 38 or land.SQUARE.distance(Point(x, y)) < 75 or (x < -80 and y < -150): continue      # (near by they were great balls of light in the air)
         h = land.ground(x, y)
         if h < 2094: P.append((math.hypot(x + 60, y - 80) + Q.uniform(0, 60), [*LL((x, y)), round(Q.uniform(8.5, 13), 1)]))
         if len(P) > 640: break

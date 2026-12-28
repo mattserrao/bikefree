@@ -58,7 +58,7 @@ def field():
     H = np.where(d > 12, ndimage.gaussian_filter(H, .8), H); T = H.copy()
     # beside every leg its own level under road and pavement
     j = np.clip(im, 0, None); hr = np.interp(j, S, RY); up = np.interp(j, S, [over(m) for m in S]); sunk = up > .05
-    T = np.where((d < 9.5) & ~sunk, hr - .55, T); T = np.where((d < 17) & sunk, hr + up - .25, T); H = np.where((d < 9.5) & ~sunk, hr - .55, H); H = np.where((d < 13) & sunk, np.minimum(T, hr - .55), np.where((d < 17) & sunk, T, H))      # (under the pavement behind the walls the ground stays low: its cells are 5 m wide)
+    T = np.where((d < 9.5) & ~sunk, hr - .55, T); T = np.where((d < 17) & sunk, hr + up - .25, T); H = np.where((d < 9.5) & ~sunk, hr - .55, H); H = np.where((d < 14.6) & sunk, np.minimum(T, hr - 1.0), np.where((d < 17) & sunk, T, H))      # (under the pavement behind the walls the ground stays low: its cells are 5 m wide)
     H = np.where(lk & (d > 8), np.minimum(H, WATER - 1.6 - np.minimum(e * .12, 6)), H); _g.update(H=H, T=T, d=d, im=im, x=x, y=y, lake=lk); return H, d
 def _at(A, x, y): i, j = (Y1 - y) / CELL, (x - X0) / CELL; a, b = int(i), int(j); u, v = i - a, j - b; return float((A[a, b] * (1 - v) + A[a, b + 1] * v) * (1 - u) + (A[a + 1, b] * (1 - v) + A[a + 1, b + 1] * v) * u)
 def ground(x, y): return _at(field() and _g['H'], x, y)

@@ -83,23 +83,23 @@ def lay():
     # ---- second and third rows up the slope behind every street, looking down it
     n['behind'] = 0
     for a, b, ds in ((0, K(640), (-24, -38, 24, 38)), (UNDER0, UNDER1 + 60, (22, 37, 52, -22, -37, -52)), (UNDER1 + 68, K(2320), (-24, -38, 24, 38)), (K(2330), K(2900), (20, 33, -24, -38)), (K(7010), CANDLE1 - 20, (-23, -36, -50, 23, 36, 50))):
-        for d in ds: n['behind'] += row(pts(a, b, d, 6), 1 if d < 0 else -1, HI, seed=int(a + d) + 900, gap=.3, road=8, step=3, y=lambda p, f, W: max(surface(*p), surface(*(p - f * 5))) - .4, ok=lambda a_, p, f, g: not VIEW.intersects(g) and np.hypot(*slope(*p)) < 1.0 and R.random() < .80)
+        for d in ds: n['behind'] += row(pts(a, b, d, 6), 1 if d < 0 else -1, HI, seed=int(a + d) + 900, gap=.3, road=8, step=3, y=lambda p, f, W: max(surface(*p), surface(*(p - f * 5))) - .4, ok=lambda a_, p, f, g: not VIEW.intersects(g) and np.hypot(*slope(*p)) < 1.0 and R.random() < .68)
     # ---- the slopes all round, in clusters that climb them
     n['clusters'] = 0; C = list(houses.CLUSTER.items())
     for x in np.arange(-1180, 760, 17.):
         for y in np.arange(-1050, 640, 17.):
             p = np.array((x + R.uniform(-5, 5), y + R.uniform(-5, 5))); d = ROAD.distance(Point(*p))
-            if d < 40 or d > 330 or (p[0] < -100 and p[1] < -330) or (d > 230 and R.random() < .5): continue
+            if d < 40 or d > 330 or (p[0] < -100 and p[1] < -330) or (d > 215 and R.random() < .62): continue
             s = slope(*p); k = np.hypot(*s)
             if k > .86 or surface(*p) > 2128: continue
             f = N8(-s) if k > .05 else N8(at(find(*p)) - p); a = min(C, key=lambda q: abs(q[1] - k) + R.random() * .10)[0]; g = foot(p, f, 33, 29)
-            if G.hit(g, 14) or dist_open(g) < 74 or VIEW.intersects(g) or land.LAKE.buffer(20).intersects(g): continue
+            if G.hit(g, 14) or dist_open(g) < 63 or VIEW.intersects(g) or land.LAKE.buffer(20).intersects(g): continue
             put(a, p, f, surface(*p) + .1); G.add(g); n['clusters'] += 1
     print('  houses', n, 'in all', len(ITEMS)); return ITEMS
 
 
 def apply(S_, api):
-    T = S_['street'] = {'name': 'City houses', 'stone': True, 'shadow': {}, 'kit': 'models/guanajuato/town.json', 'kits': ['models/guanajuato/feast.json', 'models/guanajuato/ways.json'], 'fade': .35, 'signals': False, 'roofs': False, 'zones': [], 'lamps': [], 'every': [], 'fences': [], 'cars': [], 'movers': [], 'items': []}
+    T = S_['street'] = {'name': 'City houses', 'stone': True, 'shadow': {}, 'kit': 'models/guanajuato/town.json', 'kits': ['models/guanajuato/feast.json', 'models/guanajuato/ways.json'], 'fade': .30, 'signals': False, 'roofs': False, 'zones': [], 'lamps': [], 'every': [], 'fences': [], 'cars': [], 'movers': [], 'items': []}
     if not os.path.exists(os.path.join(plan.ROOT, 'models/guanajuato/feast.json')): T['kits'] = T['kits'][1:]
     lay(); api['put'], api['beside'] = put, beside
     for n, p in json.load(open(os.path.join(plan.ROOT, 'tools/guanajuato/pieces.json'))).items(): put(n, p, (0, 1), y=BASE)

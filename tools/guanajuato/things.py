@@ -229,3 +229,11 @@ def panteon(far):
     for i in range(12 if far else 44): a = math.pi * i / (11 if far else 43); m.ball(-1.7 * math.cos(a), 3.3 * max(0, math.sin(a)) ** .7, -5.6, .30 if far else .19, [MARI, MARI2, '#e8761a', MAGENTA][i % 4], 5, .08)
     for x, z, t, sk in ((-6.2, -1.8, '#1e1c20', '#6a3f9a'), (3.4, -1.7, '#d8327a', '#3a2a4a'), (7.6, 1.9, '#f3ead8', '#1e1c20'), (-2.0, 2.0, '#2f8f8a', '#5a2a3a'), (-8.8, 2.0, '#e8a12e', None)): figure(m, x, 0, z, 1.0, t, skirt=sk, shawl='#b0205c' if sk == '#1e1c20' else None, arms='hold', hold='candle', turn=m.R.uniform(-150, 150), far=far)
     return m
+
+
+@thing('dm_vela', reach=900, foot=1, glow=[7, '#ffb45c', .9, .5])
+def floats(far):      # little paper boats, each with a candle, let out on the old lake in the evening
+    m = V(931)
+    for i in range(5):
+        a = i * 2.4; r = .35 + .42 * i; x, z = r * math.cos(a), r * math.sin(a); c = PAPER[i % len(PAPER)]; m.box(x, .0, z, .34, .10, .34, c, yaw=a); m.box(x, .10, z, .20, .30, .20, '#ffd9a0', yaw=a, glow=.95); far or m.box(x, .40, z, .24, .03, .24, c, yaw=a)
+    return m
