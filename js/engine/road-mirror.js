@@ -8,18 +8,18 @@
 import * as THREE from '../../vendor/three.js';
 import { MirrorView } from '../world/toolbox/core/mirror-view.js';
 
-const WIDTH = { low: 0, balanced: 560, high: 960 }, KEEP = 'City houses|Movers|Street people|^rider|^Race rider|Spectators|Bowl crowd|Fireworks';
+const WIDTH = { low: 0, balanced: 560, high: 960 }, KEEP = 'City houses|Movers|Street people|^rider|^Race rider|Fireworks';
 /** the plane of a road that runs from a to b ({ x, y, z }), level across        pure */
 export function leanAt(a, b) { const x = b.x - a.x, y = b.y - a.y, z = b.z - a.z, l = Math.hypot(x, z) || 1, h = Math.hypot(l, y); return { x: a.x, y: a.y, z: a.z, nx: -x / l * y / h, ny: l / h, nz: -z / l * y / h }; }
 export class RoadMirror {
   constructor(world, cfg) { this.w = world; this.cfg = cfg === true ? {} : cfg; this.view = new MirrorView(); this.keep = new RegExp(this.cfg.keep || KEEP); this.width = Math.round((WIDTH[world.qualityKey] ?? 560) * (this.cfg.size || 1)); this.off = []; this.clear = new THREE.Color(0, 0, 0); }
   _hide(o) { if (this.keep.test(o.name || '')) return true; if (o.isLight) return true; let any = false; const out = []; for (const c of o.children) { if (!c.visible) continue; if (this._hide(c)) any = true; else out.push(c); } if (any) for (const c of out) { c.visible = false; this.off.push(c); } return any; }
   frame(c, wet) {
-    const W = this.w, u = W.terrain.streetLight?.u; if (!u?.uRmT) return; u.uRmK.value = 0; if (!this.width || !(wet > .12)) return; const s = W.s || 0, end = W.route.dist.at(-1), at = (m) => { const q = W.at(W.route.closed ? ((m % end) + end) % end : Math.min(end, m), 0); return { x: q.x, y: q.y, z: q.z }; }, lean = leanAt(at(s + 3), at(s + 30)), S = W.scene, r = W.renderer, was = r.getClearAlpha(), col = r.getClearColor(this._c ||= new THREE.Color()); this.off.length = 0;
+    const W = this.w, u = W.terrain.streetLight?.u; if (!u?.uRmT) return; u.uRmK.value = 0; if (!this.width || !(wet > .12)) return; const s = W.s || 0, end = W.route.dist.at(-1), at = (m) => { const q = W.at(W.route.closed ? ((m % end) + end) % end : Math.min(end, m), 0); return { x: q.x, y: q.y, z: q.z }; }, lean = leanAt(at(s + 3), at(s + 30)), S = W.scene, r = W.renderer, was = r.getClearAlpha(), col = r.getClearColor(this._c ||= new THREE.Color()); this.off.length = 0; const q0 = c.getWorldPosition(this._q ||= new THREE.Vector3()), still = this.last && this.last.distanceTo(q0) < 1.2 && this.view.texture, K = (this.cfg.k ?? 1) * Math.min(1, (wet - .12) / .4); if (still && (this.n = (this.n || 0) + 1) % 2) { u.uRmK.value = K; return; } (this.last ||= new THREE.Vector3()).copy(q0);      // (its picture is taken every second frame: it lies fast on the road in between)
     const p = c.getWorldPosition(this._p ||= new THREE.Vector3()); if ((p.x - lean.x) * lean.nx + (p.y - lean.y) * lean.ny + (p.z - lean.z) * lean.nz < .3) return;
     if (r.capabilities.reversedDepthBuffer && !c.reversedDepth) { c._reversedDepth = true; c.updateProjectionMatrix(); }
     const ok = this.view.draw(r, S, c, -1e4, this.width, { lean, before: () => { this._bg = S.background; S.background = null; for (const o of S.children) if (o.visible && !this._hide(o)) { o.visible = false; this.off.push(o); } r.setClearColor(this.clear, 0); }, after: () => { for (const o of this.off) o.visible = true; S.background = this._bg; r.setClearColor(col, was); } });
-    if (ok) { u.uRmT.value = this.view.texture; u.uRmM.value.copy(this.view.matrix); u.uRmK.value = (this.cfg.k ?? 1) * Math.min(1, (wet - .12) / .4); }
+    if (ok) { u.uRmT.value = this.view.texture; u.uRmM.value.copy(this.view.matrix); u.uRmK.value = K; }
   }
   dispose() { this.view.dispose(); }
 }

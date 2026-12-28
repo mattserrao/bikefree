@@ -109,6 +109,9 @@ def person(m, x, y, z, R, arms=False, sit=False, col=None, k=1, trousers=None):
 
 # ---- the stands: 12 m long, nine steps on steel legs; their people are the bowl crowd's (js/world/toolbox/life/bowl-crowd.js), who sit where SEATS says
 STEP, RISE_, ROWS = .85, .46, 9
+def _front(m, far):      # the race's name along the foot of the stand, two old riders beside it
+    from . import art
+    if not far: board(m, [(art.box(0, 0, 11, .92), '#f7f5f0'), (art.box(0, 0, 11, .06), RED_), (art.affinity.translate(art.words('CRITERIUM DU ROCHER', .50, 'poster', .07)[0], 2.6, .21), RED_), *art.rider(.75, .06, .52, RED_, '#24282c'), *art.rider(1.70, .06, .52, '#1e3354', '#24282c'), *art.rider(9.8, .06, .52, '#e2a63c', '#24282c')], 11, .92, 5.5, 1.22, -.11, step=20)
 @thing('gr_stand', 12, 9, 1400)
 def stand(far):
     m = V(400); W = 12
@@ -116,7 +119,7 @@ def stand(far):
     y, z = 1.3 + RISE_ * (ROWS - 1), STEP * ROWS; m.quad((-W / 2, 0, z), (W / 2, 0, z), (W / 2, y + 1.1, z), (-W / 2, y + 1.1, z), '#59656b', both=True)
     for i in range(4): x0 = -W / 2 + 3 * i; m.quad((x0 + .2, 2.9, z + .12), (x0 + 2.8, 2.9, z + .12), (x0 + 2.8, y + 1.1, z + .12), (x0 + .2, y + 1.1, z + .12), [WHITE_, RED_][i % 2]); m.box(x0 + .1, (y + 1.1) / 2 - (y + 1.1) / 2, z + .2, .14, y + 1.2, .14, '#dfe5e8')
     m.box(0, 2.75, z + .2, W, .12, .12, '#dfe5e8')
-    m.F(-W / 2, W / 2, 0, 1.25, -.06, RED_); m.box(0, 1.25, -.05, W, .9, .06, '#dfe5e8'); m.F(-W / 2 + .4, W / 2 - .4, .35, .9, -.09, WHITE_)
+    m.F(-W / 2, W / 2, 0, 1.25, -.06, RED_); m.box(0, 1.25, -.05, W, .9, .06, '#dfe5e8'); m.F(-W / 2 + .4, W / 2 - .4, .35, .9, -.09, WHITE_); _front(m, far)
     for s in (-1, 1): a, b, c = (s * W / 2, 0, 0), (s * W / 2, 0, z), (s * W / 2, y + .8, z); m.quad(a, b, c, (s * W / 2, 1.4, 0), '#aab4b9', both=True)
     return m
 def seats(R, n=20):      # places on one stand: x, y, z in its own metres, which row
@@ -134,21 +137,37 @@ def tunnel_lamp(far): m = V(411); m.box(0, 5.05, 0, .7, .22, .3, '#5a5f62'); m.b
 def mast(far): m = V(411); m.lathe(0, 0, 0, [(.2, 0), (.11, 13)], 5 if far else 8, STEEL); m.box(0, 12.7, -.5, 2.6, .5, .5, '#5a6266'); [m.F(x - .45, x + .45, 12.72, 13.15, -.78, '#fff6e6', 1) for x in (-.8, .25, 0.9)][:0]; m.F(-1.2, 1.2, 12.74, 13.16, -.78, '#fff6e6', 1); return m
 
 
-def palm_(h, seed, n=17):
+def palm_(h, seed, n=26):
+    """a date palm: a ringed trunk, feathered leaves that rise, arch and hang, each with its rib and its rows of leaflets"""
     def f(far):
-        m = V(seed); R = m.R; m.lathe(0, 0, 0, [(.42, 0), (.27, .8), (.22, h * .55), (.25, h - .5), (.34, h - .1), (.1, h + .2)], 5 if far else 9, '#8f775a')
-        for i in range(n if not far else 9):
-            a = i * 2.39996; up = .95 - 1.5 * (i / (n if not far else 9)); L_ = 3.4 + .5 * R.random(); k = 3 if far else 6; w = .95 if far else .62; P = []
-            for j in range(k + 1): t = j / k; r = L_ * t * (1 - .12 * t); P.append((math.cos(a) * r, h + math.sin(up) * L_ * t * .55 - 1.9 * t * t, math.sin(a) * r))
-            sx, sz = -math.sin(a), math.cos(a)
-            for j in range(k): b0, b1 = (w * math.sin(math.pi * min(1, (q / k) * .9 + .12)) for q in (j, j + 1)); c = tint(['#5f7f3c', '#6f8f45', '#54723a'][i % 3], .85 + .3 * j / k); [m.quad((P[j][0], P[j][1], P[j][2]), (P[j + 1][0], P[j + 1][1], P[j + 1][2]), (P[j + 1][0] + e * sx * b1, P[j + 1][1] - b1 * .55, P[j + 1][2] + e * sz * b1), (P[j][0] + e * sx * b0, P[j][1] - b0 * .55, P[j][2] + e * sz * b0), c, both=True) for e in (-1, 1)]
+        m = V(seed); R = m.R; G = ['#5b7d3a', '#6b8f42', '#4e7034', '#779a4c']
+        if far: m.lathe(0, 0, 0, [(.42, 0), (.27, .8), (.22, h * .55), (.25, h - .5), (.34, h - .1), (.1, h + .2)], 5, '#8f775a')
+        else:
+            k = int(h / .42); prof = [(.44, 0), (.34, .35)]
+            for i in range(1, k): y = i * h / k; r = .27 - .05 * math.sin(math.pi * i / k); prof += [(r + .035, y), (r, y + h / k * .75)]
+            m.lathe(0, 0, 0, prof + [(.36, h - .15), (.30, h + .15), (.05, h + .4)], 9, '#8f775a'); [m.box(.33 * math.cos(a), h - .55 + .1 * (i % 3), .33 * math.sin(a), .13, .5, .09, '#a5845c', yaw=-a) for i, a in enumerate(np.linspace(0, 6.0, 9))]; [m.ball(.42 * math.cos(a), h - .55, .42 * math.sin(a), .17, '#c8862c', 6, sy=1.5) for a in (.5, 2.6, 4.6)]
+        N_ = n if not far else 11
+        for i in range(N_):
+            a = i * 2.39996; t_ = i / N_; up = 1.12 - 1.75 * t_; L_ = (3.1 + .7 * R.random()) * (.86 if t_ < .2 else 1); k = 4 if far else 9; w = .66 if far else .58; P = []
+            for j in range(k + 1): t = j / k; r = L_ * t * (1 - .16 * t); P.append(np.array((math.cos(a) * r * math.cos(up * .5), h + .15 + math.sin(up) * L_ * t * .72 - (1.55 + .5 * t_) * t * t, math.sin(a) * r * math.cos(up * .5))))
+            s = np.array((-math.sin(a), 0, math.cos(a))); col = G[i % 4]
+            if far:
+                for j in range(k): b0, b1 = (w * math.sin(math.pi * min(1, (q / k) * .9 + .12)) for q in (j, j + 1)); [m.quad(P[j], P[j + 1], P[j + 1] + e * s * b1 - (0, b1 * .55, 0), P[j] + e * s * b0 - (0, b0 * .55, 0), tint(col, .85 + .3 * j / k), both=True) for e in (-1, 1)]
+                continue
+            for j in range(k):
+                d = P[j + 1] - P[j]; d /= np.linalg.norm(d)
+                m.quad(P[j] + s * .025, P[j + 1] + s * .02, P[j + 1] - s * .02, P[j] - s * .025, '#a8a860', both=True)
+                for q in (0, .5):
+                    p = P[j] + (P[j + 1] - P[j]) * q; u = (j + q) / k; b = w * (.35 + math.sin(math.pi * min(1, u * .82 + .16))) * .88
+                    if u < .08: continue
+                    for e in (-1, 1): tip = p + e * s * b + d * b * .62 - np.array((0, b * (.34 + .5 * u), 0)); m.add([p + d * .10, p - d * .06, tip], [(0, .9, 0) + e * s * .3 + d * .2] * 3, np.array([rgb(tint(col, .72)), rgb(tint(col, .72)), rgb(tint(col, 1.0 + .28 * u))]), [0, 1, 2, 0, 2, 1])
         return m
     return f
 thing('tr_palm1', reach=1100)(palm_(8.5, 420)); thing('tr_palm2', reach=1100)(palm_(11.5, 421)); thing('tr_palm3', reach=800)(palm_(5.0, 422))
 @thing('tr_pine', reach=1300)
 def pine(far):      # an umbrella pine
     m = V(423); m.lathe(0, 0, 0, [(.34, 0), (.24, 3), (.22, 7.5)], 5 if far else 8, '#8a6248'); [m.rod((0, 6.4 + .3 * i, 0), (math.cos(i * 1.3) * 2.6, 9.0, math.sin(i * 1.3) * 2.6), .13, .07, 4, '#8a6248') for i in range(5)] if not far else None
-    for i in range(6 if far else 13): a = i * 2.4; r = 3.6 * math.sqrt((i + .3) / (6 if far else 13)); m.ball(math.cos(a) * r, 9.5 + .55 * (1 - r / 3.6), math.sin(a) * r, 1.75, ['#4f6d38', '#5b7a3e', '#456032'][i % 3], 6 if far else 8, sy=.52)
+    for i in range(6 if far else 13): a = i * 2.4; r = 3.6 * math.sqrt((i + .3) / (6 if far else 13)); m.ball(math.cos(a) * r, 9.5 + .55 * (1 - r / 3.6), math.sin(a) * r, 1.75, ['#4f6d38', '#5b7a3e', '#456032'][i % 3], 6 if far else 8, sy=.52); far or mound(m, math.cos(a) * r, 9.5 + .55 * (1 - r / 3.6), math.sin(a) * r, 1.72, 30, ('#4f7038', '#5f8240', '#6d9048', '#456032'), sy=.46, long=.20, core=False)
     return m
 @thing('gd_bed', reach=420)
 def bed(far):
@@ -272,3 +291,70 @@ def pool(far):
     m.box(-L_ / 2 - 3.4, 0, 0, 1.2, 7.6, 2.4, WHITE_); [m.box(-L_ / 2 - 1.6, y, z, 5, .25, 1.6, WHITE_) for y, z in ((3, -1.4), (5, 1.4), (7.5, 0))]
     if not far: [(m.box(x, .22, z, .7, .35, 1.8, '#f7f5f0'), m.lathe(x + 1.1, .22, z, [(.03, 0), (.03, 2.1)], 4, '#d8d8d8'), m.lathe(x + 1.1, 2.1, z, [(1.2, 0), (.05, .5)], 8, [RED_, WHITE_][i % 2])) for i, x in enumerate(np.linspace(-20, 24, 12)) for z in (B_ / 2 + 3.4,)]
     return m
+
+
+
+# ---- the fair on the quay
+@thing('hb_wheel', reach=5000, glow=[34, '#ffc890', .9, .5])
+def wheel(far):
+    """the big wheel, its hub at 0: two rims, spokes strung with lamps, twenty round cabins; it turns (life.py)"""
+    m = V(490); r = 17.0; n = 20 if not far else 20; C = ['#c8202c', '#f7f5f0', '#e2a63c', '#2f8fa8']; P = lambda a, q, z=0: (q * math.cos(a), q * math.sin(a), z)
+    for z in (-1.0, 1.0):
+        for i in range(n): a, b = i / n * 6.28319, (i + 1) / n * 6.28319; m.rod(P(a, r, z), P(b, r, z), .11, .11, 4, WHITE_); far or m.rod(P(a, r - 1.7, z), P(b, r - 1.7, z), .06, .06, 4, WHITE_); (i % 2 == 0 or not far) and m.rod(P(a, .8, z * .7), P(a, r, z), .06, .06, 4, WHITE_)
+    for i in range(n):
+        a = i / n * 6.28319
+        for z in (-1.0, 1.0):
+            for k in range(3 if far else 8): q = 2.2 + 14.4 * k / (2 if far else 7); m.box(*P(a, q, z + .16 * np.sign(z)), .42 if far else .24, .42 if far else .24, .42 if far else .24, ['#ffd88a', '#ff9a6a', '#ffe9c0', '#8ad8ff'][(i // 2 + k) % 4], glow=1)
+        for k in range(2 if not far else 1): b = a + k * .157; [m.box(*P(b, r + .1, z), .45 if far else .28, .45 if far else .28, .24, '#fff0cc', glow=1) for z in (-1.15, 1.15)]
+        x, y, _ = P(a + .157, r + .1); c = C[i % 4]; m.ball(x, y, 0, 1.12, c, 7 if far else 12, sy=1); m.lathe(x, y - .22, 0, [(1.13, 0), (1.13, .5)], 7 if far else 12, '#fff0c8', .6); m.rod((x, y, -1.05), (x, y, 1.05), .07, .07, 4, STEEL)
+    m.lathe(0, 0, -1.3, [(1.1, 0), (1.1, 2.6)], 12, RED_, 0, .3, axis=(0, 0, 1)); m.lathe(0, 0, -1.36, [(.8, 0), (.01, .01)], 12, '#fff0c8', .8, axis=(0, 0, -1)); return m
+@thing('hb_wheelfoot', reach=3000, glow=[18, '#ffd9a4', 1.0, 3])
+def wheelfoot(far):
+    m = V(491); H = 19.2; m.box(0, 0, 0, 20, .7, 9, '#d8cdb8'); m.box(0, .7, 0, 19, .10, 8, '#a88a60')
+    for z in (-2.1, 2.1): [m.rod((s * 8.2, .7, z * 1.7), (0, H, z), .34, .24, 6, WHITE_) for s in (-1, 1)]; m.rod((-4.4, 9.2, z * 1.32), (4.4, 9.2, z * 1.32), .13, .13, 4, WHITE_)
+    m.rod((0, H, -2.4), (0, H, 2.4), .34, .34, 8, STEEL); m.box(7.2, .8, -3.2, 2.6, 2.6, 2.0, RED_); m.F(6.1, 8.3, 1.9, 3.0, -4.23, '#ffe0a0', .8); m.box(7.2, 3.4, -3.2, 3.2, .25, 2.7, WHITE_)
+    for x in np.linspace(-9.4, 9.4, 11 if not far else 4): m.box(x, .8, -4.2, .06, 1.0, .06, WHITE_); m.ball(x, 1.9, -4.2, .11, '#ffe6b0', 5, 1)
+    m.box(0, 1.75, -4.2, 18.8, .06, .06, WHITE_); return m
+def horse(m, x, y, z, yaw, c, trim):
+    def f():
+        m.ball(0, .62, 0, .21, c, 8, sy=.95); m.ball(0, .62, -.26, .19, c, 8); m.ball(0, .63, .26, .20, c, 8); m.rod((0, .70, -.36), (0, 1.12, -.58), .12, .08, 6, c); m.ball(0, 1.14, -.68, .10, c, 7); m.rod((0, 1.14, -.68), (0, 1.02, -.88), .08, .05, 5, c); m.box(0, .82, .02, .30, .06, .34, trim); m.box(0, .95, -.46, .04, .34, .12, trim)
+        for dx, dz, k in ((-.10, -.30, -.28), (.10, -.30, -.10), (-.10, .30, .30), (.10, .30, .12)): m.rod((dx, .52, dz), (dx, .28, dz + k * .5), .055, .04, 4, c); m.rod((dx, .28, dz + k * .5), (dx, .04, dz + k), .04, .03, 4, c)
+        m.rod((0, .72, .42), (0, .36, .62), .06, .02, 5, trim); m.box(0, -.2, 0, .045, 2.9, .045, '#e2b85a', gloss=.6)
+    m.turned(f, x, z, yaw, y)
+@thing('hb_carousel', reach=1400, glow=[17, '#ffcf90', 1.1, 2.6])
+def carousel(far):
+    """a merry-go-round: a striped tent under lamps, twelve horses on brass poles; it turns (life.py)"""
+    m = V(492); n = 12; R0 = 4.6; m.lathe(0, 0, 0, [(R0, 0), (R0, .34), (.05, .36)], 20 if not far else 12, '#a5703c'); m.lathe(0, .34, 0, [(1.1, 0), (1.1, 3.1)], 12, '#f3e6c8', .12); [m.box(1.12 * math.cos(a), .9, 1.12 * math.sin(a), .5, 1.6, .06, '#fff0c8', yaw=-a + math.pi / 2, glow=.7) for a in np.linspace(0, 6.283, 7)[:-1]]
+    for i in range(24):
+        a, b = i / 24 * 6.28319, (i + 1) / 24 * 6.28319; c = RED_ if i % 2 else '#f7f0e0'; p = lambda t, r, y: (r * math.cos(t), y, r * math.sin(t)); m.quad(p(a, R0 + .35, 3.45), p(b, R0 + .35, 3.45), p(b, .1, 5.5), p(a, .1, 5.5), c, both=True); m.quad(p(a, R0 + .35, 2.95), p(b, R0 + .35, 2.95), p(b, R0 + .35, 3.45), p(a, R0 + .35, 3.45), '#e2a63c' if i % 2 else '#1f5a48', both=True); m.ball(*p(a, R0 + .42, 3.2), .10 if not far else .18, '#ffe9b8', 5, 1)
+    m.lathe(0, 5.4, 0, [(.22, 0), (.05, .5), (.16, .7), (.01, 1.0)], 8, '#e2b85a')
+    for i in range(n):
+        a = i / n * 6.28319; r = 3.7 if i % 2 else 2.4; x, z = r * math.cos(a), r * math.sin(a); c = ['#f7f5f0', '#3a3230', '#c98a4a', '#e8dcc8'][i % 4]
+        if far: m.ball(x, 1.35, z, .42, c, 5); continue
+        horse(m, x, .55 + .28 * math.sin(i * 2.1), z, math.degrees(-a), c, [RED_, '#e2a63c', '#2f8fa8'][i % 3]); i % 3 == 0 and person(m, x, 1.05 + .28 * math.sin(i * 2.1), z, m.R, k=.82, arms=True)
+    return m
+@thing('gd_band', reach=1100, glow=[15, '#ffd9a4', 1.0, 3])
+def band(far):
+    """a bandstand of white iron with a copper roof, five players under it"""
+    m = V(493); m.lathe(0, 0, 0, [(4.4, 0), (4.4, 1.0), (.05, 1.02)], 8, STONE); m.lathe(0, .98, 0, [(4.55, 0), (4.55, .12)], 8, '#e2d6bd'); m.lathe(0, 4.6, 0, [(4.9, 0), (4.9, .25), (4.2, .6), (2.4, 1.5), (.7, 2.3), (.5, 3.1), (.9, 3.2), (.05, 4.1)], 8, COPPER, 0, .2); m.lathe(0, 4.5, 0, [(4.7, 0), (.05, .02)], 8, '#f3ead8', .25)
+    for i in range(8):
+        a = (i + .0) / 8 * 6.28319; x, z = 4.1 * math.cos(a), 4.1 * math.sin(a); m.lathe(x, 1.05, z, [(.12, 0), (.07, .3), (.06, 3.2), (.16, 3.5)], 7, WHITE_); m.ball(x * 1.12, 4.45, z * 1.12, .13, '#ffe9b8', 6, 1); b = (i + 1) / 8 * 6.28319; p, q = np.array((x, 0, z)), np.array((4.1 * math.cos(b), 0, 4.1 * math.sin(b)))
+        if i != 6: m.rod((*p[:1], 1.95, p[2]), (q[0], 1.95, q[2]), .04, .04, 4, WHITE_); far or [m.box(*(p + (q - p) * k / 9 + (0, 1.05, 0)), .03, .9, .03, WHITE_) for k in range(1, 9)]
+    for i in range(5):
+        a = -.9 + i * .9; x, z = 2.2 * math.cos(a), 2.2 * math.sin(a); person(m, x, 1.05, z, m.R, col='#c8202c' if i % 2 else '#f7f5f0', trousers='#24282c')
+        if i in (0, 2): m.lathe(x * 1.2, 2.2, z * 1.2, [(.04, 0), (.05, .45), (.17, .62)], 8, '#e2b85a', .1, .7, axis=(math.cos(a), .35, math.sin(a)))
+        elif i == 1: m.lathe(x * 1.25, 1.35, z * 1.25, [(.42, 0), (.42, .4)], 12, WHITE_, axis=(math.cos(a), 0, math.sin(a)))
+        else: m.box(x * 1.18, 2.05, z * 1.18, .22, .5, .12, '#a5583a', yaw=-a)
+    return m
+def stall(c0, goods, seed):
+    def f(far):      # a market stall under a striped cloth
+        m = V(seed); [m.box(x, 0, z, .07, 2.3 + (.4 if z > 0 else 0), .07, '#8a6a48') for x in (-1.5, 1.5) for z in (-.8, .8)]; m.box(0, .82, 0, 3.0, .07, 1.5, '#a5825a'); m.F(-1.5, 1.5, .1, .84, -.76, '#f3e6c8')
+        for i in range(9): x0, x1 = -1.7 + 3.4 * i / 9, -1.7 + 3.4 * (i + 1) / 9; c = c0 if i % 2 == 0 else '#f7f0e0'; m.quad((x1, 2.25, -1.15), (x0, 2.25, -1.15), (x0, 2.8, .95), (x1, 2.8, .95), c, both=True); m.quad((x1, 2.0, -1.15), (x0, 2.0, -1.15), (x0, 2.25, -1.15), (x1, 2.25, -1.15), tint(c, .92), both=True)
+        m.box(0, 2.18, -.2, 1.6, .06, .10, '#fff0cc', glow=.9)
+        for i in range(5):
+            x = -1.2 + .6 * i; c = goods[i % len(goods)]; m.box(x, .89, -.2, .52, .16, .95, '#c8a060')
+            if far: m.box(x, 1.05, -.2, .46, .14, .85, c)
+            else: [m.ball(x - .16 + .16 * a, 1.08 + .05 * ((a + b) % 2), -.55 + .17 * b, .085, tint(c, .9 + .2 * m.R.random()), 6) for a in range(3) for b in range(5)]
+        person(m, .4, 0, 1.15, m.R, k=1.05); return m
+    return f
+for i, (c, g) in enumerate((('#c8202c', ('#f0b83a', '#d8502c', '#8fb04a')), ('#2f7f96', ('#d8303c', '#f0c83c', '#7a4a8a')), ('#3f7f4c', ('#e8709a', '#f7f5f0', '#f0b83a')))): thing(f'gd_stall{i}', reach=700, foot=1, glow=[8, '#ffe0b0', .7, 1.6])(stall(c, g, 495 + i))

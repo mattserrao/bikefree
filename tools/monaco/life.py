@@ -90,6 +90,10 @@ def stand(api):
     beside('fi_washing', 520, -5.9, 'road', y=height(520) + 7.4, scale=1.25); beside('fi_washing', 1010, -6.0, 'road', y=height(1010) + 6.6, scale=1.25)
     for m, d, k in ((904, 17, 'gd_bed'), (904, 26, 'gd_bed'), (916, 20, 'st_oleander'), (916, 34, 'gd_bed'), (928, 15, 'gd_bed'), (928, 26, 'st_oleander'), (934, 36, 'tr_palm3'), (908, 40, 'tr_palm3')): put(k, off(m, -d), rd.right(m), y=land.ground(*off(m, -d)) + .14); G.add(Point(*off(m, -d)).buffer(2.5))      # (the lawn beside the Casino)
     for i, m in enumerate(np.arange(TUN0 + 6, TUN1 - 4, 15)): sd = -1 if i % 2 else 1; put('tn_lamp', off(m, sd * 5.3), way(m), y=height(m))      # (lamps on the tunnel's walls: they light the road)
+    # ---- the fair: the big wheel on the mole beside the pool, a merry-go-round and a market on the quay, a bandstand inside the last bends
+    api['wheel'] = (-172.0, -200.0); put('hb_wheelfoot', api['wheel'], (-.88, .47), y=3.42); G.add(Point(*api['wheel']).buffer(12)); api['ring'] = off(2748, -25); G.add(Point(*api['ring']).buffer(7.5))
+    p = off(2992, 30); G.add(Point(*p).buffer(7)); put('gd_band', p, N8(at(2992) - p), y=land.stand(*p) + .05)
+    for i, m in enumerate(np.arange(2652, 2700, 5.4)): p = off(m, -9.6); (free(p, 1.6, 7.6) and (put(f'gd_stall{i % 3}', p, rd.right(m), y=height(m) + .12, foot=True), G.add(Point(*p).buffer(1.9))))
     # ---- the open corners: oleanders, benches, tables, pines, wherever a rider sees bare paving
     n = 0
     for m in np.arange(4, END, 7):
@@ -108,6 +112,7 @@ def apply(S, api):
     line(['yb_tender'], [(-150, -90), (-60, -100), (60, -90), (120, -130), (170, -210)], 3.2); line(['yb_tender'], [(80, -330), (40, -240), (-90, -170), (-190, -60)], 2.8, offset=60); line(['yb_s2'], [(760, -420), (620, -120), (640, 180), (760, 460)], 2.2); line(['yb_s1'], [(520, -420), (700, -160), (780, 140)], 1.9, offset=120); line(['yb_2'], [(420, -520), (300, -160), (110, -110), (0, -170)], 2.4, offset=40); line(['yb_s2'], [(900, 520), (820, 160), (720, -260)], 2.0, offset=200)
     ring = lambda x, y, a, b, t0, n=28: [(x + a * math.cos(t0 + 2 * math.pi * i / n), y + b * math.sin(t0 + 2 * math.pi * i / n)) for i in range(n + 1)]      # boats dressed with lamps go round in the open water of the basin; at the far side of its ring each begins again
     for k, P, v, o in (('yb_2', ring(-70, -138, 36, 30, 0), 2.6, 0), ('yb_s1', ring(-70, -138, 24, 19, 0), 1.7, 60), ('yb_party', ring(28, -204, 30, 17, 0), 2.0, 0), ('yb_7', ring(60, -34, 26, 15, .5), 2.2, 20)): line([k], P, v, offset=o, restM=0)
+    LLf = lambda p: [round(float(v), 7) for v in plan.ll(*p)]; w = api['wheel']; M.append({'kind': 'spin', 'asset': 'hb_wheel', 'at': LLf(w), 'y': 3.42 + 19.2, 'yaw': round(math.degrees(math.atan2(.88, .47)), 1), 'rpm': .55}); M.append({'kind': 'spin', 'asset': 'hb_carousel', 'at': LLf(api['ring']), 'y': round(land.stand(*api['ring']) + .06, 2), 'yaw': 0, 'rpm': 3.4, 'axis': 'y'})
     S['treeRows'] = []
     from italy_scenes import race
     S['raceDay'] = {**race(20, E, [], flags=[['h', '#c8202c', '#f7f5f0']] * 5 + [['h', '#f7f5f0']], words=['MONACO', 'ALLEZ', 'DAGHE'], seed=1929, heli=True), 'barriers': [], 'kmToGo': [], 'flammeRouge': False, 'banners': False, 'startM': None, 'paint': [], 'spray': False, 'fanShirts': ['#c8202c', '#f7f5f0', '#e2b04a'], 'ownLook': True, 'ownArch': 'all', 'labels': {'finish': 'ARRIV\u00c9E', 'flamme': 'DERNIER KM', 'km': '{n} KM', 'start': 'D\u00c9PART'}, 'cheers': ['ALLEZ !', 'DAGHE !', 'BRAVO !', 'ENCORE !']}

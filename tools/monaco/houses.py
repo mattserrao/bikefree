@@ -10,11 +10,12 @@ def belle(W, D, seed, floors=4, cols=5, hs=(4.6, 3.6), roof='mansard', bal=(1, 4
         if not far: [m.box(0, y, -.03, W + .04, .06, .08, tint(STONE, .86)) for y in np.arange(.9, hs[0] - .6, .75)] if not shop else None; [m.box(s * (W / 2 - .28), hs[0], -.05, .56, H - hs[0], .12, STONE) for s in (-1, 1)]
         # the ground floor
         if shop:
-            n = max(2, round(W / 4)); sw = W / n
+            from . import shops
+            n = max(2, round(W / 4)); sw = W / n; own = [q for q in (('cafe', 'cakes', 'glaces', 'fleurs') if shop == 'cafe' else ('mode', 'livres', 'velo', 'montres', 'fleurs', 'cakes'))]; m.R.shuffle(own)
             for i in range(n):
-                x = -W / 2 + sw * (i + .5); m.F(x - sw * .42, x + sw * .42, .35, 3.2, -.06, tint(GLOWW, .8), .5 if m.R.random() < .8 else .22); m.box(x - sw / 2, 0, -.1, .34, hs[0] - .3, .24, STONE)
-                if not far: [m.box(x + q * sw * .42, .1, -.09, .08, 3.2, .08, '#4a3a2e') for q in (-1, 0, 1)]; m.box(x, 3.2, -.09, sw * .84, .12, .08, '#4a3a2e'); [m.box(x + q * sw * .2, .4, -.1, sw * .2, .5 + .5 * m.R.random(), .06, ['#b8523a', '#3f6a7a', '#c9a24a', '#5b7a4e', '#e6dcc8'][m.R.integers(5)], glow=.25) for q in (-1, 1)]
-                awning(m, x, 3.95, sw * .9, far, '#ffffff' if shop == 'glass' else RED_, None if shop == 'glass' else WHITE_, 1.7)
+                x = -W / 2 + sw * (i + .5); kind = own[i % len(own)]; shops.bay(m, x, sw - .36, kind, far); m.box(x - sw / 2, 0, -.12, .36, hs[0] - .3, .26, STONE); shops.awn(m, x, sw, kind, far)
+                if not far: m.box(x - sw / 2, hs[0] - .85, -.16, .44, .16, .34, STONE); m.box(x - sw / 2, 0, -.15, .44, .38, .32, tint(STONE, .9))
+            m.box(W / 2, 0, -.12, .36, hs[0] - .3, .26, STONE)
         else:
             for i, x in enumerate(X):
                 if i == cols // 2: door(m, x, 1.8, 3.4, far, kind='r', col='#3c4a3a', frame=STONE)

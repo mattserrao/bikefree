@@ -31,20 +31,27 @@ def poster(W, m0, L, sd, shapes, y=.24, d=None):
 def panels(W):
     """24 m by 24 m along both rails: the bend's name or a sponsor, then an old poster or bikefree's own board, then bare steel with a flower box"""
     from . import art
-    n = 0
+    n = 0; used = {-1: set(), 1: set()}; hang = lambda m, L, sd, S: (poster(W, m, L, sd, S), used[sd].update(range(round(m / 3), round((m + L) / 3))))
     for part, (a, b, words, ground, ink, (c0, c1)) in enumerate(PARTS):
         G = int((b - a) // 24); step = (b - a) / max(1, G)
         for i in range(G):
             for sd in (-1, 1):
                 m = 3 * round((a + i * step + (0 if sd > 0 else 9)) / 3); w = 12 if len(words) > 12 else 9; q = i * 2 + (sd > 0) + part
                 if m + 24 > b: continue
-                poster(W, m, w, sd, art.name(words, w, ground, ink) if (i + (sd > 0)) % 2 == 0 else art.sponsor(q // 2 + part, w)); n += 1
+                hang(m, w, sd, art.name(words, w, ground, ink) if (i + (sd > 0)) % 2 == 0 else art.sponsor(q // 2 + part, w)); n += 1
                 e = m + w; kind = q % 4
-                if kind == 3: poster(W, e, 6, sd, art.bikefree(6)); e += 6
-                elif w == 9: poster(W, e, 6, sd, art.POSTERS[(q + part) % len(art.POSTERS)](6)); e += 6
-                else: poster(W, e, 3, sd, art.POSTERS[(q + part) % len(art.POSTERS)](3)); e += 3
-                box(W, e + 1.5, sd, n)
-                if e + 6 <= m + 24: poster(W, e + 3, 3, sd, [art.chequer(3), art.speed(3, ground, ink, c1), art.speed(3, c0, c1, ink)][q % 3])
+                if kind == 3: hang(e, 6, sd, art.bikefree(6)); e += 6
+                elif w == 9: hang(e, 6, sd, art.POSTERS[(q + part) % len(art.POSTERS)](6)); e += 6
+                else: hang(e, 3, sd, art.POSTERS[(q + part) % len(art.POSTERS)](3)); e += 3
+                box(W, e + 1.5, sd, n); used[sd].add(round(e / 3))
+                if e + 6 <= m + 24: hang(e + 3, 3, sd, [art.chequer(3), art.speed(3, ground, ink, c1), art.speed(3, c0, c1, ink)][q % 3])
+    for sd in (-1, 1):      # long bare stretches between the parts: another poster or a sponsor, steel to both sides
+        k, K = 1, int((END - 4) // 3)
+        while k < K:
+            r = k
+            while r < K and r not in used[sd] and not W.in_tunnel(r * 3 - 3) and not W.in_tunnel(r * 3 + 6): r += 1
+            if r - k >= 5: L = 9 if r - k >= 7 else 6; hang((k + 1) * 3, L, sd, art.sponsor(k, 9) if L == 9 else art.POSTERS[k % 6](6)); n += 1; k += 1 + L // 3
+            else: k = max(r, k) + 1
     print('  named panels', n)
 
 
@@ -72,6 +79,24 @@ def garden(W):
             col = ['#6d8f45', '#6f9246', '#6b8c44'][int(x // s + y // s) % 3]; q = [c.P(p, v) for p, v in zip(P, h)]; c.look(W.UP, *q, col)
             if k < .20 and max(h) - min(h) > .12: X, Y, Z = c.P((x + s / 2, y + s / 2), min(h)); [M_.box(X, Y, Z, s * 1.04, .75 + max(h) - min(h), .9, '#466a30', yaw=0 if abs(h[3] - h[0]) > abs(h[1] - h[0]) else math.pi / 2) for M_ in c.m.values()]
     print('  garden', n)
+
+
+def slopes(W):
+    """lawns and flowering ground on what lay bare: outside the Hairpin, down to Portier, between the pool and the last bends"""
+    n = 0; A = rd.strip(HAIRPIN - 12, TUN0 - 8, 7.7, 46).union(rd.strip(HAIRPIN - 60, HAIRPIN + 24, 7.7, 120)).difference(ROAD.buffer(7.7)).difference(land.SEA.buffer(2)); x0, y0, x1, y1 = A.bounds; s = 2.5
+    for x in np.arange(x0, x1, s):
+        for y in np.arange(y0, y1, s):
+            if not A.contains(Point(x + s / 2, y + s / 2)): continue
+            P = [np.array(p) for p in ((x, y), (x + s, y), (x + s, y + s), (x, y + s))]; h = [land.ground(*p) + .15 for p in P]; c = W.cell('gn', (x, y)); n += 1; k = (sum(h) / 4 / 1.9) % 1; c.look(W.UP, *[c.P(p, v) for p, v in zip(P, h)], LAWN[int(x // 7 + y // 7) % 2])
+            if k < .16 and max(h) - min(h) > .10 and int(x * 1.3 + y * 2.1) % 3: plant(f'gd_ribbon{int(sum(h) // 7.6) % 4}', P[0] + s / 2, (h[0] - h[1], h[0] - h[3]) if abs(h[0] - h[1]) + abs(h[0] - h[3]) > .05 else (0, 1), sum(h) / 4 - .05)
+    for (m, d, r) in ((2560, -17, 5.5), (2592, -16, 5), (2722, -14, 4.4), (2775, -17, 5.6), (2806, -20, 6), (2832, -15, 4.6), (3012, 18, 5), (3052, 17, 4.6), (2958, 17, 4.6), (28, 15.5, 4.4), (72, 16, 4.8), (112, 16, 4.8)):      # round lawns with a clipped edge and a star of flowers on the pale paving
+        o = off(m, d); y = max(land.stand(*o), 3.41) + .02; T = np.linspace(0, 2 * math.pi, 21); q = lambda t, r_, h: c.P(o + r_ * np.array((math.cos(t), math.sin(t))), h)
+        if land.SEA.buffer(1).intersects(Point(*o).buffer(r)) or ROAD.distance(Point(*o)) < r + 6.6: continue
+        c = W.cell('gn', o)
+        for a, b in zip(T, T[1:]): c.look(W.UP, q(a, 0, y + .16), q(b, 0, y + .16), q(b, r - .4, y + .12), q(a, r - .4, y + .12), LAWN[int(a * 3) % 2]); c.look(W.UP, q(a, r - .5, y + .42), q(b, r - .5, y + .42), q(b, r, y + .42), q(a, r, y + .42), '#3f6a34'); w = (math.cos((a + b) / 2), 0, -math.sin((a + b) / 2)); c.look(w, q(a, r, y - .3), q(b, r, y - .3), q(b, r, y + .42), q(a, r, y + .42), '#355a2c')
+        for i in range(6): t = i / 6 * 2 * math.pi; plant(f'gd_ribbon{(i + int(m)) % 4}', o + (r * .55) * np.array((math.cos(t), math.sin(t))), (math.cos(t + math.pi / 2), math.sin(t + math.pi / 2)), y + .12)
+        n += 40
+    print('  slopes and rounds', n)
 
 
 def casino_gardens(W):
@@ -138,4 +163,4 @@ def _mix(K, t):
     return K[-1][1]
 
 
-def dress(W): panels(W); paint(W); garden(W); casino_gardens(W); frieze(W)
+def dress(W): panels(W); paint(W); garden(W); casino_gardens(W); slopes(W); frieze(W)

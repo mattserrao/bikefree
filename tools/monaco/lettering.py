@@ -2,7 +2,7 @@
 """Outlines of the letters painted on Monaco's barriers -> tools/monaco/glyphs.json, once. Fonts: Anton, Archivo Black, Bitter, Poppins (all SIL Open Font License 1.1). [monaco polish, 28 Dec 2026]
     python3 tools/monaco/lettering.py <folder with the .ttf files>"""
 import glob, json, os, sys
-HERE = os.path.dirname(os.path.abspath(__file__)); CH = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789ÉÈÔÇ&'.- "
+HERE = os.path.dirname(os.path.abspath(__file__)); CH = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789ÂÉÈÔÇ&'.- "
 def main(src):
     from matplotlib.font_manager import FontProperties
     from matplotlib.textpath import TextPath
