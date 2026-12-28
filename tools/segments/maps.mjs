@@ -1344,7 +1344,7 @@ export const MAPS = {
   lasvegas: {
     kind: 'scene', name: 'Las Vegas', banner: US,
     climbs: [],
-    sprints: [{ name: 'Backstage', sub: 'Behind the hotels, under the monorail', a: 580, b: 1330, lengthM: 600, maxAvg: 2 }, { name: 'The Strip', sub: 'Arch to arch, down the middle of it all', a: 3140, b: 5000, lengthM: 1200, maxAvg: 2 }],
+    sprints: [{ name: 'Backstage', sub: 'Behind the hotels, under the monorail', a: 580, b: 1330, lengthM: 600, maxAvg: 2 }, { name: 'The Strip', sub: 'Arch to arch, down the middle of it all', a: 3140, b: 4700, lengthM: 1200, maxAvg: 2 }],
     achievements(ctx) {
       const A = [], { sets } = ctx, at = (i, n, m, r = 45) => ctx.atPoint(i, n, m, r);
       sets.signs = [at('comet', 'The Comet', 3172), at('marigold', 'The Marigold', 3268), at('hifi', 'The Hi-Fi', 3424), at('verbena', 'The Verbena', 3590), at('lodestar', 'The Lodestar', 3776), at('boreal', 'The Boreal', 3930), at('colibri', 'The Colibri', 4262), at('amethyst', 'The Amethyst', 4330), at('celesta', 'The Celesta', 4560), at('zephyr', 'The Zephyr', 4800)];

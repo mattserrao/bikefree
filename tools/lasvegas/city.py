@@ -125,6 +125,18 @@ def lay():
             p = off(m + (9 if sd > 0 else 0), sd * 8.9); free(Point(*p).buffer(.4), 7.6) and not (m < 3000 and any(q.contains(Point(*p)) for q in OPEN[1:])) and beside('st_lamp', m + (9 if sd > 0 else 0), sd * 8.9, 'along')
         m += gap
     for m, sd in ((3862, 1), (3900, 1), (4000, 1), (4040, 1), (3700, -1), (4120, -1), (4400, -1), (4440, -1), (4660, 1), (4690, -1), (4880, -1), (4920, 1), (4960, 1), (1000, 1), (1086, 1), (1110, 1), (1134, 1), (1000, -1), (1030, -1), (1200, -1), (1290, -1), (5060, -1), (5090, 1)): p = off(m, sd * 19); g = Point(*p).buffer(5); free(g, 11) and (put('gd_star', p, -right(m) * sd, own=m, scale=1.15), TAKEN.append(g), pool(p, 15, chapter(m)[4], .9))
+    # ---- the night market: stalls where the pavement would be bare, their fronts to the road, people before them
+    n['stalls'] = 0; last = None
+    for a, b, sd, dd in ((250, 545, 1, (17, 27)), (425, 545, -1, (17, 26)), (930, 990, 1, (17,)), (1330, 1400, 1, (17,)), (3090, 3150, -1, (18, 30)), (3330, 3390, -1, (18, 30)), (3480, 3720, 1, (18, 30)), (3640, 3870, -1, (18, 30)), (3850, 4080, 1, (18, 31)), (3990, 4200, -1, (18, 31)), (4330, 4500, -1, (18, 31)), (4620, 4770, 1, (18, 31)), (4620, 4930, -1, (18, 31)), (4850, 5000, 1, (18, 31)), (6100, 6190, -1, (18,))):
+        for d in dd:
+            m = a + R.uniform(0, 9) + (6 if d > 25 else 0)
+            while m < b:
+                p, f = off(m, sd * d), -right(m) * sd; g = rect(p, f, 7, 4.5, 1.5)
+                if free(g, 11) and R.random() < .78:
+                    k = R.choice([q for q in range(6) if q != last]); last = k; put(f'gd_stall{k}', p, f, height(m) + .08, own=m); TAKEN.append(g); n['stalls'] += 1; pool(off(m, sd * (d - 2.5)), 9, '#ffc890', .8)
+                    for _ in range(R.choice((2, 3, 4))):
+                        q = off(m + R.uniform(-3, 3), sd * (d - R.uniform(1.8, 4.2))); h = p - q; X, Z = rd.xz(*q); PLAZA.append({'x': round(X, 2), 'z': round(Z, 2), 'y': round(height(m) + .1, 2), 'yaw': round(math.atan2(h[0], -h[1]) + R.uniform(-.7, .7), 2), 'clip': R.choice(['idle', 'look', 'chat'])})
+                m += R.choice((9, 11, 16, 24))
     # ---- small finds
     beside('fi_wedding', 1206, 9.6, 'road', 8, y=height(1206) + .16, scale=1.5); beside('fi_magician', 3486, 10.4, 'road', -30, y=height(3486) + .12, scale=1.7); beside('fi_stilts', 3664, -10.6, 'road', 28, y=height(3664) + .12, scale=1.35); beside('fi_tortoise', 4016, -10.0, 'back', y=height(4016) + .12, scale=2.4)
     for m, sd, c in ((1206, 1, '#ffb0c8'), (3486, 1, '#ffe0a0'), (3664, -1, '#ffe0a0'), (4016, -1, '#d8f0ff')): pool(off(m, sd * 10), 10, c, 1.0); TAKEN.append(Point(*off(m, sd * 10)).buffer(5.5))

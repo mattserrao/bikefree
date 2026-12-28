@@ -9191,10 +9191,10 @@
   "toM": 1660,
   "lat": 36.1207,
   "lon": -115.1624,
-  "topM": 100,
-  "maxDeg": 30,
+  "topM": 96,
+  "maxDeg": 44,
   "backM": 5,
-  "liftM": 2.6,
+  "liftM": 2.2,
   "wideDeg": 14,
   "easeM": 46
  },

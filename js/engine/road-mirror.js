@@ -1,6 +1,6 @@
 // A wet street that truly mirrors: fronts, lit windows, painted boards, people and riders upside down in the asphalt. [monaco polish, 28 Dec 2026]
 //
-//   scene "cityBlocks": { "mirror": { …, "view": { "k": 1 (how strongly), "keep": a pattern of names (what it shows), "size": 1 (its picture's width, of the level's own) } } }      with "road": { "one": 1 } and rain, damp or a "wet" in the light's keys (ride-light.js)
+//   scene "cityBlocks": { "mirror": { …, "view": { "k": 1 (how strongly), "keep": a pattern of names (what it shows), "size": 1 (its picture's width, of the level's own), "soft": true (thin lines of light smear out, no dots) [lasvegas] } } }      with "road": { "one": 1 } and rain, damp or a "wet" in the light's keys (ride-light.js)
 //   const M = new RoadMirror(world, cfg)      M.frame(camera) before the picture · M.dispose()      leanAt(a, b) → the road's own plane between two places        pure
 //
 // The scene drawn once more from under the road (toolbox/core/mirror-view.js), in the plane the road has just ahead of the rider, so it holds on a hill too. Only what is named is drawn: no sky, no ground, no road, which are what costs time in a picture.
@@ -12,7 +12,7 @@ const FAR = 240, WIDTH = { low: 0, balanced: 560, high: 960 }, KEEP = 'City hous
 /** the plane of a road that runs from a to b ({ x, y, z }), level across        pure */
 export function leanAt(a, b) { const x = b.x - a.x, y = b.y - a.y, z = b.z - a.z, l = Math.hypot(x, z) || 1, h = Math.hypot(l, y); return { x: a.x, y: a.y, z: a.z, nx: -x / l * y / h, ny: l / h, nz: -z / l * y / h }; }
 export class RoadMirror {
-  constructor(world, cfg) { this.w = world; this.cfg = cfg === true ? {} : cfg; this.view = new MirrorView(); this.keep = new RegExp(this.cfg.keep || KEEP); this.width = Math.round((WIDTH[world.qualityKey] ?? 560) * (this.cfg.size || 1)); this.off = []; this.far = []; this.places = new WeakMap(); this.clear = new THREE.Color(0, 0, 0); }
+  constructor(world, cfg) { this.w = world; this.cfg = cfg === true ? {} : cfg; this.view = new MirrorView(); this.view.soft = !!this.cfg.soft; this.keep = new RegExp(this.cfg.keep || KEEP); this.width = Math.round((WIDTH[world.qualityKey] ?? 560) * (this.cfg.size || 1)); this.off = []; this.far = []; this.places = new WeakMap(); this.clear = new THREE.Color(0, 0, 0); }
   /** Of a batch, what stands far off is left out: it is a hair's breadth in the road, and half the corners. (places read once) */
   _near(o) {
     const L = o._instanceInfo, p = this.last; if (!L || !p) return; let P = this.places.get(o); if (!P || P.length !== L.length) { const M = new THREE.Matrix4(), s = new THREE.Sphere(); this.places.set(o, P = L.map((q, i) => { if (!q.active || !o.getBoundingSphereAt(q.geometryIndex, s)) return null; o.getMatrixAt(i, M); s.applyMatrix4(M).applyMatrix4(o.matrixWorld); return [s.center.x, s.center.z, s.radius]; })); }

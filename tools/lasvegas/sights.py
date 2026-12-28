@@ -56,6 +56,19 @@ def garland(far):
     m = M(66); [m.lathe(s * 8.3, 0, 0, [(.16, 0), (.10, 7.6)], 6, '#4a3a5c') for s in (-1, 1)]; y = lambda x: 6.4 + 1.2 * (x / 8.3) ** 2; P = [(x, y(x), 0) for x in np.linspace(-8.3, 8.3, 11)]; [_bar(m, a, b, .05, '#3a3040') for a, b in zip(P, P[1:])]
     for i, x in enumerate(np.linspace(-7, 7, 9)): c = ['#ffb050', '#ff7a5a', '#c88cff'][i % 3]; k = .8 + .25 * (i % 2); m.lathe(x, y(x) - 1.15 * k, 0, [(.10, 0), (.30 * k, .2 * k), (.36 * k, .5 * k), (.30 * k, .8 * k), (.10, 1.0 * k)], 6 if far else 10, tint(c, .8), .5)
     return m
+def _stall(i, word, c1, c2, neon):
+    @thing(f'gd_stall{i}', 7, 4.5, 420, glow=[8, '#ffc890', .7, 0])
+    def f(far):
+        """a stall of the night market: a counter in warm light under a striped awning, its word in neon, bulbs along the edge"""
+        m = M(80 + i); m.box(0, 0, 2.6, 6.4, 3.0, 3.4, tint(c1, .55), .06); m.box(0, .02, .55, 6.4, 1.05, .7, c1, .12); m.box(0, 1.07, .5, 6.7, .10, .95, '#e8d8c0', .25); m.F(-3.0, 3.0, 1.2, 2.75, .86, '#ffd49a', .82)
+        for x in (-3.1, 3.1): m.box(x, 0, -.5, .12, 3.0, .12, '#e8dcc8', .1)
+        n = 8
+        for k in range(n): a = -3.4 + 6.8 * k / n; b = a + 6.8 / n; c = c1 if k % 2 else '#f4ead8'; m.quad((b, 2.72, -.9), (a, 2.72, -.9), (a, 3.5, 1.2), (b, 3.5, 1.2), c, .22, both=True); m.quad((b, 2.42, -.92), (a, 2.42, -.92), (a, 2.72, -.9), (b, 2.72, -.9), c, .22, both=True)
+        for k in range(0 if far else 7): x = -2.6 + .86 * k; m.box(x, 1.17, .55, .34, .26 + .16 * (k * 7 % 3), .34, (c2, '#f2ece0', c1)[k % 3], .15)
+        if not far:
+            for k in range(5): m.box(-2.4 + 1.2 * k, 1.95, .8, .8, .5, .06, (c1, c2)[k % 2], .3)
+        m.box(0, 3.5, .5, 5.6, 1.35, .22, '#241c38'); m.word(word, 0, 3.75, .36, .86, '#fff0dc', 'round', neon, wide=5.0); m.bulbs([(-3.4, 2.40, -.95), (3.4, 2.40, -.95)], '#ffe0a0', .5, .075, RUN); return m
+for i_, q_ in enumerate((('PIE', '#c8485c', '#f0c04c', HOT), ('TACOS', '#d8783c', '#46b8b0', AMBER), ('SHAKES', '#4a9cb0', '#f0a0b8', AQUA), ('RECORDS', '#7a4a9c', '#f0c04c', VIOLET), ('LEMONADE', '#d8a83c', '#7cb05c', GOLD), ('DONUTS', '#c86090', '#f2ece0', PINK))): _stall(i_, *q_)
 @thing('gd_star', 9, 9, 700, glow=[9, '#ffc080', .7, 0])
 def star_bed(far):
     """a round bed of agave and stones with a star of light laid in the ground"""
@@ -89,7 +102,7 @@ def dock(far):
         if o: m.tris([[(x + a, 1.2 + b, -.12) for a, b in t] for t in (((-2, 0), (-.6, 0), (-1.3, 3.4)), ((.2, 0), (2.2, 0), (1.2, 2.2)))], '#c86478', STILL, 0, .4)
     for x, c in ((-13.4, '#3c7a5c'), (7.4, '#3c7a5c')): m.box(x, 0, -3.8, 2.4, 1.5, 1.4, c); m.box(x, 1.5, -3.8, 2.5, .12, 1.5, tint(c, .7))
     for s in (-1, 1):      # (their ends are painted: a sun going down over dunes)
-        X = s * 15.03; q = lambda z, y, z2, y2, c, g=.16: m.quad(*[(X, a, b) for a, b in (((y, z2), (y, z), (y2, z), (y2, z2)) if s < 0 else ((y, z), (y, z2), (y2, z2), (y2, z)))], c, g); q(.5, .6, 13.5, 8.0, '#e8845c'); X = s * 15.05; q(.5, .6, 13.5, 2.6, '#7a3c58'); q(.5, 2.6, 6.5, 3.5, '#a04c5c'); X = s * 15.07; [q(7 + 3.0 * math.cos(b) * (1 if math.cos(b) < 0 else 1) - .0, 3.6 + .62 * j, 7 - 3.0 * math.cos(b), 4.1 + .62 * j, '#ffd070', .4) for j, b in enumerate((PI, PI * .92, PI * .84, PI * .74, PI * .62)) if False]; [q(7 - w_, 3.6 + .56 * j, 7 + w_, 4.02 + .56 * j, '#ffd070', .42) for j, w_ in enumerate((3.0, 2.9, 2.6, 2.1, 1.3))]
+        X = s * 15.03; q = lambda z, y, z2, y2, c, g=.16: m.quad(*[(X, a, b) for a, b in (((y, z2), (y, z), (y2, z), (y2, z2)) if s < 0 else ((y, z), (y, z2), (y2, z2), (y2, z)))], c, g, both=True); q(.5, .6, 13.5, 8.0, '#e8845c'); X = s * 15.05; q(.5, .6, 13.5, 2.6, '#7a3c58'); q(.5, 2.6, 6.5, 3.5, '#a04c5c'); X = s * 15.07; [q(7 + 3.0 * math.cos(b) * (1 if math.cos(b) < 0 else 1) - .0, 3.6 + .62 * j, 7 - 3.0 * math.cos(b), 4.1 + .62 * j, '#ffd070', .4) for j, b in enumerate((PI, PI * .92, PI * .84, PI * .74, PI * .62)) if False]; [q(7 - w_, 3.6 + .56 * j, 7 + w_, 4.02 + .56 * j, '#ffd070', .42) for j, w_ in enumerate((3.0, 2.9, 2.6, 2.1, 1.3))]
     m.word('STAGE DOOR', -11, 7.0, -.1, .8, '#ffe0a8', 'round', None, pw=.8); return m
 @thing('bk_motel', 34, 12, 800)
 def motel(far):

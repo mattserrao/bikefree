@@ -28,10 +28,11 @@ export function mirroredIn(cam, c, P, keep = {}) {
 
 export class MirrorView {
   constructor() { this.cam = new THREE.PerspectiveCamera(); this.matrix = new THREE.Matrix4(); this.keep = {}; this.target = null; }
+  // ([lasvegas] soft: true, set before the first draw: its picture has smaller copies, for a rough road that shows thin bright lines as a smear and not as dots)
   get texture() { return this.target?.texture || null; }
   draw(r, scene, c, level, width, { before = null, after = null, lean = null } = {}) {
     if (c.getWorldPosition(this.keep.p ||= V()).y <= level + .05) return false; const s = r.getDrawingBufferSize(this.keep.s ||= new THREE.Vector2()), W = Math.max(64, Math.min(width, s.x)), H = Math.max(36, Math.round(W * s.y / Math.max(1, s.x)));
-    if (!this.target || this.target.width !== W || this.target.height !== H) { this.target?.dispose(); this.target = new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, samples: 0 }); }
+    if (!this.target || this.target.width !== W || this.target.height !== H) { this.target?.dispose(); this.target = new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, samples: 0, ...(this.soft ? { generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter } : {}) }); }
     const cam = mirrored(this.cam, c, level, this.keep, lean); this.matrix.set(.5, 0, 0, .5, 0, .5, 0, .5, 0, 0, .5, .5, 0, 0, 0, 1).multiply(cam.projectionMatrix).multiply(cam.matrixWorldInverse);
     const was = r.getRenderTarget(), tone = r.toneMapping, sh = r.shadowMap.autoUpdate; before?.(); r.toneMapping = THREE.NoToneMapping; r.shadowMap.autoUpdate = false; r.setRenderTarget(this.target); r.clear(); r.render(scene, cam);
     this.info = { calls: r.info.render.calls, tris: r.info.render.triangles }; r.setRenderTarget(was); r.toneMapping = tone; r.shadowMap.autoUpdate = sh; after?.(); return true;
