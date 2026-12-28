@@ -97,7 +97,7 @@ def ice(far):
             for y in np.arange(6, h - 2, 5.2): m.stage = 0; [m.quad((a[0] * .42 + b[0] * .58, y, a[1] * .42 + b[1] * .58 - .05), (a[0] * .58 + b[0] * .42, y, a[1] * .58 + b[1] * .42 - .05), (a[0] * .58 + b[0] * .42, y + 3.3, a[1] * .58 + b[1] * .42 - .05), (a[0] * .42 + b[0] * .58, y + 3.3, a[1] * .42 + b[1] * .58 - .05), '#fff0d0', .7, both=True) for a, b in zip(A, A[1:] + A[:1]) if (a[1] + b[1]) / 2 < z]
     m.box(0, 0, 25, 108, 9, 14, '#6fa8cc', .24); m.windows(-53, 53, 1.5, 8.6, 17.9, 4 * (2 if far else 1), 7, .8, .5, .7, cols=['#e8f4ff', '#fff0d0', '#bfe4ff'])
     for i, a in enumerate(np.linspace(-1.25, 1.25, 7 if far else 13)): L = 13 - 5 * abs(a); x = math.sin(a); prism(m, 8 * x, 6, .8, 4.5, 6 + L * math.cos(a) * .55, 5, '#c8ecff', (L * x * .8, -1.2), 3.4, .5, .5); m.stage = 0; m.tube([(8 * x, 5, 4.8), (8 * x + L * x * .92, 7.5 + L * math.cos(a) * .6 + 2.2, 3.4)], '#d8f4ff', .10, RUN, i / 13, 0)
-    m.F(-7, 7, 0, 5, 11, '#e8f6ff', .85); m.word('BOREAL', 0, 12.6, 9.2, 4.0, '#e8f8ff', 'black', '#6fc8ff', wide=22)
+    m.F(-7, 7, 0, 5, 11, '#e8f6ff', .85); m.word('BOREAL', 0, 14.6, 1.6, 4.4, '#e8f8ff', 'black', '#6fc8ff', wide=22)
     m.stage = 2; r = np.random.default_rng(5); m.bulbs([(float(x), float(y), float(z)) for x, y, z in zip(r.uniform(-50, 50, 60), r.uniform(10, 74, 60), r.uniform(4, 16, 60))], '#ffffff', 14, .22, GLIMMER, 0, .31)
     return m
 
@@ -124,7 +124,7 @@ def oasis(far):
     """a hanging garden in steps, water running from terrace to terrace into a pool, hummingbirds of light over it"""
     m = M(56); r = np.random.default_rng(56); SAND = '#e0b488'
     for k in range(6):
-        w, z, y = 56 - 7.2 * k, 8 + 6.4 * k, 7.2 * k; m.box(0, y, z + 14 - k * 1.5, 2 * w, 7.2, 28 - k * 3, tint(SAND, 1 + .03 * k), .07); m.windows(-w + 2, w - 2, y + 1.2, y + 6.4, z - .05, 4.4 * (2 if far else 1), 5.2, .75, .5, .6); m.box(0, y + 7.2, z + 1.2, 2 * w, .9, 2.6, tint(SAND, .92))
+        w, z, y = 56 - 7.2 * k, 8 + 6.4 * k, 7.2 * k; m.box(0, y, z + 14 - k * 1.5, 2 * w, 7.2, 28 - k * 3, tint(SAND, 1 + .03 * k), .24); m.windows(-w + 2, w - 2, y + 1.2, y + 6.4, z - .05, 4.4 * (2 if far else 1), 5.2, .92, .56, .6); m.box(0, y + 7.2, z + 1.2, 2 * w, .9, 2.6, tint(SAND, .92))
         for x in np.arange(-w + 1.5, w - 1, 6.5 if far else 2.9): m.ball(x, y + 8.6, z + 1.2 + r.uniform(-.4, .4), r.uniform(.8, 1.4), ['#4a8a4c', '#5f9a50', '#3f7a48', '#c85a84'][int(r.integers(4))], 4 if far else 6)
         for x in (-w * .78, -w * .36, w * .36, w * .78): m.F(x - 1.5, x + 1.5, y - .2, y + 8.0, z - .5, '#a8ecff', .62); m.stage = 0; [m.tube([(x + q, y + 8.0, z - .7), (x + q * 1.2, y, z - .9)], ('#9cf0ff', '#d8fbff')[i % 2], .10, RUN, i * .21 - k * .3, .10, .8) for i, q in enumerate((-1.0, -.1, .9))]; m.quad((x + 1.5, y + 8.0, z - .5), (x - 1.5, y + 8.0, z - .5), (x - 1.5, y + 8.0, z + 3), (x + 1.5, y + 8.0, z + 3), '#6fd0e8', .4)
     m.lathe(0, 43.2, 58, [(10, 0), (10.6, 4), (8, 8.4), (3.4, 10.6), (.4, 12.4)], 10 if far else 18, '#46b0a4', .16) if False else None; m.quad((58, .4, -4), (-58, .4, -4), (-58, .4, 7.4), (58, .4, 7.4), '#2898b0', .34, .95); m.box(0, 0, -4.4, 118, .8, .9, SAND)

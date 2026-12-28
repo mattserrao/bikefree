@@ -15,14 +15,14 @@ def dress(S):
     S['lighting'] = {'baked': 'golden', 'sun': {'elev': 9, 'az': 296}, 'windowM': 5000, 'tune': {'elev': 9, 'az': 296, 'top': '#3f5f9c', 'horizon': '#f0a070', 'sun': '#ffb47c', 'hemiSky': '#d8c8d8', 'hemiGround': '#a8866c', 'hemiI': 1.3, 'sunI': 2.0, 'exposure': 1.08}}; S['timeOfDay'] = 'golden'
     S['road'] = {'markings': 'us', 'surface': 'fresh', 'one': 1, 'summer': 1, 'wear': .6, 'damp': [[0, 0], [E, 0]], 'zones': [{'fromM': 0, 'toM': E, 'surface': 'fresh', 'tone': 1.0, 'warm': 0, 'edges': False, 'centre': 0}]}
     S['paving'] = [{'fromM': 0, 'toM': E, 'reachM': 12, 'color': '#a89c8e', 'pattern': 'plain', 'cellM': 5, 'mesh': False}]
-    S['cityBlocks'] = {'dusk': .3, 'streetLight': 1, 'live': True, 'zones': [], 'areas': [], 'lightHighM': [631, 110], 'nightGlow': .3}      # (the lamps' light reaches from the lowest street, 631 m over the sea)
+    S['cityBlocks'] = {'dusk': .3, 'streetLight': 1, 'live': True, 'mirror': {'signs': 1.1, 'shops': .6, 'lamps': .55, 'things': .7, 'view': {'k': 1, 'keep': 'City houses|Movers|Show lights|^rider|^Race rider|Fireworks|Sky figures|Jet wave water jets'}}, 'zones': [], 'areas': [], 'lightHighM': [631, 110], 'nightGlow': .3}      # (the lamps' light reaches from the lowest street, 631 m over the sea)
     S['viewLanes'] = [{'fromM': 0, 'toM': E, 'widthM': 80}]
     S['qcAccept'] = [{'check': c, 'fromM': 0, 'toM': E, 'why': 'a street circuit between barriers on level ground: what stands beside the road are models (tools/lasvegas/), looked at from the saddle and from above'} for c in ('verge-step', 'verge-wall', 'mesh-coarse', 'road-floating')]
     S['place'] = []; S['boards'] = []; S['streetFurniture'] = False; S['placeLodM'] = [105, 600]
     S['finishView'] = {**{k: v for k, v in FINISH_VIEW.items() if k != 'viewDeg'}, 'bearingDeg': 338, 'side': 'left', 'pushM': 15, 'liftM': 9, 'pitchDeg': 3, 'arcM': 6, 'arcUpM': 3, 'clearM': 60}; S['preview'] = {'positionM': 4200, 'camera': 'chase'}
     S['avenue'] = {'one': 1, 'summer': 1, 'smooth': 1, 'asphalt': '#5c5b5e', 'walk': '#b3a898', 'kerb': '#cfc6b6', 'stone': '#b3a898', 'junctions': [], 'crossings': [], 'streets': [], 'stretches': [{'fromM': 0, 'toM': E, 'left': 5.0, 'right': 5.0, 'walkL': 3.0, 'walkR': 3.0, 'beyond': 'none'}]}
     api = dict(END=E)
-    for part in ('city', 'life'):
+    for part in ('road', 'city', 'life'):
         try: q = importlib.import_module(f'lasvegas.{part}')
         except ModuleNotFoundError as e:
             if part in str(e): continue

@@ -66,7 +66,7 @@ def kerbs(a, b):
 
 
 def paint(a, b):
-    """edge lines, a broken lane line, the grid, the finish, crossings, tyre marks into the bends"""
+    """edge lines, a broken lane line, the grid, the finish, crossings (the tyre marks lie in the asphalt itself: scene.py "rubber")"""
     up = lambda d: .142 - .012 * min(3.6, abs(d))      # (the drawn road is crowned: 13 cm over its line in the middle, less at the edges)
     w = lambda m0, m1, d0, d1, col='#d8d2c6', e=0, **k: band('rd', m0, m1, d0, d1, up(d0) + e, up(d1) + e, col, **k)
     for sd in (-1, 1): w(a, b, sd * (HALF - .40), sd * (HALF - .27), step=ST)
@@ -75,14 +75,6 @@ def paint(a, b):
     for k in range(3):
         for j in range(16): w(END - 1.7 + .5 * k, END - 1.2 + .5 * k, -4.0 + .5 * j, -3.5 + .5 * j, '#e8e2d6' if (j + k) % 2 else '#1f2022', step=.5)
     for m in (404, 1100, 1560, 2300, 3300, 3480, 3660, 3860, 4060, 4420, 4660, 4900, 5640): [w(m, m + 3.0, -4.3 + 1.05 * j, -3.7 + 1.05 * j, step=3) for j in range(9)]
-    Q = np.random.default_rng(29)
-    for m, sd in ((130, -1), (350, 1), (470, 1), (1424, 1), (1690, -1), (1890, -1), (1935, 1), (2080, -1), (2530, 1), (2815, -1), (3070, -1), (5030, -1), (5932, -1)):
-        for _ in range(3):
-            L_ = Q.uniform(18, 44); e = m - Q.uniform(2, 18); d0 = -sd * Q.uniform(.6, 2.6); d1 = d0 + sd * Q.uniform(.6, 2.2); M_ = np.linspace(e - L_, e, 22)
-            for g in (0, 1.35):
-                for p, q in zip(M_, M_[1:]):
-                    ta, tb = ((v - M_[0]) / L_ for v in (p, q)); da, db = (d0 + (d1 - d0) * v * v + g for v in (ta, tb)); c = cell('rd', at(p)); wa, wb = (.075 * min(1, v * 4, (1 - v) * 6) + .004 for v in (ta, tb))
-                    c.look(UP, c.P(off(p, da - wa), height(p) + up(da)), c.P(off(q, db - wb), height(q) + up(db)), c.P(off(q, db + wb), height(q) + up(db)), c.P(off(p, da + wa), height(p) + up(da)), '#3b393d', far=False)
 
 
 FLOOR = [(0, 550, 34, '#b89c84'), (550, 1424, 40, '#8c8078'), (1424, 2110, 46, '#8a6c94'), (2110, 3056, 13, '#c09878'), (3056, 5150, 64, '#94786c'), (5150, 5930, 40, '#a87c5c'), (5930, 6201, 34, '#b89c84')]      # from, to, how far out, its paving

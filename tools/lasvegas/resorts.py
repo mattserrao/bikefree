@@ -4,9 +4,9 @@ import numpy as np
 from .forms import *
 
 
-def slab(m, x0, x1, z0, z1, h, col, far, bay=3.6, floor=3.3, lit=.58, base=6, cols=WARM, sides=(-1, 1), roof='#5a5058', fins=None):
+def slab(m, x0, x1, z0, z1, h, col, far, bay=3.6, floor=3.3, lit=.58, base=6, cols=WARM, sides=(-1, 1), roof='#5a5058', fins=None, up=1.0):
     """a hotel wing: a lit base, windows floor by floor, slim fins, a parapet. z0 its front"""
-    m.grad((x1, 0, z0), (x0, 0, z0), (x0, h, z0), (x1, h, z0), tint(col, 1.1), col, 0, .85); m.grad((x0, 0, z0), (x0, 0, z1), (x0, h, z1), (x0, h, z0), tint(col, .95), tint(col, .85), 0, .5); m.grad((x1, 0, z1), (x1, 0, z0), (x1, h, z0), (x1, h, z1), tint(col, .95), tint(col, .85), 0, .5)
+    m.grad((x1, 0, z0), (x0, 0, z0), (x0, h, z0), (x1, h, z0), tint(col, 1.1), col, 0, .85 * up); m.grad((x0, 0, z0), (x0, 0, z1), (x0, h, z1), (x0, h, z0), tint(col, .95), tint(col, .85), 0, .5 * up); m.grad((x1, 0, z1), (x1, 0, z0), (x1, h, z0), (x1, h, z1), tint(col, .95), tint(col, .85), 0, .5 * up)
     m.quad((x0, 0, z1), (x1, 0, z1), (x1, h, z1), (x0, h, z1), tint(col, .7)); m.quad((x1, h, z0), (x0, h, z0), (x0, h, z1), (x1, h, z1), roof); k = 2 if far else 1
     m.windows(x0 + 1.2, x1 - 1.2, base, h - 1.6, z0 - .06, bay * k, floor * k, lit, cols=cols)
     for s in sides: x = x0 if s < 0 else x1; m.windows(z0 + 1.2, z1 - 1.2, base, h - 1.6, x + s * .06, bay * k, floor * k, lit * .8, cols=cols, side=s)

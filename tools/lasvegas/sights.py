@@ -39,26 +39,57 @@ def corner(far):
     m.stage = 0; [m.tube([(0, 40, 0), (8.5 * q * math.sin(a), 40 + 8.5 * q * math.cos(a), 0)], c, .2, RUN, i / 8, 0) for i, (a, q, c) in enumerate((k * PI / 4, 1 if k % 2 == 0 else .55, GOLD if k % 2 == 0 else HOT) for k in range(8))]; m.stage = 2; m.tube(ring(0, 40, 9.4, 32, 0), AQUA, .18, RUN, 0, .02, close=True); m.bulbs(ring(0, 40, 10.6, 36, 0), '#fff0c0', 1.5, .26, RUN, 0, .05, close=True); return m
 
 
+def _arch(name, word, body, c1, c2, w=17.0, h=8.6):
+    @thing(name, w, 2, 1800)
+    def f(far):
+        """an arch of light over the whole road: two fluted legs, a beam with its name, a fan of rays that runs outwards"""
+        m = M(len(name) + 63)
+        for s in (-1, 1): m.box(s * w / 2, 0, 0, 1.7, h + 1.6, 1.7, body, .08); m.box(s * w / 2, 0, 0, 2.3, 1.1, 2.3, '#c8a488'); [m.tube([(s * w / 2 + e, 1.4, -.92), (s * w / 2 + e, h + 1.4, -.92)], c, .08, RUN, .2 * i, .05) for i, (e, c) in enumerate(((-.6, c1), (0, c2), (.6, c1)))]; m.lathe(s * w / 2, h + 1.6, 0, [(.9, 0), (1.1, .5), (.7, 1.6), (.05, 2.2)], 8 if far else 12, '#ffe0a0', .8)
+        m.box(0, h, 0, w, 2.6, 1.1, body, .08); m.word(word, 0, h + .55, -.95, 1.5, '#fff2dc', 'black', c1, wide=w - 3); m.bulbs([(-w / 2 + 1, h + .16, -.62), (w / 2 - 1, h + .16, -.62)], '#ffe6b0', .62, .12, RUN); m.bulbs([(-w / 2 + 1, h + 2.42, -.62), (w / 2 - 1, h + 2.42, -.62)], '#ffe6b0', .62, .12, RUN, .5)
+        n = 13
+        for i in range(n): a = PI * (i + .5) / n; r = 5.6 if i % 2 else 7.4; m.stage = 0 if i % 2 else 1; m.tube([(2.6 * math.cos(a), h + 2.7 + 1.2 * math.sin(a), -.3), (r * 1.15 * math.cos(a), h + 2.7 + r * math.sin(a), -.3)], (c1, c2)[i % 2], .12, RUN, 0, .12)
+        m.stage = 0; m.tube(arc(0, h + 2.7, 2.6, 0, PI, 14, -.3, 1.2), c2, .12); m.stage = 2; m.bulbs(arc(0, h + 2.7, 9.0, .1, PI - .1, 22, -.3, 8.0), '#fff0c8', 1.1, .22, RUN, 0, .06); return m
+_arch('gl_gate', 'THE STRIP', '#5c1f48', HOT, GOLD); _arch('gl_cross', 'BRIGHTEST CORNER', '#5a2a18', GOLD, AQUA); _arch('gl_garden', 'THE LANTERN', '#2c2450', VIOLET, AMBER)
+@thing('gl_garland', 17, 1, 700, glow=[9, '#ffb870', .5, 0])
+def garland(far):
+    """a rope over the road with nine paper lanterns"""
+    m = M(66); [m.lathe(s * 8.3, 0, 0, [(.16, 0), (.10, 7.6)], 6, '#4a3a5c') for s in (-1, 1)]; y = lambda x: 6.4 + 1.2 * (x / 8.3) ** 2; P = [(x, y(x), 0) for x in np.linspace(-8.3, 8.3, 11)]; [_bar(m, a, b, .05, '#3a3040') for a, b in zip(P, P[1:])]
+    for i, x in enumerate(np.linspace(-7, 7, 9)): c = ['#ffb050', '#ff7a5a', '#c88cff'][i % 3]; k = .8 + .25 * (i % 2); m.lathe(x, y(x) - 1.15 * k, 0, [(.10, 0), (.30 * k, .2 * k), (.36 * k, .5 * k), (.30 * k, .8 * k), (.10, 1.0 * k)], 6 if far else 10, tint(c, .8), .5)
+    return m
+@thing('gd_star', 9, 9, 700, glow=[9, '#ffc080', .7, 0])
+def star_bed(far):
+    """a round bed of agave and stones with a star of light laid in the ground"""
+    m = M(67); m.lathe(0, 0, 0, [(4.2, 0), (4.2, .42), (3.9, .45), (3.8, .3)], 12 if far else 26, '#c8a088', .12); m.lathe(0, .28, 0, [(3.85, 0), (.01, .1)], 10 if far else 20, '#7a5a4c', .06); m.bulbs([(x, .55, z) for x, z, _ in ring(0, 0, 4.05, 26, 0)], '#ffd8a0', .8, .09, RUN, close=True)
+    for i in range(5 if far else 9): a = 2.4 * i; r = 1.0 + 2.2 * ((i * .618) % 1); x, z = r * math.cos(a), r * math.sin(a); [m.quad((x - .08 * v, .32, z + .08 * u), (x + .08 * v, .32, z - .08 * u), (x + u * .62, 1.0, z + v * .62), (x + u * .63, 1.01, z + v * .63), ['#7c9c84', '#8fae94'][j % 2], .05, both=True) for j, (u, v) in enumerate((math.cos(b), math.sin(b)) for b in np.linspace(0, 6.28, 9)[:-1])]
+    m.tube([(0, .4, 0), (0, 2.9, 0)], AMBER, .07); [m.tube([(0, 2.9, 0), (1.1 * math.cos(b), 2.9 + 1.1 * math.sin(b), 0)], (GOLD, HOT)[i % 2], .06, RUN, i / 8, 0) for i, b in enumerate(np.linspace(0, 6.28, 9)[:-1])]; return m
+
+
 # ---- the city behind: plain lit towers, for depth
 def _tower(name, W, D, H, col, crown, k):
     @thing(name, W, D, 3000)
     def f(far):
-        m = M(70 + k); slab(m, -W / 2, W / 2, 0, D, H, col, True, 3.4, 3.2, .46, 4); m.box(0, H, D / 2, W * .5, 4, D * .5, tint(col, .9)); y = H + .8
-        if crown: m.tube([(-W / 2, y, -.1), (W / 2, y, -.1), (W / 2, y, D + .1), (-W / 2, y, D + .1)], crown, .22, STILL, close=True); m.stage = 1; [m.tube([(x, 6, -.2), (x, H, -.2)], crown, .16, WAVE, 0, .02) for x in (-W / 2 + .2, W / 2 - .2)]
+        m = M(70 + k); f_ = 2 if far else 1; m.grad((W / 2, 0, 0), (-W / 2, 0, 0), (-W / 2, H, 0), (W / 2, H, 0), tint(col, 1.1), col, 0, .34); [m.grad((s * W / 2, 0, (0, D)[s > 0]), (s * W / 2, 0, (D, 0)[s > 0]), (s * W / 2, H, (D, 0)[s > 0]), (s * W / 2, H, (0, D)[s > 0]), col, tint(col, .84), 0, .22) for s in (-1, 1)]; m.quad((-W / 2, 0, D), (W / 2, 0, D), (W / 2, H, D), (-W / 2, H, D), tint(col, .8)); m.quad((W / 2, H, 0), (-W / 2, H, 0), (-W / 2, H, D), (W / 2, H, D), '#4a4048')
+        bay, fl, w, h = ((2.6, 3.0, .56, .52), (3.6, 3.0, .8, .40), (2.4, 3.1, .5, .62), (3.2, 3.0, .7, .5), (2.8, 3.2, .62, .46))[k - 1]; m.windows(-W / 2 + .8, W / 2 - .8, 5, H - 2, -.06, bay * f_, fl * f_, .5, w, h, glow=.66); [m.windows(.8, D - .8, 5, H - 2, s * (W / 2 + .06), bay * f_, fl * f_, .42, w, h, side=s, glow=.6) for s in (-1, 1)]; m.F(-W / 2 + 1, W / 2 - 1, .4, 3.8, -.07, '#ffd8a0', .5)
+        if k in (1, 3): m.box(0, H, D / 2, W * .72, 5.5, D * .72, tint(col, .94)); m.box(0, H + 5.5, D / 2, W * .4, 3.4, D * .4, tint(col, .88)); None if far else [m.box(x, 4, -.2, .5, H - 3, .4, tint(col, 1.12)) for x in np.linspace(-W / 2 + .3, W / 2 - .3, 4)]
+        else: m.box(0, H, .2, W + .8, 1.1, .8, tint(col, 1.15)); m.box(W * .2, H, D * .6, W * .3, 3.2, D * .4, tint(col, .9)); None if far else [m.box(0, y, -.25, W + .4, .35, .5, tint(col, 1.1)) for y in np.arange(5 + fl * 4, H - 4, fl * 4)]
+        y = H + (9 if k in (1, 3) else 1.2)
+        if crown: a, b = ((W * .2, D * .2) if k in (1, 3) else (W / 2 + .4, D / 2)); m.tube([(-a, y, D / 2 - b - .1), (a, y, D / 2 - b - .1), (a, y, D / 2 + b), (-a, y, D / 2 + b)], crown, .2, STILL, close=True); m.stage = 1; [m.tube([(x, 6, -.5), (x, H, -.5)], crown, .13, WAVE, 0, .02) for x in ((-W / 2 + .3, W / 2 - .3) if k % 2 else (0,))]
         return m
-for _n, *_a in (('bg_1', 30, 18, 62, '#8a5a78', PINK, 1), ('bg_2', 44, 16, 44, '#c09078', AMBER, 2), ('bg_3', 24, 24, 78, '#5a6a98', BLUE, 3), ('bg_4', 56, 18, 34, '#a87c6c', None, 4), ('bg_5', 34, 20, 54, '#4a8088', AQUA, 5)): _tower(_n, *_a)
+for _n, *_a in (('bg_1', 26, 18, 58, '#6c4a62', PINK, 1), ('bg_2', 44, 16, 39, '#8a6a5c', AMBER, 2), ('bg_3', 22, 22, 74, '#46507a', BLUE, 3), ('bg_4', 54, 18, 30, '#7c5e56', None, 4), ('bg_5', 32, 20, 50, '#3c626c', AQUA, 5)): _tower(_n, *_a)
 
 
 # ---- Backstage: the backs of the show
 @thing('bk_dock', 30, 14, 700)
 def dock(far):
     """a loading dock: roller doors, one of them open on a lit scene store, a ramp, bins, a lamp over each"""
-    m = M(80); m.box(0, 0, 7, 30, 8.5, 14, '#a8897c'); m.box(0, 8.5, 7, 30.6, .8, 14.6, '#c8a898'); m.box(0, 0, -1.2, 30, 1.0, 2.4, '#8c8480')
+    m = M(80); m.box(0, 0, 7, 30, 8.5, 14, '#a8897c', .09); m.box(0, 8.5, 7, 30.6, .8, 14.6, '#c8a898'); m.box(0, 0, -1.2, 30, 1.0, 2.4, '#8c8480')
     for i, x in enumerate((-11, -3.7, 3.7, 11)):
-        o = i == 1; m.F(x - 2.6, x + 2.6, 1, 5.8, -.06, '#ffd8a0' if o else ['#5c7c8c', '', '#a85c48', '#5c7c8c'][i], .75 if o else .08); m.box(x, 5.8, -.8, 6, .25, 1.7, '#5a4c54'); m.box(x, 6.6, -.5, .5, .3, .7, '#fff0d0', .95)
+        o = i == 1; m.F(x - 2.6, x + 2.6, 1, 5.8, -.06, '#ffd8a0' if o else ['#5c7c8c', '', '#a85c48', '#5c7c8c'][i], .75 if o else .08); m.box(x, 5.8, -.8, 6, .25, 1.7, '#5a4c54'); m.box(x, 6.6, -.5, .5, .3, .7, '#fff0d0', .95); m.poly([(x - .3, 6.5), (x + .3, 6.5), (x + 2.9, 1.0), (x - 2.9, 1.0)], -.03, '#d8a880', .30)
         if not o and not far: [m.box(x, 1.2 + .5 * j, -.1, 5.2, .06, .06, '#46525c') for j in range(9)]
         if o: m.tris([[(x + a, 1.2 + b, -.12) for a, b in t] for t in (((-2, 0), (-.6, 0), (-1.3, 3.4)), ((.2, 0), (2.2, 0), (1.2, 2.2)))], '#c86478', STILL, 0, .4)
     for x, c in ((-13.4, '#3c7a5c'), (7.4, '#3c7a5c')): m.box(x, 0, -3.8, 2.4, 1.5, 1.4, c); m.box(x, 1.5, -3.8, 2.5, .12, 1.5, tint(c, .7))
+    for s in (-1, 1):      # (their ends are painted: a sun going down over dunes)
+        X = s * 15.03; q = lambda z, y, z2, y2, c, g=.16: m.quad(*[(X, a, b) for a, b in (((y, z2), (y, z), (y2, z), (y2, z2)) if s < 0 else ((y, z), (y, z2), (y2, z2), (y2, z)))], c, g); q(.5, .6, 13.5, 8.0, '#e8845c'); X = s * 15.05; q(.5, .6, 13.5, 2.6, '#7a3c58'); q(.5, 2.6, 6.5, 3.5, '#a04c5c'); X = s * 15.07; [q(7 + 3.0 * math.cos(b) * (1 if math.cos(b) < 0 else 1) - .0, 3.6 + .62 * j, 7 - 3.0 * math.cos(b), 4.1 + .62 * j, '#ffd070', .4) for j, b in enumerate((PI, PI * .92, PI * .84, PI * .74, PI * .62)) if False]; [q(7 - w_, 3.6 + .56 * j, 7 + w_, 4.02 + .56 * j, '#ffd070', .42) for j, w_ in enumerate((3.0, 2.9, 2.6, 2.1, 1.3))]
     m.word('STAGE DOOR', -11, 7.0, -.1, .8, '#ffe0a8', 'round', None, pw=.8); return m
 @thing('bk_motel', 34, 12, 800)
 def motel(far):
@@ -98,8 +129,16 @@ def train(far):
 
 
 # ---- Sands Avenue and Harmon
-@thing('sn_wall', 12, .5, 500)
-def wall(far): m = M(88); m.box(0, 0, .25, 12, 4.6, .5, '#d8a888', .05); m.box(0, 4.6, .25, 12.1, .3, .8, '#e8c4a4', .05); [m.box(x, 0, .1, .5, 4.7, .6, '#c89878') for x in (-5.7, 0)]; [m.lathe(x, 3.0, -.1, [(.02, 0), (.2, .1), (.2, .34), (.02, .4)], 6, '#ffd09a', .9) for x in (-5.7, 0)]; [m.F(a, a + 1.1, .7 + .5 * j, 1.15 + .5 * j, -.02, '#b87458') for a, j in ((-4.6, 0), (-3.4, 1), (-2.2, 2), (1.2, 2), (2.4, 1), (3.6, 0))]; return m
+def _wall(k):
+    @thing(f'sn_wall{k}', 12, .5, 560)
+    def f(far):
+        """a garden wall: with lamps and a stepped pattern, hung with bougainvillea, or painted with a desert evening"""
+        m = M(88 + k); m.box(0, 0, .25, 12, 4.6, .5, '#d8a888', .06); m.box(0, 4.6, .25, 12.1, .3, .8, '#e8c4a4', .06); [m.box(x, 0, .1, .5, 4.7, .6, '#c89878', .05) for x in (-5.7,)]; [m.lathe(x, 3.0, -.2, [(.02, 0), (.2, .1), (.2, .34), (.02, .4)], 6, '#ffd09a', .9) for x in (-5.7,)]; r = np.random.default_rng(k)
+        if k == 0: [m.F(a, a + 1.1, .7 + .5 * j, 1.15 + .5 * j, -.02, '#b87458', .05) for a, j in ((-4.6, 0), (-3.4, 1), (-2.2, 2), (-1.0, 3), (.2, 3), (1.4, 2), (2.6, 1), (3.8, 0))]
+        if k == 1: [m.ball(float(x), float(4.9 - abs(q) * 2.4), -.1 - float(z), float(s), ['#d8488c', '#e86aa0', '#4f8048', '#c83c78', '#5c8c50'][i % 5], 4 if far else 5) for i, (x, q, z, s) in enumerate(zip(r.uniform(-4.8, 5.2, 34), r.normal(0, .42, 34), r.uniform(0, .5, 34), r.uniform(.28, .62, 34)))]
+        if k == 2: m.F(-5.2, 5.7, .5, 4.2, -.02, '#f0905c', .14); m.poly([(x, y) for x, y, _ in arc(1.6, 1.7, 1.7, 0, 2 * PI, 18, 0)][:-1], -.035, '#ffd878', .32); [m.poly(P, -.05 - .015 * i, c, .10) for i, (P, c) in enumerate((([(-5.2, .5), (5.7, .5), (5.7, 1.9), (3.4, 2.5), (1.2, 1.7), (-1.4, 2.6), (-3.4, 1.8), (-5.2, 2.3)], '#a04c60'), ([(-5.2, .5), (5.7, .5), (5.7, 1.1), (2.0, 1.5), (-1.8, 1.0), (-5.2, 1.5)], '#5c2c50')))]; [m.box(x, .5, -.12, .22, h, .04, '#2c4a40', .05) for x, h in ((-3.6, 2.6), (4.4, 2.1))]; [m.box(x + s * .42, .5 + h, -.12, .16, .9, .04, '#2c4a40', .05) or m.box(x + s * .22, .5 + h, -.12, .44, .16, .04, '#2c4a40', .05) for x, h, s in ((-3.6, 1.2, 1), (-3.6, .9, -1), (4.4, .9, 1), (4.4, 1.1, -1))]
+        return m
+for _k in range(3): _wall(_k)
 @thing('hm_house', 22, 12, 700)
 def adobe(far):
     """a low house of the desert: earth walls, a flat roof with beam ends, a lit porch"""

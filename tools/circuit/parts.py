@@ -16,7 +16,7 @@ def stand(m, far, seats=('#c83c34', '#f2ece0'), frame='#8c9298', roof='#f2ece0',
     m.box(0, 0, -.1, W, 1.5, .14, back); m.quad((-W / 2, 0, D + .3), (W / 2, 0, D + .3), (W / 2, H + 1.6, D + .3), (-W / 2, H + 1.6, D + .3), back); m.F(-W / 2, W / 2, H - .3, H + 1.6, D + .28, tint(back, .8))
     for s in (-1, 1): x = s * W / 2; m.quad((x, 0, 0), (x, 0, D + .3), (x, H, D + .3), (x, .9, 0), tint(back, .7), both=True)
     if high:
-        T = H + 4.2; m.quad((W / 2, T - .9, 1.2), (-W / 2, T - .9, 1.2), (-W / 2, T, D + 1), (W / 2, T, D + 1), roof); m.quad((-W / 2, T - 1.05, 1.2), (W / 2, T - 1.05, 1.2), (W / 2, T - .15, D + 1), (-W / 2, T - .15, D + 1), '#fff0d4', .38); m.box(0, T - 1.15, 1.15, W, .42, .12, back)
+        T = H + 4.2; m.quad((W / 2, T - .9, 1.2), (-W / 2, T - .9, 1.2), (-W / 2, T, D + 1), (W / 2, T, D + 1), roof); m.quad((-W / 2, T - 1.05, 1.2), (W / 2, T - 1.05, 1.2), (W / 2, T - .15, D + 1), (-W / 2, T - .15, D + 1), '#d8c4a8', .16); m.box(0, T - 1.15, 1.15, W, .42, .12, back)
         for x in (-W / 2 + .2, W / 2 - .2): m.box(x, H, D + .5, .2, T - H, .2, frame)
 def seats(R, n=20): return [(-W / 2 + .4 + (W - .8) * (i + .5) / n + R.uniform(-.08, .08), 1.3 + RISE * r, STEP * r + .42, r) for r in range(ROWS) for i in range(n) if R.random() < .93]
 def pit(m, far, k=0, wall='#f2ece0', trim='#c83c34', floor='#5a5e64', kit=('#e8743c', '#46b8b0', '#4a6cb0', '#d8a83c')):

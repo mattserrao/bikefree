@@ -19,7 +19,7 @@ LAKE = (4096, 4590, 13, 50)      # from, to, near and far shore (m right of the 
 
 
 def rect(p, f, W, D, grow=0): f = np.array(f, float) / np.hypot(*f); t = np.array((-f[1], f[0])); p = np.array(p, float); return Polygon([p + t * (W / 2 + grow) + f * grow, p - t * (W / 2 + grow) + f * grow, p - t * (W / 2 + grow) - f * (D + grow), p + t * (W / 2 + grow) - f * (D + grow)])
-TAKEN = []
+TAKEN, OPEN = [], []      # (what stands already; where nothing tall may stand, because a sight is looked at across it)
 def free(g, road=7.4): return rd.ROAD.distance(g) > road and not any(g.intersects(q) for q in TAKEN)
 def put(asset, p, f=(0, 1), y=None, own=None, scale=1, **o):
     """asset at the map place p, its front looking along f (east, north), its foot y over the sea; own: the lap metre at which the rider meets it (its neon comes on ahead of him there, from the lap its stage says)"""
@@ -30,13 +30,15 @@ def beside(asset, m, d, face='road', turn=0, **o):
     u = way(m); r = right(m); f = {'road': -r * np.sign(d or 1), 'away': r * np.sign(d or 1), 'along': u, 'back': -u}[face]; a = math.radians(turn); f = np.array((f[0] * math.cos(a) - f[1] * math.sin(a), f[0] * math.sin(a) + f[1] * math.cos(a))); put(asset, off(m, d), f, o.pop('y', height(m) + .16), **o); return off(m, d), f
 def block(asset, m, d, grow=2, face='road', **o): p, f = beside(asset, m, d, face, y=height(m) + .1, **o); TAKEN.append(rect(p, f, *SIZE[asset], grow))
 def pool(p, r, col, k): la, lo = plan.ll(*p); POOLS.append({'lat': round(float(la), 7), 'lon': round(float(lo), 7), 'r': r, 'color': col, 'p': k})      # (by its place on the map: x and z are not read)
+STAND = [0]
 def stands(a, b, d):
-    n = 0; m = a + 6
+    """covered stands in a row; each row is a crowd of its own"""
+    n = 0; m = a + 6; STAND[0] += 1
     while m < b - 5:
         p, f = off(m, d), -right(m) * np.sign(d); g = rect(p, f, 12, 8.6)
         if not free(g, 6.6): m += 3; continue
         put('ct_stand', p, f, height(m)); TAKEN.append(g); n += 1; t = np.array((-f[1], f[0]))
-        for x, yy, z, r in parts.seats(R): q = p - t * x - f * z; X, Z = rd.xz(*q); SEATS.append((X, Z, height(m) + yy, math.atan2(f[0], -f[1]), r / 9))
+        for x, yy, z, r in parts.seats(R): q = p - t * x - f * z; X, Z = rd.xz(*q); SEATS.append((X, Z, height(m) + yy, math.atan2(f[0], -f[1]), r / 9, STAND[0]))
         m += 12.15
     return n
 
@@ -56,14 +58,21 @@ def lay():
         block('lv_' + a, m, sd * d); W = SIZE['lv_' + a][0]; TAKEN.append(rd.strip(m - W * .30, m + W * .30, *sorted((sd * 9.6, sd * d))))      # (the front itself stays open to the road)
         if a != 'geode': [pool(off(m + e, sd * (d - 9)), 19, TINT[a][k % 2], .95) for k, e in enumerate(np.linspace(-W * .42, W * .42, 5))]
         else: [pool(off(m + e, 58), 24, TINT[a][k % 2], .9) for k, e in enumerate((-60, -30, 0, 30, 60))]
+    OPEN.append(Polygon([tuple(off(560, 8)), tuple(LANTERN + (-34, 20)), tuple(LANTERN + (34, 20)), tuple(off(1420, 16)), tuple(off(900, 14))])); OPEN.append(rd.strip(1430, 1700, 6, 24))      # (from Backstage; and where the camera swings out on the right)
+    OPEN.append(Polygon([tuple(off(m, -6)) for m in np.arange(1436, 1690, 10)] + [tuple(LANTERN)])); OPEN.append(Polygon([tuple(off(m, -6)) for m in np.arange(2094, 2250, 10)] + [tuple(LANTERN)])); OPEN.append(Polygon([tuple(off(m, -6)) for m in np.arange(1880, 1980, 10)] + [tuple(LANTERN)]))
     # ---- the start: garages on the right, stands before and after, the left open to the skyline
     for i in range(25): m = END - 236 + 9 * i; block(f'ct_pit{i % 4}', m, 13.5, 0)
     block('ct_gantry', 0, 0, 0, 'back'); TAKEN.pop(); n['stands'] = stands(5936, 6090, -9.4) + stands(18, 108, 9.6) + stands(196, 262, 9.6) + stands(400, 520, 9.6) + stands(1560, 1680, 9.6) + stands(1700, 1790, 9.6) + stands(2872, 3036, -9.6) + stands(2980, 3056, 9.6) + stands(4936, 5012, -9.6)
     # ---- Backstage: low things on the right, so that the lantern stands over them; the resorts' tall backs on the left
-    for k, m, d in (('bk_motel', 640, 20), ('bk_dock', 700, 16), ('bk_dock', 842, 16), ('bk_motel', 906, 20), ('bk_dock', 1052, 16), ('bk_motel', 1250, 20), ('bk_dock', 1310, 16), ('bk_dock', 610, -22), ('bk_dock', 676, -22), ('bk_dock', 800, -22), ('bk_motel', 872, -26), ('bk_dock', 960, -22), ('bk_dock', 1086, -22), ('bk_motel', 1146, -26), ('bk_dock', 1240, -22), ('bk_dock', 1330, -22)): block(k, m, d)
+    for k, m, d in (('bk_motel', 640, 20), ('bk_dock', 700, 16), ('bk_dock', 842, 16), ('bk_motel', 906, 20), ('bk_dock', 1052, 16), ('bk_motel', 1250, 20), ('bk_dock', 1106, 30), ('bk_motel', 1010, 34), ('bk_dock', 1310, 16), ('bk_dock', 610, -22), ('bk_dock', 676, -22), ('bk_dock', 800, -22), ('bk_motel', 872, -26), ('bk_dock', 960, -22), ('bk_dock', 1086, -22), ('bk_motel', 1146, -26), ('bk_dock', 1240, -22), ('bk_dock', 1330, -22)): block(k, m, d); pool(off(m, d * .8), 17, '#ffc890', .75)
     block('bk_chapel', 1182, 15); pool(off(1182, 13), 14, '#ff90b8', .9)
     for k, m, d, t in (('bk_moon', 768, 13, 0), ('bk_palace', 990, 13, 0), ('bk_moon', 1390, -13, 0), ('bk_palace', 738, -14, 0)): beside(k, m, d, 'road', t, y=height(m) + .1); TAKEN.append(rect(off(m, d), -right(m) * np.sign(d), 18, 4, 1.5)); pool(off(m, d * .9), 13, '#ffd8a0', .7)
     for k, m, sd in (('sg_motel1', 616, 1), ('sg_motel3', 884, 1), ('sg_motel2', 1228, 1)): beside(k, m, sd * 11.6, 'back', y=height(m) + .1); TAKEN.append(rect(off(m, sd * 11.6), -way(m), 8, 3, 1)); pool(off(m, sd * 10), 13, '#ff9ab0', .7)
+    # ---- arches over the road, lanterns on ropes, star beds round the great lantern
+    for a, m in (('gl_gate', 3124), ('gl_cross', 5012), ('gl_cross', 5152), ('gl_garden', 1448)): beside(a, m, 0, 'back', y=height(m)); [TAKEN.append(Point(*off(m, s * 8.5)).buffer(2)) for s in (-1, 1)]; [pool(off(m, s * 5), 16, '#ffd090', .7) for s in (-1, 1)]
+    for i, m in enumerate((1716, 1742, 1770, 1800, 1828, 1858, 1956, 1984, 2012, 2040, 2064)): beside('gl_garland', m, 0, 'back', y=height(m) + .1); [TAKEN.append(Point(*off(m, s * 8.3)).buffer(1)) for s in (-1, 1)]; pool(at(m), 13, ('#ffb060', '#ff8a70', '#c890ff')[i % 3], .6)
+    for r_, n_ in ((60, 11), (82, 15), (106, 19), (128, 23), (149, 27)):
+        for i in range(n_): a = 2 * math.pi * (i + .3 * (r_ // 20)) / n_; p = LANTERN + r_ * np.array((math.cos(a), math.sin(a))); g = Point(*p).buffer(5); free(g, 11) and (put('gd_star', p, -right(find(*p)), height(1950) + .05, scale=1.0 + .25 * (i % 2)), TAKEN.append(g), pool(p, 12, ('#ffb060', '#d890ff')[i % 2], .7))
     # ---- the monorail: beside Backstage, over the road at Sands Avenue
     for m in np.arange(572, 1400, 24): beside('bk_beam', m, -15.4, 'road', y=height(m)); TAKEN.append(Point(*off(m, -15.4)).buffer(1.6))
     A, B = off(2640, 60), off(2640, -60)
@@ -73,17 +82,17 @@ def lay():
     for sd in (-1, 1):
         for m in np.arange(2150, 3030, 12.06):
             p = off(m, sd * 13.2); g = rect(p, -right(m) * sd, 12, .6)
-            if free(g, 9) and not 2628 < m < 2652: put('sn_wall', p, -right(m) * sd, height(m)); TAKEN.append(g)
+            if free(g, 9) and not 2628 < m < 2652: put(('sn_wall0', 'sn_wall1', 'sn_wall2', 'sn_wall1', 'sn_wall0', 'sn_wall2', 'sn_wall1')[(int(m // 12) * (3 if sd > 0 else 1)) % 7], p, -right(m) * sd, height(m)); TAKEN.append(g)
     # ---- Harmon Avenue: low houses behind desert gardens
-    for m, d in ((5232, -27), (5300, 26), (5378, -25), (5452, 28), (5538, -27), (5610, 25), (5700, -26), (5778, 27), (5852, -25)): block('hm_house', m, d); pool(off(m, d * .8), 15, '#ffc890', .55)
+    for m, d in ((5232, -27), (5300, 26), (5378, -25), (5452, 28), (5538, -27), (5610, 25), (5700, -26), (5778, 27), (5852, -25)): block('hm_house', m, d); pool(off(m, d * .8), 20, '#ffc890', 1.0); pool(off(m, d * .55), 12, '#ffb070', .6)
     # ---- behind it all, plain lit towers
     n['towers'] = 0; T = [f'bg_{i}' for i in range(1, 6)]
-    for a, b, d0, d1, sd, gap in ((3090, 5020, 100, 190, 1, 44), (3090, 5010, 92, 230, -1, 40), (560, 1400, 62, 150, -1, 46), (1500, 2060, 48, 150, 1, 52), (2170, 3000, 60, 170, 1, 70), (2150, 2560, 70, 150, -1, 60), (20, 520, 45, 130, 1, 60), (5060, 5160, 40, 120, 1, 40), (5200, 5900, 120, 240, -1, 80)):
+    for a, b, d0, d1, sd, gap in ((3090, 5020, 100, 190, 1, 44), (3090, 5010, 92, 230, -1, 40), (560, 1400, 62, 150, -1, 46), (1500, 2060, 48, 150, 1, 52), (560, 1240, 150, 330, 1, 48), (640, 1200, 60, 120, 1, 60), (2170, 3000, 60, 170, 1, 70), (2150, 2560, 70, 150, -1, 60), (20, 520, 45, 130, 1, 60), (5060, 5160, 40, 120, 1, 40), (5200, 5900, 120, 240, -1, 80)):
         m = a
         while m < b:
             for _ in range(6):
                 k = R.choice(T); d = R.uniform(d0, d1); p, f = off(m, sd * d), -right(m) * sd; g = rect(p, f, *SIZE[k], 6)
-                if free(g, 34): put(k, p, f, height(m), own=0 if d > 60 else m); TAKEN.append(g); n['towers'] += 1; break
+                if free(g, 34) and not any(g.intersects(q) for q in OPEN): put(k, p, f, height(m), own=0 if d > 60 else m); TAKEN.append(g); n['towers'] += 1; break
             m += gap * R.uniform(.7, 1.3)
     # ---- marshals, tyres, masts
     for m, sd in ((120, 1), (330, -1), (540, 1), (1010, 1), (1418, -1), (1700, 1), (1884, 1), (2070, 1), (2530, 1), (2820, 1), (3062, 1), (3650, 1), (4030, -1), (4700, -1), (5024, 1), (5480, 1), (5940, 1)): g = Point(*off(m, sd * 7.1)).buffer(1.0); beside('ct_post', m, sd * 7.3, 'road', y=height(m) + .16); TAKEN.append(g)
@@ -94,8 +103,9 @@ def lay():
     while m < END - 10:
         gap = 31 if STRIP < m < HARMON or m < BACK or m > HOME else 44 if m < SANDS else 40 if m < STRIP else 74
         for sd in (-1, 1) if gap == 31 else ((1,) if int(m) % 2 else (-1,)):
-            p = off(m + (9 if sd > 0 else 0), sd * 8.9); free(Point(*p).buffer(.4), 7.6) and beside('st_lamp', m + (9 if sd > 0 else 0), sd * 8.9, 'along')
+            p = off(m + (9 if sd > 0 else 0), sd * 8.9); free(Point(*p).buffer(.4), 7.6) and not (m < 3000 and any(q.contains(Point(*p)) for q in OPEN[1:])) and beside('st_lamp', m + (9 if sd > 0 else 0), sd * 8.9, 'along')
         m += gap
+    for m, sd in ((3862, 1), (3900, 1), (4000, 1), (4040, 1), (3700, -1), (4120, -1), (4400, -1), (4440, -1), (4660, 1), (4690, -1), (4880, -1), (4920, 1), (4960, 1), (1000, 1), (1086, 1), (1110, 1), (1134, 1), (1000, -1), (1030, -1), (1200, -1), (1290, -1), (5060, -1), (5090, 1)): p = off(m, sd * 19); g = Point(*p).buffer(5); free(g, 11) and (put('gd_star', p, -right(m) * sd, own=m, scale=1.15), TAKEN.append(g), pool(p, 15, chapter(m)[4], .9))
     # ---- small finds
     beside('fi_wedding', 1206, 9.6, 'road', 8, y=height(1206) + .16, scale=1.5); beside('fi_magician', 3486, 10.4, 'road', -30, y=height(3486) + .12, scale=1.7); beside('fi_stilts', 3664, -10.6, 'road', 28, y=height(3664) + .12, scale=1.35); beside('fi_tortoise', 4016, -10.0, 'back', y=height(4016) + .12, scale=2.4)
     for m, sd, c in ((1206, 1, '#ffb0c8'), (3486, 1, '#ffe0a0'), (3664, -1, '#ffe0a0'), (4016, -1, '#d8f0ff')): pool(off(m, sd * 10), 10, c, 1.0); TAKEN.append(Point(*off(m, sd * 10)).buffer(5.5))
@@ -107,9 +117,10 @@ def lay():
                 m = a + R.uniform(0, 8)
                 while m < b:
                     k = R.choice(K); d = sd * ((10.2 + R.uniform(0, 1.4)) + 6.5 * r + (R.uniform(0, 4) if r else 0)); p = off(m, d)
+                    if k[:2] == 'tr' and any(q.contains(Point(*p)) for q in OPEN): k = R.choice(['gd_cactus', 'hm_agave', 'hm_agave'])
                     if free(Point(*p).buffer(1.1 if k[:2] == 'tr' else 1.6), 9.2): put(k, p, (R.uniform(-1, 1), R.uniform(-1, 1)) if k[:2] != 'gd' else -right(m) * sd, height(m) + .1, scale=R.uniform(.84, 1.18)); TAKEN.append(Point(*p).buffer(.9)); n['green'] += 1
                     m += R.choice(gaps) * R.uniform(.75, 1.25)
-    for i in range(26): a = 2.4 * i; p = LANTERN + (54 + 5 * (i % 3)) * np.array((math.cos(a), math.sin(a))); free(Point(*p).buffer(1), 10) and put('tr_date', p, (1, 0), height(1950) + .1, scale=R.uniform(.9, 1.15))
+    for i in range(26): a = 2.4 * i; p = LANTERN + (56 + 5 * (i % 3)) * np.array((math.cos(a), math.sin(a))); free(Point(*p).buffer(1), 10) and not any(q.contains(Point(*p)) for q in OPEN) and put('tr_date', p, (1, 0), height(1950) + .1, scale=R.uniform(.9, 1.15))
     # ---- the neon's colour on the road
     for m in np.arange(8, END - 6, 22):
         k = 0 if HARMON + 30 < m < HOME - 20 else .16 if m < STRIP - 20 else .34
@@ -130,6 +141,8 @@ def apply(S, api):
     lay(); lights(); S['street'] = {'name': 'City houses', 'shadow': {}, 'kit': 'models/lasvegas/city.json', 'kits': ['models/lasvegas/ways.json'], 'fade': .35, 'signals': False, 'roofs': False, 'zones': [], 'lamps': [], 'every': [], 'fences': [], 'cars': [], 'movers': [], 'items': ITEMS}
     S['showLights'] = {'file': 'models/lasvegas/lights.json', 'leadM': 380, 'moveM': [7600, 13000], 'off': .07, 'power': 1}
     S['cityBlocks'].update(dayGlass=True, lightSpots=POOLS)
-    mid = rd.xz(0, 0); k = parts.crowd_file(os.path.join(plan.ROOT, 'models/lasvegas/crowd.json'), SEATS, mid, "Everyone's place on Las Vegas's grandstands: tools/lasvegas/city.py"); la, lo = plan.ll(0, 0)
-    S['bowlCrowd'] = {'floodK': .62, 'file': 'models/lasvegas/crowd.json', 'lat': round(float(la), 7), 'lon': round(float(lo), 7), 'yM': 0, 'shirts': ['#f6ecdc', '#e8743c', '#46b8b0', '#c83c78', '#f0c04c', '#4a6cb0', '#f4f1ea', '#8c5cc0'], 'paints': [['#e8743c', '#e8743c', '#f6ecdc']], 'roar': [[0, .6], [180, .3], [700, .12], [1600, .4], [2300, .15], [2950, .6], [3200, .7], [4000, .45], [5050, .7], [5400, .1], [6000, .6], [6201, .8]], 'nearM': 58, 'reachM': 600, 'thinM': 150}
+    B = []; k = 0
+    for g in sorted({q[5] for q in SEATS}):
+        Q = [q[:5] for q in SEATS if q[5] == g]; X, Z = (sum(q[i] for q in Q) / len(Q) for i in (0, 1)); p = (float((X - rd._ox) / rd._sx), float((Z - rd._oz) / rd._sz)); n_ = f'models/lasvegas/crowd{g}.json'; k += parts.crowd_file(os.path.join(plan.ROOT, n_), Q, rd.xz(*p), "Everyone's place on one of Las Vegas's grandstands: tools/lasvegas/city.py"); la, lo = plan.ll(*p); B.append({'file': n_, 'lat': round(float(la), 7), 'lon': round(float(lo), 7)})
+    S['bowlCrowd'] = {**B[0], 'more': B[1:], 'floodK': .5, 'yM': 0, 'shirts': ['#f6ecdc', '#e8743c', '#46b8b0', '#c83c78', '#f0c04c', '#4a6cb0', '#f4f1ea', '#8c5cc0'], 'paints': [['#e8743c', '#e8743c', '#f6ecdc']], 'roar': [[0, .6], [180, .3], [700, .12], [1600, .4], [2300, .15], [2950, .6], [3200, .7], [4000, .45], [5050, .7], [5400, .1], [6000, .6], [6201, .8]], 'nearM': 58, 'reachM': 380, 'thinM': 150}
     print('  things', len(ITEMS), 'on the stands', k)
