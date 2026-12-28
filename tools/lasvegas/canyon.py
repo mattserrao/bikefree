@@ -23,7 +23,7 @@ def shops(m, x0, x1, y, h, z, far, cols):
     for i in range(n):
         a = x0 + w * i; c = cols[i % len(cols)]; m.F(a + .3, a + w - .3, y + .5, y + h - .5, z - .04, tint(c, .8), .70); m.F(a + .3, a + w - .3, y + h * .62, y + h - .5, z - .06, tint(c, 1.15), .82); m.box(a, y, z - .1, .5, h, .5, '#e8d8c0')
         if not far:
-            for k in range(3): q = a + w * (.25 + .25 * k); hh = .8 + 1.1 * m.R.random(); m.box(q, y + .5, z - .10, w * .13, hh, .12, tint(c, .35)); m.box(q, y + .5 + hh, z - .10, w * .08, .3, .12, tint(c, .3))
+            for k in range(3): q = a + w * (.25 + .25 * k); hh = .8 + 1.1 * m.R.random(); b = ('#e8506c', '#3f9aa8', '#f0b84a', '#8c5cc0')[int(m.R.integers(4))]; m.box(q, y + .5, z - .10, w * .20, hh * .62, .12, b); m.box(q, y + .5, z - .14, w * .035, hh * .62, .12, '#fff4e0', .3); m.box(q, y + .5 + hh * .30, z - .14, w * .20, .09, .12, '#fff4e0', .3)      # (parcels with ribbons)
     m.box((x0 + x1) / 2, y, z - .1, x1 - x0, .5, .4, '#8a7460')
 
 

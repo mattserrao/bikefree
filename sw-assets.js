@@ -1212,7 +1212,7 @@ self.BIKEFREE_DATA_FILES = {
  "models/kyoto/things.json": "217c2caeed",
  "models/kyoto/town.json": "782c7ef80e",
  "models/kyoto/ways.json": "499950fd8e",
- "models/lasvegas/city.json": "ed77025938",
+ "models/lasvegas/city.json": "a9034f97d8",
  "models/lasvegas/crowd1.json": "1d3b5e5ec0",
  "models/lasvegas/crowd10.json": "fd1abd70e0",
  "models/lasvegas/crowd2.json": "1529f5f7dc",
