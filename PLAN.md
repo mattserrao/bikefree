@@ -4905,13 +4905,31 @@ Second route of the list. One session, no subagents. Scripts: `tools/london/` (g
 - **New, off unless a scene asks:** `iceBreaks`, `groundMesh.abreast` (no land through the walls of steep stacked legs), `iceTongues[].fineM`, `crackK`, `bandK`, `raceDay.kom[].arch: false`. Black-nosed sheep, marmots, broken granite and a cattle grid in `tools/furka/street_kit.py`.
 - Review 22/30 before its fixes, own score 27/30 after them. **Left:** the falling ice stands out little from the wall behind it, the brook at km 4.9 looks a bit flat, 1.2 km without anything large in the ride check (it does not count the walls).
 
-## v1.170.0 — the ride photo on every map *(branch `ride-photo-all-test`, 28 Dec)*
+## v1.172.0 — the ride photo on every map *(branch `ride-photo-all-test`, 28 Dec)*
 
 - Owner: "Roll this feature out to all maps; a key shot exports from a prefixed area … Add “bikefree” text and logo to the bottom right." His choices: a new simple bike mark, no photo for a ride that stops before the key spot, always 4:5 upright, and the mark on riders' own screenshots too.
 - **One key spot a route, without work per route:** `npm run routes:build` writes `js/ride-photo-spots.js` from the menu pictures' spots (`tools/menu-pictures.json`); 30 routes name a better one in `tools/ride-photos.json`. A new route has its photo with its menu picture. The photo is named after the sight the camera turns to there (the scene's `glances`). Côte des Brumes: 12 places on its roads, at least one on each of its 20 rides. Endless: each new land. Velodrome: the finishing straight, from the second lap. Isla Ceniza: the black coast. Pittsburgh keeps its list of views.
 - **`js/app/photo-shot.js`:** the mark (drawn, no file) and the 4:5 picture, 1080 × 1350: one frame drawn as 4:5 by the ride's own camera, so nothing is cut off and a narrow phone sees more at its sides. On Côte des Brumes and Endless on a computer it is cut from the middle.
 - Check: `node tools/ride_photo_check.mjs --route <id> --at <metres>` (`--settle 90` on a slow machine, `--phone`).
 - Reverse rides pass the spot facing away from the sight: no photo. Not checked: a real phone's share sheet, the frame's hitch on a real machine.
+## v1.171.1 — the velodrome's screens show times and figures (branch `velodrome-screens-test`, 28 Dec)
+Owner: "change the TVs to not be live. They're causing massive stuttering." The live pictures drew the hall a second time every fourth frame, so every fourth frame was long; an average hid it. The great screens and the clock now show the lap, last, best, power and laps to go in the broadcast picture too; the slow replay on them is gone with the cameras (`velodrome/live.js`). The TV cameras for your own view stay (they draw nothing twice). The boards' sheets go to the graphics card one at a time, and only when they change.
+
+## v1.171.0 — the velodrome: six steps further (branch `velodrome-fixes-test`, 28 Dec)
+Owner, from the list in Project doc `claude/velodrome-next-ideas-2026-12-28.md`: "2, 3, 4, 5, 6, 7 on this branch please" (numbers of the chat's list).
+- **You in the varnish** (broadcast picture): whoever rides near you is drawn from under the boards at half size (`_reflect`, layer 5) and mirrored, sharp at the tyre and softer above (`boards.js` SELF).
+- **Lighting rig** (not on Light and phones): box trusses along both straights and round each loop, moving heads that point where their beams go, loudspeakers, pools of light on the infield; on the last lap the heads sweep in a wave, at most about a turn in five seconds, none blinks (`js/world/velodrome/rig.js`). The roof is a little brighter.
+- **Infield floor:** rolls and their seams, tyre marks, skids, scuffs, tape, uneven shine; in the broadcast picture it mirrors what stands on it.
+- **Band of light** along the finish straight: lap, clock, gap to your best lap, best, a workout's target; calls take the whole of it (`js/world/velodrome/band.js`).
+- **TV cameras:** eleven seconds after a finish before the summary opens, or as a camera of its own (pause menu, or the V key): ahead of you, beside the track, above, low beside the cranks; background soft on High (`js/world/velodrome/director.js`).
+- **Speed** (High, setting "Motion blur"): from 38 km/h what stands still streaks past, fully at 60; the Close camera widens by up to 5° and hums a few millimetres (`post.js` LENS, drawn only when wanted: no other world pays for it). Off with reduced motion.
+
+## v1.170.0 — the velodrome: four faults mended (branch `velodrome-fixes-test`, 28 Dec)
+Owner's list after riding v1.167.0, and what was behind each:
+- "infield bleachers don't make a lot of sense": the round stand in the east loop and the steps along the bridge's ramps are gone (about 2,000 fans who looked at tents and cars). In their place a garden round the hub (tables, small trees, strings of lamps); along the ramps sponsors' boards and a clipped hedge.
+- "bikers in the infield need to be the high quality model": `js/world/velodrome/peloton.js`. The rider's own model on the track bike, as many as needed in a few drawings, the pedalling read from a sheet of bone matrices, each in his team's colours; the parked bikes and those on the cars too. Light and phones keep the simple figures.
+- "scoreboards clip into bleacher stands": the great screens hang over the track 130 m out (were 157), 20 × 10 m (27 × 13.5), clear of fans, roof and riders (a test keeps watch).
+- "people transitioning from sitting to other positions is jarring": the lower body jumped half way, feet slid back, and at a part-full roar a fifth of the hall stuck half way up. Now they bend forward with their feet in place, straighten, then lift their arms, in some two seconds at any riding speed; the photographs of those far off melt into each other over ten steps (`crowd.js` fanPose, rise; `crowd-cards.js`).
 
 ## v1.169.0 — half the graphics card's work (branch `performance-test`, PR #417, 28 Dec)
 Owner: "Create a performance-test branch and work on your suggested fixes 1-4", measured on his M4 Air with no frame-rate cap: Mount Olympus, Pittsburgh Highlights, the velodrome.
