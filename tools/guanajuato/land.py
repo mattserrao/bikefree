@@ -9,7 +9,8 @@ from .plan import ROOT
 from .rd import BORES, CANDLE0, CANDLE1, DAM, END, GARDENS, L, LOOKOUT, MID0, MID1, PASEO, RAVINE, RIDGE, ROOF, S, SUNK, UNDER0, UNDER1, Y as RY, at, height, off, over, way, within
 CELL = 5; X0, X1, Y0, Y1 = -3300, 3500, -4000, 2800
 WATER = 2089.6
-LAKE = Polygon([(858, -1436), (905, -1428), (980, -1440), (1045, -1455), (1074, -1486), (1068, -1530), (1030, -1553), (960, -1542), (890, -1516), (850, -1488)]).buffer(6).buffer(-6)
+from .rd import strip as _strip
+LAKE = _strip(5205, 5610, -80, -15.5, 8).buffer(9).buffer(-9).union(Polygon([(858, -1436), (905, -1428), (980, -1440), (1045, -1455), (1074, -1486), (1068, -1530), (1030, -1553), (960, -1542), (890, -1516), (850, -1488)])).buffer(12).buffer(-20).buffer(8)
 DAMWALL = ((846, -1432), (838, -1494))      # the crest of the old dam, north to south; the park lies below it
 BIG = 1.32      # the basilica, so many times as large as its model
 BASILICA = ((-18, 86), (-.90, .44)); THEATRE_ = ((-58, -62), (.68, .73)); MARKETHALL = ((-692, 240), (.36, .93))      # where the great sights stand: the middle of the front, the way it looks (east, north)

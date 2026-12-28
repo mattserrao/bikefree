@@ -32,7 +32,7 @@ def band(kind, a, b, d0, d1, h0, h1, col, step=3.0, want=UP, **k):
     for m0, m1 in zip(M, M[1:]):
         c = cell(kind, at((m0 + m1) / 2)); w = want(m0) if callable(want) else want; col_ = col(m0) if callable(col) else col
         c.look(w, c.P(off(m0, d0), H(h0, m0)), c.P(off(m1, d0), H(h0, m1)), c.P(off(m1, d1), H(h1, m1)), c.P(off(m0, d1), H(h1, m0)), col_, **k)
-stone = lambda col, k=.10: (lambda m: tint(col, 1 - k + 2 * k * RND.random()))
+stone = lambda col, k=.10: (lambda m: tint(col, 1 - k + 2 * k * RND.choice((0, .25, .5, .75, 1))))
 
 
 # ---- the vaults: from the floor to the crown, half the profile (d from the middle, height), and what makes each stretch its own
@@ -52,7 +52,7 @@ VMAX = max(v[1] for v in profile('pointed'))
 
 def vaults():
     for a, b, kind, col, rib, gap, glow in VAULTS:
-        P = profile(kind); step = 3.0; M = np.r_[np.arange(a, b - .5, step), b]; wild = kind == 'rough'; J = {}
+        P = profile(kind); step = 4.0; M = np.r_[np.arange(a, b - .5, step), b]; wild = kind == 'rough'; J = {}
         def pt(i, j, m):      # the stone's own unevenness, the same from both its neighbours
             d, h = P[j]; k = (i, j); J.setdefault(k, (0 if j in (0, len(P) - 1) else (RND.random() - .5) * (.55 if wild else .06), 0 if j in (0, len(P) - 1) else (RND.random() - .5) * (.4 if wild else .05))); return d + J[k][0], h + J[k][1]
         for sd in (-1, 1):
@@ -63,7 +63,7 @@ def vaults():
                     if hole and P[j + 1][0] < 2.3: continue
                     (d0, h0), (d1, h1), (d2, h2), (d3, h3) = pt(i, j, m0), pt(i, j + 1, m0), pt(i + 1, j + 1, m1), pt(i + 1, j, m1)
                     if wild and j == 0 or j == 0: d0 = d3 = P[0][0]
-                    A = [c.P(off(m, sd * d), height(m) + h) for m, d, h in ((m0, d0, h0), (m0, d1, h1), (m1, d2, h2), (m1, d3, h3))]; w = mid - np.mean(A, 0); k = (.80 if j == 0 else 1.0 if j < 3 else .92 - .05 * (j - 3)) * (.96 + .08 * RND.random()); g = glow * (1.5 if j == 1 else 1.1 if j == 2 else .8 if j < 5 else .55)
+                    A = [c.P(off(m, sd * d), height(m) + h) for m, d, h in ((m0, d0, h0), (m0, d1, h1), (m1, d2, h2), (m1, d3, h3))]; w = mid - np.mean(A, 0); k = (.80 if j == 0 else 1.0 if j < 3 else .92 - .05 * (j - 3)) * RND.choice((.96, 1, 1.04)); g = glow * (1.5 if j == 1 else 1.1 if j == 2 else .8 if j < 5 else .55)
                     c.look(w, *A, tint(col, k), glow=g, gloss=RUB if wild or j < 3 or kind == 'hall' else CUT)
         if rib:
             for m in np.arange(a + gap / 2, b - 1.2, gap):
@@ -96,7 +96,7 @@ def shafts():
 def cross(m, d0, d1, h0, h1, col, sg, kind='tu', glow=0):      # a wall across the road, seen from sg (1: by those who come out of it)
     c = cell(kind, at(m)); w = E3(way(m) * sg); h = height(m); c.look(w, c.P(off(m, d0), h + h0), c.P(off(m, d1), h + h0), c.P(off(m, d1), h + h1), c.P(off(m, d0), h + h1), col, glow=glow)
 def vine(c, p, h, long, col=None):
-    for i in range(int(long / .22)): q = (p[0] + (RND.random() - .5) * .35, p[1] + (RND.random() - .5) * .35); x, y, z = c.P(q, h - i * .22); c.m[False].ball(x, y, z, .17, tint(LEAF, .7 + .6 * RND.random()), 4) if RND.random() > .16 else c.m[False].ball(x, y, z, .11, col or MAGENTA, 4)
+    for i in range(int(long / .29)): q = (p[0] + (RND.random() - .5) * .35, p[1] + (RND.random() - .5) * .35); x, y, z = c.P(q, h - i * .29); c.m[False].ball(x, y, z, .21, tint(LEAF, .7 + .6 * RND.random()), 4) if RND.random() > .16 else c.m[False].ball(x, y, z, .14, col or MAGENTA, 4)
     x, y, z = c.P(p, h - long); c.m[True].box(x, y, z, .4, long, .4, LEAF)
 
 
@@ -127,8 +127,8 @@ def cuts():
     top = lambda m: height(m) + over(m)
     for a, b in ((SUNK[0][0], UNDER0), (MID0, MID1), (UNDER1, SUNK[0][1]), (SUNK[1][0], CANDLE0), (CANDLE1, SUNK[1][1])):
         for sd in (-1, 1):
-            f = side(-sd); lv = [0, .25, .5, .75, 1]
-            for i in range(4): band('wl', a, b, sd * (TW + .1), sd * (TW + .1), lambda m, i=i: height(m) + max(.12, over(m)) * lv[i], lambda m, i=i: height(m) + max(.12, over(m)) * lv[i + 1], stone('#a08468', .04), want=f, step=2.5, gloss=RUB)
+            f = side(-sd); lv = [0, .5, 1]
+            for i in range(2): band('wl', a, b, sd * (TW + .1), sd * (TW + .1), lambda m, i=i: height(m) + max(.12, over(m)) * lv[i], lambda m, i=i: height(m) + max(.12, over(m)) * lv[i + 1], stone('#a08468', .04), want=f, step=4, gloss=RUB)
             band('wl', a, b, sd * TW, sd * TW, lambda m: top(m) - .30, lambda m: top(m) + .95, stone('#c2a688', .03), want=f, step=2.5, gloss=CUT); band('wl', a, b, sd * (TW - .06), sd * (TW + .5), lambda m: top(m) + .95, lambda m: top(m) + .95, PALE, step=2.5); band('wl', a, b, sd * (TW + .42), sd * (TW + .42), lambda m: top(m) - .3, lambda m: top(m) + .95, '#b59c80', want=side(sd), step=2.5); band('wl', a, b, sd * (TW + .42), sd * 15, lambda m: top(m) - .04, lambda m: top(m) - .04, stone('#a39684', .05), step=2.5)
     for m in (SUNK[0][0], SUNK[0][1], SUNK[1][0], SUNK[1][1]):      # a pier where each wall begins
         for sd in (-1, 1): c = cell('wl', at(m)); x, y, z = c.P(off(m, sd * (TW + .22)), height(m) - .3); r = rd.right(m); [(q.box(x, y, z, .86, 1.75, .9, '#c2a688', yaw=math.atan2(r[1], r[0]), gloss=CUT), q.box(x, y + 1.75, z, 1.04, .14, 1.08, PALE, yaw=math.atan2(r[1], r[0])), q.lathe(x, y + 1.89, z, [(.34, 0), (.40, .16), (.30, .42), (0, .52)], 8, '#b8845c')) for q in c.m.values()]
@@ -157,7 +157,7 @@ def WALK(m, sd): return 7.15 if within(m, TOWN) else 5.6
 TOWN = [(0, SUNK[0][0]), (SUNK[0][1], K(2330)), (K(7000), SUNK[1][0]), (SUNK[1][1], END)]
 def wall(a, b, d, sd, top, face, col='#a88c6e'):
     f = side(-sd); lo = lambda m: height(m) - .1
-    for i in range(3): band('wl', a, b, d, d, lambda m, i=i: lo(m) + (top(m) - lo(m)) * i / 3, lambda m, i=i: lo(m) + (top(m) - lo(m)) * (i + 1) / 3, stone(col, .05), want=f, step=2.5, gloss=RUB)
+    for i in range(3): band('wl', a, b, d, d, lambda m, i=i: lo(m) + (top(m) - lo(m)) * i / 3, lambda m, i=i: lo(m) + (top(m) - lo(m)) * (i + 1) / 3, stone(col, .05), want=f, step=4, gloss=RUB)
     band('wl', a, b, d - sd * .08, d + sd * .5, top, top, PALE, step=2.5); band('wl', a, b, d - sd * .08, d - sd * .08, lambda m: top(m) - .16, top, tint(PALE, .92), want=f, step=2.5); band('wl', a, b, d + sd * .5, d + sd * 4.5, top, lambda m: top(m) + .5, '#8c7a56', step=5)
 def parapet(a, b, d, sd, deep, col='#b89c7c'):
     f = side(-sd); band('wl', a, b, d, d, -.1, .78, stone(col, .03), want=f, step=2.5, gloss=CUT); band('wl', a, b, d - sd * .07, d + sd * .47, .78, .78, PALE, step=2.5); band('wl', a, b, d - sd * .07, d - sd * .07, .64, .78, tint(PALE, .92), want=f, step=2.5, far=False)
@@ -187,7 +187,7 @@ def dam():
 
 
 def joins():      # where the open street's own kerb runs out under the walls' pavement, a hand's breadth into the road: ours swells over it and falls back
-    for a, b in ((SUNK[0][0] - 3, SUNK[0][0] + 15), (SUNK[0][1] - 15, SUNK[0][1] + 3), (SUNK[1][0] - 1, SUNK[1][0] + 17), (END - 15, END + 7)):
+    for a, b in ((SUNK[0][0] - 3, SUNK[0][0] + 15), (SUNK[0][1] - 15, SUNK[0][1] + 3), (SUNK[1][0] - 1, SUNK[1][0] + 17), (8427, 8444)):
         M = np.linspace(a, b, 13); I = 3.94 - .46 * np.minimum(1, 2.2 * np.sin(np.pi * np.linspace(0, 1, 13)))
         for sd in (-1, 1):
             for m0, m1, i0, i1 in zip(M, M[1:], I, I[1:]): c = cell('wl', at(m0)); q = lambda m, d, h: c.P(off(m, sd * d), height(m) + h); H = QTOP + .034; c.look(UP, q(m0, i0, H), q(m1, i1, H), q(m1, 4.9, H), q(m0, 4.9, H), '#b3a48c', gloss=0); c.look(side(-sd)(m0) if callable(side(-sd)) else side(-sd), q(m0, i0, -.06), q(m1, i1, -.06), q(m1, i1, H), q(m0, i0, H), '#c2b49e')
@@ -203,7 +203,7 @@ def climbers():      # bougainvillea over the rims of the open cuts, marigolds b
 
 
 def kerbs():
-    for sd in (-1, 1): band('wl', CANDLE1, END - 6, sd * 4.0, sd * 7.1, QTOP, QTOP, stone('#a19482', .05), step=2.5); band('wl', END - 6, END + .6, sd * 4.0, sd * 7.1, QTOP + .05, QTOP + .05, stone('#a19482', .05), step=2.5); band('wl', CANDLE1, END + .6, sd * 4.0, sd * 4.0, -.05, QTOP, '#c2b49e', want=side(-sd), step=2.5)
+    for sd in (-1, 1): band('wl', CANDLE1, 8442, sd * 3.94, sd * 7.1, QTOP + .02, QTOP + .02, stone('#a19482', .05), step=2.5); band('wl', CANDLE1, 8442, sd * 3.94, sd * 3.94, -.05, QTOP + .02, '#c2b49e', want=side(-sd), step=2.5)      # (from there the avenue's own kerb runs over the line and round again: road.py)
     for a, b, *_ in VAULTS:
         for sd in (-1, 1): band('tu', a, b, sd * 4.0, sd * (TW + 1.7), QTOP, QTOP, stone('#8e8172', .06)); band('tu', a, b, sd * 4.0, sd * 4.0, -.05, QTOP, '#c2b49e', want=side(-sd))
     for a, b in ((SUNK[0][0], UNDER0), (MID0, MID1), (UNDER1, SUNK[0][1]), (SUNK[1][0], CANDLE0)):
@@ -218,7 +218,7 @@ def candles():
             for sd in (-1, 1):
                 c = cell('cd', at(m))
                 for i in range(n):
-                    p = off(m + (RND.random() - .5) * gap * .9, sd * (TW + wide - .28 - .55 * RND.random())); h = .10 + .30 * RND.random() ** 1.6; x, y, z = c.P(p, height(m) + QTOP); candle(c.m[False], x, y, z, h, .032 + .02 * RND.random(), False, 1.0)
+                    p = off(m + (RND.random() - .5) * gap * .9, sd * (TW + wide - .28 - .55 * RND.random())); h = .10 + .30 * RND.random() ** 1.6; x, y, z = c.P(p, height(m) + QTOP); candle(c.m[False], x, y, z, h, .034 + .02 * RND.random(), i > 0, 1.0)
                     if i < 2: c.m[True].box(x, y, z, .11, h + .12, .11, '#ffc060', glow=1)
                 for j in range(6 if gap > 3 else 7): p = off(m + RND.random() * gap, sd * (4.3 + 1.1 * RND.random())); x, y, z = c.P(p, height(m) + QTOP + .012); r = .05 + .09 * RND.random(); a_ = RND.random() * 6; c.m[False].quad(*[(x + r * math.cos(a_ + q), y, z - r * math.sin(a_ + q) * .7) for q in (0, 1.57, 3.14, 4.71)], [MARI, MARI2][j % 2], .10)
     for m in np.arange(c_(.62) + 6, CANDLE1 - 4, 8.0):      # garlands of marigold, wall to wall under the crown

@@ -237,3 +237,39 @@ def floats(far):      # little paper boats, each with a candle, let out on the o
     for i in range(5):
         a = i * 2.4; r = .35 + .42 * i; x, z = r * math.cos(a), r * math.sin(a); c = PAPER[i % len(PAPER)]; m.box(x, .0, z, .34, .10, .34, c, yaw=a); m.box(x, .10, z, .20, .30, .20, '#ffd9a0', yaw=a, glow=.95); far or m.box(x, .40, z, .24, .03, .24, c, yaw=a)
     return m
+
+
+@thing('fe_meta', reach=1800, glow=[22, '#ffd09a', 1.0, 7])
+def finisharch(far):      # the finish: a great arch of marigolds over road and pavements, cut paper under its crown, META in lamps above, a chequered line on the setts
+    m = V(940); R0, TOP = 7.6, 9.6; n = 46 if far else 150
+    for s in (-1, 1): m.box(s * R0, -.2, 0, 1.3, 1.1, 1.3, '#c2a688', gloss=CUT); m.box(s * R0, .9, 0, 1.46, .14, 1.46, PALE); [m.rod((s * R0 + e, .9, 0), (s * R0 + e, 5.2, 0), .07, .07, 4, '#7a5a3a') for e in (-.22, .22)]
+    for i in range(n):
+        a = i / (n - 1) * 2 - 1; s = 1 if a > 0 else -1; q = abs(a); x, y = (s * R0, 1.0 + (1 - q) / .36 * 4.3) if q > .64 else (R0 * math.sin(a / .64 * math.pi / 2), 5.3 + (TOP - 5.3) * math.cos(a / .64 * math.pi / 2)); r = .52 if far else .27 + .09 * m.R.random()
+        for j in range(1 if far else 3): b = m.R.random() * 6.283; m.ball(x + math.cos(b) * .27 * (not far), y + math.sin(b) * .27 * (not far), 0 if far else (j - 1) * .30, r, [MARI, MARI2, '#e8761a', MARI, MAGENTA][m.R.integers(5)], 4 if far else 6, .09)
+    m.box(0, TOP + .35, 0, 6.2, 1.75, .16, '#3a1f3f'); F = {'M': ['10001', '11011', '10101', '10001', '10001'], 'E': ['11111', '10000', '11110', '10000', '11111'], 'T': ['11111', '00100', '00100', '00100', '00100'], 'A': ['01110', '10001', '11111', '10001', '10001']}
+    for sd in (-1, 1):
+        for k, ch in enumerate('META'):
+            for r, line in enumerate(F[ch]):
+                for c, v in enumerate(line):
+                    if v == '1': x = sd * (-2.12 + k * 1.42 + (c - 2) * .24); m.box(x, TOP + 1.62 - r * .26, sd * .10, .19, .21, .05, '#ffc860', glow=.95)
+    bunting(m, -5.6, 5.6, 8.0, 0, 8 if far else 11, .55, 1.15)
+    for i in range(20):
+        for j in range(3): m.quad((-4 + .4 * i, .030, -.6 + .4 * j), (-3.6 + .4 * i, .030, -.6 + .4 * j), (-3.6 + .4 * i, .030, -.2 + .4 * j), (-4 + .4 * i, .030, -.2 + .4 * j), '#f4efe6' if (i + j) % 2 else '#26222a', both=True)
+    return m
+@thing('st_farolito', reach=520, glow=[13, '#ffdcb8', .62, 3.7])
+def farolito(far): return farol(far)      # the same lamp out of town: a weaker, whiter light, or the grass under it glares
+@thing('st_tapia', 6, .8, 1200, foot=1)
+def gardenwall(far):      # a garden wall between two houses: limewash, a tiled cap, bougainvillea and trees looking over it
+    m = V(942); m.paint(lambda: m.box(0, -1.2, .3, 6.04, 3.9, .4, '#ffffff')); m.box(0, -1.2, .3, 6.08, 1.7, .5, CANT2, 0, 0, CUT); m.box(0, 2.7, .3, 6.1, .16, .62, '#b8603c')
+    for i in range(5 if far else 20): x = m.R.uniform(-2.9, 2.9); m.ball(x, 2.9 - .9 * m.R.random() ** 2, .02 + .5 * m.R.random(), (.62 if far else .24) + .16 * m.R.random(), [LEAF, MAGENTA, tint(LEAF, 1.2), MAGENTA][i % 4], 5, .04)
+    for x in (-1.9, 1.6): m.rod((x, 0, 1.6), (x + .2, 3.4, 1.7), .10, .07, 5, '#6a4a34'); [m.ball(x + m.R.uniform(-.7, .7), 3.9 + m.R.uniform(-.4, .8), 1.7 + m.R.uniform(-.5, .5), m.R.uniform(.6, .95), tint(LEAF, m.R.uniform(.7, 1.1)), 5 if far else 6) for _ in range(3 if far else 6)]
+    return m
+@thing('gs_callejon', 4.6, 15, 900, glow=[10, '#ffc888', 1.0, 3.2])
+def alley(far):      # a stepped alley up between two houses: lamps on wires, pots, two balconies that nearly touch, a small altar at its end
+    m = V(943); n = 12
+    for i in range(n): z = 1.15 * i; m.box(0, -2.5, z + .6, 4.7, 2.5 + .24 * i + .02, 1.2, tint('#a89680', .94 + .05 * (i % 3)), 0, 0, CUT)
+    m.paint(lambda: m.box(0, 0, 14.2, 4.8, 9.2, .5, '#ffffff')); m.F(-.75, .75, 2.75, 5.0, 13.88, '#5a3422'); m.F(-.6, .6, 5.9, 7.4, 13.88, GLOW_, .85)
+    for z, y in ((2.4, 5.4), (6.0, 6.0), (9.6, 6.6)): m.rod((-2.2, y + .3, z), (2.2, y + .3, z), .012, .012, 3, '#2a2622'); [m.ball(x, y, z, .10, '#ffb75a', 4 if far else 6, .95) for x in np.linspace(-1.7, 1.7, 5)]
+    for i, z in enumerate((.8, 3.4, 5.6, 8.0, 10.4, 12.2)): s = 1 if i % 2 else -1; h = .24 * int(z / 1.15) + .02; m.lathe(s * 1.85, h, z, [(.18, 0), (.26, .4)], 6, '#a85a36'); far and m.ball(s * 1.85, h + .6, z, .32, [MARI, MAGENTA][i % 2], 5, .05); far or marigolds(m, s * 1.85, h + .45, z, .5, .5, 14, .22)
+    for s in (-1, 1): m.turned(lambda: (balc(m, 0, 0, 2.4, far, 1.0), figure(m, 0, .02, -.55, 1.0, ['#d8327a', '#f3ead8'][s > 0], skirt='#3a2a5a' if s < 0 else None, arms='hold', hold='flowers' if s < 0 else None, far=far)), s * 2.25, 4.4, 90 * s, 4.1)
+    marigolds(m, 0, 2.7, 13.2, 1.6, .8, 6 if far else 26, .2); [candle(m, x, 2.66, 12.9, .3, .045, far) for x in (-.7, -.35, 0, .35, .7)]; return m

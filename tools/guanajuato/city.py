@@ -49,9 +49,12 @@ def pts(a, b, d, step=3): return [tuple(off(m, d)) for m in np.arange(a, b + .1,
 
 def slope(x, y): return np.array(((surface(x + 8, y) - surface(x - 8, y)) / 16, (surface(x, y + 8) - surface(x, y - 8)) / 16))
 VIEW = Polygon([tuple(off(m, -8)) for m in range(LOOKOUT - 330, LOOKOUT + 30, 10)] + [tuple(off(m, -46)) for m in range(LOOKOUT + 20, LOOKOUT - 331, -10)]).buffer(0)      # (nothing tall right under the lookout's parapet)
+ALLEYS = ((K(330), 1), (K(500), -1), (K(1930), 1), (K(2120), -1), (K(2430), 1), (K(2600), 1), (K(7180), -1), (K(7420), 1))      # metre, side
 def lay():
     if ITEMS: return ITEMS
     n = {}
+    for m, sd in ALLEYS:      # stepped alleys kept free between the houses
+        p, f = off(m, sd * (7.0 if not K(2320) < m < K(2900) else 6.0)), -rd.right(m) * sd; g = foot(p, f, 4.5, 15); G.add(g); put('gs_callejon', p, f, y=height(m) + T_)
     for a, q, W, D, h in (('gs_basilica', BASILICA, 30 * BIG, 52 * BIG, 2021.0), ('gs_theatre', THEATRE_, 34, 40, 2020.85), ('gs_market', MARKETHALL, 62, 26, 2006.75)):
         G.add(foot(*q, W, D, 1))
         if a in forms.THINGS and a != 'gs_basilica': put(a, *q, y=h)      # (the basilica is lit from foot to tower as the rider comes out of the second tunnel, so it has a batch of its own: life.py 'lampRise')
@@ -65,6 +68,11 @@ def lay():
     n['climb'] = row(pts(K(2325), LOOKOUT - 340, 6.4), -1, FR[:4] + FR[5:9] + HI[:4], seed=5, road=5.9) + row(pts(K(2325), K(2620), -6.4), 1, FR[:4] + HI, seed=6, road=5.9)
     n['gardens'] = row(pts(K(7010), SUNK[1][0], -7.3), 1, FR + HI[:3], seed=7) + row(pts(K(7010), SUNK[1][0], 7.3), -1, FR + HI[:3], seed=8)
     n['villas'] = row(pts(K(5880), K(6990), -11), 1, FR[:9], seed=9, gap=13, road=9) + row(pts(K(5880), K(6990), 11), -1, FR[:9], seed=10, gap=15, road=9)
+    n['walls'] = 0
+    for sd in (-1, 1):      # garden walls from house to house among the villas
+        for m in np.arange(K(5890), K(6990), 6.05):
+            p, f = off(m, sd * 11.2), -rd.right(m) * sd; g = foot(p, f, 6.0, .8)
+            if not G.hit(g, .9) and ROAD.distance(g) > 9 and abs(surface(*p) - height(m)) < 2.6: put('st_tapia', p, f, y=height(m) + .02, paint=PAINT[int(m) % len(PAINT)]); G.add(g); n['walls'] += 1
     for m, d in ((K(3560), -13), (K(6720), 14)):
         p, f = off(m, d), -rd.right(m) * np.sign(d); g = foot(p, f, 16, 31, 1)
         if 'gs_church' in forms.THINGS and not G.hit(g) and ROAD.distance(g) > 7: put('gs_church', p, f, y=max(height(m) - .4, surface(*p))); G.add(g)

@@ -3,7 +3,7 @@ import math, random
 import numpy as np
 from shapely.geometry import Point, Polygon
 from . import land, plan, rd
-from .city import G, N8, SIZE, dist_open, slope
+from .city import ALLEYS, G, N8, SIZE, dist_open, slope
 from .land import BASILICA, MARKETHALL, THEATRE_, foot, surface
 from .rd import K, CANDLE0, CANDLE1, DAM, END, GARDENS, LOOKOUT, MARKET, MID0, MID1, PASEO, RAVINE, RIDGE, ROAD, SUNK, THEATRE, UNDER0, UNDER1, at, find, height, off, over, way
 from .ways import TW, c_, u_
@@ -21,6 +21,7 @@ def stand(api):
         p = off(m, d)
         if not free(p, r, road): return False
         beside(asset, m, d, face, foot=True, **o); claim(p, r); return True
+    for m, sd in ALLEYS: claim(off(m, sd * 6.0), 2.7); claim(off(m, sd * 5.2), 2.2)      # nothing stands before an alley's steps
     # ---- the square: altars, candles in circles, the great lady, tables under the laurels
     b, f = np.array(BASILICA[0], float), N8(BASILICA[1]); t = np.array((-f[1], f[0])); OWN.add(foot(b, f, 40, 69, 2)); OWN.add(Polygon([b + f * 8 + t * 24, b + f * 8 - t * 24, b + f * 21 - t * 20, b + f * 21 + t * 27])); sq = land.SQUARE.buffer(-1.5); Y = 2020.06
     put('fe_altar3', b + f * 17 + t * 12, f, y=Y, foot=True); put('fe_altar1', b + f * 16 - t * 12, f, y=Y, foot=True); put('fi_lady', b + f * 13 + t * 21, N8(f - .4 * t), y=Y, foot=True, scale=1.1)
@@ -51,7 +52,7 @@ def stand(api):
     for a, e, gap in ((4, SUNK[0][0], 21), (SUNK[0][1], K(2320), 21), (K(7000), SUNK[1][0], 24), (SUNK[1][1] + 4, END - 4, 17)):
         for i, m in enumerate(np.arange(a, e, gap)): sd = 1 if i % 2 else -1; free(off(m, sd * 6.0), .3, 5.4) and beside('st_farol', m, sd * 6.0, 'along')
     for i, m in enumerate(np.arange(K(2330), K(3420), 27)): sd = 1 if i % 2 else -1; beside('st_farol', m, sd * 5.05, 'along') if not LOOKOUT - 330 < m < LOOKOUT + 30 or sd > 0 else None
-    for i, m in enumerate(np.r_[np.arange(K(3430), K(4960), 40), np.arange(K(5790), K(7000), 25)]): beside('st_farol', m, (1 if i % 2 else -1) * 5.05, 'along')
+    for i, m in enumerate(np.r_[np.arange(K(3430), K(4960), 28), np.arange(K(5790), K(7000), 25)]): beside('st_farolito' if m < K(5870) else 'st_farol', m, (1 if i % 2 else -1) * 5.05, 'along')
     for i, m in enumerate(np.arange(K(5860), K(6980), 56)): put('st_string', at(m), way(m), y=height(m))
     for a, e, gap in ((UNDER0 + 4, MID0 - 2, 11), (MID0 + 6, MID1 - 4, 14), (MID1 + 5, UNDER1 - 2, 11), (SUNK[0][0] + 24, UNDER0 - 6, 14), (UNDER1 + 8, SUNK[0][1] - 20, 14), (CANDLE0 + 4, c_(.30) - 4, 15), (SUNK[1][0] + 18, CANDLE0 - 3, 9), (c_(.62) + 6, CANDLE1 - 3, 22)):
         for i, m in enumerate(np.arange(a, e, gap)): sd = 1 if i % 2 else -1; beside('tn_lamp', m, sd * (TW - .02), 'road')
@@ -60,13 +61,16 @@ def stand(api):
     for a, e in ((UNDER0 + 6, MID0 - 4), (MID1 + 6, UNDER1 - 4)):      # the first sunk street keeps the feast too: fewer candles, cut paper under the crown
         for i, m in enumerate(np.arange(a, e, 12.5)): beside('tn_glow', m, (1 if i % 2 else -1) * (TW - .55), 'road', foot=True)
         for i, m in enumerate(np.arange(a + 20, e - 8, 34)): put(f'st_papel{i % 3}', at(m), way(m), y=height(m) - 1.6)
-    for i, m in enumerate(np.arange(CANDLE0 - 150, CANDLE0 - 3, 8)): beside('tn_glow', m, (1 if i % 2 else -1) * (TW - .35 if m > SUNK[1][0] + 10 else 6.75), 'road', foot=True)      # (the procession's way is laid with candles, or its people are only shadows)
+    for i, m in enumerate(np.arange(CANDLE0 - 222, CANDLE0 - 3, 4.6)): beside('tn_glow', m, (1 if i % 2 else -1) * (TW - .35 if m > SUNK[1][0] + 10 else 6.75), 'road', foot=True)      # (the procession's way is laid with candles, or its people are only shadows)
     # ---- over the street: cut paper in the centre and the market, lamps on wires by the gardens; marigold arches where a chapter begins
     for i, m in enumerate(np.arange(K(118), SUNK[0][0] - 20, 17)): put(f'st_papel{i % 3}' if i % 4 != 3 else 'st_string', at(m), way(m), y=height(m))
     for i, m in enumerate(np.arange(SUNK[0][1] + 30, K(2310), 15)): put(f'st_papel{i % 3}' if i % 3 != 2 else 'st_string', at(m), way(m), y=height(m))
     for i, m in enumerate(np.arange(K(7030), SUNK[1][0] - 10, 24)): put('st_string' if i % 3 != 1 else f'st_papel{i % 3}', at(m), way(m), y=height(m))
     for m in np.arange(c_(.30) + 12, c_(.62) - 6, 14): put(f'st_papel{int(m) % 3}', at(m), way(m), y=height(m) - 1.35)
     for m in (SUNK[0][1] + 14, 2322, 5000, 7008, SUNK[1][0] + 8): put('fe_arch', at(m), way(m), y=height(m) + .1)
+    for i, m in enumerate(np.arange(K(2345), LOOKOUT - 340, 19)): put(f'st_papel{i % 3}' if i % 3 else 'st_string', at(m), way(m), y=height(m))      # the climb dressed too, all the way up
+    for i, m in enumerate(np.arange(K(2340), LOOKOUT - 345, 7.5)): sd = 1 if i % 2 else -1; beside(['st_pots', 'fi_vela', 'fi_kin1', 'st_pots', 'fe_altar2', 'fi_kin3', 'tn_glow'][(i * 5) % 7], m, sd * 5.3, 'road', foot=True, scale=.78) if ROAD.distance(Point(*off(m, sd * 5.3))) > 4.7 else None
+    put('fe_meta', at(END - .4), way(END - .4), y=height(END - .4) - .02)
     # ---- the market street: stalls on both pavements, altars in the doorways, the lady at its head
     n = [0, 0]
     for m in np.arange(SUNK[0][1] + 22, K(2316), 9.5):
@@ -105,8 +109,8 @@ def stand(api):
                 d = R.uniform(near_, wide) if R.random() < .6 else R.uniform(near_, near_ + 3); p = off(m + R.uniform(-2, 2), sd * d); k = R.choice(ks); r = {'tr_laurel': 2.1, 'fe_altar1': 2.2}.get(k, 1.5)
                 if free(p, r, 6.2) and abs(surface(*p) - height(m)) < 3: put(k, p, N8(at(find(*p)) - p), y=surface(*p) + .03, foot=True); claim(p, r + .5)
     for i, m in enumerate(np.arange(K(4920), K(5760), 11)): sd = 1 if i % 2 else -1; q = off(m, sd * 4.95); put('tn_glow', q, -sd * rd.right(m), y=height(m) + T_, foot=True, scale=1.1)
-    for m in np.arange(K(4990), K(5760), 48): put('st_string', at(m), way(m), y=height(m)); [beside('st_farol', m, sd * 7.05 if False else sd * 5.05, 'along') for sd in (-1, 1)]
-    n = 0; ROWS = [('pl_cempa', K(3300), K(3530), (-1, 1)), ('pl_oro', K(3610), K(3790), (-1, 1)), ('pl_cempa', K(3830), K(4060), (-1, 1)), ('pl_tercio', K(4090), K(4210), (1,)), ('pl_cempa', K(4290), K(4500), (-1, 1)), ('pl_tercio', K(4500), K(4620), (-1,)), ('pl_oro', K(4530), K(4700), (1,)), ('pl_cempa', K(4660), K(4880), (-1, 1))]; from .city import foot as _ft
+    for m in np.arange(K(4990), K(5760), 48): put('st_string', at(m), way(m), y=height(m)); [beside('st_farolito', m, sd * 5.05, 'along') for sd in (-1, 1)]
+    n = 0; ROWS = [('pl_cempa', K(3300), K(3530), (-1, 1)), ('pl_oro', K(3610), K(3790), (-1, 1)), ('pl_cempa', K(3830), K(4085), (-1, 1)), ('pl_tercio', K(4088), K(4300), (1,)), ('pl_cempa', K(4290), K(4500), (-1, 1)), ('pl_tercio', K(4500), K(4620), (-1,)), ('pl_oro', K(4530), K(4700), (1,)), ('pl_cempa', K(4660), K(4880), (-1, 1))]; from .city import foot as _ft
     for k, a, e, sds in ROWS:      # the flower fields of the ridge, both sides, a belt of rows that ends where a house or a grave stands
         for sd in sds:
             for d in (9.2, 14.4, 19.6) + ((24.8, 30.0) if sd < 0 else ()):
@@ -144,7 +148,7 @@ def apply(S, api):
             q = rd.xz(*p); H.append({'x': round(q[0], 2), 'z': round(q[1], 2), 'y': round(max(surface(*p), 2020.0) + .06, 2), 'yaw': round(Q.uniform(-3.1, 3.1), 2), 'clip': Q.choice(['look', 'chat', 'idle', 'chat', 'photo'])})
     S['streetPeople']['here'] = H
     # ---- the procession before the second tunnel; petals that light the way inside it on the second lap, and fall in the square
-    S['procession'] = [{'fromM': CANDLE0 - 165, 'toM': CANDLE0 - 6, 'count': 104, 'poles': .55, 'speed': .5, 'lat': [2.75, 3.55], 'side': [4.75, 5.7], 'tops': ['#f3ead8', '#d8327a', '#e8c22e', '#6a3f9a', '#f0901c', '#f7f2e8', '#b0205c', '#2f6a72'], 'bottoms': ['#1e1c20', '#3a2a4a', '#5a2a3a', '#2f3a4a', '#4a2a5a']}]
+    S['procession'] = [{'fromM': CANDLE0 - 225, 'toM': CANDLE0 - 6, 'count': 230, 'poles': .7, 'partM': [60, 28], 'speed': .5, 'lat': [1.0, 3.6], 'side': [4.75, 5.7], 'tops': ['#f3ead8', '#d8327a', '#e8c22e', '#6a3f9a', '#f0901c', '#f7f2e8', '#b0205c', '#2f6a72'], 'bottoms': ['#1e1c20', '#3a2a4a', '#5a2a3a', '#2f3a4a', '#4a2a5a']}]
     S['petalTrail'] = {'fromM': CANDLE0 + 24, 'toM': round(E) - 2, 'perM': 26, 'wideM': 3.7, 'leadM': 48, 'wakeAt': .93, 'k': 1.0}
     S['petals'] = {'zones': [{'fromM': CANDLE1 + 6, 'toM': round(E), 'k': .8}, {'fromM': 0, 'toM': round(K(110)), 'k': .8}], 'colors': ['#f7a42a', '#f0801c', '#ffc24a'], 'count': 620, 'storm': {'fromM': CANDLE1 - 6, 'toM': round(E), 'count': 1500, 'wind': 3.2, 'from': 'left', 'colors': ['#f7a42a', '#f0801c', '#ffc24a'], 'size': 1.1, 'base': .34, 'calm': .4}}
     # ---- the ravine lights up, seen from the lookout on the second lap: lamps from the square outwards, then rockets over it
@@ -158,5 +162,5 @@ def apply(S, api):
     S['lampRise'] = {'flood': [{'kit': 'models/guanajuato/town.json', 'asset': 'gs_basilica', 'at': LL(b), 'y': 2021.0, 'yaw': round(math.degrees(math.atan2(-f[0], f[1])), 1), 'scale': land.BIG, 'highM': 48, 'fromM': CANDLE1 - 60, 'fullM': round(E) - 2, 'k': 2.3, 'rest': .15}], 'lamps': {'fromM': LOOKOUT - 480, 'fullM': LOOKOUT - 60, 'points': [p for _, p in sorted(P)], 'colors': ['#ffc97a', '#ffb658', '#ffdca0', '#ff9a4a'], 'sizeM': 1.0, 'k': 1.15}, 'wakeAt': .72, 'seenToM': 0}
     F = [(-40, 210), (90, 130), (-190, 190), (160, 20), (-320, 240), (20, 300), (-120, 330)]
     S['fireworks'] = {'atM': 20, 'side': 'left', 'lat': 0, 'reachM': 60, 'seconds': 34, 'from': [[*LL(p), round(max(2020, land.ground(*p)) + 14, 1)] for p in F], 'high': [75, 165], 'sizeK': 2.2, 'salvo': 2, 'sparkK': 1.3, 'duringRide': [round(E + LOOKOUT - 330), round(E + LOOKOUT + 260)]}
-    S['kites'] = [{'atM': round(K(3700) + 14 * i), 'side': 'right', 'lat': 16 + 6 * (i % 3), 'upM': 13 + 3 * (i % 4), 'awayM': 34, 'toDeg': 40 + 9 * i, 'sizeM': 2.6, 'paints': [['#d8327a', '#f3ead8'], ['#f0901c', '#6a3f9a'], ['#2f8f8a', '#e8c22e']][i % 3]} for i in range(5)]
+    S['kites'] = [{'atM': round(K(3700) + 14 * i), 'side': 'right', 'lat': 16 + 6 * (i % 3), 'upM': 13 + 3 * (i % 4), 'awayM': 34, 'toDeg': 40 + 9 * i, 'sizeM': 3.8, 'paints': [['#d8327a', '#f3ead8'], ['#f0901c', '#6a3f9a'], ['#2f8f8a', '#e8c22e']][i % 3]} for i in range(5)]
     S['life'] = {'kit': 'wildlife', 'name': 'the hills', 'ravens': 3, 'eagles': 1, 'moments': []}
