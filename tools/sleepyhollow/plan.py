@@ -14,7 +14,7 @@ MOON = (88, 8)      # compass bearing and height, degrees: ahead at the mill pon
 DUSK = 250           # where the last of the sun lies
 
 # x, y, radius of the bend there
-P = [(760, -2760, 0), (520, -2700, 160), (300, -2560, 160), (40, -2590, 170), (-240, -2480, 170), (-520, -2500, 150), (-800, -2360, 170),      # the party, orchards, down to the shore
+P = [(1130, -2850, 0), (960, -2760, 160), (760, -2790, 160), (520, -2700, 160), (300, -2560, 160), (40, -2590, 170), (-240, -2480, 170), (-520, -2500, 150), (-800, -2360, 170),      # the party, orchards, down to the shore
      (-850, -2050, 260), (-780, -1760, 260), (-850, -1440, 260), (-800, -1120, 200),                                                                # the Hudson
      (-700, -800, 150), (-560, -560, 110), (-330, -470, 120), (-60, -520, 140), (180, -660, 140),                                                   # the mill and its pond
      (480, -680, 170), (760, -600, 170), (1060, -640, 170), (1340, -560, 150),                                                                     # village lane and schoolhouse
@@ -48,7 +48,7 @@ turn = lambda a, b: (a - b + 180) % 360 - 180
 SHORE = find(-800, -2360); LEAVE = find(-800, -1120); POND = find(-560, -560); VILLAGE = find(480, -680); SCHOOL = find(1340, -560); TREE = find(1760, -450); KNOLL = find(2150, -210); TOP = find(2330, 330); CHASE = find(1960, 415, find(2330, 330)); BRIDGE = find(300, 40, CHASE)
 CHURCH = np.array((0.0, 0.0))
 # ---- the road's height: [plan metre, height]; a round curve through them
-KEYS = [(0, 37), (300, 38.5), (620, 34), (900, 35.5), (1250, 24), (SHORE - 60, 7), (SHORE + 260, 5), (SHORE + 700, 8.5), (LEAVE - 260, 5.2), (LEAVE + 60, 6.5), (POND - 60, 10), (POND + 330, 10.6), (VILLAGE - 200, 15), (VILLAGE + 60, 22), (VILLAGE + 380, 25), (SCHOOL - 200, 21), (SCHOOL + 40, 25), (TREE, 24), (KNOLL - 260, 29), (KNOLL + 40, 38), (TOP - 60, 45), (TOP + 160, 47),
+KEYS = [(0, 36), (260, 38), (480, 33), (820, 40), (1120, 34), (1360, 37), (SHORE - 390, 24), (SHORE - 60, 7), (SHORE + 260, 5), (SHORE + 480, 5), (SHORE + 720, 11), (LEAVE - 260, 5.2), (LEAVE + 60, 6.5), (POND - 60, 10), (POND + 330, 10.6), (VILLAGE - 200, 15), (VILLAGE + 60, 22), (VILLAGE + 380, 27), (SCHOOL - 220, 19), (SCHOOL + 40, 27), (TREE, 23), (KNOLL - 260, 29), (KNOLL + 40, 38), (TOP - 60, 45), (TOP + 160, 47),
         (CHASE, 45), (CHASE + 420, 38), (CHASE + 800, 31.5), (CHASE + 1200, 24), (BRIDGE - 170, 13.4), (BRIDGE - 26, 9.4), (BRIDGE + 26, 9.4), (BRIDGE + 190, 13), (END - 60, 17), (END + 1, 17.4)]
 def _heights():
     m, h = np.array(KEYS, float).T; y = np.interp(S, m, h); k = 55; w = np.hanning(2 * k + 3)[1:-1]; w /= w.sum(); y = np.convolve(np.pad(y, k, mode='edge'), w, 'valid')

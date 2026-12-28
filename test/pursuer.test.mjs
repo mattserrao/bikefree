@@ -15,4 +15,5 @@ test('he keeps 3 m off, never jumps, never steps back, at any speed and however 
 });
 test('level when the rider eases off, well behind when he works', () => { const at = (P, m) => P.find((q) => q.s > m), m = K.find((q) => q.k === 11).m + 300, easy = at(ride(30, () => .2), m), hard = at(ride(30, () => 1), m); assert.ok(easy.m - easy.s > 0); assert.ok(hard.m - hard.s < -9); });
 test('a foot on the ground goes back as fast as the horse goes on', () => { for (const v of [1.5, 4, 8, 12]) { const S = strideOf(v), r = .5 * S.duty * S.L, dt = .01, dp = v * dt / S.L, a = footAt(.05, S.duty, r, .3), b = footAt(.05 + dp, S.duty, r, .3); assert.ok(Math.abs((a.z - b.z) / dt - v) < .01); assert.equal(a.y, 0); } });
+test('he overtakes every rider and waits beside the bridge, out of the lane', () => { for (const kmh of [15, 30, 45]) for (const f of [.1, 1]) { const P = ride(kmh, () => f), q = P.find((q) => q.s > cfg.rearM); assert.ok(Math.abs(q.m - cfg.haltM) < .1, `${kmh} ${f}: ${q.m}`); assert.ok(q.lat < -5); } });
 test('outside his keys he is nowhere', () => { assert.equal(placeAt(K, 100), null); });

@@ -2,10 +2,10 @@
  "sleepyhollow": [
   {
    "name": "He is behind you",
-   "fromM": 7435.7,
-   "toM": 7560.7,
-   "lat": 41.09379232,
-   "lon": -73.83849825,
+   "fromM": 7833.3,
+   "toM": 7958.3,
+   "lat": 41.0937922,
+   "lon": -73.83849889,
    "topM": 2,
    "maxDeg": 165,
    "backM": 1.5,
@@ -14,11 +14,11 @@
    "outM": 32
   },
   {
-   "name": "The rearing horse",
-   "fromM": 9083.8,
-   "toM": 9199.8,
-   "lat": 41.09059813,
-   "lon": -73.85787921,
+   "name": "He cannot cross",
+   "fromM": 9485.4,
+   "toM": 9593.4,
+   "lat": 41.09059799,
+   "lon": -73.85787981,
    "topM": 2,
    "maxDeg": 165,
    "backM": 1.5,
