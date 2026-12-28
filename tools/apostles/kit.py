@@ -98,7 +98,16 @@ def echidna(lod):
     return M
 
 
-KIT = {'ap_lookout': lookout, 'ap_jetty': jetty, 'ap_anchor': anchor, 'ap_echidna': echidna, 'ap_boat': boat}
+def reeds(lod):
+    """A clump of reed at the marsh's edge, 3 m across: bent stems, brown heads."""
+    M = Mesh(); R = np.random.default_rng(7); G1, G2, HD = map(rgb, ('#6f7a3c', '#a9a05e', '#7a5a38'))
+    for _ in range((64, 30, 14)[lod]):
+        a, r, h, b = R.uniform(0, 6.28), 1.6 * math.sqrt(R.random()), R.uniform(1.3, 2.5), R.uniform(.1, .5); p = np.array((math.cos(a) * r, -.5, math.sin(a) * r)); q = p + (b * .4, h * .6 + .5, b * .1); e = p + (b * 1.3, h + .5, b * .3); c = mix(G1, G2, R.random()); w = (.022, .035, .06)[lod]; M.rod(p, q, w, c * .8, 3); M.rod(q, e, w, c, 3, w * .4)
+        if lod < 2 and R.random() < .6: M.rod(e, e + (.08, .26, .02), .05, HD, 4, .015)
+    return M
+
+
+KIT = {'ap_reeds': reeds, 'ap_lookout': lookout, 'ap_jetty': jetty, 'ap_anchor': anchor, 'ap_echidna': echidna, 'ap_boat': boat}
 
 if __name__ == '__main__':
     A = {}

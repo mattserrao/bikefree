@@ -2,6 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
+import { gunzipSync } from 'node:zlib';
 import { SCENE_FIELDS } from '../js/world/toolbox/scene-schema.js';
 import { puffAt, SwellBursts } from '../js/world/toolbox/effects/swell-bursts.js';
 
@@ -21,6 +22,9 @@ test('only the routes that ask have it, and the field is in the schema', () => {
   assert.ok(SCENE_FIELDS.swellBursts); for (const f of readdirSync(new URL('../routes/scenes/', import.meta.url)).filter((f) => f.endsWith('.json') && !['capepoint.json', 'timanfaya.json', 'apostles.json', 'atlantic.json', 'paine.json', 'chapmans.json', 'bigsur.json', 'vik.json'].includes(f))) assert.ok(!readFileSync(new URL(`../routes/scenes/${f}`, import.meta.url), 'utf8').includes('"swellBursts"'), f);
 });
 
-test('a stack and its surf stand at one place', () => {
-  const st = S.place.filter((p) => /^ap_stack/.test(p.asset)); assert.ok(st.length >= 14); for (const p of st) assert.ok(S.swellBursts.some((b) => b.atM === p.atM && Math.abs(b.right + p.lateralM) < 40), `${p.asset} ${p.atM}`);
+test('every stack of the Twelve Apostles beside the ride has its surf, and the sea is close to the road', () => {
+  const src = readFileSync(new URL('../tools/apostles/stacks.py', import.meta.url), 'utf8'), st = [...src.slice(0, src.indexOf('# the one that falls')).matchAll(/\((\d+), (-\d+), (\d+), (\d+), '/g)].map((m) => m.slice(1).map(Number)); assert.ok(st.length >= 36);
+  for (const [m, r] of st) assert.ok(S.swellBursts.some((b) => b.atM === m && Math.abs(b.right - r) < 30), `${m}`);
+  const names = rocks(S.sculptedRock.file); assert.ok(names.filter((n) => /^cliff\d+_vrachosbeds$/.test(n)).length > 40); assert.ok(names.filter((n) => /^apostles_/.test(n)).length >= 10); assert.equal(names.filter((n) => /^arch/.test(n)).length, 2);
 });
+const rocks = (file) => { const b = gunzipSync(readFileSync(new URL(`../${file}`, import.meta.url))); return JSON.parse(b.subarray(4, 4 + b.readUInt32LE(0)).toString()).rocks.map((r) => r.name); };

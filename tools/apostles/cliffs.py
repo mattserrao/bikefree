@@ -44,7 +44,7 @@ def main():
         # the wall's face: the ground falls away behind the rock that stands before it
         face = ~sea & (c > .5) & (d < SET) & (r > 5); out = np.where(face, np.minimum(out, out * ST(2, SET, d) + (.5 + 1.8 * (foot > 6)) * (1 - ST(2, SET, d))), out)
         # the Gellibrand's marsh between the hills and the dunes: still water on the land's side, islands of reed in it
-        m2 = np.where(m < 940, r * 0 + 1, side > 0); wet = (m > 120) & (m < 4240) & m2.astype(bool) & (r > 11) & (hh < 3.6) & ~(sea & (m > 900)); isl = np.sin(X / 37 + 1.7 * np.sin(Z / 53)) * np.sin(Z / 31 + 1.4 * np.sin(X / 47)) + .3 * np.sin(X / 13 + Z / 17); shore = 19 + 6 * np.sin(m / 61.) + 4 * np.sin(m / 23. + 1); deep = np.where(isl > .52, .55, -1.3 + .9 * ST(.2, .52, isl)); w2 = ST(shore - 9, shore + 7, r) * ST(120, 260, m) * ST(4240, 4080, m) * ST(3.4, 2.4, hh)
+        m2 = np.where(m < 940, r * 0 + 1, side > 0); wet = (m > 120) & (m < 4240) & m2.astype(bool) & (r > 11) & (r < 420) & (hh < 5.2) & ~(sea & (m > 900)); isl = np.sin(X / 37 + 1.7 * np.sin(Z / 53)) * np.sin(Z / 31 + 1.4 * np.sin(X / 47)) + .3 * np.sin(X / 13 + Z / 17); shore = 19 + 6 * np.sin(m / 61.) + 4 * np.sin(m / 23. + 1); deep = np.where(isl > .52, .55, -1.3 + .9 * ST(.2, .52, isl)); w2 = ST(shore - 9, shore + 7, r) * ST(120, 260, m) * ST(4240, 4080, m) * ST(5.2, 4.4, hh)
         out = np.where(wet, np.minimum(out, out + (deep - out) * w2), out)
         for a, b, R in rocks: e = np.hypot(X - a, Z - b); n = e < R + 60; out[n] = np.where(sea[n] , np.maximum(out[n], np.minimum(.35 - np.maximum(e[n] - R, 0) * .16, .35)), out[n])
         o[q] = out; return o.reshape(np.shape(h))
