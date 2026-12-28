@@ -4905,6 +4905,15 @@ Second route of the list. One session, no subagents. Scripts: `tools/london/` (g
 - **New, off unless a scene asks:** `iceBreaks`, `groundMesh.abreast` (no land through the walls of steep stacked legs), `iceTongues[].fineM`, `crackK`, `bandK`, `raceDay.kom[].arch: false`. Black-nosed sheep, marmots, broken granite and a cattle grid in `tools/furka/street_kit.py`.
 - Review 22/30 before its fixes, own score 27/30 after them. **Left:** the falling ice stands out little from the wall behind it, the brook at km 4.9 looks a bit flat, 1.2 km without anything large in the ride check (it does not count the walls).
 
+## v1.172.0 — Monaco: the second polish (branch `monaco-polish-test`, PR #416, 28 Dec)
+
+- Accepted by the owner on 28 Dec 2026. Lap 1 rides in warm late-afternoon gold; from the fifth lap on the streets are wet and mirror boards, shop windows, riders and fireworks. The finish camera looks over the harbour. Barriers carry invented sponsors, race posters and bikefree's own boards. Shops by trade with goods in the window, gardens at the Casino, lawns from the Hairpin to Portier, a Ferris wheel, carousel, bandstand and stalls on the quay, better yachts, pits, tunnel and palms. The line, distance and timed climbs are unchanged.
+- **Changes every route:** the fine rills on bare slopes (`js/engine/ground.js`) fade out between 260 m and 1 km; they were the ribs on far mountains. Compared with main on Tichka (20, 44 km) and Jebel Jais (8, 16 km): no visible harm.
+- **New, off unless a scene asks:** `road.rubber` (tyre marks and a racing line in the asphalt), `cityBlocks.mirror.view` (`js/engine/road-mirror.js`: a wet road that truly mirrors, not on Light), `sea.mirror` keys `every`, `farM`, `small` in `routes.js`, `FarCut` in `core/mirror-view.js`.
+- Models about 3.8 MB zipped (the owner's limit for this route: 5 MB).
+- **Frame rate on an M4 Air** (High, 1080p, no cap, against main): the dry lap about the same (50, 41, 39 fps for 50, 43, 40), the wet last lap 4–16 % slower, worst at 2,450 m.
+- **Left:** 2,450 m on the last lap; the road's mirror leaves out the crowd in the stands. **Not checked:** a visible window's frame rate, Balanced and Light, a full six-lap race, a real phone.
+
 ## v1.171.1 — the velodrome's screens show times and figures (branch `velodrome-screens-test`, 28 Dec)
 Owner: "change the TVs to not be live. They're causing massive stuttering." The live pictures drew the hall a second time every fourth frame, so every fourth frame was long; an average hid it. The great screens and the clock now show the lap, last, best, power and laps to go in the broadcast picture too; the slow replay on them is gone with the cameras (`velodrome/live.js`). The TV cameras for your own view stay (they draw nothing twice). The boards' sheets go to the graphics card one at a time, and only when they change.
 
