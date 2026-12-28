@@ -76,8 +76,8 @@ def apply(S, api):
     for m in (12078, 12136, 12196, 12262, 12330, 12392, 12452): group(m, 8.2, 4, 1.1, ('look', 'phone', 'cheer', 'look'), to=(-1500, 285))
     for m in range(14620, 14700, 9): [group(m, sd * 10.2, 3, 1.2, ('look', 'phone', 'look'), y=height(m) + .16, to=off(m, sd * 60)) for sd in (-1, 1)]
     for i in range(16): a_ = i / 16 * 6.283; p = np.array((fx, fy)) + 50 * np.array((math.cos(a_), math.sin(a_))); m = find(*p, 16300, END); [group(m, float((p - at(m)) @ rd.right(m)), 4, 2.2, ('look', 'phone', 'cheer', 'look'), y=5.12, to=(fx, fy))]
-    group(8380, 6.9, 7, 1.5, ('look', 'idle', 'cheer'), to=off(8380, 7.6)); group(10362, 7.2, 5, 1.0, ('chat', 'idle', 'phone'))
+    group(8377.6, 6.2, 4, .8, ('look', 'idle', 'cheer'), to=off(8380, 7)); group(8383, 5.9, 3, .6, ('look', 'cheer'), to=off(8380, 7)); group(8380.7, 6.9, 1, .05, ('idle',)); group(9318.6, -6.6, 1, .1, ('idle',)); group(10400.5, 6.9, 4, .7, ('chat', 'idle', 'phone'))
     S['streetPeople']['here'] = H
-    S['groundFlocks'] = [{'atM': 9320, 'side': 'left', 'lat': 9.5, 'count': 46, 'spreadM': 7, 'riseM': 11}, {'atM': 1300, 'side': 'right', 'lat': 24, 'count': 26, 'spreadM': 10, 'riseM': 14}, {'atM': 4560, 'side': 'right', 'lat': 26, 'count': 30, 'spreadM': 12, 'riseM': 13}]
+    S['groundFlocks'] = [{'atM': 9325, 'side': 'left', 'lat': 6.6, 'count': 40, 'spreadM': 3.4, 'riseM': 11}, {'atM': 1300, 'side': 'right', 'lat': 24, 'count': 26, 'spreadM': 10, 'riseM': 14}, {'atM': 4560, 'side': 'right', 'lat': 26, 'count': 30, 'spreadM': 12, 'riseM': 13}]
     S['life'] = {'kit': 'coast', 'name': 'the lakefront', 'gulls': 14, 'moments': []}
     S['road']['floorM'] = [FR[0], FR[1]]

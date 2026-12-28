@@ -257,6 +257,10 @@ def quays():
                     if ROAD.distance(mid) < 9.5: h_ = min(height(rd.find(mid.x, mid.y)) - .9, 5.6 if not up else 99); t0 = t1 = h_      # under a bridge the wall stays below its deck
                     Q = lambda p, e, h: c.P(p + o * e, h); n += 1
                     c.look(w, Q(a_, 0, -1.5), Q(b_, 0, -1.5), Q(b_, 0, .45), Q(a_, 0, .45), '#4f5a50'); c.look(w, Q(a_, 0, .45), Q(b_, 0, .45), Q(b_, 0, t1 - .35), Q(a_, 0, t0 - .35), LIME2); c.look(w, Q(a_, .16, t0 - .38), Q(b_, .16, t1 - .38), Q(b_, .16, t1), Q(a_, .16, t0), LIME); c.look(UP, Q(a_, .16, t0), Q(b_, .16, t1), Q(b_, -1.3, t1), Q(a_, -1.3, t0), LIME)
+                    if up and ROAD.distance(mid) > 9.5:      # the river walk goes right up to the wall, an iron rail on it
+                        c.look(UP, Q(a_, -1.2, t0 - .03), Q(b_, -1.2, t1 - .03), Q(b_, -6, t1 - .03), Q(a_, -6, t0 - .03), '#a09a8c'); L_ = math.dist(a, b); k_ = max(1, round(L_ / 2.6))
+                        for y_ in (.52, 1.0): c.look(-np.array(w), Q(a_, -.3, t0 + y_), Q(b_, -.3, t1 + y_), Q(b_, -.3, t1 + y_ + .07), Q(a_, -.3, t0 + y_ + .07), '#33413a'); c.look(w, Q(a_, -.24, t0 + y_), Q(b_, -.24, t1 + y_), Q(b_, -.24, t1 + y_ + .07), Q(a_, -.24, t0 + y_ + .07), '#33413a')
+                        for i_ in range(k_): q_ = a_ + (b_ - a_) * i_ / k_ - o * .27; c.slab(q_, u, t0 + (t1 - t0) * i_ / k_, .09, 1.1, .09, '#33413a', far=False)
                     if kd == 'r' and not up and ROAD.distance(mid) > 9.5:      # a paved quay along the wall, so that no lawn hangs over it
                         c.look(UP, Q(a_, -1.3, t0 - .05), Q(b_, -1.3, t1 - .05), Q(b_, -9.5, t1 - .05), Q(a_, -9.5, t0 - .05), '#a09a8c')
                         if low: c.look(w, Q(a_, -9.4, 3.3), Q(b_, -9.4, 3.3), Q(b_, -9.4, 5.7), Q(a_, -9.4, 5.7), LIME2); c.look(UP, Q(a_, -9.3, 5.7), Q(b_, -9.3, 5.7), Q(b_, -12, 5.7), Q(a_, -12, 5.7), LIME)

@@ -201,3 +201,31 @@ def news(far):
     for i in range(0 if far else 12): x, y = -.86 + .34 * (i % 6), 1.0 + .55 * (i // 6); m.F(x - .13, x + .13, y, y + .42, -.69, ['#c8463a', '#f4efe0', '#2f6f96', '#e2b04a', '#7a4a6a'][i % 5], .25)
     m.box(0, 0, -.9, 2.2, .8, .5, '#3c6a58'); far or [m.box(-.8 + .4 * i, .8, -.9, .3, .14, .4, '#efe9da') for i in range(5)]; return m
 thing('st_news', reach=260, glow=[6, '#ffd09a', .6, 2])(news)
+
+
+# ---- the finds: a bass player's pitch, the pigeon man's bench, the stage door, the heron
+def bass(far):
+    """a double bass on its spike beside a stool, an open case with coins, a lamp on a wire"""
+    m = V(21); w = '#a8562c'; n = 7 if far else 14
+    for y, r in ((.62, .42), (1.18, .32)): m.lathe(0, y, -.02, [(r, 0), (r + .02, .06), (r + .02, .22), (r, .28)], n, w, axis=(0, 0, 1))
+    m.box(0, .75, .12, .5, .45, .27, tint(w, .95)); m.box(0, 1.3, .06, .09, .85, .09, '#2c2420'); m.lathe(0, 2.15, .06, [(.07, 0), (.09, .1), (.04, .22)], 6, '#6a3a22'); m.box(0, 0, .12, .04, .3, .04, '#c9ced1'); far or [m.box(x, .55, -.05, .012, 1.6, .012, '#f0e6d0') for x in (-.045, -.015, .015, .045)]
+    m.box(1.15, 0, -.75, 1.5, .16, .6, '#2f2a28'); m.box(1.15, .16, -.75, 1.36, .03, .46, '#8c2c30'); far or [m.lathe(.7 + .17 * i, .19, -.8 + .07 * (i % 3), [(.05, 0), (.05, .015)], 6, '#ffd45a', glow=.2) for i in range(6)]
+    m.lathe(-1.0, 0, .2, [(.2, 0), (.2, .7), (.24, .74), (.24, .8)], 8, '#6a4a34'); m.lathe(1.9, 0, .4, [(.16, 0), (.03, .05), (.03, 2.3)], 6, '#2c2c30'); m.ball(1.9, 2.45, .4, .2, '#ffe0a0', 7, glow=1); return m
+thing('fd_bass', reach=420, glow=[8, '#ffd090', 1.1, 2.3])(bass)
+def bench(far):
+    """the pigeon man's bench, his bag of seed, birds on its back"""
+    m = V(22); [m.box(0, .45 + .0 * i, -.18 + .13 * i, 1.9, .05, .1, '#8a5c38') for i in range(4)]; [m.box(0, .66 + .15 * i, .3, 1.9, .1, .05, '#8a5c38') for i in range(3)]; [m.box(x, 0, .05, .08, .45, .6, '#2f3a36') for x in (-.8, .8)]; m.box(.6, .5, 0, .34, .4, .24, '#c9a86a')
+    for i in range(0 if far else 9): x, y, z = ((-.8 + .27 * i, 1.08, .3) if i < 5 else (-1.5 + .7 * (i - 5), .02, -.9)); g = ['#8a94a0', '#a8aeb6', '#d8d8d6'][i % 3]; m.lathe(x, y + .1, z - .12, [(.02, -.1), (.075, 0), (.07, .14), (.02, .3)], 6, g, axis=(0, .15, 1)); m.ball(x, y + .22, z - .13, .05, '#5a7a6e', 6)
+    return m
+thing('fd_bench', reach=300)(bench)
+def stagedoor(far):
+    """a brick porch with a green door ajar, a lamp in a cage and two painted words"""
+    from .sights import _words
+    m = V(23); m.box(0, 0, .45, 3.6, 4.4, 1.1, '#8c4c40'); m.box(0, 4.4, .4, 3.9, .22, 1.4, LIME); m.F(-.95, .95, .12, 2.75, -.12, '#ffd9a0', .7); m.box(-.5, .12, -.2, .92, 2.6, .08, '#3f6a58'); m.box(1.25, .12, -.55, .08, 2.6, .9, '#3f6a58'); m.box(0, 0, -.5, 2.6, .14, 1.0, '#a39e93')
+    m.F(-1.45, 1.45, 3.0, 3.75, -.13, '#f4ead0', .55); far or _words(m, 'STAGE DOOR', 0, 3.17, -.17, .42, 2.6, '#8c2c30'); m.rod((0, 4.1, -.1), (0, 4.1, -.7), .03, .03, 5, '#2c2c30'); m.ball(0, 3.98, -.7, .17, '#ffe6b0', 7, glow=1); return m
+thing('fd_door', reach=420, glow=[10, '#ffd090', 1.1, 3.6])(stagedoor)
+def heron(far):
+    """a grey heron on an old mooring post"""
+    m = V(24); n = 6 if far else 10; m.lathe(0, -3, 0, [(.26, 0), (.24, 4.7), (.05, 4.78)], n, '#5a4636'); y = 1.78; g = '#a4b0ba'
+    [m.box(x, y, 0, .035, .62, .035, '#c8a45a') for x in (-.07, .07)]; m.lathe(0, y + .74, .3, [(.02, -.12), (.15, .05), (.2, .3), (.13, .6), (.03, .8)], n, g, axis=(0, .32, -1)); m.lathe(0, y + .9, -.42, [(.09, 0), (.055, .25), (.05, .6), (.06, .7)], n, '#e8ecee', axis=(0, 1, .12)); m.ball(0, y + 1.65, -.36, .09, '#e8ecee', 7); m.box(0, y + 1.69, -.3, .05, .05, .3, '#22262c'); m.lathe(0, y + 1.64, -.42, [(.035, 0), (.004, .42)], 5, '#e2a63c', axis=(0, -.12, -1)); return m
+thing('fd_heron', reach=420)(heron)

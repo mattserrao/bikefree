@@ -133,6 +133,9 @@ def lay():
         for m in np.arange(14, C.len - 8, 46):
             z = C.off(m, 3.2)
             if ROAD.distance(Point(*z)) > 14: put('st_lamp', z, C.u, C.h(m) - .1)
+    # ---- the finds
+    beside('fd_bass', 8380, front(8380, 1) - 1.5); beside('fd_bench', 9320, -(front(9320, -1) - 1.3)); beside('fd_door', 10398, front(10398, 1) - .6)
+    m = 12348; put('fd_heron', off(m, ways.bank(m) + 2.2), way(m), 0)
     # ---- keepers' houses at the bridges
     a, b = ways.DECK['michigan']; w = ways.half(MBRIDGE) + ways.walk(MBRIDGE, 1) + 3.7
     for m in (a - 3, OVER - 24):
