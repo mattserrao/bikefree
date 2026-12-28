@@ -22,6 +22,7 @@ class M(_V):
     def __init__(s, seed=1): super().__init__(seed); s.lamps = []; s.stage = 0      # (stage: the lap on which what is drawn next is lit for the first time, 0-2)
     def tube(s, P, col, w=.09, prog=STILL, ph=0, phm=.05, pw=1, close=False): s.lamps.append((0, col, prog, ph, phm, w, 0, pw, [tuple(map(float, p)) for p in (list(P) + [P[0]] if close else P)], s.stage))
     def bulbs(s, P, col, gap=.8, w=.13, prog=RUN, ph=0, phm=.11, pw=1, close=False): s.lamps.append((1, col, prog, ph, phm, w, gap, pw, [tuple(map(float, p)) for p in (list(P) + [P[0]] if close else P)], s.stage))
+    def box(s, x, y, z, w, h, d, col, glow=0, gloss=0, yaw=0): super().box(x, y, z, w, h, d, col, **{k: v for k, v in (('glow', glow), ('gloss', gloss), ('yaw', yaw)) if v})      # (the older form reads the first number after the colour as a turn)
     def tris(s, T, col, prog=STILL, ph=0, pw=1): s.lamps.append((2, col, prog, ph, 0, 0, 0, pw, [tuple(map(float, p)) for t in T for p in t], s.stage))
     def word(s, text, x, y, z, high, col, font='black', edge=None, prog=STILL, ph=0, pw=.8, wide=None, face=-1, turn=0, down=False, track=.06):
         """lit letters on a face at z, their middle at x, their foot at y; edge: a tube round each. turn: the face turned about the vertical (degrees), as for a sign that looks up the road. down: one under the other"""

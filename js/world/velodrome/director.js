@@ -4,11 +4,13 @@
 //   nextShot(s, last, k)       which picture follows at track metre s: 'front' | 'over' | 'side' | 'low'     pure
 //   new Director(world)        .mode null | 'finish' | 'tv' · finish(seconds) · aim(rider, flat, dt) puts world.camera, returns { focus, aper }
 import * as THREE from '../../../vendor/three.js';
-import { trackAt, surfaceAt, LAP_M, BRIDGE_S, TRACK } from '../../velodrome/track.js';
-import { CUTS } from './live.js';
+import { trackAt, surfaceAt, bankAt, LAP_M, BRIDGE_S, TRACK } from '../../velodrome/track.js';
 
 const W = TRACK.width / 2, ORDER = ['front', 'side', 'over', 'low', 'side'], wrap = (x) => ((x % LAP_M) + LAP_M) % LAP_M, near = (s, m) => { const d = Math.abs(wrap(s) - wrap(m)); return Math.min(d, LAP_M - d); };
 export const SHOT = { front: 6.5, over: 6, low: 5.5, side: 9, finishS: 11 };
+/** The trackside cameras: { m (track metre), d (right of the line), h }. Low by the barrier, from the infield as a rule; in the bends' middle high up; one under the tunnel's ceiling. */
+export const CUTS = [[70, 1, 1.5], [150, 1, 2.6], [245, 1, 1.4], [330, 1, 2.0], [430, -1, 1.7], [520, 1, 2.4], [620, 1, 1.5], [715, 1, 2.8], [800, 1, 1.4], [905, -1, 1.7], [992, 0, 3.6]].map(([m, side, h]) => {
+  const turn = bankAt(m).turn || 1, d = side ? side * turn * (W + .75) : 2.9; return { m, d, h }; });
 /** Nothing from above where the bridge or the tunnel's roof is in the way. */
 export function nextShot(s, last, k) { for (let i = 0; i < ORDER.length; i++) { const q = ORDER[(k + i) % ORDER.length]; if (q === last) continue; if (q === 'over' && (near(s, 0) < 95 || near(s, BRIDGE_S) < 95)) continue; return q; } return 'front'; }
 export class Director {
