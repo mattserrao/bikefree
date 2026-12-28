@@ -107,7 +107,62 @@ def reeds(lod):
     return M
 
 
-KIT = {'ap_reeds': reeds, 'ap_lookout': lookout, 'ap_jetty': jetty, 'ap_anchor': anchor, 'ap_echidna': echidna, 'ap_boat': boat}
+def bent(lod, L=6.0):
+    """One bay of the timber bridge's side, 6 m along z, its face to +x: rail, kerb beam, the deck's edge, a raking pile with its braces down into the river. y 0 is the road."""
+    M = Mesh(); W1, W2 = rgb('#8d7a60'), rgb('#6d5c48')
+    for y, h, d in ((1.12, .16, .12), (.66, .12, .07)): M.box((0, y, 0), (d, h, L + .02), W1)
+    for z in ((-3, -1, 1) if lod < 2 else (-3,)): M.box((0, .5, z), (.15, 1.35, .15), W2)
+    M.box((.05, -.10, 0), (.34, .30, L + .02), W1); M.box((.10, -.95, 0), (.22, 1.35, L + .02), W2)
+    for z in (-2.2, 1.0): M.rod((.25, -1.4, z), (1.5, -16, z), .27, W2 * .9, (8, 6, 4)[lod], .32)
+    if lod < 2: M.rod((.45, -3, -2.2), (1.0, -9.5, 1.0), .13, W2, 5); M.rod((.45, -3, 1.0), (1.0, -9.5, -2.2), .13, W2, 5); M.box((.45, -2.6, -.6), (.24, .28, 4.4), W2)
+    return M
+
+
+def stair(lod, H=44.):
+    """Gibson Steps: flights cut and timbered back and forth down the cliff's face, a landing at every turn. The wall behind it is at −z, y 0 the beach, H the top."""
+    M = Mesh(); W1, W2, ST_ = rgb('#a08a68'), rgb('#7a6850'), rgb('#e0c79a'); n = 6; run = 17.; up = H / n
+    for i in range(n):
+        s = 1 if i % 2 else -1; y0, y1 = i * up, (i + 1) * up; k = (22, 11, 4)[lod]; z = 2.2 + .5 * (n - i)
+        for j in range(k): u = (j + .5) / k; M.box((s * (u - .5) * run * -1, y0 + up * u, z), (run / k * 1.1, .26, 3.2), mix(W1, ST_, .3 * (j % 2)))
+        for e in (-1.6, 1.6): M.rod((s * .5 * run, y0 + 1.35, z + e), (-s * .5 * run, y1 + 1.35, z + e), .13, W1, 4); M.rod((s * .5 * run, y0 - .2, z + e), (-s * .5 * run, y1 - .2, z + e), .30, W2, 4)
+        if lod < 2: [M.box((s * (u - .5) * run * -1, y0 + up * u + .55, z + 1.6), (.16, 1.4, .16), W1) for u in np.linspace(.04, .96, 8)]
+        M.box((-s * (run * .5 + 1.2), y1 - .05, z - .3), (4.0, .34, 4.6), W1)
+        for x in (-s * (run * .5 + .2), -s * (run * .5 + 2.9)): M.rod((x, y1, z + 1.0), (x, y1 - up * 1.02 - 1, z + 1.2), .26, W2, 5)
+        for q in (1.15, .65)[:2 - (lod > 0)]: M.box((-s * (run * .5 + 1.2), y1 + q, z + 1.9), (4.0, .16, .16), W1)
+    return M
+
+
+def wreck(lod):
+    """The Loch Ard, driven on the rocks in 1878: an iron clipper on her side, her back broken, frames showing where the plates are gone, one mast down. Bow at −z, y 0 the sea."""
+    M = Mesh(); H1, H2, RUST, DECK, SPAR, WHITE = map(rgb, ('#3a332e', '#54443a', '#8a4a2a', '#8c7c62', '#8a7658', '#d9d0ba')); R = np.random.default_rng(1878); n, m = ((110, 19), (44, 15), (16, 10))[lod]; heel = .30
+    sec = lambda t: (5.7 * max(0., 1 - abs(2 * t - 1.06) ** 3.4) ** .55 + .15, 8.6 + 2.6 * abs(2 * t - 1) ** 2.2)      # (half her width, her depth)
+    def half(t0, t1, off, yaw, trim, drop):
+        T = np.linspace(t0, t1, max(4, int(n * (t1 - t0)))); ca, sa = math.cos(yaw), math.sin(yaw)
+        def put(x, y, z): X = x * math.cos(heel) - y * math.sin(heel); Y = x * math.sin(heel) + y * math.cos(heel) - drop + (z - off) * trim; return (X * ca + (z - off) * sa, Y, -X * sa + (z - off) * ca + off)
+        for sg in (-1, 1):
+            V, C = [], []
+            for a in np.linspace(0, 1, m):
+                rowv, rowc = [], []
+                for t in T:
+                    w, d = sec(t); bow, tail = max(0., (.17 - t) / .17), max(0., (t - .86) / .14); x = sg * w * math.sin(min(1, a * 1.12) * math.pi / 2) ** .62; keel = -d * .42 + 5.2 * bow ** 2.2 + 5.6 * tail ** 1.6; y = keel + (d * .58 - keel) * a ** 1.35; rowv.append(put(x, y, (t - .5) * 72 - 7.5 * bow * a ** 1.3 + 4.5 * tail * a))
+                    k = .5 + .5 * math.sin(t * 41 + a * 9) * math.sin(t * 17 - a * 5); port = .60 < a < .80; c = mix(mix(H1, H2, k), RUST, float(st(.35, .9, k * (1.25 - a * .5)))); c = mix(WHITE, RUST, float(st(.55, .95, k)) * .8) if port else c; c = H1 * .6 if .64 < a < .76 and math.sin(t * 150) > .35 else c; rowc.append(c if a < .95 else mix(RUST, DECK, .5))
+                V.append(rowv); C.append(rowc)
+            V, C = np.array(V), np.array(C); M.grid(V, C, flip=sg < 0); M.grid(V - np.array([0, .12, 0]), C * .55, flip=sg > 0)
+        D = np.array([[put(sg * sec(t)[0] * .985, sec(t)[1] * .46, (t - .5) * 72) for t in T] for sg in (-1, 0, 1)]); M.grid(D, np.tile(DECK * .8, (3, len(T), 1)))
+        return put
+    p1 = half(.02, .56, -6., .10, .035, .4); p2 = half(.66, .985, 14., -.34, -.05, 2.2)
+    for t in np.linspace(.555, .665, (7, 5, 3)[lod]):      # (her ribs across the break)
+        w, d = sec(t)
+        for sg in (-1, 1): Q = [p1(sg * w * math.sin(a * math.pi / 2) ** .62, -d * .42 + d * (a ** 1.35) * R.uniform(.55, 1.0), (t - .5) * 72) for a in np.linspace(.12, 1, 6)]; [M.rod(a, b, .17, RUST, 4) for a, b in zip(Q, Q[1:])]
+    a = np.array(p1(0, 4.2, -15.)); b = np.array(p1(1.5, 34., -13.)); M.rod(a, b, .55, SPAR, (8, 6, 4)[lod], .30); d = (b - a) / np.linalg.norm(b - a); [M.rod(a + d * h + (-r, -r * .26, -r * .3), a + d * h + (r, r * .34, r * .3), .26, SPAR, 5, .18) for h, r in ((11, 9.), (19, 7.2), (26, 5.2))]; q = np.array(p1(0, 4.2, -30.)); M.rod(q, q + d * 17, .50, SPAR, 6, .40)
+    a = np.array(p1(1., 4.2, 0.)); M.rod(a, a + (15., -1.6, 9.), .38, SPAR, 6, .22); M.rod(np.array(p2(0, 4., 20.)), np.array(p2(.4, 10.5, 20.5)), .36, SPAR, 6, .33); M.rod(np.array(p1(0, 4.4, -34.)), np.array(p1(0, 9.4, -56.)), .42, SPAR, 5, .12)
+    if lod < 2:
+        for e in ((-6, 2), (5, -3), (7, 9)): M.rod(b * .92, p1(e[0] * .85, 4., e[1] - 12.), .035, rgb('#4a4238'), 3)
+    for _ in range((26, 12, 4)[lod]): q, r = R.uniform(0, 6.28), R.uniform(9, 17); s = R.uniform(1.2, 3.4); M.box((math.cos(q) * r * .9, R.uniform(-.4, .5), math.sin(q) * r * 2.4), (s * 1.5, s, s * 1.2), mix(WET, OCHRE, R.uniform(0, .45)), R.uniform(0, 3), R.uniform(-.4, .4))
+    return M
+
+
+KIT = {'ap_bent': bent, 'ap_stair': stair, 'ap_wreck': wreck, 'ap_reeds': reeds, 'ap_lookout': lookout, 'ap_jetty': jetty, 'ap_anchor': anchor, 'ap_echidna': echidna, 'ap_boat': boat}
 
 if __name__ == '__main__':
     A = {}

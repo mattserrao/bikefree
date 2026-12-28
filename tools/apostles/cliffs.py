@@ -6,7 +6,7 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from citylib.grid_edit import Grid
 from apostles import coastline
-from apostles.stacks import STACKS, FALL, ARCHES, where
+from apostles.stacks import STACKS, FALL, ARCHES, WRECK, BRIDGE, where
 from apostles.way import Way
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); NOTE = 'tools/apostles/cliffs.py'
 ST = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((np.asarray(x, float) - a) / (b - a), 0, 1))
@@ -31,7 +31,7 @@ def land(m, r, road, x, z, L, i, d):
 
 def main():
     path = os.path.join(ROOT, 'routes/scenes/apostles-terrain.grid.bin.gz'); G = Grid(path); assert NOTE not in G.H['provenance']['edits'], 'already cut: start from the ground before it'
-    W = Way(); L, f = coastline.shore(W); rocks = [(*where(W, s), s[3] * 1.12) for s in STACKS] + [(*W.xz(FALL[0], FALL[1]), FALL[3] * 1.15)] + [(*W.xz(m, r), h * .55) for m, r, h, _, _ in ARCHES]
+    W = Way(); L, f = coastline.shore(W); rocks = [(*where(W, s), s[3] * 1.12) for s in STACKS] + [(*W.xz(FALL[0], FALL[1]), FALL[3] * 1.15)] + [(*W.xz(m, r), h * .55) for m, r, h, _, _ in ARCHES] + [(*W.xz(m, WRECK[1]), 17) for m in range(WRECK[0] - 44, WRECK[0] + 45, 11)]
     def fn(h, la, lo):
         o = np.array(h, float).ravel(); x, z = (np.ravel(v) for v in np.broadcast_arrays(*W.plan(la, lo))); box = (x > L['x'].min() - 100) & (x < L['x'].max() + 700) & (z > L['z'].min() - 200) & (z < L['z'].max() + 200)
         if not box.any(): return h
@@ -46,6 +46,8 @@ def main():
         # the Gellibrand's marsh between the hills and the dunes: still water on the land's side, islands of reed in it
         m2 = np.where(m < 940, r * 0 + 1, side > 0); wet = (m > 120) & (m < 4240) & m2.astype(bool) & (r > 11) & (r < 420) & (hh < 5.2) & ~(sea & (m > 900)); isl = np.sin(X / 37 + 1.7 * np.sin(Z / 53)) * np.sin(Z / 31 + 1.4 * np.sin(X / 47)) + .3 * np.sin(X / 13 + Z / 17); shore = 19 + 6 * np.sin(m / 61.) + 4 * np.sin(m / 23. + 1); deep = np.where(isl > .52, .55, -1.3 + .9 * ST(.2, .52, isl)); w2 = ST(shore - 9, shore + 7, r) * ST(120, 260, m) * ST(4240, 4080, m) * ST(5.2, 4.4, hh)
         out = np.where(wet, np.minimum(out, out + (deep - out) * w2), out)
+        # the Sherbrooke River under its bridge, from the lagoon on the land's side to its mouth
+        mid = (BRIDGE[0] + BRIDGE[1]) / 2; half = 20 + .12 * r + 5 * np.sin(r / 23.); riv = (np.abs(m - mid) < half + 60) & (r < 190); out = np.where(riv, np.minimum(out, -1.7 + np.maximum(np.abs(m - mid + 7 * np.sin(r / 31.)) - half, 0) * .62), out)
         for a, b, R in rocks: e = np.hypot(X - a, Z - b); n = e < R + 60; out[n] = np.where(sea[n] , np.maximum(out[n], np.minimum(.35 - np.maximum(e[n] - R, 0) * .16, .35)), out[n])
         o[q] = out; return o.reshape(np.shape(h))
     G.each(fn); G.save(NOTE)
