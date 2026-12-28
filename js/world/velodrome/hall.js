@@ -17,8 +17,9 @@ export const SECTORS = 40;
 const AISLE_M = 15.4, AISLE = .62;
 /** Whether the ring at m metres round is a stair. */
 export const aisle = (m) => { const k = m % AISLE_M; return k < AISLE * 2; };
-/** The two great screens: at the end of each straight, square to it. */
-export const SCREENS = [LOWER, UPPER].map((A) => ({ x: A.x * 157, y: 16.9, z: A.z * 157, nx: -A.x, nz: -A.z, w: 27, h: 13.5 }));
+/** The two great screens: over the track towards the end of each straight, square to it; low enough to read, clear of the rows beside them and of the roof (test/velodrome-hall.test.mjs).
+ *  [28 Dec 2026, the owner: "scoreboards clip into bleacher stands"; they had hung 157 m out, 27 m wide, their sides in the upper rows] */
+export const SCREENS = [LOWER, UPPER].map((A) => ({ x: A.x * 130, y: 15.2, z: A.z * 130, nx: -A.x, nz: -A.z, w: 20, h: 10 }));
 
 export function stands(group, mat) {
   const r = {}, q = {}, seg = 3.85, n = Math.round(RING_M / seg), meshes = [];

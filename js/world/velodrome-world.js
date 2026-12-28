@@ -250,7 +250,7 @@ export class VelodromeWorld {
     let want, now = {}; try { now = A?.session?.() || {}; want = showFor({ ...now, ...(this._mood === 'spot' ? { test: true } : {}) }); } catch { want = SHOW.calm; } this.want = want.mood; easeShow(this.show, want, step);
     HALL.uHouse.value = this.show.house; HALL.uSpotK.value = this.show.spot; HALL.uGala.value = this.show.gala; HALL.uHallT.value = (HALL.uHallT.value + step) % 1000; HALL.uHallRider.value.copy(r);
     this.lamp.color.set('#fff0d8').multiplyScalar(.35 + 3.4 * this.show.house); this.boards.uniforms.uLampOn.value = 1;
-    this._cheerT = Math.max(0, (this._cheerT || 0) - dt); const roar = this._cheerT > 0 ? 1 : want.mood === 'last' ? .72 : want.mood === 'test' ? 0 : .05 + .5 * (want.heat || 0); this.roar += Math.max(-step * .35, Math.min(step * .8, roar - this.roar));
+    this._cheerT = Math.max(0, (this._cheerT || 0) - dt); const roar = this._roarTo = this._cheerT > 0 ? 1 : want.mood === 'last' ? .72 : want.mood === 'test' ? 0 : .05 + .5 * (want.heat || 0); this.roar += Math.max(-step * .35, Math.min(step * .8, roar - this.roar));
     this._tunnel(step, r); this._follow(r, step); K.show.flash(step, () => nextFlash(want, { cheer: this._cheerT > 0, workout: !!now.workout || this._mood === 'spot', off: this.gfx.flashes === false || still() }), this.camera);
     K.show.tick(step, this.show, this._cheerT > 0 ? 1 : 0); K.dress.tick(step); this._life = step;
   }
@@ -272,7 +272,7 @@ export class VelodromeWorld {
   /** The people, once the camera is where it will be. */
   _updateLife() { inView.frame(this.camera); if (this._frames % 20 === 0) for (const r of [this.rider, this.pacer]) dressFor(r?.group, { cast: true });   // (his track bike's parts come in after him)
     if (this.crowd) this.crowd.busy = !!this.raceRiders;   // (a bunch on the boards costs a lot by itself: the stands go down a level sooner)
-    this.crowd?.tick(this._life || 0, this.camera, this.rider.group.position, this.roar, this.want === 'test' ? .35 : 1, reachAt(this.p * this.k)); this.infield?.tick(this._life || 0, this.camera); }
+    this.crowd?.tick(this._life || 0, this.camera, this.rider.group.position, this._roarTo ?? 0, this.want === 'test' ? .35 : 1, reachAt(this.p * this.k)); this.infield?.tick(this._life || 0, this.camera); }
   _updateCamera(riderPos, flat, fwd, dt) {
     let K = CAMERAS[this.camKey] || CHASE;
     // ([1.5.0] a phone held upright: higher and a little further back, so the banking reads)
@@ -296,7 +296,7 @@ export class VelodromeWorld {
     stands(g, solid); this.sheets = banners(g, { low }); this.lamp = shell(g, { low }).lamp; g.add(floor(ads));
     const T = this.boards = boards({ low, ads, tv: this.tv, screens: SCREENS.map((q) => ({ ...q, map: scr.map })) }); g.add(T.mesh, this._barrier = barriers(ads)); if (low) this._barrier.castShadow = false;   // (Light and phones: the riders' shadows alone)
     const B = new Build(); bridge(B); g.add(B.mesh(body, 'velodrome-bridge'));
-    this.crowd = new HallCrowd(g, { quality: low ? 'low' : this.qualityKey, renderer: this.renderer }); this.infield = new Infield(g, ads, { quality: low ? 'low' : this.qualityKey }); if (this.infield.ready) { this._cars = 'loading'; this.infield.ready.then(() => { this._cars = 'ok'; }); }
+    this.crowd = new HallCrowd(g, { quality: low ? 'low' : this.qualityKey, renderer: this.renderer }); this.infield = new Infield(g, ads, { quality: low ? 'low' : this.qualityKey, loadRider }); if (this.infield.ready) { this._cars = 'loading'; this.infield.ready.then(() => { this._cars = 'ok'; }); }
     // [1.5.0] the arena's kit: markings, the screens, the lap board, the pacer lights, the power trail, flags and banners; the show's light
     const lb = lapBoard(), pl = pacerLights(), trail = powerTrail(), dress = dressing(), show = lightShow({ low }), gate = portal(); this.kit = { screen: scr, lapBoard: lb, pacer: pl, trail, dress, show, portal: gate };
     g.add(markings(), scr.group, lb.group, pl.mesh, trail.mesh, dress.group, show.group, gate.mesh); dress.set({}); this._solid = [solid, body];
