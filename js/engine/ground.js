@@ -41,11 +41,12 @@ Surf stone(vec3 p, vec3 n, float far){ float m = uTiles.x; vec3 wp = (textureLod
   return a; }`;
 
 /** GLSL: steep land stands out and back in ledges, sideways from its slope. [shared faults, 27 Dec 2026] At a ring's edge a corner takes the wider ring's own push (between two of its corners: the mean of theirs),
- *  as its height does (rings.js riseAt), or the two rings part there: hairline cracks and rows of dots in every steep slope. */
+ *  as its height does (rings.js riseAt), or the two rings part there: hairline cracks and rows of dots in every steep slope.
+ *  [broken places, 28 Dec 2026] The noise is read no finer than the corners stand apart (2 m): and by the place itself, not by how far along the slope it lies: every small turn of the slope moved that by many metres, each corner went its own way and the slope broke into splinters. */
 const pushOut = (U) => /* glsl */`
 vec2 pushAt(vec2 p, float y, float c){ float wide = max(0., c - 2.) * 1.5; vec2 q = abs(p - uCam.xz); float dn = max(q.x, q.y); if (dn > ${U.cMossA ? '0.' : '260.'} || inWin(p) < .99) return vec2(0.);
   vec2 g = vec2(land(p + vec2(2., 0.)) - land(p - vec2(2., 0.)), land(p + vec2(0., 2.)) - land(p - vec2(0., 2.))) / 4.; float sl = length(g), k = smoothstep(.85, 1.7, sl) * smoothstep(5.8 + wide, 9. + wide, textureLod(uSlope, fieldUV(p), 0.).a * 40.) * smoothstep(260., 180., dn); if (k <= 0.) return vec2(0.);
-  vec2 o = -g / sl, t = vec2(-o.y, o.x); float u = dot(p, t), h1 = textureLod(uNoise, vec2(u, y * .8) / 27., 0.).r, h2 = textureLod(uNoise, vec2(u + 9., y * 1.4) / 9., 0.).a, led = fract(y / 7.3 + textureLod(uNoise, p / 90., 0.).g * 2.); return o * k * ${U.uStrata ? '.35 * ' : ''}((h1 - .42) * 3.4 + (h2 - .5) * 1.1 + (led - .5) * .7 * uTiles.z); }
+  vec2 o = -g / sl; float h1 = textureLod(uNoise, p / 31. + y * vec2(.021, -.017), 2.7).r, h2 = textureLod(uNoise, p.yx / 13. + y * .05, 4.2).a, led = .5 + .5 * sin(6.2832 * (y / 9.6 + textureLod(uNoise, p / 90., 3.4).g * 2.)); return o * k * ${U.uStrata ? '.35 * ' : ''}((h1 - .42) * 5. + (h2 - .5) * 2. + (led - .5) * .7 * uTiles.z); }
 vec2 pushAll(vec3 g, vec3 v){ float c = g.y; vec2 p = v.xz, o = pushAt(p, v.y, c), r2 = abs(p - uCentre); float s = smoothstep(.68, .88, max(r2.x, r2.y) / (64. * c)); if (s <= 0. || max(abs(p.x - uCam.x), abs(p.y - uCam.z)) > 270.) return o;
   vec2 d = fract(g.xz * .5) * vec2(2., -2.) * c; float e = 2. * c; return mix(o, d.x == 0. && d.y == 0. ? pushAt(p, gAt(p, e), e) : .5 * (pushAt(p + d, gAt(p + d, e), e) + pushAt(p - d, gAt(p - d, e), e)), s); }`;
 export function makeGround(U) {
