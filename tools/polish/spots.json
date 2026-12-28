@@ -4211,6 +4211,48 @@
 "why": "finish"
 }
 ],
+"lasvegas": [
+ {
+  "atM": 60,
+  "why": "start"
+ },
+ {
+  "atM": 700,
+  "why": "between"
+ },
+ {
+  "atM": 1560,
+  "why": "a sight"
+ },
+ {
+  "atM": 2300,
+  "why": "emptiest stretch"
+ },
+ {
+  "atM": 3096,
+  "why": "a sight"
+ },
+ {
+  "atM": 3900,
+  "why": "between"
+ },
+ {
+  "atM": 4300,
+  "why": "a sight"
+ },
+ {
+  "atM": 4960,
+  "why": "a sight"
+ },
+ {
+  "atM": 5500,
+  "why": "between"
+ },
+ {
+  "atM": 6150,
+  "why": "finish"
+ }
+],
 "monaco": [
  {
   "atM": 60,
