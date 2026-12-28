@@ -175,3 +175,57 @@ def candlering(far):      # a pattern on the paving, seven metres across: rings 
         for i in range(n): a = i / n * 6.283; candle(m, r * math.cos(a), 0, r * math.sin(a), .12 + .14 * m.R.random(), .045 if far else .038, far)
         k = 10 if far else 30; [m.quad(*[((r - o) * math.cos(b), .02, (r - o) * math.sin(b)) for o, b in ((.12, a), (.12, a + 6.283 / k), (.72, a + 6.283 / k), (.72, a))], c, .10, both=True) for a in np.arange(k) / k * 6.283]
     candle(m, 0, 0, 0, .7, .09, far); return m
+
+
+@thing('fe_carpet', reach=1300, foot=1, glow=[7, '#ffb45c', .8, .6])
+def carpet(far):      # a carpet of petals and dyed sawdust laid over the paving for the evening, candles along both sides
+    m = V(897); W, L = 2.5, 6.4; FL = lambda pts, c, y: m.quad(*[(x, y, z) for x, z in pts], c, .09, both=True)
+    FL(((-W, -L), (W, -L), (W, L), (-W, L)), MARI, .022); FL(((-W + .28, -L + .28), (W - .28, -L + .28), (W - .28, L - .28), (-W + .28, L - .28)), '#8a1f4e', .034)
+    for i, z in enumerate(np.linspace(-L + 1.75, L - 1.75, 4)):
+        for r, c, y in ((1.75, MARI2, .046), (1.25, '#6a3f9a', .058), (.78, '#f3ead8', .070), (.40, MARI, .082)): FL(((0, z - r * .8), (r, z), (0, z + r * .8), (-r, z)), c, y)
+    for z in np.linspace(-L + .6, L - .6, 3 if far else 5):
+        for s in (-1, 1): FL(((s * (W - .75), z - .3), (s * (W - .42), z), (s * (W - .75), z + .3), (s * (W - 1.08), z)), '#f0901c', .05)
+    for z in np.linspace(-L, L, 7 if far else 17): [candle(m, s * (W + .18), 0, z, .13 + .13 * m.R.random(), .05 if far else .04, far) for s in (-1, 1)]
+    return m
+
+
+# ---- the ridge: fields of the feast's own flowers, in rows along the road, and those who cut them
+def field(name, cols, seed):
+    @thing(name, reach=480, foot=1)
+    def f(far):      # five hedges of flowers: green below, the colour laid over them bloom by bloom
+        m = V(seed); m.quad((-5.3, .05, -2.6), (5.3, .05, -2.6), (5.3, .05, 2.6), (-5.3, .05, 2.6), '#6a523a', both=True); X = np.linspace(-5.3, 5.3, 3 if far else 9); U = m.R.uniform
+        for i in range(5):
+            z = -2.05 + 1.02 * i; H = [.62 if far else U(.50, .72) for _ in X]; Z = [z + (0 if far else U(-.06, .06)) for _ in X]; c = cols[i % len(cols)]
+            for a, b, p, q, u, v in zip(X, X[1:], H, H[1:], Z, Z[1:]):
+                for s in (-1, 1):
+                    A, B, C, D = (a, .02, u + s * .40), (b, .02, v + s * .40), (b, q * .6, v + s * .36), (a, p * .6, u + s * .36); m.quad(*((B, A, D, C) if s < 0 else (A, B, C, D)), '#4a5f2a' if not far else tint(c, .62))
+                    C2, D2 = (b, q, v + s * .10), (a, p, u + s * .10); m.quad(*((C, D, D2, C2) if s < 0 else (D, C, C2, D2)), tint(c, .80 if not far else .95), .03)
+                m.quad((b, q, v - .10), (a, p, u - .10), (a, p, u + .10), (b, q, v + .10), tint(c, .9), .03)
+                for _ in range(0 if far else 13):
+                    k = U(0, 1); s = U(-1, 1); x = a + (b - a) * k; y = (p + (q - p) * k) * (1.04 - .42 * s * s); w = z + s * .40; r = U(.055, .095); e = np.array((U(-.5, .5), 1, s * 1.3 + U(-.3, .3))); e /= np.hypot(*e[[0, 2]]) + 1; g = np.cross(e, (0, 0, 1)); g = g / np.linalg.norm(g) * r; h = np.cross(e, g); h = h / np.linalg.norm(h) * r; o = np.array((x, y + .03, w)); m.quad(o - g, o - h, o + g, o + h, tint(cols[m.R.integers(len(cols))], U(.86, 1.22)), .05, both=True)
+        return m
+field('pl_cempa', ['#cf6408', '#d9730e', '#c85a08'], 910); field('pl_oro', ['#d99a14', '#e0a51e', '#cc8c10'], 911); field('pl_tercio', ['#8f1846', '#a02050', '#7c123c'], 912)
+@thing('fi_pick', reach=520, foot=1, glow=[6, '#ffc070', .5, 1.4])
+def pickers(far):      # two who cut the flowers, baskets heaped with them, a lantern for the evening
+    m = V(913); figure(m, -.9, 0, .1, 1.0, '#f3ead8', skirt='#6a3f9a', shawl='#b0205c', hat='#e2cf9a', arms='hold', hold='flowers', turn=20, far=far); figure(m, 1.0, 0, .2, 1.04, '#2f8f8a', hat='#e2cf9a', arms='down', turn=-25, far=far)
+    for x, z in ((-.1, -.5), (.55, .0), (1.8, -.2), (-1.7, .3)): m.lathe(x, 0, z, [(.26, 0), (.36, .34), (.38, .36)], 6 if far else 10, '#b88a4c'); m.ball(x, .38, z, .34, MARI, 6 if far else 9, .06, sy=.55); far or marigolds(m, x, .50, z, .5, .5, 14, .14)
+    lantern(m, .15, .06, .3, 1.0, far); return m
+
+
+@thing('fe_panteon', 24, 13, 1500, foot=1, glow=[16, '#ffb45c', 1.0, 1.4])
+def panteon(far):
+    """the churchyard on the evening the families keep it company: small white and painted tombs under marigolds and candles, a low wall behind, an arch of flowers for a gate"""
+    m = V(914); m.quad((-12, .06, -6), (12, .06, -6), (12, .06, 6.5), (-12, .06, 6.5), '#a08a6a', both=True); m.box(0, -.6, 6.4, 24.4, 2.2, .4, '#f0e6d2'); [m.box(s * 12, -.6, 2.6, .4, 2.2, 7.8, '#f0e6d2') for s in (-1, 1)]; m.box(0, 1.6, 6.4, 24.6, .12, .56, '#c9705a')
+    C = ['#f3ead8', '#7fb0c8', '#f0e6d2', '#e8a8a0', '#f3ead8', '#a8c8a0']
+    for r, z in enumerate((-3.6, .2, 3.9)):
+        for i in range(8):
+            x = -10.4 + 2.9 * i + (.6 if r % 2 else 0) + m.R.uniform(-.2, .2)
+            if r == 0 and i in (3, 4): continue
+            c = C[(i * 2 + r) % 6]; m.box(x, 0, z, 1.0, .42, 1.9, c); m.box(x, .42, z, .84, .08, 1.7, tint(c, .92)); h = .9 + .5 * ((i + r) % 3) / 2; m.box(x, 0, z + 1.05, .86, h, .28, c); m.F(x - .22, x + .22, h * .55, h * .85, z + .90, '#6a5444')
+            if (i + r) % 3 == 0: m.box(x, h, z + 1.05, .10, .62, .10, c); m.box(x, h + .34, z + 1.05, .42, .10, .10, c)
+            else: m.lathe(x, h, z + 1.05, [(.40, 0), (.30, .22), (0, .34)], 5 if far else 9, c)
+            m.ball(x, .50, z - .1, .36, [MARI, MARI2, MAGENTA][(i + r) % 3], 5, .07, sy=.45) if far else marigolds(m, x, .50, z, .8, 1.4, 18, .12)
+            [candle(m, x + e, 0, z - 1.12, .16 + .14 * m.R.random(), .055 if far else .042, far) for e in (-.42, 0, .42)]; [candle(m, x + e, .50, z + .8, .14, .05 if far else .036, far) for e in (-.3, .3)]
+    for i in range(12 if far else 44): a = math.pi * i / (11 if far else 43); m.ball(-1.7 * math.cos(a), 3.3 * max(0, math.sin(a)) ** .7, -5.6, .30 if far else .19, [MARI, MARI2, '#e8761a', MAGENTA][i % 4], 5, .08)
+    for x, z, t, sk in ((-6.2, -1.8, '#1e1c20', '#6a3f9a'), (3.4, -1.7, '#d8327a', '#3a2a4a'), (7.6, 1.9, '#f3ead8', '#1e1c20'), (-2.0, 2.0, '#2f8f8a', '#5a2a3a'), (-8.8, 2.0, '#e8a12e', None)): figure(m, x, 0, z, 1.0, t, skirt=sk, shawl='#b0205c' if sk == '#1e1c20' else None, arms='hold', hold='candle', turn=m.R.uniform(-150, 150), far=far)
+    return m

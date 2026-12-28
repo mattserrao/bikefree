@@ -1,6 +1,6 @@
 """Guanajuato's sights, larger than life: the yellow basilica over its square, the theatre with its columns and muses, the iron market hall, a pink church for the slopes, the bandstand. Fronts look along -z, the foot at y 0. [guanajuato, 28 Dec 2026]"""
 from .forms import *
-YEL, YEL2, REDD, STO, STO2 = '#e9b23c', '#d99a2c', '#a8452e', '#d9c2a0', '#b89a78'
+YEL, YEL2, REDD, STO, STO2 = '#cf9430', '#be8428', '#a8452e', '#d9c2a0', '#b89a78'
 
 
 def tower(m, x, z, w, h0, tiers, far, wall=YEL, seed=0):

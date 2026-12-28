@@ -27,7 +27,7 @@ export const AREAS = { 'Grands tours': [0.12, 0.7], 'Côte et canal': [0.21, 0.5
  */
 export const CONTINENTS = {
   europe: { name: 'Europe', at: [49, 12], regions: ['italy', 'france', 'spain', 'alps', 'greece', 'norway', 'belgium', 'romania', 'britain', 'mannin', 'iceland', 'montenegro'] },
-  namerica: { name: 'North America', at: [45, -101], regions: ['us', 'canada'] },
+  namerica: { name: 'North America', at: [45, -101], regions: ['us', 'canada', 'mexico'] },
   samerica: { name: 'South America', at: [-13, -62], regions: ['colombia', 'brazil', 'andes', 'patagonia'] },
   africa: { name: 'Africa', at: [5, 19], regions: ['canaries', 'morocco', 'egypt', 'eafrica', 'safrica'] },
   asia: { name: 'Asia', at: [36, 112], regions: ['japan', 'taiwan', 'vietnam', 'pakistan', 'kyrgyzstan', 'srilanka', 'emirates'] },

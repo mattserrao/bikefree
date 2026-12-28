@@ -26,6 +26,7 @@ const DRESS = {
   Iceland: { shirts: ['#02529c', '#dc1e35', '#ecf0f1', '#34495e', '#e67e22', '#5d6d7e'], skin: SKIN.light, hairs: FAIR_HAIR, jackets: .7, hoodies: .15, beanies: .35, caps: .05 },
   Kenya: { shirts: ['#bb0000', '#006600', '#1a1a1a', '#f4f2ea', '#f1c40f', '#2e86c1', '#e67e22'], skin: SKIN.east_africa, hairs: [0], caps: .3, jackets: .15, sleeves: .2, skirts: .25 },
   Rwanda: { shirts: ['#00a1de', '#fad201', '#20603d', '#f4f2ea', '#c0392b', '#e67e22'], skin: SKIN.east_africa, hairs: [0], caps: .25, jackets: .1, sleeves: .2, skirts: .3 },
+  Mexico: { shirts: ['#f3ead8', '#d8327a', '#2f8f8a', '#e8a12e', '#6a3f9a', '#c8302c'], skin: SKIN.andes, hairs: DARK_HAIR, caps: .06, jackets: .04, sleeves: .6, skirts: .35 },
   Brazil: { shirts: ['#fedd00', '#009739', '#f4f2ea', '#2e86c1', '#e67e22', '#c0392b'], skin: SKIN.mixed, hairs: DARK_HAIR, caps: .35, jackets: .03, sleeves: .1, skirts: .2 },
   Britain: { shirts: ['#c8102e', '#1c2a4a', '#ecf0f1', '#27ae60', '#5d6d7e', '#f1c40f'], skin: ['#e0bba2', '#dcb193', '#d0a081', '#e8c8ae', '#a06c4c', '#6a4632'], hairs: FAIR_HAIR, jackets: .5, hoodies: .15, beanies: .08, caps: .12 },
   Colombia: { shirts: ['#fcd116', '#003893', '#ce1126', '#ecf0f1', '#27ae60', '#e67e22', '#f5b7b1'], skin: SKIN.mixed, hairs: DARK_HAIR, caps: .35, jackets: .05, sleeves: .2, skirts: .15 },

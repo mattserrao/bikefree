@@ -219,6 +219,9 @@ export const KIT_ITEMS = [
   { id: 'jersey-burano', slot: 'jersey', name: 'Burano', how: 'Finish in St Mark’s Square in Venice', unlock: [{ type: 'achievement', ids: ['venice-stage'] }], a: '#e0405a', b: '#1f9fb0', p: '#f4c23a', pattern: 'hoops' },
   { id: 'socks-gondolier', slot: 'socks', name: 'Gondolier', how: 'Ride past the five great sights of Venice', unlock: [{ type: 'achievement', ids: ['venice-canalazzo'] }], color: '#c8282f' },
   { id: 'glasses-carnevale', slot: 'glasses', name: 'Carnival gold', how: 'Ride to Burano’s leaning tower and back over the lagoon', unlock: [{ type: 'achievement', ids: ['venice-laguna'] }], color: '#d9a82f' },
+  // [guanajuato, 28 Dec 2026] marigold and night purple, a candle's gold
+  { id: 'jersey-cempasuchil', slot: 'jersey', name: 'Marigold night', how: 'Finish a lap in the Plaza de la Paz in Guanajuato', unlock: [{ type: 'achievement', ids: ['guanajuato-stage'] }], a: '#4a2460', b: '#f0901c', p: '#d8327a', pattern: 'sash' },
+  { id: 'glasses-ravine', slot: 'glasses', name: 'Lights of the ravine', how: 'Climb the Panorámica to the lookout over Guanajuato', unlock: [{ type: 'achievement', ids: ['guanajuato-lookout'] }], color: '#f0a83a' },
   // [cairo, 25 Dec 2026] sand and night blue, the canyon's red, a mummy's bandages
   { id: 'jersey-giza', slot: 'jersey', name: 'Giza by night', how: 'Finish below the pyramids', unlock: [{ type: 'achievement', ids: ['cairo-stage'] }], a: '#1f2f5a', b: '#e0b45a', p: '#c8522e', pattern: 'sash' },
   { id: 'socks-mummy', slot: 'socks', name: 'Bandages', how: 'Find the fallen king, the rider on the wall and both mummies', unlock: [{ type: 'achievement', ids: ['cairo-secrets'] }], color: '#ece0c4' },

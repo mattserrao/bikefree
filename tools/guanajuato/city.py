@@ -68,8 +68,14 @@ def lay():
     for m, d in ((K(3560), -13), (K(6720), 14)):
         p, f = off(m, d), -rd.right(m) * np.sign(d); g = foot(p, f, 16, 31, 1)
         if 'gs_church' in forms.THINGS and not G.hit(g) and ROAD.distance(g) > 7: put('gs_church', p, f, y=max(height(m) - .4, surface(*p))); G.add(g)
+    if 'fe_panteon' in forms.THINGS:
+        for m in (K(3560) - 27, K(3560) + 27):
+            p, f = off(m, -15.5), rd.right(m); g = foot(p, f, 24, 13, 1)
+            if not G.hit(g): put('fe_panteon', p, f, y=max(surface(*p), height(m) - .5) + .05, foot=True); G.add(g)
+    n['look'] = row(pts(LOOKOUT - 334, LOOKOUT + 80, 13.5), -1, FR[:4] + FR[5:9], seed=23, gap=1.2, road=9)
     p, f = off(K(4250), -19), rd.right(K(4250)); g = foot(p, f, 34, 27, 1)
     if not G.hit(g): put('gs_mina', p, f, y=max(surface(*p), height(K(4250)) - .8)); G.add(g)
+    n['ridge'] = row(pts(K(3380), K(4900), 27), -1, ['gh_2', 'gh_5', 'gh_3'], seed=21, gap=74, road=20) + row(pts(K(3700), K(4900), -40), 1, ['gh_5', 'gh_2', 'gh_3'], seed=22, gap=95, road=20)
     # ---- over the sunk streets: the street above them, houses on both sides of it
     n['above'] = 0
     for a, b in ((UNDER0 + 3, MID0 - 2), (MID1 + 2, UNDER1 - 3), (CANDLE0 + 3, CANDLE1 - 14)):
