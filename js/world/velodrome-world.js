@@ -13,7 +13,7 @@ import { lockedChase, CAMERAS, CHASE, DEFAULT_CAMERA } from './pose.js';
 import { loadRider, RIDER_RIM } from './rider.js';
 import { wearPlayerKit } from '../kit/current.js';
 import { Picture } from '../engine/post.js';
-import { HALL, setHall, dressFor, hallEnvironment, indoor } from '../engine/indoor.js';
+import { HALL, setHall, setGrid, loadGrid, dressFor, hallEnvironment, indoor } from '../engine/indoor.js';
 import { GhostRider } from './toolbox/life/ghost-rider.js';
 import { RaceRiders, RACE_NEAR } from './toolbox/life/race-riders.js';   // [1.6.1] a race on the boards (a tour's velodrome stage)
 import { inView } from './toolbox/core/in-view.js';
@@ -37,7 +37,7 @@ const RIDER_LANE = 0, PACER_LANE = .2;
 /** samples: the picture's own smoothing; ao: the shade in corners; px: the most pixels a picture has. */
 export const LEVEL = { low: { samples: MOBILE ? 4 : 2, ao: false, px: MOBILE ? 1.0e6 : 1.4e6 }, balanced: { samples: 4, ao: true, px: 1.8e6 }, high: { samples: 4, ao: true, px: 1e9 } };
 /** The picture's own setting: light held still (no eye that adapts), a little warmth in the lights and blue in the shade. */
-const LOOK = { exp: .95, sat: 1.10, con: 1.02, lo: [.97, .99, 1.05], hi: [1.03, 1.0, .965] };
+const LOOK = { exp: 1.02, sat: 1.12, con: 1.045, lo: [.96, .99, 1.05], hi: [1.01, 1.0, .985] };
 
 export class VelodromeWorld {
   constructor(container, base, opts = {}) {
@@ -46,6 +46,8 @@ export class VelodromeWorld {
     this.path = null; this.areaSet = null;
     this.qualityKey = ['low', 'balanced', 'high'].includes(opts.quality) ? opts.quality : MOBILE ? 'low' : 'balanced';
     this.startQuality = this.qualityKey;
+    // [velodrome broadcast, 28 Dec 2026] the broadcast picture, a setting of its own for strong computers (js/app/pause-graphics.js): true reflections, the great screens live, a second spotlight with its shadow
+    this.tv = !!opts.broadcast && this.qualityKey === 'high' && !MOBILE;
     this.weatherKey = 'clear'; this.timeKey = 'indoor';
     this.p = 0; this.crank = 0; this.running = false; this.source = null; this.pacerSource = null; this.ghostSource = null;
     this.gfx = {}; this.k = base.trackScale || 1; this.show = { ...SHOW.calm }; this.roar = 0; this.pics = 0;
@@ -61,10 +63,12 @@ export class VelodromeWorld {
     // the hall's light: one high key for all the lamps (its shadow follows you), the hall itself mirrored into the shade
     setHall({ tints: [SIDE.finish.tint, SIDE.east.tint, SIDE.back.tint, SIDE.west.tint], tunnel: { ...LOWER, halfM: TUNNEL.halfM, halfW: TUNNEL.halfW, top: TUNNEL.top } }); setClimate(climateOf({}));
     this.env = hallEnvironment(R); this.scene.environment = this.env.texture; this.scene.environmentIntensity = .62;
-    this.sun = new THREE.DirectionalLight('#fff3e2', 2.5); this.sunDir = new THREE.Vector3(.20, 1, .15).normalize();
+    this.sun = new THREE.DirectionalLight('#fff7ec', 2.5); this.sunDir = new THREE.Vector3(.20, 1, .15).normalize();
     if (R.shadowMap.enabled) { this.sun.castShadow = true; const sh = this.sun.shadow, ms = this.qualityKey === 'high' ? 2048 : this.qualityKey === 'low' || MOBILE ? 1024 : 1536; sh.mapSize.set(ms, ms); sh.radius = 2.4; sh.bias = -.0003; sh.normalBias = .03; Object.assign(sh.camera, { near: 20, far: 100, left: -13, right: 13, top: 13, bottom: -13 }); sh.camera.updateProjectionMatrix(); }
     this.scene.add(this.sun, this.sun.target); RIDER_RIM.value.set('#fff1dc').multiplyScalar(.10);
 
+    // the light that has gone round the hall (not on Light and phones: four more lookups for every pixel)
+    const own = this.qualityKey !== 'low' && !MOBILE; setGrid(own); this._light = own ? 'loading' : 'none'; if (own) loadGrid(new URL('../../models/velodrome/light.gz.bin', import.meta.url)).then(() => { this._light = 'ok'; }).catch((err) => { this._light = 'failed'; this.log('3d', `Velodrome light: ${err.message}`, 'debug'); });
     this.group = new THREE.Group(); this.group.name = 'Velodrome'; this.scene.add(this.group);
     this._built = false;
     try { this._build(); this._built = true; } catch (err) { this.log('3d', `Velodrome: ${err.message}`, 'error'); }
@@ -121,7 +125,7 @@ export class VelodromeWorld {
   stop() { this.running = false; cancelAnimationFrame(this._raf); }
   renderOnce() { const r = this.running; this.running = true; this._frame(performance.now()); this.running = r; cancelAnimationFrame(this._raf); }
   readiness() {
-    const steps = [{ key: 'arena', label: 'Arena', p: this._built ? 1 : 0 }, { key: 'riders', label: 'Rider', p: this._riderModel !== 'loading' ? 1 : 0 }].map((s) => ({ ...s, done: s.p >= 1 }));
+    const steps = [{ key: 'arena', label: 'Arena', p: !this._built ? 0 : this._light === 'loading' ? .6 : 1 }, { key: 'riders', label: 'Rider', p: this._riderModel !== 'loading' ? 1 : 0 }].map((s) => ({ ...s, done: s.p >= 1 }));
     return { ready: steps.every((s) => s.done), failed: !this._built, progress: steps.reduce((a, s) => a + s.p, 0) / steps.length, steps };
   }
   togglePerf(on, place) {
@@ -260,13 +264,13 @@ export class VelodromeWorld {
     else lockedChase(this, riderPos, pos, look, dt, K.back, () => floor);
     this.camera.lookAt(this.camTarget);
   }
-  _draw() { this._drewOnce = true; this.pic.render(this.scene, this.camera, this._frames / 60); }
+  _draw() { this._drewOnce = true; this.pic.render(this.scene, this.camera, this._frames / 60); this.boards?.seen(this.pic, this.camera); }
 
   // ---------- the arena ----------
   _build() {
     const low = this.qualityKey === 'low' || MOBILE, g = this.group, ads = this.ads = adSheet(), scr = bigScreen(), solid = buildMaterial({ rough: .8, wash: .8, key: 'stand', house: .78 }), body = buildMaterial({ rough: .62, wash: .45, key: 'body' });
     stands(g, solid); this.sheets = banners(g, { low }); this.lamp = shell(g, { low }).lamp; g.add(floor(ads));
-    const T = this.boards = boards({ low, ads, screens: SCREENS.map((q) => ({ ...q, map: scr.map })) }); g.add(T.mesh, this._barrier = barriers(ads)); if (low) this._barrier.castShadow = false;   // (Light and phones: the riders' shadows alone)
+    const T = this.boards = boards({ low, ads, tv: this.tv, screens: SCREENS.map((q) => ({ ...q, map: scr.map })) }); g.add(T.mesh, this._barrier = barriers(ads)); if (low) this._barrier.castShadow = false;   // (Light and phones: the riders' shadows alone)
     const B = new Build(); bridge(B); g.add(B.mesh(body, 'velodrome-bridge'));
     this.crowd = new HallCrowd(g, { quality: low ? 'low' : this.qualityKey, renderer: this.renderer }); this.infield = new Infield(g, ads, { quality: low ? 'low' : this.qualityKey });
     // [1.5.0] the arena's kit: markings, the screens, the lap board, the pacer lights, the power trail, flags and banners; the show's light
