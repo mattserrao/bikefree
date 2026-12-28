@@ -267,7 +267,7 @@ def cocora():
     S['andenes'] = {'fromM': 0, 'toM': END, 'widthM': 1.4, 'frontM': 24, 'reachM': 700, 'streetsM': 34, 'maxGrade': .3, 'zones': [[0, 640], [HEB, END]], 'forecourts': []}
     S['paving'] = [{'fromM': 0, 'toM': 60, 'reachM': 52, 'color': '#a89884', 'pattern': 'slab'}, {'fromM': 60, 'toM': 620, 'reachM': 6, 'color': '#a09080', 'pattern': 'slab'}, {'fromM': HEB + 120, 'toM': END, 'reachM': 15, 'color': '#a08a6c', 'pattern': 'plain'}]
     S['raceDay'] = race(FIN, END, [(0, 160, 1.0, 2, .94, 'Salento'), (160, 520, .35, 1, .88, 'Calle Real'), (FIN - 360, FIN - 120, .9, 2, .94, 'Cocora'), (FIN - 120, END, 1.4, 3, .98, 'La meta')], ['COCORA ♥', 'SALENTO', 'PALMAS!', 'QUINDÍO'], 173, [CO, CO, QUI, YEL, CO], kom=[(FIN - 20, 'Valle de Cocora')])
-    S['boards'] = [info(660, 'Clásica de las Palmas', 'Valle de Cocora', '10,5 km'), info(2500, 'Río Quindío', '1 890 m.s.n.m.'), info(POR - 120, 'Valle de Cocora', '5,5 km'), info(CAS - 80, 'Cascadas', 'Sendero'), town(HEB, 'Cocora', '2 400 m.s.n.m.'), col(FIN - 30, 'Valle de Cocora', 2410)]
+    S['boards'] = [info(660, 'Clásica de las Palmas', 'Valle de Cocora', '10,5 km'), info(2500, 'Boquía', '1 890 m.s.n.m.'), info(POR - 120, 'Valle de Cocora', '5,5 km'), info(CAS - 80, 'Cascadas', 'Sendero'), town(HEB, 'Cocora', '2 400 m.s.n.m.'), col(FIN - 30, 'Valle de Cocora', 2410)]
     P = S['place']; up, dn = sides('cocora')
     P += rows('cocora', [(a, b, sd) for a, b in ((36, 600),) for sd in ('left', 'right')], list(CALLE_W), CALLE_W, 9, R, lat=5.35)
     P += [pinned('co_iglesiasalento', 4.63752, -75.56918, 250, clearM=16), pinned('co_plaza', 4.63730, -75.56985, 0, clearM=5)]

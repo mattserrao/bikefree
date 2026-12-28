@@ -9,7 +9,7 @@ def apply(S, api):
     S['rockCuts'] = [dict(fromM=a, toM=b, side=s, color='#a8a496', color2='#cac6b9', deepM=.7, bedM=1.35, jointM=4.6, backM=8, maxM=(6, 8, 7)[i % 3] if a < 5000 else (8, 11, 6.5, 10)[i % 4], footM=7.4, wet=.12, seed=i) for i, (a, b, s) in enumerate([[a, min(b, 14900) if s == 'right' and a < 14900 else b, s] for a, b, s in L['cuts']]) if not (s == 'right' and 14900 <= a < 15180)]
     S['groundMesh']['easeM'] = [7, 15]
     S['mountainRoad']['guardwalls'] = [{**g, 'stones': ST, 'minRunM': 18, 'segmentM': 2.6, 'openingM': .015, 'hairpins': False, 'footRock': True, 'footM': 4, 'fromM': max(g['fromM'], 470)} for g in S['mountainRoad']['guardwalls']]
-    S['hairpinWalls'] = {'minDropM': 1, 'parapetM': .42, 'color': '#cdc7b7', 'courses': True, 'skip': [[0, 700], [15300, W.END]]}
+    S['hairpinWalls'] = {'minDropM': 1, 'parapetM': .42, 'color': '#cdc7b7', 'courses': True, 'skip': [[0, 700], [4060, 4118], [15300, W.END]]}
     old = ('kt_telescope', 'kt_austro', 'it_muretto'); P[:] = [q for q in P if not (q['asset'] in old or 3300 < q.get('atM', 0) < 15300 and q['asset'] in ('kt_car', 'it_utilitaria', 'it_vespa', 'kt_stall', 'kt_table', 'kt_stog', 'kt_well', 'kt_oleander'))]
     at = lambda a, m, sd, lat, **o: put(a, m, sd, lat, **{'keep': True, 'clearM': 7, **o})
     P += [at('ko_drva', 4256, 'right', 9), at('ko_masline', 4433, 'right', 7.4), at('ko_maslineb', 4447, 'right', 7.4), at('ko_cestar', 4792, 'right', 13.5), at('ko_kocija', 4776, 'right', 9.5, facing='along', rot=12), at('ko_tvrdjava_gate', 5232, 'right', 11), at('ko_izvor', 5905, 'right', 7.6),
