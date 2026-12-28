@@ -31,4 +31,4 @@ def apply(S, api):
     # the last straight points at the church, its front turned a little to the sun
     x, y, look = CHURCH; P.append(pinned('co_iglesiapiedra', *way.geo(x, y), look + 180 + 34, scale=1.2, clearM=34)); S['places']['none'] += [[*[round(v, 6) for v in way.geo(*p[:2])], r] for p, r in ((CHURCH, 40), (way.straight(way.END - 105, 80, 22), 24), (way.straight(way.END - 105, 150, 9), 26))]
     S['paving'].append({'fromM': END - 120, 'toM': END, 'reachM': 24, 'color': '#b89c7a', 'pattern': 'slab'})
-    S['finishView'].update({'bearingDeg': round(look + 4), 'side': 'right', 'pushM': 2, 'liftM': 6, 'pitchDeg': 4, 'turnDeg': 14, 'viewDeg': 70})
+    S['finishView'].update({'bearingDeg': round(look + 24), 'side': 'right', 'pushM': -8, 'liftM': 6, 'pitchDeg': 4, 'turnDeg': 14, 'viewDeg': 70})

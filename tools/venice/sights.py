@@ -300,6 +300,10 @@ def rialto(far):
         def flank(): m.F(-4.25, 4.25, 0, 11.7, 0, ISTRIA); m.box(0, 11.3, 0, 8.7, .4, .5, MARBLE); m.box(0, 0, 0, 8.7, .5, .4, ISTRIA2); m.poly(outline('r', 0, 3.4, 7.2, 3.2, 4 if far else 12), -.05, '#ffb860', .8); m.band(outline('r', 0, 3.4, 7.2, 3.2, 4 if far else 12), outline('r', 0, 3.4, 7.2, 3.2, 4 if far else 12, .45), -.2, MARBLE); far or ([m.box(q, 3.4, -.1, .1, 5.2, .08, '#5a3c26') for q in (-.55, .55)], m.box(0, 6.2, -.1, 3.1, .1, .08, '#5a3c26'), balcony(m, -2.4, 2.4, 3.1, far, 1.1))
         z < 0 and [m.turned(flank, s * 8.42, 0, -90 if s > 0 else 90, f0) for s in (-1, 1)]
         [m.turned(bay, s * 4.56, z / 2, 90 if s > 0 else -90, f0) for s in (-1, 1)]
+    # [28 Dec 2026] the street bends at both ends of its ramps: the bridge bends with it (a straight one laid its balustrade across the lane)
+    o, u = plan.at(b['m']), plan.way(b['m']); r = np.array((u[1], -u[0]))
+    for i, (v, w) in enumerate(zip(m.V, m.N)):
+        d = plan.off(b['m'] + v[2], -v[0]) - o; t = plan.way(b['m'] + v[2]); c, k = float(t @ u), float(t @ r); m.V[i] = np.array((-float(d @ r), v[1], float(d @ u))); m.N[i] = np.array((w[0] * c - w[2] * k, w[1], w[0] * k + w[2] * c))
     return m
 thing('ri_ponte', 0, 0, 3000)(rialto)
 @thing('sm_ala', 21, 12, 2200)

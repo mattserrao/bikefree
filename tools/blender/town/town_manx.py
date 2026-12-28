@@ -42,7 +42,7 @@ def bay(m, x, w, z0, z1, y=0, d=.7):
     for (x0, y0), (x1, y1) in zip(P, P[1:]):
         n = (-(y1 - y0), x1 - x0, 0); m.face([(x0, y0, z0), (x1, y1, z0), (x1, y1, z0 + .7), (x0, y0, z0 + .7)], n, W_, PL, 1)
         zc = z0 + .7 + (z1 - z0 - .7) * .55      # (net curtains in the lower part, the glass above)
-        m.face([(x0, y0, z0 + .7), (x1, y1, z0 + .7), (x1, y1, zc), (x0, y0, zc)], n, '#f4eee0', IR, 0, 0, .35)
+        m.face([(x0, y0, z0 + .7), (x1, y1, z0 + .7), (x1, y1, zc), (x0, y0, zc)], n, '#857c6c', IR, 0, 0, .06)
         m.face([(x0, y0, zc), (x1, y1, zc), (x1, y1, z1), (x0, y0, z1)], n, GLASS, IR, 0, 1, 0)
         m.l < 2 and m.bar((x0, y0, zc), (x1, y1, zc), .03, W_, 4, paint=2, mat=WD)
         m.l < 2 and m.bar((x0, y0, z0 + .7), (x0, y0, z1), .045, W_, 4, paint=2, mat=WD)

@@ -29,8 +29,8 @@ def apply(S, api):
         for s in range(a, b, 30): it('cotdien', s, sd, kerb(s, sd) + .5, face='along')
     for a, b in (*OLD, (1270, 2080), (11020, 12060), (16260, 16820)):
         for sd in (1, -1):
-            ev(a + 6, b, R.sample(LIFE, len(LIFE)), sd, kerb(a, sd) + 1.5, 9.5, spread=.4, turn=14, r=1.1)
-            ev(a + 11, b, ['denchum', 'chau', 'denchum', 'cayquat'], sd, kerb(a, sd) + walk(a, sd) - .35, 14, r=.4)
+            ev(a + 6, b, R.sample(LIFE, len(LIFE)), sd, kerb(b - 1, sd) + 1.5, 9.5, spread=.4, turn=14, r=1.1)      # (b − 1: a street that begins without a pavement of its own had its pots on the road, 16.65)
+            ev(a + 11, b, ['denchum', 'chau', 'denchum', 'cayquat'], sd, kerb(b - 1, sd) + walk(b - 1, sd) - .35, 14, r=.4)
     # ---- the avenues: ranks of scooters by the shops, tea under the lamps
     for a, b, sides in ((260, 330, (1,)), (3450, 5950, (-1,)), (4900, 5950, (1,)), (6840, 7940, (-1,)), (7960, 8410, (1, -1)), (8970, 9790, (-1,)), (9810, 10990, (1, -1)), (12100, 15830, (1,)), (15850, 16230, (1,))):
         for sd in sides: ev(a, b, ['xemay5', 'trada', 'xemay4', 'cayquat', 'xemay5', 'quanpho', 'bikes', 'xemay3', 'chau'], sd, kerb(a, sd) + 1.6, 15, spread=.4, turn=14, r=1.1)

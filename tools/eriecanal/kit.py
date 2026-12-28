@@ -380,7 +380,7 @@ def canalhead(far):      # where the canal ends: a stone wall across it, 15.4 m 
     m.box(0, .25, .84, 3.8, .85, .08, GREEND); far or write(m, 'ERIE CANAL 1825', 0, .50, .79, .38, '#f4e6b8', most=3.4); return m
 @thing('rails', 420, 0)
 def rails(far):      # 12 m of single track away from the road (+z), sleepers and ballast
-    m = M(116); m.box(0, -.35, 6, 3.4, .42, 12, '#8d857a'); [m.box(0, .06, .3 + k * .6, 2.5, .13, .24, '#5a4a3a') for k in range(20 if not far else 0)]; [m.box(x, .16 if not far else .1, 6, .08, .14, 12, '#7a6a5c', gloss=.4) for x in (-.72, .72)]; return m
+    m = M(116); m.box(0, -.95, 6, 3.4, 1.02, 12, '#8d857a'); [m.box(0, .06, .3 + k * .6, 2.5, .13, .24, '#5a4a3a') for k in range(20 if not far else 0)]; [m.box(x, .16 if not far else .1, 6, .08, .14, 12, '#7a6a5c', gloss=.4) for x in (-.72, .72)]; return m
 @thing('railcross', 160, 0)
 def railcross(far):      # where the line crosses the road: planks and two bright rails, square across; y 0 the road
     m = M(121); [m.box(x, -.1, 0, w, .115, 9.4, c) for x, w, c in ((-1.35, .95, '#6a5642'), (0, 1.15, '#75604a'), (1.35, .95, '#6a5642'))]; [m.box(x, -.1, 0, .09, .135, 9.4, '#b9b2a8', gloss=.7) for x in (-.74, .74)]; return m

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { ringAt, barrierH, standBase, wallZ, roofY, underBridge, RING, TUNNEL, LOOP_X } from '../js/velodrome/ring.js';
 import { showFor, easeShow, SHOW } from '../js/velodrome/show.js';
 import { trackAt, surfaceAt, TRACK, LAP_M, BRIDGE_S } from '../js/velodrome/track.js';
-import { seats, INNER, FOOT, foot } from '../js/world/velodrome/crowd.js';
+import { seats, INNER, FOOT, foot, LEVELS, NEAR_MAX, SLACK } from '../js/world/velodrome/crowd.js';
 
 test('the ring closes round the hall, always as far outside the track as it says', () => {
   for (const d of [RING.front, RING.wall]) { let p = { ...ringAt(0, d) }; for (let i = 1; i <= 2000; i++) { const q = { ...ringAt(i / 2000, d) }, t = trackAt(q.s); assert.ok(Math.hypot(q.x - p.x, q.z - p.z) < .8, `a gap at ${i}`); assert.ok(Math.abs(Math.hypot(q.x - t.x, q.z - t.z) - d) < .02); p = q; } }
@@ -18,6 +18,10 @@ test('the way under the bridge is clear: no fan, no step of the ramps in it, and
   for (const p of seats()) if (underBridge(p.x, p.z)) assert.ok(p.y > TUNNEL.ceiling, `${p.zone} at ${p.y}`);
   for (const e of [-1, 1]) for (let t = FOOT.from; t <= FOOT.to; t += 3) { const q = foot(e, t, FOOT.rows + 1); for (let s = LAP_M - 128; s < LAP_M + 128; s += 2) { const c = trackAt(s); assert.ok(Math.hypot(c.x - q.x, c.z - q.z) > TRACK.width / 2 + .5); } }
   assert.ok(INNER.r1 < TRACK.R - 20 && LOOP_X > INNER.r1);
+});
+test('the fans: each changes his level of detail by himself, and there is room for everyone in reach all round the lap', () => {
+  for (const [q, L] of Object.entries(LEVELS)) { const S = seats({ low: q === 'low' }); assert.ok(L.every((m, i) => !i || m >= L[i - 1]) && L[0] === 0, q);
+    for (let s = 0; s < LAP_M; s += 12) for (const d of [-3, 3]) { const c = surfaceAt(s, d, {}); for (const f of [0, 1]) { if (L[f + 1] <= L[f]) continue; const lo = Math.max(0, L[f] / 1.1 - SLACK), hi = L[f + 1] / .9 + SLACK; let n = 0; for (const p of S) { const e = Math.hypot(p.x - c.x, p.y - c.y - 2.2, p.z - c.z); if (e >= lo && e <= hi) n++; } assert.ok(n <= NEAR_MAX[f], `${q}, level ${f}, ${s} m: ${n}`); } } }
 });
 test('barriers: low towards the infield, full on the bridge; the first row looks over them', () => {
   assert.ok(barrierH(1, 240) < .7 && barrierH(-1, 240) > 1); assert.ok(barrierH(1, BRIDGE_S) > 1 && barrierH(-1, BRIDGE_S) > 1);

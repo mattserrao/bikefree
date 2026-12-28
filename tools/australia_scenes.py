@@ -209,7 +209,7 @@ def falls():
     S['poles'] = {'side': 'left', 'spacingM': 50, 'lateralM': 7.4, 'toM': 1600}; S['bridges'] = []; S['bridgeColors'] = {'structure': '#a89c88', 'rail': '#c8beaa'}
     S['buildingKit'] = kit([{'preset': 'highcountry'}], reachM=4000)
     S['andenes'] = {'fromM': 0, 'toM': END, 'widthM': 1.6, 'frontM': 24, 'reachM': 600, 'streetsM': 34, 'maxGrade': .3, 'zones': [[0, 700]], 'forecourts': []}
-    S['paving'] = [{'fromM': 0, 'toM': 90, 'reachM': 15, 'color': '#b4aa94', 'pattern': 'slab'}, {'fromM': FIN - 120, 'toM': END, 'reachM': 14, 'color': '#a89e8c', 'pattern': 'slab'}]
+    S['paving'] = [{'fromM': 0, 'toM': 90, 'reachM': 15, 'color': '#b4aa94', 'pattern': 'slab'}, {'fromM': FIN - 120, 'toM': END, 'reachM': 7.5, 'color': '#a89e8c', 'pattern': 'slab'}]      # (7.5: the ridge falls off on both sides, wider flags tore on it)
     S['treeRows'] = [N.row(60, 700, 8.8, 'both', ('redgum1', 'fig0', 'redgum0'), 22, scale=.55)]
     S['raceDay'] = race(FIN, END, [(0, 160, .7, 2, .82, 'Mount Beauty'), (BOG - 80, BOG + 60, .4, 2, .85, 'Bogong'), (21250, 21350, .35, 2, .88, 'The ash'), (HOW - 60, HOW + 80, .5, 2, .9, 'Howmans Gap'), (FIN - 460, FIN - 120, 1.0, 3, .95, 'Falls Creek'), (FIN - 120, END, 1.4, 3, .98, 'Finish')], ['FALLS ♥', 'SNOW GUMS!', 'STEEP EH', 'UP UP UP'], 143, [AU, WAT, AU, WAT, AU], kom=[(FIN - 20, 'Falls Creek')])
     S['boards'] = [info(50, 'High Country Classic', f'Falls Creek {END / 1000:.1f} km'), town(280, 'Mount Beauty'), info(1300, 'Falls Creek', '28 km'), info(LOO - 90, 'Roper’s Look-out'), info(CLO - 160, 'Clover Flat'), town(BOG - 320, 'Bogong'), alt(FAI + 60, 'Fainter Creek', 560, 'The climb begins'), alt(21300, 'Alpine ash', 1050), alt(HOW, 'Howmans Gap', 1290), alt(FIN - 300, 'Falls Creek', 1531)]

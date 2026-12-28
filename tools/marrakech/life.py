@@ -24,7 +24,7 @@ def apply(S, api):
     put.line(W, 1714, 2284, 8.0, 10, R); put.line(W[4:] + W[:4], 1714, 2284, -8.0, 10, R); put.line([('mk_bench', 1.2), ('mk_tub', .7)], 270, 826, 7.3, 21, R)
     for m in (1800, 1986, 2140): put('mk_carpetline', m, .01, 0, force=True, face='along', y=round(float(M.y(m)) + 1.0, 2))      # (a find: one of them is out in the wind)
     # ---- the palm grove: a feast tent, camels, a donkey and his cart
-    put('mk_tent', 2824, 17, 5.4); H += [{'atM': 2884, 'side': 'left', 'lat': 15, 'kind': 'dromedarySaddle', 'count': 5, 'spreadM': 7}, {'atM': 7236, 'side': 'right', 'lat': 15, 'kind': 'dromedarySaddle', 'count': 4, 'spreadM': 6}, {'atM': 7575, 'side': 'left', 'lat': 16, 'kind': 'dromedarySaddle', 'count': 6, 'spreadM': 9}]
+    put('mk_tent', 2824, 17, 5.4); H += [{'atM': 2884, 'side': 'left', 'lat': 15, 'kind': 'dromedarySaddle', 'count': 5, 'spreadM': 7}, {'atM': 7236, 'side': 'right', 'lat': 15, 'kind': 'dromedarySaddle', 'count': 4, 'spreadM': 6}, {'atM': 7603, 'side': 'left', 'lat': 17, 'kind': 'dromedarySaddle', 'count': 6, 'spreadM': 9}]
     for m, l in ((2360, 7.9), (2960, -7.9), (3780, 7.4), (6960, 7.4), (7420, -7.4), (6440, 7.4)): put('mk_cart', m, l, 2.4, face='along')
     put('mk_marabout', 3146, -20, 4)
     # ---- Bab el Khemis: the flea market, three deep on both hands

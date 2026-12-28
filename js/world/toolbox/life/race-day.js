@@ -329,6 +329,8 @@ export class RaceDay {
     }
     this.peopleCount = 0;
 
+    // [broken places, 28 Dec 2026] how far out the first row stands: behind the kerb where a street is wider than the game's road (scene "avenue"), nobody where a stretch has no pavement at all (a side street's mouth)
+    const standLat = this.standLat = (c, s, side) => { const base = c.lat ? c.lat[side < 0 ? 0 : 1] : ROAD_HALF + 1.45, q = this.cfg.kerbs?.find((q) => s >= q.fromM && s < q.toM), kerb = q && (side < 0 ? q.left : q.right); if (!(kerb > ROAD_HALF + .3)) return base; return (side < 0 ? q.walkL : q.walkR) > .8 ? Math.max(base, kerb + .4) : c.lat && base > kerb ? base : null; };
     // ---- crowd cards (the far stand-in) and contact shadows under the crowd, where it's thick enough to read
     const cards = new Map(), strips = new Map(), camps = new Map();
     for (let s = from; s < this.end - 5; s += 6) {
@@ -336,7 +338,7 @@ export class RaceDay {
       if (!c || (c.perM ?? 0) < .25 || tunnelAt(s)) continue;
       const a = F(s), b = F(s + 6), key = Math.floor(s / CARD_MERGE_M), fenced = barrierAt(s);
       for (const side of SIDES[c.sides] || SIDES.both) {
-        const out = !fenced && c.lat ? c.lat[side < 0 ? 0 : 1] - ROAD_HALF - 1.45 : 0, lat = ROAD_HALF + (fenced ? 1.3 : 1.0) + .3 + out;   // ([central park] lat: [left, right], m from the centre: behind the kerb of a road wider than the game's)
+        const own = fenced ? ROAD_HALF + 1.45 : standLat(c, s, side); if (own == null) continue; const out = own - ROAD_HALF - 1.45, lat = ROAD_HALF + (fenced ? 1.3 : 1.0) + .3 + out;   // ([central park] lat: [left, right], m from the centre: behind the kerb of a road wider than the game's)
         const A = { x: a.x - a.fz * side * lat, z: a.z + a.fx * side * lat }, B = { x: b.x - b.fz * side * lat, z: b.z + b.fx * side * lat };
         const ya = landscape.heightAt(A.x, A.z), yb = landscape.heightAt(B.x, B.z);
         if (Math.abs(ya - a.y) > 2.5 || Math.abs(yb - b.y) > 2.5 || !free(A.x, A.z, ya)) continue;
@@ -647,7 +649,7 @@ export class RaceDay {
         if (rand() > per) continue;   // people per metre per side
         for (let r = 0; r < rows; r++) {
           if (r && rand() > .75) continue;
-          const fenced = barrierAt(s), lat = (!fenced && c.lat ? c.lat[side < 0 ? 0 : 1] : ROAD_HALF + (fenced ? 1.6 : 1.45)) + r * .75 + rand() * .35;
+          const fenced = barrierAt(s), own = fenced ? ROAD_HALF + 1.6 : this.standLat(c, s, side); if (own == null) break; const lat = own + r * .75 + rand() * .35;
           const j = (rand() - .5) * .5, x = p.x - p.fz * side * lat + p.fx * j, z = p.z + p.fx * side * lat + p.fz * j;   // jitter along the road, never toward it
           // ([athens treatment] yAbs: a level floor that is a model's, not the ground's)
           // ([ascenso polish, 12 Dec] on a raised sidewalk, stand on its top, not the ground under it: andenes.js)
