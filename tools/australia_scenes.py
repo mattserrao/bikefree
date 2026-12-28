@@ -123,6 +123,7 @@ def apostles():
     # [apostles treatment, 23 Dec 2026] each part has a file of its own: tools/apostles/<part>.py apply(S, api)
     import importlib; from apostles.way import Way; api = dict(END=END, FIN=FIN, way=Way(), put=put, pinned=pinned, row=N.row)
     for part in ('coast', 'fields', 'town', 'light'): importlib.import_module(f'apostles.{part}').apply(S, api)
+    from apostles import coast, life; life.apply(S, api, coast.LOOKOUTS)
     return S
 
 

@@ -8,14 +8,14 @@ import * as THREE from '../../../../vendor/three.js';
 import { SwellBursts } from './swell-bursts.js';
 import { randomSequence } from '../core/random.js';
 
-export const LETS_GO = 2.6, LAST = 15; const G = 7.2, ss = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+export const LETS_GO = 2.6, LAST = 18; const G = 5.6, ss = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 /** a piece t seconds after the stack stirs: { out (m from the middle), y (m down from where it stood), turn (radians) }; p: { y its middle's height, r half its size, tier, out m/s, spin }        pure */
 export function pieceAt(t, p) {
-  const t0 = LETS_GO + p.tier * .16, d = Math.max(0, t - t0), bed = p.r * .10 - p.tier * .8, drop = Math.max(0, p.y - bed), T = Math.sqrt(2 * drop / G), k = Math.min(d, T), shiver = t > 0 && d <= 0 ? .10 * ss(0, LETS_GO, t) * Math.sin(t * 41 + p.tier * 2.3) : 0;      // (it falls until it lies on the rubble)
+  const t0 = LETS_GO + p.tier * .30, d = Math.max(0, t - t0), bed = p.r * .10 - p.tier * .8, drop = Math.max(0, p.y - bed), T = Math.sqrt(2 * drop / G), k = Math.min(d, T), shiver = t > 0 && d <= 0 ? .10 * ss(0, LETS_GO, t) * Math.sin(t * 41 + p.tier * 2.3) : 0;      // (it falls until it lies on the rubble)
   const roll = d > T ? 1 - Math.exp(-(d - T) * 1.5) : 0; return { out: p.out * k + shiver + p.out * .30 * roll, y: -Math.min(drop, G / 2 * k * k), turn: p.spin * k + p.spin * .25 * roll };
 }
 /** when the tier's pieces reach the water        pure */
-export const strikes = (p) => LETS_GO + p.tier * .16 + Math.sqrt(2 * Math.max(0, p.y - p.r * .1) / G);
+export const strikes = (p) => LETS_GO + p.tier * .30 + Math.sqrt(2 * Math.max(0, p.y - p.r * .1) / G);
 
 export class StackFalls {
   constructor(parent, list, { frameAt, kits, whereAt, low = false, gain = 1 }) {
@@ -27,8 +27,9 @@ export class StackFalls {
         return { o, m, i, c: new THREE.Vector3(cx, cy, cz), dir: [Math.cos(a), Math.sin(a)], axis: new THREE.Vector3(Math.sin(a), 0, -Math.cos(a)), p: i === 0 ? null : { y: cy, r: half, tier, out: 2.2 + 3.4 * R(), spin: (.10 + .22 * R()) * (R() < .3 ? -1 : 1) } }; }).filter(Boolean);
       if (parts.length < 2) continue; const T = 60, at = (s) => 1 - s / T, falls = parts.filter((k) => k.p).map((k) => strikes(k.p)), first = Math.min(...falls), last = Math.max(...falls), here = (m) => ({ x: x + m, z, fx: 1, fz: 0 });
       const puff = (s, h, wide, puffs, size, east = 0, south = 0) => ({ atM: east, right: south, y: 0, highM: h, wideM: wide, everyS: T, phase: at(s), puffs, sizeM: size, gust: [2.2, -1.2] });
-      const sea = new SwellBursts(this.group, [puff(first - .1, H * .30, W * 1.5, 90, 6), puff(first + .5, H * .46, W * 1.9, 150, 8, W * .3), puff(first + 1.0, H * .62, W * 2.0, 190, 9.5), puff(last, H * .52, W * 2.6, 190, 10, -W * .3, W * .3), puff(last + .8, H * .22, W * 3.6, 130, 9)], { frameAt: here, low });
-      const dust = new SwellBursts(this.group, [...[.18, .42, .66, .9].map((k, i) => ({ ...puff(.5 + i * .5, 5, W * .5, 22, 3.2, (i % 2 ? 1 : -1) * W * .75, W * .3), y: H * k })), { ...puff(LETS_GO + .3, H * .22, W * 1.3, 90, 8), y: H * .10 }, { ...puff(LETS_GO + 1.1, H * .26, W * 1.7, 110, 11), y: H * .16 }, { ...puff(LETS_GO + 2.0, H * .30, W * 2.2, 110, 13), y: H * .10 }], { frameAt: here, low }); dust.mesh.material.color.set('#d9bd93');
+      const sea = new SwellBursts(this.group, [puff(first - .1, H * .42, W * 1.5, 110, 8), puff(first + .4, H * .72, W * 1.7, 230, 12, W * .3), puff(first + 1.1, H * .98, W * 1.7, 260, 14), puff(last, H * .86, W * 2.4, 240, 14, -W * .3, W * .3), puff(last + .8, H * .40, W * 3.6, 170, 13)], { frameAt: here, low });
+      const cloud = (s, y, h, wide, puffs, size, east = 0, south = 0) => ({ ...puff(s, h, wide, puffs, size, east, south), y: H * y }), dust = new SwellBursts(this.group, [...[.18, .42, .66, .9].map((k, i) => cloud(.4 + i * .5, k, 4, W * .4, 30, 3.6, (i % 2 ? 1 : -1) * W * .8, W * .3)),
+        cloud(LETS_GO + .2, .30, H * .10, W * 1.3, 90, 9), cloud(LETS_GO + .9, .46, H * .12, W * 1.5, 120, 12), cloud(LETS_GO + 1.7, .52, H * .16, W * 1.8, 150, 15), cloud(LETS_GO + 2.6, .40, H * .22, W * 2.2, 150, 17), cloud(LETS_GO + 3.6, .24, H * .30, W * 2.6, 140, 18)], { frameAt: here, low }); dust.mesh.material.color.set('#d9bd93');
       const ringG = new THREE.RingGeometry(.80, 1, 72, 3), ring = new THREE.Mesh(ringG, new THREE.MeshStandardMaterial({ color: '#eef4f4', roughness: 1, transparent: true, opacity: 0, depthWrite: false })); ringG.rotateX(-Math.PI / 2); ring.position.set(x, 1.0, z); ring.name = 'Stack fall wave'; ring.renderOrder = 5; ring.userData.bake = false; this.group.add(ring);
       this.items.push({ q, x, z, parts, sea, dust, ring, first, wide: W, t: null });
     }

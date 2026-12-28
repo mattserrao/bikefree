@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""The Twelve Apostles' own models, made in numpy, three levels each: the limestone stacks, the arch, the look-out, the jetty, the anchor, the echidna, the whale.
+"""The Twelve Apostles' own models, made in numpy, three levels each: the look-out, the jetty, the anchor, the echidna, the boat (the rock is rock_kit.py's).
     python3 tools/apostles/kit.py      → models/apostles/coast.json ("bikefree-scenery-1", as js/world/toolbox/city/kit-loader.js reads it)
-Names that end in _stack? or _arch wear the engine's own stone (js/engine/adopt.js)."""
+"""
 import base64, gzip, json, math, os
 import numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); SCALE = 100
@@ -32,47 +32,6 @@ class Mesh:
         for A in (P, N, C): B = A.reshape(-1, 3, 3); B[bad] = B[bad][:, [0, 2, 1]]
         P, N, C = (A.reshape(-1, 3, 3)[keep].reshape(-1, 3) for A in (P, N, C)); b = lambda a: base64.b64encode(a.tobytes()).decode(); assert abs(P).max() * SCALE < 32767, abs(P).max()
         return {'position': b(np.round(P * SCALE).astype(np.int16)), 'normal': b(np.round(N * 127).clip(-127, 127).astype(np.int8)), 'color': b(np.round(C).clip(0, 255).astype(np.uint8)), 'triangles': len(P) // 3}
-
-
-def waves(seed, k, lo=2, hi=7):
-    R = np.random.default_rng(seed); f = R.integers(lo, hi, k); return lambda a: sum(np.cos(a * q + p) * w for q, p, w in zip(f, R.uniform(0, 6.28, k), R.uniform(.4, 1, k) / k))
-
-
-def beds(seed, H, thick=(1.1, 3.4)):
-    """The rock's layers from the foot up: (tops, how far each stands out, its colour)."""
-    R = np.random.default_rng(seed); z, T, O, C = -3., [], [], []
-    while z < H + 4: hard = len(T) % 2; z += R.uniform(*thick) * (.75 if hard else 1.15); T.append(z); O.append(R.uniform(.25, 1) if hard else -R.uniform(.1, .8)); C.append(mix(PALE, GOLD, R.uniform(0, .7)) if hard else mix(GOLD, OCHRE, R.uniform(.2, 1)) if R.random() > .2 else mix(OCHRE, BROWN, .6))
-    return np.array(T), np.array(O), np.array(C)
-
-
-def layer(B, z):
-    """What a height lies in: how far it stands out (soft at its lower side, sharp at the upper, as weather leaves it) and its colour."""
-    T, O, C = B; i = np.clip(np.searchsorted(T, z), 0, len(T) - 1); lo = np.where(i > 0, T[np.maximum(i - 1, 0)], T[0] - 2); u = (z - lo) / np.maximum(T[i] - lo, .1); p = O[np.maximum(i - 1, 0)]; return mix(p, O[i], st(0, .35, u)), C[i] * (1 - .16 * st(.8, 1, u))[..., None]
-
-
-def stack(lod, seed, H, R, long=1.35, lean=(0, 0), waist=.16, head=.62, split=None, M=None, at=(0, 0)):
-    """A limestone stack: layered, longer one way than the other, gullied by the rain, cut in by the sea at its foot, a broken shoulder and a cap of red earth and turf."""
-    M = M or Mesh(); n, m = ((54, 50), (36, 32), (22, 18))[lod]; a = np.linspace(0, math.tau, n, endpoint=False); t = np.linspace(0, 1, m + 1) ** 1.02; B = beds(seed, H); big, mid, gully, rag = waves(seed + 1, 4, 2, 4), waves(seed + 2, 6, 4, 9), waves(seed + 3, 7, 7, 17), waves(seed + 4, 6, 2, 9)
-    A, T = np.meshgrid(a, t); top = H * (1 + .13 * rag(A) + .05 * np.sin(A * 1 + seed)); Z = -3 + (top + 3) * T; out, col = layer(B, Z + .8 * np.sin(A * 2 + seed) + .5 * np.cos(A * 3))
-    sq = 1 / np.maximum(np.abs(np.cos(A)) ** 3.2 + np.abs(np.sin(A)) ** 3.2, .05) ** (1 / 3.2); g = np.minimum(0, gully(A + .16 * np.sin(T * 7)) - .12) * 1.5; r = mix(1, sq, .55) * (1 + .22 * big(A) + .10 * mid(A + T * .5)) * mix(1, head, T ** 1.25) + g * (.25 + .5 * T) * st(0, .12, T)
-    foot = np.exp(-((Z - 2.2) / 2.6) ** 2) * waist + .20 * st(1.2, -2.5, Z) * -1; r = r - foot + out * .055 * (1 + .4 * mid(A * 2)); k = st(.93, 1.0, T); r = r * np.where(T > .9, np.sqrt(np.clip(1 - ((T - .9) / .1015) ** 2, 0, 1)), 1); r = np.maximum(r, 0)
-    Z = np.where(T > .9, mix(Z, H * 1.03, st(.90, 1, T) ** .7), Z); x, z = np.cos(A) * r * R * math.sqrt(long), np.sin(A) * r * R / math.sqrt(long); V = np.stack([x + at[0] + lean[0] * Z, Z, z + at[1] + lean[1] * Z], 2)
-    c = col * (1 + .10 * mid(A * 1.0 + 3) + .22 * g * 2)[..., None]; c = mix(c, WET, (st(3.4, 1.0, Z) * .85)[..., None]); c = mix(c, SOIL, (st(top - .13 * H, top - .05 * H, Z) * .75)[..., None]); c = mix(c, TURF, k[..., None]); M.grid(V, c, wrap=True)
-    if split: stack(max(lod, 0), seed + 50, *split[0], M=M, at=split[1], long=1.1, waist=.2, head=.55)
-    R2 = np.random.default_rng(seed + 9)      # (what has fallen: blocks round the foot)
-    for _ in range((9, 6, 3)[lod]): q, s = R2.uniform(0, 6.28), R2.uniform(.9, 2.6); M.box((at[0] + math.cos(q) * R * R2.uniform(1.0, 1.35), R2.uniform(-.2, .7), at[1] + math.sin(q) * R * R2.uniform(.9, 1.25)), (s * 1.5, s, s * 1.2), mix(WET, OCHRE, R2.uniform(.1, .7)), R2.uniform(0, 3), R2.uniform(-.4, .4))
-    return M
-
-
-def arch(lod, L=64, H=26, D=15):
-    """The arch: a piece of the cliff's own top, a window worn through it by the sea."""
-    M = Mesh(); n, m = ((78, 26), (44, 16), (24, 9))[lod]; B = beds(77, H, (1.4, 3.6)); x = np.linspace(-L / 2, L / 2, n); w1, w2, w3 = waves(5, 6, 2, 9), waves(6, 7, 4, 15), waves(8, 5, 1, 6); u = x / L * 6.28; top = (H + 1.6 * w1(u) + .8 * w2(u)) * np.sqrt(np.clip(1 - (np.abs(x) / (L / 2 + .5)) ** 9, .02, 1)); mid = 4; half = 13.5 + .8 * w2(u * .7)
-    low = np.where(np.abs(x - mid) < half, 14.5 * np.sqrt(np.clip(1 - ((x - mid) / half) ** 2, 0, 1)) ** .8 - .2, -3); low = np.minimum(low, top - .3); T = np.linspace(0, 1, m); X = np.tile(x, (m, 1)); Z = low + (top - low) * T[:, None]; out, col = layer(B, Z); end = np.sqrt(np.clip(1 - (np.abs(X) / (L / 2 + .3)) ** 6, .02, 1))
-    d = (D / 2) * end * (1 + .16 * w3(X / L * 6.28) + .06 * w2(X / 5.)) + out * .5 - 1.6 * np.exp(-((Z - 2.) / 2.4) ** 2) - 1.2 * st(.86, 1, T)[:, None]; c = mix(col, WET, (st(3.2, 1, Z) * .85)[..., None]); c = mix(c, SOIL, (st(top - 3.4, top - 1.2, Z) * .7)[..., None])
-    for sg in (-1, 1): M.grid(np.stack([X, Z, sg * np.maximum(d, .4)], 2), c, flip=sg > 0)
-    for row, cc in ((-1, TURF), (0, mix(OCHRE, WET, .5))): W = np.stack([np.stack([X[row], Z[row], sg * np.maximum(d[row], .4)], 1) for sg in (-1, 0, 1)]); M.grid(W, np.tile(cc, (*W.shape[:2], 1)), flip=row == 0)
-    for i in (0, -1): W = np.stack([np.stack([X[:, i], Z[:, i], sg * np.maximum(d[:, i], .4)], 1) for sg in (-1, 1)]); M.grid(W, np.stack([c[:, i]] * 2), flip=i == 0)
-    return M
 
 
 def lookout(lod):
@@ -139,21 +98,13 @@ def echidna(lod):
     return M
 
 
-def whale(lod):
-    """A southern right whale at the top of its breath: the back, the pale growths on its head, the flukes of the one beside it."""
-    M = Mesh(); s = (18, 12, 8)[lod]; K = rgb('#20262c'); W = rgb('#c9c6b8'); f = lambda V, C: mix(C, rgb('#39434c'), st(.6, 1.4, V[..., 1])[..., None]); ball(M, (0, -.9, 0), (2.4, 2.1, 7.4), K, s, f); ball(M, (0, -.7, -6.4), (1.7, 1.6, 2.6), K, s, f)
-    for x, z, r in ((0, -7.6, .5), (.5, -6.8, .4), (-.5, -6.6, .4), (0, -5.8, .35)): ball(M, (x, .72, z), (r, .28, r * 1.2), W, 7)
-    for sg in (-1, 1):      # (the flukes, 15 m behind)
-        U = np.array([[(0, 0, 0), (0, 1.9, .3), (sg * .3, 2.6, .5)], [(sg * .5, .3, .1), (sg * 1.6, 2.5, .5), (sg * 1.7, 3.0, .6)], [(sg * .5, .3, .1), (sg * 2.9, 2.75, .7), (sg * 3.0, 2.9, .75)]], float) + np.array((3, -.4, 14)); [M.grid(U + np.array((0, 0, e * .12)), np.tile(K, (3, 3, 1)), flip=(e > 0) != (sg > 0)) for e in (-1, 1)]
-    return M
-
-
-KIT = {'ap_stacka': lambda l: stack(l, 11, 45, 12, 1.5, (.02, .01)), 'ap_stackb': lambda l: stack(l, 23, 37, 14, 1.5, (-.02, .0), split=((21, 6.5), (25, 6))), 'ap_stackc': lambda l: stack(l, 37, 50, 10, 1.25, (.03, -.02), waist=.22, head=.7, split=((10, 6), (-17, -7))),
-       'ap_stackd': lambda l: stack(l, 52, 41, 11, 1.8, (0, .03), head=.55), 'ap_stacke': lambda l: stack(l, 68, 33, 14, 1.35, (0, 0), waist=.12, head=.8), 'ap_arch': arch, 'ap_lookout': lookout, 'ap_jetty': jetty, 'ap_anchor': anchor, 'ap_echidna': echidna, 'ap_whale': whale, 'ap_boat': boat}
+KIT = {'ap_lookout': lookout, 'ap_jetty': jetty, 'ap_anchor': anchor, 'ap_echidna': echidna, 'ap_boat': boat}
 
 if __name__ == '__main__':
     A = {}
     for k, f in KIT.items():
         for l in (0, 1, 2): A[k + ('', '-lod1', '-lod2')[l]] = f(l).out()
         print(k, [A[k + s]['triangles'] for s in ('', '-lod1', '-lod2')])
+    C = json.load(open(os.path.join(ROOT, 'models/chapmans/coast.json')))['assets']      # (the whale that leaps at Chapman's Peak: tools/chapmans/kit.py)
+    for q in ('', '-lod1', '-lod2'): A['ap_leaper' + q] = {**C['cp_whale' + q], 'position': base64.b64encode((np.frombuffer(base64.b64decode(C['cp_whale' + q]['position']), np.int16) * (SCALE // 50)).astype(np.int16).tobytes()).decode()}
     d = os.path.join(ROOT, 'models/apostles'); os.makedirs(d, exist_ok=True); t = json.dumps({'format': 'bikefree-scenery-1', 'positionScale': SCALE, 'note': 'The Twelve Apostles — tools/apostles/kit.py', 'assets': A}, separators=(',', ':')); open(os.path.join(d, 'coast.json'), 'w').write(t); print(len(t) // 1024, 'KB,', len(gzip.compress(t.encode(), 6, mtime=0)) // 1024, 'KB zipped')

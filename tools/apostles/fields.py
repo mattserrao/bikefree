@@ -26,7 +26,7 @@ def apply(S, api):
         # the river: gums over the water, tea-tree on both banks
         *[bank(a, b, 15, GUM, 11, .95, deep=2) for a, b in ((10620, 10820), (11080, 11300))], *[bank(a, b, 11, TEA, 4.2, .8, deep=2) for a, b in ((10640, 10840), (11010, 11180), (11420, 11640))],
         # Rutledge Hill: the scrub close on the land's side all the way up, low and broken on the sea's
-        *[bank(a, b, 10, TEA, 3.9, 1.0) for a, b in ((12080, 12330), (12380, 12640), (12700, 12960), (13010, 13260), (13310, 13470))],
+        *[bank(a, b, 11, TEA, 3.9, .62, deep=2) for a, b in ((12080, 12200), (12330, 12470), (12600, 12720), (12900, 12980), (13160, 13260), (13400, 13470))], *[bank(a, b, 15, GUM, 13, .9, deep=1) for a, b in ((12210, 12320), (12740, 12880))],
         # the dairy farms: cypress windbreaks, along the road and away from it
         along(13580, 13760, 15, 'right', CYP, 7, 1.15), ring(13772, 13782, 15, 150, CYP, 7, 1.15), ring(14010, 14020, 24, 170, CYP, 7, 1.1), along(14230, 14420, 14, 'right', CYP, 7, 1.15), ring(14425, 14435, 14, 150, CYP, 7, 1.1), ring(14700, 14710, 18, 190, CYP, 7, 1.15), along(14905, 15060, 15, 'right', CYP, 7, 1.1),
         # the headland: single cypresses bent over, low scrub

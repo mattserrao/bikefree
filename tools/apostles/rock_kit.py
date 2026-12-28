@@ -41,7 +41,7 @@ def paint(col, y, top, u, g, side=None):
 def ground():
     G = Grid(os.path.join(ROOT, 'routes/scenes/apostles-terrain.grid.bin.gz')); H, F = G.H, G.H['fine']; B = {b: k for k, b in enumerate(F['blocks'])}; st = H['coarse']['step']
     def f(x, z):
-        la, lo = W.la0 - z / 111319.49, W.lo0 + x / W.kx; j = (H['north'] - la) / (H['north'] - H['south']) * (F['ny'] - 1); i = (lo - H['west']) / (H['east'] - H['west']) * (F['nx'] - 1); out = ndimage.map_coordinates(G.coarse, [j / st, i / st], order=1, mode='nearest'); a, b = (j // F['block']).astype(int), (i // F['block']).astype(int); k = a * F['bnx'] + b
+        x, z = np.asarray(x, float), np.asarray(z, float); la, lo = W.la0 - z / 111319.49, W.lo0 + x / W.kx; j = (H['north'] - la) / (H['north'] - H['south']) * (F['ny'] - 1); i = (lo - H['west']) / (H['east'] - H['west']) * (F['nx'] - 1); out = ndimage.map_coordinates(G.coarse, [j / st, i / st], order=1, mode='nearest'); a, b = (j // F['block']).astype(int), (i // F['block']).astype(int); k = a * F['bnx'] + b
         for q in np.unique(k):
             if q in B: m = k == q; out[m] = ndimage.map_coordinates(G.fine[B[q]], [(j - a * F['block'])[m], (i - b * F['block'])[m]], order=1)
         return out
