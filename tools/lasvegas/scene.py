@@ -19,7 +19,7 @@ def dress(S):
     S['viewLanes'] = [{'fromM': 0, 'toM': E, 'widthM': 80}]
     S['qcAccept'] = [{'check': c, 'fromM': 0, 'toM': E, 'why': 'a street circuit between barriers on level ground: what stands beside the road are models (tools/lasvegas/), looked at from the saddle and from above'} for c in ('verge-step', 'verge-wall', 'mesh-coarse', 'road-floating')]
     S['place'] = []; S['boards'] = []; S['streetFurniture'] = False; S['placeLodM'] = [105, 600]
-    S['finishView'] = {**{k: v for k, v in FINISH_VIEW.items() if k != 'viewDeg'}, 'bearingDeg': 338, 'side': 'left', 'pushM': 15, 'liftM': 9, 'pitchDeg': 3, 'arcM': 6, 'arcUpM': 3, 'clearM': 60}; S['preview'] = {'positionM': 4200, 'camera': 'chase'}
+    S['finishView'] = {**{k: v for k, v in FINISH_VIEW.items() if k != 'viewDeg'}, 'bearingDeg': 348, 'side': 'left', 'pushM': 11, 'liftM': 12, 'pitchDeg': 3, 'wideDeg': -16, 'arcM': 6, 'arcUpM': 3, 'clearM': 60}; S['preview'] = {'positionM': 4200, 'camera': 'chase'}
     S['avenue'] = {'one': 1, 'summer': 1, 'smooth': 1, 'asphalt': '#5c5b5e', 'walk': '#b3a898', 'kerb': '#cfc6b6', 'stone': '#b3a898', 'junctions': [], 'crossings': [], 'streets': [], 'stretches': [{'fromM': 0, 'toM': E, 'left': 5.0, 'right': 5.0, 'walkL': 3.0, 'walkR': 3.0, 'beyond': 'none'}]}
     api = dict(END=E)
     for part in ('road', 'city', 'life'):

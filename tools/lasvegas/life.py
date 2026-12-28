@@ -3,7 +3,7 @@ import math
 import numpy as np
 from italy_scenes import race
 from . import plan, rd
-from .city import LAKE
+from .city import LAKE, PLAZA
 from .rd import END, height, off
 LL = lambda p: [round(float(v), 7) for v in plan.ll(*p)]
 
@@ -37,6 +37,6 @@ def apply(S, api):
     F = figures(); L3 = 2 * E; at = lambda m, dist, turn, y: (lambda u: [*LL(rd.at(m) + dist * np.array((u[0] * math.cos(turn) + u[1] * math.sin(turn), -u[0] * math.sin(turn) + u[1] * math.cos(turn)))), y])(rd.way(m)); deg = lambda m, turn=0: round((math.degrees(math.atan2(*rd.way(m))) + math.degrees(turn)) % 360, 1)
     J = [('lantern', 5180, 5560, 620, 0, 760, 100, '#ffc060', '#ff7a48'), ('cactus', 5480, 5800, 560, 0, 755, 100, '#7cf08c', '#ffd070'), ('bird', 5690, 5930, 520, 0, 750, 104, '#46f0e0', '#ff70c0'), ('bike', 5900, 6100, 560, -.12, 752, 118, '#ffc850', '#ff5a8c')]
     S['skyFigures'] = {'count': 520, 'size': 1.5, 'moveM': 90, 'toM': round(3 * E + 900), 'figures': [{'fromM': round(L3 + f), 'at': at(m, dist, t, y), 'faceDeg': deg(m, t), 'highM': h, 'lines': F[k], 'color': c, 'color2': c2} for k, f, m, dist, t, y, h, c, c2 in J]}
-    P = [off(5960, -190), off(6010, -260), off(6080, -330), off(6150, -240), off(6190, -380), off(40, -300), off(6100, -460), off(6060, -150)]
-    S['fireworks'] = {'atM': 20, 'side': 'left', 'lat': 0, 'reachM': 60, 'seconds': 34, 'from': [[*LL(p), 634] for p in P], 'high': [80, 170], 'sizeK': 2.6, 'salvo': 2, 'sparkK': 1.4, 'duringRide': [round(L3 + 5975), round(3 * E)]}
-    S['streetPeople'] = {'seed': 1955, 'smooth': True, 'kerbM': 1.4, 'look': {'shirts': ['#f2ece0', '#e8743c', '#46b8b0', '#c83c78', '#f0c04c', '#4a6cb0'], 'pants': ['#2c3446', '#8b7a5c', '#e4dccb', '#4a5060'], 'sleeves': .2, 'skirts': .35, 'jackets': 0, 'caps': .25, 'packs': .05}, 'zones': []}
+    br = lambda deg, r: off(60, 0) + r * np.array((math.sin(math.radians(deg)), math.cos(math.radians(deg)))); P = [br(*q) for q in ((326, 430), (338, 520), (346, 640), (359, 640), (6, 520), (16, 430), (333, 700), (12, 680))]
+    S['fireworks'] = {'atM': 20, 'side': 'left', 'lat': 0, 'reachM': 60, 'seconds': 40, 'from': [[*LL(p), 634] for p in P], 'high': [80, 170], 'sizeK': 2.6, 'salvo': 2, 'sparkK': 1.4, 'duringRide': [round(L3 + 5975), round(3 * E)]}
+    S['streetPeople'] = {'seed': 1955, 'smooth': True, 'kerbM': 1.4, 'look': {'shirts': ['#f2ece0', '#e8743c', '#46b8b0', '#c83c78', '#f0c04c', '#4a6cb0'], 'pants': ['#2c3446', '#8b7a5c', '#e4dccb', '#4a5060'], 'sleeves': .2, 'skirts': .35, 'jackets': 0, 'caps': .25, 'packs': .05}, 'zones': [], 'here': PLAZA}

@@ -8,7 +8,7 @@ from . import resorts, resorts2, sights, things      # noqa: F401 (their sizes: 
 from .rd import END, at, find, height, off, right, way
 from .ways import chapter
 _J = lambda n: json.load(open(os.path.join(plan.ROOT, 'tools/lasvegas', n)))
-ITEMS, STROKES, POOLS, SEATS, COL = [], [], [], [], []; R = random.Random(1955)
+ITEMS, STROKES, POOLS, SEATS, COL, PLAZA = [], [], [], [], [], []; R = random.Random(1955)
 colour = lambda c: COL.index(c) if c in COL else (COL.append(c), len(COL) - 1)[1]
 NEON = _J('neon.json'); PIECE = _J('pieces.json'); SIZE = forms.SIZE
 BACK, LIGHT, SANDS, STRIP, CORNER, HARMON, HOME = 560, 1424, 2110, 3066, 5030, 5165, 5930
@@ -63,6 +63,25 @@ def lay():
     # ---- the start: garages on the right, stands before and after, the left open to the skyline
     for i in range(25): m = END - 236 + 9 * i; block(f'ct_pit{i % 4}', m, 13.5, 0)
     block('ct_gantry', 0, 0, 0, 'back'); TAKEN.pop(); n['stands'] = stands(5936, 6090, -9.4) + stands(18, 108, 9.6) + stands(196, 262, 9.6) + stands(400, 520, 9.6) + stands(1560, 1680, 9.6) + stands(1700, 1790, 9.6) + stands(2872, 3036, -9.6) + stands(2980, 3056, 9.6) + stands(4936, 5012, -9.6)
+    # ---- the square by the finish: beds of light, palms, people, and an arc of stands that looks back at the line; over it the lantern and the skyline stay open
+    F0 = off(60, 0); br = lambda deg, r: F0 + r * np.array((math.sin(math.radians(deg)), math.cos(math.radians(deg)))); y0 = height(100) + .12; STAND[0] += 1
+    OPEN.append(Polygon([tuple(br(290, 40)), tuple(br(296, 330)), tuple(br(320, 440)), tuple(br(340, 560)), tuple(LANTERN + (-80, 0)), tuple(LANTERN + (80, 0)), tuple(br(6, 560)), tuple(br(20, 300)), tuple(br(24, 60))]))
+    for a in (276, 287.5, 299, 310.5, 322, 333.5, 11, 22.5):
+        p, f = br(a, 66), F0 - br(a, 66); g = rect(p, f, 12, 8.6)
+        if not free(g, 9): continue
+        n['square'] = n.get('square', 0) + 1; f = f / np.hypot(*f); put('ct_stand', p, f, y0); TAKEN.append(g); t = np.array((-f[1], f[0]))
+        for x, yy, z, r in parts.seats(R): q = p - t * x - f * z; X, Z = rd.xz(*q); SEATS.append((X, Z, y0 + yy, math.atan2(f[0], -f[1]), r / 9, STAND[0]))
+    ax = np.array((math.sin(math.radians(352.7)), math.cos(math.radians(352.7)))); sx = np.array((ax[1], -ax[0])); TAKEN.append(Polygon([tuple(F0 + ax * r + sx * d) for r, d in ((30, -4), (330, -4), (330, 4), (30, 4))]))      # (an avenue of light towards the great lantern)
+    for i, r in enumerate(range(44, 330, 15)):
+        for s_ in (-1, 1): p = F0 + ax * r + sx * s_ * (8.5 + r * .012); g = Point(*p).buffer(1.2); free(g, 10) and (put('gd_star' if i % 2 else 'tr_date', p, F0 - p, y0, own=0, scale=.62 if i % 2 else .7), TAKEN.append(g))
+        p = F0 + ax * r; r % 2 == 0 and pool(p, 17, ('#ffb060', '#ff80b0')[i // 2 % 2], .9)
+    for a, r in ((280, 34), (300, 40), (320, 31), (335, 44), (8, 40), (290, 52), (326, 50), (268, 48)):
+        p = br(a, r); g = Point(*p).buffer(6); free(g, 11) and (put('gd_star', p, F0 - p, y0, own=0, scale=1.2), TAKEN.append(g), pool(p, 15, ('#ffb060', '#ff80b0', '#7fe0e0')[int(a) % 3], .9))
+    [pool(br(a, 60), 20, '#ffc890', .9) for a in range(270, 385, 14)]
+    for i in range(170):
+        a, r = R.uniform(268, 384), 14 + 44 * R.random() ** .8; p = br(a, r); g = Point(*p).buffer(.5)
+        if free(g, 10.5): f = F0 - p + np.array((R.uniform(-12, 12), R.uniform(-12, 12))); X, Z = rd.xz(*p); PLAZA.append({'x': round(X, 2), 'z': round(Z, 2), 'y': round(y0, 2), 'yaw': round(math.atan2(f[0], -f[1]), 2), 'clip': R.choice(['cheer', 'cheer', 'idle', 'look', 'chat'])})
+    TAKEN.append(rd.strip(34, 92, -30, -9.8))      # (nothing tall where the finish camera flies)
     # ---- Backstage: low things on the right, so that the lantern stands over them; the resorts' tall backs on the left
     for k, m, d in (('bk_motel', 640, 20), ('bk_dock', 700, 16), ('bk_dock', 842, 16), ('bk_motel', 906, 20), ('bk_dock', 1052, 16), ('bk_motel', 1250, 20), ('bk_dock', 1106, 30), ('bk_motel', 1010, 34), ('bk_dock', 1310, 16), ('bk_dock', 610, -22), ('bk_dock', 676, -22), ('bk_dock', 800, -22), ('bk_motel', 872, -26), ('bk_dock', 960, -22), ('bk_dock', 1086, -22), ('bk_motel', 1146, -26), ('bk_dock', 1240, -22), ('bk_dock', 1330, -22)): block(k, m, d); pool(off(m, d * .8), 17, '#ffc890', .75)
     block('bk_chapel', 1182, 15); pool(off(1182, 13), 14, '#ff90b8', .9)

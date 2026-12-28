@@ -85,9 +85,28 @@ def ground():
         m, e = END * i / N, END * (i + 1) / N; _, _, d1, col = next(q for q in FLOOR if q[0] <= m < q[1] + 1)
         for sd in (-1, 1):
             k = max(0, *(turn(m + x) * sd for x in (-20, 0, 20))); D = min(d1, .82 / k if k > 1e-4 else 1e9)
-            if D < WALK + 1: continue
+            if D < WALK + 1 or (sd < 0 and (m < IN[1] or m > END + IN[0])): continue
             X = np.linspace(WALK, D, 5 if d1 > 20 else 2)
             for j, (p, q) in enumerate(zip(X, X[1:])): band('fl', m, e, sd * p, sd * q, .10, .10, tint(col, (.95, 1.05, .98, 1.08)[(j + i // 2) % 4]), step=e - m)
 
 
-def build(a, b): pieces.clear(); PIECES.clear(); NEON.clear(); barriers(a, b); kerbs(a, b); paint(0, END); ground(); return {f'{k[0]}{k[1]}_{k[2]}'.replace('-', 'n'): (p.m[False], p.m[True]) for k, p in pieces.items()}
+IN = (-60, 410)      # the first bend's inner side, all of it a square: from, to
+def square():
+    """the square inside the first bend, by the finish: paving in rings round the line, with spokes of light laid into it"""
+    from shapely.geometry import Polygon
+    from . import ground as G
+    F = off(60, 0); P = Polygon([tuple(off(m, -WALK)) for m in np.arange(IN[0], IN[1] + 1, 4)]).buffer(0); r = [0, 12, 20, 28, 36, 44, 52, 60, 70, 80, 90, 102, 114, 128, 144, 164, 190, 220, 260]; K = 36
+    H = lambda x, y: G.ground(x, y) + .15; z = lambda a, q: (F[0] + q * math.sin(a), F[1] + q * math.cos(a)); C = ['#b0907c', '#a48370', '#ac8a76', '#9a7867']
+    for j, (p, q) in enumerate(zip(r, r[1:])):
+        for i in range(K):
+            a, b = 2 * math.pi * i / K, 2 * math.pi * (i + 1) / K
+            for g in art.parts(Polygon([z(a, p), z(b, p), z(b, q), z(a, q)]).buffer(0).intersection(P)):
+                c = cell('fl', (g.centroid.x, g.centroid.y))
+                for t in cdt(g).geoms:
+                    T = [c.P((x, y), H(x, y)) for x, y in t.exterior.coords[:3]]; n = np.cross(np.subtract(T[1], T[0]), np.subtract(T[2], T[0])); T = T if n[1] > 0 else T[::-1]; [m.add(T, [UP] * 3, rgb(tint(C[(j + i % 2) % 4], (.98, 1.03)[i % 2])), [0, 1, 2]) for m in c.m.values()]
+    for i in range(0, K, 2):
+        a = 2 * math.pi * i / K; X = [q for q in np.arange(16, 200, 6) if P.buffer(-1).contains(__import__('shapely').Point(*z(a, q)))]
+        if len(X) > 2: NEON.append((0, (AMBER, HOT, AQUA)[i // 2 % 3], RUN, i / K, -.02, .06, 0, .8, [(*z(a, q), H(*z(a, q)) + .03) for q in X], 0))
+
+
+def build(a, b): pieces.clear(); PIECES.clear(); NEON.clear(); barriers(a, b); kerbs(a, b); paint(0, END); ground(); square(); return {f'{k[0]}{k[1]}_{k[2]}'.replace('-', 'n'): (p.m[False], p.m[True]) for k, p in pieces.items()}
