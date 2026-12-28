@@ -39,4 +39,5 @@ def apply(S, api):
     S['andenes'].update(zones=[], streetsM=0); S['paving'] = [q for q in S['paving'] if q['toM'] < 14000 and q.get('pattern') != 'slab' or q['toM'] < 100]
     sand = lambda a, b, r: {'fromM': a, 'toM': b, 'reachM': r, 'color': '#ecdcba', 'pattern': 'plain', 'cellM': 5}
     S['paving'] += [sand(22985, 23935, 118), {'fromM': 30200, 'toM': END, 'reachM': 150, 'color': '#74884a', 'pattern': 'plain', 'cellM': 6}]      # (Green Point's lawns, on past the line)
+    S['niches'] = [{'atM': 23812, 'side': 'right', 'halfM': 74, 'deepM': 17}]      # (level ground before the shops there: the hill came up through the paving)
     S['groundMesh'].update(easeM=[8, 24])

@@ -62,6 +62,6 @@ def apply(S, api):
     S['avenue'] = {'one': 1, 'summer': 1, 'smooth': 1, 'chunkM': 1100, 'asphalt': '#7a7772', 'walk': '#bfb09a', 'kerb': '#d8cfbd', 'stone': '#b9a88e', 'lawn': '#6f8f45', 'gravel': '#d8c090', 'junctions': [], 'crossings': CROSS, 'streets': streets, 'lines': L, 'noPaint': [[5080, 5830], [15300, END]],
                    'stretches': [{'fromM': a, 'toM': min(b, END), 'left': l, 'walkL': wl, 'beyondL': bl, 'right': r, 'walkR': wr, 'beyondR': br} for a, b, l, wl, bl, r, wr, br in ST], 'stops': [0, 494, 594, 5087, 5821, 6685, 6695, 6705, 6715, 12570, 12580, 12590, 12595, 15314, 16608, 16682, END], 'sills': [5087, 5821, 15314]}
     sand = lambda a, b, r: {'fromM': a, 'toM': b, 'reachM': r, 'color': '#dcc79c', 'pattern': 'plain', 'cellM': 5}; plaza = lambda a, b, r, c: {'fromM': a, 'toM': b, 'reachM': r, 'color': c, 'pattern': 'slab', 'cellM': 4}
-    green = lambda a, b: {'fromM': a, 'toM': b, 'reachM': 30, 'color': '#6f8f45', 'pattern': 'plain', 'cellM': 5}
+    green = lambda a, b: {'fromM': a, 'toM': b, 'reachM': 30, 'color': '#6f8f45', 'pattern': 'lawn', 'cellM': 5}
     S['paving'] = [plaza(0, 60, 60, '#b8a68c'), plaza(5100, 5815, 26, '#a89680'), plaza(5930, 6180, 60, '#b8a68c'), green(6680, 6725), green(12560, 12606), sand(6775, 9240, 78), plaza(15320, 16570, 30, '#ac9a82'), plaza(16570, END, 48, '#b4a288')]
     S['andenes']['zones'] = []; S['streetFurniture'] = False; S['groundMesh'].update(easeM=[8, 18]); S['verge'].update(poles=[], posts=[]); S.pop('poles', None)
