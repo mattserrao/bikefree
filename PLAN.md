@@ -4905,6 +4905,14 @@ Second route of the list. One session, no subagents. Scripts: `tools/london/` (g
 - **New, off unless a scene asks:** `iceBreaks`, `groundMesh.abreast` (no land through the walls of steep stacked legs), `iceTongues[].fineM`, `crackK`, `bandK`, `raceDay.kom[].arch: false`. Black-nosed sheep, marmots, broken granite and a cattle grid in `tools/furka/street_kit.py`.
 - Review 22/30 before its fixes, own score 27/30 after them. **Left:** the falling ice stands out little from the wall behind it, the brook at km 4.9 looks a bit flat, 1.2 km without anything large in the ride check (it does not count the walls).
 
+## v1.170.0 — the ride photo on every map *(branch `ride-photo-all-test`, 28 Dec)*
+
+- Owner: "Roll this feature out to all maps; a key shot exports from a prefixed area … Add “bikefree” text and logo to the bottom right." His choices: a new simple bike mark, no photo for a ride that stops before the key spot, always 4:5 upright, and the mark on riders' own screenshots too.
+- **One key spot a route, without work per route:** `npm run routes:build` writes `js/ride-photo-spots.js` from the menu pictures' spots (`tools/menu-pictures.json`); 30 routes name a better one in `tools/ride-photos.json`. A new route has its photo with its menu picture. The photo is named after the sight the camera turns to there (the scene's `glances`). Côte des Brumes: 12 places on its roads, at least one on each of its 20 rides. Endless: each new land. Velodrome: the finishing straight, from the second lap. Isla Ceniza: the black coast. Pittsburgh keeps its list of views.
+- **`js/app/photo-shot.js`:** the mark (drawn, no file) and the 4:5 picture, 1080 × 1350: one frame drawn as 4:5 by the ride's own camera, so nothing is cut off and a narrow phone sees more at its sides. On Côte des Brumes and Endless on a computer it is cut from the middle.
+- Check: `node tools/ride_photo_check.mjs --route <id> --at <metres>` (`--settle 90` on a slow machine, `--phone`).
+- Reverse rides pass the spot facing away from the sight: no photo. Not checked: a real phone's share sheet, the frame's hitch on a real machine.
+
 ## v1.169.0 — half the graphics card's work (branch `performance-test`, PR #417, 28 Dec)
 Owner: "Create a performance-test branch and work on your suggested fixes 1-4", measured on his M4 Air with no frame-rate cap: Mount Olympus, Pittsburgh Highlights, the velodrome.
 - **The sun's shadow lookup** (`js/world/render-core.js`): three's loop over the two shadow maps written out, the depth map's one level named. The same samples, the same picture; on Olympus a third of a frame. Every route in the engine has it.
