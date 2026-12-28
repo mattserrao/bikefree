@@ -6,6 +6,7 @@ import { saveSettings } from '../settings.js';
 import { $, toast, log, settings, session, fmtDist, distUnit } from './core.js';
 import { world, onRideScreen } from './ride-screen.js';
 import { VERSION as APP_VERSION } from '../version.js';
+import { shoot } from './photo-shot.js';
 
 const FLAGS_KEY = 'bikefree.flags.v1';
 const MAX_SHOTS = 40;
@@ -132,17 +133,16 @@ function clearFlags() { flags = []; saveFlags(flags); renderBugLine(); }
 // Kept in memory for this ride (JPEG, the 3D view only — no HUD), offered in the summary and downloaded next to the .fit.
 let shots = [];
 function screenshot() {
-  const w = world, canvas = w?.renderer?.domElement;
-  if (!onRideScreen || !w?.running || !canvas) return;
+  const w = world;
+  if (!onRideScreen || !w?.running || !w.renderer?.domElement) return;
   if (shots.length >= MAX_SHOTS) { toast(`${MAX_SHOTS} screenshots is the most for one ride`); return; }
   try {
-    w._draw();   // (a fresh frame: the canvas's buffer is only readable in the task that drew it)
-    canvas.toBlob((blob) => {
+    shoot(w).then((blob) => {   // (with the bikefree mark: js/app/photo-shot.js)
       if (!blob) return;
       shots.push({ blob, url: URL.createObjectURL(blob), at: Date.now(), rideM: session.distanceM });
       toast(`Screenshot ${shots.length} saved — it downloads with the ride's .fit`);
       log('app', `Screenshot ${shots.length} (${Math.round(blob.size / 1024)} kB)`);
-    }, 'image/jpeg', 0.92);
+    });
   } catch (err) { log('app', `Screenshot failed: ${err?.message || err}`, 'error'); }
 }
 function downloadShots(base) {
