@@ -1,6 +1,6 @@
 // A wet street that truly mirrors: fronts, lit windows, painted boards, people and riders upside down in the asphalt. [monaco polish, 28 Dec 2026]
 //
-//   scene "cityBlocks": { "mirror": { …, "view": { "k": 1 (how strongly), "keep": a pattern of names (what it shows), "size": 1 (its picture's width, of the level's own) } } }      with "road": { "one": 1 } and rain, damp or a "wet" in the light's keys (ride-light.js)
+//   scene "cityBlocks": { "mirror": { …, "view": { "k": 1 (how strongly), "keep": a pattern of names (what it shows), "size": 1 (its picture's width, of the level's own), "soft": true (thin lines of light smear out, no dots) [lasvegas] } } }      with "road": { "one": 1 } and rain, damp or a "wet" in the light's keys (ride-light.js)
 //   const M = new RoadMirror(world, cfg)      M.frame(camera) before the picture · M.dispose()      leanAt(a, b) → the road's own plane between two places        pure
 //
 // The scene drawn once more from under the road (toolbox/core/mirror-view.js), in the plane the road has just ahead of the rider, so it holds on a hill too. Only what is named is drawn: no sky, no ground, no road, which are what costs time in a picture.
@@ -12,7 +12,7 @@ const FAR = 240, SMALL = .03, WIDTH = { low: 0, balanced: 560, high: 960 }, KEEP
 /** the plane of a road that runs from a to b ({ x, y, z }), level across        pure */
 export function leanAt(a, b) { const x = b.x - a.x, y = b.y - a.y, z = b.z - a.z, l = Math.hypot(x, z) || 1, h = Math.hypot(l, y); return { x: a.x, y: a.y, z: a.z, nx: -x / l * y / h, ny: l / h, nz: -z / l * y / h }; }
 export class RoadMirror {
-  constructor(world, cfg) { this.w = world; this.cfg = cfg === true ? {} : cfg; this.view = new MirrorView(); this.keep = new RegExp(this.cfg.keep || KEEP); this.width = Math.round((WIDTH[world.qualityKey] ?? 560) * (this.cfg.size || 1)); this.off = []; this.cut = new FarCut(FAR, SMALL); this.clear = new THREE.Color(0, 0, 0); }
+  constructor(world, cfg) { this.w = world; this.cfg = cfg === true ? {} : cfg; this.view = new MirrorView(); this.view.soft = !!this.cfg.soft; this.keep = new RegExp(this.cfg.keep || KEEP); this.width = Math.round((WIDTH[world.qualityKey] ?? 560) * (this.cfg.size || 1)); this.off = []; this.cut = new FarCut(FAR, SMALL); this.clear = new THREE.Color(0, 0, 0); }
   _hide(o) { if (this.keep.test(o.name || '')) { o.traverse((c) => { if (c.isBatchedMesh && c.visible) this.cut.hide(c, this.last); }); return true; } if (o.isLight) return true; let any = false; const out = []; for (const c of o.children) { if (!c.visible) continue; if (this._hide(c)) any = true; else out.push(c); } if (any) for (const c of out) { c.visible = false; this.off.push(c); } return any; }
   frame(c, wet) {
     const W = this.w, u = W.terrain.streetLight?.u; if (!u?.uRmT) return; u.uRmK.value = 0; if (!this.width || !(wet > .12)) return; if (W.sun2?.castShadow && W.renderer.shadowMap.enabled && !W.sun2.shadow.map) return;      // (no shadow map yet, or let go: what stands in the street cannot be drawn before the next picture has made it)

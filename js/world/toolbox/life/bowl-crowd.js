@@ -70,6 +70,8 @@ function confetti(parent, q, U) {
 }
 
 export async function bowlCrowd(parent, cfg, { toLocal, low = false, ride = () => null, lamps = () => 0 }) { const d = await (await fetch(new URL(`../../../../${cfg.file}`, import.meta.url))).json(); return new BowlCrowd(parent, cfg, d, { toLocal, low, ride, lamps }); }
+/** [lasvegas, 28 Dec 2026] "more": [{ file, lat, lon, … }]: stands far apart, as round a race circuit: each has a middle of its own and is drawn only from near by; what one of them does not say is the first one's. */
+export async function bowlCrowds(parent, { more = [], ...cfg }, o) { const L = await Promise.all([cfg, ...more.map((q) => ({ ...cfg, ...q }))].map((q) => bowlCrowd(parent, q, o))); return { list: L, tick: (dt, c) => { for (const q of L) q.tick(dt, c); }, dispose: () => { for (const q of L) q.dispose(); } }; }
 export class BowlCrowd {
   constructor(parent, cfg, d, { toLocal, low = false, ride = () => null, lamps = () => 0 }) {
     const o = toLocal(cfg.lat, cfg.lon); this.cfg = cfg; this.ride = ride; this.lamps = lamps; this.group = new THREE.Group(); this.group.name = 'Bowl'; parent.add(this.group); this.U = { uBowlT: { value: 0 }, uBowlRoar: { value: 0 }, uBowlLit: { value: 0 }, uBowlNear: { value: cfg.nearM ?? 62 }, uBowlEye: { value: new THREE.Vector3(1e6, 0, 0) } }; Object.defineProperty(this.U, 'at', { value: { x: o.x, y: cfg.yM ?? 0, z: o.z }, enumerable: false });
