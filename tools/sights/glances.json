@@ -9226,5 +9226,82 @@
   "wideDeg": 4,
   "easeM": 42
  }
+],
+"lasvegas": [
+ {
+  "name": "The lantern from Backstage",
+  "fromM": 640,
+  "toM": 1330,
+  "lat": 36.1207,
+  "lon": -115.1624,
+  "topM": 92,
+  "maxDeg": 11,
+  "backM": 1,
+  "wideDeg": -6,
+  "easeM": 46
+ },
+ {
+  "name": "The great lantern",
+  "fromM": 1456,
+  "toM": 1590,
+  "lat": 36.1207,
+  "lon": -115.1624,
+  "topM": 96,
+  "maxDeg": 44,
+  "backM": 5,
+  "liftM": 2.2,
+  "wideDeg": 14,
+  "easeM": 46
+ },
+ {
+  "name": "The great lantern, looking back",
+  "fromM": 2108,
+  "toM": 2230,
+  "lat": 36.1207,
+  "lon": -115.1624,
+  "topM": 100,
+  "maxDeg": 28,
+  "backM": 5,
+  "liftM": 2.6,
+  "wideDeg": 12,
+  "easeM": 46
+ },
+ {
+  "name": "The lake",
+  "fromM": 4108,
+  "toM": 4330,
+  "lat": 36.113427,
+  "lon": -115.173376,
+  "topM": 26,
+  "maxDeg": 12,
+  "backM": 2,
+  "liftM": 0.6,
+  "wideDeg": 4,
+  "easeM": 46
+ },
+ {
+  "name": "Under the signs",
+  "fromM": 3070,
+  "toM": 4100,
+  "upDeg": 7,
+  "backM": 1.2,
+  "easeM": 60
+ },
+ {
+  "name": "Under the signs",
+  "fromM": 4340,
+  "toM": 5010,
+  "upDeg": 7,
+  "backM": 1.2,
+  "easeM": 60
+ },
+ {
+  "name": "Up to the lights",
+  "fromM": 5180,
+  "toM": 5900,
+  "upDeg": 7,
+  "backM": 1.2,
+  "easeM": 60
+ }
 ]
 }
