@@ -9421,7 +9421,7 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 | `wy_fl9` | venice/ways.json | — | venice |
 | `vx_borie` | ventoux/mountain.json | 3720 / 1010 / 390 | ventoux |
 | `vx_cairn` | ventoux/mountain.json | 250 / 250 / 50 | ventoux |
-| `vx_chapel` | ventoux/mountain.json | 7354 / 1734 / 354 | ventoux |
+| `vx_chapel` | ventoux/mountain.json | 15114 / 3494 / 394 | ventoux |
 | `vx_crag` | ventoux/mountain.json | 1118 / 416 / 208 | ventoux |
 | `vx_cragc` | ventoux/mountain.json | 2322 / 1040 / 494 | ventoux |
 | `vx_fold` | ventoux/mountain.json | 7220 / 1768 / 174 | ventoux |
@@ -11057,7 +11057,7 @@ Every field a route's scene may have (`js/world/toolbox/scene-schema.js` has the
 | `relief` | amount, drama, sharpen, gullyM, depth, clearM, peaks, spires, lakeBedM | [scenery] how the mountains are cut, baked into the height grid by tools/relief.py: gullies (amount, gullyM, depth), drama (how much taller what stands over the road is), sharpen (the real ridges and valleys), clearM [none, all] from the road | 55 |
 | `snowfield` | amount, dirt | [visual review, round 3] snowfields near the road: wind ripples, sun cups, melt streaks, dirty rims, rock through (off unless set) | 2 |
 | `rocks` | kind, amount, sizeM, veg, color, crags, clear, cutFace, lichen, faces | [shared rocks] what steep ground is made of: kind (karst, bedded, granite, gneiss, schist, volcanic), amount, sizeM, veg (grass on its ledges), crags (the stones standing out of it, toolbox/landscape/crags.js; 0: none) | 91 |
-| `homes` | set, kit, place, villages, fields, map, yards, walls, trims, seed, wear, skip, yardFlat, yardWalls, snow, lit, without, core, under, slate, leave, earth, dropM | ([vallesagrado treatment] dropM: buildings of the map that no model of the set fits are left out within so many m of the road) ([vallesagrado treatment] earth: mud brick in its true size and a dry brown; oldTown takes it too) ([vallesagrado treatment] leave: … | 90 |
+| `homes` | set, kit, place, villages, fields, map, yards, walls, trims, seed, wear, skip, yardFlat, yardRoadM, yardWalls, snow, lit, without, core, under, slate, leave, earth, dropM | ([vallesagrado treatment] dropM: buildings of the map that no model of the set fits are left out within so many m of the road) ([vallesagrado treatment] earth: mud brick in its true size and a dry brown; oldTown takes it too) ([vallesagrado treatment] leave: … | 90 |
 | `oldTown` | kit, stretches, seed, walls, busy, trims, under, wear, open, strings, things, sky, bounce, reachM, thinShadow, dressed, weeds, lit, litBy, without, lamplit, earth | [finish pilot] ([meteora treatment] litBy: 'lamps': the lit windows follow the lamps of the route's rideLight) (a stretch with kerb: false has earth beside its road, no concrete strip) ([paris treatment] thinShadow: the sun's maps draw the houses in their pla… | 36 |
 | `look` |  | cartoon look: "gentle" (the standard) \| "bold" | 6 |
 | `suite` | kit, clouds, trees, treesNote, vergeCards, note | [suite] the common scenery suite (as CNY, SKAN, Endless): kit "common" — no cartoon look, the shared sky dome, surface detail on ground and road, trees: { pack model → common kit species }, vergeCards: { density, tint, flowers } soft grass cards along the ver… | 107 |
@@ -11160,7 +11160,7 @@ Every field a route's scene may have (`js/world/toolbox/scene-schema.js` has the
 | `riverfront` | maxGapM, spans, waterSteps | river walls, steps, trails | 10 |
 | `riverFlow` |  | river flow directions | 10 |
 | `qcAccept` |  | course QC warnings reviewed and accepted: [{check, fromM, toM, why}] (reported as info) | 40 |
-| `niches` | atM, side, halfM, deepM | [amalfi treatment] level ground let into the bank beside the road, for a house in a cliff: halfM each way along, deepM from the road's middle | 4 |
+| `niches` | atM, side, halfM, deepM | [amalfi treatment] level ground let into the bank beside the road, for a house in a cliff: halfM each way along, deepM from the road's middle | 5 |
 | `ledge` | fromM, toM, benchM, outM, even, soft, off, backM, wall, wallM, drop, dropM | [peru-bolivia] a road cut into a cliff: the ground rises straight from its inner edge and falls from its outer one | 6 |
 | `rideLight` | fromM, toM, to | [peru-bolivia] the light eased to another along the ride (metres ridden): to: { elev, az, top, horizon, sun, sunI, hemiSky, hemiGround, hemiI, exposure }; live light only | 11 |
 | `winterTrees` |  | [pittsburgh showcase] the engine draws the norge pack's bare oaks and dark spruces (js/engine/species.js WINTER); without it those names plant nothing there | 1 |
