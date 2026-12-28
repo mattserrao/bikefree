@@ -92,13 +92,17 @@ def apply(S, api):
         else: q = W.near(*W.plan(p['lat'], p['lon'])); m, r = float(q[1][0]), float(q[0][0] * q[2][0])
         return any(abs(m - a) < n / 2 + 5 and (r > 0) == (b > 0) and 6 < abs(r) < abs(b) + 2 * (8.5 + h * 1.1) + 3 for a, b, n, h in BACKS)
     P[:] = [p for p in P if p['asset'] == 'no_postkasse' or not inside(p)]
+    for p in P:      # (what stands on a slope goes down to its lowest corner)
+        k = {'at_rack': 7, 'no_naustrad': 5, 'no_robat': 2.2, 'no_benk': 1, 'no_fjos': 7, 'no_baller': 3, 'at_boards': 2}.get(p['asset'])
+        if k and p.get('atM') is not None and p.get('lat') is None:
+            r = p['lateralM'] * (1 if p['side'] == 'right' else -1); h = float(L.at(*W.xz(p['atM'], r))); low = min(float(L.at(*W.xz(p['atM'] + a * k, r + b * k * .6))) for a in (-1, 0, 1) for b in (-1, 0, 1)); p['y'] = round(max(low - h, -1.8) * (.9 if k < 6 else .75), 2)
     S['place'] = P; S['kits'] = S['kits'] + ['models/atlantic/village.json']; S['sculptedRock'] = {'file': 'models/atlantic/rock.bin.gz', 'nearM': 230, 'farM': 800, 'reachM': 4600, 'thin': True, 'phone': {'_vrachos': .34, '_wornslab': .34}}
     # ---- the sea in motion
     burst = lambda m, r, h, w, e, f, **o: dict(atM=m, right=round(r), y=0, highM=round(h), wideM=round(w), everyS=round(max(e, 2 * math.sqrt(2 * h / 7.5) + 1.2), 1), phase=round(f % 1, 2), form='shatter', **o); old = [b for b in S['swellBursts'] if 19390 < b['atM'] < 19780]; B = []; n = 0
     for a, b in COVES:
         for m in range(a + 60, b - 20, 118): l = here(m); n += 1; B.append(burst(m, -(l + 5), 15 + 11 * ((n * .618) % 1), 13, 8.6 + n % 3, n * .381, puffs=110, sizeM=2.6, gust=[2.2, .8]))
     for m in (3040, 3730, 4560, 5430, 8330, 9400, 10960, 11860, 12720, 13620, 14540): l = here(m); n += 1; B.append(burst(m, -(l + 6), 30, 22, 9.4 + n % 3, n * .381, puffs=150, sizeM=3.4, gust=[2.2, .8]))
-    B.append(burst(12352, -(here(12352) - 3), 46, 9, 11, .2, puffs=260, sizeM=2.6, gust=[2.6, .6]))      # the blowhole beside the road
+    B += [burst(12352, -(here(12352) - 3), 46, 9, 8.6, .2, puffs=260, sizeM=2.6, gust=[2.6, .6]), burst(12366, -(here(12366) - 1), 30, 8, 8.6, .68, puffs=170, sizeM=2.2, gust=[2.6, .6])]      # the blowhole beside the road
     B += [burst(13206, -136, 24, 14, 9.2, .1, puffs=130, sizeM=2.6, gust=[2, .6]), burst(13244, -148, 30, 16, 10.4, .6, puffs=140, sizeM=2.8, gust=[2, .6])]
     for m, r, big in reefs[::3]: n += 1; B.append(burst(m, r - 6, 20 if big else 12, 16 if big else 10, 8.2 + n % 4, n * .381, puffs=60, sizeM=3 if big else 2.2, gust=[2, .7]))
     # over the low bridges: one sea after the other runs along the windward rail, breaks as high as a house and comes down across the road
