@@ -99,6 +99,11 @@ def stand(api):
     for m in np.arange(LOOKOUT - 320, LOOKOUT + 78, 6.4):      # across from the parapet, those who have come up for the view
         k = R.choice(['fi_vela', 'st_table', 'fe_altar2', 'st_pots', 'fe_stall4', 'fi_kin1', 'st_bench', 'fe_stall1', 'fi_kin3', 'st_pots']); d = R.uniform(7.6, 9.6); p = off(m, d)
         if free(p, 1.5, 6.4): put(k, p, -rd.right(m), y=surface(*p) + .03, foot=True); claim(p, 1.9)
+    for a, e, every, near_, wide, ks in ((K(2480), LOOKOUT - 345, 5.5, 7.6, 24, ['tr_laurel', 'st_table', 'fi_vela', 'fi_kin2', 'fe_stall3', 'st_pots', 'tr_laurel', 'fe_altar1', 'st_bench']), (K(5850), K(7100), 7.0, 7.4, 17, ['tr_laurel', 'st_pots', 'fi_vela', 'st_table', 'pl_agave', 'st_pots', 'fe_altar2', 'st_bench', 'fi_kin0', 'fe_stall1'])):      # wherever the street opens into a yard or a little square, something stands in it
+        for m in np.arange(a, e, every):
+            for sd in (-1, 1):
+                d = R.uniform(near_, wide) if R.random() < .6 else R.uniform(near_, near_ + 3); p = off(m + R.uniform(-2, 2), sd * d); k = R.choice(ks); r = {'tr_laurel': 2.1, 'fe_altar1': 2.2}.get(k, 1.5)
+                if free(p, r, 6.2) and abs(surface(*p) - height(m)) < 3: put(k, p, N8(at(find(*p)) - p), y=surface(*p) + .03, foot=True); claim(p, r + .5)
     for i, m in enumerate(np.arange(K(4920), K(5760), 11)): sd = 1 if i % 2 else -1; q = off(m, sd * 4.95); put('tn_glow', q, -sd * rd.right(m), y=height(m) + T_, foot=True, scale=1.1)
     for m in np.arange(K(4990), K(5760), 48): put('st_string', at(m), way(m), y=height(m)); [beside('st_farol', m, sd * 7.05 if False else sd * 5.05, 'along') for sd in (-1, 1)]
     n = 0; ROWS = [('pl_cempa', K(3300), K(3530), (-1, 1)), ('pl_oro', K(3610), K(3790), (-1, 1)), ('pl_cempa', K(3830), K(4060), (-1, 1)), ('pl_tercio', K(4090), K(4210), (1,)), ('pl_cempa', K(4290), K(4500), (-1, 1)), ('pl_tercio', K(4500), K(4620), (-1,)), ('pl_oro', K(4530), K(4700), (1,)), ('pl_cempa', K(4660), K(4880), (-1, 1))]; from .city import foot as _ft
@@ -150,7 +155,7 @@ def apply(S, api):
         h = land.ground(x, y)
         if h < 2094: P.append((math.hypot(x + 60, y - 80) + Q.uniform(0, 60), [*LL((x, y)), round(Q.uniform(8.5, 13), 1)]))
         if len(P) > 640: break
-    S['lampRise'] = {'flood': [{'kit': 'models/guanajuato/town.json', 'asset': 'gs_basilica', 'at': LL(b), 'y': 2021.0, 'yaw': round(math.degrees(math.atan2(-f[0], f[1])), 1), 'scale': land.BIG, 'highM': 48, 'fromM': CANDLE1 - 60, 'fullM': round(E) - 2, 'k': 1.9, 'rest': .16}], 'lamps': {'fromM': LOOKOUT - 480, 'fullM': LOOKOUT - 60, 'points': [p for _, p in sorted(P)], 'colors': ['#ffc97a', '#ffb658', '#ffdca0', '#ff9a4a'], 'sizeM': 1.0, 'k': 1.15}, 'wakeAt': .72, 'seenToM': 0}
+    S['lampRise'] = {'flood': [{'kit': 'models/guanajuato/town.json', 'asset': 'gs_basilica', 'at': LL(b), 'y': 2021.0, 'yaw': round(math.degrees(math.atan2(-f[0], f[1])), 1), 'scale': land.BIG, 'highM': 48, 'fromM': CANDLE1 - 60, 'fullM': round(E) - 2, 'k': 2.3, 'rest': .15}], 'lamps': {'fromM': LOOKOUT - 480, 'fullM': LOOKOUT - 60, 'points': [p for _, p in sorted(P)], 'colors': ['#ffc97a', '#ffb658', '#ffdca0', '#ff9a4a'], 'sizeM': 1.0, 'k': 1.15}, 'wakeAt': .72, 'seenToM': 0}
     F = [(-40, 210), (90, 130), (-190, 190), (160, 20), (-320, 240), (20, 300), (-120, 330)]
     S['fireworks'] = {'atM': 20, 'side': 'left', 'lat': 0, 'reachM': 60, 'seconds': 34, 'from': [[*LL(p), 14] for p in F], 'high': [60, 150], 'sizeK': 2.2, 'salvo': 2, 'sparkK': 1.3, 'duringRide': [round(E + LOOKOUT - 330), round(E + LOOKOUT + 260)]}
     S['kites'] = [{'atM': round(K(3700) + 14 * i), 'side': 'right', 'lat': 16 + 6 * (i % 3), 'upM': 13 + 3 * (i % 4), 'awayM': 34, 'toDeg': 40 + 9 * i, 'sizeM': 2.6, 'paints': [['#d8327a', '#f3ead8'], ['#f0901c', '#6a3f9a'], ['#2f8f8a', '#e8c22e']][i % 3]} for i in range(5)]
