@@ -3,10 +3,10 @@ import json, os
 from . import land, plan, way
 C, B = way.m(plan.CHASE), way.m(plan.BRIDGE)
 KEYS = [(C - 330, 66, -30, 0), (C - 250, 60, -23, 0), (C - 90, 44, -19, 0), (C + 25, -12, -17, 0),      # a shape that keeps pace behind the trees, then falls back out of sight
-        (C + 90, -12, -2.9, 0), (C + 180, -11, -3.1, 2), (C + 230, 4.2, -3.1, 8), (C + 600, 4.2, -3.1, 8),      # he is on the road: level if the cyclist lets him
+        (C + 90, -12, -2.9, 0), (C + 180, -11, -3.1, 2), (C + 230, 4.2, -3.1, 12), (C + 600, 4.2, -3.1, 12),      # he is on the road: level if the cyclist lets him
         (C + 680, -14, -4.5, 0), (C + 750, -14, 13.5, 0), (C + 850, 15, 10, 7), (C + 1050, 15, 10, 7),      # along the bank on the right, in full view
         (C + 1120, 32, 9.5, 0), (C + 1180, 33, -9.5, 0), (C + 1290, -14, -9.5, 0),      # draws ahead, leaps across the road, reins in and lets the cyclist by
-        (C + 1360, 4.2, -3.1, 8), (B - 230, 4.2, -3.1, 8),
+        (C + 1360, 4.2, -3.1, 12), (B - 230, 4.2, -3.1, 12),
         (B - 175, 12, -4.2, 8), (B - 95, 52, -5.4, 0), (B + 190, 60, -5.4, 0)]      # and past every rider, however hard he works, to wait beside the bridge (owner, 28 Dec: "Overtakes and waits")
 def apply(S):
     ll = lambda p: dict(zip(('lat', 'lon'), way.ll(*p)))

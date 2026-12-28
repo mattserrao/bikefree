@@ -232,6 +232,9 @@ export const KIT_ITEMS = [
   { id: 'jersey-sailcloth', slot: 'jersey', name: "Sailcloth", how: 'Finish on Bacon Hill', unlock: [{ type: 'achievement', ids: ['skaneateles-stage'] }], a: '#f2efe6', b: '#1f4f8a', p: '#c8322a', pattern: 'sash' },
   { id: 'socks-chicory', slot: 'socks', name: "Chicory", how: 'Climb Nunnery Road on Skaneateles Lake', unlock: [{ type: 'achievement', ids: ['skaneateles-climb'] }], color: '#5f7fd0' },
   { id: 'jersey-towpath', slot: 'jersey', name: "Towpath", how: 'Finish on the hilltop in Camillus Forest', unlock: [{ type: 'achievement', ids: ['eriecanal-stage'] }], a: '#c8642a', b: '#2f4a3a', p: '#e8b84a', pattern: 'sash' },
+  // [sleepy hollow, 28 Dec 2026] a moonlit night and a lantern in it
+  { id: 'jersey-lantern', slot: 'jersey', name: 'Lantern night', how: 'Finish below the church in Sleepy Hollow', unlock: [{ type: 'achievement', ids: ['sleepyhollow-stage'] }], a: '#16233f', b: '#f08a2c', p: '#e9e2cf', pattern: 'fade' },
+  { id: 'gloves-headless', slot: 'gloves', name: 'Hold on to your head', how: 'Reach the church bridge in Sleepy Hollow before the Horseman', unlock: [{ type: 'achievement', ids: ['sleepyhollow-bridge'] }], color: '#e8742a' },
   { id: 'socks-maple', slot: 'socks', name: "Sugar maple", how: 'Climb the forest trail on the Erie Canal route', unlock: [{ type: 'achievement', ids: ['eriecanal-climb'] }], color: '#c8502a' },
   { id: 'jersey-redrock', slot: 'jersey', name: "Red rock", how: 'Complete both sprints in Butte Valley', unlock: [{ type: 'achievement', ids: ['buttevalley-all-sprints', 'kanab-stage'] }], a: '#b8502c', b: '#5a2a1e', p: '#f0c890', pattern: 'sash' },
   { id: 'socks-hoodoo', slot: 'socks', name: "Hoodoo", how: 'Ride Mount Lemmon past the hoodoos to Summerhaven', unlock: [{ type: 'achievement', ids: ['lemmon-islands', 'kanab-climb'] }], color: '#e08a50' },

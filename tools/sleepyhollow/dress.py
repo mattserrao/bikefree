@@ -176,7 +176,7 @@ def lights(S):
     for i, m in enumerate(np.arange(6120, 9440, 46)):
         for s in (-1, 1): r = s * (13 + 46 * R01(i * 3 + s)); p = plan.off(m + 20 * R01(i), r); y = float(land.heights(*np.meshgrid(np.array([p[0] - 5., p[0]]), np.array([p[1] + 5., p[1]])), 5)[1, 1]); V.append([*(round(v, 7) for v in plan.ll(*p)), round(42 + 40 * R01(i + s)), round(2.6 + 2.2 * R01(i * 5 + s), 1), round(.34 + .3 * R01(i * 7 + s), 2), round(y - .3, 1)])
     for x, y, w in ((-300, -300, 120), (-170, -340, 140), (-60, -330, 110), (-420, -300, 80)): V.append([*(round(v, 7) for v in plan.ll(x, y)), w, 2.4, .5, land.POND_Y])
-    S['waterMist'] = {'spots': V, 'color': '#6f83a8', 'gold': '#a9bbdc', 'sunDeg': plan.MOON[0], 'reachM': 520, 'nearM': 12}
+    S['waterMist'] = {'spots': V, 'color': '#566890', 'gold': '#8496bc', 'sunDeg': plan.MOON[0], 'reachM': 520, 'nearM': 12}
 
 
 def apply(S):

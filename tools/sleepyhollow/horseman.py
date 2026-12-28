@@ -95,7 +95,7 @@ C = lambda h: np.array([int(h[i:i + 2], 16) for i in (1, 3, 5)], float)
 def paint_horse(v, n):
     x, y, z = v.T; c = np.tile(C('#2b2c33'), (len(v), 1)); r = np.random.default_rng(5); k = lambda a, b, q: np.clip((q - a) / (b - a), 0, 1)[:, None]
     dap = np.sin(x * 31 + 3 * np.sin(z * 9)) * np.sin(y * 29 + 2) * np.sin(z * 27 + 2 * np.sin(y * 11)); c = c * (1 + .16 * np.clip(dap, -1, 1)[:, None]); c = c + (C('#3b3d47') - c) * .55 * k(1.35, 1.62, y) * k(.9, .2, np.abs(z)); c = c + (C('#17181d') - c) * .8 * k(.62, .40, y)      # paler over the back, dark legs
-    c[y < .088] = C('#4a453e'); c = c + (C('#4c4b50') - c) * .7 * k(1.52, 1.64, z) * k(1.86, 1.72, y); eye = np.linalg.norm(np.c_[np.abs(x), y, z] - V(.088, 1.925, 1.262), axis=1) < .022; c[eye] = C('#ff8a2e')
+    c[y < .088] = C('#1c1917'); c = c + (C('#4c4b50') - c) * .7 * k(1.52, 1.64, z) * k(1.86, 1.72, y); eye = np.linalg.norm(np.c_[np.abs(x), y, z] - V(.088, 1.925, 1.262), axis=1) < .022; c[eye] = C('#ff8a2e')
     strap = (z > 1.0) & (y > 1.55) & ((np.abs((y - 2.02) - 1.05 * (z - 1.16)) < .013) | (np.abs((y - 1.74) - 1.05 * (z - 1.45)) < .012) | (np.abs((y - 1.90) + .92 * (z - 1.27) - .012) < .010) & (np.abs(x) > .05)); c[strap] = C('#6f5a3d'); return c
 def paint_rider(v, n):
     x, y, z = v.T; a = np.abs(x); c = np.tile(C('#3a4650'), (len(v), 1)); bone = C('#a89a7c'); boot = C('#1c1a1a'); leg = (y < 1.79) & (a > .13) & ((z > .13) | (y < 1.42) & (a > .30) & (z > -.02)); c[leg] = C('#8f8468'); c[leg & (y < 1.60)] = boot; c[leg & (y < 1.615) & (y > 1.49) & (z > .14)] = C('#5a4630'); c[(y < 1.12)] = boot

@@ -155,7 +155,7 @@ export class Pursuer {
     const L = this.lv, m = this._m, go = this.v > 3 && !this.rear ? 1 : 0; this.owe += h * go * Math.min(34, this.v * 3.4); while (this.owe > 1) { this.owe--; const q = L[this.ln++ % L.length], r = Math.random, a = r() < .5 ? .16 : -.16; q.a = 0; q.p.set(x - Math.sin(yaw) * (.5 + .5 * r()) + Math.cos(yaw) * a, this.y + .06, z - Math.cos(yaw) * (.5 + .5 * r()) - Math.sin(yaw) * a); q.y = this.y; const s = this.v * (.12 + .30 * r()); q.v.set(Math.sin(yaw) * s + (r() - .5) * 2.4, 1.6 + 2.6 * r(), Math.cos(yaw) * s + (r() - .5) * 2.4); }
     for (let i = 0; i < L.length; i++) { const q = L[i]; if (q.a < 3.2) { q.a += h; const d = Math.exp(-h * 1.5); q.v.x *= d; q.v.z *= d; q.v.y = Math.max(-1.1, q.v.y - 7.5 * h); q.p.addScaledVector(q.v, h); if (q.p.y < q.y + .03) { q.p.y = q.y + .03; q.v.set(0, 0, 0); } this._e.set(q.r + q.a * 5 * (q.v.y ? 1 : 0), q.r * 2, q.a * 3 * (q.v.y ? 1 : 0)); } this._s.setScalar(q.a < 3.2 ? cl((3.2 - q.a) * 2) : 0); m.compose(q.p, this._q.setFromEuler(this._e), this._s); this.lm.setMatrixAt(i, m); } this.lm.instanceMatrix.needsUpdate = true;
   }
-  light(sun, sky) { this.U.uRimC.value.setRGB(sun.r * .10 + sky.r * .5, sun.g * .10 + sky.g * .5, sun.b * .10 + sky.b * .5); }
+  light(sun, sky) { this.U.uRimC.value.setRGB(sun.r * .08 + sky.r * .26, sun.g * .08 + sky.g * .26, sun.b * .08 + sky.b * .26); }
   dispose() { this.group.traverse((o) => { o.geometry?.dispose(); o.material?.dispose(); }); this.skeleton.dispose(); this.group.removeFromParent(); }
 }
 export async function pursuer(parent, cfg, o) { const r = await fetch(new URL(`../../../../${cfg.file}`, import.meta.url)); if (!r.ok) throw new Error(`${cfg.file}: ${r.status}`); return new Pursuer(parent, cfg, await r.json(), o); }
