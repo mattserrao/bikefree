@@ -3,12 +3,12 @@ Takes the first round's scene, leaves out what lay on the old road or lies in th
 import json, math, os, random
 import finish
 from atlantic import edge
-from atlantic.rock_kit import Land
+from atlantic.rock_kit import BACKS, Land
 from atlantic.way import Way
 
 HERE = os.path.dirname(os.path.abspath(__file__)); OLD_TO, SEA = 17150, 16830; BRIDGE = 19585      # (the bridge's middle)
 COVES = [(3230, 3560), (3900, 4350), (4790, 5240), (5640, 6060), (8610, 9060), (9640, 10130), (11180, 11640), (12090, 12480), (12960, 13390), (13870, 14290), (14810, 15230)]
-VILLAGE = [(15568, 'r'), (15584, 'o'), (15600, 'r'), (15616, 'w'), (15632, 'r'), (15648, 'r'), (15664, 'o'), (15752, 'r'), (15768, 'w'), (15784, 'r'), (15800, 'o'), (15816, 'r'), (15832, 'r'), (15848, 'w'), (15864, 'r'), (16030, 'r'), (16046, 'o'), (16062, 'r'), (16078, 'r'), (16094, 'w'), (16110, 'r'), (16126, 'o'), (16222, 'r'), (16238, 'r'), (16254, 'w'), (16270, 'r'), (16286, 'o'), (16302, 'r')]
+VILLAGE = [(15568, 'r'), (15584, 'o'), (15600, 'r'), (15616, 'w'), (15632, 'r'), (15648, 'r'), (15664, 'o'), (15752, 'r'), (15768, 'w'), (15784, 'r'), (15800, 'o'), (15816, 'r'), (15832, 'r'), (15848, 'w'), (15864, 'r'), (16030, 'r'), (16046, 'o'), (16062, 'r'), (16078, 'r'), (16094, 'w'), (16110, 'r'), (16126, 'o'), (16222, 'r'), (16238, 'r')]
 CABIN = {'r': 'at_rorbu', 'o': 'at_rorbuoc', 'w': 'at_rorbuhv'}
 
 
@@ -44,14 +44,14 @@ def apply(S, api):
     P += [pin('at_landing', 10606, -(here(10606) + 7), W.head(10606) + 90, 0, clearM=6)] + [pin(CABIN[k], m, -(here(m) + 7.5), W.head(m) + 90, 0, clearM=4) for m, k in ((10484, 'r'), (10500, 'o'), (10722, 'r'), (10738, 'w'), (10754, 'r'))]
     P += [pin('at_wornrockc', 10418 + 11 * i, -(150 + 5.4 * i), 40 + 37 * i, -.4 + .3 * (i % 2), scale=round(1.0 + .25 * (i % 3), 2)) for i in range(17)]
     # the wreck in its cove
-    P.append(pin('at_trawler', 13222, -82, W.head(13222) + 52, -.4, scale=1.25, clearM=0)); P += [pin('at_wornrockc', m, r, a, -.5, scale=s) for m, r, a, s in ((13190, -76, 20, 1.2), (13246, -98, 110, 1.4), (13262, -70, 60, .9), (13206, -108, 80, 1.1))]
+    P.append(pin('at_trawler', 13222, -124, W.head(13222) + 52, -.4, scale=1.25, clearM=0)); P += [pin('at_wornrockc', m, r, a, -.5, scale=s) for m, r, a, s in ((13190, -118, 20, 1.2), (13246, -142, 110, 1.4), (13262, -112, 60, .9), (13206, -150, 80, 1.1))]
     # the village on stilts
     for i, (m, k) in enumerate(VILLAGE): l = here(m); P.append(pin(CABIN[k], m, -(l + 7.0 + (i * 5 % 3) * 1.1), W.head(m) + 90 + (i * 7 % 5 - 2) * 2, round(min(2.2, max(0, W.ele(m) - 4.2)), 1), clearM=4))
     P += [pin('at_landing', 15965, -(here(15965) + 7.5), W.head(15965) + 90, 0, clearM=6)] + [pin('at_quay', m, -(here(m) + 1.8), W.head(m) + 90, 0, clearM=3) for m in (15690, 15702, 15714, 15726, 15890, 15902, 15926, 15938, 15996, 16008, 16150, 16162, 16174, 16186, 16198)]
     P += [put('at_rack', m, sd, l, facing='along', rot=90, clearM=5, unlessBuilt=6) for m, sd, l in ((15540, 'right', 15), (15700, 'right', 16), (15716, 'right', 16), (15916, 'right', 15), (16156, 'right', 16), (16172, 'right', 16), (16380, 'left', 15), (16397, 'left', 15))] + [put('no_robat', m, 'left', 14, facing='along', rot=90 + d, clearM=2) for m, d in ((15738, 10), (16206, -14), (16212, 6))]
     P += [put('no_flagg', m, 'right', 9, clearM=2, unlessBuilt=2) for m in (15610, 15960, 16100)]
     # skerries out in the sea, their backs with the land's grain; none in the line from the road to the great bridge
-    bx, bz = W.xz(BRIDGE); strike = lambda: round(48 + R.uniform(-18, 18)); reefs = []
+    bx, bz = W.xz(BRIDGE); strike = lambda: round(48 + R.uniform(-18, 18)); reefs = []; rotors = []
     def clear(x, z, m):
         r, _, _, _ = W.near(x, z)
         if r[0] < 44 or L.at(x, z) > -1.2 or math.hypot(x - bx, z - bz) < 230: return False
@@ -83,6 +83,15 @@ def apply(S, api):
             l = 10 + R.uniform(0, 13); h = float(L.at(*W.xz(m, s * l))); k = R.uniform(.26, .48)
             if R.random() < .45 or not 1.8 < h < 6 or l < 5.5 + 13 * k + 2.5 or m > 23180 or any(b['fromM'] - 12 < m < b['toM'] + 12 for b in S['bridges']): continue
             P.append(pin(R.choice(('at_wornrockb', 'at_wornrockc')), m, s * l, strike(), h - .62, scale=round(k, 2)))
+    # wind turbines on the land's side, a white church out on its head
+    for i, (m, r) in enumerate(((11720, 210), (12240, 190), (12760, 215), (13260, 185), (13760, 175))): x, z = W.xz(m, r); h = float(L.at(x, z)); P.append(pin('at_mast', m, r, 250, h, clearM=5)); la, lo = W.ll(x, z); t = math.radians(250); rotors.append(dict(asset='at_rotor', kind='rotor', lat=round(la + math.cos(t) * 4.2 / 111319, 6), lon=round(lo + math.sin(t) * 4.2 / W.kx, 6), y=round(h + 67.2, 1), headDeg=250, rpm=15 + i % 3, phase=round(i * .381 % 1, 2)))
+    P.append(pin('no_hustadkyrkje', 11862, -52, W.head(11862) + 80, clearM=14)); P += [pin('no_steingard', 11835 + 6.3 * i, -36, W.head(11862), clearM=1) for i in range(9) if i != 4]
+    # nothing in the whalebacks that lie beside the road (rock_kit.py)
+    def inside(p):
+        if p.get('atM') is not None and p.get('lat') is None: m, r = p['atM'], p['lateralM'] * (1 if p['side'] == 'right' else -1)
+        else: q = W.near(*W.plan(p['lat'], p['lon'])); m, r = float(q[1][0]), float(q[0][0] * q[2][0])
+        return any(abs(m - a) < n / 2 + 5 and (r > 0) == (b > 0) and 6 < abs(r) < abs(b) + 2 * (8.5 + h * 1.1) + 3 for a, b, n, h in BACKS)
+    P[:] = [p for p in P if p['asset'] == 'no_postkasse' or not inside(p)]
     S['place'] = P; S['kits'] = S['kits'] + ['models/atlantic/village.json']; S['sculptedRock'] = {'file': 'models/atlantic/rock.bin.gz', 'nearM': 230, 'farM': 800, 'reachM': 4600, 'thin': True, 'phone': {'_vrachos': .34, '_wornslab': .34}}
     # ---- the sea in motion
     burst = lambda m, r, h, w, e, f, **o: dict(atM=m, right=round(r), y=0, highM=round(h), wideM=round(w), everyS=round(max(e, 2 * math.sqrt(2 * h / 7.5) + 1.2), 1), phase=round(f % 1, 2), form='shatter', **o); old = [b for b in S['swellBursts'] if 19390 < b['atM'] < 19780]; B = []; n = 0
@@ -90,7 +99,7 @@ def apply(S, api):
         for m in range(a + 60, b - 20, 118): l = here(m); n += 1; B.append(burst(m, -(l + 5), 15 + 11 * ((n * .618) % 1), 13, 8.6 + n % 3, n * .381, puffs=110, sizeM=2.6, gust=[2.2, .8]))
     for m in (3040, 3730, 4560, 5430, 8330, 9400, 10960, 11860, 12720, 13620, 14540): l = here(m); n += 1; B.append(burst(m, -(l + 6), 30, 22, 9.4 + n % 3, n * .381, puffs=150, sizeM=3.4, gust=[2.2, .8]))
     B.append(burst(12352, -(here(12352) - 3), 46, 9, 11, .2, puffs=260, sizeM=2.6, gust=[2.6, .6]))      # the blowhole beside the road
-    B += [burst(13206, -92, 24, 14, 9.2, .1, puffs=130, sizeM=2.6, gust=[2, .6]), burst(13244, -104, 30, 16, 10.4, .6, puffs=140, sizeM=2.8, gust=[2, .6])]
+    B += [burst(13206, -136, 24, 14, 9.2, .1, puffs=130, sizeM=2.6, gust=[2, .6]), burst(13244, -148, 30, 16, 10.4, .6, puffs=140, sizeM=2.8, gust=[2, .6])]
     for m, r, big in reefs[::3]: n += 1; B.append(burst(m, r - 6, 20 if big else 12, 16 if big else 10, 8.2 + n % 4, n * .381, puffs=60, sizeM=3 if big else 2.2, gust=[2, .7]))
     # over the low bridges: one sea after the other runs along the windward rail, breaks as high as a house and comes down across the road
     for a, b, h in ((16850, 16985, 19), (18822, 19030, 23), (19052, 19142, 22), (21304, 21368, 18)):
@@ -102,7 +111,7 @@ def apply(S, api):
     S['rideBoats'] = {'y': .35, 'list': [dict(asset='at_boat', path=way((18900, 19615, 330), (19300, 19600, 175), (19480, 19589, 62), (19585, 19585, 8), (19680, 19583, -44), (19900, 19580, -190), (20300, 19575, -420)), scale=1.75, rollDeg=11, wakeM=85, wakeWideM=17, phase=.2),
                                          dict(asset='at_boat', path=way((17000, 17500, -190), (18000, 18150, -210), (19000, 18700, -260)), scale=1.5, rollDeg=9, wakeM=60, wakeWideM=14, phase=.6), dict(asset='at_boat', path=way((20900, 21900, 230), (22000, 22200, 330), (23440, 23050, 150)), scale=1.5, rollDeg=6, wakeM=60, wakeWideM=14, phase=.4)]}
     # boats at their moorings, the lights
-    A = [dict(asset='at_boat', kind='boat', **dict(zip(('lat', 'lon'), at(m, -(here(m) + o)))), headDeg=round(W.head(m) + t) % 360, heaveM=.3, pitchDeg=2.5, rollDeg=4, everyS=4.6 + i % 3 * .4, phase=round(i * .381 % 1, 2)) for i, (m, o, t) in enumerate(((10532, 8, 4), (10682, 8, 180), (10640, 34, 60), (15708, 8.5, 2), (15896, 9, 181), (15932, 9, 3), (16003, 9, 178), (16174, 8.5, 4), (15760, 46, 40), (16070, 52, 20)))]
+    A = rotors + [dict(asset='at_boat', kind='boat', **dict(zip(('lat', 'lon'), at(m, -(here(m) + o)))), headDeg=round(W.head(m) + t) % 360, heaveM=.3, pitchDeg=2.5, rollDeg=4, everyS=4.6 + i % 3 * .4, phase=round(i * .381 % 1, 2)) for i, (m, o, t) in enumerate(((10532, 8, 4), (10682, 8, 180), (10640, 34, 60), (15708, 8.5, 2), (15896, 9, 181), (15932, 9, 3), (16003, 9, 178), (16174, 8.5, 4), (15760, 46, 40), (16070, 52, 20)))]
     lamp = lambda la, lo, y, e, s, f=0: dict(kind='lamp', lat=la, lon=lo, y=round(y, 1), everyS=e, sizeM=s, phase=f); y0 = float(L.at(*W.xz(9395, -182))); A.append(lamp(*at(9395, -182), y0 + 12.4 * 1.7, 5, 13))
     # the end of the ride: the light on a rock of its own left of the road that runs on, the sun beside it, the great bridge across the water
     x, z = W.xz(END); spot = lambda b, d: W.ll(x + math.sin(math.radians(b)) * d, z - math.cos(math.radians(b)) * d); h = W.head(END); b0 = W.spot(END, bx, bz)[0] + h; la, lo = spot(h - 25, 205); pl = lambda a, q, t, **o: dict(api['pinned'](a, *q, t), **o)
@@ -116,6 +125,7 @@ def apply(S, api):
     S['mountainRoad']['guardwalls'] = [dict(rail(a + 20, b - 20), dropM=2.2) for a, b in COVES] + [rail(a, b) for a, b in ((16996, 17120), (18640, 18804), (19150, 19386), (19786, 19990), (21190, 21294), (21376, 21480))]
     S['poles'].update(side='right', lateralM=12.5, toM=15300); S['paving'] = [q for q in S['paving'] if q['toM'] < OLD_TO or q['fromM'] > 23000]
     S['treeRows'] = [q for q in S['treeRows'] if q['toM'] < OLD_TO and (q['sides'] == 'right' or all((here(m) or 0) > 40 for m in (q['fromM'], q['toM'])))]
+    over = lambda a, b, s: any(a < m + n / 2 + 6 and b > m - n / 2 - 6 and (s == 'both' or (s == 'right') == (r > 0)) for m, r, n, _ in BACKS); S['treeRows'] = [q for q in S['treeRows'] if not over(q['fromM'], q['toM'], q['sides'])]; S['raceDay']['crowd'] = [q for q in S['raceDay']['crowd'] if q['name'] != 'Fans' or not over(q['fromM'], q['toM'], q.get('sides', 'both'))]
     S['viewLanes'] = [q for q in S['viewLanes'] if 'fromM' in q or float(first.near(q['lat'], q['lon'])[1][0]) < OLD_TO]
     S['boards'] = [b for b in S['boards'] if b['atM'] not in (2790, 6860, 10960, 15900) and (b['atM'] < OLD_TO or b['title'] == 'Storseisundbrua')]; info = lambda m, t, l=(), sd='right': {'atM': m, 'kind': 'info', 'style': 'no', 'title': t, 'lines': list(l), 'side': sd, 'front': True}
     for b in S['boards']:
@@ -125,8 +135,8 @@ def apply(S, api):
     S['life'].update(gulls=16)
     # ---- the looks of the camera
     g = lambda name, a, b, x, z, top, deg, back, wide, ease, **o: dict(name=name, fromM=a, toM=b, lat=W.ll(x, z)[0], lon=W.ll(x, z)[1], topM=top, maxDeg=deg, backM=back, wideDeg=wide, easeM=ease, clearM=110, **o); w = lambda m, r: W.xz(m, r); T = 'Storseisundet Bridge'
-    finish.glances()['atlantic'] = [g('The harbour at Hustad', 2150, 2330, *w(2560, -170), 2, 40, 2, 0, 50), g('The cliffs', 3830, 4010, *w(4560, -150), 12, 34, 2, 0, 50, liftM=2.5), g('The great beach', 6500, 6760, *w(7400, -110), 4, 26, 3, 0, 60, liftM=4, downDeg=3), g('The light on its head', 8640, 8960, *w(9395, -182), 26, 30, 2, -14, 60), g('The harbour at Skotten', 10380, 10600, *w(10660, -92), 3, 50, 2, 0, 50, liftM=4, downDeg=5), g('The blowhole', 12180, 12335, *w(12352, -40), 24, 26, 3, 0, 40, liftM=2), g('The wreck', 13010, 13190, *w(13222, -82), 8, 46, 2, -6, 45, liftM=4, downDeg=5), g('The cliffs of Vevang', 13880, 14060, *w(14540, -170), 20, 30, 2, -8, 50, liftM=2),
-        g(T, 17800, 18060, bx, bz, 24, 30, 1, -26, 60, liftM=2), g(T, 18260, 18560, bx, bz, 24, 50, 2, -18, 70, liftM=3.5), g(T, 18800, 19170, bx, bz, 24, 52, 1, -20, 80, liftM=3), g(T, 22470, 22700, bx, bz, 24, 30, 2, -30, 60, liftM=2.5), g(T, 22860, 23120, bx, bz, 24, 20, 2, -28, 60, liftM=2.5)]
+    finish.glances()['atlantic'] = [g('The harbour at Hustad', 2150, 2330, *w(2560, -170), 2, 40, 2, 0, 50), g('The cliffs', 3830, 4010, *w(4560, -150), 12, 34, 2, 0, 50, liftM=2.5), g('The great beach', 6500, 6760, *w(7400, -110), 4, 26, 3, 0, 60, liftM=4, downDeg=3), g('The light on its head', 8640, 8960, *w(9395, -182), 26, 30, 2, -14, 60), g('The harbour at Skotten', 10380, 10600, *w(10660, -92), 3, 50, 2, 0, 50, liftM=4, downDeg=5), g('The blowhole', 12180, 12335, *w(12352, -40), 24, 26, 3, 0, 40, liftM=2), g('The wreck', 13010, 13190, *w(13222, -124), 8, 50, 4, -14, 45, liftM=5, downDeg=6), g('The cliffs of Vevang', 13880, 14060, *w(14540, -170), 20, 30, 2, -8, 50, liftM=2),
+        g(T, 17800, 18060, bx, bz, 24, 30, 7, -26, 60, liftM=1.5), g(T, 18260, 18560, bx, bz, 24, 50, 7, -20, 70, liftM=2), g(T, 18800, 19170, bx, bz, 24, 52, 6, -20, 80, liftM=2.5), g(T, 22470, 22700, bx, bz, 24, 30, 9, -30, 60, liftM=1.5), g(T, 22860, 23120, bx, bz, 24, 20, 9, -28, 60, liftM=1.5)]
     S['sights'] = [dict(name=T, lat=W.at(BRIDGE)[0], lon=W.at(BRIDGE)[1], heightM=32, wideM=390, minDeg=3)]; S['preview'] = {'positionM': 19010, 'camera': 'chase'}; S['noGantryM'] = [{'start': 19220}]
     S['places']['none'] = json.load(open(os.path.join(HERE, 'none.json')))
     S['description'] = ('A road that leaves the land, with a storm coming in. Along Hustadvika the sea breaks right below: boathouses, black cliffs, a long surf beach under the mountain, a blowhole, a wreck. Past the last fishing cabins, on stilts in the grey water, there is only the road, '

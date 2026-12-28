@@ -86,4 +86,19 @@ def slabs(F, L_, STEP=4.2, PIECE=210.):
     print('slabs', tot, 'corners')
 
 
-if __name__ == '__main__': F = A.File(); L_ = Land(); walls(F, L_); slabs(F, L_); F.save(OUT)
+
+# whalebacks of bare rock right beside the road: (metre, metres right of it to their near foot, length, height)
+BACKS = [(3010, 10, 44, 5), (3125, -11, 34, 4), (4420, 11, 52, 6.5), (4640, -11, 40, 4.5), (5480, 11, 46, 6), (6180, -10, 40, 4.5), (8290, 11, 58, 7), (8420, -11, 40, 4.5), (8980, 10, 46, 6), (9560, -11, 38, 4), (10180, 11, 50, 7), (10930, -11, 36, 4), (11290, 10, 56, 7.5), (11580, 11, 44, 6), (11900, -11, 44, 5), (12140, 10, 60, 8), (12420, 11, 46, 6.5), (12660, -11, 52, 5.5), (12780, 10, 42, 6), (13080, 11, 50, 7), (13420, 10, 58, 7.5), (13560, -11, 46, 5), (13800, 11, 44, 6), (14160, 10, 56, 8), (14420, -11, 48, 5), (14640, 11, 60, 8.5), (14980, 10, 44, 6), (15300, 11, 46, 6), (16560, 10, 54, 7), (16700, 11, 40, 5)]
+
+
+def backs(F, L_):
+    for i, (m, near, LEN, H) in enumerate(BACKS):
+        sd = 1 if near > 0 else -1; wide = 8.5 + H * 1.1; n, k = int(LEN / 1.7), 15; a = np.linspace(-1, 1, n); b = np.linspace(-1, 1, k); mid = abs(near) + wide; A_, B_ = np.meshgrid(a, b, indexing='ij'); u, v = A_ * LEN / 2, B_ * wide; edge_ = np.maximum(np.abs(A_) ** 2.4 + np.abs(B_) ** 2.4, 1e-6); P = np.array([[W.xz(m + p, sd * (mid + q)) for q in v[0]] for p in u[:, 0]]); X, Z = P[..., 0], P[..., 1]; X = X + 1.2 * noise(u, v, 9, 60 + i) * (1 - .5 * np.abs(A_)); g = L_.at(X, Z); lee = .82 + .28 * A_      # (the ice came one way: a smooth back, a plucked lee)
+        lie = (v * .75 + u * .28) / 4.6 + .4 * noise(u, v, 21, 70 + i); fr = lie - np.floor(lie); one = noise(np.floor(lie) * 31. + i, np.floor(u / 9 + .4 * np.floor(lie)) * 17., 9, 80 + i); shape = np.clip(1 - edge_, -.15, 1); h = H * np.sign(shape) * np.abs(shape) ** .52 * lee + (.75 * one - .55 * ST(.16, 0, fr) + .5 * noise(u, v, 11, 90 + i) + .22 * noise(u, v, 3.4, 91 + i)) * ST(0, .25, shape); Y = g + np.where(shape <= .02, -.7, h)
+        n1, n2 = noise(u, v, 8, 92), noise(u, v, 23, 93 + i); C = mix(mix(np.broadcast_to(GREY, Y.shape + (3,)), PALE, np.clip(.42 + .7 * n2 + .5 * one, 0, 1)), ROSE, ST(.15, .6, n1) * .5) * (1 + .13 * one - .30 * ST(.16, 0, fr))[..., None]; C = mix(C, DARK, ST(.1, .5, noise(u, v * .3, 7, 94)) * .45); C = mix(C, TURF2, ST(.55, .8, fr) * ST(0, .35, n1) * .75); C = mix(C, TURF, ST(.16, .02, shape))
+        ox, oz = float(X[n // 2, k // 2]), float(Z[n // 2, k // 2]); r_ = F.rock(f'back{i}_wornslab', ox, oz, reach=3200); Q = np.stack([X - ox, Y, Z - oz], -1); f = np.cross(Q[1:, :-1] - Q[:-1, :-1], Q[:-1, 1:] - Q[:-1, :-1])[..., 1].sum()
+        if f < 0: Q, C = Q[::-1], C[::-1]
+        F.level(r_, Q.reshape(-1, 3), C.reshape(-1, 3), grid=Q.shape[:2]); r_['levels'] += [{'thin': [2, 2]}, {'thin': [4, 4]}]
+
+
+if __name__ == '__main__': F = A.File(); L_ = Land(); walls(F, L_); slabs(F, L_); backs(F, L_); F.save(OUT)

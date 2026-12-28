@@ -6,6 +6,7 @@ import numpy as np
 from scipy.ndimage import gaussian_filter1d, map_coordinates
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from citylib.grid_edit import Grid
+from paine.ground import noise
 from atlantic import edge
 from atlantic.way import Way
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); BASE, FILE = '6b7ea7de7', 'routes/scenes/atlantic-terrain.grid.bin.gz'
@@ -52,10 +53,10 @@ def main():
         on = (m < OUT + 60) & ~((m > OUT - 30) & (x > L['x'][-1])); s = -d; bed = np.where(s < foot, .1 + np.where(b > .5, 2.4, .9) * np.clip(1 - s / foot, 0, 1), -np.where(b > .5, .05, .16) * (s - foot)); bed = np.maximum(bed, -24 - .01 * s); k = ST(2300, 1700, s); sea = (d < 0) & on & ((x < L['x'][-1] - 4) | (z < L['z'][-1])) & ((sd < 0) | (r > 700)); o = np.where(sea, np.minimum(o, -4 * (1 - k) + 0 * o) * (1 - k) + bed * k, o)
         far = np.where(sea, o, -99.); land_(holms, far, x, z); o = np.where(sea, np.maximum(o, far), o)
         # between the road and the edge
-        band = (d >= 0) & on & (sd < 0) & (r > 6.5) & (r < 340); w = ST(6.5, 12, r) * ST(340, 240, r); top = road - .5 - .22 * np.clip(r - 7.5, 0, 16) - .4 * ST(18, 34, r) + 13 * ST(46, 118, r) * (.72 + .28 * np.sin(m / 83.)) * ST(150, 170, m) + 1.1 * roll(x, z) * ST(22, 55, r)
+        band = (d >= 0) & on & (sd < 0) & (r > 6.5) & (r < 340); w = ST(6.5, 12, r) * ST(340, 240, r); top = road - .5 - .22 * np.clip(r - 7.5, 0, 16) - .4 * ST(18, 34, r) + (1.2 + 7 * ((m > 9100) & (m < 9640))) * ST(56, 124, r) * (1 + .5 * noise(x, z, 34, 8)) * ST(150, 170, m) + 1.1 * roll(x, z) * ST(22, 55, r)
         low = np.minimum(road - .45 - .13 * np.clip(r - 7.5, 0, 200) + .5 * roll(x * 2, z * 2) * ST(12, 26, r), np.where(d < foot, .15 + 2.7 * np.clip(d / foot, 0, 1) ** (.75 if True else 1), 2.85 + (d - foot) * .30)); T = c * top + (1 - c) * np.maximum(low, np.where(d > foot, 2.8, -9)); o = np.where(band, hh + (T - hh) * w, o)
         face = (d >= 0) & on & (c > .5) & (d < SET) & (r > 5); o = np.where(face, np.minimum(o, o * ST(2, SET, d) + 1.2 * (1 - ST(2, SET, d))), o)
-        flat = (sd > 0) & (m > 15500) & (m < 16500) & (r > 6) & (r < 40) & (o > .5) & (o < 2.95); o = np.where(flat, o + (2.95 - o) * ST(40, 28, r), o)      # (what lies under 2.7 m by the sea is taken for a beach)
+        flat = (sd > 0) & (m > 1480) & (m < 2200) & (r > 6) & (o < 3.3); o = np.where(flat, o + (3.3 + .5 * roll(x * 2, z * 2) - o) * ST(260, 190, r) * ST(1480, 1560, m) * ST(2200, 2120, m), o); flat = (sd > 0) & (m > 15500) & (m < 16500) & (r > 6) & (r < 40) & (o > .5) & (o < 2.95); o = np.where(flat, o + (2.95 - o) * ST(40, 28, r), o)      # (what lies under 2.7 m by the sea is taken for a beach)
         # past the last houses: skerries along the road, sea everywhere else
         q = ST(OUT - 20, OUT + 150, m) * ST(1900, 1350, r); wk = wl(m, sd) * (1 + .10 * np.sin(m / 7.3) + .07 * np.sin(m / 3.1 + 2)); turf = np.minimum(np.where(r < 11, road - .4, np.maximum(road - .4 - .10 * (r - 11), 2.85 + .55 * roll(x * 3, z * 3) * ST(12, 22, r))), 2.85 - (r - wk + 7) * .40); t = np.maximum(turf, -9 - .006 * r)
         land_(isles, t, x, z)

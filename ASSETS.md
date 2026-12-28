@@ -10472,7 +10472,7 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 | textures/ktx2/turf-nra.ktx2 | 316 | amalfi, angliru, aoraki, apostles, athens, atlantic |
 | textures/land/aoraki.webp | 404 | aoraki, js/app/place-hero.js, js/engine/adopt.js, js/engine/cloud-fall.js, js/engine/more-trees.js, js/engine/prop-models.js |
 | textures/land/apostles.webp | 101 | apostles, js/app/place-hero.js, js/engine/routes.js, js/engine/weathered-rock.js, js/kit/catalog.js, js/race/tours.js |
-| textures/land/atlantic.webp | 73 | atlantic, chapmans, giants, js/app/place-hero.js, js/engine/adopt.js, js/engine/land.js |
+| textures/land/atlantic.webp | 397 | atlantic, chapmans, giants, js/app/place-hero.js, js/engine/adopt.js, js/engine/land.js |
 | textures/land/crownrange.webp | 8 | crownrange, js/app/place-hero.js, js/engine/red-tussock.js, js/engine/routes.js, js/engine/weathered-rock.js, js/kit/catalog.js |
 | textures/land/dynjandi.webp | 330 | dynjandi, js/app/place-hero.js, js/engine/falls.js, js/engine/iceland-trees.js, js/engine/routes.js, js/engine/world.js |
 | textures/land/fuji.webp | 91 | fuji, js/app/place-hero.js, js/engine/fuji-trees.js, js/engine/more-trees.js, js/engine/peak-shadow.js, js/engine/routes.js |
