@@ -60,7 +60,7 @@ def stand(api):
     c = np.array((150, 356)); inside = lambda p, r=1: land.SQ.buffer(-r).contains(Point(*p)) and ROAD.distance(Point(*p)) > 7.8
     for i in range(10): a = i / 10 * 6.283; p = c + 10.5 * np.array((math.cos(a), math.sin(a))); inside(p) and put('gd_bed', p, N8(c - p), y=43.65)
     for i, m in enumerate(np.arange(SQUARE - 120, SQUARE + 50, 11)):
-        for sd in (-1, 1): p = off(m, sd * 10.5); inside(p) and math.dist(p, c) > 9 and put('st_lamp' if i % 3 == 1 else 'tr_palm1', p, way(m), y=43.65, scale=1 if i % 3 == 1 else R.uniform(.9, 1.1))
+        for sd in (-1, 1): p = off(m, sd * (10.5 if sd > 0 else 15.6)); inside(p) and math.dist(p, c) > 9 and put('st_lamp' if i % 3 == 1 else 'tr_palm1', p, way(m), y=43.65, scale=1 if i % 3 == 1 else R.uniform(.9, 1.1))
     cf = np.array(land.CAFE[0]); f = N8(land.CAFE[1]); t = np.array((-f[1], f[0]))
     for i in range(7):
         for r in (5.6, 9.4): p = cf + t * (-15 + 5 * i) + f * r; ROAD.distance(Point(*p)) > 7.6 and put('st_cafe', p, f, y=43.7, foot=True, paint=['#c8202c', '#f7f5f0'][(i + int(r)) % 2])
@@ -69,7 +69,16 @@ def stand(api):
     for s in (-1, 1):
         for i in range(4): p = cs + t * s * (13 + 6.6 * i) + f * (7 + (i % 2) * 5); ROAD.distance(Point(*p)) > 8 and put('gd_bed' if i % 2 else 'tr_palm1', p, f, y=43.7)
         for i in range(3): p = cs + t * s * 13 + f * (10 + 10 * i); inside(p) and put('st_lamp', p, f, y=43.7)
+    for i, m in enumerate(np.arange(SQUARE - 72, SQUARE - 6, 5.2)):      # a row of open tourers drawn up along the square, noses to the road
+        p = off(m, -11.6); u = way(m); r = rd.right(m); g_ = .82 * r + .57 * u
+        if land.SQ.buffer(-1).contains(Point(*p)) and ROAD.distance(Point(*p)) > 9.4: put(f'fi_tour{i % 6}', p, g_, y=43.68, foot=True, scale=1.12); G.add(Point(*p).buffer(2.4))
+    for i in range(5): p = np.array(land.HOTEL[0]) + N8(land.HOTEL[1]) * 9.5 + np.array((-N8(land.HOTEL[1])[1], N8(land.HOTEL[1])[0])) * (-14 + 7 * i); ROAD.distance(Point(*p)) > 9 and inside(p) and put(f'fi_tour{(i + 3) % 6}', p, N8(land.HOTEL[1]), y=43.68, foot=True, scale=1.12)
     for i in range(4): p = cs + f * (15 + 1.2 * (i % 2)) + t * (-9 + 6 * i); ROAD.distance(Point(*p)) > 9 and put(f'fi_racer{(i + 1) % 5}', p, N8(f + .5 * t), y=43.75, foot=True, scale=1.2)
+    for i, m in enumerate(np.arange(698, SQUARE - 30, 13.5)):      # the gardens on the last bend: lamps and benches on the walks, cypresses, palms and pines behind, all clear of the first look
+        for d, k in ((13.0, 'st_lamp' if i % 2 else 'st_bench'), (31.0, 'st_oleander' if i % 2 else 'st_lamp'), (40.0, 'tr_palm1'), (49.0, 'st_bench' if i % 2 else 'st_oleander'), (58.0, 'tr_pine' if i % 2 else 'tr_palm2')):
+            p = off(m, -d); big = k[:2] == 'tr'
+            if (big or k == 'st_lamp' and d > 20) and VIEW.buffer(4).contains(Point(*p)) or not free(p, 1.2, 9): continue
+            put(k, p, rd.right(m), y=land.ground(*p) + .2, foot=not big); G.add(Point(*p).buffer(3 if big else 1.4))
     # ---- the pits: old cars drawn up on the apron, flags, light masts; tyres at the bends
     for i in range(6): m = END - 224 + 27 * i; beside(f'fi_racer{i % 5}', m, 9.4, 'road', y=height(m) + .1, turn=28, foot=True, scale=1.25)
     for m in np.arange(END - 250, END + 20, 30): beside('rc_flag', m, 7.2, 'along')
@@ -104,7 +113,7 @@ def apply(S, api):
     z = lambda a, b, n, side, w=(1.7, 2.7): {'fromM': a, 'toM': b, 'per100': n, 'side': side, 'walk': list(w)}
     S['streetPeople'] = {'seed': 1929, 'smooth': True, 'kerbM': 1.4, 'look': {'shirts': ['#f7f5f0', '#c8202c', '#2f5a8a', '#e2b04a', '#f4ead8', '#7a9ab0', '#e8b0a0', '#f4f1ea'], 'pants': ['#2c3446', '#8b7a5c', '#e4dccb', '#4a5060'], 'sleeves': .3, 'skirts': .35, 'jackets': .12, 'caps': .16, 'packs': .05}, 'zones': [z(190, 640, 7, 'left'), z(230, 640, 4, 'right'), z(720, 960, 16, 'left'), z(760, 960, 12, 'right'), z(2100, 2330, 10, 'right'), z(2100, 2330, 6, 'left'), z(2380, 2500, 6, 'left'), z(2660, 2860, 6, 'left')]}
     H = []; Q = random.Random(9)
-    for x, y, n, r in ((168, 330, 7, 5), (160, 378, 6, 5), (140, 338, 7, 5), (152, 400, 6, 4), (232, 318, 6, 5), (226, 372, 7, 5), (252, 262, 6, 4), (176, 408, 5, 4), (128, 352, 6, 4)):
+    for x, y, n, r in ((172, 326, 7, 4), (150, 366, 6, 3), (141, 355, 7, 3), (152, 404, 6, 4), (232, 318, 6, 5), (226, 372, 7, 5), (252, 262, 6, 4), (176, 408, 5, 4), (128, 352, 6, 4)):
         for _ in range(n):
             a = Q.uniform(0, 6.28); p = (x + r * math.sqrt(Q.random()) * math.cos(a), y + r * math.sqrt(Q.random()) * math.sin(a))
             if ROAD.distance(Point(*p)) < 7.2: continue

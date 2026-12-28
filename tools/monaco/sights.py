@@ -1,5 +1,6 @@
 """Monaco's sights. The Casino after Garnier's front of 1879, freely and larger; everything else a type, not a portrait: no modern signature building, no sculpture, no names of hotels. [monaco, 27 Dec 2026]"""
 from .forms import *
+from .forms import tint, rgb
 GOLDEN = '#e2b85a'
 
 
@@ -126,17 +127,57 @@ def terrace(far):
     m.box(0, 25.2, 32, 30, 3, 14, '#f4f1ea'); m.F(-14, 14, 25.6, 27.6, 24.95, GLOWW, .7); m.box(0, 28.2, 32, 33, .3, 17, WHITE_); return m
 
 
-@thing('ms_pits', 14, 9, 900)
-def pits(far):
-    """one bay of the pit building: open garage below, a glass box above, a white roof that flies out"""
-    m = V(108); W, D = 14, 9; m.box(0, -.4, D / 2 + .3, W, .5, D, '#8d9092'); m.box(0, 0, D - .2, W, 7.4, .4, WHITE_); [m.box(x, 0, D / 2, .35, 3.9, D, WHITE_) for x in (-W / 2 + .17, 0)]; m.F(-W / 2, W / 2, .1, 3.7, D - .45, '#d8dde0', .35)
-    B_ = lambda x0, x1, y0, y1, c, o=.03, **k: m.quad((x0, y0, D + o), (x1, y0, D + o), (x1, y1, D + o), (x0, y1, D + o), c, **k)
-    [B_(x - 1.35, x + 1.35, 4.5, 6.6, '#5d7a88') for x in (-5.2, -1.75, 1.75, 5.2)]; B_(-W / 2, W / 2, 3.75, 4.1, RED_); B_(-5.9, -2.6, 0, 3.1, '#8b959a'); B_(2.2, 3.5, 0, 2.5, '#5a6468'); far or [B_(-5.9, -2.6, y, y + .07, '#737d82', .05) for y in (.8, 1.55, 2.3)]
-    m.box(0, 3.8, D / 2, W, .5, D, WHITE_); m.box(0, 3.75, -.1, W, .62, .3, RED_); m.F(-W / 2 + .1, W / 2 - .1, 4.5, 6.9, .5, '#6b8793', .3, .7); [m.box(x, 4.3, .5, .1, 2.8, .1, WHITE_) for x in np.linspace(-W / 2 + .1, W / 2 - .1, 3 if far else 7)]; m.box(0, 7.1, D / 2 - 1.2, W, .3, D + 2.6, WHITE_); m.box(0, 3.55, D / 2, W * .92, .08, .3, '#fff4dc', glow=.9)
+def pits(col, second, seed, title):
+    """one bay of the pit building: two open garages with an old racer on stands, mechanics, tools and tyres, each stable in its own colours; a glass box with guests above, a white roof that flies out"""
+    def f(far):
+        from . import art
+        from .things import racer, person
+        m = V(seed); W, D = 14, 9; m.box(0, -.4, D / 2 + .3, W, .5, D, '#8d9092'); m.box(0, 0, D - .2, W, 7.4, .4, WHITE_); [m.box(x, 0, D / 2, .35, 3.9, D, WHITE_) for x in (-W / 2 + .17, 0)]; m.F(-W / 2, W / 2, .1, 3.7, D - .45, col, .22); m.F(-W / 2, W / 2, 1.2, 1.7, D - .47, second, .25); m.F(-W / 2, W / 2, 2.9, 3.0, D - .47, second, .25)
+        B_ = lambda x0, x1, y0, y1, c, o=.03, **k: m.quad((x0, y0, D + o), (x1, y0, D + o), (x1, y1, D + o), (x0, y1, D + o), c, **k)
+        B_(-W / 2, W / 2, 3.75, 4.1, col); B_(-W / 2, W / 2, 0, .9, col); [B_(x - 1.35, x + 1.35, 4.5, 6.6, '#5d7a88', .05) for x in (-5.2, -1.75, 1.75, 5.2)]
+        for x in (-3.5, 3.5):      # behind: a shutter with an old poster pasted on it
+            B_(x - 2.4, x + 2.4, 0, 3.2, '#9aa4a9', .04)
+            if not far: [B_(x - 2.4, x + 2.4, y, y + .06, '#7d878c', .06) for y in np.arange(.4, 3.1, .4)]; S_ = art.POSTERS[(seed + int(x > 0)) % 6](3); [m.add([(x - 1.5 + u, 1.2 + v, D + .09) for u, v in (t if (t[1][0] - t[0][0]) * (t[2][1] - t[0][1]) - (t[1][1] - t[0][1]) * (t[2][0] - t[0][0]) > 0 else [t[0], t[2], t[1]])], [(0, 0, 1)] * 3, rgb(c), [0, 1, 2]) for _, c, _, t in art.cells(art.flatten(3, art.H, S_), 3)]
+        m.box(0, 3.8, D / 2, W, .5, D, WHITE_); m.box(0, 3.75, -.1, W, .9, .3, col); m.F(-W / 2 + .1, W / 2 - .1, 4.8, 6.9, .5, '#6b8793', .3, .7); [m.box(x, 4.6, .5, .1, 2.5, .1, WHITE_) for x in np.linspace(-W / 2 + .1, W / 2 - .1, 3 if far else 7)]; m.box(0, 7.1, D / 2 - 1.2, W, .3, D + 2.6, WHITE_); m.box(0, 6.98, -2.4, W, .12, .16, '#fff0d0', glow=.8); [m.box(x, 3.6, D / 2 - 1.5, 3.2, .08, .3, '#fff4dc', glow=.95) for x in (-3.5, 3.5)]
+        L = 10.4; g, w = art.words(title, .56, 'poster', .06); board(m, [(art.box(0, 0, L, .86), col), (art.affinity.translate(g, (L - w) / 2, .15), WHITE_ if col != '#f0c83c' else '#24282c')], L, .86, L / 2, 3.77, -.27)
+        if far: [m.box(x, .1, 3.4, 1.3, .9, 3.6, c) for x, c in ((-3.5, col), (3.5, second))]; return m
+        for x, c in ((-3.5, col), (3.5, second)):
+            m.turned(lambda: _join(m, racer(c, seed + 7)(False)), x, 3.6, 0, .34, 1.15); [m.box(x + e, .1, 3.6 + z, .5, .26, .3, '#3a4046') for e in (-.5, .5) for z in (-1.2, 1.2)]
+            [m.lathe(x + 2.5, .1 + .28 * j, D - 1.6, [(.36, 0), (.4, .06), (.4, .22), (.36, .28)], 10, '#24272a') for j in range(4)]; [m.lathe(x - 2.5, .1 + .28 * j, 2.2, [(.36, 0), (.4, .06), (.4, .22), (.36, .28)], 10, '#24272a') for j in range(3)]
+            m.box(x - 2.0, .1, D - 1.5, 1.7, 1.0, .7, second); [m.box(x - 2.0, .28 + .26 * j, D - 1.87, 1.5, .03, .03, '#dfe3e6') for j in range(3)]; m.box(x - 2.0, 1.1, D - 1.5, 1.8, .06, .8, '#c9ced1'); [m.box(x - 1.9 + .5 * j, 2.0, D - .55, .10, .6, .06, '#c9ced1') for j in range(4)]
+            for px, pz in ((x + 1.35, 2.2), (x - 1.4, 4.6), (x + 1.2, 5.4)): person(m, px, .1, pz, m.R, col=col if px > x else WHITE_, trousers='#2c3446', arms=px > x + 1.3, k=1.05)
+        for i in range(7): x = -5.8 + 1.95 * i + m.R.uniform(-.4, .4); person(m, x, 4.35, -.02, m.R, arms=i % 3 == 0)
+        m.box(0, 4.3, -.42, W, .06, .06, STEEL); m.box(0, 5.35, -.42, W, .07, .07, STEEL); [m.box(x, 4.3, -.42, .06, 1.05, .06, STEEL) for x in np.linspace(-W / 2 + .1, W / 2 - .1, 9)]; m.box(0, 4.18, -.1, W, .12, .95, WHITE_)
+        return m
+    return f
+def _join(m, q): k = len(m.V); m.V += [np.array(v, float) for v in q.V]; m.N += list(q.N); m.C += list(q.C); m.K += list(q.K); m.I += [k + j for j in q.I]
+for _n, _a in (('ms_pits', ('#c8202c', '#f3e6c8', 180, 'SCUDERIA ORSOLLO')), ('ms_pits2', ('#1f5a3c', '#e2b04a', 181, 'GARAGE MISTRELLO')), ('ms_pits3', ('#2f5a9a', '#f7f5f0', 182, 'ÉCURIE GARRIVANE')), ('ms_pits4', ('#f0c83c', '#24282c', 183, 'ATELIER TIQUELLE'))): thing(_n, 14, 9, 900, glow=[13, '#fff0d8', .8, 3.2])(pits(*_a))
+
+
+@thing('ms_corner', 17, 13, 1600, glow=[17, '#ffb868', 1.0, 2.6])
+def corner(far):
+    """the bar at the harbour's last bends: coral walls, green shutters, a glazed ground floor under a long awning, people on a roof terrace beneath strings of lamps"""
+    from . import art
+    from .things import person
+    m = V(190); W, D, H = 17, 13, 7.6; C = '#e08a6a'; m.box(0, -3, D / 2, W, H + 3, D, C); [m.box(s * (W / 2 - .2), 0, z, .7, H, .7, '#f3e6c8') for s in (-1, 1) for z in (.1, D - .1)]; m.box(0, 3.75, -.06, W + .1, .22, .3, '#f3e6c8'); cornice_(m, W, D, H, o=.4, h=.36, col='#f3e6c8')
+    for x in np.linspace(-W / 2 + 2, W / 2 - 2, 5): m.F(x - 1.35, x + 1.35, .25, 3.0, -.05, GLOWW, .8); far or [m.box(x + q, .2, -.10, .09, 2.9, .09, '#2f5a48') for q in (-1.35, -.45, .45, 1.35)]; win(m, x, 4.3, 1.15, 2.2, far, .75 if m.R.random() < .8 else 0, shut='#2f6a56'); far or iron(m, x - .9, x + .9, 4.2, False, deep=.45, step=.2)
+    awning(m, 0, 3.7, W - .6, far, '#1f5a48', '#f3e6c8', 2.4, .75)
+    for s in (-1, 1):
+        x = s * (W / 2 + .05); n = (s, 0, 0)
+        for z in (2.6, 6.5, 10.4):
+            for y, h, g in ((.6, 2.2, .75), (4.4, 2.1, .7 if z != 6.5 else 0)):
+                a, b = (z - .6, z + .6)[::s]; m.quad((x, y, b), (x, y, a), (x, y + h, a), (x, y + h, b), GLOWW if g else '#46565f', g, 0 if g else .5)
+                if not far: a, b = (z - .74, z + .74)[::s]; q = s * (W / 2 + .025); m.quad((q, y - .12, b), (q, y - .12, a), (q, y + h + .14, a), (q, y + h + .14, b), '#f3e6c8'); [m.box(s * (W / 2 + .08), y, z + e * .98, .06, h, .5, '#2f6a56') for e in (-1, 1)]
+            if not far: m.quad((s * (W / 2 + .1), 3.6, z - 1.1), (s * (W / 2 + .1), 3.6, z + 1.1), (s * (W / 2 + 1.3), 2.9, z + 1.1), (s * (W / 2 + 1.3), 2.9, z - 1.1), '#1f5a48', both=True)
+    L = 11; g, w = art.words('BAR DU DERNIER VIRAGE', .62, 'poster', .07); board(m, [(art.box(0, 0, L, .95), '#1f4a3c'), (art.box(0, 0, L, .07), '#e2a63c'), (art.box(0, .88, L, .95), '#e2a63c'), (art.affinity.translate(g, (L - w) / 2, .17), '#f3e6c8')], L, .95, L / 2, 6.75, -.24, glow=.35); m.box(0, 6.72, -.10, L + .2, 1.0, .2, '#e2a63c')
+    rail(m, -W / 2, W / 2, H + .3, .1, far, col='#f3e6c8', step=.5); [m.box(s * (W / 2 - .1), H + .3, D / 2, .16, .95, D, '#f3e6c8') for s in (-1, 1)]; m.quad((W / 2, H + .34, 0), (-W / 2, H + .34, 0), (-W / 2, H + .34, D), (W / 2, H + .34, D), '#c9a884')
+    P = [(-W / 2 + .4, .4), (W / 2 - .4, .4), (W / 2 - .4, D - .4), (-W / 2 + .4, D - .4)]; [m.box(x, H + .3, z, .09, 3.3, .09, '#3a4046') for x, z in P]
+    for (x0, z0), (x1, z1) in ((P[0], P[1]), (P[1], P[2]), (P[3], P[0]), (P[0], P[2]), (P[1], P[3])): [m.ball(x0 + (x1 - x0) * i / 12, H + 3.55 - .8 * math.sin(i / 12 * math.pi), z0 + (z1 - z0) * i / 12, .09 if not far else .14, '#ffe0a0', 5, 1) for i in range(1, 12, 1 if not far else 2)]
     if not far:
-        for x in (-3.5, 3.5): m.box(x - 2.4, 0, D - 1.4, 1.5, 1.1, .8, RED_); m.box(x + 2, 0, D - 1.4, 1.2, 1.7, .7, '#3a4046'); [m.lathe(x + .4, .28 * j, D - 1.6, [(.36, 0), (.4, .06), (.4, .22), (.36, .28)], 10, '#24272a') for j in range(4)]
-        m.box(0, 4.3, -.15, W, .06, .06, STEEL); m.box(0, 5.1, .1, W, .06, .06, STEEL)
-    return m
+        for i in range(12): person(m, m.R.uniform(-7, 7), H + .34, m.R.uniform(.9, 5.5), m.R, arms=i % 3 == 0)
+        for x in (-5.5, 0, 5.5): m.lathe(x, H + .34, 3.6, [(.05, 0), (.04, 2.3)], 5, '#d8d8d8'); m.lathe(x, H + 2.4, 3.6, [(1.5, 0), (.05, .55)], 10, ['#f3e6c8', '#c8202c', '#f3e6c8'][int(x > -1) + int(x > 1)])
+        for s in (-1, 1): m.lathe(s * (W / 2 - .9), 0, -.9, [(.30, 0), (.42, .6)], 9, '#b8623a'); mound(m, s * (W / 2 - .9), 1.15, -.9, .62, 26); flowers(m, s * (W / 2 - .9), 1.15, -.9, .62, 12, ['#e05a94', '#f7f5f0'], .10)
+    m.flood(.16, 6); return m
 
 
 @thing('ms_gantry', 0, 0, 1200, glow=[16, '#fff0d8', .8, 6])

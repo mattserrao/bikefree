@@ -5,56 +5,50 @@ from shapely.geometry import Point, Polygon
 from . import land, rd
 from .rd import CHICANE, DEVOTE, END, HAIRPIN, LAST, MASSENET, MIRABEAU, POOL, PORTIER, RASCASSE, ROAD, SQUARE, TABAC, TUN0, TUN1, at, height, off, way
 from .forms import *
+from .forms import tint, rgb
+PLANTS = []      # what grows is a model of its own, set down many times: [asset, east, north, the way it looks (east, north), height]
+def plant(a, p, f, y): PLANTS.append([a, *(round(float(v), 2) for v in (*p, *f)), round(float(y), 2)])
 
-FONT = {k: v.split('/') for k, v in {
-    'A': '01110/10001/10001/11111/10001/10001/10001', 'B': '11110/10001/10001/11110/10001/10001/11110', 'C': '01111/10000/10000/10000/10000/10000/01111', 'D': '11110/10001/10001/10001/10001/10001/11110', 'E': '11111/10000/10000/11110/10000/10000/11111',
-    'G': '01111/10000/10000/10111/10001/10001/01111', 'H': '10001/10001/10001/11111/10001/10001/10001', 'I': '111/010/010/010/010/010/111', 'L': '10000/10000/10000/10000/10000/10000/11111', 'M': '10001/11011/10101/10101/10001/10001/10001', 'N': '10001/11001/10101/10101/10011/10001/10001',
-    'O': '01110/10001/10001/10001/10001/10001/01110', 'P': '11110/10001/10001/11110/10000/10000/10000', 'R': '11110/10001/10001/11110/10100/10010/10001', 'S': '01111/10000/10000/01110/00001/00001/11110', 'T': '11111/00100/00100/00100/00100/00100/00100', 'U': '10001/10001/10001/10001/10001/10001/01110', 'V': '10001/10001/10001/10001/10001/01010/00100', 'Z': '11111/00001/00010/00100/01000/10000/11111', ' ': '000/000/000/000/000/000/000'}.items()}
 RED_, WHITE_ = '#c8202c', '#f7f5f0'
 # from, to, name on the panels, its ground, its letters, two colours between the names
 PARTS = [(0, DEVOTE + 30, 'CRITERIUM DU ROCHER', RED_, WHITE_, (WHITE_, RED_)), (DEVOTE + 30, 690, 'BEAU RIVAGE', '#f3e6c8', '#a8202a', ('#f3e6c8', '#c98f3c')), (690, 1000, 'CASINO', '#1f4a3c', '#e6c36a', ('#1f4a3c', '#e6c36a')), (1000, HAIRPIN - 40, 'MIRABEAU', '#f7f5f0', '#24508a', ('#24508a', WHITE_)), (HAIRPIN - 40, 1345, 'CRITERIUM DU ROCHER', RED_, WHITE_, (RED_, WHITE_)),
          (1345, TUN0, 'PORTIER', '#2f7f9c', WHITE_, ('#2f7f9c', '#f3e6c8')), (TUN1, 2310, 'LE PORT', '#1e3354', WHITE_, ('#1e3354', '#e8e2d2')), (2310, 2450, 'TABAC', '#e2a63c', '#3a2418', ('#e2a63c', '#f3e6c8')), (2450, 2850, 'PISCINE', '#2fa6b8', WHITE_, ('#2fa6b8', WHITE_)), (2850, 3020, 'LA RASCASSE', '#e8c33c', '#a8202a', ('#e8c33c', RED_)), (3020, END, 'CRITERIUM DU ROCHER', RED_, WHITE_, (WHITE_, RED_))]
 
 
-def text(W, words, m0, m1, sd, col, y=.44, high=.66):
-    """painted letters on a panel from m0 to m1, read from the road; only near by"""
-    px = high / 7; w = sum(len(FONT[c][0]) + 1 for c in words) - 1; px_ = min(px * 1.15, (m1 - m0 - .5) / w); u = (m0 + m1) / 2 + sd * w * px_ / 2; d = sd * (W.BAR - .035); f = W.side(-sd)(m0)
-    def on(e): k0 = m0 + 3 * min(int((m1 - m0) // 3) - 1, max(0, int((e - m0) // 3))); t = (e - k0) / 3; A, B = off(k0, d), off(k0 + 3, d); return A + (B - A) * t, height(k0) * (1 - t) + height(k0 + 3) * t      # (on the panel's own straight pieces, or a bend swallows letters)
-    for ch in words:
-        g = FONT[ch]
-        for j, row in enumerate(g):
-            i = 0
-            while i < len(row):
-                if row[i] == '0': i += 1; continue
-                k = i
-                while k < len(row) and row[k] == '1': k += 1
-                a, b = u - sd * i * px_, u - sd * k * px_; c = W.cell('ba', at(m0)); (p, h), (q, _) = on(a), on(b); y0 = h + y + high - (j + 1) * px; c.look(f, c.P(p, y0), c.P(q, y0), c.P(q, y0 + px), c.P(p, y0 + px), col, far=False); i = k
-        u -= sd * (len(g[0]) + 1) * px_
+def poster(W, m0, L, sd, shapes, y=.24, d=None):
+    """painted shapes on the barrier over L metres from m0, read from the road, all in one plane; far off its large shapes only"""
+    from . import art
+    d = sd * (W.BAR - .025) if d is None else d; f = W.side(-sd)(m0 + L / 2); keep = [(g, c) for i, (g, c) in enumerate(shapes) if i == 0 or g.area > 1.1]
+    def on(u, v):      # (on the panel's own straight pieces, or a bend swallows letters)
+        e = m0 + (L - u if sd > 0 else u); k0 = m0 + 3 * min(round(L / 3) - 1, max(0, int((e - m0) / 3))); t = (e - k0) / 3; A, B = off(k0, d), off(k0 + 3, d); return A + (B - A) * t, height(k0) * (1 - t) + height(k0 + 3) * t + y + v
+    for far, S in ((False, shapes), (True, keep)):
+        B_ = {}
+        for i, col, _, t in art.cells(art.flatten(L, art.H, S, .011 if not far else .04), L):
+            um = i * 3 + 1.5; c = W.cell('ba', at(m0 + (L - um if sd > 0 else um))); P = [c.P(*on(min(max(u, i * 3 + 1e-4), i * 3 + 2.9999), v)) for u, v in t]; n = np.cross(np.subtract(P[1], P[0]), np.subtract(P[2], P[0])); B_.setdefault((id(c), col), (c, []))[1].append(P if float(np.dot(n, f)) >= 0 else [P[0], P[2], P[1]])
+        for (_, col), (c, T) in B_.items(): weld(c.m[far], T, f, col)
 
 
 def panels(W):
-    """24 m by 24 m along both rails: a name, two colours, then bare steel with a flower box"""
+    """24 m by 24 m along both rails: the bend's name or a sponsor, then an old poster or bikefree's own board, then bare steel with a flower box"""
+    from . import art
     n = 0
-    for a, b, words, ground, ink, (c0, c1) in PARTS:
-        G = int((b - a) // 24); step = (b - a) / max(1, G); K = np.arange(0, G)
-        for i in K:
+    for part, (a, b, words, ground, ink, (c0, c1)) in enumerate(PARTS):
+        G = int((b - a) // 24); step = (b - a) / max(1, G)
+        for i in range(G):
             for sd in (-1, 1):
-                m = 3 * round((a + i * step + (0 if sd > 0 else 9)) / 3); d = sd * (W.BAR - .02); f = W.side(-sd); long = len(words) > 12; w = 12 if long else 9
+                m = 3 * round((a + i * step + (0 if sd > 0 else 9)) / 3); w = 12 if len(words) > 12 else 9; q = i * 2 + (sd > 0) + part
                 if m + 24 > b: continue
-                if (i + (sd > 0)) % 2 == 0 or i % 3 == 0:
-                    W.band('ba', m, m + w, d, d, .24, 1.28, ground, want=f, step=3.0); W.band('ba', m, m + w, d - sd * .01, d - sd * .01, .24, .33, ink, want=f, step=3.0, far=False); text(W, words, m, m + w, sd, ink); n += 1
-                else:
-                    for j in range(4 if long else 3): W.band('ba', m + 3 * j, m + 3 * j + 3, d, d, .24, 1.28, c1 if j % 2 else c0, want=f, step=3.0)
-                for j in range(2): q = m + w + 3 + 3 * j; W.band('ba', q, q + 3, d, d, .24, 1.28, c1 if j else c0, want=f, step=3.0)
-                box(W, m + w + (1.5 if long else 10.5), sd, n)
+                poster(W, m, w, sd, art.name(words, w, ground, ink) if (i + (sd > 0)) % 2 == 0 else art.sponsor(q // 2 + part, w)); n += 1
+                e = m + w; kind = q % 4
+                if kind == 3: poster(W, e, 6, sd, art.bikefree(6)); e += 6
+                elif w == 9: poster(W, e, 6, sd, art.POSTERS[(q + part) % len(art.POSTERS)](6)); e += 6
+                else: poster(W, e, 3, sd, art.POSTERS[(q + part) % len(art.POSTERS)](3)); e += 3
+                box(W, e + 1.5, sd, n)
+                if e + 6 <= m + 24: poster(W, e + 3, 3, sd, [art.chequer(3), art.speed(3, ground, ink, c1), art.speed(3, c0, c1, ink)][q % 3])
     print('  named panels', n)
 
 
-def box(W, m, sd, seed):
-    """a trough of flowers hung on the rail"""
-    u = way(m); yaw = math.atan2(u[1], u[0]); c = W.cell('ba', at(m)); R = np.random.default_rng(int(m * 7) + (sd > 0)); h = height(m)
-    p = off(m, sd * (W.BAR + .16)); x, y, z = c.P(p, h + 1.22); c.m[False].box(x, y, z, 2.4, .26, .30, '#a85a36', yaw=yaw); c.m[True].box(x, y, z, 2.4, .42, .34, ['#c8405a', '#d87a92', '#e0a03a'][seed % 3], yaw=yaw); C = [['#c8202c', '#f7f5f0'], ['#d8547a', '#f3b8c8'], ['#e2b04a', '#c8202c']][seed % 3]
-    for i in range(15): q = off(m - 1.08 + 2.16 * i / 14, sd * (W.BAR + .16 + R.uniform(-.07, .07))); X, Y, Z = c.P(q, h + 1.52 + R.uniform(-.03, .06)); c.m[False].ball(X, Y, Z, .10, C[i % 2] if i % 3 else '#55783c', 4)
+def box(W, m, sd, seed): plant(f'gd_trough{seed % 3}', off(m, sd * (W.BAR + .16)), -rd.right(m) * sd, height(m) + 1.22)      # a trough of flowers hung on the rail
 
 
 def paint(W):
@@ -69,11 +63,12 @@ def paint(W):
     Q = np.random.default_rng(29)
     for m, sd in ((DEVOTE, 1), (MASSENET, -1), (SQUARE + 6, 1), (MIRABEAU, 1), (HAIRPIN, -1), (PORTIER, 1), (CHICANE, -1), (TABAC, -1), (POOL, 1), (POOL + 190, -1), (RASCASSE, 1), (LAST, 1)):
         for _ in range(3):
-            L = Q.uniform(14, 34); e = m - Q.uniform(4, 16); d0 = Q.uniform(-2.2, 2.4); d1 = d0 + sd * Q.uniform(.4, 1.4); M = np.linspace(e - L, e, 9)
+            L = Q.uniform(16, 36); e = m - Q.uniform(4, 16); d0 = Q.uniform(-2.2, 2.4); d1 = d0 + sd * Q.uniform(.4, 1.4); M = np.linspace(e - L, e, 15)
             for g in (0, 1.25):
-                for a, b in zip(M, M[1:]):
-                    ta, tb = ((v - M[0]) / L for v in (a, b)); da, db = d0 + (d1 - d0) * ta * ta + g, d0 + (d1 - d0) * tb * tb + g; c = W.cell('rd', at(a)); ww = .055
-                    c.look(W.UP, c.P(off(a, da - ww), height(a) + .017), c.P(off(b, db - ww), height(b) + .017), c.P(off(b, db + ww), height(b) + .017), c.P(off(a, da + ww), height(a) + .017), '#2a2a2c', far=False)
+                P = [((v - M[0]) / L, d0 + (d1 - d0) * ((v - M[0]) / L) ** 2 + g, .075 * math.sin(math.pi * min(1, .04 + (v - M[0]) / L)) ** .6 * Q.uniform(.75, 1.1), v) for v in M]      # (they swell and run out to nothing)
+                P[0] = (*P[0][:2], 0, P[0][3]); P[-1] = (*P[-1][:2], 0, P[-1][3])
+                for (_, da, wa, a), (_, db, wb, b) in zip(P, P[1:]):
+                    c = W.cell('rd', at(a)); c.look(W.UP, c.P(off(a, da - wa), height(a) + .017), c.P(off(b, db - wb), height(b) + .017), c.P(off(b, db + wb), height(b) + .017), c.P(off(a, da + wa), height(a) + .017), '#2e2e30', far=False)
 
 
 def garden(W):
@@ -88,4 +83,60 @@ def garden(W):
     print('  garden', n)
 
 
-def dress(W): panels(W); paint(W); garden(W)
+def casino_gardens(W):
+    """the long bed of lawns, gravel walks, clipped hedges and flower ribbons on the climb's last bend, laid out along the road, so that the first look at the Casino runs over gardens; lawns round the fountain on the square"""
+    keep = land.SQ.buffer(1.2).union(land.foot(*land.CASINO, 66, 74, 4)); n = 0; hd = {}
+    walk = lambda e, d: any(abs(d - k) < 1.3 for k in (13.0, 31.0, 49.0)) or (e % 27) < 2.4
+    ds = [8.2, 10.0, 11.7, 14.3, 17, 20, 23, 26, 29.7, 32.3, 35, 38, 41, 44, 47.7, 50.3, 54, 58, 62, 66]; C_ = [LAWN[0], LAWN[1]]
+    for e in np.arange(690, SQUARE - 6, 2.4):
+        for a, b in zip(ds, ds[1:]):
+            P = [off(e, -a), off(e + 2.4, -a), off(e + 2.4, -b), off(e, -b)]; mid = sum(P) / 4
+            if keep.contains(Point(*mid)) or ROAD.distance(Point(*mid)) < 7.8 or np.hypot(*(P[2] - P[3])) < .7: continue
+            h = [land.ground(*p) + .17 for p in P]; g = walk(e, (a + b) / 2); c = W.cell('gn', mid); q = [c.P(p, v) for p, v in zip(P, h)]; n += 1
+            c.look(W.UP, *q, '#d9c9a6' if g else C_[int(e // 7.2) % 2])
+            if not g and (a in (14.3, 32.3) or b in (11.7,)):      # a clipped hedge along each walk, a ribbon of flowers before it
+                u = way(e + 1.2); yaw = math.atan2(u[1], u[0]); X, Y, Z = c.P(off(e + 1.2, -(a + .5) if a > 12 else -(b - .5)), min(h) - .05); [M_.box(X, Y, Z, 2.42, .75, .7, '#3f6a34', yaw=yaw) for M_ in c.m.values()]
+                if a > 12: plant(f'gd_ribbon{int(e // 27) % 4}', off(e + 1.2, -(a + 1.45)), rd.right(e + 1.2), min(h) - .02)
+    o = np.array((150., 356.)); k = 30      # the square: a ring of lawn round the fountain, parted by four walks
+    for i in range(k):
+        a0, a1 = i / k * 2 * math.pi, (i + 1) / k * 2 * math.pi
+        if min((((a0 + a1) / 2 - math.pi / 4) % (math.pi / 2)), math.pi / 2 - (((a0 + a1) / 2 - math.pi / 4) % (math.pi / 2))) < .13: continue
+        for r0, r1, up, col in ((12.6, 13.3, .55, '#3f6a34'), (13.3, 20.5, .14, LAWN[i % 2]), (20.5, 21.2, .55, '#3f6a34')):
+            P = [o + r * np.array((math.cos(a), math.sin(a))) for r, a in ((r0, a0), (r0, a1), (r1, a1), (r1, a0))]; mid = sum(P) / 4
+            if not land.SQ.buffer(-1.5).contains(Point(*mid)) or ROAD.distance(Point(*mid)) < 9.4: continue
+            c = W.cell('gn', mid); q = [c.P(p, 43.62 + up) for p in P]; g = [c.P(p, 43.5) for p in P]; c.look(W.UP, *q, col); n += 1
+            if up > .3: [c.look(tuple(np.sign(j - .5) * np.array(((P[0] - o)[0], 0, -(P[0] - o)[1]))), g[x], g[y], q[y], q[x], tint(col, .85)) for j, (x, y) in enumerate(((0, 1), (3, 2)))]
+    print('  casino gardens', n)
+LAWN = ('#6d9446', '#77a04e')
+
+
+def frieze(W):
+    """the tunnel's long wall: the sea by day, a race along the coast, the town, the sun going down; a line of light over it that turns from blue to coral to gold"""
+    from . import art
+    a = 3 * math.ceil(TUN0 / 3) + 3; n = int((TUN1 - 4 - a) // 12); L = 6.0; k = 2.0; d = 5.96; G = lambda t: art.box(0, 0, L, 1.15); m = a
+    sea = lambda i: [(G(0), '#17405e'), *[(art.wave(L, .9 - .24 * j, .05, 5), c) for j, c in enumerate(('#1f5878', '#2a7492', '#3a93a8'))], *[s for q in range(3) for s in fish(.9 + 2 * q + .4 * (i % 2), .30 + .22 * ((q + i) % 3), .42, ('#f0b83a', '#f7f5f0', '#e0705a')[(q + i) % 3])], *(art.boat(4.6, .80, .30, '#f3e6c8', '#c8202c') if i % 3 == 1 else [])]
+    race = lambda i: [(G(0), '#8fc4cf'), (art.disc(L * .5, .74, .26, 8), '#f7f5f0'), (art.Polygon([(0, 0), (0, .60), (1.1, .84), (2.2, .52), (3.4, .70), (4.7, .44), (6, .60), (6, 0)]), '#5f8f86'), (art.wave(L, .26, .02, 6), '#2f8fa8'), (art.box(0, 0, L, .12), '#24282c'), *[s for q in range(3) for s in art.rider(1.0 + 2 * q, .12, .58, ('#c8202c', '#f0b83a', '#f07a24', '#1e3354')[(q + i) % 4], '#24282c')]]
+    town = lambda i: [(G(0), '#f2c9a0'), *[(art.box(.14 + .48 * j, .10, .14 + .48 * j + .40, .46 + .13 * ((j * 5 + i) % 4)), ('#e0705a', '#f3e6c8', '#e2a63c', '#d98a70', '#8fb8a8')[(j + i) % 5]) for j in range(12)], *[(art.box(.24 + .48 * j + .13 * q, .30, .24 + .48 * j + .13 * q + .06, .40), '#5a4a44') for j in range(12) for q in range(2)], (art.wave(L, .13, .02, 6), '#2f8fa8'), *art.palm(1.5, .06, .70, '#7a4a30', '#1f4a3c'), *art.palm(4.6, .06, .62, '#7a4a30', '#1f4a3c')]
+    dusk = lambda i: [(G(0), '#e2843c'), *art.rays(3.0, .30, 7, 30, '#f0a850'), (art.disc(3.0, .30, .42, 9), '#c8202c'), (art.wave(L, .34, .03, 6), '#8a3a5a'), (art.wave(L, .18, .03, 6), '#4a2a50'), *art.boat(1.2, .34, .55, '#f3e6c8', '#24282c'), *art.boat(4.9, .33, .40, '#f3e6c8', '#24282c')]
+    for i in range(n):
+        S_ = (sea, race, town, dusk)[min(3, i * 4 // n)](i); f = W.side(-1)(m + 6)
+        for far, sh in ((False, S_), (True, [(g, c) for j, (g, c) in enumerate(S_) if j == 0 or g.area > .30])):
+            B_ = {}
+            for j, col, _, t in art.cells(art.flatten(L, 1.15, sh, .010 if not far else .03), L, 1.5):
+                k0 = m + 12 - 3 * (j + 1); A, B = off(k0, d), off(k0 + 3, d); hA, hB = height(k0), height(k0 + 3); c = W.cell('tu', at(k0 + 1.5)); P = []
+                for u, v in t: q = 1 - (min(max(u, j * 1.5), j * 1.5 + 1.5) - j * 1.5) / 1.5; P.append(c.P(A + (B - A) * q, hA + (hB - hA) * q + 1.27 + v * k * .96))
+                nn = np.cross(np.subtract(P[1], P[0]), np.subtract(P[2], P[0])); B_.setdefault((id(c), col), (c, []))[1].append(P if float(np.dot(nn, f)) >= 0 else [P[0], P[2], P[1]])
+            for (_, col), (c, T) in B_.items(): weld(c.m[far], T, f, col, .10)
+        m += 12
+    e = lambda q: _mix(((0, '#58c8e8'), (.34, '#7ad8c8'), (.62, '#ff8a6a'), (1, '#ffc45a')), (q - TUN0) / (TUN1 - TUN0))
+    W.band('tu', TUN0 + 2, TUN1 - 1, 5.9, 5.9, 3.52, 3.66, e, want=W.side(-1), glow=1); W.band('tu', TUN0 + 2, TUN1 - 1, 5.9, 5.98, 3.52, 3.52, e, want=(0, -1, 0), glow=1)
+def fish(x, y, k, col):
+    from . import art
+    return [(art.affinity.scale(art.disc(x, y, .20 * k, 6), 1.7, 1), col), (art.Polygon([(x - .28 * k, y), (x - .56 * k, y + .19 * k), (x - .50 * k, y), (x - .56 * k, y - .19 * k)]), col), (art.disc(x + .20 * k, y + .04 * k, .035 * k, 3), '#24282c')]
+def _mix(K, t):
+    for (a, p), (b, q) in zip(K, K[1:]):
+        if t <= b: k = max(0, (t - a) / (b - a)); A, B = np.array(rgb(p), float), np.array(rgb(q), float); return '#%02x%02x%02x' % tuple(int(round(v)) for v in A + (B - A) * k)
+    return K[-1][1]
+
+
+def dress(W): panels(W); paint(W); garden(W); casino_gardens(W); frieze(W)
