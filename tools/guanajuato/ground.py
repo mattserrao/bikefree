@@ -1,0 +1,26 @@
+"""[guanajuato, 28 Dec 2026] The ground, written straight into the route's grid file from land.py; the map of places with what covers the hills; the far mountains.
+  python3 -m guanajuato.ground [far]       (in tools/) -> routes/scenes/guanajuato-terrain.grid.bin.gz, guanajuato-places.bin.gz (and with "far", once, guanajuato-far.json)"""
+import base64, gzip, json, os, re, struct, sys
+import numpy as np
+from scipy import ndimage
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+import build_terrain_grid as B
+from guanajuato import land, plan
+
+
+def main():
+    H, d = land.field(); ny, nx = H.shape; g = open(os.path.join(B.ROOT, 'routes/parks/guanajuato.gpx')).read(); pts = np.array([(float(a), float(b)) for a, b in re.findall(r'lat="([\d.-]+)" lon="([\d.-]+)"', g)])
+    north, west = plan.ll(land.X0, land.Y1); south, east = plan.ll(land.X1, land.Y0); cfg = dict(padM=3000, coarseM=20, fineM=700, fineCellM=land.CELL, floorM=1900)
+    class Flat: sample = staticmethod(lambda la, lo: np.full(np.shape(la), 2020.0))
+    B.finish('guanajuato', cfg, pts, g, Flat, np.round(H, 2), north, west, south, east, nx, ny, plan.KY, plan.KX, None); cover(H, d)
+
+
+def cover(H, d):
+    """what covers the land (20 m cells): town in the bowl, dry grass and thorn scrub on the hills, a few oaks in the high folds; one shed in a yard nobody sees, because the city's builder wants a house on its map"""
+    k = 4; h = H[::k, ::k]; q = d[::k, ::k]; ny, nx = h.shape; x, y = np.meshgrid(land._g['x'][::k], land._g['y'][::k]); r = np.random.default_rng(1741); n = ndimage.gaussian_filter(r.standard_normal(h.shape), 3) * 6; slope = np.hypot(*np.gradient(h)) / 20
+    lc = np.where((q < 230 + 60 * n) & (h < 2120), 10, np.where(n > .55, 1, 6)); lc = np.where(slope > .95, 7, lc); lc = np.where(land._g['lake'][::k, ::k], 11, lc).astype(np.uint8)
+    north, west = plan.ll(land.X0, land.Y1); south, east = plan.ll(land.X1, land.Y0)
+    J = {'format': 'bikefree-places-1', 'attribution': 'Drawn by tools/guanajuato/ground.py; buildings (c) OpenStreetMap contributors, ODbL', 'kinds': ['house', 'farm', 'barn', 'shed', 'church', 'chapel', 'apartments', 'hotel', 'commercial', 'public', 'garage', 'industrial', 'chalet', 'ruin'], 'roofs': ['gabled', 'hipped', 'flat', 'pyramidal', 'skillion'],
+         'landcoverClasses': ['unknown', 'broadleaf', 'conifer', 'mixed', 'meadow', 'farmland', 'scrub', 'rock', 'scree', 'glacier', 'built', 'water', 'orchard', 'pasture'], 'landcover': {'north': north, 'south': south, 'west': west, 'east': east, 'cellM': 20, 'nx': nx, 'ny': ny, 'mlat': plan.KY, 'mlon': plan.KX, 'h': {'$bin': [0, lc.size]}}, 'buildings': [[*(round(v, 6) for v in plan.ll(-2600, 1900)), [-20, -20, 20, -20, 20, 20, -20, 20], 1, 0, 2, 3, 0, 2000]], 'lifts': [], 'power': [], 'dams': []}
+    js = json.dumps(J, separators=(',', ':'), ensure_ascii=False).encode(); js += b' ' * ((4 - (8 + len(js)) % 4) % 4); f = os.path.join(B.ROOT, 'routes/scenes/guanajuato-places.bin.gz'); open(f, 'wb').write(gzip.compress(b'BFTG' + struct.pack('<I', len(js)) + js + lc.tobytes(), 9, mtime=0)); print('  wrote the places', os.path.getsize(f), 'bytes')
+if __name__ == '__main__': main()
