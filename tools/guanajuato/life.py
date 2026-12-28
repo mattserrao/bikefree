@@ -1,0 +1,116 @@
+"""Who and what fills the streets on the evening of the Day of the Dead: lamps, cut paper, altars, stalls, families with candles, singers in cloaks, an old man with his donkey, the great lady of bones; the procession that draws apart, the petals that light the way, the lamps of the ravine and the fireworks over it. The ride's own metres. [guanajuato, 28 Dec 2026]"""
+import math, random
+import numpy as np
+from shapely.geometry import Point, Polygon
+from . import land, plan, rd
+from .city import G, N8, SIZE, dist_open, slope
+from .land import BASILICA, MARKETHALL, THEATRE_, foot, surface
+from .rd import K, CANDLE0, CANDLE1, DAM, END, GARDENS, LOOKOUT, MARKET, MID0, MID1, PASEO, RAVINE, RIDGE, ROAD, SUNK, THEATRE, UNDER0, UNDER1, at, find, height, off, over, way
+from .ways import TW, c_, u_
+T_ = .16; TREES = []
+OPENED = [(LOOKOUT - 330, LOOKOUT + 20, -1), (RIDGE - 40, RIDGE + 170, -1), (DAM - 330, DAM + 250, -1)]      # where the camera looks out to one side: no tree there
+WOOD = {'fig': ['roverella0'], 'pepper': ['castagno0'], 'jaca': ['mimosa0'], 'oak': ['leccio0', 'olivo0']}
+
+
+def stand(api):
+    put, beside = api['put'], api['beside']; R = random.Random(1102)
+    free = lambda p, r=.8, road=5.4: not G.hit(Point(*p).buffer(r), .05) and ROAD.distance(Point(*p)) > road
+    def claim(p, r): G.add(Point(*p).buffer(r))
+    def spot(asset, m, d, r=1.5, face='road', road=5.2, **o):
+        p = off(m, d)
+        if not free(p, r, road): return False
+        beside(asset, m, d, face, foot=True, **o); claim(p, r); return True
+    # ---- the square: altars, candles in circles, the great lady, tables under the laurels
+    b, f = np.array(BASILICA[0], float), N8(BASILICA[1]); t = np.array((-f[1], f[0])); sq = land.SQUARE.buffer(-1.5); Y = 2020.06
+    put('fe_altar3', b + f * 17 + t * 12, f, y=Y, foot=True); put('fe_altar1', b + f * 16 - t * 12, f, y=Y, foot=True); put('fi_lady', b + f * 13 + t * 21, N8(f - .4 * t), y=Y, foot=True, scale=1.1)
+    n = 0
+    for i in range(420):
+        p = np.array((R.uniform(-190, -10), R.uniform(20, 180)))
+        if not sq.contains(Point(*p)) or not free(p, .9, 6.6): continue
+        k = R.choice(['fi_vela', 'fi_vela', 'fi_kin0', 'fi_kin1', 'fi_vela', 'fi_kin2', 'st_table', 'fi_kin3']); q = at(find(*p)); put(k, p, N8(q - p) if k[:6] == 'fi_kin' else (R.uniform(-1, 1), R.uniform(-1, 1)), y=Y, foot=True); claim(p, 1.25); n += 1
+        if n > 95: break
+    # ---- the garden: laurels in a ring, the bandstand, benches, lamps
+    sq0 = None; c = np.array((22., -14.)); put('gs_kiosk', c, (-.4, -1), y=2020.7, foot=True); claim(c, 4.6); g = land.GARDEN.exterior; L = g.length
+    for i in range(int(L // 7)):
+        q = g.interpolate(i * 7); p = np.array(q.coords[0]) * .86 + c * .14
+        if ROAD.distance(Point(*p)) > 7.6: put('tr_laurel' if i % 2 else 'st_bench', p, N8(c - p), y=2020.65, foot=True, scale=1 if i % 2 else 1); claim(p, 1.2)
+    # ---- lamps: posts in the open streets, lanterns on the tunnel walls, nests of candles in the second one
+    for a, e, gap in ((4, SUNK[0][0], 21), (SUNK[0][1], K(2320), 21), (K(7000), SUNK[1][0], 24), (SUNK[1][1] + 4, END - 4, 17)):
+        for i, m in enumerate(np.arange(a, e, gap)): sd = 1 if i % 2 else -1; free(off(m, sd * 6.0), .3, 5.4) and beside('st_farol', m, sd * 6.0, 'along')
+    for i, m in enumerate(np.arange(K(2330), K(3420), 27)): sd = 1 if i % 2 else -1; beside('st_farol', m, sd * 5.05, 'along') if not LOOKOUT - 330 < m < LOOKOUT + 30 or sd > 0 else None
+    for i, m in enumerate(np.arange(K(3430), K(7000), 46)): beside('st_farol', m, (1 if i % 2 else -1) * 5.05, 'along')
+    for a, e, gap in ((UNDER0 + 4, MID0 - 2, 11), (MID0 + 6, MID1 - 4, 14), (MID1 + 5, UNDER1 - 2, 11), (SUNK[0][0] + 24, UNDER0 - 6, 14), (UNDER1 + 8, SUNK[0][1] - 20, 14), (CANDLE0 + 4, c_(.30) - 4, 15), (c_(.62) + 6, CANDLE1 - 3, 22)):
+        for i, m in enumerate(np.arange(a, e, gap)): sd = 1 if i % 2 else -1; beside('tn_lamp', m, sd * (TW - .02), 'road')
+    for i, m in enumerate(np.arange(c_(.30) + 6, c_(.62) - 3, 13)): sd = 1 if i % 2 else -1; beside('tn_lamp', m, sd * (TW + 1.55), 'road')
+    for i, m in enumerate(np.arange(CANDLE0 + 3, CANDLE1 - 2, 8.5)): w = 1.5 if c_(.30) < m < c_(.62) else 0; beside('tn_glow', m, (1 if i % 2 else -1) * (TW + w - .55), 'road', foot=True)
+    # ---- over the street: cut paper in the centre and the market, lamps on wires by the gardens; marigold arches where a chapter begins
+    for i, m in enumerate(np.arange(K(118), SUNK[0][0] - 20, 17)): put(f'st_papel{i % 3}' if i % 4 != 3 else 'st_string', at(m), way(m), y=height(m))
+    for i, m in enumerate(np.arange(SUNK[0][1] + 30, K(2310), 15)): put(f'st_papel{i % 3}' if i % 3 != 2 else 'st_string', at(m), way(m), y=height(m))
+    for i, m in enumerate(np.arange(K(7030), SUNK[1][0] - 10, 24)): put('st_string' if i % 3 != 1 else f'st_papel{i % 3}', at(m), way(m), y=height(m))
+    for m in np.arange(c_(.30) + 12, c_(.62) - 6, 14): put(f'st_papel{int(m) % 3}', at(m), way(m), y=height(m) - 1.35)
+    for m in (SUNK[0][1] + 14, 2322, 5000, 7008, SUNK[1][0] + 8): put('fe_arch', at(m), way(m), y=height(m) + .1)
+    # ---- the market street: stalls on both pavements, altars in the doorways, the lady at its head
+    n = [0, 0]
+    for m in np.arange(SUNK[0][1] + 22, K(2316), 9.5):
+        for sd in (-1, 1):
+            if R.random() < (.62 if 1720 < m < 2000 else .34): n[0] += spot(f'fe_stall{R.randint(1, 4)}', m + R.uniform(-1.5, 1.5), sd * 6.05, .95, road=4.85, scale=.92)
+            elif R.random() < .3: n[1] += spot(R.choice(['fe_altar2', 'fi_vela', 'st_pots']), m, sd * 6.2, .8, road=5.2)
+    for a, e, k in ((K(112), SUNK[0][0] - 8, .26), (K(7015), SUNK[1][0], .24)):
+        for m in np.arange(a, e, 10):
+            for sd in (-1, 1):
+                if R.random() < k: spot(R.choice(['fe_altar2', 'st_pots', 'fi_vela', 'st_table', 'fe_stall1', 'st_pots']), m, sd * 6.1, .85, road=5.0)
+    spot('fi_lady', MARKET + 40, -6.4, 1.2, road=5, scale=.9)
+    # ---- families with candles at the road's edge, thick where the feast is, thinner between
+    for a, e, gap in ((K(150), SUNK[0][0], 19), (SUNK[0][1], K(2310), 17), (K(2340), K(2720), 52), (LOOKOUT - 330, LOOKOUT + 40, 24), (K(4980), K(5300), 40), (K(5650), K(6900), 88), (K(7010), SUNK[1][0], 21)):
+        m = a
+        while m < e: sd = R.choice((-1, 1)); sd = 1 if LOOKOUT - 330 < m < LOOKOUT else sd; d = 5.55 if a in (K(150), K(7010)) or a == SUNK[0][1] else 4.85; spot(f'fi_kin{R.randint(0, 3)}', m, sd * d, .8, road=4.4); m += gap * R.uniform(.7, 1.3)
+    for m, sd, k in ((u_(.18), 1, 'fi_kin0'), (u_(.42), -1, 'fi_kin2'), (u_(.55), 1, 'fe_altar2'), (u_(.80), -1, 'fi_kin1'), (MID0 + 22, 1, 'fe_stall1'), (MID0 + 40, -1, 'fe_altar2'), (MID1 + 40, 1, 'fi_kin3'), (MID1 + 120, -1, 'fi_kin0'), (MID1 + 190, 1, 'fe_altar2'), (CANDLE0 + 60, -1, 'fe_altar2'), (CANDLE0 + 120, 1, 'fi_kin1'), (c_(.70), -1, 'fi_kin2'), (c_(.80), 1, 'fe_altar2'), (c_(.90), -1, 'fi_kin0')): beside(k, m, sd * 5.25, 'road', foot=True, scale=.92)
+    # ---- the small finds
+    beside('fi_tuna', c_(.46), 6.35, 'road', foot=True, scale=1.12); beside('fe_altar3', c_(.54), -6.9, 'road', foot=True); beside('fi_tuna', 560, 5.9, 'road', foot=True) if False else spot('fi_tuna', K(330), -5.75, 1.6, road=4.2)
+    beside('fi_burro', u_(.62), -5.2, 'along', foot=True, scale=1.1); beside('fi_burro', K(2452), 5.0, 'back', foot=True, scale=1.15)
+    # ---- the dam and its park: boats on the water, old trees, benches; the gardens' road under pepper trees
+    for i, (x, y) in enumerate(((905, -1470), (948, -1462), (990, -1500), (1032, -1490), (960, -1522), (1012, -1532))): put('dm_boat', (x, y), (math.cos(i * 1.9), math.sin(i * 1.9)), y=land.WATER + .02, scale=1.25)
+    n = 0
+    for a, e, step, ds, ks, thin in ((K(4950), K(5840), 12, (9, 15, 22, 31), ('fig', 'fig', 'pepper', 'oak'), .30), (K(5840), K(7000), 15, (8.4, 15, 24), ('pepper', 'fig', 'jaca', 'pepper'), .34), (K(3280), K(4950), 24, (9, 16, 27, 40), ('pepper', 'pl_nopal', 'oak', 'pl_agave', 'pl_nopal', 'oak'), .36), (K(2340), K(2760), 30, (8.4,), ('pepper', 'pl_nopal'), .3)):
+        for m in np.arange(a, e, step):
+            for sd in (-1, 1):
+                for d in ds:
+                    q = m + R.uniform(-4, 4); d_ = d + R.uniform(-.8, 1.6); p = off(q, sd * d_); k = R.choice(ks); r = {'fig': 5.2, 'pepper': 4.0, 'oak': 3.4, 'jaca': 4.2}.get(k, 1); look = any(x - 20 < q < y + 20 and s_ == sd for x, y, s_ in OPENED)
+                    if R.random() < thin or look and k[:3] != 'pl_' or not free(p, r * .6, 5.6 + r * .55) or land.LAKE.buffer(2).contains(Point(*p)) or abs(land.ground(*p) - height(q)) > 11: continue
+                    if k[:3] == 'pl_': put(k, p, (R.uniform(-1, 1), R.uniform(-1, 1)), y=land.ground(*p) + .02, foot=True, scale=R.uniform(.85, 1.25) * (1.7 if k == 'pl_nopal' else 1.3))
+                    else: TREES.append((q, sd, d_, k, round(R.uniform(.72, 1.05) * (.8 if d < 9.5 else 1), 2)))
+                    claim(p, r * .72); n += 1
+    print('  planted', n, 'things', len(__import__('guanajuato.city', fromlist=['ITEMS']).ITEMS))
+
+
+def apply(S, api):
+    E = api['END']; LL = lambda p: [round(float(v), 7) for v in plan.ll(*p)]; Q = random.Random(9)
+    S['treeRows'] = [{'fromM': round(q - .25, 1), 'toM': round(q + .25, 1), 'lateralM': round(d, 1), 'everyM': 5, 'species': WOOD[k], 'sides': 'right' if sd > 0 else 'left', 'gap': 0, 'scale': s} for q, sd, d, k, s in TREES]
+    from italy_scenes import race
+    S['raceDay'] = {**race(20, E, [], flags=[['h', '#d8327a', '#f0901c', '#6a3f9a']] * 5 + [['h', '#2f8f8a', '#f3ead8']], words=['GUANAJUATO', 'VAMOS', 'ANDALE'], seed=1741, heli=False), 'barriers': [], 'kmToGo': [], 'flammeRouge': False, 'banners': False, 'startM': None, 'paint': [], 'spray': False, 'fanShirts': ['#d8327a', '#f3ead8', '#f0901c', '#6a3f9a'], 'ownLook': True, 'mild': True, 'ownArch': 'all', 'labels': {'finish': 'META', 'flamme': '\u00daLTIMO KM', 'km': '{n} KM', 'start': 'SALIDA'}, 'cheers': ['\u00a1VAMOS!', '\u00a1\u00c1NDALE!', '\u00a1BRAVO!', '\u00a1VENGA!']}
+    S['company'] = 4
+    z = lambda a, b, n, side, w=(1.5, 2.5): {'fromM': round(a), 'toM': round(b), 'per100': n, 'side': side, 'walk': list(w)}
+    S['streetPeople'] = {'seed': 1741, 'smooth': True, 'kerbM': 1.4, 'look': {'shirts': ['#f3ead8', '#d8327a', '#2f8f8a', '#e8a12e', '#6a3f9a', '#c8302c', '#f7f2e8', '#3f73a8'], 'pants': ['#2c2a30', '#3a3446', '#5a4030', '#2f3a4a'], 'sleeves': .75, 'skirts': .45, 'jackets': .2, 'caps': .04, 'packs': .02}, 'zones': [z(20, K(640), 13, 'left'), z(20, K(640), 13, 'right'), z(SUNK[0][1], K(2320), 12, 'left'), z(SUNK[0][1], K(2320), 12, 'right'), z(K(7010), SUNK[1][0], 8, 'left'), z(K(7010), SUNK[1][0], 8, 'right')]}
+    H = []; b, f = np.array(BASILICA[0], float), N8(BASILICA[1]); t = np.array((-f[1], f[0]))
+    for x, y, n, r in ((*(b + f * 21), 10, 8), (*(b + f * 27 + t * 12), 9, 7), (*(b + f * 23 - t * 13), 8, 6), (-120, 128, 7, 6), (-150, 150, 6, 5), (-60, 98, 9, 7), (22, -14, 9, 8), (-66, -44, 7, 5)):
+        for _ in range(n):
+            a = Q.uniform(0, 6.28); p = (x + r * math.sqrt(Q.random()) * math.cos(a), y + r * math.sqrt(Q.random()) * math.sin(a))
+            if ROAD.distance(Point(*p)) < 7.0: continue
+            q = rd.xz(*p); H.append({'x': round(q[0], 2), 'z': round(q[1], 2), 'y': round(max(surface(*p), 2020.0) + .06, 2), 'yaw': round(Q.uniform(-3.1, 3.1), 2), 'clip': Q.choice(['look', 'chat', 'idle', 'chat', 'photo'])})
+    S['streetPeople']['here'] = H
+    # ---- the procession before the second tunnel; petals that light the way inside it on the second lap, and fall in the square
+    S['procession'] = [{'fromM': CANDLE0 - 190, 'toM': CANDLE0 + 40, 'count': 74, 'speed': .5, 'lat': [2.75, 3.55], 'side': [4.75, 5.7], 'tops': ['#f3ead8', '#d8327a', '#1e1c20', '#6a3f9a', '#f0901c', '#f7f2e8', '#b0205c', '#2f6a72'], 'bottoms': ['#1e1c20', '#3a2a4a', '#5a2a3a', '#2f3a4a', '#4a2a5a']}]
+    S['petalTrail'] = {'fromM': CANDLE0 + 24, 'toM': CANDLE1 + 60, 'perM': 15, 'wideM': 3.7, 'leadM': 48, 'wakeAt': .72, 'k': 1.15}
+    S['petals'] = {'zones': [{'fromM': CANDLE1 + 6, 'toM': round(E), 'k': .8}, {'fromM': 0, 'toM': round(K(110)), 'k': .8}], 'colors': ['#f7a42a', '#f0801c', '#ffc24a'], 'count': 620, 'storm': {'fromM': CANDLE1 - 6, 'toM': round(E), 'count': 1500, 'wind': 3.2, 'from': 'left', 'colors': ['#f7a42a', '#f0801c', '#ffc24a'], 'size': 1.1, 'base': .34, 'calm': .4}}
+    # ---- the ravine lights up, seen from the lookout on the second lap: lamps from the square outwards, then rockets over it
+    P = []
+    for i in range(1500):
+        x, y = Q.uniform(-820, 560), Q.uniform(-420, 520); d = ROAD.distance(Point(x, y))
+        if d < 9 or (x < -80 and y < -150): continue
+        h = land.ground(x, y)
+        if h < 2094: P.append((math.hypot(x + 60, y - 80) + Q.uniform(0, 60), [*LL((x, y)), round(Q.uniform(3.2, 7.5), 1)]))
+        if len(P) > 640: break
+    S['lampRise'] = {'flood': [{'kit': 'models/guanajuato/town.json', 'asset': 'gs_basilica', 'at': LL(b), 'y': 2021.0, 'yaw': round(math.degrees(math.atan2(-f[0], f[1])), 1), 'scale': land.BIG, 'highM': 48, 'fromM': CANDLE1 - 60, 'fullM': round(E) - 2, 'k': 1.0, 'rest': .16}], 'lamps': {'fromM': LOOKOUT - 480, 'fullM': LOOKOUT - 60, 'points': [p for _, p in sorted(P)], 'colors': ['#ffc97a', '#ffb658', '#ffdca0', '#ff9a4a'], 'sizeM': .55, 'k': 1}, 'wakeAt': .72, 'seenToM': 0}
+    F = [(-40, 210), (90, 130), (-190, 190), (160, 20), (-320, 240), (20, 300), (-120, 330)]
+    S['fireworks'] = {'atM': 20, 'side': 'left', 'lat': 0, 'reachM': 60, 'seconds': 34, 'from': [[*LL(p), 14] for p in F], 'high': [60, 150], 'sizeK': 2.2, 'salvo': 2, 'sparkK': 1.3, 'duringRide': [round(E + LOOKOUT - 330), round(E + LOOKOUT + 260)]}
+    S['life'] = {'kit': 'wildlife', 'name': 'the hills', 'ravens': 3, 'eagles': 1, 'moments': []}

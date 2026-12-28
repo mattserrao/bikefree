@@ -20,11 +20,13 @@ WAY = [(-104, 104, 2020.0), (-66, 50, 2020.2), (-22, -20, 2020.6), (60, -64, 202
 
 WAY = [(560 + (x - 560) * .62 if x > 560 and y < -1000 else x, y, h) for x, y, h in WAY]      # (the dam and its park lie 350 m nearer to the town than in life)
 
+START = (-184, 178)      # the line: just out of the second tunnel's mouth, the square and the basilica ahead
+
 
 def _even(P, step): P = np.r_[P, P[:1]]; d = np.r_[0, np.cumsum(np.hypot(*np.diff(P[:, :2], axis=0).T))]; n = max(8, round(d[-1] / step)); s = np.arange(n) * d[-1] / n; return np.c_[tuple(np.interp(s, d, P[:, k]) for k in range(P.shape[1]))], d[-1]
 def _line():
     W = np.array(WAY, float); Q = np.r_[W, W[:1]]; t = np.r_[0, np.cumsum(np.hypot(*np.diff(Q[:, :2], axis=0).T) ** .5)]; c = CubicSpline(t, Q, bc_type='periodic'); P, _ = _even(c(np.linspace(0, t[-1], 9000)[:-1]), 1.0)
-    P = np.c_[tuple(gaussian_filter1d(P[:, k], (9, 9, 26)[k], mode='wrap') for k in range(3))]; return _even(P, 1.0)
+    P = np.c_[tuple(gaussian_filter1d(P[:, k], (9, 9, 26)[k], mode='wrap') for k in range(3))]; P, _ = _even(P, 1.0); k = int(np.argmin(np.hypot(P[:, 0] - START[0], P[:, 1] - START[1]))); return _even(np.roll(P, -k, axis=0), 1.0)
 _P, END = _line(); L, ELE = _P[:, :2], _P[:, 2]; N = len(L); S = np.arange(N) * END / N
 _X, _Y, _S, _H = np.r_[L[:, 0], L[:1, 0]], np.r_[L[:, 1], L[:1, 1]], np.r_[S, END], np.r_[ELE, ELE[:1]]
 at = lambda m: np.array([np.interp(m % END, _S, _X), np.interp(m % END, _S, _Y)])

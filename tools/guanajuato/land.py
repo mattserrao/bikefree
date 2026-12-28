@@ -6,18 +6,18 @@ from scipy.spatial import cKDTree
 from shapely.geometry import Polygon
 from . import plan
 from .plan import ROOT
-from .rd import BORES, CANDLE0, CANDLE1, DAM, END, GARDENS, L, LOOKOUT, MID0, MID1, PASEO, RAVINE, RIDGE, S, SUNK, UNDER0, UNDER1, Y as RY, at, height, off, way, within
+from .rd import BORES, CANDLE0, CANDLE1, DAM, END, GARDENS, L, LOOKOUT, MID0, MID1, PASEO, RAVINE, RIDGE, ROOF, S, SUNK, UNDER0, UNDER1, Y as RY, at, height, off, over, way, within
 CELL = 5; X0, X1, Y0, Y1 = -3300, 3500, -4000, 2800
-ROOF = 8.6      # the street above lies so far over the road below
 WATER = 2089.6
 LAKE = Polygon([(858, -1436), (905, -1428), (980, -1440), (1045, -1455), (1074, -1486), (1068, -1530), (1030, -1553), (960, -1542), (890, -1516), (850, -1488)]).buffer(6).buffer(-6)
 DAMWALL = ((846, -1432), (838, -1494))      # the crest of the old dam, north to south; the park lies below it
-BASILICA = ((-26, 92), (-.86, -.52)); THEATRE_ = ((-58, -62), (.68, .73)); MARKETHALL = ((-692, 240), (.36, .93))      # where the great sights stand: the middle of the front, the way it looks (east, north)
+BIG = 1.32      # the basilica, so many times as large as its model
+BASILICA = ((-18, 86), (-.90, .44)); THEATRE_ = ((-58, -62), (.68, .73)); MARKETHALL = ((-692, 240), (.36, .93))      # where the great sights stand: the middle of the front, the way it looks (east, north)
 N8 = lambda v: np.array(v, float) / np.hypot(*v)
 def foot(p, f, W, D, grow=0): f = N8(f); t = np.array((-f[1], f[0])); p = np.array(p, float); return Polygon([p + t * (W / 2 + grow) + f * grow, p - t * (W / 2 + grow) + f * grow, p - t * (W / 2 + grow) - f * (D + grow), p + t * (W / 2 + grow) - f * (D + grow)])
 SQUARE = Polygon([(-176, 172), (-128, 150), (-84, 128), (-48, 116), (-20, 78), (-46, 30), (-70, 34), (-112, 84), (-150, 132), (-186, 156)])      # the Plaza de la Paz
 GARDEN = Polygon([(-6, 6), (34, -14), (52, -46), (8, -30), (-14, -8)]).buffer(2)      # the Jardín de la Unión
-FLATS = [(foot(*BASILICA, 30, 52, 4), 2021.0), (foot(*THEATRE_, 34, 40, 4), 2020.8), (foot(*MARKETHALL, 62, 26, 5), 2006.7), (SQUARE, 2019.9), (GARDEN, 2020.6)]
+FLATS = [(foot(*BASILICA, 40, 69, 4), 2021.0), (foot(*THEATRE_, 34, 40, 4), 2020.8), (foot(*MARKETHALL, 62, 26, 5), 2006.7), (SQUARE, 2019.9), (GARDEN, 2020.6)]
 
 
 def _dem():
@@ -44,7 +44,7 @@ def field():
     bare = ndimage.map_coordinates(bare, [(Y1 - Y) / 20, (X - X0) / 20], order=3, mode='nearest')
     P = np.c_[X.ravel(), Y.ravel()]; d, i = cKDTree(L).query(P, distance_upper_bound=420); near = np.isfinite(d); i = np.where(near, i, 0); d = np.where(near, d, 420.).reshape(sh); im = np.where(near, S[np.minimum(i, len(S) - 1)], -1).reshape(sh)
     # every metre of road pulls the ground to its own height, the nearer the harder; the sunk streets pull it to the street above them
-    M = np.arange(0, END, 12); Q = np.array([at(m) for m in M]); deck = np.array([within(m, SUNK) for m in M]); hq = np.array([height(m) for m in M]) + np.where(deck, ROOF, 0); R = np.full(sh, np.nan); k = (d < 330).ravel(); Pk = P[k]; out = np.empty(len(Pk))
+    M = np.arange(0, END, 12); Q = np.array([at(m) for m in M]); hq = np.array([height(m) + over(m) for m in M]); R = np.full(sh, np.nan); k = (d < 330).ravel(); Pk = P[k]; out = np.empty(len(Pk))
     for a in range(0, len(Pk), 20000): q = Pk[a:a + 20000]; w = 1 / (((q[:, None, 0] - Q[None, :, 0]) ** 2 + (q[:, None, 1] - Q[None, :, 1]) ** 2) + 9) ** 1.7; out[a:a + 20000] = (w * hq).sum(1) / w.sum(1)
     R.ravel()[k] = out; t = smooth(14, 150, d); H = np.where(d < 330, np.nan_to_num(R) * (1 - t) + bare * t, bare)
     # below the lookout the slope falls at once behind the parapet: the whole town lies open to the rider
@@ -57,9 +57,8 @@ def field():
     for g, h in FLATS: k_ = ndimage.distance_transform_edt(~ras(g, sh)) * CELL; H = np.where(k_ < 16, h * (1 - smooth(0, 16, k_)) + H * smooth(0, 16, k_), H)
     H = np.where(d > 12, ndimage.gaussian_filter(H, .8), H); T = H.copy()
     # beside every leg its own level under road and pavement
-    j = np.clip(im, 0, None); hr = np.interp(j, S, RY); sunk = np.zeros(sh, bool)
-    for a, b in SUNK: sunk |= (im >= a) & (im <= b)
-    T = np.where((d < 9.5) & ~sunk, hr - .55, T); T = np.where((d < 14) & sunk, hr + ROOF - .3, T); H = np.where((d < 9.5) & ~sunk, hr - .55, H); H = np.where((d < 9.0) & sunk, hr - .55, np.where((d < 15) & sunk, T, H))
+    j = np.clip(im, 0, None); hr = np.interp(j, S, RY); up = np.interp(j, S, [over(m) for m in S]); sunk = up > .05
+    T = np.where((d < 9.5) & ~sunk, hr - .55, T); T = np.where((d < 17) & sunk, hr + up - .25, T); H = np.where((d < 9.5) & ~sunk, hr - .55, H); H = np.where((d < 13) & sunk, np.minimum(T, hr - .55), np.where((d < 17) & sunk, T, H))      # (under the pavement behind the walls the ground stays low: its cells are 5 m wide)
     H = np.where(lk & (d > 8), np.minimum(H, WATER - 1.6 - np.minimum(e * .12, 6)), H); _g.update(H=H, T=T, d=d, im=im, x=x, y=y, lake=lk); return H, d
 def _at(A, x, y): i, j = (Y1 - y) / CELL, (x - X0) / CELL; a, b = int(i), int(j); u, v = i - a, j - b; return float((A[a, b] * (1 - v) + A[a, b + 1] * v) * (1 - u) + (A[a + 1, b] * (1 - v) + A[a + 1, b + 1] * v) * u)
 def ground(x, y): return _at(field() and _g['H'], x, y)

@@ -1,0 +1,168 @@
+"""What the feast brings into the streets, and what stands there all year: altars, marigold arches, stalls, paper banners, lamps, clipped laurels, a donkey, musicians in cloaks, the great lady of bones in her flowered hat (after the prints of the 1910s: long in the public domain, drawn anew here). [guanajuato, 28 Dec 2026]"""
+from .forms import *
+IR = '#26302c'
+
+
+def lantern(m, x, y, z, k=1, far=False):
+    m.lathe(x, y, z, [(.10 * k, 0), (.17 * k, .06 * k), (.21 * k, .46 * k)], 6, '#ffdca0', 1.0); far or [m.rod((x + .10 * k * math.cos(a), y, z + .10 * k * math.sin(a)), (x + .22 * k * math.cos(a), y + .47 * k, z + .22 * k * math.sin(a)), .012, .012, 3, IR) for a in np.linspace(0, 6.283, 7)[:-1]]; m.lathe(x, y + .46 * k, z, [(.26 * k, 0), (.16 * k, .16 * k), (.05 * k, .22 * k), (.02, .34 * k)], 6, IR); m.box(x, y - .05 * k, z, .2 * k, .05 * k, .2 * k, IR)
+@thing('st_farol', reach=520, glow=[15, '#ffd29a', 1.0, 3.7])
+def farol(far):      # an iron post, a lantern on a scrolled arm to each side
+    m = V(801); m.lathe(0, 0, 0, [(.24, 0), (.24, .3), (.13, .42), (.10, 1.0), (.06, 1.15), (.055, 3.5), (.10, 3.6), (0, 3.95)], 6 if far else 9, IR); [(m.rod((0, 3.3, 0), (s * .55, 3.62, 0), .03, .022, 4, IR), lantern(m, s * .58, 3.08, 0, 1, far)) for s in (-1, 1)]; return m
+@thing('st_wall', reach=460, glow=[12, '#ffcf96', .9, 3.4])
+def wallamp(far): m = V(802); m.rod((0, 3.7, 0), (0, 3.85, -.62), .026, .02, 4, IR); m.rod((0, 3.35, 0), (0, 3.8, -.5), .018, .018, 4, IR); lantern(m, 0, 3.3, -.62, 1, far); return m
+@thing('tn_lamp', reach=700, glow=[14, '#ffc584', .95, 3.2])
+def tunnel_lamp(far): m = V(803); m.rod((0, 3.4, .1), (0, 3.55, -.42), .03, .02, 4, IR); lantern(m, 0, 2.95, -.44, 1.15, far); m.lathe(0, 3.2, .02, [(.34, 0), (0, .01)], 9, '#e8b070', .8, axis=(0, 0, -1)); return m
+@thing('tn_glow', reach=500, glow=[8.5, '#ffb45c', .85, .8])
+def tunnel_glow(far):      # a nest of candles on the stone kerb of the second tunnel: it lights the road
+    m = V(804); [candle(m, (i - 2) * .15, 0, .05 * (i % 2), .16 + .12 * m.R.random(), .035, far) for i in range(5)]; marigolds(m, 0, .02, .1, .9, .22, 5 if far else 16, .06); return m
+@thing('st_string', reach=900, glow=[7, '#ffcf90', .5, 5.4])
+def string(far):      # lamps on a wire over the street, wall to wall
+    m = V(805); W = 14.2; P = [(-W / 2 + W * t, 6.4 - 3.2 * t * (1 - t), 0) for t in np.linspace(0, 1, 13)]; [m.rod(a, b, .012, .012, 3, '#2a2622') for a, b in zip(P, P[1:])]; [m.ball(p[0], p[1] - .14, 0, .13 if far else .085, '#ffdf9c', 4 if far else 7, 1.0) for p in P[1:-1]]; return m
+for i, off_ in enumerate((0, 3, 5)):
+    @thing(f'st_papel{i}', reach=900)
+    def papel(far, o=off_):      # cut paper over the street
+        m = V(806 + o); W = 14.4; k = PAPER[o:] + PAPER[:o]; keep = list(PAPER); PAPER[:] = k
+        if far:
+            for j in range(12): u = (j + .5) / 12; x = -W / 2 + W * u; y = 6.5 - 4 * .75 * u * (1 - u); m.quad((x - .5, y - .62, 0), (x + .5, y - .62, 0), (x + .5, y, 0), (x - .5, y, 0), PAPER[j % 7], .05, both=True)
+        else: bunting(m, -W / 2, W / 2, 6.5, 0, 12, .75, 1.15)
+        PAPER[:] = keep; return m
+
+
+@thing('fe_arch', reach=1200, foot=1)
+def flowerarch(far):      # a great arch of marigolds over the way
+    m = V(811); R0 = 5.3; n = 40 if far else 100
+    for s in (-1, 1): m.box(s * R0, 0, 0, .7, .5, .9, '#8a5a34'); [m.rod((s * R0 + e, 0, 0), (s * R0 + e, 3.2, 0), .05, .05, 4, '#7a5a3a') for e in (-.16, .16)]
+    for i in range(n):
+        t = i / (n - 1); a = t * 2 - 1; s = 1 if a > 0 else -1; q = abs(a)
+        x, y = (s * R0, (1 - q) / .42 * 3.2) if q > .58 else (R0 * math.sin(a / .58 * math.pi / 2), 3.2 + 3.3 * math.cos(a / .58 * math.pi / 2)); r = .40 if far else .21 + .07 * m.R.random()
+        for j in range(1 if far else 2): b = m.R.random() * 6.283; m.ball(x + math.cos(b) * .19 * (not far), y + math.sin(b) * .19 * (not far), (0 if far else (j - 1) * .27), r, [MARI, MARI2, '#e8761a', MARI, MAGENTA][m.R.integers(5)], 4 if far else 6, .07)
+    return m
+def altar(W, steps, seed, name, reach):
+    @thing(name, W, 2.2, reach, foot=1, glow=[9, '#ffb45c', .95, 1.2])
+    def f(far):
+        """an altar for the family's dead: cloths, candles, marigolds, bread, fruit, framed portraits, an arch of flowers over it"""
+        m = V(seed); C = ['#b0205c', '#f3ead8', '#6a3f9a', '#f0901c']
+        for i in range(steps):
+            y, z, w = .5 * (i + 1), -1.0 + .55 * i, W - .5 * i; m.box(0, 0, z + .28, w, y, .56, C[(seed + i) % 4]); far or [m.quad((-w / 2 + w * j / 9, y - .26, z - .012), (-w / 2 + w * (j + .82) / 9, y - .26, z - .012), (-w / 2 + w * (j + .82) / 9, y, z - .012), (-w / 2 + w * j / 9, y, z - .012), '#f7f2e8') for j in range(9)]
+            for j in range(3 if far else round(w / .32)): candle(m, -w / 2 + .2 + (w - .4) * (j + .5) / (3 if far else round(w / .32)), y, z + .12, .12 + .2 * m.R.random(), .032, far)
+            if not far: marigolds(m, 0, y + .03, z + .36, w - .2, .2, round(w * 9), .10); [m.ball(-w * .3 + w * .3 * j, y + .10, z + .30, .11, ['#d8a45a', '#d8702a', '#c83a2a'][(i + j) % 3], 7) for j in range(3)]
+        y = .5 * steps; z = -1.0 + .55 * steps
+        for j, x in enumerate(np.linspace(-W * .24, W * .24, 3)): h = .75 if j == 1 else .55; m.box(x, y + .05, z - .1, h * .78, h, .05, GOLD, gloss=.4); m.F(x - h * .30, x + h * .30, y + .13, y + h - .03, z - .14, '#d8c8a8', .12); far or (m.ball(x, y + .05 + h * .60, z - .14, h * .14, '#8a6a50', 7, .05), m.lathe(x, y + .12, z - .145, [(h * .24, 0), (h * .18, h * .26)], 7, '#4a4038'))
+        n = 14 if far else 46
+        for i in range(n): a = math.pi * i / (n - 1); m.ball(-W * .52 * math.cos(a), .3 + (y + 1.5) * max(0, math.sin(a)) ** .7, z + .05, .24 if far else .15, [MARI, MARI2, '#e8761a', MAGENTA][i % 4], 5, .08)
+        return m
+altar(3.2, 4, 820, 'fe_altar1', 700); altar(2.2, 3, 821, 'fe_altar2', 600); altar(5.4, 5, 822, 'fe_altar3', 1000)
+
+
+def stall(kind, seed, cloth):
+    @thing(f'fe_stall{kind}', 3.4, 2.4, 700, foot=1, glow=[9, '#ffd09a', .9, 2.3])
+    def f(far):
+        m = V(seed); [m.box(sx * 1.55, 0, z, .07, 2.4 if z > 0 else 2.75, .07, '#6a4a30') for sx in (-1, 1) for z in (-.9, .9)]; n = 1 if far else 8
+        for i in range(n): a, b = -1.8 + 3.6 * i / n, -1.8 + 3.6 * (i + 1) / n; c = cloth if i % 2 == 0 else '#f7f0e2'; m.quad((b, 2.78, -1.35), (a, 2.78, -1.35), (a, 2.42, 1.0), (b, 2.42, 1.0), c, both=True); m.quad((b, 2.52, -1.36), (a, 2.52, -1.36), (a, 2.78, -1.35), (b, 2.78, -1.35), tint(c, .9), both=True)
+        m.box(0, 0, -.35, 3.0, .85, .95, '#8a5a38'); m.quad((1.5, .25, -.84), (-1.5, .25, -.84), (-1.5, .86, -.84), (1.5, .86, -.84), cloth); [m.ball(x, 2.25, -.9, .10, '#ffe0a0', 6, 1.0) for x in (-1, 0, 1)]
+        if kind == 1:      # buckets and heaps of marigolds, cockscomb
+            for i, x in enumerate(np.linspace(-1.25, 1.25, 5)): m.lathe(x, .85, -.4, [(.20, 0), (.25, .32)], 7, ['#3f73a8', '#d9d2c2'][i % 2]); marigolds(m, x, 1.18, -.4, .50, .5, 5 if far else 16, .24) if i % 2 == 0 else [m.ball(x + (m.R.random() - .5) * .4, 1.25 + .2 * m.R.random(), -.4 + (m.R.random() - .5) * .4, .11, MAGENTA, 5) for _ in range(4 if far else 12)]
+            for x in (-1.2, -.4, .5, 1.25): marigolds(m, x, .12, -1.35, .75, .5, 5 if far else 20, .40)
+        elif kind == 2:      # bread of the dead, sugar skulls in rows
+            for i in range(4 if far else 14): m.lathe(-1.3 + 2.6 * (i % 7) / 6, .86, -.2 - .3 * (i // 7), [(.16, 0), (.15, .08), (.07, .13), (0, .15)], 7, '#c98a48')
+            for i in range(3 if far else 9): x = -1.3 + 2.6 * i / (2 if far else 8); m.ball(x, 1.0, -.72, .095, '#f7f2ea', 7, .05); far or [m.ball(x + e * .036, 1.01, -.80, .022, ['#d8327a', '#2f8f8a', '#6a3f9a'][i % 3], 4) for e in (-1, 1)]
+        elif kind == 3:      # paper, toys, pottery
+            for i in range(4 if far else 12): m.lathe(-1.3 + 2.6 * (i % 6) / 5, .86, -.15 - .38 * (i // 6), [(.06, 0), (.14, .12), (.12, .24), (.06, .30), (.08, .34)], 7, PAPER[i % 7])
+            far or bunting(m, -1.6, 1.6, 2.4, -1.0, 7, .1, .6)
+        else:      # hot chocolate and tamales, a pot that steams
+            m.lathe(-.8, .86, -.35, [(.26, 0), (.36, .2), (.34, .42), (.22, .52)], 10, '#a8583a'); m.lathe(.2, .86, -.35, [(.30, 0), (.30, .45), (.32, .47)], 10, '#b8bcc0', 0, .4); [m.lathe(.9 + .16 * (i % 3), .86, -.6 + .18 * (i // 3), [(.05, 0), (.06, .11)], 6, '#a8583a') for i in range(9)] if not far else None
+        figure(m, .3, 0, .35, 1.02, ['#d8327a', '#f3ead8', '#2f8f8a', '#e8a12e'][kind % 4], skirt='#3a2a4a', shawl=None, turn=0, far=far); return m
+    return f
+for k, c in ((1, '#d8327a'), (2, '#2f8f8a'), (3, '#6a3f9a'), (4, '#c8302c')): stall(k, 830 + k, c)
+
+
+@thing('tr_laurel', reach=700, foot=1)
+def laurel(far):      # an Indian laurel clipped into a drum, as they stand round the garden
+    m = V(841); m.lathe(0, 0, 0, [(.24, 0), (.17, .5), (.15, 2.3)], 6, '#8a7a66'); m.lathe(0, 2.1, 0, [(.2, 0), (2.0, .12), (2.15, .5), (2.15, 1.75), (1.9, 2.1), (.1, 2.25)], 9 if far else 18, '#3f5a2c')
+    if not far:
+        for i in range(130): a, y = m.R.random() * 6.283, 2.35 + 1.75 * m.R.random(); m.ball(2.06 * math.cos(a), y, 2.06 * math.sin(a), .24 + .10 * m.R.random(), tint('#48662f', .75 + .55 * m.R.random()), 4)
+        for i in range(50): a, r = m.R.random() * 6.283, 1.95 * math.sqrt(m.R.random()); m.ball(r * math.cos(a), 4.28, r * math.sin(a), .26, tint('#54743a', .85 + .4 * m.R.random()), 4)
+    return m
+@thing('pl_nopal', reach=420, foot=1)
+def nopal(far):      # prickly pear
+    m = V(844); R = m.R
+    def pad(p, d, r, lv):
+        d = N8(d); c = np.array(p) + d * r * .9; s = N8(np.cross(d, (R.random() - .5, .1, R.random() - .5))); q = [c + d * r * math.cos(a) * 1.05 + s * r * .74 * math.sin(a) for a in np.linspace(0, 6.283, 9)[:-1]]; n = N8(np.cross(d, s)); col = tint('#7a9150', .8 + .4 * R.random())
+        for sg in (-1, 1): m.add([c + n * sg * .09 * r / .3] + q, [n * sg] * 9, rgb(col), [v for i in range(8) for v in ((0, 1 + i, 1 + (i + 1) % 8) if sg > 0 else (0, 1 + (i + 1) % 8, 1 + i))])
+        if lv: [pad(c + d * r * .8, d + np.array((R.random() - .5, .15, R.random() - .5)) * 1.7, r * .9, lv - 1) for _ in range(2 if R.random() < .7 else 1)]
+        elif not far: [m.ball(*(c + d * r + s * r * e), .05, ['#c8405a', '#e0a03a'][R.integers(2)], 4) for e in (-.3, 0, .3)]
+    [pad((R.random() - .5, -.05, R.random() - .5), (R.random() - .5, 1.6, R.random() - .5), .30, 1 if far else 3) for _ in range(3 if far else 4)]; return m
+@thing('pl_agave', reach=360, foot=1)
+def agave(far):
+    m = V(845)
+    for i in range(9 if far else 24): a, t = i * 2.4, .25 + 1.05 * (i / (9 if far else 24)); L = 1.25 - .35 * t; p = np.array((math.cos(a) * math.cos(t), math.sin(t), math.sin(a) * math.cos(t))); s = np.array((-math.sin(a), 0, math.cos(a))) * .11; b, q, e = p * .05, p * L * .5 + s * 0, p * L; m.quad(b - s * .7, b + s * .7, q + s, q - s, tint('#7f9a86', .85 + .3 * m.R.random()), both=True); m.quad(q - s, q + s, e + s * .05, e - s * .05, tint('#8aa690', .85 + .3 * m.R.random()), both=True)
+    return m
+@thing('st_pots', reach=300, foot=1)
+def potrow(far): m = V(846); [(m.lathe(x, 0, 0, [(.18, 0), (.26, .42), (.28, .46)], 7, '#a8583a'), marigolds(m, x, .55, 0, .5, .5, 4 if far else 14, .22)) for x in (-.9, 0, .9)]; return m
+@thing('st_bench', reach=260, foot=1)
+def bench(far): m = V(847); [m.box(x, 0, .1, .1, .45, .5, IR) for x in (-.8, .8)]; [m.box(0, .45, z, 2, .05, .12, '#3f5a48') for z in (-.05, .1, .25)]; [m.box(0, y, .38, 2, .1, .05, '#3f5a48') for y in (.65, .82)]; return m
+@thing('st_table', reach=300, foot=1, glow=[4, '#ffc070', .5, .9])
+def table(far):
+    m = V(848); m.lathe(0, 0, 0, [(.24, 0), (.04, .06), (.04, .70), (.46, .72), (.46, .75), (0, .76)], 6 if far else 12, '#e8dcc4'); candle(m, 0, .76, 0, .16, .035, far); marigolds(m, .15, .78, .1, .2, .2, 3 if far else 8, .05)
+    for a, c in ((25, '#c8302c'), (155, '#2f8f8a'), (270, '#e8a12e')): m.turned(lambda: seat(m, c, far), .95 * math.sin(math.radians(a)), .95 * math.cos(math.radians(a)), a)
+    return m
+def seat(m, c, far):
+    m.box(0, .42, 0, .42, .05, .42, '#8a5a34'); m.box(0, .47, .2, .42, .45, .05, '#8a5a34'); far or [m.box(x, 0, z, .04, .42, .04, '#8a5a34') for x in (-.18, .18) for z in (-.18, .18)]
+    s = SKIN[m.R.integers(4)]; m.lathe(0, .46, .02, [(.18, 0), (.19, .2), (.19, .46), (.06, .60)], 7, c); m.box(0, .44, -.22, .32, .15, .42, '#2f3446'); m.box(0, 0, -.40, .28, .46, .13, '#2f3446'); m.ball(0, 1.17, 0, .115, s, 7, sy=1.12); m.ball(0, 1.21, .03, .12, '#1e1816', 7)
+@thing('st_fuente', reach=500, foot=1)
+def fuente(far): m = V(849); m.lathe(0, 0, 0, [(1.9, 0), (1.9, .6), (1.65, .62), (1.6, .45), (0, .45)], 10 if far else 20, CANT, 0, CUT); m.lathe(0, .5, 0, [(1.58, 0), (0, .01)], 14, '#3a6a72', 0, .8); m.lathe(0, .4, 0, [(.3, 0), (.2, .9), (.9, 1.25), (.95, 1.35), (.15, 1.38), (.12, 2.1), (.4, 2.3), (0, 2.6)], 8 if far else 14, CANT); return m
+@thing('dm_boat', reach=600)
+def boat(far): m = V(850); [m.quad((s * .1, .1, -1.9), (s * .75, .5, -.6), (s * .75, .5, 1.5), (s * .5, 0, 1.4), ['#c8302c', '#c8302c'][0], both=True) for s in (-1, 1)]; m.box(0, .02, .2, 1.1, .1, 2.6, '#8a5a34'); [m.box(0, .3, z, 1.3, .06, .3, '#a87848') for z in (-.3, .8)]; m.box(0, .1, 1.55, 1.3, .42, .06, '#c8302c'); return m
+
+
+# ---- who is out tonight
+def donkey(m, k=1, far=False):
+    c, d = '#8a7a6c', '#d8cfc2'; n = 6 if far else 11
+    m.lathe(0, .92, .62, [(.12, 0), (.27, .12), (.31, .5), (.29, .95), (.22, 1.22), (.08, 1.32)], n, c, axis=(0, .02, -1)); m.rod((0, 1.05, -.52), (0, 1.48, -.92), .17, .12, n - 2, c); m.lathe(0, 1.50, -.80, [(.12, 0), (.14, .14), (.10, .42), (.085, .52), (0, .56)], n - 1, c, axis=(0, -.52, -1)); m.lathe(0, 1.27, -1.23, [(.092, 0), (.085, .09), (0, .10)], n - 2, d, axis=(0, -.52, -1))
+    [m.lathe(s * .07, 1.58, -.86, [(.035, 0), (.06, .14), (.012, .34)], 5, tint(c, .85), axis=(s * .35, 1, .12)) for s in (-1, 1)]; [m.lathe(s * .15, 0, z, [(.055, 0), (.045, .1), (.05, .42), (.085, .75), (.10, .95)], 6, tint(c, .92)) for s in (-1, 1) for z in (-.38, .44)]; m.rod((0, 1.05, .66), (.03, .55, .78), .025, .04, 5, tint(c, .7)); far or [m.ball(s * .105, 1.46, -.95, .022, '#1a1412', 5) for s in (-1, 1)]; m.box(0, 1.16, .05, .66, .07, .62, '#b0205c')
+@thing('fi_burro', reach=420, foot=1, glow=[5, '#ffc070', .5, 1.4])
+def burro(far):
+    """an old man leads a donkey under two heaped baskets of marigolds"""
+    m = V(860); donkey(m, 1, far)
+    for s in (-1, 1): m.lathe(s * .48, .72, .05, [(.20, 0), (.28, .22), (.30, .48)], 6 if far else 10, '#b08448'); marigolds(m, s * .48, 1.20, .05, .55, .6, 6 if far else 30, .28)
+    figure(m, .55, 0, -1.35, 1.02, '#f3ead8', hat='#d8b878', hair='#c8c4bc', turn=8, hold='candle', arms='hold', far=far); m.rod((.4, 1.1, -1.4), (.05, 1.3, -1.25), .012, .012, 3, '#6a4a30'); return m
+def tuno(m, x, z, turn, k, far, seed=0, play=True):
+    """a student singer: black doublet and breeches, a cloak with coloured ribbons, white at the neck"""
+    def f():
+        figure(m, 0, 0, 0, 1.04, '#1e1c20', arms='play' if play else 'up', hold='guitar' if play else None, far=far); m.lathe(0, .42, .06, [(.40, 0), (.34, .5), (.23, .96), (.12, 1.06)], 6 if far else 11, '#17161a'); m.lathe(0, 1.44, 0, [(.13, 0), (.15, .05), (.08, .08)], 7, '#f7f2e8')
+        far or [m.quad((-.26 + .11 * i, .62, .385), (-.20 + .11 * i, .62, .385), (-.13 + .07 * i, 1.36, .25), (-.17 + .07 * i, 1.36, .25), PAPER[(i + seed) % 7], .06, both=True) for i in range(5)]; m.box(.0, 1.0, -.19, .38, .1, .03, ['#c8302c', '#e8c22e', '#2f8f8a'][seed % 3])
+    m.turned(f, x, z, turn, 0, k)
+@thing('fi_tuna', reach=520, foot=1, glow=[8, '#ffd09a', .7, 2.0])
+def tuna(far):      # five of them in a half circle, one with a lantern held high
+    m = V(861); [tuno(m, 1.75 * math.sin(a), -1.0 * math.cos(a) + .6, -math.degrees(a) * .6, 1, far, i, i != 2) for i, a in enumerate(np.linspace(-1.3, 1.3, 5))]; lantern(m, .28, 1.95, -.52, 1.1, far); return m
+def lady(m, far, H=5.4):
+    """the great lady of bones: a long lilac dress, lace, gloves, a wide hat heaped with flowers and plumes; a calm painted smile"""
+    k = H / 5.4; n = 9 if far else 20; m.lathe(0, 0, 0, [(1.35 * k, 0), (1.28 * k, .3 * k), (.78 * k, 1.9 * k), (.36 * k, 2.9 * k)], n, '#7a4a9a'); far or [m.lathe(0, y * k, 0, [((1.36 - y * .30) * k, 0), ((1.42 - y * .30) * k, .10 * k), ((1.32 - y * .30) * k, .22 * k)], n, '#e8d8f0') for y in (.05, .7, 1.35)]
+    m.lathe(0, 2.85 * k, 0, [(.34 * k, 0), (.40 * k, .4 * k), (.50 * k, .85 * k), (.36 * k, 1.05 * k), (.12 * k, 1.12 * k)], n - 2, '#9a5ab0'); m.lathe(0, 3.88 * k, 0, [(.20 * k, 0), (.26 * k, .08 * k), (.10 * k, .16 * k), (.085 * k, .36 * k)], n - 4, '#f7f2e8')
+    c = 4.52 * k; m.ball(0, c, 0, .33 * k, '#f4efe4', n, .06, sy=1.05); m.box(0, c - .46 * k, -.09 * k, .30 * k, .22 * k, .28 * k, '#f4efe4', glow=.06)
+    if not far:
+        [m.lathe(s * .125 * k, c + .02 * k, -.285 * k, [(.098 * k, 0), (.085 * k, .03), (0, .035)], 11, '#2a2030', axis=(0, 0, -1)) for s in (-1, 1)]; [m.ball(s * .125 * k + .115 * k * math.cos(a), c + .02 * k + .115 * k * math.sin(a), -.295 * k, .028 * k, [MAGENTA, MARI][i % 2], 5) for s in (-1, 1) for i, a in enumerate(np.linspace(0, 6.283, 9)[:-1])]; m.quad((-.035 * k, c - .16 * k, -.325 * k), (.035 * k, c - .16 * k, -.325 * k), (0, c - .07 * k, -.335 * k), (0, c - .07 * k, -.335 * k), '#2a2030'); [m.box(x * k, c - .345 * k, -.245 * k, .008 * k, .10 * k, .01, '#5a4a4a') for x in np.linspace(-.11, .11, 8)]; m.box(0, c - .30 * k, -.24 * k, .27 * k, .012 * k, .01, '#5a4a4a')
+        [m.ball(s * .21 * k, c - .14 * k, -.24 * k, .04 * k, '#e87aa0', 6) for s in (-1, 1)]
+    m.lathe(0, c + .16 * k, .02, [(1.02 * k, 0), (1.04 * k, .05 * k), (.42 * k, .10 * k), (.38 * k, .36 * k), (0, .42 * k)], n, '#2f6a72'); m.lathe(0, c + .27 * k, .02, [(.42 * k, 0), (.42 * k, .09 * k)], n, MAGENTA)
+    for i in range(10 if far else 34): a = i / (10 if far else 34) * 6.283; m.ball(.56 * k * math.cos(a), c + .32 * k, .56 * k * math.sin(a), (.20 if far else .125) * k, [MARI, MAGENTA, '#f3ead8', '#c8302c'][i % 4], 5 if far else 7, .05)
+    [m.lathe(.2 * k * s, c + .45 * k, .1 * k, [(.03 * k, 0), (.13 * k, .3 * k), (.10 * k, .7 * k), (.01, .95 * k)], 5, ['#f3ead8', '#d8327a', '#e8c22e'][j], axis=(s * .5, 1, .4 - .2 * j)) for j, s in enumerate((-1, .2, 1.1))]
+    for s in (-1, 1): e, h = (s * .86 * k, 3.1 * k, -.35 * k), (s * 1.0 * k, 3.75 * k if s > 0 else 2.5 * k, -.9 * k); m.rod((s * .46 * k, 3.7 * k, 0), e, .13 * k, .10 * k, 6, '#9a5ab0'); m.rod(e, h, .095 * k, .07 * k, 6, '#f7f2e8'); m.ball(*h, .11 * k, '#f7f2e8', 6); far or [m.rod(h, (h[0] + (i - 1.5) * .06 * k, h[1] + .24 * k, h[2] - .10 * k), .02 * k, .015 * k, 3, '#f7f2e8') for i in range(4)]
+@thing('fi_lady', reach=1100, foot=1, glow=[9, '#ffd0a0', .8, 3])
+def bigLady(far): m = V(862); lady(m, far); return m
+@thing('fi_lady2', reach=1100)
+def leaning(far):      # the same lady looks over a wall: only from the waist up
+    m = V(863); lady(m, far, 6.2); return m
+FAM = [('#d8327a', '#3a2a5a', None), ('#f3ead8', None, None), ('#2f8f8a', '#6a2f2a', None), ('#1e1c20', None, '#1e1c20'), ('#e8a12e', '#7a2f5a', None)]
+for i in range(4):
+    @thing(f'fi_kin{i}', reach=380, foot=1, glow=[4.5, '#ffb860', .6, 1.2])
+    def kin(far, i=i):      # a family with painted faces, candles in their hands
+        m = V(870 + i); R = m.R
+        for j in range(3 + i % 2): t, sk, h = FAM[(i * 2 + j) % 5]; x = -.75 + .62 * j; figure(m, x, 0, .18 * (j % 2), [1.04, .98, .66, 1.0][j], t, skirt=sk, hat=h, shawl=['#6a3f9a', '#b0205c', None][(i + j) % 3] if sk else None, face=(i + j) % 3 != 2, arms='hold', hold=['candle', 'flowers', 'candle', 'candle'][(i + j) % 4], turn=R.uniform(-22, 22), far=far)
+        return m
+@thing('fi_vela', reach=320, foot=1, glow=[5, '#ffb860', .7, 1.0])
+def nest(far): m = V(880); [candle(m, m.R.uniform(-.7, .7), 0, m.R.uniform(-.35, .35), .12 + .3 * m.R.random(), .04, far) for _ in range(6 if far else 16)]; marigolds(m, 0, .02, 0, 1.6, .9, 8 if far else 34, .08); return m
+@thing('fi_balcon', reach=420)
+def balconies(far):      # two balconies that nearly touch across an alley, a couple leaning out to each other
+    m = V(881)
+    for s in (-1, 1): m.turned(lambda: (balc(m, 0, 0, 2.4, far, 1.0), pane(m, 0, 0, 1.3, 2.4, far, .9, z=.02), figure(m, 0, .02, -.55, 1.0, ['#d8327a', '#1e1c20'][s > 0], skirt='#3a2a5a' if s < 0 else None, arms='hold' if s < 0 else 'down', hold='flowers' if s < 0 else None, face=True, far=far)), s * 1.35, 0, 90 * s)
+    return m

@@ -9158,5 +9158,63 @@
   "wideDeg": 4,
   "easeM": 42
  }
+],
+"guanajuato": [
+ {
+  "name": "The whole town",
+  "fromM": 2979,
+  "toM": 3315,
+  "lat": 21.016393,
+  "lon": -101.2531,
+  "topM": 2050,
+  "maxDeg": 74,
+  "backM": 5,
+  "liftM": 4.6,
+  "downDeg": 7,
+  "wideDeg": 8,
+  "easeM": 60
+ },
+ {
+  "name": "The town from the ridge",
+  "fromM": 3837,
+  "toM": 4047,
+  "lat": 21.010669,
+  "lon": -101.249924,
+  "topM": 2060,
+  "maxDeg": 58,
+  "backM": 4,
+  "liftM": 4.2,
+  "downDeg": 6,
+  "wideDeg": 4,
+  "easeM": 60
+ },
+ {
+  "name": "The old dam",
+  "fromM": 5246,
+  "toM": 5486,
+  "lat": 21.002315,
+  "lon": -101.243717,
+  "topM": 2092,
+  "maxDeg": 60,
+  "backM": 4,
+  "liftM": 3.6,
+  "downDeg": 5,
+  "wideDeg": 4,
+  "easeM": 60
+ },
+ {
+  "name": "Presa de la Olla",
+  "fromM": 5636,
+  "toM": 5826,
+  "lat": 21.002315,
+  "lon": -101.243717,
+  "topM": 2092,
+  "maxDeg": 60,
+  "backM": 4,
+  "liftM": 3.2,
+  "downDeg": 5,
+  "wideDeg": 4,
+  "easeM": 60
+ }
 ]
 }

@@ -1,7 +1,7 @@
 """Guanajuato's scene, part by part (each has apply(S, api)). All metres in here are the ride's own (rd.py). [guanajuato, 28 Dec 2026, after tools/monaco/scene.py]"""
 import importlib, json, os
 from . import land, plan, rd, way
-from .rd import CANDLE0, CANDLE1, DAM, GARDENS, LOOKOUT, MARKET, MID0, MID1, PASEO, RAVINE, RIDGE, THEATRE, UNDER0, UNDER1
+from .rd import K, CANDLE0, CANDLE1, DAM, GARDENS, LOOKOUT, MARKET, MID0, MID1, PASEO, RAVINE, RIDGE, THEATRE, UNDER0, UNDER1
 from italy_scenes import FINISH_VIEW
 
 
@@ -10,12 +10,12 @@ def dress(S):
     for k in ('osm', 'cables', 'buildings', 'verge', 'mountainRoad', 'scrub', 'suite'): S.pop(k, None)
     S['terrain'] = 'real-mountain'; S['terrainBuild'] = {}; S['kits'] = []; S['places'] = {'buildingsM': 400, 'liftsM': 0, 'powerM': 0, 'landcoverCellM': 20, 'streets': True, 'trimM': .01}
     S['groundMesh'] = {'fineCells': 48, 'easeM': [4.4, 6.6]}; S['roadAlign'] = {'turns': {'minRadiusM': 9, 'maxShiftM': 3, 'marginM': 25}}; S['switchbacks'] = False; S['noHerds'] = True; S['reflectorPosts'] = False; S['hairpinWalls'] = {'minDropM': 99}
-    S['farLand'] = {'file': 'routes/scenes/guanajuato-far.json', 'nearM': 5200, 'holeM': 3000, 'visibilityM': 90000, 'desert': True}
+    S['farLand'] = {'file': 'routes/scenes/guanajuato-far.json', 'nearM': 5200, 'holeM': 3000, 'visibilityM': 90000}
     A = json.load(open(os.path.join(plan.ROOT, 'routes/scenes/lemmon.json'))); S['packs'] = A['packs']; S['vegetation'] = A['vegetation']; S['suite'] = A['suite']; V = S['vegetation']; V.update(forestDensity=.22, vergeDensity=0, coverBoost=.6, canopyM=7)
     mix = {'olivo': .55, 'leccio': .3, 'paloverde': .15}; V['zones'].update(bands=[{'mix': mix}], town={'olivo': .6, 'leccio': .4}, broadleaf={'leccio': .6, 'olivo': .4}, conifer={'leccio': 1}, alpine={'leccio': 1})
-    S['lighting'] = {'sun': {'elev': 16, 'az': 252}, 'tune': {'elev': 16, 'az': 252, 'top': '#4f7fb8', 'horizon': '#f6d3a4', 'sun': '#ffd8a0', 'hemiSky': '#e6e4e0', 'hemiGround': '#b09a80', 'hemiI': 1.4, 'sunI': 2.1, 'exposure': 1.08}}; S['timeOfDay'] = 'golden'
-    S['road'] = {'markings': 'fr', 'surface': 'fresh', 'one': 1, 'summer': 1, 'sett': 1, 'wear': .8, 'damp': [[0, 0], [E, 0]], 'zones': [{'fromM': 0, 'toM': E, 'surface': 'fresh', 'tone': 1.0, 'warm': .1, 'edges': False, 'centre': 0}]}
-    S['paving'] = [{'fromM': 0, 'toM': E, 'reachM': 12, 'color': '#a89c8c', 'pattern': 'plain', 'cellM': 5, 'mesh': False}]
+    S['lighting'] = {'sun': {'elev': 16, 'az': 286}, 'tune': {'elev': 16, 'az': 286, 'top': '#4f7fb8', 'horizon': '#f6d3a4', 'sun': '#ffd8a0', 'hemiSky': '#e6e4e0', 'hemiGround': '#b09a80', 'hemiI': 1.4, 'sunI': 2.1, 'exposure': 1.08}}; S['timeOfDay'] = 'golden'
+    S['road'] = {'markings': 'fr', 'surface': 'fresh', 'one': 1, 'summer': 1, 'sett': [.24, .16], 'arch': 0, 'wear': .9, 'damp': [[0, 0], [E, 0]], 'zones': [{'fromM': a, 'toM': E if b is None else b, 'surface': k, 'tone': n, 'warm': .12, 'edges': False, 'centre': 0} for a, b, k, n in ((0, K(2320), 'cobble', 1.02), (K(2320), K(7010), 'fresh', 1.05), (K(7010), None, 'cobble', 1.02))]}
+    S['paving'] = [{'fromM': a, 'toM': b, 'reachM': 12, 'color': '#a89c8c', 'pattern': 'plain', 'cellM': 5, 'mesh': False} for a, b in ((0, K(2325)), (K(7000), E))]
     S['cityBlocks'] = {'dusk': .3, 'streetLight': 1, 'live': True, 'zones': [], 'areas': [], 'lightHighM': [2000, 2110]}
     if 'vista' in S: S['vista']['rock'].update(ribs=0, ledges=0, scree=0, cuts=0)
     S['rocks'] = {'kind': 'granite', 'amount': .3, 'sizeM': 5, 'veg': .3, 'crags': 0}
