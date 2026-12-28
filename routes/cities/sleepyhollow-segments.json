@@ -27,9 +27,9 @@
    ],
    "lengthM": 1050,
    "gainM": 0,
-   "avgGradePct": -2.3,
+   "avgGradePct": -1.5,
    "maxGradePct": 0,
-   "eleStart": 33.9,
+   "eleStart": 25.5,
    "eleEnd": 9.6,
    "route": {
     "fromM": 8430,

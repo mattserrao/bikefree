@@ -5,8 +5,8 @@ from italy_scenes import FINISH_VIEW
 
 def dress(S):
     END, m = round(way.END, 1), way.m
-    for k in ('osm', 'farLand', 'cables', 'buildings', 'verge', 'mountainRoad', 'scrub', 'roadAlign', 'hairpinWalls', 'buildingKit'): S.pop(k, None)
-    S['terrain'] = 'real-mountain'; S['sea'] = True; S['terrainBuild'] = {}; S['kits'] = []; S['places'] = {'buildingsM': 400, 'liftsM': 0, 'powerM': 0, 'landcoverCellM': 20, 'streets': True, 'trimM': 5}
+    for k in ('osm', 'farLand', 'cables', 'buildings', 'verge', 'mountainRoad', 'scrub', 'hairpinWalls', 'buildingKit'): S.pop(k, None)
+    S['roadAlign'] = {'turns': {'minRadiusM': 11, 'maxShiftM': 5, 'marginM': 25}}; S['terrain'] = 'real-mountain'; S['sea'] = True; S['terrainBuild'] = {}; S['kits'] = []; S['places'] = {'buildingsM': 400, 'liftsM': 0, 'powerM': 0, 'landcoverCellM': 20, 'streets': True, 'trimM': 5}
     S['palette'].update(grass='#6a6238', meadow='#83703f', forest='#4a4230', canopy='#3d3628', shrub='#544a30', hay='#8a7440', farmland='#806c42', village='#7a6a50', sand='#6b5a44', water='#1a2c36', shallowWater='#263a3e', farTint='#3c4a5e', farTintAmount=.75); S['atmosphere'].update(fogNearM=90, fogFarM=1500)
     S['biome'] = 'forest'; S['noHerds'] = True; S['reflectorPosts'] = False; S['switchbacks'] = False; S['groundMesh'] = {'fineCells': 32, 'easeM': [5.0, 12.0]}
     S['vegetation'].update(forestDensity=0, vergeDensity=0, coverBoost=0); S['vegetation'].get('zones', {}).update(bands=[], town={}); S.pop('suite', None)
