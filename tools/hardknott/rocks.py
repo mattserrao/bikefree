@@ -2,7 +2,7 @@
 import json, os
 from . import steep, way
 
-KERBS = ((10620, 10900, 'left'), (11080, 11390, 'left'), (11470, 11760, 'left'), (11900, 12080, 'left'), (12600, 12860, 'right'), (13080, 13260, 'right'), (19700, 19900, 'left'))      # over the passes: a low wall on the falling side
+KERBS = ((10620, 10900, 'left'), (11080, 11390, 'left'), (11470, 11760, 'left'), (11900, 12080, 'left'), (12600, 12860, 'right'), (13080, 13260, 'right'), (15470, 15748, 'right'), (19700, 19900, 'left'))      # over the passes: a low wall on the falling side
 
 
 def apply(S, api):
