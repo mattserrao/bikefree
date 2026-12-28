@@ -78,7 +78,8 @@ def build():
     a, b = plan.SHIRA[0], plan.SHIRA[1] - 30; ms = seg(a, b); c1 = land.CROSS['shira']; wall([off(m, -6.3) for m in ms], [T(m) for m in ms], plan.W_SHIRA - 1.2, 1, rail='low'); ends = (np.array(land._a) - land._u * 60, np.array(land._b) + land._u * 130); n = np.array((-land._u[1], land._u[0]))
     for s in (-1, 1): p = [np.array(land._a) - land._u * d + n * s * 5.1 for d in (60, 45, 30, 15, 0)]; wall(p if s > 0 else p, [T(a)] * 5, plan.W_SHIRA - 1.2, -s)
     wall([off(m, -16.5) for m in ms], [T(m) for m in ms], plan.W_SHIRA - 1.2, -1); u = land._u
-    for s in (-1, 1): p = [np.array(land._b) + u * d + n * s * 5.1 for d in np.arange(0, 131, 10)]; keep = [q for q in p]; wall(keep, [max(T(b), 51.75)] * len(keep), plan.W_SHIRA - 1.2, -s)
+    under = lambda p, t: min(t, height(find(*p, plan.SHIRA[1] - 60, plan.HEIAN[0] + 60)) - .8) if land.ROAD.distance(Point(*p)) < 6.6 else t      # [28 Dec 2026] where the street goes over the canal, the wall stays below its bridge (its coping lay across the lane)
+    for s in (-1, 1): p = [np.array(land._b) + u * d + n * s * 5.1 for d in np.arange(0, 131, 2.5)]; wall(p, [under(q, max(T(b), 51.75)) for q in p], plan.W_SHIRA - 1.2, -s)
     # the cherry canal
     a, b = land.PATH0 - 4, plan.PATH[1] - 10; ms = seg(a, b); wall([off(m, -6.3) for m in ms], [T(m) for m in ms], plan.W_PATH - 1.2, 1); wall([off(m, -16.5) for m in ms], [T(m) for m in ms], plan.W_PATH - 1.2, -1); p0, q0 = np.array(land._p), np.array(land._q); n = np.array((-q0[1], q0[0]))
     for s in (-1, 1): p = [p0 + q0 * d + n * s * 5.1 for d in np.arange(0, 91, 5)]; far_ = [q for q in p if land.ROAD.distance(Point(*q)) > 5.0]; k = next((i for i, (u_, v_) in enumerate(zip(far_, far_[1:]), 1) if np.hypot(*(v_ - u_)) > 5.5), len(far_)); [wall(g, [59.85] * len(g), plan.W_PATH - 1.2, -s) for g in (far_[:k], far_[k:]) if len(g) > 1]
