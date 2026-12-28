@@ -1352,7 +1352,7 @@ export const MAPS = {
       A.push({ id: 'signs', name: 'Ten names in lights', description: 'Ride past all ten resorts of the Strip', icon: 'landmark', criteria: visit('signs') });
       A.push({ id: 'finds', name: 'Late show', description: 'Pass the wedding, the magician, the stilt walkers and the tortoise', icon: 'landmark', criteria: visit('finds') });
       A.push({ id: 'lantern', name: 'The city switched on', description: 'See the great lantern by sunset, in the rain and under the fireworks: all three laps in one ride', icon: 'landmark', criteria: { type: 'distance', km: 18.5, scope: 'ride' } });
-      return [...A, ...japanStage(ctx, 'Las Vegas', 'Ride the Desert Lights race to the line'), ...standardAchievements(ctx, { name: 'Las Vegas', ride: 25, total: [100, 500], firstKom: 'First climber’s prize', allSprints: 'Fastest under the lights' })];
+      return [...A, ...japanStage(ctx, 'Las Vegas', 'Ride the Desert Lights Criterium to the line'), ...standardAchievements(ctx, { name: 'Las Vegas', ride: 25, total: [100, 500], firstKom: 'First climber’s prize', allSprints: 'Fastest under the lights' })];
     },
   },
   // [venice, 24 Dec 2026] the canal, the causeway, Burano (the kit hangs on -stage, -canalazzo, -laguna: js/kit/catalog.js)

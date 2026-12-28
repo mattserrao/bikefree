@@ -153,8 +153,8 @@
   },
   {
    "id": "lasvegas-stage",
-   "name": "Desert Lights race finisher",
-   "description": "Ride the Desert Lights race to the line",
+   "name": "Desert Lights Criterium finisher",
+   "description": "Ride the Desert Lights Criterium to the line",
    "icon": "distance",
    "criteria": {
     "type": "visit",
