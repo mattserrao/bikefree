@@ -99,7 +99,7 @@ def crags(L, s, x, z, r, m, side, keep):
 
 def shape(L):
     A0 = L.A.copy(); s, x, z, r, m, side, e, keep = near(L); openings(L, s, x, z, r, e); slots(L); ladder(L); force(L); seats(L); crags(L, s, x, z, r, m, side, keep); A = L.A[s]; A[:] = np.where((r < 10) & (A > e - .3), e - .3, A); from scipy.ndimage import median_filter; M = median_filter(A, 5); A[:] = np.where((np.abs(A - M) > 9) & (r > 14) & (np.abs(x - way.plan(FORCE['m'])[0]) > 150), M, A); wet = np.hypot(*np.gradient(A0)) < 1e-6;      # (no lone needles)
-    L.A[:] = np.where(wet, A0, L.A); return A0
+    from scipy.ndimage import binary_opening; wet = binary_opening(wet, iterations=2); L.A[:] = np.where(wet, A0, L.A); return A0      # (water: level over a stretch, not one flat cell on a hillside)
 
 
 if __name__ == '__main__':

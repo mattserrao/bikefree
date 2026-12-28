@@ -52,7 +52,7 @@ def apply(S, api):
     for m in (17622, 17644, 17664): who(m, 'left', 9, 11.5, 3, 'talk', 'around', along=5)
     # ---- the fort, and the cohort that comes out of its gate and down the meadow towards the rider
     P[:] = [q for q in P if q['asset'] != 'hk_fort_arches']; reach.pop('hk_fort_arches', None); F = ground.FORT; i = way.idx(F['m']); P.append(pin('hk_castra', *way.plan(F['m'], F['right'] - 6), way.head(F['m']) + 270, float(way.Y[i]) + F['up'] - .45, clearM=60)); reach['hk_castra'] = 3200
-    S['marchingColumn'] = [{'path': [[19360, 58], [19360, 34], [19354, 20], [19340, 12.5], [19300, 10.5], [19200, 10], [19040, 10]], 'count': 54, 'abreast': 3, 'gapM': 1.55, 'wideM': 1.0, 'atM': 100, 'fromM': 330, 'mps': 1.6, 'gear': 'hk_gear', 'crest': 'hk_crest', 'standard': 'hk_eagle', 'tunic': '#a8321f'}]
+    S['marchingColumn'] = [{'path': [[19360, 58], [19360, 34], [19354, 20], [19340, 12.5], [19300, 10.5], [19200, 10], [19040, 10]], 'count': 54, 'files': 3, 'gapM': 1.55, 'wideM': 1.0, 'atM': 100, 'fromM': 330, 'mps': 1.6, 'gear': 'hk_gear', 'crest': 'hk_crest', 'standard': 'hk_eagle', 'tunic': '#a8321f'}]
     S['roadKit'].setdefault('bare', []).extend([[round(19362 - q * .6 if q < 24 else 19348 - (q - 24) * 1.0, 1), round(50 - q * 1.6 if q < 24 else 10.6, 1), 2.6] for q in range(0, 330, 4)])      # (where they have marched since)
     # ---- Eskdale: the little railway, its engine shed, the station at Boot
     Q, Y, s = rail(); on = lambda m: (m - RAIL[0]) / (RAIL[1] - RAIL[0]) * s[-1]; stop = on(HALT + 12); J = lambda m: min(len(Q) - 1, max(0, round((m - RAIL[0]) / 6)))

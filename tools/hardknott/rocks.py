@@ -6,7 +6,7 @@ KERBS = ((10620, 10900, 'left'), (11080, 11432, 'left'), (11388, 11432, 'right')
 
 
 def apply(S, api):
-    S['sculptedRock'] = {'file': 'models/hardknott/rock.bin.gz', 'nearM': 230, 'farM': 800, 'reachM': 4200, 'phone': {'_vrachos': .35}}
+    S['sculptedRock'] = {'file': 'models/hardknott/rock.bin.gz', 'nearM': 230, 'farM': 800, 'reachM': 2600, 'phone': {'_vrachos': .35}}
     S['landPaint'] = {'file': 'textures/land/hardknott.webp', 'box': json.load(open(os.path.join(way.ROOT, 'tools/hardknott/paint.json'))), 'nearM': 4.6}
     # every leg stands on a wall of pale stone with a coping: from the valley the ladder is read by them
     wall = {'color': '#7c817c', 'cope': '#a6a89d', 'offM': 4.0, 'parapetM': .55, 'thickM': .5, 'leanM': .16, 'maxM': 7, 'pierM': 0, 'minDropM': .7, 'verge': '#5f6230', 'earth': True, 'turf': True, 'dry': True, 'stones': ['#6d726f', '#858982', '#5d6362', '#94968b'], 'coursesM': .36, 'nearM': 4.2, 'closeM': 16, 'edgeM': 1.6}

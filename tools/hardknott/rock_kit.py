@@ -68,7 +68,7 @@ def main():
     for c in lines:
         c = even(np.array(c, float), 3., 8.); y = L.at(*c.T); r = way.near(*c.T)[0]; far = minimum_filter1d(seen(L, np.c_[c, y + 10], eyes, 1300), 7); ok = (far < 1300) & (r > 30); close = gaussian_filter1d((far < 260).astype(float), 10, mode='nearest') > .5
         for on, step in ((ok & close, 2.0), (ok & ~close, 5.0)):      # (fine where the road passes close by)
-            for a, b in runs(on, 10, 18):
+            for a, b in runs(on, 12, 26):
                 q = c[max(0, a - 3):b + 4]; q = q[way.near(*q.T)[0] > 30]; q = even(q, step, 5.); verts += wall(F, L, q, f'hk{k}w', 100 + 17 * k, step); total += len(q) * step; k += 1
     F.save(OUT); print(k, 'walls', round(total), 'm', verts, 'corners', os.path.getsize(OUT) // 1024, 'KB')
 
