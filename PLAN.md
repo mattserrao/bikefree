@@ -4905,7 +4905,7 @@ Second route of the list. One session, no subagents. Scripts: `tools/london/` (g
 - **New, off unless a scene asks:** `iceBreaks`, `groundMesh.abreast` (no land through the walls of steep stacked legs), `iceTongues[].fineM`, `crackK`, `bandK`, `raceDay.kom[].arch: false`. Black-nosed sheep, marmots, broken granite and a cattle grid in `tools/furka/street_kit.py`.
 - Review 22/30 before its fixes, own score 27/30 after them. **Left:** the falling ice stands out little from the wall behind it, the brook at km 4.9 looks a bit flat, 1.2 km without anything large in the ride check (it does not count the walls).
 
-## v1.168.0 — half the graphics card's work (branch `performance-test`, 28 Dec)
+## v1.169.0 — half the graphics card's work (branch `performance-test`, PR #417, 28 Dec)
 Owner: "Create a performance-test branch and work on your suggested fixes 1-4", measured on his M4 Air with no frame-rate cap: Mount Olympus, Pittsburgh Highlights, the velodrome.
 - **The sun's shadow lookup** (`js/world/render-core.js`): three's loop over the two shadow maps written out, the depth map's one level named. The same samples, the same picture; on Olympus a third of a frame. Every route in the engine has it.
 - **1 Texture filtering:** anisotropy 8 → 4 on High, 2 on Balanced and Light (`LEVEL.aniso`).
@@ -4916,6 +4916,15 @@ Owner: "Create a performance-test branch and work on your suggested fixes 1-4", 
 - The velodrome is unchanged: nothing of 1–4 gave more than noise there but fewer samples, and it draws at about 140 fps uncapped.
 - `tools/perf/ab.html`: two versions side by side on a real graphics card, drawn in turns, uncapped, with the picture compared.
 - Numbers: Project doc claude/performance-test-results-2026-12-28.md. Not checked: a ride by eye, the Windows PC, a phone.
+
+## v1.168.0 — Twelve Apostles, second round *(branch `treat-apostles-test`)* ✅
+**Goal:** the weakest route of the review round (17/30) made worth riding: cliffs and sea at the road, late sun into sunset.
+- [x] The coast brought to the road (`tools/apostles/coastline.py`, `cliffs.py`); the road's line, length and climbs stay
+- [x] Sculpted cliffs, 44 sea stacks and two arches in one packed file (`rock_kit.py`)
+- [x] An Apostle that collapses as you ride past (new, off unless a scene asks: `stackFall`), whales close in (`breach.glow`)
+- [x] Marsh with a hide, surf beaches, Gibson Steps, a timber bridge, the wreck of the Loch Ard, Port Campbell's bay at sunset
+- [x] Independent review 24/30 before its points were fixed
+- Not checked: real motion, frame rate, sound, a real phone
 
 ## v1.167.0 — the velodrome as on television (branch `velodrome-broadcast-test`, 28 Dec)
 Owner: "There is a lot of room for higher demanding graphics. With a closed circuit indoors, we have the opportunity to push the boundaries of the game engine." His choices: a realistic television look; a top setting for strong computers; a track bike in the velodrome only; the track's shape and lap length untouched; small flashes allowed; fewer triangles in the crowd with a better effect.

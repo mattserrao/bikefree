@@ -20,7 +20,7 @@ export class Breach {
     this.group = new THREE.Group(); this.group.name = 'Breach'; parent.add(this.group); this.whereAt = whereAt; this.items = []; this.mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .38 });
     for (const q of list) {
       const g = kits?.get?.(q.asset), geo = g?.isBufferGeometry ? g : g?.geometry; if (!geo) continue; const f = frameAt(q.atM), r = q.right || 0, a = (q.headDeg || 0) * Math.PI / 180, o = new THREE.Mesh(geo, this.mat);
-      o.name = `Breach ${q.asset}`; o.rotation.order = 'YXZ'; o.scale.setScalar(q.scale || 1); o.castShadow = false; o.userData.bake = false; const water = new SwellBursts(this.group, burstsOf(q), { frameAt, low }); this.group.add(o); this.items.push({ q, o, water, x: f.x - f.fz * r, z: f.z + f.fx * r, dx: Math.sin(a), dz: -Math.cos(a), yaw: -a, t: null });
+      o.name = `Breach ${q.asset}`; o.rotation.order = 'YXZ'; o.scale.setScalar(q.scale || 1); o.castShadow = false; o.userData.bake = false; const water = new SwellBursts(this.group, burstsOf(q), { frameAt, low }); if (q.glow) { water.mesh.material.color.set(q.glow[0]); water.mesh.material.emissive.set(q.glow[0]); water.mesh.material.emissiveIntensity = q.glow[1]; }      /* ([apostles treatment] lit through by a low sun behind it) */ this.group.add(o); this.items.push({ q, o, water, x: f.x - f.fz * r, z: f.z + f.fx * r, dx: Math.sin(a), dz: -Math.cos(a), yaw: -a, t: null });
     }
     this.tick(0);
   }
