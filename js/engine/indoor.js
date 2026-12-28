@@ -19,7 +19,7 @@ export const HALL = {
 export const GRID = { n: [96, 14, 36], lo: [-224, .05, -84], hi: [224, 30, 84], lamps: .8, glow: 1.2 };
 const tex3 = (d, [x, y, z]) => { const t = new THREE.Data3DTexture(d, x, y, z); t.format = THREE.RGBAFormat; t.type = THREE.UnsignedByteType; t.minFilter = t.magFilter = THREE.LinearFilter; t.wrapS = t.wrapT = t.wrapR = THREE.ClampToEdgeWrapping; t.unpackAlignment = 1; t.needsUpdate = true; return t; };
 const plain = (...c) => tex3(new Uint8Array(c), [1, 1, 1]);
-Object.assign(HALL, { uGridA: { value: plain(128, 124, 116, 255) }, uGridB: { value: plain(128, 170, 128, 255) }, uGridC: { value: plain(20, 18, 16, 255) }, uGridD: { value: plain(128, 128, 128, 255) }, uTunAir: { value: 1 } });
+Object.assign(HALL, { uGridA: { value: plain(128, 124, 116, 255) }, uGridB: { value: plain(128, 170, 128, 255) }, uGridC: { value: plain(20, 18, 16, 255) }, uGridD: { value: plain(128, 128, 128, 255) }, uTunRun: { value: new THREE.Vector2(0, 0) }, uSpotOwn: { value: 0 } });
 let grid = false; export function setGrid(on) { grid = !!on; }
 export async function loadGrid(url) {
   const r = await fetch(url); if (!r.ok) throw new Error(`light ${r.status}`); const raw = new Uint8Array(await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()), [x, y, z] = GRID.n, k = x * y * z * 4;
@@ -34,6 +34,9 @@ uniform float uHouse, uSpotK, uGala, uHallT; uniform vec3 uHallRider, uTint[4]; 
 vec3 sideTint(vec3 w){ float e = smoothstep(45., 125., w.x), v = smoothstep(45., 125., -w.x), n = smoothstep(14., -14., w.z); return mix(mix(mix(uTint[2], uTint[0], n), uTint[1], e), uTint[3], v); }
 /** 1 inside the tunnel under the bridge, soft at its ends. */
 float inTunnel(vec3 w){ float a = abs(dot(w.xz, uTunA.xy)), d = abs(dot(w.xz, uTunA.zw)); return smoothstep(uTunB.x + 5., uTunB.x - 4., a) * step(d, uTunB.y + .35) * step(w.y, uTunB.z - .12); }
+// (the light that runs ahead of you through the tunnel: x where along it (m), y how strong)
+uniform vec2 uTunRun; uniform float uSpotOwn;
+float tunRun(vec3 w){ float d = (dot(w.xz, uTunA.xy) - uTunRun.x) * sign(uTunRun.y); return abs(uTunRun.y) * exp(-d * d / (d > 0. ? 9. : 60.)); }
 vec3 TUN_C(){ return mix(vec3(1., .86, .68), vec3(1., .78, .54), uGala); }
 #ifdef HALL_GRID
 uniform highp sampler3D uGridA, uGridB, uGridC, uGridD;
@@ -59,6 +62,8 @@ export function indoor(mat, o = {}) {
       // the lamps: none of them reaches into the tunnel
       .replace(anchor('#include <lights_fragment_begin>'), THREE.ShaderChunk.lights_fragment_begin
         .replace(anchor('getDirectionalLightInfo( directionalLight, directLight );'), `getDirectionalLightInfo( directionalLight, directLight ); directLight.color *= uHouse * house * (.80 + .26 * vn2(vW.xz / 11. + 3.7)) * (1. - .985 * inTunnel(vW))${g ? ' * hSeen * .74' : ''}; hRaw = hKey = directLight.color;`)
+        // (a spotlight of the show's own: none of it in the tunnel)
+        .replace(anchor('getSpotLightInfo( spotLight, geometryPosition, directLight );'), 'getSpotLightInfo( spotLight, geometryPosition, directLight ); directLight.color *= 1. - inTunnel(vW);')
         .replace(/(\? getShadow\( directionalShadowMap[^;]*;)/, '$1\n hKey = directLight.color;'))
       .replace(anchor('#include <lights_fragment_end>'), `#include <lights_fragment_end>
         { vec3 N = inverseTransformDirection(normal, viewMatrix), D = material.diffuseColor * RECIPROCAL_PI; float tun = inTunnel(vW), shade = hRaw.g > 1e-4 ? clamp(hKey.g / hRaw.g, 0., 1.) : 1., open = mix(1., .10, tun) * mix(.13, 1., uHouse);
@@ -71,9 +76,9 @@ export function indoor(mat, o = {}) {
           // each side's own colour on what stands there
           reflectedLight.indirectDiffuse += D * sideTint(vW) * wash * (1. - tun) * (.55 + .45 * abs(N.y)) * (.42 * mix(.45, 1., uHouse) + .70 * uGala);
           // the tunnel's two lines of light along its upper corners and the glow off its walls
-          if (tun > 0.) { float d = dot(vW.xz, uTunA.zw); vec3 L1 = vec3(uTunA.z, 0., uTunA.w), T = TUN_C() * (.55 + .45 * max(N.y, 0.)); for (int i = 0; i < 2; i++) { float s = i == 0 ? 1. : -1.; vec2 q = vec2(s * (uTunB.y - .35) - d, uTunB.z - 1. - vW.y); float r2 = dot(q, q) + .5; vec3 dir = normalize(L1 * q.x + vec3(0., q.y, 0.)); T += TUN_C() * (.42 + .58 * max(dot(N, dir), 0.)) * 11.5 / r2; } reflectedLight.indirectDiffuse += D * T * tun * (.8 + .5 * uGala) * mix(.72, 1., shade); }
+          if (tun > 0.) { float d = dot(vW.xz, uTunA.zw); vec3 L1 = vec3(uTunA.z, 0., uTunA.w), T = TUN_C() * (.55 + .45 * max(N.y, 0.)); for (int i = 0; i < 2; i++) { float s = i == 0 ? 1. : -1.; vec2 q = vec2(s * (uTunB.y - .35) - d, uTunB.z - 1. - vW.y); float r2 = dot(q, q) + .5; vec3 dir = normalize(L1 * q.x + vec3(0., q.y, 0.)); T += TUN_C() * (.42 + .58 * max(dot(N, dir), 0.)) * 11.5 / r2; } reflectedLight.indirectDiffuse += D * T * tun * (.72 + .4 * uGala + 1.15 * tunRun(vW)) * mix(.72, 1., shade); }
           // the spotlight that keeps with you
-          if (uSpotK > 0.) { vec3 q = vW - uHallRider; float r = length(q.xz - vec2(0.)), pool = smoothstep(5.6, 2.4, r) * smoothstep(5., 2.6, abs(q.y)) * (1. - tun); reflectedLight.directDiffuse += D * vec3(1., .955, .88) * pool * uSpotK * 3.9 * (.35 + .65 * max(N.y, 0.)) * mix(.32, 1., shade); } }`)
+          if (uSpotK > 0.) { vec3 q = vW - uHallRider; float r = length(q.xz - vec2(0.)), pool = smoothstep(5.6, 2.4, r) * smoothstep(5., 2.6, abs(q.y)) * (1. - tun); reflectedLight.directDiffuse += D * vec3(1., .955, .88) * pool * uSpotK * mix(3.9, 1.0, uSpotOwn) * (.35 + .65 * max(N.y, 0.)) * mix(.32, 1., shade); } }`)
       .replace(anchor('#include <emissivemap_fragment>'), '#include <emissivemap_fragment>\ntotalEmissiveRadiance += glow;')
       .replace(anchor('#include <tonemapping_fragment>'), 'gl_FragColor.rgb = haze(gl_FragColor.rgb, vW);');
     if (o.surface) f = f.replace(anchor('#include <map_fragment>'), `${o.keepMap ? '#include <map_fragment>' : ''}\nvec3 alb = diffuseColor.rgb, nW = normalize(inverseTransformDirection(normalize(vNormal), viewMatrix)); float rough = roughness, metal = metalness;\n${o.twoSided ? 'if (!gl_FrontFacing) nW = -nW;' : ''}\n${o.surface}\ndiffuseColor.rgb = alb;`)

@@ -178,7 +178,7 @@ const fmtClock = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padS
 function sessionState() {
   const inW = !!session.inWorkout && !session.workoutDone, seg = inW ? session.segment : null, target = session.workoutTarget, t = clock();
   return { workout: inW, kind: `${seg?.kind || ''} ${seg?.label || ''}`, share: target > 0 ? target / Math.max(1, settings.ftp || 200) : null,
-    togo: ev?.def.timeS && !ev.done && ev.def.timeS - t < VELO_UI.finalMinuteS ? 1 : lapsToGo(), event: !!ev && !ev.done, race: !!world?.raceSource?.()?.length, done: !!ev?.done };
+    togo: ev?.def.timeS && !ev.done && ev.def.timeS - t < VELO_UI.finalMinuteS ? 1 : lapsToGo(), laps: session.routeFinishM != null ? Math.round(session.routeFinishM / total()) : null, event: !!ev && !ev.done, race: !!world?.raceSource?.()?.length, done: !!ev?.done };
 }
 function lapBoardData() {
   const togo = lapsToGo();

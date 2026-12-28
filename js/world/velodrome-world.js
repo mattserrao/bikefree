@@ -25,7 +25,7 @@ import { PerfMonitor } from './perf.js';
 import { MOBILE } from './graph/device.js';
 import { trackAt, surfaceAt, bankAt, TRACK, LAP_M } from '../velodrome/track.js';
 import { LOWER, TUNNEL } from '../velodrome/ring.js';
-import { showFor, easeShow, SHOW } from '../velodrome/show.js';
+import { showFor, easeShow, nextFlash, SHOW } from '../velodrome/show.js';
 import { bigScreen, lapBoard, markings, pacerLights, powerTrail, dressing, lightShow, ARENA_KIT } from './velodrome-arena.js';   // [1.5.0]
 import { boards, barriers, bridge, portal, adSheet } from './velodrome/boards.js';
 import { stands, shell, floor, banners, SIDE, SCREENS } from './velodrome/hall.js';
@@ -70,6 +70,8 @@ export class VelodromeWorld {
     this.env = hallEnvironment(R); this.scene.environment = this.env.texture; this.scene.environmentIntensity = .62;
     this.sun = new THREE.DirectionalLight('#fff7ec', 2.5); this.sunDir = new THREE.Vector3(.20, 1, .15).normalize();
     if (R.shadowMap.enabled) { this.sun.castShadow = true; const sh = this.sun.shadow, ms = this.qualityKey === 'high' ? 2048 : this.qualityKey === 'low' || MOBILE ? 1024 : 1536; sh.mapSize.set(ms, ms); sh.radius = 2.4; sh.bias = -.0003; sh.normalBias = .03; Object.assign(sh.camera, { near: 20, far: 100, left: -13, right: 13, top: 13, bottom: -13 }); sh.camera.updateProjectionMatrix(); }
+    // (the broadcast picture's follow spot: a light of its own, whose shadow leans across the boards)
+    HALL.uSpotOwn.value = this.tv ? 1 : 0; HALL.uTunRun.value.set(0, 0); if (this.tv) { const S = this.spot = new THREE.SpotLight('#fff3e0', 0, 60, .15, .7, 2); S.castShadow = true; S.shadow.mapSize.set(1024, 1024); S.shadow.radius = 3; S.shadow.bias = -.0004; S.shadow.normalBias = .02; S.shadow.camera.near = 9; S.shadow.camera.far = 34; this.scene.add(S, S.target); }
     this.scene.add(this.sun, this.sun.target); RIDER_RIM.value.set('#fff1dc').multiplyScalar(.10);
 
     // the light that has gone round the hall (not on Light and phones: four more lookups for every pixel)
@@ -245,11 +247,25 @@ export class VelodromeWorld {
     const pc = A?.pacer?.(); K.pacer.set(pc ? pc.pos * this.k : null);
     this._ridden = (this._ridden || 0) + Math.max(0, (src.speed || 0) * dt); K.trail.update(this.p * this.k, this._ridden, A?.trail?.() ?? null);
     // the light eases to what the session asks for
-    let want; try { want = showFor({ ...(A?.session?.() || {}), ...(this._mood === 'spot' ? { test: true } : {}) }); } catch { want = SHOW.calm; } this.want = want.mood; easeShow(this.show, want, step);
+    let want, now = {}; try { now = A?.session?.() || {}; want = showFor({ ...now, ...(this._mood === 'spot' ? { test: true } : {}) }); } catch { want = SHOW.calm; } this.want = want.mood; easeShow(this.show, want, step);
     HALL.uHouse.value = this.show.house; HALL.uSpotK.value = this.show.spot; HALL.uGala.value = this.show.gala; HALL.uHallT.value = (HALL.uHallT.value + step) % 1000; HALL.uHallRider.value.copy(r);
     this.lamp.color.set('#fff0d8').multiplyScalar(.35 + 3.4 * this.show.house); this.boards.uniforms.uLampOn.value = 1;
-    this._cheerT = Math.max(0, (this._cheerT || 0) - dt); const roar = this._cheerT > 0 ? 1 : want.mood === 'last' ? .72 : want.mood === 'test' ? 0 : .05; this.roar += Math.max(-step * .35, Math.min(step * .8, roar - this.roar));
+    this._cheerT = Math.max(0, (this._cheerT || 0) - dt); const roar = this._cheerT > 0 ? 1 : want.mood === 'last' ? .72 : want.mood === 'test' ? 0 : .05 + .5 * (want.heat || 0); this.roar += Math.max(-step * .35, Math.min(step * .8, roar - this.roar));
+    this._tunnel(step, r); this._follow(r, step); K.show.flash(step, () => nextFlash(want, { cheer: this._cheerT > 0, workout: !!now.workout || this._mood === 'spot', off: this.gfx.flashes === false || still() }), this.camera);
     K.show.tick(step, this.show, this._cheerT > 0 ? 1 : 0); K.dress.tick(step); this._life = step;
+  }
+  /** In the tunnel a light runs ahead of you to its far end, and the picture opens a little to the dark: so the finish straight comes up bright as you come out. */
+  _tunnel(dt, r) {
+    const a = r.x * LOWER.x + r.z * LOWER.z, low = Math.abs(r.x * LOWER.rx + r.z * LOWER.rz) < TUNNEL.halfW && r.y < 1.5, dir = Math.sign(trackAt(this.p * this.k).hx * LOWER.x + trackAt(this.p * this.k).hz * LOWER.z) || 1, q = a * dir, L = TUNNEL.halfM, ease = (x, y, v) => { const t = Math.max(0, Math.min(1, (v - x) / (y - x))); return t * t * (3 - 2 * t); };
+    HALL.uTunRun.value.set(a + dir * (5 + 13 * ease(-L - 12, L, q)), low ? dir * ease(-L - 16, -L - 2, q) * (1 - ease(L - 4, L + 6, q)) : 0);
+    const c = this.camera.position, ca = Math.abs(c.x * LOWER.x + c.z * LOWER.z), inside = low && ca < L ? 1 : 0; this.eye = (this.eye || 0) + (inside - (this.eye || 0)) * (1 - Math.exp(-dt / (inside ? .7 : 1.0))); this.pic.m.final.uniforms.uExp.value = LOOK.exp * (1 + .30 * this.eye);
+  }
+  /** The follow spots: two beams from under the roof that meet at you; in the broadcast picture the first is a true light with its shadow. */
+  _follow(r, dt) {
+    const F = this._spots ||= [new THREE.Vector3(), new THREE.Vector3()], to = this._spotAt ||= new THREE.Vector3().copy(r), t = trackAt(this.p * this.k), k = this.show.spot * (1 - (this.eye || 0)); to.lerp(r, to.distanceTo(r) > 12 ? 1 : 1 - Math.exp(-dt * 14));
+    // (ahead on the one side, behind on the other: the bars, the wheels and he himself lie long on the boards)
+    F[0].set(r.x + t.hx * 7 - t.hz * 8, 18.6, r.z + t.hz * 7 + t.hx * 8); F[1].set(r.x + t.hx * 10 + t.hz * 9, 18.6, r.z + t.hz * 10 - t.hx * 9); this.kit.show.follow(to, F, .42 * k * (1 + .5 * this.show.gala));
+    if (this.spot) { this.spot.position.copy(F[0]); this.spot.target.position.set(to.x, to.y + .6, to.z); this.spot.target.updateMatrixWorld(); this.spot.intensity = 1500 * k * (F[0].distanceTo(to) / 21) ** 2; this.spot.shadow.autoUpdate = k > .01; }
   }
   /** The people, once the camera is where it will be. */
   _updateLife() { inView.frame(this.camera); if (this._frames % 20 === 0) for (const r of [this.rider, this.pacer]) dressFor(r?.group, { cast: true });   // (his track bike's parts come in after him)
@@ -291,10 +307,11 @@ export class VelodromeWorld {
     this.pic?.dispose(); this.env?.dispose(); this.crowd?.dispose(); this.infield?.dispose(); this.boards?.dispose(); this.ads?.dispose(); this.sheets?.dispose(); this.live?.dispose(); inView.frame(null);
     this.rider?.dispose?.(); this.pacer?.dispose?.(); this.ghost?.dispose(); this.raceRiders?.dispose();
     for (const k of Object.values(this.kit || {})) k.dispose?.();
-    this.sun?.shadow?.map?.dispose();
+    this.sun?.shadow?.map?.dispose(); this.spot?.shadow?.map?.dispose(); HALL.uSpotOwn.value = 0; HALL.uTunRun.value.set(0, 0);
     teardownWorld(this.renderer, this.scene);
   }
 }
+const still = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 const _a = {}, _b = {}, _c = {}, _t = {};
 
 /** Out of the tunnel and up to the line the wave runs far ahead of you: the roar of the finish straight. */
