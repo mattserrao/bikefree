@@ -54,7 +54,7 @@ def vaults():
     for a, b, kind, col, rib, gap, glow in VAULTS:
         P = profile(kind); step = 3.0; M = np.r_[np.arange(a, b - .5, step), b]; wild = kind == 'rough'; J = {}
         def pt(i, j, m):      # the stone's own unevenness, the same from both its neighbours
-            d, h = P[j]; k = (i, j); J.setdefault(k, (0 if j in (0, len(P) - 1) else (RND.random() - .5) * (.55 if wild else .06), 0 if j == 0 else (RND.random() - .5) * (.4 if wild else .05))); return d + J[k][0], h + J[k][1]
+            d, h = P[j]; k = (i, j); J.setdefault(k, (0 if j in (0, len(P) - 1) else (RND.random() - .5) * (.55 if wild else .06), 0 if j in (0, len(P) - 1) else (RND.random() - .5) * (.4 if wild else .05))); return d + J[k][0], h + J[k][1]
         for sd in (-1, 1):
             J.clear()
             for i, (m0, m1) in enumerate(zip(M, M[1:])):
@@ -69,6 +69,16 @@ def vaults():
             for m in np.arange(a + gap / 2, b - 1.2, gap):
                 if any(x - 1 < m < y + 1 for x, y in SLITS): continue
                 ribs(m, P, rib, glow)
+def collars():      # where one vault meets the next: a ring of cut stone that shuts the step between them, seen from both sides
+    for (a, b, ka, *_), (c0, _b, kb, *_) in zip(VAULTS, VAULTS[1:]):
+        if abs(b - c0) > .5: continue
+        c = cell('tu', at(b)); u = E3(way(b))
+        for kind, e in ((ka, -1), (kb, 1)):
+            P = [(max(0, d - .12), h - (.12 if h > 3 else 0)) for d, h in profile(kind)]
+            for sd in (-1, 1):
+                for (d0, h0), (d1, h1) in zip(P, P[1:]):
+                    o = lambda d, h: (d * 1.5, 2 + (h - 2) * 1.6 if h > 2 else h); q = lambda p, z: c.P(off(b + z, sd * p[0]), height(b) + p[1])
+                    c.look(tuple(-e * np.array(u)), q((d0, h0), -e * .02), q((d1, h1), -e * .02), q(o(d1, h1), -e * .02), q(o(d0, h0), -e * .02), CANT, glow=.10, gloss=CUT)
 def ribs(m, P, col, glow, w=.7, deep=.32):
     c = cell('tu', at(m)); u = E3(way(m)); mid = np.array(c.P(at(m), height(m) + 2.4))
     for sd in (-1, 1):
@@ -120,6 +130,8 @@ def cuts():
             f = side(-sd); lv = [0, .25, .5, .75, 1]
             for i in range(4): band('wl', a, b, sd * (TW + .1), sd * (TW + .1), lambda m, i=i: height(m) + over(m) * lv[i], lambda m, i=i: height(m) + over(m) * lv[i + 1], stone('#a08468', .04), want=f, step=2.5, gloss=RUB)
             band('wl', a, b, sd * TW, sd * TW, lambda m: top(m) - .05, lambda m: top(m) + .95, stone('#c2a688', .03), want=f, step=2.5, gloss=CUT); band('wl', a, b, sd * (TW - .06), sd * (TW + .5), lambda m: top(m) + .95, lambda m: top(m) + .95, PALE, step=2.5); band('wl', a, b, sd * (TW + .42), sd * (TW + .42), lambda m: top(m) - .3, lambda m: top(m) + .95, '#b59c80', want=side(sd), step=2.5); band('wl', a, b, sd * (TW + .42), sd * 15, lambda m: top(m) - .04, lambda m: top(m) - .04, stone('#a39684', .05), step=2.5)
+    for m in (SUNK[0][0], SUNK[0][1], SUNK[1][0], SUNK[1][1]):      # a pier where each wall begins
+        for sd in (-1, 1): c = cell('wl', at(m)); x, y, z = c.P(off(m, sd * (TW + .22)), height(m) - .3); r = rd.right(m); [(q.box(x, y, z, .86, 1.75, .9, '#c2a688', yaw=math.atan2(r[1], r[0]), gloss=CUT), q.box(x, y + 1.75, z, 1.04, .14, 1.08, PALE, yaw=math.atan2(r[1], r[0])), q.lathe(x, y + 1.89, z, [(.34, 0), (.40, .16), (.30, .42), (0, .52)], 8, '#b8845c')) for q in c.m.values()]
     for m, w, col in ((MID0 + 14, 2.6, '#c4a184'), (MID0 + 33, 4.2, '#b87a5a'), (MID0 + 50, 2.2, '#c9b08e'), (UNDER1 + 14, 3.0, '#c4a184')): bridge(m, w, col)
 def bridge(m, w, col, h=None):
     h = over(m) if h is None else h
@@ -174,8 +186,19 @@ def dam():
             for M_ in c.m.values(): M_.quad(c.P((i, j + 20), land.WATER), c.P((i, j), land.WATER), c.P((i + 20, j), land.WATER), c.P((i + 20, j + 20), land.WATER), '#24505a', 0, .9) if False else None
 
 
+def climbers():      # bougainvillea over the rims of the open cuts, marigolds before the second tunnel
+    for a, b, col in ((SUNK[0][0] + 16, UNDER0 - 2, None), (MID0 + 3, MID1 - 3, None), (UNDER1 + 3, SUNK[0][1] - 14, None), (SUNK[1][0] + 16, CANDLE0 - 2, MARI)):
+        for sd in (-1, 1):
+            m = a + RND.random() * 4
+            while m < b:
+                top = height(m) + over(m)
+                if over(m) > 2.2:
+                    for j in range(4): vine(cell('cd', at(m)), off(m + j * .62, sd * (TW - .16)), top + .95, min(over(m) - .8, 1.0 + (2.8 if col is None else 1.6) * RND.random() * (1 - abs(j - 1.5) * .22)), col)
+                m += 5.5 + 5 * RND.random()
+
+
 def kerbs():
-    for sd in (-1, 1): band('wl', CANDLE1, END + 15, sd * 4.0, sd * 7.1, QTOP, QTOP, stone('#a19482', .05), step=2.5); band('wl', CANDLE1, END + 15, sd * 4.0, sd * 4.0, -.05, QTOP, '#c2b49e', want=side(-sd), step=2.5)
+    for sd in (-1, 1): band('wl', CANDLE1, END - 6, sd * 4.0, sd * 7.1, QTOP, QTOP, stone('#a19482', .05), step=2.5); band('wl', END - 6, END + .6, sd * 4.0, sd * 7.1, QTOP + .035, QTOP + .035, stone('#a19482', .05), step=2.5); band('wl', CANDLE1, END + .6, sd * 4.0, sd * 4.0, -.05, QTOP, '#c2b49e', want=side(-sd), step=2.5)
     for a, b, *_ in VAULTS:
         for sd in (-1, 1): band('tu', a, b, sd * 4.0, sd * (TW + 1.7), QTOP, QTOP, stone('#8e8172', .06)); band('tu', a, b, sd * 4.0, sd * 4.0, -.05, QTOP, '#c2b49e', want=side(-sd))
     for a, b in ((SUNK[0][0], UNDER0), (MID0, MID1), (UNDER1, SUNK[0][1]), (SUNK[1][0], CANDLE0)):
@@ -199,6 +222,6 @@ def candles():
 
 
 def build():
-    vaults(); shafts(); mouths(); deck(); cuts(); retaining(); dam(); kerbs(); candles(); A = {}
+    vaults(); collars(); shafts(); mouths(); deck(); cuts(); retaining(); dam(); kerbs(); climbers(); candles(); A = {}
     for k, p in pieces.items(): A[f'{k[0]}{k[1]}_{k[2]}'.replace('-', 'n')] = (p.m[False], p.m[True])
     print('  pieces', len(A), 'triangles near', sum(len(a.I) // 3 for a, _ in A.values()), 'far', sum(len(b.I) // 3 for _, b in A.values())); return A

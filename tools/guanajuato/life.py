@@ -51,10 +51,14 @@ def stand(api):
         for i, m in enumerate(np.arange(a, e, gap)): sd = 1 if i % 2 else -1; free(off(m, sd * 6.0), .3, 5.4) and beside('st_farol', m, sd * 6.0, 'along')
     for i, m in enumerate(np.arange(K(2330), K(3420), 27)): sd = 1 if i % 2 else -1; beside('st_farol', m, sd * 5.05, 'along') if not LOOKOUT - 330 < m < LOOKOUT + 30 or sd > 0 else None
     for i, m in enumerate(np.arange(K(3430), K(7000), 46)): beside('st_farol', m, (1 if i % 2 else -1) * 5.05, 'along')
-    for a, e, gap in ((UNDER0 + 4, MID0 - 2, 11), (MID0 + 6, MID1 - 4, 14), (MID1 + 5, UNDER1 - 2, 11), (SUNK[0][0] + 24, UNDER0 - 6, 14), (UNDER1 + 8, SUNK[0][1] - 20, 14), (CANDLE0 + 4, c_(.30) - 4, 15), (c_(.62) + 6, CANDLE1 - 3, 22)):
+    for a, e, gap in ((UNDER0 + 4, MID0 - 2, 11), (MID0 + 6, MID1 - 4, 14), (MID1 + 5, UNDER1 - 2, 11), (SUNK[0][0] + 24, UNDER0 - 6, 14), (UNDER1 + 8, SUNK[0][1] - 20, 14), (CANDLE0 + 4, c_(.30) - 4, 15), (SUNK[1][0] + 18, CANDLE0 - 3, 9), (c_(.62) + 6, CANDLE1 - 3, 22)):
         for i, m in enumerate(np.arange(a, e, gap)): sd = 1 if i % 2 else -1; beside('tn_lamp', m, sd * (TW - .02), 'road')
     for i, m in enumerate(np.arange(c_(.30) + 6, c_(.62) - 3, 13)): sd = 1 if i % 2 else -1; beside('tn_lamp', m, sd * (TW + 1.55), 'road')
     for i, m in enumerate(np.arange(CANDLE0 + 3, CANDLE1 - 13, 8.5)): w = 1.5 if c_(.30) < m < c_(.62) else 0; beside('tn_glow', m, (1 if i % 2 else -1) * (TW + w - .55), 'road', foot=True)
+    for a, e in ((UNDER0 + 6, MID0 - 4), (MID1 + 6, UNDER1 - 4)):      # the first sunk street keeps the feast too: fewer candles, cut paper under the crown
+        for i, m in enumerate(np.arange(a, e, 12.5)): beside('tn_glow', m, (1 if i % 2 else -1) * (TW - .55), 'road', foot=True)
+        for i, m in enumerate(np.arange(a + 20, e - 8, 34)): put(f'st_papel{i % 3}', at(m), way(m), y=height(m) - 1.6)
+    for i, m in enumerate(np.arange(CANDLE0 - 150, CANDLE0 - 3, 8)): beside('tn_glow', m, (1 if i % 2 else -1) * (TW - .35 if m > SUNK[1][0] + 10 else 6.75), 'road', foot=True)      # (the procession's way is laid with candles, or its people are only shadows)
     # ---- over the street: cut paper in the centre and the market, lamps on wires by the gardens; marigold arches where a chapter begins
     for i, m in enumerate(np.arange(K(118), SUNK[0][0] - 20, 17)): put(f'st_papel{i % 3}' if i % 4 != 3 else 'st_string', at(m), way(m), y=height(m))
     for i, m in enumerate(np.arange(SUNK[0][1] + 30, K(2310), 15)): put(f'st_papel{i % 3}' if i % 3 != 2 else 'st_string', at(m), way(m), y=height(m))
@@ -97,7 +101,7 @@ def stand(api):
             for sd in (-1, 1):
                 for d in ds:
                     q = m + R.uniform(-4, 4); d_ = d + R.uniform(-.8, 1.6); p = off(q, sd * d_); k = R.choice(ks); r = {'fig': 5.2, 'pepper': 4.0, 'oak': 3.4, 'jaca': 4.2}.get(k, 1); look = any(x - 20 < q < y + 20 and s_ == sd for x, y, s_ in OPENED)
-                    if R.random() < thin or look and k[:3] != 'pl_' or not free(p, r * .6, 5.6 + r * .55) or land.LAKE.buffer(2).contains(Point(*p)) or abs(land.ground(*p) - height(q)) > 11: continue
+                    if R.random() < thin or (d < 12 and DAM - 480 < q < DAM + 40) or look and k[:3] != 'pl_' or not free(p, r * .6, 5.6 + r * .55) or land.LAKE.buffer(2).contains(Point(*p)) or abs(land.ground(*p) - height(q)) > 11: continue
                     if k[:3] == 'pl_': put(k, p, (R.uniform(-1, 1), R.uniform(-1, 1)), y=land.ground(*p) + .02, foot=True, scale=R.uniform(.85, 1.25) * (1.7 if k == 'pl_nopal' else 1.3))
                     else: TREES.append((q, sd, d_, k, round(R.uniform(.72, 1.05) * (.8 if d < 9.5 else 1), 2)))
                     claim(p, r * .72); n += 1

@@ -21,7 +21,7 @@ def dress(S):
     S['rocks'] = {'kind': 'granite', 'amount': .3, 'sizeM': 5, 'veg': .3, 'crags': 0}
     S['noGantryM'] = []; S['placeLodM'] = [105, 600]; S['keepClear'] = True; S['viewLanes'] = [{'fromM': 0, 'toM': E, 'widthM': 24}, {'fromM': LOOKOUT - 460, 'toM': LOOKOUT + 120, 'widthM': 90}]
     S['qcAccept'] = [{'check': c, 'fromM': 0, 'toM': E, 'why': 'a town in a ravine: sunk streets, retaining walls and terraces beside the road are models (tools/guanajuato/ways.py, city.py), looked at from the saddle and from above'} for c in ('verge-step', 'verge-wall', 'mesh-coarse', 'road-floating', 'road-in-lake')]
-    S['place'] = []; S['boards'] = []; S['streetFurniture'] = False
+    S['people'] = {'tempC': 22}; S['place'] = []; S['boards'] = []; S['streetFurniture'] = False
     from region_kit import sight
     S['sights'] = [sight(n, *(round(float(v), 6) for v in plan.ll(*p)), topM=t, wideM=w) for n, p, t, w in SIGHTS]
     S['finishView'] = {**{k: v for k, v in FINISH_VIEW.items() if k != 'viewDeg'}, 'bearingDeg': 116, 'side': 'left', 'pushM': 19, 'pushDeg': 50, 'liftM': 5, 'pitchDeg': 5, 'arcM': 5, 'arcUpM': 2, 'clearM': 60}; S['preview'] = {'positionM': LOOKOUT - 60, 'camera': 'chase'}
