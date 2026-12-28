@@ -1,7 +1,8 @@
 """[lasvegas, 28 Dec 2026] The ground plan of Las Vegas: the famous street circuit's own line, one lap counter-clockwise, and an invented city round it. All in metres east (x) and north (y) of a point in the middle of the lap.
 
-  python3 tools/lasvegas/plan.py            length, bends, heights, how near the legs come to each other"""
-import json, math, os
+  python3 tools/lasvegas/plan.py            length, bends, heights, how near the legs come to each other
+  python3 tools/lasvegas/plan.py write      the road into routes/catalog.json (a closed lap, its heights by "ele_ring")"""
+import json, math, os, sys
 import numpy as np
 from scipy.ndimage import gaussian_filter1d
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -9,7 +10,7 @@ LAT0, LON0 = 36.1165, -115.1665; R = 6378137.0; KY = math.pi / 180 * R; KX = KY 
 ll = lambda x, y: (LAT0 + y / KY, LON0 + x / KX)
 xy = lambda la, lo: ((lo - LON0) * KX, (la - LAT0) * KY)
 LAP = 6201.0      # the circuit's official length, in the ride's own metres
-CUT = 1.0         # (set once the road file is written: a point every 10 m cuts the bends a little)
+CUT = 1.00102      # (the road file has a point every 10 m and cuts the bends a little: the plan is drawn that much larger, so the lap that is ridden has the official length)
 _p = np.array([xy(b, a) for a, b in json.load(open(os.path.join(ROOT, 'tools/lasvegas/line.json')))['line']])
 
 
@@ -37,6 +38,20 @@ def _ele(): m, h = np.array(KNOTS).T; return gaussian_filter1d(np.interp(S, m, h
 ELE = _ele(); height = lambda m: float(np.interp(m % END, _S, np.r_[ELE, ELE[:1]]))
 
 
+# ---- the chapters, plan metres, and the great lantern's place
+BACK, LIGHT, SANDS, STRIP, CORNER, HARMON, HOME = 550, 1415, 2120, 3066, 5030, 5135, 5930
+GLOBE = xy(36.1207, -115.1624); LAPS = 3
+
+
+def write():
+    """the road into routes/catalog.json, as text: nothing else in that file is touched"""
+    f = os.path.join(ROOT, 'routes/catalog.json'); T = open(f).read(); pts = [at(m) for m in np.arange(0, END - 2, 3)]; pts.append(L[0]); r6 = lambda p: [round(float(v), 6) for v in ll(*p)]
+    e = {'id': 'lasvegas', 'name': 'Las Vegas', 'park': 'Backstage \u2192 the great lantern \u2192 Sands Avenue \u2192 the Strip \u2192 Harmon Avenue, Las Vegas, Nevada', 'file': 'routes/parks/lasvegas.gpx', 'outAndBack': False, 'lapLoop': True, 'raceLaps': LAPS, 'expectedKm': [6.0, 6.4],
+         'routing': {'profile': 'fastbike', 'expect_km': [6.0, 6.4], 'keepLoops': True, 'waypoints': [r6(L[0])] * 2, 'profile_opts': {}, 'jogDeg': 120, 'pois': {n: r6(at(m)) for n, m in (('Backstage', BACK), ('The great lantern', 1950), ('The Strip', STRIP), ('Harmon Avenue', HARMON))},
+                     'legs': [{'by': 'line', 'waypoints': [[round(float(v), 7) for v in ll(*p)] for p in pts]}], 'ele_ring': [[i * 10, round(height(i * 10 / RIDE), 2)] for i in range(int(LAP / 10) + 1)] + [[LAP, round(height(0), 2)]]}, 'scene': 'routes/scenes/lasvegas.json'}
+    T = '\n'.join(q for q in T.split('\n') if not q.startswith('  {"id":"lasvegas"')); k = T.index('  {"id":"monaco"'); open(f, 'w').write(T[:k] + '  ' + json.dumps(e, separators=(',', ':'), ensure_ascii=False) + ',\n' + T[k:])
+
+
 if __name__ == '__main__':
     print('lap', round(END, 1), 'plan m =', round(END * RIDE, 1), 'ride m;  start', [round(v, 5) for v in ll(*L[0])], 'heading', round(heading(0)))
     h = np.unwrap(np.arctan2(*(np.roll(L, -2, 0) - np.roll(L, 2, 0)).T)); k = np.gradient(h); c = np.abs(k); c[:3] = c[-3:] = 0
@@ -49,3 +64,4 @@ if __name__ == '__main__':
         if j: q = min(j, key=lambda x: np.hypot(*(L[x] - L[i]))); near.append((i, q, round(float(np.hypot(*(L[q] - L[i]))))))
     print('legs within 60 m of each other:', near[:12])
     g = np.gradient(ELE) / (END / N); print('heights', ELE.min().round(1), ELE.max().round(1), 'climb a lap', round(np.maximum(0, np.diff(np.r_[ELE, ELE[:1]])).sum(), 1), 'steepest %', round(np.abs(g).max() * 100, 2), 'first/last', round(height(0), 2), round(height(END), 2))
+    if 'write' in sys.argv: write()
