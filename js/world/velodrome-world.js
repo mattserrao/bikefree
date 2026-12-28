@@ -52,7 +52,7 @@ export class VelodromeWorld {
     this.qualityKey = ['low', 'balanced', 'high'].includes(opts.quality) ? opts.quality : MOBILE ? 'low' : 'balanced';
     this.startQuality = this.qualityKey;
     // [velodrome broadcast, 28 Dec 2026] the broadcast picture, a setting of its own for strong computers (js/app/pause-graphics.js): true reflections, the great screens live, a second spotlight with its shadow
-    this.tv = !!opts.broadcast && this.qualityKey === 'high' && !MOBILE;
+    this.asked = !!opts.broadcast; this.slow = false; this.tv = this.asked && this.qualityKey === 'high' && !MOBILE;
     this.weatherKey = 'clear'; this.timeKey = 'indoor';
     this.p = 0; this.crank = 0; this.running = false; this.source = null; this.pacerSource = null; this.ghostSource = null;
     this.gfx = {}; this.k = base.trackScale || 1; this.show = { ...SHOW.calm }; this.roar = 0; this.pics = 0;
@@ -132,7 +132,7 @@ export class VelodromeWorld {
   stop() { this.running = false; cancelAnimationFrame(this._raf); }
   renderOnce() { const r = this.running; this.running = true; this._frame(performance.now()); this.running = r; cancelAnimationFrame(this._raf); }
   readiness() {
-    const steps = [{ key: 'arena', label: 'Arena', p: !this._built ? 0 : this._light === 'loading' ? .6 : 1 }, { key: 'riders', label: 'Rider', p: this._riderModel !== 'loading' ? 1 : 0 }].map((s) => ({ ...s, done: s.p >= 1 }));
+    const steps = [{ key: 'arena', label: 'Arena', p: !this._built ? 0 : this._light === 'loading' || this._cars === 'loading' ? .6 : 1 }, { key: 'riders', label: 'Rider', p: this._riderModel !== 'loading' ? 1 : 0 }].map((s) => ({ ...s, done: s.p >= 1 }));
     return { ready: steps.every((s) => s.done), failed: !this._built, progress: steps.reduce((a, s) => a + s.p, 0) / steps.length, steps };
   }
   togglePerf(on, place) {
@@ -162,7 +162,7 @@ export class VelodromeWorld {
     this._lastDraw = now; this._frames = (this._frames || 0) + 1;
     this.perf?.begin(now);
     const dt = Math.min(1, (now - this._last) / 1000); this._last = now;
-    this.governor?.sample(dt * 1000, dt, true);
+    this.governor?.sample(dt * 1000, dt, true); if (this.tv && !this.slow) this._watch(dt);
     const src = this.source ? this.source() : { pos: 0, speed: 0, cadence: 0 };
     const total = this.route.total || LAP_M;
     // (the lap wraps: the follow works on the unwrapped distance, then wraps)
@@ -254,6 +254,8 @@ export class VelodromeWorld {
     this._tunnel(step, r); this._follow(r, step); K.show.flash(step, () => nextFlash(want, { cheer: this._cheerT > 0, workout: !!now.workout || this._mood === 'spot', off: this.gfx.flashes === false || still() }), this.camera);
     K.show.tick(step, this.show, this._cheerT > 0 ? 1 : 0); K.dress.tick(step); this._life = step;
   }
+  /** The broadcast picture on a computer it is too much for: fewer than some 45 frames a second for most of eight seconds and the costly parts stand still, for this ride: the mirror and the live screens. */
+  _watch(dt) { if (document.hidden || dt > .25 || this._preload || this.gfx?.fps === 30 || this._frames < 240) { this._late = 0; return; } this._late = Math.max(0, (this._late || 0) + (dt > .0222 ? dt : -dt * 1.5)); if (this._late < 8) return; this.slow = true; this.boards.still = true; if (this.live) this.live.still = true; this.log('3d', 'Velodrome: frames run slow, the broadcast picture eased', 'info'); }
   /** In the tunnel a light runs ahead of you to its far end, and the picture opens a little to the dark: so the finish straight comes up bright as you come out. */
   _tunnel(dt, r) {
     const a = r.x * LOWER.x + r.z * LOWER.z, low = Math.abs(r.x * LOWER.rx + r.z * LOWER.rz) < TUNNEL.halfW && r.y < 1.5, dir = Math.sign(trackAt(this.p * this.k).hx * LOWER.x + trackAt(this.p * this.k).hz * LOWER.z) || 1, q = a * dir, L = TUNNEL.halfM, ease = (x, y, v) => { const t = Math.max(0, Math.min(1, (v - x) / (y - x))); return t * t * (3 - 2 * t); };
@@ -294,7 +296,7 @@ export class VelodromeWorld {
     stands(g, solid); this.sheets = banners(g, { low }); this.lamp = shell(g, { low }).lamp; g.add(floor(ads));
     const T = this.boards = boards({ low, ads, tv: this.tv, screens: SCREENS.map((q) => ({ ...q, map: scr.map })) }); g.add(T.mesh, this._barrier = barriers(ads)); if (low) this._barrier.castShadow = false;   // (Light and phones: the riders' shadows alone)
     const B = new Build(); bridge(B); g.add(B.mesh(body, 'velodrome-bridge'));
-    this.crowd = new HallCrowd(g, { quality: low ? 'low' : this.qualityKey, renderer: this.renderer }); this.infield = new Infield(g, ads, { quality: low ? 'low' : this.qualityKey });
+    this.crowd = new HallCrowd(g, { quality: low ? 'low' : this.qualityKey, renderer: this.renderer }); this.infield = new Infield(g, ads, { quality: low ? 'low' : this.qualityKey }); if (this.infield.ready) { this._cars = 'loading'; this.infield.ready.then(() => { this._cars = 'ok'; }); }
     // [1.5.0] the arena's kit: markings, the screens, the lap board, the pacer lights, the power trail, flags and banners; the show's light
     const lb = lapBoard(), pl = pacerLights(), trail = powerTrail(), dress = dressing(), show = lightShow({ low }), gate = portal(); this.kit = { screen: scr, lapBoard: lb, pacer: pl, trail, dress, show, portal: gate };
     g.add(markings(), scr.group, lb.group, pl.mesh, trail.mesh, dress.group, show.group, gate.mesh); dress.set({}); this._solid = [solid, body];

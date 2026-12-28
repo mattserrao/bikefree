@@ -8,6 +8,7 @@ import { indoor } from '../../engine/indoor.js';
 import { ringAt, RING, RING_M, standBase, LOWER, UPPER, TUNNEL, LOOP_X } from '../../velodrome/ring.js';
 import { TRACK } from '../../velodrome/track.js';
 import { SECTORS, aisle } from './hall.js';
+import { PENS, inPen, PEN_PITCH } from '../../velodrome/pens.js';
 import { fanSheets, cardGeometry, CARD_V, CARD_F } from './crowd-cards.js';
 
 const rng = (s) => () => { s |= 0; s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
@@ -32,6 +33,8 @@ export function seats({ low = false } = {}) {
   for (let k = 0; k < (low ? 380 : 980); k++) { const a = r() * 6.2832, R = 11.2 + 15.5 * Math.sqrt(r()); more(-LOOP_X + Math.cos(a) * R, Math.sin(a) * R, 0, Math.atan2(-Math.cos(a), -Math.sin(a)), 1, 'west', a); }
   // six steps against the foot of the bridge's ramps, over the points of both loops: they look across to the lower straight
   for (const e of [-1, 1]) for (let k = 0; k < FOOT.rows; k++) for (let t = FOOT.from; t < FOOT.to; t += low ? .95 : .66) { if (t % 13 < 1.1 || r() < .10) continue; const p = foot(e, t, k + .35); out.push({ x: p.x, y: .30 + (FOOT.rows - 1 - k) * FOOT.rise, z: p.z, yaw: Math.atan2(p.fx, p.fz) + (r() - .5) * .3, stand: r() < .15 ? 1 : 0, row: 9, zone: e < 0 ? 'finish' : 'back', sector: SECTORS + (e < 0 ? 9 : 10) }); }
+  // the pens inside the track, on their feet at the fence (js/velodrome/pens.js)
+  if (!low) for (const p of PENS) for (let k = 0; k < p.rows; k++) for (let a = -p.w / 2 + .3 + (k & 1) * .3; a < p.w / 2 - .2; a += .66) { if (r() < .07 + k * .06) continue; const [x, z] = inPen(p, a + (r() - .5) * .16, -.45 - k * PEN_PITCH - r() * .16); out.push({ x, y: 0, z, yaw: p.yaw + (r() - .5) * .5, stand: 1, row: 1 + k, zone: p.side > 0 ? 'east' : 'west', sector: SECTORS + (p.side > 0 ? 11 : 13) + (p.z < 0 ? 0 : 1) }); }
   return out;
 }
 /** The steps at the foot of the ramps: e −1 on the climb (the east loop), +1 on the way down (the west); t metres from the crossing, k rows out from the ramp. */
@@ -116,7 +119,7 @@ export class HallCrowd {
         vertex: `transformed = hcP; { float s = vWho = aWho.x; vTop = aShirt; vLegs = ${pick(LEGS, 31.7)}; vSkin = ${pick(SKIN, 13.7)}; vHair = ${pick(HAIR, 23.1)}; }`, pars: `uniform sampler2D uWho, uWay; varying vec3 vLoc; varying float vWho; flat varying vec3 vTop, vLegs, vSkin, vHair; flat varying vec2 vCell; flat varying float vYaw; varying vec2 vOn;\n${CLOTH}`, surface: CARD_F }); }
     const cloth = (f, at) => { const q = this.figures[f], g = new THREE.InstancedBufferGeometry(); g.index = q.index; for (const k of ['position', 'normal', 'aPart']) if (q.attributes[k]) g.setAttribute(k, q.attributes[k]); ['aAt', 'aShirt', 'aWho'].forEach((k, i) => g.setAttribute(k, at[i])); return g; }, arrays = (n) => [new Float32Array(n * 4), new Uint8Array(n * 3), new Float32Array(n * 3)], attrs = ([A, S, W], u) => [[A, 4, false], [S, 3, true], [W, 3, false]].map(([a, k, norm]) => { const q = new THREE.InstancedBufferAttribute(a, k, norm); if (u) q.setUsage(THREE.DynamicDrawUsage); return q; });
     const show = (g, f) => { const m = new THREE.Mesh(g, this.mats[f]); m.name = 'velodrome-crowd'; m.matrixAutoUpdate = false; group.add(m); return m; };
-    this.parts = []; const by = Array.from({ length: SECTORS + 11 }, () => []); for (const p of P) by[p.sector].push(p);
+    this.parts = []; const by = Array.from({ length: SECTORS + 15 }, () => []); for (const p of P) by[p.sector].push(p);
     // the two far levels: a drawing for each piece of the stands
     for (const L of by) { if (!L.length) continue; const D = arrays(L.length), [A, S, W] = D, box = new THREE.Box3(), v = new THREE.Vector3();
       L.forEach((p, i) => { p.seed = r(); const h = .93 + .14 * r(); A.set([p.x, p.y, p.z, p.yaw], i * 4); C.set(SHIRTS[p.zone][Math.floor(r() * SHIRTS[p.zone].length)]); const k = .8 + .3 * r(); S.set([C.r, C.g, C.b].map((q) => Math.min(255, Math.round(q * k * 255))), i * 3); W.set([p.seed, h, p.stand], i * 3); box.expandByPoint(v.set(p.x, p.y, p.z)); });

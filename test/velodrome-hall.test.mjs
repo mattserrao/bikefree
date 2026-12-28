@@ -2,8 +2,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ringAt, barrierH, standBase, wallZ, roofY, underBridge, RING, TUNNEL, LOOP_X } from '../js/velodrome/ring.js';
-import { showFor, easeShow, SHOW } from '../js/velodrome/show.js';
+import { showFor, easeShow, nextFlash, heatOf, FLASH, SHOW } from '../js/velodrome/show.js';
 import { trackAt, surfaceAt, TRACK, LAP_M, BRIDGE_S } from '../js/velodrome/track.js';
+import { PENS, inPen, PEN_PITCH } from '../js/velodrome/pens.js';
 import { seats, INNER, FOOT, foot, LEVELS, NEAR_MAX, SLACK } from '../js/world/velodrome/crowd.js';
 
 test('the ring closes round the hall, always as far outside the track as it says', () => {
@@ -33,4 +34,16 @@ test('the light: calm in the warm-up, down in the hard steps, the full show on t
   assert.equal(showFor({ togo: 1 }).mood, 'last'); assert.equal(showFor({ togo: 3, event: true }).mood, 'steady'); assert.equal(showFor({ workout: true, test: true, share: 1 }).mood, 'test');
   const now = { ...SHOW.calm }; let t = 0, most = 0; while (now.gala < 1 && t < 60) { const g = now.gala; easeShow(now, showFor({ togo: 1 }), 1 / 60); most = Math.max(most, now.gala - g); t += 1 / 60; }
   assert.ok(t > 4 && t < 6, `${t} s`); assert.ok(most < .02); easeShow(now, SHOW.calm, 5); assert.ok(now.gala > .75, 'a long frame is no jump');
+});
+// [velodrome broadcast, 28 Dec 2026]
+test('lap by lap the hall builds towards the last lap, never past it', () => {
+  assert.equal(heatOf(10, 10), 0); assert.equal(heatOf(1, 10), 1); assert.equal(heatOf(null, null), 0); assert.equal(heatOf(1, 1), 0);
+  let was = -1; for (let togo = 12; togo > 1; togo--) { const w = showFor({ togo, laps: 12, event: true }); assert.ok(w.gala >= was && w.gala < SHOW.last.gala && w.house >= SHOW.last.house); was = w.gala; } assert.equal(showFor({ workout: true, kind: 'erg', share: .7, togo: 3, laps: 12 }).gala, 0);
+});
+test('camera lights: last lap and records alone, never in a workout or when switched off, never more than three in a second', () => {
+  assert.equal(nextFlash(showFor({ togo: 3 })), null); assert.equal(nextFlash(showFor({ togo: 1 }), { workout: true }), null); assert.equal(nextFlash(showFor({ togo: 1 }), { off: true }), null);
+  for (const r of [0, .5, 1]) for (const cheer of [false, true]) { const g = nextFlash(showFor({ togo: 1 }), { cheer }, r); assert.ok(g >= FLASH.gapS && Math.floor(1 / g) + 1 <= FLASH.most, `${g} s`); assert.ok(g > FLASH.lastS * 2, 'never two together'); }
+});
+test('the pens inside the track: clear of the boards and of the warm-up lane', () => {
+  const T = []; for (let s = 0; s < LAP_M; s += 1) T.push(trackAt(s)); for (const p of PENS) for (const r of [-p.w / 2, 0, p.w / 2]) for (const f of [0, -p.rows * PEN_PITCH]) { const [x, z] = inPen(p, r, f), d = Math.min(...T.map((t) => Math.hypot(t.x - x, t.z - z))); assert.ok(d > 11.6, `${d.toFixed(1)} m`); }
 });

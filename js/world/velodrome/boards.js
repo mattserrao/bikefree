@@ -78,7 +78,7 @@ ${tv ? MIRROR_GLSL : ''}`,
         glow = M * F + spill * alb; }` });
   const mesh = new THREE.Mesh(trackGeometry(), m); mesh.name = 'velodrome-track'; mesh.receiveShadow = true; mesh.matrixAutoUpdate = false; return { mesh, uniforms: u,
     /** After each picture: what the next one's boards mirror. pic: js/engine/post.js Picture. */
-    seen(pic, cam) { if (!tv) return; const ok = !pic.noAO && pic.d; MIRROR.uPrevOn.value = ok ? 1 : 0; if (!ok) return; MIRROR.uPrev.value = pic.d[0].texture; MIRROR.uPrevSoft.value = pic.u[1].texture; MIRROR.uPrevZ.value = pic.a[0].texture; MIRROR.uPrevVP.value.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); },
+    seen(pic, cam) { if (!tv) return; const ok = !this.still && !pic.noAO && pic.d; MIRROR.uPrevOn.value = ok ? 1 : 0; if (!ok) return; MIRROR.uPrev.value = pic.d[0].texture; MIRROR.uPrevSoft.value = pic.u[1].texture; MIRROR.uPrevZ.value = pic.a[0].texture; MIRROR.uPrevVP.value.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); },
     dispose() { sheet.dispose(); MIRROR.uPrevOn.value = 0; MIRROR.uPrev.value = MIRROR.uPrevSoft.value = MIRROR.uPrevZ.value = null; } };
 }
 

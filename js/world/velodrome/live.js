@@ -35,7 +35,7 @@ export class Live {
   get replay() { return this.play >= 0; }
   /** last: the last lap is on (the tape runs near the line); s: where he is. */
   tick(dt, s, last) {
-    const r = this.w.renderer, w = this.w; this.n++; this.age += dt; if (this.n % 3) return; const step = this.age; this.age = 0;
+    const r = this.w.renderer, w = this.w; this.n++; this.age += dt; if (this.n % (this.still ? 9 : 3)) return; const step = this.age; this.age = 0;
     const was = r.getRenderTarget(), sh = r.shadowMap.autoUpdate, info = r.info.autoReset; r.shadowMap.autoUpdate = false; r.info.autoReset = false;
     if (this.play >= 0) { this.play += step * SLOW * 20; const N = this.full, a = Math.floor(this.play); if (a >= N - 1 + 14) { this.play = -1; this.full = 0; } else { const at = (k) => (this.head - N + Math.min(N - 1, k) + KEPT * 2) % KEPT, u = this.again.uniforms; u.uTape.value = this.tape.texture; u.uA.value = at(a); u.uB.value = at(a + 1); u.uK.value = this.play - a; this._flat(this.again, this.out); } }
     else {

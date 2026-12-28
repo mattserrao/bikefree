@@ -15,6 +15,12 @@ export class Build {
     if (geo.index) for (let i = 0; i < geo.index.count; i++) this.i.push(o + geo.index.getX(i)); else for (let i = 0; i < P.count; i++) this.i.push(o + i);
     geo.dispose(); return this;
   }
+  /** One of the game's own cars (vehicle-models.js, attributes aCar) in a paint: its lacquer, its glass, its lamps. */
+  car(geo, m, paint) {
+    const P = geo.attributes.position, N = geo.attributes.normal, C = geo.attributes.color, A = geo.attributes.aCar, o = this.p.length / 3; _c.set(paint); _m3.getNormalMatrix(m);
+    for (let i = 0; i < P.count; i++) { const t = A.getX(i), f = t < .5 ? [_c.r, _c.g, _c.b] : [1, 1, 1]; _v.fromBufferAttribute(P, i).applyMatrix4(m); _n.fromBufferAttribute(N, i).applyMatrix3(_m3).normalize(); this.p.push(_v.x, _v.y, _v.z); this.n.push(_n.x, _n.y, _n.z); this.c.push(C.getX(i) * f[0], C.getY(i) * f[1], C.getZ(i) * f[2]); this.g.push(t === 10 ? .5 : t === 11 ? .25 : 0); this.k.push(t < .5 ? 4 : t === 2 ? 5 : 0); }
+    for (let i = 0; i < geo.index.count; i++) this.i.push(o + geo.index.getX(i)); return this;
+  }
   /** A box: middle x, y, z; size w (along its own x), h, d; yaw turns it (x towards −z). */
   box(x, y, z, w, h, d, yaw, color, glow = 0) { return this.add(new THREE.BoxGeometry(w, h, d), _M.makeRotationY(yaw).setPosition(x, y, z), color, glow); }
   /** A beam from a to b ([x, y, z]), wide across and high upright. */
@@ -39,6 +45,8 @@ const MADE_GLSL = /* glsl */`/** Grain, brushing, stains: worked out on the spot
     if (k > .5 && k < 1.5) { vec2 g = a.y > .7 ? q.yx : q; float pl = floor(g.x / .19), t = hw21(vec2(pl, floor(g.y / 2.6 + hw21(vec2(pl, 3.)) * 7.))), wave = g.x * 34. + 2.4 * vn2(vec2(g.x * 5., g.y * .7) + t * 9.), ring = vn2(vec2(wave, g.y * 1.3)), fine = vn2(vec2(g.x * 240., g.y * 5.)); float gap = smoothstep(.006 + px, .002, abs(fract(g.x / .19) - .5 > .0 ? (1. - fract(g.x / .19)) * .19 : fract(g.x / .19) * .19));
       c *= 1. + mid * (.30 * (t - .5) + .26 * (ring - .5)) + near * .16 * (fine - .5); c *= 1. - .45 * gap * near; c = mix(c, c * vec3(1.06, .96, .86), mid * (1. - t)); r = mix(r, .46 + .22 * ring, mid); n = normalize(n + near * .05 * vec3(fine - .5, 0., .5 - fine)); }
     else if (k > 1.5 && k < 2.5) { float b = vn2(vec2(q.x * 7., q.y * 330.)); m = .82; r = .30 + .16 * b * near; c *= .92 + .14 * b * near; }
+    else if (k > 4.5) { r = .06; m = .1; c *= .55; }
+    else if (k > 3.5) { r = .16; c *= .96 + .06 * vn2(q * 2.); }
     else if (k > 2.5) { float b = vn2(q * 1.1), d = vn2(q * 5.3 + 7.), f = vn2(q * 90.); c *= 1. + mid * (.30 * (b - .5) + .18 * (d - .5)) + near * .20 * (f - .5); c *= 1. - .30 * mid * smoothstep(.62, .78, vn2(q * 2.1 + 3.)); r = .82 - .2 * b; }
     else { float d = vn2(q * 3.1), f = vn2(q * 60.); c *= 1. + mid * .10 * (d - .5) + near * .06 * (f - .5); float scuff = smoothstep(.55, .05, w.y) * smoothstep(.58, .75, vn2(q * vec2(9., 26.))) * step(a.y, .5); c = mix(c, c * .55, scuff * near * .7); } }`;
 /** The material for them: painted, a little grain so that nothing lies there like plastic. */
