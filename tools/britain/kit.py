@@ -87,7 +87,7 @@ def _beck(seed, w, h, d):      # a boulder of a beck: broken faces with worn edg
         def p(i, j):
             a, b = 2 * math.pi * (i % nu) / nu, math.pi * (j / nv - .5); q = np.array([math.cos(a) * math.cos(b), math.sin(b), math.sin(a) * math.cos(b)]) @ T; k = min([1.] + [c / v for c, v in zip(C, U @ q) if v > .05]); return tuple(np.array([w, h, d]) * q * k + [0, h * .35, 0])
         for j in range(nv):
-            for i in range(nu): a, b, c, e = p(i, j), p(i, j + 1), p(i + 1, j + 1), p(i + 1, j); y = (a[1] + c[1]) / 2 / h; m.quad(a, b, c, e, hue(tint(hue(SLATEL, SLATE, .4 + R.random() * .3), .62 + .34 * min(1, max(0, y + .3))), MOSS, .35 * R.random() ** 3))
+            for i in range(nu): a, b, c, e = p(i, j), p(i, j + 1), p(i + 1, j + 1), p(i + 1, j); y = (a[1] + c[1]) / 2 / h; m.quad(*((a, b, c, e) if j else (b, c, e, a)), hue(tint(hue(SLATEL, SLATE, .4 + R.random() * .3), .62 + .34 * min(1, max(0, y + .3))), MOSS, .35 * R.random() ** 3))      # (j 0: a and e are one place; begun there a face had no normal, and the engine drew it as a white glare)
         return m
     return f
 for _n, _q in {'br_becka': (31, 1.2, .75, .9), 'br_beckb': (32, .8, .55, .75), 'br_beckc': (33, 1.6, .6, 1.1)}.items(): thing(_n, 190, 0)(_beck(*_q))

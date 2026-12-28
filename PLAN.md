@@ -4945,6 +4945,16 @@ Owner: "Create a performance-test branch and work on your suggested fixes 1-4", 
 - `tools/perf/ab.html`: two versions side by side on a real graphics card, drawn in turns, uncapped, with the picture compared.
 - Numbers: Project doc claude/performance-test-results-2026-12-28.md. Not checked: a ride by eye, the Windows PC, a phone.
 
+## v1.173.0 — Hardknott, second round *(branch `treat-hardknott-second-test`)* ✅
+**Goal:** the steepest road in England looks steep and wild: rocky fells, late September, hairpins one can read from the valley.
+- [x] Fells steeper, with 200 sculpted crags, scree and rust-red bracken (`tools/hardknott/steep.py`, `rock_kit.py`, `paint.py`; build: `tools/hardknott/build.sh`); road, distance, climbs and segments stay
+- [x] Every leg of the hairpins on a pale dry-stone wall; a shower crosses the valley and leaves a rainbow over them; three old cars climb ahead of the rider
+- [x] The Roman fort whole again and a cohort marching out; becks in beds of their own; waterfall, slate quarry, charcoal burner, Eskdale's show
+- [x] Boot with its station and a steam train that arrives with the rider, Hardknott and the Scafells behind
+- [x] New, off unless a scene asks: `marchingColumn`, `mailCoach` keys `keys`, `climbs`, `gloss`, `streams[].cutM`, `ground.fell.rust`, trees `sept…`. On every route with Britain's beck stones: no more white glare on them
+- [x] Independent review 25/30 before its points were fixed (was 19)
+- Not checked: real motion, frame rate, sound, a real phone. Phones still show summer planting
+
 ## v1.168.0 — Twelve Apostles, second round *(branch `treat-apostles-test`)* ✅
 **Goal:** the weakest route of the review round (17/30) made worth riding: cliffs and sea at the road, late sun into sunset.
 - [x] The coast brought to the road (`tools/apostles/coastline.py`, `cliffs.py`); the road's line, length and climbs stay
