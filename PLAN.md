@@ -4905,6 +4905,18 @@ Second route of the list. One session, no subagents. Scripts: `tools/london/` (g
 - **New, off unless a scene asks:** `iceBreaks`, `groundMesh.abreast` (no land through the walls of steep stacked legs), `iceTongues[].fineM`, `crackK`, `bandK`, `raceDay.kom[].arch: false`. Black-nosed sheep, marmots, broken granite and a cattle grid in `tools/furka/street_kit.py`.
 - Review 22/30 before its fixes, own score 27/30 after them. **Left:** the falling ice stands out little from the wall behind it, the brook at km 4.9 looks a bit flat, 1.2 km without anything large in the ride check (it does not count the walls).
 
+## v1.169.0 — half the graphics card's work (branch `performance-test`, PR #417, 28 Dec)
+Owner: "Create a performance-test branch and work on your suggested fixes 1-4", measured on his M4 Air with no frame-rate cap: Mount Olympus, Pittsburgh Highlights, the velodrome.
+- **The sun's shadow lookup** (`js/world/render-core.js`): three's loop over the two shadow maps written out, the depth map's one level named. The same samples, the same picture; on Olympus a third of a frame. Every route in the engine has it.
+- **1 Texture filtering:** anisotropy 8 → 4 on High, 2 on Balanced and Light (`LEVEL.aniso`).
+- **2 Smoothing:** left at four samples a pixel. Two saved about 1 ms, but the grass broke into specks and half as much again of it flickered (measured on Olympus at 1.4 km after the owner saw plants flicker on his Intel PC).
+- **Flowers no longer flicker** (`js/engine/lit.js`, twoSided 'plant'): a petal seen from its other side had a normal of no length, so its light was left to chance. In main too. Flickering ground at that spot 0.60 → 0.02 % of the picture.
+- **3 Ground:** a layer is read only where it weighs (second copy of a texture, litter, far woods, town plots, fine rock far off, shore, far slope); each layer's mean is a number, not a dozen reads a pixel (`uMeanA`).
+- **4 Shadows:** the map without its colour layer nobody read (75 MB a frame at High). Drawing the far map every 4th frame was tried and taken back: no gain, and shadows a few frames late.
+- The velodrome is unchanged: nothing of 1–4 gave more than noise there but fewer samples, and it draws at about 140 fps uncapped.
+- `tools/perf/ab.html`: two versions side by side on a real graphics card, drawn in turns, uncapped, with the picture compared.
+- Numbers: Project doc claude/performance-test-results-2026-12-28.md. Not checked: a ride by eye, the Windows PC, a phone.
+
 ## v1.168.0 — Twelve Apostles, second round *(branch `treat-apostles-test`)* ✅
 **Goal:** the weakest route of the review round (17/30) made worth riding: cliffs and sea at the road, late sun into sunset.
 - [x] The coast brought to the road (`tools/apostles/coastline.py`, `cliffs.py`); the road's line, length and climbs stay
