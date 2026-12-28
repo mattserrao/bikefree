@@ -7,7 +7,7 @@ TRACKS = [(3640, 20), (9400, 24), (13920, 30), (14590, 30), (16350, 24)]
 def apply(S, api):
     W, put, row = api['way'], api['put'], api['row']; END, FIN = api['END'], api['FIN']; P = S['place']
     # a white fence for 9 km was most of what there was: only the farms keep it
-    farm = [(1900, 3800), (13560, 15080)]; S['place'] = P = [p for p in P if not (p['asset'] == 'au_fence' and not any(a <= p['atM'] <= b for a, b in farm)) and p['asset'] not in ('au_hay',)]
+    farm = [(3560, 3760), (13560, 15080)]; S['place'] = P = [p for p in P if not (p['asset'] == 'au_fence' and not any(a <= p['atM'] <= b for a, b in farm)) and p['asset'] not in ('au_hay',)]
     S['place'] = P = [p for p in P if not (p['asset'] == 'au_cows' and p['atM'] > 9000)]
     V = S['vegetation']; V['forestDensity'] = .26; V['zones']['town'] = {'norfolk': .5, 'redgum': .5}; V['zones']['bands'] = [{'maxM': 30, 'mix': {'redgum': .55, 'mulga': .1, 'snowgum': .35}}, {'maxM': 9999, 'mix': {'redgum': .4, 'mulga': .3, 'snowgum': .3}}]
     S['treeTileM'] = 640      # (planted rows drawn in larger pieces: a third of the draws)

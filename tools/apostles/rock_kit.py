@@ -13,7 +13,7 @@ from apostles.way import Way
 import vik.rock_kit as V
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); OUT = os.path.join(ROOT, 'models/apostles/rock.bin.gz'); W = Way()
 rgb = lambda h: np.array([int(h[i:i + 2], 16) for i in (1, 3, 5)], float); ST = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((np.asarray(x, float) - a) / (b - a), 0, 1)); mix = lambda a, b, k: a + (b - a) * np.asarray(k)[..., None]
-PALE, GOLD, OCHRE, BROWN, SOIL, WET, TURF, TURF2 = map(rgb, ('#f4e6c4', '#ebcf9a', '#d8ac70', '#a98256', '#a8693f', '#4d4336', '#6f7a37', '#7e853f'))
+PALE, GOLD, OCHRE, BROWN, SOIL, WET, TURF, TURF2 = map(rgb, ('#f4e6c4', '#ebcf9a', '#d8ac70', '#a98256', '#a8693f', '#4d4336', '#a09f56', '#aca25c'))
 
 
 class File(V.File):

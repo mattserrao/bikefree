@@ -3,7 +3,7 @@ import math, re
 from apostles.stacks import STACKS, FALL, ARCHES
 
 # a deck out on every headland: (metre, metres left of the road)
-LOOKOUTS = [(5300, 128), (6120, 152), (6985, 128), (7745, 134), (8545, 150), (9480, 205), (10120, 216), (13480, 132), (15625, 144), (16408, 148)]
+LOOKOUTS = [(5300, 128), (6120, 140), (6985, 122), (7745, 122), (8545, 150), (9480, 190), (10120, 216), (13480, 132), (15625, 122), (16408, 132)]
 
 
 def apply(S, api):
