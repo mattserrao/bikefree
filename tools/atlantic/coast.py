@@ -20,10 +20,14 @@ ISLES = [(17760, -62, 34, 5.5), (18330, 70, 30, 4.5), (20240, 78, 44, 7), (20620
 
 
 def width(W):
+    from atlantic.rock_kit import BACKS
     """how far the skerries reach left and right of the road, metre by metre"""
     out = {}
     for sd, seed in ((-1, 41), (1, 42)):
-        g = np.random.default_rng(seed).standard_normal(len(W.m) // 10 + 9); a = gaussian_filter1d(g, 7); b = gaussian_filter1d(np.random.default_rng(seed + 9).standard_normal(len(g)), 2.4); w = 24 + 11 * a / a.std() + 5 * b / b.std(); w = np.interp(W.m, np.arange(len(g)) * 10., np.clip(w, 13, 58)); w = np.where((W.m > 23140), np.maximum(w, 34 * ST(23140, 23240, W.m)), w); out[sd] = w
+        g = np.random.default_rng(seed).standard_normal(len(W.m) // 10 + 9); a = gaussian_filter1d(g, 7); b = gaussian_filter1d(np.random.default_rng(seed + 9).standard_normal(len(g)), 2.4); w = 24 + 11 * a / a.std() + 5 * b / b.std(); w = np.interp(W.m, np.arange(len(g)) * 10., np.clip(w, 13, 58)); w = np.where((W.m > 23140), np.maximum(w, 34 * ST(23140, 23240, W.m)), w)
+        for m, near, n, h in BACKS:
+            if m > OUT and (near > 0) == (sd > 0): w = np.maximum(w, (abs(near) + 2 * (8.5 + h * 1.1) + 9) * ST(n / 2 + 45, n / 2 + 4, np.abs(W.m - m)))
+        out[sd] = w
     return out
 
 

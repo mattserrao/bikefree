@@ -147865,6 +147865,7 @@
     "js/world/toolbox/city/home-models.js",
     "js/world/toolbox/effects/afloat.js",
     "js/world/toolbox/effects/swell-bursts.js",
+    "js/world/toolbox/life/regional-herds.js",
     "js/world/toolbox/packs/meta.js",
     "js/world/toolbox/roadside/details.js",
     "js/world/toolbox/roadside/road-on.js",

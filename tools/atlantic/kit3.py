@@ -158,4 +158,4 @@ if __name__ == '__main__':
             m, g = f(l); A[k + (f'-lod{l}' if l else '')] = m.out()
             if g is not None and g.P and l == 0: A[k + '-glow'] = f(1)[1].out()
         print(k, [A[k + s]['triangles'] for s in ('', '-lod1', '-lod2')])
-    p = os.path.join(ROOT, 'models/atlantic/village.json'); json.dump({'format': 'bikefree-scenery-1', 'positionScale': SCALE, 'note': 'tools/atlantic/kit3.py', 'assets': A}, open(p, 'w'), separators=(',', ':')); import gzip; print(os.path.getsize(p) // 1024, 'KB', len(gzip.compress(open(p, 'rb').read())) // 1024, 'zipped')
+    p = os.path.join(ROOT, 'models/atlantic/village.json'); json.dump({'format': 'bikefree-scenery-1', 'positionScale': SCALE, 'note': 'tools/atlantic/kit3.py', 'assets': A}, open(p, 'w'), separators=(',', ':')); import gzip; print(os.path.getsize(p) // 1024, 'KB', len(gzip.compress(open(p, 'rb').read(), 9, mtime=0)) // 1024, 'zipped')

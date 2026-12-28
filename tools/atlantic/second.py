@@ -121,7 +121,7 @@ def apply(S, api):
         la, lo = spot(h + b, d); r, m, s, _ = (float(v[0]) for v in W.near(*W.plan(la, lo))); n += 1; S['swellBursts'].append(burst(round(m), r * s, hi, hi * .8, 8, n * .29, puffs=150, sizeM=2.2, gust=[2, -1]))
     S['place'].append(pl('at_mole', W.at(END, 0), h, yAbs=round(W.ele(END), 2), clearM=0)); S['landPaint'] = {'file': 'textures/land/atlantic.webp', 'box': json.load(open(os.path.join(HERE, 'paint.json'))), 'nearM': 4.4}
     # ---- the road's furniture
-    S['bridges'][0].update(joined=True); rail = lambda a, b: {'fromM': a, 'toM': b, 'style': 'wbeam', 'dropM': 1.6, 'openAtBuildingsM': 12, 'joined': True}
+    S['bridges'][0].update(joined=True); rail = lambda a, b: {'fromM': a, 'toM': b, 'style': 'wbeam', 'dropM': 1.6, 'openAtBuildingsM': 12, 'joined': True, 'minRunM': 45}
     S['mountainRoad']['guardwalls'] = [dict(rail(a + 20, b - 20), dropM=2.2) for a, b in COVES] + [rail(a, b) for a, b in ((16996, 17120), (18640, 18804), (19150, 19386), (19786, 19990), (21190, 21294), (21376, 21480))]
     S['poles'].update(side='right', lateralM=12.5, toM=15300); S['paving'] = [q for q in S['paving'] if q['toM'] < OLD_TO or q['fromM'] > 23000]
     S['treeRows'] = [q for q in S['treeRows'] if q['toM'] < OLD_TO and (q['sides'] == 'right' or all((here(m) or 0) > 40 for m in (q['fromM'], q['toM'])))]
