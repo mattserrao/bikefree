@@ -8,7 +8,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from citylib.grid_edit import Grid
 from paine.ground import noise
 from apostles import coastline
-from apostles.stacks import STACKS, ARCHES
+from apostles.stacks import STACKS, ARCHES, where
 from apostles.way import Way
 import vik.rock_kit as V
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); OUT = os.path.join(ROOT, 'models/apostles/rock.bin.gz'); W = Way()
@@ -90,7 +90,7 @@ def around(n, m, sa=1, sk=1, at=0):
 def stacks(F):
     groups = {}; [groups.setdefault(s[4], []).append((i, s)) for i, s in enumerate(STACKS)]
     for name, S in groups.items():
-        P = [W.xz(s[0], s[1]) for _, s in S]; ox, oz = (float(np.mean([p[k] for p in P])) for k in (0, 1)); r = F.rock(f'apostles_{name}_vrachosbeds', ox, oz, reach=6500); V_, C_, I = [], [], [[], [], []]; at = 0
+        P = [where(W, s) for _, s in S]; ox, oz = (float(np.mean([p[k] for p in P])) for k in (0, 1)); r = F.rock(f'apostles_{name}_vrachosbeds', ox, oz, reach=6500); V_, C_, I = [], [], [[], [], []]; at = 0
         for (i, (m, right, H, R, _)), (x, z) in zip(S, P):
             v, c = stack(400 + i, H, R); n, k = v.shape[:2]; v = v + [x - ox, 0, z - oz]; V_.append(v.reshape(-1, 3)); C_.append(c.reshape(-1, 3)); [I[j].append(around(n, k, a, b, at)) for j, (a, b) in enumerate(((1, 1), (2, 2), (4, 4)))]; at += n * k
         F.level(r, np.concatenate(V_), np.concatenate(C_), I=np.concatenate(I[0])); [F.faces(r, np.concatenate(q)) for q in I[1:]]
