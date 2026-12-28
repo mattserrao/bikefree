@@ -10,7 +10,8 @@
 import * as THREE from '../../vendor/three.js';
 import { createRenderer, pixelRatioFor, QualityGovernor, teardownWorld, snapShadowBox } from './render-core.js';
 import { lockedChase, CAMERAS, CHASE, DEFAULT_CAMERA } from './pose.js';
-import { loadRider, RIDER_RIM } from './rider.js';
+import { loadRider as roadRider, RIDER_RIM } from './rider.js';
+import { TrackKit } from './rider-track.js';
 import { wearPlayerKit } from '../kit/current.js';
 import { Picture } from '../engine/post.js';
 import { HALL, setHall, setGrid, loadGrid, dressFor, hallEnvironment, indoor } from '../engine/indoor.js';
@@ -38,6 +39,9 @@ const RIDER_LANE = 0, PACER_LANE = .2;
 export const LEVEL = { low: { samples: MOBILE ? 4 : 2, ao: false, px: MOBILE ? 1.0e6 : 1.4e6 }, balanced: { samples: 4, ao: true, px: 1.8e6 }, high: { samples: 4, ao: true, px: 1e9 } };
 /** The picture's own setting: light held still (no eye that adapts), a little warmth in the lights and blue in the shade. */
 const LOOK = { exp: 1.02, sat: 1.12, con: 1.045, lo: [.96, .99, 1.05], hi: [1.01, 1.0, .985] };
+
+/** Whoever rides here rides a track bike. */
+const loadRider = (o) => roadRider(o).then((r) => { r.setTrackBike(TrackKit); return r; });
 
 export class VelodromeWorld {
   constructor(container, base, opts = {}) {
@@ -247,7 +251,8 @@ export class VelodromeWorld {
     K.show.tick(step, this.show, this._cheerT > 0 ? 1 : 0); K.dress.tick(step); this._life = step;
   }
   /** The people, once the camera is where it will be. */
-  _updateLife() { inView.frame(this.camera); if (this.crowd) this.crowd.busy = !!this.raceRiders;   // (a bunch on the boards costs a lot by itself: the stands go down a level sooner)
+  _updateLife() { inView.frame(this.camera); if (this._frames % 20 === 0) for (const r of [this.rider, this.pacer]) dressFor(r?.group, { cast: true });   // (his track bike's parts come in after him)
+    if (this.crowd) this.crowd.busy = !!this.raceRiders;   // (a bunch on the boards costs a lot by itself: the stands go down a level sooner)
     this.crowd?.tick(this._life || 0, this.camera, this.rider.group.position, this.roar, this.want === 'test' ? .35 : 1, reachAt(this.p * this.k)); this.infield?.tick(this._life || 0, this.camera); }
   _updateCamera(riderPos, flat, fwd, dt) {
     let K = CAMERAS[this.camKey] || CHASE;
