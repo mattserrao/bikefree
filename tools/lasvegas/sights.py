@@ -3,6 +3,7 @@ import math
 import numpy as np
 from circuit import parts
 from .forms import *
+from monaco.forms import mound, flowers
 from .resorts import slab, doors, _bar
 from .resorts2 import prism, PI
 
@@ -56,6 +57,67 @@ def garland(far):
     m = M(66); [m.lathe(s * 8.3, 0, 0, [(.16, 0), (.10, 7.6)], 6, '#4a3a5c') for s in (-1, 1)]; y = lambda x: 6.4 + 1.2 * (x / 8.3) ** 2; P = [(x, y(x), 0) for x in np.linspace(-8.3, 8.3, 11)]; [_bar(m, a, b, .05, '#3a3040') for a, b in zip(P, P[1:])]
     for i, x in enumerate(np.linspace(-7, 7, 9)): c = ['#ffb050', '#ff7a5a', '#c88cff'][i % 3]; k = .8 + .25 * (i % 2); m.lathe(x, y(x) - 1.15 * k, 0, [(.10, 0), (.30 * k, .2 * k), (.36 * k, .5 * k), (.30 * k, .8 * k), (.10, 1.0 * k)], 6 if far else 10, tint(c, .8), .5)
     return m
+def _bed(i, cols, neon):
+    @thing(f'gd_bed{i}', 13, 5, 520, glow=[10, '#ffc890', .5, 0])
+    def f(far):
+        """a long planted bed on a forecourt: a low wall to sit on, grasses, flowers, three trees like open hands, a line of light along the foot"""
+        m = M(150 + i); Q = [(6.2 * math.copysign(abs(math.cos(a)) ** .6, math.cos(a)), 2.2 * math.copysign(abs(math.sin(a)) ** .6, math.sin(a))) for a in np.linspace(0, 2 * PI, 13 if far else 25)]
+        for (a, b), (c, d) in zip(Q, Q[1:]): m.quad((c, 0, d), (a, 0, b), (a, .62, b), (c, .62, d), '#c8a890', .10, both=True); m.quad((a, .62, b), (c, .62, d), (c * .93, .62, d * .84), (a * .93, .62, b * .84), '#e0c8b0', .16, both=True)
+        m.poly3 = None; [m.quad((Q[j][0] * .93, .55, Q[j][1] * .84), (Q[j + 1][0] * .93, .55, Q[j + 1][1] * .84), (0, .68, 0), (0, .68, 0), '#6a5044', .05, both=True) for j in range(len(Q) - 1)]
+        for j in range(9 if far else 15): x = -5.0 + 10 * j / (8 if far else 14); z = .95 * math.sin(j * 2.4); r = .62 + .16 * math.sin(j * 1.3); mound(m, x, .85, z, r, 12 if far else 22, ('#5c8a58', '#6f9c66', '#4c7a50', '#86a878'), .85, .7); (j % 2 or True) and flowers(m, x, .85, z, r, 7 if far else 14, cols, .17, .85, -.1, lite=True)
+        for x in (-3.4, .2, 3.6):
+            m.lathe(x, .5, 0, [(.16, 0), (.10, 1.7), (.08, 2.6)], 6, '#7a5c48')
+            for q in range(5): a = 2 * PI * q / 5 + x; _bar(m, (x, 2.6, 0), (x + 1.0 * math.cos(a), 3.6, 1.0 * math.sin(a)), .10, '#7a5c48'); mound(m, x + 1.0 * math.cos(a), 3.85, 1.0 * math.sin(a), .72, 9 if far else 15, cols if i == 1 else ('#6f9c66', '#86a878', '#5c8a58', '#9cb888'), .7, .7)
+            m.bulbs([(x + 1.1 * math.cos(a), 3.35, 1.1 * math.sin(a)) for a in np.linspace(0, 2 * PI, 9)], '#ffe0a8', .8, .08, GLIMMER)
+        m.tube([(a * 1.01, .10, b * 1.02) for a, b in Q], neon, .07, STILL); return m
+for i_, q_ in enumerate(((('#f0a040', '#f4c860', '#e87850'), AMBER), (('#e878a8', '#f4a8c4', '#d85890'), PINK), (('#8c7ce0', '#b0a4f0', '#70c8d8'), AQUA))): _bed(i_, *q_)
+@thing('hm_joshua', 4, 3, 620)
+def joshua(far):
+    """a Joshua tree: a rough stem that forks and forks, a ball of blades at every end"""
+    m = M(160); R = np.random.default_rng(4)
+    def grow(p, a, b, l, w, k):
+        q = (p[0] + l * math.sin(a) * math.cos(b), p[1] + l * math.cos(a), p[2] + l * math.sin(a) * math.sin(b)); _bar(m, p, q, w, '#8a7258')
+        if k == 0:
+            for j in range(10 if far else 18): t = 1 - 1.6 * (j + .5) / (10 if far else 18); c = math.sqrt(max(0, 1 - t * t)); e = 2.4 * j; d = (c * math.cos(e), t, c * math.sin(e)); u = (-math.sin(e) * .15, 0, math.cos(e) * .15); m.quad((q[0] - u[0], q[1], q[2] - u[2]), (q[0] + u[0], q[1], q[2] + u[2]), (q[0] + d[0] * .95, q[1] + d[1] * .95, q[2] + d[2] * .95), (q[0] + d[0] * .94, q[1] + d[1] * .94, q[2] + d[2] * .94), ('#7c9464', '#9ab47c')[j % 2], .10, both=True)
+        else: [grow(q, a * .4 + .55 + .2 * R.random(), b + s * 1.5 + R.uniform(-.4, .4), l * .78, w * .78, k - 1) for s in ((-1, 1) if k < 3 else (-1.2, .3, 1.6))]
+    grow((0, 0, 0), .05, 0, 1.7, .42, 3); return m
+@thing('sd_road', 10, 86, 900)
+def side_road(far):
+    """a side street that runs off between the houses: asphalt, kerbs, lane marks, lamps, and at its mouth a striped gate shut for the evening"""
+    m = M(161); m.quad((4.2, .06, 0), (-4.2, .06, 0), (-4.2, .06, 86), (4.2, .06, 86), '#3c3b40', 0, .2); [m.box(s * 4.5, 0, 43, .6, .16, 86, '#c8baa8') for s in (-1, 1)]; [m.quad((.09, .075, z), (-.09, .075, z), (-.09, .075, z + 3), (.09, .075, z + 3), '#e8e2d6', .06) for z in range(6, 84, 8)]
+    m.box(0, .75, -.4, 8.6, .28, .14, '#f0e6d8', .2); [m.box(x, .74, -.41, .7, .30, .16, '#e8743c', .25) for x in (-3.4, -1.7, 0, 1.7, 3.4)]; [m.box(x, 0, -.4, .3, 1.1, .3, '#5a4c54') for x in (-4.2, 4.2)]; m.lathe(4.2, 1.1, -.4, [(.02, 0), (.14, .05), (.14, .22), (.02, .3)], 6, '#ffb050', .95)
+    for z in (14, 38, 62):
+        for s in (-1, 1): m.box(s * 5.3, 0, z + 6 * (s > 0), .14, 5.2, .14, '#2c2a34'); m.box(s * 4.7, 5.1, z + 6 * (s > 0), 1.4, .12, .24, '#2c2a34'); m.box(s * 4.2, 4.98, z + 6 * (s > 0), .6, .12, .3, '#ffe0a8', .95)
+    for z, c in ((22, '#c8485c'), (29, '#e8e2d6'), (50, '#46848c')): m.box(-3.2, .35, z, 1.7, .62, 4.2, c, .04, .4); m.box(-3.2, .95, z + .2, 1.5, .5, 2.1, '#26323c', 0, .7); [m.box(-3.2 + x, .06, z + q, .2, .6, .6, '#1c1d20') for x in (-.8, .8) for q in (-1.3, 1.3)]; [m.box(-3.2 + x, .6, z - 2.12, .3, .14, .04, '#ffeccc', .9) for x in (-.55, .55)]
+    return m
+def _arcade(i, col, c2, neon):
+    @thing(f'lk_arcade{i}', 44, 9, 1300, glow=[24, '#ffb890', .6, 0])
+    def f(far):
+        """a lit arcade on the lake's far shore: seven round arches with warm light behind, a terrace over them, lanterns along the roof"""
+        m = M(170 + i); m.box(0, 0, 5, 44, 9.6, 8, col, .10); m.box(0, 9.6, 4.6, 45, .7, 9.4, tint(col, 1.15), .12); m.box(0, 0, -.6, 45, .5, 2.4, '#c8b09c', .1)
+        for k in range(7):
+            x = -18.6 + 6.2 * k; q = [(x + 2.1, .5), (x + 2.1, 5.2)] + [(x + 2.1 * math.cos(a), 5.2 + 2.1 * math.sin(a)) for a in np.linspace(.3, PI - .3, 5 if far else 8)] + [(x - 2.1, 5.2), (x - 2.1, .5)]; m.poly(q, .94, ('#ffd9a0', '#ffc884')[k % 2], .85); m.tube([(a, b, .86) for a, b in q], neon, .10, WAVE, k / 7, .02); m.box(x + 3.1, 0, .5, .7, 9.6, .9, tint(col, 1.12), .12); m.lathe(x, 10.3, 2.2, [(.3, 0), (.5, .3), (.5, 1.3), (.1, 1.8)], 6, c2, .85)
+            if not far: m.box(x, .5, .8, .18, 6.6, .12, tint(col, .8)); m.box(x, 4.2, .8, 4.0, .16, .12, tint(col, .8))
+        m.bulbs([(-22, 9.5, .3), (22, 9.5, .3)], '#ffe6b8', 1.0, .14, RUN); return m
+_arcade(0, '#8c4a78', '#ffc070', PINK); _arcade(1, '#3c6a94', '#8ff0e0', AQUA)
+@thing('bg_6', 26, 26, 2600)
+def round_tower(far):
+    """a plain round tower behind the Strip: lit floors between dark bands, two rings of light at the top"""
+    m = M(180); R = np.random.default_rng(6); n = 12 if far else 20; H = 82; r = 12; m.lathe(0, 0, 13, [(r, 0), (r, H), (r * .8, H + 2), (r * .8, H + 7), (.1, H + 7.2)], n, '#3a4668', .05); m.lathe(0, 0, 13, [(r + .1, .5), (r + .1, 5)], n, '#ffdca8', .7)
+    for y in np.arange(8, H - 3, 7.2 if far else 3.6):
+        for i in range(n):
+            if R.random() < .58: a, b = 2 * PI * (i + .1) / n, 2 * PI * (i + .8) / n; q = r + .12; m.quad((q * math.cos(b), y, 13 + q * math.sin(b)), (q * math.cos(a), y, 13 + q * math.sin(a)), (q * math.cos(a), y + 1.9, 13 + q * math.sin(a)), (q * math.cos(b), y + 1.9, 13 + q * math.sin(b)), WARM[int(R.integers(4))], .6, both=True)
+    [m.tube([(rr * math.cos(a), y, 13 + rr * math.sin(a)) for a in np.linspace(0, 2 * PI, 17)], c, .22) for rr, y, c in ((r + .3, H, VIOLET), (r * .8 + .3, H + 6.6, PINK))]; return m
+@thing('bg_7', 34, 18, 2600)
+def sail_tower(far):
+    """a plain tower with a roof like a sail: tall on one side, low on the other"""
+    m = M(181); R = np.random.default_rng(7); c = '#54476c'; top = lambda x: 34 + 40 * ((x + 17) / 34) ** 1.7; X = np.linspace(-17, 17, 7 if far else 11)
+    for a, b in zip(X, X[1:]): m.quad((b, 0, 0), (a, 0, 0), (a, top(a), 0), (b, top(b), 0), c, .05); m.quad((a, 0, 18), (b, 0, 18), (b, top(b), 18), (a, top(a), 18), tint(c, .8), .04); m.quad((b, top(b), 0), (a, top(a), 0), (a, top(a), 18), (b, top(b), 18), tint(c, 1.4), .10)
+    m.quad((-17, 0, 0), (-17, 0, 18), (-17, top(-17), 18), (-17, top(-17), 0), tint(c, .9), .04); m.quad((17, 0, 18), (17, 0, 0), (17, top(17), 0), (17, top(17), 18), tint(c, .9), .04); m.F(-16.4, 16.4, .5, 5, -.06, '#ffdca8', .7)
+    for x in np.arange(-15, 15.5, 6 if far else 3):
+        for y in np.arange(8, top(x - 1.2) - 3, 7.2 if far else 3.6): R.random() < .58 and m.F(x - 1.0, x + 1.0, y, y + 1.9, -.07, WARM[int(R.integers(4))], .62)
+    for x, s in ((-17.06, -1), (17.06, 1)): m.windows(1, 17, 7, top(np.sign(x) * 17) - 3, x, 3.2, 3.6 if not far else 7.2, .5, side=s)
+    m.tube([(x, top(x) + .3, -.2) for x in X], AMBER, .24, WAVE, 0, .02); return m
 @thing('hm_dome', 18, 18, 900, glow=[14, '#ffc890', .5, 0])
 def dome(far):
     """a small stargazers' house: a white dome with its slit open, a long telescope looking out, a ring of low lights, people waiting their turn"""
@@ -122,7 +184,7 @@ def dock(far):
     for x, c in ((-13.4, '#3c7a5c'), (7.4, '#3c7a5c')): m.box(x, 0, -3.8, 2.4, 1.5, 1.4, c); m.box(x, 1.5, -3.8, 2.5, .12, 1.5, tint(c, .7))
     for s in (-1, 1):      # (their ends are painted: a sun going down over dunes)
         X = s * 15.03; q = lambda z, y, z2, y2, c, g=.16: m.quad(*[(X, a, b) for a, b in (((y, z2), (y, z), (y2, z), (y2, z2)) if s < 0 else ((y, z), (y, z2), (y2, z2), (y2, z)))], c, g, both=True); q(.5, .6, 13.5, 8.0, '#e8845c'); X = s * 15.05; q(.5, .6, 13.5, 2.6, '#7a3c58'); q(.5, 2.6, 6.5, 3.5, '#a04c5c'); X = s * 15.07; [q(7 + 3.0 * math.cos(b) * (1 if math.cos(b) < 0 else 1) - .0, 3.6 + .62 * j, 7 - 3.0 * math.cos(b), 4.1 + .62 * j, '#ffd070', .4) for j, b in enumerate((PI, PI * .92, PI * .84, PI * .74, PI * .62)) if False]; [q(7 - w_, 3.6 + .56 * j, 7 + w_, 4.02 + .56 * j, '#ffd070', .42) for j, w_ in enumerate((3.0, 2.9, 2.6, 2.1, 1.3))]
-    m.word('STAGE DOOR', -11, 7.0, -.1, .8, '#ffe0a8', 'round', None, pw=.8); return m
+    m.word('STAGE DOOR', 0, 7.35, -.12, .85, '#ffe0a8', 'round', None, pw=.8); return m
 @thing('bk_motel', 34, 12, 800)
 def motel(far):
     """an old two-storey motel: a gallery, coloured doors, a kidney of blue light in the yard"""
@@ -167,8 +229,11 @@ def _wall(k):
         """a garden wall: with lamps and a stepped pattern, hung with bougainvillea, or painted with a desert evening"""
         m = M(88 + k); m.box(0, 0, .25, 12, 4.6, .5, '#d8a888', .06); m.box(0, 4.6, .25, 12.1, .3, .8, '#e8c4a4', .06); [m.box(x, 0, .1, .5, 4.7, .6, '#c89878', .05) for x in (-5.7,)]; [m.lathe(x, 3.0, -.2, [(.02, 0), (.2, .1), (.2, .34), (.02, .4)], 6, '#ffd09a', .9) for x in (-5.7,)]; r = np.random.default_rng(k)
         if k == 0: [m.F(a, a + 1.1, .7 + .5 * j, 1.15 + .5 * j, -.02, '#b87458', .05) for a, j in ((-4.6, 0), (-3.4, 1), (-2.2, 2), (-1.0, 3), (.2, 3), (1.4, 2), (2.6, 1), (3.8, 0))]
-        if k == 1: [m.ball(float(x), float(4.9 - abs(q) * 2.4), -.1 - float(z), float(s), ['#d8488c', '#e86aa0', '#4f8048', '#c83c78', '#5c8c50'][i % 5], 4 if far else 5) for i, (x, q, z, s) in enumerate(zip(r.uniform(-4.8, 5.2, 34), r.normal(0, .42, 34), r.uniform(0, .5, 34), r.uniform(.28, .62, 34)))]
-        if k == 2: m.F(-5.2, 5.7, .5, 4.2, -.02, '#f0905c', .14); m.poly([(x, y) for x, y, _ in arc(1.6, 1.7, 1.7, 0, 2 * PI, 18, 0)][:-1], -.035, '#ffd878', .32); [m.poly(P, -.05 - .015 * i, c, .10) for i, (P, c) in enumerate((([(-5.2, .5), (5.7, .5), (5.7, 1.9), (3.4, 2.5), (1.2, 1.7), (-1.4, 2.6), (-3.4, 1.8), (-5.2, 2.3)], '#a04c60'), ([(-5.2, .5), (5.7, .5), (5.7, 1.1), (2.0, 1.5), (-1.8, 1.0), (-5.2, 1.5)], '#5c2c50')))]; [m.box(x, .5, -.12, .22, h, .04, '#2c4a40', .05) for x, h in ((-3.6, 2.6), (4.4, 2.1))]; [m.box(x + s * .42, .5 + h, -.12, .16, .9, .04, '#2c4a40', .05) or m.box(x + s * .22, .5 + h, -.12, .44, .16, .04, '#2c4a40', .05) for x, h, s in ((-3.6, 1.2, 1), (-3.6, .9, -1), (4.4, .9, 1), (4.4, 1.1, -1))]
+        if k == 1:      # a bougainvillea grown over the wall's top: one long cushion of leaves, thick with flowers, trailing down the front
+            for i, x in enumerate(np.linspace(-4.4, 4.8, 8)):
+                y, q = 4.55 + .3 * math.sin(i * 2.1), .95 + .22 * math.sin(i * 1.7); mound(m, x, y, -.05, q, 18 if far else 34, ('#4a7a44', '#5c8c50', '#3f6c3c', '#6a9a58'), .8, .5); flowers(m, x, y, -.05, q, 22 if far else 60, ('#e0589a', '#d8408c', '#ee7ab0', '#c83c80'), .19, .8, -.9, lite=True)
+                if i % 2 == 0: [mound(m, x + .25 * math.sin(j * 2 + i), y - .8 - .62 * j, -.22, .55 - .09 * j, 12, ('#4a7a44', '#5c8c50', '#3f6c3c', '#6a9a58'), .9, .5) or flowers(m, x + .25 * math.sin(j * 2 + i), y - .8 - .62 * j, -.22, .58 - .09 * j, 14, ('#e0589a', '#d8408c', '#ee7ab0'), .17, .9, -.9, lite=True) for j in range(2 + i % 3)]
+        if k == 2: m.F(-5.2, 5.7, .5, 4.2, -.02, '#f0905c', .14); m.poly([(x, y) for x, y, _ in arc(1.6, 2.35, 1.35, 0, 2 * PI, 18, 0)][:-1], -.035, '#ffd878', .32); [m.poly(P, -.05 - .015 * i, c, .10) for i, (P, c) in enumerate((([(-5.2, .5), (5.7, .5), (5.7, 1.9), (3.4, 2.5), (1.2, 1.7), (-1.4, 2.6), (-3.4, 1.8), (-5.2, 2.3)], '#a04c60'), ([(-5.2, .5), (5.7, .5), (5.7, 1.1), (2.0, 1.5), (-1.8, 1.0), (-5.2, 1.5)], '#5c2c50')))]; [m.box(x, .5, -.12, .22, h, .04, '#2c4a40', .05) for x, h in ((-3.6, 2.6), (4.4, 2.1))]; [m.box(x + s * .42, .5 + h, -.12, .16, .9, .04, '#2c4a40', .05) or m.box(x + s * .22, .5 + h, -.12, .44, .16, .04, '#2c4a40', .05) for x, h, s in ((-3.6, 1.2, 1), (-3.6, .9, -1), (4.4, .9, 1), (4.4, 1.1, -1))]
         return m
 for _k in range(3): _wall(_k)
 @thing('hm_house', 22, 12, 700)

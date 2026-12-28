@@ -20,8 +20,8 @@ def dress(S):
     S['cityBlocks'] = {'dusk': .3, 'streetLight': 1, 'live': True, 'mirror': {'signs': 1.1, 'shops': .6, 'lamps': .55, 'things': .7, 'view': {'k': 1, 'soft': True, 'keep': 'City houses|Movers|Show lights|^rider|^Race rider|Fireworks|Sky figures|Jet wave water jets'}}, 'zones': [], 'areas': [], 'lightHighM': [631, 110], 'nightGlow': .3}      # (the lamps' light reaches from the lowest street, 631 m over the sea)
     S['viewLanes'] = [{'fromM': 0, 'toM': E, 'widthM': 80}]
     S['qcAccept'] = [{'check': c, 'fromM': 0, 'toM': E, 'why': 'a street circuit between barriers on level ground: what stands beside the road are models (tools/lasvegas/), looked at from the saddle and from above'} for c in ('verge-step', 'verge-wall', 'mesh-coarse', 'road-floating')]
-    S['place'] = []; S['boards'] = []; S['streetFurniture'] = False; S['placeLodM'] = [105, 600]
-    S['finishView'] = {**{k: v for k, v in FINISH_VIEW.items() if k != 'viewDeg'}, 'bearingDeg': 348, 'side': 'left', 'pushM': 11, 'liftM': 12, 'pitchDeg': 3, 'wideDeg': -16, 'arcM': 6, 'arcUpM': 3, 'clearM': 60}; S['preview'] = {'positionM': 4200, 'camera': 'chase'}
+    S['noGantryM'] = [1290, 4700]; S['noStartGantryM'] = [690, 3500]; S['place'] = []; S['boards'] = []; S['streetFurniture'] = False; S['placeLodM'] = [105, 600]
+    S['finishView'] = {**{k: v for k, v in FINISH_VIEW.items() if k != 'viewDeg'}, 'bearingDeg': 352, 'side': 'left', 'pushM': 11, 'liftM': 14, 'pitchDeg': 1.5, 'wideDeg': -32, 'arcM': 6, 'arcUpM': 3, 'clearM': 60}; S['preview'] = {'positionM': 4200, 'camera': 'chase'}
     S['avenue'] = {'one': 1, 'summer': 1, 'smooth': 1, 'asphalt': '#5c5b5e', 'walk': '#b3a898', 'kerb': '#cfc6b6', 'stone': '#b3a898', 'junctions': [], 'crossings': [], 'streets': [], 'stretches': [{'fromM': 0, 'toM': E, 'left': 5.0, 'right': 5.0, 'walkL': 3.0, 'walkR': 3.0, 'beyond': 'none'}]}
     api = dict(END=E)
     for part in ('road', 'city', 'life'):

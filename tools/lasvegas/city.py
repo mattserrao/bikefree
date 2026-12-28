@@ -71,9 +71,9 @@ def lay():
         if not free(g, 9): continue
         n['square'] = n.get('square', 0) + 1; f = f / np.hypot(*f); put('ct_stand', p, f, y0); TAKEN.append(g); t = np.array((-f[1], f[0]))
         for x, yy, z, r in parts.seats(R): q = p - t * x - f * z; X, Z = rd.xz(*q); SEATS.append((X, Z, y0 + yy, math.atan2(f[0], -f[1]), r / 9, STAND[0]))
-    ax = np.array((math.sin(math.radians(352.7)), math.cos(math.radians(352.7)))); sx = np.array((ax[1], -ax[0])); TAKEN.append(Polygon([tuple(F0 + ax * r + sx * d) for r, d in ((30, -4), (330, -4), (330, 4), (30, 4))]))      # (an avenue of light towards the great lantern)
-    for i, r in enumerate(range(44, 330, 15)):
-        for s_ in (-1, 1): p = F0 + ax * r + sx * s_ * (8.5 + r * .012); g = Point(*p).buffer(1.2); free(g, 10) and (put('gd_star' if i % 2 else 'tr_date', p, F0 - p, y0, own=0, scale=.62 if i % 2 else .7), TAKEN.append(g))
+    ax = np.array((math.sin(math.radians(352.7)), math.cos(math.radians(352.7)))); sx = np.array((ax[1], -ax[0])); TAKEN.append(Polygon([tuple(F0 + ax * r + sx * d) for r, d in ((30, -4), (1100, -4), (1100, 4), (30, 4))]))      # (an avenue of light towards the great lantern)
+    for i, r in enumerate(range(44, 1090, 15 if False else 18)):
+        for s_ in (-1, 1): p = F0 + ax * r + sx * s_ * (8.5 + r * .012); g = Point(*p).buffer(1.2); free(g, 10) and (put('gd_star' if i % 2 else 'tr_date', p, F0 - p, y0, own=0, scale=(.62 if i % 2 else .7) * (1 + r / 700)), TAKEN.append(g))
         p = F0 + ax * r; r % 2 == 0 and pool(p, 17, ('#ffb060', '#ff80b0')[i // 2 % 2], .9)
     for a, r in ((280, 34), (300, 40), (320, 31), (335, 44), (8, 40), (290, 52), (326, 50), (268, 48)):
         p = br(a, r); g = Point(*p).buffer(6); free(g, 11) and (put('gd_star', p, F0 - p, y0, own=0, scale=1.2), TAKEN.append(g), pool(p, 15, ('#ffb060', '#ff80b0', '#7fe0e0')[int(a) % 3], .9))
@@ -83,7 +83,7 @@ def lay():
         if free(g, 10.5): f = F0 - p + np.array((R.uniform(-12, 12), R.uniform(-12, 12))); X, Z = rd.xz(*p); PLAZA.append({'x': round(X, 2), 'z': round(Z, 2), 'y': round(y0, 2), 'yaw': round(math.atan2(f[0], -f[1]), 2), 'clip': R.choice(['cheer', 'cheer', 'idle', 'look', 'chat'])})
     TAKEN.append(rd.strip(34, 92, -30, -9.8))      # (nothing tall where the finish camera flies)
     # ---- Backstage: low things on the right, so that the lantern stands over them; the resorts' tall backs on the left
-    for k, m, d in (('bk_motel', 640, 20), ('bk_dock', 700, 16), ('bk_dock', 842, 16), ('bk_motel', 906, 20), ('bk_dock', 1052, 16), ('bk_motel', 1250, 20), ('bk_dock', 1106, 30), ('bk_motel', 1010, 34), ('bk_dock', 1310, 16), ('bk_dock', 610, -22), ('bk_dock', 676, -22), ('bk_dock', 800, -22), ('bk_motel', 872, -26), ('bk_dock', 960, -22), ('bk_dock', 1086, -22), ('bk_motel', 1146, -26), ('bk_dock', 1240, -22), ('bk_dock', 1330, -22)): block(k, m, d); pool(off(m, d * .8), 17, '#ffc890', .75)
+    for k, m, d in (('bk_motel', 640, 20), ('bk_dock', 700, 16), ('bk_dock', 842, 16), ('bk_motel', 906, 20), ('bk_dock', 1052, 16), ('bk_motel', 806, 26), ('bk_dock', 1106, 30), ('bk_motel', 1010, 34), ('bk_dock', 610, -22), ('bk_dock', 676, -22), ('bk_dock', 800, -22), ('bk_motel', 872, -26), ('bk_dock', 960, -22), ('bk_dock', 1086, -22), ('bk_motel', 1146, -26), ('bk_dock', 1240, -22), ('bk_dock', 1330, -22)): block(k, m, d); pool(off(m, d * .8), 17, '#ffc890', .75)
     block('bk_chapel', 1182, 15); pool(off(1182, 13), 14, '#ff90b8', .9)
     for k, m, d, t in (('bk_moon', 768, 13, 0), ('bk_palace', 990, 13, 0), ('bk_moon', 1390, -13, 0), ('bk_palace', 738, -14, 0)): beside(k, m, d, 'road', t, y=height(m) + .1); TAKEN.append(rect(off(m, d), -right(m) * np.sign(d), 18, 4, 1.5)); pool(off(m, d * .9), 13, '#ffd8a0', .7)
     for k, m, sd in (('sg_motel1', 616, 1), ('sg_motel3', 884, 1), ('sg_motel2', 1228, 1)): beside(k, m, sd * 11.6, 'back', y=height(m) + .1); TAKEN.append(rect(off(m, sd * 11.6), -way(m), 8, 3, 1)); pool(off(m, sd * 10), 13, '#ff9ab0', .7)
@@ -102,12 +102,19 @@ def lay():
         for m in np.arange(2150, 3030, 12.06):
             p = off(m, sd * 13.2); g = rect(p, -right(m) * sd, 12, .6)
             if free(g, 9) and not 2628 < m < 2652: put(('sn_wall0', 'sn_wall1', 'sn_wall2', 'sn_wall1', 'sn_wall0', 'sn_wall2', 'sn_wall1')[(int(m // 12) * (3 if sd > 0 else 1)) % 7], p, -right(m) * sd, height(m)); TAKEN.append(g)
+    # ---- side streets, shut off for the evening; the arcades across the lake
+    n['streets'] = 0
+    for m, sd in ((575, -1), (780, 1), (1100, 1), (1290, -1), (2330, 1), (2520, -1), (2760, 1), (3084, 1), (3352, -1), (3506, 1), (3690, -1), (3866, 1), (4660, 1), (4690, -1), (4905, -1), (5268, 1), (5500, -1), (5735, 1)):
+        for e in (0, 6, -6, 12, -12, 18, -18, 26):
+            p, f = off(m + e, sd * 10.4), -right(m + e) * sd; g = rect(p, f, 11.5, 86)
+            if rd.ROAD.distance(g) > 9.2 and not any(g.intersects(q) for q in TAKEN if q.area < 5e4): put('sd_road', p, f, height(m) + .06, own=m); TAKEN.append(g); n['streets'] += 1; [pool(off(m + e, sd * r), 13, '#ffd090', .8) for r in (24, 50, 74)]; break
+    for i, m in enumerate((4133, 4180, 4467, 4514, 4561)): beside(f'lk_arcade{i % 2}', m, 57, 'road', y=height(m) + .1); TAKEN.append(rect(off(m, 57), -right(m), 44, 10, 1)); pool(off(m, 54), 22, ('#ff9ac0', '#8fe0f0')[i % 2], .9)
     # ---- Harmon Avenue: low houses behind desert gardens
     for m, d in ((5232, -27), (5300, 26), (5378, -25), (5452, 28), (5538, -27), (5610, 25), (5700, -26), (5778, 27), (5852, -25)): block('hm_house', m, d); pool(off(m, d * .8), 20, '#ffc890', 1.0); pool(off(m, d * .55), 12, '#ffb070', .6)
     for k, m, d, r_, c in (('hm_dome', 5412, 24, 9.5, '#6078b0'), ('hm_bloom', 5650, -17, 6, '#ff80b0'), ('hm_bloom', 5822, 18, 6, '#ff80b0')):
         p, f = beside(k, m, d, 'road', y=height(m) + .1); TAKEN.append(Point(*p).buffer(r_)); TAKEN.append(rd.strip(m - 40, m - 5, *sorted((np.sign(d) * 9.6, np.sign(d) * (abs(d) + 3))))); pool(p, 26, c, 1.0)
     # ---- behind it all, plain lit towers
-    n['towers'] = 0; T = [f'bg_{i}' for i in range(1, 6)]
+    n['towers'] = 0; T = [f'bg_{i}' for i in range(1, 8)]
     for a, b, d0, d1, sd, gap in ((3090, 5020, 100, 190, 1, 44), (3090, 5010, 92, 230, -1, 40), (560, 1400, 62, 150, -1, 46), (1500, 2060, 48, 150, 1, 52), (560, 1240, 150, 330, 1, 48), (640, 1200, 60, 120, 1, 60), (2170, 3000, 60, 170, 1, 70), (2150, 2560, 70, 150, -1, 60), (20, 520, 45, 130, 1, 60), (5060, 5160, 40, 120, 1, 40), (5200, 5900, 120, 240, -1, 80)):
         m = a
         while m < b:
@@ -139,11 +146,33 @@ def lay():
                     for _ in range(R.choice((2, 3, 4))):
                         q = off(m + R.uniform(-3, 3), sd * (d - R.uniform(1.8, 4.2))); h = p - q; X, Z = rd.xz(*q); PLAZA.append({'x': round(X, 2), 'z': round(Z, 2), 'y': round(height(m) + .1, 2), 'yaw': round(math.atan2(h[0], -h[1]) + R.uniform(-.7, .7), 2), 'clip': R.choice(['idle', 'look', 'chat'])})
                 m += R.choice((9, 11, 16, 24))
+    # ---- planted beds where a forecourt would lie bare, along the Strip and round the corner; desert planting elsewhere
+    n['beds'] = 0; k = 0
+    for a, b, D in ((3066, 5030, (19, 27, 36, 46)), (5040, 5150, (16, 26)), (430, 550, (30,)), (5945, 6190, (28,))):
+        for sd in (-1, 1):
+            for d in D:
+                m = a + R.uniform(0, 16)
+                while m < b:
+                    p, f = off(m, sd * d), -right(m) * sd; g = rect(p, f, 13, 2.6, 2.2)
+                    if free(g, 13) and R.random() < .8: put(f'gd_bed{k % 3}', p, f, height(m) + .1, own=m, scale=R.uniform(.85, 1.1)); TAKEN.append(g); n['beds'] += 1; k += 1; k % 2 and pool(p, 12, ('#ffc070', '#ff90b8', '#90d8f0')[k % 3], .7)
+                    m += R.choice((19, 25, 33))
+    for a, b, D, K in ((560, 1410, (17, 25, 34, 46, 60), ['hm_agave', 'hm_joshua', 'hm_rock', 'hm_agave', 'hm_saguaro', 'gd_cactus']), (2130, 3040, (19, 28, 40, 55), ['hm_joshua', 'hm_agave', 'hm_rock']), (5440, 5640, (11, 17, 25, 36), ['hm_joshua', 'hm_joshua', 'hm_agave'])):
+        for sd in (-1, 1):
+            for d in D:
+                m = a + R.uniform(0, 12)
+                while m < b:
+                    p = off(m, sd * (d + R.uniform(-3, 3))); g = Point(*p).buffer(1.5); kk = R.choice(K)
+                    if free(g, 10): put(kk, p, (R.uniform(-1, 1), R.uniform(-1, 1)), height(m) + .08, scale=R.uniform(.85, 1.3)); TAKEN.append(g)
+                    m += R.choice((13, 18, 27))
+    n['homes'] = 0      # (a quarter of low lit houses in the dark ground on both sides of the avenue, for the view from the finish)
+    for i in range(150):
+        a = R.choice((R.uniform(318, 350), R.uniform(355.5, 380))); r = R.uniform(170, 1000); p = br(a, r); f = F0 - p; g = rect(p, f, 22, 12, 7)
+        if n['homes'] < 34 and free(g, 34) and np.hypot(*(p - LANTERN)) > 190: put('hm_house', p, f, height(find(*p)) + .1, own=0); TAKEN.append(g); n['homes'] += 1; pool(p + f / np.hypot(*f) * 6, 26, ('#ffc890', '#ffb070')[i % 2], 1.0)
     # ---- small finds
     beside('fi_wedding', 1206, 9.6, 'road', 8, y=height(1206) + .16, scale=1.5); beside('fi_magician', 3486, 10.4, 'road', -30, y=height(3486) + .12, scale=1.7); beside('fi_stilts', 3664, -10.6, 'road', 28, y=height(3664) + .12, scale=1.35); beside('fi_tortoise', 4016, -10.0, 'back', y=height(4016) + .12, scale=2.4)
     for m, sd, c in ((1206, 1, '#ffb0c8'), (3486, 1, '#ffe0a0'), (3664, -1, '#ffe0a0'), (4016, -1, '#d8f0ff')): pool(off(m, sd * 10), 10, c, 1.0); TAKEN.append(Point(*off(m, sd * 10)).buffer(5.5))
     # ---- palms and gardens, never in an even row; each stretch its own
-    n['green'] = 0; S_ = [(4, 550, ['tr_fan', 'gd_cactus', 'tr_date'], (9, 16, 26), 1), (560, 1410, ['tr_fan', 'gd_cactus', 'hm_agave'], (17, 34, 52), 1), (1430, 2100, ['tr_date', 'tr_date', 'gd_cactus', 'hm_agave'], (5, 9, 15), 2), (2130, 3040, ['tr_fan', 'tr_fan', 'tr_date'], (7, 12, 24), 1), (3080, 5000, ['tr_fan', 'tr_fan', 'tr_date', 'gd_cactus', 'gd_cactus'], (7, 10, 15, 28), 1), (5170, 5920, ['hm_saguaro', 'hm_agave', 'hm_rock', 'hm_agave', 'tr_fan', 'hm_rock', 'hm_saguaro'], (4, 6, 9), 3), (5936, END - 6, ['tr_fan', 'gd_cactus'], (12, 18, 30), 1)]
+    n['green'] = 0; S_ = [(4, 550, ['tr_fan', 'gd_cactus', 'tr_date'], (9, 16, 26), 1), (560, 1410, ['tr_fan', 'gd_cactus', 'hm_agave'], (17, 34, 52), 1), (1430, 2100, ['tr_date', 'tr_date', 'gd_cactus', 'hm_agave'], (5, 9, 15), 2), (2130, 3040, ['tr_fan', 'tr_fan', 'tr_date'], (7, 12, 24), 1), (3080, 5000, ['tr_fan', 'tr_fan', 'tr_date', 'gd_cactus', 'gd_cactus'], (7, 10, 15, 28), 1), (5170, 5920, ['hm_saguaro', 'hm_agave', 'hm_rock', 'hm_agave', 'tr_fan', 'hm_joshua', 'hm_joshua'], (6, 9, 14), 2), (5936, END - 6, ['tr_fan', 'gd_cactus'], (12, 18, 30), 1)]
     for a, b, K, gaps, rows in S_:
         for sd in (-1, 1):
             for r in range(rows):

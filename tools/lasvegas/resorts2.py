@@ -20,6 +20,7 @@ def rocket(far):
     m = M(51); TURQ, CORAL, CREAM = '#3fb0a8', '#e86a50', '#f4e8d0'
     for s, (a, b, h) in ((-1, (-60, -12, 17)), (1, (12, 60, 13.5))):
         slab(m, a, b, 6, 24, h, CREAM, far, 4.6, 3.6, .66, 4, sides=(s,)); m.quad((b + 1.5, h + 3.4 if s < 0 else h + 1.2, -1), (a - 1.5, h + 1.2 if s < 0 else h + 3.4, -1), (a - 1.5, h + .6, 25), (b + 1.5, h + .6, 25), TURQ, both=True)
+        X = b + .12 if s > 0 else a - .12; [m.tube([(X, 6.5 + 1.2 * math.sin(q), 15 + 1.2 * math.cos(q)), (X, 6.5 + (5.2 if i % 2 == 0 else 3.0) * math.sin(q), 15 + (5.2 if i % 2 == 0 else 3.0) * math.cos(q))], (GOLD, HOT)[i % 2], .13, RUN, i / 12, 0) for i, q in enumerate(np.linspace(0, 2 * PI, 13)[:-1])]; m.tube([(X, 1.2, 6.6), (X, h - .8, 6.6), (X, h - .8, 23.4), (X, 1.2, 23.4)], AQUA, .13, WAVE, 0, .02, close=True)      # (its end wall, seen from the turn: a great star)
         for y in np.arange(4, h - 1, 3.6): m.box((a + b) / 2, y - .3, 5, b - a, .28, 2.2, CORAL); m.F(a, b, y, y + .9, 3.95, tint(TURQ, .9), .05)
         for i, x in enumerate(np.linspace(a + 4, b - 4, 4 if far else 8)): _bar(m, (x, 0, 2.5), (x + 1.6 * s, h + 1.4, 1), .4, CORAL)
         l, r_ = (h + 3.4, h + 1.2) if s > 0 else (h + 1.2, h + 3.4); m.tube([(a - 1.5, l, -1.1), (b + 1.5, r_, -1.1)], AQUA, .14, WAVE, 0, .02); m.bulbs([(a - 1.5, l - .4, -1.1), (b + 1.5, r_ - .4, -1.1)], '#ffe0a0', 1.1, .16)
@@ -62,11 +63,11 @@ def steamer(far):
 
 @thing('lv_mountain', 116, 62, 2600)
 def mountain(far):
-    """a red mountain with a mine railway winding round it: beds of rock, timber trestles, cabins with lit windows, a train of lanterns"""
+    """a garden mountain with a small railway winding round it: green terraces between pale walls, timber trestles, cabins with lit windows, a train of lanterns"""
     m = M(53); R = np.random.default_rng(53); LV = 6 if far else 9; TOP = 58; n = 14 if far else 22
     def rim(k, i): t = k / LV; a = 2 * PI * i / n; w = np.random.default_rng(1000 + 37 * (i % n) + k).uniform(.86, 1.12); f = (1 - t) ** .82; return (54 * f + 3) * math.cos(a) * w, (28 * f + 2.5) * math.sin(a) * w + 30
     for k in range(LV):
-        y0, y1 = TOP * k / LV, TOP * (k + .86) / LV; y2 = TOP * (k + 1) / LV; c = ['#b0623c', '#c47a48', '#a05434'][k % 3]
+        y0, y1 = TOP * k / LV, TOP * (k + .86) / LV; y2 = TOP * (k + 1) / LV; c = ['#5f8a68', '#d8b48c', '#7aa070', '#c89c78'][k % 4]
         for i in range(n):
             a, b = rim(k, i), rim(k, i + 1); p, q = rim(k + 1, i), rim(k + 1, i + 1); s = .86; A, B = [(u[0] * s + v[0] * (1 - s), u[1] * s + v[1] * (1 - s)) for u, v in ((a, p), (b, q))]; g = .30 * math.exp(-k / 3); sh = R.uniform(.88, 1.1)
             m.quad((b[0], y0, b[1]), (a[0], y0, a[1]), (A[0], y1, A[1]), (B[0], y1, B[1]), tint(c, sh), g, both=True); m.quad((B[0], y1, B[1]), (A[0], y1, A[1]), (p[0], y2, p[1]), (q[0], y2, q[1]), tint(c, sh * 1.18), g * .8, both=True)
@@ -158,7 +159,7 @@ def kites(far):
     m = M(58); slab(m, -48, -14, 8, 32, 30, '#3c5a90', far, sides=(-1, 1)); slab(m, 14, 48, 8, 32, 22, '#3c5a90', far, sides=(-1, 1)); n = 8
     for k in range(5 if far else 10): N = 5 if far else 10; y0, y1 = 78 * k / N, 78 * (k + 1) / N; r0, r1 = (9 * (1 - .55 * y / 78) for y in (y0, y1)); prism_ = [(math.cos(2 * PI * i / n + PI / 8 + k * 9 / N * .06), math.sin(2 * PI * i / n + PI / 8 + k * 9 / N * .06)) for i in range(n)]; up = [(math.cos(2 * PI * i / n + PI / 8 + (k + 1) * 9 / N * .06), math.sin(2 * PI * i / n + PI / 8 + (k + 1) * 9 / N * .06)) for i in range(n)]; [m.quad((prism_[(i + 1) % n][0] * r0, y0, 20 + prism_[(i + 1) % n][1] * r0), (prism_[i][0] * r0, y0, 20 + prism_[i][1] * r0), (up[i][0] * r1, y1, 20 + up[i][1] * r1), (up[(i + 1) % n][0] * r1, y1, 20 + up[(i + 1) % n][1] * r1), ['#4a70b0', '#6a90cc'][i % 2], .16 + .2 * math.exp(-k / 3), .2, both=True) for i in range(n)]
     for y in np.arange(9, 74, 6.5 if far else 3.25): r = 9 * (1 - .55 * y / 78) * .955; m.F(-r * .36, r * .36, y, y + 1.9, 20 - r - .15, WARM[int(y) % 4], .7)
-    m.lathe(0, 78, 20, [(6.5, 0), (8, 1.4), (8, 4.6), (3, 6.4), (.3, 16)], 10 if far else 16, '#ffd890', .6); m.tube([(x, 80, 20 + z) for x, z, _ in ring(0, 0, 8.2, 20, 0)], GOLD, .16, close=True)
+    m.lathe(0, 78, 20, [(4.0, 0), (3.2, 5), (.1, 15)], 8, '#6a90cc', .3); [m.tube([(4.1 * math.cos(a), 78, 20 + 4.1 * math.sin(a)), (0, 93, 20)], (AQUA, GOLD)[i % 2], .14, WAVE, i / 8, .02) for i, a in enumerate(np.linspace(0, 2 * PI, 9)[:-1])]
     def kite(x, y, k, a, c, d, t):
         R = lambda u, v: (x + k * (u * math.cos(a) - v * math.sin(a)), y + k * (u * math.sin(a) + v * math.cos(a)), 12); q = [R(0, 3), R(2, .6), R(0, -3), R(-2, .6)]; m.tris([[q[0], q[1], q[3]], [q[1], q[2], q[3]]], c, STILL, 0, .36); m.tube(q, d, .14, close=True); m.tube([q[0], q[2]], d, .09); m.tube([q[1], q[3]], d, .09); m.tube([q[2]] + [(q[2][0] + math.sin(i * 1.2) * k, q[2][1] - i * k * .8, 12) for i in range(1, 7)], d, .10, WAVE, 0, .05); m.bulbs([q[2], t], '#ffe8c0', 1.8, .15, RUN, 0, .04)
     T = (0, 90, 20); kite(-22, 58, 2.6, .5, '#ff4a7c', PINK, T); kite(24, 50, 2.4, -.5, '#ffb030', GOLD, T); m.stage = 1; kite(-34, 42, 1.9, .3, '#30c0b0', AQUA, T); kite(36, 70, 2.2, -.8, '#8050ff', VIOLET, T); m.stage = 2; kite(-14, 84, 1.8, .9, '#50c050', LIME, T); kite(14, 104, 2.4, -.2, '#ff5030', RED, T); m.stage = 0

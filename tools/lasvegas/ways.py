@@ -10,7 +10,7 @@ SPAN = (0, round(END / 3))
 HALF, BAR, WALK = 5.0, 5.75, 9.4      # the carriageway's half width, the barrier's face, the promenade's outer edge
 UP = (0, 1, 0); E3 = lambda v: (v[0], 0, -v[1]); side = lambda sd: (lambda m: E3(right(m) * sd))
 # from, to, the barrier's ground, its second colour, its neon, the words
-CH = [(0, 550, '#f2ece0', '#c83c34', AMBER, 'DESERT LIGHTS'), (550, 1415, '#3c4450', '#d8a040', AMBER, 'BACKSTAGE'), (1415, 2120, '#2c2450', '#8c6cf0', VIOLET, 'THE LANTERN'), (2120, 3040, '#d8b890', '#a8503c', RED, 'SANDS AVENUE'),
+CH = [(0, 550, '#f2ece0', '#c83c34', AMBER, 'DESERT LIGHTS'), (550, 1415, '#3c4450', '#d8a040', AMBER, 'BACKSTAGE'), (1415, 2120, '#2c2450', '#8c6cf0', VIOLET, 'THE LANTERN'), (2120, 3040, '#d8b890', '#a8503c', RED, 'DESERT SUNSET'),
       (3040, 3520, '#5c1f48', '#ff8cb8', HOT, 'THE STRIP'), (3520, 4060, '#1c4a50', '#6ce0d0', AQUA, 'THE STRIP'), (4060, 4680, '#1c3066', '#7ca8ff', BLUE, 'THE STRIP'), (4680, 5160, '#5a2a18', '#ffb050', GOLD, 'THE STRIP'), (5160, 5930, '#3a4a48', '#c8b890', '#ffcf9a', 'HARMON AVENUE'), (5930, 6201, '#f2ece0', '#c83c34', AMBER, 'DESERT LIGHTS')]
 chapter = lambda m: next(c for c in CH if c[0] <= m % END < c[1] + 1)
 
@@ -74,10 +74,10 @@ def paint(a, b):
     for i, m in enumerate(np.arange(END - 8, END - 100, -8.0)): s = -1 if i % 2 else 1; p, q = (.8, 3.3) if s > 0 else (-3.3, -.8); w(m - .18, m, p, q, step=.18); [w(m - 1.8, m - .18, z, z + .14, step=1.6) for z in (p, q - .14)]
     for k in range(3):
         for j in range(16): w(END - 1.7 + .5 * k, END - 1.2 + .5 * k, -4.0 + .5 * j, -3.5 + .5 * j, '#e8e2d6' if (j + k) % 2 else '#1f2022', step=.5)
-    for m in (404, 1100, 1560, 2300, 3300, 3480, 3660, 3860, 4060, 4420, 4660, 4900, 5640): [w(m, m + 3.0, -4.3 + 1.05 * j, -3.7 + 1.05 * j, step=3) for j in range(9)]
+    for m in (404, 1100, 1560, 2300, 3300, 3480, 3660, 3860, 4060, 4420, 4660, 4900, 5640): [w(m + q, m + q + e, -4.75, 4.75, chapter(m)[3], step=e) for q, e in ((0, .5), (.9, .22), (1.4, .10))]      # (bands of the chapter's own colour across the lanes)
 
 
-FLOOR = [(0, 550, 34, '#b89c84'), (550, 1424, 40, '#8c8078'), (1424, 2110, 46, '#8a6c94'), (2110, 3056, 13, '#c09878'), (3056, 5150, 64, '#94786c'), (5150, 5930, 40, '#a87c5c'), (5930, 6201, 34, '#b89c84')]      # from, to, how far out, its paving
+FLOOR = [(0, 550, 34, '#b89c84'), (550, 1424, 58, '#9a8474'), (1424, 2110, 46, '#8a6c94'), (2110, 3056, 13, '#c09878'), (3056, 5150, 64, '#94786c'), (5150, 5930, 40, '#a87c5c'), (5930, 6201, 34, '#b89c84')]      # from, to, how far out, its paving
 def ground():
     """what lies between the promenade and the houses, in broad bands; where the road bends towards it, only as far as the bend's middle"""
     N = 2 * round(END / 12)
@@ -87,7 +87,7 @@ def ground():
             k = max(0, *(turn(m + x) * sd for x in (-20, 0, 20))); D = min(d1, .82 / k if k > 1e-4 else 1e9)
             if D < WALK + 1 or (sd < 0 and (m < IN[1] or m > END + IN[0])): continue
             X = np.linspace(WALK, D, 5 if d1 > 20 else 2)
-            for j, (p, q) in enumerate(zip(X, X[1:])): band('fl', m, e, sd * p, sd * q, .10, .10, tint(col, (.95, 1.05, .98, 1.08)[(j + i // 2) % 4]), step=e - m)
+            for j, (p, q) in enumerate(zip(X, X[1:])): band('fl', m, e, sd * p, sd * q, .10, .10, tint(col, (.985, 1.015, .99, 1.02)[(j + i // 2) % 4]), step=e - m)
 
 
 IN = (-60, 410)      # the first bend's inner side, all of it a square: from, to
@@ -109,4 +109,13 @@ def square():
         if len(X) > 2: NEON.append((0, (AMBER, HOT, AQUA)[i // 2 % 3], RUN, i / K, -.02, .06, 0, .8, [(*z(a, q), H(*z(a, q)) + .03) for q in X], 0))
 
 
-def build(a, b): pieces.clear(); PIECES.clear(); NEON.clear(); barriers(a, b); kerbs(a, b); paint(0, END); ground(); square(); return {f'{k[0]}{k[1]}_{k[2]}'.replace('-', 'n'): (p.m[False], p.m[True]) for k, p in pieces.items()}
+def shore():
+    """the lake's two edges: a low coping of pale stone with a line of light under it"""
+    from .city import LAKE
+    a, b, d0, d1 = LAKE
+    for m in np.arange(a, b, 6.0):
+        for d, s in ((d0, 1), (d1, -1)):
+            band('fl', m, m + 6, d - s * .9, d, .62, .62, '#e0ccb8', step=3); band('fl', m, m + 6, d - s * .9, d - s * .9, .05, .62, '#b89c88', want=side(-s), step=3); band('fl', m, m + 6, d, d, .2, .62, '#a88c7c', want=side(s), step=3); NEON.append((0, AQUA, WAVE, m * .01, .01, .05, 0, .9, [(*off(m, d - s * .93), height(m) + .5), (*off(m + 6, d - s * .93), height(m + 6) + .5)], m))
+
+
+def build(a, b): pieces.clear(); PIECES.clear(); NEON.clear(); barriers(a, b); kerbs(a, b); paint(0, END); ground(); square(); shore(); return {f'{k[0]}{k[1]}_{k[2]}'.replace('-', 'n'): (p.m[False], p.m[True]) for k, p in pieces.items()}

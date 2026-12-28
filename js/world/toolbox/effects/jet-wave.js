@@ -1,15 +1,15 @@
 // A long water beside the road whose jets rise as the rider passes: a wave of lit water that keeps pace with him, higher from lap to lap, its light lying on the water. [lasvegas, 28 Dec 2026]
 //
-//   scene "jetWave": { "path": [[lat, lon, metre of the lap abreast of it], …], "yM": the water's height over the sea, "wideM": 34 (the water, across the path), "everyM": 5, "rows": [{ "off": 0 (m across), "high": 18, "colors": ["#46f0e0", "#ff5ab4"] }],
+//   scene "jetWave": { "path": [[lat, lon, metre of the lap abreast of it, its own height (without: yM)], …], "yM": the water's height over the sea, "wideM": 34 (the water, across the path), "everyM": 5, "rows": [{ "off": 0 (m across), "high": 18, "colors": ["#46f0e0", "#ff5ab4"] }],
 //                      "laps": [.45, .7, 1] (how high, by lap), "lengthM": one lap }
 //   const J = new JetWave(parent, cfg, { toLocal, ride: () => metres over all laps | null, dusk: { value } | null, low })      J.tick(dt) · J.dispose()          two draws: the water, the jets
 import * as THREE from '../../../../vendor/three.js';
 import { HASH_GLSL } from '../materials/glsl-noise.js';
 
-/** the jets: [x, z, across x, across z, metre, phase, row]        pure */
+/** the jets: [x, z, across x, across z, metre, phase, row, height]        pure */
 export function planWave(cfg, toLocal, low = false) {
-  const P = (cfg.path || []).map(([la, lo, m]) => { const q = toLocal(la, lo); return { x: q.x, z: q.z, m }; }), out = [], step = (cfg.everyM || 5) * (low ? 1.6 : 1); let run = 0, next = step / 2;
-  for (let i = 1; i < P.length; i++) { const a = P[i - 1], b = P[i], L = Math.hypot(b.x - a.x, b.z - a.z); if (L < 1e-3) continue; const nx = -(b.z - a.z) / L, nz = (b.x - a.x) / L; for (; next <= run + L; next += step) { const k = (next - run) / L, x = a.x + (b.x - a.x) * k, z = a.z + (b.z - a.z) * k, m = a.m + (b.m - a.m) * k; (cfg.rows || []).forEach((r, j) => out.push([x + nx * (r.off || 0), z + nz * (r.off || 0), nx, nz, m, (next * .0731 + j * .37) % 1, j])); } run += L; }
+  const P = (cfg.path || []).map(([la, lo, m, y]) => { const q = toLocal(la, lo); return { x: q.x, z: q.z, m, y: y ?? cfg.yM ?? 0 }; }), out = [], step = (cfg.everyM || 5) * (low ? 1.6 : 1); let run = 0, next = step / 2;
+  for (let i = 1; i < P.length; i++) { const a = P[i - 1], b = P[i], L = Math.hypot(b.x - a.x, b.z - a.z); if (L < 1e-3) continue; const nx = -(b.z - a.z) / L, nz = (b.x - a.x) / L; for (; next <= run + L; next += step) { const k = (next - run) / L, x = a.x + (b.x - a.x) * k, z = a.z + (b.z - a.z) * k, m = a.m + (b.m - a.m) * k, y = a.y + (b.y - a.y) * k; (cfg.rows || []).forEach((r, j) => out.push([x + nx * (r.off || 0), z + nz * (r.off || 0), nx, nz, m, (next * .0731 + j * .37) % 1, j, y])); } run += L; }
   return out;
 }
 /** how high on this lap, 0-1        pure */
@@ -20,10 +20,10 @@ const LOG_V = '#include <logdepthbuf_vertex>', LOG_F = '#include <logdepthbuf_fr
 
 export class JetWave {
   constructor(parent, cfg, { toLocal, ride = () => null, dusk = null, low = false }) {
-    this.cfg = cfg; this.ride = ride; this.group = new THREE.Group(); this.group.name = 'Jet wave'; parent.add(this.group); const J = planWave(cfg, toLocal, low), R = cfg.rows || [], y = cfg.yM || 0;
+    this.cfg = cfg; this.ride = ride; this.group = new THREE.Group(); this.group.name = 'Jet wave'; parent.add(this.group); const J = planWave(cfg, toLocal, low), R = cfg.rows || [];
     this.u = { uT: { value: 0 }, uS: { value: -1e4 }, uK: { value: 0 }, uLap: { value: 0 }, uDusk: dusk || { value: 1 } };
     const N = 10, g = new THREE.InstancedBufferGeometry(), p = [], I = []; for (let i = 0; i <= N; i++) p.push(-1, i / N, 0, 1, i / N, 0); for (let i = 0; i < N; i++) I.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setIndex(I); g.instanceCount = J.length;
-    const A = new Float32Array(J.length * 4), B = new Float32Array(J.length * 2), C = new Float32Array(J.length * 3), D = new Float32Array(J.length * 3), c = new THREE.Color(), box = new THREE.Box3(); J.forEach((q, i) => { A.set([q[0], y, q[1], q[4]], i * 4); B.set([q[5], R[q[6]].high || 14], i * 2); const L = R[q[6]].colors || ['#a0e8ff']; c.set(L[0]).toArray(C, i * 3); c.set(L[L.length - 1]).toArray(D, i * 3); box.expandByPoint(new THREE.Vector3(q[0], y, q[1])); });
+    const A = new Float32Array(J.length * 4), B = new Float32Array(J.length * 2), C = new Float32Array(J.length * 3), D = new Float32Array(J.length * 3), c = new THREE.Color(), box = new THREE.Box3(); J.forEach((q, i) => { A.set([q[0], q[7], q[1], q[4]], i * 4); B.set([q[5], R[q[6]].high || 14], i * 2); const L = R[q[6]].colors || ['#a0e8ff']; c.set(L[0]).toArray(C, i * 3); c.set(L[L.length - 1]).toArray(D, i * 3); box.expandByPoint(new THREE.Vector3(q[0], q[7], q[1])); });
     for (const [n, a, k] of [['aA', A, 4], ['aB', B, 2], ['aC', C, 3], ['aD', D, 3]]) g.setAttribute(n, new THREE.InstancedBufferAttribute(a, k)); box.expandByScalar(30); const sph = g.boundingSphere = box.getBoundingSphere(new THREE.Sphere());
     this.jets = new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms: this.u, transparent: true, depthWrite: false, side: THREE.DoubleSide,
       vertexShader: `#include <common>
@@ -44,7 +44,7 @@ export class JetWave {
           ${END}
         }` })); this.jets.name = 'Jet wave water jets'; this.jets.renderOrder = 5;
     // the water itself: dark, moving a little, the jets' colours lying on it in long streaks
-    const W = (cfg.wideM || 30) / 2, wp = [], ws = [], wi = [], Q = J.filter((q) => q[6] === 0), o0 = R[0]?.off || 0; Q.forEach((q, i) => { for (const s of [-1, 1]) { wp.push(q[0] + q[2] * (s * W - o0), y, q[1] + q[3] * (s * W - o0)); ws.push(q[4], s); } if (i) wi.push(i * 2 - 2, i * 2 - 1, i * 2, i * 2 - 1, i * 2 + 1, i * 2); });
+    const W = (cfg.wideM || 30) / 2, wp = [], ws = [], wi = [], Q = J.filter((q) => q[6] === 0), o0 = R[0]?.off || 0; Q.forEach((q, i) => { for (const s of [-1, 1]) { wp.push(q[0] + q[2] * (s * W - o0), q[7], q[1] + q[3] * (s * W - o0)); ws.push(q[4], s); } if (i) wi.push(i * 2 - 2, i * 2 - 1, i * 2, i * 2 - 1, i * 2 + 1, i * 2); });
     const wg = new THREE.BufferGeometry(); wg.setAttribute('position', new THREE.Float32BufferAttribute(wp, 3)); wg.setAttribute('aS', new THREE.Float32BufferAttribute(ws, 2)); wg.setIndex(wi); wg.boundingSphere = sph.clone(); const L0 = R[0]?.colors || ['#46f0e0'];
     this.u.uC0 = { value: new THREE.Color(L0[0]) }; this.u.uC1 = { value: new THREE.Color(L0[L0.length - 1]) };
     this.water = new THREE.Mesh(wg, new THREE.ShaderMaterial({ uniforms: this.u, side: THREE.DoubleSide,
