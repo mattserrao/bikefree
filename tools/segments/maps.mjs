@@ -1340,6 +1340,21 @@ export const MAPS = {
       return [...A, ...frenchStage(ctx, 'the harbour straight', 'Ride the Critérium du Rocher to the line on the harbour'), ...standardAchievements(ctx, { name: 'Monaco', ride: 20, total: [100, 500], firstKom: 'Up to the Casino', allSprints: 'Fastest on the quay' })];
     },
   },
+  // [lasvegas, 28 Dec 2026] no timed climb: the lap is level (the kit hangs on -stage, -lantern: js/kit/catalog.js)
+  lasvegas: {
+    kind: 'scene', name: 'Las Vegas', banner: US,
+    climbs: [],
+    sprints: [{ name: 'Backstage', sub: 'Behind the hotels, under the monorail', a: 580, b: 1330, lengthM: 600, maxAvg: 2 }, { name: 'The Strip', sub: 'Arch to arch, down the middle of it all', a: 3140, b: 4700, lengthM: 1200, maxAvg: 2 }],
+    achievements(ctx) {
+      const A = [], { sets } = ctx, at = (i, n, m, r = 45) => ctx.atPoint(i, n, m, r);
+      sets.signs = [at('comet', 'The Comet', 3172), at('marigold', 'The Marigold', 3268), at('hifi', 'The Hi-Fi', 3424), at('verbena', 'The Verbena', 3590), at('lodestar', 'The Lodestar', 3776), at('boreal', 'The Boreal', 3930), at('colibri', 'The Colibri', 4262), at('amethyst', 'The Amethyst', 4330), at('celesta', 'The Celesta', 4560), at('zephyr', 'The Zephyr', 4800)];
+      sets.finds = [at('chapel', 'The wedding at the chapel', 1206), at('magician', 'The magician', 3486), at('stilts', 'The stilt walkers', 3664), at('tortoise', 'The tortoise', 4016)];
+      A.push({ id: 'signs', name: 'Ten names in lights', description: 'Ride past all ten resorts of the Strip', icon: 'landmark', criteria: visit('signs') });
+      A.push({ id: 'finds', name: 'Late show', description: 'Pass the wedding, the magician, the stilt walkers and the tortoise', icon: 'landmark', criteria: visit('finds') });
+      A.push({ id: 'lantern', name: 'The city switched on', description: 'See the great lantern by sunset, in the rain and under the fireworks: all three laps in one ride', icon: 'landmark', criteria: { type: 'distance', km: 18.5, scope: 'ride' } });
+      return [...A, ...japanStage(ctx, 'Las Vegas', 'Ride the Desert Lights Criterium to the line'), ...standardAchievements(ctx, { name: 'Las Vegas', ride: 25, total: [100, 500], firstKom: 'First climber’s prize', allSprints: 'Fastest under the lights' })];
+    },
+  },
   // [venice, 24 Dec 2026] the canal, the causeway, Burano (the kit hangs on -stage, -canalazzo, -laguna: js/kit/catalog.js)
   venice: {
     kind: 'scene', name: 'Venice and Burano', banner: IT,
