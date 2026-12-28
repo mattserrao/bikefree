@@ -4905,6 +4905,14 @@ Second route of the list. One session, no subagents. Scripts: `tools/london/` (g
 - **New, off unless a scene asks:** `iceBreaks`, `groundMesh.abreast` (no land through the walls of steep stacked legs), `iceTongues[].fineM`, `crackK`, `bandK`, `raceDay.kom[].arch: false`. Black-nosed sheep, marmots, broken granite and a cattle grid in `tools/furka/street_kit.py`.
 - Review 22/30 before its fixes, own score 27/30 after them. **Left:** the falling ice stands out little from the wall behind it, the brook at km 4.9 looks a bit flat, 1.2 km without anything large in the ride check (it does not count the walls).
 
+## v1.166.0 — broken places on all routes, the velodrome's fans (branch `broken-places-test`, PR #413, 28 Dec)
+
+- Accepted by the owner on 28 Dec 2026. The faults the 103 route reviews called broken, mended by cause; plan and result: Project doc `claude/broken-places-plan-2026-12-28.md`.
+- **Velodrome** (owner: "fans in the velodrome of bad pop-in"): each fan changes his level of detail by himself, with the same clothes, hair and movement at every distance (`js/world/velodrome/crowd.js`; before, 500 at once, and the nearest were swapped for other figures).
+- **Every route:** steep ground no longer breaks into splinters (`pushAt` in `js/engine/ground.js` read its noise by the slope's direction, now by the place); nothing grows through lay-bys; crowds without barriers stand behind the kerb of a wide street (`js/engine/route-race.js`, `js/world/toolbox/life/race-day.js`).
+- **Finish views:** Flemish Ardennes, Chicamocha, Masca, Ventoux, Falls Creek. **By the lane:** Kyoto, Venice, KM18, Marrakech, Hanoi, Linn Cove, Hardknott, Erie Canal. **Ground, buildings, cloud:** Chapman's Peak, Cartagena, Silverton, Kotor, London, Snaefell, Cocora, Fuji, Falls Creek.
+- **Left:** cherry trees' loose branch pieces, Aoraki's cloud fall and single spots, listed in the plan.
+
 ## v1.165.0 — Alpe d'Huez: the finish view plays (branch `alpe-finish-test`, PR #412, 27 Dec)
 
 - Accepted by the owner on 27 Dec 2026. The route review found that the finish view never came up: the scene had `finishView.coastM: 0`, and `_finishEase` in `js/world/world.js` divided by it. It is 26 m now, and a roll-out of 0 counts as 1 m for any route; a test keeps watch.
