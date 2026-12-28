@@ -16,7 +16,7 @@ def dress(S):
     S['lighting'] = {'baked': 'golden', 'sun': {'elev': 20, 'az': 262}, 'windowM': 5000, 'tune': {'elev': 20, 'az': 262, 'top': '#4a7fc0', 'horizon': '#f3d9b8', 'sun': '#ffe0b4', 'hemiSky': '#e8edf0', 'hemiGround': '#a8a090', 'hemiI': 1.4, 'sunI': 2.2, 'exposure': 1.08}}; S['timeOfDay'] = 'golden'
     S['road'] = {'markings': 'fr', 'surface': 'fresh', 'one': 1, 'summer': 1, 'wear': .7, 'damp': [[0, 0], [E, 0]], 'zones': [{'fromM': 0, 'toM': E, 'surface': 'fresh', 'tone': 1.0, 'warm': 0, 'edges': False, 'centre': 0}]}
     S['paving'] = [{'fromM': 0, 'toM': E, 'reachM': 12, 'color': '#b3aca0', 'pattern': 'plain', 'cellM': 5, 'mesh': False}]
-    S['cityBlocks'] = {'dusk': .3, 'streetLight': 1, 'live': True, 'zones': [], 'areas': [], 'lightHighM': [0, 60]}
+    S['cityBlocks'] = {'dusk': .3, 'streetLight': 1, 'live': True, 'mirror': {'signs': 1.1, 'shops': .6, 'lamps': .9, 'things': .7, 'view': {'k': 1}}, 'zones': [], 'areas': [], 'lightHighM': [0, 60]}
     S['vista']['rock'].update(ribs=0, ledges=0, scree=0, cuts=0) if 'vista' in S else None; S['cityBlocks']['lightSpots'] = [{'x': rd.xz(*p)[0], 'z': rd.xz(*p)[1], 'r': r, 'color': '#ffd9a4', 'p': .8} for p, r in (((138, 366), 26), ((160, 340), 22), ((176, 390), 20), ((232, 345), 20), ((250, 270), 20))] + [{'x': rd.xz(*rd.at(m))[0], 'z': rd.xz(*rd.at(m))[1], 'r': 12, 'color': '#ffd9a4', 'p': .75} for m in range(1484, 1924, 15)]
     S['rocks'] = {'kind': 'karst', 'amount': .7, 'sizeM': 9, 'veg': .15, 'crags': 0}
     S['noGantryM'] = [2330]
@@ -26,7 +26,8 @@ def dress(S):
     S['place'] = []; S['boards'] = []; S['streetFurniture'] = False
     from region_kit import sight
     S['sights'] = [sight(n, *(round(float(v), 6) for v in plan.ll(*p)), topM=t, wideM=w) for n, p, t, w in SIGHTS]
-    S['finishView'] = {**{k: v for k, v in FINISH_VIEW.items() if k != 'viewDeg'}, 'bearingDeg': 352, 'side': 'right', 'pushM': 15, 'liftM': 7, 'pitchDeg': 3, 'arcM': 6, 'arcUpM': 3, 'clearM': 60}; S['preview'] = {'positionM': round(m(SQUARE - 60)), 'camera': 'chase'}
+    FIN = 112      # over the harbour, its yachts and the pool's bends, the Rock at the right
+    S['finishView'] = {**{k: v for k, v in FINISH_VIEW.items() if k != 'viewDeg'}, 'bearingDeg': FIN, 'side': 'right', 'pushM': 12, 'liftM': 19, 'pitchDeg': -7, 'arcM': 6, 'arcUpM': 3, 'clearM': 60, 'swingS': 7, 'holdS': 6}; S['preview'] = {'positionM': round(m(SQUARE - 60)), 'camera': 'chase'}
     api = dict(END=E, m=m)
     for part in ('road', 'city', 'life'):
         try: q = importlib.import_module(f'monaco.{part}')
