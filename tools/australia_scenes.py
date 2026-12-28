@@ -121,7 +121,7 @@ def apostles():
     S['finishView'] = {**FINISH_VIEW, 'coastM': 26, 'bearingDeg': 230, 'side': 'left', 'pushM': 8, 'liftM': 12, 'pitchDeg': 1, 'arcM': 8, 'arcUpM': 5}
     S['preview'] = {'positionM': 6100, 'camera': 'chase'}
     # [apostles treatment, 23 Dec 2026] each part has a file of its own: tools/apostles/<part>.py apply(S, api)
-    import importlib; from sea_slope import Way; api = dict(END=END, FIN=FIN, way=Way('apostles'), put=put, pinned=pinned, row=N.row)
+    import importlib; from apostles.way import Way; api = dict(END=END, FIN=FIN, way=Way(), put=put, pinned=pinned, row=N.row)
     for part in ('coast', 'fields', 'town', 'light'): importlib.import_module(f'apostles.{part}').apply(S, api)
     return S
 
