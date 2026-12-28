@@ -13,17 +13,17 @@ export class PetalTrail {
   constructor(parent, cfg, { frameAt, metre, dusk = null, low = false }) {
     this.c = cfg; this.o = { metre, dusk }; const L = cfg.toM - cfg.fromM, n = Math.round(L * (cfg.perM || 14) * (low ? .34 : 1)), R = randomSequence(811), g = this.g = new THREE.InstancedBufferGeometry(); g.instanceCount = n; g.setIndex([0, 1, 2, 0, 2, 3]); g.setAttribute('position', new THREE.Float32BufferAttribute([-.5, 0, -.34, .5, 0, -.2, .5, 0, .2, -.5, 0, .34], 3));
     const at = new Float32Array(n * 4), sd = new Float32Array(n * 4), W = cfg.wideM ?? 3.4;
-    for (let i = 0; i < n; i++) { const m = cfg.fromM + L * (i + R()) / n, f = frameAt(m), band = R(), sway = Math.sin(m * .055) * .9, lat = band < .62 ? sway + (R() + R() - 1) * 1.15 : (R() * 2 - 1) * W, y = f.y + .035 + .02 * R(); at.set([f.x - f.fz * lat, y, f.z + f.fx * lat, m], i * 4); sd.set([R(), R(), R(), R()], i * 4); }      // (most of them in a winding band, the rest strewn from kerb to kerb)
-    g.setAttribute('aAt', new THREE.InstancedBufferAttribute(at, 4)); g.setAttribute('aSd', new THREE.InstancedBufferAttribute(sd, 4)); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e9); const C = (cfg.colors || ['#ffa51f', '#ffc53a', '#ff7f1a']).map((c) => new THREE.Color(c)); while (C.length < 3) C.push(C[0]);
+    for (let i = 0; i < n; i++) { const m = cfg.fromM + L * (i + R()) / n, f = frameAt(m), band = R(), sway = Math.sin(m * .055) * .9, lat = band < .62 ? sway + (R() + R() - 1) * 1.15 : (R() * 2 - 1) * W, y = f.y + .095 + .03 * R(); at.set([f.x - f.fz * lat, y, f.z + f.fx * lat, m], i * 4); sd.set([R(), R(), R(), R()], i * 4); }      // (most of them in a winding band, the rest strewn from kerb to kerb)
+    g.setAttribute('aAt', new THREE.InstancedBufferAttribute(at, 4)); g.setAttribute('aSd', new THREE.InstancedBufferAttribute(sd, 4)); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e9); const C = (cfg.colors || ['#ff8a10', '#ffa51f', '#ff6a10']).map((c) => new THREE.Color(c)); while (C.length < 3) C.push(C[0]);
     this.u = { uF: { value: 0 }, uT: { value: 0 }, uK: { value: cfg.k ?? 1 }, uDay: { value: .5 }, uLift: { value: cfg.liftM ?? .7 }, uA: { value: C[0] }, uB: { value: C[1] }, uC: { value: C[2] } };
     this.m = new THREE.ShaderMaterial({ uniforms: this.u, side: THREE.DoubleSide, transparent: true, depthWrite: false,
       vertexShader: `#include <common>
         #include <logdepthbuf_pars_vertex>
         attribute vec4 aAt, aSd; uniform float uF, uT, uK, uDay, uLift; uniform vec3 uA, uB, uC; varying vec3 vC; varying float vA; varying vec2 vQ;
         void main() { vQ = position.xz * vec2(2., 2.9); float past = uF - aAt.w - aSd.z * 5., on = smoothstep(0., 5., past), flare = on * exp(-max(0., past - 4.) * .11), a = aSd.x * 6.283, up = uLift * flare * (.35 + aSd.y) * (.7 + .3 * sin(uT * 2.3 + a));
-          vec3 p = aAt.xyz + vec3(sin(uT * 1.1 + a) * .22 * flare, up, cos(uT * .9 + a * 2.) * .22 * flare); float d = distance(p, cameraPosition), r = (.085 + .05 * aSd.y) * (1. + .5 * flare), g = max(r, d * .0022), t = a + uT * 1.6 * flare, e = (.25 + 1.3 * flare) * (aSd.z - .5) * 2.;
+          vec3 p = aAt.xyz + vec3(sin(uT * 1.1 + a) * .22 * flare, up, cos(uT * .9 + a * 2.) * .22 * flare); float d = distance(p, cameraPosition), r = (.062 + .036 * aSd.y) * (1. + .5 * flare), g = max(r, d * .0022), t = a + uT * 1.6 * flare, e = (.25 + 1.3 * flare) * (aSd.z - .5) * 2.;
           vec3 q = position * g * 2.; q = vec3(q.x, q.x * sin(e) + q.z * sin(e * .7), q.z); q = vec3(q.x * cos(t) + q.z * sin(t), q.y, -q.x * sin(t) + q.z * cos(t)); vec4 mv = viewMatrix * vec4(p + q, 1.);
-          vec3 c = aSd.w < .4 ? uA : aSd.w < .75 ? uB : uC; vC = c * (uDay + uK * on * (.95 + 1.5 * flare + .25 * sin(uT * 3. + a * 5.))); vA = min(1., r / g + .15) * smoothstep(1.1, 2.6, d); gl_Position = projectionMatrix * mv;
+          vec3 c = aSd.w < .4 ? uA : aSd.w < .75 ? uB : uC; vC = c * (uDay + uK * on * (.42 + .55 * flare + .10 * sin(uT * 3. + a * 5.))); vA = min(1., r / g + .15) * smoothstep(1.1, 2.6, d); gl_Position = projectionMatrix * mv;
           #include <logdepthbuf_vertex>
         }`,
       fragmentShader: `#include <common>

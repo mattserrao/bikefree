@@ -22,7 +22,7 @@ ROAD = LineString(np.r_[L, L[:1]])
 pm = lambda p: find(*plan.at(p), max(0, W.m(p) - 60), W.m(p) + 60)      # a metre of plan.py -> the ride's
 THEATRE, UNDER0, MID0, MID1, UNDER1, MARKET, RAVINE, LOOKOUT, RIDGE, DAM, PASEO, GARDENS, CANDLE0, CANDLE1 = (round(pm(getattr(plan, n))) for n in 'THEATRE UNDER0 MID0 MID1 UNDER1 MARKET RAVINE LOOKOUT RIDGE DAM PASEO GARDENS CANDLE0 CANDLE1'.split())
 BORES = [(UNDER0, MID0), (MID1, UNDER1), (CANDLE0, CANDLE1)]      # where there is a roof over the rider; between the first two an open cut under little bridges
-SUNK = [(UNDER0 - 62, UNDER1 + 60), (CANDLE0 - 60, CANDLE1 + 14)]      # the whole length that lies between walls
+SUNK = [(UNDER0 - 62, UNDER1 + 60), (CANDLE0 - 60, CANDLE1 + 9)]      # the whole length that lies between walls
 def line(a, b, d=0, step=2): return LineString([tuple(off(m, d)) for m in np.arange(a, b + .1, step)])
 def strip(a, b, l, r, step=2): m = np.arange(a, b + .1, step); return Polygon([tuple(off(x, l)) for x in m] + [tuple(off(x, r)) for x in m[::-1]]).buffer(0)
 within = lambda m, G, e=0: any(a - e <= m <= b + e for a, b in G)
@@ -30,7 +30,7 @@ ROOF = 8.6      # the street above lies so far over the road below
 def over(m):
     """how high the town's own ground stands over the road at m: nothing in the open, ROOF over the sunk streets, a ramp between"""
     for (a, b), (c, d) in ((SUNK[0], (UNDER0, UNDER1)), (SUNK[1], (CANDLE0, CANDLE1))):
-        if a < m < b: k = min(1, (m - a) / (c - a), (b - m) / (b - d)); k = max(0, k); return ROOF * k * k * (3 - 2 * k)
+        if a < m <= b: k = min(1, (m - a) / (c - a), (b - m) / (b - d)); k = max(0, k); return ROOF * k * k * (3 - 2 * k)
     return 0.0
 SH = find(-104, 104, 0, 400)      # (the places below were first counted from the middle of the square: K moves them)
 K = lambda m: m + SH

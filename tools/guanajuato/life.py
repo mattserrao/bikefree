@@ -14,21 +14,25 @@ WOOD = {'fig': ['roverella0'], 'pepper': ['castagno0'], 'jaca': ['mimosa0'], 'oa
 
 def stand(api):
     put, beside = api['put'], api['beside']; R = random.Random(1102)
-    free = lambda p, r=.8, road=5.4: not G.hit(Point(*p).buffer(r), .05) and ROAD.distance(Point(*p)) > road
-    def claim(p, r): G.add(Point(*p).buffer(r))
+    OWN = type(G)()      # (what stands on the open squares, which the houses' own grid keeps free as a whole)
+    free = lambda p, r=.8, road=5.4: not (OWN if land.SQUARE.contains(Point(*p)) or land.GARDEN.contains(Point(*p)) else G).hit(Point(*p).buffer(r), .05) and ROAD.distance(Point(*p)) > road
+    def claim(p, r): G.add(Point(*p).buffer(r)); OWN.add(Point(*p).buffer(r))
     def spot(asset, m, d, r=1.5, face='road', road=5.2, **o):
         p = off(m, d)
         if not free(p, r, road): return False
         beside(asset, m, d, face, foot=True, **o); claim(p, r); return True
     # ---- the square: altars, candles in circles, the great lady, tables under the laurels
-    b, f = np.array(BASILICA[0], float), N8(BASILICA[1]); t = np.array((-f[1], f[0])); sq = land.SQUARE.buffer(-1.5); Y = 2020.06
+    b, f = np.array(BASILICA[0], float), N8(BASILICA[1]); t = np.array((-f[1], f[0])); OWN.add(foot(b, f, 40, 69, 2)); OWN.add(Polygon([b + f * 8 + t * 24, b + f * 8 - t * 24, b + f * 21 - t * 20, b + f * 21 + t * 27])); sq = land.SQUARE.buffer(-1.5); Y = 2020.06
     put('fe_altar3', b + f * 17 + t * 12, f, y=Y, foot=True); put('fe_altar1', b + f * 16 - t * 12, f, y=Y, foot=True); put('fi_lady', b + f * 13 + t * 21, N8(f - .4 * t), y=Y, foot=True, scale=1.1)
+    for i, (x, y) in enumerate(((-122, 138), (-86, 122), (-150, 158), (-64, 78), (-98, 154))):
+        p = np.array((x, y), float)
+        if free(p, 3.6, 9.6): put('fe_ring', p, (1, 0), y=Y, foot=True); claim(p, 3.9)
     n = 0
-    for i in range(420):
+    for i in range(900):
         p = np.array((R.uniform(-190, -10), R.uniform(20, 180)))
         if not sq.contains(Point(*p)) or not free(p, .9, 6.6): continue
-        k = R.choice(['fi_vela', 'fi_vela', 'fi_kin0', 'fi_kin1', 'fi_vela', 'fi_kin2', 'st_table', 'fi_kin3']); q = at(find(*p)); put(k, p, N8(q - p) if k[:6] == 'fi_kin' else (R.uniform(-1, 1), R.uniform(-1, 1)), y=Y, foot=True); claim(p, 1.25); n += 1
-        if n > 95: break
+        k = R.choice(['fi_vela', 'tr_laurel', 'fi_kin0', 'fi_kin1', 'fi_vela', 'fi_kin2', 'st_table', 'fi_kin3', 'fi_vela']); k = 'fi_vela' if k == 'tr_laurel' and (not free(p, 2.4, 9) or R.random() < .5) else k; q = at(find(*p)); put(k, p, N8(q - p) if k[:6] == 'fi_kin' else (R.uniform(-1, 1), R.uniform(-1, 1)), y=Y, foot=True); claim(p, 1.25); n += 1
+        if n > 120: break
     # ---- the garden: laurels in a ring, the bandstand, benches, lamps
     sq0 = None; c = np.array((22., -14.)); put('gs_kiosk', c, (-.4, -1), y=2020.7, foot=True); claim(c, 4.6); g = land.GARDEN.exterior; L = g.length
     for i in range(int(L // 7)):
@@ -90,17 +94,17 @@ def apply(S, api):
     S['raceDay'] = {**race(20, E, [], flags=[['h', '#d8327a', '#f0901c', '#6a3f9a']] * 5 + [['h', '#2f8f8a', '#f3ead8']], words=['GUANAJUATO', 'VAMOS', 'ANDALE'], seed=1741, heli=False), 'barriers': [], 'kmToGo': [], 'flammeRouge': False, 'banners': False, 'startM': None, 'paint': [], 'spray': False, 'fanShirts': ['#d8327a', '#f3ead8', '#f0901c', '#6a3f9a'], 'ownLook': True, 'mild': True, 'ownArch': 'all', 'labels': {'finish': 'META', 'flamme': '\u00daLTIMO KM', 'km': '{n} KM', 'start': 'SALIDA'}, 'cheers': ['\u00a1VAMOS!', '\u00a1\u00c1NDALE!', '\u00a1BRAVO!', '\u00a1VENGA!']}
     S['company'] = 4
     z = lambda a, b, n, side, w=(1.5, 2.5): {'fromM': round(a), 'toM': round(b), 'per100': n, 'side': side, 'walk': list(w)}
-    S['streetPeople'] = {'seed': 1741, 'smooth': True, 'kerbM': 1.4, 'look': {'shirts': ['#f3ead8', '#d8327a', '#2f8f8a', '#e8a12e', '#6a3f9a', '#c8302c', '#f7f2e8', '#3f73a8'], 'pants': ['#2c2a30', '#3a3446', '#5a4030', '#2f3a4a'], 'sleeves': .75, 'skirts': .45, 'jackets': .2, 'caps': .04, 'packs': .02}, 'zones': [z(20, K(640), 13, 'left'), z(20, K(640), 13, 'right'), z(SUNK[0][1], K(2320), 12, 'left'), z(SUNK[0][1], K(2320), 12, 'right'), z(K(7010), SUNK[1][0], 8, 'left'), z(K(7010), SUNK[1][0], 8, 'right')]}
+    S['streetPeople'] = {'seed': 1741, 'smooth': True, 'kerbM': 1.4, 'look': {'shirts': ['#f3ead8', '#d8327a', '#2f8f8a', '#e8a12e', '#6a3f9a', '#c8302c', '#f7f2e8', '#3f73a8'], 'pants': ['#2c2a30', '#3a3446', '#5a4030', '#2f3a4a'], 'sleeves': .75, 'skirts': .45, 'jackets': 0, 'hoodies': 0, 'beanies': 0, 'caps': .02, 'packs': .02}, 'zones': [z(20, K(640), 13, 'left'), z(20, K(640), 13, 'right'), z(SUNK[0][1], K(2320), 12, 'left'), z(SUNK[0][1], K(2320), 12, 'right'), z(K(7010), CANDLE0 - 190, 8, 'left'), z(K(7010), CANDLE0 - 190, 8, 'right')]}
     H = []; b, f = np.array(BASILICA[0], float), N8(BASILICA[1]); t = np.array((-f[1], f[0]))
-    for x, y, n, r in ((*(b + f * 21), 10, 8), (*(b + f * 27 + t * 12), 9, 7), (*(b + f * 23 - t * 13), 8, 6), (-120, 128, 7, 6), (-150, 150, 6, 5), (-60, 98, 9, 7), (22, -14, 9, 8), (-66, -44, 7, 5)):
+    for x, y, n, r in ((*(b + f * 21), 10, 8), (*(b + f * 27 + t * 12), 9, 7), (*(b + f * 23 - t * 13), 8, 6), (-122, 138, 9, 8), (-150, 158, 8, 7), (-86, 122, 11, 8), (-64, 78, 9, 7), (-98, 154, 7, 7), (22, -14, 9, 8), (-66, -44, 7, 5)):
         for _ in range(n):
             a = Q.uniform(0, 6.28); p = (x + r * math.sqrt(Q.random()) * math.cos(a), y + r * math.sqrt(Q.random()) * math.sin(a))
             if ROAD.distance(Point(*p)) < 7.0: continue
             q = rd.xz(*p); H.append({'x': round(q[0], 2), 'z': round(q[1], 2), 'y': round(max(surface(*p), 2020.0) + .06, 2), 'yaw': round(Q.uniform(-3.1, 3.1), 2), 'clip': Q.choice(['look', 'chat', 'idle', 'chat', 'photo'])})
     S['streetPeople']['here'] = H
     # ---- the procession before the second tunnel; petals that light the way inside it on the second lap, and fall in the square
-    S['procession'] = [{'fromM': CANDLE0 - 190, 'toM': CANDLE0 + 40, 'count': 74, 'speed': .5, 'lat': [2.75, 3.55], 'side': [4.75, 5.7], 'tops': ['#f3ead8', '#d8327a', '#1e1c20', '#6a3f9a', '#f0901c', '#f7f2e8', '#b0205c', '#2f6a72'], 'bottoms': ['#1e1c20', '#3a2a4a', '#5a2a3a', '#2f3a4a', '#4a2a5a']}]
-    S['petalTrail'] = {'fromM': CANDLE0 + 24, 'toM': CANDLE1 + 60, 'perM': 15, 'wideM': 3.7, 'leadM': 48, 'wakeAt': .72, 'k': 1.15}
+    S['procession'] = [{'fromM': CANDLE0 - 165, 'toM': CANDLE0 - 6, 'count': 104, 'poles': .55, 'speed': .5, 'lat': [2.75, 3.55], 'side': [4.75, 5.7], 'tops': ['#f3ead8', '#d8327a', '#e8c22e', '#6a3f9a', '#f0901c', '#f7f2e8', '#b0205c', '#2f6a72'], 'bottoms': ['#1e1c20', '#3a2a4a', '#5a2a3a', '#2f3a4a', '#4a2a5a']}]
+    S['petalTrail'] = {'fromM': CANDLE0 + 24, 'toM': round(E) - 2, 'perM': 26, 'wideM': 3.7, 'leadM': 48, 'wakeAt': .93, 'k': 1.0}
     S['petals'] = {'zones': [{'fromM': CANDLE1 + 6, 'toM': round(E), 'k': .8}, {'fromM': 0, 'toM': round(K(110)), 'k': .8}], 'colors': ['#f7a42a', '#f0801c', '#ffc24a'], 'count': 620, 'storm': {'fromM': CANDLE1 - 6, 'toM': round(E), 'count': 1500, 'wind': 3.2, 'from': 'left', 'colors': ['#f7a42a', '#f0801c', '#ffc24a'], 'size': 1.1, 'base': .34, 'calm': .4}}
     # ---- the ravine lights up, seen from the lookout on the second lap: lamps from the square outwards, then rockets over it
     P = []
@@ -108,9 +112,10 @@ def apply(S, api):
         x, y = Q.uniform(-820, 560), Q.uniform(-420, 520); d = ROAD.distance(Point(x, y))
         if d < 9 or (x < -80 and y < -150): continue
         h = land.ground(x, y)
-        if h < 2094: P.append((math.hypot(x + 60, y - 80) + Q.uniform(0, 60), [*LL((x, y)), round(Q.uniform(3.2, 7.5), 1)]))
+        if h < 2094: P.append((math.hypot(x + 60, y - 80) + Q.uniform(0, 60), [*LL((x, y)), round(Q.uniform(8.5, 13), 1)]))
         if len(P) > 640: break
-    S['lampRise'] = {'flood': [{'kit': 'models/guanajuato/town.json', 'asset': 'gs_basilica', 'at': LL(b), 'y': 2021.0, 'yaw': round(math.degrees(math.atan2(-f[0], f[1])), 1), 'scale': land.BIG, 'highM': 48, 'fromM': CANDLE1 - 60, 'fullM': round(E) - 2, 'k': 1.0, 'rest': .16}], 'lamps': {'fromM': LOOKOUT - 480, 'fullM': LOOKOUT - 60, 'points': [p for _, p in sorted(P)], 'colors': ['#ffc97a', '#ffb658', '#ffdca0', '#ff9a4a'], 'sizeM': .55, 'k': 1}, 'wakeAt': .72, 'seenToM': 0}
+    S['lampRise'] = {'flood': [{'kit': 'models/guanajuato/town.json', 'asset': 'gs_basilica', 'at': LL(b), 'y': 2021.0, 'yaw': round(math.degrees(math.atan2(-f[0], f[1])), 1), 'scale': land.BIG, 'highM': 48, 'fromM': CANDLE1 - 60, 'fullM': round(E) - 2, 'k': 1.9, 'rest': .16}], 'lamps': {'fromM': LOOKOUT - 480, 'fullM': LOOKOUT - 60, 'points': [p for _, p in sorted(P)], 'colors': ['#ffc97a', '#ffb658', '#ffdca0', '#ff9a4a'], 'sizeM': 1.0, 'k': 1.15}, 'wakeAt': .72, 'seenToM': 0}
     F = [(-40, 210), (90, 130), (-190, 190), (160, 20), (-320, 240), (20, 300), (-120, 330)]
     S['fireworks'] = {'atM': 20, 'side': 'left', 'lat': 0, 'reachM': 60, 'seconds': 34, 'from': [[*LL(p), 14] for p in F], 'high': [60, 150], 'sizeK': 2.2, 'salvo': 2, 'sparkK': 1.3, 'duringRide': [round(E + LOOKOUT - 330), round(E + LOOKOUT + 260)]}
+    S['kites'] = [{'atM': round(K(3700) + 14 * i), 'side': 'right', 'lat': 16 + 6 * (i % 3), 'upM': 24 + 5 * (i % 4), 'awayM': 26, 'toDeg': 40 + 9 * i, 'sizeM': 1.5, 'paints': [['#d8327a', '#f3ead8'], ['#f0901c', '#6a3f9a'], ['#2f8f8a', '#e8c22e']][i % 3]} for i in range(6)]
     S['life'] = {'kit': 'wildlife', 'name': 'the hills', 'ravens': 3, 'eagles': 1, 'moments': []}

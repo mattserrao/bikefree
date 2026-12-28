@@ -68,6 +68,8 @@ def lay():
     for m, d in ((K(3560), -13), (K(6720), 14)):
         p, f = off(m, d), -rd.right(m) * np.sign(d); g = foot(p, f, 16, 31, 1)
         if 'gs_church' in forms.THINGS and not G.hit(g) and ROAD.distance(g) > 7: put('gs_church', p, f, y=max(height(m) - .4, surface(*p))); G.add(g)
+    p, f = off(K(4250), -19), rd.right(K(4250)); g = foot(p, f, 34, 27, 1)
+    if not G.hit(g): put('gs_mina', p, f, y=max(surface(*p), height(K(4250)) - .8)); G.add(g)
     # ---- over the sunk streets: the street above them, houses on both sides of it
     n['above'] = 0
     for a, b in ((UNDER0 + 3, MID0 - 2), (MID1 + 2, UNDER1 - 3), (CANDLE0 + 3, CANDLE1 - 14)):

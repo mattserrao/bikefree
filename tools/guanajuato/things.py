@@ -4,7 +4,7 @@ IR = '#26302c'
 
 
 def lantern(m, x, y, z, k=1, far=False):
-    m.lathe(x, y, z, [(.10 * k, 0), (.17 * k, .06 * k), (.21 * k, .46 * k)], 6, '#ffdca0', 1.0); far or [m.rod((x + .10 * k * math.cos(a), y, z + .10 * k * math.sin(a)), (x + .22 * k * math.cos(a), y + .47 * k, z + .22 * k * math.sin(a)), .012, .012, 3, IR) for a in np.linspace(0, 6.283, 7)[:-1]]; m.lathe(x, y + .46 * k, z, [(.26 * k, 0), (.16 * k, .16 * k), (.05 * k, .22 * k), (.02, .34 * k)], 6, IR); m.box(x, y - .05 * k, z, .2 * k, .05 * k, .2 * k, IR)
+    m.lathe(x, y, z, [(.10 * k, 0), (.17 * k, .06 * k), (.21 * k, .46 * k)], 6, '#ffb452', .92); far or [m.rod((x + .10 * k * math.cos(a), y, z + .10 * k * math.sin(a)), (x + .22 * k * math.cos(a), y + .47 * k, z + .22 * k * math.sin(a)), .012, .012, 3, IR) for a in np.linspace(0, 6.283, 7)[:-1]]; m.lathe(x, y + .46 * k, z, [(.26 * k, 0), (.16 * k, .16 * k), (.05 * k, .22 * k), (.02, .34 * k)], 6, IR); m.box(x, y - .05 * k, z, .2 * k, .05 * k, .2 * k, IR)
 @thing('st_farol', reach=520, glow=[15, '#ffd29a', 1.0, 3.7])
 def farol(far):      # an iron post, a lantern on a scrolled arm to each side
     m = V(801); m.lathe(0, 0, 0, [(.24, 0), (.24, .3), (.13, .42), (.10, 1.0), (.06, 1.15), (.055, 3.5), (.10, 3.6), (0, 3.95)], 6 if far else 9, IR); [(m.rod((0, 3.3, 0), (s * .55, 3.62, 0), .03, .022, 4, IR), lantern(m, s * .58, 3.08, 0, 1, far)) for s in (-1, 1)]; return m
@@ -17,7 +17,7 @@ def tunnel_glow(far):      # a nest of candles on the stone kerb of the second t
     m = V(804); [candle(m, (i - 2) * .15, 0, .05 * (i % 2), .16 + .12 * m.R.random(), .035, far) for i in range(5)]; marigolds(m, 0, .02, .1, .9, .22, 5 if far else 16, .06); return m
 @thing('st_string', reach=900, glow=[7, '#ffcf90', .5, 5.4])
 def string(far):      # lamps on a wire over the street, wall to wall
-    m = V(805); W = 14.2; P = [(-W / 2 + W * t, 6.4 - 3.2 * t * (1 - t), 0) for t in np.linspace(0, 1, 13)]; [m.rod(a, b, .012, .012, 3, '#2a2622') for a, b in zip(P, P[1:])]; [m.ball(p[0], p[1] - .14, 0, .13 if far else .085, '#ffdf9c', 4 if far else 7, 1.0) for p in P[1:-1]]; return m
+    m = V(805); W = 14.2; P = [(-W / 2 + W * t, 6.4 - 3.2 * t * (1 - t), 0) for t in np.linspace(0, 1, 13)]; [m.rod(a, b, .012, .012, 3, '#2a2622') for a, b in zip(P, P[1:])]; [m.ball(p[0], p[1] - .14, 0, .13 if far else .085, '#ffb75a', 4 if far else 7, .95) for p in P[1:-1]]; return m
 for i, off_ in enumerate((0, 3, 5)):
     @thing(f'st_papel{i}', reach=900)
     def papel(far, o=off_):      # cut paper over the street
@@ -166,3 +166,12 @@ def balconies(far):      # two balconies that nearly touch across an alley, a co
     m = V(881)
     for s in (-1, 1): m.turned(lambda: (balc(m, 0, 0, 2.4, far, 1.0), pane(m, 0, 0, 1.3, 2.4, far, .9, z=.02), figure(m, 0, .02, -.55, 1.0, ['#d8327a', '#1e1c20'][s > 0], skirt='#3a2a5a' if s < 0 else None, arms='hold' if s < 0 else 'down', hold='flowers' if s < 0 else None, face=True, far=far)), s * 1.35, 0, 90 * s)
     return m
+
+
+@thing('fe_ring', reach=1100, foot=1, glow=[8, '#ffb45c', .9, .7])
+def candlering(far):      # a pattern on the paving, seven metres across: rings of candles, marigold petals between them
+    m = V(890); n1 = 12 if far else 46
+    for r, n, c in ((3.3, n1, MARI), (2.3, n1 * 2 // 3, MAGENTA), (1.2, n1 // 3, MARI2)):
+        for i in range(n): a = i / n * 6.283; candle(m, r * math.cos(a), 0, r * math.sin(a), .12 + .14 * m.R.random(), .045 if far else .038, far)
+        k = 10 if far else 30; [m.quad(*[((r - o) * math.cos(b), .02, (r - o) * math.sin(b)) for o, b in ((.12, a), (.12, a + 6.283 / k), (.72, a + 6.283 / k), (.72, a))], c, .10, both=True) for a in np.arange(k) / k * 6.283]
+    candle(m, 0, 0, 0, .7, .09, far); return m

@@ -15,7 +15,7 @@ BIG = 1.32      # the basilica, so many times as large as its model
 BASILICA = ((-18, 86), (-.90, .44)); THEATRE_ = ((-58, -62), (.68, .73)); MARKETHALL = ((-692, 240), (.36, .93))      # where the great sights stand: the middle of the front, the way it looks (east, north)
 N8 = lambda v: np.array(v, float) / np.hypot(*v)
 def foot(p, f, W, D, grow=0): f = N8(f); t = np.array((-f[1], f[0])); p = np.array(p, float); return Polygon([p + t * (W / 2 + grow) + f * grow, p - t * (W / 2 + grow) + f * grow, p - t * (W / 2 + grow) - f * (D + grow), p + t * (W / 2 + grow) - f * (D + grow)])
-SQUARE = Polygon([(-176, 172), (-128, 150), (-84, 128), (-48, 116), (-20, 78), (-46, 30), (-70, 34), (-112, 84), (-150, 132), (-186, 156)])      # the Plaza de la Paz
+SQUARE = Polygon([(-182, 188), (-150, 184), (-104, 172), (-62, 150), (-34, 124), (-18, 78), (-44, 30), (-60, 40), (-100, 98), (-140, 140), (-172, 168)])      # the Plaza de la Paz
 GARDEN = Polygon([(-6, 6), (34, -14), (52, -46), (8, -30), (-14, -8)]).buffer(2)      # the Jardín de la Unión
 FLATS = [(foot(*BASILICA, 40, 69, 4), 2021.0), (foot(*THEATRE_, 34, 40, 4), 2020.8), (foot(*MARKETHALL, 62, 26, 5), 2006.7), (SQUARE, 2019.9), (GARDEN, 2020.6)]
 
@@ -40,7 +40,7 @@ def field():
     """the ground on a 5 m grid (rows from the north): H as drawn, T with the sunk streets closed; d: how far each cell is from the road"""
     if _g: return _g['H'], _g['d']
     x, y = np.arange(X0, X1 + 1, CELL), np.arange(Y1, Y0 - 1, -CELL); X, Y = np.meshgrid(x, y); D = _dem(); sh = X.shape
-    bare = ndimage.gaussian_filter(ndimage.grey_opening(D, (7, 7)), 1.6); wild = ndimage.gaussian_filter(D, .9); hi = smooth(2150, 2210, ndimage.gaussian_filter(D, 4)); bare = bare * (1 - hi) + (wild + .6 * (wild - ndimage.gaussian_filter(D, 6))) * hi
+    bare = ndimage.gaussian_filter(ndimage.grey_opening(D, (7, 7)), 1.6); wild = ndimage.gaussian_filter(D, .9); hi = smooth(2150, 2210, ndimage.gaussian_filter(D, 4)); bare = bare * (1 - hi) + ndimage.gaussian_filter(D, 1.9) * hi      # (the survey's heights are whole metres: any sharper and they comb the mountains)
     bare = ndimage.map_coordinates(bare, [(Y1 - Y) / 20, (X - X0) / 20], order=3, mode='nearest')
     P = np.c_[X.ravel(), Y.ravel()]; d, i = cKDTree(L).query(P, distance_upper_bound=420); near = np.isfinite(d); i = np.where(near, i, 0); d = np.where(near, d, 420.).reshape(sh); im = np.where(near, S[np.minimum(i, len(S) - 1)], -1).reshape(sh)
     # every metre of road pulls the ground to its own height, the nearer the harder; the sunk streets pull it to the street above them

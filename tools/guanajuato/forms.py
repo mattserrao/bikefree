@@ -80,7 +80,7 @@ def dog(m, x, y, z, col=None):
 
 
 def candle(m, x, y, z, h=.22, r=.035, far=False, flame=1.0):
-    m.lathe(x, y, z, [(r, 0), (r, h)], 4 if far else 6, '#f6ecd8', .35); m.lathe(x, y + h, z, [(r * .3, 0), (r * .85, r * 1.2), (0, r * 4.4)], 3 if far else 5, '#ffd06a', flame)
+    m.lathe(x, y, z, [(r, 0), (r, h)], 4 if far else 6, '#eccf9c', .17); m.lathe(x, y + h, z, [(r * .3, 0), (r * .85, r * 1.2), (0, r * 4.4)], 3 if far else 5, '#ff9a2e', flame)
 def marigolds(m, x, y, z, w, d, n, h=.12):
     """a bed of marigold heads"""
     for _ in range(n): r = .055 + .05 * m.R.random(); m.ball(x + (m.R.random() - .5) * w, y + h * m.R.random(), z + (m.R.random() - .5) * d, r, [MARI, MARI2, '#e8761a'][m.R.integers(3)], 5, .06)

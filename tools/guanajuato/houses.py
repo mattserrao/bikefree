@@ -35,7 +35,7 @@ def front(W, D, seed, floors=2, cols=3, h=(4.2, 3.6), shop=None, bal='each', par
     return f
 FRONTS = {'gf_1': (9, 10, dict(seed=1, floors=2, cols=3)), 'gf_2': (12, 11, dict(seed=2, floors=2, cols=4, shop='all', bal='wide', crown='balls')), 'gf_3': (7.5, 10, dict(seed=3, floors=3, cols=2, shop='one')), 'gf_4': (10.5, 11, dict(seed=4, floors=2, cols=3, arch=True, crown='curve')), 'gf_5': (14, 12, dict(seed=5, floors=2, cols=5, bal='wide', arch=True)),
           'gf_6': (8.5, 10, dict(seed=6, floors=1, cols=2, shop='all', bal='each')), 'gf_7': (11, 11, dict(seed=7, floors=3, cols=3, shop='one', crown='balls')), 'gf_8': (6.5, 9, dict(seed=8, floors=2, cols=2, shop='one', crown='curve')), 'gf_9': (10, 10, dict(seed=9, floors=1, cols=3, arch=True)), 'gf_10': (13, 11, dict(seed=10, floors=3, cols=4, shop='all', bal='each'))}
-for n, (W, D, a) in FRONTS.items(): thing(n, W, D, 3000)(front(W, D, **a))
+for n, (W, D, a) in FRONTS.items(): thing(n, W, D, 1650)(front(W, D, **a))
 
 
 def hill(W, D, seed, parts, stair=False):
@@ -60,11 +60,11 @@ def hill(W, D, seed, parts, stair=False):
     return f
 HILL = {'gh_1': (7, 8, dict(seed=31, parts=[(0, 0, 0, 7, 8, 5.8)])), 'gh_2': (8, 9, dict(seed=32, parts=[(0, 0, 0, 8, 9, 3.2), (-1.4, 3.2, 2.2, 5.2, 6.8, 3.0)])), 'gh_3': (9.5, 8, dict(seed=33, parts=[(-2.2, 0, 0, 5.1, 8, 6.2), (2.55, 0, .9, 4.4, 7, 3.2)])), 'gh_4': (6, 8, dict(seed=34, parts=[(0, 0, 0, 6, 8, 8.8)])), 'gh_5': (10, 9, dict(seed=35, parts=[(0, 0, 0, 10, 9, 3.2), (2, 3.2, 1.8, 6, 7.2, 3.0), (3, 6.2, 3.6, 4, 5.2, 2.8)])),
         'gh_6': (7.5, 7.5, dict(seed=36, parts=[(0, 0, 0, 7.5, 7.5, 3.3)])), 'gh_7': (8.5, 9, dict(seed=37, parts=[(1.5, 0, 0, 5.5, 9, 6.0), (-2.7, 0, 2.2, 3, 6.5, 8.6)])), 'gh_8': (11, 8, dict(seed=38, parts=[(-2.7, 0, .6, 5.6, 7.4, 3.2), (2.8, 0, 0, 5.4, 8, 6.4), (2.8, 6.4, 3, 3.6, 4.6, 2.7)]))}
-for n, (W, D, a) in HILL.items(): thing(n, W, D, 3000)(hill(W, D, **a))
+for n, (W, D, a) in HILL.items(): thing(n, W, D, 1650)(hill(W, D, **a))
 def footing(W, D, deep):      # what a house on a slope stands on: only where the ground falls away under it (city.py)
     def f(far): m = V(1); m.box(0, -deep, D / 2, W + .04, deep - 1.1, D + .04, ROUGH, 0, 0, RUB); return m
     return f
-for n, (W, D, _) in {**FRONTS, **HILL}.items(): [thing(f'gb{n[1:]}{k}', reach=1800)(footing(W, D, q)) for k, q in (('s', 5), ('d', 13))]
+for n, (W, D, _) in {**FRONTS, **HILL}.items(): [thing(f'gb{n[1:]}{k}', reach=1500)(footing(W, D, q)) for k, q in (('s', 5), ('d', 13))]
 
 
 TOWN_ = ['#c65a38', '#d99a3a', '#b04450', '#4a7f8c', '#dcb450', '#7d4a68', '#6f9466', '#d8845f', '#ead9b8', '#a84e36', '#54779c', '#d8b48c', '#c98488', '#8aaca0', '#f0e4cc', '#bd6c38']
@@ -97,4 +97,4 @@ def cluster(seed, slope, W=34, D=30):
     return f
 CLUSTER = {}
 for s, sl in enumerate((.12, .30, .48, .68)):
-    for v in range(3): n = f'gh_c{s}{v}'; CLUSTER[n] = sl; thing(n, 34, 30, 5000)(cluster(200 + 10 * s + v, sl))
+    for v in range(3): n = f'gh_c{s}{v}'; CLUSTER[n] = sl; thing(n, 34, 30, 2600)(cluster(200 + 10 * s + v, sl))

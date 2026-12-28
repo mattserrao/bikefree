@@ -171,14 +171,14 @@ def dam():
             g = G.intersection(bx(i, j, i + 20, j + 20))
             if g.is_empty or g.area < 1: continue
             q = c.P((i, j), land.WATER); 
-            for M_ in c.m.values(): M_.quad(c.P((i, j + 20), land.WATER), c.P((i, j), land.WATER), c.P((i + 20, j), land.WATER), c.P((i + 20, j + 20), land.WATER), '#24505a', 0, .9)
+            for M_ in c.m.values(): M_.quad(c.P((i, j + 20), land.WATER), c.P((i, j), land.WATER), c.P((i + 20, j), land.WATER), c.P((i + 20, j + 20), land.WATER), '#24505a', 0, .9) if False else None
 
 
 def kerbs():
-    for a, b in TOWN + SUNK: pass
+    for sd in (-1, 1): band('wl', CANDLE1, END + 15, sd * 4.0, sd * 7.1, QTOP, QTOP, stone('#a19482', .05), step=2.5); band('wl', CANDLE1, END + 15, sd * 4.0, sd * 4.0, -.05, QTOP, '#c2b49e', want=side(-sd), step=2.5)
     for a, b, *_ in VAULTS:
         for sd in (-1, 1): band('tu', a, b, sd * 4.0, sd * (TW + 1.7), QTOP, QTOP, stone('#8e8172', .06)); band('tu', a, b, sd * 4.0, sd * 4.0, -.05, QTOP, '#c2b49e', want=side(-sd))
-    for a, b in ((SUNK[0][0], UNDER0), (MID0, MID1), (UNDER1, SUNK[0][1]), (SUNK[1][0], CANDLE0), (CANDLE1, SUNK[1][1])):
+    for a, b in ((SUNK[0][0], UNDER0), (MID0, MID1), (UNDER1, SUNK[0][1]), (SUNK[1][0], CANDLE0)):
         for sd in (-1, 1): band('wl', a, b, sd * 4.0, sd * (TW + .1), QTOP, QTOP, stone('#a19482', .05)); band('wl', a, b, sd * 4.0, sd * 4.0, -.05, QTOP, '#c2b49e', want=side(-sd))
 
 
@@ -192,7 +192,7 @@ def candles():
                 for i in range(n):
                     p = off(m + (RND.random() - .5) * gap * .9, sd * (TW + wide - .28 - .55 * RND.random())); h = .10 + .30 * RND.random() ** 1.6; x, y, z = c.P(p, height(m) + QTOP); candle(c.m[False], x, y, z, h, .032 + .02 * RND.random(), False, 1.0)
                     if i < 2: c.m[True].box(x, y, z, .11, h + .12, .11, '#ffc060', glow=1)
-                for j in range(3 if gap > 3 else 4): p = off(m + RND.random() * gap, sd * (4.3 + 1.1 * RND.random())); x, y, z = c.P(p, height(m) + QTOP + .012); r = .10 + .22 * RND.random(); a_ = RND.random() * 6; c.m[False].quad(*[(x + r * math.cos(a_ + q), y, z - r * math.sin(a_ + q) * .7) for q in (0, 1.57, 3.14, 4.71)], [MARI, MARI2][j % 2], .10)
+                for j in range(6 if gap > 3 else 7): p = off(m + RND.random() * gap, sd * (4.3 + 1.1 * RND.random())); x, y, z = c.P(p, height(m) + QTOP + .012); r = .05 + .09 * RND.random(); a_ = RND.random() * 6; c.m[False].quad(*[(x + r * math.cos(a_ + q), y, z - r * math.sin(a_ + q) * .7) for q in (0, 1.57, 3.14, 4.71)], [MARI, MARI2][j % 2], .10)
     for m in np.arange(c_(.62) + 6, CANDLE1 - 4, 8.0):      # garlands of marigold, wall to wall under the crown
         c = cell('cd', at(m)); n = 26
         for i in range(n + 1): t = i / n * 2 - 1; d = t * 5.4; h = 4.05 - 1.1 * (1 - abs(t) ** 2.2) + 1.0 * (1 - t * t) * 1.2; x, y, z = c.P(off(m, d), height(m) + h); c.m[False].ball(x, y, z, .15, [MARI, MARI2, '#e8761a'][i % 3], 5, .16); i % 4 == 0 and c.m[True].box(x, y - .1, z, 1.6, .24, .24, MARI, yaw=math.atan2(rd.right(m)[1], rd.right(m)[0]), glow=.16)

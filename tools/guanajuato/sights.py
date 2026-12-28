@@ -95,3 +95,22 @@ def kiosk(far):
         for i in range(48): a = i / 48 * 6.283; m.box(3.6 * math.cos(a), 1.0, 3.6 * math.sin(a), .04, .85, .04, '#2f4a40') if not 1.2 < a < 1.9 else None
         m.ring(0, 1.88, 0, 3.6, .035, 32, '#2f4a40', axis=(0, 1, 0)); [figure(m, x, 1.0, z, 1.05, '#2a2624', hat='#2a2624', arms='play', hold='guitar', turn=t) for x, z, t in ((-1.3, -.6, 20), (0, -1.1, 0), (1.3, -.5, -25), (.3, .9, 10))]
     return m
+
+
+@thing('gs_mina', 34, 26, 4000, foot=1)
+def mina(far):
+    """an old silver mine: thick stone walls with arches, a tall chimney, a wooden headframe over the shaft"""
+    m = V(706); S_ = '#b08e6c'; m.box(0, -6, 12, 35, 6.05, 27, ROUGH, 0, 0, RUB)
+    for x0, x1, h in ((-17, -6, 6.5), (6, 17, 8.2)):
+        w = x1 - x0; n = 3; b = w / n
+        for i in range(n): m.turned(lambda: arch(m, b * .62, h * .66, 0, S_, far), x0 + b * (i + .5), .6); m.box(x0 + b * (i + .5), h * .66, 1.0, b, h * .34, 1.2, S_, 0, 0, RUB)
+        for i in range(n + 1): m.box(x0 + b * i, 0, 1.0, b * .38, h * .66, 1.2, S_, 0, 0, RUB)
+        for i in range(5): m.box(x0 + w * (i + .5) / 5, h, 1.0, w / 5 * .98, [.9, .3, 1.3, .5, 0.1][i], 1.2, S_, 0, 0, RUB)
+        m.box((x0 + x1) / 2, 0, 15, w, h * .8, .9, S_, 0, 0, RUB); [m.box(x, 0, 8, .9, h * .72, 13, S_, 0, 0, RUB) for x in (x0, x1)]
+    m.box(-2.5, 0, 20, 4.0, 3.5, 4.0, S_, 0, 0, RUB); m.lathe(-2.5, 3.5, 20, [(1.7, 0), (1.15, 14.5), (1.4, 14.8), (1.4, 15.8), (1.0, 15.8)], 9 if far else 18, '#b46a4c', 0, CUT)
+    W_ = '#5a4030'; T = (0, 13.5, 8)
+    for x, z in ((-3, 5), (3, 5), (-3, 11), (3, 11)): m.rod((x, 0, z), (x * .28, 13.5, 8 + (z - 8) * .28), .26, .20, 5, W_)
+    for y in (3.6, 7.2, 10.8): k = 1 - .72 * y / 13.5; [m.rod((-3 * k, y, 8 + e * 3 * k), (3 * k, y, 8 + e * 3 * k), .14, .14, 4, W_) for e in (-1, 1)]; [m.rod((e * 3 * k, y, 8 - 3 * k), (e * 3 * k, y, 8 + 3 * k), .14, .14, 4, W_) for e in (-1, 1)]
+    m.ring(0, 14.3, 8, 1.35, .10, 10 if far else 22, '#3a3432', axis=(1, 0, 0)); [m.rod((0, 14.3, 8), (0, 14.3 + 1.3 * math.cos(a), 8 + 1.3 * math.sin(a)), .05, .05, 4, '#3a3432') for a in np.linspace(0, 6.283, 7)[:-1]]; m.rod((0, 13, 8), (0, 0, 8), .04, .04, 4, '#3a3432'); m.rod((.0, 14.6, 9.2), (-1, 1.0, 19), .04, .04, 4, '#3a3432')
+    for i, x in enumerate((8.5, 11, 13.5)): m.box(x, 0, -2.2, 1.5, .25, 1.0, '#4a3a30'); m.quad((x + .8, 1.2, -2.8), (x - .8, 1.2, -2.8), (x - .6, .25, -2.7), (x + .6, .25, -2.7), '#6a5444', both=True); m.box(x, .3, -2.2, 1.5, .85, 1.0, '#6a5444'); [m.lathe(x + e, .22, -2.75, [(.22, 0), (.22, .1)], 8, '#2a2624', axis=(0, 0, -1)) for e in (-.5, .5)]
+    return m

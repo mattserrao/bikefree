@@ -10,9 +10,9 @@ from guanajuato import land, plan
 
 def main():
     H, d = land.field(); ny, nx = H.shape; g = open(os.path.join(B.ROOT, 'routes/parks/guanajuato.gpx')).read(); pts = np.array([(float(a), float(b)) for a, b in re.findall(r'lat="([\d.-]+)" lon="([\d.-]+)"', g)])
-    north, west = plan.ll(land.X0, land.Y1); south, east = plan.ll(land.X1, land.Y0); cfg = dict(padM=3000, coarseM=20, fineM=700, fineCellM=land.CELL, floorM=1900)
+    north, west = plan.ll(land.X0, land.Y1); south, east = plan.ll(land.X1, land.Y0); cfg = dict(padM=3000, coarseM=20, fineM=700, fineCellM=land.CELL, lakeStep=1, floorM=1900)
     class Flat: sample = staticmethod(lambda la, lo: np.full(np.shape(la), 2020.0))
-    B.finish('guanajuato', cfg, pts, g, Flat, np.round(H, 2), north, west, south, east, nx, ny, plan.KY, plan.KX, None); cover(H, d)
+    B.finish('guanajuato', cfg, pts, g, Flat, np.round(H, 2), north, west, south, east, nx, ny, plan.KY, plan.KX, land._g['lake'].astype(int), [{'id': 1, 'level': land.WATER, 'areaHa': round(land.LAKE.area / 1e4, 1), 'name': 'Presa de la Olla'}]); cover(H, d)
 
 
 def cover(H, d):
