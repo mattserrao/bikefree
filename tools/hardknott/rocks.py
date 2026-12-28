@@ -16,7 +16,7 @@ def apply(S, api):
     S['hairpinWalls'] = {'minDropM': 1.2, 'parapetM': .10, 'color': '#878d8d', 'courses': True, 'skip': [[0, 24200]]}
     for q in S['streams']:
         q.update(cutM={'River Duddon': 1.0, 'Wrynose Beck': .8, 'Brathay Head': .8}.get(q['name'].rsplit(' ', 1)[0] if q['name'][-2] == ' ' else q['name'], .9), bedM=.35)
-        if q['name'].startswith(('River Duddon', 'Wrynose', 'Brathay Head')): q.update(color='#2f3a36', cutM=1.25)
+        if q['name'].startswith(('River Duddon', 'Wrynose', 'Brathay Head')): q.update(color='#2f3a36', cutM=.95, bedM=.2, belowRoadM=.9)
     # the shower: over the head of the valley when the rider comes over Wrynose, across in front of him, behind the Hardknott while he looks up at the hairpins with the sun at his back; gone over the Scafells before he is down
     a, b = way.latlon(-7200, 4200), way.latlon(-8200, -900); S['farStorm'] = {'from': list(a), 'to': list(b), 'keys': [[11900, 0], [12700, .9], [14200, 1], [16900, 1], [18000, .55], [18900, 0]], 'groundM': 240, 'baseM': 760, 'topM': 3000, 'wideM': 7600, 'bow': .62, 'shadeM': 1500}
     S['qcAccept'] = [{'check': c, 'fromM': p, 'toM': q, 'why': 'the hairpins stand on walls four metres from the middle of the road (scene "terraceWalls"): the land drops straight behind them; looked at from the ride and from above, 28 Dec 2026'} for p, q in ((16580, 17460), (18200, 18980)) for c in ('road-floating', 'verge-step', 'mesh-coarse')]

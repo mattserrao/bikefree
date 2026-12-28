@@ -232,15 +232,33 @@ def station(far):
 
 
 def hay(far):      # a haycock of the dale: round, combed, a net of rope with stones over it
-    m = M(6); n = (16, 9, 6)[far]; m.lathe(0, -.3, 0, [(1.5, 0, '#8a7a45'), (1.75, .9, '#a8965a'), (1.45, 1.9, '#b3a164'), (.8, 2.65, '#a8965a'), (.05, 3.0, '#8f7f4a')], n, '#a8965a')
+    m = M(6); n = (16, 9, 6)[far]; R = np.random.default_rng(16); P = [(1.25, -.3), (1.5, .5), (1.42, 1.1), (1.12, 1.8), (.70, 2.5), (.28, 3.05), (.05, 3.25)] if far < 2 else [(1.3, -.3), (1.4, .9), (.7, 2.5), (.05, 3.2)]; n = (30, 14, 6)[far]; rr = R.uniform(.93, 1.05, (len(P), n))
+    for j in range(len(P) - 1):      # (combed down in strands, each a tone of its own)
+        for i in range(n): a0, a1 = 6.283 * i / n, 6.283 * (i + 1) / n; g = lambda k, a, w: (P[k][0] * rr[k][w % n] * math.cos(a), P[k][1] - .06 * (w % 2) * (far == 0), P[k][0] * rr[k][w % n] * math.sin(a)); m.quad(g(j, a1, i + 1), g(j, a0, i), g(j + 1, a0, i), g(j + 1, a1, i + 1), hue(hue('#8a7848', '#6a5c36', R.random()), '#a39058', R.random() * .5), both=True)
+    m.rod((0, 2.9, 0), (.05, 3.9, .03), .035, .03, 5, OAK)
     if far == 0: [m.rod((1.5 * math.cos(a), 1.75, 1.5 * math.sin(a)), (0, 2.8, 0), .02, .02, 3, OAKD) for a in (0, 1.57, 3.14, 4.71)]; [lump(m, (1.72 * math.cos(a), .95, 1.72 * math.sin(a)), (.13, .11, .13), i, 5, SLATEL) for i, a in enumerate((0, 1.57, 3.14, 4.71))]
+    return m
+
+
+def buffer(far):      # the end of the line: two rails bent up, a red beam, a heap of ballast; the line comes from −z
+    m = M(3); m.box(0, .62, .9, 2.3, .34, .30, '#a5241d'); [m.rod((s * .55, .05, -1.2), (s * .55, .75, .8), .06, .06, 5, IRON) for s in (-1, 1)]; [m.rod((s * .55, .75, .9), (s * .55, 0, 2.2), .06, .06, 5, IRON) for s in (-1, 1)]; lump(m, (0, -.2, 3.0), (2.6, 1.1, 2.4), 5, 10 if far < 2 else 6, '#6a675c', '#5b6230', .14); return m
+
+
+def marquee(far, cloth='#e9e4d6', stripe='#b8b09c'):      # a show tent 14 m long: canvas walls with an open side (−z), a long ridge, guy ropes, bunting, a trestle table inside
+    m = M(4); W, D, H, T = 7., 3.6, 2.3, 4.3; n = (14, 7, 3)[far]
+    for i in range(n):
+        x0, x1 = -W + 2 * W * i / n, -W + 2 * W * (i + 1) / n; c = cloth if i % 2 else hue(cloth, stripe, .45); [m.quad((x0, H, s * D), (x1, H, s * D), (x1 * .86, T, 0), (x0 * .86, T, 0), c, both=True) for s in (-1, 1)]; m.quad((x0, -.2, D), (x1, -.2, D), (x1, H, D), (x0, H, D), c, both=True); far < 2 and m.quad((x0, H - .34, -D - .04), (x1, H - .34, -D - .04), (x1, H, -D), (x0, H, -D), stripe, both=True)
+    for s in (-1, 1): m.quad((s * W, -.2, -D), (s * W, -.2, D), (s * W, H, D), (s * W, H, -D), cloth, both=True); m.quad((s * W, H, -D), (s * W, H, D), (s * W * .86, T, .02), (s * W * .86, T, -.02), cloth, both=True); m.rod((s * W * .86, T, 0), (s * W * .86, T + 1.0, 0), .035, .03, 5, OAK); m.quad((s * W * .86, T + .55, 0), (s * W * .86 + .75, T + .72, .05), (s * W * .86 + .75, T + .74, .05), (s * W * .86, T + 1.0, 0), '#b3241c', both=True)
+    for i in range(5): x = -W + i * W / 2; m.rod((x, -.2, -D), (x, H, -D), .05, .05, 5, OAK); far < 2 and [m.rod((x, H, s * D), (x, 0, s * (D + 1.7)), .012, .012, 3, '#d8d0ba') for s in (-1, 1)]
+    m.box(0, .72, 1.2, 9, .07, .9, OAK); [m.box(-4 + 1.6 * i, .79, 1.2, .5, .22 + .12 * (i % 3), .5, ('#b3462a', '#d8a83a', '#5a7a3a')[i % 3]) for i in range(6)]
+    if far == 0: [m.quad((-W + .7 * i, H - .42, -D - .1), (-W + .7 * i + .42, H - .42, -D - .1), (-W + .7 * i + .22, H - .86, -D - .1), (-W + .7 * i + .20, H - .86, -D - .1), ('#b3241c', '#f0e6c8', '#27503a', '#d8a83a')[i % 4], both=True) for i in range(20)]
     return m
 
 
 def vista(far):
     """The Hardknott as one remembers it from the finish: a dark fell with a notch in its crest and a pale road thrown up it in seven legs. It is seen from one place alone, two kilometres off (things.py); a quarter of its size here. Front −z."""
     from hardknott.scafell import noise, S
-    m = M(3); Q = 4.; c = (11., 18., 30.)[far]; U, W = np.arange(-1050, 1051, c), np.arange(-60, 961, c); u, v = np.meshgrid(U, W); s = u.shape; f = 220 / c
+    m = M(3); Q = 4.; c = (14., 22., 34.)[far]; U, W = np.arange(-1050, 1051, c), np.arange(-60, 961, c); u, v = np.meshgrid(U, W); s = u.shape; f = 220 / c
     crest = 250 + 200 * S(70, 420, u) + 150 * S(-60, -360, u) - 330 * S(560, 1040, u) - 300 * S(-520, -1030, u) + 26 * noise(s, f * .8, 3) + 12 * noise(s, f * .3, 4); up = np.clip((v + 30 * noise(s, f * .7, 5)) / 640, 0, 1.4); y = crest * (up ** 1.12) * (1 - .10 * S(1, 1.4, up)); rib = noise(s, f * .35, 6); y += S(.12, .5, up) * (14 * rib + 7 * noise(s, f * .14, 7)) * S(90, 230, np.abs(u - 20)); step = 46; q = (y + 16 * noise(s, f * .5, 8)) / step; y += (S(.55, .95, q % 1) - q % 1) * step * .34 * S(150, 270, np.abs(u - 20)) * S(.1, .3, up); y -= 40 * S(80, 0, v)
     # the road: seven legs up to the notch
     legs = [(150, 40), (-150, 105), (140, 175), (-125, 245), (118, 315), (-100, 385), (88, 455), (30, 560), (20, 700)]; P = np.array(legs, float); d = np.full(s, 1e9)
@@ -272,6 +290,13 @@ def meadow(far):
                 for k in (-1, 1):
                     for j in range(rows): y0, y1 = (-.7 if j == 0 else hi * j / rows), hi * (j + 1) / rows; F = [at(p, k, g0 + y0), at(q, k, g1 + y0), at(q, k, g1 + y1), at(p, k, g0 + y1)]; m.quad(*(F if k > 0 else F[::-1]), hue(hue('#6d7371', SLATED, R.random() * .7), '#8e9284', R.random() * .5), both=far == 2)
                 m.quad(at(p, -1.3, g0 + hi), at(q, -1.3, g1 + hi), at(q, 1.3, g1 + hi), at(p, 1.3, g0 + hi), hue('#9a9e94', '#7a807c', R.random()), both=True)
+    # the lanes of the village, and a garden wall round every house
+    for L, wide in things.lanes():
+        L = [np.array(q, float) for q in L]
+        for a, b in zip(L, L[1:]):
+            n = max(1, round(np.hypot(*(b - a)) / (3 if far == 0 else 6))); d = (b - a) / np.hypot(*(b - a)); s = np.array([-d[1], d[0]]) * wide / 2
+            for i in range(n):
+                p, q = a + (b - a) * (i / n - .01), a + (b - a) * ((i + 1) / n + .01); F = [(w[0] + s[0] * k - X, max(h(w[0] + s[0] * k, w[1] + s[1] * k), h(*w)) - 60 + .16, w[1] + s[1] * k - Z) for w, k in ((p, 1), (q, 1), (q, -1), (p, -1))]; m.quad(*F, hue('#7c786c', '#8f8a7a', R.random()), both=True)
     return m
 
 
@@ -282,7 +307,7 @@ def _word(m, t, x, y, z, h, col):
 
 
 CARS = {'hk_caroscuro': {}, 'hk_carred': dict(paint='#7d2320', dark='#2b1616', hood='#3a332c', crew=((.36, .22, '#33404c', '#4a3a2a'), (-.36, .22, '#d8c9a4', '#a33a30')), back=False), 'hk_carcream': dict(paint='#d9cda6', dark='#26352f', hood='#6a5a42', crew=((.36, .22, '#5a5248', '#6b5a44'), (-.36, .22, '#3f6a58', '#efe6d2')))}
-KIT = {'hk_castra': fort, 'hk_gear': gear, 'hk_crest': crest, 'hk_eagle': eagle, 'hk_autowheel': wheel, **{k: (lambda o: lambda far: car(far, **o))(o) for k, o in CARS.items()}, 'hk_fold': fold, 'hk_quarry': quarry, 'hk_heap': heap, 'hk_burner': burner, 'hk_station': station, 'hk_hay': hay, 'hk_vista': vista, 'hk_meadow': meadow}
+KIT = {'hk_castra': fort, 'hk_gear': gear, 'hk_crest': crest, 'hk_eagle': eagle, 'hk_autowheel': wheel, **{k: (lambda o: lambda far: car(far, **o))(o) for k, o in CARS.items()}, 'hk_fold': fold, 'hk_quarry': quarry, 'hk_heap': heap, 'hk_burner': burner, 'hk_station': station, 'hk_hay': hay, 'hk_buffer': buffer, 'hk_marquee': marquee, 'hk_vista': vista, 'hk_meadow': meadow}
 TRAIN = {'sv_loco': 'hk_loco', 'sv_tender': 'hk_tender', 'sv_coach': 'hk_coach', 'sv_rods': 'hk_rods'}      # Silverton's engine and carriages, in green and cream
 
 

@@ -88,7 +88,7 @@ def crags(L, s, x, z, r, m, side, keep):
     """walls of rock, broken off and set back from each other: only where the slope is steep enough, and never in one line for long"""
     from skimage.measure import find_contours
     A = L.A[s]; q = A + 13 * noise(A.shape, 30, 15) + 6 * noise(A.shape, 12, 16) + .05 * x - .03 * z; slope = gaussian_filter(np.hypot(*np.gradient(gaussian_filter(A, 3), 10.)), 3)
-    on = S(9900, 10500, m) * S(21400, 20300, m) * S(.24, .40, slope) * S(56, 96, r) * S(1500, 1150, r) * (1 - keep) * S(.02, .38, noise(A.shape, 26, 17) + .35 * noise(A.shape, 11, 18)); on = on * (A < 760)
+    on = S(9900, 10500, m) * S(21400, 20300, m) * S(.24, .40, slope) * S(56, 96, r) * S(1500, 1150, r) * (1 - keep) * S(.02, .38, noise(A.shape, 26, 17) + .35 * noise(A.shape, 11, 18) + .30 * S(.50, .80, slope)); on = on * (A < 760)
     f = q / BED; j = np.floor(f); u = f - j; g = np.where(u < .62, .40 * u / .62, .40 + .60 * S(0, 1, (u - .62) / .38)); C = (j + g) * BED; B = A + (C - q) * on; L.A[s] = B; out = []
     for j in range(int(f.min()), int(f.max()) + 1):
         for c in find_contours(f, j + .80, mask=on > .5):

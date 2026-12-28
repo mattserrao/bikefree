@@ -18,7 +18,7 @@ def apply(S, api):
     # 4 the Wrynose: open fell; a kerb of stone on the falling side
     #   (rocks.py: low dry walls that stand on the falling side)
     # 5–6 the Duddon and Cockley Beck: an old wall that has half fallen down, the farm's own walls
-    W(14080, 14260, 'left', 6.5, DRY); W(15180, 15420, 'left', 5.2, DRY); W(15480, 15740, 'left', 4.4, DRY, gates=(15600,)); W(15812, 16060, 'left', 4.4, DRY, gates=(15900,)); W(15812, 15980, 'right', 4.4, DRY, gates=(15880,))
+    W(14080, 14260, 'left', 6.5, DRY); W(15180, 15420, 'left', 5.2, DRY); W(15480, 15740, 'left', 4.4, DRY, gates=(15600,)); W(15812, 16060, 'left', 4.4, DRY, gates=(15900,)); W(15812, 15980, 'right', 4.4, DRY, gates=(15880,), ruin=False)
     #   (rocks.py: coped walls that hold up every leg)
     # 7 below the fort: intake walls again
     W(19760, 19900, 'left', 4.0, walls.KERB, ruin=False); W(20200, 20480, 'left', 4.4, MOSS); W(20190, 20420, 'right', 4.4, DRY)
@@ -30,7 +30,7 @@ def apply(S, api):
     # sheepfolds, round and square, and old intake walls that climb straight up the fell from the road: they give the hills their size
     ring = lambda m, l, r, k=9: walls.over(T, way, [way.plan(m + r * math.cos(6.283 * i / k), l + r * math.sin(6.283 * i / k)) for i in range(1, k + 1)], DRY, seed=m, clear=4.6)
     for m, l, r in ((13560, -19, 7.5), (17560, 20, 7), (19030, -20, 8)): ring(m, l, r)
-    for m, l0, l1, lean in ((12930, -9, -190, 40), (13740, -9, -230, -50), (16190, -9, -170, 30), (17520, 30, 190, 60), (17600, -10, -150, -20), (18980, -30, -210, 30), (19560, -9, -180, -40), (15980, 30, 210, 20)): walls.over(T, way, [way.plan(m, l0), way.plan(m + lean * .5, (l0 + l1) / 2), way.plan(m + lean, l1)], DRY, seed=m, clear=5)
+    for m, l0, l1, lean in ((12930, -9, -190, 40), (13740, -9, -230, -50), (16190, -9, -170, 30), (17520, 30, 190, 60), (17600, -10, -150, -20), (18980, -30, -210, 30), (19560, -9, -180, -40)): walls.over(T, way, [way.plan(m, l0), way.plan(m + lean * .5, (l0 + l1) / 2), way.plan(m + lean, l1)], DRY, seed=m, clear=5)
     # posts: places to pass on the single track, the warning at the foot of the climb, fingers at the lane ends
     for k, m in enumerate((8240, 8900, 9560, 10420, 10980, 11560, 12200, 12760, 13340, 13900, 14460, 15060, 16260, 17620, 18160, 19260, 19640)): it('br_passing', m, ('left', 'right')[k % 2], 3.1)
     it('br_steep', 16420, 'left', 3.6); it('br_steep', 10360, 'left', 3.6)

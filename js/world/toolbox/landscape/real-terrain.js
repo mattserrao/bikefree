@@ -265,7 +265,7 @@ export function makeRealCoastLandscape(config, proj, index, route) {
     pts.forEach((p, k) => { if (k) sAcc += Math.hypot(p.x - pts[k - 1].x, p.z - pts[k - 1].z); p.s = sAcc; });
     const levels = pts.map((p) => T.at(p.x, p.z));
     if (st.path) for (let k = 0; k < pts.length; k++) { const hit = index.nearest(pts[k].x, pts[k].z, 90); if (hit) levels[k] = Math.min(levels[k], roadEle(hit.i, pts[k].x, pts[k].z) - (st.belowRoadM ?? 3)); }
-    if (st.cutM) for (let k = 0; k < levels.length; k++) levels[k] = Math.min(levels[k], T.at(pts[k].x, pts[k].z) - st.cutM);      // [hardknott, second round] a beck lies in a bed of its own, so deep under the grass on both sides
+    if (st.cutM) for (let k = 0; k < levels.length; k++) { const a = pts[Math.max(0, k - 1)], b = pts[Math.min(pts.length - 1, k + 1)], l = Math.hypot(b.x - a.x, b.z - a.z) || 1, o = (st.widthM || 10) / 2 + 2.5, nx = -(b.z - a.z) / l * o, nz = (b.x - a.x) / l * o; levels[k] = Math.min(levels[k], ...[-1, 0, 1].map((q) => T.at(pts[k].x + nx * q, pts[k].z + nz * q))) - st.cutM; }      // [hardknott, second round] a beck lies in a bed of its own, so deep under the grass on both sides
     for (let k = 1; k < levels.length; k++) levels[k] = Math.min(levels[k], levels[k - 1] - .02);
     if (st.levelM != null) levels.fill(st.levelM - .25);      // [Erie Canal, 24 Dec 2026] a canal: its water lies at one height from end to end, between banks where the land is lower
     pts.forEach((p, k) => { p.y = levels[k] + .25; });
@@ -605,7 +605,7 @@ export function makeRealCoastLandscape(config, proj, index, route) {
     const c = creekHit(x, z, 9);
     if (c) {
       const water = c.creek.positionAt(c.hit.s).y;
-      const k = 1 - smoothstep(c.creek.width / 2, c.creek.width / 2 + (c.creek.stream?.levelM != null ? 4.5 : 8), c.hit.d);
+      const cut = c.creek.stream?.cutM ? 1 : 0, k = 1 - smoothstep(c.creek.width / 2 - 1.8 * cut, c.creek.width / 2 + (cut ? 2.4 : c.creek.stream?.levelM != null ? 4.5 : 8), c.hit.d);      // (cutM: the banks come in over the water's edge, so that no gap shows under it)
       const keep = c.creek.stream?.roadKeepM ?? 12, canal = c.creek.stream?.levelM != null;
       if (canal && c.creek.stream.raise !== false && !(hit && hit.d < keep) && c.hit.d > c.creek.width / 2 && c.hit.s > .1 && c.hit.s < c.creek.mouth - .1 ) h = Math.max(h, water + .45 - Math.max(0, c.hit.d - c.creek.width / 2 - 3) * .7);
       if (!(hit && hit.d < keep && spanWeight(route.dist[outbound(hit.i)]) < .5)) h += (Math.min(h, water - (c.creek.bedM ?? .5)) - h) * k;

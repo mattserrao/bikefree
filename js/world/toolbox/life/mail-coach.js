@@ -17,7 +17,8 @@ export const meetsAt = (c) => (c.headM + (c.pace ?? 1.4) * c.fromM) / (1 + (c.pa
 const geoOf = (kits, n) => { const g = kits?.get?.(n); return g?.isBufferGeometry ? g : g?.geometry || null; };
 
 export class MailCoaches {
-  constructor(parent, list, { frameAt, kits }) {
+  constructor(parent, list, { frameAt, kits, heightAt = null, land = () => null }) {
+    this.ground = heightAt && ((x, z) => { const D = land(); return D?.has?.(x, z) ? D.linAt(x, z) : heightAt(x, z); });
     this.group = new THREE.Group(); this.group.name = 'Mail coach'; parent.add(this.group); this.frameAt = frameAt; this.mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: list.some((c) => c.gloss) ? .38 : .62, side: THREE.DoubleSide }); this.m = new THREE.Matrix4(); this.q = new THREE.Quaternion(); this.e = new THREE.Euler(0, 0, 0, 'YXZ'); this.v = new THREE.Vector3(); this.k = new THREE.Vector3(); this.c = new THREE.Color();
     this.sets = list.map((c) => {
       const g = geoOf(kits, c.asset); if (!g) return null; const mesh = (o, n) => { const b = new THREE.Mesh(o, this.mat); b.name = n; b.castShadow = b.receiveShadow = true; b.userData.bake = false; b.rotation.order = 'YXZ'; b.frustumCulled = false; this.group.add(b); return b; };
@@ -29,10 +30,10 @@ export class MailCoaches {
     }).filter(Boolean);
   }
   /** a place on the road, m metres along it and l to the right, at its own height */
-  at(m, l) { const f = this.frameAt(Math.max(0, m)); return { x: f.x - f.fz * l, y: f.y, z: f.z + f.fx * l }; }
+  at(m, l) { const f = this.frameAt(Math.max(0, m)); const x = f.x - f.fz * l, z = f.z + f.fx * l, off = this.ground ? Math.max(0, Math.min(1, (Math.abs(l) - 2.4) / 1.8)) : 0; return { x, y: off ? f.y + (this.ground(x, z) - f.y) * off : f.y, z }; }      // (off the road it stands on the grass)
   place(S, s, going) {
     const { c } = S, k = c.scale ?? 1, m = coachAt(c, s), way = c.climbs ? -1 : 1, l = Array.isArray(c.lat) ? through(c.lat, m) : c.lat ?? -1.9, on = (q) => (Array.isArray(c.lat) ? through(c.lat, q) : l), a = this.at(m - 1.8 * way, on(m - 1.8 * way)), b = this.at(m + 1.8 * way, on(m + 1.8 * way)), d = Math.hypot(b.x - a.x, b.z - a.z) || 1;
-    S.body.position.set((a.x + b.x) / 2, (a.y + b.y) / 2 + .02, (a.z + b.z) / 2); S.body.rotation.set(Math.atan2(a.y - b.y, d), Math.atan2(-(a.x - b.x), -(a.z - b.z)), .012 * Math.sin(m * .9) * Math.min(1, going)); S.body.scale.setScalar(k); for (const w of S.wheels) w.rotation.x = -S.roll * way / (w.userData.r * k);
+    S.body.position.set((a.x + b.x) / 2, (a.y + b.y) / 2 + .02, (a.z + b.z) / 2); S.body.rotation.set(Math.atan2(a.y - b.y, d), Math.atan2(-(a.x - b.x), -(a.z - b.z)), .012 * Math.sin(m * .9) * Math.min(1, going) + (c.climbs ? Math.atan2(this.at(m, l + .7).y - this.at(m, l - .7).y, 1.4) : 0)); S.body.scale.setScalar(k); for (const w of S.wheels) w.rotation.x = -S.roll * way / (w.userData.r * k);
     const t = c.team?.scale ?? 1.2; for (const I of S.team) { I.userData.list.forEach((p, i) => { const h = this.at(m - p.ahead, l + p.across), n = this.at(m - p.ahead - 1.6, l + p.across); this.e.set(-Math.atan2(n.y - h.y, 1.6), Math.atan2(n.x - h.x, n.z - h.z), 0); this.q.setFromEuler(this.e); I.setMatrixAt(i, this.m.compose(this.v.set(h.x, h.y + Math.abs(Math.sin(S.clock.value * 5 + p.ph * 6)) * .045 * Math.min(1, going), h.z), this.q, this.k.setScalar(t))); I.setColorAt(i, this.c.setRGB(p.ph, going > .1 ? 1 : 0, 0)); }); I.boundingSphere.center.copy(S.body.position); I.instanceMatrix.needsUpdate = true; I.instanceColor.needsUpdate = true; }
   }
   tick(dt, camera) {
