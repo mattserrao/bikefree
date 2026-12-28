@@ -69,7 +69,7 @@ def fort(far):
     return m
 
 
-KIT = {'hk_fort_arches': fort}
+KIT = {}      # (the ruined fort of the first round stood here as 'hk_fort_arches': kit2.py has it whole)
 
 
 def main():

@@ -7,8 +7,9 @@ from monaco import forms, houses, sights, things
 
 
 FAR = lambda v: v if v >= 1500 else 1500 if v >= 800 else max(560, v * 1.8)      # (the engine shows the near model inside .16 x .35 of the reach: city.py 'fade')
+LESS = {'mt_': 3000, 'mv_': 2000, 'tr_palm': 1000, 'tr_pine': 1000, 'gd_bed': 560, 'st_oleander': 560, 'gd_trough': 600, 'gd_ribbon': 600, 'mc_a': 1100, 'gr_stand': 900}      # (measured on an M4 Air, 28 Dec: this town's cost is its corners, and over half of them stood past 240 m)
 def write(name, A, note, reach, foot, glow):
-    reach = {n: round(FAR(v)) for n, v in reach.items()}
+    reach = {n: LESS.get(n[:3] if n[:3] in LESS else n.rstrip('0123456789'), round(FAR(v))) for n, v in reach.items()}
     sheet = json.load(open(os.path.join(ROOT, 'models/nippon/tokyo-street.json')))['sheet']; fmt = json.load(open(os.path.join(ROOT, 'models/tokyo/oldtown.json')))['format']; Q = {}
     for n, (a, b) in A.items(): q = [a.pack(), b.pack()]; Q[n] = q[:1] if q[0] == q[1] else q
     if '-v' in sys.argv: print({n: [p['n'] for p in q] for n, q in Q.items()})

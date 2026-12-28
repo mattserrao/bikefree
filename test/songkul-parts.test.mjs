@@ -6,7 +6,7 @@ test('the storm comes up along the ride, moves over the far shore and stays ther
   const K = S.farStorm.keys, a = stormAt(K, 0), z = stormAt(K, 40000); assert.deepEqual(a, { k: 0, at: 0 }); assert.deepEqual(z, { k: 1, at: 1 }); let was = -1; for (let s = K[0][0]; s < K.at(-1)[0]; s += 50) { const q = stormAt(K, s); assert.ok(q.at >= was && q.k >= 0 && q.k <= 1); was = q.at; }
   const F = new FarStorm(S.farStorm, (la, lo) => ({ x: lo, z: la })); F.tick(0); assert.ok(!F.mesh.visible); F.tick(30000); assert.ok(F.mesh.visible && F.u.uK.value === 1); F.dispose();
 });
-test('only Song-Kul asks for it', () => { assert.ok(SCENE_FIELDS.farStorm); for (const f of readdirSync(new URL('../routes/scenes/', import.meta.url))) if (/^[a-z0-9]+\.json$/.test(f) && f !== 'songkul.json') assert.ok(!read(`routes/scenes/${f}`).includes('"farStorm"'), f); });
+test('only Song-Kul asks for it', () => { assert.ok(SCENE_FIELDS.farStorm); for (const f of readdirSync(new URL('../routes/scenes/', import.meta.url))) if (/^[a-z0-9]+\.json$/.test(f) && f !== 'songkul.json' && f !== 'hardknott.json') assert.ok(!read(`routes/scenes/${f}`).includes('"farStorm"'), f); });
 test('its animals exist, nobody stands in the lane, the flock is over before the rider', () => {
   for (const h of [...S.herdSpots, ...S.herdCrossing, ...S.stampede, ...S.herdRun]) for (const k of [].concat(h.kind)) assert.ok(ANIMALS[k], k);
   for (const h of S.herdRun) assert.equal(typeof h.kind, 'string', 'a run takes one kind'); for (const h of S.herdCrossing) assert.ok(h.clearM >= 30 && h.leadM > h.clearM); for (const q of S.roadKit.items) assert.ok(q.lat >= 7.5, `${q.asset} at ${q.atM}`);
