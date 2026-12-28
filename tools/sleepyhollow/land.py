@@ -9,7 +9,7 @@ BROOK = [(1500, 1750), (1290, 1330), (1130, 900), (900, 640), (640, 470), (430, 
 OUT = [(-470, -330), (-640, -350), (-800, -400), (-1010, -430)]      # and below the mill
 POND = [(-470, -330, 60), (-360, -300, 88), (-230, -290, 100), (-90, -290, 74), (10, -250, 42), (-262, -396, 72), (-176, -414, 74), (-86, -412, 78), (-10, -376, 66)]; POND_Y = 7.6      # its water: rounds joined into one shape
 STAND = (2215, -398)      # where the still figure waits, above the road and before the moon
-CHURCH_Y = 24.0
+CHURCH_Y = 24.6
 def dense(P, step=6): P = np.array(P, float); d = np.r_[0, np.cumsum(np.hypot(*np.diff(P, axis=0).T))]; t = np.arange(0, d[-1], step); return np.c_[np.interp(t, d, P[:, 0]), np.interp(t, d, P[:, 1])], t / d[-1]
 def smooth(P, n=2):
     P = np.array(P, float)
@@ -29,7 +29,7 @@ def heights(X, Y, cell):
     hills = 9 * noise(X.shape, cell, 420, 11) + 4.5 * noise(X.shape, cell, 170, 12) + 1.3 * noise(X.shape, cell, 60, 13); h = base + away * (hills * (1.05 + .5 * east) * (1 - .72 * ss(-420, -200, X) * ss(2050, 1750, X) * ss(-330, -180, Y) * ss(620, 480, Y)) + 46 * east * ss(150, 900, d) + 10 * ss(200, 800, d))
     h = near * (1 - away) + h * away
     def hump(x, y, r, top, k=1.0, flat=0.0): nonlocal h; e = np.hypot(X - x, Y - y); f = 1 - ss(flat, r, e); h = h + (np.maximum(h, top) - h) * f * k
-    hump(0, 0, 120, CHURCH_Y, flat=34); hump(*STAND, 165, 58, flat=7)
+    hump(0, 0, 84, CHURCH_Y, flat=30); hump(*STAND, 165, 58, flat=7)
     # the brook in its valley, the pond in its basin, the tail water
     def valley(P, y0, y1, half, wide):
         nonlocal h; c, t = dense(smooth(P), 5); e, k = cKDTree(c).query(q); e = e.reshape(X.shape); y = np.interp(t[k], [0, 1], [0, 1]).reshape(X.shape); bed = np.interp(y, y0, y1); h = np.minimum(h, bed + ss(half * .5, half, e) * 1.0 + np.maximum(0, e - half) * wide * (1 + np.maximum(0, e - half) / 60))

@@ -13,6 +13,8 @@ LONG, WIDE = 24.0, 6.4      # the bridge: its deck is what is ridden on (scene r
 def bridge(far):
     m = M(7); n = (80, 40, 1)[far]; w = LONG / n
     for i in range(n): k = lc.R01(i); m.box(0, -.12 + .012 * (k - .5) * (far == 0), -LONG / 2 + w * (i + .5), WIDE + .25 * (k - .5) * (far == 0), .12, w * (.955 if far < 2 else 1), lc.hue(PLANK, PLANKD, k))
+    for z in (-1, 1):      # a stretch of split logs laid across the soft ground at both ends, where the earth road is left out; its last ones dip under the road
+        for i in range(26 if far == 0 else 13 if far == 1 else 2): L_ = 7.8; c = (26 if far == 0 else 13 if far == 1 else 2); d = L_ / c; k = lc.R01(i + 40); m.box(.05 * (k - .5), -.42, z * (LONG / 2 + d * (i + .5)), WIDE + .5 * k, .40 - .012 * k * (far == 0) - .05 * max(0, (i + .5) / c - .62), d * .97, lc.hue('#8a6a48', '#6a5038', k))
     for x in (-2.7, -.9, .9, 2.7): m.box(x, -.52, 0, .28, .40, LONG - .4, BEAM)
     for x in (-1, 1):
         N = 9

@@ -4,7 +4,7 @@ import * as THREE from '../../vendor/three.js';
 const v3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), UP = v3(0, 1, 0), clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), GOLD = 2.39996;
 /** name → [form, height, reach, leaves' colour (linear)], as in species.js */
 export const HOLLOW_KINDS = { bareoak: ['gnarled', 15, 7.2, [.10, .08, .06]], bareelm: ['vase', 21, 7.4, [.10, .08, .06]], barepale: ['paleslim', 14, 3.4, [.16, .14, .12]], rustoak: ['gnarledleaf', 13, 6.0, [.115, .058, .024]] };
-export const HOLLOW_BARK = { gnarled: ['#6d6257', '#2f2925'], gnarledleaf: ['#6a5e52', '#2f2925'], vase: ['#736a60', '#38322c'], paleslim: ['#cfc9bc', '#6a6459'] };
+export const HOLLOW_BARK = { gnarled: ['#6d6257', '#2f2925'], gnarledleaf: ['#6a5e52', '#2f2925'], vase: ['#736a60', '#38322c'], paleslim: ['#a39c90', '#544e46'] };
 export const HOLLOW_CROWNS = { gnarled: { bare: .9 }, gnarledleaf: { bare: .4 }, vase: { bare: .9 }, paleslim: { bare: .9 } };
 /** One limb and all that grows from it. bend: how sharply it turns at each knee; lift: how far it seeks the light again. Every branch starts inside the one it grows from, so none hangs loose. */
 function limb(g, p, d, L, w, lv, o) {

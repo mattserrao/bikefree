@@ -14,12 +14,14 @@ def dress(S):
     S['farLand'] = {'file': 'routes/scenes/sleepyhollow-far.json', 'nearM': 2400, 'holeM': 2300, 'visibilityM': 60000}
     B, C = m(plan.BRIDGE), chase.C; S['bridges'] = [{'fromM': round(B - 11, 1), 'toM': round(B + 11, 1), 'name': 'The church bridge', 'style': 'placed', 'halfM': 3.6}]
     S['vegetation']['cover'] = ['lawnA', 'oldfield', 'oldfield', 'goldenrodA', 'lawnA']
-    S['weather'] = {'presets': ['clear'], 'labels': {'clear': 'Moonlight'}, 'mist': {'fromM': m(plan.TREE), 'toM': B + 150, 'amount': .8, 'rampM': 500, 'fadeM': 250}}
+    S['weather'] = {'presets': ['clear'], 'labels': {'clear': 'Moonlight'}, 'mist': {'fromM': m(plan.TREE), 'toM': B + 150, 'amount': .3, 'rampM': 500, 'fadeM': 250}}
     S['cityBlocks'] = {'dusk': 1, 'streetLight': 0, 'live': True, 'treeLight': .55, 'zones': [], 'areas': []}; S['streetFurniture'] = False
     S['description'] = 'One late-October night in the 1790s: a harvest party at dusk, the Hudson under the moon, a quiet hollow, and the Headless Horseman on your heels as far as the wooden bridge.'
-    S['sights'] = []; S['finishView'] = {**{k: v for k, v in FINISH_VIEW.items() if k != 'viewDeg'}, 'bearingDeg': 80, 'side': 'right', 'pushM': -14, 'liftM': 1.5, 'pitchDeg': 5, 'arcM': 4, 'arcUpM': 2, 'clearM': 60}; S['preview'] = {'positionM': round(C + 300), 'camera': 'chase'}
-    S['kits'] = ['models/sleepyhollow/hollow.json']; S['place'] = [{'asset': 'sh_church', **dict(zip(('lat', 'lon'), way.ll(0, 0))), 'pinned': True, 'rot': 80, 'clearM': 16}, {'asset': 'sh_bridge', 'atM': B, 'lateralM': 0, 'facing': 'along', 'roadYM': 0, 'overRoad': True}]
+    S['sights'] = []; S['finishView'] = {**{k: v for k, v in FINISH_VIEW.items() if k != 'viewDeg'}, 'bearingDeg': 92, 'side': 'left', 'pushM': -8, 'liftM': 1.2, 'pitchDeg': 7, 'arcM': 4, 'arcUpM': 2, 'clearM': 60}; S['preview'] = {'positionM': round(C + 300), 'camera': 'chase'}
+    S['kits'] = ['models/sleepyhollow/hollow.json']; S['place'] = [{'asset': 'sh_church', **dict(zip(('lat', 'lon'), way.ll(0, 0))), 'pinned': True, 'rot': 90, 'scale': 1.25, 'clearM': 18}, {'asset': 'sh_bridge', 'atM': B, 'lateralM': 0, 'facing': 'along', 'roadYM': 0, 'overRoad': True}]
     S['road']['floorM'] = [round(B - 10.4, 1), round(B + 10.4, 1)]
+    line = lambda P: [way.ll(*p) for p in land.dense(land.smooth(P), 9)[0]]; brook = dict(minRoadM=0, roadKeepM=3, bedM=.35, color='#2a3634', bank=False, beck=.35)
+    S['streams'] = [{'name': 'The Pocantico', 'path': line(land.BROOK), 'widthM': 9, 'belowRoadM': 3.4, **brook}, {'name': 'The Pocantico, below the mill', 'path': line(land.OUT), 'widthM': 7, 'belowRoadM': 3, **brook}]
     S['stillLake'] = {**dict(zip(('lat', 'lon'), way.ll(-176, -340))), 'fromM': m(plan.POND) - 40, 'toM': m(plan.POND) + 760, 'easeM': 90, 'ripple': .7, 'strong': .92}
     S['leafStorm'] = {'zones': [{'fromM': m(plan.KNOLL) - 100, 'toM': m(plan.TOP), 'k': .16}, {'fromM': C + 40, 'toM': B - 60, 'k': .62}], 'carpet': [{'fromM': m(plan.TREE) - 250, 'toM': B - 40, 'perM': 1.3}], 'colors': ['#8a5a2c', '#6e4424', '#9a6b30', '#5a3a26'], 'count': 420, 'windDeg': 95, 'windMps': 5}
     chase.apply(S); props.apply(S); woods.apply(S)

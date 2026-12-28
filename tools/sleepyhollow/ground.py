@@ -14,8 +14,9 @@ def main():
     X, Y = np.meshgrid(x0 + np.arange(nx) * CELL, y1 - np.arange(ny) * CELL); H = np.round(land.heights(X, Y, CELL), 2)
     g = open(os.path.join(B.ROOT, 'routes/parks/sleepyhollow.gpx')).read(); pts = np.array([(float(a), float(b)) for a, b in re.findall(r'lat="([\d.-]+)" lon="([\d.-]+)"', g)])
     north, west = plan.ll(x0, y1); south, east = plan.ll(x1, y0); cfg = dict(padM=PAD, coarseM=40, fineM=900, fineCellM=CELL, floorM=-8)
+    e = np.min([np.hypot(X - a, Y - b) - r for a, b, r in land.POND], axis=0); ids = (e < 0).astype(np.uint8); la, lo = plan.ll(-150, -330); lake = {'id': 1, 'level': land.POND_Y, 'areaHa': round(float(ids.sum()) * CELL * CELL / 1e4, 1), 'lat': round(la, 6), 'lon': round(lo, 6), 'name': 'The mill pond'}; cfg['lakeStep'] = 1
     class Flat: sample = staticmethod(lambda la, lo: np.full(np.shape(la), 20.0))
-    B.finish('sleepyhollow', cfg, pts, g, Flat, H, north, west, south, east, nx, ny, plan.KY, plan.KX, None); cover(X, Y, H, x0, x1, y0, y1)
+    B.finish('sleepyhollow', cfg, pts, g, Flat, H, north, west, south, east, nx, ny, plan.KY, plan.KX, ids, [lake]); cover(X, Y, H, x0, x1, y0, y1)
     if len(sys.argv) > 1: shade(H).save(sys.argv[1])
 
 

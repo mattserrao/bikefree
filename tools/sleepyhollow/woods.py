@@ -7,7 +7,7 @@ KINDS = ['vintereik0', 'vintereik1', 'vintereik2', 'vinterbjork0']      # gnarle
 HIGH, REACH = [15, 21, 13, 14], [7.2, 7.4, 6.0, 3.4]
 C, B = plan.CHASE, plan.BRIDGE
 SHADOW = [(C + 185, C + 640)]      # where he rides beside the cyclist, the moon behind them
-VIEWS = [((0, 0), 26, [(C + 60, C + 480), (C + 640, C + 1010), (C + 1080, B + 10)], 7), ((0, 0), 26, [(3740, 4460)], 10), (land.STAND, 62, [(plan.SCHOOL + 120, plan.KNOLL + 40)], 9), ((-498, -396), 12, [(3640, 4000)], 10)]      # what is looked at, how high it stands, from where, how wide a gap
+VIEWS = [((0, 0), 26, [(C + 60, C + 480), (C + 640, C + 1010), (C + 1080, B + 10)], 7), ((0, 0), 26, [(3740, 4460)], 10), (land.STAND, 62, [(plan.SCHOOL + 120, plan.KNOLL + 40)], 9), (tuple(plan.off(6318, -15.5)), 20, [(6170, 6290)], 17), ((-498, -396), 12, [(3640, 4000)], 10)]      # what is looked at, how high it stands, from where, how wide a gap
 
 
 def wood(m, r, x, y):
@@ -32,7 +32,7 @@ def wood(m, r, x, y):
     if m < B - 150: return 8.2 if a > 11.5 else 0
     if m < B + 24: return 9 if a > 10 else 0      # trees over the bridge
     if m < B + 190: return 13 if a > 13 else 0
-    return 24 if a > 44 else 0
+    return 24 if a > 48 else 0
 
 
 def plant():
@@ -49,7 +49,7 @@ def plant():
         if x < np.interp(y, river[:, 0], river[:, 1]) + 14 or min(math.hypot(x - a, y - b) - q for a, b, q in land.POND) < 9 or np.min((keep[:, 0] - x) ** 2 + (keep[:, 1] - y) ** 2 - keep[:, 2] ** 2) < 0: continue
         g = (int(x // 12), int(y // 12)); w = int(math.ceil(gap / 12)); near = [q for a in range(-w, w + 1) for b in range(-w, w + 1) for q in grid.get((g[0] + a, g[1] + b), ())]
         if any((q[0] - x) ** 2 + (q[1] - y) ** 2 < gap * gap for q in near): continue
-        deep = 6100 < m < 7700 or m > C; c = R.random(); kind = (0 if c < .52 else 1 if c < .70 else 3 if c < .88 else 2) if deep else (2 if c < .42 else 1 if c < .72 else 0); size = float(R.uniform(.78, 1.22)); size *= .55 if 560 < m < 800 and r > 0 and dist < 66 else 1; kind = 2 if 560 < m < 800 and r > 0 and dist < 66 else kind
+        deep = 6100 < m < 7700 or m > C; c = R.random(); kind = (0 if c < .54 else 1 if c < .74 else 3 if c < .88 else 0) if deep else (2 if c < .10 else 1 if c < .50 else 0 if c < .92 else 3); size = float(R.uniform(.78, 1.22)); size *= .55 if 560 < m < 800 and r > 0 and dist < 66 else 1; kind = 2 if 560 < m < 800 and r > 0 and dist < 66 else kind
         if dist < 5.2 + REACH[kind] * size * .42 : continue
         a = np.array((x, y))
         if dist < 170 and m > C - 60:      # his shadow: nothing between the moon and that stretch of lane

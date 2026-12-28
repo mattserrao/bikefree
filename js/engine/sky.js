@@ -62,7 +62,7 @@ function duskSky(k) {
 export function skyMean() { const h = G.uSky.value.image.data, f = THREE.DataUtils.fromHalfFloat; let r = 0, g = 0, b = 0, w = 0; for (let j = 8; j < 64; j++) for (let i = 0; i < 128; i++) { const q = (j * 128 + i) * 4, k = j; r += f(h[q]) * k; g += f(h[q + 1]) * k; b += f(h[q + 2]) * k; w += k; } G.uSkyAmb.value.setRGB(r / w, g / w, b / w); }
 /** [central park, second round, 24 Dec 2026] A golden hour's sky, a look's own (`amber`: 0–1; 0: the air as it is): amber low towards the sun, peach and rose round the rest of the horizon, a softer blue overhead, the sunlight itself warmer. The light keeps its strength. */
 export const amber = { k: 0 };
-/** [sleepy hollow, 28 Dec 2026] how bright a night's sky is against its moonlight (a look's `skyK`; 1: as it was): a darker one lets the moon's shadows stand out. `cloudK`: how brightly the moon lights the clouds. A look's `lamp` is the strength of the bike's own lamp at night (3.4; 0: none). */
+/** [sleepy hollow, 28 Dec 2026] how bright a night's sky is against its moonlight (a look's `skyK`; 1: as it was): a darker one lets the moon's shadows stand out. `cloudK`: how brightly the moon lights the clouds, `halo`: how wide it glares. A look's `lamp` is the strength of the bike's own lamp at night (3.4; 0: none). */
 export const nightSky = { k: 1 };
 export function amberAt(e, w) {      // (e: 0 the horizon, 1 overhead; w: 0 away from the sun, 1 towards it) → what red, green and blue are multiplied by, and how much of that colour there is        pure
   const low = Math.exp(-e / .11), mid = Math.exp(-e / .34), g = w * w, warm = [1.30 + .34 * g, .97 - .01 * g, .70 - .36 * g], high = [1.0, .99, .93], c = [0, 1, 2].map((i) => high[i] + (warm[i] - high[i]) * Math.min(1, low + .35 * mid)); return { c, wash: Math.min(1, low * .92 + mid * .30) };
@@ -91,10 +91,10 @@ export function makeSky(renderer, deck = null, earth = [.030, .050, .045]) {    
   lightSky();
   const mat = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, uniforms: { ...G, ...(deck ? { uDeck: deck.DECK } : {}), uDisc: { value: 1 }, uGround: { value: 0 }, uSunset: { value: 0 } },
     vertexShader: 'varying vec3 vD; void main(){ vD = position; vec4 p = projectionMatrix * vec4(mat3(viewMatrix) * position, 1.); gl_Position = p.xyww;\n#ifdef USE_REVERSED_DEPTH_BUFFER\ngl_Position.z = 0.;\n#endif\n }',
-    fragmentShader: (deck ? deck.hideDisc : (s) => s)(`${COMMON}${deck ? deck.decked(SKY_GLSL) : SKY_GLSL} varying vec3 vD; uniform float uDisc, uGround, uDusk, uSunset;
+    fragmentShader: (deck ? deck.hideDisc : (s) => s)(`${COMMON}${deck ? deck.decked(SKY_GLSL) : SKY_GLSL} varying vec3 vD; uniform float uDisc, uGround, uDusk, uSunset, uHalo;
       void main(){ vec3 d = normalize(vD); vec3 c = skyFull(vec3(d.x, max(d.y, 0.), d.z), 0.); float mu = dot(d, uSunDir);
         float el = asin(clamp(d.y, 0., 1.)); float cov = textureLod(uClouds, vec2(atan(d.z, d.x) / PI2x + uSkyTurn + uTime * .0000035, sqrt(el / 1.5707963)), 0.).b;
-        c += (uSunset > .5 ? max(0., 1. - uDusk * 2.) : 1. - step(.001, uDusk)) * uDisc * uSunCol * ((uNight > 0. ? smoothstep(.99988, .99992, mu) * 6. : smoothstep(.99994, .99997, mu) * 60.) + .9 * pow(max(mu, 0.), 900.) + .10 * pow(max(mu, 0.), 60.)) * pow(1. - cov * .98, 3.);
+        c += (uSunset > .5 ? max(0., 1. - uDusk * 2.) : 1. - step(.001, uDusk)) * uDisc * uSunCol * ((uNight > 0. ? smoothstep(.99988, .99992, mu) * 6. : smoothstep(.99994, .99997, mu) * 60.) + uHalo * (.9 * pow(max(mu, 0.), 900.) + .10 * pow(max(mu, 0.), 60.))) * pow(1. - cov * .98, 3.);
         if (uLook.y > .5 && uGround < .5) { float a = degrees(acos(clamp(-mu, -1., 1.))), k = (a - 40.4) / 2.2, k2 = (53. - a) / 3.4; vec3 b1 = clamp(1.5 - abs(vec3(k) * 4. - vec3(3.3, 2., .7)), 0., 1.) * step(0., k) * step(k, 1.), b2 = clamp(1.5 - abs(vec3(k2) * 4. - vec3(3.3, 2., .7)), 0., 1.) * step(0., k2) * step(k2, 1.); c += uSunCol * (b1 * .030 + b2 * .007 + .004 * smoothstep(40.4, 36., a)) * smoothstep(-.01, .03, d.y) * smoothstep(.62, .25, d.y); }
         if (uGround > .5 && d.y < 0.) c = mix(c, vec3(${earth.map((v) => v.toFixed(3)).join(', ')}) * (uSunCol * .32 + uSkyAmb) , smoothstep(0., -.08, d.y));
         if (uCam.y < uSea - 1.5 && uGround < .5) c = vec3(.006, .085, .115) * uSkyAmb.g * 1.6;

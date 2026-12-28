@@ -19,7 +19,7 @@ P = [(1130, -2850, 0), (960, -2760, 160), (760, -2790, 160), (520, -2700, 160), 
      (-700, -800, 150), (-560, -560, 110), (-330, -470, 120), (-60, -520, 140), (180, -660, 140),                                                   # the mill and its pond
      (480, -680, 170), (760, -600, 170), (1060, -640, 170), (1340, -560, 150),                                                                     # village lane and schoolhouse
      (1620, -490, 220), (1900, -400, 200), (2150, -210, 130), (2360, 60, 100), (2330, 330, 90), (2110, 452, 90),                                   # the great tree, the hollow, round
-     (1820, 380, 200), (1500, 370, 260), (1180, 255, 260), (860, 205, 260), (560, 86, 300), (300, 40, 170), (120, -78, 70), (-40, -110, 60), (-112, -62, 0)]      # the chase, the bridge, home
+     (1820, 380, 200), (1500, 370, 260), (1180, 255, 260), (860, 205, 260), (560, 86, 300), (300, 40, 170), (120, -82, 80), (-30, -124, 110), (-205, -127, 62), (-236, 14, 60), (-66, -1, 0)]      # the chase, the bridge, home: below the church, round its knoll, and up to its door with the moon behind it
 
 
 def arcs(P):
@@ -49,7 +49,7 @@ SHORE = find(-800, -2360); LEAVE = find(-800, -1120); POND = find(-560, -560); V
 CHURCH = np.array((0.0, 0.0))
 # ---- the road's height: [plan metre, height]; a round curve through them
 KEYS = [(0, 36), (260, 38), (480, 33), (820, 40), (1120, 34), (1360, 37), (SHORE - 390, 24), (SHORE - 60, 7), (SHORE + 260, 5), (SHORE + 480, 5), (SHORE + 720, 11), (LEAVE - 260, 5.2), (LEAVE + 60, 6.5), (POND - 60, 9.7), (POND + 190, 9.3), (POND + 520, 9.5), (VILLAGE - 190, 14.5), (VILLAGE + 60, 22), (VILLAGE + 380, 27), (SCHOOL - 220, 19), (SCHOOL + 40, 27), (TREE, 23), (KNOLL - 260, 29), (KNOLL + 40, 38), (TOP - 60, 45), (TOP + 160, 47),
-        (CHASE, 45), (CHASE + 420, 38), (CHASE + 800, 31.5), (CHASE + 1200, 24), (BRIDGE - 170, 13.4), (BRIDGE - 26, 9.4), (BRIDGE + 26, 9.4), (BRIDGE + 190, 13), (END - 60, 17), (END + 1, 17.4)]
+        (CHASE, 45), (CHASE + 420, 38), (CHASE + 800, 31.5), (CHASE + 1200, 24), (BRIDGE - 170, 13.4), (BRIDGE - 26, 9.4), (BRIDGE + 26, 9.4), (BRIDGE + 190, 12.6), (BRIDGE + 420, 14), (END - 190, 16.5), (END - 60, 20.8), (END + 1, 21.8)]
 def _heights():
     m, h = np.array(KEYS, float).T; y = np.interp(S, m, h); k = 55; w = np.hanning(2 * k + 3)[1:-1]; w /= w.sum(); y = np.convolve(np.pad(y, k, mode='edge'), w, 'valid')
     q = np.abs(S - BRIDGE); f = np.clip((q - 13) / 60, 0, 1); f = f * f * (3 - 2 * f); return 9.6 * (1 - f) + y * f      # (the bridge's deck is level, and the lowest place of the chase)

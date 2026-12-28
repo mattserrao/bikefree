@@ -11,7 +11,7 @@ def thing(name, reach=300, foot=0.0):
     return d
 tint = lambda h, k: '#%02x%02x%02x' % tuple(int(max(0, min(255, v * k))) for v in rgb(h))
 mix = lambda a, b, t: '#%02x%02x%02x' % tuple(int(x + (y - x) * t) for x, y in zip(rgb(a), rgb(b)))
-STONE, STONED, WHITE, CREAM, RED, BLUE, SHAKE, SHAKED, WOOD, WOODD, LIT, TRIM = '#9a8f7e', '#6f665a', '#ded8c8', '#cfc3a6', '#7a3a2c', '#51626a', '#6a6054', '#4f473e', '#8a7a66', '#5f5344', '#ffb857', '#e8e2d2'
+STONE, STONED, WHITE, CREAM, RED, BLUE, SHAKE, SHAKED, WOOD, WOODD, LIT, TRIM = '#9a8f7e', '#6f665a', '#ded8c8', '#cfc3a6', '#7a3a2c', '#51626a', '#6a6054', '#4f473e', '#8a7a66', '#5f5344', '#ffa040', '#e8e2d2'
 _quad = M.quad
 def _safe(s, a, b, c, d, *o, **k):      # (a triangle given as a quad whose last corner is its first had no normal and shone white)
     if tuple(a) == tuple(d) or tuple(a) == tuple(b): a, b, c, d = b, c, d, a
@@ -241,7 +241,7 @@ def gate(far): m = M(97); [m.box(s * 2.0, -.6, 0, .28, 2.5, .28, WOODD) for s in
 @thing('sh_tree', 1400, 2.2)
 def greattree(far):
     """"an enormous tulip-tree, which towered like a giant above all the other trees; its limbs were gnarled and fantastic, large enough to form trunks for ordinary trees, twisting down almost to the earth, and rising again into the air" """
-    m = M(98); R = np.random.default_rng(21); bark, dark = '#7d7466', '#544c42'
+    m = M(98); R = np.random.default_rng(21); bark, dark = '#4a4138', '#241f1a'
     def limb(P, r0, r1, seg):
         P = np.array(P, float); d = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]; n = max(3, int(d[-1] / (3.2 if far else 1.1))); Q = []
         for t in np.linspace(0, 1, n): i = min(len(P) - 2, max(0, np.searchsorted(d / d[-1], t) - 1)); u = (t - d[i] / d[-1]) / ((d[i + 1] - d[i]) / d[-1]); a = P[max(0, i - 1)]; b, c = P[i], P[i + 1]; e = P[min(len(P) - 1, i + 2)]; Q.append(.5 * (2 * b + (c - a) * u + (2 * a - 5 * b + 4 * c - e) * u * u + (3 * b - a - 3 * c + e) * u ** 3))
@@ -340,6 +340,40 @@ def cat(far):
     Q = [(.15, .05, .12), (.34, .04, .06), (.42, .14, 0), (.40, .34, -.02), (.33, .42, 0)]; [m.rod((a[0], y + a[1], a[2]), (c[0], y + c[1], c[2]), .04, .035, 5, b) for a, c in zip(Q, Q[1:])]; return m
 
 
+def tube(m, P, r, seg, col, flat=1.0):
+    """a smooth limb through points, its radius at each; flat: narrower across x"""
+    P = [np.array(p, float) for p in P]; V, N, C, I = [], [], [], []
+    for k, p in enumerate(P):
+        d = P[min(k + 1, len(P) - 1)] - P[max(k - 1, 0)]; d /= np.linalg.norm(d); X = np.array([1., 0, 0]); X = X - d * (X @ d); X /= np.linalg.norm(X); Y = np.cross(d, X)
+        for j in range(seg): a = j / seg * 6.2832; V.append(p + X * math.cos(a) * r[k] * flat + Y * math.sin(a) * r[k]); N.append(X * math.cos(a) + Y * math.sin(a)); C.append(rgb(col) * (.88 + .20 * float((X * math.cos(a) + Y * math.sin(a))[1])))
+    for k in range(len(P) - 1):
+        for j in range(seg): a, b, c, e = k * seg + j, k * seg + (j + 1) % seg, (k + 1) * seg + j, (k + 1) * seg + (j + 1) % seg; I += [a, b, c, b, e, c, a, c, b, b, c, e]
+    m.add(V, N, np.array(C), I)
+@thing('sh_master', 420, .8)
+def master(far):
+    """Ichabod Crane on borrowed Gunpowder: a tall lank man with his elbows out like a grasshopper's, on a bony plough horse that would rather go home"""
+    m = M(110); s = 7 if far else 12; h, dk = '#8a7258', '#4a3a2c'; coat, br, skin = '#23252a', '#6a5a44', '#c99a78'
+    tube(m, [(0, 1.22, 1.02), (0, 1.32, .80), (0, 1.24, .30), (0, 1.20, -.20), (0, 1.27, -.62), (0, 1.22, -.86)], [.10, .27, .29, .31, .25, .12], s, h, .78); [m.ball(x * .16, 1.44, .70, .10, h, 6) for x in (-1, 1)]
+    if not far: [m.ring(0, 1.22, z, .275, .018, 14, '#6e5a44', axis=(0, 0, 1), sides=3) for z in (.30, .14, -.02, -.18)]
+    tube(m, [(0, 1.30, -.66), (0, 1.42, -.98), (0, 1.34, -1.30), (0, 1.16, -1.46)], [.20, .14, .115, .10], s, h, .7); tube(m, [(0, 1.20, -1.38), (0, 1.02, -1.60), (0, .84, -1.76), (0, .78, -1.80)], [.13, .105, .075, .05], s, h, .85); [m.rod((x * .06, 1.24, -1.36), (x * .10, 1.40, -1.34), .035, .006, 4, h) for x in (-1, 1)]; [m.quad((0, 1.50 - .02 * i, -.80 - .09 * i), (.03, 1.30 - .02 * i, -.78 - .09 * i), (.05, 1.24 - .02 * i, -.90 - .09 * i), (0, 1.48 - .02 * i, -.92 - .09 * i), dk, both=True) for i in range(6)]
+    for x, z, k in ((-.16, -.62, .06), (.16, -.66, -.10), (-.17, .80, -.08), (.17, .78, .10)): hind = z > 0; tube(m, [(x, 1.20, z), (x, .70, z + k + (.06 if hind else 0)), (x, .34, z + k * .5 + (.12 if hind else 0)), (x, .06, z + k)], [.13 if hind else .10, .068, .042, .055], max(5, s - 5), h)
+    tube(m, [(0, 1.28, 1.02), (.02, 1.14, 1.16), (.03, .74, 1.20), (.02, .50, 1.16)], [.05, .075, .07, .015], 6, dk); m.box(0, 1.50, .06, .46, .07, .52, '#5a3a28')
+    # he: long shanks, short stirrups, coat-tails, a tiny hat, a nose like a weathercock's
+    for x in (-1, 1): tube(m, [(x * .12, 1.60, .08), (x * .34, 1.50, -.34), (x * .33, 1.08, -.10), (x * .33, .98, -.16)], [.085, .068, .048, .05], 7, br); m.box(x * .33, .90, -.22, .10, .10, .30, '#1c1814'); tube(m, [(x * .15, 2.16, .04), (x * .50, 1.98, .02), (x * .22, 1.82, -.36)], [.065, .052, .04], 7, coat); m.ball(x * .20, 1.82, -.40, .05, skin, 6); tube(m, [(x * .12, 1.70, .16), (x * .22, 1.44, .40), (x * .26, 1.14, .52)], [.14, .11, .05], 6, coat, .6)
+    tube(m, [(0, 1.56, .10), (0, 1.86, .06), (0, 2.14, .00), (0, 2.24, -.02)], [.15, .145, .165, .07], s, coat, 1.05); m.lathe(0, 2.20, -.02, [(.062, 0), (.055, .14)], 7, skin); m.lathe(0, 2.19, -.02, [(.10, 0), (.075, .07)], 8, '#e4dcc8'); m.ball(0, 2.45, -.04, .115, skin, 9, sy=1.25); m.rod((0, 2.46, -.13), (0, 2.41, -.27), .030, .010, 5, skin); [m.ball(x * .115, 2.46, -.03, .040, skin, 5) for x in (-1, 1)]; [m.ball(x * .045, 2.49, -.145, .020, '#dff0d8', 5, .35) for x in (-1, 1)]; m.lathe(0, 2.55, -.03, [(.17, 0), (.165, .02), (.095, .03), (.085, .14), (.02, .16)], 9, '#1c1814'); tube(m, [(0, 2.36, .08), (0, 2.18, .16)], [.03, .012], 5, dk); m.rod((.22, 1.82, -.40), (.34, 2.42, -.62), .012, .008, 4, '#7a6a48')
+    return m
+@thing('sh_rick', 1200, 1.0)
+def rick(far):
+    """a hayrick under its thatched cap on a pole"""
+    m = M(111); s = 9 if far else 18; m.lathe(0, 0, 0, [(1.7, 0), (2.15, .9), (2.3, 1.9), (2.0, 2.7), (.9, 3.9), (.06, 4.5)], s, '#a58a4e'); m.lathe(0, 2.75, 0, [(2.25, 0), (1.95, .25), (.9, 1.45), (.05, 2.0)], s, '#7d6a42'); m.rod((0, 4.3, 0), (0, 5.4, 0), .06, .05, 5, WOODD); return m
+@thing('sh_steps', 420)
+def steps(far):
+    """six metres of broad flagged path, 3.2 deep: one laid after the other they go up a slope as low steps"""
+    m = M(112); R = np.random.default_rng(4); m.box(0, -.7, 0, 5.9, .66, 3.2, '#5d574c')
+    for j in range(3):
+        x = -2.95
+        while x < 2.9: w = min(2.95 - x, R.uniform(.7, 1.3)); m.box(x + w / 2, -.7, -1.06 + 1.066 * j, w - .035, .70 + .012 * R.random(), 1.03, tint('#8f887a', R.uniform(.78, 1.12))); x += w
+    return m
 def ropelamps(span, high):
     def f(far):
         """tin lanterns on a rope between two poles"""
