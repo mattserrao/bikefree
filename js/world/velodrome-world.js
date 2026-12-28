@@ -27,7 +27,7 @@ import { LOWER, TUNNEL } from '../velodrome/ring.js';
 import { showFor, easeShow, SHOW } from '../velodrome/show.js';
 import { bigScreen, lapBoard, markings, pacerLights, powerTrail, dressing, lightShow, ARENA_KIT } from './velodrome-arena.js';   // [1.5.0]
 import { boards, barriers, bridge, portal, adSheet } from './velodrome/boards.js';
-import { stands, shell, floor, SIDE, SCREENS } from './velodrome/hall.js';
+import { stands, shell, floor, banners, SIDE, SCREENS } from './velodrome/hall.js';
 import { HallCrowd } from './velodrome/crowd.js';
 import { Infield } from './velodrome/infield.js';
 import { Build, buildMaterial } from './velodrome/build.js';
@@ -174,11 +174,13 @@ export class VelodromeWorld {
     this._updateCamera(out.pos, out.flat, out.fwd, dt); this._updateLife();
     const rp = this.rider.group.position;
     const at = snapShadowBox(rp, this.sunDir, this.sun.shadow.camera.right, this.sun.shadow.mapSize.x, this._shadowAt ||= new THREE.Vector3());
-    this.sun.position.copy(at).addScaledVector(this.sunDir, 60); this.sun.target.position.copy(at); this.sun.target.updateMatrixWorld();
+    this._caveShade(rp); this.sun.position.copy(at).addScaledVector(this.sunDir, 60); this.sun.target.position.copy(at); this.sun.target.updateMatrixWorld();
     if (this._preload && this._frames % 4) return;
     this._draw();
     this.perf?.end(performance.now());
   }
+  /** Under the bridge only what is in the tunnel throws a shadow there (the barriers of the way overhead drew a stripe across it). */
+  _caveShade(p) { const c = this.sun.shadow.camera, inside = Math.abs(p.x * LOWER.x + p.z * LOWER.z) < TUNNEL.halfM + 3 && Math.abs(p.x * LOWER.rx + p.z * LOWER.rz) < TUNNEL.halfW, near = inside ? 60 - (TUNNEL.ceiling - p.y) * this.sunDir.y : 20; if (Math.abs(c.near - near) > .5) { c.near = near; c.updateProjectionMatrix(); } }
   /** The lean: the turn's (from the speed) or, on the banking, square to the boards — whichever is more. */
   _leanAt(p, speed) {
     const tmp = this._leanTmp ||= { pos: new THREE.Vector3(), fwd: new THREE.Vector3(), flat: new THREE.Vector3() };
@@ -263,10 +265,10 @@ export class VelodromeWorld {
   // ---------- the arena ----------
   _build() {
     const low = this.qualityKey === 'low' || MOBILE, g = this.group, ads = this.ads = adSheet(), scr = bigScreen(), solid = buildMaterial({ rough: .8, wash: .8, key: 'stand', house: .78 }), body = buildMaterial({ rough: .62, wash: .45, key: 'body' });
-    stands(g, solid); this.lamp = shell(g, { low }).lamp; g.add(floor(ads));
+    stands(g, solid); this.sheets = banners(g, { low }); this.lamp = shell(g, { low }).lamp; g.add(floor(ads));
     const T = this.boards = boards({ low, ads, screens: SCREENS.map((q) => ({ ...q, map: scr.map })) }); g.add(T.mesh, this._barrier = barriers(ads)); if (low) this._barrier.castShadow = false;   // (Light and phones: the riders' shadows alone)
     const B = new Build(); bridge(B); g.add(B.mesh(body, 'velodrome-bridge'));
-    this.crowd = new HallCrowd(g, { quality: low ? 'low' : this.qualityKey }); this.infield = new Infield(g, ads, { quality: low ? 'low' : this.qualityKey });
+    this.crowd = new HallCrowd(g, { quality: low ? 'low' : this.qualityKey, renderer: this.renderer }); this.infield = new Infield(g, ads, { quality: low ? 'low' : this.qualityKey });
     // [1.5.0] the arena's kit: markings, the screens, the lap board, the pacer lights, the power trail, flags and banners; the show's light
     const lb = lapBoard(), pl = pacerLights(), trail = powerTrail(), dress = dressing(), show = lightShow({ low }), gate = portal(); this.kit = { screen: scr, lapBoard: lb, pacer: pl, trail, dress, show, portal: gate };
     g.add(markings(), scr.group, lb.group, pl.mesh, trail.mesh, dress.group, show.group, gate.mesh); dress.set({}); this._solid = [solid, body];
@@ -276,7 +278,7 @@ export class VelodromeWorld {
     this._kitOff?.();
     this.stop(); this.disposed = true;
     this._ro?.disconnect();
-    this.pic?.dispose(); this.env?.dispose(); this.crowd?.dispose(); this.infield?.dispose(); this.boards?.dispose(); this.ads?.dispose(); inView.frame(null);
+    this.pic?.dispose(); this.env?.dispose(); this.crowd?.dispose(); this.infield?.dispose(); this.boards?.dispose(); this.ads?.dispose(); this.sheets?.dispose(); inView.frame(null);
     this.rider?.dispose?.(); this.pacer?.dispose?.(); this.ghost?.dispose(); this.raceRiders?.dispose();
     for (const k of Object.values(this.kit || {})) k.dispose?.();
     this.sun?.shadow?.map?.dispose();

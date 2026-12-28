@@ -4,7 +4,7 @@ import * as THREE from '../../../vendor/three.js';
 import { indoor } from '../../engine/indoor.js';
 import { TRACK, FINISH_S } from '../../velodrome/track.js';
 import { ringAt, RING, RING_M, standBase, wallZ, roofY, HALL_X, LOWER, UPPER, LOOP_X } from '../../velodrome/ring.js';
-import { Build, buildMaterial, SPONSORS } from './build.js';
+import { Build, buildMaterial, SPONSORS, canvas, words, picture } from './build.js';
 import { LAMPS, LAMP_GLSL } from './boards.js';
 
 /** Each side's own light, the seats and the cloth on the fascia. (finish: warm gold, east: sea green, back: deep blue, west: violet) */
@@ -42,6 +42,19 @@ export function stands(group, mat) {
     const mesh = B.mesh(mat, `velodrome-stand ${k}`); group.add(mesh); meshes.push(mesh);
   }
   return meshes;
+}
+
+/** What the fans brought: painted bedsheets over the rail all round the hall, on the plain wall under the first row. One drawing. */
+const SHEETS = [['ONE MORE LAP!', '#f3efe4', '#c8282f'], ['HUP HUP HUP', '#ff8a1f', '#1a1a1a'], ['ALLEZ ALLEZ', '#22408c', '#f3efe4'], ['GO GO GO!', '#f2cf3a', '#1f2a44'], ['LOUDER!', '#f3efe4', '#22408c'], ['¡VAMOS!', '#c8282f', '#f2cf3a'], ['TURN LEFT. TURN RIGHT.', '#e9e4d8', '#2a2a2c'], ['LEGS OF STEEL', '#1f4d36', '#f3efe4'], ['WE LOVE THE BELL', '#8a45c9', '#ffffff'], ['FORZA!', '#f3efe4', '#1d7a4a'], ['ROW 4 IS LOUDEST', '#2a2a2c', '#f2cf3a'], ['MY LEGS HURT TOO', '#7cc4d8', '#1f2a44']];
+export function banners(group, { low = false } = {}) {
+  const [c, x] = canvas(1024, 768), P = [], N = [], U = [], I = [], q = {}, r = {}, rnd = (() => { let k = 91; return () => ((k = (k * 16807) % 2147483647) - 1) / 2147483646; })();
+  SHEETS.forEach(([t, bg, ink], i) => { const X = (i % 2) * 512, Y = Math.floor(i / 2) * 128; x.save(); x.beginPath(); x.rect(X, Y, 512, 128); x.clip(); x.fillStyle = bg; x.fillRect(X, Y, 512, 128); x.globalAlpha = .10; for (let k = 0; k < 14; k++) { x.fillStyle = k % 2 ? '#000' : '#fff'; x.fillRect(X + rnd() * 512, Y, 3 + rnd() * 16, 128); } x.globalAlpha = 1; x.translate(X + 256, Y + 66); x.rotate((rnd() - .5) * .05); x.lineJoin = 'round'; words(x, t, 0, 0, 455, 88, ink, 900); x.restore(); });
+  const tex = picture(c); for (let m = 9, k = 0; m < RING_M; m += (low ? 21 : 12) + rnd() * 15, k++) { const w = 3.6 + rnd() * 2.6, h = .92 + rnd() * .16, n = 7, d = Math.floor(rnd() * SHEETS.length), o = P.length / 3, seed = rnd() * 6;
+    for (let j = 0; j < 2; j++) for (let i = 0; i <= n; i++) { const u = (m + (i / n - .5) * w) / RING_M; ringAt(u, RING.front - .36 - j * .04 - .05 * Math.sin(i * 1.7 + seed) * (1 - j * .2), q); const sag = .06 * Math.sin(Math.PI * ((i / n * 3) % 1)) * (1 - j * .3); P.push(q.x, standBase(q.s) + .70 - sag - j * h, q.z); N.push(-q.nx, .05, -q.nz); U.push(((d % 2) + .01 + .98 * i / n) / 2, 1 - (Math.floor(d / 2) + .02 + .96 * j) / 6); }
+    for (let i = 0; i < n; i++) { const a = o + i, b = a + n + 1; I.push(a, a + 1, b + 1, a, b + 1, b); } }
+  void r; const g = new THREE.BufferGeometry(); for (const [k, v, w] of [['position', P, 3], ['normal', N, 3], ['uv', U, 2]]) g.setAttribute(k, new THREE.Float32BufferAttribute(v, w)); g.setIndex(I); g.computeBoundingSphere();
+  const mat = indoor(new THREE.MeshStandardMaterial({ roughness: .9, side: THREE.DoubleSide }), { key: 'bedsheets', uniforms: { uSheet: { value: tex } }, vpars: 'varying vec2 vU;', vertex: 'vU = uv;', pars: 'varying vec2 vU; uniform sampler2D uSheet;', twoSided: true, surface: 'alb = texture2D(uSheet, vU).rgb * .82; rough = .92; wash = .5; { float f = vn2(vec2(vU.x * 60., vU.y * 3.)); nW = normalize(nW + vec3(f - .5, 0., .5 - f) * .35); alb *= .86 + .22 * f; }' });
+  const mesh = new THREE.Mesh(g, mat); mesh.name = 'velodrome-bedsheets'; mesh.matrixAutoUpdate = false; group.add(mesh); return { mesh, dispose() { tex.dispose(); g.dispose(); mat.dispose(); } };
 }
 
 export function shell(group, { low }) {
