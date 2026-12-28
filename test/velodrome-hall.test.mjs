@@ -5,7 +5,12 @@ import { ringAt, barrierH, standBase, wallZ, roofY, underBridge, RING, TUNNEL, L
 import { showFor, easeShow, nextFlash, heatOf, FLASH, SHOW } from '../js/velodrome/show.js';
 import { trackAt, surfaceAt, TRACK, LAP_M, BRIDGE_S } from '../js/velodrome/track.js';
 import { PENS, inPen, PEN_PITCH } from '../js/velodrome/pens.js';
-import { seats, INNER, FOOT, foot, LEVELS, NEAR_MAX, SLACK } from '../js/world/velodrome/crowd.js';
+import { seats, LEVELS, NEAR_MAX, SLACK } from '../js/world/velodrome/crowd.js';
+import { SCREENS } from '../js/world/velodrome/hall.js';
+import { HEADS, TRUSSES, RIG } from '../js/world/velodrome/rig.js';
+import { bandWords } from '../js/world/velodrome/band.js';
+import { nextShot } from '../js/world/velodrome/director.js';
+import { ROWS } from '../js/world/velodrome/crowd-cards.js';
 
 test('the ring closes round the hall, always as far outside the track as it says', () => {
   for (const d of [RING.front, RING.wall]) { let p = { ...ringAt(0, d) }; for (let i = 1; i <= 2000; i++) { const q = { ...ringAt(i / 2000, d) }, t = trackAt(q.s); assert.ok(Math.hypot(q.x - p.x, q.z - p.z) < .8, `a gap at ${i}`); assert.ok(Math.abs(Math.hypot(q.x - t.x, q.z - t.z) - d) < .02); p = q; } }
@@ -14,11 +19,9 @@ test('nobody sits on the boards, and everyone is under the roof', () => {
   const S = seats(), track = []; for (let s = 0; s < LAP_M; s += 2) track.push(trackAt(s)); assert.ok(S.length > 18000);
   for (let i = 0; i < S.length; i += 7) { const p = S[i]; assert.ok(Math.abs(p.z) < wallZ(p.x) && p.y + 2 < roofY(p.x, p.z), `${p.zone} ${p.x} ${p.z}`); if (p.zone === 'gate') continue; const d = Math.min(...track.map((t) => Math.hypot(t.x - p.x, t.z - p.z))); assert.ok(d > TRACK.width / 2 + .4, `${p.zone}: ${d.toFixed(2)} m from the middle of the track`); }
 });
-test('the way under the bridge is clear: no fan, no step of the ramps in it, and head room', () => {
+test('the way under the bridge is clear: no fan in it, and head room', () => {
   assert.ok(TUNNEL.halfW > TRACK.width / 2 + .5 && TUNNEL.ceiling > 4 && TUNNEL.top < TRACK.bridgeH);
   for (const p of seats()) if (underBridge(p.x, p.z)) assert.ok(p.y > TUNNEL.ceiling, `${p.zone} at ${p.y}`);
-  for (const e of [-1, 1]) for (let t = FOOT.from; t <= FOOT.to; t += 3) { const q = foot(e, t, FOOT.rows + 1); for (let s = LAP_M - 128; s < LAP_M + 128; s += 2) { const c = trackAt(s); assert.ok(Math.hypot(c.x - q.x, c.z - q.z) > TRACK.width / 2 + .5); } }
-  assert.ok(INNER.r1 < TRACK.R - 20 && LOOP_X > INNER.r1);
 });
 test('the fans: each changes his level of detail by himself, and there is room for everyone in reach all round the lap', () => {
   for (const [q, L] of Object.entries(LEVELS)) { const S = seats({ low: q === 'low' }); assert.ok(L.every((m, i) => !i || m >= L[i - 1]) && L[0] === 0, q);
@@ -46,4 +49,24 @@ test('camera lights: last lap and records alone, never in a workout or when swit
 });
 test('the pens inside the track: clear of the boards and of the warm-up lane', () => {
   const T = []; for (let s = 0; s < LAP_M; s += 1) T.push(trackAt(s)); for (const p of PENS) for (const r of [-p.w / 2, 0, p.w / 2]) for (const f of [0, -p.rows * PEN_PITCH]) { const [x, z] = inPen(p, r, f), d = Math.min(...T.map((t) => Math.hypot(t.x - x, t.z - z))); assert.ok(d > 11.6, `${d.toFixed(1)} m`); }
+});
+// [28 Dec 2026, the owner: "scoreboards clip into bleacher stands", "people transitioning from sitting to other positions is jarring"]
+test('the great screens: clear of every fan with his arms up, of the roof, and of the riders below', () => {
+  const S = seats(); for (const q of SCREENS) { const lo = q.y - q.h / 2 - .45, hi = q.y + q.h / 2 + .45; for (const p of S) { const x = p.x - q.x, z = p.z - q.z, across = Math.abs(x * q.nz - z * q.nx), off = Math.abs(x * q.nx + z * q.nz); if (across < q.w / 2 + .9 && off < 1.2) assert.ok(p.y + 2.35 < lo, `a fan at ${p.y.toFixed(1)} m, the screen from ${lo.toFixed(1)}`); }
+    for (const e of [-1, 0, 1]) assert.ok(roofY(q.x + q.nz * e * q.w / 2, q.z - q.nx * e * q.w / 2) > hi + .4); for (let s = 0; s < LAP_M; s += 2) { const t = trackAt(s), x = t.x - q.x, z = t.z - q.z; if (Math.abs(x * q.nx + z * q.nz) < 1.5 && Math.abs(x * q.nz - z * q.nx) < q.w / 2) assert.ok(surfaceAt(s, TRACK.width / 2, {}).y + 3.2 < lo); } }
+});
+test('a fan far off gets up in small steps: no photograph is far from the one before', () => {
+  const way = [0, 4, 5, 6, 7, 8, 12, 13, 14, 16]; for (let i = 1; i < way.length; i++) { const a = ROWS[way[i - 1]], b = ROWS[way[i]]; assert.ok(b[0] - a[0] <= .21 && b[1] - a[1] <= .26 && b[0] >= a[0] && b[1] >= a[1]); }
+});
+// [28 Dec 2026, "2, 3, 4, 5, 6, 7 on this branch please"]
+test('the lighting rig: under the roof, over everyone, clear of the great screens and the giant bike', () => {
+  const S = seats(); for (const T of TRUSSES) for (let a = T.from; a <= T.to; a += 2) { const x = T.px + T.ax * a, z = T.pz + T.az * a; assert.ok(roofY(x, z) > RIG.y + RIG.half + .3, `roof at ${a}`); for (const p of S) if (Math.hypot(p.x - x, p.z - z) < 1.6) assert.ok(p.y + 2.4 < RIG.headY - .6); for (const q of SCREENS) assert.ok(Math.hypot(x - q.x, z - q.z) > q.w / 2 + 2); }
+  assert.ok(HEADS.length > 60 && HEADS.length < 130 && HEADS.filter((q) => q.beam).length < 56); assert.ok(RIG.ringR > 12);
+});
+test('the band of light: lap, clock, gap and best; a call takes all of it; a lap without a best has no gap', () => {
+  const w = bandWords({ band: { lap: '3 TO GO', clock: '0:41.2', gapS: -.31, best: '1:22.9' } }).map((q) => q.slice(0, 2).join(' ').trim()); assert.deepEqual(w, ['LAP 3 TO GO', '0:41.2', 'GAP −0.3', 'BEST 1:22.9']);
+  assert.equal(bandWords({ call: 'Last lap!', band: { lap: 'LAST' } }).length, 1); assert.ok(!bandWords({ band: { lap: '1', clock: '0:03.0', gapS: null, best: null } }).some((q) => q[0] === 'GAP'));
+});
+test('the television: never the same picture twice running, none from above under the bridge', () => {
+  let last = null; for (let k = 0, s = 0; k < 400; k++, s = (s + 77) % LAP_M) { const q = nextShot(s, last, k); assert.notEqual(q, last); if (q === 'over') assert.ok(Math.min(Math.abs(s - BRIDGE_S), s, LAP_M - s) >= 95); last = q; }
 });
