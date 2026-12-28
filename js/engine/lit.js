@@ -8,7 +8,7 @@ export const SUN = new THREE.Vector3(.7236, 0, .5557).normalize().multiplyScalar
 /** Uniforms every material shares (one object each: set once, seen everywhere). */
 export const G = {
   uTime: { value: 0 }, uHeight: { value: null }, uSlope: { value: null }, uLight: { value: null }, uShore: { value: null },
-  uAlb: { value: null }, uNrm: { value: null }, uNoise: { value: null }, uSky: { value: null }, uSunDir: { value: SUN }, uSunCol: { value: new THREE.Color() },
+  uAlb: { value: null }, uMeanA: { value: Array.from({ length: 10 }, () => new THREE.Vector3(.18, .18, .18)) }, uNrm: { value: null }, uNoise: { value: null }, uSky: { value: null }, uSunDir: { value: SUN }, uSunCol: { value: new THREE.Color() },
   uCam: { value: new THREE.Vector3() }, uCentre: { value: new THREE.Vector2() }, uRider: { value: new THREE.Vector3() }, uClouds: { value: null }, uSkyAmb: { value: new THREE.Color() },
   uWin: { value: new THREE.Vector4() }, uFarN: { value: new THREE.Vector4(0, 0, 1, 0) }, uFarH: { value: null }, uFarI: { value: null }, uFarO: { value: new THREE.Vector4(0, 0, 1, 0) }, uCover: { value: null }, uSea: { value: 0 }, uAirM: { value: -1e4 }, uLandMid: { value: new THREE.Vector2() }, uHere: { value: new Float32Array(256) },   // (the box round the rider where the fine land is whole; its middle and the weights at its tiles' corners, land.js _melt; the far land, and its finer middle: corner, cell, size; ground cover; the sea's level)
   uSkyTurn: { value: 0 }, uLamp: { value: new THREE.Vector4(0, 1, 0, 0) },   // (w: more light on what is underground, bore-light.js)
@@ -83,7 +83,7 @@ export function lit(mat, o = {}) {
       .replace('#include <begin_vertex>', `#include <begin_vertex>\n${o.vertex || ''}`)
       .replace('#include <fog_vertex>', '#include <fog_vertex>\n{ vec4 q = vec4(transformed, 1.);\n#ifdef USE_BATCHING\nq = batchingMatrix * q;\n#endif\n#ifdef USE_INSTANCING\nq = instanceMatrix * q;\n#endif\nvW = (modelMatrix * q).xyz; }');
     let f = sh.fragmentShader.replace('#include <common>', `#include <common>\n${COMMON}\nvarying vec3 vW; vec3 bfLit = vec3(0.), bfRaw = vec3(0.); float bfGloss = 1., bfRock = 0.;\n${o.pars || ''}`)
-      .replace('#include <lights_fragment_begin>', `float bfSun = 1., bfOpen = 1.; { vec4 L = lightAt(vW.xz); float up = vW.y - landLin(vW.xz), k = clamp(up / 14., 0., 1.);
+      .replace('#include <lights_fragment_begin>', `float bfSun = 1., bfOpen = 1.; { vec4 L = lightAt(vW.xz); float up = ${o.ground ? '0.' : 'vW.y - landLin(vW.xz)'}, k = clamp(up / 14., 0., 1.);
           bfSun = mix(L.r, max(L.r, smoothstep(0., .35, L.r)), k); bfOpen = mix(L.g, 1., k * .6); ${o.ground || mat.userData.overLand ? '' : 'if (up < -3. && vW.y > uSea + 20.) { bfSun = 0.; bfOpen = .16 + uLamp.w; }'} bfSun *= cloudShade(vW.xz); }
         ${dap() ? (/^route-road|^ad-avenue/.test(o.key) ? 'bfGloss *= .42;      // (against a low sun the dry road glows, it does not burn out)\n' : '') + (/^route-ground/.test(o.key) ? 'bfGloss = min(bfGloss, .15);      // (cut grass has no shine: towards a low sun a lawn lay there like sand)\n' : '') + FLECKS() : LIGHTS}`)
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
@@ -99,7 +99,7 @@ export function lit(mat, o = {}) {
           reflectedLight.indirectDiffuse += material.diffuseColor * uSunCol * bfSun * .018 * max(0., .55 - .45 * inverseTransformDirection(normal, viewMatrix).y) * ao; }`)
       .replace('#include <tonemapping_fragment>', 'gl_FragColor.rgb = air(gl_FragColor.rgb, vW);');
     if (o.surface) f = f.replace('#include <map_fragment>', `vec3 alb = diffuseColor.rgb, nW = normalize(inverseTransformDirection(normalize(vNormal), viewMatrix)), thru = vec3(0.); float rough = roughness, metal = metalness, ao = 1.;
-        ${o.twoSided ? 'if (!gl_FrontFacing) nW = -nW;' : ''}\n${o.surface}\ndiffuseColor.rgb = alb;`)
+        ${o.twoSided === 'plant' ? 'if (!gl_FrontFacing && nW.y < .985) nW = -nW;' : o.twoSided ? 'if (!gl_FrontFacing) nW = -nW;' : ''}\n${o.surface}\ndiffuseColor.rgb = alb;`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = rough;').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = metal;')
       .replace('#include <normal_fragment_maps>', 'normal = normalize((viewMatrix * vec4(nW, 0.)).xyz);');
     else { f = f.replace('float bfGloss = 1., bfRock = 0.;', 'float bfGloss = 1., bfRock = 0.; vec3 thru = vec3(0.); float ao = 1.;'); if (o.after) f = f.replace('#include <color_fragment>', `#include <color_fragment>\n${o.after}`); if (o.late) f = f.replace('#include <alphatest_fragment>', `${o.late}\n#include <alphatest_fragment>`); if (o.normal) f = f.replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n${o.normal}`); }
@@ -118,8 +118,10 @@ export const SURF = /* glsl */`
 struct Surf { vec3 a; float h; vec3 n; float r; float o; };
 Surf readS(vec2 uv, float l){ vec4 a = texture(uAlb, vec3(uv, l)), b = texture(uNrm, vec3(uv, l)); Surf s; s.a = a.rgb * a.rgb; s.h = a.a; vec2 q = (b.xy * 2. - 1.) * (1. - .55 * uLook.x); s.n = vec3(q, sqrt(max(.05, 1. - dot(q, q)))); s.r = b.z; s.o = b.w; return s; }
 Surf mixS(Surf x, Surf y, float t){ x.a = mix(x.a, y.a, t); x.h = mix(x.h, y.h, t); x.n = mix(x.n, y.n, t); x.r = mix(x.r, y.r, t); x.o = mix(x.o, y.o, t); return x; }
-// flat ground: n is (x, z, up); two turned copies so the tile never shows
-Surf flatS(vec2 p, float m, float l){ Surf a = readS(p / m, l); vec2 q = mat2(.8, .6, -.6, .8) * p / (m * 2.7) + .37; Surf b = readS(q, l); b.n.xy = mat2(.8, -.6, .6, .8) * b.n.xy; float t = smoothstep(.35, .65, texture2D(uNoise, p / 37.).g); return mixS(a, b, t * .75); }
+// flat ground: n is (x, z, up); two turned copies so the tile never shows. [performance test, 28 Dec 2026] The second is read only where it shows:
+// not where the noise gives it no weight, and not so far off that both are their own mean (a tile of m metres is a few pixels by 40–90 times that)
+Surf flatS(vec2 p, float m, float l){ Surf a = readS(p / m, l); vec2 q = mat2(.8, .6, -.6, .8) * p / (m * 2.7) + .37; float t = smoothstep(.35, .65, texture2D(uNoise, p / 37.).g) * smoothstep(90. * m, 40. * m, distance(vW, uCam)); if (t <= .004) return a;
+  Surf b = readS(q, l); b.n.xy = mat2(.8, -.6, .6, .8) * b.n.xy; return mixS(a, b, t * .75); }
 vec3 bend(vec3 nW, vec3 t){ return normalize(vec3(nW.x + t.x * nW.y, nW.y * t.z, nW.z + t.y * nW.y)); }
 // steep rock: the two best of three projections; returns the world normal in .n
 Surf triS(vec3 p, vec3 nW, float m, float l){ vec3 w = pow(abs(nW), vec3(5.)); w /= w.x + w.y + w.z; Surf s; s.a = vec3(0.); s.h = 0.; s.n = vec3(0.); s.r = 0.; s.o = 0.;
