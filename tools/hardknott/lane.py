@@ -16,12 +16,10 @@ def apply(S, api):
     # 3 Little Langdale: dry walls round the fields, low towards the tarn
     W(7820, 8640, 'left', 4.6, DRY, gates=(8100, 8420)); W(7990, 9330, 'right', 4.5, DRY, gates=(8300, 9180), gaps=[(8760, 8800)]); W(8660, 9080, 'left', 4.4, walls.KERB, ruin=False); W(9090, 9340, 'left', 4.5, DRY, gates=(9200,)); W(9400, 9760, 'right', 4.4, DRY); W(9960, 10240, 'left', 4.4, DRY, gates=(10080,)); W(9930, 10300, 'right', 4.4, MOSS)
     # 4 the Wrynose: open fell; a kerb of stone on the falling side
-    for a, b, sd in ((10620, 10900, 'left'), (11080, 11390, 'left'), (11470, 11760, 'left'), (11900, 12080, 'left'), (12600, 12860, 'right'), (13080, 13260, 'right')): W(a, b, sd, 3.4, walls.KERB, ruin=False)
+    #   (rocks.py: low dry walls that stand on the falling side)
     # 5–6 the Duddon and Cockley Beck: an old wall that has half fallen down, the farm's own walls
     W(14080, 14260, 'left', 6.5, DRY); W(15180, 15420, 'left', 5.2, DRY); W(15480, 15740, 'left', 4.4, DRY, gates=(15600,)); W(15500, 15746, 'right', 4.4, DRY); W(15812, 16060, 'left', 4.4, DRY, gates=(15900,)); W(15812, 15980, 'right', 4.4, DRY, gates=(15880,))
-    # the hairpins: a kerb of slate on the outside of every leg, up and down
-    for a, b, sd in ((16590, 16752, 'left'), (16812, 16886, 'right'), (16934, 17000, 'left'), (17046, 17116, 'right'), (17166, 17254, 'left'), (17306, 17440, 'right'), (18220, 18290, 'right'), (18334, 18430, 'left'), (18474, 18556, 'right'), (18602, 18684, 'left'), (18728, 18820, 'right'), (18868, 18960, 'left')): W(a, b, sd, 3.9, ('br_retain',), ruin=False, top=-2.25)
-    S['hairpinWalls'] = {'minDropM': 1.2, 'parapetM': .10, 'color': '#878d8d', 'courses': True, 'skip': [[0, 16500], [19100, 24200]]}
+    #   (rocks.py: coped walls that hold up every leg)
     # 7 below the fort: intake walls again
     W(19760, 19900, 'left', 4.0, walls.KERB, ruin=False); W(20200, 20480, 'left', 4.4, MOSS); W(20190, 20420, 'right', 4.4, DRY)
     # 8 Eskdale: walls both sides, gates, thorns over them

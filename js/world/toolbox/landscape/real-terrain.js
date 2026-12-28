@@ -265,6 +265,7 @@ export function makeRealCoastLandscape(config, proj, index, route) {
     pts.forEach((p, k) => { if (k) sAcc += Math.hypot(p.x - pts[k - 1].x, p.z - pts[k - 1].z); p.s = sAcc; });
     const levels = pts.map((p) => T.at(p.x, p.z));
     if (st.path) for (let k = 0; k < pts.length; k++) { const hit = index.nearest(pts[k].x, pts[k].z, 90); if (hit) levels[k] = Math.min(levels[k], roadEle(hit.i, pts[k].x, pts[k].z) - (st.belowRoadM ?? 3)); }
+    if (st.cutM) for (let k = 0; k < levels.length; k++) levels[k] = Math.min(levels[k], T.at(pts[k].x, pts[k].z) - st.cutM);      // [hardknott, second round] a beck lies in a bed of its own, so deep under the grass on both sides
     for (let k = 1; k < levels.length; k++) levels[k] = Math.min(levels[k], levels[k - 1] - .02);
     if (st.levelM != null) levels.fill(st.levelM - .25);      // [Erie Canal, 24 Dec 2026] a canal: its water lies at one height from end to end, between banks where the land is lower
     pts.forEach((p, k) => { p.y = levels[k] + .25; });
