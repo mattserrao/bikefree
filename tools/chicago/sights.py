@@ -151,10 +151,10 @@ thing('sg_fountain', 0, 0, 2600, glow=[56, '#ffc8b0', .7, 3])(fountain)
 
 # ---- the lake
 def wheel(far):
-    m = V(110); r = 24; n = 20; c = '#e9eef0'
-    for z in (-1.6, 1.6): m.ring(0, 0, z, r, .3, 20 if far else 60, c, sides=4); far or m.ring(0, 0, z, r * .86, .16, 40, c, sides=4)
+    m = V(110); r = 24; n = 20; c = '#c8463a'
+    for z in (-1.6, 1.6): m.ring(0, 0, z, r, .55, 20 if far else 60, c, sides=4); far or m.ring(0, 0, z, r * .86, .16, 40, c, sides=4)
     for i in range(n):
-        a = i / n * 6.283; x, y = math.cos(a), math.sin(a); far and i % 2 or [m.rod((0, 0, z), (r * x, r * y, z), .09, .07, 4, c) for z in (-1.6, 1.6)]; m.ball(r * .5 * x, r * .5 * y, -1.8, .3, ['#ffd27a', '#7ad0ff', '#ff8aa0'][i % 3], 5, glow=1); m.ball((r + .5) * x, (r + .5) * y, 0, .42, ['#ffe0a0', '#ff9a6a'][i % 2], 5, glow=1); m.lathe((r + 1.2) * x, (r + 1.2) * y - 1.6, 0, [(.2, 2.3), (1.15, 1.9), (1.25, .5), (.9, 0)], 6 if far else 9, ['#c8463a', '#2f6fa0', '#e2b04a', '#3f8a6a'][i % 4])
+        a = i / n * 6.283; x, y = math.cos(a), math.sin(a); far and i % 2 or [m.rod((0, 0, z), (r * x, r * y, z), .2, .16, 4, '#8a4a44') for z in (-1.6, 1.6)]; m.ball(r * .5 * x, r * .5 * y, -1.8, .3, ['#ffd27a', '#7ad0ff', '#ff8aa0'][i % 3], 5, glow=1); m.ball((r + .5) * x, (r + .5) * y, 0, .42, ['#ffe0a0', '#ff9a6a'][i % 2], 5, glow=1); m.lathe((r + 1.2) * x, (r + 1.2) * y - 1.6, 0, [(.2, 2.3), (1.15, 1.9), (1.25, .5), (.9, 0)], 6 if far else 9, ['#c8463a', '#2f6fa0', '#e2b04a', '#3f8a6a'][i % 4])
     m.lathe(0, 0, -2.4, [(1.3, 0), (1.3, 4.8)], 8 if far else 14, '#c8463a', axis=(0, 0, 1)); return m
 thing('lk_wheel', reach=4500)(wheel)
 def wheelfoot(far): m = V(111); [m.rod((s * 11, 0, z * 1.7), (0, 27, z), .5, .38, 5 if far else 8, '#e9eef0') for s in (-1, 1) for z in (-2.8, 2.8)]; m.box(0, 0, 0, 26, 1.0, 9, '#b8b2a4'); return m
@@ -241,9 +241,9 @@ thing('bt_eight', reach=420)(eight)
 # ---- the leaves of the bridges: they hinge at the origin and reach out along -z; the ride's road lies on one of them
 def leaf(L, W, road_, col='#7a4636', deep=3.4):
     def f(far):
-        m = V(121); w = W / 2; m.quad((w, .16, 2), (-w, .16, 2), (-w, .16, -L), (w, .16, -L), '#57565a' if road_ else '#4c4a4c'); m.quad((-w, -.5, 2), (w, -.5, 2), (w, -.5, -L), (-w, -.5, -L), '#4a342a')
+        m = V(121); w = W / 2; m.quad((-w, .16, 2), (w, .16, 2), (w, .16, -L), (-w, .16, -L), '#3d3c40'); m.quad((w, -.5, 2), (-w, -.5, 2), (-w, -.5, -L), (w, -.5, -L), '#4a342a')
         m.F(-w, w, -.5, .16, -L, tint(col, 1.2))
-        for x in (-.25, .25): m.quad((x + .07, .175, 1), (x - .07, .175, 1), (x - .07, .175, -L + .5), (x + .07, .175, -L + .5), '#e2b04a')
+        for x in (-.25, .25): m.quad((x - .07, .175, 1), (x + .07, .175, 1), (x + .07, .175, -L + .5), (x - .07, .175, -L + .5), '#e2b04a')
         for s in (-1, 1):
             x = s * (w + .5); m.box(s * (w - 1.3), .16, -L / 2 + 1, 2.6, .16, L + 2, '#a8957c'); m.box(x, -.3, -L / 2 + 1, .5, .7, L + 2, col); H = lambda t: 1.0 + deep * (1 - t) ** 1.5; n = 5 if far else 9
             for i in range(n):

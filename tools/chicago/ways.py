@@ -144,6 +144,20 @@ def lower():
     for sd, d in ((-1, LW), (1, LW)):
         band(k, C, r0, a, sd * d, sd * d, lambda m: height(m) - .3, topw, CONC, want=side(C, -sd), step=3); band(k, C, r0, a, sd * d, sd * (d + .45), topw, topw, LIME2, step=3); band(k, C, r0, a, sd * (d + .45), sd * (d + .45), lambda m: height(m) - .5, topw, CONC, want=side(C, sd), step=3)
         band(k, C, r0, a, sd * (d - .03), sd * (d - .03), lambda m: height(m) + .16, lambda m: height(m) + .9, CONC2, want=side(C, -sd), step=3, far=False)
+    # the walls of the ramp are painted from end to end: on the left the lake with its waves, on the right a skyline of our own; piers between the bays
+    m0, m1 = r0 + 12, a - 1.5; top = lambda m: topw(m) - .45
+    import random as _r; R = _r.Random(1871)
+    for sd, sky in ((-1, ('#f0c27a', '#e8975a', '#c8604a')), (1, ('#e8a860', '#d87a58', '#7a4a6a'))):
+        d = sd * (LW - .05); H = lambda v: (lambda m: min(top(m), height(m) + v(m))); q = dict(want=side(C, -sd), step=2.0)
+        for i, c_ in enumerate(sky): band(k, C, m0, m1, d, d, H((lambda i: lambda m: 1.0 + 2.1 * i)(i)), H((lambda i: lambda m: 1.0 + 2.1 * (i + 1) if i < 2 else 30)(i)), c_, **q)
+        if sd < 0:
+            for j, (y, A, w, c_) in enumerate(((3.5, .55, 5.2, '#8fc4b8'), (2.7, .5, 4.1, '#3f8f98'), (1.9, .42, 3.3, '#245f7c'), (1.1, .3, 2.6, '#17405c'))): band(k, C, m0, m1, d - sd * .015 * (j + 1), d - sd * .015 * (j + 1), H(lambda m: .3), H((lambda y, A, w, j: lambda m: y + A * math.sin(m / w + j * 1.7))(y, A, w, j)), c_, **{**q, 'step': 1.4})
+        else:
+            for j, (lo_, hi, c_, w_) in enumerate(((2.6, 5.0, '#9a5a66', 3.1), (1.6, 3.9, '#5a3f5e', 2.6), (.8, 2.4, '#2c2f4a', 2.2))):
+                for m in np.arange(m0, m1 - w_, w_):
+                    y = R.uniform(lo_, hi); band(k, C, m, m + w_, d - sd * .015 * (j + 1), d - sd * .015 * (j + 1), H(lambda m: .3), H((lambda y: lambda m: y)(y)), c_, **{**q, 'step': w_})
+                    if j == 2: band(k, C, m + .6, m + 1.6, d - sd * .07, d - sd * .07, H((lambda y: lambda m: max(.35, y - .8))(y)), H((lambda y: lambda m: max(.36, y - .45))(y)), '#ffd88a', far=False, glow=.35, **{**q, 'step': 1.0})
+        for m in np.arange(m0 - 4, m1 + .2, 15.0): c = cell(k, at(m)); c.slab(off(m, sd * (LW - .16)), way(m), height(m) - .2, .9, top(m) + .2 - height(m) + .2, .34, LIME)
     # the left wall, bay by bay, tiles below and lamps above
     band(k, C, a, b, -LW, -LW, lambda m: f(m) + .1, ce, '#8b8880', want=in_); band(k, C, a, b, -LW + .05, -LW + .05, lambda m: f(m) + .12, lambda m: f(m) + 2.5, '#cfcab9', want=in_, gloss=.35, glow=.03); band(k, C, a, b, -LW + .07, -LW + .07, lambda m: f(m) + 2.5, lambda m: f(m) + 2.68, GREEN, want=in_); band(k, C, a, b, -LW + .06, -LW + .06, lambda m: f(m) + .12, lambda m: f(m) + .5, '#4a5450', want=in_)
     # the ceiling: beams across, the slab between them; its edge to the river
@@ -240,8 +254,12 @@ def quays():
                     t0 = t1 = 1.75 if kd == 'l' else 5.6
                     if up: t0, t1 = (height(rd.find(*v, STATE1 - 40, WACKER2 + 160)) + QTOP for v in (a, b))
                     if low: t0 = t1 = 3.4
+                    if ROAD.distance(mid) < 9.5: h_ = min(height(rd.find(mid.x, mid.y)) - .9, 5.6 if not up else 99); t0 = t1 = h_      # under a bridge the wall stays below its deck
                     Q = lambda p, e, h: c.P(p + o * e, h); n += 1
                     c.look(w, Q(a_, 0, -1.5), Q(b_, 0, -1.5), Q(b_, 0, .45), Q(a_, 0, .45), '#4f5a50'); c.look(w, Q(a_, 0, .45), Q(b_, 0, .45), Q(b_, 0, t1 - .35), Q(a_, 0, t0 - .35), LIME2); c.look(w, Q(a_, .16, t0 - .38), Q(b_, .16, t1 - .38), Q(b_, .16, t1), Q(a_, .16, t0), LIME); c.look(UP, Q(a_, .16, t0), Q(b_, .16, t1), Q(b_, -1.3, t1), Q(a_, -1.3, t0), LIME)
+                    if kd == 'r' and not up and ROAD.distance(mid) > 9.5:      # a paved quay along the wall, so that no lawn hangs over it
+                        c.look(UP, Q(a_, -1.3, t0 - .05), Q(b_, -1.3, t1 - .05), Q(b_, -9.5, t1 - .05), Q(a_, -9.5, t0 - .05), '#a09a8c')
+                        if low: c.look(w, Q(a_, -9.4, 3.3), Q(b_, -9.4, 3.3), Q(b_, -9.4, 5.7), Q(a_, -9.4, 5.7), LIME2); c.look(UP, Q(a_, -9.3, 5.7), Q(b_, -9.3, 5.7), Q(b_, -12, 5.7), Q(a_, -12, 5.7), LIME)
                     if t0 > 4:
                         for y in np.arange(1.6, min(t0, t1) - .7, 1.15): c.look(w, Q(a_, .02, y), Q(b_, .02, y), Q(b_, .02, y + .07), Q(a_, .02, y + .07), tint(LIME2, .82), far=False)
     print('  river and lake walls', n)
