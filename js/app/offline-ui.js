@@ -105,6 +105,8 @@ session.addEventListener('routeFinished', () => {
   const go = () => { if (opened) return; opened = true; session.removeEventListener('finishViewDone', go); openSummary(`Route complete — ${session.route.name}`); };
   // ([km18 finish, 13 Dec] the summary waits for the world's finish view to be done — the coast, the camera's move, the hold —
   //  with summaryDelayS as the longest wait; a world already done (it ended the ride itself) opens it now)
+  // ([velodrome, 28 Dec 2026] the television's cameras for some seconds first)
+  const shots = world?.velodromeWorld && session.route?.velodrome ? world.finishShots?.() || 0 : 0; if (shots) { setTimeout(go, shots * 1000); return; }
   if (!fv) return go();
   if (world?._fin?.done) return go();
   session.addEventListener('finishViewDone', go);
