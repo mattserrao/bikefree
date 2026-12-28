@@ -107,7 +107,7 @@ def lay():
 
 
 def apply(S_, api):
-    T = S_['street'] = {'name': 'City houses', 'stone': True, 'shadow': {}, 'kit': 'models/guanajuato/town.json', 'kits': ['models/guanajuato/feast.json', 'models/guanajuato/ways.json'], 'fade': True, 'nearK': .42, 'signals': False, 'roofs': False, 'zones': [], 'lamps': [], 'every': [], 'fences': [], 'cars': [], 'movers': [], 'items': []}
+    T = S_['street'] = {'name': 'City houses', 'stone': True, 'shadow': {}, 'kit': 'models/guanajuato/town.json', 'kits': ['models/guanajuato/feast.json', 'models/guanajuato/ways.json'], 'fade': True, 'nearK': .38, 'signals': False, 'roofs': False, 'zones': [], 'lamps': [], 'every': [], 'fences': [], 'cars': [], 'movers': [], 'items': []}
     if not os.path.exists(os.path.join(plan.ROOT, 'models/guanajuato/feast.json')): T['kits'] = T['kits'][1:]
     lay(); api['put'], api['beside'] = put, beside
     for n, p in json.load(open(os.path.join(plan.ROOT, 'tools/guanajuato/pieces.json'))).items(): put(n, p, (0, 1), y=BASE)
