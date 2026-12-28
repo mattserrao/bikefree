@@ -14,7 +14,7 @@ export const CUTS = [[70, 1, 1.5], [150, 1, 2.6], [245, 1, 1.4], [330, 1, 2.0], 
   const turn = bankAt(m).turn || 1, d = side ? side * turn * (W + .75) : 2.9; return { m, d, h, from: ((m - L[(i + L.length - 1) % L.length][0] + LAP_M) % LAP_M) - 7 }; });
 export function cutFor(s) { let best = 0, k0 = 1e9; for (let i = 0; i < CUTS.length; i++) { const k = ((CUTS[i].m + 7 - s) % LAP_M + LAP_M) % LAP_M; if (k < k0) { k0 = k; best = i; } } return best; }
 
-const SIZE = [896, 448], KEPT = 60, SLOW = .40;
+const SIZE = [896, 448], KEPT = 48, SLOW = .40;
 export class Live {
   constructor(world) {
     this.w = world; this.cam = new THREE.PerspectiveCamera(20, 2, .5, 420); this.look = new THREE.Vector3(); this.cut = -1; this.n = 0; this.back = null;
@@ -35,9 +35,9 @@ export class Live {
   get replay() { return this.play >= 0; }
   /** last: the last lap is on (the tape runs near the line); s: where he is. */
   tick(dt, s, last) {
-    const r = this.w.renderer, w = this.w; this.n++; this.age += dt; if (this.n % (this.still ? 9 : 3)) return; const step = this.age; this.age = 0;
+    const r = this.w.renderer, w = this.w; this.n++; this.age += dt; if (this.n % (this.still ? 9 : 4)) return; const step = this.age; this.age = 0;
     const was = r.getRenderTarget(), sh = r.shadowMap.autoUpdate, info = r.info.autoReset; r.shadowMap.autoUpdate = false; r.info.autoReset = false;
-    if (this.play >= 0) { this.play += step * SLOW * 20; const N = this.full, a = Math.floor(this.play); if (a >= N - 1 + 14) { this.play = -1; this.full = 0; } else { const at = (k) => (this.head - N + Math.min(N - 1, k) + KEPT * 2) % KEPT, u = this.again.uniforms; u.uTape.value = this.tape.texture; u.uA.value = at(a); u.uB.value = at(a + 1); u.uK.value = this.play - a; this._flat(this.again, this.out); } }
+    if (this.play >= 0) { this.play += step * SLOW * 15; const N = this.full, a = Math.floor(this.play); if (a >= N - 1 + 14) { this.play = -1; this.full = 0; } else { const at = (k) => (this.head - N + Math.min(N - 1, k) + KEPT * 2) % KEPT, u = this.again.uniforms; u.uTape.value = this.tape.texture; u.uA.value = at(a); u.uB.value = at(a + 1); u.uK.value = this.play - a; this._flat(this.again, this.out); } }
     else {
       this._aim(s, w.rider.group.position, step); const on = MIRROR.uPrevOn.value, tm = r.toneMapping; MIRROR.uPrevOn.value = 0; r.toneMapping = THREE.NoToneMapping; r.setRenderTarget(this.shot); r.clear(); r.render(w.scene, this.cam); MIRROR.uPrevOn.value = on; r.toneMapping = tm; this._flat(this.tone, this.out);
       const u = ((s - FINISH_S) % LAP_M + LAP_M * 1.5) % LAP_M - LAP_M / 2; if ((last || this.rec) && u > -46 && u < 16) { if (!this.tape) { this.tape = new THREE.WebGLArrayRenderTarget(SIZE[0] / 2, SIZE[1] / 2, KEPT, { type: THREE.UnsignedByteType, depthBuffer: false }); this.tape.texture.minFilter = this.tape.texture.magFilter = THREE.LinearFilter; } if (!this.rec) this.full = 0; this.rec = 1; this._flat(this.tone, this.tape, this.head); this.head = (this.head + 1) % KEPT; this.full = Math.min(KEPT, this.full + 1); }
