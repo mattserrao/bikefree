@@ -10,12 +10,12 @@ def dress(S):
     S['terrain'] = 'real-mountain'; S['terrainBuild'] = {}; S['kits'] = []; S['places'] = {'buildingsM': 400, 'liftsM': 0, 'powerM': 0, 'landcoverCellM': 20, 'streets': True, 'trimM': .01}
     S['groundMesh'] = {'fineCells': 48, 'easeM': [6, 12]}; S['roadAlign'] = {'turns': {'minRadiusM': 11, 'maxShiftM': 3, 'marginM': 25}}; S['switchbacks'] = False; S['noHerds'] = True; S['reflectorPosts'] = False; S['hairpinWalls'] = {'minDropM': 99}
     S['farLand'] = {'file': 'routes/scenes/lasvegas-far.json', 'nearM': 5200, 'holeM': 3000, 'visibilityM': 120000}
-    A = json.load(open(os.path.join(plan.ROOT, 'routes/scenes/lemmon.json'))); S['packs'] = A['packs']; S['vegetation'] = {**A['vegetation'], 'forestDensity': 0, 'vergeDensity': 0, 'coverBoost': 0}
+    A = json.load(open(os.path.join(plan.ROOT, 'routes/scenes/lemmon.json'))); S['packs'] = A['packs']; S['vegetation'] = {**A['vegetation'], 'forestDensity': 0, 'vergeDensity': 0, 'coverBoost': 0}; S['vegetation']['zones'] = {k: v for k, v in S['vegetation'].get('zones', {}).items() if k != 'evergreen'}
     if 'suite' in A: S['suite'] = A['suite']
     S['lighting'] = {'baked': 'golden', 'sun': {'elev': 9, 'az': 296}, 'windowM': 5000, 'tune': {'elev': 9, 'az': 296, 'top': '#3f5f9c', 'horizon': '#f0a070', 'sun': '#ffb47c', 'hemiSky': '#d8c8d8', 'hemiGround': '#a8866c', 'hemiI': 1.3, 'sunI': 2.0, 'exposure': 1.08}}; S['timeOfDay'] = 'golden'
     S['road'] = {'markings': 'us', 'surface': 'fresh', 'one': 1, 'summer': 1, 'wear': .6, 'damp': [[0, 0], [E, 0]], 'zones': [{'fromM': 0, 'toM': E, 'surface': 'fresh', 'tone': 1.0, 'warm': 0, 'edges': False, 'centre': 0}]}
     S['paving'] = [{'fromM': 0, 'toM': E, 'reachM': 12, 'color': '#a89c8e', 'pattern': 'plain', 'cellM': 5, 'mesh': False}]
-    S['cityBlocks'] = {'dusk': .3, 'streetLight': 1, 'live': True, 'zones': [], 'areas': [], 'lightHighM': [631, 90]}      # (the lamps' light reaches from the lowest street, 631 m over the sea)
+    S['cityBlocks'] = {'dusk': .3, 'streetLight': 1, 'live': True, 'zones': [], 'areas': [], 'lightHighM': [631, 110], 'nightGlow': .3}      # (the lamps' light reaches from the lowest street, 631 m over the sea)
     S['viewLanes'] = [{'fromM': 0, 'toM': E, 'widthM': 80}]
     S['qcAccept'] = [{'check': c, 'fromM': 0, 'toM': E, 'why': 'a street circuit between barriers on level ground: what stands beside the road are models (tools/lasvegas/), looked at from the saddle and from above'} for c in ('verge-step', 'verge-wall', 'mesh-coarse', 'road-floating')]
     S['place'] = []; S['boards'] = []; S['streetFurniture'] = False; S['placeLodM'] = [105, 600]

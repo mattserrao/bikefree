@@ -19,10 +19,10 @@ def thing(name, W=0, D=0, reach=900, foot=0, glow=None):
 
 class M(_V):
     """a model and its neon. The strokes are kept once, by the near model"""
-    def __init__(s, seed=1): super().__init__(seed); s.lamps = []
-    def tube(s, P, col, w=.09, prog=STILL, ph=0, phm=.05, pw=1, close=False): s.lamps.append((0, col, prog, ph, phm, w, 0, pw, [tuple(map(float, p)) for p in (list(P) + [P[0]] if close else P)]))
-    def bulbs(s, P, col, gap=.8, w=.13, prog=RUN, ph=0, phm=.11, pw=1, close=False): s.lamps.append((1, col, prog, ph, phm, w, gap, pw, [tuple(map(float, p)) for p in (list(P) + [P[0]] if close else P)]))
-    def tris(s, T, col, prog=STILL, ph=0, pw=1): s.lamps.append((2, col, prog, ph, 0, 0, 0, pw, [tuple(map(float, p)) for t in T for p in t]))
+    def __init__(s, seed=1): super().__init__(seed); s.lamps = []; s.stage = 0      # (stage: the lap on which what is drawn next is lit for the first time, 0-2)
+    def tube(s, P, col, w=.09, prog=STILL, ph=0, phm=.05, pw=1, close=False): s.lamps.append((0, col, prog, ph, phm, w, 0, pw, [tuple(map(float, p)) for p in (list(P) + [P[0]] if close else P)], s.stage))
+    def bulbs(s, P, col, gap=.8, w=.13, prog=RUN, ph=0, phm=.11, pw=1, close=False): s.lamps.append((1, col, prog, ph, phm, w, gap, pw, [tuple(map(float, p)) for p in (list(P) + [P[0]] if close else P)], s.stage))
+    def tris(s, T, col, prog=STILL, ph=0, pw=1): s.lamps.append((2, col, prog, ph, 0, 0, 0, pw, [tuple(map(float, p)) for t in T for p in t], s.stage))
     def word(s, text, x, y, z, high, col, font='black', edge=None, prog=STILL, ph=0, pw=.8, wide=None, face=-1, turn=0, down=False, track=.06):
         """lit letters on a face at z, their middle at x, their foot at y; edge: a tube round each. turn: the face turned about the vertical (degrees), as for a sign that looks up the road. down: one under the other"""
         a = math.radians(turn); c, n = math.cos(a), math.sin(a); R = lambda u, v: (x - u * c, y + v, z - u * n)

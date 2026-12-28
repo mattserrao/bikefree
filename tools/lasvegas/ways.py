@@ -5,7 +5,8 @@ from .forms import *
 from . import rd
 from .rd import END, at, height, off, right, turn, way
 PIECES, pieces, NEON = {}, {}, []
-SPAN = (3216, 3714)      # (the test block; the whole lap once it is good)
+ST = END / round(END / 3)      # (one length of barrier: the lap divides evenly, so that it closes)
+SPAN = (0, round(END / 3))
 HALF, BAR, WALK = 5.0, 5.75, 9.4      # the carriageway's half width, the barrier's face, the promenade's outer edge
 UP = (0, 1, 0); E3 = lambda v: (v[0], 0, -v[1]); side = lambda sd: (lambda m: E3(right(m) * sd))
 # from, to, the barrier's ground, its second colour, its neon, the words
@@ -26,7 +27,7 @@ def cell(kind, p, size=120):
     if k not in pieces: pieces[k] = Piece(f'{kind}{k[1]}_{k[2]}'.replace('-', 'n'), (k[1] + .5) * size, (k[2] + .5) * size)
     return pieces[k]
 def band(kind, a, b, d0, d1, h0, h1, col, step=3.0, want=UP, **k):
-    M_ = np.arange(a, b + .01, step); H = lambda h, m: h(m) if callable(h) else height(m) + h
+    n = max(1, round((b - a) / step)); M_ = np.linspace(a, b, n + 1); H = lambda h, m: h(m) if callable(h) else height(m) + h
     for m0, m1 in zip(M_, M_[1:]):
         c = cell(kind, at(m0)); w = want(m0) if callable(want) else want
         c.look(w, c.P(off(m0, d0), H(h0, m0)), c.P(off(m1, d0), H(h0, m1)), c.P(off(m1, d1), H(h1, m1)), c.P(off(m0, d1), H(h1, m0)), col(m0) if callable(col) else col, **k)
@@ -35,39 +36,66 @@ def band(kind, a, b, d0, d1, h0, h1, col, step=3.0, want=UP, **k):
 def words(m0, m1, sd, text, col, y=.30, high=.52):
     """painted letters on the barrier's straight pieces, read from the road; near by only"""
     g, w = art.words(text, high, 'black', .07); L = m1 - m0; u0 = (L - w) / 2; d = sd * (BAR - .03); f = side(-sd)(m0)
-    for i in range(int(round(L / 3))):
+    n = int(round(L / 3)); q3 = L / n
+    for i in range(n):
         from shapely.geometry import box
-        for q in art.parts(g.simplify(.012).intersection(box(i * 3 - u0, -1, i * 3 + 3 - u0, 2))):
-            A, B = (m0 + 3 * i, m0 + 3 * i + 3) if sd < 0 else (m1 - 3 * i, m1 - 3 * i - 3); a, b = off(A, d), off(B, d); c = cell('ba', at(m0))
+        for q in art.parts(g.simplify(.012).intersection(box(i * q3 - u0, -1, i * q3 + q3 - u0, 2))):
+            A, B = (m0 + q3 * i, m0 + q3 * i + q3) if sd < 0 else (m1 - q3 * i, m1 - q3 * i - q3); a, b = off(A, d), off(B, d); c = cell('ba', at(m0))
             for t in cdt(q).geoms:
-                P = [c.P(a + (b - a) * ((x + u0) / 3 - i), height(A) + (height(B) - height(A)) * ((x + u0) / 3 - i) + y + v) for x, v in t.exterior.coords[:3]]; n = np.cross(np.subtract(P[1], P[0]), np.subtract(P[2], P[0])); P = P if np.dot(n, f) > 0 else P[::-1]; c.m[False].add(P, [f] * 3, rgb(col), [0, 1, 2])
+                P = [c.P(a + (b - a) * ((x + u0) / q3 - i), height(A) + (height(B) - height(A)) * ((x + u0) / q3 - i) + y + v) for x, v in t.exterior.coords[:3]]; n = np.cross(np.subtract(P[1], P[0]), np.subtract(P[2], P[0])); P = P if np.dot(n, f) > 0 else P[::-1]; c.m[False].add(P, [f] * 3, rgb(col), [0, 1, 2])
 
 
 def barriers(a, b):
-    """a smooth low wall with painted panels, a slim fence of posts over it, and one unbroken line of neon along the top"""
+    """a smooth low wall with painted panels and one unbroken line of neon along the top; a..b count its lengths"""
     for sd in (-1, 1):
-        f = side(-sd); g0, g1, n = {}, {}, 0
-        for m in np.arange(a, b - 2.9, 3.0):
-            c = chapter(m); k = int(m // 3) % 14; col = c[3] if k in (12, 13) else c[2]
-            band('ba', m, m + 3, sd * BAR, sd * BAR, .06, 1.02, col, want=f, gloss=.35); band('ba', m, m + 3, sd * (BAR - .012), sd * (BAR - .012), .10, .17, c[3], want=f, far=False); band('ba', m, m + 3, sd * (BAR + .32), sd * (BAR + .32), 0, 1.02, tint(c[2], .8), want=side(sd), far=False); band('ba', m, m + 3, sd * BAR, sd * (BAR + .32), 1.02, 1.02, tint(c[2], 1.25))
-        for m in np.arange(math.ceil(a / 42) * 42, b - 42, 42.0):      # a name every other panel, on one side and then the other
-            if (int(m // 42) + (sd > 0)) % 2 == 0: c = chapter(m); words(m + 3, m + 15, sd, c[5], c[3] if c[2] != '#f2ece0' else '#b0302c')
-        q = [off(m, sd * (BAR + .16)) for m in np.arange(a, b + .1, 3.0)]
-        for (p0, p1), m in zip(zip(q, q[1:]), np.arange(a, b, 3.0)): NEON.append((0, chapter(m)[4], WAVE, m * .008, .008, .045, 0, .9, [(*p0, height(m) + 1.13), (*p1, height(m + 3) + 1.13)], m))
+        f = side(-sd)
+        for i in range(a, b):
+            m, e = i * ST, (i + 1) * ST; c = chapter(m); k = (i + (5 if sd > 0 else 0)) % 14; col = c[3] if k in (12, 13) else c[2]
+            band('ba', m, e, sd * BAR, sd * BAR, .06, 1.02, col, want=f, gloss=.35); band('ba', m, e, sd * (BAR - .012), sd * (BAR - .012), .10, .17, c[3], want=f, far=False); band('ba', m, e, sd * (BAR + .32), sd * (BAR + .32), 0, 1.02, tint(c[2], .8), want=side(sd), far=False); band('ba', m, e, sd * BAR, sd * (BAR + .32), 1.02, 1.02, tint(c[2], 1.25))
+            NEON.append((0, c[4], WAVE, m * .008, .008, .045, 0, .9, [(*off(m, sd * (BAR + .16)), height(m) + 1.13), (*off(e, sd * (BAR + .16)), height(e) + 1.13)], m))
+        for i in range(a, b - 14, 14):      # a name on every other panel, on one side and then the other
+            if (i // 14 + (sd > 0)) % 2 == 0: j = i + (4 if sd < 0 else 9 - 5); c = chapter(j * ST); words(j * ST, (j + 4) * ST, sd, c[5], c[3] if c[2] != '#f2ece0' else '#b0302c')
+
+
+def kerbs(a, b):
+    """striped kerbs at the inside of every bend, in the chapter's two colours"""
+    for i in range(a, b):
+        m = i * ST; c = chapter(m)
+        for sd in (-1, 1):
+            if turn(m) * sd > .010: band('kb', m, m + ST, sd * (HALF - .55), sd * (HALF + .02), .105, .125, [c[3], '#f6ecdc'][i % 2] if c[2] == '#f2ece0' or c[3] != '#f2ece0' else c[3])
 
 
 def paint(a, b):
-    """edge lines, a broken lane line, tyre marks into the bends"""
+    """edge lines, a broken lane line, the grid, the finish, crossings, tyre marks into the bends"""
     up = lambda d: .142 - .012 * min(3.6, abs(d))      # (the drawn road is crowned: 13 cm over its line in the middle, less at the edges)
-    w = lambda m0, m1, d0, d1, col='#d8d2c6', **k: band('rd', m0, m1, d0, d1, up(d0), up(d1), col, **k)
-    for sd in (-1, 1): w(a, b, sd * (HALF - .40), sd * (HALF - .27), step=3.0)
-    for m in np.arange(math.ceil(a / 12) * 12, b - 4, 12.0): w(m, m + 3, -.07, .07); w(m + 6, m + 7.4, -2.6, -2.5); w(m + 6, m + 7.4, 2.5, 2.6)
+    w = lambda m0, m1, d0, d1, col='#d8d2c6', e=0, **k: band('rd', m0, m1, d0, d1, up(d0) + e, up(d1) + e, col, **k)
+    for sd in (-1, 1): w(a, b, sd * (HALF - .40), sd * (HALF - .27), step=ST)
+    for m in np.arange(60, b - 110, 12.0): w(m, m + 3, -.07, .07); w(m + 6, m + 7.4, -2.6, -2.5); w(m + 6, m + 7.4, 2.5, 2.6)
+    for i, m in enumerate(np.arange(END - 8, END - 100, -8.0)): s = -1 if i % 2 else 1; p, q = (.8, 3.3) if s > 0 else (-3.3, -.8); w(m - .18, m, p, q, step=.18); [w(m - 1.8, m - .18, z, z + .14, step=1.6) for z in (p, q - .14)]
+    for k in range(3):
+        for j in range(16): w(END - 1.7 + .5 * k, END - 1.2 + .5 * k, -4.0 + .5 * j, -3.5 + .5 * j, '#e8e2d6' if (j + k) % 2 else '#1f2022', step=.5)
+    for m in (404, 1100, 1560, 2300, 3300, 3480, 3660, 3860, 4060, 4420, 4660, 4900, 5640): [w(m, m + 3.0, -4.3 + 1.05 * j, -3.7 + 1.05 * j, step=3) for j in range(9)]
+    Q = np.random.default_rng(29)
+    for m, sd in ((130, -1), (350, 1), (470, 1), (1424, 1), (1690, -1), (1890, -1), (1935, 1), (2080, -1), (2530, 1), (2815, -1), (3070, -1), (5030, -1), (5932, -1)):
+        for _ in range(3):
+            L_ = Q.uniform(18, 44); e = m - Q.uniform(2, 18); d0 = -sd * Q.uniform(.6, 2.6); d1 = d0 + sd * Q.uniform(.6, 2.2); M_ = np.linspace(e - L_, e, 22)
+            for g in (0, 1.35):
+                for p, q in zip(M_, M_[1:]):
+                    ta, tb = ((v - M_[0]) / L_ for v in (p, q)); da, db = (d0 + (d1 - d0) * v * v + g for v in (ta, tb)); c = cell('rd', at(p)); wa, wb = (.075 * min(1, v * 4, (1 - v) * 6) + .004 for v in (ta, tb))
+                    c.look(UP, c.P(off(p, da - wa), height(p) + up(da)), c.P(off(q, db - wb), height(q) + up(db)), c.P(off(q, db + wb), height(q) + up(db)), c.P(off(p, da + wa), height(p) + up(da)), '#3b393d', far=False)
 
 
-def ground(a, b, sd, d1, col='#8c7468'):
-    """the forecourt's paving from the promenade to d1 m out, in broad bands"""
-    for m in np.arange(a, b - 5.9, 6.0):
-        for i, (p, q) in enumerate(zip(np.linspace(WALK, d1, 5), np.linspace(WALK, d1, 5)[1:])): band('fl', m, m + 6, sd * p, sd * q, .10, .10, tint(col, (.94, 1.05, .98, 1.08)[(i + int(m // 6)) % 4]), step=6.0)
+FLOOR = [(0, 550, 34, '#b89c84'), (550, 1424, 40, '#8c8078'), (1424, 2110, 46, '#8a6c94'), (2110, 3056, 13, '#c09878'), (3056, 5150, 64, '#94786c'), (5150, 5930, 40, '#a87c5c'), (5930, 6201, 34, '#b89c84')]      # from, to, how far out, its paving
+def ground():
+    """what lies between the promenade and the houses, in broad bands; where the road bends towards it, only as far as the bend's middle"""
+    N = 2 * round(END / 12)
+    for i in range(N):
+        m, e = END * i / N, END * (i + 1) / N; _, _, d1, col = next(q for q in FLOOR if q[0] <= m < q[1] + 1)
+        for sd in (-1, 1):
+            k = max(0, *(turn(m + x) * sd for x in (-20, 0, 20))); D = min(d1, .82 / k if k > 1e-4 else 1e9)
+            if D < WALK + 1: continue
+            X = np.linspace(WALK, D, 5 if d1 > 20 else 2)
+            for j, (p, q) in enumerate(zip(X, X[1:])): band('fl', m, e, sd * p, sd * q, .10, .10, tint(col, (.95, 1.05, .98, 1.08)[(j + i // 2) % 4]), step=e - m)
 
 
-def build(a, b): pieces.clear(); PIECES.clear(); NEON.clear(); barriers(a, b); paint(a, b); [ground(a, b, sd, 64) for sd in (-1, 1)]; return {f'{k[0]}{k[1]}_{k[2]}'.replace('-', 'n'): (p.m[False], p.m[True]) for k, p in pieces.items()}
+def build(a, b): pieces.clear(); PIECES.clear(); NEON.clear(); barriers(a, b); kerbs(a, b); paint(0, END); ground(); return {f'{k[0]}{k[1]}_{k[2]}'.replace('-', 'n'): (p.m[False], p.m[True]) for k, p in pieces.items()}
