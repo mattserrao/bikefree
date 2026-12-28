@@ -1,0 +1,29 @@
+<!doctype html><meta charset="utf-8"><title>Before and after</title>
+<style>body{margin:0;background:#111;color:#ddd;font:14px system-ui}iframe{width:960px;height:540px;border:0;display:block}pre{padding:12px;white-space:pre-wrap}</style><pre id="out">Loading…</pre><div id="f"></div>
+<script type="module">
+// Two versions of the game on one real graphics card, drawn in turns: what a change is worth, whatever the machine's clock does meanwhile.
+// Frames are drawn back to back with no wait for the screen (no cap), and a fence tells when the card is done.
+//   tools/perf/ab.html?a=<commit or path before>&b=<after>&route=olympus&at=3000,9000[&q=high][&rounds=10][&tv]      route=velodrome: the hall (tv: its broadcast picture)
+//   on raw.githack.com a and b are commits; from a server of your own, paths ("/main", "/branch")
+// window.AB: { ready, result, A, B (the two pages' windows), measure(s), bench(win, n), toggle(on, off), diff() }
+const P = new URLSearchParams(location.search), out = document.getElementById('out'), route = P.get('route') || 'stelvio', hall = route === 'velodrome', at = (P.get('at') || (hall ? '64,400' : '3000')).split(',').map(Number), [W, H] = (P.get('size') || '1920x1080').split('x').map(Number);
+const base = (v) => (v.startsWith('/') ? v : location.pathname.replace(/\/[^/]+\/tools\/perf\/.*$/, `/${v}`)), sleep = (ms) => new Promise((r) => setTimeout(r, ms)), say = (t) => { out.textContent += `\n${t}`; };
+async function open(v) {
+  const f = document.createElement('iframe'); f.src = `${base(v)}/tools/${hall ? 'velodrome/view' : 'showcase/route'}.html?route=${route}&q=${P.get('q') || 'high'}&s=${at[0]}${P.has('tv') ? '&tv' : ''}`; document.getElementById('f').append(f); const t0 = performance.now(); while (!f.contentWindow?.viewerReady) { await sleep(400); if (performance.now() - t0 > 400000) throw new Error(`${v} did not load`); } const x = f.contentWindow, w = x.w; w.stop(); w.forcedEase = false; w.governor.setForced(1); if (w._ro) w._ro.disconnect(); w._size = () => w.pic.setSize(W, H); w._resize = () => {}; size(x); return x;
+}
+const size = (x) => { const w = x.w; w.renderer.setPixelRatio(1); w.renderer.setSize(W, H, false); w.pic.setSize(W, H); };
+const draw = (x) => { const w = x.w; w.pic.render(w.scene, w.view || w.camera, w.t ?? 20); };
+const fence = async (x) => { const gl = x.w.renderer.getContext(), f = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush(); while (gl.getSyncParameter(f, gl.SYNC_STATUS) !== gl.SIGNALED) await sleep(0); gl.deleteSync(f); };
+const bench = async (x, n = 12, f = draw) => { for (let i = 0; i < 3; i++) f(x); await fence(x); const t = performance.now(); for (let i = 0; i < n; i++) f(x); await fence(x); return (performance.now() - t) / n; };
+const mid = (a) => [...a].sort((p, q) => p - q)[a.length >> 1];
+/** one, two: what draws; in turns, a pair kept only when the first held still round it. */
+async function turns(one, two, rounds = +P.get('rounds') || 10) { const R = [], A = [], B = []; let a0 = await one(), lost = 0; for (let k = 0; k < rounds; k++) { const b = await two(), a1 = await one(); if (Math.abs(a1 / a0 - 1) < .08) { R.push(b * 2 / (a0 + a1)); A.push((a0 + a1) / 2); B.push(b); } else lost++; a0 = a1; } return R.length ? { before: +mid(A).toFixed(2), after: +mid(B).toFixed(2), saves: +((1 - mid(R)) * 100).toFixed(1), pairs: R.length, lost } : { pairs: 0, lost }; }
+const place = async (x, s) => { const i = await x.shot({ s }); size(x); return i; };
+const pixels = (x) => { draw(x); draw(x); const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(x.w.renderer.domElement, 0, 0); return g.getImageData(0, 0, W, H); };
+const diff = (p, q) => { let s = 0, big = 0; const a = p.data, b = q.data, n = a.length / 4; for (let i = 0; i < a.length; i += 4) { const e = (Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2])) / 3; s += e; if (e > 12) big++; } return { mean: +(s / n).toFixed(2), off: `${(big / n * 100).toFixed(2)}%` }; };
+const AB = window.AB = { ready: false, result: null, turns, bench, draw, fence, size, place, pixels, diff, at,
+  /** A change on the after page alone: on(x), off(x). */
+  toggle: (on, off, rounds = 5, x = AB.B) => turns(() => bench(x), async () => { await on(x); const t = await bench(x); await off(x); return t; }, rounds),
+  async measure(s) { await place(AB.A, s); await place(AB.B, s); const r = await turns(() => bench(AB.A), () => bench(AB.B)); r.fps = [1000 / r.before, 1000 / r.after].map(Math.round); r.picture = diff(pixels(AB.A), pixels(AB.B)); return r; } };
+try { AB.A = await open(P.get('a') || 'main'); say('before: loaded'); AB.B = await open(P.get('b') || 'performance-test'); say('after: loaded'); AB.ready = true; if (!P.has('wait')) { const R = {}; for (const s of at) { R[s] = await AB.measure(s); say(`${route} at ${s} m: ${R[s].before} → ${R[s].after} ms (${R[s].fps?.join(' → ')} fps, no cap), ${R[s].saves} % less; ${JSON.stringify(R[s].picture)}`); } AB.result = R; say('Done.'); } } catch (e) { say(e.message); AB.result = { error: e.message }; }
+</script>
