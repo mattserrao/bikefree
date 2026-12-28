@@ -10478,7 +10478,7 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 | textures/land/swartberg.webp | 324 | js/app/place-hero.js, js/engine/adopt.js, js/engine/dry-stone.js, js/engine/ground.js, js/engine/routes.js, js/engine/weathered-rock.js |
 | textures/land/teide.webp | 200 | js/app/place-hero.js, js/engine/canary-pines.js, js/engine/more-trees.js, js/engine/routes.js, js/kit/catalog.js, js/race/tours.js |
 | textures/land/timanfaya.webp | 253 | js/app/place-hero.js, js/engine/adopt.js, js/engine/bore-light.js, js/engine/canary-trees.js, js/engine/lava-skin.js, js/engine/more-trees.js |
-| textures/land/tourmalet.webp | 185 | js/app/place-hero.js, js/engine/routes.js, js/kit/catalog.js, js/race/tours.js, js/world/toolbox/city/home-models.js, js/world/toolbox/life/figures/animals.js |
+| textures/land/tourmalet.webp | 185 | js/app/place-hero.js, js/engine/routes.js, js/kit/catalog.js, js/race/tours.js, js/ride-photo-spots.js, js/world/toolbox/city/home-models.js |
 | textures/land/vallesagrado.webp | 70 | js/app/place-hero.js, js/engine/land-kinds.js, js/engine/routes.js, js/engine/sacred-crops.js, js/kit/catalog.js, js/race/tours.js |
 | textures/land/vik.webp | 213 | atlantic, js/app/place-hero.js, js/engine/braid.js, js/engine/routes.js, js/kit/catalog.js, js/race/tours.js |
 | textures/nyc-decals.png | 97 | js/world/toolbox/effects/park-road-detail.js |
