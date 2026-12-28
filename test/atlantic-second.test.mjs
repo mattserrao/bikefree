@@ -13,7 +13,7 @@ test('the great bridge is seen from its side on the way out and from the finish'
   assert.ok(Math.abs(S.finishView.bearingDeg - brg(at(23440), at(19585)) - 360) < 12);
 });
 test('waves over every low bridge, orcas beside the road, a boat under the great bridge', () => {
-  for (const [a, b] of [[16840, 16990], [18810, 19035], [19045, 19145], [21300, 21370]]) assert.ok(S.swellBursts.filter((q) => q.atM >= a && q.atM <= b && q.right > -20 && q.right < 0).length >= 4, `${a}`);
+  for (const [a, b] of [[16840, 16990], [18810, 19035], [19045, 19145], [21300, 21370]]) assert.ok(S.swellBursts.filter((q) => q.atM >= a && q.atM <= b && Math.abs(q.right) < 20).length >= 4, `${a}`);
   assert.ok(S.seaPods.length === 2 && S.breach.every((q) => q.asset === 'at_orca' && Math.abs(q.right) < 70)); const p = S.rideBoats.list[0].path, i = p.findIndex(([m]) => m > 19580); assert.ok(i > 0); const k = 111319, [, la, lo] = p[i]; const z = (L.lat - la) * k, x = (lo - L.lon) * k * Math.cos(L.lat * Math.PI / 180), b = at(19585); assert.ok(Math.hypot(x - b[0], z - b[1]) < 15);
 });
 test('nothing of the old last kilometres is left lying in the sea', () => { for (const p of S.place) if (p.atM != null) assert.ok(p.atM <= 23440 && Math.abs(p.lateralM) < 420, JSON.stringify(p)); assert.ok(S.places.none.length > 300); });
