@@ -63,11 +63,11 @@ const NOISE = /* glsl */`${LIB} void main(){ vec4 c = cell(warp(vUv, 8, .06, 4),
 
 /** Draws them all. → { alb, nrm (texture arrays), noise, noisePx, dispose() }. later: the textures are there at once but drawn when their shaders
  *  are built, and the noise read back without waiting on the graphics card: noisePx and the pictures are there once `ready` (a promise) is kept. */
-export function makeTextures(renderer, S = 1024, { kind = 0, layers = 6, later = false } = {}) {
+export function makeTextures(renderer, S = 1024, { kind = 0, layers = 6, later = false, aniso = 8 } = {}) {
   const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), scene = new THREE.Scene(), quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)); quad.frustumCulled = false; scene.add(quad);
   const mat = (fragmentShader, uniforms = {}) => new THREE.ShaderMaterial({ vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }', fragmentShader, uniforms, depthTest: false, depthWrite: false });
   const opt = { depthBuffer: false, wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter };
-  const hrt = new THREE.WebGLRenderTarget(S, S, { ...opt, type: THREE.HalfFloatType }), arr = () => { const t = new THREE.WebGLArrayRenderTarget(S, S, layers, opt); t.texture.anisotropy = 8; return t; };
+  const hrt = new THREE.WebGLRenderTarget(S, S, { ...opt, type: THREE.HalfFloatType }), arr = () => { const t = new THREE.WebGLArrayRenderTarget(S, S, layers, opt); t.texture.anisotropy = aniso; return t; };
   const A = arr(), N = arr(), noise = new THREE.WebGLRenderTarget(512, 512, opt);
   const L = { value: 0 }, Kd = { value: kind }, H = { value: hrt.texture }, K = { value: 1 }, mh = mat(HEIGHT, { uLayer: L, uKind: Kd }), ma = mat(ALBEDO, { uLayer: L, uH: H, uKind: Kd }), mn = mat(NORMAL, { uLayer: L, uH: H, uK: K }), mo = mat(NOISE);
   const draw = (m, t, l) => { quad.material = m; renderer.setRenderTarget(t, l); renderer.render(scene, cam); };
