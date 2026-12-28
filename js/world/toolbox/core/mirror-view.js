@@ -26,6 +26,17 @@ export function mirroredIn(cam, c, P, keep = {}) {
   const flip = (v) => v.addScaledVector(n, -2 * (v.dot(n) - o.dot(n))); look.set(0, 0, -1).applyMatrix4(rot).add(at); const up = (keep.up ||= V()).set(0, 1, 0).applyMatrix4(rot).reflect(n); flip(look); cam.position.copy(flip(at)); cam.up.copy(up); return look;
 }
 
+/** What a mirror's picture can do without, of a batch (THREE.BatchedMesh): things farther than farM, and things that look smaller than small (radius over distance). hide(batch, eye) before the picture, show() after it. (places are read once: what a batch holds stands still) */
+export class FarCut {
+  constructor(farM = 240, small = 0) { this.farM = farM; this.small = small; this.places = new WeakMap(); this.off = []; }
+  hide(o, p) {
+    const L = o._instanceInfo; if (!L) return; let P = this.places.get(o);
+    if (!P || P.length !== L.length) { const M = new THREE.Matrix4(), s = new THREE.Sphere(); this.places.set(o, P = L.map((q, i) => { if (!q.active || !o.getBoundingSphereAt(q.geometryIndex, s)) return null; o.getMatrixAt(i, M); s.applyMatrix4(M).applyMatrix4(o.matrixWorld); return [s.center.x, s.center.z, s.radius]; })); }
+    P.forEach((q, i) => { if (!q || !L[i].active || !L[i].visible) return; const d = Math.hypot(q[0] - p.x, q[1] - p.z); if (d - q[2] > this.farM || q[2] < d * this.small) { o.setVisibleAt(i, false); this.off.push(o, i); } });
+  }
+  show() { for (let i = 0; i < this.off.length; i += 2) this.off[i].setVisibleAt(this.off[i + 1], true); this.off.length = 0; }
+}
+
 export class MirrorView {
   constructor() { this.cam = new THREE.PerspectiveCamera(); this.matrix = new THREE.Matrix4(); this.keep = {}; this.target = null; }
   get texture() { return this.target?.texture || null; }

@@ -3,7 +3,7 @@ import test from 'node:test'; import assert from 'node:assert/strict'; import fs
 import * as THREE from '../vendor/three.js';
 import { rubberMap, onePars, oneKey } from '../js/engine/one-road.js';
 import { leanAt } from '../js/engine/road-mirror.js';
-import { mirrored } from '../js/world/toolbox/core/mirror-view.js';
+import { mirrored, FarCut } from '../js/world/toolbox/core/mirror-view.js';
 
 const S = JSON.parse(fs.readFileSync(new URL('../routes/scenes/monaco.json', import.meta.url))), R = S.road.rubber;
 test('rubber stays on the carriageway and runs out to nothing', () => {
@@ -15,4 +15,8 @@ test('the mirror leans with the road, and level it is the old one', () => {
   const l = leanAt({ x: 0, y: 5, z: 0 }, { x: 0, y: 7, z: -20 }); assert.ok(Math.abs(Math.hypot(l.nx, l.ny, l.nz) - 1) < 1e-9 && l.nz > 0 && l.ny > .99);
   const c = new THREE.PerspectiveCamera(60, 1.6, .1, 5000); c.position.set(3, 9, 4); c.lookAt(0, 6, -20); c.updateMatrixWorld(); const a = mirrored(new THREE.PerspectiveCamera(), c, 2, {}), b = mirrored(new THREE.PerspectiveCamera(), c, 2, {}, { x: 0, y: 2, z: 0, nx: 0, ny: 1, nz: 0 });
   assert.ok(a.position.distanceTo(b.position) < 1e-6); a.projectionMatrix.elements.forEach((v, i) => assert.ok(Math.abs(v - b.projectionMatrix.elements[i]) < 1e-4)); assert.ok(a.quaternion.angleTo(b.quaternion) < 1e-5);
+});
+test('a mirror leaves out what is far or looks small, and puts it back', () => {
+  const at = [[10, 5], [100, 5], [100, 1], [500, 60]], on = at.map(() => true), b = { matrixWorld: new THREE.Matrix4(), _instanceInfo: at.map((_, i) => ({ geometryIndex: i, active: true, get visible() { return on[i]; } })), getBoundingSphereAt: (i, s) => s.set(new THREE.Vector3(0, 0, 0), at[i][1]), getMatrixAt: (i, m) => m.makeTranslation(at[i][0], 0, 0), setVisibleAt: (i, v) => { on[i] = v; } };
+  const c = new FarCut(420, .04); c.hide(b, { x: 0, z: 0 }); assert.deepEqual(on, [true, true, false, false]); c.show(); assert.deepEqual(on, [true, true, true, true]); assert.equal(c.off.length, 0);
 });
