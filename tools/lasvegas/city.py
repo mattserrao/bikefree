@@ -104,6 +104,8 @@ def lay():
             if free(g, 9) and not 2628 < m < 2652: put(('sn_wall0', 'sn_wall1', 'sn_wall2', 'sn_wall1', 'sn_wall0', 'sn_wall2', 'sn_wall1')[(int(m // 12) * (3 if sd > 0 else 1)) % 7], p, -right(m) * sd, height(m)); TAKEN.append(g)
     # ---- Harmon Avenue: low houses behind desert gardens
     for m, d in ((5232, -27), (5300, 26), (5378, -25), (5452, 28), (5538, -27), (5610, 25), (5700, -26), (5778, 27), (5852, -25)): block('hm_house', m, d); pool(off(m, d * .8), 20, '#ffc890', 1.0); pool(off(m, d * .55), 12, '#ffb070', .6)
+    for k, m, d, r_, c in (('hm_dome', 5412, 24, 9.5, '#6078b0'), ('hm_bloom', 5650, -17, 6, '#ff80b0'), ('hm_bloom', 5822, 18, 6, '#ff80b0')):
+        p, f = beside(k, m, d, 'road', y=height(m) + .1); TAKEN.append(Point(*p).buffer(r_)); TAKEN.append(rd.strip(m - 40, m - 5, *sorted((np.sign(d) * 9.6, np.sign(d) * (abs(d) + 3))))); pool(p, 26, c, 1.0)
     # ---- behind it all, plain lit towers
     n['towers'] = 0; T = [f'bg_{i}' for i in range(1, 6)]
     for a, b, d0, d1, sd, gap in ((3090, 5020, 100, 190, 1, 44), (3090, 5010, 92, 230, -1, 40), (560, 1400, 62, 150, -1, 46), (1500, 2060, 48, 150, 1, 52), (560, 1240, 150, 330, 1, 48), (640, 1200, 60, 120, 1, 60), (2170, 3000, 60, 170, 1, 70), (2150, 2560, 70, 150, -1, 60), (20, 520, 45, 130, 1, 60), (5060, 5160, 40, 120, 1, 40), (5200, 5900, 120, 240, -1, 80)):

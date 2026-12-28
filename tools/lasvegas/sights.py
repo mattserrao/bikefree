@@ -56,6 +56,25 @@ def garland(far):
     m = M(66); [m.lathe(s * 8.3, 0, 0, [(.16, 0), (.10, 7.6)], 6, '#4a3a5c') for s in (-1, 1)]; y = lambda x: 6.4 + 1.2 * (x / 8.3) ** 2; P = [(x, y(x), 0) for x in np.linspace(-8.3, 8.3, 11)]; [_bar(m, a, b, .05, '#3a3040') for a, b in zip(P, P[1:])]
     for i, x in enumerate(np.linspace(-7, 7, 9)): c = ['#ffb050', '#ff7a5a', '#c88cff'][i % 3]; k = .8 + .25 * (i % 2); m.lathe(x, y(x) - 1.15 * k, 0, [(.10, 0), (.30 * k, .2 * k), (.36 * k, .5 * k), (.30 * k, .8 * k), (.10, 1.0 * k)], 6 if far else 10, tint(c, .8), .5)
     return m
+@thing('hm_dome', 18, 18, 900, glow=[14, '#ffc890', .5, 0])
+def dome(far):
+    """a small stargazers' house: a white dome with its slit open, a long telescope looking out, a ring of low lights, people waiting their turn"""
+    m = M(140); s = 14 if far else 26; m.lathe(0, 0, 0, [(8.2, 0), (8.2, .5), (6.6, .52)], s, '#c8a488', .1); m.lathe(0, .5, 0, [(6.3, 0), (6.3, 4.4), (6.7, 4.5), (6.7, 5.0)], s, '#b89a80', .02); m.lathe(0, 5.5, 0, [(6.3 * math.cos(a), 6.3 * math.sin(a)) for a in np.linspace(0, PI / 2 - .01, 5 if far else 9)], s, '#8fa0b8', .04)
+    P = [(math.cos(a), math.sin(a)) for a in np.linspace(.15, PI / 2 + .1, 8)]
+    for (c0, s0), (c1, s1) in zip(P, P[1:]): m.quad((-.95, 5.5 + 6.42 * s0, -6.42 * c0), (.95, 5.5 + 6.42 * s0, -6.42 * c0), (.95, 5.5 + 6.42 * s1, -6.42 * c1), (-.95, 5.5 + 6.42 * s1, -6.42 * c1), '#ffb860', .55, both=True)
+    _bar(m, (0, 7.0, -2.0), (0, 13.2, -8.4), 1.0, '#3a4a78'); _bar(m, (0, 12.9, -8.1), (0, 13.9, -9.1), 1.35, '#f0c04c'); m.quad((1.1, .5, -6.34), (-1.1, .5, -6.34), (-1.1, 3.4, -6.34), (1.1, 3.4, -6.34), '#ffd08c', .85, both=True)
+    for a in np.linspace(.5, 5.8, 8): x, z = 6.36 * math.sin(a), -6.36 * math.cos(a); u, v = .55 * math.cos(a), .55 * math.sin(a); m.quad((x + u, 2.2, z + v), (x - u, 2.2, z - v), (x - u, 3.9, z - v), (x + u, 3.9, z + v), '#ffcf90', .7, both=True)
+    m.bulbs([(x, .72, z) for x, z, _ in ring(0, 0, 7.6, 30, 0)], '#ffd8a0', 1.0, .1, GLIMMER, close=True); m.tube([(x, 5.35, z) for x, z, _ in ring(0, 0, 6.85, 30, 0)], BLUE, .08, STILL, close=True); m.word('STARGAZERS', 0, 3.95, -6.75, .85, '#e8f0ff', 'round', BLUE); return m
+@thing('hm_bloom', 12, 12, 1100, glow=[20, '#ff80b0', .7, 0])
+def bloom(far):
+    """a desert flower of light as tall as a house: long leaves of green tubes, a stem, petals that open from lap to lap"""
+    m = M(141); m.lathe(0, 0, 0, [(5.2, 0), (5.2, .5), (4.9, .52), (.01, .7)], 12 if far else 22, '#a87c5c', .1)
+    for i in range(12): a = 2 * PI * i / 12; q = [(r * math.cos(a), .6 + h, r * math.sin(a)) for r, h in ((.5, 0), (2.0, 1.7), (3.6, 2.6), (5.0, 2.5))]; m.tube(q, (LIME, AQUA)[i % 2], .10, BREATHE, i / 12, 0)
+    m.lathe(0, .6, 0, [(.42, 0), (.26, 5), (.22, 9.4)], 8, '#3c7050', .25); m.tube([(0, .6, -.46), (0, 10, -.3)], LIME, .1)
+    for lap, n, r_, up, c in ((0, 6, 2.0, 2.6, PINK), (1, 9, 3.4, 1.9, HOT), (2, 12, 4.8, .5, GOLD)):
+        m.stage = lap
+        for i in range(n): a = 2 * PI * (i + .5 * lap) / n; w = PI / n * .8; m.tube([(0, 10, 0), (r_ * .6 * math.cos(a - w), 10 + up * .55, r_ * .6 * math.sin(a - w)), (r_ * math.cos(a), 10 + up, r_ * math.sin(a)), (r_ * .6 * math.cos(a + w), 10 + up * .55, r_ * .6 * math.sin(a + w)), (0, 10, 0)], c, .11, WAVE, i / n, .02)
+    m.stage = 0; m.ball(0, 10.3, 0, .7, '#ffe0a0', 8, .9); return m
 def _stall(i, word, c1, c2, neon):
     @thing(f'gd_stall{i}', 7, 4.5, 420, glow=[8, '#ffc890', .7, 0])
     def f(far):

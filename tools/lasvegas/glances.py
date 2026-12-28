@@ -5,7 +5,7 @@ from . import plan, rd
 from .rd import off
 G = tuple(plan.GLOBE)
 # name, from, to, place, its height over its foot, how far the camera turns at most, draws back, rises, view wider by
-LIST = [('The lantern from Backstage', 640, 1330, G, 92, 11, 1, 0, -6), ('The great lantern', 1456, 1660, G, 96, 44, 5, 2.2, 14), ('The great lantern, looking back', 2108, 2230, G, 100, 28, 5, 2.6, 12), ('The lake', 4108, 4330, tuple(off(4480, 30)), 26, 12, 2, .6, 4)]
+LIST = [('The lantern from Backstage', 640, 1330, G, 92, 11, 1, 0, -6), ('The great lantern', 1456, 1590, G, 96, 44, 5, 2.2, 14), ('The great lantern, looking back', 2108, 2230, G, 100, 28, 5, 2.6, 12), ('The lake', 4108, 4330, tuple(off(4480, 30)), 26, 12, 2, .6, 4)]
 UP = [('Under the signs', 3070, 4100, 7), ('Under the signs', 4340, 5010, 7), ('Up to the lights', 5180, 5900, 7)]
 def bearing(m, p): a = rd.way(m); v = np.array(p) - rd.at(m); return (math.degrees(math.atan2(*v) - math.atan2(*a)) + 180) % 360 - 180
 if __name__ == '__main__':
