@@ -35,7 +35,7 @@ function fill() {
   const g = settings.gfx;
   $('pFps').value = String(g.fps); $('pBattery').value = g.battery; $('pDistance').value = String(g.distance); $('pTrees').value = String(g.trees);
   $('pShadows').checked = g.shadows; $('pAtmos').checked = g.atmosphere; $('pVerge').checked = g.verge; $('pLife').checked = g.life; $('pPost').checked = g.post !== false;
-  $('pTaa').checked = !!g.taa; $('pMotionBlur').checked = g.motionBlur !== false;   // ([render wave 4])
+  $('pTaa').checked = !!g.taa; $('pMotionBlur').checked = g.motionBlur !== false; $('pArena').checked = !!g.arena; $('pFlashes').checked = g.flashes !== false;   // ([render wave 4])
   // ([res, 4 Dec] user: "allow forced resolution selection (drop down menu, toggle to disable auto-resolution)")
   $('pAutoRes').checked = g.autoRes !== false; resOptions(g.res ?? 1); $('pRes').disabled = g.autoRes !== false;
   note();
@@ -53,9 +53,10 @@ function resOptions(res) {
 
 /** What a scenery-detail change does now, and what waits for the next ride (a renderer's anti-aliasing is fixed). */
 function note() {
+  const arena = world?.velodromeWorld && (world.slow || world.asked !== !!settings.gfx.arena);   // ([velodrome broadcast, 28 Dec 2026] its materials and screens are made with the hall)
   const started = world?.startQuality ?? world?.qualityKey;
   const el = $('pGfxNote');
-  el.hidden = !started || started === settings.worldQuality;
+  el.hidden = !arena && (!started || started === settings.worldQuality); if (arena) { el.textContent = world.slow ? 'The broadcast picture was eased because frames ran slow.' : 'The velodrome’s broadcast picture changes on your next ride.'; return; }
   el.textContent = `Draw distance and sharpness change now. Anti-aliasing and ground detail switch to ${QUALITY_LABEL[settings.worldQuality]} on your next ride.`;
 }
 
@@ -84,11 +85,11 @@ $('pHudSize').addEventListener('change', (e) => { settings.hudSize = e.target.va
 const setGfx = () => {
   settings.gfx = { fps: Number($('pFps').value), battery: $('pBattery').value, distance: Number($('pDistance').value), trees: Number($('pTrees').value),
     shadows: $('pShadows').checked, atmosphere: $('pAtmos').checked, verge: $('pVerge').checked, life: $('pLife').checked, post: $('pPost').checked, taa: $('pTaa').checked, motionBlur: $('pMotionBlur').checked,
-    autoRes: $('pAutoRes').checked, res: Number($('pRes').value) };
+    arena: $('pArena').checked, flashes: $('pFlashes').checked, autoRes: $('pAutoRes').checked, res: Number($('pRes').value) };
   $('pRes').disabled = settings.gfx.autoRes;
-  world?.setGfx?.(settings.gfx); save(`graphics ${JSON.stringify(settings.gfx)}`);
+  world?.setGfx?.(settings.gfx); note(); save(`graphics ${JSON.stringify(settings.gfx)}`);
 };
-for (const id of ['pFps', 'pBattery', 'pDistance', 'pTrees', 'pShadows', 'pAtmos', 'pVerge', 'pLife', 'pPost', 'pTaa', 'pMotionBlur', 'pAutoRes', 'pRes']) $(id).addEventListener('change', setGfx);
+for (const id of ['pFps', 'pBattery', 'pDistance', 'pTrees', 'pShadows', 'pAtmos', 'pVerge', 'pLife', 'pPost', 'pTaa', 'pMotionBlur', 'pArena', 'pFlashes', 'pAutoRes', 'pRes']) $(id).addEventListener('change', setGfx);
 
 // fill it whenever the overlay opens
 const overlay = $('pauseOverlay');

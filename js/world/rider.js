@@ -128,7 +128,10 @@ function b64(s) {
  *  tagged with its part (aPart) for the kit's slots, and each part's rest-pose box (the jersey's patterns span the trunk). */
 export const PART_IDS = { Frame: 0, wheelR: 1, wheelF: 2, crank: 3, trunk: 4, head: 5, helmet: 6, legR: 7, legL: 8, handR: 9, handL: 10, footR: 11, footL: 12,
   tape: 13, wallF: 14, wallR: 15, cockpit: 16, fittings: 17 };   // ([1.3.0] the bar tape, the tyres' sidewalls, the cockpit, the frame's fittings)
-function tagParts(g, parts) {
+/** [velodrome broadcast, 28 Dec 2026] The corners (from, to) of what a track bike does without, by model: the bottles and their cages, the brakes and discs, the derailleurs, the cassette, the chain that ran over them; the road helmet's shell. */
+export const ROAD_ONLY = { rider: [[4877, 6730], [6795, 6869], [21010, 22413], [23458, 23781], [34473, 35450], [37187, 37207]],
+  'frame-tt': [[1433, 1545], [1787, 1900], [2384, 2497], [2739, 2852], [3122, 3896], [4098, 4112], [4134, 4147], [4189, 4202], [4224, 4237], [4312, 4504]], 'wheels-disc': [[2880, 5039], [5236, 5303], [8407, 8986], [9344, 9407]] };
+function tagParts(g, parts, model = null) {
   const idx = g.index.array, pos = g.attributes.position.array, part = new Uint8Array(g.attributes.position.count).fill(255);
   const boxes = {};
   let t = 0;
@@ -140,6 +143,7 @@ function tagParts(g, parts) {
     }
     t += n;
   }
+  for (const [a, b] of ROAD_ONLY[model] || []) for (let v = a; v <= b; v++) part[v] += 64;
   g.setAttribute('aPart', new THREE.BufferAttribute(part, 1));
   g.userData.partBox = boxes;
 }
@@ -171,7 +175,7 @@ export const RIDER_RIM = { value: new THREE.Color('#ffcf92') };
  *  (main) and B (accents), wheels — linear RGB. */
 function kitUniforms() {
   const c = () => ({ value: new THREE.Color(0, 0, 0) });
-  return { uKS: { value: new THREE.Vector4(0, 0, 0, 1) }, uJA: c(), uJB: c(), uJP: c(), uJQ: c(), uSh: c(), uFA: c(), uFB: c(), uWh: c(), uSk: { value: new THREE.Vector4(0, 0, 0, 0) },
+  return { uTrack: { value: 0 }, uKS: { value: new THREE.Vector4(0, 0, 0, 1) }, uJA: c(), uJB: c(), uJP: c(), uJQ: c(), uSh: c(), uFA: c(), uFB: c(), uWh: c(), uSk: { value: new THREE.Vector4(0, 0, 0, 0) },
     uHm: { value: new THREE.Vector4(0, 0, 0, 0) }, uSo: { value: new THREE.Vector4(0, 0, 0, 0) }, uSoY: { value: -1e3 }, uGl: { value: new THREE.Vector4(0, 0, 0, 0) },   // ([home, 14 Dec] the helmet's colour; socks: colour, the band's top)
     uLogo: { value: BLANK_LOGO }, uLogoOn: { value: 0 },
     // ([1.3.0] the bar tape: colour + on, its second colour + pattern; the tyres' sidewalls; the gloves; the frame's design)
@@ -194,17 +198,19 @@ const TAPE_PATTERNS = { plain: 0, twotone: 1, camo: 2 };
 
 // [1.3.0] parts a bike variant replaces, by aPart (PART_IDS): x the frame, y the cockpit and its tape, z the front wheel
 // and its tyre walls, w the rear's
-const HIDE_GLSL = `bool bfHidden(float a) { float h = floor(a + .5);
+// ([velodrome broadcast, 28 Dec 2026] and uTrack: what a track bike has not — bottles, brakes, gears — and what its helmet replaces: vertices tagged + 64, ROAD_ONLY)
+const HIDE_GLSL = `uniform float uTrack; float bfPartOf(float a) { return a > 63.5 ? a - 64. : a; }
+bool bfHidden(float a) { if (a > 63.5) { if (uTrack > .5) return true; a -= 64.; } float h = floor(a + .5);
   return (uHide.x > .5 && h == 0.) || (uHide.y > .5 && (h == 16. || h == 13.)) || (uHide.z > .5 && (h == 2. || h == 14.)) || (uHide.w > .5 && (h == 1. || h == 15.)); }`;
 /** The shadow's depth pass with the same parts hidden (a replaced frame casts no shadow). */
-function hidingDepthMaterial(uHide) {
+function hidingDepthMaterial(uHide, uTrack) {
   const d = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
   d.onBeforeCompile = (sh) => {
-    sh.uniforms.uHide = uHide;
+    sh.uniforms.uHide = uHide; sh.uniforms.uTrack = uTrack;
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aPart;\nuniform vec4 uHide;\n' + HIDE_GLSL)
       .replace('#include <project_vertex>', '#include <project_vertex>\nif (bfHidden(aPart)) gl_Position = vec4(0., 0., 2., 1.);');
   };
-  d.customProgramCacheKey = () => 'bf-rider-depth-1';
+  d.customProgramCacheKey = () => 'bf-rider-depth-2';
   return d;
 }
 
@@ -227,7 +233,7 @@ function riderMaterial(map, kit = null, share = null) {
     Object.assign(sh.uniforms, KU);
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', '#include <common>\nattribute vec2 aShade;\nvarying vec2 vShade;\nattribute float aPart;\nvarying float vPart;\nvarying vec3 vRest;\nuniform vec4 uHide;\n' + HIDE_GLSL)
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvShade = aShade; vPart = aPart; vRest = position;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvShade = aShade; vPart = bfPartOf(aPart); vRest = position;')
       .replace('#include <project_vertex>', '#include <project_vertex>\nif (bfHidden(aPart)) gl_Position = vec4(0., 0., 2., 1.);');   // ([1.3.0] a part a variant replaces: clipped away
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', `#include <common>\nvarying vec2 vShade;\nvarying float vPart;\nuniform vec3 uRim;\nuniform vec3 uKit;\nuniform float uGone;
@@ -520,7 +526,7 @@ function loadVariant(name) {
   return VARIANTS[name] ||= fetch(new URL(`../../models/bike/${name}.json`, import.meta.url)).then((r) => { if (!r.ok) throw new Error(`${name}: ${r.status}`); return r.json(); })
     .then((d) => {
       if (d.format !== 'bikefree-bike-variant-1') throw new Error('Unknown bike variant format');
-      const g = buildGeometry(d.mesh); tagParts(g, d.parts);
+      const g = buildGeometry(d.mesh); tagParts(g, d.parts, name);
       const rig = d.rig?.tt ? { tt: true, grip: { R: new THREE.Vector3().fromArray(d.rig.grip.R), L: new THREE.Vector3().fromArray(d.rig.grip.L) },
         horn: { R: new THREE.Vector3().fromArray(d.rig.horn.R), L: new THREE.Vector3().fromArray(d.rig.horn.L) } } : null;
       return { name, geometry: g, replaces: d.replaces || [], rig };
@@ -612,7 +618,7 @@ export async function loadRider(opts = {}) {
   const checker = opts.jersey === 'checker';
   const map = await loadAtlas(checker ? data.atlas.pacer : data.atlas.rider);
   const kit = opts.kitHue != null ? { hue: opts.kitHue, light: opts.kitLight ?? 1 } : null, turned = kit ? 1 : 0;   // ([render wave 1, S2] turned in the shader)
-  if (!geometry) { geometry = buildGeometry(data.mesh); tagParts(geometry, data.parts); }
+  if (!geometry) { geometry = buildGeometry(data.mesh); tagParts(geometry, data.parts, 'rider'); }
   const light = opts.lod || (opts.lod == null && kit && MOBILE) ? await loadLod() : null, geo = light || geometry;
 
   const R = data.rig;
@@ -814,7 +820,7 @@ export async function loadRider(opts = {}) {
       if (r === 'Frame') x = 1; else if (r === 'cockpit' || r === 'tape') y = 1; else if (r === 'wheelF' || r === 'wallF') z = 1; else if (r === 'wheelR' || r === 'wallR') w = 1;
     }
     uHideV.set(x, y, z, w);
-    if ((x || y || z || w) && !depthMat) depthMat = hidingDepthMaterial(mesh.material.userData.uHide);
+    if ((x || y || z || w) && !depthMat) depthMat = hidingDepthMaterial(mesh.material.userData.uHide, mesh.material.userData.kitU.uTrack);
     mesh.customDepthMaterial = x || y || z || w ? depthMat : undefined;
     tt = Object.values(shown).find((v) => v.rig?.tt)?.rig || null;
   }
@@ -836,6 +842,7 @@ export async function loadRider(opts = {}) {
     }).catch((err) => { console.warn?.(`bike variant ${name}: ${err?.message || err}`); });
   }
 
+  let track = null;   // [velodrome broadcast] the track bike and its helmet (rider-track.js)
   update(new THREE.Vector3(), new THREE.Vector3(0, 0, 1), 0, 0, 0);
   const shadow = group.children[1];
   return {
@@ -845,7 +852,7 @@ export async function loadRider(opts = {}) {
     /** [review 27 Nov] This rider's own GPU parts: its material, bone texture and ground shadow (the geometry and the
      *  atlases are shared by every rider: disposeRiderAssets). */
     dispose() {
-      group.removeFromParent(); storm?.dispose();
+      group.removeFromParent(); storm?.dispose(); track?.dispose();
       gone = true; for (const v of Object.values(shown)) v.mesh.material.dispose(); depthMat?.dispose();
       mesh.material.dispose(); mesh.skeleton?.dispose();
       shadow.geometry.dispose(); shadow.material.map?.dispose(); shadow.material.dispose();
@@ -857,6 +864,8 @@ export async function loadRider(opts = {}) {
      * on the road; the shadow stays flat on it. The caller eases it (js/world/pose.js stepLean).
      */
     setLean(rad) { mesh.rotation.z = rad || 0; },
+    /** [velodrome broadcast, 28 Dec 2026] Put him on a track bike in an aero helmet, whatever bike his kit has (the velodrome only). K: a TrackKit's class (rider-track.js). */
+    setTrackBike(K) { if (track || light) return; track = new K({ bike: B.bike, head: B.head, headPivot: R.bones.find((b) => b.name === 'head').pivot }); mesh.material.userData.kitU.uTrack.value = 1; if (!Object.keys(want).length) this.setKit(null); },
     /**
      * [rider kit, 13 Dec] Dress the rider in a kit (js/kit/catalog.js resolveKit): { jersey: { a, b, p, q, pattern },
      * shorts, frame: { a, b }, wheels } as CSS colours; null: the atlas as painted (or the hue turn, kitHue). The hue turn
@@ -864,7 +873,8 @@ export async function loadRider(opts = {}) {
      */
     setKit(kit) {
       const U = mesh.material.userData.kitU, uk = mesh.material.userData.uKit.value;
-      if (!kit) { U.uKS.value.x = 0; U.uLogoOn.value = 0; uk.z = turned; setVariant('frame', null); setVariant('wheels', null); return Promise.resolve(); }
+      if (!kit) { U.uKS.value.x = 0; U.uLogoOn.value = 0; uk.z = turned; track?.paint(null); return Promise.all([setVariant('frame', track ? 'frame-tt' : null), setVariant('wheels', track ? 'wheels-disc' : null)]).then(() => {}); }
+      if (track) { kit = { ...kit, bike: 'tt', wheelset: 'disc' }; track.paint(kit); }
       uk.z = 0;   // (a kit has its own colours: the hue turn on top of it turned the skin and spoiled them)
       const tb = geometry.userData.partBox?.trunk;
       const h = tb ? tb.max[1] - tb.min[1] : 1;   // (the jersey's own height on the trunk: from 30 % up to 13 % under its top — the shorts below)
