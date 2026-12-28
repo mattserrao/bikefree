@@ -11,6 +11,7 @@ def main():
     raw = gzip.decompress(open(os.path.join(way.ROOT, 'routes/scenes/hardknott-places.bin.gz'), 'rb').read()); n = struct.unpack('<I', raw[4:8])[0]; H = json.loads(raw[8:8 + n]); old = json.load(open(OUT)) if os.path.exists(OUT) else []; out, why = [], {}
     for b in H['buildings']:
         p = np.array(b[2], float).reshape(-1, 2) / 10; x, y = p.T; area = abs(np.dot(x, np.roll(y, 1)) - np.dot(y, np.roll(x, 1))) / 2; X, Z = way.xz(b[0], b[1]); r, m, sd, _ = (float(v) for v in way.near(X, Z)); R = np.hypot(x, y).max(); e = np.sort(np.hypot(*(p - np.roll(p, 1, 0)).T)); q = None
+        fx, fz = way.plan(way.END); far = math.hypot(X - fx, Z - fz); look = math.degrees(math.atan2(X - fx, -(Z - fz))) % 360
         near = float(way.near(X + x, Z - y)[0].min())
         if near < 6.4: q = 'on the lane'
         elif area > 175 and r < 420: q = 'a slab'
@@ -19,6 +20,8 @@ def main():
         elif area < 14 and r < 60: q = 'a box'
         elif 10300 < m < 20200: q = 'the empty fell'
         elif any(a - 60 < m < c + 60 for a, c in ROWS) and r < 62: q = 'a village row of our own stands there'
+        elif far < 900 and 15 < look < 110: q = 'in the last picture'      # (things.py builds Boot there)
+        elif 4640 < m < 4800 and sd < 0 and r < 60 or 5260 < m < 5500 and sd < 0 and r < 110: q = 'the camp and the quarry stand there'
         if q: out.append([round(b[0], 6), round(b[1], 6), 2]); why[q] = why.get(q, 0) + 1
     json.dump(sorted(old + out), open(OUT, 'w'), separators=(',', ':')); print(len(H['buildings']), 'buildings;', why)
 

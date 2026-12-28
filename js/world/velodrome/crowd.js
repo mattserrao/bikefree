@@ -27,23 +27,13 @@ export function seats({ low = false } = {}) {
   const back = Math.atan2(-LOWER.x, -LOWER.z);
   for (const e of [-1, 1]) for (let k = 0; k < 4; k++) for (let d = -TUNNEL.halfW; d <= TUNNEL.halfW; d += .6) put(e * (TUNNEL.halfM - .45 - k * .8), d + (k & 1) * .3, e < 0 ? back : back + Math.PI, k);
   for (let a = -TUNNEL.halfM + 3.6; a < TUNNEL.halfM - 3; a += .62) for (const d of [-3.9, -2.6, -1.3, 0, 1.3, 2.6, 3.9]) { const x = LOWER.x * a + LOWER.rx * d, z = LOWER.z * a + LOWER.rz * d, s = x * UPPER.rx + z * UPPER.rz; put(a, d, Math.atan2(-UPPER.rx * Math.sign(s), -UPPER.rz * Math.sign(s)), 1); }
-  // the loops: five steps that look out over the track in the east; the crowd round the stage in the west
+  // the crowd round the stage in the west loop
   const more = (x, z, y, yaw, stand, zone, a) => out.push({ x, y, z, yaw: yaw + (r() - .5) * .3, stand, row: 9, zone, sector: SECTORS + 1 + (zone === 'west' ? 4 : 0) + Math.min(3, Math.floor((((a / 6.2832) % 1 + 1) % 1) * 4)) });
-  for (let k = 0; k < INNER.rows; k++) { const R = INNER.r1 - k * INNER.depth; for (let a = 0; a < 6.2832; a += (low ? .95 : .64) / R) { if (innerGap(a) || r() < .12) continue; more(LOOP_X + Math.cos(a) * R, Math.sin(a) * R, .42 + k * INNER.rise, Math.atan2(Math.cos(a), Math.sin(a)), r() < .1 ? 1 : 0, 'east', a); } }
   for (let k = 0; k < (low ? 380 : 980); k++) { const a = r() * 6.2832, R = 11.2 + 15.5 * Math.sqrt(r()); more(-LOOP_X + Math.cos(a) * R, Math.sin(a) * R, 0, Math.atan2(-Math.cos(a), -Math.sin(a)), 1, 'west', a); }
-  // six steps against the foot of the bridge's ramps, over the points of both loops: they look across to the lower straight
-  for (const e of [-1, 1]) for (let k = 0; k < FOOT.rows; k++) for (let t = FOOT.from; t < FOOT.to; t += low ? .95 : .66) { if (t % 13 < 1.1 || r() < .10) continue; const p = foot(e, t, k + .35); out.push({ x: p.x, y: .30 + (FOOT.rows - 1 - k) * FOOT.rise, z: p.z, yaw: Math.atan2(p.fx, p.fz) + (r() - .5) * .3, stand: r() < .15 ? 1 : 0, row: 9, zone: e < 0 ? 'finish' : 'back', sector: SECTORS + (e < 0 ? 9 : 10) }); }
   // the pens inside the track, on their feet at the fence (js/velodrome/pens.js)
   if (!low) for (const p of PENS) for (let k = 0; k < p.rows; k++) for (let a = -p.w / 2 + .3 + (k & 1) * .3; a < p.w / 2 - .2; a += .66) { if (r() < .07 + k * .06) continue; const [x, z] = inPen(p, a + (r() - .5) * .16, -.45 - k * PEN_PITCH - r() * .16); out.push({ x, y: 0, z, yaw: p.yaw + (r() - .5) * .5, stand: 1, row: 1 + k, zone: p.side > 0 ? 'east' : 'west', sector: SECTORS + (p.side > 0 ? 11 : 13) + (p.z < 0 ? 0 : 1) }); }
   return out;
 }
-/** The steps at the foot of the ramps: e −1 on the climb (the east loop), +1 on the way down (the west); t metres from the crossing, k rows out from the ramp. */
-export const FOOT = { rows: 6, from: 23, to: 104, depth: .82, rise: .46 };
-export function foot(e, t, k) { const fx = UPPER.rx * -e, fz = UPPER.rz * -e, d = TRACK.width / 2 + .45 + k * FOOT.depth; return { x: UPPER.x * e * t + fx * d, z: UPPER.z * e * t + fz * d, fx, fz }; }
-/** The low stand in the middle of the east loop: its outer radius, steps and their size; four ways in. */
-export const INNER = { r1: 24.5, rows: 6, depth: .92, rise: .44 };
-export const innerGap = (a) => { const q = ((a / 6.2832 * 6) % 1 + 1) % 1; return q < .10; };
-
 /** One person; part: 0 top, 1 trousers, 2 skin, 3 hair; limb: ±1 an arm (modelled upwards), ±2 a leg, 3 long hair, 4 the peak of a cap, 0 the rest; the shader bends them at elbow, hip and knee.
  *  far: 0 beside you, 1 near by, 2 across the track, 3 the other side of the hall. */
 function figure(far) {
@@ -63,25 +53,35 @@ function figure(far) {
   }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('aPart', new THREE.Float32BufferAttribute(K, 2)); g.setIndex(I); return g;
 }
-/** A figure's own movement, for the fan in the stand and for his photograph (crowd-cards.js): limb: aPart.y; clap, one arm, up 0–1, e 0–1 the arms in the air; beat and quick −1–1. */
+/** A figure's own movement, for the fan in the stand and for his photograph (crowd-cards.js): limb: aPart.y; clap, one arm, up 0–1 (from the seat to his feet), e 0–1 the arms in the air; beat and
+ *  quick −1–1. His feet stay where they are (.32 m before the seat): he bends forward, his weight comes over them, he straightens. [28 Dec 2026: the owner found the change "jarring"; the lower
+ *  body had jumped half way and the feet had slid back under the seat] */
 const POSE = /* glsl */`/** Bones a then b, bent at length k: v is the place on the limb (y along it). */
   void limb(inout vec3 p, inout vec3 n, vec3 S, vec3 v, vec3 a, vec3 b, float k, vec3 ref){ vec3 d = v.y < k - .0125 ? a : b, x = normalize(cross(d, ref)), z = cross(x, d); p = S + a * min(v.y, k) + b * max(v.y - k, 0.) + x * v.x + z * v.z; n = normalize(x * n.x + d * n.y + z * n.z); }
+  void pitch(inout vec3 p, inout vec3 n, float y, float a){ float c = cos(a), s = sin(a); vec2 q = vec2(p.y - y, p.z); p.y = y + q.x * c - q.y * s; p.z = q.x * s + q.y * c; n = vec3(n.x, n.y * c - n.z * s, n.y * s + n.z * c); }
   void fanPose(inout vec3 p, inout vec3 n, float sd, float clap, float one, float up, float e, float beat, float quick, float slow, float vary, bool cap, bool lng){ float kind = abs(sd); vec3 b = p;
-    if (kind > .5 && kind < 1.5) { float a = mix(mix(2.86, 2.50, clap), .26 + (sd < 0. ? one : 0.) * 2.1 + .22 * (.5 + .5 * beat) + .10 * slow + .5 * (vary - .5) * (sd > 0. ? 1. : -.6), e), q = sin(a); vec3 S = vec3(.215 * sd, 1.40, 0.), U = normalize(vec3(sd * q * mix(.25, 1., e), cos(a), q * mix(mix(.5, .9, clap), .22, e) + .03));
+    float hy = .45 + .43 * smoothstep(.10, 1., up), hz = .30 * smoothstep(0., .80, up), lean = .06 + .60 * sin(3.14159 * pow(up, .8)) * (1. - .5 * up);
+    if (kind > 1.5 && kind < 2.5) { float X = .0475 * sd; vec3 S = vec3(X, hy, hz), F = vec3(X, 0., .32); if (b.y < .085) { p = F + vec3(b.x - X, b.y, b.z); return; }
+      vec3 D = F - S; float L = min(length(D), .8799), ca = clamp((.0352 + L * L) / (.92 * L), -1., 1.); vec3 u = normalize(D), a = u * ca + vec3(0., u.z, -u.y) * sqrt(1. - ca * ca), c = normalize(F - S - a * .46), v = p - vec3(X, .88, 0.), d = -v.y < .4475 ? a : c;
+      n.y = -n.y; n.x = -n.x; limb(p, n, S, vec3(-v.x, -v.y, v.z), a, c, .46, vec3(0., d.z, -d.y)); return; }
+    if (kind > .5 && kind < 1.5) { float a = mix(mix(2.86, 2.50, clap), .26 + (sd < 0. ? one : 0.) * 2.1 + .22 * (.5 + .5 * beat) + .10 * slow + .5 * (vary - .5) * (sd > 0. ? 1. : -.6), e), q = sin(a), front = 4. * e * (1. - e); vec3 S = vec3(.215 * sd, 1.40, 0.), U = normalize(vec3(sd * q * mix(.25, 1., e) * (1. - .72 * front), cos(a), q * mix(mix(.5, .9, clap), .22, e) + .03 + .95 * front));   // (up past his chest, not out at his sides)
       vec3 hand = mix(vec3(.10 * sd, mix(.93, .86, up), mix(.34, .16, up)), vec3((.030 + .075 * (.5 + .5 * quick)) * sd, 1.22, .35), clap), F = normalize(mix(normalize(hand - S - U * .29), normalize(U + vec3(-.22 * sd, .25, .08)), smoothstep(0., .6, e)));
       limb(p, n, S, p - vec3(.225 * sd, 1.40, 0.), U, F, .29, vec3(.60 * sd, .50, .62)); }
-    else if (kind > 1.5 && kind < 2.5) { float a = (1. - up) * 1.42; vec3 S = vec3(.0475 * sd, .88, 0.), v = p - S; n.y = -n.y; n.x = -n.x; limb(p, n, S, vec3(-v.x, -v.y, v.z), vec3(0., -cos(a), sin(a)), vec3(0., -1., 0.), .46, vec3(0., sin(a) * step(-v.y, .4475), cos(a) + step(.4475, -v.y))); }
     else if (kind > 2.5) { if (kind > 3.5 ? !cap : !lng) p = vec3(0., 1.6, 0.); }
-    p.y -= .43 * (1. - up); if (p.y > .8) p.z += .06 * (p.y - .8);
-    if (up < .5 && b.y < .85 && kind < .5) p.z += .16 * (1. - b.y); }`;
-const MOVE = /* glsl */`uniform float uCrT, uCrRoar, uCrReact, uCrReach; uniform vec2 uCrBand; uniform vec3 uCrEye, uCrAt; attribute vec2 aPart; attribute vec4 aAt; attribute vec3 aShirt; attribute vec3 aWho; varying vec3 vPaint, vLoc; varying float vPart, vWho;
-  float wild(){ float d = distance(aAt.xz, uCrEye.xz), s = aWho.x; return max(uCrReact * step(.20, fract(s * 19.7)) * smoothstep((34. + 16. * s) * uCrReach, (15. + 9. * s) * uCrReach, d), smoothstep(s * .8, s * .8 + .2, uCrRoar)); }
+    if (kind < .5 && b.y < .74) { p.y -= .88 - hy; p.z += .16 * (1. - b.y) * (1. - up) + hz; return; }      // (the simple figures' legs, in one piece)
+    if (b.y > 1.46 && (kind < .5 || kind > 2.5)) pitch(p, n, 1.46, -.65 * (lean - .06));      // (he keeps looking at the race)
+    pitch(p, n, .88, lean); p.y -= .88 - hy; p.z += hz; }`;
+const MOVE = /* glsl */`uniform float uCrT, uCrReach, uCrWin; uniform vec3 uCrRoar; uniform vec2 uCrBand; uniform vec3 uCrEye, uCrAt; attribute vec2 aPart; attribute vec4 aAt; attribute vec3 aShirt; attribute vec3 aWho; varying vec3 vPaint, vLoc; varying float vPart, vWho;
+  /** How far he is on his way up, 0 seated to 1 on his feet with his arms in the air: some two seconds, whether you come by fast or slowly (uCrWin: the metres you ride in a second), or the whole
+   *  hall is called up (uCrRoar: the share on its feet before, now, and the seconds since: nobody is left half way). */
+  float rise(){ float s = aWho.x, d = distance(aAt.xz, uCrEye.xz), D = (34. + 16. * s) * uCrReach, k = clamp((uCrRoar.z - .9 * fract(s * 7.1)) / 2.1, 0., 1.), o = fract(s * 13.1);
+    return max(step(.20, fract(s * 19.7)) * clamp((D - d) / min(2.2 * uCrWin, D * .8), 0., 1.), mix(step(o, uCrRoar.x), step(o, uCrRoar.y), k)); }
 ${POSE}
   /** What a fan is doing now. */
   struct Fan { float clap, one, up, e, t, beat, hop, vary; bool cap, lng; };
-  Fan fanNow(){ float s = aWho.x; Fan f; f.e = wild(); f.up = max(aWho.z, smoothstep(0., .7, f.e)); f.t = uCrT * (.85 + .35 * fract(s * 7.3)) + s * 41.; f.beat = sin(f.t * 5.2); f.clap = step(fract(s * 3.7), .40); f.one = fract(s * 5.9) < .34 ? .62 : 0.; f.hop = step(.45, fract(s * 9.1)); f.cap = fract(s * 23.1) >= .625; f.lng = fract(s * 51.7) <= .5 && !f.cap; f.vary = fract(s * 11.3); return f; }      // (HAIR's last three are caps)
+  Fan fanNow(){ float s = aWho.x, q = rise(); Fan f; f.e = smoothstep(.42, 1., q); float u = smoothstep(0., .55, q); f.up = max(aWho.z, u); f.t = uCrT * (.85 + .35 * fract(s * 7.3)) + s * 41.; f.beat = sin(f.t * 5.2); f.clap = step(fract(s * 3.7), .40) * (1. - smoothstep(0., .2, u)); f.one = fract(s * 5.9) < .34 ? .62 : 0.; f.hop = step(.45, fract(s * 9.1)); f.cap = fract(s * 23.1) >= .625; f.lng = fract(s * 51.7) <= .5 && !f.cap; f.vary = fract(s * 11.3); return f; }      // (HAIR's last three are caps)
   void stand(inout vec3 p, inout vec3 n){ float s = aWho.x, far = distance(aAt.xyz, uCrAt) * (.90 + .20 * fract(s * 17.3)); if (far < uCrBand.x || far >= uCrBand.y) { p = aAt.xyz; return; }
-    Fan f = fanNow(); fanPose(p, n, aPart.y, f.clap, f.one, f.up, f.e, f.beat, sin(f.t * 6.), sin(f.t * 2.1 + aPart.y), f.vary, f.cap, f.lng);
+    Fan f = fanNow(); fanPose(p, n, aPart.y, f.clap, f.one, f.up, f.e, f.beat, sin(f.t * 6.), sin(f.t * 2.1 + aPart.y), f.vary, f.cap, f.lng); p.z -= .30 * aWho.z;      // (who has no seat stands on his own spot)
     p.y += max(0., f.beat) * .07 * f.e * f.hop; if (p.y > .8) p.x += .022 * sin(f.t * 1.1) * (p.y - .8) * (1. + f.e);
     p *= aWho.y; float c = cos(aAt.w), q = sin(aAt.w); p = vec3(p.x * c + p.z * q, p.y, -p.x * q + p.z * c) + aAt.xyz; n = vec3(n.x * c + n.z * q, n.y, -n.x * q + n.z * c); }`;
 const SKIN = ['#e0b08f', '#c98d6a', '#ecc3a4', '#8a5a3c', '#5f3b28', '#d49a78'], HAIR = ['#2a2019', '#4a3324', '#1c1816', '#8a6236', '#a39c92', '#c8282f', '#f4f1ea', '#22408c'], LEGS = ['#26324a', '#3a3f45', '#5b4636', '#2a2c30', '#8a8372'];
@@ -109,14 +109,14 @@ export class HallCrowd {
   constructor(group, { quality = 'high', renderer = null } = {}) {
     const low = quality === 'low', r = rng(77), P = seats({ low }), C = new THREE.Color(), glsl = (L) => `vec3[${L.length}](${L.map((h) => { C.set(h); return `vec3(${C.r.toFixed(3)}, ${C.g.toFixed(3)}, ${C.b.toFixed(3)})`; }).join(', ')})`, pick = (L, k) => `${glsl(L)}[int(fract(s * ${k}) * ${L.length}.)]`;
     this.levels = LEVELS[quality] || LEVELS.balanced; this.count = P.length; this.scale = 1;
-    this.U = { uCrT: { value: 0 }, uCrRoar: { value: 0 }, uCrReact: { value: 1 }, uCrReach: { value: 1 }, uCrEye: { value: new THREE.Vector3() }, uCrAt: { value: new THREE.Vector3() } };
+    this.U = { uCrT: { value: 0 }, uCrRoar: { value: new THREE.Vector3(0, 0, 99) }, uCrWin: { value: 6 }, uCrReach: { value: 1 }, uCrEye: { value: new THREE.Vector3() }, uCrAt: { value: new THREE.Vector3() } }; this.last = null; this.v = 5;
     // (one shader, a material for each level: only the band of distances it draws is its own)
     this.bands = [0, 1, 2, 3].map(() => ({ value: new THREE.Vector2() })); this.figures = [0, 1, 2, 3].map(figure); const px = renderer && CARDS[quality] ? CARDS[quality] : null; this.sheets = px ? fanSheets(renderer, this.figures[1], POSE, { px }) : null; if (px) { this.figures[3].dispose(); this.figures[3] = cardGeometry(); }
     this.mats = this.bands.map((uCrBand) => indoor(new THREE.MeshStandardMaterial({ roughness: .85 }), { key: 'hall-crowd', uniforms: { ...this.U, uCrBand }, vpars: MOVE, vnormal: 'vec3 hcP = position; stand(hcP, objectNormal);',
       vertex: `transformed = hcP; vLoc = position; vPart = aPart.x; { float s = vWho = aWho.x; vPaint = aPart.x < .5 ? aShirt : aPart.x < 1.5 ? ${pick(LEGS, 31.7)} : aPart.x < 2.5 || (aPart.x > 4.5 && fract(s * 61.3) > .55) ? ${pick(SKIN, 13.7)} : aPart.x > 4.5 ? aShirt : aPart.x < 3.5 ? ${pick(HAIR, 23.1)} : vec3(.30); }`, pars: `varying vec3 vPaint, vLoc; varying float vPart, vWho;\n${CLOTH}`, surface: FACE }));
     if (px) { this.mats[3].dispose(); const u = { ...this.U, uCrBand: this.bands[3], uWho: { value: this.sheets.who }, uWay: { value: this.sheets.way } };
       this.mats[3] = indoor(new THREE.MeshStandardMaterial({ roughness: .85, alphaToCoverage: true, alphaTest: .45 }), { key: 'hall-cards', uniforms: u, vpars: `${MOVE.replace('varying vec3 vPaint, vLoc;', 'varying vec3 vLoc; flat varying vec3 vTop, vLegs, vSkin, vHair;')}\n${CARD_V}`, vnormal: 'vec3 hcP = position; card(hcP, objectNormal);',
-        vertex: `transformed = hcP; { float s = vWho = aWho.x; vTop = aShirt; vLegs = ${pick(LEGS, 31.7)}; vSkin = ${pick(SKIN, 13.7)}; vHair = ${pick(HAIR, 23.1)}; }`, pars: `uniform sampler2D uWho, uWay; varying vec3 vLoc; varying float vWho; flat varying vec3 vTop, vLegs, vSkin, vHair; flat varying vec2 vCell; flat varying float vYaw; varying vec2 vOn;\n${CLOTH}`, surface: CARD_F }); }
+        vertex: `transformed = hcP; { float s = vWho = aWho.x; vTop = aShirt; vLegs = ${pick(LEGS, 31.7)}; vSkin = ${pick(SKIN, 13.7)}; vHair = ${pick(HAIR, 23.1)}; }`, pars: `uniform sampler2D uWho, uWay; varying vec3 vLoc; varying float vWho; flat varying vec3 vTop, vLegs, vSkin, vHair; flat varying vec4 vCell; flat varying float vYaw, vMix; varying vec2 vOn;\n${CLOTH}`, surface: CARD_F }); }
     const cloth = (f, at) => { const q = this.figures[f], g = new THREE.InstancedBufferGeometry(); g.index = q.index; for (const k of ['position', 'normal', 'aPart']) if (q.attributes[k]) g.setAttribute(k, q.attributes[k]); ['aAt', 'aShirt', 'aWho'].forEach((k, i) => g.setAttribute(k, at[i])); return g; }, arrays = (n) => [new Float32Array(n * 4), new Uint8Array(n * 3), new Float32Array(n * 3)], attrs = ([A, S, W], u) => [[A, 4, false], [S, 3, true], [W, 3, false]].map(([a, k, norm]) => { const q = new THREE.InstancedBufferAttribute(a, k, norm); if (u) q.setUsage(THREE.DynamicDrawUsage); return q; });
     const show = (g, f) => { const m = new THREE.Mesh(g, this.mats[f]); m.name = 'velodrome-crowd'; m.matrixAutoUpdate = false; group.add(m); return m; };
     this.parts = []; const by = Array.from({ length: SECTORS + 15 }, () => []); for (const p of P) by[p.sector].push(p);
@@ -138,9 +138,13 @@ export class HallCrowd {
       for (let i = 0; i < p.n; i++) { if ((A[i * 4] - c.x) * h.x + (A[i * 4 + 2] - c.z) * h.z < -5) continue; const e = (A[i * 4] - c.x) ** 2 + (A[i * 4 + 1] - c.y) ** 2 + (A[i * 4 + 2] - c.z) ** 2; for (let f = 0; f < 2; f++) { const q = this.near[f]; if (!q || e < R[f][0] || e > R[f][1] || q.n >= q.max) continue; const j = q.n++, [a, s, w] = q.D; for (let k = 0; k < 4; k++) a[j * 4 + k] = A[i * 4 + k]; for (let k = 0; k < 3; k++) { s[j * 3 + k] = S[i * 3 + k]; w[j * 3 + k] = W[i * 3 + k]; } } } }
     for (const q of this.near) if (q) { q.m.geometry.instanceCount = q.n; q.m.visible = q.n > 0; q.at.forEach((t, i) => { t.clearUpdateRanges(); t.addUpdateRange(0, q.n * t.itemSize); t.needsUpdate = true; }); }
   }
-  /** cam: the camera; rider: where you are; roar 0–1: how many stand whatever you do; react 0–1: whether those beside you get up; reach: how far round you, 1 as a rule. */
+  /** cam: the camera; rider: where you are; roar 0–1: how many stand whatever you do; react 0–1: how much those beside you care; reach: how far round you, 1 as a rule. */
   tick(dt, cam, rider, roar, react = 1, reach = 1) {
-    const U = this.U, c = cam.position; U.uCrT.value = (U.uCrT.value + dt) % 2000; U.uCrRoar.value = roar; U.uCrReact.value = react; U.uCrReach.value += (reach - U.uCrReach.value) * Math.min(1, dt * .9); U.uCrEye.value.copy(rider); U.uCrAt.value.copy(c);
+    const U = this.U, c = cam.position; U.uCrT.value = (U.uCrT.value + dt) % 2000; 
+    // (the hall's share on its feet changes in one go of three seconds, each fan at his own moment; a new share waits until the last has been reached)
+    const o = U.uCrRoar.value; o.z = Math.min(99, o.z + dt); if (Math.abs(roar - o.y) > .03 && o.z > 3.1) o.set(o.y, roar, 0);
+    if (this.last && dt > 0) { const v = this.last.distanceTo(rider) / dt; if (v < 40) this.v += (v - this.v) * Math.min(1, dt * 1.5); } (this.last ||= new THREE.Vector3()).copy(rider); U.uCrWin.value = Math.max(1.6, Math.min(13, this.v));
+     U.uCrReach.value += (reach * react - U.uCrReach.value) * Math.min(1, dt * .9); U.uCrEye.value.copy(rider); U.uCrAt.value.copy(c);
     const k = this.busy ? .6 : 1; if (this.scale !== k) { this.band(this.scale + Math.max(-dt * .2, Math.min(dt * .2, k - this.scale))); if (Math.abs(this.scale - k) < .002) this.band(k); this.from.x = 1e6; }      // (a bunch on the boards: the stands draw in over two seconds)
     const h = cam.getWorldDirection(this._h); h.y = 0; h.normalize(); if (c.distanceTo(this.from) > SLACK * .6 || h.dot(this.way) < .985) this._gather(c, h);
     const mid = this.bands[2].value; for (const p of this.parts) { const B = p.box, d = B.distanceToPoint(c), e = Math.hypot(Math.max(c.x - B.min.x, B.max.x - c.x), Math.max(c.y - B.min.y, B.max.y - c.y), Math.max(c.z - B.min.z, B.max.z - c.z)); p.mid.visible = mid.y > mid.x && d * .9 < mid.y && e * 1.1 >= mid.x; p.far.visible = e * 1.1 >= mid.y; }

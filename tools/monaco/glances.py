@@ -4,7 +4,7 @@ import numpy as np
 from . import land, plan, rd
 from .rd import SQUARE, TUN1
 CAS = np.array(land.CASINO[0]) - 8 * np.array(land.CASINO[1]); PAL = np.array((-346, -530))
-LIST = [('The Casino', SQUARE - 150, SQUARE - 4, CAS, 70, 40, 5, 2.2), ('The harbour from the tunnel', TUN1 + 8, TUN1 + 96, (-60, -230), 12, 26, 5, 2.4), ('The palace on the Rock', 2375, 2480, PAL, 82, 24, 4, 1.8), ('The harbour', 2790, 2860, (60, -260), 14, 40, 5, 2.6)]
+LIST = [('The Casino', SQUARE - 150, SQUARE - 4, CAS, 70, 40, 5, 2.2), ('The harbour from the tunnel', TUN1 + 10, TUN1 + 128, (-60, -230), 12, 20, 7, 6.2), ('The harbour at Tabac', 2236, 2330, (-230, -260), 10, 34, 9, 6.2), ('The palace on the Rock', 2385, 2490, PAL, 82, 24, 6, 4.5), ('The harbour', 2790, 2860, (60, -260), 14, 40, 5, 2.6)]
 def bearing(m, p): a = rd.way(m); v = np.array(p) - rd.at(m); return (math.degrees(math.atan2(v[0], v[1]) - math.atan2(a[0], a[1])) + 180) % 360 - 180
 if __name__ == '__main__':
     G = [{'name': n, 'fromM': round(a), 'toM': round(b), 'lat': round(plan.ll(*p)[0], 6), 'lon': round(plan.ll(*p)[1], 6), 'topM': t, 'maxDeg': d, **({'backM': k} if k else {}), **({'liftM': l} if l else {}), 'wideDeg': 4, 'easeM': 42} for n, a, b, p, t, d, k, l in LIST]
