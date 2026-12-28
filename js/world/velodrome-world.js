@@ -32,6 +32,7 @@ import { stands, shell, floor, banners, SIDE, SCREENS } from './velodrome/hall.j
 import { HallCrowd } from './velodrome/crowd.js';
 import { Infield } from './velodrome/infield.js';
 import { Build, buildMaterial } from './velodrome/build.js';
+import { Live } from './velodrome/live.js';
 
 export const ARENA = { laneM: 7 };   // a lane of 1 is 7 m (the road worlds' road width: the ghost's and the pacer's lanes)
 const RIDER_LANE = 0, PACER_LANE = .2;
@@ -240,7 +241,7 @@ export class VelodromeWorld {
   _updateArena(dt, src) {
     const A = this.arenaSrc, K = this.kit; if (!K) return; const step = Math.min(dt, .1), r = this.rider.group.position;
     K.lapBoard.tick(dt);
-    if (A && (this._frames % ARENA_KIT.screen.every) === 1) { try { const b = A.board?.() || {}; K.screen.draw(b); K.lapBoard.draw(A.lapBoard?.() || {}); K.portal.draw(b.big || 'BIKEFREE', b.gate || 'VELODROME', this.show.gala > .5); } catch (err) { this.log('3d', `Velodrome board: ${err.message}`, 'debug'); A.board = null; } }
+    if (A && (this._frames % ARENA_KIT.screen.every) === 1) { try { const b = A.board?.() || {}; K.screen.draw(b, !!this.live?.replay); K.lapBoard.draw(A.lapBoard?.() || {}); K.portal.draw(b.big || 'BIKEFREE', b.gate || 'VELODROME', this.show.gala > .5); } catch (err) { this.log('3d', `Velodrome board: ${err.message}`, 'debug'); A.board = null; } }
     const pc = A?.pacer?.(); K.pacer.set(pc ? pc.pos * this.k : null);
     this._ridden = (this._ridden || 0) + Math.max(0, (src.speed || 0) * dt); K.trail.update(this.p * this.k, this._ridden, A?.trail?.() ?? null);
     // the light eases to what the session asks for
@@ -269,11 +270,11 @@ export class VelodromeWorld {
     else lockedChase(this, riderPos, pos, look, dt, K.back, () => floor);
     this.camera.lookAt(this.camTarget);
   }
-  _draw() { this._drewOnce = true; this.pic.render(this.scene, this.camera, this._frames / 60); this.boards?.seen(this.pic, this.camera); }
+  _draw() { this._drewOnce = true; this.pic.render(this.scene, this.camera, this._frames / 60); this.boards?.seen(this.pic, this.camera); if (this.live) { try { this.live.tick(this._life || 1 / 60, this.p * this.k, this.want === 'last'); } catch (err) { this.log('3d', `Velodrome screens: ${err.message}`, 'error'); this.live.dispose(); this.live = null; } } }
 
   // ---------- the arena ----------
   _build() {
-    const low = this.qualityKey === 'low' || MOBILE, g = this.group, ads = this.ads = adSheet(), scr = bigScreen(), solid = buildMaterial({ rough: .8, wash: .8, key: 'stand', house: .78 }), body = buildMaterial({ rough: .62, wash: .45, key: 'body' });
+    const low = this.qualityKey === 'low' || MOBILE, g = this.group, ads = this.ads = adSheet(), live = this.live = this.tv ? new Live(this) : null, scr = bigScreen({ live: live?.map }), solid = buildMaterial({ rough: .8, wash: .8, key: 'stand', house: .78 }), body = buildMaterial({ rough: .62, wash: .45, key: 'body' });
     stands(g, solid); this.sheets = banners(g, { low }); this.lamp = shell(g, { low }).lamp; g.add(floor(ads));
     const T = this.boards = boards({ low, ads, tv: this.tv, screens: SCREENS.map((q) => ({ ...q, map: scr.map })) }); g.add(T.mesh, this._barrier = barriers(ads)); if (low) this._barrier.castShadow = false;   // (Light and phones: the riders' shadows alone)
     const B = new Build(); bridge(B); g.add(B.mesh(body, 'velodrome-bridge'));
@@ -287,7 +288,7 @@ export class VelodromeWorld {
     this._kitOff?.();
     this.stop(); this.disposed = true;
     this._ro?.disconnect();
-    this.pic?.dispose(); this.env?.dispose(); this.crowd?.dispose(); this.infield?.dispose(); this.boards?.dispose(); this.ads?.dispose(); this.sheets?.dispose(); inView.frame(null);
+    this.pic?.dispose(); this.env?.dispose(); this.crowd?.dispose(); this.infield?.dispose(); this.boards?.dispose(); this.ads?.dispose(); this.sheets?.dispose(); this.live?.dispose(); inView.frame(null);
     this.rider?.dispose?.(); this.pacer?.dispose?.(); this.ghost?.dispose(); this.raceRiders?.dispose();
     for (const k of Object.values(this.kit || {})) k.dispose?.();
     this.sun?.shadow?.map?.dispose();

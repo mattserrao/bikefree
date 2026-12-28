@@ -48,6 +48,9 @@ export function buildMaterial({ rough = .72, metal = 0, double = false, wash = 1
 }
 /** Invented sponsors for the barriers and boards: a name, its ground, its ink, a second colour. */
 export const SPONSORS = [['BIKEFREE', '#10233f', '#ffffff', '#ff7a1a'], ['MOOSEBERRY JAM', '#8e1230', '#ffe9d6', '#f2b24a'], ['KETTLEWICK COFFEE', '#f1e7d3', '#3a2115', '#b5532a'], ['OTTERLY DRY RAINWEAR', '#0d5c63', '#f4fbf8', '#ffc857'], ['SUNDAY LEGS SOCKS', '#ffd23f', '#1a1a1a', '#e4572e'], ['WOBBLESTOP WHEELS', '#23262d', '#f5f5f0', '#45c4b0'], ['BRAMBLE & BOLT', '#2f5d34', '#f6f1dc', '#e9b44c'], ['HOLLERBEE HONEY', '#f29e1f', '#2b1a08', '#fff3cf'], ['HUMMINGTOP BELLS', '#4b2e83', '#fdf6ff', '#ff9ecb'], ['LANTERNFISH LIGHTS', '#05263b', '#dff6ff', '#3fd0ff'], ['PICKLEDALE BAKERY', '#fbf4e6', '#1f5a46', '#e2574c']];
+/** Which advert stands on the barrier's board id (right: 1 the right side) at time T (s), and which comes next: rows of the sheet; k 0–1: how far the change has run along it. Each board stays some twenty seconds; a change takes one and a half. */
+export const AD_GLSL = /* glsl */`float adRowOf(float id, float right, float n){ float r = mod(id * 5. + right * 3. + n * 4., 12.); return hw21(vec2(id + n * 13., 9. + right)) < .17 ? 11. : r; }
+  vec3 adNow(float id, float right, float T){ float t = T / 20. + hw21(vec2(floor(id / 4.), 5. + right)), n = mod(floor(t), 12.); return vec3(adRowOf(id, right, n), adRowOf(id, right, mod(n + 1., 12.)), smoothstep(.925, 1., fract(t))); }`;
 export const canvas = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')]; };
 export const FONT = '-apple-system, "Segoe UI", Inter, Roboto, system-ui, sans-serif';
 /** Words set as large as fits (w × h) round a middle. */

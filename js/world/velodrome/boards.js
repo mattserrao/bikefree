@@ -4,7 +4,7 @@ import * as THREE from '../../../vendor/three.js';
 import { indoor } from '../../engine/indoor.js';
 import { trackAt, surfaceAt, bankAt, TRACK, LAP_M, FINISH_S, BRIDGE_S } from '../../velodrome/track.js';
 import { barrierH, LOWER, UPPER, TUNNEL, underBridge } from '../../velodrome/ring.js';
-import { Build, SPONSORS, canvas, words, picture, FONT } from './build.js';
+import { Build, SPONSORS, AD_GLSL, canvas, words, picture, FONT } from './build.js';
 
 const W = TRACK.width / 2;
 /** The lamps' grid under the roof, which the boards mirror by reckoning (no second picture): every dx × dz metres, len × wide, at height y. */
@@ -41,6 +41,7 @@ export function boards({ screens, ads, low, tv = false }) {
     pars: /* glsl */`varying vec2 vT; varying vec3 vHead; uniform sampler2D uWords, uScr, uAds; uniform vec4 uScrA[2], uScrB[2]; uniform float uLampOn;
       float bar(float d, float c, float w, float f){ return clamp((w * .5 - abs(d - c)) / f + .5, 0., 1.) * min(1., w / f + .25); }
 ${LAMP_GLSL}
+${AD_GLSL}
 ${tv ? MIRROR_GLSL : ''}`,
     surface: /* glsl */`
       float d = vT.x, s = vT.y, fd = fwidth(d) + 1e-4, fs = min(fwidth(s), 6.) + 1e-4, far = distance(vW, cameraPosition);
@@ -68,11 +69,13 @@ ${tv ? MIRROR_GLSL : ''}`,
         M += vec3(1., .90, .76) * lampRow(vW, R, soft) * uHouse * (1. - tun) * 5.2 * uLampOn;
         for (int i = 0; i < 2; i++) { vec4 A = uScrA[i], B = uScrB[i]; float dn = dot(R.xz, B.xy); if (dn < -.01) { float t = dot(A.xz - vW.xz, B.xy) / dn; vec3 h = vW + R * t; vec2 k = vec2(dot(h.xz - A.xz, vec2(B.y, -B.x)) / A.w, (h.y - A.y) / B.z); float b = clamp(t * .006, .12, .5), m = smoothstep(1. + b, 1. - b, abs(k.x)) * smoothstep(1. + b * 1.6, 1. - b * 1.6, abs(k.y)); if (m > 0. && t > 0.) M += textureLod(uScr, clamp(k, -1., 1.) * .5 + .5, 6.0).rgb * m * 1.1 * (1. - tun); } }
         // the barriers' boards and the tunnel's lines of light, seen across the way
-        vec2 hd = normalize(vHead.xy), rt = vec2(-hd.y, hd.x); float ra = dot(R.xz, rt), side = ra > 0. ? 1. : -1., t = (${(W + .06).toFixed(2)} * side - d) / (abs(ra) < 1e-3 ? 1e-3 * side : ra), hy = R.y * t; 
-        ${low ? '' : `if (tun < .5) { float up = smoothstep(1.02, .86, hy) * smoothstep(.0, .06, hy); if (up > 0.) M += textureLod(uAds, vec2(.02 + .46 * fract((s + dot(R.xz, hd) * t) / 6.7), 1. - (.5 + floor(mod((s + dot(R.xz, hd) * t) / 6.7, 11.))) / 12.), 5.).rgb * up * .55 * (.4 + .6 * uHouse); }`}
+        vec3 spill = vec3(0.); vec2 hd = normalize(vHead.xy), rt = vec2(-hd.y, hd.x); float ra = dot(R.xz, rt), side = ra > 0. ? 1. : -1., t = (${(W + .06).toFixed(2)} * side - d) / (abs(ra) < 1e-3 ? 1e-3 * side : ra), hy = R.y * t; 
+        ${low ? '' : `if (tun < .5) { float up = smoothstep(1.02, .86, hy) * smoothstep(.0, .06, hy); if (up > 0.) { float a = (s + dot(R.xz, hd) * t) / 6.4, id = floor(a), rs = side > 0. ? 1. : 0., u = rs > .5 ? 1. - fract(a) : fract(a); vec3 w = adNow(id, rs, uHallT); M += textureLod(uAds, vec2(u, 1. - ((u < w.z ? w.y : w.x) + .5) / 12.), 4.5).rgb * up * .8; } }
+        // the light of the boards beside the track on the wood at their foot
+        { float rs = d > 0. ? 1. : 0., a = s / 6.4, id = floor(a); vec3 w = adNow(id, rs, uHallT); vec3 c = textureLod(uAds, vec2(.5, 1. - (mix(w.x, w.y, step(.5, w.z)) + .5) / 12.), 9.).rgb, c2 = textureLod(uAds, vec2(.5, 1. - (adNow(id + (fract(a) > .5 ? 1. : -1.), rs, uHallT).x + .5) / 12.), 9.).rgb; spill = mix(c, c2, abs(fract(a) - .5)) * exp(-e * 1.35) * .62; }`}
         if (tun > 0.) { float r = R.y > .01 ? t : 0.; float y = R.y * t, on = smoothstep(.42, .10, abs(y - ${(TUNNEL.top - 1.0).toFixed(2)})); M += TUN_C() * on * tun * 5.; }
-        ${tv ? 'vec4 mir = mirror(vW, n, R); M = mix(M, mir.rgb, mir.a);' : ''}
-        glow = M * F; }` });
+        ${tv ? 'vec4 mir = mirror(vW, n, R); M = mix(M, mir.rgb, mir.a * (1. - .88 * tun));' : ''}
+        glow = M * F + spill * alb; }` });
   const mesh = new THREE.Mesh(trackGeometry(), m); mesh.name = 'velodrome-track'; mesh.receiveShadow = true; mesh.matrixAutoUpdate = false; return { mesh, uniforms: u,
     /** After each picture: what the next one's boards mirror. pic: js/engine/post.js Picture. */
     seen(pic, cam) { if (!tv) return; const ok = !pic.noAO && pic.d; MIRROR.uPrevOn.value = ok ? 1 : 0; if (!ok) return; MIRROR.uPrev.value = pic.d[0].texture; MIRROR.uPrevSoft.value = pic.u[1].texture; MIRROR.uPrevZ.value = pic.a[0].texture; MIRROR.uPrevVP.value.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); },
@@ -99,11 +102,11 @@ export function barriers(ads) {
     if (i < n) { const flip = (side > 0) !== (kind === 0); if (kind === 1 ? side > 0 : flip) I.push(o, o + 2, o + 1, o + 1, o + 2, o + 3); else I.push(o, o + 1, o + 2, o + 1, o + 3, o + 2); }
   }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('aU', new THREE.Float32BufferAttribute(U, 4)); g.setIndex(I); g.computeBoundingSphere();
-  const m = indoor(new THREE.MeshStandardMaterial({ roughness: .42, side: THREE.DoubleSide }), { key: 'barriers', uniforms: { uAds: ads.uniform }, vpars: 'attribute vec4 aU; varying vec4 vU;', vertex: 'vU = aU;', twoSided: true, pars: 'varying vec4 vU; uniform sampler2D uAds;',
+  const m = indoor(new THREE.MeshStandardMaterial({ roughness: .42, side: THREE.DoubleSide }), { key: 'barriers', uniforms: { uAds: ads.uniform }, vpars: 'attribute vec4 aU; varying vec4 vU;', vertex: 'vU = aU;', twoSided: true, pars: `varying vec4 vU; uniform sampler2D uAds;\n${AD_GLSL}`,
     surface: /* glsl */`float kind = floor(vU.w * .5 + .01), right = vU.w - kind * 2.; rough = .38; wash = .5;
-      if (kind < .5) { float L = 6.4 * 1.0, x = vU.x / L, id = floor(x), u = right > .5 ? 1. - fract(x) : fract(x), r = mod(id * 5. + right * 3., 12.); if (hw21(vec2(id, 9. + right)) < .17) r = 11.; float lo = .07;
+      if (kind < .5) { float L = 6.4 * 1.0, x = vU.x / L, id = floor(x), u = right > .5 ? 1. - fract(x) : fract(x), lo = .07; vec3 now = adNow(id, right, uHallT); float r = u < now.z * 1.02 - .01 ? now.y : now.x, edge = smoothstep(.03, .0, abs(u - now.z)) * step(.01, now.z) * step(now.z, .99);
         vec2 gx = vec2(dFdx(vU.x), dFdy(vU.x)) / L, gy = vec2(dFdx(vU.y), dFdy(vU.y)) / 12.; vec3 a = textureGrad(uAds, vec2(u, 1. - (r + 1. - clamp((vU.y - lo) / (1. - lo - .08), .004, .996)) / 12.), vec2(gx.x, gy.x), vec2(gx.y, gy.y)).rgb;
-        float fy = fwidth(vU.y) + 1e-4; a = mix(a, vec3(.03), clamp((lo - vU.y) / fy + .5, 0., 1.)); a = mix(a, vec3(.03), clamp((vU.y - .925) / fy + .5, 0., 1.)); a *= 1. - .5 * clamp((.03 - min(fract(x), 1. - fract(x)) * L) / (fwidth(vU.x) + 1e-4) + .5, 0., 1.) * smoothstep(.6, .1, fwidth(vU.x)); alb = a * .9; glow = a * (.16 + .10 * uGala); }
+        float fy = fwidth(vU.y) + 1e-4; a = mix(a, vec3(.03), clamp((lo - vU.y) / fy + .5, 0., 1.)); a = mix(a, vec3(.03), clamp((vU.y - .925) / fy + .5, 0., 1.)); a *= 1. - .5 * clamp((.03 - min(fract(x), 1. - fract(x)) * L) / (fwidth(vU.x) + 1e-4) + .5, 0., 1.) * smoothstep(.6, .1, fwidth(vU.x)); { vec2 q = vec2(vU.x, vU.y * vU.z) / .022, f = fract(q) - .5; float w = max(fwidth(q.x), fwidth(q.y)); a *= mix(1., 1.45 * smoothstep(.60, .22, length(f)), smoothstep(.6, .2, w)); } alb = a * .30; glow = a * (.62 + .10 * uGala) * mix(.72, 1., uHouse) + vec3(1., .9, .7) * edge * .5; rough = .30; }
       else if (kind < 1.5) { alb = vec3(.10, .11, .13); rough = .3; } else { alb = mix(vec3(.30, .17, .085), vec3(.24, .135, .066), step(.5, fract(vU.x / 1.2))); rough = .7; }` });
   const mesh = new THREE.Mesh(g, m); mesh.name = 'velodrome-barriers'; mesh.receiveShadow = true; mesh.castShadow = true; mesh.matrixAutoUpdate = false; return mesh;
 }

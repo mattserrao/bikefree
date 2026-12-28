@@ -23,11 +23,13 @@ export const ARENA_KIT = {
 const canvas = (w, h) => { const c = (typeof document !== 'undefined' ? document.createElement('canvas') : new OffscreenCanvas(w, h)); c.width = w; c.height = h; return c; };
 
 /** The big screens: a great one square to each straight at its end, and four faces over the crossing; one canvas, drawn from the app's board(). */
-export function bigScreen() {
+export function bigScreen({ live = null } = {}) {
   const S = ARENA_KIT.screen, cv = canvas(1024, 512), tex = new THREE.CanvasTexture(cv);
   tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
-  const face = new THREE.MeshBasicMaterial({ map: tex }), g = new THREE.Group(), B = new Build(); g.name = 'velodrome-big-screen';
-  face.color.setScalar(1.15);
+  // (live: the cameras' picture under the figures, made of lamps you can tell apart when near)
+  const face = live ? new THREE.ShaderMaterial({ uniforms: { uLive: { value: live }, uText: { value: tex } }, vertexShader: 'varying vec2 vU; void main(){ vU = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
+    fragmentShader: 'varying vec2 vU; uniform sampler2D uLive, uText; void main(){ vec4 t = texture2D(uText, vU); vec3 c = texture2D(uLive, vU).rgb; c = c * c * (.55 + .6 * c); vec3 k = mix(c * 1.5, t.rgb / max(t.a, 1e-3), t.a); vec2 q = vU * vec2(448., 224.), f = fract(q) - .5; float w = max(fwidth(q.x), fwidth(q.y)); k *= mix(1., 1.35 * smoothstep(.62, .25, length(f)), smoothstep(.55, .18, w)); gl_FragColor = vec4(k * 1.25, 1.); }' }) : new THREE.MeshBasicMaterial({ map: tex }), g = new THREE.Group(), B = new Build(); g.name = 'velodrome-big-screen';
+  face.color?.setScalar(1.15);
   const P = [], U = [], I = [], sheet = (x, y, z, nx, nz, w, h) => { const k = P.length / 3, rx = nz, rz = -nx; for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { P.push(x + rx * a * w / 2, y + b * h / 2, z + rz * a * w / 2); U.push((a + 1) / 2, (b + 1) / 2); } I.push(k, k + 1, k + 2, k, k + 2, k + 3); };
   for (const q of SCREENS) {
     const yaw = Math.atan2(q.nx, q.nz); sheet(q.x + q.nx * .32, q.y, q.z + q.nz * .32, q.nx, q.nz, q.w, q.h); B.box(q.x, q.y, q.z, q.w + .9, q.h + .9, .5, yaw, '#14171d');
@@ -36,7 +38,7 @@ export function bigScreen() {
   { const y = S.y; for (const [nx, nz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const off = nx ? S.w / 2 : S.w * .275; sheet(nx * (off + .04), y, nz * (off + .04), nx, nz, nx ? S.w * .55 : S.w, S.h); } B.box(0, y, 0, S.w, S.h + .3, S.w * .55, 0, '#14171d'); for (const e of [-1, 1]) { B.box(0, y - S.h / 2 - .2, e * (S.w * .275 + .1), S.w + .3, .12, .12, 0, '#ffb066', 1.6); B.box(e * (S.w / 2 + .1), y - S.h / 2 - .2, 0, .12, .12, S.w * .55 + .3, 0, '#ffb066', 1.6); } for (const x of [-S.w / 3, S.w / 3]) B.beam([x, y + S.h / 2, 0], [x, 30.5, 0], .1, .1, '#3a3f49'); }
   const q = new THREE.BufferGeometry(); q.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); q.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); q.setIndex(I);
   const shown = new THREE.Mesh(q, face), shell = buildMaterial({ rough: .5, key: 'kit', wash: .4 }); shown.name = 'velodrome-screens'; shown.matrixAutoUpdate = false; g.add(shown, B.mesh(shell, 'velodrome-screen-frames'));
-  return { group: g, map: tex, draw(d) { drawBoard(cv.getContext('2d'), d); tex.needsUpdate = true; }, dispose() { tex.dispose(); face.dispose(); shell.dispose(); q.dispose(); } };
+  return { group: g, map: live || tex, draw(d, replay = false) { (live ? drawTv : drawBoard)(cv.getContext('2d'), d, replay); tex.needsUpdate = true; }, dispose() { tex.dispose(); face.dispose(); shell.dispose(); q.dispose(); } };
 }
 function drawBoard(ctx, d = {}) {
   const W = 1024, H = 512;
@@ -49,6 +51,16 @@ function drawBoard(ctx, d = {}) {
   ctx.fillStyle = '#b9c6d8'; ctx.font = '600 44px ui-monospace, Menlo, monospace';
   (d.rows || []).slice(0, 2).forEach((r, i) => ctx.fillText(r, W / 2, 330 + i * 58));
   if (d.call) { ctx.fillStyle = d.accent || '#ffcf3a'; ctx.fillRect(16, H - 86, W - 32, 70); ctx.fillStyle = '#05070b'; ctx.font = '800 46px system-ui, sans-serif'; ctx.fillText(d.call.toUpperCase().slice(0, 34), W / 2, H - 51); }
+}
+
+/** The figures over the live picture, as a broadcaster lays them: the lap's clock and the last and best at the foot, a small sign at the top. */
+function drawTv(ctx, d = {}, replay = false) {
+  const W = 1024, H = 512, F = 'system-ui, sans-serif'; ctx.clearRect(0, 0, W, H); ctx.textBaseline = 'middle'; const box = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(x, y, w, h); };
+  if (d.count != null) { box(0, 0, W, H, 'rgba(5,8,14,.72)'); ctx.textAlign = 'center'; ctx.fillStyle = '#ffcf3a'; ctx.font = `800 330px ${F}`; ctx.fillText(String(d.count), W / 2, H / 2 + 10); return; }
+  ctx.textAlign = 'left'; box(28, 26, replay ? 238 : 150, 56, replay ? '#ff7a1a' : '#c8202a'); ctx.fillStyle = '#fff'; ctx.font = `800 40px ${F}`; ctx.fillText(replay ? 'REPLAY' : 'LIVE', 48, 56); if (replay) return;
+  ctx.textAlign = 'right'; ctx.font = `700 34px ${F}`; ctx.fillStyle = 'rgba(8,12,20,.78)'; const w0 = ctx.measureText(d.title || '').width + 44; box(W - 28 - w0, 26, w0, 56, 'rgba(8,12,20,.80)'); ctx.fillStyle = '#ffb066'; ctx.fillText(d.title || 'BIKEFREE VELODROME', W - 50, 56);
+  const y = d.call ? 330 : 372; box(28, y, 392, 112, '#ff7a1a'); box(420, y, W - 448, 112, 'rgba(8,12,20,.86)'); ctx.textAlign = 'center'; ctx.fillStyle = '#0b0f16'; ctx.font = '800 94px ui-monospace, Menlo, monospace'; ctx.fillText(d.big || '', 224, y + 60); ctx.fillStyle = '#ffffff'; ctx.font = '600 34px ui-monospace, Menlo, monospace'; (d.rows || []).slice(0, 2).forEach((r, i) => ctx.fillText(r.replace(/ {3}/g, '  '), 420 + (W - 448) / 2, y + 34 + i * 46));
+  if (d.call) { box(28, y + 118, W - 56, 48, d.accent || '#ffcf3a'); ctx.fillStyle = '#05070b'; ctx.font = `800 36px ${F}`; ctx.fillText(d.call.toUpperCase().slice(0, 40), W / 2, y + 143); }
 }
 
 /** The lap board at the finish line: the laps to go on a post by the track, the bell over it. */
