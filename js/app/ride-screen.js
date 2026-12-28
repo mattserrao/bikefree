@@ -468,7 +468,7 @@ async function openWorld(route) {
   askedEngine = engineFor(base, settings);
   resetDegraded();   // [review 27 Nov] (a new world: its own note)
   try {
-    try { world = new WorldClass($('worldView'), base, { log, quality: settings.worldQuality, path: route.netRide || null }); }
+    try { world = new WorldClass($('worldView'), base, { log, quality: settings.worldQuality, path: route.netRide || null, broadcast: !!settings.gfx?.arena }); }
     catch (err) {   // [engine] the new engine did not start here: the route's classic world
       if (WorldClass.name !== 'EngineWorld') throw err; log('3d', `New scenery could not start (${err.message}): classic scenery`, 'warn'); $('worldView').querySelectorAll('canvas').forEach((c) => c.remove());
       if (test) phoneTestOff(err.message);

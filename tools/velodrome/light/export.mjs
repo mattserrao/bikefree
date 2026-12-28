@@ -1,0 +1,13 @@
+#!/usr/bin/env node
+// The hall as triangles for the light's tracer (trace.c): every still piece with its colour and its own glow, and the lamps. node tools/velodrome/light/export.mjs out.bin
+//   out: int32 nTri, nLamp · per triangle 9 floats (corners), 3 (colour), 1 (glow) · per lamp 2 floats (x, z)
+import fs from 'node:fs'; import { chromium } from 'playwright-core'; import { serve, findChrome } from '../../lib/harness.mjs';
+const { server } = await serve(process.cwd()), b = await chromium.launch({ executablePath: findChrome(), args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--no-sandbox'] }), p = await (await b.newContext({ viewport: { width: 320, height: 180 } })).newPage(); p.setDefaultTimeout(200000);
+await p.goto(`http://127.0.0.1:${server.address().port}/tools/velodrome/view.html?q=high`); await p.waitForFunction('window.viewerReady', null, { polling: 300 });
+const r = await p.evaluate(() => { const T = [], L = [], col = (n) => (n === 'velodrome-track' ? [.44, .27, .13] : n === 'velodrome-barriers' ? [.24, .20, .18] : /bedsheets/.test(n) ? [.4, .36, .3] : [.06, .07, .08]);
+  w.scene.updateMatrixWorld(true); w.group.traverse((o) => { if (!o.isMesh) return; const g = o.geometry, P = g.attributes.position; if (o.name === 'velodrome-lamps') { const m = o.instanceMatrix.array; for (let i = 0; i < o.count; i++) L.push(m[i * 16 + 12], m[i * 16 + 14]); return; }
+    if (g.isInstancedBufferGeometry || o.isInstancedMesh || !/stand |wall|roof|arches|floor|track|barriers|bridge|pits|party|screen-frames|bedsheets|lamp-bodies/.test(o.name)) return; const C = g.attributes.color, G = g.attributes.aGlow, I = g.index, c0 = col(o.name), stand = /stand /.test(o.name), fl = o.name === 'velodrome-floor';
+    for (let k = 0; k < I.count; k += 3) { const a = I.getX(k), q = I.getX(k + 1), z = I.getX(k + 2); for (const i of [a, q, z]) T.push(P.getX(i), P.getY(i), P.getZ(i)); let c = C ? [C.getX(a), C.getY(a), C.getZ(a)] : c0; if (stand) { const up = Math.max(P.getY(a), P.getY(q), P.getY(z)); if (up > 1.9) c = c.map((v) => v * .5 + .09); }      // (people sit there)
+      T.push(...c, G ? G.getX(a) : 0); } });
+  const f = new Float32Array(T.length + L.length); f.set(T); f.set(L, T.length); let s = ''; const u = new Uint8Array(f.buffer); for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode(...u.subarray(i, i + 32768)); return { n: T.length / 13, l: L.length / 2, d: btoa(s) }; });
+fs.writeFileSync(process.argv[2], Buffer.concat([Buffer.from(new Int32Array([r.n, r.l]).buffer), Buffer.from(r.d, 'base64')])); console.log(r.n, 'triangles', r.l, 'lamps'); await b.close(); server.close();
