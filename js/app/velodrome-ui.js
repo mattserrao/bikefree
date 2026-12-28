@@ -164,6 +164,8 @@ function boardData() {
   const d = { title: 'BIKEFREE VELODROME', big: inLap ? fmtLap(inLap.s) : '–:–', rows: [], call: c?.text || '', accent: c?.accent || '#ffcf3a', count: ftp?.count ?? null };
   d.rows.push(`LAST ${last != null ? fmtLap(last) : '–'}   BEST ${best != null ? fmtLap(best) : '–'}`);
   d.rows.push(`${Math.round(session.power3s || 0)} W   ·   ${togo != null ? `${togo} TO GO` : `LAP ${Math.max(1, (tracker?.lapN || 0) + (tracker?.lapN ? 0 : 1))}`}`);
+  // (the band of light along the finish straight: js/world/velodrome/band.js)
+  const gap = session.running && inLap ? lapGhost()?.gapS : null, target = session.inWorkout && !session.workoutDone ? session.workoutTarget : 0; d.band = { lap: togo != null ? (togo === 1 ? 'LAST' : `${togo} TO GO`) : String(Math.max(1, tracker?.lapN || 1)), last: togo === 1, clock: d.big, gapS: gap != null && Math.abs(gap) < 60 ? gap : null, best: best != null ? fmtLap(best) : null, target: target > 0 ? Math.round(target) : null };
   if (ev) {
     d.title = ev.def.name.toUpperCase();
     d.big = ev.done ? (ev.def.timeS ? `${fmtDist(ev.score, 2)} ${distUnit()}` : fmtLap(ev.score)) : ev.def.timeS ? fmtClock(Math.max(0, ev.def.timeS - t)) : fmtLap(t);
@@ -192,6 +194,11 @@ function wire() {
     world.setDress?.({ team: { name: team.name, code: team.code, a: team.kit?.jersey?.a || '#ff7a1a', b: team.kit?.jersey?.b || '#1f2a44' }, flags: [...(mine ? [mine] : []), ...FLAGS.filter((f) => f !== mine)].map((f) => f.svg) });
   } catch { /* the arena's own dress */ }
 }
+// V: the television's cameras, on and off (the pause menu's Camera has them too)
+document.addEventListener('keydown', (e) => {
+  if ((e.key !== 'v' && e.key !== 'V') || e.metaKey || e.ctrlKey || e.altKey || !active() || !session.running || e.target.closest?.('input, select, textarea') || document.querySelector('dialog[open]')) return;
+  world.setCamera(world.tvView ? (settings.camera === 'tv' ? 'close' : settings.camera) : 'tv'); e.preventDefault();
+});
 // the banner on the HUD: the latest call
 let lastBanner = 0;
 session.addEventListener('tick', () => {

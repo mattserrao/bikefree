@@ -4905,6 +4905,15 @@ Second route of the list. One session, no subagents. Scripts: `tools/london/` (g
 - **New, off unless a scene asks:** `iceBreaks`, `groundMesh.abreast` (no land through the walls of steep stacked legs), `iceTongues[].fineM`, `crackK`, `bandK`, `raceDay.kom[].arch: false`. Black-nosed sheep, marmots, broken granite and a cattle grid in `tools/furka/street_kit.py`.
 - Review 22/30 before its fixes, own score 27/30 after them. **Left:** the falling ice stands out little from the wall behind it, the brook at km 4.9 looks a bit flat, 1.2 km without anything large in the ride check (it does not count the walls).
 
+## v1.170.0 — the velodrome: six steps further (branch `velodrome-fixes-test`, 28 Dec)
+Owner, from the list in Project doc `claude/velodrome-next-ideas-2026-12-28.md`: "2, 3, 4, 5, 6, 7 on this branch please" (numbers of the chat's list).
+- **You in the varnish** (broadcast picture): whoever rides near you is drawn from under the boards at half size (`_reflect`, layer 5) and mirrored, sharp at the tyre and softer above (`boards.js` SELF).
+- **Lighting rig** (not on Light and phones): box trusses along both straights and round each loop, moving heads that point where their beams go, loudspeakers, pools of light on the infield; on the last lap the heads sweep in a wave, at most about a turn in five seconds, none blinks (`js/world/velodrome/rig.js`). The roof is a little brighter.
+- **Infield floor:** rolls and their seams, tyre marks, skids, scuffs, tape, uneven shine; in the broadcast picture it mirrors what stands on it.
+- **Band of light** along the finish straight: lap, clock, gap to your best lap, best, a workout's target; calls take the whole of it (`js/world/velodrome/band.js`).
+- **TV cameras:** eleven seconds after a finish before the summary opens, or as a camera of its own (pause menu, or the V key): ahead of you, beside the track, above, low beside the cranks; background soft on High (`js/world/velodrome/director.js`).
+- **Speed** (High, setting "Motion blur"): from 38 km/h what stands still streaks past, fully at 60; the Close camera widens by up to 5° and hums a few millimetres (`post.js` LENS, drawn only when wanted: no other world pays for it). Off with reduced motion.
+
 ## v1.169.0 — the velodrome: four faults mended (branch `velodrome-fixes-test`, 28 Dec)
 Owner's list after riding v1.167.0, and what was behind each:
 - "infield bleachers don't make a lot of sense": the round stand in the east loop and the steps along the bridge's ramps are gone (about 2,000 fans who looked at tents and cars). In their place a garden round the hub (tables, small trees, strings of lamps); along the ramps sponsors' boards and a clipped hedge.

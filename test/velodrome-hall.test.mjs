@@ -7,6 +7,9 @@ import { trackAt, surfaceAt, TRACK, LAP_M, BRIDGE_S } from '../js/velodrome/trac
 import { PENS, inPen, PEN_PITCH } from '../js/velodrome/pens.js';
 import { seats, LEVELS, NEAR_MAX, SLACK } from '../js/world/velodrome/crowd.js';
 import { SCREENS } from '../js/world/velodrome/hall.js';
+import { HEADS, TRUSSES, RIG } from '../js/world/velodrome/rig.js';
+import { bandWords } from '../js/world/velodrome/band.js';
+import { nextShot } from '../js/world/velodrome/director.js';
 import { ROWS } from '../js/world/velodrome/crowd-cards.js';
 
 test('the ring closes round the hall, always as far outside the track as it says', () => {
@@ -54,4 +57,16 @@ test('the great screens: clear of every fan with his arms up, of the roof, and o
 });
 test('a fan far off gets up in small steps: no photograph is far from the one before', () => {
   const way = [0, 4, 5, 6, 7, 8, 12, 13, 14, 16]; for (let i = 1; i < way.length; i++) { const a = ROWS[way[i - 1]], b = ROWS[way[i]]; assert.ok(b[0] - a[0] <= .21 && b[1] - a[1] <= .26 && b[0] >= a[0] && b[1] >= a[1]); }
+});
+// [28 Dec 2026, "2, 3, 4, 5, 6, 7 on this branch please"]
+test('the lighting rig: under the roof, over everyone, clear of the great screens and the giant bike', () => {
+  const S = seats(); for (const T of TRUSSES) for (let a = T.from; a <= T.to; a += 2) { const x = T.px + T.ax * a, z = T.pz + T.az * a; assert.ok(roofY(x, z) > RIG.y + RIG.half + .3, `roof at ${a}`); for (const p of S) if (Math.hypot(p.x - x, p.z - z) < 1.6) assert.ok(p.y + 2.4 < RIG.headY - .6); for (const q of SCREENS) assert.ok(Math.hypot(x - q.x, z - q.z) > q.w / 2 + 2); }
+  assert.ok(HEADS.length > 60 && HEADS.length < 130 && HEADS.filter((q) => q.beam).length < 56); assert.ok(RIG.ringR > 12);
+});
+test('the band of light: lap, clock, gap and best; a call takes all of it; a lap without a best has no gap', () => {
+  const w = bandWords({ band: { lap: '3 TO GO', clock: '0:41.2', gapS: -.31, best: '1:22.9' } }).map((q) => q.slice(0, 2).join(' ').trim()); assert.deepEqual(w, ['LAP 3 TO GO', '0:41.2', 'GAP −0.3', 'BEST 1:22.9']);
+  assert.equal(bandWords({ call: 'Last lap!', band: { lap: 'LAST' } }).length, 1); assert.ok(!bandWords({ band: { lap: '1', clock: '0:03.0', gapS: null, best: null } }).some((q) => q[0] === 'GAP'));
+});
+test('the television: never the same picture twice running, none from above under the bridge', () => {
+  let last = null; for (let k = 0, s = 0; k < 400; k++, s = (s + 77) % LAP_M) { const q = nextShot(s, last, k); assert.notEqual(q, last); if (q === 'over') assert.ok(Math.min(Math.abs(s - BRIDGE_S), s, LAP_M - s) >= 95); last = q; }
 });

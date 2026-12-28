@@ -27,7 +27,9 @@ import { trackAt, surfaceAt, bankAt, TRACK, LAP_M } from '../velodrome/track.js'
 import { LOWER, TUNNEL } from '../velodrome/ring.js';
 import { showFor, easeShow, nextFlash, SHOW } from '../velodrome/show.js';
 import { bigScreen, lapBoard, markings, pacerLights, powerTrail, dressing, lightShow, ARENA_KIT } from './velodrome-arena.js';   // [1.5.0]
-import { boards, barriers, bridge, portal, adSheet } from './velodrome/boards.js';
+import { boards, barriers, bridge, portal, adSheet, SELF } from './velodrome/boards.js';
+import { band } from './velodrome/band.js';
+import { Director } from './velodrome/director.js';
 import { stands, shell, floor, banners, SIDE, SCREENS } from './velodrome/hall.js';
 import { HallCrowd } from './velodrome/crowd.js';
 import { Infield } from './velodrome/infield.js';
@@ -64,6 +66,7 @@ export class VelodromeWorld {
     { const U = this.pic.m.final.uniforms; U.uAuto.value = 0; U.uExp.value = LOOK.exp; U.uSat.value = LOOK.sat; U.uCon.value = LOOK.con; U.uLo.value.fromArray(LOOK.lo); U.uHi.value.fromArray(LOOK.hi); }
     this.scene = new THREE.Scene(); this.scene.background = new THREE.Color('#05060a');
     this.camera = new THREE.PerspectiveCamera(60, 1, 0.3, 620);
+    this.director = new Director(this); this.pic.lens = this.qualityKey === 'high' && !MOBILE ? { streak: 0, focus: 5, aper: 0, rider: new THREE.Vector4() } : null;
     this.camTarget = new THREE.Vector3(); this._camInit = false; this.camKey = DEFAULT_CAMERA;
     // the hall's light: one high key for all the lamps (its shadow follows you), the hall itself mirrored into the shade
     setHall({ tints: [SIDE.finish.tint, SIDE.east.tint, SIDE.back.tint, SIDE.west.tint], tunnel: { ...LOWER, halfM: TUNNEL.halfM, halfW: TUNNEL.halfW, top: TUNNEL.top } }); setClimate(climateOf({}));
@@ -127,7 +130,9 @@ export class VelodromeWorld {
   setTimeOfDay() { this.timeKey = 'indoor'; }
   setQuality(key) { this.qualityKey = LEVEL[key] ? key : this.qualityKey; this.governor?.setQuality(this.qualityKey); const Q = LEVEL[this.qualityKey]; this.pic.noAO = !Q.ao; if (this.pic.samples !== Q.samples) { this.pic.samples = Q.samples; this.pic.free(); } this._resize(); }
   setGfx(g = {}) { this.gfx = { ...g }; this.governor?.setTarget(this.gfx.fps || 0); this.governor?.setForced(this.gfx.autoRes === false ? this.gfx.res : null); }
-  setCamera(key) { this.camKey = CAMERAS[key] ? key : DEFAULT_CAMERA; this._camInit = false; }
+  setCamera(key) { this.camKey = CAMERAS[key] ? key : DEFAULT_CAMERA; this._camInit = false; this.tvView = key === 'tv'; this.director.set(this.tvView); }
+  /** After a finish: the television's cameras for some seconds before the summary. → how many (0: none; js/app/offline-ui.js) */
+  finishShots() { if (this.director.mode === 'tv') return 4; this.director.finish(); return this.director.left; }
   start() { if (this.running || this.disposed) return; this.running = true; this._last = performance.now(); this._raf = requestAnimationFrame(this._frame); }
   stop() { this.running = false; cancelAnimationFrame(this._raf); }
   renderOnce() { const r = this.running; this.running = true; this._frame(performance.now()); this.running = r; cancelAnimationFrame(this._raf); }
@@ -182,13 +187,29 @@ export class VelodromeWorld {
     this._updateGhost(dt);
     this._updateRace(dt);
     this._updateArena(dt, src);
-    this._updateCamera(out.pos, out.flat, out.fwd, dt); this._updateLife();
+    { const D = this.director, A = D.mode ? D.aim(this.p * this.k, out.pos, src.speed || 0, Math.min(dt, .1)) : null; if (!A) this._updateCamera(out.pos, out.flat, out.fwd, dt); this._lens(A, src.speed || 0, dt, out); } this._updateLife();
     const rp = this.rider.group.position;
     const at = snapShadowBox(rp, this.sunDir, this.sun.shadow.camera.right, this.sun.shadow.mapSize.x, this._shadowAt ||= new THREE.Vector3());
     this._caveShade(rp); this.sun.position.copy(at).addScaledVector(this.sunDir, 60); this.sun.target.position.copy(at); this.sun.target.updateMatrixWorld();
     if (this._preload && this._frames % 4) return;
     this._draw();
     this.perf?.end(performance.now());
+  }
+  /** The lens: from some 38 km/h what stands still begins to streak past, fully at 60 (the setting "Motion blur"; the same at any frame rate: a shutter of a fortieth of a second); on the
+   *  television's cameras the rest goes soft (js/engine/post.js). A: the director's focus, or null on the usual camera. */
+  _lens(A, v, dt, out) {
+    const Z = this.pic.lens; if (!Z) return; const k = Math.max(0, Math.min(1, (v - 10.5) / 6.2)), fast = k * k * (3 - 2 * k), off = this.gfx.motionBlur === false || this.slow || still(), jump = this.director.cut || this._wasTv !== !!A; this._wasTv = !!A;
+    Z.streak = off || jump || dt <= 0 || dt > .2 ? 0 : Math.min(2.2, .025 / dt) * (A ? Math.max(fast, .5 * Math.min(1, v / 6)) : fast); Z.aper = A && !this.slow ? A.aper : 0; Z.focus = A?.focus ?? 5; Z.rider.set(out.pos.x, out.pos.y, out.pos.z, 1.15); this.fast = off ? 0 : fast;
+  }
+  /** The broadcast picture: who rides near you, drawn from under the boards, for the varnish to mirror (boards.js SELF). The boards are taken as flat where you are, square to the banking. */
+  _reflect() {
+    const w = this.pic.w >> 1, h = this.pic.h >> 1; if (!this.tv || this.slow || this.pic.noAO || w < 8) { SELF.uSelfOn.value = 0; return; }
+    if (!this._me || this._me.width !== w || this._me.height !== h) { this._me?.dispose(); this._me = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, samples: 2, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter }); this._mc = new THREE.PerspectiveCamera(); this._mc.layers.set(MIRRORED); this.scene.traverse((o) => { if (o.isLight) o.layers.enable(MIRRORED); }); }
+    if (this._frames % 15 === 1 || !this._mirrored) { this._mirrored = true; for (const q of [this.rider, this.pacer, ...(this.raceRiders?.pool || []).map((x) => x.model)]) q?.group?.traverse((o) => { if (o.isMesh && o.name !== 'rider-ground-shadow') o.layers.enable(MIRRORED); }); }
+    const s = this.p * this.k, a = surfaceAt(s - .6, -.5, {}), b = surfaceAt(s + .6, -.5, {}), d = surfaceAt(s, .7, {}), P = this._mp ||= { n: new THREE.Vector3(), o: new THREE.Vector3(), x: new THREE.Vector3(), y: new THREE.Vector3(), t: new THREE.Vector3(), up: new THREE.Vector3() }; P.x.set(b.x - a.x, b.y - a.y, b.z - a.z); P.y.set(d.x - a.x, d.y - a.y, d.z - a.z); P.n.crossVectors(P.y, P.x).normalize(); if (P.n.y < 0) P.n.negate(); P.o.set(d.x, d.y, d.z).addScaledVector(P.n, .012);
+    const c = this.camera, m = this._mc, side = P.t.copy(c.position).sub(P.o).dot(P.n); if (side < .1) { SELF.uSelfOn.value = 0; return; } c.updateMatrixWorld(); const flip = (v, dir) => v.addScaledVector(P.n, -2 * (dir ? v.dot(P.n) : v.dot(P.n) - P.o.dot(P.n)));
+    m.fov = c.fov; m.aspect = c.aspect; m.near = c.near; m.far = 60; m.position.copy(flip(P.x.copy(c.position))); P.up.set(0, 1, 0).applyQuaternion(c.quaternion); flip(P.up, true); m.up.copy(P.up); c.getWorldDirection(P.t); flip(P.t, true); m.lookAt(P.t.add(m.position)); m.updateProjectionMatrix(); m.updateMatrixWorld(); SELF.uSelfVP.value.multiplyMatrices(m.projectionMatrix, m.matrixWorldInverse);
+    const r = this.renderer, was = r.getRenderTarget(), sh = r.shadowMap.autoUpdate, bg = this.scene.background, cc = r.getClearColor(_col).clone(), ca = r.getClearAlpha(), tm = r.toneMapping; r.shadowMap.autoUpdate = false; r.toneMapping = THREE.NoToneMapping; this.scene.background = null; r.setClearColor(0x000000, 0); r.setRenderTarget(this._me); r.clear(); r.render(this.scene, m); r.setRenderTarget(was); r.setClearColor(cc, ca); this.scene.background = bg; r.shadowMap.autoUpdate = sh; r.toneMapping = tm; SELF.uSelf.value = this._me.texture; SELF.uSelfOn.value = 1;
   }
   /** Under the bridge only what is in the tunnel throws a shadow there (the barriers of the way overhead drew a stripe across it). */
   _caveShade(p) { const c = this.sun.shadow.camera, inside = Math.abs(p.x * LOWER.x + p.z * LOWER.z) < TUNNEL.halfM + 3 && Math.abs(p.x * LOWER.rx + p.z * LOWER.rz) < TUNNEL.halfW, near = inside ? 60 - (TUNNEL.ceiling - p.y) * this.sunDir.y : 20; if (Math.abs(c.near - near) > .5) { c.near = near; c.updateProjectionMatrix(); } }
@@ -243,7 +264,7 @@ export class VelodromeWorld {
   _updateArena(dt, src) {
     const A = this.arenaSrc, K = this.kit; if (!K) return; const step = Math.min(dt, .1), r = this.rider.group.position;
     K.lapBoard.tick(dt);
-    if (A && (this._frames % ARENA_KIT.screen.every) === 1) { try { const b = A.board?.() || {}; K.screen.draw(b, !!this.live?.replay); K.lapBoard.draw(A.lapBoard?.() || {}); K.portal.draw(b.big || 'BIKEFREE', b.gate || 'VELODROME', this.show.gala > .5); } catch (err) { this.log('3d', `Velodrome board: ${err.message}`, 'debug'); A.board = null; } }
+    if (A && (this._frames % ARENA_KIT.screen.every) === 1) { try { const b = A.board?.() || {}; K.screen.draw(b, !!this.live?.replay); K.band.draw(b); K.lapBoard.draw(A.lapBoard?.() || {}); K.portal.draw(b.big || 'BIKEFREE', b.gate || 'VELODROME', this.show.gala > .5); } catch (err) { this.log('3d', `Velodrome board: ${err.message}`, 'debug'); A.board = null; } }
     const pc = A?.pacer?.(); K.pacer.set(pc ? pc.pos * this.k : null);
     this._ridden = (this._ridden || 0) + Math.max(0, (src.speed || 0) * dt); K.trail.update(this.p * this.k, this._ridden, A?.trail?.() ?? null);
     // the light eases to what the session asks for
@@ -252,7 +273,7 @@ export class VelodromeWorld {
     this.lamp.color.set('#fff0d8').multiplyScalar(.35 + 3.4 * this.show.house); this.boards.uniforms.uLampOn.value = 1;
     this._cheerT = Math.max(0, (this._cheerT || 0) - dt); const roar = this._roarTo = this._cheerT > 0 ? 1 : want.mood === 'last' ? .72 : want.mood === 'test' ? 0 : .05 + .5 * (want.heat || 0); this.roar += Math.max(-step * .35, Math.min(step * .8, roar - this.roar));
     this._tunnel(step, r); this._follow(r, step); K.show.flash(step, () => nextFlash(want, { cheer: this._cheerT > 0, workout: !!now.workout || this._mood === 'spot', off: this.gfx.flashes === false || still() }), this.camera);
-    K.show.tick(step, this.show, this._cheerT > 0 ? 1 : 0); K.dress.tick(step); this._life = step;
+    K.show.tick(step, this.show, this._cheerT > 0 ? 1 : 0); K.dress.tick(step); K.band.tick(step); this._life = step;
   }
   /** The broadcast picture on a computer it is too much for: fewer than some 45 frames a second for most of eight seconds and the costly parts stand still, for this ride: the mirror and the live screens. */
   _watch(dt) { if (document.hidden || dt > .25 || this._preload || this.gfx?.fps === 30 || this._frames < 240) { this._late = 0; return; } this._late = Math.max(0, (this._late || 0) + (dt > .0222 ? dt : -dt * 1.5)); if (this._late < 8) return; this.slow = true; this.boards.still = true; if (this.live) this.live.still = true; this.log('3d', 'Velodrome: frames run slow, the broadcast picture eased', 'info'); }
@@ -283,27 +304,30 @@ export class VelodromeWorld {
     // (the camera's floor: the boards behind the rider — up the bridge's ramps, and the banking's)
     const floor = surfaceAt(this.p * this.k - K.back, RIDER_LANE, _a).y + K.ground;
     if (pos.y < floor) pos.y = floor;
-    if (Math.abs(this.camera.fov - K.fov) > .01) { this.camera.fov = K.fov; this.camera.updateProjectionMatrix(); }
+    // (faster: the view a little wider, for the cameras that do so on the road too)
+    const fov = K.fov + (K.speedFov || 0) * .5 * (this.fast || 0); this._fov = this._camInit ? this._fov + (fov - this._fov) * (1 - Math.exp(-Math.min(dt, .1) * 2.5)) : fov; if (Math.abs(this.camera.fov - this._fov) > .01) { this.camera.fov = this._fov; this.camera.updateProjectionMatrix(); }
     if (!this._camInit) { this.camera.position.copy(pos); this.camTarget.copy(look); this._camInit = true; this._chaseOff = null; }
     else lockedChase(this, riderPos, pos, look, dt, K.back, () => floor);
+    // (and the boards' hum in it: a few millimetres)
+    if (K.buzz && this.fast) { const q = this._buzz = (this._buzz || 0) + Math.min(dt, .05), e = K.buzz * .45 * this.fast; this.camera.position.y += e * (Math.sin(q * 71) * .6 + Math.sin(q * 113 + 1) * .4); this.camera.position.x += e * .5 * Math.sin(q * 89 + 2); }
     this.camera.lookAt(this.camTarget);
   }
-  _draw() { this._drewOnce = true; this.pic.render(this.scene, this.camera, this._frames / 60); this.boards?.seen(this.pic, this.camera); if (this.live) { try { this.live.tick(this._life || 1 / 60, this.p * this.k, this.want === 'last'); } catch (err) { this.log('3d', `Velodrome screens: ${err.message}`, 'error'); this.live.dispose(); this.live = null; } } }
+  _draw() { this._drewOnce = true; this._reflect(); this.pic.render(this.scene, this.camera, this._frames / 60); this.boards?.seen(this.pic, this.camera); if (this.live) { try { this.live.tick(this._life || 1 / 60, this.p * this.k, this.want === 'last'); } catch (err) { this.log('3d', `Velodrome screens: ${err.message}`, 'error'); this.live.dispose(); this.live = null; } } }
 
   // ---------- the arena ----------
   _build() {
     const low = this.qualityKey === 'low' || MOBILE, g = this.group, ads = this.ads = adSheet(), live = this.live = this.tv ? new Live(this) : null, scr = bigScreen({ live: live?.map }), solid = buildMaterial({ rough: .8, wash: .8, key: 'stand', house: .78 }), body = buildMaterial({ rough: .62, wash: .45, key: 'body' });
-    stands(g, solid); this.sheets = banners(g, { low }); this.lamp = shell(g, { low }).lamp; g.add(floor(ads));
+    stands(g, solid); this.sheets = banners(g, { low }); this.lamp = shell(g, { low }).lamp; g.add(floor(ads, { tv: this.tv }));
     const T = this.boards = boards({ low, ads, tv: this.tv, screens: SCREENS.map((q) => ({ ...q, map: scr.map })) }); g.add(T.mesh, this._barrier = barriers(ads)); if (low) this._barrier.castShadow = false;   // (Light and phones: the riders' shadows alone)
     const B = new Build(); bridge(B); g.add(B.mesh(body, 'velodrome-bridge'));
     this.crowd = new HallCrowd(g, { quality: low ? 'low' : this.qualityKey, renderer: this.renderer }); this.infield = new Infield(g, ads, { quality: low ? 'low' : this.qualityKey, loadRider }); if (this.infield.ready) { this._cars = 'loading'; this.infield.ready.then(() => { this._cars = 'ok'; }); }
     // [1.5.0] the arena's kit: markings, the screens, the lap board, the pacer lights, the power trail, flags and banners; the show's light
-    const lb = lapBoard(), pl = pacerLights(), trail = powerTrail(), dress = dressing(), show = lightShow({ low }), gate = portal(); this.kit = { screen: scr, lapBoard: lb, pacer: pl, trail, dress, show, portal: gate };
-    g.add(markings(), scr.group, lb.group, pl.mesh, trail.mesh, dress.group, show.group, gate.mesh); dress.set({}); this._solid = [solid, body];
+    const lb = lapBoard(), pl = pacerLights(), trail = powerTrail(), dress = dressing(), show = lightShow({ low }), gate = portal(), strip = band(SIDE.finish.tint); this.kit = { screen: scr, band: strip, lapBoard: lb, pacer: pl, trail, dress, show, portal: gate };
+    g.add(markings(), scr.group, lb.group, pl.mesh, trail.mesh, dress.group, show.group, gate.mesh, strip.mesh); dress.set({}); this._solid = [solid, body];
   }
 
   dispose() {
-    this._kitOff?.();
+    this._kitOff?.(); this._me?.dispose(); SELF.uSelfOn.value = 0;
     this.stop(); this.disposed = true;
     this._ro?.disconnect();
     this.pic?.dispose(); this.env?.dispose(); this.crowd?.dispose(); this.infield?.dispose(); this.boards?.dispose(); this.ads?.dispose(); this.sheets?.dispose(); this.live?.dispose(); inView.frame(null);
@@ -314,6 +338,7 @@ export class VelodromeWorld {
   }
 }
 const still = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+const MIRRORED = 5, _col = new THREE.Color();   // (the layer of whoever the varnish mirrors)
 const _a = {}, _b = {}, _c = {}, _t = {};
 
 /** Out of the tunnel and up to the line the wave runs far ahead of you: the roar of the finish straight. */
