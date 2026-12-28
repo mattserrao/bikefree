@@ -215,3 +215,5 @@ import { ASTURIAN_KINDS } from './asturian-trees.js';
 Object.assign(KINDS, ASTURIAN_KINDS);   // [angliru treatment, 26 Dec 2026] (Asturias in September, by name only: asturian-trees.js)
 import { CEYLON_KINDS } from './ceylon-trees.js';
 Object.assign(KINDS, CEYLON_KINDS);      // [nuwaraeliya treatment, 26 Dec 2026] (the tulip tree of Ceylon's hill roads, by name only)
+import { HOLLOW_KINDS, HOLLOW_FORMS, HOLLOW_BARK, HOLLOW_CROWNS } from './hollow-trees.js';
+Object.assign(KINDS, HOLLOW_KINDS); Object.assign(FORMS, HOLLOW_FORMS); Object.assign(BARK_MORE, HOLLOW_BARK); Object.assign(CROWNS_MORE, HOLLOW_CROWNS);      // [sleepy hollow, 28 Dec 2026] (bare trees of late October, by name only)

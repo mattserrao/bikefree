@@ -1,6 +1,6 @@
 // The full moon rising at dusk, opposite the last of the sun: a disc in the sky with its seas and a soft glow, behind the clouds; what mirrors the scene mirrors it too. [uyuni treatment, 24 Dec 2026]
 //
-//   routes.js  moon: { fromM, toM: over which stretch of the ride it rises, az: compass bearing, el: [from, to] degrees, size: how wide, degrees, glow, bright: its disc this many times as bright [sleepy hollow] }
+//   routes.js  moon: { fromM, toM: over which stretch of the ride it rises, az: compass bearing, el: [from, to] degrees, size: how wide, degrees, glow, bright: its disc this many times as bright, sun: true: it stands where the night's light comes from, and nowhere before that [sleepy hollow] }
 //   const M = new Moon(world, cfg)      M.frame() before the picture · M.dispose()
 import * as THREE from '../../vendor/three.js';
 import { G, COMMON } from './lit.js';
@@ -19,6 +19,6 @@ export class Moon {
           gl_FragColor = vec4(c * a + g * (1. - a), a); }` });
     this.mesh = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), m); this.mesh.name = 'Engine moon'; this.mesh.frustumCulled = false; this.mesh.renderOrder = -4; this.mesh.visible = false;
   }
-  frame() { const w = this.w, C = this.cfg, s = w.s || 0, k = Math.max(0, Math.min(1, (s - C.fromM) / (C.toM - C.fromM))), on = w.lookKey2 === 'own' && k > 0; this.mesh.visible = on; if (!on) return; const el = (C.el[0] + (C.el[1] - C.el[0]) * k) * Math.PI / 180, az = C.az * Math.PI / 180; this.u.uAt.value.set(Math.sin(az) * Math.cos(el), Math.sin(el), -Math.cos(az) * Math.cos(el)); this.u.uOn.value = Math.min(1, k * 12); }
+  frame() { const w = this.w, C = this.cfg, s = w.s || 0, k = Math.max(0, Math.min(1, (s - C.fromM) / (C.toM - C.fromM))), on = w.lookKey2 === 'own' && k > 0; this.mesh.visible = on; if (!on) return; if (C.sun) { const n = w.look2.night || 0; this.mesh.visible = n > .02; this.u.uAt.value.copy(w.sunDir); this.u.uOn.value = Math.min(1, n * 1.4); return; } const el = (C.el[0] + (C.el[1] - C.el[0]) * k) * Math.PI / 180, az = C.az * Math.PI / 180; this.u.uAt.value.set(Math.sin(az) * Math.cos(el), Math.sin(el), -Math.cos(az) * Math.cos(el)); this.u.uOn.value = Math.min(1, k * 12); }
   dispose() { this.mesh.geometry.dispose(); this.mesh.material.dispose(); this.mesh.removeFromParent(); }
 }

@@ -3731,10 +3731,10 @@
     "eleSmoothM": 14,
     "stats": {
       "total": 19880,
-      "ascent": 163.11512730216776,
+      "ascent": 163.71512730216773,
       "turnS": 9940,
       "oneWay": {
-        "ascent": 72.11560031172759
+        "ascent": 72.41560031172757
       },
       "stageRoute": true
     },
