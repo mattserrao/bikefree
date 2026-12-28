@@ -17,7 +17,7 @@ test('twenty-four bends, and no two legs touch', () => {
 });
 test('new in the engine, off everywhere else', () => {
   assert.ok(SCENE_FIELDS.mailCoach);
-  for (const f of readdirSync(new URL('../routes/scenes/', import.meta.url)).filter((f) => /^[a-z0-9]+\.json$/.test(f) && f !== 'tremola.json')) assert.ok(!/"mailCoach"/.test(file(`routes/scenes/${f}`)), f);
+  for (const f of readdirSync(new URL('../routes/scenes/', import.meta.url)).filter((f) => /^[a-z0-9]+\.json$/.test(f) && f !== 'tremola.json' && f !== 'hardknott.json')) assert.ok(!/"mailCoach"/.test(file(`routes/scenes/${f}`)), f);
   for (const [id, o] of Object.entries(ENGINE_ROUTES)) if (id !== 'tremola') assert.ok(!o.road?.puddles, id); assert.ok(ENGINE_ROUTES.tremola.road.puddles > 0);
 });
 test('nothing past the line', () => { for (const f of ['mailCoach', 'cattleDrove', 'terraceWalls', 'glances']) for (const q of S[f] || []) assert.ok(q.fromM >= 0 && q.toM <= END && q.fromM < q.toM, `${f} ${q.fromM}`); });

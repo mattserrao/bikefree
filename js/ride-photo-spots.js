@@ -8,5 +8,5 @@ export const KEY_SPOTS = {"bigsur":15480,"goingtothesun":17570,"roubaix":21690,"
   "snaefell":14800,"paine":12800,"chalten":16570,"castillo":9325,"centralpark":560,"amalfi":10420,"tourmalet":18576,"flanders":18600,"transfagarasan":26970,"icefields":16960,
   "hunza":26250,"songkul":30160,"nuwaraeliya":8580,"jebeljais":19560,"denali":17680,"kotor":15060,"pghoakland":10760,"patios":3290,"teide":21385,"masca":4880,
   "timanfaya":17850,"lemmon":16045,"ninhbinh":7150,"haivan":18210,"mapileng":13600,"hanoi":17200,"vik":440,"dynjandi":21900,"jokulsarlon":19230,"hellsgate":7550,
-  "iten":27400,"kigali":12640,"giants":15268,"rio":4400,"rastro":14920,"hardknott":16400,"bealach":17250,"london":1230,"linncove":21450,"skaneateles":20600,
+  "iten":27400,"kigali":12640,"giants":15268,"rio":4400,"rastro":14920,"hardknott":19280,"bealach":17250,"london":1230,"linncove":21450,"skaneateles":20600,
   "eriecanal":2660,"buttevalley":8100};

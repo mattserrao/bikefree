@@ -4905,7 +4905,7 @@ Second route of the list. One session, no subagents. Scripts: `tools/london/` (g
 - **New, off unless a scene asks:** `iceBreaks`, `groundMesh.abreast` (no land through the walls of steep stacked legs), `iceTongues[].fineM`, `crackK`, `bandK`, `raceDay.kom[].arch: false`. Black-nosed sheep, marmots, broken granite and a cattle grid in `tools/furka/street_kit.py`.
 - Review 22/30 before its fixes, own score 27/30 after them. **Left:** the falling ice stands out little from the wall behind it, the brook at km 4.9 looks a bit flat, 1.2 km without anything large in the ride check (it does not count the walls).
 
-## v1.173.0 — the ride photo on every map *(branch `ride-photo-all-test`, 28 Dec)*
+## v1.174.0 — the ride photo on every map *(branch `ride-photo-all-test`, 28 Dec)*
 
 - Owner: "Roll this feature out to all maps; a key shot exports from a prefixed area … Add “bikefree” text and logo to the bottom right." His choices: a new simple bike mark, no photo for a ride that stops before the key spot, always 4:5 upright, and the mark on riders' own screenshots too.
 - **One key spot a route, without work per route:** `npm run routes:build` writes `js/ride-photo-spots.js` from the menu pictures' spots (`tools/menu-pictures.json`); 30 routes name a better one in `tools/ride-photos.json`. A new route has its photo with its menu picture. The photo is named after the sight the camera turns to there (the scene's `glances`). Côte des Brumes: 12 places on its roads, at least one on each of its 20 rides. Endless: each new land. Velodrome: the finishing straight, from the second lap. Isla Ceniza: the black coast. Pittsburgh keeps its list of views.
@@ -4951,6 +4951,16 @@ Owner: "Create a performance-test branch and work on your suggested fixes 1-4", 
 - The velodrome is unchanged: nothing of 1–4 gave more than noise there but fewer samples, and it draws at about 140 fps uncapped.
 - `tools/perf/ab.html`: two versions side by side on a real graphics card, drawn in turns, uncapped, with the picture compared.
 - Numbers: Project doc claude/performance-test-results-2026-12-28.md. Not checked: a ride by eye, the Windows PC, a phone.
+
+## v1.173.0 — Hardknott, second round *(branch `treat-hardknott-second-test`)* ✅
+**Goal:** the steepest road in England looks steep and wild: rocky fells, late September, hairpins one can read from the valley.
+- [x] Fells steeper, with 200 sculpted crags, scree and rust-red bracken (`tools/hardknott/steep.py`, `rock_kit.py`, `paint.py`; build: `tools/hardknott/build.sh`); road, distance, climbs and segments stay
+- [x] Every leg of the hairpins on a pale dry-stone wall; a shower crosses the valley and leaves a rainbow over them; three old cars climb ahead of the rider
+- [x] The Roman fort whole again and a cohort marching out; becks in beds of their own; waterfall, slate quarry, charcoal burner, Eskdale's show
+- [x] Boot with its station and a steam train that arrives with the rider, Hardknott and the Scafells behind
+- [x] New, off unless a scene asks: `marchingColumn`, `mailCoach` keys `keys`, `climbs`, `gloss`, `streams[].cutM`, `ground.fell.rust`, trees `sept…`. On every route with Britain's beck stones: no more white glare on them
+- [x] Independent review 25/30 before its points were fixed (was 19)
+- Not checked: real motion, frame rate, sound, a real phone. Phones still show summer planting
 
 ## v1.168.0 — Twelve Apostles, second round *(branch `treat-apostles-test`)* ✅
 **Goal:** the weakest route of the review round (17/30) made worth riding: cliffs and sea at the road, late sun into sunset.
