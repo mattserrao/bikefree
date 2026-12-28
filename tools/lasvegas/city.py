@@ -61,7 +61,7 @@ def lay():
     OPEN.append(Polygon([tuple(off(560, 8)), tuple(LANTERN + (-34, 20)), tuple(LANTERN + (34, 20)), tuple(off(1420, 16)), tuple(off(900, 14))])); OPEN.append(rd.strip(1430, 1700, 6, 24))      # (from Backstage; and where the camera swings out on the right)
     OPEN.append(Polygon([tuple(off(m, -6)) for m in np.arange(1436, 1690, 10)] + [tuple(LANTERN)])); OPEN.append(Polygon([tuple(off(m, -6)) for m in np.arange(2094, 2250, 10)] + [tuple(LANTERN)])); OPEN.append(Polygon([tuple(off(m, -6)) for m in np.arange(1880, 1980, 10)] + [tuple(LANTERN)]))
     # ---- the start: garages on the right, stands before and after, the left open to the skyline
-    for i in range(25): m = END - 236 + 9 * i; block(f'ct_pit{i % 4}', m, 13.5, 0)
+    for i in range(25): m = END - 236 + 9 * i; block(f'ct_pit{i % 4}', m, 13.5, 0); PLAZA.extend({'x': (q := rd.xz(*off(m + e, dd)))[0], 'z': q[1], 'y': round(height(m) + .16, 2), 'yaw': round(math.atan2(-right(m)[0], right(m)[1]) + R.uniform(-.8, .8), 2), 'clip': R.choice(['cheer', 'idle', 'chat', 'look'])} for e, dd in ((R.uniform(-3.4, -1), 12.6), (R.uniform(1, 3.4), 12.2)) if R.random() < .75)
     block('ct_gantry', 0, 0, 0, 'back'); TAKEN.pop(); n['stands'] = stands(5936, 6090, -9.4) + stands(18, 108, 9.6) + stands(196, 262, 9.6) + stands(400, 520, 9.6) + stands(1560, 1680, 9.6) + stands(1700, 1790, 9.6) + stands(2872, 3036, -9.6) + stands(2980, 3056, 9.6) + stands(4936, 5012, -9.6)
     # ---- the square by the finish: beds of light, palms, people, and an arc of stands that looks back at the line; over it the lantern and the skyline stay open
     F0 = off(60, 0); br = lambda deg, r: F0 + r * np.array((math.sin(math.radians(deg)), math.cos(math.radians(deg)))); y0 = height(100) + .12; STAND[0] += 1

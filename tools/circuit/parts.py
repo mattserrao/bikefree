@@ -22,7 +22,12 @@ def seats(R, n=20): return [(-W / 2 + .4 + (W - .8) * (i + .5) / n + R.uniform(-
 def pit(m, far, k=0, wall='#f2ece0', trim='#c83c34', floor='#5a5e64', kit=('#e8743c', '#46b8b0', '#4a6cb0', '#d8a83c')):
     """a garage 9 m wide, filled: a bicycle on its stand, wheels on the wall, a bench of tools, crates; a balcony and windows over it"""
     w, H, D = 9.0, 4.0, 7.0; c = kit[k % len(kit)]; [m.box(s * (w / 2 - .25), 0, .2, .5, H, .5, wall) for s in (-1, 1)]; m.quad((w / 2, .03, 0), (-w / 2, .03, 0), (-w / 2, .03, D), (w / 2, .03, D), floor, .06); m.F(-w / 2, w / 2, 0, H, D, '#b8b2a8', .22); m.F(-w / 2 + .3, w / 2 - .3, 2.9, 3.4, D - .02, c, .4)
-    for s in (-1, 1): x = s * (w / 2 - .02); a, b = (0, D)[::-s]; m.quad((x, 0, a), (x, 0, b), (x, H, b), (x, H, a), '#a8a298', .18, both=True)
+    for s in (-1, 1):
+        x = s * (w / 2 - .02); a, b = (0, D)[::-s]; m.quad((x, 0, a), (x, 0, b), (x, H, b), (x, H, a), '#5c6474', .12, both=True)
+        i_ = x - s * .03; W = lambda z0, z1, y0, y1, col, g=.16, d=0: m.quad(*[(i_ - s * d, y, z) for y, z in ((y0, z0), (y0, z1), (y1, z1), (y1, z0))], col, g, both=True)      # (a side wall is what a rider sees most of: a broad band of the team's colour, jerseys on pegs, wheels, a lit board)
+        W(.3, D, 0, 1.15, c, .14); W(.3, D, 1.15, 1.24, '#f4ead8', .3); W(.6, 2.5, 2.35, 3.45, '#ffe2ae', .8, .02)
+        for j in range(5): z = 3.0 + .72 * j; q = kit[(k + j) % 4]; W(z, z + .44, 1.75, 2.35, q, .22, .04); W(z - .14, z + .58, 2.15, 2.35, q, .22, .04)
+        for j in range(0 if far else 2): [m.box(i_ - s * .10, 1.02 + .33 * math.sin(a), 1.1 + .85 * j + .33 * math.cos(a), .06, .10, .10, '#1f2226') for a in np.linspace(0, 5.76, 12)]
     m.quad((-w / 2, H, 0), (w / 2, H, 0), (w / 2, H, D), (-w / 2, H, D), '#ffeccc', .5); m.box(0, H, -.1, w, .7, 1.0, trim); m.F(-w / 2, w / 2, H + .7, H + 5.2, .3, wall, .05); m.box(0, H + .7, -.75, w, .9, .08, tint(wall, .9)); m.box(0, H + 5.2, .1, w, .4, 1.6, trim)
     for x in (-3, 0, 3): m.F(x - 1.2, x + 1.2, H + 1.1, H + 3.9, .24, '#ffe0b0' if (x + k) % 2 else '#4a5a66', .6 if (x + k) % 2 else 0, .4)
     m.box(-2.8, 0, 5.6, 2.4, .95, 1.0, '#4a4e56'); m.box(-2.8, .95, 5.7, 2.2, .3, .6, c, .2)

@@ -22,7 +22,7 @@ const WORLD = `(vec4(-vViewPosition - viewMatrix[3].xyz, 0.) * viewMatrix).xyz`;
 
 /** What stands over a wet road, upside down in it: drawn out toward the eye and soft where the asphalt is rough, clear in the puddles; stronger the flatter one looks. */
 /** [lasvegas] cityBlocks.mirror.view.soft: read from the picture's smaller copies */
-const softly = (s) => s.replace('texture2D(uRmT, ', 'textureLod(uRmT, ').replace('.002, .998))', '.002, .998), mix(2.8, .9, pk))');
+const softly = (s) => s.replace('i < 7; i++) { float f = float(i) - 2.5 + mj', 'i < 13; i++) { float f = (float(i) - 5. + mj) * .5').replace('texture2D(uRmT, ', 'textureLod(uRmT, ').replace('.002, .998))', '.002, .998), mix(2.0, .7, pk))');
 const MIRROR = /* glsl */`
           if (uRmK > 0.) { vec4 rq = uRmM * vec4(slP, 1.); vec2 ru = rq.xy / rq.w; float pk = smoothstep(.35, .85, bfPoolK), fr = uRmK * smoothstep(.05, .6, bfDampK) * (.07 + .78 * pow(1. - up, 2.4)) * mix(.62, 1., pk), sp = mix(.0150, .0030, pk); vec2 jr = vec2(dot(bfDampN, side), dot(bfDampN, d)) * mix(vec2(.055, .20), vec2(.012, .03), pk); vec4 mc = vec4(0.); float ws = 0.;
             float mj = fract(52.9829189 * fract(dot(floor(gl_FragCoord.xy), vec2(.06711056, .00583715)))); for (int i = 0; i < 7; i++) { float f = float(i) - 2.5 + mj, g = exp(-f * f * .09); mc += min(texture2D(uRmT, clamp(ru + jr * (1. + .25 * f) + vec2(sin(f * 2.4) * sp * .42, -f * sp), .002, .998)), vec4(3.)) * g; ws += g; } mc /= ws; mc.rgb = min(mc.rgb, vec3(3.)); outgoingLight = outgoingLight * (1. - clamp(mc.a, 0., 1.) * fr) + mc.rgb * fr; }`;
