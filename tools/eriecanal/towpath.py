@@ -12,16 +12,16 @@ def apply(S, api):
     for k in range(29): it('quay', 1998 + k * 10, 'left', 7.7, y=round(WATER + .62, 2), foot=False)
     boat('boatband', 2064); boat('boatpumpkin', 2100); boat('boatpacket', 2142); boat('boathay', 2184); boat('boatpumpkin', 2262, 16.6); boat('boathay', 2020, 16.8)
     for k, m in enumerate(range(2006, 2166, 15)): it(('stallpie', 'stallcider', 'stalltoy', 'stallpumpkin')[k % 4], m, 'right', 8.4 + .5 * (k % 2))
-    for m in range(2002, 2290, 24): it('flagline', m, 'left', 6.0); it('flagline', m + 12, 'right', 5.9)
+    for m in range(2002, 2290, 12): it('flagline', m, 'left' if (m - 2002) // 48 % 2 == 0 else 'right', 6.0)
     it('mule', 2232, 'right', 8.2, rot=-25); it('mule', 2238, 'right', 9.0, rot=10); it('hayrack', 2256, 'right', 13, rot=15); it('stallpie', 2280, 'right', 9.0); it('stallcider', 2336, 'right', 9.0); [it('bench', m, 'right', 7.0) for m in (2172, 2216, 2300)]; [it('porchdress', m, 'right', 7.4) for m in (2180, 2212, 2320)]; it('flagpole', 2170, 'right', 11)
     for m, l, r in ((2372, 14, 10), (2386, 22, 60), (2400, 12, 100), (2414, 28, 30)): it('goldbale', m, 'right', l, rot=r, scale=1.15)
     # 2 the pumpkin regatta: a string of buoys, a dozen paddlers in hollow pumpkins
     for k in range(14): on(('pumpkinracer', 'pumpkinracerb')[k % 2], 2690 + k * 9.5, (10.4, 13.2, 16.0)[(k * 2) % 3] + .4 * (k % 2), rot=90 + (k * 29) % 34 - 17)
     [on('rowers', m, l, rot=r) for m, l, r in ((2650, 12, 80), (2852, 15, 96), (3080, 13, 88), (3340, 12, 84))]; it('landing', 3182, 'left', 8.4, y=round(WATER + .5, 2), rot=0, foot=False); it('landing', 2900, 'left', 8.4, y=round(WATER + .5, 2), foot=False)
-    for m in range(2668, 2840, 24): it('flagline', m, 'right', 6.0)
+    for m in range(2668, 2840, 12): it('flagline', m, 'right', 6.0)
     for a, b in ((2500, 2660), (2846, 3400)): edge(it, 'postfence', a, b, 'right', 7.6)
     [it('shocks', m, 'right', l) for m, l in ((2446, 14), (2466, 24), (2492, 15), (2516, 28), (2540, 15), (2562, 24), (2590, 14), (2618, 30), (3010, 16), (3036, 26), (3064, 15))]; [it('pumpkinfield', m + 6.1 * i, 'right', 10.5 + 3.1 * j, foot=False) for m in (2880,) for i in range(17) for j in range(5)]; it('scarecrow', 2930, 'right', 13); it('scarecrow', 2966, 'right', 20)
-    for m in range(3230, 3420, 11): it('cattails', m, 'left', 8.6 + (m % 3) * .3, y=round(WATER, 2), foot=False)
+    for m in range(3230, 3410, 11): it('cattails', m, 'left', 8.6 + (m % 3) * .3, y=round(WATER, 2), foot=False)
     # 3 the low bridge
     it('lowbridge', LOW, 'right', 0, y=round(W.ele(LOW), 2), foot=False)
     # 4 the lock

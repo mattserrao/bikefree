@@ -14,9 +14,9 @@ def field(it, a, b, sd, n, l0, asset, step=6.1, deep=3.05, skip=()):
             m += step
 
 
-def crossing(it, m):      # the railway: rails square across, a white cross on each side
+def crossing(it, m):      # the railway: rails square across, a white cross on each side. The line is level with the planks all along: laid piece by piece on the ground it went in steps
     it('railcross', m, 'right', 0, y=round(way().ele(m) + .11, 3), foot=False)
-    for sd in ('left', 'right'): [it('rails', m, sd, 4.6 + 12 * k, up=.22, foot=False) for k in range(16)]
+    for sd in ('left', 'right'): [it('rails', m, sd, 4.6 + 12 * k, y=round(way().ele(m) - .155, 3), foot=False) for k in range(16)]
     it('crossbuck', m - 7, 'right', 5.4, face='along', rot=180); it('crossbuck', m + 7, 'left', 5.4, face='along')
 
 

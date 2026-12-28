@@ -68,7 +68,7 @@ export function planHomes(cfg, { frameAt, index, dist, heightAt = () => 0, build
   /** what stands round a house: u along its front from the middle, v out from the front */
   /** [route audit, 23 Dec 2026] a length of wall or fence goes with the land: its rise per metre along it, and the ground at its middle (laid level, the uphill end lay in the earth: loose slabs in a field) */
   const along = (x, z, rot, w) => { const cx = Math.cos(rot) * w / 2, cz = -Math.sin(rot) * w / 2, a = heightAt(x - cx, z - cz), b = heightAt(x + cx, z + cz); return { lean: Math.max(-.6, Math.min(.6, (b - a) / w)), y: (a + b) / 2 }; };
-  const thing = (h, asset, u, v, turn = 0, gap = .05, road = .5) => { if (!asset) return null;
+  const thing = (h, asset, u, v, turn = 0, gap = .05, road = cfg.yardRoadM ?? .5) => { if (!asset) return null;
     const c = Math.cos(turn), s = Math.sin(turn), rx = -h.fz, rz = h.fx, x = h.x + rx * u + h.fx * v, z = h.z + rz * u + h.fz * v, fx = h.fx * c + rx * s, fz = h.fz * c + rz * s, a = M[asset], flat = asset.endsWith('huella');
     const r = flat ? rect(x, z, fx, fz, a.w, a.d) : rect(x, z, fx, fz, a.w, a.d, true); if (onRoad(r, flat ? -1 : road) || !free(r, gap)) return null;
     const g = ground(r); if (flat && g.hi - g.lo > .35) return null; if (cfg.yardFlat && (g.hi - g.lo > cfg.yardFlat || Math.abs(heightAt(x, z) - h.y) > cfg.yardFlat)) return null;      // [km18 treatment, 24 Dec 2026] (no gate, wall or shed of a yard on the bank below its house)
