@@ -12,12 +12,14 @@ import * as THREE from '../../../../vendor/three.js';
 const MARGIN = 4;   // metres added to every radius: the shadow a figure casts into view, and a frame of turning
 
 class InView {
-  constructor() { this.on = false; this.fr = new THREE.Frustum(); this.pv = new THREE.Matrix4(); this.s = new THREE.Sphere(); this.cam = new THREE.Vector3(); this.dir = new THREE.Vector3(0, 0, -1); }
+  constructor() { this.on = false; this.minAspect = 0; this.fr = new THREE.Frustum(); this.pv = new THREE.Matrix4(); this.s = new THREE.Sphere(); this.cam = new THREE.Vector3(); this.dir = new THREE.Vector3(0, 0, -1); }
   /** Once a frame, before the sims tick. Pass null to switch the test off (everything drawn). */
   frame(camera) {
     if (!camera || !camera.projectionMatrix) { this.on = false; return this; }
     camera.updateMatrixWorld();
-    this.fr.setFromProjectionMatrix(this.pv.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+    // (minAspect: as if the picture were at least this wide — a photo about to be taken wider than an upright phone's screen, js/app/photo-shot.js)
+    this.pv.copy(camera.projectionMatrix); if (camera.aspect < this.minAspect) this.pv.elements[0] *= camera.aspect / this.minAspect;
+    this.fr.setFromProjectionMatrix(this.pv.multiply(camera.matrixWorldInverse));
     this.cam.setFromMatrixPosition(camera.matrixWorld); camera.getWorldDirection(this.dir);
     this.on = !globalThis.BF_NO_LIFE_CULL;
     return this;
