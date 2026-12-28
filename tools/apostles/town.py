@@ -12,6 +12,7 @@ def apply(S, api):
     # gardens: grass between the houses, not bare earth, white fences along the plots
     S['pavedTown'] = [{'lat': W.at(17200, 60)[0], 'lon': W.at(17200, 60)[1], 'r': 3}]
     P += [api['put']('au_fence', m, sd, 14.5, clearM=2, unlessBuilt=2) for a, b, sd in ((17290, 17345, 'right'), (17362, 17402, 'right'), (17470, 17530, 'left'), (17550, 17590, 'left'), (17480, 17540, 'right'), (17590, 17640, 'right'), (17640, 17690, 'left')) for m in range(a + 5, b, 10)]
+    S['treeRows'] = S['treeRows'] + [api['row'](a, b, l, sd, ('redgum0', 'redgum1'), 13, scale=.55) for a, b, l, sd in ((17292, 17350, 20, 'right'), (17475, 17530, 20, 'left'), (17590, 17640, 19, 'right'))]
     # the map's houses that stood where the bay and its beach now lie (tools/drop_houses.py takes them out)
     S['places']['none'] = [[*spot(b, r), q] for b, r, q in ((250, 75, 50), (232, 110, 50), (212, 130, 45), (215, 200, 60), (228, 230, 60), (226, 300, 60), (250, 150, 50), (268, 110, 40), (275, 160, 45), (281, 209, 30), (203, 195, 40), (200, 141, 30), (206, 87, 22), (221, 67, 25))] + [[*W.at(m, -r), q] for m, r, q in ((17505, 182, 42), (17566, 187, 34), (17598, 194, 30))]
     S['treeRows'] = S['treeRows'] + [{'ring': [list(spot(b, r)), list(spot(b, r + 9)), list(spot(b + 9 * 57 / r, r + 9)), list(spot(b + 9 * 57 / r, r))], 'species': ['norfolk0', 'norfolk1'], 'spacingM': 8, 'edgeM': .5, 'scale': .85} for b, r in ((222, 78), (281, 92), (286, 130))]

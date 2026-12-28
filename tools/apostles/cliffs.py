@@ -11,7 +11,7 @@ from apostles.way import Way
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); NOTE = 'tools/apostles/cliffs.py'
 ST = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((np.asarray(x, float) - a) / (b - a), 0, 1))
 SET = 8.      # (the ground's own edge lies so far behind the wall that rock_kit.py puts before it)
-GAPS = [1560, 1960, 2330, 2700, 3060, 3390, 3720, 4060]      # (where the dunes open on the beach)
+GAPS = [1560, 1960, 2270, 2620, 3010, 3390, 3720, 4060]      # (where the dunes open on the beach)
 
 
 def roll(x, z): return .9 * np.sin(x / 61 + z / 97) + .6 * np.sin(x / 23 - z / 37 + 1.3) + .4 * np.cos(x / 17 + z / 13)
@@ -19,12 +19,12 @@ def roll(x, z): return .9 * np.sin(x / 61 + z / 97) + .6 * np.sin(x / 23 - z / 3
 
 def dune(m, r, x, z):
     """the dunes' height over the road, r metres left of it"""
-    gap = np.max([np.exp(-((m - g) / 62) ** 2) for g in GAPS], 0); k = 1 - .97 * np.clip(gap * 1.25, 0, 1); crest = 5.2 + 2.4 * np.sin(m / 47.) + 1.6 * np.sin(m / 19. + 2); return k * (crest * np.exp(-((r - 36) / 13) ** 2) + .72 * crest * np.exp(-((r - 62) / 11) ** 2) + .5 * roll(x * 2, z * 2) * ST(16, 28, r)) - 1.3 * ST(14, 60, r) * (1 - k)
+    gap = np.max([np.exp(-((m - g) / 80) ** 2) for g in GAPS], 0); k = 1 - .97 * np.clip(gap * 1.25, 0, 1); crest = 5.2 + 2.4 * np.sin(m / 47.) + 1.6 * np.sin(m / 19. + 2); return k * (crest * np.exp(-((r - 36) / 13) ** 2) + .72 * crest * np.exp(-((r - 62) / 11) ** 2) + .5 * roll(x * 2, z * 2) * ST(16, 28, r)) - 1.3 * ST(14, 60, r) * (1 - k)
 
 
 def land(m, r, road, x, z, L, i, d):
     """how high the land lies between the road and the edge"""
-    c, dn, tn = L['cliff'][i], L['dune'][i], L['town'][i]; top = road - .5 - .40 * np.clip(r - 7.5, 0, 17) * ST(7, 17, r) - .5 * ST(18, 34, r) + .026 * np.clip(r - 40, 0, 160) + .9 * roll(x, z) * ST(22, 50, r); top = np.maximum(top, 9 + roll(x, z))
+    c, dn, tn = L['cliff'][i], L['dune'][i], L['town'][i]; top = road - .5 - .40 * np.clip(r - 7.5, 0, 17) * ST(7, 17, r) - .5 * ST(18, 34, r) + .026 * np.clip(r - 40, 0, 160) + .9 * roll(x, z) * ST(22, 50, r) - 5.5 * np.exp(-((m - 12500) / 75) ** 2) * ST(11, 24, r); top = np.maximum(top, 9 + roll(x, z))
     low = road - .4 + dune(m, r, x, z); foot = np.maximum(L['foot'][i], 1); beach = .05 + 3.0 * np.clip(d / foot, 0, 1) ** 1.15; low = np.where(d < foot, beach, np.minimum(low, 3.05 + (d - foot) * .34)); mouth = np.where(d < foot, beach, np.minimum(road - .5 - .10 * np.clip(r - 8, 0, 99), 3.05 + (d - foot) * .30))
     k = np.clip(c + dn + L['mouth'][i] + tn, 1e-6, None); return (c * top + dn * low + (L['mouth'][i] + tn) * mouth) / k
 

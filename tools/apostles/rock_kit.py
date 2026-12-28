@@ -13,7 +13,7 @@ from apostles.way import Way
 import vik.rock_kit as V
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); OUT = os.path.join(ROOT, 'models/apostles/rock.bin.gz'); W = Way()
 rgb = lambda h: np.array([int(h[i:i + 2], 16) for i in (1, 3, 5)], float); ST = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((np.asarray(x, float) - a) / (b - a), 0, 1)); mix = lambda a, b, k: a + (b - a) * np.asarray(k)[..., None]
-PALE, GOLD, OCHRE, BROWN, SOIL, WET, TURF, TURF2 = map(rgb, ('#f4e6c4', '#ebcf9a', '#d8ac70', '#a98256', '#a8693f', '#4d4336', '#a09f56', '#aca25c'))
+BUSH = rgb('#5d6238'); PALE, GOLD, OCHRE, BROWN, SOIL, WET, TURF, TURF2 = map(rgb, ('#f4e6c4', '#ebcf9a', '#d8ac70', '#a98256', '#a8693f', '#4d4336', '#a09f56', '#aca25c'))
 
 
 class File(V.File):
@@ -60,9 +60,9 @@ def walls(F, STEP=3.4, ROWS=26, PIECE=250.):
         big = 5.4 * noise(UU, Y * .25, 58, 11) + 2.6 * noise(UU, Y * .5, 21, 12) + 1.1 * noise(UU, Y * 1.3, 8.5, 13); gully = np.clip(1 - np.abs(noise(UU, Y * .10, 31, 14)) / .17, 0, 1) ** 1.5 * ST(.05, .5, k)[None, :]; H_ = np.maximum(top, 6)[:, None]
         cave = np.exp(-((Y - 3.) / 3.2) ** 2) * (1.6 + 5.5 * ST(.15, .55, noise(UU, Y * 0, 26, 15))); batter = (1 - k[None, :]) ** 1.4 * (2.5 + .07 * H_); fallen = 7 * ST(.35, .7, noise(UU, Y * 0, 47, 16)) * ST(.34, .04, Y / H_); size = ST(5, 26, H_)
         out = (3.2 + big * (.35 + .65 * size) + o * 1.5 * (.3 + .7 * size) + batter * size - gully * 5.2 * size - cave * size + fallen * size); out = out * endk[:, None] - 5 * (1 - endk[:, None]); out[:, -1] -= 1.6; out[:, -2] -= .5; room = near(x, z)[:, None] - 9; out = np.maximum(out, -np.maximum(room, 0) * .4)
-        C = paint(col, Y, top[:, None], UU, gully * size); C[:, -1] = mix(C[:, -1], TURF2, np.full(len(u), .75)); rim = [(1.6, top + .25), (back * .55, top * .55 + hb * .45 + .12), (back, hb - 1.1)]; X, Z = x[:, None] + nx[:, None] * out, z[:, None] + nz[:, None] * out; tr = mix(np.repeat(TURF[None], len(u), 0), TURF2, np.clip(.5 + noise(u, u * 0, 14, 17), 0, 1))
+        C = paint(col, Y, top[:, None], UU, gully * size); C[:, -1] = mix(C[:, -1], TURF2, np.full(len(u), .75)); rim = [(1.6, top + .25), (back * .3, top * .8 + hb * .2 + .22), (back * .6, top * .45 + hb * .55 + .14), (back, hb - 1.1)]; X, Z = x[:, None] + nx[:, None] * out, z[:, None] + nz[:, None] * out; tr = mix(np.repeat(TURF[None], len(u), 0), TURF2, np.clip(.5 + noise(u, u * 0, 14, 17), 0, 1)); worn = lambda s: mix(mix(tr, SOIL * 1.05, np.clip(noise(u, u * 0 + s, 23, 18) * 1.7 - .25, 0, .75)), BUSH, np.clip(noise(u, u * 0 + s * 3, 7.5, 19) * 2.6 - .7, 0, .85))      # (bare clay and low bushes in the turf)
         ins = np.minimum(out[:, -1], 0); PX, PY, PZ, PC = [X], [Y], [Z], [C]
-        for d, y in rim: PX.append((x + nx * (ins - d))[:, None]); PZ.append((z + nz * (ins - d))[:, None]); PY.append(np.broadcast_to(y, u.shape)[:, None]); PC.append(tr[:, None])
+        for ri, (d, y) in enumerate(rim): PX.append((x + nx * (ins - d))[:, None]); PZ.append((z + nz * (ins - d))[:, None]); PY.append(np.broadcast_to(y, u.shape)[:, None]); PC.append(worn(ri * 40.)[:, None])
         PX, PY, PZ, PC = (np.concatenate(q, 1) for q in (PX, PY, PZ, PC)); tot += len(u) * PX.shape[1]
         for j in range(n):
             i0, i1 = np.searchsorted(u, cut[j] - .01), np.searchsorted(u, cut[j + 1] - .01) + 1; s = slice(i0, i1); mid = (i0 + i1) // 2; ox, oz = float(x[mid]), float(z[mid]); r = F.rock(f'cliff{len(F.rocks)}_vrachosbeds', ox, oz); P = np.stack([PX[s] - ox, PY[s], PZ[s] - oz], -1)[::-1]; F.level(r, P.reshape(-1, 3), PC[s][::-1].reshape(-1, 3), grid=P.shape[:2]); r['levels'] += [{'thin': [2, 2]}, {'thin': [4, 5]}]

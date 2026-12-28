@@ -162,7 +162,55 @@ def wreck(lod):
     return M
 
 
-KIT = {'ap_bent': bent, 'ap_stair': stair, 'ap_wreck': wreck, 'ap_reeds': reeds, 'ap_lookout': lookout, 'ap_jetty': jetty, 'ap_anchor': anchor, 'ap_echidna': echidna, 'ap_boat': boat}
+def marshwalk(lod, L=46.):
+    """A boardwalk out over the marsh to a birdwatchers' hide, two rowing boats tied to it. −z to the road, y 0 the bank."""
+    M = Mesh(); W1, W2, TIN, RED, BLUE = map(rgb, ('#b39d78', '#7d6b54', '#7f8f8a', '#b5432e', '#2f6f8a')); R = np.random.default_rng(4); n = (46, 20, 6)[lod]
+    for i in range(n): M.box((0, .55, L * (i + .5) / n), (2.6, .12, L / n - (.06 if lod < 2 else 0)), mix(W1, W2, R.uniform(0, .55)))
+    for z in np.arange(.4, L + .1, (2.3, 4.6, 11.5)[lod]):
+        for x in (-1.25, 1.25): M.box((x, .2, z), (.16, 3.4 if x < 0 or lod > 1 else 2.2, .16), W2)
+    for y in (1.72, 1.2): M.box((-1.25, y, L / 2), (.09, .13, L), W1)
+    z = L + 2.8; M.box((0, .55, z), (7.4, .14, 5.8), W1); [M.box((x, 1.1, q), (.22, 5.2, .22), W2) for x in (-3.4, 3.4) for q in (z - 2.6, z + 2.6)]
+    M.box((0, 1.35, z + 2.7), (7.0, 1.5, .14), W2); M.box((0, 3.1, z + 2.7), (7.0, .8, .14), W2); [M.box((x, 2.0, z + .6), (.14, 2.9, 4.2), W2) for x in (-3.4, 3.4)]
+    for sg in (-1, 1): M.box((sg * 2.05, 4.15, z), (4.5, .12, 6.8), TIN, 0, -sg * .30)
+    for (x, q), c, yaw in zip(((2.9, 18.), (3.1, 25.)), (RED, BLUE), (.12, -.2)):
+        m = (10, 7, 5)[lod]; t = np.linspace(-2.2, 2.2, m); w = .80 * np.sqrt(np.clip(1 - (t / 2.35) ** 4, 0, 1)); ca, sa = math.cos(yaw), math.sin(yaw)
+        for sg in (-1, 1): V = np.stack([np.stack([x + sg * w * k * ca + t * sa, np.full(m, y), q - sg * w * k * sa + t * ca], 1) for k, y in ((.5, -.95), (.9, -.70), (1., -.30))]); C = np.stack([np.tile(e, (m, 1)) for e in (c * .7, c, rgb('#efe8d6'))]); M.grid(V, C, flip=sg < 0); M.grid(V, C * .6, flip=sg > 0)
+        [M.box((x + d * sa, -.52, q + d * ca), (1.45, .06, .32), W1, yaw) for d in (-.9, .6)]
+    return M
+
+
+def surfpost(lod):
+    """The surf patrol's tower on the beach, its red and yellow flags, a rack of boards. −z to the road."""
+    M = Mesh(); W1, W2, RED, YEL, WHITE = map(rgb, ('#e8e0cc', '#8a7a62', '#c8372c', '#f0bf2c', '#f4f1e8'))
+    for x in (-1.5, 1.5):
+        for z in (-1.5, 1.5): M.rod((x * 1.35, -1, z * 1.35), (x, 3.2, z), .13, W2, (6, 5, 4)[lod])
+    M.box((0, 3.2, 0), (4.2, .18, 4.2), W2); M.box((0, 4.35, .3), (2.9, 2.1, 2.6), YEL); M.box((0, 4.75, .3), (2.96, .75, 2.66), rgb('#26323a')); M.box((0, 5.6, .2), (4.2, .18, 4.0), RED); M.box((0, 3.75, -1.04), (2.7, .5, .06), RED)
+    for x in (-2.05, 2.05): M.box((x, 4.1, 0), (.08, .10, 4.1), WHITE)
+    for i in range((9, 5, 0)[lod]): u = i / 8; M.box((0, 3.1 * (1 - u) + .05, -2.2 - 2.2 * u), (1.1, .08, .30), W1)
+    for x in (-9., 9.5): M.rod((x, -.5, 1), (x, 4.6, 1), .05, WHITE, 5); M.box((x + .95, 4.15, 1), (1.8, .5, .04), RED); M.box((x + .95, 3.65, 1), (1.8, .5, .04), YEL)
+    for i, c in enumerate(('#2f86a8', '#f2f0e6', '#e0672e', '#f0bf2c', '#5aa08a', '#c8372c')):
+        x = 4.2 + i * .75; m = (9, 6, 4)[lod]; y = np.linspace(-.2, 2.35, m); w = .29 * np.sqrt(np.clip(1 - ((y - 1.05) / 1.32) ** 4, 0, 1)); V = np.stack([np.stack([x + e * w, y, -.6 + .22 * y], 1) for e in (-1, 0, 1)]); C = np.tile(rgb(c), (3, m, 1)); M.grid(V, C); M.grid(V + np.array([0, 0, .07]), C, flip=True)
+    M.box((6.1, 1.35, -.18), (5.2, .10, .10), W2); [M.box((x, .6, -.12), (.12, 1.9, .12), W2) for x in (3.6, 8.6)]; return M
+
+
+FONT = {'H': '10001 10001 10001 11111 10001 10001 10001', 'O': '01110 10001 10001 10001 10001 10001 01110', 'T': '11111 00100 00100 00100 00100 00100 00100', 'E': '11111 10000 10000 11110 10000 10000 11111', 'L': '10000 10000 10000 10000 10000 10000 11111'}
+
+
+def pub(q):
+    """the southern kit's pub (tools/blender/southern) with HOTEL on its yellow board"""
+    A = json.load(open(os.path.join(ROOT, 'models/southern/apostles.json'))); k = A['positionScale'] if 'positionScale' in A else 100; A = A['assets']['au_pub' + q]; g = lambda n, t: np.frombuffer(base64.b64decode(A[n]), t).reshape(-1, 3); M = Mesh(); px = .072; x = 5 * 6 * px / 2
+    for ch in 'HOTEL':
+        for j, row in enumerate(FONT[ch].split()):
+            for i, on in enumerate(row):
+                if on == '1': M.box((x - (i + .5) * px, 3.30 + (3 - j) * px, -7.17), (px * 1.04, px * 1.04, .05), rgb('#3a2418'))
+        x -= 6 * px
+    for sg in (-1, 1):      # (windows in its two bare ends)
+        for z in (-1.4, 4.2):
+            for y in (2.0, 5.4): e = 10.02; M.box((sg * e, y, z), (.10, 1.75, 1.15), rgb('#efe9da')); M.box((sg * (e + .04), y, z), (.10, 1.5, .90), rgb('#2b3640')); M.box((sg * (e + .08), y, z), (.06, .08, .92), rgb('#efe9da')); M.box((sg * (e + .08), y, z), (.06, 1.5, .07), rgb('#efe9da'))
+    B = M.out(); d = lambda n, t: base64.b64decode(B[n]); P = np.round(g('position', np.int16) * (SCALE / k)).astype(np.int16); return {**A, 'position': base64.b64encode(P.tobytes() + d('position', 0)).decode(), 'normal': base64.b64encode(g('normal', np.int8).tobytes() + d('normal', 0)).decode(), 'color': base64.b64encode(g('color', np.uint8).tobytes() + d('color', 0)).decode(), 'triangles': A['triangles'] + B['triangles']}
+
+
+KIT = {'ap_marshwalk': marshwalk, 'ap_surfpost': surfpost, 'ap_bent': bent, 'ap_stair': stair, 'ap_wreck': wreck, 'ap_reeds': reeds, 'ap_lookout': lookout, 'ap_jetty': jetty, 'ap_anchor': anchor, 'ap_echidna': echidna, 'ap_boat': boat}
 
 if __name__ == '__main__':
     A = {}
@@ -171,4 +219,5 @@ if __name__ == '__main__':
         print(k, [A[k + s]['triangles'] for s in ('', '-lod1', '-lod2')])
     C = json.load(open(os.path.join(ROOT, 'models/chapmans/coast.json')))['assets']      # (the whale that leaps at Chapman's Peak: tools/chapmans/kit.py)
     for q in ('', '-lod1', '-lod2'): A['ap_leaper' + q] = {**C['cp_whale' + q], 'position': base64.b64encode((np.frombuffer(base64.b64decode(C['cp_whale' + q]['position']), np.int16) * (SCALE // 50)).astype(np.int16).tobytes()).decode()}
+    for q in ('', '-lod1', '-lod2'): A['ap_pub' + q] = pub(q)
     d = os.path.join(ROOT, 'models/apostles'); os.makedirs(d, exist_ok=True); t = json.dumps({'format': 'bikefree-scenery-1', 'positionScale': SCALE, 'note': 'The Twelve Apostles — tools/apostles/kit.py', 'assets': A}, separators=(',', ':')); open(os.path.join(d, 'coast.json'), 'w').write(t); print(len(t) // 1024, 'KB,', len(gzip.compress(t.encode(), 6, mtime=0)) // 1024, 'KB zipped')
