@@ -15,7 +15,7 @@ def apply(S, api):
     P += [put('ap_lookout', m, 'left', l, clearM=9, keep=True) for m, l in LOOKOUTS]
     # the timber bridge over the Sherbrooke River (its slab is the scene's own quay), the Loch Ard on her rocks, Gibson Steps on the headland's near face
     S['bridges'] = [{'fromM': BRIDGE[0], 'toM': BRIDGE[1], 'style': 'quay', 'name': 'Sherbrooke River'}]; a, b = BRIDGE
-    P += [put('ap_bent', a + 3 + 6 * i, sd, 4.62, roadYM=0, clearM=0, keep=True, overRoad=True, rot=90) for i in range(int((b - a) / 6)) for sd in ('left', 'right')]
+    P += [put('ap_bent', a - 3 + 6 * i, sd, 4.62, roadYM=0, clearM=0, keep=True, overRoad=True, rot=90) for i in range(int((b - a) / 6) + 3) for sd in ('left', 'right')]
     P += [pinned('ap_wreck', *W.at(WRECK[0], WRECK[1]), round(head(WRECK[0]) + 24) % 360, yAbs=2.6, scale=1.6), pinned('ap_stair', *W.ll(*STAIR[:2]), STAIR[2], yAbs=1.2)]
     # the swell: at every stack's seaward foot, on the arches, at the headlands' points
     B = [dict(atM=m, right=round(r - R * .5), y=0, highM=round(H * (.30 + .20 * ((i * .618) % 1))), wideM=round(R * 1.15), everyS=round(8.5 + 3 * ((i * .381) % 1), 1), phase=round((i * .271) % 1, 2), puffs=80, sizeM=round(3.2 + H / 26, 1)) for i, (m, r, H, R, _) in enumerate(STACKS) if m > 0]

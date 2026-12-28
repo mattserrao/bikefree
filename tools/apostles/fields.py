@@ -40,15 +40,16 @@ def apply(S, api):
     P = S['place'] = [p for p in P if p['asset'] not in ('au_cows', 'au_roo')]
     P += [put('au_kar', 9385, 'right', 19, rot=20, clearM=2), put('au_ute', 13905, 'right', 20, rot=60, clearM=2), put('au_ute', 14620, 'right', 19, rot=-40, clearM=2)]
     k = lambda m, sd, lat, kind, n, spread, **o: dict(atM=m, side=sd, lat=lat, kind=kind, count=n, spreadM=spread, walk=.12, **o)
-    S['herdSpots'] = [k(1420, 'left', 17, 'kangaroo', 6, 8, scale=1.15), k(4420, 'right', 17, 'kangaroo', 7, 9, scale=1.15), k(9060, 'right', 17, 'kangaroo', 8, 9, scale=1.15), k(12200, 'left', 24, 'kangaroo', 8, 12, scale=1.15), k(16370, 'left', 24, 'kangaroo', 9, 14, scale=1.15), k(5250, 'left', 26, 'kangaroo', 8, 12, scale=1.15), k(6960, 'left', 26, 'kangaroo', 9, 13, scale=1.15), k(7760, 'left', 40, 'sheep', 16, 20), k(15560, 'left', 26, 'kangaroo', 9, 13, scale=1.15), k(16240, 'right', 17, 'kangaroo', 6, 8, scale=1.15),
+    S['herdSpots'] = [k(6110, 'right', 28, 'sheep', 18, 22), k(9800, 'right', 26, ['angus', 'holstein'], 12, 18), k(1420, 'left', 17, 'kangaroo', 6, 8, scale=1.15), k(4420, 'right', 17, 'kangaroo', 7, 9, scale=1.15), k(9060, 'right', 17, 'kangaroo', 8, 9, scale=1.15), k(12200, 'left', 24, 'kangaroo', 8, 12, scale=1.15), k(16370, 'left', 24, 'kangaroo', 9, 14, scale=1.15), k(5250, 'left', 26, 'kangaroo', 8, 12, scale=1.15), k(6960, 'left', 26, 'kangaroo', 9, 13, scale=1.15), k(7760, 'left', 40, 'sheep', 16, 20), k(15560, 'left', 26, 'kangaroo', 9, 13, scale=1.15), k(16240, 'right', 17, 'kangaroo', 6, 8, scale=1.15),
                       k(13290, 'left', 34, ['holstein', 'angus'], 14, 20), k(13800, 'left', 40, 'holstein', 16, 26), k(14480, 'right', 24, 'holstein', 10, 14), k(14760, 'left', 34, ['holstein', 'charolais'], 16, 26), k(11300, 'right', 26, 'angus', 9, 13), k(10180, 'left', 60, 'sheep', 18, 22), k(9560, 'left', 50, 'sheep', 22, 26)]
     S['place'] = [p for p in P if not (p['asset'] in ('au_kar', 'au_karb', 'au_van', 'au_ute') and p['side'] == 'left' and 6300 < p.get('atM', 0) < 9000)]      # (no parked cars before the stacks)
     S['raceDay']['tentSide'] = 'right'      # (the climb's tents stood before the stacks)
     S['place'] = [p for p in S['place'] if not (p['asset'] == 'au_fence' and any(abs(p['atM'] - m) < 6 for m, _ in TRACKS))]      # (open where a track goes through)
     # gravel tracks across the road: to the look-outs' car parks, the farms, the gorge
-    S['paving'] = S['paving'] + [{'fromM': m - 2.4, 'toM': m + 2.4, 'reachM': r, 'color': '#b39a74', 'pattern': 'plain', 'cellM': 1.2} for m, r in TRACKS]
+    S['paving'] = S['paving'] + [{'fromM': m - 2.4, 'toM': m + 2.4, 'reachM': r, 'color': '#b39a74', 'pattern': 'plain', 'cellM': 1.2, 'mesh': False, 'town': False} for m, r in TRACKS]
     # barriers only where the road stands over a drop
     S['mountainRoad']['guardwalls'] = [{'fromM': a, 'toM': b, 'style': 'wbeam', 'dropM': 6, 'openAtBuildingsM': 12} for a, b in ((5540, 5760), (7300, 7420), (8060, 8180), (9900, 9960), (12930, 13030), (15200, 15310), (17060, 17100))]
     # the crowd on the land's side only, where the sea is the thing to see
     D = S['raceDay']; D['crowd'] = [{**q, 'sides': 'right'} if 6000 < q['fromM'] < 17300 else q for q in D['crowd']]; D['barriers'] = [{**q, 'sides': 'right'} if 6000 < q['fromM'] < 17300 else q for q in D.get('barriers', [])]
     S['scrub'] = {**(S.get('scrub') or {}), 'perHa': 70}
+    D['paint'] = [{**q, 'perKm': 11} if q['fromM'] == 6190 else q for q in D['paint']]
