@@ -157,6 +157,6 @@ def apply(S, api):
         if len(P) > 640: break
     S['lampRise'] = {'flood': [{'kit': 'models/guanajuato/town.json', 'asset': 'gs_basilica', 'at': LL(b), 'y': 2021.0, 'yaw': round(math.degrees(math.atan2(-f[0], f[1])), 1), 'scale': land.BIG, 'highM': 48, 'fromM': CANDLE1 - 60, 'fullM': round(E) - 2, 'k': 2.3, 'rest': .15}], 'lamps': {'fromM': LOOKOUT - 480, 'fullM': LOOKOUT - 60, 'points': [p for _, p in sorted(P)], 'colors': ['#ffc97a', '#ffb658', '#ffdca0', '#ff9a4a'], 'sizeM': 1.0, 'k': 1.15}, 'wakeAt': .72, 'seenToM': 0}
     F = [(-40, 210), (90, 130), (-190, 190), (160, 20), (-320, 240), (20, 300), (-120, 330)]
-    S['fireworks'] = {'atM': 20, 'side': 'left', 'lat': 0, 'reachM': 60, 'seconds': 34, 'from': [[*LL(p), 14] for p in F], 'high': [60, 150], 'sizeK': 2.2, 'salvo': 2, 'sparkK': 1.3, 'duringRide': [round(E + LOOKOUT - 330), round(E + LOOKOUT + 260)]}
+    S['fireworks'] = {'atM': 20, 'side': 'left', 'lat': 0, 'reachM': 60, 'seconds': 34, 'from': [[*LL(p), round(max(2020, land.ground(*p)) + 14, 1)] for p in F], 'high': [75, 165], 'sizeK': 2.2, 'salvo': 2, 'sparkK': 1.3, 'duringRide': [round(E + LOOKOUT - 330), round(E + LOOKOUT + 260)]}
     S['kites'] = [{'atM': round(K(3700) + 14 * i), 'side': 'right', 'lat': 16 + 6 * (i % 3), 'upM': 13 + 3 * (i % 4), 'awayM': 34, 'toDeg': 40 + 9 * i, 'sizeM': 2.6, 'paints': [['#d8327a', '#f3ead8'], ['#f0901c', '#6a3f9a'], ['#2f8f8a', '#e8c22e']][i % 3]} for i in range(5)]
     S['life'] = {'kit': 'wildlife', 'name': 'the hills', 'ravens': 3, 'eagles': 1, 'moments': []}

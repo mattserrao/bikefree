@@ -187,7 +187,7 @@ def dam():
 
 
 def joins():      # where the open street's own kerb runs out under the walls' pavement, a hand's breadth into the road: ours swells over it and falls back
-    for a, b in ((SUNK[0][0] - 3, SUNK[0][0] + 15), (SUNK[0][1] - 15, SUNK[0][1] + 3), (SUNK[1][0] - 1, SUNK[1][0] + 17)):
+    for a, b in ((SUNK[0][0] - 3, SUNK[0][0] + 15), (SUNK[0][1] - 15, SUNK[0][1] + 3), (SUNK[1][0] - 1, SUNK[1][0] + 17), (END - 15, END + 7)):
         M = np.linspace(a, b, 13); I = 3.94 - .46 * np.minimum(1, 2.2 * np.sin(np.pi * np.linspace(0, 1, 13)))
         for sd in (-1, 1):
             for m0, m1, i0, i1 in zip(M, M[1:], I, I[1:]): c = cell('wl', at(m0)); q = lambda m, d, h: c.P(off(m, sd * d), height(m) + h); H = QTOP + .034; c.look(UP, q(m0, i0, H), q(m1, i1, H), q(m1, 4.9, H), q(m0, 4.9, H), '#b3a48c', gloss=0); c.look(side(-sd)(m0) if callable(side(-sd)) else side(-sd), q(m0, i0, -.06), q(m1, i1, -.06), q(m1, i1, H), q(m0, i0, H), '#c2b49e')
@@ -203,7 +203,7 @@ def climbers():      # bougainvillea over the rims of the open cuts, marigolds b
 
 
 def kerbs():
-    for sd in (-1, 1): band('wl', CANDLE1, END - 6, sd * 4.0, sd * 7.1, QTOP, QTOP, stone('#a19482', .05), step=2.5); band('wl', END - 6, END + .6, sd * 4.0, sd * 7.1, QTOP + .035, QTOP + .035, stone('#a19482', .05), step=2.5); band('wl', CANDLE1, END + .6, sd * 4.0, sd * 4.0, -.05, QTOP, '#c2b49e', want=side(-sd), step=2.5)
+    for sd in (-1, 1): band('wl', CANDLE1, END - 6, sd * 4.0, sd * 7.1, QTOP, QTOP, stone('#a19482', .05), step=2.5); band('wl', END - 6, END + .6, sd * 4.0, sd * 7.1, QTOP + .05, QTOP + .05, stone('#a19482', .05), step=2.5); band('wl', CANDLE1, END + .6, sd * 4.0, sd * 4.0, -.05, QTOP, '#c2b49e', want=side(-sd), step=2.5)
     for a, b, *_ in VAULTS:
         for sd in (-1, 1): band('tu', a, b, sd * 4.0, sd * (TW + 1.7), QTOP, QTOP, stone('#8e8172', .06)); band('tu', a, b, sd * 4.0, sd * 4.0, -.05, QTOP, '#c2b49e', want=side(-sd))
     for a, b in ((SUNK[0][0], UNDER0), (MID0, MID1), (UNDER1, SUNK[0][1]), (SUNK[1][0], CANDLE0)):
