@@ -19,4 +19,5 @@ if __name__ == '__main__':
         T = forms.THINGS; town = [n for n in T if n[:3] in ('mc_', 'mt_', 'mv_', 'ms_')]; pick = lambda D, L: {n: D[n] for n in L if n in D}
         for name, L, note in (('city', town, "Monaco's houses and sights: tools/monaco/"), ('harbour', [n for n in T if n not in town], "Monaco's yachts, stands and street things: tools/monaco/")): write(name, {n: (T[n](False), T[n](True)) for n in L}, note, pick(forms.REACH, L), pick(forms.FOOT, L), pick(forms.GLOW, L))
     A = {'wy_' + n: q for n, q in ways.build().items()}; write('ways', A, "Monaco's quays, walls, kerbs, barriers and tunnel, laid along the road: tools/monaco/ways.py", {n: 2600 if n[3:5] in ('qu', 'wl', 'tu') else 900 for n in A}, {n: 0 for n in A}, {})
+    from monaco import dress; json.dump(dress.PLANTS, open(os.path.join(ROOT, 'tools/monaco/plants.json'), 'w'), separators=(',', ':'))
     json.dump({'wy_' + k: [round(v, 2) for v in p] for k, p in ways.PIECES.items()}, open(os.path.join(ROOT, 'tools/monaco/pieces.json'), 'w'), separators=(',', ':'))
