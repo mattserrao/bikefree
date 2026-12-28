@@ -4,31 +4,37 @@ import numpy as np
 from shapely.geometry import LineString, Point, Polygon
 from circuit import parts
 from . import forms, plan, rd
-from . import resorts, resorts2, sights, things      # noqa: F401 (their sizes: forms.SIZE)
+from . import canyon, resorts, resorts2, sights, things      # noqa: F401 (their sizes: forms.SIZE)
 from .rd import END, at, find, height, off, right, way
 from .ways import chapter
 _J = lambda n: json.load(open(os.path.join(plan.ROOT, 'tools/lasvegas', n)))
-ITEMS, STROKES, POOLS, SEATS, COL, PLAZA = [], [], [], [], [], []; R = random.Random(1955)
+ITEMS, STROKES, POOLS, SEATS, COL, PLAZA, WALLS = [], [], [], [], [], [], []; R = random.Random(1955)
 colour = lambda c: COL.index(c) if c in COL else (COL.append(c), len(COL) - 1)[1]
 NEON = _J('neon.json'); PIECE = _J('pieces.json'); SIZE = forms.SIZE
 BACK, LIGHT, SANDS, STRIP, CORNER, HARMON, HOME = 560, 1424, 2110, 3066, 5030, 5165, 5930
 G0 = np.array(plan.GLOBE); LANTERN = G0 + np.array((0, 0))
-RESORTS = [('rocket', 3172, 1, 33), ('steamer', 3268, -1, 34), ('jukebox', 3424, 1, 33), ('glasshouse', 3590, -1, 31), ('mountain', 3776, 1, 31), ('ice', 3930, -1, 32), ('geode', 4330, 1, 78), ('oasis', 4262, -1, 33), ('musicbox', 4560, -1, 33), ('kites', 4800, 1, 33)]
+RESORTS = [('rocket', 3172, 1, 23), ('steamer', 3262, -1, 25, 1.2), ('jukebox', 3428, 1, 25, 1.25), ('glasshouse', 3590, -1, 31), ('mountain', 3776, 1, 31), ('ice', 3930, -1, 32), ('geode', 4330, 1, 78), ('oasis', 4262, -1, 33), ('musicbox', 4560, -1, 33), ('kites', 4800, 1, 33)]
 SIGNS = [('rocket', 3106, 1), ('steamer', 3190, -1), ('jukebox', 3350, 1), ('glasshouse', 3520, -1), ('mountain', 3700, 1), ('ice', 3860, -1), ('geode', 4040, 1), ('oasis', 4186, -1), ('musicbox', 4494, -1), ('kites', 4730, 1)]
+# the canyon: podiums shoulder to shoulder behind the crowd (what, metre, side, the show on its wall, its colours), the giants behind them (what, metre, how far out)
+PODS = [('cn_arcade', 3100, 1), ('cn_theatre1', 3246, 1), ('cn_screen', 3271, 1, 'road', '#ff5a8c', '#4a7cff', 1), ('cn_porte', 3296, 1), ('cn_arcade', 3320.5, 1), ('cn_porte', 3083, -1), ('cn_screen', 3108, -1, 'sun', '#ff4f7c', '#5a48d8'), ('cn_theatre2', 3133, -1), ('cn_garden', 3158.5, -1),
+        ('cn_diner', 3368, -1), ('cn_porte', 3392.5, -1), ('cn_arcade', 3417, -1), ('cn_screen', 3441.5, -1, 'bloom', '#ff5aa8', '#ffb040'), ('cn_garden', 3467, -1), ('cn_theatre0', 3492.5, -1)]
+GIANTS = [('cn_steps1', 3222, 66), ('cn_steps2', 3118, 82), ('cn_curve2', 3334, 70), ('cn_wings2', 3440, 92), ('cn_wings1', 3112, -50), ('cn_curve1', 3258, -66), ('cn_rocket', 3384, -57), ('cn_curve2', 3486, -66)]
+BRIDGES = [3345]; CLOSED = (3040, 3506)      # (from, to: where the canyon stands so far)
 LAKE = (4096, 4590, 13, 50)      # from, to, near and far shore (m right of the road)
 
 
 def rect(p, f, W, D, grow=0): f = np.array(f, float) / np.hypot(*f); t = np.array((-f[1], f[0])); p = np.array(p, float); return Polygon([p + t * (W / 2 + grow) + f * grow, p - t * (W / 2 + grow) + f * grow, p - t * (W / 2 + grow) - f * (D + grow), p + t * (W / 2 + grow) - f * (D + grow)])
 TAKEN, OPEN = [], []      # (what stands already; where nothing tall may stand, because a sight is looked at across it)
 def free(g, road=7.4): return rd.ROAD.distance(g) > road and not any(g.intersects(q) for q in TAKEN)
-def put(asset, p, f=(0, 1), y=None, own=None, scale=1, **o):
+def put(asset, p, f=(0, 1), y=None, own=None, scale=1, wall=(), **o):
     """asset at the map place p, its front looking along f (east, north), its foot y over the sea; own: the lap metre at which the rider meets it (its neon comes on ahead of him there, from the lap its stage says)"""
     m = find(*p); y = height(m) + .10 if y is None else y; f = np.array(f, float) / np.hypot(*f); yaw = math.atan2(-f[0], f[1]); X, Z = rd.xz(*p); c, n = math.cos(yaw), math.sin(yaw); own = m if own is None else own
     ITEMS.append({'asset': asset, 'atM': round(m, 1), 'side': 'right', 'lat': 30, 'r': .3, 'xz': [round(X, 2), round(Z, 2)], 'yaw': round(math.degrees(yaw), 1), 'y': round(y, 2), 'foot': False, **({'scale': round(scale, 3)} if scale != 1 else {}), **o}); ph = R.random()
+    for x, h, z, sw, sh, show, c1, c2, you in canyon.SCREENS.get(asset, ()): show, c1, c2, you = (*wall, *(show, c1, c2, you)[len(wall):]) if wall else (show, c1, c2, you); q = p + scale * (np.array((f[1], -f[0])) * -x - f * z); la, lo = plan.ll(*q); WALLS.append({'lat': round(float(la), 7), 'lon': round(float(lo), 7), 'y': round(y + scale * h, 2), 'faceDeg': round(math.degrees(math.atan2(*f)) % 360, 1), 'w': sw * scale, 'h': sh * scale, 'show': show, 'color': c1, 'color2': c2, 'onM': 0, **({'youM': round(2 * END + 2600)} if you else {})})
     for kind, col, prog, p0, pm, w, gap, pw, P, stage in NEON.get(asset, ()): STROKES.append((kind, colour(col), prog, p0 + (ph if prog == 4 else 0), pm, stage * END + own, w * scale, gap, pw, [(X + scale * (x * c + z * n), y + scale * h, Z + scale * (-x * n + z * c)) for x, h, z in P]))
 def beside(asset, m, d, face='road', turn=0, **o):
     u = way(m); r = right(m); f = {'road': -r * np.sign(d or 1), 'away': r * np.sign(d or 1), 'along': u, 'back': -u}[face]; a = math.radians(turn); f = np.array((f[0] * math.cos(a) - f[1] * math.sin(a), f[0] * math.sin(a) + f[1] * math.cos(a))); put(asset, off(m, d), f, o.pop('y', height(m) + .16), **o); return off(m, d), f
-def block(asset, m, d, grow=2, face='road', **o): p, f = beside(asset, m, d, face, y=height(m) + .1, **o); TAKEN.append(rect(p, f, *SIZE[asset], grow))
+def block(asset, m, d, grow=2, face='road', **o): p, f = beside(asset, m, d, face, y=height(m) + .1, **o); k = o.get('scale', 1); TAKEN.append(rect(p, f, SIZE[asset][0] * k, SIZE[asset][1] * k, grow))
 def pool(p, r, col, k): la, lo = plan.ll(*p); POOLS.append({'lat': round(float(la), 7), 'lon': round(float(lo), 7), 'r': r, 'color': col, 'p': k})      # (by its place on the map: x and z are not read)
 STAND = [0]
 def stands(a, b, d):
@@ -54,10 +60,25 @@ def lay():
     for a, m, sd in SIGNS: beside('sg_' + a, m, sd * 12.6, 'back', y=height(m) + .1); TAKEN.append(Point(*off(m, sd * 12.6)).buffer(4.5)); TAKEN.append(rd.strip(m - 46, m - 3, *sorted((sd * 9.6, sd * 15.5))))      # (nothing tall before a sign)
     TAKEN.append(rd.strip(LAKE[0] - 4, LAKE[1] + 4, 10, LAKE[3] + 3))
     TINT = dict(rocket=('#7fe8e0', '#ff9a80'), steamer=('#ffd08a', '#ff8070'), jukebox=('#ff6aa8', '#ffb060'), glasshouse=('#a8ff9a', '#ff9ac8'), mountain=('#ffa050', '#ff7848'), ice=('#9adcff', '#c8d8ff'), geode=('#c88cff', '#ff8ce0'), oasis=('#7ff0e0', '#a8f0a0'), musicbox=('#ff80b0', '#ffd080'), kites=('#90b0ff', '#ffb0a0'))
-    for a, m, sd, d in RESORTS:
-        block('lv_' + a, m, sd * d); W = SIZE['lv_' + a][0]; TAKEN.append(rd.strip(m - W * .30, m + W * .30, *sorted((sd * 9.6, sd * d))))      # (the front itself stays open to the road)
+    for a, m, sd, d, *k in RESORTS:
+        k = k[0] if k else 1; block('lv_' + a, m, sd * d, scale=k); W = SIZE['lv_' + a][0] * k; TAKEN.append(rd.strip(m - W * .30, m + W * .30, *sorted((sd * 9.6, sd * d))))      # (the front itself stays open to the road)
         if a != 'geode': [pool(off(m + e, sd * (d - 9)), 19, TINT[a][k % 2], .95) for k, e in enumerate(np.linspace(-W * .42, W * .42, 5))]
         else: [pool(off(m + e, 58), 24, TINT[a][k % 2], .9) for k, e in enumerate((-60, -30, 0, 30, 60))]
+    # ---- the canyon
+    for a, m, d in GIANTS: block(a, m, d, 0); pool(off(m, d * .8), 40, ('#ffb870', '#ff90b0')[int(m) % 2], .9)
+    for i, (a, m, sd, *wall) in enumerate(PODS):
+        block(a, m, sd * 20, 0, wall=wall); c = {'cn_porte': '#ffd080', 'cn_arcade': '#ffb878', 'cn_screen': (wall or ['', '#80c0ff'])[1], 'cn_theatre0': '#ff9a68', 'cn_theatre1': '#ff90b8', 'cn_theatre2': '#ff90b8', 'cn_garden': '#ffc8a0', 'cn_diner': '#ff90b8'}[a]; pool(off(m, sd * 14), 17, c, 1.1); pool(off(m + 8, sd * 11), 11, c, .55)
+        for _ in range(7):
+            q = off(m + R.uniform(-11, 11), sd * R.uniform(10.6, 17.4)); X, Z = rd.xz(*q); h = way(m) * R.choice((-1, 1)) + right(m) * sd * R.uniform(-.6, .9); PLAZA.append({'x': round(X, 2), 'z': round(Z, 2), 'y': round(height(m) + .1, 2), 'yaw': round(math.atan2(h[0], -h[1]), 2), 'clip': R.choice(['idle', 'look', 'chat', 'cheer'])})
+        if a == 'cn_porte':
+            for e, k in ((-7.6, 'cn_taxi'), (-1.8, R.choice(['cn_taxi2', 'cn_convert'])), (6.2, 'cn_limo')): beside(k, m + e, sd * 14.6, 'road', y=height(m) + .1); TAKEN.append(rect(off(m + e, sd * 14.6), -right(m) * sd, 6, 2, .4))
+    for a, deg, r, *wall in (('cn_theatre0', 279, 41), ('cn_screen', 317, 40, 'wave', '#ff5aa0', '#46d8f0'), ('cn_garden', 354, 43)):      # (the turn onto the Strip: what stands straight ahead, and round the outside of the bend)
+        c = at(3060) + (0, -4); p = c + r * np.array((math.sin(math.radians(deg)), math.cos(math.radians(deg)))); put(a, p, c - p, height(3060) + .1, own=3060, wall=wall); TAKEN.append(rect(p, c - p, *SIZE[a])); pool(p + (c - p) * .16, 18, '#ffb080', 1.0); pool(p + (c - p) * .4, 14, '#ff90b0', .7)
+    put('cn_end', off(3083, -30, -13.1), -way(3083), height(3070) + .1, own=3020, scale=1.03); pool(off(3083, -30, -19), 16, '#ff80c0', 1.0)
+    TAKEN.append(rd.strip(40, 108, -16, -9.5)); beside('cn_welcome', 112, -13.6, 'back', y=height(112) + .1, own=0, scale=1.25); TAKEN.append(rect(off(112, -13.6), -way(112), 12, 3, 2)); pool(off(106, -13), 14, '#ffe0a0', 1.0)      # (the first thing one sees)
+    for m in BRIDGES:
+        beside('cn_bridge', m, 0, 'back', y=height(m)); [TAKEN.append(rect(off(m, s * 18), way(m), 6, 8, 1)) for s in (-1, 1)]; pool(at(m), 15, '#ffb8d8', .8)
+        for _ in range(26): e, d = R.uniform(-1.9, 1.9), R.uniform(-14.5, 14.5); q = off(m + e, d); X, Z = rd.xz(*q); h = -way(m) if e < 0 else way(m); h = h if abs(e) > .9 else right(m) * R.choice((-1, 1)); PLAZA.append({'x': round(X, 2), 'z': round(Z, 2), 'y': round(height(m) + 7.32, 2), 'yaw': round(math.atan2(h[0], -h[1]) + R.uniform(-.4, .4), 2), 'clip': R.choice(['cheer', 'cheer', 'look', 'idle'])})
     OPEN.append(Polygon([tuple(off(560, 8)), tuple(LANTERN + (-34, 20)), tuple(LANTERN + (34, 20)), tuple(off(1420, 16)), tuple(off(900, 14))])); OPEN.append(rd.strip(1430, 1700, 6, 24))      # (from Backstage; and where the camera swings out on the right)
     OPEN.append(Polygon([tuple(off(m, -6)) for m in np.arange(1436, 1690, 10)] + [tuple(LANTERN)])); OPEN.append(Polygon([tuple(off(m, -6)) for m in np.arange(2094, 2250, 10)] + [tuple(LANTERN)])); OPEN.append(Polygon([tuple(off(m, -6)) for m in np.arange(1880, 1980, 10)] + [tuple(LANTERN)]))
     # ---- the start: garages on the right, stands before and after, the left open to the skyline
@@ -119,6 +140,7 @@ def lay():
         m = a
         while m < b:
             for _ in range(6):
+                if CLOSED[0] < m < CLOSED[1]: break
                 k = R.choice(T); d = R.uniform(d0, d1); p, f = off(m, sd * d), -right(m) * sd; g = rect(p, f, *SIZE[k], 6)
                 if free(g, 34) and not any(g.intersects(q) for q in OPEN): put(k, p, f, height(m), own=0 if d > 60 else m); TAKEN.append(g); n['towers'] += 1; break
             m += gap * R.uniform(.7, 1.3)
@@ -136,7 +158,7 @@ def lay():
     for m, sd in ((3862, 1), (3900, 1), (4000, 1), (4040, 1), (3700, -1), (4120, -1), (4400, -1), (4440, -1), (4660, 1), (4690, -1), (4880, -1), (4920, 1), (4960, 1), (1000, 1), (1086, 1), (1110, 1), (1134, 1), (1000, -1), (1030, -1), (1200, -1), (1290, -1), (5060, -1), (5090, 1)): p = off(m, sd * 19); g = Point(*p).buffer(5); free(g, 11) and (put('gd_star', p, -right(m) * sd, own=m, scale=1.15), TAKEN.append(g), pool(p, 15, chapter(m)[4], .9))
     # ---- the night market: stalls where the pavement would be bare, their fronts to the road, people before them
     n['stalls'] = 0; last = None
-    for a, b, sd, dd in ((250, 545, 1, (17, 27)), (425, 545, -1, (17, 26)), (930, 990, 1, (17,)), (1330, 1400, 1, (17,)), (3090, 3150, -1, (18, 30)), (3330, 3390, -1, (18, 30)), (3480, 3720, 1, (18, 30)), (3640, 3870, -1, (18, 30)), (3850, 4080, 1, (18, 31)), (3990, 4200, -1, (18, 31)), (4330, 4500, -1, (18, 31)), (4620, 4770, 1, (18, 31)), (4620, 4930, -1, (18, 31)), (4850, 5000, 1, (18, 31)), (6100, 6190, -1, (18,))):
+    for a, b, sd, dd in ((250, 545, 1, (17, 27)), (425, 545, -1, (17, 26)), (930, 990, 1, (17,)), (1330, 1400, 1, (17,)), (3510, 3720, 1, (18, 30)), (3640, 3870, -1, (18, 30)), (3850, 4080, 1, (18, 31)), (3990, 4200, -1, (18, 31)), (4330, 4500, -1, (18, 31)), (4620, 4770, 1, (18, 31)), (4620, 4930, -1, (18, 31)), (4850, 5000, 1, (18, 31)), (6100, 6190, -1, (18,))):
         for d in dd:
             m = a + R.uniform(0, 9) + (6 if d > 25 else 0)
             while m < b:
@@ -185,7 +207,7 @@ def lay():
     for i in range(26): a = 2.4 * i; p = LANTERN + (56 + 5 * (i % 3)) * np.array((math.cos(a), math.sin(a))); free(Point(*p).buffer(1), 10) and not any(q.contains(Point(*p)) for q in OPEN) and put('tr_date', p, (1, 0), height(1950) + .1, scale=R.uniform(.9, 1.15))
     # ---- the neon's colour on the road
     for m in np.arange(8, END - 6, 22):
-        k = 0 if HARMON + 30 < m < HOME - 20 else .16 if m < STRIP - 20 else .34
+        k = 0 if HARMON + 30 < m < HOME - 20 else .16 if m < STRIP - 20 else .42 if CLOSED[0] < m < CLOSED[1] else .34
         if k: pool(off(m, 5 if int(m / 22) % 2 else -5), 15, chapter(m)[4], k)
     print('  placed', n, 'seats', len(SEATS), 'in all', len(ITEMS))
 
@@ -201,6 +223,8 @@ def lights():
 
 def apply(S, api):
     lay(); lights(); S['street'] = {'name': 'City houses', 'shadow': {}, 'kit': 'models/lasvegas/city.json', 'kits': ['models/lasvegas/ways.json'], 'fade': .35, 'signals': False, 'roofs': False, 'zones': [], 'lamps': [], 'every': [], 'fences': [], 'cars': [], 'movers': [], 'items': ITEMS}
+    S['livingScreens'] = {'leadM': 380, 'power': 1, 'items': WALLS}
+    S['searchLights'] = {'power': 1, 'items': [{**dict(zip(('lat', 'lon'), (round(float(v), 7) for v in plan.ll(*off(m, d))))), 'y': round(height(m) + h, 1), 'color': c, 'azDeg': a, 'tiltDeg': t, 'swingDeg': 13, 'seconds': s, 'highM': 560, 'onM': round(.6 * END)} for m, d, h, c, a, t, s in ((3118, 96, 126, '#dff0ff', 200, 26, 26), (3112, -80, 120, '#ffe8c8', 130, 24, 31), (3384, -60, 125, '#ffd8ec', 170, 28, 23), (3420, 120, 120, '#e8e4ff', 230, 25, 28), (3900, -140, 40, '#fff0d8', 150, 30, 33), (3980, 160, 40, '#d8ecff', 215, 27, 25))]}
     S['showLights'] = {'file': 'models/lasvegas/lights.json', 'leadM': 380, 'moveM': [7600, 13000], 'off': .07, 'power': 1}
     S['cityBlocks'].update(dayGlass=True, lightSpots=POOLS)
     B = []; k = 0

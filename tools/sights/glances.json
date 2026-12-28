@@ -9280,19 +9280,23 @@
   "easeM": 46
  },
  {
-  "name": "Under the signs",
-  "fromM": 3070,
+  "name": "Under the towers",
+  "fromM": 2985,
   "toM": 4100,
-  "upDeg": 7,
-  "backM": 1.2,
+  "upDeg": 9,
+  "camM": 1.35,
+  "backM": 3.2,
+  "wideDeg": 3,
   "easeM": 60
  },
  {
-  "name": "Under the signs",
+  "name": "Under the towers",
   "fromM": 4340,
   "toM": 5010,
-  "upDeg": 7,
-  "backM": 1.2,
+  "upDeg": 9,
+  "camM": 1.35,
+  "backM": 3.2,
+  "wideDeg": 3,
   "easeM": 60
  },
  {
