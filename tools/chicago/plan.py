@@ -56,13 +56,22 @@ VANBUREN = find(-960, -905, WELLS); WABASH = find(-340, -890); LAKE = find(-350,
 STATE1 = find(-498, 219, UNDER, UNDER + 600); CLARK = find(-760, QUAY, STATE1, STATE1 + 800); LASALLE = find(-880, QUAY, STATE1, STATE1 + 800); WACKER2 = find(-993, QUAY, STATE1, STATE1 + 800); FBRIDGE = find(-1168, 300, WACKER2, WACKER2 + 500); KINZIE = find(-1229, 458, FBRIDGE, FBRIDGE + 400); KINZIE2 = find(-996, 463, KINZIE, KINZIE + 500)
 STATE2 = find(-500, 480, KINZIE2); OHIO = find(-500, 834, STATE2); MICH = find(-180, 835, OHIO); MBRIDGE = find(-200, 430, MICH, MICH + 700); OVER = find(-209, 361, MICH, MICH + 800); MICHLAKE2 = find(-209, 86, MICH, MICH + 1200); CONGRESS = find(-188, -1025, MICHLAKE2)
 
-# ---- heights over the sea. The lake and the river lie at 176. Street 182, bridges and the upper street at the river 186.5, the lower road 179.2
-WATER, STREET, UPPER, LOWER = 176.0, 182.0, 186.5, 179.2
-KNOTS = [(0, 180.4), (DRIVE, 180.0), (MOUTH - 420, 180.4), (MOUTH - 90, 186.0), (MOUTH + 90, 186.0), (MOUTH + 420, 180.4), (OAK, 180.0), (OFF, 181.0), (WELLS, STREET), (KINZIE1 - 150, STREET + .3), (KINZIE1, 184.0), (WBRIDGE + 25, UPPER), (WACKER1, UPPER), (WACKER1 + 200, STREET), (LAKE, STREET + .2), (MICHLAKE1 - 40, 184.0), (MICHLAKE1 + 25, 184.0), (RAMP - 60, 183.6),
-         (FOOT, LOWER + .3), (UNDER - 90, LOWER), (STATE1 + 25, LOWER), (CLARK - 12, UPPER - .4), (LASALLE, UPPER), (WACKER2, UPPER), (FBRIDGE + 10, UPPER), (KINZIE - 15, 184.4), (KINZIE2, 184.0), (KINZIE2 + 160, STREET + .6), (STATE2, STREET + .6), (OHIO, STREET + .8), (MICH, 184.6), (MBRIDGE - 60, UPPER), (OVER + 30, UPPER), (MICHLAKE2 - 25, 184.0), (MICHLAKE2 + 40, 184.0), (MICHLAKE2 + 250, STREET), (CONGRESS, 181.4), (END, 181.0)]
+# ---- heights over the LAKE (its level is 0 here, as in the city's own datum: 176 m over the sea). So the game's sea is the lake. Street 6, bridges and the upper street at the river 10.5, the lower road 3.2
+WATER, STREET, UPPER, LOWER = 0.0, 6.0, 10.5, 3.2
+KNOTS = [(0, 4.4), (DRIVE, 4.0), (MOUTH - 420, 4.4), (MOUTH - 90, 10.0), (MOUTH + 90, 10.0), (MOUTH + 420, 4.4), (OAK, 4.0), (OFF, 5.0), (WELLS, STREET), (KINZIE1 - 150, STREET + .3), (KINZIE1, 8.0), (WBRIDGE + 25, UPPER), (WACKER1, UPPER), (WACKER1 + 200, STREET), (LAKE, STREET + .2), (MICHLAKE1 - 40, 8.0), (MICHLAKE1 + 25, 8.0), (RAMP - 60, 7.6),
+         (FOOT, LOWER + .3), (UNDER - 90, LOWER), (STATE1 + 25, LOWER), (CLARK - 12, UPPER - .4), (LASALLE, UPPER), (WACKER2, UPPER), (FBRIDGE + 10, UPPER), (KINZIE - 15, 8.4), (KINZIE2, 8.0), (KINZIE2 + 160, STREET + .6), (STATE2, STREET + .6), (OHIO, STREET + .8), (MICH, 8.6), (MBRIDGE - 60, UPPER), (OVER + 30, UPPER), (MICHLAKE2 - 25, 8.0), (MICHLAKE2 + 40, 8.0), (MICHLAKE2 + 250, STREET), (CONGRESS, 5.4), (END, 5.0)]
 def _ele(): m, h = np.array(KNOTS, float).T; assert np.all(np.diff(m) > 0), [(i, KNOTS[i]) for i in np.flatnonzero(np.diff(m) <= 0)]; return gaussian_filter1d(np.interp(S, m, h), 14, mode='nearest')
 ELE = _ele(); height = lambda m: float(np.interp(m, S, ELE))
 km = lambda m: round(m * RIDE / 1000, 2)
+
+def write():
+    """the road into routes/catalog.json, as text: nothing else in that file is touched"""
+    f = os.path.join(ROOT, 'routes/catalog.json'); T = open(f).read(); pts = L[::3] if np.hypot(*(L[-1] - L[::3][-1])) < 1 else np.r_[L[::3], L[-1:]]
+    e = {'id': 'chicago', 'name': 'Chicago', 'park': 'The lakefront \u2192 Wells Street \u2192 under the elevated railway \u2192 Lower Wacker Drive \u2192 the river \u2192 Michigan Avenue \u2192 Buckingham Fountain, Chicago, United States', 'file': 'routes/parks/chicago.gpx', 'outAndBack': False, 'oneWay': True, 'expectedKm': [16.3, 17.2], 'eleSmoothM': 14,
+         'routing': {'profile': 'fastbike', 'expect_km': [16.3, 17.2], 'keepLoops': True, 'waypoints': [[round(v, 6) for v in ll(*L[0])], [round(v, 6) for v in ll(*L[-1])]], 'profile_opts': {}, 'jogDeg': 100, 'pois': {}, 'legs': [{'by': 'line', 'waypoints': [[round(v, 7) for v in ll(*p)] for p in pts]}],
+                     'ele_line': [[i * 10, round(height(i * 10 / RIDE), 2)] for i in range(int(END * RIDE / 10) + 2)]}, 'scene': 'routes/scenes/chicago.json'}
+    t = '  ' + json.dumps(e, separators=(',', ':'), ensure_ascii=False); T = '\n'.join(q for q in T.split('\n') if not q.startswith('  {"id":"chicago"')); k = T.index('"id": "linncove"'); n = T.index('\n  },\n', k) + 6; open(f, 'w').write(T[:n] + t + ',\n' + T[n:]); json.load(open(f)); print('written', len(t) // 1024, 'KB')
+
 
 if __name__ == '__main__':
     print('ride', km(END), 'km, home', HOME); G = globals()
@@ -73,3 +82,4 @@ if __name__ == '__main__':
     for i in range(0, N, 4):
         d = np.hypot(*(L - L[i]).T); d[max(0, i - 120):i + 121] = 1e9; j = int(d.argmin())
         if d[j] < 9 and i < j and all(abs(i - a) > 60 for a in done): done.append(i); print(f'   km {km(S[i])} and {km(S[j])}: heights {ELE[i]:.1f} and {ELE[j]:.1f}')
+    if 'write' in sys.argv: write()
