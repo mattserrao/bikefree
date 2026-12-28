@@ -7,6 +7,9 @@ P = lambda x, z: way.latlon(x, z)
 PIKE, STACK = P(-5710, -2990), P(-3900, 1062)
 # name, from, to, place, its height over the ground there, turn at most, the rest
 LOOKS = [
+    ('The charcoal burner', 4662, 4706, way.at(4722, -13), 2, 26, dict(backM=1, wideDeg=-6, easeM=34, clearM=30)),
+    ('The slate quarry', 5300, 5376, way.at(5398, -19), 3, 28, dict(backM=2, liftM=.8, downDeg=1, wideDeg=-4, easeM=44, clearM=95)),
+    ('Colwith Force', 6570, 6666, way.at(6690, 30), 8, 26, dict(backM=2, wideDeg=-6, easeM=50, clearM=60)),
     ('Little Langdale Tarn', 8560, 8860, way.at(8980, -190), 6, 40, dict(backM=3, liftM=1.6, downDeg=2, wideDeg=5, easeM=70)),
     ('The Three Shire Stone', 12250, 12298, way.at(12296, 5.2), 3, 24, dict(backM=1, wideDeg=-5, easeM=30)),
     ('The gather', 14020, 14420, way.at(14900, -26), 3, 20, dict(backM=4, liftM=2.0, downDeg=5, wideDeg=5, easeM=90)),
@@ -19,6 +22,7 @@ LOOKS = [
     ('The Scafells', 18346, 18420, PIKE, 1020, 22, dict(backM=3, wideDeg=4, easeM=36)),
     ('The Scafells again', 18606, 18680, PIKE, 1020, 22, dict(backM=3, wideDeg=4, easeM=36)),
     ('The fort and the Scafells', 19130, 19330, way.at(19390, 96), 9, 58, dict(backM=3, liftM=5.5, downDeg=3, wideDeg=7, easeM=80)),
+    ('The little railway', 23040, 23330, way.at(23560, 30), 3, 15, dict(backM=3, liftM=1.6, downDeg=2, wideDeg=3, easeM=80)),
 ]
 
 if __name__ == '__main__':

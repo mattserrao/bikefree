@@ -70,5 +70,41 @@ def flat(m, W, D, H, far, rail_=True, col=CREAM):
         else: rail(m, -W / 2, W / 2, H, .1, False, col=col, step=.42); m.box(0, H, D - .1, W, .95, .16, col); [m.box(s * (W / 2 - .1), H, D / 2, .16, .95, D, tint(col, .95)) for s in (-1, 1)]
     m.box(W * .22, H, D * .62, W * .28, 2.3, D * .28, tint(col, .97))
     if not far:
-        for x, z in ((-W * .3, D * .3), (-W * .12, D * .34), (W * .1, D * .25)): m.box(x, H, z, .8, .5, .8, '#b5694a'); m.ball(x, H + .95, z, .62, '#5b7a3e', 6)
+        for x, z in ((-W * .3, D * .3), (-W * .12, D * .34), (W * .1, D * .25)): m.box(x, H, z, .8, .5, .8, '#b5694a'); mound(m, x, H + 1.0, z, .66, 14)
 def tiles(m, W, D, H, far, rise=None, col='#c9805a'): from venice.forms import roof; roof(m, W, D, H, True, rise=rise, over=.4, col=col) if far else roof(m, W, D, H, False, rise=rise, over=.4, col=col)
+
+
+def weld(m, T, n, col, glow=0):
+    """triangles of one colour in one plane, their shared corners stored once"""
+    at_, V, I = {}, [], []
+    for t in T:
+        for p in t:
+            k = tuple(round(float(v), 3) for v in p)
+            if k not in at_: at_[k] = len(V); V.append(p)
+            I.append(at_[k])
+    if V: m.add(V, [n] * len(V), rgb(col), I, glow)
+
+
+# ---- plants: leaves and petals, not balls
+def mound(m, x, y, z, r, n, cols=('#4c6b38', '#5f8243', '#6f9450', '#3f5c2f'), sy=.85, long=.55, core=True):
+    """a bush: pointed leaves that stand out of a dark round middle"""
+    if core: m.ball(x, y, z, r * .74, tint(cols[-1], .82), 6, sy=sy)
+    for i in range(n):
+        t = 1 - 1.72 * (i + .5) / n; a = i * 2.39996; c = math.sqrt(max(0, 1 - t * t)); d = np.array((c * math.cos(a), t * sy, c * math.sin(a))); d /= np.linalg.norm(d); u = np.cross(d, (0, 1, .01)); u /= np.linalg.norm(u) + 1e-9; v = np.cross(u, d); q = m.R.uniform(-.5, .5); u, v = u * math.cos(q) + v * math.sin(q), v * math.cos(q) - u * math.sin(q)
+        p = np.array((x, y, z)) + d * r * m.R.uniform(.66, .84); L = r * long * m.R.uniform(.8, 1.25); tip = p + (v * .75 + d * .62) * L; w = u * L * .34; mid = (p + tip) / 2 + d * L * .10; col = tint(cols[i % len(cols)], .82 + .30 * (t + 1) / 2)
+        m.add([p, mid + w, tip, mid - w], [d] * 4, rgb(col), [0, 1, 2, 0, 2, 3, 0, 2, 1, 0, 3, 2])
+def bloom(m, p, d, r, col, eye='#f4d46a', lite=False):
+    """a flower of five petals at p that looks along d"""
+    d = np.array(d, float); d /= np.linalg.norm(d); u = np.cross(d, (0, 1, .02)); u /= np.linalg.norm(u) + 1e-9; v = np.cross(u, d); p = np.array(p, float); a0 = m.R.uniform(0, 1.2)
+    if lite: m.add([p + d * r * .3] + [p + (u * math.cos(a0 + i * 1.2566) + v * math.sin(a0 + i * 1.2566)) * r for i in range(5)], [d] * 6, np.array([rgb(tint(col, .8))] + [rgb(col)] * 5), [k for i in range(5) for k in (0, 1 + i, 1 + (i + 1) % 5)] + [k for i in range(5) for k in (0, 1 + (i + 1) % 5, 1 + i)]); return
+    V, C = [p + d * r * .10], [rgb(eye)]
+    for i in range(10): a = a0 + i * math.pi / 5; k = 1 if i % 2 == 0 else .74; V.append(p + (u * math.cos(a) + v * math.sin(a)) * r * k + d * r * (.22 if i % 2 == 0 else 0)); C.append(rgb(tint(col, 1.04 if i % 2 == 0 else .90)))
+    m.add(V, [d] * 11, np.array(C), [k for i in range(10) for k in (0, 1 + i, 1 + (i + 1) % 10)] + [k for i in range(10) for k in (0, 1 + (i + 1) % 10, 1 + i)])
+def flowers(m, x, y, z, r, n, cols, size=.075, sy=.85, low=-.25, lite=False):
+    """n flowers over a round bush"""
+    for i in range(n):
+        t = 1 - (1 - low) * (i + .5) / n; a = i * 2.39996 + .7; c = math.sqrt(max(0, 1 - t * t)); d = np.array((c * math.cos(a), t * sy + .12, c * math.sin(a))); bloom(m, np.array((x, y, z)) + d * r * m.R.uniform(.96, 1.08), d, size * m.R.uniform(.8, 1.25), cols[i % len(cols)], lite=lite)
+def board(m, shapes, L, H, x0, y0, z, k=1, glow=0, step=3.0):
+    """painted shapes (art.py: u, v in metres, u read from left to right) on a front that looks along -z; x0 its left end as it is read, k how much larger"""
+    from . import art
+    for _, c, _, t in art.cells(art.flatten(L, H, shapes), L, step): q = [(x0 - u * k, y0 + v * k, z) for u, v in t]; a = (q[1][0] - q[0][0]) * (q[2][1] - q[0][1]) - (q[1][1] - q[0][1]) * (q[2][0] - q[0][0]); m.add(q if a < 0 else [q[0], q[2], q[1]], [(0, 0, -1)] * 3, rgb(c), [0, 1, 2], glow)

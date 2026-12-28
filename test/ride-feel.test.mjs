@@ -71,9 +71,10 @@ test('close is the default camera again (user, 23 Nov); closest is the Zwift-sty
   // Settings → Graphics → Camera ([1.1.0] the pause card's and the Settings dialog's one menu) offers all three, Close first and marked the default
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   const opts = [...html.match(/<select id="pCamera">([\s\S]*?)<\/select>/)[1].matchAll(/value="(\w+)"[^>]*>([^<]*)/g)].map((m) => [m[1], m[2]]);
-  assert.deepEqual(opts.map((o) => o[0]), ['close', 'closest', 'classic']);
+  // ([28 Dec 2026] and the velodrome's television cameras, last; a route without them rides with the default)
+  assert.deepEqual(opts.map((o) => o[0]), ['close', 'closest', 'classic', 'tv']); assert.ok(!('tv' in CAMERAS) && /velodrome/i.test(opts[3][1]));
   assert.match(opts[0][1], /default/);
-  assert.ok(!/default/.test(opts[1][1]) && !/default/.test(opts[2][1]));
+  assert.ok(!/default/.test(opts[1][1]) && !/default/.test(opts[2][1]) && !/default/.test(opts[3][1]));
 });
 
 test('saved camera settings: "closest" moves to the default "close" once (23 Nov); a later choice is kept', () => {

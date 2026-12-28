@@ -4,6 +4,7 @@ import numpy as np
 from shapely.geometry import LineString, Point
 from shapely.prepared import prep
 from .forms import *
+from .forms import tint
 from . import land, rd
 from .rd import CHICANE, DEVOTE, END, HAIRPIN, MIRABEAU, PORTIER, POOL, RASCASSE, ROAD, S, SQUARE, TABAC, TUN0, TUN1, at, height, off, way
 PIECES, pieces = {}, {}
@@ -67,26 +68,40 @@ def wall(kind, a, b, d, top, foot, sd, col='#c9b796', cope=.55, step=3.0, parape
     band(kind, a, b, d - sd * .06, d - sd * .06, T(.1), T(parapet), tint(col, 1.06), want=f, step=step); band(kind, a, b, d - sd * .36, d - sd * .36, T(0), T(parapet), tint(col, 1.0), want=side(-sd), step=step); band(kind, a, b, d - sd * cope, d + sd * .1, T(parapet), T(parapet), '#e9dfca', step=step)
 
 
-def arches(kind, a, b, d, sd, top, foot, gap=7.0):
-    """blind arches along a tall wall, each with its pale ring; every third holds a hanging green"""
-    m, i = a + 3, 0
+def arches(kind, a, b, d, sd, top, foot, gap=7.0, rich=False):
+    """blind arches along a tall wall: deep shade behind a ring of dressed stones, bougainvillea over the coping; rich: laid stone between them, pilasters, lamps and potted trees in the niches"""
+    m, i = a + 3, 0; R = np.random.default_rng(int(a)); out = lambda m0: rd.right(m0) * sd
+    if rich:
+        for m0 in np.arange(a, b - 1.4, 1.5):      # big blocks, no two alike
+            y, k = foot(m0) + .05, 0
+            while y + .55 < top(m0) + .02:
+                e = m0 + (.75 if k % 2 else 0); w3 = out(e); w = (w3[0], 0, -w3[1]); P = lambda q, h: _p(c, off(q, d) + out(q) * .025, h); c = cell(kind, at(m0)); t = .80 + .30 * R.random(); k += 1
+                c.look(w, P(e + .03, y + .03), P(e + 1.47, y + .03), P(e + 1.47, y + .56), P(e + .03, y + .56), tint('#cdb58c', t), far=False); y += .60
     while m < b - 3:
         h = top(m) - foot(m) - 1.0; i += 1; r = 1.9; u = way(m); m0 = m; m += gap
         if h < 4.6: continue
-        y0 = foot(m0) + 1.05; ys = y0 + min(h - 2.9, 5.2) ; c = cell(kind, at(m0)); q = off(m0, d); rt = rd.right(m0) * sd; w = (rt[0], 0, -rt[1])
-        ring = [(-r, y0)] + [(-r * math.cos(t), ys + r * math.sin(t)) for t in np.linspace(0, math.pi, 9)] + [(r, y0)]; P = lambda x, y, o: c.P(q + u * x + rt * o, y)
-        for (x0, v0), (x1, v1) in zip(ring, ring[1:]):
-            c.look(w, P(x0, v0, .05), P(x1, v1, .05), P(x1 * .0, v1 if y0 >= v1 else max(y0, min(v1, ys)), .05), P(x0 * .0, max(y0, min(v0, ys)), .05), '#8f8167', far=False)
-            k = lambda x, v: (x * 1.17, v if v <= ys else ys + (v - ys) * 1.17); (X0, V0), (X1, V1) = k(x0, v0), k(x1, v1); c.look(w, P(x0, v0, .08), P(x1, v1, .08), P(X1, V1, .08), P(X0, V0, .08), '#eadfc8', far=False)
-        if i % 3 == 0:
-            for j in range(9): x = -1.7 + .42 * j; L = 1.2 + 1.5 * ((j * 7) % 5) / 5; t = top(m0) + .1; c.look(w, P(x - .3, t, .22), P(x + .34, t, .22), P(x + .16, t - L, .3), P(x - .1, t - L, .3), ['#5d7d3c', '#6f8f45', '#4f6f38'][j % 3], far=False); c.look(w, P(x - .14, t - L * .5, .34), P(x + .14, t - L * .5, .34), P(x + .1, t - L * .5 - .3, .34), P(x - .1, t - L * .5 - .3, .34), '#d8547a', far=False)
+        y0 = foot(m0) + (.05 if rich else 1.05); ys = y0 + min(h - 2.9 + (1 if rich else 0), 5.2); c = cell(kind, at(m0)); q = off(m0, d); rt = out(m0); w = (rt[0], 0, -rt[1]); P = lambda x, y, o: c.P(q + u * x + rt * o, y)
+        T = np.linspace(0, math.pi, 13); ring = [(-r, y0)] + [(-r * math.cos(t), ys + r * math.sin(t)) for t in T] + [(r, y0)]
+        for (x0, v0), (x1, v1) in zip(ring, ring[1:]):      # shade in the arch, darker towards its head
+            for o, col, k in ((.045, '#6d6049', 1), (.055, '#4c4334', .82)): c.look(w, P(x0 * k, max(y0, v0 - (1 - k) * r), o), P(x1 * k, max(y0, v1 - (1 - k) * r), o), P(0, max(y0, min(v1, ys)), o), P(0, max(y0, min(v0, ys)), o), col, far=False)
+        for j in range(13):      # the ring, stone by stone
+            t0, t1 = j / 13 * math.pi + .012, (j + 1) / 13 * math.pi - .012; o = .16 if j == 6 else .10; r1 = r * (1.30 if j == 6 else 1.20); F = [(-r * math.cos(t0), ys + r * math.sin(t0)), (-r * math.cos(t1), ys + r * math.sin(t1)), (-r1 * math.cos(t1), ys + r1 * math.sin(t1)), (-r1 * math.cos(t0), ys + r1 * math.sin(t0))]; c.look(w, *[P(x, y, o) for x, y in F], tint('#eadfc8', .92 + .12 * R.random()))
+        for s in (-1, 1): [c.look(w, P(s * r, y, .10), P(s * (r * 1.20), y, .10), P(s * (r * 1.20), min(ys, y + .56), .10), P(s * r, min(ys, y + .56), .10), tint('#eadfc8', .9 + .12 * R.random())) for y in np.arange(y0, ys - .05, .6)]
+        if rich:
+            X, Y, Z = P(0, y0, .75); M_ = c.m[False]
+            if i % 2: M_.lathe(X, Y, Z, [(.34, 0), (.48, .62), (.52, .66)], 9, '#b8623a'); M_.lathe(X, Y + .6, Z, [(.06, 0), (.05, 1.2)], 5, '#7a5a40'); mound(M_, X, Y + 2.2, Z, .72, 24)
+            else: M_.box(X, Y + 2.9, Z, .10, .5, .10, '#2f4a42'); M_.lathe(X, Y + 3.0, Z, [(.12, 0), (.22, .14), (.22, .5), (.05, .62)], 7, '#ffe0a8', .95); M_.box(X, Y, Z, 1.9, .10, .55, '#8a6a48'); M_.box(X, Y + .1, Z, 1.8, .34, .45, '#a5825a')
+            for s in (-1, 1):
+                x = s * gap / 2; F = lambda y1, y2, ww, o, col: c.look(w, P(x - ww, y1, o), P(x + ww, y1, o), P(x + ww, y2, o), P(x - ww, y2, o), col); F(foot(m0), top(m0) - .1, .42, .14, '#dccba6'); F(foot(m0), foot(m0) + .7, .55, .18, '#c4b088'); F(top(m0) - .9, top(m0) - .1, .55, .18, '#eadfc8')
+        if i % 3 == 0 or rich: from .dress import plant; plant(f'gd_fall{i % 3}', q + u * (gap / 2 if rich else 0) + rt * .12, rt, top(m0) + .30)      # a fall of bougainvillea over the coping
+def _p(c, p, h): return c.P(p, h)
 
 
 def walls():
     low = lambda m: 2.6
     wall('wl', DEVOTE + 24, 662, land.WALL, height, low, 1); arches('wl', DEVOTE + 24, 662, land.WALL, 1, height, lambda m: 3.4, 9)      # the climb over the harbour street
     # beside the hairpin the upper leg stands on a planted terrace, held up by a wall along the lower leg's own pavement
-    a, b = HAIRPIN + 14, HAIRPIN + 112; sd = _side((a + b) / 2, 1180); up = lambda m: _near(m, MIRABEAU + 24, HAIRPIN - 12); top = lambda m: max(height(m) + .3, height(up(m)) - .15); wall('wl', a, b, sd * 6.1, top, lambda m: height(m) - 1.0, -sd, step=2.0); arches('wl', a, b, sd * 6.1, -sd, top, height)
+    a, b = HAIRPIN + 14, HAIRPIN + 112; sd = _side((a + b) / 2, 1180); up = lambda m: _near(m, MIRABEAU + 24, HAIRPIN - 12); top = lambda m: max(height(m) + .3, height(up(m)) - .15); wall('wl', a, b, sd * 6.1, top, lambda m: height(m) - 1.0, -sd, step=2.0); arches('wl', a, b, sd * 6.1, -sd, top, height, 7.6, True)
     for m in np.arange(a, b - 1.9, 2.0):
         c = cell('wl', at(m)); P = [off(m, sd * 6.1), off(m + 2, sd * 6.1)]; Q = [at(up(q)) + (p - at(up(q))) / np.hypot(*(p - at(up(q)))) * 5.4 for q, p in zip((m, m + 2), P)]
         if np.hypot(*(P[0] - at(up(m)))) > 5.6: c.look(UP, c.P(P[0], top(m)), c.P(P[1], top(m + 2)), c.P(Q[1], height(up(m + 2)) + .1), c.P(Q[0], height(up(m)) + .1), '#7d8a4e')
