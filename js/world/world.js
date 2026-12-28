@@ -863,7 +863,7 @@ export class World {
     } else AERIAL.y = 0;
     this._fogBase = { near: this._fogBase?.near ?? this.scene.fog.near, far: this._fogBase?.far ?? this.scene.fog.far, color: new THREE.Color(t.horizon) };
     for (const a of this.areas?.values() || [{ terrain: this.terrain }]) { a.terrain?.setTime?.(this.timeKey); a.terrain?.setNight?.(t.night ? 1 : 0); }
-    if (this.headlight) this.headlight.intensity = t.night ? 650 : 0;   // ([review 27 Nov] made with the world: the constructor)
+    if (this.headlight) this.headlight.intensity = t.night ? 650 * (this.route?.scene?.lighting?.lamp ?? 1) : 0;   // ([review 27 Nov] made with the world: the constructor)
     for (const tu of [this.terrain?.uniforms, this.farTerrain?.uniforms]) {
       if (tu?.uSunDir) { tu.uSunDir.value.copy(dir); tu.uSkyTop.value.set(t.top); tu.uSkyHorizon.value.set(t.horizon); }
     }

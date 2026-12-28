@@ -7,11 +7,12 @@ def dress(S):
     END, m = round(way.END, 1), way.m
     for k in ('osm', 'farLand', 'cables', 'buildings', 'verge', 'mountainRoad', 'scrub', 'roadAlign', 'hairpinWalls', 'buildingKit'): S.pop(k, None)
     S['terrain'] = 'real-mountain'; S['sea'] = True; S['terrainBuild'] = {}; S['kits'] = []; S['places'] = {'buildingsM': 400, 'liftsM': 0, 'powerM': 0, 'landcoverCellM': 20, 'streets': True, 'trimM': 5}
+    S['palette'].update(grass='#6a6238', meadow='#83703f', forest='#4a4230', canopy='#3d3628', shrub='#544a30', hay='#8a7440', farmland='#806c42', village='#7a6a50', sand='#6b5a44', water='#1a2c36', shallowWater='#263a3e', farTint='#3c4a5e', farTintAmount=.75); S['atmosphere'].update(fogNearM=90, fogFarM=1500)
     S['biome'] = 'forest'; S['noHerds'] = True; S['reflectorPosts'] = False; S['switchbacks'] = False; S['groundMesh'] = {'fineCells': 32, 'easeM': [5.0, 12.0]}
     S['vegetation'].update(forestDensity=0, vergeDensity=0, coverBoost=0); S['vegetation'].get('zones', {}).update(bands=[], town={}); S.pop('suite', None)
-    S['timeOfDay'] = 'night'; S['lighting'] = {'baked': 'midday', 'sun': {'elev': 40, 'az': plan.MOON[0]}, 'windowM': 5000, 'night': {'elev': 14, 'az': plan.MOON[0], 'sun': '#c8d8f6', 'sunI': 1.75, 'hemiI': .9, 'hemiSky': '#86a8e4', 'hemiGround': '#44526e', 'top': '#0d2148', 'horizon': '#2f5274', 'exposure': 1.45}}
-    S['road'] = {'narrow': {'k': .84, 'keep': [[round(way.m(plan.BRIDGE) - 40, 1), round(way.m(plan.BRIDGE) + 40, 1)]], 'easeM': 30}, 'markings': 'none', 'surface': 'tierra', 'zones': [{'fromM': 0, 'toM': END, 'surface': 'tierra', 'wear': .04, 'tone': 1.15, 'warm': .1, 'pavedM': 5.2, 'patches': 0, 'edges': False, 'centre': 0}], 'earth': '#a8977c', 'soil': '#8d7a5e', 'tint': [1.25, 1.1, .9]}
-    S['farLand'] = {'file': 'routes/scenes/sleepyhollow-far.json', 'nearM': 2400, 'holeM': 2300, 'visibilityM': 60000}
+    S['timeOfDay'] = 'night'; S['lighting'] = {'lamp': .14, 'baked': 'midday', 'sun': {'elev': 40, 'az': plan.MOON[0]}, 'windowM': 5000, 'night': {'elev': 14, 'az': plan.MOON[0], 'sun': '#c8d8f6', 'sunI': 1.75, 'hemiI': .9, 'hemiSky': '#86a8e4', 'hemiGround': '#44526e', 'top': '#0d2148', 'horizon': '#2f5274', 'exposure': 1.45}}
+    S['road'] = {'narrow': {'k': .84, 'keep': [[round(way.m(plan.BRIDGE) - 40, 1), round(way.m(plan.BRIDGE) + 40, 1)]], 'easeM': 30}, 'markings': 'none', 'surface': 'tierra', 'zones': [{'fromM': 0, 'toM': END, 'surface': 'tierra', 'wear': .04, 'tone': 1.15, 'warm': .1, 'pavedM': 5.2, 'patches': 0, 'edges': False, 'centre': 0}], 'earth': '#8f6440', 'soil': '#7a5a3c', 'tint': [1.6, 1.05, .7]}
+    S['farLand'] = {'file': 'routes/scenes/sleepyhollow-far.json', 'nearM': 2400, 'holeM': 2300, 'visibilityM': 60000, 'tone': '#3a3a38'}
     B, C = m(plan.BRIDGE), chase.C; S['bridges'] = [{'fromM': round(B - 11, 1), 'toM': round(B + 11, 1), 'name': 'The church bridge', 'style': 'placed', 'halfM': 3.6}]
     S['vegetation']['cover'] = ['lawnA', 'oldfield', 'oldfield', 'goldenrodA', 'lawnA']
     S['weather'] = {'presets': ['clear'], 'labels': {'clear': 'Moonlight'}, 'mist': {'fromM': m(plan.TREE), 'toM': B + 150, 'amount': .3, 'rampM': 500, 'fadeM': 250}}

@@ -11,10 +11,10 @@ function limb(g, p, d, L, w, lv, o) {
   const { r, H, most, thin, bend, lift, leaf } = o, n = lv === 0 ? 4 : lv === 1 ? 3 : 2, P = [p.clone()], q = p.clone(), dir = d.clone().normalize();
   for (let i = 0; i < n; i++) { dir.add(v3((r() - .5) * bend, (r() - .5) * bend * .7 + lift * (i / n + .25), (r() - .5) * bend)).normalize(); q.addScaledVector(dir, L / n); P.push(q.clone()); }
   g.tube(P, P.map((_, i) => Math.max(thin * .55, w * (1 - .72 * i / n))), lv === 0 ? 6 : lv === 1 ? 4 : 3, .8, 0, H); if (lv >= most) { leaf?.(q, dir, L); return; }
-  const c = lv === 0 ? 5 : lv === 1 ? 3 : 2; for (let k = 0; k < c; k++) { const t = .30 + .70 * (k + .8) / c, f = Math.min(n - .001, t * n), i = Math.floor(f), at = P[i].clone().lerp(P[i + 1], f - i), a = k * GOLD + r() * 6.283, s = v3(Math.cos(a), .28 + .5 * r(), Math.sin(a)), nd = P[i + 1].clone().sub(P[i]).normalize().multiplyScalar(.75).addScaledVector(s, .8); limb(g, at, nd, L * (.46 + .20 * r()), Math.max(thin, w * (1 - .72 * t) * .62), lv + 1, o); }
+  const c = o.few ? (lv === 0 ? 3 : 2) : lv === 0 ? 5 : lv === 1 ? 3 : 2; for (let k = 0; k < c; k++) { const t = .30 + .70 * (k + .8) / c, f = Math.min(n - .001, t * n), i = Math.floor(f), at = P[i].clone().lerp(P[i + 1], f - i), a = k * GOLD + r() * 6.283, s = v3(Math.cos(a), .28 + .5 * r(), Math.sin(a)), nd = P[i + 1].clone().sub(P[i]).normalize().multiplyScalar(.75).addScaledVector(s, .8); limb(g, at, nd, L * (.46 + .20 * r()), Math.max(thin, w * (1 - .72 * t) * .62), lv + 1, o); }
 }
 const trunk = (g, H, tr, line, near) => { line[0].y = -.9; g.tube(line, line.map((_, i) => tr * (1 - .62 * i / (line.length - 1))), near ? 11 : 6, .62, near ? 1.5 : .8, H); };
-const base = (H, r, detail, near) => ({ r, H, most: [2, 1, 2][detail], thin: H * [.0011, .0032, .0023][detail] * (near ? 1 : 1) });
+const base = (H, r, detail, near) => ({ r, H, most: 2, few: detail === 1, thin: H * [.0011, .0022, .0023][detail] * (near ? 1 : 1) });
 export const HOLLOW_FORMS = {
   gnarled(g, { H, R, r, detail, SPRAY }, leaf = null) {
     const near = detail === 0, a0 = r() * 6.283, lean = (r() - .5) * .22, top = H * .42, line = Array.from({ length: 6 }, (_, i) => { const t = i / 5; return v3(Math.cos(a0) * lean * top * t + Math.sin(t * 4 + a0) * .03 * H * t, top * t, Math.sin(a0) * lean * top * t + Math.cos(t * 5) * .02 * H * t); }), tr = H * .034; trunk(g, H, tr, line, near);
@@ -26,7 +26,7 @@ export const HOLLOW_FORMS = {
     for (let k = 0; k < N; k++) { const a = a0 + k * GOLD, s = .28 + .5 * ((k * .618) % 1); limb(g, line[3].clone().lerp(line[4], k / N), v3(Math.cos(a) * s, 1, Math.sin(a) * s), H * .62 * (.82 + .22 * r()), tr * .5, 0, o); }
   },
   paleslim(g, { H, R, r, detail, trunkLine }) {
-    const near = detail === 0, line = trunkLine(H * .96, .05, r, 8), tr = H * .011; line[0].y = -.7; g.tube(line, line.map((_, i) => tr * (1 - .88 * i / 8)), near ? 8 : 5, .75, near ? .6 : .3, H); const o = { ...base(H, r, detail, near), most: detail === 1 ? 0 : 1, bend: .5, lift: .34 }, N = detail === 1 ? 7 : 12;
+    const near = detail === 0, line = trunkLine(H * .96, .05, r, 8), tr = H * .011; line[0].y = -.7; g.tube(line, line.map((_, i) => tr * (1 - .88 * i / 8)), near ? 8 : 5, .75, near ? .6 : .3, H); const o = { ...base(H, r, detail, near), most: 1, bend: .5, lift: .34 }, N = detail === 1 ? 7 : 12;
     for (let k = 0; k < N; k++) { const t = .32 + .62 * (k + .5 * r()) / N, f = t * 8, i = Math.min(7, Math.floor(f)), a = k * GOLD + r(); limb(g, line[i].clone().lerp(line[i + 1], f - i), v3(Math.cos(a), .75 + .5 * r(), Math.sin(a)), R * (1.15 - .75 * t), Math.max(o.thin, tr * .42 * (1.1 - t)), 1, o); }
   },
 };

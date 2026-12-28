@@ -13,7 +13,7 @@ export function lanternLight(cfg, { index, toLocal, heightAt, low = false }) {
 }
 /** the light on everything the scene's parts have drawn; safe to call again (a material is taught once) */
 export function litBy(L, terrain, engine) {
-  const at = (g, o) => g && L.light(g, o); at(terrain.streetKit?.group, { k: .55, up: .16 }); for (const q of terrain.lineside || []) at(q.group, { k: .78, up: .10, wrap: .12, pale: .4 }); at(terrain.placed?.group, { k: .95, up: .055 }); at(terrain.raceDay?.group, { k: .7, up: .1, wrap: .1, pale: .4 }); at(terrain.pursuer?.group, { k: .7, up: .1 }); if (!engine) at(terrain.groundMaterial, { k: 1, up: .06, wrap: .12 });
+  const at = (g, o) => g && L.light(g, o); at(terrain.streetKit?.group, { k: .55, up: .16 }); for (const q of terrain.lineside || []) at(q.group, { k: .78, up: .10, wrap: .12, pale: .4 }); at(terrain.placed?.group, { k: .95, up: .055 }); at(terrain.raceDay?.group, { k: .7, up: .1, wrap: .1, pale: .4 }); at(terrain.pursuer?.group, { k: .7, up: .1 }); if (!engine) at(terrain.groundMaterial, { k: .34, up: .06, wrap: .12 });
 }
 /** the rider's own glow, once a frame */
 export function carried(L, cfg, s, p) { const c = cfg.rider; if (!c || !p) return; const t = Math.max(0, Math.min(1, (s - (c.fromM ?? 0)) / 200)); L.pool(p.x, p.z, c.r ?? 7, (c.k ?? .5) * t); }
