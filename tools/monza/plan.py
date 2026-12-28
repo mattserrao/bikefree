@@ -47,10 +47,28 @@ UNDER, OVER = crossing(); DIP, RISE = 2.7, 3.0      # the road dives, the bankin
 
 # ---- heights over the sea, by hand: the survey has the trees in it (179-197 m); its lowest ground falls evenly from about 190 m at the north curves to 180 m in the south
 GROUND = lambda y: np.interp(y, [-1250, -800, 0, 650, 1250], [180.0, 180.4, 184.6, 189.4, 191.0])
-def _ele():
-    h = GROUND(L[:, 1]); h = gaussian_filter1d(h, 60, mode='wrap'); b = lambda c, w: np.exp(-.5 * ((S - c) / w) ** 2)
-    return h - DIP * b(UNDER, 74) + RISE * b(OVER, 84)
-ELE = _ele(); height = lambda m: float(np.interp(m % END, _S, np.r_[ELE, ELE[:1]]))
+_b = lambda c, w: np.exp(-.5 * ((S - c) / w) ** 2)
+LAND = gaussian_filter1d(GROUND(L[:, 1]), 60, mode='wrap') - DIP * _b(UNDER, 74)      # what the park's ground does along the road: it goes down with the road, not up with the bridge
+ELE = LAND + RISE * _b(OVER, 84); height = lambda m: float(np.interp(m % END, _S, np.r_[ELE, ELE[:1]]))
+
+
+# ---- the two bankings (js/world/toolbox/core/road-bank.js): from, to, over how many metres they rise and sink; metres of this plan
+BANKS = ((6010, 7235, 190), (8235, 9330, 190)); LOW, WIDE, SLOPE, CURVE = 3.6, 17.0, .23, .034      # the low edge right of the middle, the slab's width, its slope at the low edge, how much steeper each metre up
+def bank(m):      # 0 level ... 1 the whole wall
+    k = 0
+    for a, b, e in BANKS: t = min(1, max(0, min(m - a, b - m) / e)); k = max(k, t * t * (3 - 2 * t))
+    return k
+# ---- the chapters, plan metres; two laps
+GRANDE, WOOD, LESMO, SERRAGLIO, VIALONE, BACK, PARABOLICA, STANDS, NORTH, EAST, SOUTH, HOME = 850, 1450, 2100, 2620, 3560, 3760, 4700, 5300, 6010, 7235, 8235, 9330; LAPS = 2
+
+
+def write():
+    """the road into routes/catalog.json, as text: nothing else in that file is touched"""
+    f = os.path.join(ROOT, 'routes/catalog.json'); T = open(f).read(); pts = [at(m) for m in np.arange(0, END - 3, 5)]; pts.append(L[0]); r6 = lambda p: [round(float(v), 6) for v in ll(*p)]; lap = END * RIDE
+    e = {'id': 'monza', 'name': 'Monza', 'park': 'Curva Grande \u2192 Lesmo \u2192 the Parabolica \u2192 the north banking \u2192 the south banking, Monza park, Lombardy', 'file': 'routes/parks/monza.gpx', 'outAndBack': False, 'lapLoop': True, 'raceLaps': LAPS, 'expectedKm': [9.7, 10.1],
+         'routing': {'profile': 'fastbike', 'expect_km': [9.7, 10.1], 'keepLoops': True, 'waypoints': [r6(L[0])] * 2, 'profile_opts': {}, 'jogDeg': 120, 'pois': {n: r6(at(m)) for n, m in (('Curva Grande', 1150), ('Lesmo', 2300), ('Parabolica', 4900), ('North banking', 6600), ('South banking', 8800))},
+                     'legs': [{'by': 'line', 'waypoints': [[round(float(v), 7) for v in ll(*p)] for p in pts]}], 'ele_ring': [[i * 10, round(height(i * 10 / RIDE), 2)] for i in range(int(lap / 10) + 1)] + [[round(lap, 1), round(height(0), 2)]]}, 'scene': 'routes/scenes/monza.json'}
+    T = '\n'.join(q for q in T.split('\n') if not q.startswith('  {"id":"monza"')); k = T.index('  {"id":"monaco"'); open(f, 'w').write(T[:k] + '  ' + json.dumps(e, separators=(',', ':'), ensure_ascii=False) + ',\n' + T[k:])
 
 
 if __name__ == '__main__':
@@ -65,3 +83,4 @@ if __name__ == '__main__':
         if j: q = min(j, key=lambda x: np.hypot(*(L[x] - L[i]))); near.append((i, q, round(float(np.hypot(*(L[q] - L[i]))), 1)))
     print('legs within 60 m of each other:', near)
     g = np.gradient(ELE) / (END / N); print('heights', ELE.min().round(1), ELE.max().round(1), 'climb a lap', round(np.maximum(0, np.diff(np.r_[ELE, ELE[:1]])).sum(), 1), 'steepest %', round(np.abs(g).max() * 100, 2), 'at', int(np.abs(g).argmax()), 'first/last', round(height(0), 2), round(height(END), 2))
+    if 'write' in sys.argv: write()

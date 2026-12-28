@@ -5,6 +5,7 @@ import { makeRealCoastLandscape } from '../world/toolbox/landscape/real-terrain.
 import { makeProjection } from '../world/geo.js';
 import { makeRouteIndex } from '../world/toolbox/core/geo.js';
 import { bank, kerb, under, narrowAt } from './shoulder.js';
+import { bedDrop } from '../world/toolbox/core/road-bank.js';
 import { denseRoad } from '../world/toolbox/core/road-align.js';
 
 let L = null, T = null, P = null, sun = [0, 1, 0], seg = null, segY = null, segT = null, segGrid = null, houses = null, crowd = null, city = false, far = null, O = null, sea = -1e9;
@@ -140,7 +141,7 @@ globalThis.onmessage = ({ data: m }) => {
     if (m.t === 'init') {
       const route = { ...m.route, scene: m.scene }, proj = makeProjection(m.origin[0], m.origin[1]), index = makeRouteIndex(route, proj); O = m.opts; city = !!m.scene.cityBlocks && !m.scene.cityBlocks.leave; P = proj; sun = m.sun; sea = m.sea;
       L = makeRealCoastLandscape(m.scene, proj, index, route); T = L.terrain; const [dr, di] = denseRoad(route, index), n = dr.dist.length - 1; seg = new Float64Array(n * 4); segY = new Float32Array(n * 2); segT = new Uint8Array(n); const towns = m.opts.towns || [], half = route.turnS || 1e12; segGrid = new Map(); bored = []; const bores = (m.scene.mountainRoad?.tunnels || []).filter((q) => q.hewn);
-      for (let k = 0; k < n; k++) { seg.set([di.xs[k], di.zs[k], di.xs[k + 1], di.zs[k + 1]], k * 4); const s = dr.dist[k], t = s > half ? 2 * half - s : s; segT[k] = towns.some(([a, b]) => t >= a - 6 && t <= b + 6) ? 1 : 0; segY[k * 2] = dr.ele[k]; segY[k * 2 + 1] = dr.ele[k + 1]; { const b = bores.find((q) => { const [a, z] = q.hewn.hillM || [q.fromM, q.toM]; return t > a + 5 && t < z - 5; }); if (b) { bored.push([k, t, ...(b.hewn.hillM || [b.fromM, b.toM])]); continue; } }      // ([wuling treatment] hewn.hillM: [from, to] where the hill stands over the bore, when a front of stone is built before it)
+      for (let k = 0; k < n; k++) { seg.set([di.xs[k], di.zs[k], di.xs[k + 1], di.zs[k + 1]], k * 4); const s = dr.dist[k], t = s > half ? 2 * half - s : s; segT[k] = towns.some(([a, b]) => t >= a - 6 && t <= b + 6) ? 1 : 0; segY[k * 2] = dr.ele[k]; segY[k * 2 + 1] = dr.ele[k + 1]; if (m.scene.bankedTrack) { segY[k * 2] -= bedDrop(m.scene, s); segY[k * 2 + 1] -= bedDrop(m.scene, dr.dist[k + 1]); }      /* [monza] */ { const b = bores.find((q) => { const [a, z] = q.hewn.hillM || [q.fromM, q.toM]; return t > a + 5 && t < z - 5; }); if (b) { bored.push([k, t, ...(b.hewn.hillM || [b.fromM, b.toM])]); continue; } }      // ([wuling treatment] hewn.hillM: [from, to] where the hill stands over the bore, when a front of stone is built before it)
        const key = Math.floor(di.xs[k] / 64) * 65536 + Math.floor(di.zs[k] / 64); (segGrid.get(key) || segGrid.set(key, []).get(key)).push(k); }
       slim = narrowAt(m.scene.road?.narrow); segS = slim ? dr.dist : null; if (O.on?.length > 3) roadPast(n);
       if (bored.length) putBack();

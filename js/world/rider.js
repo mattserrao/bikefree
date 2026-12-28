@@ -864,6 +864,8 @@ export async function loadRider(opts = {}) {
      * on the road; the shadow stays flat on it. The caller eases it (js/world/pose.js stepLean).
      */
     setLean(rad) { mesh.rotation.z = rad || 0; },
+    /** [monza, 28 Dec 2026] The road itself leans (core/road-bank.js): the soft shadow lies on it. */
+    setSlope(rad) { shadow.rotation.y = -(rad || 0); },
     /** [velodrome broadcast, 28 Dec 2026] Put him on a track bike in an aero helmet, whatever bike his kit has (the velodrome only). K: a TrackKit's class (rider-track.js). */
     setTrackBike(K) { if (track || light) return; track = new K({ bike: B.bike, head: B.head, headPivot: R.bones.find((b) => b.name === 'head').pivot }); mesh.material.userData.kitU.uTrack.value = 1; if (!Object.keys(want).length) this.setKit(null); },
     /**

@@ -19,6 +19,7 @@ import { SkyEnvironment } from './toolbox/atmosphere/environment.js';
 import { corridorAlong } from './toolbox/vegetation/tree-engine.js';   // [test ride 28 Nov]   // [one lighting model] the sky as environment light, as on the graph maps
 import { Look, LOOKS } from './toolbox/atmosphere/look.js';
 import { StylizedTerrain, SCENERY_QUALITY } from './stylized-terrain.js';
+import { bankLean, onBank } from './toolbox/core/road-bank.js';   // [monza, 28 Dec 2026]
 import { lockedChase, riderPose, routePoint, ROAD_WIDTH, CHASE, CHASE_CLOSE, CAMERAS, DEFAULT_CAMERA, PACER_LANE, leanAlong, stepLean } from './pose.js';
 import { wearPlayerKit } from '../kit/current.js';   // [rider kit] the player's kit
 import { loadRider } from './rider.js';
@@ -659,8 +660,11 @@ export class World {
   _leanTarget(s, lane, speed, path) {
     const tmp = this._leanTmp ||= { pos: new THREE.Vector3(), fwd: new THREE.Vector3(), flat: new THREE.Vector3() };
     if (path) return leanAlong((x) => this._placePath(x, lane, tmp, path), s, speed, { minS: 0 });
-    return leanAlong((x) => this._place(x, lane, tmp), s, speed);
+    const lean = leanAlong((x) => this._place(x, lane, tmp), s, speed), bank = this._bankAt(s, lane * ROAD_WIDTH);
+    return bank ? (Math.abs(bank) > Math.abs(lean) || bank * lean < 0 ? bank : lean) : lean;   // ([monza] on a banked curve: square to the slab, or the turn's own lean where that is more)
   }
+  /** [monza] How far the road leans under a wheel d metres right of its middle (core/road-bank.js): radians, + to the right; 0 on every level road. */
+  _bankAt(s, d) { return this.route?.scene?.bankedTrack ? bankLean(this.route.scene, wrapDist(this.route, s), d) : 0; }
   /** Ease a displayed path position toward the ride's (no wrapping: a path runs on). */
   _followPath(cur, target, speed, dt) {
     let x = cur + speed * dt;
@@ -945,6 +949,7 @@ export class World {
     // [7.5] the rider and bike lean into the turn (eased; the camera below stays level: it follows riderPos, not the model)
     this._lean = stepLean(this._lean, this._leanTarget(this.path ? this.p : this.s, RIDER_LANE, C ? C.v : src.speed || 0, this.path), Math.min(dt, 0.1));   // ([km18 finish] the coast's speed: upright once stopped)
     this.rider.setLean?.(this._lean);   // (not the stand-in before the model loads)
+    if (this.route.scene?.bankedTrack && !this.path) this.rider.setSlope?.(this._bankAt(this.s, 1.54));
     this._updatePacer(dt);
 
     this._updateCamera(riderPos, this._fin?.camFlat || flat, this._fin?.camFwd || fwd, dt, C ? C.v : src.speed || 0);   // ([km18 realism] the finish view turns the camera, not the road)
@@ -1176,6 +1181,14 @@ export class World {
     return G.back;
   }
 
+  /** [monza, 28 Dec 2026] On a banked curve (scene "bankedTrack") the picture leans with the road, slowly and a little less than the slab itself (leanK, .7), and the camera moves in from the wall: the horizon tips, the wall
+   *  climbs over one shoulder. Level again as slowly. */
+  _leanCamera(flat, pos, upM, step) {
+    const L = this.route.scene?.bankedTrack; if (!L) return;
+    const want = this.path ? 0 : this._bankAt(this.s, 1.54) * (L[0].leanK ?? .7), k = this._camInit && step > 0 ? 1 - Math.exp(-step * 1.5) : 1; this._camRoll = (this._camRoll || 0) + (want - (this._camRoll || 0)) * k;
+    const n = Math.sin(this._camRoll), c = Math.cos(this._camRoll); pos.x += -flat.z * n * upM; pos.z += flat.x * n * upM; pos.y -= (1 - c) * upM; this.camera.up.set(-flat.z * n, c, flat.x * n);
+  }
+
   // The one camera: chase, behind and above the rider (the drone, scenic, side and eye views were retired).
   // "Close" adds three speed cues (ride-feel-test): the field of view widens with speed (more road streams past
   // the edges), the camera drops back a touch when you accelerate and closes in when you slow, and a faint
@@ -1206,6 +1219,7 @@ export class World {
     pos.copy(riderPos).addScaledVector(flat, -dist).addScaledVector(up, camUp + lift);
     look.copy(riderPos).addScaledVector(fwd, ahead + lift * 6 + push).addScaledVector(up, lookUp + lift * .9);
     if (this._fin?.pitch != null && this._fin.pitch !== 0) { const hd = Math.hypot(look.x - pos.x, look.z - pos.z); look.y = pos.y + Math.tan(this._fin.pitch * Math.PI / 180) * hd; }
+    this._leanCamera(flat, pos, camUp, step);
     look.y += this.terrain.cameraLookUp?.(riderPos.x, riderPos.z) || 0;   // [F111] e.g. up into a glasshouse's dome
     const drawn = this.route.scene?.glances ? this._glance(riderPos, pos, look, step, this.camera.fov) : 0;
     // Keep the camera above ground (not underground: in a tunnel or an escalator shaft the ground is overhead)
@@ -1513,7 +1527,7 @@ const roadPoints = (route) => (route.turnIdx ? route.turnIdx + 1 : route.dist.le
 
 // ---------- Road ----------
 /** [roubaix treatment, 25 Dec 2026] scene road.floorM [from, to]: there a model's own floor is what is ridden on (a velodrome's track), and no road is drawn. */
-const onFloor = (scene, s) => { const f = scene?.road?.floorM; return !!f && s >= f[0] && s < f[1]; };
+const onFloor = (scene, s) => { const f = scene?.road?.floorM; return (!!f && s >= f[0] && s < f[1]) || onBank(scene, s); };
 function makeRoad(route, index, opts = {}) {
   [route, index] = denseRoad(route, index);   // [road-align] the curved centre line, when the scene asks for it
   const stylized = route.scene?.style === 'stylized';
