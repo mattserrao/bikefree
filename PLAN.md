@@ -4911,7 +4911,7 @@ Owner: "Create a performance-test branch and work on your suggested fixes 1-4", 
 - **1 Texture filtering:** anisotropy 8 → 4 on High, 2 on Balanced and Light (`LEVEL.aniso`).
 - **2 Smoothing:** Balanced two samples a pixel (was four). High keeps four: two saved about 1 ms and broke the grass into specks; it is now the first thing High gives up when frames run slow (`EASE`).
 - **3 Ground:** a layer is read only where it weighs (second copy of a texture, litter, far woods, town plots, fine rock far off, shore, far slope); each layer's mean is a number, not a dozen reads a pixel (`uMeanA`).
-- **4 Shadows:** the map without its colour layer nobody read (75 MB a frame at High); the far map every 4th frame.
+- **4 Shadows:** the map without its colour layer nobody read (75 MB a frame at High). Drawing the far map every 4th frame was tried and taken back: no gain, and shadows a few frames late.
 - The velodrome is unchanged: nothing of 1–4 gave more than noise there but fewer samples, and it draws at about 140 fps uncapped.
 - `tools/perf/ab.html`: two versions side by side on a real graphics card, drawn in turns, uncapped, with the picture compared.
 - Numbers: Project doc claude/performance-test-results-2026-12-28.md. Not checked: a ride by eye, the Windows PC, a phone.
