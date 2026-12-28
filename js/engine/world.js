@@ -62,11 +62,11 @@ import { boreLight } from './bore-light.js';
 import * as stormDeck from './storm-deck.js';
 
 /** dens: plants and people; far: the shadows' reach (m); every: the far shadows drawn every so many frames; reach: how far off a street's small things stand, of High's; px: pixels at 100 % at the most (else tiers.js); aniso: how sharp the ground's textures stay towards the horizon (2 where not said).
- *  [performance test, 28 Dec 2026] on an M4 Air anisotropy 8 for 4 is 4–7 % of a frame; four samples a pixel for two 6–12 %, and with two the grass breaks up into specks:
- *  High keeps four until the computer is too slow for it (EASE), Balanced has two. */
-export const LEVEL = { low: { samples: 0, shadow: 1024, dens: .3, far: 120, every: 4, reach: MOBILE ? .8 : 1, ...(MOBILE ? { px: .9e6 } : {}) }, balanced: { samples: 2, shadow: 2048, dens: .7, far: 140, every: 4, reach: .8, px: 1.6e6 }, high: { samples: 4, shadow: 3072, dens: 1, far: 210, every: 2, reach: 1, aniso: 4 } };
+ *  [performance test, 28 Dec 2026] on an M4 Air anisotropy 8 for 4 is 4–7 % of a frame; four samples a pixel for two 6–12 %, but with two
+ *  the grass breaks up into specks that flicker as you ride: four stays, on Balanced too, and however slow the computer. */
+export const LEVEL = { low: { samples: 0, shadow: 1024, dens: .3, far: 120, every: 4, reach: MOBILE ? .8 : 1, ...(MOBILE ? { px: .9e6 } : {}) }, balanced: { samples: 4, shadow: 2048, dens: .7, far: 140, every: 4, reach: .8, px: 1.6e6 }, high: { samples: 4, shadow: 3072, dens: 1, far: 210, every: 2, reach: 1, aniso: 4 } };
 /** What a computer still too slow gives up, a step at a time (_ease): the costliest first. Each step holds what the ones before it did. */
-const EASE = [{}, { every: 4, far: .62, shadow: 2048, samples: 2 }, { every: 6, far: .5, samples: 2, shadow: 1536, reach: .62, dens: .7 }, { every: 6, far: .45, samples: 2, shadow: 1024, reach: .5, dens: .35, noAO: true }];
+const EASE = [{}, { every: 4, far: .62, shadow: 2048 }, { every: 6, far: .5, shadow: 1536, reach: .62, dens: .7 }, { every: 6, far: .45, shadow: 1024, reach: .5, dens: .35, noAO: true }];
 /** The classic parts the engine draws itself (a mesh or a group whose name starts so is not shown). */
 const REPLACED = /^(Sky dome|Ground( |$)|Ground cover|Far terrain|Trees|Forest|Verge cards|Verge$|Meadow tufts|Scrub|Crags|Race day|Sea$|Lake mist|Weather|Clouds?\b|Peak clouds|Grass|Tufts|Route mesh|Road stub|Drifting|Sun beams|Mist|Dust|Contact shadow|Canopy|Leaf|Surf|Coast rocks|Sea stacks)/i;
 const _sky = new THREE.Color(), _glow = new THREE.Color(), _c3 = new THREE.Color();
@@ -199,7 +199,7 @@ export class EngineWorld extends World {
   _ease(dt) { const G2 = this.governor; if (!G2?.enabled || this.forcedEase === false || !(G2.avg > 0)) return; const n = this.eased || 0, slow = G2.scale <= (n ? .72 : .82) && G2.avg > G2.budget * 1.25; this._slow = slow ? (this._slow || 0) + dt : 0; if (this._slow < 5 || n > 2) return; this._slow = 0; this._easeTo(n + 1); }
   _govLevel(level) { if (this.engine && this.forcedEase !== false && level > 5) this._easeTo(level - 4); }
   _easeTo(n, again = false) {
-    if (!again && n <= (this.eased || 0)) return; const was = this.eased || 0; this.eased = Math.min(EASE.length - 1, n); const L = LEVEL[this.qualityKey], E = EASE[this.eased], S = this.sun2.shadow, size = Math.min(L.shadow, E.shadow || 1e9), samples = Math.min(L.samples, E.samples ?? 9); if (this.pic.samples !== samples) { this.pic.samples = samples; this.pic.free(); }
+    if (!again && n <= (this.eased || 0)) return; const was = this.eased || 0; this.eased = Math.min(EASE.length - 1, n); const L = LEVEL[this.qualityKey], E = EASE[this.eased], S = this.sun2.shadow, size = Math.min(L.shadow, E.shadow || 1e9); if (this.pic.samples !== L.samples) { this.pic.samples = L.samples; this.pic.free(); }
     S.every = Math.max(L.every, E.every || 0); S.camera.far = Math.round(L.far * (E.far || 1)); if (S.mapSize.x !== size) { S.mapSize.set(size, size); S.map?.dispose(); S.map = null; }
     this.under?.density(L.dens * (E.dens || 1)); this.race2?.share(L.dens * (E.dens || 1)); this.pic.noAO = !!E.noAO; this._reach(L.reach * (E.reach || 1)); if (this.eased > was) this.log('3d', `Scenery detail eased (step ${this.eased}) to keep the ride smooth`);
   }

@@ -4909,7 +4909,8 @@ Second route of the list. One session, no subagents. Scripts: `tools/london/` (g
 Owner: "Create a performance-test branch and work on your suggested fixes 1-4", measured on his M4 Air with no frame-rate cap: Mount Olympus, Pittsburgh Highlights, the velodrome.
 - **The sun's shadow lookup** (`js/world/render-core.js`): three's loop over the two shadow maps written out, the depth map's one level named. The same samples, the same picture; on Olympus a third of a frame. Every route in the engine has it.
 - **1 Texture filtering:** anisotropy 8 → 4 on High, 2 on Balanced and Light (`LEVEL.aniso`).
-- **2 Smoothing:** Balanced two samples a pixel (was four). High keeps four: two saved about 1 ms and broke the grass into specks; it is now the first thing High gives up when frames run slow (`EASE`).
+- **2 Smoothing:** left at four samples a pixel. Two saved about 1 ms, but the grass broke into specks and half as much again of it flickered (measured on Olympus at 1.4 km after the owner saw plants flicker on his Intel PC).
+- **Flowers no longer flicker** (`js/engine/lit.js`, twoSided 'plant'): a petal seen from its other side had a normal of no length, so its light was left to chance. In main too. Flickering ground at that spot 0.60 → 0.02 % of the picture.
 - **3 Ground:** a layer is read only where it weighs (second copy of a texture, litter, far woods, town plots, fine rock far off, shore, far slope); each layer's mean is a number, not a dozen reads a pixel (`uMeanA`).
 - **4 Shadows:** the map without its colour layer nobody read (75 MB a frame at High). Drawing the far map every 4th frame was tried and taken back: no gain, and shadows a few frames late.
 - The velodrome is unchanged: nothing of 1–4 gave more than noise there but fewer samples, and it draws at about 140 fps uncapped.

@@ -99,7 +99,7 @@ export function lit(mat, o = {}) {
           reflectedLight.indirectDiffuse += material.diffuseColor * uSunCol * bfSun * .018 * max(0., .55 - .45 * inverseTransformDirection(normal, viewMatrix).y) * ao; }`)
       .replace('#include <tonemapping_fragment>', 'gl_FragColor.rgb = air(gl_FragColor.rgb, vW);');
     if (o.surface) f = f.replace('#include <map_fragment>', `vec3 alb = diffuseColor.rgb, nW = normalize(inverseTransformDirection(normalize(vNormal), viewMatrix)), thru = vec3(0.); float rough = roughness, metal = metalness, ao = 1.;
-        ${o.twoSided ? 'if (!gl_FrontFacing) nW = -nW;' : ''}\n${o.surface}\ndiffuseColor.rgb = alb;`)
+        ${o.twoSided === 'plant' ? 'if (!gl_FrontFacing && nW.y < .985) nW = -nW;' : o.twoSided ? 'if (!gl_FrontFacing) nW = -nW;' : ''}\n${o.surface}\ndiffuseColor.rgb = alb;`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = rough;').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = metal;')
       .replace('#include <normal_fragment_maps>', 'normal = normalize((viewMatrix * vec4(nW, 0.)).xyz);');
     else { f = f.replace('float bfGloss = 1., bfRock = 0.;', 'float bfGloss = 1., bfRock = 0.; vec3 thru = vec3(0.); float ao = 1.;'); if (o.after) f = f.replace('#include <color_fragment>', `#include <color_fragment>\n${o.after}`); if (o.late) f = f.replace('#include <alphatest_fragment>', `${o.late}\n#include <alphatest_fragment>`); if (o.normal) f = f.replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n${o.normal}`); }
