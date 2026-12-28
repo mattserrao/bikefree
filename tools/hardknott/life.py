@@ -28,6 +28,6 @@ def apply(S, api):
     # walkers, and people where there is something to look at
     for m, sd, l in ((3300, 'right', 4.9), (6620, 'left', 4.6), (8720, 'left', 4.4), (10880, 'right', 4.4), (12120, 'right', 4.2), (13480, 'right', 4.4), (17700, 'left', 4.4), (19480, 'left', 4.6), (21180, 'right', 4.4), (22880, 'left', 4.6)): it('br_walkers', m, sd, l, face='along', rot=(0, 180)[m % 3 == 0])
     P = lambda m, sd, l0, l1, n, pose, face, **o: {'atM': m, 'side': sd, 'lat': [l0, l1], 'alongM': o.pop('along', 6), 'count': n, 'pose': pose, 'face': face, 'kids': o.pop('kids', .1), 'look': {'shorts': .5, 'packs': .5, 'caps': .4, 'kids': .1}, **o}
-    S['roadsidePeople'] = [P(7960, 'right', 9, 13, 9, 'talk', 'around', along=12), P(8840, 'left', 5.2, 8, 5, 'talk', 'away'), P(12410, 'right', 4.8, 7.5, 6, 'cheer', 'road'), P(15250, 'right', 4.6, 7, 6, 'cheer', 'away'), P(19330, 'right', 5, 8, 6, 'talk', 'away'), P(22640, 'right', 8, 12, 9, 'talk', 'around', along=12)]
+    S['roadsidePeople'] = [P(7960, 'right', 9, 13, 9, 'talk', 'around', along=12), P(8840, 'left', 5.2, 8, 5, 'talk', 'away'), P(12410, 'right', 4.8, 7.5, 6, 'cheer', 'road'), P(15250, 'right', 4.6, 7, 6, 'cheer', 'away'), P(19420, 'left', 5, 8, 6, 'cheer', 'road'), P(22640, 'left', 6, 9, 9, 'talk', 'around', along=12)]
     S['company'] = 4
     L = S['life']; L.update(ravens=5, eagles=2, gulls=0)

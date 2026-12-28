@@ -81,7 +81,7 @@ def seats(L):
 def slots(L):
     """the first round cut the sight lines to the Scafells as three narrow trenches north of the lower hairpins: one wide hollow instead"""
     from scipy.ndimage import minimum_filter
-    s = L.box(-5700, -4300, -700, 1130); x, z = np.meshgrid(L.x[s[1]], L.z[s[0]]); A = L.A[s]; r = way.near(x, z)[0]; low = gaussian_filter(minimum_filter(A, 19), 7); on = S(-5420, -5130, x) * S(-4640, -4800, x) * S(-560, -200, z) * S(16, 60, r); A[:] = A + (np.minimum(A, low + 2.) - A) * on
+    s = L.box(-5700, -4300, -700, 1130); x, z = np.meshgrid(L.x[s[1]], L.z[s[0]]); A = L.A[s]; r = way.near(x, z)[0]; low = gaussian_filter(minimum_filter(A, 19), 7); on = S(-5420, -5130, x) * S(-4640, -4800, x) * S(-560, -200, z) * S(16, 60, r); A[:] = A + (np.minimum(A, low + 2.) - A) * on; k = S(-5560, -5400, x) * S(-4440, -4600, x) * S(-700, -500, z) * S(14, 30, r); A[:] = A + (gaussian_filter(A, 3.2) - A) * k      # (and nothing left standing between them)
 
 
 def crags(L, s, x, z, r, m, side, keep):
@@ -98,7 +98,8 @@ def crags(L, s, x, z, r, m, side, keep):
 
 
 def shape(L):
-    A0 = L.A.copy(); s, x, z, r, m, side, e, keep = near(L); openings(L, s, x, z, r, e); slots(L); ladder(L); force(L); seats(L); crags(L, s, x, z, r, m, side, keep); A = L.A[s]; A[:] = np.where((r < 10) & (A > e - .3), e - .3, A); wet = np.hypot(*np.gradient(A0)) < 1e-6; L.A[:] = np.where(wet, A0, L.A); return A0
+    A0 = L.A.copy(); s, x, z, r, m, side, e, keep = near(L); openings(L, s, x, z, r, e); slots(L); ladder(L); force(L); seats(L); crags(L, s, x, z, r, m, side, keep); A = L.A[s]; A[:] = np.where((r < 10) & (A > e - .3), e - .3, A); from scipy.ndimage import median_filter; M = median_filter(A, 5); A[:] = np.where((np.abs(A - M) > 9) & (r > 14) & (np.abs(x - way.plan(FORCE['m'])[0]) > 150), M, A); wet = np.hypot(*np.gradient(A0)) < 1e-6;      # (no lone needles)
+    L.A[:] = np.where(wet, A0, L.A); return A0
 
 
 if __name__ == '__main__':

@@ -46,6 +46,7 @@ def apply(S, api):
             r, m, s, _ = (float(v) for v in way.near(*way.xz(*q['path'][e]))); near = [(a + b) / 2 for a, b, _ in BRIDGES if abs((a + b) / 2 - m) < 30]
             if near and r < 16 and near[0] != 6351 and not (near[0] == 21298 and s > 0):      # (there the river lies too deep under the road's edge)
                 more = [[round(v, 6) for v in way.at(near[0], s * o)] for o in (7.4, 5.4)]; q['path'] = more[::-1] + q['path'] if e == 0 else q['path'] + more
+            elif q['name'].startswith('Wrynose'): q['roadKeepM'] = 5.5
             elif q['name'] == 'River Esk': q['roadKeepM'] = 9
             elif near or 21240 < m < 21360 and s > 0: q['roadKeepM'] = 12
     from britain import walls; T = walls.kit(S)
@@ -62,6 +63,7 @@ def apply(S, api):
                     if way.near(x, z)[0] < 5.5: continue
                     la, lo = way.latlon(x, z); T.append({'asset': 'br_beck' + R.choice('abc'), 'll': [round(float(la), 7), round(float(lo), 7)], 'yaw': R.randrange(360), 'scale': round(R.uniform(.32, .95) * (1.4 if w > 6 else 1), 2), 'up': .95 if mid else .3, 'foot': False})
     for a, b, n in BRIDGES:
+        if n == 'Wrynose Bridge': continue      # (a culvert between two low walls: rocks.py KERBS)
         for sd in ('left', 'right'): T.append({'asset': 'br_archside', 'atM': (a + b) // 2, 'side': sd, 'lat': 4.0 if a < 7630 or a > 23700 else 3.6, 'face': 'away', 'y': round(way.ele((a + b) // 2), 2), 'foot': False, 'scale': 1.0 if n != 'Wrynose Bridge' else .8})
 
 
