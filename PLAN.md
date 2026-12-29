@@ -4905,6 +4905,10 @@ Second route of the list. One session, no subagents. Scripts: `tools/london/` (g
 - **New, off unless a scene asks:** `iceBreaks`, `groundMesh.abreast` (no land through the walls of steep stacked legs), `iceTongues[].fineM`, `crackK`, `bandK`, `raceDay.kom[].arch: false`. Black-nosed sheep, marmots, broken granite and a cattle grid in `tools/furka/street_kit.py`.
 - Review 22/30 before its fixes, own score 27/30 after them. **Left:** the falling ice stands out little from the wall behind it, the brook at km 4.9 looks a bit flat, 1.2 km without anything large in the ride check (it does not count the walls).
 
+## v1.176.0 — Atlantic Road, second round *(branch `treat-atlantic-second-test`, PR #425, 28 Dec)* ✅
+
+The last 6 km redrawn so the great bridge is seen from the side and from the finish; bare rock, a blowhole, a wreck and a fishing village along the first 16 km; a storm that breaks into gold; waves over the low bridges, orcas beside the road, a boat under the great bridge; horses that run along. Independent review 24/30 (was 20), its points mended afterwards. Built by `tools/atlantic/build.sh`. Shared code: `swellBursts` torn spray, `bridges.railM`, `breach.form`, `sea.surf`. Not checked: frame rate, motion, sound, a real phone.
+
 ## v1.175.0 — Las Vegas, a new route *(branch `treat-lasvegas-test`, PR #420, 28 Dec)*
 - New route `lasvegas`: the real street circuit, 6.20 km a lap, 3 laps in a race. A city that switches itself on: red sunset, blue hour with a shower at its end, full night on a wet Strip, figures of light in the sky and fireworks at the finish. All ten resorts, stalls and signs are invented; the great landmark is an open ribbed lantern. Everything is written by `tools/nevada_scenes.py` and `tools/lasvegas/`.
 - Two sprints, eight achievements, a jersey and glasses. No timed climb, in no tour.
