@@ -130,7 +130,7 @@ def home():
     # past the line: a broad flagged path up to the door, and the whole village on both sides of it
     u, p = plan.way(E - 4), plan.at(E); n = np.array((u[1], -u[0])); g = lambda q: float(land.heights(*np.meshgrid(np.array([q[0] - 5., q[0]]), np.array([q[1] + 5., q[1]])), 5)[1, 1])
     u = np.array((-12., 0.)) - p; u /= np.hypot(*u); n = np.array((u[1], -u[0]))
-    for i in range(16): q = p + u * (-1.4 + 3.2 * i); at('sh_steps', *q, yaw(-u), y=round(max(g(q), plan.height(E) - .1) + (.02 if i > 1 else -.05), 2))
+    for i in range(-2, 16): q = p + u * (-1.4 + 3.2 * i); at('sh_steps', *q, yaw(-u), y=round(max(g(q), plan.height(E) - .1) + (.02 if i > 1 else -.05), 2))
     for i in range(7): [at('sh_lantern', *(p + u * (3 + 7 * i) + n * s * 3.6), yaw(-n * s), 1.0) for s in (-1, 1)]
     for s in (-1, 1):
         for k, c in ((4, 9), (11, 11), (20, 11), (31, 9)): q = p + u * k + n * s * 5.6; PEOPLE.append({'atM': 0, 'at': [round(v, 8) for v in plan.ll(*q)], 'yM': round(g(q) + .02, 2), 'faceDeg': round(math.degrees(math.atan2(*(-u * .8 - n * s))) % 360, 1), 'side': 'right', 'lat': [11, 13], 'alongM': 4.6, 'count': c, 'pose': 'greet', 'face': 'road', 'lamps': .5, 'kids': .2})
