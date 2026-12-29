@@ -166813,6 +166813,7 @@
    "kb": 404,
    "users": [
     "aoraki",
+    "js/app/hero-pics.js",
     "js/app/place-hero.js",
     "js/engine/adopt.js",
     "js/engine/cloud-fall.js",
@@ -166835,6 +166836,7 @@
    "kb": 101,
    "users": [
     "apostles",
+    "js/app/hero-pics.js",
     "js/app/place-hero.js",
     "js/engine/routes.js",
     "js/engine/weathered-rock.js",
@@ -166857,6 +166859,7 @@
     "atlantic",
     "chapmans",
     "giants",
+    "js/app/hero-pics.js",
     "js/app/place-hero.js",
     "js/engine/adopt.js",
     "js/engine/land.js",
@@ -166891,6 +166894,7 @@
    "kb": 8,
    "users": [
     "crownrange",
+    "js/app/hero-pics.js",
     "js/app/place-hero.js",
     "js/engine/red-tussock.js",
     "js/engine/routes.js",
@@ -166910,6 +166914,7 @@
    "kb": 330,
    "users": [
     "dynjandi",
+    "js/app/hero-pics.js",
     "js/app/place-hero.js",
     "js/engine/falls.js",
     "js/engine/iceland-trees.js",
@@ -167002,6 +167007,7 @@
     "jaizkibel",
     "jebeljais",
     "jokulsarlon",
+    "js/app/hero-pics.js",
     "js/app/place-hero.js",
     "js/engine/avenue-redwoods.js",
     "js/engine/bark-skin.js",
@@ -167121,6 +167127,7 @@
    "kb": 105,
    "users": [
     "hardknott",
+    "js/app/hero-pics.js",
     "js/app/place-hero.js",
     "js/engine/british-trees.js",
     "js/engine/fell-plants.js",
@@ -167149,6 +167156,7 @@
    "kb": 109,
    "users": [
     "hellsgate",
+    "js/app/hero-pics.js",
     "js/app/place-hero.js",
     "js/engine/column-skin.js",
     "js/engine/ground.js",
@@ -167177,6 +167185,7 @@
    "kb": 343,
    "users": [
     "icefields",
+    "js/app/hero-pics.js",
     "js/app/place-hero.js",
     "js/engine/braid.js",
     "js/engine/more-trees.js",
@@ -167222,7 +167231,9 @@
    "kb": 332,
    "users": [
     "jokulsarlon",
+    "js/app/hero-pics.js",
     "js/app/place-hero.js",
+    "js/app/today.js",
     "js/engine/land-paint.js",
     "js/engine/prop-models.js",
     "js/engine/routes.js",
@@ -167269,6 +167280,7 @@
    "file": "textures/land/mapileng.webp",
    "kb": 76,
    "users": [
+    "js/app/hero-pics.js",
     "js/app/place-hero.js",
     "js/engine/hagiang.js",
     "js/engine/jungle-rock.js",
@@ -167288,6 +167300,7 @@
    "file": "textures/land/merzouga.webp",
    "kb": 474,
    "users": [
+    "js/app/hero-pics.js",
     "js/app/place-hero.js",
     "js/engine/adopt.js",
     "js/engine/dune-sand.js",
@@ -167313,6 +167326,7 @@
    "file": "textures/land/ninhbinh.webp",
    "kb": 698,
    "users": [
+    "js/app/hero-pics.js",
     "js/app/place-hero.js",
     "js/engine/delta-crops.js",
     "js/engine/karst-skin.js",
@@ -167360,6 +167374,7 @@
    "file": "textures/land/roubaix.webp",
    "kb": 22,
    "users": [
+    "js/app/hero-pics.js",
     "js/app/place-hero.js",
     "js/engine/ground.js",
     "js/engine/more-trees.js",
@@ -167390,6 +167405,7 @@
    "file": "textures/land/snaefell.webp",
    "kb": 204,
    "users": [
+    "js/app/hero-pics.js",
     "js/app/place-hero.js",
     "js/engine/land-kinds.js",
     "js/engine/moor-plants.js",
@@ -167449,6 +167465,7 @@
    "file": "textures/land/timanfaya.webp",
    "kb": 253,
    "users": [
+    "js/app/hero-pics.js",
     "js/app/place-hero.js",
     "js/engine/adopt.js",
     "js/engine/bore-light.js",
@@ -167499,6 +167516,7 @@
    "file": "textures/land/vallesagrado.webp",
    "kb": 70,
    "users": [
+    "js/app/hero-pics.js",
     "js/app/place-hero.js",
     "js/engine/land-kinds.js",
     "js/engine/routes.js",
@@ -167521,6 +167539,7 @@
    "kb": 213,
    "users": [
     "atlantic",
+    "js/app/hero-pics.js",
     "js/app/place-hero.js",
     "js/engine/braid.js",
     "js/engine/routes.js",
