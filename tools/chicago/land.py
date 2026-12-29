@@ -12,8 +12,8 @@ ROAD = LineString(L)
 def strip(a, b, l, r, step=4): m = np.append(np.arange(a, b, step), b); return Polygon([tuple(off(x, l)) for x in m] + [tuple(off(x, r)) for x in m[::-1]]).buffer(0)
 
 # ---- the shore, south to north (48 m or so east of the Drive's middle, so that the water is seen from the saddle)
-SHORE = [(760, -4500), (660, -3200), (560, -2600), (520, -2160), (470, -2010), (420, -1900), (432, -1760), (450, -1620), (446, -1000), (433, -420), (480, -318), (590, -236), (704, -140), (738, 20), (736, 345)]
-SHORE_N = [(738, 430), (744, 760), (726, 930), (655, 1080), (560, 1262), (430, 1530), (300, 1762), (220, 1858), (60, 1912), (-40, 1930), (-96, 1990), (-140, 2110), (-168, 2240), (-260, 2600), (-460, 3300), (-760, 4700)]
+SHORE = [(760, -4500), (660, -3200), (560, -2600), (520, -2160), (508, -1990), (468, -1916), (424, -1846), (416, -1760), (428, -1620), (424, -1000), (411, -420), (460, -318), (572, -230), (684, -128), (717, 20), (716, 345)]
+SHORE_N = [(718, 430), (724, 740), (735, 745), (735, 803), (720, 808), (704, 930), (634, 1072), (541, 1250), (414, 1518), (300, 1762), (220, 1858), (60, 1912), (-40, 1930), (-96, 1990), (-140, 2110), (-168, 2240), (-260, 2600), (-460, 3300), (-760, 4700)]
 CITY_S = Polygon([(-9000, -9000), (900, -9000), *SHORE, (-9000, 345)]); CITY_N = Polygon([(-9000, 345), (738, 345), *SHORE_N, (-9000, 9000)])
 POINT = Polygon([(440, -2150), (440, -1985), (560, -2000), (800, -2052), (1180, -2046), (1330, -2020), (1390, -2085), (1330, -2150), (1180, -2114), (800, -2116), (560, -2100)]).buffer(8).buffer(-8)      # the point, the planetarium at its end
 PIER = box(735, 742, 1560, 806)      # the long pier with the wheel
@@ -30,7 +30,7 @@ def _span(m, away):      # from bank to bank
     while RIVER.buffer(away).contains(Point(*at(a))): a -= 2
     while RIVER.buffer(away).contains(Point(*at(b))): b += 2
     return a, b
-DECKS = {'drive': _span(MOUTH, 6), 'wells': _span(WBRIDGE, 3), 'franklin': _span(FBRIDGE, 3), 'michigan': (_span(MBRIDGE, 3)[0], OVER + 17)}      # (Michigan Avenue goes on over the lower road)
+DECKS = {'drive': _span(MOUTH, 6), 'wells': _span(WBRIDGE, 3), 'franklin': _span(FBRIDGE, 3), 'michigan': (_span(MBRIDGE, 3)[0], OVER + 32)}      # (Michigan Avenue goes on over the lower road)
 LOW = (RAMP + 40, STATE1 + 40)      # here the ride runs on the lower road, under the street
 
 

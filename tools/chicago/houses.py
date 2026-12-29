@@ -177,8 +177,8 @@ def car(end=False):
 thing('el_car', reach=900)(car()); thing('el_cab', reach=900)(car(True))
 def lamp(far):
     """a street lamp of cast iron with two globes"""
-    m = V(6); c = '#33413a'; m.lathe(0, 0, 0, [(.26, 0), (.26, .12), (.17, .3), (.17, .9), (.10, 1.1), (.075, 4.3), (.12, 4.4), (.06, 4.6)], 5 if far else 9, c); m.box(0, 4.25, 0, 1.5, .08, .08, c)
-    for x in (-.7, .7): m.box(x, 4.2, 0, .09, .3, .09, c); m.ball(x, 4.72, 0, .25, '#ffe3ac', 6 if far else 10, glow=1)
+    m = V(6); c = '#33413a'; m.lathe(0, 0, 0, [(.26, 0), (.26, .12), (.17, .3), (.17, .9), (.10, 1.1), (.075, 4.3), (.12, 4.4), (.06, 4.6)], 3 if far else 9, c); m.box(0, 4.25, 0, 1.5, .08, .08, c)
+    for x in (-.7, .7): m.box(x, 4.2, 0, .09, .3, .09, c); m.ball(x, 4.72, 0, .25, '#ffe3ac', 4 if far else 10, glow=1)
     return m
 thing('st_lamp', reach=520, glow=[11, '#ffcf8e', 1, 4.6])(lamp)
 def hydrant(far): m = V(7); m.lathe(0, 0, 0, [(.17, 0), (.15, .1), (.13, .5), (.16, .55), (.08, .72), (.02, .76)], 5 if far else 9, '#b8392c'); far or [m.lathe(0, .42, 0, [(.06, 0), (.06, .22)], 6, '#c84a38', axis=a) for a in ((1, 0, 0), (-1, 0, 0), (0, 0, -1))]; return m

@@ -98,7 +98,43 @@ def theatre(far):
     for i in range(0 if far else 22): yy = 9.4 + i * .88; [m.box(bx + s * .47, yy, -2.1 + e, .1, .17, .17, ['#fff0b8', '#ffb050'][i % 2], glow=1) for s in (-1, 1) for e in (-1.55, 1.55)]
     for x in np.linspace(-7, 7, 5): m.F(x - 1.2, x + 1.2, .1, 3.4, -.86, '#ffcf8a', .85); far or m.box(x, 0, -.9, .1, 3.4, .1, GOLD)
     return m
-def _turn(m, j, s, x, y, z): v, n = m.V[j], m.N[j]; m.V[j] = np.array((x, v[1] + y, z + s * -v[0])); m.N[j] = np.array((s, 0, 0))
+def _turn(m, j, s, x, y, z): v, n = m.V[j], m.N[j]; m.V[j] = np.array((x, v[1] + y, z + s * v[0])); m.N[j] = np.array((s, 0, 0))
+def blade(word, col, back):
+    """a neon sign that stands out from a wall, read from both ways along the street"""
+    def f(far):
+        m = V(131); n = len(word); H = .62 * n + .5; m.box(0, 0, -.72, .3, H, 1.05, back); m.box(0, H, -.72, .4, .14, 1.2, tint(back, 1.4)); m.box(0, .3, -.1, .12, .12, .3, '#2c2c30'); m.box(0, H - .4, -.1, .12, .12, .3, '#2c2c30')
+        for s in (-1, 1):
+            X = s * .158; q = lambda z0, z1, y0, y1: m.quad(*(((X, y0, z1), (X, y0, z0), (X, y1, z0), (X, y1, z1)) if s > 0 else ((X, y0, z0), (X, y0, z1), (X, y1, z1), (X, y1, z0))), col, 1)
+            for a in ((-1.2, -1.15, .06, H - .06), (-.29, -.24, .06, H - .06), (-1.2, -.24, .06, .11), (-1.2, -.24, H - .11, H - .06)): q(*a)
+            for i, ch in enumerate(word):
+                yy = H - .72 - .62 * i
+                if far: q(-.95, -.5, yy, yy + .42)
+                else: k = len(m.V); _words(m, ch, 0, 0, 0, .56, .9, tint(col, 1.15), 1); [_turn(m, j, s, s * .165, yy, -.72) for j in range(k, len(m.V))]
+        return m
+    return f
+def painted(kind):
+    """an old advertisement painted on a side wall, its colours gone soft: our own words and pictures"""
+    def f(far):
+        m = V(140 + kind); W, H = 12.4, 10.2; bg, ink, hot = (('#24506a', '#f2e4c4', '#e8a04a'), ('#8a3428', '#f2e0bc', '#e2b04a'), ('#e6d6b0', '#2c3a4a', '#b8442e'), ('#2f6a60', '#f4e8cc', '#e88a4a'))[kind]
+        F = lambda x0, x1, y0, y1, c, z=0, g=.1: m.F(x0, x1, y0, y1, z, c, g)
+        F(-W / 2, W / 2, 0, H, tint(ink, .94)); F(-W / 2 + .28, W / 2 - .28, .28, H - .28, bg, -.02)
+        disc = lambda x, y, r, c, z, a0=0, a1=math.tau, n=18: m.poly([(x, y)] + [(x + r * math.cos(a0 + (a1 - a0) * i / n), y + r * math.sin(a0 + (a1 - a0) * i / n)) for i in range(n + 1)], z, c, .12)
+        T = lambda t, x, y, h, w, c: _words(m, t, x, y, -.08, h, w, c, .12)
+        if kind == 0:
+            for i in range(9): a = math.pi * (i + .5) / 9; m.poly([(0, 3.2), (6.6 * math.cos(a - .07), 3.2 + 6.4 * math.sin(a - .07)), (6.6 * math.cos(a + .07), 3.2 + 6.4 * math.sin(a + .07))], -.03, '#3a6a80', .1)
+            disc(0, 3.2, 2.3, hot, -.05, 0, math.pi); F(-W / 2 + .28, W / 2 - .28, 2.5, 3.2, '#17384c', -.06); T('LAKE TO', 0, 7.2, 1.5, 9, ink); T('FOUNTAIN', 0, .75, 1.4, 10.4, ink)
+        elif kind == 1: disc(0, 4.9, 1.9, ink, -.05, 0, math.pi); F(-1.9, 1.9, 3.9, 4.9, ink, -.05); F(-3.4, 3.4, 3.5, 3.95, ink, -.05); F(-1.92, 1.92, 4.0, 4.55, hot, -.07); T('HATS', 0, 7.4, 1.8, 9, ink); T('FOR WINDY DAYS', 0, 1.3, 1.1, 10.4, hot)
+        elif kind == 2:
+            for i in range(14): F(-5.0 + i * .72, -5.0 + i * .72 + .66, 3.1, 6.3, '#fbf6e8', -.05); i % 7 in (2, 6) or F(-5.0 + i * .72 + .48, -5.0 + i * .72 + .9, 4.4, 6.3, '#22262c', -.07)
+            T('PIANOS', 0, 7.2, 1.8, 10, hot); T('OLD AND NEW', 0, 1.1, 1.2, 9.6, ink)
+        else:
+            disc(2.6, 6.4, 1.5, hot, -.05); [m.poly([(-W / 2 + .28 + 2.37 * i, 2.9), (-W / 2 + .28 + 2.37 * i + 1.18, 3.5), (-W / 2 + .28 + 2.37 * (i + 1), 2.9), (-W / 2 + .28 + 2.37 * (i + 1), 2.3), (-W / 2 + .28 + 2.37 * i, 2.3)], -.05, '#8ac4b4', .1) for i in range(5)]
+            m.poly([(-3.4, 3.7), (-1.0, 3.7), (-1.0, 8.6)], -.06, ink, .12); m.poly([(-.7, 3.7), (1.0, 3.7), (-.7, 7.6)], -.06, ink, .12); m.poly([(-3.8, 3.5), (1.4, 3.5), (.7, 2.7), (-3.0, 2.7)], -.08, '#7a3a2a', .1); T('RIDE ON', 0, .7, 1.4, 8.4, ink)
+        return m
+    return f
+for i in range(4): thing(f'gs_{i}', 12.4, .2, 900)(painted(i))
+BLADES = [('JAZZ', '#ff5a7a', '#2a1c30'), ('HATS', '#5ad0e0', '#1c2a38'), ('DANCE', '#ffb040', '#3a1c1c'), ('PIES', '#ff8a5a', '#24301f'), ('BOOKS', '#9ae07a', '#1c3028'), ('SOUP', '#ffd060', '#3a2418')]
+for i, b in enumerate(BLADES): thing(f'sn_{i}', reach=700, glow=[7, b[1], .9, 2.2])(blade(*b))
 thing('sg_theatre', 30, 40, 1400, glow=[18, '#ffce8a', 1, 4])(theatre)
 
 
@@ -277,5 +313,24 @@ def slab(W, D, H, seed, col, kind, bay=5.2, p=.42):
         else: S(-W / 2, W / 2, 0, D, 0, H); m.box(0, H, D / 2, W * .6, 6, D * .6, tint(col, .9))
         return m
     return f
+def quarter(seed, tall=1):
+    """a whole block of the city seen from afar: a dozen plain houses round a yard, their windows a few lit bands"""
+    def f(far):
+        m = V(seed); R = m.R; W, D = 98, 74; C = ['#9c5a48', '#b08468', '#8c4c40', '#c4b49a', '#a8765c', '#d2c6ae', '#7e5a4c']
+        for i in range(5):
+            for z in (0, 1):
+                w = W / 5; x = -W / 2 + w * (i + .5); h = float(R.choice([9, 12, 15, 19, 24])) * tall * R.uniform(.85, 1.15); d = R.uniform(20, 30); zc = (d / 2 if z == 0 else D - d / 2); c = C[int(R.integers(7))]; m.box(x, -2, zc, w - .4, h + 2, d, c); m.box(x, h, zc, w * .3, 2.4, 5, tint(c, .8))
+                for y in np.arange(3.2, h - 2, 3.7):
+                    for k in range(3):
+                        lit = R.random() < .42; skip = far and k == 1
+                        if skip: continue
+                        col = '#f0bd74' if lit else '#3c4650'; g = .42 if lit else 0; a, b = x + (k - 1) * w * .3 - w * .1, x + (k - 1) * w * .3 + w * .1
+                        if z == 0: m.F(a, b, y, y + 2, zc - d / 2 - .06, col, g)
+                        else: m.quad((a, y, D + .06), (b, y, D + .06), (b, y + 2, D + .06), (a, y + 2, D + .06), col, g)
+                        if i in (0, 4) and not (far and k):
+                            X = x + (w / 2 - .14) * (-1 if i == 0 else 1); q = [(X, y, zc + (k - 1) * d * .3 - 1.8), (X, y, zc + (k - 1) * d * .3 + 1.8), (X, y + 2, zc + (k - 1) * d * .3 + 1.8), (X, y + 2, zc + (k - 1) * d * .3 - 1.8)]; m.quad(*(q if i == 0 else q[::-1]), col, g)
+        return m
+    return f
+for i in range(4): thing(f'sq_{i}', 98, 74, 9000)(quarter(300 + i, (1, .8, 1.25, 1.6)[i]))
 TOWERS = [(34, 30, 178, 'steps'), (30, 30, 212, 'fin'), (46, 26, 150, 'twin'), (32, 32, 140, 'dome'), (38, 28, 190, 'slope'), (30, 30, 166, 'round'), (44, 30, 120, 'flat'), (28, 28, 232, 'steps'), (36, 26, 134, 'fin'), (40, 34, 104, 'flat')]
 for i, (W, D, H, k) in enumerate(TOWERS): thing(f'sk_{i}', W, D, 9000)(slab(W, D, H, 200 + i, SKY[i % 8], k, bay=5.6))

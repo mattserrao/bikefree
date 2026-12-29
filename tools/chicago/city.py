@@ -93,6 +93,13 @@ def lay():
     # the north bank of the river, seen across the water; the corners a rider looks into
     n['bank'] = row([(-330, 470), (-478, 352), (-970, 346)], -1, ['cl_2', 'cs_1', 'cl_4', 'cs_3', 'cs_4', 'cl_1'], COL, y=7.2, seed=40) + row([(-1262, 352), (-1700, 360)], -1, ['cl_4', 'cl_2', 'cl_1'], COL, y=5, seed=41, road=12) + row([(-160, 492), (560, 452)], -1, ['cs_1', 'cs_3', 'cs_4', 'cs_2'], COL, y=6.0, seed=42)
     n['bend'] = row([(-1268, 372), (-1268, 560)], 1, ['cl_2', 'cl_4', 'cl_1', 'cl_6'], COL, seed=44, road=9, y=9) + row([(-1290, 470), (-1290, 470.1)], 1, ['cl_2'], COL, seed=45)
+    # the streets that go straight on where the ride turns off, houses on both sides
+    n['on'] = 0
+    for i, (p, q) in enumerate(ways.ON):
+        C = ways.Walk(p, q); north = p[1] > 480; K = (GR + ['cl_6', 'cl_3']) if p[1] > 1900 else ['cl_1', 'cl_2', 'cl_4', 'cl_6', 'cs_4'] if i < 6 else ['cs_1', 'cs_3', 'cs_4', 'cs_2']
+        for sd in (-1, 1): P = [tuple(C.off(m, sd * 9.2)) for m in np.arange(10, C.len, 3)]; n['on'] += row(P, -sd, K, COL, seed=60 + i * 2 + sd, road=6, y=lambda p_, f_, W_: ground(*(p_ + f_ * 5)) + .2)
+        G.add(LineString([p, q]).buffer(6.5))
+        for m in np.arange(18, C.len - 6, 34): put('st_lamp', C.off(m, 5.6), C.u, C.h(m) + .05)
     # behind the fronts: second rows along the grid, then the towers
     R = random.Random(1871); n['behind'] = 0; n['towers'] = 0
     HX, HY = HERO; order = []
@@ -113,6 +120,18 @@ def lay():
                 a = R.choice(['cl_2', 'cl_4', 'cs_1', 'cs_3', 'cs_4', 'cl_1'] if not (y > 1300 and x < -240) else ['cl_1', 'cl_3', 'cg_4', 'cl_5']); W, D = SIZE[a]; f = R.choice([(0, 1), (0, -1), (1, 0), (-1, 0)]); g = foot((x, y), f, W, D, .3)
                 if G.hit(g, .5) or ROAD.distance(g) < 15 or g.intersects(WATER.buffer(4)): continue
                 put(a, (x, y), f, 5.8, paint=R.choice(COL[a[:2]])); G.add(g); n['behind'] += 1
+    # the rest of the city out to the edge of sight, whole blocks at a time
+    n['blocks'] = 0; sun_ = LineString([(-1130, 270), (-3700, 275)]).buffer(95); R3 = random.Random(77)
+    for x in np.arange(-3500, 700, 122):
+        for y in np.arange(-3000, 3900, 96):
+            p = (x + R3.uniform(-4, 4), y); f = (0, 1) if R3.random() < .5 else (0, -1); g = foot(p, f, 98, 74, 3); d = ROAD.distance(g)
+            if d < 60 or G.hit(g, 40) or sun_.intersects(g) or WATER.buffer(12).intersects(g) or not land.LAND.buffer(-30).contains(g) or (x > -190 and y < 60) or d > 1700: continue
+            put(f'sq_{R3.choice([0, 0, 1, 1, 2] + ([3] if -1500 < x and -1600 < y < 900 else []))}', p, f, 4.6); G.add(g); n['blocks'] += 1
+    # the harbour: boats at their moorings
+    R4 = random.Random(5)
+    for i in range(34):
+        m = 1500 + 46 * i + R4.uniform(-12, 12); p = off(m, 62 + 34 * (i % 4) + R4.uniform(-7, 7)); q = Point(*p)
+        if m < 3050 and not land.LAND.buffer(9).contains(q): a = R4.uniform(-.25, .25); put(f"bt_sail{'abcd'[i % 4]}", p, (math.sin(a), math.cos(a)), .02)
     # ---- lamps along every street, small things at the kerb
     lo = lambda m: ways.DOWN0 - 60 < m < ways.DOWN1 + 6
     for i, m in enumerate(np.arange(40, END - 20, 27)):
@@ -134,6 +153,18 @@ def lay():
         for m in np.arange(14, C.len - 8, 46):
             z = C.off(m, 3.2)
             if ROAD.distance(Point(*z)) > 14: put('st_lamp', z, C.u, C.h(m) - .1)
+    for i, m in enumerate([*np.arange(8066, 9130, 23.0), *np.arange(9812, 10730, 27.0), *np.arange(12930, 13580, 38.0), *np.arange(13650, 13930, 38.0)]):
+        sd = -1 if i % 2 else 1; e = front(m, sd) - .04; m = float(m)
+        if abs(m - 10372) > 24 and not any(ln.distance(Point(*off(m, sd * e))) < 8.5 for ln in LINES): beside(f'sn_{i * 5 % 6}', m, sd * e, 'road', y=height(m) + T_ + 5.0)
+    # old advertisements on the side walls a rider rides towards, where a street opens the view on them
+    from shapely.strtree import STRtree
+    H_ = [q for q in ITEMS if q['asset'][:2] in ('cl', 'cs')]; Fp = [foot(q['p'], (-math.sin(math.radians(q['yaw'])), math.cos(math.radians(q['yaw']))), *SIZE[q['asset']]) for q in H_]; Tr = STRtree(Fp); last = -999; n['painted'] = 0
+    for q, F0 in sorted(zip(H_, Fp), key=lambda v: v[0]['m']):
+        m = q['m']; W, D = SIZE[q['asset']]; a = math.radians(q['yaw']); f = np.array((-math.sin(a), math.cos(a))); p = np.array(q['p']); u = way(m)
+        if not 6200 < m < 14300 or lo(m) or 12040 < m < 12900 or np.hypot(*(p - at(m))) > 11 or abs(f @ u) > .3 or D < 16 or m - last < 150: continue
+        e = p - f * 8.2 - u * (W / 2 + .1); see = LineString([tuple(e - u * 3.6), tuple(e - u * 11)]).buffer(3)
+        if any(Fp[i].intersects(see) for i in Tr.query(see)): continue
+        put(f"gs_{n['painted'] % 4}", e, -u, q['y'] + 6.4); n['painted'] += 1; last = m
     # ---- the finds
     beside('fd_bass', 8380, front(8380, 1) - 1.5); beside('fd_bench', 9320, -(front(9320, -1) - 1.3)); beside('fd_door', 10398, front(10398, 1) - .6)
     m = 12348; put('fd_heron', off(m, ways.bank(m) + 2.2), way(m), 0)
@@ -143,6 +174,7 @@ def lay():
         for sd in (-1, 1): beside('br_house', m, sd * w, 'road', y=height(m) + .1, scale=1.25)
     for x in (-762, -880): [put('br_house', (x + s * 12.4, y), (0, 1), up) for s in (-1, 1) for y in (330,)]
     for m, s in ((ways.DECK['franklin'][0] + 2, 1), (ways.DECK['franklin'][1] + 3, 1)): [beside('br_house', m, sd * 11.4, 'road', y=height(m) + .1) for sd in (-1, 1)]
+    ITEMS[:] = [q for q in ITEMS if q['asset'][:3] not in ('st_', 'fd_') or ROAD.distance(Point(*q['p'])) > ways.half(q['m']) + (.45 if q['asset'] in ('st_lamp', 'st_hydrant') else .95)]      # nothing stands in a bend
     print('  buildings', n, 'in all', len(ITEMS)); return ITEMS
 
 

@@ -62,7 +62,7 @@ _a, _b, _c, _d = tuple(at(rd.find(-996, 505, 7000, 8200))), (-969, -904.5), (-33
 TRACK = _track([(-1520, 508), (_a[0], 507), tuple(at(7950)), tuple(at(8300)), tuple(at(8800)), _b, _c, tuple(at(10300)), _d, (-700, 84.6), (-1560, 83)])
 TS = lambda x, y, a=0, b=1e9: float(TRACK.S[(k := np.flatnonzero((TRACK.S >= a) & (TRACK.S <= b)))[np.argmin(np.hypot(*(TRACK.P[k] - (x, y)).T))]])
 T_IN, T_BR0, T_BR1 = TS(*at(LTRACKS)), TS(*at(DECK['wells'][0])), TS(*at(DECK['wells'][1])); T_VB, T_WA = TS(*_b), TS(*_c); T_OUT = TS(*_d); T_X = TS(-989.6, 84, 0, T_VB)
-def paint(s): return '#6b5546' if s < T_BR0 - 20 else '#7a4636' if s < T_BR1 + 8 else '#6b5546' if s < T_VB - 20 else '#58685a' if s < T_WA - 20 else '#83715c' if s < T_OUT + 20 else '#6b5546'
+def paint(s): return '#6b5546' if s < T_BR0 - 20 else '#7a4636' if s < T_BR1 + 8 else '#6b5546' if s < T_VB - 20 else '#58685a' if s < T_WA - 20 else '#c8a868' if s < T_OUT + 20 else '#6b5546'
 HALFT = 4.35
 def free(p, more=0): m = rd.find(*p); return math.hypot(*(at(m) - p)) > half(m) + .42 + more
 NODECK = [(T_X - 5.5, T_X + 5.5)]
@@ -102,6 +102,16 @@ def railway():
                 e = -1 if d > 0 else 1; c.slab(C.off(s, d + e * w / 2), r, h - 1.45 + (t - 1.1), w, .5, .12, tint(col, .98), far=False)
         if (int(s / 12.4) % 2) == 0:      # a warm lamp under the girder, over each kerb
             for d in (D[0] * .62, D[1] * .62): p = C.off(s, d); c.slab(p, r, h - 1.22, .5, .16, .26, '#ffd9a0', glow=1); c.slab(p, r, h - 1.08, .7, .1, .42, '#3a3c3a', far=False)
+    # three stretches of their own: pennants over Van Buren Street, strings of bulbs over Wabash Avenue
+    PEN = ['#c8463a', '#f4efe0', '#22466a', '#e2a63c', '#3f8a7a']
+    for m in np.arange(VANBUREN + 40, WABASH - 30, 12.4):
+        c = cell(k, at(m)); r, u = rd.right(m), way(m); y = height(m) + 5.15; N = 13
+        for j in range(N):
+            d = -5.4 + 10.8 * (j + .5) / N; yy = y - .28 * (1 - (d / 5.4) ** 2); p = off(m, d); A, B, T_ = c.P(p - r * .3, yy), c.P(p + r * .3, yy), c.P(p, yy - .62); col = PEN[j % 5]
+            for w in (1, -1): c.look(E3(u * w), A, B, T_, T_, col, .12, far=False)
+    for i, m in enumerate(np.arange(WABASH + 26, LAKE - 20, 6.2)):
+        z0, z1 = (-5.2, 5.2) if i % 2 else (5.2, -5.2)
+        for j in range(9): t = (j + .5) / 9; mm = m + 6.2 * t; p = off(mm, z0 + (z1 - z0) * t); c = cell(k, p); c.slab(p, way(mm), height(mm) + 5.0 - .5 * math.sin(math.pi * t) + .12, .17, .2, .17, ('#ffe0a0', '#ffca70', '#fff0d0')[j % 3], glow=1, far=j % 2 == 0)
     print('  railway', round(S1 - S0), 'm, posts', n)
 
 
@@ -300,8 +310,23 @@ def park():
         if ROAD.distance(Point(*C.at(5))) > 9: band('pk', C, 0, C.len, -3, 3, 0, 0, '#b9ab8c', step=11)
 
 
+ON = []      # where the ride turns off, the street it leaves goes on: (from, to) on the map
+def _on():
+    for m, L in ((5326, 420), (6150, 520), (9143, 330), (9762, 118), (10744, 96), (13606, 300), (13956, 360), (14278, 420), (16098, 520)):
+        u = way(m - 26); u = np.array((round(u[0]), round(u[1])), float) if max(abs(u)) > .985 else u; p = at(m - 4) + u * 10; q = p + u * L; ON.append((tuple(p), tuple(q)))
+_on()
+def onward():
+    """those streets themselves: asphalt, a yellow line, kerbs and pavements"""
+    for p, q in ON:
+        C = Walk(p, q); far_ = [m for m in np.arange(0, C.len - 8, 8)]
+        for m in far_:
+            if land.RIVER.buffer(3).contains(Point(*C.at(m + 4))): break
+            e = 0 if m > 14 else .03; band('on', C, m, m + 8, -4.6, 4.6, .02 - e, .02 - e, '#4b4a4d', step=8); band('on', C, m, m + 8, -.16, .16, .05, .05, '#d8a83e', step=8, far=False)
+            for sd in (-1, 1): band('on', C, m, m + 8, sd * 4.6, sd * 9, .17, .17, '#a9a69e', step=8); band('on', C, m, m + 8, sd * 4.6, sd * 4.6, -.1, .18, '#c9c6bc', want=side(C, -sd), step=8)
+
+
 def build(only=None):
-    for f in (railway, stations, lower, crossing, bridges, quays, park):
+    for f in (railway, stations, lower, crossing, bridges, quays, park, onward):
         if only is None or f.__name__ in only: f()
     A = {}
     for k, p in pieces.items(): name = f'{k[0]}{k[1]}_{k[2]}'.replace('-', 'n'); A[name] = (p.m[False], p.m[True])
