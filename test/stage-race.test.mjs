@@ -113,13 +113,20 @@ test('tour XP and kit: the stage × 1.25, the tour\'s end, a jersey kept unlocks
 });
 
 test('the prebuilt tours: the four, then the Côte des Brumes ones ([brumes tours]); Les 21 Virages starts at Le Bourg-d\'Oisans', () => {
-  assert.deepEqual(TOURS.map((t) => t.id), ['tour-kerbrume', 'tour-pic', 'tour-braise', 'tour-dunes', 'grand-tour-brumes', 'corsa-quattro-terre', 'vuelta-al-valle', 'vuelta-condores', 'vuelta-altiplano', 'vuelta-cuatro-vientos', 'kaze-tour', 'tour-of-the-gods', 'tour-long-white-cloud', 'tour-of-the-fjords', 'tour-high-passes', 'tour-cape', 'tour-southern-cross', 'tour-fin-del-mundo', 'tour-dragon', 'tour-ice-ash', 'tour-rift', 'tour-americas', 'tour-isles', 'tour-fire-islands', 'tour-atlas', 'tour-world-classics', 'tour-new-roads', 'tour-rockies', 'tour-silk-road', 'tour-desert-tea-tundra', 'tour-fall-colors', 'tour-water-cities', 'tour-legendes', 'alpine', 'west-coast', 'upstate-ny', 'canyon-country', 'tour-of-lights']);
+  assert.deepEqual(TOURS.map((t) => t.id), ['tour-kerbrume', 'tour-pic', 'tour-braise', 'tour-dunes', 'grand-tour-brumes', 'corsa-quattro-terre', 'vuelta-al-valle', 'vuelta-condores', 'vuelta-altiplano', 'vuelta-cuatro-vientos', 'kaze-tour', 'tour-of-the-gods', 'tour-long-white-cloud', 'tour-of-the-fjords', 'tour-high-passes', 'tour-cape', 'tour-southern-cross', 'tour-fin-del-mundo', 'tour-dragon', 'tour-ice-ash', 'tour-rift', 'tour-americas', 'tour-isles', 'tour-fire-islands', 'tour-atlas', 'tour-world-classics', 'tour-circuits', 'tour-new-roads', 'tour-rockies', 'tour-silk-road', 'tour-desert-tea-tundra', 'tour-fall-colors', 'tour-water-cities', 'tour-legendes', 'alpine', 'west-coast', 'upstate-ny', 'canyon-country', 'tour-of-lights']);
   assert.ok(TOURS.filter((t) => !t.grand).every((t) => t.stages.length >= 1 && t.stages.length <= 4));
   const grand = TOURS.find((t) => t.grand);
   assert.equal(grand.stages.length, 8, 'the grand tour: 8 stages (the builder\'s 4-stage limit is for your own)');
   assert.ok(TOURS.every((t) => t.region && t.image), 'each in a region, with a picture');
   const alpe = TOURS.find((t) => t.id === 'alpine').stages[1];
   assert.equal(alpe.item, 'builtin-park-alpedhuez'); assert.equal(alpe.startM, 111020);
+});
+
+test('[circuits] closed tracks only, each with its laps; a tour already under way keeps the stages it began with when the list grows', async () => {
+  const { stagesNow } = await import('../js/race/tours.js'), t = TOURS.find((x) => x.id === 'tour-circuits');
+  assert.deepEqual(t.stages.map((s) => [s.item, s.laps]), [['builtin-park-monaco', 6], ['builtin-park-monza', 2], ['builtin-park-lasvegas', 3]]);
+  const begun = { ...t, stages: [t.stages[0], t.stages[2]].map((s) => ({ ...s })) }, run = newTour(begun, { size: 6, mode: 'teams', difficulty: 'medium', seed: 3 }); run.stage = 1;
+  const now = stagesNow({ active: structuredClone(run), mine: [] }).active; assert.deepEqual(now.stages, run.stages); assert.equal(now.stage, 1);
 });
 
 test('[brumes tours] bot fatigue is capped over a long tour: half of it slept off each stage, never below the floor', () => {

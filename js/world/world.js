@@ -19,6 +19,8 @@ import { SkyEnvironment } from './toolbox/atmosphere/environment.js';
 import { corridorAlong } from './toolbox/vegetation/tree-engine.js';   // [test ride 28 Nov]   // [one lighting model] the sky as environment light, as on the graph maps
 import { Look, LOOKS } from './toolbox/atmosphere/look.js';
 import { StylizedTerrain, SCENERY_QUALITY } from './stylized-terrain.js';
+import { RiderLamp } from './rider-lamp.js';   // [monza, second round]
+import { bankLean, bankShift, onBank } from './toolbox/core/road-bank.js';   // [monza, 28 Dec 2026]
 import { lockedChase, riderPose, routePoint, ROAD_WIDTH, CHASE, CHASE_CLOSE, CAMERAS, DEFAULT_CAMERA, PACER_LANE, leanAlong, stepLean } from './pose.js';
 import { wearPlayerKit } from '../kit/current.js';   // [rider kit] the player's kit
 import { loadRider } from './rider.js';
@@ -659,8 +661,18 @@ export class World {
   _leanTarget(s, lane, speed, path) {
     const tmp = this._leanTmp ||= { pos: new THREE.Vector3(), fwd: new THREE.Vector3(), flat: new THREE.Vector3() };
     if (path) return leanAlong((x) => this._placePath(x, lane, tmp, path), s, speed, { minS: 0 });
-    return leanAlong((x) => this._place(x, lane, tmp), s, speed);
+    const lean = leanAlong((x) => this._place(x, lane, tmp), s, speed), bank = this._bankAt(s, lane * ROAD_WIDTH);
+    return bank ? (Math.abs(bank) > Math.abs(lean) || bank * lean < 0 ? bank : lean) : lean;   // ([monza] on a banked curve: square to the slab, or the turn's own lean where that is more)
   }
+  /** [monza] How far the road leans under a wheel d metres right of its middle (core/road-bank.js): radians, + to the right; 0 on every level road. */
+  _bankAt(s, d) { const S = this.route?.scene; if (!S?.bankedTrack) return 0; const x = wrapDist(this.route, s); return bankLean(S, x, d + bankShift(S, x)); }
+  /** [monza, second round] Lamplight on the riders: from the lanterns on a banking's crest (stronger the higher he rides), from the lamps on wires overhead. */
+  _riderLamp(flat, dt) {
+    const G = this.riderLamp ||= new RiderLamp(), S = this.route.scene, s = wrapDist(this.route, this.s || 0); let k = 0, x = 0, y = 1, z = 0; G.on(this.rider?.group); if (this.pacer) G.on(this.pacer.group); const q = this.terrain?.lampAt?.(s);
+    if (q?.crest) { const w = q.crest * (.16 + .84 * Math.min(1, Math.abs(bankShift(S, s)) / 9)); k = w * .95; const L = q.high === 'right' ? -1 : 1; x = flat.z * L * .8; z = -flat.x * L * .8; y = .62; } if (q?.hung > k) { k = q.hung * .8; x = flat.x * .25; z = flat.z * .25; y = 1; } G.set(k, x, y, z, dt);
+  }
+  /** [monza, second round] Low round the bankings on the first lap, high on the wall from the second on (bankedTrack[].line): decided while the ride is well away from them, so nobody is seen to jump. */
+  _bankLine() { const L = this.route.scene.bankedTrack, T = this.route.total, s = this.s || 0, up = (this.terrain?.rideM ?? this.rideM ?? s) >= T - 1 ? 1 : 0, far = !(Math.abs(s - this._bankS) < 200); this._bankS = s; this._bankN = far || (this.rideM ?? this.terrain?.rideM) == null ? 0 : (this._bankN || 0) + 1; if (this._bankUp === up) return; if (this._bankN > 30 && L.some((z) => s > z.fromM - 420 && s < z.toM + 260)) return; this._bankUp = up; for (const z of L) if (z.line) z.high01 = up; }
   /** Ease a displayed path position toward the ride's (no wrapping: a path runs on). */
   _followPath(cur, target, speed, dt) {
     let x = cur + speed * dt;
@@ -783,8 +795,8 @@ export class World {
    * and back counted on). Each step eases from what the one before left. For a scene with live light (nothing baked).
    */
   _rideLight() {
-    const R = this.route.scene?.rideLight, b = this._timeBase; if (!R || !b || b.night || this.baked || this.wireframe) return;
-    let k = 0; for (const r of R) { const x = Math.max(0, Math.min(1, ((this.s || 0) - r.fromM) / (r.toM - r.fromM))); k += x; }
+    const laps = this.route.scene?.rideLaps, at = laps ? this._rideLaps(laps) : this.s || 0; const R = this.route.scene?.rideLight, b = this._timeBase; if (!R || !b || b.night || this.baked || this.wireframe) return;
+    let k = 0; for (const r of R) { const x = Math.max(0, Math.min(1, (at - r.fromM) / (r.toM - r.fromM))); k += x; }
     if (this._rideK != null && Math.abs(k - this._rideK) < .012 && !(k !== this._rideK && (k === R.length || k === 0))) return;
     this._rideK = k;
     let t = { ...b };
@@ -793,6 +805,12 @@ export class World {
       for (const [f, v] of Object.entries(r.to)) t[f] = typeof v === 'number' ? t[f] + (v - t[f]) * e : '#' + new THREE.Color(t[f]).lerp(new THREE.Color(v), e).getHexString();
     });
     this._time = t; this._applyLight();
+  }
+
+  /** [monza, 28 Dec 2026] scene "rideLaps": n: the light's metres, and all that goes by terrain.rideM, run on over n laps (as js/engine/ride-light.js "laps" does for the engine); a race of more laps draws the same evening out. */
+  _rideLaps(laps) {
+    const s = this.s || 0, end = this.route.dist.at(-1), rid = this.source?.()?.ridden; let m = s; if (this.lapT != null) m = this.lapT * end + s; else if (rid != null) { if (this._lapFrom == null || rid < this._lapRode - 50) this._lapFrom = s - rid; this._lapRode = rid; const all = this._lapFinish?.ridden; m = (Math.max(0, Math.round((this._lapFrom + rid - s) / end)) * end + s) * (all > end * 1.5 ? laps * end / all : 1); }
+    if (this.terrain) this.terrain.rideM = m; return m;
   }
 
   /** Time-of-day light, dimmed and greyed by the weather (overcast, rain). */
@@ -926,6 +944,7 @@ export class World {
       if (Math.abs(err) > 60) { if (Math.abs(err) > 300) { this._camInit = false; this._prevRider = null; } this.s = src.pos; } else   // (a jump along the route: the camera goes with it)
         this.s += err * Math.min(1, dt * 1.5);
       this.s = this.route.closed ? wrapDist(this.route, this.s) : Math.max(0, Math.min(total, this.s));
+      if (this.route.scene?.bankedTrack) this._bankLine();
       // Rider placement: right-hand side of the road
       // ([km18 realism, 13 Dec] a scene's finishView: over the last coastM the rider eases across to the left and turns toward
       //  the view, and stops at the barriers; core: _finishView below)
@@ -945,6 +964,8 @@ export class World {
     // [7.5] the rider and bike lean into the turn (eased; the camera below stays level: it follows riderPos, not the model)
     this._lean = stepLean(this._lean, this._leanTarget(this.path ? this.p : this.s, RIDER_LANE, C ? C.v : src.speed || 0, this.path), Math.min(dt, 0.1));   // ([km18 finish] the coast's speed: upright once stopped)
     this.rider.setLean?.(this._lean);   // (not the stand-in before the model loads)
+    if (this.route.scene?.bankedTrack && !this.path) this.rider.setSlope?.(this._bankAt(this.s, 1.54));
+    if (this.route.scene?.bankedTrack || this.route.scene?.hungLamps) this._riderLamp(flat, dt);
     this._updatePacer(dt);
 
     this._updateCamera(riderPos, this._fin?.camFlat || flat, this._fin?.camFwd || fwd, dt, C ? C.v : src.speed || 0);   // ([km18 realism] the finish view turns the camera, not the road)
@@ -1177,6 +1198,14 @@ export class World {
     return G.back;
   }
 
+  /** [monza, 28 Dec 2026] On a banked curve (scene "bankedTrack") the picture leans with the road, slowly and a little less than the slab itself (leanK, .7), and the camera moves in from the wall: the horizon tips, the wall
+   *  climbs over one shoulder. Level again as slowly. */
+  _leanCamera(flat, pos, upM, step) {
+    const L = this.route.scene?.bankedTrack; if (!L) return;
+    const want = this.path ? 0 : this._bankAt(this.s, 1.54) * (L[0].leanK ?? .7), k = this._camInit && step > 0 ? 1 - Math.exp(-step * 1.5) : 1; this._camRoll = (this._camRoll || 0) + (want - (this._camRoll || 0)) * k;
+    const n = Math.sin(this._camRoll), c = Math.cos(this._camRoll); pos.x += -flat.z * n * upM; pos.z += flat.x * n * upM; pos.y -= (1 - c) * upM; this.camera.up.set(-flat.z * n, c, flat.x * n);
+  }
+
   // The one camera: chase, behind and above the rider (the drone, scenic, side and eye views were retired).
   // "Close" adds three speed cues (ride-feel-test): the field of view widens with speed (more road streams past
   // the edges), the camera drops back a touch when you accelerate and closes in when you slow, and a faint
@@ -1207,6 +1236,7 @@ export class World {
     pos.copy(riderPos).addScaledVector(flat, -dist).addScaledVector(up, camUp + lift);
     look.copy(riderPos).addScaledVector(fwd, ahead + lift * 6 + push).addScaledVector(up, lookUp + lift * .9);
     if (this._fin?.pitch != null && this._fin.pitch !== 0) { const hd = Math.hypot(look.x - pos.x, look.z - pos.z); look.y = pos.y + Math.tan(this._fin.pitch * Math.PI / 180) * hd; }
+    this._leanCamera(flat, pos, camUp, step);
     look.y += this.terrain.cameraLookUp?.(riderPos.x, riderPos.z) || 0;   // [F111] e.g. up into a glasshouse's dome
     const drawn = this.route.scene?.glances ? this._glance(riderPos, pos, look, step, this.camera.fov) : 0;
     // Keep the camera above ground (not underground: in a tunnel or an escalator shaft the ground is overhead)
@@ -1514,7 +1544,7 @@ const roadPoints = (route) => (route.turnIdx ? route.turnIdx + 1 : route.dist.le
 
 // ---------- Road ----------
 /** [roubaix treatment, 25 Dec 2026] scene road.floorM [from, to]: there a model's own floor is what is ridden on (a velodrome's track), and no road is drawn. */
-const onFloor = (scene, s) => { const f = scene?.road?.floorM; return !!f && s >= f[0] && s < f[1]; };
+const onFloor = (scene, s) => { const f = scene?.road?.floorM; return (!!f && s >= f[0] && s < f[1]) || onBank(scene, s); };
 function makeRoad(route, index, opts = {}) {
   [route, index] = denseRoad(route, index);   // [road-align] the curved centre line, when the scene asks for it
   const stylized = route.scene?.style === 'stylized';

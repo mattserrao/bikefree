@@ -217,6 +217,9 @@ export const KIT_ITEMS = [
   { id: 'glasses-riviera', slot: 'glasses', name: 'Harbour night', how: 'Ride past the five sights of Monaco', unlock: [{ type: 'achievement', ids: ['monaco-principaute'] }], color: '#2f5fa8' },
   // [lasvegas, 28 Dec 2026] the sign's pink and the pool's blue, the lantern's amber
   { id: 'jersey-neon', slot: 'jersey', name: 'Neon mile', how: 'Finish three laps, or any lap, in Las Vegas', unlock: [{ type: 'achievement', ids: ['lasvegas-stage'] }], a: '#e8348c', b: '#1f2a5a', p: '#46f0e0', pattern: 'hoops' },
+  // [monza, 28 Dec 2026] old concrete, ivy and lamplight
+  { id: 'jersey-monza', slot: 'jersey', name: 'Lamps on the wall', how: 'Finish two laps, or any lap, in the park of Monza', unlock: [{ type: 'achievement', ids: ['monza-stage'] }], a: '#2f5a44', b: '#e9e2d2', p: '#e8a040', pattern: 'sash' },
+  { id: 'gloves-monza', slot: 'gloves', name: 'Lamplighter', how: 'Ride round Monza’s old banking by night', unlock: [{ type: 'achievement', ids: ['monza-lamps'] }], color: '#e8a040' },
   { id: 'glasses-lantern', slot: 'glasses', name: 'Lantern light', how: 'See the great lantern by sunset, in the rain and under the fireworks', unlock: [{ type: 'achievement', ids: ['lasvegas-lantern'] }], color: '#ff9a3c' },
   // [venice, 24 Dec 2026] Burano's house fronts, a gondolier's stripes, the masks' gold
   { id: 'jersey-burano', slot: 'jersey', name: 'Burano', how: 'Finish in St Mark’s Square in Venice', unlock: [{ type: 'achievement', ids: ['venice-stage'] }], a: '#e0405a', b: '#1f9fb0', p: '#f4c23a', pattern: 'hoops' },
@@ -371,6 +374,7 @@ export const KIT_ITEMS = [
   { id: 'jersey-tour-atlas', slot: 'jersey', name: 'Champion of the Atlas', how: 'Win the Tour de l’Atlas', unlock: [{ type: 'tour', kind: 'win', tour: 'tour-atlas' }], a: '#1f7a52', b: '#12492f', p: '#f0c24a', q: '#f4eee0', pattern: 'zellige' },   // [morocco]
   { id: 'jersey-tour-condores', slot: 'jersey', name: 'Champion of the Condors', how: 'Win the Vuelta de los Cóndores', unlock: [{ type: 'tour', kind: 'win', tour: 'vuelta-condores' }], a: '#1f4a3a', b: '#12302a', p: '#d2e2d4', q: '#3c6b56', pattern: 'palma' },   // [colombia 2]
   { id: 'jersey-tour-classics', slot: 'jersey', name: 'Champion of the World Classics', how: 'Win the Tour of the World Classics', unlock: [{ type: 'tour', kind: 'win', tour: 'tour-world-classics' }], a: '#f4efe2', b: '#1f2f4a', p: '#d4a72c', q: '#1f2f4a', pattern: 'hairpins' },   // [iconic]
+  { id: 'jersey-tour-circuits', slot: 'jersey', name: 'Closed Circuit champion', how: 'Win the Closed Circuit Tour', unlock: [{ type: 'tour', kind: 'win', tour: 'tour-circuits' }], a: '#f6f4ee', b: '#16171b', p: '#16171b', q: '#e0a92e', pattern: 'chequer' },   // [circuits]
   { id: 'jersey-tour-alpine', slot: 'jersey', name: 'Alpine tour champion', how: 'Win the Alpine tour', unlock: [{ type: 'tour', kind: 'win', tour: 'alpine' }], a: '#f3f3ee', b: '#1f4fa8', p: '#c8202a', pattern: 'hoops' },
   { id: 'jersey-tour-westcoast', slot: 'jersey', name: 'West Coast champion', how: 'Win the West Coast tour', unlock: [{ type: 'tour', kind: 'win', tour: 'west-coast' }], a: '#1f6f8b', b: '#123f50', p: '#f2b134', pattern: 'fade' },
   { id: 'jersey-tour-upstate', slot: 'jersey', name: 'Upstate NY champion', how: 'Win the Upstate NY tour', unlock: [{ type: 'tour', kind: 'win', tour: 'upstate-ny' }], a: '#6b2d8f', b: '#2a1238', p: '#e8c547', pattern: 'sash' },

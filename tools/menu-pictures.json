@@ -9,6 +9,7 @@
  "ventoux": "engine:s=21159",
  "paris": "engine:s=14620",
  "monaco": "engine:s=858",
+ "monza": "engine:s=6700,lap=1",
  "lasvegas": "engine:s=3090,lap=2",
  "km18": "engine:s=11240",
  "picodeaguila": "engine:s=5570",

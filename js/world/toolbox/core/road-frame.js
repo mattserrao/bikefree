@@ -4,6 +4,7 @@
 // [review 27 Nov] Moved from js/world/pose.js (which re-exports it all) so the toolbox imports nothing from the app's world.
 import { wrapDist } from '../../../gpx.js';   // (the GPX route's own distance rule: a pure leaf module — TOOLBOX.md, the import rule)
 import { curveOn, curveXZ } from './road-align.js';   // [road-align]
+import { bankRise, bankShift } from './road-bank.js';   // [monza]
 
 export { wrapDist };
 export const ROAD_WIDTH = 7;
@@ -84,7 +85,8 @@ export function riderPose(route, index, s, lane = LANE_OFFSET / ROAD_WIDTH, { ut
     lateral = Math.hypot(v.x, v.z);
     right = lateral > 1e-9 ? { x: v.x / lateral, y: 0, z: v.z / lateral } : right;
   }
-  const pos = { x: p.x + right.x * lateral, y: p.y + ROAD_LIFT, z: p.z + right.z * lateral };
+  if (route.scene?.bankedTrack) lateral += bankShift(route.scene, x);
+  const pos = { x: p.x + right.x * lateral, y: p.y + ROAD_LIFT + (route.scene?.bankedTrack ? bankRise(route.scene, x, lateral) : 0), z: p.z + right.z * lateral };   // ([monza] on a banked curve every wheel at the height of the slab under it)
   return { pos, fwd, flat, right, lateral, centre: p };
 }
 

@@ -4905,6 +4905,16 @@ Second route of the list. One session, no subagents. Scripts: `tools/london/` (g
 - **New, off unless a scene asks:** `iceBreaks`, `groundMesh.abreast` (no land through the walls of steep stacked legs), `iceTongues[].fineM`, `crackK`, `bandK`, `raceDay.kom[].arch: false`. Black-nosed sheep, marmots, broken granite and a cattle grid in `tools/furka/street_kit.py`.
 - Review 22/30 before its fixes, own score 27/30 after them. **Left:** the falling ice stands out little from the wall behind it, the brook at km 4.9 looks a bit flat, 1.2 km without anything large in the ride check (it does not count the walls).
 
+## v1.179.0 — Monza, and the Closed Circuit Tour *(branch `treat-monza-test`, PR #428, 29 Dec)* ✅
+
+- Accepted by the owner on 29 Dec 2026. A new route, `monza`: 9.93 km a lap, 2 laps in a race. The old royal park today: golden afternoon on lap 1, blue hour and night on lap 2, low on the abandoned concrete banking the first time and high on it the second, under people with lanterns who pass a wave of light along the wall. All invented apart from the shape of the track; no real brands or race names.
+- **The tour:** `tour-circuits` "Closed Circuit Tour" (World Classics): Monaco 6 laps, Monza 2, Las Vegas 3, 30 riders in teams; the winner's jersey is "Closed Circuit champion" (pattern `chequer`). Suzuka is left out for now.
+- Built by `tools/monza/` (`python3 tools/monza/kits.py`, then `python3 tools/lombardy_scenes.py monza`); line and heights in `tools/monza/plan.py`.
+- **New, off unless a scene asks:** `bankedTrack` with `line` (the ridden line climbs the bank on later laps), `lanternWalk` with `wave`, `hungLamps` (lamps on wires, streaks on a damp road), `ground.litter` and `road.rubber` (`js/engine/leaf-litter.js`), lamplight on riders (`js/world/rider-lamp.js`), `flatMist`, `rideLaps` for phones, `shade.treesM`, `shade.every`, `shade.dusk` (fewer shadow draws).
+- Review 22/30 before its fixes, own score 27/30 after them; the second round was not reviewed or scored.
+- M4 Air, High, 1080p, no cap, window in the background: 46–53 fps in the wood (km 1.5–3.1), 66–71 elsewhere. **Left:** flat gravel beds, dark lawns inside the bankings at night, a purple road on phones early on lap 2.
+- **Not checked:** motion by eye, a full race, sound, a real phone.
+
 ## v1.178.0 — the velodrome's Hour record, ridden in full *(branch `hour-record-test`, 28 Dec)*
 
 The owner asked for a "power hour": the classic sixty minutes, as far as you can, with the velodrome's clocks counting down. It is the Hour record that was there, under its old name; a saved best counts on.

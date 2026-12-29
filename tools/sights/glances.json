@@ -9300,5 +9300,98 @@
   "backM": 1.2,
   "easeM": 60
  }
+],
+"monza": [
+ {
+  "name": "The wall from outside",
+  "fromM": 380,
+  "toM": 639,
+  "lat": 45.624413,
+  "lon": 9.282548,
+  "topM": 9,
+  "maxDeg": 24,
+  "backM": 2,
+  "liftM": 1.0,
+  "wideDeg": 6,
+  "easeM": 60
+ },
+ {
+  "name": "The temple",
+  "fromM": 999,
+  "toM": 1189,
+  "lat": 45.629689,
+  "lon": 9.283976,
+  "topM": 9,
+  "maxDeg": 16,
+  "backM": 1,
+  "liftM": 0.4,
+  "wideDeg": -6,
+  "easeM": 60
+ },
+ {
+  "name": "The farm",
+  "fromM": 4056,
+  "toM": 4185,
+  "lat": 45.617417,
+  "lon": 9.284046,
+  "topM": 8,
+  "maxDeg": 26,
+  "backM": 2,
+  "liftM": 1.0,
+  "wideDeg": 0,
+  "easeM": 60
+ },
+ {
+  "name": "The old racing car",
+  "fromM": 4230,
+  "toM": 4298,
+  "lat": 45.616317,
+  "lon": 9.284064,
+  "topM": 2.4,
+  "maxDeg": 34,
+  "backM": 1.5,
+  "liftM": 0.5,
+  "wideDeg": -8,
+  "easeM": 60
+ },
+ {
+  "name": "The south wall",
+  "fromM": 4770,
+  "toM": 5004,
+  "lat": 45.610275,
+  "lon": 9.282362,
+  "topM": 8,
+  "maxDeg": 34,
+  "backM": 4,
+  "liftM": 2.6,
+  "wideDeg": 4,
+  "easeM": 60
+ },
+ {
+  "name": "The north banking",
+  "fromM": 6323,
+  "toM": 6792,
+  "lat": 45.624967,
+  "lon": 9.289111,
+  "topM": 11,
+  "maxDeg": 15,
+  "backM": 2.5,
+  "liftM": 1.0,
+  "wideDeg": 12,
+  "easeM": 60
+ },
+ {
+  "name": "Under the lamps",
+  "fromM": 8470,
+  "toM": 8950,
+  "lat": 45.611257,
+  "lon": 9.280974,
+  "topM": 11,
+  "maxDeg": 15,
+  "backM": 2.5,
+  "liftM": 1.0,
+  "wideDeg": 12,
+  "easeM": 60
+ }
 ]
 }
