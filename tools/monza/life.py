@@ -31,6 +31,7 @@ def apply(S, api):
         {'crest': 1, 'fromM': round(U['fromM'] + 70), 'toM': round(U['toM'] - 70), 'everyM': 2.2, 'wakeM': round(E + 7450), 'aheadM': 1900, 'early': .34, 'earlyM': round(E + 3700), 'wave': {'mps': 38, 'everyS': 9, 'afterM': 900}},
         {'fromM': T(2640), 'toM': T(3140), 'lat': [6.2, 7.2], 'count': 52, 'mps': 1.15, 'wakeM': round(E + 1700)}, {'fromM': T(3840), 'toM': T(4690), 'lat': [-7.4, -6.3], 'count': 74, 'mps': 1.15, 'wakeM': round(E + 2900)}, {'fromM': T(7270), 'toM': T(8190), 'lat': [6.2, 7.0], 'count': 84, 'mps': 1.15, 'wakeM': round(E + 6200)},
         {'fromM': T(5890), 'toM': T(7190), 'lat': [7.0, 8.6], 'count': 70, 'mps': -.9, 'wakeM': round(E + 5300)}, {'fromM': T(8240), 'toM': T(9280), 'lat': [7.0, 8.6], 'count': 60, 'mps': -.9, 'wakeM': round(E + 7600)},
+        {'fromM': T(4960), 'toM': T(5480), 'lat': [6.3, 7.4], 'count': 34, 'mps': 1.15, 'wakeM': round(E + 3900)}, {'fromM': T(9350), 'toM': T(9640), 'lat': [-7.6, -6.3], 'count': 26, 'mps': 1.2, 'wakeM': round(E + 8400)},
         *field(E),
         {'places': [pick(q) for q in api['STEPS']], 'wakeM': round(E + 5600), 'fullM': round(E + 6250)},
         {'places': [pick(q) for q in first], 'wakeM': round(E - 760), 'fullM': round(E - 330)}, {'places': [pick(q) for q in rest], 'wakeM': round(2 * E - 1500), 'fullM': round(2 * E - 420)}]}
@@ -41,6 +42,7 @@ def apply(S, api):
         m, sd = a, 1
         while m < b: X.append([round(T(m), 1), -8.2 * sd, round(Q.uniform(6.2, 7.4), 2), round(T(m + 9), 1), 8.2 * sd, round(Q.uniform(6.2, 7.4), 2), round(Q.uniform(1.1, 1.7), 2), 11, w]); m += 15.5; sd = -sd
     X += [[round(T(m), 1), 6.1, 5.6, round(T(m + 9), 1), 6.1, 5.6, .55, 7, 1] for m in np.arange(5496, 5900, 9.0)] + [[round(T(m), 1), -12.42, HI, round(T(m + 12), 1), -12.42, HI, .5, 8, 0] for m in [*np.arange(9634, 9925, 12.0), *np.arange(24, 215, 12.0)]]
+    X += [[round(T(m), 1), 13.6, HI, round(T(m + 12), 1), 13.6, HI, .5, 8, 1] for m in (5062, 5074, 5086)]      # (the stand where the last bend lets go)
     S['hungLamps'] = {'strings': X, 'color': '#ffb765', 'sizeM': .30, 'wakes': [{'wakeM': round(E - 640), 'aheadM': 420, 'lastsM': 1100}, {'wakeM': round(E + 300), 'aheadM': 165, 'lastsM': 8200}], 'wet': [[round(E - 700), 0], [round(E - 100), .30], [round(E + 1200), .75], [round(E + 3000), 1]]}
     # (no race: this only says where the line is)
     S['noGantryM'] = [T(4640), T(8180), 4640, 8180]
