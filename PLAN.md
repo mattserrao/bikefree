@@ -4905,6 +4905,11 @@ Second route of the list. One session, no subagents. Scripts: `tools/london/` (g
 - **New, off unless a scene asks:** `iceBreaks`, `groundMesh.abreast` (no land through the walls of steep stacked legs), `iceTongues[].fineM`, `crackK`, `bandK`, `raceDay.kom[].arch: false`. Black-nosed sheep, marmots, broken granite and a cattle grid in `tools/furka/street_kit.py`.
 - Review 22/30 before its fixes, own score 27/30 after them. **Left:** the falling ice stands out little from the wall behind it, the brook at km 4.9 looks a bit flat, 1.2 km without anything large in the ride check (it does not count the walls).
 
+## v1.188.0 — the middle of the road costs less *(branch `perf-ventoux-test`, 29 Dec)*
+
+- **The lane** (its middle 4.4 m) is drawn without working out the verge beside it, which was then thrown away: 10-15 % of a frame on Mont Ventoux, the same picture. Every country road but dirt, snow, salt and painted ground; not city streets from kerb to kerb.
+- With v1.186.0 and v1.187.0, on an M4 Air (High, 1080p): Transfăgărășan's wood 33 → 50 fps, Mont Ventoux's 32 → 46, Linn Cove 39 → 50, Stelvio 48 → 62.
+
 ## v1.187.0 — lighter shadows on every route *(branch `perf-shade-test`, 29 Dec)*
 
 - **Far shadows** are drawn every 8th frame, or after 3 m ridden or a turn. Under a high sun no tree beyond 120 m is drawn into the near map: its shadow cannot reach it.
