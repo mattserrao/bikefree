@@ -3751,16 +3751,16 @@
     "name": "Sleepy Hollow",
     "park": "Harvest party → Main Street → the bluffs over the Hudson → the mill → the hollow → the hillside cemetery and the Old Dutch Church, New York, United States",
     "km": 12,
-    "climbM": 93,
+    "climbM": 94,
     "file": "routes/parks/sleepyhollow.gpx",
     "oneWay": true,
     "eleSmoothM": 14,
     "stats": {
       "total": 23900,
-      "ascent": 242.99961256411058,
+      "ascent": 244.99961256411052,
       "turnS": 11950,
       "oneWay": {
-        "ascent": 92.63327670913593
+        "ascent": 93.6332767091359
       },
       "stageRoute": true
     },

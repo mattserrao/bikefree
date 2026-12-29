@@ -239,11 +239,11 @@ BARE = []
 def trodden():
     """no tall grass where people stand and things are"""
     for p in PEOPLE:
-        if p['atM'] and not plan.TOWN + 100 < p['atM'] < plan.SHORE - 70: s = -1 if p['side'] == 'left' else 1; BARE.append([p['atM'], round(s * sum(p['lat']) / 2, 1), round(p['alongM'] * .75 + 2.6, 1)])
+        if p['atM'] and not plan.TOWN + 100 < p['atM'] < plan.SHORE - 58: s = -1 if p['side'] == 'left' else 1; BARE.append([p['atM'], round(s * sum(p['lat']) / 2, 1), round(p['alongM'] * .75 + 2.6, 1)])
     for q in ITEMS:
         if q['asset'] in ('sh_table', 'sh_jack', 'sh_jacks', 'sh_pumpkins', 'sh_wallfaces', 'sh_well', 'sh_wagon', 'sh_milestone', 'sh_cat', 'sh_shock', 'sh_logpile') or 'grave' in q['asset'] or q['asset'][:3] in ('tn_', 'cm_') and q['asset'] != 'tn_steamer' or 'house' in q['asset'] or q['asset'] in ('sh_barn', 'sh_mill', 'sh_school'):
             x, y = plan.xy(*q['ll']); m = plan.find(x, y); v = np.array((x, y)) - plan.at(m); u = plan.way(m); r = float(v[0] * u[1] - v[1] * u[0]); big = FOOT.get(q['asset'], 1.6)
-            if abs(r) < 60 and not plan.TOWN + 100 < m < plan.SHORE - 70: BARE.append([way.m(m), round(r - math.copysign(big * .5, r), 1), round(min(9, big + 1.4), 1)])
+            if abs(r) < 60 and not plan.TOWN + 100 < m < plan.SHORE - 58: BARE.append([way.m(m), round(r - math.copysign(big * .5, r), 1), round(min(9, big + 1.4), 1)])
     BARE.extend([way.m(m), -11, 9] for m in np.arange(4130, 4420, 13))      # the pond's bank
 
 
