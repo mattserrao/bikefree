@@ -315,8 +315,8 @@ function riderMaterial(map, kit = null, share = null) {
           if (id < 7.5) return mix(uJP, uJA, smoothstep(.2, .8, t));                          // fade
           // [peru-bolivia] an aguayo: woven bands of unequal width, thin lines between, a row of diamonds in the wide one
           if (id > 21.5) {   // [circuits] chequer: black and white squares round the whole jersey that shrink towards one gold band across the chest
-            float a = atan(vRest.x, vRest.z + .02) / 6.28318 * 18., d = abs(t - .56), k = smoothstep(.06, .34, d); vec2 g = vec2(a, vRest.y / .052), f = abs(fract(g) - .5); float on = mod(floor(g.x) + floor(g.y), 2.), in1 = step(max(f.x, f.y), .5 * k);
-            vec3 c = mix(uJA, uJP, on * in1); return d < .062 ? uJQ : d < .076 ? uJP : c;
+            vec3 r0 = vRest - vec3(0., .955, -.255); float al = dot(r0, vec3(0., .640, .768)), a = atan(vRest.x, dot(r0, vec3(0., .768, -.640)) + .01) / 6.28318 * 16., d = abs(al - .30), k = smoothstep(.03, .17, d); vec2 g = vec2(a, al / .058), f = abs(fract(g) - .5); float on = mod(floor(g.x) + floor(g.y), 2.), in1 = step(max(f.x, f.y), .5 * k);
+            vec3 c = mix(uJA, uJP, on * in1); return d < .036 ? uJQ : d < .044 ? uJP : c;
           }
           if (id > 20.5) {   // [olympus treatment] storm: one great bolt from the shoulder to the hip, front and back, two lesser ones beside it, on cloud that darkens to the hem; they glow
             vec3 r0 = vRest - vec3(0., .955, -.255); float al = dot(r0, vec3(0., .640, .768)); vec2 q = vec2(vRest.x, al);
