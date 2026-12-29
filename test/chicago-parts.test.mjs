@@ -34,3 +34,4 @@ test('the list of houses hidden from the road belongs to the houses the scene ha
   const D = json('models/chicago/seen.json'), R = { ...json('models/chicago/ways.json').reach, ...json('models/chicago/city.json').reach }, n = S.street.items.filter((q) => (R[q.asset] ?? 0) >= D.minReach).length, b = Buffer.from(D.bits, 'base64'), row = Math.ceil(D.n / 8);
   assert.equal(D.n, n); assert.equal(b.length % row, 0); assert.ok(D.fromM + b.length / row * D.stepM >= 16760); assert.ok(D.mean > .03 && D.mean < .4);
 });
+test('its shadows rest once the sun is down, on this route alone', async () => { const { ENGINE_ROUTES } = await import('../js/engine/routes.js'); assert.deepEqual(Object.keys(ENGINE_ROUTES).filter((k) => ENGINE_ROUTES[k].shade?.rest), ['chicago']); });
