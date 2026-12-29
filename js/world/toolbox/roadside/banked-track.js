@@ -30,7 +30,7 @@ vec3 bankedAt(float s, float u, float kind, out float rough) {
     float line = 0., aa = max(fwidth(u), .01); for (int i = 0; i < 2; i++) { float at = i == 0 ? 6.2 : 11.4; line = max(line, (1. - smoothstep(.09, .09 + aa, abs(u - at))) * step(fract(s / 12.), .5) * min(1., .18 / aa)); }
     c = mix(c, vec3(.56, .55, .50), line * smoothstep(.36, .62, mid * .5 + fine * .5) * .72);
     float jw = max(px * .9, .012), wob = (fine - .5) * .03, joint = max(1. - smoothstep(.018 + wob, .03 + wob + jw, e.x), 1. - smoothstep(.018 + wob, .03 + wob + jw, e.y)) * min(1., .055 / jw + .28);
-    float vein = abs(vn2(p * vec2(.55, .42) + h * 19.) + .28 * fine - .64), crack = (1. - smoothstep(.004, .020 + px * .22, vein)) * step(.62, h2) * smoothstep(.40, .55, mid); c *= 1. - .40 * crack * nearK;
+    float cx = (fract(q.x) - .5) * uSlab.x, cw = (h - .5) * uSlab.x * .55 + (vn2(vec2(u * .75, h * 61.)) - .5) * 1.5 + (vn2(vec2(u * 3.1, h * 17.)) - .5) * .34, crack = (1. - smoothstep(.006, .024 + px, abs(cx - cw))) * min(1., .03 / max(px, .001)) * step(.60, h2); c *= 1. - .46 * crack;      // one crack across a slab here and there
     float worn = smoothstep(.56, .70, vn2(p * 1.15 + 31.) * .6 + fine * .4), stone = vn2(p * 34.); c = mix(c, c * (.70 + .62 * stone), worn * nearK * .55); c *= 1. - .13 * smoothstep(.55, .75, vn2(p * vec2(.23, .30) + 13.)) ;                  // where the skin has gone the gravel in it shows
     float tuft = smoothstep(.0, .5, .30 + .10 * uSlab.z - min(e.x, e.y)) * smoothstep(.50, .72, vn2(p * .9 + 3.) * .6 + mid * .4 + .10 * uSlab.z);
     c *= 1. - .74 * joint; vec3 mossC = mix(vec3(.060, .080, .022), vec3(.120, .130, .038), fine);
@@ -40,7 +40,7 @@ vec3 bankedAt(float s, float u, float kind, out float rough) {
     rough = .93 - .10 * tyre;
   } else if (kind < 1.5) {
     c *= .62 + .30 * big; c *= .88 + .24 * mid; float lift = 1. - smoothstep(.02, .05 + px, abs(fract(u / 1.2) - .5) * 1.2); c *= 1. - .30 * lift * nearK; float run = smoothstep(.5, .75, vn2(vec2(s * .8, u * .09)) * .75 + big * .25); c = mix(c, c * vec3(.42, .43, .40), run * .75);
-    float ivy = smoothstep(.60 - .30 * uSlab.w, .72 - .26 * uSlab.w, vn2(vec2(s * .085, u * .10) + 2.) * .62 + mid * .24 + fine * .16); float lv = vn2(p * 4.6), lit = .55 + .85 * vn2(p * 6.3 + 9.); vec3 iv = mix(vec3(.080, .108, .024), vec3(.270, .046, .024), smoothstep(.42, .60, vn2(vec2(s * .035, u * .16) + 5.))); iv = mix(iv, vec3(.36, .19, .035), smoothstep(.66, .78, lv) * .7); ivy *= mix(1., smoothstep(.24, .40, lv + .25 * smoothstep(.0, .6, ivy)), nearK); c = mix(c, iv * mix(1., lit, nearK), ivy); rough = .95;
+    float ivy = smoothstep(.60 - .30 * uSlab.w, .72 - .26 * uSlab.w, vn2(vec2(s * .085, u * .10) + 2.) * .62 + mid * .24 + fine * .16); float lv = vn2(p * 4.6), lit = .55 + .85 * vn2(p * 6.3 + 9.); vec3 iv = mix(vec3(.074, .098, .026), vec3(.165, .036, .022), smoothstep(.50, .74, vn2(vec2(s * .035, u * .16) + 5.)) * .85); iv = mix(iv, vec3(.25, .135, .032), smoothstep(.66, .78, lv) * .6); ivy *= mix(1., smoothstep(.24, .40, lv + .25 * smoothstep(.0, .6, ivy)), nearK); c = mix(c, iv * mix(1., lit, nearK), ivy); rough = .95;
   } else { c *= .66 + .30 * big; c *= .90 + .2 * mid; c = mix(c, c * vec3(.45, .46, .42), smoothstep(.5, .74, vn2(vec2(s * .9, u * .12)) * .7 + big * .3) * .6); rough = .94; }
   return c * uBkGain;
 }`;
@@ -73,7 +73,7 @@ export class BankedTrack {
     for (const z of list) {
       const mat = concrete(z, gain); this.mats.push(mat); const cw = z.walkM ?? .5; const sg = z.high === 'right' ? 1 : -1, low0 = z.lowM ?? 3.6, cols = low ? 8 : 14;
       // a place on the slab: s, u up from the foot; out: metres off its face
-      const at = (s, u, out = 0) => { const f = frameAt(s), d = (u - low0) * sg, y = f.y + riseAt(z, s, d), L = out ? leanAt(z, s, d) : 0; return [f.x + f.rx * (d + out * Math.sin(L)), y + out * Math.cos(L), f.z + f.rz * (d + out * Math.sin(L))]; };
+      const at = (s, u, out = 0) => { const f = frameAt(s), d = (u - low0) * sg, y = f.y + .014 + riseAt(z, s, d), L = out ? leanAt(z, s, d) : 0; return [f.x + f.rx * (d + out * Math.sin(L)), y + out * Math.cos(L), f.z + f.rz * (d + out * Math.sin(L))]; };
       const open = (s) => (z.openings || []).find((o) => Math.abs(s - o.atM) < (o.halfM ?? 6.5));
       this.slabs.push({ z, mat, crest: (s) => { if (bankK(z, s) < .3) return null; const w = wideAt(z, s), p = at(s, w), f = frameAt(s); return { x: p[0] + f.rx * sg * .9, y: p[1] + TOP, z: p[2] + f.rz * sg * .9, rx: -f.rx * sg, rz: -f.rz * sg }; } });
       const cuts = new Set(); for (let s = z.fromM; s < z.toM; s += low ? ROW * 2 : ROW) cuts.add(+s.toFixed(2)); cuts.add(z.toM); for (const o of z.openings || []) for (const q of [-1, 1]) cuts.add(+(o.atM + q * (o.halfM ?? 6.5)).toFixed(2));

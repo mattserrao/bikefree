@@ -23,8 +23,8 @@ export const leanAt = (z, s, d) => Math.atan(bankK(z, s) * ((z.slope ?? .23) + (
 export function bankRise(scene, s, d) { const L = scene?.bankedTrack; if (!L?.length) return 0; const z = zoneAt(L, s); return z ? riseAt(z, s, d) : 0; }
 /** … and its lean (radians, + to the right). */
 export function bankLean(scene, s, d = LINE) { const L = scene?.bankedTrack; if (!L?.length) return 0; const z = zoneAt(L, s); return z ? leanAt(z, s, d) : 0; }
-/** Is the ordinary road left out here (the slab is what is ridden on)? */
-export const onBank = (scene, s) => !!(scene?.bankedTrack?.length && zoneAt(scene.bankedTrack, s));
+/** Is the ordinary road left out here (the slab is what is ridden on)? It runs on a few metres under the slab's ends, so that no gap opens between the two. */
+export const onBank = (scene, s) => { const z = scene?.bankedTrack?.length && zoneAt(scene.bankedTrack, s); return !!z && s > z.fromM + 11 && s < z.toM - 11; };
 /** How far under the ridden line's height the land is laid: below the slab's low edge, and down to the other road where one passes under an opening (openings[].dropM, 5.2). */
 export function bedDrop(scene, s) {
   const L = scene?.bankedTrack; if (!L?.length) return 0; const z = zoneAt(L, s); if (!z) return 0; let d = bankK(z, s) * (profile(z, upAlong(z, LINE)) + .16);

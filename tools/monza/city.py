@@ -28,11 +28,11 @@ def beside(asset, m, d, face='road', turn=0, grow=1.0, need=True, floor=False, l
     m = T(m); p, f = off(m, d), aim(m, d, face, turn); k = o.get('scale', 1); W_, D = SIZE[asset]; g = rect(p, f, W_ * k, D * k, grow)
     if need and not free(g): print('   no room for', asset, round(m), d); return None
     if floor: put('pk_floor', p - f * .8, f, up=.02); FLOORS.append((p, 5.2))
-    put(asset, p, f, **o); TAKEN.append(g); lamp and LAMPS.append([*LL(p, 6), 7.5, lamp]); return p, f
+    put(asset, p, f, **o); TAKEN.append(g); lamp and LAMPS.append([*LL(p, 6), 10, lamp]); return p, f
 def lamps(a, b, d, every):
     for m in np.arange(a, b, every):
         p = off(T(m), d)
-        if free(Point(*p).buffer(.5)): put('pk_lamp', p, aim(T(m), d, 'road')); TAKEN.append(Point(*p).buffer(.6)); LAMPS.append([*LL(p, 6), 9, .9])
+        if free(Point(*p).buffer(.5)): put('pk_lamp', p, aim(T(m), d, 'road')); TAKEN.append(Point(*p).buffer(.6)); LAMPS.append([*LL(p, 6), 12, 1])
 def fences(a, b, d):
     m = a
     while m < b - 6:
@@ -58,11 +58,11 @@ def lay():
     n = 0
     for i, m in enumerate(np.arange(5500, 5905, 9.0)): p, f = off(T(m), 13.4), aim(T(m), 1, 'road'); put(f'bd_pit{(i * 7) % 4}', p, f, y=height(T(m)) - .12); TAKEN.append(rect(p, f, 9, 14, .5)); n += 1
     s = stands(9640, 9925, -11.4, 'gwr') + stands(30, 215, -11.4, 'gwr')
-    a, b = off(END - 1, 0), off(T(5718), 0); c = (a + b) / 2; put('bd_gantry', c, -way(END - 1), y=height(END - 1) - .1, scale=1.32); TAKEN.append(Point(*c).buffer(1))
+    a, b = off(END - 1, 0), off(T(5718), 0); c = (a + b) / 2; put('bd_gantry', c, -way(END - 1), y=height(END - 1) - .1, scale=1.5); TAKEN.append(Point(*c).buffer(1))
     beside('bd_score', 262, -20, 'back', 8, grow=2); lamps(9490, 9925, -9.2, 36); lamps(12, 330, -9.2, 36)
     beside('pk_caffe', 292, -11.5, 'road', 10, floor=True, lamp=.9); beside('pk_bikes', 318, -10.4, 'road', 20)
     # ---- Curva Grande: the temple stands where the bend looks
-    p, f = beside('bd_temple', 1236, -44, 'road', grow=6, scale=1.5); TAKEN.append(LineString([off(T(1010), -4), p]).buffer(9)); [put('pk_lamp', p + 11 * np.array((math.cos(t), math.sin(t)))) or LAMPS.append([*LL(p + 11 * np.array((math.cos(t), math.sin(t))), 6), 9, .9]) for t in np.arange(0, 6.2, 1.05)]
+    p, f = beside('bd_temple', 1225, -33, 'road', grow=6, scale=1.9); TAKEN.append(LineString([off(T(1010), -4), p]).buffer(9)); [put('pk_lamp', p + 11 * np.array((math.cos(t), math.sin(t)))) or LAMPS.append([*LL(p + 11 * np.array((math.cos(t), math.sin(t))), 6), 12, 1]) for t in np.arange(0, 6.2, 1.05)]
     fences(870, 1130, 7.4); beside('pk_marshal', 1290, -13, 'road'); beside('pk_bench', 1035, 8.4); beside('pk_leaves', 1080, 10.2, 'road', 30)
     # ---- the wood: tables under the oaks, families, a gate in the old wall
     beside('pk_sign', 1486, 7.0, 'back', -14); fences(1500, 1640, -7.2); fences(1770, 2050, -7.2)
@@ -74,7 +74,7 @@ def lay():
     fences(2690, 2925, 7.2); fences(2990, 3090, 7.4); beside('pk_bench', 2810, -8.2); beside('pk_painter', 3084, -8.4, 'along', 6, scale=1.5, floor=True); beside('pk_sign', 3040, 7.6, 'back', 12); beside('pk_leaves', 2860, -9.6, 'road', 20)
     # ---- Vialone and the back straight: gate, farm, the old car, a kite over the meadow
     beside('bd_gate', 3480, -10.4, 'road'); beside('pk_marshal', 3636, 10, 'road'); beside('pk_caffe', 3812, -10.4, 'road', -8, floor=True, lamp=.9); beside('pk_table', 3826, -13)
-    beside('bd_cascina', 4196, 52, 'road', -12, grow=4); beside('bd_shed', 4312, 15, 'road', -16, grow=2); beside('pk_oldcar', 4312, 17.8, 'road', -16, need=False, scale=1.18, up=.05); LAMPS.append([*LL(off(T(4312), 15), 6), 9, 1]); beside('pk_logs', 4290, 12, 'road', 12); fences(3850, 4170, 13.5); fences(4340, 4640, 8.0); beside('pk_kids', 4452, -13, 'road', 10, scale=1.4); beside('pk_bench', 4040, -8.4); beside('pk_bikes', 4286, 9.4, 'road', 14)
+    beside('bd_cascina', 4190, 27, 'road', 14, grow=3); beside('bd_shed', 4312, 15, 'road', 40, grow=2); beside('pk_oldcar', 4313.6, 17.0, 'road', 40, need=False, scale=1.18, up=.05); LAMPS.append([*LL(off(T(4312), 15), 6), 9, 1]); beside('pk_logs', 4290, 12, 'road', 12); fences(3850, 4170, 13.5); fences(4340, 4640, 8.0); beside('pk_kids', 4452, -13, 'road', 10, scale=1.4); beside('pk_bench', 4040, -8.4); beside('pk_bikes', 4286, 9.4, 'road', 14)
     # ---- the Parabolica
     beside('pk_marshal', 4735, -10.5); beside('pk_marshal', 4905, -29.5, 'road'); beside('pk_tyres', 4760, -7.8); beside('pk_castagne', 5168, 10.2, 'road', 18, scale=1.3, floor=True, lamp=1); beside('pk_table', 5186, 12.5, 'road', 10); beside('pk_bench', 5150, 9.6)
     # ---- the bankings, on their inner side: the timekeepers' cabin, the old steps
@@ -85,7 +85,9 @@ def lay():
     print('  pits', n, 'stands', s, 'in all', len(ITEMS), 'seats', len(SEATS), 'lamps', len(LAMPS))
 
 
+CLEAR = {'bd_temple': 34, 'bd_cascina': 40, 'bd_shed': 26, 'bd_hut': 14, 'bd_ruin': 24, 'bd_score': 16, 'bd_gate': 14, 'pk_caffe': 9, 'pk_castagne': 9, 'pk_painter': 9, 'pk_kids': 9}
 def apply(S, api):
-    lay(); S['roadKit'] = {'kit': 'models/monza/park.json', 'kits': ['models/monza/ways.json'], 'live': True, 'fade': .4, 'shadow': {'none': [i['asset'] for i in ITEMS if i['asset'][:5] in ('wy_fl', 'wy_rd', 'wy_kb')] + ['pk_floor']}, 'lie': {'pk_fence': 6}, 'items': ITEMS, 'bare': []}
-    S['lampPools'] = {'fromM': 7600, 'color': '#ff9d45', 'k': 1.1, 'points': LAMPS}
+    lay(); S['keepClear'] = True; S['viewLanes'] = [{'lat': i['ll'][0], 'lon': i['ll'][1], 'widthM': CLEAR[i['asset']]} for i in ITEMS if i['asset'] in CLEAR] + [{'fromM': T(a), 'toM': T(b), 'widthM': w} for a, b, w in ((9400, 9940, 32), (0, 340, 32), (5420, 5990, 32), (6020, 7230, 21), (8240, 9330, 21), (4010, 4190, 14), (4210, 4310, 13), (4740, 5020, 16))]
+    S['roadKit'] = {'kit': 'models/monza/park.json', 'kits': ['models/monza/ways.json'], 'live': True, 'fade': .4, 'shadow': {'none': [i['asset'] for i in ITEMS if i['asset'][:5] in ('wy_fl', 'wy_rd', 'wy_kb')] + ['pk_floor']}, 'lie': {'pk_fence': 6}, 'items': ITEMS, 'bare': []}
+    S['lampPools'] = {'fromM': 9500, 'color': '#ff9d45', 'k': 1.1, 'points': LAMPS}
     api['TAKEN'] = TAKEN; api['SEATS'] = SEATS

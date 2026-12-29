@@ -3,32 +3,32 @@ import math
 import numpy as np
 from circuit import parts
 from .forms import *
-IVY = ['#5a6a2c', '#6e7a34', '#8c3a24', '#a84a2a', '#7a5a28']
+IVY = ['#5a6a2c', '#6e7a34', '#7c4030', '#8a5a34', '#7a5a28']
 
 
 def ivy(m, x0, x1, y0, y1, z, n, seed=4, side=0):
     """creeper on a face: overlapping leaves of five colours"""
     R = np.random.default_rng(seed)
     for i in range(n):
-        x, y, r = R.uniform(x0, x1), y0 + (y1 - y0) * R.random() ** 1.5, R.uniform(.22, .55); a = R.uniform(0, 6.28); P = [(x + r * math.cos(a + t) * (1, .7, 1, .6, .9)[j], y + r * math.sin(a + t) * (1, .7, 1, .6, .9)[j]) for j, t in enumerate(np.linspace(0, 5.03, 5))]; m.poly(P, z - .04 - .05 * R.random(), IVY[int(R.integers(5))])
+        x, y, r = R.uniform(x0, x1), y0 + (y1 - y0) * R.random() ** 1.5, R.uniform(.12, .30); a = R.uniform(0, 6.28); P = [(x + r * math.cos(a + t) * (1, .7, 1, .6, .9)[j], y + r * math.sin(a + t) * (1, .7, 1, .6, .9)[j]) for j, t in enumerate(np.linspace(0, 5.03, 5))]; m.poly(P, z - .04 - .05 * R.random(), IVY[int(R.integers(5))])
 @thing('bd_pit', 9.0, 14, 1500, glow=[9, '#ffe2b8', .8, 3.4])
 def pit(far, k=0):
     """one bay of the pit building, 9 m: a garage behind a shutter (some stand half open, a lamp on inside), a glass storey, a terrace under a white wing"""
     m = M(20); w = 9.0; W, S = '#ece6da', ('#4a7a5c', '#d8d2c4', '#a83a30')[k % 3]; m.hut(-w / 2, w / 2, 0, 13, 4.3, W)
     for s in (-1, 1): m.box(s * 4.35, 0, -.12, .3, 4.3, .3, '#c8c0b0')
-    up = (0, 1.5, 0, 2.4)[k % 4]; m.F(-4.1, 4.1, 0, 3.4, .5 - .52, '#3a3e44' if not up else '#ffdca4', 0 if not up else .5)
+    up = (0, 1.5, 0, 2.4)[k % 4]; m.F(-4.1, 4.1, 0, 3.4, .5 - .52, '#3a3e44' if not up else '#e8a858', 0 if not up else .26)
     for i in range(3 if far else 11): h = (3.4 - up) / (3 if far else 11); m.box(0, up + h * i, -.06, 8.2, h * .92, .05, tint(S, 1.0 - .05 * (i % 2)))
     if up and not far: m.cycle(-1.4, 0, -.35, '#c8a040'); m.box(2.4, 0, -.3, 1.4, .8, .5, '#5a4a3c'); m.person(.7, 0, -.55, '#5a6a80', '#33363c', yaw=30)
     m.box(0, 3.4, -.15, w, .9, .25, tint(S, .95)); far or m.text(str(12 + 3 * k), -3.7, 3.55, -.29, .55, '#f4eee0')
     m.F(-w / 2, w / 2, 4.3, 7.4, .6, '#54707c', .10, .75); [m.box(-4.5 + 1.5 * i, 4.3, .55, .09, 3.1, .12, '#e4ded2') for i in range(7)]; m.box(0, 4.25, -.5, w, .18, 1.6, W); m.box(0, 7.4, -.2, w, .22, 2.0, W)
     for y in (4.45, 7.62): m.box(0, y + .85, -1.12, w, .06, .06, '#b8bcc0'); far or [m.box(-4.5 + .75 * i, y, -1.12, .035, .88, .035, '#b8bcc0') for i in range(12)]
     m.F(-w / 2, w / 2, 7.6, 10.0, 3.2, '#46606c', .05, .7); m.box(0, 10.0, 2.6, w, .30, 9.0, '#f4f0e6'); m.quad((w / 2, 9.98, -1.8), (-w / 2, 9.98, -1.8), (-w / 2, 9.98, 6.8), (w / 2, 9.98, 6.8), '#d8d2c4', .14, both=True); [m.rod((x, 7.6, -1.0), (x * .92, 10.0, -1.5), .06, .06, 5, '#e4ded2') for x in (-3.6, 3.6)]; return m
-for _k in range(4): THINGS[f'bd_pit{_k}'] = (lambda k: lambda far: pit(far, k))(_k); REACH[f'bd_pit{_k}'] = 1500; FOOT[f'bd_pit{_k}'] = 0; SIZE[f'bd_pit{_k}'] = (9.0, 14); GLOW[f'bd_pit{_k}'] = GLOW['bd_pit']
+for _k in range(4): THINGS[f'bd_pit{_k}'] = (lambda k: lambda far: pit(far, k))(_k); REACH[f'bd_pit{_k}'] = 2600; FOOT[f'bd_pit{_k}'] = 0; SIZE[f'bd_pit{_k}'] = (9.0, 14); GLOW[f'bd_pit{_k}'] = GLOW['bd_pit']
 for _d in (THINGS, REACH, FOOT, SIZE, GLOW): _d.pop('bd_pit')
 def _stand(cols):
     def f(far): m = M(21); parts.stand(m, far, seats=cols, frame='#b0aa9c', roof='#f2eee4', back='#d8d0c0', high=True); return m
     return f
-for _n, _c in (('g', ('#3f7a56', '#4a8a62')), ('w', ('#ece6d8', '#ddd6c6')), ('r', ('#b03a30', '#c24a3c'))): THINGS['bd_stand' + _n] = _stand(_c); REACH['bd_stand' + _n] = 1500; FOOT['bd_stand' + _n] = 0; SIZE['bd_stand' + _n] = (12.0, 8.6)
+for _n, _c in (('g', ('#3f7a56', '#4a8a62')), ('w', ('#ece6d8', '#ddd6c6')), ('r', ('#b03a30', '#c24a3c'))): THINGS['bd_stand' + _n] = _stand(_c); REACH['bd_stand' + _n] = 2400; FOOT['bd_stand' + _n] = 0; SIZE['bd_stand' + _n] = (12.0, 8.6)
 @thing('bd_gantry', 14.5, 1.2, 900)
 def gantry(far):
     """the start: two white masts and a beam with the place's name"""
@@ -49,7 +49,7 @@ def score(far):
                     m.box(s * 2.15, y, -.2, 2.6, 1.7, .30, '#26302c'); m.box(s * 2.15, y - .10, -.2, 2.75, .10, .42, '#8c8474'); t = ('4 1922 7 16 30 2 11 44 9 25'.split() + '61 8 13 5 27 3 18 6 52 10'.split())[(r + 10 * (s > 0) + 5 * f) % 20]
                     if (r * 3 + s + f) % 7 != 0: far or m.text(t[:2], s * 2.15 + .55, y + .42, -.37, .95, '#efe8d4', glow=.04); far or m.text(t[-1], s * 2.15 - .75, y + .42, -.37, .95, '#e0b050', glow=.04); far and m.box(s * 2.15, y + .5, -.36, 1.7, .75, .02, '#a8a28e')
         m.turned(side, 0, 0, 180 * f)
-    m.box(0, 25.3, -1.12, 1.5, 1.5, .1, '#f0ead8'); m.lathe(0, 26.05, -1.19, [(.62, 0), (.60, .03), (.01, .03)], 16, '#f8f4e8', .35, axis=(0, 0, -1)); m.rod((0, 26.05, -1.24), (0, 26.5, -1.24), .03, .03, 4, '#23262a'); m.rod((0, 26.05, -1.24), (.30, 25.9, -1.24), .03, .03, 4, '#23262a'); ivy(m, -.85, .85, 0, 9, -1.1, 20 if far else 90); return m
+    m.box(0, 25.3, -1.12, 1.5, 1.5, .1, '#f0ead8'); m.lathe(0, 26.05, -1.19, [(.62, 0), (.60, .03), (.01, .03)], 16, '#f8f4e8', .35, axis=(0, 0, -1)); m.rod((0, 26.05, -1.24), (0, 26.5, -1.24), .03, .03, 4, '#23262a'); m.rod((0, 26.05, -1.24), (.30, 25.9, -1.24), .03, .03, 4, '#23262a'); ivy(m, -.85, .85, 0, 9, -1.1, 30 if far else 230); return m
 @thing('bd_cascina', 34, 18, 1500, glow=[15, '#ffc078', .8, 3])
 def cascina(far):
     """a Lombard farm: the house in faded ochre with green shutters, the barn with its brick pillars and lattices, a loggia between them"""
@@ -62,7 +62,7 @@ def cascina(far):
             for s in (-1, 1): m.box(x + s * .82, y, -.07, .58, h, .06, '#4a6a4c')
     for x in (-12.4, -4.6): m.box(x, 8.0, 4.6, .8, 1.9, .8, BRICK); m.box(x, 9.9, 4.6, 1.0, .12, 1.0, TILE)
     # the barn: pillars of brick, lattice above, hay behind
-    a, b = 0, 16; B = '#a8583a'; m.roof(a, b, -.4, 9, 6.0, 2.6, .7, rows=9, gable=B); m.quad((b, 0, 8.6), (a, 0, 8.6), (a, 6, 8.6), (b, 6, 8.6), '#7a4a34'); m.quad((a, 0, 0), (a, 0, 9), (a, 6, 9), (a, 6, 0), B, both=True); m.quad((b, 0, 9), (b, 0, 0), (b, 6, 0), (b, 6, 9), B, both=True); m.quad((b, .02, 0), (a, .02, 0), (a, .02, 8.6), (b, .02, 8.6), '#8c7454')
+    a, b = 0, 16; B = '#97674f'; m.roof(a, b, -.4, 9, 6.0, 2.6, .7, rows=9, gable=B); m.quad((b, 0, 8.6), (a, 0, 8.6), (a, 6, 8.6), (b, 6, 8.6), '#7a4a34'); m.quad((a, 0, 0), (a, 0, 9), (a, 6, 9), (a, 6, 0), B, both=True); m.quad((b, 0, 9), (b, 0, 0), (b, 6, 0), (b, 6, 9), B, both=True); m.quad((b, .02, 0), (a, .02, 0), (a, .02, 8.6), (b, .02, 8.6), '#8c7454')
     for i in range(5):
         x = a + .5 + 3.75 * i; m.box(x, 0, 0, .95, 6.0, .95, tint(B, .95 + .06 * (i % 2))); m.box(x, 0, 0, 1.15, .5, 1.15, STONE)
         if i < 4:
@@ -71,11 +71,11 @@ def cascina(far):
                 for r in range(4 if far else 9):
                     for q in range(3 if far else 7): (r + q) % 2 or m.box(x + .55 + (2.7 / (3 if far else 7)) * (q + .5), 2.9 + r * (3.0 / (4 if far else 9)), 0, 2.7 / (3 if far else 7) * .98, 3.0 / (4 if far else 9) * .98, .3, tint(B, .9 + .12 * ((r * 3 + q) % 3) / 2))
             else: [m.box(c - .9 + 1.0 * (j % 3) * .9, .02 + 1.05 * (j // 3), 3.2 + .3 * (j % 2), .95, 1.0, 1.6, ('#c8a458', '#b8944a')[j % 2]) for j in range(8)]
-    m.box(8, 5.9, 0, 16, .35, .5, tint(WOOD, .8)); m.lathe(-17.6, 0, -2.2, [(.9, 0), (.9, .8), (.75, .8), (.7, .3), (.01, .3)], 8 if far else 14, STONE); m.lathe(-17.6, .55, -2.2, [(.72, 0), (.01, .01)], 8, '#4a6468', gloss=.8); ivy(m, -16, -12.5, 0, 6, 0, 20 if far else 90, 8); return m
+    m.box(8, 5.9, 0, 16, .35, .5, tint(WOOD, .8)); m.lathe(-17.6, 0, -2.2, [(.9, 0), (.9, .8), (.75, .8), (.7, .3), (.01, .3)], 8 if far else 14, STONE); m.lathe(-17.6, .55, -2.2, [(.72, 0), (.01, .01)], 8, '#4a6468', gloss=.8); ivy(m, -16, -12.5, 0, 6, 0, 30 if far else 230, 8); return m
 @thing('bd_shed', 9.0, 5.5, 900, glow=[12, '#ffc684', .9, 2.8])
 def shed(far):
     """an open cart shed; the old car stands in it"""
-    m = M(25); B = '#a05a3e'; m.roof(-4.5, 4.5, 0, 5.4, 3.2, 1.5, .6, rows=7, gable=B); m.quad((4.4, 0, 5.2), (-4.4, 0, 5.2), (-4.4, 3.3, 5.2), (4.4, 3.3, 5.2), '#c08c5c', .22); [m.quad((x, 0, a), (x, 0, b), (x, 3.3, b), (x, 3.3, a), '#a8704a', .14, both=True) for x, a, b in ((-4.4, 0, 5.2), (4.4, 5.2, 0))]; m.quad((4.4, .04, -.2), (-4.4, .04, -.2), (-4.4, .04, 5.2), (4.4, .04, 5.2), '#a89478', .10)
+    m = M(25); B = '#946650'; m.roof(-4.5, 4.5, 0, 5.4, 3.2, 1.5, .6, rows=7, gable=B); m.quad((4.4, 0, 5.2), (-4.4, 0, 5.2), (-4.4, 3.3, 5.2), (4.4, 3.3, 5.2), '#c08c5c', .22); [m.quad((x, 0, a), (x, 0, b), (x, 3.3, b), (x, 3.3, a), '#a8704a', .14, both=True) for x, a, b in ((-4.4, 0, 5.2), (4.4, 5.2, 0))]; m.quad((4.4, .04, -.2), (-4.4, .04, -.2), (-4.4, .04, 5.2), (4.4, .04, 5.2), '#a89478', .10)
     for x in (-4.3, 4.3): m.box(x, 0, 0, .55, 3.2, .55, B)
     m.box(0, 3.0, 0, 9, .28, .35, tint(WOOD, .75)); m.rod((0, 3.2, 2.2), (0, 2.75, 2.2), .012, .012, 3, IRON); m.lathe(0, 2.5, 2.2, [(.26, 0), (.12, .16), (.03, .26)], 8, '#3c6a54'); m.ball(0, 2.48, 2.2, .09, '#fff0cc', 6, 1.0)
     for i in range(0 if far else 6): m.box(-3.9 + .55 * i, 1.9 + .08 * (i % 3), 5.05, .05, .7, .05, '#4a4e52')
@@ -98,22 +98,22 @@ def ruin(far):
             w = 24 / (4 if far else 8); x = -12 + w * (i + .5)
             if r > 5 and (i * 7 + r) % 5 == 0: continue
             q = float(R.uniform(.82, 1.08)); m.box(x, -.4, 1.05 * r + .5, w * .985, .42 * (r + 1) + .4, 1.06, tint(C, q)); m.quad((x + w / 2, .42 * (r + 1) + .012, 1.05 * r), (x - w / 2, .42 * (r + 1) + .012, 1.05 * r), (x - w / 2, .42 * (r + 1) + .012, 1.05 * r + .42), (x + w / 2, .42 * (r + 1) + .012, 1.05 * r + .42), tint(['#6a7434', '#8a6a34', '#a07a3c'][int(R.integers(3))], q))
-    m.quad((-12, 0, 8.9), (12, 0, 8.9), (12, 3.4, 8.9), (-12, 3.4, 8.9), tint(C, .8)); [m.box(x, 3.0, 8.4, .5, 2.6 + (x > 0) * 1.2, .5, tint(C, .9)) for x in (-11, -4, 4, 11)]; m.box(7.5, 6.7, 6.6, 9.5, .28, 4.6, tint(C, .95)); ivy(m, -12, 12, .2, 2.6, 0, 20 if far else 70, 11); return m
+    m.quad((-12, 0, 8.9), (12, 0, 8.9), (12, 3.4, 8.9), (-12, 3.4, 8.9), tint(C, .8)); [m.box(x, 3.0, 8.4, .5, 2.6 + (x > 0) * 1.2, .5, tint(C, .9)) for x in (-11, -4, 4, 11)]; m.box(7.5, 6.7, 6.6, 9.5, .28, 4.6, tint(C, .95)); ivy(m, -12, 12, .2, 2.6, 0, 30 if far else 200, 11); return m
 @thing('bd_hut', 4.4, 4.0, 900, glow=[10, '#ffc88c', .7, 4])
 def hut(far):
     """the timekeepers' cabin on four legs beside the banking, long shut; a swallow's flight above the rail"""
     m = M(28); C = '#b0a693'; [m.box(x, -.6, z, .35, 3.6, .35, tint(C, .9)) for x in (-1.8, 1.8) for z in (.3, 3.4)]; m.box(0, 2.9, 1.85, 4.4, .25, 4.1, C); m.hut(-2.0, 2.0, 0, 3.6, 2.5, '#c8bca4', 3.15 + .6); m.box(0, 5.9, 1.8, 5.2, .22, 5.0, tint(C, .95))
-    m.F(-1.7, 1.7, 4.2, 5.3, -.04, '#2f3c42', 0, .6); [m.box(-1.7 + 1.13 * i, 4.2, -.07, .08, 1.1, .07, '#d8ceb8') for i in range(4)]; far or m.text('CRONO', 0, 5.42, -.05, .34, '#8c3a2c'); m.rod((1.9, 0, -.3), (1.9, 3.1, .1), .04, .04, 4, IRON); m.rod((1.4, 0, -.3), (1.4, 3.1, .1), .04, .04, 4, IRON); [m.box(1.65, .3 + .4 * i, -.26 + .05 * i, .5, .04, .04, IRON) for i in range(0 if far else 7)]; ivy(m, -2, 1, 0, 5.5, -.02, 14 if far else 60, 14); return m
+    m.F(-1.7, 1.7, 4.2, 5.3, -.04, '#2f3c42', 0, .6); [m.box(-1.7 + 1.13 * i, 4.2, -.07, .08, 1.1, .07, '#d8ceb8') for i in range(4)]; far or m.text('CRONO', 0, 5.42, -.05, .34, '#8c3a2c'); m.rod((1.9, 0, -.3), (1.9, 3.1, .1), .04, .04, 4, IRON); m.rod((1.4, 0, -.3), (1.4, 3.1, .1), .04, .04, 4, IRON); [m.box(1.65, .3 + .4 * i, -.26 + .05 * i, .5, .04, .04, IRON) for i in range(0 if far else 7)]; ivy(m, -2.0, -1.6, 0, 3.4, .10, 10 if far else 44, 14); ivy(m, 1.6, 2.0, 0, 3.0, .10, 8 if far else 30, 15); ivy(m, -2.0, -.6, 3.2, 4.1, -.03, 8 if far else 40, 16); return m
 @thing('bd_gate', 12, 1.4, 700)
 def gate(far):
     """brick gate posts with stone balls and a piece of the park's long wall"""
-    m = M(29); B = '#a65c40'
+    m = M(29); B = '#9a6a54'
     for s in (-1, 1): m.box(s * 3.0, -.3, 0, 1.1, 4.0, 1.1, B); m.box(s * 3.0, 3.7, 0, 1.4, .22, 1.4, STONE); m.ball(s * 3.0, 4.28, 0, .38, STONE, 7 if far else 12); m.box(s * 5.6, -.3, .1, 4.1, 2.5, .5, tint('#c89c70', .95)); m.box(s * 5.6, 2.2, .1, 4.2, .16, .75, TILE); [m.box(s * (2.35 - .22 * i), .15, .35 * i * .3, .035, 2.5 - .05 * i, .035, IRON) for i in range(0 if far else 9)]
     return m
 @thing('bd_bridge', 16, .5, 700)
 def bridge(far):
     """one side of the little canal bridge: a brick arch and its parapet with stone on top, 16 m; it looks out over the water"""
-    m = M(30); B = '#a8603f'; m.box(0, 0, .25, 16, 1.0, .42, B); m.box(0, 1.0, .25, 16.2, .16, .62, STONE); [m.box(s * 8.0, -.2, .25, .8, 1.6, .8, B) or m.box(s * 8.0, 1.4, .25, 1.0, .18, 1.0, STONE) for s in (-1, 1)]
+    m = M(30); B = '#97674f'; m.box(0, 0, .25, 16, 1.0, .42, B); m.box(0, 1.0, .25, 16.2, .16, .62, STONE); [m.box(s * 8.0, -.2, .25, .8, 1.6, .8, B) or m.box(s * 8.0, 1.4, .25, 1.0, .18, 1.0, STONE) for s in (-1, 1)]
     P = [(-4.2 + 8.4 * i / 12, -2.6 + 2.0 * math.sin(math.pi * i / 12)) for i in range(13)]
     for (a, b), (c, d) in zip(P, P[1:]): m.quad((c, d, 0), (a, b, 0), (a, .05, 0), (c, .05, 0), tint(B, .92)); m.quad((a, b, 0), (c, d, 0), (c, d, 3), (a, b, 3), tint(B, .6), both=True)
     for s in (-1, 1): m.quad(*[(x, y, 0) for x, y in ([(-4.2, -3.2), (-8, -3.2), (-8, .05), (-4.2, .05)] if s < 0 else [(8, -3.2), (4.2, -3.2), (4.2, .05), (8, .05)])], tint(B, .92))

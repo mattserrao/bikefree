@@ -14,4 +14,4 @@ def apply(S, api):
         row(5110, 5300, 11, 16, ['redoak0', 'plane1'], 'right', 18), row(7240, 7540, 9.4, 14, ['plane0', 'plane1'], 'both', 12), row(7750, 7900, 9.2, 10, ['ginkgo0', 'pinoak0'], 'both', 14), row(7980, 8180, 9.4, 11, ['pinoak0', 'pinoak1'], 'both', 13)]
     S['leafWaves'] = [{'fromM': T(900), 'toM': T(1400), 'count': 3600, 'colors': ['#c98a34', '#a86a2c', '#d8a843', '#8f6a30', '#b8902c'], 'mps': 5.5}, {'fromM': T(7760), 'toM': T(8180), 'count': 3000, 'colors': ['#d8b04a', '#c98a34', '#a86a2c'], 'mps': 6}]
     S['petals'] = {'zones': [{'fromM': T(860), 'toM': T(5250), 'k': .32}, {'fromM': T(6050), 'toM': T(9300), 'k': .26}], 'colors': ['#c98a34', '#a86a2c', '#d8a843', '#8f6a30'], 'count': 200}
-    S['sunBeams'] = {'zones': [[T(1460), T(2090), 1.2], [T(2620), T(3110), 1.5], [T(7240), T(7740), .9]], 'everyM': 7, 'acrossM': 30, 'highM': 30, 'wideM': [.9, 3.2], 'k': 1}
+    S['sunBeams'] = {'zones': [[T(1460), T(2090), .42], [T(2620), T(3080), .40]], 'everyM': 7, 'acrossM': 30, 'highM': 30, 'wideM': [.6, 1.9], 'k': 1}

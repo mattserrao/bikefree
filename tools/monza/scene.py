@@ -23,18 +23,22 @@ def dress(S):
     E = round(way.END, 1)
     for k in ('osm', 'cables', 'buildings', 'verge', 'mountainRoad', 'scrub', 'suite', 'homes', 'oldTown'): S.pop(k, None)
     A = json.load(open(os.path.join(plan.ROOT, 'routes/scenes/centralpark.json')))
-    S['terrain'] = 'real-mountain'; S['terrainBuild'] = {}; S['kits'] = []; S['places'] = {'buildingsM': 400, 'liftsM': 0, 'powerM': 0, 'landcoverCellM': 20, 'streets': True, 'trimM': .01}
+    S['terrain'] = 'real-mountain'; S['terrainBuild'] = {}; S['kits'] = ['models/nyc/edges.json']; S['places'] = {'buildingsM': 400, 'liftsM': 0, 'powerM': 0, 'landcoverCellM': 20, 'streets': True, 'trimM': .01}
     S['groundMesh'] = {'fineCells': 40, 'easeM': [6, 12]}; S['roadAlign'] = {'turns': {'minRadiusM': 20, 'maxShiftM': 3, 'marginM': 25}}; S['switchbacks'] = False; S['noHerds'] = True; S['reflectorPosts'] = False; S['hairpinWalls'] = {'minDropM': 99}
     S['farLand'] = {'file': 'routes/scenes/monza-far.json', 'nearM': 5200, 'holeM': 2900, 'visibilityM': 180000}
     for k in ('packs', 'vegetation', 'trees', 'suite', 'season', 'treelineM', 'treeTileM'): S[k] = A[k]
-    S['vegetation'].update(forestDensity=1.0, vergeDensity=.3, windows=None); S['vegetation'].pop('windows'); S['bankedTrack'] = banked(); S['vegetation']['zones'] = {**S['vegetation']['zones'], **woods()}
+    S['vegetation'].update(forestDensity=1.0, vergeDensity=.3, windows=None); S['vegetation'].pop('windows'); S['bankedTrack'] = banked(); S['suite'] = {**A['suite'], 'trees': {**A['suite']['trees'], 'redoak0': 'pplane', 'redoak1': 'plate', 'sugar0': 'pelm', 'sugar1': 'pelm', 'scarlet0': 'plate', 'scarlet1': 'pplane', 'pinoak0': 'pginkgo', 'pinoak1': 'pginkgo', 'tupelo0': 'psugar', 'ginkgo0': 'pginkgo', 'bald0': 'goldpoplar', 'bald1': 'goldpoplar', 'elm0': 'pelm', 'elm1': 'pginkgo'}}; S['vegetation']['zones'] = {**S['vegetation']['zones'], **woods()}
     S['sights'] = [{'name': 'The north banking', 'lat': plan.ll(*plan.off(6600, -12))[0], 'lon': plan.ll(*plan.off(6600, -12))[1], 'topM': 9, 'wideM': 400}]
-    S['lighting'] = {**A['lighting'], 'baked': 'golden', 'sun': {'elev': 9, 'az': 243}}; S['timeOfDay'] = 'golden'
+    S['lighting'] = {'tune': {'elev': 11, 'az': 236, 'top': '#4f7fb8', 'horizon': '#f4d4a4', 'sun': '#ffd29a', 'hemiSky': '#eee2d2', 'hemiGround': '#a8926c', 'hemiI': 1.45, 'sunI': 1.9, 'exposure': 1.12}}; S['timeOfDay'] = 'golden'
+    # (phones: the same evening over the two laps; the engine has its own, js/engine/routes.js)
+    S['rideLaps'] = 2; S['rideLight'] = [{'fromM': 2500, 'toM': 6000, 'to': {'elev': 7, 'az': 246, 'top': '#5a78b0', 'horizon': '#ffbe78', 'sun': '#ffb866', 'sunI': 1.8}}, {'fromM': 6500, 'toM': 9600, 'to': {'elev': 4, 'az': 251, 'top': '#54609c', 'horizon': '#f09a78', 'sun': '#ffb07c', 'sunI': 1.0, 'hemiSky': '#d4ccc8', 'hemiGround': '#92806a', 'hemiI': 1.4, 'exposure': 1.08}},
+        {'fromM': 10000, 'toM': 12600, 'to': {'elev': 3, 'az': 254, 'top': '#2a3870', 'horizon': '#8a7aa8', 'sun': '#c8a8c0', 'sunI': .45, 'hemiSky': '#a4a8c4', 'hemiGround': '#7c7470', 'hemiI': 1.75, 'exposure': 1.15}}, {'fromM': 13500, 'toM': 16000, 'to': {'top': '#141c44', 'horizon': '#3e4680', 'sun': '#a0a8d8', 'sunI': .35, 'hemiSky': '#8f9ac4', 'hemiGround': '#74706c', 'hemiI': 2.0, 'exposure': 1.28}}]
     S['road'] = {'markings': 'it', 'surface': 'worn', 'zones': [{'fromM': 0, 'toM': E, 'surface': 'worn', 'tone': 1.05, 'warm': .2, 'edges': False, 'centre': 0}]}
     S['paving'] = []; S['bridges'] = []
     S['qcAccept'] = [{'check': c, 'fromM': 0, 'toM': E, 'why': 'a banked track carried by models over a level bed (js/world/toolbox/roadside/banked-track.js, tools/monza/ground.py): looked at from the saddle and from above'} for c in ('verge-step', 'verge-wall', 'mesh-coarse', 'road-floating')]
-    S['place'] = []; S['boards'] = []; S['streetFurniture'] = False; S['placeLodM'] = [105, 600]
-    S['finishView'] = {**{k: v for k, v in FINISH_VIEW.items() if k != 'viewDeg'}, 'bearingDeg': 12, 'side': 'left', 'pushM': -20, 'liftM': 8}; S['preview'] = {'positionM': round(m(6600)), 'camera': 'chase'}
+    S['place'] = [{'asset': 'nyc_fence_post', 'atM': m(4990), 'side': 'right', 'offM': 60, 'face': 'road'}];      # (people, animals and runners are only built on a route with a placed model: one post, out of sight)
+    S['boards'] = []; S['streetFurniture'] = False; S['placeLodM'] = [105, 600]
+    S['finishView'] = {**{k: v for k, v in FINISH_VIEW.items() if k != 'viewDeg'}, 'bearingDeg': 13, 'side': 'left', 'pushM': -34, 'liftM': 13, 'pitchDeg': -2.5, 'wideDeg': -26, 'arcM': 6, 'arcUpM': 3, 'clearM': 60}; S['preview'] = {'positionM': round(m(6600)), 'camera': 'chase'}
     api = dict(END=E)
     for part in ('road', 'city', 'wood', 'life'):
         try: q = importlib.import_module(f'monza.{part}')

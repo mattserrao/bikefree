@@ -787,8 +787,8 @@ export class World {
    * and back counted on). Each step eases from what the one before left. For a scene with live light (nothing baked).
    */
   _rideLight() {
-    const R = this.route.scene?.rideLight, b = this._timeBase; if (!R || !b || b.night || this.baked || this.wireframe) return;
-    let k = 0; for (const r of R) { const x = Math.max(0, Math.min(1, ((this.s || 0) - r.fromM) / (r.toM - r.fromM))); k += x; }
+    const laps = this.route.scene?.rideLaps, at = laps ? this._rideLaps(laps) : this.s || 0; const R = this.route.scene?.rideLight, b = this._timeBase; if (!R || !b || b.night || this.baked || this.wireframe) return;
+    let k = 0; for (const r of R) { const x = Math.max(0, Math.min(1, (at - r.fromM) / (r.toM - r.fromM))); k += x; }
     if (this._rideK != null && Math.abs(k - this._rideK) < .012 && !(k !== this._rideK && (k === R.length || k === 0))) return;
     this._rideK = k;
     let t = { ...b };
@@ -797,6 +797,12 @@ export class World {
       for (const [f, v] of Object.entries(r.to)) t[f] = typeof v === 'number' ? t[f] + (v - t[f]) * e : '#' + new THREE.Color(t[f]).lerp(new THREE.Color(v), e).getHexString();
     });
     this._time = t; this._applyLight();
+  }
+
+  /** [monza, 28 Dec 2026] scene "rideLaps": n: the light's metres, and all that goes by terrain.rideM, run on over n laps (as js/engine/ride-light.js "laps" does for the engine); a race of more laps draws the same evening out. */
+  _rideLaps(laps) {
+    const s = this.s || 0, end = this.route.dist.at(-1), rid = this.source?.()?.ridden; let m = s; if (this.lapT != null) m = this.lapT * end + s; else if (rid != null) { if (this._lapFrom == null || rid < this._lapRode - 50) this._lapFrom = s - rid; this._lapRode = rid; const all = this._lapFinish?.ridden; m = (Math.max(0, Math.round((this._lapFrom + rid - s) / end)) * end + s) * (all > end * 1.5 ? laps * end / all : 1); }
+    if (this.terrain) this.terrain.rideM = m; return m;
   }
 
   /** Time-of-day light, dimmed and greyed by the weather (overcast, rain). */

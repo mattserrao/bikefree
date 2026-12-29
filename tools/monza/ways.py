@@ -7,7 +7,7 @@ from . import plan, rd, way as W
 from .rd import END, at, height, off, right, way
 PIECES, pieces = {}, {}
 UP = (0, 1, 0); E3 = lambda v: (v[0], 0, -v[1]); side = lambda sd: (lambda m: E3(right(m) * sd)); T = W.m
-TAR = '#5a5752'
+TAR = '#403d3a'
 
 
 class Piece:
@@ -47,7 +47,7 @@ def straight():
 def paint():
     """edge lines out in the park, the start line and an old worn grid"""
     crown = lambda d: .02 - .012 * min(3.45, abs(d)); w = lambda a, b, d0, d1, col='#cfcabc', step=4, e=0: band('rd', a, b, d0, d1, crown(d0) + e, crown(d1) + e, col, step)
-    for a, b in ((T(330), T(6012)), (T(7236), T(8232)), (T(9334), T(9480))):
+    for a, b in ((0, T(6008)), (T(7238), T(8230)), (T(9336), END)):
         for sd in (-1, 1): w(a, b, sd * 3.18, sd * 3.06)
     for k in range(2):
         for j in range(13): w(END - 1 + .5 * k, END - .5 + .5 * k, -3.25 + .5 * j, -2.75 + .5 * j, '#dcd8cc' if (j + k) % 2 else '#26282a', .5)
@@ -56,12 +56,11 @@ def paint():
 
 _c = gaussian_filter1d(rd._c, 9, mode='wrap'); turn = lambda m: float(_c[int(m) % len(_c)])
 def kerbs():
-    """worn kerbs of red and white at the inside of the road circuit's bends and at their way out, green behind them"""
+    """worn kerbs of red and white at the inside of the road circuit's bends and at their way out"""
     for a, b, sd in ((T(985), T(1150), 1), (T(1225), T(1330), 1), (T(1360), T(1450), -1), (T(2105), T(2215), 1), (T(2235), T(2300), -1), (T(2468), T(2560), 1), (T(2565), T(2640), -1), (T(3595), T(3705), -1), (T(3715), T(3790), 1), (T(4745), T(4850), 1), (T(4930), T(5110), 1), (T(5130), T(5230), -1)):
         n = round((b - a) / 1.6); X = np.linspace(a, b, n + 1); f = lambda m: max(0, min(1, (m - a) / 9, (b - m) / 9))
         for i, (p, q) in enumerate(zip(X, X[1:])):
             col = tint(('#b8402e', '#e6dfcf')[i % 2], (.94, 1.0, .88, .97)[i % 4]); band('kb', p, q, sd * 3.35, lambda m: sd * (3.35 + 1.05 * f(m)), -.005, lambda m: height(m) + .075 * f(m) - .02, col, 1.7); band('kb', p, q, lambda m: sd * (3.35 + 1.05 * f(m)), lambda m: sd * (3.35 + 1.05 * f(m)), lambda m: height(m) + .075 * f(m) - .02, -.12, tint(col, .7), 1.7, want=side(sd), far=False)
-        band('kb', a, b, lambda m: sd * (3.35 + 1.05 * f(m)), lambda m: sd * (3.35 + 2.35 * f(m)), -.03, -.075, '#55704a', 4)
 def gravel():
     """the gravel beds outside the fast bends, raked in long lines, their edge soft with grass"""
     for a, b, sd, d0, d1 in ((T(2120), T(2330), -1, 8.5, 21), (T(2470), T(2680), -1, 8, 22), (T(3560), T(3760), 1, 8, 19), (T(4740), T(5060), -1, 9, 26)):

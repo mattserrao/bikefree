@@ -5,7 +5,7 @@ from shapely import constrained_delaunay_triangles as cdt
 from venice.forms import V as _V, tint, rgb, window, outline
 from monaco import art
 THINGS, GLOW, REACH, FOOT, SIZE = {}, {}, {}, {}, {}
-OCHRE, BRICK, TILE, STONE, GREEN, WOOD, IRON, CONC, LIT, WARM = '#d8b070', '#a8593c', '#b0603c', '#cfc4ac', '#3f5c42', '#7c5c3c', '#2e3432', '#a89f8e', '#ffc070', '#ffb45c'
+OCHRE, BRICK, TILE, STONE, GREEN, WOOD, IRON, CONC, LIT, WARM = '#d8b070', '#96664e', '#a06a50', '#cfc4ac', '#3f5c42', '#86745a', '#2e3432', '#a89f8e', '#ffc070', '#ffb45c'
 
 
 def thing(name, W=0, D=0, reach=700, foot=0, glow=None):
