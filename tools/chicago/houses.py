@@ -275,6 +275,31 @@ def flaglamp(far):
     return m
 def _disc2(m, x, y, r, z, c, n=12): m.add([(x, y, z)] + [(x + r * math.cos(i * math.tau / n), y + r * math.sin(i * math.tau / n), z) for i in range(n)], [(0, 0, 1 if z > 0 else -1)] * (n + 1), rgb(c), [k for i in range(n) for k in ((0, 1 + i, 1 + (i + 1) % n) if z > 0 else (0, 1 + (i + 1) % n, 1 + i))])
 thing('st_flag', reach=520, glow=[11, '#ffcf8e', 1, 4.6])(flaglamp)
+def bed(cols, seed):
+    """a long bed of flowers in a stone edge: a low hedge, two drifts of colour"""
+    def f(far):
+        m = V(seed); W, D = 8.4, 1.5; m.box(0, 0, 0, W, .30, D, '#b9b2a2'); m.box(0, .24, 0, W - .3, .16, D - .3, '#4a5a34'); R_ = m.R
+        if far:
+            for i in range(6): x = -W / 2 + .8 + 1.36 * i; m.box(x, .36, 0, 1.3, .30, D - .5, cols[i % len(cols)])
+            return m
+        for i in range(17): x = -W / 2 + .45 + .47 * i; m.lathe(x, .30, -.12 * (i % 2), [(.34, 0), (.38, .14), (.22, .34), (.03, .42)], 7, ('#4f7440', '#5b8248', '#466a3a')[i % 3])
+        for i in range(150):
+            x = R_.uniform(-W / 2 + .3, W / 2 - .3); z = R_.uniform(-.55, .55); y = .60 + .12 * R_.random(); c = cols[int((x + W / 2) / W * 3.99) % len(cols)] if R_.random() < .85 else '#fbf6ea'; r = R_.uniform(.055, .095); m.lathe(x, y, z, [(r * .5, -.05), (r, 0), (.01, .05)], 5, c, .06)
+        return m
+    return f
+thing('st_bed0', reach=420)(bed(['#f0b83a', '#e8573a', '#f6e8c8'], 41)); thing('st_bed1', reach=420)(bed(['#d8447a', '#f0a0c0', '#8a5ac0'], 42)); thing('st_bed2', reach=420)(bed(['#3f6fd0', '#f4f0e4', '#f0c84a'], 43))
+def hut(c):
+    """a bathing hut on the sand: striped boards, a pitched roof, a flag"""
+    def f(far):
+        m = V(44); W, D, H = 2.2, 2.4, 2.3; n = 1 if far else 7
+        for i in range(n): a, b = -W / 2 + W * i / n, -W / 2 + W * (i + 1) / n; col = c if i % 2 == 0 else '#f8f2e4'; m.F(a, b, .25, H, 0, col); m.quad((a, .25, D), (b, .25, D), (b, H, D), (a, H, D), col)
+        for s in (-1, 1):
+            for i in range(n): a, b = D * i / n, D * (i + 1) / n; col = c if i % 2 == 0 else '#f8f2e4'; m.quad((s * W / 2, .25, a), (s * W / 2, .25, b), (s * W / 2, H, b), (s * W / 2, H, a), col, both=True)
+            m.quad((s * (W / 2 + .25), H - .12, -.3), (s * (W / 2 + .25), H - .12, D + .2), (0, H + .95, D + .2), (0, H + .95, -.3), tint(c, .8), both=True)
+        for z in (0, D): m.add([(-W / 2, H, z), (W / 2, H, z), (0, H + .85, z)], [(0, 0, -1 if z == 0 else 1)] * 3, rgb('#f8f2e4'), [0, 2, 1] if z == 0 else [0, 1, 2])
+        m.box(0, 0, D / 2 - .3, W + .3, .25, D + .9, '#a08058'); m.F(-.42, .42, .3, 2.0, -.02, tint(c, .62)); m.F(-.12, .12, 1.4, 1.7, -.03, '#f8f2e4'); m.box(0, H + .9, 0, .04, 1.3, .04, '#e8e0d0'); m.quad((0, H + 1.75, 0), (.75, H + 1.95, 0), (.75, H + 2.05, 0), (0, H + 2.2, 0), c, both=True); return m
+    return f
+for _i, _c in enumerate(('#d8483a', '#1f8f98', '#e8b030', '#2f5fa8')): thing(f'bh_hut{_i}', reach=520)(hut(_c))
 def tier(rows, W=12.0):
     """wooden steps for a crowd: a cloth in the chapter's colour along the front, a rail behind"""
     def f(far):

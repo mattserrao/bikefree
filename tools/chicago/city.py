@@ -181,6 +181,18 @@ def lay():
     for i in range(1500):
         x, y = R5.uniform(-190, 420), R5.uniform(1350, 2160); q = Point(x, y)
         if ways.SAND.buffer(-3).contains(q) and ground(x, y) > .4 and ROAD.distance(q) > 17 and not any(math.hypot(x - o['p'][0], y - o['p'][1]) < 7.5 for o in ITEMS if o['asset'][:3] == 'bh_'): put(f'bh_umb{i % 3}', (x, y), (math.sin(i), math.cos(i)), ground(x, y) + .08)
+    # ---- flower beds in the wide pavements of the Drive and of Michigan Avenue; bathing huts along the beach
+    CR = __import__('chicago.life', fromlist=['CROWDS']).CROWDS; quiet = lambda m: not any(a - 6 < m < b + 6 for a, b, *_ in CR)
+    for a, b, k in ((150, OFF - 60, 0), (14830, 16080, 2)):
+        for i, m in enumerate(np.arange(a, b, 13.5)):
+            if any(u - 9 < m < v + 9 for u, v in ways.DECK.values()): continue
+            for sd in (-1, 1):
+                d = sd * (ways.half(m) + (3.4 if a < 1000 else 2.9)); p = off(m, d)
+                if quiet(m) and not any(ln.distance(Point(*p)) < 11 for ln in LINES if m > OFF): beside(f"st_bed{(int(m // 160) + (sd > 0)) % 3}", m, d)
+    for i, m in enumerate(np.arange(4420, 5250, 5.2)):
+        if 4270 < m < 4335 or i % 9 in (7, 8): continue
+        p = off(m, 19 + .8 * (i % 2)); q = Point(*p)
+        if ways.SAND.buffer(-2).contains(q): put(f'bh_hut{(i // 2) % 4}', p, -rd.right(m), ground(*p) + .06, scale=1.15)
     # ---- grandstands: at the start, on the river's far bank, on the square before the towers, round the fountain
     def stand(p, f, y, rows, g, W=12.0):
         f = N8(f); t_ = np.array((-f[1], f[0])); q = foot(p, f, W, rows * .85 + .4, .1)

@@ -7,17 +7,17 @@
 //        "band": "#hex", "bandM": .9 (from the kerb to the band's middle), "bandW": .34, "dapple": 0–1 (under a railway: patches of light between shade), "covers": true }],
 //      "words": [{ "atM", "text", "w": m across, "h": m along the road, "color": "#hex", "edge": "#hex" }] } }
 //
-// One small picture along the ride, a texel every two metres, holds the spans; one sheet the words. Nothing is drawn beside the road's own draw. (A side street counts its metres from 0 in the same shader:
-// so nothing is laid in the first 92 m of a ride.) Only a scene that asks has any of it in its shader.
+// One small picture along the ride, a texel every two metres, holds the spans; one sheet the words. Nothing is drawn beside the road's own draw. (A side street counts its metres from 0 in the
+// same shader: in a ride's first 110 m only a road just "wideM" from middle to kerb takes any of it; 5.8.) Only a scene that asks has any of it in its shader.
 import * as THREE from '../../vendor/three.js';
 
-export const FROM = 92, COLS = 8192, ROWS = 5;
+export const COLS = 8192, ROWS = 5;
 const lin = (c) => (Array.isArray(c) ? c : new THREE.Color(c).toArray());
 /** The spans and words as numbers, ROWS rows of COLS texels        pure */
 export function inlayMap(I, lap) {
   const a = new Float32Array(COLS * ROWS * 4), put = (row, i, v) => { for (let k = 0; k < 4; k++) if (v[k] != null) a[(row * COLS + i) * 4 + k] = v[k]; }, cell = lap / COLS;
   for (let i = 0; i < COLS; i++) { put(1, i, [0, 0, 0, 0]); put(2, i, [1, 1, 1, 0]); put(3, i, [99, 0, 0, 0]); put(0, i, [-999, 0, 0, 0]); put(4, i, [0, 0, 0, 0]); }
-  for (const q of I.spans || []) for (let i = Math.max(0, Math.ceil(Math.max(FROM, q.fromM) / cell - .5)); i < COLS && (i + .5) * cell < q.toM; i++) {
+  for (const q of I.spans || []) for (let i = Math.max(0, Math.ceil(q.fromM / cell - .5)); i < COLS && (i + .5) * cell < q.toM; i++) {
     if (q.band) put(1, i, [...lin(q.band), q.bandM ?? .9]); if (q.tint) put(2, i, lin(q.tint)); if (q.slabM) put(2, i, [null, null, null, q.slabM]); if (q.rails != null) put(3, i, [q.rails, null, null, q.both ? 1 : 0]);
     if (q.dapple) put(3, i, [null, q.dapple]); if (q.covers) put(3, i, [null, null, 1]); if (q.band) put(4, i, [null, null, null, q.bandW ?? .34]); }
   (I.words || []).forEach((q, n) => { for (let i = Math.max(0, Math.floor((q.atM - q.h / 2) / cell) - 1); i <= Math.min(COLS - 1, Math.ceil((q.atM + q.h / 2) / cell) + 1); i++) { put(0, i, [q.atM, n, q.w, q.h]); put(4, i, lin(q.color || '#f4efe0')); } });
@@ -38,7 +38,7 @@ export function inlayUniforms(scene, lap) {
 export const inlayKey = (scene) => (scene?.road?.inlay ? `-inlay${(scene.road.inlay.words || []).length}` : '');
 export const inlayPars = (scene) => `uniform highp sampler2D uInl; uniform sampler2D uInlW; uniform float uInlAt[${Math.max(1, (scene.road.inlay.words || []).length)}];\n`;
 /** Into oneRoadAt, once the road's surface is known: s, d, e, px, nz, nf, ns, nl, damp; it changes c, n, r. */
-export const inlayGLSL = (scene) => /* glsl */`{ int ii = clamp(int(s / uLap * ${COLS}.), 0, ${COLS - 1}); vec4 i1 = texelFetch(uInl, ivec2(ii, 1), 0), i2 = texelFetch(uInl, ivec2(ii, 2), 0), i3 = texelFetch(uInl, ivec2(ii, 3), 0); float dry = mix(1., .66, damp), aa = max(px * .7, .002);
+export const inlayGLSL = (scene) => /* glsl */`{ int ii = clamp(int(s / uLap * ${COLS}.), 0, ${COLS - 1}); vec4 i1 = texelFetch(uInl, ivec2(ii, 1), 0), i2 = texelFetch(uInl, ivec2(ii, 2), 0), i3 = texelFetch(uInl, ivec2(ii, 3), 0); if (s < 110. && abs(abs(d) + e - ${(scene.road.inlay.wideM ?? 5.8).toFixed(2)}) > .12) { i1 = vec4(0.); i2 = vec4(1., 1., 1., 0.); i3 = vec4(99., 0., 0., 0.); } float dry = mix(1., .66, damp), aa = max(px * .7, .002);
     c *= i2.rgb;
     if (i2.a > .5) { // concrete: slabs of their own tone, tarred joints that wander a little, a few mended with asphalt
       float L = i2.a, wob = (ns.r - .5) * .05, sj = s / L, row = floor(sj), dj = (d + wob) / 3.35, col = floor(dj), js = (.5 - abs(fract(sj) - .5)) * L + wob, jd = (.5 - abs(fract(dj) - .5)) * 3.35, jt = min(js, jd), h = fract(sin(mod(row, 811.) * 12.9898 + col * 78.233) * 43758.5453), jw = .018 + .034 * nf.g;
@@ -52,7 +52,7 @@ export const inlayGLSL = (scene) => /* glsl */`{ int ii = clamp(int(s / uLap * $
       c = mix(c, vec3(.060, .057, .054) * (.8 + .9 * kn) * (l > .31 ? 1.7 : 1.), cv); r = mix(r, .42, cv); }
     if (i1.a > .01) { // a band of colour along the kerb between two thin white lines
       float w = texelFetch(uInl, ivec2(ii, 4), 0).a * .5, b = abs(e - i1.a), worn = .93 * smoothstep(.16, .40, nf.r * .62 + ns.g * .38 + .05), kb = 1. - smoothstep(w, w + aa, b), kw = 1. - smoothstep(.030, .030 + aa, abs(b - w - .075)); c = mix(c, i1.rgb * dry, kb * worn); c = mix(c, vec3(.60, .585, .54) * dry, kw * worn * min(1., .06 / max(px, .06))); r = mix(r, mix(.62, .34, damp), max(kb, kw) * worn); n *= 1. - .5 * kb; }
-    vec4 i0 = texelFetch(uInl, ivec2(ii, 0), 0); if (i0.w > 0.) { // a word from kerb to kerb, tall, to be read from the saddle
+    vec4 i0 = texelFetch(uInl, ivec2(ii, 0), 0); if (i0.w > 0. && s > 60.) { // a word from kerb to kerb, tall, to be read from the saddle
       int k = int(i0.y + .5); vec2 u = vec2(d / i0.z + .5, .5 - (s - uInlAt[k]) / i0.w), gx = dFdx(u), gy = dFdy(u); if (all(greaterThan(u, vec2(0.))) && all(lessThan(u, vec2(1.)))) { vec2 sc = vec2(1., 1. / ${Math.max(1, (scene.road.inlay.words || []).length)}.); vec4 t = textureGrad(uInlW, vec2(u.x, (float(k) + u.y) * sc.y), gx * sc, gy * sc); float worn = .94 * smoothstep(.14, .40, nf.g * .6 + ns.r * .4 + .06); c = mix(c, vec3(.015), t.g * (1. - t.r) * worn * .7); c = mix(c, texelFetch(uInl, ivec2(ii, 4), 0).rgb * .8 * dry, t.r * worn); r = mix(r, mix(.6, .32, damp), t.g * worn); } }
     if (i3.y > .01) { float lt = texture2D(uNoise, vec2(d * .55, s) / 7.3).r * .55 + texture2D(uNoise, vec2(d * .4, s * 1.7) / 3.1 + .3).g * .45; c *= mix(1., mix(.55, 1.45, smoothstep(.40, .62, lt)), i3.y); } }
   `;

@@ -297,7 +297,7 @@ def leaf(L, W, road_, col='#7a4636', deep=3.4):
             for i in range(n):
                 a, b = i / n, (i + 1) / n; z0, z1 = 1 - a * (L + 1), 1 - b * (L + 1); m.quad((x, .4 + H(a) - .4, z0), (x, .4 + H(a), z0), (x, .4 + H(b), z1), (x, .4 + H(b) - .4, z1), col, both=True); m.quad((x - .25, .4 + H(a), z0), (x - .25, .4 + H(b), z1), (x + .25, .4 + H(b), z1), (x + .25, .4 + H(a), z0), tint(col, 1.1), both=True); m.box(x, .3, z0, .34, H(a), .34, col)
                 far or m.quad((x, .4, z0), (x, .8, z0), (x, .4 + H(b), z1), (x, H(b), z1), tint(col, 1.06), both=True)
-                m.ball(x, .7 + H(b), z1, .2, '#ffe2a0', 5, glow=1)
+                m.ball(x, .7 + H(b), z1, .2, '#ffe2a0', 5, glow=1); [m.box(x + .1 * s, .55 + H(a) + (H(b) - H(a)) * q, z0 + (z1 - z0) * q, .16, .16, .16, '#ffb060', glow=1) for q in ((.33, .66) if not far else (.5,))]
             for z in np.linspace(-1, -L + 1, 4 if far else 8): m.box(0, -1.2, z, W, .7, .4, col)
         return m
     return f
