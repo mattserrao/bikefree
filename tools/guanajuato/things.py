@@ -193,17 +193,54 @@ def carpet(far):      # a carpet of petals and dyed sawdust laid over the paving
 def field(name, cols, seed):
     @thing(name, reach=480, foot=1)
     def f(far):      # five hedges of flowers: green below, the colour laid over them bloom by bloom
-        m = V(seed); m.quad((-5.3, .05, -2.6), (5.3, .05, -2.6), (5.3, .05, 2.6), (-5.3, .05, 2.6), '#6a523a', both=True); X = np.linspace(-5.3, 5.3, 3 if far else 9); U = m.R.uniform
+        m = V(seed); m.quad((-5.3, .05, -2.6), (5.3, .05, -2.6), (5.3, .05, 2.6), (-5.3, .05, 2.6), '#57503a', both=True); X = np.linspace(-5.3, 5.3, 3 if far else 15); U = m.R.uniform
         for i in range(5):
-            z = -2.05 + 1.02 * i; H = [.62 if far else U(.50, .72) for _ in X]; Z = [z + (0 if far else U(-.06, .06)) for _ in X]; c = cols[i % len(cols)]
+            z = -2.05 + 1.02 * i; H = [.62 if far else U(.40, .74) for _ in X]; Z = [z + (0 if far else U(-.11, .11)) for _ in X]; c0 = cols[i % len(cols)]
+            for sg, x_, h_, z_ in ((-1, X[0], H[0], Z[0]), (1, X[-1], H[-1], Z[-1])): m.quad((x_, .02, z_ - .40), (x_, .02, z_ + .40), (x_, h_, z_ + .10), (x_, h_, z_ - .10), '#4a5f2a', both=True)      # (a row's end is shut)
             for a, b, p, q, u, v in zip(X, X[1:], H, H[1:], Z, Z[1:]):
+                c = c0 if far else tint(c0, U(.72, 1.12)) if U(0, 1) > .16 else '#5a6a2e'
                 for s in (-1, 1):
-                    A, B, C, D = (a, .02, u + s * .40), (b, .02, v + s * .40), (b, q * .6, v + s * .36), (a, p * .6, u + s * .36); m.quad(*((B, A, D, C) if s < 0 else (A, B, C, D)), '#4a5f2a' if not far else tint(c, .62))
+                    A, B, C, D = (a, .02, u + s * .40), (b, .02, v + s * .40), (b, q * .6, v + s * .36), (a, p * .6, u + s * .36); m.quad(*((B, A, D, C) if s < 0 else (A, B, C, D)), '#4a5f2a' if not far else tint(c, .5))
                     C2, D2 = (b, q, v + s * .10), (a, p, u + s * .10); m.quad(*((C, D, D2, C2) if s < 0 else (D, C, C2, D2)), tint(c, .80 if not far else .95), .03)
                 m.quad((b, q, v - .10), (a, p, u - .10), (a, p, u + .10), (b, q, v + .10), tint(c, .9), .03)
-                for _ in range(0 if far else 13):
-                    k = U(0, 1); s = U(-1, 1); x = a + (b - a) * k; y = (p + (q - p) * k) * (1.04 - .42 * s * s); w = z + s * .40; r = U(.055, .095); e = np.array((U(-.5, .5), 1, s * 1.3 + U(-.3, .3))); e /= np.hypot(*e[[0, 2]]) + 1; g = np.cross(e, (0, 0, 1)); g = g / np.linalg.norm(g) * r; h = np.cross(e, g); h = h / np.linalg.norm(h) * r; o = np.array((x, y + .03, w)); m.quad(o - g, o - h, o + g, o + h, tint(cols[m.R.integers(len(cols))], U(.86, 1.22)), .05, both=True)
+                for _ in range(0 if far else 9):
+                    k = U(0, 1); s = U(-1, 1); x = a + (b - a) * k; y = (p + (q - p) * k) * (1.04 - .42 * s * s); w = z + s * .40; r = U(.07, .13); e = np.array((U(-.5, .5), 1, s * 1.3 + U(-.3, .3))); e /= np.hypot(*e[[0, 2]]) + 1; g = np.cross(e, (0, 0, 1)); g = g / np.linalg.norm(g) * r; h = np.cross(e, g); h = h / np.linalg.norm(h) * r; o = np.array((x, y + .03, w)); m.quad(o - g, o - h, o + g, o + h, tint(cols[m.R.integers(len(cols))], U(.86, 1.22)), .05, both=True)
         return m
+@thing('pl_orla', reach=420, foot=1)
+def fringe(far):      # where a field ends: its rows run out in single bushes, each smaller than the last
+    m = V(915); U = m.R.uniform
+    for i in range(5):
+        for j in range(4 if far else 7):
+            x = -1.2 + (2.9 if far else 1.65) * (j + U(-.3, .3)) * .24 * (1 + .3 * (i % 2)); k = 1 - .62 * max(0, x + 1.2) / 3.2; z = -2.05 + 1.02 * i + U(-.14, .14); r = .34 * k; m.ball(x, r * .75, z, r, tint('#55662c', U(.8, 1.15)), 4 if far else 6)
+            for _ in range(3 if far else 13): a, e = U(0, 6.283), U(.1, 1.5); m.ball(x + r * math.cos(a) * math.cos(e), r * .75 + r * math.sin(e), z + r * math.sin(a) * math.cos(e), (.13 if far else .065) * (.6 + .5 * k), tint(['#d9730e', '#d99a14', '#cf6408'][m.R.integers(3)], U(.85, 1.2)), 4, .04)
+    return m
+@thing('fe_palo', reach=900, foot=1)
+def flowerpole(far):      # a tall pole wound with marigolds: from pair to pair cut paper hangs over the open road
+    m = V(916); m.rod((0, -.3, 0), (0, 6.7, 0), .075, .055, 5 if far else 8, '#7a5a3a'); n = 12 if far else 60
+    for i in range(n): t = i / n; a = t * 26; m.ball(.12 * math.cos(a), .5 + 5.9 * t, .12 * math.sin(a), .19 if far else .085 + .03 * m.R.random(), [MARI, MARI2, MARI, MAGENTA][i % 4], 4, .06)
+    m.ball(0, 6.8, 0, .24, MARI, 6, .08); return m
+@thing('fe_craneo', 5, 5, 1600, foot=1, glow=[12, '#ffc070', .8, 1.2])
+def sugarskull(far):      # a sugar skull as tall as a house, made for the evening on the edge of the fields: marigolds for eyes, painted flowers, candles at its feet
+    m = V(917); W_ = '#f0e8da'; q = 9 if far else 22; F_ = -1
+    m.ball(0, 3.55, .2, 2.05, W_, q, .05); m.ball(0, 2.75, -.35, 1.45, W_, q, .05); [m.ball(s * .98, 2.35, -.75, .78, W_, max(6, q // 2), .05) for s in (-1, 1)]; m.box(0, .62, -.55, 1.9, 1.5, 1.7, W_, 0, .05); m.box(0, 0, .1, 3.4, .5, 3.0, '#6a3f9a')
+    def rosette(x, y, z, r, cs):
+        m.ball(x, y, z + r * .55, r * .92, '#2a1a2a', 7 if far else 12)
+        for k, c in enumerate(cs):
+            n = 9 - 2 * k; R_ = r * (1 - .32 * k)
+            for i in range(n): a = 6.283 * i / n + k * .3; m.ball(x + R_ * math.cos(a), y + R_ * math.sin(a), z - .10 * k, r * (.36 - .06 * k), c, 5 if far else 7, .08)
+        m.ball(x, y, z - .28, r * .24, '#ffd070', 5, .2)
+    for s in (-1, 1): rosette(s * .80, 3.10, -1.72, .52, ('#d9730e', '#e8a01e'))
+    [m.box(s * .13, 2.22, -1.78, .15, .42, .12, '#2a1a2a', yaw=0) for s in (-1, 1)]
+    for i in range(7): x = -.78 + .26 * i; m.box(x, 1.42, -1.44 - .05 * (3 - abs(i - 3)) / 3, .20, .42, .10, '#fffaf0', 0, .08); m.box(x, .96, -1.44 - .05 * (3 - abs(i - 3)) / 3, .20, .40, .10, '#fffaf0', 0, .08)
+    rosette(0, 4.62, -1.36, .34, ('#b0205c', '#e85a9a'))
+    if not far:
+        for s in (-1, 1):
+            for i in range(9): a = .5 + i * .2; m.ball(s * (.55 + .95 * math.sin(a)), 4.05 + .75 * math.cos(a * .9), -1.38 + .42 * a, .085, ['#2f8f8a', '#6a3f9a', '#b0205c'][i % 3], 5)
+            for i in range(6): a = i * 1.047; m.ball(s * 1.32 + .17 * math.cos(a), 2.30 + .17 * math.sin(a), -1.43, .075, '#b0205c', 5)
+        [candle(m, m.R.uniform(-2.2, 2.2), 0, m.R.uniform(-2.5, -1.75), .16 + .35 * m.R.random(), .04, far) for _ in range(26)]
+    marigolds(m, 0, .04, -1.75, 4.4, .7, 14 if far else 90, .11)
+    for i in range(12 if far else 44): a = math.pi * i / (11 if far else 43); m.ball(-1.75 * math.cos(a), 4.55 + 1.05 * math.sin(a), -.15, .26 if far else .19, [MARI, MARI2, MAGENTA, '#e8761a'][i % 4], 5, .08)
+    return m
 field('pl_cempa', ['#cf6408', '#d9730e', '#c85a08'], 910); field('pl_oro', ['#d99a14', '#e0a51e', '#cc8c10'], 911); field('pl_tercio', ['#8f1846', '#a02050', '#7c123c'], 912)
 @thing('fi_pick', reach=520, foot=1, glow=[6, '#ffc070', .5, 1.4])
 def pickers(far):      # two who cut the flowers, baskets heaped with them, a lantern for the evening

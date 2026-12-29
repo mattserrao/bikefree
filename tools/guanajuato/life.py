@@ -6,9 +6,9 @@ from . import land, plan, rd
 from .city import ALLEYS, G, N8, SIZE, dist_open, slope
 from .land import BASILICA, MARKETHALL, THEATRE_, foot, surface
 from .rd import K, CANDLE0, CANDLE1, DAM, END, GARDENS, LOOKOUT, MARKET, MID0, MID1, PASEO, RAVINE, RIDGE, ROAD, SUNK, THEATRE, UNDER0, UNDER1, at, find, height, off, over, way
-from .ways import LANTERNS, NESTS, TW, c_, u_
+from .ways import edge, LANTERNS, NESTS, TW, c_, u_
 SKIN = ['#c08a62', '#b07a54', '#a06c48', '#cc9a72', '#94623f']; T_ = .16; TREES = []
-OPENED = [(LOOKOUT - 330, LOOKOUT + 20, -1), (RIDGE - 40, RIDGE + 170, -1), (DAM - 330, DAM + 250, -1)]      # where the camera looks out to one side: no tree there
+OPENED = [(LOOKOUT - 330, LOOKOUT + 20, -1), (RIDGE - 40, RIDGE + 170, -1), (DAM - 330, DAM + 250, -1), (K(4110), K(4275), -1), (K(5110), K(5250), 1), (K(4680), K(4800), 1)]      # where the camera looks out to one side: no tree there
 WOOD = {'fig': ['roverella0'], 'pepper': ['castagno0'], 'jaca': ['mimosa0'], 'oak': ['leccio0', 'olivo0']}
 
 
@@ -93,9 +93,15 @@ def stand(api):
     beside('fi_tuna', c_(.46), 6.35, 'road', foot=True, scale=1.12); beside('fe_altar3', c_(.54), -6.9, 'road', foot=True); beside('fi_tuna', 560, 5.9, 'road', foot=True) if False else spot('fi_tuna', K(330), -5.75, 1.6, road=4.2)
     beside('fi_burro', u_(.62), -5.2, 'along', foot=True, scale=1.1); beside('fi_burro', K(2452), 5.0, 'back', foot=True, scale=1.15)
     # ---- the ridge keeps the feast too: wayside altars in the walls' gaps, candles along the kerbs, an arch of flowers where the fields begin and end
-    for i, m in enumerate(np.arange(K(3352), K(5230), 23)): sd = -1 if i % 2 == 0 else 1; beside(('fe_altar2', 'st_pots', 'fi_kin1', 'fi_vela', 'fe_altar2', 'st_bench', 'fi_kin3', 'st_pots')[i % 8], m, sd * 6.1, 'road', foot=True, scale=.9)
+    for i, m in enumerate(np.arange(K(3352), K(5230), 23)): sd = -1 if i % 2 == 0 else 1; k = ('fe_altar2', 'st_pots', 'fi_kin1', 'fi_vela', 'fe_altar2', 'st_bench', 'fi_kin3', 'st_pots')[i % 8]; w_ = any(edge(q, sd) for q in (m - 3, m, m + 3)); beside('st_pots' if w_ and k in ('fe_altar2', 'st_bench') else k, m, sd * (4.95 if w_ else 6.1), 'road', foot=True, scale=.9); w_ or [G.add(Point(*off(m, sd * d_)).buffer(2.1)) for d_ in (8, 11, 14, 17)]      # (behind each gap a path runs into the fields)
     for i, m in enumerate(np.arange(K(3330), K(5240), 17)): beside('tn_glow', m, (1 if i % 3 else -1) * 5.0, 'road', foot=True)
     for m in (K(3322), K(4300)): put('fe_arch', at(m), way(m), y=height(m) + .1)
+    for m in np.arange(K(3420), K(4900), 58): put(f'st_papel{int(m) % 3}', at(m), way(m), y=height(m)); [beside('fe_palo', m, sd * 5.35, 'road') for sd in (-1, 1)]
+    q = off(K(4770), 10.6); G.add(Point(*q).buffer(3.6)); put('fe_craneo', q, N8(at(K(4735)) - q), y=max(surface(*q), height(K(4770)) - .3), foot=True, scale=1.12)      # a sugar skull as tall as a house
+    e_ = off(K(5205), 47); f_ = N8(at(K(5165)) - e_); put('gs_ermita', e_, f_, y=surface(*e_) + .3, scale=1.35); G.add(foot(e_, f_, 32, 22, 1)); a_ = off(K(5205), 7.4)      # the chapel on the hill above the dam, a way of candles up to it
+    for i in range(34):
+        t = (i + .5) / 34; p = a_ + (e_ + f_ * 5 - a_) * t + rd.right(K(5205)) @ np.array(((0, 1), (-1, 0))) * 9 * math.sin(t * 9.4) * (1 - t * .5)
+        put('tn_glow', p, f_, y=surface(*p) + .05, foot=True, scale=1.9); G.add(Point(*p).buffer(2.2))
     # ---- the garden below the dam, km 5.5 to 5.9: raised beds along both pavements, stairs between them, a bandstand, a fountain, jacarandas behind (the plainest stretch of the first round)
     GA, GB = K(5290), K(5835); nb = 0
     for sd in (-1, 1):
@@ -129,18 +135,23 @@ def stand(api):
         for m in np.arange(a, e, every):
             for sd in (-1, 1):
                 d = R.uniform(near_, wide) if R.random() < .6 else R.uniform(near_, near_ + 3); p = off(m + R.uniform(-2, 2), sd * d); k = R.choice(ks); r = {'tr_laurel': 2.1, 'fe_altar1': 2.2}.get(k, 1.5)
-                if free(p, r, 6.2) and abs(surface(*p) - height(m)) < 3: put(k, p, N8(at(find(*p)) - p), y=(max(surface(*p), height(m) + .15) if K(5872) < m < K(6998) and d < 10.6 else surface(*p)) + .03, foot=True); claim(p, r + .5)
+                if free(p, r, 6.2) and abs(surface(*p) - height(m)) < 3: put(k, p, N8(at(find(*p)) - p), y=(max(surface(*p), height(m) + .15) + .02 if K(5830) < m < K(6998) and d < 10.7 else surface(*p)) + .03, foot=True); claim(p, r + .5)
     for i, m in enumerate(np.arange(K(4920), K(5760), 11)): sd = 1 if i % 2 else -1; q = off(m, sd * 4.95); put('tn_glow', q, -sd * rd.right(m), y=height(m) + T_, foot=True, scale=1.1)
     for m in np.arange(K(4990), K(5760), 48): put('st_string', at(m), way(m), y=height(m)); [beside('st_farolito', m, sd * 5.05, 'along') for sd in (-1, 1)]
-    n = 0; ROWS = [('pl_cempa', K(3300), K(3530), (-1, 1)), ('pl_oro', K(3610), K(3790), (-1, 1)), ('pl_cempa', K(3830), K(4085), (-1, 1)), ('pl_tercio', K(4088), K(4300), (1,)), ('pl_cempa', K(4290), K(4500), (-1, 1)), ('pl_tercio', K(4500), K(4620), (-1,)), ('pl_oro', K(4530), K(4700), (1,)), ('pl_cempa', K(4660), K(4880), (-1, 1))]; from .city import foot as _ft
+    n = 0; ends = []; ROWS = [('pl_cempa', K(3300), K(3530), (-1, 1)), ('pl_oro', K(3610), K(3790), (-1, 1)), ('pl_cempa', K(3830), K(4085), (-1, 1)), ('pl_tercio', K(4088), K(4300), (1,)), ('pl_cempa', K(4290), K(4500), (-1, 1)), ('pl_tercio', K(4500), K(4620), (-1,)), ('pl_oro', K(4530), K(4700), (1,)), ('pl_cempa', K(4660), K(4880), (-1, 1)), ('pl_tercio', K(5095), K(5150), (1,)), ('pl_oro', K(5150), K(5255), (1,))]; from .city import foot as _ft
     for k, a, e, sds in ROWS:      # the flower fields of the ridge, both sides, a belt of rows that ends where a house or a grave stands
         for sd in sds:
-            for d in (9.2, 14.4, 19.6) + ((24.8, 30.0) if sd < 0 else ()):
+            for d in (9.2, 14.4, 19.6) + ((24.8, 30.0) if sd < 0 or a > K(5000) else ()):
                 for m in np.arange(a, e, 10.4):
                     p = off(m, sd * d); f = -sd * rd.right(m); g = _ft(p + f * 2.6, f, 10.4, 5.2, 0)
                     if G.hit(g, .5) or ROAD.distance(g) < 5.6 or abs(land.ground(*p) - land.ground(*off(m, sd * (d + 2.5)))) > .5 or land.ground(*p) - height(m) < -4: continue
-                    put(k, p, f, y=land.ground(*p) - .03, foot=True); G.add(g); n += 1
+                    put(k, p, f, y=land.ground(*p) - .03, foot=True); G.add(g); n += 1; ends.append((m, sd, d))
             for m in np.arange(a + 24, e - 10, 62): q = off(m, sd * 6.7); put('fi_pick', q, -sd * rd.right(m), y=land.ground(*q) + .03, foot=True, scale=1.05)
+    for m, sd, d in ends:      # every row that ends in the open runs out in single bushes
+        for s_ in (-1, 1):
+            if any(b == sd and c == d and 0 < (a - m) * s_ < 12 for a, b, c in ends): continue
+            q = off(m + s_ * 6.5, sd * d)
+            if not G.hit(Point(*q).buffer(.8), .4): put('pl_orla', q, -s_ * rd.right(m), y=land.ground(*q) - .03, foot=True, scale=1.0)
     print('  field pieces', n); n = 0
     for a, e, step, ds, ks, thin in ((K(4950), K(5840), 12, (9, 15, 22, 31), ('fig', 'fig', 'pepper', 'oak'), .30), (K(5840), K(7000), 15, (8.4, 15, 24), ('pepper', 'fig', 'jaca', 'pepper'), .34), (K(3280), K(4950), 24, (7.6, 16, 27, 40), ('pepper', 'pl_nopal', 'oak', 'pl_agave', 'pl_nopal', 'oak'), .36), (K(2340), K(2760), 30, (8.4,), ('pepper', 'pl_nopal'), .3)):
         for m in np.arange(a, e, step):
@@ -175,7 +186,7 @@ def apply(S, api):
     line = lambda a, b, n, **o: {'fromM': round(a), 'toM': round(b), 'count': n, 'stand': True, 'poles': .12, 'clump': .55, 'lat': [1, 2], 'side': [3.95, 4.75], 'kerbM': 3.2, 'costumes': {'rows': 2}, 'tops': TOPS, 'bottoms': BOTS, **o}
     TOPS, BOTS = S['procession'][0]['tops'], S['procession'][0]['bottoms']
     S['procession'] += [line(5, K(104), 230), line(K(150), K(318), 270), line(K(342), K(490), 240), line(K(512), K(640), 190), line(SUNK[0][1] + 24, K(1918), 200), line(K(1942), K(2108), 260, costumes={'rows': 2, 'bandAt': [.5]}), line(K(2132), K(2300), 260), line(K(7035), CANDLE0 - 300, 420),
-        line(K(2350), LOOKOUT - 345, 420, side=[4.25, 5.0], kerbM=3.45, clump=.62), line(LOOKOUT - 330, LOOKOUT + 70, 190, side=[4.3, 5.1], kerbM=3.45, sides='right', clump=.5), line(K(3470), K(3700), 90, side=[4.3, 5.0], kerbM=3.45, clump=.75), line(K(4180), K(4420), 80, side=[4.3, 5.0], kerbM=3.45, clump=.8), line(K(5890), K(6990), 420, side=[4.3, 5.0], kerbM=3.45, clump=.8), line(CANDLE1 + 12, E - 6, 26, clump=0)]
+        line(K(2350), LOOKOUT - 345, 420, side=[4.25, 5.0], kerbM=3.45, clump=.62), line(LOOKOUT - 330, LOOKOUT + 70, 190, side=[4.3, 5.1], kerbM=3.45, sides='right', clump=.5), line(K(3470), K(3700), 90, side=[4.3, 5.0], kerbM=3.45, clump=.75), line(K(4180), K(4420), 80, side=[4.3, 5.0], kerbM=3.45, clump=.8), line(K(5890), K(6990), 640, side=[4.3, 5.0], kerbM=3.45, clump=.98), line(CANDLE1 + 12, E - 6, 26, clump=0)]
     S['candleWake'] = {'atM': CANDLE0, 'toM': CANDLE1, 'lap': 1, 'outM': 30, 'backM': 80, 'leadM': 44, 'low': .10}
     S['petalTrail'] = {'fromM': CANDLE0 + 24, 'toM': round(E) - 2, 'perM': 26, 'wideM': 3.05, 'leadM': 48, 'wakeAt': .93, 'k': 1.0}
     S['petals'] = {'zones': [{'fromM': CANDLE1 + 6, 'toM': round(E), 'k': .8}, {'fromM': 0, 'toM': round(K(110)), 'k': .8}], 'colors': ['#f7a42a', '#f0801c', '#ffc24a'], 'count': 620, 'storm': {'fromM': CANDLE1 - 6, 'toM': round(E), 'count': 1500, 'wind': 3.2, 'from': 'left', 'colors': ['#f7a42a', '#f0801c', '#ffc24a'], 'size': 1.1, 'base': .34, 'calm': .4}}

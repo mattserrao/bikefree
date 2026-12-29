@@ -134,7 +134,8 @@ def shafts():
 def cross(m, d0, d1, h0, h1, col, sg, kind='tu', glow=0):      # a wall across the road, seen from sg (1: by those who come out of it)
     c = cell(kind, at(m)); w = E3(way(m) * sg); h = height(m); c.look(w, c.P(off(m, d0), h + h0), c.P(off(m, d1), h + h0), c.P(off(m, d1), h + h1), c.P(off(m, d0), h + h1), col, glow=glow)
 def vine(c, p, h, long, col=None):
-    for i in range(int(long / .29)): q = (p[0] + (RND.random() - .5) * .35, p[1] + (RND.random() - .5) * .35); x, y, z = c.P(q, h - i * .29); c.m[False].ball(x, y, z, .21, tint(LEAF, .7 + .6 * RND.random()), 4) if RND.random() > .16 else c.m[False].ball(x, y, z, .14, col or MAGENTA, 4)
+    n = max(8, int(long * 26))      # many small leaves and bracts, thick at the rim, thin at the trail's end
+    for i in range(n): t = (i / n) ** 1.35; e = .25 * (1 - .74 * t); q = (p[0] + RND.normal() * e, p[1] + RND.normal() * e * .8); x, y, z = c.P(q, h + .10 - t * long + (RND.random() - .5) * .22); bloom = RND.random() < (.62 if col is None else .5) * (1 - .35 * t); c.m[False].ball(x, y, z, .082 + .07 * RND.random() * (1 - .5 * t), tint((col or [MAGENTA, '#c83a7a', '#8a1f5a'][i % 3]) if bloom else LEAF, .68 + .5 * RND.random()), 4)
     x, y, z = c.P(p, h - long); c.m[True].box(x, y, z, .4, long, .4, LEAF)
 
 
@@ -181,6 +182,8 @@ def bridge(m, w, col, h=None):
     for d in np.linspace(-TW + .8, TW - .8, 5): vine(c, off(m - w / 2 - .12, d), y0 + h + .9, .5 + .9 * RND.random(), [MARI, MAGENTA][int(d > 0)])
 
 
+def edge(m, sd):      # what stands at the back of the open road's pavement here: a "wall" where the ground rises, a "parapet" where it falls away, or nothing
+    a = 5 * math.floor(m / 5); g = [land.ground(*off(q, sd * 13)) - height(q) for q in (a, a + 5)]; return 'wall' if min(g) > 1.6 else 'parapet' if min(-g[0], -g[1]) > 1.3 and not K(200) < a < K(700) else None
 def retaining():
     """beside the open road: a wall where the ground rises or falls away, a parapet where it falls. Measured on the land itself"""
     for sd in (-1, 1):
@@ -258,14 +261,23 @@ def lay():
                 m += gap * (.8 + .4 * RND.random())
 def forecourts():
     """slabs from the pavement to the house doors where the map has only a field: the lookout's houses, the villas, the foot of the garden's beds"""
-    for a, b, sds, d1 in ((LOOKOUT - 340, LOOKOUT + 92, (1,), 13.4), (K(5872), K(6998), (-1, 1), 10.9), (K(5285), K(5840), (-1, 1), 6.7)):
+    for a, b, sds, d1 in ((LOOKOUT - 340, LOOKOUT + 92, (1,), 13.4), (K(5832), K(6998), (-1, 1), 10.9), (K(5262), K(5832), (-1, 1), 6.75)):
         for sd in sds:
-            band('wl', a, b, sd * 5.18, sd * d1, QTOP + .03, QTOP + .03, stone('#a3917a', .04), gloss=FLAG); d1 > 7 and band('wl', a, b, sd * d1, sd * d1, -1.2, QTOP + .015, '#9a8468', want=side(sd), gloss=RUB)
+            d0 = 5.18 if sds == (1,) else WIDE + .27; band('wl', a, b, sd * d0, sd * d1, QTOP + .05, QTOP + .05, stone('#ab9a82', .04), gloss=FLAG); band('wl', a, b, sd * (d0 - .24), sd * d0, QTOP - .06, QTOP + .05, stone('#ab9a82', .04), gloss=FLAG); [cross(m, sd * d0, sd * d1, -.9, QTOP + .05, '#9a8468', s_) for m, s_ in ((a, -1), (b, 1))]
+            d1 > 7 and band('wl', a, b, sd * d1, sd * d1, -1.2, QTOP + .015, '#9a8468', want=side(sd), gloss=RUB)
+def gutters():
+    """out of town: a strip of old setts along both kerbs, so the road is a country road between stones and not a sheet of asphalt"""
+    for sd in (-1, 1):
+        for i in range(3): d = WIDE - .02 - .24 * i; band('gu', LOOKOUT - 326, K(6990), sd * d, sd * (d - .23), .03, .03, stone(['#b3a48c', '#a4957e', '#b0a088'][i], .11), step=1.1, gloss=CUT, far=False)
+        band('gu', LOOKOUT - 326, K(6990), sd * (WIDE - .02), sd * (WIDE - .73), .04, .04, '#a89a84', step=3, gloss=CUT, near=False)
 def fieldwalls():
     """along the ridge: a low wall of field stones on both sides, open where a path goes in, or the road lay bare between the flowers"""
     for a in np.arange(K(3310), K(5240), 46.0):
         for sd in (-1, 1):
-            q = a + (23 if sd > 0 else 0); b = min(q + 40.5, K(5250)); T = lambda m: height(m) + .74 + .05 * math.sin(m * .9 + sd)
+            q = a + (23 if sd > 0 else 0); b = min(q + 40.5, K(5250))
+            if any(edge(m, sd) for m in np.arange(q, b + 1, 5)): b = next((m for m in np.arange(q, b + 1, 5) if edge(m, sd)), b)
+            if b - q < 6: continue
+            T = lambda m: height(m) + .74 + .05 * math.sin(m * .9 + sd)
             band('wl', q, b, sd * 5.72, sd * 5.72, lambda m: height(m) - .3, T, stone('#a08a6e', .10), want=side(-sd), step=2.6, gloss=RUB); band('wl', q, b, sd * 6.2, sd * 6.2, lambda m: height(m) - 1.4, T, stone('#94806a', .10), want=side(sd), step=2.6, gloss=RUB); band('wl', q, b, sd * 5.66, sd * 6.26, T, T, stone('#c0ab8c', .12), step=2.6, gloss=RUB)
             for e, g in ((q, -1), (b, 1)): c = cell('wl', at(e)); c.look(E3(way(e) * g), c.P(off(e, sd * 5.72), height(e) - .3), c.P(off(e, sd * 6.2), height(e) - .3), c.P(off(e, sd * 6.2), T(e)), c.P(off(e, sd * 5.72), T(e)), '#a08a6e', gloss=RUB)
 def candles():
@@ -282,6 +294,6 @@ def candles():
 
 
 def build():
-    lay(); light.sources(lamps()); vaults(); collars(); shafts(); mouths(); deck(); cuts(); retaining(); dam(); kerbs(); joins(); climbers(); candles(); forecourts(); fieldwalls(); A = {}
+    lay(); light.sources(lamps()); vaults(); collars(); shafts(); mouths(); deck(); cuts(); retaining(); dam(); kerbs(); joins(); climbers(); candles(); forecourts(); fieldwalls(); gutters(); A = {}
     for k, p in pieces.items(): A[f'{k[0]}{k[1]}_{k[2]}'.replace('-', 'n')] = (p.m[False], p.m[True])
     print('  pieces', len(A), 'triangles near', sum(len(a.I) // 3 for a, _ in A.values()), 'far', sum(len(b.I) // 3 for _, b in A.values())); return A

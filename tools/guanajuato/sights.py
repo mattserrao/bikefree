@@ -91,6 +91,17 @@ def church(far):
     tower(m, -6.2, 2.4, 4.6, 14.5, (4.4, 3.2), far, C); tower(m, 6.2, 2.4, 4.6, 14.5, (3.6,), far, C); cupola(m, 0, H + .4, 21, 4.6, 3.0, far, '#c9705a', '#e8b84a'); m.flood(.19, 14); return m
 
 
+@thing('gs_ermita', 9, 12, 3000, glow=[18, '#ffc890', 1.0, 4])
+def ermita(far):
+    """a little white chapel on the hill: a porch with a bell over it, a tiled dome, three crosses beside it"""
+    m = V(707); C, S_ = '#efe4d0', '#c9705a'; m.box(0, -5, 5, 10, 5.1, 13, ROUGH, 0, 0, RUB); m.box(0, 0, 5, 7, 5.6, 10, C); m.box(0, 5.6, 5, 7.5, .35, 10.5, S_); m.box(0, 0, -.2, 5.6, 7.4, .8, C); m.box(0, 7.4, -.2, 6.0, .3, 1.0, S_)
+    [m.box(s * .85, 7.7, -.2, .55, 1.9, .7, C) for s in (-1, 1)]; m.box(0, 9.6, -.2, 2.5, .3, .9, S_); m.lathe(0, 8.1, -.2, [(.42, 0), (.30, .4), (.16, .75), (0, .85)], 6 if far else 10, '#8a6a3a', 0, .4); m.box(0, 9.9, -.2, .12, 1.3, .12, IRON_); m.box(0, 10.6, -.2, .7, .12, .12, IRON_)
+    m.turned(lambda: door(m, 0, 1.7, 3.2, far, kind='r', col='#4a2a1a', frame=PALE), 0, -.62); m.turned(lambda: pane(m, 0, 4.6, 1.0, 1.4, far, .95), 0, -.62); cupola(m, 0, 5.8, 7, 2.5, 1.2, far, C, '#3f7f9a')
+    for x, h in ((-6.4, 3.6), (-8.0, 4.8), (-9.6, 3.6)): m.box(x, 0, .5, .24, h, .24, '#5a4030'); m.box(x, h * .72, .5, h * .5, .24, .24, '#5a4030')
+    m.flood(.17, 7); return m
+IRON_ = '#2a2e2c'
+
+
 @thing('gs_kiosk', 7, 7, 1500, foot=1, glow=[14, '#ffd9a0', 1.0, 3.4])
 def kiosk(far):
     """the bandstand in the garden: an iron roof on eight thin columns"""

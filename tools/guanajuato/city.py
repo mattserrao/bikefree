@@ -117,4 +117,5 @@ def apply(S_, api):
     for n, p in json.load(open(os.path.join(plan.ROOT, 'tools/guanajuato/pieces.json'))).items(): put(n, p, (0, 1), y=BASE)
     if importlib.util.find_spec('guanajuato.life'): from . import life; life.stand(api)
     for q in ITEMS: x, z = rd.xz(*q['p']); T['items'].append({'asset': q['asset'], 'atM': round(q['m'], 1), 'side': 'right', 'lat': 30, 'r': .3, 'xz': [round(x, 2), round(z, 2)], 'yaw': q['yaw'], 'y': q['y'], 'foot': bool(q.get('foot', False)), **({'paint': q['paint']} if q.get('paint') else {}), **({'scale': q['scale']} if q.get('scale') else {})})
+    T['fine'] = [q for q in T['items'] if q['asset'][:5] == 'wy_gu']; T['items'] = [q for q in T['items'] if q['asset'][:5] != 'wy_gu']      # (the setts along the kerbs: phones hide them under their road)
     S_['cityBlocks']['dayGlass'] = True; print('  things', len(T['items']))
