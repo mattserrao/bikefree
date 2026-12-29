@@ -1613,7 +1613,7 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 | `gate` | skaneateles/street.json | — | skaneateles |
 | `hamletchurch` | skaneateles/street.json | — | skaneateles |
 | `towerhouse` | skaneateles/street.json | — | skaneateles |
-| `sh_church` | sleepyhollow/hollow.json | 1056 / 576 / 408 | sleepyhollow |
+| `sh_church` | sleepyhollow/hollow.json | 1232 / 752 / 584 | sleepyhollow |
 | `sh_churchlit` | sleepyhollow/street.json | — | sleepyhollow |
 | `sh_gate` | sleepyhollow/street.json | — | sleepyhollow |
 | `sn_lighthouse` | snaefell/road.json | — | snaefell |
@@ -10591,7 +10591,7 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 | `rock0` | scenery/coastal.json | 20 | alpedhuez, amalfi, angliru, aoraki, apostles, athens, atlantic, bealach, bigsur, buttertubs, buttevalley, cairo, capepoint, cartagena, castillo, centralpark, chalten, chapmans, chicamocha, cipressapoggio, cocora, crownrange, dades, dalsnibba, deathroad, demo, denali, dynjandi, eriecanal, falls, flanders, franschhoek, fuji, furka, ghisallo, giants, glockner, goingtothesun, haivan, haleakala, hanoi, hardknott, hellsgate, hetchhetchy, hunza, icefields, iten, jaizkibel, jebeljais, jokulsarlon, kanab, kigali, kotor, kyoto, lasvegas, lavaux, lemmon, letras, linncove, lofoten, london, machupicchu, madrid, mapileng, marrakech, masca, merzouga, meteora, milford, monaco, ninhbinh, nuwaraeliya, olympus, osnabrueck, paine, paris, patios, pgh (old), pghoakland, picodeaguila, queenstown, rastro, rio, roubaix, routes/scenes/km18.json, sacalobra, santorini, shimanami, siena, silverton, skaneateles, sleepyhollow, snaefell, songkul, stelvio, swartberg, sydney, teide, tichka, timanfaya, tokyo, tourmalet, transfagarasan, trecime, tremola, trollstigen, ushuaia, uyuni, vallesagrado, venice, ventoux, vik, windypoint, wuling |
 | `rock1` | scenery/coastal.json | 20 | alpedhuez, amalfi, angliru, aoraki, apostles, athens, atlantic, bealach, bigsur, buttertubs, buttevalley, cairo, capepoint, cartagena, castillo, centralpark, chalten, chapmans, chicamocha, cipressapoggio, cocora, crownrange, dades, dalsnibba, deathroad, demo, denali, dynjandi, eriecanal, falls, flanders, franschhoek, fuji, furka, ghisallo, giants, glockner, goingtothesun, haivan, haleakala, hanoi, hardknott, hellsgate, hetchhetchy, hunza, icefields, iten, jaizkibel, jebeljais, jokulsarlon, kanab, kigali, kotor, kyoto, lasvegas, lavaux, lemmon, letras, linncove, lofoten, london, machupicchu, madrid, mapileng, marrakech, masca, merzouga, meteora, milford, monaco, ninhbinh, nuwaraeliya, olympus, osnabrueck, paine, paris, patios, pgh (old), pghoakland, picodeaguila, queenstown, rastro, rio, roubaix, routes/scenes/km18.json, sacalobra, santorini, shimanami, siena, silverton, skaneateles, sleepyhollow, snaefell, songkul, stelvio, swartberg, sydney, teide, tichka, timanfaya, tokyo, tourmalet, transfagarasan, trecime, tremola, trollstigen, ushuaia, uyuni, vallesagrado, venice, ventoux, vik, windypoint, wuling |
 | `mossrock` | skaneateles/street.json | — | skaneateles |
-| `sh_bridge` | sleepyhollow/hollow.json | 1760 / 1100 / 330 | sleepyhollow |
+| `sh_bridge` | sleepyhollow/hollow.json | 4300 / 3640 / 350 | sleepyhollow |
 | `sh_boulders` | sleepyhollow/street.json | — | sleepyhollow |
 | `sn_ramrock` | snaefell/road.json | — | snaefell |
 | `au_rocks` | southern/apostles.json | 1105 / 181 / 108 | apostles |

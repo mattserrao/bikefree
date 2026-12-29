@@ -145,16 +145,33 @@ def rail(far):
     for j, y in enumerate((.38, .74, 1.08)):
         for a in (-3, 0): k = .05 * (R01(j * 3 + a) - .5); m.rod((a - .1, y + k, .03), (a + 3.1, y - k, -.03), .065, .05, 4 if far else 6, tint('#9a907d', .82 + .3 * R01(j * 2 + a + 5)))
     return m
+def chunk(m, x, y, z, w, h, d, col, R, n=6):
+    """one field stone: six sides, none like the next, its edges worn round"""
+    a0 = R.uniform(0, 6.28); A = [a0 + (k + R.uniform(-.28, .28)) / n * 6.2832 for k in range(n)]; f = [R.uniform(.90, 1.10) for _ in A]; tilt = R.uniform(-.10, .10); sq = lambda c: math.copysign(abs(c) ** .62, c)
+    ring = lambda k, v: [(x + sq(math.cos(a)) * w / 2 * q * k, y + h * v + tilt * math.cos(a) * h * (v > .5), z + sq(math.sin(a)) * d / 2 * q * k) for a, q in zip(A, f)]
+    L = [ring(.84, 0), ring(1, .30), ring(.98, .72), ring(.70, 1.0)]
+    for P, Q in zip(L, L[1:]):
+        for k in range(n): e = (k + 1) % n; m.quad(P[e], P[k], Q[k], Q[e], tint(col, .93 + .14 * R01(k + int(a0 * 9))))
+    T = L[-1]; c = tuple(np.mean(T, 0) + (0, h * .04, 0)); [m.quad(T[(k + 1) % n], T[k], c, c, tint(col, 1.06)) for k in range(n)]
+FIELD = ('#8a8070', '#7c7568', '#94897a', '#6f6a60', '#857560', '#7a7e74')
+def drywall(m, R, high, long=5.0):
+    """stones laid by hand, each on what lies under it, as high as high(x)"""
+    X = np.linspace(-long / 2, long / 2, 101); H = np.full(101, -.32)
+    for row in range(9):
+        x = -long / 2 - R.uniform(0, .25); done = True
+        while x < long / 2 - .10:
+            w = R.uniform(.30, .74); w = min(w, long / 2 + .06 - x); i = (X >= x) & (X <= x + w); c = x + w / 2
+            if i.any() and w > .14:
+                b = float(H[i].mean()); h = R.uniform(.19, .31)
+                if b < high(c) - .10: chunk(m, c, b - .015, R.uniform(-.04, .04), w * 1.03, h, .60 - .03 * row + R.uniform(-.07, .07), tint(FIELD[int(R.integers(6))], R.uniform(.80, 1.12)), R); H[i] = b + h * .96; done = False
+            x += w
+        if done: break
 @thing('sh_wall', 420)
 def wall(far):
-    """5 m of dry-laid field stone, tops even"""
+    """5 m of dry-laid field stone"""
     m = M(71); R = np.random.default_rng(3)
-    if far: m.box(0, -.6, 0, 5.02, 1.55, .62, '#7f7a70'); return m
-    m.box(0, -.6, 0, 5.0, 1.45, .42, '#4c4841')
-    for j in range(4):
-        x = -2.5
-        while x < 2.47: w = min(2.5 - x, R.uniform(.32, .75)); c = tint('#847d70', R.uniform(.84, 1.10)); m.box(x + w / 2, -.18 + j * .28, 0, w - .025, .265, .60 + R.uniform(-.05, .06), c, yaw=R.uniform(-.03, .03)); x += w
-    return m
+    if far: m.box(0, -.6, 0, 5.02, 1.48, .54, '#7a7365'); return m
+    m.box(0, -.6, 0, 5.0, 1.30, .36, '#3a362f'); drywall(m, R, lambda x: .92 + .05 * math.sin(x * 2.1)); return m
 @thing('sh_shock', 420, .6)
 def shock(far):
     """a corn shock tied at its waist"""
@@ -294,17 +311,10 @@ def signpost(far): m = M(102); m.box(0, -.5, 0, .16, 3.3, .16, WOODD); m.box(.55
 
 @thing('sh_broken', 420)
 def broken(far):
-    """5 m of an old wall come down here and there, moss on it"""
-    m = M(71); R = np.random.default_rng(6); m.box(0, -.6, 0, 5.0, .78, .5, '#57534a') if far else None
-    if far: m.box(-1.2, .1, 0, 2.2, .5, .5, '#7a766a'); return m
-    m.box(0, -.6, 0, 5.0, .85, .40, '#4c4841')
-    for j in range(4):
-        x = -2.5
-        while x < 2.47:
-            w = min(2.5 - x, R.uniform(.34, .8)); top = 3.4 * (.5 + .5 * math.sin(x * 1.7 + 1)) + .7
-            if j < top: m.box(x + w / 2, -.18 + j * .27, R.uniform(-.05, .05), w - .03, .255, .58 + R.uniform(-.08, .08), tint('#858475' if R.random() > .4 else '#6e7658', R.uniform(.72, 1.12)), yaw=R.uniform(-.10, .10))
-            x += w
-    [m.box(R.uniform(-2.3, 2.3), -.12, R.choice((-1, 1)) * R.uniform(.45, .95), .34, .24, .28, tint('#858475', R.uniform(.7, 1.1)), yaw=R.uniform(0, 3)) for _ in range(6)]; return m
+    """5 m of an old wall come down here and there, its stones in the grass"""
+    m = M(71); R = np.random.default_rng(6); up = lambda x: .12 + .72 * (.5 + .5 * math.sin(x * 1.7 + 1)) ** 1.4
+    if far: [m.box(x, -.6, 0, .92, .6 + up(x), .46, '#6a665a') for x in (-2, -1, 0, 1, 2)]; return m
+    drywall(m, R, up); [chunk(m, R.uniform(-2.3, 2.3), -.10 - .08 * R.random(), R.choice((-1, 1)) * R.uniform(.42, 1.05), R.uniform(.26, .48), .24, .32, tint(FIELD[int(R.integers(6))], R.uniform(.75, 1.05)), R) for _ in range(9)]; return m
 @thing('sh_ruin', 900, .8)
 def ruin(far):
     """a cabin nobody lives in: two stone ends, a chimney, bare rafters against the sky"""

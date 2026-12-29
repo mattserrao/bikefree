@@ -2,6 +2,7 @@
 """Sleepy Hollow's own models, in numpy, three levels each: the open plank bridge, the white stone church. y up, front −z. [sleepy hollow, 28 Dec 2026]
   python3 tools/sleepyhollow/kit.py      → models/sleepyhollow/hollow.json"""
 import math, os, sys
+import numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); sys.path[:0] = [os.path.join(ROOT, q) for q in ('tools', 'tools/falls', 'tools/pghoakland', 'tools/linncove')]
 from pittsburgh_kit import M
 import importlib.util
@@ -20,8 +21,13 @@ def bridge(far):
         N = 9
         for i in range(N): z = -LONG / 2 + .5 + (LONG - 1) * i / (N - 1); m.box(x * (WIDE / 2 + .02), -.5, z, .20, 1.72, .20, BEAM, yaw=.04 * (lc.R01(i + 3) - .5)); m.rod((x * (WIDE / 2 + .75), -.5, z), (x * (WIDE / 2 + .08), .75, z), .06, .05, 5, BEAM) if i % 2 and far < 2 else None
         for y, h in ((1.02, .15), (.52, .13)): m.box(x * (WIDE / 2 - .10), y, 0, .09, h, LONG - .5, PLANK)
-    for z in (-1, 1):      # stone at both banks, down into the brook's bed
-        for j in range(5 if far < 2 else 1): h = 4.2 / (5 if far < 2 else 1); m.box(.06 * math.sin(j * 5), -.52 - h * (j + 1), z * (LONG / 2 - .9), WIDE + 1.6 + .14 * math.sin(j * 7), h * .97, 1.7 + .1 * j, lc.hue(STONE, STONED, lc.R01(j)))
+    R = np.random.default_rng(12)
+    for z in (-1, 1):      # field stone at both banks, down into the brook's bed; a log lies on it under the planks
+        o = z * (LONG / 2 - .9); m.box(0, -4.7, o, WIDE + .2, 3.95, 1.3, '#3a362f'); m.box(0, -.78, o, WIDE + .3, .26, 1.5, BEAM)
+        for j in range(9 if far < 2 else 0):
+            for x0, y0, wide, ax in ((0, 0, WIDE + .5, 0), (-WIDE / 2 - .1, 0, 1.5, 1), (WIDE / 2 + .1, 0, 1.5, 1)):
+                x = -wide / 2
+                while x < wide / 2 - .1: w = min(R.uniform(.5, 1.0), wide / 2 - x + .05); c = x + w / 2; m.box(*((c, -.80 - .43 * (j + 1), o - z * .72) if not ax else (x0, -.80 - .43 * (j + 1), o + c)), *((w * .97, .42, .34) if not ax else (.34, .42, w * .97)), lc.hue('#7c7466', '#575148', R.random()), yaw=R.uniform(-.05, .05)); x += w
     return m
 
 
@@ -36,6 +42,9 @@ def church(far):
         for i in range(3):
             q = -z + L * (i + .8) / 3.4; m.box(s * (x + .02), 1.5, q, .10, 2.7, 1.5, LIT, glow=1); m.lathe(s * (x + .02), 4.2, q, [(.75, -.05), (.75, .05)], 14, LIT, glow=1, axis=(1, 0, 0)) if far < 2 else None
             if far == 0: [m.box(s * (x + .09), 1.5, q + d, .06, 3.2, .06, TRIM) for d in (-.75, -.25, .25, .75)]; [m.box(s * (x + .09), 1.5 + h, q, .06, .06, 1.5, TRIM) for h in (.0, .9, 1.8, 2.7)]
+    for q in (-2.6, 2.6):      # the east end, which the chase rides towards: two tall windows and a round one
+        m.box(q, 1.2, z + .03, 2.1, 3.7, .10, '#6a5c4a'); m.box(q, 1.4, z + .07, 1.7, 3.3, .10, LIT, glow=1); m.box(q, 1.4, z + .13, .10, 3.3, .05, '#5a4a38'); m.box(q, 3.0, z + .13, 1.7, .10, .05, '#5a4a38')
+    m.lathe(0, H + 1.2, z + .02, [(1.15, -.05), (1.15, .06)], 16, '#6a5c4a', axis=(0, 0, 1)); m.lathe(0, H + 1.2, z + .06, [(.92, -.05), (.92, .06), (.01, .06)], 16, LIT, glow=1, axis=(0, 0, 1))
     m.box(0, 0, -z - .06, 2.0, 3.0, .14, '#5a2f22'); m.box(0, 3.0, -z - .06, 2.0, .7, .12, LIT, glow=1); m.box(0, 0, -z - 1.0, 3.2, .3, 2.0, STONE); y = H + 4.0; o = -z + 2.2
     m.box(0, y - .4, o, 2.5, 1.6, 2.5, WALL); s = 8
     for i in range(s): a = i / s * 6.2832; m.rod((math.cos(a) * 1.05, y + 1.2, o + math.sin(a) * 1.05), (math.cos(a) * 1.05, y + 3.0, o + math.sin(a) * 1.05), .09, .09, 5, TRIM)

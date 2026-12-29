@@ -1,6 +1,34 @@
 {
  "sleepyhollow": [
   {
+   "name": "The church across the water",
+   "fromM": 4152,
+   "toM": 4262,
+   "lat": 41.0903,
+   "lon": -73.8617,
+   "topM": 9,
+   "maxDeg": 95,
+   "backM": 0,
+   "wideDeg": -24,
+   "easeM": 36,
+   "outM": 36,
+   "downDeg": -5
+  },
+  {
+   "name": "Somebody waits",
+   "fromM": 6380,
+   "toM": 6462,
+   "lat": 41.08672471,
+   "lon": -73.83529911,
+   "topM": 6,
+   "maxDeg": 60,
+   "backM": 2,
+   "wideDeg": -32,
+   "easeM": 30,
+   "outM": 26,
+   "downDeg": -10
+  },
+  {
    "name": "He is behind you",
    "fromM": 7833.3,
    "toM": 7958.3,
@@ -22,7 +50,7 @@
    "topM": 2,
    "maxDeg": 165,
    "backM": 1.5,
-   "wideDeg": -26,
+   "wideDeg": -28,
    "easeM": 26,
    "outM": 34
   }

@@ -2,6 +2,6 @@
   "_note": "The ride photo's one key spot per route (js/ride-photo.js), in metres. A route takes its menu picture's spot (tools/menu-pictures.json); only those whose menu picture was shot from a camera of its own, or shows less than another place in the 4:5 photo, are named here. Then: npm run routes:build",
   "aoraki": 27060, "apostles": 8000, "bealach": 17250, "bigsur": 15480, "buttevalley": 8100, "cairo": 21740, "capepoint": 23950, "chapmans": 2580, "denali": 17680,
   "dynjandi": 21900, "falls": 18540, "fuji": 1010, "goingtothesun": 17570, "haivan": 18210, "hardknott": 19280, "hunza": 26250, "iten": 27400, "jokulsarlon": 19230,
-  "kotor": 15060, "kyoto": 4100, "letras": 36120, "linncove": 21450, "mapileng": 13600, "ninhbinh": 7150, "osnabrueck": 15820, "rastro": 14920, "sleepyhollow": 7880, "snaefell": 14800,
+  "kotor": 15060, "kyoto": 4100, "letras": 36120, "linncove": 21450, "mapileng": 13600, "ninhbinh": 7150, "osnabrueck": 15820, "rastro": 14920, "sleepyhollow": 6420, "snaefell": 14800,
   "timanfaya": 17850, "tremola": 7580, "venice": 3420
 }

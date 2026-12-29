@@ -102,7 +102,7 @@ def paint_rider(v, n):
     front = (z > .06) & (a < .115) & (y > 1.84) & (y < 2.30) & (n[:, 2] > .3); c[front & (a > .028)] = bone; c[front & (a <= .028)] = C('#59513f'); but = front & (np.abs(a - .085) < .014) & (np.abs((y * 9) % 1 - .5) < .13); c[but] = C('#d9b25a')
     belt = (np.abs((y - 2.06) - 1.05 * x) < .030) & (np.abs(x) < .20) & (z > .02) & (y > 1.86) & (y < 2.33); c[belt] = C('#cfc4a4'); waist = (np.abs(y - 1.865) < .022) & (z > -.3) & (a < .26); c[waist] = C('#5a4630')
     for W, E in ((V(.09, 1.93, .30), V(.275, 2.02, .03)), (V(-.60, 2.13, .25), V(-.41, 2.10, .02))): u = (W - E) / np.linalg.norm(W - E); t = (v - W) @ u; r = np.linalg.norm(v - W - t[:, None] * u, axis=1); c[(t > -.142) & (t < -.012) & (r < .13) & (r > .055)] = bone; c[(t >= -.012) & (r < .09) & (t < .13)] = C('#3b2f26')
-    r = np.hypot(x, z + .03); c[(y > 2.352) & (r < .135)] = bone * .92; c[(y > 2.31) & (r < .096)] = C('#07070a'); hem = (y < 2.245) & (y > 2.205) & (a < .34) & (r > .19); c[hem] = c[hem] * .75; return c
+    r = np.hypot(x, z + .03); c[(y > 2.352) & (r < .135)] = C('#544c3c'); c[(y > 2.31) & (r < .096)] = C('#07070a'); hem = (y < 2.245) & (y > 2.205) & (a < .34) & (r > .19); c[hem] = c[hem] * .75; return c
 
 
 def locks():

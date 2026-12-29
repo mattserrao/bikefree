@@ -122976,9 +122976,9 @@
    "kit": "models/sleepyhollow/hollow.json",
    "kind": "rock",
    "lods": [
-    1760,
-    1100,
-    330
+    4300,
+    3640,
+    350
    ],
    "format": "bikefree-scenery-1",
    "users": [
@@ -122991,9 +122991,9 @@
    "kit": "models/sleepyhollow/hollow.json",
    "kind": "landmark",
    "lods": [
-    1056,
-    576,
-    408
+    1232,
+    752,
+    584
    ],
    "format": "bikefree-scenery-1",
    "users": [

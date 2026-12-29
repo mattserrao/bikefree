@@ -10,11 +10,13 @@ KEYS = [(C - 330, 66, -30, 0), (C - 250, 60, -23, 0), (C - 90, 44, -19, 0), (C +
         (B - 175, 12, -4.2, 8), (B - 95, 52, -5.4, 0), (B + 190, 60, -5.4, 0)]      # and past every rider, however hard he works, to wait beside the bridge (owner, 28 Dec: "Overtakes and waits")
 def apply(S):
     ll = lambda p: dict(zip(('lat', 'lon'), way.ll(*p)))
-    S['pursuer'] = {'file': 'models/sleepyhollow/horseman.json', 'scale': 1.2, 'keys': [{'m': round(m, 1), 'lead': a, 'lat': l, 'k': k} for m, a, l, k in KEYS], 'raceLat': 8.5, 'haltM': round(B - 14, 1), 'rearM': round(B - 50, 1), 'step': {'fromM': round(B - 3, 1), 'toM': round(B + 14, 1), 'm': round(B - 10.5, 1), 'lat': -.9}, 'throwM': round(B + 10, 1), 'burstM': round(B + 12, 1), 'still': {**ll(land.STAND), 'fromM': way.m(plan.SCHOOL) - 100, 'toM': way.m(plan.KNOLL) + 60, 'faceDeg': 200, 'scale': 2.6}, 'lantern': '#ff8a2a', 'lampK': .30, 'poolK': .04}
+    S['pursuer'] = {'file': 'models/sleepyhollow/horseman.json', 'scale': 1.2, 'keys': [{'m': round(m, 1), 'lead': a, 'lat': l, 'k': k} for m, a, l, k in KEYS], 'raceLat': 8.5, 'haltM': round(B - 14, 1), 'rearM': round(B - 50, 1), 'step': {'fromM': round(B - 3, 1), 'toM': round(B + 14, 1), 'm': round(B - 5, 1), 'lat': -1.1, 'turnDeg': 38}, 'throwM': round(B + 10, 1), 'burstM': round(B + 12, 1), 'still': {**ll(land.STAND), 'fromM': way.m(plan.SCHOOL) - 100, 'toM': way.m(plan.KNOLL) + 60, 'faceDeg': 200, 'scale': 2.6}, 'lantern': '#ff8a2a', 'lampK': .30, 'poolK': .04}
     G = lambda name, a, b, p, **o: {'name': name, 'fromM': round(a, 1), 'toM': round(b, 1), **ll(p), 'topM': 2, 'maxDeg': 165, 'backM': 1.5, 'wideDeg': 6, 'easeM': 32, 'outM': 32, **o}
     p = lambda m, r: plan.off(m / plan.RIDE, r)
     # (tools/finish.py takes the camera turns from tools/sights/glances.json: only this route's block in it is written)
-    L = [G('He is behind you', C + 60, C + 185, p(C + 20, -22)), G('He cannot cross', B - 20, B + 74, p(B - 12, -1), easeM=26, outM=34, wideDeg=-26)]
+    L = [G('He is behind you', C + 60, C + 185, p(C + 20, -22)), G('He cannot cross', B - 20, B + 74, p(B - 12, -1), easeM=26, outM=34, wideDeg=-28),
+         G('The church across the water', 4152, 4262, (0, 0), topM=9, maxDeg=95, backM=0, wideDeg=-24, downDeg=-5, easeM=36, outM=36), G('Somebody waits', 6380, 6462, land.STAND, topM=6, maxDeg=60, backM=2, wideDeg=-32, downDeg=-10, easeM=30, outM=26)]
+    L.sort(key=lambda q: q['fromM'])
     f = os.path.join(plan.ROOT, 'tools/sights/glances.json'); T = open(f).read(); D = json.loads(T); mine = json.dumps(L, indent=1, ensure_ascii=False).replace('\n', '\n ')
     if D.get('sleepyhollow') != L:
         if 'sleepyhollow' in D: a = T.index(' "sleepyhollow": ['); b = T.index('\n ]', a) + 3; T = T[:a] + ' "sleepyhollow": ' + mine + T[b:]

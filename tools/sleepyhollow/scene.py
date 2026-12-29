@@ -22,10 +22,10 @@ def dress(S):
     S['sights'] = [X('Harvest party', plan.off(196, 26), 10, 14), X('The mill', (-510, -476), 11, 10), X('The great tree', plan.off(6318, -15.5), 30, 38), X('The church bridge', plan.at(plan.BRIDGE), 3, 24), X('The old church', (0, 0), 20, 16)]
     S['noGantryM'] = [m(plan.BRIDGE)]; S['noStartGantryM'] = [m(plan.CHASE + 650)]; S['finishView'] = {**{k: v for k, v in FINISH_VIEW.items() if k != 'viewDeg'}, 'bearingDeg': 92, 'side': 'left', 'turnDeg': 0, 'pushM': 0, 'liftM': .5, 'pitchDeg': 3, 'arcM': 4, 'arcUpM': 2, 'clearM': 60}; S['preview'] = {'positionM': round(C + 300), 'camera': 'chase'}
     S['kits'] = ['models/sleepyhollow/hollow.json']; S['place'] = [{'asset': 'sh_church', **dict(zip(('lat', 'lon'), way.ll(0, 0))), 'pinned': True, 'rot': 90, 'scale': 1.25, 'clearM': 18}, {'asset': 'sh_bridge', 'atM': B, 'lateralM': 0, 'facing': 'along', 'roadYM': 0, 'overRoad': True}]
-    S['road']['floorM'] = [round(B - 10.4, 1), round(B + 10.4, 1)]
+    S['road']['floorM'] = [round(B - 15.6, 1), round(B + 15.6, 1)]
     line = lambda P: [way.ll(*p) for p in land.dense(land.smooth(P), 9)[0]]; brook = dict(minRoadM=0, roadKeepM=3, bedM=.35, color='#2a3634', bank=False, beck=.35)
     S['streams'] = [{'name': 'The Pocantico', 'path': line(land.BROOK), 'widthM': 9, 'belowRoadM': 3.4, **brook}, {'name': 'The Pocantico, below the mill', 'path': line(land.OUT), 'widthM': 7, 'belowRoadM': 3, **brook}]
-    S['stillLake'] = {**dict(zip(('lat', 'lon'), way.ll(-176, -340))), 'fromM': m(plan.POND) - 40, 'toM': m(plan.POND) + 760, 'easeM': 90, 'ripple': .7, 'strong': .92}
+    S['stillLake'] = {**dict(zip(('lat', 'lon'), way.ll(-176, -340))), 'fromM': m(plan.POND) - 40, 'toM': m(plan.POND) + 760, 'easeM': 90, 'ripple': .7, 'strong': .7}
     S['leafStorm'] = {'zones': [{'fromM': m(plan.KNOLL) - 100, 'toM': m(plan.TOP), 'k': .16}, {'fromM': C + 40, 'toM': B - 60, 'k': .62}], 'carpet': [{'fromM': m(plan.TREE) - 250, 'toM': B - 40, 'perM': 1.3}], 'colors': ['#8a5a2c', '#6e4424', '#9a6b30', '#5a3a26'], 'count': 420, 'windDeg': 95, 'windMps': 5}
     chase.apply(S); props.apply(S); woods.apply(S)
     return S
