@@ -2069,3 +2069,23 @@ dialog.dev-dlg { width: min(430px, calc(100vw - 28px)); border-radius: 22px; } .
   .wv-road { grid-template-columns: 84px minmax(0, 1fr) auto; gap: 12px; } .wv-road img { width: 84px; }
 }
 @media (prefers-reduced-motion: reduce) { .p-stamp.new, .sum-stamp .p-stamp { animation: none; } .hub-mode img { transition: none; } }
+
+/* [29 Dec 2026] the ride's top right box on a computer (owner: "feels too large; too much wasted space"): one row, the twin of
+   the time, distance and speed on the left: the grade, and how far to go (a lap, a workout or the hour record adds its own) */
+@media (min-width: 601px) {
+  .hud-right { grid-template-columns: minmax(0, 1fr); }
+  .hud-right > .hud-tr { display: flex; justify-self: end; width: max-content; min-width: 0; padding: var(--hud-py) 6px; text-align: left; font-variant-numeric: tabular-nums; }
+  .hud-tr .tr-main, .hud-tr .tr-row { padding: 0 var(--hud-px); }
+  .hud-tr .tr-main { min-width: calc(2.95 * clamp(26px, 3.9vh, 36px) + 2 * var(--hud-px)); }
+  .hud-tr .tr-rows { display: flex; gap: 0; margin: 0; padding: 0; border: 0; }
+  .hud-tr .tr-row { border-left: 1px solid var(--hud-div); }
+  .hud-tr .tr-main b, .hud-tr .tr-row b { display: block; font-size: clamp(26px, 3.9vh, 36px); letter-spacing: normal; white-space: nowrap; } .hud-tr .tr-main b.carry { font-size: clamp(18px, 2.8vh, 26px); line-height: 1.45; }
+  .hud-tr .tr-row small { margin-top: 0; } .hud-tr small { max-width: 13em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; letter-spacing: .8px; }
+  .hud-tr .tr-row { display: flex; flex-direction: column-reverse; justify-content: flex-end; align-items: flex-start; gap: 0; }
+  .hud-tr .tr-row.phone-only { display: none; }
+}
+@media (max-height: 500px) and (orientation: landscape) and (min-width: 601px) {
+  .hud-tr .tr-main { min-width: calc(3.1 * 18px + 2 * var(--hud-px)); } .hud-tr .tr-main b, .hud-tr .tr-row b { font-size: 18px; } .hud-tr .tr-main b.carry { font-size: 14px; } .hud-tr small { font-size: 9.5px; letter-spacing: .5px; }
+}
+@media (min-width: 601px) and (max-width: 900px) and (min-height: 501px) { .hud-tr .tr-main { min-width: 0; } .hud-tr .tr-main b, .hud-tr .tr-row b { font-size: 24px; } }
+@media (min-width: 601px) and (max-width: 900px) { .hud-tr #hRow1Box { display: none; } }   /* (a tablet upright, a phone on its side: a workout's next step makes way) */

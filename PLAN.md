@@ -4914,6 +4914,7 @@ Built from the owner's clickable mock (project doc `claude/home-rider-page-mock-
 - **Rider page**, behind the avatar: kit, achievements, rides, Edit. **Devices** are a dialog from the header on every screen.
 - **Workouts** (`js/app/workouts-view.js`): by type, each with a suggested route; .zwo / .erg / .mrc files join by type.
 - **A first ride in a country**: its stamp lands on the finish, then first on the passport at home.
+- **The ride's top right box** on a computer: one row, half the size (250 x 77, was 252 x 157), the twin of the left one: the grade and how far to go; laps, workouts and the hour record add their own.
 - **From the bike** (`js/app/menu-keys.js`): the handlebars' arrows move, A presses, B goes back; the keyboard's arrows too. The ride's own keys no longer act while the menu is up.
 - **Fixed**: picking a second route while a slow one loaded could show, and start, the first.
 - **Pictures**: `tools/home_pictures.py` draws `routes/places/large/` (1600 x 900) for the routes home can suggest; not kept offline (the menu picture stands in).
