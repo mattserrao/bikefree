@@ -4387,5 +4387,63 @@
   "atM": 3120,
   "why": "finish"
  }
+],
+"chicago": [
+ {
+  "atM": 60,
+  "why": "start"
+ },
+ {
+  "atM": 520,
+  "why": "a sight"
+ },
+ {
+  "atM": 2300,
+  "why": "emptiest stretch"
+ },
+ {
+  "atM": 3490,
+  "why": "a sight"
+ },
+ {
+  "atM": 5700,
+  "why": "between"
+ },
+ {
+  "atM": 7000,
+  "why": "between"
+ },
+ {
+  "atM": 8700,
+  "why": "a sight"
+ },
+ {
+  "atM": 10340,
+  "why": "a sight"
+ },
+ {
+  "atM": 11600,
+  "why": "a sight"
+ },
+ {
+  "atM": 12210,
+  "why": "a sight"
+ },
+ {
+  "atM": 12690,
+  "why": "a sight"
+ },
+ {
+  "atM": 14340,
+  "why": "a sight"
+ },
+ {
+  "atM": 15300,
+  "why": "between"
+ },
+ {
+  "atM": 16570,
+  "why": "finish"
+ }
 ]
 }

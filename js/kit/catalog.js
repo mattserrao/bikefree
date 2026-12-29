@@ -221,6 +221,9 @@ export const KIT_ITEMS = [
   { id: 'jersey-monza', slot: 'jersey', name: 'Lamps on the wall', how: 'Finish two laps, or any lap, in the park of Monza', unlock: [{ type: 'achievement', ids: ['monza-stage'] }], a: '#2f5a44', b: '#e9e2d2', p: '#e8a040', pattern: 'sash' },
   { id: 'gloves-monza', slot: 'gloves', name: 'Lamplighter', how: 'Ride round Monza’s old banking by night', unlock: [{ type: 'achievement', ids: ['monza-lamps'] }], color: '#e8a040' },
   { id: 'glasses-lantern', slot: 'glasses', name: 'Lantern light', how: 'See the great lantern by sunset, in the rain and under the fireworks', unlock: [{ type: 'achievement', ids: ['lasvegas-lantern'] }], color: '#ff9a3c' },
+  // [chicago, 28 Dec 2026] the storm over the lake and the sun at the river's end; the green copper of the bridge keepers' roofs
+  { id: 'jersey-lakestorm', slot: 'jersey', name: 'Outrun the storm', how: 'Finish at Buckingham Fountain in Chicago', unlock: [{ type: 'achievement', ids: ['chicago-stage'] }], a: '#24405e', b: '#f0a04a', p: '#c8463a', pattern: 'hoops' },
+  { id: 'socks-bridgekeeper', slot: 'socks', name: 'Bridge keeper', how: 'Cross the river in Chicago as the bridge comes down', unlock: [{ type: 'achievement', ids: ['chicago-bridge'] }], color: '#5f9a84' },
   // [venice, 24 Dec 2026] Burano's house fronts, a gondolier's stripes, the masks' gold
   { id: 'jersey-burano', slot: 'jersey', name: 'Burano', how: 'Finish in St Mark’s Square in Venice', unlock: [{ type: 'achievement', ids: ['venice-stage'] }], a: '#e0405a', b: '#1f9fb0', p: '#f4c23a', pattern: 'hoops' },
   { id: 'socks-gondolier', slot: 'socks', name: 'Gondolier', how: 'Ride past the five great sights of Venice', unlock: [{ type: 'achievement', ids: ['venice-canalazzo'] }], color: '#c8282f' },

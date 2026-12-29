@@ -4905,6 +4905,16 @@ Second route of the list. One session, no subagents. Scripts: `tools/london/` (g
 - **New, off unless a scene asks:** `iceBreaks`, `groundMesh.abreast` (no land through the walls of steep stacked legs), `iceTongues[].fineM`, `crackK`, `bandK`, `raceDay.kom[].arch: false`. Black-nosed sheep, marmots, broken granite and a cattle grid in `tools/furka/street_kit.py`.
 - Review 22/30 before its fixes, own score 27/30 after them. **Left:** the falling ice stands out little from the wall behind it, the brook at km 4.9 looks a bit flat, 1.2 km without anything large in the ride check (it does not count the walls).
 
+## v1.182.0 — Chicago, a new route *(branch `treat-chicago-test`, PR #426, 29 Dec)* ✅
+
+Accepted by the owner on 29 Dec 2026. A new route, `chicago`: 16.8 km from one start to one finish, 26 m of climbing, one evening on race day. An open lakefront with a storm behind the rider, a beach, Wells Street, the streets under the elevated railway, a lower road, then the river at sunset, where drawbridges rise and the last one comes down for the rider; Michigan Avenue by night and a finish facing Buckingham Fountain's light show. Today's city with the old landmarks as heroes; the newer towers are invented. Two sprints, achievements, a jersey and socks; in no tour.
+
+- Built by `tools/chicago/` (`python3 tools/chicago/kits.py`, then `python3 tools/midwest_scenes.py chicago`). **When the houses change, run** `node tools/seen.mjs chicago models/chicago/seen.json --from 5200 --to 16790` **again.**
+- **New, off unless a scene asks:** movers `leaf` (a drawbridge), `ridden` (a boat told by the ride's metre) and `ys`; `farStorm.taper`; `road.inlay` (streetcar rails, slabs, bands and words in the road's own shader); `street.skin` (brick and dressed stone); `cityBlocks.roof` (shade under a railway); `cityBlocks.mirror.view` keys `damp`, `samples`; `street.seen` with `tools/seen.mjs` (houses hidden by others are not drawn), `street.near`, `street.order`; in `routes.js` `shade.rest`.
+- **A trap:** an Apple GPU gives one shader 16 textures, the picture tool's renderer 32. The wet road asked for more: right in every picture, missing on a Mac. `tools/showcase/rshoot.mjs` now warns.
+- First round: independent review 21/30 before its fixes, own score 27/30 after them; the second round was not reviewed or scored.
+- Owner's Mac (M4), High, 1920 × 1080, whole frame, 18 places: 10.4–15.9 ms, average 13.5. About 2.4 MB zipped. **Left:** grandstand people are simple close up, trains are hard to see from below, thin bows of light mirror as dots, phones stay at sunset. **Not checked:** motion by eye, a full race, sound, a real phone.
+
 ## v1.181.0 — Sleepy Hollow, a new route *(branch `treat-sleepyhollow-test`, PR #423, 29 Dec)* ✅
 
 Accepted by the owner. One Halloween night in the Hudson Valley about 1900, 11.95 km one way with about 93 m of climbing: a harvest party at dusk, Main Street, a road on the edge of a bluff above the Hudson with a lit train below, the mill pond, a village going to bed, the hollow, the Headless Horseman, a hillside cemetery and a village welcome below the lit church. Irving's story only; all names invented. One sprint, a race, achievements, a jersey; Reverse is left out. Built by `tools/sleepyhollow/` and `tools/hollow_scenes.py`.
