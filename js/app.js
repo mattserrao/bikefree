@@ -44,6 +44,8 @@ import { renderRaceChoice, currentRace } from './app/race-ui.js';   // [features
 import { refreshXp } from './app/xp-ui.js';   // [features, 12 Dec] XP and levels
 import { refreshKit } from './app/kit-ui.js';   // [rider kit, 13 Dec] the rider's kit
 
+if (typeof location !== 'undefined' && new URLSearchParams(location.search).get('bench') === 'hour') import('./app/hour-bench.js');   // [hour record] its test bench
+
 // ---------- Boot ----------
 renderPacerChoice();
 renderRaceChoice();
