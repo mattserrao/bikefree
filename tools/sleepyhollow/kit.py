@@ -52,4 +52,6 @@ def church(far):
 
 
 KIT = {'sh_bridge': bridge, 'sh_church': church}
-if __name__ == '__main__': lc.write('sleepyhollow/hollow.json', KIT, 'Sleepy Hollow in the 1790s: the plank bridge, the old church — tools/sleepyhollow/kit.py')
+if __name__ == '__main__':
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); sys.modules.pop('street_kit', None); import street_kit as K; E = K.EXTRA; lc.write('sleepyhollow/town.json', {n: (lambda f: lambda far: f(min(1, far)))(E[n]) for n in ('tn_loco', 'tn_coach', 'tn_carriage')}, 'Sleepy Hollow about 1900: the evening train and a carriage — tools/sleepyhollow/town_kit.py')
+    lc.write('sleepyhollow/hollow.json', KIT, 'Sleepy Hollow about 1900: the plank bridge, the old church — tools/sleepyhollow/kit.py')

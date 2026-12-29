@@ -649,11 +649,13 @@ export const MAPS = {
       const A = [], { sets } = ctx, at = (i, n, m, r = 70) => ctx.atPoint(i, n, m, r);
       sets.bridge = [at('ground', 'The old burying ground', 7710), at('walls', 'The old walls', 8230), at('bridge', 'The church bridge', 9486, 40)];
       sets.master = [at('school', 'The schoolhouse', 5942), at('master', 'The schoolmaster', 6079, 40)];
-      sets.evening = [at('party', 'The harvest party', 140), at('landing', 'The landing on the Hudson', 2510), at('mill', 'The mill pond', 4200), at('tree', 'The great tree', 6311)];
+      sets.evening = [at('party', 'The harvest party', 140), at('street', 'Main Street', 1040), at('bluff', 'The bluff over the Hudson', 2120), at('mill', 'The mill pond', 4120), at('tree', 'The great tree', 6311)];
+      sets.hill = [at('gate', 'The cemetery gate', 10240, 50), at('top', 'The top of the hill', 10920), at('church', 'The old church', 11940)];
+      A.push({ id: 'hill', name: 'Rest in pace', description: 'Ride quietly through the old hillside cemetery, from its iron gate over the hill to the church', icon: 'landmark', criteria: visit('hill') });
       A.push({ id: 'bridge', name: 'He could not cross', description: 'Reach the church bridge with the Horseman behind you', icon: 'landmark', criteria: visit('bridge') });
       A.push({ id: 'master', name: 'Lanky and late', description: 'Find the schoolmaster on his bony horse, just past the schoolhouse', icon: 'landmark', criteria: visit('master') });
-      A.push({ id: 'evening', name: 'Ghost stories by the fire', description: 'Ride past the harvest party, the landing, the mill pond and the great tree', icon: 'landmark', criteria: visit('evening') });
-      return [...A, ...japanStage(ctx, 'the church door', 'Ride The Lantern Run from the harvest party to the line below the church'), ...standardAchievements(ctx, { name: 'Sleepy Hollow', ride: 10, total: [50, 250], allSprints: 'Faster than a ghost' })];
+      A.push({ id: 'evening', name: 'Ghost stories by the fire', description: 'Ride past the harvest party, down Main Street, along the bluff, and past the mill pond and the great tree', icon: 'landmark', criteria: visit('evening') });
+      return [...A, ...japanStage(ctx, 'the church door', 'Ride The Lantern Run from the harvest party to the line below the church'), ...standardAchievements(ctx, { name: 'Sleepy Hollow', ride: 11, total: [50, 250], allSprints: 'Faster than a ghost' })];
     },
   },
   kanab: {

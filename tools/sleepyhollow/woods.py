@@ -7,19 +7,19 @@ KINDS = ['vintereik0', 'vintereik1', 'vintereik2', 'vinterbjork0']      # gnarle
 HIGH, REACH = [15, 21, 13, 14], [7.2, 7.4, 6.0, 3.4]
 C, B = plan.CHASE, plan.BRIDGE
 SHADOW = [(C + 185, C + 640)]      # where he rides beside the cyclist, the moon behind them
-VIEWS = [((0, 0), 26, [(C + 60, C + 480), (C + 640, C + 1010), (C + 1080, B + 10)], 7), ((0, 0), 26, [(3740, 4460)], 10), (land.STAND, 62, [(plan.SCHOOL + 120, plan.KNOLL + 40)], 9), (tuple(plan.off(6318, -15.5)), 20, [(6170, 6290)], 17), ((-510, -476), 12, [(3640, 4000)], 10)]      # what is looked at, how high it stands, from where, how wide a gap
+VIEWS = [((0, 0), 26, [(C + 60, C + 480), (C + 640, C + 1010), (C + 1080, B + 10)], 7), ((0, 0), 26, [(3740, 4460)], 10), (land.STAND, 62, [(plan.SCHOOL + 120, plan.KNOLL + 40)], 9), (tuple(plan.off(6318, -15.5)), 20, [(6170, 6290)], 17), ((-320, -372), 12, [(3700, 4260)], 34), ((-1300, -2895), 5, [(plan.TOWN + 200, plan.SHORE - 100)], 16)]      # what is looked at, how high it stands, from where, how wide a gap
 
 
 def wood(m, r, x, y):
     """how close trees stand beside plan metre m, r metres from the road: metres between them (0: none)"""
     a = abs(r); right = r > 0
-    if m < 560: return 26 if a > 62 else 0
-    if m < 800: return (10.5 if r > 0 and 13 < a < 66 else 24 if a > 60 else 0)      # the orchard
-    if m < 1150: return 22 if a > 74 else 0
-    if m < 1750: return 0 if r < 0 and a < 26 else 15 if a > 26 or r > 12 else 0
-    if m < 3300: return (0 if r < 0 else 17 if a > 34 else 0) if not (r < 0 and a < 14 and int(m / 90) % 3 == 0) else 11      # the shore stays open, a tree now and then
+    if m < 540: return 26 if a > 62 else 0
+    if m < plan.TOWN + 110: return 15 if a > 10.5 else 0      # big trees over the first houses
+    if m < plan.SHORE + 30: return 17 if a > 34 else 0      # behind Main Street
+    if m < plan.LEAVE - 30: return (12 if 43 < a < 56 else 0) if r < 0 else 16 if a > 11 and (m > plan.SHORE + 1150 or a > 15) else 0      # crowns on the slope below the railing; the hill side wooded among the villas
+    if m < 3330: return 13 if a > 12 else 0
     if m < 3700: return 11 if a > 11 else 0
-    if m < 4480: return 0 if r < 0 and a < 330 else 13 if a > 12 else 0
+    if m < 4480: return 0 if r < 0 and a < 175 else 13 if a > 12 else 0
     if m < 4900: return 14 if a > 24 else 0
     if m < 5820: return 15 if a > 36 else 0
     if m < 6150: return 14 if a > 30 else 0
@@ -32,7 +32,10 @@ def wood(m, r, x, y):
     if m < B - 150: return 8.2 if a > 11.5 else 0
     if m < B + 24: return 9 if a > 10 else 0      # trees over the bridge
     if m < B + 190: return 13 if a > 13 else 0
-    return 24 if a > 48 else 0
+    if m < plan.GATE - 110: return 17 if a > 24 and r < 0 else 0
+    if m < plan.DOWN + 40: return 15 if a > 7.5 else 0      # old trees among the graves
+    if m < plan.END - 215: return 11 if a > 10.5 else 0      # an avenue down from the gate
+    return 20 if a > 30 else 0
 
 
 def plant():
@@ -49,7 +52,7 @@ def plant():
         if x < np.interp(y, river[:, 0], river[:, 1]) + 14 or min(math.hypot(x - a, y - b) - q for a, b, q in land.POND) < 9 or np.min((keep[:, 0] - x) ** 2 + (keep[:, 1] - y) ** 2 - keep[:, 2] ** 2) < 0: continue
         g = (int(x // 12), int(y // 12)); w = int(math.ceil(gap / 12)); near = [q for a in range(-w, w + 1) for b in range(-w, w + 1) for q in grid.get((g[0] + a, g[1] + b), ())]
         if any((q[0] - x) ** 2 + (q[1] - y) ** 2 < gap * gap for q in near): continue
-        deep = 6100 < m < 7700 or m > C; c = R.random(); kind = (0 if c < .54 else 1 if c < .74 else 3 if c < .88 else 0) if deep else (2 if c < .10 else 1 if c < .50 else 0 if c < .92 else 3); size = float(R.uniform(.78, 1.22)); size *= .55 if 560 < m < 800 and r > 0 and dist < 66 else 1; kind = 2 if 560 < m < 800 and r > 0 and dist < 66 else kind
+        deep = 6100 < m < 7700 or m > C; c = R.random(); kind = (0 if c < .54 else 1 if c < .74 else 3 if c < .88 else 0) if deep else (2 if c < .10 else 1 if c < .50 else 0 if c < .92 else 3); size = float(R.uniform(.78, 1.22)); size *= .55 if False else 1; kind = 2 if False else kind
         if dist < 5.2 + REACH[kind] * size * .42 : continue
         a = np.array((x, y))
         if dist < 170 and m > C - 60:      # his shadow: nothing between the moon and that stretch of lane

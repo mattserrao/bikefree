@@ -7,22 +7,22 @@
    {
     "id": "ground",
     "name": "The old burying ground",
-    "lat": 41.094165,
-    "lon": -73.837593,
+    "lat": 41.094168,
+    "lon": -73.83758,
     "r": 70
    },
    {
     "id": "walls",
     "name": "The old walls",
-    "lat": 41.093604,
-    "lon": -73.843724,
+    "lat": 41.093605,
+    "lon": -73.84371,
     "r": 70
    },
    {
     "id": "bridge",
     "name": "The church bridge",
-    "lat": 41.090605,
-    "lon": -73.858159,
+    "lat": 41.090609,
+    "lon": -73.858146,
     "r": 40
    }
   ],
@@ -30,15 +30,15 @@
    {
     "id": "school",
     "name": "The schoolhouse",
-    "lat": 41.085405,
-    "lon": -73.845009,
+    "lat": 41.085403,
+    "lon": -73.845022,
     "r": 70
    },
    {
     "id": "master",
     "name": "The schoolmaster",
-    "lat": 41.08571,
-    "lon": -73.843389,
+    "lat": 41.085708,
+    "lon": -73.843402,
     "r": 40
    }
   ],
@@ -46,34 +46,76 @@
    {
     "id": "party",
     "name": "The harvest party",
-    "lat": 41.065284,
-    "lon": -73.849709,
+    "lat": 41.062226,
+    "lon": -73.854881,
     "r": 70
    },
    {
-    "id": "landing",
-    "name": "The landing on the Hudson",
-    "lat": 41.073299,
-    "lon": -73.871378,
+    "id": "street",
+    "name": "Main Street",
+    "lat": 41.063782,
+    "lon": -73.865319,
+    "r": 70
+   },
+   {
+    "id": "bluff",
+    "name": "The bluff over the Hudson",
+    "lat": 41.069728,
+    "lon": -73.871016,
     "r": 70
    },
    {
     "id": "mill",
     "name": "The mill pond",
-    "lat": 41.085991,
-    "lon": -73.865008,
+    "lat": 41.085974,
+    "lon": -73.865964,
     "r": 70
    },
    {
     "id": "tree",
     "name": "The great tree",
-    "lat": 41.086294,
-    "lon": -73.840757,
+    "lat": 41.086291,
+    "lon": -73.84077,
+    "r": 70
+   }
+  ],
+  "hill": [
+   {
+    "id": "gate",
+    "name": "The cemetery gate",
+    "lat": 41.090277,
+    "lon": -73.866046,
+    "r": 50
+   },
+   {
+    "id": "top",
+    "name": "The top of the hill",
+    "lat": 41.094645,
+    "lon": -73.862838,
+    "r": 70
+   },
+   {
+    "id": "church",
+    "name": "The old church",
+    "lat": 41.090295,
+    "lon": -73.862643,
     "r": 70
    }
   ]
  },
  "achievements": [
+  {
+   "id": "sleepyhollow-hill",
+   "name": "Rest in pace",
+   "description": "Ride quietly through the old hillside cemetery, from its iron gate over the hill to the church",
+   "icon": "landmark",
+   "criteria": {
+    "type": "visit",
+    "sets": [
+     "hill"
+    ]
+   }
+  },
   {
    "id": "sleepyhollow-bridge",
    "name": "He could not cross",
@@ -101,7 +143,7 @@
   {
    "id": "sleepyhollow-evening",
    "name": "Ghost stories by the fire",
-   "description": "Ride past the harvest party, the landing, the mill pond and the great tree",
+   "description": "Ride past the harvest party, down Main Street, along the bluff, and past the mill pond and the great tree",
    "icon": "landmark",
    "criteria": {
     "type": "visit",
@@ -123,13 +165,13 @@
    }
   },
   {
-   "id": "sleepyhollow-ride-10",
+   "id": "sleepyhollow-ride-11",
    "name": "Big day out in Sleepy Hollow",
-   "description": "Ride 10 km in Sleepy Hollow in one ride",
+   "description": "Ride 11 km in Sleepy Hollow in one ride",
    "icon": "distance",
    "criteria": {
     "type": "distance",
-    "km": 10,
+    "km": 11,
     "scope": "ride"
    }
   },

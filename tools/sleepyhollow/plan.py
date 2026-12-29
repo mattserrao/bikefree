@@ -1,7 +1,7 @@
-"""[sleepy hollow, 28 Dec 2026] The ground plan of an invented Sleepy Hollow in the 1790s: the ridden line, its heights and the moon. Metres east (x) and north (y) of the Old Dutch Church (41.0903 N, 73.8617 W).
+"""[sleepy hollow, 28 Dec 2026] The ground plan of an invented Sleepy Hollow about 1900: the ridden line, its heights and the moon. Metres east (x) and north (y) of the Old Dutch Church (41.0903 N, 73.8617 W).
 The place keeps its bones: the broad Hudson in the west, wooded hills in the east, the Pocantico coming down to its mill pond below the church. Distances between them are invented and shortened.
 
-The line: from a harvest party down to the Hudson, along the shore, round the mill pond towards the rising moon, through the village into the hollow in the east; there it turns, and comes back with the moon behind it, straight at the white church and the bridge below it.
+The line: from a harvest party on the ridge down Main Street towards the Hudson, along the bluff high above the river, down round the mill pond towards the rising moon, through the village into the hollow in the east; there it turns, and comes back with the moon behind it, straight at the white church and the bridge below it.
   python3 tools/sleepyhollow/plan.py            lengths, bends, climb, where moon and church stand from the saddle
   python3 tools/sleepyhollow/plan.py write      the road into routes/catalog.json (routing by "line", heights by "ele_line")"""
 import json, math, os, sys
@@ -14,12 +14,13 @@ MOON = (88, 8)      # compass bearing and height, degrees: ahead at the mill pon
 DUSK = 250           # where the last of the sun lies
 
 # x, y, radius of the bend there
-P = [(1130, -2850, 0), (960, -2760, 160), (760, -2790, 160), (520, -2700, 160), (300, -2560, 160), (40, -2590, 170), (-240, -2480, 170), (-520, -2500, 150), (-800, -2360, 170),      # the party, orchards, down to the shore
-     (-850, -2050, 260), (-780, -1760, 260), (-850, -1440, 260), (-800, -1120, 200),                                                                # the Hudson
+P = [(696.4, -3190, 0), (520, -3098, 160), (330, -3062, 160), (90, -2975, 220), (-762, -2925, 74),      # the party on the ridge; Main Street, dead straight down towards the river
+     (-815, -2640, 260), (-778, -2300, 300), (-835, -1960, 300), (-788, -1600, 260), (-815, -1250, 220),                                          # the road along the bluff, the Hudson far below
      (-700, -800, 150), (-560, -560, 110), (-330, -470, 120), (-60, -520, 140), (180, -660, 140),                                                   # the mill and its pond
      (480, -680, 170), (760, -600, 170), (1060, -640, 170), (1340, -560, 150),                                                                     # village lane and schoolhouse
      (1620, -490, 220), (1900, -400, 200), (2150, -210, 130), (2360, 60, 100), (2330, 330, 90), (2110, 452, 90),                                   # the great tree, the hollow, round
-     (1820, 380, 200), (1500, 370, 260), (1180, 255, 260), (860, 205, 260), (560, 86, 300), (300, 40, 170), (120, -82, 80), (-30, -124, 110), (-205, -127, 62), (-236, 14, 60), (-66, -1, 0)]      # the chase, the bridge, home: below the church, round its knoll, and up to its door with the moon behind it
+     (1820, 380, 200), (1500, 370, 260), (1180, 255, 260), (860, 205, 260), (560, 86, 300), (300, 40, 170), (120, -82, 80), (-30, -124, 110), (-215, -127, 110), (-345, -50, 90),
+     (-405, 95, 120), (-395, 300, 130), (-290, 445, 110), (-95, 490, 120), (75, 425, 62), (62, 305, 58), (-70, 262, 110), (-235, 292, 60), (-292, 168, 70), (-246, 6, 52), (-66, -1, 0)]      # the chase, the bridge, home: through the village below the church, in at the cemetery's gate, up its terraces and down again, and to the church's door with the moon behind it
 
 
 def arcs(P):
@@ -45,11 +46,11 @@ bearing = lambda v: math.degrees(math.atan2(v[0], v[1])) % 360
 turn = lambda a, b: (a - b + 180) % 360 - 180
 
 # ---- the places along it, in the plan's metres
-SHORE = find(-800, -2360); LEAVE = find(-800, -1120); POND = find(-560, -560); VILLAGE = find(480, -680); SCHOOL = find(1340, -560); TREE = find(1760, -450); KNOLL = find(2150, -210); TOP = find(2330, 330); CHASE = find(1960, 415, find(2330, 330)); BRIDGE = find(300, 40, CHASE)
+TOWN = 640.0; SHORE = find(-762, -2925); LEAVE = find(-815, -1250); POND = find(-560, -560); VILLAGE = find(480, -680); SCHOOL = find(1340, -560); TREE = find(1760, -450); KNOLL = find(2150, -210); TOP = find(2330, 330); CHASE = find(1960, 415, find(2330, 330)); BRIDGE = find(300, 40, CHASE); GATE = find(-400, 85, BRIDGE); UPPER = find(-95, 484, BRIDGE); LOOP = find(68, 365, BRIDGE); LOWER = find(-70, 262, UPPER); DOWN = find(-285, 200, LOWER)
 CHURCH = np.array((0.0, 0.0))
 # ---- the road's height: [plan metre, height]; a round curve through them
-KEYS = [(0, 36), (260, 38), (480, 33), (820, 40), (1120, 34), (1360, 37), (SHORE - 390, 24), (SHORE - 60, 7), (SHORE + 260, 5), (SHORE + 480, 5), (SHORE + 720, 11), (LEAVE - 260, 5.2), (LEAVE + 60, 6.5), (POND - 60, 9.7), (POND + 190, 9.3), (POND + 520, 9.5), (VILLAGE - 190, 14.5), (VILLAGE + 60, 22), (VILLAGE + 380, 27), (SCHOOL - 220, 19), (SCHOOL + 40, 27), (TREE, 23), (KNOLL - 260, 29), (KNOLL + 40, 38), (TOP - 60, 45), (TOP + 160, 47),
-        (CHASE, 45), (CHASE + 420, 33.5), (CHASE + 660, 25.2), (CHASE + 1000, 20), (CHASE + 1300, 15.6), (BRIDGE - 170, 12), (BRIDGE - 26, 9.4), (BRIDGE + 26, 9.4), (BRIDGE + 190, 12.6), (BRIDGE + 420, 14), (END - 190, 16.5), (END - 60, 20.8), (END + 1, 21.8)]
+KEYS = [(0, 79), (220, 81), (430, 80), (TOWN - 20, 85), (TOWN + 90, 86), (TOWN + 260, 82.5), (SHORE - 420, 77.5), (SHORE - 60, 53), (SHORE + 220, 51.5), (SHORE + 620, 56.5), (SHORE + 1000, 53), (LEAVE - 260, 50), (LEAVE + 40, 40), (POND - 260, 18), (POND - 60, 9.9), (POND + 190, 9.3), (POND + 520, 9.5), (VILLAGE - 190, 14.5), (VILLAGE + 60, 22), (VILLAGE + 380, 27), (SCHOOL - 220, 19), (SCHOOL + 40, 27), (TREE, 23), (KNOLL - 260, 29), (KNOLL + 40, 38), (TOP - 60, 45), (TOP + 160, 47),
+        (CHASE, 45), (CHASE + 420, 33.5), (CHASE + 660, 25.2), (CHASE + 1000, 20), (CHASE + 1300, 15.6), (BRIDGE - 170, 12), (BRIDGE - 26, 9.4), (BRIDGE + 26, 9.4), (BRIDGE + 190, 12.6), (BRIDGE + 420, 14), (GATE, 17.5), (GATE + 230, 25), (UPPER - 140, 40), (UPPER, 44), (LOOP, 41), (LOWER, 34.5), (DOWN, 26), (END - 190, 20), (END - 60, 20.8), (END + 1, 21.8)]
 def _heights():
     m, h = np.array(KEYS, float).T; y = np.interp(S, m, h); k = 55; w = np.hanning(2 * k + 3)[1:-1]; w /= w.sum(); y = np.convolve(np.pad(y, k, mode='edge'), w, 'valid')
     q = np.abs(S - BRIDGE); f = np.clip((q - 13) / 60, 0, 1); f = f * f * (3 - 2 * f); return 9.6 * (1 - f) + y * f      # (the bridge's deck is level, and the lowest place of the chase)
@@ -59,15 +60,15 @@ H = _heights(); height = lambda m: float(np.interp(m, S, H))
 def write():
     """the road into routes/catalog.json, as text: nothing else in that file is touched"""
     f = os.path.join(ROOT, 'routes/catalog.json'); T = open(f).read(); pts = L[::3] if np.hypot(*(L[-1] - L[::3][-1])) < 1 else np.r_[L[::3], L[-1:]]
-    e = {'id': 'sleepyhollow', 'name': 'Sleepy Hollow', 'park': 'Harvest party \u2192 the Hudson \u2192 the mill \u2192 the hollow \u2192 the Old Dutch Church, New York, United States', 'file': 'routes/parks/sleepyhollow.gpx', 'outAndBack': False, 'oneWay': True, 'expectedKm': [9, 11.5], 'eleSmoothM': 14,
-         'routing': {'profile': 'fastbike', 'expect_km': [9, 11.5], 'keepLoops': True, 'waypoints': [[round(v, 6) for v in ll(*L[0])], [round(v, 6) for v in ll(*L[-1])]], 'profile_opts': {}, 'jogDeg': 90, 'pois': {}, 'legs': [{'by': 'line', 'waypoints': [[round(v, 6) for v in ll(*p)] for p in pts]}],
+    e = {'id': 'sleepyhollow', 'name': 'Sleepy Hollow', 'park': 'Harvest party \u2192 Main Street \u2192 the bluffs over the Hudson \u2192 the mill \u2192 the hollow \u2192 the hillside cemetery and the Old Dutch Church, New York, United States', 'file': 'routes/parks/sleepyhollow.gpx', 'outAndBack': False, 'oneWay': True, 'expectedKm': [10.5, 13], 'eleSmoothM': 14,
+         'routing': {'profile': 'fastbike', 'expect_km': [10.5, 13], 'keepLoops': True, 'waypoints': [[round(v, 6) for v in ll(*L[0])], [round(v, 6) for v in ll(*L[-1])]], 'profile_opts': {}, 'jogDeg': 90, 'pois': {}, 'legs': [{'by': 'line', 'waypoints': [[round(v, 6) for v in ll(*p)] for p in pts]}],
                      'ele_line': [[i * 10, round(height(i * 10 / RIDE), 2)] for i in range(int(END * RIDE / 10) + 2)]}, 'scene': 'routes/scenes/sleepyhollow.json'}
     t = '  ' + json.dumps(e, separators=(',', ':'), ensure_ascii=False); T = '\n'.join(q for q in T.split('\n') if not q.startswith('  {"id":"sleepyhollow"')); k = T.index('"id": "eriecanal"'); n = T.index('\n  },\n', k) + 6; open(f, 'w').write(T[:n] + t + ',\n' + T[n:]); json.load(open(f)); print('written', len(t) // 1024, 'KB')
 
 
 if __name__ == '__main__':
     print('length', round(END), 'climb', round(np.maximum(0, np.diff(H)).sum()), 'steepest', round(np.abs(np.gradient(H, 2)).max() * 100, 1), '%'); h = np.unwrap(np.arctan2(*(np.gradient(L, axis=0).T[::-1]))); c = np.abs(np.gradient(h)) / 2; print('tightest bend', round(1 / c[5:-5].max()), 'm at', int(S[5 + c[5:-5].argmax()]))
-    for k in 'SHORE LEAVE POND VILLAGE SCHOOL TREE KNOLL TOP CHASE BRIDGE END'.split(): print(f'  {k:8s} {globals()[k]:7.0f}  {globals()[k] / END * 100:4.0f} %  height {height(globals()[k]):.1f}')
+    for k in 'TOWN SHORE LEAVE POND VILLAGE SCHOOL TREE KNOLL TOP CHASE BRIDGE GATE UPPER LOOP LOWER DOWN END'.split(): print(f'  {k:8s} {globals()[k]:7.0f}  {globals()[k] / END * 100:4.0f} %  height {height(globals()[k]):.1f}')
     print('  m      heading  moon  church (off the picture’s middle, degrees; its distance)')
     for m in range(0, int(END), 200): v = bearing(way(m)); q = CHURCH - at(m); print(f'  {m:5d}  {v:6.0f}  {turn(MOON[0], v):5.0f}  {turn(bearing(q), v):5.0f}  {np.hypot(*q):5.0f} m   {height(m):.1f}')
     D = np.hypot(L[:, None, 0] - L[None, :, 0], L[:, None, 1] - L[None, :, 1]); D[np.abs(S[:, None] - S[None]) < 400] = 1e9; i = D.min(1); print('two ways nearest each other', round(i.min()), 'm at', int(S[i.argmin()]))

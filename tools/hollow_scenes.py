@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Writes Sleepy Hollow's scene (routes/scenes/sleepyhollow.json): an invented 1790s place on real bones (owner, 28 Dec 2026). The plan in tools/sleepyhollow/plan.py and land.py, its parts beside them. [sleepy hollow, 28 Dec 2026]
+"""Writes Sleepy Hollow's scene (routes/scenes/sleepyhollow.json): an invented place about 1900 on real bones (owner, 28 Dec 2026). The plan in tools/sleepyhollow/plan.py and land.py, its parts beside them. [sleepy hollow, 28 Dec 2026]
 
     python3 tools/sleepyhollow/plan.py write; python3 tools/build_park_routes.py sleepyhollow      the road, when plan.py changed
     cd tools; python3 -m sleepyhollow.ground                                                        the ground, likewise
@@ -11,7 +11,7 @@ import italy_scenes as I
 
 
 def sleepyhollow():
-    S = I.base('sleepyhollow', 'Sleepy Hollow', 'New York, United States', '', 1790)
+    S = I.base('sleepyhollow', 'Sleepy Hollow', 'New York, United States', '', 1900)
     from sleepyhollow import scene
     return scene.dress(S)
 

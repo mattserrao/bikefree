@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Everything of the 1790s that stands beside the road, in numpy, two levels each, as one street kit (scene roadKit: one draw). y up, front −z. Our own designs, from what is known of Dutch farms on the Hudson. [sleepy hollow, 28 Dec 2026]
+"""Everything old that stands beside the road, in numpy, two levels each, as one street kit (scene roadKit: one draw). y up, front −z. Our own designs, from what is known of Dutch farms on the Hudson. [sleepy hollow, 28 Dec 2026]
   python3 tools/sleepyhollow/street_kit.py [-v]      → models/sleepyhollow/street.json"""
 import colorsys, gzip, json, math, os, sys
 import numpy as np
@@ -446,9 +446,12 @@ thing('sh_rope', 500, 0)(ropelamps(11.0, 3.6)); thing('sh_overroad', 700, 0)(rop
 def logpile(far): m = M(104); [m.rod((math.cos(a) * .95, 0, math.sin(a) * .95), (math.cos(a + .3) * .10, 1.5, math.sin(a + .3) * .10), .11, .08, 5, '#3a2a1e') for a in np.linspace(0, 6.283, 10)[:-1]]; m.lathe(0, .02, 0, [(.75, 0), (.25, .5), (.02, .7)], 8, '#ff8a2a', glow=1); [m.ball(math.cos(a) * 1.45, .08, math.sin(a) * 1.45, .2, '#6f6a60', 5) for a in np.linspace(0, 6.283, 13)[:-1]]; return m
 
 
+
+sys.modules['sleepyhollow_street'] = sys.modules[__name__]; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import town_kit      # Main Street, the houses of 1900, the cemetery
+
 def main():
     T = json.load(open(os.path.join(ROOT, 'models/nippon/tokyo-street.json'))); A = {n: two(f) for n, f in EXTRA.items()}
-    d = {'format': T['format'], 'note': 'Sleepy Hollow in the 1790s: tools/sleepyhollow/street_kit.py', 'sheet': T['sheet'], 'assets': A, 'glow': GLOW, 'reach': REACH, 'foot': FOOT}; out = os.path.join(ROOT, 'models/sleepyhollow/street.json'); json.dump(d, open(out, 'w'), separators=(',', ':'))
+    d = {'format': T['format'], 'note': 'Sleepy Hollow about 1900: tools/sleepyhollow/street_kit.py', 'sheet': T['sheet'], 'assets': A, 'glow': GLOW, 'reach': REACH, 'foot': FOOT}; out = os.path.join(ROOT, 'models/sleepyhollow/street.json'); json.dump(d, open(out, 'w'), separators=(',', ':'))
     from pack_kit import pack
     pack(out); print(len(A), 'things')
     if '-v' in sys.argv: print({n: [len(f(q).I) // 3 for q in (0, 1)] for n, f in EXTRA.items()})
