@@ -18,7 +18,7 @@ export class LampPools {
   tick(_dt, camera) {
     const c = camera?.position || camera; if (!c) return; const s = this.o.metre(c), on = s != null && s > (this.c.fromM ?? 0) - 200; this.m.visible = on; if (!on) return;
     const L = this.o.land(), p = this.g.attributes.position; if (!L?.linAt) return;
-    for (let k = 0; k < 6; k++) { const q = this.at[this.i++ % this.at.length]; if (!q || q.down || (q.x - c.x) ** 2 + (q.z - c.z) ** 2 > 14400 || !L.has?.(q.x, q.z)) continue; for (let i = q.o; i < q.o + this.n; i++) { const X = p.getX(i), Z = p.getZ(i), l = L.linAt(X, Z), d = this.o.road(X, Z), y = d == null ? l : l == null || Math.abs(l - d) < 1.2 ? Math.max(d, l ?? d) : l; if (y != null) p.setY(i, y + .07); } p.needsUpdate = true; q.down = true; }
+    for (let k = 0; k < 6; k++) { const q = this.at[this.i++ % this.at.length]; if (!q || q.down || (q.x - c.x) ** 2 + (q.z - c.z) ** 2 > 14400 || !L.has?.(q.x, q.z)) continue; for (let i = q.o; i < q.o + this.n; i++) { const X = p.getX(i), Z = p.getZ(i), l = L.linAt(X, Z), d = this.o.road(X, Z), y = d == null ? l : l == null || Math.abs(l - d) < 1.2 ? Math.max(d, l ?? d) : l; if (y != null) p.setY(i, y + (this.c.upM ?? .07)); } p.needsUpdate = true; q.down = true; }
   }
   dispose() { this.g.dispose(); this.m.material.dispose(); this.m.removeFromParent(); }
 }
