@@ -4905,6 +4905,15 @@ Second route of the list. One session, no subagents. Scripts: `tools/london/` (g
 - **New, off unless a scene asks:** `iceBreaks`, `groundMesh.abreast` (no land through the walls of steep stacked legs), `iceTongues[].fineM`, `crackK`, `bandK`, `raceDay.kom[].arch: false`. Black-nosed sheep, marmots, broken granite and a cattle grid in `tools/furka/street_kit.py`.
 - Review 22/30 before its fixes, own score 27/30 after them. **Left:** the falling ice stands out little from the wall behind it, the brook at km 4.9 looks a bit flat, 1.2 km without anything large in the ride check (it does not count the walls).
 
+## v1.186.0 — every route 6–12 % faster on a Mac *(branch `perf-routes-test`, 29 Dec)*
+
+- **Memory:** the picture and its glare take four bytes a pixel instead of eight; about 7 % of a frame, every route.
+- **Woods:** near trees are drawn nearest first, so hidden leaves are not worked out; trees past the full models throw a flat card's shadow while the sun stands above 10°.
+- **Road:** the carriageway is drawn apart from its ragged verge, without the holes test (`softVerge: 'fine'`).
+- **Monza:** far and dusk shadows are renewed less often. The wood: 52 → 60 fps on an M4 Air (High, 1080p).
+- **Spot checks**, two places each: Stelvio, Avenue of the Giants, Amalfi, Merzouga, Tokyo and Chicago, all faster, no visible change.
+- `tools/perf/ab.html` lets a place settle, counts the dusk rule and is not fooled by held-back timers.
+
 ## v1.185.0 — a strip of stamps, the hour under Workouts *(branch `passport-strip-test`, 29 Dec)*
 
 - **The passport on home** is a strip of every country's stamp, the newest first, to swipe (a mouse too) or step through with its arrows, which go round; a stamp opens the book at its page. A new rider's heading: "Tour the World".

@@ -45,7 +45,9 @@ export class Picture {
   setSize(w, h) {
     w = Math.max(4, Math.round(w)); h = Math.max(4, Math.round(h)); if (this.w === w && this.h === h) return; this.free(); this.w = w; this.h = h;
     const o = { type: THREE.HalfFloatType, depthBuffer: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter }, t = (d, x = {}) => new THREE.WebGLRenderTarget(Math.max(1, w >> d), Math.max(1, h >> d), { ...o, ...x });
-    this.main = t(0, { samples: this.samples, depthBuffer: true, depthTexture: new THREE.DepthTexture(w, h, this.r.capabilities.reversedDepthBuffer ? THREE.FloatType : THREE.UnsignedIntType) }); this.a = [t(1), t(1)]; this.d = [1, 2, 3, 4, 5, 6].map((k) => t(k)); this.u = [1, 2, 3, 4, 5].map((k) => t(k));
+    // [performance, 29 Dec 2026] the picture and its glare in four bytes a pixel, not eight (red, green 11 bits, blue 10, no alpha: nobody reads it), the hollows in two channels: half the memory to fill and read
+    const lean = this.r.extensions?.has('EXT_color_buffer_float'), rgb = lean ? { format: THREE.RGBFormat, type: THREE.UnsignedInt101111Type } : {}, rg = lean ? { format: THREE.RGFormat } : {};
+    this.main = t(0, { ...rgb, samples: this.samples, depthBuffer: true, depthTexture: new THREE.DepthTexture(w, h, this.r.capabilities.reversedDepthBuffer ? THREE.FloatType : THREE.UnsignedIntType) }); this.a = [t(1, rg), t(1, rg)]; this.d = [1, 2, 3, 4, 5, 6].map((k) => t(k, rgb)); this.u = [1, 2, 3, 4, 5].map((k) => t(k, rgb));
   }
   _q(m, t) { this.quad.material = m; this.r.setRenderTarget(t); this.r.render(this.scene, this.cam); }
   render(scene, camera, time) {
