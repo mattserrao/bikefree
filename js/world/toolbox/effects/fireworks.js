@@ -5,6 +5,7 @@
 //                       [lavaux treatment, 24 Dec 2026] "salvo": 2 (so many shells at a time), "sparkK": 1.8 (thicker sparks), "waterM": m above the sea: a lake that mirrors them (one draw more while they burn)
 //                       "during": [fromM, toM]: also while the ride is on this stretch      F.risesFrom(places, cfg) · F.ride(s)
 //                       [monaco] "duringRide": [fromM, toM]: the same by the metre of a ride of several laps (routes.js rideLight.laps)
+//                       [lasvegas second round] "more": [{ "from": […], "duringRide": [fromM, toM] }, …]: other places for other stretches of the ride
 //   const F = new Fireworks(parent, sites, { low, light, seconds })      sites: [{ x, z, y, r, pts }] the buildings round about, y their roofs      F.start() · F.tick(dt, camera, heightPx) · F.busy · F.dispose()
 //
 // Everything is worked out in the shader from when and where each shell burst: a slot a shell, the sparks' directions fixed at the start; a tick only writes a few numbers. Two draws, and none while nothing burns.
@@ -48,15 +49,15 @@ export class Fireworks {
     for (const [geo, m, n] of [[h, this.haze, 'Fireworks, their glow'], [g, this.sparks, 'Fireworks, sparks']]) { const q = new THREE.Points(geo, m); q.name = n; q.frustumCulled = false; q.renderOrder = 6; q.userData.bake = false; this.group.add(q); }
   }
   /** [sydney treatment] The places they rise from, for a scene that names them. */
-  risesFrom(places, { high = [60, 170], sizeK = 3, during = null, duringRide = null, salvo = 1, sparkK = 1, waterM = null } = {}) {
-    this.from = places; this.high = high; this.sizeK = sizeK; this.during = during; this.duringRide = duringRide; this.salvo = salvo; if (sparkK === 1 && waterM == null) return;
+  risesFrom(places, { high = [60, 170], sizeK = 3, during = null, duringRide = null, salvo = 1, sparkK = 1, waterM = null, more = null } = {}) {
+    this.more = more; this.home = places; this.from = places; this.high = high; this.sizeK = sizeK; this.during = during; this.duringRide = duringRide; this.salvo = salvo; if (sparkK === 1 && waterM == null) return;
     const V = this.sparks.vertexShader = this.sparks.vertexShader.replace('float px = 1.75', `float px = ${(1.75 * sparkK).toFixed(3)}`); this.sparks.needsUpdate = true; if (waterM == null) return;
     // the mirrored spark is drawn where its ray meets the water, so that the shore and what floats there still hide it
     const m = this.mirror = this.sparks.clone(); m.uniforms = this.u; m.vertexShader = V.replace('vec4 mv =', `vec3 mp = vec3(p.x, ${(2 * waterM).toFixed(2)} - p.y, p.z); mp.x += sin(p.y * 1.7 + uT * 2.3) * 1.6; float mt = clamp((${(waterM + .3).toFixed(2)} - cameraPosition.y) / min(mp.y - cameraPosition.y, -.01), 0., 1.); p = cameraPosition + (mp - cameraPosition) * mt; size *= mt * 1.3; a *= .42;\nvec4 mv =`);
     const q = new THREE.Points(this.group.children[1].geometry, m); q.name = 'Fireworks, on the water'; q.frustumCulled = false; q.renderOrder = 6; q.userData.bake = false; this.group.add(q);
   }
   /** s: the rider's metre */
-  ride(s, whole = null) { const W = this.duringRide; if (W && whole != null && !this.busy && whole >= W[0] && whole < W[1]) this.start(); if (this.during && !this.busy && s >= this.during[0] && s < this.during[1]) this.start(); }
+  ride(s, whole = null) { const M = !this.busy && whole != null && this.more?.find((q) => whole >= q.duringRide[0] && whole < q.duringRide[1]); if (M) { this.from = M.places; this.start(); return; } if (!this.busy && this.home) this.from = this.home; const W = this.duringRide; if (W && whole != null && !this.busy && whole >= W[0] && whole < W[1]) this.start(); if (this.during && !this.busy && s >= this.during[0] && s < this.during[1]) this.start(); }
   start() { if (this.busy || !this.sites.length && !this.from) return; this.busy = true; this.t = 0; this.i = 0; this.group.visible = true; for (const s of this.S) s.w = -99; }
   /** Can the eye see that spot over the roofs? */
   _clear(c, x, y, z) { const L = Math.hypot(x - c.x, z - c.z), n = Math.ceil(L / 5); for (let k = 2; k <= n; k++) { const t = k / n, X = c.x + (x - c.x) * t, Y = c.y + (y - c.y) * t, Z = c.z + (z - c.z) * t; for (const s of this.sites) if (Y < s.y + 2 && (s.x - X) ** 2 + (s.z - Z) ** 2 < s.r * s.r) { let i = false; const P = s.pts; for (let a = 0, b = P.length - 1; a < P.length; b = a++) { const p = P[a], q = P[b]; if ((p[1] > Z) !== (q[1] > Z) && X < (q[0] - p[0]) * (Z - p[1]) / (q[1] - p[1]) + p[0]) i = !i; } if (i) return false; } } return true; }
