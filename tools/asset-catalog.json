@@ -4,7 +4,7 @@
  "counts": {
   "models": 10830,
   "textures": 82,
-  "kits": 481
+  "kits": 482
  },
  "models": [
   {
@@ -153293,6 +153293,7 @@
     "js/world/toolbox/landscape/weep-wall.js",
     "js/world/toolbox/life/coast-life.js",
     "js/world/toolbox/life/figures/animals.js",
+    "js/world/toolbox/life/figures/feast.js",
     "js/world/toolbox/life/figures/rig.js",
     "js/world/toolbox/life/wall-goats.js",
     "js/world/toolbox/life/wildlife.js",
@@ -153569,6 +153570,7 @@
     "js/world/toolbox/landscape/weep-wall.js",
     "js/world/toolbox/life/coast-life.js",
     "js/world/toolbox/life/figures/animals.js",
+    "js/world/toolbox/life/figures/feast.js",
     "js/world/toolbox/life/figures/rig.js",
     "js/world/toolbox/life/wall-goats.js",
     "js/world/toolbox/life/wildlife.js",
@@ -154161,6 +154163,8 @@
     "js/world/toolbox/effects/fireflies.js",
     "js/world/toolbox/effects/lamp-pools.js",
     "js/world/toolbox/life/figures/animals-grove.js",
+    "js/world/toolbox/life/figures/feast.js",
+    "js/world/toolbox/life/procession.js",
     "js/world/toolbox/packs/meta.js",
     "js/world/toolbox/scene-schema.js",
     "js/world/toolbox/vegetation/forest.js",
@@ -157931,6 +157935,17 @@
    "mapOwned": false
   },
   {
+   "module": "life/figures/feast.js",
+   "folder": "life",
+   "exports": [
+    "KINDS",
+    "feastShape",
+    "Feast"
+   ],
+   "desc": "People dressed for the Day of the Dead: ladies of bones in hats and wide skirts, girls crowned with marigolds, gentlemen in black, a brass band, giants of paper",
+   "mapOwned": false
+  },
+  {
    "module": "life/figures/impostors.js",
    "folder": "life",
    "exports": [
@@ -158242,6 +158257,7 @@
    "folder": "life",
    "exports": [
     "asideAt",
+    "costumed",
     "Procession"
    ],
    "desc": "A procession on the road at dusk: people walk in two files with candles, dressed for a feast, and draw apart to the pavements as a rider comes near. [guanajuato",

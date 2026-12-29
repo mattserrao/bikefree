@@ -241,18 +241,18 @@ def floats(far):      # little paper boats, each with a candle, let out on the o
 
 @thing('fe_meta', reach=1800, glow=[22, '#ffd09a', 1.0, 7])
 def finisharch(far):      # the finish: a great arch of marigolds over road and pavements, cut paper under its crown, META in lamps above, a chequered line on the setts
-    m = V(940); R0, TOP = 7.6, 9.6; n = 46 if far else 150
+    m = V(940); R0, TOP = 7.7, 12.4; n = 54 if far else 176
     for s in (-1, 1): m.box(s * R0, -.2, 0, 1.3, 1.1, 1.3, '#c2a688', gloss=CUT); m.box(s * R0, .9, 0, 1.46, .14, 1.46, PALE); [m.rod((s * R0 + e, .9, 0), (s * R0 + e, 5.2, 0), .07, .07, 4, '#7a5a3a') for e in (-.22, .22)]
     for i in range(n):
-        a = i / (n - 1) * 2 - 1; s = 1 if a > 0 else -1; q = abs(a); x, y = (s * R0, 1.0 + (1 - q) / .36 * 4.3) if q > .64 else (R0 * math.sin(a / .64 * math.pi / 2), 5.3 + (TOP - 5.3) * math.cos(a / .64 * math.pi / 2)); r = .52 if far else .27 + .09 * m.R.random()
-        for j in range(1 if far else 3): b = m.R.random() * 6.283; m.ball(x + math.cos(b) * .27 * (not far), y + math.sin(b) * .27 * (not far), 0 if far else (j - 1) * .30, r, [MARI, MARI2, '#e8761a', MARI, MAGENTA][m.R.integers(5)], 4 if far else 6, .09)
-    m.box(0, TOP + .35, 0, 6.2, 1.75, .16, '#3a1f3f'); F = {'M': ['10001', '11011', '10101', '10001', '10001'], 'E': ['11111', '10000', '11110', '10000', '11111'], 'T': ['11111', '00100', '00100', '00100', '00100'], 'A': ['01110', '10001', '11111', '10001', '10001']}
+        a = i / (n - 1) * 2 - 1; s = 1 if a > 0 else -1; q = abs(a); x, y = (s * R0, 1.0 + (1 - q) / .36 * 5.4) if q > .64 else (R0 * math.sin(a / .64 * math.pi / 2), 6.4 + (TOP - 6.4) * math.cos(a / .64 * math.pi / 2)); r = .42 if far else .20 + .09 * m.R.random()
+        for j in range(1 if far else 3): b = m.R.random() * 6.283; m.ball(x + math.cos(b) * .20 * (not far), y + math.sin(b) * .20 * (not far), 0 if far else (j - 1) * .24, r, [MARI, MARI2, '#e8761a', MARI, MAGENTA][m.R.integers(5)], 4 if far else 6, .09)
+    m.box(0, TOP + .38, 0, 5.9, 1.52, .14, '#2a1a30'); F = {'M': ['10001', '11011', '10101', '10001', '10001'], 'E': ['11111', '10000', '11110', '10000', '11111'], 'T': ['11111', '00100', '00100', '00100', '00100'], 'A': ['01110', '10001', '11111', '10001', '10001']}
     for sd in (-1, 1):
         for k, ch in enumerate('META'):
             for r, line in enumerate(F[ch]):
                 for c, v in enumerate(line):
                     if v == '1': x = sd * (-2.12 + k * 1.42 + (c - 2) * .24); m.box(x, TOP + 1.62 - r * .26, sd * .10, .19, .21, .05, '#ffc860', glow=.95)
-    bunting(m, -5.6, 5.6, 8.0, 0, 8 if far else 11, .55, 1.15)
+    bunting(m, -5.9, 5.9, 10.6, 0, 8 if far else 11, .55, 1.15)
     for i in range(20):
         for j in range(3): m.quad((-4 + .4 * i, .030, -.6 + .4 * j), (-3.6 + .4 * i, .030, -.6 + .4 * j), (-3.6 + .4 * i, .030, -.2 + .4 * j), (-4 + .4 * i, .030, -.2 + .4 * j), '#f4efe6' if (i + j) % 2 else '#26222a', both=True)
     return m

@@ -21,16 +21,16 @@ export class PetalTrail {
         #include <logdepthbuf_pars_vertex>
         attribute vec4 aAt, aSd; uniform float uF, uT, uK, uDay, uLift; uniform vec3 uA, uB, uC; varying vec3 vC; varying float vA; varying vec2 vQ;
         void main() { vQ = position.xz * vec2(2., 2.9); float past = uF - aAt.w - aSd.z * 5., on = smoothstep(0., 5., past), flare = on * exp(-max(0., past - 4.) * .11), a = aSd.x * 6.283, up = uLift * flare * (.35 + aSd.y) * (.7 + .3 * sin(uT * 2.3 + a));
-          vec3 p = aAt.xyz + vec3(sin(uT * 1.1 + a) * .22 * flare, up, cos(uT * .9 + a * 2.) * .22 * flare); float d = distance(p, cameraPosition), r = (.062 + .036 * aSd.y) * (1. + .5 * flare), g = max(r, d * .0022), t = a + uT * 1.6 * flare, e = (.25 + 1.3 * flare) * (aSd.z - .5) * 2.;
+          vec3 p = aAt.xyz + vec3(sin(uT * 1.1 + a) * .22 * flare, up, cos(uT * .9 + a * 2.) * .22 * flare); float d = distance(p, cameraPosition), r = (.046 + .030 * aSd.y) * (1. + .5 * flare), g = max(r, d * .0022), t = a + uT * 1.6 * flare, e = (.25 + 1.3 * flare) * (aSd.z - .5) * 2.;
           vec3 q = position * g * 2.; q = vec3(q.x, q.x * sin(e) + q.z * sin(e * .7), q.z); q = vec3(q.x * cos(t) + q.z * sin(t), q.y, -q.x * sin(t) + q.z * cos(t)); vec4 mv = viewMatrix * vec4(p + q, 1.);
-          vec3 c = aSd.w < .4 ? uA : aSd.w < .75 ? uB : uC; vC = c * (uDay + uK * on * (.42 + .55 * flare + .10 * sin(uT * 3. + a * 5.))); vA = min(1., r / g + .15) * smoothstep(1.1, 2.6, d); gl_Position = projectionMatrix * mv;
+          vec3 c = aSd.w < .4 ? uA : aSd.w < .75 ? uB : uC; vC = c * (uDay + uK * on * (.95 + 1.1 * flare + .14 * sin(uT * 3. + a * 5.))); vA = min(1., r / g + .15) * smoothstep(1.1, 2.6, d); gl_Position = projectionMatrix * mv;
           #include <logdepthbuf_vertex>
         }`,
       fragmentShader: `#include <common>
         #include <logdepthbuf_pars_fragment>
         varying vec3 vC; varying float vA; varying vec2 vQ; void main() {
         #include <logdepthbuf_fragment>
-        if (dot(vQ, vQ) > 1.15) discard; gl_FragColor = vec4(vC, vA);
+        float w = .92 * sqrt(max(0., 1. - vQ.x * vQ.x)) * (.72 + .28 * vQ.x); if (abs(vQ.y) > w + .04) discard; float e = abs(vQ.y) / max(w, .05); gl_FragColor = vec4(vC * (.62 + .30 * vQ.x + .34 * e * e) * (1. - .28 * smoothstep(.16, .0, abs(vQ.y))) , vA);      // (a petal: narrow where it sat, a fold down its middle, its rim thin and bright)
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }` });

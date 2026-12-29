@@ -6,7 +6,7 @@ from . import land, plan, rd
 from .city import ALLEYS, G, N8, SIZE, dist_open, slope
 from .land import BASILICA, MARKETHALL, THEATRE_, foot, surface
 from .rd import K, CANDLE0, CANDLE1, DAM, END, GARDENS, LOOKOUT, MARKET, MID0, MID1, PASEO, RAVINE, RIDGE, ROAD, SUNK, THEATRE, UNDER0, UNDER1, at, find, height, off, over, way
-from .ways import TW, c_, u_
+from .ways import LANTERNS, NESTS, TW, c_, u_
 SKIN = ['#c08a62', '#b07a54', '#a06c48', '#cc9a72', '#94623f']; T_ = .16; TREES = []
 OPENED = [(LOOKOUT - 330, LOOKOUT + 20, -1), (RIDGE - 40, RIDGE + 170, -1), (DAM - 330, DAM + 250, -1)]      # where the camera looks out to one side: no tree there
 WOOD = {'fig': ['roverella0'], 'pepper': ['castagno0'], 'jaca': ['mimosa0'], 'oak': ['leccio0', 'olivo0']}
@@ -17,9 +17,10 @@ def stand(api):
     OWN = type(G)()      # (what stands on the open squares, which the houses' own grid keeps free as a whole)
     free = lambda p, r=.8, road=5.4: not (OWN if land.SQUARE.contains(Point(*p)) or land.GARDEN.contains(Point(*p)) else G).hit(Point(*p).buffer(r), .05) and ROAD.distance(Point(*p)) > road
     def claim(p, r): G.add(Point(*p).buffer(r)); OWN.add(Point(*p).buffer(r))
+    MARCH = (CANDLE0 - 268, CANDLE0 - 58)      # the procession's own street: nothing else stands or walks on its pavements
     def spot(asset, m, d, r=1.5, face='road', road=5.2, **o):
         p = off(m, d)
-        if not free(p, r, road): return False
+        if not free(p, r, road) or MARCH[0] < m < MARCH[1]: return False
         beside(asset, m, d, face, foot=True, **o); claim(p, r); return True
     for m, sd in ALLEYS: claim(off(m, sd * 6.0), 2.7); claim(off(m, sd * 5.2), 2.2)      # nothing stands before an alley's steps
     # ---- the square: altars, candles in circles, the great lady, tables under the laurels
@@ -54,12 +55,12 @@ def stand(api):
     for i, m in enumerate(np.arange(K(2330), K(3420), 27)): sd = 1 if i % 2 else -1; beside('st_farol', m, sd * 5.05, 'along') if not LOOKOUT - 330 < m < LOOKOUT + 30 or sd > 0 else None
     for i, m in enumerate(np.r_[np.arange(K(3430), K(4960), 28), np.arange(K(5790), K(7000), 25)]): beside('st_farolito' if m < K(5870) else 'st_farol', m, (1 if i % 2 else -1) * 5.05, 'along')
     for i, m in enumerate(np.arange(K(5860), K(6980), 56)): put('st_string', at(m), way(m), y=height(m))
-    for a, e, gap in ((UNDER0 + 4, MID0 - 2, 11), (MID0 + 6, MID1 - 4, 14), (MID1 + 5, UNDER1 - 2, 11), (SUNK[0][0] + 24, UNDER0 - 6, 14), (UNDER1 + 8, SUNK[0][1] - 20, 14), (CANDLE0 + 4, c_(.30) - 4, 15), (SUNK[1][0] + 18, CANDLE0 - 3, 9), (c_(.62) + 6, CANDLE1 - 3, 22)):
-        for i, m in enumerate(np.arange(a, e, gap)): sd = 1 if i % 2 else -1; beside('tn_lamp', m, sd * (TW - .02), 'road')
-    for i, m in enumerate(np.arange(c_(.30) + 6, c_(.62) - 3, 13)): sd = 1 if i % 2 else -1; beside('tn_lamp', m, sd * (TW + 1.55), 'road')
-    for i, m in enumerate(np.arange(CANDLE0 + 3, CANDLE1 - 13, 8.5)): w = 1.5 if c_(.30) < m < c_(.62) else 0; beside('tn_glow', m, (1 if i % 2 else -1) * (TW + w - .55), 'road', foot=True)
+    for m, sd, x in LANTERNS: beside('tn_lamp', m, sd * (TW - .02 + x), 'road')      # (these and the nests of candles stand where the tunnels' light was worked out from: ways.py, light.py)
+    for m in (CANDLE1 + 2.2, CANDLE1 + 5.6): [beside('tn_glow', m, sd * 6.75, 'road', foot=True) for sd in (-1, 1)]      # (the mouth's own corners)
+    for m, sd, d in NESTS: beside('tn_glow', m, sd * d, 'road', foot=True)
+    for a, e, gap in ((MID0 + 6, MID1 - 4, 14), (SUNK[0][0] + 24, UNDER0 - 6, 14), (UNDER1 + 8, SUNK[0][1] - 20, 14), (SUNK[1][0] + 18, CANDLE0 - 3, 9)):
+        for i, m in enumerate(np.arange(a, e, gap)): beside('tn_lamp', m, (1 if i % 2 else -1) * (TW - .02), 'road')
     for a, e in ((UNDER0 + 6, MID0 - 4), (MID1 + 6, UNDER1 - 4)):      # the first sunk street keeps the feast too: fewer candles, cut paper under the crown
-        for i, m in enumerate(np.arange(a, e, 12.5)): beside('tn_glow', m, (1 if i % 2 else -1) * (TW - .55), 'road', foot=True)
         for i, m in enumerate(np.arange(a + 20, e - 8, 34)): put(f'st_papel{i % 3}', at(m), way(m), y=height(m) - 1.6)
     for i, m in enumerate(np.arange(CANDLE0 - 222, CANDLE0 - 3, 4.6)): beside('tn_glow', m, (1 if i % 2 else -1) * (TW - .35 if m > SUNK[1][0] + 10 else 6.75), 'road', foot=True)      # (the procession's way is laid with candles, or its people are only shadows)
     # ---- over the street: cut paper in the centre and the market, lamps on wires by the gardens; marigold arches where a chapter begins
@@ -139,7 +140,7 @@ def apply(S, api):
     S['raceDay'] = {**race(20, E, [], flags=[['h', '#d8327a', '#f0901c', '#6a3f9a']] * 5 + [['h', '#2f8f8a', '#f3ead8']], words=['GUANAJUATO', 'VAMOS', 'ANDALE'], seed=1741, heli=False), 'barriers': [], 'kmToGo': [], 'flammeRouge': False, 'banners': False, 'startM': None, 'paint': [], 'spray': False, 'fanShirts': ['#d8327a', '#f3ead8', '#f0901c', '#6a3f9a'], 'ownLook': True, 'mild': True, 'ownArch': 'all', 'labels': {'finish': 'META', 'flamme': '\u00daLTIMO KM', 'km': '{n} KM', 'start': 'SALIDA'}, 'cheers': ['\u00a1VAMOS!', '\u00a1\u00c1NDALE!', '\u00a1BRAVO!', '\u00a1VENGA!']}
     S['company'] = 4
     z = lambda a, b, n, side, w=(1.5, 2.5): {'fromM': round(a), 'toM': round(b), 'per100': n, 'side': side, 'walk': list(w)}
-    S['streetPeople'] = {'seed': 1741, 'smooth': True, 'kerbM': 1.4, 'look': {'shirts': ['#f3ead8', '#d8327a', '#2f8f8a', '#e8a12e', '#6a3f9a', '#c8302c', '#f7f2e8', '#3f73a8'], 'pants': ['#2c2a30', '#3a3446', '#5a4030', '#2f3a4a'], 'sleeves': .75, 'skirts': .45, 'skin': SKIN, 'hairs': [0, 0, 0, 1], 'jackets': 0, 'hoodies': 0, 'beanies': 0, 'caps': .02, 'packs': .02}, 'zones': [z(20, K(640), 13, 'left'), z(20, K(640), 13, 'right'), z(SUNK[0][1], K(2320), 12, 'left'), z(SUNK[0][1], K(2320), 12, 'right'), z(K(7010), CANDLE0 - 190, 8, 'left'), z(K(7010), CANDLE0 - 190, 8, 'right')]}
+    S['streetPeople'] = {'seed': 1741, 'smooth': True, 'kerbM': 1.4, 'look': {'shirts': ['#f3ead8', '#d8327a', '#2f8f8a', '#e8a12e', '#6a3f9a', '#c8302c', '#f7f2e8', '#3f73a8'], 'pants': ['#2c2a30', '#3a3446', '#5a4030', '#2f3a4a'], 'sleeves': .75, 'skirts': .45, 'skin': SKIN, 'hairs': [0, 0, 0, 1], 'jackets': 0, 'hoodies': 0, 'beanies': 0, 'caps': .02, 'packs': .02}, 'zones': [z(20, K(640), 13, 'left'), z(20, K(640), 13, 'right'), z(SUNK[0][1], K(2320), 12, 'left'), z(SUNK[0][1], K(2320), 12, 'right'), z(K(7010), CANDLE0 - 272, 8, 'left'), z(K(7010), CANDLE0 - 272, 8, 'right')]}
     H = []; b, f = np.array(BASILICA[0], float), N8(BASILICA[1]); t = np.array((-f[1], f[0]))
     for x, y, n, r in ((*(b + f * 21), 10, 8), (*(b + f * 27 + t * 12), 9, 7), (*(b + f * 23 - t * 13), 8, 6), (-122, 138, 9, 8), (-150, 158, 8, 7), (-86, 122, 11, 8), (-64, 78, 9, 7), (-98, 154, 7, 7), (22, -14, 9, 8), (-66, -44, 7, 5)):
         for _ in range(n):
@@ -148,8 +149,8 @@ def apply(S, api):
             q = rd.xz(*p); H.append({'x': round(q[0], 2), 'z': round(q[1], 2), 'y': round(max(surface(*p), 2020.0) + .06, 2), 'yaw': round(Q.uniform(-3.1, 3.1), 2), 'clip': Q.choice(['look', 'chat', 'idle', 'chat', 'photo'])})
     S['streetPeople']['here'] = H
     # ---- the procession before the second tunnel; petals that light the way inside it on the second lap, and fall in the square
-    S['procession'] = [{'fromM': CANDLE0 - 225, 'toM': CANDLE0 - 6, 'count': 230, 'poles': .7, 'partM': [60, 28], 'speed': .5, 'lat': [1.0, 3.6], 'side': [4.75, 5.7], 'tops': ['#f3ead8', '#d8327a', '#e8c22e', '#6a3f9a', '#f0901c', '#f7f2e8', '#b0205c', '#2f6a72'], 'bottoms': ['#1e1c20', '#3a2a4a', '#5a2a3a', '#2f3a4a', '#4a2a5a']}]
-    S['petalTrail'] = {'fromM': CANDLE0 + 24, 'toM': round(E) - 2, 'perM': 26, 'wideM': 3.7, 'leadM': 48, 'wakeAt': .93, 'k': 1.0}
+    S['procession'] = [{'fromM': CANDLE0 - 262, 'toM': CANDLE0 - 6, 'count': 640, 'poles': .55, 'partM': [62, 28], 'speed': .5, 'lat': [.75, 2.7], 'side': [3.95, 5.8], 'kerbM': 3.2, 'costumes': {'rows': 3, 'bandAt': [.60], 'giantsAt': [.12, .30, .47, .82], 'altarAt': [.39]}, 'tops': ['#e6d3b0', '#d8327a', '#e8c22e', '#6a3f9a', '#f0901c', '#1e1a22', '#b0205c', '#2f8f8a'], 'bottoms': ['#b0205c', '#6a2a78', '#c8302c', '#1f6f76', '#e6d3b0', '#8a1c3c', '#d8327a', '#2f3f86', '#e07a1c']}]
+    S['petalTrail'] = {'fromM': CANDLE0 + 24, 'toM': round(E) - 2, 'perM': 26, 'wideM': 3.05, 'leadM': 48, 'wakeAt': .93, 'k': 1.0}
     S['petals'] = {'zones': [{'fromM': CANDLE1 + 6, 'toM': round(E), 'k': .8}, {'fromM': 0, 'toM': round(K(110)), 'k': .8}], 'colors': ['#f7a42a', '#f0801c', '#ffc24a'], 'count': 620, 'storm': {'fromM': CANDLE1 - 6, 'toM': round(E), 'count': 1500, 'wind': 3.2, 'from': 'left', 'colors': ['#f7a42a', '#f0801c', '#ffc24a'], 'size': 1.1, 'base': .34, 'calm': .4}}
     # ---- the ravine lights up, seen from the lookout on the second lap: lamps from the square outwards, then rockets over it
     P = []
