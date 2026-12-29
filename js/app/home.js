@@ -55,7 +55,7 @@ export function setView(v) {
 // on a phone the header lies over today's picture until it has scrolled away (css/style.css: the same width)
 const phone = typeof matchMedia === 'function' ? matchMedia('(max-width: 640px)') : { matches: false };
 phone.addEventListener?.('change', () => overPicture());
-function overPicture() { document.querySelector('#setup > header').classList.toggle('over', phone.matches && view === 'home' && scrollY < Math.max(80, $('hubCont').offsetHeight - 70)); }
+function overPicture() { document.querySelector('#setup > header').classList.toggle('over', phone.matches && view === 'home' && (document.querySelector('#hubCont .td-slide:not([inert]) .td-say')?.getBoundingClientRect().top ?? 99) > 72); }   // (or until its words would run under it)
 addEventListener('scroll', overPicture, { passive: true });
 for (const id of ['homeLink', 'backHome']) $(id).addEventListener('click', () => setView('home'));
 $('hub').addEventListener('click', (e) => {

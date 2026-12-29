@@ -4905,6 +4905,13 @@ Second route of the list. One session, no subagents. Scripts: `tools/london/` (g
 - **New, off unless a scene asks:** `iceBreaks`, `groundMesh.abreast` (no land through the walls of steep stacked legs), `iceTongues[].fineM`, `crackK`, `bandK`, `raceDay.kom[].arch: false`. Black-nosed sheep, marmots, broken granite and a cattle grid in `tools/furka/street_kit.py`.
 - Review 22/30 before its fixes, own score 27/30 after them. **Left:** the falling ice stands out little from the wall behind it, the brook at km 4.9 looks a bit flat, 1.2 km without anything large in the ride check (it does not count the walls).
 
+## v1.185.0 — a strip of stamps, the hour under Workouts *(branch `passport-strip-test`, 29 Dec)*
+
+- **The passport on home** is a strip of every country's stamp, the newest first, to swipe (a mouse too) or step through with its arrows, which go round; a stamp opens the book at its page. A new rider's heading: "Tour the World".
+- **Workouts** ends with the velodrome's Hour record, started straight from its card.
+- **The velodrome has a picture** in the rows, the list and the preview.
+- **Fixed** on a phone: scrolling home, the header lay clear over the suggestion's words and button.
+
 ## v1.184.1 — home on a computer in the Routes screen's frame *(branch `home-desktop-test`, 29 Dec)*
 
 The owner: the phone layout is great, the desktop is lacking; keep the padding and details of Routes and Races. From 641 px wide, home, the rider page and Workouts take their 1176 px column, plain header, rounded picture, 16 px gaps, headings, arrows and cards. The phone is unchanged, pixel for pixel.

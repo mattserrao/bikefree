@@ -12,16 +12,18 @@ const { typeOf, shapeOf } = await import('../js/app/workouts-view.js');
 const { parseWorkout } = await import('../js/workout.js');
 const press = (b) => page.bike.ride.dispatchEvent(new CustomEvent('press', { detail: b }));
 
-test('a new rider: something to ride first, then the empty passport and how a stamp is earned; no long climbs', async () => {
+test('a new rider: something to ride first, then the empty passport; no long climbs', async () => {
   await page.until(() => $('homePass'), 6000, 'the passport');
-  assert.deepEqual([...$('homeRows').querySelectorAll('h2')].map((h) => h.textContent), ['Under 30 minutes', 'Ride a country, earn its stamp']);
-  assert.equal($('homeBook').querySelectorAll('.p-stamp.blank').length, 8); assert.match($('homeBook').textContent, /UNITED STATES/);
+  assert.deepEqual([...$('homeRows').querySelectorAll('h2')].map((h) => h.textContent), ['Under 30 minutes', 'Tour the World']);
+  assert.equal($('homeBook').querySelectorAll('.p-stamp.blank').length, 40, 'every country');
+  assert.match($('homeBook').querySelector('button').textContent, /UNITED STATES/);
   const c = $('homeRows').querySelector('.h-card'); c.click();
   assert.ok($('routeDlg').open && $('routeDlg').textContent.includes(c.querySelector('b').textContent)); $('routeDlg').close();
-  $('homeBook').click(); await page.until(() => $('passportDlg').open, 3000, 'the book itself'); $('passportDlg').close();
+  $('homeBook').querySelector('[data-stamp="KE"]').click(); await page.until(() => $('passportDlg').open, 3000, 'the book itself');
+  assert.ok($('passBook').querySelector('[data-pass="KE"]').classList.contains('lit'), 'at that stamp\'s page'); $('passportDlg').close();
 });
 
-test('the open book: the newest stamp first, then places most riders know', () => {
+test('the strip of stamps: the newest stamp first, then places most riders know', () => {
   const c = (code, firstAt = null) => ({ code, name: code, been: !!firstAt, firstAt });
   assert.deepEqual(pageOf([c('AR'), c('FR', 5), c('IT'), c('NO', 9), c('US')]).map((x) => x.code), ['NO', 'FR', 'US', 'IT', 'AR']);
 });
@@ -37,7 +39,7 @@ test('the menu from the handlebars: sideways another ride, down the page, A pres
 
 test('Workouts: a card per type, easy to hard, the test last; a route suggested, another one picked; Ride', async () => {
   doc.querySelector('.hub-mode[data-view="workouts"]').click();
-  assert.deepEqual([...$('wvList').querySelectorAll('b')].map((b) => b.textContent), ['Easy', 'Endurance', 'Sweet spot', 'VO2 max', 'FTP test']);
+  assert.deepEqual([...$('wvList').querySelectorAll('b')].map((b) => b.textContent), ['Easy', 'Endurance', 'Sweet spot', 'VO2 max', 'FTP test', 'Hour record']);
   $('wvList').querySelector('[data-wk="builtin-vo2-5x3"]').click();
   assert.match($('wkDlg').textContent, /50 min\s*5 × 3 min[\s\S]*Las Vegas/);
   $('wkDlg').querySelector('[data-change]').click(); $('wkDlg').querySelector('[data-road="tokyo"]').click();
@@ -67,4 +69,15 @@ test('a workout file finds its type', () => {
   const s = (min, p) => `<SteadyState Duration="${min * 60}" Power="${p}"/>`;
   assert.deepEqual([w(s(40, 0.5)), w(s(60, 0.68)), w(s(20, 0.8)), w(s(20, 0.9)), w(s(8, 1) + s(5, 0.5) + s(8, 1)), w((s(2, 1.2) + s(2, 0.5)).repeat(5))].map(typeOf), ['Easy', 'Endurance', 'Tempo', 'Sweet spot', 'Threshold', 'VO2 max']);
   assert.equal(shapeOf(w(s(8, 1) + s(5, 0.5) + s(8, 1))), '2 × 8 min');
+});
+
+test('Workouts: the Hour record rides the velodrome\'s own hour; the velodrome has its picture wherever it is listed', async () => {
+  $('homeLink').click(); doc.querySelector('.hub-mode[data-view="workouts"]').click();
+  $('wvList').querySelector('[data-wk="hour"]').click();
+  assert.match($('wkDlg').textContent, /Hour record\s*60 min[\s\S]*Velodrome/); assert.equal($('wkDlg').querySelector('[data-change]'), null);
+  $('wkDlg').querySelector('[data-wk-ride]').click();
+  await page.until(() => page.bike.session.trackEvent === 'hour' && !$('rideScreen').hidden && $('loadScreen').hidden, 15000, 'the hour');
+  assert.ok(page.bike.session.route.velodrome); assert.ok(!page.bike.session.workoutOnRoute);
+  const { routeFacts } = await import('../js/app/route-browser.js'); assert.match(routeFacts().find((f) => f.item.velodrome).pic, /velodrome\.webp$/);
+  assert.deepEqual(page.errors.map(String).filter((e) => !/WebGL/.test(e)), []);   // (the arena itself needs a graphics card)
 });

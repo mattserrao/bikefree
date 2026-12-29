@@ -50,21 +50,21 @@ dlg.addEventListener('click', async (e) => {
 document.addEventListener('bf:devices', () => { if (dlg.open && dlg.querySelector('[data-card-ride]')?.hasAttribute('data-pair') === trainer.connected) draw(); });
 
 /** Straight onto the road: from the route's start to a finish line (the whole route, the laps, or the part that fits); with a
- *  `workout`, round and round (or there and back) until the workout ends. */
+ *  `workout`, round and round (or there and back) until the workout ends; `event`: one of the velodrome's (js/velodrome/laps.js). */
 let starting = false, own = null;   // (own: the workout this put on the route, taken off it again once that ride is over)
-document.addEventListener('bf:ride-closed', () => { if (own && !session.hasRide) { if (routeWorkoutNow() === own) setRouteWorkout(null); own = null; } });
-export async function rideNow(x, workout = null) {
+document.addEventListener('bf:ride-closed', () => { if (!session.hasRide && velo.mode === 'event') velo.mode = 'laps'; if (own && !session.hasRide) { if (routeWorkoutNow() === own) setRouteWorkout(null); own = null; } });
+export async function rideNow(x, workout = null, event = null) {
   if (!x || starting) return;
   if (session.hasRide) { (await import('./home.js')).openRoute(x.f.item); toast('A ride is in progress: finish it first, or switch to this route here'); return; }
   starting = true;
   try {
-    setStageContext(null); armRace(false); setRouteWorkout(null); if (x.f.item.velodrome) velo.mode = 'laps';
+    setStageContext(null); armRace(false); setRouteWorkout(null); if (x.f.item.velodrome) velo.mode = event ? 'event' : 'laps'; if (event) velo.event = event;
     setSelectedRouteId(x.f.id); showPane('route');
     await previewSelectedRoute();
     const r = previewRoute;
     if (!r || (r.itemId && r.itemId !== x.f.id)) { toast('That route could not be loaded'); return; }
     const lapM = r.lapM || r.total, p2p = isPointToPoint(r) || !!r.netOpen, laps = x.laps || 1;
-    setRaceStart({ offsetM: 0, laps, lengthM: x.cutM || (p2p ? null : lapM * laps + toLapLine(r, 0)), solo: true });   // (toLapLine: laps end under the route's own gantry)
+    setRaceStart(event ? null : { offsetM: 0, laps, lengthM: x.cutM || (p2p ? null : lapM * laps + toLapLine(r, 0)), solo: true });   // (toLapLine: laps end under the route's own gantry)
     if (workout) setRouteWorkout(own = workout);
     await (await import('./ride-screen.js')).startRide();
   } finally { starting = false; }
