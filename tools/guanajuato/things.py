@@ -193,7 +193,7 @@ def carpet(far):      # a carpet of petals and dyed sawdust laid over the paving
 def field(name, cols, seed):
     @thing(name, reach=480, foot=1)
     def f(far):      # five hedges of flowers: green below, the colour laid over them bloom by bloom
-        m = V(seed); m.quad((-5.3, .05, -2.6), (5.3, .05, -2.6), (5.3, .05, 2.6), (-5.3, .05, 2.6), '#57503a', both=True); X = np.linspace(-5.3, 5.3, 3 if far else 15); U = m.R.uniform
+        m = V(seed); m.quad((-5.3, .05, -2.6), (5.3, .05, -2.6), (5.3, .05, 2.6), (-5.3, .05, 2.6), '#57503a', both=True); X = np.linspace(-5.3, 5.3, 3 if far else 11); U = m.R.uniform
         for i in range(5):
             z = -2.05 + 1.02 * i; H = [.62 if far else U(.40, .74) for _ in X]; Z = [z + (0 if far else U(-.11, .11)) for _ in X]; c0 = cols[i % len(cols)]
             for sg, x_, h_, z_ in ((-1, X[0], H[0], Z[0]), (1, X[-1], H[-1], Z[-1])): m.quad((x_, .02, z_ - .40), (x_, .02, z_ + .40), (x_, h_, z_ + .10), (x_, h_, z_ - .10), '#4a5f2a', both=True)      # (a row's end is shut)
@@ -203,16 +203,16 @@ def field(name, cols, seed):
                     A, B, C, D = (a, .02, u + s * .40), (b, .02, v + s * .40), (b, q * .6, v + s * .36), (a, p * .6, u + s * .36); m.quad(*((B, A, D, C) if s < 0 else (A, B, C, D)), '#4a5f2a' if not far else tint(c, .5))
                     C2, D2 = (b, q, v + s * .10), (a, p, u + s * .10); m.quad(*((C, D, D2, C2) if s < 0 else (D, C, C2, D2)), tint(c, .80 if not far else .95), .03)
                 m.quad((b, q, v - .10), (a, p, u - .10), (a, p, u + .10), (b, q, v + .10), tint(c, .9), .03)
-                for _ in range(0 if far else 9):
+                for _ in range(0 if far else 6):
                     k = U(0, 1); s = U(-1, 1); x = a + (b - a) * k; y = (p + (q - p) * k) * (1.04 - .42 * s * s); w = z + s * .40; r = U(.07, .13); e = np.array((U(-.5, .5), 1, s * 1.3 + U(-.3, .3))); e /= np.hypot(*e[[0, 2]]) + 1; g = np.cross(e, (0, 0, 1)); g = g / np.linalg.norm(g) * r; h = np.cross(e, g); h = h / np.linalg.norm(h) * r; o = np.array((x, y + .03, w)); m.quad(o - g, o - h, o + g, o + h, tint(cols[m.R.integers(len(cols))], U(.86, 1.22)), .05, both=True)
         return m
 @thing('pl_orla', reach=420, foot=1)
 def fringe(far):      # where a field ends: its rows run out in single bushes, each smaller than the last
     m = V(915); U = m.R.uniform
     for i in range(5):
-        for j in range(4 if far else 7):
-            x = -1.2 + (2.9 if far else 1.65) * (j + U(-.3, .3)) * .24 * (1 + .3 * (i % 2)); k = 1 - .62 * max(0, x + 1.2) / 3.2; z = -2.05 + 1.02 * i + U(-.14, .14); r = .34 * k; m.ball(x, r * .75, z, r, tint('#55662c', U(.8, 1.15)), 4 if far else 6)
-            for _ in range(3 if far else 13): a, e = U(0, 6.283), U(.1, 1.5); m.ball(x + r * math.cos(a) * math.cos(e), r * .75 + r * math.sin(e), z + r * math.sin(a) * math.cos(e), (.13 if far else .065) * (.6 + .5 * k), tint(['#d9730e', '#d99a14', '#cf6408'][m.R.integers(3)], U(.85, 1.2)), 4, .04)
+        for j in range(2 if far else 4):
+            x = -1.1 + (1.5 if far else .95) * (j + U(-.25, .25)) * (1 + .15 * (i % 2)); k = 1 - .5 * max(0, x + 1.1) / 3.2; z = -2.05 + 1.02 * i + U(-.14, .14); r = .36 * k; m.ball(x, r * .7, z, r, tint('#c86a12' if j == 0 else '#55662c', U(.85, 1.15)), 4)
+            for _ in range(0 if far else 9): a, e = U(0, 6.283), U(.3, 1.5); q = np.array((math.cos(a) * math.cos(e), math.sin(e), math.sin(a) * math.cos(e))); g = np.cross(q, (0, 0, 1)); g /= np.linalg.norm(g) + 1e-6; h = np.cross(q, g); o = np.array((x, r * .7, z)) + q * r * 1.06; s = U(.07, .12); m.quad(o - g * s, o - h * s, o + g * s, o + h * s, tint(['#d9730e', '#d99a14', '#cf6408'][m.R.integers(3)], U(.85, 1.2)), .05, both=True)
     return m
 @thing('fe_palo', reach=900, foot=1)
 def flowerpole(far):      # a tall pole wound with marigolds: from pair to pair cut paper hangs over the open road
