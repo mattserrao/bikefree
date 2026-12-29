@@ -56,15 +56,28 @@ export class StreetLight {
   ground(heightAt) { const { w, h, c } = this, S = 4; for (let j = 0; j < h; j += S) for (let i = 0; i < w; i += S) { let lit = false; for (let b = 0; b < S && !lit; b++) for (let a = 0; a < S; a++) if (this.buf[(Math.min(h - 1, j + b) * w + Math.min(w - 1, i + a)) * 3] > .004) { lit = true; break; } const y = lit ? heightAt(this.x0 + (i + S / 2) * c, this.z0 + (j + S / 2) * c) : 0, v = Math.max(0, Math.min(255, Math.round((Number.isFinite(y) ? y - this.y0 : 0) * 255 / this.high))); for (let b = 0; b < S; b++) for (let a = 0; a < S; a++) if (j + b < h && i + a < w) this.y[(j + b) * w + i + a] = v; } }
   bake() {
     const { w, h, buf } = this, d = new Uint8Array(w * h * 4); for (let i = 0; i < w * h; i++) { for (let k = 0; k < 3; k++) d[i * 4 + k] = Math.round(Math.sqrt(Math.min(1, buf[i * 3 + k] / MAX)) * 255); d[i * 4 + 3] = this.y[i]; }
-    const t = this.tex = new THREE.DataTexture(d, w, h, THREE.RGBAFormat); t.magFilter = t.minFilter = THREE.LinearFilter; t.generateMipmaps = false; t.needsUpdate = true; this.u.uSlMap.value = t; this.buf = null; return this;
+    const t = this.tex = new THREE.DataTexture(d, w, h, THREE.RGBAFormat); t.magFilter = t.minFilter = THREE.LinearFilter; t.generateMipmaps = false; t.needsUpdate = true; this.u.uSlMap.value = t; this.buf = null; if (this.roofD) this._two(); return this;
   }
   /** how much light falls at a spot (for a check): its brightest channel */
   at(x, z) { const i = Math.floor((x - this.x0) / this.c), j = Math.floor((z - this.z0) / this.c); if (!this.tex || i < 0 || j < 0 || i >= this.w || j >= this.h) return 0; const d = this.tex.image.data, o = (j * this.w + i) * 4; return (Math.max(d[o], d[o + 1], d[o + 2]) / 255) ** 2 * MAX; }
 
+  /** [chicago polish, 29 Dec 2026] What hangs over a street and keeps the sky from it (scene cityBlocks.roof: [{ path: [[lat, lon, y of its underside], …], halfM: 5, softM: 6, dark: .5 (what it takes from everything beneath) }], a railway on posts): the road, the walls, the people under it stand in its
+   *  shade, what glows does not. One small picture from above, read where the lamps' light is. (list: its paths in the world's x, z) */
+  roof(list) {
+    const { w, h, c } = this, d = new Uint8Array(w * h * 2); for (const q of list) { const half = q.halfM ?? 5, soft = q.softM ?? 6, R = half + soft, P = q.path; for (let n = 0; n + 1 < P.length; n++) { const [ax, az, ay] = P[n], [bx, bz, by] = P[n + 1], L2 = (bx - ax) ** 2 + (bz - az) ** 2 || 1; for (let j = Math.max(0, Math.floor((Math.min(az, bz) - R - this.z0) / c)); j <= Math.min(h - 1, (Math.max(az, bz) + R - this.z0) / c); j++) for (let i = Math.max(0, Math.floor((Math.min(ax, bx) - R - this.x0) / c)); i <= Math.min(w - 1, (Math.max(ax, bx) + R - this.x0) / c); i++) { const x = this.x0 + (i + .5) * c, z = this.z0 + (j + .5) * c, t = Math.max(0, Math.min(1, ((x - ax) * (bx - ax) + (z - az) * (bz - az)) / L2)), e = Math.hypot(x - ax - (bx - ax) * t, z - az - (bz - az) * t), k = Math.max(0, Math.min(1, (R - e) / soft)), v = k * k * (3 - 2 * k) * (q.dark ?? .5), o = (j * w + i) * 2; if (v * 255 > d[o]) d[o] = v * 255; if (e < R) d[o + 1] = Math.max(d[o + 1], Math.min(255, (ay + (by - ay) * t - this.y0) * 255 / this.high)); } } }
+    this.roofD = d; this.u.uSlTwo = { value: null }; if (this.tex) this._two();
+  }
+  /** The lamps' light and the roof's shade in one picture, one above the other: a street's shader already reads as many pictures as an Apple GPU gives it (16), and one more leaves the whole road undrawn there. */
+  _two() {
+    const { w, h } = this, L = this.tex.image.data, d = new Uint8Array(w * h * 8); d.set(L); for (let i = 0, o = w * h * 4; i < w * h; i++, o += 4) { d[o] = this.roofD[i * 2]; d[o + 1] = this.roofD[i * 2 + 1]; }
+    const t = this.twoT = new THREE.DataTexture(d, w, h * 2, THREE.RGBAFormat); t.magFilter = t.minFilter = THREE.LinearFilter; t.generateMipmaps = false; t.needsUpdate = true; this.u.uSlTwo.value = t;
+  }
   _patch(m, key, body) {
+    if (this.roofD) { key += '-roof'; body = `{ vec3 rfP = ${WORLD}, rfN = (vec4(normal, 0.) * viewMatrix).xyz; vec2 rf = texture2D(uSlMap, vec2(0., .5) + vec2(1., .5) * clamp((rfP.xz + rfN.xz * 1.5 - uSlBox.xy) * uSlBox.zw, .001, .999)).rg; float rfK = rf.x * smoothstep(1.2, -1.6, rfP.y - (rf.y * uSlH + uSlY)); outgoingLight = totalEmissiveRadiance + (outgoingLight - totalEmissiveRadiance) * (1. - rfK); }\n${body}`; }
     if (!m || this.done.has(m) || !(m.isMeshStandardMaterial || m.isMeshLambertMaterial || m.isMeshPhongMaterial)) return; this.done.add(m); this.mats.push(m);
     const prev = m.onBeforeCompile, pk = m.customProgramCacheKey;
-    m.onBeforeCompile = (s, r) => { prev?.call(m, s, r); Object.assign(s.uniforms, this.u); s.fragmentShader = s.fragmentShader.replace(anchor('#include <common>'), `#include <common>\n${this.fx ? GLSL.replace('return vec4(t.rgb * t.rgb', 'vec2 fq = (w - uSlFx.xy) * uSlFx.z; float fp = max(0., 1. - dot(fq, fq)); return vec4(vec3(1.9, 1.32, .72) * fp * fp * uSlFx.w * uSlK + t.rgb * t.rgb').replace('uniform float uSlK;', 'uniform float uSlK; uniform vec4 uSlFx; uniform vec3 uSlSky;') : GLSL}`).replace(anchor('#include <opaque_fragment>'), `${body}${this.fx ? '\noutgoingLight += diffuseColor.rgb * uSlSky * .55;' : ''}\n#include <opaque_fragment>`); };
+    const glsl = this.roofD ? GLSL.replace('texture2D(uSlMap, u)', 'texture2D(uSlMap, vec2(u.x, clamp(u.y, .0005, .9995) * .5))') : GLSL;
+    m.onBeforeCompile = (s, r) => { prev?.call(m, s, r); Object.assign(s.uniforms, this.u, this.roofD ? { uSlMap: this.u.uSlTwo } : null); s.fragmentShader = s.fragmentShader.replace(anchor('#include <common>'), `#include <common>\n${this.fx ? glsl.replace('return vec4(t.rgb * t.rgb', 'vec2 fq = (w - uSlFx.xy) * uSlFx.z; float fp = max(0., 1. - dot(fq, fq)); return vec4(vec3(1.9, 1.32, .72) * fp * fp * uSlFx.w * uSlK + t.rgb * t.rgb').replace('uniform float uSlK;', 'uniform float uSlK; uniform vec4 uSlFx; uniform vec3 uSlSky;') : glsl}`).replace(anchor('#include <opaque_fragment>'), `${body}${this.fx ? '\noutgoingLight += diffuseColor.rgb * uSlSky * .55;' : ''}\n#include <opaque_fragment>`); };
     m.customProgramCacheKey = () => `${pk.call(m)}|sl-${key}${this.fx ? '-fx' : ''}`; m.needsUpdate = true;
   }
   /** Everything lit under an object: walls, cars, people, trees. */
@@ -104,5 +117,5 @@ export class StreetLight {
         outgoingLight += s * uSlWet * (.02 + .17 * slF) * (.25 + 1.15 * pud); } }`);
     const prev = m.onBeforeCompile; m.onBeforeCompile = (s, r) => { prev.call(m, s, r); s.fragmentShader = s.fragmentShader.replace('uniform float uSlK;', 'uniform float uSlK; uniform float uSlWet;\n' + HASH_GLSL); };
   }
-  dispose() { this.tex?.dispose(); }
+  dispose() { this.tex?.dispose(); this.twoT?.dispose(); }
 }

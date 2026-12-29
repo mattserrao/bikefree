@@ -1373,6 +1373,24 @@ export const MAPS = {
       return [...A, ...japanStage(ctx, 'Las Vegas', 'Ride the Desert Lights Criterium to the line'), ...standardAchievements(ctx, { name: 'Las Vegas', ride: 25, total: [100, 500], firstKom: 'First climber’s prize', allSprints: 'Fastest under the lights' })];
     },
   },
+  // [chicago, 28 Dec 2026] level from end to end, so no timed climb (the kit hangs on -stage, -bridge: js/kit/catalog.js)
+  chicago: {
+    kind: 'scene', name: 'Chicago', banner: US,
+    climbs: [],
+    sprints: [{ name: 'The open Drive', sub: 'Between the park and the lake, the storm behind you', a: 1880, b: 3160, lengthM: 1000, maxAvg: 2 }, { name: 'Michigan Avenue', sub: 'The long wall of lights', a: 14800, b: 15680, lengthM: 700, maxAvg: 2 }],
+    achievements(ctx) {
+      const A = [], { sets } = ctx, at = (i, n, m, r = 60) => ctx.atPoint(i, n, m, r);
+      sets.bridge = [at('bridge', 'The Franklin Street bridge', 12690)];
+      sets.bridges = [at('mouth', 'The bridge at the river’s mouth', 3274), at('wells', 'The Wells Street bridge', 7975), at('franklin', 'The Franklin Street bridge', 12690), at('michigan', 'The Michigan Avenue bridge', 14700)];
+      sets.sights = [at('planetarium', 'The planetarium', 30), at('pier', 'The pier and its wheel', 3500, 80), at('starling', 'The Starling', 10372), at('lower', 'The lower road', 11690), at('river', 'The river at sunset', 12250), at('towers', 'The two towers', 14545), at('fountain', 'Buckingham Fountain', 16640)];
+      sets.finds = [at('bass', 'The bass player under the tracks', 8378, 45), at('pigeons', 'The pigeon man', 9325, 45), at('door', 'The stage door', 10402, 45), at('heron', 'The heron on its post', 12112, 45)];
+      A.push({ id: 'bridge', name: 'Just in time', description: 'Cross the river as the bridge comes down', icon: 'landmark', criteria: visit('bridge') });
+      A.push({ id: 'bridges', name: 'Four bridges', description: 'Ride over all four of the city’s river bridges in one evening', icon: 'landmark', criteria: visit('bridges') });
+      A.push({ id: 'sights', name: 'Lake to Fountain', description: 'From the planetarium past the pier, the Starling, the lower road, the river and the two towers to the fountain', icon: 'landmark', criteria: visit('sights') });
+      A.push({ id: 'finds', name: 'Street life', description: 'Pass the bass player, the pigeon man, the stage door and the heron', icon: 'landmark', criteria: visit('finds') });
+      return [...A, ...japanStage(ctx, 'Buckingham Fountain', 'Ride the Lake to Fountain race to the line'), ...standardAchievements(ctx, { name: 'Chicago', ride: 15, total: [100, 500], firstKom: 'First climber’s prize', allSprints: 'Windy city sprinter' })];
+    },
+  },
   // [monza, 28 Dec 2026] no timed climb: the wood lies level (the kit hangs on -stage, -lamps: js/kit/catalog.js)
   monza: {
     kind: 'scene', name: 'Monza', banner: IT,

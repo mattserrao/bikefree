@@ -9554,5 +9554,18 @@
   "wideDeg": 12,
   "easeM": 60
  }
-]
+],
+ "chicago": [
+  {"name": "The skyline across the harbour", "fromM": 260, "toM": 640, "lat": 41.884461, "lon": -87.633222, "topM": 200, "maxDeg": 42, "backM": 5, "liftM": 2.6, "wideDeg": 4, "easeM": 45},
+  {"name": "The pier and its wheel", "fromM": 3380, "toM": 3600, "lat": 41.891953, "lon": -87.60857, "topM": 60, "maxDeg": 40, "backM": 5, "liftM": 2.6, "wideDeg": 4, "easeM": 45},
+  {"name": "The bass player", "fromM": 8332, "toM": 8368, "lat": 41.883901, "lon": -87.633973, "topM": 2, "maxDeg": 16, "backM": 0, "liftM": 0, "wideDeg": -8, "easeM": 22},
+  {"name": "The pigeon man", "fromM": 9280, "toM": 9314, "lat": 41.876949, "lon": -87.631635, "topM": 2, "maxDeg": 16, "backM": 0, "liftM": 0, "wideDeg": -8, "easeM": 22},
+  {"name": "The Starling", "fromM": 10296, "toM": 10352, "lat": 41.882161, "lon": -87.62562, "topM": 30, "maxDeg": 24, "backM": 2, "liftM": 0.5, "wideDeg": 4, "easeM": 26},
+  {"name": "The heron", "fromM": 12062, "toM": 12100, "lat": 41.88712, "lon": -87.629062, "topM": 5, "maxDeg": 17, "backM": 0, "liftM": 0, "wideDeg": -16, "easeM": 20},
+  {"name": "The river at sunset", "fromM": 12126, "toM": 12330, "lat": 41.887659, "lon": -87.63286, "topM": 30, "maxDeg": 13, "backM": 5, "liftM": 2.6, "wideDeg": 4, "easeM": 45},
+  {"name": "The river from the raised bridge", "fromM": 12650, "toM": 12735, "lat": 41.887461, "lon": -87.643719, "topM": 20, "maxDeg": 42, "backM": 5, "liftM": 2.6, "wideDeg": 4, "easeM": 30},
+  {"name": "The two towers", "fromM": 14255, "toM": 14400, "lat": 41.889959, "lon": -87.624365, "topM": 118, "maxDeg": 10, "backM": 9, "liftM": 0.6, "wideDeg": 14, "easeM": 45},
+  {"name": "The river by night", "fromM": 14650, "toM": 14745, "lat": 41.887659, "lon": -87.630446, "topM": 95, "maxDeg": 42, "backM": 5, "liftM": 2.6, "wideDeg": 4, "easeM": 30},
+  {"name": "Buckingham Fountain", "fromM": 16500, "toM": 16800, "lat": 41.875801, "lon": -87.618983, "topM": 26, "maxDeg": 84, "backM": 6, "liftM": 3.6, "wideDeg": 4, "easeM": 34}
+ ]
 }

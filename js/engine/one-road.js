@@ -8,6 +8,7 @@
 import * as THREE from '../../vendor/three.js';
 import { G } from './lit.js';
 import { rider } from '../world/toolbox/core/ride-spot.js';
+import { inlayUniforms, inlayKey, inlayPars, inlayGLSL } from './road-inlay.js';
 
 rider.eye = G.uCam;
 
@@ -19,9 +20,9 @@ export function laid(scene, lap) {
   if (Z.length > 1 && a[0] <= .5 && b[1] >= lap - 1.5) { Z.shift(); b[1] = lap + a[1]; } return Z.slice(0, MAX);
 }
 let dampAt = 0, dampS = null;
-function wetness(scene) { const L = scene.road.damp, now = performance.now(); if (now - dampAt > 200 || dampS == null) { dampAt = now; const p = G.uRider.value, q = p.x || p.z ? rider.road?.(p.x, p.z) : null; if (q) dampS = q.s; } const s = dampS ?? L[0][0]; let i = 0; while (i < L.length && L[i][0] < s) i++; if (!i) return L[0][1]; if (i === L.length) return L.at(-1)[1]; const [a, u] = L[i - 1], [b, v] = L[i]; return u + (v - u) * (s - a) / (b - a || 1); }
+export function wetness(scene) { const L = scene.road.damp, now = performance.now(); if (now - dampAt > 200 || dampS == null) { dampAt = now; const p = G.uRider.value, q = p.x || p.z ? rider.road?.(p.x, p.z) : null; if (q) dampS = q.s; } const s = dampS ?? L[0][0]; let i = 0; while (i < L.length && L[i][0] < s) i++; if (!i) return L[0][1]; if (i === L.length) return L.at(-1)[1]; const [a, u] = L[i - 1], [b, v] = L[i]; return u + (v - u) * (s - a) / (b - a || 1); }
 export function oneUniforms(scene, lap) { if (scene.road.summer && rider.lap) lap = rider.lap;   // (the route's own list runs the lap twice: the stone goes on over the line)
-  const Z = laid(scene, lap); return { uLaid: { value: Array.from({ length: MAX }, (_, i) => new THREE.Vector4(...(Z[i] || [-99, -98, 1]), 0)) }, uLap: { value: lap }, uDamp: Array.isArray(scene.road.damp) ? { get value() { return wetness(scene); } } : { value: scene.road.damp ?? 0 }, uDry: { value: scene.road.summer ? 1 : 0 }, uSett: { value: new THREE.Vector4(...(scene.road.sett || [.29, .185]), scene.road.arch || 0, scene.road.wear || 0) }, uSettR: { value: scene.road.settRough || 0 }, ...(scene.road.rubber ? { uRub: { value: rubberTexture(scene, lap) } } : {}) }; }
+  const Z = laid(scene, lap); return { uLaid: { value: Array.from({ length: MAX }, (_, i) => new THREE.Vector4(...(Z[i] || [-99, -98, 1]), 0)) }, uLap: { value: lap }, uDamp: Array.isArray(scene.road.damp) ? { get value() { return wetness(scene); } } : { value: scene.road.damp ?? 0 }, uDry: { value: scene.road.summer ? 1 : 0 }, uSett: { value: new THREE.Vector4(...(scene.road.sett || [.29, .185]), scene.road.arch || 0, scene.road.wear || 0) }, uSettR: { value: scene.road.settRough || 0 }, ...(scene.road.rubber ? { uRub: { value: rubberTexture(scene, lap) } } : {}), ...(scene.road.inlay ? inlayUniforms(scene, lap) : {}) }; }
 const rubberKept = new WeakMap(), rubberTexture = (scene, lap) => { let t = rubberKept.get(scene.road.rubber); if (!t) { const m = rubberMap(scene.road.rubber, lap); t = new THREE.DataTexture(Uint16Array.from(m.data, (v) => THREE.DataUtils.toHalfFloat(v)), m.w, m.h, THREE.RGBAFormat, THREE.HalfFloatType); t.wrapS = THREE.RepeatWrapping; t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; rubberKept.set(scene.road.rubber, t); } return t; };
 export const ONE_PARS = /* glsl */`uniform vec4 uLaid[${MAX}]; uniform float uLap, uDamp, uDry, uSettR; uniform vec4 uSett;
 #ifndef BF_DAMP
@@ -83,7 +84,7 @@ const PAVE = (k) => /* glsl */`c *= .94 + .12 * nl.r;
       c *= mix(1., .58 + .84 * lum2, far * .85 * K) * mix(1., .74 + .52 * lum, (.35 + .65 * far) * K); c *= 1. - .24 * rut * K; c = mix(c, vec3(.150, .112, .074) * (.75 + .5 * ns.r), dirt * .80 * K); c = mix(c, vec3(.085, .108, .038) * (.7 + .6 * lum), grass * .55 * K);
       pvPool = K * smoothstep(.30, .55, uDamp) * smoothstep(.560, .600, texture2D(uNoise, p / 9.1 + .37).g * .52 + nz.r * .30 + nf.b * .12 + ns.r * .06 + .035 * rut - .05 * crown); c = mix(c, vec3(.040, .036, .030), pvPool * .80); }
 `;
-export const oneKey = (scene) => (scene?.road?.rubber ? '-rubber' : '') + (scene?.road?.marble ? `-marble${scene.road.marble > 1 ? 'matt' : ''}${scene.road.ashlar ? `-ashlar${scene.road.ashlar}` : ''}` : '') + (scene?.road?.pave ? `-pave${scene.road.pave}` : '') + coloured(scene);
+export const oneKey = (scene) => inlayKey(scene) + (scene?.road?.rubber ? '-rubber' : '') + (scene?.road?.marble ? `-marble${scene.road.marble > 1 ? 'matt' : ''}${scene.road.ashlar ? `-ashlar${scene.road.ashlar}` : ''}` : '') + (scene?.road?.pave ? `-pave${scene.road.pave}` : '') + coloured(scene);
 const coloured = (scene) => own(scene).length ? `-c${JSON.stringify(own(scene)).replace(/[^\w]/g, '')}` : '';
 /** [monaco polish, 28 Dec 2026] "rubber": { "marks": [[from, to, where it begins (m right of the middle), where it ends, how black 0–1], …], "line": [[metre, m right of the middle, how dark 0–1], …] } — a race course's asphalt: pairs of black tyre marks that swell and run out, and the line everybody takes, polished and dark. Part of the road itself, so that it lies under the wet and mirrors as the rest does. At most three marks side by side at one metre. */
 export function rubberMap(R, lap, W = Math.min(4096, Math.ceil(lap))) {
@@ -94,6 +95,7 @@ export function rubberMap(R, lap, W = Math.min(4096, Math.ceil(lap))) {
 }
 const RUB_PARS = `uniform sampler2D uRub; float rubAt(float d, vec2 m, float w){ float g = abs(abs(d - m.x) - .62); return m.y * (1. - smoothstep(.055 + w * .2, .125 + w, g)); }\n`, RUB = `{ vec4 ra = texture2D(uRub, vec2(s / uLap, .25)), rb = texture2D(uRub, vec2(s / uLap, .75)); float w = min(px, .3), k = max(max(rubAt(d, ra.xy, w), rubAt(d, ra.zw, w)), rubAt(d, rb.xy, w)) * (.62 + .5 * ns.r) * (.7 + .5 * nf.g), ln = rb.w * exp(-pow((d - rb.z) / 1.25, 2.)) * (.75 + .5 * nl.g); c *= 1. - .62 * min(1., k); c *= 1. - .34 * ln; r = mix(r, r * .82, min(1., ln + k * .6)); n *= 1. - .35 * min(1., ln + k); }`;
 export function onePars(scene) {
+  if (scene?.road?.inlay) { const p = onePars({ road: { ...scene.road, inlay: null } }), a = '  // what the plough left: grey slush', b = 'float oneTrack(float d){'; if (!p.includes(a) || !p.includes(b)) throw new Error('one-road: the plough\'s line has moved'); return p.replace(a, inlayGLSL(scene) + a).replace(b, inlayPars(scene) + b); }      // [chicago polish] rails, slabs, bands and words (road-inlay.js)
   if (scene?.road?.rubber) { const p = onePars({ road: { ...scene.road, rubber: null } }), a = '/*rubber*/', b = 'float oneTrack(float d){'; if (!p.includes(a) || !p.includes(b)) throw new Error('one-road: the damp line has moved'); return p.replace(a, RUB).replace(b, RUB_PARS + b); }
   if (scene?.road?.marble) { if (!ONE_PARS.includes(SETT_END)) throw new Error('one-road: the setts have moved'); return ONE_PARS.replace(SETT_END, MARBLE + (scene.road.ashlar ? ASHLAR(scene.road.ashlar) : '')).replace('r = .74; o = 1.', `n = mN; r = ${scene.road.marble > 1 ? '.68' : '.50'}; o = 1.`); }
   if (scene?.road?.pave) { const end = 'n *= 1. - .3 * damp;'; if (!ONE_PARS.includes(SETT_END) || !ONE_PARS.includes(end)) throw new Error('one-road: the setts have moved'); return onePars({ road: { colour: own(scene) } }).replace(SETT_END, PAVE(scene.road.pave)).replace(end, `${end} r = mix(r, .045, pvPool); n *= 1. - .97 * pvPool; o = mix(o, 1., pvPool); damp = max(damp, pvPool);`); }
