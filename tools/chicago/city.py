@@ -179,7 +179,7 @@ def lay():
         x, y = R5.uniform(-190, 420), R5.uniform(1350, 2160); q = Point(x, y)
         if ways.SAND.buffer(-3).contains(q) and ground(x, y) > .4 and ROAD.distance(q) > 17 and not any(math.hypot(x - o['p'][0], y - o['p'][1]) < 7.5 for o in ITEMS if o['asset'][:3] == 'bh_'): put(f'bh_umb{i % 3}', (x, y), (math.sin(i), math.cos(i)), ground(x, y) + .08)
     # ---- the finds
-    beside('fd_bass', 8377, 5.75, scale=1.5); beside('fd_bench', 9325, -6.2, scale=1.4)      # half way between two posts of the railway, near the kerb: seen from far down the street; beside('fd_door', 10398, front(10398, 1) - .6)
+    beside('fd_bass', 8377, 6.4, scale=1.5); beside('fd_bench', 9325, -6.2, scale=1.4)      # half way between two posts of the railway, near the kerb: seen from far down the street; beside('fd_door', 10398, front(10398, 1) - .6)
     m = 12112; put('fd_heron', off(m, ways.bank(m) + 1.5), -rd.right(m), height(m) - 2.6, scale=2.1)
     # ---- keepers' houses at the bridges
     a, b = ways.DECK['michigan']; w = ways.half(MBRIDGE) + ways.walk(MBRIDGE, 1) + 3.7
