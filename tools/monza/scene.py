@@ -35,10 +35,8 @@ def dress(S):
     S['qcAccept'] = [{'check': c, 'fromM': 0, 'toM': E, 'why': 'a banked track carried by models over a level bed (js/world/toolbox/roadside/banked-track.js, tools/monza/ground.py): looked at from the saddle and from above'} for c in ('verge-step', 'verge-wall', 'mesh-coarse', 'road-floating')]
     S['place'] = []; S['boards'] = []; S['streetFurniture'] = False; S['placeLodM'] = [105, 600]
     S['finishView'] = {**{k: v for k, v in FINISH_VIEW.items() if k != 'viewDeg'}, 'bearingDeg': 12, 'side': 'left', 'pushM': -20, 'liftM': 8}; S['preview'] = {'positionM': round(m(6600)), 'camera': 'chase'}
-    S['company'] = 4
-    N, U = S['bankedTrack']; S['lanternWalk'] = {'groups': [{'crest': 0, 'fromM': N['fromM'] + 70, 'toM': N['toM'] - 70, 'everyM': 2.3, 'wakeM': round(E + N['fromM'] - 260), 'aheadM': 190, 'early': .10, 'earlyM': round(E + 2400)}, {'crest': 1, 'fromM': U['fromM'] + 70, 'toM': U['toM'] - 70, 'everyM': 2.3, 'wakeM': round(E + 7450), 'aheadM': 1900, 'early': .16, 'earlyM': round(E + 3900)}]}
     api = dict(END=E)
-    for part in ('road', 'wood', 'city', 'life'):
+    for part in ('road', 'city', 'wood', 'life'):
         try: q = importlib.import_module(f'monza.{part}')
         except ModuleNotFoundError as e:
             if part in str(e): continue
