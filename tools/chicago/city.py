@@ -77,7 +77,7 @@ def lay():
     m = 10372; sight('sg_theatre', off(m, front(m, 1) + .1), -rd.right(m), y=height(m) + T_)
     p = off(2, 0) - way(2) * 84; put('sg_planetarium', p, way(2), 4.3); G.add(Point(*p).buffer(30))
     sight('sg_mart', (-1098, 346), (0, -1), .82, y=8.2); m = find(-192, -560, MICHLAKE2, CONGRESS); sight('sg_museum', off(m, -front(m, -1) - 14), rd.right(m), y=height(m) + .12, grow=6)
-    put('sg_fountain', plan.FOUNTAIN, (0, 1), 5.15); G.add(Point(*plan.FOUNTAIN).buffer(100)); from .scene import HERO; sight('sk_meridian', HERO, (0, 1), y=5.8, grow=3)
+    put('sg_fountain', plan.FOUNTAIN, (0, 1), 5.15); G.add(Point(*plan.FOUNTAIN).buffer(100)); from .scene import HERO; sight('sk_meridian', HERO, (0, 1), 1.22, y=5.8, grow=3)
     # ---- the lake
     put('lk_pierhead', (752, 774), (-1, 0), 2.25); [put('lk_pierhall', (905 + 104 * i, 774), (0, -1), 2.25) for i in range(5) if i != 2]; put('lk_pierdome', (1492, 774), (-1, 0), 2.25); put('lk_wheelfoot', (1113, 774), (0, -1), 2.25); put('lk_light', (1240, 562), (-1, 0), 2.2); m = 4300; put('lk_beachhouse', off(m, 34), -rd.right(m), max(1.7, ground(*off(m, 34))) + .1)
     # ---- the houses, stretch by stretch: each has its own kind
