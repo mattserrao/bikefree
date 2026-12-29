@@ -4211,6 +4211,7 @@
 "why": "finish"
 }
 ],
+"monza": [{"atM": 60, "why": "start"}, {"atM": 700, "why": "between"}, {"atM": 1080, "why": "a sight"}, {"atM": 1690, "why": "between"}, {"atM": 2370, "why": "a sight"}, {"atM": 3060, "why": "a sight"}, {"atM": 4120, "why": "a sight"}, {"atM": 4900, "why": "between"}, {"atM": 6300, "why": "a sight"}, {"atM": 7600, "why": "between"}, {"atM": 8600, "why": "a sight"}, {"atM": 9800, "why": "finish"}],
 "lasvegas": [
  {
   "atM": 60,
@@ -4250,6 +4251,102 @@
  },
  {
   "atM": 6150,
+  "why": "finish"
+ }
+],
+"guanajuato": [
+ {
+  "atM": 60,
+  "why": "start"
+ },
+ {
+  "atM": 480,
+  "why": "street"
+ },
+ {
+  "atM": 860,
+  "why": "first sunk street"
+ },
+ {
+  "atM": 1240,
+  "why": "red vault"
+ },
+ {
+  "atM": 1900,
+  "why": "market"
+ },
+ {
+  "atM": 2640,
+  "why": "climb"
+ },
+ {
+  "atM": 3060,
+  "why": "lookout"
+ },
+ {
+  "atM": 3600,
+  "why": "fields and church"
+ },
+ {
+  "atM": 4300,
+  "why": "mine"
+ },
+ {
+  "atM": 5300,
+  "why": "lake"
+ },
+ {
+  "atM": 6050,
+  "why": "gardens"
+ },
+ {
+  "atM": 7600,
+  "why": "procession"
+ },
+ {
+  "atM": 8300,
+  "why": "tunnel of candles"
+ },
+ {
+  "atM": 8445,
+  "why": "finish"
+ }
+],
+"monaco": [
+ {
+  "atM": 60,
+  "why": "start"
+ },
+ {
+  "atM": 460,
+  "why": "between"
+ },
+ {
+  "atM": 870,
+  "why": "between"
+ },
+ {
+  "atM": 1270,
+  "why": "between"
+ },
+ {
+  "atM": 1680,
+  "why": "emptiest stretch"
+ },
+ {
+  "atM": 2040,
+  "why": "between"
+ },
+ {
+  "atM": 2400,
+  "why": "between"
+ },
+ {
+  "atM": 2760,
+  "why": "between"
+ },
+ {
+  "atM": 3120,
   "why": "finish"
  }
 ],
@@ -4308,44 +4405,6 @@
  },
  {
   "atM": 16570,
-  "why": "finish"
- }
-],
-"monaco": [
- {
-  "atM": 60,
-  "why": "start"
- },
- {
-  "atM": 460,
-  "why": "between"
- },
- {
-  "atM": 870,
-  "why": "between"
- },
- {
-  "atM": 1270,
-  "why": "between"
- },
- {
-  "atM": 1680,
-  "why": "emptiest stretch"
- },
- {
-  "atM": 2040,
-  "why": "between"
- },
- {
-  "atM": 2400,
-  "why": "between"
- },
- {
-  "atM": 2760,
-  "why": "between"
- },
- {
-  "atM": 3120,
   "why": "finish"
  }
 ]

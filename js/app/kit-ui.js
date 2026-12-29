@@ -132,6 +132,7 @@ export function swatchCss(it) {
     case 'hairpins': return `repeating-linear-gradient(24deg, ${p} 0 2px, transparent 2px 9px), repeating-linear-gradient(-24deg, transparent 0 4.5px, ${q} 4.5px 6px, transparent 6px 9px), ${a}`;   // [iconic]
     case 'zellige': return `radial-gradient(circle, ${q} 2px, transparent 2.5px) 0 0 / 14px 14px, conic-gradient(from 22.5deg at 50% 50%, ${p} 0 45deg, #2f7a52 45deg 90deg, ${p} 90deg 135deg, #2f7a52 135deg 180deg, ${p} 180deg 225deg, #2f7a52 225deg 270deg, ${p} 270deg 315deg, #2f7a52 315deg) 0 0 / 14px 14px, ${a}`;   // [morocco]
     case 'storm': return `${svgUrl(`<path d='M36 2 L22 21 L31 21 L25 38 L43 16 L33 16 Z' fill='${p}' stroke='${q}' stroke-width='1'/>`)}, linear-gradient(${a}, ${it.b})`;   // [olympus treatment]
+    case 'chequer': return `linear-gradient(transparent 39%, ${p} 39% 41%, ${q} 41% 57%, ${p} 57% 59%, transparent 59%), linear-gradient(transparent, ${a} 36% 62%, transparent), repeating-conic-gradient(${p} 0 25%, ${a} 0 50%) 0 0 / 12px 12px`;   // [circuits]
     case 'aguayo': return `repeating-linear-gradient(${q} 0 8px, ${a} 8px 10px, ${p} 10px 12px, ${a} 12px 14px, ${p} 14px 21px, ${a} 21px 23px, ${q} 23px 25px, ${a} 25px 29px)`;   // [peru-bolivia]
     default: return a;
   }

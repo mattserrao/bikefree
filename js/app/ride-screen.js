@@ -65,6 +65,7 @@ async function startRide() {
     pacer.suspended = !!wk;
     if (wk) {
       plan = null;   // (no finish line: the ride ends with the workout)
+      session.trackEvent = null;
       if (!sameAsCurrent()) {
         session.setRouteWorkout(previewRoute, startM, wk);
         log('app', `Workout on a route: ${wk.name} (${fmtTime(wk.duration)}, FTP ${settings.ftp} W) on ${previewRoute.name}`, 'ok');
@@ -138,7 +139,7 @@ function beginLoad(plan) {
   loadBg(true);
   $('loadAnyway').hidden = true;
   $('loadNote').classList.remove('warn');
-  $('loadNote').textContent = 'The clock starts on your first pedal stroke once the route is ready.';
+  $('loadNote').textContent = session.standing ? 'Pedal when you\'re ready: 3, 2, 1, then the hour runs without a stop.' : 'The clock starts on your first pedal stroke once the route is ready.';
   $('loadPic').hidden = true;
   $('loadSteps').innerHTML = '';
   setLoadInfo(run, session.mode === 'route' ? session.route : null);

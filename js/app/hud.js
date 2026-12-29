@@ -12,6 +12,7 @@ import {
 import { pausedByUser, renderStart } from './route-options.js';
 import { pacer, stepPacer, pacerGap, fmtGap } from './pacer-ui.js';
 import { onRideScreen, loadRun, holdForWorld, renderMinimap, world } from './ride-screen.js';
+import { velo } from './velo-choice.js';
 import { segmentBands, segmentOnArm } from './segments-ui.js';   // ([menu review] the timed segments on the ride's profile)
 
 // ---------- Ride HUD ----------
@@ -89,7 +90,9 @@ let lastGear = session.gear;
 function renderHud() {
   if (!onRideScreen) return;
   const kph = session.speedMps * 3.6;
-  $('hTime').textContent = fmtTime(session.movingS);
+  const hour = velo.hour;   // [hour record] its clock counts down here too
+  $('hTime').textContent = hour ? hour.clock : fmtTime(session.movingS);
+  const tl = $('hTime').nextElementSibling; if (tl && tl.textContent !== (hour ? 'left' : 'time')) tl.textContent = hour ? 'left' : 'time';
   $('hDist').textContent = fmtDist(session.distanceM, session.distanceM < 16000 ? 2 : 1);
   $('hDistU').textContent = distUnit();
   $('hSpeed').textContent = (imperial() ? kph * MI_PER_KM : kph).toFixed(1);
@@ -142,6 +145,13 @@ function renderHud() {
       showRow(2, `${Math.round(avg)} W`, 'test average');
       showRow(3, `${ftpFromTwentyMinutes(avg)} W`, 'FTP so far');
     }
+  } else if (hour) {
+    // [hour record] the boards are flat: where you'll end up at this pace instead of the grade, how you stand against your best
+    $('hGrade').textContent = hour.projM != null ? `${fmtDist(hour.projM, hour.done ? 2 : 1)} ${distUnit()}` : '–';
+    $('hGrade').style.color = ''; $('hGrade').classList.remove('carry'); $('hGradeLabel').textContent = hour.done ? 'your hour' : 'on pace for';
+    showRow(1, hour.gapM != null ? `${hour.gapM < 0 ? '−' : '+'}${fmtGap(hour.gapM)}` : null, 'on your best');
+    showRow(2, hour.bestM != null ? `${fmtDist(hour.bestM, 2)} ${distUnit()}` : null, 'best hour');
+    showRow(3, String(hour.lap), 'lap');
   } else {
     const carry = session.carry;   // an escalator (a conveyor) carries you: its name instead of the grade
     $('hGrade').textContent = carry ? carry.label || 'Carried' : fmtGrade(session.gradePct);
@@ -210,7 +220,7 @@ function renderHud() {
 
   // Status and pause overlay
   const userPaused = pausedByUser();
-  const state = session.running ? '' : session.autoPaused ? 'Paused — pedal to resume' : session.movingS ? '' : 'Pedal to start';
+  const state = session.standLeft != null ? String(Math.max(1, Math.ceil(session.standLeft))) : hour?.count && session.running ? String(hour.count) : session.running ? '' : session.clockRuns ? 'The clock is running — pedal!' : session.autoPaused ? 'Paused — pedal to resume' : session.movingS ? '' : 'Pedal to start';
   $('hState').hidden = !state;
   $('hState').textContent = state;
   $('hLoading').hidden = !world || !!loadRun || document.body.classList.contains('no-world') || world.loading < 4;
@@ -218,7 +228,8 @@ function renderHud() {
   $('hAlert').hidden = !lost;
   $('hAlert').textContent = trainer.reconnecting ? 'Trainer reconnecting…' : 'Trainer not connected';
   $('pauseOverlay').hidden = !userPaused || $('summary').open;
-  $('restartBtn').hidden = session.mode !== 'route' || !session.route || !!session.raceCalls || !!window.bikefree?.race;   // ([1.1.0] a route ride, not a race)
+  const pt = $('pauseOverlay').querySelector?.('.pause-title'), paused = session.clockRuns ? 'Paused · the hour runs on' : 'Paused'; if (pt && pt.textContent !== paused) pt.textContent = paused;   // [hour record]
+  $('restartBtn').hidden = session.mode !== 'route' || !session.route || !!session.raceCalls || session.trackEvent === 'hour' || !!window.bikefree?.race;   // ([1.1.0] a route ride, not a race)
   // [1.6.2] (review) the real-world maps' data credits, not on the invented Côte des Brumes, the velodrome or Endless
   const r = session.mode === 'route' ? session.route : null, sc = String(settings.scenery || '');
   $('pauseCredit').hidden = r ? !!(r.velodrome || r.showcase || r.endless || r.endlessRide || /fictional|Côte des Brumes/i.test(`${r.park || ''} ${r.name || ''}`)) : /longvalley|velodrome|endless/.test(sc);
