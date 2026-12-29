@@ -26,7 +26,7 @@ function focus(el) {
   el.classList.add('kf'); el.addEventListener('blur', () => el.classList.remove('kf'), { once: true });
   if ($('hubCont').contains(el)) scrollTo({ top: 0, behavior: calm() ? 'auto' : 'smooth' });
   else {
-    const row = el.closest('.h-row, .wv-pick'), how = calm() ? 'auto' : 'smooth';
+    const row = el.closest('.h-row, .h-stamps, .wv-pick'), how = calm() ? 'auto' : 'smooth';
     if (row) { const r = el.getBoundingClientRect(), b = row.getBoundingClientRect(), pad = 48; if (r.right > b.right - pad) row.scrollBy?.({ left: r.right - b.right + pad, behavior: how }); else if (r.left < b.left + pad / 3) row.scrollBy?.({ left: r.left - b.left - pad, behavior: how }); }
     const r = el.getBoundingClientRect(), y = r.top + r.height / 2 - innerHeight / 2;
     if (el.closest('dialog, .gate')) el.scrollIntoView?.({ block: 'nearest' }); else scrollBy({ top: y, behavior: how });
