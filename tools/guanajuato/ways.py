@@ -261,6 +261,13 @@ def forecourts():
     for a, b, sds, d1 in ((LOOKOUT - 340, LOOKOUT + 92, (1,), 13.4), (K(5872), K(6998), (-1, 1), 10.9), (K(5285), K(5840), (-1, 1), 6.7)):
         for sd in sds:
             band('wl', a, b, sd * 5.18, sd * d1, QTOP + .03, QTOP + .03, stone('#a3917a', .04), gloss=FLAG); d1 > 7 and band('wl', a, b, sd * d1, sd * d1, -1.2, QTOP + .015, '#9a8468', want=side(sd), gloss=RUB)
+def fieldwalls():
+    """along the ridge: a low wall of field stones on both sides, open where a path goes in, or the road lay bare between the flowers"""
+    for a in np.arange(K(3310), K(5240), 46.0):
+        for sd in (-1, 1):
+            q = a + (23 if sd > 0 else 0); b = min(q + 40.5, K(5250)); T = lambda m: height(m) + .74 + .05 * math.sin(m * .9 + sd)
+            band('wl', q, b, sd * 5.72, sd * 5.72, lambda m: height(m) - .3, T, stone('#a08a6e', .10), want=side(-sd), step=2.6, gloss=RUB); band('wl', q, b, sd * 6.2, sd * 6.2, lambda m: height(m) - 1.4, T, stone('#94806a', .10), want=side(sd), step=2.6, gloss=RUB); band('wl', q, b, sd * 5.66, sd * 6.26, T, T, stone('#c0ab8c', .12), step=2.6, gloss=RUB)
+            for e, g in ((q, -1), (b, 1)): c = cell('wl', at(e)); c.look(E3(way(e) * g), c.P(off(e, sd * 5.72), height(e) - .3), c.P(off(e, sd * 6.2), height(e) - .3), c.P(off(e, sd * 6.2), T(e)), c.P(off(e, sd * 5.72), T(e)), '#a08a6e', gloss=RUB)
 def candles():
     """the second tunnel: candles along both walls, thicker and thicker towards the square, petals strewn along the kerbs, garlands from rib to rib"""
     for a, b, gap, n in ((CANDLE0 + 6, c_(.30), 5.0, 3), (c_(.30), c_(.62), 3.4, 4), (c_(.62), CANDLE1 - 1, 1.7, 5)):
@@ -275,6 +282,6 @@ def candles():
 
 
 def build():
-    lay(); light.sources(lamps()); vaults(); collars(); shafts(); mouths(); deck(); cuts(); retaining(); dam(); kerbs(); joins(); climbers(); candles(); forecourts(); A = {}
+    lay(); light.sources(lamps()); vaults(); collars(); shafts(); mouths(); deck(); cuts(); retaining(); dam(); kerbs(); joins(); climbers(); candles(); forecourts(); fieldwalls(); A = {}
     for k, p in pieces.items(): A[f'{k[0]}{k[1]}_{k[2]}'.replace('-', 'n')] = (p.m[False], p.m[True])
     print('  pieces', len(A), 'triangles near', sum(len(a.I) // 3 for a, _ in A.values()), 'far', sum(len(b.I) // 3 for _, b in A.values())); return A

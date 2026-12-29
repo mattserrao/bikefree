@@ -92,6 +92,10 @@ def stand(api):
     # ---- the small finds
     beside('fi_tuna', c_(.46), 6.35, 'road', foot=True, scale=1.12); beside('fe_altar3', c_(.54), -6.9, 'road', foot=True); beside('fi_tuna', 560, 5.9, 'road', foot=True) if False else spot('fi_tuna', K(330), -5.75, 1.6, road=4.2)
     beside('fi_burro', u_(.62), -5.2, 'along', foot=True, scale=1.1); beside('fi_burro', K(2452), 5.0, 'back', foot=True, scale=1.15)
+    # ---- the ridge keeps the feast too: wayside altars in the walls' gaps, candles along the kerbs, an arch of flowers where the fields begin and end
+    for i, m in enumerate(np.arange(K(3352), K(5230), 23)): sd = -1 if i % 2 == 0 else 1; beside(('fe_altar2', 'st_pots', 'fi_kin1', 'fi_vela', 'fe_altar2', 'st_bench', 'fi_kin3', 'st_pots')[i % 8], m, sd * 6.1, 'road', foot=True, scale=.9)
+    for i, m in enumerate(np.arange(K(3330), K(5240), 17)): beside('tn_glow', m, (1 if i % 3 else -1) * 5.0, 'road', foot=True)
+    for m in (K(3322), K(4300)): put('fe_arch', at(m), way(m), y=height(m) + .1)
     # ---- the garden below the dam, km 5.5 to 5.9: raised beds along both pavements, stairs between them, a bandstand, a fountain, jacarandas behind (the plainest stretch of the first round)
     GA, GB = K(5290), K(5835); nb = 0
     for sd in (-1, 1):
@@ -171,7 +175,7 @@ def apply(S, api):
     line = lambda a, b, n, **o: {'fromM': round(a), 'toM': round(b), 'count': n, 'stand': True, 'poles': .12, 'clump': .55, 'lat': [1, 2], 'side': [3.95, 4.75], 'kerbM': 3.2, 'costumes': {'rows': 2}, 'tops': TOPS, 'bottoms': BOTS, **o}
     TOPS, BOTS = S['procession'][0]['tops'], S['procession'][0]['bottoms']
     S['procession'] += [line(5, K(104), 230), line(K(150), K(318), 270), line(K(342), K(490), 240), line(K(512), K(640), 190), line(SUNK[0][1] + 24, K(1918), 200), line(K(1942), K(2108), 260, costumes={'rows': 2, 'bandAt': [.5]}), line(K(2132), K(2300), 260), line(K(7035), CANDLE0 - 300, 420),
-        line(K(2350), LOOKOUT - 345, 420, side=[4.25, 5.0], kerbM=3.45, clump=.62), line(LOOKOUT - 330, LOOKOUT + 70, 190, side=[4.3, 5.1], kerbM=3.45, sides='right', clump=.5), line(K(5890), K(6990), 420, side=[4.3, 5.0], kerbM=3.45, clump=.8), line(CANDLE1 + 12, E - 6, 26, clump=0)]
+        line(K(2350), LOOKOUT - 345, 420, side=[4.25, 5.0], kerbM=3.45, clump=.62), line(LOOKOUT - 330, LOOKOUT + 70, 190, side=[4.3, 5.1], kerbM=3.45, sides='right', clump=.5), line(K(3470), K(3700), 90, side=[4.3, 5.0], kerbM=3.45, clump=.75), line(K(4180), K(4420), 80, side=[4.3, 5.0], kerbM=3.45, clump=.8), line(K(5890), K(6990), 420, side=[4.3, 5.0], kerbM=3.45, clump=.8), line(CANDLE1 + 12, E - 6, 26, clump=0)]
     S['candleWake'] = {'atM': CANDLE0, 'toM': CANDLE1, 'lap': 1, 'outM': 30, 'backM': 80, 'leadM': 44, 'low': .10}
     S['petalTrail'] = {'fromM': CANDLE0 + 24, 'toM': round(E) - 2, 'perM': 26, 'wideM': 3.05, 'leadM': 48, 'wakeAt': .93, 'k': 1.0}
     S['petals'] = {'zones': [{'fromM': CANDLE1 + 6, 'toM': round(E), 'k': .8}, {'fromM': 0, 'toM': round(K(110)), 'k': .8}], 'colors': ['#f7a42a', '#f0801c', '#ffc24a'], 'count': 620, 'storm': {'fromM': CANDLE1 - 6, 'toM': round(E), 'count': 1500, 'wind': 3.2, 'from': 'left', 'colors': ['#f7a42a', '#f0801c', '#ffc24a'], 'size': 1.1, 'base': .34, 'calm': .4}}
