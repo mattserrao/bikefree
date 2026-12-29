@@ -250,8 +250,8 @@ export class EngineTrees {
     }
   }
   /** [performance, 29 Dec 2026] The near shadow map (it ends reach m from the eye, before the lighter models begin): trees past the full models throw their card's shadow there, one flat piece and not some thirty layers of leaves.
-   * Only shade on the ground comes from them; their own crowns lie in the far map, which keeps the models. */
-  nearShade(reach) { (this.nearCards ||= { value: 0 }).value = reach > 0 && reach <= this.n0 + 4 ? this.n0 + 4 : 0; }
+   * Only shade on the ground comes from them; their own crowns lie in the far map, which keeps the models. Not under a sun lower than some 10 degrees (sunY): their shade then reaches the rider, and a patch of sun beside him came and went. */
+  nearShade(reach, sunY = 1) { (this.nearCards ||= { value: 0 }).value = sunY > .17 && reach > 0 && reach <= this.n0 + 4 ? this.n0 + 4 : 0; }
   castShadows() {} setCorridor() {} crownsNear() { return []; } *crownDiscs() {}
   dispose() { this.group.removeFromParent(); for (const k of [...this.cards.keys()]) this._drop(k); for (const s of this.squares?.values() || []) s.m.geometry.dispose(); for (const e of this.shapes?.values() || []) { e.geo.dispose(); e.geo1.dispose(); e.lods?.forEach((m) => { m.geometry.dispose(); m.material.dispose(); }); } this.atl.forEach((t) => t.dispose()); this.strip.dispose(); this._pm?.forEach((m) => m.dispose()); this._copy?.children[0].geometry.dispose(); this._copy?.children[0].material.dispose(); this.spray.dispose(); this.cardMat.dispose(); this.cardGeo.dispose(); this.tiles.clear(); }
 }
