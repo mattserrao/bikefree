@@ -51,7 +51,7 @@ export class ShowLights {
         float saw(float p) { return fract(p); }
         void main() {
           #include <logdepthbuf_fragment>
-          float r = dot(vE, vE) > 0. ? (abs(vK.x - 4.) < .5 || vThin < 1. ? length(vE) : abs(vE.x)) : 0.; float p = floor(vK.x + .5), f = vK.y, m = 1.;
+          float r = dot(vE, vE) > 0. ? (abs(vK.x - 4.) < .5 || vThin < .995 ? length(vE) : abs(vE.x)) : 0.; float p = floor(vK.x + .5), f = vK.y, m = 1.;
           if (p == 1.) m = .28 + .95 * smoothstep(.62, .98, 1. - abs(saw(uT * .5 - f) * 2. - 1.));
           else if (p == 2.) m = .62 + .42 * sin((uT * .42 - f) * 6.2832);
           else if (p == 3.) m = .72 + .30 * sin((uT * .16 - f) * 6.2832);

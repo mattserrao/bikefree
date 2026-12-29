@@ -43,6 +43,7 @@ def steamer(far):
     for a, b in zip(X, X[1:]):
         for s in (-1, 1): m.quad(*(((b, .2, 4 + s * half(b) * .72), (a, .2, 4 + s * half(a) * .72), (a, top(a), 4 + s * half(a)), (b, top(b), 4 + s * half(b)))[::1 if s < 0 else -1]), HULL, .10); m.quad(*(((b, top(b) - .7, 4 + s * half(b) * 1.01), (a, top(a) - .7, 4 + s * half(a) * 1.01), (a, top(a), 4 + s * half(a) * 1.01), (b, top(b), 4 + s * half(b) * 1.01))[::1 if s < 0 else -1]), R_, .2)
         m.quad((b, top(b), 4 - half(b)), (a, top(a), 4 - half(a)), (a, top(a), 4 + half(a)), (b, top(b), 4 + half(b)), '#c8a878')
+    m.bulbs([(-46, 4.5, 4 - half(-30) * .98), (30, 4.5, 4 - half(20) * .98)], '#ffd890', 3.4, .42, STILL); m.tube([(-50, .55, -9.9), (50, .55, -9.9)], '#58d8f0', .13, WAVE, 0, .02)      # (portholes; a line of light along the pool)
     y = 6.4
     for k, (a, b, d) in enumerate(((-50, 34, 8.2), (-44, 26, 7.2), (-34, 16, 6.0))):
         z0 = 4 - d; m.box((a + b) / 2, y, 4, b - a, 4.2, 2 * d - 3, WHITE_); m.windows(a + 1, b - 1, y + .3, y + 4.0, z0 + 1.44, 3.0 * (2 if far else 1), 3.7, .8, .6, .66); m.box((a + b) / 2, y + 4.2, 4, b - a + 3, .34, 2 * d + .6, WHITE_)

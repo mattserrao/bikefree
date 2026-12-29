@@ -62,7 +62,7 @@ def kerbs(a, b):
     for i in range(a, b):
         m = i * ST; c = chapter(m)
         for sd in (-1, 1):
-            if turn(m) * sd > .010: band('kb', m, m + ST, sd * (HALF - .55), sd * (HALF + .02), .105, .125, [c[3], '#f6ecdc'][i % 2] if c[2] == '#f2ece0' or c[3] != '#f2ece0' else c[3])
+            if turn(m) * sd > .010: band('kb', m, m + ST, sd * (HALF - .55 * min(1, (turn(m) * sd - .008) / .006)), sd * (HALF + .02), .105, .125, [c[3], '#f6ecdc'][i % 2] if c[2] == '#f2ece0' or c[3] != '#f2ece0' else c[3])
 
 
 def paint(a, b):
@@ -82,12 +82,27 @@ def ground():
     """what lies between the promenade and the houses, in broad bands; where the road bends towards it, only as far as the bend's middle"""
     N = 2 * round(END / 12)
     for i in range(N):
-        m, e = END * i / N, END * (i + 1) / N; _, _, d1, col = next(q for q in FLOOR if q[0] <= m < q[1] + 1)
+        m, e = END * i / N, END * (i + 1) / N
+        if BENDY[0] <= m < BENDY[1]: continue
+        _, _, d1, col = next(q for q in FLOOR if q[0] <= m < q[1] + 1)
         for sd in (-1, 1):
             k = max(0, *(turn(m + x) * sd for x in (-20, 0, 20))); D = min(d1, .82 / k if k > 1e-4 else 1e9)
             if D < WALK + 1 or (sd < 0 and (m < IN[1] or m > END + IN[0])): continue
             X = np.linspace(WALK, D, 5 if d1 > 20 else 2)
             for j, (p, q) in enumerate(zip(X, X[1:])): band('fl', m, e, sd * p, sd * q, .10, .10, tint(col, (.985, 1.015, .99, 1.02)[(j + i // 2) % 4]), step=e - m)
+
+
+BENDY = (1424, 2110)      # the bends round the lantern: one even floor on both sides, cut from the road's own outline (bands along so sharp a bend end in steps)
+def round_the_lantern():
+    from shapely.geometry import LineString, box
+    a, b = (END * round(q / END * 2 * round(END / 12)) / (2 * round(END / 12)) for q in BENDY); P = LineString([tuple(at(m)) for m in np.arange(a, b + 1, 3)]).buffer(46, cap_style='flat').buffer(30).buffer(-30).difference(rd.ROAD.buffer(WALK - .02)); x0, y0, x1, y1 = P.bounds; T = 12
+    for i in range(int((x1 - x0) / T) + 1):
+        for j in range(int((y1 - y0) / T) + 1):
+            for g in art.parts(P.intersection(box(x0 + i * T, y0 + j * T, x0 + (i + 1) * T, y0 + (j + 1) * T))):
+                if g.area < .02: continue
+                c = cell('fl', (g.centroid.x, g.centroid.y)); h = height(rd.find(g.centroid.x, g.centroid.y, a, b)) + .10
+                for t in cdt(g).geoms:
+                    Q = [c.P((x, y), h) for x, y in t.exterior.coords[:3]]; n = np.cross(np.subtract(Q[1], Q[0]), np.subtract(Q[2], Q[0])); Q = Q if n[1] > 0 else Q[::-1]; [m.add(Q, [UP] * 3, rgb(tint('#8a6c94', (.99, 1.02)[(i + j) % 2])), [0, 1, 2]) for m in c.m.values()]
 
 
 IN = (-60, 410)      # the first bend's inner side, all of it a square: from, to
@@ -109,6 +124,12 @@ def square():
         if len(X) > 2: NEON.append((0, (AMBER, HOT, AQUA)[i // 2 % 3], RUN, i / K, -.02, .06, 0, .8, [(*z(a, q), H(*z(a, q)) + .03) for q in X], 0))
 
 
+GATE = (4236, 4504, -10.4, -13.0)      # the narrow basin on the left, where the arches of water come down (from, to, its edges)
+def basin():
+    a, b, d0, d1 = GATE
+    for m in np.arange(a, b - 1, 4.0): band('fl', m, m + 4, d0, d1, .42, .42, '#2c98a8', step=4, glow=.34, gloss=.9); [(band('fl', m, m + 4, d, d - .4, .55, .55, '#e0ccb8', step=4), band('fl', m, m + 4, d, d, .1, .55, '#b89c88', want=side(1), step=4)) for d in (d0 + .4, d1)]; NEON.append((0, AQUA, WAVE, m * .01, .01, .05, 0, .9, [(*off(m, d0 + .44), height(m) + .44), (*off(m + 4, d0 + .44), height(m + 4) + .44)], m))
+
+
 def shore():
     """the lake's two edges: a low coping of pale stone with a line of light under it"""
     from .city import LAKE
@@ -118,4 +139,4 @@ def shore():
             band('fl', m, m + 6, d - s * .9, d, .62, .62, '#e0ccb8', step=3); band('fl', m, m + 6, d - s * .9, d - s * .9, .05, .62, '#b89c88', want=side(-s), step=3); band('fl', m, m + 6, d, d, .2, .62, '#a88c7c', want=side(s), step=3); NEON.append((0, AQUA, WAVE, m * .01, .01, .05, 0, .9, [(*off(m, d - s * .93), height(m) + .5), (*off(m + 6, d - s * .93), height(m + 6) + .5)], m))
 
 
-def build(a, b): pieces.clear(); PIECES.clear(); NEON.clear(); barriers(a, b); kerbs(a, b); paint(0, END); ground(); square(); shore(); return {f'{k[0]}{k[1]}_{k[2]}'.replace('-', 'n'): (p.m[False], p.m[True]) for k, p in pieces.items()}
+def build(a, b): pieces.clear(); PIECES.clear(); NEON.clear(); barriers(a, b); kerbs(a, b); paint(0, END); ground(); round_the_lantern(); square(); shore(); basin(); return {f'{k[0]}{k[1]}_{k[2]}'.replace('-', 'n'): (p.m[False], p.m[True]) for k, p in pieces.items()}
