@@ -18,7 +18,8 @@ CITY_S = Polygon([(-9000, -9000), (900, -9000), *SHORE, (-9000, 345)]); CITY_N =
 POINT = Polygon([(440, -2150), (440, -1985), (560, -2000), (800, -2052), (1180, -2046), (1330, -2020), (1390, -2085), (1330, -2150), (1180, -2114), (800, -2116), (560, -2100)]).buffer(8).buffer(-8)      # the point, the planetarium at its end
 PIER = box(735, 742, 1560, 806)      # the long pier with the wheel
 MOLE = LineString([(1230, 250), (1240, 560), (1420, 760)]).buffer(5)      # the breakwater with the lighthouse
-_bank = [tuple(off(m, 13.4)) for m in np.arange(FOOT + 60, WACKER2 + 92, 5)]      # the river's south wall: as far from the lower road as the quay is wide
+_bw = lambda m: float(np.interp(m, [STATE1 + 10, STATE1 + 70], [13.4, 10.4]))      # (nearer once the ride is out in the open: the water is seen from the saddle)
+_bank = [tuple(off(m, _bw(m))) for m in np.arange(FOOT + 60, WACKER2 + 92, 5)]      # the river's south wall: as far from the lower road as the quay is wide
 RIVER = Polygon([(760, 345), (300, 352), (60, 374), *_bank, (-1250, 238), (-1262, 205), (-5000, 205), (-5000, 345), (-1262, 345), (-1250, 322), (-478, 332), (-300, 452), (-215, 474), (0, 456), (760, 430)]).buffer(0)
 SOUTHBR = Polygon([(-1262, 210), (-1262, -900), (-1330, -5000), (-1420, -5000), (-1346, -900), (-1346, 210)])      # the river's south arm, seen from the bridges only
 LAND = unary_union([CITY_S, CITY_N, POINT, PIER, MOLE]).difference(unary_union([RIVER, SOUTHBR]))
@@ -66,7 +67,7 @@ def field():
     for m in np.arange(LOW[0], LOW[1], 2.5):      # (right across, whatever lies over it)
         px, py = off(m); i0, j0 = int((Y1 - py - 12) / CELL), int((px - 12 - X0) / CELL); s = (slice(i0, i0 + 7), slice(j0, j0 + 7)); q = np.hypot(X[s] - px, Y[s] - py); H[s] = np.where(q < 12, np.minimum(H[s], height(m) - .6), H[s])
     H = np.where(d > 12, ndimage.gaussian_filter(H, .6), H)
-    sea = raster(LAND.buffer(-1.5).difference(unary_union([RIVER, SOUTHBR]).buffer(7.5).difference(ROAD.buffer(13))), shape) < .5; e = ndimage.distance_transform_edt(sea) * CELL; H = np.where(sea, -1.6 - np.minimum(e * .05, 9), H)
+    sea = raster(LAND.buffer(-1.5).difference(unary_union([RIVER, SOUTHBR]).buffer(7.5).difference(ROAD.buffer(10))), shape) < .5; e = ndimage.distance_transform_edt(sea) * CELL; H = np.where(sea, -1.6 - np.minimum(e * .05, 9), H)
     _g.update(H=H, d=d, x=x, y=y, sea=sea); return H, d
 def ground(x, y):
     H, _ = field(); i, j = (Y1 - y) / CELL, (x - X0) / CELL; a, b = int(i), int(j); u, v = i - a, j - b; return float((H[a, b] * (1 - v) + H[a, b + 1] * v) * (1 - u) + (H[a + 1, b] * (1 - v) + H[a + 1, b + 1] * v) * u)

@@ -92,6 +92,7 @@ def lay():
     rows('mag', 14300, 14396, (-1, 1), ['cs_1', 'cs_3', 'cs_4'], 33); rows('mich', 14800, 16125, (1,), ['cs_1', 'cs_3', 'cs_4', 'cs_2', 'cs_5'], 34); rows('michl', 14800, 15120, (-1,), ['cs_1', 'cs_3', 'cs_2'], 35)
     # the north bank of the river, seen across the water; the corners a rider looks into
     n['bank'] = row([(-330, 470), (-478, 352), (-970, 346)], -1, ['cl_2', 'cs_1', 'cl_4', 'cs_3', 'cs_4', 'cl_1'], COL, y=7.2, seed=40) + row([(-1262, 352), (-1700, 360)], -1, ['cl_4', 'cl_2', 'cl_1'], COL, y=5, seed=41, road=12) + row([(-160, 492), (560, 452)], -1, ['cs_1', 'cs_3', 'cs_4', 'cs_2'], COL, y=6.0, seed=42)
+    n['bend'] = row([(-1268, 372), (-1268, 560)], 1, ['cl_2', 'cl_4', 'cl_1', 'cl_6'], COL, seed=44, road=9, y=9) + row([(-1290, 470), (-1290, 470.1)], 1, ['cl_2'], COL, seed=45)
     # behind the fronts: second rows along the grid, then the towers
     R = random.Random(1871); n['behind'] = 0; n['towers'] = 0
     HX, HY = HERO; order = []
@@ -126,7 +127,7 @@ def lay():
         if lo(m) or any(a - 6 < m < b + 6 for a, b in ways.DECK.values()): continue
         for sd in (-1, 1):
             q = R2.random(); e = ways.half(m) + ways.walk(m, sd) - .75; p = off(m, sd * e)
-            if q < .42 and not any(ln.distance(Point(*p)) < 6.5 for ln in LINES): beside(R2.choice(['st_planter', 'st_hydrant', 'st_box', 'st_planter', 'st_news']) if ways.walk(m, sd) > 3 else 'st_hydrant', m, sd * (e if q < .3 else ways.half(m) + .8), 'road', foot=True)
+            if q < .42 and not (sd > 0 and 12030 < m < 12520) and not any(ln.distance(Point(*p)) < 6.5 for ln in LINES): beside(R2.choice(['st_planter', 'st_hydrant', 'st_box', 'st_planter', 'st_news']) if ways.walk(m, sd) > 3 else 'st_hydrant', m, sd * (e if q < .3 else ways.half(m) + .8), 'road', foot=True)
     for i, m in enumerate(np.arange(ways.DOWN0 + 5.5, ways.DOWN1 - 1, 14.0)): beside('lo_amber' if i % 3 or abs(m - UNDER) < 30 else 'lo_green', m, -3.3 if i % 2 else 3.0, 'along', y=ways.CEIL - .42)
     for p, q in ways.PATHS:      # lamps along the park's paths
         C = ways.Walk(p, q)

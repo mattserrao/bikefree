@@ -752,6 +752,7 @@ js/world/toolbox/
 | `effects/hill-homes.js` | [kigali] `hillHomes`: thousands of small far houses on hillsides from one file (tools/kigali/hills.py finds the places that can be seen), tiled by day, their windows lit slope by slope along the ride (`keys`). One draw a slope; far hills only. |
 | `effects/ring-lights.js` | [kigali] `ringLights`: rings of light round a dome or a tower from its `profile`, colours that run through them (`colors`, `show` by metre of the ride); drawn at any distance. |
 | `city/street-movers.js` kind `escort` | [kigali] A company that rides beside the rider between two metres of the route (moto-taxis), each with its own place (`off`: m ahead, asset, m aside), sideways by `lats`; gathers and leaves softly. |
+| `city/street-movers.js` kinds `leaf`, `ridden`, and `ys` | [chicago] `leaf`: a drawbridge's leaf that turns up about its hinge by the ride's own metre (`keys: [[metre, degrees], …]`); `ridden`: a boat whose place on its path is told by the ride's metre (`path: [[metre, lat, lon], …]`); `ys`: a height for each point of a `line`'s path, for a railway over a street. Off unless asked. |
 | `road.settRough` | [kigali] Setts of uneven height and tone, some sunk, for a rough cobbled climb (js/engine/one-road.js). Off unless asked. |
 | `js/engine/kigali-trees.js` | [kigali] Trees `jakaranda`, `umuvumu`, `gereveriya`, `umwembe` for `treeRows`. |
 | `js/engine/canary-trees.js` | [timanfaya] `palmacanaria`, `palmajoven`: the stout date palm of the Canaries, for `trees` in routes.js (Teide, Masca, any warm town) |

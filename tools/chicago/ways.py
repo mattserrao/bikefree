@@ -185,6 +185,21 @@ def lower():
     # the mouth onto the river: a stone arch-front, its face to the evening
     m = b; c = cell(k, at(m)); u = way(m); wv = E3(u); Q = lambda d0, d1, y0, y1, col, o=0: c.look(wv, c.P(off(m, d0, o), y0), c.P(off(m, d1, o), y0), c.P(off(m, d1, o), y1), c.P(off(m, d0, o), y1), col); bd = bank(m)
     Q(-LW - 14, bd + .3, CEIL - .6, TOPL + .95, LIME); Q(-LW - 14, -LW, 0, CEIL - .5, LIME2); Q(-LW - .6, bd + .3, CEIL - .75, CEIL - .55, tint(LIME, 1.05), .06); c.slab(off(m, (bd - LW) / 2, .1), rd.right(m), TOPL + .95, bd + LW + 1.4, .22, .9, LIME)
+    # past the mouth: the street above stands on an arcade until the road has climbed up to it; lit cellars behind its arches
+    w0, w1 = b, next(m for m in np.arange(b + 60, b + 400, 2) if height(m) > TOPL - .7); d_ = -(half(b + 60) + walk(b + 60, -1) + 4.55); UPT = TOPL + .1
+    band(k, C, w0, w1, d_, d_, lambda m: height(m) - .8, A_(UPT), LIME2, want=side(C, 1)); band(k, C, w0, w1, d_ + .3, d_ + .3, A_(UPT - .55), A_(UPT), LIME, want=side(C, 1)); band(k, C, w0, w1, d_ - .8, d_ + .3, A_(UPT), A_(UPT), LIME); band(k, C, w0, w1, d_, d_ + .3, A_(UPT - .55), A_(UPT - .55), tint(LIME, .7), want=DOWN)
+    band(k, C, w0, w1, d_ - .1, -8.3, .13, .13, '#a09a8c'); band(k, C, b - 1, b + 46, 8.8, lambda m: bank(m) + .1, .12, .12, '#a09a8c'); band(k, C, b - 1, b + 30, -d_ * 0 - 8.6, -5.0, .11, .11, '#a09a8c'); band(k, C, b - 1, b + 30, 5.0, 9.2, .11, .11, '#a09a8c')
+    for i, m in enumerate(np.arange(w0 + 3.2, w1 - 4, 6.4)):
+        h0 = height(m) + .13; H = UPT - .75 - h0; c = cell(k, at(m)); c.slab(off(m - 3.2, d_ + .2), way(m), h0 - .6, .9, H + .6, .5, LIME)
+        if H < 1.7: continue
+        hh = min(H - .25, 4.6); w_ = 2.05; F_ = E3(rd.right(m)); y1 = h0 + max(.4, hh - w_ * .8); g = ('#ffcf86', '#ffb95e', '#f2a24c')[i % 3]
+        X = lambda e, y, o: c.P(off(m + e, d_ + o), y); c.look(F_, X(-w_ - .3, h0, .05), X(w_ + .3, h0, .05), X(w_ + .3, y1, .05), X(-w_ - .3, y1, .05), '#6f6a62'); c.look(F_, X(-w_, h0 + .05, .08), X(w_, h0 + .05, .08), X(w_, y1, .08), X(-w_, y1, .08), g, .5)
+        n = 7
+        for j in range(n):      # the round head
+            a0, a1 = .03 + (math.pi - .06) * j / n, .03 + (math.pi - .06) * (j + 1) / n; r_ = w_ * .8
+            for e_, o_, col, gl in ((1 + .3 / w_, .05, '#6f6a62', 0), (1, .08, g, .5)): c.look(F_, X(w_ * e_ * math.cos(a0), y1, o_), X(w_ * e_ * math.cos(a0), y1 + r_ * e_ * math.sin(a0), o_), X(w_ * e_ * math.cos(a1), y1 + r_ * e_ * math.sin(a1), o_), X(w_ * e_ * math.cos(a1), y1, o_), col, gl)
+        for e in (-w_ / 3, w_ / 3): c.slab(off(m + e, d_ + .1), way(m), h0, .09, y1 - h0 + .9, .09, '#33413a', far=False)
+        c.slab(off(m, d_ + .1), way(m), y1 - .05, 2 * w_, .1, .1, '#33413a', far=False)
     # the mouth of the way down
     m = a; c = cell(k, at(m)); wv = E3(-way(m)); Q(-LW - 14, bank(m) + .3, CEIL - .6, TOPL + .95, LIME); Q(LW, bank(m) + .3, f(m) - .3, CEIL, CONC)
 
@@ -213,8 +228,8 @@ def crossing():
 def bridges():
     """the other bridges the ride goes over: the double-deck one with the railway on its back, and the Drive's over the river's mouth"""
     C, k = Ride, 'br'
-    a, b = DECK['wells']; h = half(WBRIDGE); w = h + 3.4; e0, e1 = a - 6, b + 6; col = '#7a4636'; T = lambda m: TRACK.h(TS(*at(m), T_BR0 - 40, T_BR1 + 40))
-    band(k, C, e0, e1, -h, h, -.3, -.3, '#3b3a3c'); band(k, C, e0, e1, -w - .4, w + .4, -.7, -.7, '#4a3a32', want=DOWN)
+    a, b = DECK['wells']; h = half(WBRIDGE); w = h + 3.4; e0, e1 = a - 6, b + 1; col = '#7a4636'; T = lambda m: TRACK.h(TS(*at(m), T_BR0 - 40, T_BR1 + 40))
+    band(k, C, e0, b + 6, -h, h, -.3, -.3, '#3b3a3c'); band(k, C, e0, e1, -w - .4, w + .4, -.7, -.7, '#4a3a32', want=DOWN)
     for sd in (-1, 1):
         band(k, C, e0, e1, sd * h, sd * w, .16, .16, '#8a7660'); band(k, C, e0, e1, sd * h, sd * h, 0, .17, '#cfcbc0', want=side(C, -sd)); band(k, C, e0, e1, sd * (w + .4), sd * (w + .4), -1.6, .2, tint(col, .9), want=side(C, sd))
         x = sd * (h + .75); beam(k, C, a, b, x, .5, .2, .75, col); beam(k, C, a, b, x, .5, lambda m: T(m) - 1.0, lambda m: T(m) - .1, col)      # the great trusses between road and pavement carry the tracks
@@ -225,7 +240,7 @@ def bridges():
                 y0, y1 = height(m0) + .5, T(m0) - .8; p, q = ((m0, y0), (m1, y1)) if i < n / 2 else ((m0, y1), (m1, y0)); c.look(E3(rd.right(m0) * r_), c.P(off(p[0], x), p[1]), c.P(off(p[0] + .5, x), p[1]), c.P(off(q[0], x), q[1]), c.P(off(q[0] - .5, x), q[1]), tint(col, 1.08))
         for y0, y1 in ((.3, .4), (1.05, 1.16)): beam(k, C, e0, e1, sd * (w + .2), .1, y0, y1, col)
         for m in np.arange(e0, e1, 1.4): cell(k, at(m)).slab(off(m, sd * (w + .2)), way(m), height(m) + .2, .08, .9, .08, col, far=False)
-        for m, e in ((a - 5, 1), (b + 5, -1)):      # a keeper's house at each corner, copper on its roof
+        for m, e in ((a - 5, 1),):      # a keeper's house at each corner, copper on its roof
             c = cell(k, at(m)); p = off(m, sd * (w + 3.4)); u = way(m); c.slab(p, u, -1, 5.2, height(m) + 1.4, 5.2, LIME2); c.slab(p, u, height(m) + .4, 4.6, 4.8, 4.6, LIME); [c.slab(p, u, height(m) + 1.4, a_, 2.6, b_, '#e6b47a', glow=.5) for a_, b_ in ((4.64, 2.4), (2.4, 4.64))]; c.slab(p, u, height(m) + 5.2, 5.4, .4, 5.4, LIME); x_, _, z_ = c.P(p, 0); [M_.lathe(x_, height(m) + 5.6, z_, [(3.7, 0), (2.2, 1.9), (.1, 3.0)], 4, '#6f9a86') for M_ in c.m.values()]
     a, b = DECK['drive']; h = half(rd.MOUTH); w = h + 3; band(k, C, a - 6, b + 6, -h, h, -.3, -.3, '#3b3a3c'); band(k, C, a - 6, b + 6, -w - .5, w + .5, -1.4, -1.4, '#8d8a83', want=DOWN)
     for sd in (-1, 1):
@@ -237,7 +252,7 @@ def bridges():
 
 def quays():
     """the river's walls and the lake's: pale stone, a dark line at the water, a coping"""
-    near = prep(ROAD.buffer(700)); n = 0; water = [(land.RIVER.union(land.SOUTHBR), 'r'), (box(-3000, -4300, 3900, 4500).difference(land.CITY_S.union(land.CITY_N).union(land.POINT).union(land.PIER).union(land.RIVER)), 'l')]; beach = land.BEACH.buffer(8)
+    near = prep(ROAD.buffer(700)); n = 0; low_ = LineString([at(m) for m in np.arange(RAMP, STATE1 + 30, 6)]); water = [(land.RIVER.union(land.SOUTHBR), 'r'), (box(-3000, -4300, 3900, 4500).difference(land.CITY_S.union(land.CITY_N).union(land.POINT).union(land.PIER).union(land.RIVER)), 'l')]; beach = land.BEACH.buffer(8)
     for W_, kd in water:
         for g in getattr(W_, 'geoms', [W_]):
             for ring in [g.exterior, *g.interiors]:
@@ -257,11 +272,11 @@ def quays():
                     if ROAD.distance(mid) < 9.5: h_ = min(height(rd.find(mid.x, mid.y)) - .9, 5.6 if not up else 99); t0 = t1 = h_      # under a bridge the wall stays below its deck
                     Q = lambda p, e, h: c.P(p + o * e, h); n += 1
                     c.look(w, Q(a_, 0, -1.5), Q(b_, 0, -1.5), Q(b_, 0, .45), Q(a_, 0, .45), '#4f5a50'); c.look(w, Q(a_, 0, .45), Q(b_, 0, .45), Q(b_, 0, t1 - .35), Q(a_, 0, t0 - .35), LIME2); c.look(w, Q(a_, .16, t0 - .38), Q(b_, .16, t1 - .38), Q(b_, .16, t1), Q(a_, .16, t0), LIME); c.look(UP, Q(a_, .16, t0), Q(b_, .16, t1), Q(b_, -1.3, t1), Q(a_, -1.3, t0), LIME)
-                    if up and ROAD.distance(mid) > 9.5:      # the river walk goes right up to the wall, an iron rail on it
+                    if up and ROAD.distance(mid) > 9.2:      # the river walk goes right up to the wall, an iron rail on it
                         c.look(UP, Q(a_, -1.2, t0 - .03), Q(b_, -1.2, t1 - .03), Q(b_, -6, t1 - .03), Q(a_, -6, t0 - .03), '#a09a8c'); L_ = math.dist(a, b); k_ = max(1, round(L_ / 2.6))
                         for y_ in (.52, 1.0): c.look(-np.array(w), Q(a_, -.3, t0 + y_), Q(b_, -.3, t1 + y_), Q(b_, -.3, t1 + y_ + .07), Q(a_, -.3, t0 + y_ + .07), '#33413a'); c.look(w, Q(a_, -.24, t0 + y_), Q(b_, -.24, t1 + y_), Q(b_, -.24, t1 + y_ + .07), Q(a_, -.24, t0 + y_ + .07), '#33413a')
                         for i_ in range(k_): q_ = a_ + (b_ - a_) * i_ / k_ - o * .27; c.slab(q_, u, t0 + (t1 - t0) * i_ / k_, .09, 1.1, .09, '#33413a', far=False)
-                    if kd == 'r' and not up and ROAD.distance(mid) > 9.5:      # a paved quay along the wall, so that no lawn hangs over it
+                    if kd == 'r' and not up and ROAD.distance(mid) > 9.5 and low_.distance(mid) > 24:      # a paved quay along the wall, so that no lawn hangs over it
                         c.look(UP, Q(a_, -1.3, t0 - .05), Q(b_, -1.3, t1 - .05), Q(b_, -9.5, t1 - .05), Q(a_, -9.5, t0 - .05), '#a09a8c')
                         if low: c.look(w, Q(a_, -9.4, 3.3), Q(b_, -9.4, 3.3), Q(b_, -9.4, 5.7), Q(a_, -9.4, 5.7), LIME2); c.look(UP, Q(a_, -9.3, 5.7), Q(b_, -9.3, 5.7), Q(b_, -12, 5.7), Q(a_, -12, 5.7), LIME)
                     if t0 > 4:

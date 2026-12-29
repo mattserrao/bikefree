@@ -11,7 +11,7 @@ import italy_scenes as I
 
 
 def chicago():
-    S = I.base('chicago', 'Chicago', 'Illinois, USA', 'Race day at the end of summer: along the lake with a storm behind you, through the city under the elevated railway, down to the lower road and out onto the river at sunset, then home beneath the lamps to Buckingham Fountain.', 1927)
+    S = I.base('chicago', 'Chicago', 'Illinois, United States', 'Race day at the end of summer: along the lake with a storm behind you, through the city under the elevated railway, down to the lower road and out onto the river at sunset, then home beneath the lamps to Buckingham Fountain.', 1927)
     from chicago import scene
     return scene.dress(S)
 

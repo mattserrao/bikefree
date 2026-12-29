@@ -11,7 +11,7 @@ T_ = ways.QTOP; LL = lambda p: [round(float(v), 7) for v in plan.ll(p[0], p[1])]
 
 def leaves(M):
     """the drawbridges: each leaf hinges at its bank and turns up by the ride's own metre"""
-    up = plan.UPPER; q = rd.at(CLARK)[1] + 15.2
+    up = plan.UPPER; q = rd.at(CLARK)[1] + 12.2
     for x, a, b, back in ((-499, 11640, 11860, 13100), (-762, 12030, 12150, 13100), (-880, 12105, 12235, 13100)):
         for y, f, e in ((q, (0, 1), 0), (321, (0, -1), 14)): M.append({'kind': 'leaf', 'asset': 'br_leaf', 'at': LL((x, y)), 'y': round(up - .1, 2), 'yaw': yaw(f), 'keys': [[a + e, 0], [b + e, 74], [back, 74], [back + 160, 0]]})
     a, b = FR; u = N8(rd.at(b) - rd.at(a)); h = (height(a) + height(b)) / 2 - .12      # the bridge he needs: its road is the model's own (road.floorM)
@@ -64,7 +64,7 @@ def apply(S, api):
     S['raceDay'] = {**race(E - 6, E, C, flags=fl, seed=1927, start=20), 'barriers': [{'fromM': 0, 'toM': 140}, {'fromM': 4640, 'toM': 4850}, {'fromM': 9080, 'toM': 9140}, {'fromM': 9700, 'toM': 9760}, {'fromM': 10300, 'toM': 10440}, {'fromM': 12050, 'toM': 12480}, {'fromM': 14300, 'toM': 14600}, {'fromM': 15440, 'toM': 15560}, {'fromM': 16170, 'toM': 16752}], 'kmToGo': [10, 5, 3, 2], 'labels': {'finish': 'FINISH', 'flamme': 'LAST KM', 'km': '{n} KM TO GO', 'start': 'LAKE TO FOUNTAIN'}, 'mild': True, 'paintWords': ['GO GO GO!', 'RIDE ON', 'CHASE THE SUN', 'OUTRUN THE STORM', 'BRIDGE UP!', 'ALMOST HOME', 'LOOP THE LOOP', 'DIG DEEP', 'SPIN IT', 'ONE MORE TURN', 'HELLO LAKE', 'TAILWIND'], 'fanShirts': ['#c8463a', '#22466a', '#f7f5f0', '#e2a63c', '#3f7a5c'], 'cheers': ['GO GO GO!', 'COME ON!', 'ALLEZ!', 'YES!'], 'bankM': 2}
     for q in S['raceDay']['crowd'] + S['raceDay']['barriers']:
         if q['fromM'] == 12050: q['sides'] = 'left'      # the river's side stays open: the view is the prize
-    S['raceDay']['paint'] = [{'fromM': a_, 'toM': b_, 'perKm': 22, 'words': .85} for a_, b_ in ((20, 130), (4650, 4840), (12060, 12470), (14310, 14600), (16180, 16700))]
+    S['raceDay']['paint'] = [{'fromM': a_, 'toM': b_, 'perKm': 13, 'words': .85} for a_, b_ in ((20, 130), (4650, 4840), (12060, 12470), (14310, 14600), (16180, 16700))]
     S['company'] = 5; q = lambda a_, b_, n, sd, w=(1.4, 2.9): {'fromM': a_, 'toM': b_, 'per100': n, 'side': sd, 'walk': list(w)}
     S['streetPeople'] = {'seed': 1927, 'smooth': True, 'kerbM': 1.2, 'look': {'shirts': ['#c8463a', '#22466a', '#f4efe0', '#3f7a5c', '#e2a63c', '#7a5a6a', '#8a9aa4', '#2f3236'], 'pants': ['#2c3446', '#3a3a3e', '#8b7a5c', '#4a5060'], 'sleeves': .8, 'skirts': .22, 'jackets': .4, 'caps': .18, 'packs': .16},
         'zones': [z_ for a_, b_, n, w in ((1000, 3180, 4, (1.2, 2.4)), (3340, 4640, 5, (1.2, 2.4)), (5390, 6150, 6, (1.4, 2.8)), (6200, 7900, 9, (1.4, 3.0)), (8050, 9150, 12, (1.4, 3.0)), (9190, 9760, 11, (1.4, 3.0)), (9800, 10740, 13, (1.4, 3.0)), (10780, 11040, 9, (1.4, 3.0)), (12770, 12880, 7, (1.4, 2.8)), (12920, 13600, 9, (1.4, 2.8)), (13640, 14270, 11, (1.4, 2.8)), (14600, 16120, 12, (1.6, 3.8))) for sd in ('left', 'right') for z_ in [q(a_, b_, n, sd, w)]]}
@@ -73,7 +73,7 @@ def apply(S, api):
         c = off(m, d)
         for _ in range(n):
             a_ = Q.uniform(0, 6.28); p = c + r * math.sqrt(Q.random()) * np.array((math.cos(a_), math.sin(a_))); X_, Z_ = map(float, rd.xz(*p)); tx, tz = map(float, rd.xz(*(to if to is not None else at(m)))); H.append({'x': round(X_, 2), 'z': round(Z_, 2), 'y': round((height(m) + T_) if y is None else y, 2), 'yaw': round(math.atan2(tx - X_, tz - Z_) + Q.uniform(-.5, .5), 2), 'clip': Q.choice(clips)})
-    for m in (12078, 12136, 12196, 12262, 12330, 12392, 12452): group(m, 8.2, 4, 1.1, ('look', 'phone', 'cheer', 'look'), to=(-1500, 285))
+    for m in (12078, 12136, 12196, 12262, 12330, 12392, 12452): group(m, 7.6, 3, .9, ('look', 'phone', 'cheer', 'look'), to=(-1500, 285))
     for m in range(14620, 14700, 9): [group(m, sd * 10.2, 3, 1.2, ('look', 'phone', 'look'), y=height(m) + .16, to=off(m, sd * 60)) for sd in (-1, 1)]
     for i in range(16): a_ = i / 16 * 6.283; p = np.array((fx, fy)) + 50 * np.array((math.cos(a_), math.sin(a_))); m = find(*p, 16300, END); [group(m, float((p - at(m)) @ rd.right(m)), 4, 2.2, ('look', 'phone', 'cheer', 'look'), y=5.12, to=(fx, fy))]
     group(8377.6, 6.2, 4, .8, ('look', 'idle', 'cheer'), to=off(8380, 7)); group(8383, 5.9, 3, .6, ('look', 'cheer'), to=off(8380, 7)); group(8380.7, 6.9, 1, .05, ('idle',)); group(9318.6, -6.6, 1, .1, ('idle',)); group(10400.5, 6.9, 4, .7, ('chat', 'idle', 'phone'))
