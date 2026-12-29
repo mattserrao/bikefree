@@ -14,7 +14,7 @@ test('a track is closed: one lap on, the same place, and no jump on the way', ()
   const L = 2 * (78 + Math.PI * 30); assert.ok(Math.hypot(ringAt(3, 78, 30)[0] - ringAt(3 + L, 78, 30)[0], ringAt(3, 78, 30)[1] - ringAt(3 + L, 78, 30)[1]) < 1e-6); for (let u = 0; u < L; u++) { const a = ringAt(u, 78, 30), b = ringAt(u + 1, 78, 30); assert.ok(Math.hypot(a[0] - b[0], a[1] - b[1]) < 1.001); }
 });
 test('only this route has runners, and none of them runs in the lane', () => {
-  assert.ok(SCENE_FIELDS.runGroups); for (const f of readdirSync(new URL('../routes/scenes/', import.meta.url)).filter((f) => /^[a-z0-9]+\.json$/.test(f) && f !== 'iten.json')) assert.ok(!/"runGroups"/.test(readFileSync(new URL(`../routes/scenes/${f}`, import.meta.url), 'utf8')), f);
+  assert.ok(SCENE_FIELDS.runGroups); for (const f of readdirSync(new URL('../routes/scenes/', import.meta.url)).filter((f) => /^[a-z0-9]+\.json$/.test(f) && f !== 'iten.json' && f !== 'monza.json')) assert.ok(!/"runGroups"/.test(readFileSync(new URL(`../routes/scenes/${f}`, import.meta.url), 'utf8')), f);
   for (const g of S.runGroups.groups) if (g.lat) assert.ok(g.lat[0] >= 4.8, JSON.stringify(g.lat)); for (const p of S.runGroups.paths) for (let m = p.fromM; m < p.toM; m += 7) assert.ok(pathLat(p, m) - p.wideM / 2 > 4.8);
   const kit = JSON.parse(readFileSync(new URL('../models/iten/street.json', import.meta.url))).assets; for (const q of S.roadKit.items) assert.ok(kit[q.asset], q.asset);
 });

@@ -5,6 +5,7 @@
 // Pure functions — no three.js — so the QC sweep and tests can use it in Node.
 import { sunkLanes } from './sunk-lane.js';
 import { smoothstep } from '../core/random.js';
+import { bedDrop } from '../core/road-bank.js';   // [monza]
 import { makeGlasshousePads } from '../structures/glasshouse-pads.js';
 
 const ROAD_HALF = 3.5;   // half the road width (pose.js ROAD_WIDTH / 2): overlooks start at the road edge
@@ -139,12 +140,13 @@ export function makeRealCoastLandscape(config, proj, index, route) {
   const end = route.turnIdx || route.dist.length - 1;
   const outbound = (i) => (i > end ? Math.max(0, 2 * end - i) : i);
   // Road height at (x, z) projected onto the route segment next to sample i (not a 10 m staircase).
+  const BANKED = !!config.bankedTrack;
   const roadEle = (i, x, z) => {
     i = outbound(i);
     const j = i < end && (i === 0 || (x - index.xs[i]) * (index.xs[i + 1] - index.xs[i]) + (z - index.zs[i]) * (index.zs[i + 1] - index.zs[i]) > 0) ? i + 1 : i - 1;
     const dx = index.xs[j] - index.xs[i], dz = index.zs[j] - index.zs[i], l2 = dx * dx + dz * dz || 1;
     const t = Math.max(0, Math.min(1, ((x - index.xs[i]) * dx + (z - index.zs[i]) * dz) / l2));
-    return route.ele[i] + (route.ele[j] - route.ele[i]) * t;
+    return route.ele[i] + (route.ele[j] - route.ele[i]) * t - (BANKED ? bedDrop(config, route.dist[i] + (route.dist[j] - route.dist[i]) * t) : 0);   // ([monza] under a banked track the land lies below the slab)
   };
 
   // ---- Bridges: spans of the road over real gorges ----
