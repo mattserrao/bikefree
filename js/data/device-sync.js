@@ -216,6 +216,7 @@ export function createDeviceSync({ url, anonKey, auth, storage, profiles, rides,
       if (thereMap.has(r.id)) { synced.add(r.id); continue; }
       const full = await rides.getRide(r.id);
       if (!full) continue;
+      delete full.deviceLog;   // (the devices' log stays on this device)
       const { samples, events, laps, ...meta } = full;
       await upsert('sync_rides', [{ user_id: auth.user.id, id: r.id, summary: swap({ ...meta, profileId: SYNC.me }, pid, SYNC.me), track: await gzipB64(JSON.stringify(swap({ ...full, profileId: SYNC.me }, pid, SYNC.me))), deleted: false }]);
       synced.add(r.id); out.rides.up++;
@@ -239,6 +240,12 @@ export function createDeviceSync({ url, anonKey, auth, storage, profiles, rides,
       if (!profiles.all.some((p) => p.id === pid)) throw new Error('No such profile on this device');
       saveLink({ userId: auth.user.id, profileId: pid, hashes: {}, rides: [], lib: [], at: null });
       return syncNow({ first: 'import' });
+    },
+    /** A rider who synced with this account here before, linked again (another account was used in between): the account's values win. */
+    async relink(pid) {
+      if (!profiles.all.some((p) => p.id === pid)) throw new Error('No such profile on this device');
+      saveLink({ userId: auth.user.id, profileId: pid, hashes: {}, rides: [], lib: [], at: null });
+      return syncNow({ first: 'new' });
     },
     /** Makes a new profile on this device from the account's (its values win). → the new profile's id. */
     async newProfileFromAccount() {

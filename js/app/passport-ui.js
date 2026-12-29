@@ -56,12 +56,11 @@ function youPage() {
     ${line('Finished', `<span class="pp-star">★</span> ${all.filter((r) => r.state === 'finished').length}`)}${line('Rides', sum('rides').toLocaleString())}
     ${line('Distance', km(sum('distanceM')))}${line('Climbed', up(sum('ascentM')))}
     ${first ? line('First stamp', `${escapeHtml(first.name)}, ${escapeHtml(day(first.firstAt))}`) : ''}${last && last !== first ? line('Last seen in', escapeHtml(last.name)) : ''}</dl>
-    <p class="pp-help">${been.length ? 'Any saved ride stamps a country. <span class="pp-star">★</span> A route has its star once your rides there add up to its full length.' : 'No stamps yet. Ride anywhere, save the ride, and its country is stamped here.'}</p>
     <p class="pp-mrz" aria-hidden="true">${mrz(`P<BIKEFREE<<${name}`)}<br>${mrz(`${been.length}<COUNTRIES<<${all.filter((r) => r.state !== 'open').length}<ROUTES`)}</p>`;   // (the two lines a machine reads)
 }
 const stampBtn = (c) => `<button type="button" class="p-cell${c.been ? ' been' : ''}${c.code === lit ? ' lit' : ''}" data-pass="${c.code}" aria-label="${escapeHtml(`${c.name}: ${c.been ? `${n(c.rides, 'ride')}, first on ${day(c.firstAt)}` : 'not ridden yet'}, ${c.ridden} of ${n(c.total, 'route')}`)}">
   ${stampSvg({ code: c.code, name: c.name, date: c.been ? day(c.firstAt) : null })}
-  <span class="p-cap"><span class="p-fl">${flagSvg(c.code)}</span><span>${escapeHtml(c.name)}</span></span><small>${c.total && c.finished === c.total ? '<span class="pp-star">★</span> All finished' : `${c.ridden} of ${n(c.total, 'route')}`}</small></button>`;
+  <span class="p-cap"><span class="p-fl">${flagSvg(c.code)}</span><span>${c.ridden} of ${c.total}</span>${c.total && c.finished === c.total ? '<span class="pp-star">★</span>' : ''}</span></button>`;   // (the stamp says the country's name)
 function stampPages() {
   const cs = shown(list, show), out = [page(youPage(), '', 'pp-id')];
   for (let i = 0; i < cs.length; i += PER) out.push(page(`<div class="p-grid">${cs.slice(i, i + PER).map(stampBtn).join('')}</div>`, String(out.length + 1)));
@@ -69,7 +68,7 @@ function stampPages() {
   return out;
 }
 
-const STATE = { finished: '<span class="p-st fin"><span class="pp-star">★</span> Finished</span>', ridden: '<span class="p-st did">✓ Ridden</span>', open: '<span class="p-st">Not yet</span>' };
+const STATE = { finished: '<span class="p-st fin"><span class="pp-star">★</span> Finished</span>', ridden: '<span class="p-st did">✓ Ridden</span>', open: '' };   // (a route not ridden: its picture greyed, nothing said)
 function routeRow(r) {
   const f = r.f, pct = Math.min(100, Math.round((r.riddenM / Math.max(1, r.lengthM)) * 100));
   return `<li class="p-route ${r.state}">${f.pic ? `<img src="${escapeHtml(f.pic)}" alt="" loading="lazy" decoding="async">` : `<canvas class="rb-trace" data-trace="${escapeHtml(f.id)}" aria-hidden="true"></canvas>`}
@@ -79,9 +78,9 @@ function routeRow(r) {
 function countryPages(c) {
   const fact = (v, l) => `<span><b>${v}</b><small>${l}</small></span>`;
   const left = `<div class="pc-top">${stampSvg({ code: c.code, name: c.name, date: c.been ? day(c.firstAt) : null, uid: `${c.code}-big` })}<div><h3 tabindex="-1"><span class="p-fl">${flagSvg(c.code)}</span> ${escapeHtml(c.name)}</h3>
-      <p>${c.been ? `First ride ${escapeHtml(day(c.firstAt))}` : 'Not ridden yet. Your first ride here earns the stamp and the flag.'}</p></div></div>
+      ${c.been ? `<p>First ride ${escapeHtml(day(c.firstAt))}</p>` : ''}</div></div>
     ${c.been ? `<div class="pc-tot">${fact(c.rides.toLocaleString(), c.rides === 1 ? 'ride' : 'rides')}${fact(km(c.distanceM), 'ridden')}${fact(up(c.ascentM), 'climbed')}${fact(hours(c.timerS), 'riding')}</div>` : ''}
-    <div class="pc-earn" data-earn><p class="pp-help">Looking up what's left to earn…</p></div>`;
+    <div class="pc-earn" data-earn></div>`;
   const right = `<h4>Routes <small>${c.ridden} of ${c.total} ridden${c.finished ? ` · <span class="pp-star">★</span> ${c.finished} finished` : ''}</small></h4>
     ${c.total ? `<ul class="p-routes">${c.routes.map(routeRow).join('')}</ul>` : '<p class="pp-none">No route here at the moment.</p>'}`;
   return wide() ? [page(left, '', 'pc'), page(right, '', 'pc')] : [page(left.replace(/<div class="pc-earn"[\s\S]*$/, '') + right + '<div class="pc-earn" data-earn></div>', '', 'pc')];
@@ -153,7 +152,7 @@ function draw(dir = 0) {
   $('passBack').hidden = !country; chips.hidden = !!country;
   for (const b of chips.children) { const on = b.dataset.show === show, k = shown(list, b.dataset.show).length; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); b.textContent = `${{ all: 'All', been: 'Been', not: 'Not yet' }[b.dataset.show]} ${k}`; }
   const cs = shown(list, show), i = cs.findIndex((c) => c.code === country);
-  $('passAt').textContent = country ? `${i + 1} of ${cs.length}` : wide() ? `Pages ${at * 2 + 1}–${at * 2 + 2} of ${spreads * 2}` : `Page ${at + 1} of ${spreads}`;
+  $('passAt').textContent = country ? `${i + 1} of ${cs.length}` : wide() ? `${at * 2 + 1}–${at * 2 + 2} of ${spreads * 2}` : `${at + 1} of ${spreads}`;
   $('passPrev').disabled = country ? i <= 0 : at <= 0; $('passNext').disabled = country ? i >= cs.length - 1 : at >= spreads - 1;
   $('passPrev').setAttribute('aria-label', country ? 'The country before' : 'The page before'); $('passNext').setAttribute('aria-label', country ? 'The next country' : 'The next page');
   if (country) { const c = list.find((x) => x.code === country); earnHtml(c).catch(() => '').then((html) => { if (me === run) for (const el of book.querySelectorAll('[data-earn]')) el.innerHTML = html; }); }

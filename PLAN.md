@@ -4905,6 +4905,18 @@ Second route of the list. One session, no subagents. Scripts: `tools/london/` (g
 - **New, off unless a scene asks:** `iceBreaks`, `groundMesh.abreast` (no land through the walls of steep stacked legs), `iceTongues[].fineM`, `crackK`, `bandK`, `raceDay.kom[].arch: false`. Black-nosed sheep, marmots, broken granite and a cattle grid in `tools/furka/street_kit.py`.
 - Review 22/30 before its fixes, own score 27/30 after them. **Left:** the falling ice stands out little from the wall behind it, the brook at km 4.9 looks a bit flat, 1.2 km without anything large in the ride check (it does not count the walls).
 
+## v1.183.0 — a landing page, quieter menus, handlebar and lap fixes *(branch `menu-clean-test`, 29 Dec)*
+
+The owner: "clean, clear design language which guides a user without directly stating". Rules: one main button a screen, say it once, nothing at zero, help only when something fails.
+
+- [x] **Landing page** (`js/app/landing.js`, `js/app/riders.js`): who's riding, confirmed each time with the account shown; create an account, sign in, or ride without one; then name and weight. A reload within 30 minutes goes straight in. Switch rider in the profile opens it. Not shown to headless tools; `?landing=1` forces it, `?landing=0` skips it.
+- [x] **Home:** flags, achievements, kit and XP only once there are some; devices shrink when paired; no subtitles, no "coming soon", no second sign-in or pair button.
+- [x] **Passport:** no link, no "Not yet" on stamps or routes; ridden dates stay.
+- [x] **Routes and Races:** the preview column appears with a route; under the globe only the places without a label on it.
+- [x] **Handlebars:** a paddle that doesn't return to rest still shifts (`PaddleTrack`); the ride screen says when they're lost, tap to reconnect; a hint when the right side goes quiet; Settings › Ride: shift both ways with the left hand; the devices' log kept with a saved ride (Settings › Advanced › Last ride's log), on this device only.
+- [x] **Laps:** a planned ride of more than one lap stood still at the end of the first, on all 107 lap and there-and-back routes (owner: Las Vegas). Keep riding after a finish now goes on.
+- [ ] On the bike: which left button is the upper one; the paddle fix on a real right side.
+
 ## v1.182.0 — Chicago, a new route *(branch `treat-chicago-test`, PR #426, 29 Dec)* ✅
 
 Accepted by the owner on 29 Dec 2026. A new route, `chicago`: 16.8 km from one start to one finish, 26 m of climbing, one evening on race day. An open lakefront with a storm behind the rider, a beach, Wells Street, the streets under the elevated railway, a lower road, then the river at sunset, where drawbridges rise and the last one comes down for the rider; Michigan Avenue by night and a finish facing Buckingham Fountain's light show. Today's city with the old landmarks as heroes; the newer towers are invented. Two sprints, achievements, a jersey and socks; in no tour.

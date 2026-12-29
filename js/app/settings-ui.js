@@ -30,6 +30,7 @@ function fillSettings() {
   $('diffOut').textContent = `${settings.difficulty}%`;
   f.realRatio.value = settings.realRatio;
   f.haptics.checked = settings.haptics;
+  f.leftShiftsBoth.checked = !!settings.leftShiftsBoth;
   f.cobbleShake.checked = !!settings.cobbleShake;
   if (f.engine) { f.engine.value = settings.engine === 'classic' ? 'classic' : 'new'; f.engine.closest('label').hidden = isPhone(); }   // [engine]
   if (f.phoneEngine) { f.phoneEngine.checked = !!settings.phoneEngine; $('phoneEngineWrap').hidden = !isPhone(); }
@@ -61,7 +62,7 @@ dlg.querySelector('.set-tabs').addEventListener('click', (e) => { const b = e.ta
 export function openSettings(tab = 'ride') { fillSettings(); showSetTab(tab); dlg.showModal(); renderDiag(); }
 $('settingsBtn').addEventListener('click', () => openSettings());
 // what the form's own fields hold, applied and saved at once (the Graphics tab saves its own: pause-graphics.js)
-const OWN = new Set(['theme', 'units', 'bike', 'shiftMode', 'difficulty', 'realRatio', 'haptics', 'cobbleShake', 'engine', 'sound', 'menuMusic', 'menuMusicVol', 'eventSounds', 'eventVol', 'kmMarkers', 'hillFeel', 'startGear']);
+const OWN = new Set(['theme', 'units', 'bike', 'shiftMode', 'difficulty', 'realRatio', 'haptics', 'leftShiftsBoth', 'cobbleShake', 'engine', 'sound', 'menuMusic', 'menuMusicVol', 'eventSounds', 'eventVol', 'kmMarkers', 'hillFeel', 'startGear']);
 function apply(name) {
   const f = form.elements;
   if (name === 'units') {
@@ -78,6 +79,7 @@ function apply(name) {
     difficulty: Number(f.difficulty.value),
     realRatio: Math.max(0, Number(f.realRatio.value) || 0),
     haptics: f.haptics.checked,
+    leftShiftsBoth: f.leftShiftsBoth.checked,
     cobbleShake: f.cobbleShake.checked,
     engine: f.engine?.value === 'classic' ? 'classic' : 'new',
     phoneEngine: !!f.phoneEngine?.checked,

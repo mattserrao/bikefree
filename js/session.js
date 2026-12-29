@@ -204,9 +204,11 @@ export class Session extends EventTarget {
   get routePos() {
     if (!this.route) return 0;
     const at = this.routeRidden + this.routeStart;
-    // finishing back at the start (Reverse): stay at the end of the way back, not wrapped onto the way out
-    if (this.routeFinishM != null && at >= this.route.total) return this.route.total - 0.01;
-    return wrapDist(this.route, at);
+    // finishing back at the start (Reverse, or whole laps): on the line, stay at the end of the lap, not wrapped onto its start.
+    // ([29 Dec 2026] owner: "I completed a lap of Las Vegas but the next lap stopped after the finish line": every metre past
+    // the first lap was held there, so a planned ride of two laps stood still from the second one on)
+    const x = wrapDist(this.route, at);
+    return this.routeFinishM != null && at >= this.route.total && x < 1 && this.routeRidden >= this.routeFinishM ? this.route.total - 0.01 : x;
   }
   /** Distance left in this lap (a lap is one full there-and-back from wherever you started). */
   get routeLapToGo() {
@@ -407,7 +409,7 @@ export class Session extends EventTarget {
     route.netRide?.reset();   // a network route (js/network.js): the plan again, nothing chosen yet
     route.endlessRide?.reset();   // [endless] the course from the start, its first terrain type
     this.routeOffset = this.distanceM;
-    this.routeDone = false;
+    this.routeDone = false; this.finishedM = null;
     this._lastLap = 1;
     this._lastSent = null;
     this._modeLap();
@@ -423,6 +425,18 @@ export class Session extends EventTarget {
   setRouteWorkout(route, startM, workout) {
     this.setRoute(route, startM, null, null);
     this.setWorkout(workout, { onRoute: true });
+  }
+
+  /** [29 Dec 2026] Keep riding past a finish: from the line on, a loop laps and a one-way route turns back. false: nothing had finished (or it can't go on). */
+  keepRiding() {
+    const r = this.route;
+    if (this.mode !== 'route' || !r || !this.routeDone || this.trackEvent || r.netOpen || r.endlessRide) return false;
+    this.finishedM = this.routeFinishM ?? r.total;   // (the finish still counts: js/app/xp-ui.js)
+    this.routeOffset = this.distanceM - this.finishedM;   // (what the wheel rolled while the view played isn't jumped)
+    this.routeFinishM = null; this.routeDone = false;
+    this._lastLap = this.routeLap; this._lastSent = null;
+    this._changed();
+    return true;
   }
 
   restartRoute() { if (this.route) this.setRoute(this.route, 0, this.routeFinishM == null ? null : finishDistanceM(this.route, 0)); }
@@ -473,7 +487,7 @@ export class Session extends EventTarget {
   }
 
   _onPress(name) {
-    const dir = shiftDirection(name);
+    const dir = shiftDirection(name, !!this.settings.leftShiftsBoth);
     if (dir) return this.shift(dir);
     // [home, 14 Dec] a team race: B attack, Z sit in, ▲ pull, ▼ chase (your team's calls: js/app/race-ui.js raceCall) — ▼ takes
     // over the screenshot while the race is on (bug-finder mode keeps both its buttons)

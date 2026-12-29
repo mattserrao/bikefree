@@ -51,7 +51,7 @@ test('the sign-in line is a button; the profile\'s rides count opens the saved r
   $('history').close();
 });
 
-test('achievements: one dropdown; the milestones in your units; the flags labelled', async () => {
+test('achievements: one dropdown; the milestones in your units; no flags until one is earned', async () => {
   settings.units = 'imperial';
   $('achBtn').click();
   await page.until(() => $('achList').querySelector('.ach-grid'), 6000, 'the achievements');
@@ -63,7 +63,7 @@ test('achievements: one dropdown; the milestones in your units; the flags labell
   assert.doesNotMatch(text, /\d km\b/);
   $('achievements').close();
   $('profileBtn').click();
-  await page.until(() => /Countries ridden/.test($('pdFlags').textContent), 3000, 'the flags row');
+  await page.until(() => $('pdFlags').hidden, 3000, 'no flags yet');
   $('profileDlg').close();
 });
 

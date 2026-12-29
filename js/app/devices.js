@@ -19,9 +19,9 @@ function deviceStatus() {
     $(`${key}Btn`).classList.toggle('connected', on && !demo);
     $(`${key}Btn`).classList.toggle('demo', demo);
   };
-  card(trainer, 'trainer', () => trainer.device.name, hasBluetooth ? 'Tap to pair' : 'Needs Chrome');
-  card(ride, 'ride', () => `Zwift Ride${ride.battery != null ? ` · ${ride.battery}%` : ''}`, hasBluetooth ? 'Tap to pair' : 'Needs Chrome');
-  card(hrStrap, 'hr', () => `${hrStrap.bpm ?? '--'} bpm`, 'Optional · tap to pair');
+  card(trainer, 'trainer', () => trainer.device.name, hasBluetooth ? 'Tap to pair' : '');
+  card(ride, 'ride', () => `Zwift Ride${ride.battery != null ? ` · ${ride.battery}%` : ''}`, hasBluetooth ? 'Tap to pair' : '');
+  card(hrStrap, 'hr', () => `${hrStrap.bpm ?? '--'} bpm`, 'Optional');
   $('rideInfo').textContent = ride.connected ? `fw ${ride.firmware ?? '?'} · battery ${ride.battery ?? '?'}%` : '—';
   $('unsupported').hidden = hasBluetooth || !!trainer.demo;
   // [menu-simple 3] the header's chip: the trainer's state (and the other two, when paired)
@@ -120,6 +120,5 @@ function setDemo(on) {
   deviceStatus();
 }
 $('demoBtn').addEventListener('click', () => setDemo(!trainer.demo));
-$('demoOff').addEventListener('click', () => setDemo(false));
 
 export { deviceStatus, DEMO_MPH, setDemoSpeed };

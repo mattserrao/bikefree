@@ -1,6 +1,6 @@
 // Zwift Ride handlebars over Web Bluetooth.
 // Protocol details from BikeControl (github.com/jonasbark/swiftcontrol, MIT).
-import { RIDE_ON, ZWIFT_OPCODE, decodeRideKeyPad, pressedButtons, toHex } from './parsers.js';
+import { RIDE_ON, ZWIFT_OPCODE, PaddleTrack, decodeRideKeyPad, pressedButtons, toHex } from './parsers.js';
 import { RECONNECT_DELAYS, init, next, check, watchDevice, listen, sleep, Superseded } from './ble.js';
 
 const ZWIFT_MANUFACTURER_ID = 0x094a;
@@ -11,6 +11,9 @@ const ASYNC_CHAR = '00000002-19ca-4651-86e5-fa29dcdd09d1';   // notifications (b
 const SYNC_RX_CHAR = '00000003-19ca-4651-86e5-fa29dcdd09d1'; // we write commands here
 const SYNC_TX_CHAR = '00000004-19ca-4651-86e5-fa29dcdd09d1'; // indications (responses)
 const VIBRATE = new Uint8Array([0x12, 0x12, 0x08, 0x0a, 0x06, 0x08, 0x02, 0x10, 0x00, 0x18, 0x20]);
+
+/** The right side's buttons. */
+const RIGHT = new Set(['A', 'B', 'Y', 'Z', 'shiftUpRight', 'shiftDownRight', 'powerUpRight', 'onOffRight', 'paddleRight']);
 
 export class Ride extends EventTarget {
   constructor(log) {
@@ -23,11 +26,19 @@ export class Ride extends EventTarget {
     this.showRaw = false;
     this._syncRx = null;
     this._pressed = new Set();
+    this._paddles = [new PaddleTrack(), new PaddleTrack()];
+    this.rightAt = 0;   // when the right side was last heard from (Date.now()): the app pairs with the left one, which passes the right's buttons on
+    this.frames = [];   // the last button messages that differed, for the ride's device log: 'HH:MM:SS hex'
     this._userDisconnect = false;
     init(this);   // [review 27 Nov] A6: connection generations, listeners once per device / characteristic (js/ble.js)
   }
 
   get connected() { return !!this.device?.gatt?.connected && !!this._syncRx; }
+
+  /** [handlebars, 29 Dec 2026] Paired, then dropped, and not by the rider: the ride screen says so. */
+  get lost() { return !!this.device && !this.connected && !this._userDisconnect; }
+  /** Try again after the reconnect attempts ran out (the ride screen's alert, tapped). */
+  retry() { if (this.lost && !this.reconnecting) this._onDisconnected(); }
 
   /** @param {boolean} anyZwift  show every Zwift device instead of only the Ride's left hood */
   async connect(anyZwift = false) {
@@ -59,6 +70,7 @@ export class Ride extends EventTarget {
     this.log('ride', `Connecting to ${this.device.name}…`);
     this._syncRx = null;
     this._pressed = new Set();
+    this._paddles = [new PaddleTrack(), new PaddleTrack()];
     const server = await this.device.gatt.connect();
     check(this, gen);
 
@@ -174,11 +186,14 @@ export class Ride extends EventTarget {
     if (op === 0x52) return; // RideOn handshake reply
     if (op === 0x23) {
       try {
-        const now = new Set(pressedButtons(decodeRideKeyPad(bytes.subarray(1))));
+        const now = new Set(pressedButtons(decodeRideKeyPad(bytes.subarray(1)), this._paddles));
+        const hex = toHex(bytes);
+        if (hex !== this._lastHex) { this._lastHex = hex; this.frames.push(`${new Date().toLocaleTimeString([], { hour12: false })} ${hex}`); if (this.frames.length > 400) this.frames.shift(); }
         // Only newly pressed buttons count as a press (the controller repeats frames).
         const newly = [...now].filter((b) => !this._pressed.has(b));
         this._pressed = now;
         this.dispatchEvent(new CustomEvent('buttons', { detail: [...now] }));
+        if ([...now].some((b) => RIGHT.has(b))) this.rightAt = Date.now();
         for (const name of newly) {
           this.log('ride', `Pressed: ${name}`, 'button');
           this.dispatchEvent(new CustomEvent('press', { detail: name }));

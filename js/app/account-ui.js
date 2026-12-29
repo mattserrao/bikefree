@@ -16,6 +16,7 @@ import { setDataStore } from '../data/index.js';
 import { createDeviceSync } from '../data/device-sync.js';
 import * as store from '../store.js';
 import { $, toast, log, escapeHtml, profiles, session } from './core.js';
+import { emailOf, remember } from './riders.js';   // [menu clean-up, 29 Dec 2026]
 
 // [1.5.1] (owner: "Supabase for accounts - sign up with email, create PW. Allow users to sync data across multiple devices
 // instead of just local. No multiplayer yet."; "need ability to import a local profile into a Supabase sync'd profile")
@@ -62,8 +63,8 @@ if (config) {
   useStore();
   // the page opened from an email's link (a confirmed sign-up, a password reset): its session
   A.auth.handleRedirect().catch((err) => err?.message || 'Sign-in failed').then((r) => {
-    if (r === 'signed-in') { toast(`Signed in as ${A.auth.user?.email || 'your account'}`); log('app', `Signed in (${A.auth.user?.email})`, 'ok'); }
-    else if (r === 'recovery') { A.recovery = true; toast('Set a new password in Settings › Online account'); }
+    if (r === 'signed-in') { document.dispatchEvent(new (document.defaultView?.Event || Event)('bf:signed-in')); toast(`Signed in as ${A.auth.user?.email || 'your account'}`); log('app', `Signed in (${A.auth.user?.email})`, 'ok'); }
+    else if (r === 'recovery') { A.recovery = true; openAccount(); }
     else if (r) { toast(`Sign-in: ${r}`); log('app', `Sign-in failed: ${r}`, 'error'); }
     renderAccount();
     // at start: what changed elsewhere comes down
@@ -72,6 +73,38 @@ if (config) {
   document.addEventListener('bf:ride-saved', () => setTimeout(() => syncNow(), 1500));
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') syncNow(); });
   addEventListener('online', () => syncNow());
+}
+
+// ---------- [menu clean-up, 29 Dec 2026] for the landing page (js/app/landing.js) ----------
+export const signIn = (email, pw) => A.auth.signIn(email, pw);
+export const signUp = (email, pw) => A.auth.signUp(email, pw);
+export const forgotPassword = (email) => A.auth.resetPassword(email);
+const shown = async () => { A.last = Date.now(); await (await import('./synced.js')).applySynced({ library: 1 }); renderAccount(); };
+/**
+ * Just signed in: which rider here is this account? The one it's linked to, or was before; on a device nobody has used, a new
+ * one from the account. → { id }, or { choose: [ids] } — riders here with no account of their own, to ask about.
+ */
+export async function settleRider() {
+  const L = A.sync.link, mail = A.auth.user?.email || null;
+  if (L && profiles.all.some((p) => p.id === L.profileId)) { syncNow(); return { id: L.profileId }; }
+  const before = mail && profiles.all.find((p) => emailOf(p.id)?.toLowerCase() === mail.toLowerCase());
+  if (before) { await A.sync.relink(before.id); profiles.setActive(before.id); await shown(); return { id: before.id }; }
+  const rides = await store.listRides().catch(() => []), used = (p) => !!p.name?.trim() || rides.some((r) => profiles.ownerOf(r) === p.id);
+  const mine = profiles.all.filter((p) => used(p) && !emailOf(p.id));
+  if (mine.length) return { choose: mine.map((p) => p.id) };
+  return { id: await chooseRider(null) };
+}
+/** This account is rider `id` here (their rides go up to it), or null: a new rider from the account. → the rider's id. */
+export async function chooseRider(id) {
+  if (id) { await A.sync.importProfile(id); profiles.setActive(id); } else {
+    const rides = await store.listRides().catch(() => []), blank = profiles.all.filter((p) => !p.name?.trim() && !emailOf(p.id) && !rides.some((r) => profiles.ownerOf(r) === p.id));
+    id = await A.sync.newProfileFromAccount();
+    for (const p of blank) if (p.id !== id) profiles.remove(p.id);   // (the app's first, never used)
+    profiles.setActive(id);
+  }
+  remember(id, A.auth.user?.email || null);
+  await shown();
+  return id;
 }
 
 // ---------- Settings › Online account ----------
@@ -109,6 +142,7 @@ function renderAccount() {
   // [1.6.2] (review: Sign out sat against the email, easy to hit; Stop syncing as loud as Sync now) Sign out on its own row at the end
   const OUT = '<div class="acct-out"><button type="button" class="ghost" id="acctOut">Sign out</button></div>';
   if (A.auth.signedIn) {
+    if (A.sync?.link && A.auth.user.email && emailOf(A.sync.link.profileId) !== A.auth.user.email) remember(A.sync.link.profileId, A.auth.user.email);
     const L = A.sync?.link, who = escapeHtml(A.auth.user.email || A.auth.user.id);
     if (!L) {
       // linking: which rider is this account on this device?
@@ -125,13 +159,13 @@ function renderAccount() {
         <div class="acct-row"><button type="button" id="acctSync"${A.busy ? ' disabled' : ''}>Sync now</button></div>
         <p class="small"><button type="button" class="link quiet" id="acctUnlink">Stop syncing this profile on this device</button></p>${OUT}`;
       $('acctSync').addEventListener('click', () => syncNow({ quiet: false }));
-      $('acctUnlink').addEventListener('click', () => { if (confirm('Stop syncing this profile on this device? Nothing is deleted here or in your account.')) { A.sync.unlink(); renderAccount(); } });
+      $('acctUnlink').addEventListener('click', () => { if (confirm('Stop syncing this profile on this device? Nothing is deleted here or in your account.')) { remember(A.sync.link.profileId, null); A.sync.unlink(); renderAccount(); } });
     }
     $('acctOut').addEventListener('click', async () => { await A.auth.signOut(); log('app', 'Signed out', 'ok'); renderAccount(); });
-    if (pill) pill.textContent = L ? `Synced to ${A.auth.user.email || 'your account'}` : `Signed in · choose a profile to sync`;
+    if (pill) pill.textContent = L ? A.auth.user.email || 'Your account' : 'Choose a rider to sync';
     return;
   }
-  if (pill) pill.textContent = 'Saved on this device · sign in to sync';
+  if (pill) pill.textContent = 'Sign in to sync';
   box.innerHTML = `<div class="acct-form"><label>Email <input type="email" id="acctEmail" placeholder="you@example.com" autocomplete="email"></label>
     <label>Password <input type="password" id="acctPw" autocomplete="current-password" minlength="${PASSWORD_MIN}"></label>
     <div class="acct-row"><button type="button" id="acctIn">Sign in</button><button type="button" class="ghost" id="acctUp">Create account</button><button type="button" class="link" id="acctForgot">Forgot password?</button></div></div>

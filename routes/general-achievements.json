@@ -453,7 +453,7 @@
    "id": "general-countries-4",
    "xp": 250,
    "name": "Four countries",
-   "description": "Ride in the United States, France, Germany and Colombia",
+   "description": "Ride in 4 countries",
    "group": "Places",
    "criteria": {
     "type": "countries",

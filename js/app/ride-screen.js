@@ -9,7 +9,7 @@ import { drawMinimap, drawNetworkMinimap } from '../views.js';
 import { loadRouteScene } from '../routes.js';
 import { stopNear, startArchM, toLapLine } from '../route-plan.js';
 import { previewShots } from '../route-previews.js';
-import { $, toast, log, settings, trainer, session, fmtDist, distUnit, fmtElev, elevUnit, fmtTime, escapeHtml } from './core.js';
+import { $, toast, log, settings, trainer, ride, session, fmtDist, distUnit, fmtElev, elevUnit, fmtTime, escapeHtml } from './core.js';
 import { DEMO_MPH, setDemoSpeed } from './devices.js';
 import { chosen, showPane, pausedByUser, sameAsCurrent, fmtPlanTime, planWatts, chosenPlan } from './route-options.js';
 import { pacer, pacerKey, rideKey, pacerPathPos, resetPacer, pacerPath, setPacer } from './pacer-ui.js';
@@ -41,6 +41,7 @@ function courseMarks() {
   // a race of laps ends on the lap's own gantry (it hangs there already): the finish view plays past it, at that crossing only
   const race = endRidden == null ? currentRace() : null, line = race ? toLapLine(r, startM) : 0;
   if (line) return { start, finish: { atM: startM + line, title: 'FINISH', ridden: race.finishM } };
+  if (finish && r.lapLoop && endRidden > r.total + 1) finish.ridden = endRidden;   // ([29 Dec 2026] a planned ride of laps: its view at the last crossing)
   if (finish) finish.sub = placeAt(finish.atM, 600) || `${fmtDist(endRidden, 1)} ${distUnit()} from the start`;
   return { start, finish };
 }
@@ -318,10 +319,20 @@ $('finishBtn').addEventListener('click', () => openSummary());
 $('restartBtn').addEventListener('click', () => { if (session.mode === 'route' && session.route) { session.restartRoute(); session.start(); } });
 $('menuBtn').addEventListener('click', () => showSetup());
 
+// [handlebars, 29 Dec 2026] the handlebars still connected but shifting harder from the keyboard: their right side has likely
+// dropped out (we hear it only through the left one, so nothing else tells). Said once a ride.
+let saidRight = null;
+function rightSilent() {
+  if (!onRideScreen || !ride.connected || settings.leftShiftsBoth || saidRight === session.recorder?.startedAt || Date.now() - ride.rightAt < 30000) return;
+  saidRight = session.recorder?.startedAt;
+  log('ride', 'Shifted harder from the keyboard; nothing heard from the right side lately', 'warn');
+  toast('No signal from the right handlebar. Turn it off and on, or let the left hand shift both ways in Settings › Ride.');
+}
+$('hAlert').addEventListener('click', () => ride.retry());
 document.addEventListener('keydown', (e) => {
   if (e.target.closest('input, select, textarea') || document.querySelector('dialog[open]')) return;
   const k = e.key;
-  if (k === 'ArrowRight' || k === '=' || k === ']') session.shift(+1);
+  if (k === 'ArrowRight' || k === '=' || k === ']') { session.shift(+1); rightSilent(); }
   else if (k === 'ArrowLeft' || k === '-' || k === '[') session.shift(-1);
   else if (k === 'ArrowUp') session.upDown(1);
   else if (k === 'ArrowDown') session.upDown(-1);
@@ -558,7 +569,7 @@ function wireWorld(route) {
   world.setRaceSource?.(() => near(raceRidersFor(route) || practiceRidersFor(route)));
   world.setGhostSource?.(() => { const g = ghostNow(route); return g && route.pieces ? near([g])[0] : g; });   // [1.3.2] your best beside you (js/app/ghost-ui.js)
 }
-session.addEventListener('rideOn', () => world?.endFinishView?.());
+session.addEventListener('rideOn', () => { if (session.keepRiding()) world?.setCourseMarks?.(inWorld(courseMarks())); world?.endFinishView?.(); });
 function cycleWeather() {
   // The route decides which presets it offers and what they're called (Pittsburgh: Clear, River fog, Clouds).
   const options = world?.weatherOptions?.().length ? world.weatherOptions()

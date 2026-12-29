@@ -3,7 +3,7 @@
 import { rideToFit, fitFilename, summarize } from '../recorder.js';
 import * as store from '../store.js';
 import { ftpFromTwentyMinutes } from '../workout.js';
-import { $, log, profiles, session, imperial, fmtDist, distUnit, fmtElev, elevUnit, fmtTime, escapeHtml } from './core.js';
+import { $, toast, log, deviceLog, profiles, session, imperial, fmtDist, distUnit, fmtElev, elevUnit, fmtTime, escapeHtml } from './core.js';
 import { showSetup } from './ride-screen.js';
 import { ftpRun } from './hud.js';
 import { riderName, statFacts, renderProfile, useActiveProfile } from './profiles-ui.js';
@@ -106,6 +106,7 @@ function openSummary(title) {
     // ([11 Dec] a discarded ride's segment times and achievements go with it: js/data/ride-journal.js)
     if (!finished || v === 'discard') { segmentsRideEnded(null, { outcome: 'discarded', rideId: finished?.id ?? snap.id }); rideFinished('discard'); ridePhotoFinished('discard'); await store.saveCurrent(null).catch(() => {}); log('app', 'Ride discarded'); showSetup(); return; }
     finished.profileId = profiles.active.id;
+    finished.deviceLog = deviceLog(finished.startedAt - 600e3);   // ([handlebars, 29 Dec 2026] what the devices said: Settings › Advanced › Last ride's log)
     // [review 27 Nov] save first; the crash-recovery copy is cleared only once the ride is saved (it was cleared
     // before, so a failed save — a full disk — lost the ride). On failure the ride stays the recovery copy, and its
     // .fit is offered so it isn't lost.
@@ -214,12 +215,20 @@ $('histList').addEventListener('click', async (e) => {
 /** [1.6.1] Saved rides (the last-ride card's All rides; the header's Rides button is gone). */
 export async function openHistory() { await renderHistory(); $('history').showModal(); }
 
+$('rideLogBtn').addEventListener('click', async () => {
+  const last = (await store.listRides().catch(() => [])).sort((a, b) => b.startedAt - a.startedAt)[0], text = last && (await store.getRide(last.id))?.deviceLog;
+  if (!text) { toast('No log kept with your last ride.'); return; }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'text/plain' })); a.download = `bikefree-devices-${new Date(last.startedAt).toISOString().slice(0, 16).replace(/[:T]/g, '-')}.txt`;
+  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+});
+
 // ---------- Crash recovery ----------
 // A snapshot of the ride every 15 s, and ([review 27 Nov]) at once when the page is hidden or put away (a closed tab
 // or a phone's app switch would lose up to 15 s otherwise).
 function flushRecovery() {
   if (!session.hasRide) return;
   const snap = session.recorder.snapshot(session.rideMeta());
+  if (snap) snap.deviceLog = deviceLog(snap.startedAt - 600e3);
   if (snap) store.saveCurrent(snap).catch((err) => log('app', `Could not keep the ride's recovery copy: ${err?.message || err}`, 'debug'));
 }
 setInterval(flushRecovery, 15000);

@@ -8,7 +8,6 @@
 // The view is #setup's data-view (css/style.css shows and hides the parts); the header's logo goes home and a breadcrumb
 // says where you are. The trainer chip is on the home screen only (owner), and anywhere while the demo's on.
 // (Part of the app: js/app.js imports every module in js/app/.)
-import { account, openAccount } from './account-ui.js';   // [1.5.2]
 import { dataStore } from '../data/index.js';
 import * as store from '../store.js';   // [1.0.1] your last route (the Routes card's live line)
 import { levelFor } from '../xp.js';
@@ -75,7 +74,6 @@ const press = (id) => () => $(id)?.click();
 // [1.5.2] (owner: "the “create your profile” button in the setup profile box to be “sign-in”. This then opens the sign-in/
 //  create account options") signed out with no profile yet: Sign in (the account dialog, which also offers a profile on
 //  this device only); otherwise Edit profile
-$('hpEdit').addEventListener('click', () => { if ($('hpEdit').dataset.act === 'signin') openAccount(); else $('profileBtn').click(); });
 document.addEventListener('bf:account', () => homeSoon());
 // [1.5.1] (owner: "clicking next unlock should open player customization"; "Clicking achievements should open achievements.
 //  Shouldn't need to use a small “all” button"; "Clicking rider kit should open rider kit") — the whole card opens it
@@ -92,6 +90,7 @@ cardOpens('hubLast', () => openRecent());   // [1.6.1] (its Ride it again still 
 // ([menu tidy, 14 Dec] the Settings card is gone: Settings is in the header, top right)
 // [workouts on routes, 14 Dec] "Test your FTP": Routes, with the FTP test chosen as the workout on the route shown
 $('hpFtp').addEventListener('click', async () => {
+  $('profileDlg').close();
   setView('routes');
   const w = await chooseWorkout((it) => it.ftpTest);
   if (w) toast(`${w.name} chosen — pick a route to ride it on`);
@@ -109,10 +108,6 @@ export async function renderHome() {
   $('hpName').textContent = p.name?.trim() || 'Set up profile';
   // ([1.1.0] one profile prompt: this card — the header's chip just the avatar until there's a name; no banner)
   const named = !!p.name?.trim();
-  const signIn = !named && account().configured && !account().signedIn;
-  $('hpEdit').dataset.act = signIn ? 'signin' : 'edit';
-  $('hpEdit').textContent = named ? 'Edit profile' : signIn ? 'Sign in' : 'Create your profile';
-  $('hpEdit').classList.toggle('primary', !named);
   $('profileBtn').classList.toggle('no-name', !named);
   const kg = Number(p.weightKg) || settings.riderKg;
   const facts = `${imperial() ? `${Math.round(kg * 2.20462)} lb` : `${Math.round(kg)} kg`} · FTP ${p.ftp ?? settings.ftp} W`;
@@ -120,13 +115,14 @@ export async function renderHome() {
   let L = null;
   try { L = levelFor((await dataStore().getXp(p.id || 'local')).xp); } catch { L = levelFor(0); }
   if (me !== run) return;
-  $('hpFacts').textContent = `Level ${L.level} · ${facts}`;
+  $('hpFacts').textContent = L.xp > 0 ? `Level ${L.level} · ${facts}` : facts;
+  $('hpXp').hidden = !(L.xp > 0);   // ([menu clean-up, 29 Dec 2026] nothing at zero)
   $('hpXpBar').style.width = `${Math.round(L.progress * 100)}%`;
   $('hpXpText').textContent = L.to != null ? `${fmtXp(L.xp - L.from)} of ${fmtXp(L.to - L.from)} XP to level ${L.level + 1}` : `${fmtXp(L.xp)} XP · top level`;
   // kit
   const k = kitNow();
   if (k.jersey) { $('hubKitSw').style.background = swatchCss(k.jersey); $('hubKitName').textContent = [k.jersey.name, KIT_ITEMS.find((i) => i.id === k.choice.bike)?.name].filter(Boolean).join(' · '); }
-  $('hubKitSum').textContent = `${k.earned} of ${k.total} items earned`;
+  $('hubKitSum').textContent = k.earned ? `${k.earned} of ${k.total} items earned` : '';
   kitSnapshot(320, 240).then((url) => {   // ([1.5.2] your rider in your kit: a 3D still, made once per kit)
     if (me !== run || !url) return;
     const box = $('hubKitPic'); let img = box.querySelector('img');
@@ -255,15 +251,13 @@ export async function openRoute(it) {
   menu.renderRouteCards?.();
 }
 
-/** [1.0.1] the big cards' live lines: Routes your last route ridden (else the featured one), Races the tour under way (else a new one). */
+/** [1.0.1] the big cards' live lines: how many routes; the tour under way, else how many tours. */
 async function renderLive(me) {
-  const rides = await store.listRides().catch(() => []);
-  const last = (rides || []).filter((r) => r.mode === 'route' && !r.demo).sort((a, b) => (b.startedAt || 0) - (a.startedAt || 0))[0];
-  const { activeTour } = await import('./tours-ui.js');   // (tours-ui imports this module: loaded when it's needed)
+  const [{ activeTour }, { TOURS }, { routeItems }] = await Promise.all([import('./tours-ui.js'), import('../race/tours.js'), import('./routes-menu.js')]);   // (tours-ui imports this module: loaded when it's needed)
   if (me !== run) return;
-  $('hmRoutesLive').textContent = last ? `Last ride · ${String(last.name || '').replace(/^Demo · /, '')}` : 'Featured · Tour des Brumes on Côte des Brumes';
-  const t = activeTour();
-  $('hmRacesLive').textContent = t ? `Under way · ${t.name}, stage ${t.stage + 1} of ${t.stages.length}` : 'New · the Grand Tour des Brumes, 8 stages';
+  const n = routeItems.filter((it) => it.kind === 'route' && !it.free && !it.endless && !it.custom).length, t = activeTour();
+  $('hmRoutesLive').textContent = n ? `${n} routes` : '';
+  $('hmRacesLive').textContent = t ? `${t.name} · stage ${t.stage + 1} of ${t.stages.length}` : `${TOURS.length} tours`;
 }
 
 /** "just now", "5 min ago", "3 h ago", "2 days ago", else the date. */
@@ -293,6 +287,10 @@ async function renderAchCard(me) {
   }
   // [central park, 19 Dec 2026] earned on a map that is gone: kept, and counted only for who has it
   const had = new Set(state.filter((s) => s.unlockedAt).map((s) => s.achievementId)); for (const d of docs) for (const a of d?.retired || []) if (had.has(a.id)) { names.set(a.id, { name: inUnits(a.name), description: inUnits(a.description), icon: a.icon, place: mapName.get(d.map) || d.map, placeId: d.map, cat: catOf({ ...a, criteria: {} }) }); total++; }
+  // ([menu clean-up, 29 Dec 2026] owner: hidden until something's earned; a saved ride is a start too)
+  const begun = state.some((s) => s.unlockedAt) || kitNow().earned > 0 || (await store.listRides().catch(() => [])).some((r) => !r.demo && profiles.ownerOf(r) === u);
+  if (me !== run) return;
+  $('hubAch').hidden = $('hubKit').hidden = !begun;
   const got = state.filter((s) => s.unlockedAt && names.has(s.achievementId)).sort((a, b) => new Date(b.unlockedAt) - new Date(a.unlockedAt));
   $('hubAchCount').textContent = total ? `${got.length} of ${total} earned` : '';
   // ([1.28.0] owner: "user should be able to swipe through the list") one row to swipe: the feed's latest five (achievements,

@@ -63,7 +63,7 @@ export function persistStorage() {
 }
 
 function rideMeta(ride) {
-  const { samples, events, laps, ...meta } = ride;
+  const { samples, events, laps, deviceLog, ...meta } = ride;
   return { ...meta, lapCount: laps?.length ?? 0 };
 }
 

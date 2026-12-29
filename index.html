@@ -32,6 +32,7 @@
   <link rel="modulepreload" href="js/app/hud-layout.js">
   <link rel="modulepreload" href="js/app/hud.js">
   <link rel="modulepreload" href="js/app/kit-ui.js">
+  <link rel="modulepreload" href="js/app/landing.js">
   <link rel="modulepreload" href="js/app/leaderboard-ui.js">
   <link rel="modulepreload" href="js/app/load-tips.js">
   <link rel="modulepreload" href="js/app/offline-ui.js">
@@ -49,6 +50,7 @@
   <link rel="modulepreload" href="js/app/races-view.js">
   <link rel="modulepreload" href="js/app/ride-photo.js">
   <link rel="modulepreload" href="js/app/ride-screen.js">
+  <link rel="modulepreload" href="js/app/riders.js">
   <link rel="modulepreload" href="js/app/route-ahead.js">
   <link rel="modulepreload" href="js/app/route-browser.js">
   <link rel="modulepreload" href="js/app/route-carousels.js">
@@ -157,6 +159,15 @@
   <!-- /modules -->
 </head>
 <body>
+  <!-- ================= LANDING ([menu clean-up, 29 Dec 2026]: who's riding — js/app/landing.js) ================= -->
+  <section class="gate" id="gate" role="dialog" aria-modal="true" aria-label="Who's riding">
+    <video class="gate-clip" id="gateClip" src="routes/home/home-clip.webm" poster="routes/home/home-clip.webp" muted loop playsinline preload="none" aria-hidden="true"></video>
+    <div class="gate-in"><div class="gate-logo" aria-label="bikefree">bike<span>free</span></div><div class="gate-card" id="gateCard"></div></div>
+  </section>
+  <script>/* the same question as landing.js asks(), before the page paints */
+    (() => { const q = new URLSearchParams(location.search); let t = 0; try { t = Number(sessionStorage.getItem('bikefree.in') || 0); } catch { /* */ }
+      if (q.get('landing') !== '1' && (navigator.webdriver || q.has('bench') || q.get('landing') === '0' || Date.now() - t < 18e5)) document.getElementById('gate').hidden = true; })();
+  </script>
   <!-- ================= SETUP ================= -->
   <div id="setup" class="setup">
     <!-- [1.0.2] (owner: "a slow, quiet looping clip of a bunch riding through Côte des Brumes behind the header") the home
@@ -171,7 +182,7 @@
       <button class="hbtn dev-chip" id="devChip" aria-expanded="false" aria-controls="devicesSec" title="Trainer, handlebars and heart rate"><span class="dc-dot" id="devChipDot"></span><span class="dc-short">Pair</span><span id="devChipText">Pair trainer</span></button>
       <button class="hbtn profile-btn" id="profileBtn" title="Your profile"><span class="avatar" id="pAvatar">?</span><span class="pb-text"><b id="pName">Set up profile</b><small id="pStats"></small></span></button>
       <!-- [1.6.1] (owner: the Rides button "seems redundant") saved rides: the last-ride card's All rides -->
-      <button class="hbtn" id="achBtn" title="Achievements and segment bests"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7M10 17h4"/></svg><span>Achievements</span></button>
+      <button class="hbtn" id="achBtn" hidden title="Achievements and segment bests"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7M10 17h4"/></svg><span>Achievements</span></button>
       <button class="hbtn" id="settingsBtn" title="Settings"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span>Settings</span></button>
     </header>
 
@@ -184,9 +195,6 @@
           <div class="hp-top"><span class="avatar lg" id="hpAvatar">?</span><div><b id="hpName">Set up profile</b><small id="hpFacts"></small></div></div>
           <div class="hp-xp" id="hpXp"><i class="xp-bar"><i id="hpXpBar" style="width:0%"></i></i><small id="hpXpText"></small></div>
           <div class="flags" id="hpFlags" aria-label="Flags earned"></div>   <!-- ([1.3.0] a ride in a country: its flag) -->
-          <button type="button" class="link hp-acct" id="hpAcct">Saved on this device</button>   <!-- [1.6.2] a visible way in to sign in (it looked like plain text) -->
-          <small class="hp-fit">Fitness tracking · coming soon</small>   <!-- ([1.1.0] owner: a small line until it's real) -->
-          <div class="hp-btns"><button type="button" class="hbtn" id="hpEdit">Edit profile</button><button type="button" class="hbtn" id="hpFtp" title="The FTP test as a workout on a route (Routes)">Test your FTP</button></div>
         </section>
         <section class="hub-card hub-dev">
           <h3>Devices</h3>
@@ -212,11 +220,9 @@
           <!-- [home, 14 Dec] (owner: "move demo under the paired trainer settings") -->
           <button type="button" class="demo-btn toggle" id="demoBtn" title="Try everything without a bike"><span class="tdot"></span><span id="demoLabel">No trainer? Ride the demo</span></button>
         <section class="device-notes" aria-live="polite">
-          <p id="unsupported" class="notice" hidden>Bluetooth isn't available here — open this page in <b>Chrome</b> on your Mac, from <b>localhost</b>. You can still try <b>Demo</b>.</p>
+          <p id="unsupported" class="notice" hidden>To pair, open bikefree in <b>Chrome</b> on a computer.</p>
           <div id="demoNote" class="notice demo-note" hidden>
-            <span>Demo mode: no bike needed — the rider holds a steady <b id="demoNoteMph">15 mph</b>.</span>
-            <label class="demo-speed">Speed <input type="range" class="demo-range" min="5" max="100" step="1" value="15" aria-label="Demo speed (mph)"></label>
-            <button id="demoOff" class="link">Exit demo</button>
+            <label class="demo-speed"><input type="range" class="demo-range" min="5" max="100" step="1" value="15" aria-label="Demo speed (mph)"> <b id="demoNoteMph">15 mph</b></label>
           </div>
         </section>
         </section>
@@ -226,30 +232,25 @@
         
       </aside>
       <div class="hub-main">
-        <section class="welcome" id="welcome" hidden>
-          <span class="avatar lg">?</span>
-          <div><b>Create your profile</b><p>Your name, height and weight — weight sets how hard climbs feel. Your rides and miles add up here. Everything stays in this browser.</p></div>
-          <button class="primary" id="welcomeBtn">Create profile</button>
-        </section>
         <div class="hub-cont" id="hubCont" hidden></div>   <!-- [1.26.0] "Today's ride": an easy spin, the tour, somewhere new (js/app/today.js) -->
         <div class="hub-modes">
           <!-- [1.0.2] the pictures: routes/home/ (tools/lib/race-shot.js — you in elite kit; the races with a bunch round you).
                [1.0.1] (owner: "how to make routes and races bigger, more interesting") big live cards: the pictures cross-fade
                through their routes; a live line — your last route, the tour under way (js/app/home.js renderLive) -->
           <button type="button" class="hub-mode hm-big" data-view="routes"><span class="hm-pics" aria-hidden="true"><img src="routes/home/routes-goingtothesun.webp" alt=""><img src="routes/home/routes-tour-des-brumes.webp" alt="" loading="lazy"><img src="routes/home/routes-bigsur.webp" alt="" loading="lazy"><img src="routes/home/routes-km18.webp" alt="" loading="lazy"></span>
-            <span class="hm-tx"><b>Routes</b><small>Select a single route to ride</small><span class="hm-live" id="hmRoutesLive"></span></span></button>
+            <span class="hm-tx"><b>Routes</b><span class="hm-live" id="hmRoutesLive"></span></span></button>
           <button type="button" class="hub-mode hm-big hm-race" data-view="races"><span class="hm-pics" aria-hidden="true"><img src="routes/home/races-picodeaguila.webp" alt=""><img src="routes/home/races-kerbrume.webp" alt="" loading="lazy"><img src="routes/home/races-pic.webp" alt="" loading="lazy"><img src="routes/home/races-alpedhuez.webp" alt="" loading="lazy"></span>
-            <span class="hm-tx"><b>Races</b><small>Stage-race tours, a single-route race, or build your own tour of 1–4 stages</small><span class="hm-live" id="hmRacesLive"></span></span></button>
+            <span class="hm-tx"><b>Races</b><span class="hm-live" id="hmRacesLive"></span></span></button>
         </div>
         <!-- [1.28.0] your achievements (a row to swipe), your last ride, your kit (js/app/home.js) -->
         <div class="hub-row2">
-          <section class="hub-card" id="hubAch">
+          <section class="hub-card" id="hubAch" hidden>
           <div class="hub-ach-top"><h3>Achievements</h3><small class="hub-mu" id="hubAchCount"></small>   <!-- ([1.5.2] the whole card opens them: no "All" link) -->
             <span class="ach-nav" id="hubAchNav" hidden><button type="button" data-by="-1" aria-label="Earlier">‹</button><button type="button" data-by="1" aria-label="More">›</button></span></div>
           <div class="hub-ach" id="hubAchList"></div>
         </section>
           <section class="hub-card hub-last" id="hubLast" hidden></section>
-          <section class="hub-card" id="hubKit">
+          <section class="hub-card" id="hubKit" hidden>
           <h3>Rider kit</h3>   <!-- ([1.5.2] the whole card opens it: no "Change" link; your rider in your kit, a 3D still) -->
           <div class="hub-kit"><div class="hub-kit-pic" id="hubKitPic"><span class="kit-sw" id="hubKitSw"></span></div><div><b id="hubKitName">bikefree</b><small class="hub-mu" id="hubKitSum"></small></div></div>
         </section>
@@ -259,7 +260,6 @@
 
     <!-- ================= RACES ([home, 14 Dec]; js/app/races-view.js) ================= -->
     <section class="races-view" id="racesView" aria-label="Races">
-      <div class="rv-head"><p>Race bots in your trainer’s world. Win a stage, take a jersey, keep it as kit.</p></div>   <!-- ([1.1.0] the title is the breadcrumb's) -->
       <div class="hub-cont" id="rvCont" hidden></div>
       <div class="seg rv-tabs" role="tablist" aria-label="Race kind">
         <button type="button" role="tab" data-rtab="tours" aria-selected="true" class="on">Tours</button><button type="button" role="tab" data-rtab="single" aria-selected="false">Single race</button><button type="button" role="tab" data-rtab="build" aria-selected="false">Create a tour</button>
@@ -346,8 +346,6 @@
 
       <aside class="preview" id="pvAside">
         <button type="button" class="hbtn pv-back" id="pvBack">‹ Routes</button>   <!-- [1.6.2] a phone: the preview sits under the list; back up to it -->
-        <!-- [1.0.2] (owner) empty until you pick a route -->
-        <div class="pv-empty" id="pvEmpty" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 20l-5.5-2.5V4L9 6.5m0 13.5l6-2.5M9 20V6.5m6 11V4m0 13.5l5.5 2.5V6.5L15 4M9 6.5L15 4"/></svg><b>Pick a route</b><span id="pvEmptyHow">on the map or from the rows below</span></div>
         <div class="pv-hero" id="pvHeroBox" hidden><img id="pvHero" alt="" width="640" height="360"></div>
         <div class="pv-kicker" id="pvKicker">Route</div>
         <h3 class="pv-title" id="pvTitle">—</h3>
@@ -472,7 +470,7 @@
           <span id="hDemoLabel">Demo · 15 mph</span>
           <input type="range" class="demo-range" min="5" max="100" step="1" value="15" aria-label="Demo speed (mph)" title="Demo speed — ',' / '.' keys">
         </div>
-        <div class="pill warn" id="hAlert" hidden></div>
+        <button type="button" class="pill warn" id="hAlert" hidden></button>
         <div class="hud-title" id="hTitle"></div>
         <div class="pill pacer" id="hPacer" hidden><i class="chk"></i><span id="hPacerT">Pacer</span></div>
         <div class="pill draft" id="hDraft" hidden><span>Drafting</span><b id="hDraftV"></b></div>
@@ -600,6 +598,7 @@
         </div>
         <p class="muted small">Your own weight and FTP are in your profile.</p>
         <label class="check"><input type="checkbox" name="haptics"> Buzz handlebars on shift and workout steps</label>
+        <label class="check"><input type="checkbox" name="leftShiftsBoth"> Shift both ways with the left hand (upper button harder, lower button easier)</label>
         <label class="check"><input type="checkbox" name="cobbleShake"> Shake the view on cobbles and pavé</label>
       </section>
       <section class="set-pane" data-spane="display" hidden>
@@ -748,6 +747,7 @@
               <label class="check"><input type="checkbox" id="debugToggle"> Details</label>
               <button type="button" id="rideAnyBtn" class="ghost" title="Connect handlebars showing every Zwift device in the picker">Pick any Zwift device</button>
               <button type="button" id="copyLog" class="ghost">Copy log</button>
+              <button type="button" id="rideLogBtn" class="ghost" title="What the trainer and handlebars said during your last saved ride">Last ride's log</button>
               <button type="button" id="clearLog" class="ghost">Clear</button>
             </div>
             <ol id="log"></ol>
@@ -772,7 +772,7 @@
       <div class="prof-top">
         <span class="avatar lg" id="pdAvatar">?</span>
         <div class="prof-id"><h2 class="prof-title" id="pdTitle">Your profile</h2><div class="muted small" id="pdSince"></div></div>
-        <select id="pdSwitch" title="Switch rider"></select>
+        <button type="button" class="ghost" id="pdSwitch">Switch rider</button>
       </div>
       <div class="prof-stats" id="pdStats"></div>
       <label>Name
@@ -804,13 +804,12 @@
       <!-- [rider kit, 13 Dec] the rider's kit: jersey, shorts, frame and wheels, earned by riding (js/app/kit-ui.js) -->
       <div class="flags" id="pdFlags" aria-label="Flags earned"></div>
       <button type="button" id="pdKit" class="kit-open"><span class="kit-sw" id="pdKitSw"></span><span><b>Rider kit</b><small id="pdKitSum">Jersey, shorts, bike</small></span></button>
-      <p class="muted small prof-note">Don't know your FTP? Ride the <b>FTP Test · 20 minutes</b> workout.</p>
-      <p class="muted small prof-note" id="pdNote">Weight sets how hard climbs feel. Your profile and rides stay in this browser.</p>
+      <div class="pd-links"><button type="button" class="link" id="hpFtp">Test your FTP</button><button type="button" class="link" id="hpAcct">Sign in to sync</button></div>
+      <p class="muted small prof-note" id="pdNote" hidden>Finish the ride to switch riders.</p>
       <div class="dialog-actions">
         <button value="save" class="primary">Save</button>
         <button value="cancel" class="ghost" formnovalidate>Cancel</button>
         <span class="spacer"></span>
-        <button type="button" id="pdNew" class="ghost">+ New rider</button>
         <button type="button" id="pdDelete" class="ghost danger">Delete rider</button>
       </div>
     </form>

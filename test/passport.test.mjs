@@ -40,7 +40,7 @@ test('every flag has its own drawing, every route on the menu a country', () => 
   const codes = [...read('js/app/flags.js').matchAll(/\{ code: '(\w+)', name: '([^']+)'/g)].map((m) => [m[1], m[2]]);
   assert.ok(codes.length > 35);
   for (const [c, n] of codes) { assert.ok(MOTIFS[c], n); assert.match(stampSvg({ code: c, name: n, date: '1 Jan 2027' }), /class="p-stamp inked"/); assert.deepEqual(lookOf(c, n), lookOf(c, n)); }
-  assert.match(stampSvg({ code: 'FR', name: 'France' }), /NOT YET/);
+  assert.doesNotMatch(stampSvg({ code: 'FR', name: 'France' }), /not yet/i); assert.match(stampSvg({ code: 'FR', name: 'France' }), /p-stamp blank/);
   const map = json('routes/general-achievements.json').countries, have = new Set(codes.map((x) => x[0]));
   for (const p of json('routes/parks/index.json').filter((x) => !x.retired && !x.area)) assert.ok(have.has(map[p.id]), p.id);
 });

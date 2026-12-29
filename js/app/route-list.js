@@ -59,7 +59,6 @@ export function renderRouteList({ keepFocus = false } = {}) {
   $('routeList').hidden = !on;
   $('rvGlobe').textContent = globeOn() ? 'Globe' : 'Map';
   for (const b of $('routesView').children) { const is = (b.dataset.rview === 'list') === on; b.classList.toggle('on', is); b.setAttribute('aria-pressed', String(is)); }
-  $('pvEmptyHow').textContent = on ? 'from the list' : 'on the map or from the rows below';
   if (!on) { placePreview(true); return; }
   const s = sort(), all = routeFacts(), shown = applyFilters(all, { ...filter, ...s });
   const maps = [...new Map(all.filter((f) => f.item.graph).map((f) => [f.item.baseId, { id: f.item.baseId, name: f.item.name.split(' · ')[0] }])).values()];

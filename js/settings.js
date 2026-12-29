@@ -10,6 +10,7 @@ export const DEFAULT_SETTINGS = {
   hillFeel: 50,           // % of the road grade the trainer passes on (Zwift's trainer difficulty; 25/50/75/100)
   realRatio: 0,           // 0 = auto-estimate from the trainer
   haptics: true,
+  leftShiftsBoth: false,  // [handlebars, 29 Dec 2026] the left side's upper button shifts harder (its lower one and paddle easier): for a right side that's stopped
   engine: 'new',          // [engine, 21 Dec 2026] how the scenic routes are drawn on a computer: new (js/engine) | classic; phones: always classic
   phoneEngine: false,     // [23 Dec 2026] a phone's test of the new engine, on the routes js/engine/phone-test.js names (off: Classic)
   cobbleShake: false,     // [5 Dec, Kerbrume] the camera shakes a little on cobbles, setts and pavé (off by default)

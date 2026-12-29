@@ -65,15 +65,15 @@ const OUT = {
   hexagon: `<polygon points="${poly(6, 58)}" stroke-width="2.6"/><polygon points="${poly(6, 53)}" stroke-width="1"/>`,
 };
 /**
- * A country's stamp. `date`: the text of the first ride's day (none: not ridden yet, a dashed outline).
+ * A country's stamp. `date`: the text of the first ride's day (none: not ridden yet — a dashed outline, no words: menu clean-up, 29 Dec 2026).
  * `uid`: something of its own on the page (the arcs its words run along).
  */
 export function stampSvg({ code, name, date = null, uid = code }) {
   const L = lookOf(code, name), NAME = esc(name.toLocaleUpperCase()), round = L.shape === 'circle' || L.shape === 'scallop', id = `ps-${uid}`;
-  const words = date ? esc(date.toLocaleUpperCase()) : 'NOT YET', size = round ? Math.min(10.8, 112 / (name.length * 0.76)) : Math.min(15, { rect: 86, octagon: 62, hexagon: 60 }[L.shape] / (name.length * 0.76));
-  const art = `<g transform="translate(${round ? '36 41' : L.shape === 'rect' ? '31.2 42.5' : '33.6 42'}) scale(${round ? 1 : L.shape === 'rect' ? 1.2 : 1.1})" stroke-width="1.350" class="pm">${MOTIFS[code] || MOTIFS.IM}</g>`;
+  const words = date ? esc(date.toLocaleUpperCase()) : '', size = round ? Math.min(10.8, 112 / (name.length * 0.76)) : Math.min(15, { rect: 86, octagon: 62, hexagon: 60 }[L.shape] / (name.length * 0.76));
+  const art = `<g transform="translate(${round ? '36 41' : L.shape === 'rect' ? `31.2 ${date ? 42.5 : 49}` : `33.6 ${date ? 42 : 48}`}) scale(${round ? 1 : L.shape === 'rect' ? 1.2 : 1.1})" stroke-width="1.350" class="pm">${MOTIFS[code] || MOTIFS.IM}</g>`;
   const text = round
-    ? `<path id="${id}a" d="M18 60a42 42 0 0 1 84 0" stroke="none"/><path id="${id}b" d="M11.500 60a48.500 48.500 0 0 0 97 0" stroke="none"/><text style="font-size:${size.toFixed(1)}px"><textPath href="#${id}a" startOffset="50%">${NAME}</textPath></text><text style="font-size:9.500px"><textPath href="#${id}b" startOffset="50%">${words}</textPath></text>`
-    : `<text x="60" y="${L.shape === 'rect' ? 36 : 34}" style="font-size:${size.toFixed(1)}px">${NAME}</text><text x="60" y="${L.shape === 'rect' ? 93 : 92}" style="font-size:9.500px">${words}</text>`;
+    ? `<path id="${id}a" d="M18 60a42 42 0 0 1 84 0" stroke="none"/><path id="${id}b" d="M11.500 60a48.500 48.500 0 0 0 97 0" stroke="none"/><text style="font-size:${size.toFixed(1)}px"><textPath href="#${id}a" startOffset="50%">${NAME}</textPath></text>${words && `<text style="font-size:9.500px"><textPath href="#${id}b" startOffset="50%">${words}</textPath></text>`}`
+    : `<text x="60" y="${L.shape === 'rect' ? 36 : 34}" style="font-size:${size.toFixed(1)}px">${NAME}</text>${words && `<text x="60" y="${L.shape === 'rect' ? 93 : 92}" style="font-size:9.500px">${words}</text>`}`;
   return `<svg class="p-stamp ${date ? 'inked' : 'blank'}" viewBox="0 0 120 120" aria-hidden="true" style="--ink-c:${L.ink};--tilt:${date ? L.tilt : 0}deg">${OUT[L.shape]}${text}${art}</svg>`;
 }

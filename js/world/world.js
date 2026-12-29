@@ -1082,8 +1082,8 @@ export class World {
 
   /** The finish view over and the ride going on (Keep riding after a race of laps): the rider is the trainer's again. */
   endFinishView() {
-    if (!this._lapFinish || (!this._coast && !this._fin)) return;
-    this._lapFinish.over = true;
+    if (!this._coast && !this._fin) return;
+    if (this._lapFinish) this._lapFinish.over = true;
     this._coast = this._fin = null; this._camInit = false;
     if (this._haze0 != null) { HAZE.z = this._haze0; AERIAL.y = this._aerial0; this._haze0 = null; }
   }

@@ -250,12 +250,17 @@ function worldPins(live, count) {
   return Object.entries(CONTINENTS).filter(([c]) => live(c).length).map(([c, v]) => ({ key: `c-${c}`, region: c, at: v.at, flat: true, cls: 'rt big', onPick: () => pickContinent(c),
     html: `${flagRow([...new Set(live(c).flatMap(regionCodes))].slice(0, 3))}<span>${escapeHtml(v.name)}</span><small>${count(live(c))}</small>` }));
 }
-/** The row of buttons under the globe: the continents and `more` (regions in none); inside a continent, its countries. */
-function strip(live, count, more) {
+/** The row of buttons under the globe: the continents and `more` (regions in none); inside a continent, its countries. ([menu
+ *  clean-up, 29 Dec 2026] said once: not the ones whose label shows on the globe — the far side's, and in a country the others) */
+let labelled = new Set(), stripOf = null;
+function strip(live, count, more) { stripOf = [live, count, more]; drawStrip(); }
+function drawStrip() {
+  if (!stripOf || !mode) return;
+  const [live, count, more] = stripOf, off = (key) => !!region || !!tour || !globe || !labelled.has(key);
   const el = $(mode === 'tours' ? 'tourStrip' : 'globeStrip'), btn = (attr, on, codes, name, n) => `<button type="button" ${attr} class="${on ? 'on' : ''}" aria-pressed="${on}">${flagRow(codes)}${escapeHtml(name)} <small>${n}</small></button>`;
   if (!el) return;
-  const html = cont ? live(cont).map((k) => btn(`data-region="${k}"`, k === region, regionCodes(k), regionLabel(k), count([k]))).join('')
-    : Object.keys(CONTINENTS).filter((c) => live(c).length).map((c) => btn(`data-cont="${c}"`, false, [], CONTINENTS[c].name, count(live(c)))).join('') + more.map((k) => btn(`data-region="${k}"`, k === region, [], label(k), count([k]))).join('');
+  const html = cont ? live(cont).filter((k) => off(`r-${k}`)).map((k) => btn(`data-region="${k}"`, k === region, regionCodes(k), regionLabel(k), count([k]))).join('')
+    : Object.keys(CONTINENTS).filter((c) => live(c).length && off(`c-${c}`)).map((c) => btn(`data-cont="${c}"`, false, [], CONTINENTS[c].name, count(live(c)))).join('') + more.map((k) => btn(`data-region="${k}"`, k === region, [], label(k), count([k]))).join('');
   if (el.dataset.was !== html) { el.innerHTML = html; el.dataset.was = html; el.scrollLeft = 0; }
   const on = el.querySelector('.on'); if (on) el.scrollLeft = on.offsetLeft - el.offsetLeft - 40;
 }
@@ -312,7 +317,7 @@ async function show(m) {
     const { createGlobe } = await import('../globe/globe.js');
     return createGlobe({ canvas, labels: box.querySelector('.gl-pins'), light: window.BFTheme?.mode() === 'light', calm: calm(), onRegion: (k) => { if (!cont && continentOf(k)) pickContinent(continentOf(k)); else pickRegion(k); },
       onZoomOut: () => up(true),
-      onZoomIn: zoomInto });
+      onLabels: (s) => { labelled = s; drawStrip(); }, onZoomIn: zoomInto });
   })();
   const mine = making;
   try {

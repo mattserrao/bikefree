@@ -11,14 +11,12 @@ const doc = page.window.document;
 const { session } = page.bike;
 after(() => page.restore());
 
-test('home: one profile prompt (the card), no banner; Fitness a line', async () => {
-  await page.until(() => /Create your profile|Edit profile/.test($('hpEdit').textContent), 4000, 'the profile card');
-  assert.equal(getComputedStyleOf($('welcome')), true, 'the welcome banner hidden');
-  assert.match(doc.querySelector('.hp-fit').textContent, /coming soon/);
+test('home: the profile card, no banner, no "coming soon"', async () => {
+  await page.until(() => /FTP/.test($('hpFacts').textContent), 4000, 'the profile card');
+  assert.equal($('welcome'), null); assert.equal(doc.querySelector('.hp-fit'), null);
   assert.equal($('hubFit'), null);
   assert.ok($('hubAch').closest('.hub-row2') && $('hubKit').closest('.hub-row2'), 'achievements and kit in one block');
 });
-function getComputedStyleOf(el) { return !!el && (el.hidden || /welcome/.test(el.className)); }
 
 test('Routes: the filter bar narrows the list; rows only select (no Ride / Options in a row)', async () => {
   doc.querySelector('.hub-mode[data-view="routes"]').click();

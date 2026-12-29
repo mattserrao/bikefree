@@ -20,7 +20,6 @@ function statFacts(st) {
 }
 
 let rideCache = [];
-const welcomeFirstVisit = !settings.welcomeSeen;   // (read once: the banner stays up for the whole first visit)
 async function renderProfile() {
   rideCache = await store.listRides().catch(() => []);
   const p = profiles.active;
@@ -28,10 +27,6 @@ async function renderProfile() {
   paintAvatar($('pAvatar'), p, initials(p.name));
   $('pName').textContent = p.name?.trim() ? p.name.trim() : 'Set up profile';
   $('pStats').textContent = p.name?.trim() ? `${st.rides} ${st.rides === 1 ? 'ride' : 'rides'} · ${fmtDist(st.distanceM, st.distanceM < 16000 ? 1 : 0)} ${distUnit()}` : '';
-  // ([menu-simple 4] the banner shows once — the first visit; after that the header's profile button is the way in)
-  const welcome = !p.name?.trim() && profiles.all.length <= 1 && welcomeFirstVisit;
-  $('welcome').hidden = !welcome;
-  if (welcome) { settings.welcomeSeen = true; saveSettings(settings); }
   if ($('profileDlg').open) fillProfileStats();
   refreshXp(); renderAchFold();   // [features, 12 Dec] (this rider's level and achievements)
 }
@@ -57,10 +52,6 @@ function fillProfile() {
   renderFlagPick();
   $('pdTitle').textContent = p.name?.trim() ? p.name.trim() : 'Your profile';
   $('pdSince').textContent = `Rider since ${new Date(p.createdAt).toLocaleDateString([], { month: 'long', year: 'numeric' })}`;
-  const sw = $('pdSwitch');
-  sw.innerHTML = profiles.all.map((x) => `<option value="${x.id}">${escapeHtml(riderName(x))}</option>`).join('');
-  sw.value = p.id;
-  sw.hidden = profiles.all.length < 2;
   f.pname.value = p.name || '';
   $('pdHeightImp').hidden = !imp;
   $('pdHeightMet').hidden = imp;
@@ -74,10 +65,9 @@ function fillProfile() {
   for (const el of pform.querySelectorAll('.u-weight')) el.textContent = imp ? 'lb' : 'kg';
   // Riders can't be switched mid-ride: the ride belongs to whoever started it.
   const locked = session.hasRide;
-  sw.disabled = locked;
-  $('pdNew').disabled = locked;
+  $('pdSwitch').disabled = locked;
   $('pdDelete').hidden = profiles.all.length < 2 || locked;
-  $('pdNote').textContent = locked ? 'Finish the current ride to switch or add riders.' : 'Weight sets how hard climbs feel. Your profile and rides stay in this browser.';
+  $('pdNote').hidden = !locked;
   fillProfileStats();
   setTimeout(() => { if (!f.pname.value) f.pname.focus(); }, 0);
 }
@@ -93,7 +83,6 @@ function renderFlagPick() {
 $('pdFlagPick').addEventListener('click', (e) => { const b = e.target.closest('[data-flag]'); if (!b) return; pickedFlag = b.dataset.flag; renderFlagPick(); });
 function openProfile() { renderProfile().then(fillProfile); fillProfile(); $('profileDlg').showModal(); }
 $('profileBtn').addEventListener('click', openProfile);
-$('welcomeBtn').addEventListener('click', openProfile);
 
 function useActiveProfile() {
   settings.riderKg = profiles.active.weightKg;
@@ -103,17 +92,7 @@ function useActiveProfile() {
   renderProfile();
   import('./kit-ui.js').then((m) => m.refreshKit()).catch(() => {});   // ([rider kit] this rider's kit)
 }
-$('pdSwitch').addEventListener('change', (e) => {
-  profiles.setActive(e.target.value);
-  useActiveProfile();
-  fillProfile();
-});
-$('pdNew').addEventListener('click', () => {
-  profiles.create();
-  useActiveProfile();
-  fillProfile();
-  pform.elements.pname.focus();
-});
+$('pdSwitch').addEventListener('click', async () => { (await import('./landing.js')).openLanding(); });   // [menu clean-up, 29 Dec 2026] (who's riding: the landing page)
 $('pdDelete').addEventListener('click', () => {
   const p = profiles.active;
   if (!confirm(`Delete ${riderName(p)}? Their saved rides are kept and move to ${riderName(profiles.all.find((x) => x.id !== p.id && x.id === profiles.firstId) || profiles.all.find((x) => x.id !== p.id))}.`)) return;

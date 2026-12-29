@@ -411,6 +411,7 @@ body.no-world .world-view { background: radial-gradient(ellipse at 50% 30%, var(
 .tr-row { display: flex; justify-content: space-between; align-items: baseline; gap: 18px; }
 .tr-row small { font-size: 12px; }
 .tr-row b { font-size: clamp(22px, 3.3vh, 30px); }
+#hAlert { font: inherit; font-weight: 600; opacity: 1; cursor: default; } #hAlert:not(:disabled) { pointer-events: auto; cursor: pointer; }
 .hud-buttons { display: flex; gap: 8px; pointer-events: auto; transition: opacity .4s; }
 .hud-btn { width: 44px; height: 44px; padding: 0; display: grid; place-items: center; border-radius: 50%; background: var(--glass); border-color: var(--glass-line); color: var(--ink); backdrop-filter: blur(10px); }
 @media (hover: hover) and (pointer: fine) { body.idle .hud-buttons { opacity: 0; } }   /* (a mouse's screen only: on a touch screen the buttons stay) */
@@ -1818,7 +1819,7 @@ body:has(#rideScreen:not([hidden])) .ach-toasts { top: calc(env(safe-area-inset-
 .gl-hits button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 46px; border: 0; border-radius: 0; text-align: left; font-size: 15px; } .gl-hits small { margin-left: auto; text-align: right; color: var(--muted); }
 @media (max-width: 640px) { .route-rows .tc-rh h3 { min-width: 0; overflow: hidden; text-overflow: ellipsis; } .route-rows .tc-rh .fl-row { flex: 0 99 auto; min-width: 0; overflow: hidden; padding: 1px; } .route-rows .tc-arr { flex: none; } }   /* (a long heading: the flags give way, then the name, never the arrows) */
 @media (max-width: 640px) { .gp-pin.big { padding: 5px 12px; } .globe:has(.gl-chip:not([hidden])) .gl-zoom { display: none; } }   /* (a phone's picked route or tour: pinch) */
-.gl-strip:empty { display: none; }
+.gl-strip { min-height: 50px; } #tourStrip[hidden], #globeStrip[hidden] { display: none; }
 /* ([globe] the cards' screen-reader words are positioned: without this they ran out of the row and made the Races page 5 screens wide on a phone) */
 .tc-row { position: relative; }
 
@@ -2024,8 +2025,7 @@ header { padding: 10px 0; }
 /* [passport, 27 Dec 2026] The passport (js/app/passport-ui.js): the flags open it. Paper is paper in the dark theme too. */
 .flags .flags-open { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; width: 100%; padding: 6px; margin: 0 -6px; border: 0; border-radius: 10px; background: none; color: inherit; text-align: left; cursor: pointer; }
 .flags .flags-open:hover { background: var(--hover); }
-.flags .flags-open small { display: flex; justify-content: space-between; gap: 10px; flex: 1 0 100%; margin: 3px 0 0; opacity: 1; color: var(--muted); }
-.flags .flags-open small b { color: var(--accent); font-weight: 600; white-space: nowrap; }
+.flags .flags-open small { margin: 0 0 0 auto; padding-left: 8px; opacity: 1; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
 dialog.pass-dlg { --paper: #f4ecd8; --paper-2: #e9dfc6; --pen: #2f2a22; --pen-2: #665c4b; --rule: rgba(80,62,30,.2); --gold: #a8740c; --leather: #1c2b4a; width: min(1000px, 96vw); max-height: 96dvh; padding: 18px 22px 14px; overflow: hidden; }
 .pass-dlg form { gap: 12px; }
 .pass-top { display: flex; align-items: center; gap: 14px; min-height: 36px; padding-right: 46px; flex-wrap: wrap; }
@@ -2064,7 +2064,7 @@ dialog.pass-dlg { --paper: #f4ecd8; --paper-2: #e9dfc6; --pen: #2f2a22; --pen-2:
 .p-stamp .f { fill: currentColor; stroke: none; }
 .p-stamp.inked { mix-blend-mode: multiply; opacity: .9; }
 .p-stamp.blank { color: #7d705a; opacity: .62; } .p-stamp.blank > circle, .p-stamp.blank > rect, .p-stamp.blank > polygon { stroke-dasharray: 4 4; stroke-width: 1.2; }
-.p-stamp.blank .pm { opacity: .6; }
+.p-stamp.blank .pm { opacity: .6; } .p-stamp.blank { opacity: .78; } .p-stamp.blank text { fill: #5d5240; }
 /* a country */
 .pc-top { display: flex; align-items: center; gap: 16px; } .pc-top .p-stamp { flex: none; width: 128px; height: 128px; }
 .pc-top h3 { margin: 0; font: 600 23px/1.2 Georgia, "Times New Roman", serif; outline: none; } .pc-top h3 .p-fl { width: 24px; height: 16px; } .pc-top p { margin: 6px 0 0; font-size: 14px; line-height: 1.4; color: var(--pen-2); }
@@ -2092,3 +2092,41 @@ dialog.pass-dlg { --paper: #f4ecd8; --paper-2: #e9dfc6; --pen: #2f2a22; --pen-2:
 .pass-nav { display: flex; align-items: center; justify-content: center; gap: 16px; font-size: 13px; color: var(--muted); } .pass-nav span { min-width: 130px; text-align: center; } .pass-nav button { width: 44px; height: 44px; padding: 0; font-size: 22px; border-radius: 50%; } .pass-nav button:disabled { opacity: .3; }
 @media (max-width: 799px) { dialog.pass-dlg { width: 100vw; max-width: 100vw; height: 100dvh; max-height: 100dvh; padding: 12px 10px 6px; border: 0; border-radius: 0; } .pass-dlg form { height: 100%; grid-template-rows: auto minmax(0, 1fr) auto; gap: 8px; } .p-desk { min-height: 0; } .p-book { height: 100%; padding: 6px; } .p-leaf, .p-old, .shut .p-lid { inset: 6px; } .pp { padding: 14px 14px 24px; } .pc-top .p-stamp { width: 104px; height: 104px; } .pass-top .rb-chips button { min-height: 36px; } }
 @media (max-height: 520px) { .pp-no { display: none; } .p-book { height: calc(96dvh - 104px); } .p-grid { grid-template-columns: repeat(3, 1fr); grid-template-rows: none; grid-auto-rows: 158px; height: auto; } dialog.pass-dlg { padding-top: 8px; padding-bottom: 4px; } .pass-dlg form { gap: 6px; } .pass-nav button { width: 38px; height: 38px; } .pc-top .p-stamp { width: 92px; height: 92px; } }
+
+/* [menu clean-up, 29 Dec 2026] (owner: "clean, clear design language which guides a user without directly stating") */
+/* the landing page (js/app/landing.js): the riding clip, the logo, who's riding */
+.gate { position: fixed; inset: 0; z-index: 50; display: grid; background: #1b1d22; color: #fff; overflow: auto; transition: opacity .35s ease; }
+.gate.gone { opacity: 0; pointer-events: none; }
+.gate-clip { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.gate::before { content: ''; position: fixed; inset: 0; z-index: 1; background: linear-gradient(180deg, rgba(14,18,26,.5), rgba(14,18,26,.66)); }
+.gate-in { position: relative; z-index: 2; margin: auto; width: min(560px, 100%); padding: 32px 24px max(32px, env(safe-area-inset-bottom)); display: grid; gap: 36px; justify-items: center; }
+.gate-logo { font-size: 52px; font-weight: 700; letter-spacing: -1.4px; line-height: 1; } .gate-logo span { color: #8db8ff; }
+.gate-card { width: min(320px, 100%); display: grid; gap: 12px; justify-items: stretch; position: relative; animation: fadeIn .25s ease-out; } .gate-card[data-state="who"], .gate-card[data-state="which"] { width: auto; min-width: min(320px, 100%); max-width: 100%; justify-items: center; }
+.gate-card.busy { opacity: .6; }
+.gate button { color: #fff; border-color: rgba(255,255,255,.4); }
+.gate .gt-go { width: min(320px, 100%); min-height: 52px; font-size: 17px; font-weight: 600; border-radius: 12px; background: rgba(14,18,26,.3); }
+.gate .gt-go:hover:not(:disabled) { background: rgba(255,255,255,.14); }
+.gate .gt-go.primary, .gate .gt-go.primary:hover:not(:disabled) { background: #fff; border-color: #fff; color: #1d1d1c; }
+.gate .gt-more { min-height: 44px; border: 0; background: none; font-size: 15px; color: rgba(255,255,255,.88); justify-self: center; } .gate .gt-more:hover { color: #fff; text-decoration: underline; text-underline-offset: 3px; background: none; }
+.gate .gt-back { justify-self: start; width: 44px; height: 44px; padding: 0; border-radius: 50%; font-size: 24px; line-height: 1; background: rgba(14,18,26,.3); }
+.gate :focus-visible { outline: 3px solid #8db8ff; outline-offset: 3px; }
+.gt-me, .gt-rider { display: grid; justify-items: center; gap: 4px; text-align: center; } .gt-me { margin-bottom: 12px; }
+.gt-me b { font-size: 24px; } .gt-rider b { font-size: 17px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .gt-me small, .gt-rider small { color: rgba(255,255,255,.8); font-size: 14px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.gate .avatar { width: 84px; height: 84px; font-size: 28px; margin-bottom: 8px; background: #fff; color: #1d4ed8; } .gate .gt-me .avatar { width: 112px; height: 112px; font-size: 36px; }
+.gt-riders { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; } .gate .gt-rider { width: 160px; padding: 16px 10px 14px; border-radius: 18px; border-color: transparent; background: rgba(14,18,26,.3); } .gate .gt-rider:hover:not(:disabled) { background: rgba(255,255,255,.16); border-color: rgba(255,255,255,.5); }
+.gt-form { display: grid; gap: 14px; } .gt-form label { display: grid; gap: 6px; font-size: 14px; }
+.gate input { font: inherit; font-size: 17px; width: 100%; min-height: 50px; padding: 10px 14px; border-radius: 12px; border: 1px solid transparent; background: rgba(255,255,255,.95); color: #1d1d1c; color-scheme: light; }
+.gt-unit { position: relative; } .gt-unit i { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); font-style: normal; color: #6c6c69; } .gt-unit input { appearance: textfield; -moz-appearance: textfield; } .gt-unit input::-webkit-inner-spin-button { appearance: none; }
+.gt-err { margin: 0; font-size: 14px; color: #ffd9a0; } .gt-err:empty { display: none; } .gt-say { margin: 0 0 8px; font-size: 18px; text-align: center; line-height: 1.45; }
+@media (max-height: 520px) { .gate-in { gap: 16px; padding-top: 16px; } .gate-logo { font-size: 34px; } .gate .gt-me .avatar { width: 72px; height: 72px; } }
+/* home: pairing is the Devices card's (no chip beside it); once paired the card is three small tiles */
+.setup[data-view="home"] header .dev-chip { display: none; }
+.trainer-on .hub-dev h3 { display: none; } .trainer-on .hub-dev .devices.compact { flex-direction: row; }
+.trainer-on .hub-dev .devices.compact .device { flex: 1 1 0; flex-direction: column; justify-content: center; gap: 4px; padding: 10px 6px; position: relative; text-align: center; }
+.trainer-on .hub-dev .dev-text { align-items: center; max-width: 100%; } .trainer-on .hub-dev .dev-text b { font-size: 12px; font-weight: 500; color: var(--muted); } .trainer-on .hub-dev .dev-text span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; }
+.trainer-on .hub-dev .badge { display: none; } .trainer-on:not(:has(#demoBtn.on)) .hub-dev #demoBtn { display: none; }
+.hub-prof .hp-xp { margin-bottom: 0; } .flags[hidden] { display: none; }
+.hub-mode.hm-big .hm-tx { justify-items: start; }
+.prof-top #pdSwitch { margin-left: auto; margin-right: 0; } .pd-links { display: flex; justify-content: space-between; gap: 16px; } .pd-links button { min-height: 36px; }
+/* Routes: the preview's column once there's a route to preview */
+.setup-grid > .preview.is-empty { display: none; } @media (min-width: 1081px) { .setup-grid:has(> .preview.is-empty) { grid-template-columns: minmax(0, 1fr); } }

@@ -42,7 +42,6 @@ function renderPreview() {
   // [1.0.2] (owner: "have the right hand route window be blank until a route is clicked") no route picked yet: the prompt
   const empty = chosen === 'route' && !routePicked();
   $('pvAside').classList.toggle('is-empty', empty);
-  $('pvEmpty').hidden = !empty;
   // (the preview is still filled in behind it: Start and the races read the chosen route)
   // [menu-map] the place's picture where the route's line was (the line is on the place's map, on the left now)
   const hero = chosen !== 'workout' && selectedPlace()?.key !== 'endless' ? ((chosen === 'route' && routeHero(selectedPlace(), previewRoute)) || placeHero(selectedPlace())) : null;   // ([menu home] a preset's own picture first)   // (Endless: its picture is its map, on the left)

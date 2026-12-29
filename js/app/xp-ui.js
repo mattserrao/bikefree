@@ -27,7 +27,7 @@ function facts() {
 /** The ride's award now: from its facts, the distance ridden and (a route ridden to its finish line) the finish. */
 export function currentAward(distanceM = session.distanceM) {
   const f = facts();
-  const finish = session.mode === 'route' && session.route && session.routeDone ? { distanceM: session.routeFinishM ?? session.route.total ?? 0 } : f.finish || null;
+  const finish = session.mode === 'route' && session.route && (session.routeDone || session.finishedM) ? { distanceM: session.finishedM ?? session.routeFinishM ?? session.route.total ?? 0 } : f.finish || null;
   if (finish) f.finish = finish;   // (kept: the summary's session.finish() resets the route's state)
   const a = rideAward({ distanceM, movingS: session.movingS || 0, routeFinish: finish, efforts: f.efforts, achievements: f.achievements, workout: f.workout, race: f.race, tour: f.tour });
   return { ...a, demo: isDemo(), map: f.map ?? null };

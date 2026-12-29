@@ -18,15 +18,15 @@ test('the app opens on the home screen: you, your devices (the demo under them) 
   assert.ok($('hub').contains($('demoBtn')), 'the demo under the devices');
   assert.equal(doc.querySelector('header #demoBtn'), null, 'not in the header');
   assert.match($('demoLabel').textContent, /No trainer\? Ride the demo/);
-  assert.match($('hpAcct').textContent, /^Saved on this device/, '[1.5.1] accounts: no longer "coming soon"');
-  assert.match(doc.querySelector('.hp-fit').textContent, /coming soon/, '[1.1.0] Fitness: a small line');
+  assert.equal($('hub').contains($('hpAcct')), false, '[menu clean-up] the account is the landing page\'s and the profile\'s');
   assert.deepEqual([...doc.querySelectorAll('.hub-mode')].map((b) => b.dataset.view), ['routes', 'races']);   // ([workouts on routes] Workouts is an option on a route)
   assert.equal($('hubSettings'), null, '[menu tidy] no Settings card: it is in the header');
   assert.match(doc.querySelector('.hub-mode[data-view="routes"] img').getAttribute('src'), /goingtothesun\.webp$/);
   assert.match(doc.querySelector('.hub-mode[data-view="races"] img').getAttribute('src'), /picodeaguila\.webp$/);
-  assert.equal(doc.querySelector('.hub-mode[data-view="routes"] small').textContent, 'Select a single route to ride');
+  assert.equal(doc.querySelector('.hub-mode small'), null, 'no line saying what Routes and Races are');
   await page.until(() => /of \d+ earned/.test($('hubAchCount').textContent), 4000, 'the achievements count');
-  await page.until(() => /Level \d+/.test($('hpFacts').textContent), 4000, 'the level');
+  await page.until(() => /FTP/.test($('hpFacts').textContent), 4000, 'the facts');
+  assert.ok($('hubAch').hidden && $('hubKit').hidden && $('hpXp').hidden && $('hpFlags').hidden, 'a new rider: nothing at zero');
   assert.deepEqual(page.errors.map(String), []);
 });
 
@@ -84,8 +84,8 @@ test('[france] Routes: the painted map on top, a row of cards a region; a card o
 
 test('[1.0.1] the big cards\' live lines, and the demo without "(holds 15 mph)"', async () => {
   await page.until(() => $('hmRoutesLive').textContent && $('hmRacesLive').textContent, 4000, 'the live lines');
-  assert.match($('hmRoutesLive').textContent, /^(Featured|Last ride) · /);
-  assert.match($('hmRacesLive').textContent, /^(New|Under way) · /);
+  assert.match($('hmRoutesLive').textContent, /^\d+ routes$/);
+  assert.match($('hmRacesLive').textContent, /^\d+ tours$|stage \d+ of/);
   assert.equal(doc.querySelectorAll('.hub-mode[data-view="routes"] .hm-pics img').length, 4);
   assert.doesNotMatch($('demoLabel').textContent, /mph/);
 });
@@ -101,7 +101,6 @@ test('Endless is a card in Other, and it opens Endless', async () => {
 test('[1.0.2] Routes opens with no route picked: the preview is the prompt until one is clicked; coming back to Routes empties it again', async () => {
   doc.querySelector('.hub-mode[data-view="routes"]').click();
   await page.until(() => $('pvAside').classList.contains('is-empty'), 4000, 'the empty preview');
-  assert.equal($('pvEmpty').hidden, false);
   assert.equal($('cityList').querySelector('.city-row.on'), null, 'no route marked in the list');
   await page.until(() => $('cityList').querySelector('.city-row-btn, [data-id]'), 4000, 'the routes listed');
   ($('cityList').querySelector('.city-row-btn') || $('cityList').querySelector('[data-id]')).click();

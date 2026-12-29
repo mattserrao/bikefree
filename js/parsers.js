@@ -223,25 +223,46 @@ export function decodeRideKeyPad(bytes) {
   return { buttonMap, paddles };
 }
 
-/** Names of pressed buttons from a decoded keypad status. */
-export function pressedButtons({ buttonMap, paddles }) {
+/**
+ * [handlebars, 29 Dec 2026] (a rider's right paddle stopped upshifting mid-ride) A paddle's presses, judged by how far it
+ * moved rather than by where it is: one that doesn't come all the way back (resting at 30 of 100, over the threshold) used
+ * to read as held for ever, and only its first pull shifted. A press: PADDLE_THRESHOLD above where it last rested; let go:
+ * back under the threshold, or well back from the pull (35 % of it, and at least 15).
+ */
+export class PaddleTrack {
+  constructor() { this.down = false; this.low = 0; this.peak = 0; }
+  /** @param {number} value the paddle's reading (either sign) @returns {boolean} pressed */
+  update(value) {
+    const v = Math.abs(value);
+    if (this.down) {
+      this.peak = Math.max(this.peak, v);
+      if (v < PADDLE_THRESHOLD || v <= this.peak - Math.max(15, this.peak * 0.35)) { this.down = false; this.low = v; }
+    } else {
+      this.low = Math.min(this.low, v);
+      if (v - this.low >= PADDLE_THRESHOLD) { this.down = true; this.peak = v; }
+    }
+    return this.down;
+  }
+}
+
+/** Names of pressed buttons from a decoded keypad status. `tracks` ([left, right] PaddleTracks): the paddles by their movement. */
+export function pressedButtons({ buttonMap, paddles }, tracks = null) {
   const pressed = [];
   if (buttonMap != null) {
     for (const [name, mask] of RIDE_BUTTONS) {
       if ((buttonMap & mask) === 0) pressed.push(name);
     }
   }
-  for (const p of paddles) {
-    if (Math.abs(p.value) >= PADDLE_THRESHOLD) {
-      if (p.location === 0) pressed.push('paddleLeft');
-      else if (p.location === 1) pressed.push('paddleRight');
-    }
+  for (const [i, name] of ['paddleLeft', 'paddleRight'].entries()) {
+    const v = Math.max(0, ...paddles.filter((p) => p.location === i).map((p) => Math.abs(p.value)));
+    if (tracks ? tracks[i].update(v) : v >= PADDLE_THRESHOLD) pressed.push(name);
   }
   return pressed;
 }
 
-/** Map a pressed button to a shift direction (+1 harder, -1 easier, 0 none). Used from v0.2. */
-export function shiftDirection(name) {
+/** Map a pressed button to a shift direction (+1 harder, -1 easier, 0 none). `fromLeft`: the left side's upper button is harder. */
+export function shiftDirection(name, fromLeft = false) {
+  if (fromLeft && name === 'shiftUpLeft') return +1;
   if (['shiftUpRight', 'shiftDownRight', 'paddleRight', 'powerUpRight'].includes(name)) return +1;
   if (['shiftUpLeft', 'shiftDownLeft', 'paddleLeft', 'powerUpLeft'].includes(name)) return -1;
   return 0;

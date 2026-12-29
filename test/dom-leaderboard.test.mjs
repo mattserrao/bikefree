@@ -47,9 +47,9 @@ test('the leaderboards from Supabase: all time, this month, and the achievement 
   $('leaderboard').close(); $('achievements').close();
 });
 
-test('[1.5.2] signed out with no profile yet, the profile card\'s button is Sign in: it opens the sign-in and create-account options', async () => {
-  await page.until(() => $('hpEdit').textContent === 'Sign in', 4000, 'the button says Sign in');
-  $('hpEdit').click();
+test('[1.5.2] signed out, the profile\'s Sign in to sync opens the sign-in and create-account options', async () => {
+  await page.until(() => $('hpAcct').textContent === 'Sign in to sync', 4000, 'the button says so');
+  $('hpAcct').click();
   await page.until(() => $('acctDlg').open && $('acctDlgBody').querySelector('#acctEmail'), 4000, 'the account dialog');
   assert.ok($('acctIn') && $('acctUp') && $('acctForgot'), 'sign in, create account, forgot password');
   assert.equal($('acctBody').innerHTML, '', 'one box at a time');

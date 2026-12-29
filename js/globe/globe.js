@@ -46,7 +46,7 @@ async function loadShapes() {
  * A globe on `canvas`, its labels in `labels` (an empty, positioned element over it). onRegion(key): a country tapped;
  * onLevel('in' key | 'out'): zoomed by hand into a region, or back out. Throws without WebGL.
  */
-export async function createGlobe({ canvas, labels, light = false, onRegion = () => {}, onZoomIn = () => {}, onZoomOut = () => {}, calm = false }) {
+export async function createGlobe({ canvas, labels, light = false, onRegion = () => {}, onZoomIn = () => {}, onZoomOut = () => {}, onLabels = () => {}, calm = false }) {
   const S = await loadShapes();
   const gl = new T.WebGLRenderer({ canvas, antialias: true, alpha: true });
   gl.outputColorSpace = T.LinearSRGBColorSpace;
@@ -136,7 +136,7 @@ export async function createGlobe({ canvas, labels, light = false, onRegion = ()
   }
 
   // ---------- labels: pushed apart, each tied to its spot ----------
-  let pins = [], lastP = 0;
+  let pins = [], lastP = 0, upWas = null, upSoon = 0;
   const tmp = new T.Vector3();
   const div = (c) => { const d = document.createElement('div'); d.className = c; return d; };
   /** pins: [{ key, at: [lat, lon], html, cls, label, region, flat, onPick }] (flat: sits on its land, no spot and line) */
@@ -165,6 +165,7 @@ export async function createGlobe({ canvas, labels, light = false, onRegion = ()
       p.el.style.visibility = ok ? '' : 'hidden'; p.tk.style.visibility = p.ld.style.visibility = ok && !p.flat ? '' : 'hidden';
       if (ok) live.push(p); else p.x = null;
     }
+    const up = live.map((p) => p.key).join('|'); if (up !== upWas) { upWas = up; clearTimeout(upSoon); upSoon = setTimeout(() => onLabels(new Set(up.split('|'))), 350); }   // ([menu clean-up, 29 Dec 2026] which labels are on this side, once it settles)
     for (const p of live) {   // (near others: the lower ones hang under their spot, the rest stand over it)
       let n = 0, my = 0, mx = 0;
       for (const q of live) if (Math.hypot(q.ax - p.ax, (q.ay - p.ay) * 1.4) < 150) { n++; my += q.ay; mx += q.ax; }
