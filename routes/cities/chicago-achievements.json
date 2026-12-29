@@ -104,8 +104,8 @@
    {
     "id": "pigeons",
     "name": "The pigeon man",
-    "lat": 41.876892,
-    "lon": -87.631693,
+    "lat": 41.876894,
+    "lon": -87.631572,
     "r": 45
    },
    {
@@ -119,7 +119,7 @@
     "id": "heron",
     "name": "The heron on its post",
     "lat": 41.887012,
-    "lon": -87.631936,
+    "lon": -87.629037,
     "r": 45
    }
   ],

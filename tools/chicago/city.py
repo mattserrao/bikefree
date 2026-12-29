@@ -144,6 +144,7 @@ def lay():
         if lo(m) or any(a - 6 < m < b + 6 for a, b in ways.DECK.values()): continue
         sds = (-1, 1) if m > 14290 or m < 1000 else ((1,) if i % 2 else (-1,))
         for sd in sds:
+            if sd < 0 and m > 16480: continue      # the camera swings out here to look at the fountain
             e = ways.half(m) + (.95 if ways.walk(m, sd) > 2 else .6); p = off(m, sd * e)
             if any(ln.distance(Point(*p)) < 5.6 for ln in LINES) and m > OFF: continue
             beside('st_lamp', m, sd * e, 'along')
@@ -178,8 +179,8 @@ def lay():
         x, y = R5.uniform(-190, 420), R5.uniform(1350, 2160); q = Point(x, y)
         if ways.SAND.buffer(-3).contains(q) and ground(x, y) > .4 and ROAD.distance(q) > 17 and not any(math.hypot(x - o['p'][0], y - o['p'][1]) < 7.5 for o in ITEMS if o['asset'][:3] == 'bh_'): put(f'bh_umb{i % 3}', (x, y), (math.sin(i), math.cos(i)), ground(x, y) + .08)
     # ---- the finds
-    beside('fd_bass', 8380, front(8380, 1) - 1.7, scale=1.35); beside('fd_bench', 9331, -(front(9331, -1) - 1.5), scale=1.25); beside('fd_door', 10398, front(10398, 1) - .6)
-    m = 12112; put('fd_heron', off(m, ways.bank(m) + 1.5), way(m), height(m) - 1.2, scale=1.7)
+    beside('fd_bass', 8377, 5.75, scale=1.5); beside('fd_bench', 9325, -6.2, scale=1.4)      # half way between two posts of the railway, near the kerb: seen from far down the street; beside('fd_door', 10398, front(10398, 1) - .6)
+    m = 12112; put('fd_heron', off(m, ways.bank(m) + 1.5), -rd.right(m), height(m) - 2.6, scale=2.1)
     # ---- keepers' houses at the bridges
     a, b = ways.DECK['michigan']; w = ways.half(MBRIDGE) + ways.walk(MBRIDGE, 1) + 3.7
     for m in (a - 3, OVER - 24):

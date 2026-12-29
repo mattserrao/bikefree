@@ -1365,7 +1365,7 @@ export const MAPS = {
       sets.bridge = [at('bridge', 'The Franklin Street bridge', 12690)];
       sets.bridges = [at('mouth', 'The bridge at the river’s mouth', 3274), at('wells', 'The Wells Street bridge', 7975), at('franklin', 'The Franklin Street bridge', 12690), at('michigan', 'The Michigan Avenue bridge', 14700)];
       sets.sights = [at('planetarium', 'The planetarium', 30), at('pier', 'The pier and its wheel', 3500, 80), at('starling', 'The Starling', 10372), at('lower', 'The lower road', 11690), at('river', 'The river at sunset', 12250), at('towers', 'The two towers', 14545), at('fountain', 'Buckingham Fountain', 16640)];
-      sets.finds = [at('bass', 'The bass player under the tracks', 8380, 45), at('pigeons', 'The pigeon man', 9320, 45), at('door', 'The stage door', 10402, 45), at('heron', 'The heron on its post', 12348, 45)];
+      sets.finds = [at('bass', 'The bass player under the tracks', 8378, 45), at('pigeons', 'The pigeon man', 9325, 45), at('door', 'The stage door', 10402, 45), at('heron', 'The heron on its post', 12112, 45)];
       A.push({ id: 'bridge', name: 'Just in time', description: 'Cross the river as the bridge comes down', icon: 'landmark', criteria: visit('bridge') });
       A.push({ id: 'bridges', name: 'Four bridges', description: 'Ride over all four of the city’s river bridges in one evening', icon: 'landmark', criteria: visit('bridges') });
       A.push({ id: 'sights', name: 'Lake to Fountain', description: 'From the planetarium past the pier, the Starling, the lower road, the river and the two towers to the fountain', icon: 'landmark', criteria: visit('sights') });

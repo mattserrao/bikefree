@@ -76,7 +76,7 @@ def apply(S, api):
     for m in (12078, 12136, 12196, 12262, 12330, 12392, 12452): group(m, 7.6, 3, .9, ('look', 'phone', 'cheer', 'look'), to=(-1500, 285))
     for m in range(14620, 14700, 9): [group(m, sd * 10.2, 3, 1.2, ('look', 'phone', 'look'), y=height(m) + .16, to=off(m, sd * 60)) for sd in (-1, 1)]
     for i in range(16): a_ = i / 16 * 6.283; p = np.array((fx, fy)) + 50 * np.array((math.cos(a_), math.sin(a_))); m = find(*p, 16300, END); [group(m, float((p - at(m)) @ rd.right(m)), 4, 2.2, ('look', 'phone', 'cheer', 'look'), y=5.12, to=(fx, fy))]
-    group(8377.6, 6.2, 4, .8, ('look', 'idle', 'cheer'), to=off(8380, 7)); group(8383, 5.9, 3, .6, ('look', 'cheer'), to=off(8380, 7)); group(8380.7, 6.9, 1, .05, ('idle',)); group(9329.2, -6.4, 1, .1, ('idle',)); group(10400.5, 6.9, 4, .7, ('chat', 'idle', 'phone'))
+    group(8376.2, 7.3, 3, .5, ('look', 'idle', 'cheer'), to=off(8378.5, 6)); group(8381.4, 7.4, 3, .5, ('look', 'cheer'), to=off(8378.5, 6)); group(8379.4, 6.7, 1, .05, ('idle',)); group(9323.4, -6.3, 1, .1, ('idle',)); group(10400.5, 6.9, 4, .7, ('chat', 'idle', 'phone'))
     # people on the beach, by their umbrellas and at the water's edge
     from .land import ground
     U = [q for q in __import__('chicago.city', fromlist=['ITEMS']).ITEMS if q['asset'][:3] == 'bh_']; Q.shuffle(U)
@@ -84,6 +84,6 @@ def apply(S, api):
         x, y = q['p']
         for _ in range(Q.choice((1, 2, 2, 3))): a_ = Q.uniform(0, 6.28); p = (x + 1.9 * math.cos(a_), y + 1.9 * math.sin(a_)); X_, Z_ = map(float, rd.xz(*p)); H.append({'x': round(X_, 2), 'z': round(Z_, 2), 'y': round(ground(*p) + .18, 2), 'yaw': round(Q.uniform(-3.1, 3.1), 2), 'clip': Q.choice(('idle', 'chat', 'look', 'phone'))})
     S['streetPeople']['here'] = H
-    S['groundFlocks'] = [{'atM': 9333, 'side': 'left', 'lat': 6.4, 'count': 60, 'spreadM': 4.2, 'riseM': 11}, {'atM': 1300, 'side': 'right', 'lat': 24, 'count': 26, 'spreadM': 10, 'riseM': 14}, {'atM': 4560, 'side': 'right', 'lat': 26, 'count': 30, 'spreadM': 12, 'riseM': 13}]
+    S['groundFlocks'] = [{'atM': 9328, 'side': 'left', 'lat': 6.2, 'count': 60, 'spreadM': 4.2, 'riseM': 11}, {'atM': 1300, 'side': 'right', 'lat': 24, 'count': 26, 'spreadM': 10, 'riseM': 14}, {'atM': 4560, 'side': 'right', 'lat': 26, 'count': 30, 'spreadM': 12, 'riseM': 13}]
     S['life'] = {'kit': 'coast', 'name': 'the lakefront', 'gulls': 14, 'moments': []}
     S['road']['floorM'] = [FR[0], FR[1]]
