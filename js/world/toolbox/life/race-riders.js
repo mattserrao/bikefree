@@ -105,6 +105,7 @@ export class RaceRiders {
       st.near = true;
       slot.model.group.visible = true;
 const behind = cam && back ? back - Math.hypot(st.pos.x - cam.x, st.pos.z - cam.z) : 0; st.hid = inTheWay(behind, st.r.x || 0, st.hid); st.gone = Math.max(0, Math.min(1, (st.gone ?? (st.hid ? 1 : 0)) + (st.hid ? 4 : -4) * step)); const ug = slot.model.mesh?.material?.userData?.uGone; if (ug) ug.value = st.gone; slot.model.group.visible = st.gone < 1;
+      if (this.world.route?.scene?.bankedTrack) { const b = this.world._bankAt(st.ps, (RIDER_LANE_FRAC * ROAD_WIDTH) + (st.r.x || 0)); this.world.riderLamp?.on(slot.model.group); slot.model.setLean?.(b); slot.model.setSlope?.(b); }   // ([monza] on a banked curve: square to the slab)
       slot.model.update(st.pos, st.fwd, st.crank, st.r.speed || 0, step, { grade: st.r.grade || 0, power: st.r.power || 0, ftp: st.r.ftp || 250, cadence: st.r.cadence || 0 });
     }
     // the rest: one instanced draw
@@ -112,7 +113,7 @@ const behind = cam && back ? back - Math.hypot(st.pos.x - cam.x, st.pos.z - cam.
     for (const r of riders) {
       const st = this.state.get(r.id);
       if (st.near) continue;
-      this.far.add(st.look, st.pos.x, st.pos.y, st.pos.z, Math.atan2(st.fwd.x, st.fwd.z), CLIP.cycle, st.phase, clipRate(CLIP.cycle, r.speed || 0), 0);
+      this.far.add(st.look, st.pos.x, st.pos.y, st.pos.z, Math.atan2(st.fwd.x, st.fwd.z), CLIP.cycle, st.phase, clipRate(CLIP.cycle, r.speed || 0), this.world.route?.scene?.bankedTrack ? -this.world._bankAt(st.ps, RIDER_LANE_FRAC * ROAD_WIDTH + (r.x || 0)) : 0);
     }
     this.far.end();
     this._plates(riders);

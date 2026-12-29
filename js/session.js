@@ -14,6 +14,8 @@ export const CARRY_SIM_GRADE = -5;
 import { segmentIndexAt, targetWatts } from './workout.js';
 
 export const TICK_MS = 250;
+/** [hour record] A standing start: held at the line for so long after your first pedal stroke, then GO. */
+export const STAND_S = 3;
 /** Longest gap the clock catches up after (a hidden tab ticks about once a second; a sleeping laptop is not riding). */
 export const MAX_CATCHUP_MS = 2000;
 /**
@@ -145,6 +147,8 @@ export class Session extends EventTarget {
     this.distanceM = 0;
     this.altitudeM = FREE_START_ALT;
     this.elevGainM = 0;
+    this.standLeft = null;       // [hour record] seconds of the 3-2-1 left (null: none running)
+    this.clockRuns = false;      // [hour record] from GO the ride's clock runs whatever you do, until the app says the hour is over
     this.movingS = 0;
     this.rideS = 0;              // [segments fix, 11 Dec] the ride's elapsed time, stops and pauses included (segment times)
     this.running = false;
@@ -303,11 +307,25 @@ export class Session extends EventTarget {
 
   start() {
     if (this.held) { this._resumeAfterHold = true; return; }   // [phase 8] (it starts when the hold ends)
+    if (this.standing) { if (this.standLeft == null) { this.standLeft = STAND_S; this.dispatchEvent(new Event('standStart')); this._changed(); } return; }   // [hour record] (_stand starts it)
     if (!this.recorder.active) this.recorder.setLapLabel(this._lapName());
     this.running = true;
     this.autoPaused = false;
     this.recorder.start(Date.now());
     this._changed();
+  }
+
+  /** [hour record] At the line of a standing start, not off yet. */
+  get standing() { return this.mode === 'route' && this.trackEvent === 'hour' && !this.inWorkout && !this.clockRuns && !this.recorder.active && !this.rideS; }
+  /** [hour record] One step of the 3-2-1: you stay where you are; at nothing left the clock goes, pedalling or not. Off the ride screen it is called off. */
+  _stand(dt) {
+    if (this.standLeft == null) return;
+    this.speedMps = 0;
+    if (!this.autoStart || !this.standing) { this.standLeft = null; this._changed(); return; }
+    this.standLeft -= dt;
+    if (this.standLeft > 1e-6) return;
+    this.standLeft = null; this.clockRuns = true; this._lastActiveAt = performance.now();
+    this.start();
   }
 
   pause() {
@@ -487,7 +505,9 @@ export class Session extends EventTarget {
     if (this.trainer.demo) this.trainer.pollDemo();
     // [segments fix, 11 Dec, owner: "count all time"] once the ride has started, every step counts — stopped, auto-paused or
     // paused — until the summary opens (held: the loading screen's clock hold, before the ride)
-    if (this.movingS > 0 && !this.held && !this.holdResume) this.rideS = (this.rideS || 0) + dt;
+    if (this.clockRuns && this.trackEvent !== 'hour') this.clockRuns = false;   // (another ride chosen meanwhile)
+    // ([hour record] the hour's own clock: from GO, also with the summary open)
+    if (this.clockRuns || (this.movingS > 0 && !this.held && !this.holdResume)) this.rideS = (this.rideS || 0) + dt;
     const d = this.trainer.data;
     const fresh = this.trainer.connected && nowPerf - this.trainer.lastDataAt < DATA_STALE_MS;
     this._fresh = fresh;
@@ -518,6 +538,8 @@ export class Session extends EventTarget {
     }
     if (this.autoPaused && pedalling && !this.held && !this.holdResume) this.start();
 
+    this._stand(dt);
+
     // Physics ([features] the draft's cut included: riderParams)
     const p = this.riderParams();
     const grade = this.gradePct;
@@ -530,6 +552,7 @@ export class Session extends EventTarget {
     if (this.demoSpeedMps != null) this.speedMps = this.running ? this.demoSpeedMps : 0;
     // (no corner speed cap: you carry your speed through a network's turns, U-turns included — PLAN 7.4)
     if (this.mode === 'route' && this.route?.carry && !this.routeDone) this.speedMps = carrySpeed(this.route, this.routePos, this.speedMps, dt);
+    if (this.standing) this.speedMps = 0;   // [hour record] (none builds up before GO)
     if (this.running) {
       const ds = this.speedMps * dt;
       this.distanceM += ds;

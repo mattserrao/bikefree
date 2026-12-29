@@ -14,6 +14,7 @@ const GOOD = '#7cf08f', BAD = '#ff7a6a', PLAIN = '#ffffff', GOLD = '#ffcf3a';
 export function bandWords(d = {}) {
   const b = d.band || {}, out = []; if (d.call) return [['', String(d.call).toUpperCase().slice(0, 30), d.accent || GOLD]];
   if (b.lap) out.push(['LAP', b.lap, b.last ? GOLD : PLAIN]); out.push(['', b.clock || d.big || '', '#ffb066']);
+  if (b.pace) out.push(['ON PACE', b.pace, PLAIN]); if (b.gap) out.push(['GAP', b.gap, b.behind ? BAD : GOOD]);   // [hour record]
   if (b.target != null) out.push(['TARGET', `${b.target} W`, PLAIN]); if (b.gapS != null) out.push(['GAP', `${b.gapS > 0 ? '+' : '−'}${Math.abs(b.gapS).toFixed(1)}`, b.gapS > 0 ? BAD : GOOD]);
   if (b.best) out.push(['BEST', b.best, PLAIN]); return out;
 }

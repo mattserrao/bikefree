@@ -18,5 +18,5 @@ test('the great walls look at the road', () => {
 });
 test('off unless a route asks', () => {
   assert.ok(SCENE_FIELDS.zipLine); for (const f of readdirSync(new URL('../routes/scenes/', import.meta.url)).filter((f) => /^[a-z0-9]+\.json$/.test(f) && f !== 'jebeljais.json')) assert.ok(!read(`routes/scenes/${f}`).includes('"zipLine"'), f);
-  assert.deepEqual(Object.entries(ENGINE_ROUTES).filter(([, r]) => r.airM != null || r.tarPads === 'even').map(([id]) => id), ['jebeljais']); assert.match(read('js/engine/lit.js'), /uAirM: \{ value: -1e4 \}/); assert.match(read('js/engine/lit.js'), /max\(uSea, uAirM\)/);
+  assert.deepEqual(Object.entries(ENGINE_ROUTES).filter(([, r]) => r.airM != null || r.tarPads === 'even').map(([id]) => id).sort(), ['jebeljais', 'monza']); assert.match(read('js/engine/lit.js'), /uAirM: \{ value: -1e4 \}/); assert.match(read('js/engine/lit.js'), /max\(uSea, uAirM\)/);
 });

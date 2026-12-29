@@ -1373,6 +1373,21 @@ export const MAPS = {
       return [...A, ...japanStage(ctx, 'Las Vegas', 'Ride the Desert Lights Criterium to the line'), ...standardAchievements(ctx, { name: 'Las Vegas', ride: 25, total: [100, 500], firstKom: 'First climber’s prize', allSprints: 'Fastest under the lights' })];
     },
   },
+  // [monza, 28 Dec 2026] no timed climb: the wood lies level (the kit hangs on -stage, -lamps: js/kit/catalog.js)
+  monza: {
+    kind: 'scene', name: 'Monza', banner: IT,
+    climbs: [],
+    sprints: [{ name: 'The back straight', sub: 'From the wood past the farm', a: 3700, b: 4640, lengthM: 800, maxAvg: 2 }, { name: 'The east straight', sub: 'Between the two bankings', a: 7330, b: 8180, lengthM: 700, maxAvg: 2 }],
+    achievements(ctx) {
+      const A = [], { sets } = ctx, at = (i, n, m, r = 60) => ctx.atPoint(i, n, m, r);
+      sets.bends = [at('grande', 'Curva Grande', 1150), at('roggia', 'The Roggia', 1700), at('lesmo', 'Lesmo', 2300), at('serraglio', 'Serraglio', 2900), at('parabolica', 'The Parabolica', 4900)];
+      sets.finds = [at('temple', 'The temple', 1224), at('painter', 'The painter before the wall', 3080), at('farm', 'The farm', 4184), at('oldcar', 'The old racing car', 4306), at('cabin', 'The timekeepers’ cabin', 6418)];
+      A.push({ id: 'bends', name: 'Five famous names', description: 'Ride the Curva Grande, the Roggia, Lesmo, Serraglio and the Parabolica', icon: 'landmark', criteria: visit('bends') });
+      A.push({ id: 'finds', name: 'What the wood keeps', description: 'Pass the temple, the painter, the farm, the old racing car and the timekeepers’ cabin', icon: 'landmark', criteria: visit('finds') });
+      A.push({ id: 'lamps', name: 'Hundreds of lamps', description: 'Ride round the old banking by night: both laps in one ride', icon: 'landmark', criteria: { type: 'distance', km: 19.5, scope: 'ride' } });
+      return [...A, ...italianStage(ctx, 'Monza', 'Finish a lap in the park of Monza'), ...standardAchievements(ctx, { name: 'Monza', ride: 20, total: [100, 500], firstKom: 'First climber’s prize', allSprints: 'Fastest in the park' })];
+    },
+  },
   // [venice, 24 Dec 2026] the canal, the causeway, Burano (the kit hangs on -stage, -canalazzo, -laguna: js/kit/catalog.js)
   venice: {
     kind: 'scene', name: 'Venice and Burano', banner: IT,
@@ -1387,6 +1402,21 @@ export const MAPS = {
       A.push({ id: 'laguna', name: 'Island hopper', description: 'Cross the lagoon to the glassmakers, the garden island and Burano’s leaning tower', icon: 'landmark', criteria: visit('laguna') });
       A.push({ id: 'ponti', name: 'Seven bridges', description: 'Ride over seven of the small bridges of Venice and Burano', icon: 'landmark', criteria: visit('ponti') });
       return [...A, ...japanStage(ctx, 'St Mark’s Square', 'Ride the Gran Premio della Laguna to the line before the basilica'), ...standardAchievements(ctx, { name: 'Venice', ride: 15, total: [100, 500], firstKom: 'First climber’s prize', allSprints: 'Lagoon sprinter' })];
+    },
+  },
+  // [guanajuato, 28 Dec 2026] up the Panorámica to the lookout, along the market street (the kit hangs on -stage, -lookout: js/kit/catalog.js)
+  guanajuato: {
+    kind: 'scene', name: 'Guanajuato', banner: { kom: 'REY DE LA MONTAÑA', summit: 'CIMA', sprint: 'SPRINT', finish: 'META' },
+    climbs: [{ name: 'La Panorámica', sub: 'From the ravine to the lookout', fromM: 2240, toM: 3300, slackM: 60 }],
+    sprints: [{ name: 'Calle del Mercado', sub: 'Under the cut paper', a: 1800, b: 2240, lengthM: 380, maxAvg: 2 }],
+    achievements(ctx) {
+      const A = [], { sets } = ctx, c = seg(ctx, 'La Panorámica'), at = (L, r = 60) => L.map(([i, n, m]) => ctx.atPoint(i, n, m, r));
+      sets.ciudad = at([['teatro', 'Teatro Juárez', 250], ['mercado', 'The market', 1860], ['mirador', 'The lookout', 3290], ['presa', 'Presa de la Olla', 5500], ['paz', 'Plaza de la Paz', 60]]);
+      sets.rio = at([['first', 'The old river bed', 1100], ['second', 'The painted vault', 1600], ['third', 'The tunnel of candles', 8100]]);
+      A.push({ id: 'ciudad', name: 'City of silver', description: 'Ride past the Teatro Juárez, the market, the lookout, the old dam and the Plaza de la Paz', icon: 'landmark', criteria: visit('ciudad') });
+      A.push({ id: 'rio', name: 'Under the town', description: 'Ride both streets that run beneath Guanajuato', icon: 'landmark', criteria: visit('rio') });
+      if (c) A.push({ id: 'lookout', name: 'The whole town at your feet', description: 'Climb the Panorámica to the lookout', icon: 'kom', criteria: c });
+      return [...A, ...japanStage(ctx, 'the Plaza de la Paz', 'Ride the Vuelta de las Velas to the line in the square of candles'), ...standardAchievements(ctx, { name: 'Guanajuato', ride: 16, total: [100, 500], firstKom: 'First over the Panorámica', allSprints: 'Fastest under the cut paper' })];
     },
   },
   // [cairo, 25 Dec 2026] the lanes, the river, the desert, the canyon, the temple (the kit hangs on -stage, -canyon, -secrets: js/kit/catalog.js)
