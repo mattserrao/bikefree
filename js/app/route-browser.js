@@ -27,6 +27,7 @@ export const regionCodes = (k) => ({ hawaii: ['US'], brumes: ['BR'] }[k] || Obje
 
 /** A route's picture: its own (a preset's), its scenic route's, else its map's; null when it has none. */
 export function routePic(it) {
+  if (it.velodrome) return 'routes/places/velodrome.webp';
   if (it.preset) {
     const map = String(it.baseId || '').replace(/^builtin-graph-/, '');
     if (ROUTE_HEROES[map]?.includes(it.preset)) return `routes/places/${map}/${it.preset}.webp`;

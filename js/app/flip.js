@@ -20,7 +20,7 @@ function likeness(card) {
   const c = card.cloneNode(true), from = card.querySelectorAll('canvas'), to = c.querySelectorAll('canvas');
   c.removeAttribute('id'); for (const x of c.querySelectorAll('[id]')) x.removeAttribute('id');
   from.forEach((x, i) => { to[i].width = x.width; to[i].height = x.height; try { to[i].getContext('2d')?.drawImage(x, 0, 0); } catch { /* nothing drawn yet */ } });
-  const rows = card.querySelectorAll('.ach-row'); c.querySelectorAll('.ach-row').forEach((x, i) => { x.dataset.left = rows[i].scrollLeft; });
+  const rows = card.querySelectorAll('.ach-row, .h-stamps'); c.querySelectorAll('.ach-row, .h-stamps').forEach((x, i) => { x.dataset.left = rows[i].scrollLeft; });
   c.classList.add('tf-like'); c.inert = true; c.style.visibility = '';
   return c;
 }
