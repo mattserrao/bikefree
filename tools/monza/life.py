@@ -20,4 +20,6 @@ def apply(S, api):
         {'crest': 1, 'fromM': round(U['fromM'] + 70), 'toM': round(U['toM'] - 70), 'everyM': 2.2, 'wakeM': round(E + 7450), 'aheadM': 1900, 'early': .34, 'earlyM': round(E + 3700)},
         {'fromM': T(2640), 'toM': T(3140), 'lat': [6.2, 7.2], 'count': 52, 'mps': 1.15, 'wakeM': round(E + 1700)}, {'fromM': T(3840), 'toM': T(4690), 'lat': [-7.4, -6.3], 'count': 74, 'mps': 1.15, 'wakeM': round(E + 2900)}, {'fromM': T(7270), 'toM': T(8190), 'lat': [6.2, 7.0], 'count': 84, 'mps': 1.15, 'wakeM': round(E + 6200)},
         {'places': [pick(q) for q in first], 'wakeM': round(E - 760), 'fullM': round(E - 330)}, {'places': [pick(q) for q in rest], 'wakeM': round(2 * E - 1500), 'fullM': round(2 * E - 420)}]}
+    # (no race: this only says where the line is)
+    S['raceDay'] = {'crowd': [], 'noCrowd': [], 'barriers': [], 'kom': [], 'startM': None, 'kmToGo': [], 'flammeRouge': False, 'finishM': 20, 'helicopter': False, 'labels': {'finish': 'ARRIVO'}, 'flags': [['h', '#3f7a56', '#f7f5f0']], 'spray': False, 'paint': [], 'paintWords': [], 'banners': False, 'ownLook': True, 'ownArch': 'all', 'cheers': ['FORZA!', 'BRAVO!', 'VAI!', 'DAI DAI!']}
     S['company'] = 4

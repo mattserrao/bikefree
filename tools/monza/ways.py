@@ -70,7 +70,7 @@ def gravel():
             for p, q in zip(X, X[1:]): band('fl', p, q, D(u), D(v), lambda m: G(m, D(u)(m)), lambda m: G(m, D(v)(m)), tint('#c9b48c', (.95, 1.03, .98, 1.05, .93)[r]), 7)
 def G(m, d):
     from . import ground; return max(ground.ground(*off(m, d)), height(m) - .42) + .10
-RAILS = [(T(860), T(1500), -1, 9.5), (T(2090), T(2420), -1, 23.5), (T(2440), T(2760), -1, 24.5), (T(3540), T(3800), 1, 21.5), (T(4700), T(5240), -1, 28.5), (T(1500), T(1640), 1, 9.0), (T(30), T(330), -1, 8.4), (T(9560), T(9930), -1, 8.4)]
+RAILS = [(T(860), T(1500), -1, 9.5), (T(2090), T(2420), -1, 23.5), (T(2440), T(2760), -1, 24.5), (T(3540), T(3800), 1, 21.5), (T(4700), T(5046), -1, 28.5), (T(1500), T(1640), 1, 9.0), (T(30), T(330), -1, 8.4), (T(9560), T(9930), -1, 8.4)]
 def rails():
     """steel rails in two rows on posts, where the bends throw outwards"""
     for a, b, sd, d in RAILS:

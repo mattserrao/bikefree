@@ -217,6 +217,9 @@ export const KIT_ITEMS = [
   { id: 'glasses-riviera', slot: 'glasses', name: 'Harbour night', how: 'Ride past the five sights of Monaco', unlock: [{ type: 'achievement', ids: ['monaco-principaute'] }], color: '#2f5fa8' },
   // [lasvegas, 28 Dec 2026] the sign's pink and the pool's blue, the lantern's amber
   { id: 'jersey-neon', slot: 'jersey', name: 'Neon mile', how: 'Finish three laps, or any lap, in Las Vegas', unlock: [{ type: 'achievement', ids: ['lasvegas-stage'] }], a: '#e8348c', b: '#1f2a5a', p: '#46f0e0', pattern: 'hoops' },
+  // [monza, 28 Dec 2026] old concrete, ivy and lamplight
+  { id: 'jersey-monza', slot: 'jersey', name: 'Lamps on the wall', how: 'Finish two laps, or any lap, in the park of Monza', unlock: [{ type: 'achievement', ids: ['monza-stage'] }], a: '#2f5a44', b: '#e9e2d2', p: '#e8a040', pattern: 'sash' },
+  { id: 'gloves-monza', slot: 'gloves', name: 'Lamplighter', how: 'Ride round Monza’s old banking by night', unlock: [{ type: 'achievement', ids: ['monza-lamps'] }], color: '#e8a040' },
   { id: 'glasses-lantern', slot: 'glasses', name: 'Lantern light', how: 'See the great lantern by sunset, in the rain and under the fireworks', unlock: [{ type: 'achievement', ids: ['lasvegas-lantern'] }], color: '#ff9a3c' },
   // [venice, 24 Dec 2026] Burano's house fronts, a gondolier's stripes, the masks' gold
   { id: 'jersey-burano', slot: 'jersey', name: 'Burano', how: 'Finish in St Mark’s Square in Venice', unlock: [{ type: 'achievement', ids: ['venice-stage'] }], a: '#e0405a', b: '#1f9fb0', p: '#f4c23a', pattern: 'hoops' },
