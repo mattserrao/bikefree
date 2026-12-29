@@ -341,15 +341,8 @@ def beach():
             if P_.contains(Point(x + k / 2, y + k / 2)): c = cell('sa', (x, y)); c.look(UP, c.P((x, y), h(x, y)), c.P((x + k, y), h(x + k, y)), c.P((x + k, y + k), h(x + k, y + k)), c.P((x, y + k), h(x, y + k)), '#e6d3a2')
 
 
-def lines():
-    """lane lines on the wide roads: the Drive and Michigan Avenue"""
-    for a, b, ds in ((150, 4630, (-4.1, 4.1)), (4870, OFF - 60, (-4.1, 4.1)), (14800, 15430, (-3.9, 3.9)), (15570, 16080, (-3.9, 3.9))):
-        for d in ds:
-            for m in np.arange(a, b, 11.0): band('on', Ride, m, m + 3.4, d - .08, d + .08, .035, .035, '#d9d4c4', step=3.4)
-
-
 def build(only=None):
-    for f in (lines, beach, railway, stations, lower, crossing, bridges, quays, park, onward):
+    for f in (beach, railway, stations, lower, crossing, bridges, quays, park, onward):
         if only is None or f.__name__ in only: f()
     A = {}
     for k, p in pieces.items(): name = f'{k[0]}{k[1]}_{k[2]}'.replace('-', 'n'); A[name] = (p.m[False], p.m[True])

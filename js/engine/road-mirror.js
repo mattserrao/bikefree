@@ -1,6 +1,6 @@
 // A wet street that truly mirrors: fronts, lit windows, painted boards, people and riders upside down in the asphalt. [monaco polish, 28 Dec 2026]
 //
-//   scene "cityBlocks": { "mirror": { …, "view": { "k": 1 (how strongly), "keep": a pattern of names (what it shows), "size": 1 (its picture's width, of the level's own), "soft": true (thin lines of light smear out, no dots) [lasvegas] } } }      with "road": { "one": 1 } and rain, damp or a "wet" in the light's keys (ride-light.js)
+//   scene "cityBlocks": { "mirror": { …, "view": { "k": 1 (how strongly), "keep": a pattern of names (what it shows), "size": 1 (its picture's width, of the level's own), "soft": true (thin lines of light smear out, no dots) [lasvegas], "damp": true (also where road.damp says the road is wet, not only in the look's own wet) [chicago polish] } } }      with "road": { "one": 1 } and rain, damp or a "wet" in the light's keys (ride-light.js)
 //   const M = new RoadMirror(world, cfg)      M.frame(camera) before the picture · M.dispose()      leanAt(a, b) → the road's own plane between two places        pure
 //
 // The scene drawn once more from under the road (toolbox/core/mirror-view.js), in the plane the road has just ahead of the rider, so it holds on a hill too. Only what is named is drawn: no sky, no ground, no road, which are what costs time in a picture.
