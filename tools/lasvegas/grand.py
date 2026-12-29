@@ -104,7 +104,7 @@ def lumiere(far):
 
 @thing('hc_boroughs', 140, 60, 4200)
 def boroughs(far):
-    """New York: five towers of the twenties shoulder to shoulder over brownstone fronts, the lady with the torch in her harbour, a red coaster looping between them"""
+    """New York: five towers of the twenties shoulder to shoulder over brownstone fronts, the lady with the torch in her harbour, an elevated railway before them"""
     m = M(404)
     def block_(x, z, w, d, h, col, y0=0, lit=.5, glass='#2c3444', floor=3.6): wall(m, (x - w / 2, z), (x + w / 2, z), h, col, glass, far, y0, floor, lit); wall(m, (x - w / 2, z + d), (x - w / 2, z), h, tint(col, .88), glass, far, y0, floor, lit); wall(m, (x + w / 2, z), (x + w / 2, z + d), h, tint(col, .88), glass, far, y0, floor, lit); m.quad((x + w / 2, h, z), (x - w / 2, h, z), (x - w / 2, h, z + d), (x + w / 2, h, z + d), '#4c4a50'); m.quad((x - w / 2, y0, z + d), (x + w / 2, y0, z + d), (x + w / 2, h, z + d), (x - w / 2, h, z + d), tint(col, .7))
     # the tallest: set back three times, a mast on its head
@@ -123,43 +123,62 @@ def boroughs(far):
     if not far: [m.tube([(lx + r * math.cos(a), 12.8 + y, lz + r * math.sin(a)) for r, y in ((2.24, 0), (1.98, 4), (1.74, 8))], '#a8e8cc', .07, STILL, 0, 0, .35) for a in np.linspace(PI + .3, 2 * PI - .3, 7)]
     m.ball(lx, 27.1, lz, .95, G, 10); [_bar(m, (lx + .8 * math.sin(a), 27.7 + .3 * math.cos(a), lz - .2), (lx + 2.4 * math.sin(a), 27.8 + 2.0 * math.cos(a), lz - .4), .22, G, .5) for a in np.linspace(-1.25, 1.25, 7)]
     _bar(m, (lx - 1.3, 24, lz), (lx - 2.6, 28.4, lz - .3), .95, G, .24); _bar(m, (lx - 2.6, 28.4, lz - .3), (lx - 2.5, 32.2, lz - .4), .75, G, .24); m.lathe(lx - 2.5, 32, lz - .4, [(.3, 0), (.75, .9), (.6, 1.1)], 8, G, .4); m.lathe(lx - 2.5, 33, lz - .4, [(.5, 0), (.75, .8), (.05, 2.6)], 8, '#ffc850', 1); m.bulbs([(lx - 2.5, 34, lz - .6), (lx - 2.5, 34.2, lz - .6)], '#ffe0a0', .2, .9, BREATHE); m.box(lx + 1.75, 20.6, lz - 1.1, 1.5, 2.7, .5, G, .3)
-    # the coaster
-    T_ = np.linspace(0, 1, 60 if not far else 26); K = [(-60 + 122 * t + 9 * math.sin(6 * PI * t), 21 + 13 * abs(math.sin(4.5 * PI * t)) + 9 * math.sin(2 * PI * t) ** 2, 15 + 5 * math.cos(5 * PI * t)) for t in T_]; [m.tube([(x, y, z + e) for x, y, z in K], RED, .28, STILL if e else RUN, 0, .012) for e in (0, 1.6)]; [_bar(m, K[i], (K[i][0], 14, K[i][2]), .45, '#d8483c', .1) for i in range(1, len(K) - 1, 3)]
-    m.word('FIVE BOROUGHS', 0, 21.0, -.9, 4.0, '#ffe8d8', 'black', RED, STILL, pw=.95, wide=44); m.box(0, 20.4, -.2, 46, 5.4, .8, '#1c1424'); m.bulbs([(-23.4, 20.6, -.8), (23.4, 20.6, -.8), (23.4, 25.7, -.8), (-23.4, 25.7, -.8)], '#ffe6b4', .8, .15, RUN, close=True); m.word('CASINO', 0, 14.2, -1.0, 2.6, '#ffe0a0', 'black', GOLD, RUN, pw=.9, wide=14); return m
+    # the elevated railway, a train with all its windows lit, and the water tanks on the roofs
+    for z in (-3.6, -1.0): _bar(m, (69, 9.6, z), (-38, 9.6, z), .5, '#3c5a54', .1)
+    m.box(15.5, 9.8, -2.3, 107, .3, 3.4, '#4a4440'); m.tube([(69, 9.4, -4.0), (-38, 9.4, -4.0)], AMBER, .12, RUN, 0, .02)
+    for x in np.linspace(66, -35, 9): [_bar(m, (x, 0, z), (x, 9.5, z), .5, '#3c5a54', .08) for z in (-3.6, -1.0)]
+    for k in range(4): x = 48 - 15.2 * k; m.box(x, 10.3, -2.3, 14.6, 3.1, 2.7, '#b0442c' if k % 2 else '#c8a060', .1); m.F(x - 6.6, x + 6.6, 11.5, 12.8, -3.68, '#ffe2a4', .95); m.box(x, 13.4, -2.3, 14.2, .3, 2.4, '#5a5450')
+    for x, y, z in ((-62, 58, 34), (14, 78, 38), (61, 70, 34), (26, 18, 6), (-13, 15, 6), (52, 17, 6)): [_bar(m, (x + a, y, z + b), (x + a * .8, y + 3.4, z + b * .8), .24, '#4a4448') for a in (-1.4, 1.4) for b in (-1.4, 1.4)]; m.lathe(x, y + 3.4, z, [(2.1, 0), (2.1, 4.2), (2.3, 4.3), (.05, 6.2)], 7 if far else 12, '#8a6244', .12)
+    m.word('UPTOWN', 0, 21.0, -.9, 4.0, '#ffe8d8', 'black', RED, STILL, pw=.95, wide=44); m.box(0, 20.4, -.2, 30, 5.4, .8, '#1c1424'); m.bulbs([(-15.4, 20.6, -.8), (15.4, 20.6, -.8), (15.4, 25.7, -.8), (-15.4, 25.7, -.8)], '#ffe6b4', .8, .15, RUN, close=True); m.word('CASINO', 0, 14.2, -1.0, 2.6, '#ffe0a0', 'black', GOLD, RUN, pw=.9, wide=14); return m
 
 
 @thing('hc_lionheart', 114, 60, 4200)
 def lionheart(far):
-    """a white castle: gate towers with red and blue hats, battlements, a drawbridge, and two hotel keeps behind them"""
-    m = M(405); C = '#f0ece4'; R_, B_, G_ = '#d83c48', '#3c68c8', '#e8a83c'
+    """a castle of rose sandstone: gate towers with hats of green copper, long banners, battlements, a drawbridge, and two hotel keeps behind them"""
+    m = M(405); C = '#c89a80'; R_, B_, G_ = '#3f8a78', '#2f7468', '#58a088'
     m.grad((57, 0, 2), (-57, 0, 2), (-57, 18, 2), (57, 18, 2), tint(C, 1.05), C, 0, 1.0); m.quad((57, 18, 2), (-57, 18, 2), (-57, 18, 16), (57, 18, 16), '#8a8680'); [m.quad(*(((s * 57, 0, 16), (s * 57, 0, 2), (s * 57, 18, 2), (s * 57, 18, 16))[::1 if s > 0 else -1]), tint(C, .85)) for s in (-1, 1)]
     if not far: [m.box(x, 18, 2.3, 1.6, 1.9, 1.0, C, .05) for x in np.arange(-56, 56.5, 3.2)]
     for x in np.linspace(-48, 48, 9): abs(x) > 14 and (m.F(x - 1.0, x + 1.0, 8, 13, 1.92, '#ffd48c', .85), m.lathe(x, 13.0, 1.9, [(.01, -.1), (1.0, 0)], 8, '#ffd48c', .85, axis=(0, 0, 1)))
     [shops(m, *sorted((s * 17, s * 34)), 0, 4.6, 1.9, far, ['#ffc890', '#ffb0a0', '#c8d8ff']) for s in (-1, 1)]
-    for x, z, r, h, c, e in ((-13, 0, 4.6, 30, R_, HOT), (13, 0, 4.6, 30, B_, BLUE), (-37, 1, 4.0, 23, B_, BLUE), (37, 1, 4.0, 23, R_, HOT), (-56, 3, 5.0, 34, G_, GOLD), (56, 3, 5.0, 34, G_, GOLD), (-23, 19, 5.6, 58, R_, HOT), (22, 19, 5.0, 48, B_, BLUE), (0, 22, 7.0, 74, B_, AQUA)): tower(m, x, z, r, h, C, c, far, e)
+    for x, z, r, h, c, e in ((-13, 0, 4.6, 30, R_, AMBER), (13, 0, 4.6, 30, B_, AMBER), (-37, 1, 4.0, 23, B_, AQUA), (37, 1, 4.0, 23, R_, AQUA), (-56, 3, 5.0, 34, G_, GOLD), (56, 3, 5.0, 34, G_, GOLD), (-23, 19, 5.6, 58, R_, AMBER), (22, 19, 5.0, 48, B_, AMBER), (0, 22, 7.0, 74, B_, AQUA)): tower(m, x, z, r, h, C, c, far, e)
+    if not far:      # courses of stone, corner stones, arrow slits
+        for y in (5.4, 9.2, 14.8, 17.2): m.box(0, y, 1.96, 114, .22, .16, tint(C, .78))
+        for k in range(90): x, y = m.R.uniform(-55, 55), m.R.uniform(5.8, 17); m.F(x - .8, x + .8, y, y + .7, 1.93, tint(C, m.R.uniform(.86, 1.16)))
+    for i, x in enumerate((-51, -43, -31, -19.5, 19.5, 31, 43, 51)):      # (banners, each lit from above)
+        c = ('#8c2438', '#1f4a7c')[i % 2]; m.quad((x + 1.5, 6.2, 1.5), (x - 1.5, 6.2, 1.5), (x - 1.5, 17.0, 1.7), (x + 1.5, 17.0, 1.7), c, .42, both=True); m.poly([(x - 1.5, 6.2), (x + 1.5, 6.2), (x, 4.9)], 1.5, c, .4); m.tube([(x - .75, 11.6, 1.38), (x, 13.4, 1.4), (x + .75, 11.6, 1.38), (x, 9.8, 1.36), (x - .75, 11.6, 1.38)], GOLD, .10, STILL); m.box(x, 17.0, 1.5, 3.6, .22, .3, GOLD)
+    for s in (-1, 1):      # (the towers at the two ends stand close to the road: they carry the largest)
+        a = s * 56; m.quad((a + 2.0, 8.5, -2.5), (a - 2.0, 8.5, -2.5), (a - 2.0, 29, -2.4), (a + 2.0, 29, -2.4), '#8c2438', .45, both=True); m.tube(ring(a, 21, 1.2, 18, -2.66), GOLD, .13, STILL, close=True); m.tube([(a, 23.4, -2.66), (a, 12, -2.66)], GOLD, .13, STILL); [m.tube([(a - 1.2 * q, 15.5, -2.66), (a, 14.2, -2.66), (a + 1.2 * q, 15.5, -2.66)], AMBER, .10, STILL) for q in (1,)]
     m.box(0, 0, 1.6, 20, 23, 5, C); m.poly([(x, y) for x, y, _ in arc(0, 8.6, 5.4, PI, 0, 14, 0)] + [(5.4, 0), (-5.4, 0)], -1.0, '#ffbc70', .8); m.tube([(-5.6, 0, -1.2)] + arc(0, 8.6, 5.6, PI, 0, 14, -1.2) + [(5.6, 0, -1.2)], GOLD, .16, STILL); [m.box(x, 6.4, -1.2, .2, 7.2 - abs(x) * .55, .2, '#5a3c28') for x in np.linspace(-4, 4, 7)]; [m.box(0, y, -1.25, 10.4, .2, .2, '#5a3c28') for y in (7.0, 8.8, 10.6)]      # (a portcullis, drawn halfway up)
     m.quad((56, .3, -7.4), (-56, .3, -7.4), (-56, .3, -.8), (56, .3, -.8), '#2c7a9c', .30, .95); m.box(0, .3, -4.4, 9.6, .5, 8, '#8a5c3c', .05); [_bar(m, (s * 4.6, .8, -7.6), (s * 4.6, 9.5, -1), .10, '#b8a890') for s in (-1, 1)]
     for x, h, ed in ((-36, 92, R_), (36, 92, B_)):
-        wall(m, (x - 17, 34), (x + 17, 34), h, '#ece6da', '#4c4a64', far, lit=.45); wall(m, (x - 17, 54), (x - 17, 34), h, '#d8d2c6', '#4c4a64', far); wall(m, (x + 17, 34), (x + 17, 54), h, '#d8d2c6', '#4c4a64', far); m.quad((x + 17, h, 34), (x - 17, h, 34), (x - 17, h, 54), (x + 17, h, 54), '#5a5458'); [m.box(q, h, 34.4, 3.0, 3.4, 1.6, C, .1) for q in np.linspace(x - 15.5, x + 15.5, 6)]
+        wall(m, (x - 17, 34), (x + 17, 34), h, '#b88c78', '#3c3448', far, lit=.45); wall(m, (x - 17, 54), (x - 17, 34), h, '#a47c6a', '#3c3448', far); wall(m, (x + 17, 34), (x + 17, 54), h, '#a47c6a', '#3c3448', far); m.quad((x + 17, h, 34), (x - 17, h, 34), (x - 17, h, 54), (x + 17, h, 54), '#5a5458'); [m.box(q, h, 34.4, 3.0, 3.4, 1.6, C, .1) for q in np.linspace(x - 15.5, x + 15.5, 6)]
         for s in (-1, 1): m.lathe(x + s * 17, 0, 34, [(4.2, 0), (4.2, h + 2), (5.2, h + 4), (5.2, h + 7)], 8 if far else 14, C); cone(m, x + s * 17, h + 7, 34, 5.0, 16, 8 if far else 14, ed, .2); m.tube([(x + s * 17 + 5.3 * math.cos(a), h + 7, 34 + 5.3 * math.sin(a)) for a in np.linspace(0, 6.283, 13)], GOLD, .2, STILL)
         m.tube([(x - 13, h + .2, 33.6), (x + 13, h + .2, 33.6)], GOLD, .26, STILL)
-    m.flood(.6, 36); m.word('LIONHEART', 0, 16.4, -1.9 + .7, 4.0, '#fff0d8', 'poster', RED, STILL, pw=.95, wide=19); m.word('CASINO', 0, 24.2, -.4, 2.6, '#ffe0a0', 'poster', GOLD, RUN, pw=.9, wide=12); m.box(0, 23, .2, 13, 5, 1.0, '#3c1c2c'); return m
+    m.flood(.30, 26); m.word('LIONHEART', 0, 16.4, -1.9 + .7, 4.0, '#fff0d8', 'poster', RED, STILL, pw=.95, wide=19); m.word('CASINO', 0, 24.2, -.4, 2.6, '#ffe0a0', 'poster', GOLD, RUN, pw=.9, wide=12); m.box(0, 23, .2, 13, 5, 1.0, '#3c1c2c'); return m
 
 
 @thing('hc_nile', 124, 124, 4600)
 def nile(far):
-    """a pyramid of black glass with its edges drawn in light, two obelisks and a long pool before it (the beam from its point: city.py, searchLights)"""
-    m = M(406); A, H = 58, 92; z0 = 62; top = np.array((0, H, z0)); Q = [(A, z0 - A), (-A, z0 - A), (-A, z0 + A), (A, z0 + A)]; N = 9 if far else 24
-    for (ax, az), (bx, bz) in zip(Q, Q[1:] + Q[:1]):
-        a, b = np.array((ax, 0, az), float), np.array((bx, 0, bz), float); n = np.cross(b - a, top - a); n = n / np.linalg.norm(n); n = n if n[1] > 0 else -n; m.add([a, b, top], [tuple(n)] * 3, rgb('#1c1a26'), [0, 1, 2], .02, .9) if np.dot(np.cross(b - a, top - a), n) > 0 else m.add([b, a, top], [tuple(n)] * 3, rgb('#1c1a26'), [0, 1, 2], .02, .9)
-        for j in range(1, N):
-            t = j / N; p, q = a + (top - a) * t + n * .12, b + (top - b) * t + n * .12; L = np.linalg.norm(q - p); u = (q - p) / L; s = 2.0
-            while s < L - 3:
-                w = float(m.R.choice([1.8, 1.8, 3.6, 5.4])); up_ = (top - (a + b) / 2) / np.linalg.norm(top - (a + b) / 2) * (H / N * .5)
-                if m.R.random() < .30: c = p + u * s; d = p + u * min(L - 1, s + w); P = (c, d, d + up_, c + up_); P = P if np.dot(np.cross(P[1] - P[0], P[3] - P[0]), n) > 0 else P[::-1]; m.quad(*[tuple(v) for v in P], WARM[int(m.R.integers(4))], .3 + .5 * m.R.random())
-                s += w + 2.4 * (2.4 if far else 1)
-        m.tube([tuple(a + n * .3), tuple(top + n * .3)], GOLD, .55, WAVE, 0, .012)
-    m.tube([(x, .8, z) for x, z in Q] + [(Q[0][0], .8, Q[0][1])], AMBER, .4, STILL); m.lathe(0, H - 3.4, z0, [(2.1, 0), (.05, 3.6)], 4, '#fff2c0', 1)
+    """a pyramid in seven golden terraces: rooms behind each, palms along each edge, a stair of light up the middle, a star at the top (the crown of beams: city.py, searchLights)"""
+    m = M(406); z0 = 62; N = 7; A0, A1, HT = 60.0, 9.0, 12.2; col = '#c8985c'
+    for j in range(N):
+        a = A0 + (A1 - A0) * j / (N - 1); y0, y1 = HT * j, HT * (j + 1); b = a - 2.6; c = tint(col, 1 + .03 * j); Q0 = [(a, z0 - a), (-a, z0 - a), (-a, z0 + a), (a, z0 + a)]; Q1 = [(b, z0 - b), (-b, z0 - b), (-b, z0 + b), (b, z0 + b)]
+        for k in range(4):
+            (p, q), (u, v) = (Q0[k], Q0[(k + 1) % 4]), (Q1[k], Q1[(k + 1) % 4]); P = [(p[0], y0, p[1]), (q[0], y0, q[1]), (v[0], y1, v[1]), (u[0], y1, u[1])]; n = np.cross(np.subtract(P[1], P[0]), np.subtract(P[3], P[0])); o = np.array(((p[0] + q[0]) / 2, 0, (p[1] + q[1]) / 2 - z0)); P = P if np.dot(n, o) > 0 else P[::-1]; m.quad(*P, c, .10)
+            if k == 2 and True: continue
+            L = np.hypot(q[0] - p[0], q[1] - p[1]); w = max(2, int(L / (7.5 if far else 4.6))); e = o / np.linalg.norm(o) * .14      # rooms, two rows on a terrace
+            for r in range(2):
+                for i in range(w):
+                    if m.R.random() < .22: continue
+                    f0, f1 = (i + .22) / w, (i + .78) / w; h0, h1 = (.12 + .44 * r), (.42 + .44 * r); pt = lambda f, h: tuple(np.array([*(np.array(p) + (np.array(q) - p) * f), 0])[[0, 2, 1]] * (1 - h) + np.array([*(np.array(u) + (np.array(v) - u) * f), 0])[[0, 2, 1]] * h + (0, y0 + HT * h, 0) + e); S_ = [pt(f0, h0), pt(f1, h0), pt(f1, h1), pt(f0, h1)]; S_ = S_ if np.dot(np.cross(np.subtract(S_[1], S_[0]), np.subtract(S_[3], S_[0])), o) > 0 else S_[::-1]; m.quad(*S_, WARM[int(m.R.integers(4))], .40 + .5 * m.R.random())
+        nx = A0 + (A1 - A0) * (j + 1) / (N - 1) if j < N - 1 else 0; m.quad((b, y1, z0 - b), (-b, y1, z0 - b), (-b, y1, z0 + b), (b, y1, z0 + b), '#8a7a58')
+        m.tube([(x * 1.005, y1 + .15, z0 + (z - z0) * 1.005) for x, z in Q1 + Q1[:1]], (GOLD, AMBER)[j % 2], .42, FILL, j / N, .0)
+        if j < N - 1:
+            for i in range(5 if far else 11): x = -b + 2 * b * (i + .5) / (5 if far else 11); abs(x) > 6 and m.lathe(x, y1, z0 - b + 1.6, [(.3, 0), (.2, 2.4), (2.0, 2.6), (1.5, 3.8), (.1, 4.4)], 5 if far else 7, '#5c8a4c', .20)
+    H = HT * N; ys = [(HT * j, z0 - (A0 + (A1 - A0) * j / (N - 1))) for j in range(N)]      # the stair up the middle
+    for (y, z), k in zip(ys, range(N)): zz = z + 2.6; m.quad((4, y, z - 5), (-4, y, z - 5), (-4, y + HT, zz - .3), (4, y + HT, zz - .3), '#e8c890', .42); [m.quad(*(((s * 4, y, z - 5), (s * 4, y + HT, zz - .3), (s * 4, y, zz))[i] for i in (0, 1, 2, 2)), '#a87c48', .08, both=True) for s in (-1, 1)]; [m.tube([(s * 4.1, y + .3, z - 5.1), (s * 4.1, y + HT + .2, zz - .5)], '#fff0c0', .22, RUN, -k / 4, -.02) for s in (-1, 1)]
+    for a in range(8): r = 9 if a % 2 == 0 else 4.6; m.tube([(0, H + 9, z0 - 9), (r * math.sin(a * PI / 4), H + 9 + r * math.cos(a * PI / 4), z0 - 9)], (GOLD, '#fff0c8')[a % 2], .5, WAVE, a / 8, .02)
+    m.lathe(0, H, z0 - 9, [(.7, 0), (.4, 7)], 6, '#d8a868', .3); m.ball(0, H + 9, z0 - 9, 2.2, '#fff2c0', 10) if False else m.lathe(0, H + 7, z0 - 9, [(.1, 0), (2.0, 1.2), (2.0, 2.8), (.1, 4)], 10, '#fff2c0', 1)
     for s in (-1, 1): m.lathe(s * 22, 0, -8, [(3.2, 0), (3.2, 1.4), (2.0, 1.5), (1.4, 25), (.02, 28)], 4, '#d8a868', .16); m.tube([(s * 22, 1.5, -10.1), (s * 22, 25, -9.5)], GOLD, .16, FILL, 0, .03)
     for s in (-1, 1):      # rams on their plinths, lying in two rows
         for k in range(4): x, z = s * (30 + 7.5 * k), -5; m.box(x, 0, z, 4.6, 1.6, 6.4, STONE, .08); m.lathe(x, 2.7, z + .4, [(.2, -2.4), (1.15, -1.6), (1.25, .6), (.95, 1.8), (.2, 2.2)], 8, '#d0a878', .12, axis=(0, 0, 1)); m.ball(x, 4.3, z - 2.0, .95, '#d0a878', 8)
@@ -197,4 +216,4 @@ giant('cn_wings3', 118, 62, wings, 'SOLANA', '#e0a878', '#4a3028', '#f0c890', AM
 def _plain(text, col, edge, font='black', extra=None):
     def f(m, W, H, Q): m.tube(Q, edge, .10, STILL, close=True); m.bulbs([(x * 1.12, y, z) for x, y, z in Q], '#ffe6b4', .55, .12, RUN, close=True); n = len(text); h = min(2.2, (H - 6.5) / n / 1.22); m.word(text, 0, 4.6, -.02, h, col, font, edge, STILL, down=True); m.word('CASINO', 0, 2.5, -.02, .92, '#ffe8c0', 'black', None, STILL, pw=.9); extra and extra(m, W, H)
     return f
-pylon('sg_laguna', 4.6, 20, '#6a2c40', _plain('LAGUNA', '#ffeee0', HOT)); pylon('sg_aurelia', 4.8, 23, '#5c3a18', _plain('AURELIA', '#fff4dc', GOLD)); pylon('sg_lumiere', 4.6, 23, '#1c2c58', _plain('LUMIERE', '#fff0d0', AMBER)); pylon('sg_boroughs', 4.8, 24, '#1c1c2c', _plain('NEW YORK', '#ffe8e0', RED)); pylon('sg_lionheart', 4.6, 24, '#7c1c30', _plain('LIONHEART', '#fff0d8', GOLD)); pylon('sg_miravalle', 4.6, 24, '#163c54', _plain('MIRAVALLE', '#e8fbff', AQUA))
+pylon('sg_laguna', 4.6, 20, '#6a2c40', _plain('LAGUNA', '#ffeee0', HOT)); pylon('sg_aurelia', 4.8, 23, '#5c3a18', _plain('AURELIA', '#fff4dc', GOLD)); pylon('sg_lumiere', 4.6, 23, '#1c2c58', _plain('LUMIERE', '#fff0d0', AMBER)); pylon('sg_boroughs', 4.8, 24, '#1c1c2c', _plain('UPTOWN', '#ffe8e0', RED)); pylon('sg_lionheart', 4.6, 24, '#7c1c30', _plain('LIONHEART', '#fff0d8', GOLD)); pylon('sg_miravalle', 4.6, 24, '#163c54', _plain('MIRAVALLE', '#e8fbff', AQUA))

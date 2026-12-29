@@ -3,7 +3,7 @@
 import json, os, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); sys.path.insert(0, os.path.join(ROOT, 'tools'))
 from pack_kit import pack
-from lasvegas import canyon, forms, grand, resorts, resorts2, sights, things, ways      # noqa: F401 (they fill forms.THINGS)
+from lasvegas import canyon, forms, grand, relics, resorts, resorts2, sights, things, ways      # noqa: F401 (they fill forms.THINGS)
 
 
 def write(name, A, note, reach, foot, glow):

@@ -29,19 +29,19 @@ export class JetWave {
     this.jets = new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms: this.u, transparent: true, depthWrite: false, side: THREE.DoubleSide,
       vertexShader: `#include <common>
         #include <logdepthbuf_pars_vertex>
-        attribute vec4 aA, aE; uniform float uAll; attribute vec2 aB; attribute vec3 aC, aD; uniform float uT, uS, uK, uLap; varying vec3 vQ, vC; ${WAVE}
+        attribute vec4 aA, aE; uniform float uAll; attribute vec2 aB; attribute vec3 aC, aD; uniform float uT, uS, uK, uLap; varying vec3 vQ, vC; varying float vArch; ${WAVE}
         void main() { bool arch = dot(aE.xy, aE.xy) > .1; float h = aB.y * uK * swell(uS - aA.w, uT) * (.94 + .06 * sin(uT * 3.1 + aB.x * 40.)); vec3 b = aA.xyz, to = normalize(vec3(cameraPosition.x - b.x, 0., cameraPosition.z - b.z)), r = vec3(to.z, 0., -to.x); float t = position.y, wide = mix(.16, .20 + h * .055, smoothstep(0., .8, t)) + distance(b, cameraPosition) * .0007;
           if (arch) h = aB.y * smoothstep(-78., -46., uS - aA.w) * smoothstep(26., 6., uS - aA.w) * step(aE.z, uAll) * step(uAll, aE.w) * (.97 + .03 * sin(uT * 2. + aB.x * 40.));
-          vec3 w = b + vec3(0., h * t, 0.) + r * (position.x * wide + sin(uT * 1.3 + aB.x * 20. + t * 3.) * .10 * t * h * .1); if (arch) { float s = clamp(h / aB.y, 0., 1.); vec3 al = normalize(vec3(aE.x, 0., aE.y)); vec3 side = vec3(-al.z, 0., al.x); w = b + vec3(aE.x, 0., aE.y) * t * s + vec3(0., 4. * h * t * (1. - t), 0.) + side * position.x * (.24 + .34 * t); } vQ = vec3(position.x, arch ? t * .74 : t, arch ? 26. : h); vC = mix(aC, aD, .5 + .5 * sin(uT * .35 + aA.w * .05 + uLap * 1.7)); gl_Position = projectionMatrix * viewMatrix * vec4(w, 1.);
+          vec3 w = b + vec3(0., h * t, 0.) + r * (position.x * wide + sin(uT * 1.3 + aB.x * 20. + t * 3.) * .10 * t * h * .1); if (arch) { float s = clamp(h / aB.y, 0., 1.); vec3 al = normalize(vec3(aE.x, 0., aE.y)); vec3 side = vec3(-al.z, 0., al.x); w = b + vec3(aE.x, 0., aE.y) * t * s + vec3(0., 4. * h * t * (1. - t), 0.) + side * position.x * (.30 + .95 * t * t); } vQ = vec3(position.x, arch ? t * .74 : t, arch ? 26. : h); vC = mix(aC, aD, .5 + .5 * sin(uT * .35 + aA.w * .05 + uLap * 1.7)); vArch = arch ? t : -1.; gl_Position = projectionMatrix * viewMatrix * vec4(w, 1.);
           ${LOG_V}
         }`,
       fragmentShader: `#include <common>
         #include <logdepthbuf_pars_fragment>
         ${HASH_GLSL}
-        uniform float uT, uDusk; varying vec3 vQ, vC;
+        uniform float uT, uDusk; varying vec3 vQ, vC; varying float vArch;
         void main() {
           ${LOG_F}
-          float e = 1. - vQ.x * vQ.x, n = vn2(vec2(vQ.x * 2.4 + 7., vQ.y * vQ.z * .55 - uT * 3.4)), m = vn2(vec2(vQ.x * 5., vQ.y * vQ.z * 1.5 - uT * 7.)), a = e * smoothstep(0., .03, vQ.y) * (1. - smoothstep(.62, 1., vQ.y + .25 * n)) * mix(1., smoothstep(.25, .7, n * .6 + m * .4), smoothstep(.2, .8, vQ.y)); if (a < .015) discard;
+          float e = 1. - vQ.x * vQ.x, n = vn2(vec2(vQ.x * 2.4 + 7., vQ.y * vQ.z * .55 - uT * 3.4)), m = vn2(vec2(vQ.x * 5., vQ.y * vQ.z * 1.5 - uT * 7.)), a = e * smoothstep(0., .03, vQ.y) * (1. - smoothstep(.62, 1., vQ.y + .25 * n)) * mix(1., smoothstep(.25, .7, n * .6 + m * .4), smoothstep(.2, .8, vQ.y)); if (vArch >= 0.) { float l = vArch * 30., st = vn2(vec2(vQ.x * 3.5 + 3., l * .32 - uT * 2.6)), dr = vn2(vec2(vQ.x * 7. + 11., l * 2.6 - uT * 11.)), core = exp(-vQ.x * vQ.x * 14.), loose = smoothstep(.12, .95, vArch); a = smoothstep(0., .03, vArch) * (core * mix(.95, .30 + .6 * st, loose) + e * loose * .75 * smoothstep(.52, .80, dr) + e * .16 * st); n = st; } if (a < .015) discard;
           vec3 night = vC * (1.7 - .8 * vQ.y) * (.65 + .7 * n) + vec3(.22) * n, day = vec3(.86, .92, .97) * (.6 + .4 * n); gl_FragColor = vec4(mix(day, night, smoothstep(.12, .7, uDusk)), a * .8);
           ${END}
         }` })); this.jets.name = 'Jet wave water jets'; this.jets.renderOrder = 5;
