@@ -18,8 +18,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); R = 6378137 
 
 class Way:
     """The route's line in metres: at(m, right) → (lat, lon); ele(m); near(y, x) → (metres off, metres along, −1 left or 1 right)."""
-    def __init__(s, rid):
-        P = np.array([tuple(map(float, q)) for q in re.findall(r'lat="([-\d.]+)" lon="([-\d.]+)"><ele>([-\d.]+)', open(glob.glob(os.path.join(ROOT, 'routes/*', f'{rid}.gpx'))[0]).read())]); s.la0 = P[0, 0]; s.kx = R * math.cos(math.radians(s.la0))
+    def __init__(s, rid, file=None):
+        P = np.array([tuple(map(float, q)) for q in re.findall(r'lat="([-\d.]+)" lon="([-\d.]+)"><ele>([-\d.]+)', open(file or glob.glob(os.path.join(ROOT, 'routes/*', f'{rid}.gpx'))[0]).read())]); s.la0 = P[0, 0]; s.kx = R * math.cos(math.radians(s.la0))
         Q = np.c_[P[:, 1] * s.kx, P[:, 0] * R]; D = np.r_[0, np.cumsum(np.hypot(*np.diff(Q, axis=0).T))]; s.total = D[-1]; s.m = np.arange(0, D[-1], 2.); s.q = np.c_[np.interp(s.m, D, Q[:, 0]), np.interp(s.m, D, Q[:, 1])]; s.h = np.interp(s.m, D, P[:, 2])
         k = 4; d = np.roll(s.q, -k, 0) - np.roll(s.q, k, 0); d[:k], d[-k:] = d[k], d[-k - 1]; s.d = d / np.hypot(*d.T)[:, None]; s.tree = cKDTree(s.q)
     def i(s, m): return int(np.clip(round(m / 2), 0, len(s.m) - 1))
