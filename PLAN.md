@@ -4905,6 +4905,10 @@ Second route of the list. One session, no subagents. Scripts: `tools/london/` (g
 - **New, off unless a scene asks:** `iceBreaks`, `groundMesh.abreast` (no land through the walls of steep stacked legs), `iceTongues[].fineM`, `crackK`, `bandK`, `raceDay.kom[].arch: false`. Black-nosed sheep, marmots, broken granite and a cattle grid in `tools/furka/street_kit.py`.
 - Review 22/30 before its fixes, own score 27/30 after them. **Left:** the falling ice stands out little from the wall behind it, the brook at km 4.9 looks a bit flat, 1.2 km without anything large in the ride check (it does not count the walls).
 
+## v1.184.1 — home on a computer in the Routes screen's frame *(branch `home-desktop-test`, 29 Dec)*
+
+The owner: the phone layout is great, the desktop is lacking; keep the padding and details of Routes and Races. From 641 px wide, home, the rider page and Workouts take their 1176 px column, plain header, rounded picture, 16 px gaps, headings, arrows and cards. The phone is unchanged, pixel for pixel.
+
 ## v1.184.0 — a home that scrolls, a rider page, Workouts *(branch `home-scroll-test`, 29 Dec)*
 
 Built from the owner's clickable mock (project doc `claude/home-rider-page-mock-2026-12-29.md`). Down is more of the page, sideways another like this; never needed to scroll to ride.
