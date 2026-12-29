@@ -71,20 +71,21 @@ if (!LIGHTS.includes('bfLit =')) console.warn('showcase: the sun patch did not t
 
 /**
  * Dress a standard material. o: { surface (GLSL: may set alb, nW (world normal), rough, metal, ao, thru (light through it), sunK),
+ * vlight: true: the light the land lets through (the hills' shadow, the open sky, the clouds) is worked out at the corners, not for every pixel: for things of small triangles alone, with vcommon; [performance, 29 Dec 2026]
  * pars, vpars, vertex (GLSL after begin_vertex: may change transformed / vNw), uniforms, key }
  */
 export function lit(mat, o = {}) {
-  const prev = mat.onBeforeCompile, dap = () => flecks.k > 0 && (o.ground || o.flecks);
+  const prev = mat.onBeforeCompile, baked0 = () => /* glsl */`float bfSun = 1., bfOpen = 1.; { vec4 L = lightAt(vW.xz); float up = ${o.ground ? '0.' : 'vW.y - landLin(vW.xz)'}, k = clamp(up / 14., 0., 1.);
+          bfSun = mix(L.r, max(L.r, smoothstep(0., .35, L.r)), k); bfOpen = mix(L.g, 1., k * .6); ${o.ground || mat.userData.overLand ? '' : 'if (up < -3. && vW.y > uSea + 20.) { bfSun = 0.; bfOpen = .16 + uLamp.w; }'} bfSun *= cloudShade(vW.xz); }`, dap = () => flecks.k > 0 && (o.ground || o.flecks);
   mat.onBeforeCompile = (sh, r) => {
-    prev?.call(mat, sh, r);
+    prev?.call(mat, sh, r); const baked = baked0(), vLt = o.vlight ? ' varying vec2 vLt;' : '';
     Object.assign(sh.uniforms, G, o.uniforms || {});
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>\n${o.vcommon ? COMMON : ''}\nvarying vec3 vW;\n${o.vpars || ''}`)
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>\n${o.vcommon ? COMMON : ''}\nvarying vec3 vW;${vLt}\n${o.vpars || ''}`)
       .replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>\n${o.vnormal || ''}`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>\n${o.vertex || ''}`)
-      .replace('#include <fog_vertex>', '#include <fog_vertex>\n{ vec4 q = vec4(transformed, 1.);\n#ifdef USE_BATCHING\nq = batchingMatrix * q;\n#endif\n#ifdef USE_INSTANCING\nq = instanceMatrix * q;\n#endif\nvW = (modelMatrix * q).xyz; }');
-    let f = sh.fragmentShader.replace('#include <common>', `#include <common>\n${COMMON}\nvarying vec3 vW; vec3 bfLit = vec3(0.), bfRaw = vec3(0.); float bfGloss = 1., bfRock = 0.;\n${o.pars || ''}`)
-      .replace('#include <lights_fragment_begin>', `float bfSun = 1., bfOpen = 1.; { vec4 L = lightAt(vW.xz); float up = ${o.ground ? '0.' : 'vW.y - landLin(vW.xz)'}, k = clamp(up / 14., 0., 1.);
-          bfSun = mix(L.r, max(L.r, smoothstep(0., .35, L.r)), k); bfOpen = mix(L.g, 1., k * .6); ${o.ground || mat.userData.overLand ? '' : 'if (up < -3. && vW.y > uSea + 20.) { bfSun = 0.; bfOpen = .16 + uLamp.w; }'} bfSun *= cloudShade(vW.xz); }
+      .replace('#include <fog_vertex>', '#include <fog_vertex>\n{ vec4 q = vec4(transformed, 1.);\n#ifdef USE_BATCHING\nq = batchingMatrix * q;\n#endif\n#ifdef USE_INSTANCING\nq = instanceMatrix * q;\n#endif\nvW = (modelMatrix * q).xyz; }' + (o.vlight ? `\n${baked} vLt = vec2(bfSun, bfOpen);` : ''));
+    let f = sh.fragmentShader.replace('#include <common>', `#include <common>\n${COMMON}\nvarying vec3 vW;${vLt} vec3 bfLit = vec3(0.), bfRaw = vec3(0.); float bfGloss = 1., bfRock = 0.;\n${o.pars || ''}`)
+      .replace('#include <lights_fragment_begin>', `${o.vlight ? 'float bfSun = vLt.x, bfOpen = vLt.y;' : baked}
         ${dap() ? (/^route-road|^ad-avenue/.test(o.key) ? 'bfGloss *= .42;      // (against a low sun the dry road glows, it does not burn out)\n' : '') + (/^route-ground/.test(o.key) ? 'bfGloss = min(bfGloss, .15);      // (cut grass has no shine: towards a low sun a lawn lay there like sand)\n' : '') + FLECKS() : LIGHTS}`)
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
         { float occ = ao * bfOpen;
