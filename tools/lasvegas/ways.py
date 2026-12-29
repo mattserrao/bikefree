@@ -62,7 +62,7 @@ def kerbs(a, b):
     for i in range(a, b):
         m = i * ST; c = chapter(m)
         for sd in (-1, 1):
-            if turn(m) * sd > .010: band('kb', m, m + ST, sd * (HALF - .55), sd * (HALF + .02), .105, .125, [c[3], '#f6ecdc'][i % 2] if c[2] == '#f2ece0' or c[3] != '#f2ece0' else c[3])
+            if turn(m) * sd > .010: band('kb', m, m + ST, sd * (HALF - .55 * min(1, (turn(m) * sd - .008) / .006)), sd * (HALF + .02), .105, .125, [c[3], '#f6ecdc'][i % 2] if c[2] == '#f2ece0' or c[3] != '#f2ece0' else c[3])
 
 
 def paint(a, b):
@@ -124,6 +124,12 @@ def square():
         if len(X) > 2: NEON.append((0, (AMBER, HOT, AQUA)[i // 2 % 3], RUN, i / K, -.02, .06, 0, .8, [(*z(a, q), H(*z(a, q)) + .03) for q in X], 0))
 
 
+GATE = (4236, 4504, -10.4, -13.0)      # the narrow basin on the left, where the arches of water come down (from, to, its edges)
+def basin():
+    a, b, d0, d1 = GATE
+    for m in np.arange(a, b - 1, 4.0): band('fl', m, m + 4, d0, d1, .42, .42, '#2c98a8', step=4, glow=.34, gloss=.9); [(band('fl', m, m + 4, d, d - .4, .55, .55, '#e0ccb8', step=4), band('fl', m, m + 4, d, d, .1, .55, '#b89c88', want=side(1), step=4)) for d in (d0 + .4, d1)]; NEON.append((0, AQUA, WAVE, m * .01, .01, .05, 0, .9, [(*off(m, d0 + .44), height(m) + .44), (*off(m + 4, d0 + .44), height(m + 4) + .44)], m))
+
+
 def shore():
     """the lake's two edges: a low coping of pale stone with a line of light under it"""
     from .city import LAKE
@@ -133,4 +139,4 @@ def shore():
             band('fl', m, m + 6, d - s * .9, d, .62, .62, '#e0ccb8', step=3); band('fl', m, m + 6, d - s * .9, d - s * .9, .05, .62, '#b89c88', want=side(-s), step=3); band('fl', m, m + 6, d, d, .2, .62, '#a88c7c', want=side(s), step=3); NEON.append((0, AQUA, WAVE, m * .01, .01, .05, 0, .9, [(*off(m, d - s * .93), height(m) + .5), (*off(m + 6, d - s * .93), height(m + 6) + .5)], m))
 
 
-def build(a, b): pieces.clear(); PIECES.clear(); NEON.clear(); barriers(a, b); kerbs(a, b); paint(0, END); ground(); round_the_lantern(); square(); shore(); return {f'{k[0]}{k[1]}_{k[2]}'.replace('-', 'n'): (p.m[False], p.m[True]) for k, p in pieces.items()}
+def build(a, b): pieces.clear(); PIECES.clear(); NEON.clear(); barriers(a, b); kerbs(a, b); paint(0, END); ground(); round_the_lantern(); square(); shore(); basin(); return {f'{k[0]}{k[1]}_{k[2]}'.replace('-', 'n'): (p.m[False], p.m[True]) for k, p in pieces.items()}

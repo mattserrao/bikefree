@@ -9267,32 +9267,9 @@
   "easeM": 46
  },
  {
-  "name": "The lake",
-  "fromM": 4108,
-  "toM": 4330,
-  "lat": 36.113427,
-  "lon": -115.173376,
-  "topM": 26,
-  "maxDeg": 12,
-  "backM": 2,
-  "liftM": 0.6,
-  "wideDeg": 4,
-  "easeM": 46
- },
- {
   "name": "Under the towers",
   "fromM": 2985,
-  "toM": 4100,
-  "upDeg": 9,
-  "camM": 1.35,
-  "backM": 3.2,
-  "wideDeg": 3,
-  "easeM": 60
- },
- {
-  "name": "Under the towers",
-  "fromM": 4340,
-  "toM": 5010,
+  "toM": 5165,
   "upDeg": 9,
   "camM": 1.35,
   "backM": 3.2,
@@ -9301,7 +9278,7 @@
  },
  {
   "name": "Up to the lights",
-  "fromM": 5180,
+  "fromM": 5190,
   "toM": 5900,
   "upDeg": 7,
   "backM": 1.2,

@@ -30,6 +30,8 @@ def shops(m, x0, x1, y, h, z, far, cols):
 def body(m, W, H, D, col, far, up=1.0):
     m.grad((W / 2, 0, 0), (-W / 2, 0, 0), (-W / 2, H, 0), (W / 2, H, 0), tint(col, 1.12), col, 0, up)
     for s in (-1, 1): x = s * W / 2; q = ((x, 0, D), (x, 0, 0), (x, H, 0), (x, H, D)); m.grad(*(q if s > 0 else (q[1], q[0], q[3], q[2])), tint(col, 1.0), tint(col, .8), 0, .6 * up)
+    for s in (-1, 1):      # (the end walls are seen wherever a neighbour is lower: rooms, a hoop of light)
+        x = s * (W / 2 + .06); m.windows(1.6, D - 1.6, 6.2, H - 1.4, x, 3.6 * (2 if far else 1), 3.5, .55, side=s); m.tube([(x + s * .1, 5.4, .3), (x + s * .1, H - .4, .3), (x + s * .1, H - .4, D - .4)], (AMBER, HOT, AQUA, GOLD)[int(W * 7 + H) % 4], .12, WAVE, 0, .03)
     m.quad((W / 2, H, 0), (-W / 2, H, 0), (-W / 2, H, D), (W / 2, H, D), '#4c444c'); m.quad((-W / 2, 0, D), (W / 2, 0, D), (W / 2, H, D), (-W / 2, H, D), tint(col, .6))
 
 
@@ -41,13 +43,13 @@ def pod(name, W, H, D=20, reach=1500):
     return f
 
 
-@pod('cn_porte', 25, 17)
-def _porte(m, far, W, H, D):
+def _porte(m, far, W, H, D, L1, L2, L3, col, gold, c1):
     """a hotel's grand door: a canopy one drives under, gold columns, a marquee in three storeys above it"""
-    body(m, W, H, D, PLUM, far); doors(m, 0, 21, far, 0, 5.4); soffit(m, -11.8, 11.8, -7.4, 0, 6.0, '#c89a54', far, 4, GOLD)
+    body(m, W, H, D, col, far); doors(m, 0, 21, far, 0, 5.4); soffit(m, -11.8, 11.8, -7.4, 0, 6.0, gold, far, 4, GOLD)
     for x in (-10.4, -3.6, 3.6, 10.4): m.lathe(x, 0, -6.4, [(.75, 0), (.75, .5), (.46, .8), (.46, 5.2), (.8, 6.0)], 6 if far else 12, '#e0b060', .10, .7)
-    for j, (t, y, h, w, c) in enumerate((('THE MOON SHOW', 13.6, 1.9, 21, HOT), ('TONIGHT AT EIGHT', 11.2, 1.25, 20, AMBER), ('MUSIC AND MAGIC', 9.0, 1.15, 19, AQUA))): m.box(0, y - .45, -.5 - .35 * (2 - j), w + 1.6, h + .9, .7 + .7 * (2 - j), '#2a1230'); m.F(-w / 2 - .6, w / 2 + .6, y - .3, y + h + .3, -.9 - .7 * (2 - j), '#fff0d4' if j else '#4a1848', .75 if j else .3); m.word(t, 0, y, -.96 - .7 * (2 - j), h, '#7a1f4c' if j else '#ffe0ec', 'black', None if j else HOT, STILL, pw=.5 if j else .85, wide=w - 1); z = -.98 - .7 * (2 - j); m.bulbs([(-w / 2 - .7, y - .35, z), (w / 2 + .7, y - .35, z), (w / 2 + .7, y + h + .35, z), (-w / 2 - .7, y + h + .35, z)], '#ffe6b4', .62, .13, RUN, j * .3, .13, close=True)
+    for j, (t, y, h, w, c) in enumerate(((L1, 13.6, 1.9, 21, c1), (L2, 11.2, 1.25, 20, AMBER), (L3, 9.0, 1.15, 19, AQUA))): m.box(0, y - .45, -.5 - .35 * (2 - j), w + 1.6, h + .9, .7 + .7 * (2 - j), '#2a1230'); m.F(-w / 2 - .6, w / 2 + .6, y - .3, y + h + .3, -.9 - .7 * (2 - j), '#fff0d4' if j else '#4a1848', .75 if j else .3); m.word(t, 0, y, -.96 - .7 * (2 - j), h, '#7a1f4c' if j else '#ffe0ec', 'black', None if j else HOT, STILL, pw=.5 if j else .85, wide=w - 1); z = -.98 - .7 * (2 - j); m.bulbs([(-w / 2 - .7, y - .35, z), (w / 2 + .7, y - .35, z), (w / 2 + .7, y + h + .35, z), (-w / 2 - .7, y + h + .35, z)], '#ffe6b4', .62, .13, RUN, j * .3, .13, close=True)
     m.box(0, H, .3, W + .4, .8, .8, '#e0b060', .1)
+for _k, _a in enumerate((('THE MOON SHOW', 'TONIGHT AT EIGHT', 'MUSIC AND MAGIC', PLUM, '#c89a54', HOT), ('GRAND CASINO', 'OPEN ALL NIGHT', 'SEVEN KITCHENS', '#1f4a44', '#c89a54', GOLD), ('LUCKY STAR', 'CASINO AND DANCING', 'ROOF GARDEN OPEN', '#263a70', '#c0a878', AQUA))): pod(f'cn_porte{_k}', 25, 17)(lambda m, far, W, H, D, a=_a: _porte(m, far, W, H, D, *a))
 
 
 @pod('cn_arcade', 24, 14)
@@ -79,7 +81,7 @@ def _theatre(m, far, W, H, D, name, act, col, fins):
     m.word(act, 0, 6.7, -6.5, 1.15, '#8a1f30', 'black', None, pw=.5, wide=9.5); m.word('LIVE ON STAGE', 0, 5.6, -6.5, .75, '#40304c', 'round', None, pw=.5, wide=8.5)
     for i, t in enumerate(np.linspace(-.62, .62, 9)): x, h = 11.4 * math.sin(t), 22.5 - 9 * abs(t) ** 1.5; _bar(m, (x * .55, 8.4, -.3), (x, h, -.3), .9, fins[i % 3], .30); m.tube([(x * .55, 8.6, -.9), (x, h, -.9)], (RED, AMBER, GOLD)[i % 3], .15, FILL, abs(i - 4) / 5, .01)
     m.word(name, 0, 11.6, -1.3, 3.0, '#fff0d8', 'black', RED, STILL, pw=.9, wide=15)
-for _k, _a in enumerate((('ORPHEA', 'SILVER SPUR', COPPER, ('#d8483c', '#f0a040', '#f0d060')), ('PALOMA', 'SEVEN SISTERS', '#3c5a86', ('#48b8c8', '#f0e0b0', '#e8609c')), ('GRANADA', 'THE BIG PARADE', '#7a3458', ('#f0a040', '#e85a7c', '#8c5cc0')))): pod(f'cn_theatre{_k}', 25, 23)(lambda m, far, W, H, D, a=_a: _theatre(m, far, W, H, D, *a))
+for _k, _a in enumerate((('ORPHEA', 'SILVER SPUR', COPPER, ('#d8483c', '#f0a040', '#f0d060')), ('PALOMA', 'SEVEN SISTERS', '#3c5a86', ('#48b8c8', '#f0e0b0', '#e8609c')), ('GRANADA', 'THE BIG PARADE', '#7a3458', ('#f0a040', '#e85a7c', '#8c5cc0')), ('CORONET', 'MIDNIGHT CIRCUS', '#2c5a54', ('#58c8a0', '#f0e0a0', '#e8885c')), ('RIALTO', 'TWO PIANOS', '#8c2c3c', ('#f0d8a0', '#e8a040', '#d84858')), ('AVALON', 'THE BIRD MEN', '#34407c', ('#7a9cf0', '#e8e8ff', '#b070e0')))): pod(f'cn_theatre{_k}', 25, 23)(lambda m, far, W, H, D, a=_a: _theatre(m, far, W, H, D, *a))
 
 
 @pod('cn_garden', 26, 18)
@@ -148,7 +150,7 @@ def steps_(m, far, name, col, glass, edge, edge2, ink):
     for i, a in enumerate(np.linspace(-1.1, 1.1, 11)): m.tube([(5 * math.sin(a), 126 + 5 * math.cos(a), 5.4), ((15 + 9 * math.cos(a)) * math.sin(a), 126 + (15 + 9 * math.cos(a)) * math.cos(a), 5.4)], (edge, edge2)[i % 2], .42, FILL, abs(i - 5) / 6, .006)
     m.flood(.5, 26); crown(m, name, 0, 106, 5.4, 7.6, ink, edge, 29)
 def giant(asset, W, D, fn, *a):
-    @thing(asset, W, D, 4200)
+    @thing(asset, W, D, 4200 if W > 60 else 1400)
     def f(far): m = M(sum(map(ord, asset))); fn(m, far, *a); return m
 giant('cn_wings1', 118, 62, wings, 'ALTAIR', PEARL, '#2c3448', '#d8b888', GOLD, AMBER, '#fff2d8'); giant('cn_wings2', 118, 62, wings, 'NOVA', '#8c90b8', '#20243c', '#6c70a8', VIOLET, PINK, '#f0e4ff')
 giant('cn_curve1', 124, 44, curve, 'SERENATA', ROSE, '#4a2c40', HOT, '#ffe4ec', 'swing'); giant('cn_curve2', 124, 44, curve, 'VALENTE', '#c8a878', '#33281e', GOLD, '#fff0d0', 'black')
@@ -174,19 +176,19 @@ def rocket_(far):
     m.flood(.7, 40); m.tube([(-8.6 + .0 * y, 40, 0) for y in (0, 1)], C, .01); m.stage = 2; [m.tube([(math.cos(a) * 2.2, 9.2 - 1.6 * j, math.sin(a) * 2.2), (math.cos(a) * (3.4 + 1.5 * j), 7.4 - 1.5 * j, math.sin(a) * (3.4 + 1.5 * j))], (GOLD, AMBER)[j % 2], .5, FILL, j / 4, .06) for j in range(4) for a in np.linspace(0, 5.2, 6)]; return m
 
 
-@thing('cn_bridge', 40, 8, 1400)
-def bridge(far):
+def bridge(m, far, text, c1, c2):
     """a footbridge over the whole road: a glass-sided deck on two stair towers with their moving stairs, a band of lit words along it"""
-    m = M(305); Y, W, D = 7.3, 15.4, 5.2; m.box(0, Y - .9, 0, 2 * W, .9, D, '#d8d0dc'); m.quad((W, Y - .92, -D / 2), (-W, Y - .92, -D / 2), (-W, Y - .92, D / 2), (W, Y - .92, D / 2), '#ffe2b8', .55, both=True)
+    Y, W, D = 7.3, 15.4, 5.2; m.box(0, Y - .9, 0, 2 * W, .9, D, '#d8d0dc'); m.quad((W, Y - .92, -D / 2), (-W, Y - .92, -D / 2), (-W, Y - .92, D / 2), (W, Y - .92, D / 2), '#ffe2b8', .55, both=True)
     for s in (-1, 1):
         z = s * D / 2; m.quad(*((((W, Y - 1.7, z - .06), (-W, Y - 1.7, z - .06), (-W, Y + .45, z - .06), (W, Y + .45, z - .06)) if s < 0 else ((-W, Y - 1.7, z + .06), (W, Y - 1.7, z + .06), (W, Y + .45, z + .06), (-W, Y + .45, z + .06)))), '#1a1430', .05, both=True); m.box(0, Y + 1.62, z, 2 * W, .09, .12, '#e8e4f0'); [m.box(x, Y + .4, z, .08, 1.25, .08, '#c8c0d0') for x in np.linspace(-W, W, 5 if far else 17)]
-        for y, c in ((Y - 1.72, HOT), (Y + .5, AQUA)): m.tube([(-W, y, z * 1.03), (W, y, z * 1.03)], c, .09, WAVE, 0, .02)
-    m.word('YOU MADE IT TO THE STRIP', 0, Y - 1.25, -D / 2 - .10, 1.25, '#ffe8c8', 'black', None, WAVE, pw=.95, wide=26)
+        for y, c in ((Y - 1.72, c1), (Y + .5, c2)): m.tube([(-W, y, z * 1.03), (W, y, z * 1.03)], c, .09, WAVE, 0, .02)
+    m.word(text, 0, Y - 1.25, -D / 2 - .10, 1.25, '#ffe8c8', 'black', None, WAVE, pw=.95, wide=26)
     for s in (-1, 1):
         x = s * (W + 2.3); m.box(x, 0, .6, 4.2, Y + 4.6, 7.0, '#33264a', 0, .4); m.F(x - 1.8, x + 1.8, .3, Y + 4.2, -2.96, '#8ad8f0', .30, .6); m.tube([(x - 2.1, .1, -3.0), (x - 2.1, Y + 4.7, -3.0), (x + 2.1, Y + 4.7, -3.0), (x + 2.1, .1, -3.0)], VIOLET, .12)
         for k in (0, 1): _bar(m, (x - s * 1.4, .5 + k * .0, -3.02 - k * .05), (x + s * 1.4, Y - .2, -3.02 - k * .05), .5 - .3 * k, ('#1c1628', '#ffe2a0')[k], .8 * k)
         m.box(x, Y + 4.6, .6, 5.0, .5, 7.8, '#e8e4f0', .1); m.bulbs([(x - 2.5, Y + 4.85, -3.4), (x + 2.5, Y + 4.85, -3.4)], '#fff0c8', .7, .13, RUN)
     m.box(0, Y + 4.4, 0, 2 * W, .35, D + .8, '#e8e4f0', .1); m.quad((W, Y + 4.38, -D / 2), (-W, Y + 4.38, -D / 2), (-W, Y + 4.38, D / 2), (W, Y + 4.38, D / 2), '#ffd8a8', .7, both=True); m.bulbs([(-W, Y + 4.55, -D / 2 - .45), (W, Y + 4.55, -D / 2 - .45)], '#fff0c8', .9, .14, RUN, 0, .1); [m.box(x, Y, z, .22, 4.4, .22, '#c8c0d0') for x in (-10, -3.4, 3.4, 10) for z in (-D / 2, D / 2)]; return m
+for _k, _a in enumerate((('YOU MADE IT TO THE STRIP', HOT, AQUA), ('LOOK UP', GOLD, VIOLET), ('WHAT A NIGHT', AQUA, GOLD), ('KEEP ON SHINING', AMBER, HOT))): giant(f'cn_bridge{_k}', 40, 8, bridge, *_a)
 
 
 def car(name, L, col, roof, lamp=None, windows=3, high=1.5):

@@ -1,6 +1,7 @@
 // A long water beside the road whose jets rise as the rider passes: a wave of lit water that keeps pace with him, higher from lap to lap, its light lying on the water. [lasvegas, 28 Dec 2026]
 //
 //   scene "jetWave": { "path": [[lat, lon, metre of the lap abreast of it, its own height (without: yM)], …], "yM": the water's height over the sea, "wideM": 34 (the water, across the path), "everyM": 5, "rows": [{ "off": 0 (m across), "high": 18, "colors": ["#46f0e0", "#ff5ab4"] }],
+//                      a row may arch over the road: { "off", "arch": m across to where it lands (+ right of the path), "high", "rideM": [from, to] by the ride's metres over all laps, [lasvegas second round]
 //                      "laps": [.45, .7, 1] (how high, by lap), "lengthM": one lap }
 //   const J = new JetWave(parent, cfg, { toLocal, ride: () => metres over all laps | null, dusk: { value } | null, low })      J.tick(dt) · J.dispose()          two draws: the water, the jets
 import * as THREE from '../../../../vendor/three.js';
@@ -9,7 +10,7 @@ import { HASH_GLSL } from '../materials/glsl-noise.js';
 /** the jets: [x, z, across x, across z, metre, phase, row, height]        pure */
 export function planWave(cfg, toLocal, low = false) {
   const P = (cfg.path || []).map(([la, lo, m, y]) => { const q = toLocal(la, lo); return { x: q.x, z: q.z, m, y: y ?? cfg.yM ?? 0 }; }), out = [], step = (cfg.everyM || 5) * (low ? 1.6 : 1); let run = 0, next = step / 2;
-  for (let i = 1; i < P.length; i++) { const a = P[i - 1], b = P[i], L = Math.hypot(b.x - a.x, b.z - a.z); if (L < 1e-3) continue; const nx = -(b.z - a.z) / L, nz = (b.x - a.x) / L; for (; next <= run + L; next += step) { const k = (next - run) / L, x = a.x + (b.x - a.x) * k, z = a.z + (b.z - a.z) * k, m = a.m + (b.m - a.m) * k, y = a.y + (b.y - a.y) * k; (cfg.rows || []).forEach((r, j) => out.push([x + nx * (r.off || 0), z + nz * (r.off || 0), nx, nz, m, (next * .0731 + j * .37) % 1, j, y])); } run += L; }
+  for (let i = 1; i < P.length; i++) { const a = P[i - 1], b = P[i], L = Math.hypot(b.x - a.x, b.z - a.z); if (L < 1e-3) continue; const nx = -(b.z - a.z) / L, nz = (b.x - a.x) / L; for (; next <= run + L; next += step) { const k = (next - run) / L, x = a.x + (b.x - a.x) * k, z = a.z + (b.z - a.z) * k, m = a.m + (b.m - a.m) * k, y = a.y + (b.y - a.y) * k; (cfg.rows || []).forEach((r, j) => { if (r.betweenM && (m < r.betweenM[0] || m > r.betweenM[1] || Math.round(next / step) % (r.each || 1))) return; out.push([x + nx * (r.off || 0), z + nz * (r.off || 0), nx, nz, m, (next * .0731 + j * .37) % 1, j, y]); }); } run += L; }
   return out;
 }
 /** how high on this lap, 0-1        pure */
@@ -21,16 +22,17 @@ const LOG_V = '#include <logdepthbuf_vertex>', LOG_F = '#include <logdepthbuf_fr
 export class JetWave {
   constructor(parent, cfg, { toLocal, ride = () => null, dusk = null, low = false }) {
     this.cfg = cfg; this.ride = ride; this.group = new THREE.Group(); this.group.name = 'Jet wave'; parent.add(this.group); const J = planWave(cfg, toLocal, low), R = cfg.rows || [];
-    this.u = { uT: { value: 0 }, uS: { value: -1e4 }, uK: { value: 0 }, uLap: { value: 0 }, uDusk: dusk || { value: 1 } };
-    const N = 10, g = new THREE.InstancedBufferGeometry(), p = [], I = []; for (let i = 0; i <= N; i++) p.push(-1, i / N, 0, 1, i / N, 0); for (let i = 0; i < N; i++) I.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setIndex(I); g.instanceCount = J.length;
-    const A = new Float32Array(J.length * 4), B = new Float32Array(J.length * 2), C = new Float32Array(J.length * 3), D = new Float32Array(J.length * 3), c = new THREE.Color(), box = new THREE.Box3(); J.forEach((q, i) => { A.set([q[0], q[7], q[1], q[4]], i * 4); B.set([q[5], R[q[6]].high || 14], i * 2); const L = R[q[6]].colors || ['#a0e8ff']; c.set(L[0]).toArray(C, i * 3); c.set(L[L.length - 1]).toArray(D, i * 3); box.expandByPoint(new THREE.Vector3(q[0], q[7], q[1])); });
-    for (const [n, a, k] of [['aA', A, 4], ['aB', B, 2], ['aC', C, 3], ['aD', D, 3]]) g.setAttribute(n, new THREE.InstancedBufferAttribute(a, k)); box.expandByScalar(30); const sph = g.boundingSphere = box.getBoundingSphere(new THREE.Sphere());
+    this.u = { uT: { value: 0 }, uS: { value: -1e4 }, uK: { value: 0 }, uLap: { value: 0 }, uAll: { value: -1 }, uDusk: dusk || { value: 1 } };
+    const N = (cfg.rows || []).some((q) => q.arch) ? 16 : 10, g = new THREE.InstancedBufferGeometry(), p = [], I = []; for (let i = 0; i <= N; i++) p.push(-1, i / N, 0, 1, i / N, 0); for (let i = 0; i < N; i++) I.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setIndex(I); g.instanceCount = J.length;
+    const A = new Float32Array(J.length * 4), B = new Float32Array(J.length * 2), C = new Float32Array(J.length * 3), D = new Float32Array(J.length * 3), E = new Float32Array(J.length * 4), c = new THREE.Color(), box = new THREE.Box3(); J.forEach((q, i) => { const w = R[q[6]]; E.set([q[2] * (w.arch || 0), q[3] * (w.arch || 0), w.rideM?.[0] ?? -1, w.rideM?.[1] ?? -1], i * 4); A.set([q[0], q[7], q[1], q[4]], i * 4); B.set([q[5], R[q[6]].high || 14], i * 2); const L = R[q[6]].colors || ['#a0e8ff']; c.set(L[0]).toArray(C, i * 3); c.set(L[L.length - 1]).toArray(D, i * 3); box.expandByPoint(new THREE.Vector3(q[0], q[7], q[1])); });
+    for (const [n, a, k] of [['aA', A, 4], ['aE', E, 4], ['aB', B, 2], ['aC', C, 3], ['aD', D, 3]]) g.setAttribute(n, new THREE.InstancedBufferAttribute(a, k)); box.expandByScalar(30); const sph = g.boundingSphere = box.getBoundingSphere(new THREE.Sphere());
     this.jets = new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms: this.u, transparent: true, depthWrite: false, side: THREE.DoubleSide,
       vertexShader: `#include <common>
         #include <logdepthbuf_pars_vertex>
-        attribute vec4 aA; attribute vec2 aB; attribute vec3 aC, aD; uniform float uT, uS, uK, uLap; varying vec3 vQ, vC; ${WAVE}
-        void main() { float h = aB.y * uK * swell(uS - aA.w, uT) * (.94 + .06 * sin(uT * 3.1 + aB.x * 40.)); vec3 b = aA.xyz, to = normalize(vec3(cameraPosition.x - b.x, 0., cameraPosition.z - b.z)), r = vec3(to.z, 0., -to.x); float t = position.y, wide = mix(.16, .20 + h * .055, smoothstep(0., .8, t)) + distance(b, cameraPosition) * .0007;
-          vec3 w = b + vec3(0., h * t, 0.) + r * (position.x * wide + sin(uT * 1.3 + aB.x * 20. + t * 3.) * .10 * t * h * .1); vQ = vec3(position.x, t, h); vC = mix(aC, aD, .5 + .5 * sin(uT * .35 + aA.w * .05 + uLap * 1.7)); gl_Position = projectionMatrix * viewMatrix * vec4(w, 1.);
+        attribute vec4 aA, aE; uniform float uAll; attribute vec2 aB; attribute vec3 aC, aD; uniform float uT, uS, uK, uLap; varying vec3 vQ, vC; ${WAVE}
+        void main() { bool arch = dot(aE.xy, aE.xy) > .1; float h = aB.y * uK * swell(uS - aA.w, uT) * (.94 + .06 * sin(uT * 3.1 + aB.x * 40.)); vec3 b = aA.xyz, to = normalize(vec3(cameraPosition.x - b.x, 0., cameraPosition.z - b.z)), r = vec3(to.z, 0., -to.x); float t = position.y, wide = mix(.16, .20 + h * .055, smoothstep(0., .8, t)) + distance(b, cameraPosition) * .0007;
+          if (arch) h = aB.y * smoothstep(-78., -46., uS - aA.w) * smoothstep(26., 6., uS - aA.w) * step(aE.z, uAll) * step(uAll, aE.w) * (.97 + .03 * sin(uT * 2. + aB.x * 40.));
+          vec3 w = b + vec3(0., h * t, 0.) + r * (position.x * wide + sin(uT * 1.3 + aB.x * 20. + t * 3.) * .10 * t * h * .1); if (arch) { float s = clamp(h / aB.y, 0., 1.); vec3 al = normalize(vec3(aE.x, 0., aE.y)); vec3 side = vec3(-al.z, 0., al.x); w = b + vec3(aE.x, 0., aE.y) * t * s + vec3(0., 4. * h * t * (1. - t), 0.) + side * position.x * (.24 + .34 * t); } vQ = vec3(position.x, arch ? t * .74 : t, arch ? 26. : h); vC = mix(aC, aD, .5 + .5 * sin(uT * .35 + aA.w * .05 + uLap * 1.7)); gl_Position = projectionMatrix * viewMatrix * vec4(w, 1.);
           ${LOG_V}
         }`,
       fragmentShader: `#include <common>
@@ -64,6 +66,6 @@ export class JetWave {
           ${END}
         }` })); this.water.name = 'Jet wave water'; for (const m of [this.water, this.jets]) { m.castShadow = m.receiveShadow = false; m.userData.bake = false; m.frustumCulled = true; this.group.add(m); }
   }
-  tick(dt) { dt = Math.min(.1, dt || 0); const u = this.u, s = this.ride(), E = this.cfg.lengthM || 1; u.uT.value = (u.uT.value + dt) % 900; if (s == null) return; const k = lapPower(this.cfg.laps, s, E); u.uS.value = ((s % E) + E) % E; u.uLap.value = Math.floor(s / E); u.uK.value += (k - u.uK.value) * (u.uK.value ? 1 - Math.exp(-dt / 1.5) : 1); }
+  tick(dt) { dt = Math.min(.1, dt || 0); const u = this.u, s = this.ride(), E = this.cfg.lengthM || 1; u.uT.value = (u.uT.value + dt) % 900; if (s == null) return; const k = lapPower(this.cfg.laps, s, E); u.uS.value = ((s % E) + E) % E; u.uAll.value = s; u.uLap.value = Math.floor(s / E); u.uK.value += (k - u.uK.value) * (u.uK.value ? 1 - Math.exp(-dt / 1.5) : 1); }
   dispose() { this.group.removeFromParent(); for (const m of [this.jets, this.water]) { m.geometry.dispose(); m.material.dispose(); } }
 }
