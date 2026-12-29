@@ -234,6 +234,20 @@ def lamp(far):
     for x in (-.7, .7): m.box(x, 4.2, 0, .09, .3, .09, c); m.ball(x, 4.72, 0, .25, '#ffe3ac', 4 if far else 10, glow=1)
     return m
 thing('st_lamp', reach=520, glow=[11, '#ffcf8e', 1, 4.6])(lamp)
+def flaglamp(far):
+    """the same lamp with two long cloths in the chapter's colour hanging from an arm"""
+    m = lamp(far); m.box(0, 3.9, 0, 1.9, .06, .06, '#33413a'); m.box(0, 2.0, 0, 1.9, .05, .05, '#33413a')
+    def cl():
+        for s in (-1, 1):
+            x = s * .55
+            m.quad((x - .37, 1.75, .0), (x + .37, 1.75, .0), (x + .37, 3.9, .0), (x - .37, 3.9, .0), '#f6f6f6', both=True); far or m.add([(x - .37, 1.75, 0), (x, 1.75, 0), (x - .37, 1.5, 0)], [(0, 0, -1)] * 3, rgb('#dddddd'), [0, 1, 2, 0, 2, 1]); far or m.add([(x + .37, 1.75, 0), (x, 1.75, 0), (x + .37, 1.5, 0)], [(0, 0, -1)] * 3, rgb('#dddddd'), [0, 1, 2, 0, 2, 1])
+    m.paint(cl)
+    if not far:
+        for s in (-1, 1):
+            for z in (-.012, .012): _disc2(m, s * .55, 3.1, .24, z, '#f6f0e0')
+    return m
+def _disc2(m, x, y, r, z, c, n=12): m.add([(x, y, z)] + [(x + r * math.cos(i * math.tau / n), y + r * math.sin(i * math.tau / n), z) for i in range(n)], [(0, 0, 1 if z > 0 else -1)] * (n + 1), rgb(c), [k for i in range(n) for k in ((0, 1 + i, 1 + (i + 1) % n) if z > 0 else (0, 1 + (i + 1) % n, 1 + i))])
+thing('st_flag', reach=520, glow=[11, '#ffcf8e', 1, 4.6])(flaglamp)
 def hydrant(far): m = V(7); m.lathe(0, 0, 0, [(.17, 0), (.15, .1), (.13, .5), (.16, .55), (.08, .72), (.02, .76)], 5 if far else 9, '#b8392c'); far or [m.lathe(0, .42, 0, [(.06, 0), (.06, .22)], 6, '#c84a38', axis=a) for a in ((1, 0, 0), (-1, 0, 0), (0, 0, -1))]; return m
 thing('st_hydrant', reach=180)(hydrant)
 def box_(far): m = V(8); m.box(0, .12, 0, .52, .95, .48, '#2f5a7a'); m.lathe(0, 1.07, -.24, [(.26, 0), (.26, .48)], 9, '#2f5a7a', axis=(0, 0, 1)); m.box(0, 0, 0, .44, .14, .4, DARK); return m

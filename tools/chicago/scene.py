@@ -17,14 +17,14 @@ def dress(S):
     S['lighting'] = {'baked': 'golden', 'sun': {'elev': 8, 'az': 266}, 'windowM': 5000, 'tune': {'elev': 8, 'az': 266, 'top': '#46649e', 'horizon': '#f0b688', 'sun': '#ffc892', 'hemiSky': '#dccfda', 'hemiGround': '#a88a70', 'hemiI': 1.3, 'sunI': 2.0, 'exposure': 1.06}}; S['timeOfDay'] = 'golden'
     S['road'] = {'markings': 'us', 'surface': 'fresh', 'one': 1, 'summer': 1, 'wear': .82, 'damp': [[0, 0], [m(LTRACKS) - 200, 0], [m(LTRACKS) + 260, .46], [m(VANBUREN), .5], [m(WABASH), .6], [m(FOOT), .75], [m(STATE1), .7], [m(WACKER2), .55], [m(MICH), .5], [E, .5]], 'zones': [{'fromM': 0, 'toM': E, 'surface': 'fresh', 'tone': 1.0, 'warm': 0, 'edges': False, 'centre': 0}]}
     S['paving'] = [{'fromM': a, 'toM': b, 'reachM': 12, 'color': '#a9a69e', 'pattern': 'plain', 'cellM': 5, 'mesh': False} for a, b in ((m(OFF + 20), E),)]
-    S['cityBlocks'] = {'dusk': .3, 'streetLight': 1, 'live': True, 'mirror': {'signs': 1.1, 'shops': .6, 'lamps': .8, 'things': .7, 'view': {'k': 1, 'soft': True, 'damp': True, 'keep': 'City houses|Movers|Barrier|Street people|^rider|^Race rider|Fireworks'}}, 'zones': [], 'areas': [], 'lightHighM': [0, 40]}
+    S['cityBlocks'] = {'dusk': .3, 'streetLight': 1, 'live': True, 'mirror': {'signs': 1.1, 'shops': .6, 'lamps': .8, 'things': .7, 'view': {'k': 1, 'soft': True, 'damp': True, 'keep': 'City houses|Movers|Show lights|Signs|Barrier|Street people|^rider|^Race rider|Fireworks'}}, 'zones': [], 'areas': [], 'lightHighM': [0, 40]}
     S['placeLodM'] = [105, 600]; S['keepClear'] = True; S['viewLanes'] = [{'fromM': 0, 'toM': E, 'widthM': 40}]; S['place'] = []; S['boards'] = []; S['streetFurniture'] = False; S['noGantryM'] = [2880, 15500]
     S['qcAccept'] = [{'check': c, 'fromM': 0, 'toM': E, 'why': 'a city drawn by hand: bridges, river walls, the lower road and the street above it are models (tools/chicago/), looked at from the saddle and from above'} for c in ('verge-step', 'verge-wall', 'mesh-coarse', 'road-floating')] + [{'check': 'road-buried', 'fromM': 11600, 'toM': 11760, 'why': 'Michigan Avenue lies over the lower road here; the floor is a model, looked at from the saddle'}]
     from region_kit import sight
     S['sights'] = [sight(n, *(round(float(v), 6) for v in plan.ll(*p)), topM=t, wideM=w) for n, p, t, w in (('The Meridian Tower', HERO, 300, 40), ('Buckingham Fountain', plan.FOUNTAIN, 45, 86), ('The bridge at Michigan Avenue', plan.at(MBRIDGE), 20, 60))]
     S['finishView'] = {**{k: v for k, v in FINISH_VIEW.items() if k != 'viewDeg'}, 'bearingDeg': 309, 'side': 'right', 'pushM': -14, 'liftM': 5, 'pitchDeg': 6, 'arcM': 5, 'arcUpM': 3, 'clearM': 50, 'swingS': 7, 'holdS': 8}; S['preview'] = {'positionM': round(m(STATE1 + 150)), 'camera': 'chase'}
     api = dict(END=E, m=m)
-    for part in ('road', 'city', 'life'):
+    for part in ('road', 'city', 'life', 'neon'):
         try: q = importlib.import_module(f'chicago.{part}')
         except ModuleNotFoundError as e:
             if f'chicago.{part}' in str(e): continue

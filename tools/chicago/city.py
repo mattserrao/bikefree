@@ -3,7 +3,7 @@ import json, math, os, random
 import numpy as np
 from shapely.geometry import LineString, Point, Polygon
 from shapely.ops import unary_union
-from . import forms, houses, sights, land, plan, rd, ways
+from . import forms, houses, sights, land, plan, rd, road, ways
 from .land import ground
 from .rd import *
 from .rd import way
@@ -147,7 +147,7 @@ def lay():
             if sd < 0 and m > 16480: continue      # the camera swings out here to look at the fountain
             e = ways.half(m) + (.95 if ways.walk(m, sd) > 2 else .6); p = off(m, sd * e)
             if any(ln.distance(Point(*p)) < 5.6 for ln in LINES) and m > OFF: continue
-            beside('st_lamp', m, sd * e, 'along')
+            beside('st_flag' if i % 2 == 0 or m < OFF else 'st_lamp', m, sd * e, 'back', paint=road.chapter(m)[3])
     R2 = random.Random(7)
     for m in np.arange(OFF + 40, END - 30, 13.0):
         if lo(m) or any(a - 6 < m < b + 6 for a, b in ways.DECK.values()): continue
@@ -187,7 +187,7 @@ def lay():
         for sd in (-1, 1): beside('br_house', m, sd * w, 'road', y=height(m) + .1, scale=1.25)
     for x in (-762, -880): [put('br_house', (x + s * 12.4, y), (0, 1), up) for s in (-1, 1) for y in (330,)]
     for m, s in ((ways.DECK['franklin'][0] + 2, 1), (ways.DECK['franklin'][1] + 3, 1)): [beside('br_house', m, sd * 11.4, 'road', y=height(m) + .1) for sd in (-1, 1)]
-    ITEMS[:] = [q for q in ITEMS if q['asset'][:3] not in ('st_', 'fd_') or ROAD.distance(Point(*q['p'])) > ways.half(q['m']) + (.45 if q['asset'] in ('st_lamp', 'st_hydrant') else .95)]      # nothing stands in a bend
+    ITEMS[:] = [q for q in ITEMS if q['asset'][:3] not in ('st_', 'fd_') or ROAD.distance(Point(*q['p'])) > ways.half(q['m']) + (.45 if q['asset'] in ('st_lamp', 'st_flag', 'st_hydrant') else .95)]      # nothing stands in a bend
     print('  buildings', n, 'in all', len(ITEMS)); return ITEMS
 
 

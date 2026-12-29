@@ -103,15 +103,23 @@ def railway():
         if (int(s / 12.4) % 2) == 0:      # a warm lamp under the girder, over each kerb
             for d in (D[0] * .62, D[1] * .62): p = C.off(s, d); c.slab(p, r, h - 1.22, .5, .16, .26, '#ffd9a0', glow=1); c.slab(p, r, h - 1.08, .7, .1, .42, '#3a3c3a', far=False)
     # three stretches of their own: pennants over Van Buren Street, strings of bulbs over Wabash Avenue
-    PEN = ['#c8463a', '#f4efe0', '#22466a', '#e2a63c', '#3f8a7a']
+    PEN = ['#d0303c', '#f8f0e0']
     for m in np.arange(VANBUREN + 40, WABASH - 30, 12.4):
         c = cell(k, at(m)); r, u = rd.right(m), way(m); y = height(m) + 5.32; N = 13
         for j in range(N):
-            d = -5.4 + 10.8 * (j + .5) / N; yy = y - .28 * (1 - (d / 5.4) ** 2); p = off(m, d); A, B, T_ = c.P(p - r * .3, yy), c.P(p + r * .3, yy), c.P(p, yy - .62); col = PEN[j % 5]
+            d = -5.4 + 10.8 * (j + .5) / N; yy = y - .28 * (1 - (d / 5.4) ** 2); p = off(m, d); A, B, T_ = c.P(p - r * .3, yy), c.P(p + r * .3, yy), c.P(p, yy - .62); col = PEN[j % 2]
             for w in (1, -1): c.look(E3(u * w), A, B, T_, T_, col, .12, far=False)
     for i, m in enumerate(np.arange(WABASH + 26, LAKE - 20, 6.2)):
         z0, z1 = (-5.2, 5.2) if i % 2 else (5.2, -5.2)
         for j in range(9): t = (j + .5) / 9; mm = m + 6.2 * t; p = off(mm, z0 + (z1 - z0) * t); c = cell(k, p); c.slab(p, way(mm), height(mm) + 5.0 - .3 * math.sin(math.pi * t) + .12, .17, .2, .17, ('#ffe0a0', '#ffca70', '#fff0d0')[j % 3], glow=1, far=j % 2 == 0)
+    # bunting from house to house over Division Street and Wells Street, in the chapter's two colours
+    for a, b in ((OFF + 40, WELLS - 40), (WELLS + 40, LTRACKS - 40)):
+        for i, m in enumerate(np.arange(a, b, 21.0)):
+            c = cell('bu', at(m)); e = half(m) + walk(m, 1) - .1; N = 26; ch = road.chapter(m); sg = 1 if i % 2 else -1
+            for j in range(N):
+                t0 = (j + .5) / N; d = -e + 2 * e * t0; mm = m + sg * 5 * (t0 - .5); yy = height(mm) + 7.4 - 1.0 * (1 - (2 * t0 - 1) ** 2); p = off(mm, d); r = rd.right(mm); u = way(mm); A, B, T_ = c.P(p - r * .24, yy), c.P(p + r * .24, yy), c.P(p, yy - .55)
+                for w in (1, -1): c.look(E3(u * w), A, B, T_, T_, ch[3] if j % 2 else ch[4], .06, far=False)
+                c.look(E3(-u), c.P(p - r * e / N, yy - .01), c.P(p + r * e / N, yy - .01), c.P(p + r * e / N, yy + .03), c.P(p - r * e / N, yy + .03), '#d8d0c0')
     print('  railway', round(S1 - S0), 'm, posts', n)
 
 
