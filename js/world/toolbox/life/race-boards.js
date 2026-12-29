@@ -26,6 +26,7 @@ export const COUNTRIES = {
   Iceland: { name: 'ÍSLAND', colors: ["#02529c", "#dc1e35", "#f2efe6", "#1d2430"], flag: ['is'], cheers: ["ÁFRAM ÍSLAND", "KOMA SVO!", "ÁFRAM!", "HÚ!"] },
   Kenya: { name: 'KENYA', colors: ["#006600", "#bb0000", "#1a1a1a", "#f2efe6"], flag: ['ke'], cheers: ["TWENDE!", "HARAKA!", "KENYA MOJA", "HONGERA!"] },
   Rwanda: { name: 'RWANDA', colors: ["#00a1de", "#fad201", "#20603d", "#1d2430"], flag: ["h", "#00a1de", "#00a1de", "#fad201", "#20603d"], cheers: ["KOMEZA!", "RWANDA!", "TURI KUMWE", "AMASHYI!"] },
+  Mexico: { name: 'MÉXICO', colors: ['#006847', '#ce1126', '#f0901c', '#1d2430'], flag: ['v', '#006847', '#f2f2ee', '#ce1126'], cheers: ['¡VAMOS!', '¡ÁNDALE!', '¡ÓRALE!', '¡VENGA!'] },
   Brazil: { name: 'BRASIL', colors: ["#009739", "#fedd00", "#012169", "#1d2430"], flag: ['br'], cheers: ["VAI BRASIL!", "BORA BORA!", "FORÇA!", "VAMOS!"] },
   Britain: { name: 'GREAT BRITAIN', colors: ["#012169", "#c8102e", "#f2efe6", "#1d2430"], flag: ['gb'], cheers: ["GO ON!", "DIG IN!", "COME ON!", "KEEP GOING!"] },
   'Canary Islands': { name: 'CANARIAS', colors: ['#0768a9', '#fcd116', '#1d2430', '#f2f2ee'], flag: ['v', '#f2f2ee', '#0768a9', '#fcd116'], cheers: ['¡VAMOS!', '¡ÁNIMO!', '¡VENGA, VENGA!', '¡CANARIAS!'] },

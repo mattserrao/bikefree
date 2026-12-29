@@ -1386,6 +1386,21 @@ export const MAPS = {
       return [...A, ...japanStage(ctx, 'St Mark’s Square', 'Ride the Gran Premio della Laguna to the line before the basilica'), ...standardAchievements(ctx, { name: 'Venice', ride: 15, total: [100, 500], firstKom: 'First climber’s prize', allSprints: 'Lagoon sprinter' })];
     },
   },
+  // [guanajuato, 28 Dec 2026] up the Panorámica to the lookout, along the market street (the kit hangs on -stage, -lookout: js/kit/catalog.js)
+  guanajuato: {
+    kind: 'scene', name: 'Guanajuato', banner: { kom: 'REY DE LA MONTAÑA', summit: 'CIMA', sprint: 'SPRINT', finish: 'META' },
+    climbs: [{ name: 'La Panorámica', sub: 'From the ravine to the lookout', fromM: 2240, toM: 3300, slackM: 60 }],
+    sprints: [{ name: 'Calle del Mercado', sub: 'Under the cut paper', a: 1800, b: 2240, lengthM: 380, maxAvg: 2 }],
+    achievements(ctx) {
+      const A = [], { sets } = ctx, c = seg(ctx, 'La Panorámica'), at = (L, r = 60) => L.map(([i, n, m]) => ctx.atPoint(i, n, m, r));
+      sets.ciudad = at([['teatro', 'Teatro Juárez', 250], ['mercado', 'The market', 1860], ['mirador', 'The lookout', 3290], ['presa', 'Presa de la Olla', 5500], ['paz', 'Plaza de la Paz', 60]]);
+      sets.rio = at([['first', 'The old river bed', 1100], ['second', 'The painted vault', 1600], ['third', 'The tunnel of candles', 8100]]);
+      A.push({ id: 'ciudad', name: 'City of silver', description: 'Ride past the Teatro Juárez, the market, the lookout, the old dam and the Plaza de la Paz', icon: 'landmark', criteria: visit('ciudad') });
+      A.push({ id: 'rio', name: 'Under the town', description: 'Ride both streets that run beneath Guanajuato', icon: 'landmark', criteria: visit('rio') });
+      if (c) A.push({ id: 'lookout', name: 'The whole town at your feet', description: 'Climb the Panorámica to the lookout', icon: 'kom', criteria: c });
+      return [...A, ...japanStage(ctx, 'the Plaza de la Paz', 'Ride the Vuelta de las Velas to the line in the square of candles'), ...standardAchievements(ctx, { name: 'Guanajuato', ride: 16, total: [100, 500], firstKom: 'First over the Panorámica', allSprints: 'Fastest under the cut paper' })];
+    },
+  },
   // [cairo, 25 Dec 2026] the lanes, the river, the desert, the canyon, the temple (the kit hangs on -stage, -canyon, -secrets: js/kit/catalog.js)
   cairo: {
     kind: 'scene', name: 'Cairo and the Pyramids', banner: MISR,

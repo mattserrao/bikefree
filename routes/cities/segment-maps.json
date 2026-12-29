@@ -24,6 +24,7 @@
   {"id":"cipressapoggio","name":"Cipressa e Poggio","kind":"scene","segments":3,"achievements":0,"retired":true},
   {"id":"siena","name":"Siena","kind":"scene","segments":3,"achievements":8},
   {"id":"ghisallo","name":"Ghisallo","kind":"scene","segments":4,"achievements":10},
+  {"id":"guanajuato","name":"Guanajuato","kind":"scene","segments":2,"achievements":9},
   {"id":"lasvegas","name":"Las Vegas","kind":"scene","segments":2,"achievements":8},
   {"id":"monza","name":"Monza","kind":"scene","segments":2,"achievements":8},
   {"id":"monaco","name":"Monaco","kind":"scene","segments":2,"achievements":7},

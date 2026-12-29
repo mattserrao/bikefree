@@ -4254,6 +4254,64 @@
   "why": "finish"
  }
 ],
+"guanajuato": [
+ {
+  "atM": 60,
+  "why": "start"
+ },
+ {
+  "atM": 480,
+  "why": "street"
+ },
+ {
+  "atM": 860,
+  "why": "first sunk street"
+ },
+ {
+  "atM": 1240,
+  "why": "red vault"
+ },
+ {
+  "atM": 1900,
+  "why": "market"
+ },
+ {
+  "atM": 2640,
+  "why": "climb"
+ },
+ {
+  "atM": 3060,
+  "why": "lookout"
+ },
+ {
+  "atM": 3600,
+  "why": "fields and church"
+ },
+ {
+  "atM": 4300,
+  "why": "mine"
+ },
+ {
+  "atM": 5300,
+  "why": "lake"
+ },
+ {
+  "atM": 6050,
+  "why": "gardens"
+ },
+ {
+  "atM": 7600,
+  "why": "procession"
+ },
+ {
+  "atM": 8300,
+  "why": "tunnel of candles"
+ },
+ {
+  "atM": 8445,
+  "why": "finish"
+ }
+],
 "monaco": [
  {
   "atM": 60,
