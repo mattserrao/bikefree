@@ -164,7 +164,7 @@ def museum(far):
     for x in [s * (19 + 5.6 * i) for s in (-1, 1) for i in range(5)]: pane(m, x - 1.7, x + 1.7, 2.6, 7.2, 1.98, .5, far, tint(c, 1.08), 1); m.F(x - 2, x + 2, 9, 12.4, 1.93, tint(c, .88))
     for i in range(9): m.box(0, 2.0 - .25 * i, -3.4 - .55 * i, 34, .25, 1.1, LIME)
     for s in (-1, 1): m.box(s * 21, 0, -4.6, 3.4, 2.5, 6.4, LIME); _lion(m, s * 21, 2.5, -4.6, far)
-    ys = [2.6, 8.6]; [flank_z(m, s, 2, 40, 48, ys, 3.6, 6, .4) for s in (-1, 1)]; rear(m, 96, 42, ys, 3.4, 14, .3); return m
+    ys = [2.6, 8.6]; [flank_z(m, s, 2, 40, 48, ys, 3.6, 6, .4) for s in (-1, 1)]; rear(m, 96, 42, ys, 3.4, 14, .3); m.flood(.16, 26); return m
 def _lion(m, x, y, z, far):
     c, d = '#5f8a78', '#4f7566'; m.lathe(x, y + 1.55, z + 1.9, [(.05, 0), (.62, .3), (.74, 1.4), (.62, 2.5), (.75, 3.3), (.6, 3.9), (.1, 4.2)], 6 if far else 11, c, axis=(0, .06, -1)); m.ball(x, y + 2.35, z - 2.1, .95, d, 7 if far else 12); m.ball(x, y + 2.45, z - 2.65, .62, c, 7 if far else 10); m.box(x, y + 2.05, z - 3.2, .5, .42, .5, c)
     [m.lathe(x + a, y, z + b, [(.27, 0), (.22, .3), (.2, .9), (.34, 1.7)], 5 if far else 8, c) for a in (-.42, .42) for b in (-1.7, 1.4)]; far or (m.rod((x, y + 1.8, z + 2.2), (x + .2, y + .9, z + 3.1), .12, .08, 5, c), m.ball(x + .2, y + .8, z + 3.1, .2, d, 6), [m.ball(x + s * .5, y + 3.05, z - 2.3, .17, c, 6) for s in (-1, 1)])
@@ -186,6 +186,14 @@ thing('sg_fountain', 0, 0, 2600, glow=[56, '#ffc8b0', .7, 3])(fountain)
 
 
 # ---- the lake
+def umbrella(a, b):
+    def f(far):
+        m = V(150); m.rod((0, 0, 0), (.12, 2.1, 0), .035, .03, 5, '#e8e0d0'); n = 10
+        for i in range(n):
+            p, q = [(1.25 * math.cos(t), 1.75, 1.25 * math.sin(t)) for t in (i * math.tau / n, (i + 1) * math.tau / n)]; m.quad(p, q, (.12, 2.32, 0), (.12, 2.32, 0), a if i % 2 else b, .05, both=True)
+        m.box(.9, .05, .7, .8, .05, 1.8, a); far or m.box(-1.0, .04, .3, .85, .04, 1.8, b); return m
+    return f
+for i, (a, b) in enumerate((('#c8463a', '#f6f0e0'), ('#22668a', '#f6f0e0'), ('#e2a63c', '#f6f0e0'))): thing(f'bh_umb{i}', reach=900)(umbrella(a, b))
 def wheel(far):
     m = V(110); r = 24; n = 20; c = '#c8463a'
     for z in (-1.6, 1.6): m.ring(0, 0, z, r, .55, 20 if far else 60, c, sides=4); far or m.ring(0, 0, z, r * .86, .16, 40, c, sides=4)

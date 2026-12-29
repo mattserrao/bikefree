@@ -110,6 +110,7 @@ def lay():
     for pas in (0, 1):
         for x, y in order:
             d = ROAD.distance(Point(x, y)); park = x > -150 and y < -70 or x > 330 and y < 330; loop = -1300 < x < -215 and -1180 < y < 190; north = 480 < y < 1750
+            if y > 1150 and find(x, y) > 3380 and find(x, y) < 5420 and (np.array((x, y)) - at(find(x, y))) @ rd.right(find(x, y)) > 0: continue      # the lake's side of the Drive stays open
             if park or hole.contains(Point(x, y)) or WATER.buffer(14).contains(Point(x, y)) or not land.LAND.contains(Point(x, y)) or x > 560: continue
             if pas == 0 and (loop or (north and x > -420)) and d > 34 and n['towers'] < 74:
                 k = R.choice([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 0, 3, 7]); a = f'sk_{k}'; W, D = SIZE[a]; s = R.uniform(.72, 1.02) * (1.08 if loop else .92); f = R.choice([(0, 1), (0, -1), (1, 0), (-1, 0)]); g = foot((x, y), f, W * s, D * s, 4)
@@ -125,6 +126,8 @@ def lay():
     for x in np.arange(-3500, 700, 122):
         for y in np.arange(-3000, 3900, 96):
             p = (x + R3.uniform(-4, 4), y); f = (0, 1) if R3.random() < .5 else (0, -1); g = foot(p, f, 98, 74, 3); d = ROAD.distance(g)
+            mm = find(*p)
+            if 3300 < mm < 5400 and (np.array(p) - at(mm)) @ rd.right(mm) > 0 and p[0] > -330: continue
             if d < 60 or G.hit(g, 40) or sun_.intersects(g) or WATER.buffer(12).intersects(g) or not land.LAND.buffer(-30).contains(g) or (x > -190 and y < 60) or d > 1700: continue
             put(f'sq_{R3.choice([0, 0, 1, 1, 2] + ([3] if -1500 < x and -1600 < y < 900 else []))}', p, f, 4.6); G.add(g); n['blocks'] += 1
     # the harbour: boats at their moorings
@@ -167,6 +170,10 @@ def lay():
         put(f"gs_{n['painted'] % 4}", e, -u, q['y'] + 6.4); n['painted'] += 1; last = m
     C = ways.Walk(*ways.PAST)      # the drive past the line: lamps, flowers
     for i, m in enumerate(np.arange(16, 166, 21)): [put('st_lamp' if i % 2 == 0 else 'st_planter', C.off(m, sd * (6.6 if i % 2 == 0 else 7.6)), C.u, height(END - 1) + .12 - .012 * m) for sd in (-1, 1)]
+    R5 = random.Random(8)      # umbrellas on the beach
+    for i in range(1500):
+        x, y = R5.uniform(-190, 420), R5.uniform(1350, 2160); q = Point(x, y)
+        if ways.SAND.buffer(-3).contains(q) and ground(x, y) > .4 and ROAD.distance(q) > 17 and not any(math.hypot(x - o['p'][0], y - o['p'][1]) < 7.5 for o in ITEMS if o['asset'][:3] == 'bh_'): put(f'bh_umb{i % 3}', (x, y), (math.sin(i), math.cos(i)), ground(x, y) + .08)
     # ---- the finds
     beside('fd_bass', 8380, front(8380, 1) - 1.5); beside('fd_bench', 9320, -(front(9320, -1) - 1.3)); beside('fd_door', 10398, front(10398, 1) - .6)
     m = 12348; put('fd_heron', off(m, ways.bank(m) + 2.2), way(m), 0)

@@ -331,6 +331,16 @@ def onward():
 
 
 
+SAND = Polygon([tuple(off(m, 11.2)) for m in range(4360, 5296, 8)] + [tuple(off(m, 230)) for m in range(5290, 4350, -30)]).buffer(0).intersection(land.LAND.buffer(6)).union(land.BEACH.buffer(4)).difference(ROAD.buffer(11.1))      # all the shore at the curve
+def beach():
+    """pale sand from the walk down to the lake at the curve"""
+    from shapely.prepared import prep as pr
+    g = SAND; P_ = pr(g); x0, y0, x1, y1 = g.bounds; h = lambda x, y: max(land.ground(x, y) + .17, -.5); k = 6
+    for x in np.arange(x0, x1, k):
+        for y in np.arange(y0, y1, k):
+            if P_.contains(Point(x + k / 2, y + k / 2)): c = cell('sa', (x, y)); c.look(UP, c.P((x, y), h(x, y)), c.P((x + k, y), h(x + k, y)), c.P((x + k, y + k), h(x + k, y + k)), c.P((x, y + k), h(x, y + k)), ('#e6d3a2', '#e2cd9a', '#ead9ac')[int(x // k * 7 + y // k * 3) % 3])
+
+
 def lines():
     """lane lines on the wide roads: the Drive and Michigan Avenue"""
     for a, b, ds in ((150, 4630, (-4.1, 4.1)), (4870, OFF - 60, (-4.1, 4.1)), (14800, 15430, (-3.9, 3.9)), (15570, 16080, (-3.9, 3.9))):
@@ -339,7 +349,7 @@ def lines():
 
 
 def build(only=None):
-    for f in (lines, railway, stations, lower, crossing, bridges, quays, park, onward):
+    for f in (lines, beach, railway, stations, lower, crossing, bridges, quays, park, onward):
         if only is None or f.__name__ in only: f()
     A = {}
     for k, p in pieces.items(): name = f'{k[0]}{k[1]}_{k[2]}'.replace('-', 'n'); A[name] = (p.m[False], p.m[True])

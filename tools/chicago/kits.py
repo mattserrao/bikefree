@@ -19,5 +19,5 @@ if __name__ == '__main__':
     if 'ways' not in sys.argv: T = forms.THINGS; write('city', {n: (T[n](False), T[n](True)) for n in T}, "Chicago's buildings, sights and street things: tools/chicago/", forms.REACH, forms.FOOT, forms.GLOW)
     if 'city' not in sys.argv:
         from chicago import ways
-        R = {'el': 900, 'es': 700, 'lo': 700, 'mb': 1100, 'qu': 2600, 'br': 1500}; A = {'wy_' + n: q for n, q in ways.build().items()}; write('ways', A, "Chicago's elevated railway, lower road, bridges and river walls: tools/chicago/ways.py", {n: R.get(n[3:5], 900) for n in A}, {n: 0 for n in A}, {})
+        R = {'el': 900, 'es': 700, 'lo': 700, 'mb': 1100, 'qu': 2600, 'sa': 2600, 'br': 1500}; A = {'wy_' + n: q for n, q in ways.build().items()}; write('ways', A, "Chicago's elevated railway, lower road, bridges and river walls: tools/chicago/ways.py", {n: R.get(n[3:5], 900) for n in A}, {n: 0 for n in A}, {})
         json.dump({'wy_' + k: [round(v, 2) for v in p] for k, p in ways.PIECES.items()}, open(os.path.join(ROOT, 'tools/chicago/pieces.json'), 'w'), separators=(',', ':'))
