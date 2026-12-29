@@ -1,6 +1,6 @@
 """Chicago's buildings: brick lofts with fire stairs and water tanks, white terracotta fronts, limestone blocks, greystone houses with bays, and slim lit towers for the skyline. Old forms, no real house; what is new is invented. Walls take the scene's colour. [chicago, 28 Dec 2026]"""
 from .forms import *
-from .forms import tint, rgb
+from .forms import tint, rgb, GOLD
 from monaco import art
 
 def _words(m, t, xc, y0, z, h, w, col, glow=0, font='poster'):
@@ -83,10 +83,15 @@ def walls(m, W, D, H, base=LIME2, side_=.95):
         for s in (-1, 1): x = s * W / 2; a, b = (0, D) if s > 0 else (D, 0); m.grad((x, 0, b), (x, 0, a), (x, H, a), (x, H, b), tint('#d8d4cc', side_), tint('#ffffff', side_))
         m.grad((-W / 2, 0, D), (W / 2, 0, D), (W / 2, H, D), (-W / 2, H, D), '#d0ccc4', '#f0ece4')
     m.paint(f); m.box(0, -3.2, D / 2, W + .1, 3.7, D + .1, base); m.quad((W / 2, H + .02, 0), (-W / 2, H + .02, 0), (-W / 2, H + .02, D), (W / 2, H + .02, D), '#6a6660')
+GLOWS = ['#e9bd84', '#e9bd84', '#f0cc98', '#e0a268', '#d98a4e', '#ecd9b4']
 def pane(m, x0, x1, y0, y1, z, lit, far, frame=LIME, bars=0, o=.1):
-    c = tint(GLOWW, .82 + .3 * m.R.random()) if lit else tint(PANE, .85 + .3 * m.R.random())
+    c = tint(GLOWS[int(m.R.integers(len(GLOWS)))], .82 + .3 * m.R.random()) if lit else tint(PANE, .85 + .3 * m.R.random())
     if not far: m.F(x0 - o, x1 + o, y0 - .12, y1 + o, z - .035, frame); [m.F(x - .03, x + .03, y0, y1, z - .075, tint(frame, .7)) for x in np.linspace(x0, x1, bars + 2)[1:-1]]; m.F(x0, x1, (y0 + y1) / 2 - .03, (y0 + y1) / 2 + .03, z - .075, tint(frame, .7)); m.box((x0 + x1) / 2, y0 - .2, z - .1, x1 - x0 + 2 * o + .1, .1, .2, frame)
     m.F(x0, x1, y0, y1, z - .06, c, lit, 0 if lit else .6)
+    if not far and y1 - y0 > 1.2:
+        b = m.R.random()
+        if b < .42: h = (y1 - y0) * (.22 + .4 * m.R.random()); m.F(x0, x1, y1 - h, y1, z - .066, tint('#d8c49c', .8 + .3 * b), lit * .55)      # a blind half down
+        m.F(x0, x1, y1 - .16, y1, z - .069, tint('#3a332c', 1), 0)      # the shade of its own head
 def flank(m, s, D, x, ys, h, n, p, far, w=1.2):
     """windows down a side wall and none left blank"""
     for y in ys:
@@ -125,7 +130,7 @@ def cornice(m, W, D, y, deep=.8, h=1.1, col=LIME, far=False, teeth=True):
     if teeth and not far: [m.box(x, y + h * .12, -deep * .55, .22, h * .34, deep * .7, col) for x in np.arange(-W / 2 + .35, W / 2, .85)]
 
 
-def loft(W, D, seed, floors=6, bays=4, h=3.9, stairs=True, tank_=True, p=.42, trim=LIME, shops=True, white=False):
+def loft(W, D, seed, floors=6, bays=4, h=3.9, stairs=True, tank_=True, p=.42, trim=LIME, shops=True, white=False, gable=False, arch=False):
     """big three-part windows between brick piers, shops below"""
     def f(far):
         m = V(seed); g0 = 5.0; H = g0 + h * floors + .9; walls(m, W, D, H); bw = W / bays; k0 = seed * 7 % len(TRADES)
@@ -142,12 +147,18 @@ def loft(W, D, seed, floors=6, bays=4, h=3.9, stairs=True, tank_=True, p=.42, tr
         if not far:
             for i in range(bays + 1): x = min(W / 2 - .32, max(-W / 2 + .32, -W / 2 + bw * i)); m.box(x, 0, -.09, .55, 4.55, .22, trim); m.paint(lambda x=x: m.box(x, g0, -.07, .6, H - g0 - .3, .18, '#f4efe8')); m.box(x, H - 1.6, -.14, .7, .5, .3, trim)
         m.box(0, 4.5, -.10, W + .1, .42, .34, trim); ys = [g0 + h * j + .8 for j in range(floors)]; n = max(2, round(D / 4.2)); [flank0(m, s, D, W / 2, n, far, 3.6, trim) for s in (-1, 1)]; [flank(m, s, D, W / 2, ys, h - 1.7, n if not far else max(2, n // 2), p * .8, far) for s in (-1, 1)]; rear(m, W, D, ys, h - 1.7, 3, p * .6); cornice(m, W, D, H - .1, .75, 1.2, trim, far)
+        if gable:      # a stepped gable with a round light and the year's stone
+            for k, (w_, h_) in enumerate(((.62, 1.6), (.4, 1.5), (.18, 1.2))): yy = H + .8 + sum(q for q in (1.6, 1.5, 1.2)[:k]); m.paint(lambda w_=w_, h_=h_, yy=yy: m.box(0, yy, .25, W * w_, h_, .6, '#f4efe8')); m.box(0, yy + h_, .2, W * w_ + .3, .2, .85, trim)
+            _disc(m, 0, H + 2.3, .95, -.09, trim, 0, 6 if far else 14); _disc(m, 0, H + 2.3, .7, -.11, GLOWW, .6, 6 if far else 14)
+        if arch and not far:
+            for i in range(bays):
+                x = -W / 2 + bw * (i + .5); q = bw * .40; y = g0 + h * floors - .72; A = np.linspace(0, math.pi, 11); m.band([(x - q * math.cos(a), y + q * .5 * math.sin(a)) for a in A], [(x - (q + .3) * math.cos(a), y + (q * .5 + .34) * math.sin(a)) for a in A], -.17, trim); m.box(x, y + q * .5 - .05, -.24, .5, .6, .2, tint(trim, 1.05))
         if tank_: tank(m, W * .2, D * .55, H + .9, far, 1.1)
         m.box(-W * .22, H + .8, D * .6, 3.4, 2.7, 3.2, '#7a6a5e')
         if stairs and not far: firestairs(m, -W / 2 + bw * (bays - .5) if seed % 2 else -W / 2 + bw * .5, g0 + .75, h, floors)
         return m
     return f
-def stone(W, D, seed, floors=12, bays=5, h=3.7, setback=0, p=.45, trim=LIME, crown='cornice', shops=True):
+def stone(W, D, seed, floors=12, bays=5, h=3.7, setback=0, p=.45, trim=LIME, crown='cornice', shops=True, deco=None, arch=False, pil=False, iron=False):
     """a limestone or terracotta office block: base, plain shaft with paired windows, crown; the taller ones step back"""
     def f(far):
         m = V(seed); g0 = 6.4; n1 = floors - setback; H = g0 + h * n1 + .8; walls(m, W, D, H); bw = W / bays; k0 = seed * 7 % len(TRADES)
@@ -164,6 +175,16 @@ def stone(W, D, seed, floors=12, bays=5, h=3.7, setback=0, p=.45, trim=LIME, cro
                     if far: m.F(x - bw * .3, x + bw * .3, y + .7, y + h - .75, Z - .06, tint(GLOWW, .8 + .3 * m.R.random()) if lit else PANE, lit, 0 if lit else .5); continue
                     for s in (-1, 1): pane(m, x + s * bw * .19 - bw * .12, x + s * bw * .19 + bw * .12, y + .7, y + h - .75, Z, lit if m.R.random() < .75 else 0, far, trim, o=.07)
             if not far: [m.paint(lambda x=x: m.box(x, y0, Z - .10, .55, h * n, .24, '#f6f2ea')) for x in np.linspace(-W / 2 + .3, W / 2 - .3, bays + 1)]
+            for i in range(bays):      # coloured panels from window to window: the front runs up in stripes
+                x = -W / 2 + bw * (i + .5)
+                if deco:
+                    for j in range(n - 1): y = y0 + h * (j + 1); m.F(x - bw * .33, x + bw * .33, y - .72, y + .66, Z - .03, deco); far or (m.F(x - bw * .27, x + bw * .27, y - .5, y + .44, Z - .05, tint(deco, 1.35)), _disc(m, x, y - .03, .36, Z - .07, GOLD, 0, 10), [m.quad((x + a * bw * .27, y - .5, Z - .06), (x + a * bw * .27 - .1, y - .5, Z - .06), (x + a * .3 - .1, y - .03, Z - .06), (x + a * .3, y - .03, Z - .06), GOLD, both=True) for a in (-1, 1)])
+                if arch and not far:      # the top floor behind round heads
+                    y = y0 + h * n - .75; [m.band([(x + s * bw * .19 - bw * .12 * math.cos(q), y + bw * .12 * math.sin(q)) for q in np.linspace(0, math.pi, 9)], [(x + s * bw * .19 - (bw * .12 + .22) * math.cos(q), y + (bw * .12 + .22) * math.sin(q)) for q in np.linspace(0, math.pi, 9)], Z - .16, trim) for s in (-1, 1)]; [_disc(m, x + s * bw * .19, y, bw * .12, Z - .05, GLOWW, .4, 9, 0, math.pi) for s in (-1, 1)]
+                if iron and not far and i % 2 == 0: from monaco.forms import iron as _iron; _iron(m, x - bw * .4, x + bw * .4, y0 + h + .1, far, .8, .95, '#2f3a36', trim, .4)
+            if pil:      # tall half columns through the middle floors, capitals under the band
+                a_, b_ = y0 + h * 2, y0 + h * (n - 1) - .3
+                for x in np.linspace(-W / 2 + .3, W / 2 - .3, bays + 1): x = min(W / 2 - .5, max(-W / 2 + .5, x)); m.lathe(x, a_, Z - .12, [(.42, 0), (.34, .3), (.32, b_ - a_ - .7)], 5 if far else 9, trim); far or (m.box(x, b_ - .7, Z - .2, .95, .7, .75, tint(trim, 1.04)), m.box(x, b_ - .1, Z - .25, 1.15, .16, .95, trim), m.box(x, a_ - .1, Z - .2, .95, .4, .8, trim))
         shaft(W, D, 0, g0, n1); ys = [g0 + h * j + .8 for j in range(n1)]; n = max(2, round(D / 3.8)); [flank0(m, s, D, W / 2, n, far, 4.2, trim) for s in (-1, 1)]; [flank(m, s, D, W / 2, ys, h - 1.6, n if not far else max(2, n // 2), p * .85, far) for s in (-1, 1)]; rear(m, W, D, ys[::1 if not far else 2], h - 1.6, 4, p * .6)
         m.box(0, 5.4, -.14, W + .3, .55, .5, trim); far or [m.box(0, g0 + h * 2 - .25, -.08, W + .16, .3, .3, trim), m.box(0, H - h - .9, -.08, W + .16, .3, .3, trim)]
         cornice(m, W, D, H - .2, .7, 1.2, trim, far); y = H + .9
@@ -177,6 +198,10 @@ def stone(W, D, seed, floors=12, bays=5, h=3.7, setback=0, p=.45, trim=LIME, cro
                     for zz, sg in ((D / 2 - d2 / 2 - .05, -1), (D / 2 + d2 / 2 + .05, 1)): lit = .6 if m.R.random() < p + .15 else 0; c = GLOWW if lit else PANE; a, b = x - .7, x + .7; Y0, Y1 = y + h * j + .7, y + h * j + h - .6; m.quad(*(((b, Y0, zz), (a, Y0, zz), (a, Y1, zz), (b, Y1, zz)) if sg < 0 else ((a, Y0, zz), (b, Y0, zz), (b, Y1, zz), (a, Y1, zz))), c, lit, 0 if lit else .5)
             for s in (-1, 1): flank_z(m, s, D / 2 - d2 / 2, d2, w2 / 2, [y + h * j + .7 for j in range(setback)], h - 1.3, 3, p + .1)
             m.box(0, y2, D / 2, w2 + .8, .9, d2 + .8, trim); y = y2 + .9
+            if crown == 'steps':
+                for q, (k, g) in enumerate(((.74, 3.0), (.5, 2.6), (.26, 3.4))): m.paint(lambda k=k, y=y, g=g: m.box(0, y, D / 2, w2 * k, g, d2 * k, '#ffffff')); m.box(0, y + g - .3, D / 2, w2 * k + .3, .35, d2 * k + .3, trim); [m.quad((x + .5, y + .5, D / 2 - d2 * k / 2 - .04), (x - .5, y + .5, D / 2 - d2 * k / 2 - .04), (x - .5, y + g - .5, D / 2 - d2 * k / 2 - .04), (x + .5, y + g - .5, D / 2 - d2 * k / 2 - .04), GLOWW, .75) for x in np.linspace(-w2 * k / 2 + 1, w2 * k / 2 - 1, 3 - q)]; y += g
+                m.lathe(0, y, D / 2, [(.3, 0), (.05, 9)], 4 if far else 6, GOLD, 0, .4)
+            elif crown == 'mansard': m.lathe(0, y, D / 2, [(w2 * .72, 0), (w2 * .58, 4.6), (.1, 5.2)], 4, '#4f7a70', 0, .2)
             if crown == 'copper': m.lathe(0, y, D / 2, [(w2 * .52, 0), (w2 * .34, w2 * .36), (.2, w2 * .72)], 4 if far else 8, '#6f9a86', 0, .25)
         else: m.box(W * .18, y - .3, D * .55, W * .3, 3.2, D * .3, '#8a8074'); tank(m, -W * .22, D * .6, y - .2, far, .95)
         return m
@@ -203,6 +228,8 @@ def greystone(W, D, seed, floors=3, bay=1, p=.5, roof='flat'):
 LOFTS = {'cl_1': (16, 18, dict(seed=1, floors=5, bays=4)), 'cl_2': (20, 18, dict(seed=2, floors=7, bays=5, stairs=False)), 'cl_3': (12, 17, dict(seed=3, floors=4, bays=3)), 'cl_4': (18, 18, dict(seed=4, floors=6, bays=4, tank_=False)), 'cl_5': (14, 17, dict(seed=5, floors=3, bays=3, stairs=True, tank_=False)), 'cl_6': (11, 17, dict(seed=6, floors=6, bays=2, stairs=False))}
 STONES = {'cs_1': (22, 22, dict(seed=11, floors=12, bays=5)), 'cs_2': (18, 20, dict(seed=12, floors=16, bays=4, setback=4, crown='copper')), 'cs_3': (26, 24, dict(seed=13, floors=10, bays=6)), 'cs_4': (16, 20, dict(seed=14, floors=14, bays=4)), 'cs_5': (24, 24, dict(seed=15, floors=20, bays=5, setback=6))}
 GREYS = {'cg_1': (7.6, 15, dict(seed=21)), 'cg_2': (8.2, 15, dict(seed=22, bay=-1)), 'cg_3': (7.2, 14, dict(seed=23, floors=2)), 'cg_4': (9, 16, dict(seed=24, floors=4, bay=-1))}
+LOFTS.update({'cl_7': (17, 18, dict(seed=7, floors=5, bays=4, gable=True, arch=True, stairs=False, tank_=False)), 'cl_8': (13, 17, dict(seed=8, floors=6, bays=3, arch=True, trim='#d8c08a')), 'cl_9': (21, 18, dict(seed=9, floors=4, bays=5, gable=True, trim='#cfe0d2', stairs=False))})
+STONES.update({'cs_6': (20, 22, dict(seed=16, floors=13, bays=4, deco='#1f6a5c', setback=3, crown='steps')), 'cs_7': (24, 24, dict(seed=17, floors=9, bays=5, pil=True, arch=True, iron=True)), 'cs_8': (17, 20, dict(seed=18, floors=15, bays=4, deco='#8c2f34', arch=True)), 'cs_9': (26, 24, dict(seed=19, floors=11, bays=6, pil=True, setback=3, crown='mansard', iron=True)), 'cs_0': (15, 20, dict(seed=20, floors=17, bays=3, deco='#23487a', setback=4, crown='steps'))})
 for n, (W, D, a) in LOFTS.items(): thing(n, W, D, 1500, glow=[13, '#ffc27a', .8, 2.4])(loft(W, D, **a))
 for n, (W, D, a) in STONES.items(): thing(n, W, D, 2200, glow=[14, '#ffc27a', .8, 2.6])(stone(W, D, **a))
 for n, (W, D, a) in GREYS.items(): thing(n, W, D, 1000)(greystone(W, D, **a))
@@ -248,6 +275,18 @@ def flaglamp(far):
     return m
 def _disc2(m, x, y, r, z, c, n=12): m.add([(x, y, z)] + [(x + r * math.cos(i * math.tau / n), y + r * math.sin(i * math.tau / n), z) for i in range(n)], [(0, 0, 1 if z > 0 else -1)] * (n + 1), rgb(c), [k for i in range(n) for k in ((0, 1 + i, 1 + (i + 1) % n) if z > 0 else (0, 1 + (i + 1) % n, 1 + i))])
 thing('st_flag', reach=520, glow=[11, '#ffcf8e', 1, 4.6])(flaglamp)
+def tier(rows, W=12.0):
+    """wooden steps for a crowd: a cloth in the chapter's colour along the front, a rail behind"""
+    def f(far):
+        m = V(31); D = rows * .85 + .4
+        m.paint(lambda: m.F(-W / 2, W / 2, 0, .95, -.02, '#ffffff'));
+        for r in range(rows): y = .55 + .42 * r; z = .35 + .85 * r; m.quad((W / 2, y + .4, z), (-W / 2, y + .4, z), (-W / 2, y + .4, z + .87), (W / 2, y + .4, z + .87), '#a8875c'); m.F(-W / 2, W / 2, y, y + .4, z, '#7a5f40')
+        for s in (-1, 1): x = s * W / 2; P = [(0, 0), (D, 0), (D, .55 + .42 * rows)]; a, b, c = [(x, h, z) for z, h in P]; m.quad(a, b, c, (x, .95, 0), '#6a5238', both=True)
+        m.quad((-W / 2, 0, D), (W / 2, 0, D), (W / 2, .95 + .42 * rows, D), (-W / 2, .95 + .42 * rows, D), '#5f4a34')
+        if not far: [m.box(x, .9 + .42 * (rows - 1), D - .05, .07, 1.2, .07, '#33413a') for x in np.linspace(-W / 2, W / 2, 7)]; m.box(0, 2.05 + .42 * (rows - 1), D - .05, W, .07, .07, '#33413a')
+        return m
+    return f
+for _r in (4, 5, 6): thing(f'st_tier{_r}', reach=700)(tier(_r))
 def hydrant(far): m = V(7); m.lathe(0, 0, 0, [(.17, 0), (.15, .1), (.13, .5), (.16, .55), (.08, .72), (.02, .76)], 5 if far else 9, '#b8392c'); far or [m.lathe(0, .42, 0, [(.06, 0), (.06, .22)], 6, '#c84a38', axis=a) for a in ((1, 0, 0), (-1, 0, 0), (0, 0, -1))]; return m
 thing('st_hydrant', reach=180)(hydrant)
 def box_(far): m = V(8); m.box(0, .12, 0, .52, .95, .48, '#2f5a7a'); m.lathe(0, 1.07, -.24, [(.26, 0), (.26, .48)], 9, '#2f5a7a', axis=(0, 0, 1)); m.box(0, 0, 0, .44, .14, .4, DARK); return m

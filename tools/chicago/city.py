@@ -35,6 +35,7 @@ def row(P, sd, names, colours, y=None, gap=.04, road=None, seed=0, step=1.5, ok=
             C = colours[a[:2]] if isinstance(colours, dict) else colours; c = rr.choice([q for q in C if q not in lc[-2:]]); h = y(p, f, W) if callable(y) else y if y is not None else height(find(*(p + f * 6))) + T_; put(a, p, f, h, paint=c); G.add(g); last.append(a); lc.append(c); t += W + gap; n += 1; done = True; break
         if not done: t += step
     return n
+SEATS = []
 COL = {'cl': BRICKS, 'cs': PALE, 'cg': GREY}
 # ---- the city's grid: streets that cross the ride's (x of those that run north, y of those that run east), kept free of houses and laid as side streets
 NS = [(-1360, -1150, 2100), (-1230, 470, 2100), (-1112, -1150, 200), (-990, -1150, 2100), (-880, -1150, 200), (-880, 330, 2100), (-762, -1150, 200), (-762, 330, 2100), (-640, -1150, 200), (-640, 330, 2100), (-499, -1150, 200), (-499, 330, 2100), (-345, -1150, 200), (-345, 480, 2100), (-206, -1150, 340), (-190, 480, 1650), (-20, 560, 1700), (180, 560, 1500), (390, 560, 1250)]
@@ -82,7 +83,9 @@ def lay():
     put('lk_pierhead', (752, 774), (-1, 0), 2.25); [put('lk_pierhall', (905 + 104 * i, 774), (0, -1), 2.25) for i in range(5) if i != 2]; put('lk_pierdome', (1492, 774), (-1, 0), 2.25); put('lk_wheelfoot', (1113, 774), (0, -1), 2.25); put('lk_light', (1240, 562), (-1, 0), 2.2); m = 4300; put('lk_beachhouse', off(m, 34), -rd.right(m), max(1.7, ground(*off(m, 34))) + .1)
     # ---- the houses, stretch by stretch: each has its own kind
     L_, ST = list(houses.LOFTS), list(houses.STONES); GR = list(houses.GREYS)
+    RICH = {'cl_1': ['cl_7'], 'cl_3': ['cl_8'], 'cl_4': ['cl_9'], 'cs_1': ['cs_6', 'cs_7'], 'cs_3': ['cs_9'], 'cs_4': ['cs_8', 'cs_0'], 'cs_2': ['cs_0']}
     def rows(k, a, b, sds, names, seed, extra=0, y=None, road=None, dd=None):
+        names = list(dict.fromkeys([*names, *(r for q in names for r in RICH.get(q, []))]))
         for sd in sds: n[k] = n.get(k, 0) + row(pts(a, b, sd * ((dd if dd else front((a + b) / 2, sd)) + extra)), -sd, names, COL, seed=seed + sd, y=y, road=road)
     rows('drive', 3420, 4180, (-1,), ['cs_1', 'cs_4', 'cs_2', 'cs_5'], 11, 34); rows('oak', 4180, 5310, (-1,), ['cs_4', 'cs_2', 'cs_1', 'cs_3'], 12, 10); rows('off', 5338, 5360, (-1,), GR, 13)
     rows('division', 5385, 5900, (-1, 1), GR, 14, 1.8); rows('division2', 5905, 6150, (-1, 1), ['cl_5', 'cl_3', 'cg_4', 'cl_6'], 15); rows('wells1', 6195, 6560, (-1, 1), ['cl_5', 'cl_3', 'cg_4', 'cg_2', 'cl_6'], 16); rows('wells2', 6560, 7110, (-1, 1), ['cl_3', 'cl_1', 'cl_5', 'cg_4', 'cl_6'], 17); rows('wells3', 7110, 7760, (-1, 1), ['cl_1', 'cl_2', 'cl_4', 'cl_6'], 18); rows('wells4', 7760, 7915, (-1, 1), ['cl_4', 'cl_2', 'cl_6'], 19)
@@ -178,6 +181,22 @@ def lay():
     for i in range(1500):
         x, y = R5.uniform(-190, 420), R5.uniform(1350, 2160); q = Point(x, y)
         if ways.SAND.buffer(-3).contains(q) and ground(x, y) > .4 and ROAD.distance(q) > 17 and not any(math.hypot(x - o['p'][0], y - o['p'][1]) < 7.5 for o in ITEMS if o['asset'][:3] == 'bh_'): put(f'bh_umb{i % 3}', (x, y), (math.sin(i), math.cos(i)), ground(x, y) + .08)
+    # ---- grandstands: at the start, on the river's far bank, on the square before the towers, round the fountain
+    def stand(p, f, y, rows, g, W=12.0):
+        f = N8(f); t_ = np.array((-f[1], f[0])); q = foot(p, f, W, rows * .85 + .4, .1)
+        if ROAD.distance(q) < 9.2 or WATER.intersects(q) or not land.LAND.buffer(1).contains(q): return
+        put(f'st_tier{rows}', p, f, y, paint=road.chapter(find(*p))[3])
+        for r in range(rows):
+            for i in range(int(W / .56)):
+                if R9.random() < .10: continue
+                s = np.array(p) + t_ * (-W / 2 + .3 + .56 * i + R9.uniform(-.08, .08)) - f * (.75 + .85 * r); X, Z = rd.xz(*s); SEATS.append((float(X), float(Z), y + .95 + .42 * r, math.atan2(f[0], -f[1]) + R9.uniform(-.2, .2), r / max(1, rows - 1), g))
+    R9 = random.Random(77)
+    for m in np.arange(16, 134, 12.6):
+        for sd in (-1, 1): stand(off(m, sd * 11.8), -rd.right(m) * sd, ground(*off(m, sd * 13.5)) + .15, 5, 1)
+    for x in np.arange(-960, -490, 12.6): yb = 338.6 if x > -700 else 337.8; stand((x, yb), (0, -1), 5.75, 4, 2 if x < -720 else 3)
+    for m in np.arange(14418, 14536, 12.6):
+        for sd in (-1, 1): stand(off(m, sd * (front(m, sd) + 9.5)), -rd.right(m) * sd, ground(*off(m, sd * (front(m, sd) + 12))) + .1, 6, 4)
+    for m in np.arange(16196, END - 60, 12.9): stand(off(m, -13.2), rd.right(m), ground(*off(m, -15)) + .1, 6, 5 if m < 16440 else 6)
     # ---- the finds
     beside('fd_bass', 8377, 6.4, scale=1.5); beside('fd_bench', 9325, -6.2, scale=1.4)      # half way between two posts of the railway, near the kerb: seen from far down the street; beside('fd_door', 10398, front(10398, 1) - .6)
     m = 12112; put('fd_heron', off(m, ways.bank(m) + 1.5), -rd.right(m), height(m) - 2.6, scale=2.1)
@@ -197,6 +216,11 @@ def apply(S_, api):
     C = ways.TRACK; S_['cityBlocks']['roof'] = [{'path': [[*(round(float(v), 7) for v in plan.ll(*C.at(s))), round(C.h(s), 1)] for s in np.arange(ways.T_IN - 300, ways.T_OUT + 200, 18)], 'halfM': 4.4, 'softM': 7, 'dark': .52}]; LL = lambda p: [round(float(v), 7) for v in plan.ll(*p[:2])]
     for tr, o in [(sd * 2.1, k * 503 + (250 if sd < 0 else 0)) for sd in (1, -1) for k in range(8)]:      # trains on both tracks, one every few hundred metres
         P = [(*C.off(s, tr), C.h(s) + 1.13) for s in np.arange(4, C.len - 4, 7)]; P = P if tr > 0 else P[::-1]; T['movers'].append({'kind': 'line', 'cars': ['el_cab', 'el_car', 'el_car', 'el_cab'], 'gapM': 14.9, 'path': [LL(p) for p in P], 'ys': [round(p[2], 2) for p in P], 'speed': 9, 'offsetM': o, 'restM': 60})
+    from circuit.parts import crowd_file; B = []; k = 0
+    for g in sorted({q[5] for q in SEATS}):
+        Q = [q[:5] for q in SEATS if q[5] == g]; X, Z = (sum(q[i] for q in Q) / len(Q) for i in (0, 1)); p = (float((X - rd._ox) / rd._sx), float((Z - rd._oz) / rd._sz)); n_ = f'models/chicago/crowd{g}.json'; k += crowd_file(os.path.join(plan.ROOT, n_), Q, rd.xz(*p), "Everyone's place on one of Chicago's grandstands: tools/chicago/city.py"); B.append({'file': n_, **dict(zip(('lat', 'lon'), LL(p)))})
+    S_['bowlCrowd'] = {**B[0], 'more': B[1:], 'floodK': .4, 'yM': 0, 'shirts': ['#c8463a', '#22466a', '#f4efe0', '#3f7a5c', '#e2a63c', '#7a5a9a', '#f4f1ea', '#d8688a'], 'paints': [['#22466a', '#f7f5f0', '#c8463a']], 'roar': [[0, .7], [200, .3], [11900, .3], [12100, .6], [12600, .4], [14350, .6], [14700, .2], [16100, .5], [16500, .8], [16768, .95]], 'nearM': 58, 'reachM': 420, 'thinM': 160}
+    print('  seats', k)
     from . import life; api['S'] = S_; life.stand(api)
     for q in ITEMS: x, z = rd.xz(*q['p']); T['items'].append({'asset': q['asset'], 'atM': round(q['m'], 1), 'side': 'right', 'lat': 30, 'r': .3, 'xz': [round(x, 2), round(z, 2)], 'yaw': q['yaw'], 'y': q['y'], 'foot': bool(q.get('foot', False)), **({'paint': q['paint']} if q.get('paint') else {}), **({'scale': q['scale']} if q.get('scale') else {})})
     print('  things', len(T['items']))
