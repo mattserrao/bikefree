@@ -672,7 +672,7 @@ export class World {
     if (q?.crest) { const w = q.crest * (.16 + .84 * Math.min(1, Math.abs(bankShift(S, s)) / 9)); k = w * .95; const L = q.high === 'right' ? -1 : 1; x = flat.z * L * .8; z = -flat.x * L * .8; y = .62; } if (q?.hung > k) { k = q.hung * .8; x = flat.x * .25; z = flat.z * .25; y = 1; } G.set(k, x, y, z, dt);
   }
   /** [monza, second round] Low round the bankings on the first lap, high on the wall from the second on (bankedTrack[].line): decided while the ride is well away from them, so nobody is seen to jump. */
-  _bankLine() { const L = this.route.scene.bankedTrack, T = this.route.total, s = this.s || 0, up = (this.rideM ?? this.terrain?.rideM ?? s) >= T - 1 ? 1 : 0, far = !(Math.abs(s - this._bankS) < 200); this._bankS = s; this._bankN = far || (this.rideM ?? this.terrain?.rideM) == null ? 0 : (this._bankN || 0) + 1; if (this._bankUp === up) return; if (this._bankN > 30 && L.some((z) => s > z.fromM - 420 && s < z.toM + 260)) return; this._bankUp = up; for (const z of L) if (z.line) z.high01 = up; }
+  _bankLine() { const L = this.route.scene.bankedTrack, T = this.route.total, s = this.s || 0, up = (this.terrain?.rideM ?? this.rideM ?? s) >= T - 1 ? 1 : 0, far = !(Math.abs(s - this._bankS) < 200); this._bankS = s; this._bankN = far || (this.rideM ?? this.terrain?.rideM) == null ? 0 : (this._bankN || 0) + 1; if (this._bankUp === up) return; if (this._bankN > 30 && L.some((z) => s > z.fromM - 420 && s < z.toM + 260)) return; this._bankUp = up; for (const z of L) if (z.line) z.high01 = up; }
   /** Ease a displayed path position toward the ride's (no wrapping: a path runs on). */
   _followPath(cur, target, speed, dt) {
     let x = cur + speed * dt;

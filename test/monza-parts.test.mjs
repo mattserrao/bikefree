@@ -14,3 +14,16 @@ test('a lap that closes at its own height, and crosses over itself with room for
 test('nothing stands in the lane: every thing of the park keeps off the road, only the start’s masts reach over it', () => { const bad = S.roadKit.items.filter((q) => !/^wy_|gantry/.test(q.asset)).map((q) => [q.asset, far((q.ll[1] - 9.28) * K[0], (q.ll[0] - 45.62) * K[1])]).filter(([, d]) => d < 5.2); assert.deepEqual(bad, []); });
 test('people and lanterns keep out of the lane', () => { for (const g of S.lanternWalk.groups) if (g.lat) assert.ok(Math.min(...g.lat.map(Math.abs)) > 5.5); for (const g of S.runGroups.groups) if (g.lat) assert.ok(g.lat[0] >= 4.8); for (const g of S.roadsidePeople) assert.ok(g.lat[0] >= 6.5); });
 test('no real firm, race or maker by name', () => { const all = text('routes/scenes/monza.json') + text('routes/cities/monza-achievements.json') + text('tools/monza/houses.py') + text('tools/monza/things.py'); assert.ok(!/formula ?(1|one)|\bF1\b|grand prix|gran premio|ferrari|alfa|pirelli|maserati|lancia|heineken|autodromo nazionale/i.test(all)); });
+
+test('second round: the line climbs the bank on later laps only, and comes down before its end', async () => {
+  const { bankShift, bankRise, bankLean } = await import('../js/world/toolbox/core/road-bank.js'); const z = { fromM: 1000, toM: 2200, easeM: 150, high: 'left', line: { upM: 9.6 } }, S = { bankedTrack: [z] };
+  assert.equal(bankShift(S, 1600), 0); z.high01 = 1; assert.ok(Math.abs(bankShift(S, 1600) + 9.6) < 1e-9); for (const s of [900, 1000, 1080, 2120, 2200, 2300]) assert.ok(Math.abs(bankShift(S, s)) < 1e-9);
+  let was = 0; for (let s = 1000; s <= 2200; s++) { const v = bankShift(S, s); assert.ok(Math.abs(v - was) < .1, `a jump at ${s}`); was = v; } assert.ok(bankRise(S, 1600, 1.54 + bankShift(S, 1600)) > 3); assert.ok(bankLean(S, 1600, 1.54 + bankShift(S, 1600)) > bankLean(S, 1600));
+});
+test('second round: hung lamps come on ahead of the rider and stay; the road grows damp by the metre of the ride', async () => {
+  const { onAt, wetAt } = await import('../js/world/toolbox/effects/hung-lamps.js'), w = { wakeM: 10000, aheadM: 150, lastsM: 8000 };
+  assert.equal(onAt(700, 600, 9000, w, 1), 0); assert.equal(onAt(700, 600, 10500, w, 1), 1); assert.equal(onAt(1700, 600, 10500, w, 1), 0); assert.equal(onAt(1700, 60, 18500, w, 0), 1); assert.equal(wetAt([[0, 0], [100, 1]], 50), .5); assert.equal(wetAt([[0, 0], [100, 1]], 500), 1); assert.equal(wetAt(null, 5), 0);
+});
+test('second round: a route without fallen leaves has the ground as it was', async () => {
+  const { litterGround, litterUniforms } = await import('../js/engine/leaf-litter.js'); assert.deepEqual(litterUniforms({}), {}); const q = litterGround({}); assert.equal(q.key + q.pars + q.late + q.verge, '');
+});
