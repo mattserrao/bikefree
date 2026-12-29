@@ -1,8 +1,0 @@
-import { chromium } from 'playwright-core'; import { serve, findChrome } from './lib/harness.mjs';
-const { server } = await serve(process.cwd()), base = `http://127.0.0.1:${server.address().port}`, b = await chromium.launch({ executablePath: findChrome(), args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
-for (const [n, o] of [['pc', { viewport: { width: 1280, height: 800 } }], ['phone', { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2, userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1' }]]) {
-  const p = await (await b.newContext({ ...o, serviceWorkers: 'block' })).newPage(); p.setDefaultTimeout(60000); p.on('pageerror', (e) => console.log('E', e.message)); await p.goto(`${base}/index.html`); await p.waitForTimeout(3500);
-  await p.evaluate(async () => { document.querySelector('.hub-mode[data-view="races"]')?.click(); await new Promise((r) => setTimeout(r, 900)); document.querySelector('[data-rtab="tours"]')?.click(); await new Promise((r) => setTimeout(r, 1500)); const c = document.querySelector('.tc-card[data-tour="tour-circuits"]'); c?.scrollIntoView({ block: 'center', inline: 'center' }); }); await p.waitForTimeout(2500);
-  await p.screenshot({ path: `/home/claude/work/monza/card-${n}.png` }); await p.evaluate(() => document.querySelector('.tc-card[data-tour="tour-circuits"]')?.click()); await p.waitForTimeout(2500); await p.screenshot({ path: `/home/claude/work/monza/cardb-${n}.png` }); await p.close();
-}
-await b.close();
