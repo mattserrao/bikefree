@@ -35,12 +35,13 @@ def apply(S, api):
         {'places': [pick(q) for q in api['STEPS']], 'wakeM': round(E + 5600), 'fullM': round(E + 6250)},
         {'places': [pick(q) for q in first], 'wakeM': round(E - 760), 'fullM': round(E - 330)}, {'places': [pick(q) for q in rest], 'wakeM': round(2 * E - 1500), 'fullM': round(2 * E - 420)}]}
     # ---- small lamps on wires: tree to tree where the wood closes over the road, along the pits and the stands; they come on ahead of him on the second lap, the stands' at the end of the first
+    from circuit import parts; HI = round(1.3 + parts.ROWS * parts.RISE + 4.2 - 1.15 - .1, 2)      # (the front edge of the stands' roofs)
     X = []; Q = random.Random(12)
     for a, b, w in ((604, 852, 1), (1476, 1640, 1), (1784, 2090, 1), (2700, 2800, 1), (3296, 3540, 1), (7256, 7500, 1), (7990, 8184, 1)):
         m, sd = a, 1
         while m < b: X.append([round(T(m), 1), -8.2 * sd, round(Q.uniform(6.2, 7.4), 2), round(T(m + 9), 1), 8.2 * sd, round(Q.uniform(6.2, 7.4), 2), round(Q.uniform(1.1, 1.7), 2), 11, w]); m += 15.5; sd = -sd
-    X += [[round(T(m), 1), 6.1, 5.6, round(T(m + 9), 1), 6.1, 5.6, .55, 7, 1] for m in np.arange(5496, 5900, 9.0)] + [[round(T(m), 1), -7.0, 4.7, round(T(m + 12), 1), -7.0, 4.7, .6, 8, 0] for m in [*np.arange(9634, 9925, 12.0), *np.arange(24, 215, 12.0)]]
-    S['hungLamps'] = {'strings': X, 'color': '#ffb765', 'sizeM': .30, 'wakes': [{'wakeM': round(E - 640), 'aheadM': 420, 'lastsM': 1100}, {'wakeM': round(E + 300), 'aheadM': 165, 'lastsM': 1e6}], 'wet': [[round(E - 700), 0], [round(E - 100), .30], [round(E + 1200), .75], [round(E + 3000), 1]]}
+    X += [[round(T(m), 1), 6.1, 5.6, round(T(m + 9), 1), 6.1, 5.6, .55, 7, 1] for m in np.arange(5496, 5900, 9.0)] + [[round(T(m), 1), -12.42, HI, round(T(m + 12), 1), -12.42, HI, .5, 8, 0] for m in [*np.arange(9634, 9925, 12.0), *np.arange(24, 215, 12.0)]]
+    S['hungLamps'] = {'strings': X, 'color': '#ffb765', 'sizeM': .30, 'wakes': [{'wakeM': round(E - 640), 'aheadM': 420, 'lastsM': 1100}, {'wakeM': round(E + 300), 'aheadM': 165, 'lastsM': 8200}], 'wet': [[round(E - 700), 0], [round(E - 100), .30], [round(E + 1200), .75], [round(E + 3000), 1]]}
     # (no race: this only says where the line is)
     S['noGantryM'] = [T(4640), T(8180), 4640, 8180]
     S['raceDay'] = {'crowd': [], 'noCrowd': [], 'barriers': [], 'kom': [], 'startM': None, 'kmToGo': [], 'flammeRouge': False, 'finishM': 20, 'helicopter': False, 'labels': {'finish': 'ARRIVO'}, 'flags': [['h', '#3f7a56', '#f7f5f0']], 'spray': False, 'paint': [], 'paintWords': [], 'banners': False, 'ownLook': True, 'ownArch': 'all', 'cheers': ['FORZA!', 'BRAVO!', 'VAI!', 'DAI DAI!']}
