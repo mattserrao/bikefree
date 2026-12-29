@@ -33,10 +33,10 @@
     "r": 45
    },
    {
-    "id": "lodestar",
-    "name": "The Lodestar",
-    "lat": 36.119692,
-    "lon": -115.172663,
+    "id": "aurelia",
+    "name": "The Aurelia",
+    "lat": 36.120387,
+    "lon": -115.172432,
     "r": 45
    },
    {
@@ -49,15 +49,15 @@
    {
     "id": "colibri",
     "name": "The Colibri",
-    "lat": 36.115395,
-    "lon": -115.172989,
+    "lat": 36.116295,
+    "lon": -115.172997,
     "r": 45
    },
    {
-    "id": "amethyst",
-    "name": "The Amethyst",
-    "lat": 36.114766,
-    "lon": -115.172986,
+    "id": "lumiere",
+    "name": "The Lumière",
+    "lat": 36.114676,
+    "lon": -115.172987,
     "r": 45
    },
    {
@@ -68,10 +68,10 @@
     "r": 45
    },
    {
-    "id": "zephyr",
-    "name": "The Zephyr",
-    "lat": 36.110541,
-    "lon": -115.17315,
+    "id": "lionheart",
+    "name": "The Lionheart",
+    "lat": 36.110901,
+    "lon": -115.17314,
     "r": 45
    }
   ],

@@ -40,7 +40,7 @@ ELE = _ele(); height = lambda m: float(np.interp(m % END, _S, np.r_[ELE, ELE[:1]
 
 # ---- the chapters, plan metres, and the great lantern's place
 BACK, LIGHT, SANDS, STRIP, CORNER, HARMON, HOME = 550, 1415, 2120, 3066, 5030, 5135, 5930
-GLOBE = xy(36.1207, -115.1624); LAPS = 3
+GLOBE = (262.0, 430.0); LAPS = 3      # (straight ahead of the whole of Backstage, inside the road's loop)
 
 
 def write():
