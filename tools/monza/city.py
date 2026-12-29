@@ -51,6 +51,15 @@ def stands(a, b, d, kinds):
     return n
 
 
+STEPS = []
+def steps(q):
+    """places on the old steps, for those who bring their lamps there"""
+    p, f = q; t = np.array((-f[1], f[0])); g = random.Random(5 + len(STEPS))
+    for r in range(6):
+        for i in range(11):
+            if g.random() < .55: x = -11 + 2.2 * i + g.uniform(-.6, .6); STEPS.append((p - t * x - f * (1.05 * r + .62), gy(p) + .42 * (r + 1), math.degrees(math.atan2(f[0], -f[1])), 0, 0))
+
+
 def lay():
     PIECE = json.load(open(os.path.join(plan.ROOT, 'tools/monza/pieces.json')))
     for k, p in PIECE.items(): put(k, p, y=0)
@@ -69,7 +78,7 @@ def lay():
     for m, d, t in ((1662, 12, 10), (1684, 15.5, -14), (1706, 11.5, 22), (1728, 15, 5)): beside('pk_table', m, d, 'road', t)
     beside('pk_kids', 1712, 20, 'road', 0, scale=1.35, floor=False); beside('pk_bikes', 1648, 9.4, 'road', -10); beside('bd_gate', 1705, -9.6, 'road'); beside('pk_logs', 1850, 8.4, 'road', 6); beside('pk_logs', 1858, 9.2, 'road', -4); beside('pk_bench', 1920, 8.0); beside('pk_leaves', 2000, 9.2, 'road', 50)
     # ---- Lesmo: chestnuts, music, coffee
-    beside('pk_castagne', 2372, 8.6, 'road', 22, scale=1.3, floor=True, lamp=1); beside('pk_accordion', 2386, 9.6, 'road', 26, scale=1.35); beside('pk_bench', 2360, 10.4, 'road', 0); beside('pk_caffe', 2412, 9.4, 'road', 14, scale=1.15, floor=True, lamp=1); beside('pk_bikes', 2428, 9.0); beside('pk_table', 2400, 14, 'road', 20); beside('pk_marshal', 2196, -9.5); beside('pk_marshal', 2560, -9.0); lamps(2300, 2470, 7.2, 34); beside('pk_tyres', 2502, -8.2); beside('pk_tyres', 2512, -8.4)
+    beside('pk_castagne', 2372, 8.6, 'road', 22, scale=1.3, floor=True, lamp=1); beside('pk_accordion', 2386, 9.6, 'road', 26, scale=1.35); beside('pk_bench', 2360, 10.4, 'road', 0); beside('pk_caffe', 2412, 9.4, 'road', 14, scale=1.15, floor=True, lamp=1); beside('pk_bikes', 2428, 9.0); beside('pk_table', 2400, 14, 'road', 20); beside('pk_marshal', 2196, -9.5); beside('pk_marshal', 2560, -9.0); lamps(2386, 2480, 7.2, 34); beside('pk_tyres', 2502, -8.2); beside('pk_tyres', 2512, -8.4)
     # ---- Serraglio: birches, the canal, the painter before the wall
     fences(2690, 2925, 7.2); fences(2990, 3090, 7.4); beside('pk_bench', 2810, -8.2); beside('pk_painter', 3084, -8.4, 'along', 6, scale=1.5, floor=True); beside('pk_sign', 3040, 7.6, 'back', 12); beside('pk_leaves', 2860, -9.6, 'road', 20)
     # ---- Vialone and the back straight: gate, farm, the old car, a kite over the meadow
@@ -77,9 +86,17 @@ def lay():
     beside('bd_cascina', 4190, 27, 'road', 14, grow=3); beside('bd_shed', 4312, 15, 'road', 40, grow=2); beside('pk_oldcar', 4313.6, 17.0, 'road', 40, need=False, scale=1.18, up=.05); LAMPS.append([*LL(off(T(4312), 15), 6), 9, 1]); beside('pk_logs', 4290, 12, 'road', 12); fences(3850, 4170, 13.5); fences(4340, 4640, 8.0); beside('pk_kids', 4452, -13, 'road', 10, scale=1.4); beside('pk_bench', 4040, -8.4); beside('pk_bikes', 4286, 9.4, 'road', 14)
     # ---- the Parabolica
     beside('pk_marshal', 4735, -10.5); beside('pk_marshal', 4905, -29.5, 'road'); beside('pk_tyres', 4760, -7.8); beside('pk_castagne', 5168, 10.2, 'road', 18, scale=1.3, floor=True, lamp=1); beside('pk_table', 5186, 12.5, 'road', 10); beside('pk_bench', 5150, 9.6)
+    [put('bd_standg', (p := off(T(m), 12.5)), (f := aim(T(m), 12.5, 'road')), y=gy(p) - .1) or TAKEN.append(rect(p, f, 12, 8.6, 1)) or [SEATS.append((p - np.array((-f[1], f[0])) * x - f * z, gy(p) - .1 + h - .42, math.degrees(math.atan2(f[0], -f[1])), r, T(m))) for x, h, z, r in parts.seats(random.Random(int(m)), 16)] for m in (5068, 5080, 5092)]      # where the famous bend lets go: a stand on its inside
+    # ---- something of size on the plain stretches: a fountain where two walks met, the royal stables
+    beside('bd_fountain', 716, 13.5, 'road', floor=False); [beside('pk_bench', 716 + s * 8, 10.5, 'road') for s in (-1, 1)]; [beside('pk_lamp', 716 + s * 12, 8.6) and LAMPS.append([*LL(off(T(716 + s * 12), 8.6), 6), 9, 1]) for s in (-1, 1)]
+    beside('bd_stable', 7440, 23, 'road', grow=2); LAMPS.append([*LL(off(T(7440), 20), 6), 9, 1]); beside('pk_bikes', 7422, 14, 'road'); beside('pk_logs', 7462, 13, 'road', 8); beside('bd_fountain', 7960, -13, 'road'); [beside('pk_lamp', 7960 + s * 11, -8.6) and LAMPS.append([*LL(off(T(7960 + s * 11), -8.6), 6), 9, 1]) for s in (-1, 1)]
     # ---- the bankings, on their inner side: the timekeepers' cabin, the old steps
-    beside('bd_hut', 6428, 13.5, 'road', grow=2); beside('pk_bench', 6300, 9.4); beside('bd_ruin', 6705, 16.5, 'road', grow=3); beside('pk_bikes', 6560, 8.8, 'road', 12); lamps(6100, 6900, 8.4, 50)
-    beside('bd_ruin', 8560, 17, 'road', grow=3); beside('bd_hut', 8860, 14, 'road', grow=2); beside('pk_castagne', 8480, 9.8, 'road', 24, scale=1.3, floor=True, lamp=1); beside('pk_bench', 9010, 9.4); lamps(8350, 9300, 8.4, 50)
+    beside('bd_hut', 6428, 10.4, 'road', grow=2); beside('pk_bench', 6300, 9.4); steps(beside('bd_ruin', 6705, 12.4, 'road', grow=3)); beside('pk_bikes', 6560, 8.8, 'road', 12); lamps(6100, 6900, 8.4, 50)
+    steps(beside('bd_ruin', 8560, 12.8, 'road', grow=3)); beside('bd_hut', 8860, 10.8, 'road', grow=2); beside('pk_castagne', 8480, 9.8, 'road', 24, scale=1.3, floor=True, lamp=1); beside('pk_bench', 9010, 9.4); lamps(8350, 9300, 8.4, 50)
+    # ---- the inner side of the bankings: benches, tables, fallen trunks, heaps of leaves, never the same twice running
+    for a, b in ((6060, 7180), (8300, 9270)):
+        for i, m in enumerate(np.arange(a, b, 43.0)):
+            k, d = (('pk_leaves', 9.2), ('pk_bench', 8.2), ('pk_logs', 10.5), ('pk_table', 11.5), ('pk_leaves', 11.5), ('pk_bikes', 8.4), ('pk_logs', 8.6))[i % 7]; beside(k, m, d, 'road', (i * 37) % 50 - 25, need=True)
     # ---- the east straight: something of size every two or three hundred metres
     fences(7260, 7500, 7.4); beside('pk_logs', 7340, -8.8, 'road', 5); beside('bd_gate', 7560, 9.8, 'road'); lamps(7520, 7640, 7.6, 40); beside('pk_table', 7655, -14, 'road', 12); beside('pk_table', 7680, -17, 'road', -14); beside('pk_kids', 7668, -9.8, 'road', -8, scale=1.35); beside('pk_caffe', 7700, -9.8, 'road', -12, floor=True, lamp=1); beside('pk_bikes', 7722, -8.4); beside('pk_leaves', 7830, 9, 'road', 40); beside('pk_bench', 7930, 8.4); beside('pk_accordion', 7945, 9.4, 'road', 16, scale=1.35); fences(7990, 8200, -7.4); beside('pk_sign', 8160, 7.2, 'back', -10)
     print('  pits', n, 'stands', s, 'in all', len(ITEMS), 'seats', len(SEATS), 'lamps', len(LAMPS))
@@ -88,6 +105,6 @@ def lay():
 CLEAR = {'bd_temple': 34, 'bd_cascina': 40, 'bd_shed': 26, 'bd_hut': 14, 'bd_ruin': 24, 'bd_score': 16, 'bd_gate': 14, 'pk_caffe': 9, 'pk_castagne': 9, 'pk_painter': 9, 'pk_kids': 9}
 def apply(S, api):
     lay(); S['keepClear'] = True; S['viewLanes'] = [{'lat': i['ll'][0], 'lon': i['ll'][1], 'widthM': CLEAR[i['asset']]} for i in ITEMS if i['asset'] in CLEAR] + [{'fromM': T(a), 'toM': T(b), 'widthM': w} for a, b, w in ((9400, 9940, 32), (0, 340, 32), (5420, 5990, 32), (6020, 7230, 21), (8240, 9330, 21), (4010, 4190, 14), (4210, 4310, 13), (4740, 5020, 16))]
-    S['roadKit'] = {'kit': 'models/monza/park.json', 'kits': ['models/monza/ways.json'], 'live': True, 'fade': .4, 'shadow': {'none': [i['asset'] for i in ITEMS if i['asset'][:5] in ('wy_fl', 'wy_rd', 'wy_kb')] + ['pk_floor']}, 'lie': {'pk_fence': 6}, 'items': ITEMS, 'bare': []}
+    S['roadKit'] = {'kit': 'models/monza/park.json', 'kits': ['models/monza/ways.json'], 'live': True, 'fade': .4, 'shadow': {'none': [i['asset'] for i in ITEMS if i['asset'][:5] in ('wy_fl', 'wy_rd', 'wy_kb')] + ['pk_floor']}, 'lie': {'pk_fence': 6}, 'items': ITEMS, 'bare': [[T(m), d, r] for m, d, r in ((4312, 15, 7.5), (4313, 20, 6), (6428, 12, 5), (8860, 12.5, 5), (716, 13.5, 6), (7960, -13, 6), (7440, 20, 9), (7428, 20, 9), (7452, 20, 9), (2372, 9.5, 5), (5168, 11, 5), (5080, 15, 8), (5068, 15, 8), (5092, 15, 8))]}
     S['lampPools'] = {'fromM': 9500, 'laps': True, 'upM': .5, 'color': '#ffbe7c', 'k': .5, 'points': [[a, b, min(r, 9), k] for a, b, r, k in LAMPS]}
-    api['TAKEN'] = TAKEN; api['SEATS'] = SEATS
+    api['TAKEN'] = TAKEN; api['SEATS'] = SEATS; api['STEPS'] = STEPS

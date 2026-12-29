@@ -44,6 +44,10 @@ vec3 bankedAt(float s, float u, float kind, out float rough) {
   } else { c *= .66 + .30 * big; c *= .90 + .2 * mid; c = mix(c, c * vec3(.45, .46, .42), smoothstep(.5, .74, vn2(vec2(s * .9, u * .12)) * .7 + big * .3) * .6); rough = .94; }
   return c * uBkGain;
 }`;
+/** where the old concrete begins: broken off in tongues, today's tarmac lapping over it in patches */
+const ENDS = /* glsl */`float bkE = min(vBk.x - uBkEnds.x, uBkEnds.y - vBk.x), bkTar = 0.;
+if (vBk.z < .5 || vBk.z > 1.5) { float eu = vBk.z < .5 ? vBk.y : 0., tongue = 6.4 * vn2(vec2(eu * .62, 5.)) + 1.7 * vn2(vec2(eu * 2.4, 9.)) + .5 * vn2(vBk.xy * 5.); if (bkE < tongue) discard;
+  if (vBk.z < .5) { float pt = vn2(vBk.xy * vec2(.38, .75) + 17.) * .62 + vn2(vBk.xy * 2.3 + 3.) * .30 + vn2(vBk.xy * 9.) * .08; bkTar = smoothstep(.0, .035, pt - .40 - .034 * max(0., bkE - tongue)) * .93; } }`;
 /** lanterns on the crest: their light runs down the slab, strongest under the rail, in a broken row; and a little way down the back */
 const LAMP = /* glsl */`#include <emissivemap_fragment>
 if (uBkLamp.y > .001) { float on = smoothstep(uBkLamp.x + 14., uBkLamp.x - 14., vBk.x) * uBkLamp.y * smoothstep(uBkEnds.x, uBkEnds.x + 130., vBk.x) * smoothstep(uBkEnds.y, uBkEnds.y - 130., vBk.x), dn = vBk.z < .5 ? max(0., uBkLamp.z - vBk.y) : vBk.z < 1.5 ? 3. : 1.; float one = .55 + .75 * smoothstep(.25, .8, vn2(vec2(vBk.x * .42, 3.))) * (.6 + .4 * vn2(vec2(vBk.x * 1.3, vBk.y * .2)));
@@ -53,8 +57,10 @@ function concrete(z, gain) {
   const U = { uSlab: { value: new THREE.Vector4(S[0], S[1], z.moss ?? .6, z.creeper ?? .5) }, uBkC: { value: new THREE.Vector3(c.r, c.g, c.b) }, uBkGain: { value: gain }, uBkEnds: { value: new THREE.Vector2(z.fromM, z.toM) }, uBkLamp: { value: new THREE.Vector4(-1, 0, z.wideM ?? 17, 0) } };
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, U); sh.vertexShader = sh.vertexShader.replace(anchor('#include <common>'), '#include <common>\nattribute vec3 aBk; varying vec3 vBk;').replace(anchor('#include <begin_vertex>'), '#include <begin_vertex>\nvBk = aBk;');
-    sh.fragmentShader = sh.fragmentShader.replace(anchor('#include <common>'), `#include <common>\n${PARS}`).replace(anchor('#include <color_fragment>'), '#include <color_fragment>\nfloat bkRough = .93; diffuseColor.rgb = bankedAt(vBk.x, vBk.y, vBk.z, bkRough);').replace(anchor('#include <roughnessmap_fragment>'), '#include <roughnessmap_fragment>\nroughnessFactor = bkRough;').replace(anchor('#include <emissivemap_fragment>'), LAMP);
-  }; m.customProgramCacheKey = () => 'bf-banked-1'; m.userData.lamp = U.uBkLamp; return m;
+    sh.fragmentShader = sh.fragmentShader.replace(anchor('#include <common>'), `#include <common>\n${PARS}`).replace(anchor('#include <color_fragment>'), `#include <color_fragment>
+${ENDS}
+float bkRough = .93; diffuseColor.rgb = bankedAt(vBk.x, vBk.y, vBk.z, bkRough); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.052, .050, .049) * uBkGain, bkTar);`).replace(anchor('#include <roughnessmap_fragment>'), '#include <roughnessmap_fragment>\nroughnessFactor = bkRough;').replace(anchor('#include <emissivemap_fragment>'), LAMP);
+  }; m.customProgramCacheKey = () => 'bf-banked-2'; m.userData.lamp = U.uBkLamp; return m;
 }
 
 class Shape {

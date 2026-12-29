@@ -9,8 +9,8 @@ IVY = ['#5a6a2c', '#6e7a34', '#7c4030', '#8a5a34', '#7a5a28']
 def ivy(m, x0, x1, y0, y1, z, n, seed=4, side=0):
     """creeper on a face: overlapping leaves of five colours"""
     R = np.random.default_rng(seed)
-    for i in range(n):
-        x, y, r = R.uniform(x0, x1), y0 + (y1 - y0) * R.random() ** 1.5, R.uniform(.12, .30); a = R.uniform(0, 6.28); P = [(x + r * math.cos(a + t) * (1, .7, 1, .6, .9)[j], y + r * math.sin(a + t) * (1, .7, 1, .6, .9)[j]) for j, t in enumerate(np.linspace(0, 5.03, 5))]; m.poly(P, z - .04 - .05 * R.random(), IVY[int(R.integers(5))])
+    for i in range(int(n * 1.7)):
+        x, y, r = R.uniform(x0, x1), y0 + (y1 - y0) * R.random() ** 1.5, R.uniform(.07, .17); a = R.uniform(0, 6.28); P = [(x + r * math.cos(a + t) * (1, .7, 1, .6, .9)[j], y + r * math.sin(a + t) * (1, .7, 1, .6, .9)[j]) for j, t in enumerate(np.linspace(0, 5.03, 5))]; m.poly(P, z - .04 - .05 * R.random(), IVY[int(R.integers(5))])
 @thing('bd_pit', 9.0, 14, 1500, glow=[9, '#ffe2b8', .8, 3.4])
 def pit(far, k=0):
     """one bay of the pit building, 9 m: a garage behind a shutter (some stand half open, a lamp on inside), a glass storey, a terrace under a white wing"""
@@ -89,6 +89,26 @@ def temple(far):
         a = 6.2832 * i / 10; x, z = 3.5 * math.cos(a), 3.5 * math.sin(a); m.lathe(x, .66, z, [(.42, 0), (.42, .16), (.34, .22), (.31, .4), (.27, 4.0), (.40, 4.2), (.44, 4.36)], 7 if far else 12, S)
     m.lathe(0, 5.0, 0, [(3.95, 0), (4.0, .5), (4.15, .56), (4.15, .74), (3.7, .86), (3.4, 1.6), (2.4, 2.6), (1.0, 3.15), (.35, 3.25), (.30, 3.7), (.02, 3.95)], n, S); m.lathe(0, 5.0, 0, [(3.05, .02), (3.95, 0)], n, tint(S, .8), .10)
     m.lathe(0, .66, 0, [(.7, 0), (.7, .9), (.85, 1.0), (.01, 1.0)], 10, tint(S, .92)); m.lathe(0, 1.66, 0, [(.24, 0), (.30, .7), (.22, 1.1), (.30, 1.4), (.10, 1.6)], 9, '#d8d0bc'); m.ball(0, 3.42, 0, .20, '#d8d0bc', 8); return m
+@thing('bd_stable', 36, 9, 1500, glow=[14, '#ffc684', .8, 2.4])
+def stable(far):
+    """the royal stables: a long low house of rose and ochre, seven arches with their doors open on lamplight, a clock over the middle one"""
+    m = M(29); W = '#d8a878'; m.hut(-18, 18, 0, 9, 5.0, W); m.roof(-18, 18, 0, 9, 5.0, 2.2, .7, hip=3.0, rows=9); m.box(0, 0, -.06, 36, .7, .14, STONE); m.box(0, 4.7, -.10, 36.2, .26, .24, '#ecd8b0'); m.hut(-3.2, 3.2, -.9, 4.5, 7.2, '#e2b888'); m.roof(-3.2, 3.2, -.9, 4.5, 7.2, 1.7, .5, rows=5)
+    for i in range(7):
+        x = -15 + 5 * i; z = -.96 if i == 3 else -.05; w, y = (1.7, 3.2) if i == 3 else (1.25, 2.5); arc = [(x + w * math.cos(a), y + w * math.sin(a)) for a in np.linspace(0, math.pi, 7 if far else 13)]
+        rim = [(x + (w + .24) * math.cos(a), y + (w + .24) * math.sin(a)) for a in np.linspace(0, math.pi, 7 if far else 13)]; m.poly([(x + w + .24, 0)] + rim + [(x - w - .24, 0)], z, '#ecd8b0'); m.poly([(x + w, 0)] + arc + [(x - w, 0)], z - .03, '#c88a48' if i % 2 else '#4a3a2c', .30 if i % 2 else 0)
+        if not far and i != 3: [m.box(x + s * (w + .62), 0, z - .30, .10, 2.4, .8, '#4a6a4c') for s in (-1, 1)]
+        i == 3 or (m.F(x - .55, x + .55, 3.98, 4.5, z - .02, '#34444c'), None)
+    m.lathe(0, 6.05, -.98, [(.62, 0), (.58, .05), (.01, .05)], 18, '#f4eedc', .25, axis=(0, 0, -1)); m.rod((0, 6.05, -1.06), (0, 6.42, -1.06), .03, .03, 4, '#23262a'); m.rod((0, 6.05, -1.06), (.26, 5.95, -1.06), .03, .03, 4, '#23262a'); m.box(0, 8.5, 1.8, 1.5, 1.5, 1.5, '#e2b888'); m.roof(-.75, .75, 1.05, 2.55, 10.0, .8, .25, rows=2)
+    for x in (-9.9, 9.9): m.box(x, 0, -1.6, 2.2, .55, .7, STONE); m.box(x, .5, -1.6, 1.9, .06, .45, '#4a6468')
+    return m
+@thing('bd_fountain', 9, 9, 1000, glow=[9, '#ffd8a0', .4, 1.4])
+def fountain(far):
+    """an old garden fountain: a round basin, a stem with two bowls, water running over their rims"""
+    m = M(30); n = 16 if far else 30; S = '#cfc4ac'; m.lathe(0, 0, 0, [(4.4, -.5), (4.4, .18), (3.9, .18), (3.8, .75), (4.0, .82), (4.0, .95), (3.45, .95), (3.4, .60), (.01, .60)], n, S); m.lathe(0, .62, 0, [(3.38, 0), (.01, .01)], n, '#50747c', .05, .9)
+    m.lathe(0, .6, 0, [(.7, 0), (.5, .3), (.34, 1.2), (.5, 1.5), (1.9, 1.95), (1.95, 2.08), (1.7, 2.06), (.3, 1.9), (.24, 2.8), (.95, 3.15), (.98, 3.25), (.2, 3.12), (.13, 3.6), (.02, 3.9)], n, S)
+    for r, y0, y1, k in ((1.92, 2.6, .7, 26), (.96, 3.8, 2.7, 16)):
+        for i in range(k if not far else k // 2): a = 6.283 * i / (k if not far else k // 2); m.rod((r * math.cos(a), y0, r * math.sin(a)), ((r + .28) * math.cos(a), y1, (r + .28) * math.sin(a)), .012, .03, 3, '#c4d8de')
+    return m
 @thing('bd_ruin', 24, 9, 1200)
 def ruin(far):
     """the old concrete steps where thousands once stood; now moss, young birches and leaves"""
@@ -98,7 +118,7 @@ def ruin(far):
             w = 24 / (4 if far else 8); x = -12 + w * (i + .5)
             if r > 5 and (i * 7 + r) % 5 == 0: continue
             q = float(R.uniform(.82, 1.08)); m.box(x, -.4, 1.05 * r + .5, w * .985, .42 * (r + 1) + .4, 1.06, tint(C, q)); m.quad((x + w / 2, .42 * (r + 1) + .012, 1.05 * r), (x - w / 2, .42 * (r + 1) + .012, 1.05 * r), (x - w / 2, .42 * (r + 1) + .012, 1.05 * r + .42), (x + w / 2, .42 * (r + 1) + .012, 1.05 * r + .42), tint(['#6a7434', '#8a6a34', '#a07a3c'][int(R.integers(3))], q))
-    m.quad((-12, 0, 8.9), (12, 0, 8.9), (12, 3.4, 8.9), (-12, 3.4, 8.9), tint(C, .8)); [m.box(x, 3.0, 8.4, .5, 2.6 + (x > 0) * 1.2, .5, tint(C, .9)) for x in (-11, -4, 4, 11)]; m.box(7.5, 6.7, 6.6, 9.5, .28, 4.6, tint(C, .95)); ivy(m, -12, 12, .2, 2.6, 0, 30 if far else 200, 11); return m
+    m.quad((-12, 0, 8.9), (12, 0, 8.9), (12, 3.4, 8.9), (-12, 3.4, 8.9), tint(C, .8)); [m.box(x, 3.0, 8.4, .5, 2.6 + (x > 0) * 1.2, .5, tint(C, .9)) for x in (-11, -4, 4, 11)]; m.box(7.5, 6.7, 6.6, 9.5, .28, 4.6, tint(C, .95)); ivy(m, -12, 12, .02, .38, 0, 14 if far else 60, 11); [ivy(m, x - 1.6, x + 1.6, .42 * r + .02, .42 * (r + 1) - .02, 1.05 * r - .03, 6 if far else 16, 12 + r) for r, x in ((1, -9), (2, -10), (3, -9.5), (1, 10), (2, 9.4), (4, -10.6), (3, 10.8))]; return m
 @thing('bd_hut', 4.4, 4.0, 900, glow=[10, '#ffc88c', .7, 4])
 def hut(far):
     """the timekeepers' cabin on four legs beside the banking, long shut; a swallow's flight above the rail"""

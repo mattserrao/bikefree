@@ -6,6 +6,7 @@ T = W.m
 def row(a, b, lat, every, kinds, sides='both', to=None, gap=.1, scale=1.0): return {'fromM': T(a), 'toM': T(b), 'lateralM': lat, **({'latToM': to} if to else {}), 'everyM': every, 'species': kinds, 'gap': gap, 'sides': sides, 'scale': scale}
 def apply(S, api):
     S['treeRows'] = [
+        row(6080, 7180, 15, 36, ['ginkgo0'], 'right', 23), row(8300, 9280, 15, 36, ['ginkgo0'], 'right', 23),      # (birches on the lawn inside the bankings, thin enough to see the wall through)
         # (where the wood closes over the road: big trees right at its edge, their crowns meeting over it)
         row(600, 850, 7.6, 17, ['redoak0', 'plane0', 'redoak1'], 'both', 10, scale=1.08), row(1460, 1640, 7.4, 19, ['redoak1', 'plane1'], 'left', 9, scale=1.1), row(1790, 2080, 7.4, 17, ['redoak0', 'redoak1', 'plane0'], 'both', 9.5, scale=1.1), row(3290, 3540, 7.4, 15, ['plane0', 'elm0', 'plane1'], 'both', 9.6, scale=1.08), row(7250, 7490, 7.4, 17, ['plane1', 'redoak0'], 'both', 9.6, scale=1.08), row(7990, 8180, 7.4, 16, ['redoak1', 'pinoak0', 'redoak0'], 'both', 9.4, scale=1.08),
         row(860, 1430, 9.6, 15, ['plane0', 'plane1'], 'right', 14), row(870, 1010, 11, 16, ['plane1', 'plane0'], 'left', 16), row(1290, 1450, 16, 15, ['plane0', 'plane1'], 'left', 24),

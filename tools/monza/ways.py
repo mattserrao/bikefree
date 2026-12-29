@@ -36,19 +36,21 @@ GAP = np.array([beside(m)[1] for m in LEFT])
 def straight():
     """the broad asphalt between the two lanes, as far as they lie near each other, and the strips outside them; the pit lane to the right"""
     up = -.015
-    for m0, m1, g0, g1 in zip(LEFT, LEFT[1:], GAP, GAP[1:]):
-        if max(g0, g1) > 19.5: continue
-        r0, r1 = beside(m0)[0], beside(m1)[0]; a, b, c, d = off(m0, 3.36), off(m1, 3.36), off(r1, -3.36), off(r0, -3.36); q = cell('fl', a)
-        q.look(UP, q.P(a, height(m0) + up), q.P(b, height(m1) + up), q.P(c, height(r1) + up), q.P(d, height(r0) + up), tint(TAR, (1.0, .97, 1.02)[int(m0 // 24) % 3]))
+    # (between the two lanes lies grass: the ground's own)
     grow = lambda a, b, w: (lambda m: 3.36 + w * max(0, min(1, (m - a) / 40, (b - m) / 40)))
-    a, b = T(9600), END + T(215); f = grow(a, b, 2.4); band('fl', a, b, lambda m: -3.36, lambda m: -f(m), up, up - .02, TAR, 4)
-    a, b = T(5400), T(5990); f = grow(a, b, 9.2); band('fl', a, b, lambda m: 3.36, lambda m: f(m), up, up - .02, tint(TAR, 1.04), 4)
+    a, b = T(9600), END + T(215); f = grow(a, b, 2.4); band('fl', a, b, lambda m: -3.36, lambda m: -f(m), up, up - .02, '#8f8878', 4)
+    a, b = T(5400), T(5990); f = grow(a, b, 9.2); band('fl', a, b, lambda m: 3.36, lambda m: f(m), up, up - .02, '#8f8878', 4)
     for m in np.arange(T(5440), T(5950), 12.0): band('rd', m, m + 6, 5.55, 5.69, .012, .012, '#d8d4c8', 6)      # the pit lane's line
 def paint():
     """edge lines out in the park, the start line and an old worn grid"""
     crown = lambda d: .02 - .012 * min(3.45, abs(d)); w = lambda a, b, d0, d1, col='#cfcabc', step=4, e=0: band('rd', a, b, d0, d1, crown(d0) + e, crown(d1) + e, col, step)
-    for a, b in ((0, T(6008)), (T(7238), T(8230)), (T(9336), END)):
+    for a, b in ((0, T(5978)), (T(7262), T(8200)), (T(9362), END)):
         for sd in (-1, 1): w(a, b, sd * 3.18, sd * 3.06)
+    R = np.random.default_rng(3)      # … and by the bankings they wear away in pieces
+    for a, b, k in ((T(5978), T(6004), 1), (T(7238), T(7262), -1), (T(8200), T(8226), 1), (T(9336), T(9362), -1)):
+        for sd in (-1, 1):
+            m = a
+            while m < b - .5: n = float(R.uniform(.5, 2.2)); e = (m - a) / (b - a); e = e if k > 0 else 1 - e; m + n < b and R.random() > .15 + .75 * e and w(m, m + n, sd * 3.18, sd * (3.06 + .06 * e), step=1); m += n + float(R.uniform(.1, .5))
     for k in range(2):
         for j in range(13): w(END - 1 + .5 * k, END - .5 + .5 * k, -3.25 + .5 * j, -2.75 + .5 * j, '#dcd8cc' if (j + k) % 2 else '#26282a', .5)
     for i, m in enumerate(np.arange(END - 7, END - 90, -8.0)): p, q = (.5, 2.7) if i % 2 else (-2.7, -.5); w(m - .16, m, p, q, '#b8b4a8', .16); [w(m - 1.5, m - .16, z, z + .12, '#b8b4a8', 1.4) for z in (p, q - .12)]
