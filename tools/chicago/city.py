@@ -223,7 +223,7 @@ def lay():
 
 
 def apply(S_, api):
-    T = S_['street'] = {'name': 'City houses', 'skin': {'k': 1, 'y0': 13, 'y1': 25, 'gold': 1}, 'shadow': {}, 'kit': 'models/chicago/city.json', 'kits': ['models/chicago/ways.json'], 'fade': .35, 'signals': False, 'roofs': False, 'zones': [], 'lamps': [], 'every': [], 'fences': [], 'cars': [], 'movers': [], 'items': []}; lay(); api['put'], api['beside'] = put, beside
+    T = S_['street'] = {'name': 'City houses', 'skin': {'k': 1, 'y0': 13, 'y1': 25, 'gold': 1}, 'shadow': {}, 'near': {'k': .65, 'fromM': 1400, 'toM': 2300}, 'order': True, 'seen': 'models/chicago/seen.json', 'kit': 'models/chicago/city.json', 'kits': ['models/chicago/ways.json'], 'fade': .35, 'signals': False, 'roofs': False, 'zones': [], 'lamps': [], 'every': [], 'fences': [], 'cars': [], 'movers': [], 'items': []}; lay(); api['put'], api['beside'] = put, beside
     for n, p in json.load(open(os.path.join(plan.ROOT, 'tools/chicago/pieces.json'))).items(): put(n, p, (0, 1), y=0)
     C = ways.TRACK; S_['cityBlocks']['roof'] = [{'path': [[*(round(float(v), 7) for v in plan.ll(*C.at(s))), round(C.h(s), 1)] for s in np.arange(ways.T_IN - 300, ways.T_OUT + 200, 18)], 'halfM': 4.4, 'softM': 7, 'dark': .52}]; LL = lambda p: [round(float(v), 7) for v in plan.ll(*p[:2])]
     for tr, o in [(sd * 2.1, k * 503 + (250 if sd < 0 else 0)) for sd in (1, -1) for k in range(8)]:      # trains on both tracks, one every few hundred metres

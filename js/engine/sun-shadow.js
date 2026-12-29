@@ -11,7 +11,8 @@ export function leanShadowMap(renderer, S) {
 const SHADE_M = 19;   // (how far from him a rider's shadow reaches under a low sun)
 /** renderer; light: a SunLight. where(): the eye's place (a jump draws both at once); facing(): the way it looks (turned by more than a degree: drawn too); every: how often the far map is drawn (frames), S.every after. */
 export function steadySunShadow(renderer, light, where, facing = null, every = 2) {
-  const S = light.shadow, both = S._viewportCount, base = S.updateMatrices, held = new THREE.Matrix4(), last = new THREE.Vector3(1e9, 0, 0), sun = new THREE.Vector3(), way = new THREE.Vector3(0, 9, 0); S.every ||= every; let n = 0, map = null, far = 0, w = 0, skip = false;
+  const S = light.shadow, both = S._viewportCount, base = S.updateMatrices, held = new THREE.Matrix4(), last = new THREE.Vector3(1e9, 0, 0), sun = new THREE.Vector3(), way = new THREE.Vector3(0, 9, 0); S.every ||= every; let n = 0, map = null, far = 0, w = 0, skip = false, idle = 0;      // (S.rest: both maps drawn only every so many frames, where the light is too weak to show it: routes.js shade.rest)
+ 
   if (both !== 2 || !S._matrices?.[1]) return S;
   // (three asks how many maps to draw, then where they lie; the lights ask too, later, and always have both)
   // (S.only: a list of things, the only ones whose shadows can be seen where the eye is now — under a roof; null: the whole scene's)
@@ -19,7 +20,7 @@ export function steadySunShadow(renderer, light, where, facing = null, every = 2
   // (S.near: groups whose shadow, when they are close, falls wholly in the near map: they are left out of the far one. Its lit part begins where the near one starts to fade.)
   // (S.small: things too small for their shadow to be seen out there: left out of the far map; lessShade below)
   const view = S.getViewport, hid = []; S.getViewport = function (i) { if (drawing && S.small) { for (const o of hid) o.castShadow = true; hid.length = 0; for (const o of i ? S.small : S.farOnly) if (o.castShadow) { o.castShadow = false; hid.push(o); } const eye = where(), out = (i ? S.camera.far : S._cascadeData[0].z) + 70; for (const [o, c, r] of S.wide || []) if (o.castShadow && eye.distanceTo(c) - r > out) { o.castShadow = false; hid.push(o); } } if (drawing && i === 1 && S.near) { const reach = S._cascadeData[0].z - SHADE_M, p = where(); for (const g of S.near) if (g.visible && g.position.distanceTo(p) < reach) g.traverse((o) => { if (o.castShadow) { o.castShadow = false; hid.push(o); } }); } return view.call(S, i); };
-  let drawing = false; SM.render = function (lights, scene, camera) { if (!S.map && SM.enabled && SM.type === THREE.PCFShadowMap) leanShadowMap(renderer, S); drawing = true; try { if (S.only) few.children = S.only; return draw.call(SM, lights, S.only ? few : scene, camera); } finally { drawing = false; for (const o of hid) o.castShadow = true; hid.length = 0; } };
+  let drawing = false; SM.render = function (lights, scene, camera) { if (S.rest > 1 && S.map && S.map === map && w === S.map.width && !S.redraw && ++idle % S.rest && where().distanceToSquared(last) < 9) return; if (!S.map && SM.enabled && SM.type === THREE.PCFShadowMap) leanShadowMap(renderer, S); drawing = true; try { if (S.only) few.children = S.only; return draw.call(SM, lights, S.only ? few : scene, camera); } finally { drawing = false; for (const o of hid) o.castShadow = true; hid.length = 0; } };
   S.getViewportCount = () => {
     if (!drawing) return both;
     const p = where(), d = facing?.(), same = S.map && S.map === map && S.camera.far === far && S.map.width === w && sun.equals(light.position) && p.distanceToSquared(last) < 9 && !S.redraw && (S.every < 3 || !d || way.dot(d) > .99985); n = same ? n + 1 : 0; skip = same && n % S.every !== 0;
