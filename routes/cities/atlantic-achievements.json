@@ -21,22 +21,22 @@
    {
     "id": "hulvag",
     "name": "Hulvågbrua",
-    "lat": 63.015708,
-    "lon": 7.342445,
+    "lat": 63.015007,
+    "lon": 7.343387,
     "r": 60
    },
    {
     "id": "storseis",
     "name": "Storseisundbrua",
-    "lat": 63.016545,
-    "lon": 7.354893,
+    "lat": 63.020628,
+    "lon": 7.344935,
     "r": 60
    },
    {
     "id": "geitoy",
     "name": "Geitøybrua",
-    "lat": 63.02029,
-    "lon": 7.384191,
+    "lat": 63.026318,
+    "lon": 7.366732,
     "r": 60
    }
   ],
@@ -44,8 +44,8 @@
    {
     "id": "finish",
     "name": "Finish, Averøy",
-    "lat": 63.012846,
-    "lon": 7.418645,
+    "lat": 63.020734,
+    "lon": 7.356431,
     "r": 40
    }
   ]

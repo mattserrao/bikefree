@@ -121,7 +121,7 @@ SIGHTS = {
     'haleakala': [g('The summit', 20.7098, -156.2533, 3055, w=600)],
     'trollstigen': [g('Stigfossen', 62.453, 7.672, h=240, w=60, minDeg=4), g('Bispen', 62.462, 7.64, 1462, w=1200)],
     'dalsnibba': [g('Dalsnibba', 62.0447, 7.2722, 1476, w=1500)],
-    'atlantic': [g('Storseisundet Bridge', 63.017, 7.355, h=23, w=260, minDeg=3)],
+    'atlantic': [g('Storseisundet Bridge', 63.020586, 7.34497, h=23, w=260, minDeg=3)],
     'lofoten': [g('Olstind', 67.948, 13.141, 674, w=800), g('Reinebringen', 67.93, 13.07, 448, w=1000)],
     'aoraki': [g('Aoraki / Mount Cook', -43.5950, 170.1418, 3724, w=4000), g('Mount Sefton', -43.67, 170.05, 3151, w=3000)],
     'crownrange': [g('The Remarkables', -45.05, 168.81, 2319, w=6000)],
