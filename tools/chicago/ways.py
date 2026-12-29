@@ -105,13 +105,13 @@ def railway():
     # three stretches of their own: pennants over Van Buren Street, strings of bulbs over Wabash Avenue
     PEN = ['#c8463a', '#f4efe0', '#22466a', '#e2a63c', '#3f8a7a']
     for m in np.arange(VANBUREN + 40, WABASH - 30, 12.4):
-        c = cell(k, at(m)); r, u = rd.right(m), way(m); y = height(m) + 5.15; N = 13
+        c = cell(k, at(m)); r, u = rd.right(m), way(m); y = height(m) + 5.32; N = 13
         for j in range(N):
             d = -5.4 + 10.8 * (j + .5) / N; yy = y - .28 * (1 - (d / 5.4) ** 2); p = off(m, d); A, B, T_ = c.P(p - r * .3, yy), c.P(p + r * .3, yy), c.P(p, yy - .62); col = PEN[j % 5]
             for w in (1, -1): c.look(E3(u * w), A, B, T_, T_, col, .12, far=False)
     for i, m in enumerate(np.arange(WABASH + 26, LAKE - 20, 6.2)):
         z0, z1 = (-5.2, 5.2) if i % 2 else (5.2, -5.2)
-        for j in range(9): t = (j + .5) / 9; mm = m + 6.2 * t; p = off(mm, z0 + (z1 - z0) * t); c = cell(k, p); c.slab(p, way(mm), height(mm) + 5.0 - .5 * math.sin(math.pi * t) + .12, .17, .2, .17, ('#ffe0a0', '#ffca70', '#fff0d0')[j % 3], glow=1, far=j % 2 == 0)
+        for j in range(9): t = (j + .5) / 9; mm = m + 6.2 * t; p = off(mm, z0 + (z1 - z0) * t); c = cell(k, p); c.slab(p, way(mm), height(mm) + 5.0 - .3 * math.sin(math.pi * t) + .12, .17, .2, .17, ('#ffe0a0', '#ffca70', '#fff0d0')[j % 3], glow=1, far=j % 2 == 0)
     print('  railway', round(S1 - S0), 'm, posts', n)
 
 
@@ -315,6 +315,7 @@ def _on():
     for m, L in ((5326, 420), (6150, 520), (9143, 330), (9762, 118), (10744, 96), (13606, 300), (13956, 360), (14278, 420), (16098, 520)):
         u = way(m - 26); u = np.array((round(u[0]), round(u[1])), float) if max(abs(u)) > .985 else u; p = at(m - 4) + u * 10; q = p + u * L; ON.append((tuple(p), tuple(q)))
 _on()
+PAST = (tuple(at(END - 1.5)), tuple(at(END - 1.5) + way(END - 1) * 170))      # and past the finish line the drive runs on through the park
 def onward():
     """those streets themselves: asphalt, a yellow line, kerbs and pavements"""
     for p, q in ON:
@@ -324,9 +325,21 @@ def onward():
             e = 0 if m > 14 else .03; band('on', C, m, m + 8, -4.6, 4.6, .02 - e, .02 - e, '#4b4a4d', step=8); band('on', C, m, m + 8, -.16, .16, .05, .05, '#d8a83e', step=8, far=False)
             for sd in (-1, 1): band('on', C, m, m + 8, sd * 4.6, sd * 9, .17, .17, '#a9a69e', step=8); band('on', C, m, m + 8, sd * 4.6, sd * 4.6, -.1, .18, '#c9c6bc', want=side(C, -sd), step=8)
 
+    C = Walk(*PAST); z = lambda m: max(land.ground(*C.at(m)) + .12, height(END - 1) - .02 - .012 * m); q = dict(step=6)
+    band('pk', C, 0, 168, -5.6, 5.6, z, z, '#4b4a4d', **q)
+    for sd in (-1, 1): band('pk', C, 0, 168, sd * 5.6, sd * 9, lambda m: z(m) + .15, lambda m: z(m) + .15, '#a9a69e', **q); band('pk', C, 0, 168, sd * 5.6, sd * 5.6, lambda m: z(m) - .1, lambda m: z(m) + .16, '#c9c6bc', want=side(C, -sd), **q); band('pk', C, 0, 168, sd * 9, sd * 9, lambda m: z(m) - .8, lambda m: z(m) + .15, '#a9a69e', want=side(C, sd), **q)
+
+
+
+def lines():
+    """lane lines on the wide roads: the Drive and Michigan Avenue"""
+    for a, b, ds in ((150, 4630, (-4.1, 4.1)), (4870, OFF - 60, (-4.1, 4.1)), (14800, 15430, (-3.9, 3.9)), (15570, 16080, (-3.9, 3.9))):
+        for d in ds:
+            for m in np.arange(a, b, 11.0): band('on', Ride, m, m + 3.4, d - .08, d + .08, .035, .035, '#d9d4c4', step=3.4)
+
 
 def build(only=None):
-    for f in (railway, stations, lower, crossing, bridges, quays, park, onward):
+    for f in (lines, railway, stations, lower, crossing, bridges, quays, park, onward):
         if only is None or f.__name__ in only: f()
     A = {}
     for k, p in pieces.items(): name = f'{k[0]}{k[1]}_{k[2]}'.replace('-', 'n'); A[name] = (p.m[False], p.m[True])

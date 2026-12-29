@@ -165,6 +165,8 @@ def lay():
         e = p - f * 8.2 - u * (W / 2 + .1); see = LineString([tuple(e - u * 3.6), tuple(e - u * 11)]).buffer(3)
         if any(Fp[i].intersects(see) for i in Tr.query(see)): continue
         put(f"gs_{n['painted'] % 4}", e, -u, q['y'] + 6.4); n['painted'] += 1; last = m
+    C = ways.Walk(*ways.PAST)      # the drive past the line: lamps, flowers
+    for i, m in enumerate(np.arange(16, 166, 21)): [put('st_lamp' if i % 2 == 0 else 'st_planter', C.off(m, sd * (6.6 if i % 2 == 0 else 7.6)), C.u, height(END - 1) + .12 - .012 * m) for sd in (-1, 1)]
     # ---- the finds
     beside('fd_bass', 8380, front(8380, 1) - 1.5); beside('fd_bench', 9320, -(front(9320, -1) - 1.3)); beside('fd_door', 10398, front(10398, 1) - .6)
     m = 12348; put('fd_heron', off(m, ways.bank(m) + 2.2), way(m), 0)
