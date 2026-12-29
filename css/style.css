@@ -2089,3 +2089,25 @@ dialog.dev-dlg { width: min(430px, calc(100vw - 28px)); border-radius: 22px; } .
 }
 @media (min-width: 601px) and (max-width: 900px) and (min-height: 501px) { .hud-tr .tr-main { min-width: 0; } .hud-tr .tr-main b, .hud-tr .tr-row b { font-size: 24px; } }
 @media (min-width: 601px) and (max-width: 900px) { .hud-tr #hRow1Box { display: none; } }   /* (a tablet upright, a phone on its side: a workout's next step makes way) */
+
+/* [home on a computer, 29 Dec 2026] (owner: "Preserve the same UI padding on the main menu. Preserve the same UI details") home, the
+   rider page and Workouts in the Routes and Races screens' own frame: the 1176 px column, their header, the globe's and the
+   tours' corners and gaps, their headings, arrows and cards. A phone keeps its picture from edge to edge. */
+@media (min-width: 641px) {
+  .setup { --g: 0px; }
+  .setup:is([data-view="home"], [data-view="rider"], [data-view="workouts"]) { max-width: 1240px; padding: 0 32px 56px; }
+  .setup[data-view="home"] > header { position: relative; height: auto; margin: 0; padding: 10px 0; background: none; box-shadow: none; transition: none; }
+  .h-hero { height: clamp(340px, min(62vh, calc(100dvh - var(--tile) - 146px)), 660px); min-height: 0; margin-top: 4px; border-radius: 18px; overflow: hidden; isolation: isolate; }
+  .td-say { left: 28px; right: 28px; bottom: 54px; } .td-say .td-t { font-size: clamp(34px, 4vw, 54px); } .td-open:focus-visible { border-radius: 18px; }
+  .hub-modes { gap: 16px; margin-top: 16px; } .hub-mode { border-radius: 16px; box-shadow: 0 1px 2px rgba(0,0,0,.06), 0 4px 14px rgba(0,0,0,.06); } .hub-mode b { left: 20px; bottom: 16px; font-size: 30px; }
+  .h-sec, #homeRows > .h-sec:first-child { margin-top: 22px; } .hub .h-top { padding: 0; } .h-top { gap: 12px; min-height: 38px; margin-bottom: 10px; } .h-top h2 { font-size: 21px; } .h-top small { font-size: 14px; }
+  .h-top [data-by] { width: 38px; height: 38px; border: 1px solid var(--line); background: var(--surface); } .h-top [data-by] + [data-by] { margin-left: -6px; } .h-top [data-by]:disabled { opacity: .35; } .h-top [data-by] .ic { width: 16px; height: 16px; }
+  .h-row, .hub .h-row { gap: 16px; padding: 4px 4px 18px; margin: 0 -4px; scroll-padding: 0 4px; }
+  .h-card, .wv-card { flex: 0 0 250px; border-radius: 16px; overflow: hidden; background: var(--surface); padding-bottom: 13px; box-shadow: 0 1px 2px rgba(0,0,0,.06), 0 4px 14px rgba(0,0,0,.06); transition: transform .18s, box-shadow .18s; }
+  .h-card:hover:not(:disabled), .wv-card:hover:not(:disabled) { background: var(--surface); transform: translateY(-3px); box-shadow: 0 2px 4px rgba(0,0,0,.08), 0 10px 26px rgba(0,0,0,.14); }
+  .h-card img, .h-card canvas, .h-nopic { border-radius: 0; margin-bottom: 11px; } .h-card b, .h-card small, .wv-card b, .wv-card small { padding: 0 14px; } .h-card small { font-size: 13.5px; }
+  .h-book { border-radius: 16px; } .h-paper { border-radius: 8px; }
+  .hub-kit-pic, #hubKit, #hubAch { border-radius: 16px; } .rider-view { gap: 34px; } .rd-two { gap: 32px; }
+  .wv-list { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; margin-top: 8px; } .wv-ch, .wv-card:hover .wv-ch { border-radius: 0; background: var(--inset); } .wv-card b { font-size: 19px; } .wv-card small { font-size: 14px; }
+}
+@media (min-width: 641px) and (prefers-reduced-motion: reduce) { .h-card, .wv-card { transition: none; } }
