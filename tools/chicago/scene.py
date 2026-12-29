@@ -18,7 +18,7 @@ def dress(S):
     S['road'] = {'markings': 'us', 'surface': 'fresh', 'one': 1, 'summer': 1, 'wear': .82, 'damp': [[0, 0], [m(RAMP), 0], [m(FOOT), .75], [m(STATE1), .7], [m(WACKER2), .55], [m(MICH), .4], [E, .35]], 'zones': [{'fromM': 0, 'toM': E, 'surface': 'fresh', 'tone': 1.0, 'warm': 0, 'edges': False, 'centre': 0}]}
     S['paving'] = [{'fromM': a, 'toM': b, 'reachM': 12, 'color': '#a9a69e', 'pattern': 'plain', 'cellM': 5, 'mesh': False} for a, b in ((m(OFF + 20), E),)]
     S['cityBlocks'] = {'dusk': .3, 'streetLight': 1, 'live': True, 'zones': [], 'areas': [], 'lightHighM': [0, 40]}
-    S['placeLodM'] = [105, 600]; S['keepClear'] = True; S['viewLanes'] = [{'fromM': 0, 'toM': E, 'widthM': 40}]; S['place'] = []; S['boards'] = []; S['streetFurniture'] = False; S['noGantryM'] = []
+    S['placeLodM'] = [105, 600]; S['keepClear'] = True; S['viewLanes'] = [{'fromM': 0, 'toM': E, 'widthM': 40}]; S['place'] = []; S['boards'] = []; S['streetFurniture'] = False; S['noGantryM'] = [2880, 15500]
     S['qcAccept'] = [{'check': c, 'fromM': 0, 'toM': E, 'why': 'a city drawn by hand: bridges, river walls, the lower road and the street above it are models (tools/chicago/), looked at from the saddle and from above'} for c in ('verge-step', 'verge-wall', 'mesh-coarse', 'road-floating')] + [{'check': 'road-buried', 'fromM': 11600, 'toM': 11760, 'why': 'Michigan Avenue lies over the lower road here; the floor is a model, looked at from the saddle'}]
     from region_kit import sight
     S['sights'] = [sight(n, *(round(float(v), 6) for v in plan.ll(*p)), topM=t, wideM=w) for n, p, t, w in (('The Meridian Tower', HERO, 300, 40), ('Buckingham Fountain', plan.FOUNTAIN, 45, 86), ('The bridge at Michigan Avenue', plan.at(MBRIDGE), 20, 60))]

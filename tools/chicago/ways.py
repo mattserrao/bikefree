@@ -283,7 +283,7 @@ def quays():
                     Q = lambda p, e, h: c.P(p + o * e, h); n += 1
                     c.look(w, Q(a_, 0, -1.5), Q(b_, 0, -1.5), Q(b_, 0, .45), Q(a_, 0, .45), '#4f5a50'); c.look(w, Q(a_, 0, .45), Q(b_, 0, .45), Q(b_, 0, t1 - .35), Q(a_, 0, t0 - .35), LIME2); c.look(w, Q(a_, .16, t0 - .38), Q(b_, .16, t1 - .38), Q(b_, .16, t1), Q(a_, .16, t0), LIME); c.look(UP, Q(a_, .16, t0), Q(b_, .16, t1), Q(b_, -1.3, t1), Q(a_, -1.3, t0), LIME)
                     if up and ROAD.distance(mid) > 9.2:      # the river walk goes right up to the wall, an iron rail on it
-                        c.look(UP, Q(a_, -1.2, t0 - .03), Q(b_, -1.2, t1 - .03), Q(b_, -6, t1 - .03), Q(a_, -6, t0 - .03), '#a09a8c'); L_ = math.dist(a, b); k_ = max(1, round(L_ / 2.6))
+                        c.look(UP, Q(a_, -1.2, t0 - .03), Q(b_, -1.2, t1 - .03), Q(b_, -max(1.4, d - 8.9), t1 - .03), Q(a_, -max(1.4, d - 8.9), t0 - .03), '#a09a8c'); L_ = math.dist(a, b); k_ = max(1, round(L_ / 2.6))
                         for y_ in (.52, 1.0): c.look(-np.array(w), Q(a_, -.3, t0 + y_), Q(b_, -.3, t1 + y_), Q(b_, -.3, t1 + y_ + .07), Q(a_, -.3, t0 + y_ + .07), '#33413a'); c.look(w, Q(a_, -.24, t0 + y_), Q(b_, -.24, t1 + y_), Q(b_, -.24, t1 + y_ + .07), Q(a_, -.24, t0 + y_ + .07), '#33413a')
                         for i_ in range(k_): q_ = a_ + (b_ - a_) * i_ / k_ - o * .27; c.slab(q_, u, t0 + (t1 - t0) * i_ / k_, .09, 1.1, .09, '#33413a', far=False)
                     if kd == 'r' and not up and ROAD.distance(mid) > 9.5 and low_.distance(mid) > 24:      # a paved quay along the wall, so that no lawn hangs over it
@@ -315,7 +315,7 @@ def _on():
     for m, L in ((5326, 420), (6150, 520), (9143, 330), (9762, 118), (10744, 96), (13606, 300), (13956, 360), (14278, 420), (16098, 520)):
         u = way(m - 26); u = np.array((round(u[0]), round(u[1])), float) if max(abs(u)) > .985 else u; p = at(m - 4) + u * 10; q = p + u * L; ON.append((tuple(p), tuple(q)))
 _on()
-PAST = (tuple(at(END - 1.5)), tuple(at(END - 1.5) + way(END - 1) * 170))      # and past the finish line the drive runs on through the park
+PAST = (tuple(at(END - 1) - way(END - 1) * 13), tuple(at(END - 1) + way(END - 1) * 170))      # and past the finish line the drive runs on through the park
 def onward():
     """those streets themselves: asphalt, a yellow line, kerbs and pavements"""
     for p, q in ON:
@@ -325,8 +325,8 @@ def onward():
             e = 0 if m > 14 else .03; band('on', C, m, m + 8, -4.6, 4.6, .02 - e, .02 - e, '#4b4a4d', step=8); band('on', C, m, m + 8, -.16, .16, .05, .05, '#d8a83e', step=8, far=False)
             for sd in (-1, 1): band('on', C, m, m + 8, sd * 4.6, sd * 9, .17, .17, '#a9a69e', step=8); band('on', C, m, m + 8, sd * 4.6, sd * 4.6, -.1, .18, '#c9c6bc', want=side(C, -sd), step=8)
 
-    C = Walk(*PAST); z = lambda m: max(land.ground(*C.at(m)) + .12, height(END - 1) - .02 - .012 * m); q = dict(step=6)
-    band('pk', C, 0, 168, -5.6, 5.6, z, z, '#4b4a4d', **q)
+    C = Walk(*PAST); z = lambda m: max(land.ground(*C.at(m)) + .12, height(END - 1) + .035 - .012 * max(0, m - 13)); q = dict(step=6)
+    band('pk', C, 0, 181, lambda m: -max(5.6, 7.4 - m * .1), lambda m: max(5.6, 7.4 - m * .1), z, z, '#4b4a4d', **q)
     for sd in (-1, 1): band('pk', C, 0, 168, sd * 5.6, sd * 9, lambda m: z(m) + .15, lambda m: z(m) + .15, '#a9a69e', **q); band('pk', C, 0, 168, sd * 5.6, sd * 5.6, lambda m: z(m) - .1, lambda m: z(m) + .16, '#c9c6bc', want=side(C, -sd), **q); band('pk', C, 0, 168, sd * 9, sd * 9, lambda m: z(m) - .8, lambda m: z(m) + .15, '#a9a69e', want=side(C, sd), **q)
 
 
@@ -338,7 +338,7 @@ def beach():
     g = SAND; P_ = pr(g); x0, y0, x1, y1 = g.bounds; h = lambda x, y: max(land.ground(x, y) + .17, -.5); k = 6
     for x in np.arange(x0, x1, k):
         for y in np.arange(y0, y1, k):
-            if P_.contains(Point(x + k / 2, y + k / 2)): c = cell('sa', (x, y)); c.look(UP, c.P((x, y), h(x, y)), c.P((x + k, y), h(x + k, y)), c.P((x + k, y + k), h(x + k, y + k)), c.P((x, y + k), h(x, y + k)), ('#e6d3a2', '#e2cd9a', '#ead9ac')[int(x // k * 7 + y // k * 3) % 3])
+            if P_.contains(Point(x + k / 2, y + k / 2)): c = cell('sa', (x, y)); c.look(UP, c.P((x, y), h(x, y)), c.P((x + k, y), h(x + k, y)), c.P((x + k, y + k), h(x + k, y + k)), c.P((x, y + k), h(x, y + k)), '#e6d3a2')
 
 
 def lines():

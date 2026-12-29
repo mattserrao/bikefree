@@ -14,7 +14,7 @@ def stage(m, x0, x1, z0, z1, y0, y1, bay, fh, p, col, far, pier=.0, glass=PANE, 
         for i in range(n):
             u = -L / 2 + w * (i + .5)
             for j in rows:
-                g = P_(m, p); c = tint(lamp, .8 + .35 * m.R.random()) if g else tint(glass, .8 + .4 * m.R.random()); a, b = y0 + fh * j + fh * .22, y0 + fh * min(nf, j + k) - fh * .18; q = w * .31; o = .06
+                g = P_(m, p * (.6 if far else 1)); c = tint(lamp, .8 + .35 * m.R.random()) if g else tint(glass, .8 + .4 * m.R.random()); c = c if not far else (rgb(c) if isinstance(c, str) else np.array(c)) * .55 + (rgb(col) if isinstance(col, str) else np.array(col)) * .45; a, b = y0 + fh * j + fh * .22, y0 + fh * min(nf, j + k) - fh * .18; q = w * .31; o = .06
                 if sz: z = (z0 - o) if sz < 0 else (z1 + o); X = (x0 + x1) / 2; A = [(X + u + q, a, z), (X + u - q, a, z), (X + u - q, b, z), (X + u + q, b, z)]
                 else: x = (x0 - o) if sx < 0 else (x1 + o); Z = (z0 + z1) / 2; A = [(x, a, Z + u - q), (x, a, Z + u + q), (x, b, Z + u + q), (x, b, Z + u - q)]
                 if (sz > 0) or (sx > 0): A = [A[1], A[0], A[3], A[2]]
@@ -90,7 +90,10 @@ def theatre(far):
     y = 5.0; m.box(0, y, -3.6, 21, 2.7, 6.4, '#7c1f24'); m.box(0, y - .06, -3.6, 21.2, .1, 6.6, '#f0c070', glow=.6); m.box(0, y + 2.6, -3.6, 21.4, .24, 6.8, GOLD, glow=.4)
     m.F(-9.6, 9.6, y + .35, y + 2.3, -6.86, '#f3e2b8', .6); far or (_words(m, 'TONIGHT', -4.6, y + 1.45, -6.9, .55, 8, '#a82026'), _words(m, 'LAKE TO FOUNTAIN', 0, y + .55, -6.9, .72, 18, '#22262c'), _words(m, 'SOLD OUT', 5.0, y + 1.45, -6.9, .55, 8, '#a82026'))
     for i in range(0 if far else 44): x = -10.4 + i * 20.8 / 43; [m.box(x, yy, -6.95, .16, .16, .1, '#fff0b8', glow=1) for yy in (y + .1, y + 2.42)]
-    for s in (-1, 1): m.box(s * 10.62, y + .35, -3.6, .06, 1.95, 5.8, '#f3e2b8', glow=.6)
+    for s in (-1, 1):      # the canopy's ends, read by whoever comes along the street
+        m.box(s * 10.62, y + .35, -3.6, .06, 1.95, 5.8, '#f3e2b8', glow=.5)
+        if not far:
+            for t, yy, h, w, c_ in (('STARLING', y + 1.12, .78, 5.2, '#a82026'), ('TONIGHT', y + .5, .42, 3.4, '#22262c')): k = len(m.V); _words(m, t, 0, 0, 0, h, w, c_); [_turn(m, j, s, s * 10.68, yy, -3.6) for j in range(k, len(m.V))]
     bx = -12.4; m.box(bx, 9, -2.1, .9, 19.5, 3.4, '#7c1f24'); m.box(bx, 28.4, -2.1, 1.3, 1.0, 4.0, GOLD, glow=.5); m.box(bx, 8.4, -2.1, 1.3, .8, 4.0, GOLD, glow=.5)
     for i, ch in enumerate('STARLING'):      # the blade: read from both ways along the street
         yy = 25.9 - 2.25 * i
@@ -129,7 +132,7 @@ def painted(kind):
             T('PIANOS', 0, 7.2, 1.8, 10, hot); T('OLD AND NEW', 0, 1.1, 1.2, 9.6, ink)
         else:
             disc(2.6, 6.4, 1.5, hot, -.05); [m.poly([(-W / 2 + .28 + 2.37 * i, 2.9), (-W / 2 + .28 + 2.37 * i + 1.18, 3.5), (-W / 2 + .28 + 2.37 * (i + 1), 2.9), (-W / 2 + .28 + 2.37 * (i + 1), 2.3), (-W / 2 + .28 + 2.37 * i, 2.3)], -.05, '#8ac4b4', .1) for i in range(5)]
-            m.poly([(-3.4, 3.7), (-1.0, 3.7), (-1.0, 8.6)], -.06, ink, .12); m.poly([(-.7, 3.7), (1.0, 3.7), (-.7, 7.6)], -.06, ink, .12); m.poly([(-3.8, 3.5), (1.4, 3.5), (.7, 2.7), (-3.0, 2.7)], -.08, '#7a3a2a', .1); T('RIDE ON', 0, .7, 1.4, 8.4, ink)
+            m.poly([(-3.4, 3.7), (-1.0, 3.7), (-1.0, 8.6)], -.06, ink, .12); m.poly([(-.7, 3.7), (1.0, 3.7), (-.7, 7.6)], -.06, ink, .12); m.poly([(-3.8, 3.5), (1.4, 3.5), (.7, 2.7), (-3.0, 2.7)], -.08, '#7a3a2a', .1); T('SET SAIL', 0, .7, 1.4, 9.0, ink)
         return m
     return f
 for i in range(4): thing(f'gs_{i}', 12.4, .2, 900)(painted(i))
@@ -164,7 +167,7 @@ def museum(far):
     for x in [s * (19 + 5.6 * i) for s in (-1, 1) for i in range(5)]: pane(m, x - 1.7, x + 1.7, 2.6, 7.2, 1.98, .5, far, tint(c, 1.08), 1); m.F(x - 2, x + 2, 9, 12.4, 1.93, tint(c, .88))
     for i in range(9): m.box(0, 2.0 - .25 * i, -3.4 - .55 * i, 34, .25, 1.1, LIME)
     for s in (-1, 1): m.box(s * 21, 0, -4.6, 3.4, 2.5, 6.4, LIME); _lion(m, s * 21, 2.5, -4.6, far)
-    ys = [2.6, 8.6]; [flank_z(m, s, 2, 40, 48, ys, 3.6, 6, .4) for s in (-1, 1)]; rear(m, 96, 42, ys, 3.4, 14, .3); m.flood(.16, 26); return m
+    ys = [2.6, 8.6]; [flank_z(m, s, 2, 40, 48, ys, 3.6, 6, .4) for s in (-1, 1)]; rear(m, 96, 42, ys, 3.4, 14, .3); u = tint(c, .72); [m.quad((x0, y, z0), (x1, y, z0), (x1, y, z1), (x0, y, z1), u, both=True) for x0, x1, y, z0, z1 in ((-49, 49, 14.38, 1, 43), (-16, 16, 17.78, -4, 4))]; m.box(0, 13.4, 22, 97, 1.0, 41, tint(c, 1.02)); m.flood(.16, 26); return m
 def _lion(m, x, y, z, far):
     c, d = '#5f8a78', '#4f7566'; m.lathe(x, y + 1.55, z + 1.9, [(.05, 0), (.62, .3), (.74, 1.4), (.62, 2.5), (.75, 3.3), (.6, 3.9), (.1, 4.2)], 6 if far else 11, c, axis=(0, .06, -1)); m.ball(x, y + 2.35, z - 2.1, .95, d, 7 if far else 12); m.ball(x, y + 2.45, z - 2.65, .62, c, 7 if far else 10); m.box(x, y + 2.05, z - 3.2, .5, .42, .5, c)
     [m.lathe(x + a, y, z + b, [(.27, 0), (.22, .3), (.2, .9), (.34, 1.7)], 5 if far else 8, c) for a in (-.42, .42) for b in (-1.7, 1.4)]; far or (m.rod((x, y + 1.8, z + 2.2), (x + .2, y + .9, z + 3.1), .12, .08, 5, c), m.ball(x + .2, y + .8, z + 3.1, .2, d, 6), [m.ball(x + s * .5, y + 3.05, z - 2.3, .17, c, 6) for s in (-1, 1)])
@@ -285,11 +288,12 @@ thing('bt_eight', reach=420)(eight)
 # ---- the leaves of the bridges: they hinge at the origin and reach out along -z; the ride's road lies on one of them
 def leaf(L, W, road_, col='#7a4636', deep=3.4):
     def f(far):
-        m = V(121); w = W / 2; m.quad((-w, .16, 2), (w, .16, 2), (w, .16, -L), (-w, .16, -L), '#3d3c40'); m.quad((w, -.5, 2), (-w, -.5, 2), (-w, -.5, -L), (w, -.5, -L), '#4a342a')
+        m = V(121); w = W / 2; m.quad((-w, .16, 2), (w, .16, 2), (w, .16, -L), (-w, .16, -L), '#4c4a50'); m.quad((w, -.5, 2), (-w, -.5, 2), (-w, -.5, -L), (w, -.5, -L), '#4a342a')
         m.F(-w, w, -.5, .16, -L, tint(col, 1.2))
+        for z in np.arange(-3, -L + 1, -3.1): m.quad((-w + 2.7, .172, z), (w - 2.7, .172, z), (w - 2.7, .172, z - .16), (-w + 2.7, .172, z - .16), '#6a6870')      # steel ribs across the deck: it reads as a road when it stands on end
         for x in (-.25, .25): m.quad((x - .07, .175, 1), (x + .07, .175, 1), (x + .07, .175, -L + .5), (x - .07, .175, -L + .5), '#e2b04a')
         for s in (-1, 1):
-            x = s * (w + .5); m.box(s * (w - 1.3), .16, -L / 2 + 1, 2.6, .16, L + 2, '#a8957c'); m.box(x, -.3, -L / 2 + 1, .5, .7, L + 2, col); H = lambda t: 1.0 + deep * (1 - t) ** 1.5; n = 5 if far else 9
+            x = s * (w + .5); m.box(s * (w - 1.3), .16, -L / 2 + 1, 2.6, .16, L + 2, '#96938c'); m.box(s * (w - 2.66), .16, -L / 2 + 1, .14, .2, L + 2, '#d6d2c6'); m.box(x, -.3, -L / 2 + 1, .5, .7, L + 2, col); H = lambda t: 1.0 + deep * (1 - t) ** 1.5; n = 5 if far else 9
             for i in range(n):
                 a, b = i / n, (i + 1) / n; z0, z1 = 1 - a * (L + 1), 1 - b * (L + 1); m.quad((x, .4 + H(a) - .4, z0), (x, .4 + H(a), z0), (x, .4 + H(b), z1), (x, .4 + H(b) - .4, z1), col, both=True); m.quad((x - .25, .4 + H(a), z0), (x - .25, .4 + H(b), z1), (x + .25, .4 + H(b), z1), (x + .25, .4 + H(a), z0), tint(col, 1.1), both=True); m.box(x, .3, z0, .34, H(a), .34, col)
                 far or m.quad((x, .4, z0), (x, .8, z0), (x, .4 + H(b), z1), (x, H(b), z1), tint(col, 1.06), both=True)
@@ -297,7 +301,7 @@ def leaf(L, W, road_, col='#7a4636', deep=3.4):
             for z in np.linspace(-1, -L + 1, 4 if far else 8): m.box(0, -1.2, z, W, .7, .4, col)
         return m
     return f
-thing('br_leaf', reach=2200)(leaf(41.2, 15, False)); thing('br_home', reach=2200)(leaf(49.7, 14.5, True, deep=4.2))
+thing('br_leaf', reach=2200)(leaf(41.2, 15, False)); thing('br_home', reach=2200)(leaf(50.05, 14.5, True, deep=4.2))
 def pierhouse(far):
     """a bridge keeper's tower, stone below, copper above, a lit room all round"""
     m = V(122); m.box(0, -12, 0, 6.4, 13, 6.4, LIME2); m.box(0, 1, 0, 5.6, 5.4, 5.6, LIME); m.box(0, 3.1, 0, 5.72, 2.4, 3.6, '#d8a052', glow=.34); m.box(0, 3.1, 0, 3.6, 2.4, 5.72, '#d8a052', glow=.34); m.box(0, 6.4, 0, 6.6, .45, 6.6, LIME); m.lathe(0, 6.85, 0, [(4.6, 0), (3.6, 1.7), (1.2, 3.0), (.1, 4.4)], 4, '#6f9a86'); return m
@@ -318,7 +322,10 @@ def slab(W, D, H, seed, col, kind, bay=5.2, p=.42):
         elif kind == 'dome': S(-W / 2, W / 2, 0, D, 0, H * .86); S(-W * .3, W * .3, D * .2, D * .8, H * .86, H * .95, .4); dome(m, 0, H * .95, D / 2, W * .27, far, h=W * .3, col='#b98a4a', ribs=8, cross_=False); [m.lathe(a * W * .42, H * .86, D / 2 + b * D * .42, [(2.4, 0), (2.4, 6), (.1, 10)], 6, tint(col, 1.05)) for a in (-1, 1) for b in (-1, 1)]
         elif kind == 'slope': S(-W / 2, W / 2, 0, D, 0, H * .86); a = H * .86 + .7; m.add([(-W / 2, a, 0), (W / 2, a, 0), (W / 2, a, D), (-W / 2, a, D), (-W / 2, H, D), (W / 2, H, D)], [(0, 1, -.5)] * 6, rgb('#d8dcd8'), [0, 4, 1, 1, 4, 5, 1, 5, 2, 0, 3, 4, 2, 5, 4, 2, 4, 3], 0, .5)
         elif kind == 'round': n = 10 if far else 20; m.lathe(0, 0, D / 2, [(W / 2, 0), (W / 2, H)], n, col); [m.lathe(0, y, D / 2, [(W / 2 + .1, .8), (W / 2 + .1, 3.0)], n, tint(GLOWW, .8) if m.R.random() < p * .8 else '#46586a', .4 if m.R.random() < p else 0) for y in np.arange(4, H - 5, fh * (3 if far else 1))]; m.lathe(0, H, D / 2, [(W / 2 + .4, 0), (W / 2 + .4, 1), (W * .3, 1.2), (W * .3, 7), (.1, 7.5)], n, tint(col, 1.1))
-        else: S(-W / 2, W / 2, 0, D, 0, H); m.box(0, H, D / 2, W * .6, 6, D * .6, tint(col, .9))
+        else:      # an office block of the old kind: two setbacks, a cornice, a copper roof, a water tank
+            S(-W / 2, W / 2, 0, D, 0, H * .72); S(-W * .38, W * .38, D * .12, D * .88, H * .72, H * .92); S(-W * .24, W * .24, D * .25, D * .75, H * .92, H)
+            for r, y in ((1, H * .72), (.76, H * .92), (.48, H)): m.box(0, y - 1.4, D / 2, W * r + 2, 1.4, D * (r if r < 1 else 1) + 2, tint(col, 1.12))
+            m.lathe(0, H, D / 2, [(W * .32, 0), (W * .1, H * .06), (.2, H * .1)], 4, '#6f9a86')
         return m
     return f
 def quarter(seed, tall=1):
@@ -340,5 +347,5 @@ def quarter(seed, tall=1):
         return m
     return f
 for i in range(4): thing(f'sq_{i}', 98, 74, 9000)(quarter(300 + i, (1, .8, 1.25, 1.6)[i]))
-TOWERS = [(34, 30, 178, 'steps'), (30, 30, 212, 'fin'), (46, 26, 150, 'twin'), (32, 32, 140, 'dome'), (38, 28, 190, 'slope'), (30, 30, 166, 'round'), (44, 30, 120, 'flat'), (28, 28, 232, 'steps'), (36, 26, 134, 'fin'), (40, 34, 104, 'flat')]
+TOWERS = [(34, 30, 178, 'steps'), (30, 30, 212, 'fin'), (46, 26, 150, 'twin'), (32, 32, 140, 'dome'), (38, 28, 190, 'slope'), (30, 30, 166, 'steps'), (44, 30, 120, 'flat'), (28, 28, 232, 'steps'), (36, 26, 134, 'fin'), (40, 34, 104, 'flat')]
 for i, (W, D, H, k) in enumerate(TOWERS): thing(f'sk_{i}', W, D, 9000)(slab(W, D, H, 200 + i, SKY[i % 8], k, bay=5.6))

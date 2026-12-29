@@ -67,7 +67,7 @@ def field():
     for m in np.arange(LOW[0], LOW[1], 2.5):      # (right across, whatever lies over it)
         px, py = off(m); i0, j0 = int((Y1 - py - 12) / CELL), int((px - 12 - X0) / CELL); s = (slice(i0, i0 + 7), slice(j0, j0 + 7)); q = np.hypot(X[s] - px, Y[s] - py); H[s] = np.where(q < 12, np.minimum(H[s], height(m) - .6), H[s])
     H = np.where(d > 12, ndimage.gaussian_filter(H, .6), H)
-    sea = raster(LAND.buffer(-1.5).difference(unary_union([RIVER, SOUTHBR]).buffer(7.5).difference(ROAD.buffer(10))), shape) < .5; e = ndimage.distance_transform_edt(sea) * CELL; H = np.where(sea, -1.6 - np.minimum(e * .05, 9), H)
+    sea = raster(LAND.buffer(-1.5).difference(unary_union([RIVER, SOUTHBR]).buffer(7.5).difference(ROAD.buffer(6.5))), shape) < .5; e = ndimage.distance_transform_edt(sea) * CELL; H = np.where(sea, -1.6 - np.minimum(e * .05, 9), H)
     _g.update(H=H, d=d, x=x, y=y, sea=sea); return H, d
 def ground(x, y):
     H, _ = field(); i, j = (Y1 - y) / CELL, (x - X0) / CELL; a, b = int(i), int(j); u, v = i - a, j - b; return float((H[a, b] * (1 - v) + H[a, b + 1] * v) * (1 - u) + (H[a + 1, b] * (1 - v) + H[a + 1, b + 1] * v) * u)

@@ -100,6 +100,9 @@ def lay():
         for sd in (-1, 1): P = [tuple(C.off(m, sd * 9.2)) for m in np.arange(10, C.len, 3)]; n['on'] += row(P, -sd, K, COL, seed=60 + i * 2 + sd, road=6, y=lambda p_, f_, W_: ground(*(p_ + f_ * 5)) + .2)
         G.add(LineString([p, q]).buffer(6.5))
         for m in np.arange(18, C.len - 6, 34): put('st_lamp', C.off(m, 5.6), C.u, C.h(m) + .05)
+    rows('plaza', 14400, 14548, (-1, 1), ['cs_1', 'cs_3', 'cs_4', 'cl_2'], 81, 40)      # the houses round the square before the two towers
+    for m in np.arange(14410, 14540, 13.0):
+        for sd in (-1, 1): put('bh_umb%d' % (int(m) % 3), off(m, sd * (front(m, sd) + 5.5)), way(m), ground(*off(m, sd * (front(m, sd) + 5.5))) + .1, scale=1.15); put('st_planter', off(m + 6, sd * (front(m, sd) + 2.2)), way(m), height(m) + T_)
     # behind the fronts: second rows along the grid, then the towers
     R = random.Random(1871); n['behind'] = 0; n['towers'] = 0
     HX, HY = HERO; order = []
@@ -175,8 +178,8 @@ def lay():
         x, y = R5.uniform(-190, 420), R5.uniform(1350, 2160); q = Point(x, y)
         if ways.SAND.buffer(-3).contains(q) and ground(x, y) > .4 and ROAD.distance(q) > 17 and not any(math.hypot(x - o['p'][0], y - o['p'][1]) < 7.5 for o in ITEMS if o['asset'][:3] == 'bh_'): put(f'bh_umb{i % 3}', (x, y), (math.sin(i), math.cos(i)), ground(x, y) + .08)
     # ---- the finds
-    beside('fd_bass', 8380, front(8380, 1) - 1.5); beside('fd_bench', 9320, -(front(9320, -1) - 1.3)); beside('fd_door', 10398, front(10398, 1) - .6)
-    m = 12348; put('fd_heron', off(m, ways.bank(m) + 2.2), way(m), 0)
+    beside('fd_bass', 8380, front(8380, 1) - 1.7, scale=1.35); beside('fd_bench', 9331, -(front(9331, -1) - 1.5), scale=1.25); beside('fd_door', 10398, front(10398, 1) - .6)
+    m = 12112; put('fd_heron', off(m, ways.bank(m) + 1.5), way(m), height(m) - 1.2, scale=1.7)
     # ---- keepers' houses at the bridges
     a, b = ways.DECK['michigan']; w = ways.half(MBRIDGE) + ways.walk(MBRIDGE, 1) + 3.7
     for m in (a - 3, OVER - 24):
@@ -191,7 +194,7 @@ def apply(S_, api):
     T = S_['street'] = {'name': 'City houses', 'shadow': {}, 'kit': 'models/chicago/city.json', 'kits': ['models/chicago/ways.json'], 'fade': .35, 'signals': False, 'roofs': False, 'zones': [], 'lamps': [], 'every': [], 'fences': [], 'cars': [], 'movers': [], 'items': []}; lay(); api['put'], api['beside'] = put, beside
     for n, p in json.load(open(os.path.join(plan.ROOT, 'tools/chicago/pieces.json'))).items(): put(n, p, (0, 1), y=0)
     C = ways.TRACK; LL = lambda p: [round(float(v), 7) for v in plan.ll(*p[:2])]
-    for tr, o in ((2.1, 0), (2.1, 1500), (2.1, 3100), (-2.1, 700), (-2.1, 2300), (-2.1, 3900)):      # trains on both tracks, one every few hundred metres
+    for tr, o in [(sd * 2.1, k * 503 + (250 if sd < 0 else 0)) for sd in (1, -1) for k in range(8)]:      # trains on both tracks, one every few hundred metres
         P = [(*C.off(s, tr), C.h(s) + 1.13) for s in np.arange(4, C.len - 4, 7)]; P = P if tr > 0 else P[::-1]; T['movers'].append({'kind': 'line', 'cars': ['el_cab', 'el_car', 'el_car', 'el_cab'], 'gapM': 14.9, 'path': [LL(p) for p in P], 'ys': [round(p[2], 2) for p in P], 'speed': 9, 'offsetM': o, 'restM': 60})
     from . import life; api['S'] = S_; life.stand(api)
     for q in ITEMS: x, z = rd.xz(*q['p']); T['items'].append({'asset': q['asset'], 'atM': round(q['m'], 1), 'side': 'right', 'lat': 30, 'r': .3, 'xz': [round(x, 2), round(z, 2)], 'yaw': q['yaw'], 'y': q['y'], 'foot': bool(q.get('foot', False)), **({'paint': q['paint']} if q.get('paint') else {}), **({'scale': q['scale']} if q.get('scale') else {})})

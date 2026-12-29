@@ -9,7 +9,56 @@ def _words(m, t, xc, y0, z, h, w, col, glow=0, font='poster'):
     for q in art.parts(g.simplify(h * .012)):
         for tr in art.cdt(q).geoms: c = [(xc + wd * k / 2 - u * k, y0 + v * k, z) for u, v in list(tr.exterior.coords)[:3]]; a = (c[1][0] - c[0][0]) * (c[2][1] - c[0][1]) - (c[1][1] - c[0][1]) * (c[2][0] - c[0][0]); m.add(c if a < 0 else [c[0], c[2], c[1]], [(0, 0, -1)] * 3, rgb(col), [0, 1, 2], glow)
 # trades, not firms
-TRADES = [('DINER', '#8c2f2a', '#f2d9a4', '#e8b070'), ('BOOKS', '#27455a', '#f0e2c0', '#d8a868'), ('HATS', '#2c2c2e', '#e8c878', '#e6cfae'), ('BAKERY', '#7a4a2c', '#f6e4c0', '#f0c890'), ('RECORDS', '#4a2f5a', '#f0b0c0', '#c89ab8'), ('SHOES', '#3c5a44', '#f2e6c8', '#e0c08c'), ('FLOWERS', '#5a7a4c', '#f7f2e0', '#e8d8a8'), ('CYCLES', '#22466a', '#f0c04a', '#d8b47c'), ('TAILOR', '#4c3a2c', '#e8d4a0', '#d6b488'), ('PIANOS', '#1f2a34', '#e6c878', '#d0a068'), ('COFFEE', '#5a3424', '#f2dcb4', '#e2a868'), ('CLOCKS', '#6a5a2c', '#f6ecc8', '#d8b878')]
+TRADES = [('DINER', '#8c2f2a', '#f2d9a4', '#e8b070'), ('BOOKS', '#27455a', '#f0e2c0', '#d8a868'), ('HATS', '#2c2c2e', '#e8c878', '#e6cfae'), ('BAKERY', '#7a4a2c', '#f6e4c0', '#f0c890'), ('RECORDS', '#4a2f5a', '#f0b0c0', '#c89ab8'), ('SHOES', '#3c5a44', '#f2e6c8', '#e0c08c'), ('FLOWERS', '#5a7a4c', '#f7f2e0', '#e8d8a8'), ('CYCLES', '#22466a', '#f0c04a', '#d8b47c'), ('TAILOR', '#4c3a2c', '#e8d4a0', '#d6b488'), ('PIANOS', '#1f2a34', '#e6c878', '#d0a068'), ('COFFEE', '#5a3424', '#f2dcb4', '#e2a868'), ('CLOCKS', '#6a5a2c', '#f6ecc8', '#d8b878'), ('TOYS', '#a8402c', '#f7ecc8', '#f0cc90'), ('RADIO', '#2c4a4a', '#f0d890', '#d8b080'), ('TEA', '#3a5a3c', '#f2e8c4', '#e0c898'), ('CAMERAS', '#3a3a44', '#f0e4c8', '#d0b490'), ('CANDY', '#9a4a6a', '#fbeee0', '#f2c4c0'), ('GLOVES', '#5a4a3a', '#ecd8a8', '#dcbc90')]
+GOODS = ['#c8503a', '#e8c05a', '#3f7f8a', '#f0e4cc', '#7a9a5a', '#b8708a']
+def _disc(m, x, y, r, z, c, g=0, n=9, a0=0, a1=math.tau, ky=1): m.poly([(x + r * math.cos(a0 + (a1 - a0) * i / n), y + ky * r * math.sin(a0 + (a1 - a0) * i / n)) for i in range(n if a1 - a0 > 6.2 else n + 1)], z, c, g)
+def goods(m, t, a, b, Z, g):
+    """what stands in the window: each trade its own things"""
+    R = m.R; w = b - a; F = lambda x0, x1, y0, y1, c, z=0, k=.3: m.F(x0, x1, y0, y1, Z - z, c, g * k); col = lambda: GOODS[int(R.integers(6))]
+    shelf = lambda y: F(a, b, y - .05, y, '#5a4030')
+    if t in ('DINER', 'COFFEE', 'TEA'):
+        F(a, b, .85, 1.45, '#6a3a2c' if t != 'TEA' else '#4a5a3a', .01); F(a, b, 1.45, 1.52, '#f0e4cc', .02); n = max(2, int(w / .75))
+        for i in range(n):
+            x = a + w * (i + .5) / n
+            if i % 2 == 0: c = col(); F(x - .2, x + .2, 1.5, 2.0, c, .015, .2); _disc(m, x, 2.16, .15, Z - .015, '#c89a78', g * .2, 7)
+            else: F(x - .07, x + .07, 1.52, 1.72, '#fbf6e8', .02); F(x - .22, x + .22, 1.1, 1.16, '#c8463a', .02)
+    elif t == 'RECORDS' or t == 'CAMERAS':
+        for y in (1.0, 1.62, 2.24):
+            for x in np.arange(a + .3, b - .2, .58): F(x - .22, x + .22, y, y + .44, col() if t == 'RECORDS' else '#2c2c34', .012); _disc(m, x, y + .22, .14, Z - .02, '#22262c' if t == 'RECORDS' else '#8ab0c0', 0, 8); t == 'RECORDS' and _disc(m, x, y + .22, .05, Z - .026, '#e8c05a', g * .4, 6)
+    elif t == 'HATS':
+        for y in (1.15, 1.95):
+            shelf(y)
+            for x in np.arange(a + .35, b - .25, .68): c = ['#3a342e', '#8a5a3c', '#c8b48c', '#5a6a70', '#a8402c'][int(R.integers(5))]; F(x - .27, x + .27, y + .02, y + .07, c, .02); _disc(m, x, y + .07, .17, Z - .02, c, g * .2, 7, 0, math.pi, 1.3)
+    elif t in ('SHOES', 'GLOVES'):
+        for y in (1.05, 1.6, 2.15):
+            shelf(y)
+            for x in np.arange(a + .28, b - .2, .5): c = ['#3a2a24', '#7a3a2a', '#c89a5a', '#2c3a4a', '#a8402c'][int(R.integers(5))]; F(x - .17, x + .17, y, y + .1, c, .02); F(x - .17, x - .03, y + .1, y + .24, c, .02)
+    elif t == 'FLOWERS':
+        for x in np.arange(a + .3, b - .2, .5):
+            F(x - .14, x + .14, .87, 1.18, '#6a7a80', .02); _disc(m, x, 1.5, .27, Z - .014, '#4a7a44', g * .2, 8)
+            for k in range(4): _disc(m, x + float(R.uniform(-.2, .2)), 1.5 + float(R.uniform(-.12, .26)), .09, Z - .024, ['#e8506a', '#f0c04a', '#f7f2e8', '#c85aa8', '#f08a3a'][int(R.integers(5))], g * .5, 6)
+    elif t in ('BAKERY', 'CANDY'):
+        for y in (1.1, 1.62, 2.14):
+            shelf(y)
+            for x in np.arange(a + .25, b - .15, .42): _disc(m, x, y + .01, .17, Z - .02, ['#c88a4a', '#a8683a', '#e0b06a'][int(R.integers(3))] if t == 'BAKERY' else ['#e8506a', '#7ac0b8', '#f0c04a', '#f7e8f0'][int(R.integers(4))], g * .4, 7, 0, math.pi, .9)
+    elif t == 'CYCLES':
+        for x in np.arange(a + .75, b - .5, 1.55):
+            for e in (-.42, .42): _disc(m, x + e, 1.3, .34, Z - .014, '#2c2c30', 0, 12); _disc(m, x + e, 1.3, .29, Z - .02, '#e8cfa0', g * .5, 12)
+            c = col(); [m.rod((x + p[0], p[1], Z - .05), (x + q[0], q[1], Z - .05), .03, .03, 4, c) for p, q in (((-.42, 1.3), (-.12, 1.75)), ((-.12, 1.75), (.3, 1.75)), ((.3, 1.75), (.42, 1.3)), ((-.12, 1.75), (0, 1.3)), ((0, 1.3), (.3, 1.75)))]
+    elif t == 'TAILOR':
+        for x in np.arange(a + .4, b - .3, .82): c = ['#3a4250', '#5a4a3c', '#6a3034', '#c8b890'][int(R.integers(4))]; m.poly([(x - .27, 2.05), (x - .2, 1.2), (x + .2, 1.2), (x + .27, 2.05), (x, 2.2)], Z - .02, c, g * .15); m.poly([(x - .07, 2.05), (x, 1.6), (x + .07, 2.05)], Z - .026, '#f4efe0', g * .4); F(x - .03, x + .03, .87, 1.2, '#4a3a2c', .02); _disc(m, x, 2.32, .1, Z - .02, '#d8b48c', g * .2, 6)
+    elif t == 'PIANOS':
+        x = (a + b) / 2; W = min(1.1, w / 2 - .1); F(x - W, x + W, 1.0, 2.05, '#241e1c', .02, .05); F(x - W, x + W, 1.42, 1.56, '#fbf6e8', .03, .6); [F(x - W + W * 2 * (i + .7) / 14, x - W + W * 2 * (i + 1.05) / 14, 1.47, 1.56, '#1c1c1e', .04, 0) for i in range(13) if i % 7 not in (2, 6)]; F(x - .3, x + .3, 1.7, 1.96, '#f0e4cc', .03, .5)
+    elif t == 'CLOCKS':
+        for i, (x, y) in enumerate((x, y) for y in (1.25, 2.05) for x in np.arange(a + .4, b - .25, .72)): r = .24 if i % 2 else .18; _disc(m, x, y, r + .05, Z - .014, ['#7a4a2c', '#c8a04a', '#3a342e'][i % 3], g * .2, 10); _disc(m, x, y, r, Z - .02, '#fbf4e0', g * .7, 10); F(x - .015, x + .015, y, y + r * .8, '#22262c', .03, 0); F(x, x + r * .55, y - .015, y + .015, '#22262c', .03, 0)
+    elif t == 'RADIO':
+        for y in (1.0, 1.8):
+            shelf(y)
+            for x in np.arange(a + .42, b - .3, .86): c = ['#8a5230', '#5a3020', '#c8a878'][int(R.integers(3))]; F(x - .3, x + .3, y, y + .34, c, .02); _disc(m, x, y + .34, .3, Z - .02, c, g * .2, 8, 0, math.pi, .7); _disc(m, x, y + .3, .16, Z - .028, '#e8c890', g * .6, 8)
+    else:      # books, toys: upright things of many colours
+        for y in (1.0, 1.55, 2.1):
+            shelf(y); u = a + .08
+            while u < b - .25: d = float(R.uniform(.07, .13) if t == 'BOOKS' else R.uniform(.16, .34)); F(u, u + d, y, y + float(R.uniform(.28, .4)), col(), .012); u += d + (.012 if t == 'BOOKS' else .12)
 
 
 def shopbay(m, x, w, i, far, top=3.55):
@@ -17,9 +66,7 @@ def shopbay(m, x, w, i, far, top=3.55):
     t, frame, ink, room = TRADES[i % len(TRADES)]; a, b = x - w / 2 + .12, x + w / 2 - .12; g = .52 + .2 * m.R.random(); Z = -.05
     if far: m.F(a, b, .4, top, Z, room, g); m.F(a, b, top, top + .62, -.1, frame); return
     m.F(a, b, 0, .45, -.10, tint(frame, .8)); m.F(a, b, .45, top, Z, tint(room, .72), g * .6); q = (b - a) * .13; m.F(a + q, b - q, .85, top - .4, Z - .006, room, g); m.quad((b, .45, Z - .008), (a, .45, Z - .008), (a + q, .85, Z - .008), (b - q, .85, Z - .008), '#6a4c34', g * .4)
-    for y in (1.35, 1.95):      # goods on shelves, warm against the back wall
-        m.F(a + q, b - q, y - .05, y, Z - .012, '#5a4030'); u = a + q + .08
-        while u < b - q - .25: d = m.R.uniform(.12, .3); m.F(u, u + d, y, y + m.R.uniform(.18, .42), Z - .012, ['#c8503a', '#e8c05a', '#3f7f8a', '#f0e4cc', '#7a9a5a', '#b8708a'][m.R.integers(6)], g * .3); u += d + .1
+    goods(m, t, a + q, b - q, Z - .012, g)
     for k in range(3): px = a + (b - a) * (k + .5) / 3; m.lathe(px, top - .62, Z - .16, [(.16, 0), (.05, .18)], 7, '#fff0c8', .95); m.box(px, top - .45, Z - .16, .02, .45, .02, DARK)
     for px in (a, b, x + (b - a) * .18): m.box(px, .45, Z - .03, .07, top - .45, .07, tint(frame, 1.15))
     dx = x - (b - a) * .32; m.F(dx - .48, dx + .48, .05, 2.35, Z - .04, tint(frame, .9)); m.F(dx - .34, dx + .34, .75, 2.2, Z - .05, room, g * .9)
@@ -51,6 +98,12 @@ def flank0(m, s, D, x, n, far, top=3.7, trim=LIME):
     X = s * (x + .05); w = D / n
     for i in range(n): z0, z1 = w * i + .55, w * (i + 1) - .55; a, b = (z0, z1)[::s]; g = m.R.uniform(.35, .6) if m.R.random() < .75 else 0; m.quad((X, .7, b), (X, .7, a), (X, top, a), (X, top, b), '#e6b47a' if g else PANE, g, 0 if g else .5)
     a, b = (0, D)[::s]; X = s * (x + .08); [m.quad((X, y0, b), (X, y0, a), (X, y1, a), (X, y1, b), c) for y0, y1, c in ((-.2, .55, LIME2), (top + .25, top + .75, trim))]
+    if not far:      # glazing bars, a sill, a cloth over every other window
+        for i in range(n):
+            z0, z1 = w * i + .55, w * (i + 1) - .55; [m.box(s * (x + .1), .7, z0 + (z1 - z0) * q, .07, top - .7, .07, '#4a4038') for q in (0, .5, 1)]; m.box(s * (x + .1), top - .85, (z0 + z1) / 2, .07, .07, z1 - z0, '#4a4038'); m.box(s * (x + .12), .6, (z0 + z1) / 2, .24, .12, z1 - z0 + .2, LIME)
+            if i % 2 == 0:
+                c = ['#7a2f28', '#2f4a3c', '#2c3a54'][(i // 2 + n) % 3]; X0, X1 = s * (x + .08), s * (x + 1.15); k = 6
+                for j in range(k): u, v = z0 + (z1 - z0) * j / k, z0 + (z1 - z0) * (j + 1) / k; m.quad((X1, top - .75, u), (X1, top - .75, v), (X0, top + .1, v), (X0, top + .1, u), c if j % 2 else '#efe4cc', both=True)
     if not far: [m.box(s * (x + .06), 0, w * i if 0 < i < n else (.3 if i == 0 else D - .3), .16, top + .3, .6, trim) for i in range(n + 1)]
 def rear(m, W, D, ys, h, n, p):
     for y in ys:
@@ -75,12 +128,12 @@ def cornice(m, W, D, y, deep=.8, h=1.1, col=LIME, far=False, teeth=True):
 def loft(W, D, seed, floors=6, bays=4, h=3.9, stairs=True, tank_=True, p=.42, trim=LIME, shops=True, white=False):
     """big three-part windows between brick piers, shops below"""
     def f(far):
-        m = V(seed); g0 = 5.0; H = g0 + h * floors + .9; walls(m, W, D, H); bw = W / bays; k0 = int(m.R.integers(12))
+        m = V(seed); g0 = 5.0; H = g0 + h * floors + .9; walls(m, W, D, H); bw = W / bays; k0 = seed * 7 % len(TRADES)
         for i in range(bays):
             x = -W / 2 + bw * (i + .5)
             if shops:
                 shopbay(m, x, bw - .5, k0 + i, far)
-                if (i + seed) % 3 == 0: t = TRADES[(k0 + i) % 12]; cloth(m, x, bw - .7, far, t[1], t[2])
+                if (i + seed) % 3 == 0: t = TRADES[(k0 + i) % len(TRADES)]; cloth(m, x, bw - .7, far, t[1], t[2])
             else: pane(m, x - bw * .32, x + bw * .32, .9, 3.8, 0, .6 if m.R.random() < .6 else 0, far, trim, 2)
             for j in range(floors):
                 y = g0 + h * j; q = bw * .36; lit = m.R.uniform(.32, .66) if m.R.random() < p else 0
@@ -97,7 +150,7 @@ def loft(W, D, seed, floors=6, bays=4, h=3.9, stairs=True, tank_=True, p=.42, tr
 def stone(W, D, seed, floors=12, bays=5, h=3.7, setback=0, p=.45, trim=LIME, crown='cornice', shops=True):
     """a limestone or terracotta office block: base, plain shaft with paired windows, crown; the taller ones step back"""
     def f(far):
-        m = V(seed); g0 = 6.4; n1 = floors - setback; H = g0 + h * n1 + .8; walls(m, W, D, H); bw = W / bays; k0 = int(m.R.integers(12))
+        m = V(seed); g0 = 6.4; n1 = floors - setback; H = g0 + h * n1 + .8; walls(m, W, D, H); bw = W / bays; k0 = seed * 7 % len(TRADES)
         for i in range(bays):
             x = -W / 2 + bw * (i + .5)
             if shops and not (i == bays // 2): shopbay(m, x, bw - .7, k0 + i, far, 4.0)
@@ -226,6 +279,6 @@ def stagedoor(far):
 thing('fd_door', reach=420, glow=[10, '#ffd090', 1.1, 3.6])(stagedoor)
 def heron(far):
     """a grey heron on an old mooring post"""
-    m = V(24); n = 6 if far else 10; m.lathe(0, -3, 0, [(.26, 0), (.24, 4.7), (.05, 4.78)], n, '#5a4636'); y = 1.78; g = '#a4b0ba'
+    m = V(24); n = 6 if far else 10; m.lathe(0, -3, 0, [(.26, -8), (.26, 0), (.24, 4.7), (.05, 4.78)], n, '#5a4636'); y = 1.78; g = '#a4b0ba'
     [m.box(x, y, 0, .035, .62, .035, '#c8a45a') for x in (-.07, .07)]; m.lathe(0, y + .74, .3, [(.02, -.12), (.15, .05), (.2, .3), (.13, .6), (.03, .8)], n, g, axis=(0, .32, -1)); m.lathe(0, y + .9, -.42, [(.09, 0), (.055, .25), (.05, .6), (.06, .7)], n, '#e8ecee', axis=(0, 1, .12)); m.ball(0, y + 1.65, -.36, .09, '#e8ecee', 7); m.box(0, y + 1.69, -.3, .05, .05, .3, '#22262c'); m.lathe(0, y + 1.64, -.42, [(.035, 0), (.004, .42)], 5, '#e2a63c', axis=(0, -.12, -1)); return m
 thing('fd_heron', reach=420)(heron)
