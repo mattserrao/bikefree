@@ -11,9 +11,14 @@ export const LOMBARDY_KINDS = {
   mzbeech: ['parkhall', 27, 6.6, [.285, .168, .054]],
   mzbirch: ['mzfine', 19, 3.9, [.500, .372, .062]],
   mzpoplar: ['mzflame', 27, 1.75, [.400, .352, .068]],
+  mzhazel: ['mzbush', 5.2, 3.1, [.440, .350, .066]],
+  mzdogwood: ['mzbush', 3.8, 2.6, [.250, .110, .046]],
+  mzyoung: ['mzsapling', 9.5, 2.9, [.520, .400, .060]],
   mzmaple: ['parklow', 10.5, 5.0, [.380, .165, .046]],
 };
 export const LOMBARDY_CROWNS = {
+  mzbush: { bare: .06, env: (t) => Math.sin(Math.PI * (.24 + .64 * t)) ** .55 * (.86 + .16 * Math.sin(t * 17)), clumps: 13, per: 26, spray: 'small', size: .36, bend: .24, trunk: .015, flat: .8, stems: 5 },
+  mzsapling: { bare: .16, env: (t) => Math.sin(Math.PI * (.14 + .80 * t)) ** .8, clumps: 13, per: 22, spray: 'small', size: .34, bend: .08, trunk: .010, flat: .8, stems: 2 },
   mzfine: { bare: .26, env: (t) => Math.sin(Math.PI * (.16 + .80 * t)) ** .85, clumps: 22, per: 26, spray: 'small', size: .30, bend: .07, trunk: .0105, flat: .9, weep: .35 },
 };
-export const LOMBARDY_BARK = { mzfine: ['#dcd6c8', '#7d776c'], mzflame: ['#6f6156', '#453c35'] };
+export const LOMBARDY_BARK = { mzfine: ['#dcd6c8', '#7d776c'], mzbush: ['#7a6a58', '#4d4238'], mzsapling: ['#857966', '#544a3d'], mzflame: ['#6f6156', '#453c35'] };

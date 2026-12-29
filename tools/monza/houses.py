@@ -20,7 +20,7 @@ def pit(far, k=0):
     for i in range(3 if far else 11): h = (3.4 - up) / (3 if far else 11); m.box(0, up + h * i, -.06, 8.2, h * .92, .05, tint(S, 1.0 - .05 * (i % 2)))
     if up and not far: m.cycle(-1.4, 0, -.35, '#c8a040'); m.box(2.4, 0, -.3, 1.4, .8, .5, '#5a4a3c'); m.person(.7, 0, -.55, '#5a6a80', '#33363c', yaw=30)
     m.box(0, 3.4, -.15, w, .9, .25, tint(S, .95)); far or m.text(str(12 + 3 * k), -3.7, 3.55, -.29, .55, '#f4eee0')
-    m.F(-w / 2, w / 2, 4.3, 7.4, .6, '#54707c', .10, .75); [m.box(-4.5 + 1.5 * i, 4.3, .55, .09, 3.1, .12, '#e4ded2') for i in range(7)]; m.box(0, 4.25, -.5, w, .18, 1.6, W); m.box(0, 7.4, -.2, w, .22, 2.0, W)
+    m.F(-w / 2, w / 2, 4.3, 7.4, .6, '#54707c', .10, .75); [m.F(-4.44 + 1.5 * i, -3.06 + 1.5 * i, 4.4, 7.3, .57, '#d9b27c', .34) for i in ((0, 1, 3), (2, 3, 5), (1, 4), (0, 2, 4, 5))[k % 4]]; [m.box(-4.5 + 1.5 * i, 4.3, .55, .09, 3.1, .12, '#e4ded2') for i in range(7)]; m.box(0, 4.25, -.5, w, .18, 1.6, W); m.box(0, 7.4, -.2, w, .22, 2.0, W)
     for y in (4.45, 7.62): m.box(0, y + .85, -1.12, w, .06, .06, '#b8bcc0'); far or [m.box(-4.5 + .75 * i, y, -1.12, .035, .88, .035, '#b8bcc0') for i in range(12)]
     m.F(-w / 2, w / 2, 7.6, 10.0, 3.2, '#46606c', .05, .7); m.box(0, 10.0, 2.6, w, .30, 9.0, '#f4f0e6'); m.quad((w / 2, 9.98, -1.8), (-w / 2, 9.98, -1.8), (-w / 2, 9.98, 6.8), (w / 2, 9.98, 6.8), '#d8d2c4', .14, both=True); [m.rod((x, 7.6, -1.0), (x * .92, 10.0, -1.5), .06, .06, 5, '#e4ded2') for x in (-3.6, 3.6)]; return m
 for _k in range(4): THINGS[f'bd_pit{_k}'] = (lambda k: lambda far: pit(far, k))(_k); REACH[f'bd_pit{_k}'] = 2600; FOOT[f'bd_pit{_k}'] = 0; SIZE[f'bd_pit{_k}'] = (9.0, 14); GLOW[f'bd_pit{_k}'] = GLOW['bd_pit']

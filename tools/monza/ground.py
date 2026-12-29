@@ -37,12 +37,17 @@ def main():
 # glades: x, y, radius; the paddock west of the start straight
 off = plan.off
 GLADES = [(*off(3950, 95), 95), (*off(4180, 130), 130), (*off(4420, 110), 105), (*off(4250, -120), 100), (*off(4760, -150), 120), (*off(4900, 40), 95), (*off(1700, 90), 62), (*off(2380, 62), 48), (*off(2850, -70), 55), (*off(6650, 150), 85), (*off(7650, -80), 60), (*off(7950, 85), 75), (*off(8800, 120), 90), (*off(1150, -75), 45)]
+# where the wood closes over the road, metres of the lap
+SHUT = ((590, 860), (1440, 2110), (2130, 2640), (2690, 3130), (3290, 3560), (7240, 7560), (7740, 8200))
 def cover(d, i):
     """what covers the land (20 m cells): wood wherever nothing else is said; grass beside the road and in the glades; tarmac round the pits; one shed nobody sees, because the builder wants a house on its map"""
     k = 2; D = d[::k, ::k]; ny, nx = D.shape; x, y = np.meshgrid(_g['x'][::k], _g['y'][::k]); lc = np.full(D.shape, 1, np.uint8); i = i[::k, ::k]
     n = ndimage.gaussian_filter(np.random.default_rng(1922).normal(size=D.shape), 4.5); n /= n.std(); lc[(n > 1.25)] = 4; lc[np.hypot(x, y) > 2300] = np.where(n > .1, 5, 1)[np.hypot(x, y) > 2300]
     for a, b, r in GLADES: lc[np.hypot(x - a, y - b) < r * (1 + .12 * n)] = 4
-    lc[D < 15] = 4; B = np.array([plan.bank(m) for m in plan.S])[i]; lc[(D < 36) & (B > .01)] = 4
+    lc[D < 15] = 4      # (… but where the wood closes over the road it comes right up to its verge: leaves on the ground, bushes, ferns)
+    sm = plan.S[i]; shut = np.zeros(D.shape, bool)
+    for a, b in SHUT: shut |= (sm > a) & (sm < b)
+    lc[shut & (D < 26)] = 1; lc[D < 4.5] = 4; B = np.array([plan.bank(m) for m in plan.S])[i]; lc[(D < 36) & (B > .01)] = 4
     s = plan.S[i]; home = (s < 560) | (s > 9560) | ((s > 5420) & (s < 6000)); lc[home & (D < 46)] = 4
     north, west = plan.ll(X0, Y1); south, east = plan.ll(X1, Y0)
     J = {'format': 'bikefree-places-1', 'attribution': 'The park of Monza, drawn by hand (tools/monza/)', 'kinds': ['house', 'farm', 'barn', 'shed', 'church', 'chapel', 'apartments', 'hotel', 'commercial', 'public', 'garage', 'industrial', 'chalet', 'ruin'], 'roofs': ['gabled', 'hipped', 'flat', 'pyramidal', 'skillion'],

@@ -19,7 +19,8 @@ import { SkyEnvironment } from './toolbox/atmosphere/environment.js';
 import { corridorAlong } from './toolbox/vegetation/tree-engine.js';   // [test ride 28 Nov]   // [one lighting model] the sky as environment light, as on the graph maps
 import { Look, LOOKS } from './toolbox/atmosphere/look.js';
 import { StylizedTerrain, SCENERY_QUALITY } from './stylized-terrain.js';
-import { bankLean, onBank } from './toolbox/core/road-bank.js';   // [monza, 28 Dec 2026]
+import { RiderLamp } from './rider-lamp.js';   // [monza, second round]
+import { bankLean, bankShift, onBank } from './toolbox/core/road-bank.js';   // [monza, 28 Dec 2026]
 import { lockedChase, riderPose, routePoint, ROAD_WIDTH, CHASE, CHASE_CLOSE, CAMERAS, DEFAULT_CAMERA, PACER_LANE, leanAlong, stepLean } from './pose.js';
 import { wearPlayerKit } from '../kit/current.js';   // [rider kit] the player's kit
 import { loadRider } from './rider.js';
@@ -664,7 +665,14 @@ export class World {
     return bank ? (Math.abs(bank) > Math.abs(lean) || bank * lean < 0 ? bank : lean) : lean;   // ([monza] on a banked curve: square to the slab, or the turn's own lean where that is more)
   }
   /** [monza] How far the road leans under a wheel d metres right of its middle (core/road-bank.js): radians, + to the right; 0 on every level road. */
-  _bankAt(s, d) { return this.route?.scene?.bankedTrack ? bankLean(this.route.scene, wrapDist(this.route, s), d) : 0; }
+  _bankAt(s, d) { const S = this.route?.scene; if (!S?.bankedTrack) return 0; const x = wrapDist(this.route, s); return bankLean(S, x, d + bankShift(S, x)); }
+  /** [monza, second round] Lamplight on the riders: from the lanterns on a banking's crest (stronger the higher he rides), from the lamps on wires overhead. */
+  _riderLamp(flat, dt) {
+    const G = this.riderLamp ||= new RiderLamp(), S = this.route.scene, s = wrapDist(this.route, this.s || 0); let k = 0, x = 0, y = 1, z = 0; G.on(this.rider?.group); if (this.pacer) G.on(this.pacer.group); const q = this.terrain?.lampAt?.(s);
+    if (q?.crest) { const w = q.crest * (.16 + .84 * Math.min(1, Math.abs(bankShift(S, s)) / 9)); k = w * .95; const L = q.high === 'right' ? -1 : 1; x = flat.z * L * .8; z = -flat.x * L * .8; y = .62; } if (q?.hung > k) { k = q.hung * .8; x = flat.x * .25; z = flat.z * .25; y = 1; } G.set(k, x, y, z, dt);
+  }
+  /** [monza, second round] Low round the bankings on the first lap, high on the wall from the second on (bankedTrack[].line): decided while the ride is well away from them, so nobody is seen to jump. */
+  _bankLine() { const L = this.route.scene.bankedTrack, T = this.route.total, s = this.s || 0, up = (this.rideM ?? this.terrain?.rideM ?? s) >= T - 1 ? 1 : 0, far = !(Math.abs(s - this._bankS) < 200); this._bankS = s; this._bankN = far || (this.rideM ?? this.terrain?.rideM) == null ? 0 : (this._bankN || 0) + 1; if (this._bankUp === up) return; if (this._bankN > 30 && L.some((z) => s > z.fromM - 420 && s < z.toM + 260)) return; this._bankUp = up; for (const z of L) if (z.line) z.high01 = up; }
   /** Ease a displayed path position toward the ride's (no wrapping: a path runs on). */
   _followPath(cur, target, speed, dt) {
     let x = cur + speed * dt;
@@ -936,6 +944,7 @@ export class World {
       if (Math.abs(err) > 60) { if (Math.abs(err) > 300) { this._camInit = false; this._prevRider = null; } this.s = src.pos; } else   // (a jump along the route: the camera goes with it)
         this.s += err * Math.min(1, dt * 1.5);
       this.s = this.route.closed ? wrapDist(this.route, this.s) : Math.max(0, Math.min(total, this.s));
+      if (this.route.scene?.bankedTrack) this._bankLine();
       // Rider placement: right-hand side of the road
       // ([km18 realism, 13 Dec] a scene's finishView: over the last coastM the rider eases across to the left and turns toward
       //  the view, and stops at the barriers; core: _finishView below)
@@ -956,6 +965,7 @@ export class World {
     this._lean = stepLean(this._lean, this._leanTarget(this.path ? this.p : this.s, RIDER_LANE, C ? C.v : src.speed || 0, this.path), Math.min(dt, 0.1));   // ([km18 finish] the coast's speed: upright once stopped)
     this.rider.setLean?.(this._lean);   // (not the stand-in before the model loads)
     if (this.route.scene?.bankedTrack && !this.path) this.rider.setSlope?.(this._bankAt(this.s, 1.54));
+    if (this.route.scene?.bankedTrack || this.route.scene?.hungLamps) this._riderLamp(flat, dt);
     this._updatePacer(dt);
 
     this._updateCamera(riderPos, this._fin?.camFlat || flat, this._fin?.camFwd || fwd, dt, C ? C.v : src.speed || 0);   // ([km18 realism] the finish view turns the camera, not the road)

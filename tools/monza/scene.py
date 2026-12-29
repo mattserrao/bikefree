@@ -8,7 +8,7 @@ m = way.m
 def banked():
     """the two bankings (js/world/toolbox/roadside/banked-track.js); the north one goes over the road by a bridge"""
     Z = [{'fromM': m(a), 'toM': m(b), 'easeM': e, 'high': 'left', 'lowM': plan.LOW, 'wideM': plan.WIDE, 'slope': plan.SLOPE, 'curve': plan.CURVE} for a, b, e in plan.BANKS]
-    [z.update(walkM=1.4) for z in Z]; Z[0].update(leanK=.72, openings=[{'atM': m(plan.OVER), 'halfM': 6.6, 'headM': 1.2}]); return Z
+    [z.update(walkM=1.4, line={'upM': 9.6, 'inM': 230, 'outM': 200}) for z in Z]; Z[0].update(leanK=.72, openings=[{'atM': m(plan.OVER), 'halfM': 6.6, 'headM': 1.2}]); return Z
 
 
 def woods():
