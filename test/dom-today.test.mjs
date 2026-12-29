@@ -6,20 +6,31 @@ import { bootApp } from './dom-app.mjs';
 const page = await bootApp();
 const { $ } = page;
 after(() => page.restore());
-const { easySpin, somewhereNew } = await import('../js/app/today.js');
+const { easySpin, somewhereNew, GENTLE, NEW_RIDES } = await import('../js/app/today.js');
 const { routeFacts, minutesOf } = await import('../js/app/route-browser.js');
 const { FLAGS } = await import('../js/app/flags.js');
 const { settings } = await import('../js/app/core.js');
 const keys = () => [...$('hubCont').querySelectorAll('.td-slide')].map((s) => s.dataset.slide);
 
-test('three cards with no tour under way: the easy spin, a tour to start, somewhere new; arrows and dots', async () => {
-  await page.until(() => keys().length === 3, 6000, 'the cards');
-  assert.deepEqual(keys(), ['easy', 'tour', 'new']);
-  assert.match($('hubCont').textContent, /Quick easy spin/); assert.match($('hubCont').textContent, /Start this tour/); assert.match($('hubCont').textContent, /Earns the .+ flag/);
+test('a new rider: three gentle rides, saying why; arrows and dots', async () => {
+  await page.until(() => keys().length === 3, 6000, 'the rides');
+  assert.deepEqual(keys(), ['gentle0', 'gentle1', 'gentle2']);
+  assert.match($('hubCont').textContent, /A good first ride\s*Central Park/);
+  for (const x of GENTLE) { const f = routeFacts().find((r) => r.item.routeId === x[0]); assert.ok(minutesOf(f) <= 40 && f.steep <= 4 && f.pic, `${x[0]}: ${minutesOf(f)} min, ${f.steep} %`); }
   const on = () => [...$('hubCont').querySelectorAll('.td-dots button')].findIndex((b) => b.classList.contains('on'));
   assert.equal(on(), 0);
   $('hubCont').querySelector('[data-td="-1"]').click(); assert.equal(on(), 2, 'round the back');
   $('hubCont').querySelector('[data-td-to="0"]').click(); assert.equal(on(), 0);
+  $('hubCont').querySelector('[data-today-see]').click(); assert.match($('routeDlg').textContent, /Central Park/); $('routeDlg').close();
+});
+
+test('a few rides in: the easy spin, a tour to start, somewhere new', async () => {
+  for (let k = 0; k < NEW_RIDES; k++) await page.bike.store.saveRide({ id: `t-${k}`, name: 'Paris', mode: 'route', itemId: 'builtin-park-paris', startedAt: Date.now() - k * 864e5, profileId: page.bike.profiles.active.id, summary: { distanceM: 9000, timerS: 1800, ascentM: 40, avgPower: 150 }, samples: [] });
+  page.document.dispatchEvent(new page.window.Event('bf:home'));
+  await page.until(() => keys()[0] === 'easy', 6000, 'the suggestions');
+  assert.deepEqual(keys(), ['easy', 'tour', 'new']);
+  assert.match($('hubCont').textContent, /Suggested for today[\s\S]*A tour to start[\s\S]*Somewhere new/);
+  await page.until(() => $('homeRows').querySelector('[data-row="climbs"]'), 4000, 'the long climbs');
 });
 
 test('the easy spin is flat and about half an hour, every day and at any FTP', () => {

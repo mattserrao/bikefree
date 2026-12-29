@@ -168,6 +168,15 @@ function step(d) {
 function openCountry(code) { country = code; lit = null; draw(1); book.querySelector('h3')?.focus({ preventScroll: true }); }
 function back() { const code = country; country = null; at = spreadOf(code); draw(-1); book.querySelector(`[data-pass="${code}"]`)?.focus({ preventScroll: true }); }
 
+/** [home, 29 Dec 2026] The countries as they stand, and a country's stamp, for the home screen's open book (js/app/home-rows.js) and the finish. */
+export async function stampsNow() { await load(); return { list, svg: (c) => stampSvg({ code: c.code, name: c.name, date: c.been ? day(c.firstAt) : null, uid: `${c.code}-home` }) }; }
+/** The stamp this ride is about to earn: { code, name, svg }, or null (no country, there already, the demo). */
+export async function stampOf(ride) {
+  if (ride.demo || !ride.itemId || !(ride.summary?.distanceM > 0)) return null;
+  await load();
+  const c = list.find((x) => !x.been && x.routes.some((r) => r.id === ride.itemId));
+  return c ? { code: c.code, name: c.name, svg: stampSvg({ code: c.code, name: c.name, date: day(ride.startedAt), uid: `${c.code}-sum` }) } : null;
+}
 /** Open it, from a card that turns over into it; `code`: the page with that country's stamp. */
 export async function openPassport({ card = null, code = null } = {}) {
   await load();
@@ -183,7 +192,7 @@ export async function openPassport({ card = null, code = null } = {}) {
 // ---------- the ways in, and around ----------
 document.addEventListener('click', (e) => {
   const b = e.target.closest?.('[data-passport]'); if (!b) return;
-  openPassport({ card: b.closest('#hubProfile'), code: e.target.closest('.flag')?.dataset.code || null }).catch(() => {});
+  openPassport({ code: e.target.closest('.flag')?.dataset.code || null }).catch(() => {});
 });
 dlg.addEventListener('click', async (e) => {
   const b = e.target.closest('button'); if (!b) return;

@@ -356,11 +356,7 @@ canvas.pv-chart.pickable { cursor: ew-resize; touch-action: none; }
 .avatar { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; flex: none; font-size: 11px; font-weight: 700;
   background: var(--accent-soft); color: var(--accent-ink); border: 1px solid var(--accent-line); letter-spacing: .3px; }
 .avatar.lg { width: 48px; height: 48px; font-size: 17px; }
-.profile-btn { padding: 5px 14px 5px 6px; }
-.pb-text { display: grid; text-align: left; line-height: 1.15; }
-.pb-text b { font-size: 13.5px; font-weight: 600; }
-.pb-text small { font-size: 11.5px; color: var(--muted); }
-.pb-text small:empty { display: none; }
+
 .welcome { display: flex; align-items: center; gap: 16px; padding: 16px 18px; border-radius: 14px; background: var(--accent-soft); border: 1px solid var(--accent-line); }
 .welcome b { font-size: 15px; }
 .welcome p { margin: 3px 0 0; font-size: 13px; color: var(--ink-2); line-height: 1.5; }
@@ -750,7 +746,6 @@ fieldset.account legend { font-size: 13px; color: var(--muted); padding: 0 4px; 
 .acct-row input[type="email"] { flex: 1 1 200px; }
 .acct-config { margin-bottom: 10px; }
 
-
 @media (max-width: 1080px) {
   .setup-grid { grid-template-columns: 1fr; }
   .preview { position: static; max-height: none; overflow: visible; }
@@ -839,9 +834,9 @@ fieldset.account legend { font-size: 13px; color: var(--muted); padding: 0 4px; 
 @media (max-width: 640px) { .hud-race ol { display: none; } .hud-race { min-width: 0; } }
 /* a phone: the header's buttons as icons (with Demo's label), so the menu fits the screen width */
 @media (max-width: 560px) {
-  header .hbtn > span:not(.avatar):not(.tdot):not(.dc-dot):not(#demoLabel):not(.dc-short), header .pb-text { display: none; }
+
   header .hbtn { padding-inline: 10px; }
-  header { gap: 6px; } header h1 { font-size: 22px; } header .hbtn { padding-inline: 8px; } header .dev-chip { padding-inline: 11px; }   /* ([menu-simple 3] room for the device chip) */
+  header { gap: 6px; } header h1 { font-size: 22px; } header .hbtn { padding-inline: 8px; }    /* ([menu-simple 3] room for the device chip) */
   .welcome { flex-wrap: wrap; } .welcome > div { flex: 1 1 200px; } .welcome button { flex: 1 0 100%; }   /* ([menu-simple 4] the banner: its text full width, the button below) */
 }
 .col { grid-template-columns: minmax(0, 1fr); }
@@ -905,12 +900,7 @@ canvas.pm-trace { width: 100%; aspect-ratio: 1.22; display: block; border-radius
 
 /* [menu-simple] (user, 1 Dec: suggestions 2–6) */
 /* 3. the devices as one chip in the header; the pairing row folds under it */
-.dev-chip { gap: 8px; }
-.dc-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--muted); opacity: .55; flex: none; }
-.dc-dot.on { background: #22a35a; opacity: 1; box-shadow: 0 0 0 3px rgba(34, 163, 90, .18); }
-.dc-dot.demo { background: var(--accent); opacity: 1; }
-.dc-dot.wait { background: #e0a42a; opacity: 1; }
-.dev-chip[aria-expanded="true"] { background: var(--accent-soft); }
+
 .device-notes:not(:has(:not([hidden]))) { display: none; }
 /* 2. the goals as chips; adding a GPX route from the map (or from Your routes) */
 .goal-chips { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -998,55 +988,28 @@ canvas.pm-trace { width: 100%; aspect-ratio: 1.22; display: block; border-radius
 .crumb { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 15px; margin-left: 4px; }
 .crumb[hidden] { display: none; }
 /* ([1.0.1] owner: "One header everywhere": the trainer chip, profile, Rides, Achievements and Settings on every screen) */
-.setup:not([data-view="home"]) .hub { display: none; }
+
 .setup:not([data-view="races"]) .races-view { display: none; }
-.setup:not([data-view="routes"]):not([data-view="workouts"]) .setup-grid { display: none; }
-.hub { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 20px; align-items: start; padding-top: 4px; }
-@media (max-width: 860px) { .hub { grid-template-columns: minmax(0, 1fr); } .hub-side { order: 2; } }
-.hub-side { display: grid; gap: 14px; align-content: start; }
+.setup:not([data-view="routes"]) .setup-grid { display: none; }
+
 .hub-card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px; position: relative; display: block; text-align: left; width: 100%; }
 .hub-card h3 { margin: 0 0 10px; font-size: 15px; display: flex; justify-content: space-between; align-items: baseline; }
 .hub-card h3 .link { font-size: 14px; font-weight: 500; }
 .hub-mu { color: var(--muted); font-size: 13px; display: block; }
-.hp-top { display: flex; gap: 12px; align-items: center; }
-.hp-top b { display: block; font-size: 16px; }
-.hp-top small { color: var(--muted); font-size: 13px; }
-.hp-xp { margin: 12px 0 6px; display: grid; gap: 6px; }
-.hp-xp .xp-bar { height: 8px; border-radius: 99px; }
-.hp-xp small, .hp-acct { color: var(--muted); font-size: 13px; display: block; }
-.hp-btns { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
-.hub-dev .devices.compact { flex-direction: column; }
-.hub-dev .devices.compact .device { flex: none; border-radius: 12px; padding: 8px 10px 8px 8px; }
-.hub-dev .devices.compact .dev-text { flex-direction: column; gap: 0; }
+
+.hp-acct { color: var(--muted); font-size: 13px; display: block; }
+
 .demo-btn { width: 100%; margin-top: 8px; min-height: 44px; border-radius: 10px; border: 1px dashed var(--line-strong); background: none; color: var(--muted); font-size: 14px; display: flex; align-items: center; justify-content: center; gap: 8px; }
 .demo-btn.on { border-style: solid; border-color: var(--attn-line); color: var(--attn-ink); background: var(--attn-soft); }
 .demo-btn .tdot { width: 8px; height: 8px; border-radius: 50%; background: var(--faint); }
 .demo-btn.on .tdot { background: var(--attn); }
-.hub-dev .device-notes .notice { margin-top: 8px; }
-.hub-list { list-style: none; margin: 6px 0 0; padding: 0; }
-.hub-list li { display: flex; gap: 10px; align-items: baseline; padding: 8px 0; border-top: 1px solid var(--line); font-size: 14px; }
-.hub-list li:first-child { border-top: 0; }
-.hub-list li small { margin-left: auto; color: var(--muted); font-size: 12.5px; white-space: nowrap; }
-.hub-kit { display: flex; gap: 12px; align-items: center; }
-.hub-kit .kit-sw { width: 40px; height: 40px; border-radius: 10px; flex: none; }
-.hub-soon .hub-tag { position: absolute; top: 14px; right: 14px; font-size: 12px; background: var(--attn-soft); color: var(--attn-ink); padding: 2px 8px; border-radius: 99px; }
-.hub-spark { display: flex; align-items: flex-end; gap: 4px; height: 44px; margin: 8px 0 4px; opacity: .5; }
-.hub-spark i { flex: 1; background: var(--accent); border-radius: 3px 3px 0 0; }
-.hub-main { display: grid; gap: 16px; align-content: start; }
+
 .hub-cont { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; background: var(--accent-soft); border: 1px solid var(--accent-line); border-radius: 14px; padding: 14px 16px; }
 .hub-cont[hidden] { display: none; }
 .hub-cont .hc-t { flex: 1 1 240px; }
 .hub-cont .hc-t b { display: block; }
 .hub-cont .hc-t small { color: var(--ink-2); font-size: 13px; }
-.hub-modes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
-@media (max-width: 700px) { .hub-modes { grid-template-columns: minmax(0, 1fr); } }
-.hub-mode { display: flex; flex-direction: column; text-align: left; padding: 0; border-radius: 16px; border: 1px solid var(--line); background: var(--surface); overflow: hidden; color: var(--ink); transition: transform .15s, border-color .15s; }
-.hub-mode:hover { transform: translateY(-2px); border-color: var(--accent-line); }
-.hub-mode svg, .hub-mode img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; background: var(--inset); }
-.hub-mode .hm-tx { padding: 14px 16px 16px; display: grid; gap: 6px; }
-.hub-mode b { font-size: 22px; line-height: 1.1; }
-.hub-mode small { color: var(--muted); font-size: 14px; line-height: 1.45; }
-.hub-mode.hm-race { border-color: var(--accent-line); }
+
 .races-view { display: grid; gap: 16px; padding-top: 4px; }
 .rv-head h2 { margin: 0; font-size: clamp(28px, 4vw, 40px); letter-spacing: -.02em; }
 .rv-head p { margin: 6px 0 0; color: var(--muted); }
@@ -1143,24 +1106,9 @@ canvas.pm-trace { width: 100%; aspect-ratio: 1.22; display: block; border-radius
 .place-map.at-home .pm-bar { display: none; }
 .add-gpx-here { display: none !important; }
 /* [1.0.1] the home screen's big live cards: tall, the pictures cross-fading through their routes, the words over them */
-.hub-modes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.hub-mode.hm-big { position: relative; min-height: 460px; justify-content: flex-end; border: 0; background: #1b1d22; color: #fff; box-shadow: 0 2px 14px rgba(0,0,0,.12); }
-.hm-pics { position: absolute; inset: 0; }
-.hm-pics img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; aspect-ratio: auto; opacity: 0; animation: hm-fade 24s infinite; }
-.hm-pics img:nth-child(1) { opacity: 1; animation-delay: 0s; }
-.hm-pics img:nth-child(2) { animation-delay: 6s; }
-.hm-pics img:nth-child(3) { animation-delay: 12s; }
-.hm-pics img:nth-child(4) { animation-delay: 18s; }
+
 @keyframes hm-fade { 0% { opacity: 0; transform: scale(1.02); } 4% { opacity: 1; } 25% { opacity: 1; } 29% { opacity: 0; } 100% { opacity: 0; transform: scale(1.08); } }
-.hm-pics::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0) 40%, rgba(0,0,0,.72) 100%); }
-.hub-mode.hm-big .hm-tx { position: relative; padding: 22px 24px 24px; gap: 8px; }
-.hub-mode.hm-big b { font-size: 38px; letter-spacing: -.02em; }
-.hub-mode.hm-big small { color: rgba(255,255,255,.85); font-size: 15px; }
-.hm-live { justify-self: start; display: inline-flex; gap: 6px; align-items: center; padding: 6px 12px; border-radius: 999px; background: rgba(255,255,255,.16); backdrop-filter: blur(6px); font-size: 13px; font-weight: 600; }
-.hm-live:empty { display: none; }
-.hub-mode.hm-big:hover { transform: translateY(-3px); box-shadow: 0 6px 22px rgba(0,0,0,.2); }
-@media (prefers-reduced-motion: reduce) { .hm-pics img { animation: none; } .hm-pics img:not(:first-child) { display: none; } }
-@media (max-width: 700px) { .hub-mode.hm-big { min-height: 300px; } }
+
 /* [1.0.1] the route preview's Start stays in view */
 .pv-go { position: sticky; top: -22px; z-index: 5; display: grid; gap: 8px; background: var(--panel); padding: 8px 0; margin: -8px 0; }
 .pv-go .wk-pick { max-height: 50vh; }
@@ -1174,33 +1122,11 @@ canvas.pm-trace { width: 100%; aspect-ratio: 1.22; display: block; border-radius
 .pv-empty b { font-size: 18px; color: var(--ink-2); }
 .tour-key { display: inline-block; width: 14px; height: 5px; border-radius: 99px; background: var(--attn); vertical-align: middle; }   /* [1.0.2] the key to the stages' climbing bars */
 /* [1.0.2] the home screen: "Today's ride", your next unlock, your last ride, the moving background */
-.hub-cont.hub-today { display: grid; grid-template-columns: minmax(180px, 38%) 1fr; gap: 0; padding: 0; overflow: hidden; align-items: stretch; background: var(--surface); }
-.td-img { width: 100%; height: 100%; min-height: 190px; object-fit: cover; display: block; }
-.td-body { display: grid; gap: 6px; padding: 16px 20px; align-content: center; }
-.td-k { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; font-weight: 700; color: var(--accent-ink); }
-.td-t { font-size: 22px; letter-spacing: -.01em; line-height: 1.15; }
-.td-s { color: var(--ink-2); font-size: 13px; }
-.td-prof { width: 100%; height: 56px; display: block; }
+
 .td-fill { fill: var(--accent-soft); } .td-line { fill: none; stroke: var(--accent); stroke-width: 2; vector-effect: non-scaling-stroke; }
-.td-acts { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
-@media (max-width: 700px) { .hub-cont.hub-today { grid-template-columns: 1fr; } .td-img { min-height: 140px; max-height: 180px; } }
-.hub-row2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-.hub-row2:not(:has(> :not([hidden]))) { display: none; }
-#hubAch, .hub-last[hidden] + #hubKit { grid-column: 1 / -1; }
-@media (max-width: 700px) { .hub-row2 { grid-template-columns: 1fr; } }
-.hub-k { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; font-weight: 700; color: var(--muted); }
-.hub-last[hidden] { display: none; }
-.hub-last { display: grid; gap: 8px; align-content: start; }
-.ls-top { display: flex; justify-content: space-between; align-items: center; }
-.ls-name { font-size: 17px; }
-.ls-stats { display: flex; gap: 18px; flex-wrap: wrap; }
-.ls-stats span { display: grid; } .ls-stats b { font-size: 18px; } .ls-stats small { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .05em; }
-.hub-last .hbtn { justify-self: start; }
+
 .setup { position: relative; }
-.hub-bg { position: absolute; left: 50%; transform: translateX(-50%); top: 0; width: 100vw; height: 340px; z-index: -1; overflow: hidden; pointer-events: none; display: none; }
-.setup[data-view="home"] .hub-bg { display: block; }
-.hub-bg video { width: 100%; height: 100%; object-fit: cover; opacity: .42; filter: saturate(.9); }
-.hub-bg::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, color-mix(in srgb, var(--bg) 35%, transparent) 0%, color-mix(in srgb, var(--bg) 55%, transparent) 55%, var(--bg) 100%); }
+
 /* [1.1.0] the shared route browser (js/app/route-browser.js): the filter bar and the route rows */
 .rb-wrap:empty { display: none; }
 .rb-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 4px 0 10px; }
@@ -1244,11 +1170,9 @@ canvas.pm-trace { width: 100%; aspect-ratio: 1.22; display: block; border-radius
 /* [1.1.0] the home screen tidied: one profile prompt (this card), the moving background below the header, the cards in
    two even columns under Routes and Races */
 .welcome { display: none !important; }
-.profile-btn.no-name .pb-text { display: none; }
+
 .hp-fit { color: var(--muted); font-size: 12px; }
-.hub-bg { top: 84px; height: 380px; }
-.hub-row2 { align-items: stretch; }
-.hub-row2 > .hub-card { margin: 0; }
+
 /* [1.1.0] the ride screen: power the main number (the bottom panel 1.25×), the grade panel smaller, Pause always there */
 @media (min-width: 701px) {
   .hud-bottom .strip { transform: scale(1.25); transform-origin: bottom center; margin-bottom: 16px; }
@@ -1458,13 +1382,8 @@ canvas.pm-trace { width: 100%; aspect-ratio: 1.22; display: block; border-radius
    one above the other (two side by side left each a sliver, the title over its words), the back button on one line, the
    version stamp off the content it covered */
 @media (max-width: 600px) {
-  .hub-modes { grid-template-columns: minmax(0, 1fr); gap: 12px; }
-  .hub-mode.hm-big { min-height: 210px; }
-  .hub-mode.hm-big .hm-tx { padding: 16px 18px 18px; gap: 6px; }
-  .hub-mode.hm-big b { font-size: 30px; }
-  .hub-mode.hm-big small { font-size: 14px; line-height: 1.4; }
-  .hm-live { font-size: 12px; padding: 5px 10px; }
-  .pm-back { white-space: nowrap; flex: none; }
+
+.pm-back { white-space: nowrap; flex: none; }
   /* the route rows: the name on up to two lines (it had been cut to "Tour des …"), a smaller picture and gap to give it room */
   .rb-row { grid-template-columns: 68px minmax(0, 1fr) auto; gap: 10px; padding: 8px 8px 8px 6px; }
   .rb-pic { width: 68px; height: 46px; }
@@ -1532,11 +1451,7 @@ canvas.pm-trace { width: 100%; aspect-ratio: 1.22; display: block; border-radius
 .acct-dlg #acctIn { background: var(--accent); color: #fff; border-color: transparent; font-weight: 700; }
 .acct-dlg .acct-row button { padding: 10px 16px; border-radius: 10px; }
 /* [1.5.2] the home's Rider kit (a 3D still of your rider) and Achievements (the latest, or the next goal) */
-.hub-kit { display: grid; grid-template-columns: 132px 1fr; gap: 12px; align-items: center; }
-.hub-kit-pic { width: 132px; height: 100px; border-radius: 12px; background: linear-gradient(180deg, var(--inset), var(--surface)); display: grid; place-items: center; overflow: hidden; }
-.hub-kit-pic img { width: 100%; height: 100%; object-fit: contain; }
-.hub-kit-pic.has-pic .kit-sw { display: none; }
-.hub-ach { margin: 8px 0 6px; }
+
 .ach-card { display: grid; grid-template-columns: 44px 1fr; gap: 12px; align-items: center; padding: 10px 12px; border-radius: 12px; background: var(--inset); }
 .ach-card .ach-ic { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: #fff; }
 .ach-card .ach-ic svg { width: 24px; height: 24px; }
@@ -1553,14 +1468,7 @@ button.ach-card { border: 0; font: inherit; color: inherit; text-align: left; wi
 .ach[data-go] { cursor: pointer; } .ach[data-go] > b::after { content: ' ›'; color: var(--accent-ink); }
 .ach-card .ach-ic.kit { border: 2px solid var(--surface); box-shadow: 0 0 0 1px var(--line); }
 /* [1.28.0] the home's Achievements: one row to swipe (its flex layout is on the elements: home.js), arrows for a mouse */
-#hubAch { min-width: 0; }
-.ach-row { scrollbar-width: none; margin: 0 -16px; padding: 2px 16px; scroll-padding: 0 16px; }
-.ach-row::-webkit-scrollbar { display: none; }
-.hub-ach-top { display: flex; align-items: center; gap: 10px; min-height: 32px; } .hub-ach-top h3 { margin: 0; }
-.ach-nav { margin-left: auto; display: flex; } .ach-nav[hidden] { display: none; }
-.ach-nav button { border: 0; background: none; padding: 0; min-height: 32px; min-width: 32px; font-size: 20px; line-height: 1; color: var(--ink-2); }
-.ach-nav button:disabled { opacity: .3; }
-@media (hover: none) { .ach-nav { display: none; } }
+
 /* [1.5.2] the Achievements screen's Recent section */
 .ach-recent { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; margin-bottom: 8px; }
 .ach.ach-r { display: grid; grid-template-columns: 36px 1fr; gap: 10px; align-items: center; }
@@ -1581,21 +1489,6 @@ button.ach-card { border: 0; font: inherit; color: inherit; text-align: left; wi
 }
 
 /* [1.6.1] the last-ride card flips open into the recent rides (js/app/home.js openRecent; the flip: the Tours cards' .tf) */
-.ls-more { color: var(--accent-ink, var(--accent)); text-transform: none; letter-spacing: 0; }
-.rr-flip .tf-front { padding: 16px 18px; }
-.rr-back { padding: 16px 18px 14px; gap: 12px; }
-.rr-top { display: flex; align-items: baseline; gap: 10px; }
-.rr-top b { font-size: 18px; }
-.rr-top [data-rr-close] { margin-left: auto; width: 34px; height: 34px; padding: 0; font-size: 20px; line-height: 1; }
-.rr-row { align-content: start; grid-auto-columns: minmax(220px, 250px); }
-.rr-card { scroll-snap-align: start; border: 1px solid var(--line, rgba(0,0,0,.1)); border-radius: 14px; padding: 12px; display: grid; gap: 8px; align-content: start; background: var(--surface-2, rgba(0,0,0,.02)); }
-.rr-map { width: 100%; height: 86px; border-radius: 10px; background: var(--chip, rgba(0,0,0,.05)); display: block; }
-.rr-h { display: grid; gap: 2px; } .rr-h b { font-size: 15px; line-height: 1.25; }
-.rr-stats { gap: 10px 14px; } .rr-stats b { font-size: 15px; }
-.rr-foot { display: flex; flex-wrap: wrap; gap: 6px; min-height: 0; }
-.rr-foot:empty { display: none; }
-.rr-foot em { font-style: normal; font-size: 11.5px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: var(--accent-soft, rgba(255,122,26,.12)); color: var(--accent-ink, var(--accent)); }
-.rr-act { display: flex; justify-content: flex-end; }
 
 /* [1.6.1] a flag as your profile icon */
 .avatar.has-flag { padding: 0; overflow: hidden; background: none; box-shadow: inset 0 0 0 1px rgba(0,0,0,.12); }
@@ -1634,18 +1527,6 @@ button.ach-card { border: 0; font: inherit; color: inherit; text-align: left; wi
 
 /* [1.6.2] a phone's home (review: pairing, a new rider's first job, sat at the very bottom): the cards in one order —
    Routes and Races, then Devices until a trainer's paired (or the demo's on), the rest, your profile, Devices once paired */
-@media (max-width: 860px) {
-  .hub-side, .hub-main { display: contents; }
-  .hub { gap: 16px; }
-  .hub #welcome, .hub #hubCont { order: 0; }   /* (descendants: their columns are display: contents) */
-  .hub .hub-modes { order: 1; }
-  .hub .hub-row2 { order: 3; }
-  .hub #hubProfile { order: 4; }
-  .hub .hub-dev { order: 5; }
-  body:not(.trainer-on) .hub .hub-dev { order: 2; }
-}
-.dc-short { display: none; }
-@media (max-width: 560px) { body:not(.trainer-on) header .dev-chip .dc-short { display: inline; font-size: 13px; font-weight: 600; } }
 
 /* [1.29.0] the kit: the rider spins under your finger or mouse (up and down still scrolls a phone's page); All / Unlocked */
 .kit-view canvas { cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
@@ -1655,9 +1536,7 @@ button.ach-card { border: 0; font: inherit; color: inherit; text-align: left; wi
 .kit-show { width: fit-content; margin-bottom: 10px; } .kit-show button { padding: 6px 14px; white-space: nowrap; }
 .kit-none { grid-column: 1 / -1; margin: 8px 0; }
 /* [1.29.0] the achievements row, dragged with a mouse */
-@media (hover: hover) { .ach-row { cursor: grab; } }
-.ach-row { user-select: none; -webkit-user-select: none; }
-.ach-row.dragging, .ach-row.dragging * { cursor: grabbing !important; }
+
 /* [1.30.0] the menu's cards turn over into what they open (js/app/flip.js); the screen's card fills the window */
 dialog.flipping { backface-visibility: hidden; -webkit-backface-visibility: hidden; overflow: hidden; pointer-events: none; }
 .tf-ghost { pointer-events: none; }
@@ -1668,14 +1547,7 @@ dialog.flipping { backface-visibility: hidden; -webkit-backface-visibility: hidd
 .tf-screen .tf-back { background: var(--bg); border-radius: 0; box-shadow: none; }
 #achievements .ach-list { height: calc(100vh - 230px); }   /* (one height, loading or filtered: it doesn't jump) */
 /* [1.30.0] the last ride: its numbers on the left, the route's map on the right */
-.hub-last.has-map { grid-template-columns: minmax(0, 1fr) minmax(110px, 38%); gap: 16px; align-content: stretch; }
-.ls-tx { display: grid; gap: 8px; align-content: start; min-width: 0; }
-.ls-map { width: 100%; height: 100%; min-height: 128px; border-radius: 12px; background: var(--chip, rgba(0,0,0,.05)); display: block; }
-.hub-last.has-map .ls-stats { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; gap: 8px 20px; }
-.hub-last .ls-stats small { white-space: nowrap; }
-.hub-last.has-map .ls-stats:has(> span:nth-child(4):last-child) { grid-template-columns: repeat(2, auto); }   /* (four: two and two) */
-@media (max-width: 700px) { .hub-last.has-map .ls-stats { grid-template-columns: repeat(2, auto); } }
-.ls-act { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-top: 4px; } .ls-act .ls-more { font-size: 13px; }
+
 /* [1.30.0] the kit: the item you tapped, under the rider (a phone: kept at the foot of the screen) */
 .kit-body { grid-template-rows: auto 1fr; }
 .kit-view { grid-column: 1; grid-row: 1; } .kit-pick { grid-column: 2; grid-row: 1 / span 2; min-width: 0; }
@@ -1734,7 +1606,7 @@ dialog:has(> form > .dlg-x) { position: fixed; }
 @media (min-width: 600px) { .pause-actions { flex-wrap: nowrap; } .pause-actions button { flex: 1 1 auto; white-space: nowrap; padding: 10px 14px; } }
 .pause-actions button small { font-size: .75em; font-weight: 500; opacity: .75; }
 /* [1.6.2] (owner) desktop home: the header's profile button hidden — the profile card beside it shows the same (a phone keeps it) */
-@media (min-width: 861px) { .setup[data-view="home"] header #profileBtn { display: none; } }
+
 /* [1.6.2] on the ride: an achievement's card under the top row of the HUD, not over the speed or the grade */
 body:has(#rideScreen:not([hidden])) .ach-toasts { top: calc(env(safe-area-inset-top) + 112px); width: min(400px, 56vw); }
 /* [monaco, 27 Dec 2026] (owner: unlocks "block a critical portion of the screen": on desktop, bottom right) over the power strip on a ride, in the menu's corner; the newest at the bottom. A phone keeps its own places */
@@ -1883,48 +1755,12 @@ body:has(#rideScreen:not([hidden])) .ach-toasts { top: calc(env(safe-area-inset-
 @media (max-width: 700px) { .rl-row { padding-right: 32px; } .rl-row.on, .rl-row.on:hover:not(:disabled) { top: 53px; } .rl-chev { top: 20px; margin-top: 0; right: 7px; } .rl-row .rl-nums { margin-right: -24px; } }
 
 /* [1.26.0] Today's ride: three cards side by side in a row that scrolls a card at a time (js/app/today.js) */
-.hub-cont.hub-today { display: block; position: relative; border-radius: 18px; }
-.hub-cont.hub-today[hidden] { display: none; }
+
 /* (.td-row's and .td-slide's carousel layout: on the elements themselves, today.js) */
-.td-row { overscroll-behavior-x: contain; scrollbar-width: none; }
-.td-row::-webkit-scrollbar { display: none; }
-.td-slide { display: grid; grid-template-columns: minmax(180px, 38%) minmax(0, 1fr); min-width: 0; scroll-snap-align: start; scroll-snap-stop: always; }
-.td-slide .td-img { height: 100%; min-height: 190px; object-fit: cover; }
-.td-slide .td-img:not(.td-noimg) { contain: size; }
-.td-noimg { background: var(--inset); }
-.td-body { display: flex; flex-direction: column; min-width: 0; }
-.td-acts { margin-top: auto; padding-top: 6px; min-height: 42px; }   /* (the buttons at one height on every card, the dots beside them) */
-.td-s .rb-diff { margin-left: 6px; } .td-s > b { color: var(--ink); }
-.td-why { display: flex; align-items: center; gap: 7px; } .td-why .flag { flex: none; width: 24px; height: 16px; border-radius: 3px; overflow: hidden; display: block; } .td-why .flag svg { width: 100%; height: 100%; display: block; }
-.td-stages { margin: 2px 0 6px; padding-left: 20px; font-size: 13px; color: var(--ink-2); display: grid; gap: 2px; }
-.td-sm { display: none; }
-.td-nav { position: absolute; right: 12px; bottom: 18px; display: flex; align-items: center; gap: 2px; }
-.td-nav button { border: 0; background: none; padding: 0; min-height: 32px; min-width: 30px; font-size: 20px; line-height: 1; color: var(--ink-2); }
-.td-dots { display: flex; }
-.td-dots button { min-width: 18px; display: grid; place-content: center; }
-.td-dots button::before { content: ''; width: 7px; height: 7px; border-radius: 4px; background: var(--line-strong, #bbb); transition: width .2s; }
-.td-dots button.on::before { width: 16px; background: var(--accent); }
-@media (max-width: 700px) {
-  /* a phone (owner: "more compact"): the picture a strip on the left, no profile or stage list, the dots on a line of their own */
-  .hub-cont.hub-today .td-slide { grid-template-columns: 112px minmax(0, 1fr); }
-  .td-slide .td-img { height: 100%; min-height: 138px; max-height: none; }
-  .td-body { padding: 11px 12px 10px 13px; gap: 3px; }
-  .td-k { font-size: 10.5px; } .td-k > span, .td-acts .primary > span, .td-lg, .td-prof, .td-stages { display: none; }
-  .td-sm { display: inline; }
-  .td-t { font-size: 17px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
-  .td-s { font-size: 12.5px; line-height: 1.35; } .td-s .rb-diff { display: none; }
-  .td-acts { flex-wrap: nowrap; padding-top: 5px; min-height: 0; gap: 10px; }
-  .td-acts button { white-space: nowrap; min-height: 38px; font-size: 13.5px; padding: 0 12px; } .td-acts .link { padding: 0; }
-  .td-nav { position: static; justify-content: center; border-top: 1px solid var(--line); background: var(--surface); }
-  .td-nav > button { display: none; }   /* (swiped here) */
-  .td-dots button { min-height: 24px; min-width: 26px; }
-}
+
 /* [1.26.0] (owner: "the bike free top menus should have smaller padding, the active background should be a bit higher because of
    this, the main activity boxes should have a little bit of the active background above them") */
 header { padding: 10px 0; }
-.hub-bg { top: 57px; height: 407px; }
-.hub { padding-top: 26px; }
-@media (max-width: 860px) { .hub { padding-top: 20px; } }
 
 /* [mobile quality, 21 Dec 2026] a phone held upright (js/app/hud-layout.js moves the pieces; owner: "attached screenshot shows
    the UI issues"): the grade a fourth number in the top bar; under it one column — the race a line, the segment a line, the
@@ -2120,13 +1956,116 @@ dialog.pass-dlg { --paper: #f4ecd8; --paper-2: #e9dfc6; --pen: #2f2a22; --pen-2:
 .gt-err { margin: 0; font-size: 14px; color: #ffd9a0; } .gt-err:empty { display: none; } .gt-say { margin: 0 0 8px; font-size: 18px; text-align: center; line-height: 1.45; }
 @media (max-height: 520px) { .gate-in { gap: 16px; padding-top: 16px; } .gate-logo { font-size: 34px; } .gate .gt-me .avatar { width: 72px; height: 72px; } }
 /* home: pairing is the Devices card's (no chip beside it); once paired the card is three small tiles */
-.setup[data-view="home"] header .dev-chip { display: none; }
-.trainer-on .hub-dev h3 { display: none; } .trainer-on .hub-dev .devices.compact { flex-direction: row; }
-.trainer-on .hub-dev .devices.compact .device { flex: 1 1 0; flex-direction: column; justify-content: center; gap: 4px; padding: 10px 6px; position: relative; text-align: center; }
-.trainer-on .hub-dev .dev-text { align-items: center; max-width: 100%; } .trainer-on .hub-dev .dev-text b { font-size: 12px; font-weight: 500; color: var(--muted); } .trainer-on .hub-dev .dev-text span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; }
-.trainer-on .hub-dev .badge { display: none; } .trainer-on:not(:has(#demoBtn.on)) .hub-dev #demoBtn { display: none; }
-.hub-prof .hp-xp { margin-bottom: 0; } .flags[hidden] { display: none; }
-.hub-mode.hm-big .hm-tx { justify-items: start; }
+
+.flags[hidden] { display: none; }
+
 .prof-top #pdSwitch { margin-left: auto; margin-right: 0; } .pd-links { display: flex; justify-content: space-between; gap: 16px; } .pd-links button { min-height: 36px; }
 /* Routes: the preview's column once there's a route to preview */
 .setup-grid > .preview.is-empty { display: none; } @media (min-width: 1081px) { .setup-grid:has(> .preview.is-empty) { grid-template-columns: minmax(0, 1fr); } }
+
+/* [home, 29 Dec 2026] The scrolling home, the rider page, Workouts and their cards (the owner's mock:
+   claude/home-rider-page-mock-2026-12-29.md). Down is more, sideways another like this; nothing says what it is. */
+.setup { --g: clamp(16px, 3.4vw, 48px); --tile: clamp(132px, 21vh, 230px); }
+.setup > header { position: relative; z-index: 9; }
+.setup:not([data-view="home"]) .hub, .setup:not([data-view="rider"]) .rider-view, .setup:not([data-view="workouts"]) .workouts-view { display: none; }
+.go { min-height: 52px; min-width: 150px; padding: 0 34px; border: 0; border-radius: 14px; font-size: 18px; font-weight: 650; background: var(--primary); color: var(--on-primary); }
+.go:hover:not(:disabled) { background: var(--primary-hover); }
+.quiet { min-height: 44px; padding: 0 18px; border: 0; border-radius: 22px; background: var(--inset); font-weight: 600; font-size: 15px; } .quiet:hover:not(:disabled) { background: var(--line); }
+.nums { display: flex; flex-wrap: wrap; gap: 4px 18px; font-weight: 600; font-size: 17px; font-variant-numeric: tabular-nums; } .nums span { white-space: nowrap; }
+.kf, .kf:focus { outline: 4px solid var(--accent); outline-offset: 3px; }
+.h-hero .kf, .h-hero :focus-visible, .setup > header.over :focus-visible { outline-color: #fff; }
+
+/* the header: the same three things on every screen; over today's picture it is clear until the page moves */
+.dev-chip { min-height: 44px; padding: 0 14px; gap: 14px; border: 0; background: var(--inset); font-weight: 600; }
+.dev-chip .dc-i { position: relative; display: grid; opacity: .6; } .dev-chip .dc-i .ic { width: 21px; height: 21px; color: inherit; }
+.dev-chip .dc-i::after { content: ''; position: absolute; right: -4px; top: -3px; width: 8px; height: 8px; border-radius: 50%; }
+.dev-chip .dc-i.on, .dev-chip .dc-i.demo, .dev-chip .dc-i.wait { opacity: 1; }
+.dev-chip .dc-i.on::after { background: #3fbf70; } .dev-chip .dc-i.demo::after { background: var(--accent); } .dev-chip .dc-i.wait::after { background: #e0a42a; }
+.trainer-on .dev-chip:not(.demo-on) .dc-t, body:not(.trainer-on) .dev-chip .dc-i:not(#dcTrainer, .on, .wait) { display: none; }
+header .hbtn.dev-chip > .dc-t { display: inline; } .trainer-on header .hbtn.dev-chip:not(.demo-on) > .dc-t { display: none; }
+header .hbtn.dev-chip > .dc-i { display: grid; } body:not(.trainer-on) header .hbtn.dev-chip > .dc-i:not(#dcTrainer, .on, .wait) { display: none; }
+.profile-btn { width: 44px; height: 44px; padding: 0; border: 0; justify-content: center; background: none; } .profile-btn .avatar { width: 44px; height: 44px; font-size: 16px; }
+#settingsBtn { width: 44px; height: 44px; padding: 0; border: 0; justify-content: center; background: var(--inset); } #settingsBtn > span { display: none; } #settingsBtn .ic { width: 21px; height: 21px; color: inherit; }
+.setup[data-view="home"] { max-width: none; padding: 0 0 56px; }
+.setup[data-view="home"] > header { position: sticky; top: 0; z-index: 9; height: 68px; margin-bottom: -68px; padding: 0 var(--g); background: var(--bg); box-shadow: 0 1px 0 var(--line); transition: background .2s, color .2s; }
+.setup[data-view="home"] > header.over { background: none; box-shadow: none; color: #fff; }
+.over h1 span { color: #a9c8ff; } .over .dev-chip, .over #settingsBtn { background: rgba(16,19,26,.5); color: #fff; } .over .dev-chip:hover:not(:disabled), .over #settingsBtn:hover:not(:disabled) { background: rgba(16,19,26,.72); }
+.over .profile-btn .avatar:not(.has-flag) { background: #fff; border-color: #fff; color: #1d4ed8; }
+
+header .hbtn.dev-chip.demo-on > .dc-i:not(#dcTrainer, .on, .wait) { display: none; } #demoNoteMph { white-space: nowrap; }
+#backHome { width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: var(--inset); display: grid; place-items: center; margin-right: 6px; } .dev-chip .dc-t { white-space: nowrap; }
+.setup:is([data-view="rider"], [data-view="workouts"]) .crumb { display: none; }
+@media (max-width: 640px) { .crumb { display: none; } .setup:not([data-view="home"]) header .hbtn.dev-chip:not(.demo-on) > .dc-t { display: none; } }
+
+/* today's picture: it leaves room for the tiles, with their names, and for the next heading */
+.h-hero { position: relative; height: calc(100dvh - var(--tile) - 86px); min-height: 380px; background: #14161b; color: #fff; }
+.td-row { height: 100%; scrollbar-width: none; overscroll-behavior-x: contain; } .td-row::-webkit-scrollbar { display: none; }
+.td-slide { position: relative; height: 100%; overflow: hidden; scroll-snap-stop: always; }
+.td-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.td-slide::before { content: ''; position: absolute; inset: 0; z-index: 1; background: linear-gradient(180deg, rgba(12,14,20,.5) 0, rgba(12,14,20,0) 22%, rgba(12,14,20,0) 38%, rgba(12,14,20,.84) 100%); }
+.td-prof { position: absolute; left: 0; bottom: 0; z-index: 1; width: 100%; height: 26%; display: block; } .td-prof path { fill: rgba(255,255,255,.17); stroke: none; } .td-prof .td-line { display: none; }
+.td-open { position: absolute; inset: 0; z-index: 2; width: 100%; padding: 0; border: 0; border-radius: 0; background: none; } .td-open:hover:not(:disabled) { background: none; } .td-open:focus-visible { outline-offset: -6px; }
+.td-say { position: absolute; z-index: 3; left: var(--g); right: var(--g); bottom: 58px; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 14px 24px; pointer-events: none; } .td-say > div { flex: 1 1 300px; min-width: 0; } .td-say .go { pointer-events: auto; background: #fff; color: #1d1d1c; } .td-say .go:hover:not(:disabled) { background: #e9ecf2; }
+.td-k { margin: 0 0 4px; font-size: clamp(19px, 1.9vw, 24px); font-weight: 600; line-height: 1.25; }
+.td-say .td-t { margin: 0; font-size: clamp(34px, 5vw, 64px); line-height: 1.04; letter-spacing: -.025em; text-transform: none; font-weight: 700; color: inherit; } .td-say .nums { margin-top: 8px; }
+.td-nav { position: absolute; z-index: 4; left: 0; right: 0; bottom: 4px; display: flex; justify-content: center; pointer-events: none; }
+.td-nav button { pointer-events: auto; height: 44px; min-width: 44px; padding: 0; border: 0; background: none; color: #fff; display: grid; place-items: center; } .td-nav button:hover:not(:disabled) { background: none; }
+.td-dots { display: flex; } .td-dots button { min-width: 32px; } .td-dots button::before { content: ''; width: 9px; height: 9px; border-radius: 9px; background: rgba(255,255,255,.55); transition: width .25s; } .td-dots button.on::before { width: 28px; background: #fff; }
+
+.hub-modes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin: 20px 0 0; padding: 0 var(--g); }
+.hub-mode { position: relative; height: var(--tile); padding: 0; border: 0; border-radius: 22px; overflow: hidden; color: #fff; text-align: left; background: #1b1d22; }
+.hub-mode img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .5s; } .hub-mode:hover img { transform: scale(1.04); }
+.hub-mode::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(12,14,20,0) 40%, rgba(12,14,20,.72)); }
+.hub-mode b { position: absolute; z-index: 1; left: 24px; bottom: 18px; font-size: clamp(26px, 3vw, 38px); letter-spacing: -.02em; line-height: 1.1; }
+
+/* a section: its heading, then the open passport or a row */
+.h-sec { margin-top: 44px; } #homeRows > .h-sec:first-child { margin-top: 22px; }
+.h-top { display: flex; align-items: center; gap: 12px; min-height: 44px; margin-bottom: 8px; } .hub .h-top { padding: 0 calc(var(--g) - 10px) 0 var(--g); }
+.h-top h2, .rd-top h2 { margin: 0; font-size: 24px; letter-spacing: -.01em; text-transform: none; font-weight: 700; color: var(--ink); } .h-top small { color: var(--muted); font-size: 16px; font-variant-numeric: tabular-nums; } .h-top > button:first-of-type { margin-left: auto; }
+.h-top [data-by] { width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; display: grid; place-items: center; } .h-top [data-by]:disabled { opacity: .25; }
+.h-row { display: flex; gap: 18px; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; padding: 5px 0; } .h-row::-webkit-scrollbar { display: none; } .hub .h-row { padding: 5px var(--g); scroll-padding: 0 var(--g); }
+.h-card { flex: 0 0 clamp(236px, 25vw, 330px); scroll-snap-align: start; padding: 0; border: 0; border-radius: 16px; background: none; text-align: left; font-variant-numeric: tabular-nums; } .h-card:hover:not(:disabled) { background: none; }
+.h-card img, .h-card canvas, .h-nopic { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 16px; margin-bottom: 9px; background: var(--inset); } .h-card b, .h-card small { display: block; } .h-card b { font-size: 17px; } .h-card small { font-size: 15px; color: var(--muted); }
+.h-book { display: block; width: calc(100% - 2 * var(--g)); margin: 0 var(--g); padding: 12px; border: 0; border-radius: 20px; background: #1c2f52; transition: transform .2s; } .h-book:hover:not(:disabled) { background: #1c2f52; transform: translateY(-2px); }
+.h-paper { position: relative; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 0 clamp(8px, 1.6vw, 26px); padding: clamp(16px, 2.2vw, 30px) clamp(14px, 2vw, 30px); border-radius: 10px; background: #f4ead3; color: #4a3f2b; }
+.h-paper::after { content: ''; position: absolute; inset: 0 calc(50% - 26px); background: linear-gradient(90deg, transparent, rgba(70,50,20,.2) 49%, rgba(70,50,20,.32) 50%, rgba(70,50,20,.2) 51%, transparent); }
+.h-paper .p-stamp { width: 100%; height: auto; } .p-stamp.new, .sum-stamp .p-stamp { animation: stamp .45s cubic-bezier(.2, 1.4, .4, 1) .5s both; } @keyframes stamp { from { opacity: 0; scale: 2.1; } }
+.sum-stamp { justify-self: center; width: 172px; padding: 14px; border: 8px solid #1c2f52; border-radius: 16px; background: #f4ead3; transform: rotate(3deg); }
+
+/* the rider page, Workouts */
+.setup[data-view="rider"], .setup[data-view="workouts"] { max-width: 1184px; }
+.rider-view { display: grid; gap: 44px; padding: 14px 0 40px; } .rider-view > *, .rd-two > * { min-width: 0; } .rider-view .h-sec { margin: 0; }
+.rd-top { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 18px; align-items: center; } .rd-top h2 { font-size: 34px; line-height: 1.1; overflow-wrap: anywhere; } .rd-top small { color: var(--muted); font-size: 15px; } .rd-top .avatar { width: 76px; height: 76px; font-size: 26px; }
+.hp-xp { display: flex; align-items: center; gap: 10px; margin-top: 6px; } .hp-xp .xp-bar { flex: 0 0 150px; height: 6px; }
+.rd-two { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 44px; } .rd-two:has(> #hubAch[hidden]) { grid-template-columns: minmax(0, 460px); }
+.hub-kit-pic { aspect-ratio: 6 / 5; border-radius: 22px; overflow: hidden; display: grid; place-items: center; background: linear-gradient(180deg, var(--inset), var(--line)); margin-bottom: 9px; } .hub-kit-pic img { width: 100%; height: 100%; object-fit: contain; } .hub-kit-pic.has-pic .kit-sw { display: none; }
+#hubKit, #hubAch { border-radius: 22px; } #hubKit.hub-tap:hover, #hubAch.hub-tap:hover { box-shadow: none; }
+.ach-row { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .ach-row li { display: grid; min-width: 0; }
+.wv-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 34px 22px; margin-top: 18px; padding-bottom: 40px; } .workouts-view .h-top h2 { font-size: 34px; letter-spacing: -.02em; }
+.wv-card { padding: 0; border: 0; border-radius: 18px; background: none; text-align: left; } .wv-card:hover:not(:disabled) { background: none; } .wv-card b, .wv-card small { display: block; } .wv-card b { font-size: 22px; letter-spacing: -.01em; line-height: 1.2; overflow-wrap: anywhere; } .wv-card small { font-size: 16px; color: var(--muted); }
+.wv-ch { display: block; width: 100%; height: 150px; padding: 18px 16px 0; border-radius: 18px; background: var(--inset); margin-bottom: 11px; } .wv-card:hover .wv-ch { background: var(--line); }
+
+/* a route's card, a workout's card, the devices */
+dialog.card-dlg { width: min(580px, calc(100vw - 28px)); max-height: 92dvh; padding: 0; border: 0; border-radius: 22px; overflow: hidden auto; }
+.card-dlg .dlg-x { width: 44px; height: 44px; top: 12px; right: 12px; border: 0; } .rc-pic .dlg-x { background: rgba(16,19,26,.5); color: #fff; }
+.rc-pic { position: relative; aspect-ratio: 16 / 10; overflow: hidden; background: #14161b; } .rc-pic img { width: 100%; height: 100%; object-fit: cover; display: block; } .rc-pic::before { content: ''; position: absolute; inset: 40% 0 0; background: linear-gradient(180deg, transparent, rgba(12,14,20,.5)); }
+.rc-bd { display: grid; gap: 16px; padding: 18px 22px 22px; } .rc-bd h2 { margin: 0; font-size: 30px; line-height: 1.1; letter-spacing: -.02em; text-transform: none; font-weight: 700; color: var(--ink); } .rc-bd p { margin: 3px 0 0; color: var(--muted); } .rc-bd h2 + .nums { margin-top: 6px; }
+.rc-act { display: flex; gap: 10px; } .rc-act .go { flex: 1; } .rc-act .quiet { min-height: 52px; border-radius: 14px; }
+.wv-hd { position: relative; background: var(--inset); padding: 60px 22px 0; } .wv-hd .wv-ch { padding: 0; margin: 0; border-radius: 0; background: none; } .wv-hd .dlg-x { background: var(--surface); }
+.wv-road { display: grid; grid-template-columns: 112px minmax(0, 1fr) auto; gap: 14px; align-items: center; } .wv-road img { width: 112px; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 12px; display: block; } .wv-road b, .wv-road small { display: block; } .wv-road b { font-size: 17px; } .wv-road small { font-size: 15px; color: var(--muted); }
+.wv-pick { display: flex; gap: 12px; overflow-x: auto; margin: 0 -22px; padding: 5px 22px; scrollbar-width: none; } .wv-pick button { flex: 0 0 124px; padding: 0; border: 0; text-align: left; font-size: 15px; font-weight: 600; } .wv-pick button:hover:not(:disabled) { background: none; }
+.wv-pick img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 12px; margin-bottom: 5px; } .wv-pick [aria-pressed="true"] img { outline: 3px solid var(--accent); outline-offset: -3px; }
+dialog.dev-dlg { width: min(430px, calc(100vw - 28px)); border-radius: 22px; } .dev-dlg > h2 { margin: 0 44px 16px 0; font-size: 24px; letter-spacing: -.01em; text-transform: none; font-weight: 700; color: var(--ink); }
+.dev-dlg .devices.compact { flex-direction: column; } .dev-dlg .devices.compact .device { flex: none; min-height: 58px; border-radius: 14px; } .dev-dlg .devices.compact .dev-text { flex-direction: column; gap: 0; } .dev-dlg .device-notes .notice { margin-top: 10px; }
+
+@media (max-width: 860px) { .rd-two { grid-template-columns: minmax(0, 1fr); gap: 34px; } .rider-view { gap: 34px; } }
+@media (max-width: 760px) { .h-book { padding: 9px; } .h-paper { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px 10px; padding: 14px 12px; } }
+@media (max-width: 640px) {
+  .td-say > div { flex-basis: 100%; } .td-say .go { width: 100%; } .td-nav > button, .hub .h-top [data-by] { display: none; }
+  .hub-modes { gap: 10px; } .hub-mode { border-radius: 16px; } .hub-mode b { left: 11px; bottom: 11px; font-size: 19px; }
+  .h-sec { margin-top: 34px; } .h-row { gap: 14px; } .h-card { flex-basis: 70vw; }
+  .rd-top { gap: 12px; } .rd-top .avatar { width: 58px; height: 58px; font-size: 20px; } .rd-top h2 { font-size: 25px; } .hp-xp { flex-wrap: wrap; gap: 4px 10px; } .hp-xp .xp-bar { flex-basis: 100px; }
+  .ach-row { grid-template-columns: minmax(0, 1fr); } .ach-row li:nth-child(n + 6) { display: none; } .workouts-view .h-top h2 { font-size: 28px; }
+  .wv-road { grid-template-columns: 84px minmax(0, 1fr) auto; gap: 12px; } .wv-road img { width: 84px; }
+}
+@media (prefers-reduced-motion: reduce) { .p-stamp.new, .sum-stamp .p-stamp { animation: none; } .hub-mode img { transition: none; } }

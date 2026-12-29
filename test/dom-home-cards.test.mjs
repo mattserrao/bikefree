@@ -20,11 +20,12 @@ test('a click anywhere on the Rider kit card opens the kit', async () => {
   $('kitDlg').close();
 });
 test('[1.5.2] no All or Change links; the kit card names your jersey and bike; a brand-new rider sees the next goal, greyed', async () => {
-  assert.equal($('hubAchAll'), null); assert.equal($('hubKitBtn'), null);
+  $('profileBtn').click();   // [home, 29 Dec 2026] the rider page
+  await page.until(() => / · /.test($('hubKitName').textContent), 4000, 'the kit');
   assert.match($('hubKitName').textContent, / · /, 'jersey · bike');
   assert.equal($('hubKitSum').textContent, '', 'none earned: no count');
-  assert.ok($('hubAch').hidden && $('hubKit').hidden, '[menu clean-up] hidden until something is earned');
   await page.until(() => $('hubAchList').querySelector('.ach-card'), 6000, 'the achievement card');
+  assert.ok($('hubAch').hidden, '[menu clean-up] hidden until something is earned');
   const c = $('hubAchList').querySelector('.ach-card');
   assert.ok(c.classList.contains('todo'), 'nothing earned yet: the next goal');
   assert.match(c.textContent, /Goal/);

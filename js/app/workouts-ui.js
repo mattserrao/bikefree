@@ -34,7 +34,11 @@ async function refreshWorkoutList(selectId) {
   if (selectId || !workoutItems.some((w) => w.id === selectedWorkoutId)) selectedWorkoutId = selectId || workoutItems[0].id;
   renderWorkoutList();
   previewSelectedWorkout();
+  document.dispatchEvent(new (document.defaultView?.CustomEvent || CustomEvent)('bf:workouts', { detail: { added: selectId || null } }));   // [home, 29 Dec 2026] the Workouts page
 }
+/** Every workout that can be read: its item and, as `w`, the workout. */
+const workoutsNow = () => workoutItems.flatMap((it) => { try { return [{ ...it, w: parseWorkoutItem(it) }]; } catch { return []; } });
+async function removeWorkout(id) { await store.deleteLibraryItem(id); workoutCache.delete(id); if (selectedWorkoutId === id) selectedWorkoutId = null; await refreshWorkoutList(); }
 
 function renderWorkoutList() {
   $('workoutList').innerHTML = workoutItems.map((it) => {
@@ -154,4 +158,4 @@ $('workoutFile').addEventListener('change', async (e) => {
   }
 });
 
-export { previewWorkout, workoutCache, refreshWorkoutList, renderWorkoutList, workoutStats, routeWorkoutNow, setRouteWorkout, chooseWorkout, renderRouteWorkout, workoutForStart };
+export { workoutsNow, removeWorkout, previewWorkout, workoutCache, refreshWorkoutList, renderWorkoutList, workoutStats, routeWorkoutNow, setRouteWorkout, chooseWorkout, renderRouteWorkout, workoutForStart };

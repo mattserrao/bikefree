@@ -23,6 +23,7 @@ test('settings, the rider and the kit from another device: on the screen, and ke
   Object.assign(p, { name: 'Ana', ftp: 251 });
   await applySynced({ pulled: 3, library: 1 });
   assert.equal(settings.units, to); assert.equal(settings.ftp, 251);
+  $('profileBtn').click();
   await page.until(() => $('hpName').textContent === 'Ana' && /FTP 251/.test($('hpFacts').textContent), 4000, 'the profile card');
   await page.until(() => playerKit().jersey.logo === 'schoeller', 4000, 'the kit');
   assert.equal(JSON.parse(LS.getItem('bikefree.settings.v1')).units, to, 'not written over by the old settings');

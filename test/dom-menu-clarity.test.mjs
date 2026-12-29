@@ -11,11 +11,12 @@ const doc = page.window.document;
 const { session } = page.bike;
 after(() => page.restore());
 
-test('home: the profile card, no banner, no "coming soon"', async () => {
+test('the rider page: you, no banner, no "coming soon"', async () => {
+  $('profileBtn').click();
   await page.until(() => /FTP/.test($('hpFacts').textContent), 4000, 'the profile card');
   assert.equal($('welcome'), null); assert.equal(doc.querySelector('.hp-fit'), null);
   assert.equal($('hubFit'), null);
-  assert.ok($('hubAch').closest('.hub-row2') && $('hubKit').closest('.hub-row2'), 'achievements and kit in one block');
+  $('homeLink').click();
 });
 
 test('Routes: the filter bar narrows the list; rows only select (no Ride / Options in a row)', async () => {

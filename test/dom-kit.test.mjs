@@ -16,7 +16,7 @@ test('the picker: defaults worn, locked items say how; earning KM18 unlocks the 
   assert.deepEqual(page.errors.map(String), [], 'errors while booting');
   await refreshKit();
   assert.equal(playerKit().jersey.a, '#ff7a1a');
-  $('profileBtn').click();
+  $('hpEdit').click();
   $('pdKit').click();
   assert.ok($('kitDlg').open);
   const tri = $('kitGrid').querySelector('[data-id="jersey-tricolor"]');
@@ -34,7 +34,7 @@ test('the picker: defaults worn, locked items say how; earning KM18 unlocks the 
 });
 
 test('[1.3.0] the bike\'s tabs: frame shapes and wheels drawn, the default worn, a locked one says how; tape worn; flags shown', async () => {
-  $('profileBtn').click();
+  $('hpEdit').click();
   $('pdKit').click();
   const tabs = [...$('kitTabs').querySelectorAll('button[data-slot]')].map((b) => b.dataset.slot);
   for (const s of ['bike', 'frame', 'wheelset', 'wheels', 'tyres', 'tape', 'gloves']) assert.ok(tabs.includes(s), s);
@@ -56,7 +56,7 @@ test('[1.3.0] the bike\'s tabs: frame shapes and wheels drawn, the default worn,
 });
 
 test('[1.3.1] the emotes: a tab in the kit screen (played, not worn); the ride screen\'s list — earned ones on, locked ones saying how', async () => {
-  $('profileBtn').click();
+  $('hpEdit').click();
   $('pdKit').click();
   $('kitTabs').querySelector('[data-slot="emote"]').click();
   const items = [...$('kitGrid').querySelectorAll('.kit-item')];
@@ -80,7 +80,7 @@ test('[1.3.1] the emotes: a tab in the kit screen (played, not worn); the ride s
 test('[1.3.2] the Team tab: your team\'s name and code (letters only, three), your teammates\' jersey, your flag (earned ones only)', async () => {
   const { myTeam } = await import('../js/app/team.js');
   assert.equal(myTeam().code, 'BKF', 'the default');
-  $('profileBtn').click();
+  $('hpEdit').click();
   $('pdKit').click();
   $('kitTabs').querySelector('[data-slot="team"]').click();
   const name = $('teamName'), code = $('teamCode');

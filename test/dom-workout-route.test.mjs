@@ -64,7 +64,7 @@ test('Start rides it on the route: ERG at its watts, no finish, the pacer off; i
   assert.deepEqual(page.errors.map(String), []);
 });
 
-test('Ride without a workout clears it; Test your FTP (the profile card) chooses the FTP test on Routes', async () => {
+test('Ride without a workout clears it; Test your FTP (the profile) opens the test on the Workouts page', async () => {
   await page.until(() => !$('setup').hidden, 4000, 'back on the menu');
   doc.querySelector('.hub-mode[data-view="routes"]').click();
   await page.until(() => !$('wkChosen').hidden, 4000, 'the workout still chosen');
@@ -73,7 +73,9 @@ test('Ride without a workout clears it; Test your FTP (the profile card) chooses
   assert.equal($('wkOpen').hidden, false);
   $('homeLink').click();
   $('hpFtp').click();
-  await page.until(() => /FTP Test/.test($('wkChosen').textContent), 4000, 'the FTP test chosen');
-  assert.equal($('setup').dataset.view, 'routes');
+  await page.until(() => $('wkDlg').open, 4000, 'the FTP test');
+  assert.equal($('setup').dataset.view, 'workouts');
+  assert.match($('wkDlg').textContent, /FTP test[\s\S]*20 min all out[\s\S]*Velodrome/);
+  $('wkDlg').close();
   assert.deepEqual(page.errors.map(String), []);
 });

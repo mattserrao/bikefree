@@ -21,13 +21,14 @@
   <link rel="modulepreload" href="js/app/core.js">
   <link rel="modulepreload" href="js/app/country-flags.js">
   <link rel="modulepreload" href="js/app/devices.js">
-  <link rel="modulepreload" href="js/app/drag-scroll.js">
   <link rel="modulepreload" href="js/app/emotes-ui.js">
   <link rel="modulepreload" href="js/app/flags.js">
   <link rel="modulepreload" href="js/app/flip.js">
   <link rel="modulepreload" href="js/app/general-ui.js">
   <link rel="modulepreload" href="js/app/ghost-ui.js">
   <link rel="modulepreload" href="js/app/globe-menu.js">
+  <link rel="modulepreload" href="js/app/hero-pics.js">
+  <link rel="modulepreload" href="js/app/home-rows.js">
   <link rel="modulepreload" href="js/app/home.js">
   <link rel="modulepreload" href="js/app/hud-layout.js">
   <link rel="modulepreload" href="js/app/hud.js">
@@ -35,6 +36,7 @@
   <link rel="modulepreload" href="js/app/landing.js">
   <link rel="modulepreload" href="js/app/leaderboard-ui.js">
   <link rel="modulepreload" href="js/app/load-tips.js">
+  <link rel="modulepreload" href="js/app/menu-keys.js">
   <link rel="modulepreload" href="js/app/offline-ui.js">
   <link rel="modulepreload" href="js/app/pacer-ui.js">
   <link rel="modulepreload" href="js/app/passport-ui.js">
@@ -53,6 +55,7 @@
   <link rel="modulepreload" href="js/app/riders.js">
   <link rel="modulepreload" href="js/app/route-ahead.js">
   <link rel="modulepreload" href="js/app/route-browser.js">
+  <link rel="modulepreload" href="js/app/route-card.js">
   <link rel="modulepreload" href="js/app/route-carousels.js">
   <link rel="modulepreload" href="js/app/route-heroes.js">
   <link rel="modulepreload" href="js/app/route-list.js">
@@ -72,6 +75,7 @@
   <link rel="modulepreload" href="js/app/velo-choice.js">
   <link rel="modulepreload" href="js/app/velodrome-ui.js">
   <link rel="modulepreload" href="js/app/workouts-ui.js">
+  <link rel="modulepreload" href="js/app/workouts-view.js">
   <link rel="modulepreload" href="js/app/xp-ui.js">
   <link rel="modulepreload" href="js/ble.js">
   <link rel="modulepreload" href="js/city-routes.js">
@@ -170,92 +174,47 @@
   </script>
   <!-- ================= SETUP ================= -->
   <div id="setup" class="setup">
-    <!-- [1.0.2] (owner: "a slow, quiet looping clip of a bunch riding through Côte des Brumes behind the header") the home
-         screen's moving background (tools/home_clip.mjs); still under reduced motion -->
-    <div class="hub-bg" id="hubBg" aria-hidden="true"><video id="hubBgVideo" src="routes/home/home-clip.webm" poster="routes/home/home-clip.webp" muted loop playsinline preload="none"></video></div>
     <header>
+      <button type="button" id="backHome" aria-label="Home" hidden><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
       <h1><button type="button" class="home-link" id="homeLink" title="Home">bike<span>free</span></button></h1>
       <!-- [home, 14 Dec] where you are under the home screen -->
       <nav class="crumb" id="crumb" aria-label="Where you are" hidden><span aria-hidden="true">/</span><b id="crumbName">Routes</b></nav>
       <div class="spacer"></div>
-      <!-- [menu-simple 3] the trainer, handlebars and heart rate as one status chip: a tap opens pairing below the header -->
-      <button class="hbtn dev-chip" id="devChip" aria-expanded="false" aria-controls="devicesSec" title="Trainer, handlebars and heart rate"><span class="dc-dot" id="devChipDot"></span><span class="dc-short">Pair</span><span id="devChipText">Pair trainer</span></button>
-      <button class="hbtn profile-btn" id="profileBtn" title="Your profile"><span class="avatar" id="pAvatar">?</span><span class="pb-text"><b id="pName">Set up profile</b><small id="pStats"></small></span></button>
+      <!-- [home, 29 Dec 2026] on every screen: the devices (an icon each, its dot when it's on), you, settings -->
+      <button class="hbtn dev-chip" id="devChip" title="Devices"><span class="dc-i" id="dcTrainer"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5.5" cy="17" r="3.5"/><circle cx="18.5" cy="17" r="3.5"/><path d="M5.5 17 10 8h5l3.5 9M10 8 8 5H6M15 8l-3 9h-3"/></svg></span><span class="dc-i" id="dcRide"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9c0 5 5 5 5 1V8h8v2c0 4 5 4 5-1"/></svg></span><span class="dc-i" id="dcHr"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.500-7-10a4 4 0 0 1 7-2.600A4 4 0 0 1 19 10c0 5.500-7 10-7 10z"/></svg></span><span class="dc-t" id="devChipText">Pair trainer</span></button>
+      <button class="hbtn profile-btn" id="profileBtn" title="Your page" aria-label="Your page"><span class="avatar" id="pAvatar">?</span></button>
       <!-- [1.6.1] (owner: the Rides button "seems redundant") saved rides: the last-ride card's All rides -->
       <button class="hbtn" id="achBtn" hidden title="Achievements and segment bests"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7M10 17h4"/></svg><span>Achievements</span></button>
-      <button class="hbtn" id="settingsBtn" title="Settings"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span>Settings</span></button>
+      <button class="hbtn" id="settingsBtn" title="Settings" aria-label="Settings"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span>Settings</span></button>
     </header>
 
-    <!-- ================= HOME ([home, 14 Dec 2026], owner: "The main landing page should now be a new page where we focus on
-         pairing the trainer, logging in a profile, achievements settings etc. … one view higher than the current. In this
-         screen, the user can select Route, Workouts or Races"; js/app/home.js) ================= -->
+    <!-- ================= HOME ([home, 14 Dec 2026]; [home, 29 Dec 2026] the owner's mock) today's ride, the ways to ride, then the
+         passport and rows of routes: js/app/today.js, js/app/home.js, js/app/home-rows.js ================= -->
     <section class="hub" id="hub" aria-label="Home">
-      <aside class="hub-side" aria-label="You">
-        <section class="hub-card hub-prof" id="hubProfile">
-          <div class="hp-top"><span class="avatar lg" id="hpAvatar">?</span><div><b id="hpName">Set up profile</b><small id="hpFacts"></small></div></div>
-          <div class="hp-xp" id="hpXp"><i class="xp-bar"><i id="hpXpBar" style="width:0%"></i></i><small id="hpXpText"></small></div>
-          <div class="flags" id="hpFlags" aria-label="Flags earned"></div>   <!-- ([1.3.0] a ride in a country: its flag) -->
-        </section>
-        <section class="hub-card hub-dev">
-          <h3>Devices</h3>
-        <section class="devices-sec" id="devicesSec" aria-label="Devices">
-          <div class="devices compact">
-          <button class="device" id="trainerBtn">
-            <span class="dev-icon"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="17" r="3.5"/><circle cx="18.5" cy="17" r="3.5"/><path d="M5.5 17 10 8h5l3.5 9M10 8 8 5H6M15 8l-3 9h-3"/></svg></span>
-            <span class="dev-text"><b>Trainer</b><span id="trainerLabel">Tap to pair</span></span>
-            <span class="badge" id="trainerDot"></span>
-          </button>
-          <button class="device" id="rideBtn">
-            <span class="dev-icon"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9c3 0 4 2 9 2s6-2 9-2"/><path d="M3 9v4M21 9v4"/><circle cx="7.5" cy="10" r="1"/><circle cx="16.5" cy="10" r="1"/></svg></span>
-            <span class="dev-text"><b>Handlebars</b><span id="rideLabel">Tap to pair</span></span>
-            <span class="badge" id="rideDot"></span>
-          </button>
-          <button class="device" id="hrBtn">
-            <span class="dev-icon"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/></svg></span>
-            <span class="dev-text"><b>Heart rate</b><span id="hrLabel">Optional · tap to pair</span></span>
-            <span class="badge" id="hrDot"></span>
-          </button>
-          </div>
-        </section>
-          <!-- [home, 14 Dec] (owner: "move demo under the paired trainer settings") -->
-          <button type="button" class="demo-btn toggle" id="demoBtn" title="Try everything without a bike"><span class="tdot"></span><span id="demoLabel">No trainer? Ride the demo</span></button>
-        <section class="device-notes" aria-live="polite">
-          <p id="unsupported" class="notice" hidden>To pair, open bikefree in <b>Chrome</b> on a computer.</p>
-          <div id="demoNote" class="notice demo-note" hidden>
-            <label class="demo-speed"><input type="range" class="demo-range" min="5" max="100" step="1" value="15" aria-label="Demo speed (mph)"> <b id="demoNoteMph">15 mph</b></label>
-          </div>
-        </section>
-        </section>
-        
-        
-        
-        
-      </aside>
-      <div class="hub-main">
-        <div class="hub-cont" id="hubCont" hidden></div>   <!-- [1.26.0] "Today's ride": an easy spin, the tour, somewhere new (js/app/today.js) -->
-        <div class="hub-modes">
-          <!-- [1.0.2] the pictures: routes/home/ (tools/lib/race-shot.js — you in elite kit; the races with a bunch round you).
-               [1.0.1] (owner: "how to make routes and races bigger, more interesting") big live cards: the pictures cross-fade
-               through their routes; a live line — your last route, the tour under way (js/app/home.js renderLive) -->
-          <button type="button" class="hub-mode hm-big" data-view="routes"><span class="hm-pics" aria-hidden="true"><img src="routes/home/routes-goingtothesun.webp" alt=""><img src="routes/home/routes-tour-des-brumes.webp" alt="" loading="lazy"><img src="routes/home/routes-bigsur.webp" alt="" loading="lazy"><img src="routes/home/routes-km18.webp" alt="" loading="lazy"></span>
-            <span class="hm-tx"><b>Routes</b><span class="hm-live" id="hmRoutesLive"></span></span></button>
-          <button type="button" class="hub-mode hm-big hm-race" data-view="races"><span class="hm-pics" aria-hidden="true"><img src="routes/home/races-picodeaguila.webp" alt=""><img src="routes/home/races-kerbrume.webp" alt="" loading="lazy"><img src="routes/home/races-pic.webp" alt="" loading="lazy"><img src="routes/home/races-alpedhuez.webp" alt="" loading="lazy"></span>
-            <span class="hm-tx"><b>Races</b><span class="hm-live" id="hmRacesLive"></span></span></button>
-        </div>
-        <!-- [1.28.0] your achievements (a row to swipe), your last ride, your kit (js/app/home.js) -->
-        <div class="hub-row2">
-          <section class="hub-card" id="hubAch" hidden>
-          <div class="hub-ach-top"><h3>Achievements</h3><small class="hub-mu" id="hubAchCount"></small>   <!-- ([1.5.2] the whole card opens them: no "All" link) -->
-            <span class="ach-nav" id="hubAchNav" hidden><button type="button" data-by="-1" aria-label="Earlier">‹</button><button type="button" data-by="1" aria-label="More">›</button></span></div>
-          <div class="hub-ach" id="hubAchList"></div>
-        </section>
-          <section class="hub-card hub-last" id="hubLast" hidden></section>
-          <section class="hub-card" id="hubKit" hidden>
-          <h3>Rider kit</h3>   <!-- ([1.5.2] the whole card opens it: no "Change" link; your rider in your kit, a 3D still) -->
-          <div class="hub-kit"><div class="hub-kit-pic" id="hubKitPic"><span class="kit-sw" id="hubKitSw"></span></div><div><b id="hubKitName">bikefree</b><small class="hub-mu" id="hubKitSum"></small></div></div>
-        </section>
-        </div>
+      <div class="h-hero" id="hubCont"></div>
+      <div class="hub-modes">
+        <button type="button" class="hub-mode" data-view="routes"><img src="routes/home/routes-goingtothesun.webp" alt=""><b>Routes</b></button>
+        <button type="button" class="hub-mode" data-view="races"><img src="routes/home/races-pic.webp" alt=""><b>Races</b></button>
+        <button type="button" class="hub-mode" data-view="workouts"><img src="routes/home/workouts-velodrome.webp" alt=""><b>Workouts</b></button>
       </div>
+      <div id="homeRows"></div>
+    </section>
+
+    <!-- ================= RIDER ([home, 29 Dec 2026]) behind the avatar: js/app/home.js ================= -->
+    <section class="rider-view" id="riderView" aria-label="Rider">
+      <div class="rd-top"><span class="avatar lg" id="hpAvatar">?</span><div><h2 id="hpName">Rider</h2><small id="hpFacts"></small><div class="hp-xp" id="hpXp"><i class="xp-bar"><i id="hpXpBar" style="width:0%"></i></i><small id="hpXpText"></small></div></div>
+        <button type="button" class="quiet" id="hpEdit">Edit</button></div>
+      <div class="rd-two">
+        <section id="hubKit"><div class="h-top"><h2>Kit</h2><small id="hubKitSum"></small></div><div class="hub-kit-pic" id="hubKitPic"><span class="kit-sw" id="hubKitSw"></span></div><b id="hubKitName">bikefree</b></section>
+        <section id="hubAch" hidden><div class="h-top"><h2>Achievements</h2><small id="hubAchCount"></small></div><div id="hubAchList"></div></section>
+      </div>
+      <section class="h-sec" id="hubRides" hidden><div class="h-top"><h2>Rides</h2><button type="button" class="quiet" id="ridesAll">All rides</button></div><div class="h-row" id="ridesRow"></div></section>
+    </section>
+
+    <!-- ================= WORKOUTS ([home, 29 Dec 2026]; js/app/workouts-view.js) ================= -->
+    <section class="workouts-view" id="workoutsView" aria-label="Workouts">
+      <div class="h-top"><h2>Workouts</h2><button type="button" class="quiet" id="wvAdd">Add a file</button></div>
+      <div class="wv-list" id="wvList"></div>
     </section>
 
     <!-- ================= RACES ([home, 14 Dec]; js/app/races-view.js) ================= -->
@@ -815,6 +774,40 @@
     </form>
   </dialog>
 
+  <!-- [home, 29 Dec 2026] a route's card, a workout's, the devices -->
+  <dialog id="routeDlg" class="card-dlg" aria-label="Route"></dialog>
+  <dialog id="wkDlg" class="card-dlg" aria-label="Workout"></dialog>
+  <dialog id="devDlg" class="dev-dlg" aria-labelledby="devTitle">
+    <h2 id="devTitle">Devices</h2><button type="button" class="dlg-x" data-close aria-label="Close">×</button>
+        <section class="devices-sec" id="devicesSec" aria-label="Devices">
+          <div class="devices compact">
+          <button class="device" id="trainerBtn">
+            <span class="dev-icon"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="17" r="3.5"/><circle cx="18.5" cy="17" r="3.5"/><path d="M5.5 17 10 8h5l3.5 9M10 8 8 5H6M15 8l-3 9h-3"/></svg></span>
+            <span class="dev-text"><b>Trainer</b><span id="trainerLabel">Tap to pair</span></span>
+            <span class="badge" id="trainerDot"></span>
+          </button>
+          <button class="device" id="rideBtn">
+            <span class="dev-icon"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9c3 0 4 2 9 2s6-2 9-2"/><path d="M3 9v4M21 9v4"/><circle cx="7.5" cy="10" r="1"/><circle cx="16.5" cy="10" r="1"/></svg></span>
+            <span class="dev-text"><b>Handlebars</b><span id="rideLabel">Tap to pair</span></span>
+            <span class="badge" id="rideDot"></span>
+          </button>
+          <button class="device" id="hrBtn">
+            <span class="dev-icon"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/></svg></span>
+            <span class="dev-text"><b>Heart rate</b><span id="hrLabel">Optional · tap to pair</span></span>
+            <span class="badge" id="hrDot"></span>
+          </button>
+          </div>
+        </section>
+          <!-- [home, 14 Dec] (owner: "move demo under the paired trainer settings") -->
+          <button type="button" class="demo-btn toggle" id="demoBtn" title="Try everything without a bike"><span class="tdot"></span><span id="demoLabel">No trainer? Ride the demo</span></button>
+        <section class="device-notes" aria-live="polite">
+          <p id="unsupported" class="notice" hidden>To pair, open bikefree in <b>Chrome</b> on a computer.</p>
+          <div id="demoNote" class="notice demo-note" hidden>
+            <label class="demo-speed"><input type="range" class="demo-range" min="5" max="100" step="1" value="15" aria-label="Demo speed (mph)"> <b id="demoNoteMph">15 mph</b></label>
+          </div>
+        </section>
+  </dialog>
+
   <!-- [passport, 27 Dec 2026] The flags open it: a stamp for every country, been or not yet (js/app/passport-ui.js) -->
   <dialog id="passportDlg" class="pass-dlg" aria-labelledby="passTitle">
     <form method="dialog">
@@ -861,6 +854,7 @@
     <form method="dialog">
       <h2 id="sumTitle">Ride summary</h2>
       <div class="sum-sub" id="sumSub"></div>
+      <div class="sum-stamp" id="sumStamp" role="img" hidden></div>   <!-- [home, 29 Dec 2026] the first ride in a country: its stamp -->
       <!-- [features, 12 Dec] the race's placings at the top (js/app/race-ui.js), the ride's XP (js/app/xp-ui.js) under the stats -->
       <div class="sum-laps sum-race" id="sumRace" hidden></div>
       <div class="sum-photo" id="sumPhoto" hidden></div>   <!-- [23 Dec 2026] the ride's own photo, taken at the route's best view (js/app/ride-photo.js) -->
