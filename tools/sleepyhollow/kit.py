@@ -51,7 +51,14 @@ def church(far):
     m.lathe(0, y + 1.1, o, [(1.3, 0), (1.3, .15)], s, TRIM); m.lathe(0, y + 2.95, o, [(1.5, 0), (1.35, .15), (.95, .9), (.45, 2.1), (.06, 3.4)], s, SHAKE); m.lathe(0, y + 1.9, o, [(.05, .55), (.24, .42), (.32, .1), (.46, -.12)], 10, '#7a6a3c'); m.rod((0, y + 6.2, o), (0, y + 7.6, o), .04, .03, 5, '#c9a24a'); m.box(0, y + 7.0, o, .05, .38, 1.1, '#c9a24a'); return m
 
 
+def lit(m):
+    """the lit panes of a model alone (what the app draws bright: <asset>-glow), a hair outside the wall they sit in"""
+    k = [q[0] > 90 for q in m.K]; m.I[:] = [i for t in range(0, len(m.I), 3) for i in m.I[t:t + 3] if k[m.I[t]]]; m.V[:] = [(v[0] * 1.012, v[1], v[2]) for v in m.V]; u = sorted(set(m.I)); at = {q: i for i, q in enumerate(u)}
+    for name in 'VNCK': L = getattr(m, name); L[:] = [L[q] for q in u]
+    m.I[:] = [at[i] for i in m.I]; return m
+
+
 KIT = {'sh_bridge': bridge, 'sh_church': church}
 if __name__ == '__main__':
-    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); sys.modules.pop('street_kit', None); import street_kit as K; E = K.EXTRA; lc.write('sleepyhollow/town.json', {n: (lambda f: lambda far: f(min(1, far)))(E[n]) for n in ('tn_loco', 'tn_coach', 'tn_carriage')}, 'Sleepy Hollow about 1900: the evening train and a carriage — tools/sleepyhollow/town_kit.py')
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); sys.modules.pop('street_kit', None); import street_kit as K; E = K.EXTRA; A = {n: (lambda f: lambda far: f(min(1, far)))(E[n]) for n in ('tn_loco', 'tn_coach', 'tn_carriage')}; A.update({n + '-glow': (lambda f: lambda far: lit(f(1)))(E[n]) for n in ('tn_loco', 'tn_coach')}); lc.write('sleepyhollow/town.json', A, 'Sleepy Hollow about 1900: the evening train and a carriage — tools/sleepyhollow/town_kit.py')
     lc.write('sleepyhollow/hollow.json', KIT, 'Sleepy Hollow about 1900: the plank bridge, the old church — tools/sleepyhollow/kit.py')

@@ -53,6 +53,8 @@ export class Paving {
        chunks = new Map(), total = (route.turnS || route.total) - .5;
     const seen = new Set(), H = new Map();
     const h = (i, j) => { const k = `${i},${j}`; let v = H.get(k); if (v === undefined) H.set(k, v = landscape.heightAt(i * cell, j * cell)); return v; };
+    // [sleepy hollow, third round] flush [from, to] (metres of the ride): there never lower than the engine brings the ground up to beside the road (it came through the setts): level to 5.9 m out, then falling to the gutter
+    const floor = (x, z, [a0, a1]) => { const n = index.nearest(x, z, 14); if (!n) return -1e9; let a = n.i, best = 1e9, y = 0, d = 0; for (const k of [a - 1, a]) { if (k < 0 || k + 1 >= index.xs.length) continue; const ux = index.xs[k + 1] - index.xs[k], uz = index.zs[k + 1] - index.zs[k], t = Math.max(0, Math.min(1, ((x - index.xs[k]) * ux + (z - index.zs[k]) * uz) / (ux * ux + uz * uz || 1))), e = Math.hypot(x - index.xs[k] - ux * t, z - index.zs[k] - uz * t); if (e < best) { best = d = e; a = k; y = route.ele[k] + (route.ele[k + 1] - route.ele[k]) * t; } } const s = route.dist[a], k = Math.max(0, Math.min(1, (s - a0) / 10, (a1 - s) / 10 + 1)); return d < 10.5 && k > 0 ? y - .09 - .145 * Math.max(0, Math.min(2.1, d - 5.9)) - .5 * (1 - k) : -1e9; };
     for (const p of list) {
       if (p.mesh === false) continue;
       const reach = p.reachM || 30, n = Math.ceil(reach / cell), kind = p.pattern || 'slab', col = new THREE.Color(p.color || '#b5a48c');
@@ -73,7 +75,7 @@ export class Paving {
           const vert = (ii, jj) => {
             const k = `${ii},${jj}`; let v = c.v.get(k);
             if (v === undefined) {
-              c.v.set(k, v = c.pos.length / 3); c.pos.push(ii * cell, h(ii, jj) + LIFT, jj * cell); c.uv.push(ii * cell / T, jj * cell / T);
+              c.v.set(k, v = c.pos.length / 3); c.pos.push(ii * cell, Math.max(h(ii, jj), p.flush ? floor(ii * cell, jj * cell, p.flush) : -1e9) + LIFT, jj * cell); c.uv.push(ii * cell / T, jj * cell / T);
               const m = .93 + .12 * (.5 + .5 * Math.sin(ii * .7 + jj * 1.3) * Math.sin(ii * .23 - jj * .31)); c.col.push(col.r * m, col.g * m, col.b * m);
             }
             return v;

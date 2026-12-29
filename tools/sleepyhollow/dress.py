@@ -29,7 +29,15 @@ def run(asset, a, b, right, step, skip=(), lat=None, **o):
         m = a + (i + .5) * step; r = right + (lat(m) if lat else 0)
         if any(q - w < m < q + w for q, w in skip): continue
         p, q = plan.off(m - step / 2, r), plan.off(m + step / 2, r); v = q - p; s = np.hypot(*v) / step; at(asset, *((p + q) / 2), yaw((v[1], -v[0]) if right < 0 else (-v[1], v[0])), round(float(min(1.25, max(.8, s))), 3), **o)
-def folk(m, right, count, pose='talk', wide=2.5, along=5, face='road', **o): PEOPLE.append({'atM': way.m(m), 'side': 'left' if right < 0 else 'right', 'lat': [round(max(4.6, abs(right) - wide), 1), round(abs(right) + wide, 1)], 'alongM': along, 'count': count, 'pose': pose, 'face': face, **o})
+def level(asset, a, b, right, step, up, skip=()):
+    """the same, laid in one plane with the road: its top `up` metres over the road's own height"""
+    n = round((b - a) / step); step = (b - a) / n
+    for i in range(n):
+        m = a + (i + .5) * step
+        if any(q - w < m < q + w for q, w in skip): continue
+        p, q = plan.off(m - step / 2, right), plan.off(m + step / 2, right); v = q - p; f = np.array((v[1], -v[0]) if right < 0 else (-v[1], v[0])); d = yaw(f); rise = (plan.height(m + step / 2) - plan.height(m - step / 2)) / float(np.hypot(*v)); along = float(np.dot((math.cos(math.radians(d)), math.sin(math.radians(d))), v / np.hypot(*v))); at(asset, *((p + q) / 2), d, round(float(np.hypot(*v)) / 5 * 1.004, 3), y=round(float(plan.height(m)) + up, 3), lean=round(rise * along, 4))
+def folk(m, right, count, pose='talk', wide=2.5, along=5, face='road', **o): PEOPLE.append({'atM': way.m(m), 'side': 'left' if right < 0 else 'right', 'lat': [round(max(4.6, abs(right) - wide), 1), round(abs(right) + wide, 1)], 'alongM': along, 'count': count, 'pose': pose, 'face': face, **({'knots': True, 'follow': pose == 'greet'} if pose in ('greet', 'talk') else {}), **o})
+def stroll(a, b, right, count, **o): PEOPLE.append({'atM': way.m((a + b) / 2), 'side': 'left' if right < 0 else 'right', 'lat': [abs(right) - .6, abs(right) + .6], 'alongM': round((b - a) / 2, 1), 'count': count, 'pose': 'stroll', 'face': 'road', **o})      # people who walk up and down there
 FIRES = []
 def fire(p, size=2.4): at('sh_logpile', *p, 0, keep=5); FIRES.append(p); light(*p, 26, .85, '#ffae6a'); light(*p, 11, .5, '#ff9a4a')
 def lamp(m, right, **o): put('sh_lantern', m, right, 'road', **o)
@@ -70,14 +78,16 @@ def town():
             k = order[s][n % 18]; w = WIDE[k]; n += 1; put('tn_' + k, m + w / 2, s * (F + 6.25), keep=9, lit=(10.5, .85)); light(*plan.off(m + w / 2, s * 9.4), 7, .55)
             if n % 3 == 0: put('sh_jack', m + .9, s * 11.0, up=.05)
             m += w + .12
-    for s in (-1, 1): run('tn_walk', a - 6, z + 6, s * 9.95, 5, skip=((cross, 5),), up=-.06)
+    for s in (-1, 1): level('tn_gutter', plan.TOWN + 104, plan.SHORE - 72, s * 4.1, 5, .045)
+    for s in (-1, 1): run('tn_walk', a - 6, z + 6, s * 9.95, 5, skip=((cross, 5),), up=-.02)
     for i, m in enumerate(np.arange(T - 60, z + 40, 27)): [put('tn_lamp', m + 13 * (s > 0), s * 8.45, lit=(10, .9)) for s in (-1, 1) if abs(m + 13 * (s > 0) - cross) > 6]
     put('tn_clock', cross - 9.5, 8.6, 'road', lit=(6, .6)); [put(HOMES[(3 * i + 1) % 14], cross + 1, s * (44 + 24 * i), 'road', turn=90 * (1 if i % 2 else -1)) for i in range(2) for s in (-1, 1)]
     for i, m in enumerate((T + 168, T + 262, T + 356, T + 452, T + 548, T + 640)): put('sh_overroad', m, 0, 'along', scale=1.12)
     for m, s in ((T + 182, -1), (T + 470, 1), (T + 604, -1)): put('tn_carriage', m, s * 6.7, 'along', 0, lit=(5, .5))
     for m, s in ((T + 142, 1), (T + 236, -1), (T + 330, 1), (T + 437, -1), (T + 520, 1), (T + 586, 1), (T + 690, -1)): put('tn_bench', m, s * 10.9)
     for i, m in enumerate(np.arange(T + 116, z + 20, 12.5)):
-        for s in (-1, 1): folk(m + 5 * s, s * 6.9, 5 + (i * 7 + s) % 4, 'greet', 1.1, 6, kids=.25, lamps=.22)
+        for s in (-1, 1): folk(m + 5 * s, s * 6.9, 4 + (i * 7 + s) % 3, 'greet', 1.2, 6, kids=.25, lamps=.22)
+    for s in (-1, 1): [stroll(m, m + 56, s * 9.9, 6, up=.05, kids=.15) for m in np.arange(T + 118, z - 50, 58)]
     folk(T + 300, -8.0, 13, 'talk', 1.6, 7, 'around'); folk(cross, 9.6, 9, 'talk', 1.6, 3, 'around', kids=.3); folk(T - 30, 7.6, 7, 'greet', 1.4, 7, kids=.4); folk(T + 40, -7.6, 7, 'greet', 1.4, 7, kids=.4); folk(T + 84, 7.6, 7, 'greet', 1.4, 7, kids=.4)
     m = plan.SHORE - 34; put('tn_bandstand', m, -17, keep=9, lit=(16, 1.0)); folk(m + 2, -11.5, 9, 'talk', 1.8, 6, 'around', kids=.3); folk(m - 26, -7.6, 7, 'greet', 1.0, 6, lamps=.3); folk(m + 6, 7.4, 8, 'greet', 1.2, 9, kids=.3, lamps=.3); put('tn_hotel', m + 14, 25, turn=8, lit=(19, .9)); [put('tn_lamp', m + d, r, lit=(10, .9)) for d, r in ((-18, 6.4), (10, 6.6), (30, -5.8))]
     # behind the rows: roofs and chimneys, a light here and there
@@ -92,14 +102,16 @@ def bluff():
     for i, m in enumerate(np.arange(A + 1190, E - 60, 88)): put(HOMES[(i * 5 + 4) % 14], m, 27 + 9 * R01(i), turn=16 * (R01(i) - .5))
     run('sh_wall', A + 64, A + 1130, 9.0, 5, skip=[(A + 34 + 41 * i + 18, 4) for i in range(27)]); run('sh_rail', A + 1150, E - 20, 8.8, 6)
     for m in (A + 90, A + 330, A + 610, A + 900, A + 1240): put('tn_bench', m, 6.6, 'road'); folk(m + 12, 7.2, 4, 'talk', 1.0, 4, 'around'); folk(m + 24, 7.4, 3, 'greet', 1.0, 3, kids=.3, lamps=.4)
-    for x, y, d, k in ((-1085, -2960, 200, 1.2), (-1150, -2560, 170, 1.2), (-1060, -2240, 185, 1.25), (-1290, -1990, 20, 1.2), (-1110, -1640, 190, 1.2), (-1230, -1330, 175, 1.2), (-1075, -1010, 200, 1.1), (-1500, -2620, 160, 1.25), (-1560, -1560, 190, 1.25), (-1420, -3080, 185, 1.2)): at('sh_sloop', x, y, d, k, y=-.15); light(x, y, 26, .5)
-    for x, y, d in ((-1170, -2420, 176), (-1500, -3080, 200), (-1240, -1500, 8)): at('tn_steamer', x, y, d, 1.0, y=0); [light(x + 9 * q, y + 30 * q, 40, .8) for q in (-1, 0, 1)]
-    # the railway on its shelf by the water
-    r, _ = land.dense(land.RIVER, 10); from scipy import ndimage; ys = np.arange(-3700, -1050, 6.0); xs = np.interp(ys, r[:, 1], ndimage.gaussian_filter1d(r[:, 0], 4)) + 11.5; P = np.c_[xs, ys]; s = np.r_[0, np.cumsum(np.hypot(*np.diff(P, axis=0).T))]; on = lambda y: round(float(np.interp(y, ys, s)))
-    M = lambda y: way.m(plan.find(-800, y)); RAILS.update({'fromM': M(-2900), 'toM': M(-1300), 'side': 'left', 'lat': -62, 'path': [[*way.ll(x, y), 2.75] for x, y in P], 'keep': [[way.m(A - 200), on(-3120)], [M(-2640), on(-2560)], [M(-2100), on(-1960)], [M(-1500), on(-1230)], [M(-1300), on(-1080)]], 'setOutM': way.m(A - 200), 'standM': way.m(A - 200), 'leaveM': M(-1290), 'leadM': 0, 'maxMps': 16,
-        'cars': [['tn_loco', 10.4]] + [['tn_coach', 15.6]] * 5, 'chimney': [0, 4.1, -3.2], 'smoke': '#8f98a8', 'gaugeM': 1.5, 'bed': '#4a4640', 'sleeper': '#3a3028', 'rail': '#8a8a8c', 'slope': '#3f3a2c'})
+    [stroll(m, m + 70, 7.2, 3, lamps=.4) for m in (A + 60, A + 250, A + 440, A + 700, A + 980)]; [level('tn_edge', A - 66, E + 30, q, 5, .045) for q in (-3.42, 3.42)]
+    for x, y, d, k in ((-1290, -2960, 200, 1.2), (-1240, -2560, 170, 1.2), (-1330, -2240, 185, 1.25), (-1390, -1990, 20, 1.2), (-1260, -1640, 190, 1.2), (-1330, -1330, 175, 1.2), (-1275, -1010, 200, 1.1), (-1500, -2620, 160, 1.25), (-1560, -1560, 190, 1.25), (-1420, -3080, 185, 1.2)): at('sh_sloop', x, y, d, k, y=-.15); light(x, y, 26, .5)
+    for x, y, d in ((-1270, -2420, 176), (-1500, -3080, 200), (-1350, -1500, 8)): at('tn_steamer', x, y, d, 1.0, y=0); [light(x + 9 * q, y + 30 * q, 40, .8) for q in (-1, 0, 1)]
+    # the railway: it leaves the shore and crosses the bay on a causeway about 330 m off, where the rider sees it over the railing; the train waits at the street's foot and then keeps ahead of him
+    from scipy import ndimage; r, _ = land.dense(land.RIVER, 10); ys = np.arange(-3700, -790, 6.0); f = lambda x, a, b: np.clip((x - a) / (b - a), 0, 1) ** 2 * (3 - 2 * np.clip((x - a) / (b - a), 0, 1)); shore = np.interp(ys, r[:, 1], ndimage.gaussian_filter1d(r[:, 0], 4)) + 11.5
+    k = plan.S.searchsorted([A, E]); o = np.argsort(plan.L[k[0]:k[1], 1]); road = ndimage.gaussian_filter1d(np.interp(ys, plan.L[k[0]:k[1], 1][o], plan.L[k[0]:k[1], 0][o]), 45); w = f(ys, -3420, -3010) * (1 - f(ys, -1230, -880)); P = np.c_[shore * (1 - w) + (road - 330) * w, ys]; s = np.r_[0, np.cumsum(np.hypot(*np.diff(P, axis=0).T))]; on = lambda y: round(float(np.interp(y, ys, s)))
+    M = lambda y: way.m(plan.find(-800, y)); RAILS.update({'fromM': M(-2900), 'toM': M(-1300), 'side': 'left', 'lat': -330, 'path': [[*way.ll(x, y), 3.1] for x, y in P], 'keep': [[way.m(A - 330), on(-2850)], [way.m(A - 130), on(-2830)], [way.m(A + 60), on(-2360)], [M(-2640), on(-2060)], [M(-2100), on(-1520)], [M(-1700), on(-1130)], [M(-1500), on(-960)], [M(-1300), on(-860)]], 'setOutM': way.m(A - 130), 'standM': way.m(A - 330), 'leaveM': M(-1290), 'leadM': 0, 'maxMps': 21,
+        'cars': [['tn_loco', 17.7]] + [['tn_coach', 26.5]] * 6, 'chimney': [0, 6.9, -5.4], 'glowK': 1.9, 'shine': 15, 'smoke': '#98a0b0', 'gaugeM': 2.5, 'bed': '#4a4640', 'sleeper': '#3a3028', 'rail': '#8a8a8c', 'slope': '#3f3a2c'})
 RAILS = {}
-COACHES = [{'asset': 'tn_carriage', 'wheels': [], 'fromM': way.m(plan.TOWN) - 200, 'toM': way.m(plan.SHORE), 'climbs': True, 'lat': l, 'scale': 1.15, 'keys': [[0, way.m(plan.TOWN + a)], [9000, way.m(plan.TOWN + a) + .1]], 'team': {'kind': k, 'at': [[3.1, -.45], [3.1, .45]], 'scale': 1.15}} for a, l, k in ((248, 6.6, ['coachBay', 'coachBay']), (560, -6.6, ['horseGrey', 'horseGrey']))]
+COACHES = [{'asset': 'tn_carriage', 'wheels': [], 'fromM': way.m(plan.TOWN) - 200, 'toM': way.m(plan.SHORE), 'climbs': True, 'lat': l, 'scale': 1.15, 'keys': [[0, way.m(plan.TOWN + a)], [9000, way.m(plan.TOWN + a) + .1]], 'team': {'kind': k, 'at': [[3.1, -.45], [3.1, .45]], 'scale': 1.15}} for a, l, k in ((248, 6.6, ['coachBay', 'coachBay']), (560, -6.6, ['horseBay', 'coachBay']))]
 
 
 MILLSIDE = 1
@@ -208,6 +220,7 @@ def cemetery():
         p, u = plan.at(m), plan.way(m); n = np.array((u[1], -u[0]))
         for s in (-1, 1):
             for k in range(11): q = p + n * s * (11.8 + 5 * k); (at('cm_fence', *q, yaw(-u)) if np.min(np.hypot(*(plan.L - q).T)) > 7.5 else None)
+    [level('tn_edge', X - 40, Z + 30, q, 5, .045) for q in (-3.42, 3.42)]
     R2 = np.random.default_rng(1900); P = []; T = plan.L; KIND = [4, 6, 5, 4, 0, 6, 2, 4, 5, 7, 4, 1, 6, 5, 0, 4]
     tomb = [(X + 128, 1), (X + 300, -1), (X + 402, 1), (X + 505, -1), (X + 590, 1), (X + 742, 1), (X + 860, -1), (X + 1000, 1), (X + 1110, -1), (X + 1240, 1)]
     for m, s in tomb: p = put('cm_3', m, s * 15.5, plan.at(m - 11), scale=1.1, keep=6, lit=(9, .55)); P.append((*p, 6.5)); light(*plan.off(m, s * 11), 6, .4)
@@ -266,5 +279,5 @@ def lights(S):
 
 def apply(S):
     [f() for f in (party, town, bluff, mill, village, hollow, chase, home, cemetery, graveyard, country, trodden)]; lights(S)
-    S['roadKit'] = {'kit': 'models/sleepyhollow/street.json', 'items': ITEMS, 'lie': {'sh_rail': 6, 'sh_wall': 5, 'sh_broken': 5, 'tn_walk': 5, 'tn_rail': 5, 'cm_fence': 5, 'cm_terrace': 5}, 'live': True, 'bare': BARE, 'fade': True, 'shadow': {'none': ['sh_dock', 'sh_sloop', 'tn_steamer', 'tn_walk']}}
+    S['roadKit'] = {'kit': 'models/sleepyhollow/street.json', 'items': ITEMS, 'lie': {'sh_rail': 6, 'sh_wall': 5, 'sh_broken': 5, 'tn_walk': 5, 'tn_rail': 5, 'cm_fence': 5, 'cm_terrace': 5, 'tn_edge': 5}, 'live': True, 'bare': BARE, 'fade': True, 'shadow': {'none': ['sh_dock', 'sh_sloop', 'tn_steamer', 'tn_walk', 'tn_edge', 'tn_gutter']}}
     S['roadsidePeople'] = PEOPLE; S['linesideTrain'] = RAILS; S['mailCoach'] = COACHES; hy = lambda p: round(float(land.heights(*np.meshgrid(np.array([p[0] - 5., p[0]]), np.array([p[1] + 5., p[1]])), 5)[1, 1]) + .25, 2); S['shoreFires'] = {'points': [[*(round(q, 7) for q in plan.ll(*p)), hy(p)] for p in FIRES], 'dry': True, 'fromM': -50, 'fullM': -10, 'sizeM': 2.1, 'farK': .004, 'smokeM': 20, 'smoke': 0, 'windDeg': 240}; S['herdSpots'] = HERDS; S['people'] = {'region': 'gaslight', 'tempC': 11}; S['lanternLight'] = {'points': LIGHTS, 'cellM': 3, 'k': 2.4, 'rider': {'fromM': 3300, 'k': .05, 'r': 6}}

@@ -157,8 +157,27 @@ def rail(far):
     """five metres of iron railing along the bluff"""
     m = M(147); [m.box(0, y, 0, 5.0, .05, .05, IRON) for y in (.18, 1.0)]; [m.lathe(q, -.4, 0, [(.06, 0), (.06, 1.5), (.10, 1.55), (.02, 1.72)], 6, IRON) for q in (-2.5,)]
     [m.box(-2.5 + .25 * i, .18, 0, .022, .95, .022, IRON) for i in range(1, 20)] if not far else m.box(0, .55, 0, 5, .05, .03, IRON); return m
+@thing('tn_gutter', 300)
+def gutter(far):
+    """five metres of the street's stone border: a course of long granite slabs, 1.5 m wide, level with the setts"""
+    m = M(236); m.box(0, -.45, 0, 5.01, .43, 1.5, '#4e4a45')
+    if not far:
+        R = np.random.default_rng(16)
+        for k in (-1, 1):
+            x = -2.5
+            while x < 2.45: w = min(2.5 - x, R.uniform(.9, 1.5)); w = 2.5 - x if 2.5 - x - w < .5 else w; m.box(x + w / 2, -.3, k * .375, w - .03, .30, .72, tint('#6a655d' if k > 0 else '#5e5a54', R.uniform(.88, 1.10))); x += w
+    else: m.box(0, -.3, 0, 5.01, .30, 1.48, '#625d56')
+    return m
+@thing('tn_edge', 260)
+def edging(far):
+    """five metres of flat granite edging, laid level with the road"""
+    m = M(235); m.box(0, -.35, 0, 5.02, .375, .34, '#57534c')
+    if not far:
+        R = np.random.default_rng(6); x = -2.5
+        while x < 2.45: w = min(2.5 - x, R.uniform(.55, 1.05)); w = 2.5 - x if 2.5 - x - w < .3 else w; m.box(x + w / 2, -.3, R.uniform(-.012, .012), w - .035, .345 + R.uniform(0, .012), .36, tint('#6f6a61', R.uniform(.80, 1.14))); x += w
+    return m
 @thing('tn_bench', 300, .3)
-def bench(far): m = M(148); [m.box(0, .42, -.28 + .15 * i, 1.7, .05, .12, '#6a4a34') for i in range(4)]; [m.box(0, .62 + .16 * i, .30, 1.7, .11, .05, '#6a4a34') for i in range(2)]; [m.box(s * .7, 0, 0, .07, .85, .62, IRON) for s in (-1, 1)]; return m
+def bench(far): m = M(148); [m.box(0, .42, -.28 + .15 * i, 1.7, .05, .12, '#6a4a34') for i in range(4)]; [m.box(0, .62 + .16 * i, .30, 1.7, .11, .05, '#6a4a34') for i in range(2)]; [(m.box(s * .72, 0, -.27, .05, .62, .05, IRON), m.box(s * .72, 0, .27, .05, .98, .05, IRON), m.box(s * .72, .60, 0, .05, .045, .58, IRON), m.box(s * .72, .36, 0, .04, .05, .56, IRON)) for s in (-1, 1)]; return m
 @thing('tn_carriage', 700, .8)
 def carriage(far):
     """a closed carriage waiting at the kerb, its lamps lit; the shafts along −z"""
@@ -277,11 +296,11 @@ def loco(far):
     """the evening train, down by the water: an engine with a tall chimney; it runs towards −z"""
     m = M(231); s = 8 if far else 14; b = '#1d2024'; m.lathe(0, 1.95, 1.2, [(.78, -4.9), (.80, 0), (.80, 2.0)], s, b, axis=(0, 0, 1)); m.lathe(0, 2.6, -3.2, [(.18, 0), (.18, .9), (.36, 1.35), (.30, 1.45)], s, b); m.lathe(0, 2.7, -1.5, [(.40, 0), (.40, .4), (.05, .75)], s, '#a8803a'); m.box(0, 1.2, 3.6, 2.6, 2.3, 2.0, '#4a2620'); m.box(0, 3.5, 3.6, 3.0, .14, 2.6, b); [m.box(q * 1.31, 2.3, 3.5, .03, .8, .9, '#ffbf70', glow=1) for q in (-1, 1)]; m.box(0, .75, .2, 2.0, .35, 8.4, b); m.box(0, 2.5, -3.75, .5, .55, .35, '#ffe4a0', glow=1)
     for q in (-.95, .95): [m.lathe(q, r, z, [(r, -.07), (r, .07), (.01, .07)], s, '#5a2a24', axis=(1, 0, 0)) for z, r in ((.4, .85), (2.3, .85), (-2.6, .45), (-1.6, .45))]
-    m.quad((-1.1, .9, -4.0), (1.1, .9, -4.0), (0, .15, -5.1), (0, .15, -5.1), '#5a2a24', both=True); return m
+    m.quad((-1.1, .9, -4.0), (1.1, .9, -4.0), (0, .15, -5.1), (0, .15, -5.1), '#5a2a24', both=True); m.V[:] = [(x * 1.7, y * 1.7, z * 1.7) for x, y, z in m.V]; return m
 @thing('tn_coach', 1600)
 def coach(far):
     """a carriage with a clerestory roof, every window lit"""
-    m = M(232); L_ = 15.0; m.box(0, .95, 0, 2.7, 1.1, L_, '#4a2c28'); m.box(0, 2.05, 0, 2.66, .95, L_ - .2, '#ffb055', glow=.95); m.box(0, 3.0, 0, 2.75, .28, L_, '#4a2c28'); m.box(0, 3.28, 0, 2.3, .16, L_, '#2f2c2c'); m.box(0, 3.44, 0, 1.2, .30, L_ - 1, '#2f2c2c'); n = 7 if far else 15; [m.box(0, 2.05, -L_ / 2 + .1 + (L_ - .2) * i / (n - 1), 2.74, .95, .22, '#4a2c28') for i in range(n)]; [m.lathe(q, .45, z, [(.45, -.06), (.45, .06), (.01, .06)], 8, IRON, axis=(1, 0, 0)) for q in (-.8, .8) for z in (-5.8, -4.6, 4.6, 5.8)]; m.box(0, .55, 0, 1.8, .4, L_ - 1, '#241f1e'); return m
+    m = M(232); L_ = 15.0; m.box(0, .95, 0, 2.7, 1.1, L_, '#4a2c28'); n = 6; [m.box(0, 1.95, -L_ / 2 + L_ * (i + .5) / n, 2.78, 1.15, L_ / n * .74, '#ffb055', glow=1) for i in range(n)]; m.box(0, 1.95, 0, 2.70, 1.1, L_ - .1, '#4a2c28'); m.box(0, 3.0, 0, 2.75, .28, L_, '#4a2c28'); m.box(0, 3.28, 0, 2.3, .16, L_, '#2f2c2c'); m.box(0, 3.44, 0, 1.2, .30, L_ - 1, '#2f2c2c'); [m.lathe(q, .45, z, [(.45, -.06), (.45, .06), (.01, .06)], 8, IRON, axis=(1, 0, 0)) for q in (-.8, .8) for z in (-5.8, -4.6, 4.6, 5.8)]; m.box(0, .55, 0, 1.8, .4, L_ - 1, '#241f1e'); m.V[:] = [(x * 1.7, y * 1.7, z * 1.7) for x, y, z in m.V]; return m      # (a size larger than life: it is seen from two hundred metres)
 @thing('tn_steamer', 3000)
 def steamer(far):
     """the night boat to the city: a white side-wheeler, three decks of lit windows, two tall chimneys; its bow at −z"""
