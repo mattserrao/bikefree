@@ -258,11 +258,36 @@ def finisharch(far):      # the finish: a great arch of marigolds over road and 
     return m
 @thing('st_farolito', reach=520, glow=[13, '#ffdcb8', .62, 3.7])
 def farolito(far): return farol(far)      # the same lamp out of town: a weaker, whiter light, or the grass under it glares
+def creeper(m, x, y, z, w, drop, far, cols=(MAGENTA, '#c83a7a', '#8a1f5a')):
+    """bougainvillea that spills over a wall's top: leaves first, bracts thick over them, long trails here and there"""
+    n = 7 if far else 95; tr = [m.R.uniform(-w / 2, w / 2) for _ in range(5)]
+    for i in range(n):
+        u = tr[i % 5] + m.R.normal() * w * .07 if i % 3 else m.R.uniform(-w / 2, w / 2); u = max(-w / 2, min(w / 2, u)); d = drop * m.R.random() ** (1.4 if i % 3 else 3); r = (.46 if far else .115) + .10 * m.R.random() * (1 - .6 * d / drop)
+        m.ball(x + u, y + .16 - d + .22 * m.R.random() * (d < .3), z - .06 - .22 * m.R.random() * (1 - d / drop), r, tint(LEAF, m.R.uniform(.7, 1.2)) if i % 5 < 2 else tint(cols[i % 3], m.R.uniform(.85, 1.15)), 4 if not far else 5, .04 if i % 5 >= 2 else 0)
+@thing('st_buga', 3.2, .6, 700, foot=1)
+def buga(far):      # one that climbs a blank side wall from a tub
+    m = V(944); m.lathe(0, 0, -.35, [(.34, 0), (.46, .5), (.48, .56)], 7 if far else 11, '#a85a36'); [m.rod((.06 * s, .4, -.3), (.25 * s, 2.6, -.08), .05, .03, 4, '#6a4a34') for s in (-1, 1)]
+    for i in range(12 if far else 150):
+        t = m.R.random() ** .8; y = 1.1 + 3.6 * t; w = .35 + 1.3 * math.sin(min(1, t * 1.25) * math.pi * .62); m.ball(m.R.normal() * w * .5, y, -.10 - .22 * m.R.random(), (.42 if far else .12) + .10 * m.R.random(), tint(LEAF, m.R.uniform(.65, 1.15)) if i % 5 < 2 else tint([MAGENTA, '#c83a7a', '#8a1f5a'][i % 3], m.R.uniform(.85, 1.15)), 5 if far else 4, .04 if i % 5 >= 2 else 0)
+    return m
+for _k, (_a, _b) in enumerate((('#d9780e', '#7a4a9a'), ('#8f1846', '#d99a14'))):
+    @thing(f'jd_bed{_k}', 8.2, 3.6, 900, foot=1, glow=[6, '#ffc070', .45, .8])
+    def bed(far, a=_a, b=_b, k=_k):      # a raised bed of the garden by the dam: cut stone round it, hedges of flowers, clipped globes, an agave, a candle at each corner
+        m = V(950 + k); m.box(0, -.8, 1.8, 8.2, 1.25, 3.6, '#c2a688', 0, 0, CUT); m.box(0, .45, 1.8, 8.4, .10, 3.8, PALE); m.quad((3.9, .57, .2), (-3.9, .57, .2), (-3.9, .57, 3.4), (3.9, .57, 3.4), '#5a4630', both=True)
+        for z, c, h in ((.55, a, .34), (1.35, b, .46), (3.0, a, .55)):
+            for i in range(9 if far else 74): m.ball(m.R.uniform(-3.75, 3.75), .60 + h * (.35 + .65 * m.R.random()), z + m.R.normal() * .15, (.30 if far else .10) + .05 * m.R.random(), tint(LEAF, m.R.uniform(.7, 1.1)) if i % 3 == 0 else tint(c, m.R.uniform(.85, 1.15)), 5 if far else 4, .03)
+        for x in (-2.7, 0, 2.7): m.ball(x, 1.35, 2.25, .66, '#4a6a32', 7 if far else 12); far or [m.ball(x + .62 * math.cos(q) * math.cos(e), 1.35 + .62 * math.sin(e), 2.25 + .62 * math.sin(q) * math.cos(e), .13, tint('#54783a', m.R.uniform(.75, 1.2)), 4) for q, e in ((m.R.random() * 6.283, m.R.uniform(-.6, 1.5)) for _ in range(34))]
+        [lantern(m, x, .55, .32, .9, far) for x in (-3.8, 3.8)]; return m
+@thing('jd_steps', 5.0, 4.2, 900, foot=1, glow=[7, '#ffc070', .6, 1.6])
+def gardensteps(far):      # between two beds: a stone stair up to the upper walk, urns on its piers, a bench beside
+    m = V(953); [m.box(0, -.8, .4 + .42 * i, 3.4, .8 + .15 * (i + 1), .44, tint('#c9b394', .94 + .06 * (i % 2)), 0, 0, CUT) for i in range(8)]
+    for s in (-1, 1): m.box(s * 2.05, -.8, 2.0, .62, 2.1, 3.9, '#c2a688', 0, 0, CUT); m.box(s * 2.05, 1.3, 2.0, .78, .12, 4.0, PALE); m.lathe(s * 2.05, 1.42, .45, [(.18, 0), (.10, .12), (.34, .42), (.38, .62), (.30, .66)], 7 if far else 12, '#c9886a'); marigolds(m, s * 2.05, 2.12, .45, .6, .6, 5 if far else 26, .26); lantern(m, s * 2.05, 1.42, 3.6, 1.0, far)
+    return m
 @thing('st_tapia', 6, .8, 1200, foot=1)
 def gardenwall(far):      # a garden wall between two houses: limewash, a tiled cap, bougainvillea and trees looking over it
     m = V(942); m.paint(lambda: m.box(0, -1.2, .3, 6.04, 3.9, .4, '#ffffff')); m.box(0, -1.2, .3, 6.08, 1.7, .5, CANT2, 0, 0, CUT); m.box(0, 2.7, .3, 6.1, .16, .62, '#b8603c')
-    for i in range(5 if far else 20): x = m.R.uniform(-2.9, 2.9); m.ball(x, 2.9 - .9 * m.R.random() ** 2, .02 + .5 * m.R.random(), (.62 if far else .24) + .16 * m.R.random(), [LEAF, MAGENTA, tint(LEAF, 1.2), MAGENTA][i % 4], 5, .04)
-    for x in (-1.9, 1.6): m.rod((x, 0, 1.6), (x + .2, 3.4, 1.7), .10, .07, 5, '#6a4a34'); [m.ball(x + m.R.uniform(-.7, .7), 3.9 + m.R.uniform(-.4, .8), 1.7 + m.R.uniform(-.5, .5), m.R.uniform(.6, .95), tint(LEAF, m.R.uniform(.7, 1.1)), 5 if far else 6) for _ in range(3 if far else 6)]
+    creeper(m, 0, 2.9, .02, 5.8, 1.5, far)
+    for x in (-1.9, 1.6): m.rod((x, 0, 1.6), (x + .2, 3.4, 1.7), .10, .07, 5, '#6a4a34'); [m.ball(x + m.R.normal() * .62, 4.0 + m.R.normal() * .42, 1.7 + m.R.normal() * .45, (.75 if far else .30) + .2 * m.R.random(), tint(LEAF, m.R.uniform(.62, 1.18)), 5) for _ in range(3 if far else 22)]
     return m
 @thing('gs_callejon', 4.6, 15, 900, glow=[10, '#ffc888', 1.0, 3.2])
 def alley(far):      # a stepped alley up between two houses: lamps on wires, pots, two balconies that nearly touch, a small altar at its end

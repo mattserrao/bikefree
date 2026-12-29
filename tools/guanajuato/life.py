@@ -52,7 +52,8 @@ def stand(api):
     # ---- lamps: posts in the open streets, lanterns on the tunnel walls, nests of candles in the second one
     for a, e, gap in ((4, SUNK[0][0], 21), (SUNK[0][1], K(2320), 21), (K(7000), SUNK[1][0], 24), (SUNK[1][1] + 4, END - 4, 17)):
         for i, m in enumerate(np.arange(a, e, gap)): sd = 1 if i % 2 else -1; free(off(m, sd * 6.0), .3, 5.4) and beside('st_farol', m, sd * 6.0, 'along')
-    for i, m in enumerate(np.arange(K(2330), K(3420), 27)): sd = 1 if i % 2 else -1; beside('st_farol', m, sd * 5.05, 'along') if not LOOKOUT - 330 < m < LOOKOUT + 30 or sd > 0 else None
+    for i, m in enumerate(np.arange(K(2330), K(3420), 27)): sd = 1 if i % 2 else -1; beside('st_farol', m, sd * 5.05, 'along') if not LOOKOUT - 345 < m < LOOKOUT + 96 else None
+    for m in np.arange(LOOKOUT - 335, LOOKOUT + 92, 27): beside('st_farol', m, 11.4, 'along')      # (at the lookout behind the pavement, by the houses: at the kerb a lantern as big as a house stood in the camera's eye)
     for i, m in enumerate(np.r_[np.arange(K(3430), K(4960), 28), np.arange(K(5790), K(7000), 25)]): beside('st_farolito' if m < K(5870) else 'st_farol', m, (1 if i % 2 else -1) * 5.05, 'along')
     for i, m in enumerate(np.arange(K(5860), K(6980), 56)): put('st_string', at(m), way(m), y=height(m))
     for m, sd, x in LANTERNS: beside('tn_lamp', m, sd * (TW - .02 + x), 'road')      # (these and the nests of candles stand where the tunnels' light was worked out from: ways.py, light.py)
@@ -91,6 +92,22 @@ def stand(api):
     # ---- the small finds
     beside('fi_tuna', c_(.46), 6.35, 'road', foot=True, scale=1.12); beside('fe_altar3', c_(.54), -6.9, 'road', foot=True); beside('fi_tuna', 560, 5.9, 'road', foot=True) if False else spot('fi_tuna', K(330), -5.75, 1.6, road=4.2)
     beside('fi_burro', u_(.62), -5.2, 'along', foot=True, scale=1.1); beside('fi_burro', K(2452), 5.0, 'back', foot=True, scale=1.15)
+    # ---- the garden below the dam, km 5.5 to 5.9: raised beds along both pavements, stairs between them, a bandstand, a fountain, jacarandas behind (the plainest stretch of the first round)
+    GA, GB = K(5290), K(5835); nb = 0
+    for sd in (-1, 1):
+        m = GA + (4 if sd > 0 else 0); i = 0
+        while m < GB:
+            st = i % 4 == 3; w = 5.6 if st else 8.7; q = off(m + w / 2, sd * 6.5)
+            if not land.LAKE.buffer(4).contains(Point(*q)) and free(q, 1.2, 5.9): beside('jd_steps' if st else f'jd_bed{(i + (sd > 0)) % 2}', m + w / 2, sd * 6.35, 'road', foot=True); nb += 1; G.add(__import__('guanajuato.city', fromlist=['foot']).foot(q + rd.right(m) * sd * .2, -rd.right(m) * sd, w, 4.4))
+            m += w; i += 1
+    for a_, m, d, sc in (('gs_kiosk', K(5640), 19, 1.0), ('st_fuente', K(5560), 15.5, 1.3), ('st_fuente', K(5745), -15.5, 1.3)):
+        q = off(m, d)
+        if free(q, 3.6, 9): put(a_, q, -rd.right(m) * np.sign(d), y=max(surface(*q), height(m)) + .05, foot=True, scale=sc); claim(q, 4.8 if a_ == 'gs_kiosk' else 3.0)
+    for m in np.arange(GA + 5, GB, 12.5):
+        for sd in (-1, 1):
+            q = off(m, sd * 12.6)
+            if free(q, 2.0, 10) and not land.LAKE.buffer(4).contains(Point(*q)): TREES.append((m, sd, 12.6, 'jaca', round(R.uniform(.78, .98), 2))); claim(q, 2.6)
+    print('  garden beds', nb)
     # ---- the dam and its park: boats on the water, old trees, benches; the gardens' road under pepper trees
     for i, (x, y) in enumerate(((905, -1470), (948, -1462), (990, -1500), (1032, -1490), (960, -1522), (1012, -1532))): put('dm_boat', (x, y), (math.cos(i * 1.9), math.sin(i * 1.9)), y=land.WATER + .02, scale=1.25)
     n_sh = 0
@@ -103,12 +120,12 @@ def stand(api):
         q = at(find(*p)); put(k, p, N8(q - p), y=land.ground(*p) + .03, foot=True); claim(p, 2.3 if k[:2] == 'fe' or k == 'tr_laurel' else 1.7); n_sh += 1
     for m in np.arange(LOOKOUT - 320, LOOKOUT + 78, 6.4):      # across from the parapet, those who have come up for the view
         k = R.choice(['fi_vela', 'st_table', 'fe_altar2', 'st_pots', 'fe_stall4', 'fi_kin1', 'st_bench', 'fe_stall1', 'fi_kin3', 'st_pots']); d = R.uniform(7.6, 9.6); p = off(m, d)
-        if free(p, 1.5, 6.4): put(k, p, -rd.right(m), y=surface(*p) + .03, foot=True); claim(p, 1.9)
+        if free(p, 1.5, 6.4): put(k, p, -rd.right(m), y=max(surface(*p), height(m) + .15) + .03, foot=True); claim(p, 1.9)
     for a, e, every, near_, wide, ks in ((K(2480), LOOKOUT - 345, 5.5, 7.6, 24, ['tr_laurel', 'st_table', 'fi_vela', 'fi_kin2', 'fe_stall3', 'st_pots', 'tr_laurel', 'fe_altar1', 'st_bench']), (K(5850), K(7100), 7.0, 7.4, 17, ['tr_laurel', 'st_pots', 'fi_vela', 'st_table', 'pl_agave', 'st_pots', 'fe_altar2', 'st_bench', 'fi_kin0', 'fe_stall1'])):      # wherever the street opens into a yard or a little square, something stands in it
         for m in np.arange(a, e, every):
             for sd in (-1, 1):
                 d = R.uniform(near_, wide) if R.random() < .6 else R.uniform(near_, near_ + 3); p = off(m + R.uniform(-2, 2), sd * d); k = R.choice(ks); r = {'tr_laurel': 2.1, 'fe_altar1': 2.2}.get(k, 1.5)
-                if free(p, r, 6.2) and abs(surface(*p) - height(m)) < 3: put(k, p, N8(at(find(*p)) - p), y=surface(*p) + .03, foot=True); claim(p, r + .5)
+                if free(p, r, 6.2) and abs(surface(*p) - height(m)) < 3: put(k, p, N8(at(find(*p)) - p), y=(max(surface(*p), height(m) + .15) if K(5872) < m < K(6998) and d < 10.6 else surface(*p)) + .03, foot=True); claim(p, r + .5)
     for i, m in enumerate(np.arange(K(4920), K(5760), 11)): sd = 1 if i % 2 else -1; q = off(m, sd * 4.95); put('tn_glow', q, -sd * rd.right(m), y=height(m) + T_, foot=True, scale=1.1)
     for m in np.arange(K(4990), K(5760), 48): put('st_string', at(m), way(m), y=height(m)); [beside('st_farolito', m, sd * 5.05, 'along') for sd in (-1, 1)]
     n = 0; ROWS = [('pl_cempa', K(3300), K(3530), (-1, 1)), ('pl_oro', K(3610), K(3790), (-1, 1)), ('pl_cempa', K(3830), K(4085), (-1, 1)), ('pl_tercio', K(4088), K(4300), (1,)), ('pl_cempa', K(4290), K(4500), (-1, 1)), ('pl_tercio', K(4500), K(4620), (-1,)), ('pl_oro', K(4530), K(4700), (1,)), ('pl_cempa', K(4660), K(4880), (-1, 1))]; from .city import foot as _ft
@@ -140,7 +157,7 @@ def apply(S, api):
     S['raceDay'] = {**race(20, E, [], flags=[['h', '#d8327a', '#f0901c', '#6a3f9a']] * 5 + [['h', '#2f8f8a', '#f3ead8']], words=['GUANAJUATO', 'VAMOS', 'ANDALE'], seed=1741, heli=False), 'barriers': [], 'kmToGo': [], 'flammeRouge': False, 'banners': False, 'startM': None, 'paint': [], 'spray': False, 'fanShirts': ['#d8327a', '#f3ead8', '#f0901c', '#6a3f9a'], 'ownLook': True, 'mild': True, 'ownArch': 'all', 'labels': {'finish': 'META', 'flamme': '\u00daLTIMO KM', 'km': '{n} KM', 'start': 'SALIDA'}, 'cheers': ['\u00a1VAMOS!', '\u00a1\u00c1NDALE!', '\u00a1BRAVO!', '\u00a1VENGA!']}
     S['company'] = 4
     z = lambda a, b, n, side, w=(1.5, 2.5): {'fromM': round(a), 'toM': round(b), 'per100': n, 'side': side, 'walk': list(w)}
-    S['streetPeople'] = {'seed': 1741, 'smooth': True, 'kerbM': 1.4, 'look': {'shirts': ['#f3ead8', '#d8327a', '#2f8f8a', '#e8a12e', '#6a3f9a', '#c8302c', '#f7f2e8', '#3f73a8'], 'pants': ['#2c2a30', '#3a3446', '#5a4030', '#2f3a4a'], 'sleeves': .75, 'skirts': .45, 'skin': SKIN, 'hairs': [0, 0, 0, 1], 'jackets': 0, 'hoodies': 0, 'beanies': 0, 'caps': .02, 'packs': .02}, 'zones': [z(20, K(640), 13, 'left'), z(20, K(640), 13, 'right'), z(SUNK[0][1], K(2320), 12, 'left'), z(SUNK[0][1], K(2320), 12, 'right'), z(K(7010), CANDLE0 - 272, 8, 'left'), z(K(7010), CANDLE0 - 272, 8, 'right')]}
+    S['streetPeople'] = {'seed': 1741, 'smooth': True, 'kerbM': 1.4, 'look': {'shirts': ['#f3ead8', '#d8327a', '#2f8f8a', '#e8a12e', '#6a3f9a', '#c8302c', '#f7f2e8', '#3f73a8'], 'pants': ['#2c2a30', '#3a3446', '#5a4030', '#2f3a4a'], 'sleeves': .75, 'skirts': .45, 'skin': SKIN, 'hairs': [0, 0, 0, 1], 'jackets': 0, 'hoodies': 0, 'beanies': 0, 'caps': .02, 'packs': .02}, 'zones': [z(20, K(640), 7, 'left', (2.7, 3.3)), z(20, K(640), 7, 'right', (2.7, 3.3)), z(SUNK[0][1], K(2320), 6, 'left', (2.7, 3.3)), z(SUNK[0][1], K(2320), 6, 'right', (2.7, 3.3)), z(K(7010), CANDLE0 - 272, 8, 'left'), z(K(7010), CANDLE0 - 272, 8, 'right')]}
     H = []; b, f = np.array(BASILICA[0], float), N8(BASILICA[1]); t = np.array((-f[1], f[0]))
     for x, y, n, r in ((*(b + f * 21), 10, 8), (*(b + f * 27 + t * 12), 9, 7), (*(b + f * 23 - t * 13), 8, 6), (-122, 138, 9, 8), (-150, 158, 8, 7), (-86, 122, 11, 8), (-64, 78, 9, 7), (-98, 154, 7, 7), (22, -14, 9, 8), (-66, -44, 7, 5)):
         for _ in range(n):
@@ -150,6 +167,12 @@ def apply(S, api):
     S['streetPeople']['here'] = H
     # ---- the procession before the second tunnel; petals that light the way inside it on the second lap, and fall in the square
     S['procession'] = [{'fromM': CANDLE0 - 262, 'toM': CANDLE0 - 6, 'count': 640, 'poles': .55, 'partM': [62, 28], 'speed': .5, 'lat': [.75, 2.7], 'side': [3.95, 5.8], 'kerbM': 3.2, 'costumes': {'rows': 3, 'bandAt': [.60], 'giantsAt': [.12, .30, .47, .82], 'altarAt': [.39]}, 'tops': ['#e6d3b0', '#d8327a', '#e8c22e', '#6a3f9a', '#f0901c', '#1e1a22', '#b0205c', '#2f8f8a'], 'bottoms': ['#b0205c', '#6a2a78', '#c8302c', '#1f6f76', '#e6d3b0', '#8a1c3c', '#d8327a', '#2f3f86', '#e07a1c']}]
+    # [second round] the pavements full: people dressed for the day line them, in groups, wherever the feast is; the lamps' breath before the tunnel of candles
+    line = lambda a, b, n, **o: {'fromM': round(a), 'toM': round(b), 'count': n, 'stand': True, 'poles': .12, 'clump': .55, 'lat': [1, 2], 'side': [3.95, 4.75], 'kerbM': 3.2, 'costumes': {'rows': 2}, 'tops': TOPS, 'bottoms': BOTS, **o}
+    TOPS, BOTS = S['procession'][0]['tops'], S['procession'][0]['bottoms']
+    S['procession'] += [line(5, K(104), 230), line(K(150), K(318), 270), line(K(342), K(490), 240), line(K(512), K(640), 190), line(SUNK[0][1] + 24, K(1918), 200), line(K(1942), K(2108), 260, costumes={'rows': 2, 'bandAt': [.5]}), line(K(2132), K(2300), 260), line(K(7035), CANDLE0 - 300, 420),
+        line(K(2350), LOOKOUT - 345, 420, side=[4.25, 5.0], kerbM=3.45, clump=.62), line(LOOKOUT - 330, LOOKOUT + 70, 190, side=[4.3, 5.1], kerbM=3.45, sides='right', clump=.5), line(K(5890), K(6990), 420, side=[4.3, 5.0], kerbM=3.45, clump=.8), line(CANDLE1 + 12, E - 6, 26, clump=0)]
+    S['candleWake'] = {'atM': CANDLE0, 'toM': CANDLE1, 'lap': 1, 'outM': 30, 'backM': 80, 'leadM': 44, 'low': .10}
     S['petalTrail'] = {'fromM': CANDLE0 + 24, 'toM': round(E) - 2, 'perM': 26, 'wideM': 3.05, 'leadM': 48, 'wakeAt': .93, 'k': 1.0}
     S['petals'] = {'zones': [{'fromM': CANDLE1 + 6, 'toM': round(E), 'k': .8}, {'fromM': 0, 'toM': round(K(110)), 'k': .8}], 'colors': ['#f7a42a', '#f0801c', '#ffc24a'], 'count': 620, 'storm': {'fromM': CANDLE1 - 6, 'toM': round(E), 'count': 1500, 'wind': 3.2, 'from': 'left', 'colors': ['#f7a42a', '#f0801c', '#ffc24a'], 'size': 1.1, 'base': .34, 'calm': .4}}
     # ---- the ravine lights up, seen from the lookout on the second lap: lamps from the square outwards, then rockets over it

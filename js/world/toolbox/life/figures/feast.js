@@ -2,7 +2,7 @@
 //
 //   const F = new Feast(parent, { count: { lady: 160, … }, uTime, low, nearM })      one instanced draw per kind and distance
 //   F.begin(camera position) · F.add(kind, x, y, z, yaw, { tint, tint2, scale, phase, walk: 0–1 }) · F.end() · F.glow(0–1): their candles' light on their own faces and clothes · F.dispose()
-//   KINDS          what there is; feastShape(kind, far) → { position, normal, color, aP, triangles }        pure
+//   KINDS          what there is; feastShape(kind, far: false | true | 'speck') → { position, normal, color, aP, triangles }        pure
 // Everything is built here: no download. A figure looks along +z, its feet at y 0. The walk (legs, arms, a sway of the skirt), the giants' slow swing and the light of the candle in its hands are the shader's.
 import * as THREE from '../../../../../vendor/three.js';
 import { anchor } from '../../core/shader-patch.js';
@@ -80,13 +80,19 @@ const S = {
     for (const e of [-1, 1]) for (const z of [-1.45, 1.45]) { const o = b.M; b.M = { p: ([x, y, w]) => [x + e * .52 - e * .17, y * .97, w + z], n: (v) => v }; suit(b, '#d9c8aa', 0, false, '#cbb894'); b.as().turn(0, 0, 0, [[.166, .90], [.172, .98], [.165, 1.02]], 9, '#b01c2c', { sz: .7 }); hair(b, 1.64, false); b.as().ball(0, 1.62, .01, .088, .112, .096, SKIN, 10); b.as().turn(0, 1.70, 0, [[.11, 0], [.30, .015], [.30, .028], [.115, .03], [.10, .13], [.001, .15]], 14, '#d8b878'); b.as().rod([e * .17, 1.36, 0], [e * .30, 1.20, .12], .05, .042, '#d9c8aa', 6).rod([e * .30, 1.20, .12], [e * .19, 1.42, .16], .04, .032, SKIN, 6); b.M = o; }
   },
 };
+/** the same from some 60 m: a skirt or a coat, a chest, a pale face, a hat; some sixty triangles */
+function speck(b, k) {
+  const ring = (P, col, t = 0, n = 5) => { b.far = false; b.as({ t }).turn(0, 0, 0, P, n, col); b.far = true; }, skirt = /lady|girl|widow/.test(k);
+  if (skirt) { ring([[.50, .02], [.13, 1.02]], '#ffffff', 1); ring([[.40, .30], [.385, .40]], '#f6ead4'); } else ring([[.15, .02], [.17, .88]], '#1a1719'); ring([[.16, .92], [.19, 1.34], [.05, 1.50]], '#ffffff', k === 'girl' || k === 'lady' ? 2 : 1); ring([[.07, 1.50], [.105, 1.63], [.04, 1.75]], BONE);
+  if (k === 'girl' || k === 'widow') ring([[.12, 1.68], [.13, 1.74], [.02, 1.78]], MARI[0]); else if (k === 'lady') ring([[.34, 1.76], [.10, 1.90]], '#ffffff', 2); else ring(k === 'gentleman' ? [[.17, 1.72], [.11, 1.94]] : [[.38, 1.76], [.08, 1.96]], '#141012');
+}
 export const KINDS = Object.keys(S);
-export function feastShape(kind, far = false) { const b = new Body(far, 7 + KINDS.indexOf(kind) * 13); S[kind](b); return { position: new Float32Array(b.p), normal: new Float32Array(b.n), color: new Float32Array(b.c), aP: new Float32Array(b.k), triangles: b.p.length / 9 }; }
+export function feastShape(kind, far = false) { const b = new Body(!!far, 7 + KINDS.indexOf(kind) * 13); if (far === 'speck') speck(b, kind); else S[kind](b); return { position: new Float32Array(b.p), normal: new Float32Array(b.n), color: new Float32Array(b.c), aP: new Float32Array(b.k), triangles: b.p.length / 9 }; }
 const GIANT = new Set(['giantess', 'giant', 'altar']);
 
 export class Feast {
   constructor(parent, { count = {}, uTime = { value: 0 }, low = false, nearM = 21, shadows = true } = {}) {
-    this.group = new THREE.Group(); this.group.name = 'Procession: in costume'; parent.add(this.group); this.shade = shadows; this.u = { uTime, uFGlow: { value: 1 } }; this.nearM = low ? 9 : nearM; this.sets = {}; this._m = new THREE.Matrix4(); this._q = new THREE.Quaternion(); this._p = new THREE.Vector3(); this._s = new THREE.Vector3(); this._y = new THREE.Vector3(0, 1, 0);
+    this.group = new THREE.Group(); this.group.name = 'Procession: in costume'; parent.add(this.group); this.shade = shadows; this.u = { uTime, uFGlow: { value: 1 } }; this.nearM = low ? 9 : nearM; this.midM = low ? 24 : 52; this.sets = {}; this._m = new THREE.Matrix4(); this._q = new THREE.Quaternion(); this._p = new THREE.Vector3(); this._s = new THREE.Vector3(); this._y = new THREE.Vector3(0, 1, 0);
     const m = this.m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .84, metalness: 0 }); m.name = 'Procession costumes';
     m.onBeforeCompile = (s) => { Object.assign(s.uniforms, this.u);
       s.vertexShader = s.vertexShader.replace(anchor('#include <common>'), `#include <common>
@@ -99,12 +105,12 @@ vTint = aP.x < .5 ? vec3(1.) : aP.x < 1.5 ? aT1 : aT2; vGl = aP.w; { vec3 l = ve
       s.fragmentShader = s.fragmentShader.replace(anchor('#include <common>'), '#include <common>\nuniform float uFGlow; varying vec3 vTint; varying float vGl; varying float vCan;')
         .replace(anchor('#include <color_fragment>'), '#include <color_fragment>\ndiffuseColor.rgb *= vTint;').replace(anchor('#include <emissivemap_fragment>'), '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * (vGl * (.35 + .65 * uFGlow) + vec3(1., .66, .34) * vCan * uFGlow);'); };
     m.customProgramCacheKey = () => 'feast-1';
-    for (const k of KINDS) { const n = count[k] || 0; if (!n) continue; this.sets[k] = [false, true].map((far) => { const q = feastShape(k, far), g = new THREE.BufferGeometry(); for (const [a, s] of [['position', 3], ['normal', 3], ['color', 3], ['aP', 4]]) g.setAttribute(a, new THREE.BufferAttribute(q[a], s)); const cap = far ? n : Math.min(n, 90), A = ['aT1', 'aT2'].map((a) => { const t = new THREE.InstancedBufferAttribute(new Float32Array(cap * 3), 3); t.setUsage(THREE.DynamicDrawUsage); g.setAttribute(a, t); return t; }), mv = new THREE.InstancedBufferAttribute(new Float32Array(cap * 4), 4); mv.setUsage(THREE.DynamicDrawUsage); g.setAttribute('aMv', mv); const o = new THREE.InstancedMesh(g, m, cap); o.instanceMatrix.setUsage(THREE.DynamicDrawUsage); o.name = `Procession ${k}${far ? ', far' : ''}`; o.frustumCulled = false; o.castShadow = shadows && !far; o.receiveShadow = true; o.count = 0; this.group.add(o); return { o, A, mv, cap, n: 0 }; }); }
+    for (const k of KINDS) { const n = count[k] || 0; if (!n) continue; this.sets[k] = (GIANT.has(k) || /tuba|drum|trumpet/.test(k) ? [false, true] : [false, true, 'speck']).map((far) => { const q = feastShape(k, far), g = new THREE.BufferGeometry(); for (const [a, s] of [['position', 3], ['normal', 3], ['color', 3], ['aP', 4]]) g.setAttribute(a, new THREE.BufferAttribute(q[a], s)); const cap = far ? n : Math.min(n, 90), A = ['aT1', 'aT2'].map((a) => { const t = new THREE.InstancedBufferAttribute(new Float32Array(cap * 3), 3); t.setUsage(THREE.DynamicDrawUsage); g.setAttribute(a, t); return t; }), mv = new THREE.InstancedBufferAttribute(new Float32Array(cap * 4), 4); mv.setUsage(THREE.DynamicDrawUsage); g.setAttribute('aMv', mv); const o = new THREE.InstancedMesh(g, m, cap); o.instanceMatrix.setUsage(THREE.DynamicDrawUsage); o.name = `Procession ${k}${far ? ', far' : ''}${far === 'speck' ? ' off' : ''}`; o.frustumCulled = false; o.castShadow = shadows && !far; o.receiveShadow = true; o.count = 0; this.group.add(o); return { o, A, mv, cap, n: 0 }; }); }
   }
   glow(k) { this.u.uFGlow.value = k; if (this.cast !== k < .75) { this.cast = k < .75; for (const L of Object.values(this.sets)) L[0].o.castShadow = this.cast && this.shade; } }      // (after dark there is no sun to throw a shadow)
   begin(c) { this.c = c; for (const L of Object.values(this.sets)) for (const q of L) q.n = 0; }
   add(kind, x, y, z, yaw, { tint, tint2, scale = 1, phase = 0, walk = 1, light = 1 }) {
-    const L = this.sets[kind]; if (!L) return; const d = Math.hypot(x - this.c.x, z - this.c.z), big = GIANT.has(kind), near = d < this.nearM * (big ? 2 : 1); let q = L[near ? 0 : 1]; if (q.n >= q.cap) q = L[1]; if (q.n >= q.cap) return; const i = q.n++;
+    const L = this.sets[kind]; if (!L) return; const d = Math.hypot(x - this.c.x, z - this.c.z), big = GIANT.has(kind), near = d < this.nearM * (big ? 2 : 1); let q = L[near ? 0 : L[2] && d > this.midM ? 2 : 1]; if (q.n >= q.cap) q = L[1]; if (q.n >= q.cap) return; const i = q.n++;
     q.o.setMatrixAt(i, this._m.compose(this._p.set(x, y, z), this._q.setFromAxisAngle(this._y, yaw), this._s.setScalar(scale))); q.A[0].setXYZ(i, tint.r, tint.g, tint.b); q.A[1].setXYZ(i, tint2.r, tint2.g, tint2.b); q.mv.setXYZW(i, phase, walk, big && kind !== 'altar' ? 1 : 0, big ? 0 : light);
   }
   end() { for (const L of Object.values(this.sets)) for (const q of L) { q.o.count = q.n; q.o.visible = q.n > 0; if (q.n) { q.o.instanceMatrix.needsUpdate = true; for (const a of q.A) a.needsUpdate = true; q.mv.needsUpdate = true; } } }

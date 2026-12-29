@@ -120,3 +120,43 @@ def figure(m, x=0, y=0, z=0, k=1, top='#f3ead8', skirt=None, shawl=None, hat=Non
     m.turned(f, x, z, turn, y, k)
 def guitar(m, far, col='#c07a3a'):
     m.lathe(-.10, 1.02, -.235, [(.17, 0), (.18, .03), (.18, .09), (.0, .091)], 7 if far else 12, col, 0, .3, axis=(0, 0, -1)); m.lathe(.08, 1.09, -.235, [(.125, 0), (.13, .03), (.13, .09), (0, .091)], 7 if far else 11, col, 0, .3, axis=(0, 0, -1)); m.rod((.14, 1.11, -.30), (.52, 1.38, -.30), .026, .022, 4, '#3a2418'); far or m.lathe(-.0, 1.055, -.33, [(.05, 0), (0, .002)], 8, '#1a100c', axis=(0, 0, -1))
+
+
+# ---- [second round] letters painted on a shop's board, five dots wide and seven high; runs of dots drawn as one
+_F = {'A': '01110 10001 10001 11111 10001 10001 10001', 'B': '11110 10001 11110 10001 10001 10001 11110', 'C': '01111 10000 10000 10000 10000 10000 01111', 'D': '11110 10001 10001 10001 10001 10001 11110', 'E': '11111 10000 11110 10000 10000 10000 11111', 'F': '11111 10000 11110 10000 10000 10000 10000', 'G': '01111 10000 10000 10011 10001 10001 01111', 'H': '10001 10001 11111 10001 10001 10001 10001',
+      'I': '11111 00100 00100 00100 00100 00100 11111', 'J': '00111 00010 00010 00010 00010 10010 01100', 'L': '10000 10000 10000 10000 10000 10000 11111', 'M': '10001 11011 10101 10101 10001 10001 10001', 'N': '10001 11001 10101 10011 10001 10001 10001', 'O': '01110 10001 10001 10001 10001 10001 01110', 'P': '11110 10001 10001 11110 10000 10000 10000', 'Q': '01110 10001 10001 10001 10101 10010 01101',
+      'R': '11110 10001 10001 11110 10100 10010 10001', 'S': '01111 10000 10000 01110 00001 00001 11110', 'T': '11111 00100 00100 00100 00100 00100 00100', 'U': '10001 10001 10001 10001 10001 10001 01110', 'V': '10001 10001 10001 10001 01010 01010 00100', 'Y': '10001 10001 01010 00100 00100 00100 00100', 'Z': '11111 00001 00010 00100 01000 10000 11111', ' ': '0 0 0 0 0 0 0'}
+_ACC = {'\u00c1': 'A', '\u00c9': 'E', '\u00cd': 'I', '\u00d3': 'O', '\u00da': 'U', '\u00d1': 'N'}
+def letters(m, text, x, y, z, h, wide, col, glow=0):
+    """text on a wall that looks along -z, its middle at x, its foot at y, h high, at most `wide` across"""
+    u = min(h / 7, wide / (6 * len(text) - 1)); W = (6 * len(text) - 1) * u; q = x + W / 2
+    for ch in text:      # (seen from -z, +x lies to the left)
+        g = _F[_ACC.get(ch, ch)].split()
+        for r, line in enumerate(g):
+            c = 0
+            while c < len(line):
+                if line[c] == '1':
+                    e = c
+                    while e < len(line) and line[e] == '1': e += 1
+                    m.F(q - e * u, q - c * u, y + (6 - r) * u, y + (7 - r) * u, z, col, glow); c = e
+                else: c += 1
+        if ch in _ACC: m.F(q - 3.6 * u, q - 1.8 * u, y + 7.5 * u, y + 8.3 * u, z, col, glow)
+        q -= 6 * u
+SHOPS = [('DULCES', 0), ('PANADER\u00cdA', 1), ('VELAS', 2), ('TALAVERA', 3), ('SOMBREROS', 4), ('LIBROS', 5), ('JUGOS', 6), ('FLORES', 7), ('M\u00daSICA', 8), ('CAF\u00c9', 9), ('CALAVERAS', 0), ('BARRO Y PLATA', 3), ('PAPEL', 5), ('CHOCOLATE', 9)]
+def goods(m, kind, x, a, z=-.14):
+    """what stands on a shop's three shelves, a half their width, x their middle"""
+    X = lambda n: [x - a + .2 + (2 * a - .4) * i / (n - 1) for i in range(n)]; R = m.R; P = PAPER
+    for k, y in enumerate((1.0, 1.6, 2.2)):
+        if kind == 0:
+            for i, u in enumerate(X(6)): m.ball(u, y + .11, z, .10, '#f6f0e4', 7, .26, sy=1.08); [m.ball(u + e * .038, y + .125, z - .088, .025, ['#d8327a', '#2f8f8a', '#6a3f9a'][(i + k) % 3], 4, .1) for e in (-1, 1)]
+        elif kind == 1: [m.lathe(u, y, z, [(.13, 0), (.14, .05), (.10, .12), (0, .15)], 8, ['#c98a48', '#d89a52', '#b87838'][(i + k) % 3], .20) for i, u in enumerate(X(5))]
+        elif kind == 2: [m.lathe(u, y, z, [(.045, 0), (.045, .22 + .16 * R.random())], 6, ['#f3e4c0', '#c8302c', '#f3e4c0', '#6a3f9a', '#e8a12e'][(i + k) % 5], .26) for i, u in enumerate(X(9))]
+        elif kind == 3: [m.lathe(u, y, z, [(.05, 0), (.11, .10), (.10, .22), (.05, .30), (.07, .34)], 8, ['#2f5fa8', '#f3ead8', '#b8603c', '#e8c22e', '#2f8f8a'][(i * 2 + k) % 5], .18, .3) for i, u in enumerate(X(5))]
+        elif kind == 4: [m.lathe(u, y, z, [(.19, .02), (.20, .05), (.09, .05), (.08, .19), (0, .21)], 10, ['#d8b878', '#1e1a1c', '#e2cf9a', '#7a4a2a'][(i + k) % 4], .16) for i, u in enumerate(X(4))]
+        elif kind == 5:
+            u = x - a + .12
+            while u < x + a - .14: w = .05 + .05 * R.random(); m.box(u + w / 2, y, z, w * .9, .24 + .12 * R.random(), .14, P[R.integers(7)] if R.random() < .5 else ['#5a3a2a', '#2f4a5a', '#6a2a2a', '#d8c8a0'][R.integers(4)], glow=.16); u += w
+        elif kind == 6: [m.lathe(u, y, z, [(.05, 0), (.055, .16), (.03, .22), (.03, .27)], 7, ['#e8761a', '#c8302c', '#e8c22e', '#6f9a3a', '#d8327a'][(i + k) % 5], .34) for i, u in enumerate(X(7))]
+        elif kind == 7: [(m.lathe(u, y, z, [(.07, 0), (.09, .13)], 6, '#a85a36', .12), marigolds(m, u, y + .19, z, .16, .12, 4, .08)) for u in X(5)]
+        elif kind == 8: [(m.lathe(u, y + .02, z + .02, [(.12, 0), (.13, .02), (.12, .06), (0, .061)], 9, ['#c07a3a', '#8a4a26'][(i + k) % 2], .2, .3, axis=(0, 0, -1)), m.box(u, y + .10, z - .02, .035, .34, .03, '#3a2418', glow=.1)) for i, u in enumerate(X(4))]
+        else: [m.lathe(u, y, z, [(.05, 0), (.075, .10), (.065, .10), (.05, .02)], 7, ['#a8583a', '#f3ead8', '#2f5fa8'][(i + k) % 3], .22) for i, u in enumerate(X(6))]

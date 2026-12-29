@@ -5,15 +5,18 @@
 //                                      [second round] faces that take the scene's paint get lime plaster: brushed, faded, a little stained
 //   stoneKit(material, uTime)      once for a StreetKit's material, before its first picture
 // No texture and no more triangles: every stone has its own tone, joints are darker, and it all fades to the face's plain colour before a stone is smaller than a pixel. By the place in the world, so pieces laid end to end go over into each other.
+import * as THREE from '../../../../vendor/three.js';
 import { HASH_GLSL } from './glsl-noise.js';
 import { anchor } from '../core/shader-patch.js';
 
+/** how far candles have caught beyond a place (effects/candle-wake.js): its x and z, the way on (an angle), metres; far away from the start: all of them burn */
+export const WAKE = { value: new THREE.Vector4(0, 0, 0, 1e5) };
 const MARK = 'diffuseColor.rgb *= vC4.rgb * vC4.a;', HEAD = 'varying vec3 vKw;', OUT = '#include <opaque_fragment>';
 const GLSL = /* glsl */`
 float ktB = -1.;
 if (vK4.g > .5 && vK4.r < .004 && vK4.b < .02) {      // lime plaster: broad clouds where the sun and the rain have been, the brush across it, streaks under what sticks out
-  float d = length(vKw - cameraPosition), f1 = 1. - smoothstep(18., 55., d), u = vKw.x + vKw.z; float a = vn3(vKw * .42), b = vn3(vKw * 1.7 + 7.), s = vn3(vec3(vKw.x * 2.3, vKw.y * .22, vKw.z * 2.3) + 3.), h = vn3(vec3(vKw.x * 5., vKw.y * 19., vKw.z * 5.));
-  float w = (a - .5) * .26 + (b - .5) * .13 * f1 + (h - .5) * .10 * f1 * f1 - .20 * smoothstep(.60, .86, s) * (1. - smoothstep(60., 140., d)); vec3 pale = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(.34, .45, .21))) * vec3(1.08, 1.0, .90), .30 * smoothstep(.58, .82, a * .6 + b * .4)); diffuseColor.rgb = pale * (1. + w);
+  float d = length(vKw - cameraPosition), f1 = 1. - smoothstep(18., 55., d), u = vKw.x + vKw.z; float a = vn3(vKw * .42), b = .5, s = .5, h = .5; if (d < 90.) { s = vn3(vec3(vKw.x * 2.3, vKw.y * .22, vKw.z * 2.3) + 3.); if (d < 45.) { b = mix(.5, vn3(vKw * 1.7 + 7.), f1); if (d < 24.) h = vn3(vec3(vKw.x * 5., vKw.y * 19., vKw.z * 5.)); } }
+  float w = (a - .5) * .26 + (b - .5) * .13 * f1 + (h - .5) * .10 * f1 * f1 - .20 * smoothstep(.60, .86, s) * (1. - smoothstep(45., 90., d)); vec3 pale = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(.34, .45, .21))) * vec3(1.08, 1.0, .90), .30 * smoothstep(.58, .82, a * .6 + b * .4)); diffuseColor.rgb = pale * (1. + w);
 }
 if (vK4.b > .030 && vK4.b < .20) {
   diffuseColor.rgb = diffuse * vC4.rgb * vC4.a; ktB = 4.4 * vK4.r * vK4.r;
@@ -30,11 +33,14 @@ if (vK4.b > .030 && vK4.b < .20) {
   }
 }`;
 /** what lies in the stones' own light: only that, with the flames' slow breath. All of it before the last step: an anchor among the lights is sometimes taken already by the engine's own light */
-const OWN = (t) => `if (ktB >= 0.) { outgoingLight += diffuseColor.rgb * vec3(1., .74, .44) * ktB * ${t ? '(.93 + .14 * vn3(vec3(vKw.xz * .45, uStT * 1.9)))' : '1.'} - totalEmissiveRadiance; if (ktB > .004) diffuseColor.rgb = vec3(0.); }\n${OUT}`;
+const OWN = (t) => `float ktW = 1.; bool ktOwn = ktB > .004; if (uStW.w < 9e4) { vec2 q = vKw.xz - uStW.xy; float d = length(q); ktW = dot(q, vec2(cos(uStW.z), sin(uStW.z))) < 0. ? 1. : 1. - smoothstep(-7., 2., d - uStW.w); ktB *= mix(.03, 1., ktW); }
+  if (ktB < 0. && vK4.r > .92) outgoingLight *= mix(.05, 1., ktW);
+  if (ktB >= 0.) { outgoingLight += diffuseColor.rgb * vec3(1., .74, .44) * ktB * ${t ? '(.93 + .14 * vn3(vec3(vKw.xz * .45, uStT * 1.9)))' : '1.'} - totalEmissiveRadiance; if (ktOwn) diffuseColor.rgb = vec3(0.); }\n${OUT}`;
 /** the kit's shader with the masonry in it; null when the shader is not the one it knows        pure */
-export function withStone(src, time = false) { if (!src.includes(MARK) || !src.includes(HEAD)) return null; return src.replace(HEAD, `${HEAD}\n${time ? 'uniform float uStT;\n' : ''}${HASH_GLSL}`).replace(MARK, `${MARK}\n${GLSL}`).replace(anchor(OUT), OWN(time)); }
+export function withStone(src, time = false) { if (!src.includes(MARK) || !src.includes(HEAD)) return null; return src.replace(HEAD, `${HEAD}\n${time ? 'uniform float uStT;\n' : ''}uniform vec4 uStW;
+${HASH_GLSL}`).replace(MARK, `${MARK}\n${GLSL}`).replace(anchor(OUT), OWN(time)); }
 export function stoneKit(m, uTime = null) {
   if (!m || m.userData.stone) return; m.userData.stone = 1; const prev = m.onBeforeCompile, key = m.customProgramCacheKey;
-  m.onBeforeCompile = (s, r) => { prev.call(m, s, r); const f = withStone(s.fragmentShader, !!uTime); if (uTime) s.uniforms.uStT = uTime; if (f) s.fragmentShader = f; else console.warn('street kit: its walls did not take the masonry'); };
-  m.customProgramCacheKey = () => `${key.call(m)}|stone3`; m.needsUpdate = true;
+  m.onBeforeCompile = (s, r) => { prev.call(m, s, r); const f = withStone(s.fragmentShader, !!uTime); if (uTime) s.uniforms.uStT = uTime; s.uniforms.uStW = WAKE; if (f) s.fragmentShader = f; else console.warn('street kit: its walls did not take the masonry'); };
+  m.customProgramCacheKey = () => `${key.call(m)}|stone5`; m.needsUpdate = true;
 }

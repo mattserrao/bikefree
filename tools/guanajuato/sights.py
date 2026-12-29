@@ -1,6 +1,6 @@
 """Guanajuato's sights, larger than life: the yellow basilica over its square, the theatre with its columns and muses, the iron market hall, a pink church for the slopes, the bandstand. Fronts look along -z, the foot at y 0. [guanajuato, 28 Dec 2026]"""
 from .forms import *
-YEL, YEL2, REDD, STO, STO2 = '#b97c26', '#a96e1f', '#a8452e', '#d9c2a0', '#b89a78'
+YEL, YEL2, REDD, STO, STO2 = '#a8702a', '#985f22', '#a8452e', '#d9c2a0', '#b89a78'
 
 
 def tower(m, x, z, w, h0, tiers, far, wall=YEL, seed=0):
@@ -38,6 +38,11 @@ def basilica(far):
     m.box(0, 0, 4.6, 16, H + 1, 2, YEL); m.box(0, 0, 3.4, 9.6, H - 3, .8, STO, 0, 0, CUT); P = [(8 * math.cos(t), H + 1 + 3.8 * math.sin(t) ** .8) for t in np.linspace(0, math.pi, 7 if far else 15)]; m.poly([(-8, H + 1)] + P[::-1] + [(8, H + 1)], 3.6, YEL); far or m.band(P, [(a * 1.06, b + .4) for a, b in P], 3.45, STO)
     m.box(0, 0, 3.0, 5.0, 8.4, .2, STO2, 0, 0, CUT); door(m, 0, 3.6, 7.0, far, 0, 'r', '#4a2a1a', PALE) if False else m.turned(lambda: door(m, 0, 3.6, 7.0, far, kind='r', col='#5a2f1c', frame=PALE), 0, 2.88); m.F(-1.35, 1.35, .1, 5.2, 2.80, '#ffb84a', .55)
     for y0, h, xs in ((0, 7.6, (-4.2, -3.1, 3.1, 4.2)), (8.6, 5.6, (-3.7, -2.7, 2.7, 3.7))): [m.lathe(x, y0, 2.7, [(.46, 0), (.46, .5), (.32, .6), (.30, h - .6), (.46, h - .3), (.46, h)], 6 if far else 11, PALE) for x in xs]; m.box(0, y0 + h, 3.0, 10.2 - y0 * .08, .8, 1.4, STO)
+    for x in (-7.35, -5.45, 5.45, 7.35): m.box(x, .9, 3.45, .62, H - 1.6, .34, STO2 if abs(x) > 6 else STO); far or (m.box(x, H - 1.2, 3.38, .86, .5, .5, PALE), m.box(x, .2, 3.38, .86, .9, .5, STO2, 0, 0, CUT))      # [second round] relief: pilasters, cornices that throw a shadow, niches with a saint, panels of darker plaster
+    for y, d, w in ((7.95, .62, 16.6), (14.55, .55, 16.4), (H + .55, .7, 16.8)): m.box(0, y, 3.55, w, .34, d + .3, PALE); far or m.box(0, y - .26, 3.6, w - .3, .24, d, STO2)
+    for s in (-1, 1):
+        m.F(s * 6.4 - .62, s * 6.4 + .62, 2.0, 7.0, 3.57, tint(YEL, .72)); m.F(s * 6.4 - .62, s * 6.4 + .62, 9.2, 13.6, 3.57, tint(YEL, .72))
+        if not far: [(m.lathe(s * 6.4, y, 3.30, [(.40, 0), (.42, .18), (.2, .22), (.26, .6), (.22, 1.5), (.09, 1.75), (.14, 1.95), (.11, 2.2), (0, 2.28)], 9, PALE), m.lathe(s * 6.4, y + 2.75, 3.35, [(.62, 0), (.5, .22), (.0, .42)], 9, STO)) for y in (3.0, 9.9)]
     m.turned(lambda: pane(m, 0, 9.4, 2.4, 3.6, far, .9), 0, 2.95); m.lathe(0, 16.8, 3.3, [(1.35, 0), (1.35, .25), (1.0, .3), (0, .31)], 8 if far else 20, PALE, axis=(0, 0, -1)); m.lathe(0, 16.8, 3.0, [(.95, 0), (0, .02)], 8 if far else 18, '#ffc060', .85, axis=(0, 0, -1))
     if not far: [m.lathe(x, y, 2.6, [(.26, 0), (.34, .5), (.30, 1.2), (.12, 1.5), (.17, 1.7), (0, 1.95)], 8, PALE) for x, y in ((-3.65, 2.6), (3.65, 2.6), (-3.2, 10.6), (3.2, 10.6), (0, 14.4))]
     tower(m, -11.4, 5.2, 7.2, 20.0, (6.4, 5.0, 3.8), far); tower(m, 11.4, 5.2, 7.2, 20.0, (5.8, 4.4), far); cupola(m, 0, H - .4, 36, 7.4, 5.4, far)

@@ -73,6 +73,10 @@ def lay():
         for m in np.arange(K(5890), K(6990), 6.05):
             p, f = off(m, sd * 11.2), -rd.right(m) * sd; g = foot(p, f, 6.0, .8)
             if not G.hit(g, .9) and ROAD.distance(g) > 9 and abs(surface(*p) - height(m)) < 2.6: put('st_tapia', p, f, y=height(m) + .02, paint=PAINT[int(m) % len(PAINT)]); G.add(g); n['walls'] += 1
+    n['green walls'] = 0
+    for q in [q for q in ITEMS if q['asset'][:3] == 'gf_' and K(5870) < q['m'] < K(7000)]:      # bougainvillea up the side walls that look at who comes
+        W, D = SIZE[q['asset']]; a = math.radians(q['yaw']); f = np.array((-math.sin(a), math.cos(a))); u = way(q['m']); s = np.array((-f[1], f[0])); s = s if s @ u < 0 else -s; p = np.array(q['p']) + s * (W / 2 + .06) - f * min(D * .5, 3.2)
+        if (int(q['m']) % 3) and ROAD.distance(Point(*p)) > 8: put('st_buga', p, s, y=q['y'], foot=True); n['green walls'] += 1
     for m, d in ((K(3560), -13), (K(6720), 14)):
         p, f = off(m, d), -rd.right(m) * np.sign(d); g = foot(p, f, 16, 31, 1)
         if 'gs_church' in forms.THINGS and not G.hit(g) and ROAD.distance(g) > 7: put('gs_church', p, f, y=max(height(m) - .4, surface(*p))); G.add(g)

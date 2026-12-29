@@ -6,7 +6,7 @@ from . import land, light, rd
 from .rd import K, CANDLE0, CANDLE1, DAM, END, GARDENS, LOOKOUT, MARKET, MID0, MID1, PASEO, RAVINE, RIDGE, ROOF, S, SUNK, THEATRE, UNDER0, UNDER1, at, height, off, over, way, within
 PIECES, pieces = {}, {}
 BASE = 2000.0
-HALF, WIDE, QTOP, TW = 3.25, 4.0, .16, 6.4      # the carriageway's half width in the old streets (6.5 m: the owner, second round) and out of them, the pavement's height, half the width between the tunnel's walls
+HALF, WIDE, QTOP, TW = 3.25, 3.5, .16, 6.4      # the carriageway's half width in the old streets (6.5 m: the owner, second round) and out of them, the pavement's height, half the width between the tunnel's walls
 
 
 class Piece:
@@ -44,7 +44,7 @@ def profile(kind, n=7):
 # from, to, vault, stone, the ribs' colour and how often they come, the lamps' glow on the stone
 u_ = lambda k: UNDER0 + (MID0 - UNDER0) * k
 c_ = lambda k: CANDLE0 + (CANDLE1 - CANDLE0) * k
-VAULTS = [(UNDER0, u_(.34), 'round', '#9a8468', '#c4a184', 21, .10), (u_(.34), u_(.66), 'rough', '#86705a', None, 0, .09), (u_(.66), MID0, 'round', '#a8664a', '#d0a888', 12, .10), (MID1, UNDER1, 'pointed', '#a08a6c', '#c9a988', 15, .11),
+VAULTS = [(UNDER0, u_(.34), 'round', '#9a8468', '#c4a184', 21, .10), (u_(.34), u_(.66), 'rough', '#86705a', None, 0, .09), (u_(.66), MID0, 'round', '#a07a60', '#d0b094', 12, .10), (MID1, UNDER1, 'pointed', '#a08a6c', '#c9a988', 15, .11),
           (CANDLE0, c_(.30), 'rough', '#6e5c4e', None, 0, .07), (c_(.30), c_(.62), 'hall', '#8a6a52', '#c4a184', 18, .13), (c_(.62), CANDLE1, 'pointed', '#7a6252', '#b08c6c', 24, .12)]
 SLITS = [(u_(.12) + 40 * i, u_(.12) + 40 * i + 9) for i in range(0, 10, 2)] + [(MID1 + 70, MID1 + 80), (MID1 + 150, MID1 + 161)]      # where the crown is open to the sky, up between the houses' foundations
 VMAX = max(v[1] for v in profile('pointed'))
@@ -256,6 +256,11 @@ def lay():
                 wide = 1.6 if c_(.30) < m < c_(.62) else 0; long = .55 + .5 * RND.random()
                 for i in range(n): t = RND.normal() * long; x = min(b, max(a, m + t)); CANDLES.append((float(x), float(sd * (TW + wide - .22 - .62 * RND.random())), float((.12 + .16 * RND.random()) + (.34 * RND.random() * math.exp(-(t / .5) ** 2))), 1))
                 m += gap * (.8 + .4 * RND.random())
+def forecourts():
+    """slabs from the pavement to the house doors where the map has only a field: the lookout's houses, the villas, the foot of the garden's beds"""
+    for a, b, sds, d1 in ((LOOKOUT - 340, LOOKOUT + 92, (1,), 13.4), (K(5872), K(6998), (-1, 1), 10.9), (K(5285), K(5840), (-1, 1), 6.7)):
+        for sd in sds:
+            band('wl', a, b, sd * 5.18, sd * d1, QTOP + .03, QTOP + .03, stone('#a3917a', .04), gloss=FLAG); d1 > 7 and band('wl', a, b, sd * d1, sd * d1, -1.2, QTOP + .015, '#9a8468', want=side(sd), gloss=RUB)
 def candles():
     """the second tunnel: candles along both walls, thicker and thicker towards the square, petals strewn along the kerbs, garlands from rib to rib"""
     for a, b, gap, n in ((CANDLE0 + 6, c_(.30), 5.0, 3), (c_(.30), c_(.62), 3.4, 4), (c_(.62), CANDLE1 - 1, 1.7, 5)):
@@ -270,6 +275,6 @@ def candles():
 
 
 def build():
-    lay(); light.sources(lamps()); vaults(); collars(); shafts(); mouths(); deck(); cuts(); retaining(); dam(); kerbs(); joins(); climbers(); candles(); A = {}
+    lay(); light.sources(lamps()); vaults(); collars(); shafts(); mouths(); deck(); cuts(); retaining(); dam(); kerbs(); joins(); climbers(); candles(); forecourts(); A = {}
     for k, p in pieces.items(): A[f'{k[0]}{k[1]}_{k[2]}'.replace('-', 'n')] = (p.m[False], p.m[True])
     print('  pieces', len(A), 'triangles near', sum(len(a.I) // 3 for a, _ in A.values()), 'far', sum(len(b.I) // 3 for _, b in A.values())); return A

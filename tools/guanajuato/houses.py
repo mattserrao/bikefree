@@ -13,8 +13,9 @@ def front(W, D, seed, floors=2, cols=3, h=(4.2, 3.6), shop=None, bal='each', par
                 g = .9 if m.R.random() < .8 else .3; a = W / cols * .36; m.F(x - a - .16, x + a + .16, 0, 3.05, -.05, CANT); m.F(x - a, x + a, .12, 2.9, -.08, '#c98a45', g)
                 if not far:
                     [m.box(x, y, -.12, 2 * a - .1, .05, .1, '#5a3a24') for y in (.95, 1.55, 2.15)]
-                    for y in (1.0, 1.6, 2.2): [m.box(x - a + .2 + (2 * a - .4) * q, y, -.14, .16, .18 + .16 * m.R.random(), .1, PAPER[m.R.integers(7)], glow=.22) for q in np.linspace(0, 1, 6)]
+                    goods(m, SHOPS[(seed * 5 + i * 3) % len(SHOPS)][1], x, a)
                     m.box(x, .12, -.32, 1.6 * a, .55, .5, '#7a5236'); marigolds(m, x, .68, -.34, 1.5 * a, .42, 16, .14)
+                nm = SHOPS[(seed * 5 + i * 3) % len(SHOPS)][0]; bw = 2 * a + .3; bc = ['#2a3f5a', '#5a1f2a', '#f0e2c4', '#1f4a3f', '#3a2418'][(seed + i) % 5]; m.box(x, 3.36, -.09, bw, .46, .09, bc); far or letters(m, nm, x, 3.45, -.142, .28, bw - .2, '#7a2a1c' if bc == '#f0e2c4' else '#f7d98a', .12)
                 q = ['#c8302c', '#2f8f8a', '#d8327a', '#e8a12e'][m.R.integers(4)]; z = -1.25; m.quad((x + a + .2, 2.75, z), (x - a - .2, 2.75, z), (x - a - .2, 3.28, -.05), (x + a + .2, 3.28, -.05), q, both=True); m.quad((x + a + .2, 2.52, z), (x - a - .2, 2.52, z), (x - a - .2, 2.75, z), (x + a + .2, 2.75, z), tint(q, 1.15), both=True)
             else: pane(m, x, 1.15, w, 2.1, far, lit(m))
         for k in range(floors):
