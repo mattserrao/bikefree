@@ -6,7 +6,7 @@ import { targetWatts, zoneColor, ftpFromTwentyMinutes } from '../workout.js';
 import { drawProfile, drawWorkout, gradeColor } from '../views.js';
 import { ScreenAwake } from '../wakelock.js';
 import {
-  $, log, settings, trainer, hrStrap, session, imperial, fmtDist, distUnit, fmtElev, elevUnit, fmtTime, readable,
+  $, log, settings, trainer, ride, hrStrap, session, imperial, fmtDist, distUnit, fmtElev, elevUnit, fmtTime, readable,
   fmtGrade, escapeHtml,
 } from './core.js';
 import { pausedByUser, renderStart } from './route-options.js';
@@ -224,9 +224,11 @@ function renderHud() {
   $('hState').hidden = !state;
   $('hState').textContent = state;
   $('hLoading').hidden = !world || !!loadRun || document.body.classList.contains('no-world') || world.loading < 4;
-  const lost = !trainer.demo && !trainer.connected;
-  $('hAlert').hidden = !lost;
-  $('hAlert').textContent = trainer.reconnecting ? 'Trainer reconnecting…' : 'Trainer not connected';
+  const lost = !trainer.demo && !trainer.connected, bars = !lost && ride.lost;   // ([handlebars, 29 Dec 2026] theirs too: only the trainer's was said)
+  $('hAlert').hidden = !lost && !bars;
+  const alert = lost ? (trainer.reconnecting ? 'Trainer reconnecting…' : 'Trainer not connected') : ride.reconnecting ? 'Handlebars reconnecting…' : 'Handlebars lost · tap to reconnect';
+  if ($('hAlert').textContent !== alert) $('hAlert').textContent = alert;
+  $('hAlert').disabled = !bars || ride.reconnecting;
   $('pauseOverlay').hidden = !userPaused || $('summary').open;
   const pt = $('pauseOverlay').querySelector?.('.pause-title'), paused = session.clockRuns ? 'Paused · the hour runs on' : 'Paused'; if (pt && pt.textContent !== paused) pt.textContent = paused;   // [hour record]
   $('restartBtn').hidden = session.mode !== 'route' || !session.route || !!session.raceCalls || session.trackEvent === 'hour' || !!window.bikefree?.race;   // ([1.1.0] a route ride, not a race)

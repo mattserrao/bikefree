@@ -61,12 +61,13 @@ export function flagHtml(f, earned = true) {
   return `<span class="flag${earned ? '' : ' off'}" data-code="${f.code}" title="${escapeHtml(earned ? f.name : `${f.name} — ride there to earn it`)}"><svg viewBox="0 0 30 20" aria-hidden="true">${f.svg}</svg></span>`;
 }
 
-/** The row: every flag, the earned ones in colour; and how many. */
+/** The row: the flags earned, and how many of all of them; nothing until there's one (the passport shows the rest). */
 export async function renderFlags() {
   let have = new Set();
   try { have = await countriesRidden(); } catch { /* none yet */ }
-  const html = `<button type="button" class="flags-open" data-passport title="Open your passport">${FLAGS.map((f) => flagHtml(f, have.has(f.code))).join('')}<small>Countries ridden · ${FLAGS.filter((f) => have.has(f.code)).length} of ${FLAGS.length}<b>Open passport ›</b></small></button>`;   // ([1.6.2] not the profile icon's flag; [passport] they open it: js/app/passport-ui.js)
-  for (const id of ['hpFlags', 'pdFlags']) { const el = $(id); if (el) el.innerHTML = html; }
+  const got = FLAGS.filter((f) => have.has(f.code));
+  const html = got.length ? `<button type="button" class="flags-open" data-passport title="Passport" aria-label="Passport: ${got.length} of ${FLAGS.length} countries ridden">${got.map((f) => flagHtml(f)).join('')}<small>${got.length} of ${FLAGS.length}</small></button>` : '';   // ([1.6.2] not the profile icon's flag; [passport] they open it: js/app/passport-ui.js)
+  for (const id of ['hpFlags', 'pdFlags']) { const el = $(id); if (el) { el.innerHTML = html; el.hidden = !got.length; } }
   return have;
 }
 document.addEventListener('bf:home', () => { renderFlags().catch(() => {}); });

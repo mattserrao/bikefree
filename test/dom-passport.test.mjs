@@ -12,6 +12,7 @@ test('a flag opens the passport at its stamp; the country\'s page lists its rout
   await store.saveRide({ id: 'pp-1', name: 'Tempo', onRoute: 'Paris', mode: 'workout', startedAt: Date.now(), profileId: me, summary: { distanceM: 9000, timerS: 1800, ascentM: 40 }, samples: [] });
   const { renderFlags } = await import('../js/app/flags.js'), have = await renderFlags();
   assert.ok(have.has('FR'), 'a workout on a route counts');
+  assert.equal($('hpFlags').querySelectorAll('.flag').length, 1, 'the earned ones only'); assert.doesNotMatch($('hpFlags').textContent, /passport/i);
   $('hpFlags').querySelector('.flag[data-code="FR"]').click();
   await page.until(() => $('passportDlg').open, 3000, 'the passport');
   assert.equal($('profileDlg').open, false, 'not the profile card behind it');

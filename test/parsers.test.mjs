@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   parseIndoorBikeData, encodeTargetPower, encodeSimParams, parseControlPointResponse,
-  parseCyclingPower, cadenceFromCrank, decodeRideKeyPad, pressedButtons, shiftDirection, readVarint,
+  parseCyclingPower, cadenceFromCrank, decodeRideKeyPad, pressedButtons, PaddleTrack, shiftDirection, readVarint,
 } from '../js/parsers.js';
 
 const dv = (arr) => new DataView(new Uint8Array(arr).buffer);
@@ -96,4 +96,13 @@ test('ride keypad: analog paddles', () => {
   assert.deepEqual(s.paddles, [{ location: 0, value: -60 }, { location: 1, value: 10 }]);
   assert.deepEqual(pressedButtons(s), ['paddleLeft']);
   assert.equal(shiftDirection('paddleLeft'), -1);
+});
+
+test('[handlebars, 29 Dec 2026] a paddle that rests off zero still shifts on every pull; one long pull is one press', () => {
+  const pulls = (values) => { const t = new PaddleTrack(); let n = 0, was = false; for (const v of values) { const d = t.update(v); if (d && !was) n++; was = d; } return n; };
+  assert.equal(pulls([0, 90, 0, 90, 0, 90, 0]), 3);
+  assert.equal(pulls([0, 90, 30, 90, 30, -90, -30]), 3, 'resting at 30, over the threshold');
+  assert.equal(pulls([0, 40, 80, 100, 92, 85, 97, 100, 60, 20, 0]), 1, 'held, wobbling');
+  assert.equal(pulls([0, 10, 20, 10, 0]), 0, 'a light touch');
+  assert.equal(shiftDirection('shiftUpLeft'), -1); assert.equal(shiftDirection('shiftUpLeft', true), 1); assert.equal(shiftDirection('shiftDownLeft', true), -1);
 });

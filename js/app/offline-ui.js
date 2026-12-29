@@ -110,6 +110,7 @@ session.addEventListener('routeFinished', () => {
   if (!fv) return go();
   if (world?._fin?.done) return go();
   session.addEventListener('finishViewDone', go);
+  setTimeout(() => { if (!world?._coast && !world?._fin) go(); }, 1500);   // ([29 Dec 2026] no view playing — a finish somewhere else on the route: the summary now, not after its longest wait)
   setTimeout(go, (fv.summaryDelayS ?? 6) * 1000);
 });
 // [workouts on routes, 14 Dec] a workout on a route ends with the workout (the route has no finish: it laps or turns back)

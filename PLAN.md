@@ -4905,6 +4905,18 @@ Second route of the list. One session, no subagents. Scripts: `tools/london/` (g
 - **New, off unless a scene asks:** `iceBreaks`, `groundMesh.abreast` (no land through the walls of steep stacked legs), `iceTongues[].fineM`, `crackK`, `bandK`, `raceDay.kom[].arch: false`. Black-nosed sheep, marmots, broken granite and a cattle grid in `tools/furka/street_kit.py`.
 - Review 22/30 before its fixes, own score 27/30 after them. **Left:** the falling ice stands out little from the wall behind it, the brook at km 4.9 looks a bit flat, 1.2 km without anything large in the ride check (it does not count the walls).
 
+## v1.182.0 — a landing page, quieter menus, handlebar and lap fixes *(branch `menu-clean-test`, 29 Dec)*
+
+The owner: "clean, clear design language which guides a user without directly stating". Rules: one main button a screen, say it once, nothing at zero, help only when something fails.
+
+- [x] **Landing page** (`js/app/landing.js`, `js/app/riders.js`): who's riding, confirmed each time with the account shown; create an account, sign in, or ride without one; then name and weight. A reload within 30 minutes goes straight in. Switch rider in the profile opens it. Not shown to headless tools; `?landing=1` forces it, `?landing=0` skips it.
+- [x] **Home:** flags, achievements, kit and XP only once there are some; devices shrink when paired; no subtitles, no "coming soon", no second sign-in or pair button.
+- [x] **Passport:** no link, no "Not yet" on stamps or routes; ridden dates stay.
+- [x] **Routes and Races:** the preview column appears with a route; under the globe only the places without a label on it.
+- [x] **Handlebars:** a paddle that doesn't return to rest still shifts (`PaddleTrack`); the ride screen says when they're lost, tap to reconnect; a hint when the right side goes quiet; Settings › Ride: shift both ways with the left hand; the devices' log kept with a saved ride (Settings › Advanced › Last ride's log), on this device only.
+- [x] **Laps:** a planned ride of more than one lap stood still at the end of the first, on all 107 lap and there-and-back routes (owner: Las Vegas). Keep riding after a finish now goes on.
+- [ ] On the bike: which left button is the upper one; the paddle fix on a real right side.
+
 ## v1.181.0 — Sleepy Hollow, a new route *(branch `treat-sleepyhollow-test`, PR #423, 29 Dec)* ✅
 
 Accepted by the owner. One Halloween night in the Hudson Valley about 1900, 11.95 km one way with about 93 m of climbing: a harvest party at dusk, Main Street, a road on the edge of a bluff above the Hudson with a lit train below, the mill pond, a village going to bed, the hollow, the Headless Horseman, a hillside cemetery and a village welcome below the lit church. Irving's story only; all names invented. One sprint, a race, achievements, a jersey; Reverse is left out. Built by `tools/sleepyhollow/` and `tools/hollow_scenes.py`.

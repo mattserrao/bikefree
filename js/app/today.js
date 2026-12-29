@@ -9,6 +9,7 @@ import { $, settings, session, trainer, toast, escapeHtml, fmtDist, distUnit, fm
 import * as store from '../store.js';
 import { gradesOf } from '../route-effort.js';
 import { isPointToPoint } from '../gpx.js';
+import { toLapLine } from '../route-plan.js';
 import { TOURS } from '../race/tours.js';
 import { routeFacts, minutesOf, dots } from './route-browser.js';
 import { routeItems, setSelectedRouteId } from './routes-menu.js';
@@ -181,7 +182,7 @@ async function rideNow(x) {
     const r = previewRoute;
     if (!r || (r.itemId && r.itemId !== x.f.id)) { toast('That route could not be loaded'); return; }
     const lapM = r.lapM || r.total, p2p = isPointToPoint(r) || !!r.netOpen;
-    setRaceStart({ offsetM: 0, laps: x.laps, lengthM: x.cutM || (p2p ? null : lapM * x.laps), solo: true });
+    setRaceStart({ offsetM: 0, laps: x.laps, lengthM: x.cutM || (p2p ? null : lapM * x.laps + toLapLine(r, 0)), solo: true });   // (toLapLine: laps end under the route's own gantry)
     await (await import('./ride-screen.js')).startRide();
   } finally { starting = false; }
 }

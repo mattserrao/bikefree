@@ -29,6 +29,7 @@ function log(source, msg, level = 'info') {
   const line = `${t} [${source}] ${msg}`;
   logLines.push(line);
   if (logLines.length > 3000) logLines.shift();
+  if (['ride', 'trainer', 'hr'].includes(source)) { deviceLines.push({ t: Date.now(), line }); if (deviceLines.length > 2000) deviceLines.shift(); }
   if (level === 'error') console.error(line); else console.log(line);
   const li = document.createElement('li');
   li.className = `lvl-${level}`;
@@ -36,6 +37,11 @@ function log(source, msg, level = 'info') {
   logEl.prepend(li);
   while (logEl.childElementCount > 500) logEl.lastChild.remove();
   if (level === 'error') toast(msg);
+}
+/** [handlebars, 29 Dec 2026] What the devices said since `from` (ms), and the handlebars' last button messages: kept with a saved ride, on this device. */
+const deviceLines = [];
+function deviceLog(from = 0) {
+  return [...deviceLines.filter((x) => x.t >= from).map((x) => x.line), ...(ride.frames.length ? ['', 'Handlebar messages (last 400 that differed):', ...ride.frames] : [])].join('\n');
 }
 document.body.classList.add('hide-debug');
 $('debugToggle').addEventListener('change', (e) => document.body.classList.toggle('hide-debug', !e.target.checked));
@@ -98,6 +104,6 @@ function escapeHtml(s) {
 
 export {
   inUnits, steadyWatts,
-  $, toast, log, hasBluetooth, settings, profiles, trainer, ride, hrStrap, session, imperial, fmtDist, distUnit,
+  $, toast, log, deviceLog, hasBluetooth, settings, profiles, trainer, ride, hrStrap, session, imperial, fmtDist, distUnit,
   fmtElev, elevUnit, fmtTime, readable, fmtGrade, escapeHtml,
 };

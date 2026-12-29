@@ -22,7 +22,8 @@ test('a click anywhere on the Rider kit card opens the kit', async () => {
 test('[1.5.2] no All or Change links; the kit card names your jersey and bike; a brand-new rider sees the next goal, greyed', async () => {
   assert.equal($('hubAchAll'), null); assert.equal($('hubKitBtn'), null);
   assert.match($('hubKitName').textContent, / · /, 'jersey · bike');
-  assert.match($('hubKitSum').textContent, /of \d+ items earned/);
+  assert.equal($('hubKitSum').textContent, '', 'none earned: no count');
+  assert.ok($('hubAch').hidden && $('hubKit').hidden, '[menu clean-up] hidden until something is earned');
   await page.until(() => $('hubAchList').querySelector('.ach-card'), 6000, 'the achievement card');
   const c = $('hubAchList').querySelector('.ach-card');
   assert.ok(c.classList.contains('todo'), 'nothing earned yet: the next goal');
@@ -43,6 +44,7 @@ test('[1.28.0] a row to swipe: the latest earned, then the goals nearest done (a
   w.localStorage.setItem(`bikefree.kitSeen.${pid}`, JSON.stringify({ 'jersey-boards': now - 3600e3 }));
   page.document.dispatchEvent(new w.Event('bf:home'));
   await page.until(() => cards().length === 3 + ACH_CARD.goals, 6000, 'three earned, then the goals');
+  assert.ok(!$('hubAch').hidden && !$('hubKit').hidden, 'earned something: shown');
   const c = cards();
   assert.match(c[0].textContent, /Boards/); assert.match(c[0].textContent, /Kit unlocked/);
   assert.match(c[1].textContent, /On the boards/);
