@@ -23,6 +23,11 @@ export function planTreeRows(rows, route, index, heightAt, buildings = [], { til
   const built = (x, z) => { const L = grid.get(cell(Math.floor(x / 60), Math.floor(z / 60))); if (L) for (const b of L) if ((b.x - x) ** 2 + (b.z - z) ** 2 <= b.r * b.r * 1.02 + 1 && inside(b.pts, x, z)) return true; return false; };
   const open = new Map(), kept = (w, x, z) => { if (!w.clear || !toLocal) return false; if (!open.has(w.clear)) open.set(w.clear, w.clear.map((r) => r.map(([la, lo]) => { const q = toLocal(la, lo); return [q.x, q.z]; }))); return open.get(w.clear).some((r) => inside(r, x, z)); };      // ("clear": [[[lat, lon], …], …]: ground kept free of trees)
   rows.forEach((w, n) => {
+    if (w.at) {      // [sleepy hollow, 28 Dec 2026] "at": [[lat, lon, which of the species, scale], …]: every tree by its own place, chosen by the route's own script (still never in a road or a house)
+      if (!toLocal) return; const R = randomSequence(8100 + n * 17), sp = w.species || ['platane0'];
+      for (const [la, lo, k = 0, s = 1] of w.at) { const { x, z } = toLocal(la, lo), a = R(), b = R(); if (inRoad(x, z) || built(x, z)) continue; (tiles[`row:${Math.floor(x / tileM)},${Math.floor(z / tileM)}`] ||= []).push({ x, y: heightAt(x, z) - .05, z, sp: sp[k % sp.length], v: 0, s, sy: s * (.94 + b * .12), rot: a * 6.283 }); }
+      return;
+    }
     if (w.ring) {
       if (!toLocal) return; const R = randomSequence(8100 + n * 17), sp = w.species || ['platane0'], pts = w.ring.map(([la, lo]) => { const q = toLocal(la, lo); return [q.x, q.z]; }), S = w.spacingM || 9, edge = w.edgeM ?? 1.5;
       const xs = pts.map((q) => q[0]), zs = pts.map((q) => q[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), z0 = Math.min(...zs), z1 = Math.max(...zs);

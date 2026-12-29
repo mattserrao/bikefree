@@ -640,6 +640,24 @@ export const MAPS = {
       return [...A, ...japanStage(ctx, 'Camillus Forest', 'Ride from Camillus to the line on the hilltop'), ...standardAchievements(ctx, { name: 'Erie Canal', ride: 23, total: [100, 500], firstKom: 'First summit prize', allKoms: 'King of the towpath' })];
     },
   },
+  // [sleepy hollow, 28 Dec 2026] the harvest party, the mill, the great tree, the chase to the bridge (the kit hangs on -stage, -bridge: js/kit/catalog.js)
+  sleepyhollow: {
+    kind: 'scene', name: 'Sleepy Hollow', banner: US,
+    climbs: [],
+    sprints: [{ name: 'The chase', sub: 'From the old walls to the church bridge', a: 8430, b: 9484, lengthM: 1050, maxAvg: 9 }],
+    achievements(ctx) {
+      const A = [], { sets } = ctx, at = (i, n, m, r = 70) => ctx.atPoint(i, n, m, r);
+      sets.bridge = [at('ground', 'The old burying ground', 7710), at('walls', 'The old walls', 8230), at('bridge', 'The church bridge', 9486, 40)];
+      sets.master = [at('school', 'The schoolhouse', 5942), at('master', 'The schoolmaster', 6079, 40)];
+      sets.evening = [at('party', 'The harvest party', 140), at('street', 'Main Street', 1040), at('bluff', 'The bluff over the Hudson', 2120), at('mill', 'The mill pond', 4120), at('tree', 'The great tree', 6311)];
+      sets.hill = [at('gate', 'The cemetery gate', 10240, 50), at('top', 'The top of the hill', 10920), at('church', 'The old church', 11940)];
+      A.push({ id: 'hill', name: 'Rest in pace', description: 'Ride quietly through the old hillside cemetery, from its iron gate over the hill to the church', icon: 'landmark', criteria: visit('hill') });
+      A.push({ id: 'bridge', name: 'He could not cross', description: 'Reach the church bridge with the Horseman behind you', icon: 'landmark', criteria: visit('bridge') });
+      A.push({ id: 'master', name: 'Lanky and late', description: 'Find the schoolmaster on his bony horse, just past the schoolhouse', icon: 'landmark', criteria: visit('master') });
+      A.push({ id: 'evening', name: 'Ghost stories by the fire', description: 'Ride past the harvest party, down Main Street, along the bluff, and past the mill pond and the great tree', icon: 'landmark', criteria: visit('evening') });
+      return [...A, ...japanStage(ctx, 'the church door', 'Ride The Lantern Run from the harvest party to the line below the church'), ...standardAchievements(ctx, { name: 'Sleepy Hollow', ride: 11, total: [50, 250], allSprints: 'Faster than a ghost' })];
+    },
+  },
   kanab: {
     kind: 'scene', name: 'Kanab Canyon', banner: US,
     climbs: [{ name: "The range", sub: 'Past the great arch and the first ranches', fromM: 3300, toM: 7200, slackM: 250 }, { name: "Kanab Creek Canyon", sub: 'Between the walls to Hoodoo Rim', fromM: 8280, toM: 11950, slackM: 250 }],

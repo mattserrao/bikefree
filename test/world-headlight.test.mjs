@@ -21,7 +21,7 @@ test('the time of day (_applyLight) only sets its intensity: never makes it, nev
   assert.ok(tod.length > 1000);
   assert.doesNotMatch(tod, /new THREE\.SpotLight/);
   assert.doesNotMatch(tod, /headlight\.visible\s*=/);
-  assert.match(tod, /this\.headlight\.intensity = t\.night \? 650 : 0/);
+  assert.match(tod, /this\.headlight\.intensity = t\.night \? 650 \* \(this\.route\?\.scene\?\.lighting\?\.lamp \?\? 1\) : 0/);
   assert.equal((src.match(/new THREE\.SpotLight\(/g) || []).length, 1, 'one headlight, made once');
   assert.doesNotMatch(src, /headlight\?\.visible|headlight\.visible/);
 });
