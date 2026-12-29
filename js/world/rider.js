@@ -192,7 +192,7 @@ function logoTexture(name) {
     }, undefined, () => { delete LOGOS[name]; reject(new Error(`logo ${name} failed to load`)); });
   });
 }
-const PATTERNS = { plain: 0, bands3: 1, hoops: 2, polka: 3, sash: 4, panel: 5, rainbow: 6, fade: 7, aguayo: 8, azulejo: 9, seigaiha: 10, meandros: 11, fern: 12, knit: 13, edelweiss: 14, protea: 15, wattle: 16, zellige: 17, palma: 18, cardon: 19, hairpins: 20, storm: 21 };
+const PATTERNS = { plain: 0, bands3: 1, hoops: 2, polka: 3, sash: 4, panel: 5, rainbow: 6, fade: 7, aguayo: 8, azulejo: 9, seigaiha: 10, meandros: 11, fern: 12, knit: 13, edelweiss: 14, protea: 15, wattle: 16, zellige: 17, palma: 18, cardon: 19, hairpins: 20, storm: 21, chequer: 22 };
 const FRAME_DESIGNS = { plain: 0, fade: 1, splatter: 2, pearl: 3, twotone: 4, storm: 5 };   // [1.3.0]
 const TAPE_PATTERNS = { plain: 0, twotone: 1, camo: 2 };
 
@@ -314,6 +314,10 @@ function riderMaterial(map, kit = null, share = null) {
           }
           if (id < 7.5) return mix(uJP, uJA, smoothstep(.2, .8, t));                          // fade
           // [peru-bolivia] an aguayo: woven bands of unequal width, thin lines between, a row of diamonds in the wide one
+          if (id > 21.5) {   // [circuits] chequer: black and white squares round the whole jersey that shrink towards one gold band across the chest
+            float a = atan(vRest.x, vRest.z + .02) / 6.28318 * 18., d = abs(t - .56), k = smoothstep(.06, .34, d); vec2 g = vec2(a, vRest.y / .052), f = abs(fract(g) - .5); float on = mod(floor(g.x) + floor(g.y), 2.), in1 = step(max(f.x, f.y), .5 * k);
+            vec3 c = mix(uJA, uJP, on * in1); return d < .062 ? uJQ : d < .076 ? uJP : c;
+          }
           if (id > 20.5) {   // [olympus treatment] storm: one great bolt from the shoulder to the hip, front and back, two lesser ones beside it, on cloud that darkens to the hem; they glow
             vec3 r0 = vRest - vec3(0., .955, -.255); float al = dot(r0, vec3(0., .640, .768)); vec2 q = vec2(vRest.x, al);
             float cl = .5 + .25 * sin(q.x * 21. + 3. * sin(q.y * 13.)) + .25 * sin(q.y * 27. + 2.6 * sin(q.x * 17. + 1.)); vec3 base = mix(uJB, uJA, clamp(.18 + al * 1.25 + .30 * (cl - .5), 0., 1.)) * (.86 + .28 * cl);
@@ -431,7 +435,7 @@ function riderMaterial(map, kit = null, share = null) {
             o = mix(o, bfTo(lin, O, uHm.rgb * .7), wO);
             o = mix(o, bfTo(lin, N, uHm.rgb * .45), wN);
           } else if (p == 4. || p == 6.) {   // the trunk (jersey and shorts) and the helmet
-            vec3 pc = p == 4. ? bfPattern() : uJA; o = mix(o, bfTo(lin, O, pc), wO); if (p == 4. && uKS.y > 20.5) { float wL = max(smoothstep(.55, .75, mx) * (1. - smoothstep(.08, .16, ch)), step(1.9, bfLogo().a)); o = mix(o, pc, wL); wO = max(wO, wL); }   // ([olympus treatment] storm: no print over the bolt)
+            vec3 pc = p == 4. ? bfPattern() : uJA; o = mix(o, bfTo(lin, O, pc), wO); if (p == 4. && uKS.y > 20.5 && uKS.y < 21.5) { float wL = max(smoothstep(.55, .75, mx) * (1. - smoothstep(.08, .16, ch)), step(1.9, bfLogo().a)); o = mix(o, pc, wL); wO = max(wO, wL); }   // ([olympus treatment] storm: no print over the bolt)
            
             o = mix(o, bfTo(lin, N, uJB), wN);
             if (p == 4.) o = mix(o, bfTo(lin, D, uSh), wD);
