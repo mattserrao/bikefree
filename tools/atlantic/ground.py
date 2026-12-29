@@ -52,4 +52,4 @@ def onward(W):
 
 if __name__ == '__main__':
     open(os.path.join(ROOT, FILE), 'wb').write(subprocess.run(['git', 'show', f'{BASE}:{FILE}'], cwd=ROOT, capture_output=True, check=True).stdout)
-    W = Way('atlantic'); run('atlantic', SLOPES, [], [([W.at(m, -q) for m, q in L], a, b, bed) for L, a, b, bed in INLETS]); G = Grid(os.path.join(ROOT, FILE)); G.each(banks(W)); G.each(strait(W)); G.each(onward(W)); G.save('tools/atlantic/ground.py')
+    W = Way('atlantic', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'first.gpx')); run('atlantic', SLOPES, [], [([W.at(m, -q) for m, q in L], a, b, bed) for L, a, b, bed in INLETS]); G = Grid(os.path.join(ROOT, FILE)); G.each(banks(W)); G.each(strait(W)); G.each(onward(W)); G.save('tools/atlantic/ground.py')

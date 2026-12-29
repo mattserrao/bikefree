@@ -6209,59 +6209,6 @@
    ]
   },
   {
-   "id": "atlantic",
-   "name": "Atlantic Road",
-   "place": "Møre og Romsdal, Norway",
-   "kits": [
-    "models/norge/atlanter.json",
-    "models/atlantic/coast.json"
-   ],
-   "score": {
-    "full": 100,
-    "fresh": 99,
-    "landmarks": 27,
-    "textured": 77,
-    "looks": 100,
-    "life": 71,
-    "moving": 34
-   },
-   "data": 73,
-   "km": 23.4,
-   "full": 0.9829424307036247,
-   "longest": 150.0,
-   "fresh": 0.6844349680170576,
-   "stale": 1700.0,
-   "landmarks": 2.132331090005147,
-   "landmarkGap": 13650.0,
-   "buildings": 660,
-   "textured": 0.7673486598262282,
-   "looks": 14,
-   "life": 0.0511727078891258,
-   "moving": 0.0511727078891258,
-   "emptyAt": [],
-   "staleAt": [
-    [
-     13850.0,
-     1700.0
-    ],
-    [
-     18300.0,
-     1400.0
-    ],
-    [
-     11500.0,
-     1300.0
-    ]
-   ],
-   "landmarkAt": [
-    2750.0,
-    16700.0,
-    18700.0,
-    20350.0,
-    21150.0
-   ]
-  },
-  {
    "id": "silverton",
    "name": "Silverton",
    "place": "New South Wales, Australia",
@@ -6594,6 +6541,63 @@
     10000.0,
     10700.0,
     16700.0
+   ]
+  },
+  {
+   "id": "atlantic",
+   "name": "Atlantic Road",
+   "place": "Møre og Romsdal, Norway",
+   "kits": [
+    "models/norge/atlanter.json",
+    "models/atlantic/coast.json",
+    "models/atlantic/village.json"
+   ],
+   "score": {
+    "full": 100,
+    "fresh": 100,
+    "landmarks": 43,
+    "textured": 52,
+    "looks": 100,
+    "life": 100,
+    "moving": 88
+   },
+   "data": 83,
+   "km": 23.4,
+   "full": 0.9424307036247335,
+   "longest": 250.0,
+   "fresh": 0.6950959488272921,
+   "stale": 2050.0,
+   "landmarks": 3.411781996884486,
+   "landmarkGap": 7450.0,
+   "buildings": 478,
+   "textured": 0.5207956153648723,
+   "looks": 17,
+   "life": 0.13219616204690832,
+   "moving": 0.13219616204690832,
+   "emptyAt": [],
+   "staleAt": [
+    [
+     21150.0,
+     2050.0
+    ],
+    [
+     13800.0,
+     1600.0
+    ],
+    [
+     18850.0,
+     850.0
+    ]
+   ],
+   "landmarkAt": [
+    2750.0,
+    10500.0,
+    11750.0,
+    13150.0,
+    15850.0,
+    16700.0,
+    18700.0,
+    21200.0
    ]
   },
   {
