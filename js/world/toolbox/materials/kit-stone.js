@@ -6,6 +6,7 @@
 //   stoneKit(material, uTime)      once for a StreetKit's material, before its first picture
 // No texture and no more triangles: every stone has its own tone, joints are darker, and it all fades to the face's plain colour before a stone is smaller than a pixel. By the place in the world, so pieces laid end to end go over into each other.
 import { HASH_GLSL } from './glsl-noise.js';
+import { anchor } from '../core/shader-patch.js';
 
 const MARK = 'diffuseColor.rgb *= vC4.rgb * vC4.a;', HEAD = 'varying vec3 vKw;', OUT = '#include <opaque_fragment>';
 const GLSL = /* glsl */`
@@ -31,7 +32,7 @@ if (vK4.b > .030 && vK4.b < .20) {
 /** what lies in the stones' own light: only that, with the flames' slow breath. All of it before the last step: an anchor among the lights is sometimes taken already by the engine's own light */
 const OWN = (t) => `if (ktB >= 0.) { outgoingLight += diffuseColor.rgb * vec3(1., .74, .44) * ktB * ${t ? '(.93 + .14 * vn3(vec3(vKw.xz * .45, uStT * 1.9)))' : '1.'} - totalEmissiveRadiance; if (ktB > .004) diffuseColor.rgb = vec3(0.); }\n${OUT}`;
 /** the kit's shader with the masonry in it; null when the shader is not the one it knows        pure */
-export function withStone(src, time = false) { if (!src.includes(MARK) || !src.includes(HEAD)) return null; return src.replace(HEAD, `${HEAD}\n${time ? 'uniform float uStT;\n' : ''}${HASH_GLSL}`).replace(MARK, `${MARK}\n${GLSL}`).replace(OUT, OWN(time)); }
+export function withStone(src, time = false) { if (!src.includes(MARK) || !src.includes(HEAD)) return null; return src.replace(HEAD, `${HEAD}\n${time ? 'uniform float uStT;\n' : ''}${HASH_GLSL}`).replace(MARK, `${MARK}\n${GLSL}`).replace(anchor(OUT), OWN(time)); }
 export function stoneKit(m, uTime = null) {
   if (!m || m.userData.stone) return; m.userData.stone = 1; const prev = m.onBeforeCompile, key = m.customProgramCacheKey;
   m.onBeforeCompile = (s, r) => { prev.call(m, s, r); const f = withStone(s.fragmentShader, !!uTime); if (uTime) s.uniforms.uStT = uTime; if (f) s.fragmentShader = f; else console.warn('street kit: its walls did not take the masonry'); };

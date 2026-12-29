@@ -5,6 +5,7 @@
 //   KINDS          what there is; feastShape(kind, far) → { position, normal, color, aP, triangles }        pure
 // Everything is built here: no download. A figure looks along +z, its feet at y 0. The walk (legs, arms, a sway of the skirt), the giants' slow swing and the light of the candle in its hands are the shader's.
 import * as THREE from '../../../../../vendor/three.js';
+import { anchor } from '../../core/shader-patch.js';
 
 const BONE = '#f1eadb', INK = '#15100f', HAIR = '#17110f', MARI = ['#f28a12', '#f9ad20', '#e96a10'], PETAL = ['#d8246e', '#f28a12', '#8a3fb0', '#1f9aa0', '#f0c420'], BRASS = '#d9a23a', SILVER = '#c9c6bd', WAX = '#f3dcae', SKIN = '#a8704a';
 /** a body of faces: every corner has its place, its way, a colour and four numbers: which cloth colour it takes (0 none, 1, 2), how it swings, about which height, how much it glows */
@@ -88,15 +89,15 @@ export class Feast {
     this.group = new THREE.Group(); this.group.name = 'Procession: in costume'; parent.add(this.group); this.shade = shadows; this.u = { uTime, uFGlow: { value: 1 } }; this.nearM = low ? 9 : nearM; this.sets = {}; this._m = new THREE.Matrix4(); this._q = new THREE.Quaternion(); this._p = new THREE.Vector3(); this._s = new THREE.Vector3(); this._y = new THREE.Vector3(0, 1, 0);
     const m = this.m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .84, metalness: 0 }); m.name = 'Procession costumes';
     m.onBeforeCompile = (s) => { Object.assign(s.uniforms, this.u);
-      s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
+      s.vertexShader = s.vertexShader.replace(anchor('#include <common>'), `#include <common>
 attribute vec4 aP; attribute vec3 aT1, aT2; attribute vec4 aMv; uniform float uTime; varying vec3 vTint; varying float vGl; varying float vCan;
 vec3 fsMove(vec3 p, bool dir) { float ph = aMv.x * 6.283 + uTime * 3.1, w = aMv.y, a = sin(ph) * aP.y * .42 * mix(.10, 1., w), c = cos(a), s = sin(a), y = dir ? p.y : p.y - aP.z; vec3 q = vec3(p.x, c * y - s * p.z, s * y + c * p.z); if (!dir) q.y += aP.z; return q; }`)
-        .replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\nif (abs(aP.y) > .01) objectNormal = fsMove(objectNormal, true);')
-        .replace('#include <begin_vertex>', `#include <begin_vertex>
+        .replace(anchor('#include <beginnormal_vertex>'), '#include <beginnormal_vertex>\nif (abs(aP.y) > .01) objectNormal = fsMove(objectNormal, true);')
+        .replace(anchor('#include <begin_vertex>'), `#include <begin_vertex>
 { if (abs(aP.y) > .01) transformed = fsMove(transformed, false); float ph = aMv.x * 6.283 + uTime * 3.1, w = aMv.y, slow = aMv.x * 6.283 + uTime * .9, h = transformed.y; float rock = mix(sin(slow) * .010, sin(ph) * .022, w) + aMv.z * sin(slow * 1.3) * .055; transformed.x += rock * h; transformed.y += abs(sin(ph)) * .022 * w; transformed.z += aMv.z * cos(slow) * .02 * h; }
 vTint = aP.x < .5 ? vec3(1.) : aP.x < 1.5 ? aT1 : aT2; vGl = aP.w; { vec3 l = vec3(0., 1.36, .34) - position; float d2 = dot(l, l); vCan = aMv.w * max(0., dot(normalize(objectNormal), l) / sqrt(d2) * .8 + .2) * .085 / (d2 + .035); }`);
-      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uFGlow; varying vec3 vTint; varying float vGl; varying float vCan;')
-        .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb *= vTint;').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * (vGl * (.35 + .65 * uFGlow) + vec3(1., .66, .34) * vCan * uFGlow);'); };
+      s.fragmentShader = s.fragmentShader.replace(anchor('#include <common>'), '#include <common>\nuniform float uFGlow; varying vec3 vTint; varying float vGl; varying float vCan;')
+        .replace(anchor('#include <color_fragment>'), '#include <color_fragment>\ndiffuseColor.rgb *= vTint;').replace(anchor('#include <emissivemap_fragment>'), '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * (vGl * (.35 + .65 * uFGlow) + vec3(1., .66, .34) * vCan * uFGlow);'); };
     m.customProgramCacheKey = () => 'feast-1';
     for (const k of KINDS) { const n = count[k] || 0; if (!n) continue; this.sets[k] = [false, true].map((far) => { const q = feastShape(k, far), g = new THREE.BufferGeometry(); for (const [a, s] of [['position', 3], ['normal', 3], ['color', 3], ['aP', 4]]) g.setAttribute(a, new THREE.BufferAttribute(q[a], s)); const cap = far ? n : Math.min(n, 90), A = ['aT1', 'aT2'].map((a) => { const t = new THREE.InstancedBufferAttribute(new Float32Array(cap * 3), 3); t.setUsage(THREE.DynamicDrawUsage); g.setAttribute(a, t); return t; }), mv = new THREE.InstancedBufferAttribute(new Float32Array(cap * 4), 4); mv.setUsage(THREE.DynamicDrawUsage); g.setAttribute('aMv', mv); const o = new THREE.InstancedMesh(g, m, cap); o.instanceMatrix.setUsage(THREE.DynamicDrawUsage); o.name = `Procession ${k}${far ? ', far' : ''}`; o.frustumCulled = false; o.castShadow = shadows && !far; o.receiveShadow = true; o.count = 0; this.group.add(o); return { o, A, mv, cap, n: 0 }; }); }
   }
