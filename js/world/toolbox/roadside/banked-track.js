@@ -60,8 +60,8 @@ if (vBk.z < .5 || vBk.z > 1.5) { float eu = vBk.z < .5 ? vBk.y : 0., tongue = 6.
 /** lanterns on the crest: their light runs down the slab, strongest under the rail, in a broken row; and a little way down the back */
 const LAMP = /* glsl */`#include <emissivemap_fragment>
 if (uBkLamp.y > .001) { float on = smoothstep(uBkLamp.x + 14., uBkLamp.x - 14., vBk.x) * uBkLamp.y * smoothstep(uBkEnds.x, uBkEnds.x + 130., vBk.x) * smoothstep(uBkEnds.y, uBkEnds.y - 130., vBk.x), dn = vBk.z < .5 ? max(0., uBkLamp.z - vBk.y) : vBk.z < 1.5 ? 3. : 1.; float one = .55 + .75 * smoothstep(.25, .8, vn2(vec2(vBk.x * .42, 3.))) * (.6 + .4 * vn2(vec2(vBk.x * 1.3, vBk.y * .2)));
-  float wd = vBk.x - uBkWave.x, wv = uBkWave.y * (wd > 0. ? exp(-wd * wd / 60.) : exp(wd / 26.)), rk = vBk.z < .5 ? clamp(1. - bkG.y * .040 * bkNear, .30, 1.7) : 1.;      // (a wave: the lanterns go up one after the other; the light from the crest rakes the skin of the slab)
-  totalEmissiveRadiance += diffuseColor.rgb / uBkGain * vec3(1., .56, .22) * on * rk * ((1.15 * one * exp(-dn / 2.6) + .42 * exp(-dn / 8.5) + .045) * (1. + .75 * wv) + .34 * wv * exp(-dn / 15.)); }`;
+  float wd = vBk.x - uBkWave.x, wv = uBkWave.y * (wd > 0. ? exp(-wd * wd / 90.) : exp(wd / 15.)), rk = vBk.z < .5 ? clamp(1. - bkG.y * .040 * bkNear, .30, 1.7) : 1.;      // (a wave: the lanterns go up one after the other; the light from the crest rakes the skin of the slab)
+  totalEmissiveRadiance += diffuseColor.rgb / uBkGain * vec3(1., .56, .22) * on * rk * ((1.15 * one * exp(-dn / 2.6) + .42 * exp(-dn / 8.5) + .045) * (1. + 1.5 * wv - .22 * uBkWave.y) + 1.3 * wv * exp(-dn / 13.)); }`;
 const RELIEF = /* glsl */`#include <normal_fragment_maps>
 vec2 bkG = vec2(0.); float bkNear = 1. - smoothstep(.012, .07, max(fwidth(vBk.x), fwidth(vBk.y)));
 if (vBk.z < .5 && bkNear > .01) { const float E = .012; float h0 = bankedRelief(vBk.xy); bkG = vec2(bankedRelief(vBk.xy + vec2(E, 0.)) - h0, bankedRelief(vBk.xy + vec2(0., E)) - h0) / E * (1. - bkTar);

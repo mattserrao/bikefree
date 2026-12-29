@@ -17,7 +17,7 @@ def apply(S, api):
         row(5110, 5300, 11, 16, ['redoak0', 'plane1'], 'right', 18), row(7240, 7540, 9.4, 14, ['plane0', 'plane1'], 'both', 12), row(7750, 7900, 9.2, 10, ['ginkgo0', 'pinoak0'], 'both', 14), row(7980, 8180, 9.4, 11, ['pinoak0', 'pinoak1'], 'both', 13)]
     # (the wood's lower storey: hazel, dogwood and young hornbeams between the trunks, so that the eye meets leaves and not lawn; let go where something is to be seen)
     for a, b, k in ((600, 690, 1), (735, 850, 1), (1480, 1640, 1), (1760, 1900, 1), (1945, 2090, 1), (2140, 2330, .7), (2470, 2620, .7), (2700, 2790, .8), (2840, 3080, .8), (3300, 3540, 1), (7260, 7420, 1), (7470, 7640, .9), (7760, 7920, 1), (8010, 8180, 1)):
-        S['treeRows'] += [row(a, b, 9.4, 10 / k, ['late0', 'late0', 'hickory0'], 'both', 13.5, .22, .95), row(a + 4, b, 14.5, 9 / k, ['late1', 'late0', 'late1'], 'both', 22, .15, 1.0)]
+        S['treeRows'] += [row(a, b, 9.4, 10 / k, ['late0', 'late0', 'late0', 'late0', 'hickory0'], 'both', 13.5, .22, .95), row(a + 4, b, 14.5, 9 / k, ['late1', 'late0', 'late1'], 'both', 22, .15, 1.0)]
     S['treeRows'] += [row(6120, 7150, 23, 30, ['late0', 'hickory0', 'late1'], 'right', 34, .3), row(8330, 9250, 23, 30, ['late0', 'hickory0', 'late1'], 'right', 34, .3)]
     S['leafWaves'] = [{'fromM': T(900), 'toM': T(1400), 'count': 3600, 'colors': ['#c98a34', '#a86a2c', '#d8a843', '#8f6a30', '#b8902c'], 'mps': 5.5}, {'fromM': T(7760), 'toM': T(8180), 'count': 3000, 'colors': ['#d8b04a', '#c98a34', '#a86a2c'], 'mps': 6}]
     S['petals'] = {'zones': [{'fromM': T(860), 'toM': T(5250), 'k': .32}, {'fromM': T(6050), 'toM': T(9300), 'k': .26}], 'colors': ['#c98a34', '#a86a2c', '#d8a843', '#8f6a30'], 'count': 200}

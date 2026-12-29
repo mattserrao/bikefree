@@ -12,7 +12,7 @@ export const LOMBARDY_KINDS = {
   mzbirch: ['mzfine', 19, 3.9, [.500, .372, .062]],
   mzpoplar: ['mzflame', 27, 1.75, [.400, .352, .068]],
   mzhazel: ['mzbush', 5.2, 3.1, [.440, .350, .066]],
-  mzdogwood: ['mzbush', 3.8, 2.6, [.250, .110, .046]],
+  mzdogwood: ['mzbush', 3.2, 2.3, [.190, .098, .046]],
   mzyoung: ['mzsapling', 9.5, 2.9, [.520, .400, .060]],
   mzmaple: ['parklow', 10.5, 5.0, [.380, .165, .046]],
 };
