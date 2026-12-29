@@ -441,94 +441,52 @@
 "why": "finish"
 }
 ],
-"cairo": [
-{
-"atM": 60,
-"why": "start"
-},
-{
-"atM": 1960,
-"why": "a sight"
-},
-{
-"atM": 4300,
-"why": "a sight"
-},
-{
-"atM": 7050,
-"why": "between"
-},
-{
-"atM": 10900,
-"why": "a sight"
-},
-{
-"atM": 13250,
-"why": "a sight"
-},
-{
-"atM": 15000,
-"why": "a sight"
-},
-{
-"atM": 17500,
-"why": "between"
-},
-{
-"atM": 20560,
-"why": "a sight"
-},
-{
-"atM": 22440,
-"why": "finish"
-}
-],
 "capepoint": [
-{
-"atM": 60,
-"why": "start"
-},
-{
-"atM": 1700,
-"why": "cottages over the bay"
-},
-{
-"atM": 2750,
-"why": "the penguins"
-},
-{
-"atM": 5820,
-"why": "bathing boxes"
-},
-{
-"atM": 9300,
-"why": "baboons on the wall"
-},
-{
-"atM": 12120,
-"why": "a wind pump"
-},
-{
-"atM": 15150,
-"why": "sandstone and proteas"
-},
-{
-"atM": 18300,
-"why": "ostriches"
-},
-{
-"atM": 20080,
-"why": "the cross"
-},
-{
-"atM": 22850,
-"why": "the ghost ship"
-},
-{
-"atM": 24340,
-"why": "finish"
-}
-],
+  {
+   "atM": 60,
+   "why": "start"
+  },
+  {
+   "atM": 1700,
+   "why": "cottages over the bay"
+  },
+  {
+   "atM": 2750,
+   "why": "the penguins"
+  },
+  {
+   "atM": 5820,
+   "why": "bathing boxes"
+  },
+  {
+   "atM": 9300,
+   "why": "baboons on the wall"
+  },
+  {
+   "atM": 12120,
+   "why": "a wind pump"
+  },
+  {
+   "atM": 15150,
+   "why": "sandstone and proteas"
+  },
+  {
+   "atM": 18300,
+   "why": "ostriches"
+  },
+  {
+   "atM": 20080,
+   "why": "the cross"
+  },
+  {
+   "atM": 22850,
+   "why": "the ghost ship"
+  },
+  {
+   "atM": 24340,
+   "why": "finish"
+  }
+ ],
 "cartagena": [
 {
 "atM": 60,
@@ -1217,52 +1175,7 @@
 "why": "finish"
 }
 ],
-"fuji": [
-{
-"atM": 60,
-"why": "start"
-},
-{
-"atM": 560,
-"why": "the copper gate"
-},
-{
-"atM": 2640,
-"why": "the toll gate"
-},
-{
-"atM": 4000,
-"why": "the lava wood"
-},
-{
-"atM": 9480,
-"why": "the fox in the cloud"
-},
-{
-"atM": 10300,
-"why": "the great gate"
-},
-{
-"atM": 12650,
-"why": "above the clouds"
-},
-{
-"atM": 16800,
-"why": "the mountain's shadow"
-},
-{
-"atM": 20470,
-"why": "a side crater"
-},
-{
-"atM": 23520,
-"why": "Okuniwa"
-},
-{
-"atM": 26620,
-"why": "finish"
-}
-],
+"fuji": [{"atM": 60, "why": "start"}, {"atM": 560, "why": "the copper gate"}, {"atM": 2640, "why": "the toll gate"}, {"atM": 4000, "why": "the lava wood"}, {"atM": 9480, "why": "the fox in the cloud"}, {"atM": 10300, "why": "the great gate"}, {"atM": 12650, "why": "above the clouds"}, {"atM": 16800, "why": "the mountain's shadow"}, {"atM": 20470, "why": "a side crater"}, {"atM": 23520, "why": "Okuniwa"}, {"atM": 26620, "why": "finish"}],
 "furka": [
 {
 "atM": 60,
@@ -1736,43 +1649,43 @@
 }
 ],
 "icefields": [
-{
-"atM": 60,
-"why": "start"
-},
-{
-"atM": 1780,
-"why": "a sight"
-},
-{
-"atM": 4000,
-"why": "between"
-},
-{
-"atM": 6900,
-"why": "a sight"
-},
-{
-"atM": 8900,
-"why": "between"
-},
-{
-"atM": 12400,
-"why": "between"
-},
-{
-"atM": 13550,
-"why": "a sight"
-},
-{
-"atM": 17000,
-"why": "a sight"
-},
-{
-"atM": 24050,
-"why": "finish"
-}
-],
+  {
+   "atM": 60,
+   "why": "start"
+  },
+  {
+   "atM": 1780,
+   "why": "a sight"
+  },
+  {
+   "atM": 4000,
+   "why": "between"
+  },
+  {
+   "atM": 6900,
+   "why": "a sight"
+  },
+  {
+   "atM": 8900,
+   "why": "between"
+  },
+  {
+   "atM": 12400,
+   "why": "between"
+  },
+  {
+   "atM": 13550,
+   "why": "a sight"
+  },
+  {
+   "atM": 17000,
+   "why": "a sight"
+  },
+  {
+   "atM": 24050,
+   "why": "finish"
+  }
+ ],
 "iten": [
 {
 "atM": 60,
@@ -1849,6 +1762,7 @@
 "why": "finish"
 }
 ],
+"cairo": [{"atM": 60, "why": "start"}, {"atM": 1960, "why": "a sight"}, {"atM": 4300, "why": "a sight"}, {"atM": 7050, "why": "between"}, {"atM": 10900, "why": "a sight"}, {"atM": 13250, "why": "a sight"}, {"atM": 15000, "why": "a sight"}, {"atM": 17500, "why": "between"}, {"atM": 20560, "why": "a sight"}, {"atM": 22440, "why": "finish"}],
 "jebeljais": [
 {
 "atM": 60,
@@ -2139,48 +2053,6 @@
 "why": "finish"
 }
 ],
-"lasvegas": [
-{
-"atM": 60,
-"why": "start"
-},
-{
-"atM": 700,
-"why": "between"
-},
-{
-"atM": 1560,
-"why": "a sight"
-},
-{
-"atM": 2300,
-"why": "emptiest stretch"
-},
-{
-"atM": 3096,
-"why": "a sight"
-},
-{
-"atM": 3900,
-"why": "between"
-},
-{
-"atM": 4300,
-"why": "a sight"
-},
-{
-"atM": 4960,
-"why": "a sight"
-},
-{
-"atM": 5500,
-"why": "between"
-},
-{
-"atM": 6150,
-"why": "finish"
-}
-],
 "lavaux": [
 {
 "atM": 60,
@@ -2220,46 +2092,46 @@
 }
 ],
 "lemmon": [
-{
-"atM": 60,
-"why": "start"
-},
-{
-"atM": 2200,
-"why": "between"
-},
-{
-"atM": 4950,
-"why": "a sight"
-},
-{
-"atM": 7120,
-"why": "between"
-},
-{
-"atM": 11040,
-"why": "a sight"
-},
-{
-"atM": 15060,
-"why": "a sight"
-},
-{
-"atM": 16200,
-"why": "a sight"
-},
-{
-"atM": 17230,
-"why": "a sight"
-},
-{
-"atM": 21260,
-"why": "between"
-},
-{
-"atM": 26720,
-"why": "finish"
-}
+ {
+  "atM": 60,
+  "why": "start"
+ },
+ {
+  "atM": 2200,
+  "why": "between"
+ },
+ {
+  "atM": 4950,
+  "why": "a sight"
+ },
+ {
+  "atM": 7120,
+  "why": "between"
+ },
+ {
+  "atM": 11040,
+  "why": "a sight"
+ },
+ {
+  "atM": 15060,
+  "why": "a sight"
+ },
+ {
+  "atM": 16200,
+  "why": "a sight"
+ },
+ {
+  "atM": 17230,
+  "why": "a sight"
+ },
+ {
+  "atM": 21260,
+  "why": "between"
+ },
+ {
+  "atM": 26720,
+  "why": "finish"
+ }
 ],
 "letras": [
 {
@@ -2714,44 +2586,6 @@
 },
 {
 "atM": 18120,
-"why": "finish"
-}
-],
-"monaco": [
-{
-"atM": 60,
-"why": "start"
-},
-{
-"atM": 460,
-"why": "between"
-},
-{
-"atM": 870,
-"why": "between"
-},
-{
-"atM": 1270,
-"why": "between"
-},
-{
-"atM": 1680,
-"why": "emptiest stretch"
-},
-{
-"atM": 2040,
-"why": "between"
-},
-{
-"atM": 2400,
-"why": "between"
-},
-{
-"atM": 2760,
-"why": "between"
-},
-{
-"atM": 3120,
 "why": "finish"
 }
 ],
@@ -4221,44 +4055,6 @@
 "why": "finish"
 }
 ],
-"venice": [
-{
-"atM": 60,
-"why": "start"
-},
-{
-"atM": 1790,
-"why": "a sight"
-},
-{
-"atM": 3420,
-"why": "a sight"
-},
-{
-"atM": 4040,
-"why": "a sight"
-},
-{
-"atM": 5750,
-"why": "between"
-},
-{
-"atM": 8130,
-"why": "between"
-},
-{
-"atM": 10060,
-"why": "a sight"
-},
-{
-"atM": 13250,
-"why": "between"
-},
-{
-"atM": 15500,
-"why": "finish"
-}
-],
 "ventoux": [
 {
 "atM": 60,
@@ -4298,46 +4094,46 @@
 }
 ],
 "vik": [
-{
-"atM": 60,
-"why": "start"
-},
-{
-"atM": 420,
-"why": "Skógafoss"
-},
-{
-"atM": 2110,
-"why": "behind the fall"
-},
-{
-"atM": 4000,
-"why": "the glacier"
-},
-{
-"atM": 6190,
-"why": "the wreck"
-},
-{
-"atM": 8450,
-"why": "lupins"
-},
-{
-"atM": 10600,
-"why": "Dyrhólaey"
-},
-{
-"atM": 14500,
-"why": "the climb"
-},
-{
-"atM": 18700,
-"why": "the stacks"
-},
-{
-"atM": 20340,
-"why": "finish"
-}
+ {
+  "atM": 60,
+  "why": "start"
+ },
+ {
+  "atM": 420,
+  "why": "Skógafoss"
+ },
+ {
+  "atM": 2110,
+  "why": "behind the fall"
+ },
+ {
+  "atM": 4000,
+  "why": "the glacier"
+ },
+ {
+  "atM": 6190,
+  "why": "the wreck"
+ },
+ {
+  "atM": 8450,
+  "why": "lupins"
+ },
+ {
+  "atM": 10600,
+  "why": "Dyrhólaey"
+ },
+ {
+  "atM": 14500,
+  "why": "the climb"
+ },
+ {
+  "atM": 18700,
+  "why": "the stacks"
+ },
+ {
+  "atM": 20340,
+  "why": "finish"
+ }
 ],
 "windypoint": [
 {
@@ -4414,5 +4210,123 @@
 "atM": 14020,
 "why": "finish"
 }
+],
+"venice": [
+{
+"atM": 60,
+"why": "start"
+},
+{
+"atM": 1790,
+"why": "a sight"
+},
+{
+"atM": 3420,
+"why": "a sight"
+},
+{
+"atM": 4040,
+"why": "a sight"
+},
+{
+"atM": 5750,
+"why": "between"
+},
+{
+"atM": 8130,
+"why": "between"
+},
+{
+"atM": 10060,
+"why": "a sight"
+},
+{
+"atM": 13250,
+"why": "between"
+},
+{
+"atM": 15500,
+"why": "finish"
+}
+],
+"lasvegas": [
+ {
+  "atM": 60,
+  "why": "start"
+ },
+ {
+  "atM": 700,
+  "why": "between"
+ },
+ {
+  "atM": 1560,
+  "why": "a sight"
+ },
+ {
+  "atM": 2300,
+  "why": "emptiest stretch"
+ },
+ {
+  "atM": 3096,
+  "why": "a sight"
+ },
+ {
+  "atM": 3900,
+  "why": "between"
+ },
+ {
+  "atM": 4300,
+  "why": "a sight"
+ },
+ {
+  "atM": 4960,
+  "why": "a sight"
+ },
+ {
+  "atM": 5500,
+  "why": "between"
+ },
+ {
+  "atM": 6150,
+  "why": "finish"
+ }
+],
+"monaco": [
+ {
+  "atM": 60,
+  "why": "start"
+ },
+ {
+  "atM": 460,
+  "why": "between"
+ },
+ {
+  "atM": 870,
+  "why": "between"
+ },
+ {
+  "atM": 1270,
+  "why": "between"
+ },
+ {
+  "atM": 1680,
+  "why": "emptiest stretch"
+ },
+ {
+  "atM": 2040,
+  "why": "between"
+ },
+ {
+  "atM": 2400,
+  "why": "between"
+ },
+ {
+  "atM": 2760,
+  "why": "between"
+ },
+ {
+  "atM": 3120,
+  "why": "finish"
+ }
 ]
 }
