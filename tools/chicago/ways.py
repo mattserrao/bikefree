@@ -334,7 +334,7 @@ def onward():
             for sd in (-1, 1): band('on', C, m, m + 8, sd * 4.6, sd * 9, .17, .17, '#a9a69e', step=8); band('on', C, m, m + 8, sd * 4.6, sd * 4.6, -.1, .18, '#c9c6bc', want=side(C, -sd), step=8)
 
     C = Walk(*PAST); z = lambda m: max(land.ground(*C.at(m)) + .12, height(END - 1) + .035 - .012 * max(0, m - 13)); q = dict(step=6)
-    band('pk', C, 0, 181, lambda m: -max(5.6, 7.4 - m * .1), lambda m: max(5.6, 7.4 - m * .1), z, z, '#4b4a4d', **q)
+    band('pk', C, 0, 181, lambda m: -max(5.6, 7.4 - m * .1), lambda m: max(5.6, 7.4 - m * .1), z, z, '#8a6a6c', **q)
     for sd in (-1, 1): band('pk', C, 0, 168, sd * 5.6, sd * 9, lambda m: z(m) + .15, lambda m: z(m) + .15, '#a9a69e', **q); band('pk', C, 0, 168, sd * 5.6, sd * 5.6, lambda m: z(m) - .1, lambda m: z(m) + .16, '#c9c6bc', want=side(C, -sd), **q); band('pk', C, 0, 168, sd * 9, sd * 9, lambda m: z(m) - .8, lambda m: z(m) + .15, '#a9a69e', want=side(C, sd), **q)
 
 

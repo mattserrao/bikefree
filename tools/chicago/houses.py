@@ -267,7 +267,7 @@ def flaglamp(far):
     def cl():
         for s in (-1, 1):
             x = s * .55
-            m.quad((x - .37, 1.75, .0), (x + .37, 1.75, .0), (x + .37, 3.9, .0), (x - .37, 3.9, .0), '#f6f6f6', both=True); far or m.add([(x - .37, 1.75, 0), (x, 1.75, 0), (x - .37, 1.5, 0)], [(0, 0, -1)] * 3, rgb('#dddddd'), [0, 1, 2, 0, 2, 1]); far or m.add([(x + .37, 1.75, 0), (x, 1.75, 0), (x + .37, 1.5, 0)], [(0, 0, -1)] * 3, rgb('#dddddd'), [0, 1, 2, 0, 2, 1])
+            m.quad((x - .37, 1.75, .0), (x + .37, 1.75, .0), (x + .37, 3.9, .0), (x - .37, 3.9, .0), '#f6f6f6', 0, .03, both=True); far or m.add([(x - .37, 1.75, 0), (x, 1.75, 0), (x - .37, 1.5, 0)], [(0, 0, -1)] * 3, rgb('#dddddd'), [0, 1, 2, 0, 2, 1], 0, .03); far or m.add([(x + .37, 1.75, 0), (x, 1.75, 0), (x + .37, 1.5, 0)], [(0, 0, -1)] * 3, rgb('#dddddd'), [0, 1, 2, 0, 2, 1], 0, .03)
     m.paint(cl)
     if not far:
         for s in (-1, 1):
@@ -304,7 +304,7 @@ def tier(rows, W=12.0):
     """wooden steps for a crowd: a cloth in the chapter's colour along the front, a rail behind"""
     def f(far):
         m = V(31); D = rows * .85 + .4
-        m.paint(lambda: m.F(-W / 2, W / 2, 0, .95, -.02, '#ffffff'));
+        m.paint(lambda: m.F(-W / 2, W / 2, 0, .95, -.02, '#ffffff', 0, .03))
         for r in range(rows): y = .55 + .42 * r; z = .35 + .85 * r; m.quad((W / 2, y + .4, z), (-W / 2, y + .4, z), (-W / 2, y + .4, z + .87), (W / 2, y + .4, z + .87), '#a8875c'); m.F(-W / 2, W / 2, y, y + .4, z, '#7a5f40')
         for s in (-1, 1): x = s * W / 2; P = [(0, 0), (D, 0), (D, .55 + .42 * rows)]; a, b, c = [(x, h, z) for z, h in P]; m.quad(a, b, c, (x, .95, 0), '#6a5238', both=True)
         m.quad((-W / 2, 0, D), (W / 2, 0, D), (W / 2, .95 + .42 * rows, D), (-W / 2, .95 + .42 * rows, D), '#5f4a34')

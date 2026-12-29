@@ -291,6 +291,9 @@ def leaf(L, W, road_, col='#7a4636', deep=3.4):
         m = V(121); w = W / 2; m.quad((-w, .16, 2), (w, .16, 2), (w, .16, -L), (-w, .16, -L), '#4c4a50'); m.quad((w, -.5, 2), (-w, -.5, 2), (-w, -.5, -L), (w, -.5, -L), '#4a342a')
         m.F(-w, w, -.5, .16, -L, tint(col, 1.2))
         for z in np.arange(-3, -L + 1, -3.1): m.quad((-w + 2.7, .172, z), (w - 2.7, .172, z), (w - 2.7, .172, z - .16), (-w + 2.7, .172, z - .16), '#6a6870')      # steel ribs across the deck: it reads as a road when it stands on end
+        if road_:      # the chapter's band along both kerbs, as on the road before and after it
+            for s in (-1, 1):
+                for e, w_, c_ in ((3.55, .15, '#e2582c'), (3.33, .035, '#efe6d2'), (3.77, .035, '#efe6d2')): m.quad((s * (w - e) - w_, .176, 1), (s * (w - e) + w_, .176, 1), (s * (w - e) + w_, .176, -L + .3), (s * (w - e) - w_, .176, -L + .3), c_)
         for x in (-.25, .25): m.quad((x - .07, .175, 1), (x + .07, .175, 1), (x + .07, .175, -L + .5), (x - .07, .175, -L + .5), '#e2b04a')
         for s in (-1, 1):
             x = s * (w + .5); m.box(s * (w - 1.3), .16, -L / 2 + 1, 2.6, .16, L + 2, '#96938c'); m.box(s * (w - 2.66), .16, -L / 2 + 1, .14, .2, L + 2, '#d6d2c6'); m.box(x, -.3, -L / 2 + 1, .5, .7, L + 2, col); H = lambda t: 1.0 + deep * (1 - t) ** 1.5; n = 5 if far else 9
