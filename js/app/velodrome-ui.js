@@ -7,6 +7,7 @@
 // (Part of the app: js/app.js imports every module in js/app/.)
 import { sound } from '../sound.js';
 import { LapTracker, TRACK_EVENTS, EVENT_BY_ID, better, fmtLap, eventPaceMps, steadySpeed } from '../velodrome/laps.js';
+import { HOUR, HourRide, bestAt, countOf, hourHeat, clockText } from '../velodrome/hour.js';   // [hour record]
 import { FINISH_S } from '../velodrome/track.js';
 import { metresAt, timeAtMetres } from '../ghost.js';
 import { powerRequired } from '../physics.js';
@@ -16,7 +17,7 @@ import { playerKit } from '../kit/current.js';
 import { $, session, settings, profiles, escapeHtml, fmtDist, distUnit } from './core.js';
 import { velo } from './velo-choice.js';
 import { world } from './ride-screen.js';
-import { pacer } from './pacer-ui.js';
+import { pacer, fmtGap } from './pacer-ui.js';
 import { raceTeam } from './team.js';
 import { FLAGS } from './flags.js';
 import { chosen, showPane } from './route-options.js';
@@ -30,7 +31,7 @@ const clock = () => session.rideS ?? session.movingS ?? 0;
 const isDemo = () => session.demoSpeedMps != null;
 
 // ---------- the records (per profile, on this device) ----------
-/** { lap: { s, at, track }, events: { pursuit: { s, at }, kilo: { s, at }, hour: { m, at } }, laps, done: [event ids] } */
+/** { lap: { s, at, track }, events: { pursuit: { s, at }, kilo: { s, at }, hour: { m, at, track } }, laps, done: [event ids] } */
 export function veloRecords(u = userId()) {
   try { const r = JSON.parse(localStorage.getItem(KEY(u)) || '{}') || {}; return { lap: r.lap || null, events: r.events || {}, laps: r.laps || 0, done: r.done || [] }; } catch { return { lap: null, events: {}, laps: 0, done: [] }; }
 }
@@ -45,16 +46,18 @@ export function veloBoard() {
 export function veloFacts(u = userId()) { const r = veloRecords(u); return { laps: r.laps, bestLapS: r.lap?.s ?? null, events: r.done }; }
 
 // ---------- this ride ----------
-let lastClock = 0, tracker = null, laps = [], rideBest = null, ev = null, calls = [], lightPos = null, lightT = null, ftp = null, wired = null, lastTotal = 0;
-function reset() { tracker = null; laps = []; rideBest = null; ev = null; calls = []; lightPos = null; ftp = null; hideSum(); }
+let lastClock = 0, tracker = null, laps = [], rideBest = null, ev = null, calls = [], lightPos = null, lightT = null, ftp = null, wired = null, lastTotal = 0, hour = null;
+function reset() { hour = null; velo.hour = null; tracker = null; laps = []; rideBest = null; ev = null; calls = []; lightPos = null; ftp = null; hideSum(); }
 const active = () => !!world?.velodromeWorld && !!world.route;
 const total = () => world?.route?.total || 1000;
 const lineM = () => FINISH_S / (world?.route?.trackScale || 1);
 /** Where the rider is on the lap (route metres): a route ride's own, else the scenery's loop. */
 function riderPos() { return session.mode === 'route' && session.route?.velodrome ? session.routePos : ((session.distanceM % total()) + total()) % total(); }
 
-function call(text, s = VELO_UI.callS, accent = '#ffcf3a') { calls.push({ text, until: clock() + s, accent }); calls = calls.filter((c) => c.until > clock()).slice(-3); }
-const callNow = () => calls.filter((c) => c.until > clock()).at(-1) || null;
+function call(text, s = VELO_UI.callS, accent = '#ffcf3a', big = false) { calls.push({ text, until: clock() + s, accent, big }); calls = calls.filter((c) => c.until > clock()).slice(-3); }
+/** The lap you are on (the Hour record: by its distance). */
+const lapNow = () => (hour ? 1 + Math.floor(hour.m / total()) : Math.max(1, tracker?.lapN || 1));
+const callNow = () => { const now = calls.filter((c) => c.until > clock()); return now.filter((c) => c.big).at(-1) || now.at(-1) || null; };   // (big: a lap's time doesn't cover it)
 
 /** Laps to go (a finish line ahead), else null. */
 function lapsToGo() {
@@ -63,28 +66,51 @@ function lapsToGo() {
 }
 
 session.addEventListener('tick', () => {
-  if (!active()) { if (wired) { wired = null; } return; }
+  if (!active()) { velo.hour = null; if (wired) { wired = null; } return; }
   if (wired !== world) wire();
-  if (!session.running && !session.hasRide) return;
+  if (!session.running && !session.hasRide) { if (session.standing) { if (hour || ev || laps.length) reset(); velo.hour = { clock: clockText(HOUR.s), projM: null, gapM: null, bestM: hourBest()?.m ?? null, lap: 1 }; } else velo.hour = null; return; }
   const t = clock();
   if (t < lastClock - 1) reset();   // (a new ride: its clock from 0)
   lastClock = t;
   if (!tracker || total() !== lastTotal) { tracker = new LapTracker(total(), lineM()); lastTotal = total(); }
-  if (session.trackEvent && !ev) { ev = { def: EVENT_BY_ID[session.trackEvent], t0: 0, done: false, score: null }; call(`${ev.def.name} — go!`, 4); }
+  if (hour && ev && !ev.done && session.trackEvent !== 'hour') { ev = null; hour = null; velo.hour = null; }   // (another ride chosen in the middle of the hour)
+  if (session.trackEvent && !ev) {
+    ev = { def: EVENT_BY_ID[session.trackEvent], t0: 0, done: false, score: null }; call(`${ev.def.name} — go!`, 4);
+    if (ev.def.id === 'hour' && !session.clockRuns) { ev.t0 = t; session.clockRuns = true; }   // (chosen in the middle of a ride: its sixty minutes from now)
+  }
+  if (ev?.def.id === 'hour' && !hour) { hour = new HourRide(hourBest()); Object.assign(tracker, { prevM: tracker.since(riderPos()), lapN: 1, lapT0: t, track: [[0, 0]], lastS: t }); }   // (off from the line itself: the first lap counts)
   const done = tracker.update(riderPos(), t);
   if (done && session.running) onLap(done);
-  // the Hour's clock ends it
-  if (ev?.def.timeS && !ev.done && t >= ev.def.timeS) finishEvent(session.routeRidden ?? session.distanceM);
+  if (ev?.def.id === 'hour' && !ev.done) hourTick(t - ev.t0);
   ftpTick(t);
   // the pacer lights' block runs on at its pace; far from you (a new interval, a stop) it starts again beside you
   const v = paceMps(), pos = riderPos();
   if (v == null) lightPos = null;
   else {
-    if (lightPos == null || Math.abs(lightPos - pos) > 250) lightPos = ev && !tracker.lapN ? lineM() : pos;
+    // ([hour record] always where your best hour was by now, however far off that is)
+    if (hour && ev && !ev.done) lightPos = lineM() + (bestAt(hour.best, hour.t) ?? v * hour.t);
+    else if (lightPos == null || Math.abs(lightPos - pos) > 250) lightPos = ev && !tracker.lapN ? lineM() : pos;
     else if (session.running) lightPos += v * Math.max(0, Math.min(1, t - (lightT ?? t)));
   }
   lightT = t;
 });
+
+// ---------- the Hour record ----------
+const hourBest = () => (velo.bench ? velo.bench.best : veloRecords().events.hour) || null;
+const dist = (m, d = 2) => `${fmtDist(m, d)} ${distUnit()}`;
+const gapText = (g) => `${g < 0 ? '−' : '+'}${fmtGap(g)}`;
+function hourTick(t) {
+  for (const e of hour.update(t, session.routeRidden ?? session.distanceM)) {
+    if (e.id === 'call') {
+      const last = e.s === HOUR.calls.at(-1)[0];
+      call(last ? e.text : `${e.text} · ${e.gapM != null ? gapText(e.gapM) : dist(hour.m)}`, last ? 6 : 8, e.gapM < 0 ? '#ffcf3a' : '#7cf08f', true);
+      if (last) { world?.ringBell?.(); sound.cue('lap'); }
+    } else if (e.id === 'past') { call('Past your best hour!', 8, '#7cf08f', true); world?.cheer?.(); sound.cue('best'); }
+    else if (e.id === 'over') { session.clockRuns = false; finishEvent(hour.score()); }
+  }
+  velo.hour = { clock: clockText(HOUR.s - t), count: countOf(t), done: ev.done, projM: ev.done ? hour.score() : hour.projected(), gapM: hour.gapM(), bestM: hour.best?.m ?? null, lap: lapNow() };
+}
+session.addEventListener('standStart', () => { if (active()) sound.cue('countdown', { now: true, from: 0 }); });
 
 function onLap({ n, s, track }) {
   laps.push({ n, s });
@@ -104,15 +130,15 @@ function onLap({ n, s, track }) {
 function finishEvent(score) {
   if (!ev || ev.done) return;
   ev.done = true; ev.score = score;
-  const rec = veloRecords(), old = ev.def.timeS ? rec.events[ev.def.id]?.m : rec.events[ev.def.id]?.s, demo = isDemo();
+  const rec = veloRecords(), old = ev.def.timeS ? hourBest()?.m : rec.events[ev.def.id]?.s, demo = isDemo();
   const shown = ev.def.timeS ? `${fmtDist(score, 2)} ${distUnit()}` : fmtLap(score);
   if (!demo) {
-    if (better(ev.def.id, score, old)) rec.events[ev.def.id] = ev.def.timeS ? { m: Math.round(score), at: Date.now() } : { s: +score.toFixed(2), at: Date.now() };
+    if (better(ev.def.id, score, old)) rec.events[ev.def.id] = ev.def.timeS ? { m: Math.round(score), at: Date.now(), ...(hour ? { track: hour.track.map(Math.round) } : {}) } : { s: +score.toFixed(2), at: Date.now() };
     if (!rec.done.includes(ev.def.id)) rec.done.push(ev.def.id);
     saveRecords(rec);
   }
-  ev.record = better(ev.def.id, score, old) && !demo;
-  call(`${ev.def.name}: ${shown}${ev.record ? ' — event record!' : ''}`, 8, ev.record ? '#7cf08f' : '#ffcf3a');
+  ev.record = better(ev.def.id, score, old) && (!demo || !!velo.bench);
+  call(hour ? `${shown}${ev.record ? ' · new record!' : ' in the hour'}` : `${ev.def.name}: ${shown}${ev.record ? ' — event record!' : ''}`, 8, ev.record ? '#7cf08f' : '#ffcf3a', true);
   world?.cheer?.();
   if (ev.def.timeS && session.mode === 'route' && !session.routeDone) { session.routeDone = true; session._lastSent = null; session.dispatchEvent(new Event('routeFinished')); }
   renderSum();
@@ -138,6 +164,7 @@ function ftpTick(t) {
 // ---------- the pace, the ghost, the trail ----------
 /** The pacer lights' speed (m/s), or null (off): an event's best pace, a workout's target, the pacer's. */
 export function paceMps() {
+  if (hour && ev && !ev.done) return eventPaceMps(ev.def, hour.best);
   if (ev && !ev.done) return eventPaceMps(ev.def, ev.def.timeS ? veloRecords().events[ev.def.id] : veloRecords().events[ev.def.id]);
   const target = session.workoutTarget;
   if (target > 0) { const p = session.physicsParams?.(); return steadySpeed(target, (v) => powerRequired(v, 0, p)); }
@@ -166,13 +193,23 @@ function boardData() {
   d.rows.push(`${Math.round(session.power3s || 0)} W   ·   ${togo != null ? `${togo} TO GO` : `LAP ${Math.max(1, (tracker?.lapN || 0) + (tracker?.lapN ? 0 : 1))}`}`);
   // (the band of light along the finish straight: js/world/velodrome/band.js)
   const gap = session.running && inLap ? lapGhost()?.gapS : null, target = session.inWorkout && !session.workoutDone ? session.workoutTarget : 0; d.band = { lap: togo != null ? (togo === 1 ? 'LAST' : `${togo} TO GO`) : String(Math.max(1, tracker?.lapN || 1)), last: togo === 1, clock: d.big, gapS: gap != null && Math.abs(gap) < 60 ? gap : null, best: best != null ? fmtLap(best) : null, target: target > 0 ? Math.round(target) : null };
-  if (ev) {
+  if (session.standing) {   // [hour record] at the line: the whole hour, then 3-2-1
+    const b = hourBest(); d.title = 'HOUR RECORD'; d.big = clockText(HOUR.s); d.rows = [b ? `YOUR BEST ${dist(b.m)}` : 'NO BEST YET', '']; d.call = 'Pedal to start'; d.accent = '#ffcf3a';
+    d.count = session.standLeft != null ? Math.max(1, Math.ceil(session.standLeft)) : null; d.band = { clock: d.big, best: b ? dist(b.m) : null }; return d;
+  }
+  if (hour && ev && !ev.done) {
+    const g = hour.gapM(), p = hour.projected(), left = clockText(HOUR.s - hour.t);
+    d.title = 'HOUR RECORD'; d.big = left; d.count = countOf(hour.t);
+    d.rows = [`${dist(hour.m)}${p != null ? ` · PACE ${dist(p, 1)}` : ''}`, `${g != null ? `${gapText(g)} ON BEST` : `${Math.round(session.power3s || 0)} W`} · LAP ${lapNow()}`];
+    d.band = { clock: left, pace: p != null ? dist(p, 1) : null, gap: g != null ? gapText(g) : null, behind: g < 0, best: hour.best ? dist(hour.best.m) : null };
+  } else if (ev) {
     d.title = ev.def.name.toUpperCase();
     d.big = ev.done ? (ev.def.timeS ? `${fmtDist(ev.score, 2)} ${distUnit()}` : fmtLap(ev.score)) : ev.def.timeS ? fmtClock(Math.max(0, ev.def.timeS - t)) : fmtLap(t);
     d.rows[0] = ev.def.timeS ? `${fmtDist(session.routeRidden ?? 0, 2)} ${distUnit()} so far` : `${fmtDist(Math.max(0, ev.def.distM - (session.routeRidden ?? 0)), 2)} ${distUnit()} to go`;
+    if (hour) d.rows = [hour.best ? `BEST BEFORE ${dist(hour.best.m)}` : 'YOUR FIRST HOUR', `${Math.floor(hour.m / total())} FULL LAPS`];
     if (!session.running && !t) d.call ||= 'Pedal to start';
   }
-  d.gate = togo != null ? (togo === 1 ? 'LAST LAP' : `${togo} TO GO`) : `LAP ${Math.max(1, tracker?.lapN || 1)}`;   // ([velodrome treatment] over the tunnel's mouth)
+  d.gate = togo != null ? (togo === 1 ? 'LAST LAP' : `${togo} TO GO`) : `LAP ${lapNow()}`;   // ([velodrome treatment] over the tunnel's mouth)
   return d;
 }
 const fmtClock = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
@@ -180,11 +217,11 @@ const fmtClock = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padS
 function sessionState() {
   const inW = !!session.inWorkout && !session.workoutDone, seg = inW ? session.segment : null, target = session.workoutTarget, t = clock();
   return { workout: inW, kind: `${seg?.kind || ''} ${seg?.label || ''}`, share: target > 0 ? target / Math.max(1, settings.ftp || 200) : null,
-    togo: ev?.def.timeS && !ev.done && ev.def.timeS - t < VELO_UI.finalMinuteS ? 1 : lapsToGo(), laps: session.routeFinishM != null ? Math.round(session.routeFinishM / total()) : null, event: !!ev && !ev.done, race: !!world?.raceSource?.()?.length, done: !!ev?.done };
+    togo: hour && ev && !ev.done && HOUR.s - hour.t <= VELO_UI.finalMinuteS ? 1 : lapsToGo(), laps: session.routeFinishM != null ? Math.round(session.routeFinishM / total()) : null, heat: hour && ev && !ev.done ? hourHeat(hour.t) : null, event: !!ev && !ev.done, race: !!world?.raceSource?.()?.length, done: !!ev?.done };
 }
 function lapBoardData() {
   const togo = lapsToGo();
-  return togo != null ? { big: String(togo), sub: togo === 1 ? 'LAST LAP' : 'LAPS TO GO', bell: togo === 1 } : { big: String(Math.max(1, tracker?.lapN || 1)), sub: 'LAP', bell: false };
+  return togo != null ? { big: String(togo), sub: togo === 1 ? 'LAST LAP' : 'LAPS TO GO', bell: togo === 1 } : { big: String(lapNow()), sub: 'LAP', bell: false };
 }
 function wire() {
   wired = world;

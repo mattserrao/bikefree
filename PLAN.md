@@ -4905,12 +4905,23 @@ Second route of the list. One session, no subagents. Scripts: `tools/london/` (g
 - **New, off unless a scene asks:** `iceBreaks`, `groundMesh.abreast` (no land through the walls of steep stacked legs), `iceTongues[].fineM`, `crackK`, `bandK`, `raceDay.kom[].arch: false`. Black-nosed sheep, marmots, broken granite and a cattle grid in `tools/furka/street_kit.py`.
 - Review 22/30 before its fixes, own score 27/30 after them. **Left:** the falling ice stands out little from the wall behind it, the brook at km 4.9 looks a bit flat, 1.2 km without anything large in the ride check (it does not count the walls).
 
-## v1.178.0 — Guanajuato, a new route *(branch `treat-guanajuato-test`, PR #421, 29 Dec)* ✅
+## v1.179.0 — Guanajuato, a new route *(branch `treat-guanajuato-test`, PR #421, 29 Dec)* ✅
 
 Accepted by the owner. A Mexican silver town on the evening of the Day of the Dead: two laps of 8.48 km, 95 m of climbing each, gold on lap 1 and night on lap 2. Basilica and theatre street, sunk streets under stone vaults, a market, a lookout over the whole town, flower fields, a garden below the old dam, a costumed procession with a band and giant puppets that parts for the rider, and a tunnel whose candles catch ahead of him on the last lap. One timed climb, one sprint, a race, achievements, a jersey, and Mexico on the globe and in the passport. Built by `tools/guanajuato/`; candle and lantern light is worked out beforehand (`light.py`) and stored in the stones.
 
 - Off unless asked: `candleWake`, `street.fine` (left out on phones), `stoneKit` surfaces with stored light, `procession` keys `costumes`, `stand`, `sides`, `clump`, `kerbM`, `rideLight.tracks`; in `routes.js` `streak`; `road.settRough` below 0 (worn flat).
 - Independent review 24/30 (21 in the first round), its points worked on afterwards; own score 27/30. M4 Air, High, 1920 × 1080: 7.8–11.6 ms a frame at 15 places on both laps. About 2.8 MB zipped. **Left:** shopfronts and figures come back, side streets hardly lead anywhere, phones stay at sunset, 1.93 M triangles on average (aim 1.75). Not checked: motion by eye, a full race, sound, a real phone.
+
+## v1.178.0 — the velodrome's Hour record, ridden in full *(branch `hour-record-test`, 28 Dec)*
+
+The owner asked for a "power hour": the classic sixty minutes, as far as you can, with the velodrome's clocks counting down. It is the Hour record that was there, under its old name; a saved best counts on.
+
+- **Start:** your first pedal stroke starts 3-2-1; you stand still until GO. From GO the clock never stops: not for a pause, not behind the summary. "Restart route" is off during it.
+- **Against your best:** the pacer lights ride where your best hour was at that moment, the gap in metres or feet beside it. A new best keeps its track (a point every ten seconds); an older one counts as ridden at an even pace.
+- **On pace for:** where you end up at the speed of the last five minutes, from the third minute on, in the grade's place on the ride screen.
+- **The hall:** calls at 10, 20, 30, 40, 50, 55 and 59 minutes and when you pass your best; light and crowd build from minute 10 to 55; camera flashes only in the last minute; the last ten seconds large on the screens.
+- **Test bench:** `index.html?bench=hour` rides the demo and jumps through the hour; nothing is saved (`js/app/hour-bench.js`). `node tools/velodrome/hour_check.mjs <folder>` rides it by itself.
+- Code: `js/velodrome/hour.js` (pure), `js/session.js` (`standing`, `clockRuns`), `js/app/velodrome-ui.js`. Not checked: a real hour on the trainer, a phone, the look in motion.
 
 ## v1.177.0 — Las Vegas, second round *(branch `lasvegas-second-test`, PR #427, 28 Dec)* ✅
 
