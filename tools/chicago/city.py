@@ -204,7 +204,7 @@ def lay():
                 s = np.array(p) + t_ * (-W / 2 + .3 + .56 * i + R9.uniform(-.08, .08)) - f * (.75 + .85 * r); X, Z = rd.xz(*s); SEATS.append((float(X), float(Z), y + .95 + .42 * r, math.atan2(f[0], -f[1]) + R9.uniform(-.2, .2), r / max(1, rows - 1), g))
     R9 = random.Random(77)
     for m in np.arange(16, 134, 12.6):
-        for sd in (-1, 1): stand(off(m, sd * 11.8), -rd.right(m) * sd, ground(*off(m, sd * 13.5)) + .15, 5, 1)
+        for sd in (-1, 1): stand(off(m, sd * 12.8), -rd.right(m) * sd, ground(*off(m, sd * 14.5)) + .15, 5, 1)
     for x in np.arange(-960, -490, 12.6): yb = 338.6 if x > -700 else 337.8; stand((x, yb), (0, -1), 5.75, 4, 2 if x < -720 else 3)
     for m in np.arange(14418, 14536, 12.6):
         for sd in (-1, 1): stand(off(m, sd * (front(m, sd) + 9.5)), -rd.right(m) * sd, ground(*off(m, sd * (front(m, sd) + 12))) + .1, 6, 4)
