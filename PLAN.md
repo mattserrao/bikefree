@@ -4905,6 +4905,13 @@ Second route of the list. One session, no subagents. Scripts: `tools/london/` (g
 - **New, off unless a scene asks:** `iceBreaks`, `groundMesh.abreast` (no land through the walls of steep stacked legs), `iceTongues[].fineM`, `crackK`, `bandK`, `raceDay.kom[].arch: false`. Black-nosed sheep, marmots, broken granite and a cattle grid in `tools/furka/street_kit.py`.
 - Review 22/30 before its fixes, own score 27/30 after them. **Left:** the falling ice stands out little from the wall behind it, the brook at km 4.9 looks a bit flat, 1.2 km without anything large in the ride check (it does not count the walls).
 
+## v1.177.0 — Las Vegas, second round *(branch `lasvegas-second-test`, PR #427, 28 Dec)* ✅
+
+Accepted by the owner. The Strip is a closed canyon now: 58 lit fronts, tall theme hotels behind them (Venice, Rome, Paris, Uptown, a castle, a golden pyramid, a big wheel, a lookout tower; invented names), moving picture walls, one of them with the rider live, and four footbridges. Lap 1 the signs come on ahead, lap 2 water arches over the road, lap 3 a blackout and then everything at once. Harmon Avenue is a garden of old neon signs; the lantern stands straight ahead of Backstage, its rings over the road; the finish looks at the welcome sign, the skyline and the fireworks. Built by `tools/lasvegas/` (`canyon.py`, `grand.py`, `relics.py`). The achievement "Ten names in lights" names the hotels that stand now.
+
+- Off unless asked: `livingScreens`, `searchLights`, `blackOut`, `jetWave.rows[].arch`, `fireworks.more`, `raceDay.poleGaps`, `glances[].camM` and `foot`.
+- Independent review 21/30 halfway (was 20), its points worked on afterwards; not reviewed or scored again. M4 Air, High, 1920 × 1080: 9.6–12.3 ms a frame on the wet lap. Not checked: motion, a full race, a real phone.
+
 ## v1.176.0 — Atlantic Road, second round *(branch `treat-atlantic-second-test`, PR #425, 28 Dec)* ✅
 
 The last 6 km redrawn so the great bridge is seen from the side and from the finish; bare rock, a blowhole, a wreck and a fishing village along the first 16 km; a storm that breaks into gold; waves over the low bridges, orcas beside the road, a boat under the great bridge; horses that run along. Independent review 24/30 (was 20), its points mended afterwards. Built by `tools/atlantic/build.sh`. Shared code: `swellBursts` torn spray, `bridges.railM`, `breach.form`, `sea.surf`. Not checked: frame rate, motion, sound, a real phone.
