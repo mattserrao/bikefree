@@ -984,6 +984,7 @@ canvas.pm-trace { width: 100%; aspect-ratio: 1.22; display: block; border-radius
 
 /* ---------- [home, 14 Dec 2026] the home screen above the menu, and the Races view (js/app/home.js, js/app/races-view.js) ---------- */
 .home-link { all: unset; cursor: pointer; font: inherit; }
+.home-link:hover:not(:disabled) { background: none; }
 .home-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
 .crumb { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 15px; margin-left: 4px; }
 .crumb[hidden] { display: none; }
