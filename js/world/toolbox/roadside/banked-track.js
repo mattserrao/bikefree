@@ -17,7 +17,7 @@ const PIECE = 150, ROW = 2.5, TOP = .42;
 export const wideAt = (z, s) => { const k = Math.min(1, bankK(z, s) * 2.4), w0 = (z.lowM ?? 3.6) * 2; return w0 + ((z.wideM ?? 17) - w0) * k; };
 
 const PARS = /* glsl */`${HASH_GLSL}
-varying vec3 vBk; uniform vec4 uSlab; uniform vec3 uBkC; uniform float uBkGain; uniform vec4 uBkLamp;
+varying vec3 vBk; uniform vec4 uSlab; uniform vec3 uBkC; uniform float uBkGain; uniform vec4 uBkLamp; uniform vec2 uBkEnds;
 // s along the track, u metres up from the foot, kind: 0 the slab, 1 the back and its frames, 2 edges, soffits, piers
 vec3 bankedAt(float s, float u, float kind, out float rough) {
   vec3 c = uBkC; float px = max(fwidth(s), fwidth(u)), nearK = 1. - smoothstep(.05, .35, px); vec2 p = vec2(s, u);
@@ -46,11 +46,11 @@ vec3 bankedAt(float s, float u, float kind, out float rough) {
 }`;
 /** lanterns on the crest: their light runs down the slab, strongest under the rail, in a broken row; and a little way down the back */
 const LAMP = /* glsl */`#include <emissivemap_fragment>
-if (uBkLamp.y > .001) { float on = smoothstep(uBkLamp.x + 14., uBkLamp.x - 14., vBk.x) * uBkLamp.y, dn = vBk.z < .5 ? max(0., uBkLamp.z - vBk.y) : vBk.z < 1.5 ? 3. : 1.; float one = .55 + .75 * smoothstep(.25, .8, vn2(vec2(vBk.x * .42, 3.))) * (.6 + .4 * vn2(vec2(vBk.x * 1.3, vBk.y * .2)));
+if (uBkLamp.y > .001) { float on = smoothstep(uBkLamp.x + 14., uBkLamp.x - 14., vBk.x) * uBkLamp.y * smoothstep(uBkEnds.x, uBkEnds.x + 130., vBk.x) * smoothstep(uBkEnds.y, uBkEnds.y - 130., vBk.x), dn = vBk.z < .5 ? max(0., uBkLamp.z - vBk.y) : vBk.z < 1.5 ? 3. : 1.; float one = .55 + .75 * smoothstep(.25, .8, vn2(vec2(vBk.x * .42, 3.))) * (.6 + .4 * vn2(vec2(vBk.x * 1.3, vBk.y * .2)));
   totalEmissiveRadiance += diffuseColor.rgb / uBkGain * vec3(1., .56, .22) * on * (1.15 * one * exp(-dn / 2.6) + .42 * exp(-dn / 8.5) + .045); }`;
 function concrete(z, gain) {
   const m = new THREE.MeshStandardMaterial({ roughness: .93, side: THREE.DoubleSide }), c = new THREE.Color(z.color || '#a59c8c'), S = z.slabM || [7.5, 4.25];
-  const U = { uSlab: { value: new THREE.Vector4(S[0], S[1], z.moss ?? .6, z.creeper ?? .5) }, uBkC: { value: new THREE.Vector3(c.r, c.g, c.b) }, uBkGain: { value: gain }, uBkLamp: { value: new THREE.Vector4(-1, 0, z.wideM ?? 17, 0) } };
+  const U = { uSlab: { value: new THREE.Vector4(S[0], S[1], z.moss ?? .6, z.creeper ?? .5) }, uBkC: { value: new THREE.Vector3(c.r, c.g, c.b) }, uBkGain: { value: gain }, uBkEnds: { value: new THREE.Vector2(z.fromM, z.toM) }, uBkLamp: { value: new THREE.Vector4(-1, 0, z.wideM ?? 17, 0) } };
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, U); sh.vertexShader = sh.vertexShader.replace(anchor('#include <common>'), '#include <common>\nattribute vec3 aBk; varying vec3 vBk;').replace(anchor('#include <begin_vertex>'), '#include <begin_vertex>\nvBk = aBk;');
     sh.fragmentShader = sh.fragmentShader.replace(anchor('#include <common>'), `#include <common>\n${PARS}`).replace(anchor('#include <color_fragment>'), '#include <color_fragment>\nfloat bkRough = .93; diffuseColor.rgb = bankedAt(vBk.x, vBk.y, vBk.z, bkRough);').replace(anchor('#include <roughnessmap_fragment>'), '#include <roughnessmap_fragment>\nroughnessFactor = bkRough;').replace(anchor('#include <emissivemap_fragment>'), LAMP);

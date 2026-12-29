@@ -21,7 +21,7 @@ const POINT_F = /* glsl */`#include <common>
 varying vec3 vC; varying float vA; varying float vN;
 void main(){
 #include <logdepthbuf_fragment>
-  vec2 q = (gl_PointCoord - .5) * 2.; float r = length(q), near = smoothstep(.0, 1., vN), core = 1. - smoothstep(mix(.13, .10, near), mix(.24, .15, near), length(q * vec2(1.25, .95))), halo = pow(max(0., 1. - r), 3.4) * mix(.55, .30, near), cap = step(.0, vN) * smoothstep(.5, 1., vN) * (1. - smoothstep(.055, .08, abs(q.x))) * (1. - smoothstep(.012, .03, abs(q.y + .165)));
+  vec2 q = (gl_PointCoord - .5) * 2.; float r = length(q), near = smoothstep(.0, 1., vN), core = 1. - smoothstep(mix(.13, .10, near), mix(.24, .15, near), length(q * vec2(1.25, .95))), halo = pow(max(0., 1. - r), 3.4) * mix(.55, .19, near), cap = step(.0, vN) * smoothstep(.5, 1., vN) * (1. - smoothstep(.055, .08, abs(q.x))) * (1. - smoothstep(.012, .03, abs(q.y + .165)));
   float a = (core * 1.25 + halo) * vA; if (a < .004) discard; vec3 c = mix(vC, vec3(1., .93, .74), core * .62); gl_FragColor = vec4(c * (1.35 * (1. - .8 * cap)), min(1., a));
 #include <tonemapping_fragment>
 #include <colorspace_fragment>
@@ -35,7 +35,7 @@ const DISC_F = /* glsl */`#include <common>
 #include <logdepthbuf_pars_fragment>
 varying vec2 vQ; varying vec3 vC; varying float vA; void main(){
 #include <logdepthbuf_fragment>
-  float r = dot(vQ, vQ), a = pow(max(0., 1. - r), 2.) * vA; if (a < .004) discard; gl_FragColor = vec4(vC * vec3(.62, .46, .24), a * .13);
+  float r = dot(vQ, vQ), a = pow(max(0., 1. - r), 2.) * vA; if (a < .004) discard; gl_FragColor = vec4(vC * vec3(.62, .50, .30), a * .085);
 #include <tonemapping_fragment>
 #include <colorspace_fragment>
 }`;
@@ -57,7 +57,7 @@ export class LanternWalk {
     this.m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uS: { value: cfg.sizeM ?? .34 }, uH: { value: 900 }, uT: o.uTime || { value: 0 } }, vertexShader: POINT_V, fragmentShader: POINT_F }); this.p = new THREE.Points(g, this.m); this.p.name = 'Lanterns'; this.p.renderOrder = 4; this.p.frustumCulled = false; this.group.add(this.p);
     const d = this.d = new THREE.InstancedBufferGeometry(); d.setAttribute('position', new THREE.Float32BufferAttribute([-1, 0, -1, 1, 0, -1, 1, 0, 1, -1, 0, 1], 3)); d.setIndex([0, 2, 1, 0, 3, 2]); d.setAttribute('aP', new THREE.InstancedBufferAttribute(this.disc, 4).setUsage(THREE.DynamicDrawUsage)); d.setAttribute('aC', new THREE.InstancedBufferAttribute(col, 3)); d.instanceCount = n; d.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e6);
     this.dm = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -6, vertexShader: DISC_V, fragmentShader: DISC_F }); this.dp = new THREE.Mesh(d, this.dm); this.dp.name = 'Lanterns’ light'; this.dp.frustumCulled = false; this.dp.renderOrder = 3; this.group.add(this.dp);
-    this.cap = low ? 26 : 84; this.crowd = new Crowd(this.group, { uTime: o.uTime, name: 'Lantern bearers', capacity: this.cap, nearM: low ? 9 : 20, farM: low ? 34 : 64, shadows: false }); if (this.crowd.mat?.emissive) { this.crowd.mat.emissive.set('#2c180a'); } this.group.visible = false;
+    this.cap = low ? 26 : 84; this.crowd = new Crowd(this.group, { uTime: o.uTime, name: 'Lantern bearers', capacity: this.cap, nearM: low ? 9 : 20, farM: low ? 34 : 64, shadows: false }); if (this.crowd.mat?.emissive) { this.crowd.mat.emissive.set('#1c120a'); } this.group.visible = false;
   }
   tick(dt, camera) {
     const cam = camera?.position; if (!cam) return; const s = this.o.ride() ?? 0, at = this.o.at(); this.clock += dt; const want = Math.min(...(this.cfg.groups || []).map((g) => Math.min(g.wakeM ?? 0, g.earlyM ?? Infinity))); if (!(this.group.visible = s >= want)) { for (const [i, g] of (this.cfg.groups || []).entries()) if (g.crest != null) this.o.light?.(g.crest, -1, 0, i); return; }

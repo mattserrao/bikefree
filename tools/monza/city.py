@@ -89,5 +89,5 @@ CLEAR = {'bd_temple': 34, 'bd_cascina': 40, 'bd_shed': 26, 'bd_hut': 14, 'bd_rui
 def apply(S, api):
     lay(); S['keepClear'] = True; S['viewLanes'] = [{'lat': i['ll'][0], 'lon': i['ll'][1], 'widthM': CLEAR[i['asset']]} for i in ITEMS if i['asset'] in CLEAR] + [{'fromM': T(a), 'toM': T(b), 'widthM': w} for a, b, w in ((9400, 9940, 32), (0, 340, 32), (5420, 5990, 32), (6020, 7230, 21), (8240, 9330, 21), (4010, 4190, 14), (4210, 4310, 13), (4740, 5020, 16))]
     S['roadKit'] = {'kit': 'models/monza/park.json', 'kits': ['models/monza/ways.json'], 'live': True, 'fade': .4, 'shadow': {'none': [i['asset'] for i in ITEMS if i['asset'][:5] in ('wy_fl', 'wy_rd', 'wy_kb')] + ['pk_floor']}, 'lie': {'pk_fence': 6}, 'items': ITEMS, 'bare': []}
-    S['lampPools'] = {'fromM': 9500, 'color': '#ff9d45', 'k': 1.1, 'points': LAMPS}
+    S['lampPools'] = {'fromM': 9500, 'laps': True, 'color': '#ffbe7c', 'k': .5, 'points': [[a, b, min(r, 9), k] for a, b, r, k in LAMPS]}
     api['TAKEN'] = TAKEN; api['SEATS'] = SEATS
