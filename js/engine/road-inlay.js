@@ -7,7 +7,7 @@
 //        "band": "#hex", "bandM": .9 (from the kerb to the band's middle), "bandW": .34, "dapple": 0–1 (under a railway: patches of light between shade), "covers": true }],
 //      "words": [{ "atM", "text", "w": m across, "h": m along the road, "color": "#hex", "edge": "#hex" }] } }
 //
-// One small picture along the ride, a texel every two metres, holds the spans; one sheet the words. Nothing is drawn beside the road's own draw. (A side street counts its metres from 0 in the
+// One picture holds both the words and, under them, the spans (a texel every two metres of the ride): a shader on an Apple GPU reads 16 pictures at most, or the whole road is not drawn. Nothing is drawn beside the road's own draw. (A side street counts its metres from 0 in the
 // same shader: in a ride's first 110 m only a road just "wideM" from middle to kerb takes any of it; 5.8.) Only a scene that asks has any of it in its shader.
 import * as THREE from '../../vendor/three.js';
 
@@ -23,22 +23,32 @@ export function inlayMap(I, lap) {
   (I.words || []).forEach((q, n) => { for (let i = Math.max(0, Math.floor((q.atM - q.h / 2) / cell) - 1); i <= Math.min(COLS - 1, Math.ceil((q.atM + q.h / 2) / cell) + 1); i++) { put(0, i, [q.atM, n, q.w, q.h]); put(4, i, lin(q.color || '#f4efe0')); } });
   return a;
 }
-const LINE = 160, WIDE = 2048, kept = new WeakMap();
-function wordSheet(W) {
-  if (!W.length || typeof document === 'undefined') { const t = new THREE.DataTexture(new Uint8Array(4), 1, 1); t.needsUpdate = true; return t; }
-  const c = document.createElement('canvas'); c.width = WIDE; c.height = LINE * W.length; const x = c.getContext('2d'); x.textAlign = 'center'; x.textBaseline = 'alphabetic';
-  W.forEach((q, i) => { x.save(); x.beginPath(); x.rect(0, i * LINE, WIDE, LINE); x.clip(); x.font = '900 150px "Arial Black","Helvetica Neue",Impact,Arial,sans-serif'; const m = x.measureText(q.text).width || 1; x.translate(WIDE / 2, i * LINE + 133); x.scale(Math.min(3, (WIDE - 80) / m), 1.06); x.lineJoin = 'round'; x.lineWidth = 13; x.strokeStyle = 'rgb(0,255,0)'; x.strokeText(q.text, 0, 0); x.fillStyle = 'rgb(255,255,0)'; x.fillText(q.text, 0, 0); x.restore(); });
-  const t = new THREE.CanvasTexture(c); t.anisotropy = 8; t.flipY = false; t.colorSpace = THREE.NoColorSpace; return t;
+const LINE = 160, WIDE = 2048, FOLD = COLS / WIDE, GAP = 48, kept = new WeakMap(), topOf = (n) => LINE * n + GAP, tall = (n) => topOf(n) + ROWS * FOLD + 4;
+/** The numbers as bytes, each row folded to the sheet's width: colours by their square root, a rail's place in steps of 5 cm        pure */
+export function inlayBytes(m) {
+  const d = new Uint8Array(COLS * ROWS * 4), b = (v) => Math.max(0, Math.min(255, Math.round(v * 255))), q = (v) => b(Math.sqrt(Math.max(0, v)));
+  for (let i = 0; i < COLS; i++) { const A = (r) => m.subarray((r * COLS + i) * 4, (r * COLS + i) * 4 + 4), put = (r, v) => d.set(v, (r * COLS + i) * 4), [w, k, t, r, c] = [0, 1, 2, 3, 4].map(A);
+    put(0, [w[3] > 0 ? w[1] + 1 : 0, 0, 0, 255]); put(1, [q(k[0]), q(k[1]), q(k[2]), b(k[3] / 4)]); put(2, [q(t[0] / 2), q(t[1] / 2), q(t[2] / 2), b(t[3] / 8)]); put(3, [r[0] > 50 ? 255 : Math.max(0, Math.min(254, Math.round(r[0] * 20 + 120))), b(r[1]), b(r[2]), b(r[3])]); put(4, [q(c[0]), q(c[1]), q(c[2]), b(c[3])]); }
+  return d;
+}
+function sheet(W, bytes) {
+  const H = tall(W.length), d = new Uint8Array(WIDE * H * 4);
+  if (W.length && typeof document !== 'undefined') {
+    const c = document.createElement('canvas'); c.width = WIDE; c.height = LINE * W.length; const x = c.getContext('2d', { willReadFrequently: true }); x.fillStyle = '#000'; x.fillRect(0, 0, WIDE, c.height); x.textAlign = 'center'; x.textBaseline = 'alphabetic';
+    W.forEach((q, i) => { x.save(); x.beginPath(); x.rect(0, i * LINE, WIDE, LINE); x.clip(); x.font = '900 150px "Arial Black","Helvetica Neue",Impact,Arial,sans-serif'; const m = x.measureText(q.text).width || 1; x.translate(WIDE / 2, i * LINE + 133); x.scale(Math.min(3, (WIDE - 80) / m), 1.06); x.lineJoin = 'round'; x.lineWidth = 13; x.strokeStyle = 'rgb(0,255,0)'; x.strokeText(q.text, 0, 0); x.fillStyle = 'rgb(255,255,0)'; x.fillText(q.text, 0, 0); x.restore(); });
+    d.set(x.getImageData(0, 0, WIDE, c.height).data);
+  }
+  for (let r = 0; r < ROWS; r++) d.set(bytes.subarray(r * COLS * 4, (r + 1) * COLS * 4), (topOf(W.length) + r * FOLD) * WIDE * 4);
+  const t = new THREE.DataTexture(d, WIDE, H, THREE.RGBAFormat); t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 8; t.colorSpace = THREE.NoColorSpace; t.needsUpdate = true; return t;
 }
 export function inlayUniforms(scene, lap) {
-  const I = scene.road.inlay; let u = kept.get(I); if (u) return u; const m = inlayMap(I, lap), t = new THREE.DataTexture(Uint16Array.from(m, (v) => THREE.DataUtils.toHalfFloat(v)), COLS, ROWS, THREE.RGBAFormat, THREE.HalfFloatType); t.minFilter = t.magFilter = THREE.NearestFilter; t.needsUpdate = true;
-  // (half floats are too coarse for a metre far along the ride: a word's own place comes as a uniform)
-  const W = I.words || [], at = Array.from({ length: Math.max(1, W.length) }, (_, i) => W[i]?.atM ?? -999); u = { uInl: { value: t }, uInlW: { value: wordSheet(W) }, uInlAt: { value: at } }; kept.set(I, u); return u;
+  const I = scene.road.inlay; let u = kept.get(I); if (u) return u; const W = I.words || [], at = Array.from({ length: Math.max(1, W.length) }, (_, i) => new THREE.Vector3(W[i]?.atM ?? -999, W[i]?.w ?? 1, W[i]?.h ?? 1));
+  u = { uInl: { value: sheet(W, inlayBytes(inlayMap(I, lap))) }, uInlAt: { value: at } }; kept.set(I, u); return u;
 }
-export const inlayKey = (scene) => (scene?.road?.inlay ? `-inlay${(scene.road.inlay.words || []).length}` : '');
-export const inlayPars = (scene) => `uniform highp sampler2D uInl; uniform sampler2D uInlW; uniform float uInlAt[${Math.max(1, (scene.road.inlay.words || []).length)}];\n`;
+export const inlayKey = (scene) => (scene?.road?.inlay ? `-inlayb${(scene.road.inlay.words || []).length}` : '');
+export const inlayPars = (scene) => { const n = (scene.road.inlay.words || []).length; return `uniform highp sampler2D uInl; uniform vec3 uInlAt[${Math.max(1, n)}]; vec4 inlT(int i, int r) { return texelFetch(uInl, ivec2(i % ${WIDE}, ${topOf(n)} + r * ${FOLD} + i / ${WIDE}), 0); }\n`; };
 /** Into oneRoadAt, once the road's surface is known: s, d, e, px, nz, nf, ns, nl, damp; it changes c, n, r. */
-export const inlayGLSL = (scene) => /* glsl */`{ int ii = clamp(int(s / uLap * ${COLS}.), 0, ${COLS - 1}); vec4 i1 = texelFetch(uInl, ivec2(ii, 1), 0), i2 = texelFetch(uInl, ivec2(ii, 2), 0), i3 = texelFetch(uInl, ivec2(ii, 3), 0); if (s < 110. && abs(abs(d) + e - ${(scene.road.inlay.wideM ?? 5.8).toFixed(2)}) > .12) { i1 = vec4(0.); i2 = vec4(1., 1., 1., 0.); i3 = vec4(99., 0., 0., 0.); } float dry = mix(1., .66, damp), aa = max(px * .7, .002);
+export const inlayGLSL = (scene) => /* glsl */`{ int ii = clamp(int(s / uLap * ${COLS}.), 0, ${COLS - 1}); vec4 i1 = inlT(ii, 1), i2 = inlT(ii, 2), i3 = inlT(ii, 3); i1 = vec4(i1.rgb * i1.rgb, i1.a * 4.); i2 = vec4(i2.rgb * i2.rgb * 2., i2.a * 8.); i3.x = i3.x > .999 ? 99. : (i3.x * 255. - 120.) / 20.; if (s < 110. && abs(abs(d) + e - ${(scene.road.inlay.wideM ?? 5.8).toFixed(2)}) > .12) { i1 = vec4(0.); i2 = vec4(1., 1., 1., 0.); i3 = vec4(99., 0., 0., 0.); } float dry = mix(1., .66, damp), aa = max(px * .7, .002);
     c *= i2.rgb;
     if (i2.a > .5) { // concrete: slabs of their own tone, tarred joints that wander a little, a few mended with asphalt
       float L = i2.a, wob = (ns.r - .5) * .05, sj = s / L, row = floor(sj), dj = (d + wob) / 3.35, col = floor(dj), js = (.5 - abs(fract(sj) - .5)) * L + wob, jd = (.5 - abs(fract(dj) - .5)) * 3.35, jt = min(js, jd), h = fract(sin(mod(row, 811.) * 12.9898 + col * 78.233) * 43758.5453), jw = .018 + .034 * nf.g;
@@ -51,8 +61,8 @@ export const inlayGLSL = (scene) => /* glsl */`{ int ii = clamp(int(s / uLap * $
       float k = floor(s / 23.), h = fract(sin(mod(k, 877.) * 91.7) * 43758.5453); vec2 o = vec2(mix(-3., 3., fract(h * 9.7)), (k + .2 + .6 * h) * 23.), v = vec2(d, s) - o; float l = length(v), cv = (1. - smoothstep(.36, .36 + aa, l)) * step(.35, h); vec2 w = abs(fract(v / .09) - .5); float kn = smoothstep(.30, .24, max(w.x, w.y)) * (1. - smoothstep(.01, .05, px));
       c = mix(c, vec3(.060, .057, .054) * (.8 + .9 * kn) * (l > .31 ? 1.7 : 1.), cv); r = mix(r, .42, cv); }
     if (i1.a > .01) { // a band of colour along the kerb between two thin white lines
-      float w = texelFetch(uInl, ivec2(ii, 4), 0).a * .5, b = abs(e - i1.a), worn = .93 * smoothstep(.16, .40, nf.r * .62 + ns.g * .38 + .05), kb = 1. - smoothstep(w, w + aa, b), kw = 1. - smoothstep(.030, .030 + aa, abs(b - w - .075)); c = mix(c, i1.rgb * dry, kb * worn); c = mix(c, vec3(.60, .585, .54) * dry, kw * worn * min(1., .06 / max(px, .06))); r = mix(r, mix(.62, .34, damp), max(kb, kw) * worn); n *= 1. - .5 * kb; }
-    vec4 i0 = texelFetch(uInl, ivec2(ii, 0), 0); if (i0.w > 0. && s > 60.) { // a word from kerb to kerb, tall, to be read from the saddle
-      int k = int(i0.y + .5); vec2 u = vec2(d / i0.z + .5, .5 - (s - uInlAt[k]) / i0.w), gx = dFdx(u), gy = dFdy(u); if (all(greaterThan(u, vec2(0.))) && all(lessThan(u, vec2(1.)))) { vec2 sc = vec2(1., 1. / ${Math.max(1, (scene.road.inlay.words || []).length)}.); vec4 t = textureGrad(uInlW, vec2(u.x, (float(k) + u.y) * sc.y), gx * sc, gy * sc); float worn = .94 * smoothstep(.14, .40, nf.g * .6 + ns.r * .4 + .06); c = mix(c, vec3(.015), t.g * (1. - t.r) * worn * .7); c = mix(c, texelFetch(uInl, ivec2(ii, 4), 0).rgb * .95 * dry, t.r * worn); r = mix(r, mix(.6, .32, damp), t.g * worn); } }
+      float w = inlT(ii, 4).a * .5, b = abs(e - i1.a), worn = .93 * smoothstep(.16, .40, nf.r * .62 + ns.g * .38 + .05), kb = 1. - smoothstep(w, w + aa, b), kw = 1. - smoothstep(.030, .030 + aa, abs(b - w - .075)); c = mix(c, i1.rgb * dry, kb * worn); c = mix(c, vec3(.60, .585, .54) * dry, kw * worn * min(1., .06 / max(px, .06))); r = mix(r, mix(.62, .34, damp), max(kb, kw) * worn); n *= 1. - .5 * kb; }
+    int k = int(inlT(ii, 0).r * 255. + .5) - 1; if (k >= 0 && s > 60.) { // a word from kerb to kerb, tall, to be read from the saddle
+      vec3 wa = uInlAt[k]; vec2 u = vec2(d / wa.y + .5, .5 - (s - wa.x) / wa.z), gx = dFdx(u), gy = dFdy(u); if (all(greaterThan(u, vec2(0.))) && all(lessThan(u, vec2(1.)))) { vec2 sc = vec2(1., ${(LINE / tall((scene.road.inlay.words || []).length)).toFixed(8)}); vec4 t = textureGrad(uInl, vec2(u.x, (float(k) + u.y) * sc.y), gx * sc, gy * sc); vec3 wc = inlT(ii, 4).rgb; float worn = .94 * smoothstep(.14, .40, nf.g * .6 + ns.r * .4 + .06); c = mix(c, vec3(.015), t.g * (1. - t.r) * worn * .7); c = mix(c, wc * wc * .95 * dry, t.r * worn); r = mix(r, mix(.6, .32, damp), t.g * worn); } }
     if (i3.y > .01) { float lt = texture2D(uNoise, vec2(d * .55, s) / 7.3).r * .55 + texture2D(uNoise, vec2(d * .4, s * 1.7) / 3.1 + .3).g * .45; c *= mix(1., mix(.55, 1.45, smoothstep(.40, .62, lt)), i3.y); } }
   `;
