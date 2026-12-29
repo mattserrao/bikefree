@@ -27,5 +27,7 @@ def dress(S):
     S['streams'] = [{'name': 'The Pocantico', 'path': line(land.BROOK), 'widthM': 9, 'belowRoadM': 3.4, **brook}, {'name': 'The Pocantico, below the mill', 'path': line(land.OUT), 'widthM': 7, 'belowRoadM': 3, **brook}]
     S['stillLake'] = {**dict(zip(('lat', 'lon'), way.ll(-176, -340))), 'fromM': m(plan.POND) - 40, 'toM': m(plan.POND) + 760, 'easeM': 90, 'ripple': .7, 'strong': .7}
     S['leafStorm'] = {'zones': [{'fromM': m(plan.KNOLL) - 100, 'toM': m(plan.TOP), 'k': .16}, {'fromM': C + 40, 'toM': B - 60, 'k': .62}], 'carpet': [{'fromM': m(plan.TREE) - 250, 'toM': B - 40, 'perM': 1.3}], 'colors': ['#8a5a2c', '#6e4424', '#9a6b30', '#5a3a26'], 'count': 420, 'windDeg': 95, 'windMps': 5}
+    # cart tracks to the farms and through the gates: both sides of the road, narrow, of its own earth
+    S['paving'] = [{'fromM': round(m(q) - 2.2, 1), 'toM': round(m(q) + 2.4, 1), 'reachM': r, 'color': '#8f6440', 'pattern': 'plain', 'mesh': False, 'town': False} for q, r in ((640, 40), (1246, 17), (1988, 15), (3046, 19), (3512, 14), (4560, 19), (5118, 40), (5420, 34), (7022, 40), (plan.CHASE - 66, 34), (plan.CHASE + 250, 40), (plan.BRIDGE + 270, 36))]
     chase.apply(S); props.apply(S); woods.apply(S)
     return S

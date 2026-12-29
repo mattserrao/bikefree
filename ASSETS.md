@@ -11462,7 +11462,7 @@ Every field a route's scene may have (`js/world/toolbox/scene-schema.js` has the
 | `realHorizon` |  | false: the stylized ground reaches the horizon (no streamed real terrain) | 123 |
 | `reliefM` |  | authored relief height | 1 |
 | `baseElevationM` |  | authored base elevation | 0 |
-| `paving` | fromM, toM, reachM, color, pattern, mesh, cellM, town | [italy] ([pico de águila treatment] town false: a trodden place on a country road, without a town's kerbs and edge lines) ([france] pattern sett \| plain too; cellM: the mesh's cell) stretches whose ground is paved out to reachM of the road (an old town, a squ… | 108 |
+| `paving` | fromM, toM, reachM, color, pattern, mesh, cellM, town | [italy] ([pico de águila treatment] town false: a trodden place on a country road, without a town's kerbs and edge lines) ([france] pattern sett \| plain too; cellM: the mesh's cell) stretches whose ground is paved out to reachM of the road (an old town, a squ… | 109 |
 | `sea` |  | [italy] real-mountain: ground below 0 m is the sea (terrainBuild.coastline bakes it from the mapped coast) | 48 |
 | `coastline` |  | authored coast or a regional scene by the sea: [[lat, lon], …] | 0 |
 | `oceanSide` |  | authored coast: which side the sea is | 29 |

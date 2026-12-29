@@ -58,7 +58,8 @@ def hudson():
     put('sh_tanhouse', 1246, -22); lamp(1232, -7.2); put('sh_shock', 1262, -12); folk(1240, -8.8, 3, 'greet', 1.4, 3); run('sh_rail', 1130, 1220, -8.8, 6); run('sh_wall', 1280, 1500, 8.6, 5); put('sh_milestone', 1392, 7.0, plan.at(1370), scale=1.0); run('sh_rail', 1540, 1720, -8.8, 6); put('sh_wagon', 1600, 12, 'along', -20); lamp(1760, 6.8)
     S = [(-1105, -2380, 200, 1.0), (-1260, -2150, 170, 1.0), (-1085, -1930, 185, 1.05), (-1330, -1700, 20, 1.0), (-1120, -1480, 190, 1.0), (-1230, -1190, 175, 1.0), (-1075, -1010, 200, .9), (-1500, -2420, 160, 1.05), (-1560, -1360, 190, 1.05)]
     for x, y, d, k in S: x += 122; k *= 1.2; at('sh_sloop', x, y, d, k, y=-.15); light(x, y, 26, .5)
-    put('sh_cordwood', 2296, 10.5); put('sh_boulders', 2640, -13); put('sh_boulders', 2920, 14); put('sh_fallen', 3230, 14, 'along', 10)
+    put('sh_wagon', 1652, -12, 'along', 12); lamp(1664, -6.8); folk(1658, -9.4, 3, 'greet', 1.2, 3, lamps=.4); [put('sh_shock', 1690 + 13 * i, 14 + 4 * (i % 2), turn=70 * i, scale=1.15) for i in range(6)]
+    put('sh_barn', 2372, 25, turn=-8); lamp(2356, 6.8); put('sh_wagon', 2388, 12, 'along', 20); folk(2362, 8.6, 4, 'greet', 1.4, 4); put('sh_stonehouse', 2588, 22, turn=6); lamp(2572, 6.8); put('sh_jacks', 2600, 7.8); lamp(3176, 6.8); put('sh_wagon', 3196, 11.5, 'along', 172); put('sh_cordwood', 2296, 10.5); put('sh_boulders', 2640, -13); put('sh_boulders', 2920, 14); put('sh_fallen', 3230, 14, 'along', 10)
     put('sh_redhouse', 1986, 20, turn=10); lamp(1972, 7.0); run('sh_rail', 1900, 1960, 8.6, 6); put('sh_well', 2010, 12); folk(1978, 8.8, 4, 'greet', 1.3, 4); [put('sh_corn', 1800 + 6 * i, q) for i in range(12) for q in (11, 13, 15)]
     y1 = -1330.; s1 = float(np.interp(y1, *np.array(sorted((b, a) for a, b in land.RIVER)).T)); at('sh_dock', s1 - 4, y1, 90, y=1.0); at('sh_sloop', s1 - 16, y1 - 6.4, 84, 1.0, y=-.15); at('sh_lantern', s1 + 7, y1 + 3, 40, 1.2); light(s1 - 14, y1, 18, .5); at('sh_tanhouse', s1 + 20, y1 + 17, yaw((-.2, -1)), .85)
     # the landing: a jetty from the bank, a storehouse, barrels, a lamp at its end
@@ -79,7 +80,7 @@ def mill():
     c = np.array((-510., -476.)); v = np.array((.45, -.893)); at('sh_mill', *c, yaw(v)); side = np.array((-v[1], v[0])); w = c + side * -6.9 * -1; a = yaw(side); at('sh_wheel', *w, a, 1.15, up=2.2, spin={'rpm': 5, 'up': 2.6}, keep=6); at('sh_wagon', *(c + v * 13 + side * 6), 120); at('sh_lantern', *(c + v * 11 - side * 3), a, 1.1)
     m = plan.find(-480, -520); folk(m, -13, 5, 'talk', 3, 5, 'around'); folk(m + 34, -9.2, 4, 'greet', 1.4, 4); lamp(m + 6, -7.2); lamp(m + 60, -7.0); put('sh_jack', m + 26, -7.0)
     run('sh_rail', m + 74, m + 116, -8.0, 6); run('sh_wall', 4060, 4420, 8.6, 5)
-    put('sh_redhouse', 4560, 24); lamp(4548, 7.0); run('sh_rail', 4640, 4860, -8.6, 6); put('sh_shock', 4730, 13); put('sh_shock', 4742, 17); put('sh_shock', 4752, 12.5); put('sh_shock', 4766, 16); put('sh_wagon', 4820, 11.5, 'along', 8)
+    put('sh_redhouse', 4560, 24); lamp(4548, 7.0); put('sh_whitehouse', 4704, 23, turn=-6); lamp(4690, 6.8); put('sh_pumpkins', 4712, 8.4, scale=1.3); run('sh_rail', 4640, 4860, -8.6, 6); put('sh_shock', 4730, 13); put('sh_shock', 4742, 17); put('sh_shock', 4752, 12.5); put('sh_shock', 4766, 16); put('sh_wagon', 4820, 11.5, 'along', 8)
 
 
 def village():
@@ -113,7 +114,7 @@ def chase():
     run('sh_broken', C + 60, C + 230, 8.8, 5); run('sh_wall', C + 300, C + 470, 9.0, 5); put('sh_gate', C + 250, 8.8); put('sh_wagon', C + 392, -12.5, 'along', 150, tilt=False); put('sh_jack', C + 398, -9.6); run('sh_wall', C + 480, C + 660, -9.6, 5); put('sh_ruin', C + 560, 24, turn=12)
     for i in range(26): put('sh_shock', C + 720 + (i % 9) * 17 + 5 * R.random(), -(13 + (i // 9) * 12 + 4 * R.random()), turn=360 * R.random(), scale=round(.95 + .3 * R.random(), 2))
     [run('sh_corn', C + 905, C + 1070, q, 6) for q in (-9.6, -11.6, -13.6, -15.6)]; put('sh_snag', C + 1150, 13.5, plan.at(C + 1120)); put('sh_boulders', C + 1205, -14.5, scale=1.2); put('sh_wallfaces', C + 1262, -9.6); put('sh_fallen', C + 1300, -15, 'along', 8); put('sh_boulders', C + 620, 13.5)
-    run('sh_rail', C + 700, C + 880, -9.4, 6); put('sh_scarecrow2', C + 806, -12, plan.at(C + 770), scale=1.75, keep=5); put('sh_signpost', C + 930, -7.4, 'along')
+    run('sh_rail', C + 700, C + 880, -9.4, 6); put('sh_scarecrow2', C + 806, -12, plan.at(C + 770), scale=1.75, keep=5); put('sh_signpost', C + 930, -7.4, 'along'); put('sh_ruin', C + 1112, -20, turn=10); put('sh_jack', C + 1106, -9.0, scale=1.3); put('sh_fallen', C + 780, 21, 'along', 12)
     pass; run('sh_wall', C + 1230, C + 1330, 8.8, 5); run('sh_wall', C + 1360, B - 190, 8.8, 5); run('sh_rail', B - 130, B - 26, 8.2, 6); lamp(B - 34, 5.6)
 
 
