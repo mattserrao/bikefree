@@ -1,4 +1,4 @@
-// The sun's shadows come in two maps: one for the first 50–60 m, one for the rest. The far one is drawn every other frame (S.every: every so many): nothing out there
+// The sun's shadows come in two maps: one for the first 50–60 m, one for the rest. The far one is drawn every eighth frame, or after 3 m (S.every: every so many): nothing out there
 // moves far enough in a sixtieth of a second to show it, and it holds as many triangles as the near one.
 import * as THREE from '../../vendor/three.js';
 

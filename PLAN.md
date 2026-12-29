@@ -4905,6 +4905,13 @@ Second route of the list. One session, no subagents. Scripts: `tools/london/` (g
 - **New, off unless a scene asks:** `iceBreaks`, `groundMesh.abreast` (no land through the walls of steep stacked legs), `iceTongues[].fineM`, `crackK`, `bandK`, `raceDay.kom[].arch: false`. Black-nosed sheep, marmots, broken granite and a cattle grid in `tools/furka/street_kit.py`.
 - Review 22/30 before its fixes, own score 27/30 after them. **Left:** the falling ice stands out little from the wall behind it, the brook at km 4.9 looks a bit flat, 1.2 km without anything large in the ride check (it does not count the walls).
 
+## v1.187.0 — lighter shadows on every route *(branch `perf-shade-test`, 29 Dec)*
+
+- **Far shadows** are drawn every 8th frame, or after 3 m ridden or a turn. Under a high sun no tree beyond 120 m is drawn into the near map: its shadow cannot reach it.
+- **Shadow settings** for the 40 routes that had none; towns keep their houses' far shadows.
+- **Road:** the hole-free carriageway on narrow roads and coarse verges too.
+- With v1.186.0, on an M4 Air (High, 1080p): Mont Ventoux's wood 31 → 24 ms, Stelvio 22 → 18, Avenue of the Giants 19 → 16; London, Denali and Sleepy Hollow 8-9 % faster.
+
 ## v1.186.0 — every route 6–12 % faster on a Mac *(branch `perf-routes-test`, 29 Dec)*
 
 - **Memory:** the picture and its glare take four bytes a pixel instead of eight; about 7 % of a frame, every route.
