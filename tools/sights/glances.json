@@ -15,15 +15,15 @@
   },
   {
    "name": "He cannot cross",
-   "fromM": 9485.4,
-   "toM": 9553.4,
-   "lat": 41.09059687,
-   "lon": -73.85787867,
+   "fromM": 9465.4,
+   "toM": 9559.4,
+   "lat": 41.09064986,
+   "lon": -73.85797351,
    "topM": 2,
    "maxDeg": 165,
    "backM": 1.5,
-   "wideDeg": -20,
-   "easeM": 24,
+   "wideDeg": -26,
+   "easeM": 26,
    "outM": 34
   }
  ],
