@@ -43,7 +43,7 @@ export async function renderRows() {
   if (me !== run) return;
   const list = stamps?.list || [], n = list.filter((c) => c.been).length, page = pageOf(list), { short, climbs } = rowRoutes(facts, rides);
   newest = page[0]?.been ? page[0].code : null;
-  const pass = !list.length ? '' : `<section class="h-sec" id="homePass" aria-label="Passport"><div class="h-top"><h2>${n ? 'Passport' : 'Fill your passport'}</h2><small>${n ? `${n} of ` : ''}${list.length} countries</small><button type="button" data-by="-1" aria-label="Back">${chev(0)}</button><button type="button" data-by="1" aria-label="More">${chev(1)}</button></div>
+  const pass = !list.length ? '' : `<section class="h-sec" id="homePass" aria-label="Passport"><div class="h-top"><h2>${n ? 'Passport' : 'Tour the World'}</h2><small>${n ? `${n} of ` : ''}${list.length} countries</small><button type="button" data-by="-1" aria-label="Back">${chev(0)}</button><button type="button" data-by="1" aria-label="More">${chev(1)}</button></div>
     <div class="h-book" id="homeBook"><div class="h-stamps">${page.map((c) => `<button type="button" data-stamp="${c.code}" aria-label="${escapeHtml(c.name)}${c.been ? ', ridden' : ''}">${stamps.svg(c)}</button>`).join('')}</div></div></section>`;
   const a = rowHtml('short', 'Under 30 minutes', short), html = (n ? pass + a : a + pass) + (rides.length >= NEW_RIDES ? rowHtml('climbs', 'Big climbs', climbs, true) : '');
   if (html === last) return;

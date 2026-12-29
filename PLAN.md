@@ -4907,7 +4907,7 @@ Second route of the list. One session, no subagents. Scripts: `tools/london/` (g
 
 ## v1.185.0 — a strip of stamps, the hour under Workouts *(branch `passport-strip-test`, 29 Dec)*
 
-- **The passport on home** is a strip of every country's stamp, the newest first, to swipe (a mouse too) or step through with its arrows, which go round; a stamp opens the book at its page. A new rider's heading: "Fill your passport".
+- **The passport on home** is a strip of every country's stamp, the newest first, to swipe (a mouse too) or step through with its arrows, which go round; a stamp opens the book at its page. A new rider's heading: "Tour the World".
 - **Workouts** ends with the velodrome's Hour record, started straight from its card.
 - **The velodrome has a picture** in the rows, the list and the preview.
 - **Fixed** on a phone: scrolling home, the header lay clear over the suggestion's words and button.

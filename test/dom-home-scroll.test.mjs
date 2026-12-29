@@ -14,7 +14,7 @@ const press = (b) => page.bike.ride.dispatchEvent(new CustomEvent('press', { det
 
 test('a new rider: something to ride first, then the empty passport; no long climbs', async () => {
   await page.until(() => $('homePass'), 6000, 'the passport');
-  assert.deepEqual([...$('homeRows').querySelectorAll('h2')].map((h) => h.textContent), ['Under 30 minutes', 'Fill your passport']);
+  assert.deepEqual([...$('homeRows').querySelectorAll('h2')].map((h) => h.textContent), ['Under 30 minutes', 'Tour the World']);
   assert.equal($('homeBook').querySelectorAll('.p-stamp.blank').length, 40, 'every country');
   assert.match($('homeBook').querySelector('button').textContent, /UNITED STATES/);
   const c = $('homeRows').querySelector('.h-card'); c.click();
