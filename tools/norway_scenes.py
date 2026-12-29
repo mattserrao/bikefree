@@ -111,6 +111,7 @@ def path(rid, way, G, piece=8.0, s=-1):
 
 # ====================================================================================== the Atlantic Road
 def atlantic():
+    import japan_scenes; FIRST = japan_scenes.FIRST['atlantic'] = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'atlantic/first.gpx')      # [second round, 28 Dec 2026] built on the first line, then taken over by tools/atlantic/second.py
     END = (len(line('atlantic')) - 1) * 10; FIN = END - 60; R = random.Random(111); HUS, FAR, SKO, VEV, ISL, STO0, STO1, MEM = 2850, 7020, 11060, 16020, 16800, 19450, 19720, 19970
     S = base('atlantic', 'The Atlantic Road', 'Møre og Romsdal, Norway',
              'Out to where the land breaks up. From the farms and fishing beaches of Hustadvika the road strikes out over the sea, hopping from skerry to skerry on one bridge after another, until the great bent one, Storseisundet, throws you up at the sky and drops you round a corner into the wind. A gale is going through, the sun is under the cloud, and the whole Norwegian Sea is coming in.', 11101, ['models/norge/atlanter.json'])
@@ -184,9 +185,9 @@ def atlantic():
     S['finishView'] = {**FINISH_VIEW, 'coastM': 24, 'bearingDeg': 285, 'side': 'left', 'pushM': 10, 'liftM': 12, 'pitchDeg': -1, 'arcM': 8, 'arcUpM': 5}
     S['preview'] = {'positionM': 19300, 'camera': 'chase'}
     # [atlantic treatment, 23 Dec 2026] each part has a file of its own: tools/atlantic/<part>.py apply(S, api)
-    import importlib; from sea_slope import Way; api = dict(END=END, FIN=FIN, way=Way('atlantic'), put=put, pinned=pinned, path=lambda way, G: path('atlantic', way, G), row=row)
+    import importlib; from sea_slope import Way; api = dict(END=END, FIN=FIN, way=Way('atlantic', FIRST), put=put, pinned=pinned, path=lambda way, G: path('atlantic', way, G), row=row)
     for part in ('light', 'bridge', 'shore', 'fields'): importlib.import_module(f'atlantic.{part}').apply(S, api)
-    return S
+    del japan_scenes.FIRST['atlantic']; importlib.import_module('atlantic.second').apply(S, api); return S
 
 
 # ====================================================================================== Trollstigen

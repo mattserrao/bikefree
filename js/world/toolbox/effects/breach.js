@@ -1,7 +1,7 @@
 // A whale that throws itself out of the sea beside the road as you come by: up at a slant, a turn onto its side, down in a wall of white water; then its breath, and again. [chapmans treatment, 24 Dec 2026]
 //
 //   scene "breach": [{ "asset": a kit's model lying level, its head to −z, its middle at 0, 0, 0, "atM": metres along the road, "right": metres right of it (− left), "headDeg": compass way it leaps, "scale", "highM": how high its middle rises over the water, 7,
-//     "fromM", "toM": the clock starts when the ride passes fromM (its first leap "firstS" seconds later, 1.5), and there is nothing outside them, "airS": seconds from water to water, 2.7, "restM": between two leaps it lies at the surface, its back this high out of it (left out: it stays under), "everyS": from one leap to the next, 11, "splashM": how high the water goes, 13 }]
+//     "fromM", "toM": the clock starts when the ride passes fromM (its first leap "firstS" seconds later, 1.5), and there is nothing outside them, "airS": seconds from water to water, 2.7, "restM": between two leaps it lies at the surface, its back this high out of it (left out: it stays under), "everyS": from one leap to the next, 11, "splashM": how high the water goes, 13, "form": "shatter": torn water, not soft puffs [atlantic, second round] }]
 //   const B = new Breach(parent, list, { frameAt, kits, whereAt: ({ x, z }) => metres or null, low })      B.tick(dt, eye) · B.dispose()
 // Two draws for each, only between fromM and toM. The white water is effects/swell-bursts.js on the whale's own clock.
 import * as THREE from '../../../../vendor/three.js';
@@ -13,7 +13,7 @@ export function leapAt(t, high = 7, up = UP) { const u = Math.max(0, Math.min(1,
 /** the same whale resting: it rises after its fall, rolls with the swell, and dives before the next leap; clearM: its back over the water        pure */
 export function restAt(t, T, up, clearM, size = 1) { const a = (t - up) / (T - up), k = ease(Math.max(0, Math.min(1, (a - .12) / .2))) * (1 - ease(Math.max(0, (a - .86) / .14))); return { show: a > .08, y: clearM - 2.1 * size - 4 * (1 - k) + .35 * Math.sin(t * 1.1) * k, go: 7 + 9 * a, pitch: -.10 + .06 * Math.sin(t * .9) - .55 * (1 - k) * (a > .5 ? 1 : 0), roll: .10 * Math.sin(t * .7) }; }
 /** its bursts on one clock of T seconds: out of the water, down on its side (two), its breath        pure */
-export const burstsOf = (q) => { const T = q.everyS || 11, H = q.splashM || 13, UP = q.airS || 2.7, at = (s) => 1 - s / T; return [[.35, H * .42, 7, 34, 2.6], [UP - .55, H, 15, 120, 4.2], [UP - .3, H * .55, 24, 90, 4.8], [UP + 4.4, 5.5, 1.6, 22, 1.8]].map(([s, highM, wideM, puffs, sizeM]) => ({ atM: q.atM, right: q.right, y: 0, everyS: T, phase: at(s), highM, wideM, puffs, sizeM, gust: [1.2, -.6] })); };
+export const burstsOf = (q) => { const T = q.everyS || 11, H = q.splashM || 13, UP = q.airS || 2.7, at = (s) => 1 - s / T; return [[.35, H * .42, 7, 34, 2.6], [UP - .55, H, 15, 120, 4.2], [UP - .3, H * .55, 24, 90, 4.8], [UP + 4.4, 5.5, 1.6, 22, 1.8]].map(([s, highM, wideM, puffs, sizeM]) => ({ atM: q.atM, right: q.right, y: 0, everyS: T, phase: at(s), highM, wideM, puffs, sizeM, gust: [1.2, -.6], ...(q.form ? { form: q.form } : {}) })); };
 
 export class Breach {
   constructor(parent, list, { frameAt, kits, whereAt, low = false }) {
