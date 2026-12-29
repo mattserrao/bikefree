@@ -26,20 +26,19 @@ function deviceStatus() {
   $('unsupported').hidden = hasBluetooth || !!trainer.demo;
   // [menu-simple 3] the header's chip: the trainer's state (and the other two, when paired)
   const others = [ride.connected ? 'bars' : null, hrStrap.connected ? `${hrStrap.bpm ?? '--'} bpm` : null].filter(Boolean);
-  $('devChipText').textContent = trainer.demo ? 'Demo trainer' : trainer.connected ? `${trainer.device?.name || 'Trainer'}${others.length ? ` · ${others.join(' · ')}` : ''}`
+  $('devChipText').textContent = trainer.demo ? 'Demo' : trainer.connected ? `${trainer.device?.name || 'Trainer'}${others.length ? ` · ${others.join(' · ')}` : ''}`
     : trainer.reconnecting ? 'Reconnecting…' : 'Pair trainer';
-  $('devChipDot').className = `dc-dot ${trainer.demo ? 'demo' : trainer.connected ? 'on' : trainer.reconnecting ? 'wait' : ''}`;
+  for (const [id, d] of [['dcTrainer', trainer], ['dcRide', ride], ['dcHr', hrStrap]]) $(id).className = `dc-i ${d === trainer && trainer.demo ? 'demo' : d.connected ? 'on' : d.reconnecting ? 'wait' : ''}`;   // ([home, 29 Dec 2026] an icon each)
+  $('devChip').title = $('devChipText').textContent; $('devChip').setAttribute('aria-label', `Devices: ${$('devChipText').textContent}`);
   $('devChip').classList.toggle('demo-on', !!trainer.demo);
   // [1.6.2] (review) until a trainer's paired: the home's Devices card near the top on a phone, the header's chip says "Pair"
   document.body.classList.toggle('trainer-on', !!(trainer.connected || trainer.demo));   // ([home, 14 Dec] the chip shows off the home screen while the demo's on)
   renderStart();
   document.dispatchEvent(new (document.defaultView?.CustomEvent || CustomEvent)('bf:devices'));   // ([home, 14 Dec] the Races view's Start button)
 }
-/** [home, 14 Dec] the pairing card lives on the home screen (always open): the chip and "Pair your trainer" bring it into view
- *  (js/app/home.js switches to the home screen first). */
-function showDevices() {
-  requestAnimationFrame(() => $('devicesSec').scrollIntoView({ block: 'nearest', behavior: 'smooth' }));
-}
+/** [home, 29 Dec 2026] The devices are a dialog, from the header's chip on every screen. */
+function showDevices() { if (!$('devDlg').open) $('devDlg').showModal(); }
+$('devDlg').addEventListener('click', (e) => { if (e.target === $('devDlg') || e.target.closest('[data-close]')) $('devDlg').close(); });
 $('devChip').addEventListener('click', () => showDevices());
 // [1.6.2] (review: "Connect the trainer to start" was a dead grey button) a race's or a tour's Start while no trainer is
 // paired: [data-pair] — a tap pairs (Bluetooth's chooser), or, with no Bluetooth here, shows the Devices card (the demo)
@@ -49,10 +48,10 @@ document.addEventListener('click', (e) => {
   if (!b) return;
   e.preventDefault(); e.stopImmediatePropagation();
   if (globalThis.navigator?.bluetooth && !trainer.demo) $('trainerBtn').click();
-  else { $('homeLink').click(); showDevices(); }
+  else showDevices();
 }, true);
 // (the Start button's note: "Pair your trainer" opens the row)
-document.addEventListener('click', (e) => { if (e.target.closest('#pairFromMenu')) { $('homeLink').click(); showDevices(); } });
+document.addEventListener('click', (e) => { if (e.target.closest('#pairFromMenu')) showDevices(); });
 for (const d of [trainer, ride, hrStrap]) d.addEventListener('status', deviceStatus);
 
 async function toggleDevice(dev, connectFn, name) {

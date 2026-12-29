@@ -12,18 +12,18 @@ const doc = page.window.document;
 after(() => page.restore());
 const change = (el, v) => { el.value = v; el.dispatchEvent(new page.window.Event('change', { bubbles: true })); };
 
-test('the profile card opens your profile; no Rides button; the last ride sits beside the rider kit', async () => {
+test('the rider page: Edit opens your profile; no Rides button in the header; the achievements beside the kit', async () => {
   assert.equal($('historyBtn'), null);
-  $('hpFacts').click();
+  $('profileBtn').click();
+  $('hpEdit').click();
   await page.until(() => $('profileDlg').open, 3000, 'the profile');
   $('profileDlg').close();
-  const order = [...$('hubKit').parentElement.children].map((c) => c.id);
-  assert.deepEqual(order, ['hubAch', 'hubLast', 'hubKit']);
+  assert.deepEqual([...$('hubKit').parentElement.children].map((c) => c.id), ['hubKit', 'hubAch']);
   assert.deepEqual(page.errors.map(String), []);
 });
 
 test('a flag as your icon: picked in the profile, saved, drawn in the avatars', async () => {
-  $('profileBtn').click();
+  $('profileBtn').click(); $('hpEdit').click();
   assert.equal($('pdIconNow').textContent, 'Initials');
   $('pdFlagPick').querySelector('[data-flag="IT"]').click();
   assert.ok($('pdAvatar').querySelector('svg'), 'the dialog shows it at once');
@@ -31,32 +31,25 @@ test('a flag as your icon: picked in the profile, saved, drawn in the avatars', 
   const f = $('profileDlg').querySelector('form');
   f.elements.pname.value = 'Flag Test';
   $('profileDlg').close('save');
-  await page.until(() => $('pAvatar').querySelector('svg') && $('hpAvatar').querySelector('svg'), 3000, 'the header and home avatars');
+  await page.until(() => $('pAvatar').querySelector('svg') && $('hpAvatar').querySelector('svg'), 3000, 'both avatars');
   assert.equal(page.bike.profiles.active.flag, 'IT');
   assert.ok($('pAvatar').classList.contains('has-flag'));
   assert.deepEqual(page.errors.map(String), []);
 });
 
-test('the last-ride card flips open into the recent rides; All rides opens the saved rides', async () => {
+test('the rider page: your rides, the newest first; All rides opens the saved rides', async () => {
   const store = await import('../js/store.js');
   const now = Date.now();
   for (let k = 0; k < 3; k++) {
     await store.saveRide({ id: `poli-${k}`, name: `Test ride ${k}`, mode: 'route', itemId: 'builtin-park-bigsur', startedAt: now - k * 864e5, profileId: page.bike.profiles.active.id,
       summary: { distanceM: 12000 + k * 1000, timerS: 1800, avgPower: 180, ascentM: 140, avgSpeed: 7 }, samples: [] });
   }
-  $('homeLink').click();
-  await page.until(() => !$('hubLast').hidden && /Recent rides/.test($('hubLast').textContent), 5000, 'the last ride');
-  $('hubLast').querySelector('.ls-name').click();
-  await page.until(() => doc.querySelector('.rr-flip'), 2000, 'flipped open');
-  const cards = doc.querySelectorAll('.rr-flip .rr-card');
-  assert.equal(cards.length, 3);
-  assert.match(cards[0].textContent, /Test ride 0/);
-  assert.match(cards[0].textContent, /avg W/);
-  assert.match(cards[0].textContent, /mph|km\/h/);
-  assert.ok(cards[0].querySelector('canvas.rr-map[data-trace="builtin-park-bigsur"]'), 'its route map');
-  $('rrAll').click();
+  $('homeLink').click(); $('profileBtn').click();
+  await page.until(() => $('ridesRow').querySelectorAll('.h-card').length === 3, 5000, 'the rides');
+  const c = $('ridesRow').querySelector('.h-card');
+  assert.match(c.textContent, /Test ride 0/); assert.match(c.textContent, /180 W/); assert.match(c.querySelector('img').getAttribute('src'), /bigsur/);
+  $('ridesAll').click();
   await page.until(() => $('history').open, 3000, 'the saved rides');
-  assert.equal(doc.querySelector('.rr-flip'), null);
   $('history').close();
   assert.deepEqual(page.errors.map(String), []);
 });

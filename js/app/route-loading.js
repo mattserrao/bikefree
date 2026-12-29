@@ -100,10 +100,13 @@ async function previewSelectedRoute() {
   $('routeOffline').hidden = !item?.park;
   if (!item) return;
   try {
-    previewRoute = await loadRouteItem(item);
+    const r = await loadRouteItem(item);
+    if (item.id !== selectedRouteId) return;   // (another picked while this one loaded: the slower one mustn't take its place)
+    previewRoute = r;
     // a network route not being ridden: show its plan, not the turns chosen on the last ride
     if (previewRoute.netRide && session.route !== previewRoute) previewRoute.netRide.reset();
   } catch (err) {
+    if (item.id !== selectedRouteId) return;
     previewRoute = null;
     log('app', `Could not load route: ${err.message}`, 'error');
     return;

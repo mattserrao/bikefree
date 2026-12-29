@@ -116,7 +116,7 @@ function renderHud() {
     if (tw != null) tick.style.left = `${Math.min(100, (tw / barMax()) * 100)}%`;
   }
   $('hPowerSub').hidden = tw == null;
-  if (tw != null) $('hPowerSub').textContent = `target ${tw} W`;
+  if (tw != null) $('hPowerSub').textContent = `target ${tw} W${session.workoutBias !== 1 ? ` · ${Math.round(session.workoutBias * 100)}%` : ''}`;
   $('hCad').textContent = Math.round(session.cadence);
   $('hHr').textContent = session.hr ?? '--';
 
@@ -130,6 +130,10 @@ function renderHud() {
   }
 
   // Top right: grade (coloured by steepness) and what's ahead — or the workout step.
+  // ([29 Dec 2026] owner: the box "feels too large; too much wasted space": one row on a computer, the grade and how far to
+  // go, its unit in the label as on the left. The first line is left out there where it says little: the next half mile is in the profile, a test's next step is its cool-down)
+  $('hRow1Box').classList.toggle('phone-only', !hour && !(session.inWorkout && !session.workoutDone && session.segment && !session.segment.ftpTest));
+  $('hRow3Box').classList.toggle('phone-only', session.inWorkout && !session.workoutDone && !session.segment?.ftpTest);   // (a workout's intensity: beside its target)
   if (session.inWorkout && !session.workoutDone && session.segment) {
     const w = session.workout, seg = session.segment;
     $('hGrade').textContent = fmtTime(seg.start + seg.duration - session.workoutT);
@@ -180,12 +184,12 @@ function renderHud() {
         // leaving it: the next junction)
         const up = r.netRide.upcoming(session.routePos), view = r.netRide.profileView(session.routePos), onPlan = view.lap;
         const toGo = onPlan ? view.to - session.routePos : up.distTo;
-        showRow(3, `${fmtDist(Math.max(0, toGo), 1)} ${distUnit()}`, onPlan ? 'lap to go' : `to ${up.node.name}`);
+        showRow(3, fmtDist(Math.max(0, toGo), 1), onPlan ? `${distUnit()} left in lap` : `${distUnit()} to ${up.node.name}`);
       } else if (thereBack && !toFinish && !toGoal) {
         const at = session.routePos, out = at < r.turnS;
-        showRow(3, `${fmtDist(Math.max(0, out ? r.turnS - at : r.total - at), 1)} ${distUnit()}`, out ? 'to the turn' : 'to the start');
-      } else showRow(3, `${fmtDist(Math.max(0, toGoal ? session.routeGoalM - session.routeRidden : session.routeLapToGo), 1)} ${distUnit()}`,
-        toFinish ? 'to the finish' : toGoal ? 'to your goal' : 'lap to go');
+        showRow(3, fmtDist(Math.max(0, out ? r.turnS - at : r.total - at), 1), `${distUnit()} to the ${out ? 'turn' : 'start'}`);
+      } else showRow(3, fmtDist(Math.max(0, toGoal ? session.routeGoalM - session.routeRidden : session.routeLapToGo), 1),
+        `${distUnit()} ${toFinish ? 'to go' : toGoal ? 'to your goal' : 'left in lap'}`);
     } else {
       showRow(1, session.inWorkout && session.workoutDone ? 'Done' : null, 'workout');
       showRow(2, null);

@@ -43,7 +43,7 @@ test('the account: "set up a profile on this device only" only for someone with 
 
 test('the sign-in line is a button; the profile\'s rides count opens the saved rides', async () => {
   assert.equal($('hpAcct').tagName, 'BUTTON');
-  $('profileBtn').click();
+  $('profileBtn').click(); $('hpEdit').click();
   await page.until(() => $('pdStats').firstElementChild, 3000, 'the stats');
   assert.equal($('pdStats').firstElementChild.getAttribute('role'), 'button');
   $('pdStats').firstElementChild.click();
@@ -62,7 +62,7 @@ test('achievements: one dropdown; the milestones in your units; no flags until o
   assert.match(text, /ft in all/, 'the climbs in feet');
   assert.doesNotMatch(text, /\d km\b/);
   $('achievements').close();
-  $('profileBtn').click();
+  $('profileBtn').click(); $('hpEdit').click();
   await page.until(() => $('pdFlags').hidden, 3000, 'no flags yet');
   $('profileDlg').close();
 });

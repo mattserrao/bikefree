@@ -14,6 +14,7 @@ import { xpSummaryHtml, currentAward } from './xp-ui.js';   // [features, 12 Dec
 import { showKitUnlocks } from './kit-ui.js';   // [rider kit, 13 Dec] kit this ride earns
 import { raceSummaryHtml } from './race-ui.js';
 import { practiceSummaryHtml } from './practice-ui.js';   // [1.6.0]   // [features, 12 Dec] the race's placings
+import { stampOf } from './passport-ui.js';   // [home, 29 Dec 2026]
 import { MAP_PICTURES, ridePositions, rideOnPicture, drawRideLine } from '../ride-map.js';
 
 // ---------- Ride summary / finishing ----------
@@ -88,6 +89,9 @@ function openSummary(title) {
   showKitUnlocks(currentAward(snap.summary.distanceM));
   renderFtpResult();
   renderRideMap(snap).catch(() => {});
+  // [home, 29 Dec 2026] the first ride in a country: its stamp lands here, then on the passport at home
+  let stamp = null; $('sumStamp').hidden = true;
+  stampOf(snap).then((s) => { stamp = s; if (s && $('summary').open) { $('sumStamp').innerHTML = s.svg; $('sumStamp').setAttribute('aria-label', `${s.name} stamp`); $('sumStamp').hidden = false; } }).catch(() => {});
   const dlg = $('summary');
   dlg.returnValue = '';
   dlg.onclose = async () => {
@@ -127,6 +131,7 @@ function openSummary(title) {
     rideFinished(v === 'download' ? 'download' : 'save', fitFilename(finished).replace(/\.fit$/i, ''));
     renderProfile();
     showSetup();
+    if (saved && stamp) { document.dispatchEvent(new (document.defaultView?.CustomEvent || CustomEvent)('bf:stamp', { detail: stamp.code })); (await import('./home.js')).setView('home'); }
   };
   dlg.showModal();
 }

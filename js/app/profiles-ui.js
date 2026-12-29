@@ -23,10 +23,8 @@ let rideCache = [];
 async function renderProfile() {
   rideCache = await store.listRides().catch(() => []);
   const p = profiles.active;
-  const st = profiles.stats(p.id, rideCache);
   paintAvatar($('pAvatar'), p, initials(p.name));
-  $('pName').textContent = p.name?.trim() ? p.name.trim() : 'Set up profile';
-  $('pStats').textContent = p.name?.trim() ? `${st.rides} ${st.rides === 1 ? 'ride' : 'rides'} · ${fmtDist(st.distanceM, st.distanceM < 16000 ? 1 : 0)} ${distUnit()}` : '';
+  $('profileBtn').title = p.name?.trim() || 'Your page';
   if ($('profileDlg').open) fillProfileStats();
   refreshXp(); renderAchFold();   // [features, 12 Dec] (this rider's level and achievements)
 }
@@ -82,7 +80,6 @@ function renderFlagPick() {
 }
 $('pdFlagPick').addEventListener('click', (e) => { const b = e.target.closest('[data-flag]'); if (!b) return; pickedFlag = b.dataset.flag; renderFlagPick(); });
 function openProfile() { renderProfile().then(fillProfile); fillProfile(); $('profileDlg').showModal(); }
-$('profileBtn').addEventListener('click', openProfile);
 
 function useActiveProfile() {
   settings.riderKg = profiles.active.weightKg;
@@ -119,4 +116,4 @@ $('profileDlg').addEventListener('close', () => {
   log('app', `Profile saved: ${riderName(profiles.active)}`, 'ok');
 });
 
-export { riderName, statFacts, renderProfile, useActiveProfile };
+export { openProfile, riderName, statFacts, renderProfile, useActiveProfile };

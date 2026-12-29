@@ -15,6 +15,7 @@ import { createLocalAdapter } from '../data/local-adapter.js';
 import { setDataStore } from '../data/index.js';
 import { createDeviceSync } from '../data/device-sync.js';
 import * as store from '../store.js';
+import { openProfile } from './profiles-ui.js';
 import { $, toast, log, escapeHtml, profiles, session } from './core.js';
 import { emailOf, remember } from './riders.js';   // [menu clean-up, 29 Dec 2026]
 
@@ -210,7 +211,7 @@ dlg?.addEventListener('close', () => {
   else if (JSON.stringify(saved) !== before) log('app', 'Online account settings saved: reload the page to use them', 'ok');
 });
 $('acctDlg')?.addEventListener('close', () => { $('acctDlgBody').innerHTML = ''; document.dispatchEvent(new Event('bf:account')); });
-$('acctDlgLocal')?.addEventListener('click', () => { $('acctDlg').close(); $('profileBtn')?.click(); });
+$('acctDlgLocal')?.addEventListener('click', () => { $('acctDlg').close(); openProfile(); });
 $('hpAcct')?.addEventListener('click', () => { if (A.config) openAccount(); });
 renderAccount();
 

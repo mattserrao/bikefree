@@ -4905,6 +4905,20 @@ Second route of the list. One session, no subagents. Scripts: `tools/london/` (g
 - **New, off unless a scene asks:** `iceBreaks`, `groundMesh.abreast` (no land through the walls of steep stacked legs), `iceTongues[].fineM`, `crackK`, `bandK`, `raceDay.kom[].arch: false`. Black-nosed sheep, marmots, broken granite and a cattle grid in `tools/furka/street_kit.py`.
 - Review 22/30 before its fixes, own score 27/30 after them. **Left:** the falling ice stands out little from the wall behind it, the brook at km 4.9 looks a bit flat, 1.2 km without anything large in the ride check (it does not count the walls).
 
+## v1.184.0 — a home that scrolls, a rider page, Workouts *(branch `home-scroll-test`, 29 Dec)*
+
+Built from the owner's clickable mock (project doc `claude/home-rider-page-mock-2026-12-29.md`). Down is more of the page, sideways another like this; never needed to scroll to ride.
+
+- **Home** (`js/app/today.js`, `js/app/home-rows.js`): today's ride fills the top, a still picture with a line saying why it is there; Routes, Races and Workouts in full view; then the passport and rows of routes. A new rider (under five rides) gets short, gentle suggestions, something to ride before the empty passport, and no "Big climbs".
+- **A route's card** (`js/app/route-card.js`): from today's picture and the rows; Ride goes straight onto the road, Options is the route's page.
+- **Rider page**, behind the avatar: kit, achievements, rides, Edit. **Devices** are a dialog from the header on every screen.
+- **Workouts** (`js/app/workouts-view.js`): by type, each with a suggested route; .zwo / .erg / .mrc files join by type.
+- **A first ride in a country**: its stamp lands on the finish, then first on the passport at home.
+- **The ride's top right box** on a computer: one row, half the size (250 x 77, was 252 x 157), the twin of the left one: the grade and how far to go; laps, workouts and the hour record add their own.
+- **From the bike** (`js/app/menu-keys.js`): the handlebars' arrows move, A presses, B goes back; the keyboard's arrows too. The ride's own keys no longer act while the menu is up.
+- **Fixed**: picking a second route while a slow one loaded could show, and start, the first.
+- **Pictures**: `tools/home_pictures.py` draws `routes/places/large/` (1600 x 900) for the routes home can suggest; not kept offline (the menu picture stands in).
+
 ## v1.183.0 — a landing page, quieter menus, handlebar and lap fixes *(branch `menu-clean-test`, 29 Dec)*
 
 The owner: "clean, clear design language which guides a user without directly stating". Rules: one main button a screen, say it once, nothing at zero, help only when something fails.

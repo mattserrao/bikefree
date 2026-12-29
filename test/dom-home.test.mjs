@@ -10,23 +10,18 @@ const { $ } = page;
 const doc = page.window.document;
 after(() => page.restore());
 
-test('the app opens on the home screen: you, your devices (the demo under them) and the three ways to ride', async () => {
+test('the app opens on the home screen: today\'s ride and the three ways to ride; devices, you and settings in the header', async () => {
   assert.equal($('setup').dataset.view, 'home');
-  assert.equal($('crumb').hidden, true);
-  assert.ok($('hub').contains($('devicesSec')), 'the pairing card on the home screen');
-  assert.equal($('devicesSec').hidden, false);
-  assert.ok($('hub').contains($('demoBtn')), 'the demo under the devices');
-  assert.equal(doc.querySelector('header #demoBtn'), null, 'not in the header');
-  assert.match($('demoLabel').textContent, /No trainer\? Ride the demo/);
-  assert.equal($('hub').contains($('hpAcct')), false, '[menu clean-up] the account is the landing page\'s and the profile\'s');
-  assert.deepEqual([...doc.querySelectorAll('.hub-mode')].map((b) => b.dataset.view), ['routes', 'races']);   // ([workouts on routes] Workouts is an option on a route)
-  assert.equal($('hubSettings'), null, '[menu tidy] no Settings card: it is in the header');
-  assert.match(doc.querySelector('.hub-mode[data-view="routes"] img').getAttribute('src'), /goingtothesun\.webp$/);
-  assert.match(doc.querySelector('.hub-mode[data-view="races"] img').getAttribute('src'), /picodeaguila\.webp$/);
-  assert.equal(doc.querySelector('.hub-mode small'), null, 'no line saying what Routes and Races are');
-  await page.until(() => /of \d+ earned/.test($('hubAchCount').textContent), 4000, 'the achievements count');
-  await page.until(() => /FTP/.test($('hpFacts').textContent), 4000, 'the facts');
-  assert.ok($('hubAch').hidden && $('hubKit').hidden && $('hpXp').hidden && $('hpFlags').hidden, 'a new rider: nothing at zero');
+  assert.ok($('crumb').hidden && $('backHome').hidden);
+  assert.ok($('devDlg').contains($('devicesSec')) && $('devDlg').contains($('demoBtn')), 'the devices, the demo under them, in their dialog');
+  $('devChip').click(); assert.ok($('devDlg').open); $('devDlg').close();
+  assert.match($('demoLabel').textContent, /^No trainer\? Ride the demo$/);
+  assert.deepEqual([...doc.querySelectorAll('.hub-mode')].map((b) => [b.dataset.view, b.textContent]), [['routes', 'Routes'], ['races', 'Races'], ['workouts', 'Workouts']]);
+  $('profileBtn').click();
+  assert.equal($('setup').dataset.view, 'rider');
+  await page.until(() => /of \d+ earned/.test($('hubAchCount').textContent) && /FTP/.test($('hpFacts').textContent), 4000, 'the rider page');
+  assert.ok($('hubAch').hidden && $('hpXp').hidden && $('hubRides').hidden && !$('hubKit').hidden, 'a new rider: the kit, nothing at zero');
+  $('backHome').click(); assert.equal($('setup').dataset.view, 'home');
   assert.deepEqual(page.errors.map(String), []);
 });
 
@@ -82,13 +77,6 @@ test('[france] Routes: the painted map on top, a row of cards a region; a card o
   assert.deepEqual(page.errors.map(String), []);
 });
 
-test('[1.0.1] the big cards\' live lines, and the demo without "(holds 15 mph)"', async () => {
-  await page.until(() => $('hmRoutesLive').textContent && $('hmRacesLive').textContent, 4000, 'the live lines');
-  assert.match($('hmRoutesLive').textContent, /^\d+ routes$/);
-  assert.match($('hmRacesLive').textContent, /^\d+ tours$|stage \d+ of/);
-  assert.equal(doc.querySelectorAll('.hub-mode[data-view="routes"] .hm-pics img').length, 4);
-  assert.doesNotMatch($('demoLabel').textContent, /mph/);
-});
 
 test('Endless is a card in Other, and it opens Endless', async () => {
   doc.querySelector('.hub-mode[data-view="routes"]').click();
@@ -127,17 +115,16 @@ test('[1.0.2] a short circuit raced in laps: Circuit de Kerbrume, 3 laps (its ca
   assert.deepEqual(page.errors.map(String), []);
 });
 
-test('[1.0.2] your last ride (its numbers; Ride it again picks its route)', async () => {
-  $('homeLink').click();
+test('a ride on the rider page: its numbers; a tap opens its route\'s card, Options the route', async () => {
   const route = page.loading.previewRoute;
-  await page.bike.store.saveRide({ id: 'r-last-test', startedAt: Date.now() - 3600e3, name: route.name, mode: 'route', itemId: route.itemId,
+  await page.bike.store.saveRide({ id: 'r-last-test', startedAt: Date.now() - 3600e3, name: route.name, mode: 'route', itemId: route.itemId, profileId: page.bike.profiles.active.id,
     summary: { distanceM: 18500, timerS: 2700, ascentM: 420, avgPower: 205 }, samples: [], events: [], laps: [] });
-  doc.querySelector('.hub-mode[data-view="routes"]').click();
-  $('homeLink').click();
-  await page.until(() => !$('hubLast').hidden, 4000, 'the last ride');
-  assert.match($('hubLast').textContent, new RegExp(route.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
-  assert.match($('hubLast').textContent, /205\s*avg W/);
-  $('lsAgain').click();
+  $('homeLink').click(); $('profileBtn').click();
+  await page.until(() => !$('hubRides').hidden, 4000, 'the rides');
+  assert.match($('ridesRow').textContent, new RegExp(route.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))); assert.match($('ridesRow').textContent, /205 W/);
+  $('ridesRow').querySelector('.h-card').click();
+  await page.until(() => $('routeDlg').open, 2000, 'the card');
+  $('routeDlg').querySelector('[data-card-more]').click();
   await page.until(() => $('setup').dataset.view === 'routes' && !$('pvAside').classList.contains('is-empty'), 4000, 'its route picked on Routes');
   assert.equal(page.loading.previewRoute, route);
   $('homeLink').click();

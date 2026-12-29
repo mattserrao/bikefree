@@ -487,6 +487,7 @@ export class Session extends EventTarget {
   }
 
   _onPress(name) {
+    if (this.menuUp?.()) return;   // (the menu's: js/app/menu-keys.js)
     const dir = shiftDirection(name, !!this.settings.leftShiftsBoth);
     if (dir) return this.shift(dir);
     // [home, 14 Dec] a team race: B attack, Z sit in, ▲ pull, ▼ chase (your team's calls: js/app/race-ui.js raceCall) — ▼ takes

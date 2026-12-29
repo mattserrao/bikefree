@@ -27,7 +27,11 @@ import './app/ach-toast.js';   // [1.4.0] achievement cards
 import './app/velo-choice.js';   // [1.5.0] the velodrome's pick
 import './app/velodrome-ui.js';   // [1.5.0] the velodrome's laps, events, records, calls
 import './app/tours-ui.js';     // [home, 14 Dec] stage races (PR B)
-import './app/today.js';   // [1.26.0] Today's ride: the home screen's three cards
+import './app/today.js';   // [1.26.0] Today's ride: the top of the home screen
+import './app/route-card.js';   // [home, 29 Dec 2026] a route on a card, and straight onto the road
+import './app/home-rows.js';   // [home, 29 Dec 2026] the passport and the rows of routes
+import './app/workouts-view.js';   // [home, 29 Dec 2026] the Workouts page
+import './app/menu-keys.js';   // [home, 29 Dec 2026] the menu from the handlebars and the arrow keys
 import './app/preview.js';
 import './app/city-panel.js';
 import './app/route-loading.js';

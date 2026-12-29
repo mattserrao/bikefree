@@ -330,7 +330,7 @@ function rightSilent() {
 }
 $('hAlert').addEventListener('click', () => ride.retry());
 document.addEventListener('keydown', (e) => {
-  if (e.target.closest('input, select, textarea') || document.querySelector('dialog[open]')) return;
+  if (!onRideScreen || e.target.closest('input, select, textarea') || document.querySelector('dialog[open]')) return;   // (the menu's keys: js/app/menu-keys.js)
   const k = e.key;
   if (k === 'ArrowRight' || k === '=' || k === ']') { session.shift(+1); rightSilent(); }
   else if (k === 'ArrowLeft' || k === '-' || k === '[') session.shift(-1);

@@ -81,18 +81,14 @@ function renderContinue() {
 }
 /** [1.0.2] (owner: "If you have an active tour, it should be on the main page to resume on your next ride") "Today's ride", the
  *  tour's card: the stage's picture, its profile, where you stand, and one click to ride it. */
-export function tourSlide() {
+export function tourSlide({ img, say }) {
   const n = tourNow();
   if (!n) return '';
-  const { t, st, info, gap, mine, wear } = n, img = stageImage(st) || tourImage(TOUR_BY_ID[t.id] || t);
-  return `${img ? `<img class="td-img" src="${escapeHtml(img)}" alt="">` : '<span class="td-img td-noimg" aria-hidden="true"></span>'}<div class="td-body">
-    <small class="td-k"><span>Today's ride · </span>${t.stage ? 'Continue' : 'Start'} ${escapeHtml(t.name)}</small>
-    <b class="td-t">Stage ${t.stage + 1} of ${t.stages.length} · ${escapeHtml(info.name)}</b>
-    <small class="td-s">${info.km != null ? `${fmtDist(info.km * 1000, 1)} ${distUnit()}` : ''}${info.climb != null ? ` · ${fmtElev(info.climb).toLocaleString()} ${elevUnit()} climbing` : ''}${gap}${wear}</small>
-    <svg class="td-prof" id="tdProf" viewBox="0 0 400 60" preserveAspectRatio="none" aria-hidden="true"></svg>
-    <div class="td-acts"><button type="button" class="primary" data-tour-go ${trainer.connected ? '' : 'data-pair'}>${trainer.connected ? `Ride stage ${t.stage + 1}` : 'Pair<span> your trainer</span> to ride'}</button>
-      <span class="hc-j">${mine.map(jerseySvg).join('')}</span>
-      <button type="button" class="link" data-tour-view>Standings</button></div></div>`;
+  const { t, st, info } = n;
+  return `${img(stageImage(st) || tourImage(TOUR_BY_ID[t.id] || t))}<svg class="td-prof" id="tdProf" viewBox="0 0 400 60" preserveAspectRatio="none" aria-hidden="true"></svg>
+    <button type="button" class="td-open" data-tour-view aria-label="${escapeHtml(t.name)}"></button>
+    ${say(`Next in ${escapeHtml(t.name)}, ${t.stage + 1} of ${t.stages.length}`, escapeHtml(info.name), `${info.km != null ? `<span>${fmtDist(info.km * 1000, 1)} ${distUnit()}</span>` : ''}${info.climb != null ? `<span>${fmtElev(info.climb).toLocaleString()} ${elevUnit()}</span>` : ''}`,
+    `<button type="button" class="go" data-tour-go ${trainer.connected ? '' : 'data-pair'}>${trainer.connected ? 'Ride' : 'Pair trainer'}</button>`)}`;
 }
 export function drawTourSlide() { const n = tourNow(); if (n) drawStageProfile(n.st, n.info); }
 /** How many times you've finished a tour. */
