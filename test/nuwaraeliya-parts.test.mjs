@@ -28,6 +28,6 @@ test('the falls, the factory, the hill club; no block of flats; every model and 
 });
 test('no other route has them unless it asks', () => {
   assert.ok(SCENE_FIELDS.teaPickers && ['path', 'keep', 'bridge'].every((k) => SCENE_FIELDS.linesideTrain.keys.includes(k)));
-  for (const f of readdirSync(url('routes/scenes/'))) if (/^[a-z0-9]+\.json$/.test(f) && f !== 'nuwaraeliya.json') { const q = JSON.parse(text(`routes/scenes/${f}`)); assert.ok(!q.teaPickers && !(f !== 'hardknott.json' && q.linesideTrain?.path), f); }
+  for (const f of readdirSync(url('routes/scenes/'))) if (/^[a-z0-9]+\.json$/.test(f) && f !== 'nuwaraeliya.json') { const q = JSON.parse(text(`routes/scenes/${f}`)); assert.ok(!q.teaPickers && !(f !== 'hardknott.json' && f !== 'sleepyhollow.json' && q.linesideTrain?.path), f); }
   for (const [id, r] of Object.entries(ENGINE_ROUTES)) if (id !== 'nuwaraeliya') assert.ok(!r.under?.more?.includes('cliptea') && !Object.values(r.trees || {}).includes('kudaella'), id);
 });

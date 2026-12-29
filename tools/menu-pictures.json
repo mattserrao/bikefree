@@ -110,6 +110,7 @@
  "nuwaraeliya": "engine:s=8580",
  "buttevalley": "engine:s=11980,eye=11980/2/2.4,at=12050/-22/14,fov=55",
  "kanab": "11780",
+ "sleepyhollow": "engine:s=8080,eye=8088/-5.4/1.2,at=8082/-2.4/2.1,fov=50",
  "eriecanal": "engine:s=2660",
  "skaneateles": "engine:s=20600",
  "kotor": "engine:s=9900"

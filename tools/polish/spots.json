@@ -3359,6 +3359,44 @@
 "why": "finish"
 }
 ],
+"sleepyhollow": [
+{
+"atM": 60,
+"why": "start"
+},
+{
+"atM": 1040,
+"why": "a sight"
+},
+{
+"atM": 2120,
+"why": "a sight"
+},
+{
+"atM": 4110,
+"why": "a sight"
+},
+{
+"atM": 6320,
+"why": "a sight"
+},
+{
+"atM": 8080,
+"why": "a sight"
+},
+{
+"atM": 9420,
+"why": "a sight"
+},
+{
+"atM": 10480,
+"why": "a sight"
+},
+{
+"atM": 11850,
+"why": "finish"
+}
+],
 "snaefell": [
 {
 "atM": 60,
