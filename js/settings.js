@@ -16,6 +16,7 @@ export const DEFAULT_SETTINGS = {
   cobbleShake: false,     // [5 Dec, Kerbrume] the camera shakes a little on cobbles, setts and pavé (off by default)
   // [1.32.0] sound (js/sound.js): all of it; the menu's music and the events' sounds, each on or off with its volume (0–100)
   sound: true, menuMusic: true, menuMusicVol: 60, eventSounds: true, eventVol: 70,
+  hallSound: true, hallVol: 70, commentary: true, commentaryVol: 80,   // [hour sound] the Hour record's crowd and its commentators (js/app/hall-sound-ui.js)
   kmMarkers: true,        // [11 Dec] a message as you pass a climb's km marker ("PIC DES BRUMES · 3 km to the top · 8.2 %")
   startGear: 12,
   ftp: 200,               // watts, for % FTP workouts
@@ -46,7 +47,7 @@ export const DEFAULT_SETTINGS = {
 const NUMERIC = {
   riderKg: [20, 300], bikeKg: [1, 100], difficulty: [50, 150], hillFeel: [0, 100], realRatio: [0, 6],
   startGear: [1, 24, true], ftp: [30, 2000, true],
-  menuMusicVol: [0, 100, true], eventVol: [0, 100, true],
+  menuMusicVol: [0, 100, true], eventVol: [0, 100, true], hallVol: [0, 100, true], commentaryVol: [0, 100, true],
 };
 /** Coerce and clamp the numeric settings in place (see NUMERIC). @returns the same object */
 export function sanitizeSettings(s) {

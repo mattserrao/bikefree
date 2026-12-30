@@ -104,11 +104,19 @@ function hourTick(t) {
     if (e.id === 'call') {
       const last = e.s === HOUR.calls.at(-1)[0];
       call(last ? e.text : `${e.text} · ${e.gapM != null ? gapText(e.gapM) : dist(hour.m)}`, last ? 6 : 8, e.gapM < 0 ? '#ffcf3a' : '#7cf08f', true);
-      if (last) { world?.ringBell?.(); sound.cue('lap'); }
+      if (last) { world?.ringBell?.(); if (!velo.hallBell) sound.cue('lap'); }
     } else if (e.id === 'past') { call('Past your best hour!', 8, '#7cf08f', true); world?.cheer?.(); sound.cue('best'); }
     else if (e.id === 'over') { session.clockRuns = false; finishEvent(hour.score()); }
   }
   velo.hour = { clock: clockText(HOUR.s - t), count: countOf(t), done: ev.done, projM: ev.done ? hour.score() : hour.projected(), gapM: hour.gapM(), bestM: hour.best?.m ?? null, lap: lapNow() };
+}
+/** [hour sound] The hour as the sound follows it (js/app/hall-sound-ui.js), or null: { line (waiting for GO), t, pos and total (route metres round the lap), v, watts, gapM, moving, over, record }. */
+export function hourNow() {
+  if (!active()) return null;
+  const at = { pos: riderPos(), total: total(), v: session.speedMps || 0, watts: session.power1s || 0, moving: !!session.running && (session.speedMps || 0) > .5 };
+  if (session.standing) return { ...at, line: true, t: 0, gapM: null, over: false };
+  if (!hour || !ev) return null;
+  return { ...at, line: false, t: session.clockRuns ? clock() - ev.t0 : hour.t, gapM: hour.gapM(), over: ev.done, record: !!ev.record };
 }
 session.addEventListener('standStart', () => { if (active()) sound.cue('countdown', { now: true, from: 0 }); });
 
