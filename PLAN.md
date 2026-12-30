@@ -4905,6 +4905,15 @@ Second route of the list. One session, no subagents. Scripts: `tools/london/` (g
 - **New, off unless a scene asks:** `iceBreaks`, `groundMesh.abreast` (no land through the walls of steep stacked legs), `iceTongues[].fineM`, `crackK`, `bandK`, `raceDay.kom[].arch: false`. Black-nosed sheep, marmots, broken granite and a cattle grid in `tools/furka/street_kit.py`.
 - Review 22/30 before its fixes, own score 27/30 after them. **Left:** the falling ice stands out little from the wall behind it, the brook at km 4.9 looks a bit flat, 1.2 km without anything large in the ride check (it does not count the walls).
 
+## v1.195.0 — light routes spend their spare time on the picture *(branch `fidelity-budget-test`, 30 Dec)*
+
+- **Sharper picture** (`sharp`, `js/engine/sharp.js`): 100 % means at most 1920 × 1080's pixels, half of what a MacBook Air's screen has. Tokyo draws 1.2 times as many, London 1.4, Pittsburgh 1.15, the velodrome 1.35 (broadcast picture off). High only, only at 100 %; let go for the rest of the ride if frames come late for four seconds.
+- **Tokyo:** the wet road mirrors the real street (`cityBlocks.mirror.view`): fronts, signs, blossom. Two garden ponds with lanterns, boats and petals at km 3.3-3.4 right and 3.7-4.0 left (`tools/tokyo/ponds.py`, `garden.py`).
+- **London:** terraced gardens and steps below St Paul's (`tools/london/garden_kit.py`), clean pale paving between the houses in place of dark ground with green squares (`ground.pave`).
+- **Velodrome:** creased clothes near by, telephones and small flags in the crowd's hands.
+- **Every engine route:** hollows no longer darken what shines or stands in full sun. **Night glow** on Las Vegas, Monaco and Guanajuato.
+- M4 Air, High, 1080p, main against this: Tokyo 9.7 → 10.5 ms and 10.1 → 10.3, London 9.0 → 9.2, velodrome (broadcast) 8.7 → 8.8, Las Vegas 9.3 → 9.4; with the sharper picture about 12 ms on Tokyo and London. Not checked: motion by eye, a real phone, a full race.
+
 ## v1.194.0 — fans and animation *(branch `fans-animation-test`, 30 Dec)*
 
 *Fourth round (30 Dec, the rider's body; owner: height, gender and hair from the profile, "keep this simple", no weight):*
