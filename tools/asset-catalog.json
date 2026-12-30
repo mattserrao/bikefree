@@ -4,7 +4,7 @@
  "counts": {
   "models": 11805,
   "textures": 83,
-  "kits": 492
+  "kits": 493
  },
  "models": [
   {
@@ -170703,6 +170703,16 @@
     "CoastLife"
    ],
    "desc": "Toolbox: coast life kit, the default \"life\" on real-coast scenes (or \"life\": { \"kit\": \"coast\" }).",
+   "mapOwned": false
+  },
+  {
+   "module": "life/company.js",
+   "folder": "life",
+   "exports": [
+    "COMPANY",
+    "Company"
+   ],
+   "desc": "The riders who share the road when no race is on (a scene's \"company\": how many). [small updates, 29 Dec 2026] (owner: a \"mix of",
    "mapOwned": false
   },
   {
