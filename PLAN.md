@@ -4907,6 +4907,12 @@ Second route of the list. One session, no subagents. Scripts: `tools/london/` (g
 
 ## v1.194.0 — fans and animation *(branch `fans-animation-test`, 30 Dec)*
 
+*Second round (30 Dec, owner: "Work on 1, 2, 4 and 5. No noise for now for maps outside of velodrome"):*
+- **Fans all along** (`js/engine/fan-spots.js`): a few at a bend every 200–450 m, some with a camper, chairs and a parasol (`camps.js`); a wild corner every 5 km. Only people within some 500 m are looked at each frame.
+- **Wild moments everywhere:** at each wild corner the first row steps into the road and opens, and some run with him: along a climb, a short dash on the flat. Runners' feet follow the metres they run.
+- **Bodies:** arms are one skin that bends at the elbow and grows out of the shoulder (no ball joints); eight figures, each with his own belly, waist and shoulders; children's heads are bigger; collars, cuffs and hems, checks, dots, jerseys with a zip, open shirts, sashes, badges; socks.
+- **Local dress:** two or three outfits a country, Monaco and Hetch Hetchy too. Egypt and Monaco have their flags. In towns the new groups stand on the pavement that is really laid.
+
 *After our own review (30 Dec):* the fans cheer the others of a race and of the road too, each as the nearest comes past (`rideSpot.pack`); they dress for the warmth at their own height (`js/engine/fan-dress.js`) and one in seven as people dress in the country, with costumes chosen by country; who steps in or out walks there, on ground at the road's height; the camera on a win is shorter, stays over the road, drops riders who stand in it, and the finish view waits for it.
 
 - **Riders round you** lean into bends as you do (race, company, road riders, ghost), turn their own cadence by the hill (`toolbox/core/pedal.js`; it was made up, and the far figures' legs followed the road's speed), roll with still legs downhill, and now and then look back, drink, shake a hand out or flick an elbow. The first bot home raises his arms.

@@ -4,6 +4,7 @@ import * as THREE from '../../vendor/three.js';
 import { lit, G } from './lit.js';
 import { splitInstances, nearOnly } from './split.js';
 import { makeFans } from './fans.js';
+import { campers } from './camps.js';
 
 const rng = (s) => () => { s |= 0; s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 const V = (x, y, z) => new THREE.Vector3(x, y, z), FONT = '-apple-system, "Segoe UI", Inter, Roboto, system-ui, sans-serif';
@@ -54,7 +55,7 @@ export function makeRace(land, course, race) {
     const g = new THREE.BoxGeometry(2.40, .98, .035, 1, 1, 1), m = at(p, y + .60, p.a + (side > 0 ? -Math.PI / 2 : Math.PI / 2)); m.multiply(new THREE.Matrix4().makeRotationX(-Math.asin(p.grade) * 0 - .06)); kit(s).add(g, m, `b${(k * 7 + (r() < .12 ? 1 : 0)) % nBoards}`); feet.push([p, y, side]); } }
   const M = new THREE.Matrix4(), post = new THREE.InstancedMesh(new THREE.CylinderGeometry(.022, .022, 1.12, 7), steel, feet.length * 2), foot = new THREE.InstancedMesh(new THREE.BoxGeometry(.62, .025, .07), steel, feet.length * 2), rail = new THREE.InstancedMesh(new THREE.CylinderGeometry(.024, .024, 2.42, 7).rotateX(Math.PI / 2), steel, feet.length);
   feet.forEach(([p, y], i) => { for (const e of [-1, 1]) { post.setMatrixAt(i * 2 + (e > 0 ? 1 : 0), at(p, y + .56, p.a, 0, e * 1.17)); foot.setMatrixAt(i * 2 + (e > 0 ? 1 : 0), at(p, y + .02, p.a, 0, e * 1.0)); } rail.setMatrixAt(i, at(p, y + 1.115)); });
-  const far = [], kits = [];
+  const far = [], kits = [], camps = [];
   for (const m of [post, foot, rail]) { m.castShadow = m.receiveShadow = true; m.name = 'Barrier frames'; if (!m.count) continue; const parts = splitInstances(m, 240); m.dispose(); for (const q of parts) { q.castShadow = m === post; out.add(q); far.push(q); } }
   // gantries
   const gantry = (s, beam, col) => { const p = place(s, 0), K = kit(s), y = p.y; for (const e of [-1, 1]) { const q = place(s, e * 5.05), g0 = Math.min(land.heightAt(q.x, q.z), y) - .3; K.add(new THREE.CapsuleGeometry(.36, 5.9 + y - g0, 6, 18), at(q, (y + 5.9 + g0) / 2 + .1, p.a), col); K.add(new THREE.CylinderGeometry(.62, .66, .5, 20), at(q, g0 + .45, p.a), 'white'); } K.add(new THREE.BoxGeometry(11.1, 1.42, .55), at(p, y + 6.05, p.a + Math.PI), beam); K.add(new THREE.CapsuleGeometry(.17, 11.0, 4, 12).rotateZ(Math.PI / 2), at(p, y + 6.82, p.a), 'white'); K.add(new THREE.CapsuleGeometry(.12, 11.0, 4, 12).rotateZ(Math.PI / 2), at(p, y + 5.30, p.a), col); };
@@ -70,8 +71,9 @@ export function makeRace(land, course, race) {
   for (const [s, d, c] of R.tents) { const p = place(s, d), y = land.heightAt(p.x, p.z), w = 2.3, H = 2.5, K = kit(s), P = [], I = [], U = []; const ring = [[w, H], [w * .62, H + .55], [w * .25, H + 1.35], [.04, H + 2.2]]; ring.forEach(([q, h]) => { for (let k = 0; k <= 32; k++) { const a = (k / 32) * 6.28318 + Math.PI / 4, m = Math.max(Math.abs(Math.cos(a)), Math.abs(Math.sin(a))), e = q > 1 ? 1 / m : 1 + (1 / m - 1) * q / w; P.push(Math.cos(a) * q * e, h, Math.sin(a) * q * e); U.push(.5, .5); } }); for (let j = 0; j < 3; j++) for (let k = 0; k < 32; k++) { const q = j * 33 + k; I.push(q, q + 33, q + 1, q + 1, q + 33, q + 34); }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(I); g.computeVertexNormals(); K.add(g, at(p, y), c); K.add(new THREE.BoxGeometry(w * 2.02, .28, w * 2.02), at(p, y + H - .1), c); for (const a of [-1, 1]) for (const b of [-1, 1]) K.add(new THREE.CylinderGeometry(.05, .05, H + .4, 8), at(p, y + H / 2 - .2, p.a, a * w * .97, b * w * .97), 'white'); K.add(new THREE.BoxGeometry(3.2, .9, .7), at(p, y + .45, p.a, 1.2, 0), 'b0'); }
   for (const [k, K] of chunks) if (K.p.length) { const q = K.mesh(cloth, `Race kit ${k}`); out.add(q); kits.push(q); }
+  if (R.camps?.length) for (const m of campers(R.camps, place, land)) { out.add(m); camps.push(m); }
   if (R.paint.length) out.add(roadPaint()); const crowd = makeFans(land, course, R, { place, sheet: { map: uMap, at: SHEET } }); out.add(crowd.group);
-  return { group: out, update(cam, fwd, tan) { nearOnly(far, cam, 170); nearOnly(kits, cam, 900); crowd.update(cam, fwd, tan); }, share: crowd.share, close: crowd.close, fans: crowd, dispose() { map.dispose(); crowd.close?.crowd.dispose(); } };
+  return { group: out, update(cam, fwd, tan) { nearOnly(far, cam, 170); nearOnly(kits, cam, 900); nearOnly(camps, cam, 420); crowd.update(cam, fwd, tan); }, share: crowd.share, close: crowd.close, fans: crowd, dispose() { map.dispose(); crowd.close?.crowd.dispose(); } };
 }
 function roadPaint() {
   const many = R.words.length > 4 ? 2 : 1, [c, x] = canvas(1024 * many, 1024), g = new THREE.BufferGeometry(), P = [], N = [], U = [], I = []; x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle';
