@@ -13,7 +13,7 @@ test('the rider\'s emotes: each defined, the arms only when it\'s safe (not spri
   for (const it of EMOTE_ITEMS) { assert.ok(EMOTES[it.emote], it.id); assert.ok(it.icon && it.how); }
   assert.ok(EMOTE_ITEMS[0].unlock.some((r) => r.type === 'default'), 'arms up: from the start');
   assert.ok(!KIT_SLOTS.includes('emote') && !DEFAULT_KIT.emote, 'played, not worn');
-  for (const [name, e] of Object.entries(EMOTES)) assert.ok(e.dur > 1 && e.dur < 4 && e.sitUp >= 0 && e.sitUp <= 1, name);
+  for (const [name, e] of Object.entries(EMOTES)) assert.ok(e.dur > 1 && e.dur < 4.5 && e.sitUp >= 0 && e.sitUp <= 1, name);
   assert.ok(EMOTE_RULES.grade > 0 && EMOTE_RULES.ftp > 1 && EMOTE_RULES.waitS > 0);
   assert.equal(KIT_BY_ID['emote-bow'].unlock[0].tour, 'grand-tour-brumes');
 });

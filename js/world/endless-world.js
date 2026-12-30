@@ -15,6 +15,9 @@
 // past it, and the tiles out there ease to their new shape over a second and a half.
 import { PerfMonitor } from './perf.js';   // ([ride test 29 Nov] the FPS counter's triangle count: every pass of a frame)
 import * as THREE from '../../vendor/three.js';
+import { celebrate } from './toolbox/core/win-swing.js';
+import { rider as rideSpot } from './toolbox/core/ride-spot.js';
+import { turnCadence } from './toolbox/core/pedal.js';
 import { inView } from './toolbox/core/in-view.js';
 import { dayAt } from './toolbox/atmosphere/sun-curve.js';
 import { litMaterial } from './toolbox/materials/lit.js';
@@ -170,7 +173,7 @@ export class EndlessWorld {
   setPacerSource(fn) { this.pacerSource = fn; }
   setPath() {}
   /** [1.3.1] An emote on the player's rider (js/world/rider.js EMOTES); false: no rider model (yet). */
-  emote(name) { return this.rider?.emote?.(name) || false; }
+  emote(name, { win = false } = {}) { const ok = win ? celebrate(this, name) : this.rider?.emote?.(name) || false; if (ok) rideSpot.emote = { name, win, at: performance.now() }; return ok; }
   setCourseMarks() {}
   setPreload(on) { this._preload = !!on; }
   /** [route-perf] One full frame — not the loader's thinned one — while the loading screen still covers the view
@@ -642,7 +645,7 @@ export class EndlessWorld {
     this.p = Math.max(0, Math.min(this.course.length - 1, x));
     const out = this._pose ||= { pos: new THREE.Vector3(), fwd: new THREE.Vector3(), flat: new THREE.Vector3() };
     this._place(this.p, LANE, out);
-    this.crank += ((src.cadence || 0) / 60) * Math.PI * 2 * dt;
+    this.crank += ((this._cad = turnCadence(this._cad, src.cadence, dt)) / 60) * Math.PI * 2 * dt;
     // the day moves on (100 minutes from dawn to dawn), the biome's tint with it
     this.dayAt = this.fixedDay ?? FIXED_DAY;   // [visual rework] fixed; the biome's tint still moves with the ride
     if ((this._frames & 7) === 0 || this._frames < 3) this._applyDay(this.dayAt);
@@ -654,7 +657,7 @@ export class EndlessWorld {
     const tmp = this._leanTmp ||= { pos: new THREE.Vector3(), fwd: new THREE.Vector3(), flat: new THREE.Vector3() };
     this._lean = stepLean(this._lean || 0, leanAlong((s) => this._place(s, LANE, tmp), this.p, src.speed || 0, { minS: 0 }), Math.min(dt, .1));
     this.rider.setLean?.(this._lean);
-    this._updateCamera(out.pos, out.flat, out.fwd, dt);
+    this.winSwing?.before(this.camera); this._updateCamera(out.pos, out.flat, out.fwd, dt); this.winSwing?.after(this.camera, this.camTarget, out.pos, dt, (x, z) => this.heightAt(x, z));
     inView.frame(this.camera);   // [cull] the view the life pools test against (core/in-view.js)
     this._stream(this.camera.position, this._preload ? 40 : this.qualityKey === 'low' ? 4 : 7);
     this._tickMorphs(dt);

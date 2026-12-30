@@ -245,7 +245,7 @@ export class EngineWorld extends World {
   /** [guanajuato, second round] (ENGINE_ROUTES "streak") what stands still streaks past as in the velodrome, but sooner: from 20 km/h, in full at 55 (streakAt) [night flair, 29 Dec 2026]: High only, the same switch ("Motion blur"), never with reduced motion. */
   _streak(dt) {
     if (this._lens0 == null) this._lens0 = this.qualityKey === 'high' && !MOBILE && !(typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches); if (!this._lens0) return;
-    const Z = this.pic.lens ||= { streak: 0, focus: 5, aper: 0, rider: new THREE.Vector4() }, v = this.source?.().speed || 0, k = streakAt(v), r = this.rider.group.position; Z.streak = this.view || this.gfx?.motionBlur === false || dt <= 0 || dt > .09 || this._fin ? 0 : Math.min(2.2, .025 / dt) * k; Z.rider.set(r.x, r.y, r.z, 1.15);
+    const Z = this.pic.lens ||= { streak: 0, focus: 5, aper: 0, rider: new THREE.Vector4() }, v = this.source?.().speed || 0, k = streakAt(v), r = this.rider.group.position; Z.streak = this.view || this.gfx?.motionBlur === false || dt <= 0 || dt > .09 || this._fin || this.winSwing?.on ? 0 : Math.min(2.2, .025 / dt) * k; Z.rider.set(r.x, r.y, r.z, 1.15);
   }
   _size() { const w = this.container.clientWidth || 1, h = this.container.clientHeight || 1, pr = this.renderer.getPixelRatio(); this.pic.setSize(w * pr, h * pr); }
   /** Before the first picture: every shader it needs built (js/world/toolbox/core/shader-gate.js), with the route's own models among them. Half a minute at the most. */

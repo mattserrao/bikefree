@@ -12,8 +12,9 @@
 //     follow(cur, target, speed, dt) → the shown metre, eased toward the race's (the world's own wrap rule)
 //   R.dispose()
 import * as THREE from '../../../../vendor/three.js';
-import { Crowd, CLIP, randomLook, clipRate } from './figures/people.js';
-import { ROAD_WIDTH } from '../core/road-frame.js';
+import { Crowd, CLIP, randomLook } from './figures/people.js';
+import { ROAD_WIDTH, leanAlong, stepLean } from '../core/road-frame.js';
+import { styleOf } from '../core/pedal.js';
 
 const RIDER_LANE_FRAC = 0.22;   // the rider's own line (× road width right of the centre: graph-world.js / world.js RIDER_LANE)
 
@@ -25,13 +26,19 @@ const RIDER_LANE_FRAC = 0.22;   // the rider's own line (× road width right of 
 // ([mobile quality, 21 Dec] Light: 12 of the light model, 15 k triangles each, for less than three of the full one)
 export const RACE_NEAR = { low: 12, balanced: 16, high: 20, ultra: 24 };
 export const RACE_SHADOWS = { low: false, balanced: false, high: true, ultra: true };
-const NEAR_M = 140, HYST = 10;
+const NEAR_M = 140, HYST = 10, LEAN_M = 260;
 /** [central park, third round, 24 Dec 2026] Is a rider in the way: between the camera and one's own (behindM: how far behind him, acrossM: how far beside)? Then he fades out in a quarter of a second, and in again once he is level. was: he was already.        pure */
 export const inTheWay = (behindM, acrossM, was = false) => behindM > (was ? .75 : 1.1) || (behindM > (was ? .15 : .4) && Math.abs(acrossM) < (was ? 1.1 : .9));
 /** [1.3.2] Name plates over the nearest riders: how many, how far, how big (m) and how high over the road. */
 export const PLATES = { count: 8, farM: 60, w: 1.3, h: .26, y: 2.05 };   // full model within this of the camera (with hysteresis: no flicker at the edge)
 const _o = { pos: new THREE.Vector3(), fwd: new THREE.Vector3(), flat: new THREE.Vector3() };
-const _f = new THREE.Vector3();
+const _f = new THREE.Vector3(), _l = { pos: new THREE.Vector3(), fwd: new THREE.Vector3(), flat: new THREE.Vector3() };
+/** [fans and animation, 30 Dec 2026] The small things a rider does (js/world/rider-emotes.js HABITS) and when: seconds between two, only in the saddle, moving, not on a steep hill nor at his limit.        pure */
+export const HABIT = { firstS: [6, 30], everyS: [16, 46], maxGrade: 5, maxShare: .92, minV: 4 };
+export function habitFor(r, x, behind = false) {
+  if ((r.speed || 0) < HABIT.minV || Math.abs(r.grade || 0) > HABIT.maxGrade || (r.power || 0) > HABIT.maxShare * (r.ftp || 250)) return null;
+  return x < .34 ? 'lookBack' : x < .62 ? 'drink' : x < .84 || !behind ? 'shake' : 'elbow';      // (the elbow: only with a wheel behind him to let through)
+}
 
 export class RaceRiders {
   constructor(world, { capacity = 40, near = 3, shadows = false, seed = 11, loadRider = null } = {}) {
@@ -73,7 +80,7 @@ export class RaceRiders {
   tick(dt, riders, place, follow) {
     if (this.disposed || !riders) return;
     const step = Math.min(dt, 0.1), cam = this.world.camera?.position;
-    this.uTime.value += step;
+    this.uTime.value += step; this.n = (this.n || 0) + 1;
     // where each one is drawn: eased along (as the pacer), placed in its lane
     for (const r of riders) {
       const st = this._stateOf(r);
@@ -87,6 +94,8 @@ export class RaceRiders {
       st.crank += ((r.cadence || 0) / 60) * Math.PI * 2 * step;
       st.d = cam ? st.pos.distanceTo(cam) : 0;
       st.r = r;
+      // [fans and animation] into the bends as you do (the lean he should have worked out every fourth frame, each in his turn)
+      if (st.d < LEAN_M) { if (st.lt == null || (this.n + (st.i ??= this.state.size)) % 4 === 0) st.lt = this._leanAt(st, lane, r.speed || 0, place); st.lean = stepLean(st.lean ?? st.lt, st.lt, step); } else st.lean = st.lt = null;
     }
     // the nearest few get the full models (those already near keep theirs a little longer)
     const want = riders.map((r) => this.state.get(r.id)).filter((st) => st.d < NEAR_M + (st.near ? HYST : 0)).sort((a, b) => a.d - b.d).slice(0, this.pool.length);
@@ -105,7 +114,8 @@ export class RaceRiders {
       st.near = true;
       slot.model.group.visible = true;
 const behind = cam && back ? back - Math.hypot(st.pos.x - cam.x, st.pos.z - cam.z) : 0; st.hid = inTheWay(behind, st.r.x || 0, st.hid); st.gone = Math.max(0, Math.min(1, (st.gone ?? (st.hid ? 1 : 0)) + (st.hid ? 4 : -4) * step)); const ug = slot.model.mesh?.material?.userData?.uGone; if (ug) ug.value = st.gone; slot.model.group.visible = st.gone < 1;
-      if (this.world.route?.scene?.bankedTrack) { const b = this.world._bankAt(st.ps, (RIDER_LANE_FRAC * ROAD_WIDTH) + (st.r.x || 0)); this.world.riderLamp?.on(slot.model.group); slot.model.setLean?.(b); slot.model.setSlope?.(b); }   // ([monza] on a banked curve: square to the slab)
+      if (this.world.route?.scene?.bankedTrack) { const b = this.world._bankAt(st.ps, (RIDER_LANE_FRAC * ROAD_WIDTH) + (st.r.x || 0)); this.world.riderLamp?.on(slot.model.group); slot.model.setSlope?.(b); }   // ([monza] on a banked curve: square to the slab)
+      slot.model.setLean?.(st.lean || 0); this._habit(st, slot.model, step, riders);
       slot.model.update(st.pos, st.fwd, st.crank, st.r.speed || 0, step, { grade: st.r.grade || 0, power: st.r.power || 0, ftp: st.r.ftp || 250, cadence: st.r.cadence || 0 });
     }
     // the rest: one instanced draw
@@ -113,10 +123,20 @@ const behind = cam && back ? back - Math.hypot(st.pos.x - cam.x, st.pos.z - cam.
     for (const r of riders) {
       const st = this.state.get(r.id);
       if (st.near) continue;
-      this.far.add(st.look, st.pos.x, st.pos.y, st.pos.z, Math.atan2(st.fwd.x, st.fwd.z), CLIP.cycle, st.phase, clipRate(CLIP.cycle, r.speed || 0), this.world.route?.scene?.bankedTrack ? -this.world._bankAt(st.ps, RIDER_LANE_FRAC * ROAD_WIDTH + (r.x || 0)) : 0);
+      this.far.add(st.look, st.pos.x, st.pos.y, st.pos.z, Math.atan2(st.fwd.x, st.fwd.z), r.grade >= 7 && r.power >= .9 * (r.ftp || 250) ? CLIP['cycle-stand'] : CLIP.cycle, (((st.crank / (Math.PI * 2)) % 1) + 1) % 1, 0, -(st.lean || 0));   // (his own legs, not the road's speed: clip rate 0, the place in the loop from his pedals)
     }
     this.far.end();
     this._plates(riders);
+  }
+
+  /** The lean he should hold where he is: the world's own (a banking and all), or from the line he rides. */
+  _leanAt(st, lane, v, place) { const w = this.world; return w._leanAt ? w._leanAt(st.ps, v) : w._leanTarget ? w._leanTarget(st.ps, lane, v, w.path) : leanAlong((s) => place(s, lane, _l), st.ps, v, { minS: 0 }); }
+  /** Now and then a look back, a drink, a hand shaken out, an elbow flicked; both arms up for who wins. */
+  _habit(st, model, dt, riders) {
+    const r = st.r; if (r.won && !st.won) { st.won = true; model.emote?.('salute', { force: true }); return; }
+    const S = st.style ||= styleOf(r.id), span = (q) => q[0] + (q[1] - q[0]) * this.rand() * (1.3 - .6 * S.habit);
+    st.wait = (st.wait ?? span(HABIT.firstS)) - dt; if (st.wait > 0 || model.emoting || r.won) return;
+    st.wait = span(HABIT.everyS); const h = habitFor(r, this.rand(), riders.some((q) => q !== r && r.pos - q.pos > 1.5 && r.pos - q.pos < 5 && Math.abs((q.x || 0) - (r.x || 0)) < .8)); if (h && st.d < 45) model.emote?.(h);
   }
 
   /** [1.3.2] A rider's plate: the team's code on its colour, then the name (a canvas texture, made once per rider). */

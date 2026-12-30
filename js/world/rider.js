@@ -8,6 +8,8 @@
 //   - what triggers them: grade + effort (see POSTURE_RULES)
 import * as THREE from '../../vendor/three.js';
 import { MOBILE } from './graph/device.js';
+import { EMOTES, HABITS } from './rider-emotes.js';
+import { RiderHands, disposeHands } from './rider-hands.js';
 
 const MODEL_URL = new URL('../../models/rider.json', import.meta.url);
 const atlasUrl = (file) => new URL(`../../models/${file}`, import.meta.url);
@@ -30,56 +32,10 @@ const POSTURES = {
 };
 const KEYS = ['seated', 'standing', 'tuck'];
 
-/**
- * [1.3.1] Emotes (owner: "victory salutes / emotes … automatic on wins … a button to play one anytime"). Each: how long it
- * lasts (s), how far the rider sits up (0–1), a bow (the chest and head forward and back), and each arm's wrist as an
- * offset from its shoulder in the rider's frame — x outward (that side's), y up, z forward — over the emote's time t.
- * An arm with no offset stays on the bars. The arms leave the bars only when it's safe: seated, the grade under
- * EMOTE_RULES.grade, the power under EMOTE_RULES.ftp × FTP (a sprint or a steep climb waits; a wait too long drops it).
- */
-export const EMOTES = {
-  armsUp: { dur: 2.8, sitUp: 1, arms: { R: () => [0.17, 0.52, 0.05], L: () => [0.17, 0.52, 0.05] } },
-  wave: { dur: 2.6, sitUp: 0.45, arms: { R: (t) => [0.3 + 0.07 * Math.sin(t * 9), 0.34, 0.12] } },
-  fistPump: { dur: 2.2, sitUp: 0.55, arms: { R: (t) => [0.12, 0.16 + 0.24 * Math.abs(Math.sin(t * 6)), 0.2] } },
-  pointSky: { dur: 2.6, sitUp: 0.75, arms: { R: () => [0.05, 0.57, 0.12] } },
-  zip: { dur: 2.4, sitUp: 1, arms: { R: (t) => [-0.12, -0.36 + 0.3 * Math.min(1, Math.max(0, (t - 0.4) / 1.4)), 0.21], L: () => [-0.11, -0.4, 0.2] } },
-  crossedArms: { dur: 3, sitUp: 1, arms: { R: () => [-0.27, -0.2, 0.21], L: () => [-0.27, -0.25, 0.17] } },
-  bow: { dur: 3, sitUp: 0.3, bow: true, arms: {} },
-  // ([italy, 15 Dec] a kiss: the fingertips to the lips, then thrown wide and up to the crowd; the left arm opens with it)
-  bacio: { dur: 3.2, sitUp: 0.9, arms: { R: (t) => { const k = Math.min(1, Math.max(0, (t - 1.1) / 0.5)), e = k * k * (3 - 2 * k); return [-0.15 + 0.5 * e, 0.1 + 0.32 * e, 0.24 - 0.02 * e]; },
-    L: (t) => { const k = Math.min(1, Math.max(0, (t - 1.2) / 0.6)); return [-0.02 + 0.36 * k, -0.3 + 0.5 * k, 0.26]; } } },
-  // ([france, 15 Dec] a toast: the glass raised, a sip at the lips, raised again to the crowd; no glass drawn — the hand says it)
-  sante: { dur: 3.4, sitUp: 0.85, arms: { R: (t) => { const up = t < 1.0 ? 1 : t < 1.5 ? 1 - (t - 1.0) / 0.5 : t < 2.0 ? 0 : Math.min(1, (t - 2.0) / 0.4), e = up * up * (3 - 2 * up); return [-0.14 + 0.36 * e, 0.06 + 0.36 * e, 0.24]; } } },
-  // ([peru-bolivia, 15 Dec] a greeting to the sun: the palms together at the chest, then both arms opened slowly up and wide)
-  inti: { dur: 3.8, sitUp: 1, arms: { R: (t) => { const k = Math.min(1, Math.max(0, (t - 0.9) / 1.1)), e = k * k * (3 - 2 * k); return [-0.15 + 0.53 * e, -0.06 + 0.54 * e, 0.23 - 0.1 * e]; }, L: (t) => { const k = Math.min(1, Math.max(0, (t - 0.9) / 1.1)), e = k * k * (3 - 2 * k); return [-0.15 + 0.53 * e, -0.06 + 0.54 * e, 0.23 - 0.1 * e]; } } },
-  // ([spain, 16 Dec] ¡olé!: one hand swept out and up into an arc over the head, the fingers turning; the other at the waist)
-  ole: { dur: 3.2, sitUp: 1, arms: { R: (t) => { const k = Math.min(1, Math.max(0, (t - 0.2) / 0.9)), e = k * k * (3 - 2 * k), w = Math.sin(Math.PI * e); return [-0.05 + 0.4 * w, -0.1 + 0.64 * e, 0.2 - 0.12 * e + 0.03 * Math.sin(t * 7) * e]; },
-    L: (t) => { const k = Math.min(1, Math.max(0, (t - 0.2) / 0.7)); return [-0.02 - 0.12 * k, -0.2 - 0.2 * k, 0.24 - 0.08 * k]; } } },
-  // ([japan, 16 Dec] taiko: a great drum in the air ahead — left, right, left, right, then both sticks high and down together)
-  taiko: { dur: 3.4, sitUp: 1, arms: (() => { const hit = (t, a, d = .42) => { const k = (t - a) / d; return k < 0 || k > 1 ? 0 : k < .55 ? Math.sin(k / .55 * Math.PI / 2) : Math.max(0, 1 - (k - .55) / .2); }, go = (t, L) => { const k = Math.min(1, Math.max(0, t / .35)), h = Math.max(...L.map((a) => hit(t, a)), hit(t, 2.15, .8)); return [0.02 + .06 * h, (-0.06 + .5 * h) * k - .1 * (1 - k), 0.34 - .12 * h]; }; return { R: (t) => go(t, [.35, 1.05, 1.75]), L: (t) => go(t, [.7, 1.4]) }; })() },
-  // ([greece, 16 Dec] syrtaki: both arms out at the shoulder, swaying, the fingers snapping on the beat as it quickens)
-  syrtaki: { dur: 3.8, sitUp: 1, arms: (() => { const go = (s) => (t) => { const k = Math.min(1, Math.max(0, t / .5)), e = k * k * (3 - 2 * k), b = t * (5 + t * 1.1), snap = Math.max(0, Math.sin(b * 2)) ** 6; return [-.02 + .44 * e - .05 * snap, -.2 + .3 * e + .075 * Math.sin(b) * s * e + .04 * snap, .2 - .1 * e + .03 * Math.cos(b) * e]; }; return { R: go(1), L: go(-1) }; })() },
-  // ([new zealand, 16 Dec] a sheepdog whistle: two fingers to the lips, then the arm flung out wide to send the dog round)
-  whistle: { dur: 3.4, sitUp: .9, arms: { R: (t) => { const k = Math.min(1, Math.max(0, (t - 1.5) / .35)), e = k * k * (3 - 2 * k), b = t < 1.5 ? .012 * Math.sin(t * 16) : 0; return [-.15 + .6 * e, .07 + .2 * e + b - .05 * Math.max(0, t - 2.2), .24 - .16 * e]; } } },
-  // ([norway, 17 Dec] cross-country: both poles planted high in front, pushed down past the hips, and up again; three strokes)
-  poling: { dur: 3.8, sitUp: .8, arms: (() => { const go = (t) => { const k = Math.min(1, Math.max(0, t / .4)), u = (Math.max(0, t - .4) % 1.1) / 1.1, p = u < .45 ? u / .45 : 1 - (u - .45) / .55, e = p * p * (3 - 2 * p); return [.04 + .07 * e, (.14 - .56 * e) * k - .1 * (1 - k), .4 - .34 * e]; }; return { R: go, L: go }; })() },
-  // ([alps, 17 Dec] a yodel: both hands cupped to the mouth, then thrown wide as the echo comes back)
-  jodel: { dur: 3.8, sitUp: 1, arms: (() => { const go = (t) => { const k = Math.min(1, Math.max(0, t / .4)), f = k * k * (3 - 2 * k), o = Math.min(1, Math.max(0, (t - 2.1) / .4)), e = o * o * (3 - 2 * o), b = (1 - e) * .012 * Math.sin(t * 13); return [(-.1 + .5 * e) * f + .1 * (1 - f), (.08 + b + .3 * e) * f - .2 * (1 - f), .25 - .14 * e]; }; return { R: go, L: go }; })() },
-  // ([south africa, 17 Dec] the penguin: both arms stiff and low at the sides, flapping)
-  penguin: { dur: 3.4, sitUp: 1, arms: (() => { const go = (o) => (t) => { const k = Math.min(1, Math.max(0, t / .35)), f = k * k * (3 - 2 * k), w = Math.sin(t * 15 + o); return [-.04 * f + .1 * (1 - f), (-.26 + .075 * w) * f - .2 * (1 - f), .25 + (.13 + .05 * w) * f]; }; return { R: go(0), L: go(.5) }; })() },
-  // ([australia, 17 Dec] the kangaroo: both paws held up at the chest, hopping)
-  roo: { dur: 3.4, sitUp: 1, arms: (() => { const go = (o) => (t) => { const k = Math.min(1, Math.max(0, t / .35)), f = k * k * (3 - 2 * k), h = Math.abs(Math.sin(t * 6.2)), w = Math.sin(t * 12.4 + o); return [(.17 + .03 * w) * f + .1 * (1 - f), (-.08 + .11 * h) * f - .2 * (1 - f), .25 - .13 * f]; }; return { R: go(0), L: go(.6) }; })() },
-  // ([iconic, 17 Dec] the view: sits up, a hand to the brow against the sun, looks one way along the skyline and then the other, and points at it)
-  view: { dur: 3.6, sitUp: 1, arms: { R: (t) => { const k = Math.min(1, t / .45), f = k * k * (3 - 2 * k), s = Math.sin(Math.max(0, t - .5) * 2.2) * .03; return [-.14 + .17 * f + s, -.2 + .6 * f, .24 - .04 * f]; },
-    L: (t) => { const k = Math.min(1, Math.max(0, (t - 1.7) / .5)), f = k * k * (3 - 2 * k); return [-.02 + .34 * f, -.3 + .5 * f, .26 + .2 * f]; } } },
-  // ([morocco, 17 Dec] mint tea: the pot lifted high over the glass, poured, lowered, and poured again)
-  the: { dur: 3.9, sitUp: 1, arms: { R: (t) => { const k = Math.min(1, Math.max(0, t / .4)), f = k * k * (3 - 2 * k), u = Math.max(0, t - .4) % 1.8, h = u < .9 ? Math.sin(u / .9 * Math.PI / 2) : Math.max(0, 1 - (u - .9) / .55); return [.26 * f + .1 * (1 - f), (-.02 + .44 * h) * f - .2 * (1 - f), .25 - .17 * f]; },
-    L: (t) => { const k = Math.min(1, Math.max(0, t / .4)), f = k * k * (3 - 2 * k); return [.26 * f + .1 * (1 - f), -.16 * f - .2 * (1 - f), .25 - .13 * f]; } } },
-  // ([olympus treatment, 26 Dec 2026] the thunderbolt: drawn back over the shoulder, a bolt in the hand, and thrown up the road; the sky answers once (rider-storm.js))
-  thunder: { dur: 3.3, sitUp: 1, storm: true, arms: { R: (t) => { const s = (a, b) => { const k = Math.min(1, Math.max(0, (t - a) / (b - a))); return k * k * (3 - 2 * k); }, up = s(0, .7), go = s(1.42, 1.62), back = s(2.3, 3.1), sh = .008 * Math.sin(t * 43) * up * (1 - go); return [.12 + .20 * up - .24 * go + .06 * back, -.15 + .58 * up - .22 * go - .22 * back + sh, .22 - .34 * up + .62 * go - .2 * back]; },
-    L: (t) => { const k = Math.min(1, t / .6), f = k * k * (3 - 2 * k), g = Math.min(1, Math.max(0, (t - 1.42) / .3)); return [.02 + .10 * f, -.22 + .20 * f - .22 * g, .24 + .20 * f - .22 * g]; } } },
-};
-export const EMOTE_RULES = { grade: 6, ftp: 1.2, waitS: 5, inS: 0.35, outS: 0.45 };
+// [1.3.1] The emotes and, since 30 Dec 2026, the riders' small habits: js/world/rider-emotes.js. The arms leave the bars only when it's safe: seated, the grade under EMOTE_RULES.grade,
+// the power under EMOTE_RULES.ftp × FTP (a sprint or a steep climb waits; a wait too long drops it) — but for a win (force).
+export { EMOTES };
+export const EMOTE_RULES = { grade: 6, ftp: 1.2, waitS: 5, inS: 0.4, outS: 0.5, up: { pelvis: -0.42, chest: -0.9, head: -0.03, headUp: [0, -0.022, -0.062] } };   // (up: his back upright, his head over his shoulders)
 const _ev = new THREE.Vector3(), _ep = new THREE.Vector3();
 
 /** A fresh posture state for stepPosture. */
@@ -175,7 +131,8 @@ export const RIDER_RIM = { value: new THREE.Color('#ffcf92') };
  *  (main) and B (accents), wheels — linear RGB. */
 function kitUniforms() {
   const c = () => ({ value: new THREE.Color(0, 0, 0) });
-  return { uTrack: { value: 0 }, uKS: { value: new THREE.Vector4(0, 0, 0, 1) }, uJA: c(), uJB: c(), uJP: c(), uJQ: c(), uSh: c(), uFA: c(), uFB: c(), uWh: c(), uSk: { value: new THREE.Vector4(0, 0, 0, 0) },
+  return { uTrack: { value: 0 }, uOffBar: { value: new THREE.Vector2(0, 0) },   // (x, y: the right, the left hand off the bars: rider-hands.js draws it)
+    uKS: { value: new THREE.Vector4(0, 0, 0, 1) }, uJA: c(), uJB: c(), uJP: c(), uJQ: c(), uSh: c(), uFA: c(), uFB: c(), uWh: c(), uSk: { value: new THREE.Vector4(0, 0, 0, 0) },
     uHm: { value: new THREE.Vector4(0, 0, 0, 0) }, uSo: { value: new THREE.Vector4(0, 0, 0, 0) }, uSoY: { value: -1e3 }, uGl: { value: new THREE.Vector4(0, 0, 0, 0) },   // ([home, 14 Dec] the helmet's colour; socks: colour, the band's top)
     uLogo: { value: BLANK_LOGO }, uLogoOn: { value: 0 },
     // ([1.3.0] the bar tape: colour + on, its second colour + pattern; the tyres' sidewalls; the gloves; the frame's design)
@@ -199,18 +156,18 @@ const TAPE_PATTERNS = { plain: 0, twotone: 1, camo: 2 };
 // [1.3.0] parts a bike variant replaces, by aPart (PART_IDS): x the frame, y the cockpit and its tape, z the front wheel
 // and its tyre walls, w the rear's
 // ([velodrome broadcast, 28 Dec 2026] and uTrack: what a track bike has not — bottles, brakes, gears — and what its helmet replaces: vertices tagged + 64, ROAD_ONLY)
-const HIDE_GLSL = `uniform float uTrack; float bfPartOf(float a) { return a > 63.5 ? a - 64. : a; }
+const HIDE_GLSL = `uniform float uTrack; uniform vec2 uOffBar; float bfPartOf(float a) { return a > 63.5 ? a - 64. : a; }
 bool bfHidden(float a) { if (a > 63.5) { if (uTrack > .5) return true; a -= 64.; } float h = floor(a + .5);
-  return (uHide.x > .5 && h == 0.) || (uHide.y > .5 && (h == 16. || h == 13.)) || (uHide.z > .5 && (h == 2. || h == 14.)) || (uHide.w > .5 && (h == 1. || h == 15.)); }`;
+  return (uOffBar.x > .5 && h == 9.) || (uOffBar.y > .5 && h == 10.) || (uHide.x > .5 && h == 0.) || (uHide.y > .5 && (h == 16. || h == 13.)) || (uHide.z > .5 && (h == 2. || h == 14.)) || (uHide.w > .5 && (h == 1. || h == 15.)); }`;
 /** The shadow's depth pass with the same parts hidden (a replaced frame casts no shadow). */
-function hidingDepthMaterial(uHide, uTrack) {
+function hidingDepthMaterial(uHide, uTrack, uOffBar) {
   const d = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
   d.onBeforeCompile = (sh) => {
-    sh.uniforms.uHide = uHide; sh.uniforms.uTrack = uTrack;
+    sh.uniforms.uHide = uHide; sh.uniforms.uTrack = uTrack; sh.uniforms.uOffBar = uOffBar;
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aPart;\nuniform vec4 uHide;\n' + HIDE_GLSL)
       .replace('#include <project_vertex>', '#include <project_vertex>\nif (bfHidden(aPart)) gl_Position = vec4(0., 0., 2., 1.);');
   };
-  d.customProgramCacheKey = () => 'bf-rider-depth-2';
+  d.customProgramCacheKey = () => 'bf-rider-depth-3';
   return d;
 }
 
@@ -497,7 +454,7 @@ function riderMaterial(map, kit = null, share = null) {
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(.6, .28, smoothstep(.1, .6, vShade.y));')   // ([vivid] the fabric satin, not matte: Zwift kit catches the light)
       .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n#ifdef USE_CLEARCOAT\nmaterial.clearcoat *= smoothstep(.55, .8, vShade.y);\n#endif');
   };
-  m.customProgramCacheKey = () => 'bf-rider-15';
+  m.customProgramCacheKey = () => 'bf-rider-16';
   return m;
 }
 
@@ -558,7 +515,7 @@ const LOADED = new Set();      // the atlases' textures, as they load (disposeRi
 /** [review 27 Nov] The model's shared parts (the skinned geometry, the kit atlases) off the GPU: a world's teardown
  *  (render-core.js teardownWorld). The CPU copies stay — the next world uploads them to its own renderer. */
 export function disposeRiderAssets() {
-  geometry?.dispose(); lodGeometry?.dispose();
+  geometry?.dispose(); lodGeometry?.dispose(); disposeHands();
   for (const t of LOADED) t.dispose();
 }
 
@@ -678,7 +635,8 @@ export async function loadRider(opts = {}) {
   const hc = new THREE.Vector3(), lb = new THREE.Vector3(), nb = new THREE.Vector3();
   const P = { pelvis: [0, 0, 0], pelvisPitch: 0, chestPitch: 0, headPitch: 0, grip: 0, handPitch: 0, kneeIn: 0, elbowDown: 0 };
 
-  const st = { ...postureState(), w: { seated: 1, standing: 0, tuck: 0 }, crankOffset: 0, lastCrank: null, spinF: 0, spinR: 0, t: 0, emote: null, emoteQ: null };
+  const st = { ...postureState(), w: { seated: 1, standing: 0, tuck: 0 }, crankOffset: 0, lastCrank: null, spinF: 0, spinR: 0, t: 0, emote: null, emoteQ: null, idle: 0, look: 0, tire: 0 };
+  let hands = null, slope = 0; const offBar = mesh.material.userData.kitU.uOffBar.value, _w1 = new THREE.Vector3(), _w2 = new THREE.Vector3(), _w3 = new THREE.Vector3(), side3 = (a, sign, out) => out.set(a[0] * sign, a[1], a[2]);
 
   const setBone = (bone, m) => { bone.matrix.copy(m); bone.matrixWorldNeedsUpdate = true; };
   const place = (bone, at, rot) => { mTmp.copy(rot).setPosition(at); setBone(bone, mTmp); };
@@ -690,7 +648,7 @@ export async function loadRider(opts = {}) {
     st.t += dt;
 
     // posture + blend weights
-    stepPosture(st, effort, speed, dt);
+    stepPosture(st, st.emote || st.emoteQ?.force ? null : effort, speed, dt);   // (he stays in the saddle while his hands are off)
     const k = dt > 0 ? 1 - Math.exp(-dt / POSTURE_RULES.easeS) : 1;
     for (const key of KEYS) st.w[key] += ((key === st.posture ? 1 : 0) - st.w[key]) * k;
     const W = st.w, ws = W.standing, wt = W.tuck;
@@ -700,24 +658,27 @@ export async function loadRider(opts = {}) {
     for (let i = 0; i < 3; i++) P.pelvis[i] = KEYS.reduce((acc, key) => acc + POSTURES[key].pelvis[i] * W[key], 0);
     // [1.3.1] an emote: start one waiting once it's safe; its weight eased in and out; the rider sits up (or bows)
     if (st.emoteQ) {
-      const ok = W.standing < 0.3 && !(effort && ((effort.grade ?? 0) > EMOTE_RULES.grade || (effort.ftp > 0 && effort.power > EMOTE_RULES.ftp * effort.ftp)));
-      if (ok) { st.emote = { def: EMOTES[st.emoteQ.name], name: st.emoteQ.name, t: 0 }; st.emoteQ = null; }
+      const ok = W.standing < 0.3 && (st.emoteQ.force || !(effort && ((effort.grade ?? 0) > EMOTE_RULES.grade || (effort.ftp > 0 && effort.power > EMOTE_RULES.ftp * effort.ftp))));
+      if (ok) { st.emote = { def: EMOTES[st.emoteQ.name] || HABITS[st.emoteQ.name], name: st.emoteQ.name, t: 0, k: st.emoteQ.slow || 1 }; st.emoteQ = null; }
       else if (st.t - st.emoteQ.at > EMOTE_RULES.waitS) st.emoteQ = null;
     }
-    let ew = 0;
+    let ew = 0, et = 0, eb = null, eh = null;
     if (st.emote) {
-      const e = st.emote; e.t += dt;
-      if (e.t >= e.def.dur) st.emote = null;
+      const e = st.emote, D = e.def; e.t += dt * e.k; et = e.t;
+      if (e.t >= D.dur) st.emote = null;
       else {
-        ew = Math.min(1, e.t / EMOTE_RULES.inS, (e.def.dur - e.t) / EMOTE_RULES.outS);
+        ew = Math.min(1, e.t / EMOTE_RULES.inS, (D.dur - e.t) / EMOTE_RULES.outS);
         ew = ew * ew * (3 - 2 * ew);
-        const up = e.def.sitUp * ew;
-        P.pelvisPitch += (-0.1 - P.pelvisPitch) * up; P.chestPitch += (-0.16 - P.chestPitch) * up; P.headPitch += (0.04 - P.headPitch) * up;
-        if (e.def.bow) { const b = Math.sin(Math.PI * Math.min(1, e.t / e.def.dur)) * ew; P.chestPitch += 0.55 * b; P.headPitch += 0.45 * b; }
+        const up = D.sitUp * ew, U = EMOTE_RULES.up; eb = D.body?.(et); eh = D.head?.(et);
+        P.pelvisPitch += (U.pelvis - P.pelvisPitch) * up; P.chestPitch += (U.chest - P.chestPitch) * up; P.headPitch += (U.head - P.headPitch) * up;
+        if (eb) { P.chestPitch += eb[0] * ew; P.pelvisPitch += eb[0] * .3 * ew; }
+        if (eh) P.headPitch += eh[0] * ew;
+        st.up = up;
       }
     }
+    if (!st.emote) st.up = 0;
     if (tt) {   // ([1.3.0] the TT bike: flat on the extensions, elbows on the pads; on the horns out of the saddle)
-      const k = 1 - W.standing;
+      const k = (1 - W.standing) * (1 - ew);   // (up from the extensions for an emote)
       P.pelvisPitch += (0.27 - P.pelvisPitch) * k; P.chestPitch += (0.52 - P.chestPitch) * k; P.headPitch += (-0.16 - P.headPitch) * k;
       P.elbowDown += (0.75 - P.elbowDown) * k; P.handPitch += (0.2 - P.handPitch) * k;
     }
@@ -725,10 +686,11 @@ export async function loadRider(opts = {}) {
     // crank: coasting in the tuck brings the pedals level (3 and 9 o'clock)
     const coasting = st.lastCrank !== null && Math.abs(crank - st.lastCrank) < 1e-5;
     st.lastCrank = crank;
-    if (coasting && wt > 0.5) {
-      const c = crank + st.crankOffset;
-      const level = Math.round((c - Math.PI / 2) / Math.PI) * Math.PI + Math.PI / 2;
-      st.crankOffset += (level - c) * (1 - Math.exp(-dt / 0.35));
+    // [fans and animation] rolling: the pedals come level (3 and 9 o'clock) in every posture, or the outside one goes down in a bend; the legs had stopped wherever they were
+    st.idle = coasting ? st.idle + dt : 0; const lean = mesh.rotation.z - slope;
+    if (st.idle > 0.2 && speed > 1.5 && ws < 0.5) {
+      const c = crank + st.crankOffset, down = lean > 0.16 ? 0 : lean < -0.16 ? Math.PI : Math.PI / 2, turn = Math.abs(lean) > 0.16 ? Math.PI * 2 : Math.PI;
+      st.crankOffset += (Math.round((c - down) / turn) * turn + down - c) * (1 - Math.exp(-dt / 0.35));
     }
     const a = crank + st.crankOffset;
 
@@ -777,12 +739,16 @@ export async function loadRider(opts = {}) {
       place(L.bones.shin, L.knee, limbRotation(L.shinT, t1.subVectors(L.ankle, L.knee), t2, mRot));
     }
 
+    // [fans and animation] his head: into the bend, and upright in it; his shoulders work when he goes over his FTP in the saddle
+    st.look += (Math.max(-0.34, Math.min(0.34, -lean * 0.62)) - st.look) * (dt > 0 ? 1 - Math.exp(-dt / 0.35) : 1);
+    st.tire += (Math.max(0, Math.min(1, effort?.ftp > 0 ? (effort.power / effort.ftp - 0.95) * 2.2 : 0)) * W.seated * (1 - ew) - st.tire) * (dt > 0 ? 1 - Math.exp(-dt / 1.6) : 0);
     // chest pivots at the lumbar; the head keeps looking up the road
     lb.copy(LB).sub(HC).applyMatrix4(rotP).add(hc);
-    rotXZ(P.chestPitch + breathe, -0.035 * Math.sin(a) * ws, rotC);
+    rotC.makeRotationFromEuler(_e.set(P.chestPitch + breathe * (1 + st.tire), (eb ? (eb[2] || 0) * ew : 0) + 0.018 * Math.sin(a) * st.tire, -0.035 * Math.sin(a) * ws + (eb ? (eb[1] || 0) * ew : 0) + 0.028 * Math.sin(a) * st.tire, 'YXZ'));
     place(B.chest, lb, rotC);
     nb.copy(NB).sub(LB).applyMatrix4(rotC).add(lb);
-    rotXZ(P.headPitch, 0.01 * Math.sin(a) * ws, rotH);
+    if (st.up) nb.add(_w1.fromArray(EMOTE_RULES.up.headUp).multiplyScalar(st.up));
+    rotH.makeRotationFromEuler(_e.set(P.headPitch + 0.02 * Math.sin(2 * a) * st.tire, st.look + (eh ? eh[1] * ew : 0), 0.01 * Math.sin(a) * ws - lean * 0.35 + (eh ? eh[2] * ew : 0), 'YXZ'));
     place(B.head, nb, rotH);
 
     // hands on the hoods (or the drops); arms reach from the shoulders
@@ -793,19 +759,26 @@ export async function loadRider(opts = {}) {
       L.wrist.copy(L.wristFromGrip).applyMatrix4(rotHand).add(L.grip);
       L.sh.copy(J['SH' + L.s]).sub(LB).applyMatrix4(rotC).add(lb);
       n1.copy(L.armPole); n1.y -= P.elbowDown; n1.x *= 1 - 0.4 * P.elbowDown; n1.normalize();
-      const arm = ew > 0 && st.emote?.def.arms[L.s];   // ([1.3.1] an emote's arm: off the bars, its elbow out)
+      const D = ew > 0 ? st.emote?.def : null, arm = D?.arms[L.s];   // ([1.3.1] an emote's arm: off the bars)
       if (arm) {
-        const o = arm(st.emote.t);
-        L.wrist.lerp(_ev.set(o[0] * L.sign, o[1], o[2]).add(L.sh), ew);
-        n1.lerp(_ep.set(L.sign, -0.25, -0.35).normalize(), ew).normalize();
-      }
+        side3(arm(et), L.sign, _ev).add(L.sh); L.wrist.lerp(_ev, ew);
+        const po = D.pole?.[L.s]; n1.lerp(po ? side3(po, L.sign, _ep).normalize() : _ep.set(L.sign, -0.25, -0.35).normalize(), ew).normalize();
+        const reach = t1.subVectors(L.wrist, L.sh), most = (R.upperArm + R.forearm) * 0.995; if (reach.lengthSq() > most * most) L.wrist.copy(L.sh).addScaledVector(reach.normalize(), most);   // (never farther than his arm)
+      } else if (D?.flick && L.s === 'R') n1.lerp(_ep.set(L.sign, 0.35, 0.1).normalize(), 0.85 * D.flick(et) * ew).normalize();
       place(L.bones.hand, L.wrist, rotHand);
       solve2(L.sh, L.wrist, R.upperArm, R.forearm, n1, L.elbow);
       t2.subVectors(L.wrist, L.sh).cross(n1).normalize();
       place(L.bones.upper, L.sh, limbRotation(L.upperT, t1.subVectors(L.elbow, L.sh), t2, mRot));
       place(L.bones.fore, L.elbow, limbRotation(L.foreT, t1.subVectors(L.wrist, L.elbow), t2, mRot));
-      if (arm) place(L.bones.hand, L.wrist, mRot);   // ([1.3.1] off the bars: the hand carries on from the forearm)
+      const free = arm && ew > 0.22, off = L.s === 'R' ? 'x' : 'y'; if (arm) place(L.bones.hand, L.wrist, mRot); offBar[off] = free ? 1 : 0;
+      if (free) {   // [fans and animation] a hand of its own while it is off the bars (rider-hands.js), and what it holds
+        if (!hands) { hands = new RiderHands(mesh, { shadow: mesh.castShadow }); hands.colour(st.glove); }
+        const val = (q) => (typeof q === 'function' ? q(et) : q), fw = _w1.subVectors(L.wrist, L.elbow).normalize(), aim = val(D.aim?.[L.s]); if (aim) fw.lerp(side3(aim, L.sign, _w2).normalize(), ew).normalize();
+        const pa = side3(val(D.palm?.[L.s]) || [0, 0, 1], L.sign, _w2).normalize(); hands.show(L.s, val(D.hand?.[L.s]) || 'open', L.wrist, fw, pa);
+        const it = D.props?.[L.s]; if (it && et >= (it.from ?? 0.25) && et <= (it.to ?? D.dur - 0.3)) { const g = _w3.copy(L.wrist).addScaledVector(fw, 0.058).addScaledVector(pa, 0.022); hands.hold(L.s, it.kind, g, side3(it.axis(et), L.sign, _w2)); L.held = (L.held || new THREE.Vector3()).copy(g); L.pour = it.stream?.(et); } else { hands.hide(`thing ${L.s}`); L.held = null; }
+      } else if (hands) { hands.none(L.s); L.held = null; }
     }
+    if (hands) { const [r, l] = sides; if (r.held && l.held && r.pour) hands.pour(_w1.copy(r.held).add(_w2.set(0.17, -0.06, 0.01)), _w3.copy(l.held).add(_w2.set(0, 0.02, 0))); else hands.hide('stream'); }
     if (st.glow) mesh.material.userData.kitU.uZs.value.x = .50 + .22 * Math.sin(st.t * 1.7) + .10 * Math.sin(st.t * 4.3);
     if (st.emote?.def.storm && !storm) stormKit(); storm?.tick(dt, speed, sides[0].wrist, st.emote?.def.storm ? st.emote.t : null);
   }
@@ -824,7 +797,7 @@ export async function loadRider(opts = {}) {
       if (r === 'Frame') x = 1; else if (r === 'cockpit' || r === 'tape') y = 1; else if (r === 'wheelF' || r === 'wallF') z = 1; else if (r === 'wheelR' || r === 'wallR') w = 1;
     }
     uHideV.set(x, y, z, w);
-    if ((x || y || z || w) && !depthMat) depthMat = hidingDepthMaterial(mesh.material.userData.uHide, mesh.material.userData.kitU.uTrack);
+    if ((x || y || z || w) && !depthMat) depthMat = hidingDepthMaterial(mesh.material.userData.uHide, mesh.material.userData.kitU.uTrack, mesh.material.userData.kitU.uOffBar);
     mesh.customDepthMaterial = x || y || z || w ? depthMat : undefined;
     tt = Object.values(shown).find((v) => v.rig?.tt)?.rig || null;
   }
@@ -856,7 +829,7 @@ export async function loadRider(opts = {}) {
     /** [review 27 Nov] This rider's own GPU parts: its material, bone texture and ground shadow (the geometry and the
      *  atlases are shared by every rider: disposeRiderAssets). */
     dispose() {
-      group.removeFromParent(); storm?.dispose(); track?.dispose();
+      group.removeFromParent(); hands?.dispose(); storm?.dispose(); track?.dispose();
       gone = true; for (const v of Object.values(shown)) v.mesh.material.dispose(); depthMat?.dispose();
       mesh.material.dispose(); mesh.skeleton?.dispose();
       shadow.geometry.dispose(); shadow.material.map?.dispose(); shadow.material.dispose();
@@ -869,7 +842,7 @@ export async function loadRider(opts = {}) {
      */
     setLean(rad) { mesh.rotation.z = rad || 0; },
     /** [monza, 28 Dec 2026] The road itself leans (core/road-bank.js): the soft shadow lies on it. */
-    setSlope(rad) { shadow.rotation.y = -(rad || 0); },
+    setSlope(rad) { slope = rad || 0; shadow.rotation.y = -(rad || 0); },
     /** [velodrome broadcast, 28 Dec 2026] Put him on a track bike in an aero helmet, whatever bike his kit has (the velodrome only). K: a TrackKit's class (rider-track.js). */
     setTrackBike(K) { if (track || light) return; track = new K({ bike: B.bike, head: B.head, headPivot: R.bones.find((b) => b.name === 'head').pivot }); mesh.material.userData.kitU.uTrack.value = 1; if (!Object.keys(want).length) this.setKit(null); },
     /**
@@ -879,6 +852,7 @@ export async function loadRider(opts = {}) {
      */
     setKit(kit) {
       const U = mesh.material.userData.kitU, uk = mesh.material.userData.uKit.value;
+      st.glove = kit?.gloves || null; hands?.colour(st.glove);
       if (!kit) { U.uKS.value.x = 0; U.uLogoOn.value = 0; uk.z = turned; track?.paint(null); return Promise.all([setVariant('frame', track ? 'frame-tt' : null), setVariant('wheels', track ? 'wheels-disc' : null)]).then(() => {}); }
       if (track) { kit = { ...kit, bike: 'tt', wheelset: 'disc' }; track.paint(kit); }
       uk.z = 0;   // (a kit has its own colours: the hue turn on top of it turned the skin and spoiled them)
@@ -915,7 +889,7 @@ export async function loadRider(opts = {}) {
     setPosture(p) { st.forced = p && POSTURES[p] ? p : null; st.since = 99; },
     get posture() { return st.posture; },
     /** [1.3.1] Play an emote (EMOTES): it waits (up to EMOTE_RULES.waitS) until the arms can leave the bars. */
-    emote(name) { if (!EMOTES[name]) return false; st.emoteQ = { name, at: st.t }; return true; },
+emote(name, { force = false, slow = 1 } = {}) { if (!EMOTES[name] && !HABITS[name]) return false; st.emoteQ = { name, at: st.t, force, slow }; return true; },
     /** The emote playing, or waiting, or null. */
     get emoting() { return st.emote?.name || st.emoteQ?.name || null; },
     /** [1.3.0] the bike's variants shown: { frame, wheels } (names, or null). */

@@ -322,7 +322,8 @@ export function raceRidersFor(route) {
   if (!race || route !== R?.route) return null;
   const run = session.running;
   const teams = race.field.teams;
-  return race.bots.map((b) => ({ id: b.id, pos: wrapDist(route, R.startM + b.s), x: b.x, speed: run ? b.v : 0, cadence: run ? b.cad : 0,
+  const first = race.bots.reduce((a, b) => (b.finishT != null && b.finishT < (a?.finishT ?? race.user.finishT ?? Infinity) ? b : a), null);
+  return race.bots.map((b) => ({ id: b.id, won: b === first && race.raceT - b.finishT < 4, pos: wrapDist(route, R.startM + b.s), x: b.x, speed: run ? b.v : 0, cadence: run ? b.cad : 0,
     grade: race.gradeAt(b.s), power: run ? b.power : 0, ftp: b.cp, hue: b.hue, light: b.light, kit: b.kit || null,
     name: b.name, code: teams.find((t) => t.id === b.team)?.code || '', css: b.css || '' }));   // ([1.3.2] the name plates)
 }

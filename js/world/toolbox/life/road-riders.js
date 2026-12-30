@@ -9,7 +9,9 @@
 //   R.dispose()
 import * as THREE from '../../../../vendor/three.js';
 import { loadRider } from '../../rider.js';
-import { Crowd, CLIP, randomLook, clipRate } from './figures/people.js';   // [triangle audit, 27 Nov] the far stand-in
+import { leanAlong, stepLean } from '../core/road-frame.js';
+import { turnCadence, cadenceFor, styleOf } from '../core/pedal.js';
+import { Crowd, CLIP, randomLook } from './figures/people.js';   // [triangle audit, 27 Nov] the far stand-in
 
 // past NEAR_M from the camera a rider is the figures kit's cyclist in its kit colour (1,352 / 685 tris in one draw)
 // instead of the full rider model (~65k tris, skinned, casting shadows)
@@ -23,7 +25,7 @@ const JUMP_M = 6;
 // kit colours: the atlas's orange turned by these hues (blue, green, red, purple, teal, yellow) and lightness
 const KITS = [[205, 1], [115, .9], [-28, .95], [255, 1], [160, .95], [30, 1.1], [190, .7], [300, .9]];
 const LANES = [.07, .37];
-const _f = new THREE.Vector3();   // (either side of the rider's own line, .22)
+const _f = new THREE.Vector3(), _l = { pos: new THREE.Vector3(), fwd: new THREE.Vector3(), flat: new THREE.Vector3() };   // (either side of the rider's own line, .22)
 
 import { botKit } from '../../../kit/catalog.js';   // [rider kit]
 export class RoadRiders {
@@ -88,13 +90,15 @@ export class RoadRiders {
       if (!r.sf) r.sf = new THREE.Vector3(pose.fwd.x, pose.fwd.y, pose.fwd.z);
       else r.sf.lerp(_f.set(pose.fwd.x, pose.fwd.y, pose.fwd.z), Math.min(1, step * 8)).normalize();
       r.pose.fwd.copy(r.sf);
-      r.crank += (r.cadence / 60) * Math.PI * 2 * step * Math.min(1, r.speed / 6);
+      r.turn = turnCadence(r.turn, slope < -.035 ? 0 : cadenceFor(r.style ||= styleOf(`road${i}`), { v: r.speed, grade: slope * 100, share: .7 + slope * 4 }), step); r.crank += (r.turn / 60) * Math.PI * 2 * step;
       const dCam = cam ? r.pose.pos.distanceTo(cam) : 0;
       r.near = !cam || !this.far || dCam < NEAR_M + (r.near ? NEAR_HYST : -NEAR_HYST);
       const shown = Math.abs(gap) < 900, near = r.near;
+      if (shown && dCam < 260) { if (r.lt == null || (this.n = (this.n || 0) + 1) % 5 === 0) r.lt = leanAlong((s) => W._place(s, r.lane, _l), r.p, r.speed, { minS: 0 }); r.lean = stepLean(r.lean || 0, r.lt, step); } else r.lean = 0;   // [fans and animation]
       r.model.group.visible = shown && near;
-      if (shown && near) r.model.update(r.pose.pos, r.pose.fwd, r.crank, r.speed, step, { grade: slope * 100, power: 180 + slope * 1200, ftp: 250, cadence: r.cadence });
-      else if (shown) this.far.add(r.look, r.pose.pos.x, r.pose.pos.y, r.pose.pos.z, Math.atan2(r.pose.fwd.x, r.pose.fwd.z), CLIP.cycle, r.phase, clipRate(CLIP.cycle, r.speed), 0);
+      if (shown && near) r.model.setLean?.(r.lean);
+      if (shown && near) r.model.update(r.pose.pos, r.pose.fwd, r.crank, r.speed, step, { grade: slope * 100, power: slope < -.035 ? 0 : 180 + slope * 1200, ftp: 250, cadence: r.cadence });
+      else if (shown) this.far.add(r.look, r.pose.pos.x, r.pose.pos.y, r.pose.pos.z, Math.atan2(r.pose.fwd.x, r.pose.fwd.z), CLIP.cycle, (((r.crank / (Math.PI * 2)) % 1) + 1) % 1, 0, -r.lean);
     });
     this.far?.end();
   }
