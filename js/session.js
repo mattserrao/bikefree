@@ -167,7 +167,7 @@ export class Session extends EventTarget {
     this._lastSent = null;
     this.target = null;
     this.trainerGrade = null;    // the grade the trainer feels (ERG: pedalGrade, SIM: shapedGrade)
-    this.shapedGrade = null;     // Hill feel × road grade, blended over distance and ≤ 1 %/s (PLAN 6.11)
+    this.shapedGrade = null;     // Hill feel × road grade, blended over distance and ≤ 2 %/s (PLAN 6.11)
     this.pedalGrade = null;      // ERG: the shaped grade as the bike's momentum lets it through to the pedals
     this.routeOffset = 0;
     this.sceneryOffset = 0;       // a free ride's or workout's network scenery (F37): ridden from 0 with the ride
@@ -192,6 +192,12 @@ export class Session extends EventTarget {
   get power3s() {
     if (!this._power3s.length) return 0;
     return this._power3s.reduce((a, [, w]) => a + w, 0) / this._power3s.length;
+  }
+  /** The watts on the screen: the last second's ([small updates, 29 Dec 2026] owner: the lag "is perhaps too high"; they were three seconds'). */
+  get power1s() {
+    const P = this._power3s, from = (P.at(-1)?.[0] ?? 0) - 1000; let n = 0, w = 0;
+    for (let i = P.length - 1; i >= 0 && P[i][0] > from; i--) { w += P[i][1]; n++; }
+    return n ? w / n : 0;
   }
   get avgPower() { return this._powerN ? this._powerSum / this._powerN : 0; }
   get realRatio() { return this.settings.realRatio || this.realRatioEst || DEFAULT_REAL_RATIO; }
@@ -735,7 +741,7 @@ export class Session extends EventTarget {
   /** Send the trainer the resistance for the current gear, cadence, grade or workout step. */
   _control(nowPerf, p, grade, carry = null, dt = TICK_MS / 1000) {
     // Ride feel (PLAN 6.11): the trainer gets Hill feel × grade (like Zwift's trainer difficulty), blended in over
-    // distance and at most 1 %/s; in ERG the bike's momentum then takes the hill first (it bites as the bike slows).
+    // distance and at most 2 %/s; in ERG the bike's momentum then takes the hill first (it bites as the bike slows).
     // Shifts still change resistance at once (the gear's speed is in the target, not in the lag).
     const v = this.speedMps;
     this.shapedGrade = shapeGrade(this.shapedGrade, feltGrade(grade, this.settings.hillFeel ?? HILL_FEEL_DEFAULT), v, dt);

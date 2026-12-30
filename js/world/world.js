@@ -24,6 +24,8 @@ import { bankLean, bankShift, onBank } from './toolbox/core/road-bank.js';   // 
 import { lockedChase, riderPose, routePoint, ROAD_WIDTH, CHASE, CHASE_CLOSE, CAMERAS, DEFAULT_CAMERA, PACER_LANE, leanAlong, stepLean } from './pose.js';
 import { wearPlayerKit } from '../kit/current.js';   // [rider kit] the player's kit
 import { loadRider } from './rider.js';
+import { stepSpeed } from '../physics.js';
+import { Company } from './toolbox/life/company.js';
 import { botKit } from '../kit/catalog.js';   // [tokyo, second pass] the company's outfits
 import { RaceRiders, RACE_NEAR, RACE_SHADOWS } from './toolbox/life/race-riders.js';   // [features, 12 Dec] a race's field
 import { PerfMonitor } from './perf.js';
@@ -43,7 +45,7 @@ import { GhostRider } from './toolbox/life/ghost-rider.js';   // [1.3.2] your be
 import { runSlice, due } from './toolbox/core/jobs.js';   // [F30] areas built in frame slices on the ride
 
 installHaze({ phone: MOBILE });   // valley haze in the fog chunks: before any material compiles
-import { wrapDist } from '../gpx.js';
+import { wrapDist, routeAt } from '../gpx.js';
 const ROUTE_HIGH_PR = 1.5;   // [route-perf] High's pixel-ratio cap on route scenes (Ultra: the tier's 2)
 export { setGeometryRelease, releaseStats } from './toolbox/core/release.js';   // [F399] (the app turns it on)
 
@@ -609,15 +611,13 @@ export class World {
   setPacerSource(fn) { this.pacerSource = fn; this._pacerInit = false; }
   /** [features, 12 Dec] A race's field: a function returning [{ id, pos, x, speed, cadence, … }] or null (no race). */
   setRaceSource(fn) { this.raceSource = fn; }
-  /** [tokyo, second pass, 19 Dec] A scene's "company": how many riders share the road when no race is on — a small bunch round you, some just ahead, some behind, drifting a few metres (not on Light). */
+  /** [tokyo, second pass, 19 Dec] A scene's "company": how many riders share the road when no race is on — some round you, some at their own pace (three on a phone). */
   _company(dt) {
     const all = this.route?.scene?.company, n = this.qualityKey === 'low' ? Math.min(3, all || 0) : all;   // ([mobile quality] three on a phone)
     if (!n || (this.qualityKey === 'low' && !phoneLook('company')) || this.path || this.gfx?.noRiders || this.pacerSource?.()) return null;
-    const K = this._comp ||= { t: 0, v: 0, s: this.s, list: Array.from({ length: n }, (_, i) => ({ id: `company-${i}`, gap: [11, 15, 20, -8, 27, -13, 33][i % 7], x: [-.15, .75, -.62, -.55, .95, .3, -.3][i % 7], hue: [205, 115, 330, 255, 30, 160, 0][i % 7], light: [1, .9, .95, 1, 1.1, .95, .7][i % 7], w: .05 + .013 * i, a: i * 2.1, kit: botKit(((q) => () => (q = (q * 16807) % 2147483647) / 2147483647)(977 + i * 5501)) })) };
-    const total = this.route.total; let d = this.s - K.s; if (this.route.closed) { if (d > total / 2) d -= total; if (d < -total / 2) d += total; } K.s = this.s; K.t += dt; if (dt > 0 && Math.abs(d) < 40) K.v += (Math.max(0, d / dt) - K.v) * Math.min(1, dt * 2);
-    // ([pittsburgh, third polish] all of them right of the middle line, x m from the rider's own 1.5; and the bunch breathes: it draws out and closes up over a couple of minutes, each finds his own place in it, nobody rides through anybody)
-    const wide = 1 + .3 * Math.sin(K.t * .047 + 1) + .14 * Math.sin(K.t * .019); let far = -1e9; for (const r of (K.order ||= [...K.list].sort((a, b) => a.gap - b.gap))) { const g = r.gap * (r.gap > 0 ? wide : .85 + .15 * wide) + 1.9 * Math.sin(K.t * r.w + r.a) + 1.3 * Math.sin(K.t * r.w * .37 + r.a * 2.3); r.at = far = Math.max(g, r.gap > 0 ? 6.5 : -1e9, far + 2.6); r.x1 = Math.max(-.95, Math.min(1.25, r.x + .22 * Math.sin(K.t * r.w * .8 + r.a * 3) + .1 * Math.sin(K.t * .23 + r.a))); }
-    return K.list.map((r) => { const p = this.s + r.at - (r.gap < 0 ? (this._gl?.back || 0) * 1.3 : 0); return { id: r.id, pos: this.route.closed ? ((p % total) + total) % total : Math.max(0, Math.min(total, p)), x: r.x1, speed: K.v, cadence: K.v > 1 ? 84 + r.a : 0, grade: 0, power: 210, ftp: 270, hue: r.hue, light: r.light, kit: r.kit }; });
+    // ([small updates, 29 Dec 2026] some stay with you, some ride their own pace: toolbox/life/company.js)
+    const R = this.route, e = rideSpot.effort || {}, K = this._comp ||= new Company(n, this.s, (i) => botKit(((q) => () => (q = (q * 16807) % 2147483647) / 2147483647)(977 + i * 5501)));
+    return K.step(dt, { s: this.s, total: R.total, closed: R.closed, ftp: e.ftp || 200, running: !e.paused, gradeAt: (m) => routeAt(R, m).grade, push: stepSpeed, backM: this._gl?.back || 0 });
   }
   /** [features] The field drawn (js/world/toolbox/life/race-riders.js), on the network path or the route's own line. */
   _updateRace(dt) {

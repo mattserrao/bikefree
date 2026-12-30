@@ -190,7 +190,7 @@ function boardData() {
   const c = callNow(), togo = lapsToGo();
   const d = { title: 'BIKEFREE VELODROME', big: inLap ? fmtLap(inLap.s) : '–:–', rows: [], call: c?.text || '', accent: c?.accent || '#ffcf3a', count: ftp?.count ?? null };
   d.rows.push(`LAST ${last != null ? fmtLap(last) : '–'}   BEST ${best != null ? fmtLap(best) : '–'}`);
-  d.rows.push(`${Math.round(session.power3s || 0)} W   ·   ${togo != null ? `${togo} TO GO` : `LAP ${Math.max(1, (tracker?.lapN || 0) + (tracker?.lapN ? 0 : 1))}`}`);
+  d.rows.push(`${Math.round(session.power1s || 0)} W   ·   ${togo != null ? `${togo} TO GO` : `LAP ${Math.max(1, (tracker?.lapN || 0) + (tracker?.lapN ? 0 : 1))}`}`);
   // (the band of light along the finish straight: js/world/velodrome/band.js)
   const gap = session.running && inLap ? lapGhost()?.gapS : null, target = session.inWorkout && !session.workoutDone ? session.workoutTarget : 0; d.band = { lap: togo != null ? (togo === 1 ? 'LAST' : `${togo} TO GO`) : String(Math.max(1, tracker?.lapN || 1)), last: togo === 1, clock: d.big, gapS: gap != null && Math.abs(gap) < 60 ? gap : null, best: best != null ? fmtLap(best) : null, target: target > 0 ? Math.round(target) : null };
   if (session.standing) {   // [hour record] at the line: the whole hour, then 3-2-1
@@ -200,7 +200,7 @@ function boardData() {
   if (hour && ev && !ev.done) {
     const g = hour.gapM(), p = hour.projected(), left = clockText(HOUR.s - hour.t);
     d.title = 'HOUR RECORD'; d.big = left; d.count = countOf(hour.t);
-    d.rows = [`${dist(hour.m)}${p != null ? ` · PACE ${dist(p, 1)}` : ''}`, `${g != null ? `${gapText(g)} ON BEST` : `${Math.round(session.power3s || 0)} W`} · LAP ${lapNow()}`];
+    d.rows = [`${dist(hour.m)}${p != null ? ` · PACE ${dist(p, 1)}` : ''}`, `${g != null ? `${gapText(g)} ON BEST` : `${Math.round(session.power1s || 0)} W`} · LAP ${lapNow()}`];
     d.band = { clock: left, pace: p != null ? dist(p, 1) : null, gap: g != null ? gapText(g) : null, behind: g < 0, best: hour.best ? dist(hour.best.m) : null };
   } else if (ev) {
     d.title = ev.def.name.toUpperCase();
