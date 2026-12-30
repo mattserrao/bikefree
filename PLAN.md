@@ -4908,7 +4908,7 @@ Second route of the list. One session, no subagents. Scripts: `tools/london/` (g
 ## v1.190.0 — speed streak and night glow, four routes on trial *(branch `night-flair-test`, 29 Dec)*
 
 - **Speed streak** (`streak: true`, from the velodrome) on Tokyo, Chicago, Merzouga and Denali: from some 38 km/h, High only, under "Motion blur". Its shader is now built before the ride, so the first fast stretch does not wait for it (Guanajuato too).
-- **Night glow** (`nightGlow`, new) on Tokyo and Chicago: a wider halo round lamps, signs and windows, only where the surroundings are brighter than the point itself, so the darks stay dark. It follows dusk and night; by day it is 0.
+- **Night glow** (`nightGlow`, new) on Tokyo and Chicago: a halo round lamps, signs and lit windows. A small pass of its own takes only what is truly bright, so the darks stay dark (turning up the whole glare veiled the picture). It follows dusk and night; by day it is 0.
 
 ## v1.189.0 — lighter woods *(branch `perf-woods-test`, 29 Dec)*
 
