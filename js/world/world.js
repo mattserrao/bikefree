@@ -1,7 +1,7 @@
 // The 3D ride view: real terrain + aerial imagery, the road, a pedalling rider, sky and cameras.
 import { cutRouteRibbon, junctionPlan } from './toolbox/city/junction-mesh.js';   // [junctions] (the road's overlay: city.js)
 import * as THREE from '../../vendor/three.js';
-import { celebrate } from './toolbox/core/win-swing.js';
+import { celebrate, overRoad } from './toolbox/core/win-swing.js';
 import { turnCadence } from './toolbox/core/pedal.js';
 import { inView } from './toolbox/core/in-view.js';
 import { chunkAlong } from './toolbox/core/chunk-mesh.js';
@@ -970,7 +970,7 @@ export class World {
     if (this.route.scene?.bankedTrack || this.route.scene?.hungLamps) this._riderLamp(flat, dt);
     this._updatePacer(dt);
 
-    this.winSwing?.before(this.camera); this._updateCamera(riderPos, this._fin?.camFlat || flat, this._fin?.camFwd || fwd, dt, C ? C.v : src.speed || 0); this.winSwing?.after(this.camera, this.camTarget, riderPos, dt, (x, z) => this.terrain.heightAt(x, z));   // ([km18 realism] the finish view turns the camera, not the road)
+    this.winSwing?.before(this.camera); this._updateCamera(riderPos, this._fin?.camFlat || flat, this._fin?.camFwd || fwd, dt, C ? C.v : src.speed || 0); this.winSwing?.after(this.camera, this.camTarget, riderPos, dt, (x, z) => this.terrain.heightAt(x, z), (p) => overRoad(p, (x, z) => { const n = this.index?.nearest(x, z, 30); return n ? this._place(this.route.dist[n.i], 0, this._swAt ||= { pos: new THREE.Vector3(), fwd: new THREE.Vector3(), flat: new THREE.Vector3() }) : null; }));   // ([km18 realism] the finish view turns the camera, not the road)
     inView.frame(this.camera);   // [cull] the view the life pools test against (core/in-view.js)
     rideSpot.effort = src; if (this.route.scene?.pursuer) { const P = this.s, near = (q) => q && Math.abs((q.pos ?? 1e9) - P) < 40; rideSpot.others = (this.raceSource?.() || []).filter(near).length + (near(this.pacerSource?.()) ? 1 : 0); }   // [sleepy hollow] (who hunts him asks how hard he works, and who else is there)
     rideSpot.ride = this.s ?? null;   // [big sur treatment] (what a toolbox part asks to tell the way home from the way out)
@@ -1138,7 +1138,7 @@ export class World {
     F.bikeFwd.set(Math.cos(bikeA), fwd.y, -Math.sin(bikeA)).normalize();
     // ([km18 finish] the camera's move starts as the bike starts braking, and runs swingS; holdS on the view, then onFinishView)
     const go = this._coast ? this._coast.braking : this.s >= total - .4 && src.pos >= total - .6;
-    F.t = go ? F.t + dt : 0; if (F.t > 0 && !F.lit) { F.lit = true; this.terrain?.celebrate?.(); }   // ([pittsburgh showcase, second polish] the scene's fireworks)
+    F.t = go && !this.winSwing?.on ? F.t + dt : 0; if (go && !F.lit) { F.lit = true; this.terrain?.celebrate?.(); }   // ([pittsburgh showcase, second polish] the scene's fireworks)
     const sw = F.t > 0 ? Math.min(1, F.t / (fv.swingS ?? 3.5)) : 0, e = sw * sw * sw * (sw * (sw * 6 - 15) + 10);   // (smootherstep: no jolt at either end)
     F.u = sw;
     if (!F.done && F.t >= (fv.swingS ?? 3.5) + (fv.holdS ?? 3)) { F.done = true; this.onFinishView?.(); }

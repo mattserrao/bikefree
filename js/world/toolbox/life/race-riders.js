@@ -15,6 +15,7 @@ import * as THREE from '../../../../vendor/three.js';
 import { Crowd, CLIP, randomLook } from './figures/people.js';
 import { ROAD_WIDTH, leanAlong, stepLean } from '../core/road-frame.js';
 import { styleOf } from '../core/pedal.js';
+import { rider as rideSpot } from '../core/ride-spot.js';
 
 const RIDER_LANE_FRAC = 0.22;   // the rider's own line (× road width right of the centre: graph-world.js / world.js RIDER_LANE)
 
@@ -29,6 +30,8 @@ export const RACE_SHADOWS = { low: false, balanced: false, high: true, ultra: tr
 const NEAR_M = 140, HYST = 10, LEAN_M = 260;
 /** [central park, third round, 24 Dec 2026] Is a rider in the way: between the camera and one's own (behindM: how far behind him, acrossM: how far beside)? Then he fades out in a quarter of a second, and in again once he is level. was: he was already.        pure */
 export const inTheWay = (behindM, acrossM, was = false) => behindM > (was ? .75 : 1.1) || (behindM > (was ? .15 : .4) && Math.abs(acrossM) < (was ? 1.1 : .9));
+/** [fans and animation] The camera on a win looks at one's own rider from the front (core/win-swing.js): is somebody between them, or right at the lens?        pure */
+export const between = (cam, me, p) => { if (!cam || !me) return false; const x = me.x - cam.x, z = me.z - cam.z, L = x * x + z * z || 1, k = Math.max(0, Math.min(.9, ((p.x - cam.x) * x + (p.z - cam.z) * z) / L)); return Math.hypot(p.x - cam.x - x * k, p.z - cam.z - z * k) < 1.05; };
 /** [1.3.2] Name plates over the nearest riders: how many, how far, how big (m) and how high over the road. */
 export const PLATES = { count: 8, farM: 60, w: 1.3, h: .26, y: 2.05 };   // full model within this of the camera (with hysteresis: no flicker at the edge)
 const _o = { pos: new THREE.Vector3(), fwd: new THREE.Vector3(), flat: new THREE.Vector3() };
@@ -97,6 +100,7 @@ export class RaceRiders {
       // [fans and animation] into the bends as you do (the lean he should have worked out every fourth frame, each in his turn)
       if (st.d < LEAN_M) { if (st.lt == null || (this.n + (st.i ??= this.state.size)) % 4 === 0) st.lt = this._leanAt(st, lane, r.speed || 0, place); st.lean = stepLean(st.lean ?? st.lt, st.lt, step); } else st.lean = st.lt = null;
     }
+    rideSpot.pack = riders.map((r) => this.state.get(r.id).pos);      // (the fans cheer them too: js/engine/fans.js)
     // the nearest few get the full models (those already near keep theirs a little longer)
     const want = riders.map((r) => this.state.get(r.id)).filter((st) => st.d < NEAR_M + (st.near ? HYST : 0)).sort((a, b) => a.d - b.d).slice(0, this.pool.length);
     const back = this.world.camBackM || 0, keep = new Set(want.map((st) => st.r.id));
@@ -113,7 +117,7 @@ export class RaceRiders {
       }
       st.near = true;
       slot.model.group.visible = true;
-const behind = cam && back ? back - Math.hypot(st.pos.x - cam.x, st.pos.z - cam.z) : 0; st.hid = inTheWay(behind, st.r.x || 0, st.hid); st.gone = Math.max(0, Math.min(1, (st.gone ?? (st.hid ? 1 : 0)) + (st.hid ? 4 : -4) * step)); const ug = slot.model.mesh?.material?.userData?.uGone; if (ug) ug.value = st.gone; slot.model.group.visible = st.gone < 1;
+const behind = cam && back ? back - Math.hypot(st.pos.x - cam.x, st.pos.z - cam.z) : 0; st.hid = this.world.winSwing?.on ? between(cam, this.world.rider?.group.position, st.pos) : inTheWay(behind, st.r.x || 0, st.hid); st.gone = Math.max(0, Math.min(1, (st.gone ?? (st.hid ? 1 : 0)) + (st.hid ? 4 : -4) * step)); const ug = slot.model.mesh?.material?.userData?.uGone; if (ug) ug.value = st.gone; slot.model.group.visible = st.gone < 1;
       if (this.world.route?.scene?.bankedTrack) { const b = this.world._bankAt(st.ps, (RIDER_LANE_FRAC * ROAD_WIDTH) + (st.r.x || 0)); this.world.riderLamp?.on(slot.model.group); slot.model.setSlope?.(b); }   // ([monza] on a banked curve: square to the slab)
       slot.model.setLean?.(st.lean || 0); this._habit(st, slot.model, step, riders);
       slot.model.update(st.pos, st.fwd, st.crank, st.r.speed || 0, step, { grade: st.r.grade || 0, power: st.r.power || 0, ftp: st.r.ftp || 250, cadence: st.r.cadence || 0 });
@@ -187,7 +191,7 @@ const behind = cam && back ? back - Math.hypot(st.pos.x - cam.x, st.pos.z - cam.
   get stats() { return { near: this.pool.filter((x) => x.id != null).length, pool: this.pool.length, far: this.state.size - this.pool.filter((x) => x.id != null).length }; }
 
   dispose() {
-    this.disposed = true;
+    this.disposed = true; rideSpot.pack = null;
     for (const { model } of this.pool) model.dispose();
     this.pool = [];
     this.far.dispose();

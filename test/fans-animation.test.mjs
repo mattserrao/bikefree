@@ -2,9 +2,10 @@
 import test from 'node:test'; import assert from 'node:assert/strict'; import { readFile } from 'node:fs/promises';
 import { turnCadence, cadenceFor, styleOf, PEDAL } from '../js/world/toolbox/core/pedal.js';
 import { EMOTES, HABITS } from '../js/world/rider-emotes.js';
-import { swingAt, swingS } from '../js/world/toolbox/core/win-swing.js';
-import { habitFor } from '../js/world/toolbox/life/race-riders.js';
-import { crowdOf, person, suit, thing, KINDS, SUITS, THINGS, ALONE, DO, pickDo, loud, answerTo } from '../js/engine/fans.js';
+import { swingAt, swingS, overRoad } from '../js/world/toolbox/core/win-swing.js';
+import { habitFor, between } from '../js/world/toolbox/life/race-riders.js';
+import { crowdOf, person, suit, thing, KINDS, SUITS, THINGS, ALONE, DO, pickDo, loud, answerTo, LOCALS, SUIT_NAMES } from '../js/engine/fans.js';
+import { wearOf, localOf } from '../js/engine/fan-dress.js';
 
 test('the legs follow the trainer without a jump, and stop', () => {
   let c = 80; for (let i = 0; i < 60; i++) { const n = turnCadence(c, 95, 1 / 60); assert.ok(n >= c && n - c < 1.5); c = n; } assert.ok(Math.abs(c - 95) < .5);
@@ -45,4 +46,15 @@ test('how loud, and what they answer', () => { assert.ok(loud({ power: 100, ftp:
 test('the crowd keeps its beat: no clock is multiplied by the loudness or by how far off the rider is', async () => {
   const src = (await readFile(new URL('../js/engine/fans.js', import.meta.url), 'utf8')).match(/const POSE = [\s\S]*?`;/)[0]; const w = src.match(/, w = ([^,;]+)/)[1]; assert.ok(!/loud|\be\b/.test(w), w);
   for (const m of src.matchAll(/(?:sin|cos)\(t[b]? \* ([^;]*?)\)/g)) assert.ok(!/loud|\be\b|mix\(/.test(m[1]), m[0]);
+});
+test('dressed for where they stand: snow clothes at the top of the Stelvio, T-shirts below, robes only where they are worn', () => {
+  const w = wearOf({ snowLineM: 2150, place: 'Italy' }, 'Italy', {}), share = (y, k, f = w) => { let n = 0; for (let i = 0; i < 400; i++) n += f(y, i / 400) === k; return n / 400; };
+  assert.ok(share(2700, 2) > .9, `snow at 2700: ${share(2700, 2)}`); assert.ok(share(300, 0) > .9); assert.equal(share(100, 2, wearOf({}, 'Italy', { winter: true })), 1); assert.equal(share(3000, 1, wearOf({}, 'Italy', { mild: true })), 1);
+  assert.equal(localOf('Vietnam').hat, 'cone'); assert.equal(localOf('Italy').long, null); assert.equal(localOf('Nowhere').hat, null);
+  for (const c of ['Vietnam', 'Peru', 'Morocco', 'Switzerland', 'Pakistan', 'Mexico', 'Spain', 'Belgium', 'Kenya', 'Norway', 'Australia', 'Kyrgyzstan']) { const L = localOf(c); assert.ok(L.suits.every((n) => SUIT_NAMES.includes(n)), c); const n = (g) => g.index.count / 3; for (const [q, far, most] of [[true, false, 5600], [false, false, 1500], [false, true, 800]]) { const g = person(LOCALS, q, false, far, L); assert.ok(n(g) < most, `${c}: ${n(g)}`); for (const a of Object.values(g.attributes)) assert.ok(a.array.every(Number.isFinite)); } }
+  const R = { zones: [zone(10, 700, 1, true, 1.2, 3)], local: localOf('Vietnam'), wear: () => 0 }, all = crowdOf(land, { total: 2000 }, R, place).all, k = all.filter((q) => q.kind === LOCALS).length / all.length; assert.ok(k > .06 && k < .2, `${k}`);
+});
+test('the camera of a win stays over the road, and nobody of the field stands in it', () => {
+  const at = () => ({ pos: { x: 0, z: 0 }, fwd: { x: 0, z: 1 } }); for (const x of [-9, -2, 0, 4, 12]) { const p = overRoad({ x, z: 5 }, at); assert.ok(Math.abs(p.x) <= 3.1001 && Math.abs(p.z - 5) < 1e-9); } assert.equal(overRoad({ x: 2, z: 1 }, at).x, 2);
+  const cam = { x: 0, z: 6 }, me = { x: 0, z: 0 }; assert.equal(between(cam, me, { x: .3, z: 3 }), true); assert.equal(between(cam, me, { x: 0, z: -4 }), false); assert.equal(between(cam, me, { x: 3.5, z: 3 }), false); assert.equal(between(null, me, me), false);
 });

@@ -4907,6 +4907,8 @@ Second route of the list. One session, no subagents. Scripts: `tools/london/` (g
 
 ## v1.192.0 — fans and animation *(branch `fans-animation-test`, 30 Dec)*
 
+*After our own review (30 Dec):* the fans cheer the others of a race and of the road too, each as the nearest comes past (`rideSpot.pack`); they dress for the warmth at their own height (`js/engine/fan-dress.js`) and one in seven as people dress in the country, with costumes chosen by country; who steps in or out walks there, on ground at the road's height; the camera on a win is shorter, stays over the road, drops riders who stand in it, and the finish view waits for it.
+
 - **Riders round you** lean into bends as you do (race, company, road riders, ghost), turn their own cadence by the hill (`toolbox/core/pedal.js`; it was made up, and the far figures' legs followed the road's speed), roll with still legs downhill, and now and then look back, drink, shake a hand out or flick an elbow. The first bot home raises his arms.
 - **Your rider:** legs eased between the trainer's readings; pedals level when you coast, the outside one down in a bend; his head turns into the bend; his shoulders work over your FTP.
 - **Emotes:** all 21 made anew (`js/world/rider-emotes.js`): he sits up straight, has hands off the bars that open, close and point (`rider-hands.js`), holds a glass, teapot, drumsticks or ski poles, and moves his head and back. On a win the camera goes round to his face and back (`core/win-swing.js`, about 6 s, not with reduced motion); with the button it stays.

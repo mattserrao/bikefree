@@ -197,7 +197,7 @@ session.addEventListener('tick', (e) => {
     R.resultsAt = performance.now() + RESULTS_AFTER_S * 1000;
     // (a race of laps over the line of a scene with a finish view: the results wait for the roll-out and the camera's look round)
     if (session.routeFinishM == null && toLapLine(R.route, R.startM) && R.route.scene?.finishView) {
-      const f = R.route.scene.finishView, mine = R; R.resultsAt += ((f.swingS ?? 3.5) + (f.holdS ?? 3)) * 1000;
+      const f = R.route.scene.finishView, mine = R; R.resultsAt += ((f.swingS ?? 3.5) + (f.holdS ?? 3) + (res.place === 1 ? 3 : 0)) * 1000;   // (a win: the salute's camera first)
       session.addEventListener('finishViewDone', () => { if (R === mine) R.resultsAt = Math.min(R.resultsAt, performance.now()); }, { once: true });
     }
   }
