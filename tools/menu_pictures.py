@@ -19,6 +19,7 @@ from PIL import Image
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SPOTS = os.path.join(ROOT, 'tools', 'menu-pictures.json')
 SIZE, MAX_KB = (960, 540), 95
+OF = {'pghhighlights': 'pghoakland'}   # a route cut from a longer lap (catalog "cuts"): drawn, and measured, on that lap
 
 
 def save(img, out):
@@ -33,7 +34,7 @@ def save(img, out):
 
 def render(rid, spot):
     if spot.startswith('engine:'):      # ([new regions 2, 22 Dec 2026] "engine:s=25200,eye=…,at=…,fov=…": drawn by the new engine, tools/showcase/rshoot.mjs)
-        tmp = os.path.join(tempfile.gettempdir(), f'menu-{rid}.jpg'); subprocess.run(['node', 'tools/showcase/rshoot.mjs', rid, f'{tmp}:{spot[7:]}', f'{tmp}:{spot[7:]}', '--size', '1280x720'], cwd=ROOT, check=True); return Image.open(tmp)
+        tmp = os.path.join(tempfile.gettempdir(), f'menu-{rid}.jpg'); subprocess.run(['node', 'tools/showcase/rshoot.mjs', OF.get(rid, rid), f'{tmp}:{spot[7:]}', f'{tmp}:{spot[7:]}', '--size', '1280x720'], cwd=ROOT, check=True); return Image.open(tmp)
     tmp = os.path.join(tempfile.gettempdir(), f'menu-{rid}.jpg')
     subprocess.run(['node', 'tools/polish/strip.mjs', rid, tmp, '--at', spot, '--w', '1280', '--cols', '1', '--q', 'high', '--bare'], cwd=ROOT, check=True)
     return Image.open(tmp)

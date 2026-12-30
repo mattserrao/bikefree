@@ -4913,6 +4913,9 @@ Second route of the list. One session, no subagents. Scripts: `tools/london/` (g
 - **Velodrome:** creased clothes near by, telephones and small flags in the crowd's hands.
 - **Every engine route:** hollows no longer darken what shines or stands in full sun. **Night glow** on Las Vegas, Monaco and Guanajuato.
 - M4 Air, High, 1080p, main against this: Tokyo 9.7 → 10.5 ms and 10.1 → 10.3, London 9.0 → 9.2, velodrome (broadcast) 8.7 → 8.8, Las Vegas 9.3 → 9.4; with the sharper picture about 12 ms on Tokyo and London. Not checked: motion by eye, a real phone, a full race.
+- **Second round** (owner: "address the three identified weak issues"): Tokyo's mirror is drawn every third frame at three quarters of its size, without fans or walkers (1.2 → .7 ms a frame in the city, 2.2 → 1.3 at the cherries). Corner shading looks twice, close by and 3.4 times as far, in nine looks; fans have a soft shade under their feet (`js/engine/fans.js`). The velodrome's stands hold cardboard signs, great waving flags (`js/world/velodrome/supporters.js`) and bodies of three builds.
+- M4 Air, main against the second round: Avenue of the Giants 15.8 → 16.1 ms, London 8.2 → 8.7, velodrome 8.4 → 8.8.
+- **Menu pictures** (owner: "review all menu preview images"): every place, the velodrome and Côte des Brumes' routes drawn again; Tokyo, Cairo, Hunza, Hardknott, Bealach and Pittsburgh: Highlights from better places. Each spot is drawn twice and the second kept (`tools/menu_pictures.py`, `tools/home_pictures.py`): a page's first picture lacks part of what water and wet roads mirror.
 
 ## v1.194.0 — fans and animation *(branch `fans-animation-test`, 30 Dec)*
 
