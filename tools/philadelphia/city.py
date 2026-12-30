@@ -40,7 +40,7 @@ def lay_market():
                 elif R.random() < .3: beside('mk_scale', m + .25, sd * (half(m) + .25)); m += .55
     for m in np.arange(M0 + 3, M3, 5.6):
         for sd in (-1, 1):
-            if R.random() < .62: beside('mk_bank', m + R.uniform(-1, 1), sd * (half(m) - .22), 'road', y=height(m) + .01, turn=R.uniform(-2, 2), foot=False)
+            if R.random() < .62: beside('mk_bank', m + R.uniform(-1, 1), sd * (half(m) - .13), 'road', y=height(m) + .01, turn=R.uniform(-2, 2), foot=False)
     for i, m in enumerate(np.arange(M0 + 30, M3 - 20, 43.0)):
         if not crossing(m, 1): beside('mk_tarp', m, 0, 'along', y=height(m) + T_, turn=R.uniform(-3, 3), foot=False)
     for m in np.arange(M0 + 4, M3, 8.5): beside('mk_wire', m, 0, 'along', y=height(m) + T_, turn=R.uniform(-5, 5), foot=False)

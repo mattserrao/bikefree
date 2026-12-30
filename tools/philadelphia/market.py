@@ -76,7 +76,7 @@ LAMPS = lambda W, y=2.12, z=.05: [(x, y, z) for x in (-W * .30, W * .30)]
 STALLS = {}
 def stall(name, W=2.5, cloth=0, seed=0, stripes=True, hang=None, board=None, signcol='#f2ead4', ink='#a8231c', kind='canvas', skirt='#4a5a48', light=WARM):
     def deco(fill):
-        @thing(f'mk_{name}', W, 1.5, 560, foot=1, glow=[4.6, light, .22, 2.0])
+        @thing(f'mk_{name}', W, 1.5, 560, foot=1, glow=[4.6, '#ffdfbe', .20, 2.0])
         def f(far):
             m = V(1000 + seed); canopy(m, W + .25, far, CANVAS[cloth], stripes=stripes, kind=kind); bench(m, W, far, skirt); fill(m, W, far)
             for x, y, z in LAMPS(W): bulb(m, x, y, z, far)
@@ -135,7 +135,7 @@ def strings(m, W, far, c, n, r=.032):      # braids of garlic and peppers under 
 
 
 # ---- between the stalls
-@thing('mk_drum', reach=520, foot=1, glow=[8.5, FIRE, 1.35, 1.4])
+@thing('mk_drum', reach=520, foot=1, glow=[8.0, FIRE, 1.25, 1.4])
 def drum(far):
     """a fire in a steel drum, holes knocked in its side, planks standing in it"""
     m = V(1040); n = 8 if far else 16; m.lathe(0, 0, 0, [(.29, 0), (.29, .28), (.305, .30), (.29, .32), (.29, .58), (.305, .60), (.29, .62), (.29, .88)], n, '#5a4034'); m.lathe(0, .78, 0, [(.27, 0), (0, .02)], n, '#ff7a22', .95); far or m.lathe(0, .60, 0, [(.27, .28), (.27, .18)], n, '#ff9a3a', .8)
@@ -155,11 +155,11 @@ def handtruck(far): m = V(1043); [m.rod((s * .18, .06, .42), (s * .20, 1.25, .72
 def bins(far): m = V(1044); [(m.lathe(x, 0, z, [(.22, 0), (.27, .62), (.28, .64)], 7 if far else 13, '#8a9092', 0, .3), m.lathe(x, .64, z, [(.29, 0), (.20, .08), (.04, .12), (0, .15)], 7 if far else 13, '#7a8082', 0, .3), m.box(x, .70, z, .34, .05, .34, SNOW)) for x, z in ((-.3, .3), (.32, .36))]; return bake(m, [(0, 2.0, -.8, .75, .4, WARM)], size=.5, reach=4, k=1)
 def bank(m, far, L=5.4, high=.10):
     """old snow in the gutter: a low soft bank that runs out at both ends"""
-    n = 9 if far else 22; k = 3 if far else 7; U = m.R.uniform; X = np.linspace(-L / 2, L / 2, n); e = np.sin(np.linspace(0, math.pi, n)) ** .6; H = high * e * (.75 + .25 * np.sin(X * 2.1 + m.seed) + .12 * U(-1, 1, n)); D = .30 * (.25 + .75 * e) * (1 + .18 * np.sin(X * 3.3 + 1)); T = np.linspace(-1, 1, k)
+    n = 9 if far else 22; k = 3 if far else 7; U = m.R.uniform; X = np.linspace(-L / 2, L / 2, n); e = np.sin(np.linspace(0, math.pi, n)) ** .6; H = high * e * (.75 + .25 * np.sin(X * 2.1 + m.seed) + .12 * U(-1, 1, n)); D = .21 * (.25 + .75 * e) * (1 + .18 * np.sin(X * 3.3 + 1)); T = np.linspace(-1, 1, k)
     P = np.array([[(x, h * (1 - t * t) - .004, d * t) for t in T] for x, h, d in zip(X, H, D)]); gx, gz = np.gradient(P, axis=0), np.gradient(P, axis=1); N = np.cross(gz, gx); N /= np.linalg.norm(N, axis=-1)[..., None] + 1e-9; N *= np.sign(N[..., 1:2] + 1e-9); C = np.array([rgb(tint('#dfe5ee', (.62 + .38 * (1 - abs(t))) * U(.94, 1.04))) for _ in X for t in T]); I = [v for i in range(n - 1) for j in range(k - 1) for v in (i * k + j, i * k + j + 1, (i + 1) * k + j, i * k + j + 1, (i + 1) * k + j + 1, (i + 1) * k + j)]
     q = P.reshape(-1, 3); m.add(q, N.reshape(-1, 3), C, I if np.cross(q[I[1]] - q[I[0]], q[I[2]] - q[I[0]])[1] > 0 else [I[i + j] for i in range(0, len(I), 3) for j in (0, 2, 1)])
 @thing('mk_bank', reach=300, foot=0)
-def mbank(far): m = V(1050); bank(m, far); return bake(m, [(x, 2.0, .3, .55, .5, WARM) for x in (-1.6, 1.6)], size=9, reach=5, k=1)
+def mbank(far): m = V(1050); bank(m, far, high=.075); return bake(m, [(x, 2.0, .3, 1.5, .5, '#fff0dc') for x in (-1.6, 1.6)], size=9, reach=5, k=1)
 @thing('st_drift', reach=300, foot=0)
 def drift(far): m = V(1051); bank(m, far, 6.0, .13); return m
 @thing('mk_scale', reach=300, foot=1)
@@ -172,7 +172,7 @@ def tarp(far):
         for j in range(k): a, b, c, d = i / n, (i + 1) / n, j / k, (j + 1) / k; P = lambda u, v: (-W / 2 + W * u, Y(u, v), -L / 2 + L * v); C = '#a39a80' if (i // (1 if far else 4)) % 2 else '#8f8468'; m.quad(P(b, c), P(a, c), P(a, d), P(b, d), SNOW); m.quad(P(a, c), P(b, c), P(b, d), P(a, d), C)
     [m.rod((s * W / 2, Y((s + 1) / 2, (q + 1) / 2), q * L / 2), (s * 5.95, 5.4, q * L / 2 * 1.1), .012, .012, 3, '#c8b890') for s in (-1, 1) for q in (-1, 1)]; B = [(x, 3.35 + .06 * abs(x), z) for x in (-2.9, 0, 2.9) for z in (-1.1, 1.1)]; [bulb(m, *b, far, wire=.55) for b in B]
     return bake(m, [(x, y, z, .95, .3, WARM) for x, y, z in B], size=2 if far else 1.0, reach=5, k=.9)
-@thing('mk_wire', reach=700, glow=[6.0, WARM, .12, 4.6])
+@thing('mk_wire', reach=700, glow=[6.0, '#ffe2c4', .11, 4.6])
 def wire(far):
     """bare bulbs on a wire from house to house"""
     m = V(1046); W = 11.8; P = [(-W / 2 + W * t, 5.35 - 2.6 * t * (1 - t), .05 * math.sin(9 * t)) for t in np.linspace(0, 1, 12)]; [m.rod(a, b, .012, .012, 3, '#17181a') for a, b in zip(P, P[1:])]; [bulb(m, p[0], p[1] - .13, p[2], far, shade=False, r=.07, wire=0) for p in P[1:-1]]; return m
