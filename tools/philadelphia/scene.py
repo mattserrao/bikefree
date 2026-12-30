@@ -1,0 +1,35 @@
+"""Philadelphia's scene, part by part (each has apply(S, api)). All metres in here are the ride's own (rd.py). [philadelphia, 30 Dec 2026]"""
+import importlib
+from . import land, plan, rd, way
+from .rd import AMERICAN, BOATS, BREWERY, BROAD1, BROAD2, CHESTNUT, COLLEGE, CREST, DELAWARE, ELIN, ELOUT, FAIRMOUNT, FITZWATER, FRANKFORD, FRONT1, GIRARD, HALLIN, HALLOUT, KELLY, LOGANIN, MORRIS, OVAL, PARKWAY, RAMP0, SEDGLEY
+from italy_scenes import FINISH_VIEW
+# how thick the snow falls: heavy at the start, light from the old city on, over when the sun comes up on Fairmount Avenue
+SNOW = [(0, 1), (450, .92), (900, .72), (1400, .58), (1970, .48), (2600, .36), (3400, .27), (4200, .20), (6100, .14), (8700, .09), (11000, .055), (13100, .03), (14600, .012), (15700, 0)]
+
+
+def dress(S):
+    E = round(way.END, 1)
+    for k in ('osm', 'cables', 'buildings', 'verge', 'mountainRoad', 'scrub', 'suite'): S.pop(k, None)
+    S['terrain'] = 'real-mountain'; S['sea'] = True; S['terrainBuild'] = {}; S['kits'] = []; S['places'] = {'buildingsM': 400, 'liftsM': 0, 'powerM': 0, 'landcoverCellM': 20, 'streets': True, 'trimM': .01}
+    S['shoreCellM'] = 5; S['groundMesh'] = {'fineCells': 48, 'easeM': [4.4, 6.6]}; S['roadAlign'] = {'turns': {'minRadiusM': 9, 'maxShiftM': 3, 'marginM': 25}}; S['switchbacks'] = False; S['noHerds'] = True; S['reflectorPosts'] = False; S['hairpinWalls'] = {'minDropM': 99}
+    S['farLand'] = {'file': 'routes/scenes/philadelphia-far.json', 'nearM': 5200, 'holeM': 3400, 'visibilityM': 90000}
+    S['vegetation'].update(forestDensity=0, vergeDensity=0, coverBoost=0); S['vegetation'].get('zones', {}).update(bands=[], town={})
+    S['lighting'] = {'sun': {'elev': 4, 'az': 97}, 'windowM': 5000, 'tune': {'elev': 4, 'az': 97, 'top': '#46649e', 'horizon': '#f0b688', 'sun': '#ffc892', 'hemiSky': '#dccfda', 'hemiGround': '#a88a70', 'hemiI': 1.2, 'sunI': 1.8, 'exposure': 1.06}}; S['timeOfDay'] = 'golden'; S['season'] = 'winter'
+    S['road'] = {'markings': 'us', 'surface': 'fresh', 'one': 1, 'summer': 1, 'wear': .86, 'sett': [.235, .125], 'damp': [[0, .55], [E, .35]], 'zones': [{'fromM': a, 'toM': E if b is None else b, 'surface': k, 'tone': t, 'warm': w, 'edges': False, 'centre': 0} for a, b, k, t, w in ((0, MORRIS, 'fresh', 1, 0), (MORRIS, FITZWATER, 'cobble', .92, .02), (FITZWATER, None, 'fresh', 1, 0))]}
+    S['paving'] = [{'fromM': a, 'toM': b, 'reachM': 12, 'color': '#8f8a84', 'pattern': 'plain', 'cellM': 5, 'mesh': False} for a, b in ((0, BREWERY - 40), (FAIRMOUNT + 20, E))]
+    S['cityBlocks'] = {'dusk': .3, 'streetLight': 1, 'live': True, 'mirror': {'signs': 1.1, 'shops': .6, 'lamps': .8, 'things': .7, 'view': {'k': 1, 'soft': True, 'size': .62, 'every': 3, 'samples': 2, 'keep': 'City houses|Movers|Signs|^rider|^Race rider'}}, 'zones': [], 'areas': [], 'lightHighM': [0, 48]}
+    S['placeLodM'] = [105, 600]; S['keepClear'] = True; S['viewLanes'] = [{'fromM': 0, 'toM': E, 'widthM': 40}]; S['place'] = []; S['boards'] = []; S['streetFurniture'] = False; S['noGantryM'] = [0, E]
+    S['people'] = {'tempC': -4}
+    S['petals'] = {'snow': 'lit', 'count': 2600, 'colors': ['#ffffff', '#eef3fb'], 'zones': [{'fromM': 0 if i == 0 else a - 40, 'toM': b + 40, 'k': k} for i, ((a, k), (b, _)) in enumerate(zip(SNOW, SNOW[1:]))]}
+    S['qcAccept'] = [{'check': c, 'fromM': 0, 'toM': E, 'why': 'a city drawn by hand: the ramp, the railway, quays and walls are models (tools/philadelphia/), looked at from the saddle and from above'} for c in ('verge-step', 'verge-wall', 'mesh-coarse', 'road-floating')]
+    from region_kit import sight
+    S['sights'] = [sight(n, *(round(float(v), 6) for v in plan.ll(*p)), topM=t, wideM=w) for n, p, t, w in (('City Hall', plan.TOWER, 179, 40), ('The museum', plan.MUSEUM, 59, 250), ('Independence Hall', (1300, -125), 60, 34), ('The great bridge', (2350, 330), 60, 300))]
+    S['finishView'] = {**{k: v for k, v in FINISH_VIEW.items() if k != 'viewDeg'}, 'bearingDeg': 121, 'side': 'left', 'pushM': 10, 'swingS': 7, 'liftM': 3, 'pitchDeg': 4, 'arcM': 5, 'arcUpM': 2, 'clearM': 60, 'holdS': 8}; S['preview'] = {'positionM': OVAL - 500, 'camera': 'chase'}
+    api = dict(END=E, S=S)
+    for part in ('road', 'city', 'life'):
+        try: q = importlib.import_module(f'philadelphia.{part}')
+        except ModuleNotFoundError as e:
+            if f'philadelphia.{part}' in str(e): continue
+            raise
+        q.apply(S, api)
+    return S
