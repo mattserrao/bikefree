@@ -4905,6 +4905,16 @@ Second route of the list. One session, no subagents. Scripts: `tools/london/` (g
 - **New, off unless a scene asks:** `iceBreaks`, `groundMesh.abreast` (no land through the walls of steep stacked legs), `iceTongues[].fineM`, `crackK`, `bandK`, `raceDay.kom[].arch: false`. Black-nosed sheep, marmots, broken granite and a cattle grid in `tools/furka/street_kit.py`.
 - Review 22/30 before its fixes, own score 27/30 after them. **Left:** the falling ice stands out little from the wall behind it, the brook at km 4.9 looks a bit flat, 1.2 km without anything large in the ride check (it does not count the walls).
 
+## v1.192.0 — fans and animation *(branch `fans-animation-test`, 30 Dec)*
+
+- **Riders round you** lean into bends as you do (race, company, road riders, ghost), turn their own cadence by the hill (`toolbox/core/pedal.js`; it was made up, and the far figures' legs followed the road's speed), roll with still legs downhill, and now and then look back, drink, shake a hand out or flick an elbow. The first bot home raises his arms.
+- **Your rider:** legs eased between the trainer's readings; pedals level when you coast, the outside one down in a bend; his head turns into the bend; his shoulders work over your FTP.
+- **Emotes:** all 21 made anew (`js/world/rider-emotes.js`): he sits up straight, has hands off the bars that open, close and point (`rider-hands.js`), holds a glass, teapot, drumsticks or ski poles, and moves his head and back. On a win the camera goes round to his face and back (`core/win-swing.js`, about 6 s, not with reduced motion); with the button it stays.
+- **Fans** (`js/engine/fans.js`, taken out of `race.js`): calm far off, turning as you come, wild as you pass, applause behind you; louder with your watts, on climbs and in the last kilometre; they answer an emote. Fists, jumps, shouts, cowbells, flags, signs, sticks, phones, banging on the boards, hands held out; friends arm in arm, children on shoulders, fan clubs, capes, one or two costumes a route, runners beside you on climbs without barriers. New bodies, hands and mouths. The same number of people as before.
+- **One kind of fan on every engine route:** eight city routes had the pavements' figures within 30 m. The older renderer's cards (phones, Classic) only get calm and lively.
+- M4 Air, High, 1080p, no cap, Alpe d'Huez: bend 7 at its fullest 15.15 → 15.53 ms, the finish 14.13 → 14.55 ms.
+- **Not checked:** motion by eye on a real ride, a phone, a full race.
+
 ## v1.191.0 — speed streak and night glow, four routes *(branch `night-flair-test`, 29 Dec)*
 
 - **Speed streak** (`streak: true`, from the velodrome) on Tokyo, Chicago, Merzouga and Denali: from 20 km/h, building gently to full at 55 (Guanajuato too; the velodrome keeps its own, 38 to 60), High only, under "Motion blur". Its shader is now built before the ride, so the first fast stretch does not wait for it (Guanajuato too).
