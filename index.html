@@ -34,6 +34,7 @@
   <link rel="modulepreload" href="js/app/hud-layout.js">
   <link rel="modulepreload" href="js/app/hud.js">
   <link rel="modulepreload" href="js/app/kit-ui.js">
+  <link rel="modulepreload" href="js/app/landing-page.js">
   <link rel="modulepreload" href="js/app/landing.js">
   <link rel="modulepreload" href="js/app/leaderboard-ui.js">
   <link rel="modulepreload" href="js/app/load-tips.js">
@@ -164,10 +165,15 @@
   <!-- /modules -->
 </head>
 <body>
-  <!-- ================= LANDING ([menu clean-up, 29 Dec 2026]: who's riding — js/app/landing.js) ================= -->
-  <section class="gate" id="gate" role="dialog" aria-modal="true" aria-label="Who's riding">
-    <video class="gate-clip" id="gateClip" src="routes/home/home-clip.webm" poster="routes/home/home-clip.webp" muted loop playsinline preload="none" aria-hidden="true"></video>
-    <div class="gate-in"><div class="gate-logo" aria-label="bikefree">bike<span>free</span></div><div class="gate-card" id="gateCard"></div></div>
+  <!-- ================= LANDING ([menu clean-up, 29 Dec 2026]: who's riding, and what bikefree is — js/app/landing.js) ================= -->
+  <section class="gate" id="gate" tabindex="-1" role="dialog" aria-modal="true" aria-label="Who's riding">
+    <div class="lp-bar" id="lpBar" inert><div class="lp-col"><div class="gate-logo" aria-label="bikefree">bike<span>free</span></div><button type="button" class="quiet" data-to="signin">Sign in</button><button type="button" class="primary" data-to="create">Create account</button></div></div>
+    <div class="gate-top" id="gateTop">
+      <div class="gate-pics" id="gatePics" aria-hidden="true"><img class="on" src="routes/places/large/tokyo.webp" alt="" decoding="async"></div>
+      <div class="gate-in lp-col"><div class="gate-head"><div class="gate-logo" aria-label="bikefree">bike<span>free</span></div><span id="gatePlace" aria-hidden="true">Tokyo</span></div>
+        <div class="gate-act"><h2 class="gate-line">Ride the world from your trainer. Free.</h2><div class="gate-card" id="gateCard"></div></div></div>
+    </div>
+    <div class="lp" id="gateMore"></div>   <!-- (what bikefree is, for someone new: js/app/landing-page.js) -->
   </section>
   <script>/* the same question as landing.js asks(), before the page paints */
     (() => { const q = new URLSearchParams(location.search); let t = 0; try { t = Number(sessionStorage.getItem('bikefree.in') || 0); } catch { /* */ }

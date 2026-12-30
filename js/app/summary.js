@@ -106,6 +106,7 @@ function openSummary(title) {
       if (wasRunning) session.start();
       return;
     }
+    session.autoStart = false;   // ([landing page, 30 Dec 2026] still pedalling, or the demo, while the ride was being saved began another)
     const finished = session.finish();
     // ([11 Dec] a discarded ride's segment times and achievements go with it: js/data/ride-journal.js)
     if (!finished || v === 'discard') { segmentsRideEnded(null, { outcome: 'discarded', rideId: finished?.id ?? snap.id }); rideFinished('discard'); ridePhotoFinished('discard'); await store.saveCurrent(null).catch(() => {}); log('app', 'Ride discarded'); showSetup(); return; }

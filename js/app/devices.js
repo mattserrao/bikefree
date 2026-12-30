@@ -120,4 +120,4 @@ function setDemo(on) {
 }
 $('demoBtn').addEventListener('click', () => setDemo(!trainer.demo));
 
-export { deviceStatus, DEMO_MPH, setDemoSpeed };
+export { deviceStatus, DEMO_MPH, setDemoSpeed, setDemo };
