@@ -2,7 +2,7 @@
 export const KEY_SPOTS = {"bigsur":15480,"goingtothesun":17570,"roubaix":21690,"ventoux":21159,"alpedhuez":121800,"paris":14620,"hetchhetchy":98,"osnabrueck":15820,"km18":11240,"picodeaguila":5570,
   "chicamocha":9620,"letras":36120,"cocora":10600,"cartagena":6030,"vallesagrado":18620,"machupicchu":8828,"deathroad":18676,"uyuni":15600,"siena":20870,"ghisallo":9000,
   "guanajuato":3220,"lasvegas":3090,"monza":6700,"monaco":858,"cairo":21740,"venice":3420,"trecime":6800,"stelvio":18325,"sacalobra":6800,"angliru":9280,
-  "madrid":5940,"shimanami":19000,"kyoto":4100,"fuji":1010,"tokyo":7020,"santorini":8445,"meteora":6020,"olympus":20730,"athens":41920,"aoraki":27060,
+  "madrid":5940,"shimanami":19000,"kyoto":4100,"fuji":1010,"tokyo":3600,"santorini":8445,"meteora":6020,"olympus":20730,"athens":41920,"aoraki":27060,
   "crownrange":4542,"milford":16190,"atlantic":19010,"trollstigen":16320,"dalsnibba":19937,"lofoten":3370,"tremola":7580,"furka":7720,"glockner":16527,"lavaux":17000,
   "capepoint":23950,"swartberg":13017,"chapmans":2580,"apostles":8000,"silverton":29700,"falls":18540,"sydney":12450,"merzouga":36180,"dades":26700,"tichka":5222,
   "marrakech":6727,"haleakala":16775,"wuling":13940,"snaefell":14800,"paine":12800,"chalten":16570,"castillo":9325,"centralpark":560,"amalfi":10420,"tourmalet":18576,

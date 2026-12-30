@@ -275,6 +275,14 @@ export function crowdOf(land, course, R, place) {
 }
 const LAT = 4.02;
 
+/** Soft round shadows on the ground: put(x, y, z, r, d) one of r metres seen from d, weaker towards 45 m; done() after the last. */
+function darkUnder(cap) {
+  const q = new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2), g = new THREE.InstancedBufferGeometry(), a = new THREE.InstancedBufferAttribute(new Float32Array(cap * 4), 4), k = new THREE.InstancedBufferAttribute(new Float32Array(cap), 1); g.index = q.index; g.setAttribute('position', q.attributes.position); g.setAttribute('aAt', a); g.setAttribute('aK', k); a.setUsage(THREE.DynamicDrawUsage); k.setUsage(THREE.DynamicDrawUsage); g.instanceCount = 0;
+  const M = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8, vertexShader: '#include <common>\n#include <logdepthbuf_pars_vertex>\nattribute vec4 aAt; attribute float aK; varying vec2 vQ; varying float vK; void main(){ vQ = position.xz; vK = aK; vec4 mvPosition = viewMatrix * vec4(aAt.xyz + position * vec3(aAt.w, 1., aAt.w), 1.); gl_Position = projectionMatrix * mvPosition;\n#include <logdepthbuf_vertex>\n}', fragmentShader: 'varying vec2 vQ; varying float vK; void main(){ float r = dot(vQ, vQ); if (r > 1.) discard; float e = 1. - r; gl_FragColor = vec4(.004, .006, .010, vK * e * e); }' });
+  const m = new THREE.Mesh(g, M); m.name = 'Fans, the dark under them'; m.frustumCulled = false; m.renderOrder = 4; m.visible = false;
+  return { m, n: 0, put(x, y, z, r, d) { if (this.n >= cap) return; a.array.set([x, y + .025, z, r], this.n * 4); k.array[this.n++] = .62 * clamp((45 - d) / 15, 0, 1); }, done() { g.instanceCount = this.n; m.visible = this.n > 0; for (const b of [a, k]) { b.clearUpdateRanges(); b.addUpdateRange(0, this.n * b.itemSize); b.needsUpdate = this.n > 0; } } };
+}
+
 export function makeFans(land, course, R, { place, sheet }) {
   const { all, runners } = crowdOf(land, course, R, place);
   let close = null; if (R.real) { const rand = rng(91), near = { value: new THREE.Vector4(0, 0, 0, REAL_M) }, group = new THREE.Group(); group.name = 'Close crowd'; for (const e of all) { e.look = randomLook(rand, { ...R.real, kids: e.h < .8 ? 1 : 0 }); if (e.h < .8) e.look.h = .74; else if (rand() < .07 && e.do !== DO.jump) { e.child = randomLook(rand, { ...R.real, kids: 1 }); e.child.h = .6; } }
@@ -326,12 +334,15 @@ export function makeFans(land, course, R, { place, sheet }) {
   // (people by squares of 128 m: thirty thousand stand along the longest route, and only those near him are looked at)
   const CELL = 128, cells = new Map(), key = (i, j) => i * 65536 + j; if (!R.lab) for (const e of all) { const k = key(Math.floor(e.x / CELL), Math.floor(e.z / CELL)); (cells.get(k) || cells.set(k, []).get(k)).push(e); }
   const near = (cam) => { const o = [], i = Math.floor(cam.x / CELL), j = Math.floor(cam.z / CELL); for (let a = -4; a <= 4; a++) for (let b = -4; b <= 4; b++) { const q = cells.get(key(i + a, j + b)); if (q) o.push(q); } return o; };
+  // [fidelity budget, second round, 30 Dec 2026] the dark round their feet: in the shade nobody threw any, and the front rows hung over the pavement. One drawing, the nearest 45 m
+  const under = darkUnder(260); group.add(under.m);
   const state = { group, close, amount: 1, share(k) { state.amount = k; }, hear, pools, update(cam, fwd, tan) {
-    hear(); const L = Math.hypot(fwd.x, fwd.z) || 1, fx = fwd.x / L, fz = fwd.z / L; for (const p of pools) p.n = 0; if (close) { close.near.value.set(cam.x, cam.y, cam.z, REAL_M); close.crowd.begin(cam); }
+    hear(); under.n = 0; const L = Math.hypot(fwd.x, fwd.z) || 1, fx = fwd.x / L, fz = fwd.z / L; for (const p of pools) p.n = 0; if (close) { close.near.value.set(cam.x, cam.y, cam.z, REAL_M); close.crowd.begin(cam); }
     const list = R.lab ? [all] : near(cam); for (const some of list) for (const e of some) { const x = e.x - cam.x, z = e.z - cam.z, f = x * fx + z * fz; if (course.stand && !e.set && !e.floor && f < 160 && f > -3) { const y = course.stand(e); if (y != null) { e.set = true; e.y = Math.max(e.y, y - .01 + (e.up || 0)); } } if (f < -3 || f > 430 || e.seed > state.amount * (f > 210 ? .4 : f > 110 ? .7 : 1) || Math.abs(x * -fz + z * fx) > (f + 2) * tan + 2.5) continue; const d = x * x + z * z; if (course.drawn && !e.floor && d < 16900) { const y = course.drawn(e.x, e.z); if (y != null) e.y = y - .01 + (e.up || 0); }
+      if (d < 2025) under.put(e.x, e.y, e.z, .5 * e.h, Math.sqrt(d));
       if (close && d < (REAL_M + 2) ** 2) { const u = G.uRider.value, q = Math.atan2(u.x - e.x, u.z - e.z) - e.a, yaw = e.a + clamp(Math.atan2(Math.sin(q), Math.cos(q)), -1.15, 1.15) * .5, c = CLIP[CLIPS[e.do] || 'cheer'], r = clipRate(c) * (.8 + .45 * e.seed); close.crowd.add(e.look, e.x, e.y, e.z, yaw, c, e.seed, r); if (e.child) close.crowd.add(e.child, e.x + Math.sin(yaw) * .02, e.y + 1.36 * e.look.h - .3, e.z + Math.cos(yaw) * .02, yaw, CLIP.sit, e.seed, .2); if (d < (REAL_M - 2) ** 2) { if (d < 26 * 26) write((sets[e.cold || 0] || sets.find(Boolean)).shade[four(e.kind)], e.x, e.y, e.z, e.h, e.a, e.do, e.seed, Math.abs(e.w), e.top, e.leg); continue; } }
       show(e, d, e.x, e.y, e.z, e.a, e.do); }
     const s = rideSpot.ride; if (s != null) for (const q of runners) { if (Math.abs(q.m0 - s) > 160) continue; const at = fanAt(q, Math.min(s, course.total ?? 1e9), q.lat ?? 2.75), m = Math.min(at.m, q.end - 2), p = place(m, q.side * at.lat), y = Math.max(land.heightAt(p.x, p.z), at.lat < 3.8 ? p.y : -1e9), x = p.x - cam.x, z = p.z - cam.z, f = x * fx + z * fz; if (f < -2 || Math.abs(x * -fz + z * fx) > (f + 2) * tan + 2.5) continue; q.runs = true; q.look1 = at.run > .12 ? at.m - q.m0 : 0; const on = at.run > .12, back = p.a + (q.side > 0 ? Math.PI / 2 : -Math.PI / 2); show(q, x * x + z * z, p.x, Math.abs(y - p.y) < 1.2 ? y : p.y, p.z, on ? p.a - q.side * -.22 : back, on ? DO.run : DO.jump); }
-    for (const p of pools) { p.g.instanceCount = p.cast ? 0 : p.n; p.m.visible = p.n > 0; for (const a of p.A) { a.clearUpdateRanges(); a.addUpdateRange(0, p.n * a.itemSize); a.needsUpdate = p.n > 0; } } close?.crowd.end(); }, count: all.length, all, runners };
+    under.done(); for (const p of pools) { p.g.instanceCount = p.cast ? 0 : p.n; p.m.visible = p.n > 0; for (const a of p.A) { a.clearUpdateRanges(); a.addUpdateRange(0, p.n * a.itemSize); a.needsUpdate = p.n > 0; } } close?.crowd.end(); }, count: all.length, all, runners };
   return state;
 }

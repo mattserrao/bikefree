@@ -10,6 +10,7 @@ import { TRACK } from '../../velodrome/track.js';
 import { SECTORS, aisle } from './hall.js';
 import { PENS, inPen, PEN_PITCH } from '../../velodrome/pens.js';
 import { fanSheets, cardGeometry, CARD_V, CARD_F } from './crowd-cards.js';
+import { Supporters } from './supporters.js';
 
 const rng = (s) => () => { s |= 0; s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 /** How full each side is, and who stands. */
@@ -35,20 +36,21 @@ export function seats({ low = false } = {}) {
   return out;
 }
 /** One person; part: 0 top, 1 trousers, 2 skin, 3 hair; limb: ±1 an arm (modelled upwards), ±2 a leg, 3 long hair, 4 the peak of a cap, 0 the rest; the shader bends them at elbow, hip and knee.
- *  far: 0 beside you, 1 near by, 2 across the track, 3 the other side of the hall. */
-function figure(far) {
+ *  far: 0 beside you, 1 near by, 2 across the track, 3 the other side of the hall. held: with what a hand may hold (part 6 a telephone, 6.5 its little lamp, 7 the stick and 8 the cloth of a small flag: HELD says who has one); without it for the photographs, which everybody shares. [fidelity budget, 30 Dec 2026] */
+function figure(far, held = false) {
   const P = [], N = [], K = [], I = [], add = (g, part, limb) => { const k = P.length / 3, p = g.attributes.position, n = g.attributes.normal; for (let i = 0; i < p.count; i++) { P.push(p.getX(i), p.getY(i), p.getZ(i)); N.push(n.getX(i), n.getY(i), n.getZ(i)); K.push(typeof part === 'function' ? part(p.getX(i), p.getY(i), p.getZ(i)) : part, limb); } for (const j of g.index ? g.index.array : p.array.map((_, i) => i).slice(0, p.count)) I.push(j + k); g.dispose(); };
   const tube = (r0, r1, h, y, flat, seg, x = 0) => { const g = new THREE.CylinderGeometry(r1, r0, h, seg, 1, true); g.scale(1, 1, flat); g.translate(x, y + h / 2, 0); return g; };
   const ball = (r, y, z, seg, rings, x = 0) => { const g = new THREE.SphereGeometry(1, seg, rings); g.scale(...r); g.translate(x, y, z); return g; }, legs = (seg) => { for (const s of [-2, 2]) { add(tube(.074, .088, .46, .42, 1, seg, .0475 * s), 1, s); add(tube(.052, .072, .40, .04, 1, seg, .0475 * s), 1, s); } };
   if (far === 2) { add(tube(.165, .19, .55, .32, .74, 5), 1, 0); add(tube(.178, .210, .50, .85, .60, 6), 0, 0); add(tube(.210, .165, .08, 1.35, .60, 6), 0, 0); add(tube(.165, .06, .07, 1.43, .66, 6), 0, 0); const h = new THREE.IcosahedronGeometry(1, 0); h.scale(.108, .138, .120); h.translate(0, 1.655, .005); add(h, (x, y, z) => (y > 1.70 || z < -.03 ? 3 : 2), 0); { const g = tube(.082, .108, .24, 1.43, .62, 4); g.translate(0, 0, -.052); add(g, 3, 3); } for (const s of [-1, 1]) { add(tube(.058, .048, .29, 1.40, 1, 4, .225 * s), 0, s); add(tube(.044, .040, .33, 1.69, 1, 4, .225 * s), 2, s); } }
   else if (far === 3) { add(tube(.17, .185, .37, .50, .70, 4), 1, 0); add(tube(.18, .215, .63, .87, .62, 4), 0, 0); const h = new THREE.OctahedronGeometry(.135, 0); h.translate(0, 1.655, 0); add(h, (x, y, z) => (y > 1.70 || z < -.04 ? 3 : 2), 0); for (const s of [-1, 1]) add(tube(.052, .042, .58, 0, 1, 3, .225 * s).translate(0, 1.40, 0), (x, y) => (y > 1.7 ? 2 : 0), s); }
   else {
-    const fine = far === 0, n = fine ? 14 : 8, body = new THREE.LatheGeometry((fine ? [[.168, .80], [.176, .84], [.170, .92], [.160, 1.03], [.174, 1.15], [.196, 1.26], [.202, 1.34], [.180, 1.405], [.122, 1.450], [.074, 1.480], [.070, 1.505]] : [[.172, .81], [.163, 1.02], [.196, 1.26], [.198, 1.35], [.130, 1.445], [.068, 1.50]]).map(([r, y]) => new THREE.Vector2(r, y)), n); body.scale(1, 1, .62); add(body, 0, 0);
+    const fine = far === 0, n = fine ? 14 : 8, body = new THREE.LatheGeometry((fine ? [[.150, .795], [.205, .800], [.201, .835], [.180, .90], [.163, 1.03], [.174, 1.15], [.196, 1.26], [.202, 1.34], [.180, 1.405], [.122, 1.450], [.080, 1.472], [.078, 1.500], [.068, 1.502]] : [[.172, .81], [.163, 1.02], [.196, 1.26], [.198, 1.35], [.130, 1.445], [.068, 1.50]]).map(([r, y]) => new THREE.Vector2(r, y)), n); body.scale(1, 1, .62); add(body, 0, 0);
     legs(fine ? 8 : 5); add(tube(.166, .178, .12, .79, .70, n), 1, 0); add(tube(.053, .049, .11, 1.46, 1, fine ? 10 : 5), 2, 0);
     add(ball([.100, .128, .112], 1.655, .012, fine ? 14 : 8, fine ? 10 : 6), 2, 0); const hair = new THREE.SphereGeometry(1, fine ? 14 : 8, fine ? 7 : 4, 0, 6.2832, 0, 1.65); hair.scale(.113, .133, .128); hair.rotateX(-.55); hair.translate(0, 1.668, .001); add(hair, 3, 0); add(ball([.084, .009, .078], 1.728, .128, fine ? 10 : 6, 3), 3, 4);
     { const g = tube(.082, .108, .24, 1.43, .62, fine ? 10 : 6); g.translate(0, 0, -.052); add(g, 3, 3); }      // hair down to the shoulders: half of those without a cap wear it so
-    if (fine) { add(ball([.016, .020, .020], 1.640, .122, 6, 4), 2, 0); for (const s of [-1, 1]) add(ball([.014, .030, .022], 1.652, .008, 5, 4, .100 * s), 2, 0); }
+    if (fine) { add(ball([.071, .062, .078], 1.578, .036, 10, 5), 2, 0); add(ball([.016, .022, .022], 1.640, .122, 7, 5), 2, 0); for (const s of [-1, 1]) add(ball([.014, .030, .022], 1.652, .008, 5, 4, .100 * s), 2, 0); }
     for (const s of [-1, 1]) { const m = fine ? 8 : 5; add(ball([.066, .062, .064], 1.395, 0, fine ? 8 : 5, fine ? 5 : 3, .216 * s), 0, s); add(tube(.062, .052, .20, 1.40, 1, m, .225 * s), 0, s); add(tube(.049, .046, .09, 1.60, 1, m, .225 * s), 5, s); add(tube(.045, .036, .24, 1.69, 1, m, .225 * s), 5, s); add(ball([.034, .056, .022], 1.985, 0, fine ? 7 : 5, fine ? 5 : 3, .225 * s), 2, s); }
+    if (held) { const box = (w, h, d, x, y, z, part, limb) => { const g = new THREE.BoxGeometry(w, h, d); g.translate(x, y, z); add(g, part, limb); }; box(.074, .150, .010, .225, 2.045, .030, 6, 1); box(.020, .020, .004, .248, 2.098, .037, 6.5, 1); box(.010, .52, .010, -.225, 2.12, .024, 7, -1); const w = fine ? 6 : 2, g = new THREE.PlaneGeometry(.46, .30, w, 1), q = g.attributes.position; for (let i = 0; i < q.count; i++) q.setZ(i, Math.sin(q.getX(i) * 17) * .022); g.translate(-.225 - .235, 2.235, .024); const b = g.clone(); b.index.array.reverse(); b.computeVertexNormals(); add(g, 8, -1); add(b, 8, -1); }
     for (const s of [-2, 2]) { const g = ball([.048, .040, .125], .035, .045, fine ? 8 : 5, fine ? 5 : 3, .0475 * s); add(g, 4, s); }
   }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('aPart', new THREE.Float32BufferAttribute(K, 2)); g.setIndex(I); return g;
@@ -77,21 +79,24 @@ const MOVE = /* glsl */`uniform float uCrT, uCrReach, uCrWin; uniform vec3 uCrRo
   float rise(){ float s = aWho.x, d = distance(aAt.xz, uCrEye.xz), D = (34. + 16. * s) * uCrReach, k = clamp((uCrRoar.z - .9 * fract(s * 7.1)) / 2.1, 0., 1.), o = fract(s * 13.1);
     return max(step(.20, fract(s * 19.7)) * clamp((D - d) / min(2.2 * uCrWin, D * .8), 0., 1.), mix(step(o, uCrRoar.x), step(o, uCrRoar.y), k)); }
 ${POSE}
+  /** Whether he holds what this corner belongs to: a telephone in one of four, a small flag in one of six (never both). */
+  bool empty(float part, float s){ if (part < 5.75) return false; float k = fract(s * 67.9); return part < 6.75 ? k > .25 : k < .84; }
   /** What a fan is doing now. */
   struct Fan { float clap, one, up, e, t, beat, hop, vary; bool cap, lng; };
   Fan fanNow(){ float s = aWho.x, q = rise(); Fan f; f.e = smoothstep(.42, 1., q); float u = smoothstep(0., .55, q); f.up = max(aWho.z, u); f.t = uCrT * (.85 + .35 * fract(s * 7.3)) + s * 41.; f.beat = sin(f.t * 5.2); f.clap = step(fract(s * 3.7), .40) * (1. - smoothstep(0., .2, u)); f.one = fract(s * 5.9) < .34 ? .62 : 0.; f.hop = step(.45, fract(s * 9.1)); f.cap = fract(s * 23.1) >= .625; f.lng = fract(s * 51.7) <= .5 && !f.cap; f.vary = fract(s * 11.3); return f; }      // (HAIR's last three are caps)
-  void stand(inout vec3 p, inout vec3 n){ float s = aWho.x, far = distance(aAt.xyz, uCrAt) * (.90 + .20 * fract(s * 17.3)); if (far < uCrBand.x || far >= uCrBand.y) { p = aAt.xyz; return; }
+  void stand(inout vec3 p, inout vec3 n){ float s = aWho.x, far = distance(aAt.xyz, uCrAt) * (.90 + .20 * fract(s * 17.3)); if (far < uCrBand.x || far >= uCrBand.y || empty(aPart.x, s)) { p = aAt.xyz; return; }
     Fan f = fanNow(); fanPose(p, n, aPart.y, f.clap, f.one, f.up, f.e, f.beat, sin(f.t * 6.), sin(f.t * 2.1 + aPart.y), f.vary, f.cap, f.lng); p.z -= .30 * aWho.z;      // (who has no seat stands on his own spot)
     p.y += max(0., f.beat) * .07 * f.e * f.hop; if (p.y > .8) p.x += .022 * sin(f.t * 1.1) * (p.y - .8) * (1. + f.e);
-    p *= aWho.y; float c = cos(aAt.w), q = sin(aAt.w); p = vec3(p.x * c + p.z * q, p.y, -p.x * q + p.z * c) + aAt.xyz; n = vec3(n.x * c + n.z * q, n.y, -n.x * q + n.z * c); }`;
+    { float b = fract(s * 37.1), k = b < .22 ? .90 : b > .74 ? 1.13 : 1.; if (p.y < 1.44) p.xz *= vec2(k, mix(k, k * k, step(1., k))); } p *= aWho.y; float c = cos(aAt.w), q = sin(aAt.w); p = vec3(p.x * c + p.z * q, p.y, -p.x * q + p.z * c) + aAt.xyz; n = vec3(n.x * c + n.z * q, n.y, -n.x * q + n.z * c); }`;
 const SKIN = ['#e0b08f', '#c98d6a', '#ecc3a4', '#8a5a3c', '#5f3b28', '#d49a78'], HAIR = ['#2a2019', '#4a3324', '#1c1816', '#8a6236', '#a39c92', '#c8282f', '#f4f1ea', '#22408c'], LEGS = ['#26324a', '#3a3f45', '#5b4636', '#2a2c30', '#8a8372'];
 const SHIRTS = { finish: ['#d8382e', '#f3efe4', '#f2b024', '#f3efe4', '#23366b', '#d86a2a', '#ffffff', '#8c2430'], east: ['#1fa38f', '#f3efe4', '#1b5f8a', '#ffffff', '#f2cf3a', '#2b8f5a', '#e8e3d2', '#e06a3a'], back: ['#2f56b0', '#f3efe4', '#5f86d6', '#26324a', '#e7e2d3', '#c9d6ee', '#d8a53a'], west: ['#8a45c9', '#f3efe4', '#e0559a', '#3a2a78', '#ffffff', '#f2b024', '#4bb0d8'] };
+const FLAGS = ['#ff7a1a', '#f4f1ea', '#d8382e', '#2f56b0', '#f2cf3a', '#1fa38f'];
 SHIRTS.far = SHIRTS.finish; SHIRTS.bridge = SHIRTS.back; SHIRTS.gate = ['#ff7a1a', '#ffffff', '#f2cf3a', '#1f2a44', '#d8382e', '#1fa38f'];
 
 /** The most people the two near levels may hold, and how far (m) the camera may go before they are gathered anew. */
 export const NEAR_MAX = [520, 2100], SLACK = 1.5;
 /** From how far off each level begins (m), nearest first; a level that begins where the next does is left out. */
-export const LEVELS = { high: [0, 9, 21, 21], balanced: [0, 6.5, 17, 17], low: [0, 0, 12, 40] };
+export const LEVELS = { high: [0, 10, 23, 23], balanced: [0, 6.5, 17, 17], low: [0, 0, 12, 40] };
 /** Whether the fans beyond the second level are cards (Light and phones keep the two simple figures: see-through edges cost most there). */
 export const CARDS = { high: [72, 120], balanced: [54, 90], low: null };
 /** What is sewn on a top, near by and on the cards alike: k the share of cloth here, y the height on the body, x from its middle (−1..1 of half a chest), front 0–1. A club's scarf in the side's two colours, a stripe, a zip, a print. */
@@ -100,7 +105,11 @@ const CLOTH = /* glsl */`vec3 cloth(vec3 c, float who, float y, float x, float f
     else if (w < .44) c = mix(c, c * .35 + .02, smoothstep(.10, .06, abs(x)) * front * smoothstep(.04, .01, aa)); else if (w < .62) c = mix(c, vec3(.80, .78, .72), smoothstep(.06 + aa, .06 - aa, abs(y - 1.24)) * smoothstep(.55, .45, abs(x)) * front * .85);
     if (z < .34) { float q = y - 1.415 + .035 * front, tail = step(abs(x - .36), .13) * front * step(1.06, y) * step(y, 1.40), on = max(smoothstep(.036, .030, abs(q)), tail); vec3 A = z < .17 ? vec3(.62, .05, .05) : vec3(.05, .13, .42), B = vec3(.80, .77, .66); c = mix(c, mix(A, B, smoothstep(-.2, .2, sin((tail > .5 ? y * 110. : x * 14. + y * 20.)))), on); }
     return c; }`;
+/** Folds in a top and in trousers: soft creases that run in to the waist and the armpits, a hem, seams; each has his own. Gone where a crease is thinner than a pixel. */
+const FOLDS = /* glsl */`float creases(vec3 q, float who){ float a = atan(q.x, q.z), up = smoothstep(.80, 1.30, q.y), s = who * 37.; float drape = sin(a * 5. + s + sin(q.y * 9. + s) * 1.1) * (.35 + .65 * (1. - up)), pull = sin((q.y * 34. + abs(q.x) * 46. + s) + sin(a * 3. + s) * 1.6) * smoothstep(.10, .17, abs(q.x)) * up; return drape * .6 + pull * .5 + .35 * sin(q.y * 21. + a * 2. + s * 1.7) * (1. - up); }`;
 const FACE = /* glsl */`alb = vPaint * mix(.40, 1., smoothstep(.35, 1.15, vLoc.y)); rough = .85; wash = .60; house = .62;
+  if (vPart > 5.75) { alb = vPaint; if (vPart > 6.25 && vPart < 6.75) glow = vec3(3.2, 3.3, 3.6); else if (vPart > 7.5) alb *= .82 + .18 * sin(vLoc.x * 34.); }
+  else if (vPart < 1.5 || vPart > 4.5 && fract(vWho * 61.3) <= .55) { rough = 1.; bool arm = vLoc.y > 1.42 && abs(vLoc.x) > .15; float px = fwidth(vLoc.y) + fwidth(vLoc.x), k = smoothstep(.030, .006, px); if (k > 0.) { vec3 q = vLoc; if (arm) q = vec3((abs(q.x) - .225) * 3., 2.4 - q.y, q.z * 3.); float h = creases(q, vWho); vec3 dx = dFdx(vW), dy = dFdy(vW), up_ = cross(dy, nW), rt_ = cross(nW, dx); float det = dot(dx, up_); if (abs(det) > 1e-9) nW = normalize(nW - k * (arm ? .006 : .013) * clamp((dFdx(h) * up_ + dFdy(h) * rt_) / det, -90., 90.)); alb *= 1. - k * (arm ? .12 : .22) * smoothstep(.3, -1., h); } }
   if (vPart < .5) alb = cloth(alb, vWho, vLoc.y, vLoc.x / .20, smoothstep(-.02, .03, vLoc.z), fwidth(vLoc.y)); alb *= 1. - .30 * smoothstep(.10, .0, abs(vLoc.y - .82)) * step(vPart, 1.5);
   if (vPart > 1.6 && vPart < 2.4 && vLoc.y < 1.9 && abs(vLoc.x) < .14 && vLoc.z > .04) { vec2 q = vec2(abs(vLoc.x), vLoc.y); float g = fract(vWho * 77.1), white = smoothstep(.022, .015, length((q - vec2(.039, 1.668)) * vec2(.8, 1.5))), eye = smoothstep(.011, .006, length(q - vec2(.039, 1.668))), brow = smoothstep(.008, .003, abs(q.y - 1.698 - (q.x - .04) * .15)) * step(abs(q.x - .040), .022), open = step(.45, g), mouth = smoothstep(.014, .006, length((q - vec2(0., 1.598)) * vec2(.42, mix(1.6, .75, open)))), beard = step(g, .22) * smoothstep(1.625, 1.605, q.y);
     alb = mix(alb, alb * vec3(1.10, .86, .82), smoothstep(.030, .010, length(q - vec2(.058, 1.628))) * .5); alb = mix(alb, alb * .42, beard * .8); alb = mix(alb, vec3(.62, .60, .57), white); alb = mix(alb, vec3(.03, .02, .02), max(eye, brow * .75)); alb = mix(alb, vec3(.26, .05, .05), mouth * .85); alb = mix(alb, vec3(.70, .68, .64), smoothstep(.006, .003, abs(q.y - 1.603)) * step(q.x, .022) * open * .7); }`;
@@ -111,9 +120,9 @@ export class HallCrowd {
     this.levels = LEVELS[quality] || LEVELS.balanced; this.count = P.length; this.scale = 1;
     this.U = { uCrT: { value: 0 }, uCrRoar: { value: new THREE.Vector3(0, 0, 99) }, uCrWin: { value: 6 }, uCrReach: { value: 1 }, uCrEye: { value: new THREE.Vector3() }, uCrAt: { value: new THREE.Vector3() } }; this.last = null; this.v = 5;
     // (one shader, a material for each level: only the band of distances it draws is its own)
-    this.bands = [0, 1, 2, 3].map(() => ({ value: new THREE.Vector2() })); this.figures = [0, 1, 2, 3].map(figure); const px = renderer && CARDS[quality] ? CARDS[quality] : null; this.sheets = px ? fanSheets(renderer, this.figures[1], POSE, { px }) : null; if (px) { this.figures[3].dispose(); this.figures[3] = cardGeometry(); }
+    this.bands = [0, 1, 2, 3].map(() => ({ value: new THREE.Vector2() })); this.figures = [0, 1, 2, 3].map((f) => figure(f, f < 2)); const px = renderer && CARDS[quality] ? CARDS[quality] : null; const bare = px ? figure(1) : null; this.sheets = px ? fanSheets(renderer, bare, POSE, { px }) : null; bare?.dispose(); if (px) { this.figures[3].dispose(); this.figures[3] = cardGeometry(); }
     this.mats = this.bands.map((uCrBand) => indoor(new THREE.MeshStandardMaterial({ roughness: .85 }), { key: 'hall-crowd', uniforms: { ...this.U, uCrBand }, vpars: MOVE, vnormal: 'vec3 hcP = position; stand(hcP, objectNormal);',
-      vertex: `transformed = hcP; vLoc = position; vPart = aPart.x; { float s = vWho = aWho.x; vPaint = aPart.x < .5 ? aShirt : aPart.x < 1.5 ? ${pick(LEGS, 31.7)} : aPart.x < 2.5 || (aPart.x > 4.5 && fract(s * 61.3) > .55) ? ${pick(SKIN, 13.7)} : aPart.x > 4.5 ? aShirt : aPart.x < 3.5 ? ${pick(HAIR, 23.1)} : vec3(.30); }`, pars: `varying vec3 vPaint, vLoc; varying float vPart, vWho;\n${CLOTH}`, surface: FACE }));
+      vertex: `transformed = hcP; vLoc = position; vPart = aPart.x; { float s = vWho = aWho.x; vPaint = aPart.x < .5 ? aShirt : aPart.x < 1.5 ? ${pick(LEGS, 31.7)} : aPart.x < 2.5 || (aPart.x > 4.5 && aPart.x < 5.5 && fract(s * 61.3) > .55) ? ${pick(SKIN, 13.7)} : aPart.x > 7.5 ? ${pick(FLAGS, 83.3)} : aPart.x > 6.75 ? vec3(.55, .50, .42) : aPart.x > 6.25 ? vec3(1.) : aPart.x > 5.75 ? vec3(.02) : aPart.x > 4.5 ? aShirt : aPart.x < 3.5 ? ${pick(HAIR, 23.1)} : vec3(.30); }`, pars: `varying vec3 vPaint, vLoc; varying float vPart, vWho;\n${CLOTH}\n${FOLDS}`, surface: FACE }));
     if (px) { this.mats[3].dispose(); const u = { ...this.U, uCrBand: this.bands[3], uWho: { value: this.sheets.who }, uWay: { value: this.sheets.way } };
       this.mats[3] = indoor(new THREE.MeshStandardMaterial({ roughness: .85, alphaToCoverage: true, alphaTest: .45 }), { key: 'hall-cards', uniforms: u, vpars: `${MOVE.replace('varying vec3 vPaint, vLoc;', 'varying vec3 vLoc; flat varying vec3 vTop, vLegs, vSkin, vHair;')}\n${CARD_V}`, vnormal: 'vec3 hcP = position; card(hcP, objectNormal);',
         vertex: `transformed = hcP; { float s = vWho = aWho.x; vTop = aShirt; vLegs = ${pick(LEGS, 31.7)}; vSkin = ${pick(SKIN, 13.7)}; vHair = ${pick(HAIR, 23.1)}; }`, pars: `uniform sampler2D uWho, uWay; varying vec3 vLoc; varying float vWho; flat varying vec3 vTop, vLegs, vSkin, vHair; flat varying vec4 vCell; flat varying float vYaw, vMix; varying vec2 vOn;\n${CLOTH}`, surface: CARD_F }); }
@@ -127,6 +136,7 @@ export class HallCrowd {
       this.parts.push({ mid: mesh[0], far: mesh[1], box, D, n: L.length }); }
     // the two near ones: whoever is within reach, gathered as you move
     this.near = [0, 1].map((f) => { const max = this.levels[f + 1] > this.levels[f] ? NEAR_MAX[f] : 0; if (!max) return null; const D = arrays(max), at = attrs(D, true), g = cloth(f, at); g.instanceCount = 0; const m = show(g, f); m.frustumCulled = false; return { m, D, at, max, n: 0 }; });
+    this.held = low ? null : new Supporters(group, P, this.U);      // (signs and great flags: supporters.js)
     this.from = new THREE.Vector3(1e6, 0, 0); this.way = new THREE.Vector3(); this._h = new THREE.Vector3(); this.band(1);
   }
   /** k: all distances times this. */
@@ -149,5 +159,5 @@ export class HallCrowd {
     const h = cam.getWorldDirection(this._h); h.y = 0; h.normalize(); if (c.distanceTo(this.from) > SLACK * .6 || h.dot(this.way) < .985) this._gather(c, h);
     const mid = this.bands[2].value; for (const p of this.parts) { const B = p.box, d = B.distanceToPoint(c), e = Math.hypot(Math.max(c.x - B.min.x, B.max.x - c.x), Math.max(c.y - B.min.y, B.max.y - c.y), Math.max(c.z - B.min.z, B.max.z - c.z)); p.mid.visible = mid.y > mid.x && d * .9 < mid.y && e * 1.1 >= mid.x; p.far.visible = e * 1.1 >= mid.y; }
   }
-  dispose() { this.sheets?.dispose(); for (const g of this.figures) g.dispose(); for (const p of this.parts) { p.mid.geometry.dispose(); p.far.geometry.dispose(); } for (const q of this.near) q?.m.geometry.dispose(); for (const m of this.mats) m.dispose(); }
+  dispose() { this.held?.dispose(); this.sheets?.dispose(); for (const g of this.figures) g.dispose(); for (const p of this.parts) { p.mid.geometry.dispose(); p.far.geometry.dispose(); } for (const q of this.near) q?.m.geometry.dispose(); for (const m of this.mats) m.dispose(); }
 }

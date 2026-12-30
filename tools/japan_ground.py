@@ -14,11 +14,12 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 GRID, SRC = os.path.join(ROOT, 'routes/scenes/tokyo-terrain.grid.bin.gz'), os.path.join(ROOT, 'tools/sources/moats-tokyo.json')
 # water's height (m above the sea), the palace wall's top above it (0: a grass bank, its own ground), by name; '濠' the rest
 MOATS = {'和田倉濠': (1.0, 4.6), '馬場先濠': (1.0, 4.6), '日比谷濠': (.1, 5.0), '凱旋濠': (.6, 5.2), '桔梗濠': (1.2, 8), '大手濠': (.9, 7.2), '平川濠': (1.1, 8.6), '清水濠': (1.6, 8.6), '千鳥ヶ淵': (19.4, 0), '牛ヶ淵': (3.6, 0),
-         '半蔵濠': (20.4, 2.6), '桜田濠': (3.4, 4.2), '乾濠': (9.0, 10.5), '二重橋濠': (3.0, 8), '蛤濠': (2.2, 8), '蓮池濠': (2.6, 0), '天神濠': (3., 0), '白鳥濠': (6., 0)}
+         '半蔵濠': (20.4, 2.6), '桜田濠': (3.4, 4.2), '乾濠': (9.0, 10.5), '二重橋濠': (3.0, 8), '蛤濠': (2.2, 8), '蓮池濠': (2.6, 0), '天神濠': (3., 0), '白鳥濠': (6., 0), '花見池': (15.0, 0), '桜雲池': (22.2, 0)}      # (the last two are garden ponds of its own: tools/tokyo/ponds.py)
 NEAR, REACH = 18., 48.
+PONDS = os.path.join(ROOT, 'tools/data/tokyo-ponds.json')
 
 
-def merc(): return json.load(open(SRC))
+def merc(): return json.load(open(SRC)) + json.load(open(PONDS))
 
 
 def take():

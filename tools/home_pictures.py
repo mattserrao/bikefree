@@ -22,7 +22,7 @@ def main(ids):
         if not spot.startswith('engine:'):
             print(rid, 'has no engine spot', flush=True); continue
         tmp = os.path.join(tempfile.gettempdir(), f'home-{rid}.jpg')
-        r = subprocess.run(['node', 'tools/showcase/rshoot.mjs', rid, f'{tmp}:{spot[7:]}', '--size', '1920x1080'], cwd=ROOT, capture_output=True, text=True)
+        r = subprocess.run(['node', 'tools/showcase/rshoot.mjs', rid, f'{tmp}:{spot[7:]}', f'{tmp}:{spot[7:]}', '--size', '1920x1080'], cwd=ROOT, capture_output=True, text=True)
         if r.returncode or not os.path.exists(tmp):
             print(rid, 'failed', (r.stderr or r.stdout)[-300:], flush=True); continue
         img = Image.open(tmp).convert('RGB').resize(SIZE, Image.LANCZOS)
