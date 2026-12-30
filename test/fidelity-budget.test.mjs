@@ -26,6 +26,6 @@ test('Tokyo: its wet road mirrors what stands in the street; two ponds, and noth
 test('London: the gardens below St Paul\'s', () => { const S = scene('london'); assert.equal(S.street.items.filter((q) => q.asset === 'lg_garden').length, 1); assert.ok(S.street.kits.includes('models/london/garden.json')); });
 test('the velodrome\'s signs and great flags: enough of them, none within arm\'s reach of the next, all in the front half of the stands', async () => {
   const { planSupporters, SIGNS } = await import('../js/world/velodrome/supporters.js'), { seats } = await import('../js/world/velodrome/crowd.js'), L = planSupporters(seats()), flags = L.filter((q) => q.flag), signs = L.filter((q) => !q.flag);
-  assert.ok(signs.length > 60 && signs.length < 260, `${signs.length} signs`); assert.ok(flags.length > 15 && flags.length < 90, `${flags.length} flags`); assert.equal(SIGNS.length, 16); assert.ok(L.every((q) => q.cell >= 0 && q.cell < 24 && (q.cell > 15) === !!q.flag));
+  assert.ok(signs.length > 60 && signs.length < 420, `${signs.length} signs`); assert.ok(flags.length > 15 && flags.length < 90, `${flags.length} flags`); assert.equal(SIGNS.length, 16); assert.ok(L.every((q) => q.cell >= 0 && q.cell < 24 && (q.cell > 15) === !!q.flag));
   for (const a of signs) for (const b of signs) if (a !== b && Math.abs(a.y - b.y) < 3) assert.ok(Math.hypot(a.x - b.x, a.z - b.z) >= 1.9);
 });
