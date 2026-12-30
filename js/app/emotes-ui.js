@@ -3,7 +3,7 @@
 //     its key (1–9, 0 the tenth, - the eleventh) while the list is open, plays it on your rider (js/world/rider.js emote: the arms leave the bars only
 //     when it's safe — seated, not sprinting, not on a steep climb — so in a sprint it waits for you to ease off)
 //   - a win plays one by itself ('bf:celebrate' { kind }): a race or a stage won (arms up), a segment's top time over
-//     another rider (fist pump, once earned), a tour won (the bow for the grand tour, crossed arms, once earned)
+//     another rider (fist pump, once earned), a tour won — and the camera goes round to his face for it (win-swing.js) — (the bow for the grand tour, crossed arms, once earned)
 // (Part of the app: js/app.js imports every module in js/app/.)
 import { EMOTE_ITEMS } from '../kit/catalog.js';
 import { isUnlocked } from './kit-ui.js';
@@ -15,8 +15,8 @@ const menu = () => $('emoteMenu');
 const earned = () => EMOTE_ITEMS.filter((i) => isUnlocked(i.id));
 
 /** Play an emote by its name (EMOTES); false when there's no rider to play it. */
-export function playEmote(name, { quiet = false } = {}) {
-  const ok = !!world?.emote?.(name);
+export function playEmote(name, { quiet = false, win = false } = {}) {
+  const ok = !!world?.emote?.(name, { win });
   if (!ok && !quiet) log('app', `Emote ${name}: no rider model`, 'debug');
   return ok;
 }
@@ -61,5 +61,5 @@ export function celebrationFor(kind, detail = {}) {
 }
 document.addEventListener('bf:celebrate', (e) => {
   const d = e.detail || {}, name = celebrationFor(d.kind, d);
-  if (playEmote(name, { quiet: true })) log('app', `Celebrating (${d.kind}): ${name}`, 'ok');
+  if (playEmote(name, { quiet: true, win: d.kind !== 'segment-top' || !world?.raceSource?.()?.length })) log('app', `Celebrating (${d.kind}): ${name}`, 'ok');
 });

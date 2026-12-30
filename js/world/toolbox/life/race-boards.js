@@ -7,6 +7,8 @@
 export const BLUE = '#2563eb';
 // country → its boards: its name in its own language, colours (bikefree blue added), the flag (race-day.js flag specs), its cheers (short; as fans write them)
 export const COUNTRIES = {
+  Egypt: { name: 'EGYPT', colors: ['#c8102e', '#1d2430', '#c09300', '#f2efe6'], flag: ['eg', '#ce1126', '#f4f5f0', '#0c0c0c'], cheers: ['YALLA!', 'YALLA YALLA', 'YA MASR!', 'BRAVO!'] },
+  Monaco: { name: 'MONACO', colors: ['#ce1126', '#f2efe6', '#1d2430'], flag: ['h', '#ce1126', '#f7f7f5'], cheers: ['ALLEZ ALLEZ', 'DAGHE MUNEGU', 'COURAGE !'] },
   Italy: { name: 'ITALIA', colors: ['#0f8a4a', '#c8282e', '#f2efe6', '#1d2430'], flag: ['v', '#008c45', '#f4f5f0', '#cd212a'], cheers: ['FORZA RAGAZZI', 'DAI DAI DAI', 'VAI!', 'FORZA!'] },
   France: { name: 'FRANCE', colors: ['#1f3a8a', '#d8323a', '#f2efe6', '#1d2430'], flag: ['v', '#0055a4', '#f4f5f0', '#ef4135'], cheers: ['ALLEZ ALLEZ', 'VIVE LE VÉLO', 'ALLEZ LA FRANCE', 'COURAGE !'] },
   Spain: { name: 'ESPAÑA', colors: ['#c8202e', '#f2b81e', '#1d2430', '#f2efe6'], flag: ['h', '#c60b1e', '#ffc400', '#ffc400', '#c60b1e'], cheers: ['¡VAMOS!', '¡ÁNIMO!', '¡VENGA, VENGA!', '¡A POR ELLOS!'] },
@@ -45,7 +47,7 @@ export const COUNTRIES = {
   Pakistan: { name: 'PAKISTAN', colors: ['#0f6b3c', '#f2efe6', '#e07a2c', '#1f8f9a'], flag: ['pk'], cheers: ['SHABASH!', 'CHALO CHALO', 'ZABARDAST!', 'SHABASH SHABASH'] },
   Kyrgyzstan: { name: 'КЫРГЫЗСТАН', colors: ['#d8262c', '#f2c818', '#f2efe6', '#2f6f9a'], flag: ['kg'], cheers: ['АЛГА!', 'АЛГА, АЛГА!', 'АЗАМАТ!', 'ALGA!'] },
 };
-const ALIAS = { 'French Alps': 'France', USA: 'United States', 'U.S.A.': 'United States' };
+const ALIAS = { 'sierra-nevada': 'United States', 'French Alps': 'France', USA: 'United States', 'U.S.A.': 'United States' };
 
 /** A scene's country from its region line ("Lago di Como, Lombardy, Italy" → Italy). */
 export function countryOf(region = '') { const last = region.split(',').pop().trim(); return ALIAS[last] || last; }

@@ -108,7 +108,7 @@ $('profileDlg').addEventListener('close', () => {
     name: f.pname.value.trim(),
     heightCm: heightCm ? Math.round(heightCm * 10) / 10 : null,
     weightKg: kg > 20 ? Math.round(kg * 10) / 10 : profiles.active.weightKg,
-    gender: f.pgender.value,
+    gender: f.pgender.value,      // (hair: the Rider kit screen's Hair tab)
     ftp: Math.round(Number(f.pftp.value)) || profiles.active.ftp,
     flag: COUNTRY_BY_CODE[pickedFlag] ? pickedFlag : null,   // [1.6.1]
   });

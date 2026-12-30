@@ -4,7 +4,7 @@
  "counts": {
   "models": 11805,
   "textures": 83,
-  "kits": 493
+  "kits": 496
  },
  "models": [
   {
@@ -167358,6 +167358,7 @@
     "js/kit/catalog.js",
     "js/race/tours.js",
     "js/ride-photo-spots.js",
+    "js/world/rider-emotes.js",
     "js/world/rider-storm.js",
     "js/world/rider.js",
     "js/world/stylized-terrain.js",
@@ -167647,7 +167648,7 @@
     "chicago",
     "js/ride-photo.js",
     "js/world/graph-world.js",
-    "js/world/rider.js",
+    "js/world/rider-emotes.js",
     "js/world/stylized-terrain.js",
     "js/world/toolbox/city/bridges.js",
     "js/world/toolbox/city/city.js",
@@ -168774,6 +168775,18 @@
    "mapOwned": false
   },
   {
+   "module": "core/pedal.js",
+   "folder": "core",
+   "exports": [
+    "PEDAL",
+    "turnCadence",
+    "styleOf",
+    "cadenceFor"
+   ],
+   "desc": "How riders turn their pedals. [fans and animation, 30 Dec 2026] Only arithmetic: the race (js/race/race.js), the company (life/company.js), the road's riders an",
+   "mapOwned": false
+  },
+  {
    "module": "core/pools.js",
    "folder": "core",
    "exports": [
@@ -168901,6 +168914,20 @@
     "ShaderWarmer"
    ],
    "desc": "Shader warm-up: compile the scene's shader programs before they are first drawn.",
+   "mapOwned": false
+  },
+  {
+   "module": "core/win-swing.js",
+   "folder": "core",
+   "exports": [
+    "SWING",
+    "swingAt",
+    "swingS",
+    "overRoad",
+    "WinSwing",
+    "celebrate"
+   ],
+   "desc": "The camera on a win: it leaves its place behind the rider, goes round him on the open side of the road until it looks him in the face, stays with his salute, an",
    "mapOwned": false
   },
   {
@@ -171288,6 +171315,7 @@
     "RACE_NEAR",
     "RACE_SHADOWS",
     "inTheWay",
+    "between",
     "PLATES",
     "RaceRiders"
    ],
@@ -171312,6 +171340,22 @@
     "RegionalHerds"
    ],
    "desc": "The regions' own animals along a country route. [route polish 5, 17 Dec 2026 — the owner: \"Animals that fit the region\"; 37 routes had nothing moving]",
+   "mapOwned": false
+  },
+  {
+   "module": "life/rider-manners.js",
+   "folder": "life",
+   "exports": [
+    "GLIDE",
+    "glide",
+    "HABIT",
+    "habitFor",
+    "finishAct",
+    "NEAR",
+    "passing",
+    "toward"
+   ],
+   "desc": "How the riders round you behave: the way they change their line, the small things they do, how they answer you, what they do over the line. [fans and animation,",
    "mapOwned": false
   },
   {

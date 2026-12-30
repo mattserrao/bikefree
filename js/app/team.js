@@ -28,7 +28,8 @@ export function setTeam(patch, u = userId()) {
 }
 /** Your team for a race (js/race/field.js makeField userTeam): its name, code, and the kit your teammates ride in. */
 export function raceTeam(u = userId()) {
-  const t = myTeam(u), mine = playerKit() || resolveKit({});
+  const t = myTeam(u), mine = { ...(playerKit() || resolveKit({})) };
+  delete mine.body;      // (your kit, not your body: js/kit/body.js)
   const kit = t.jersey ? { ...mine, jersey: resolveKit({ jersey: t.jersey }).jersey } : mine;
   return { name: t.name, code: t.code, flag: t.flag, kit };
 }

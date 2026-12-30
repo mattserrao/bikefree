@@ -103,6 +103,7 @@
   <link rel="modulepreload" href="js/hall-sound/mixer.js">
   <link rel="modulepreload" href="js/hall-sound/velodrome.js">
   <link rel="modulepreload" href="js/hr.js">
+  <link rel="modulepreload" href="js/kit/body.js">
   <link rel="modulepreload" href="js/kit/catalog.js">
   <link rel="modulepreload" href="js/kit/current.js">
   <link rel="modulepreload" href="js/kit/why.js">
@@ -159,6 +160,7 @@
   <link rel="modulepreload" href="js/world/toolbox/core/ghost.js">
   <link rel="modulepreload" href="js/world/toolbox/core/in-view.js">
   <link rel="modulepreload" href="js/world/toolbox/core/jobs.js">
+  <link rel="modulepreload" href="js/world/toolbox/core/pedal.js">
   <link rel="modulepreload" href="js/world/toolbox/core/road-align.js">
   <link rel="modulepreload" href="js/world/toolbox/core/road-bank.js">
   <link rel="modulepreload" href="js/world/toolbox/core/road-frame.js">
@@ -778,7 +780,7 @@
       </div>
       <!-- [rider kit, 13 Dec] the rider's kit: jersey, shorts, frame and wheels, earned by riding (js/app/kit-ui.js) -->
       <div class="flags" id="pdFlags" aria-label="Flags earned"></div>
-      <button type="button" id="pdKit" class="kit-open"><span class="kit-sw" id="pdKitSw"></span><span><b>Rider kit</b><small id="pdKitSum">Jersey, shorts, bike</small></span></button>
+      <button type="button" id="pdKit" class="kit-open"><span class="kit-sw" id="pdKitSw"></span><span><b>Rider kit</b><small id="pdKitSum">Jersey, hair, bike</small></span></button>
       <div class="pd-links"><button type="button" class="link" id="hpFtp">Test your FTP</button><button type="button" class="link" id="hpAcct">Sign in to sync</button></div>
       <p class="muted small prof-note" id="pdNote" hidden>Finish the ride to switch riders.</p>
       <div class="dialog-actions">
@@ -854,7 +856,7 @@
         <div class="kit-view"><canvas id="kitView" width="360" height="360" tabindex="0" role="img" aria-label="Your rider and bike in 3D: drag, or use the arrow keys, to turn them"></canvas><span class="kit-spin" id="kitSpin" aria-hidden="true">↔ Drag to spin</span><div class="kit-count muted small" id="kitCount"></div></div>
         <div class="kit-pick">
           <div class="kit-tabs" id="kitTabs" role="tablist">
-            <div class="seg"><span class="kit-group">Rider</span><button type="button" data-slot="jersey" class="on">Jersey</button><button type="button" data-slot="shorts">Shorts</button><button type="button" data-slot="helmet">Helmet</button><button type="button" data-slot="glasses">Glasses</button><button type="button" data-slot="gloves">Gloves</button><button type="button" data-slot="socks">Socks</button><button type="button" data-slot="skin">Skin</button><button type="button" data-slot="emote">Emotes</button><button type="button" data-slot="team">Team</button></div>
+            <div class="seg"><span class="kit-group">Rider</span><button type="button" data-slot="jersey" class="on">Jersey</button><button type="button" data-slot="shorts">Shorts</button><button type="button" data-slot="helmet">Helmet</button><button type="button" data-slot="glasses">Glasses</button><button type="button" data-slot="gloves">Gloves</button><button type="button" data-slot="socks">Socks</button><button type="button" data-slot="skin">Skin</button><button type="button" data-slot="hair">Hair</button><button type="button" data-slot="emote">Emotes</button><button type="button" data-slot="team">Team</button></div>
             <div class="seg"><span class="kit-group">Bike</span><button type="button" data-slot="bike">Frame</button><button type="button" data-slot="frame">Paint</button><button type="button" data-slot="wheelset">Wheels</button><button type="button" data-slot="wheels">Rims</button><button type="button" data-slot="tyres">Tyres</button><button type="button" data-slot="tape">Bar tape</button></div>
           </div>
           <div class="seg kit-show" id="kitShow" role="group" aria-label="Which items to show"><button type="button" data-show="all">All</button><button type="button" data-show="unlocked">Unlocked</button></div>

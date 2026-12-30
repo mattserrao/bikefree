@@ -4905,6 +4905,37 @@ Second route of the list. One session, no subagents. Scripts: `tools/london/` (g
 - **New, off unless a scene asks:** `iceBreaks`, `groundMesh.abreast` (no land through the walls of steep stacked legs), `iceTongues[].fineM`, `crackK`, `bandK`, `raceDay.kom[].arch: false`. Black-nosed sheep, marmots, broken granite and a cattle grid in `tools/furka/street_kit.py`.
 - Review 22/30 before its fixes, own score 27/30 after them. **Left:** the falling ice stands out little from the wall behind it, the brook at km 4.9 looks a bit flat, 1.2 km without anything large in the ride check (it does not count the walls).
 
+## v1.194.0 — fans and animation *(branch `fans-animation-test`, 30 Dec)*
+
+*Fourth round (30 Dec, the rider's body; owner: height, gender and hair from the profile, "keep this simple", no weight):*
+- **Profile:** height and gender were asked for and unused; now the 3D rider has them, and hair, chosen in the Rider kit screen's Hair tab (under the helmet, short, shoulder length, ponytail, braid; six colours) with the rider seen from behind. Under the velodrome's aero helmet long hair goes up. Teammates in your kit have their own skin. Man, Woman, Neutral, Prefer not to say; the last two and every older profile without a height keep the body there was.
+- **Height** sizes rider and bike together (178 cm is the model; 150 to 203 cm are the ends). **Shape:** the same model with its corners moved, so every kit, pose and level works on it.
+- **The other riders** have bodies too, always the same for the same name: men and women by their names, real heights, hair.
+
+*Third round (30 Dec, the riders; owner: "Work on 1-5 plus 8"):*
+- **A sprint is ridden out of the saddle** on any road, hands in the drops, the bike rocking: you from 1.5 × FTP held for .7 s, a bot when he sprints or attacks. (`POSTURE_RULES.sprint`; only a 7 % hill had got anybody up.) On climbs riders sit more: 20 s up, then at least 26 s down, each bot in his own time (it had been 25 and 8).
+- **A change of line** is eased, with the bike turned and leaning (`glide`): they had slid over sideways.
+- **They notice you:** the nearest two wave back, a rider looks over as one of you goes by, and round when you attack.
+- **On hills** they hang their heads, wipe their brow, drink, get up to stretch. **Over the line:** a fist for a place, a slap on the bars when beaten by a wheel, spent over the bars, hands on thighs, a hand on a mate's shoulder.
+- **Emotes seen from behind:** he twists round in the saddle for the crossed arms, kangaroo, zip and yodel (`turn`); Inti's palms go up over his head first.
+
+*Second round (30 Dec, owner: "Work on 1, 2, 4 and 5. No noise for now for maps outside of velodrome"):*
+- **Fans all along** (`js/engine/fan-spots.js`): a few at a bend every 200–450 m, some with a camper, chairs and a parasol (`camps.js`); a wild corner every 5 km. Only people within some 500 m are looked at each frame.
+- **Wild moments everywhere:** at each wild corner the first row steps into the road and opens, and some run with him: along a climb, a short dash on the flat. Runners' feet follow the metres they run.
+- **Bodies:** arms are one skin that bends at the elbow and grows out of the shoulder (no ball joints); eight figures, each with his own belly, waist and shoulders; children's heads are bigger; collars, cuffs and hems, checks, dots, jerseys with a zip, open shirts, sashes, badges; socks.
+- **Local dress:** two or three outfits a country, Monaco and Hetch Hetchy too. Egypt and Monaco have their flags. In towns the new groups stand on the pavement that is really laid.
+
+*After our own review (30 Dec):* the fans cheer the others of a race and of the road too, each as the nearest comes past (`rideSpot.pack`); they dress for the warmth at their own height (`js/engine/fan-dress.js`) and one in seven as people dress in the country, with costumes chosen by country; who steps in or out walks there, on ground at the road's height; the camera on a win is shorter, stays over the road, drops riders who stand in it, and the finish view waits for it.
+
+- **Riders round you** lean into bends as you do (race, company, road riders, ghost), turn their own cadence by the hill (`toolbox/core/pedal.js`; it was made up, and the far figures' legs followed the road's speed), roll with still legs downhill, and now and then look back, drink, shake a hand out or flick an elbow. The first bot home raises his arms.
+- **Your rider:** legs eased between the trainer's readings; pedals level when you coast, the outside one down in a bend; his head turns into the bend; his shoulders work over your FTP.
+- **Emotes:** all 21 made anew (`js/world/rider-emotes.js`): he sits up straight, has hands off the bars that open, close and point (`rider-hands.js`), holds a glass, teapot, drumsticks or ski poles, and moves his head and back. On a win the camera goes round to his face and back (`core/win-swing.js`, about 6 s, not with reduced motion); with the button it stays.
+- **Fans** (`js/engine/fans.js`, taken out of `race.js`): calm far off, turning as you come, wild as you pass, applause behind you; louder with your watts, on climbs and in the last kilometre; they answer an emote. Fists, jumps, shouts, cowbells, flags, signs, sticks, phones, banging on the boards, hands held out; friends arm in arm, children on shoulders, fan clubs, capes, one or two costumes a route, runners beside you on climbs without barriers. New bodies, hands and mouths. The same number of people as before.
+- **One kind of fan on every engine route:** eight city routes had the pavements' figures within 30 m. The older renderer's cards (phones, Classic) only get calm and lively.
+- M4 Air, High, 1080p, no cap, Alpe d'Huez: bend 7 at its fullest 15.15 → 15.53 ms, the finish 14.13 → 14.55 ms.
+- **Mended after a review of our own:** the fans shook, worse the longer the ride (their clock was multiplied by the loudness and by the rider's distance: ten minutes in, some 30 beats a second instead of 1.3). They have a clock of their own now (`uBeat`). No more grey-haired children.
+- **Not checked:** motion by eye on a real ride, a phone, a full race.
+
 ## v1.193.0 — the Hour record heard *(branch `hour-sound-test`, 30 Dec)*
 
 - **The hall:** a crowd that follows the hour (loud at GO, nearly silent round minute 30, all of it for the last five minutes) and your riding (cheers when you lift your power, a rally of claps when you fade, a groan when you lose your lead, a goal's roar and vuvuzelas when you take it). Each part of the lap sounds its own; in the tunnel the crowd is a rumble and your wheels echo, and it bursts open as you come out.

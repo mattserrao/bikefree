@@ -197,7 +197,7 @@ session.addEventListener('tick', (e) => {
     R.resultsAt = performance.now() + RESULTS_AFTER_S * 1000;
     // (a race of laps over the line of a scene with a finish view: the results wait for the roll-out and the camera's look round)
     if (session.routeFinishM == null && toLapLine(R.route, R.startM) && R.route.scene?.finishView) {
-      const f = R.route.scene.finishView, mine = R; R.resultsAt += ((f.swingS ?? 3.5) + (f.holdS ?? 3)) * 1000;
+      const f = R.route.scene.finishView, mine = R; R.resultsAt += ((f.swingS ?? 3.5) + (f.holdS ?? 3) + (res.place === 1 ? 3 : 0)) * 1000;   // (a win: the salute's camera first)
       session.addEventListener('finishViewDone', () => { if (R === mine) R.resultsAt = Math.min(R.resultsAt, performance.now()); }, { once: true });
     }
   }
@@ -322,7 +322,9 @@ export function raceRidersFor(route) {
   if (!race || route !== R?.route) return null;
   const run = session.running;
   const teams = race.field.teams;
-  return race.bots.map((b) => ({ id: b.id, pos: wrapDist(route, R.startM + b.s), x: b.x, speed: run ? b.v : 0, cadence: run ? b.cad : 0,
+  const first = race.bots.reduce((a, b) => (b.finishT != null && b.finishT < (a?.finishT ?? race.user.finishT ?? Infinity) ? b : a), null);
+  const one = race.riders.find((x) => x.fin === 1), team = race.mode === 'teams' ? one?.team : null;
+  return race.bots.map((b) => ({ id: b.id, push: b.finishT == null && race.phase === 'race' && (b.state === 'attack' || b.state === 'sprint'), done: b.finishT != null, place: b.fin, close: b.close, mate: team != null && b.team === team, team: race.mode === 'teams' ? b.team : null, won: b === first && race.raceT - b.finishT < 4, pos: wrapDist(route, R.startM + b.s), x: b.x, speed: run ? b.v : 0, cadence: run ? b.cad : 0,
     grade: race.gradeAt(b.s), power: run ? b.power : 0, ftp: b.cp, hue: b.hue, light: b.light, kit: b.kit || null,
     name: b.name, code: teams.find((t) => t.id === b.team)?.code || '', css: b.css || '' }));   // ([1.3.2] the name plates)
 }

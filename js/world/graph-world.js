@@ -13,6 +13,9 @@
 // water plane at the pool level shows through there.
 import { setClimate, setSheets } from './toolbox/life/figures/people.js'; import { climateOf } from './toolbox/life/figures/climate.js';
 import * as THREE from '../../vendor/three.js';
+import { celebrate } from './toolbox/core/win-swing.js';
+import { rider as rideSpot } from './toolbox/core/ride-spot.js';
+import { turnCadence } from './toolbox/core/pedal.js';
 import { inView } from './toolbox/core/in-view.js';
 import { dayAt, RIDE_DAY, rideFraction } from './toolbox/atmosphere/sun-curve.js';
 import { corridorAlong } from './toolbox/vegetation/tree-engine.js';   // [test ride 28 Nov]
@@ -661,6 +664,7 @@ export class GraphWorld {
     this.pacerCrank += ((src.cadence || 0) / 60) * Math.PI * 2 * dt;
     this.pacer.group.visible = true;
     this.pacer.update(P.pos, P.fwd, this.pacerCrank, src.speed || 0, Math.min(dt, 0.1), src);
+    { const q = this._pacerTmp ||= { pos: new THREE.Vector3(), fwd: new THREE.Vector3(), flat: new THREE.Vector3() }; this._pacerLean = stepLean(this._pacerLean || 0, leanAlong((s) => this._place(s, lane, q), this.ps, src.speed || 0, { minS: 0 }), Math.min(dt, .1)); this.pacer.setLean?.(this._pacerLean); }   // [fans and animation]
   }
   /** [features, 12 Dec] A race's field: a function returning [{ id, pos, x, speed, cadence, … }] or null (no race). */
   setRaceSource(fn) { this.raceSource = fn; }
@@ -687,7 +691,7 @@ export class GraphWorld {
     this.ghost.tick(dt, src, (p, lane, out) => this._place(p, lane, out), (cur, target, speed, t) => { const x = cur + speed * t, err = target - x; return Math.max(0, Math.abs(err) > 60 ? target : x + err * Math.min(1, t * 1.5)); });
   }
   /** [1.3.1] An emote on the player's rider (js/world/rider.js EMOTES); false: no rider model (yet). */
-  emote(name) { return this.rider?.emote?.(name) || false; }
+  emote(name, { win = false } = {}) { const ok = win ? celebrate(this, name) : this.rider?.emote?.(name) || false; if (ok) rideSpot.emote = { name, win, at: performance.now() }; return ok; }
   /**
    * [1.3.1] (owner: "Finish arch on every route") The START and FINISH arches on a route ridden over the network (the
    * Côte des Brumes): the arches stand on a short stretch of the path round each mark, sampled every 10 m into a
@@ -1041,7 +1045,7 @@ export class GraphWorld {
       this.p = Math.max(0, x);
       this._place(this.p, RIDER_LANE, out);
     }
-    this.crank += ((src.cadence || 0) / 60) * Math.PI * 2 * dt;
+    this.crank += ((this._cad = turnCadence(this._cad, src.cadence, dt)) / 60) * Math.PI * 2 * dt;
     if (this.rideDay && (this._frames & 7) === 0) this._tickRideDay(src, now, dt * 8);
     CLOUD_T.value = now / 1000;
     this.sky?.tick(this.camera, now / 1000);
@@ -1097,7 +1101,7 @@ export class GraphWorld {
       this._lean = stepLean(this._lean, leanAlong((s) => this._place(s, RIDER_LANE, tmp), this.p, src.speed || 0, { minS: 0 }), Math.min(dt, 0.1));
       this.rider.setLean?.(this._lean);
     }
-    this._updateCamera(out.pos, out.flat, out.fwd, dt);
+    this.winSwing?.before(this.camera); this._updateCamera(out.pos, out.flat, out.fwd, dt); this.winSwing?.after(this.camera, this.camTarget, out.pos, dt, (x, z) => this._groundH(x, z));
     // [night lights] the bike's headlight, as in the route scenes (world.js): lights the road and anyone ahead at night
     // ([review 27 Nov] made with the world, dark by day: _nightLights)
     if (this.headlight) {
