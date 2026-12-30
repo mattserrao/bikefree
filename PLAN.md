@@ -4905,7 +4905,7 @@ Second route of the list. One session, no subagents. Scripts: `tools/london/` (g
 - **New, off unless a scene asks:** `iceBreaks`, `groundMesh.abreast` (no land through the walls of steep stacked legs), `iceTongues[].fineM`, `crackK`, `bandK`, `raceDay.kom[].arch: false`. Black-nosed sheep, marmots, broken granite and a cattle grid in `tools/furka/street_kit.py`.
 - Review 22/30 before its fixes, own score 27/30 after them. **Left:** the falling ice stands out little from the wall behind it, the brook at km 4.9 looks a bit flat, 1.2 km without anything large in the ride check (it does not count the walls).
 
-## v1.192.0 — the Hour record heard *(branch `hour-sound-test`, 30 Dec; waiting for the owner)*
+## v1.193.0 — the Hour record heard *(branch `hour-sound-test`, 30 Dec)*
 
 - **The hall:** a crowd that follows the hour (loud at GO, nearly silent round minute 30, all of it for the last five minutes) and your riding (cheers when you lift your power, a rally of claps when you fade, a groan when you lose your lead, a goal's roar and vuvuzelas when you take it). Each part of the lap sounds its own; in the tunnel the crowd is a rumble and your wheels echo, and it bursts open as you come out.
 - **28 chants**, none twice until all that fit have been heard: soccer fans from Istanbul, Curicó, Hamburg, Śrem, Sebranice, Boulogne, Brussels, Sunderland and Oulu, vuvuzelas, drums, claps.
@@ -4913,6 +4913,14 @@ Second route of the list. One session, no subagents. Scripts: `tools/london/` (g
 - **Settings › Sound:** the crowd and the commentators each have a switch and a volume. To delete the commentators: `js/hall-sound/commentary.js` and `audio/hall/voices.mp3`, then `npm run routes:build`; nothing else changes.
 - **For other routes later:** `js/hall-sound/mixer.js` and `director.js` know nothing of the velodrome; `velodrome.js` is its pack. New download 11 MB, fetched only for the Hour record, a file at a time.
 - Checked: `test/hall-sound.test.mjs` (whole hours simulated), `tools/velodrome/sound_check.mjs` (the real app, recorded). **Not checked:** by ear, a real hour on the trainer, frame rate on the Mac, a phone.
+
+## v1.192.0 — a landing page that says what bikefree is *(branch `landing-page-test`, 30 Dec)*
+
+- **For someone new** the landing page scrolls (owner's mock, 30 Dec): six route pictures that take turns, "Ride the world from your trainer. Free.", Create account and Try the demo; then routes to swipe, set up / connect / ride, a real ride screen, races, workouts, the passport's stamps, and what you need. `js/app/landing-page.js`, built only when it is needed.
+- **Try the demo** rides Tokyo straight away, with no account and no rider made; that ride over, the landing page is back.
+- **Coming back** is one screen, as before: your avatar and Continue, over the same pictures. The clip is now the loading screen's only.
+- The route count and each card's numbers come from the catalog.
+- **Fixed:** pedalling (or the demo) while a finished ride was being saved could start another ride behind the menu.
 
 ## v1.191.0 — speed streak and night glow, four routes *(branch `night-flair-test`, 29 Dec)*
 
