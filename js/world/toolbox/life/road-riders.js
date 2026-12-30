@@ -27,7 +27,7 @@ const KITS = [[205, 1], [115, .9], [-28, .95], [255, 1], [160, .95], [30, 1.1], 
 const LANES = [.07, .37];
 const _f = new THREE.Vector3(), _l = { pos: new THREE.Vector3(), fwd: new THREE.Vector3(), flat: new THREE.Vector3() };   // (either side of the rider's own line, .22)
 
-import { botKit } from '../../../kit/catalog.js';   // [rider kit]
+import { bodyFor } from '../../../kit/body.js'; import { botKit } from '../../../kit/catalog.js';   // [rider kit]
 export class RoadRiders {
   constructor(world, { count = 6, seed = 7 } = {}) {
     this.world = world; this.count = count; this.riders = []; this.disposed = false;
@@ -47,7 +47,7 @@ export class RoadRiders {
       look.shirt = new THREE.Color(kit.jersey.a); look.pants = new THREE.Color(kit.shorts);
       loadRider({ kitHue: hue, kitLight: light }).then((m) => {
         if (this.disposed) return;
-        m.setKit?.(kit);
+        m.setKit?.(kit); m.setBody?.(bodyFor(`road-${i}`, false));
         m.group.name = `Road rider ${i + 1}`; m.group.visible = false; r.model = m; world.scene.add(m.group);
       }).catch((err) => world.log?.('3d', `Road rider model: ${err.message}`, 'debug'));
     }

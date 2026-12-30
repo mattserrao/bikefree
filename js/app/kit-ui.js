@@ -10,6 +10,7 @@
 import { EMOTE_ITEMS, KIT_ITEMS, KIT_BY_ID, KIT_SLOTS, DEFAULT_KIT, EARNABLE, kitFacts, unlockedKit, cleanChoice, resolveKit, newlyUnlocked } from '../kit/catalog.js';
 import { sound } from '../sound.js';
 import { setPlayerKit, playerKit } from '../kit/current.js';
+import { bodyOf } from '../kit/body.js';
 import { levelFor } from '../xp.js';
 import { dataStore } from '../data/index.js';
 import { inUnits, $, log, profiles, escapeHtml } from './core.js';
@@ -61,10 +62,12 @@ function noteSeen(set, u = userId()) {
   for (const it of EARNABLE) if (set.has(it.id) && !(it.id in seen)) { seen[it.id] = first ? 0 : Date.now(); changed = true; }
   if (changed) try { localStorage.setItem(SEEN(u), JSON.stringify(seen)); } catch { /* private mode */ }
 }
+/** The chosen kit on this profile's body. */
+const myKit = () => ({ ...resolveKit(choice), body: bodyOf(profiles.active) });
 export async function refreshKit() {
   try { unlocked = unlockedKit(await facts()); noteSeen(unlocked); } catch (err) { log('app', `Kit: ${err?.message || err}`, 'debug'); }
   choice = cleanChoice(storedChoice(), unlocked);
-  setPlayerKit(resolveKit(choice));
+  setPlayerKit(myKit());
   renderProfileKit();
   return unlocked;
 }
@@ -259,7 +262,7 @@ function pick(id) {
   if (it.slot === 'emote') { view?.emote(it.emote); renderGrid(); return; }   // ([1.3.1] played, not worn)
   choice = { ...choice, [it.slot]: id };
   storeChoice(choice);
-  const kit = resolveKit(choice);
+  const kit = myKit();
   setPlayerKit(kit); view?.setKit(kit);
   renderGrid(); renderProfileKit();
 }
@@ -333,7 +336,7 @@ async function openView(canvas) {
   view = V;
   try { rider = await loadRider(); } catch (err) { log('app', `Kit preview: ${err?.message || err}`, 'debug'); }
   if (dead) { rider?.dispose(); return V; }
-  if (rider) { scene.add(rider.group); rider.setKit(playerKit() || resolveKit(choice)); }
+  if (rider) { scene.add(rider.group); rider.setKit(playerKit() || myKit()); }
   const fwd = new THREE.Vector3(0, 0, 1), pos = new THREE.Vector3();   // (it rides straight ahead: turning the model itself would lean it into a bend)
   let was = t0;
   const frame = (now) => {

@@ -3,6 +3,7 @@
 import { saveSettings, KG_PER_LB } from '../settings.js';
 import * as store from '../store.js';
 import { GENDERS, initials, cmToFtIn, ftInToCm } from '../profiles.js';
+import { HAIR_STYLES, HAIR_COLORS } from '../kit/body.js';   // [rider body]
 import { $, log, settings, profiles, session, imperial, fmtDist, distUnit, fmtElev, elevUnit, escapeHtml } from './core.js';
 import { fact } from './preview.js';
 import { refreshXp } from './xp-ui.js';   // [features, 12 Dec] the level on the menu
@@ -31,6 +32,8 @@ async function renderProfile() {
 
 const pform = $('profileDlg').querySelector('form');
 $('pdGender').innerHTML = GENDERS.map(([v, label]) => `<option value="${v}">${label}</option>`).join('');
+$('pdHair').innerHTML = HAIR_STYLES.map(([v, label]) => `<option value="${v}">${label}</option>`).join(''); $('pdHairColor').innerHTML = HAIR_COLORS.map(([v, label]) => `<option value="${v}">${label}</option>`).join('');
+const hairOn = () => { $('pdHairColorL').hidden = !pform.elements.phair.value; }; $('pdHair').addEventListener('change', hairOn);      // (no colour to choose for hair nobody sees)
 function fillProfileStats() {
   const p = profiles.active;
   $('pdStats').innerHTML = statFacts(profiles.stats(p.id, rideCache));
@@ -58,7 +61,7 @@ function fillProfile() {
     f.hft.value = ft; f.hin.value = inch; f.hcm.value = Math.round(p.heightCm);
   } else { f.hft.value = ''; f.hin.value = ''; f.hcm.value = ''; }
   f.pweight.value = +(imp ? p.weightKg / KG_PER_LB : p.weightKg).toFixed(1);
-  f.pgender.value = p.gender || '';
+  f.pgender.value = p.gender || ''; f.phair.value = p.hair || ''; f.phaircolor.value = p.hairColor || 'dark'; hairOn();
   f.pftp.value = p.ftp;
   for (const el of pform.querySelectorAll('.u-weight')) el.textContent = imp ? 'lb' : 'kg';
   // Riders can't be switched mid-ride: the ride belongs to whoever started it.
@@ -108,7 +111,7 @@ $('profileDlg').addEventListener('close', () => {
     name: f.pname.value.trim(),
     heightCm: heightCm ? Math.round(heightCm * 10) / 10 : null,
     weightKg: kg > 20 ? Math.round(kg * 10) / 10 : profiles.active.weightKg,
-    gender: f.pgender.value,
+    gender: f.pgender.value, hair: f.phair.value, hairColor: f.phaircolor.value,
     ftp: Math.round(Number(f.pftp.value)) || profiles.active.ftp,
     flag: COUNTRY_BY_CODE[pickedFlag] ? pickedFlag : null,   // [1.6.1]
   });

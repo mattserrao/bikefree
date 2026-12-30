@@ -15,6 +15,7 @@ import * as THREE from '../../../../vendor/three.js';
 import { Crowd, CLIP, randomLook } from './figures/people.js';
 import { ROAD_WIDTH, leanAlong, stepLean } from '../core/road-frame.js';
 import { styleOf } from '../core/pedal.js';
+import { bodyFor } from '../../../kit/body.js';   // [rider body]
 import { rider as rideSpot } from '../core/ride-spot.js';
 
 const RIDER_LANE_FRAC = 0.22;   // the rider's own line (× road width right of the centre: graph-world.js / world.js RIDER_LANE)
@@ -71,8 +72,8 @@ export class RaceRiders {
     if (!st) {
       const look = randomLook(this.rand, { helmet: true, sporty: true, kids: 0 });
       look.shirt = r.kit ? new THREE.Color(r.kit.jersey.a) : new THREE.Color('#f07a1e').offsetHSL((r.hue || 0) / 360, 0, 0).multiplyScalar(r.light ?? 1); look.pants = new THREE.Color(r.kit?.shorts || '#1b1b1b');
-      st = { ps: r.pos, crank: this.rand() * 6, phase: this.rand(), look, pos: new THREE.Vector3(), fwd: new THREE.Vector3(0, 0, 1), sf: null, near: false, d: Infinity };
-      this.state.set(r.id, st);
+      st = { ps: r.pos, crank: this.rand() * 6, phase: this.rand(), look, body: bodyFor(r.name || r.id, !!r.name), pos: new THREE.Vector3(), fwd: new THREE.Vector3(0, 0, 1), sf: null, near: false, d: Infinity };
+      look.h = st.body.scale; this.state.set(r.id, st);
     }
     return st;
   }
@@ -112,7 +113,7 @@ export class RaceRiders {
         slot.id = st.r.id;
         const u = slot.model.mesh.material.userData.uKit?.value;
         if (u) u.set((((st.r.hue || 0) / 360) % 1 + 1) % 1, st.r.light ?? 1, st.r.kit ? 0 : 1);
-        slot.model.setKit?.(st.r.kit || null);   // ([rider kit, 13 Dec] a free-for-all bot's own outfit; a team's: the hue turn)
+        slot.model.setKit?.(st.r.kit || null); slot.model.setBody?.(st.body);   // ([rider kit, 13 Dec] a free-for-all bot's own outfit; a team's: the hue turn)
       }
       st.near = true;
       slot.model.group.visible = true;

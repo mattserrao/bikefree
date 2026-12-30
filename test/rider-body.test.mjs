@@ -1,0 +1,22 @@
+// Who is in the kit (js/kit/body.js), the body's shape (js/world/rider.js shapeBody) and hair (js/world/rider-hair.js). [rider body, 30 Dec 2026]
+import test from 'node:test'; import assert from 'node:assert/strict'; import { readFile } from 'node:fs/promises';
+import { bodyOf, bodyFor, scaleOf, HAIR_STYLES, HAIR_COLORS, SCALE } from '../js/kit/body.js';
+import { hairGeometry } from '../js/world/rider-hair.js'; import { shapeBody, PART_IDS } from '../js/world/rider.js'; import { Profiles, GENDERS, blankProfile } from '../js/profiles.js';
+
+test('a profile as it was saved before keeps the rider as he was; weight changes nothing', () => {
+  assert.deepEqual(bodyOf({ name: 'x', heightCm: null, weightKg: 80, gender: '' }), { ...bodyOf(null) }); const b = bodyOf({ heightCm: null, gender: '' }); assert.equal(b.scale, 1); assert.equal(b.shape, 'neutral'); assert.equal(b.hair, ''); assert.deepEqual(bodyOf({ heightCm: 170, weightKg: 50 }), bodyOf({ heightCm: 170, weightKg: 120 }));
+  assert.deepEqual(GENDERS.map(([v]) => bodyOf({ gender: v }).shape), ['neutral', 'man', 'woman', 'neutral']); assert.equal(bodyOf({ hair: 'mohawk' }).hair, ''); assert.equal(bodyOf({ hair: 'braid', hairColor: 'red' }).color, HAIR_COLORS.find(([k]) => k === 'red')[2]);
+  assert.equal(scaleOf(178), 1); assert.ok(scaleOf(160) < scaleOf(190)); assert.equal(scaleOf(100), SCALE[0]); assert.equal(scaleOf(230), SCALE[1]);
+  const box = {}, P = new Profiles({ getItem: (k) => box[k] ?? null, setItem: (k, v) => { box[k] = v; } }); P.update(P.active.id, { hair: 'ponytail', hairColor: 'blonde' }); const Q = new Profiles({ getItem: (k) => box[k] ?? null, setItem() {} }); assert.equal(Q.active.hair, 'ponytail'); assert.equal(blankProfile().hair, '');
+});
+test('the other riders: always the same for a name, by the name a man or a woman, a real spread of heights and hair', () => {
+  assert.deepEqual(bodyFor('Léa Riou'), bodyFor('Léa Riou')); assert.equal(bodyFor('Léa Riou').shape, 'woman'); assert.equal(bodyFor('Yann Morvan').shape, 'man'); const L = Array.from({ length: 400 }, (_, i) => bodyFor(`company-${i}`, false)), S = L.map((b) => b.scale).sort((a, b) => a - b);
+  assert.ok(S[20] < .94 && S[380] > 1.03 && S[0] >= SCALE[0] && S[399] <= SCALE[1]); const w = L.filter((b) => b.shape === 'woman').length / 400; assert.ok(w > .35 && w < .55); for (const [k] of HAIR_STYLES) assert.ok(L.some((b) => b.hair === k), k);
+});
+test('hair: every style a few hundred triangles, all numbers', () => { for (const [k] of HAIR_STYLES) if (k) { const g = hairGeometry(k), n = g.index.count / 3; assert.ok(n > 100 && n < 2600, `${k}: ${n}`); for (const a of Object.values(g.attributes)) assert.ok(a.array.every(Number.isFinite), k); } });
+test('the shapes: shoulders, waist and hips moved a few centimetres at most; bike, hands, head and feet not at all; both sides alike', async () => {
+  const m = JSON.parse(await readFile(new URL('../models/rider.json', import.meta.url))), b = (s) => Buffer.from(s, 'base64'), q = b(m.mesh.pos), P = Float32Array.from({ length: q.length / 2 }, (_, i) => q.readInt16LE(i * 2) / 4000), I = b(m.mesh.idx), part = new Uint8Array(P.length / 3).fill(255); let t = 0;
+  for (const [n, c] of Object.entries(m.parts)) { for (let k = t * 3; k < (t + c) * 3; k++) part[I.readUInt16LE(k * 2)] = PART_IDS[n]; t += c; } const body = new Set([PART_IDS.trunk, PART_IDS.legR, PART_IDS.legL]);
+  for (const k of [1, -1]) { const O = shapeBody(P, part, k); let most = 0, wrist = 0, L = 0, R = 0; for (let i = 0; i < part.length; i++) { const d = Math.hypot(O[i * 3] - P[i * 3], O[i * 3 + 1] - P[i * 3 + 1], O[i * 3 + 2] - P[i * 3 + 2]); assert.ok(Number.isFinite(d)); if (!body.has(part[i])) { assert.equal(d, 0); continue; } most = Math.max(most, d); if (part[i] === PART_IDS.trunk) { if (Math.hypot(Math.abs(P[i * 3]) - .206, P[i * 3 + 1] - .968, P[i * 3 + 2] - .596) < .035) wrist = Math.max(wrist, d); L = Math.max(L, O[i * 3]); R = Math.min(R, O[i * 3]); } }
+    assert.ok(most > .006 && most < .045, `${k}: ${most}`); assert.ok(wrist < .004, `wrist ${wrist}`); assert.ok(Math.abs(L + R) < .004); }
+});

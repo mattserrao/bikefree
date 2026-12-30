@@ -9,6 +9,7 @@
 import * as THREE from '../../vendor/three.js';
 import { MOBILE } from './graph/device.js';
 import { EMOTES, HABITS } from './rider-emotes.js';
+import { RiderHair, disposeHair } from './rider-hair.js';   // [rider body]
 import { RiderHands, disposeHands } from './rider-hands.js';
 
 const MODEL_URL = new URL('../../models/rider.json', import.meta.url);
@@ -513,6 +514,25 @@ function loadLod() {
     return g;
   }).catch(() => { lodP = null; return null; }));
 }
+/** [rider body, 30 Dec 2026] The body's shape for a man (k 1) or a woman (k −1): shoulders, waist, hips, arms and chest of the resting model moved a little; the same corners, so every pose, kit and level goes on as before. x across, y up, z ahead.        pure */
+export function shapeBody(P, part, k) {
+  const out = new Float32Array(P), W = k < 0 ? 1 : 0, M = k > 0 ? 1 : 0, S = (a, b, t) => { const q = Math.max(0, Math.min(1, (t - a) / (b - a))); return q * q * (3 - 2 * q); }, bell = (t, m, w) => Math.exp(-(((t - m) / w) ** 2)), SH = [.188, 1.2895, .2585], EL = [.2888, 1.0325, .3472], WR = [.206, .968, .596];
+  const seg = (p, a, b) => { const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], t = Math.max(0, Math.min(1, ((p[0] - a[0]) * d[0] + (p[1] - a[1]) * d[1] + (p[2] - a[2]) * d[2]) / (d[0] ** 2 + d[1] ** 2 + d[2] ** 2))), q = [a[0] + d[0] * t, a[1] + d[1] * t, a[2] + d[2] * t]; return [Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]), q]; };
+  for (let i = 0; i < part.length; i++) { const id = part[i] % 64; if (id !== PART_IDS.trunk && id !== PART_IDS.legR && id !== PART_IDS.legL) continue; const x = P[i * 3], y = P[i * 3 + 1], z = P[i * 3 + 2], s = x < 0 ? -1 : 1, ax = Math.abs(x);
+    if (id !== PART_IDS.trunk) { const top = S(.80, .98, y), thin = W * .05 * (1 - top), cx = .092 * s; out[i * 3] = x + s * W * .007 * top - (x - cx) * thin; continue; }
+    const u = ((y - 1.03) * .54 + (z + .165) * .842) / .531, sh = W * -.11 + M * .045, f = sh * S(.52, .86, u) + W * (-.105 * bell(u, .42, .17) + .075 * bell(u, .05, .14)) + M * -.02 * bell(u, .05, .14), p = [ax, y, z], [d1, q1] = seg(p, SH, EL), [d2, q2] = seg(p, EL, WR), arm = S(.165, .205, ax) * S(.55, .75, u + (y < 1.15 ? 1 : 0)) * S(.03, .13, Math.hypot(ax - WR[0], y - WR[1], z - WR[2]));
+    const hold = 1 - S(.34, .46, z) * (1 - S(1.0, 1.24, y));      // (the wrists stay where the gloves are)
+    let X = ax <= SH[0] ? ax * (1 + f * hold) : ax + SH[0] * f * S(1.0, 1.24, y), Y = y, Z = z;
+    if (arm > 0) { const q = d1 < d2 ? q1 : q2, g = (W * -.11 + M * .05) * arm; X += (ax - q[0]) * g; Y += (y - q[1]) * g; Z += (z - q[2]) * g; }
+    if (W && ax < .16) { const under = S(-.02, .06, (z - .06 - (y - 1.10) * .9) * .54), b = .024 * bell(u, .70, .13) * bell(ax, .068, .050) * under; Y -= b * .80; Z += b * .55; }
+    out[i * 3] = X * s; out[i * 3 + 1] = Y; out[i * 3 + 2] = Z; }
+  return out;
+}
+const SHAPED = {};      // 'man' | 'woman' → the moved corners, shared by every rider of that shape
+function shaped(geo, shape) {
+  const k = { man: 1, woman: -1 }[shape]; if (!k) return geo; const S = SHAPED[shape] ||= { pos: new THREE.BufferAttribute(shapeBody(geometry.attributes.position.array, geometry.attributes.aPart.array, k), 3) }, lod = geo === lodGeometry ? 'lod' : 'full'; if (S[lod]) return S[lod];
+  const g = S[lod] = new THREE.BufferGeometry(); for (const [n, a] of Object.entries(geo.attributes)) g.setAttribute(n, n === 'position' ? S.pos : a); g.setIndex(geo.index); g.boundingSphere = geo.boundingSphere; g.userData = geo.userData; return g;
+}
 /** The light model's shape, for whoever draws a rider far off or only his shadow (js/engine/adopt.js). → a geometry over the same corners, or null */
 export const riderLight = () => (geometry ? loadLod() : Promise.resolve(null));
 const atlases = {};
@@ -521,7 +541,7 @@ const LOADED = new Set();      // the atlases' textures, as they load (disposeRi
 /** [review 27 Nov] The model's shared parts (the skinned geometry, the kit atlases) off the GPU: a world's teardown
  *  (render-core.js teardownWorld). The CPU copies stay — the next world uploads them to its own renderer. */
 export function disposeRiderAssets() {
-  geometry?.dispose(); lodGeometry?.dispose(); disposeHands();
+  geometry?.dispose(); lodGeometry?.dispose(); disposeHands(); disposeHair(); for (const q of Object.values(SHAPED)) { q.full?.dispose(); q.lod?.dispose(); }
   for (const t of LOADED) t.dispose();
 }
 
@@ -642,14 +662,14 @@ export async function loadRider(opts = {}) {
   const P = { pelvis: [0, 0, 0], pelvisPitch: 0, chestPitch: 0, headPitch: 0, grip: 0, handPitch: 0, kneeIn: 0, elbowDown: 0 };
 
   const st = { ...postureState(), w: { seated: 1, standing: 0, sprint: 0, tuck: 0 }, crankOffset: 0, lastCrank: null, spinF: 0, spinR: 0, t: 0, emote: null, emoteQ: null, idle: 0, look: 0, tire: 0 };
-  let hands = null, slope = 0; const offBar = mesh.material.userData.kitU.uOffBar.value, _w1 = new THREE.Vector3(), _w2 = new THREE.Vector3(), _w3 = new THREE.Vector3(), side3 = (a, sign, out) => out.set(a[0] * sign, a[1], a[2]);
+  let hands = null, slope = 0, size = 1, hair = null, shape = 'neutral'; const _hair = {}; const offBar = mesh.material.userData.kitU.uOffBar.value, _w1 = new THREE.Vector3(), _w2 = new THREE.Vector3(), _w3 = new THREE.Vector3(), side3 = (a, sign, out) => out.set(a[0] * sign, a[1], a[2]);
 
   const setBone = (bone, m) => { bone.matrix.copy(m); bone.matrixWorldNeedsUpdate = true; };
   const place = (bone, at, rot) => { mTmp.copy(rot).setPosition(at); setBone(bone, mTmp); };
   const rotXZ = (pitch, roll, out) => out.makeRotationFromEuler(_e.set(pitch, 0, roll, 'ZYX'));
 
   function update(pos, fwd, crank, speed, dt, effort = null) {
-    group.position.copy(pos);
+    group.position.copy(pos); if (group.scale.x !== size) group.scale.setScalar(size);
     group.lookAt(t1.copy(pos).add(fwd));
     st.t += dt;
 
@@ -706,7 +726,7 @@ export async function loadRider(opts = {}) {
     qBike.setFromAxisAngle(_f3.set(0, 0, 1), roll);
     mBike.makeRotationFromQuaternion(qBike);
     setBone(B.bike, mBike);
-    st.spinF += (speed / R.wheelRadius) * dt; st.spinR = st.spinF;
+    st.spinF += (speed / (R.wheelRadius * size)) * dt; st.spinR = st.spinF;
     for (const [bone, hub, spin] of [[B.wheelF, FH, st.spinF], [B.wheelR, RH, st.spinR], [B.crank, BB, a]]) {
       mRot.makeRotationAxis(X, spin).setPosition(hub);
       setBone(bone, mTmp.multiplyMatrices(mBike, mRot));
@@ -756,7 +776,7 @@ export async function loadRider(opts = {}) {
     nb.copy(NB).sub(LB).applyMatrix4(rotC).add(lb);
     if (st.up) nb.add(_w1.fromArray(EMOTE_RULES.up.headUp).multiplyScalar(st.up));
     rotH.makeRotationFromEuler(_e.set(P.headPitch + 0.02 * Math.sin(2 * a) * st.tire, st.look + (eh ? eh[1] * ew : 0) + turned * 1.25, 0.01 * Math.sin(a) * ws - lean * 0.35 + (eh ? eh[2] * ew : 0), 'YXZ'));
-    place(B.head, nb, rotH);
+    place(B.head, nb, rotH); if (hair) { _hair.rotH = rotH; _hair.nb = nb; _hair.chest = P.chestPitch; _hair.yaw = st.look + (eh ? eh[1] * ew : 0) + turned; _hair.crank = a; _hair.up = ws; _hair.speed = speed; _hair.t = st.t; _hair.gone = mesh.material.userData.uGone.value; hair.tick(_hair); }
 
     // hands on the hoods (or the drops); arms reach from the shoulders
     rotHand.makeRotationAxis(X, P.handPitch).premultiply(mBike);
@@ -833,11 +853,14 @@ export async function loadRider(opts = {}) {
   return {
     group, mesh, update,
     /** [mobile quality] the shape that casts this rider's shadow on a phone (phone-looks.js): the light model, null until it's in. */
-    castGeometry: () => lodGeometry || (MOBILE ? void loadLod() : null),
+    castGeometry: () => (lodGeometry ? shaped(lodGeometry, shape) : MOBILE ? void loadLod() : null),
+    /** [rider body, 30 Dec 2026] His size, shape and hair (js/kit/body.js): { scale, shape: 'man' | 'woman' | 'neutral', hair, color }. The bike is sized with him, so the fit stays right. */
+    setBody(b) { size = b?.scale || 1; shape = b?.shape || 'neutral'; group.scale.setScalar(size); mesh.geometry = shaped(geo, shape); if (b?.hair || hair) { hair ||= new RiderHair({ mesh, headPivot: NB, shadow: mesh.castShadow }); hair.wear(b?.hair, b?.color); } },
+    get body() { return { scale: size, shape, hair: hair?.style || '' }; },
     /** [review 27 Nov] This rider's own GPU parts: its material, bone texture and ground shadow (the geometry and the
      *  atlases are shared by every rider: disposeRiderAssets). */
     dispose() {
-      group.removeFromParent(); hands?.dispose(); storm?.dispose(); track?.dispose();
+      group.removeFromParent(); hands?.dispose(); hair?.dispose(); storm?.dispose(); track?.dispose();
       gone = true; for (const v of Object.values(shown)) v.mesh.material.dispose(); depthMat?.dispose();
       mesh.material.dispose(); mesh.skeleton?.dispose();
       shadow.geometry.dispose(); shadow.material.map?.dispose(); shadow.material.dispose();
@@ -859,7 +882,7 @@ export async function loadRider(opts = {}) {
      * is switched off while a kit is on.
      */
     setKit(kit) {
-      const U = mesh.material.userData.kitU, uk = mesh.material.userData.uKit.value;
+      const U = mesh.material.userData.kitU, uk = mesh.material.userData.uKit.value; if (kit?.body) this.setBody(kit.body);      // ([rider body] who wears it)
       st.glove = kit?.gloves || null; hands?.colour(st.glove);
       if (!kit) { U.uKS.value.x = 0; U.uLogoOn.value = 0; uk.z = turned; track?.paint(null); return Promise.all([setVariant('frame', track ? 'frame-tt' : null), setVariant('wheels', track ? 'wheels-disc' : null)]).then(() => {}); }
       if (track) { kit = { ...kit, bike: 'tt', wheelset: 'disc' }; track.paint(kit); }

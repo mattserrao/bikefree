@@ -6,6 +6,7 @@
 // Skip: the button, a click, Space, Enter or Escape.
 //   playCeremony({ title, scenes: [{ caption, sub, riders: [{ name, kit, place, you }], durS }] }) → Promise (done)
 // (Part of the app: js/app.js imports every module in js/app/.)
+import { bodyFor } from '../kit/body.js';   // [rider body]
 import { log } from './core.js';
 import { sound } from '../sound.js';
 
@@ -108,7 +109,7 @@ async function build(spec, canvas, run) {
     for (const who of sc.riders) {
       let r; try { r = await loadRider(); } catch { continue; }
       if (run.dead) { r.dispose(); return; }
-      if (who.kit) await r.setKit(who.kit);
+      if (who.kit) await r.setKit(who.kit); if (!who.kit?.body) r.setBody?.(bodyFor(who.name || 'rider'));
       const S = STEP[who.place] || STEP[1];
       r.group.position.set(S.x, .12 + S.h, .1);
       r.group.traverse((o) => { if (o.isMesh) { o.castShadow = true; } });
