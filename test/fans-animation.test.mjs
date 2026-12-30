@@ -58,3 +58,10 @@ test('the camera of a win stays over the road, and nobody of the field stands in
   const at = () => ({ pos: { x: 0, z: 0 }, fwd: { x: 0, z: 1 } }); for (const x of [-9, -2, 0, 4, 12]) { const p = overRoad({ x, z: 5 }, at); assert.ok(Math.abs(p.x) <= 3.1001 && Math.abs(p.z - 5) < 1e-9); } assert.equal(overRoad({ x: 2, z: 1 }, at).x, 2);
   const cam = { x: 0, z: 6 }, me = { x: 0, z: 0 }; assert.equal(between(cam, me, { x: .3, z: 3 }), true); assert.equal(between(cam, me, { x: 0, z: -4 }), false); assert.equal(between(cam, me, { x: 3.5, z: 3 }), false); assert.equal(between(null, me, me), false);
 });
+test('the fans cheer whoever comes past: up as the others come, down when they have gone, quiet far off, whatever the frame rate', async () => {
+  const { makeFans } = await import('../js/engine/fans.js'), { G } = await import('../js/engine/lit.js'), { rider } = await import('../js/world/toolbox/core/ride-spot.js');
+  const go = (fps) => { const F = makeFans(land, { total: 2000 }, { zones: [zone(40, 300, 1, false, 1.2, 2)] }, { place, sheet: { at: () => [0, 0, 1, 1], map: null } }), at = (z) => { const q = F.all.filter((e) => Math.abs(e.z - z) < 6 && e.seed < .4); assert.ok(q.length > 2); return q.reduce((s, e) => s + (e.oth || 0), 0) / q.length; }, out = []; let t = 10;
+    const run = (s, z) => { for (let i = 0; i < s * fps; i++) { t += 1 / fps; G.uTime.value = t; G.uRider.value.set(-1.5, 0, 0); rider.pack = z == null ? null : [{ x: -1.5, y: 0, z }]; F.update({ x: -1.5, y: 2, z: -5 }, { x: 0, y: 0, z: 1 }, 1); } };
+    run(2, null); out.push(at(100)); run(2, 100); out.push(at(100), at(200)); run(6, null); out.push(at(100)); rider.pack = null; return out; };
+  const a = go(60), b = go(25); assert.equal(a[0], 0); assert.ok(a[1] > .9, `beside them: ${a[1]}`); assert.equal(a[2], 0); assert.ok(a[3] < .02, `gone: ${a[3]}`); a.forEach((v, i) => assert.ok(Math.abs(v - b[i]) < .03));
+});
