@@ -120,7 +120,7 @@ const paint = () => {
   for (const b of document.querySelectorAll('#postures button')) b.classList.toggle('on', b.dataset.v === S.posture);
   for (const b of document.querySelectorAll('#cams button')) b.classList.toggle('on', b.dataset.v === S.cam);
 };
-mkButtons('postures', ['auto', 'seated', 'standing', 'tuck'], 'posture', () => rider?.setPosture(S.posture === 'auto' ? null : S.posture));
+mkButtons('postures', ['auto', 'seated', 'standing', 'sprint', 'tuck'], 'posture', () => rider?.setPosture(S.posture === 'auto' ? null : S.posture));
 mkButtons('cams', Object.keys(CAMS), 'cam', () => {});
 for (const k of ['grade', 'power', 'ftp', 'cadence', 'speed']) {
   const el = document.getElementById(k), out = document.getElementById(k + 'V');

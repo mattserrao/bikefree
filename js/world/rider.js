@@ -2,7 +2,7 @@
 // animated here. One skinned mesh (one draw call): the app poses its bones every frame.
 //   - wheels and crank spin; the shoes ride the pedals (with a little ankling); legs and arms are
 //     two-bone IK (hip → ankle, shoulder → wrist on the hoods or the drops)
-//   - three postures, eased into one another: seated; standing and pumping on hard climbs (the bike
+//   - four postures (the fourth: a sprint, out of the saddle with his hands in the drops), eased into one another: seated; standing and pumping on hard climbs (the bike
 //     rocks under the rider, hips bob over the pushing leg); and the tuck on descents (flat back, hands
 //     in the drops, knees in, pedals level when coasting)
 //   - what triggers them: grade + effort (see POSTURE_RULES)
@@ -16,9 +16,11 @@ const atlasUrl = (file) => new URL(`../../models/${file}`, import.meta.url);
 
 // Stand on climbs of 7 % or more when pushing at least 90 % of FTP; tuck on descents of 4 % or more when
 // coasting or soft-pedalling. Looser limits to stay in a posture (so it doesn't flicker), a minimum time
-// in each, and standing in bouts like a real rider (sit for a while after ~25 s out of the saddle).
+// in each, and standing in bouts like a real rider (sit for a while after ~20 s out of the saddle; bout and rest: a rider's own share of both).
 export const POSTURE_RULES = {
-  stand: { grade: 7, ftp: 0.9, keepGrade: 5.5, keepFtp: 0.75, maxS: 25, restS: 8 },
+  stand: { grade: 7, ftp: 0.9, keepGrade: 5.5, keepFtp: 0.75, maxS: 20, restS: 26 },      // (25 s up and 8 down had him standing three quarters of a climb)
+  // [fans and animation, 30 Dec 2026] a sprint on any road but a steep one (there he stands on the hoods): from 1.5 × FTP held for most of a second, or from 1.15 for a rider who attacks (effort.push)
+  sprint: { grade: 7, down: -5, ftp: 1.5, pushFtp: 1.15, keepFtp: 1.15, pushKeep: 1.0, holdS: .7, speed: 3, maxS: 24, restS: 9 },
   tuck: { grade: -4, ftp: 0.4, cadence: 30, speed: 6, keepGrade: -2.5, keepFtp: 0.55, keepSpeed: 4 },
   dwellS: 1.2,          // minimum time in a posture before changing
   easeS: 0.45,          // posture blend time constant
@@ -28,46 +30,50 @@ export const POSTURE_RULES = {
 const POSTURES = {
   seated: { pelvis: [0, 0, 0], pelvisPitch: 0, chestPitch: 0, headPitch: 0, grip: 0, handPitch: 0, kneeIn: 0, elbowDown: 0 },
   standing: { pelvis: [0, 0.04, 0.22], pelvisPitch: -0.22, chestPitch: -0.1, headPitch: 0.04, grip: 0, handPitch: 0, kneeIn: 0, elbowDown: 0 },
+  sprint: { pelvis: [0, 0.03, 0.17], pelvisPitch: 0.06, chestPitch: 0.17, headPitch: -0.04, grip: 1, handPitch: 0.25, kneeIn: 0.1, elbowDown: 0.1 },
   tuck: { pelvis: [0, -0.012, -0.035], pelvisPitch: 0.3, chestPitch: 0.46, headPitch: -0.1, grip: 1, handPitch: 0.25, kneeIn: 0.45, elbowDown: 0.6 },
 };
-const KEYS = ['seated', 'standing', 'tuck'];
+const KEYS = ['seated', 'standing', 'sprint', 'tuck'];
 
 // [1.3.1] The emotes and, since 30 Dec 2026, the riders' small habits: js/world/rider-emotes.js. The arms leave the bars only when it's safe: seated, the grade under EMOTE_RULES.grade,
 // the power under EMOTE_RULES.ftp × FTP (a sprint or a steep climb waits; a wait too long drops it) — but for a win (force).
 export { EMOTES };
 export const EMOTE_RULES = { grade: 6, ftp: 1.2, waitS: 5, inS: 0.4, outS: 0.5, up: { pelvis: -0.42, chest: -0.9, head: -0.03, headUp: [0, -0.022, -0.062] } };   // (up: his back upright, his head over his shoulders)
-const _ev = new THREE.Vector3(), _ep = new THREE.Vector3();
+const _yUp = new THREE.Vector3(0, 1, 0), _ev = new THREE.Vector3(), _ep = new THREE.Vector3();
 
 /** A fresh posture state for stepPosture. */
 export function postureState() {
-  return { posture: 'seated', forced: null, since: 99, standFor: 0, restFor: 99 };
+  return { posture: 'seated', forced: null, since: 99, standFor: 0, restFor: 99, hot: 0 };
 }
 
 /**
- * Advance the posture state by dt seconds: seated | standing | tuck, from grade + effort (POSTURE_RULES).
- * effort = {grade (%), power (W), ftp (W), cadence (rpm)}; no effort, or stopped, means seated.
+ * Advance the posture state by dt seconds: seated | standing | sprint | tuck, from grade + effort (POSTURE_RULES).
+ * effort = {grade (%), power (W), ftp (W), cadence (rpm), push: he attacks or sprints, bout, rest: his own way of standing on a climb (× the rule's), rise: he gets up for a moment to stretch (a hill)}; no effort, or stopped, means seated.
  */
 export function stepPosture(st, effort, speed, dt) {
   st.since += dt;
   const cur = st.posture;
-  if (cur === 'standing') st.standFor += dt; else st.restFor += dt;
+  const up = cur === 'standing' || cur === 'sprint'; if (up) st.standFor += dt; else st.restFor += dt;
   let want = 'seated';
   if (st.forced) want = st.forced;
   else if (effort && speed >= 0.5) {
     const ftp = effort.ftp > 0 ? effort.ftp : 250;
     const g = effort.grade ?? 0, p = effort.power ?? 0, cad = effort.cadence ?? 80;
-    const S = POSTURE_RULES.stand, T = POSTURE_RULES.tuck;
-    if (cur === 'standing' ? (g >= S.keepGrade && p >= S.keepFtp * ftp) : (g >= S.grade && p >= S.ftp * ftp)) want = 'standing';
+    const S = POSTURE_RULES.stand, T = POSTURE_RULES.tuck, Z = POSTURE_RULES.sprint; st.hot = p >= (effort.push ? Z.pushFtp : Z.ftp) * ftp ? (st.hot || 0) + dt : 0;
+    if (cur === 'standing' ? (g >= S.keepGrade && p >= S.keepFtp * ftp) : ((g >= S.grade && p >= S.ftp * ftp) || (effort.rise && g >= 1.5 && st.restFor > 6))) want = 'standing';
+    else if (cur === 'standing' && effort.rise && g >= 1) want = 'standing';
+    else if (g < Z.grade && g > Z.down && speed > Z.speed && (cur === 'sprint' ? p >= (effort.push ? Z.pushKeep : Z.keepFtp) * ftp : st.hot >= Z.holdS && cad > 30)) want = 'sprint';
     else if (cur === 'tuck' ? (g <= T.keepGrade && speed > T.keepSpeed && p < T.keepFtp * ftp)
       : (g <= T.grade && speed > T.speed && (p < T.ftp * ftp || cad < T.cadence))) want = 'tuck';
     // stand in bouts, like a real rider
-    if (want === 'standing' && cur === 'standing' && st.standFor > S.maxS) want = 'seated';
-    if (want === 'standing' && cur !== 'standing' && st.restFor < S.restS) want = 'seated';
+    if (want === 'standing' && cur === 'standing' && st.standFor > S.maxS * (effort?.bout ?? 1)) want = 'seated';
+    if (want === 'standing' && cur !== 'standing' && !effort?.rise && st.restFor < S.restS * (effort?.rest ?? 1)) want = 'seated';
+    if (want === 'sprint' && (cur === 'sprint' ? st.standFor > Z.maxS : !up && st.restFor < Z.restS)) want = 'seated';
     if (want !== cur && st.since < POSTURE_RULES.dwellS) want = cur;
   }
   if (want !== cur) {
-    if (want === 'standing') st.standFor = 0;
-    if (cur === 'standing') st.restFor = 0;
+    const to = want === 'standing' || want === 'sprint'; if (to && !up) st.standFor = 0;
+    if (up && !to) st.restFor = 0;
     st.posture = want; st.since = 0;
   }
   return st.posture;
@@ -635,7 +641,7 @@ export async function loadRider(opts = {}) {
   const hc = new THREE.Vector3(), lb = new THREE.Vector3(), nb = new THREE.Vector3();
   const P = { pelvis: [0, 0, 0], pelvisPitch: 0, chestPitch: 0, headPitch: 0, grip: 0, handPitch: 0, kneeIn: 0, elbowDown: 0 };
 
-  const st = { ...postureState(), w: { seated: 1, standing: 0, tuck: 0 }, crankOffset: 0, lastCrank: null, spinF: 0, spinR: 0, t: 0, emote: null, emoteQ: null, idle: 0, look: 0, tire: 0 };
+  const st = { ...postureState(), w: { seated: 1, standing: 0, sprint: 0, tuck: 0 }, crankOffset: 0, lastCrank: null, spinF: 0, spinR: 0, t: 0, emote: null, emoteQ: null, idle: 0, look: 0, tire: 0 };
   let hands = null, slope = 0; const offBar = mesh.material.userData.kitU.uOffBar.value, _w1 = new THREE.Vector3(), _w2 = new THREE.Vector3(), _w3 = new THREE.Vector3(), side3 = (a, sign, out) => out.set(a[0] * sign, a[1], a[2]);
 
   const setBone = (bone, m) => { bone.matrix.copy(m); bone.matrixWorldNeedsUpdate = true; };
@@ -651,25 +657,26 @@ export async function loadRider(opts = {}) {
     stepPosture(st, st.emote || st.emoteQ?.force ? null : effort, speed, dt);   // (he stays in the saddle while his hands are off)
     const k = dt > 0 ? 1 - Math.exp(-dt / POSTURE_RULES.easeS) : 1;
     for (const key of KEYS) st.w[key] += ((key === st.posture ? 1 : 0) - st.w[key]) * k;
-    const W = st.w, ws = W.standing, wt = W.tuck;
+    const W = st.w, ws = W.standing + W.sprint, wt = W.tuck;
     for (const f of ['pelvisPitch', 'chestPitch', 'headPitch', 'grip', 'handPitch', 'kneeIn', 'elbowDown']) {
       P[f] = KEYS.reduce((acc, key) => acc + POSTURES[key][f] * W[key], 0);
     }
     for (let i = 0; i < 3; i++) P.pelvis[i] = KEYS.reduce((acc, key) => acc + POSTURES[key].pelvis[i] * W[key], 0);
     // [1.3.1] an emote: start one waiting once it's safe; its weight eased in and out; the rider sits up (or bows)
     if (st.emoteQ) {
-      const ok = W.standing < 0.3 && (st.emoteQ.force || !(effort && ((effort.grade ?? 0) > EMOTE_RULES.grade || (effort.ftp > 0 && effort.power > EMOTE_RULES.ftp * effort.ftp))));
-      if (ok) { st.emote = { def: EMOTES[st.emoteQ.name] || HABITS[st.emoteQ.name], name: st.emoteQ.name, t: 0, k: st.emoteQ.slow || 1 }; st.emoteQ = null; }
+      const Dq = EMOTES[st.emoteQ.name] || HABITS[st.emoteQ.name], bare = !Object.keys(Dq.arms || {}).length;      // (both hands stay on the bars: on any road)
+      const ok = ws < 0.3 && (st.emoteQ.force || bare || !(effort && ((effort.grade ?? 0) > (Dq.hill ?? EMOTE_RULES.grade) || (effort.ftp > 0 && effort.power > EMOTE_RULES.ftp * effort.ftp))));
+      if (ok) { st.emote = { def: Dq, name: st.emoteQ.name, t: 0, k: st.emoteQ.slow || 1 }; st.emoteQ = null; }
       else if (st.t - st.emoteQ.at > EMOTE_RULES.waitS) st.emoteQ = null;
     }
-    let ew = 0, et = 0, eb = null, eh = null;
+    let ew = 0, et = 0, eb = null, eh = null, turned = 0;
     if (st.emote) {
       const e = st.emote, D = e.def; e.t += dt * e.k; et = e.t;
       if (e.t >= D.dur) st.emote = null;
       else {
         ew = Math.min(1, e.t / EMOTE_RULES.inS, (D.dur - e.t) / EMOTE_RULES.outS);
         ew = ew * ew * (3 - 2 * ew);
-        const up = D.sitUp * ew, U = EMOTE_RULES.up; eb = D.body?.(et); eh = D.head?.(et);
+        const up = D.sitUp * ew, U = EMOTE_RULES.up; eb = D.body?.(et); eh = D.head?.(et); turned = D.turn ? D.turn(et) * ew : 0;
         P.pelvisPitch += (U.pelvis - P.pelvisPitch) * up; P.chestPitch += (U.chest - P.chestPitch) * up; P.headPitch += (U.head - P.headPitch) * up;
         if (eb) { P.chestPitch += eb[0] * ew; P.pelvisPitch += eb[0] * .3 * ew; }
         if (eh) P.headPitch += eh[0] * ew;
@@ -678,7 +685,7 @@ export async function loadRider(opts = {}) {
     }
     if (!st.emote) st.up = 0;
     if (tt) {   // ([1.3.0] the TT bike: flat on the extensions, elbows on the pads; on the horns out of the saddle)
-      const k = (1 - W.standing) * (1 - ew);   // (up from the extensions for an emote)
+      const k = (1 - ws) * (1 - ew);   // (up from the extensions for an emote)
       P.pelvisPitch += (0.27 - P.pelvisPitch) * k; P.chestPitch += (0.52 - P.chestPitch) * k; P.headPitch += (-0.16 - P.headPitch) * k;
       P.elbowDown += (0.75 - P.elbowDown) * k; P.handPitch += (0.2 - P.handPitch) * k;
     }
@@ -695,7 +702,7 @@ export async function loadRider(opts = {}) {
     const a = crank + st.crankOffset;
 
     // the bike: rocks side to side under a standing rider, away from the pushing leg
-    const roll = -0.12 * Math.sin(a) * ws;
+    const roll = -(0.12 * W.standing + 0.19 * W.sprint) * Math.sin(a);
     qBike.setFromAxisAngle(_f3.set(0, 0, 1), roll);
     mBike.makeRotationFromQuaternion(qBike);
     setBone(B.bike, mBike);
@@ -744,25 +751,26 @@ export async function loadRider(opts = {}) {
     st.tire += (Math.max(0, Math.min(1, effort?.ftp > 0 ? (effort.power / effort.ftp - 0.95) * 2.2 : 0)) * W.seated * (1 - ew) - st.tire) * (dt > 0 ? 1 - Math.exp(-dt / 1.6) : 0);
     // chest pivots at the lumbar; the head keeps looking up the road
     lb.copy(LB).sub(HC).applyMatrix4(rotP).add(hc);
-    rotC.makeRotationFromEuler(_e.set(P.chestPitch + breathe * (1 + st.tire), (eb ? (eb[2] || 0) * ew : 0) + 0.018 * Math.sin(a) * st.tire, -0.035 * Math.sin(a) * ws + (eb ? (eb[1] || 0) * ew : 0) + 0.028 * Math.sin(a) * st.tire, 'YXZ'));
+    rotC.makeRotationFromEuler(_e.set(P.chestPitch + breathe * (1 + st.tire), (eb ? (eb[2] || 0) * ew : 0) + turned + 0.018 * Math.sin(a) * st.tire, -0.035 * Math.sin(a) * ws + (eb ? (eb[1] || 0) * ew : 0) + 0.028 * Math.sin(a) * st.tire, 'YXZ'));
     place(B.chest, lb, rotC);
     nb.copy(NB).sub(LB).applyMatrix4(rotC).add(lb);
     if (st.up) nb.add(_w1.fromArray(EMOTE_RULES.up.headUp).multiplyScalar(st.up));
-    rotH.makeRotationFromEuler(_e.set(P.headPitch + 0.02 * Math.sin(2 * a) * st.tire, st.look + (eh ? eh[1] * ew : 0), 0.01 * Math.sin(a) * ws - lean * 0.35 + (eh ? eh[2] * ew : 0), 'YXZ'));
+    rotH.makeRotationFromEuler(_e.set(P.headPitch + 0.02 * Math.sin(2 * a) * st.tire, st.look + (eh ? eh[1] * ew : 0) + turned * 1.25, 0.01 * Math.sin(a) * ws - lean * 0.35 + (eh ? eh[2] * ew : 0), 'YXZ'));
     place(B.head, nb, rotH);
 
     // hands on the hoods (or the drops); arms reach from the shoulders
     rotHand.makeRotationAxis(X, P.handPitch).premultiply(mBike);
     for (const L of sides) {
-      if (tt) L.grip.copy(tt.grip[L.s]).lerp(tt.horn[L.s], W.standing).applyMatrix4(mBike);
+      if (tt) L.grip.copy(tt.grip[L.s]).lerp(tt.horn[L.s], ws).applyMatrix4(mBike);
       else L.grip.copy(J['G' + L.s]).lerp(J['D' + L.s], P.grip).applyMatrix4(mBike);
       L.wrist.copy(L.wristFromGrip).applyMatrix4(rotHand).add(L.grip);
       L.sh.copy(J['SH' + L.s]).sub(LB).applyMatrix4(rotC).add(lb);
       n1.copy(L.armPole); n1.y -= P.elbowDown; n1.x *= 1 - 0.4 * P.elbowDown; n1.normalize();
       const D = ew > 0 ? st.emote?.def : null, arm = D?.arms[L.s];   // ([1.3.1] an emote's arm: off the bars)
       if (arm) {
-        side3(arm(et), L.sign, _ev).add(L.sh); L.wrist.lerp(_ev, ew);
-        const po = D.pole?.[L.s]; n1.lerp(po ? side3(po, L.sign, _ep).normalize() : _ep.set(L.sign, -0.25, -0.35).normalize(), ew).normalize();
+        side3(arm(et), L.sign, _ev).applyAxisAngle(_yUp, turned).add(L.sh);      // (turn: he twists in the saddle, and his arms with him)
+        L.wrist.lerp(_ev, ew);
+        const po = D.pole?.[L.s]; n1.lerp((po ? side3(po, L.sign, _ep) : _ep.set(L.sign, -0.25, -0.35)).normalize().applyAxisAngle(_yUp, turned), ew).normalize();
         const reach = t1.subVectors(L.wrist, L.sh), most = (R.upperArm + R.forearm) * 0.995; if (reach.lengthSq() > most * most) L.wrist.copy(L.sh).addScaledVector(reach.normalize(), most);   // (never farther than his arm)
       } else if (D?.flick && L.s === 'R') n1.lerp(_ep.set(L.sign, 0.35, 0.1).normalize(), 0.85 * D.flick(et) * ew).normalize();
       place(L.bones.hand, L.wrist, rotHand);
@@ -773,8 +781,8 @@ export async function loadRider(opts = {}) {
       const free = arm && ew > 0.22, off = L.s === 'R' ? 'x' : 'y'; if (arm) place(L.bones.hand, L.wrist, mRot); offBar[off] = free ? 1 : 0;
       if (free) {   // [fans and animation] a hand of its own while it is off the bars (rider-hands.js), and what it holds
         if (!hands) { hands = new RiderHands(mesh, { shadow: mesh.castShadow }); hands.colour(st.glove); }
-        const val = (q) => (typeof q === 'function' ? q(et) : q), fw = _w1.subVectors(L.wrist, L.elbow).normalize(), aim = val(D.aim?.[L.s]); if (aim) fw.lerp(side3(aim, L.sign, _w2).normalize(), ew).normalize();
-        const pa = side3(val(D.palm?.[L.s]) || [0, 0, 1], L.sign, _w2).normalize(); hands.show(L.s, val(D.hand?.[L.s]) || 'open', L.wrist, fw, pa);
+        const val = (q) => (typeof q === 'function' ? q(et) : q), fw = _w1.subVectors(L.wrist, L.elbow).normalize(), aim = val(D.aim?.[L.s]); if (aim) fw.lerp(side3(aim, L.sign, _w2).normalize().applyAxisAngle(_yUp, turned), ew).normalize();
+        const pa = side3(val(D.palm?.[L.s]) || [0, 0, 1], L.sign, _w2).normalize().applyAxisAngle(_yUp, turned); hands.show(L.s, val(D.hand?.[L.s]) || 'open', L.wrist, fw, pa);
         const it = D.props?.[L.s]; if (it && et >= (it.from ?? 0.25) && et <= (it.to ?? D.dur - 0.3)) { const g = _w3.copy(L.wrist).addScaledVector(fw, 0.058).addScaledVector(pa, 0.022); hands.hold(L.s, it.kind, g, side3(it.axis(et), L.sign, _w2)); L.held = (L.held || new THREE.Vector3()).copy(g); L.pour = it.stream?.(et); } else { hands.hide(`thing ${L.s}`); L.held = null; }
       } else if (hands) { hands.none(L.s); L.held = null; }
     }
@@ -885,7 +893,7 @@ export async function loadRider(opts = {}) {
       return Promise.all([bikeP, logo ? logoTexture(logo).then((t) => { if (this._logo === logo) { U.uLogo.value = t; U.uLogoOn.value = 1; } }).catch(() => {}) : null]).then(() => {});
     },
     get lean() { return mesh.rotation.z; },
-    /** Force a posture ('seated' | 'standing' | 'tuck'), or null to let grade + effort decide. */
+    /** Force a posture ('seated' | 'standing' | 'sprint' | 'tuck'), or null to let grade + effort decide. */
     setPosture(p) { st.forced = p && POSTURES[p] ? p : null; st.since = 99; },
     get posture() { return st.posture; },
     /** [1.3.1] Play an emote (EMOTES): it waits (up to EMOTE_RULES.waitS) until the arms can leave the bars. */

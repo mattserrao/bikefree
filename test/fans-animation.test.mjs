@@ -3,7 +3,9 @@ import test from 'node:test'; import assert from 'node:assert/strict'; import { 
 import { turnCadence, cadenceFor, styleOf, PEDAL } from '../js/world/toolbox/core/pedal.js';
 import { EMOTES, HABITS } from '../js/world/rider-emotes.js';
 import { swingAt, swingS, overRoad } from '../js/world/toolbox/core/win-swing.js';
-import { habitFor, between } from '../js/world/toolbox/life/race-riders.js';
+import { between } from '../js/world/toolbox/life/race-riders.js';
+import { habitFor, glide, finishAct } from '../js/world/toolbox/life/rider-manners.js';
+import { stepPosture, postureState } from '../js/world/rider.js';
 import { crowdOf, person, suit, thing, KINDS, SUITS, THINGS, ALONE, DO, pickDo, loud, answerTo, LOCALS, SUIT_NAMES } from '../js/engine/fans.js';
 import { fanSpots } from '../js/engine/fan-spots.js';
 import { wearOf, localOf } from '../js/engine/fan-dress.js';
@@ -27,7 +29,38 @@ test('every emote and habit: numbers at every moment, no arm asked for more than
   }
 });
 test('the camera goes round and comes back to where it was', () => { assert.equal(swingAt(0), 0); assert.equal(swingAt(3), 1); assert.ok(swingAt(swingS() - .001) < 1e-3); let a = 0, step = 0; for (let t = 0; t < swingS(); t += 1 / 60) { const b = swingAt(t); step = Math.max(step, Math.abs(b - a)); a = b; } assert.ok(step < .03); });
-test('habits only when the road allows it', () => { const r = { speed: 9, grade: 1, power: 150, ftp: 250 }; assert.equal(habitFor(r, .1), 'lookBack'); assert.equal(habitFor(r, .9), 'shake'); assert.equal(habitFor(r, .9, true), 'elbow'); assert.equal(habitFor({ ...r, grade: 8 }, .1), null); assert.equal(habitFor({ ...r, power: 260 }, .1), null); });
+test('habits only when the road allows it: others on a hill than on the flat, none at his limit', () => {
+  const r = { speed: 9, grade: 1, power: 150, ftp: 250 }; assert.equal(habitFor(r, .1), 'lookBack'); assert.equal(habitFor(r, .9), 'shake'); assert.equal(habitFor(r, .9, true), 'elbow'); assert.equal(habitFor({ ...r, power: 245 }, .1), null); assert.equal(habitFor({ ...r, speed: 2 }, .1), null); assert.equal(habitFor({ ...r, grade: -8 }, .1), null);
+  const hill = { speed: 4, grade: 8, power: 250, ftp: 250 }, seen = new Set(); for (let x = 0; x < 1; x += .01) { const h = habitFor(hill, x); assert.ok(h === 'rise' || HABITS[h], h); seen.add(h); } assert.ok(seen.size >= 3 && seen.has('rise') && seen.has('puff')); assert.equal(habitFor({ ...hill, power: 300 }, .1), null); assert.notEqual(habitFor({ ...hill, grade: 12 }, .8), 'drink');
+});
+test('a sprint on the flat: out of the saddle after most of a second, not for a moment\'s peak, back down after a while; an attack sooner', () => {
+  const ride = (st, e, s, v = 12) => { for (let t = 0; t < s; t += .05) stepPosture(st, { cadence: 100, ftp: 250, ...e }, v, .05); return st.posture; }; let st = postureState();
+  assert.equal(ride(st, { grade: 0, power: 220 }, 3), 'seated'); assert.equal(ride(st, { grade: 0, power: 500 }, .4), 'seated'); assert.equal(ride(st, { grade: 0, power: 220 }, 1), 'seated'); assert.equal(ride(st, { grade: 0, power: 500 }, 2), 'sprint'); assert.equal(ride(st, { grade: 0, power: 300 }, 3), 'sprint'); assert.equal(ride(st, { grade: 0, power: 200 }, 2), 'seated');
+  st = postureState(); assert.equal(ride(st, { grade: 1, power: 320 }, 6), 'seated'); assert.equal(ride(st, { grade: 1, power: 320, push: true }, 2), 'sprint'); st = postureState(); ride(st, { grade: 0, power: 600 }, 23); assert.equal(st.posture, 'sprint'); assert.equal(ride(st, { grade: 0, power: 600 }, 4), 'seated');
+  st = postureState(); assert.equal(ride(st, { grade: 9, power: 600 }, 2, 6), 'standing'); st = postureState(); assert.equal(ride(st, { grade: 6, power: 200 }, 2, 4), 'seated'); assert.equal(ride(st, { grade: 6, power: 200, rise: true }, 2, 4), 'standing'); assert.equal(ride(st, { grade: 6, power: 200 }, 2, 4), 'standing'); assert.equal(ride(st, { grade: 4, power: 150 }, 2, 4), 'seated');
+});
+test('a change of line: no step sideways, turned the way he goes, leaning in and then out, the same at any frame rate; there within a second', () => {
+  const go = (fps) => { let g = glide(null, 0, 11, 1 / fps), x = 0, most = 0, left = 0, right = 0, at1 = 0; for (let i = 0; i < 3 * fps; i++) { x = Math.min(.9, x + .7 / fps); const was = g.vx; g = glide(g, x, 11, 1 / fps); most = Math.max(most, Math.abs(g.vx - was) * fps); right = Math.max(right, g.lean); left = Math.min(left, g.lean); if (i === Math.round(2.3 * fps)) at1 = g.x; } return { most, left, right, at1 }; };
+  const a = go(60), b = go(25); assert.ok(a.most < 3 && a.right > .06 && a.left < -.06, JSON.stringify(a)); assert.ok(Math.abs(a.at1 - .9) < .02); assert.ok(Math.abs(a.right - b.right) < .03); assert.deepEqual(glide({ x: 0, vx: 1 }, 5, 10, .02), { x: 5, vx: 0, yaw: 0, lean: 0 }); assert.equal(glide({ x: 0, vx: .5 }, .5, 0, .02).yaw, 0);
+});
+test('over the line: the winner is left to his salute, a place is a fist, the others spent or sitting up', () => {
+  assert.equal(finishAct({ place: 1 }, .5), null); assert.equal(finishAct({ place: 2 }, .5), 'fist'); assert.equal(finishAct({ place: 3, close: true }, .2), 'beaten'); assert.equal(finishAct({ place: 9, mate: true }, .2), 'fist'); for (let x = 0; x < 1; x += .02) assert.ok(HABITS[finishAct({ place: 12, close: true }, x)]);
+});
+test('they answer: a wave from the nearest two on the right side, a look when one goes by, a hand on a shoulder after the race', async () => {
+  const THREE = await import('../vendor/three.js'), { RaceRiders } = await import('../js/world/toolbox/life/race-riders.js'), { rider: spot } = await import('../js/world/toolbox/core/ride-spot.js'); const said = [];
+  const model = () => { const m = { group: new THREE.Group(), mesh: new THREE.Mesh(), t: 0, id: null, setKit() {}, setLean(q) { m.lean = q; }, update(p, f, c, v, dt, e) { m.e = e; if (m.t > 0) m.t -= dt; }, emote(n) { said.push([m.group.uuid, n]); m.t = 2; return true; }, get emoting() { return m.t > 0; }, dispose() {} }; m.mesh.material.userData = {}; return m; };
+  const me = new THREE.Group(), world = { scene: new THREE.Scene(), camera: new THREE.PerspectiveCamera(), rider: { group: me }, qualityKey: 'high' }; world.camera.position.set(0, 2, -5);
+  const R = new RaceRiders(world, { capacity: 6, near: 6, loadRider: async () => model() }); await new Promise((r) => setTimeout(r, 5));
+  const place = (p, lane, o) => { o.pos.set(-(lane - .22) * 7, 0, p); o.fwd.set(0, 0, 1); return o; }, follow = (a, b) => b, field = [0, 1, 2, 3].map((i) => ({ id: `r${i}`, pos: 6 + i * 3, x: i % 2 ? .8 : -.8, speed: 9, cadence: 85, grade: 0, power: 170, ftp: 250 })), run = (s) => { for (let i = 0; i < s * 30; i++) R.tick(1 / 30, field, place, follow); };
+  spot.effort = { power: 180, ftp: 250 }; spot.emote = null; R.rand = () => .4; run(1); said.length = 0; spot.emote = { name: 'wave', at: performance.now() }; run(3); const hi = said.filter((q) => /^hello/.test(q[1])).map((q) => q[1]); assert.deepEqual(hi, ['helloRight', 'helloLeft'], JSON.stringify(said));      // (the first is left of you: you are on his right)
+  said.length = 0; run(60); said.length = 0; field[0].pos = -4; run(1.2); assert.ok(said.some((q) => q[1] === 'lookRight'), JSON.stringify(said)); said.length = 0;
+  field.forEach((r, i) => { r.done = true; r.place = i + 2; r.pos = 30 + (i >> 1) * 5; r.x = i % 2 ? .5 : -.2; r.speed = 4; }); run(12); assert.ok(said.filter((q) => /^pat/.test(q[1])).length >= 1, JSON.stringify(said)); assert.ok(said.some((q) => q[1] === 'fist')); spot.emote = spot.effort = null; R.dispose();
+});
+test('a race to its end: places from 1 on, each once, and who was beaten by a wheel', async () => {
+  const { Race } = await import('../js/race/race.js'), { makeField } = await import('../js/race/field.js'), { DEFAULTS, stepSpeed } = await import('../js/physics.js'); const race = new Race({ field: makeField({ size: 14, mode: 'ffa', difficulty: 'medium', ftp: 200, riderKg: 75, seed: 4 }), startLineM: 40, finishM: 5000, gradeAt: () => 0, params: { ...DEFAULTS, riderKg: 75 }, seed: 4 });
+  let s = 0, v = 0, sprints = 0; for (let t = 0; t < 2000 && !race.done; t += .25) { v = stepSpeed(v, 190, 0, .25, { ...DEFAULTS, riderKg: 75, cda: DEFAULTS.cda * (1 - race.userDraft) }); s += v * .25; race.step(.25, { s, v, power: 190 }); sprints += race.bots.some((b) => b.state === 'sprint' && b.power > 1.3 * b.cp) ? 1 : 0; }
+  assert.ok(race.done && sprints > 5); assert.deepEqual(race.riders.map((r) => r.fin).sort((a, b) => a - b), race.riders.map((_, i) => i + 1)); const one = race.riders.find((r) => r.fin === 1); assert.equal(one.close, false); assert.ok(race.riders.some((r) => r.close));
+});
 
 const flat = { heightAt: () => 0 }, place = (s, d) => ({ x: -d, z: s, y: s * .06, a: 0, grade: .06, curve: 0 }), land = { heightAt: (x, z) => z * .06 }; void flat;
 const zone = (a, b, side, fenced, per, rows) => Object.assign([a, b, side, fenced, per, rows], { people: true });

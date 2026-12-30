@@ -239,7 +239,7 @@ export class Race {
     if (r.finishT != null || this.phase !== 'race' || r.s < this.finishM) return;
     const over = r.v > 0.1 ? Math.min(h, (r.s - this.finishM) / r.v) : 0;   // (when in the last step it crossed)
     r.finishT = Math.max(0, this.raceT - over);
-    const place = this.riders.filter((x) => x.finishT != null).length;
+    const place = r.fin = this.riders.filter((x) => x.finishT != null).length, last = this.riders.reduce((t, x) => (x !== r && x.finishT != null && x.finishT <= r.finishT && x.finishT > t ? x.finishT : t), -1); r.close = last >= 0 && r.finishT - last < .35;      // (fin, close: how he takes it, life/rider-manners.js)
     if (place === 1) this._event('win', `${r.isUser ? 'You win' : `${r.name} wins`}`);
     if (r.isUser) this._event('finish', `You finish ${place}${place === 1 ? 'st' : place === 2 ? 'nd' : place === 3 ? 'rd' : 'th'}`);
   }

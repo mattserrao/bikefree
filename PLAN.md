@@ -4907,6 +4907,13 @@ Second route of the list. One session, no subagents. Scripts: `tools/london/` (g
 
 ## v1.194.0 — fans and animation *(branch `fans-animation-test`, 30 Dec)*
 
+*Third round (30 Dec, the riders; owner: "Work on 1-5 plus 8"):*
+- **A sprint is ridden out of the saddle** on any road, hands in the drops, the bike rocking: you from 1.5 × FTP held for .7 s, a bot when he sprints or attacks. (`POSTURE_RULES.sprint`; only a 7 % hill had got anybody up.) On climbs riders sit more: 20 s up, then at least 26 s down, each bot in his own time (it had been 25 and 8).
+- **A change of line** is eased, with the bike turned and leaning (`glide`): they had slid over sideways.
+- **They notice you:** the nearest two wave back, a rider looks over as one of you goes by, and round when you attack.
+- **On hills** they hang their heads, wipe their brow, drink, get up to stretch. **Over the line:** a fist for a place, a slap on the bars when beaten by a wheel, spent over the bars, hands on thighs, a hand on a mate's shoulder.
+- **Emotes seen from behind:** he twists round in the saddle for the crossed arms, kangaroo, zip and yodel (`turn`); Inti's palms go up over his head first.
+
 *Second round (30 Dec, owner: "Work on 1, 2, 4 and 5. No noise for now for maps outside of velodrome"):*
 - **Fans all along** (`js/engine/fan-spots.js`): a few at a bend every 200–450 m, some with a camper, chairs and a parasol (`camps.js`); a wild corner every 5 km. Only people within some 500 m are looked at each frame.
 - **Wild moments everywhere:** at each wild corner the first row steps into the road and opens, and some run with him: along a climb, a short dash on the flat. Runners' feet follow the metres they run.
