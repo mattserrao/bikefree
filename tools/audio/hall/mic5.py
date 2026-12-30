@@ -1,5 +1,5 @@
 from lib import *; import json,sys,shutil,glob; from script3 import lines; from mic2 import mic
-P=json.load(open(sys.argv[1])); CT=sys.argv[2]; B=json.loads(sys.argv[3]); R='/home/claude/bikefree/'
+P=json.load(open(sys.argv[1])); CT=sys.argv[2]; B=json.loads(sys.argv[3]); R=sys.argv[4].rstrip('/')+'/'  # the checkout
 HB=tuple(k for k,r,*_ in lines() if r=='B'); J={}
 def put(k,f,e,soft): a=trim(sf.read(f)[0],.012,pad=.06); out('v/'+k,fade(mic(a,.25 if soft else e),.01,.06),-18.5+2.2*e,64)
 for k,r,t,e,g,new in lines(): put(k,P[k] if new else f'v2/{k}.wav',e,r=='A'); J[k]=dict(who=r,text=t,heat=e,gap=g)
