@@ -29,7 +29,7 @@ export class Patch {
     this.rnd = new Float32Array(n * 4); for (let i = 0; i < n * 4; i++) this.rnd[i] = r(); if (o.grid) { const m = Math.round(Math.sqrt(n)); for (let i = 0; i < n; i++) { this.rnd[i * 4] = (i % m + .5 + (this.rnd[i * 4] - .5) * .7) / m; this.rnd[i * 4 + 2] *= .04; this.rnd[i * 4 + 1] = (Math.floor(i / m) + .5 + (this.rnd[i * 4 + 1] - .5) * .7) / m; } }   // (grid: evenly spread, `grid` m apart, and none left out by chance)
     this.cell = new Int32Array(n * 2).fill(-99999); this.d = new Float32Array(n * 10); this.k = new Float32Array(n);
     this.A = [4, 4, 2].map((w, i) => { const b = new THREE.InstancedBufferAttribute(new Float32Array(n * w), w); b.setUsage(THREE.DynamicDrawUsage); g.setAttribute(['aP', 'aQ', 'aG'][i], b); return b; });
-    const S = o.span.toFixed(1), mat = lit(new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: .6 }), { key: `plant-${o.name}`, vcommon: true,
+    const S = o.span.toFixed(1), mat = lit(new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: .6 }), { key: `plant-${o.name}`, vcommon: true, vlight: true,
       vpars: `attribute vec4 aP, aQ; attribute vec2 aG; attribute vec3 aT; varying vec3 vT; varying vec3 vI; ${WIND}`,
       vnormal: '{ float c = cos(aQ.x), s = sin(aQ.x); objectNormal.xz = mat2(c, s, -s, c) * objectNormal.xz; }',
       vertex: /* glsl */`{ vT = aT; vI = aQ.yzw; float e = smoothstep(${S} * .5, ${S} * .41, max(abs(aP.x - uCentre.x), abs(aP.z - uCentre.y))), s = aP.w * e, c = cos(aQ.x), n = sin(aQ.x); vec3 t = transformed * s; t.xz = mat2(c, n, -n, c) * t.xz; t += blow(aP.xz + t.xz, min(aT.x, 1.), ${o.wind.toFixed(2)} * s); t.y += dot(t.xz, aG); transformed = aP.xyz + t; }`,
