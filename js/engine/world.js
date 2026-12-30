@@ -74,7 +74,7 @@ export const LEVEL = { low: { samples: 0, shadow: 1024, dens: .3, far: 120, ever
 /** What a computer still too slow gives up, a step at a time (_ease): the costliest first. Each step holds what the ones before it did. */
 const EASE = [{}, { every: 4, far: .62, shadow: 2048 }, { every: 6, far: .5, shadow: 1536, reach: .62, dens: .7 }, { every: 6, far: .45, shadow: 1024, reach: .5, dens: .35, noAO: true }];
 /** The classic parts the engine draws itself (a mesh or a group whose name starts so is not shown). */
-const REPLACED = /^(Sky dome|Ground( |$)|Ground cover|Far terrain|Trees|Forest|Verge cards|Verge$|Meadow tufts|Scrub|Crags|Race day|Sea$|Lake mist|Weather|Clouds?\b|Peak clouds|Grass|Tufts|Route mesh|Road stub|Drifting|Sun beams|Mist|Dust|Contact shadow|Canopy|Leaf|Surf|Coast rocks|Sea stacks)/i;
+const REPLACED = /^(Sky dome|Ground( |$)|Ground cover|Far terrain|Trees|Forest|Verge cards|Verge$|Meadow tufts|Scrub|Crags|Race day|Running fans|Sea$|Lake mist|Weather|Clouds?\b|Peak clouds|Grass|Tufts|Route mesh|Road stub|Drifting|Sun beams|Mist|Dust|Contact shadow|Canopy|Leaf|Surf|Coast rocks|Sea stacks)/i;
 const _sky = new THREE.Color(), _glow = new THREE.Color(), _c3 = new THREE.Color();
 const drop = ['effects', 'grade', 'rocks', 'scrub', 'raceDay', 'farLand', 'coastRocks', 'shaderWarm', 'snowfield', 'look'];
 

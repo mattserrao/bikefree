@@ -1,0 +1,44 @@
+// Fans and animation (30 Dec 2026): the riders' legs and lean, the emotes, the camera on a win, the fans.
+import test from 'node:test'; import assert from 'node:assert/strict'; import { readFile } from 'node:fs/promises';
+import { turnCadence, cadenceFor, styleOf, PEDAL } from '../js/world/toolbox/core/pedal.js';
+import { EMOTES, HABITS } from '../js/world/rider-emotes.js';
+import { swingAt, swingS } from '../js/world/toolbox/core/win-swing.js';
+import { habitFor } from '../js/world/toolbox/life/race-riders.js';
+import { crowdOf, person, suit, thing, KINDS, SUITS, THINGS, ALONE, DO, pickDo, loud, answerTo } from '../js/engine/fans.js';
+
+test('the legs follow the trainer without a jump, and stop', () => {
+  let c = 80; for (let i = 0; i < 60; i++) { const n = turnCadence(c, 95, 1 / 60); assert.ok(n >= c && n - c < 1.5); c = n; } assert.ok(Math.abs(c - 95) < .5);
+  for (let i = 0; i < 90; i++) c = turnCadence(c, 0, 1 / 60); assert.equal(c, 0); assert.equal(turnCadence(undefined, undefined, .016), 0);
+});
+test('a rider of the field turns his own cadence: slower up a hill, none when he lets it roll', () => {
+  const S = styleOf('b7'); assert.deepEqual(S, styleOf('b7')); assert.notEqual(S.spin, styleOf('b8').spin);
+  const flat = cadenceFor(S, { v: 10, grade: 0, share: .8 }), hill = cadenceFor(S, { v: 3.6, grade: 9, share: .9 }), sprint = cadenceFor(S, { v: 14, grade: 0, share: 1.6 });
+  assert.ok(hill < flat - 12 && sprint > flat + 5, `${hill} ${flat} ${sprint}`); assert.equal(cadenceFor(S, { v: 15, grade: -7, share: 0 }), 0);
+  for (let i = 0; i < 60; i++) for (const g of [-5, 0, 4, 12]) { const c = cadenceFor(styleOf(`x${i}`), { v: 6, grade: g, share: .8 }); assert.ok(c >= PEDAL.minRpm && c <= PEDAL.maxRpm); }
+});
+test('every emote and habit: numbers at every moment, no arm asked for more than it can reach, both hands off only when he sits up', async () => {
+  const R = JSON.parse(await readFile(new URL('../models/rider.json', import.meta.url))).rig, arm = R.upperArm + R.forearm;
+  for (const [name, e] of [...Object.entries(EMOTES), ...Object.entries(HABITS)]) {
+    const on = Object.keys(e.arms); if (on.length < 2) assert.ok(e.sitUp <= .2, `${name}: one hand on the bars cannot reach from there`);
+    for (let t = 0; t <= e.dur; t += .05) { for (const s of on) { const q = e.arms[s](t); assert.ok(q.length === 3 && q.every(Number.isFinite), `${name} ${s} ${t}`); assert.ok(Math.hypot(...q) < arm * 1.06, `${name} ${s} at ${t.toFixed(2)}: ${Math.hypot(...q).toFixed(2)} m`); const h = e.hand?.[s], v = typeof h === 'function' ? h(t) : h; if (v) assert.ok(['open', 'flat', 'fist', 'point'].includes(v), `${name}: ${v}`); }
+      for (const f of [e.head, e.body]) if (f) assert.ok(f(t).every((v) => Number.isFinite(v) && Math.abs(v) < 1.3), `${name} ${t}`); }
+  }
+});
+test('the camera goes round and comes back to where it was', () => { assert.equal(swingAt(0), 0); assert.equal(swingAt(3), 1); assert.ok(swingAt(swingS() - .001) < 1e-3); let a = 0, step = 0; for (let t = 0; t < swingS(); t += 1 / 60) { const b = swingAt(t); step = Math.max(step, Math.abs(b - a)); a = b; } assert.ok(step < .03); });
+test('habits only when the road allows it', () => { const r = { speed: 9, grade: 1, power: 150, ftp: 250 }; assert.equal(habitFor(r, .1), 'lookBack'); assert.equal(habitFor(r, .9), 'shake'); assert.equal(habitFor(r, .9, true), 'elbow'); assert.equal(habitFor({ ...r, grade: 8 }, .1), null); assert.equal(habitFor({ ...r, power: 260 }, .1), null); });
+
+const flat = { heightAt: () => 0 }, place = (s, d) => ({ x: -d, z: s, y: s * .06, a: 0, grade: .06, curve: 0 }), land = { heightAt: (x, z) => z * .06 }; void flat;
+const zone = (a, b, side, fenced, per, rows) => Object.assign([a, b, side, fenced, per, rows], { people: true });
+test('the fans: the same every time, off the road, some behind the boards on them, friends and fathers in pairs', () => {
+  const R = { zones: [zone(10, 700, 1, true, 1.2, 3), zone(10, 700, -1, false, 1.2, 2)] }, course = { total: 2000 }, A = crowdOf(land, course, R, place), B = crowdOf(land, course, R, place);
+  assert.equal(A.all.length, B.all.length); assert.deepEqual(A.all.map((q) => [q.x, q.do, q.kind]), B.all.map((q) => [q.x, q.do, q.kind])); assert.ok(A.all.length > 1000);
+  for (const q of A.all) { assert.ok(Math.abs(q.x) > 4.4, `on the road: ${q.x}`); assert.ok(q.kind >= 0 && q.kind < KINDS && Number.isInteger(q.do)); }
+  const n = (w) => A.all.filter((q) => q.do === DO[w]).length; assert.equal(n('kid'), n('carry')); assert.ok(n('kid') > 3); assert.ok(Math.abs(n('mateL') - n('mateR')) <= 0 && n('mateL') > 30); assert.ok(A.all.filter((q) => q.do === DO.bang).every((q) => q.x < 0) && n('bang') > 20 && A.all.filter((q) => q.do === DO.hand).every((q) => q.x > 0) && n('hand') > 20);
+  const suits = A.all.filter((q) => q.suit != null); assert.ok(suits.length >= 1 && suits.length <= 6); assert.ok(A.runners.length >= 3 && A.runners.length < 40);
+  assert.equal(crowdOf(land, course, { ...R, noRun: true, plain: true }, place).runners.length, 0);
+});
+test('the people themselves: within their triangles, every corner a number', () => {
+  const tris = (g) => g.index.count / 3; for (let k = 0; k < KINDS; k++) { assert.ok(tris(person(k, true)) < 4900, `near ${k}: ${tris(person(k, true))}`); assert.ok(tris(person(k, false)) < 1180, `mid ${k}: ${tris(person(k, false))}`); assert.ok(tris(person(k, false, false, true)) < 470, `far ${k}: ${tris(person(k, false, false, true))}`); }
+  for (const g of [...Array(SUITS).keys()].map((k) => suit(k)).concat(THINGS.map(thing), person(1, true, true), person(4, true, 'mild'))) { assert.ok(tris(g) > 1 && tris(g) < 5600, String(tris(g))); for (const a of Object.values(g.attributes)) assert.ok(a.array.every(Number.isFinite)); }
+});
+test('how loud, and what they answer', () => { assert.ok(loud({ power: 100, ftp: 250 }) < loud({ power: 320, ftp: 250 })); assert.ok(loud({ power: 900, ftp: 200, grade: 9 }, { finish: true }) <= 1.5); assert.equal(answerTo('wave'), 1); assert.equal(answerTo('armsUp'), 2); const seen = new Set(); for (let i = 0; i < 1000; i++) seen.add(pickDo(i / 1000)); assert.equal(seen.size, ALONE.length); });

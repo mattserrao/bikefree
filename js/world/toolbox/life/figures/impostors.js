@@ -133,8 +133,11 @@ export function impostorMaterial(atlas, { uTime, near, farM = 400, flags = null,
           vec2 d = normalize(toCam.xz + vec2(1e-5));
           float th = atan(dot(d, vec2(cos(yaw), -sin(yaw))), dot(d, vec2(sin(yaw), cos(yaw))));   // off their front, + to their left
           float a = clamp(floor(abs(th) / ${(Math.PI / (ANGLES - 1)).toFixed(6)} + .5), 0., ${ANGLES - 1}.);
-          float fr = floor(fract(uTime * iExtra.z + iLook.w) * floor(iExtra.y / 8.));   // (how many frames the pose has)
-          float cell = (iLook.z + fr) * ${ANGLES}. + a;
+          float nf = floor(iExtra.y / 8.), rate = iExtra.z, base = iLook.z;   // (how many frames the pose has)
+          // [fans and animation, 30 Dec 2026] calm until the rider comes near, everyone in his own time; a third are never quiet (who cheers, waves or claps: the others keep what they do)
+          { float sd = fract(iLook.w * 91.7), row = mod(iLook.z, ${POSE_ROWS}.); if (row > ${(POSE_AT[3][0] - .5).toFixed(1)} && row < ${(POSE_AT[6][0] - .5).toFixed(1)} && sd < .66 && length(toCam) > 38. + 34. * fract(iLook.w * 37.3)) { base = iLook.z - row + (sd < .4 ? ${POSE_AT[0][0]}. : ${POSE_AT[1][0]}.); nf = 2.; rate *= .4; } }
+          float fr = floor(fract(uTime * rate + iLook.w) * nf);
+          float cell = (base + fr) * ${ANGLES}. + a;
           float ux = position.x + .5;
           if (th < 0.) ux = 1. - ux;   // the other side: the mirror image
           vec2 c0 = vec2(mod(cell, ${COLS}.), floor(cell / ${COLS}.));
@@ -189,6 +192,6 @@ export function impostorMaterial(atlas, { uTime, near, farM = 400, flags = null,
           diffuseColor.rgb *= ${LIFT};
         }`);
   };
-  m.customProgramCacheKey = () => `bf-crowd-impostor-7${flags ? `-flags${flagCount}` : ''}`;
+  m.customProgramCacheKey = () => `bf-crowd-impostor-8${flags ? `-flags${flagCount}` : ''}`;
   return m;
 }
