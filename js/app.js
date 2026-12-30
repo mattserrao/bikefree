@@ -36,6 +36,7 @@ import './app/preview.js';
 import './app/city-panel.js';
 import './app/route-loading.js';
 import { onUpdateReady } from './app/offline-ui.js';
+import './app/hall-sound-ui.js';   // [hour sound] the velodrome's crowd and commentators
 import './app/sound-ui.js';   // [1.32.0] the menu's music and the events' sounds
 import './app/settings-ui.js';
 import './app/pause-graphics.js';
