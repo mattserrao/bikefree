@@ -177,6 +177,13 @@ export async function stampOf(ride) {
   const c = list.find((x) => !x.been && x.routes.some((r) => r.id === ride.itemId));
   return c ? { code: c.code, name: c.name, svg: stampSvg({ code: c.code, name: c.name, date: day(ride.startedAt), uid: `${c.code}-sum` }) } : null;
 }
+/** A route's country's stamp with this ride's day, for the ride photo (js/app/ride-photo.js), ridden there before or not; null: no country. */
+export async function stampFor(itemId, at) {
+  if (!itemId) return null;
+  await load();
+  const c = list.find((x) => x.routes.some((r) => r.id === itemId));
+  return c ? stampSvg({ code: c.code, name: c.name, date: day(at), uid: `${c.code}-photo` }) : null;
+}
 /** Open it, from a card that turns over into it; `code`: the page with that country's stamp. */
 export async function openPassport({ card = null, code = null } = {}) {
   await load();

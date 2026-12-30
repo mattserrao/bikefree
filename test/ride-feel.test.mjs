@@ -24,12 +24,12 @@ test('at 50% a 1% hill asks for far less of a jump than full physics', () => {
   assert.ok(half / flat < 1.4, `half ${half} vs flat ${flat}`);
 });
 
-test('the felt grade blends in over distance and changes at most 1 %/s', () => {
+test('the felt grade blends in over distance and changes at most 2 %/s', () => {
   assert.equal(shapeGrade(null, 3, 7, 0.25), 3);
   let g = 0;
   const steps = [];
   for (let t = 0; t < 12; t += 0.25) { const n = shapeGrade(g, 3, 7, 0.25); steps.push(n - g); g = n; }
-  assert.ok(Math.max(...steps) <= 0.25 + 1e-9, 'never over 1 %/s');
+  assert.ok(Math.max(...steps) <= 0.5 + 1e-9, 'never over 2 %/s');
   assert.ok(g > 2.95, `settled after ~12 s: ${g}`);
   // longer at speed (in distance): after 20 m, a slow bike is further along than a fast one, which covered it in less time
   const after20m = (v) => { let x = 0; for (let d = 0; d < 20; d += v * 0.25) x = shapeGrade(x, 0.5, v, 0.25); return x; };

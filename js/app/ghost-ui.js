@@ -4,7 +4,7 @@
 //     per rider, per route, start and finish, on this device. Ride it again and the ghost rides that best beside you
 //   - a segment: as you start one, your PB on it (its splits) rides from the line with you, until its time is up
 //     (a segment's ghost takes the place of the route's while it lasts)
-//   - the gap: a pill on the ride screen — the ghost's time where you are now against yours (+ behind, − ahead)
+//   - the gap (a route's, a lap's; a segment's is in its own bubble): a pill on the ride screen — the ghost's time where you are now against yours (+ behind, − ahead)
 // The worlds draw it (world.setGhostSource → js/world/toolbox/life/ghost-rider.js). Not in a race (the field is enough).
 // (Part of the app: js/app.js imports every module in js/app/.)
 import { timeAt } from '../segments.js';
@@ -100,9 +100,9 @@ session.addEventListener('tick', () => {
   const now = performance.now(); if (now - lastPill < 250) return; lastPill = now;
   const pill = $('hGhost'); if (!pill) return;
   const g = session.running || session.hasRide ? ghostNow() : null;
-  pill.hidden = !(g && g.gapS != null);
+  pill.hidden = !(g && g.gapS != null) || g.kind === 'segment';   // ([small updates, 29 Dec 2026] a segment's gap is in its own bubble)
   if (pill.hidden) return;
-  $('hGhostL').textContent = g.kind === 'segment' ? 'PB ghost' : g.kind === 'lap' ? 'Best lap' : 'Best ghost';
+  $('hGhostL').textContent = g.kind === 'lap' ? 'Best lap' : 'Best ghost';
   $('hGhostV').textContent = fmtGap(g.gapS);
   pill.classList.toggle('behind', g.gapS > 0.05); pill.classList.toggle('ahead', g.gapS < -0.05);
 });
