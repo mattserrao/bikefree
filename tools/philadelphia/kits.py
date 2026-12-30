@@ -10,7 +10,7 @@ def write(name, A, note, reach, foot, glow):
         q = [a.pack(), (b if b.V else a).pack()]; Q[n] = q[:1] if q[0] == q[1] else q
     if '-v' in sys.argv: print({n: [len(__import__('base64').b64decode(p['i'])) // 6 for p in q] for n, q in Q.items()})
     out = os.path.join(ROOT, f'models/philadelphia/{name}.json'); os.makedirs(os.path.dirname(out), exist_ok=True); json.dump({'format': fmt, 'note': note, 'sheet': sheet, 'assets': Q, 'glow': glow, 'reach': reach, 'foot': foot}, open(out, 'w'), separators=(',', ':')); pack(out)
-KITS = {'market': (('mk_', 'ms_'), "The market's stalls, shops and fires"), 'town': (('ro_', 'st_', 'si_'), 'Rowhouses, street things and sights'), 'crowd': (('ve_',), 'Cars, carts and boats')}
+KITS = {'market': (('mk_', 'ms_', 'st_drift'), "The market's stalls, shops and fires"), 'town': (('ro_', 'st_', 'si_'), 'Rowhouses, street things and sights'), 'crowd': (('ve_',), 'Cars, carts and boats')}
 if __name__ == '__main__':
     from philadelphia import forms, houses, market
     for extra in ('sights', 'things'):

@@ -4,7 +4,7 @@ from . import land, plan, rd, way
 from .rd import AMERICAN, BOATS, BREWERY, BROAD1, BROAD2, CHESTNUT, COLLEGE, CREST, DELAWARE, ELIN, ELOUT, FAIRMOUNT, FITZWATER, FRANKFORD, FRONT1, GIRARD, HALLIN, HALLOUT, KELLY, LOGANIN, MORRIS, OVAL, PARKWAY, RAMP0, SEDGLEY
 from italy_scenes import FINISH_VIEW
 # how thick the snow falls: heavy at the start, light from the old city on, over when the sun comes up on Fairmount Avenue
-SNOW = [(0, 1), (450, .92), (900, .72), (1400, .58), (1970, .48), (2600, .36), (3400, .27), (4200, .20), (6100, .14), (8700, .09), (11000, .055), (13100, .03), (14600, .012), (15700, 0)]
+SNOW = [(0, 1), (450, .85), (900, .55), (1400, .42), (1970, .34), (2600, .25), (3400, .18), (4200, .13), (6100, .09), (8700, .06), (11000, .035), (13100, .02), (14600, .012), (15700, 0)]
 
 
 def dress(S):
@@ -15,12 +15,12 @@ def dress(S):
     S['farLand'] = {'file': 'routes/scenes/philadelphia-far.json', 'nearM': 5200, 'holeM': 3400, 'visibilityM': 90000}
     S['vegetation'].update(forestDensity=0, vergeDensity=0, coverBoost=0); S['vegetation'].get('zones', {}).update(bands=[], town={})
     S['lighting'] = {'sun': {'elev': 4, 'az': 97}, 'windowM': 5000, 'tune': {'elev': 4, 'az': 97, 'top': '#46649e', 'horizon': '#f0b688', 'sun': '#ffc892', 'hemiSky': '#dccfda', 'hemiGround': '#a88a70', 'hemiI': 1.2, 'sunI': 1.8, 'exposure': 1.06}}; S['timeOfDay'] = 'golden'; S['season'] = 'winter'
-    S['road'] = {'markings': 'us', 'surface': 'fresh', 'one': 1, 'summer': 1, 'wear': .86, 'sett': [.235, .125], 'damp': [[0, .55], [E, .35]], 'zones': [{'fromM': a, 'toM': E if b is None else b, 'surface': k, 'tone': t, 'warm': w, 'edges': False, 'centre': 0} for a, b, k, t, w in ((0, MORRIS, 'fresh', 1, 0), (MORRIS, FITZWATER, 'cobble', .92, .02), (FITZWATER, None, 'fresh', 1, 0))]}
+    S['road'] = {'markings': 'us', 'surface': 'fresh', 'one': 1, 'summer': 1, 'wear': .86, 'sett': [.20, .105], 'damp': [[0, .6], [MORRIS - 60, .6], [MORRIS + 40, .92], [FITZWATER, .85], [FITZWATER + 200, .6], [E, .35]], 'zones': [{'fromM': a, 'toM': E if b is None else b, 'surface': k, 'tone': t, 'warm': w, 'edges': False, 'centre': 0} for a, b, k, t, w in ((0, MORRIS, 'fresh', 1, 0), (MORRIS, FITZWATER, 'cobble', .74, 0), (FITZWATER, None, 'fresh', 1, 0))]}
     S['paving'] = [{'fromM': a, 'toM': b, 'reachM': 12, 'color': '#8f8a84', 'pattern': 'plain', 'cellM': 5, 'mesh': False} for a, b in ((0, BREWERY - 40), (FAIRMOUNT + 20, E))]
-    S['cityBlocks'] = {'dusk': .3, 'streetLight': 1, 'live': True, 'mirror': {'signs': 1.1, 'shops': .6, 'lamps': .8, 'things': .7, 'view': {'k': 1, 'soft': True, 'size': .62, 'every': 3, 'samples': 2, 'keep': 'City houses|Movers|Signs|^rider|^Race rider'}}, 'zones': [], 'areas': [], 'lightHighM': [0, 48]}
+    S['cityBlocks'] = {'dusk': .3, 'streetLight': 1, 'live': True, 'mirror': {'signs': 1.1, 'shops': .6, 'lamps': .8, 'things': .7, 'view': {'k': 1, 'soft': True, 'size': .62, 'every': 3, 'samples': 2, 'keep': 'City houses|Movers|Signs|^rider|^Race rider'}}, 'zones': [], 'areas': [], 'lightHighM': [0, 48], 'kitLight': .30, 'peopleLight': 1.5}
     S['placeLodM'] = [105, 600]; S['keepClear'] = True; S['viewLanes'] = [{'fromM': 0, 'toM': E, 'widthM': 40}]; S['place'] = []; S['boards'] = []; S['streetFurniture'] = False; S['noGantryM'] = [0, E]
     S['people'] = {'tempC': -4}
-    S['petals'] = {'snow': 'lit', 'count': 2600, 'colors': ['#ffffff', '#eef3fb'], 'zones': [{'fromM': 0 if i == 0 else a - 40, 'toM': b + 40, 'k': k} for i, ((a, k), (b, _)) in enumerate(zip(SNOW, SNOW[1:]))]}
+    S['petals'] = {'snow': 'lit', 'count': 17000, 'sizeK': 1.45, 'colors': ['#ffffff', '#eef3fb'], 'zones': [{'fromM': 0 if i == 0 else a - 40, 'toM': b + 40, 'k': k} for i, ((a, k), (b, _)) in enumerate(zip(SNOW, SNOW[1:]))]}
     S['qcAccept'] = [{'check': c, 'fromM': 0, 'toM': E, 'why': 'a city drawn by hand: the ramp, the railway, quays and walls are models (tools/philadelphia/), looked at from the saddle and from above'} for c in ('verge-step', 'verge-wall', 'mesh-coarse', 'road-floating')]
     from region_kit import sight
     S['sights'] = [sight(n, *(round(float(v), 6) for v in plan.ll(*p)), topM=t, wideM=w) for n, p, t, w in (('City Hall', plan.TOWER, 179, 40), ('The museum', plan.MUSEUM, 59, 250), ('Independence Hall', (1300, -125), 60, 34), ('The great bridge', (2350, 330), 60, 300))]

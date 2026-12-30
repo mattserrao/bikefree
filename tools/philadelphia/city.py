@@ -38,11 +38,16 @@ def lay_market():
                 if k % 4 == (1 if sd > 0 else 3): FIRES.append((m + .75, sd * (half(m) + .62), sd)); beside('mk_drum', *FIRES[-1][:2]); m += 1.6
                 elif k % 4 == 2: beside(R.choice(['mk_crates', 'mk_truckle', 'mk_sacks', 'mk_bins']), m + .8, sd * (half(m) + .25), turn=R.uniform(-8, 8)); m += 1.7
                 elif R.random() < .3: beside('mk_scale', m + .25, sd * (half(m) + .25)); m += .55
+    for m in np.arange(M0 + 3, M3, 5.6):
+        for sd in (-1, 1):
+            if R.random() < .62: beside('mk_bank', m + R.uniform(-1, 1), sd * (half(m) - .22), 'road', y=height(m) + .01, turn=R.uniform(-2, 2), foot=False)
+    for i, m in enumerate(np.arange(M0 + 30, M3 - 20, 43.0)):
+        if not crossing(m, 1): beside('mk_tarp', m, 0, 'along', y=height(m) + T_, turn=R.uniform(-3, 3), foot=False)
     for m in np.arange(M0 + 4, M3, 8.5): beside('mk_wire', m, 0, 'along', y=height(m) + T_, turn=R.uniform(-5, 5), foot=False)
 
 
 def apply(S, api):
-    T = S['street'] = {'name': 'City houses', 'shadow': {}, 'skin': {'k': 1, 'y0': 12, 'y1': 24}, 'kit': 'models/philadelphia/market.json', 'kits': [], 'fade': True, 'nearK': .55, 'signals': False, 'roofs': False, 'zones': [], 'lamps': [], 'every': [], 'fences': [], 'cars': [], 'movers': [], 'items': []}
+    T = S['street'] = {'name': 'City houses', 'shadow': {}, 'skin': {'k': 1, 'y0': 12, 'y1': 24}, 'kit': 'models/philadelphia/market.json', 'kits': [], 'fade': True, 'nearK': .42, 'signals': False, 'roofs': False, 'zones': [], 'lamps': [], 'every': [], 'fences': [], 'cars': [], 'movers': [], 'items': []}
     lay_market(); api['put'], api['beside'] = put, beside
     if importlib.util.find_spec('philadelphia.life'): from . import life; life.stand(api)
     for q in ITEMS: x, z = rd.xz(*q['p']); T['items'].append({'asset': q['asset'], 'atM': round(q['m'], 1), 'side': 'right', 'lat': 30, 'r': .3, 'xz': [round(x, 2), round(z, 2)], 'yaw': q['yaw'], 'y': q['y'], 'foot': bool(q.get('foot', True)), **({'paint': q['paint']} if q.get('paint') else {}), **({'scale': q['scale']} if q.get('scale') else {})})

@@ -1,7 +1,7 @@
 """The market on 9th Street before dawn: stalls along the kerb under tin and canvas, each lit by its own bulbs; fires in steel drums; what lies about between them; bulbs on wires from house to house. A stall looks along -z (over the road), stands with its front at the kerb (z 0) and is laid by its middle. [philadelphia, 30 Dec 2026]"""
 from .forms import *
 from .bake import bake
-WARM, FIRE, COLD = '#ffc98a', '#ff8a3a', '#dfeaff'
+WARM, FIRE, COLD = '#ffcf9a', '#ff8a3a', '#dfeaff'
 ORANGE, LEMON, APPLE, GAPPLE, PEAR, TOM, PEP, YPEP, EGG, ONION, POT, CAB, LETT, CARROT = '#ee7f1a', '#f2cf2e', '#b3221f', '#86a83a', '#b8b04a', '#d4301e', '#2f7a34', '#e8b21e', '#3b2040', '#c98a3e', '#9a7448', '#9fbf7a', '#5f9a3a', '#e8782a'
 CANVAS = [('#2f5d46', '#e6ddc8'), ('#8a2c24', '#e6ddc8'), ('#b98a3a', '#b98a3a'), ('#3c4f63', '#d9d6cb'), ('#7d8486', '#7d8486'), ('#5a6a4a', '#5a6a4a')]
 
@@ -37,7 +37,7 @@ def tray(m, x0, x1, zf, yf, zb, yb, kind, far, col=ORANGE, r=.052, rows=None):
             cc = np.array([rgb(tint(c, .72)), rgb(tint(c, 1.15)), rgb(tint(c, .72))] * 5); m.add(Q, [N8(-sd + n * .6), n, N8(sd + n * .6)] * 5, cc, [v for j in range(4) for e in (0, 1) for v in (j * 3 + e, j * 3 + e + 3, j * 3 + e + 1, j * 3 + e + 1, j * 3 + e + 3, j * 3 + e + 4)] , 0, .24); t = o - d * .24 * s; m.quad(t, t - d * .09 - sd * .055 + n * .01, t - d * .06 + n * .012, t - d * .09 + sd * .055 + n * .01, tint(c, .8), both=True); m.ball(*(o + d * .17 * s + n * .035 + sd * .012), .008, '#141414', 4)
         for _ in range(16): p = P(U(.02, w - .02), U(.02, L - .02), .012); m.box(*p, .035, .025, .035, tint('#eef5f8', U(.85, 1.05)), yaw=U(0, 3))
     elif kind == 'heap':      # clams, nuts, olives, beans: small things
-        for _ in range(int(w * L * 520)): p = P(U(.02, w - .02), U(.02, L - .02), .012); cap(m, *p, r * U(.8, 1.15), tint(cols[m.R.integers(len(cols))], U(.75, 1.15)), up=n, n=4)
+        for _ in range(int(w * L * 250)): p = P(U(.02, w - .02), U(.02, L - .02), .012); cap(m, *p, r * U(.8, 1.15), tint(cols[m.R.integers(len(cols))], U(.75, 1.15)), up=n, n=4)
     elif kind == 'loaf':
         nx = max(2, int(w / .17)); ny = max(1, int(L / .30))
         for j in range(ny):
@@ -57,7 +57,7 @@ def crate(m, x, y, z, w=.52, h=.27, d=.36, yaw=0, far=False, fill=None, col=WOOD
     m.turned(f, x, z, yaw, y)
 def card(m, x, y, z, text, far, col='#f4efe0', ink='#b0201a', w=.30, h=.20):
     m.quad((x + w / 2, y, z), (x - w / 2, y, z), (x - w / 2, y + h, z + .05), (x + w / 2, y + h, z + .05), col, both=True); far or write(m, text, x, y + h * .22, z - .012, h * .6, ink, most=w * .86)
-def canopy(m, W, far, cloth, yb=2.98, yf=2.58, zb=1.45, zf=-1.25, val=.24, stripes=True, sag=.07, kind='canvas'):
+def canopy(m, W, far, cloth, yb=3.02, yf=2.62, zb=1.45, zf=-1.85, val=.24, stripes=True, sag=.07, kind='canvas'):
     """canvas or tin over the stall, out over the edge of the road; snow lies on it"""
     n = 2 if far else 10; a, b = cloth; Y = lambda t, x: yb + (yf - yb) * t - sag * math.sin(math.pi * t) * (.6 + .4 * math.sin(x * 3)); Z = lambda t: zb + (zf - zb) * t; T = (0, 1) if far else (0, .35, .7, 1)
     for i in range(n):
@@ -76,12 +76,12 @@ LAMPS = lambda W, y=2.12, z=.05: [(x, y, z) for x in (-W * .30, W * .30)]
 STALLS = {}
 def stall(name, W=2.5, cloth=0, seed=0, stripes=True, hang=None, board=None, signcol='#f2ead4', ink='#a8231c', kind='canvas', skirt='#4a5a48', light=WARM):
     def deco(fill):
-        @thing(f'mk_{name}', W, 1.5, 560, foot=1, glow=[6.0, light, .62, 2.0])
+        @thing(f'mk_{name}', W, 1.5, 560, foot=1, glow=[4.6, light, .22, 2.0])
         def f(far):
             m = V(1000 + seed); canopy(m, W + .25, far, CANVAS[cloth], stripes=stripes, kind=kind); bench(m, W, far, skirt); fill(m, W, far)
             for x, y, z in LAMPS(W): bulb(m, x, y, z, far)
             if board: m.box(0, 2.16, -.04, W * .72, .34, .04, signcol); far or write(m, board, 0, 2.21, -.075, .24, ink, most=W * .62)
-            return bake(m, [(x, y - .02, z, 1.15, .22, light) for x, y, z in LAMPS(W)], size=.9 if far else .30, reach=3.2, k=1.0)
+            return bake(m, [(x, y - .02, z, 1.15, .22, light) for x, y, z in LAMPS(W)], size=1.2 if far else .46, reach=3.2, k=.92)
         STALLS[f'mk_{name}'] = W; return fill
     return deco
 def rack(m, W, far, lower, upper, r=.052):
@@ -135,7 +135,7 @@ def strings(m, W, far, c, n, r=.032):      # braids of garlic and peppers under 
 
 
 # ---- between the stalls
-@thing('mk_drum', reach=520, foot=1, glow=[9.0, FIRE, 1.15, 1.6])
+@thing('mk_drum', reach=520, foot=1, glow=[8.5, FIRE, 1.35, 1.4])
 def drum(far):
     """a fire in a steel drum, holes knocked in its side, planks standing in it"""
     m = V(1040); n = 8 if far else 16; m.lathe(0, 0, 0, [(.29, 0), (.29, .28), (.305, .30), (.29, .32), (.29, .58), (.305, .60), (.29, .62), (.29, .88)], n, '#5a4034'); m.lathe(0, .78, 0, [(.27, 0), (0, .02)], n, '#ff7a22', .95); far or m.lathe(0, .60, 0, [(.27, .28), (.27, .18)], n, '#ff9a3a', .8)
@@ -153,9 +153,26 @@ def sacks(far):
 def handtruck(far): m = V(1043); [m.rod((s * .18, .06, .42), (s * .20, 1.25, .72), .018, .018, 4, '#8a2c24') for s in (-1, 1)]; [m.lathe(s * .26, .13, .50, [(.13, -.03), (.13, .03), (0, .031)], 6 if far else 11, '#1c1c1c', axis=(1, 0, 0)) for s in (-1, 1)]; [crate(m, 0, .06 + .29 * i, .20, .56, .28, .38, 3 * (i - 1), far, fill=(TOM if i == 2 else None)) for i in range(3)]; return bake(m, [(.4, 2.0, -.8, .75, .4, WARM)], size=.4, reach=4, k=1)
 @thing('mk_bins', reach=420, foot=1)
 def bins(far): m = V(1044); [(m.lathe(x, 0, z, [(.22, 0), (.27, .62), (.28, .64)], 7 if far else 13, '#8a9092', 0, .3), m.lathe(x, .64, z, [(.29, 0), (.20, .08), (.04, .12), (0, .15)], 7 if far else 13, '#7a8082', 0, .3), m.box(x, .70, z, .34, .05, .34, SNOW)) for x, z in ((-.3, .3), (.32, .36))]; return bake(m, [(0, 2.0, -.8, .75, .4, WARM)], size=.5, reach=4, k=1)
+def bank(m, far, L=5.4, high=.10):
+    """old snow in the gutter: a low soft bank that runs out at both ends"""
+    n = 9 if far else 22; k = 3 if far else 7; U = m.R.uniform; X = np.linspace(-L / 2, L / 2, n); e = np.sin(np.linspace(0, math.pi, n)) ** .6; H = high * e * (.75 + .25 * np.sin(X * 2.1 + m.seed) + .12 * U(-1, 1, n)); D = .30 * (.25 + .75 * e) * (1 + .18 * np.sin(X * 3.3 + 1)); T = np.linspace(-1, 1, k)
+    P = np.array([[(x, h * (1 - t * t) - .004, d * t) for t in T] for x, h, d in zip(X, H, D)]); gx, gz = np.gradient(P, axis=0), np.gradient(P, axis=1); N = np.cross(gz, gx); N /= np.linalg.norm(N, axis=-1)[..., None] + 1e-9; N *= np.sign(N[..., 1:2] + 1e-9); C = np.array([rgb(tint('#dfe5ee', (.62 + .38 * (1 - abs(t))) * U(.94, 1.04))) for _ in X for t in T]); I = [v for i in range(n - 1) for j in range(k - 1) for v in (i * k + j, i * k + j + 1, (i + 1) * k + j, i * k + j + 1, (i + 1) * k + j + 1, (i + 1) * k + j)]
+    q = P.reshape(-1, 3); m.add(q, N.reshape(-1, 3), C, I if np.cross(q[I[1]] - q[I[0]], q[I[2]] - q[I[0]])[1] > 0 else [I[i + j] for i in range(0, len(I), 3) for j in (0, 2, 1)])
+@thing('mk_bank', reach=300, foot=0)
+def mbank(far): m = V(1050); bank(m, far); return bake(m, [(x, 2.0, .3, .55, .5, WARM) for x in (-1.6, 1.6)], size=9, reach=5, k=1)
+@thing('st_drift', reach=300, foot=0)
+def drift(far): m = V(1051); bank(m, far, 6.0, .13); return m
 @thing('mk_scale', reach=300, foot=1)
 def scale(far): m = V(1045); m.rod((0, 0, .3), (0, 2.0, .3), .03, .03, 4, '#4a4a48'); m.box(0, 1.98, .12, .05, .05, .5, '#4a4a48'); m.lathe(0, 1.48, -.02, [(.17, -.03), (.17, .03), (0, .035)], 8 if far else 16, '#e8e2d2', axis=(0, 0, -1)); far or [m.rod((0, 1.48, -.06), (.08, 1.58, -.06), .008, .004, 3, '#a8231c')]; [m.rod((s * .16, 1.06, -.02), (0, 1.30, -.02), .005, .005, 3, '#8a8a88') for s in (-1, 1)]; m.lathe(0, 1.0, -.02, [(.06, 0), (.18, .04), (.21, .08)], 7 if far else 14, '#b8bcbc', 0, .5); return bake(m, [(.3, 2.0, -.6, .75, .4, WARM)], size=.5, reach=4, k=1)
-@thing('mk_wire', reach=700, glow=[8.5, WARM, .55, 4.6])
+@thing('mk_tarp', reach=620, glow=[5.0, WARM, .25, 3.6])
+def tarp(far):
+    """a great canvas slung right across the street on ropes, bulbs under it: one rides through beneath"""
+    m = V(1047); W, L = 10.6, 5.2; n, k = (4, 2) if far else (16, 6); Y = lambda a, b: 4.75 - 1.0 * (1 - (2 * a - 1) ** 2) * .55 - .18 * math.sin(math.pi * b) - .10 * math.sin(7 * a + 3 * b)
+    for i in range(n):
+        for j in range(k): a, b, c, d = i / n, (i + 1) / n, j / k, (j + 1) / k; P = lambda u, v: (-W / 2 + W * u, Y(u, v), -L / 2 + L * v); C = '#a39a80' if (i // (1 if far else 4)) % 2 else '#8f8468'; m.quad(P(b, c), P(a, c), P(a, d), P(b, d), SNOW); m.quad(P(a, c), P(b, c), P(b, d), P(a, d), C)
+    [m.rod((s * W / 2, Y((s + 1) / 2, (q + 1) / 2), q * L / 2), (s * 5.95, 5.4, q * L / 2 * 1.1), .012, .012, 3, '#c8b890') for s in (-1, 1) for q in (-1, 1)]; B = [(x, 3.35 + .06 * abs(x), z) for x in (-2.9, 0, 2.9) for z in (-1.1, 1.1)]; [bulb(m, *b, far, wire=.55) for b in B]
+    return bake(m, [(x, y, z, .95, .3, WARM) for x, y, z in B], size=2 if far else 1.0, reach=5, k=.9)
+@thing('mk_wire', reach=700, glow=[6.0, WARM, .12, 4.6])
 def wire(far):
     """bare bulbs on a wire from house to house"""
     m = V(1046); W = 11.8; P = [(-W / 2 + W * t, 5.35 - 2.6 * t * (1 - t), .05 * math.sin(9 * t)) for t in np.linspace(0, 1, 12)]; [m.rod(a, b, .012, .012, 3, '#17181a') for a, b in zip(P, P[1:])]; [bulb(m, p[0], p[1] - .13, p[2], far, shade=False, r=.07, wire=0) for p in P[1:-1]]; return m
