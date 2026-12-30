@@ -10,6 +10,7 @@ import { TRACK } from '../../velodrome/track.js';
 import { SECTORS, aisle } from './hall.js';
 import { PENS, inPen, PEN_PITCH } from '../../velodrome/pens.js';
 import { fanSheets, cardGeometry, CARD_V, CARD_F } from './crowd-cards.js';
+import { Supporters } from './supporters.js';
 
 const rng = (s) => () => { s |= 0; s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 /** How full each side is, and who stands. */
@@ -86,7 +87,7 @@ ${POSE}
   void stand(inout vec3 p, inout vec3 n){ float s = aWho.x, far = distance(aAt.xyz, uCrAt) * (.90 + .20 * fract(s * 17.3)); if (far < uCrBand.x || far >= uCrBand.y || empty(aPart.x, s)) { p = aAt.xyz; return; }
     Fan f = fanNow(); fanPose(p, n, aPart.y, f.clap, f.one, f.up, f.e, f.beat, sin(f.t * 6.), sin(f.t * 2.1 + aPart.y), f.vary, f.cap, f.lng); p.z -= .30 * aWho.z;      // (who has no seat stands on his own spot)
     p.y += max(0., f.beat) * .07 * f.e * f.hop; if (p.y > .8) p.x += .022 * sin(f.t * 1.1) * (p.y - .8) * (1. + f.e);
-    p *= aWho.y; float c = cos(aAt.w), q = sin(aAt.w); p = vec3(p.x * c + p.z * q, p.y, -p.x * q + p.z * c) + aAt.xyz; n = vec3(n.x * c + n.z * q, n.y, -n.x * q + n.z * c); }`;
+    { float b = fract(s * 37.1), k = b < .22 ? .90 : b > .74 ? 1.13 : 1.; if (p.y < 1.44) p.xz *= vec2(k, mix(k, k * k, step(1., k))); } p *= aWho.y; float c = cos(aAt.w), q = sin(aAt.w); p = vec3(p.x * c + p.z * q, p.y, -p.x * q + p.z * c) + aAt.xyz; n = vec3(n.x * c + n.z * q, n.y, -n.x * q + n.z * c); }`;
 const SKIN = ['#e0b08f', '#c98d6a', '#ecc3a4', '#8a5a3c', '#5f3b28', '#d49a78'], HAIR = ['#2a2019', '#4a3324', '#1c1816', '#8a6236', '#a39c92', '#c8282f', '#f4f1ea', '#22408c'], LEGS = ['#26324a', '#3a3f45', '#5b4636', '#2a2c30', '#8a8372'];
 const SHIRTS = { finish: ['#d8382e', '#f3efe4', '#f2b024', '#f3efe4', '#23366b', '#d86a2a', '#ffffff', '#8c2430'], east: ['#1fa38f', '#f3efe4', '#1b5f8a', '#ffffff', '#f2cf3a', '#2b8f5a', '#e8e3d2', '#e06a3a'], back: ['#2f56b0', '#f3efe4', '#5f86d6', '#26324a', '#e7e2d3', '#c9d6ee', '#d8a53a'], west: ['#8a45c9', '#f3efe4', '#e0559a', '#3a2a78', '#ffffff', '#f2b024', '#4bb0d8'] };
 const FLAGS = ['#ff7a1a', '#f4f1ea', '#d8382e', '#2f56b0', '#f2cf3a', '#1fa38f'];
@@ -135,6 +136,7 @@ export class HallCrowd {
       this.parts.push({ mid: mesh[0], far: mesh[1], box, D, n: L.length }); }
     // the two near ones: whoever is within reach, gathered as you move
     this.near = [0, 1].map((f) => { const max = this.levels[f + 1] > this.levels[f] ? NEAR_MAX[f] : 0; if (!max) return null; const D = arrays(max), at = attrs(D, true), g = cloth(f, at); g.instanceCount = 0; const m = show(g, f); m.frustumCulled = false; return { m, D, at, max, n: 0 }; });
+    this.held = low ? null : new Supporters(group, P, this.U);      // (signs and great flags: supporters.js)
     this.from = new THREE.Vector3(1e6, 0, 0); this.way = new THREE.Vector3(); this._h = new THREE.Vector3(); this.band(1);
   }
   /** k: all distances times this. */
@@ -157,5 +159,5 @@ export class HallCrowd {
     const h = cam.getWorldDirection(this._h); h.y = 0; h.normalize(); if (c.distanceTo(this.from) > SLACK * .6 || h.dot(this.way) < .985) this._gather(c, h);
     const mid = this.bands[2].value; for (const p of this.parts) { const B = p.box, d = B.distanceToPoint(c), e = Math.hypot(Math.max(c.x - B.min.x, B.max.x - c.x), Math.max(c.y - B.min.y, B.max.y - c.y), Math.max(c.z - B.min.z, B.max.z - c.z)); p.mid.visible = mid.y > mid.x && d * .9 < mid.y && e * 1.1 >= mid.x; p.far.visible = e * 1.1 >= mid.y; }
   }
-  dispose() { this.sheets?.dispose(); for (const g of this.figures) g.dispose(); for (const p of this.parts) { p.mid.geometry.dispose(); p.far.geometry.dispose(); } for (const q of this.near) q?.m.geometry.dispose(); for (const m of this.mats) m.dispose(); }
+  dispose() { this.held?.dispose(); this.sheets?.dispose(); for (const g of this.figures) g.dispose(); for (const p of this.parts) { p.mid.geometry.dispose(); p.far.geometry.dispose(); } for (const q of this.near) q?.m.geometry.dispose(); for (const m of this.mats) m.dispose(); }
 }
