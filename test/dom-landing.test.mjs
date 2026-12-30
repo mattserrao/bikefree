@@ -27,6 +27,20 @@ test('a new device: create, sign in or ride without an account; then a name and 
   await page.until(() => $('gate').hidden, 2000, 'in');
   assert.equal(P.all.length, 1); assert.equal(P.active.name, 'Sam'); assert.ok(Math.abs(P.active.weightKg - 74.84) < .02); assert.equal($('setup').inert, false);
 });
+test('someone new is told what bikefree is; coming back is one screen', async () => {
+  const gate = $('gate'), more = $('gateMore');
+  openLanding(); assert.equal(gate.classList.contains('tell'), false);
+  card.querySelector('.gt-more[data-to=new]').click(); assert.equal(gate.classList.contains('tell'), true);
+  assert.match(more.textContent, /routes on six continents[\s\S]*Works with most smart trainers[\s\S]*What you need/);
+  assert.doesNotMatch(more.textContent, /zwift/i);
+  assert.ok(more.querySelectorAll('.lp-rt').length >= 10); assert.match(more.querySelector('.lp-rt').textContent, /Tokyo.*(mi|km)/);
+  await page.until(() => !$('lpPass').hidden, 2000, 'the stamps'); assert.equal(more.querySelectorAll('.lp-stamps .p-stamp').length, 10);
+  more.querySelector('.lp-end [data-to=signin]').click(); assert.equal(card.dataset.state, 'signin');   // (the buttons at the foot are the ones at the top)
+  assert.ok(card.querySelector('[data-to=new]')); card.querySelector('[data-to=new]').click();
+  assert.ok(card.querySelector('[data-demo]'));
+  card.querySelector('[data-to=who]').click(); assert.equal(gate.classList.contains('tell'), false);
+  card.querySelector('[data-rider]').click(); await page.until(() => gate.hidden, 2000, 'in');
+});
 test('coming back: the rider is confirmed, not assumed', async () => {
   openLanding();
   assert.match(card.textContent, /Sam[\s\S]*This device only[\s\S]*Continue/);

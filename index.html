@@ -28,12 +28,14 @@
   <link rel="modulepreload" href="js/app/general-ui.js">
   <link rel="modulepreload" href="js/app/ghost-ui.js">
   <link rel="modulepreload" href="js/app/globe-menu.js">
+  <link rel="modulepreload" href="js/app/hall-sound-ui.js">
   <link rel="modulepreload" href="js/app/hero-pics.js">
   <link rel="modulepreload" href="js/app/home-rows.js">
   <link rel="modulepreload" href="js/app/home.js">
   <link rel="modulepreload" href="js/app/hud-layout.js">
   <link rel="modulepreload" href="js/app/hud.js">
   <link rel="modulepreload" href="js/app/kit-ui.js">
+  <link rel="modulepreload" href="js/app/landing-page.js">
   <link rel="modulepreload" href="js/app/landing.js">
   <link rel="modulepreload" href="js/app/leaderboard-ui.js">
   <link rel="modulepreload" href="js/app/load-tips.js">
@@ -97,6 +99,9 @@
   <link rel="modulepreload" href="js/ghost.js">
   <link rel="modulepreload" href="js/globe/geo.js">
   <link rel="modulepreload" href="js/gpx.js">
+  <link rel="modulepreload" href="js/hall-sound/director.js">
+  <link rel="modulepreload" href="js/hall-sound/mixer.js">
+  <link rel="modulepreload" href="js/hall-sound/velodrome.js">
   <link rel="modulepreload" href="js/hr.js">
   <link rel="modulepreload" href="js/kit/catalog.js">
   <link rel="modulepreload" href="js/kit/current.js">
@@ -139,6 +144,7 @@
   <link rel="modulepreload" href="js/trainer.js">
   <link rel="modulepreload" href="js/velodrome/hour.js">
   <link rel="modulepreload" href="js/velodrome/laps.js">
+  <link rel="modulepreload" href="js/velodrome/ring.js">
   <link rel="modulepreload" href="js/velodrome/track.js">
   <link rel="modulepreload" href="js/version.js">
   <link rel="modulepreload" href="js/views.js">
@@ -165,10 +171,15 @@
   <!-- /modules -->
 </head>
 <body>
-  <!-- ================= LANDING ([menu clean-up, 29 Dec 2026]: who's riding — js/app/landing.js) ================= -->
-  <section class="gate" id="gate" role="dialog" aria-modal="true" aria-label="Who's riding">
-    <video class="gate-clip" id="gateClip" src="routes/home/home-clip.webm" poster="routes/home/home-clip.webp" muted loop playsinline preload="none" aria-hidden="true"></video>
-    <div class="gate-in"><div class="gate-logo" aria-label="bikefree">bike<span>free</span></div><div class="gate-card" id="gateCard"></div></div>
+  <!-- ================= LANDING ([menu clean-up, 29 Dec 2026]: who's riding, and what bikefree is — js/app/landing.js) ================= -->
+  <section class="gate" id="gate" tabindex="-1" role="dialog" aria-modal="true" aria-label="Who's riding">
+    <div class="lp-bar" id="lpBar" inert><div class="lp-col"><div class="gate-logo" aria-label="bikefree">bike<span>free</span></div><button type="button" class="quiet" data-to="signin">Sign in</button><button type="button" class="primary" data-to="create">Create account</button></div></div>
+    <div class="gate-top" id="gateTop">
+      <div class="gate-pics" id="gatePics" aria-hidden="true"><img class="on" src="routes/places/large/tokyo.webp" alt="" decoding="async"></div>
+      <div class="gate-in lp-col"><div class="gate-head"><div class="gate-logo" aria-label="bikefree">bike<span>free</span></div><span id="gatePlace" aria-hidden="true">Tokyo</span></div>
+        <div class="gate-act"><h2 class="gate-line">Ride the world from your trainer. Free.</h2><div class="gate-card" id="gateCard"></div></div></div>
+    </div>
+    <div class="lp" id="gateMore"></div>   <!-- (what bikefree is, for someone new: js/app/landing-page.js) -->
   </section>
   <script>/* the same question as landing.js asks(), before the page paints */
     (() => { const q = new URLSearchParams(location.search); let t = 0; try { t = Number(sessionStorage.getItem('bikefree.in') || 0); } catch { /* */ }
@@ -668,6 +679,10 @@
         <label>Music volume <input type="range" name="menuMusicVol" min="0" max="100" step="5"></label>
         <label class="check"><input type="checkbox" name="eventSounds"> Event sounds (races, segments, achievements, unlocks)</label>
         <label>Event volume <input type="range" name="eventVol" min="0" max="100" step="5"></label>
+        <label class="check"><input type="checkbox" name="hallSound"> Velodrome crowd (Hour record)</label>
+        <label>Crowd volume <input type="range" name="hallVol" min="0" max="100" step="5"></label>
+        <label class="check"><input type="checkbox" name="commentary"> Commentators (Hour record)</label>
+        <label>Commentator volume <input type="range" name="commentaryVol" min="0" max="100" step="5"></label>
       </section>
       <section class="set-pane adv-body" data-spane="advanced" hidden>
         

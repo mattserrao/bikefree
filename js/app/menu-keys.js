@@ -51,6 +51,7 @@ export function move(dx, dy) {
     const s = dx ? Math.abs(x) : Math.abs(dy > 0 ? r.top - a.bottom : a.top - r.bottom) * 3 + Math.max(0, r.left - cx, cx - r.right);
     if (s < score) { score = s; best = el; }
   }
+  if (dy && best && box === $('gate') && Math.abs(score) > innerHeight * 2.4) { box.scrollBy?.({ top: dy * innerHeight * .7, behavior: calm() ? 'auto' : 'smooth' }); return true; }   // (nothing near to press: the page goes by)
   if (best) focus(best); else if (dy < 0 && box === $('hub')) focus(go());
   return true;
 }
