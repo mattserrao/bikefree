@@ -97,6 +97,8 @@ function sparkle(m, k) {
           float way = pow(max(dot(normalize(vec2(-V.x, -V.z)), normalize(L.xz)), 0.), 7.), dot0 = smoothstep(.34, .12, length(f * vec2(1., 1.6))); color += vec3(1., .90, .70) * dot0 * tw * step(.52, h) * (way * 1.5 + .16 * gust) * ${(+k).toFixed(2)} * smoothstep(900., 200., dist); }`); m.needsUpdate = true;
 }
 
+/** How strongly a speed (m/s) streaks on the road: none to 20 km/h, 17 % at 30, 46 % at 40, 81 % at 50, all of it from 55.        pure */
+export const streakAt = (v) => Math.max(0, Math.min(1, (v * 3.6 - 20) / 35)) ** 1.4;
 export class EngineWorld extends World {
   /** The files a scenery needs that it does not name itself (js/app/route-ahead.js fetches them early). */
   static filesFor(scene, id) { const l = looksFor(scene, ENGINE_ROUTES[id] || {}); return [`js/engine/skies/${l.own.sky}.webp`, ...(scene.trimSheet || scene.buildingKit ? ['textures/ktx2/os-trim-albedo.ktx2', 'textures/ktx2/os-trim-nra.ktx2'] : [])]; }
@@ -240,10 +242,10 @@ export class EngineWorld extends World {
     if (this.full?.street?.skin) { const K = this.full.street.skin.gold ?? 1; KIT_SUN.dir.value.copy(G.uSunDir.value); KIT_SUN.col.value.copy(G.uSunCol.value).multiplyScalar(K * .34 * Math.max(0, 1 - 1.6 * G.uDusk.value) * Math.max(0, Math.min(1, (.21 - G.uSunDir.value.y) / .11))); }      // [chicago polish] (the last sun on the upper floors)
     this._size(); this.moon?.frame(); this.salt?.frame(c); this.still?.frame(this, c); this.seaMirror?.frame(c); if (this.terrain.livingScreens?.you.length) (this.liveScreen ||= new LiveScreen(this)).frame(c); if (this.terrain.streetLight?.mirrorView && this._lampsOn) (this.roadMirror ||= new RoadMirror(this, this.full.cityBlocks.mirror.view)).frame(c, this.full.cityBlocks.mirror.view.damp && Array.isArray(this.full.road.damp) ? Math.max(G.uLook.value.y, wetness(this.full)) : G.uLook.value.y); if (this.own.streak) this._streak(dt);  const SM = this.renderer.shadowMap, tw = this.own.shade?.dusk; if (tw) SM.autoUpdate = !((this.look2?.dusk || 0) > (this.own.shade.duskFrom ?? .88) && this._drawn2 > 90 && this._drawn2 % tw);      /* [monza, second round] (shade.dusk: with the sun gone its shadows are hardly to be seen: a new map every so many frames; duskFrom: from how dark on, .88) */ this.pic.render(this.scene, c, this.t); if (tw) SM.autoUpdate = true; this._drewOnce = true; this.steps2.land = 1; this._drawn2 = (this._drawn2 || 0) + 1;
   }
-  /** [guanajuato, second round] (ENGINE_ROUTES "streak") from some 38 km/h what stands still begins to streak past, as in the velodrome: High only, the same switch ("Motion blur"), never with reduced motion. */
+  /** [guanajuato, second round] (ENGINE_ROUTES "streak") what stands still streaks past as in the velodrome, but sooner: from 20 km/h, in full at 55 (streakAt) [night flair, 29 Dec 2026]: High only, the same switch ("Motion blur"), never with reduced motion. */
   _streak(dt) {
     if (this._lens0 == null) this._lens0 = this.qualityKey === 'high' && !MOBILE && !(typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches); if (!this._lens0) return;
-    const Z = this.pic.lens ||= { streak: 0, focus: 5, aper: 0, rider: new THREE.Vector4() }, v = this.source?.().speed || 0, k = Math.max(0, Math.min(1, (v - 10.5) / 6.2)), r = this.rider.group.position; Z.streak = this.view || this.gfx?.motionBlur === false || dt <= 0 || dt > .09 || this._fin ? 0 : Math.min(2.2, .025 / dt) * k * k * (3 - 2 * k); Z.rider.set(r.x, r.y, r.z, 1.15);
+    const Z = this.pic.lens ||= { streak: 0, focus: 5, aper: 0, rider: new THREE.Vector4() }, v = this.source?.().speed || 0, k = streakAt(v), r = this.rider.group.position; Z.streak = this.view || this.gfx?.motionBlur === false || dt <= 0 || dt > .09 || this._fin ? 0 : Math.min(2.2, .025 / dt) * k; Z.rider.set(r.x, r.y, r.z, 1.15);
   }
   _size() { const w = this.container.clientWidth || 1, h = this.container.clientHeight || 1, pr = this.renderer.getPixelRatio(); this.pic.setSize(w * pr, h * pr); }
   /** Before the first picture: every shader it needs built (js/world/toolbox/core/shader-gate.js), with the route's own models among them. Half a minute at the most. */
