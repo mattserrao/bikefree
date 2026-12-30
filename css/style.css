@@ -2112,3 +2112,13 @@ dialog.dev-dlg { width: min(430px, calc(100vw - 28px)); border-radius: 22px; } .
   .wv-list { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; margin-top: 8px; } .wv-ch, .wv-card:hover .wv-ch { border-radius: 0; background: var(--inset); } .wv-card b { font-size: 19px; } .wv-card small { font-size: 14px; }
 }
 @media (min-width: 641px) and (prefers-reduced-motion: reduce) { .h-card, .wv-card { transition: none; } }
+
+/* [small updates, 29 Dec 2026] (owner: the segment's bubble "should line up with the top edge … at the same point as the last and
+   right ui bubbles"): on a computer it comes first in its column, level with the boxes at the left and the right (it had hung under the
+   route's title, faded out but still taking its line, and the pills); between the two boxes, never over them */
+@media (min-width: 601px) {
+  .hud-top > .kom-banner { order: -1; box-sizing: border-box; max-width: min(420px, calc(100vw - 904px)); }
+  .hud-top:has(> .kom-banner:not([hidden])) > .hud-title:not(.show) { display: none; }
+}
+@media (min-width: 601px) and (max-width: 1239px) and (min-height: 501px) { .hud-top { top: calc(var(--hud-tl-bottom, 96px) + var(--hud-gap)); } .hud-top > .kom-banner { max-width: 420px; } }   /* (a tablet upright, a narrow window: no room between them, so under them) */
+@media (max-height: 500px) and (orientation: landscape) and (min-width: 601px) { .hud-top > .kom-banner { order: 0; max-width: none; } }   /* (a phone on its side: in its turn, as before) */

@@ -4905,6 +4905,14 @@ Second route of the list. One session, no subagents. Scripts: `tools/london/` (g
 - **New, off unless a scene asks:** `iceBreaks`, `groundMesh.abreast` (no land through the walls of steep stacked legs), `iceTongues[].fineM`, `crackK`, `bandK`, `raceDay.kom[].arch: false`. Black-nosed sheep, marmots, broken granite and a cattle grid in `tools/furka/street_kit.py`.
 - Review 22/30 before its fixes, own score 27/30 after them. **Left:** the falling ice stands out little from the wall behind it, the brook at km 4.9 looks a bit flat, 1.2 km without anything large in the ride check (it does not count the walls).
 
+## v1.189.0 — small updates *(branch `small-updates-test`, 29 Dec)*
+
+- **Segment bubble:** level with the top of the boxes at the left and the right on a computer (in a window under 1240 px, just below them). The "PB ghost" pill is gone; the gap is in the bubble. The see-through rider stays.
+- **Watts:** the number is the last second's (was three). Hills reach the trainer sooner: 90 % of a 6 % hill's resistance in about 6.5 s at 25 km/h (was about 10); the felt grade changes by up to 2 % a second (was 1).
+- **Riders on the road** (`js/world/toolbox/life/company.js`): some stay with you, the others ride at 54-97 % of your FTP, so you catch them or they pass you.
+- **Ride photo:** distance, average speed, average power and laps in one small column at the bottom left, the route's name at the top left, its country's passport stamp (white ink, this ride's day) at the top right, the bikefree mark half its size. A rider right behind you is left out of it.
+- Not checked: a real trainer, frame rate, a real phone.
+
 ## v1.188.0 — the middle of the road costs less *(branch `perf-ventoux-test`, 29 Dec)*
 
 - **The lane** (its middle 4.4 m) is drawn without working out the verge beside it, which was then thrown away: 10-15 % of a frame on Mont Ventoux, the same picture. Every country road but dirt, snow, salt and painted ground; not city streets from kerb to kerb.

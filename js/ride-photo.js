@@ -78,5 +78,13 @@ export function spotNow(spots, { prevM = null, m = 0, riddenM = 0, finished = fa
   return null;
 }
 
+/** Whole laps ridden on a route that is a lap (0: there and back, one way, Endless); lineM: metres ridden before the first lap begins. */
+export function lapsRidden(r, riddenM, lineM = 0) {
+  if (!r || r.endless || (!r.netRide && !r.lapLoop && r.turnS > 0 && r.turnS < r.total - 1) || !(r.closed || (r.netRide && !r.free && !r.netOpen))) return 0;
+  const L = r.lapM || r.total; return L > 0 ? Math.max(0, Math.floor((riddenM - lineM + 3) / L)) : 0;
+}
+/** The numbers on the photo: [[value, unit], …]. sum: the ride's summary (js/recorder.js). */
+export const photoStats = (sum, { imperial = false, dist, unit, laps = 0 }) => [[String(dist), unit], [(sum.avgSpeed * (imperial ? 2.23694 : 3.6)).toFixed(1), imperial ? 'mph' : 'km/h'], [String(Math.round(sum.avgPower)), 'W'], ...(laps ? [[String(laps), laps === 1 ? 'lap' : 'laps']] : [])];
+
 /** The file's name: bikefree-pittsburgh-oakland-2026-12-23.jpg */
 export const photoName = (route, at = new Date()) => `bikefree-${(route?.name || 'ride').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}-${at.getFullYear()}-${String(at.getMonth() + 1).padStart(2, '0')}-${String(at.getDate()).padStart(2, '0')}.jpg`;

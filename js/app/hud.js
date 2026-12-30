@@ -98,8 +98,8 @@ function renderHud() {
   $('hSpeed').textContent = (imperial() ? kph * MI_PER_KM : kph).toFixed(1);
   $('hSpeedU').textContent = imperial() ? 'mph' : 'km/h';
 
-  // Power: 3-second power. Zone 1 stays white for contrast; higher zones take their colour.
-  const p3 = session.power3s;
+  // Power: the last second's (session.power1s). Zone 1 stays white for contrast; higher zones take their colour.
+  const p3 = session.power1s;
   const pct = settings.ftp ? p3 / settings.ftp : 0;
   const zi = Math.max(0, ZONES.findIndex(([lo, hi]) => pct >= lo && pct < hi));
   const zc = zoneColor(ZONE_MID[zi]);
