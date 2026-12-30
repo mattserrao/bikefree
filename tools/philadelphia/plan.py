@@ -1,0 +1,97 @@
+"""[philadelphia, 30 Dec 2026] The ground plan of Philadelphia, "First Light": one winter morning in 1976 from a dark street of rowhouses through the market, along the river, under the elevated railway and over the hill
+into the sunrise, round City Hall and up the museum steps. The streets are the real ones (traced on OpenStreetMap, corner by corner); the link down to the river, the sweep round City Hall and the ramp on the steps are ours.
+
+  python3 tools/philadelphia/plan.py          length, marks, bends, heights, and what the road can see: the sun, the museum, the tower
+  python3 tools/philadelphia/plan.py write    the road into routes/catalog.json"""
+import json, math, os, sys
+import numpy as np
+from scipy.ndimage import gaussian_filter1d
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+LAT0, LON0 = 39.95, -75.165; R = 6378137.0; KY = math.pi / 180 * R; KX = KY * math.cos(math.radians(LAT0)); RIDE = 6371008.8 / R      # (the app counts a ride on an earth of 6,371 km and lays it out on one of 6,378)
+ll = lambda x, y: (LAT0 + y / KY, LON0 + x / KX)
+xy = lambda la, lo: ((lo - LON0) * KX, (la - LAT0) * KY)
+
+SWANN, LOGAN_R = (-477.0, 884.0), 58.0      # the fountain at Logan Circle, and how far out the ride goes round it (it keeps right: the fountain is on the left)
+CITYHALL, TOWER = (117.0, 265.0), (123.0, 330.0)      # the middle of City Hall; its tower stands over the north door, on the axis of Broad Street
+FOOT, TOP = (-1267.0, 1644.0), (-1307.0, 1683.0)      # the first step and the last
+MUSEUM = (-1365.0, 1737.0)
+
+# (x, y, radius of the bend there)
+CORNERS = [(315, -2972, 0), (440, -2248, 900), (812, -20, 15), (1923, -203, 24), (2033, -214, 20), (2113, 227, 500), (2243, 730, 400), (2316, 893, 300), (2462, 1405, 160), (2500, 1467, 160), (2618, 1610, 22), (2609, 2085, 15), (2452, 2106, 15), (2617, 2783, 15), (2424, 2891, 60), (2178, 2933, 15), (2103, 2462, 160), (2166, 2174, 15),
+           (1561, 2275, 400), (1061, 2298, 500), (479, 2390, 500), (-505, 2555, 300), (-966, 2486, 60), (-1092, 2506, 22), (-1097, 2655, 24), (-1904, 2790, 200), (-1990, 2813, 200),
+           (-2118, 2834, 40), (-2146, 2932, 42), (-2300, 2915, 60), (-2322, 2872, 34), (-2209, 2689, 200), (-2133, 2500, 150), (-2127, 2440, 120), (-2141, 2350, 80), (-2095, 2238, 70), (-1787, 2181, 400), (-1667, 2147, 220), (-1544, 2077, 260), (-1405, 1947, 60),
+           (-957, 1933, 900), (391, 1903, 16), (133, 397, 46), (8, 419, 90)]
+LAST = [(-905, 1257, 900), (*FOOT, 900), (*TOP, 300), (TOP[0] - 6, TOP[1] + 6, 0)]      # the ride goes on 8 m past the last step: there the top is level
+
+
+def _fillet(P):
+    o = [P[0][:2]]
+    for (ax, ay, _), (bx, by, r), (cx, cy, _) in zip(P, P[1:], P[2:]):
+        u = np.array((ax - bx, ay - by), float); v = np.array((cx - bx, cy - by), float); lu, lv = np.hypot(*u), np.hypot(*v); u /= lu; v /= lv; turn = math.pi - math.acos(max(-1, min(1, float(u @ v))))
+        if r <= 0 or turn < .004: o.append((bx, by)); continue
+        t = min(r * math.tan(turn / 2), lu * .48, lv * .48); r = t / math.tan(turn / 2); a = np.array((bx, by)) + u * t; b = np.array((bx, by)) + v * t; m = u + v; m /= np.hypot(*m); c = np.array((bx, by)) + m * r / math.cos(turn / 2)
+        a0 = math.atan2(*(a - c)[::-1]); a1 = math.atan2(*(b - c)[::-1]); da = (a1 - a0 + math.pi) % (2 * math.pi) - math.pi; n = max(2, int(abs(da) * r / 1.5)); o += [tuple(c + r * np.array((math.cos(a0 + da * k / n), math.sin(a0 + da * k / n)))) for k in range(n + 1)]
+    return o + [P[-1][:2]]
+
+
+def _even(P, st):
+    P = np.array(P, float); P = P[np.r_[True, np.hypot(*np.diff(P, axis=0).T) > 1e-6]]; D = np.r_[0, np.cumsum(np.hypot(*np.diff(P, axis=0).T))]; s = np.linspace(0, D[-1], round(D[-1] / st) + 1); return np.c_[np.interp(s, D, P[:, 0]), np.interp(s, D, P[:, 1])]
+
+
+def _line():
+    fx, fy = SWANN; w = math.radians(312); d = np.array((math.sin(w), math.cos(w))); r = np.array((d[1], -d[0])); c = np.array(SWANN)
+    ring = [c + LOGAN_R * (math.sin(a) * r - math.cos(a) * d) for a in np.radians(np.arange(38, 144, 2))]      # round by the right
+    a = _fillet(CORNERS + [(*(c - 150 * d), 0)]); p0 = np.array(a[-1]); p1 = np.array(LAST[0][:2]); q0 = c + 150 * d
+    ease = lambda p, u, q, v: [tuple((1 - k) ** 3 * p + 3 * (1 - k) ** 2 * k * (p + u) + 3 * (1 - k) * k * k * (q - v) + k ** 3 * q) for k in np.linspace(0, 1, 60)]
+    t0 = ring[1] - ring[0]; t0 /= np.hypot(*t0); t1 = ring[-1] - ring[-2]; t1 /= np.hypot(*t1); out = np.array(p1) - q0; out /= np.hypot(*out)
+    q = a + ease(p0, 48 * d, ring[0], 42 * t0)[1:] + [tuple(v) for v in ring] + ease(ring[-1], 42 * t1, q0, 48 * out)[1:] + _fillet([(*q0, 0)] + LAST)[1:]
+    q = _even(q, 1.0); q = np.c_[gaussian_filter1d(q[:, 0], 3, mode='nearest'), gaussian_filter1d(q[:, 1], 3, mode='nearest')]; return _even(q, 1.0)
+
+
+L = _line(); S = np.r_[0, np.cumsum(np.hypot(*np.diff(L, axis=0).T))]; END = float(S[-1]); N = len(L)
+at = lambda m: np.array([np.interp(m, S, L[:, 0]), np.interp(m, S, L[:, 1])])
+def way(m): u = at(min(END, m + 2)) - at(max(0, m - 2)); return u / np.hypot(*u)
+def find(x, y, a=0, b=1e9): k = np.flatnonzero((S >= a) & (S <= b)); return float(S[k[np.argmin(np.hypot(L[k, 0] - x, L[k, 1] - y))]])
+def off(m, right=0, along=0): u = way(m); return at(m) + right * np.array((u[1], -u[0])) + along * u
+heading = lambda m: math.degrees(math.atan2(*way(m))) % 360
+
+# ---- places on the line, in this file's metres
+MORRIS = find(*xy(39.92815, -75.16021)); FITZWATER = find(*xy(39.94077, -75.15747)); CHESTNUT = find(812, -20); HALL6 = find(*xy(39.94924, -75.15076)); FRONT1 = find(1923, -203); DELAWARE = find(2033, -214); BFB = find(2150, 370, DELAWARE); GARDEN = find(*xy(39.96018, -75.13708)); FRANKFORD = find(2618, 1610)
+ELIN = find(2452, 2106); ELOUT = find(2617, 2783); AMERICAN = find(2178, 2933); GIRARD = find(2166, 2174, AMERICAN); BROAD1 = find(479, 2390); COLLEGE = find(-505, 2555); COLLEGE2 = find(-1097, 2580); BREWERY = find(-2118, 2834); KELLY = find(-2322, 2872); BOATS = find(-2095, 2238); SEDGLEY = find(-1787, 2181) ; FAIRMOUNT = find(-1405, 1947)
+CREST = find(-290, 1918, FAIRMOUNT); BROAD2 = find(391, 1903, FAIRMOUNT); HALLIN = find(133, 440, BROAD2); HALLOUT = find(-30, 455, HALLIN); PARKWAY = find(-141, 554, HALLIN); LOGANIN = find(-430, 822, PARKWAY); LOGANOUT = find(-520, 940, PARKWAY); OVAL = find(-1060, 1424, PARKWAY); FIRST = find(*FOOT, PARKWAY); LASTSTEP = find(*TOP, PARKWAY)
+RAMP0 = FIRST - 24
+MARKS = 'MORRIS FITZWATER CHESTNUT HALL6 FRONT1 DELAWARE BFB GARDEN FRANKFORD ELIN ELOUT AMERICAN GIRARD BROAD1 COLLEGE COLLEGE2 BREWERY KELLY BOATS SEDGLEY FAIRMOUNT CREST BROAD2 HALLIN HALLOUT PARKWAY LOGANIN LOGANOUT OVAL RAMP0 FIRST LASTSTEP'.split()
+
+# ---- heights over the sea (0 is the tide in both rivers), by hand from the survey
+PLAZA, SUMMIT = 17.3, 25.0
+KNOTS = [(0, 6.2), (900, 8.0), (FITZWATER, 10.3), (2400, 10.8), (CHESTNUT, 9.8), (3700, 8.0), (FRONT1 - 60, 7.4), (DELAWARE + 40, 3.6), (4900, 3.0), (GARDEN, 3.0), (FRANKFORD, 3.8), (ELIN, 4.6), (7250, 6.6), (ELOUT, 6.8), (AMERICAN, 9.4), (8300, 9.4), (GIRARD, 6.8), (9100, 7.6), (9600, 12.4), (10050, 18.6), (BROAD1 - 60, 25.0), (10800, 29.2), (COLLEGE - 60, 32.0), (11900, 27.0),
+         (12500, 29.0), (12950, 23.4), (BREWERY - 20, 21.0), (KELLY - 30, 6.4), (KELLY + 90, 5.2), (14100, 5.0), (BOATS + 300, 5.4), (SEDGLEY + 60, 7.4), (FAIRMOUNT, 12.6), (15450, 21.0), (15800, 25.4), (CREST, 27.0), (16500, 24.4), (BROAD2, 21.0), (17300, 16.6), (17800, 13.6), (HALLIN - 60, 12.0), (HALLOUT, 11.4), (LOGANIN, 8.9), (LOGANOUT, 8.7), (OVAL - 330, 9.4), (OVAL - 120, 12.0)]
+def _ele():
+    k = KNOTS + [(RAMP0 - 90, PLAZA - .5), (RAMP0 - 30, PLAZA), (RAMP0, PLAZA)]; m, h = np.array(k, float).T; assert np.all(np.diff(m) > 0), [(i, k[i]) for i in np.flatnonzero(np.diff(m) <= 0)]
+    e = gaussian_filter1d(np.interp(S, m, h), 22, mode='nearest'); e[S > RAMP0 - 40] = np.minimum(e[S > RAMP0 - 40], PLAZA); e = gaussian_filter1d(e, 4, mode='nearest')
+    span = END - RAMP0; ease = 13.0; g = (SUMMIT - PLAZA) / (span - ease); t = np.clip(S - RAMP0, 0, span); f = np.interp(t, [0, ease, span - ease, span], [0, g, g, 0]); return e + np.r_[0, np.cumsum((f[1:] + f[:-1]) / 2 * np.diff(S))]
+ELE = _ele(); height = lambda m: float(np.interp(m, S, ELE))
+km = lambda m: round(m * RIDE / 1000, 2)
+
+# ---- the sun, 28 February, at 39.96 N 75.17 W: tied to the ride, not to a clock. (ride metre, azimuth, height)
+def sun(m):
+    k = [(0, 88, -12), (FITZWATER, 91, -9), (DELAWARE, 94, -6), (ELIN, 96, -4), (GIRARD, 97, -2.6), (BREWERY, 98, -.8), (FAIRMOUNT, 97, .9), (CREST, 97, 3.2), (BROAD2, 99, 4.2), (HALLIN, 103, 5.4), (END, 107, 7.4)]; a, b, c = np.array(k, float).T; return float(np.interp(m, a, b)), float(np.interp(m, a, c))
+
+
+def write():
+    """the road into routes/catalog.json, as text: nothing else in that file is touched"""
+    f = os.path.join(ROOT, 'routes/catalog.json'); T = open(f).read(); pts = L[::3] if np.hypot(*(L[-1] - L[::3][-1])) < 1 else np.r_[L[::3], L[-1:]]
+    e = {'id': 'philadelphia', 'name': 'Philadelphia', 'park': 'South 9th Street → the market → Independence Hall → Delaware Avenue → under the elevated railway → Girard Avenue → the Schuylkill → Fairmount Avenue → Broad Street → the Parkway → the museum steps, Philadelphia', 'state': 'Pennsylvania', 'legs': [{'by': 'line', 'points': [[round(v, 7) for v in ll(*p)] for p in pts]}],
+         'routing': {'profile': 'fastbike', 'expect_km': [20.0, 21.0], 'keepLoops': True, 'waypoints': [[round(v, 6) for v in ll(*L[0])], [round(v, 6) for v in ll(*L[-1])]], 'profile_opts': {}, 'jogDeg': 100, 'pois': {}, 'ele_line': [[i * 10, round(height(i * 10 / RIDE), 2)] for i in range(int(END * RIDE / 10) + 2)]}, 'scene': 'routes/scenes/philadelphia.json'}
+    t = '  ' + json.dumps(e, separators=(',', ':'), ensure_ascii=False); T = '\n'.join(q for q in T.split('\n') if not q.startswith('  {"id":"philadelphia"')); k = T.index('  {"id":"chicago"'); T = T[:k] + t + ',\n' + T[k:]; json.loads(T); open(f, 'w').write(T); print('wrote the road', len(pts), 'points')
+
+
+if __name__ == '__main__':
+    G = globals(); print('ride', km(END), 'km'); print('  '.join(f'{n} {km(G[n])}' for n in MARKS))
+    g = np.gradient(ELE, S); up = np.maximum(0, np.diff(ELE)).sum(); print('climbing', round(up), 'm; steepest', [(km(S[i]), round(g[i] * 100, 1)) for i in (g[S < RAMP0].argmax(), g.argmin(), g.argmax())], 'ramp rise', round(height(END) - height(RAMP0), 2))
+    h = np.unwrap(np.arctan2(*np.gradient(L, axis=0).T)); c = np.abs(np.gradient(h, S)); print('tight bends', [(km(S[i]), round(1 / c[i], 1)) for i in range(N) if c[i] > 1 / 24 and c[i] == c[max(0, i - 15):i + 16].max()])
+    for i in range(0, N, 4):
+        d = np.hypot(*(L - L[i]).T); d[max(0, i - 160):i + 161] = 1e9; j = int(d.argmin())
+        if d[j] < 12 and i < j: print('  meets itself', km(S[i]), km(S[j]), ELE[i].round(1), ELE[j].round(1))
+    print('headings', {n: round(heading(G[n] + 60)) for n in MARKS[:-1]})
+    if 'write' in sys.argv: write()
