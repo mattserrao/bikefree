@@ -83,6 +83,7 @@ async function useKit(kit) {
     if (q.get('skin')) k.skin = q.get('skin');
     await riders[kit].setKit?.(k);
   }
+  if (['cm', 'gender', 'hair', 'haircolor'].some((k) => q.has(k)) && kit !== 'pacer') riders[kit].setBody((await import('../js/kit/body.js')).bodyOf({ heightCm: +q.get('cm') || null, gender: q.get('gender'), hair: q.get('hair'), hairColor: q.get('haircolor') }));      // ([rider body] &cm=165&gender=female&hair=braid&haircolor=red)
   if (rider) scene.remove(rider.group);
   rider = riders[kit];
   rider.group.traverse((o) => { if (o.isMesh && !o.material.transparent) { o.castShadow = true; o.receiveShadow = true; } });
@@ -120,7 +121,7 @@ const paint = () => {
   for (const b of document.querySelectorAll('#postures button')) b.classList.toggle('on', b.dataset.v === S.posture);
   for (const b of document.querySelectorAll('#cams button')) b.classList.toggle('on', b.dataset.v === S.cam);
 };
-mkButtons('postures', ['auto', 'seated', 'standing', 'tuck'], 'posture', () => rider?.setPosture(S.posture === 'auto' ? null : S.posture));
+mkButtons('postures', ['auto', 'seated', 'standing', 'sprint', 'tuck'], 'posture', () => rider?.setPosture(S.posture === 'auto' ? null : S.posture));
 mkButtons('cams', Object.keys(CAMS), 'cam', () => {});
 for (const k of ['grade', 'power', 'ftp', 'cadence', 'speed']) {
   const el = document.getElementById(k), out = document.getElementById(k + 'V');

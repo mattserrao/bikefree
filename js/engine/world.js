@@ -76,7 +76,7 @@ export const LEVEL = { low: { samples: 0, shadow: 1024, dens: .3, far: 120, ever
 /** What a computer still too slow gives up, a step at a time (_ease): the costliest first. Each step holds what the ones before it did. */
 const EASE = [{}, { every: 4, far: .62, shadow: 2048 }, { every: 6, far: .5, shadow: 1536, reach: .62, dens: .7 }, { every: 6, far: .45, shadow: 1024, reach: .5, dens: .35, noAO: true }];
 /** The classic parts the engine draws itself (a mesh or a group whose name starts so is not shown). */
-const REPLACED = /^(Sky dome|Ground( |$)|Ground cover|Far terrain|Trees|Forest|Verge cards|Verge$|Meadow tufts|Scrub|Crags|Race day|Sea$|Lake mist|Weather|Clouds?\b|Peak clouds|Grass|Tufts|Route mesh|Road stub|Drifting|Sun beams|Mist|Dust|Contact shadow|Canopy|Leaf|Surf|Coast rocks|Sea stacks)/i;
+const REPLACED = /^(Sky dome|Ground( |$)|Ground cover|Far terrain|Trees|Forest|Verge cards|Verge$|Meadow tufts|Scrub|Crags|Race day|Running fans|Sea$|Lake mist|Weather|Clouds?\b|Peak clouds|Grass|Tufts|Route mesh|Road stub|Drifting|Sun beams|Mist|Dust|Contact shadow|Canopy|Leaf|Surf|Coast rocks|Sea stacks)/i;
 const _sky = new THREE.Color(), _glow = new THREE.Color(), _c3 = new THREE.Color();
 const drop = ['effects', 'grade', 'rocks', 'scrub', 'raceDay', 'farLand', 'coastRocks', 'shaderWarm', 'snowfield', 'look'];
 
@@ -249,7 +249,7 @@ export class EngineWorld extends World {
   /** [guanajuato, second round] (ENGINE_ROUTES "streak") what stands still streaks past as in the velodrome, but sooner: from 20 km/h, in full at 55 (streakAt) [night flair, 29 Dec 2026]: High only, the same switch ("Motion blur"), never with reduced motion. */
   _streak(dt) {
     if (this._lens0 == null) this._lens0 = this.qualityKey === 'high' && !MOBILE && !(typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches); if (!this._lens0) return;
-    const Z = this.pic.lens ||= { streak: 0, focus: 5, aper: 0, rider: new THREE.Vector4() }, v = this.source?.().speed || 0, k = streakAt(v), r = this.rider.group.position; Z.streak = this.view || this.gfx?.motionBlur === false || dt <= 0 || dt > .09 || this._fin ? 0 : Math.min(2.2, .025 / dt) * k; Z.rider.set(r.x, r.y, r.z, 1.15);
+    const Z = this.pic.lens ||= { streak: 0, focus: 5, aper: 0, rider: new THREE.Vector4() }, v = this.source?.().speed || 0, k = streakAt(v), r = this.rider.group.position; Z.streak = this.view || this.gfx?.motionBlur === false || dt <= 0 || dt > .09 || this._fin || this.winSwing?.on ? 0 : Math.min(2.2, .025 / dt) * k; Z.rider.set(r.x, r.y, r.z, 1.15);
   }
   _size() { const w = this.container.clientWidth || 1, h = this.container.clientHeight || 1, pr = this.renderer.getPixelRatio(); this.pic.setSize(w * pr, h * pr); }
   /** Before the first picture: every shader it needs built (js/world/toolbox/core/shader-gate.js), with the route's own models among them. Half a minute at the most. */

@@ -341,6 +341,18 @@ export const CLIPS = [
     stand(P, t, { sway: .008, headYawFn: (u) => 14 * Math.sin(TAU * u), lean: 1 });
     for (const s of [1, -1]) arm(P, s, P.at(BONE.PELVIS, [s * .16, .99, .0]), V(s * .9, .1, -.5));
   } },
+  // [fans and animation, 30 Dec 2026] out of the saddle on a steep hill: over the pedals, the hips and shoulders going from side to side (the bike itself stays upright: it has no bone of its own)
+  { name: 'cycle-stand', seconds: .95, stride: 2 * Math.PI * BIKE.wheelR * BIKE.gear, pose(P, t) {
+    const th = TAU * t, [, bby, bbz] = BIKE.bb, s = Math.sin(th);
+    P.set(BONE.CRANK, th, 0, 0); P.set(BONE.BIKE_FRONT, th * BIKE.gear, 0, 0); P.set(BONE.BIKE_REAR, th * BIKE.gear, 0, 0);
+    P.pelvis([.035 * s, 1.09 + .014 * Math.cos(2 * th), -.10], 18 * deg, 3 * deg * s, 4 * deg * s);
+    P.set(BONE.CHEST, 24 * deg, -4 * deg * s, -3 * deg * s); P.set(BONE.HEAD, -32 * deg, 2 * deg * s, 0);
+    for (const side of [1, -1]) {
+      const a = th + (side > 0 ? 0 : Math.PI), pedal = V(side * .12, bby + BIKE.crank * Math.cos(a), bbz + BIKE.crank * Math.sin(a)), psi = (4 + 16 * Math.sin(a)) * deg;
+      legs(P, side, ankleFrom(side * .12, pedal.z - BALL, psi, 0, true).add(V(0, pedal.y, 0)), psi);
+      arm(P, side, V(side * BIKE.bars[0], BIKE.bars[1], BIKE.bars[2]), V(side * .5, -.3, -.7));
+    }
+  } },
 ];
 export const CLIP = Object.fromEntries(CLIPS.map((c, i) => [c.name, i]));
 

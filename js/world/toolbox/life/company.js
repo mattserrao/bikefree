@@ -3,6 +3,8 @@
 // drifting a few metres; the others ride their own steady power, a share of your FTP, up and down the hills at the speed it gives. You catch
 // them or they pass you. One who is far enough ahead, or behind, to be out of sight comes back from the other side. Only arithmetic here: drawn by race-riders.js.
 
+import { cadenceFor, styleOf } from '../core/pedal.js';
+
 export const COMPANY = {
   own: [0, .62, .9, 0, .97, .54, 0],   // each one's share of your FTP (0: stays with you)
   aheadM: 260, behindM: 45,            // out of sight: gone from here…
@@ -53,8 +55,8 @@ export class Company {
     const out = [];
     for (const r of this.list) {
       const p = s + r.at - (r.share || r.gap > 0 ? 0 : backM * 1.3); if (r.share && !closed && (p < 0 || p > total)) continue;   // (before the start, past the end: nobody)
-      const v = !r.share ? r.v : running ? r.go : 0, pw = r.share ? r.share * ftp : 210;
-      out.push({ id: r.id, pos: closed ? wrap(p) : clamp(p, 0, total), x: r.x1, speed: v, cadence: v > 1 ? 84 + r.a : 0, grade: 0, power: pw, ftp: r.share ? ftp : 270, hue: r.hue, light: r.light, kit: r.kit });
+      const v = !r.share ? r.v : running ? r.go : 0, g = gradeAt(closed ? wrap(p) : clamp(p, 0, total)) || 0, pw = v > 8 && g < -4 ? 0 : r.share ? r.share * ftp : 210 + Math.max(0, g) * 6;   // (down a steep hill they let it roll)
+      out.push({ id: r.id, pos: closed ? wrap(p) : clamp(p, 0, total), x: r.x1, speed: v, cadence: v > 1 ? cadenceFor(r.style ||= styleOf(r.id), { v, grade: g, share: pw / (r.share ? ftp : 270) }) : 0, grade: g, power: pw, ftp: r.share ? ftp : 270, hue: r.hue, light: r.light, kit: r.kit });
     }
     return out;
   }

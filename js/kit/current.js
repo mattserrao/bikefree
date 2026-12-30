@@ -1,5 +1,5 @@
 // [rider kit, 13 Dec 2026] The kit the player's rider wears, shared by the app (which chooses it: js/app/kit-ui.js) and the
-// worlds (which dress the rider model in it: js/world/rider.js setKit). Resolved colours, not ids.
+// worlds (which dress the rider model in it: js/world/rider.js setKit). Resolved colours, not ids; with them his body (js/kit/body.js), as .body.
 const L = new Set();
 let current = null;
 

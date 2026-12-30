@@ -6,7 +6,8 @@
 //   const G = new GhostRider(world, { loadRider });   G.tick(dt, src, place, follow)   src: { pos, speed, cadence, kit } | null
 //   G.dispose()
 import * as THREE from '../../../../vendor/three.js';
-import { ROAD_WIDTH } from '../core/road-frame.js';
+import { ROAD_WIDTH, leanAlong, stepLean } from '../core/road-frame.js';
+const _l = { pos: new THREE.Vector3(), fwd: new THREE.Vector3(), flat: new THREE.Vector3() };
 
 export const GHOST = { lane: 0.22 - 1.3 / ROAD_WIDTH, opacity: 0.42, tint: '#bfe3ff' };
 const _o = { pos: new THREE.Vector3(), fwd: new THREE.Vector3(), flat: new THREE.Vector3() };
@@ -41,6 +42,7 @@ export class GhostRider {
     if (!this.sf) this.sf = p.fwd.clone(); else this.sf.lerp(p.fwd, Math.min(1, dt * 8)).normalize();
     this.crank += ((src.cadence || 0) / 60) * Math.PI * 2 * Math.min(dt, .1);
     g.visible = true;
+    { const lane = GHOST.lane; if (this.lt == null || (this.n = (this.n || 0) + 1) % 4 === 0) this.lt = leanAlong((s) => place(s, lane, _l), this.ps, src.speed || 0, { minS: 0 }); this.lean = stepLean(this.lean || 0, this.lt, Math.min(dt, .1)); this.model.setLean?.(this.lean); }   // [fans and animation]
     this.model.update(p.pos, this.sf, this.crank, src.speed || 0, Math.min(dt, .1), { grade: src.grade || 0, power: 0, ftp: 250, cadence: src.cadence || 0 });
     this._ghostly();
   }

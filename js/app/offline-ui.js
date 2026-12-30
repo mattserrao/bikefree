@@ -111,7 +111,8 @@ session.addEventListener('routeFinished', () => {
   if (world?._fin?.done) return go();
   session.addEventListener('finishViewDone', go);
   setTimeout(() => { if (!world?._coast && !world?._fin) go(); }, 1500);   // ([29 Dec 2026] no view playing — a finish somewhere else on the route: the summary now, not after its longest wait)
-  setTimeout(go, (fv.summaryDelayS ?? 6) * 1000);
+  const late = (n = 0) => { if (n < 10 && (world?.winSwing?.on || (world?.winSwing && world._fin && !world._fin.done))) setTimeout(() => late(n + 1), 700); else go(); };   // ([fans and animation] a win: the camera goes round to the salute first, then the view)
+  setTimeout(late, (fv.summaryDelayS ?? 6) * 1000);
 });
 // [workouts on routes, 14 Dec] a workout on a route ends with the workout (the route has no finish: it laps or turns back)
 session.addEventListener('workoutFinished', () => { if (session.mode === 'route' && session.workoutOnRoute) openSummary(`Workout complete — ${session.workout.name}`); });

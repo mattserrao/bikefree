@@ -8,6 +8,9 @@
 //
 // The app's World API, as js/world/endless-world.js has it.
 import * as THREE from '../../vendor/three.js';
+import { celebrate } from './toolbox/core/win-swing.js';
+import { rider as rideSpot } from './toolbox/core/ride-spot.js';
+import { turnCadence } from './toolbox/core/pedal.js';
 import { createRenderer, pixelRatioFor, QualityGovernor, teardownWorld, snapShadowBox } from './render-core.js';
 import { lockedChase, CAMERAS, CHASE, DEFAULT_CAMERA } from './pose.js';
 import { loadRider as roadRider, RIDER_RIM } from './rider.js';
@@ -118,7 +121,7 @@ export class VelodromeWorld {
   ringBell() { this.kit?.lapBoard.ring(); }
   setPath() {}
   setCourseMarks() {}
-  emote(name) { return this.rider?.emote?.(name) || false; }
+  emote(name, { win = false } = {}) { const ok = win ? celebrate(this, name) : this.rider?.emote?.(name) || false; if (ok) rideSpot.emote = { name, win, at: performance.now() }; return ok; }
   setPreload(on) { this._preload = !!on; }
   warmUp() { const p = this._preload; this._preload = false; try { this.renderOnce(); } finally { this._preload = p; } }
   get waitingForArea() { return false; }
@@ -177,7 +180,7 @@ export class VelodromeWorld {
     this.p = ((x % total) + total) % total;
     const out = this._pose ||= { pos: new THREE.Vector3(), fwd: new THREE.Vector3(), flat: new THREE.Vector3() };
     this._place(this.p, RIDER_LANE, out);
-    this.crank += ((src.cadence || 0) / 60) * Math.PI * 2 * dt;
+    this.crank += ((this._cad = turnCadence(this._cad, src.cadence, dt)) / 60) * Math.PI * 2 * dt;
     this.rider.update(out.pos, out.fwd, this.crank, src.speed || 0, Math.min(dt, .1), src);
     this._rideSpeed = src.speed || 0;
     this._lean = stepLean(this._lean || 0, this._leanAt(this.p, src.speed || 0), Math.min(dt, .1));
@@ -186,7 +189,7 @@ export class VelodromeWorld {
     this._updateGhost(dt);
     this._updateRace(dt);
     this._updateArena(dt, src);
-    { const D = this.director, A = D.mode ? D.aim(this.p * this.k, out.pos, src.speed || 0, Math.min(dt, .1)) : null; if (!A) this._updateCamera(out.pos, out.flat, out.fwd, dt); this._lens(A, src.speed || 0, dt, out); } this._updateLife();
+    { const D = this.director, A = D.mode ? D.aim(this.p * this.k, out.pos, src.speed || 0, Math.min(dt, .1)) : null; if (A) this.winSwing = null; else { this.winSwing?.before(this.camera); this._updateCamera(out.pos, out.flat, out.fwd, dt); this.winSwing?.after(this.camera, this.camTarget, out.pos, dt); } this._lens(A, src.speed || 0, dt, out); } this._updateLife();
     const rp = this.rider.group.position;
     const at = snapShadowBox(rp, this.sunDir, this.sun.shadow.camera.right, this.sun.shadow.mapSize.x, this._shadowAt ||= new THREE.Vector3());
     this._caveShade(rp); this.sun.position.copy(at).addScaledVector(this.sunDir, 60); this.sun.target.position.copy(at); this.sun.target.updateMatrixWorld();
@@ -198,7 +201,7 @@ export class VelodromeWorld {
    *  television's cameras the rest goes soft (js/engine/post.js). A: the director's focus, or null on the usual camera. */
   _lens(A, v, dt, out) {
     const Z = this.pic.lens; if (!Z) return; const k = Math.max(0, Math.min(1, (v - 10.5) / 6.2)), fast = k * k * (3 - 2 * k), off = this.gfx.motionBlur === false || this.slow || still(), jump = this.director.cut || this._wasTv !== !!A; this._wasTv = !!A;
-    Z.streak = off || jump || dt <= 0 || dt > .2 ? 0 : Math.min(2.2, .025 / dt) * (A ? Math.max(fast, .5 * Math.min(1, v / 6)) : fast); Z.aper = A && !this.slow ? A.aper : 0; Z.focus = A?.focus ?? 5; Z.rider.set(out.pos.x, out.pos.y, out.pos.z, 1.15); this.fast = off ? 0 : fast;
+    Z.streak = off || jump || this.winSwing?.on || dt <= 0 || dt > .2 ? 0 : Math.min(2.2, .025 / dt) * (A ? Math.max(fast, .5 * Math.min(1, v / 6)) : fast); Z.aper = A && !this.slow ? A.aper : 0; Z.focus = A?.focus ?? 5; Z.rider.set(out.pos.x, out.pos.y, out.pos.z, 1.15); this.fast = off ? 0 : fast;
   }
   /** The broadcast picture: who rides near you, drawn from under the boards, for the varnish to mirror (boards.js SELF). The boards are taken as flat where you are, square to the banking. */
   _reflect() {

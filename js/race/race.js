@@ -19,6 +19,7 @@ import { stepSpeed, resistForce, DEFAULTS, DRIVETRAIN_LOSS } from '../physics.js
 import { draftFor } from './draft.js';
 import { BIKE_M, WIDTH_M, LANE_MIN, LANE_MAX, laneX, nearestLane, blockerAhead, maxS, corridorClear, stepAcross, passingLane, resolve } from './lanes.js';
 import { seeded } from './field.js';
+import { turnCadence, cadenceFor, styleOf } from '../world/toolbox/core/pedal.js';
 
 export const RACE = {
   farM: 400,            // bots further than this from the user step once a second (physics and tactics both)
@@ -238,7 +239,7 @@ export class Race {
     if (r.finishT != null || this.phase !== 'race' || r.s < this.finishM) return;
     const over = r.v > 0.1 ? Math.min(h, (r.s - this.finishM) / r.v) : 0;   // (when in the last step it crossed)
     r.finishT = Math.max(0, this.raceT - over);
-    const place = this.riders.filter((x) => x.finishT != null).length;
+    const place = r.fin = this.riders.filter((x) => x.finishT != null).length, last = this.riders.reduce((t, x) => (x !== r && x.finishT != null && x.finishT <= r.finishT && x.finishT > t ? x.finishT : t), -1); r.close = last >= 0 && r.finishT - last < .35;      // (fin, close: how he takes it, life/rider-manners.js)
     if (place === 1) this._event('win', `${r.isUser ? 'You win' : `${r.name} wins`}`);
     if (r.isUser) this._event('finish', `You finish ${place}${place === 1 ? 'st' : place === 2 ? 'nd' : place === 3 ? 'rd' : 'th'}`);
   }
@@ -313,7 +314,7 @@ export class Race {
     const cp = this._cp(b, Math.min(1, Math.max(0, (b.s - this.startLineM) / (this.finishM - this.startLineM))));
     if (b.power > cp) b.wbal = Math.max(0, b.wbal - (b.power - cp) * h);
     else b.wbal = Math.min(b.wPrime, b.wbal + ((cp - b.power) / cp) * (b.wPrime / RACE.recoverS) * h);
-    b.cad = v > 0.5 && b.power > 15 ? Math.min(105, 78 + b.power / cp * 12) : 0;
+    b.cad = turnCadence(b.cad, b.power > 15 ? cadenceFor(b.style ||= styleOf(b.id), { v, grade: g, share: b.power / cp }) : 0, h);   // ([fans and animation] his own legs, and the hill's)
     this._finishLine(b, h);
   }
 

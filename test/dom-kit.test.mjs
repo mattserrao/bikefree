@@ -151,3 +151,9 @@ test('[1.29.0] the turntable: turns by itself, a drag takes it over, a throw die
   assert.equal(held, 1);
   const y3 = s.yaw; s.dispose(); ev('pointerdown', 0, 0, 2000); ev('pointermove', 90, 0, 2016); assert.equal(s.yaw, y3, 'closed: lets go');
 });
+
+test('[rider body] the Hair tab: a style shows the colours; kept with the profile and worn at once', async () => {
+  const click = (q) => $('kitGrid').querySelector(q).click(); $('hpEdit').click(); $('pdKit').click(); $('kitTabs').querySelector('[data-slot="hair"]').click();
+  assert.ok($('kitShow').hidden && $('kitGrid').querySelector('[data-hair=""]').classList.contains('on') && !$('kitGrid').querySelector('[data-hair-color]')); click('[data-hair="braid"]'); click('[data-hair-color="red"]');
+  assert.equal(profiles.active.hair, 'braid'); assert.equal(profiles.active.hairColor, 'red'); assert.equal(playerKit().body.hair, 'braid'); assert.equal(playerKit().body.color, '#9a3f1c'); click('[data-hair=""]'); assert.equal(playerKit().body.hair, ''); $('kitTabs').querySelector('[data-slot="jersey"]').click(); assert.ok(!$('kitShow').hidden); $('kitDlg').close();
+});
