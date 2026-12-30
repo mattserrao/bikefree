@@ -1,7 +1,7 @@
 // Where the fans stand between the big crowds: a few people at a bend, by a farm, at a lay-by with their camper; and here and there a wild corner, where the road is full of them until he comes.
 // [fans and animation, 30 Dec 2026] (from a review of our own: Cairo had fans beside a fiftieth of its road, Stelvio beside a fifteenth.) Works out places only; route-race.js makes them zones, fans.js the people.
 //
-//   scene.raceDay "groups": false none, or a number: how many for one of the usual (.5: half). Nothing where a route has no crowd of its own (the circuits: their people sit in the stands).
+//   scene.raceDay "groups": false none, or a number: how many for one of the usual (.5: half). Nothing where a route's own crowd list is empty (the circuits, Olympus, Pico de Águila: meant so), unless it asks with a number.
 import { randomSequence } from '../world/toolbox/core/random.js';
 
 export const SPOTS = { openM: 330, homesM: 215, climbM: 235, fallM: 430, keepM: 70, cornerEveryM: 5200, cornerM: 86, mostCorners: 14 };
@@ -20,7 +20,7 @@ export function fanSpots({ total, grade, turn, homes, ok, free, taken = [], k = 
   // then the few: each at the sharpest bend near where he is due
   for (let s = 170 + r() * 120, n = 0; s < total - 90;) {
     const g = grade(s), gap = (homes(s) ? SPOTS.homesM : g > 4 ? SPOTS.climbM : g < -3 ? SPOTS.fallM : SPOTS.openM) / k; let best = null; for (let u = s - 40; u <= s + 40; u += 16) { const len = 4 + r() * 9; if (u < 60 || clash(u, u + len) || !free(u, u + len)) continue; const e = side1(u + len / 2); if (!e) continue; const v = turn(u) + r() * 6; if (!best || v > best.v) best = { v, u, len, e }; }
-    if (best) { const camp = n++ % 4 === 2 && !homes(best.u) && ok(best.u + best.len / 2, best.e, true); out.push({ s: best.u, len: best.len, sides: [best.e], kind: camp ? 'camp' : 'group', climb: g >= 3 }); }
+    if (best) { const camp = ++n >= 3 && !homes(best.u) && ok(best.u + best.len / 2, best.e, true); if (camp) n = -1; out.push({ s: best.u, len: best.len, sides: [best.e], kind: camp ? 'camp' : 'group', climb: g >= 3 }); }
     s = (best ? best.u : s) + gap * (.65 + r() * .7); }
   return out.sort((p, q) => p.s - q.s);
 }
