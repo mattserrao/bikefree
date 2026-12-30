@@ -99,12 +99,12 @@ export function feltGrade(gradePct, hillFeelPct = HILL_FEEL_DEFAULT) {
 // ---------- Hill feel, up and down (PLAN 6.11) ----------
 //
 // Three stages between the road and the trainer, each run once per tick by the session:
-//   road grade → feltGrade (Hill feel) → shapeGrade (blended over distance, ≤ 1 %/s)
+//   road grade → feltGrade (Hill feel) → shapeGrade (blended over distance, ≤ 2 %/s)
 //     → SIM: sent as it is (the trainer's own flywheel carries the momentum)
 //     → ERG: momentumGrade (the bike's momentum takes the hill first) → ergTargetForBike (gear demand + descent floor)
 
-/** Most the felt grade changes per second (%/s), however sharp the road's change. */
-export const GRADE_RATE_PCT_S = 1;
+/** Most the felt grade changes per second (%/s), however sharp the road's change ([29 Dec 2026] was 1: the owner found the lag too high). */
+export const GRADE_RATE_PCT_S = 2;
 /** The felt grade blends toward the road's over a distance of GRADE_BLEND_M + GRADE_BLEND_S × speed (longer at speed). */
 export const GRADE_BLEND_M = 2;
 export const GRADE_BLEND_S = 1;
@@ -129,18 +129,18 @@ export function shapeGrade(cur, target, v, dt) {
  * first slows the bike, and the pedals take up the load as the bike gives up its speed. Modelled as a drivetrain
  * that picks up the hill's force in proportion to the share of the bike's speed it has lost: the speed it loses
  * builds at the unmet force / mass and the pedals' share of the force is mass × MOMENTUM_ACCEL × (speed lost /
- * speed), so the hill bites over τ = speed / MOMENTUM_ACCEL — ~5 s at 25 km/h, longer when you come in faster,
+ * speed), so the hill bites over τ = speed / MOMENTUM_ACCEL — ~2.7 s at 25 km/h, longer when you come in faster,
  * shorter as the bike slows on the climb (mass cancels: a heavier bike carries more momentum into a hill that
  * also pulls harder). The same holds at a crest (the load eases off as the bike picks up speed) and into a descent.
  */
-export const MOMENTUM_ACCEL = 1.3;     // m/s²: tuned so a 5–8 % hill entered at 25 km/h is at ~90 % in ~10 s (Hill feel 50 %)
+export const MOMENTUM_ACCEL = 2.6;     // m/s²: a 5–8 % hill entered at 25 km/h is at ~90 % in ~6 s (Hill feel 50 %; [29 Dec 2026] was 1.3, ~10 s)
 export const MOMENTUM_MIN_TAU_S = 0.8; // at a crawl the load still comes over the trainer's own response time
 
-/** One step of the grade the pedals feel in ERG: toward `target` (the shaped felt grade) over τ = v / MOMENTUM_ACCEL, ≤ 1 %/s. */
+/** One step of the grade the pedals feel in ERG: toward `target` (the shaped felt grade) over τ = v / MOMENTUM_ACCEL, ≤ 2 %/s. */
 export function momentumGrade(cur, target, v, dt) {
   if (cur == null || !Number.isFinite(cur)) return target;
   const tau = Math.max(MOMENTUM_MIN_TAU_S, Math.max(0, v || 0) / MOMENTUM_ACCEL);
-  const max = GRADE_RATE_PCT_S * dt;     // and, like the shaped grade, at most 1 %/s (the bike slowing fast on a wall)
+  const max = GRADE_RATE_PCT_S * dt;     // and, like the shaped grade, at most 2 %/s (the bike slowing fast on a wall)
   return cur + clamp((target - cur) * (1 - Math.exp(-dt / tau)), -max, max);
 }
 

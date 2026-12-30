@@ -25,19 +25,19 @@ async function hill({ kph = 25, gear = 12, grade = 6, sec = 60, settings = {}, s
 }
 const timeTo = (rows, w0, frac) => { const w1 = rows.at(-1).w; return rows.find((r) => r.w >= w0 + frac * (w1 - w0))?.t ?? Infinity; };
 
-test('a 6 % hill entered at 25 km/h comes to 90 % of its resistance in ~10 s, gently at first', async () => {
+test('a 6 % hill entered at 25 km/h comes to 90 % of its resistance in ~6 s, gently at first', async () => {
   const { w0, rows } = await hill({ kph: 25 });
   const t90 = timeTo(rows, w0, 0.9);
-  assert.ok(t90 >= 8.5 && t90 <= 12, `t90 ${t90} s`);
+  assert.ok(t90 >= 5 && t90 <= 7.5, `t90 ${t90} s`);
   const rise = rows.at(-1).w - w0;
   const at2 = rows.find((r) => r.t === 2).w;
-  assert.ok(at2 - w0 < 0.25 * rise, `after 2 s only ${at2 - w0} of ${rise} W`);
+  assert.ok(at2 - w0 < 0.4 * rise, `after 2 s only ${at2 - w0} of ${rise} W`);
   // the old fixed 3 s ease had ~half of it by 2 s (183 of 279 W); no one-second step over 60 W here
   for (let i = 4; i < rows.length; i++) assert.ok(rows[i].w - rows[i - 4].w <= 60, `step ${rows[i].w - rows[i - 4].w} W/s at ${rows[i].t}`);
   for (const k of [5, 8]) {
     const h = await hill({ kph: 25, grade: k });
     const t = timeTo(h.rows, h.w0, 0.9);
-    assert.ok(t >= 8 && t <= 12.5, `${k} %: t90 ${t} s`);
+    assert.ok(t >= 5 && t <= 8, `${k} %: t90 ${t} s`);
   }
 });
 
@@ -45,11 +45,11 @@ test('longer when the hill is entered faster, shorter when slower', async () => 
   const t15 = await hill({ kph: 15, gear: 7 }).then((h) => timeTo(h.rows, h.w0, 0.9));
   const t25 = await hill({ kph: 25, gear: 12 }).then((h) => timeTo(h.rows, h.w0, 0.9));
   const t35 = await hill({ kph: 35, gear: 16 }).then((h) => timeTo(h.rows, h.w0, 0.9));
-  assert.ok(t15 < t25 - 1.5 && t35 > t25 + 2, `15 km/h ${t15} s, 25 km/h ${t25} s, 35 km/h ${t35} s`);
-  assert.ok(t15 >= 5 && t35 <= 18, `${t15} ${t35}`);
+  assert.ok(t15 < t25 - 1 && t35 > t25 + 1.2, `15 km/h ${t15} s, 25 km/h ${t25} s, 35 km/h ${t35} s`);
+  assert.ok(t15 >= 3.5 && t35 <= 10, `${t15} ${t35}`);
 });
 
-test('the felt grade changes at most 1 %/s, ERG and SIM, and SIM gets the same shaping (no momentum)', async () => {
+test('the felt grade changes at most 2 %/s, ERG and SIM, and SIM gets the same shaping (no momentum)', async () => {
   for (const shiftMode of ['erg', 'sim']) {
     for (const hillFeel of [50, 100]) {
       const { rows } = await hill({ grade: 10, settings: { shiftMode, hillFeel } });
@@ -58,7 +58,7 @@ test('the felt grade changes at most 1 %/s, ERG and SIM, and SIM gets the same s
       assert.ok(Math.abs(rows.at(-1).felt - 10 * hillFeel / 100) < 0.05, 'gets there');
     }
   }
-  // SIM: the shaped grade alone (blend + 1 %/s) — ahead of ERG's momentum, and the grade sent follows it gradually
+  // SIM: the shaped grade alone (blend + 2 %/s) — ahead of ERG's momentum, and the grade sent follows it gradually
   const sim = await hill({ grade: 6, settings: { shiftMode: 'sim' } });
   const erg = await hill({ grade: 6 });
   const at = (h, t) => h.rows.find((r) => r.t === t).felt;
