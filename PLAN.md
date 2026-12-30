@@ -4913,6 +4913,7 @@ Second route of the list. One session, no subagents. Scripts: `tools/london/` (g
 - **Fans** (`js/engine/fans.js`, taken out of `race.js`): calm far off, turning as you come, wild as you pass, applause behind you; louder with your watts, on climbs and in the last kilometre; they answer an emote. Fists, jumps, shouts, cowbells, flags, signs, sticks, phones, banging on the boards, hands held out; friends arm in arm, children on shoulders, fan clubs, capes, one or two costumes a route, runners beside you on climbs without barriers. New bodies, hands and mouths. The same number of people as before.
 - **One kind of fan on every engine route:** eight city routes had the pavements' figures within 30 m. The older renderer's cards (phones, Classic) only get calm and lively.
 - M4 Air, High, 1080p, no cap, Alpe d'Huez: bend 7 at its fullest 15.15 → 15.53 ms, the finish 14.13 → 14.55 ms.
+- **Mended after a review of our own:** the fans shook, worse the longer the ride (their clock was multiplied by the loudness and by the rider's distance: ten minutes in, some 30 beats a second instead of 1.3). They have a clock of their own now (`uBeat`). No more grey-haired children.
 - **Not checked:** motion by eye on a real ride, a phone, a full race.
 
 ## v1.191.0 — speed streak and night glow, four routes *(branch `night-flair-test`, 29 Dec)*

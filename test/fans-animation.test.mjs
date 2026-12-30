@@ -42,3 +42,7 @@ test('the people themselves: within their triangles, every corner a number', () 
   for (const g of [...Array(SUITS).keys()].map((k) => suit(k)).concat(THINGS.map(thing), person(1, true, true), person(4, true, 'mild'))) { assert.ok(tris(g) > 1 && tris(g) < 5600, String(tris(g))); for (const a of Object.values(g.attributes)) assert.ok(a.array.every(Number.isFinite)); }
 });
 test('how loud, and what they answer', () => { assert.ok(loud({ power: 100, ftp: 250 }) < loud({ power: 320, ftp: 250 })); assert.ok(loud({ power: 900, ftp: 200, grade: 9 }, { finish: true }) <= 1.5); assert.equal(answerTo('wave'), 1); assert.equal(answerTo('armsUp'), 2); const seen = new Set(); for (let i = 0; i < 1000; i++) seen.add(pickDo(i / 1000)); assert.equal(seen.size, ALONE.length); });
+test('the crowd keeps its beat: no clock is multiplied by the loudness or by how far off the rider is', async () => {
+  const src = (await readFile(new URL('../js/engine/fans.js', import.meta.url), 'utf8')).match(/const POSE = [\s\S]*?`;/)[0]; const w = src.match(/, w = ([^,;]+)/)[1]; assert.ok(!/loud|\be\b/.test(w), w);
+  for (const m of src.matchAll(/(?:sin|cos)\(t[b]? \* ([^;]*?)\)/g)) assert.ok(!/loud|\be\b|mix\(/.test(m[1]), m[0]);
+});
