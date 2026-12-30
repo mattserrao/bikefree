@@ -1,6 +1,8 @@
 // Who is in the kit: a rider's size, shape and hair. [rider body, 30 Dec 2026] (owner: "allow a profile to set height", "gender", hair "length, style, color"; "keep this simple"; weight changes nothing)
 // Yours from your profile, the other riders' from their names; js/world/rider.js setBody wears it (the hair: js/world/rider-hair.js). Rider and bike are sized together, so the fit is always right.
 
+import { KIT_ITEMS } from './catalog.js';
+
 /** The height the rider's model stands for, cm, and how far a rider may be from it. */
 export const MODEL_CM = 178, SCALE = [.84, 1.14];
 export const HAIR_STYLES = [['', 'Under the helmet'], ['short', 'Short'], ['shoulder', 'Shoulder length'], ['ponytail', 'Ponytail'], ['braid', 'Braid']];
@@ -19,3 +21,6 @@ export function bodyFor(who, named = true) {
   const hair = woman ? (h < .36 ? 'ponytail' : h < .58 ? 'braid' : h < .78 ? 'shoulder' : h < .92 ? 'short' : '') : h < .52 ? 'short' : h < .60 ? 'shoulder' : h < .64 ? 'ponytail' : '', c = r(6);
   return { scale: scaleOf(cm), shape: woman ? 'woman' : 'man', hair, color: cssOf[c < .26 ? 'black' : c < .54 ? 'dark' : c < .76 ? 'brown' : c < .83 ? 'red' : c < .95 ? 'blonde' : 'grey'] };
 }
+const SKINS = KIT_ITEMS.filter((i) => i.slot === 'skin').map((i) => i.color);
+/** Another rider's skin tone where his kit is somebody else's (a team's): always the same for a name.        pure */
+export const skinFor = (who) => SKINS[Math.floor(hash(who, 7) * SKINS.length)];

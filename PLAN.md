@@ -4908,7 +4908,7 @@ Second route of the list. One session, no subagents. Scripts: `tools/london/` (g
 ## v1.194.0 — fans and animation *(branch `fans-animation-test`, 30 Dec)*
 
 *Fourth round (30 Dec, the rider's body; owner: height, gender and hair from the profile, "keep this simple", no weight):*
-- **Profile:** height and gender were asked for and unused; now the 3D rider has them, with two new fields, Hair (under the helmet, short, shoulder length, ponytail, braid) and Hair color (six). Man, Woman, Neutral, Prefer not to say; the last two and every older profile without a height keep the body there was.
+- **Profile:** height and gender were asked for and unused; now the 3D rider has them, and hair, chosen in the Rider kit screen's Hair tab (under the helmet, short, shoulder length, ponytail, braid; six colours) with the rider seen from behind. Under the velodrome's aero helmet long hair goes up. Teammates in your kit have their own skin. Man, Woman, Neutral, Prefer not to say; the last two and every older profile without a height keep the body there was.
 - **Height** sizes rider and bike together (178 cm is the model; 150 to 203 cm are the ends). **Shape:** the same model with its corners moved, so every kit, pose and level works on it.
 - **The other riders** have bodies too, always the same for the same name: men and women by their names, real heights, hair.
 

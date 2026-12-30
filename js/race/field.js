@@ -9,6 +9,7 @@
 //     cp: its threshold (baseW is ~90 % of it), wPrime: its anaerobic reserve (J) for attacks and the sprint.
 
 /** Difficulty → the field's average power as a share of your FTP. */
+import { skinFor } from '../kit/body.js';
 import { botKit } from '../kit/catalog.js';   // [rider kit] bots' outfits
 export const DIFFICULTY = {
   easy: { mult: 0.65, label: 'Easy' },
@@ -96,7 +97,7 @@ export function makeField({ size = 20, mode = 'ffa', difficulty = 'medium', ftp 
     teams[0].members.push('you');
     if (userTeam?.name) { teams[0].name = userTeam.name; teams[0].code = userTeam.code || teams[0].code; teams[0].mine = true; }
     if (userTeam?.kit?.jersey) { teams[0].kit = userTeam.kit; teams[0].css = userTeam.kit.jersey.a; }
-    for (const b of bots) { const t = teams[swap(slot.get(b))]; b.team = t.id; t.members.push(b.id); b.hue = t.hue; b.light = t.light; b.css = t.css; if (t.kit) b.kit = t.kit; }
+    for (const b of bots) { const t = teams[swap(slot.get(b))]; b.team = t.id; t.members.push(b.id); b.hue = t.hue; b.light = t.light; b.css = t.css; if (t.kit) b.kit = { ...t.kit, skin: skinFor(b.name) }; }      // (the team's kit, his own skin)
     for (const t of teams) {
       const mine = bots.filter((b) => b.team === t.id);
       if (!mine.length) continue;

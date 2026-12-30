@@ -28,8 +28,9 @@ export const disposeHair = () => { for (const g of Object.values(CACHE)) g.dispo
 
 export class RiderHair {
   constructor({ mesh, headPivot, shadow = true }) { this.material = new THREE.MeshStandardMaterial({ roughness: .46, vertexColors: true, side: THREE.DoubleSide }); this.o = null; this.parent = mesh; this.shadow = shadow; this.off = new THREE.Vector3(...NAPE).sub(headPivot); this.at = new THREE.Vector3(); this.e = new THREE.Euler(); this.m = new THREE.Matrix4(); this.sway = 0; this.style = ''; }
-  wear(style, css) {
-    this.style = STYLE[style] ? style : ''; this.material.color.set(css || '#3a2417'); if (!this.style) { if (this.o) this.o.visible = false; return; }
+  /** up: under a long aero helmet, whose tail lies where long hair would (rider.js setTrackBike): it goes up, and only the nape shows. */
+  wear(style, css, up = false) {
+    this.style = STYLE[style] ? (up ? 'short' : style) : ''; this.material.color.set(css || '#3a2417'); if (!this.style) { if (this.o) this.o.visible = false; return; }
     if (!this.o) { const o = this.o = new THREE.Mesh(hairGeometry(this.style), this.material); o.name = 'rider hair'; o.matrixAutoUpdate = false; o.castShadow = this.shadow; o.receiveShadow = true; o.frustumCulled = false; o.userData.engS = 1; this.parent.add(o); } this.o.geometry = hairGeometry(this.style); this.o.visible = true;
   }
   /** rotH: the head's turn, nb: where it sits on the neck; chest: how far his back is bent from the hoods' (rad, + lower); yaw: the head's turn to the side; up 0–1: out of the saddle. */

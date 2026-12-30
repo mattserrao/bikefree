@@ -1,7 +1,7 @@
 // Who is in the kit (js/kit/body.js), the body's shape (js/world/rider.js shapeBody) and hair (js/world/rider-hair.js). [rider body, 30 Dec 2026]
 import test from 'node:test'; import assert from 'node:assert/strict'; import { readFile } from 'node:fs/promises';
 import { bodyOf, bodyFor, scaleOf, HAIR_STYLES, HAIR_COLORS, SCALE } from '../js/kit/body.js';
-import { hairGeometry } from '../js/world/rider-hair.js'; import { shapeBody, PART_IDS } from '../js/world/rider.js'; import { Profiles, GENDERS, blankProfile } from '../js/profiles.js';
+import { hairGeometry } from '../js/world/rider-hair.js'; import { shapeBody, PART_IDS } from '../js/world/rider.js'; import { makeField } from '../js/race/field.js'; import { Profiles, GENDERS, blankProfile } from '../js/profiles.js';
 
 test('a profile as it was saved before keeps the rider as he was; weight changes nothing', () => {
   assert.deepEqual(bodyOf({ name: 'x', heightCm: null, weightKg: 80, gender: '' }), { ...bodyOf(null) }); const b = bodyOf({ heightCm: null, gender: '' }); assert.equal(b.scale, 1); assert.equal(b.shape, 'neutral'); assert.equal(b.hair, ''); assert.deepEqual(bodyOf({ heightCm: 170, weightKg: 50 }), bodyOf({ heightCm: 170, weightKg: 120 }));
@@ -20,3 +20,4 @@ test('the shapes: shoulders, waist and hips moved a few centimetres at most; bik
   for (const k of [1, -1]) { const O = shapeBody(P, part, k); let most = 0, wrist = 0, L = 0, R = 0; for (let i = 0; i < part.length; i++) { const d = Math.hypot(O[i * 3] - P[i * 3], O[i * 3 + 1] - P[i * 3 + 1], O[i * 3 + 2] - P[i * 3 + 2]); assert.ok(Number.isFinite(d)); if (!body.has(part[i])) { assert.equal(d, 0); continue; } most = Math.max(most, d); if (part[i] === PART_IDS.trunk) { if (Math.hypot(Math.abs(P[i * 3]) - .206, P[i * 3 + 1] - .968, P[i * 3 + 2] - .596) < .035) wrist = Math.max(wrist, d); L = Math.max(L, O[i * 3]); R = Math.min(R, O[i * 3]); } }
     assert.ok(most > .006 && most < .045, `${k}: ${most}`); assert.ok(wrist < .004, `wrist ${wrist}`); assert.ok(Math.abs(L + R) < .004); }
 });
+test('teammates ride in your kit, each with his own skin', () => { const f = makeField({ size: 40, mode: 'teams', ftp: 250, seed: 3, userTeam: { name: 'x', code: 'XXX', kit: { jersey: { a: '#fff' }, skin: '#5e3a26' } } }), T = f.bots.filter((b) => b.team === 0); assert.ok(T.length > 3 && T.every((b) => b.kit.jersey.a === '#fff')); assert.ok(new Set(T.map((b) => b.kit.skin)).size > 1); });
