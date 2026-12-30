@@ -11,6 +11,7 @@ import * as THREE from '../../vendor/three.js';
 import { celebrate } from './toolbox/core/win-swing.js';
 import { rider as rideSpot } from './toolbox/core/ride-spot.js';
 import { turnCadence } from './toolbox/core/pedal.js';
+import { SharpGuard, sharpRatio } from '../engine/sharp.js';
 import { createRenderer, pixelRatioFor, QualityGovernor, teardownWorld, snapShadowBox } from './render-core.js';
 import { lockedChase, CAMERAS, CHASE, DEFAULT_CAMERA } from './pose.js';
 import { loadRider as roadRider, RIDER_RIM } from './rider.js';
@@ -56,7 +57,7 @@ export class VelodromeWorld {
     this.qualityKey = ['low', 'balanced', 'high'].includes(opts.quality) ? opts.quality : MOBILE ? 'low' : 'balanced';
     this.startQuality = this.qualityKey;
     // [velodrome broadcast, 28 Dec 2026] the broadcast picture, a setting of its own for strong computers (js/app/pause-graphics.js): true reflections, a second spotlight with its shadow
-    this.asked = !!opts.broadcast; this.slow = false; this.tv = this.asked && this.qualityKey === 'high' && !MOBILE;
+    this.asked = !!opts.broadcast; this.slow = false; this.tv = this.asked && this.qualityKey === 'high' && !MOBILE; this.sharp = new SharpGuard(this.tv ? 1 : 1.35);      // (more pixels where the broadcast picture does not already use the time)
     this.weatherKey = 'clear'; this.timeKey = 'indoor';
     this.p = 0; this.crank = 0; this.running = false; this.source = null; this.pacerSource = null; this.ghostSource = null;
     this.gfx = {}; this.k = base.trackScale || 1; this.show = { ...SHOW.calm }; this.roar = 0; this.pics = 0;
@@ -91,7 +92,8 @@ export class VelodromeWorld {
 
     this._resize = () => {
       const w = container.clientWidth || 1, h = container.clientHeight || 1;
-      this.renderer.setPixelRatio(Math.min(pixelRatioFor(this.qualityKey, this.governor?.scale ?? 1, w, h), Math.sqrt((LEVEL[this.qualityKey].px * Math.max(1, this.governor?.scale ?? 1)) / (w * h))));
+      const sharp = this.sharp?.k > 1 && this.qualityKey === 'high' && !MOBILE && (this.governor?.scale ?? 1) === 1; this._sharpOn = sharp;
+      this.renderer.setPixelRatio(sharp ? sharpRatio(pixelRatioFor('high', 1, w, h), globalThis.window?.devicePixelRatio, this.sharp.k) : Math.min(pixelRatioFor(this.qualityKey, this.governor?.scale ?? 1, w, h), Math.sqrt((LEVEL[this.qualityKey].px * Math.max(1, this.governor?.scale ?? 1)) / (w * h))));
       this.renderer.setSize(w, h, false); this.pic.setSize(w * this.renderer.getPixelRatio(), h * this.renderer.getPixelRatio());
       this.camera.aspect = w / h; this.camera.updateProjectionMatrix();
       if (this._drewOnce && !this.disposed) this._draw();
@@ -169,7 +171,7 @@ export class VelodromeWorld {
     this._lastDraw = now; this._frames = (this._frames || 0) + 1;
     this.perf?.begin(now);
     const dt = Math.min(1, (now - this._last) / 1000); this._last = now;
-    this.governor?.sample(dt * 1000, dt, true); if (this.tv && !this.slow) this._watch(dt);
+    if (!this._preload && !(typeof document !== 'undefined' && document.hidden) && this.sharp.step(dt, this._sharpOn, 1 / (this.gfx?.fps || 60))) this._resize(); this.governor?.sample(dt * 1000, dt, true); if (this.tv && !this.slow) this._watch(dt);
     const src = this.source ? this.source() : { pos: 0, speed: 0, cadence: 0 };
     const total = this.route.total || LAP_M;
     // (the lap wraps: the follow works on the unwrapped distance, then wraps)
