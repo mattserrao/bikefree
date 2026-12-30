@@ -4905,6 +4905,11 @@ Second route of the list. One session, no subagents. Scripts: `tools/london/` (g
 - **New, off unless a scene asks:** `iceBreaks`, `groundMesh.abreast` (no land through the walls of steep stacked legs), `iceTongues[].fineM`, `crackK`, `bandK`, `raceDay.kom[].arch: false`. Black-nosed sheep, marmots, broken granite and a cattle grid in `tools/furka/street_kit.py`.
 - Review 22/30 before its fixes, own score 27/30 after them. **Left:** the falling ice stands out little from the wall behind it, the brook at km 4.9 looks a bit flat, 1.2 km without anything large in the ride check (it does not count the walls).
 
+## v1.190.0 — speed streak and night glow, four routes on trial *(branch `night-flair-test`, 29 Dec)*
+
+- **Speed streak** (`streak: true`, from the velodrome) on Tokyo, Chicago, Merzouga and Denali: from some 38 km/h, High only, under "Motion blur". Its shader is now built before the ride, so the first fast stretch does not wait for it (Guanajuato too).
+- **Night glow** (`nightGlow`, new) on Tokyo and Chicago: a wider halo round lamps, signs and windows, only where the surroundings are brighter than the point itself, so the darks stay dark. It follows dusk and night; by day it is 0.
+
 ## v1.189.0 — lighter woods *(branch `perf-woods-test`, 29 Dec)*
 
 - **Shadows:** a tree whose shadow cannot fall into the picture throws none (by the sun's direction).
