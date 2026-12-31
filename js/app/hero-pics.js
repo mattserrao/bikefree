@@ -5,7 +5,7 @@ export const BIG_PICS = new Set([
   'cartagena', 'castillo', 'chalten', 'chapmans', 'chicago', 'cocora', 'crownrange', 'dynjandi', 'flanders', 'ghisallo', 'giants', 'guanajuato',
   'haivan', 'hanoi', 'hardknott', 'hellsgate', 'hetchhetchy', 'hunza', 'icefields', 'jokulsarlon', 'kigali', 'km18', 'kotor', 'lasvegas',
   'lavaux', 'lofoten', 'london', 'machupicchu', 'madrid', 'mapileng', 'marrakech', 'masca', 'merzouga', 'meteora', 'monaco', 'monza',
-  'ninhbinh', 'paine', 'pghoakland', 'picodeaguila', 'rio', 'roubaix', 'sacalobra', 'santorini', 'shimanami', 'siena', 'silverton', 'sleepyhollow',
+  'ninhbinh', 'paine', 'pghoakland', 'philadelphia', 'picodeaguila', 'rio', 'roubaix', 'sacalobra', 'santorini', 'shimanami', 'siena', 'silverton', 'sleepyhollow',
   'snaefell', 'stelvio', 'timanfaya', 'tremola', 'trollstigen', 'uyuni', 'vallesagrado', 'venice', 'vik', 'wuling',
 ]);
 /** A route's picture as big as there is (`pic`: its menu picture, routes/places/<id>.webp). */

@@ -77,3 +77,9 @@ test('at the top he faces the city with both arms up; the crew keeps clear of hi
 
 test('the packing house stands over the road with room to ride; no face of a model without a direction (it would glare)', () => {
   const n = (a) => S.street.items.filter((q) => q.asset === a).length; assert.equal(n('pk_front') + n('pk_back'), 2); assert.equal(n('pk_bay'), 8); for (let i = 0; i < 5; i++) assert.equal(n(`mu_${i}`), 1); assert.ok(S.street.items.filter((q) => /^bd_/.test(q.asset)).length > 14); });
+
+test('the route menu and the home screen show its picture', async () => {
+  const { placeHero } = await import('../js/app/place-hero.js'), { bigPic } = await import('../js/app/hero-pics.js'), pic = placeHero({ key: 'builtin-park-philadelphia' });
+  assert.equal(pic, 'routes/places/philadelphia.webp'); assert.equal(bigPic(pic), 'routes/places/large/philadelphia.webp');
+  for (const f of [pic, bigPic(pic)]) assert.ok(readFileSync(new URL('../' + f, import.meta.url)).length > 20000, f);
+});
