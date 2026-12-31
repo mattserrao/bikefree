@@ -1,9 +1,10 @@
 """The market on 9th Street before dawn: stalls along the kerb under tin and canvas, each lit by its own bulbs; fires in steel drums; what lies about between them; bulbs on wires from house to house. A stall looks along -z (over the road), stands with its front at the kerb (z 0) and is laid by its middle. [philadelphia, 30 Dec 2026]"""
 from .forms import *
 from .bake import bake
-WARM, FIRE, COLD = '#ffcf9a', '#ff8a3a', '#dfeaff'
+WARM, FIRE, COLD = '#ffe0bc', '#ff8432', '#cfe0ff'
 ORANGE, LEMON, APPLE, GAPPLE, PEAR, TOM, PEP, YPEP, EGG, ONION, POT, CAB, LETT, CARROT = '#ee7f1a', '#f2cf2e', '#b3221f', '#86a83a', '#b8b04a', '#d4301e', '#2f7a34', '#e8b21e', '#3b2040', '#c98a3e', '#9a7448', '#9fbf7a', '#5f9a3a', '#e8782a'
-CANVAS = [('#2f5d46', '#e6ddc8'), ('#8a2c24', '#e6ddc8'), ('#b98a3a', '#b98a3a'), ('#3c4f63', '#d9d6cb'), ('#7d8486', '#7d8486'), ('#5a6a4a', '#5a6a4a')]
+CANVAS = [('#3a5046', '#a8a596'), ('#6a342e', '#a39c8c'), ('#7d6c4c', '#7d6c4c'), ('#3b4856', '#8f9290'), ('#6c7376', '#6c7376'), ('#525a48', '#525a48')]
+CARD, CARD2, CARD3 = '#b08a5a', '#9a7648', '#c09a6a'
 
 
 def tray(m, x0, x1, zf, yf, zb, yb, kind, far, col=ORANGE, r=.052, rows=None):
@@ -37,7 +38,7 @@ def tray(m, x0, x1, zf, yf, zb, yb, kind, far, col=ORANGE, r=.052, rows=None):
             cc = np.array([rgb(tint(c, .72)), rgb(tint(c, 1.15)), rgb(tint(c, .72))] * 5); m.add(Q, [N8(-sd + n * .6), n, N8(sd + n * .6)] * 5, cc, [v for j in range(4) for e in (0, 1) for v in (j * 3 + e, j * 3 + e + 3, j * 3 + e + 1, j * 3 + e + 1, j * 3 + e + 3, j * 3 + e + 4)] , 0, .24); t = o - d * .24 * s; m.quad(t, t - d * .09 - sd * .055 + n * .01, t - d * .06 + n * .012, t - d * .09 + sd * .055 + n * .01, tint(c, .8), both=True); m.ball(*(o + d * .17 * s + n * .035 + sd * .012), .008, '#141414', 4)
         for _ in range(16): p = P(U(.02, w - .02), U(.02, L - .02), .012); m.box(*p, .035, .025, .035, tint('#eef5f8', U(.85, 1.05)), yaw=U(0, 3))
     elif kind == 'heap':      # clams, nuts, olives, beans: small things
-        for _ in range(int(w * L * 250)): p = P(U(.02, w - .02), U(.02, L - .02), .012); cap(m, *p, r * U(.8, 1.15), tint(cols[m.R.integers(len(cols))], U(.75, 1.15)), up=n, n=4)
+        for _ in range(int(w * L * 170)): p = P(U(.02, w - .02), U(.02, L - .02), .012); cap(m, *p, r * U(.8, 1.15), tint(cols[m.R.integers(len(cols))], U(.75, 1.15)), up=n, n=4)
     elif kind == 'loaf':
         nx = max(2, int(w / .17)); ny = max(1, int(L / .30))
         for j in range(ny):
@@ -55,33 +56,56 @@ def crate(m, x, y, z, w=.52, h=.27, d=.36, yaw=0, far=False, fill=None, col=WOOD
             for i in range(nx):
                 for j in range(nz): cap(m, -w / 2 + .03 + (w - .06) * (i + .5) / nx, h - .03 + .02 * m.R.random(), -d / 2 + .03 + (d - .06) * (j + .5) / nz, r, tint(fill, .88 + .24 * m.R.random()))
     m.turned(f, x, z, yaw, y)
-def card(m, x, y, z, text, far, col='#f4efe0', ink='#b0201a', w=.30, h=.20):
+def card(m, x, y, z, text, far, col='#b99a6c', ink='#1c1714', w=.30, h=.20):
     m.quad((x + w / 2, y, z), (x - w / 2, y, z), (x - w / 2, y + h, z + .05), (x + w / 2, y + h, z + .05), col, both=True); far or write(m, text, x, y + h * .22, z - .012, h * .6, ink, most=w * .86)
-def canopy(m, W, far, cloth, yb=3.02, yf=2.62, zb=1.45, zf=-1.85, val=.24, stripes=True, sag=.07, kind='canvas'):
-    """canvas or tin over the stall, out over the edge of the road; snow lies on it"""
-    n = 2 if far else 10; a, b = cloth; Y = lambda t, x: yb + (yf - yb) * t - sag * math.sin(math.pi * t) * (.6 + .4 * math.sin(x * 3)); Z = lambda t: zb + (zf - zb) * t; T = (0, 1) if far else (0, .35, .7, 1)
+def canopy(m, W, far, cloth, yb=2.92, yf=2.56, zb=1.30, zf=-1.22, val=.22, stripes=True, sag=.10, kind='canvas'):
+    """old canvas or rusted tin over the stall, out over the road; patched, torn at its edge, snow on it"""
+    n = 2 if far else 10; a, b = cloth; U = m.R.uniform; Y = lambda t, x: yb + (yf - yb) * t - sag * math.sin(math.pi * t) * (.6 + .4 * math.sin(x * 3)); Z = lambda t: zb + (zf - zb) * t; T = (0, 1) if far else (0, .35, .7, 1)
     for i in range(n):
         x0, x1 = -W / 2 + W * i / n, -W / 2 + W * (i + 1) / n; c = a if i % 2 == 0 or not stripes else b
         for t0, t1 in zip(T, T[1:]):
-            A, B, C_, D = (x1, Y(t1, x1), Z(t1)), (x0, Y(t1, x0), Z(t1)), (x0, Y(t0, x0), Z(t0)), (x1, Y(t0, x1), Z(t0)); m.quad(A, B, C_, D, SNOW if t0 < .7 and kind != 'tin' else tint(c, 1.0)); m.quad(B, A, D, C_, tint(c, 1.05))
-        if not far: v = val * (.8 + .2 * (i % 2)); m.quad((x1, Y(1, x1) - v, zf - .01), (x0, Y(1, x0) - v, zf - .01), (x0, Y(1, x0), zf), (x1, Y(1, x1), zf), c, both=True)
-    far and m.quad((W / 2, yf - val, zf), (-W / 2, yf - val, zf), (-W / 2, yf, zf), (W / 2, yf, zf), a, both=True)
-    [m.rod((s * (W / 2 - .06), 0, 1.35), (s * (W / 2 - .06), yb, 1.35), .028, .028, 4, '#5e5a52') for s in (-1, 1)]; [m.rod((s * (W / 2 - .06), 0, .06), (s * (W / 2 - .06), yf + .16, .06), .028, .028, 4, '#5e5a52') for s in (-1, 1)]
+            A, B, C_, D = (x1, Y(t1, x1), Z(t1)), (x0, Y(t1, x0), Z(t1)), (x0, Y(t0, x0), Z(t0)), (x1, Y(t0, x1), Z(t0)); r = U(0, 1); e = '#7a4a34' if kind == 'tin' and r < .4 else tint(['#6f6a58', '#4c5458'][i % 2], 1) if not far and r < .13 else tint(c, U(.80, 1.08)); m.quad(A, B, C_, D, tint(SNOW, U(.78, .95)) if t0 < .7 else e); m.quad(B, A, D, C_, e)
+        if not far and U(0, 1) > .22: v = val * U(.35, 1.15); w = val * U(.35, 1.15); m.quad((x1, Y(1, x1) - v, zf - .01), (x0, Y(1, x0) - w, zf - .01), (x0, Y(1, x0), zf), (x1, Y(1, x1), zf), tint(c, .85), both=True)
+    far and m.quad((W / 2, yf - val * .7, zf), (-W / 2, yf - val * .7, zf), (-W / 2, yf, zf), (W / 2, yf, zf), a, both=True)
+    [m.rod((s * (W / 2 - .06) + U(-.04, .04), 0, 1.22), (s * (W / 2 - .06), yb, 1.22), .026, .026, 4, '#4e463c') for s in (-1, 1)]; [m.rod((s * (W / 2 - .06) + U(-.05, .05), 0, .06), (s * (W / 2 - .06), yf + .14, .06), .026, .026, 4, '#4e463c') for s in (-1, 1)]
+def carton(m, x, y, z, w=.46, h=.32, d=.36, yaw=0, far=False, open_=True, col=None, crush=0):
+    """a cardboard box, its flaps up, its corners soft"""
+    c = col or (CARD, CARD2, CARD3)[m.R.integers(3)]; U = m.R.uniform
+    def f():
+        if far: m.box(0, 0, 0, w, h, d, c); return
+        q = lambda sx, sy, sz: np.array((sx * w / 2 + U(-1, 1) * .02, sy * h * (1 - crush * U(.1, .8)) if sy else 0, sz * d / 2 + U(-1, 1) * .02)); lo = [q(a, 0, b) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))]; hi = [q(a, 1, b) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+        for i in range(4):
+            j = (i + 1) % 4; m.quad(lo[j], lo[i], hi[i], hi[j], tint(c, U(.88, 1.05)), both=open_); o = np.array(((0, 0, -1), (1, 0, 0), (0, 0, 1), (-1, 0, 0))[i], float)
+            if open_: e = o * U(.08, .17) + (0, U(-.10, .10), 0); m.quad(hi[j], hi[i], hi[i] + e, hi[j] + e, tint(c, U(.95, 1.15)), both=True)
+        if open_: m.quad(lo[0] + (0, h * .3, 0), lo[1] + (0, h * .3, 0), lo[2] + (0, h * .3, 0), lo[3] + (0, h * .3, 0), tint(c, .35), both=True)
+        else: m.quad(hi[1], hi[0], hi[3], hi[2], tint(c, 1.05)); p = (hi[0] + hi[1]) / 2; r = (hi[2] + hi[3]) / 2; m.quad(p + (.03, .004, 0), p + (-.03, .004, 0), r + (-.03, .004, 0), r + (.03, .004, 0), tint(CARD3, 1.2))
+        m.F(-w * .28, w * .22, h * .30, h * .55, -d / 2 - .026, tint(['#5a2a22', '#2a4a3a', '#2a3a5a'][m.R.integers(3)], .9))
+    m.turned(f, x, z, yaw, y)
 def bench(m, W, far, skirt='#4a5a48'):
-    """the stand itself: two tilted shelves on trestles, a cloth down its front"""
-    m.F(-W / 2 + .05, W / 2 - .05, .10, .50, .03, skirt); m.box(0, .46, .55, W - .1, .05, 1.0, WOOD2); [m.quad((s * (W / 2 - .05), .08, .03), (s * (W / 2 - .05), .08, 1.1), (s * (W / 2 - .05), .95, 1.1), (s * (W / 2 - .05), .50, .03), tint(skirt, .8), both=True) for s in (-1, 1)]; m.quad((-W / 2 + .05, .08, 1.12), (W / 2 - .05, .08, 1.12), (W / 2 - .05, 1.0, 1.12), (-W / 2 + .05, 1.0, 1.12), tint(skirt, .7), both=True)
+    """the stand itself: tilted shelves on trestles, odd planks and bits of cardboard nailed along its front, boxes pushed under it"""
+    U = m.R.uniform; m.box(0, .46, .55, W - .1, .05, 1.0, WOOD2)
+    if far: m.F(-W / 2 + .05, W / 2 - .05, .10, .50, .03, '#5a4a38')
+    else:
+        x = -W / 2 + .05
+        while x < W / 2 - .08:
+            w = min(U(.16, .55), W / 2 - .05 - x); k = U(0, 1)
+            if k > .16: m.quad((x + w - .012, .05 + U(0, .08), .03), (x, .05 + U(0, .08), .03), (x, .49, .035), (x + w - .012, .49, .035), tint(CARD if k > .74 else skirt if k > .52 else '#6a5038', U(.62, 1.0)))
+            x += w
+        for i in range(3): carton(m, -W * .32 + W * .32 * i, 0, .36, U(.35, .5), U(.22, .34), .34, U(-8, 8), False, open_=False)
+    [m.quad((s * (W / 2 - .05), .08, .03), (s * (W / 2 - .05), .08, 1.1), (s * (W / 2 - .05), .95, 1.1), (s * (W / 2 - .05), .50, .03), '#4a3c2e', both=True) for s in (-1, 1)]; m.quad((-W / 2 + .05, .08, 1.12), (W / 2 - .05, .08, 1.12), (W / 2 - .05, 1.0, 1.12), (-W / 2 + .05, 1.0, 1.12), '#3f342a', both=True)
 LAMPS = lambda W, y=2.12, z=.05: [(x, y, z) for x in (-W * .30, W * .30)]
 
 
 STALLS = {}
-def stall(name, W=2.5, cloth=0, seed=0, stripes=True, hang=None, board=None, signcol='#f2ead4', ink='#a8231c', kind='canvas', skirt='#4a5a48', light=WARM):
+def stall(name, W=2.5, cloth=0, seed=0, stripes=True, hang=None, board=None, signcol='#b9ad92', ink='#a8231c', kind='canvas', skirt='#4a5a48', light=WARM):
     def deco(fill):
-        @thing(f'mk_{name}', W, 1.5, 560, foot=1, glow=[4.6, '#ffdfbe', .20, 2.0])
+        @thing(f'mk_{name}', W, 1.5, 560, foot=1, glow=[4.2, '#e9e6e4', .13, 2.0])
         def f(far):
             m = V(1000 + seed); canopy(m, W + .25, far, CANVAS[cloth], stripes=stripes, kind=kind); bench(m, W, far, skirt); fill(m, W, far)
-            for x, y, z in LAMPS(W): bulb(m, x, y, z, far)
+            B = LAMPS(W)[seed % 2:] if seed % 3 == 0 else LAMPS(W)
+            for x, y, z in B: bulb(m, x, y, z, far, shade=seed % 2 == 0)
             if board: m.box(0, 2.16, -.04, W * .72, .34, .04, signcol); far or write(m, board, 0, 2.21, -.075, .24, ink, most=W * .62)
-            return bake(m, [(x, y - .02, z, 1.15, .22, light) for x, y, z in LAMPS(W)], size=1.2 if far else .46, reach=3.2, k=.92)
+            return bake(m, [(x, y - .02, z, 1.0, .20, light) for x, y, z in B], size=1.4 if far else .62, reach=3.0, k=.90)
         STALLS[f'mk_{name}'] = W; return fill
     return deco
 def rack(m, W, far, lower, upper, r=.052):
@@ -103,11 +127,11 @@ def _(m, W, far): rack(m, W, far, [('leaf', [CAB, '#b8cf96']), ('leaf', LETT), (
 @stall('roots', 2.5, 5, 5, stripes=False)
 def _(m, W, far): rack(m, W, far, [('ball', POT), ('ball', ONION), ('ball', '#8a3a3a')], [('ball', '#e6e0d2', .036), ('ball', POT), ('ball', '#d9b27a')]); strings(m, W, far, '#e8dfca', 4, .045); card(m, 0, .56, -.02, '10 LB 99¢', far, w=.40)
 # ---- the second: fish and meat
-@stall('fish', 2.8, 3, 6, board='FRESH FISH', ink='#1f4a7a', skirt='#c9d3d6', light='#ffe0b4')
+@stall('fish', 2.8, 3, 6, board='FRESH FISH', ink='#1f4a7a', skirt='#c9d3d6', light='#e8f0ff')
 def _(m, W, far): rack(m, W, far, [('fish', ['#8fa3ae', '#a9b8c0']), ('fish', ['#c97a6a', '#8fa3ae']), ('fish', ['#7f929c'])], [('fish', ['#9fb0b8']), ('heap', ['#8a8578', '#6f6a5e'], .030), ('fish', ['#b0675a', '#c98a78'])]); card(m, -.8, .56, -.02, '79¢ LB', far, ink='#1f4a7a'); card(m, .8, .56, -.02, '1.19', far, ink='#1f4a7a')
-@stall('shell', 2.4, 3, 7, stripes=False, board='CLAMS', ink='#1f4a7a', skirt='#b9c5c9', light='#ffe0b4')
+@stall('shell', 2.4, 3, 7, stripes=False, board='CLAMS', ink='#1f4a7a', skirt='#b9c5c9', light='#e8f0ff')
 def _(m, W, far): rack(m, W, far, [('heap', ['#9a9484', '#7a7466'], .032), ('heap', ['#2f3038', '#3f4048'], .028), ('heap', ['#c85a3a', '#b04a30'], .040)], [('fish', ['#8fa3ae']), ('heap', ['#d8c8a8', '#bfae8c'], .034)]); card(m, 0, .56, -.02, '1.25 DOZ', far, ink='#1f4a7a', w=.36)
-@stall('butcher', 2.6, 1, 8, stripes=False, board='MEATS', skirt='#e4ded2', light='#ffe0b4')
+@stall('butcher', 2.6, 1, 8, stripes=False, board='MEATS', skirt='#e4ded2', light='#e8f0ff')
 def _(m, W, far):
     rack(m, W, far, [('long', ['#9a3a34', '#a8483e'], .045), ('ball', ['#e8dcc6'], .044), ('long', ['#b05a4a'], .036)], [('long', ['#7a2a26'], .05), ('ball', ['#f0e6d2', '#d8b48c'], .042)])
     for i in range(3 if far else 9):      # what hangs on the rail: sausage in rings, salami, hams
@@ -135,7 +159,7 @@ def strings(m, W, far, c, n, r=.032):      # braids of garlic and peppers under 
 
 
 # ---- between the stalls
-@thing('mk_drum', reach=520, foot=1, glow=[8.0, FIRE, 1.25, 1.4])
+@thing('mk_drum', reach=520, foot=1, glow=[6.2, FIRE, .95, 1.4])
 def drum(far):
     """a fire in a steel drum, holes knocked in its side, planks standing in it"""
     m = V(1040); n = 8 if far else 16; m.lathe(0, 0, 0, [(.29, 0), (.29, .28), (.305, .30), (.29, .32), (.29, .58), (.305, .60), (.29, .62), (.29, .88)], n, '#5a4034'); m.lathe(0, .78, 0, [(.27, 0), (0, .02)], n, '#ff7a22', .95); far or m.lathe(0, .60, 0, [(.27, .28), (.27, .18)], n, '#ff9a3a', .8)
@@ -156,23 +180,53 @@ def bins(far): m = V(1044); [(m.lathe(x, 0, z, [(.22, 0), (.27, .62), (.28, .64)
 def bank(m, far, L=5.4, high=.10):
     """old snow in the gutter: a low soft bank that runs out at both ends"""
     n = 9 if far else 22; k = 3 if far else 7; U = m.R.uniform; X = np.linspace(-L / 2, L / 2, n); e = np.sin(np.linspace(0, math.pi, n)) ** .6; H = high * e * (.75 + .25 * np.sin(X * 2.1 + m.seed) + .12 * U(-1, 1, n)); D = .21 * (.25 + .75 * e) * (1 + .18 * np.sin(X * 3.3 + 1)); T = np.linspace(-1, 1, k)
-    P = np.array([[(x, h * (1 - t * t) - .004, d * t) for t in T] for x, h, d in zip(X, H, D)]); gx, gz = np.gradient(P, axis=0), np.gradient(P, axis=1); N = np.cross(gz, gx); N /= np.linalg.norm(N, axis=-1)[..., None] + 1e-9; N *= np.sign(N[..., 1:2] + 1e-9); C = np.array([rgb(tint('#dfe5ee', (.62 + .38 * (1 - abs(t))) * U(.94, 1.04))) for _ in X for t in T]); I = [v for i in range(n - 1) for j in range(k - 1) for v in (i * k + j, i * k + j + 1, (i + 1) * k + j, i * k + j + 1, (i + 1) * k + j + 1, (i + 1) * k + j)]
+    P = np.array([[(x, h * (1 - t * t) - .004, d * t) for t in T] for x, h, d in zip(X, H, D)]); gx, gz = np.gradient(P, axis=0), np.gradient(P, axis=1); N = np.cross(gz, gx); N /= np.linalg.norm(N, axis=-1)[..., None] + 1e-9; N *= np.sign(N[..., 1:2] + 1e-9); C = np.array([rgb(tint('#dbe4f0', (.60 + .38 * (1 - abs(t))) * U(.94, 1.04))) for _ in X for t in T]); I = [v for i in range(n - 1) for j in range(k - 1) for v in (i * k + j, i * k + j + 1, (i + 1) * k + j, i * k + j + 1, (i + 1) * k + j + 1, (i + 1) * k + j)]
     q = P.reshape(-1, 3); m.add(q, N.reshape(-1, 3), C, I if np.cross(q[I[1]] - q[I[0]], q[I[2]] - q[I[0]])[1] > 0 else [I[i + j] for i in range(0, len(I), 3) for j in (0, 2, 1)])
 @thing('mk_bank', reach=300, foot=0)
-def mbank(far): m = V(1050); bank(m, far, high=.075); return bake(m, [(x, 2.0, .3, 1.5, .5, '#fff0dc') for x in (-1.6, 1.6)], size=9, reach=5, k=1)
+def mbank(far): m = V(1050); bank(m, far, high=.075); return bake(m, [(x, 2.0, .3, 1.0, .5, '#dfe8fb') for x in (-1.6, 1.6)], size=9, reach=5, k=1, grit=.9)
 @thing('st_drift', reach=300, foot=0)
 def drift(far): m = V(1051); bank(m, far, 6.0, .13); return m
+# ---- what nobody has swept up
+L2 = [(-1.3, 2.1, -.5, 1.7, .5, '#f4ecdf'), (1.4, 2.1, -.5, 1.5, .5, '#f4ecdf'), (2.6, 1.2, -.3, .9, .4, FIRE)]
+def flat(m, x, z, w, d, yaw, col, y=.014):
+    """something flat on the wet stones, a corner of it lifted"""
+    a = math.radians(yaw); u, v = np.array((math.cos(a), 0, math.sin(a))) * w / 2, np.array((-math.sin(a), 0, math.cos(a))) * d / 2; o = np.array((x, y, z)); e = np.array((0, m.R.uniform(0, .05), 0)); m.quad(o + u - v, o - u - v, o - u + v + e, o + u + v, col, both=True)
+def scraps(m, W, D, n, far, y=.012):
+    U = m.R.uniform
+    for i in range(n // 4 if far else n): k = i % 6; x, z = U(-W / 2, W / 2), U(-D / 2, D / 2); flat(m, x, z, *[(.30, .22), (.14, .09), (.10, .08), (.36, .26), (.16, .05), (.09, .09)][k], U(0, 180), tint(['#6f6d64', '#42582f', '#66774a', '#7a5f40', '#8a6a44', '#8a4420'][k], U(.6, 1.05)), y + .002 * (i % 4))
+@thing('mk_box1', reach=380, foot=1)
+def box1(far):      # empty cartons thrown on a heap
+    m = V(1061); U = m.R.uniform; [carton(m, x, y, z, w, h, d, a, far, o, None, c) for x, y, z, w, h, d, a, o, c in ((-.55, 0, .12, .52, .36, .40, 12, 1, 0), (.02, 0, .20, .46, .30, .38, -20, 1, .3), (.58, 0, .08, .56, .40, .42, 34, 0, .1), (-.24, .34, .16, .44, .30, .36, -28, 1, .2), (.34, .30, .16, .50, .28, .34, 8, 1, .5), (.05, .62, .2, .42, .26, .32, 41, 1, .3))]; scraps(m, 2.3, .8, 12, far); return bake(m, L2, size=.6, reach=4)
+@thing('mk_box2', reach=380, foot=1)
+def box2(far):      # flattened cardboard, tied and leaning; two boxes gone soft in the wet
+    m = V(1062); U = m.R.uniform
+    for i in range(3 if far else 9): z = .16 + .035 * i; w, h = U(.55, .8), U(.6, .95); x = U(-.08, .08); m.quad((x + w / 2, 0, z - .10), (x - w / 2, 0, z - .10), (x - w / 2 + U(-.05, .05), h, z + .10), (x + w / 2, h * U(.85, 1), z + .10), tint((CARD, CARD2, CARD3)[i % 3], U(.75, 1.05)), both=True)
+    carton(m, .72, 0, .12, .5, .3, .4, 17, far, True, CARD2, .75); carton(m, -.74, 0, .16, .46, .34, .36, -14, far, True, CARD, .4); flat(m, .1, -.42, .9, .6, 12, tint(CARD2, .7)); scraps(m, 2.4, 1.0, 14, far); return bake(m, L2, size=.6, reach=4)
+@thing('mk_box3', reach=420, foot=1)
+def box3(far):      # a whole night's rubbish at a corner: cartons, sacks, broken crates, higher than a child
+    m = V(1063); U = m.R.uniform
+    for i in range(9 if far else 20): r = i / 20; x = U(-1.3, 1.3) * (1 - .45 * r); carton(m, x, .88 * r * (1 - abs(x) / 2.2), U(.0, .75), U(.38, .6), U(.25, .42), U(.3, .45), U(-60, 60), far, U(0, 1) < .7, None, U(0, .6))
+    for x, z in ((-1.0, -.05), (.9, -.12)): m.lathe(x, 0, z, [(.24, 0), (.30, .14), (.26, .36), (.10, .50), (.13, .56)], 6 if far else 10, '#54524c')
+    splinters(m, .1, -.2, 5, far); scraps(m, 3.2, 1.4, 22, far); return bake(m, L2, size=.7, reach=4)
+def splinters(m, x, z, n, far):
+    for i in range(2 if far else n): a = m.R.uniform(0, 6.28); L = m.R.uniform(.22, .30); u = np.array((math.cos(a), m.R.uniform(.05, .7), math.sin(a))) * L; o = np.array((x + m.R.uniform(-.5, .5), .05, z + m.R.uniform(-.2, .2))); s = np.array((-math.sin(a), 0, math.cos(a))) * .035; m.quad(o - s, o + s, o + s + u, o - s + u, tint(WOOD, m.R.uniform(.7, 1.05)), both=True)
+@thing('mk_crush', reach=360, foot=1)
+def crush(far): m = V(1064); crate(m, -.3, 0, .15, .52, .26, .36, 22, far, col='#6f543a'); m.turned(lambda: crate(m, 0, 0, 0, .52, .24, .36, 0, far, col='#7f6244'), .42, .10, -35, .02); splinters(m, .1, -.15, 12, far); m.box(-.95, 0, .35, .10, 1.05, .8, '#5f4a34', .15); scraps(m, 2.0, .8, 12, far); return bake(m, L2, size=.6, reach=4)
+for i in range(3):
+    @thing(f'mk_litter{i}', reach=260, foot=0)
+    def litter(far, i=i):      # trodden into the stones: paper, leaves, peel, a flattened box
+        m = V(1066 + i); scraps(m, 3.6, 1.1, (26, 34, 20)[i], far); flat(m, (-.6, .8, .2)[i], .1, .78, .55, (20, -35, 70)[i], tint(CARD2, .72), .010); i and flat(m, -1.1 * (-1) ** i, -.2, .55, .5, 40, tint(CARD, .62), .011); return bake(m, [(x, 2.4, .2, 1.5, .6, '#eef0f4') for x in (-1.2, 1.2)], size=9, reach=5, ao=False, grit=.25)
 @thing('mk_scale', reach=300, foot=1)
 def scale(far): m = V(1045); m.rod((0, 0, .3), (0, 2.0, .3), .03, .03, 4, '#4a4a48'); m.box(0, 1.98, .12, .05, .05, .5, '#4a4a48'); m.lathe(0, 1.48, -.02, [(.17, -.03), (.17, .03), (0, .035)], 8 if far else 16, '#e8e2d2', axis=(0, 0, -1)); far or [m.rod((0, 1.48, -.06), (.08, 1.58, -.06), .008, .004, 3, '#a8231c')]; [m.rod((s * .16, 1.06, -.02), (0, 1.30, -.02), .005, .005, 3, '#8a8a88') for s in (-1, 1)]; m.lathe(0, 1.0, -.02, [(.06, 0), (.18, .04), (.21, .08)], 7 if far else 14, '#b8bcbc', 0, .5); return bake(m, [(.3, 2.0, -.6, .75, .4, WARM)], size=.5, reach=4, k=1)
 @thing('mk_tarp', reach=620, glow=[5.0, WARM, .25, 3.6])
 def tarp(far):
     """a great canvas slung right across the street on ropes, bulbs under it: one rides through beneath"""
-    m = V(1047); W, L = 10.6, 5.2; n, k = (4, 2) if far else (16, 6); Y = lambda a, b: 4.75 - 1.0 * (1 - (2 * a - 1) ** 2) * .55 - .18 * math.sin(math.pi * b) - .10 * math.sin(7 * a + 3 * b)
+    m = V(1047); W, L = 8.9, 5.2; n, k = (4, 2) if far else (16, 6); Y = lambda a, b: 4.75 - 1.0 * (1 - (2 * a - 1) ** 2) * .55 - .18 * math.sin(math.pi * b) - .10 * math.sin(7 * a + 3 * b)
     for i in range(n):
-        for j in range(k): a, b, c, d = i / n, (i + 1) / n, j / k, (j + 1) / k; P = lambda u, v: (-W / 2 + W * u, Y(u, v), -L / 2 + L * v); C = '#a39a80' if (i // (1 if far else 4)) % 2 else '#8f8468'; m.quad(P(b, c), P(a, c), P(a, d), P(b, d), SNOW); m.quad(P(a, c), P(b, c), P(b, d), P(a, d), C)
-    [m.rod((s * W / 2, Y((s + 1) / 2, (q + 1) / 2), q * L / 2), (s * 5.95, 5.4, q * L / 2 * 1.1), .012, .012, 3, '#c8b890') for s in (-1, 1) for q in (-1, 1)]; B = [(x, 3.35 + .06 * abs(x), z) for x in (-2.9, 0, 2.9) for z in (-1.1, 1.1)]; [bulb(m, *b, far, wire=.55) for b in B]
+        for j in range(k): a, b, c, d = i / n, (i + 1) / n, j / k, (j + 1) / k; P = lambda u, v: (-W / 2 + W * u, Y(u, v), -L / 2 + L * v); C = '#6f6c60' if (i // (1 if far else 4)) % 2 else '#5b5a54'; m.quad(P(b, c), P(a, c), P(a, d), P(b, d), SNOW); m.quad(P(a, c), P(b, c), P(b, d), P(a, d), C)
+    [m.rod((s * W / 2, Y((s + 1) / 2, (q + 1) / 2), q * L / 2), (s * 4.88, 5.4, q * L / 2 * 1.1), .012, .012, 3, '#c8b890') for s in (-1, 1) for q in (-1, 1)]; B = [(x, 3.35 + .06 * abs(x), z) for x in (-2.9, 0, 2.9) for z in (-1.1, 1.1)]; [bulb(m, *b, far, wire=.55) for b in B]
     return bake(m, [(x, y, z, .95, .3, WARM) for x, y, z in B], size=2 if far else 1.0, reach=5, k=.9)
-@thing('mk_wire', reach=700, glow=[6.0, '#ffe2c4', .11, 4.6])
+@thing('mk_wire', reach=700, glow=[6.0, '#c9d8ff', .10, 4.6])
 def wire(far):
     """bare bulbs on a wire from house to house"""
-    m = V(1046); W = 11.8; P = [(-W / 2 + W * t, 5.35 - 2.6 * t * (1 - t), .05 * math.sin(9 * t)) for t in np.linspace(0, 1, 12)]; [m.rod(a, b, .012, .012, 3, '#17181a') for a, b in zip(P, P[1:])]; [bulb(m, p[0], p[1] - .13, p[2], far, shade=False, r=.07, wire=0) for p in P[1:-1]]; return m
+    m = V(1046); W = 9.75; P = [(-W / 2 + W * t, 5.35 - 2.6 * t * (1 - t), .05 * math.sin(9 * t)) for t in np.linspace(0, 1, 12)]; [m.rod(a, b, .012, .012, 3, '#17181a') for a, b in zip(P, P[1:])]; [bulb(m, p[0], p[1] - .13, p[2], far, shade=False, r=.07, wire=0) for p in P[1:-1]]; return m

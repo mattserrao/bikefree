@@ -23,11 +23,25 @@ def cut(V, N, C, K, I, P, size, reach):
     return np.array(V, float), np.array(N, float), np.array(C, float), np.array(K), np.array(done)
 
 
-def bake(m, lights, size=.4, reach=6.0, k=1.0, floor=0.0, ao=True, top=1.0, ground=True, extra=()):
+COLDSKY = np.array((.034, .066, .125))      # what a night full of snow gives everywhere
+def _h(i): v = np.sin(i @ np.array((127.1, 311.7, 74.7))) * 43758.5453; return v - np.floor(v)
+def noise(p):
+    """soft noise in three dimensions, 0 to 1"""
+    i = np.floor(p); f = p - i; f = f * f * (3 - 2 * f); o = 0
+    for a in (0, 1):
+        for b in (0, 1):
+            for c in (0, 1): o = o + _h(i + (a, b, c)) * (f[:, 0] if a else 1 - f[:, 0]) * (f[:, 1] if b else 1 - f[:, 1]) * (f[:, 2] if c else 1 - f[:, 2])
+    return o
+def soil(V, N, C, own, g, seed):
+    """years of soot, splashes at the foot, rain that has run down: colours go greyer and darker in clouds"""
+    p = V + seed * 3.7; a, b, c = noise(p * 1.3), noise(p * (5, 1.1, 5)), noise(p * 7.0); foot = np.exp(-np.maximum(0, V[:, 1]) / .38); d = np.clip(g * (.95 * np.clip(a - .30, 0, 1) + .55 * np.clip(b - .5, 0, 1) + .30 * c + .55 * foot * (.5 + .5 * a)), 0, .82)[:, None]
+    grey = (C @ np.array((.30, .55, .15)))[:, None] * np.array((.96, .92, .86)); return np.where(own[:, None], C, (C * (1 - .55 * d) + grey * .55 * d) * (1 - d))
+def bake(m, lights, size=.4, reach=6.0, k=1.0, floor=1.0, ao=True, top=1.0, ground=True, extra=(), grit=.62):
     import trimesh
     from trimesh.ray.ray_pyembree import RayMeshIntersector
     Q = np.array([l[:3] for l in lights], float).reshape(-1, 3); G = np.array([l[3] for l in lights], float); F = np.array([l[4] for l in lights], float); W = np.array([LIN(hexc(l[5])) for l in lights]).reshape(-1, 3)
     V, N, C, K, T = cut(m.V, m.N, m.C, m.K, m.I, Q, size, reach); N = N / (np.linalg.norm(N, axis=1)[:, None] + 1e-9); own = K[:, 0] > 0; dull = ~own[T[:, 0]]
+    if grit: C = soil(V, N, C, own, grit, m.seed)
     tv, tf = V.copy(), T[dull]; alb = LIN(C)
     if ground: a = 14; tv = np.r_[tv, [(-a, -.01, -a), (a, -.01, -a), (a, -.01, a), (-a, -.01, a)]]; o = len(V); tf = np.r_[tf, [(o, o + 2, o + 1), (o, o + 3, o + 2)]]
     for bx in extra: x0, x1, y0, y1, z0, z1 = bx; o = len(tv); tv = np.r_[tv, [(x, y, z) for y in (y0, y1) for x, z in ((x0, z0), (x1, z0), (x1, z1), (x0, z1))]]; tf = np.r_[tf, [(o + a, o + b, o + c) for a, b, c in ((0, 1, 5), (0, 5, 4), (1, 2, 6), (1, 6, 5), (2, 3, 7), (2, 7, 6), (3, 0, 4), (3, 4, 7), (4, 5, 6), (4, 6, 7), (0, 2, 1), (0, 3, 2))]]
@@ -48,6 +62,6 @@ def bake(m, lights, size=.4, reach=6.0, k=1.0, floor=0.0, ao=True, top=1.0, grou
         B[near] = (direct(loc[f] + fn[f] * .01, fn[f]) * fa[tri[f]])[inv]
         sw = np.bincount(np.arange(len(p)) // n, w); oc = np.bincount(ray // n, w[ray] * np.clip(1 - r / 1.1, 0, 1), len(V)) / sw; A = 1 - .72 * oc
         E += np.stack([np.bincount(ray // n, w[ray] * B[:, j], len(V)) / sw for j in range(3)], 1) * 1.15
-    E = E * k + floor; hi = E.max(1); t = np.clip(hi / .06, 0, 1)[:, None]; hue = E / (hi[:, None] + 1e-6); g = np.minimum(top, hi) / 1.15
+    E = E * k + floor * COLDSKY * (A * (.62 + .38 * N[:, 1]))[:, None]; hi = E.max(1); t = np.clip(hi / .03, 0, 1)[:, None]; hue = E / (hi[:, None] + 1e-6); g = np.minimum(top, hi) / 1.15
     over = np.maximum(1, hi / top)[:, None]; col = SRGB(alb * (1 - t + t * hue) * np.minimum(1.6, over) * (A[:, None] if ao else 1)); C = np.where(own[:, None], C, col); K = K.copy(); K[~own, 0] = np.round(255 * np.clip(np.maximum(g[~own], .006), 0, .92))
     m.V, m.N, m.C, m.K, m.I = list(V), list(N), list(C), [tuple(int(v) for v in q) for q in K], [int(i) for i in T.ravel()]; return m
