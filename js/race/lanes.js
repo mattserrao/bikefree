@@ -18,6 +18,13 @@ const EPS = 1e-6;
 export const laneX = (k) => k * LANE_M;
 export const nearestLane = (x) => Math.max(LANE_MIN, Math.min(LANE_MAX, Math.round(x / LANE_M)));
 
+/** [philadelphia, 31 Dec 2026] Which lanes there are at metre m where a scene has "narrows" ([{ fromM, toM, leftM, rightM }], m right of the road's middle; the user rides 1.54 m right of it): [first, last], or null for all of them. They come in `aheadM` before it. */
+export function lanesAt(narrows, m, aheadM = 45) {
+  let lo = LANE_MIN, hi = LANE_MAX, any = false;
+  for (const z of narrows || []) if (m > z.fromM - aheadM && m < z.toM) { any = true; lo = Math.max(lo, Math.min(0, Math.ceil((z.leftM + WIDTH_M / 2 - 1.54) / LANE_M))); hi = Math.min(hi, Math.max(0, Math.floor((z.rightM - WIDTH_M / 2 - 1.54) / LANE_M))); }
+  return any ? [lo, hi] : null;
+}
+
 /** Do a and b ({ s, x }) overlap? */
 export const overlaps = (a, b) => Math.abs(a.s - b.s) < BIKE_M - EPS && Math.abs(a.x - b.x) < WIDTH_M - EPS;
 
@@ -60,7 +67,7 @@ export function maxS(me, riders, want) {
  * alongside (within a bike's length and a bit) in the strip swept on the way over? (A lane change starts only when it is.)
  */
 export function corridorClear(me, riders, k, { aheadM = BIKE_M + 1.2, behindM = BIKE_M + 0.8 } = {}) {
-  if (k < LANE_MIN || k > LANE_MAX) return false;
+  if (k < (me.lim?.[0] ?? LANE_MIN) || k > (me.lim?.[1] ?? LANE_MAX)) return false;
   const tx = laneX(k), x0 = Math.min(me.x, tx) - WIDTH_M, x1 = Math.max(me.x, tx) + WIDTH_M;
   for (const o of riders) {
     if (o === me) continue;

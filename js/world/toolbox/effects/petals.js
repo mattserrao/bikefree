@@ -1,6 +1,6 @@
 // Toolbox effect: cherry petals on the wind. [japan, 16 Dec 2026] (owner: "all cherry blossom")
 //
-//   "petals": { zones: [{ fromM, toM, k }], colors: ['#f7d3dc', …], count }
+//   "petals": { zones: [{ fromM, toM, k }], colors: ['#f7d3dc', …], count, sizeK: how large lit flakes of snow are, 1 [philadelphia, 30 Dec 2026] }
 //
 // One instanced quad per petal in a 46 × 15 × 46 m box that travels with the camera: the box's edges wrap in the shader, so a
 // petal keeps its place in the world as you ride through it. Each falls, swings and turns over on its own. k (0–1) is how many of them show,
@@ -14,7 +14,7 @@ const BOX = [46, 15, 46];
 const FLAKE_V = `attribute vec4 aSeed; attribute vec3 aTint; uniform float uT, uK, uLight; uniform vec3 uCam; uniform sampler2D uSlMap; uniform vec4 uSlBox; uniform float uSlK; varying vec3 vC; varying float vA; varying vec2 vQ;
   void main() { vQ = position.xy * vec2(2., 2.8); vec3 B = vec3(34., 13., 34.); float a = aSeed.x * 6.283, w = .5 + aSeed.y * .7, big = step(.8, fract(aSeed.z * 7.13));
     vec3 p = aSeed.xyz * B + vec3(uT * .42, -uT * mix(.7 + aSeed.y * .45, 1.15, big), uT * .2) + vec3(sin(uT * w + a) * .55, 0., cos(uT * w * .8 + a * 2.) * .55), o = uCam + vec3(0., 2.6, 0.); p = mod(p - o + B * .5, B) - B * .5 + o;
-    float d = distance(p, uCam), r = mix(.017, .034, big) * (.8 + .4 * aSeed.y), least = d * .0019, g = max(r, least);
+    float d = distance(p, uCam), r = mix(.017, .034, big) * (.8 + .4 * aSeed.y) * FLAKE_K, least = d * .0019, g = max(r, least);
     vec4 mv = viewMatrix * vec4(p, 1.) + vec4(position.xy * vec2(1., 1.4) * g * 2., 0., 0.);
     vec2 u = (p.xz - uSlBox.xy) * uSlBox.zw; vec3 t = texture2D(uSlMap, u).rgb; vec3 lamp = t * t * 5. * uSlK;
     vA = step(aSeed.w, uK) * smoothstep(17., 12., length((p - o).xz)) * smoothstep(2.2, 4.2, d) * mix(.62, .9, big) * mix(1., r / g, .55);
@@ -51,7 +51,7 @@ export class Petals {
         #include <colorspace_fragment>
       }`,
     });
-    if (cfg.snow === 'lit') { this.material.vertexShader = FLAKE_V; this.material.fragmentShader = this.material.fragmentShader.replace('.85 * smoothstep(1., .3, rr)', 'smoothstep(1., .25, rr)').replace('vC * uLight', 'vC'); Object.assign(this.uniforms, lamps?.u || { uSlMap: { value: null }, uSlBox: { value: new THREE.Vector4(0, 0, 0, 0) }, uSlK: { value: 0 } }); }
+    if (cfg.snow === 'lit') { this.material.vertexShader = FLAKE_V.replace('FLAKE_K', (cfg.sizeK || 1).toFixed(2)); this.material.fragmentShader = this.material.fragmentShader.replace('.85 * smoothstep(1., .3, rr)', 'smoothstep(1., .25, rr)').replace('vC * uLight', 'vC'); Object.assign(this.uniforms, lamps?.u || { uSlMap: { value: null }, uSlBox: { value: new THREE.Vector4(0, 0, 0, 0) }, uSlK: { value: 0 } }); }
     this.mesh = new THREE.Mesh(g, this.material); this.mesh.name = 'Petals on the wind'; this.mesh.frustumCulled = false; this.mesh.renderOrder = 6; this.mesh.castShadow = false; this.mesh.visible = false;
     if (cfg.light) this.uniforms.uLight.value = cfg.light;
     parent.add(this.mesh);

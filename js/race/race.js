@@ -17,7 +17,7 @@
 // start line (the START arch), and the clock starts there.
 import { stepSpeed, resistForce, DEFAULTS, DRIVETRAIN_LOSS } from '../physics.js';
 import { draftFor } from './draft.js';
-import { BIKE_M, WIDTH_M, LANE_MIN, LANE_MAX, laneX, nearestLane, blockerAhead, maxS, corridorClear, stepAcross, passingLane, resolve } from './lanes.js';
+import { BIKE_M, WIDTH_M, LANE_MIN, LANE_MAX, laneX, nearestLane, blockerAhead, maxS, corridorClear, stepAcross, passingLane, resolve, lanesAt } from './lanes.js';
 import { seeded } from './field.js';
 import { turnCadence, cadenceFor, styleOf } from '../world/toolbox/core/pedal.js';
 
@@ -60,7 +60,8 @@ export class Race {
    * each bot's own mass and CdA go on top); user: { name, kg }.
    */
   constructor({ field, startLineM = 0, finishM = 10000, gradeAt = () => 0, params = DEFAULTS, user = {}, seed = 1, nudge = true,
-    checkpoints = [], gcGap = null, formK = 1, plan = 'protect' }) {
+    checkpoints = [], gcGap = null, formK = 1, plan = 'protect', narrows = null, courseM = null }) {
+    this.narrows = narrows; this.courseM = courseM || ((m) => m);      // ([philadelphia] where a street is too narrow for a bunch, in the route's own metres)
     this.field = field; this.mode = field.mode; this.difficulty = field.difficulty;
     this.startLineM = Math.max(0, startLineM); this.finishM = Math.max(this.startLineM + 100, finishM);
     this.gradeAt = (m) => finite(gradeAt(Math.max(0, m)));
@@ -321,6 +322,11 @@ export class Race {
   /** The riders round a bot: follow the wheel in its line (or pull out to pass it), or take a wheel going its speed. */
   _traffic(b, v, P, g) {
     const all = this.riders;
+    if (this.narrows) {      // ([philadelphia] into single file or two abreast before the street closes in; whoever finds no gap eases off for one)
+      b.lim = lanesAt(this.narrows, this.courseM(b.s)); const k = b.lim ? Math.max(b.lim[0], Math.min(b.lim[1], b.lane)) : b.lane;
+      if (k !== b.lane) { b.lane = k; b.backTo = null; b.passing = null; }
+      if (b.lim && (b.x < laneX(b.lim[0]) - .1 || b.x > laneX(b.lim[1]) + .1) && all.some((o) => o !== b && Math.abs(o.s - b.s) < BIKE_M + .3 && Math.abs(o.x - b.x) < WIDTH_M * 1.6 && (o.x - b.x) * (laneX(k) - b.x) > 0 && (o.s > b.s || (o.s === b.s && o.id < b.id)))) v *= .86;
+    }
     const goer = (r) => r.state === 'break' || r.state === 'attack';
     const look = 3 + b.v * 1.5;
     const blk = blockerAhead(b, all, look);

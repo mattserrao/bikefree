@@ -19,6 +19,8 @@
 export const ACHIEVEMENTS_FORMAT = 'bikefree-achievements-1';
 const R = 6371000, toRad = Math.PI / 180;
 
+const STOP_MS = 6000;      // (who has not moved for so long has stopped)
+
 export class AchievementTracker {
   /**
    * @param doc       the map's achievements file
@@ -77,7 +79,7 @@ export class AchievementTracker {
     const c = a.criteria, p = this.progressOf(a.id), unlocked = this.isUnlocked(a.id);
     if (c.type === 'distance') {
       const total = c.km * 1000;
-      const done = c.scope === 'ride' ? Math.max(p?.best || 0, this.rideM) : (p?.m || 0);
+      const done = c.scope === 'ride' ? Math.max(p?.best || 0, c.nonstop ? this.nonstopM || 0 : this.rideM) : (p?.m || 0);
       return { done: unlocked ? total : Math.min(total, done), total, unlocked };
     }
     const targets = this._targets(a);
@@ -177,20 +179,20 @@ export class AchievementTracker {
   /** Ridden `dm` more metres on the map → achievements newly unlocked. */
   onDistance(dm, at = Date.now()) {
     if (!(dm > 0)) return [];
-    this.rideM += dm;
+    this.rideM += dm; if (this._movedAt != null && at - this._movedAt > STOP_MS) this.nonstopM = 0; this._movedAt = at; this.nonstopM = (this.nonstopM || 0) + dm;      // ([philadelphia] metres since he last stood still)
     for (const a of this.defs) {
       if (a.criteria.type !== 'distance' || this.isUnlocked(a.id)) continue;
       if (a.criteria.scope === 'ride') {
         // (the best single ride: saved as it grows, a few times a km at most)
-        const best = this.progressOf(a.id)?.best || 0;
-        if (this.rideM - best >= 250 || this.rideM >= a.criteria.km * 1000) this._progress(a.id, (p) => (this.rideM > (p?.best || 0) ? { ...(p || {}), best: Math.round(this.rideM) } : null));
+        const best = this.progressOf(a.id)?.best || 0, rideM = a.criteria.nonstop ? this.nonstopM : this.rideM;
+        if (rideM - best >= 250 || rideM >= a.criteria.km * 1000) this._progress(a.id, (p) => (rideM > (p?.best || 0) ? { ...(p || {}), best: Math.round(rideM) } : null));
       } else this._progress(a.id, (p) => ({ ...(p || {}), m: Math.round(((p?.m || 0) + dm) * 10) / 10 }));
     }
     return this._unlock(at);
   }
 
   /** A new ride: the one-ride distance, points and segments start again. */
-  newRide() { this.rideM = 0; this.rideSets.clear(); this.base.clear(); }
+  newRide() { this.rideM = this.nonstopM = 0; this._movedAt = null; this.rideSets.clear(); this.base.clear(); }
 
   /** The achievements whose progress changed since the last call: [{ achievementId, progress, base }] (base: before this
    *  ride first changed it — js/data/ride-journal.js mergeProgress). */
@@ -213,7 +215,7 @@ export function validateAchievements(doc, segments = []) {
     if (c.scope != null && !['ride', 'total'].includes(c.scope)) errs.push(`${a.id}: scope ${c.scope}`);
     if (c.type === 'visit') for (const s of c.sets || []) { if (!doc.sets?.[s]?.length) errs.push(`${a.id}: no set ${s}`); }
     else if (c.type === 'segments') { for (const s of c.ids || []) if (segments.length && !segIds.has(s)) errs.push(`${a.id}: no segment ${s}`); if (c.maxS != null && !(c.maxS > 0)) errs.push(`${a.id}: maxS`); }
-    else if (c.type === 'distance') { if (!(c.km > 0)) errs.push(`${a.id}: km`); }
+    else if (c.type === 'distance') { if (!(c.km > 0)) errs.push(`${a.id}: km`); if (c.nonstop && c.scope !== 'ride') errs.push(`${a.id}: nonstop is for one ride`); }
     else errs.push(`${a.id}: criteria ${c.type}`);
   }
   return errs;

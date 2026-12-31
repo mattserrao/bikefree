@@ -228,6 +228,11 @@ export const KIT_ITEMS = [
   { id: 'jersey-burano', slot: 'jersey', name: 'Burano', how: 'Finish in St Mark’s Square in Venice', unlock: [{ type: 'achievement', ids: ['venice-stage'] }], a: '#e0405a', b: '#1f9fb0', p: '#f4c23a', pattern: 'hoops' },
   { id: 'socks-gondolier', slot: 'socks', name: 'Gondolier', how: 'Ride past the five great sights of Venice', unlock: [{ type: 'achievement', ids: ['venice-canalazzo'] }], color: '#c8282f' },
   { id: 'glasses-carnevale', slot: 'glasses', name: 'Carnival gold', how: 'Ride to Burano’s leaning tower and back over the lagoon', unlock: [{ type: 'achievement', ids: ['venice-laguna'] }], color: '#d9a82f' },
+  // [philadelphia, 30 Dec 2026] a cold morning's greys with one line of sunrise, a blue woolly hat; and (owner) a plain grey sweatsuit
+  { id: 'jersey-firstlight', slot: 'jersey', name: 'First light', how: 'Reach the top of the museum steps in Philadelphia', unlock: [{ type: 'achievement', ids: ['philadelphia-stage'] }], a: '#8b929a', b: '#3a424c', p: '#f5a04a', pattern: 'sash' },
+  { id: 'jersey-sweatshirt', slot: 'jersey', name: 'Grey hooded sweatshirt', how: 'Ride Philadelphia from the first street to the top of the steps without a stop', unlock: [{ type: 'achievement', ids: ['philadelphia-nonstop'] }], a: '#8c8f92', b: '#808386', pattern: 'plain', long: true, hood: true },
+  { id: 'shorts-sweatpants', slot: 'shorts', name: 'Grey sweatpants', how: 'Ride Philadelphia from the first street to the top of the steps without a stop', unlock: [{ type: 'achievement', ids: ['philadelphia-nonstop'] }], color: '#8c8f92', long: true },
+  { id: 'helmet-woolly', slot: 'helmet', name: 'Blue woolly hat', how: 'Catch the orange in the market of Philadelphia', unlock: [{ type: 'achievement', ids: ['philadelphia-orange'] }], color: '#234f96', woolly: true },
   // [guanajuato, 28 Dec 2026] marigold and night purple, a candle's gold
   { id: 'jersey-cempasuchil', slot: 'jersey', name: 'Marigold night', how: 'Finish a lap in the Plaza de la Paz in Guanajuato', unlock: [{ type: 'achievement', ids: ['guanajuato-stage'] }], a: '#4a2460', b: '#f0901c', p: '#d8327a', pattern: 'sash' },
   { id: 'glasses-ravine', slot: 'glasses', name: 'Lights of the ravine', how: 'Climb the Panorámica to the lookout over Guanajuato', unlock: [{ type: 'achievement', ids: ['guanajuato-lookout'] }], color: '#f0a83a' },
@@ -765,8 +770,8 @@ export function cleanChoice(choice = {}, unlocked = null) {
 export function resolveKit(choice) {
   const c = cleanChoice(choice), J = KIT_BY_ID[c.jersey], F = KIT_BY_ID[c.frame];
   const T = KIT_BY_ID[c.tape];
-  const S = KIT_BY_ID[c.shorts], W = KIT_BY_ID[c.wheels], H = KIT_BY_ID[c.helmet], storm = S.bolts || W.sparks || H?.wings ? { storm: { shorts: !!S.bolts, sparks: !!W.sparks, wings: !!H?.wings } } : {};   // ([olympus treatment] what is more than paint: js/world/rider-storm.js)
-  return { ...storm, jersey: { a: J.a, b: J.b, p: J.p || J.a, q: J.q || J.b, pattern: J.pattern || 'plain', ...(J.logo ? { logo: J.logo } : {}) }, shorts: KIT_BY_ID[c.shorts].color, frame: { a: F.a, b: F.b, design: F.design || 'plain' }, wheels: KIT_BY_ID[c.wheels].color, skin: KIT_BY_ID[c.skin].color,
+  const S = KIT_BY_ID[c.shorts], W = KIT_BY_ID[c.wheels], H = KIT_BY_ID[c.helmet], storm = S.bolts || W.sparks || H?.wings || H?.woolly || J.hood ? { storm: { shorts: !!S.bolts, sparks: !!W.sparks, wings: !!H?.wings, ...(H?.woolly ? { hat: H.color } : {}), ...(J.hood ? { hood: J.a } : {}) } } : {}, long = J.long || S.long ? { long: { arms: J.long ? J.a : null, legs: S.long ? S.color : null } } : {};   // ([olympus treatment] what is more than paint: js/world/rider-storm.js)
+  return { ...storm, ...long, jersey: { a: J.a, b: J.b, p: J.p || J.a, q: J.q || J.b, pattern: J.pattern || 'plain', ...(J.logo ? { logo: J.logo } : {}) }, shorts: KIT_BY_ID[c.shorts].color, frame: { a: F.a, b: F.b, design: F.design || 'plain' }, wheels: KIT_BY_ID[c.wheels].color, skin: KIT_BY_ID[c.skin].color,
     helmet: KIT_BY_ID[c.helmet]?.color ?? null, glasses: KIT_BY_ID[c.glasses]?.color ?? null, socks: KIT_BY_ID[c.socks]?.color ?? null,
     // ([1.3.0] the bike's shape and wheelset (js/world/rider.js: its variants), the tyres' walls, the tape, the gloves)
     bike: KIT_BY_ID[c.bike]?.shape || 'road', wheelset: KIT_BY_ID[c.wheelset]?.depth || 'mid', tyres: KIT_BY_ID[c.tyres]?.color ?? null,

@@ -4905,6 +4905,16 @@ Second route of the list. One session, no subagents. Scripts: `tools/london/` (g
 - **New, off unless a scene asks:** `iceBreaks`, `groundMesh.abreast` (no land through the walls of steep stacked legs), `iceTongues[].fineM`, `crackK`, `bandK`, `raceDay.kom[].arch: false`. Black-nosed sheep, marmots, broken granite and a cattle grid in `tools/furka/street_kit.py`.
 - Review 22/30 before its fixes, own score 27/30 after them. **Left:** the falling ice stands out little from the wall behind it, the brook at km 4.9 looks a bit flat, 1.2 km without anything large in the ride check (it does not count the walls).
 
+## v1.196.0 — Philadelphia, "First Light": a new route *(branch `treat-philadelphia-test`, PR #445, 31 Dec)*
+
+- Accepted by the owner on 31 Dec 2026, after three rounds. 18.2 km, 73 m of climbing: a winter morning in 1976. You start alone in the dark and the snow and finish with the whole city behind you.
+- A dark street of rowhouses; the market in four scenes by the light of its fires (very narrow, the bike weaves, an orange thrown to you); the old city with its newspaper press; the waterfront and the great bridge; mills under the elevated railway; a ride through a packing house; Girard Avenue waking, a trolley alongside, five boxing murals; a crew of dirt bikes and quads; rowers and Boathouse Row; sunrise on Fairmount Avenue with a band; Broad Street to City Hall; the Parkway narrowing to a path; up the museum steps, a turn to face the city, arms raised.
+- His choices: snow that clears and stops as the sun rises, the cheer goes on at the top, a first kid on a too-big bicycle, sides of beef, modern dirt bikes (the one exception to 1976). Nothing from any film by name, character, likeness, costume or music; the boxers, shops and marks are invented.
+- Built in `tools/philadelphia/` (`plan.py` holds the line; `was(m)` turns a metre of the first 20.1 km line into today's), models in `models/philadelphia/`. When houses change, run `tools/seen.mjs` again (the command is in `test/philadelphia-parts.test.mjs`).
+- **Unlockables:** grey sweatsuit with its hood down, blue woolly hat, jersey "First light".
+- **New, off unless asked:** `relay` (people and children who run and ride with you, more and more of them), `motoCrew`, `catches`, `glints`, `narrows`, mover `frame`, `finishView.emote`, `cityBlocks.kitLight` and `peopleLight`, `petals.sizeK`; in `routes.js` `ground.snowy.bare` and `even`.
+- Review agent 19/30 in the first round, own score 27/30 after its fixes; rounds two and three not reviewed. Download 3.0 MB zipped. M4 Air, High: mostly 9–13 ms a frame, the market about 16 in a larger window (rough, window hidden). **Not checked:** motion by eye, a full race, sound, a real phone.
+
 ## v1.195.0 — light routes spend their spare time on the picture *(branch `fidelity-budget-test`, 30 Dec)*
 
 - **Sharper picture** (`sharp`, `js/engine/sharp.js`): 100 % means at most 1920 × 1080's pixels, half of what a MacBook Air's screen has. Tokyo draws 1.2 times as many, London 1.4, Pittsburgh 1.15, the velodrome 1.35 (broadcast picture off). High only, only at 100 %; let go for the rest of the ride if frames come late for four seconds.

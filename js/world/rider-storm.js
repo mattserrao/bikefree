@@ -25,10 +25,45 @@ export const HELD = [[[.035, .72], [-.072, -.03], [.012, .10]], [[-.035, -.72], 
 
 const glow = (frag, uniforms, vert) => new THREE.ShaderMaterial({ uniforms, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false, vertexShader: vert, fragmentShader: frag });
 
+/** A knitted hat pulled over a helmet: ribs up its sides, a rolled brim, a bobble. w, h, l: half the helmet's width, its height, half its length; y 0 is its brim → { pos, col, idx }        pure */
+export function woolly(w, h, l, seg = 40, rows = 10) {
+  const pos = [], col = [], idx = [], ring = (y, k, c, rib) => { for (let i = 0; i <= seg; i++) { const a = i / seg * 6.28318, r = k * (1 + (rib ? .028 * Math.cos(a * 20) : .012 * Math.cos(a * 40))); pos.push(Math.sin(a) * w * r, y, Math.cos(a) * l * r); const v = c * (rib ? .86 + .14 * Math.cos(a * 20) : 1); col.push(v, v, v); } };
+  const P = [[-.010, 1.10, .82], [.0, 1.20, .92], [.030, 1.21, 1], [.052, 1.17, .92], [.056, 1.09, .74]]; for (const [y, k, c] of P) ring(y, k, c, false); for (let j = 0; j <= rows; j++) { const t = j / rows, k = Math.cos(t * 1.5) ** .62; ring(.056 + (h - .02) * Math.sin(t * 1.5708), 1.10 * k + .004, .84 + .16 * t, true); }
+  const n = P.length + rows + 1, S = seg + 1; for (let j = 0; j < n - 1; j++) for (let i = 0; i < seg; i++) { const a = j * S + i; idx.push(a, a + 1, a + S, a + S, a + 1, a + S + 1); }
+  const b = pos.length / 3, R = .036, y0 = .056 + h + .012; for (let j = 0; j <= 8; j++) for (let i = 0; i <= 12; i++) { const u = j / 8 * Math.PI, a = i / 12 * 6.28318, r = R * (1 + .10 * Math.sin(i * 2.3 + j * 4.1)); pos.push(Math.sin(u) * Math.sin(a) * r, y0 + Math.cos(u) * r, Math.sin(u) * Math.cos(a) * r); const c = .9 + .16 * Math.sin(i * 3.1 + j * 2.7); col.push(c, c, c); } for (let j = 0; j < 8; j++) for (let i = 0; i < 12; i++) { const a = b + j * 13 + i; idx.push(a, a + 13, a + 1, a + 1, a + 13, a + 14); }
+  return { pos, col, idx };
+}
+
+/** A sweatshirt's hood, down: a soft bag folded on the shoulders behind the neck, a thick collar round the neck, two cords. In the rest pose's own metres (three.js axes, z forward) → { pos, col, idx }        pure */
+export function hoodDown() {
+  const pos = [], col = [], idx = [], Z = [.04, .07, .10, .13, .16, .22, .25, .28, .31, .34, .40], Y = [1.323, 1.338, 1.349, 1.361, 1.371, 1.372, 1.373, 1.381, 1.391, 1.402, 1.402];
+  const back = (z) => { let i = 0; while (i < Z.length - 2 && z > Z[i + 1]) i++; const t = Math.min(1, Math.max(0, (z - Z[i]) / (Z[i + 1] - Z[i]))); return Y[i] + (Y[i + 1] - Y[i]) * t; };
+  const grid = (n, m, f) => { const b = pos.length / 3; for (let i = 0; i <= n; i++) for (let j = 0; j <= m; j++) { const [x, y, z, c] = f(i / n, j / m); pos.push(x, y, z); col.push(c, c, c); } for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const a = b + i * (m + 1) + j; idx.push(a, a + m + 1, a + 1, a + 1, a + m + 1, a + m + 2); } };
+  grid(16, 36, (r, q) => {      // the bag: rises to a fat rolled lip, sinks inside it; longer and softly pointed down the back
+    const a = q * 6.28318, c = Math.cos(a), s = Math.sin(a), long = c > 0 ? .165 - .02 * Math.abs(s) : .06, x = s * .128 * r * (1 + .03 * Math.sin(a * 5)), z = .272 - c * long * r;
+    const lip = r < .60 ? .026 + .040 * Math.sin(r / .60 * 1.5708) ** 2 : .066 * Math.sqrt(Math.max(0, 1 - ((r - .60) / .40) ** 2)), fold = .005 * Math.sin(a * 7 + r * 5) * r;
+    return [x, back(z) + .004 + lip + fold - .8 * x * x, z, r < .52 ? .30 + .9 * r : .94 + .06 * Math.sin(a * 7 + r * 5)]; });
+  const tube = (n, m, at, rad) => grid(n, m, (t, q) => { const [p, u, v, c] = at(t), a = q * 6.28318, k = Math.cos(a) * rad(t), l = Math.sin(a) * rad(t); return [p[0] + u[0] * k + v[0] * l, p[1] + u[1] * k + v[1] * l, p[2] + u[2] * k + v[2] * l, c]; });
+  const ax = [0, .5, .866], up = [0, .866, -.5];      // (the neck's own way, and across it)
+  tube(36, 10, (t) => { const a = t * 6.28318, s = Math.sin(a), c = Math.cos(a), o = [s, up[1] * c, up[2] * c]; return [[o[0] * .074, 1.352 + o[1] * .070, .338 + o[2] * .070], o, ax, .95 + .05 * Math.sin(a * 9)]; }, (t) => .020 + .006 * Math.cos(t * 6.28318));
+  for (const s of [-1, 1]) tube(6, 6, (t) => [[s * (.030 + .006 * t), 1.292 - (.10 + .02 * s) * t, .392 - .02 * t], [1, 0, 0], [0, 0, 1], 1.25], (t) => (t > .8 ? .0048 : .0032));
+  return { pos, col, idx };
+}
+
 export class StormKit {
-  constructor({ group, head, headPivot, helmetBox, hubs, radius }) { this.group = group; this.head = head; this.at = headPivot; this.box = helmetBox; this.hubs = hubs; this.radius = radius; this.own = []; this.t = 0; this.phase = null; this.still = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches; }
+  constructor({ group, head, headPivot, helmetBox, hubs, radius, chest = null, chestPivot = null }) { this.chest = chest; this.chestAt = chestPivot; this.group = group; this.head = head; this.at = headPivot; this.box = helmetBox; this.hubs = hubs; this.radius = radius; this.own = []; this.t = 0; this.phase = null; this.still = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches; }
   _add(parent, o) { o.userData.bake = false; parent.add(o); this.own.push(o); return o; }
-  wear({ wings = false, sparks = false } = {}) {
+  wear({ wings = false, sparks = false, hat = null, hood = null } = {}) {
+    if (hood && !this.hood && this.chest) {      // [philadelphia] a hood that lies on the shoulders, not up
+      const f = hoodDown(), g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(f.pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(f.col, 3)); g.setIndex(f.idx); g.computeVertexNormals();
+      this.hood = this._add(this.chest, new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .95, side: THREE.DoubleSide }))); this.hood.name = 'Hood, down'; this.hood.position.set(-this.chestAt[0], -this.chestAt[1], -this.chestAt[2]); this.hood.castShadow = true;
+    }
+    if (this.hood) { this.hood.visible = !!hood; if (hood) this.hood.material.color.set(hood).multiplyScalar(1.28); }
+    if (hat && !this.hat) {      // [philadelphia] a woolly hat over the helmet
+      const B = this.box, w = (B.max[0] - B.min[0]) / 2, l = (B.max[2] - B.min[2]) / 2, h = B.max[1] - B.min[1], f = woolly(w * .70, h * .66, l * .62), g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(f.pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(f.col, 3)); g.setIndex(f.idx); g.computeVertexNormals();
+      this.hat = this._add(this.head, new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .95, side: THREE.DoubleSide }))); this.hat.name = 'Woolly hat'; this.hat.position.set(-this.at[0], B.min[1] + h * .30 - this.at[1], (B.min[2] + B.max[2]) / 2 + l * .04 - this.at[2]); this.hat.rotation.x = -.10; this.hat.castShadow = true;
+    }
+    if (this.hat) { this.hat.visible = !!hat; if (hat) this.hat.material.color.set(hat); }
     if (wings && !this.wings) {
       const B = this.box, w = (B.max[0] - B.min[0]) / 2, y = B.min[1] + (B.max[1] - B.min[1]) * .52, z = B.min[2] + (B.max[2] - B.min[2]) * .46; this.wings = this._add(this.head, new THREE.Group()); this.wings.name = 'Helmet wings'; this.wings.position.set(-this.at[0], y - this.at[1], z - this.at[2]);
       const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .42, metalness: .15, side: THREE.DoubleSide, emissive: '#8a7448', emissiveIntensity: .45 });

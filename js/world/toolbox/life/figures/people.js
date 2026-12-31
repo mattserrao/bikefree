@@ -78,7 +78,7 @@ function clipTexture() {
 }
 
 // ---------------------------------------------------------------- geometry builder (indexed, skinned)
-class FigBuilder {
+export class FigBuilder {
   constructor() { this.p = []; this.n = []; this.c = []; this.s = []; this.m = []; this.i = []; this.st = { color: [1, 1, 1], mask: [0, 0, 0, 0], b0: 0, b1: 0, w: 1, sel: 0 }; }
   set(o) { if (o.color) { const c = new THREE.Color(o.color); o = { ...o, color: [c.r, c.g, c.b] }; } Object.assign(this.st, o); return this; }
   v(x, y, z, nx, ny, nz, st = this.st) {

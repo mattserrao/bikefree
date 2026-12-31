@@ -129,6 +129,7 @@ const CASES = {
   monza: { maxStep: 9, minRadius: 6, maxRate: 8.5, maxAccel: 1.8, maxShift: 7, maxLength: .012 },
   lasvegas: { maxStep: 9, minRadius: 6, maxRate: 8.5, maxAccel: 1.8, maxShift: 7, maxLength: .012 },
   chicago: { maxStep: 9, minRadius: 6, maxRate: 8.5, maxAccel: 1.8, maxShift: 6, maxLength: .01 },
+  philadelphia: { maxStep: 9, minRadius: 6, maxRate: 8.5, maxAccel: 1.8, maxShift: 7, maxLength: .012 },
   monaco: { maxStep: 9, minRadius: 6, maxRate: 8.5, maxAccel: 1.8, maxShift: 7, maxLength: .012 },
   paris: { maxStep: 6.5, minRadius: 6, maxRate: 7.5, maxAccel: 1.5, maxShift: 6, maxLength: .003 },
   // [peru-bolivia, 15 Dec]

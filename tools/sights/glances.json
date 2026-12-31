@@ -9567,5 +9567,65 @@
   {"name": "The two towers", "fromM": 14255, "toM": 14400, "lat": 41.889959, "lon": -87.624365, "topM": 118, "maxDeg": 10, "backM": 9, "liftM": 0.6, "wideDeg": 14, "easeM": 45},
   {"name": "The river by night", "fromM": 14650, "toM": 14745, "lat": 41.887659, "lon": -87.630446, "topM": 95, "maxDeg": 42, "backM": 5, "liftM": 2.6, "wideDeg": 4, "easeM": 30},
   {"name": "Buckingham Fountain", "fromM": 16500, "toM": 16800, "lat": 41.875801, "lon": -87.618983, "topM": 26, "maxDeg": 84, "backM": 6, "liftM": 3.6, "wideDeg": 4, "easeM": 34}
- ]
+ ],
+"philadelphia": [
+ {
+  "name": "The market",
+  "fromM": 289,
+  "toM": 990,
+  "upDeg": 5,
+  "camM": 1.62,
+  "backM": 0.4,
+  "wideDeg": 4,
+  "easeM": 70
+ },
+ {
+  "name": "The river",
+  "fromM": 3199,
+  "toM": 3432,
+  "lat": 39.951898,
+  "lon": -75.149109,
+  "maxDeg": 11,
+  "topM": 6,
+  "backM": 3,
+  "liftM": 0.7,
+  "wideDeg": 4,
+  "easeM": 55,
+  "outM": 45
+ },
+ {
+  "name": "The great bridge",
+  "fromM": 3447,
+  "toM": 3713,
+  "upDeg": 8,
+  "camM": 2.0,
+  "backM": 2.2,
+  "wideDeg": 10,
+  "easeM": 70
+ },
+ {
+  "name": "The freighter",
+  "fromM": 4138,
+  "toM": 4447,
+  "lat": 39.959431,
+  "lon": -75.147698,
+  "maxDeg": 12,
+  "topM": 14,
+  "backM": 3,
+  "liftM": 0.7,
+  "wideDeg": 4,
+  "easeM": 60,
+  "outM": 50
+ },
+ {
+  "name": "The Parkway",
+  "fromM": 17059,
+  "toM": 18064,
+  "upDeg": 1.5,
+  "camM": 1.95,
+  "backM": 1.6,
+  "wideDeg": -15,
+  "easeM": 120
+ }
+]
 }
