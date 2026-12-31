@@ -4909,6 +4909,7 @@ Second route of the list. One session, no subagents. Scripts: `tools/london/` (g
 
 - Riders: "the butt cheeks in this game are wild." Accepted by the owner on 31 Dec 2026. Hips about a tenth narrower, sitting on the saddle; a soft fold; matt shorts that no longer throw a highlight at a low sun; a centre seam and two panel lines (not on the loose sweatpants).
 - `js/world/rider-seat.js` moves the shared model's corners once as it loads and turns their normals; `models/rider.json` is unchanged. Every route, body, kit and the other riders follow. `tools/rider-preview.html?cam=seat` shows it. Not checked: motion by eye.
+- **Mended:** since v1.196.0 the velodrome's other riders could not be drawn: the sweatsuit had lengthened a line of the rider's shader that `js/world/velodrome/peloton.js` looks up word for word. `test/rider-body.test.mjs` now compares the two.
 
 ## v1.196.0 — Philadelphia, "First Light": a new route *(branch `treat-philadelphia-test`, PR #445, 31 Dec)*
 

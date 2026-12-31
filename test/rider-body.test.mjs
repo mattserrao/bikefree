@@ -30,3 +30,7 @@ test('[rider seat] the hips sit on the saddle: narrower, two halves, matt; nothi
   const N = new Int8Array([0, 0, -127, 0, 127, 0, -127, 0, 0]), at = (array) => ({ array }), g = { attributes: { position: at(new Float32Array([.01, 1.0, -.27, .1, 1.13, -.2, -.16, 1.0, -.1])), normal: at(N), aPart: at(new Uint8Array([PART_IDS.trunk, PART_IDS.trunk, PART_IDS.legL])) }, computeBoundingSphere() {} }; fitSeat(g, PART_IDS);
   for (let i = 0; i < 3; i++) assert.ok(Math.abs(Math.hypot(N[i * 3], N[i * 3 + 1], N[i * 3 + 2]) - 127) < 2); assert.ok(!/fwidth/.test(SEAT_GLSL.seams.split('if (bfShorts')[1]));
 });
+
+test('the velodrome finds the rider’s kit colours in his shader, word for word (else its other riders never draw: 31 Dec 2026)', async () => {
+  const { KIT } = await import('../js/world/velodrome/peloton.js'), src = await readFile(new URL('../js/world/rider.js', import.meta.url), 'utf8'); assert.equal(src.split(KIT).length, 2);
+});
