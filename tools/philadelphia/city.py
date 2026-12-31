@@ -53,7 +53,7 @@ def fronts(a, b, sd, kinds):
         n = R.choice([q for q in fit if q not in last] or fit); W = SIZE[n][0]; last = (last + [n])[-3:]; q = ma(a + W / 2); put(n, ax(a + W / 2, sd * front(a + W / 2, sd)), -AR * sd, height(q) + T_, m=q, paint=R.choice(BRICKS)); a += W + .02
 def free(m, sd, e=3.0): return not any(abs(am(m) - c) < 4.6 + e for c in CROSS) and not (sd < 0 and abs(m - ORANGE_M - 11) < 2.4) and not any(s == sd and -2.4 - e < am(m) - t < 7.4 + e for t, s in TRUCKS9)
 def between(m, sd, r):      # what stands where there is no room for a stall
-    a = R.choice(['mk_box1', 'mk_crates', 'mk_sacks', 'mk_box2', 'mk_crush', 'mk_bins'] if r > .75 else ['mk_box2', 'mk_box1']); beside(a, m, sd * (half(m, sd) + (.22 if r > .9 else .06)), turn=R.uniform(-8, 8), scale=1.0 if r > .75 else .8)
+    a = R.choice(['mk_box1', 'mk_crates', 'mk_sacks', 'mk_box2', 'mk_crush', 'mk_bins'] if r > .75 else ['mk_box2', 'mk_box1']); beside(a, m, sd * (half(m, sd) + (.22 if r > .9 else .06) + .42 * (a == 'mk_crush')), turn=R.uniform(-8, 8), scale=1.0 if r > .75 else .8)
 def stalls(a, b, sd, goods, share=1.0, early=(), fires=5, gap=.22):
     """at the kerb from a to b, metres of the street: a stall wherever the road leaves room for one, boxes and sacks where it does not"""
     m, end, last, k = ma(a), ma(b), None, R.randrange(3)
@@ -98,7 +98,7 @@ def lay_market():
     for i, (q, d, sd) in enumerate(FIRES): i % 6 == 2 and beside('mk_cat', q + 1.05, d + sd * .1, 'road', turn=20)
     m, e9 = ma(308), ma(930)
     while m < e9:      # boxes in the gutter against the stalls
-        sd = R.choice((-1, 1)); free(m, sd, .4) and not SQ0 < am(m) < SQ1 and beside(R.choice(['mk_box1', 'mk_box2', 'mk_crush', 'mk_box1', 'mk_box1']), m, sd * (half(m, sd) + (.42 if sd > 0 else -.06)), y=height(m) + .01, turn=R.uniform(-10, 10), scale=round(R.uniform(.70, .92), 2)); m += R.uniform(3.4, 7)
+        sd = R.choice((-1, 1)); free(m, sd, .4) and not SQ0 < am(m) < SQ1 and (lambda n: beside(n, m, sd * (half(m, sd) + (.42 + .30 * (n == 'mk_crush') if sd > 0 else -.06)), y=height(m) + .01, turn=R.uniform(-10, 10), scale=round(R.uniform(.70, .92), 2)))(R.choice(['mk_box1', 'mk_box2', 'mk_crush', 'mk_box1', 'mk_box1'])); m += R.uniform(3.4, 7)
     for m in np.arange(ma(306), e9, 3.1):      # litter over the stones
         for d in (R.uniform(-half(m, -1) + .5, 0), R.uniform(.4, half(m) - .5)): beside(f'mk_litter{R.randrange(3)}', m + R.uniform(-1, 1), d, 'road', y=height(m) + .012, turn=R.uniform(-25, 25), foot=False)
         for sd in (-1, 1): room(m, sd) > 2.6 and R.random() < .5 and beside(f'mk_litter{R.randrange(3)}', m, sd * (half(m, sd) + R.uniform(1.6, room(m, sd) - .7)), y=height(m) + T_ + .01, turn=R.uniform(-25, 25), foot=False)

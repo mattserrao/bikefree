@@ -21,7 +21,7 @@ def shop(n, W, floors, seed, name, words, cloth, trim, goods, depth=1.5, shut=Fa
     @thing(f'ms_{n}', W, 9, 900, foot=0, glow=[4.6, '#efe6da', .16, 1.6])
     def f(far):
         """a shop: an open lit room behind the front, goods on its shelves, a painted board over it, sash windows above"""
-        m = V(2000 + seed); g, fl = 3.45, 2.95; H = g + fl * (floors - 1) + .95; body(m, W, 9, H, far); a, b = -W / 2, W / 2; wx0, wx1 = a + .30, b - 1.35; T = TRIM[trim]
+        m = V(2000 + seed); m.lo = True; g, fl = 3.45, 2.95; H = g + fl * (floors - 1) + .95; body(m, W, 9, H, far); a, b = -W / 2, W / 2; wx0, wx1 = a + .30, b - 1.35; T = TRIM[trim]
         wall(m, a, b, g, H); m.box(a + .13, 0, -.05, .26, g, .2, T); m.box(b - .13, 0, -.05, .26, g, .2, T); m.box(wx1 + .1, 0, -.05, .2, g, .2, T); m.box(0, g - .12, -.10, W, .20, .34, tint(T, 1.1)); m.box(0, g + .08, -.12, W, .05, .30, SNOW)
         w = wx1 - wx0; R = m.R
         if shut:      # the roller is down: ribs, rust, bills pasted over each other

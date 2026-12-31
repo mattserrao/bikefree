@@ -9,6 +9,7 @@ CARD, CARD2, CARD3 = '#b08a5a', '#9a7648', '#c09a6a'
 
 def tray(m, x0, x1, zf, yf, zb, yb, kind, far, col=ORANGE, r=.052, rows=None):
     """an open crate tilted to the road, heaped with one kind of goods. zf, yf: its near lower edge; zb, yb: its far upper edge"""
+    lo = getattr(m, 'lo', False); r = r * (1.3 if lo else 1.06)      # (in a shop window goods are farther off: fewer, larger)
     w = x1 - x0; L = math.hypot(zb - zf, yb - yf); u = np.array((0, yb - yf, zb - zf)) / L; n = np.array((0, u[2], -u[1])); P = lambda a, b, h=0: np.array((x0 + a, yf, zf)) + u * b + n * h; q = lambda A, c, **k: m.quad(*A, c, **k)
     q((P(w, 0, -.10), P(0, 0, -.10), P(0, 0, .05), P(w, 0, .05)), WOOD); m.quad(P(0, 0, .05), P(0, L, .05), P(0, L, -.10), P(0, 0, -.10), tint(WOOD, .8), both=True); m.quad(P(w, 0, -.10), P(w, L, -.10), P(w, L, .05), P(w, 0, .05), tint(WOOD, .8), both=True)
     bed = {'ice': '#dfe9ee', 'green': '#4f7a34', 'straw': '#c8a860'}.get(kind if kind in ('ice',) else '', None); cols = col if isinstance(col, (list, tuple)) else [col]
@@ -38,7 +39,7 @@ def tray(m, x0, x1, zf, yf, zb, yb, kind, far, col=ORANGE, r=.052, rows=None):
             cc = np.array([rgb(tint(c, .72)), rgb(tint(c, 1.15)), rgb(tint(c, .72))] * 5); m.add(Q, [N8(-sd + n * .6), n, N8(sd + n * .6)] * 5, cc, [v for j in range(4) for e in (0, 1) for v in (j * 3 + e, j * 3 + e + 3, j * 3 + e + 1, j * 3 + e + 1, j * 3 + e + 3, j * 3 + e + 4)] , 0, .24); t = o - d * .24 * s; m.quad(t, t - d * .09 - sd * .055 + n * .01, t - d * .06 + n * .012, t - d * .09 + sd * .055 + n * .01, tint(c, .8), both=True); m.ball(*(o + d * .17 * s + n * .035 + sd * .012), .008, '#141414', 4)
         for _ in range(16): p = P(U(.02, w - .02), U(.02, L - .02), .012); m.box(*p, .035, .025, .035, tint('#eef5f8', U(.85, 1.05)), yaw=U(0, 3))
     elif kind == 'heap':      # clams, nuts, olives, beans: small things
-        for _ in range(int(w * L * 170)): p = P(U(.02, w - .02), U(.02, L - .02), .012); cap(m, *p, r * U(.8, 1.15), tint(cols[m.R.integers(len(cols))], U(.75, 1.15)), up=n, n=4)
+        for _ in range(int(w * L * (62 if lo else 128))): p = P(U(.02, w - .02), U(.02, L - .02), .012); cap(m, *p, r * U(.8, 1.15), tint(cols[m.R.integers(len(cols))], U(.75, 1.15)), up=n, n=4)
     elif kind == 'loaf':
         nx = max(2, int(w / .17)); ny = max(1, int(L / .30))
         for j in range(ny):
