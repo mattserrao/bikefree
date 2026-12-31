@@ -21,7 +21,8 @@ CORNERS = [(315, -2972, 0), (440, -2248, 900), (812, -20, 15), (1923, -203, 24),
            (1561, 2275, 400), (1061, 2298, 500), (479, 2390, 500), (-505, 2555, 300), (-966, 2486, 60), (-1092, 2506, 22), (-1097, 2655, 24), (-1904, 2790, 200), (-1990, 2813, 200),
            (-2118, 2834, 40), (-2146, 2932, 42), (-2300, 2915, 60), (-2322, 2872, 34), (-2209, 2689, 200), (-2133, 2500, 150), (-2127, 2440, 120), (-2141, 2350, 80), (-2095, 2238, 70), (-1787, 2181, 400), (-1667, 2147, 220), (-1544, 2077, 260), (-1405, 1947, 60),
            (-957, 1933, 900), (391, 1903, 16), (133, 397, 46), (8, 419, 90)]
-LAST = [(-905, 1257, 900), (*FOOT, 900), (*TOP, 300), (TOP[0] - 6, TOP[1] + 6, 0)]      # the ride goes on 8 m past the last step: there the top is level
+LAST = [(-905, 1257, 900), (*FOOT, 900), (*TOP, 300), (TOP[0] - 14, TOP[1] + 14, 0)]      # the ride goes on 20 m past the last step (the game stops it 9 m short of that): there the top is level
+LAG = 11.0      # the game's heights come so many metres after their places at the end of the ride (measured in ridden.json)
 
 
 def _fillet(P):
@@ -68,8 +69,8 @@ KNOTS = [(0, 6.2), (900, 8.0), (FITZWATER, 10.3), (2400, 10.8), (CHESTNUT, 9.8),
          (12500, 29.0), (12950, 23.4), (BREWERY - 20, 21.0), (KELLY - 30, 6.4), (KELLY + 90, 5.2), (14100, 5.0), (BOATS + 300, 5.4), (SEDGLEY + 60, 7.4), (FAIRMOUNT, 12.6), (15450, 21.0), (15800, 25.4), (CREST, 27.0), (16500, 24.4), (BROAD2, 21.0), (17300, 16.6), (17800, 13.6), (HALLIN - 60, 12.0), (HALLOUT, 11.4), (LOGANIN, 8.9), (LOGANOUT, 8.7), (OVAL - 330, 9.4), (OVAL - 120, 12.0)]
 def _ele():
     k = KNOTS + [(RAMP0 - 90, PLAZA - .5), (RAMP0 - 30, PLAZA), (RAMP0, PLAZA)]; m, h = np.array(k, float).T; assert np.all(np.diff(m) > 0), [(i, k[i]) for i in np.flatnonzero(np.diff(m) <= 0)]
-    e = gaussian_filter1d(np.interp(S, m, h), 22, mode='nearest'); e[S > RAMP0 - 40] = np.minimum(e[S > RAMP0 - 40], PLAZA); e = gaussian_filter1d(e, 4, mode='nearest')
-    span = END - RAMP0; ease = 13.0; g = (SUMMIT - PLAZA) / (span - ease); t = np.clip(S - RAMP0, 0, span); f = np.interp(t, [0, ease, span - ease, span], [0, g, g, 0]); return e + np.r_[0, np.cumsum((f[1:] + f[:-1]) / 2 * np.diff(S))]
+    e = gaussian_filter1d(np.interp(S, m, h), 22, mode='nearest'); e[S > RAMP0 - 60] = np.minimum(e[S > RAMP0 - 60], PLAZA); e = gaussian_filter1d(e, 4, mode='nearest')
+    r0 = RAMP0 - LAG; span = LASTSTEP + 1 - RAMP0; ease = 13.0; g = (SUMMIT - PLAZA) / (span - ease); t = np.clip(S - r0, 0, span); f = np.interp(t, [0, ease, span - ease, span], [0, g, g, 0]); return e + np.r_[0, np.cumsum((f[1:] + f[:-1]) / 2 * np.diff(S))]
 ELE = _ele(); height = lambda m: float(np.interp(m, S, ELE))
 km = lambda m: round(m * RIDE / 1000, 2)
 

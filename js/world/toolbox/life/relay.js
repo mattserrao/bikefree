@@ -2,7 +2,7 @@
 //
 //   scene "relay": { "count": [[metre, how many are with him], …], "lat": [[metre, nearest, farthest]: m from the road's middle, on both sides], "half": [[metre, half the carriageway]], "mid": [[metre, where the gap for the rider lies, m right of the road's middle]], "bikes": [[metre, share on bicycles 0–1]], "kids": [[metre, share of children]], "kerbM": .15 (the pavement's height),
 //     "toM": nobody starts past it, "raceLat": 4.4 (how far out they keep when others ride there), "look": randomLook's options, "aheadM": 46 (how far ahead of him the farthest run),
-//     "steps": { "fromM", "toM", "n", "ramp": half the width of the ramp between them }: they climb real steps beside a ridden ramp, "top": { "m", "latM", "deepM": how many gather there, "count" },
+//     "steps": { "fromM", "y0": their foot, m above the sea, "at": [[metre, height over it], …] each tread, "ramp": half the width of the ramp between them }: they climb real steps beside a ridden ramp, "top": { "m", "latM", "deepM": how many gather there, "count" },
 //     "first": { "stretches": [[from, to], …], "lat": -2.3, "lead": 7, "hat", "coat", "legs", "skin", "h": .68 } one child on a bicycle that is too big, there again on every stretch }
 //   const R = new Relay(parent, cfg, { frameAt: (m) → { x, y, z, fx, fz, rx, rz }, uTime, low, quality, at: () → the ride's metre, others: () → how many ride near him })      R.tick(dt, camera) · R.people (what takes the street's lamp light) · R.dispose()
 // Nobody runs faster than he can (a child 5.4 m/s): at speed the runners fall back past the rider and the next are already off, and the bicycles stay. Where he stands they stand and jump. Nobody comes nearer the road's middle than "lat" says. All of it follows from the rider's own metre and pace. Silent.
@@ -23,11 +23,11 @@ export function paceOf(r, s, v0, dt, front = null, room = 1.15) {
   if (front) { const gap = front.m - r.m; if (gap < room * 2) want = Math.min(want, front.v + (gap - room) * 1.2); }
   want = cl(want, 0, r.most); return r.v + cl(want - r.v, -4.5 * dt, (r.bike ? 2.6 : 3.4) * dt);
 }
-/** How high a step is at metre m of real steps beside a ramp: 0–1 of the whole rise        pure */
-export const stepAt = (S, m) => (m <= S.fromM ? 0 : m >= S.toM ? 1 : (Math.floor((m - S.fromM) / (S.toM - S.fromM) * S.n) + 1) / S.n);
+/** How high the tread is under someone at metre m on real steps beside a ramp, m over their foot        pure */
+export const stepAt = (S, m) => { const T = S.at; if (m < T[0][0]) return 0; let a = 0, b = T.length - 1; while (a < b) { const c = (a + b + 1) >> 1; if (T[c][0] <= m) a = c; else b = c - 1; } return T[a][1]; };
 
 // (aSkin.x: 0 the frame, 1 and 2 the wheels, 3 the cranks; aMask.x: this part takes the bicycle's own colour)
-const FRAME_V = '#include <common>\nattribute vec3 iCol; attribute vec2 iTurn; attribute vec4 aSkin; attribute vec4 aMask; uniform vec3 uHub[4]; vec3 bfTurn(vec3 p, float hub) { float a = aSkin.x > 2.5 ? iTurn.y : iTurn.x, c = cos(a), n = sin(a); p -= uHub[int(aSkin.x + .5)] * hub; p = vec3(p.x, p.y * c - p.z * n, p.y * n + p.z * c); return p + uHub[int(aSkin.x + .5)] * hub; }';
+const FRAME_V = '#include <common>\nattribute vec3 iCol; attribute vec2 iTurn; attribute vec4 aSkin; attribute vec4 aMask; uniform vec3 uHub[4]; vec3 bfTurn(vec3 p, float hub) { float a = aSkin.x > 2.5 ? iTurn.y : aSkin.x > .5 ? iTurn.x : 0., c = cos(a), n = sin(a); p -= uHub[int(aSkin.x + .5)] * hub; p = vec3(p.x, p.y * c - p.z * n, p.y * n + p.z * c); return p + uHub[int(aSkin.x + .5)] * hub; }';
 /** A bicycle of the seventies for a figure of height 1 in the clip "cycle": high handlebars, a long saddle, small wheels; big: a grown-up's, whose saddle is far too high for him        pure */
 export function bicycle(big = false, far = false) {
   const M = new FigBuilder(), R = big ? .40 : .285, [, by, bz] = BIKE.bb, bb = [0, by, bz], re = [0, R, big ? -.56 : -.47], fr = [0, R, big ? .66 : .56], st = [0, big ? .86 : .60, -.24], ht = [0, big ? .84 : .66, .36], hb = [0, big ? .70 : .56, .41], n = far ? 3 : 5, hand = BIKE.bars, CR = '#a9b0b6';
@@ -98,7 +98,7 @@ export class Relay {
       if (r.state === 'run' && !r.first) { r.left -= step; if (r.left < 0 || (r.m < s - 4 && v0 > r.most)) r.state = 'drop'; }
       const half = tableAt(cfg.half, r.m), inner = tableAt(cfg.lat, r.m, 1), lane = Math.max(inner, Math.min(r.lane, tableAt(cfg.lat, r.m, 2))) + (far - inner) * this.race * (r.lane < far ? 1 : .4), to = r.state === 'run' ? lane + .16 * Math.sin(this.t * .5 + r.seed * 20) : r.state === 'drop' ? half + (r.out || 1.2) : r.lat, dl = cl(to - r.lat, -1, 1) * Math.min(1, dt * 1.6) * cl(.25 + r.v * .3, 0, 1); r.lat += dl;
       const mid = tableAt(cfg.mid || [[0, 0]], r.m) * (r.lat < half - .4 ? 1 : 0); r.mid = (r.mid ?? mid) + (mid - (r.mid ?? mid)) * Math.min(1, dt * 2); const f = this.frameAt(r.m), lat = (r.side > 0 ? Math.max(r.lat, Math.min(r.lat + r.mid, half - .35)) : r.lat - r.mid) * r.side, x = f.x + f.rx * lat, z = f.z + f.rz * lat, d = Math.hypot(x - cam.x, z - cam.z); if (d > this.reach) continue; let y = f.y + .02 + (cfg.kerbM ?? .15) * ease((r.lat - half + .25) / .3);
-      if (S && r.m > S.fromM - 6 && r.lat > (S.ramp ?? 2) && S.y0 != null) y = S.y0 + (S.y1 - S.y0) * stepAt(S, r.m) + .02;
+      if (S && r.m > S.fromM - 26 && r.lat > (S.ramp ?? 2)) { const h = S.y0 + stepAt(S, r.m + .1) + .02; r.y = r.y == null || dt === 0 ? h : r.y + (h - r.y) * Math.min(1, dt * 14); y = r.y; }
       const along = Math.atan2(f.fx, f.fz), drift = dt > 0 ? Math.atan2(dl / dt * r.side, Math.max(1.2, r.v)) : 0, toRider = Math.atan2(-f.rx * r.side - f.fx * .55, -f.rz * r.side - f.fz * .55), wantYaw = r.v > .5 ? along - cl(drift, -.6, .6) * (r.v > .5 ? 1 : 0) : r.bike ? along : toRider; r.yaw ??= wantYaw; const dy = Math.atan2(Math.sin(wantYaw - r.yaw), Math.cos(wantYaw - r.yaw)); r.yaw += dy * Math.min(1, dt * 6);
       const h = r.look.h;
       if (r.bike) {

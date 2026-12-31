@@ -9578,6 +9578,16 @@
   "backM": 0.4,
   "wideDeg": 4,
   "easeM": 70
+ },
+ {
+  "name": "The Parkway",
+  "fromM": 19038,
+  "toM": 20043,
+  "upDeg": 1.5,
+  "camM": 1.95,
+  "backM": 1.6,
+  "wideDeg": -15,
+  "easeM": 120
  }
 ]
 }

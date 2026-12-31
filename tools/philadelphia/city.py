@@ -2,7 +2,7 @@
 import importlib.util, json, math, os, random
 import numpy as np
 from shapely.geometry import LineString, Point, Polygon
-from . import forms, houses, land, market, plan, rd, rows, things
+from . import forms, houses, land, market, park, plan, rd, rows, sights, things
 from .rd import FITZWATER, MORRIS, at, find, height, off, way
 from .road import half, walk
 SIZE = forms.SIZE; T_ = .15; ITEMS = []; R = random.Random(1976)
@@ -68,9 +68,43 @@ def lay_market():
     for m in np.arange(M0 + 4, M3, 8.5): beside('mk_wire', m, 0, 'along', y=height(m) + T_, turn=R.uniform(-5, 5), foot=False)
 
 
+# ---- the Parkway, the oval and the steps
+from .rd import END, HALLOUT, LOGANIN, LOGANOUT, OVAL, PARKWAY, RAMP0
+FOOT_M = find(*plan.FOOT, RAMP0 - 40)      # the first step
+AXIS = N8(np.subtract(plan.TOP, plan.FOOT))
+def lay_parkway():
+    top = np.array(plan.TOP, float); foot = np.array(plan.FOOT, float); r = np.array((AXIS[1], -AXIS[0]))
+    put('si_steps', foot, -AXIS, plan.PLAZA, m=RAMP0, foot=False); put('si_ramp', at(RAMP0 - 16), -AXIS, plan.PLAZA, m=RAMP0, foot=False); put('si_museum', top, -AXIS, plan.SUMMIT, m=END, foot=False, scale=1.25)
+    put('si_swann', plan.SWANN, -AXIS, height(LOGANIN) + .1, m=LOGANIN, foot=False); q = OVAL + 130; put('si_rider', off(q, -34), way(q), height(q) + .1, m=q, foot=False)
+    TR = ['tr_oak', 'tr_plane', 'tr_elm']; i = 0
+    for m in np.arange(PARKWAY + 60, OVAL + 20, 11.5):
+        if LOGANIN - 45 < m < LOGANOUT + 45: continue
+        for sd in (-1, 1):
+            i += 1; d = half(m) + walk(m, sd)
+            for k, e in enumerate((d + 6, d + 16, d + 25)): put(TR[(i + k) % 3], off(m, sd * e, R.uniform(-1.4, 1.4)), (math.cos(i * 2.1 + k), math.sin(i * 2.1 + k)), height(m) + (.1 if k else .12), m=m, scale=round(R.uniform(.82, 1.12), 2))
+    for j, m in enumerate(np.arange(PARKWAY + 40, RAMP0 - 60, 17.0)):
+        if LOGANIN + 10 < m < LOGANOUT - 10: continue
+        for sd in (-1, 1): beside(f'st_flag{(j * 2 + (sd > 0)) % 8}', m, sd * (half(m) + .55), 'along' if sd < 0 else 'along', turn=R.uniform(-9, 9))
+    for m in np.arange(PARKWAY + 30, RAMP0 - 40, 34.0):
+        for sd in (-1, 1): beside('st_lamp', m, sd * (half(m) + 1.6))
+    for m in np.arange(PARKWAY + 70, OVAL, 46.0):
+        if not LOGANIN - 30 < m < LOGANOUT + 30:
+            for sd in (-1, 1): beside('st_bench', m, sd * (half(m) + 3.9))
+    A = [(m_, s_, n_, d_ + 20) for m_, s_, n_, d_ in [(PARKWAY + 90, -1, 'fl_e', 46), (PARKWAY + 150, 1, 'fl_b', 46), (PARKWAY + 190, -1, 'fl_a', 46), (PARKWAY + 250, 1, 'fl_c', 46), (PARKWAY + 300, -1, 'fl_d', 48), (PARKWAY + 330, 1, 'pa_hall', 44), (LOGANOUT + 120, 1, 'pa_hall', 46), (LOGANOUT + 150, -1, 'fl_b', 50), (LOGANOUT + 215, 1, 'pa_school', 48), (LOGANOUT + 250, -1, 'pa_school', 50), (LOGANOUT + 330, 1, 'fl_f', 50), (LOGANOUT + 350, -1, 'fl_d', 56), (LOGANOUT + 420, 1, 'pa_hall', 52), (LOGANOUT + 450, -1, 'fl_f', 52), (LOGANOUT + 520, 1, 'fl_a', 54), (LOGANOUT + 560, -1, 'fl_e', 62), (LOGANOUT + 620, 1, 'fl_c', 56), (LOGANOUT + 660, -1, 'fl_c', 56)]]
+    for m, sd, n, d in A: put(n, off(m, sd * d), -rd.right(m) * sd, height(m) + .05, m=m, foot=False)
+    c = np.array(plan.SWANN); u, v = AXIS, r      # the circle: two like palaces on its north side, the rest open
+    for a, n in ((-62, 'pa_court'), (52, 'pa_library')): p = c + v * 118 + u * a; put(n, p, -v, height(LOGANIN) + .1, m=LOGANIN, foot=False)
+    for a, n in ((-70, 'fl_d'), (0, 'fl_a'), (66, 'fl_b')): p = c - v * 122 + u * a; put(n, p, v, height(LOGANIN) + .1, m=LOGANIN, foot=False)
+    for a in np.arange(0, 6.28, .33):
+        for q in (33, 88): p = c + q * np.array((math.cos(a), math.sin(a))); math.hypot(*(at(find(*p, LOGANIN - 60, LOGANOUT + 60)) - p)) > 11 and put(TR[int(a * 3) % 3], p, (1, 0), height(LOGANIN) + .1, m=LOGANIN, scale=round(R.uniform(.8, 1.05), 2))
+    for s in (-1, 1):      # the terraces beside the steps
+        for a in range(-50, 10, 9):
+            for b in (42, 52, 63): p = np.array(land.hillat(a, s * b)); put(TR[(a + b) % 3] if (a + b) % 5 else 'tr_pine', p, (1, 0), land.ground(*p) - .1, m=RAMP0, scale=round(R.uniform(.7, 1.0), 2))
+
+
 def apply(S, api):
     T = S['street'] = {'name': 'City houses', 'shadow': {}, 'skin': {'k': 1, 'y0': 12, 'y1': 24}, 'kit': 'models/philadelphia/town.json', 'kits': ['models/philadelphia/market.json'], 'fade': True, 'nearK': .42, 'signals': False, 'roofs': False, 'zones': [], 'lamps': [], 'every': [], 'fences': [], 'cars': [], 'movers': [], 'items': []}
-    lay_market(); api['put'], api['beside'] = put, beside
+    lay_market(); lay_parkway(); api['put'], api['beside'] = put, beside
     if importlib.util.find_spec('philadelphia.life'): from . import life; life.stand(api)
     for q in ITEMS: x, z = rd.xz(*q['p']); T['items'].append({'asset': q['asset'], 'atM': round(q['m'], 1), 'side': 'right', 'lat': 30, 'r': .3, 'xz': [round(x, 2), round(z, 2)], 'yaw': q['yaw'], 'y': q['y'], 'foot': bool(q.get('foot', True)), **({'paint': q['paint']} if q.get('paint') else {}), **({'scale': q['scale']} if q.get('scale') else {})})
     S['cityBlocks']['dayGlass'] = True; S['cityBlocks']['lightCellM'] = 3.6; print('  things', len(T['items']), 'fires', len(FIRES))

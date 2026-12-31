@@ -50,7 +50,7 @@ def field():
     # the museum's hill: level behind the steps, down to the streets all round
     u, v = onhill(X, Y); out = np.hypot(np.maximum(0, np.maximum(-u, u - 215)), np.maximum(0, np.abs(v) - 118)); side = np.maximum(0, np.abs(v) - 118); hill = SUMMIT - .1 - .42 * np.where(u < 0, out * 0 + np.hypot(side, 0), out)
     front = np.interp(u, [-170, -56, -55, 0], [PLAZA - 1.6, PLAZA - .1, PLAZA - .1, SUMMIT - .5]); wing = smooth(HALF_STEPS, HALF_STEPS + 60, np.abs(v)); f_ = front - .10 * np.maximum(0, np.abs(v) - HALF_STEPS) * smooth(-60, -20, u)
-    H = np.where(u >= 0, np.maximum(H, np.minimum(hill, SUMMIT - .1)), H); z = (u < 0) & (u > -170) & (np.abs(v) < 150); H = np.where(z, f_ * (1 - smooth(110, 150, np.abs(v))) * smooth(-170, -110, u) + H * (1 - (1 - smooth(110, 150, np.abs(v))) * smooth(-170, -110, u)), H)
+    H = np.where(u >= 0, np.maximum(H, np.minimum(hill, SUMMIT - .1)), H); z = (u < 0) & (u > -170) & (np.abs(v) < 150); f_ = np.where((np.abs(v) < HALF_STEPS + 3) & (u > -62), np.interp(u, [-62, -56, 0], [PLAZA - .8, PLAZA - 1.6, SUMMIT - 3.4]), f_); H = np.where(z, f_ * (1 - smooth(110, 150, np.abs(v))) * smooth(-170, -110, u) + H * (1 - (1 - smooth(110, 150, np.abs(v))) * smooth(-170, -110, u)), H)
     for a, b, r in ((0, RAMP0, 11.0),):      # beside every leg its own level
         for m in np.arange(a, b, 2.5):
             px, py = off(m); h = height(m) - .55; i0, j0 = int((Y1 - py - r) / CELL), int((px - r - X0) / CELL); n = int(2 * r / CELL) + 3; s = (slice(i0, i0 + n), slice(j0, j0 + n)); q = np.hypot(X[s] - px, Y[s] - py); w = 1 - smooth(7.5, r, q); H[s] = H[s] * (1 - w) + h * w

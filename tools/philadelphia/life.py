@@ -4,7 +4,7 @@ import numpy as np
 from . import plan, rd
 from .rd import AMERICAN, BOATS, BREWERY, BROAD1, BROAD2, COLLEGE, COLLEGE2, CREST, ELOUT, END, FAIRMOUNT, FITZWATER, GIRARD, HALLIN, HALLOUT, KELLY, LOGANOUT, MORRIS, OVAL, PARKWAY, RAMP0, SEDGLEY, height, off, way
 from .road import half, walk
-from . import city
+from . import city, sights
 LL = lambda p: [round(float(v), 7) for v in plan.ll(p[0], p[1])]
 R = random.Random(228)
 def stand(api): pass
@@ -18,7 +18,7 @@ def relay():
     for m in range(0, int(END), 10):
         v = half(m)
         if v != last: h += ([[m - 10, last]] if last else []) + [[m, v]]; last = v
-    return {'count': [list(q) for q in k], 'lat': [list(q) for q in out], 'half': h, 'mid': [[0, .75], [RAMP0 - 60, .75], [RAMP0 - 10, 0]], 'bikes': [[0, .7], [GIRARD, .5], [COLLEGE2, .34], [BROAD2, .30], [HALLOUT, .22], [RAMP0 - 220, .16], [RAMP0 - 90, 0]], 'kids': [[0, 1], [GIRARD, .95], [COLLEGE2, .8], [FAIRMOUNT, .62], [BROAD2, .5], [END, .5]], 'kerbM': .15, 'toM': END - 8, 'raceLat': 4.5, 'aheadM': 48,
+    return {'count': [list(q) for q in k], 'lat': [list(q) for q in out], 'half': h, 'mid': [[0, .75], [RAMP0 - 60, .75], [RAMP0 - 10, 0]], 'steps': {'fromM': city.FOOT_M, 'ramp': 5.0, 'y0': plan.PLAZA, 'at': [[round(city.FOOT_M + a, 2), b] for a, b in sights.TREADS]}, 'bikes': [[0, .7], [GIRARD, .5], [COLLEGE2, .34], [BROAD2, .30], [HALLOUT, .22], [RAMP0 - 220, .16], [RAMP0 - 90, 0]], 'kids': [[0, 1], [GIRARD, .95], [COLLEGE2, .8], [FAIRMOUNT, .62], [BROAD2, .5], [END, .5]], 'kerbM': .15, 'toM': END - 8, 'raceLat': 4.5, 'aheadM': 48,
             'first': {'stretches': [[ELOUT - 60, GIRARD - 40], [9300, 10900], [COLLEGE2 - 200, BREWERY + 200], [BOATS + 100, CREST], [BROAD2 + 200, HALLIN], [PARKWAY + 150, RAMP0 - 30]], 'lat': -2.35, 'lead': 7.5, 'h': .68, 'hat': '#d0201a', 'coat': '#3f5f8c', 'legs': '#4a3a2c', 'skin': '#83543a'}}
 
 
