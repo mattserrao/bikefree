@@ -36,7 +36,7 @@ def dress(S):
     from region_kit import sight
     S['sights'] = [sight(n, *(round(float(v), 6) for v in plan.ll(*p)), topM=t, wideM=w) for n, p, t, w in (('City Hall', plan.TOWER, 179, 40), ('The museum', plan.MUSEUM, 59, 250), ('Independence Hall', plan.e(1300, -125)[:2], 60, 34), ('The great bridge', plan.e(2350, 330)[:2], 60, 300))]
     S['finishView'] = {**{k: v for k, v in FINISH_VIEW.items() if k != 'viewDeg'}, 'bearingDeg': 133.6, 'side': 'left', 'pushM': -12.5, 'wideDeg': -30, 'swingS': 5, 'liftM': .75, 'pitchDeg': .4, 'arcM': .5, 'arcUpM': .3, 'clearM': 60, 'holdS': 11, 'turnDeg': 4, 'emote': 'champion'}
-    S['sunkLanes'] = [{'fromM': a, 'toM': b, 'side': s, 'startM': 3.0, 'outM': 14, 'pitM': 3.0} for s in ('left', 'right') for a, b in ((RAMP0 - 6, RAMP0 + 40), (RAMP0 + 34, RAMP0 + 74), (RAMP0 + 68, LASTSTEP + 3))] + [{'fromM': LASTSTEP + 1, 'toM': plan.END + 6, 'side': s, 'startM': 0, 'outM': 20, 'pitM': 1.6} for s in ('left', 'right')]      # (the snow kept under the terrace's floor)
+    S['sunkLanes'] = [{'fromM': a, 'toM': b, 'side': s, 'startM': 3.0, 'outM': 14, 'pitM': 3.0} for s in ('left', 'right') for a, b in ((RAMP0 - 6, RAMP0 + 40), (RAMP0 + 34, RAMP0 + 74), (RAMP0 + 68, LASTSTEP + 3))] + [{'fromM': LASTSTEP + 1, 'toM': round(plan.END) + 6, 'side': s, 'startM': 0, 'outM': 20, 'pitM': 1.6} for s in ('left', 'right')]      # (the snow kept under the terrace's floor)
     S['raceDay'] = {'crowd': [], 'noCrowd': [], 'barriers': [], 'kom': [], 'startM': None, 'kmToGo': [], 'flammeRouge': False, 'finishM': E - 12, 'helicopter': False, 'ownArch': 'all'}; S['preview'] = {'positionM': OVAL - 500, 'camera': 'chase'}
     api = dict(END=E, S=S)
     for part in ('road', 'city', 'life'):
