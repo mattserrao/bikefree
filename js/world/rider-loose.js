@@ -5,7 +5,9 @@ const S = (a, b, t) => { const q = Math.max(0, Math.min(1, (t - a) / (b - a))); 
 const table = (T) => (t) => { let i = 0; while (i < T.length - 2 && t > T[i + 1][0]) i++; return mix(T[i][1], T[i + 1][1], S(T[i][0], T[i + 1][0], t)); };
 const AY = .54, AZ = .842, HY = 1.03, HZ = -.165, SH = [.188, 1.2895, .2585], EL = [.2888, 1.0325, .3472], WR = [.206, .968, .596];
 // how far the cloth stands off, by the way up the back (u, metres from the hips): to the side, behind, in front
-const WIDE = table([[-.02, .150], [.012, .150], [.04, .176], [.14, .178], [.36, .196], [.5, .20]]), BACK = table([[-.02, .118], [.012, .120], [.04, .140], [.16, .146], [.36, .140], [.5, .11]]), FRONT = table([[-.02, .078], [.012, .080], [.05, .112], [.2, .108], [.4, .092], [.5, .09]]);
+const WIDE = table([[0, .185], [.14, .186], [.36, .198], [.5, .20]]), BACK = table([[0, .142], [.16, .148], [.36, .140], [.5, .11]]), FRONT = table([[0, .108], [.05, .114], [.2, .108], [.4, .092], [.5, .09]]);
+/** The sweatshirt's hem: over the seat behind, at the hips beside and in front. Above 0: shirt, below: trousers. u: up the back, d: out of the back */
+const hemAt = (u, d) => u + d * (d > 0 ? 1.55 : .25);
 const near = (p, a, b) => { const d = b.map((v, i) => v - a[i]), t = Math.max(0, Math.min(1, d.reduce((s, v, i) => s + v * (p[i] - a[i]), 0) / d.reduce((s, v) => s + v * v, 0))), o = a.map((v, i) => p[i] - v - d[i] * t); return { t, o, r: Math.hypot(...o) || 1e-6, c: a.map((v, i) => v + d[i] * t) }; };
 const tube = (n, R) => n.c.map((v, i) => v + n.o[i] / n.r * R);
 /** The cloth's place over one corner of the resting model. joints: the leg's hip, knee, ankle.        pure */
@@ -14,15 +16,16 @@ export function loosePoint(p, trunk, leg) {
   if (!trunk) {
     const a = near(p, leg[0], leg[1]), b = near(p, leg[1], leg[2]), th = a.r < b.r, n = th ? a : b, w = Math.atan2(n.o[2], n.o[0]);
     let R = th ? mix(.084, .088, a.t) + .006 * bell(a.t, .45, .25) : table([[0, .088], [.55, .076], [.80, .078], [.90, .064], [.94, .044], [1, .040]])(b.t);
-    R += th ? .004 * Math.sin(a.t * 26 + w * 2) * S(.65, .95, a.t) : .004 * Math.sin(b.t * 30 + w * 2) * (1 - S(.05, .35, b.t)) + .0045 * Math.sin(b.t * 62 + w) * bell(b.t, .80, .09);
+    const behind = .5 + .5 * Math.sin(-w);      // (cloth bunches in the crook of the knee)
+    R += th ? (.003 + .006 * behind) * Math.sin(a.t * 30 + w * 1.4) * S(.60, .92, a.t) : (.003 + .006 * behind) * Math.sin(b.t * 34 + w * 1.4 + 2) * (1 - S(.08, .40, b.t)) + .0045 * Math.sin(b.t * 62 + w) * bell(b.t, .80, .09);
     const k = 1 - S(.95, 1, th ? 0 : b.t), q = tube(n, Math.max(R, n.r * .6)); if (q[0] * s < .010) q[0] = .010 * s; return p.map((v, i) => mix(v, q[i], k));
   }
   const m = [Math.abs(x), y, z], a = near(m, SH, EL), b = near(m, EL, WR), th = a.r < b.r, n = th ? a : b, w = Math.atan2(n.o[1], n.o[0]);
   const arm = n.r < (th ? .092 : .070) && m[0] > .15 ? (th ? S(.10, .42, a.t) : 1) : 0;
   let u = (y - HY) * AY + (z - HZ) * AZ, d = (y - HY) * AZ - (z - HZ) * AY, q = m;
   if (arm < 1) {
-    const up = 1 - S(.40, .52, u), A = WIDE(u), B = d > 0 ? BACK(u) : FRONT(u), n3 = 2.3;
-    if (u < 0) { const r = Math.hypot(m[0], d, u) || 1e-6, k = 1 / ((m[0] / r / A) ** n3 + (Math.abs(d) / r / B) ** n3 + (-u / r / .166) ** n3) ** (1 / n3) / r; q = [m[0] * k, HY + u * k * AY + d * k * AZ, HZ + u * k * AZ - d * k * AY]; }      // (a round seat, no cut end)
+    const up = 1 - S(.40, .52, u), on = S(-.006, .010, hemAt(u, d)), band = 1 - .035 * bell(hemAt(u, d), .012, .016), A = mix(.150, WIDE(u) * band, on), B = d > 0 ? mix(.120, BACK(u) * band, on) : mix(.080, FRONT(u) * band, on), L = mix(.166, .186, on), n3 = mix(2.3, 2.6, on);
+    if (u < 0) { const r = Math.hypot(m[0], d, u) || 1e-6, k = 1 / ((m[0] / r / A) ** n3 + (Math.abs(d) / r / B) ** n3 + (-u / r / L) ** n3) ** (1 / n3) / r; q = [m[0] * k, HY + u * k * AY + d * k * AZ, HZ + u * k * AZ - d * k * AY]; }      // (a round seat, no cut end)
     else { const r = Math.hypot(m[0], d) || 1e-6, c = m[0] / r, e = Math.abs(d) / r, R = 1 / ((c / A) ** n3 + (e / B) ** n3) ** (1 / n3), h = m[0] / .17;
       const fold = (.0030 * Math.sin(u * 34 + 3.2 * h * h) * (.35 + .65 * h) + .0016 * Math.sin(u * 71 - 4 * h + 1)) * S(.05, .12, u) * (1 - S(.28, .42, u)), k = R + fold, X = mix(m[0], c * k, up), D = mix(d, Math.sign(d) * e * k, up); q = [X, HY + u * AY + D * AZ, HZ + u * AZ - D * AY]; }
   }
@@ -42,6 +45,6 @@ export function looseGeometry(geo, full, ids, joints, wear) {
 }
 /** Cotton: one soft grey, ribs at the hem over the seat, at the wrists and at the ankles. c: the cloth's colour */
 export const LOOSE_GLSL = /* glsl */`vec3 bfCotton(vec3 c, float p) {
-  float u = (vRest.y - 1.03) * .54 + (vRest.z + .165) * .842, soft = .90 + .035 * sin(vRest.y * 41. + 4. * sin(vRest.x * 19.)) + .03 * sin(vRest.z * 37. - 23. * vRest.y);
-  if (p == 4.) { bool top = u > .012; float hem = top ? 1. - smoothstep(.036, .042, u) : 0.; c *= top ? 1. : .90; soft -= hem * (.07 + .06 * sin(atan(vRest.x, .12) * 150.)); soft -= .30 * (1. - smoothstep(.0, .006, abs(u - .012))); }
+  float u = (vRest.y - 1.03) * .54 + (vRest.z + .165) * .842, d = (vRest.y - 1.03) * .842 - (vRest.z + .165) * .54, h = u + d * (d > 0. ? 1.55 : .25), soft = .90 + .035 * sin(vRest.y * 41. + 4. * sin(vRest.x * 19.)) + .03 * sin(vRest.z * 37. - 23. * vRest.y);
+  if (p != 4.) c *= .74; else { float shirt = smoothstep(-.001, .001, h - .002), hem = shirt * (1. - smoothstep(.030, .070, h)); c *= mix(.74, 1., shirt); soft -= hem * (.08 + .07 * sin(vRest.x * 620.) * (1. - smoothstep(.0015, .004, fwidth(vRest.x)))); soft -= .28 * (1. - smoothstep(.0, .007, abs(h - .002))); }
   return c * soft; }`;
