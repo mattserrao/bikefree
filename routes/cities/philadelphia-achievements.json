@@ -16,7 +16,7 @@
    {
     "id": "market",
     "name": "The market",
-    "lat": 39.938589,
+    "lat": 39.93859,
     "lon": -75.169218,
     "r": 60
    },
@@ -30,80 +30,117 @@
    {
     "id": "bridge",
     "name": "Under the great bridge",
-    "lat": 39.95367,
-    "lon": -75.15106,
+    "lat": 39.953669,
+    "lon": -75.151061,
     "r": 60
    },
    {
     "id": "railway",
     "name": "Under the elevated railway",
-    "lat": 39.972287,
-    "lon": -75.146559,
+    "lat": 39.972286,
+    "lon": -75.146561,
     "r": 60
    },
    {
     "id": "college",
     "name": "The college gate",
-    "lat": 39.97267,
-    "lon": -75.17337,
+    "lat": 39.972671,
+    "lon": -75.173369,
     "r": 60
    },
    {
     "id": "boats",
     "name": "Boathouse Row",
     "lat": 39.969856,
-    "lon": -75.187798,
+    "lon": -75.1878,
     "r": 60
    },
    {
     "id": "sunrise",
     "name": "Sunrise on Fairmount Avenue",
     "lat": 39.967231,
-    "lon": -75.168374,
+    "lon": -75.168375,
     "r": 60
    },
    {
     "id": "cityhall",
     "name": "City Hall",
     "lat": 39.953673,
-    "lon": -75.164233,
+    "lon": -75.164232,
     "r": 60
    },
    {
     "id": "steps",
     "name": "The museum steps",
-    "lat": 39.965096,
+    "lat": 39.965095,
     "lon": -75.180285,
     "r": 60
+   }
+  ],
+  "night": [
+   {
+    "id": "press",
+    "name": "The press at work",
+    "lat": 39.948168,
+    "lon": -75.167173,
+    "r": 50
+   },
+   {
+    "id": "packing",
+    "name": "Through the packing house",
+    "lat": 39.973398,
+    "lon": -75.151415,
+    "r": 50
+   },
+   {
+    "id": "murals",
+    "name": "The gym’s murals",
+    "lat": 39.972817,
+    "lon": -75.172092,
+    "r": 60
+   },
+   {
+    "id": "crew",
+    "name": "The crew on dirt bikes",
+    "lat": 39.974705,
+    "lon": -75.184514,
+    "r": 80
+   },
+   {
+    "id": "band",
+    "name": "The band on Fairmount Avenue",
+    "lat": 39.967157,
+    "lon": -75.164035,
+    "r": 50
    }
   ],
   "finds": [
    {
     "id": "gym",
     "name": "The man at the bag",
-    "lat": 39.971975,
-    "lon": -75.151463,
+    "lat": 39.971976,
+    "lon": -75.151464,
     "r": 45
    },
    {
     "id": "cat",
     "name": "The cat on the warm bonnet",
-    "lat": 39.970129,
-    "lon": -75.152165,
+    "lat": 39.97013,
+    "lon": -75.152164,
     "r": 60
    },
    {
     "id": "dray",
     "name": "The brewer’s horses",
     "lat": 39.975129,
-    "lon": -75.187633,
+    "lon": -75.187632,
     "r": 45
    },
    {
     "id": "milk",
     "name": "The milkman",
     "lat": 39.945152,
-    "lon": -75.16783,
+    "lon": -75.167829,
     "r": 45
    }
   ],
@@ -111,8 +148,8 @@
    {
     "id": "finish",
     "name": "Finish, The museum steps",
-    "lat": 39.965159,
-    "lon": -75.180369,
+    "lat": 39.965247,
+    "lon": -75.180321,
     "r": 40
    }
   ]
@@ -151,6 +188,18 @@
     "type": "visit",
     "sets": [
      "finds"
+    ]
+   }
+  },
+  {
+   "id": "philadelphia-night",
+   "name": "The city gets up",
+   "description": "Pass the press, ride through the packing house, past the gym’s murals, along with the dirt bikes and by the band",
+   "icon": "landmark",
+   "criteria": {
+    "type": "visit",
+    "sets": [
+     "night"
     ]
    }
   },

@@ -12,12 +12,6 @@ def bare(name, seed, H, spread, col=BARK, white=0):
             for i in range(n): a = R.uniform(0, 6.28) if k else i * 6.28 / n + R.uniform(-.4, .4); s = np.array((math.cos(a), 0, math.sin(a))); e = d * .8 + s * spread * R.uniform(.55, 1.05) + np.array((0, .25, 0)); limb(p + d * L * (1 - .28 * i / n), e, L * R.uniform(.55, .76), r * .55, k + 1)
         limb(np.zeros(3), np.array((R.uniform(-.05, .05), 1, R.uniform(-.05, .05))), H * .34, H * .020, 0); return m
 bare('oak', 1, 13, .75); bare('plane', 2, 15, .62, '#8a8272'); bare('elm', 3, 14, .9); bare('small', 4, 8, .8)
-@thing('tr_pine', reach=1600, foot=1)
-def pine(far):
-    """a dark evergreen, broad to the ground"""
-    m = V(5010); m.rod((0, 0, 0), (0, 3, 0), .28, .2, 5, BARK); n = 7 if far else 12
-    for i in range(4 if far else 9): t = i / (4 if far else 9); y = .8 + 13 * t; r = 3.9 * (1 - t) ** .8 + .3; m.lathe(0, y, 0, [(r, 0), (r * .55, 1.3), (.1, 3.4 * (1 - t * .5))], n, tint(['#33493a', '#3b5241'][i % 2], .85 + .3 * m.R.random())); far or i % 2 or m.lathe(.12, y + .10, .1, [(r * .70, .72), (r * .52, 1.38), (.08, 3.3 * (1 - t * .5))], n, '#c4ced8')
-    return m
 FLAGS = [('#c8202c', '#f0ece0', '#2a3f7a', 'v'), ('#1f6a3f', '#f0ece0', '#c8302a', 'v'), ('#2a4f9a', '#f0ece0', '#2a4f9a', 'v'), ('#c8202c', '#f0ece0', '#c8202c', 'h'), ('#2a4f9a', '#e8c32a', '#2a4f9a', 'h'), ('#f0ece0', '#c8202c', '#f0ece0', 'h')]
 def flag(i):
     @thing(f'st_flag{i}', reach=900, foot=1)

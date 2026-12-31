@@ -28,7 +28,11 @@ CORNERS = [e(*q) for q in [(*BEGIN, 0), (812, -20, 15), (1923, -203, 24), (2033,
 # ---- 9th Street is dead straight; the ride is not: between the houses' fronts it swings from side to side, round the trucks and the stalls that stand out. (metres along the street from the first house, metres right of its middle)
 MARKET, SQUARE, LASTBULB = 300, (640, 682), 950      # where the market begins, its square, where it ends
 SWING = [(0, 0), (318, 0), (342, 1.7), (386, -1.7), (428, 1.6), (452, .1), (484, -2.3), (512, 2.4), (541, -2.5), (570, 2.5), (600, -2.3), (626, .9), (661, 3.6), (692, .3), (716, -2.2), (745, 2.2), (774, -2.2), (803, 1.6), (842, -1.0), (882, .4), (912, 0)]
-LAST = [(-905, 1257, 900), (*FOOT, 900), (*TOP, 300), (TOP[0] - 14, TOP[1] + 14, 0)]      # the ride goes on 20 m past the last step (the game stops it 9 m short of that): there the top is level
+LAST = [(-905, 1257, 900), (*FOOT, 900)]
+def _terrace():
+    """[31 Dec 2026, the owner: arms up, before the city] past the last step the ride swings out to the left, turns right about and comes to stand over the great steps, its face to City Hall"""
+    t = np.array(TOP, float); u = t - FOOT; u /= np.hypot(*u); r = np.array((u[1], -u[0])); P = [(0, 0), (6, 0)] + [(6 + 17 * k, 7.5 * k * k * (3 - 2 * k)) for k in np.linspace(.1, 1, 10)]; P += [(23 + 8.75 * math.sin(a), -1.25 + 8.75 * math.cos(a)) for a in np.radians(np.arange(8, 181, 8))] + [(23 - q, -10) for q in (3, 8, 14, 20, 25)]
+    return [tuple(t + u * p - r * d) for p, d in P]
 LAG = 11.0      # the game's heights come so many metres after their places at the end of the ride (measured in ridden.json)
 
 
@@ -53,7 +57,7 @@ def _line():
     a = _fillet(CORNERS + [(*(c - 150 * d), 0)]); p0 = np.array(a[-1]); p1 = np.array(LAST[0][:2]); q0 = c + 150 * d
     ease = lambda p, u, q, v: [tuple((1 - k) ** 3 * p + 3 * (1 - k) ** 2 * k * (p + u) + 3 * (1 - k) * k * k * (q - v) + k ** 3 * q) for k in np.linspace(0, 1, 60)]
     t0 = ring[1] - ring[0]; t0 /= np.hypot(*t0); t1 = ring[-1] - ring[-2]; t1 /= np.hypot(*t1); out = np.array(p1) - q0; out /= np.hypot(*out)
-    q = a + ease(p0, 48 * d, ring[0], 42 * t0)[1:] + [tuple(v) for v in ring] + ease(ring[-1], 42 * t1, q0, 48 * out)[1:] + _fillet([(*q0, 0)] + LAST)[1:]
+    q = a + ease(p0, 48 * d, ring[0], 42 * t0)[1:] + [tuple(v) for v in ring] + ease(ring[-1], 42 * t1, q0, 48 * out)[1:] + _fillet([(*q0, 0)] + LAST + [(*TOP, 0)])[1:] + _terrace()[1:]
     q = _even(q, 1.0); d9 = (q - O9) @ N9; w9 = gaussian_filter1d(np.interp(np.arange(0, 1300.0), *np.array(SWING, float).T), 7, mode='nearest'); near = (np.abs((q - O9) @ R9) < 1) & (d9 < 1100); q[near] += (np.interp(d9[near], np.arange(0, 1300.0), w9) * 1.12)[:, None] * R9
     q = np.c_[gaussian_filter1d(q[:, 0], 3, mode='nearest'), gaussian_filter1d(q[:, 1], 3, mode='nearest')]; return _even(q, 1.0)
 
@@ -98,8 +102,8 @@ def sun(m):
 def write():
     """the road into routes/catalog.json, as text: nothing else in that file is touched"""
     f = os.path.join(ROOT, 'routes/catalog.json'); T = open(f).read(); pts = L[::3] if np.hypot(*(L[-1] - L[::3][-1])) < 1 else np.r_[L[::3], L[-1:]]
-    e = {'id': 'philadelphia', 'name': 'Philadelphia', 'park': 'South 9th Street → the market → Independence Hall → Delaware Avenue → under the elevated railway → Girard Avenue → the Schuylkill → Fairmount Avenue → Broad Street → the Parkway → the museum steps, Philadelphia, United States', 'file': 'routes/parks/philadelphia.gpx', 'outAndBack': False, 'oneWay': True, 'expectedKm': [17.7, 18.7], 'eleSmoothM': 10,
-         'routing': {'profile': 'fastbike', 'expect_km': [17.7, 18.7], 'keepLoops': True, 'waypoints': [[round(v, 6) for v in ll(*L[0])], [round(v, 6) for v in ll(*L[-1])]], 'profile_opts': {}, 'jogDeg': 100, 'pois': {}, 'legs': [{'by': 'line', 'waypoints': [[round(v, 6) for v in ll(*p)] for p in pts]}], 'ele_line': [[i * 10, round(height(i * 10 / RIDE), 2)] for i in range(int(END * RIDE / 10) + 2)]}, 'scene': 'routes/scenes/philadelphia.json'}
+    e = {'id': 'philadelphia', 'name': 'Philadelphia', 'park': 'South 9th Street → the market → Independence Hall → Delaware Avenue → under the elevated railway → Girard Avenue → the Schuylkill → Fairmount Avenue → Broad Street → the Parkway → the museum steps, Philadelphia, United States', 'file': 'routes/parks/philadelphia.gpx', 'outAndBack': False, 'oneWay': True, 'expectedKm': [17.8, 18.8], 'eleSmoothM': 10,
+         'routing': {'profile': 'fastbike', 'expect_km': [17.8, 18.8], 'keepLoops': True, 'waypoints': [[round(v, 6) for v in ll(*L[0])], [round(v, 6) for v in ll(*L[-1])]], 'profile_opts': {}, 'jogDeg': 100, 'pois': {}, 'legs': [{'by': 'line', 'waypoints': [[round(v, 6) for v in ll(*p)] for p in pts]}], 'ele_line': [[i * 10, round(height(i * 10 / RIDE), 2)] for i in range(int(END * RIDE / 10) + 2)]}, 'scene': 'routes/scenes/philadelphia.json'}
     t = '  ' + json.dumps(e, separators=(',', ':'), ensure_ascii=False); T = '\n'.join(q for q in T.split('\n') if not q.startswith('  {"id":"philadelphia"')); k = T.index('  {"id":"chicago"'); T = T[:k] + t + ',\n' + T[k:]; json.loads(T); open(f, 'w').write(T); print('wrote the road', len(pts), 'points')
 
 

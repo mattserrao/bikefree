@@ -25,6 +25,7 @@ for _n in plan.MARKS: globals()[_n] = round(pm(getattr(plan, _n)))
 _WAS = {'FITZWATER': 1969, 'CHESTNUT': 2986, 'HALL6': 3390, 'FRONT1': 4106, 'DELAWARE': 4213, 'BFB': 4803, 'GARDEN': 5603, 'FRANKFORD': 6142, 'ELIN': 6763, 'ELOUT': 7452, 'AMERICAN': 7914, 'GIRARD': 8671, 'BROAD1': 10362, 'COLLEGE': 11358, 'COLLEGE2': 12017, 'BREWERY': 13116, 'KELLY': 13398, 'BOATS': 14081, 'SEDGLEY': 14391, 'FAIRMOUNT': 14845, 'CREST': 15957, 'BROAD2': 16631, 'HALLIN': 18109, 'HALLOUT': 18308, 'PARKWAY': 18456, 'LOGANIN': 18843, 'LOGANOUT': 19028, 'OVAL': 19754, 'RAMP0': 20033, 'LASTSTEP': 20112}
 _wk = {**_WAS, 'LASTSTEP': 20033 + LASTSTEP - RAMP0}
 was = lambda m: round(float(np.interp(m, [1019, *_wk.values()], [0, *(globals()[n] for n in _wk)])))
+PK0 = AMERICAN + 320; PK1 = PK0 + 96      # the packing house, ridden through
 def line(a, b, d=0, step=2): return LineString([tuple(off(m, d)) for m in np.arange(a, b + .1, step)])
 def strip(a, b, l, r, step=2): m = np.append(np.arange(a, b, step), b); return Polygon([tuple(off(x, l)) for x in m] + [tuple(off(x, r)) for x in m[::-1]]).buffer(0)
 if __name__ == '__main__':

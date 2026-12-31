@@ -54,9 +54,9 @@ def museum(far):
 @thing('si_steps', 70, 64, 2500, foot=0)
 def steps_(far):
     """the great steps on both sides of the ride's ramp: z 0 is the first step, they rise along +z; y 0 the plaza"""
-    m = V(4002); X = [(5.4, 33.5)]; T = TREADS; c, c2 = '#cfc6b2', '#b3a994'
+    m = V(4002); X = [(3.42, 33.5)]; T = TREADS; c, c2 = '#cfc6b2', '#b3a994'
     for s in (-1, 1):
-        x0, x1 = sorted((s * 5.4, s * 33.5)); prev = 0
+        x0, x1 = sorted((s * 3.42, s * 33.5)); prev = 0
         for i, (z, y) in enumerate(T):
             z1 = T[i + 1][0] if i + 1 < len(T) else 56.0
             if far and i % 4: continue
@@ -75,16 +75,19 @@ RAMP_O = lambda: __import__('philadelphia.rd', fromlist=['rd']).RAMP0 - 16
 @thing('si_ramp', 11, 110, 2500, foot=0)
 def ramp(far):
     """the ride's own way up the middle: broad pale slabs laid over the road along its own line, joints across it. The origin is RAMP0 - 16, +z the axis of the steps, y 0 the plaza"""
-    from . import rd; m = V(4005); a = RAMP_O(); L = 114; st = 4 if far else 2; H = lambda z: rd.height(min(rd.END, a + z)) - plan.PLAZA; A = N8(np.subtract(plan.TOP, plan.FOOT)); B = np.array((-A[1], A[0])); o = rd.at(a)      # (a front looks along -z; x runs to its own right, which is the road's left)
+    from . import rd; m = V(4005); a = RAMP_O(); L = round(rd.LASTSTEP + 1 - a); st = 4 if far else 2; H = lambda z: rd.height(min(rd.END, a + z)) - plan.PLAZA; A = N8(np.subtract(plan.TOP, plan.FOOT)); B = np.array((-A[1], A[0])); o = rd.at(a)      # (a front looks along -z; x runs to its own right, which is the road's left)
     def P(z, d, y): q = rd.off(a + z, d) - o; return (float(q @ B), y, float(q @ A))
     def q4(z0, z1, p, q, y0, y1, col): c = [P(z0, p, y0), P(z0, q, y0), P(z1, q, y1), P(z1, p, y1)]; n = np.cross(np.subtract(c[1], c[0]), np.subtract(c[3], c[0])); m.quad(*(c if n[1] > 0 else c[::-1]), col)
     for i in range(L // st):
-        z0, z1 = i * st, (i + 1) * st; y0, y1 = H(z0) + .035, H(z1) + .06; X = (-4.05, 4.05) if far else (-4.05, -1.5 + .5 * (i % 2), 1.0 + .5 * (i % 2), 4.05)
+        z0, z1 = i * st, (i + 1) * st; y0, y1 = H(z0) + .035, H(z1) + .06; X = (-2.75, 2.75) if far else (-2.75, -1.1 + .4 * (i % 2), .7 + .4 * (i % 2), 2.75)
         for j, (p, q) in enumerate(zip(X, X[1:])): q4(z0, z1, p, q, y0, y1, tint('#a59c8a', .94 + .10 * ((i * 5 + j * 3) % 7) / 6)); far or q4(z0 - .02, z0 + .02, p, q, y0 + .004, y0 + .004, '#6f695e')
-        for s in (-1, 1): m.quad(P(z0, s * 6.3, y0 - 2.4), P(z1, s * 6.3, y1 - 2.4), P(z1, s * 6.3, y1 + .16), P(z0, s * 6.3, y0 + .16), '#a79d88', both=True)
-        for s in (-1, 1): p, q = sorted((s * 4.05, s * 6.3)); q4(z0, z1, p, q, y0 + .16, y1 + .16, '#b5ab96'); m.quad(P(z0, s * 4.05, y0), P(z1, s * 4.05, y1), P(z1, s * 4.05, y1 + .16), P(z0, s * 4.05, y0 + .16), '#8f8776', both=True)
-    for s in (-1, 1): m.box(*(lambda c: (c[0], c[1] - .3, c[2]))(P(L, s * 5.2, H(L))), 2.5, .62, .5, '#b5ab96'); m.box(*(lambda c: (c[0], c[1] - .3, c[2]))(P(0, s * 5.2, H(0))), 2.5, .5, .5, '#b5ab96')
-    q4(L - .1, L + 26, -6.3, 6.3, H(L) + .03, H(L) + .03, '#b5ab96'); return m
+        for s in (-1, 1): m.quad(P(z0, s * 3.42, y0 - 2.4), P(z1, s * 3.42, y1 - 2.4), P(z1, s * 3.42, y1 + .16), P(z0, s * 3.42, y0 + .16), '#a79d88', both=True)
+        for s in (-1, 1): p, q = sorted((s * 2.75, s * 3.42)); q4(z0, z1, p, q, y0 + .16, y1 + .16, '#b5ab96'); m.quad(P(z0, s * 2.75, y0), P(z1, s * 2.75, y1), P(z1, s * 2.75, y1 + .16), P(z0, s * 2.75, y0 + .16), '#8f8776', both=True)
+    for s in (-1, 1): m.box(*(lambda c: (c[0], c[1] - .3, c[2]))(P(L, s * 3.1, H(L))), 1.3, .62, .5, '#b5ab96'); m.box(*(lambda c: (c[0], c[1] - .3, c[2]))(P(0, s * 3.1, H(0))), 1.3, .5, .5, '#b5ab96')
+    t0 = float((np.array(plan.TOP) - o) @ A); y = H(L) + .085; C = '#b5ab96'
+    for i in range(6 if far else 12):      # the terrace he turns on
+        for j in range(-4, 4): w, d = 6.0, 48 / (6 if far else 12); z0 = t0 - .4 + d * i; m.quad((w * (j + 1), y, z0), (w * j, y, z0), (w * j, y, z0 + d), (w * (j + 1), y, z0 + d), tint(C, .94 + .10 * ((i * 5 + j * 3) % 7) / 6))
+    return m
 @thing('si_swann', 46, 46, 2200, foot=0)
 def swann(far):
     """the fountain in the circle, frozen: three great figures leaning back round a tall jet of ice, turtles left out"""

@@ -106,7 +106,7 @@ def fore(far):
     """the great forecourt, both sides of the ride: z 0 is the first step, it reaches towards the city along -z; y 0 the plaza. The ride's own road keeps its gap"""
     from . import city, plan, rd; m = V(6440); a0 = city.FOOT_M; H = lambda z: min(0.0, rd.height(a0 + z) - plan.PLAZA) if z < 0 else 0.0; Z = np.arange(-62, .1, 6.2); c = '#b4ab98'; O = np.array(plan.FOOT, float); A = N8(np.subtract(plan.TOP, plan.FOOT)); B = np.array((-A[1], A[0]))
     from .road import half, walk; RAMP = rd.RAMP0 - 16 - a0
-    inner = lambda z, s: (half(a0 + z) + walk(a0 + z, s) + .02) if z < RAMP else 5.36
+    inner = lambda z, s: (half(a0 + z) + walk(a0 + z, s) + .02) if z < RAMP else 3.40
     def edge(z, s): q = rd.off(a0 + z, -s * inner(z, -s)) - O; return s * abs(float(q @ B))
     for s in (-1, 1):
         for p, q in zip(Z, Z[1:]):

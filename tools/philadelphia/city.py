@@ -2,7 +2,7 @@
 import importlib.util, json, math, os, random
 import numpy as np
 from shapely.geometry import LineString, Point, Polygon
-from . import east, forms, houses, land, marks, market, park, plan, rd, rows, sights, things
+from . import east, forms, houses, land, marks, market, park, plan, rd, rows, sights, things, more
 from .rd import FITZWATER, MORRIS, at, find, height, off, way
 from .road import half, walk
 SIZE = forms.SIZE; T_ = .15; ITEMS = []; R = random.Random(1976)
@@ -118,9 +118,14 @@ AXIS = N8(np.subtract(plan.TOP, plan.FOOT))
 def lay_parkway():
     top = np.array(plan.TOP, float); foot = np.array(plan.FOOT, float); r = np.array((AXIS[1], -AXIS[0]))
     put('si_fore', foot, -AXIS, plan.PLAZA, m=RAMP0, foot=False); put('si_steps', foot, -AXIS, plan.PLAZA, m=RAMP0, foot=False); put('si_ramp', at(RAMP0 - 16), -AXIS, plan.PLAZA, m=RAMP0, foot=False); put('si_museum', top, -AXIS, plan.SUMMIT, m=END, foot=False, scale=1.25)
-    put('si_swann', plan.SWANN, -AXIS, height(LOGANIN) + .1, m=LOGANIN, foot=False); q = OVAL + 130; put('si_rider', off(q, -34), way(q), height(q) + .1, m=q, foot=False)
+    put('si_swann', plan.SWANN, -AXIS, height(LOGANIN) + .1, m=LOGANIN, foot=False); q = RAMP0 - 78; g = height(q) + .1; put('si_hedge', off(q, 21.5), way(q), g, m=q, foot=False); put('si_rider', off(q, 21.5), way(q), g + .3, m=q, foot=False); put('si_basin', off(q, -21.5), way(q), g, m=q, foot=False)
+    for k, d in enumerate((24, 33, 42, 51, 60, 70)):      # close rows of bare trees both sides, as they stand before the steps
+        for i, m in enumerate(np.arange(RAMP0 - 330, RAMP0 - (100 if d < 34 else 66), 8.5)):
+            for sd in (-1, 1): p_ = off(m, sd * d, R.uniform(-1.2, 1.2)); put(('tr_plane', 'tr_oak', 'tr_elm')[(i + k) % 3], p_, (math.cos(i + k * 2), math.sin(i + k * 2)), float(land.ground(*p_)) - .05, m=m, scale=round(R.uniform(.72, .90), 2))
+    for along, d, turn in ((455, -175, 25), (560, -250, 10), (690, -205, 30), (840, -290, 15)):      # four pale blocks of flats of 1959 on the river side
+        f0 = foot - AXIS * along - r * -d * -1; put('fl_slab', f0, N8(AXIS * math.cos(math.radians(turn)) + r * math.sin(math.radians(turn))), float(land.ground(*f0)), m=RAMP0 - along, foot=False)
     TR = ['tr_oak', 'tr_plane', 'tr_elm']; i = 0
-    for m in np.arange(PARKWAY + 60, OVAL + 20, 11.5):
+    for m in np.arange(PARKWAY + 60, RAMP0 - 335, 11.5):
         if LOGANIN - 45 < m < LOGANOUT + 45: continue
         for sd in (-1, 1):
             i += 1; d = half(m) + walk(m, sd)
@@ -150,7 +155,7 @@ def modest(a, p, k=1.0):
     """from the top of the steps nothing in the city may stand as high as the tower of City Hall: the model that is wanted, or the highest that keeps under it"""
     f = np.array(plan.TOP, float); t = np.array(plan.TOWER, float) - f; v = np.asarray(p, float) - f; d = float(np.hypot(*v))
     if a not in TALL or v @ N8(t) < 0: return a
-    top = 25 - 9 + .036 * d; return a if TALL[a] * k <= top else next((n for n in ('fl_d', 'fl_b', 'fl_a', 'fl_c', 'fl_f') if TALL[n] * k <= top), 'pa_hall')
+    side = abs(math.degrees(math.asin(max(-1, min(1, float(v @ np.array((-t[1], t[0]))) / d / float(np.hypot(*t))))))); top = 25 - 9 + (.036 if side < 3.2 else .054) * d; return a if TALL[a] * k <= top else next((n for n in ('fl_d', 'fl_b', 'fl_a', 'fl_c', 'fl_f') if TALL[n] * k <= top), 'pa_hall')
 def lay_centre():
     """City Hall, and the middle of the city round it: blocks of stone and brick, none higher than its tower"""
     n = N8(-way(BROAD2 + 700)); e = np.array((n[1], -n[0])); t = np.array(plan.TOWER, float); put('si_hall', t + n * 12.2, n, 12.0, m=HALLIN, foot=False)
@@ -161,11 +166,11 @@ def lay_centre():
             if d < 62 or r < 135: continue
             f0 = np.array(plan.TOP, float); g0 = N8(t - f0); w0 = p - f0; along = float(w0 @ g0); aside = abs(float(w0 @ np.array((g0[1], -g0[0]))))
             if 0 < along < 2060 and aside < 60 + along * .10: a = 'pa_hall' if G.random() < .5 else 'fl_f'; put(a, p, n if G.random() < .5 else e, land.ground(*p), m=HALLIN, foot=False, scale=round(float(G.uniform(.8, 1.0)), 2)); continue
-            near = r < 420; a = G.choice(['fl_e', 'fl_d', 'fl_b', 'fl_a', 'pa_hall'] if near else ['fl_a', 'fl_b', 'fl_c', 'fl_f', 'fl_f', 'fl_c']); a = modest(str(a), p, 1.1); put(a, p, n if G.random() < .5 else e, land.ground(*p), m=HALLIN, foot=False, scale=round(float(G.uniform(.85, 1.15)), 2))
+            near = r < 520; a = G.choice(['fl_e', 'fl_d', 'fl_b', 'fl_a', 'pa_hall'] if near else ['fl_a', 'fl_b', 'fl_c', 'fl_f', 'fl_f', 'fl_c']); a = modest(str(a), p, 1.1); put(a, p, n if G.random() < .5 else e, land.ground(*p), m=HALLIN, foot=False, scale=round(float(G.uniform(.85, 1.15)), 2))
 
 
 def apply(S, api):
-    T = S['street'] = {'name': 'City houses', 'shadow': {}, 'skin': {'k': 1, 'y0': 12, 'y1': 24}, 'kit': 'models/philadelphia/town.json', 'kits': ['models/philadelphia/market.json', 'models/philadelphia/works.json'], 'fade': True, 'nearK': .25, 'seen': 'models/philadelphia/seen.json', 'signals': False, 'roofs': False, 'zones': [], 'lamps': [], 'every': [], 'fences': [], 'cars': [], 'movers': [], 'items': []}
+    T = S['street'] = {'name': 'City houses', 'shadow': {}, 'skin': {'k': 1, 'y0': 12, 'y1': 24}, 'kit': 'models/philadelphia/town.json', 'kits': ['models/philadelphia/market.json', 'models/philadelphia/works.json'], 'fade': True, 'nearK': .25, **({} if os.environ.get('NOSEEN') else {'seen': 'models/philadelphia/seen.json'}), 'signals': False, 'roofs': False, 'zones': [], 'lamps': [], 'every': [], 'fences': [], 'cars': [], 'movers': [], 'items': []}
     lay_market(); lay_parkway(); lay_centre(); from . import town; town.lay(); api['put'], api['beside'] = put, beside
     if importlib.util.find_spec('philadelphia.life'): from . import life; life.stand(api)
     for q in ITEMS: x, z = rd.xz(*q['p']); T['items'].append({'asset': q['asset'], 'atM': round(float(q['m']), 1), 'side': 'right', 'lat': 30, 'r': .3, 'xz': [round(x, 2), round(z, 2)], 'yaw': q['yaw'], 'y': q['y'], 'foot': bool(q.get('foot', True)), **({'paint': q['paint']} if q.get('paint') else {}), **({'scale': q['scale']} if q.get('scale') else {})})

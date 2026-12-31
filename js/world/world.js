@@ -1139,7 +1139,7 @@ export class World {
     F.bikeFwd.set(Math.cos(bikeA), fwd.y, -Math.sin(bikeA)).normalize();
     // ([km18 finish] the camera's move starts as the bike starts braking, and runs swingS; holdS on the view, then onFinishView)
     const go = this._coast ? this._coast.braking : this.s >= total - .4 && src.pos >= total - .6;
-    F.t = go && !this.winSwing?.on ? F.t + dt : 0; if (go && !F.lit) { F.lit = true; this.terrain?.celebrate?.(); }   // ([pittsburgh showcase, second polish] the scene's fireworks)
+    F.t = go && !this.winSwing?.on ? F.t + dt : 0; if (go && !F.lit) { F.lit = true; this.terrain?.celebrate?.(); if (fv.emote) this.rider?.emote?.(fv.emote, { force: true }); }   // ([pittsburgh showcase, second polish] the scene's fireworks)
     const sw = F.t > 0 ? Math.min(1, F.t / (fv.swingS ?? 3.5)) : 0, e = sw * sw * sw * (sw * (sw * 6 - 15) + 10);   // (smootherstep: no jolt at either end)
     F.u = sw;
     if (!F.done && F.t >= (fv.swingS ?? 3.5) + (fv.holdS ?? 3)) { F.done = true; this.onFinishView?.(); }

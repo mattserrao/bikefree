@@ -1,7 +1,7 @@
 """Philadelphia's scene, part by part (each has apply(S, api)). All metres in here are the ride's own (rd.py). [philadelphia, 30 Dec 2026]"""
 import importlib
 from . import land, plan, rd, way
-from .rd import AMERICAN, BOATS, BREWERY, BROAD1, BROAD2, CHESTNUT, COLLEGE, CREST, DELAWARE, ELIN, ELOUT, FAIRMOUNT, FITZWATER, FRANKFORD, FRONT1, GIRARD, HALLIN, HALLOUT, KELLY, LOGANIN, MORRIS, OVAL, PARKWAY, RAMP0, SEDGLEY, was
+from .rd import LASTSTEP, PK0, PK1, AMERICAN, BOATS, BREWERY, BROAD1, BROAD2, CHESTNUT, COLLEGE, CREST, DELAWARE, ELIN, ELOUT, FAIRMOUNT, FITZWATER, FRANKFORD, FRONT1, GIRARD, HALLIN, HALLOUT, KELLY, LOGANIN, MORRIS, OVAL, PARKWAY, RAMP0, SEDGLEY, was
 from italy_scenes import FINISH_VIEW
 # how thick the snow falls: heavy at the start, light from the old city on, over when the sun comes up on Fairmount Avenue
 SNOW = [(0, 1), (180, .9), (MORRIS, .62), (MORRIS + 330, .50), (FITZWATER, .36), (was(2600), .25), (was(3400), .18), (was(4200), .13), (was(6100), .09), (was(8700), .06), (was(11000), .035), (was(13100), .02), (was(14600), .012), (was(15700), 0)]
@@ -27,16 +27,16 @@ def dress(S):
     S['road']['floorM'] = [RAMP0 - 13, E + 40]; S.setdefault('vista', {})['clouds'] = {'count': 1, 'minM': 14000, 'maxM': 15000, 'spanM': 300}      # (the ramp's own slabs are ridden on; phones: no white clouds in the night)
     S['road']['inlay'] = {'spans': [{'fromM': MORRIS * 0, 'toM': MORRIS, 'covers': True}, {'fromM': FITZWATER, 'toM': FRONT1 - 6, 'slabM': 6.0, 'covers': True, 'tint': [.96, .98, 1.02]}, {'fromM': DELAWARE + 20, 'toM': FRANKFORD - 6, 'rails': 3.0, 'covers': True}, {'fromM': FRANKFORD + 6, 'toM': ELOUT, 'covers': True, 'dapple': 0}, {'fromM': GIRARD + 12, 'toM': COLLEGE - 40, 'rails': 3.25, 'both': True}, {'fromM': COLLEGE - 40, 'toM': BREWERY - 60, 'slabM': 6.5, 'covers': True}, {'fromM': BROAD2 + 14, 'toM': HALLIN - 40, 'slabM': 7.0, 'covers': True, 'tint': [1.10, 1.07, 1.03]}]}
     S['paving'] = [{'fromM': a, 'toM': b, 'reachM': 12, 'color': '#8f8a84', 'pattern': 'plain', 'cellM': 5, 'mesh': False} for a, b in ((0, BREWERY - 40), (FAIRMOUNT + 20, HALLIN - 80), (HALLOUT + 90, E))] + [{'fromM': HALLIN - 80, 'toM': HALLOUT + 90, 'reachM': 48, 'color': '#a39c90', 'pattern': 'plain', 'cellM': 5, 'mesh': False}]
-    S['cityBlocks'] = {'dusk': .3, 'streetLight': 1, 'live': True, 'mirror': {'signs': 1.1, 'shops': .6, 'lamps': .8, 'things': .7, 'view': {'k': 1, 'soft': True, 'size': .62, 'every': 3, 'samples': 2, 'keep': 'City houses|Movers|Signs|^rider|^Race rider'}}, 'zones': [], 'areas': [], 'lightHighM': [0, 48], 'kitLight': .55, 'peopleLight': 1.5}
+    S['cityBlocks'] = {'dusk': .3, 'streetLight': 1, 'live': True, 'mirror': {'signs': 1.1, 'shops': .6, 'lamps': .8, 'things': .7, 'view': {'k': 1, 'soft': True, 'size': .5, 'every': 1, 'samples': 2, 'keep': 'City houses|Movers|Signs|^rider|^Race rider'}}, 'zones': [], 'areas': [], 'lightHighM': [0, 48], 'kitLight': .55, 'peopleLight': 1.5}
     S['placeLodM'] = [105, 600]; S['keepClear'] = True; S['viewLanes'] = [{'fromM': 0, 'toM': E, 'widthM': 40}]; S['place'] = []; S['boards'] = []; S['streetFurniture'] = False; S['noGantryM'] = [0, E]
     S['people'] = {'tempC': -4}
     S['narrows'] = [{'fromM': MORRIS + 150, 'toM': MORRIS + 338, 'leftM': -.45, 'rightM': 2.35}, {'fromM': MORRIS + 338, 'toM': MORRIS + 390, 'leftM': -1.7, 'rightM': 2.7}, {'fromM': MORRIS + 390, 'toM': MORRIS + 520, 'leftM': -.5, 'rightM': 2.35}, {'fromM': MORRIS + 520, 'toM': FITZWATER, 'leftM': -1.7, 'rightM': 2.7}]
-    S['petals'] = {'snow': 'lit', 'count': 17000, 'sizeK': 1.45, 'colors': ['#ffffff', '#eef3fb'], 'zones': [{'fromM': 0 if i == 0 else a - 40, 'toM': b + 40, 'k': k} for i, ((a, k), (b, _)) in enumerate(zip(SNOW, SNOW[1:]))]}
+    S['petals'] = {'snow': 'lit', 'count': 17000, 'sizeK': 1.45, 'colors': ['#ffffff', '#eef3fb'], 'zones': [q for i, ((a, k), (b, _)) in enumerate(zip(SNOW, SNOW[1:])) for q in ([{'fromM': 0 if i == 0 else a - 40, 'toM': b + 40, 'k': k}] if not a < PK0 < b else [{'fromM': a - 40, 'toM': PK0 - 6, 'k': k}, {'fromM': PK1 + 6, 'toM': b + 40, 'k': k}])]}
     S['qcAccept'] = [{'check': c, 'fromM': 0, 'toM': E, 'why': 'a city drawn by hand: the ramp, the railway, quays and walls are models (tools/philadelphia/), looked at from the saddle and from above'} for c in ('verge-step', 'verge-wall', 'mesh-coarse', 'road-floating')]
     from region_kit import sight
     S['sights'] = [sight(n, *(round(float(v), 6) for v in plan.ll(*p)), topM=t, wideM=w) for n, p, t, w in (('City Hall', plan.TOWER, 179, 40), ('The museum', plan.MUSEUM, 59, 250), ('Independence Hall', plan.e(1300, -125)[:2], 60, 34), ('The great bridge', plan.e(2350, 330)[:2], 60, 300))]
-    S['finishView'] = {**{k: v for k, v in FINISH_VIEW.items() if k != 'viewDeg'}, 'bearingDeg': 122, 'side': 'left', 'pushM': -9, 'wideDeg': -17, 'swingS': 7, 'liftM': 1.6, 'pitchDeg': 1.5, 'arcM': 6, 'arcUpM': 2, 'clearM': 60, 'holdS': 8}
-    S['sunkLanes'] = [{'fromM': a, 'toM': b, 'side': s, 'startM': 4.6, 'outM': 14, 'pitM': 3.0} for s in ('left', 'right') for a, b in ((RAMP0 - 6, RAMP0 + 40), (RAMP0 + 34, RAMP0 + 74), (RAMP0 + 68, E))]
+    S['finishView'] = {**{k: v for k, v in FINISH_VIEW.items() if k != 'viewDeg'}, 'bearingDeg': 133.6, 'side': 'left', 'pushM': -12.5, 'wideDeg': -30, 'swingS': 5, 'liftM': .75, 'pitchDeg': .4, 'arcM': .5, 'arcUpM': .3, 'clearM': 60, 'holdS': 11, 'turnDeg': 4, 'emote': 'champion'}
+    S['sunkLanes'] = [{'fromM': a, 'toM': b, 'side': s, 'startM': 3.0, 'outM': 14, 'pitM': 3.0} for s in ('left', 'right') for a, b in ((RAMP0 - 6, RAMP0 + 40), (RAMP0 + 34, RAMP0 + 74), (RAMP0 + 68, LASTSTEP + 3))]
     S['raceDay'] = {'crowd': [], 'noCrowd': [], 'barriers': [], 'kom': [], 'startM': None, 'kmToGo': [], 'flammeRouge': False, 'finishM': E - 12, 'helicopter': False, 'ownArch': 'all'}; S['preview'] = {'positionM': OVAL - 500, 'camera': 'chase'}
     api = dict(END=E, S=S)
     for part in ('road', 'city', 'life'):

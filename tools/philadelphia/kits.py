@@ -10,10 +10,10 @@ def write(name, A, note, reach, foot, glow):
         q = [a.pack(), (b if b.V else a).pack()]; Q[n] = q[:1] if q[0] == q[1] else q
     if '-v' in sys.argv: print({n: [len(__import__('base64').b64decode(p['i'])) // 6 for p in q] for n, q in Q.items()})
     out = os.path.join(ROOT, f'models/philadelphia/{name}.json'); os.makedirs(os.path.dirname(out), exist_ok=True); json.dump({'format': fmt, 'note': note, 'sheet': sheet, 'assets': Q, 'glow': glow, 'reach': reach, 'foot': foot}, open(out, 'w'), separators=(',', ':')); pack(out)
-KITS = {'market': (('mk_', 'ms_'), "The market's stalls, shops and fires"), 'town': (('ro_', 'st_', 'si_', 'tr_', 'pa_', 'fl_'), 'Rowhouses, street things, trees and sights'), 'works': (('gi_', 'cn_', 'co_', 'ml_', 'hb_', 'br_', 'el_', 'ca_', 'bh_', 'ro8_', 'bk_'), 'Shops and lofts, mills, the harbour, the railway, everything on wheels')}
+KITS = {'market': (('mk_', 'ms_'), "The market's stalls, shops and fires"), 'town': (('ro_', 'st_', 'si_', 'tr_', 'pa_', 'fl_', 'ci_', 'bn_', 'mu_'), 'Rowhouses, street things, trees and sights'), 'works': (('gi_', 'cn_', 'co_', 'ml_', 'hb_', 'br_', 'el_', 'ca_', 'bh_', 'ro8_', 'bk_', 'bd_', 'pk_', 'nn_'), 'Shops and lofts, mills, the harbour, the railway, everything on wheels')}
 if __name__ == '__main__':
     from philadelphia import forms, houses, market, park, rows, sights
-    for extra in ('things', 'east', 'marks'):
+    for extra in ('things', 'east', 'marks', 'more'):
         try: __import__(f'philadelphia.{extra}')
         except ModuleNotFoundError as e:
             if f'philadelphia.{extra}' not in str(e): raise

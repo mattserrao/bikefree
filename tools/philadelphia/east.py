@@ -33,6 +33,7 @@ loft('a', 7.2, 4, 1, ('HARDWARE', '#23372c', '#d8c890')); loft('b', 6.4, 3, 2, (
 loft('e', 7.6, 4, 5, ('FURNITURE', '#283a52', '#e2d8c0'), trim=4); loft('f', 9.4, 6, 6, None, skin='#8f8778', trim=5); loft('g', 6.6, 3, 7, ('LUNCHEONETTE', '#7a2a22', '#f2e8d0'), trim=0, open_=True); loft('h', 7.0, 4, 8, ('PAINT & GLASS', '#3a4a30', '#e8dcb0'), trim=2)
 loft('i', 6.4, 3, 9, ('LAUNDRY', '#2a4a5a', '#eef0e6'), trim=1, open_=True); loft('k', 10.5, 7, 10, None, skin='#b3a88f', trim=3)
 loft('l', 7.8, 4, 11, ('PIANOS', '#2a2430', '#d8c48a'), skin='#99907c', trim=4); loft('m', 6.6, 3, 12, ('TAILOR', '#24384a', '#e6dcc0'), trim=5, open_=True); loft('n', 8.6, 5, 13, ('RADIO REPAIR', '#5a2420', '#ecdcb0'), skin='#b0a48e', trim=0); loft('o', 7.2, 4, 14, ('SHOES & HATS', '#33402c', '#e0d2a4'), trim=3)
+loft('p', 7.4, 4, 15, ('CAMERAS', '#1f2c3c', '#f0dca4'), skin='#a08a72', trim=1, open_=True); loft('q', 6.8, 4, 16, ('FLORIST', '#2f5a3c', '#f4e8d4'), trim=2, open_=True); loft('r', 8.0, 5, 17, ('RECORDS', '#5a2348', '#f4d890'), skin='#c2b69c', trim=5); loft('s', 7.0, 3, 18, ('BOOKS', '#3a2c20', '#e8d4a0'), trim=4, open_=True); loft('t', 9.0, 6, 19, ('UNIFORMS', '#2a3448', '#d8d4c4'), skin='#87796a', trim=0)      # (31 Dec: so that no sign comes back too soon)
 @thing('co_church', 17, 34, 2200, foot=0)
 def church(far):
     """a brown stone church with one tall spire"""
@@ -205,20 +206,6 @@ def car(n, seed, L, style):
 # (the parked cars: marks.py)
 @thing('ca_van', 5, 2, 600, foot=1, glow=[5, '#ffe0b0', .5, 1.2])
 def milk(far): m = V(6150); m.box(0, .42, 0, 4.6, 2.0, 2.0, '#ece6d6'); m.box(.0, .5, 0, 4.64, .5, 2.04, '#4f7f8f'); m.box(0, 2.42, 0, 4.4, .12, 1.8, SNOW); m.box(2.45, .42, 0, .6, .9, 1.9, '#4f7f8f'); [m.quad((x0, 1.3, s * 1.02), (x1, 1.3, s * 1.02), (x1, 2.1, s * 1.02), (x0, 2.1, s * 1.02), c, g, both=True) for s in (-1, 1) for x0, x1, c, g in ((1.0, 2.0, '#d8ac70', .35),)]; [m.lathe(x, .36, s * .92, [(.36, -.1), (.36, .1), (0, .11)], 8 if far else 14, '#1b1b1c', axis=(0, 0, s)) for x in (-1.4, 1.5) for s in (-1, 1)]; far or [write(m, 'MILK', -.7, 1.45, -1.03, .55, '#2f5f70', most=2)]; [m.ball(2.78, .85, s * .7, .12, '#fff0c8', 5, 1.0) for s in (-1, 1)]; return m
-@thing('ca_trolley', 3, 15, 1200, foot=0)
-def trolley(far):
-    """a streamlined trolley of 1947, cream over green, lit inside, its pole on the wire; it runs along -z"""
-    m = V(6151); W, L = 2.6, 14.2; n = 3 if far else 6; Z = [(-L / 2, .55), (-L / 2 + .35, .85), (-L / 2 + 1.0, 1), (L / 2 - 1.0, 1), (L / 2 - .35, .85), (L / 2, .55)]
-    for (z0, k0), (z1, k1) in zip(Z, Z[1:]):
-        for y0, y1, c, g, i0, i1 in ((.35, 1.25, '#3f6a4c', 0, 1, 1), (1.25, 1.4, '#a83a2c', 0, 1, 1), (1.4, 2.25, '#e8bf80', .42, 1, .97), (2.25, 2.55, '#e6dcbc', 0, .97, .9), (2.55, 2.95, '#e6dcbc', 0, .9, .55)):
-            for s in (-1, 1): m.quad((s * W / 2 * k0 * i0, y0, z0), (s * W / 2 * k1 * i0, y0, z1), (s * W / 2 * k1 * i1, y1, z1), (s * W / 2 * k0 * i1, y1, z0), c, g, both=True)
-        m.quad((-W / 2 * k0 * .55, 2.95, z0), (W / 2 * k0 * .55, 2.95, z0), (W / 2 * k1 * .55, 2.95, z1), (-W / 2 * k1 * .55, 2.95, z1), '#c9c4b4', both=True)
-    for e in (-1, 1): w = W / 2 * .55; m.quad((-w, .35, e * L / 2), (w, .35, e * L / 2), (w, 1.4, e * L / 2), (-w, 1.4, e * L / 2), '#3f6a4c', both=True); m.quad((-w, 1.4, e * L / 2), (w, 1.4, e * L / 2), (w * .9, 2.5, e * L / 2 * .985), (-w * .9, 2.5, e * L / 2 * .985), '#e8bf80', .36, both=True)
-    for s in (-1, 1):      # who rides in it: shapes against the light
-        for z in ([] if far else np.linspace(-L / 2 + 1.7, L / 2 - 1.5, 11)):
-            if m.R.random() < .7: q = lambda a, y: (s * W / 2 * 1.004, y, z + a); m.quad(q(-.24, 1.4), q(.24, 1.4), q(.2, 1.74), q(-.2, 1.74), '#4a3a32', .06, both=True); m.quad(q(-.1, 1.74), q(.1, 1.74), q(.11, 1.98), q(-.11, 1.98), '#5a4236', .08, both=True)
-        m.quad((s * W / 2 * .99, 2.18, -L / 2 + 1), (s * W / 2 * .99, 2.18, L / 2 - 1), (s * W / 2 * .975, 2.25, L / 2 - 1), (s * W / 2 * .975, 2.25, -L / 2 + 1), '#fff0cc', .9, both=True)
-    m.ball(0, 1.05, -L / 2 - .04, .16, '#fff4d8', 6, 1.0); far or [m.box(s * W / 2 * .985, 1.4, z, .05, .85, .12, '#e6dcbc') for s in (-1, 1) for z in np.linspace(-L / 2 + 1.2, L / 2 - 1.2, 9)]; [m.box(0, 0, z, 2.0, .6, 1.9, '#2a2c2d') for z in (-4.2, 4.2)]; m.rod((0, 2.95, 1), (0, 5.4, 5.5), .035, .025, 4, '#2a2c2d'); return m
 @thing('ca_box', 3.2, 13, 1200, foot=1)
 def boxcar(far): m = V(6152); c = '#7a4234'; m.box(0, 1.0, 0, 3.0, 3.1, 12.4, c); m.box(0, 4.1, 0, 2.7, .2, 12.4, SNOW); far or [m.box(s * 1.52, 1.0, z, .06, 3.1, .12, tint(c, .8)) for s in (-1, 1) for z in np.linspace(-6, 6, 13)]; [m.box(s * 1.55, 1.1, 0, .08, 2.8, 2.6, tint(c, 1.15)) for s in (-1, 1)]; [m.lathe(s * .75, .46, z, [(.46, -.06), (.46, .06), (0, .07)], 7 if far else 12, '#2a2826', axis=(s, 0, 0)) for s in (-1, 1) for z in (-5, -3.4, 3.4, 5)]; m.box(0, .7, 0, 2.2, .3, 12.8, '#2f2b28'); return m
 @thing('ca_dray', 3, 9, 700, foot=0)
@@ -244,7 +231,7 @@ def oldhall(far):
     for k in range(4): m.turned(lambda: (m.poly(outline('r', 0, 10, 13.4, 2.2, 9), -4.75, '#ece6d8'), m.lathe(0, 23, -3.86, [(1.9, 0), (1.9, .12), (1.65, .14)], 12 if far else 26, '#c8a84a', axis=(0, 0, -1)), m.lathe(0, 23, -3.9, [(1.62, .10), (0, .11)], 12 if far else 26, '#fff0c4', .95, axis=(0, 0, -1)), m.quad((-.07, 22.6, -4.06), (.07, 22.6, -4.06), (.07, 24.3, -4.06), (-.07, 24.3, -4.06), '#2a2420', both=True), m.quad((-.3, 22.9, -4.06), (1.0, 22.5, -4.06), (1.0, 22.68, -4.06), (-.3, 23.08, -4.06), '#2a2420', both=True)), 0, z, 90 * k)
     n = 7 if far else 16; m.lathe(0, 26.8, z, [(3.2, 0), (3.2, .5), (2.7, .6), (2.6, 5.4), (3.1, 5.8), (3.1, 6.3), (2.0, 7.2), (1.4, 8.4), (1.3, 11.0), (1.7, 11.3), (1.1, 12.6), (.35, 15), (.12, 20.5)], n, w); far or [m.poly(outline('r', 0, 28, 30.6, 1.0, 7), 0, w)]; m.ball(0, 47.6, z, .4, '#d8b04a', 6); m.box(0, 48, z, .08, 1.6, .08, '#d8b04a'); return m
 @thing('si_wall', 24, 1.2, 1400, foot=0)
-def collegewall(far): m = V(6190); m.box(0, 0, .4, 24.05, 3.1, .8, '#9a9386'); m.box(0, 3.1, .4, 24.05, .3, 1.15, '#b0a99b'); m.box(0, 3.4, .4, 24.05, .05, 1.0, SNOW); far or [m.F(x, x + .03, 0, 3.1, -.01, '#7a7468') for x in np.arange(-12, 12, 1.7)]; far or [m.F(-12, 12, y, y + .03, -.01, '#7a7468') for y in (.8, 1.55, 2.3)]; return m
+def collegewall(far): m = V(6190); m.box(0, 0, .4, 24.05, 5.0, .8, '#9a9386'); m.box(0, 5.0, .4, 24.05, .3, 1.15, '#b0a99b'); m.box(0, 5.3, .4, 24.05, .05, 1.0, SNOW); far or [m.F(x, x + .03, 0, 5.0, -.01, '#7a7468') for x in np.arange(-12, 12, 1.7)]; far or [m.F(-12, 12, y, y + .03, -.01, '#7a7468') for y in (.8, 1.55, 2.3, 3.05, 3.8, 4.4)]; return m
 @thing('si_college', 34, 50, 3500, foot=0)
 def college(far):
     """the college behind its wall: a white marble temple with columns all round"""
@@ -278,14 +265,6 @@ def boathouse(n, seed, W, wall_, roofc, tower=False, half=True):
         if tower: m.lathe(a + .6, 0, .6, [(2.2, 0), (2.2, 10.4), (2.6, 10.6), (0, 16.4)], 8 if far else 16, tint(wall_, 1.05)); m.lathe(a + .6, 10.5, .6, [(2.75, 0), (0, 6.4)], 8 if far else 16, roofc)
         [m.ball(x, 3.4, -.5, .15, '#ffe0a8', 5, 1.0) for x in (a + W * .5,)]; m.box(b - 1.6, H + 2, D * .6, 1.1, W * .42, 1.1, '#8a5a48'); return m
 boathouse('a', 1, 15, '#8f6a55', '#5a4a42', True); boathouse('b', 2, 18, '#b0a48c', '#6a4038'); boathouse('c', 3, 13, '#7a4a3c', '#4f5a5c', False, False); boathouse('d', 4, 17, '#9c8f7a', '#574a44', True); boathouse('e', 5, 14, '#94796a', '#5f4a40')
-@thing('ro8_shell', 2, 18, 900, foot=0)
-def eight(far):
-    """an eight on the river, eight backs and a small cox, oars out; it goes along -z"""
-    m = V(6240); n = 6 if far else 12; Z = np.linspace(-9, 9, n); w = lambda z: .30 * (1 - (abs(z) / 9) ** 2.4) + .02
-    for p, q in zip(Z, Z[1:]): [m.quad((s * w(p), .28, p), (s * w(q), .28, q), (0, .0, q), (0, .0, p), '#c9a868', both=True) for s in (-1, 1)]; m.quad((-w(p), .27, p), (w(p), .27, p), (w(q), .27, q), (-w(q), .27, q), '#e0d2a8', both=True)
-    for i in range(8):
-        z = -5.6 + 1.32 * i; s = 1 if i % 2 else -1; m.rod((0, .3, z + .1), (0, .86, z - .16), .17, .20, 5 if far else 7, ['#7a2a2a', '#e6e0d0'][i % 2]); m.ball(0, 1.04, z - .22, .12, ['#5a3a28', '#c89a78'][i % 3 > 0], 5 if far else 7); m.rod((s * .25, .55, z - .45), (s * 3.6, .06, z - 1.0 + .5), .022, .02, 3, '#e8e0c8'); m.quad((s * 3.1, .12, z - .55), (s * 3.75, .02, z - .5), (s * 3.75, .12, z - .30), (s * 3.1, .2, z - .4), '#b02a24', both=True); [m.rod((e * .15, .78, z - .14), (s * .3, .56, z - .45), .05, .04, 4, ['#7a2a2a', '#e6e0d0'][i % 2]) for e in (-1, 1)]
-    m.rod((0, .3, 5.6), (0, .72, 5.55), .15, .16, 6, '#2f4a6a'); m.ball(0, .9, 5.5, .12, '#c89a78', 6); return m
 @thing('st_steam', 1.4, 1.4, 200, foot=0)
 def grate(far): m = V(6250); m.box(0, .0, 0, 1.3, .02, .8, '#2c2c2c'); far or [m.box(-.6 + .15 * i, .02, 0, .05, .015, .76, '#5a5a58') for i in range(9)]; return m
 @thing('st_gym', 7.2, 14, 900, foot=0, glow=[6, '#ffe2b0', .5, 1.5])

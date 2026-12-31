@@ -28,6 +28,8 @@ export function placeAt(m, t, L) {
 /** how fast a thing's own clock should run to be in its place when the rider is in his: err s late (+) or early, tau s to go        pure */
 export const paceOf = (err, tau) => (tau > .5 ? Math.max(.45, Math.min(1.9, 1 + err / Math.max(4, tau * .8))) : 1);
 /** where one of an escort wants to be, at time t, when the rider is at s: ahead of its place or behind, never quite still; past the end of its stretch it pulls away        pure */
+/** which of n pictures of one movement is shown at time t ([its own number, n, seconds for all, how far ahead of time]): the drive takes a third of it, the way back the rest        pure */
+export const frameNow = ([, n, secs, off = 0], t) => { const u = ((t / secs + off) % 1 + 1) % 1, k = u < .38 ? u / .38 * (n / 2) : n / 2 + (u - .38) / .62 * (n / 2); return Math.min(n - 1, Math.floor(k)); };
 export const escortAim = (m, off, s, t, seed) => (s < m.fromM ? s - 90 - 6 * seed : s > m.toM ? s + off + (s - m.toM) * 1.2 + 260 : s + off + 3.2 * Math.sin(t * .23 + seed * 2.4) + 1.6 * Math.sin(t * .61 + seed * 5.1));
 /** a value between [metre, value] pairs        pure */
 export const latAt = (L, s) => { if (s <= L[0][0]) return L[0][1]; for (let i = 1; i < L.length; i++) if (s <= L[i][0]) { const k = (s - L[i - 1][0]) / (L[i][0] - L[i - 1][0]), e = k * k * (3 - 2 * k); return L[i - 1][1] + (L[i][1] - L[i - 1][1]) * e; } return L.at(-1)[1]; };
@@ -59,8 +61,10 @@ export class StreetMovers {
     for (const q of this.items) { if (q.m.kind === 'escort') continue; const w = q.m.meet ? this._timed(q) : q.m.meetM != null ? this._meet(q) : placeAt(q.m, this.t, q.T.length), p = q.T.at(w.s); q.hidden = !w.on; if (q.hidden || Math.hypot(p.x - c.x, p.z - c.z) > q.reach + 80) { q.x = p.x; q.z = p.z; continue; } const d = q.m.turns === false ? 1 : w.dir; this.kit.move(q, p.x, p.y, p.z, Math.atan2(-p.fx * d, -p.fz * d) * D + (q.m.rot || 0)); }
     for (const q of this.spins) if (Math.hypot(q.x - c.x, q.z - c.z) < q.reach) { this.kit.move(q, q.x, q.y, q.z, q.rot); this._put ||= this.kit._m.clone(); this._turn ||= this.kit._m.clone(); this._put.copy(this.kit._m).multiply(this._turn[q.m.axis === 'y' ? 'makeRotationY' : 'makeRotationZ'](this.t * (q.m.rpm || 4) * Math.PI / 30)); this.kit.mesh.setMatrixAt(q.i, this._put); if (q.twin != null) this.kit.mesh.setMatrixAt(q.twin, this._put); }
     if (this.leaves.length) this._lift(dt, c, rider.ride ?? s);
-    if (this.sailed.length) { const r = rider.ride ?? s; if (r != null) for (const q of this.sailed) { q.hidden = r < q.R[0][0] || r > q.R.at(-1)[0]; const p = boatOn(q.R, r), e = q.at || (q.at = { x: p.x, z: p.z }), k = Math.hypot(p.x - e.x, p.z - e.z) > 60 || !(dt > 0) ? 1 : Math.min(1, dt * 1.5); e.x += (p.x - e.x) * k; e.z += (p.z - e.z) * k; const w = Math.atan2(-p.dx, -p.dz) * D; q.way = q.way == null || k === 1 ? w : q.way + ((((w - q.way) % 360) + 540) % 360 - 180) * Math.min(1, dt); this.kit.move(q, e.x, q.y + .06 * Math.sin(this.t * .9), e.z, q.way); } }
-    this.kit.tick(dt, camera);
+    if (this.sailed.length) { const r = rider.ride ?? s; if (r != null) for (const q of this.sailed) { q.hidden = r < q.R[0][0] || r > q.R.at(-1)[0] || !!q.m.frame && frameNow(q.m.frame, this.t) !== q.m.frame[0]; const p = boatOn(q.R, r), e = q.at || (q.at = { x: p.x, z: p.z }), k = Math.hypot(p.x - e.x, p.z - e.z) > 60 || !(dt > 0) ? 1 : Math.min(1, dt * 1.5); e.x += (p.x - e.x) * k; e.z += (p.z - e.z) * k; const w = Math.atan2(-p.dx, -p.dz) * D; q.way = q.way == null || k === 1 ? w : q.way + ((((w - q.way) % 360) + 540) % 360 - 180) * Math.min(1, dt); this.kit.move(q, e.x, q.y + .06 * Math.sin(this.t * .9), e.z, q.way); } }
+    // (one that is shown in moments: the next must stand there the instant this one goes)
+    let turn = false; for (const q of this.sailed) if (q.m.frame && q._was !== q.hidden) { q._was = q.hidden; turn = true; }
+    this.kit.tick(dt, camera, turn);
   }
   /** The leaves of drawbridges: each eases towards the angle its keys give for the rider's metre (at once after a jump). */
   _lift(dt, c, s) {
