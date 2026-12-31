@@ -21,3 +21,12 @@ test('the shapes: shoulders, waist and hips moved a few centimetres at most; bik
     assert.ok(most > .006 && most < .045, `${k}: ${most}`); assert.ok(wrist < .004, `wrist ${wrist}`); assert.ok(Math.abs(L + R) < .004); }
 });
 test('teammates ride in your kit, each with his own skin', () => { const f = makeField({ size: 40, mode: 'teams', ftp: 250, seed: 3, userTeam: { name: 'x', code: 'XXX', kit: { jersey: { a: '#fff' }, skin: '#5e3a26' } } }), T = f.bots.filter((b) => b.team === 0); assert.ok(T.length > 3 && T.every((b) => b.kit.jersey.a === '#fff')); assert.ok(new Set(T.map((b) => b.kit.skin)).size > 1); });
+
+test('[rider seat] the hips sit on the saddle: narrower, two halves, matt; nothing else of the body moves; both sides alike; every normal whole', async () => {
+  const { seatPoint, fitSeat, SEAT_GLSL } = await import('../js/world/rider-seat.js'), wide = (f, x) => seatPoint(x, 1.03, -.2, f)[0];
+  assert.ok(wide(true, .144) < .128 && wide(true, .144) > .118); assert.ok(seatPoint(.168, 1.0, -.1, false)[0] < .152); assert.deepEqual(seatPoint(.15, 1.28, .1, true), [.15, 1.28, .1]); assert.deepEqual(seatPoint(-.13, .65, .2, false), [-.13, .65, .2]);
+  for (const [y, z] of [[1.0, -.26], [1.1, -.24]]) { const a = seatPoint(.05, y, z, true), b = seatPoint(-.05, y, z, true); assert.ok(Math.abs(a[0] + b[0]) < 1e-9 && Math.abs(a[1] - b[1]) < 1e-9); }
+  assert.ok(seatPoint(0, 1.0, -.27, true)[2] - seatPoint(.05, 1.0, -.27, true)[2] > .004);      // (the fold)
+  const N = new Int8Array([0, 0, -127, 0, 127, 0, -127, 0, 0]), at = (array) => ({ array }), g = { attributes: { position: at(new Float32Array([.01, 1.0, -.27, .1, 1.13, -.2, -.16, 1.0, -.1])), normal: at(N), aPart: at(new Uint8Array([PART_IDS.trunk, PART_IDS.trunk, PART_IDS.legL])) }, computeBoundingSphere() {} }; fitSeat(g, PART_IDS);
+  for (let i = 0; i < 3; i++) assert.ok(Math.abs(Math.hypot(N[i * 3], N[i * 3 + 1], N[i * 3 + 2]) - 127) < 2); assert.ok(!/fwidth/.test(SEAT_GLSL.seams.split('if (bfShorts')[1]));
+});
