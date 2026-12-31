@@ -2,7 +2,7 @@
 import importlib.util, json, math, os, random
 import numpy as np
 from shapely.geometry import LineString, Point, Polygon
-from . import forms, houses, land, market, park, plan, rd, rows, sights, things
+from . import east, forms, houses, land, market, park, plan, rd, rows, sights, things
 from .rd import FITZWATER, MORRIS, at, find, height, off, way
 from .road import half, walk
 SIZE = forms.SIZE; T_ = .15; ITEMS = []; R = random.Random(1976)
@@ -69,7 +69,7 @@ def lay_market():
 
 
 # ---- the Parkway, the oval and the steps
-from .rd import END, HALLOUT, LOGANIN, LOGANOUT, OVAL, PARKWAY, RAMP0
+from .rd import BROAD2, END, HALLIN, HALLOUT, LOGANIN, LOGANOUT, OVAL, PARKWAY, RAMP0
 FOOT_M = find(*plan.FOOT, RAMP0 - 40)      # the first step
 AXIS = N8(np.subtract(plan.TOP, plan.FOOT))
 def lay_parkway():
@@ -102,9 +102,20 @@ def lay_parkway():
             for b in (42, 52, 63): p = np.array(land.hillat(a, s * b)); put(TR[(a + b) % 3] if (a + b) % 5 else 'tr_pine', p, (1, 0), land.ground(*p) - .1, m=RAMP0, scale=round(R.uniform(.7, 1.0), 2))
 
 
+def lay_centre():
+    """City Hall, and the middle of the city round it: blocks of stone and brick, none higher than its tower"""
+    n = N8(-way(BROAD2 + 700)); e = np.array((n[1], -n[0])); t = np.array(plan.TOWER, float); put('si_hall', t + n * 12.2, n, 12.0, m=HALLIN, foot=False)
+    c = np.array(plan.CITYHALL, float); G = np.random.default_rng(76)
+    for i in range(-9, 10):
+        for j in range(-7, 6):
+            p = c + e * (i * 95 + G.uniform(-14, 14)) + n * (j * 88 + G.uniform(-10, 10)); d = min(np.hypot(*(rd.L[::12] - p).T)); r = np.hypot(*(p - c))
+            if d < 62 or r < 135: continue
+            near = r < 420; a = G.choice(['fl_e', 'fl_d', 'fl_b', 'fl_a', 'pa_hall'] if near else ['fl_a', 'fl_b', 'fl_c', 'fl_f', 'fl_f', 'fl_c']); put(a, p, n if G.random() < .5 else e, land.ground(*p), m=HALLIN, foot=False, scale=round(float(G.uniform(.85, 1.15)), 2))
+
+
 def apply(S, api):
-    T = S['street'] = {'name': 'City houses', 'shadow': {}, 'skin': {'k': 1, 'y0': 12, 'y1': 24}, 'kit': 'models/philadelphia/town.json', 'kits': ['models/philadelphia/market.json'], 'fade': True, 'nearK': .42, 'signals': False, 'roofs': False, 'zones': [], 'lamps': [], 'every': [], 'fences': [], 'cars': [], 'movers': [], 'items': []}
-    lay_market(); lay_parkway(); api['put'], api['beside'] = put, beside
+    T = S['street'] = {'name': 'City houses', 'shadow': {}, 'skin': {'k': 1, 'y0': 12, 'y1': 24}, 'kit': 'models/philadelphia/town.json', 'kits': ['models/philadelphia/market.json', 'models/philadelphia/works.json'], 'fade': True, 'nearK': .42, 'signals': False, 'roofs': False, 'zones': [], 'lamps': [], 'every': [], 'fences': [], 'cars': [], 'movers': [], 'items': []}
+    lay_market(); lay_parkway(); lay_centre(); from . import town; town.lay(); api['put'], api['beside'] = put, beside
     if importlib.util.find_spec('philadelphia.life'): from . import life; life.stand(api)
-    for q in ITEMS: x, z = rd.xz(*q['p']); T['items'].append({'asset': q['asset'], 'atM': round(q['m'], 1), 'side': 'right', 'lat': 30, 'r': .3, 'xz': [round(x, 2), round(z, 2)], 'yaw': q['yaw'], 'y': q['y'], 'foot': bool(q.get('foot', True)), **({'paint': q['paint']} if q.get('paint') else {}), **({'scale': q['scale']} if q.get('scale') else {})})
+    for q in ITEMS: x, z = rd.xz(*q['p']); T['items'].append({'asset': q['asset'], 'atM': round(float(q['m']), 1), 'side': 'right', 'lat': 30, 'r': .3, 'xz': [round(x, 2), round(z, 2)], 'yaw': q['yaw'], 'y': q['y'], 'foot': bool(q.get('foot', True)), **({'paint': q['paint']} if q.get('paint') else {}), **({'scale': q['scale']} if q.get('scale') else {})})
     S['cityBlocks']['dayGlass'] = True; S['cityBlocks']['lightCellM'] = 3.6; print('  things', len(T['items']), 'fires', len(FIRES))

@@ -24,7 +24,8 @@ def dress(S):
     S['qcAccept'] = [{'check': c, 'fromM': 0, 'toM': E, 'why': 'a city drawn by hand: the ramp, the railway, quays and walls are models (tools/philadelphia/), looked at from the saddle and from above'} for c in ('verge-step', 'verge-wall', 'mesh-coarse', 'road-floating')]
     from region_kit import sight
     S['sights'] = [sight(n, *(round(float(v), 6) for v in plan.ll(*p)), topM=t, wideM=w) for n, p, t, w in (('City Hall', plan.TOWER, 179, 40), ('The museum', plan.MUSEUM, 59, 250), ('Independence Hall', (1300, -125), 60, 34), ('The great bridge', (2350, 330), 60, 300))]
-    S['finishView'] = {**{k: v for k, v in FINISH_VIEW.items() if k != 'viewDeg'}, 'bearingDeg': 121, 'side': 'left', 'pushM': 10, 'swingS': 7, 'liftM': 3, 'pitchDeg': 4, 'arcM': 5, 'arcUpM': 2, 'clearM': 60, 'holdS': 8}; S['preview'] = {'positionM': OVAL - 500, 'camera': 'chase'}
+    S['finishView'] = {**{k: v for k, v in FINISH_VIEW.items() if k != 'viewDeg'}, 'bearingDeg': 122, 'side': 'left', 'pushM': -9, 'swingS': 7, 'liftM': 1.6, 'pitchDeg': 1.5, 'arcM': 6, 'arcUpM': 2, 'clearM': 60, 'holdS': 8}
+    S['raceDay'] = {'crowd': [], 'noCrowd': [], 'barriers': [], 'kom': [], 'startM': None, 'kmToGo': [], 'flammeRouge': False, 'finishM': E - 12, 'helicopter': False, 'ownArch': 'all'}; S['preview'] = {'positionM': OVAL - 500, 'camera': 'chase'}
     api = dict(END=E, S=S)
     for part in ('road', 'city', 'life'):
         try: q = importlib.import_module(f'philadelphia.{part}')

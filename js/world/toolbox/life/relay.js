@@ -1,7 +1,7 @@
 // A company that grows along a ride: children and grown-ups who wait at the kerb, run or cycle along beside the rider for a stretch, drop back waving, while others take over. [philadelphia, 30 Dec 2026]
 //
 //   scene "relay": { "count": [[metre, how many are with him], …], "lat": [[metre, nearest, farthest]: m from the road's middle, on both sides], "half": [[metre, half the carriageway]], "mid": [[metre, where the gap for the rider lies, m right of the road's middle]], "bikes": [[metre, share on bicycles 0–1]], "kids": [[metre, share of children]], "kerbM": .15 (the pavement's height),
-//     "toM": nobody starts past it, "raceLat": 4.4 (how far out they keep when others ride there), "look": randomLook's options, "aheadM": 46 (how far ahead of him the farthest run),
+//     "toM": nobody starts past it, "endM": where the ride ends: there they gather round him, "raceLat": 4.4 (how far out they keep when others ride there), "look": randomLook's options, "aheadM": 46 (how far ahead of him the farthest run),
 //     "steps": { "fromM", "y0": their foot, m above the sea, "at": [[metre, height over it], …] each tread, "ramp": half the width of the ramp between them }: they climb real steps beside a ridden ramp, "top": { "m", "latM", "deepM": how many gather there, "count" },
 //     "first": { "stretches": [[from, to], …], "lat": -2.3, "lead": 7, "hat", "coat", "legs", "skin", "h": .68 } one child on a bicycle that is too big, there again on every stretch }
 //   const R = new Relay(parent, cfg, { frameAt: (m) → { x, y, z, fx, fz, rx, rz }, uTime, low, quality, at: () → the ride's metre, others: () → how many ride near him })      R.tick(dt, camera) · R.people (what takes the street's lamp light) · R.dispose()
@@ -19,7 +19,7 @@ const cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), ease = (t) => { con
 export function tableAt(T, m, k = 1) { if (!T?.length) return 0; if (m <= T[0][0]) return T[0][k]; for (let i = 1; i < T.length; i++) if (m <= T[i][0]) { const a = T[i - 1], b = T[i], t = (m - a[0]) / Math.max(1e-6, b[0] - a[0]); return a[k] + (b[k] - a[k]) * t; } return T.at(-1)[k]; }
 /** One step of a runner's own mind. r: { m, v, lead, most }, s and v0: the rider's metre and pace, front: { m, v } the one ahead of him in his lane or null → his new speed        pure */
 export function paceOf(r, s, v0, dt, front = null, room = 1.15) {
-  let want = r.state === 'run' ? v0 + cl((s + r.lead - r.m) * .45, -2.2, 2.6) : 0; if (r.state === 'run' && v0 < .35 && Math.abs(s + r.lead - r.m) < 3.5) want = 0;
+  const aim = Math.min(r.goal ?? 1e9, s + r.lead); let want = r.state === 'run' ? v0 + cl((aim - r.m) * .45, -2.2, 2.6) : 0; if (r.state === 'run' && v0 < .35 && Math.abs(aim - r.m) < 3.5 || r.goal != null && r.goal - r.m < .6) want = 0;
   if (front) { const gap = front.m - r.m; if (gap < room * 2) want = Math.min(want, front.v + (gap - room) * 1.2); }
   want = cl(want, 0, r.most); return r.v + cl(want - r.v, -4.5 * dt, (r.bike ? 2.6 : 3.4) * dt);
 }
@@ -69,7 +69,7 @@ export class Relay {
   _new(m, run, s) {
     const { R, cfg } = this, side = R() < .5 ? -1 : 1, a = tableAt(cfg.lat, m, 1), b = tableAt(cfg.lat, m, 2), bike = R() < tableAt(cfg.bikes || [[0, .3]], m), look = this._look(m), n = Math.max(1, Math.floor((b - a) / .82) + 1), i = bike || n < 2 ? 0 : 1 + Math.floor(Math.pow(R(), .85) * (n - 1)) % (n - 1), lead = -1.5 + (this.ahead + 1.5) * Math.pow(R(), 1.15);
     const r = { m, side, i: i || (this.kid && side === this.kid.side && this._stretch(s) && !bike ? 1 : i), bike, look, v: run ? this.v0 : 0, lead: bike ? Math.max(2, lead * .8) : lead, most: bike ? 13.5 : look.kid ? 5.0 + R() * .7 : 5.8 + R() * 1.1, state: run ? 'run' : 'wait', phi: R(), seed: R(), left: (bike ? 420 : 170) + R() * (bike ? 900 : 260), out: 1 + R() * 1.7, paint: PAINT[Math.floor(R() * PAINT.length)], roll: 0, turn: 0, yaw: null }; if (run) r.left *= R();
-    r.lane = a + r.i * .82 + (R() - .5) * .3; r.lat = run ? r.lane : tableAt(cfg.half, m) + r.out; return r;
+    if (cfg.endM) r.goal = cfg.endM + 9 - 27 * Math.pow(R(), 1.1); r.lane = a + r.i * .82 + (R() - .5) * .3; r.lat = run ? r.lane : tableAt(cfg.half, m) + r.out; return r;
   }
   _seed(s) {      // (after a jump: the company as it would be here)
     const n = Math.min(this.cap - 2, Math.round(tableAt(this.cfg.count, s) * this.k)); this.list = []; for (let i = 0; i < n; i++) { const r = this._new(s, true, s); r.m = s + r.lead; if (r.m > (this.cfg.toM ?? 1e9) + 30) continue; if (!this.list.some((q) => q.side === r.side && Math.abs(q.lane - r.lane) < .7 && Math.abs(q.m - r.m) < (q.bike || r.bike ? 1.9 : 1.1))) this.list.push(r); else if (r.try !== 1 && i < n * 3) { r.try = 1; } }
@@ -95,9 +95,9 @@ export class Relay {
     this.near.value.set(cam.x, cam.y, cam.z, this.reach); this.crowd.begin(cam); this.bikes.begin(); this.big?.begin(); const S = cfg.steps, far = cfg.raceLat ?? 4.4;
     for (const r of all) {
       if (r.state === 'wait' && !r.first && r.m - s < r.lead + 4 + v0 * 1.7 && r.m < last) r.state = 'run'; r.v = Math.max(0, paceOf(r, s, v0, dt, r.state === 'run' && !r.first ? r.front : null, r.bike ? 1.9 : 1.1)); const step = r.v * dt; r.m += step;
-      if (r.state === 'run' && !r.first) { r.left -= step; if (r.left < 0 || (r.m < s - 4 && v0 > r.most)) r.state = 'drop'; }
+      if (r.state === 'run' && !r.first) { r.left -= step; if ((r.left < 0 && s < last - 90) || (r.m < s - 4 && s < last - 30 && v0 > r.most)) r.state = 'drop'; }
       const half = tableAt(cfg.half, r.m), inner = tableAt(cfg.lat, r.m, 1), lane = Math.max(inner, Math.min(r.lane, tableAt(cfg.lat, r.m, 2))) + (far - inner) * this.race * (r.lane < far ? 1 : .4), to = r.state === 'run' ? lane + .16 * Math.sin(this.t * .5 + r.seed * 20) : r.state === 'drop' ? half + (r.out || 1.2) : r.lat, dl = cl(to - r.lat, -1, 1) * Math.min(1, dt * 1.6) * cl(.25 + r.v * .3, 0, 1); r.lat += dl;
-      const mid = tableAt(cfg.mid || [[0, 0]], r.m) * (r.lat < half - .4 ? 1 : 0); r.mid = (r.mid ?? mid) + (mid - (r.mid ?? mid)) * Math.min(1, dt * 2); const f = this.frameAt(r.m), lat = (r.side > 0 ? Math.max(r.lat, Math.min(r.lat + r.mid, half - .35)) : r.lat - r.mid) * r.side, x = f.x + f.rx * lat, z = f.z + f.rz * lat, d = Math.hypot(x - cam.x, z - cam.z); if (d > this.reach) continue; let y = f.y + .02 + (cfg.kerbM ?? .15) * ease((r.lat - half + .25) / .3);
+      const mid = tableAt(cfg.mid || [[0, 0]], r.m) * (r.lat < half - .4 ? 1 : 0); r.mid = (r.mid ?? mid) + (mid - (r.mid ?? mid)) * Math.min(1, dt * 2); const E = cfg.endM ?? 1e9, f = this.frameAt(Math.min(E, r.m)), on_ = Math.max(0, r.m - E); if (on_) { f.x += f.fx * on_; f.z += f.fz * on_; } const lat = (r.side > 0 ? Math.max(r.lat, Math.min(r.lat + r.mid, half - .35)) : r.lat - r.mid) * r.side, x = f.x + f.rx * lat, z = f.z + f.rz * lat, d = Math.hypot(x - cam.x, z - cam.z); if (d > this.reach) continue; let y = f.y + .02 + (cfg.kerbM ?? .15) * ease((r.lat - half + .25) / .3);
       if (S && r.m > S.fromM - 26 && r.lat > (S.ramp ?? 2)) { const h = S.y0 + stepAt(S, r.m + .1) + .02; r.y = r.y == null || dt === 0 ? h : r.y + (h - r.y) * Math.min(1, dt * 14); y = r.y; }
       const along = Math.atan2(f.fx, f.fz), drift = dt > 0 ? Math.atan2(dl / dt * r.side, Math.max(1.2, r.v)) : 0, toRider = Math.atan2(-f.rx * r.side - f.fx * .55, -f.rz * r.side - f.fz * .55), wantYaw = r.v > .5 ? along - cl(drift, -.6, .6) * (r.v > .5 ? 1 : 0) : r.bike ? along : toRider; r.yaw ??= wantYaw; const dy = Math.atan2(Math.sin(wantYaw - r.yaw), Math.cos(wantYaw - r.yaw)); r.yaw += dy * Math.min(1, dt * 6);
       const h = r.look.h;
@@ -109,7 +109,7 @@ export class Relay {
         this.crowd.add(r.look, x, y, z, r.yaw, clip, r.phi, 0);
       }
     }
-    this.crowd.end(); this.bikes.end(); this.big?.end(); for (let i = this.list.length - 1; i >= 0; i--) { const r = this.list[i]; if (r.m < s - 13 || r.m > s + 150) this.list.splice(i, 1); }
+    this.crowd.end(); this.bikes.end(); this.big?.end(); for (let i = this.list.length - 1; i >= 0; i--) { const r = this.list[i]; if (r.m < s - (s > last - 60 ? 40 : 13) || r.m > s + 150) this.list.splice(i, 1); }
   }
   dispose() { this.crowd.dispose(); this.bikes.dispose(); this.big?.dispose(); this.group.removeFromParent(); }
 }

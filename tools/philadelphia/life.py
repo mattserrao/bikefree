@@ -13,12 +13,12 @@ def stand(api): pass
 def relay():
     """the company of the morning: nobody until Columbia Avenue, hundreds on the Parkway, all of them up the steps"""
     k = [(ELOUT - 120, 0), (ELOUT + 60, 3), (AMERICAN + 200, 5), (GIRARD, 8), (9600, 11), (BROAD1, 15), (COLLEGE, 20), (COLLEGE2 + 60, 27), (BREWERY, 28), (KELLY + 200, 24), (SEDGLEY, 30), (FAIRMOUNT + 200, 44), (CREST, 58), (BROAD2 + 100, 72), (17400, 88), (HALLIN, 100), (PARKWAY + 100, 135), (LOGANOUT, 165), (OVAL, 198), (END, 198)]
-    out = [(0, 2.2, 3.6), (GIRARD, 2.2, 4.4), (BREWERY, 2.2, 3.9), (FAIRMOUNT, 2.2, 4.2), (BROAD2 + 60, 2.2, 5.4), (HALLOUT, 2.2, 5.6), (RAMP0 - 60, 2.2, 5.6), (RAMP0 - 8, 5.6, 13), (END, 5.8, 24)]
+    out = [(0, 2.2, 3.6), (GIRARD, 2.2, 4.4), (BREWERY, 2.2, 3.9), (FAIRMOUNT, 2.2, 4.2), (BROAD2 + 60, 2.2, 5.4), (HALLOUT, 2.2, 5.6), (RAMP0 - 60, 2.2, 5.6), (RAMP0 - 8, 5.6, 13), (END - 24, 5.8, 20), (END - 10, 4.6, 13), (END + 6, 3.6, 12)]
     h = []; last = None
     for m in range(0, int(END), 10):
         v = half(m)
         if v != last: h += ([[m - 10, last]] if last else []) + [[m, v]]; last = v
-    return {'count': [list(q) for q in k], 'lat': [list(q) for q in out], 'half': h, 'mid': [[0, .75], [RAMP0 - 60, .75], [RAMP0 - 10, 0]], 'steps': {'fromM': city.FOOT_M, 'ramp': 5.0, 'y0': plan.PLAZA, 'at': [[round(city.FOOT_M + a, 2), b] for a, b in sights.TREADS]}, 'bikes': [[0, .7], [GIRARD, .5], [COLLEGE2, .34], [BROAD2, .30], [HALLOUT, .22], [RAMP0 - 220, .16], [RAMP0 - 90, 0]], 'kids': [[0, 1], [GIRARD, .95], [COLLEGE2, .8], [FAIRMOUNT, .62], [BROAD2, .5], [END, .5]], 'kerbM': .15, 'toM': END - 8, 'raceLat': 4.5, 'aheadM': 48,
+    return {'count': [list(q) for q in k], 'lat': [list(q) for q in out], 'half': h, 'mid': [[0, .75], [RAMP0 - 60, .75], [RAMP0 - 10, 0]], 'steps': {'fromM': city.FOOT_M, 'ramp': 5.0, 'y0': plan.PLAZA, 'at': [[round(city.FOOT_M + a, 2), b] for a, b in sights.TREADS]}, 'bikes': [[0, .7], [GIRARD, .5], [COLLEGE2, .34], [BROAD2, .30], [HALLOUT, .22], [RAMP0 - 220, .16], [RAMP0 - 90, 0]], 'kids': [[0, 1], [GIRARD, .95], [COLLEGE2, .8], [FAIRMOUNT, .62], [BROAD2, .5], [END, .5]], 'kerbM': .15, 'toM': END - 26, 'endM': END, 'raceLat': 4.5, 'aheadM': 48,
             'first': {'stretches': [[ELOUT - 60, GIRARD - 40], [9300, 10900], [COLLEGE2 - 200, BREWERY + 200], [BOATS + 100, CREST], [BROAD2 + 200, HALLIN], [PARKWAY + 150, RAMP0 - 30]], 'lat': -2.35, 'lead': 7.5, 'h': .68, 'hat': '#d0201a', 'coat': '#3f5f8c', 'legs': '#4a3a2c', 'skin': '#83543a'}}
 
 

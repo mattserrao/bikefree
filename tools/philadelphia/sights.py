@@ -105,3 +105,58 @@ def monument(far):
     m.rod((0, y + 2.4, 2.0), (0, y + 1.0, 2.5), .2, .08, 5, B); m.rod((0, y + 3.0, 0), (0, y + 4.6, -.05), .5, .45, 6 if far else 9, B); m.ball(0, y + 5.1, -.1, .36, B, 6 if far else 9); m.box(0, y + 5.35, -.1, 1.1, .16, .55, B); [m.rod((s * .4, y + 3.1, -.1), (s * .8, y + 1.7, -.3), .24, .15, 5, B) for s in (-1, 1)]
     if not far: [m.rod((s * 5, 2.4, z), (s * 3.6, 4.6, z), .5, .3, 6, B) or m.ball(s * 3.4, 5.0, z, .42, B, 7) for s in (-1, 1) for z in (-3, 3)]
     return m
+STONE, STONE2, MANS = '#c9c1b0', '#aea695', '#5a6266'
+def storeys(m, x, z, w, y0, rows, far, both=False, n=None, zf=-.05):
+    """rows of windows with their surrounds on a front that looks along -z"""
+    k = n or max(2, int(w / 4.2))
+    for (y, h, arch) in rows:
+        for i in range(k):
+            u = x - w / 2 + w * (i + .5) / k; m.F(u - .8, u + .8, y0 + y, y0 + y + h, z + zf, '#3c464c', 0, .45)
+            if far: continue
+            m.F(u - 1.15, u + 1.15, y0 + y - .5, y0 + y - .2, z + zf - .18, STONE); m.box(u, y0 + y + h + .1, z - .12, 2.5, .35, .5, tint(STONE, 1.08)); [m.box(u + s * 1.02, y0 + y, z - .10, .28, h, .3, tint(STONE, 1.04)) for s in (-1, 1)]
+            if arch: m.poly([(u + .8 * math.cos(t), y0 + y + h + .8 * math.sin(t)) for t in np.linspace(0, math.pi, 7)], z + zf - .02, '#3c464c')
+def mansard_(m, x, z, w, d, y, h, far, inset=2.4, col=MANS):
+    a, b, c, e = x - w / 2, x + w / 2, z, z + d; A = [(a, c), (b, c), (b, e), (a, e)]; B = [(a + inset, c + inset), (b - inset, c + inset), (b - inset, e - inset), (a + inset, e - inset)]
+    for i in range(4): j = (i + 1) % 4; m.quad((A[j][0], y, A[j][1]), (A[i][0], y, A[i][1]), (B[i][0], y + h, B[i][1]), (B[j][0], y + h, B[j][1]), tint(col, (1, .92, .86, .95)[i]), 0, .15)
+    m.quad((B[1][0], y + h, B[1][1]), (B[0][0], y + h, B[0][1]), (B[3][0], y + h, B[3][1]), (B[2][0], y + h, B[2][1]), tint(col, 1.1)); far or m.box(x, y + h, z + d / 2, w - inset * 2, .5, d - inset * 2, tint(col, 1.15))
+def pavilion(m, x, z, w, d, H, far, roof=9.0, out=0):
+    """a tall corner or middle of the great building, doubled columns up its front, a steep roof with dormers"""
+    m.box(x, 0, z + d / 2, w, H, d, STONE); storeys(m, x, z, w * .78, 0, ((2.2, 4.4, 1), (9.6, 4.6, 0), (17.6, 4.4, 1), (25.2, 3.4, 0)), far, n=max(2, int(w / 5)))
+    for y in (8.2, 16.4, 24.4, H - .6): m.box(x, y, z + d / 2, w + 1.4, .7, d + 1.4, tint(STONE, 1.07))
+    if not far: [m.lathe(x + s * (w / 2 - e), y, z - .55, [(.55, 0), (.44, .3), (.38, 6.4), (.6, 6.9), (.62, 7.3)], 8, tint(STONE, 1.05)) for s in (-1, 1) for e in (.7, 2.0) for y in (8.9, 17.1)]
+    mansard_(m, x, z, w, d, H, roof, far, inset=min(w, d) * .24); m.box(x, H, z - .1, 3.2, 4.6, 1.4, STONE); m.F(x - .8, x + .8, H + .8, H + 3.6, z - .85, '#3c464c', 0, .4); m.box(x, H + 4.6, z + .1, 4.2, .6, 2.0, tint(STONE, 1.08))
+@thing('si_hall', 150, 146, 12000, foot=0)
+def cityhall(far):
+    """City Hall: four long fronts round a court, a steep slate roof, and over the north door the great tower with its four clocks and a figure on top. z 0 is its north front"""
+    m = V(4010); W, D, H = 146.0, 142.0, 30.0
+    for k, (w, d) in enumerate(((W, D), (D, W), (W, D), (D, W))):      # one long front, four times round
+        def side():
+            z = 2.5; m.box(0, 0, z + 12, w - 20, H, 24, tint(STONE, .97))
+            for s in (-1, 1): storeys(m, s * (w * .25 + 1), z, w * .36, 0, ((2.0, 4.6, 1), (9.4, 4.8, 0), (17.4, 4.6, 1), (25.0, 3.2, 0)), far)
+            for y in (8.0, 16.2, 24.2, H - .5): m.box(0, y, z + 12, w - 20, .6, 25.2, tint(STONE, 1.06))
+            mansard_(m, 0, z, w - 20, 24, H, 7.5, far, 5.0)
+            for i in range(0 if far else 18): x = -w * .41 + w * .82 * i / 17; abs(x) > 13 and (m.box(x, H, z + .6, 2.0, 2.9, 2.2, STONE), m.F(x - .55, x + .55, H + .5, H + 2.3, z - .52, '#3c464c', 0, .4))
+            pavilion(m, -w / 2 + 9, 0, 18, 26, 34, far); k and pavilion(m, 0, 0, 26, 28, 36, far, 12)
+        i0 = len(m.V); side(); a = math.pi / 2 * k; c, s = math.cos(a), math.sin(a); cz = D / 2
+        for j in range(i0, len(m.V)): p, q = np.array(m.V[j]), np.array(m.N[j]); p = p - (0, 0, d / 2); m.V[j] = np.array((p[0] * c + p[2] * s, p[1], -p[0] * s + p[2] * c + cz)); m.N[j] = np.array((q[0] * c + q[2] * s, q[1], -q[0] * s + q[2] * c))
+    t = 27.4; z = -1.5      # the tower
+    m.box(0, 0, z + t / 2, t, 58, t, STONE); m.poly([(-4.6, 0), (4.6, 0), *[(4.6 * math.cos(a), 11 + 4.6 * math.sin(a)) for a in np.linspace(0, math.pi, 13)]], z - .06, '#2a2c30'); [m.band(outline('r', 0, 0, 11, 9.2, 12), outline('r', 0, 0, 11, 9.2, 12, 1.2), z - .5, tint(STONE, 1.1))]
+    def four(fn):
+        for k in range(4): m.turned(fn, 0, z + t / 2, 90 * k)
+    def stage(w, y0, y1, n, arch=True, cols=True):
+        h = y1 - y0; zz = -w / 2
+        for i in range(n): u = -w * .36 + w * .72 * (i + .5) / n; ww = w * .72 / n * .5; m.F(u - ww / 2, u + ww / 2, y0 + h * .16, y0 + h * .68, zz - .06, '#3a4349', 0, .3); arch and m.poly([(u + ww / 2 * math.cos(a), y0 + h * .68 + ww / 2 * math.sin(a)) for a in np.linspace(0, math.pi, 7)], zz - .06, '#3a4349')
+        if cols and not far: [m.lathe(s * w * .36 + w * .36 * 0 + s * e, y0 + h * .10, zz - .5, [(.8, 0), (.62, .4), (.54, h * .72), (.85, h * .78)], 8, tint(STONE, 1.06)) for s in (-1, 1) for e in (1.2, 3.2)]
+        m.box(0, y1 - .9, zz + .2, w + 1.6, .9, 2.2, tint(STONE, 1.08))
+    four(lambda: stage(t, 17, 31, 3)); four(lambda: stage(t, 31, 45, 3)); four(lambda: stage(t, 45, 58, 5)); m.box(0, 58, z + t / 2, t - 2.6, 26, t - 2.6, tint(STONE, .98)); four(lambda: stage(t - 2.6, 59, 84, 3)); m.box(0, 84, z + t / 2, t + 1.2, 1.6, t + 1.2, tint(STONE, 1.08)); m.box(0, 85.6, z + t / 2, t - 4, 5, t - 4, STONE)
+    m.box(0, 90, z + t / 2, t - 6, 12.5, t - 6, tint(STONE, .96))      # the clocks
+    def clock():
+        zz = -(t - 6) / 2 - .9; m.box(0, 90, zz + .8, 12.4, 12.8, 1.8, tint(STONE, 1.05)); m.lathe(0, 96.6, zz - .1, [(5.6, -.3), (5.6, .1), (5.0, .14), (5.0, .02)], 16 if far else 40, tint(STONE2, .8), axis=(0, 0, -1)); m.lathe(0, 96.6, zz - .1, [(4.95, .03), (0, .05)], 16 if far else 40, '#f2e2b0', .55, axis=(0, 0, -1))
+        far or [m.quad(*[(96.6 * 0 + math.sin(a) * r + math.cos(a) * w, 96.6 + math.cos(a) * r - math.sin(a) * w, zz - .2) for r, w in ((3.9, -.16), (4.7, -.16), (4.7, .16), (3.9, .16))], '#2a2622', both=True) for a in np.arange(12) * math.pi / 6]
+        for a, L, w in ((3.35, 2.7, .26), (.55, 4.1, .18)): m.quad(*[(math.sin(a) * r + math.cos(a) * e, 96.6 + math.cos(a) * r - math.sin(a) * e, zz - .24) for r, e in ((-.6, -w), (L, -w * .5), (L, w * .5), (-.6, w))], '#1a1816', both=True)
+        m.box(0, 102.8, zz + .9, 13.6, 1.0, 2.4, tint(STONE, 1.08)); m.add([(-6.4, 103.8, zz), (6.4, 103.8, zz), (0, 108.2, zz)], [(0, 0, -1)] * 3, rgb(STONE), [0, 2, 1])
+    four(clock); G = '#7f9088'; n = 8 if far else 24; m.box(0, 102.5, z + t / 2, t - 5, 1.5, t - 5, tint(G, 1.05))
+    m.lathe(0, 104, z + t / 2, [(10.6, 0), (10.4, 1.4), (9.6, 1.6), (9.4, 13), (10.2, 13.4), (10.2, 14.6), (9.2, 15), (8.8, 19), (7.6, 24.5), (5.8, 28.8), (4.2, 31), (4.4, 32), (3.5, 32.4), (3.3, 37.5), (4.0, 38), (3.8, 39), (2.6, 41.5), (1.7, 43.4), (1.8, 44.2), (1.5, 44.6)], n, G, 0, .25)
+    far or [m.lathe(9.9 * math.cos(a), 105.8, z + t / 2 + 9.9 * math.sin(a), [(.6, 0), (.5, .4), (.42, 10), (.7, 10.8)], 6, tint(G, 1.12)) for a in np.arange(16) * math.pi / 8 + .2]; far or [m.F(-.1, .1, 0, .1, 0, G)]
+    for s in ((-1, -1), (1, -1), (1, 1), (-1, 1)): m.lathe(s[0] * 11, 102, z + t / 2 + s[1] * 11, [(1.8, 0), (1.6, 3), (.9, 5), (1.0, 6.4), (.3, 9)], 6 if far else 10, tint(G, 1.05))
+    y = 148.6; B = '#46554e'; m.lathe(0, y, z + t / 2, [(1.5, 0), (1.7, .6), (1.25, 4.6), (1.4, 6.2), (.9, 8.2), (.45, 8.7)], 7 if far else 12, B); m.ball(0, y + 9.6, z + t / 2, .85, B, 6 if far else 10); m.lathe(0, y + 10.1, z + t / 2, [(1.9, 0), (1.8, .15), (.8, .3), (.75, 1.1), (0, 1.2)], 7 if far else 12, B); m.rod((.9, y + 7.2, z + t / 2), (2.4, y + 5.6, z + t / 2 - .9), .4, .25, 5, B); return m      # the founder in his broad hat
