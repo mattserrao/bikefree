@@ -79,7 +79,7 @@ def ramp(far):
     def P(z, d, y): q = rd.off(a + z, d) - o; return (float(q @ B), y, float(q @ A))
     def q4(z0, z1, p, q, y0, y1, col): c = [P(z0, p, y0), P(z0, q, y0), P(z1, q, y1), P(z1, p, y1)]; n = np.cross(np.subtract(c[1], c[0]), np.subtract(c[3], c[0])); m.quad(*(c if n[1] > 0 else c[::-1]), col)
     for i in range(L // st):
-        z0, z1 = i * st, (i + 1) * st; y0, y1 = H(z0) + .035, H(z1) + .035; X = (-4.05, 4.05) if far else (-4.05, -1.5 + .5 * (i % 2), 1.0 + .5 * (i % 2), 4.05)
+        z0, z1 = i * st, (i + 1) * st; y0, y1 = H(z0) + .035, H(z1) + .06; X = (-4.05, 4.05) if far else (-4.05, -1.5 + .5 * (i % 2), 1.0 + .5 * (i % 2), 4.05)
         for j, (p, q) in enumerate(zip(X, X[1:])): q4(z0, z1, p, q, y0, y1, tint('#a59c8a', .94 + .10 * ((i * 5 + j * 3) % 7) / 6)); far or q4(z0 - .02, z0 + .02, p, q, y0 + .004, y0 + .004, '#6f695e')
         for s in (-1, 1): p, q = sorted((s * 4.05, s * 5.35)); q4(z0, z1, p, q, y0 + .16, y1 + .16, '#b5ab96'); m.quad(P(z0, s * 4.05, y0), P(z1, s * 4.05, y1), P(z1, s * 4.05, y1 + .16), P(z0, s * 4.05, y0 + .16), '#8f8776', both=True)
     q4(L - .1, L + 26, -5.35, 5.35, H(L) + .03, H(L) + .03, '#b5ab96'); return m
