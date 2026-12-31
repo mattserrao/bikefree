@@ -127,6 +127,18 @@ def fairmount():      # 14.85 to 16.6: the old prison, then low roofs on the rig
     row(FAIRMOUNT + 30, BROAD2 - 14, -1, lambda m: RO + ['co_b', 'co_d', 'co_g', 'co_i'], first=70, skip=[(P0 - 4, P1 + 4)]); row(FAIRMOUNT + 52, 15500, 1, RO + ['co_g', 'co_i'], first=90); row(15500, CREST + 260, 1, ['ro_b', 'ro_e', 'ro_g', 'ro_i'], every=64, first=30, back=0, n=0 or 2); row(CREST + 260, BROAD2 - 14, 1, lambda m: ['ro_b', 'ro_e', 'ro_g', 'ro_i', 'co_b', 'co_d'], first=50)
     for m in np.arange(P0 + 15, P1, 30.0): abs(m - mid) > 24 and beside('si_prison', m, -(half(m) + walk(m, -1) + 5), foot=False)
     beside('si_keep', mid, -(half(mid) + walk(mid, -1) + 3), foot=False); [parked(FAIRMOUNT + 50, BROAD2 - 30, sd, .4, skip=[(P0, P1)] if sd < 0 else []) for sd in (-1, 1)]; lamps(FAIRMOUNT + 20, BROAD2, 34)
+def link():      # 4.1: down to the river past the fish dock's sheds, lamps both sides; 18.2 to 18.6: the open square beside City Hall, planted
+    a, b = FRONT1 + 22, DELAWARE - 24
+    for sd in (-1, 1):
+        lamps(a, b, 26, sides=(sd,)); [beside('hb_cargo', m, sd * (half(m) + walk(m, sd) + 6.5), foot=False) for m in np.arange(a + 8, b, 24.0)]; [parked(a + 6, b, sd, .5)]
+    A = HALLOUT + 20; B = PARKWAY + 70; TR = ('tr_oak', 'tr_plane', 'tr_elm')
+    for i, m in enumerate(np.arange(A, B, 10.5)):
+        for sd in (-1, 1):
+            for k, d in enumerate((7, 17, 27, 40, 54)):
+                p = off(m, sd * (half(m) + walk(m, sd) + d)); q = min(np.hypot(*(rd.L[::6] - p).T))
+                if q < half(m) + walk(m, sd) + 5 or any(np.hypot(*(np.array(z['p']) - p)) < (34 if z['asset'][:3] in ('fl_', 'pa_') else 6) for z in city.ITEMS if z['asset'][:3] in ('fl_', 'pa_', 'tr_') and abs(z['p'][0] - p[0]) < 40): continue
+                put(TR[(i + k) % 3], p, (math.cos(i + k), math.sin(i + k)), land.ground(*p) - .05, m=m, scale=round(R.uniform(.8, 1.05), 2))
+        i % 3 == 1 and [beside('st_bench', m, sd * (half(m) + walk(m, sd) + 1.4)) for sd in (-1, 1)]
 def broad():      # 16.6 to 18.1: the great street to City Hall
     a, b = BROAD2 + 18, HALLIN - 58
     for sd in (-1, 1): row(a, b, sd, lambda m: LOFT + ['co_e', 'co_a', 'co_h'] if m < 17200 else ['co_f', 'co_k', 'co_c'], every=120, first=80 + 50 * (sd > 0), skip=[(17040, 17062)] if sd < 0 else [(17300, 17346)])
@@ -155,5 +167,5 @@ def far_blocks():
             mid = np.hypot(*(p - plan.CITYHALL)); kind = 'e' if mid < 650 else R.choice('abcd'); put('bk_' + kind, p, u if (i % 2) else -u, land.ground(*p), m=float(k * 4), foot=False); n += 1
     print('  blocks', n)
 def lay():
-    for f in (alone, oldcity, water, kensington, girard, river, fairmount, broad, corners, finds, far_blocks): f()
+    for f in (alone, oldcity, water, kensington, girard, river, fairmount, broad, link, corners, finds, far_blocks): f()
     for a, b, k0, k1 in ((0, MORRIS - 12, 1, 1), (FITZWATER + 8, CHESTNUT - 14, .9, .7), (CHESTNUT + 14, FRONT1 - 10, .7, .6), (DELAWARE + 20, FRANKFORD - 12, .6, .5), (FRANKFORD + 14, ELIN - 12, .5, .45), (ELOUT + 14, GIRARD - 12, .45, .4), (GIRARD + 14, COLLEGE - 50, .36, .22), (COLLEGE - 30, BREWERY - 40, .2, .06)): heaps(a, b, k0, k1)

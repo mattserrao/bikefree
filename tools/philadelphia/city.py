@@ -31,7 +31,7 @@ def side_street(m, sd, n=5, row=None, lamp=True, end=True, first=0, y=None):
         t = d0 + 9.25
         for i in range(n): a = R.choice(row); w = SIZE[a][0]; put(a, at(m) + r * (t + w / 2) + u * e * 4.95, -u * e, h, m=m, paint=R.choice(BRICKS)); t += w + .02
     w = min(marks.MOUTHS, key=lambda q: abs(q - walk(m, sd)))
-    if y is None and not first: put(f'st_mouth{int(w * 10)}', off(m, sd * d0), -r, h, m=m, foot=False)
+    if y is None and not first: put(f'st_mouth{int(w * 10)}', off(m, sd * d0), -r, h + .06, m=m, foot=False)
     if end:
         for i in (-1, 0, 1): a = R.choice(row); put(a, at(m) + r * (d0 + 36) + u * i * 4.9, -r, h, m=m, paint=R.choice(BRICKS))
     if lamp: put('st_lamp', at(m) + r * (d0 + 13) + u * 3.6, -r, h, m=m)
