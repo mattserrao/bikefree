@@ -202,7 +202,7 @@ function riderMaterial(map, kit = null, share = null) {
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvShade = aShade; vPart = bfPartOf(aPart); vRest = position;')
       .replace('#include <project_vertex>', '#include <project_vertex>\nif (bfHidden(aPart)) gl_Position = vec4(0., 0., 2., 1.);');   // ([1.3.0] a part a variant replaces: clipped away
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', `#include <common>\nvarying vec2 vShade;\nvarying float vPart;\nuniform vec3 uRim;\nuniform vec3 uKit;\nuniform float uGone; ${SEAT_GLSL.pars}
+      .replace('#include <common>', `#include <common>\nvarying vec2 vShade;\nvarying float vPart;\nuniform vec3 uRim;\nuniform vec3 uKit;\nuniform float uGone; ${SEAT_GLSL.pars} float bfHemW = 0.;
         vec3 bfToSRGB(vec3 c) { return mix(c * 12.92, 1.055 * pow(c, vec3(1. / 2.4)) - .055, step(vec3(.0031308), c)); }
         vec3 bfToLin(vec3 c) { return mix(c / 12.92, pow((c + .055) / 1.055, vec3(2.4)), step(vec3(.04045), c)); }
         // the kit turn: saturated colours (chroma ≥ .32, max ≥ .25 in sRGB) get hue + uKit.x and lightness × uKit.y;
@@ -388,7 +388,7 @@ function riderMaterial(map, kit = null, share = null) {
           float wK = smoothstep(.18, .24, ch) * (1. - smoothstep(.44, .5, ch)) * smoothstep(.42, .5, mx) * step(c.b, c.g) * step(c.g, c.r), wS = uSk.w * wK
                    * (p == 4. || p == 5. || p == 7. || p == 8. ? 1. : 0.);
           if (wS > 0.) lin = mix(lin, bfTo(lin, bfToLin(vec3(.84, .627, .486)), uSk.rgb), wS);
-          { vec4 lg = p == 4. ? uSv : p == 7. || p == 8. ? uLg : vec4(0.); if (lg.w > .5 && (p != 4. || vRest.y > 1.02 || uLg.w > .5) && (p == 4. || vRest.y > .13)) return bfCotton(lg.rgb, p); }      // ([philadelphia] cloth down to the wrists and the ankles)
+          if (bfLoose > .5) return bfCotton(p);      // ([philadelphia] cloth down to the wrists and the ankles)
           vec3 O = bfToLin(vec3(.98, .47, .11)), N = bfToLin(vec3(.12, .16, .27)), D = bfToLin(vec3(.07, .075, .08));
           vec3 o = lin;
           // ([home, 14 Dec] the glasses: the visor's lens (the glossiest texels on the helmet), tinted, with a mirror's sheen)
@@ -440,6 +440,7 @@ function riderMaterial(map, kit = null, share = null) {
           return o;
         }`)
       .replace('#include <map_fragment>', `#include <map_fragment>
+        bfHemW = fwidth(vRest.x);
         ${SEAT_GLSL.mask}
         if (uKit.z > .5) diffuseColor.rgb = bfKit(diffuseColor.rgb);
         #ifndef FLAT_SHADED
@@ -447,7 +448,7 @@ function riderMaterial(map, kit = null, share = null) {
         #endif
         if (uKS.x > .5) diffuseColor.rgb = bfSlots(diffuseColor.rgb);
         ${SEAT_GLSL.seams}
-        { float p = floor(vPart + .5), on = p == 4. ? uSv.w : p == 7. || p == 8. ? uLg.w : 0.; diffuseColor.rgb *= mix(vShade.x, 1., .8 * step(.5, on)); }
+        diffuseColor.rgb *= mix(vShade.x, 1., step(.5, bfLoose));
         // (user, 24 Nov — Zwift parity: "higher-resolution kit"): the atlas is 256 colours; fabric (low specular)
         // gets a fine knit and a soft dither that hides the palette's banding, close up only
         if (vShade.y < .25) {
@@ -463,7 +464,7 @@ function riderMaterial(map, kit = null, share = null) {
           #if NUM_DIR_LIGHTS > 0
             rimB += 1.1 * pow(max(dot(normalize(-vViewPosition), directionalLights[0].direction), 0.), 2.);   // ([vivid] the sun behind the rider: a bright outline)
           #endif
-          totalEmissiveRadiance += uRim * rim * rimB * vShade.x + bfKitGlow * uZs.x; }`)
+          totalEmissiveRadiance += uRim * rim * rimB * vShade.x * (bfLoose > .5 ? .35 : 1.) + bfKitGlow * uZs.x; }`)
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(.6, .28, smoothstep(.1, .6, vShade.y));' + SEAT_GLSL.rough)   // ([vivid] the fabric satin, not matte: Zwift kit catches the light)
       .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n' + SEAT_GLSL.dull + '\n#ifdef USE_CLEARCOAT\nmaterial.clearcoat *= smoothstep(.55, .8, vShade.y);\n#endif');
   };
