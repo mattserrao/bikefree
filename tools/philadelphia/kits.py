@@ -12,7 +12,7 @@ def write(name, A, note, reach, foot, glow):
     out = os.path.join(ROOT, f'models/philadelphia/{name}.json'); os.makedirs(os.path.dirname(out), exist_ok=True); json.dump({'format': fmt, 'note': note, 'sheet': sheet, 'assets': Q, 'glow': glow, 'reach': reach, 'foot': foot}, open(out, 'w'), separators=(',', ':')); pack(out)
 KITS = {'market': (('mk_', 'ms_', 'st_drift'), "The market's stalls, shops and fires"), 'town': (('ro_', 'st_', 'si_'), 'Rowhouses, street things and sights'), 'crowd': (('ve_',), 'Cars, carts and boats')}
 if __name__ == '__main__':
-    from philadelphia import forms, houses, market
+    from philadelphia import forms, houses, market, rows
     for extra in ('sights', 'things'):
         try: __import__(f'philadelphia.{extra}')
         except ModuleNotFoundError as e:

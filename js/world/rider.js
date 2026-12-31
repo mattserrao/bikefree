@@ -920,7 +920,8 @@ export async function loadRider(opts = {}) {
     setPosture(p) { st.forced = p && POSTURES[p] ? p : null; st.since = 99; },
     get posture() { return st.posture; },
     /** [1.3.1] Play an emote (EMOTES): it waits (up to EMOTE_RULES.waitS) until the arms can leave the bars. */
-emote(name, { force = false, slow = 1 } = {}) { if (!EMOTES[name] && !HABITS[name]) return false; st.emoteQ = { name, at: st.t, force, slow }; return true; },
+/** where his hand is now, in the world, into v */ handAt(side, v) { const L = sides.find((q) => q.s === side); if (!L) return null; v.copy(L.wrist); v.y += .06; return group.localToWorld(v); },
+    emote(name, { force = false, slow = 1 } = {}) { if (!EMOTES[name] && !HABITS[name]) return false; st.emoteQ = { name, at: st.t, force, slow }; return true; },
     /** The emote playing, or waiting, or null. */
     get emoting() { return st.emote?.name || st.emoteQ?.name || null; },
     /** [1.3.0] the bike's variants shown: { frame, wheels } (names, or null). */

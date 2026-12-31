@@ -180,10 +180,10 @@ def bins(far): m = V(1044); [(m.lathe(x, 0, z, [(.22, 0), (.27, .62), (.28, .64)
 def bank(m, far, L=5.4, high=.10):
     """old snow in the gutter: a low soft bank that runs out at both ends"""
     n = 9 if far else 22; k = 3 if far else 7; U = m.R.uniform; X = np.linspace(-L / 2, L / 2, n); e = np.sin(np.linspace(0, math.pi, n)) ** .6; H = high * e * (.75 + .25 * np.sin(X * 2.1 + m.seed) + .12 * U(-1, 1, n)); D = .21 * (.25 + .75 * e) * (1 + .18 * np.sin(X * 3.3 + 1)); T = np.linspace(-1, 1, k)
-    P = np.array([[(x, h * (1 - t * t) - .004, d * t) for t in T] for x, h, d in zip(X, H, D)]); gx, gz = np.gradient(P, axis=0), np.gradient(P, axis=1); N = np.cross(gz, gx); N /= np.linalg.norm(N, axis=-1)[..., None] + 1e-9; N *= np.sign(N[..., 1:2] + 1e-9); C = np.array([rgb(tint('#dbe4f0', (.60 + .38 * (1 - abs(t))) * U(.94, 1.04))) for _ in X for t in T]); I = [v for i in range(n - 1) for j in range(k - 1) for v in (i * k + j, i * k + j + 1, (i + 1) * k + j, i * k + j + 1, (i + 1) * k + j + 1, (i + 1) * k + j)]
+    P = np.array([[(x, h * (1 - t * t) - .004, d * t) for t in T] for x, h, d in zip(X, H, D)]); gx, gz = np.gradient(P, axis=0), np.gradient(P, axis=1); N = np.cross(gz, gx); N /= np.linalg.norm(N, axis=-1)[..., None] + 1e-9; N *= np.sign(N[..., 1:2] + 1e-9); C = np.array([rgb(tint('#aebfd8', (.55 + .38 * (1 - abs(t))) * U(.94, 1.04))) for _ in X for t in T]); I = [v for i in range(n - 1) for j in range(k - 1) for v in (i * k + j, i * k + j + 1, (i + 1) * k + j, i * k + j + 1, (i + 1) * k + j + 1, (i + 1) * k + j)]
     q = P.reshape(-1, 3); m.add(q, N.reshape(-1, 3), C, I if np.cross(q[I[1]] - q[I[0]], q[I[2]] - q[I[0]])[1] > 0 else [I[i + j] for i in range(0, len(I), 3) for j in (0, 2, 1)])
 @thing('mk_bank', reach=300, foot=0)
-def mbank(far): m = V(1050); bank(m, far, high=.075); return bake(m, [(x, 2.0, .3, 1.0, .5, '#dfe8fb') for x in (-1.6, 1.6)], size=9, reach=5, k=1, grit=.9)
+def mbank(far): m = V(1050); bank(m, far, high=.055); m.K = [(22, 0, *k[2:]) for k in m.K]; return m
 @thing('st_drift', reach=300, foot=0)
 def drift(far): m = V(1051); bank(m, far, 6.0, .13); return m
 # ---- what nobody has swept up
