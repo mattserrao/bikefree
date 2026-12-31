@@ -7,6 +7,7 @@
 //     in the drops, knees in, pedals level when coasting)
 //   - what triggers them: grade + effort (see POSTURE_RULES)
 import { fitSeat, SEAT_GLSL } from './rider-seat.js';
+import { looseGeometry, LOOSE_GLSL } from './rider-loose.js';
 import * as THREE from '../../vendor/three.js';
 import { MOBILE } from './graph/device.js';
 import { EMOTES, HABITS } from './rider-emotes.js';
@@ -198,7 +199,7 @@ function riderMaterial(map, kit = null, share = null) {
     Object.assign(sh.uniforms, KU);
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', '#include <common>\nattribute vec2 aShade;\nvarying vec2 vShade;\nattribute float aPart;\nvarying float vPart;\nvarying vec3 vRest;\nuniform vec4 uHide, uSv, uLg;\n' + HIDE_GLSL)
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvShade = aShade; vPart = bfPartOf(aPart); vRest = position; { float p = floor(vPart + .5), k = p == 4. ? uSv.w : p == 7. || p == 8. ? uLg.w : 0.; if (k > .5) { float cuff = p == 4. ? smoothstep(1.40, 1.30, position.y) : smoothstep(.12, .24, position.y); transformed += normalize(normal) * cuff * (.015 + .0045 * sin(position.y * 58. + 5. * sin(position.x * 23.) + 21. * position.z)); } }')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvShade = aShade; vPart = bfPartOf(aPart); vRest = position;')
       .replace('#include <project_vertex>', '#include <project_vertex>\nif (bfHidden(aPart)) gl_Position = vec4(0., 0., 2., 1.);');   // ([1.3.0] a part a variant replaces: clipped away
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', `#include <common>\nvarying vec2 vShade;\nvarying float vPart;\nuniform vec3 uRim;\nuniform vec3 uKit;\nuniform float uGone; ${SEAT_GLSL.pars}
@@ -375,6 +376,7 @@ function riderMaterial(map, kit = null, share = null) {
         }
         // the shorts' bolts, down the outside of each thigh (the rest pose's hip to knee)
         void bfShortBolt(inout vec3 o, float k0) { if (uZs.y < .5 || k0 < .01) return; vec2 T = vRest.x < 0. ? vec2(.843, -.537) : vec2(.461, -.888), h = vRest.zy - vec2(-.165, 1.03); vec2 b = bfKitBolt(vec2(dot(h, vec2(-T.y, T.x)), .30 - dot(h, T)), .34, .06, .024, .3); float k = b.x * step(.06, abs(vRest.x)) * k0; o = mix(o, uZc, k); bfKitGlow += uZc * (k + .16 * b.y * k0); }
+        ${LOOSE_GLSL}
         vec3 bfSlots(vec3 lin) {
           vec3 c = bfToSRGB(clamp(lin, 0., 1.));
           float mx = max(c.r, max(c.g, c.b)), mn = min(c.r, min(c.g, c.b)), ch = mx - mn;
@@ -386,7 +388,7 @@ function riderMaterial(map, kit = null, share = null) {
           float wK = smoothstep(.18, .24, ch) * (1. - smoothstep(.44, .5, ch)) * smoothstep(.42, .5, mx) * step(c.b, c.g) * step(c.g, c.r), wS = uSk.w * wK
                    * (p == 4. || p == 5. || p == 7. || p == 8. ? 1. : 0.);
           if (wS > 0.) lin = mix(lin, bfTo(lin, bfToLin(vec3(.84, .627, .486)), uSk.rgb), wS);
-          { vec4 lg = p == 4. ? uSv : p == 7. || p == 8. ? uLg : vec4(0.); if (lg.w > .5 && (p != 4. || vRest.y > 1.02 || uLg.w > .5) && (p == 4. || vRest.y > .13)) return lg.rgb * (.80 + .07 * sin(vRest.y * 58. + 5. * sin(vRest.x * 23.) + 21. * vRest.z) + .05 * sin(vRest.y * 23. - 31. * vRest.z) - .18 * (1. - smoothstep(.0, .012, abs(vRest.y - 1.03))) * step(3.5, p) * step(p, 4.5)); }      // ([philadelphia] cloth down to the wrists and the ankles)
+          { vec4 lg = p == 4. ? uSv : p == 7. || p == 8. ? uLg : vec4(0.); if (lg.w > .5 && (p != 4. || vRest.y > 1.02 || uLg.w > .5) && (p == 4. || vRest.y > .13)) return bfCotton(lg.rgb, p); }      // ([philadelphia] cloth down to the wrists and the ankles)
           vec3 O = bfToLin(vec3(.98, .47, .11)), N = bfToLin(vec3(.12, .16, .27)), D = bfToLin(vec3(.07, .075, .08));
           vec3 o = lin;
           // ([home, 14 Dec] the glasses: the visor's lens (the glossiest texels on the helmet), tinted, with a mirror's sheen)
@@ -445,7 +447,7 @@ function riderMaterial(map, kit = null, share = null) {
         #endif
         if (uKS.x > .5) diffuseColor.rgb = bfSlots(diffuseColor.rgb);
         ${SEAT_GLSL.seams}
-        diffuseColor.rgb *= vShade.x;
+        { float p = floor(vPart + .5), on = p == 4. ? uSv.w : p == 7. || p == 8. ? uLg.w : 0.; diffuseColor.rgb *= mix(vShade.x, 1., .8 * step(.5, on)); }
         // (user, 24 Nov — Zwift parity: "higher-resolution kit"): the atlas is 256 colours; fabric (low specular)
         // gets a fine knit and a soft dither that hides the palette's banding, close up only
         if (vShade.y < .25) {
@@ -465,7 +467,7 @@ function riderMaterial(map, kit = null, share = null) {
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(.6, .28, smoothstep(.1, .6, vShade.y));' + SEAT_GLSL.rough)   // ([vivid] the fabric satin, not matte: Zwift kit catches the light)
       .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n' + SEAT_GLSL.dull + '\n#ifdef USE_CLEARCOAT\nmaterial.clearcoat *= smoothstep(.55, .8, vShade.y);\n#endif');
   };
-  m.customProgramCacheKey = () => 'bf-rider-17';
+  m.customProgramCacheKey = () => 'bf-rider-18';
   return m;
 }
 
@@ -539,13 +541,18 @@ function shaped(geo, shape) {
 }
 /** The light model's shape, for whoever draws a rider far off or only his shadow (js/engine/adopt.js). → a geometry over the same corners, or null */
 export const riderLight = () => (geometry ? loadLod() : Promise.resolve(null));
+const LOOSE = {};      // [baggy sweats] shape and clothes → the cloth's corners, shared
+function loosened(g, shape, joints, long) {
+  if (!long?.arms && !long?.legs) return g; const k = `${shape}${long.arms ? 'A' : ''}${long.legs ? 'L' : ''}`, A = LOOSE[k] ||= looseGeometry(g, geometry, PART_IDS, joints, long), lod = g.index === geometry.index ? 'full' : 'lod'; if (A[lod]) return A[lod];
+  const o = A[lod] = new THREE.BufferGeometry(); for (const [n, a] of Object.entries(g.attributes)) o.setAttribute(n, A[n] || a); o.setIndex(g.index); o.boundingSphere = g.boundingSphere; o.userData = g.userData; return o;
+}
 const atlases = {};
 const LOADED = new Set();      // the atlases' textures, as they load (disposeRiderAssets)
 
 /** [review 27 Nov] The model's shared parts (the skinned geometry, the kit atlases) off the GPU: a world's teardown
  *  (render-core.js teardownWorld). The CPU copies stay — the next world uploads them to its own renderer. */
 export function disposeRiderAssets() {
-  geometry?.dispose(); lodGeometry?.dispose(); disposeHands(); disposeHair(); for (const q of Object.values(SHAPED)) { q.full?.dispose(); q.lod?.dispose(); }
+  geometry?.dispose(); lodGeometry?.dispose(); disposeHands(); disposeHair(); for (const q of [...Object.values(SHAPED), ...Object.values(LOOSE)]) { q.full?.dispose(); q.lod?.dispose(); }
   for (const t of LOADED) t.dispose();
 }
 
@@ -666,7 +673,7 @@ export async function loadRider(opts = {}) {
   const P = { pelvis: [0, 0, 0], pelvisPitch: 0, chestPitch: 0, headPitch: 0, grip: 0, handPitch: 0, kneeIn: 0, elbowDown: 0 };
 
   const st = { ...postureState(), w: { seated: 1, standing: 0, sprint: 0, tuck: 0 }, crankOffset: 0, lastCrank: null, spinF: 0, spinR: 0, t: 0, emote: null, emoteQ: null, idle: 0, look: 0, tire: 0 };
-  let hands = null, slope = 0, size = 1, hair = null, shape = 'neutral'; const _hair = {}; const offBar = mesh.material.userData.kitU.uOffBar.value, _w1 = new THREE.Vector3(), _w2 = new THREE.Vector3(), _w3 = new THREE.Vector3(), side3 = (a, sign, out) => out.set(a[0] * sign, a[1], a[2]);
+  let hands = null, slope = 0, size = 1, hair = null, shape = 'neutral', long = null; const dressed = () => loosened(shaped(geo, shape), shape, data.rig.joints, long); const _hair = {}; const offBar = mesh.material.userData.kitU.uOffBar.value, _w1 = new THREE.Vector3(), _w2 = new THREE.Vector3(), _w3 = new THREE.Vector3(), side3 = (a, sign, out) => out.set(a[0] * sign, a[1], a[2]);
 
   const setBone = (bone, m) => { bone.matrix.copy(m); bone.matrixWorldNeedsUpdate = true; };
   const place = (bone, at, rot) => { mTmp.copy(rot).setPosition(at); setBone(bone, mTmp); };
@@ -859,7 +866,7 @@ export async function loadRider(opts = {}) {
     /** [mobile quality] the shape that casts this rider's shadow on a phone (phone-looks.js): the light model, null until it's in. */
     castGeometry: () => (lodGeometry ? shaped(lodGeometry, shape) : MOBILE ? void loadLod() : null),
     /** [rider body, 30 Dec 2026] His size, shape and hair (js/kit/body.js): { scale, shape: 'man' | 'woman' | 'neutral', hair, color }. The bike is sized with him, so the fit stays right. */
-    setBody(b) { size = b?.scale || 1; shape = b?.shape || 'neutral'; group.scale.setScalar(size); mesh.geometry = shaped(geo, shape); if (b?.hair || hair) { hair ||= new RiderHair({ mesh, headPivot: NB, shadow: mesh.castShadow }); hair.wear(b?.hair, b?.color, !!track); st.body = b; } },
+    setBody(b) { size = b?.scale || 1; shape = b?.shape || 'neutral'; group.scale.setScalar(size); mesh.geometry = dressed(); if (b?.hair || hair) { hair ||= new RiderHair({ mesh, headPivot: NB, shadow: mesh.castShadow }); hair.wear(b?.hair, b?.color, !!track); st.body = b; } },
     get body() { return { scale: size, shape, hair: hair?.style || '' }; },
     /** [review 27 Nov] This rider's own GPU parts: its material, bone texture and ground shadow (the geometry and the
      *  atlases are shared by every rider: disposeRiderAssets). */
@@ -897,7 +904,7 @@ export async function loadRider(opts = {}) {
       const set = (u, css, fb) => u.value.set(css || fb);   // (three's colour management: CSS sRGB in, linear stored)
       set(U.uJA, kit.jersey?.a, '#ff7a1a'); set(U.uJB, kit.jersey?.b, '#1f2a44'); set(U.uJP, kit.jersey?.p, '#ffffff'); set(U.uJQ, kit.jersey?.q, '#000000');
       set(U.uSh, kit.shorts, '#121418'); set(U.uFA, kit.frame?.a, '#1f2a44'); set(U.uFB, kit.frame?.b, '#ff7a1a'); set(U.uWh, kit.wheels, '#16171a');
-      { const on = (u, css) => { if (css) { const q = new THREE.Color(css); u.value.set(q.r, q.g, q.b, 1); } else u.value.w = 0; }; on(U.uSv, kit.long?.arms); on(U.uLg, kit.long?.legs); }      // ([philadelphia] long sleeves, long trousers)
+      { const on = (u, css) => { if (css) { const q = new THREE.Color(css); u.value.set(q.r, q.g, q.b, 1); } else u.value.w = 0; }; on(U.uSv, kit.long?.arms); on(U.uLg, kit.long?.legs); long = kit.long || null; mesh.geometry = dressed(); }      // ([philadelphia] long sleeves, long trousers)
       if (kit.skin) { const sc = new THREE.Color(kit.skin); U.uSk.value.set(sc.r, sc.g, sc.b, 1); } else U.uSk.value.w = 0;
       // ([home, 14 Dec] the helmet's own colour, or the kit's; socks to 11 % up the leg from its lowest point)
       if (kit.helmet) { const hc = new THREE.Color(kit.helmet); U.uHm.value.set(hc.r, hc.g, hc.b, 1); } else U.uHm.value.w = 0;

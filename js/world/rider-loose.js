@@ -1,0 +1,47 @@
+// Loose cotton over the rider: a sweatshirt that hangs from the shoulders to a ribbed hem over the seat, wide sleeves and trousers gathered at wrist and ankle. No muscle shows through.
+// [baggy sweats, 31 Dec 2026] The same corners as the body's, each moved out onto a smooth tube round its limb, so poses and levels go on as before. Only for kits with `long` (js/kit/catalog.js).
+import * as THREE from '../../vendor/three.js';
+const S = (a, b, t) => { const q = Math.max(0, Math.min(1, (t - a) / (b - a))); return q * q * (3 - 2 * q); }, mix = (a, b, t) => a + (b - a) * t, bell = (t, m, w) => Math.exp(-(((t - m) / w) ** 2));
+const table = (T) => (t) => { let i = 0; while (i < T.length - 2 && t > T[i + 1][0]) i++; return mix(T[i][1], T[i + 1][1], S(T[i][0], T[i + 1][0], t)); };
+const AY = .54, AZ = .842, HY = 1.03, HZ = -.165, SH = [.188, 1.2895, .2585], EL = [.2888, 1.0325, .3472], WR = [.206, .968, .596];
+// how far the cloth stands off, by the way up the back (u, metres from the hips): to the side, behind, in front
+const WIDE = table([[-.02, .150], [.012, .150], [.04, .176], [.14, .178], [.36, .196], [.5, .20]]), BACK = table([[-.02, .118], [.012, .120], [.04, .140], [.16, .146], [.36, .140], [.5, .11]]), FRONT = table([[-.02, .078], [.012, .080], [.05, .112], [.2, .108], [.4, .092], [.5, .09]]);
+const near = (p, a, b) => { const d = b.map((v, i) => v - a[i]), t = Math.max(0, Math.min(1, d.reduce((s, v, i) => s + v * (p[i] - a[i]), 0) / d.reduce((s, v) => s + v * v, 0))), o = a.map((v, i) => p[i] - v - d[i] * t); return { t, o, r: Math.hypot(...o) || 1e-6, c: a.map((v, i) => v + d[i] * t) }; };
+const tube = (n, R) => n.c.map((v, i) => v + n.o[i] / n.r * R);
+/** The cloth's place over one corner of the resting model. joints: the leg's hip, knee, ankle.        pure */
+export function loosePoint(p, trunk, leg) {
+  const [x, y, z] = p, s = x < 0 ? -1 : 1;
+  if (!trunk) {
+    const a = near(p, leg[0], leg[1]), b = near(p, leg[1], leg[2]), th = a.r < b.r, n = th ? a : b, w = Math.atan2(n.o[2], n.o[0]);
+    let R = th ? mix(.084, .088, a.t) + .006 * bell(a.t, .45, .25) : table([[0, .088], [.55, .076], [.80, .078], [.90, .064], [.94, .044], [1, .040]])(b.t);
+    R += th ? .004 * Math.sin(a.t * 26 + w * 2) * S(.65, .95, a.t) : .004 * Math.sin(b.t * 30 + w * 2) * (1 - S(.05, .35, b.t)) + .0045 * Math.sin(b.t * 62 + w) * bell(b.t, .80, .09);
+    const k = 1 - S(.95, 1, th ? 0 : b.t), q = tube(n, Math.max(R, n.r * .6)); if (q[0] * s < .010) q[0] = .010 * s; return p.map((v, i) => mix(v, q[i], k));
+  }
+  const m = [Math.abs(x), y, z], a = near(m, SH, EL), b = near(m, EL, WR), th = a.r < b.r, n = th ? a : b, w = Math.atan2(n.o[1], n.o[0]);
+  const arm = n.r < (th ? .092 : .070) && m[0] > .15 ? (th ? S(.10, .42, a.t) : 1) : 0;
+  let u = (y - HY) * AY + (z - HZ) * AZ, d = (y - HY) * AZ - (z - HZ) * AY, q = m;
+  if (arm < 1) {
+    const up = 1 - S(.40, .52, u), A = WIDE(u), B = d > 0 ? BACK(u) : FRONT(u), n3 = 2.3;
+    if (u < 0) { const r = Math.hypot(m[0], d, u) || 1e-6, k = 1 / ((m[0] / r / A) ** n3 + (Math.abs(d) / r / B) ** n3 + (-u / r / .166) ** n3) ** (1 / n3) / r; q = [m[0] * k, HY + u * k * AY + d * k * AZ, HZ + u * k * AZ - d * k * AY]; }      // (a round seat, no cut end)
+    else { const r = Math.hypot(m[0], d) || 1e-6, c = m[0] / r, e = Math.abs(d) / r, R = 1 / ((c / A) ** n3 + (e / B) ** n3) ** (1 / n3), h = m[0] / .17;
+      const fold = (.0030 * Math.sin(u * 34 + 3.2 * h * h) * (.35 + .65 * h) + .0016 * Math.sin(u * 71 - 4 * h + 1)) * S(.05, .12, u) * (1 - S(.28, .42, u)), k = R + fold, X = mix(m[0], c * k, up), D = mix(d, Math.sign(d) * e * k, up); q = [X, HY + u * AY + D * AZ, HZ + u * AZ - D * AY]; }
+  }
+  if (arm > 0) { const R = (th ? mix(.080, .068, a.t) : table([[0, .068], [.6, .060], [.82, .060], [.90, .046], [.94, .034], [1, .031]])(b.t)) + .004 * Math.sin((th ? a.t - 1 : b.t) * 24 + w * 2) * (th ? S(.6, .95, a.t) : 1 - S(.1, .4, b.t)) + (th ? 0 : .003 * Math.sin(b.t * 60 + w) * bell(b.t, .8, .1)), k = th ? 1 : 1 - S(.96, 1, b.t), T = tube(n, R).map((v, i) => mix(m[i], v, k)); q = q.map((v, i) => mix(v, T[i], arm)); }
+  return [q[0] * s, q[1], q[2]];
+}
+/** The body's geometry with loose clothes on (the same corners and index; its own places and normals). wear: { arms, legs } */
+export function looseGeometry(geo, full, ids, joints, wear) {
+  const P = geo.attributes.position.array, part = geo.attributes.aPart.array, O = new Float32Array(P), N = new Float32Array(P.length), base = geo.attributes.normal, moved = new Uint8Array(part.length), I = full.index.array, key = new Map(), id = new Int32Array(part.length);
+  for (let i = 0; i < part.length; i++) { const k = part[i] % 64, trunk = k === ids.trunk, side = k === ids.legR ? 'R' : 'L'; id[i] = i; if (trunk ? !wear.arms : !(wear.legs && (k === ids.legR || k === ids.legL))) continue; moved[i] = 1;
+    const at = [P[i * 3], P[i * 3 + 1], P[i * 3 + 2]], q = loosePoint(at, trunk, trunk ? null : ['HIP', 'KNEE', 'ANKLE'].map((j) => joints[j + side])); for (let a = 0; a < 3; a++) O[i * 3 + a] = q[a];
+    const h = `${k}|${at.map((v) => Math.round(v * 5000))}`; key.has(h) ? id[i] = key.get(h) : key.set(h, i); }
+  for (let t = 0; t < I.length; t += 3) { const [a, b, c] = [I[t], I[t + 1], I[t + 2]]; if (!moved[a]) continue; const e = [0, 1, 2].map((k) => O[b * 3 + k] - O[a * 3 + k]), f = [0, 1, 2].map((k) => O[c * 3 + k] - O[a * 3 + k]), n = [e[1] * f[2] - e[2] * f[1], e[2] * f[0] - e[0] * f[2], e[0] * f[1] - e[1] * f[0]]; for (const v of [a, b, c]) for (let k = 0; k < 3; k++) N[id[v] * 3 + k] += n[k]; }
+  for (let i = 0; i < part.length; i++) { const j = id[i] * 3, l = Math.hypot(N[j], N[j + 1], N[j + 2]); if (moved[i] && l > 1e-12) { if (i !== id[i]) for (let k = 0; k < 3; k++) N[i * 3 + k] = N[j + k]; } else { N[i * 3] = base.getX(i); N[i * 3 + 1] = base.getY(i); N[i * 3 + 2] = base.getZ(i); } }
+  for (let i = 0; i < part.length; i++) { const l = Math.hypot(N[i * 3], N[i * 3 + 1], N[i * 3 + 2]) || 1; for (let k = 0; k < 3; k++) N[i * 3 + k] /= l; }
+  return { position: new THREE.BufferAttribute(O, 3), normal: new THREE.BufferAttribute(N, 3) };
+}
+/** Cotton: one soft grey, ribs at the hem over the seat, at the wrists and at the ankles. c: the cloth's colour */
+export const LOOSE_GLSL = /* glsl */`vec3 bfCotton(vec3 c, float p) {
+  float u = (vRest.y - 1.03) * .54 + (vRest.z + .165) * .842, soft = .90 + .035 * sin(vRest.y * 41. + 4. * sin(vRest.x * 19.)) + .03 * sin(vRest.z * 37. - 23. * vRest.y);
+  if (p == 4.) { bool top = u > .012; float hem = top ? 1. - smoothstep(.036, .042, u) : 0.; c *= top ? 1. : .90; soft -= hem * (.07 + .06 * sin(atan(vRest.x, .12) * 150.)); soft -= .30 * (1. - smoothstep(.0, .006, abs(u - .012))); }
+  return c * soft; }`;
