@@ -4905,6 +4905,12 @@ Second route of the list. One session, no subagents. Scripts: `tools/london/` (g
 - **New, off unless a scene asks:** `iceBreaks`, `groundMesh.abreast` (no land through the walls of steep stacked legs), `iceTongues[].fineM`, `crackK`, `bandK`, `raceDay.kom[].arch: false`. Black-nosed sheep, marmots, broken granite and a cattle grid in `tools/furka/street_kit.py`.
 - Review 22/30 before its fixes, own score 27/30 after them. **Left:** the falling ice stands out little from the wall behind it, the brook at km 4.9 looks a bit flat, 1.2 km without anything large in the ride check (it does not count the walls).
 
+## v1.198.0 — baggy grey sweats *(branch `baggy-sweats-test`, PR #447, 31 Dec)*
+
+- Accepted by the owner on 31 Dec 2026 after three quick demos. The unlockable sweats were a grey bodysuit; now the sweatshirt hangs from the shoulders to a ribbed hem over the seat, the trousers are wide, darker and gathered at the ankle. No muscles, no gaps at the hips.
+- `js/world/rider-loose.js` moves the body's own corners out onto smooth tubes, only for kits with sleeves or long legs; sweatshirt with shorts and sweatpants with a jersey work too. `tools/rider-preview.html?shorts=shorts-sweatpants&jersey=jersey-sweatshirt` shows them.
+- In the velodrome the blue hat's bobble sits on the racing helmet: left as it is. Not checked: motion by eye, a real phone.
+
 ## v1.197.0 — the rider's seat, toned down *(branch `rider-seat-test`, PR #446, 31 Dec)*
 
 - Riders: "the butt cheeks in this game are wild." Accepted by the owner on 31 Dec 2026. Hips about a tenth narrower, sitting on the saddle; a soft fold; matt shorts that no longer throw a highlight at a low sun; a centre seam and two panel lines (not on the loose sweatpants).

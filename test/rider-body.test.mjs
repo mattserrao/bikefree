@@ -34,3 +34,11 @@ test('[rider seat] the hips sit on the saddle: narrower, two halves, matt; nothi
 test('the velodrome finds the rider’s kit colours in his shader, word for word (else its other riders never draw: 31 Dec 2026)', async () => {
   const { KIT } = await import('../js/world/velodrome/peloton.js'), src = await readFile(new URL('../js/world/rider.js', import.meta.url), 'utf8'); assert.equal(src.split(KIT).length, 2);
 });
+test('[baggy sweats] loose cloth: wider than the body, over the seat to a hem, gathered at wrist and ankle, both sides alike, every direction whole; hands, head and feet not touched', async () => {
+  const { loosePoint, looseGeometry } = await import('../js/world/rider-loose.js'), m = JSON.parse(await readFile(new URL('../models/rider.json', import.meta.url))), b = (s) => Buffer.from(s, 'base64'), q = b(m.mesh.pos), P = Float32Array.from({ length: q.length / 2 }, (_, i) => q.readInt16LE(i * 2) / 4000), nb = b(m.mesh.nrm), I = b(m.mesh.idx), idx = new Uint16Array(I.length / 2), part = new Uint8Array(P.length / 3).fill(255); let t = 0;
+  for (let i = 0; i < idx.length; i++) idx[i] = I.readUInt16LE(i * 2); for (const [n, c] of Object.entries(m.parts)) { for (let k = t * 3; k < (t + c) * 3; k++) part[idx[k]] = PART_IDS[n]; t += c; }
+  const N = new Int8Array(nb), geo = { attributes: { position: { array: P }, aPart: { array: part }, normal: { getX: (i) => N[i * 3] / 127, getY: (i) => N[i * 3 + 1] / 127, getZ: (i) => N[i * 3 + 2] / 127 } }, index: { array: idx } }, J = m.rig.joints;
+  for (const wear of [{ arms: '#888', legs: '#888' }, { arms: '#888' }, { legs: '#888' }]) { const G = looseGeometry(geo, geo, PART_IDS, J, wear), O = G.position.array, D = G.normal.array; let most = 0;
+    for (let i = 0; i < part.length; i++) { const d = Math.hypot(O[i * 3] - P[i * 3], O[i * 3 + 1] - P[i * 3 + 1], O[i * 3 + 2] - P[i * 3 + 2]), l = Math.hypot(D[i * 3], D[i * 3 + 1], D[i * 3 + 2]); assert.ok(Number.isFinite(d) && Math.abs(l - 1) < .02, `${i}: ${d} ${l}`); if (![PART_IDS.trunk, PART_IDS.legR, PART_IDS.legL].includes(part[i])) assert.equal(d, 0); most = Math.max(most, d); } assert.ok(most > .02 && most < .12, `${most}`); }
+  const a = loosePoint([.12, 1.1, -.2], true, null), c = loosePoint([-.12, 1.1, -.2], true, null); assert.ok(a[0] > .13 && Math.abs(a[0] + c[0]) < 1e-9);
+});
