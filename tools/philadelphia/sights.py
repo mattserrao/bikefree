@@ -36,7 +36,7 @@ def temple(m, W, D, y, h, n, far, z=0, wall_=True, back=False, x=0):
 def museum(far):
     """the museum, a third larger than life, round its court; its middle front stands 92 m behind the last step (z 0 is the last step, y 0 the terrace)"""
     m = V(4001); y = 3.6
-    [m.quad((b, .0, z0), (a, .0, z0), (a, .0, z1), (b, .0, z1), '#bdb29c') for a, b, z0, z1 in ((-95, -4.2, 0, 20.8), (4.2, 95, 0, 20.8), (-95, 95, 20.8, 200))]; far or [m.quad((x + .12, .03, 21), (x - .12, .03, 21), (x - .12, .035, 90), (x + .12, .035, 90), '#b8ad96') for x in range(-30, 31, 6)]
+    [m.quad((b, .0, z0), (a, .0, z0), (a, .0, z1), (b, .0, z1), '#bdb29c') for a, b, z0, z1 in ((-95, -26.3, 0, 44.4), (26.3, 95, 0, 44.4), (-95, 95, 44.4, 200))]; far or [m.quad((x + .12, .03, 44.5), (x - .12, .03, 44.5), (x - .12, .035, 90), (x + .12, .035, 90), '#b8ad96') for x in range(-30, 31, 6)]
     for s in (-1, 1):      # the two wings with their own temple fronts
         m.turned(lambda: temple(m, 30, 20, y, 13.5, 6, far), s * 62, 42); x0, x1 = sorted((s * 48, s * 76)); m.box((x0 + x1) / 2, 0, 92, 28, y + 15.8, 62, GOLD); m.box((x0 + x1) / 2, y + 15.8, 92, 29.4, .9, 63.4, GOLD3)
         X = s * 48
@@ -84,9 +84,9 @@ def ramp(far):
         for s in (-1, 1): m.quad(P(z0, s * 3.42, y0 - 2.4), P(z1, s * 3.42, y1 - 2.4), P(z1, s * 3.42, y1 + .16), P(z0, s * 3.42, y0 + .16), '#a79d88', both=True)
         for s in (-1, 1): p, q = sorted((s * 2.75, s * 3.42)); q4(z0, z1, p, q, y0 + .16, y1 + .16, '#b5ab96'); m.quad(P(z0, s * 2.75, y0), P(z1, s * 2.75, y1), P(z1, s * 2.75, y1 + .16), P(z0, s * 2.75, y0 + .16), '#8f8776', both=True)
     for s in (-1, 1): m.box(*(lambda c: (c[0], c[1] - .3, c[2]))(P(L, s * 3.1, H(L))), 1.3, .62, .5, '#b5ab96'); m.box(*(lambda c: (c[0], c[1] - .3, c[2]))(P(0, s * 3.1, H(0))), 1.3, .5, .5, '#b5ab96')
-    t0 = float((np.array(plan.TOP) - o) @ A); y = H(L) + .085; C = '#b5ab96'
-    for i in range(6 if far else 12):      # the terrace he turns on
-        for j in range(-6, 6): w, d = 5.5, 56 / (6 if far else 12); z0 = t0 - .4 + d * i; m.quad((w * (j + 1), y, z0), (w * j, y, z0), (w * j, y, z0 + d), (w * (j + 1), y, z0 + d), tint(C, .94 + .10 * ((i * 5 + j * 3) % 7) / 6))
+    t0 = float((np.array(plan.TOP) - o) @ A); C = '#b5ab96'; Y = lambda z, x: max(rd.height(min(rd.END, rd.LASTSTEP + max(0, z - t0))) - plan.PLAZA + .05, plan.SUMMIT - plan.PLAZA + .02 if abs(x) > 6 else -9); n = 6 if far else 12; d, w = 56 / n, 5.5      # (it rises with the ride; the museum's own floor leaves its place free: two on one level would flicker)
+    for i in range(n):      # the terrace he turns on
+        for j in range(-6, 6): z0 = t0 - .4 + d * i; p, q = w * (j + 1), w * j; m.quad((p, Y(z0, p), z0), (q, Y(z0, q), z0), (q, Y(z0 + d, q), z0 + d), (p, Y(z0 + d, p), z0 + d), tint(C, .94 + .10 * ((i * 5 + j * 3) % 7) / 6))
     return m
 @thing('si_swann', 46, 46, 2200, foot=0)
 def swann(far):
