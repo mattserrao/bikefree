@@ -62,12 +62,12 @@ def steps_(far):
             if far and i % 4: continue
             if far: z1 = T[min(len(T) - 1, i + 4)][0] if i + 4 < len(T) else 56.0
             m.F(x0, x1, prev, y, z, tint(c2, .92 + .10 * ((i * 7) % 5) / 4)); m.quad((x1, y, z), (x0, y, z), (x0, y, z1), (x1, y, z1), tint(c, .95 + .08 * ((i * 5) % 3) / 2)); prev = y
-        for e in (s * 5.2, s * 34.2):      # the cheeks: a low wall that climbs with them
+        for e in (s * 34.2,):      # the cheeks: a low wall that climbs with them
             w = .5 if abs(e) < 10 else 1.8; q = lambda z, up: (float(np.interp(z, [t[0] for t in T], [t[1] for t in T])) if z > 0 else 0) + up; Z = [-3, 0, 13, 26, 39, 53, 57]
             for a, b in zip(Z, Z[1:]):
                 for d in (-w / 2, w / 2): m.quad((e + d, -1, a), (e + d, -1, b), (e + d, q(b, 1.35 if w > 1 else .95), b), (e + d, q(a, 1.35 if w > 1 else .95), a), tint(GOLD2, .95), both=True)
                 m.quad((e + w / 2 + .1, q(a, 1.35 if w > 1 else .95), a), (e - w / 2 - .1, q(a, 1.35 if w > 1 else .95), a), (e - w / 2 - .1, q(b, 1.35 if w > 1 else .95), b), (e + w / 2 + .1, q(b, 1.35 if w > 1 else .95), b), GOLD3)
-            m.F(e - w / 2, e + w / 2, -1, 1.35 if w > 1 else .95, -3, GOLD2)
+            m.F(e - w / 2, e + w / 2, -1, 1.35 if w > 1 else .95, -3, GOLD2); yt = q(57, 1.35 if w > 1 else .95); [m.box(e, (-1 if z < 0 else yt - 1.6), z, w + .34, (1 + q(z, 1.35 if w > 1 else .95) + .22) if z < 0 else 1.86, .8, GOLD3) for z in (-3, 57)]
         for z in (-3, 26, 57):      # great lamps on the outer cheek
             yy = (float(np.interp(z, [t[0] for t in T], [t[1] for t in T])) if z > 0 else 0) + 1.35; m.box(s * 34.2, yy, z, 1.6, 1.1, 1.6, GOLD3); m.lathe(s * 34.2, yy + 1.1, z, [(.3, 0), (.12, .4), (.10, 3.2), (.2, 3.3)], 5 if far else 10, BRONZE); m.ball(s * 34.2, yy + 4.8, z, .42, '#f2ead8', 5 if far else 10, .25)
     return m
@@ -81,8 +81,10 @@ def ramp(far):
     for i in range(L // st):
         z0, z1 = i * st, (i + 1) * st; y0, y1 = H(z0) + .035, H(z1) + .06; X = (-4.05, 4.05) if far else (-4.05, -1.5 + .5 * (i % 2), 1.0 + .5 * (i % 2), 4.05)
         for j, (p, q) in enumerate(zip(X, X[1:])): q4(z0, z1, p, q, y0, y1, tint('#a59c8a', .94 + .10 * ((i * 5 + j * 3) % 7) / 6)); far or q4(z0 - .02, z0 + .02, p, q, y0 + .004, y0 + .004, '#6f695e')
-        for s in (-1, 1): p, q = sorted((s * 4.05, s * 5.35)); q4(z0, z1, p, q, y0 + .16, y1 + .16, '#b5ab96'); m.quad(P(z0, s * 4.05, y0), P(z1, s * 4.05, y1), P(z1, s * 4.05, y1 + .16), P(z0, s * 4.05, y0 + .16), '#8f8776', both=True)
-    q4(L - .1, L + 26, -5.35, 5.35, H(L) + .03, H(L) + .03, '#b5ab96'); return m
+        for s in (-1, 1): m.quad(P(z0, s * 6.3, y0 - 2.4), P(z1, s * 6.3, y1 - 2.4), P(z1, s * 6.3, y1 + .16), P(z0, s * 6.3, y0 + .16), '#a79d88', both=True)
+        for s in (-1, 1): p, q = sorted((s * 4.05, s * 6.3)); q4(z0, z1, p, q, y0 + .16, y1 + .16, '#b5ab96'); m.quad(P(z0, s * 4.05, y0), P(z1, s * 4.05, y1), P(z1, s * 4.05, y1 + .16), P(z0, s * 4.05, y0 + .16), '#8f8776', both=True)
+    for s in (-1, 1): m.box(*(lambda c: (c[0], c[1] - .3, c[2]))(P(L, s * 5.2, H(L))), 2.5, .62, .5, '#b5ab96'); m.box(*(lambda c: (c[0], c[1] - .3, c[2]))(P(0, s * 5.2, H(0))), 2.5, .5, .5, '#b5ab96')
+    q4(L - .1, L + 26, -6.3, 6.3, H(L) + .03, H(L) + .03, '#b5ab96'); return m
 @thing('si_swann', 46, 46, 2200, foot=0)
 def swann(far):
     """the fountain in the circle, frozen: three great figures leaning back round a tall jet of ice, turtles left out"""

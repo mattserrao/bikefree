@@ -8,4 +8,4 @@ def walk(m, sd): return next((l if sd < 0 else r) for a, b, h, l, r in WIDTHS if
 
 def apply(S, api):
     E = api['END']; k = lambda v: 5 * round(v / 5)
-    S['avenue'] = {'one': 1, 'summer': 1, 'smooth': 1, 'openEnd': 1, 'apartM': 3, 'paintTone': '#cdc7b7', 'asphalt': '#5f5d5e', 'walk': '#8f8a84', 'kerb': '#a8a49c', 'stone': '#8f8a84', 'junctions': [], 'crossings': [], 'streets': [], 'stretches': [{'fromM': k(a), 'toM': E if b is None else k(b), 'left': h, 'right': h, 'walkL': l, 'walkR': r, 'beyond': 'none'} for a, b, h, l, r in WIDTHS]}
+    S['avenue'] = {'one': 1, 'summer': 1, 'smooth': 1, 'openEnd': 1, 'snow': .82, 'snowTo': [5200, 13400], 'apartM': 3, 'paintTone': '#cdc7b7', 'asphalt': '#5f5d5e', 'walk': '#8f8a84', 'kerb': '#a8a49c', 'stone': '#8f8a84', 'junctions': [], 'crossings': [], 'streets': [], 'stretches': [{'fromM': k(a), 'toM': E if b is None else k(b), 'left': h, 'right': h, 'walkL': l, 'walkR': r, 'beyond': 'none'} for a, b, h, l, r in WIDTHS]}

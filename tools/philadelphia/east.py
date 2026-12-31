@@ -182,7 +182,7 @@ def car(n, seed, L, style):
         for x in (-L * .31, L * .31): [m.lathe(x, .32, s * (W / 2 - .1), [(.32, -.10), (.32, .11), (.2, .12), (0, .10)], 7 if far else 14, '#1b1b1c', axis=(0, 0, s)) for s in (-1, 1)]; far or [m.lathe(x, .32, s * (W / 2 + .015), [(.17, 0), (0, .03)], 10, '#b9bec2', 0, .5, axis=(0, 0, s)) for s in (-1, 1)]
         for e, c in ((1, '#e8e2d0'), (-1, '#8a1c18')): m.box(e * (L / 2 + .04), .40, 0, .14, .14, W + .04, '#b4babd'); [m.box(e * (L / 2 + .01), .62, s * .68, .05, .16, .30, c) for s in (-1, 1)]
         return m
-car('a', 1, 5.4, 'sedan'); car('b', 2, 5.0, 'coupe'); car('c', 3, 5.5, 'wagon'); car('d', 4, 4.1, 'bug')
+# (the parked cars: marks.py)
 @thing('ca_van', 5, 2, 600, foot=1, glow=[5, '#ffe0b0', .5, 1.2])
 def milk(far): m = V(6150); m.box(0, .42, 0, 4.6, 2.0, 2.0, '#ece6d6'); m.box(.0, .5, 0, 4.64, .5, 2.04, '#4f7f8f'); m.box(0, 2.42, 0, 4.4, .12, 1.8, SNOW); m.box(2.45, .42, 0, .6, .9, 1.9, '#4f7f8f'); [m.quad((x0, 1.3, s * 1.02), (x1, 1.3, s * 1.02), (x1, 2.1, s * 1.02), (x0, 2.1, s * 1.02), c, g, both=True) for s in (-1, 1) for x0, x1, c, g in ((1.0, 2.0, '#d8ac70', .35),)]; [m.lathe(x, .36, s * .92, [(.36, -.1), (.36, .1), (0, .11)], 8 if far else 14, '#1b1b1c', axis=(0, 0, s)) for x in (-1.4, 1.5) for s in (-1, 1)]; far or [write(m, 'MILK', -.7, 1.45, -1.03, .55, '#2f5f70', most=2)]; [m.ball(2.78, .85, s * .7, .12, '#fff0c8', 5, 1.0) for s in (-1, 1)]; return m
 @thing('ca_trolley', 3, 15, 1200, foot=0)

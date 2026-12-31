@@ -9580,6 +9580,16 @@
   "easeM": 70
  },
  {
+  "name": "The great bridge",
+  "fromM": 4330,
+  "toM": 4735,
+  "upDeg": 8,
+  "camM": 2.0,
+  "backM": 2.2,
+  "wideDeg": 10,
+  "easeM": 90
+ },
+ {
   "name": "The Parkway",
   "fromM": 19038,
   "toM": 20043,

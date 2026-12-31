@@ -59,5 +59,9 @@ def flats(name, W, D, floors, seed, wall_, bay=3.2):
                 n = max(2, int(L / bay))
                 if far: q = L / 2 - .8; m.quad(P(q, y), P(-q, y), P(-q, y + 1.7), P(q, y + 1.7), tint(wall_, .55), 0, .25, both=True); continue
                 for i in range(n): u = -L / 2 + L * (i + .5) / n; lit_ = R.random() < .10; m.quad(P(u + .62, y), P(u - .62, y), P(u - .62, y + 1.75), P(u + .62, y + 1.75), '#c9a878' if lit_ else tint('#4c5860', .8 + .5 * R.random()), .12 if lit_ else 0, 0 if lit_ else .5, both=True)
-        m.F(a + .6, b - .6, .4, 3.4, -.05, '#3c4448', 0, .4); m.box(0, 3.7, D / 2, W + .5, .45, D + .5, tint(wall_, 1.15)); m.box(0, H, D / 2, W + .4, 1.0, D + .4, tint(wall_, 1.1)); m.box(W * .1, H + 1, D * .5, W * .3, 3.6, D * .4, tint(wall_, .85)); return m
-flats('a', 26, 18, 12, 1, '#7a5648'); flats('b', 34, 20, 14, 2, '#9a9080'); flats('c', 22, 20, 9, 3, '#704a3e'); flats('d', 40, 22, 17, 4, '#8f8678'); flats('e', 28, 22, 20, 5, '#a39b8a'); flats('f', 30, 18, 7, 6, '#6a463a')
+        k_ = max(3, int(W / (bay * 2))); c_ = tint(wall_, 1.10)
+        for i in range(k_ + 1): x = a + W * i / k_; m.box(x, 0, -.06, .7, H, .5, c_)
+        for i in range(0 if far else max(2, int(D / (bay * 2))) + 1): z_ = D * i / max(2, int(D / (bay * 2))); [m.box(s * W / 2, 0, z_, .5, H, .7, tint(wall_, 1.04)) for s in (-1, 1)]
+        for y_ in (4.2, 4.2 + 3.2 * (floors // 2), H - 3.4): m.box(0, y_, D / 2, W + .7, .34, D + .7, tint(wall_, 1.18))
+        m.box(0, H + 1, D * .5, W * .62, 4.4, D * .62, tint(wall_, .97)); m.box(0, H + 5.4, D * .5, W * .66, .4, D * .66, tint(wall_, 1.14)); m.box(0, H + 1.0, D / 2, W, .1, D, SNOW); m.F(a + .6, b - .6, .4, 3.4, -.05, '#3c4448', 0, .4); m.box(0, 3.7, D / 2, W + .5, .45, D + .5, tint(wall_, 1.15)); m.box(0, H, D / 2, W + .4, 1.0, D + .4, tint(wall_, 1.1)); m.box(W * .1, H + 1, D * .5, W * .3, 3.6, D * .4, tint(wall_, .85)); return m
+flats('a', 26, 18, 12, 1, '#75625a'); flats('b', 34, 20, 14, 2, '#8e8a80'); flats('c', 22, 20, 9, 3, '#6c5650'); flats('d', 40, 22, 17, 4, '#87827a'); flats('e', 28, 22, 20, 5, '#959085'); flats('f', 30, 18, 7, 6, '#665049')

@@ -18,7 +18,7 @@ def row(a, b, sd, kinds, every=112.0, first=60.0, back=0.0, wall=True, sides=Tru
     while m < b - 3:
         s = next((q for q in skip if q[0] - 1 < m < q[1]), None)
         if s: m = s[1]; nxt = max(nxt, m + 30); continue
-        if sides and m > nxt and b - m > 24: c = m + 5; side_street(c, sd, n=n, row=side_row or RO, first=back); STREETS.append((c, sd)); m += 10; nxt = m + every; continue
+        if sides and m > nxt and b - m > 24 and not any(m < q[0] < m + 24 for q in skip): c = m + 5; side_street(c, sd, n=n, row=side_row or RO, first=back); STREETS.append((c, sd)); m += 10; nxt = m + every; continue
         k = kinds(m); A = R.choice([q for q in k if q not in last] or k); W = SIZE[A][0]; last = (last + [A])[-min(5, len(set(k)) - 1):]
         if m + W > b + 2: break
         if any(q[0] < m + W and m < q[1] for q in skip): m = max(q[1] for q in skip if q[0] < m + W and m < q[1]); continue
@@ -32,11 +32,21 @@ def lamps(a, b, every=34.0, d=.75, sides=(-1, 1)):
 def parked(a, b, sd, share=.6, skip=()):
     m = a
     while m < b:
-        if R.random() < share and not any(abs(m - c) < 9 and s == sd for c, s in STREETS) and not any(q[0] - 4 < m < q[1] + 4 for q in skip): n = 'ca_' + R.choice('aabcd'); beside(n, m, sd * (half(m) - 1.12), 'back' if sd > 0 else 'along', y=height(m) + .02, turn=90 + R.uniform(-1.5, 1.5), paint=R.choice(PAINT)); CARS.append((m, sd))
+        if R.random() < share and not any(abs(m - c) < 9 and s == sd for c, s in STREETS) and not any(q[0] - 4 < m < q[1] + 4 for q in skip): n = 'cn_' + R.choice('aabcd') + ('s' if R.random() < float(np.interp(m, [0, 4000, 8671, 9000], [1, .8, .5, 0])) else ''); beside(n, m, sd * (half(m) - 1.12), 'back' if sd > 0 else 'along', y=height(m) + .02, turn=90 + R.uniform(-1.5, 1.5), paint=R.choice(PAINT)); CARS.append((m, sd))
         m += R.uniform(6.4, 9.5)
 def drifts(a, b, share=.4):
     for m in np.arange(a, b, 7.0):
         for sd in (-1, 1): R.random() < share and beside('st_drift', m + R.uniform(-2, 2), sd * (half(m) - .22), y=height(m) + .01, turn=R.uniform(-2, 2), foot=False)
+def heaps(a, b, k0, k1):
+    """what was shovelled off the pavements: along the kerb and against the fronts, less and less"""
+    for m in np.arange(a, b, 9.5):
+        for sd in (-1, 1):
+            if any(abs(m - c) < 11 and s == sd for c, s in STREETS): continue
+            k = float(np.interp(m, [a, b], [k0, k1]))
+            if R.random() < k: beside(f'st_heap{R.randrange(3)}', m + R.uniform(-1, 1), sd * (half(m) + .62), foot=False, turn=R.uniform(-2, 2), scale=round(R.uniform(.8, 1.0), 2))
+            if R.random() < k * .5: beside(f'st_heap{R.randrange(3)}', m + R.uniform(-3, 3), sd * (half(m) + walk(m, sd) - .42), foot=False, turn=R.uniform(-2, 2), scale=round(R.uniform(.6, .8), 2))
+MARKS = {1: [(8990, 'gi_diner', 0), (10590, 'gi_fire', 0), (12420, 'gi_coal', 0)], -1: [(8880, 'gi_bank', 1.2), (9775, 'gi_cinema', 0), (10660, 'gi_school', 0)]}      # what stands out along Girard Avenue: (metre, model, set back)
+def gaps(sd): return [(m - SIZE[n][0] / 2 - .3, m + SIZE[n][0] / 2 + .3) for m, n, _ in MARKS[sd]]
 def trees(a, b, sd, d, every, kinds=('tr_oak', 'tr_plane', 'tr_elm'), wob=2.5, sc=(.75, 1.1), ground=True):
     for m in np.arange(a, b, every): p = off(m + R.uniform(-wob, wob), sd * (d + R.uniform(-wob, wob))); put(R.choice(kinds), p, (math.cos(m), math.sin(m)), (land.ground(*p) if ground else height(m) + .1) - .05, m=m, scale=round(R.uniform(*sc), 2))
 
@@ -72,7 +82,7 @@ def finds():
     from . import life
     for m in life.QUAYFIRES: put('mk_drum', off(m, 20.5), -rd.right(m), height(m) - .1, m=m)
     m = 8440; put('st_gym', off(m, half(m) + walk(m, 1) + .02), -rd.right(m), height(m) + T_, m=m)      # the man at the bag
-    m = next(c for c, s in CARS if s > 0 and c > GIRARD + 300); p = off(m, half(m) - 1.12) - way(m) * 1.55; put('mk_cat', p, -rd.right(m) + way(m) * .5, height(m) + .02 + .93, m=m)      # the cat on a warm bonnet
+    m = next(c for c, s in CARS if s > 0 and c > GIRARD + 300); p = off(m, half(m) - 1.12) - way(m) * 1.85; put('mk_cat', p, -rd.right(m) + way(m) * .5, height(m) + .02 + .97, m=m)      # the cat on a warm bonnet
     beside('ca_dray', BREWERY - 186, -(half(BREWERY - 186) + 1.25), 'along', foot=False)
     # smoke from the mills and the brewery
     for q in list(city.ITEMS):
@@ -91,14 +101,15 @@ def kensington():      # 6.1 to 8.7: a shopping street, 700 m under the railway,
 def girard():      # 8.7 to 13.1: shops wake; the college behind its wall; the brewery
     W0, W1 = COLLEGE - 40, COLLEGE2 + 10
     ch = 9820
-    for sd in (-1, 1): row(GIRARD + 16, BROAD1 - 6, sd, lambda m: CO + RO if m < 9700 else CO + LOFT + ['ro_d', 'ro_h'], first=80 + 40 * (sd > 0), skip=[(ch - 10, ch + 12)] if sd > 0 else []); parked(GIRARD + 40, BROAD1 - 30, sd, .45); side_street(BROAD1, sd, n=6, row=CO); STREETS.append((BROAD1, sd)); row(BROAD1 + 6, W0 - 30, sd, lambda m: CO + RO, first=80 + 40 * (sd < 0)); parked(BROAD1 + 40, W0 - 40, sd, .45)
+    for sd in (-1, 1): row(GIRARD + 16, BROAD1 - 6, sd, lambda m: CO + RO if m < 9700 else CO + LOFT + ['ro_d', 'ro_h'], first=80 + 40 * (sd > 0), skip=sorted(gaps(sd) + ([(ch - 10, ch + 12)] if sd > 0 else []))); parked(GIRARD + 40, BROAD1 - 30, sd, .45); side_street(BROAD1, sd, n=6, row=CO); STREETS.append((BROAD1, sd)); row(BROAD1 + 6, W0 - 30, sd, lambda m: CO + RO, first=80 + 40 * (sd < 0), skip=gaps(sd)); [beside('tr_small', m, sd * (half(m) + .8), foot=False, scale=round(R.uniform(.62, .8), 2)) for m in np.arange(BROAD1 + 30, W0 - 40, 19.0) if not any(abs(m - c) < 8 and s == sd for c, s in STREETS)]; parked(BROAD1 + 40, W0 - 40, sd, .45)
+    for sd in (-1, 1): [beside(n, m, sd * (half(m) + walk(m, sd) + .02 + e), foot=False) for m, n, e in MARKS[sd]]
     beside('co_church', ch, half(ch) + walk(ch, 1) + 3, foot=False)
     # the college: its wall on the right hand of the road that goes round it, the temple behind
     for m in np.arange(W0, W1, 24.0): abs(m - (COLLEGE + 210)) > 14 and beside('si_wall', m, half(m) + walk(m, 1) + .3, foot=False)
     g = COLLEGE + 210; beside('si_gate', g, half(g) + walk(g, 1) + .3, foot=False); put('si_college', off(g, 96), -rd.right(g), height(g) + .3, m=g, foot=False); trees(W0 + 20, W1 - 20, 1, half(W0) + 16, 15, ground=True); trees(W0 + 20, W1 - 20, 1, half(W0) + 36, 21, ground=True)
     row(W0 - 20, W1, -1, RO, first=90); parked(W0, W1, -1, .5)
     B = BREWERY - 190
-    for sd in (-1, 1): row(W1 + 20, BREWERY - 60, sd, lambda m: RO + ['co_b', 'co_d', 'co_i'], first=60 + 50 * (sd > 0), skip=[(B - 42, B + 42)] if sd < 0 else []); parked(W1 + 30, BREWERY - 70, sd, .4)
+    for sd in (-1, 1): row(W1 + 20, BREWERY - 60, sd, lambda m: RO + ['co_b', 'co_d', 'co_i'], first=60 + 50 * (sd > 0), skip=[(B - 42, B + 42)] if sd < 0 else gaps(1)); parked(W1 + 30, BREWERY - 70, sd, .4)
     beside('ml_brew', B, -(half(B) + walk(B, -1) + 1.5), foot=False, paint='#7e4636')
     lamps(GIRARD + 12, BREWERY - 30, 34); drifts(GIRARD, BREWERY - 40, .3)
 def river():      # 13.1 to 14.85: down to the Schuylkill, the boathouses, evergreens before the museum's hill
@@ -145,3 +156,4 @@ def far_blocks():
     print('  blocks', n)
 def lay():
     for f in (alone, oldcity, water, kensington, girard, river, fairmount, broad, corners, finds, far_blocks): f()
+    for a, b, k0, k1 in ((0, MORRIS - 12, 1, 1), (FITZWATER + 8, CHESTNUT - 14, .9, .7), (CHESTNUT + 14, FRONT1 - 10, .7, .6), (DELAWARE + 20, FRANKFORD - 12, .6, .5), (FRANKFORD + 14, ELIN - 12, .5, .45), (ELOUT + 14, GIRARD - 12, .45, .4), (GIRARD + 14, COLLEGE - 50, .36, .22), (COLLEGE - 30, BREWERY - 40, .2, .06)): heaps(a, b, k0, k1)

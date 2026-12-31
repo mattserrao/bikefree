@@ -193,7 +193,7 @@ def flat(m, x, z, w, d, yaw, col, y=.014):
     a = math.radians(yaw); u, v = np.array((math.cos(a), 0, math.sin(a))) * w / 2, np.array((-math.sin(a), 0, math.cos(a))) * d / 2; o = np.array((x, y, z)); e = np.array((0, m.R.uniform(0, .05), 0)); m.quad(o + u - v, o - u - v, o - u + v + e, o + u + v, col, both=True)
 def scraps(m, W, D, n, far, y=.012):
     U = m.R.uniform
-    for i in range(n // 4 if far else n): k = i % 6; x, z = U(-W / 2, W / 2), U(-D / 2, D / 2); flat(m, x, z, *[(.30, .22), (.14, .09), (.10, .08), (.36, .26), (.16, .05), (.09, .09)][k], U(0, 180), tint(['#6f6d64', '#42582f', '#66774a', '#7a5f40', '#8a6a44', '#8a4420'][k], U(.6, 1.05)), y + .002 * (i % 4))
+    for i in range(n // 4 if far else n): k = i % 6; x, z = U(-W / 2, W / 2), U(-D / 2, D / 2); flat(m, x, z, *[(.30, .22), (.14, .09), (.10, .08), (.36, .26), (.16, .05), (.09, .09)][k], U(0, 180), tint(['#6a675f', '#3f4d30', '#7d6a50', '#6b543a', '#7d6242', '#5d5a56'][k], U(.6, 1.05)), y + .002 * (i % 4))
 @thing('mk_box1', reach=380, foot=1)
 def box1(far):      # empty cartons thrown on a heap
     m = V(1061); U = m.R.uniform; [carton(m, x, y, z, w, h, d, a, far, o, None, c) for x, y, z, w, h, d, a, o, c in ((-.55, 0, .12, .52, .36, .40, 12, 1, 0), (.02, 0, .20, .46, .30, .38, -20, 1, .3), (.58, 0, .08, .56, .40, .42, 34, 0, .1), (-.24, .34, .16, .44, .30, .36, -28, 1, .2), (.34, .30, .16, .50, .28, .34, 8, 1, .5), (.05, .62, .2, .42, .26, .32, 41, 1, .3))]; scraps(m, 2.3, .8, 12, far); return bake(m, L2, size=.6, reach=4)
@@ -212,10 +212,17 @@ def splinters(m, x, z, n, far):
     for i in range(2 if far else n): a = m.R.uniform(0, 6.28); L = m.R.uniform(.22, .30); u = np.array((math.cos(a), m.R.uniform(.05, .7), math.sin(a))) * L; o = np.array((x + m.R.uniform(-.5, .5), .05, z + m.R.uniform(-.2, .2))); s = np.array((-math.sin(a), 0, math.cos(a))) * .035; m.quad(o - s, o + s, o + s + u, o - s + u, tint(WOOD, m.R.uniform(.7, 1.05)), both=True)
 @thing('mk_crush', reach=360, foot=1)
 def crush(far): m = V(1064); crate(m, -.3, 0, .15, .52, .26, .36, 22, far, col='#6f543a'); m.turned(lambda: crate(m, 0, 0, 0, .52, .24, .36, 0, far, col='#7f6244'), .42, .10, -35, .02); splinters(m, .1, -.15, 12, far); m.box(-.95, 0, .35, .10, 1.05, .8, '#5f4a34', .15); scraps(m, 2.0, .8, 12, far); return bake(m, L2, size=.6, reach=4)
+def slush(m, x, z, r, far):
+    """trodden grey snow, thin, with a ragged rim"""
+    n = 7 if far else 15; a = np.arange(n) / n * 6.283; k = r * (.62 + .38 * m.R.random(n)); P = [(x, .030, z)] + [(x + math.cos(b) * q * 1.6, .010, z + math.sin(b) * q) for b, q in zip(a, k)]; C = np.array([rgb('#8f97a4')] + [rgb(tint('#6d717a', m.R.uniform(.8, 1.1)))] * n); m.add(P, [(0, 1, 0)] * (n + 1), C, [j for i in range(n) for j in (0, 1 + (i + 1) % n, 1 + i)])
+def crumple(m, x, z, r):
+    """a carton trodden flat and soaked: bent planes, no straight edge"""
+    U = m.R.uniform; a = U(0, 6.28); u, v = np.array((math.cos(a), 0, math.sin(a))), np.array((-math.sin(a), 0, math.cos(a))); o = np.array((x, .016, z)); G = [[o + u * r * 2.4 * (i - 1) * U(.85, 1.1) + v * r * 1.7 * (j - .5) * U(.8, 1.15) + np.array((0, U(0, .055), 0)) for j in range(2)] for i in range(3)]
+    [m.quad(tuple(G[i][0]), tuple(G[i + 1][0]), tuple(G[i + 1][1]), tuple(G[i][1]), tint(CARD2, U(.5, .82)), both=True) for i in range(2)]
 for i in range(3):
     @thing(f'mk_litter{i}', reach=260, foot=0)
     def litter(far, i=i):      # trodden into the stones: paper, leaves, peel, a flattened box
-        m = V(1066 + i); scraps(m, 3.6, 1.1, (26, 34, 20)[i], far); flat(m, (-.6, .8, .2)[i], .1, .78, .55, (20, -35, 70)[i], tint(CARD2, .72), .010); i and flat(m, -1.1 * (-1) ** i, -.2, .55, .5, 40, tint(CARD, .62), .011); return bake(m, [(x, 2.4, .2, 1.5, .6, '#eef0f4') for x in (-1.2, 1.2)], size=9, reach=5, ao=False, grit=.25)
+        m = V(1066 + i); scraps(m, 3.6, 1.1, (26, 34, 20)[i], far); flat(m, (-.6, .8, .2)[i], .1, .78, .55, (20, -35, 70)[i], tint(CARD2, .72), .010); i and flat(m, -1.1 * (-1) ** i, -.2, .55, .5, 40, tint(CARD, .62), .011); [slush(m, m.R.uniform(-1.7, 1.7), m.R.uniform(-.5, .5), m.R.uniform(.22, .5), far) for _ in range(3)]; far or [crumple(m, m.R.uniform(-1.6, 1.6), m.R.uniform(-.45, .45), m.R.uniform(.10, .17)) for _ in range(3)]; return bake(m, [(x, 2.4, .2, 1.5, .6, '#eef0f4') for x in (-1.2, 1.2)], size=9, reach=5, ao=False, grit=.25)
 @thing('mk_scale', reach=300, foot=1)
 def scale(far): m = V(1045); m.rod((0, 0, .3), (0, 2.0, .3), .03, .03, 4, '#4a4a48'); m.box(0, 1.98, .12, .05, .05, .5, '#4a4a48'); m.lathe(0, 1.48, -.02, [(.17, -.03), (.17, .03), (0, .035)], 8 if far else 16, '#e8e2d2', axis=(0, 0, -1)); far or [m.rod((0, 1.48, -.06), (.08, 1.58, -.06), .008, .004, 3, '#a8231c')]; [m.rod((s * .16, 1.06, -.02), (0, 1.30, -.02), .005, .005, 3, '#8a8a88') for s in (-1, 1)]; m.lathe(0, 1.0, -.02, [(.06, 0), (.18, .04), (.21, .08)], 7 if far else 14, '#b8bcbc', 0, .5); return bake(m, [(.3, 2.0, -.6, .75, .4, WARM)], size=.5, reach=4, k=1)
 @thing('mk_tarp', reach=620, glow=[5.0, WARM, .25, 3.6])

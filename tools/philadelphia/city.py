@@ -2,7 +2,7 @@
 import importlib.util, json, math, os, random
 import numpy as np
 from shapely.geometry import LineString, Point, Polygon
-from . import east, forms, houses, land, market, park, plan, rd, rows, sights, things
+from . import east, forms, houses, land, marks, market, park, plan, rd, rows, sights, things
 from .rd import FITZWATER, MORRIS, at, find, height, off, way
 from .road import half, walk
 SIZE = forms.SIZE; T_ = .15; ITEMS = []; R = random.Random(1976)
@@ -30,6 +30,8 @@ def side_street(m, sd, n=5, row=None, lamp=True, end=True, first=0, y=None):
     for e in (-1, 1):
         t = d0 + 9.25
         for i in range(n): a = R.choice(row); w = SIZE[a][0]; put(a, at(m) + r * (t + w / 2) + u * e * 4.95, -u * e, h, m=m, paint=R.choice(BRICKS)); t += w + .02
+    w = min(marks.MOUTHS, key=lambda q: abs(q - walk(m, sd)))
+    if y is None and not first: put(f'st_mouth{int(w * 10)}', off(m, sd * d0), -r, h, m=m, foot=False)
     if end:
         for i in (-1, 0, 1): a = R.choice(row); put(a, at(m) + r * (d0 + 36) + u * i * 4.9, -r, h, m=m, paint=R.choice(BRICKS))
     if lamp: put('st_lamp', at(m) + r * (d0 + 13) + u * 3.6, -r, h, m=m)
@@ -74,7 +76,7 @@ FOOT_M = find(*plan.FOOT, RAMP0 - 40)      # the first step
 AXIS = N8(np.subtract(plan.TOP, plan.FOOT))
 def lay_parkway():
     top = np.array(plan.TOP, float); foot = np.array(plan.FOOT, float); r = np.array((AXIS[1], -AXIS[0]))
-    put('si_steps', foot, -AXIS, plan.PLAZA, m=RAMP0, foot=False); put('si_ramp', at(RAMP0 - 16), -AXIS, plan.PLAZA, m=RAMP0, foot=False); put('si_museum', top, -AXIS, plan.SUMMIT, m=END, foot=False, scale=1.25)
+    put('si_fore', foot, -AXIS, plan.PLAZA, m=RAMP0, foot=False); put('si_steps', foot, -AXIS, plan.PLAZA, m=RAMP0, foot=False); put('si_ramp', at(RAMP0 - 16), -AXIS, plan.PLAZA, m=RAMP0, foot=False); put('si_museum', top, -AXIS, plan.SUMMIT, m=END, foot=False, scale=1.25)
     put('si_swann', plan.SWANN, -AXIS, height(LOGANIN) + .1, m=LOGANIN, foot=False); q = OVAL + 130; put('si_rider', off(q, -34), way(q), height(q) + .1, m=q, foot=False)
     TR = ['tr_oak', 'tr_plane', 'tr_elm']; i = 0
     for m in np.arange(PARKWAY + 60, OVAL + 20, 11.5):
@@ -90,11 +92,11 @@ def lay_parkway():
     for m in np.arange(PARKWAY + 70, OVAL, 46.0):
         if not LOGANIN - 30 < m < LOGANOUT + 30:
             for sd in (-1, 1): beside('st_bench', m, sd * (half(m) + 3.9))
-    A = [(m_, s_, n_, d_ + 20) for m_, s_, n_, d_ in [(PARKWAY + 90, -1, 'fl_e', 46), (PARKWAY + 150, 1, 'fl_b', 46), (PARKWAY + 190, -1, 'fl_a', 46), (PARKWAY + 250, 1, 'fl_c', 46), (PARKWAY + 300, -1, 'fl_d', 48), (PARKWAY + 330, 1, 'pa_hall', 44), (LOGANOUT + 120, 1, 'pa_hall', 46), (LOGANOUT + 150, -1, 'fl_b', 50), (LOGANOUT + 215, 1, 'pa_school', 48), (LOGANOUT + 250, -1, 'pa_school', 50), (LOGANOUT + 330, 1, 'fl_f', 50), (LOGANOUT + 350, -1, 'fl_d', 56), (LOGANOUT + 420, 1, 'pa_hall', 52), (LOGANOUT + 450, -1, 'fl_f', 52), (LOGANOUT + 520, 1, 'fl_a', 54), (LOGANOUT + 560, -1, 'fl_e', 62), (LOGANOUT + 620, 1, 'fl_c', 56), (LOGANOUT + 660, -1, 'fl_c', 56)]]
-    for m, sd, n, d in A: put(n, off(m, sd * d), -rd.right(m) * sd, height(m) + .05, m=m, foot=False)
+    A = [(m_, s_, n_, d_ + 9) for m_, s_, n_, d_ in [(PARKWAY + 90, -1, 'fl_e', 46), (PARKWAY + 150, 1, 'fl_b', 46), (PARKWAY + 190, -1, 'fl_a', 46), (PARKWAY + 250, 1, 'fl_c', 46), (PARKWAY + 300, -1, 'fl_d', 48), (PARKWAY + 330, 1, 'pa_hall', 44), (LOGANOUT + 120, 1, 'pa_hall', 46), (LOGANOUT + 150, -1, 'fl_b', 50), (LOGANOUT + 215, 1, 'pa_school', 48), (LOGANOUT + 250, -1, 'pa_school', 50), (LOGANOUT + 330, 1, 'fl_f', 50), (LOGANOUT + 350, -1, 'fl_d', 56), (LOGANOUT + 420, 1, 'pa_hall', 52), (LOGANOUT + 450, -1, 'fl_f', 52), (LOGANOUT + 520, 1, 'fl_a', 54), (LOGANOUT + 560, -1, 'fl_e', 62), (LOGANOUT + 620, 1, 'fl_c', 56), (LOGANOUT + 660, -1, 'fl_c', 56)]]
+    for m, sd, n, d in A: n = modest(n, off(m, sd * d)); put(n, off(m, sd * d), -rd.right(m) * sd, height(m) + .05, m=m, foot=False)
     c = np.array(plan.SWANN); u, v = AXIS, r      # the circle: two like palaces on its north side, the rest open
     for a, n in ((-62, 'pa_court'), (52, 'pa_library')): p = c + v * 118 + u * a; put(n, p, -v, height(LOGANIN) + .1, m=LOGANIN, foot=False)
-    for a, n in ((-70, 'fl_d'), (0, 'fl_a'), (66, 'fl_b')): p = c - v * 122 + u * a; put(n, p, v, height(LOGANIN) + .1, m=LOGANIN, foot=False)
+    for a, n in ((-70, 'fl_d'), (0, 'fl_a'), (66, 'fl_b')): p = c - v * 122 + u * a; n = modest(n, p); put(n, p, v, height(LOGANIN) + .1, m=LOGANIN, foot=False)
     for a in np.arange(0, 6.28, .33):
         for q in (33, 88): p = c + q * np.array((math.cos(a), math.sin(a))); math.hypot(*(at(find(*p, LOGANIN - 60, LOGANOUT + 60)) - p)) > 11 and put(TR[int(a * 3) % 3], p, (1, 0), height(LOGANIN) + .1, m=LOGANIN, scale=round(R.uniform(.8, 1.05), 2))
     for s in (-1, 1):      # the terraces beside the steps
@@ -102,6 +104,12 @@ def lay_parkway():
             for b in (42, 52, 63): p = np.array(land.hillat(a, s * b)); put(TR[(a + b) % 3] if (a + b) % 5 else 'tr_pine', p, (1, 0), land.ground(*p) - .1, m=RAMP0, scale=round(R.uniform(.7, 1.0), 2))
 
 
+TALL = {'fl_e': 78, 'fl_d': 68, 'fl_b': 59, 'fl_a': 52, 'fl_c': 42, 'fl_f': 36, 'pa_hall': 20}
+def modest(a, p, k=1.0):
+    """from the top of the steps nothing in the city may stand as high as the tower of City Hall: the model that is wanted, or the highest that keeps under it"""
+    f = np.array(plan.TOP, float); t = np.array(plan.TOWER, float) - f; v = np.asarray(p, float) - f; d = float(np.hypot(*v))
+    if a not in TALL or v @ N8(t) < 0: return a
+    top = 25 - 9 + .036 * d; return a if TALL[a] * k <= top else next((n for n in ('fl_d', 'fl_b', 'fl_a', 'fl_c', 'fl_f') if TALL[n] * k <= top), 'pa_hall')
 def lay_centre():
     """City Hall, and the middle of the city round it: blocks of stone and brick, none higher than its tower"""
     n = N8(-way(BROAD2 + 700)); e = np.array((n[1], -n[0])); t = np.array(plan.TOWER, float); put('si_hall', t + n * 12.2, n, 12.0, m=HALLIN, foot=False)
@@ -110,7 +118,9 @@ def lay_centre():
         for j in range(-7, 6):
             p = c + e * (i * 95 + G.uniform(-14, 14)) + n * (j * 88 + G.uniform(-10, 10)); d = min(np.hypot(*(rd.L[::12] - p).T)); r = np.hypot(*(p - c))
             if d < 62 or r < 135: continue
-            near = r < 420; a = G.choice(['fl_e', 'fl_d', 'fl_b', 'fl_a', 'pa_hall'] if near else ['fl_a', 'fl_b', 'fl_c', 'fl_f', 'fl_f', 'fl_c']); put(a, p, n if G.random() < .5 else e, land.ground(*p), m=HALLIN, foot=False, scale=round(float(G.uniform(.85, 1.15)), 2))
+            f0 = np.array(plan.TOP, float); g0 = N8(t - f0); w0 = p - f0; along = float(w0 @ g0); aside = abs(float(w0 @ np.array((g0[1], -g0[0]))))
+            if 0 < along < 2060 and aside < 60 + along * .10: a = 'pa_hall' if G.random() < .5 else 'fl_f'; put(a, p, n if G.random() < .5 else e, land.ground(*p), m=HALLIN, foot=False, scale=round(float(G.uniform(.8, 1.0)), 2)); continue
+            near = r < 420; a = G.choice(['fl_e', 'fl_d', 'fl_b', 'fl_a', 'pa_hall'] if near else ['fl_a', 'fl_b', 'fl_c', 'fl_f', 'fl_f', 'fl_c']); a = modest(str(a), p, 1.1); put(a, p, n if G.random() < .5 else e, land.ground(*p), m=HALLIN, foot=False, scale=round(float(G.uniform(.85, 1.15)), 2))
 
 
 def apply(S, api):
