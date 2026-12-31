@@ -57,7 +57,7 @@ def movers():
     B = city.BRIDGE; c, u, v = B['c'], B['u'], B['v']; M.append({'kind': 'line', 'cars': ['el_car'] * 6, 'gapM': 15.9, 'path': [P(c + v * 16.6 + u * d) for d in (900, 700, 400, 0, -300, -480)], 'ys': [42.0] * 6, 'speed': 14, 'restM': 500, 'meet': {'atM': BFB - 110, 'fromM': BFB - 560, 'pathM': 880}})
     M.append({'kind': 'escort', 'asset': 'ca_trolley', 'fromM': TROLLEY[0], 'toM': TROLLEY[1], 'off': [[13]], 'lats': [[TROLLEY[0], -3.25], [TROLLEY[1] + 400, -3.25]]})
     M.append({'kind': 'escort', 'asset': 'ca_plow', 'fromM': FITZWATER + 300, 'toM': CHESTNUT - 95, 'off': [[27]], 'lats': [[FITZWATER, -2.5], [CHESTNUT + 400, -2.5]]})
-    for d, lead, s0, s1 in ((24, 34, KELLY + 120, BOATS - 90), (34, 25, KELLY + 300, BOATS - 60)):
+    for d, lead, s0, s1 in ((33, 56, KELLY + 120, BOATS - 90), (45, 47, KELLY + 300, BOATS - 60)):
       for k in range(6): M.append({'kind': 'ridden', 'asset': f'ro8_{k}', 'frame': [k, 6, 2.1, d * .02], 'y': .72, 'scale': 1.15, 'path': [[round(float(m)), *P(off(m + lead + 5 * math.sin(m / 70), min(d, d)))] for m in np.arange(s0, s1, 25.0)]})
     return M
 TROLLEY = (GIRARD + 90, BROAD1 - 40); QUAYFIRES = tuple(map(was, (4340, 4585, 5235, 5410, 5640)))
