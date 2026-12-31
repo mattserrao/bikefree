@@ -31,3 +31,7 @@ test('the snow on the pavements is gone before the river; side streets come out 
   assert.deepEqual(S.avenue.snowTo, [5200, 13400]); assert.ok(S.street.items.filter((q) => /^st_mouth/.test(q.asset)).length > 30); assert.ok(!S.street.items.some((q) => /^ca_[abcd]$/.test(q.asset))); assert.equal(S.streetPeople.dogs, 0);
   for (const n of ['gi_cinema', 'gi_bank', 'gi_fire', 'gi_diner', 'gi_coal', 'gi_school', 'si_fore']) assert.equal(S.street.items.filter((q) => q.asset === n).length, 1, n);
 });
+
+test('which houses can be seen (models/philadelphia/seen.json) fits the houses that stand: after a change, node tools/seen.mjs philadelphia models/philadelphia/seen.json --step 50 --reach 900 --px 640', () => {
+  const D = json('models/philadelphia/seen.json'), R = Object.assign({}, ...[S.street.kit, ...S.street.kits].map((f) => json(f).reach)), n = S.street.items.filter((q) => (R[q.asset] ?? 0) >= D.minReach).length; assert.equal(S.street.seen, 'models/philadelphia/seen.json'); assert.equal(D.n, n);
+});

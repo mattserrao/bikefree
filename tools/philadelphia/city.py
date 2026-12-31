@@ -124,7 +124,7 @@ def lay_centre():
 
 
 def apply(S, api):
-    T = S['street'] = {'name': 'City houses', 'shadow': {}, 'skin': {'k': 1, 'y0': 12, 'y1': 24}, 'kit': 'models/philadelphia/town.json', 'kits': ['models/philadelphia/market.json', 'models/philadelphia/works.json'], 'fade': True, 'nearK': .42, 'signals': False, 'roofs': False, 'zones': [], 'lamps': [], 'every': [], 'fences': [], 'cars': [], 'movers': [], 'items': []}
+    T = S['street'] = {'name': 'City houses', 'shadow': {}, 'skin': {'k': 1, 'y0': 12, 'y1': 24}, 'kit': 'models/philadelphia/town.json', 'kits': ['models/philadelphia/market.json', 'models/philadelphia/works.json'], 'fade': True, 'nearK': .25, 'seen': 'models/philadelphia/seen.json', 'signals': False, 'roofs': False, 'zones': [], 'lamps': [], 'every': [], 'fences': [], 'cars': [], 'movers': [], 'items': []}
     lay_market(); lay_parkway(); lay_centre(); from . import town; town.lay(); api['put'], api['beside'] = put, beside
     if importlib.util.find_spec('philadelphia.life'): from . import life; life.stand(api)
     for q in ITEMS: x, z = rd.xz(*q['p']); T['items'].append({'asset': q['asset'], 'atM': round(float(q['m']), 1), 'side': 'right', 'lat': 30, 'r': .3, 'xz': [round(x, 2), round(z, 2)], 'yaw': q['yaw'], 'y': q['y'], 'foot': bool(q.get('foot', True)), **({'paint': q['paint']} if q.get('paint') else {}), **({'scale': q['scale']} if q.get('scale') else {})})
