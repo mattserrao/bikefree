@@ -4905,6 +4905,12 @@ Second route of the list. One session, no subagents. Scripts: `tools/london/` (g
 - **New, off unless a scene asks:** `iceBreaks`, `groundMesh.abreast` (no land through the walls of steep stacked legs), `iceTongues[].fineM`, `crackK`, `bandK`, `raceDay.kom[].arch: false`. Black-nosed sheep, marmots, broken granite and a cattle grid in `tools/furka/street_kit.py`.
 - Review 22/30 before its fixes, own score 27/30 after them. **Left:** the falling ice stands out little from the wall behind it, the brook at km 4.9 looks a bit flat, 1.2 km without anything large in the ride check (it does not count the walls).
 
+## v1.197.0 — the rider's seat, toned down *(branch `rider-seat-test`, PR #446, 31 Dec)*
+
+- Riders: "the butt cheeks in this game are wild." Accepted by the owner on 31 Dec 2026. Hips about a tenth narrower, sitting on the saddle; a soft fold; matt shorts that no longer throw a highlight at a low sun; a centre seam and two panel lines (not on the loose sweatpants).
+- `js/world/rider-seat.js` moves the shared model's corners once as it loads and turns their normals; `models/rider.json` is unchanged. Every route, body, kit and the other riders follow. `tools/rider-preview.html?cam=seat` shows it. Not checked: motion by eye.
+- **Mended:** since v1.196.0 the velodrome's other riders could not be drawn: the sweatsuit had lengthened a line of the rider's shader that `js/world/velodrome/peloton.js` looks up word for word. `test/rider-body.test.mjs` now compares the two.
+
 ## v1.196.0 — Philadelphia, "First Light": a new route *(branch `treat-philadelphia-test`, PR #445, 31 Dec)*
 
 - Accepted by the owner on 31 Dec 2026, after three rounds. 18.2 km, 73 m of climbing: a winter morning in 1976. You start alone in the dark and the snow and finish with the whole city behind you.

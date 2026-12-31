@@ -6,6 +6,7 @@
 //     rocks under the rider, hips bob over the pushing leg); and the tuck on descents (flat back, hands
 //     in the drops, knees in, pedals level when coasting)
 //   - what triggers them: grade + effort (see POSTURE_RULES)
+import { fitSeat, SEAT_GLSL } from './rider-seat.js';
 import * as THREE from '../../vendor/three.js';
 import { MOBILE } from './graph/device.js';
 import { EMOTES, HABITS } from './rider-emotes.js';
@@ -200,7 +201,7 @@ function riderMaterial(map, kit = null, share = null) {
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvShade = aShade; vPart = bfPartOf(aPart); vRest = position; { float p = floor(vPart + .5), k = p == 4. ? uSv.w : p == 7. || p == 8. ? uLg.w : 0.; if (k > .5) { float cuff = p == 4. ? smoothstep(1.40, 1.30, position.y) : smoothstep(.12, .24, position.y); transformed += normalize(normal) * cuff * (.015 + .0045 * sin(position.y * 58. + 5. * sin(position.x * 23.) + 21. * position.z)); } }')
       .replace('#include <project_vertex>', '#include <project_vertex>\nif (bfHidden(aPart)) gl_Position = vec4(0., 0., 2., 1.);');   // ([1.3.0] a part a variant replaces: clipped away
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', `#include <common>\nvarying vec2 vShade;\nvarying float vPart;\nuniform vec3 uRim;\nuniform vec3 uKit;\nuniform float uGone;
+      .replace('#include <common>', `#include <common>\nvarying vec2 vShade;\nvarying float vPart;\nuniform vec3 uRim;\nuniform vec3 uKit;\nuniform float uGone; ${SEAT_GLSL.pars}
         vec3 bfToSRGB(vec3 c) { return mix(c * 12.92, 1.055 * pow(c, vec3(1. / 2.4)) - .055, step(vec3(.0031308), c)); }
         vec3 bfToLin(vec3 c) { return mix(c / 12.92, pow((c + .055) / 1.055, vec3(2.4)), step(vec3(.04045), c)); }
         // the kit turn: saturated colours (chroma ≥ .32, max ≥ .25 in sRGB) get hue + uKit.x and lightness × uKit.y;
@@ -437,11 +438,13 @@ function riderMaterial(map, kit = null, share = null) {
           return o;
         }`)
       .replace('#include <map_fragment>', `#include <map_fragment>
+        ${SEAT_GLSL.mask}
         if (uKit.z > .5) diffuseColor.rgb = bfKit(diffuseColor.rgb);
         #ifndef FLAT_SHADED
           bfFres = 1. - abs(dot(normalize(vNormal), normalize(vViewPosition)));
         #endif
         if (uKS.x > .5) diffuseColor.rgb = bfSlots(diffuseColor.rgb);
+        ${SEAT_GLSL.seams}
         diffuseColor.rgb *= vShade.x;
         // (user, 24 Nov — Zwift parity: "higher-resolution kit"): the atlas is 256 colours; fabric (low specular)
         // gets a fine knit and a soft dither that hides the palette's banding, close up only
@@ -459,10 +462,10 @@ function riderMaterial(map, kit = null, share = null) {
             rimB += 1.1 * pow(max(dot(normalize(-vViewPosition), directionalLights[0].direction), 0.), 2.);   // ([vivid] the sun behind the rider: a bright outline)
           #endif
           totalEmissiveRadiance += uRim * rim * rimB * vShade.x + bfKitGlow * uZs.x; }`)
-      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(.6, .28, smoothstep(.1, .6, vShade.y));')   // ([vivid] the fabric satin, not matte: Zwift kit catches the light)
-      .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n#ifdef USE_CLEARCOAT\nmaterial.clearcoat *= smoothstep(.55, .8, vShade.y);\n#endif');
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(.6, .28, smoothstep(.1, .6, vShade.y));' + SEAT_GLSL.rough)   // ([vivid] the fabric satin, not matte: Zwift kit catches the light)
+      .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n' + SEAT_GLSL.dull + '\n#ifdef USE_CLEARCOAT\nmaterial.clearcoat *= smoothstep(.55, .8, vShade.y);\n#endif');
   };
-  m.customProgramCacheKey = () => 'bf-rider-16';
+  m.customProgramCacheKey = () => 'bf-rider-17';
   return m;
 }
 
@@ -606,7 +609,7 @@ export async function loadRider(opts = {}) {
   const checker = opts.jersey === 'checker';
   const map = await loadAtlas(checker ? data.atlas.pacer : data.atlas.rider);
   const kit = opts.kitHue != null ? { hue: opts.kitHue, light: opts.kitLight ?? 1 } : null, turned = kit ? 1 : 0;   // ([render wave 1, S2] turned in the shader)
-  if (!geometry) { geometry = buildGeometry(data.mesh); tagParts(geometry, data.parts, 'rider'); }
+  if (!geometry) { geometry = buildGeometry(data.mesh); tagParts(geometry, data.parts, 'rider'); fitSeat(geometry, PART_IDS); }
   const light = opts.lod || (opts.lod == null && kit && MOBILE) ? await loadLod() : null, geo = light || geometry;
 
   const R = data.rig;
