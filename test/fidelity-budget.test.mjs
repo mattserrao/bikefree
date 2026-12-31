@@ -17,7 +17,7 @@ test('it is let go after some seconds of late frames, once, and a stall or a goo
 });
 test('who has it, and the night glow', () => {
   assert.deepEqual(Object.keys(ENGINE_ROUTES).filter((k) => ENGINE_ROUTES[k].sharp).sort(), ['london', 'pghoakland', 'tokyo']);
-  assert.deepEqual(Object.keys(ENGINE_ROUTES).filter((k) => ENGINE_ROUTES[k].nightGlow).sort(), ['chicago', 'guanajuato', 'lasvegas', 'monaco', 'tokyo']);
+  assert.deepEqual(Object.keys(ENGINE_ROUTES).filter((k) => ENGINE_ROUTES[k].nightGlow).sort(), ['chicago', 'guanajuato', 'lasvegas', 'monaco', 'philadelphia', 'tokyo']);
 });
 test('Tokyo: its wet road mirrors what stands in the street; two ponds, and nothing stands in them', () => {
   const S = scene('tokyo'), v = S.cityBlocks.mirror.view; assert.ok(v.damp && v.soft); for (const n of ['City blocks 3', 'City signs', 'rider-body', 'Barrier frames', 'Cherry 1, detail 0']) assert.match(n, new RegExp(v.keep));
