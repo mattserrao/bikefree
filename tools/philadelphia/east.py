@@ -164,8 +164,8 @@ def car(n, seed, L, style):
         m = V(6140 + seed); W = 1.95; h0, h1 = .34, .92; roof = 1.42; cx = -.25 if style != 'wagon' else -.7; rl = {'sedan': 1.9, 'coupe': 1.4, 'wagon': 2.9, 'bug': 1.4}[style]; k = 1 if style != 'bug' else .8
         P = [(-L / 2, h0), (L / 2, h0), (L / 2, h1 - .14), (L / 2 - .25, h1 - .02), (cx + rl / 2 + .75, h1 + .04), (cx - rl / 2 - (.6 if style != 'wagon' else .15), h1 + .05), (-L / 2 + .1, h1)]; Q = [(cx + rl / 2 + .7, h1 + .03), (cx + rl / 2, roof), (cx - rl / 2, roof), (cx - rl / 2 - (.55 if style != 'wagon' else .12), h1 + .04)]
         def shell():
-            for s in (-1, 1): c = np.mean(P, 0); m.add([(c[0], c[1], s * W / 2)] + [(x, y, s * W / 2) for x, y in P], [(0, 0, s)] * (len(P) + 1), rgb('#ffffff'), [v for i in range(len(P)) for v in ((0, 1 + i, 1 + (i + 1) % len(P)) if s > 0 else (0, 1 + (i + 1) % len(P), 1 + i))])
-            for (a, b), (c, d) in zip(P[1:], P[2:] + P[:1]): m.quad((a, b, -W / 2), (a, b, W / 2), (c, d, W / 2), (c, d, -W / 2), '#ffffff', both=True)
+            for s in (-1, 1): c = np.mean(P, 0); m.add([(c[0], c[1], s * W / 2)] + [(x, y, s * W / 2) for x, y in P], [(0, 0, s)] * (len(P) + 1), rgb('#ffffff'), [v for i in range(len(P)) for v in ((0, 1 + i, 1 + (i + 1) % len(P)) if s > 0 else (0, 1 + (i + 1) % len(P), 1 + i))], 0, .35)
+            for (a, b), (c, d) in zip(P[1:], P[2:] + P[:1]): m.quad((a, b, -W / 2), (a, b, W / 2), (c, d, W / 2), (c, d, -W / 2), '#ffffff', 0, .35, both=True)
         m.paint(shell); w = W / 2 - .16
         for s in (-1, 1): m.quad(*[(x, y, s * (w if y > 1 else W / 2 - .03)) for x, y in Q], '#1d252b', gloss=.6, both=True)
         for (a, b), (c, d), t in ((Q[0], Q[1], 0), (Q[1], Q[2], 1), (Q[2], Q[3], 0)): za, zc = (w if b > 1 else W / 2 - .03), (w if d > 1 else W / 2 - .03); m.quad((a, b, -za), (a, b, za), (c, d, zc), (c, d, -zc), '#dfe6ee' if t else '#8a98a4', gloss=.2, both=True)

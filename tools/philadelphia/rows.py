@@ -53,6 +53,8 @@ def side_street(far):
     m = V(3100); m.quad((3.1, .0, 0), (-3.1, .0, 0), (-3.1, .0, 34), (3.1, .0, 34), '#3c3c40', 0, .12)
     for s in (-1, 1): x0, x1 = s * 3.1, s * 4.9; m.quad((max(x0, x1), .13, 0), (min(x0, x1), .13, 0), (min(x0, x1), .13, 34), (max(x0, x1), .13, 34), '#86827c'); q = [(x0, 0, 0), (x0, 0, 34), (x0, .13, 34), (x0, .13, 0)]; m.quad(*(q if s < 0 else q[::-1]), '#a8a49c', both=True); m.quad((max(x0, x0 - s * .5), .03, 1), (min(x0, x0 - s * .5), .03, 1), (min(x0, x0 - s * .4), .05, 33), (max(x0, x0 - s * .4), .05, 33), '#c4ccd8')
     return m
+@thing('st_plaza', 17, 17, 500, foot=0)
+def plaza(far): m = V(3102); m.lathe(0, 0, 0, [(5.2, -.02), (0, 0)], 8 if far else 20, '#86827c'); m.lathe(0, 0, 0, [(.8, 0), (.8, .45), (.6, .5), (0, .52)], 6 if far else 12, '#9a948a'); return m
 @thing('st_lampo', .4, .4, 900, foot=1)
 def lampo(far): return lamp_(far, 0)
 @thing('st_lamp', .4, .4, 900, foot=1, glow=[13, '#ffd6a0', .62, 4.8])

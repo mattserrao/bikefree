@@ -42,7 +42,7 @@ def movers():
     M = [{'kind': 'line', 'cars': ['el_car'] * 5, 'gapM': 15.9, 'path': [P(r(p, i)) for i, p in enumerate(line)], 'ys': [round(v, 2) for v in ys], 'speed': 11, 'restM': 420, 'meet': {'atM': ELIN + 250, 'fromM': ELIN - 60, 'pathM': 640}}]
     B = city.BRIDGE; c, u, v = B['c'], B['u'], B['v']; M.append({'kind': 'line', 'cars': ['el_car'] * 6, 'gapM': 15.9, 'path': [P(c + v * 16.6 + u * d) for d in (900, 700, 400, 0, -300, -480)], 'ys': [42.0] * 6, 'speed': 14, 'restM': 500, 'meet': {'atM': BFB - 110, 'fromM': BFB - 560, 'pathM': 880}})
     M.append({'kind': 'escort', 'asset': 'ca_trolley', 'fromM': TROLLEY[0], 'toM': TROLLEY[1], 'off': [[13]], 'lats': [[TROLLEY[0], -3.25], [TROLLEY[1] + 400, -3.25]]})
-    for d, lead, s0, s1 in ((25, 46, KELLY + 120, BOATS - 90), (34, 34, KELLY + 300, BOATS - 60)): M.append({'kind': 'ridden', 'asset': 'ro8_shell', 'y': .02, 'path': [[round(float(m)), *P(off(m + lead + 5 * math.sin(m / 70), min(d, d)))] for m in np.arange(s0, s1, 25.0)]})
+    for d, lead, s0, s1 in ((24, 34, KELLY + 120, BOATS - 90), (34, 25, KELLY + 300, BOATS - 60)): M.append({'kind': 'ridden', 'asset': 'ro8_shell', 'y': .02, 'scale': 1.25, 'path': [[round(float(m)), *P(off(m + lead + 5 * math.sin(m / 70), min(d, d)))] for m in np.arange(s0, s1, 25.0)]})
     return M
 TROLLEY = (9060, 9640); QUAYFIRES = (4340, 4585, 4990, 5235, 5410, 5640)
 

@@ -56,7 +56,7 @@ def water():      # 4.1 to 6.1: the avenue by the river
     q = land.QUAY_D
     for m in np.arange(DELAWARE + 40, FRANKFORD - 62, 24.0): put('hb_wall', off(m, q), -rd.right(m), height(m) - .1, m=m, foot=False)
     for m in (4400, 4640, 5060, 5300, 5700): put('hb_pier', off(m, q + 1), -rd.right(m), height(m) - .1, m=m, foot=False)
-    for m, d in ((4520, 78), (5480, 84)): put('hb_ship', off(m, d), -rd.right(m), .2, m=m, foot=False)
+    for m, d in ((4520, 78), (4935, 92), (5480, 84)): put('hb_ship', off(m, d), -rd.right(m), .2, m=m, foot=False)
     for m in (4545, 4590, 5180, 5430, 5520): put('hb_crane', off(m, q - 9), rd.right(m) if m % 20 else -rd.right(m), height(m) - .1, m=m)
     for m in np.arange(DELAWARE + 44, FRANKFORD - 70, 16.0): put('hb_piles', off(m, q - 2.2), -rd.right(m), height(m) - .1, m=m)
     row(DELAWARE + 10, BFB - 60, -1, ['ml_b', 'ml_e', 'ml_d', 'ml_f'], every=70, first=80, back=4, n=3); row(BFB + 60, FRANKFORD - 14, -1, ['ml_e', 'ml_d', 'ml_b', 'ml_f', 'ml_a'], every=75, first=80, back=5, n=3)
@@ -90,7 +90,7 @@ def kensington():      # 6.1 to 8.7: a shopping street, 700 m under the railway,
 def girard():      # 8.7 to 13.1: shops wake; the college behind its wall; the brewery
     W0, W1 = COLLEGE - 40, COLLEGE2 + 10
     ch = 9820
-    for sd in (-1, 1): row(GIRARD + 16, BROAD1 - 14, sd, lambda m: CO + RO if m < 9700 else CO + LOFT + ['ro_d', 'ro_h'], first=80 + 40 * (sd > 0), skip=[(ch - 10, ch + 12)] if sd > 0 else []); parked(GIRARD + 40, BROAD1 - 30, sd, .45); row(BROAD1 + 16, W0 - 30, sd, lambda m: CO + RO, first=80 + 40 * (sd < 0)); parked(BROAD1 + 40, W0 - 40, sd, .45)
+    for sd in (-1, 1): row(GIRARD + 16, BROAD1 - 6, sd, lambda m: CO + RO if m < 9700 else CO + LOFT + ['ro_d', 'ro_h'], first=80 + 40 * (sd > 0), skip=[(ch - 10, ch + 12)] if sd > 0 else []); parked(GIRARD + 40, BROAD1 - 30, sd, .45); side_street(BROAD1, sd, n=6, row=CO); STREETS.append((BROAD1, sd)); row(BROAD1 + 6, W0 - 30, sd, lambda m: CO + RO, first=80 + 40 * (sd < 0)); parked(BROAD1 + 40, W0 - 40, sd, .45)
     beside('co_church', ch, half(ch) + walk(ch, 1) + 3, foot=False)
     # the college: its wall on the right hand of the road that goes round it, the temple behind
     for m in np.arange(W0, W1, 24.0): abs(m - (COLLEGE + 210)) > 14 and beside('si_wall', m, half(m) + walk(m, 1) + .3, foot=False)
@@ -98,25 +98,37 @@ def girard():      # 8.7 to 13.1: shops wake; the college behind its wall; the b
     row(W0 - 20, W1, -1, RO, first=90); parked(W0, W1, -1, .5)
     B = BREWERY - 190
     for sd in (-1, 1): row(W1 + 20, BREWERY - 60, sd, lambda m: RO + ['co_b', 'co_d', 'co_i'], first=60 + 50 * (sd > 0), skip=[(B - 42, B + 42)] if sd < 0 else []); parked(W1 + 30, BREWERY - 70, sd, .4)
-    beside('ml_brew', B, -(half(B) + walk(B, -1) + 6), foot=False)
+    beside('ml_brew', B, -(half(B) + walk(B, -1) + 1.5), foot=False, paint='#7e4636')
     lamps(GIRARD + 12, BREWERY - 30, 34); drifts(GIRARD, BREWERY - 40, .3)
 def river():      # 13.1 to 14.85: down to the Schuylkill, the boathouses, evergreens before the museum's hill
     for sd in (-1, 1): trees(BREWERY + 6, KELLY + 30, sd, half(BREWERY) + 9, 11); trees(BREWERY + 6, KELLY + 60, sd, half(BREWERY) + 21, 14)
     for d, e in ((9, 13), (19, 15), (31, 17)): trees(KELLY + 40, FAIRMOUNT - 60, -1, half(KELLY) + d, e, ('tr_oak', 'tr_elm', 'tr_plane', 'tr_pine'), 4)
     trees(KELLY + 60, BOATS - 60, 1, 11.5, 46, ('tr_plane', 'tr_elm'), 2)
+    for m in np.arange(BREWERY - 20, SEDGLEY, 9.0):      # the far bank's woods
+        for d in (150, 185, 230, 290): p = off(m + R.uniform(-5, 5), d + R.uniform(-16, 16)); g = land.ground(*p); g > .8 and put(R.choice(('tr_oak', 'tr_elm', 'tr_plane', 'tr_oak', 'tr_pine')), p, (math.cos(m), math.sin(m)), g - .1, m=m, scale=round(R.uniform(.9, 1.3), 2))
+    trees(FAIRMOUNT - 14, FAIRMOUNT + 46, 1, half(FAIRMOUNT) + 7, 5.5, ('tr_pine',), 1.2, (.6, .85), False)
     for i, m in enumerate(np.linspace(BOATS + 22, SEDGLEY - 24, 11)): put('bh_' + 'abcdeadbeca'[i], off(m, half(m) + walk(m, 1) + 7.5), -rd.right(m), height(m) + .1, m=m, foot=False)
     lamps(KELLY + 20, SEDGLEY, 40, sides=(1,)); trees(SEDGLEY + 14, FAIRMOUNT - 10, 1, half(SEDGLEY) + 9, 7.5, ('tr_pine',), 2.0, (.95, 1.25)); trees(SEDGLEY + 8, FAIRMOUNT - 20, 1, half(SEDGLEY) + 17, 8, ('tr_pine', 'tr_pine', 'tr_oak'), 2.5, (.95, 1.3))
     for m in np.arange(KELLY + 60, BOATS - 40, 58.0): beside('st_bench', m, half(m) + 2.2, 'away')
 def fairmount():      # 14.85 to 16.6: the old prison, then low roofs on the right and the sun
     P0, P1 = 15560, 15790; mid = (P0 + P1) / 2
-    row(FAIRMOUNT + 30, BROAD2 - 14, -1, lambda m: RO + ['co_b', 'co_d', 'co_g', 'co_i'], first=70, skip=[(P0 - 4, P1 + 4)]); row(FAIRMOUNT + 30, 15500, 1, RO + ['co_g', 'co_i'], first=90); row(15500, CREST + 260, 1, ['ro_b', 'ro_e', 'ro_g', 'ro_i'], every=64, first=30, back=0, n=0 or 2); row(CREST + 260, BROAD2 - 14, 1, lambda m: ['ro_b', 'ro_e', 'ro_g', 'ro_i', 'co_b', 'co_d'], first=50)
+    row(FAIRMOUNT + 30, BROAD2 - 14, -1, lambda m: RO + ['co_b', 'co_d', 'co_g', 'co_i'], first=70, skip=[(P0 - 4, P1 + 4)]); row(FAIRMOUNT + 52, 15500, 1, RO + ['co_g', 'co_i'], first=90); row(15500, CREST + 260, 1, ['ro_b', 'ro_e', 'ro_g', 'ro_i'], every=64, first=30, back=0, n=0 or 2); row(CREST + 260, BROAD2 - 14, 1, lambda m: ['ro_b', 'ro_e', 'ro_g', 'ro_i', 'co_b', 'co_d'], first=50)
     for m in np.arange(P0 + 15, P1, 30.0): abs(m - mid) > 24 and beside('si_prison', m, -(half(m) + walk(m, -1) + 5), foot=False)
     beside('si_keep', mid, -(half(mid) + walk(mid, -1) + 3), foot=False); [parked(FAIRMOUNT + 50, BROAD2 - 30, sd, .4, skip=[(P0, P1)] if sd < 0 else []) for sd in (-1, 1)]; lamps(FAIRMOUNT + 20, BROAD2, 34)
 def broad():      # 16.6 to 18.1: the great street to City Hall
-    a, b = BROAD2 + 18, HALLIN - 120
+    a, b = BROAD2 + 18, HALLIN - 58
     for sd in (-1, 1): row(a, b, sd, lambda m: LOFT + ['co_e', 'co_a', 'co_h'] if m < 17200 else ['co_f', 'co_k', 'co_c'], every=120, first=80 + 50 * (sd > 0), skip=[(17040, 17062)] if sd < 0 else [(17300, 17346)])
     beside('co_church', 17051, -(half(17051) + walk(17051, -1) + 2), foot=False); beside('pa_hall', 17323, half(17323) + walk(17323, 1) + 1, foot=False); lamps(BROAD2 + 10, HALLOUT, 30)
     for m in np.arange(BROAD2 + 40, HALLIN - 100, 44.0): [beside(f'st_flag{int(m) % 8}', m, sd * (half(m) + .55), 'along') for sd in (-1, 1)]
+def corner(C, sd, kinds, a=16.0, b=16.0, back=0.0):
+    """the outside of a bend: both rows go on to where they meet, so that a front stands straight ahead of whoever comes"""
+    m0, m1 = C - a, C + b; d0, d1 = half(m0) + walk(m0, sd) + back, half(m1) + walk(m1, sd) + back; p, q = off(m0, sd * d0), off(m1, sd * d1); u, v = way(m0), way(m1); s, t = np.linalg.solve(np.c_[u, v], q - p); h = height(C) + T_
+    for o, w, L, m in ((p, u, s, m0), (q, -v, t, m1)):
+        x = 0.0
+        while x < L - 1.5: A = R.choice([k for k in kinds if SIZE[k][0] < L - x + 3.2] or ['ro_e']); W = SIZE[A][0]; f = -rd.right(m) * sd; put(A, o + w * (x + W / 2), f, h, m=m, paint=R.choice(BRICKS)); x += W + .02
+    put('st_plaza', off(C, -sd * (half(C) + walk(C, -sd) + 4.2)), way(C), height(C) + T_ - .02, m=C, foot=False)
+def corners():
+    F2 = find(2609, 2085, FRANKFORD + 200, ELIN); corner(CHESTNUT, -1, LOFT + ['co_h']); corner(F2, 1, CO + RO); corner(ELIN, -1, CO, 18, 18); corner(ELOUT, 1, CO + RO, 18, 18); corner(AMERICAN, 1, ['ml_f'] + RO, 18, 18); corner(GIRARD, -1, CO + RO, 18, 18); corner(BROAD2, -1, LOFT, 18, 20)
 def far_blocks():
     """the rest of the city, block by block, wherever the ride's own houses do not stand"""
     from scipy.spatial import cKDTree
@@ -131,4 +143,4 @@ def far_blocks():
             mid = np.hypot(*(p - plan.CITYHALL)); kind = 'e' if mid < 650 else R.choice('abcd'); put('bk_' + kind, p, u if (i % 2) else -u, land.ground(*p), m=float(k * 4), foot=False); n += 1
     print('  blocks', n)
 def lay():
-    for f in (alone, oldcity, water, kensington, girard, river, fairmount, broad, finds, far_blocks): f()
+    for f in (alone, oldcity, water, kensington, girard, river, fairmount, broad, corners, finds, far_blocks): f()
