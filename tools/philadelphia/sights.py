@@ -86,7 +86,7 @@ def ramp(far):
     for s in (-1, 1): m.box(*(lambda c: (c[0], c[1] - .3, c[2]))(P(L, s * 3.1, H(L))), 1.3, .62, .5, '#b5ab96'); m.box(*(lambda c: (c[0], c[1] - .3, c[2]))(P(0, s * 3.1, H(0))), 1.3, .5, .5, '#b5ab96')
     t0 = float((np.array(plan.TOP) - o) @ A); y = H(L) + .085; C = '#b5ab96'
     for i in range(6 if far else 12):      # the terrace he turns on
-        for j in range(-4, 4): w, d = 6.0, 48 / (6 if far else 12); z0 = t0 - .4 + d * i; m.quad((w * (j + 1), y, z0), (w * j, y, z0), (w * j, y, z0 + d), (w * (j + 1), y, z0 + d), tint(C, .94 + .10 * ((i * 5 + j * 3) % 7) / 6))
+        for j in range(-6, 6): w, d = 5.5, 56 / (6 if far else 12); z0 = t0 - .4 + d * i; m.quad((w * (j + 1), y, z0), (w * j, y, z0), (w * j, y, z0 + d), (w * (j + 1), y, z0 + d), tint(C, .94 + .10 * ((i * 5 + j * 3) % 7) / 6))
     return m
 @thing('si_swann', 46, 46, 2200, foot=0)
 def swann(far):
