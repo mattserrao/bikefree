@@ -52,7 +52,7 @@
     "id": "boats",
     "name": "Boathouse Row",
     "lat": 39.969856,
-    "lon": -75.1878,
+    "lon": -75.187799,
     "r": 60
    },
    {
@@ -73,7 +73,7 @@
     "id": "steps",
     "name": "The museum steps",
     "lat": 39.965095,
-    "lon": -75.180285,
+    "lon": -75.180286,
     "r": 60
    }
   ],
@@ -96,7 +96,7 @@
     "id": "murals",
     "name": "The gym’s murals",
     "lat": 39.972817,
-    "lon": -75.172092,
+    "lon": -75.172093,
     "r": 60
    },
    {
@@ -110,7 +110,7 @@
     "id": "band",
     "name": "The band on Fairmount Avenue",
     "lat": 39.967157,
-    "lon": -75.164035,
+    "lon": -75.164034,
     "r": 50
    }
   ],
@@ -118,7 +118,7 @@
    {
     "id": "gym",
     "name": "The man at the bag",
-    "lat": 39.971976,
+    "lat": 39.971975,
     "lon": -75.151464,
     "r": 45
    },
@@ -133,7 +133,7 @@
     "id": "dray",
     "name": "The brewer’s horses",
     "lat": 39.975129,
-    "lon": -75.187632,
+    "lon": -75.187633,
     "r": 45
    },
    {
@@ -148,8 +148,8 @@
    {
     "id": "finish",
     "name": "Finish, The museum steps",
-    "lat": 39.965247,
-    "lon": -75.180321,
+    "lat": 39.965246,
+    "lon": -75.180319,
     "r": 40
    }
   ]

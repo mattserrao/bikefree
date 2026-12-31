@@ -29,9 +29,11 @@ CORNERS = [e(*q) for q in [(*BEGIN, 0), (812, -20, 15), (1923, -203, 24), (2033,
 MARKET, SQUARE, LASTBULB = 300, (640, 682), 950      # where the market begins, its square, where it ends
 SWING = [(0, 0), (318, 0), (342, 1.7), (386, -1.7), (428, 1.6), (452, .1), (484, -2.3), (512, 2.4), (541, -2.5), (570, 2.5), (600, -2.3), (626, .9), (661, 3.6), (692, .3), (716, -2.2), (745, 2.2), (774, -2.2), (803, 1.6), (842, -1.0), (882, .4), (912, 0)]
 LAST = [(-905, 1257, 900), (*FOOT, 900)]
+TAIL = -0.268      # (so much further that the metres before the steps stay as they were: the line is cut into even pieces)
 def _terrace():
     """[31 Dec 2026, the owner: arms up, before the city] past the last step the ride swings out to the left, turns right about and comes to stand over the great steps, its face to City Hall"""
-    t = np.array(TOP, float); u = t - FOOT; u /= np.hypot(*u); r = np.array((u[1], -u[0])); P = [(0, 0), (6, 0)] + [(6 + 17 * k, 7.5 * k * k * (3 - 2 * k)) for k in np.linspace(.1, 1, 10)]; P += [(23 + 8.75 * math.sin(a), -1.25 + 8.75 * math.cos(a)) for a in np.radians(np.arange(8, 181, 8))] + [(23 - q, -10) for q in (3, 8, 14, 20, 25)]
+    t = np.array(TOP, float); u = t - FOOT; u /= np.hypot(*u); r = np.array((u[1], -u[0])); P = [(0, 0), (6, 0)] + [(6 + 17 * k, 7.5 * k * k * (3 - 2 * k)) for k in np.linspace(.1, 1, 10)]; q = np.arange(0, 26.01, .25); k = np.minimum(1, np.minimum(q, 26 - q) / 8); a = np.cumsum(k) * math.pi / k.sum(); X, Y = np.cumsum(np.cos(a)) * .25, -np.cumsum(np.sin(a)) * .25      # (into the turn and out of it little by little, as a wheel is turned)
+    g = 17.5 / -Y[-1]; P += [(23 + g * x, 7.5 + g * y) for x, y in zip(X[8::8], Y[8::8])]; e = 23 + g * X[-1]; P += [(v, -10) for v in np.arange(e - 3, -2, -5)] + [(-2 - TAIL, -10)]
     return [tuple(t + u * p - r * d) for p, d in P]
 LAG = 11.0      # the game's heights come so many metres after their places at the end of the ride (measured in ridden.json)
 
