@@ -69,7 +69,8 @@ def apply(S, api):
     S['streetPeople'] = {'seed': 1976, 'dogs': 0, 'smooth': True, 'kerbM': .25, 'look': {'shirts': ['#3a4048', '#4a3a30', '#2f3a34', '#5a2f2a', '#6a6458', '#2a3348', '#7a6a4a', '#403440'], 'pants': ['#23262c', '#3a342c', '#2c3446', '#4a443a'], 'sleeves': 1, 'skirts': .12, 'jackets': .85, 'beanies': .55, 'caps': .2, 'packs': 0, 'kids': .02}, 'here': H,
         'zones': [{'fromM': a, 'toM': b, 'per100': n, 'side': s, 'walk': w} for s in ('left', 'right') for a, b, n, w in ((MORRIS + 10, FITZWATER, 17, [1.7, 2.5]), (FITZWATER + 20, FRONT1 - 20, 4, [1.6, 2.6]), (DELAWARE + 30, FRANKFORD - 20, 4, [1.6, 2.7]), (FRANKFORD + 20, ELOUT - 20, 7, [1.8, 2.7]), (AMERICAN + 20, BREWERY - 60, 5, [1.8, 3.0]), (FAIRMOUNT + 30, BROAD2 - 20, 7, [1.8, 3.0]), (BROAD2 + 20, HALLOUT, 14, [2, 4]))]}
     S['shoreFires'] = {'points': [[*LL(off(m, d)), round(height(m) + city.T_ + .74, 2)] for m, d, _ in city.FIRES] + [[*LL(off(m, 20.5)), round(height(m) + .64, 2)] for m in QUAYFIRES], 'dry': True, 'sizeM': .50, 'farK': 0, 'fromM': 0, 'fullM': 1, 'smoke': 0, 'windDeg': 285}
-    S['relay'] = relay(); S['company'] = 0
+    from . import town
+    S['relay'] = relay(); S['relay']['parked'] = sorted([[round(float(m), 1), int(sd)] for m, sd in town.CARS]); S['company'] = 0
     X = lambda m, d, up: [round(float(v), 1) for v in (rd.xz(*off(m, d))[0], height(m) + up, rd.xz(*off(m, d))[1])]
     S['cityHaze'] = {'glows': [], 'beams': [], 'steam': [[*X(m, d, .1), 5.0, 1.9, '#ffc090', .45] for m, d in [(q, (-1) ** i * (half(q) - .7)) for i, q in enumerate(np.arange(MORRIS + 60, FITZWATER - 30, 52.0))]] + [[*X(m, d, .9), 3.6, 1.1, '#e8a884', .22] for m, d, _ in city.FIRES[::2]] + [[*X(m, .4, .05), 5.5, 2.0, '#c8d2e4', .42] for m in (150, 330, 480)] + [[*X(m, -(half(m) - 1.4), .05), 5.0, 1.5, '#c8d2e4', .30] for m in (2150, 2700, 3180, 6400, 8150)] + SMOKE}
     S['street']['movers'] = movers()

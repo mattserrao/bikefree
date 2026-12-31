@@ -173588,6 +173588,7 @@
    "folder": "life",
    "exports": [
     "tableAt",
+    "pastCar",
     "paceOf",
     "stepAt",
     "bicycle",

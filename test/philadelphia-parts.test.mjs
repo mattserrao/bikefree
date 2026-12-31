@@ -35,3 +35,9 @@ test('the snow on the pavements is gone before the river; side streets come out 
 test('which houses can be seen (models/philadelphia/seen.json) fits the houses that stand: after a change, node tools/seen.mjs philadelphia models/philadelphia/seen.json --step 50 --reach 900 --px 640', () => {
   const D = json('models/philadelphia/seen.json'), R = Object.assign({}, ...[S.street.kit, ...S.street.kits].map((f) => json(f).reach)), n = S.street.items.filter((q) => (R[q.asset] ?? 0) >= D.minReach).length; assert.equal(S.street.seen, 'models/philadelphia/seen.json'); assert.equal(D.n, n);
 });
+
+test('the company goes round the parked cars', async () => {
+  const { pastCar } = await import('../js/world/toolbox/life/relay.js'), P = [[100, 1], [110, -1]];
+  assert.equal(pastCar(P, 100, 1, 3.5, 6.4), 3.5); assert.ok(Math.abs(pastCar(P, 101, 1, 4.6, 6.4) - 3.95) < 1e-9); assert.ok(pastCar(P, 99, 1, 6, 6.4) > 6.4); assert.equal(pastCar(P, 100, -1, 5, 6.4), 5); assert.ok(pastCar(P, 93, 1, 4.6, 6.4, 9) < 4);
+  assert.ok(S.relay.parked.length > 100 && S.relay.parked.every((q, i, L) => !i || q[0] >= L[i - 1][0]));
+});
