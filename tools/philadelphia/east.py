@@ -5,6 +5,13 @@ from .things import beast, blob
 STO = ['#b7ab95', '#a79c88', '#8f8878', '#c2b8a4']
 
 
+def inside(m, x, w, seed):
+    """what stands behind a lit shop window: shelves with their goods, a hanging lamp, someone at work"""
+    for j, y in enumerate((1.45, 2.05)):
+        m.F(x - w / 2 + .05, x + w / 2 - .05, y, y + .035, -.045, '#6a4a2c', .1)
+        for i in range(int(w / .2)): h = m.R.uniform(.12, .34); m.R.random() < .85 and m.F(x - w / 2 + .1 + .2 * i, x - w / 2 + .24 + .2 * i, y + .035, y + .035 + h, -.045, tint(['#8a4a34', '#4a5a4a', '#a8823c', '#5a4a6a', '#7a2f2a'][m.R.integers(5)], m.R.uniform(.7, 1.1)), .10)
+    m.poly([(x + .32 * math.cos(a), 2.72 + .12 * math.sin(a)) for a in np.linspace(0, math.pi, 7)], -.05, '#ffeec4', .95)
+    if m.R.random() < .7: u = x + m.R.uniform(-.25, .25) * w; m.poly([(u - .26, .58), (u + .26, .58), (u + .24, 1.5), (u + .1, 1.62), (u - .1, 1.62), (u - .24, 1.5)], -.055, '#4a3a30', .08); m.poly([(u + .12 * math.cos(a), 1.76 + .14 * math.sin(a)) for a in np.arange(8) * .785], -.055, '#6a4a38', .10)
 # ---- shops with floors over them, lofts of iron and stone
 def loft(n, W, floors, seed, word=None, skin=None, trim=0, open_=False, D=14.0, tall=3.7, arch=False):
     @thing(f'co_{n}', W, D, 1400, foot=0)
@@ -14,7 +21,7 @@ def loft(n, W, floors, seed, word=None, skin=None, trim=0, open_=False, D=14.0, 
         else: wall(m, a, b, g, H)
         m.F(a, b, 0, g, .02, tint(T, .8)); [m.box(x, 0, -.08, .34, g, .3, T) for x in (a + .17, b - .17)]; m.box(0, g - .15, -.14, W, .28, .5, tint(T, 1.15)); m.box(0, g + .13, -.16, W, .05, .46, SNOW)
         w = (W - 2.3) / 2
-        for s in (-1, 1): x = s * (W / 2 - .45 - w / 2); m.F(x - w / 2, x + w / 2, .55, 2.95, -.03, '#e8c48a' if open_ else '#20282d', .5 if open_ else 0, 0 if open_ else .5); far or [m.box(x + q * w / 2, .5, -.08, .09, 2.5, .14, T) for q in (-1, 0, 1)]; m.box(x, 0, -.08, w, .52, .2, tint(T, .9)); open_ and not far and [m.box(x - w * .35 + w * .14 * i, .58, -.05, .34, .3 + .3 * m.R.random(), .03, ['#8a3a2c', '#2f5a7a', '#c8a030', '#3f6a44'][i % 4]) for i in range(6)]
+        for s in (-1, 1): x = s * (W / 2 - .45 - w / 2); m.F(x - w / 2, x + w / 2, .55, 2.95, -.03, '#d8ac70' if open_ else '#20282d', .40 if open_ else 0, 0 if open_ else .5); open_ and not far and inside(m, x, w, seed); far or [m.box(x + q * w / 2, .5, -.08, .09, 2.5, .14, T) for q in (-1, 0, 1)]; m.box(x, 0, -.08, w, .52, .2, tint(T, .9)); open_ and not far and [m.box(x - w * .35 + w * .14 * i, .58, -.05, .34, .3 + .3 * m.R.random(), .03, ['#8a3a2c', '#2f5a7a', '#c8a030', '#3f6a44'][i % 4]) for i in range(6)]
         m.F(-.55, .55, .1, 2.5, .0, tint(T, .55)); m.F(-.38, .38, 1.1, 2.3, -.02, '#e8c48a' if open_ else '#1c2226', .45 if open_ else 0)
         if word: m.box(0, 3.08, -.18, W - .7, .66, .1, word[1]); far or write(m, word[0], 0, 3.19, -.24, .42, word[2], most=W * .82)
         k = max(2, round(W / 2.1))
@@ -130,6 +137,10 @@ def el(far):
     for x in (-3.5, -2.05, 2.05, 3.5): m.box(x, Y + 1.95, L / 2, .08, .16, L + .02, '#9a8a80', 0, 0, .5)
     for s in (-1, 1): m.box(s * 5.3, Y + 1.8, L / 2, .9, .1, L + .02, '#5a5048'); [m.box(s * 5.7, y, L / 2, .06, .06, L + .02, STEEL) for y in (Y + 2.4, Y + 2.9)]; far or [m.box(s * 5.7, Y + 1.85, L * (i + .5) / 6, .06, 1.1, .06, STEEL) for i in range(6)]
     return m
+@thing('el_lamp', 1, 1, 700, foot=0, glow=[12, '#ffd9a0', .62, -.4])
+def ellamp(far):
+    """a lamp under a tin shade, hung from the girders over the middle of the street"""
+    m = V(6123); m.rod((0, -.1, 0), (0, .15, 0), .03, .03, 4, '#2a2826'); m.lathe(0, -.5, 0, [(.46, 0), (.16, .3), (.06, .42)], 7 if far else 14, '#3f5a4c'); m.lathe(0, -.52, 0, [(.40, .02), (0, 0)], 7 if far else 14, '#ffe6b4', 1.0); m.ball(0, -.56, 0, .13, '#fff0cc', 6, 1.0); return m
 @thing('el_car', 3, 16, 1600, foot=0)
 def elcar(far):
     """a plain steel car of the elevated line, its windows lit; it runs along -z"""
@@ -163,16 +174,20 @@ def car(n, seed, L, style):
         return m
 car('a', 1, 5.4, 'sedan'); car('b', 2, 5.0, 'coupe'); car('c', 3, 5.5, 'wagon'); car('d', 4, 4.1, 'bug')
 @thing('ca_van', 5, 2, 600, foot=1, glow=[5, '#ffe0b0', .5, 1.2])
-def milk(far): m = V(6150); m.box(0, .42, 0, 4.6, 2.0, 2.0, '#ece6d6'); m.box(.0, .5, 0, 4.64, .5, 2.04, '#4f7f8f'); m.box(0, 2.42, 0, 4.4, .12, 1.8, SNOW); m.box(2.45, .42, 0, .6, .9, 1.9, '#4f7f8f'); [m.quad((x0, 1.3, s * 1.02), (x1, 1.3, s * 1.02), (x1, 2.1, s * 1.02), (x0, 2.1, s * 1.02), c, g, both=True) for s in (-1, 1) for x0, x1, c, g in ((1.0, 2.0, '#ffe0a8', .7),)]; [m.lathe(x, .36, s * .92, [(.36, -.1), (.36, .1), (0, .11)], 8 if far else 14, '#1b1b1c', axis=(0, 0, s)) for x in (-1.4, 1.5) for s in (-1, 1)]; far or [write(m, 'MILK', -.7, 1.45, -1.03, .55, '#2f5f70', most=2)]; [m.ball(2.78, .85, s * .7, .12, '#fff0c8', 5, 1.0) for s in (-1, 1)]; return m
+def milk(far): m = V(6150); m.box(0, .42, 0, 4.6, 2.0, 2.0, '#ece6d6'); m.box(.0, .5, 0, 4.64, .5, 2.04, '#4f7f8f'); m.box(0, 2.42, 0, 4.4, .12, 1.8, SNOW); m.box(2.45, .42, 0, .6, .9, 1.9, '#4f7f8f'); [m.quad((x0, 1.3, s * 1.02), (x1, 1.3, s * 1.02), (x1, 2.1, s * 1.02), (x0, 2.1, s * 1.02), c, g, both=True) for s in (-1, 1) for x0, x1, c, g in ((1.0, 2.0, '#d8ac70', .35),)]; [m.lathe(x, .36, s * .92, [(.36, -.1), (.36, .1), (0, .11)], 8 if far else 14, '#1b1b1c', axis=(0, 0, s)) for x in (-1.4, 1.5) for s in (-1, 1)]; far or [write(m, 'MILK', -.7, 1.45, -1.03, .55, '#2f5f70', most=2)]; [m.ball(2.78, .85, s * .7, .12, '#fff0c8', 5, 1.0) for s in (-1, 1)]; return m
 @thing('ca_trolley', 3, 15, 1200, foot=0)
 def trolley(far):
     """a streamlined trolley of 1947, cream over green, lit inside, its pole on the wire; it runs along -z"""
     m = V(6151); W, L = 2.6, 14.2; n = 3 if far else 6; Z = [(-L / 2, .55), (-L / 2 + .35, .85), (-L / 2 + 1.0, 1), (L / 2 - 1.0, 1), (L / 2 - .35, .85), (L / 2, .55)]
     for (z0, k0), (z1, k1) in zip(Z, Z[1:]):
-        for y0, y1, c, g, i0, i1 in ((.35, 1.25, '#3f6a4c', 0, 1, 1), (1.25, 1.4, '#a83a2c', 0, 1, 1), (1.4, 2.25, '#ffe2aa', .8, 1, .97), (2.25, 2.55, '#e6dcbc', 0, .97, .9), (2.55, 2.95, '#e6dcbc', 0, .9, .55)):
+        for y0, y1, c, g, i0, i1 in ((.35, 1.25, '#3f6a4c', 0, 1, 1), (1.25, 1.4, '#a83a2c', 0, 1, 1), (1.4, 2.25, '#e8bf80', .42, 1, .97), (2.25, 2.55, '#e6dcbc', 0, .97, .9), (2.55, 2.95, '#e6dcbc', 0, .9, .55)):
             for s in (-1, 1): m.quad((s * W / 2 * k0 * i0, y0, z0), (s * W / 2 * k1 * i0, y0, z1), (s * W / 2 * k1 * i1, y1, z1), (s * W / 2 * k0 * i1, y1, z0), c, g, both=True)
         m.quad((-W / 2 * k0 * .55, 2.95, z0), (W / 2 * k0 * .55, 2.95, z0), (W / 2 * k1 * .55, 2.95, z1), (-W / 2 * k1 * .55, 2.95, z1), '#c9c4b4', both=True)
-    for e in (-1, 1): w = W / 2 * .55; m.quad((-w, .35, e * L / 2), (w, .35, e * L / 2), (w, 1.4, e * L / 2), (-w, 1.4, e * L / 2), '#3f6a4c', both=True); m.quad((-w, 1.4, e * L / 2), (w, 1.4, e * L / 2), (w * .9, 2.5, e * L / 2 * .985), (-w * .9, 2.5, e * L / 2 * .985), '#ffe2aa', .5, both=True)
+    for e in (-1, 1): w = W / 2 * .55; m.quad((-w, .35, e * L / 2), (w, .35, e * L / 2), (w, 1.4, e * L / 2), (-w, 1.4, e * L / 2), '#3f6a4c', both=True); m.quad((-w, 1.4, e * L / 2), (w, 1.4, e * L / 2), (w * .9, 2.5, e * L / 2 * .985), (-w * .9, 2.5, e * L / 2 * .985), '#e8bf80', .36, both=True)
+    for s in (-1, 1):      # who rides in it: shapes against the light
+        for z in ([] if far else np.linspace(-L / 2 + 1.7, L / 2 - 1.5, 11)):
+            if m.R.random() < .7: q = lambda a, y: (s * W / 2 * 1.004, y, z + a); m.quad(q(-.24, 1.4), q(.24, 1.4), q(.2, 1.74), q(-.2, 1.74), '#4a3a32', .06, both=True); m.quad(q(-.1, 1.74), q(.1, 1.74), q(.11, 1.98), q(-.11, 1.98), '#5a4236', .08, both=True)
+        m.quad((s * W / 2 * .99, 2.18, -L / 2 + 1), (s * W / 2 * .99, 2.18, L / 2 - 1), (s * W / 2 * .975, 2.25, L / 2 - 1), (s * W / 2 * .975, 2.25, -L / 2 + 1), '#fff0cc', .9, both=True)
     m.ball(0, 1.05, -L / 2 - .04, .16, '#fff4d8', 6, 1.0); far or [m.box(s * W / 2 * .985, 1.4, z, .05, .85, .12, '#e6dcbc') for s in (-1, 1) for z in np.linspace(-L / 2 + 1.2, L / 2 - 1.2, 9)]; [m.box(0, 0, z, 2.0, .6, 1.9, '#2a2c2d') for z in (-4.2, 4.2)]; m.rod((0, 2.95, 1), (0, 5.4, 5.5), .035, .025, 4, '#2a2c2d'); return m
 @thing('ca_box', 3.2, 13, 1200, foot=1)
 def boxcar(far): m = V(6152); c = '#7a4234'; m.box(0, 1.0, 0, 3.0, 3.1, 12.4, c); m.box(0, 4.1, 0, 2.7, .2, 12.4, SNOW); far or [m.box(s * 1.52, 1.0, z, .06, 3.1, .12, tint(c, .8)) for s in (-1, 1) for z in np.linspace(-6, 6, 13)]; [m.box(s * 1.55, 1.1, 0, .08, 2.8, 2.6, tint(c, 1.15)) for s in (-1, 1)]; [m.lathe(s * .75, .46, z, [(.46, -.06), (.46, .06), (0, .07)], 7 if far else 12, '#2a2826', axis=(s, 0, 0)) for s in (-1, 1) for z in (-5, -3.4, 3.4, 5)]; m.box(0, .7, 0, 2.2, .3, 12.8, '#2f2b28'); return m
@@ -229,6 +244,7 @@ def boathouse(n, seed, W, wall_, roofc, tower=False, half=True):
         k = 3 if W > 15 else 2
         for i in range(k): x = a + W * (i + .5) / k; m.poly(outline('r', x, .1, 2.9, 2.9, 8), -.06, ['#4a5f52', '#6a3a30', '#3f4f66'][seed % 3]); m.F(x - .8, x + .8, 4.6, 6.2, -.05, '#ffcf8a' if (i + seed) % 3 == 0 else '#3c464c', .6 if (i + seed) % 3 == 0 else 0, .3)
         for i in range(0 if far else 3): z = 4 + 5.5 * i; [m.box(e * (W * .30), H + W * .10, z, 1.9, 2.0, 1.9, wall_) or m.quad((e * W * .30 - 1.2, H + W * .1 + 2.0, z - 1.2), (e * W * .30 + 1.2, H + W * .1 + 2.0, z - 1.2), (e * W * .30 + 1.2, H + W * .1 + 2.9, z), (e * W * .30 - 1.2, H + W * .1 + 2.9, z), roofc, both=True) for e in (-1, 1)]
+        for e in (-1, 1): [m.quad(*[(e * (W / 2 + .03), y, z) for y, z in ((y0, z0 - .6), (y0, z0 + .6), (y0 + h, z0 + .6), (y0 + h, z0 - .6))], '#ffcf8a' if (i + j + seed) % 4 == 0 else '#3c464c', .5 if (i + j + seed) % 4 == 0 else 0, .3, both=True) for i, z0 in enumerate((3, 7, 11, 15)) for j, (y0, h) in enumerate(((1.2, 1.7), (4.4, 1.6)))]
         if tower: m.lathe(a + .6, 0, .6, [(2.2, 0), (2.2, 10.4), (2.6, 10.6), (0, 16.4)], 8 if far else 16, tint(wall_, 1.05)); m.lathe(a + .6, 10.5, .6, [(2.75, 0), (0, 6.4)], 8 if far else 16, roofc)
         [m.ball(x, 3.4, -.5, .15, '#ffe0a8', 5, 1.0) for x in (a + W * .5,)]; m.box(b - 1.6, H + 2, D * .6, 1.1, W * .42, 1.1, '#8a5a48'); return m
 boathouse('a', 1, 15, '#8f6a55', '#5a4a42', True); boathouse('b', 2, 18, '#b0a48c', '#6a4038'); boathouse('c', 3, 13, '#7a4a3c', '#4f5a5c', False, False); boathouse('d', 4, 17, '#9c8f7a', '#574a44', True); boathouse('e', 5, 14, '#a8785a', '#5f4a40')
@@ -248,3 +264,19 @@ def gym(far):
     m = V(6251); body(m, 7.2, 14, 11.2, far); wall(m, -3.6, 3.6, 4, 11.2); m.F(-3.6, 3.6, 0, 4, .0, '#3f3a34'); m.F(-2.9, 1.6, .9, 3.3, -.05, '#f0cf98', .72); m.F(2.2, 3.2, .1, 2.6, -.05, '#2a3a34')
     k = '#8f7450'; m.poly([(-1.1, .9), (-.7, .9), (-.62, 1.5), (-.45, 1.9), (-.5, 2.35), (-.95, 2.35), (-1.05, 1.8)], -.07, k, .3); m.poly([(-.72 + .17 * math.cos(a), 2.55 + .19 * math.sin(a)) for a in np.arange(8) * .785], -.07, k, .3); m.poly([(-.55, 2.12), (.18, 2.28), (.2, 2.45), (-.55, 2.32)], -.08, k, .3); m.poly([(.35, 1.35), (.75, 1.35), (.78, 2.5), (.32, 2.5)], -.07, '#7a4a30', .25); m.rod((.55, 2.5, -.07), (.55, 3.3, -.07), .015, .015, 3, k)
     m.box(-.6, 3.45, -.1, 4.6, .5, .08, '#2a3038'); far or write(m, 'GYMNASIUM', -.6, 3.52, -.16, .32, '#d8c890', most=4.0); [sash(m, x, y, 1.1, 1.9, far) for x in (-2.2, 0, 2.2) for y in (4.9, 8.2)]; cornice(m, 7.2, 11.2, far, '#5a4a3a'); return m
+
+def block(n, seed, W, D, tall, kinds):
+    @thing(f'bk_{n}', W, D, 5200, foot=0)
+    def f(far):
+        """a whole block of the city, for the distance only: rows of roofs at uneven heights, a yard between them, chimneys, snow on the roofs"""
+        m = V(6300 + seed); R = m.R
+        for s in (-1, 1):
+            x = -W / 2
+            while x < W / 2 - 3:
+                w = R.uniform(9, 19); w = min(w, W / 2 - x); h = R.uniform(*tall); d = R.uniform(11, 14); z = s * (D / 2 - d / 2); c = kinds[R.integers(len(kinds))]; m.box(x + w / 2, -1.5, z, w, h + 1.5, d, tint(c, R.uniform(.85, 1.1))); m.box(x + w / 2, h, z, w - .4, .12, d - .4, '#c9ced6'); zz = s * (D / 2 + .05)
+                for q in range(int(h / 3.2)): y = 1.2 + 3.1 * q; m.quad((x + .7, y, zz), (x + w - .7, y, zz), (x + w - .7, y + 1.5, zz), (x + .7, y + 1.5, zz), tint('#4a4f56', R.uniform(.8, 1.3)), .0, .2, both=True)
+                m.box(x + w * .3, h, z + 2, .9, 1.6, .9, '#7a4a3c'); x += w + (.0 if R.random() < .85 else 5)
+        for e in (-1, 1): m.box(e * (W / 2 - 6), -1.5, 0, 12, R.uniform(*tall) + 1.5, D - 26, tint(kinds[0], R.uniform(.85, 1.1)))
+        return m
+BR = ['#7a4032', '#6a382c', '#86503e', '#7e4a3a', '#8f8576']
+block('a', 1, 96, 56, (7, 10), BR); block('b', 2, 96, 56, (8, 13), BR); block('c', 3, 104, 60, (7, 11), BR); block('d', 4, 90, 58, (9, 18), BR + ['#9a917f']); block('e', 5, 80, 62, (12, 26), ['#8a5544', '#a0957f', '#8f8678', '#7a4a3c'])

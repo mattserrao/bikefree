@@ -53,7 +53,10 @@ def side_street(far):
     m = V(3100); m.quad((3.1, .0, 0), (-3.1, .0, 0), (-3.1, .0, 34), (3.1, .0, 34), '#3c3c40', 0, .12)
     for s in (-1, 1): x0, x1 = s * 3.1, s * 4.9; m.quad((max(x0, x1), .13, 0), (min(x0, x1), .13, 0), (min(x0, x1), .13, 34), (max(x0, x1), .13, 34), '#86827c'); q = [(x0, 0, 0), (x0, 0, 34), (x0, .13, 34), (x0, .13, 0)]; m.quad(*(q if s < 0 else q[::-1]), '#a8a49c', both=True); m.quad((max(x0, x0 - s * .5), .03, 1), (min(x0, x0 - s * .5), .03, 1), (min(x0, x0 - s * .4), .05, 33), (max(x0, x0 - s * .4), .05, 33), '#c4ccd8')
     return m
+@thing('st_lampo', .4, .4, 900, foot=1)
+def lampo(far): return lamp_(far, 0)
 @thing('st_lamp', .4, .4, 900, foot=1, glow=[13, '#ffd6a0', .62, 4.8])
-def lamp(far):
+def lamp(far): return lamp_(far, 1.0)
+def lamp_(far, on):
     """an iron street lamp with a glass bowl, as the old streets still had"""
-    m = V(3101); n = 5 if far else 9; m.lathe(0, 0, 0, [(.17, 0), (.17, .30), (.11, .42), (.075, .9), (.06, 3.9), (.09, 3.95)], n, '#2c3431'); m.lathe(0, 3.98, 0, [(.10, 0), (.24, .22), (.27, .42), (.17, .60)], n, '#ffdca8', 1.0); m.lathe(0, 4.56, 0, [(.30, 0), (.14, .16), (.03, .30), (0, .34)], n, '#2c3431'); return m
+    m = V(3101); n = 5 if far else 9; m.lathe(0, 0, 0, [(.17, 0), (.17, .30), (.11, .42), (.075, .9), (.06, 3.9), (.09, 3.95)], n, '#2c3431'); m.lathe(0, 3.98, 0, [(.10, 0), (.24, .22), (.27, .42), (.17, .60)], n, '#ffdca8' if on else '#c9ccc4', on, 0 if on else .3); m.lathe(0, 4.56, 0, [(.30, 0), (.14, .16), (.03, .30), (0, .34)], n, '#2c3431'); return m

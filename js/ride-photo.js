@@ -36,8 +36,9 @@ const BRUMES = [
 ];
 const VELODROME = [{ atM: 30, afterM: 900, name: 'The finishing straight' }];   // (from the second lap on: the clock over the track has a time)
 const CENIZA = [{ atM: 450, name: 'Costa Negra' }];
+const FIRST_LIGHT = [{ finish: true, name: 'The top of the museum steps' }, { atM: 20020, name: 'The museum steps' }];   // [philadelphia]
 const ENDLESS = [{ intoBiomeM: 1200 }];
-export const SPOTS = { pghoakland: OAKLAND, 'longvalley-graph': BRUMES, velodrome: VELODROME, showcase: CENIZA, endless: ENDLESS };
+export const SPOTS = { pghoakland: OAKLAND, 'longvalley-graph': BRUMES, velodrome: VELODROME, showcase: CENIZA, endless: ENDLESS, philadelphia: FIRST_LIGHT };
 
 const made = new WeakMap();
 /** A route's views, best first, or null. */

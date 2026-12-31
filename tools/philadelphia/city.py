@@ -86,7 +86,7 @@ def lay_parkway():
         if LOGANIN + 10 < m < LOGANOUT - 10: continue
         for sd in (-1, 1): beside(f'st_flag{(j * 2 + (sd > 0)) % 8}', m, sd * (half(m) + .55), 'along' if sd < 0 else 'along', turn=R.uniform(-9, 9))
     for m in np.arange(PARKWAY + 30, RAMP0 - 40, 34.0):
-        for sd in (-1, 1): beside('st_lamp', m, sd * (half(m) + 1.6))
+        for sd in (-1, 1): beside('st_lampo', m, sd * (half(m) + 1.6))
     for m in np.arange(PARKWAY + 70, OVAL, 46.0):
         if not LOGANIN - 30 < m < LOGANOUT + 30:
             for sd in (-1, 1): beside('st_bench', m, sd * (half(m) + 3.9))

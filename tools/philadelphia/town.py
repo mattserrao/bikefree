@@ -28,11 +28,11 @@ def stretch(m, sd, d):
     p, q = off(m - 3, sd * d), off(m + 3, sd * d); return 6 / max(2.0, float(np.hypot(*(q - p))))
 def lamps(a, b, every=34.0, d=.75, sides=(-1, 1)):
     for i, m in enumerate(np.arange(a, b, every)):
-        for sd in sides: beside('st_lamp', m + (every / 2 if sd > 0 else 0), sd * (half(m) + d))
+        for sd in sides: beside('st_lamp' if R.random() < float(np.interp(m, [GIRARD, COLLEGE, BREWERY], [1.15, .5, -.1])) else 'st_lampo', m + (every / 2 if sd > 0 else 0), sd * (half(m) + d))
 def parked(a, b, sd, share=.6, skip=()):
     m = a
     while m < b:
-        if R.random() < share and not any(abs(m - c) < 9 and s == sd for c, s in STREETS) and not any(q[0] - 4 < m < q[1] + 4 for q in skip): n = 'ca_' + R.choice('aabcd'); beside(n, m, sd * (half(m) + 1.05), 'back' if sd > 0 else 'along', y=height(m) + T_, turn=90 + R.uniform(-1.5, 1.5), paint=R.choice(PAINT)); CARS.append((m, sd))
+        if R.random() < share and not any(abs(m - c) < 9 and s == sd for c, s in STREETS) and not any(q[0] - 4 < m < q[1] + 4 for q in skip): n = 'ca_' + R.choice('aabcd'); beside(n, m, sd * (half(m) - 1.12), 'back' if sd > 0 else 'along', y=height(m) + .02, turn=90 + R.uniform(-1.5, 1.5), paint=R.choice(PAINT)); CARS.append((m, sd))
         m += R.uniform(6.4, 9.5)
 def drifts(a, b, share=.4):
     for m in np.arange(a, b, 7.0):
@@ -51,7 +51,7 @@ def oldcity():      # 1.97 to 4.1: sleeping shops, lofts, the old state house
     put('si_hall1', off(HALL, half(HALL) + walk(HALL, 1) + 15), -rd.right(HALL), height(HALL) + T_, m=HALL, foot=False)
     for m in np.arange(HALL - 55, HALL + 56, 11): abs(m - HALL) > 6 and put('tr_elm', off(m, half(m) + 7.5), (math.cos(m), math.sin(m)), height(m) + .1, m=m, scale=.85)
     for i, s in enumerate((-1, 1)): put('pa_hall', off(HALL + s * 50, 34), -rd.right(HALL), height(HALL) + T_, m=HALL, foot=False, scale=.8)
-    lamps(FITZWATER + 14, FRONT1, 30); drifts(FITZWATER, FRONT1, .45); beside('ca_van', 2420, half(2420) + 1.05, 'back', turn=90); beside('st_gym', 0, 0) if False else None
+    lamps(FITZWATER + 14, FRONT1, 30); drifts(FITZWATER, FRONT1, .45); beside('ca_van', 2420, -(half(2420) - 1.15), 'along', y=height(2420) + .02, turn=90); beside('st_gym', 0, 0) if False else None
 def water():      # 4.1 to 6.1: the avenue by the river
     q = land.QUAY_D
     for m in np.arange(DELAWARE + 40, FRANKFORD - 62, 24.0): put('hb_wall', off(m, q), -rd.right(m), height(m) - .1, m=m, foot=False)
@@ -67,13 +67,25 @@ def water():      # 4.1 to 6.1: the avenue by the river
     for i in range(-14, 28): put('br_span', c + u * (36 * i), -u, y0, m=BFB, foot=False)
     for d in (-60, -100): put('br_pier', c + u * d, u, 2.0, m=BFB, foot=False)
     city.BRIDGE = dict(c=c, u=u, v=v)
+def finds():
+    from . import life
+    for m in life.QUAYFIRES: put('mk_drum', off(m, 20.5), -rd.right(m), height(m) - .1, m=m)
+    m = 8440; put('st_gym', off(m, half(m) + walk(m, 1) + .02), -rd.right(m), height(m) + T_, m=m)      # the man at the bag
+    m = next(c for c, s in CARS if s > 0 and c > GIRARD + 300); p = off(m, half(m) - 1.12) - way(m) * 1.55; put('mk_cat', p, -rd.right(m) + way(m) * .5, height(m) + .02 + .93, m=m)      # the cat on a warm bonnet
+    beside('ca_dray', BREWERY - 186, -(half(BREWERY - 186) + 1.25), 'along', foot=False)
+    # smoke from the mills and the brewery
+    for q in list(city.ITEMS):
+        if q['asset'] in ('ml_a', 'ml_c', 'ml_brew'):
+            W, D = SIZE[q['asset']]; a = math.radians(-q['yaw']); f = np.array((math.sin(a), math.cos(a))); r = np.array((-f[1], f[0])); st = [(W / 2 - 5, D + 4, 36)] if q['asset'] != 'ml_brew' else [(16, 26, 39), (23, 26, 39)]
+            for x, z, y in st: p = np.array(q['p']) - r * -x * -1 - f * z; X = rd.xz(*p); life.SMOKE.append([round(X[0], 1), round(q['y'] + y, 1), round(X[1], 1), 34, 5.5, '#b9b4c0', .55])
 def kensington():      # 6.1 to 8.7: a shopping street, 700 m under the railway, mills and freight tracks
     for sd in (-1, 1): row(FRANKFORD + 18, ELIN - 160, sd, RO + CO, first=70 + 30 * (sd > 0)); row(ELIN - 145, ELIN - 14, sd, CO + LOFT, sides=False); row(ELIN + 14, ELOUT - 14, sd, CO, every=95, first=80 + 30 * (sd > 0)); row(ELOUT + 16, AMERICAN - 14, sd, lambda m: RO + ['ml_f'], every=120, first=70)
     for m in np.arange(ELIN + 6, ELOUT - 18, 15.0): beside('el_bay', m, 0, 'back', y=height(m) + .02, foot=False)
     for k, (a, s) in enumerate(((ELIN + 6, -1), (ELOUT - 18, 1))):      # it goes on over the roofs at both ends
         u = way(a) * s; [put('el_bay', at(a) + u * 15 * (i + (0 if s > 0 else 0)) + (u * 15 if s > 0 else 0), (-u if s > 0 else -u), height(a) + .02, m=a, foot=False) for i in range(0, 16)]
+    for m in np.arange(ELIN + 28, ELOUT - 20, 30.0): beside('el_lamp', m, 0, 'back', y=height(m) + 5.3, foot=False)
     beside('el_station', ELIN + 330, 0, 'back', y=height(ELIN + 330) + .02, foot=False)
-    row(AMERICAN + 16, GIRARD - 14, -1, ML, every=80, first=60, back=3, n=3); row(AMERICAN + 16, GIRARD - 14, 1, ML, every=80, first=95, back=3, n=3); parked(FRANKFORD + 30, ELIN - 170, 1, .5); parked(FRANKFORD + 30, ELIN - 170, -1, .5); [parked(AMERICAN + 40, GIRARD - 40, sd, .35) for sd in (-1, 1)]
+    row(AMERICAN + 16, GIRARD - 14, -1, ML, every=80, first=60, back=3, n=3); row(AMERICAN + 16, GIRARD - 14, 1, ML, every=80, first=95, back=3, n=3, skip=[(8436, 8444.4)]); parked(FRANKFORD + 30, ELIN - 170, 1, .5); parked(FRANKFORD + 30, ELIN - 170, -1, .5); [parked(AMERICAN + 40, GIRARD - 40, sd, .35) for sd in (-1, 1)]
     lamps(FRANKFORD + 10, ELIN, 32); lamps(ELOUT + 10, GIRARD, 34); drifts(FRANKFORD, GIRARD, .4)
 def girard():      # 8.7 to 13.1: shops wake; the college behind its wall; the brewery
     W0, W1 = COLLEGE - 40, COLLEGE2 + 10
@@ -102,8 +114,21 @@ def fairmount():      # 14.85 to 16.6: the old prison, then low roofs on the rig
     beside('si_keep', mid, -(half(mid) + walk(mid, -1) + 3), foot=False); [parked(FAIRMOUNT + 50, BROAD2 - 30, sd, .4, skip=[(P0, P1)] if sd < 0 else []) for sd in (-1, 1)]; lamps(FAIRMOUNT + 20, BROAD2, 34)
 def broad():      # 16.6 to 18.1: the great street to City Hall
     a, b = BROAD2 + 18, HALLIN - 120
-    for sd in (-1, 1): row(a, b, sd, lambda m: LOFT + ['co_e', 'co_a', 'co_h'] if m < 17200 else ['co_f', 'co_k', 'co_c'], every=120, first=80 + 50 * (sd > 0), skip=[(17040, 17062)] if sd < 0 else [(17300, 17346)]); parked(a + 20, b, sd, .3)
+    for sd in (-1, 1): row(a, b, sd, lambda m: LOFT + ['co_e', 'co_a', 'co_h'] if m < 17200 else ['co_f', 'co_k', 'co_c'], every=120, first=80 + 50 * (sd > 0), skip=[(17040, 17062)] if sd < 0 else [(17300, 17346)])
     beside('co_church', 17051, -(half(17051) + walk(17051, -1) + 2), foot=False); beside('pa_hall', 17323, half(17323) + walk(17323, 1) + 1, foot=False); lamps(BROAD2 + 10, HALLOUT, 30)
     for m in np.arange(BROAD2 + 40, HALLIN - 100, 44.0): [beside(f'st_flag{int(m) % 8}', m, sd * (half(m) + .55), 'along') for sd in (-1, 1)]
+def far_blocks():
+    """the rest of the city, block by block, wherever the ride's own houses do not stand"""
+    from scipy.spatial import cKDTree
+    T = cKDTree(rd.L[::4]); P = np.array([q['p'] for q in city.ITEMS if q['asset'][:3] in ('ro_', 'co_', 'ml_', 'fl_', 'pa_', 'si_', 'bh_', 'hb_', 'br_', 'tr_', 'ms_')]); Q = cKDTree(P); u, v = N8(way(1000)), rd.right(1000); n = 0; from shapely.geometry import Point; W = land.WATER.buffer(45)
+    for i in range(-40, 42):
+        for j in range(-46, 48):
+            p = np.array((0.0, 0.0)) + v * i * 116 + u * j * 76; d, k = T.query(p)
+            if d > 1150 or d < 72 or Q.query(p)[0] < 58 or W.contains(Point(*p)): continue
+            a, b = land.onhill(p[0], p[1]);
+            if -260 < a < 330 and abs(b) < 260 or (p[0] < -1480 and p[1] > 1500): continue      # (the museum's park and the hills by the river stay open)
+            if d > 620 and (i + j) % 2: continue
+            mid = np.hypot(*(p - plan.CITYHALL)); kind = 'e' if mid < 650 else R.choice('abcd'); put('bk_' + kind, p, u if (i % 2) else -u, land.ground(*p), m=float(k * 4), foot=False); n += 1
+    print('  blocks', n)
 def lay():
-    for f in (alone, oldcity, water, kensington, girard, river, fairmount, broad): f()
+    for f in (alone, oldcity, water, kensington, girard, river, fairmount, broad, finds, far_blocks): f()

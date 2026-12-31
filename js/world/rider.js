@@ -139,7 +139,7 @@ export const RIDER_RIM = { value: new THREE.Color('#ffcf92') };
 function kitUniforms() {
   const c = () => ({ value: new THREE.Color(0, 0, 0) });
   return { uTrack: { value: 0 }, uOffBar: { value: new THREE.Vector2(0, 0) },   // (x, y: the right, the left hand off the bars: rider-hands.js draws it)
-    uKS: { value: new THREE.Vector4(0, 0, 0, 1) }, uJA: c(), uJB: c(), uJP: c(), uJQ: c(), uSh: c(), uFA: c(), uFB: c(), uWh: c(), uSk: { value: new THREE.Vector4(0, 0, 0, 0) },
+    uKS: { value: new THREE.Vector4(0, 0, 0, 1) }, uJA: c(), uJB: c(), uJP: c(), uJQ: c(), uSh: c(), uFA: c(), uFB: c(), uWh: c(), uSk: { value: new THREE.Vector4(0, 0, 0, 0) }, uSv: { value: new THREE.Vector4(0, 0, 0, 0) }, uLg: { value: new THREE.Vector4(0, 0, 0, 0) },
     uHm: { value: new THREE.Vector4(0, 0, 0, 0) }, uSo: { value: new THREE.Vector4(0, 0, 0, 0) }, uSoY: { value: -1e3 }, uGl: { value: new THREE.Vector4(0, 0, 0, 0) },   // ([home, 14 Dec] the helmet's colour; socks: colour, the band's top)
     uLogo: { value: BLANK_LOGO }, uLogoOn: { value: 0 },
     // ([1.3.0] the bar tape: colour + on, its second colour + pattern; the tyres' sidewalls; the gloves; the frame's design)
@@ -223,7 +223,7 @@ function riderMaterial(map, kit = null, share = null) {
         // [rider kit, 13 Dec] the kit's slots: the atlas's orange, navy and black texels, told apart by colour, recoloured by
         // part (aPart: js/world/rider.js PART_IDS) — the shading inside each (folds, letters' edges) kept as a lightness ratio
         varying vec3 vRest;
-        uniform vec4 uKS; uniform vec3 uJA, uJB, uJP, uJQ, uSh, uFA, uFB, uWh; uniform vec4 uSk, uHm, uSo, uGl; uniform float uSoY;
+        uniform vec4 uKS; uniform vec3 uJA, uJB, uJP, uJQ, uSh, uFA, uFB, uWh; uniform vec4 uSk, uSv, uLg, uHm, uSo, uGl; uniform float uSoY;
         uniform sampler2D uLogo; uniform float uLogoOn;
         uniform vec4 uTp, uTp2, uTy, uGv, uZs; uniform vec3 uZc; uniform float uFD;
         vec3 bfKitGlow = vec3(0.);   // ([olympus treatment] what glows of the kit; uZs: how bright now, bolts on the shorts, light in the rims; uZc: the bolts' colour)
@@ -382,9 +382,10 @@ function riderMaterial(map, kit = null, share = null) {
           float wD = (1. - smoothstep(.1, .16, mx)) * (1. - smoothstep(.05, .1, ch));        // the black
           float p = floor(vPart + .5);
           // ([rider body, 13 Dec] owner: skin tone — the atlas's skin (#d6a07c: chroma ≈ .35, warm) on the arms, head and legs)
-          float wS = uSk.w * smoothstep(.18, .24, ch) * (1. - smoothstep(.44, .5, ch)) * smoothstep(.42, .5, mx) * step(c.b, c.g) * step(c.g, c.r)
+          float wK = smoothstep(.18, .24, ch) * (1. - smoothstep(.44, .5, ch)) * smoothstep(.42, .5, mx) * step(c.b, c.g) * step(c.g, c.r), wS = uSk.w * wK
                    * (p == 4. || p == 5. || p == 7. || p == 8. ? 1. : 0.);
           if (wS > 0.) lin = mix(lin, bfTo(lin, bfToLin(vec3(.84, .627, .486)), uSk.rgb), wS);
+          { vec4 lg = p == 4. ? uSv : p == 7. || p == 8. ? uLg : vec4(0.); if (lg.w > .5 && wK > 0.) lin = mix(lin, lg.rgb * (.86 + .28 * clamp(bfLum(lin) * 2.2, 0., 1.)) * (.93 + .07 * sin(vRest.y * 210. + 3. * sin(vRest.z * 40.))), wK); }      // ([philadelphia] cloth down to the wrists and the ankles)
           vec3 O = bfToLin(vec3(.98, .47, .11)), N = bfToLin(vec3(.12, .16, .27)), D = bfToLin(vec3(.07, .075, .08));
           vec3 o = lin;
           // ([home, 14 Dec] the glasses: the visor's lens (the glossiest texels on the helmet), tinted, with a mirror's sheen)
@@ -893,6 +894,7 @@ export async function loadRider(opts = {}) {
       const set = (u, css, fb) => u.value.set(css || fb);   // (three's colour management: CSS sRGB in, linear stored)
       set(U.uJA, kit.jersey?.a, '#ff7a1a'); set(U.uJB, kit.jersey?.b, '#1f2a44'); set(U.uJP, kit.jersey?.p, '#ffffff'); set(U.uJQ, kit.jersey?.q, '#000000');
       set(U.uSh, kit.shorts, '#121418'); set(U.uFA, kit.frame?.a, '#1f2a44'); set(U.uFB, kit.frame?.b, '#ff7a1a'); set(U.uWh, kit.wheels, '#16171a');
+      { const on = (u, css) => { if (css) { const q = new THREE.Color(css); u.value.set(q.r, q.g, q.b, 1); } else u.value.w = 0; }; on(U.uSv, kit.long?.arms); on(U.uLg, kit.long?.legs); }      // ([philadelphia] long sleeves, long trousers)
       if (kit.skin) { const sc = new THREE.Color(kit.skin); U.uSk.value.set(sc.r, sc.g, sc.b, 1); } else U.uSk.value.w = 0;
       // ([home, 14 Dec] the helmet's own colour, or the kit's; socks to 11 % up the leg from its lowest point)
       if (kit.helmet) { const hc = new THREE.Color(kit.helmet); U.uHm.value.set(hc.r, hc.g, hc.b, 1); } else U.uHm.value.w = 0;
@@ -907,7 +909,7 @@ export async function loadRider(opts = {}) {
       U.uFD.value = FRAME_DESIGNS[kit.frame?.design] ?? 0;
       // ([olympus treatment] a kit that glows, and the parts that are more than paint: rider-storm.js, loaded when first asked for)
       const Zk = kit.storm || {}; st.glow = kit.jersey?.pattern === 'storm' || kit.frame?.design === 'storm' || Zk.shorts || Zk.sparks ? 1 : 0; U.uZs.value.set(st.glow * .55, Zk.shorts ? 1 : 0, Zk.sparks ? 1 : 0, 0); if (st.glow) U.uZc.value.set(Zk.color || '#ffc83a');
-      const stormP = Zk.wings || Zk.sparks || storm ? stormKit().then((z) => z?.wear({ wings: Zk.wings, sparks: Zk.sparks })) : null;
+      const stormP = Zk.wings || Zk.sparks || Zk.hat || storm ? stormKit().then((z) => z?.wear({ wings: Zk.wings, sparks: Zk.sparks, hat: Zk.hat })) : null;
       const bikeP = Promise.all([stormP, setVariant('frame', kit.bike && kit.bike !== 'road' ? `frame-${kit.bike}` : null),
         setVariant('wheels', kit.wheelset && kit.wheelset !== 'mid' ? `wheels-${kit.wheelset}` : null)]);
       const logo = kit.jersey?.logo;

@@ -2,7 +2,7 @@
 import math, random
 import numpy as np
 from . import plan, rd
-from .rd import AMERICAN, BOATS, BREWERY, BROAD1, BROAD2, COLLEGE, COLLEGE2, CREST, ELOUT, END, FAIRMOUNT, FITZWATER, GIRARD, HALLIN, HALLOUT, KELLY, LOGANOUT, MORRIS, OVAL, PARKWAY, RAMP0, SEDGLEY, height, off, way
+from .rd import at, BFB, CHESTNUT, DELAWARE, ELIN, FRANKFORD, FRONT1, HALL6, AMERICAN, BOATS, BREWERY, BROAD1, BROAD2, COLLEGE, COLLEGE2, CREST, ELOUT, END, FAIRMOUNT, FITZWATER, GIRARD, HALLIN, HALLOUT, KELLY, LOGANOUT, MORRIS, OVAL, PARKWAY, RAMP0, SEDGLEY, height, off, way
 from .road import half, walk
 from . import city, sights
 LL = lambda p: [round(float(v), 7) for v in plan.ll(p[0], p[1])]
@@ -13,18 +13,38 @@ def stand(api): pass
 def relay():
     """the company of the morning: nobody until Columbia Avenue, hundreds on the Parkway, all of them up the steps"""
     k = [(ELOUT - 120, 0), (ELOUT + 60, 3), (AMERICAN + 200, 5), (GIRARD, 8), (9600, 11), (BROAD1, 15), (COLLEGE, 20), (COLLEGE2 + 60, 27), (BREWERY, 28), (KELLY + 200, 24), (SEDGLEY, 30), (FAIRMOUNT + 200, 44), (CREST, 58), (BROAD2 + 100, 72), (17400, 88), (HALLIN, 100), (PARKWAY + 100, 135), (LOGANOUT, 165), (OVAL, 198), (END, 198)]
-    out = [(0, 2.2, 3.6), (GIRARD, 2.2, 4.4), (BREWERY, 2.2, 3.9), (FAIRMOUNT, 2.2, 4.2), (BROAD2 + 60, 2.2, 5.4), (HALLOUT, 2.2, 5.6), (RAMP0 - 60, 2.2, 5.6), (RAMP0 - 8, 5.6, 13), (END - 24, 5.8, 20), (END - 10, 4.6, 13), (END + 6, 3.6, 12)]
+    out = [(0, 2.2, 3.6), (GIRARD, 2.2, 4.4), (BREWERY, 2.2, 3.9), (FAIRMOUNT, 2.2, 4.1), (BROAD2 + 60, 2.2, 5.4), (HALLOUT, 2.2, 5.6), (RAMP0 - 60, 2.2, 5.6), (RAMP0 - 8, 5.6, 13), (END - 24, 5.8, 20), (END - 10, 4.6, 13), (END + 6, 3.6, 12)]
     h = []; last = None
     for m in range(0, int(END), 10):
         v = half(m)
         if v != last: h += ([[m - 10, last]] if last else []) + [[m, v]]; last = v
-    return {'count': [list(q) for q in k], 'lat': [list(q) for q in out], 'half': h, 'mid': [[0, .75], [RAMP0 - 60, .75], [RAMP0 - 10, 0]], 'steps': {'fromM': city.FOOT_M, 'ramp': 5.0, 'y0': plan.PLAZA, 'at': [[round(city.FOOT_M + a, 2), b] for a, b in sights.TREADS]}, 'bikes': [[0, .7], [GIRARD, .5], [COLLEGE2, .34], [BROAD2, .30], [HALLOUT, .22], [RAMP0 - 220, .16], [RAMP0 - 90, 0]], 'kids': [[0, 1], [GIRARD, .95], [COLLEGE2, .8], [FAIRMOUNT, .62], [BROAD2, .5], [END, .5]], 'kerbM': .15, 'toM': END - 26, 'endM': END, 'raceLat': 4.5, 'aheadM': 48,
+    return {'count': [list(q) for q in k], 'lat': [list(q) for q in out], 'half': h, 'mid': [[0, .75], [RAMP0 - 60, .75], [RAMP0 - 10, 0]], 'steps': {'fromM': city.FOOT_M, 'ramp': 5.0, 'y0': plan.PLAZA, 'at': [[round(city.FOOT_M + a, 2), b] for a, b in sights.TREADS]}, 'bikes': [[0, .7], [GIRARD, .5], [COLLEGE2, .34], [BROAD2, .30], [HALLOUT, .22], [RAMP0 - 220, .16], [RAMP0 - 90, 0]], 'kids': [[0, 1], [GIRARD, .95], [COLLEGE2, .8], [FAIRMOUNT, .62], [BROAD2, .5], [END, .5]], 'kerbM': .15, 'toM': END - 26, 'endM': END, 'raceLat': [[0, 3.9], [BROAD2, 3.9], [BROAD2 + 80, 4.6], [END, 4.6]], 'clear': [[TROLLEY[0] - 40, TROLLEY[1] + 60, -1]], 'aheadM': 48,
             'first': {'stretches': [[ELOUT - 60, GIRARD - 40], [9300, 10900], [COLLEGE2 - 200, BREWERY + 200], [BOATS + 100, CREST], [BROAD2 + 200, HALLIN], [PARKWAY + 150, RAMP0 - 30]], 'lat': -2.35, 'lead': 7.5, 'h': .68, 'hat': '#d0201a', 'coat': '#3f5f8c', 'legs': '#4a3a2c', 'skin': '#83543a'}}
 
 
 def person(m, d, face, clip='idle', y=None, **o):
     """someone at metre m, d right of the middle; face: a direction on the map (east, north)"""
     x, z = rd.xz(*off(m, d)); return {'x': round(x, 2), 'z': round(z, 2), 'y': round(height(m) + (city.T_ if abs(d) > half(m) else 0) if y is None else y, 2), 'yaw': round(math.atan2(face[0], -face[1]), 2), 'clip': clip, **o}
+
+
+SMOKE = []
+def crowd(a, b, sd, every, clips, lat=.9, wob=.5):
+    """people along the kerb from a to b, looking at the road and a little at whoever comes"""
+    o = []
+    for m in np.arange(a, b, every):
+        q = m + R.uniform(-every, every) * .4; r = rd.right(q); o.append(person(q, sd * (half(q) + lat + R.uniform(0, wob)), -r * sd - way(q) * R.uniform(.2, .9), R.choice(clips)))
+    return o
+def movers():
+    """what goes by: a train overhead, one on the great bridge, a trolley at his side, two eights on the river"""
+    P = lambda p: LL(p); y = 5.4 + 2.1; a, b = ELIN + 6, ELOUT - 18; ua, ub = way(a), way(b)
+    line = [at(b) + ub * d for d in np.arange(230, 0, -20.0)] + [at(m) for m in np.arange(b, a, -10.0)] + [at(a) - ua * d for d in np.arange(0, 231, 20.0)]; ys = [height(b) + y] * 12 + [height(m) + y for m in np.arange(b, a, -10.0)] + [height(a) + y] * 12
+    r = lambda p, i: p + 2.75 * np.array((-(line[min(i + 1, len(line) - 1)] - line[max(0, i - 1)])[1], (line[min(i + 1, len(line) - 1)] - line[max(0, i - 1)])[0])) / np.hypot(*(line[min(i + 1, len(line) - 1)] - line[max(0, i - 1)]))
+    M = [{'kind': 'line', 'cars': ['el_car'] * 5, 'gapM': 15.9, 'path': [P(r(p, i)) for i, p in enumerate(line)], 'ys': [round(v, 2) for v in ys], 'speed': 11, 'restM': 420, 'meet': {'atM': ELIN + 250, 'fromM': ELIN - 60, 'pathM': 640}}]
+    B = city.BRIDGE; c, u, v = B['c'], B['u'], B['v']; M.append({'kind': 'line', 'cars': ['el_car'] * 6, 'gapM': 15.9, 'path': [P(c + v * 16.6 + u * d) for d in (900, 700, 400, 0, -300, -480)], 'ys': [42.0] * 6, 'speed': 14, 'restM': 500, 'meet': {'atM': BFB - 110, 'fromM': BFB - 560, 'pathM': 880}})
+    M.append({'kind': 'escort', 'asset': 'ca_trolley', 'fromM': TROLLEY[0], 'toM': TROLLEY[1], 'off': [[13]], 'lats': [[TROLLEY[0], -3.25], [TROLLEY[1] + 400, -3.25]]})
+    for d, lead, s0, s1 in ((25, 46, KELLY + 120, BOATS - 90), (34, 34, KELLY + 300, BOATS - 60)): M.append({'kind': 'ridden', 'asset': 'ro8_shell', 'y': .02, 'path': [[round(float(m)), *P(off(m + lead + 5 * math.sin(m / 70), min(d, d)))] for m in np.arange(s0, s1, 25.0)]})
+    return M
+TROLLEY = (9060, 9640); QUAYFIRES = (4340, 4585, 4990, 5235, 5410, 5640)
 
 
 def apply(S, api):
@@ -38,10 +58,18 @@ def apply(S, api):
             H.append(person(m + v @ way(m), q, -v, R.choice(['idle', 'look', 'chat'])))
     for c, sd in city.TRUCKS:      # two men unload the truck
         for dm, dd, cl in ((-.9, 1.9, 'chat'), (1.0, 2.1, 'look')): H.append(person(c + dm, sd * (half(c) + dd), rd.right(c) * sd * (1 if dm < 0 else -1), cl))
+    # a milkman, a paper boy, men at their fires on the quay, people at their doors
+    for m, d, cl in ((2416, -(half(2416) + .5), 'look'), (2985 + 60, -(half(3045) + 1.0), 'wave')): H.append(person(m, d, way(m), cl))
+    from . import land
+    for m in QUAYFIRES:
+        for a in (.3, 1.7, 3.3, 4.7): p = off(m, 20.5) + .85 * np.array((math.cos(a), math.sin(a))); x, z = rd.xz(*p); H.append({'x': round(x, 2), 'z': round(z, 2), 'y': round(height(m) - .1, 2), 'yaw': round(math.atan2(-math.cos(a), math.sin(a)), 2), 'clip': R.choice(['idle', 'chat', 'look'])})
+    for a, b, e in ((GIRARD + 20, BROAD1, 46), (BROAD1 + 20, COLLEGE - 40, 38), (COLLEGE2 + 30, BREWERY - 60, 30), (BOATS, SEDGLEY, 26), (FAIRMOUNT + 40, CREST, 15), (CREST, BROAD2 - 20, 10), (BROAD2 + 20, 17300, 7), (17300, HALLOUT, 4.4), (PARKWAY, RAMP0 - 60, 3.0)):
+        for sd in (-1, 1): H += crowd(a, b, sd, e, ['wave', 'clap', 'cheer', 'wave', 'cheer', 'photo'] if a > FAIRMOUNT else ['wave', 'idle', 'wave', 'clap', 'look'], .55 if a > BROAD2 else 1.9, .9)
     S['catches'] = [{'atM': city.ORANGE_M, 'lat': -(half(city.ORANGE_M) - .15), 'leadM': 11, 'upM': 1.55, 'color': '#ff8a14', 'sizeM': .062, 'seconds': 1.15}]
     S['streetPeople'] = {'seed': 1976, 'smooth': True, 'kerbM': .25, 'look': {'shirts': ['#3a4048', '#4a3a30', '#2f3a34', '#5a2f2a', '#6a6458', '#2a3348', '#7a6a4a', '#403440'], 'pants': ['#23262c', '#3a342c', '#2c3446', '#4a443a'], 'sleeves': 1, 'skirts': .12, 'jackets': .85, 'beanies': .55, 'caps': .2, 'packs': 0, 'kids': .02}, 'here': H,
-        'zones': [{'fromM': MORRIS + 10, 'toM': FITZWATER, 'per100': 17, 'side': s, 'walk': [1.7, 2.5]} for s in ('left', 'right')]}
-    S['shoreFires'] = {'points': [[*LL(off(m, d)), round(height(m) + city.T_ + .74, 2)] for m, d, _ in city.FIRES], 'dry': True, 'sizeM': .50, 'farK': 0, 'fromM': 0, 'fullM': 1, 'smoke': 0, 'windDeg': 285}
+        'zones': [{'fromM': a, 'toM': b, 'per100': n, 'side': s, 'walk': w} for s in ('left', 'right') for a, b, n, w in ((MORRIS + 10, FITZWATER, 17, [1.7, 2.5]), (FITZWATER + 20, FRONT1 - 20, 1.6, [1.6, 2.6]), (FRANKFORD + 20, ELOUT - 20, 5, [1.8, 2.7]), (AMERICAN + 20, BREWERY - 60, 5, [1.8, 3.0]), (FAIRMOUNT + 30, BROAD2 - 20, 7, [1.8, 3.0]), (BROAD2 + 20, HALLOUT, 14, [2, 4]))]}
+    S['shoreFires'] = {'points': [[*LL(off(m, d)), round(height(m) + city.T_ + .74, 2)] for m, d, _ in city.FIRES] + [[*LL(off(m, 20.5)), round(height(m) + .64, 2)] for m in QUAYFIRES], 'dry': True, 'sizeM': .50, 'farK': 0, 'fromM': 0, 'fullM': 1, 'smoke': 0, 'windDeg': 285}
     S['relay'] = relay(); S['company'] = 0
     X = lambda m, d, up: [round(float(v), 1) for v in (rd.xz(*off(m, d))[0], height(m) + up, rd.xz(*off(m, d))[1])]
-    S['cityHaze'] = {'glows': [], 'beams': [], 'steam': [[*X(m, d, .1), 5.0, 1.9, '#ffc090', .45] for m, d in [(q, (-1) ** i * (half(q) - .7)) for i, q in enumerate(np.arange(MORRIS + 60, FITZWATER - 30, 52.0))]] + [[*X(m, d, .9), 3.6, 1.1, '#e8a884', .22] for m, d, _ in city.FIRES[::2]]}
+    S['cityHaze'] = {'glows': [], 'beams': [], 'steam': [[*X(m, d, .1), 5.0, 1.9, '#ffc090', .45] for m, d in [(q, (-1) ** i * (half(q) - .7)) for i, q in enumerate(np.arange(MORRIS + 60, FITZWATER - 30, 52.0))]] + [[*X(m, d, .9), 3.6, 1.1, '#e8a884', .22] for m, d, _ in city.FIRES[::2]] + [[*X(m, .4, .05), 5.5, 2.2, '#c8d2e4', .5] for m in (150, 330, 480, 2150, 2700, 3180, 6400, 8150)] + SMOKE}
+    S['street']['movers'] = movers()
