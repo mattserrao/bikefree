@@ -49,14 +49,14 @@ def lay_market():
                 elif k % 4 == 2: beside(R.choice(['mk_crates', 'mk_truckle', 'mk_sacks', 'mk_bins', 'mk_box1', 'mk_box2', 'mk_crush', 'mk_box1']), m + .8, sd * (half(m) + .25), turn=R.uniform(-8, 8)); m += 1.7
                 elif R.random() < .3: beside('mk_scale', m + .25, sd * (half(m) + .25)); m += .55
     for i, c in enumerate(CROSS):
-        for sd in (-1, 1): side_street(c, sd, n=4)
+        for sd in (-1, 1): side_street(c, sd, n=4); d = half(c) + walk(c, sd) + 1.2; put('st_lamp', at(c) + rd.right(c) * sd * d - way(c) * 3.5, -rd.right(c) * sd, height(c) + T_, m=c)
         if i in (1, 5, 9): sd = 1 if i == 5 else -1; put('mk_truck', at(c) + rd.right(c) * sd * (half(c) + 2.9), -rd.right(c) * sd, height(c) + .06, m=c); TRUCKS.append((c, sd))
     for i, (q, d, sd) in enumerate(FIRES): i % 9 == 4 and beside('mk_dog', q - 1.0, d + sd * .35, 'along', turn=140 * sd); i % 7 == 2 and beside('mk_cat', q + 1.05, d + sd * .1, 'road', turn=20)
     for c in CROSS:      # the night's rubbish at every corner
         for sd in (-1, 1): beside('mk_box3', c - sd * 1.9, sd * (half(c) + .85), turn=R.uniform(-20, 20)); beside('mk_box3', c + sd * 1.6, sd * (half(c) + .75), turn=R.uniform(-20, 20)); beside('mk_box2', c - sd * 2.2, sd * (half(c) + .4), turn=R.uniform(-20, 20))
     m = M0 + 2
     while m < M3:      # boxes in the gutter against the stalls, litter over the stones
-        sd = R.choice((-1, 1)); beside(R.choice(['mk_box1', 'mk_box2', 'mk_crush', 'mk_box1', 'mk_box1']), m, sd * (half(m) - .16), y=height(m) + .01, turn=R.uniform(-10, 10), scale=round(R.uniform(.78, 1.0), 2)); m += R.uniform(3.2, 7)
+        sd = R.choice((-1, 1)); beside(R.choice(['mk_box1', 'mk_box2', 'mk_crush', 'mk_box1', 'mk_box1']), m, sd * (half(m) + (.04 if sd > 0 else -.16)), y=height(m) + .01, turn=R.uniform(-10, 10), scale=round(R.uniform(.78, 1.0), 2)); m += R.uniform(3.2, 7)
     for m in np.arange(M0 + 1, M3, 3.1):
         for d in (R.uniform(-1.9, -.5), R.uniform(.5, 1.9)): beside(f'mk_litter{R.randrange(3)}', m + R.uniform(-1, 1), d, 'road', y=height(m) + .012 + .03 * 0, turn=R.uniform(-25, 25), foot=False)
         if R.random() < .5: beside(f'mk_litter{R.randrange(3)}', m, R.choice((-1, 1)) * (half(m) + 1.9), y=height(m) + T_ + .01, turn=R.uniform(-25, 25), foot=False)
@@ -84,7 +84,7 @@ def lay_parkway():
             for k, e in enumerate((d + 6, d + 16, d + 25)): put(TR[(i + k) % 3], off(m, sd * e, R.uniform(-1.4, 1.4)), (math.cos(i * 2.1 + k), math.sin(i * 2.1 + k)), height(m) + (.1 if k else .12), m=m, scale=round(R.uniform(.82, 1.12), 2))
     for j, m in enumerate(np.arange(PARKWAY + 40, RAMP0 - 60, 17.0)):
         if LOGANIN + 10 < m < LOGANOUT - 10: continue
-        for sd in (-1, 1): beside(f'st_flag{(j * 2 + (sd > 0)) % 8}', m, sd * (half(m) + .55), 'along' if sd < 0 else 'along', turn=R.uniform(-9, 9))
+        for sd in (-1, 1): beside(f'st_flag{(j * 2 + (sd > 0)) % 6}', m, sd * (half(m) + .55), 'along' if sd < 0 else 'along', turn=R.uniform(-9, 9))
     for m in np.arange(PARKWAY + 30, RAMP0 - 40, 34.0):
         for sd in (-1, 1): beside('st_lampo', m, sd * (half(m) + 1.6))
     for m in np.arange(PARKWAY + 70, OVAL, 46.0):

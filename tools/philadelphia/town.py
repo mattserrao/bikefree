@@ -7,19 +7,19 @@ from .rd import *
 from .rd import at, find, height, off, way
 from .road import half, walk
 SIZE = forms.SIZE; STREETS = []; CARS = []
-RO = rows.ROWS; CO = [f'co_{k}' for k in 'abcdeghi']; LOFT = ['co_c', 'co_f', 'co_a', 'co_e', 'co_k']; ML = ['ml_a', 'ml_b', 'ml_c', 'ml_d', 'ml_f']
+RO = rows.ROWS; CO = [f'co_{k}' for k in 'abcdeghilmno']; LOFT = ['co_c', 'co_f', 'co_a', 'co_e', 'co_k', 'co_l', 'co_n', 'co_o']; ML = ['ml_a', 'ml_b', 'ml_c', 'ml_d', 'ml_f']
 PAINT = ['#3b4a5c', '#6a2f28', '#c9bfa4', '#2f4a3c', '#7a6a4a', '#8a9296', '#4a3040', '#b08a3a', '#23282e', '#5a7a86']
 
 
 def row(a, b, sd, kinds, every=112.0, first=60.0, back=0.0, wall=True, sides=True, skip=(), side_row=None, lamp=False, n=4):
     """houses wall to wall on one side from metre a to b, a side street every so often; back: that much behind the pavement"""
-    m, last, nxt = a, None, a + first
+    m, last, nxt = a, [], a + first
     if not hasattr(kinds, '__call__'): K = kinds; kinds = lambda m: K
     while m < b - 3:
         s = next((q for q in skip if q[0] - 1 < m < q[1]), None)
         if s: m = s[1]; nxt = max(nxt, m + 30); continue
         if sides and m > nxt and b - m > 24: c = m + 5; side_street(c, sd, n=n, row=side_row or RO, first=back); STREETS.append((c, sd)); m += 10; nxt = m + every; continue
-        k = kinds(m); A = R.choice([q for q in k if q != last]); W = SIZE[A][0]; last = A
+        k = kinds(m); A = R.choice([q for q in k if q not in last] or k); W = SIZE[A][0]; last = (last + [A])[-min(5, len(set(k)) - 1):]
         if m + W > b + 2: break
         if any(q[0] < m + W and m < q[1] for q in skip): m = max(q[1] for q in skip if q[0] < m + W and m < q[1]); continue
         q = m + W / 2; d = half(q) + walk(q, sd) + back + .02; f = 1 + 0 * d; g = 1 / max(.5, 1 - 0); beside(A, q, sd * d, paint=R.choice(BRICKS), m_=0) if False else put(A, off(q, sd * d), -rd.right(q) * sd, height(q) + T_, m=q, paint=R.choice(BRICKS)); m += (W + .02) * stretch(q, sd, d)
@@ -59,6 +59,7 @@ def water():      # 4.1 to 6.1: the avenue by the river
     for m, d in ((4520, 78), (4935, 92), (5480, 84)): put('hb_ship', off(m, d), -rd.right(m), .2, m=m, foot=False)
     for m in (4545, 4590, 5180, 5430, 5520): put('hb_crane', off(m, q - 9), rd.right(m) if m % 20 else -rd.right(m), height(m) - .1, m=m)
     for m in np.arange(DELAWARE + 44, FRANKFORD - 70, 16.0): put('hb_piles', off(m, q - 2.2), -rd.right(m), height(m) - .1, m=m)
+    for m in np.arange(DELAWARE + 66, FRANKFORD - 70, 47.0): put('hb_cargo', off(m, q - 15 + R.uniform(-1.5, 1.5)), -rd.right(m), height(m) - .12, m=m)
     row(DELAWARE + 10, BFB - 60, -1, ['ml_b', 'ml_e', 'ml_d', 'ml_f'], every=70, first=80, back=4, n=3); row(BFB + 60, FRANKFORD - 14, -1, ['ml_e', 'ml_d', 'ml_b', 'ml_f', 'ml_a'], every=75, first=80, back=5, n=3)
     lamps(DELAWARE + 20, FRANKFORD, 42); drifts(DELAWARE, FRANKFORD, .5)
     for m in np.arange(DELAWARE + 80, FRANKFORD - 80, 23.0): R.random() < .5 and put('ca_box', off(m, q - 6.5), way(m), height(m) - .15, m=m)
@@ -82,7 +83,7 @@ def kensington():      # 6.1 to 8.7: a shopping street, 700 m under the railway,
     for sd in (-1, 1): row(FRANKFORD + 18, ELIN - 160, sd, RO + CO, first=70 + 30 * (sd > 0)); row(ELIN - 145, ELIN - 14, sd, CO + LOFT, sides=False); row(ELIN + 14, ELOUT - 14, sd, CO, every=95, first=80 + 30 * (sd > 0)); row(ELOUT + 16, AMERICAN - 14, sd, lambda m: RO + ['ml_f'], every=120, first=70)
     for m in np.arange(ELIN + 6, ELOUT - 18, 15.0): beside('el_bay', m, 0, 'back', y=height(m) + .02, foot=False)
     for k, (a, s) in enumerate(((ELIN + 6, -1), (ELOUT - 18, 1))):      # it goes on over the roofs at both ends
-        u = way(a) * s; [put('el_bay', at(a) + u * 15 * (i + (0 if s > 0 else 0)) + (u * 15 if s > 0 else 0), (-u if s > 0 else -u), height(a) + .02, m=a, foot=False) for i in range(0, 16)]
+        u = way(a) * s; [put('el_deck' if k and i < 2 else 'el_bay', at(a) + u * 15 * (i + (0 if s > 0 else 0)) + (u * 15 if s > 0 else 0), (-u if s > 0 else -u), height(a) + .02, m=a, foot=False) for i in range(0, 16)]
     for m in np.arange(ELIN + 28, ELOUT - 20, 30.0): beside('el_lamp', m, 0, 'back', y=height(m) + 5.3, foot=False)
     beside('el_station', ELIN + 330, 0, 'back', y=height(ELIN + 330) + .02, foot=False)
     row(AMERICAN + 16, GIRARD - 14, -1, ML, every=80, first=60, back=3, n=3); row(AMERICAN + 16, GIRARD - 14, 1, ML, every=80, first=95, back=3, n=3, skip=[(8436, 8444.4)]); parked(FRANKFORD + 30, ELIN - 170, 1, .5); parked(FRANKFORD + 30, ELIN - 170, -1, .5); [parked(AMERICAN + 40, GIRARD - 40, sd, .35) for sd in (-1, 1)]
@@ -119,7 +120,7 @@ def broad():      # 16.6 to 18.1: the great street to City Hall
     a, b = BROAD2 + 18, HALLIN - 58
     for sd in (-1, 1): row(a, b, sd, lambda m: LOFT + ['co_e', 'co_a', 'co_h'] if m < 17200 else ['co_f', 'co_k', 'co_c'], every=120, first=80 + 50 * (sd > 0), skip=[(17040, 17062)] if sd < 0 else [(17300, 17346)])
     beside('co_church', 17051, -(half(17051) + walk(17051, -1) + 2), foot=False); beside('pa_hall', 17323, half(17323) + walk(17323, 1) + 1, foot=False); lamps(BROAD2 + 10, HALLOUT, 30)
-    for m in np.arange(BROAD2 + 40, HALLIN - 100, 44.0): [beside(f'st_flag{int(m) % 8}', m, sd * (half(m) + .55), 'along') for sd in (-1, 1)]
+    for m in np.arange(BROAD2 + 40, HALLIN - 100, 44.0): [beside(f'st_flag{int(m) % 6}', m, sd * (half(m) + .55), 'along') for sd in (-1, 1)]
 def corner(C, sd, kinds, a=16.0, b=16.0, back=0.0):
     """the outside of a bend: both rows go on to where they meet, so that a front stands straight ahead of whoever comes"""
     m0, m1 = C - a, C + b; d0, d1 = half(m0) + walk(m0, sd) + back, half(m1) + walk(m1, sd) + back; p, q = off(m0, sd * d0), off(m1, sd * d1); u, v = way(m0), way(m1); s, t = np.linalg.solve(np.c_[u, v], q - p); h = height(C) + T_

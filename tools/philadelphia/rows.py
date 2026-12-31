@@ -2,7 +2,7 @@
 from .forms import *
 from .houses import body, wall
 ROWS = []
-PAINT = ['#d8d2c2', '#3c5247', '#6a2c26', '#39485c', '#7d7258', '#20262a', '#a8a08a', '#54627a']
+PAINT = ['#d8d2c2', '#3c5247', '#6a2c26', '#444b4e', '#7d7258', '#20262a', '#a8a08a', '#66706c']
 
 
 def door(m, x, far, col, y=0, top=2.55, fan=True, h0=.54, lit=False):

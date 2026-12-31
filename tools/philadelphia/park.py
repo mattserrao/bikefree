@@ -16,9 +16,9 @@ bare('oak', 1, 13, .75); bare('plane', 2, 15, .62, '#8a8272'); bare('elm', 3, 14
 def pine(far):
     """a dark evergreen, broad to the ground"""
     m = V(5010); m.rod((0, 0, 0), (0, 3, 0), .28, .2, 5, BARK); n = 7 if far else 12
-    for i in range(4 if far else 9): t = i / (4 if far else 9); y = .8 + 13 * t; r = 3.9 * (1 - t) ** .8 + .3; m.lathe(0, y, 0, [(r, 0), (r * .55, 1.3), (.1, 3.4 * (1 - t * .5))], n, tint(['#2c4433', '#334d38'][i % 2], .85 + .3 * m.R.random()))
+    for i in range(4 if far else 9): t = i / (4 if far else 9); y = .8 + 13 * t; r = 3.9 * (1 - t) ** .8 + .3; m.lathe(0, y, 0, [(r, 0), (r * .55, 1.3), (.1, 3.4 * (1 - t * .5))], n, tint(['#33493a', '#3b5241'][i % 2], .85 + .3 * m.R.random())); far or i % 2 or m.lathe(.12, y + .10, .1, [(r * .70, .72), (r * .52, 1.38), (.08, 3.3 * (1 - t * .5))], n, '#c4ced8')
     return m
-FLAGS = [('#c8202c', '#f0ece0', '#2a3f7a', 'v'), ('#1f6a3f', '#f0ece0', '#c8302a', 'v'), ('#22222a', '#c8202c', '#e8b32a', 'h'), ('#c8202c', '#f0ece0', '#c8202c', 'h'), ('#2a4f9a', '#e8c32a', '#2a4f9a', 'h'), ('#f0ece0', '#2a5fa0', '#c8202c', 'h'), ('#1f7a4a', '#f0ece0', '#e88a2a', 'v'), ('#e8c32a', '#2a4f9a', '#c8202c', 'h')]
+FLAGS = [('#c8202c', '#f0ece0', '#2a3f7a', 'v'), ('#1f6a3f', '#f0ece0', '#c8302a', 'v'), ('#2a4f9a', '#f0ece0', '#2a4f9a', 'v'), ('#c8202c', '#f0ece0', '#c8202c', 'h'), ('#2a4f9a', '#e8c32a', '#2a4f9a', 'h'), ('#f0ece0', '#c8202c', '#f0ece0', 'h')]
 def flag(i):
     @thing(f'st_flag{i}', reach=900, foot=1)
     def f(far):

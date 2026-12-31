@@ -32,6 +32,7 @@ def loft(n, W, floors, seed, word=None, skin=None, trim=0, open_=False, D=14.0, 
 loft('a', 7.2, 4, 1, ('HARDWARE', '#23372c', '#d8c890')); loft('b', 6.4, 3, 2, ('BARBER', '#6a2320', '#efe6d0'), trim=1, open_=True); loft('c', 8.2, 5, 3, ('PRINTERS', '#2a2c30', '#c9b88a'), skin='#a59a86', trim=2); loft('d', 6.8, 3, 4, ('BAKERY', '#5a3418', '#f4d890'), trim=3, open_=True)
 loft('e', 7.6, 4, 5, ('FURNITURE', '#283a52', '#e2d8c0'), trim=4); loft('f', 9.4, 6, 6, None, skin='#8f8778', trim=5); loft('g', 6.6, 3, 7, ('LUNCHEONETTE', '#7a2a22', '#f2e8d0'), trim=0, open_=True); loft('h', 7.0, 4, 8, ('PAINT & GLASS', '#3a4a30', '#e8dcb0'), trim=2)
 loft('i', 6.4, 3, 9, ('LAUNDRY', '#2a4a5a', '#eef0e6'), trim=1, open_=True); loft('k', 10.5, 7, 10, None, skin='#b3a88f', trim=3)
+loft('l', 7.8, 4, 11, ('PIANOS', '#2a2430', '#d8c48a'), skin='#99907c', trim=4); loft('m', 6.6, 3, 12, ('TAILOR', '#24384a', '#e6dcc0'), trim=5, open_=True); loft('n', 8.6, 5, 13, ('RADIO REPAIR', '#5a2420', '#ecdcb0'), skin='#b0a48e', trim=0); loft('o', 7.2, 4, 14, ('SHOES & HATS', '#33402c', '#e0d2a4'), trim=3)
 @thing('co_church', 17, 34, 2200, foot=0)
 def church(far):
     """a brown stone church with one tall spire"""
@@ -96,6 +97,13 @@ def crane(far): m = V(6082); c = '#5a6a62'; [m.rod((s * 4, 0, t * 4), (s * 2, 16
 @thing('hb_piles', 3, 3, 500, foot=1)
 def bollards(far): m = V(6083); [m.lathe(x, 0, z, [(.24, 0), (.20, .5), (.32, .62), (.26, .8), (0, .84)], 6 if far else 10, '#2a2c2d') for x, z in ((0, 0),)]; [carton_(m, x, z, far) for x, z in ((1.6, .8), (2.6, .3))]; return m
 def carton_(m, x, z, far): m.box(x, 0, z, .95, .9, .95, '#7a5a3a'); far or [m.box(x, y, z, 1.0, .09, 1.0, '#8f6c48') for y in (.05, .42, .80)]
+@thing('hb_cargo', 9, 5, 700, foot=1, glow=[13, '#ffdca8', .75, 4.6])
+def cargo(far):
+    """what waits on the quay under a tall lamp: crates, barrels, sacks on pallets, a hand truck, coils of rope"""
+    m = V(6085); R = m.R; m.rod((0, 0, 1.8), (0, 7.4, 1.8), .11, .08, 5, '#3a423f'); m.rod((0, 7.3, 1.8), (0, 7.3, .6), .05, .05, 4, '#3a423f'); m.lathe(0, 6.95, .6, [(.42, 0), (.12, .32)], 6 if far else 12, '#3f5a4c'); m.ball(0, 6.95, .6, .2, '#fff0cc', 6, 1.0)
+    for i in range(5 if far else 11): x = -3.6 + 1.05 * (i % 6) + R.uniform(-.1, .1); y = 0 if i < 6 else .95; m.box(x, y, R.uniform(-.2, .5), .92, .93, .92, tint(['#8a6844', '#75583a', '#9a7a52'][i % 3], R.uniform(.85, 1.1)), yaw=R.uniform(-.1, .1)); far or m.box(x, y + .42, .0, .96, .08, 1.1, '#5f4630')
+    for i in range(3 if far else 7): x, z = 2.8 + .66 * (i % 4), -.9 + .7 * (i // 4); m.lathe(x, 0, z, [(.25, 0), (.31, .42), (.25, .84), (0, .85)], 6 if far else 11, ['#4a5a66', '#7a3a2a', '#6a5a3a'][i % 3])
+    far or [m.lathe(-4.3, .10 * j, -.8, [(.42 - .02 * j, 0), (.42 - .02 * j, .1), (.2, .1)], 10, '#a08a5c') for j in range(4)]; return m
 @thing('hb_wall', 24, 2, 1500, foot=0)
 def quay(far): m = V(6084); m.box(0, -5, .5, 24.1, 5.35, 1.0, '#8d857a'); m.box(0, .35, .5, 24.1, .25, 1.3, '#a39b8e'); m.box(0, .6, .5, 24.1, .04, 1.2, SNOW); far or [m.box(-10.5 + 7 * i, -4, -.3 + 1.55, .4, 4, .4, '#4a3a2c') for i in range(4)]; return m
 
@@ -126,10 +134,10 @@ def viaduct(far): m = V(6103); [m.box(s * 13, -2, 0, 6, 42, 6, '#9c9382') for s 
 # ---- the elevated railway over Front Street
 STEEL = '#5e4a40'
 @thing('el_bay', 15, 15, 900, foot=1)
-def el(far):
+def el(far, posts=(-1, 1)):
     """15 m of the railway on its posts over the whole street: posts at the kerbs, a girder across, ties with the sky between them"""
     m = V(6120); L = 15.0; Y = 5.4
-    for s in (-1, 1): m.box(s * 4.95, -.2, .35, .46, Y + .2, .46, STEEL); m.box(s * 4.95, 0, .35, .8, .5, .8, '#8a8478'); far or [m.quad((s * 4.95, Y - 1.4, .35), (s * 4.95 - s * 1.5, Y, .35), (s * 4.95 - s * 1.9, Y, .35), (s * 4.95, Y - 1.8, .35), STEEL, both=True)]
+    for s in posts: m.box(s * 4.95, -.2, .35, .46, Y + .2, .46, STEEL); m.box(s * 4.95, 0, .35, .8, .5, .8, '#8a8478'); far or [m.quad((s * 4.95, Y - 1.4, .35), (s * 4.95 - s * 1.5, Y, .35), (s * 4.95 - s * 1.9, Y, .35), (s * 4.95, Y - 1.8, .35), STEEL, both=True)]
     m.box(0, Y, .35, 11.6, .95, .5, STEEL)
     for x in (-4.1, -1.4, 1.4, 4.1): m.box(x, Y + .95, L / 2, .34, .8, L + .02, tint(STEEL, .92))
     n = 5 if far else 22
@@ -137,6 +145,8 @@ def el(far):
     for x in (-3.5, -2.05, 2.05, 3.5): m.box(x, Y + 1.95, L / 2, .08, .16, L + .02, '#9a8a80', 0, 0, .5)
     for s in (-1, 1): m.box(s * 5.3, Y + 1.8, L / 2, .9, .1, L + .02, '#5a5048'); [m.box(s * 5.7, y, L / 2, .06, .06, L + .02, STEEL) for y in (Y + 2.4, Y + 2.9)]; far or [m.box(s * 5.7, Y + 1.85, L * (i + .5) / 6, .06, 1.1, .06, STEEL) for i in range(6)]
     return m
+@thing('el_deck', 15, 15, 900, foot=0)
+def deck(far): return el(far, ())
 @thing('el_lamp', 1, 1, 700, foot=0, glow=[12, '#ffd9a0', .62, -.4])
 def ellamp(far):
     """a lamp under a tin shade, hung from the girders over the middle of the street"""
@@ -168,7 +178,7 @@ def car(n, seed, L, style):
             for (a, b), (c, d) in zip(P[1:], P[2:] + P[:1]): m.quad((a, b, -W / 2), (a, b, W / 2), (c, d, W / 2), (c, d, -W / 2), '#ffffff', 0, .35, both=True)
         m.paint(shell); w = W / 2 - .16
         for s in (-1, 1): m.quad(*[(x, y, s * (w if y > 1 else W / 2 - .03)) for x, y in Q], '#1d252b', gloss=.6, both=True)
-        for (a, b), (c, d), t in ((Q[0], Q[1], 0), (Q[1], Q[2], 1), (Q[2], Q[3], 0)): za, zc = (w if b > 1 else W / 2 - .03), (w if d > 1 else W / 2 - .03); m.quad((a, b, -za), (a, b, za), (c, d, zc), (c, d, -zc), '#dfe6ee' if t else '#8a98a4', gloss=.2, both=True)
+        for (a, b), (c, d), t in ((Q[0], Q[1], 0), (Q[1], Q[2], 1), (Q[2], Q[3], 0)): za, zc = (w if b > 1 else W / 2 - .03), (w if d > 1 else W / 2 - .03); m.quad((a, b, -za), (a, b, za), (c, d, zc), (c, d, -zc), '#aeb8c2' if t else '#4c5963', gloss=.3 if t else .55, both=True)
         for x in (-L * .31, L * .31): [m.lathe(x, .32, s * (W / 2 - .1), [(.32, -.10), (.32, .11), (.2, .12), (0, .10)], 7 if far else 14, '#1b1b1c', axis=(0, 0, s)) for s in (-1, 1)]; far or [m.lathe(x, .32, s * (W / 2 + .015), [(.17, 0), (0, .03)], 10, '#b9bec2', 0, .5, axis=(0, 0, s)) for s in (-1, 1)]
         for e, c in ((1, '#e8e2d0'), (-1, '#8a1c18')): m.box(e * (L / 2 + .04), .40, 0, .14, .14, W + .04, '#b4babd'); [m.box(e * (L / 2 + .01), .62, s * .68, .05, .16, .30, c) for s in (-1, 1)]
         return m
@@ -247,7 +257,7 @@ def boathouse(n, seed, W, wall_, roofc, tower=False, half=True):
         for e in (-1, 1): [m.quad(*[(e * (W / 2 + .03), y, z) for y, z in ((y0, z0 - .6), (y0, z0 + .6), (y0 + h, z0 + .6), (y0 + h, z0 - .6))], '#ffcf8a' if (i + j + seed) % 4 == 0 else '#3c464c', .5 if (i + j + seed) % 4 == 0 else 0, .3, both=True) for i, z0 in enumerate((3, 7, 11, 15)) for j, (y0, h) in enumerate(((1.2, 1.7), (4.4, 1.6)))]
         if tower: m.lathe(a + .6, 0, .6, [(2.2, 0), (2.2, 10.4), (2.6, 10.6), (0, 16.4)], 8 if far else 16, tint(wall_, 1.05)); m.lathe(a + .6, 10.5, .6, [(2.75, 0), (0, 6.4)], 8 if far else 16, roofc)
         [m.ball(x, 3.4, -.5, .15, '#ffe0a8', 5, 1.0) for x in (a + W * .5,)]; m.box(b - 1.6, H + 2, D * .6, 1.1, W * .42, 1.1, '#8a5a48'); return m
-boathouse('a', 1, 15, '#8f6a55', '#5a4a42', True); boathouse('b', 2, 18, '#b0a48c', '#6a4038'); boathouse('c', 3, 13, '#7a4a3c', '#4f5a5c', False, False); boathouse('d', 4, 17, '#9c8f7a', '#574a44', True); boathouse('e', 5, 14, '#a8785a', '#5f4a40')
+boathouse('a', 1, 15, '#8f6a55', '#5a4a42', True); boathouse('b', 2, 18, '#b0a48c', '#6a4038'); boathouse('c', 3, 13, '#7a4a3c', '#4f5a5c', False, False); boathouse('d', 4, 17, '#9c8f7a', '#574a44', True); boathouse('e', 5, 14, '#94796a', '#5f4a40')
 @thing('ro8_shell', 2, 18, 900, foot=0)
 def eight(far):
     """an eight on the river, eight backs and a small cox, oars out; it goes along -z"""
