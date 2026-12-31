@@ -814,7 +814,7 @@ export async function loadRider(opts = {}) {
 
   // ---------- [olympus treatment] wings, sparks and the thunderbolt (rider-storm.js)
   let storm = null, stormP0 = null;
-  const stormKit = () => (stormP0 ||= import('./rider-storm.js').then((x) => { if (gone) return null; const h = R.bones.find((b) => b.name === 'head'); return (storm = new x.StormKit({ group, head: B.head, headPivot: h.pivot, helmetBox: geometry.userData.partBox.helmet, hubs: [FH.z, RH.z], radius: R.wheelRadius })); }).catch((err) => { stormP0 = null; console.warn?.(`storm kit: ${err?.message || err}`); return null; }));
+  const stormKit = () => (stormP0 ||= import('./rider-storm.js').then((x) => { if (gone) return null; const h = R.bones.find((b) => b.name === 'head'); return (storm = new x.StormKit({ group, head: B.head, headPivot: h.pivot, chest: B.chest, chestPivot: R.bones.find((b) => b.name === 'chest').pivot, helmetBox: geometry.userData.partBox.helmet, hubs: [FH.z, RH.z], radius: R.wheelRadius })); }).catch((err) => { stormP0 = null; console.warn?.(`storm kit: ${err?.message || err}`); return null; }));
 
   // ---------- [1.3.0] the bike's variants: a frame shape, a wheelset (the parts they replace hidden on the rider's mesh)
   const shown = {}, want = {};
@@ -909,7 +909,7 @@ export async function loadRider(opts = {}) {
       U.uFD.value = FRAME_DESIGNS[kit.frame?.design] ?? 0;
       // ([olympus treatment] a kit that glows, and the parts that are more than paint: rider-storm.js, loaded when first asked for)
       const Zk = kit.storm || {}; st.glow = kit.jersey?.pattern === 'storm' || kit.frame?.design === 'storm' || Zk.shorts || Zk.sparks ? 1 : 0; U.uZs.value.set(st.glow * .55, Zk.shorts ? 1 : 0, Zk.sparks ? 1 : 0, 0); if (st.glow) U.uZc.value.set(Zk.color || '#ffc83a');
-      const stormP = Zk.wings || Zk.sparks || Zk.hat || storm ? stormKit().then((z) => { z?.wear({ wings: Zk.wings, sparks: Zk.sparks, hat: Zk.hat }); offBar.z = z && Zk.hat ? 1 : 0; }) : null;
+      const stormP = Zk.wings || Zk.sparks || Zk.hat || Zk.hood || storm ? stormKit().then((z) => { z?.wear({ wings: Zk.wings, sparks: Zk.sparks, hat: Zk.hat, hood: Zk.hood }); offBar.z = z && Zk.hat ? 1 : 0; }) : null;
       const bikeP = Promise.all([stormP, setVariant('frame', kit.bike && kit.bike !== 'road' ? `frame-${kit.bike}` : null),
         setVariant('wheels', kit.wheelset && kit.wheelset !== 'mid' ? `wheels-${kit.wheelset}` : null)]);
       const logo = kit.jersey?.logo;

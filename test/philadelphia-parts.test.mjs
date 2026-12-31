@@ -19,3 +19,10 @@ test('new parts only where a scene asks; every thing it places has a model', () 
   for (const k of ['relay', 'catches']) { assert.ok(SCENE_FIELDS[k]); for (const f of readdirSync(new URL('../routes/scenes/', import.meta.url))) if (/^[a-z0-9]+\.json$/.test(f) && f !== 'philadelphia.json') assert.ok(!readFileSync(new URL(`../routes/scenes/${f}`, import.meta.url), 'utf8').includes(`"${k}"`), f); }
   const have = new Set([S.street.kit, ...S.street.kits].flatMap((f) => Object.keys(json(f).assets))); for (const q of S.street.items) assert.ok(have.has(q.asset), q.asset); for (const m of S.street.movers) for (const a of m.cars || [m.asset]) assert.ok(have.has(a), a); });
 test('nothing of a film, a brand or a later year in its words', () => { const t = JSON.stringify([S.title, S.sights, json('routes/cities/philadelphia-achievements.json'), json('routes/about.json').philadelphia]).toLowerCase(); for (const w of ['rocky', 'balboa', 'boxer', 'septa', 'love park', 'liberty place']) assert.ok(!t.includes(w), w); });
+
+test('the grey sweatshirt has a hood, down behind the neck; the woolly hat is blue', async () => {
+  const { hoodDown } = await import('../js/world/rider-storm.js'), { KIT_BY_ID } = await import('../js/kit/catalog.js'), f = hoodDown(), n = f.pos.length / 3;
+  assert.equal(f.col.length, f.pos.length); assert.ok(f.pos.every(Number.isFinite)); assert.ok(f.idx.every((i) => i < n));
+  for (let i = 0; i < n; i++) assert.ok(f.pos[i * 3 + 1] < 1.48, 'below the head, not up');
+  assert.ok(KIT_BY_ID['jersey-sweatshirt'].hood); assert.equal(KIT_BY_ID['helmet-woolly'].name, 'Blue woolly hat');
+});
