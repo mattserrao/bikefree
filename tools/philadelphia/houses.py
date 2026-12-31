@@ -54,3 +54,4 @@ G1, G2, G3 = [ORANGE, '#b3221f', '#5f9a3a', '#f2cf2e', '#c98a3e'], ['#c8d2d4', '
 shop('a', 4.9, 3, 1, 'a', ('FRUIT & PRODUCE', '#1f3f2e', '#b0a070'), 0, 1, G1); shop('b', 5.2, 3, 2, 'b', ('GROCERIES', '#7a221c', '#f2e6c8'), 1, 2, G1); shop('c', 4.6, 2, 3, 'c', ('POULTRY & EGGS', '#a59b80', '#7a221c'), 2, 0, G2); shop('d', 5.6, 3, 4, 'd', ('SEAFOOD', '#1f3a5a', '#eef0e6'), 3, 3, G2)
 shop('e', 4.9, 3, 5, 'e', ('BUTCHER', '#aaa290', '#a8231c'), 1, 4, G2); shop('f', 5.1, 3, 6, 'f', ('BAKERY', '#5a3418', '#f4d890'), 2, 5, G3); shop('g', 4.7, 2, 7, 'g', ('CHEESE & OIL', '#8f7434', '#3a2410'), 0, 1, G3); shop('h', 5.4, 3, 8, 'h', ('COFFEE ROASTER', '#2a1c14', '#e8c88a'), 4, 2, G3)
 shop('x', 4.9, 3, 9, 'x', ('DRY GOODS', '#3a3f42', '#a39c88'), 0, 3, G1, shut=True); shop('y', 5.2, 3, 10, 'y', ('SHOE REPAIR', '#4a3228', '#b09a70'), 0, 4, G1, shut=True)
+shop('i', 5.6, 3, 11, 'i', ('BREAD & ROLLS', '#6a4420', '#f8e0a0'), 2, 1, ['#c4853e', '#d8a050', '#a8662a', '#e2b878'])

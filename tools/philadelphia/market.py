@@ -237,3 +237,37 @@ def tarp(far):
 def wire(far):
     """bare bulbs on a wire from house to house"""
     m = V(1046); W = 9.75; P = [(-W / 2 + W * t, 5.35 - 2.6 * t * (1 - t), .05 * math.sin(9 * t)) for t in np.linspace(0, 1, 12)]; [m.rod(a, b, .012, .012, 3, '#17181a') for a, b in zip(P, P[1:])]; [bulb(m, p[0], p[1] - .13, p[2], far, shade=False, r=.07, wire=0) for p in P[1:-1]]; return m
+# ---- setting up, and the big fire [31 Dec 2026]
+@thing('mk_frame', 2.6, 1.5, 420, foot=1)
+def bare(far):
+    """a stall not yet up: its poles, the canvas rolled on the rail under snow, boards against it, crates waiting"""
+    m = V(1090); U = m.R.uniform; W = 2.6; c = '#4e463c'; [m.rod((s * (W / 2 - .06) + U(-.04, .04), 0, z), (s * (W / 2 - .06), y, z), .028, .028, 4, c) for s in (-1, 1) for z, y in ((.06, 2.66), (1.22, 2.92))]; [m.rod((-W / 2, y, z), (W / 2, y, z), .026, .026, 4, c) for z, y in ((.06, 2.66), (1.22, 2.92))]
+    m.rod((-W / 2 + .1, 2.96, 1.22), (W / 2 - .1, 2.90, 1.22), .13, .11, 5 if far else 8, '#5c6258'); m.box(0, 3.06, 1.22, W - .4, .05, .16, SNOW); far or [m.rod((x, 3.06, 1.10), (x, 2.74, 1.30), .012, .012, 3, '#b8a880') for x in (-.8, .1, .9)]
+    [m.box(-.72 + .10 * i, .02, .72 + .07 * i, .24, 1.9 - .12 * i, .035, tint(WOOD2, .8 + .1 * i), 0, 0) for i in range(2 if far else 4)]; crate(m, .35, 0, .5, far=far, yaw=6, fill=None if far else GAPPLE); crate(m, .40, .28, .5, far=far, yaw=-8); crate(m, .92, 0, .44, far=far, yaw=14, col='#7f6244'); carton(m, -.2, 0, .3, .44, .30, .34, -20, far)
+    return bake(m, [(1.6, 2.1, -.4, .5, .4, WARM)], size=.6, reach=4, k=.9)
+@thing('mk_table', 2.5, 1.5, 460, foot=1, glow=[3.6, '#e9e2d6', .10, 1.6])
+def table(far):
+    """boards on trestles, the first crates on them, one lamp on a stick"""
+    m = V(1091); W = 2.5; [m.rod((s * .85 + e * .24, 0, z), (s * .85, .78, z), .024, .024, 4, WOOD2) for s in (-1, 1) for e in (-1, 1) for z in (.2, .9)]; [m.box(0, .78, .14 + .22 * i, W, .035, .20, tint(WOOD, .85 + .06 * (i % 3))) for i in range(4)]
+    crate(m, -.80, .82, .5, far=far, yaw=3, fill=ORANGE); crate(m, -.20, .82, .5, far=far, yaw=-4, fill='#d4301e'); carton(m, .46, .82, .5, .5, .3, .36, 12, far); crate(m, .5, 0, .5, far=far, yaw=-6, fill=CAB); crate(m, -.5, 0, .55, far=far, yaw=9)
+    m.rod((1.12, .80, .9), (1.12, 2.15, .9), .018, .018, 4, '#4e463c'); m.rod((1.12, 2.12, .9), (.80, 2.12, .62), .014, .014, 3, '#4e463c'); bulb(m, .80, 1.98, .62, far, wire=0); return bake(m, [(.80, 1.94, .60, 1.0, .20, WARM)], size=1.2 if far else .6, reach=3, k=.9)
+for i, (a, b, c, d) in enumerate((('ICE & COAL', 'DAILY', '#23405a', '#e6dcc2'), ('FRESH ROLLS', 'BAKED ALL NIGHT', '#6a2620', '#f0dca4'))):
+    @thing(f'mk_wall{i}', reach=520, foot=0, glow=[6.5, '#ffe2b8', .42, 3.2])
+    def wall_(far, i=i, a=a, b=b, c=c, d=d):
+        """a sign painted on a gable long ago, flaking, three shaded bulbs over it"""
+        m = V(1096 + i); U = m.R.uniform; W, H = 7.6, 3.3; y = 1.0; k = 4 if far else 26; n = 2 if far else 11
+        for p in range(k):
+            for q in range(n): far or U(0, 1) > .07 and m.F(-W / 2 + W * p / k, -W / 2 + W * (p + 1) / k, y + H * q / n, y + H * (q + 1) / n, -.03, tint(c, U(.86, 1.10))); far and m.F(-W / 2 + W * p / k, -W / 2 + W * (p + 1) / k, y + H * q / n, y + H * (q + 1) / n, -.03, c)
+        for e in (.10, H - .22): m.F(-W / 2 + .15, W / 2 - .15, y + e, y + e + .10, -.036, d)
+        write(m, a, 0, y + 1.42, -.05, 1.15, d, most=W * .86); far or write(m, b, 0, y + .52, -.05, .52, d, most=W * .7); X = (-2.4, 0, 2.4)
+        for x in X: m.rod((x, y + H + .5, 0), (x, y + H + .62, -.62), .022, .022, 4, '#2a2c2d'); bulb(m, x, y + H + .42, -.66, far, wire=0)
+        return bake(m, [(x, y + H + .38, -.70, 1.5, .3, WARM) for x in X], size=1.6 if far else .7, reach=5, k=.95)
+@thing('mk_bonfire', reach=900, foot=0, glow=[19, FIRE, 1.15, 2.6])
+def bonfire(far):
+    """the big fire on the crossing: broken crates and pallets on end, embers under them, a ring of cobbles"""
+    m = V(1092); U = m.R.uniform; n = 9 if far else 18
+    for i in range(n): a = i / n * 6.283; m.box(1.18 * math.cos(a), 0, 1.18 * math.sin(a), .34, U(.13, .20), .24, tint('#5a5450', U(.7, 1.1)), yaw=-a + 1.57)
+    m.lathe(0, 0, 0, [(1.02, .02), (.82, .12), (.5, .26), (.2, .34), (0, .36)], 8 if far else 16, '#ff6a1c', .85); far or [m.ball(.9 * U(.2, 1) * math.cos(a), U(.10, .24), .9 * U(.2, 1) * math.sin(a), U(.05, .10), '#ffb050', 5, 1.0) for a in np.arange(22) * .73]
+    for i in range(7 if far else 15): a = i * 2.4; r0, r1 = U(.62, .95), U(.02, .22); p, q = (r0 * math.cos(a), .06, r0 * math.sin(a)), (r1 * math.cos(a + .5), U(1.05, 1.75), r1 * math.sin(a + .5)); m.rod(p, q, .055, .040, 4, tint('#2c1a12', U(.7, 1.3))); far or m.ball(*q, .05, '#ff7a22', 4, .9)
+    for i in range(1 if far else 3): m.turned(lambda: crate(m, 0, 0, 0, .56, .34, .40, 0, far, col='#4a2f1c'), .34 * math.cos(i * 2.2), .34 * math.sin(i * 2.2), i * 40, .42 + .2 * i)
+    return bake(m, [(0, 1.2, 0, 1.6, .5, FIRE)], size=.6, reach=4, k=1)

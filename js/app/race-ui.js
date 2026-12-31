@@ -95,7 +95,7 @@ export function prepareRace() {
   const checkpoints = ctx ? courseCheckpoints(eleAt, startLineM, finishM) : [];
   race = new Race({ field, startLineM, finishM, params, seed, user: { name: profiles.active?.name?.trim() || 'You' },
     gradeAt: (d) => routeAt(r, wrapDist(r, startM + d)).grade, plan: setup.plan, checkpoints,
-    nudge: !ctx || ctx.stage === 0, formK: ctx && ctx.stage > 0 ? ctx.formK || 1 : 1, gcGap: ctx?.gcGap || null });
+    nudge: !ctx || ctx.stage === 0, formK: ctx && ctx.stage > 0 ? ctx.formK || 1 : 1, gcGap: ctx?.gcGap || null, narrows: r.scene?.narrows || null, courseM: (d) => wrapDist(r, startM + d) });
   R = { key, route: r, startM, setup, finishedNoted: false, toastAt: 0, ctx };
   session.raceCalls = field.mode === 'teams';   // ([home, 14 Dec] the handlebars' B, Z, ▲ and ▼ call your team)
   wearJerseys(ctx?.jerseys);

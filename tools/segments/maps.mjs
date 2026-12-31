@@ -1377,17 +1377,17 @@ export const MAPS = {
   philadelphia: {
     kind: 'scene', name: 'Philadelphia', banner: US,
     climbs: [],
-    sprints: [{ name: 'Broad Street', sub: 'Straight at the tower', a: 16760, b: 17960, lengthM: 900, maxAvg: 2 }, { name: 'The Parkway', sub: 'All the way to the steps', a: 19060, b: 20020, lengthM: 800, maxAvg: 2 }],
+    sprints: [{ name: 'Broad Street', sub: 'Straight at the tower', a: 14780, b: 15980, lengthM: 900, maxAvg: 2 }, { name: 'The Parkway', sub: 'All the way to the steps', a: 17080, b: 18065, lengthM: 800, maxAvg: 2 }],
     achievements(ctx) {
       const A = [], { sets } = ctx, at = (i, n, m, r = 60) => ctx.atPoint(i, n, m, r);
-      sets.orange = [at('orange', 'The orange', 868, 40)];
-      sets.sights = [at('market', 'The market', 1250), at('statehouse', 'Independence Hall', 3396), at('bridge', 'Under the great bridge', 4804), at('railway', 'Under the elevated railway', 7100), at('college', 'The college gate', 11567), at('boats', 'Boathouse Row', 14230), at('sunrise', 'Sunrise on Fairmount Avenue', 15957), at('cityhall', 'City Hall', 18200), at('steps', 'The museum steps', 20105)];
-      sets.finds = [at('gym', 'The man at the bag', 8440, 45), at('cat', 'The cat on the warm bonnet', 8975, 60), at('dray', 'The brewer’s horses', 12930, 45), at('milk', 'The milkman', 2420, 45)];
+      sets.orange = [at('orange', 'The orange', 559, 40)];
+      sets.sights = [at('market', 'The market', 661), at('statehouse', 'Independence Hall', 2373), at('bridge', 'Under the great bridge', 3780), at('railway', 'Under the elevated railway', 6077), at('college', 'The college gate', 9587), at('boats', 'Boathouse Row', 12250), at('sunrise', 'Sunrise on Fairmount Avenue', 13977), at('cityhall', 'City Hall', 16220), at('steps', 'The museum steps', 18125)];
+      sets.finds = [at('gym', 'The man at the bag', 7416, 45), at('cat', 'The cat on the warm bonnet', 7751, 60), at('dray', 'The brewer’s horses', 10950, 45), at('milk', 'The milkman', 1399, 45)];
       A.push({ id: 'orange', name: 'Breakfast', description: 'Catch the orange in the market', icon: 'landmark', criteria: visit('orange') });
       A.push({ id: 'sights', name: 'Dark to gold', description: 'From the market in the dark past Independence Hall, the great bridge, the railway, the college, Boathouse Row and City Hall to the top of the steps', icon: 'landmark', criteria: visit('sights') });
       A.push({ id: 'finds', name: 'Early risers', description: 'Pass the milkman, the man at the bag, the cat on the warm bonnet and the brewer’s horses', icon: 'landmark', criteria: visit('finds') });
-      A.push({ id: 'nonstop', name: 'Not one stop', description: 'Ride from the first street to the top of the steps without a stop', icon: 'distance', criteria: { type: 'distance', km: 19.9, scope: 'ride', nonstop: true } });
-      return [...A, ...japanStage(ctx, 'The museum steps', 'Reach the top of the museum steps'), ...standardAchievements(ctx, { name: 'Philadelphia', ride: 20, total: [100, 500], firstKom: 'First climber’s prize', allSprints: 'Rising pace' })];
+      A.push({ id: 'nonstop', name: 'Not one stop', description: 'Ride from the first street to the top of the steps without a stop', icon: 'distance', criteria: { type: 'distance', km: 17.9, scope: 'ride', nonstop: true } });
+      return [...A, ...japanStage(ctx, 'The museum steps', 'Reach the top of the museum steps'), ...standardAchievements(ctx, { name: 'Philadelphia', ride: 18, total: [100, 500], firstKom: 'First climber’s prize', allSprints: 'Rising pace' })];
     },
   },
   // [chicago, 28 Dec 2026] level from end to end, so no timed climb (the kit hangs on -stage, -bridge: js/kit/catalog.js)

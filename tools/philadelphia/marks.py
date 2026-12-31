@@ -74,7 +74,7 @@ def school(far):
 
 
 # ---- how a side street comes out: worn asphalt over the pavement, down to the road at the kerb, granite sets at its edges
-MOUTHS = (2.5, 2.8, 3.0, 3.2, 3.4, 3.6)
+MOUTHS = (2.5, 2.8, 3.0, 3.2, 3.4, 3.6, 4.2, 5.0)
 for _w in MOUTHS:
     @thing(f'st_mouth{int(_w * 10)}', 9.6, _w, 700, foot=0)
     def mouth(far, w=_w):

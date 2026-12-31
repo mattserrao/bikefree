@@ -7,8 +7,8 @@
    {
     "id": "orange",
     "name": "The orange",
-    "lat": 39.931024,
-    "lon": -75.159579,
+    "lat": 39.93771,
+    "lon": -75.169439,
     "r": 40
    }
   ],
@@ -16,64 +16,64 @@
    {
     "id": "market",
     "name": "The market",
-    "lat": 39.934395,
-    "lon": -75.158844,
+    "lat": 39.938589,
+    "lon": -75.169218,
     "r": 60
    },
    {
     "id": "statehouse",
     "name": "Independence Hall",
-    "lat": 39.949209,
-    "lon": -75.150641,
+    "lat": 39.949579,
+    "lon": -75.161981,
     "r": 60
    },
    {
     "id": "bridge",
     "name": "Under the great bridge",
-    "lat": 39.95329,
-    "lon": -75.139818,
+    "lat": 39.95367,
+    "lon": -75.15106,
     "r": 60
    },
    {
     "id": "railway",
     "name": "Under the elevated railway",
-    "lat": 39.971904,
-    "lon": -75.135318,
+    "lat": 39.972287,
+    "lon": -75.146559,
     "r": 60
    },
    {
     "id": "college",
     "name": "The college gate",
     "lat": 39.97267,
-    "lon": -75.173379,
+    "lon": -75.17337,
     "r": 60
    },
    {
     "id": "boats",
     "name": "Boathouse Row",
-    "lat": 39.969854,
-    "lon": -75.187789,
+    "lat": 39.969856,
+    "lon": -75.187798,
     "r": 60
    },
    {
     "id": "sunrise",
     "name": "Sunrise on Fairmount Avenue",
     "lat": 39.967231,
-    "lon": -75.168364,
+    "lon": -75.168374,
     "r": 60
    },
    {
     "id": "cityhall",
     "name": "City Hall",
-    "lat": 39.953675,
-    "lon": -75.164244,
+    "lat": 39.953673,
+    "lon": -75.164233,
     "r": 60
    },
    {
     "id": "steps",
     "name": "The museum steps",
-    "lat": 39.965103,
-    "lon": -75.180294,
+    "lat": 39.965096,
+    "lon": -75.180285,
     "r": 60
    }
   ],
@@ -81,29 +81,29 @@
    {
     "id": "gym",
     "name": "The man at the bag",
-    "lat": 39.97164,
-    "lon": -75.140221,
+    "lat": 39.971975,
+    "lon": -75.151463,
     "r": 45
    },
    {
     "id": "cat",
     "name": "The cat on the warm bonnet",
-    "lat": 39.97,
-    "lon": -75.143301,
+    "lat": 39.970129,
+    "lon": -75.152165,
     "r": 60
    },
    {
     "id": "dray",
     "name": "The brewer’s horses",
-    "lat": 39.975131,
-    "lon": -75.187641,
+    "lat": 39.975129,
+    "lon": -75.187633,
     "r": 45
    },
    {
     "id": "milk",
     "name": "The milkman",
-    "lat": 39.944773,
-    "lon": -75.156585,
+    "lat": 39.945152,
+    "lon": -75.16783,
     "r": 45
    }
   ],
@@ -111,8 +111,8 @@
    {
     "id": "finish",
     "name": "Finish, The museum steps",
-    "lat": 39.965166,
-    "lon": -75.180378,
+    "lat": 39.965159,
+    "lon": -75.180369,
     "r": 40
    }
   ]
@@ -161,7 +161,7 @@
    "icon": "distance",
    "criteria": {
     "type": "distance",
-    "km": 19.9,
+    "km": 17.9,
     "scope": "ride",
     "nonstop": true
    }
@@ -190,13 +190,13 @@
    }
   },
   {
-   "id": "philadelphia-ride-20",
+   "id": "philadelphia-ride-18",
    "name": "Big day out in Philadelphia",
-   "description": "Ride 20 km in Philadelphia in one ride",
+   "description": "Ride 18 km in Philadelphia in one ride",
    "icon": "distance",
    "criteria": {
     "type": "distance",
-    "km": 20,
+    "km": 18,
     "scope": "ride"
    }
   },

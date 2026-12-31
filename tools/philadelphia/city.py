@@ -18,56 +18,97 @@ def beside(asset, m, d, face='road', y=None, turn=0, **o):
     u = way(m); r = rd.right(m); f = {'road': -r * np.sign(d or 1), 'away': r * np.sign(d or 1), 'along': u, 'back': -u}[face]; a = math.radians(turn); f = np.array((f[0] * math.cos(a) - f[1] * math.sin(a), f[0] * math.sin(a) + f[1] * math.cos(a))); put(asset, off(m, d), f, height(m) + T_ if y is None else y, m=m, **o)
 
 
-# ---- the market: three stretches, each with its own goods and shops
-M0, M1, M2, M3 = MORRIS + 14, MORRIS + 494, MORRIS + 958, FITZWATER - 6
-STRETCH = [(M0, M1, ['mk_citrus', 'mk_apples', 'mk_peppers', 'mk_greens', 'mk_roots', 'mk_citrus', 'mk_peppers'], ['ms_a', 'ms_b', 'ms_h', 'ms_c']), (M1, M2, ['mk_fish', 'mk_shell', 'mk_butcher', 'mk_fish', 'mk_peppers', 'mk_butcher'], ['ms_d', 'ms_e', 'ms_c', 'ms_b']), (M2, M3, ['mk_bread', 'mk_cheese', 'mk_olives', 'mk_nuts', 'mk_bread', 'mk_cheese', 'mk_citrus'], ['ms_f', 'ms_g', 'ms_h', 'ms_a'])]
-CROSS = [m for m in np.arange(M0 + 112, M3 - 60, 118.0)]      # streets that cross the market: 7 m of it left open
-FIRES = []; VENDORS = []; TRUCKS = []
-def crossing(m, e=0): return any(abs(m - c) < 4.6 + e for c in CROSS)
-def side_street(m, sd, n=5, row=None, lamp=True, end=True, first=0, y=None):
-    """a street that opens between two rows: its bed, the houses along it, one across its end"""
-    d0 = half(m) + walk(m, sd) + first; u, r = way(m), rd.right(m) * sd; h = height(m) + T_ if y is None else y; row = row or rows.ROWS; put('st_side', off(m, sd * (d0 - .05)), -r, h - .12, m=m, foot=False)
+# ---- the market, in four short scenes. The houses' fronts stand straight along 9th Street; the road between them swings from side to side (plan.py SWING) and closes in (road.py), so everything at the kerb goes by the ride's metre and everything of the houses by the street's own.
+A0 = at(0); AU = N8(at(1900) - at(0)); AR = np.array((AU[1], -AU[0]))
+_al = (rd.L[:1300] - A0) @ AU
+ma = lambda a: float(np.interp(a, _al, rd.S[:1300]))      # a metre of the street -> the ride's
+am = lambda m: float(np.interp(m, rd.S[:1300], _al))
+ax = lambda a, d=0: A0 + AU * a + AR * d
+swing = lambda m: float((at(m) - A0) @ AR)      # how far right of the street's middle the ride goes there
+C1, SQ0, SQ1, C2, END9 = 450, 640, 682, 816, 946      # the first cross street, the square, the second cross street, the last front
+def front(a, sd=1): return 6.3 if a < C1 else 4.7 if a < SQ0 else (9.7 if sd > 0 else 14.8) if a < SQ1 else 4.9
+room = lambda m, sd: front(am(m), sd) - sd * swing(m) - half(m, sd)      # from the kerb to the houses
+CROSS = [C1, C2]; FIRES = []; VENDORS = []; TRUCKS = []; GUESTS = []
+def side_street(m, sd, n=5, row=None, lamp=True, end=True, first=0, y=None, axis=None):
+    """a street that opens between two rows: its bed, the houses along it, one across its end (axis: a metre of 9th Street, in the market)"""
+    if axis is None: d0 = half(m) + walk(m, sd) + first; o, u, r = at(m), way(m), rd.right(m) * sd
+    else: d0 = front(axis - 6 if axis != (SQ0 + SQ1) / 2 else axis, sd); o, u, r = ax(axis), AU, AR * sd; m = ma(axis)
+    h = height(m) + T_ if y is None else y; row = row or rows.ROWS; put('st_side', o + r * (d0 - .05), -r, h - .12, m=m, foot=False)
     for e in (-1, 1):
         t = d0 + 9.25
-        for i in range(n): a = R.choice(row); w = SIZE[a][0]; put(a, at(m) + r * (t + w / 2) + u * e * 4.95, -u * e, h, m=m, paint=R.choice(BRICKS)); t += w + .02
-    w = min(marks.MOUTHS, key=lambda q: abs(q - walk(m, sd)))
-    if y is None and not first: put(f'st_mouth{int(w * 10)}', off(m, sd * d0), -r, h + .06, m=m, foot=False)
+        for i in range(n): a = R.choice(row); w = SIZE[a][0]; put(a, o + r * (t + w / 2) + u * e * 4.95, -u * e, h, m=m, paint=R.choice(BRICKS)); t += w + .02
+    need = walk(m, sd) if axis is None else d0 - sd * swing(m) - half(m, sd); w = min(marks.MOUTHS, key=lambda q: abs(q - need) if axis is None else (q < need - .05, q))
+    if y is None and not first and 2.3 < need < 5.4 and axis != (SQ0 + SQ1) / 2: put(f'st_mouth{int(w * 10)}', o + r * d0, -r, h + .06, m=m, foot=False)
     if end:
-        for i in (-1, 0, 1): a = R.choice(row); put(a, at(m) + r * (d0 + 36) + u * i * 4.9, -r, h, m=m, paint=R.choice(BRICKS))
-    if lamp: put('st_lamp', at(m) + r * (d0 + 13) + u * 3.6, -r, h, m=m)
-ORANGE_M = MORRIS + 306      # where the orange is thrown
+        for i in (-1, 0, 1): a = R.choice(row); put(a, o + r * (d0 + 36) + u * i * 4.9, -r, h, m=m, paint=R.choice(BRICKS))
+    if lamp: put('st_lamp', o + r * (d0 + 13) + u * 3.6, -r, h, m=m)
+ORANGE_M = round(ma(570)) - 11      # where the orange leaves the hand; he stands 11 m on, on the left, where the road has swung away from him
+TRUCKS9 = [(338, -1), (384, 1), (426, -1)]      # what the road swings round while the market sets up
+def fronts(a, b, sd, kinds):
+    """shops wall to wall from a to b, metres of the street"""
+    last = []
+    while a < b - 3.4:
+        fit = [q for q in kinds if a + SIZE[q][0] <= b + .3]
+        if not fit: break
+        n = R.choice([q for q in fit if q not in last] or fit); W = SIZE[n][0]; last = (last + [n])[-3:]; q = ma(a + W / 2); put(n, ax(a + W / 2, sd * front(a + W / 2, sd)), -AR * sd, height(q) + T_, m=q, paint=R.choice(BRICKS)); a += W + .02
+def free(m, sd, e=3.0): return not any(abs(am(m) - c) < 4.6 + e for c in CROSS) and not (sd < 0 and abs(m - ORANGE_M - 11) < 2.4) and not any(s == sd and -2.4 - e < am(m) - t < 7.4 + e for t, s in TRUCKS9)
+def between(m, sd, r):      # what stands where there is no room for a stall
+    a = R.choice(['mk_box1', 'mk_crates', 'mk_sacks', 'mk_box2', 'mk_crush', 'mk_bins'] if r > .75 else ['mk_box2', 'mk_box1']); beside(a, m, sd * (half(m, sd) + (.22 if r > .9 else .06)), turn=R.uniform(-8, 8), scale=1.0 if r > .75 else .8)
+def stalls(a, b, sd, goods, share=1.0, early=(), fires=5, gap=.22):
+    """at the kerb from a to b, metres of the street: a stall wherever the road leaves room for one, boxes and sacks where it does not"""
+    m, end, last, k = ma(a), ma(b), None, R.randrange(3)
+    while m < end - 2.6:
+        if not free(m + 1.3, sd): m += 1.0; continue
+        r = room(m + 1.3, sd)
+        if r < 1.55: r > .5 and between(m + .8, sd, r); m += 2.0; continue
+        if R.random() > share: m += R.uniform(2.5, 5); continue
+        n = R.choice([q for q in goods + list(early) if q != last]); W = SIZE[n][0]; last = n; q = m + W / 2; beside(n, q, sd * (half(q, sd) + .10)); k += 1
+        r > 2.0 and VENDORS.append((q + R.uniform(-.5, .5), sd * (half(q, sd) + 1.46 + R.uniform(0, .12)), sd)); m += W + gap
+        if r > 3.4: beside(R.choice(['mk_crates', 'mk_sacks', 'mk_box1']), q + R.uniform(-.6, .6), sd * (half(q, sd) + 2.5), 'away', turn=R.uniform(-10, 10))
+        if k % fires == fires - 1 and room(m + .7, sd) > 1.5 and free(m + .7, sd): FIRES.append((m + .75, sd * (half(m, sd) + .62), sd)); beside('mk_drum', *FIRES[-1][:2]); m += 1.6
+        elif k % 3 == 1: GUESTS.append((m + .35, sd * (half(m, sd) + .62), sd)); m += .9
 def lay_market():
+    G1, G2, G3 = ['mk_citrus', 'mk_apples', 'mk_peppers', 'mk_greens', 'mk_roots'], ['mk_fish', 'mk_shell', 'mk_butcher', 'mk_fish'], ['mk_bread', 'mk_cheese', 'mk_nuts', 'mk_bread']; EARLY = ('mk_frame', 'mk_frame', 'mk_table', 'mk_table', 'mk_frame'); mid = (SQ0 + SQ1) / 2
     for sd in (-1, 1):
-        for si, (a, b, st, sh) in enumerate(STRETCH):
-            m, last = a + (2.2 if sd > 0 else 0), None
-            while m < b - 3:      # the shops, wall to wall
-                if crossing(m + 2.6, 2.6): m = next(c for c in CROSS if abs(m + 2.6 - c) < 9) + 4.8; continue
-                n = R.choice([q for q in sh + ['ms_x', 'ms_y'] if q != last]); W = SIZE[n][0]; last = n; q = m + W / 2; beside(n, q, sd * (half(q) + walk(q, sd) + .02), paint=R.choice(BRICKS), y=height(q) + T_); m += W + .02
-            m, last, k = a + (1.5 if sd > 0 else 3.6), None, 0
-            while m < b - 3:      # the stalls at the kerb, and what stands between them
-                if crossing(m + 1.4, 2.0) or sd < 0 and abs(m + 1.4 - ORANGE_M - 11) < 2.2: m += 1.0; continue
-                n = R.choice([q for q in st if q != last]); W = SIZE[n][0]; last = n; q = m + W / 2; d = sd * (half(q) + .10); beside(n, q, d); VENDORS.append((q + R.uniform(-.5, .5), sd * (half(q) + 1.46 + R.uniform(0, .12)), sd)); m += W + .25; k += 1
-                if k % 4 == (1 if sd > 0 else 3): FIRES.append((m + .75, sd * (half(m) + .62), sd)); beside('mk_drum', *FIRES[-1][:2]); m += 1.6
-                elif k % 4 == 2: beside(R.choice(['mk_crates', 'mk_truckle', 'mk_sacks', 'mk_bins', 'mk_box1', 'mk_box2', 'mk_crush', 'mk_box1']), m + .8, sd * (half(m) + .25), turn=R.uniform(-8, 8)); m += 1.7
-                elif R.random() < .3: beside('mk_scale', m + .25, sd * (half(m) + .25)); m += .55
-    for i, c in enumerate(CROSS):
-        for sd in (-1, 1): side_street(c, sd, n=4); d = half(c) + walk(c, sd) + 1.2; put('st_lamp', at(c) + rd.right(c) * sd * d - way(c) * 3.5, -rd.right(c) * sd, height(c) + T_, m=c)
-        if i in (1, 5, 9): sd = 1 if i == 5 else -1; put('mk_truck', at(c) + rd.right(c) * sd * (half(c) + 2.9), -rd.right(c) * sd, height(c) + .06, m=c); TRUCKS.append((c, sd))
-    for i, (q, d, sd) in enumerate(FIRES): i % 9 == 4 and beside('mk_dog', q - 1.0, d + sd * .35, 'along', turn=140 * sd); i % 7 == 2 and beside('mk_cat', q + 1.05, d + sd * .1, 'road', turn=20)
-    for c in CROSS:      # the night's rubbish at every corner
-        for sd in (-1, 1): beside('mk_box3', c - sd * 1.9, sd * (half(c) + .85), turn=R.uniform(-20, 20)); beside('mk_box3', c + sd * 1.6, sd * (half(c) + .75), turn=R.uniform(-20, 20)); beside('mk_box2', c - sd * 2.2, sd * (half(c) + .4), turn=R.uniform(-20, 20))
-    m = M0 + 2
-    while m < M3:      # boxes in the gutter against the stalls, litter over the stones
-        sd = R.choice((-1, 1)); beside(R.choice(['mk_box1', 'mk_box2', 'mk_crush', 'mk_box1', 'mk_box1']), m, sd * (half(m) + (.04 if sd > 0 else -.16)), y=height(m) + .01, turn=R.uniform(-10, 10), scale=round(R.uniform(.78, 1.0), 2)); m += R.uniform(3.2, 7)
-    for m in np.arange(M0 + 1, M3, 3.1):
-        for d in (R.uniform(-1.9, -.5), R.uniform(.5, 1.9)): beside(f'mk_litter{R.randrange(3)}', m + R.uniform(-1, 1), d, 'road', y=height(m) + .012 + .03 * 0, turn=R.uniform(-25, 25), foot=False)
-        if R.random() < .5: beside(f'mk_litter{R.randrange(3)}', m, R.choice((-1, 1)) * (half(m) + 1.9), y=height(m) + T_ + .01, turn=R.uniform(-25, 25), foot=False)
-    for m in np.arange(M0 + 3, M3, 5.6):
+        # one: setting up. Half the fronts still dark, trucks at the kerb, bare frames
+        fronts(306, C1 - 4.6, sd, ['ms_a', 'ms_x', 'ms_b', 'ms_y', 'ms_h', 'ms_x', 'ms_c']); stalls(312, C1 - 6, sd, G1, .62, EARLY + EARLY[:3], 3, .7)
+        # two: the crush
+        fronts(C1 + 4.6, SQ0 - .4, sd, ['ms_d', 'ms_e', 'ms_a', 'ms_c', 'ms_b', 'ms_h', 'ms_i']); stalls(C1 + 6, 545, sd, G1, 1.0, (), 6, .12); stalls(546, SQ0 - 4, sd, G2, 1.0, (), 7, .12)
+        # three: the square: houses look into it from its far end, two or three along each side with a street between them
+        for a, u, K in ((SQ1, -AU, ['ms_i'] if sd > 0 else ['ms_h', 'ms_f']),):
+            d = 4.72
+            for n in K[:1 if sd > 0 else 2]: W = SIZE[n][0]; put(n, ax(a, sd * (d + W / 2)), u, height(ma(a)) + T_, m=ma(a), paint=R.choice(BRICKS)); d += W + .02
+        for a0, a1, K in ((SQ0 + .4, mid - 4.7, ['ms_e', 'ms_a', 'ms_g', 'ms_d']), (mid + 4.7, SQ1 - .4, ['ms_b', 'ms_c', 'ms_f', 'ms_h'])): fronts(a0, a1, sd, K)
+        side_street(None, sd, n=4, axis=mid)
+        if sd > 0: stalls(SQ0 + 2, mid - 5, 1, G1, 1.0, (), 99, .3); stalls(mid + 5, SQ1 - 2, 1, G3 + G1[:1], 1.0, (), 99, .3)
+        for a, n in () if sd > 0 else ((SQ0 + 7, 'mk_greens'), (SQ0 + 10.4, 'mk_fish'), (SQ1 - 10.5, 'mk_nuts'), (SQ1 - 7, 'mk_citrus')): q = ma(a); put(n, ax(a, sd * 10.6), -AR * sd, height(q) + T_, m=q); p = ax(a, sd * 12.1); VENDORS.append((q, float((p - at(q)) @ rd.right(q)), sd))
+        for a, d in () if sd > 0 else ((SQ0 + 4.6, 7.4), (SQ1 - 4.4, 7.6)): q = ma(a); put('mk_box3', ax(a, sd * d), -AR * sd, height(q) + T_, m=q)
+        put(f'mk_wall{int(sd > 0)}', ax(SQ1 + 4.55, sd * 4.70), -AR * sd, height(ma(SQ1)) + T_, m=ma(SQ1 + 4.5), foot=False)
+        for a in () if sd > 0 else (SQ0 + 2.5, SQ1 - 2.5): put('st_lamp', ax(a, sd * 9.4), -AR * sd, height(ma(a)) + T_, m=ma(a))
+        # four: the bakers; the last bulbs
+        fronts(SQ1 + 9.1, C2 - 4.6, sd, ['ms_f', 'ms_g', 'ms_h', 'ms_i', 'ms_f', 'ms_i']); stalls(SQ1 + 9.5, C2 - 6, sd, G3, 1.0, (), 9, .3); fronts(C2 + 4.6, 872, sd, ['ms_i', 'ms_g', 'ms_h', 'ms_x']); fronts(872, END9, sd, ['ms_y', 'ms_x', 'ro_a', 'ro_b', 'ro_g', 'ro_c']); stalls(C2 + 6, 876, sd, G3, .7, (), 5, 1.2); stalls(880, 934, sd, ['mk_frame', 'mk_table'], .3, ('mk_frame',), 99, 3)
+        for c in CROSS: side_street(None, sd, n=4, axis=c); d = front(c - 6) + .9; put('st_lamp', ax(c - 3.6, sd * d), -AR * sd, height(ma(c)) + T_, m=ma(c)); [put('mk_box3', ax(c + e, sd * (front(c - 6) - .9)), -AR * sd, height(ma(c)) + T_, m=ma(c)) for e in (-2.2 * sd, 2.0 * sd)]
+    for a, sd in TRUCKS9: m = ma(a); q = m + 3.2; put('mk_truck', at(q) + rd.right(q) * sd * (half(q, sd) + 1.42) - way(q) * 3.2, -way(q), height(m) + T_, m=m); TRUCKS.append((m, sd)); beside('mk_crates', m - 2.4, sd * (half(m, sd) + 2.3)); beside('mk_truckle', m - 1.9, sd * (half(m, sd) + .55), turn=20)
+    for c, sd in ((C1, 1), (C2, -1)):      # a fire at one corner of each cross street
+        m = ma(c + 3.6); d = front(c - 6) - 1.5 - sd * swing(m); FIRES.append((m, sd * d, sd)); beside('mk_drum', *FIRES[-1][:2])
+    q = ma(C2); put('mk_truck', ax(C2 + 1, -(front(C2 - 6) + 1.2)), AR, height(q) + .1, m=q)
+    # the big fire in the square: the road goes round it on the right
+    p = ax(mid, BIG_D); q = ma(mid); put('mk_bonfire', p, -AU, height(q) + T_, m=q, foot=False)
+    for i, (n, a, d) in enumerate((('mk_dog', mid - 3.4, BIG_D - 1.2), ('mk_sacks', mid + 3.6, BIG_D - 2.6), ('mk_crates', mid - 4.2, BIG_D - 3.4), ('mk_bins', mid + 4.6, BIG_D + .2))): put(n, ax(a, d), AU if i == 0 else -AU, height(ma(a)) + T_, m=ma(a))
+    for i, (q, d, sd) in enumerate(FIRES): i % 6 == 2 and beside('mk_cat', q + 1.05, d + sd * .1, 'road', turn=20)
+    m, e9 = ma(308), ma(930)
+    while m < e9:      # boxes in the gutter against the stalls
+        sd = R.choice((-1, 1)); free(m, sd, .4) and not SQ0 < am(m) < SQ1 and beside(R.choice(['mk_box1', 'mk_box2', 'mk_crush', 'mk_box1', 'mk_box1']), m, sd * (half(m, sd) + (.42 if sd > 0 else -.06)), y=height(m) + .01, turn=R.uniform(-10, 10), scale=round(R.uniform(.70, .92), 2)); m += R.uniform(3.4, 7)
+    for m in np.arange(ma(306), e9, 3.1):      # litter over the stones
+        for d in (R.uniform(-half(m, -1) + .5, 0), R.uniform(.4, half(m) - .5)): beside(f'mk_litter{R.randrange(3)}', m + R.uniform(-1, 1), d, 'road', y=height(m) + .012, turn=R.uniform(-25, 25), foot=False)
+        for sd in (-1, 1): room(m, sd) > 2.6 and R.random() < .5 and beside(f'mk_litter{R.randrange(3)}', m, sd * (half(m, sd) + R.uniform(1.6, room(m, sd) - .7)), y=height(m) + T_ + .01, turn=R.uniform(-25, 25), foot=False)
+    for m in np.arange(ma(308), e9, 5.6):
         for sd in (-1, 1):
-            if R.random() < .62: beside('mk_bank', m + R.uniform(-1, 1), sd * (half(m) - .13), 'road', y=height(m) + .01, turn=R.uniform(-2, 2), foot=False)
-    for i, m in enumerate(np.arange(M0 + 30, M3 - 20, 43.0)):
-        if not crossing(m, 1): beside('mk_tarp', m, 0, 'along', y=height(m) + T_, turn=R.uniform(-3, 3), foot=False)
-    for m in np.arange(M0 + 4, M3, 8.5): beside('mk_wire', m, 0, 'along', y=height(m) + T_, turn=R.uniform(-5, 5), foot=False)
+            if R.random() < (.8 if am(m) < C1 or am(m) > 870 else .35): beside('mk_bank', m + R.uniform(-1, 1), sd * (half(m, sd) - .13), 'road', y=height(m) + .01, turn=R.uniform(-2, 2), foot=False)
+    # over the street: canvas close behind canvas in the crush, a few among the bakers, bulbs on wires
+    for a in (*np.arange(C1 + 16, SQ0 - 12, 13.5), SQ1 + 18, SQ1 + 46, SQ1 + 88): q = ma(a); put('mk_tarp', ax(a), AU, height(q) + T_ - (.35 if a < SQ0 else 0), m=q, foot=False)
+    for a in np.arange(310, 868, 8.5): q = ma(a); abs(a - mid) > 24 and put('mk_wire', ax(a), N8(AU + AR * R.uniform(-.08, .08)), height(q) + T_, m=q, foot=False, scale=1.3 if a < C1 else 1.0)
+BIG_D = -1.9      # the big fire, metres right of the street's middle
 
 
 # ---- the Parkway, the oval and the steps

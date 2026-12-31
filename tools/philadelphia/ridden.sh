@@ -7,5 +7,5 @@ python3 - "$T/log.txt" <<'P'
 import json, sys
 t = [l for l in open(sys.argv[1]) if l.startswith('eval ')]
 if not t: print(open(sys.argv[1]).read()[-3000:]); sys.exit(1)
-d = json.loads(t[-1][5:]); assert len(d['q']) > 19000; json.dump(d, open('tools/philadelphia/ridden.json', 'w'), separators=(',', ':')); print('ridden', d['end'], len(d['q']))
+d = json.loads(t[-1][5:]); assert len(d['q']) > 17000; json.dump(d, open('tools/philadelphia/ridden.json', 'w'), separators=(',', ':')); print('ridden', d['end'], len(d['q']))
 P

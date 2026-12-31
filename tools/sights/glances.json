@@ -9571,8 +9571,8 @@
 "philadelphia": [
  {
   "name": "The market",
-  "fromM": 536,
-  "toM": 2009,
+  "fromM": 289,
+  "toM": 989,
   "upDeg": 5,
   "camM": 1.62,
   "backM": 0.4,
@@ -9580,19 +9580,47 @@
   "easeM": 70
  },
  {
+  "name": "The river",
+  "fromM": 3199,
+  "toM": 3432,
+  "lat": 39.951902,
+  "lon": -75.149108,
+  "maxDeg": 11,
+  "topM": 6,
+  "backM": 3,
+  "liftM": 0.7,
+  "wideDeg": 4,
+  "easeM": 55,
+  "outM": 45
+ },
+ {
   "name": "The great bridge",
-  "fromM": 4330,
-  "toM": 4735,
+  "fromM": 3447,
+  "toM": 3712,
   "upDeg": 8,
   "camM": 2.0,
   "backM": 2.2,
   "wideDeg": 10,
-  "easeM": 90
+  "easeM": 70
+ },
+ {
+  "name": "The freighter",
+  "fromM": 4137,
+  "toM": 4447,
+  "lat": 39.959445,
+  "lon": -75.147694,
+  "maxDeg": 12,
+  "topM": 14,
+  "backM": 3,
+  "liftM": 0.7,
+  "wideDeg": 4,
+  "easeM": 60,
+  "outM": 50
  },
  {
   "name": "The Parkway",
-  "fromM": 19038,
-  "toM": 20043,
+  "fromM": 17058,
+  "toM": 18063,
   "upDeg": 1.5,
   "camM": 1.95,
   "backM": 1.6,

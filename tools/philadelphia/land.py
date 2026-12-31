@@ -12,11 +12,14 @@ CELL = 5; X0, X1, Y0, Y1 = -3500, 3900, -4200, 4200
 ROAD = LineString(L)
 def strip(a, b, l, r, step=4): m = np.append(np.arange(a, b, step), b); return Polygon([tuple(off(x, l)) for x in m] + [tuple(off(x, r)) for x in m[::-1]]).buffer(0)
 
-# ---- the Delaware: its quay stands 27 m right of the avenue's middle, so that the water is seen from the saddle
-QUAY_D = 27.0
-_q = [tuple(off(m, QUAY_D)) for m in np.arange(DELAWARE + 34, FRANKFORD - 60, 6)]
-DELA = Polygon([(1700, -4400), (1980, -2200), (2050, -900), (2060, -330), *_q, (2720, 1690), (2980, 1900), (3500, 2250), (4300, 2600), (4300, -4400)]).buffer(0)
-JERSEY = Polygon([(2850, -4400), (2900, -1500), (2960, -200), (3080, 700), (3300, 1500), (4300, 2300), (4300, -4400)])      # the far shore
+# ---- the Delaware: its quay stands 27 m right of the avenue's middle, in two stretches 15, so that the water is seen from the saddle
+QUAY_D, NEAR_D = 27.0, 15.5
+NEAR = ((P.was(4100), P.was(4490)), (P.was(5345), P.was(5655)))      # [31 Dec 2026] where the river comes right up to the avenue: open water at the rider's side
+def quay(m): return QUAY_D + (NEAR_D - QUAY_D) * max(float(np.interp(m, [a - 34, a, b, b + 34], [0, 1, 1, 0])) for a, b in NEAR)
+_q = [tuple(off(m, quay(m))) for m in np.arange(DELAWARE + 34, FRANKFORD - 60, 6)]
+_e = lambda Q: [P.e(*q)[:2] for q in Q]
+DELA = Polygon([*_e([(1700, -4400), (1980, -2200), (2050, -900), (2060, -330)]), *_q, *_e([(2720, 1690), (2980, 1900), (3500, 2250), (4300, 2600)]), (4300, 2640), (4300, -4400)]).buffer(0)
+JERSEY = Polygon(_e([(2850, -4400), (2900, -1500), (2960, -200), (3080, 700), (3300, 1500), (4300, 2300), (5300, 2300), (5300, -4400)]))      # the far shore
 DELA = DELA.difference(JERSEY).buffer(0)
 # ---- the Schuylkill: 17 m right of Kelly Drive, behind the boathouses 47 m, then round the foot of the museum's hill
 _kd = lambda m: float(np.interp(m, [KELLY, BOATS - 60, BOATS - 10, SEDGLEY + 30], [17, 17, 46, 48]))
