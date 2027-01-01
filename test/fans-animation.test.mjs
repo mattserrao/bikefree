@@ -6,6 +6,7 @@ import { swingAt, swingS, overRoad } from '../js/world/toolbox/core/win-swing.js
 import { between } from '../js/world/toolbox/life/race-riders.js';
 import { habitFor, glide, finishAct } from '../js/world/toolbox/life/rider-manners.js';
 import { stepPosture, postureState } from '../js/world/rider.js';
+import { cardColumn, CARD } from '../js/engine/fan-cards.js';
 import { crowdOf, person, suit, thing, KINDS, SUITS, THINGS, ALONE, DO, pickDo, loud, answerTo, LOCALS, SUIT_NAMES } from '../js/engine/fans.js';
 import { fanSpots } from '../js/engine/fan-spots.js';
 import { wearOf, localOf } from '../js/engine/fan-dress.js';
@@ -73,7 +74,7 @@ test('the fans: the same every time, off the road, some behind the boards on the
   assert.equal(crowdOf(land, course, { ...R, noRun: true, plain: true }, place).runners.length, 0);
 });
 test('the people themselves: within their triangles, every corner a number', () => {
-  const tris = (g) => g.index.count / 3; for (let k = 0; k < KINDS; k++) { assert.ok(tris(person(k, true)) < 4900, `near ${k}: ${tris(person(k, true))}`); assert.ok(tris(person(k, false)) < 1180, `mid ${k}: ${tris(person(k, false))}`); assert.ok(tris(person(k, false, false, true)) < 470, `far ${k}: ${tris(person(k, false, false, true))}`); }
+  const tris = (g) => g.index.count / 3; for (let k = 0; k < KINDS; k++) { assert.ok(tris(person(k, true)) < 4900, `near ${k}: ${tris(person(k, true))}`); assert.ok(tris(person(k, false)) < 1180, `mid ${k}: ${tris(person(k, false))}`); assert.ok(tris(person(k, false, false, true)) < 545, `far ${k}: ${tris(person(k, false, false, true))}`); }
   for (const g of [...Array(SUITS).keys()].map((k) => suit(k)).concat(THINGS.map(thing), person(1, true, true), person(4, true, 'mild'), person(7, true, 'mild'), person(6, true, true))) { assert.ok(tris(g) > 1 && tris(g) < 5600, String(tris(g))); for (const a of Object.values(g.attributes)) assert.ok(a.array.every(Number.isFinite)); }
 });
 test('how loud, and what they answer', () => { assert.ok(loud({ power: 100, ftp: 250 }) < loud({ power: 320, ftp: 250 })); assert.ok(loud({ power: 900, ftp: 200, grade: 9 }, { finish: true }) <= 1.5); assert.equal(answerTo('wave'), 1); assert.equal(answerTo('armsUp'), 2); const seen = new Set(); for (let i = 0; i < 1000; i++) seen.add(pickDo(i / 1000)); assert.equal(seen.size, ALONE.length); });
@@ -110,4 +111,15 @@ test('the fans cheer whoever comes past: up as the others come, down when they h
     const run = (s, z) => { for (let i = 0; i < s * fps; i++) { t += 1 / fps; G.uTime.value = t; G.uRider.value.set(-1.5, 0, 0); rider.pack = z == null ? null : [{ x: -1.5, y: 0, z }]; F.update({ x: -1.5, y: 2, z: -5 }, { x: 0, y: 0, z: 1 }, 1); } };
     run(2, null); out.push(at(100)); run(2, 100); out.push(at(100), at(200)); run(6, null); out.push(at(100)); rider.pack = null; return out; };
   const a = go(60), b = go(25); assert.equal(a[0], 0); assert.ok(a[1] > .9, `beside them: ${a[1]}`); assert.equal(a[2], 0); assert.ok(a[3] < .02, `gone: ${a[3]}`); a.forEach((v, i) => assert.ok(Math.abs(v - b[i]) < .03));
+});
+
+// [fans cost, 1 Jan 2027] the light figure (with its hands: under 545 triangles above) stands from 14 m, the cards from 60 m
+test('the cards far off: an outline, a hat and long sleeves for each kind', async () => {
+  const { NEAR_M, BACK_M, CARD_M, SHADE_M } = await import('../js/engine/fans.js'); assert.ok(BACK_M < NEAR_M && NEAR_M < CARD_M && SHADE_M <= NEAR_M);
+  assert.equal(cardColumn(3), 1); assert.equal(cardColumn(1), 2); assert.equal(cardColumn(5), 3); assert.equal(cardColumn(4), 0); assert.equal(cardColumn(0), 1 + 4); assert.equal(cardColumn(2), 4); assert.equal(cardColumn(9), 4);
+  assert.equal(cardColumn(1, 1), 8); assert.equal(cardColumn(3, 2), 4 + 8); assert.equal(cardColumn(5, 2), 3 + 4 + 8); assert.equal(cardColumn(1, 0, .7), 0);
+  for (let k = 0; k < 12; k++) for (const c of [0, 1, 2]) { const v = cardColumn(k, c); assert.ok(Number.isInteger(v) && v >= 0 && v < 16 && v % 4 < CARD.cols); }
+  const { makeFans } = await import('../js/engine/fans.js'); const F = makeFans({ heightAt: () => 0 }, { total: 2000 }, { zones: [Object.assign([40, 300, 1, false, 1.2, 2], { people: true })] }, { place: (s, d) => ({ x: -d, z: s, y: 0, a: 0, grade: 0, curve: 0 }), sheet: { at: () => [0, 0, 1, 1], map: null } });
+  assert.equal(F.cards, null, 'no document, no cards: the light figures go on to the horizon'); F.update({ x: 0, y: 2, z: 0 }, { x: 0, z: 1 }, 1); const seen = F.pools.reduce((a, p) => a + p.n, 0); assert.ok(seen > 50, `${seen}`);
+  assert.ok(F.pools.filter((p) => p.m.name === 'Spectators near').reduce((a, p) => a + p.n, 0) < 40); assert.ok(!F.pools.some((p) => p.m.name === 'Spectators far'));
 });

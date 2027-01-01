@@ -4905,6 +4905,16 @@ Second route of the list. One session, no subagents. Scripts: `tools/london/` (g
 - **New, off unless a scene asks:** `iceBreaks`, `groundMesh.abreast` (no land through the walls of steep stacked legs), `iceTongues[].fineM`, `crackK`, `bandK`, `raceDay.kom[].arch: false`. Black-nosed sheep, marmots, broken granite and a cattle grid in `tools/furka/street_kit.py`.
 - Review 22/30 before its fixes, own score 27/30 after them. **Left:** the falling ice stands out little from the wall behind it, the brook at km 4.9 looks a bit flat, 1.2 km without anything large in the ride check (it does not count the walls).
 
+## v1.199.0 — spectators at a third of the triangles *(branch `fans-cost-test`, 1 Jan 2027)*
+
+- Phase 1 of the riders and spectators plan (Project doc `claude/riders-fans-plan-2027-01-01.md`): cost only. Fans close by look as before.
+- **Three levels, new distances.** The whole figure (4,000–4,900 triangles) for the front row within 24 m and the rows behind it within 14 m (was 24 m for all). The light figure, now with hands (380–525), from there to 60 m (was a figure of about 1,000 to 85 m). Beyond 60 m a card of two triangles, all cards one drawing (was a figure of 300–450 to 430 m): `js/engine/fan-cards.js`.
+- The cards are painted once into a small sheet (4 outlines × 4 poses) that holds shares of skin, top and legs, so each wears its fan's own colours. They turn to the camera, get narrower seen from the side, and raise their arms with the same wave.
+- Shadows of their own within 20 m (was 55 m); the soft dark under the feet still reaches 45 m.
+- **Measured** on `tools/people/fans.html`, 1280 × 720, ground included. 3 rows both sides for 140 m: 1,202,078 → 416,697 triangles, 52 → 45 drawings. 5 rows both sides for 380 m: 2,473,178 → 967,495, 60 → 53. The same crowd from 100 m away: 310,590 → 34,758, 33 → 20.
+- **Short of the aim** (250,000 triangles, 10 drawings). The near figures are now most of the cost, and each body kind is still a drawing of its own at each level; one drawing for all kinds needs each fan's data in a texture, which fits phase 2's new bodies better.
+- Not checked: a real route, motion by eye, frame time on a graphics card, a phone. Shirt patterns stop at 60 m.
+
 ## v1.198.0 — baggy grey sweats *(branch `baggy-sweats-test`, PR #447, 31 Dec)*
 
 - Accepted by the owner on 31 Dec 2026 after three quick demos. The unlockable sweats were a grey bodysuit; now the sweatshirt hangs from the shoulders to a ribbed hem over the seat, the trousers are wide, darker and gathered at the ankle. No muscles, no gaps at the hips.

@@ -73,7 +73,7 @@ export function makeRace(land, course, race) {
   for (const [k, K] of chunks) if (K.p.length) { const q = K.mesh(cloth, `Race kit ${k}`); out.add(q); kits.push(q); }
   if (R.camps?.length) for (const m of campers(R.camps, place, land)) { out.add(m); camps.push(m); }
   if (R.paint.length) out.add(roadPaint()); const crowd = makeFans(land, course, R, { place, sheet: { map: uMap, at: SHEET } }); out.add(crowd.group);
-  return { group: out, update(cam, fwd, tan) { nearOnly(far, cam, 170); nearOnly(kits, cam, 900); nearOnly(camps, cam, 420); crowd.update(cam, fwd, tan); }, share: crowd.share, close: crowd.close, fans: crowd, dispose() { map.dispose(); crowd.close?.crowd.dispose(); } };
+  return { group: out, update(cam, fwd, tan) { nearOnly(far, cam, 170); nearOnly(kits, cam, 900); nearOnly(camps, cam, 420); crowd.update(cam, fwd, tan); }, share: crowd.share, close: crowd.close, fans: crowd, dispose() { map.dispose(); crowd.close?.crowd.dispose(); crowd.cards?.map.dispose(); } };
 }
 function roadPaint() {
   const many = R.words.length > 4 ? 2 : 1, [c, x] = canvas(1024 * many, 1024), g = new THREE.BufferGeometry(), P = [], N = [], U = [], I = []; x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle';
