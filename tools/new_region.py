@@ -29,6 +29,98 @@ def {id}():
 '''
 
 
+# One route with a folder of its own (start --single): the script on tools/route_scene.py, and the folder's parts, which do nothing yet but run.
+SINGLE = {
+    '{id}_scenes.py': '''#!/usr/bin/env python3
+"""Writes the scene of {doc} (routes/scenes/{id}.json). Its parts are in tools/{id}/, its chapters in tools/{id}/plan.py.
+
+    python3 tools/{id}/kit.py            the models
+    python3 tools/{id}_scenes.py         the scene"""
+import os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import route_scene as RS
+
+
+def {id}():
+    S = RS.base({id!r}, {name!r}, {region!r}, '', {seed})
+    from {id} import scene
+    return scene.dress(S)
+
+
+SCENES = {{{id!r}: {id}}}
+if __name__ == '__main__': RS.main(SCENES)
+''',
+    '{id}/__init__.py': '''"""{doc}: the route's own parts. plan.py says what comes where, scene.py puts the parts together."""
+''',
+    '{id}/plan.py': '''"""{doc} by the metre: its chapters, and the road they lie on."""
+import functools
+
+CHAPTERS = [(0, 'Start')]      # (from which metre, its name), in the order ridden
+
+
+@functools.cache
+def way():
+    """The road as the app draws it (tools/route_line.py): way().END, way().right(m, lat) … Taken when first asked for, so this file loads before there is a road."""
+    from route_line import Line
+    return Line({id!r})
+
+
+def chapter(m): return [name for a, name in CHAPTERS if m >= a][-1]
+''',
+    '{id}/scene.py': '''"""The scene of {doc}, part by part: each has apply(S, api)."""
+from . import ground, kit, life, light, plan
+
+PARTS = (ground, kit, life, light)
+
+
+def dress(S):
+    api = {{'way': plan.way, 'chapter': plan.chapter}}      # (api['way']() is the road)
+    for part in PARTS: part.apply(S, api)
+    return S
+''',
+    '{id}/ground.py': '''"""The ground of {doc}: the land's colours, and what grows on it."""
+PALETTE = {{}}      # (grass, meadow, rock, sand, water, forest …: over the base scene's own)
+
+
+def apply(S, api): S['palette'] = {{**S.get('palette', {{}}), **PALETTE}}
+''',
+    '{id}/kit.py': '''"""The models of {doc}, in the placed models' form, three levels each.      python3 tools/{id}/kit.py      → models/{id}/{id}.json"""
+import json, os, sys
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); sys.path.insert(0, os.path.join(ROOT, 'tools'))
+from pittsburgh_kit import M      # noqa: F401 (what a model is drawn on)
+from kitlib.mesh import SCALE, hue, lump, pack, person      # noqa: F401 (the shared helpers; for street kits: kitlib.forms)
+
+FILE = 'models/{id}/{id}.json'
+KIT = {{}}      # a model's name: f(far), which draws it on an M and gives that back; far is 0 near by, 1 and 2 farther off
+
+
+def apply(S, api): S['kits'] = [*S.get('kits', []), *([FILE] if KIT else [])]
+
+
+def main():
+    if not KIT: sys.exit('KIT is empty: nothing to write')
+    A = {{n + tail: pack(f(far)) for n, f in KIT.items() for far, tail in enumerate(('', '-lod1', '-lod2'))}}; out = os.path.join(ROOT, FILE); os.makedirs(os.path.dirname(out), exist_ok=True)
+    fmt = json.load(open(os.path.join(ROOT, 'models/southern/falls.json')))['format']
+    json.dump({{'format': fmt, 'positionScale': SCALE, 'note': 'tools/{id}/kit.py', 'assets': A}}, open(out, 'w'), ensure_ascii=False, separators=(',', ':')); print(FILE, len(KIT), 'models,', os.path.getsize(out) // 1024, 'KB')
+
+
+if __name__ == '__main__': main()
+''',
+    '{id}/life.py': '''"""What stands and lives beside the road of {doc}."""
+PLACE = []      # ({{'asset', 'atM', 'side', 'lateralM' …}}: see the "place" of any scene)
+
+
+def apply(S, api): S['place'] = [*S.get('place', []), *PLACE]
+''',
+    '{id}/light.py': '''"""The light and the weather of {doc}."""
+LIGHT = {{}}      # ('timeOfDay', 'lighting', 'weather' …: over the base scene's own)
+
+
+def apply(S, api): S.update(LIGHT)
+''',
+}
+
+
 def start(row, name, ids):
     f = f'tools/{row}_scenes.py'
     if os.path.exists(f): sys.exit(f'{f} exists already')
@@ -37,6 +129,18 @@ def start(row, name, ids):
         "RG = Region('PACK', board='STYLE', words=[], shirts=[], cars=(), trees={}, crowns={}, roles={}, swap={}, under=[], alpine={}, grasses=[], cover=())      # region_kit.Region says what each is\n"
         + ''.join(SCENE.format(id=i, ID=i.title(), row=row, seed=20001 + k) for k, i in enumerate(ids)) + '\n\nSCENES = {' + ', '.join(f"'{i}': {i}" for i in ids) + "}\nif __name__ == '__main__': RG.main(SCENES)\n")
     print(f'wrote {f}. Next: the roads (tools/trace_osm.py → routes/catalog.json → tools/build_park_routes.py), then: python3 tools/new_region.py check {" ".join(ids)}')
+
+
+def start_single(id, name, region='', root=ROOT):
+    """start --single <id> "<Name>" ["Region, Country"]: one route, tools/<id>_scenes.py and the folder tools/<id>/. It never writes over a file."""
+    import zlib
+    if not re.fullmatch('[a-z][a-z0-9]*', id): sys.exit(f'{id}: an id is small letters and digits, a letter first')
+    doc = name.replace('\\', '').replace('"', "'"); files = {os.path.join(root, 'tools', f.format(id=id)): t.format(id=id, name=name, doc=doc, region=region, seed=10000 + zlib.crc32(id.encode()) % 90000) for f, t in SINGLE.items()}
+    there = [f for f in [*files, os.path.join(root, 'tools', id + '.py')] if os.path.exists(f)]      # (tools/<id>.py would be hidden by the folder)
+    if there: sys.exit(f'{", ".join(os.path.relpath(f, root) for f in there)} exists already; nothing written')
+    os.makedirs(os.path.join(root, 'tools', id), exist_ok=True)
+    for f, t in files.items(): open(f, 'x').write(t)
+    print(f'wrote tools/{id}_scenes.py and tools/{id}/. Next: the road (tools/trace_osm.py → routes/catalog.json → tools/build_park_routes.py), then: python3 tools/new_region.py check {id}')
 
 
 # What the app itself knows of the routes, asked of its own modules (so this cannot go stale as a copy of their lists would). route-browser.js and flags.js
@@ -140,7 +244,8 @@ def build(ids):
 
 if __name__ == '__main__':
     a = sys.argv[1:]
-    if len(a) > 3 and a[0] == 'start': start(a[1], a[2], a[3].split(','))
+    if a[:2] == ['start', '--single']: start_single(*a[2:]) if len(a) in (4, 5) else sys.exit(start_single.__doc__)
+    elif len(a) > 3 and a[0] == 'start': start(a[1], a[2], a[3].split(','))
     elif len(a) > 1 and a[0] == 'check': sys.exit(0 if check(a[1:]) else 1)
     elif len(a) > 1 and a[0] == 'build': build(a[1:])
     else: print(__doc__)
