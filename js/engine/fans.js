@@ -13,6 +13,7 @@ import { PERSON_GLSL, PERSON_UNIFORMS } from '../world/toolbox/life/figures/pers
 import { rider as rideSpot } from '../world/toolbox/core/ride-spot.js';
 import { fanAt } from '../world/toolbox/life/fan-run.js';
 import { fanCards, cardColumn } from './fan-cards.js';
+import { putBody, BODY as FB } from './fan-bodies.js';
 
 const rng = (s) => () => { s |= 0; s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 const V = (x, y, z) => new THREE.Vector3(x, y, z), clamp = (x, a, b) => Math.max(a, Math.min(b, x));
@@ -29,16 +30,19 @@ export const answerTo = (name) => (['wave', 'view', 'bow', 'bacio', 'sante', 'th
 
 // ---------- the people: 1.75 m, a little big in the head and hands, one smooth skin per part. aB: what it wears (0 skin, 1 top, 2 legs, 3 hair, 4 shoes, 5 dark, 6 white, 7 hat, 8 the
 // thing's colour, 10 – 12 a costume's), its joint (0 body, ±1 upper arm, ±2 forearm and palm, ±7 fingers, 3 head, ±4 leg), its height along the part
-class Figure { constructor(q, far = false) { this.q = q; this.far = far; this.p = []; this.n = []; this.b = []; this.i = []; this.u = []; }
-  loft(rings, wear, joint, seg = null) { if (this.far && rings.length > 3) { const n = rings.length; rings = (n > 7 ? [0, 2, 4, 6, n - 1] : [0, n >> 1, n - 1]).map((k) => rings[k]); } const S = this.far ? 5 : seg || (this.q ? 12 : 6), o = this.p.length / 3, R = rings.length, v = V();
+// [riders and fans, 1 Jan 2027] Hair, hats and glasses were drawn round the head of before: a ball 20 cm wide, its middle at eye level (0, HY, .004). The head is MakeHuman's now (fan-bodies.js):
+// narrower, its middle further forward. HEAD_FIT takes a point of theirs to its place on it; a Figure with .fit on does so for everything it is given on the head (joint 3).
+const HEAD_OLD = [0, 1.662, .004], HEAD_FIT = { k: [(FB.face.halfW + .008) / .1125, .90, .933], c: [0, FB.face.eyeY + .004, (FB.face.back + FB.face.brow) / 2] }, headFit = (x, y, z) => [x * HEAD_FIT.k[0], HEAD_FIT.c[1] + (y - HEAD_OLD[1]) * HEAD_FIT.k[1], HEAD_FIT.c[2] + (z - HEAD_OLD[2]) * HEAD_FIT.k[2]];
+class Figure { constructor(q, far = false) { this.q = q; this.far = far; this.fit = false; this.p = []; this.n = []; this.b = []; this.i = []; this.u = []; }
+  loft(rings, wear, joint, seg = null) { if (this.fit && joint === 3) rings = rings.map(([x, y, z, a, b]) => [...headFit(x, y, z), a * HEAD_FIT.k[0], b * HEAD_FIT.k[2]]); if (this.far && rings.length > 3) { const n = rings.length; rings = (n > 7 ? [0, 2, 4, 6, n - 1] : [0, n >> 1, n - 1]).map((k) => rings[k]); } const S = this.far ? 5 : seg || (this.q ? 12 : 6), o = this.p.length / 3, R = rings.length, v = V();
     rings.forEach(([x, y, z, a, b], k) => { const A = rings[Math.max(0, k - 1)], B = rings[Math.min(R - 1, k + 1)], L = Math.hypot(B[0] - A[0], B[1] - A[1], B[2] - A[2]) || 1, slope = ((A[3] + A[4]) - (B[3] + B[4])) / 2 / L, up = Math.sign(B[1] - A[1]) || 1; for (let s = 0; s <= S; s++) { const t = (s / S) * 6.28318, c = Math.cos(t), d = Math.sin(t); this.p.push(x + c * a, y, z + d * b); v.set(c * b, slope * up * (a + b) / 2, d * a).normalize(); this.n.push(v.x, v.y, v.z); this.b.push(wear, joint, k / (R - 1)); this.u.push(0, 0); } });
     for (let k = 0; k < R - 1; k++) for (let s = 0; s < S; s++) { const q = o + k * (S + 1) + s, up = rings[k + 1][1] >= rings[k][1]; if (up) this.i.push(q, q + S + 1, q + 1, q + 1, q + S + 1, q + S + 2); else this.i.push(q, q + 1, q + S + 1, q + 1, q + S + 2, q + S + 1); } }
-  ball(x, y, z, a, b, c, wear, joint, keep = null, seg = null) { if (this.far && Math.abs(joint) !== 2 && (Math.max(a, b, c) < .07 || (joint === 3 && wear === 0 && c < .1))) return; const g = new THREE.SphereGeometry(1, ...(this.far ? (keep ? [7, 5] : [6, 4]) : seg || (this.q ? [11, 7] : [7, 4]))), P = g.attributes.position, o = this.p.length / 3, v = V(); for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i); this.p.push(x + v.x * a, y + v.y * b, z + v.z * c); v.set(v.x / a, v.y / b, v.z / c).normalize(); this.n.push(v.x, v.y, v.z); this.b.push(wear, joint, .5); this.u.push(0, 0); } const I = g.index; for (let i = 0; i < I.count; i += 3) { const t = [I.getX(i), I.getX(i + 1), I.getX(i + 2)]; if (keep && !t.every((k) => keep(P.getX(k), P.getY(k), P.getZ(k)))) continue; this.i.push(...t.map((k) => o + k)); } g.dispose(); }
+  ball(x, y, z, a, b, c, wear, joint, keep = null, seg = null) { if (this.fit && joint === 3) { [x, y, z] = headFit(x, y, z); a *= HEAD_FIT.k[0]; b *= HEAD_FIT.k[1]; c *= HEAD_FIT.k[2]; } if (this.far && Math.abs(joint) !== 2 && (Math.max(a, b, c) < .07 || (joint === 3 && wear === 0 && c < .1))) return; const g = new THREE.SphereGeometry(1, ...(this.far ? (keep ? [7, 5] : [6, 4]) : seg || (this.q ? [11, 7] : [7, 4]))), P = g.attributes.position, o = this.p.length / 3, v = V(); for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i); this.p.push(x + v.x * a, y + v.y * b, z + v.z * c); v.set(v.x / a, v.y / b, v.z / c).normalize(); this.n.push(v.x, v.y, v.z); this.b.push(wear, joint, .5); this.u.push(0, 0); } const I = g.index; for (let i = 0; i < I.count; i += 3) { const t = [I.getX(i), I.getX(i + 1), I.getX(i + 2)]; if (keep && !t.every((k) => keep(P.getX(k), P.getY(k), P.getZ(k)))) continue; this.i.push(...t.map((k) => o + k)); } g.dispose(); }
   /** Any small geometry, for what they hold; uv kept where it is printed. */
   put(g, wear, joint) { const P = g.attributes.position, N = g.attributes.normal, U = g.attributes.uv, o = this.p.length / 3; for (let i = 0; i < P.count; i++) { this.p.push(P.getX(i), P.getY(i), P.getZ(i)); this.n.push(N.getX(i), N.getY(i), N.getZ(i)); this.b.push(wear, joint, U ? U.getX(i) : .5); this.u.push(U ? U.getX(i) : 0, U ? U.getY(i) : 0); } if (g.index) for (const i of g.index.array) this.i.push(o + i); else for (let i = 0; i < P.count; i++) this.i.push(o + i); g.dispose(); }
   geo(uv = false) { const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(this.n, 3)); g.setAttribute('aB', new THREE.Float32BufferAttribute(this.b, 3)); if (uv) g.setAttribute('uv', new THREE.Float32BufferAttribute(this.u, 2)); g.setIndex(this.i); return g; } }
 
-const AX = .205;      // (the arms hang straight down here; the card bends them)
+const AX = FB.ax;      // (the arms hang straight down here; the card bends them) ([riders and fans] .19: the body's own shoulders; the tubes' were at .205)
 function arms(F, { sleeve = 0, skin = 0, cuff = 1, wear = 1, fat = 1, glove = 0 }) {
   for (const s of [-1, 1]) {
     // one skin from the shoulder to the wrist: the shader bends it at the elbow and lets its top go with the body (no ball joints)
@@ -94,33 +98,36 @@ function hat(F, k) {
 }
 /** Eight who may stand anywhere (from LOCALS on: dressed as people are here, one kind for each of the country's outfits, fan-dress.js); cold: dressed for snow; 'mild': a cool evening (long sleeves and trousers, no scarf, gloves or woollen hat). */
 export const KINDS = 8, LOCALS = 8;
+// [riders and fans, 1 Jan 2027] the hair is the scalp's own zones now (fan-bodies.js: hairTop above the hat's line, hairSide below it), so nothing of the skull comes through it; a hat gives
+// the top its own colour, and only what stands off the head (a brim, a bun, a fringe) is still made here.
+const HAT_TOP = { bowler: 14, wide: 13, straw: 13, bush: 17, felt: 18, beret: 14, flat: 17, wool: 16, boater: 13, cowboy: 17, fez: 16, kufi: 15, scarf: 16, headtie: 16, chullo: 16 };
+const hairOf = (kind, own, snow) => (own ? [[HAT_TOP[own.hat] || 3, 1], [own.hat === 'scarf' ? 16 : 3, 1]] : snow || kind === 0 || kind === 2 ? [[7, 1], [3, 1]] : kind === 5 ? [[0, 0], [3, 1]] : kind === 7 ? [[19, 1], [19, 1]] : [[3, 1], [3, 1]]);
 export function person(kind, q, wear = false, far = false, local = { hat: 'straw' }) {
   const own = kind >= LOCALS ? local : null, long = own?.long, mild = wear === 'mild', cold = !!wear, snow = cold && !mild, F = new Figure(q, far), W = kind === 1 || kind === 4 || kind === 6 || (own && (['skirt', 'cloth', 'dirndl', 'tunic'].includes(long) || ['scarf', 'headtie', 'bun'].includes(own.hat))), skirt = kind === 1, stout = kind === 5, vest = kind === 7, tw = long === 'robe' || long === 'tunic' || long === 'dirndl' ? 20 : 1;      // (20: a plain cloth, 21: a woven one)
-  legs(F, long === 'braces' && !cold ? 1 : cold ? 2 : skirt || ['skirt', 'cloth', 'dirndl'].includes(long) ? 0 : [2, 4, 5, 6, 7].includes(kind) || own ? 2 : 1, { fat: stout ? 1.12 : W ? .94 : 1, wear: long === 'braces' ? 17 : 2 }); if (!skirt && !far) hips(F, long === 'braces' ? 17 : 2);
+  // [riders and fans, 1 Jan 2027] the body itself: one of three (fan-bodies.js), dressed by zones. Skirts, cloaks, hats and hair are still made here, over it.
+  const legsKind = long === 'braces' && !cold ? 1 : cold ? 2 : skirt || ['skirt', 'cloth', 'dirndl'].includes(long) ? 0 : [2, 4, 5, 6, 7].includes(kind) || own ? 2 : 1, legsWear = long === 'braces' ? 17 : 2, sleeves = cold || vest || kind === 6 || long === 'robe' || long === 'tunic', glove = snow ? 5 : 0;
+  putBody(F, stout ? 'stout' : W ? 'woman' : 'man', q && !far ? 'near' : 'light', { head: [0, 0], neck: [0, 0], torso: [vest ? 2 : tw, 1], armUp: [tw, 1], armLow: sleeves ? [tw, 1] : [0, 0], hand: [glove, glove ? 1 : 0], hip: [legsWear, 1], legLow: legsKind === 2 ? [legsWear, 1] : [0, 0], foot: [4, 1], hairTop: hairOf(kind, own, snow)[0], hairSide: hairOf(kind, own, snow)[1] }, { sleeve: sleeves ? FB.hem.wrist : FB.hem.sleeve }); F.fit = true;
   if (skirt) F.loft([[0, .57, 0, .222, .196], [0, .565, 0, .240, .212], [0, .70, 0, .210, .180], [0, .84, 0, .162, .124], [0, .92, 0, .134, .098]], 2, 0);
-  const B = BODY[stout ? 'stout' : W ? 'woman' : 'man']; F.loft([[0, .875, stout ? .012 : 0, B[0][3] - .02, .100], ...(vest ? B.map(([x, y, z, a, b]) => [x, y, z, a * 1.045 + .004, b * 1.05 + .006]) : B)], vest ? 2 : tw, 0, q ? 16 : null);
-  arms(F, { sleeve: cold || vest || kind === 6 || long === 'robe' || long === 'tunic' ? 2 : 1, wear: tw, fat: W ? .88 : stout ? 1.10 : 1, glove: snow ? 5 : 0 }); head(F, { shades: kind === 0 && !snow });
   if (kind === 6 && !far) { F.loft([[0, 1.455, -.016, .118, .096], [0, 1.495, -.024, .108, .098], [0, 1.520, -.034, .092, .088], [0, 1.512, -.032, .076, .070]], 1, 0, 14); F.ball(0, 1.470, -.100, .092, .062, .046, 1, 0); }      // (a hood lying on her back)
   if (own) {
     if (long === 'poncho') F.loft([[0, .865, .010, .285, .235], [0, .860, .010, .300, .250], [0, 1.02, .008, .282, .220], [0, 1.20, .004, .262, .186], [0, 1.36, 0, .226, .146], [0, 1.44, -.006, .164, .108], [0, 1.488, -.012, .082, .076]], 21, 0, 18);
     else if (long === 'braces') { for (const e of [-1, 1]) { F.loft([[.080 * e, .92, .122, .015, .007], [.084 * e, 1.05, .114, .015, .007], [.090 * e, 1.24, .122, .015, .007], [.092 * e, 1.37, .108, .015, .008], [.090 * e, 1.452, .062, .015, .012]], 17, 0, 6); F.loft([[.070 * e, .92, -.120, .015, .007], [.078 * e, 1.08, -.106, .015, .007], [.088 * e, 1.26, -.112, .015, .007], [.092 * e, 1.40, -.100, .015, .008], [.090 * e, 1.455, -.055, .015, .012]], 17, 0, 6); } F.loft([[0, 1.18, .124, .088, .006], [0, 1.215, .126, .088, .006]], 17, 0, 6); }
     else if (long === 'dirndl') { F.loft([[0, .46, 0, .262, .236], [0, .455, 0, .276, .250], [0, .64, 0, .236, .206], [0, .82, 0, .188, .152], [0, .93, .002, .168, .132], [0, 1.03, .003, .137, .110], [0, 1.13, .009, .146, .116], [0, 1.25, .021, .168, .136], [0, 1.27, .020, .150, .110]], 16, 0, q ? 18 : null); F.loft([[0, .52, .160, .130, .100], [0, .70, .124, .112, .100], [0, .84, .066, .092, .100], [0, .94, .038, .080, .106], [0, 1.02, .020, .072, .104]], 15, 0, q ? 14 : null); }
-    else if (long === 'tunic') F.loft([[0, .40, 0, .200, .150], [0, .62, .004, .186, .150], [0, .84, .004, .180, .134], [0, .95, .002, .156, .118], [0, 1.03, .002, .130, .100]], 20, 0);
+    else if (long === 'tunic') F.loft([[0, .40, 0, .208, .172], [0, .62, .004, .196, .170], [0, .84, .004, .190, .158], [0, .95, .002, .168, .140], [0, 1.03, .002, .142, .118]], 20, 0);      // ([riders and fans] deeper: the body's own hips came through it)
     else if (long) F.loft(long === 'cloth' ? [[0, .42, 0, .200, .176], [0, .62, 0, .192, .164], [0, .80, 0, .186, .150], [0, .95, .004, .178, .146], [0, 1.10, .012, .172, .144], [0, 1.24, .022, .186, .152], [0, 1.33, .014, .196, .146], [0, 1.345, .010, .178, .120]] : [[0, long === 'robe' ? .16 : .34, 0, .215, .190], [0, .60, .015, .208, .192], [0, .90, .004, .180, .142], [0, 1.02, 0, .150, .112]], long === 'skirt' ? 2 : long === 'cloth' ? 16 : 20, 0, q ? 16 : null);
-    F.ball(0, HY + .004, -.020, .1125, .120, .112, 3, 3, (x, y, z) => z < (Math.abs(x) > .78 && y > -.35 ? .46 : .24) - Math.max(0, .3 - y) * .5 && y > -.62, q ? [22, 15] : null); if (own.hat === 'bun') F.ball(0, HY + .024, -.010, .1125, .118, .124, 3, 3, (x, y, z) => y > .42 - Math.max(0, -z) * 1.5 || z < -.1, q ? [20, 14] : null); hat(F, own.hat); return F.geo(); }
-  if (snow) F.ball(0, 1.525, .004, .094, .048, .092, 7, 0);
+    hat(F, own.hat); return F.geo(); }
+  if (snow) F.ball(0, FB.face.pivot[1] - .055, FB.face.pivot[2] - .012, .082, .046, .084, 7, 0);      // (a scarf)
   if (kind === 0 && !snow) { F.ball(0, HY + .008, .010, .108, .029, .112, 5, 3, (x, y, z) => z > .12); }                                                 // sunglasses
-  if (snow) { F.ball(0, HY + .030, -.002, .113, .120, .124, 7, 3, (x, y) => y > -.02, q ? [20, 12] : null); F.ball(0, HY + .160, -.004, .036, .034, .036, 6, 3); F.ball(0, HY - .015, -.030, .107, .100, .098, 3, 3, (x, y, z) => z < .1 && y < .5); return F.geo(); }
-  if (kind === 0 || kind === 2) {      // a cap; a sun hat
-    F.ball(0, HY + .030, -.002, .1115, .118, .124, 7, 3, (x, y) => y > -.02, q ? [20, 12] : null); F.ball(0, HY - .015, -.028, .105, .100, .098, 3, 3, (x, y, z) => z < .1 && y < .5);
-    if (kind === 0) F.ball(0, HY + .036, .142, .080, .011, .082, 7, 3); else F.ball(0, HY + .034, 0, .198, .011, .208, 7, 3, null, q ? [28, 6] : [10, 4]); return F.geo(); }
-  if (stout) { F.ball(0, HY + .014, -.012, .1035, .112, .117, 3, 3, (x, y, z) => z < -.05 && y < .72 || Math.abs(x) > .86 && y < .5, q ? [18, 13] : null); F.ball(0, HY - .074, .034, .080, .062, .086, 3, 3, (x, y, z) => y < .10 && z > -.25, q ? [16, 11] : null); return F.geo(); }      // (thin on top, a beard)
-  if (kind === 7) { F.ball(0, HY + .020, -.014, .1085, .114, .119, 19, 3, (x, y, z) => (z < -.1 && y < .80) || (Math.abs(x) > .72 && y < .62 && y > -.3) || y > .80, q ? [20, 14] : null); F.ball(0, HY - .040, .116, .036, .011, .014, 19, 3, null, q ? [10, 6] : null); return F.geo(); }      // (grey, a moustache)
-  if (kind === 6) { F.ball(0, HY + .020, -.012, .1175, .122, .127, 3, 3, (x, y, z) => y > .45 - Math.max(0, -z) * 1.5 || z < .10 - Math.max(0, .1 - Math.abs(x)) * .5, q ? [20, 14] : null); F.loft([[0, HY + .01, -.030, .116, .098], [0, HY - .07, -.036, .120, .096], [0, HY - .105, -.038, .108, .086]], 3, 3, q ? 16 : null); F.ball(-.030, HY + .078, .056, .078, .044, .056, 3, 3, null, q ? [14, 9] : null); return F.geo(); }      // (a bob)
-  F.ball(0, HY + .024, -.010, .1125, .118, .124, 3, 3, (x, y, z) => y > .42 - Math.max(0, -z) * 1.5 || z < -.1, q ? [20, 14] : null); F.ball(.024, HY + .083, .050, .080, .046, .060, 3, 3, null, q ? [14, 9] : null);
-  if (kind === 3 && q) for (const [x, y, z, r] of [[-.045, .100, .058, .038], [.0, .122, .010, .046], [-.055, .098, -.030, .042], [.058, .094, -.020, .044]]) F.ball(x, HY + y, z, r, r * .7, r, 3, 3, null, [9, 6]);      // (tousled)
-  if (kind === 1) F.loft([[0, HY + .03, -.066, .092, .062], [0, HY - .07, -.082, .104, .056], [0, HY - .18, -.094, .100, .046], [0, HY - .27, -.094, .078, .032], [0, HY - .31, -.090, .030, .014]], 3, 3);
-  if (kind === 4) { F.ball(0, HY + .050, -.124, .026, .024, .024, 7, 3); F.loft([[0, HY + .055, -.132, .022, .022], [0, HY - .02, -.168, .040, .034], [0, HY - .12, -.160, .034, .028], [0, HY - .20, -.142, .010, .008]], 3, 3); }      // (a ponytail)
+  const E = FB.face.eyeY, TOP = FB.face.top, MID = (FB.face.back + FB.face.brow) / 2; F.fit = false;      // (from here on in the head's own measures)
+  if (snow) { F.ball(0, TOP + .030, MID - .01, .036, .034, .036, 6, 3); return F.geo(); }      // (the bobble of a woolly hat)
+  if (kind === 0) { F.ball(0, E + .060, FB.face.brow + .040, .074, .009, .070, 7, 3); return F.geo(); }      // a cap's peak
+  if (kind === 2) { F.ball(0, E + .064, MID, .190, .010, .215, 7, 3, null, q ? [28, 6] : [10, 4]); return F.geo(); }      // a sun hat's brim
+  if (stout) { F.ball(0, FB.face.mouthY - .030, FB.face.mouthZ - .052, .070, .058, .070, 3, 3, (x, y, z) => y < .25 && z > -.2, q ? [16, 11] : null); return F.geo(); }      // (thin on top, a beard)
+  if (kind === 7) { F.ball(0, FB.face.mouthY + .017, FB.face.mouthZ + .004, .034, .009, .012, 19, 3, null, q ? [10, 6] : null); return F.geo(); }      // (grey, a moustache)
+  if (kind === 6) { F.ball(0, E - .022, MID - .022, .103, .105, .128, 3, 3, (x, y, z) => z < .18 && y < .55, q ? [20, 14] : null); return F.geo(); }      // (a bob: round the back of the head, down to the jaw)
+  if (kind === 3 && q) for (const [x, y, z, r] of [[-.040, -.010, .050, .040], [.0, .004, .0, .050], [-.050, -.012, -.050, .044], [.052, -.014, -.030, .046]]) F.ball(x, TOP + y, MID + z, r, r * .6, r, 3, 3, null, [9, 6]);      // (tousled)
+  if (kind === 1) F.loft([[0, E + .03, FB.face.back + .030, .088, .050], [0, E - .07, FB.face.back + .010, .100, .050], [0, E - .18, FB.face.back - .004, .096, .044], [0, E - .27, FB.face.back - .004, .074, .030], [0, E - .31, FB.face.back, .030, .014]], 3, 3);      // (long, down her back)
+  if (kind === 4) { F.ball(0, E + .060, FB.face.back - .012, .026, .024, .024, 7, 3); F.loft([[0, E + .065, FB.face.back - .018, .022, .022], [0, E - .01, FB.face.back - .052, .040, .034], [0, E - .11, FB.face.back - .046, .034, .028], [0, E - .19, FB.face.back - .030, .010, .008]], 3, 3); }      // (a ponytail)
   return F.geo();
 }
 /** One or two on a route, by the country (fan-dress.js): a dinosaur, a cow, a banana, a bear, a polar bear, a cockerel. Colours: aC the skin of it, aD its belly or muzzle. */
@@ -157,6 +164,8 @@ export function thing(k) {
 // ---------- how they move
 /** uBeat: the crowd's own clock, a little faster when it is loud. (Never multiply the time by something that changes: ten minutes into a ride a small change of pace made them shake thirty times a second.) uFan: the way he rides (x, z), how loud, whether that way is known; uAns: what they answer (1 a wave, 2 arms up) and how much of it now. */
 export const FAN = { uFan: { value: new THREE.Vector4(0, 1, .95, 0) }, uAns: { value: new THREE.Vector2(0, 0) }, uBeat: { value: 0 } };
+// ([riders and fans] the neck's pivot, the mouth and the cheeks, where MakeHuman's head has them: fan-bodies.js)
+const HPIV = `vec3(0., ${(FB.face.pivot[1] - .03).toFixed(3)}, ${(FB.face.pivot[2] - .006).toFixed(3)})`, MOUTH_Y = FB.face.mouthY.toFixed(4), MOUTH_W = (FB.face.mouthW * 1.30).toFixed(4), FACE_Z = (FB.face.eyeZ - .075).toFixed(3), CHEEK = `vec2(abs(vR.x) - ${(FB.face.eyeX * 1.8).toFixed(3)}, vR.y - ${(FB.face.eyeY - .045).toFixed(3)})`, EYE_Y = FB.face.eyeY.toFixed(4), EYE_X = FB.face.eyeX.toFixed(4);
 const POSE = /* glsl */`
 attribute vec3 aB; attribute vec4 aP, aQ; attribute vec4 aC, aD; attribute float aE; varying vec3 vB, vC1, vC2; varying vec4 vQ; varying vec3 vO, vR; varying float vHot; flat varying float vKid; uniform vec4 uFan; uniform vec2 uAns; uniform float uBeat;
 vec3 rx(vec3 p, float a){ float c = cos(a), s = sin(a); return vec3(p.x, c * p.y - s * p.z, s * p.y + c * p.z); }
@@ -182,7 +191,7 @@ void pose(inout vec3 p, inout vec3 n){
   if (aj == 1. || aj == 2. || aj == 7.) {
     bool R = s < 0.; vec3 A, P1 = vec3(s, -.35, -.35), T0, P0 = vec3(s * .5, 0., -1.), C, E1 = vec3(s, -.9, -.1); float curl = .25, c0 = .45, tw = 0., k;
     // at rest: hanging, on the hips, folded, or a slow applause
-    if (r3 < .40) T0 = vec3(.232 * s, .862, .045 + .02 * sin(t * 1.1 + s)); else if (r3 < .58) { T0 = vec3(.172 * s, .985, .050); P0 = vec3(s, .1, -.5); c0 = 1.2; } else if (r3 < .76) { T0 = vec3(-.085 * s, 1.155 + (R ? .03 : 0.), R ? .185 : .215); P0 = vec3(s, -1., .1); c0 = .3; } else { k = .5 + .5 * cos(t * 9.); T0 = vec3((.030 + .075 * k) * s, 1.13, .29); P0 = E1; c0 = .1; }
+    if (r3 < .40) T0 = vec3(${(AX + .024).toFixed(3)} * s, .862, .045 + .02 * sin(t * 1.1 + s)); else if (r3 < .58) { T0 = vec3(.172 * s, .985, .050); P0 = vec3(s, .1, -.5); c0 = 1.2; } else if (r3 < .76) { T0 = vec3(-.085 * s, 1.155 + (R ? .03 : 0.), R ? .185 : .215); P0 = vec3(s, -1., .1); c0 = .3; } else { k = .5 + .5 * cos(t * 9.); T0 = vec3((.030 + .075 * k) * s, 1.13, .29); P0 = E1; c0 = .1; }
     k = pow(.5 + .5 * cos(t * (11. + 3. * r2)), .7); C = vec3((.026 + .100 * k) * s, 1.20 + .05 * r1, .315); A = C;
     if (md == 0.) { A.y += .06; P1 = E1; curl = .05; }
     else if (md == 1.) { A = vec3((.30 + .07 * b2) * s, 1.86 + .06 * b, .05); P1 = vec3(s, -.1, -.3); curl = r2 > .5 ? 1.5 : .05; }
@@ -212,7 +221,7 @@ void pose(inout vec3 p, inout vec3 n){
   }
   // ---- everyone his own build: a belly, a narrow waist, square or round shoulders (nothing more to draw); children have bigger heads
   if (aj == 0. && (aB.x == 1. || aB.x == 2. || (aB.x > 12.5 && aB.x < 21.)) && p.y > .80 && p.y < 1.5) { float q = fract(seed * 17.3), by = (p.y - 1.03) / .15, belly = (smoothstep(.45, 1., q) * .060 - smoothstep(.35, 0., q) * .012) * exp(-by * by); p.z += belly * smoothstep(-.02, .09, p.z); p.x *= 1. + belly * .9 + (fract(seed * 29.1) - .5) * .09 * smoothstep(1.12, .95, p.y); }
-  if (aP.w < .85 && aj == 3.) p = vec3(0., 1.545, 0.) + (p - vec3(0., 1.545, 0.)) * 1.20;
+  if (aP.w < .85 && aj == 3.) p = ${HPIV} + (p - ${HPIV}) * 1.20;
   // ---- legs: knees bent under a leap, running, or astride somebody's shoulders
   float th = dip, kn = dip * 2.05, down = .42 * (1. - cos(th)) + .42 * (1. - cos(kn - th));
   if (run > .5) { float q = aE * 2.3 + (J < 0. ? 3.14159 : 0.), c = sin(q); th = .30 + .62 * c; kn = .45 + .75 * max(0., cos(q + .5)); down = .055 + .035 * cos(q * 2.); hop = 0.; }
@@ -224,7 +233,7 @@ void pose(inout vec3 p, inout vec3 n){
   if (aj == 8.) { float v = clamp((1.43 - p.y) / .86, 0., 1.); p.z -= v * (.05 + .10 * e + .05 * sin(t * 5. + p.x * 7. + v * 3.) + run * .35); p.x += v * .04 * sin(t * 3.1); }
   if (aB.x == 9. && aj == 2.) { float v = clamp((-p.x) * 0. + aB.z, 0., 1.); p += (vec3(0., -.05, 0.) + vec3(.03, .02, .07) * sin(t * 7. - v * 5.)) * v * v; }      // (a flag in his hand flies out)
   // the head: to him, thrown back to shout, nodding with it
-  if (aj == 3.) { vec3 H = vec3(0., 1.530, -.01); float nod = .06 * b * e - (md == 6. ? .20 : md == 1. ? .10 : .02) * e + (md == 3. ? .06 : 0.); p = H + ry(rx(rz(p - H, .05 * sin(t * 2.3) * (.3 + e)), nod), want * .55); n = ry(rx(n, nod), want * .55); }
+  if (aj == 3.) { vec3 H = ${HPIV}; float nod = .06 * b * e - (md == 6. ? .20 : md == 1. ? .10 : .02) * e + (md == 3. ? .06 : 0.); p = H + ry(rx(rz(p - H, .05 * sin(t * 2.3) * (.3 + e)), nod), want * .55); n = ry(rx(n, nod), want * .55); }
   // the body: weight from foot to foot, leaning out to see him come, over the boards
   float sway = mix(.016 * sin(t * 1.2), .036 * sin(tb * w * .5), e), lean = (md == 4. ? .20 : .015) + .10 * see * (1. - e) + (md == 16. ? .16 * smoothstep(18., 8., d) : 0.) + run * .24 + (md == 6. ? .07 * e : 0.);
   if (p.y > .86) { float v = p.y - .86; p.x += sway * v; p.z += lean * v; }
@@ -246,7 +255,7 @@ void cardPose(out float e, out float want, out float hop){
 }`;
 // [fans cost, 1 Jan 2027] (a review of our own: 920 people along 140 m were 1.2 million triangles in 51 drawings, a man of 20 pixels a thousand of them.) The whole figure for the front row within
 // NEAR_M and the rows behind it within BACK_M; the light figure (300 to 450 triangles) from there to CARD_M; beyond it a card of two triangles (fan-cards.js), all of them one drawing. Shadows of their own within SHADE_M.
-export const NEAR_M = 24, BACK_M = 14, CARD_M = 60, SHADE_M = 20;
+export const NEAR_M = 21, BACK_M = 12, CARD_M = 60, SHADE_M = 20;
 const REAL_M = 30, THING_M = 120;
 /** (the figures of the pavements' own kind, close by where a route has them, R.real: what they do instead) */
 const CLIPS = { [DO.clap]: 'clap', [DO.jump]: 'cheer', [DO.wave]: 'wave', [DO.film]: 'photo', [DO.bang]: 'cheer', [DO.fist]: 'cheer', [DO.shout]: 'cheer', [DO.over]: 'clap', [DO.point]: 'wave', [DO.calm]: 'chat', [DO.hand]: 'wave', [DO.mateL]: 'cheer', [DO.mateR]: 'cheer' };
@@ -319,9 +328,11 @@ export function makeFans(land, course, R, { place, sheet }) {
       if (w == 1. || w == 2.) { vec4 fo = texture2D(uNoise, vR.xy * vec2(.9, .45) + s * 7. + vR.z * .5); alb *= .86 + .28 * fo.r; }
       if (w == 16. && vR.y < 1.42 && abs(vB.y) < .5) { float a = atan(vR.x, vR.z) * 5., z = abs(fract(a) - .5); alb = s3 < .5 ? mix(alb, alb * .45 + vec3(.05), step(.5, fract(vR.y * 7. + z))) : mix(alb, vec3(.72, .66, .52), smoothstep(.22, .17, length(vec2(z, fract(vR.y * 9.) - .5)))); if (abs(vR.y - .47) < .025) alb = mix(alb, vec3(.72, .66, .52), .8); }      // (a printed cloth)
       if (w == 21.) { float q = fract(vR.y * 5.5 + .1); alb = q < .10 || (q > .62 && q < .70) ? c2 : q > .30 && q < .44 ? mix(vC1, c2, step(.5, fract(atan(vR.x, vR.z) * 7. + vR.y * 30.))) : vC1 * .92; }
-      rough = w == 0. ? .52 : w == 5. ? .12 : w == 3. ? .45 : .82; if (w == 0. && vB.y > 2.5 && vB.y < 3.5 && vR.z > .03) { float ch = smoothstep(.034, .0, length(vec2(abs(vR.x) - .058, vR.y - 1.627))); alb = mix(alb, alb * vec3(1.2, .70, .64), ch * .6);
-        // the mouth: a smile, open as he shouts
-        float op = vHot, lx = abs(vR.x) / mix(.036, .031, op), top = 1.601 + .009 * lx * lx * (1. - .6 * op), bot = 1.601 - (.015 + .037 * op) * sqrt(max(0., 1. - lx * lx)), aa = fwidth(vR.y) + .0006; float m = step(lx, 1.) * smoothstep(-aa, aa, top - vR.y) * smoothstep(-aa, aa, vR.y - bot + .0015); vec3 lip = mix(vec3(.17, .018, .02), vec3(.86, .85, .82), smoothstep(top - .0085 - aa, top - .0085 + aa, vR.y) * step(lx, .86)); lip = mix(lip, vec3(.55, .12, .13), op * smoothstep(bot + .016 + aa, bot + .010, vR.y)); alb = mix(alb, lip, m); }`}
+      rough = w == 0. ? .52 : w == 5. ? .12 : w == 3. ? .45 : .82; if (w == 0. && vB.y > 2.5 && vB.y < 3.5 && vR.z > ${FACE_Z}) { float ch = smoothstep(.030, .0, length(${CHEEK})); alb = mix(alb, alb * vec3(1.16, .76, .70), ch * .40);
+        // [riders and fans, 1 Jan 2027] on a face with features of its own: the brows in the hair's colour, the lips a shade deeper, and the mouth open, dark, as he shouts (it was a painted smile from ear to ear)
+        float ax2 = abs(vR.x) - ${EYE_X}, br = smoothstep(.0045, .0020, abs(vR.y - (${EYE_Y} + .0285 - 6. * ax2 * ax2))) * smoothstep(-.026, -.020, ax2) * smoothstep(.032, .024, ax2); alb = mix(alb, hair * .8, br * .85);
+        float op = vHot, lx = abs(vR.x) / ${MOUTH_W}, aa = fwidth(vR.y) + .0006, arc = sqrt(max(0., 1. - lx * lx)), lipsM = step(lx, 1.) * smoothstep(.0095 * arc + aa, .0095 * arc - aa, abs(vR.y - ${MOUTH_Y})); alb = mix(alb, alb * vec3(.80, .56, .56), lipsM * .8);
+        float gap = (.0012 + .017 * op) * sqrt(max(0., 1. - lx * lx / .72)), open = step(lx, .85) * smoothstep(gap + aa, gap - aa, abs(vR.y - (${MOUTH_Y} - .003 - .006 * op))); alb = mix(alb, mix(vec3(.10, .018, .02), vec3(.80, .79, .75), step(.35, op) * smoothstep(-.002, .003, vR.y - (${MOUTH_Y} - .003 - .006 * op) - gap * .45)), open); }`}
       ao = mix(.45, 1., smoothstep(0., .9, vO.y)) * (w == 0. && vB.y < .5 && vR.y > 1.4 ? .7 : 1.); float e = 1. - max(dot(nW, normalize(uCam - vW)), 0.); alb *= 1. + .55 * e * e; ${print ? '' : 'thru = w == 0. ? vec3(.10, .02, .012) : vec3(0.);'} }` }); };
   const M = mat(false), D = mat(true), group = new THREE.Group(), pools = [], ghost = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false, depthTest: false }); ghost.onBeforeCompile = (sh) => { sh.vertexShader = 'void main(){ gl_Position = vec4(2., 2., 2., 1.); }'; }; group.name = 'Spectators';
   const add = (g, cap, name, material, cast = false) => { const A = [['aP', 4], ['aQ', 4], ['aC', 4], ['aD', 4], ['aE', 1]].map(([n, w]) => { const b = new THREE.InstancedBufferAttribute(new Float32Array(cap * w), w); b.setUsage(THREE.DynamicDrawUsage); g.setAttribute(n, b); return b; }), m = new THREE.Mesh(g, cast ? ghost : material); m.frustumCulled = false; m.receiveShadow = true; m.castShadow = cast; m.customDepthMaterial = D; m.name = name; g.instanceCount = 0; group.add(m); const pool = { g, m, A, cap, n: 0, cast }; if (cast) { m.onBeforeShadow = () => { g.instanceCount = pool.n; }; m.onAfterShadow = () => { g.instanceCount = 0; }; } pools.push(pool); return pool; };
