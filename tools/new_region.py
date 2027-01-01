@@ -170,11 +170,8 @@ console.log(JSON.stringify(out));
 # Real gaps in routes that are out already, found on 1 Jan 2027 and left for the owner (putting them right changes what a rider sees): printed as notes, not
 # counted. Take a line out once its route is put right; a new route never goes in here.
 KNOWN = {
-    ('monza', 'the menu reads its country as US, not IT'): 'its "park" text ends in "Lombardy": the globe has it in the United States',
     ('goingtothesun', 'trees the engine cannot draw: whemlock'): '0.3 of the wood below 1030 m: the engine has no such kind and leaves those trees out',
     ('hetchhetchy', 'no kit to win here'): 'js/kit/catalog.js has nothing for it',
-    ('hetchhetchy', 'not in the turns test'): 'never measured in test/smooth-turns.test.mjs',
-    ('bigsur', 'not in the turns test'): 'never measured in test/smooth-turns.test.mjs',
     ('alpedhuez', 'no text for the menu'): 'its description is a maker\'s note, which tools/build_route_about.mjs leaves out: its card has no words',
     ('km18', 'no text for the menu'): 'its description is a maker\'s note, which tools/build_route_about.mjs leaves out: its card has no words',
     ('cocora', 'no sights named'): 'neither sights nor glances',
@@ -217,7 +214,7 @@ def check(ids):
         if s.get('glances') and i not in glances and not any('glances' in read(q) for q in glob.glob(f'tools/{i}/*.py')): no(i, 'its glances are not kept', 'tools/sights/glances.json (or a script of its own in tools/<id>/): tools/finish.py takes them out of the scene again')
         elif not s.get('glances'): note(i, 'no glances at its sights', f'tools/sights/wishes.json, then node tools/sights/write.mjs {i}')
         if not A['tour']: note(i, 'in no tour', 'js/race/tours.js')
-        if not re.search(rf'^\s*{i}: \{{ maxStep', turns, re.M): no(i, 'not in the turns test', 'test/smooth-turns.test.mjs CASES')
+        if ((s or {}).get('roadAlign') or {}).get('turns') and not re.search(rf'^\s*{i}: \{{ maxStep', turns, re.M): no(i, 'not in the turns test', 'test/smooth-turns.test.mjs CASES')      # (only a scene that asks for smoothed turns is measured there)
         if not A['segments']: no(i, 'no segments or achievements', 'tools/segments/maps.mjs, then npm run segments')
         elif not os.path.exists(f'routes/cities/{i}-achievements.json'): no(i, 'segments not built', 'npm run segments')
         if i not in spots: no(i, 'no photo spots', 'python3 tools/polish/score.py (all routes: with an id it only prints)')

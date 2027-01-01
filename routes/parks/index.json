@@ -908,7 +908,7 @@
   {
     "id": "monza",
     "name": "Monza",
-    "park": "Curva Grande → Lesmo → the Parabolica → the north banking → the south banking, Monza park, Lombardy",
+    "park": "Curva Grande → Lesmo → the Parabolica → the north banking → the south banking, Monza park, Lombardy, Italy",
     "km": 9.9,
     "climbM": 23,
     "file": "routes/parks/monza.gpx",
