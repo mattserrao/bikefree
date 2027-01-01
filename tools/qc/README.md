@@ -5,7 +5,8 @@ It writes `out/qc/<id>/summary.md`, one text file per check, and `strip.jpg` (a 
 
 | Tool | What it does |
 |---|---|
-| `route.py` | Runs lint and course QC, placement, the ride check, built-in people, houses, trees over the road, roofs, the photo strip (and clipping and phone memory when asked). |
+| `route.py` | Runs lint and course QC, placement, street things in the lane, the ride check, built-in people, houses, trees over the road, roofs, the photo strip (and clipping and phone memory when asked). |
+| `../polish/lane_check.py` | Does anything of a street kit or a road kit stand in the ridden lane? `route.py` runs it with `--full` on routes that have `street` or `roadKit`. |
 | `roof_check.py` | Can a rider see into a building? Rays come in from outside on 16 bearings and 6 slopes (35° down to 40° up). A ray that first meets the back of a face above the walls' top has found a gap: a slot between roof and wall, a ridge whose two slopes don't meet, an eave with no underside. `npm run qc:roofs -- <kit.json> [names] [--pic out.jpg]`. Over 0.4 % of rays is a fail. |
 | `two_sided.py` | Gives a back to every face a rider can see from behind (an awning seen from below, a flag from behind, the inside of a roof through a slot). The game draws models one-sided, so without a back the sky shows through. The writers call it themselves (`town.pack`, `homelib` through it, `kitlib.export`). `npm run qc:backs -- <kit.json> [--dry]`. Rocks, plants, animals and vehicles are left out. |
 | `view_model.py` | Pictures of one model at its three levels, from a rider's eye, without a browser. |

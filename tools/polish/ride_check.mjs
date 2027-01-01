@@ -1,5 +1,5 @@
 // What a rider would miss, found without a photo. [region toolbox, 18 Dec 2026]
-//   node tools/polish/ride_check.mjs chalten [paine …] [--json out.json] [--brief]
+//   node tools/polish/ride_check.mjs chalten [paine …] [--json out.json] [--brief] [--full]
 //
 // The faults that came back in nearly every round of the 16 polished routes, measured from the scene alone (a few seconds a route):
 //   sights   the place's great sights (scene "sights"): how large, how clear and how long they stand in the rider's view, the land, houses and planted trees in between counted
@@ -9,6 +9,9 @@
 //   chapters the longest stretch where nothing changes: the same things, the same openness, the same ground
 //   paving   paved ground that runs far out from the road with nothing standing on it
 //   loose    houses that stand alone in the grass along a town street: no wall, hedge, fence, paving or car between them and the road
+// --full [toolbox review, 1 Jan 2027]: also, on every route and with no marker of its own: a street kit's and a road kit's things (by metre, by "xz" and by "ll"), old streets' houses (oldTown), the houses, farms and yards of "homes" where the game sets
+//   them, terraceWalls, sculptedRock; and as something that changes, never as something of size: herds (herdSpots, herdRun, herdCrossing, stampede, cattleDrove) and groups of roadsidePeople. Without it these count only on the routes whose marker
+//   stands in the lines below, so that older routes keep their numbers: a new route needs no marker. Not counted even so: street.every / fences / zones / cars (they depend on the avenue), cityBlocks infill, hillHomes (far lights).
 // Every line is a fault with its metre. Judge it: a desert may be empty. Limits are set so that the polished routes pass and their old versions fail (see README).
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -45,9 +48,48 @@ function kitParts(file) {
   }
   kitCache.set(file, out); return out;
 }
+/** (--full) The same for every street kit, also those that keep their points whole ("p"). */
+const sizeCache = new Map();
+function kitSizes(file) {
+  if (!sizeCache.has(file)) { const out = new Map(kitParts(file)); if (existsSync(file)) for (const [n, a] of Object.entries(JSON.parse(readFileSync(file)).assets || {})) { const L = Array.isArray(a) ? a[0] : null; if (!L?.p || out.has(n)) continue; const b = Buffer.from(L.p, 'base64'), lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9]; for (let i = 0; i < L.n * 4; i++) { const k = i % 4; if (k > 2) continue; const v = b.readInt16LE(i * 2) / L.s; lo[k] = Math.min(lo[k], v); hi[k] = Math.max(hi[k], v); } out.set(n, { h: hi[1], w: Math.max(hi[0] - lo[0], hi[2] - lo[2]) }); } sizeCache.set(file, out); }
+  return sizeCache.get(file);
+}
+let town = null;
+/** (--full) the game's own plans of old streets and of homes: once, before rideCheck(id, { full: true }) */
+export async function loadFull() { town ||= { ...(await import(R + 'js/world/toolbox/city/old-town.js')), ...(await import(R + 'js/world/toolbox/city/homes.js')), M: (await import(R + 'js/world/toolbox/city/home-models.js')).HOME_MODELS }; }
 const hsl = (h) => { const [r, g, b] = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255), mx = Math.max(r, g, b), mn = Math.min(r, g, b); const hue = mx === mn ? 0 : mx === r ? ((g - b) / (mx - mn) * 60 + 360) % 360 : mx === g ? 120 + (b - r) / (mx - mn) * 60 : 240 + (r - g) / (mx - mn) * 60; return { hue, sat: mx ? (mx - mn) / mx : 0, val: mx }; };
 
-export function rideCheck(id) {
+/** (--full) What the lines with a marker leave out, set down where the game puts it. T grows; the map's houses give way to those that stand in their place. */
+function everything({ scene, route, index, proj, L, S, P, T, F }) {
+  const line = (m) => { let a = 0, b = P.length - 1; while (b - a > 1) { const c = (a + b) >> 1; if (P[c][3] <= m) a = c; else b = c; } const p = P[a], q = P[b], f = Math.max(0, Math.min(1, (m - p[3]) / ((q[3] - p[3]) || 1))), l = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1; return { x: p[0] + (q[0] - p[0]) * f, y: p[2] + (q[2] - p[2]) * f, z: p[1] + (q[1] - p[1]) * f, fx: (q[0] - p[0]) / l, fz: (q[1] - p[1]) / l }; };
+  const beside = (m, side, lat) => { const f = line(m), l = side === 'left' ? -lat : lat; return { x: f.x - f.fz * l, z: f.z + f.fx * l, road: f.y }; }, last = P[P.length - 1][3];
+  // street kits and road kits. (over: it hangs over the road: of size, yet no sight hides behind it)
+  for (const C of [scene.street, scene.roadKit]) if (C?.items) {
+    const K = new Map(); for (const f of [C.kit || 'models/nippon/tokyo-street.json', ...(C.kits || [])]) for (const [n, v] of kitSizes(f)) K.set(n, v);
+    for (const q of C.items) { const k = K.get(q.asset), c = q.ll ? proj.toLocal(...q.ll) : q.xz ? { x: q.xz[0], z: q.xz[1] } : q.atM != null && q.atM <= last && (q.lat != null || C === scene.roadKit) ? beside(q.atM, q.side, q.lat ?? 8) : null; if (!k || !c || q.beyondM) continue; const z = q.scale || 1;
+      T.push({ x: c.x, z: c.z, h: k.h * z, w: k.w * z, n: q.asset, y: q.y ?? L.heightAt(c.x, c.z) + (q.up || 0), r: k.w * z / 2, fill: FILL.test(q.asset), over: !!index.nearest(c.x, c.z, 2.5) }); }
+  }
+  // old streets, then the homes, each in place of the map's houses there, as js/world/stylized-terrain.js does it
+  const placed = placeAlongRoute(scene.place || [], route, index, (a, b) => proj.toLocal(a, b), scene.andenes?.widthM ?? 1.8), frameAt = (s) => L.frameAt?.(s) ?? line(s), had = F?.buildings || []; let left = had;
+  if (scene.oldTown) {
+    const O = scene.oldTown, K = new Map(); for (const f of [O.kit || 'models/town/town-it.json'].flat()) for (const [name, a] of Object.entries(JSON.parse(readFileSync(f)).assets)) K.set(name, { name, w: a.w, h: a.h, rare: a.rare, things: a.things });
+    const plan = town.planOldTown({ ...O, things: false, weeds: false, strings: [] }, { frameAt, index, dist: route.dist, K: { get: (n) => K.get(n), houses: [...K.values()].filter((a) => a.w > 0) }, solid: [...placed.filter((q) => q.clearM >= 9 && !q.overRoad).map((q) => ({ x: q.x, z: q.z, r: Math.min(14, q.clearM * .6) })), ...(O.open || []).map(([la, lo, r]) => ({ ...proj.toLocal(la, lo), r }))] });
+    left = left.filter((b) => !plan.clear(b)); for (const h of plan.houses) T.push({ x: h.x - h.nx * 4, z: h.z - h.nz * 4, h: K.get(h.asset).h * h.sy, w: h.L, n: 'house', y: h.y, r: 4, house: true });
+  }
+  if (scene.homes) {
+    const plan = town.planHomes(scene.homes, { frameAt, index, dist: route.dist, heightAt: (x, z) => L.heightAt(x, z), buildings: left, config: scene, solid: placed.filter((q) => q.clearM >= 3).map((q) => ({ x: q.x, z: q.z, r: q.clearM * .7 })) }); left = plan.keep;
+    for (const h of plan.houses) { const a = town.M[h.asset]; T.push({ x: h.x - h.fx * h.d / 2, z: h.z - h.fz * h.d / 2, h: a.h * h.sy, w: h.w, n: 'house', y: h.y, r: Math.hypot(h.w, h.d) * .4, house: true }); }
+    for (const q of plan.things) { const a = town.M[q.asset]; if (!/huella/.test(q.asset)) T.push({ x: q.x, z: q.z, h: a.h, w: a.w, n: q.asset, y: q.y, r: Math.min(a.w, a.d) / 2, fill: true }); }
+  }
+  if (left !== had) { const stay = new Set(left.map((b) => `${b.x},${b.z}`)), gone = new Set(had.filter((b) => !stay.has(`${b.x},${b.z}`)).map((b) => `${b.x},${b.z}`)); for (let i = T.length - 1; i >= 0; i--) if (T[i].map && gone.has(`${T[i].x},${T[i].z}`)) T.splice(i, 1); }
+  // animals and people: something that changes, too low to be something of size
+  const live = (m, side, lat, n, h) => { if (!(m >= 0 && m <= last)) return; const c = beside(m, side, lat); T.push({ x: c.x, z: c.z, h, w: 0, n, y: L.heightAt(c.x, c.z), r: 1 }); }, kind = (q) => `herd ${[q.kind].flat()[0]}`, mean = (v) => ([v].flat().reduce((a, b) => a + b, 0) / [v].flat().length), run = (q, n) => { for (let m = q.fromM; m <= q.toM; m += 50) live(m, q.side, mean(q.lat ?? 8), n, 1); };
+  for (const q of scene.herdSpots || []) live(q.atM, q.side, mean(q.lat), kind(q), 1); for (const q of scene.herdCrossing || []) live(q.atM, q.from, mean(q.fromLat ?? 12), kind(q), 1);
+  for (const q of [...(scene.herdRun || []), ...(scene.stampede || []), ...(scene.cattleDrove || [])]) run(q, kind(q)); for (const q of scene.roadsidePeople || []) if ((q.count ?? 1) >= 5) live(q.atM, q.side, mean(q.lat ?? 6), 'people', 1);
+}
+
+export function rideCheck(id, { full = false } = {}) {
+  if (full && !town) throw new Error('rideCheck: await loadFull() first');
   const item = JSON.parse(readFileSync('routes/parks/index.json')).find((r) => r.id === id); if (!item) throw new Error(`no route ${id}`);
   const scene = loadSceneSync(`routes/scenes/${item.scene?.replace?.(/^.*\/|\.json$/g, '') || id}.json`), route = buildCatalogRoute(readFileSync(item.file, 'utf8'), item); route.scene = scene;
   const mid = (a) => (a.reduce((m, v) => Math.min(m, v), 1e9) + a.reduce((m, v) => Math.max(m, v), -1e9)) / 2;
@@ -61,7 +103,7 @@ export function rideCheck(id) {
   const T = [];
   for (const q of placeAlongRoute(scene.place || [], route, index, (a, b) => proj.toLocal(a, b), scene.andenes?.widthM ?? 1.8)) { const k = parts.get(q.asset) || { h: 3, w: 3 }, s = q.scale || 1; T.push({ x: q.x, z: q.z, h: k.h * s, w: k.w * s, n: q.asset, y: q.yAbs ?? L.heightAt(q.x, q.z), r: k.w * s / 2, fill: used[q.asset] > 60 || FILL.test(q.asset) }); }
   const F = scene.buildings || scene.placesFile ? planFootprints(scene, proj, index) : null;
-  for (const b of F?.buildings || []) T.push({ x: b.x, z: b.z, h: b.h ?? b.height ?? 6, w: b.r * 1.6, n: 'house', y: L.heightAt(b.x, b.z), r: b.r * .8, house: true });
+  for (const b of F?.buildings || []) T.push({ x: b.x, z: b.z, h: b.h ?? b.height ?? 6, w: b.r * 1.6, n: 'house', y: L.heightAt(b.x, b.z), r: b.r * .8, house: true, map: true });
   for (const q of scene.rockCuts || []) for (const s of S) if (s.m >= q.fromM && s.m < q.toM) { const k = q.side === 'left' ? 1 : -1, h = L.heightAt(s.x - s.fz * -k * 15, s.z + s.fx * -k * 15) - s.y; if (h > 2.5) T.push({ x: s.x - s.fz * -k * 9, z: s.z + s.fx * -k * 9, h: Math.min(h, q.maxM ?? 9), w: 30, n: 'rockcut', y: s.y, r: 1 }); }      // [trollstigen treatment] (walls of rock the road is cut into)
   if (scene.ledgeRock) { const q = scene.ledgeRock; for (const s of S) if (q.spans.some(([a, b]) => s.m >= a && s.m <= b)) for (const k of [-1, 1]) { const x = s.x - s.fz * k * 12, z = s.z + s.fx * k * 12, h = L.heightAt(x, z) - s.y, max = Math.max(q.maxM ?? 13, ...(q.tall || []).filter(([a, b]) => s.m >= a && s.m <= b).map((t) => t[2])); if (h > 3) T.push({ x: s.x - s.fz * k * 6, z: s.z + s.fx * k * 6, h: Math.min(h, max), w: 30, n: max > 16 ? 'ledge wall high' : 'ledge wall', y: s.y, r: 1 }); } for (const f of scene.ledgeFalls || []) { const s = S.find((s) => s.m >= f.atM); if (s) T.push({ x: s.x, z: s.z, h: f.highM ?? 12, w: f.wideM ?? 5, n: 'fall', y: s.y, r: 1 }); } }      // [deathroad treatment] (the rock a ledge is hewn into, the water on it)
   // [hellsgate treatment] cliffs and towers of columnar rock (columnRock), and what a street kit puts beside the road by the metre (roadKit)
@@ -75,12 +117,13 @@ export function rideCheck(id) {
   for (const q of scene.hornitos || []) { const s = S[Math.min(S.length - 1, Math.round(q.atM / 50))], k = q.side === 'left' ? -1 : 1; T.push({ x: s.x - s.fz * k * q.lat, z: s.z + s.fx * k * q.lat, h: q.highM, w: q.wideM, n: 'hornito', y: s.y, r: q.wideM / 2 }); }
   for (const q of scene.winePits?.fields || []) for (const s of S) if (s.m >= q.fromM && s.m < q.toM) { const k = q.side === 'left' ? -1 : 1; T.push({ x: s.x - s.fz * k * 11, z: s.z + s.fx * k * 11, h: 1, w: 5, n: 'wine pit', y: s.y, r: 1, fill: true }); }
   // [crownrange treatment] cuttings and tors out of a packed file (sculptedRock), cut into pieces of 30 m, on a road with a muster (cattleDrove abreast)
-  const mob = scene.cattleDrove?.some((q) => q.abreast) || !!(scene.seaPods && scene.sculptedRock);      /* (or on a sea road with orcas: atlantic, second round) */ if (mob && scene.sculptedRock) { const raw = gunzipSync(readFileSync(scene.sculptedRock.file)), n = raw.readUInt32LE(0), J = JSON.parse(raw.subarray(4, 4 + n)), body = new Uint8Array(raw.subarray(4 + n)); for (const r of J.rocks) { const o = proj.toLocal(...r.at), { pos } = unpackLevel(r.levels.findLast((q) => q.v), body, J.scale), C = new Map(); for (let i = 0; i < pos.length; i += 3) { const x = o.x + pos[i], y = r.y + pos[i + 1], z = o.z + pos[i + 2], g = L.heightAt(x, z), k = `${Math.floor(x / 30)},${Math.floor(z / 30)}`, c = C.get(k) || { x: 0, z: 0, n: 0, up: 0, top: -1e9 }; c.x += x; c.z += z; c.n++; c.up = Math.max(c.up, y - g); c.top = Math.max(c.top, y); C.set(k, c); } for (const c of C.values()) if (c.up > 2.5) T.push({ x: c.x / c.n, z: c.z / c.n, h: c.up, w: 24, n: /tor/.test(r.name) ? 'tor' : 'schist', y: scene.seaPods ? c.top - c.up /* over the edge of a cliff the ground is not where its middle is */ : L.heightAt(c.x / c.n, c.z / c.n), r: 1 }); } }
-  if ((scene.zipLine /* jebeljais */ || scene.columnRock || scene.grandTrees || scene.lavaSea || scene.terraceDance || scene.sculptedRock?.overLand || scene.iceBreaks || scene.runGroups || scene.phantomShip || scene.fanRun || mob || scene.duneField || scene.mailCoach) && scene.roadKit?.kit) { const K = kitParts(scene.roadKit.kit); for (const q of scene.roadKit.items || []) { const k = K.get(q.asset), s = S[Math.min(S.length - 1, Math.round(q.atM / 50))]; if (!k || !s || !(q.lat > 2)) continue; const l = q.side === 'left' ? -q.lat : q.lat, x = s.x + s.fx * (q.atM - s.m) - s.fz * l, z = s.z + s.fz * (q.atM - s.m) + s.fx * l; T.push({ x, z, h: k.h * (q.scale || 1), w: k.w * (q.scale || 1), n: q.asset, y: L.heightAt(x, z), r: k.w / 2, fill: FILL.test(q.asset) }); } }
+  const mob = scene.cattleDrove?.some((q) => q.abreast) || !!(scene.seaPods && scene.sculptedRock);      /* (or on a sea road with orcas: atlantic, second round) */ if ((mob || full) && scene.sculptedRock) { const raw = gunzipSync(readFileSync(scene.sculptedRock.file)), n = raw.readUInt32LE(0), J = JSON.parse(raw.subarray(4, 4 + n)), body = new Uint8Array(raw.subarray(4 + n)); for (const r of J.rocks) { const o = proj.toLocal(...r.at), { pos } = unpackLevel(r.levels.findLast((q) => q.v), body, J.scale), C = new Map(); for (let i = 0; i < pos.length; i += 3) { const x = o.x + pos[i], y = r.y + pos[i + 1], z = o.z + pos[i + 2], g = L.heightAt(x, z), k = `${Math.floor(x / 30)},${Math.floor(z / 30)}`, c = C.get(k) || { x: 0, z: 0, n: 0, up: 0, top: -1e9 }; c.x += x; c.z += z; c.n++; c.up = Math.max(c.up, y - g); c.top = Math.max(c.top, y); C.set(k, c); } for (const c of C.values()) if (c.up > 2.5) T.push({ x: c.x / c.n, z: c.z / c.n, h: c.up, w: 24, n: /tor/.test(r.name) ? 'tor' : 'schist', y: scene.seaPods ? c.top - c.up /* over the edge of a cliff the ground is not where its middle is */ : L.heightAt(c.x / c.n, c.z / c.n), r: 1 }); } }
+  if (!full && (scene.zipLine /* jebeljais */ || scene.columnRock || scene.grandTrees || scene.lavaSea || scene.terraceDance || scene.sculptedRock?.overLand || scene.iceBreaks || scene.runGroups || scene.phantomShip || scene.fanRun || mob || scene.duneField || scene.mailCoach) && scene.roadKit?.kit) { const K = kitParts(scene.roadKit.kit); for (const q of scene.roadKit.items || []) { const k = K.get(q.asset), s = S[Math.min(S.length - 1, Math.round(q.atM / 50))]; if (!k || !s || !(q.lat > 2)) continue; const l = q.side === 'left' ? -q.lat : q.lat, x = s.x + s.fx * (q.atM - s.m) - s.fz * l, z = s.z + s.fz * (q.atM - s.m) + s.fx * l; T.push({ x, z, h: k.h * (q.scale || 1), w: k.w * (q.scale || 1), n: q.asset, y: L.heightAt(x, z), r: k.w / 2, fill: FILL.test(q.asset) }); } }
   // [tremola treatment] the walls under the legs of a stack of bends, for whoever rides past on another leg (terraceWalls)
-  if (scene.mailCoach) for (const w of scene.terraceWalls || []) for (const s of S) if (s.m >= w.fromM && s.m <= w.toM && !w.gaps?.some(([a, b]) => s.m > a && s.m < b)) { const k = w.side === 'left' ? -1 : 1, x = s.x - s.fz * k * 6.4, z = s.z + s.fx * k * 6.4, y = L.heightAt(x, z), h = s.y - y; if (h > 3) T.push({ x, z, h: Math.min(h, w.maxM ?? 9), w: 30, n: 'terrace wall', y, r: 1, leg: s.m }); }
+  if (scene.mailCoach || full) for (const w of scene.terraceWalls || []) for (const s of S) if (s.m >= w.fromM && s.m <= w.toM && !w.gaps?.some(([a, b]) => s.m > a && s.m < b)) { const k = w.side === 'left' ? -1 : 1, x = s.x - s.fz * k * 6.4, z = s.z + s.fx * k * 6.4, y = L.heightAt(x, z), h = s.y - y; if (h > 3) T.push({ x, z, h: Math.min(h, w.maxM ?? 9), w: 30, n: 'terrace wall', y, r: 1, leg: s.m }); }
   // [roubaix treatment] a kit's things set down on the map (roadKit.items with "ll"): houses, barns, stands
-  if (!scene.zipLine && !scene.columnRock && !scene.grandTrees && !scene.terraceDance && !scene.iceBreaks && !scene.runGroups && !scene.phantomShip && scene.roadKit?.items?.some((q) => q.ll)) { const K = new Map(); for (const f of [scene.roadKit.kit, ...(scene.roadKit.kits || [])]) if (typeof f === 'string') for (const [n, v] of kitParts(f)) K.set(n, v); for (const q of scene.roadKit.items) { const k = q.ll && K.get(q.asset); if (!k) continue; const p = proj.toLocal(...q.ll), z = q.scale || 1; T.push({ x: p.x, z: p.z, h: k.h * z, w: k.w * z, n: q.asset, y: q.y ?? L.heightAt(p.x, p.z), r: k.w * z / 2, fill: FILL.test(q.asset) }); } }
+  if (!full && !scene.zipLine && !scene.columnRock && !scene.grandTrees && !scene.terraceDance && !scene.iceBreaks && !scene.runGroups && !scene.phantomShip && scene.roadKit?.items?.some((q) => q.ll)) { const K = new Map(); for (const f of [scene.roadKit.kit, ...(scene.roadKit.kits || [])]) if (typeof f === 'string') for (const [n, v] of kitParts(f)) K.set(n, v); for (const q of scene.roadKit.items) { const k = q.ll && K.get(q.asset); if (!k) continue; const p = proj.toLocal(...q.ll), z = q.scale || 1; T.push({ x: p.x, z: p.z, h: k.h * z, w: k.w * z, n: q.asset, y: q.y ?? L.heightAt(p.x, p.z), r: k.w * z / 2, fill: FILL.test(q.asset) }); } }
+  if (full) everything({ scene, route, index, proj, L, S, P, T, F });
   if (scene.fanRun) for (const c of scene.cliffFaces || []) { const p = proj.toLocal(...c.from), q = proj.toLocal(...c.to), n = Math.max(1, Math.round(Math.hypot(q.x - p.x, q.z - p.z) / 40)); for (let i = 0; i <= n; i++) T.push({ x: p.x + (q.x - p.x) * i / n, z: p.z + (q.z - p.z) * i / n, h: c.high - c.low, w: 40, n: 'cliff', y: c.low, r: 4 }); }      // [alpedhuez treatment] (the pale walls of a gorge, right beside the road)
   for (const b of scene.bridges || []) { const s = S.find((s) => s.m >= b.fromM); if (s) T.push({ x: s.x + s.fz * 5, z: s.z - s.fx * 5, h: 4, w: 10, n: 'bridge', y: s.y, r: 1 }); }
   // (planted rows count as one tree every 24 m; the map's woods are not known here: a forest road reads emptier than it is)
@@ -112,7 +155,7 @@ export function rideCheck(id) {
       const eye = s.y + CAM; let lo = -9; for (let t = .02; t < .97; t += d > 4000 ? .02 : .04) { const q = t * d; if (q < 25) continue; if (d - q < (g.wideM || 20) * .5) break; lo = Math.max(lo, (L.heightAt(s.x + dx * t, s.z + dz * t) - eye) / q); }
       // (houses, placed models and planted rows between: what stands across the line to the sight, within 700 m)
       for (let q = 0; q < Math.min(700, d - (g.wideM || 20) * .5); q += 150) for (const t of near2(s.x + dx / d * q, s.z + dz / d * q)) {
-        const u = (t.x - s.x) * dx / d + (t.z - s.z) * dz / d, v = Math.abs((t.x - s.x) * dz / d - (t.z - s.z) * dx / d); if (u < 8 || u > d - (g.wideM || 20) * .6 || v > Math.max(2, t.r) || t.fill) continue; lo = Math.max(lo, (t.y + t.h - eye) / u);
+        const u = (t.x - s.x) * dx / d + (t.z - s.z) * dz / d, v = Math.abs((t.x - s.x) * dz / d - (t.z - s.z) * dx / d); if (u < 8 || u > d - (g.wideM || 20) * .6 || v > Math.max(2, t.r) || t.fill || t.over) continue; lo = Math.max(lo, (t.y + t.h - eye) / u);
       }
       const a = Math.atan((top - eye) / d), b = Math.max(-.12, Math.atan(Math.max(lo, (foot - eye) / d))), deg = (a - b) * DEG, wide = 2 * Math.atan((g.wideM || 20) / 2 / d) * DEG;
       if (deg <= 0) continue; const size = Math.max(deg, Math.min(wide, deg * 4) * .45), c = clear(d);
@@ -162,10 +205,10 @@ export function rideCheck(id) {
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === (await import('node:path')).resolve(process.env.PWD || '.', process.argv[1]) || /ride_check\.mjs$/.test(process.argv[1] || '')) {
-  const a = process.argv.slice(2), k = a.indexOf('--json'), file = k >= 0 ? a.splice(k, 2)[1] : null, brief = a.includes('--brief'); const ids = a.filter((x) => !x.startsWith('--')), all = [];
+  const a = process.argv.slice(2), k = a.indexOf('--json'), file = k >= 0 ? a.splice(k, 2)[1] : null, brief = a.includes('--brief'), full = a.includes('--full'); if (full) await loadFull(); const ids = a.filter((x) => !x.startsWith('--')), all = [];
   for (const id of ids) {
-    const r = rideCheck(id); all.push(r); const f = (v) => (typeof v === 'number' ? +v.toFixed(2) : v);
-    console.log(`${id}: ${r.km} km, ${r.faults.length} fault(s) · ` + Object.entries(r.numbers).filter(([n]) => n !== 'sights').map(([n, v]) => `${n} ${f(v)}`).join(' · '));
+    const r = rideCheck(id, { full }); all.push(r); const f = (v) => (typeof v === 'number' ? +v.toFixed(2) : v);
+    console.log(`${id}${full ? ' (full)' : ''}: ${r.km} km, ${r.faults.length} fault(s) · ` + Object.entries(r.numbers).filter(([n]) => n !== 'sights').map(([n, v]) => `${n} ${f(v)}`).join(' · '));
     if (!brief) { for (const s of r.numbers.sights) console.log(`   sight ${s.name}: ${s.best}° at ${s.m ?? '-'} m, ${Math.round(s.share * 100)} % of the ride, ${s.places} place(s)`); for (const q of r.faults) console.log(`   ${q.check.padEnd(8)} ${String(q.m).padStart(6)}  ${q.text}`); }
   }
   if (file) writeFileSync(file, JSON.stringify(all));
