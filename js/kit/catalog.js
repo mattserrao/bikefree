@@ -522,6 +522,7 @@ export const KIT_ITEMS = [
   { id: 'helmet-zeus', slot: 'helmet', name: 'Winged helmet', how: 'Ride to the palace of the gods on Mount Olympus', unlock: [{ type: 'achievement', ids: ['olympus-palace'] }], color: '#f0eadc', wings: true },   // [olympus treatment]
   // ---------- glasses ([home, 14 Dec] the aero visor's lens: the eyes are behind it)
   { id: 'glasses-dark', slot: 'glasses', name: 'Dark lens', how: 'Your first visor', unlock: [{ type: 'default' }], color: null },
+  { id: 'glasses-none', slot: 'glasses', name: 'No glasses', how: 'Ride with your eyes showing', unlock: [{ type: 'free' }], color: null, bare: true },   // ([riders and fans, 1 Jan 2027] owner: "Visible face")
   { id: 'glasses-smoke', slot: 'glasses', name: 'Smoke', how: 'Free', unlock: [{ type: 'free' }], color: '#4a4d52' },
   { id: 'glasses-gold', slot: 'glasses', name: 'Gold mirror', how: 'Reach level 11', unlock: [{ type: 'level', level: 11 }], color: '#d9a62a' },
   { id: 'glasses-blue', slot: 'glasses', name: 'Blue mirror', how: 'Reach level 13', unlock: [{ type: 'level', level: 13 }], color: '#2a7fd9' },
@@ -772,7 +773,7 @@ export function resolveKit(choice) {
   const T = KIT_BY_ID[c.tape];
   const S = KIT_BY_ID[c.shorts], W = KIT_BY_ID[c.wheels], H = KIT_BY_ID[c.helmet], storm = S.bolts || W.sparks || H?.wings || H?.woolly || J.hood ? { storm: { shorts: !!S.bolts, sparks: !!W.sparks, wings: !!H?.wings, ...(H?.woolly ? { hat: H.color } : {}), ...(J.hood ? { hood: J.a } : {}) } } : {}, long = J.long || S.long ? { long: { arms: J.long ? J.a : null, legs: S.long ? S.color : null } } : {};   // ([olympus treatment] what is more than paint: js/world/rider-storm.js)
   return { ...storm, ...long, jersey: { a: J.a, b: J.b, p: J.p || J.a, q: J.q || J.b, pattern: J.pattern || 'plain', ...(J.logo ? { logo: J.logo } : {}) }, shorts: KIT_BY_ID[c.shorts].color, frame: { a: F.a, b: F.b, design: F.design || 'plain' }, wheels: KIT_BY_ID[c.wheels].color, skin: KIT_BY_ID[c.skin].color,
-    helmet: KIT_BY_ID[c.helmet]?.color ?? null, glasses: KIT_BY_ID[c.glasses]?.color ?? null, socks: KIT_BY_ID[c.socks]?.color ?? null,
+    helmet: KIT_BY_ID[c.helmet]?.color ?? null, glasses: KIT_BY_ID[c.glasses]?.color ?? null, bare: !!KIT_BY_ID[c.glasses]?.bare, socks: KIT_BY_ID[c.socks]?.color ?? null,
     // ([1.3.0] the bike's shape and wheelset (js/world/rider.js: its variants), the tyres' walls, the tape, the gloves)
     bike: KIT_BY_ID[c.bike]?.shape || 'road', wheelset: KIT_BY_ID[c.wheelset]?.depth || 'mid', tyres: KIT_BY_ID[c.tyres]?.color ?? null,
     tape: T?.color ? { a: T.color, b: T.b || T.color, pattern: T.pattern || 'plain' } : null, gloves: KIT_BY_ID[c.gloves]?.color ?? null };

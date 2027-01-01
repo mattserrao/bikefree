@@ -6,7 +6,7 @@
 //     rocks under the rider, hips bob over the pushing leg); and the tuck on descents (flat back, hands
 //     in the drops, knees in, pedals level when coasting)
 //   - what triggers them: grade + effort (see POSTURE_RULES)
-import { fitSeat, SEAT_GLSL } from './rider-seat.js';
+import { SEAT_GLSL } from './rider-seat.js';
 import { looseGeometry, LOOSE_GLSL } from './rider-loose.js';
 import * as THREE from '../../vendor/three.js';
 import { MOBILE } from './graph/device.js';
@@ -92,9 +92,10 @@ function b64(s) {
 /** [rider kit, 13 Dec] The model's parts, in its triangle order (rider.json "parts": triangles per part): each vertex
  *  tagged with its part (aPart) for the kit's slots, and each part's rest-pose box (the jersey's patterns span the trunk). */
 export const PART_IDS = { Frame: 0, wheelR: 1, wheelF: 2, crank: 3, trunk: 4, head: 5, helmet: 6, legR: 7, legL: 8, handR: 9, handL: 10, footR: 11, footL: 12,
-  tape: 13, wallF: 14, wallR: 15, cockpit: 16, fittings: 17 };   // ([1.3.0] the bar tape, the tyres' sidewalls, the cockpit, the frame's fittings)
+  tape: 13, wallF: 14, wallR: 15, cockpit: 16, fittings: 17,
+  visor: 18, beard1: 19, beard2: 20, beard3: 21, eyes: 22 };   // ([riders and fans, 1 Jan 2027] the glasses, which can come off; three beards, worn one at a time; the eyeballs)   // ([1.3.0] the bar tape, the tyres' sidewalls, the cockpit, the frame's fittings)
 /** [velodrome broadcast, 28 Dec 2026] The corners (from, to) of what a track bike does without, by model: the bottles and their cages, the brakes and discs, the derailleurs, the cassette, the chain that ran over them; the road helmet's shell. */
-export const ROAD_ONLY = { rider: [[4877, 6730], [6795, 6869], [21010, 22413], [23458, 23781], [34473, 35450], [37187, 37207]],
+export const ROAD_ONLY = { rider: [[4877,6730], [6795,6869], [21010,22413], [23458,23781], [23962,24939], [25648,25655], [25657,25664], [25667,25668], [26761,26763]],
   'frame-tt': [[1433, 1545], [1787, 1900], [2384, 2497], [2739, 2852], [3122, 3896], [4098, 4112], [4134, 4147], [4189, 4202], [4224, 4237], [4312, 4504]], 'wheels-disc': [[2880, 5039], [5236, 5303], [8407, 8986], [9344, 9407]] };
 function tagParts(g, parts, model = null) {
   const idx = g.index.array, pos = g.attributes.position.array, part = new Uint8Array(g.attributes.position.count).fill(255);
@@ -140,7 +141,8 @@ export const RIDER_RIM = { value: new THREE.Color('#ffcf92') };
  *  (main) and B (accents), wheels — linear RGB. */
 function kitUniforms() {
   const c = () => ({ value: new THREE.Color(0, 0, 0) });
-  return { uTrack: { value: 0 }, uOffBar: { value: new THREE.Vector3(0, 0, 0) },   // (x, y: the right, the left hand off the bars: rider-hands.js draws it; z: a hat in the helmet's place)
+  return { uTrack: { value: 0 }, uOffBar: { value: new THREE.Vector3(0, 0, 0) }, uBare: { value: new THREE.Vector4(0, 0, 0, 0) }, uHr: { value: new THREE.Color('#3a2417') },   // ([riders and fans] uBare: x the glasses off, y the beard worn (0 none, 1 – 3); uHr: the hair's colour, for what is painted as hair)
+      // (x, y: the right, the left hand off the bars: rider-hands.js draws it; z: a hat in the helmet's place)
     uKS: { value: new THREE.Vector4(0, 0, 0, 1) }, uJA: c(), uJB: c(), uJP: c(), uJQ: c(), uSh: c(), uFA: c(), uFB: c(), uWh: c(), uSk: { value: new THREE.Vector4(0, 0, 0, 0) }, uSv: { value: new THREE.Vector4(0, 0, 0, 0) }, uLg: { value: new THREE.Vector4(0, 0, 0, 0) },
     uHm: { value: new THREE.Vector4(0, 0, 0, 0) }, uSo: { value: new THREE.Vector4(0, 0, 0, 0) }, uSoY: { value: -1e3 }, uGl: { value: new THREE.Vector4(0, 0, 0, 0) },   // ([home, 14 Dec] the helmet's colour; socks: colour, the band's top)
     uLogo: { value: BLANK_LOGO }, uLogoOn: { value: 0 },
@@ -165,18 +167,19 @@ const TAPE_PATTERNS = { plain: 0, twotone: 1, camo: 2 };
 // [1.3.0] parts a bike variant replaces, by aPart (PART_IDS): x the frame, y the cockpit and its tape, z the front wheel
 // and its tyre walls, w the rear's
 // ([velodrome broadcast, 28 Dec 2026] and uTrack: what a track bike has not — bottles, brakes, gears — and what its helmet replaces: vertices tagged + 64, ROAD_ONLY)
-const HIDE_GLSL = `uniform float uTrack; uniform vec3 uOffBar; float bfPartOf(float a) { return a > 63.5 ? a - 64. : a; }
+const HIDE_GLSL = `uniform float uTrack; uniform vec3 uOffBar; uniform vec4 uBare; float bfPartOf(float a) { return a > 63.5 ? a - 64. : a; }
 bool bfHidden(float a) { if (a > 63.5) { if (uTrack > .5) return true; a -= 64.; } float h = floor(a + .5);
-  return (uOffBar.z > .5 && h == 6.) || (uOffBar.x > .5 && h == 9.) || (uOffBar.y > .5 && h == 10.) || (uHide.x > .5 && h == 0.) || (uHide.y > .5 && (h == 16. || h == 13.)) || (uHide.z > .5 && (h == 2. || h == 14.)) || (uHide.w > .5 && (h == 1. || h == 15.)); }`;
+  if (h > 18.5 && h < 21.5) return abs(uBare.y - (h - 18.)) > .5;   // (a beard: only the one he wears)
+  return (uOffBar.z > .5 && (h == 6. || h == 18.)) || (uBare.x > .5 && h == 18.) || (uOffBar.x > .5 && h == 9.) || (uOffBar.y > .5 && h == 10.) || (uHide.x > .5 && h == 0.) || (uHide.y > .5 && (h == 16. || h == 13.)) || (uHide.z > .5 && (h == 2. || h == 14.)) || (uHide.w > .5 && (h == 1. || h == 15.)); }`;
 /** The shadow's depth pass with the same parts hidden (a replaced frame casts no shadow). */
-function hidingDepthMaterial(uHide, uTrack, uOffBar) {
+function hidingDepthMaterial(uHide, uTrack, uOffBar, uBare) {
   const d = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
   d.onBeforeCompile = (sh) => {
-    sh.uniforms.uHide = uHide; sh.uniforms.uTrack = uTrack; sh.uniforms.uOffBar = uOffBar;
+    sh.uniforms.uHide = uHide; sh.uniforms.uTrack = uTrack; sh.uniforms.uOffBar = uOffBar; sh.uniforms.uBare = uBare;
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aPart;\nuniform vec4 uHide;\n' + HIDE_GLSL)
       .replace('#include <project_vertex>', '#include <project_vertex>\nif (bfHidden(aPart)) gl_Position = vec4(0., 0., 2., 1.);');
   };
-  d.customProgramCacheKey = () => 'bf-rider-depth-3';
+  d.customProgramCacheKey = () => 'bf-rider-depth-4';
   return d;
 }
 
@@ -212,7 +215,8 @@ function riderMaterial(map, kit = null, share = null) {
           float mx = max(c.r, max(c.g, c.b)), mn = min(c.r, min(c.g, c.b)), ch = mx - mn;
           float w = smoothstep(.29, .35, ch) * smoothstep(.22, .28, mx);
           // ([pittsburgh, third polish] skin (#d6a07c, chroma .35) lies on the limit: on the arms, head and legs it is told from the kit's orange by its saturation, which shade leaves alone — faces and arms came out blue and green)
-          float pt = floor(vPart + .5), st = ch / max(mx, 1e-4); if (pt == 4. || pt == 5. || pt == 7. || pt == 8.) w *= 1. - step(c.b, c.g) * step(c.g, c.r) * step(.42, mx) * (1. - smoothstep(.5, .6, st));
+          float pt = floor(vPart + .5), st = ch / max(mx, 1e-4); if (pt == 5. || pt > 17.5) return lin;   // ([riders and fans] the head, its glasses, beard and eyes wear no kit)
+          if (pt == 4. || pt == 5. || pt == 7. || pt == 8.) w *= 1. - step(c.b, c.g) * step(c.g, c.r) * step(.42, mx) * (1. - smoothstep(.5, .6, st));
           if (w <= 0.) return lin;
           float h = mx == c.r ? mod((c.g - c.b) / ch, 6.) : mx == c.g ? (c.b - c.r) / ch + 2. : (c.r - c.g) / ch + 4.;
           h = fract(h / 6. + uKit.x);
@@ -227,7 +231,7 @@ function riderMaterial(map, kit = null, share = null) {
         varying vec3 vRest;
         uniform vec4 uKS; uniform vec3 uJA, uJB, uJP, uJQ, uSh, uFA, uFB, uWh; uniform vec4 uSk, uSv, uLg, uHm, uSo, uGl; uniform float uSoY;
         uniform sampler2D uLogo; uniform float uLogoOn;
-        uniform vec4 uTp, uTp2, uTy, uGv, uZs; uniform vec3 uZc; uniform float uFD;
+        uniform vec4 uTp, uTp2, uTy, uGv, uZs; uniform vec3 uZc, uHr; uniform float uFD;
         vec3 bfKitGlow = vec3(0.);   // ([olympus treatment] what glows of the kit; uZs: how bright now, bolts on the shorts, light in the rims; uZc: the bolts' colour)
         float bfKitTri(float x) { return abs(fract(x) - .5) * 2. - .5; }
         // a bolt down q.y (0 at its foot to L), leaning, jagged, thin at the foot: 1 inside, a soft edge of light round it
@@ -392,7 +396,7 @@ function riderMaterial(map, kit = null, share = null) {
           vec3 O = bfToLin(vec3(.98, .47, .11)), N = bfToLin(vec3(.12, .16, .27)), D = bfToLin(vec3(.07, .075, .08));
           vec3 o = lin;
           // ([home, 14 Dec] the glasses: the visor's lens (the glossiest texels on the helmet), tinted, with a mirror's sheen)
-          float lens = (p == 5. || p == 6.) ? step(.97, vShade.y) : 0.;   // (the visor: on the helmet or the head, by its gloss)
+          float lens = (p == 5. || p == 6. || p == 18.) ? step(.97, vShade.y) : 0.;   // (the visor: on the helmet or the head, by its gloss)
           if (lens > .5 && uGl.w > .5) {
             o = uGl.rgb * (1.15 + .5 * clamp(bfLum(lin) / max(bfLum(bfToLin(vec3(.106, .133, .188))), 1e-4), 0., 1.));   // (bright: a mirror lens)
             o *= mix(1.08, .7, smoothstep(1.425, 1.466, vRest.y));   // ([1.26.1] a graduated tint: darker under the helmet's rim; the lens runs from 1.39 to 1.47 m)
@@ -442,11 +446,14 @@ function riderMaterial(map, kit = null, share = null) {
       .replace('#include <map_fragment>', `#include <map_fragment>
         bfHemW = fwidth(vRest.x);
         ${SEAT_GLSL.mask}
+        vec3 bfAtlas = diffuseColor.rgb;
         if (uKit.z > .5) diffuseColor.rgb = bfKit(diffuseColor.rgb);
         #ifndef FLAT_SHADED
           bfFres = 1. - abs(dot(normalize(vNormal), normalize(vViewPosition)));
         #endif
         if (uKS.x > .5) diffuseColor.rgb = bfSlots(diffuseColor.rgb);
+        // [riders and fans, 1 Jan 2027] what the atlas paints as hair (under the helmet, the brows, a beard: one violet no kit has, tools/build_rider.py HAIR_KEY) in his own hair's colour
+        { float ph = floor(vPart + .5); if (ph == 5. || (ph > 18.5 && ph < 21.5)) { float wH = smoothstep(.22, .78, (bfAtlas.b - bfAtlas.r + .47) / .905); diffuseColor.rgb = mix(diffuseColor.rgb, uHr * (.55 + .5 * clamp(bfLum(bfAtlas) / .104, 0., 1.)), wH); } }
         ${SEAT_GLSL.seams}
         diffuseColor.rgb *= mix(vShade.x, 1., step(.5, bfLoose));
         // (user, 24 Nov — Zwift parity: "higher-resolution kit"): the atlas is 256 colours; fabric (low specular)
@@ -468,7 +475,7 @@ function riderMaterial(map, kit = null, share = null) {
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(.6, .28, smoothstep(.1, .6, vShade.y));' + SEAT_GLSL.rough)   // ([vivid] the fabric satin, not matte: Zwift kit catches the light)
       .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n' + SEAT_GLSL.dull + '\n#ifdef USE_CLEARCOAT\nmaterial.clearcoat *= smoothstep(.55, .8, vShade.y);\n#endif');
   };
-  m.customProgramCacheKey = () => 'bf-rider-18';
+  m.customProgramCacheKey = () => 'bf-rider-19';
   return m;
 }
 
@@ -521,30 +528,38 @@ function loadLod() {
     return g;
   }).catch(() => { lodP = null; return null; }));
 }
-/** [rider body, 30 Dec 2026] The body's shape for a man (k 1) or a woman (k −1): shoulders, waist, hips, arms and chest of the resting model moved a little; the same corners, so every pose, kit and level goes on as before. x across, y up, z ahead.        pure */
-export function shapeBody(P, part, k) {
-  const out = new Float32Array(P), W = k < 0 ? 1 : 0, M = k > 0 ? 1 : 0, S = (a, b, t) => { const q = Math.max(0, Math.min(1, (t - a) / (b - a))); return q * q * (3 - 2 * q); }, bell = (t, m, w) => Math.exp(-(((t - m) / w) ** 2)), SH = [.188, 1.2895, .2585], EL = [.2888, 1.0325, .3472], WR = [.206, .968, .596];
-  const seg = (p, a, b) => { const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], t = Math.max(0, Math.min(1, ((p[0] - a[0]) * d[0] + (p[1] - a[1]) * d[1] + (p[2] - a[2]) * d[2]) / (d[0] ** 2 + d[1] ** 2 + d[2] ** 2))), q = [a[0] + d[0] * t, a[1] + d[1] * t, a[2] + d[2] * t]; return [Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]), q]; };
-  for (let i = 0; i < part.length; i++) { const id = part[i] % 64; if (id !== PART_IDS.trunk && id !== PART_IDS.legR && id !== PART_IDS.legL) continue; const x = P[i * 3], y = P[i * 3 + 1], z = P[i * 3 + 2], s = x < 0 ? -1 : 1, ax = Math.abs(x);
-    if (id !== PART_IDS.trunk) { const top = S(.80, .98, y), thin = W * .05 * (1 - top), cx = .092 * s; out[i * 3] = x + s * W * .007 * top - (x - cx) * thin; continue; }
-    const u = ((y - 1.03) * .54 + (z + .165) * .842) / .531, sh = W * -.11 + M * .045, f = sh * S(.52, .86, u) + W * (-.105 * bell(u, .42, .17) + .075 * bell(u, .05, .14)) + M * -.02 * bell(u, .05, .14), p = [ax, y, z], [d1, q1] = seg(p, SH, EL), [d2, q2] = seg(p, EL, WR), arm = S(.165, .205, ax) * S(.55, .75, u + (y < 1.15 ? 1 : 0)) * S(.03, .13, Math.hypot(ax - WR[0], y - WR[1], z - WR[2]));
-    const hold = 1 - S(.34, .46, z) * (1 - S(1.0, 1.24, y));      // (the wrists stay where the gloves are)
-    let X = ax <= SH[0] ? ax * (1 + f * hold) : ax + SH[0] * f * S(1.0, 1.24, y), Y = y, Z = z;
-    if (arm > 0) { const q = d1 < d2 ? q1 : q2, g = (W * -.11 + M * .05) * arm; X += (ax - q[0]) * g; Y += (y - q[1]) * g; Z += (z - q[2]) * g; }
-    if (W && ax < .16) { const under = S(-.02, .06, (z - .06 - (y - 1.10) * .9) * .54), b = .024 * bell(u, .70, .13) * bell(ax, .068, .050) * under; Y -= b * .80; Z += b * .55; }
-    out[i * 3] = X * s; out[i * 3 + 1] = Y; out[i * 3 + 2] = Z; }
+/** [riders and fans, 1 Jan 2027] The other bodies on the model's own corners (models/rider-morphs.json, tools/build_rider.py export_morphs): a woman's, slim and strong builds, faces.
+ *  (Before: the resting model's shoulders, waist and hips moved a little by rule; a review of our own found man, woman and neutral hard to tell apart.) Null if the file can't be had. */
+let morphs = null, morphP = null;
+function loadMorphs() {
+  return (morphP ||= fetch(new URL('../../models/rider-morphs.json', import.meta.url)).then((r) => (r.ok ? r.json() : null)).then((d) => {
+    if (!d || d.format !== 'bikefree-rider-morphs-1' || d.verts !== geometry.attributes.position.count) return null;
+    morphs = Object.fromEntries(Object.entries(d.morphs).map(([k, m]) => [k, { first: m.first, count: m.count, scale: m.scale / 1000, d: new Int8Array(b64(m.d)) }])); return morphs;
+  }).catch(() => { morphP = null; return null; }));
+}
+export const BUILDS = ['slim', 'medium', 'strong'], FACES = 6;
+/** How much of each body a rider is: { shape: 'man' | 'woman' | 'neutral', build: 'slim' | 'medium' | 'strong', face: 0 – 5 } → { morph: share }. A woman's builds and faces are her own (…W): they stand on hers.        pure */
+export function morphMix({ shape = 'neutral', build = 'medium', face = 0 } = {}) {
+  const w = shape === 'woman' ? 1 : shape === 'man' ? 0 : .5, o = {}, add = (k) => { if (w < 1) o[k] = 1 - w; if (w > 0) o[`${k}W`] = w; };
+  if (w) o.woman = w; if (build === 'slim' || build === 'strong') add(build); if (face >= 1 && face < FACES) add(`face${Math.floor(face)}`); return o;
+}
+/** The resting corners with those bodies laid on: P + Σ share × morph.        pure */
+export function morphed(P, M, mix) {
+  const out = new Float32Array(P);
+  for (const [k, x] of Object.entries(mix)) { const m = M?.[k]; if (!m || !x) continue; const o = m.first * 3, q = x * m.scale; for (let i = 0; i < m.count * 3; i++) out[o + i] += m.d[i] * q; }
   return out;
 }
-const SHAPED = {};      // 'man' | 'woman' → the moved corners, shared by every rider of that shape
-function shaped(geo, shape) {
-  const k = { man: 1, woman: -1 }[shape]; if (!k) return geo; const S = SHAPED[shape] ||= { pos: new THREE.BufferAttribute(shapeBody(geometry.attributes.position.array, geometry.attributes.aPart.array, k), 3) }, lod = geo === lodGeometry ? 'lod' : 'full'; if (S[lod]) return S[lod];
+const SHAPED = {};      // a body's key → the moved corners, shared by every rider of that body
+const bodyKey = (b) => { const m = morphMix(b); return Object.keys(m).sort().map((k) => `${k}${m[k]}`).join(' '); };
+function shaped(geo, body) {
+  const key = bodyKey(body); if (!key || !morphs) return geo; const S = SHAPED[key] ||= { pos: new THREE.BufferAttribute(morphed(geometry.attributes.position.array, morphs, morphMix(body)), 3) }, lod = geo === lodGeometry ? 'lod' : 'full'; if (S[lod]) return S[lod];
   const g = S[lod] = new THREE.BufferGeometry(); for (const [n, a] of Object.entries(geo.attributes)) g.setAttribute(n, n === 'position' ? S.pos : a); g.setIndex(geo.index); g.boundingSphere = geo.boundingSphere; g.userData = geo.userData; return g;
 }
 /** The light model's shape, for whoever draws a rider far off or only his shadow (js/engine/adopt.js). → a geometry over the same corners, or null */
 export const riderLight = () => (geometry ? loadLod() : Promise.resolve(null));
 const LOOSE = {};      // [baggy sweats] shape and clothes → the cloth's corners, shared
-function loosened(g, shape, joints, long) {
-  if (!long?.arms && !long?.legs) return g; const k = `${shape}${long.arms ? 'A' : ''}${long.legs ? 'L' : ''}`, A = LOOSE[k] ||= looseGeometry(g, geometry, PART_IDS, joints, long), lod = g.index === geometry.index ? 'full' : 'lod'; if (A[lod]) return A[lod];
+function loosened(g, body, joints, long) {
+  if (!long?.arms && !long?.legs) return g; const k = `${bodyKey(body)}${long.arms ? 'A' : ''}${long.legs ? 'L' : ''}`, A = LOOSE[k] ||= looseGeometry(g, geometry, PART_IDS, joints, long), lod = g.index === geometry.index ? 'full' : 'lod'; if (A[lod]) return A[lod];
   const o = A[lod] = new THREE.BufferGeometry(); for (const [n, a] of Object.entries(g.attributes)) o.setAttribute(n, A[n] || a); o.setIndex(g.index); o.boundingSphere = g.boundingSphere; o.userData = g.userData; return o;
 }
 const atlases = {};
@@ -617,7 +632,8 @@ export async function loadRider(opts = {}) {
   const checker = opts.jersey === 'checker';
   const map = await loadAtlas(checker ? data.atlas.pacer : data.atlas.rider);
   const kit = opts.kitHue != null ? { hue: opts.kitHue, light: opts.kitLight ?? 1 } : null, turned = kit ? 1 : 0;   // ([render wave 1, S2] turned in the shader)
-  if (!geometry) { geometry = buildGeometry(data.mesh); tagParts(geometry, data.parts, 'rider'); fitSeat(geometry, PART_IDS); }
+  if (!geometry) { geometry = buildGeometry(data.mesh); tagParts(geometry, data.parts, 'rider'); }      // ([riders and fans, 1 Jan 2027] no fitSeat any more: it reshaped the seat of the body of blobs; MakeHuman's sits as it should, and moving its trunk and legs by two rules parted them at the hip)
+  await loadMorphs();
   const light = opts.lod || (opts.lod == null && kit && MOBILE) ? await loadLod() : null, geo = light || geometry;
 
   const R = data.rig;
@@ -674,7 +690,7 @@ export async function loadRider(opts = {}) {
   const P = { pelvis: [0, 0, 0], pelvisPitch: 0, chestPitch: 0, headPitch: 0, grip: 0, handPitch: 0, kneeIn: 0, elbowDown: 0 };
 
   const st = { ...postureState(), w: { seated: 1, standing: 0, sprint: 0, tuck: 0 }, crankOffset: 0, lastCrank: null, spinF: 0, spinR: 0, t: 0, emote: null, emoteQ: null, idle: 0, look: 0, tire: 0 };
-  let hands = null, slope = 0, size = 1, hair = null, shape = 'neutral', long = null; const dressed = () => loosened(shaped(geo, shape), shape, data.rig.joints, long); const _hair = {}; const offBar = mesh.material.userData.kitU.uOffBar.value, _w1 = new THREE.Vector3(), _w2 = new THREE.Vector3(), _w3 = new THREE.Vector3(), side3 = (a, sign, out) => out.set(a[0] * sign, a[1], a[2]);
+  let hands = null, slope = 0, size = 1, hair = null, shape = 'neutral', who = { shape: 'neutral', build: 'medium', face: 0 }, long = null; const dressed = () => loosened(shaped(geo, who), who, data.rig.joints, long); const _hair = {}; const offBar = mesh.material.userData.kitU.uOffBar.value, _w1 = new THREE.Vector3(), _w2 = new THREE.Vector3(), _w3 = new THREE.Vector3(), side3 = (a, sign, out) => out.set(a[0] * sign, a[1], a[2]);
 
   const setBone = (bone, m) => { bone.matrix.copy(m); bone.matrixWorldNeedsUpdate = true; };
   const place = (bone, at, rot) => { mTmp.copy(rot).setPosition(at); setBone(bone, mTmp); };
@@ -837,7 +853,7 @@ export async function loadRider(opts = {}) {
       if (r === 'Frame') x = 1; else if (r === 'cockpit' || r === 'tape') y = 1; else if (r === 'wheelF' || r === 'wallF') z = 1; else if (r === 'wheelR' || r === 'wallR') w = 1;
     }
     uHideV.set(x, y, z, w);
-    if ((x || y || z || w) && !depthMat) depthMat = hidingDepthMaterial(mesh.material.userData.uHide, mesh.material.userData.kitU.uTrack, mesh.material.userData.kitU.uOffBar);
+    if ((x || y || z || w) && !depthMat) depthMat = hidingDepthMaterial(mesh.material.userData.uHide, mesh.material.userData.kitU.uTrack, mesh.material.userData.kitU.uOffBar, mesh.material.userData.kitU.uBare);
     mesh.customDepthMaterial = x || y || z || w ? depthMat : undefined;
     tt = Object.values(shown).find((v) => v.rig?.tt)?.rig || null;
   }
@@ -865,10 +881,11 @@ export async function loadRider(opts = {}) {
   return {
     group, mesh, update,
     /** [mobile quality] the shape that casts this rider's shadow on a phone (phone-looks.js): the light model, null until it's in. */
-    castGeometry: () => (lodGeometry ? shaped(lodGeometry, shape) : MOBILE ? void loadLod() : null),
-    /** [rider body, 30 Dec 2026] His size, shape and hair (js/kit/body.js): { scale, shape: 'man' | 'woman' | 'neutral', hair, color }. The bike is sized with him, so the fit stays right. */
-    setBody(b) { size = b?.scale || 1; shape = b?.shape || 'neutral'; group.scale.setScalar(size); mesh.geometry = dressed(); if (b?.hair || hair) { hair ||= new RiderHair({ mesh, headPivot: NB, shadow: mesh.castShadow }); hair.wear(b?.hair, b?.color, !!track); st.body = b; } },
-    get body() { return { scale: size, shape, hair: hair?.style || '' }; },
+    castGeometry: () => (lodGeometry ? shaped(lodGeometry, who) : MOBILE ? void loadLod() : null),
+    /** [rider body, 30 Dec 2026] His size, shape and hair (js/kit/body.js): { scale, shape: 'man' | 'woman' | 'neutral', hair, color }. The bike is sized with him, so the fit stays right.
+     *  [riders and fans, 1 Jan 2027] and build ('slim' | 'medium' | 'strong'), face (0 – 5), beard (0 none, 1 a moustache, 2 short, 3 full); the painted hair and the beard take the hair's colour. */
+    setBody(b) { size = b?.scale || 1; shape = b?.shape || 'neutral'; who = { shape, build: b?.build || 'medium', face: b?.face || 0 }; group.scale.setScalar(size); mesh.geometry = dressed(); { const U = mesh.material.userData.kitU; U.uBare.value.y = Math.max(0, Math.min(3, Math.round(b?.beard || 0))); U.uHr.value.set(b?.color || '#3a2417'); } if (b?.hair || hair) { hair ||= new RiderHair({ mesh, headPivot: NB, shadow: mesh.castShadow }); hair.wear(b?.hair, b?.color, !!track); st.body = b; } },
+    get body() { return { scale: size, ...who, beard: mesh.material.userData.kitU.uBare.value.y, hair: hair?.style || '' }; },
     /** [review 27 Nov] This rider's own GPU parts: its material, bone texture and ground shadow (the geometry and the
      *  atlases are shared by every rider: disposeRiderAssets). */
     dispose() {
@@ -896,7 +913,7 @@ export async function loadRider(opts = {}) {
     setKit(kit) {
       const U = mesh.material.userData.kitU, uk = mesh.material.userData.uKit.value; if (kit?.body) this.setBody(kit.body);      // ([rider body] who wears it)
       st.glove = kit?.gloves || null; hands?.colour(st.glove);
-      if (!kit) { U.uKS.value.x = 0; U.uLogoOn.value = 0; uk.z = turned; track?.paint(null); return Promise.all([setVariant('frame', track ? 'frame-tt' : null), setVariant('wheels', track ? 'wheels-disc' : null)]).then(() => {}); }
+      if (!kit) { U.uKS.value.x = 0; U.uLogoOn.value = 0; U.uBare.value.x = 0; uk.z = turned; track?.paint(null); return Promise.all([setVariant('frame', track ? 'frame-tt' : null), setVariant('wheels', track ? 'wheels-disc' : null)]).then(() => {}); }
       if (track) { kit = { ...kit, bike: 'tt', wheelset: 'disc' }; track.paint(kit); }
       uk.z = 0;   // (a kit has its own colours: the hue turn on top of it turned the skin and spoiled them)
       const tb = geometry.userData.partBox?.trunk;
@@ -909,6 +926,7 @@ export async function loadRider(opts = {}) {
       if (kit.skin) { const sc = new THREE.Color(kit.skin); U.uSk.value.set(sc.r, sc.g, sc.b, 1); } else U.uSk.value.w = 0;
       // ([home, 14 Dec] the helmet's own colour, or the kit's; socks to 11 % up the leg from its lowest point)
       if (kit.helmet) { const hc = new THREE.Color(kit.helmet); U.uHm.value.set(hc.r, hc.g, hc.b, 1); } else U.uHm.value.w = 0;
+      U.uBare.value.x = kit.bare ? 1 : 0;      // ([riders and fans] no glasses: the eyes show)
       if (kit.glasses) { const gc = new THREE.Color(kit.glasses); U.uGl.value.set(gc.r, gc.g, gc.b, 1); } else U.uGl.value.w = 0;
       const lb = geometry.userData.partBox?.legR;
       if (kit.socks && lb) { const so = new THREE.Color(kit.socks); U.uSo.value.set(so.r, so.g, so.b, 1); U.uSoY.value = lb.min[1] + (lb.max[1] - lb.min[1]) * .11; } else U.uSo.value.w = 0;

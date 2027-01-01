@@ -65,7 +65,8 @@ SIDES = {'R': 1, 'L': -1}
 # neck, 10 % bigger; the shoulders broader. lean(p) turns a point of the chest (by its height: the hips stay) with it.
 LEAN = math.radians(7)
 OLD_NB, OLD_HEADC = V(0, 0.255, 1.365), V(0, 0.41, 1.49)
-HEAD_K = 1.1
+HEAD_K = 0.95                    # ([riders and fans] was 1.1: the helmet and all on the head, sized to a head of true proportions)
+HEAD_FIT, HEAD_PITCH, HEAD_SHIFT = 1.08, -0.175, (0.0, 0.024)      # (its size against MakeHuman's own; tilted back as the helmet is, rad; forward and up, to sit in the helmet)      # ([riders and fans] MakeHuman's head: its size against its own, how far it is thrown back to look up the road, rad)
 
 
 def lean(p, full=False):
@@ -164,18 +165,20 @@ KIT = {
     'pacer': {'main': '#ffd21f', 'panel': '#16181c', 'accent': '#16181c', 'shorts': '#121417', 'checks': '#16181c',
               'frame': '#16181c', 'frameAccent': '#ffd21f', 'helmet': '#16181c', 'helmetAccent': '#ffd21f', 'shoe': '#16181c'},
 }
+# [riders and fans] what is hair on the head (under the helmet, the brows, a beard) is painted in one colour no kit has; the app turns it into the rider's own hair colour (js/world/rider.js bfSlots)
+HAIR_KEY = '#7a2bd0'
 SWATCH = {  # flat colours (sRGB) for parts with no print
     'skin': '#d6a07c', 'black': '#141518', 'carbon': '#1a1b1f', 'rubber': '#202124', 'alloy': '#a9aeb5',
     'hub': '#2a2d33', 'saddle': '#16181b', 'ring': '#2e3136', 'cassette': '#b9bec6', 'glove': '#1d1e22',
     'lens': '#1b2230', 'helmetInner': '#2c2c2e', 'tyre': '#1e1e1f', 'cleat': '#d8452a', 'sole': '#18191c',
-    'gloveAccent': '#ff7a1a', 'strap': '#1c1d20', 'bottleCap': '#16181b', 'mount': '#24262b', 'hood': '#1c1d21',
+    'gloveAccent': '#ff7a1a', 'hairKey': HAIR_KEY, 'strap': '#1c1d20', 'bottleCap': '#16181b', 'mount': '#24262b', 'hood': '#1c1d21',
 }
 # specular strength per tile (aShade.y): helmet and frame paint shine, fabric and rubber hardly
 SPEC = {'torso': .14, 'arm': .14, 'thigh': .18, 'shin': .26, 'head': .22, 'helmet': .75, 'frame': .8, 'rim': .55,
         'shoe': .55, 'tape': .1, 'chain': .7, 'bottle': .5, 'screen': .9, 'glove': .12, 'rotor': .8,
         'skin': .26, 'black': .3, 'carbon': .6, 'rubber': .06, 'alloy': .8, 'hub': .5, 'saddle': .35, 'ring': .6,
         'cassette': .8, 'lens': 1.0, 'helmetInner': .1, 'tyre': .06, 'cleat': .3, 'sole': .2, 'gloveAccent': .12,
-        'strap': .1, 'bottleCap': .3, 'mount': .4, 'hood': .1}
+        'strap': .1, 'bottleCap': .3, 'mount': .4, 'hood': .1, 'eye': .9, 'hairKey': .2}
 
 
 class Tile:
@@ -302,8 +305,9 @@ PIECES = []
 class Piece:
     """A mesh under construction. Faces carry a projection; rigid pieces belong to one bone,
     skinned pieces get blended weights from `cands`. `classify(face centre) -> projection` overrides."""
-    def __init__(self, name, bone=None, cands=None, ao='bike', classify=None, smooth_weights=0, into=None):
+    def __init__(self, name, bone=None, cands=None, ao='bike', classify=None, smooth_weights=0, into=None, weights=None):
         self.name, self.bone, self.cands, self.ao, self.classify = name, bone, cands, ao, classify
+        self.weights = weights      # ([riders and fans] the body: co → {bone: share}, the skin's own)
         self.smooth_weights = smooth_weights
         self.bm = bmesh.new()
         self.lproj = self.bm.faces.layers.int.new('proj')
@@ -468,7 +472,8 @@ tile('torso', 1024, 512, wrap=True)
 tile('arm', 256, 256, wrap=True)
 tile('thigh', 256, 256, wrap=True)
 tile('shin', 256, 256, wrap=True)
-tile('head', 256, 256, wrap=True)
+tile('head', 512, 512, wrap=True)      # ([riders and fans] a face now: brows, lips, a hairline)
+tile('eye', 64, 64)
 tile('helmet', 512, 256, wrap=True)
 tile('glove', 128, 128, wrap=True)
 tile('frame', 1020, 640, sided=True)
@@ -754,6 +759,7 @@ def nearest_seg(c, names):
 
 
 TRUNK_BONES = ['pelvis', 'chest', 'head', 'upperArmL', 'forearmL', 'handL', 'upperArmR', 'forearmR', 'handR']
+BODY = None
 
 
 def trunk_fields(c):
@@ -761,7 +767,7 @@ def trunk_fields(c):
     d = {b: seg_dist(c, *SEG[b])[0] - RAD[b] for b in TRUNK_BONES if not b.startswith('hand')}
     rest = min(x for b, x in d.items() if b != 'head')
     # [rider body, 13 Dec] the chest under the neck is jersey, not skin (its front read as skin: nearest the neck's segment)
-    neck = min(rest - d['head'], c.z - (NB.z - 0.005))
+    neck = min(rest - d['head'], c.z - (NB.z - 0.005)) if BODY is None else neck_skin(c)      # ([riders and fans] the collar lies where the body's own neck begins)
     arm = min(x for b, x in d.items() if b.startswith(('upperArm', 'forearm')))
     # (the armhole leans out and forward with the arm: without it the sleeve spilled onto the ribs behind the armpit)
     hole = abs(c.x) + 0.6 * (c.y - J['SHR'].y) - 0.142 - 0.27 * max(0.0, J['SHR'].z - c.z)
@@ -816,60 +822,115 @@ def cut_along(bm, field, eps=1e-5):
     bmesh.ops.triangulate(bm, faces=bm.faces)
 
 
-E = []
-L = lambda t: tuple(lean(t))   # ([1.5.1] the chest's points lean with it)
-# pelvis, glutes, bib shorts
-E += [('ball', (0.058, -0.205, 1.02), 0.083), ('ball', (-0.058, -0.205, 1.02), 0.083),
-      ('cap', ((-0.075, -0.165, 1.035), (0.075, -0.165, 1.035)), 0.078)]
-# abdomen and ribcage (two columns so the trunk is wider than it is deep)
-for x in (-0.048, 0.048):
-    E += [('cap', ((x, -0.155, 1.085), L((x * 1.05, 0.03, 1.21))), 0.095),
-          ('cap', (L((x * 1.05, 0.0, 1.2)), L((x * 1.16, 0.185, 1.312))), 0.112)]   # ([rider body] a deeper ribcage; [1.5.1] broader)
-# [1.26.1] (owner: "fix the shoulder blade bumps on the back") the lats were a ball each side, standing out as two lobes with a dip
-# before the shoulder: now a long low muscle from the ribs up into the back of the shoulder, and a flat band across the blades
-for s in (-1, 1):
-    E += [('cap', (L((s * 0.098, 0.045, 1.232)), L((s * 0.128, 0.15, 1.285))), 0.068),
-          ('cap', (L((s * 0.112, 0.135, 1.306)), tuple(J['SH' + ('R' if s > 0 else 'L')] + V(-s * 0.03, -0.028, 0.0))), 0.066)]
-E += [('cap', (L((-0.085, 0.15, 1.338)), L((0.085, 0.15, 1.338))), 0.070),
-      ('cap', (L((0, -0.06, 1.2)), L((0, 0.13, 1.33))), 0.072)]                                  # spine/back line
-for s in (-1, 1):
-    sh = J['SH' + ('R' if s > 0 else 'L')]; el = J['ELB' + ('R' if s > 0 else 'L')]; wr = J['WR' + ('R' if s > 0 else 'L')]
-    # ([1.5.1] fuller arms: a cyclist's, not a stick's — the deltoid, the biceps and triceps, the forearm)
-    E += [('ball', tuple(sh), 0.068), ('ball', tuple(sh + V(s * 0.014, 0.014, -0.032)), 0.057),   # ([rider body] a rounder shoulder, the deltoid)
-          ('cap', (L((s * 0.07, 0.22, 1.372)), tuple(sh + V(-s * 0.02, -0.01, 0.02))), 0.05),     # trapezius
-          ('cap', (tuple(sh), tuple(sh.lerp(el, 0.55))), 0.06),
-          ('cap', (tuple(sh.lerp(el, 0.5)), tuple(el)), 0.05),
-          ('ball', tuple(el), 0.041),
-          ('cap', (tuple(el), tuple(el.lerp(wr, 0.45))), 0.046),
-          ('cap', (tuple(el.lerp(wr, 0.4)), tuple(wr)), 0.032)]
-# the neck: from the shoulders to under the skull, short and strong ([1.5.1])
-_nb0, _nb1 = lean(V(0, 0.235, 1.36), True), hm((0, 0.345, 1.43))
-E += [('cap', (tuple(_nb0), tuple(_nb1)), 0.06),
-      ('cap', (tuple(_nb0 + V(0.03, 0.03, 0.005)), tuple(_nb1 + V(0.022, 0.02, 0))), 0.027),
-      ('cap', (tuple(_nb0 + V(-0.03, 0.03, 0.005)), tuple(_nb1 + V(-0.022, 0.02, 0))), 0.027)]
-P = Piece('trunk', cands=TRUNK_BONES, ao='body', classify=classify_trunk, smooth_weights=3)
-P.add(meta(E, 0.0085, ratio=0.40), SKIN)
-smooth_back(P.bm); smooth_armpits(P.bm)
+# [riders and fans, 1 Jan 2027] (owner: the avatar does "not look good at all"; chose a CC0 base mesh.) The body is MakeHuman's man sat on the bike (tools/people/rider_body.py), not
+# metaball blobs any more: trunk, arms and neck one skin, each leg, the head. Its skin weights are MakeHuman's own, gathered onto the app's bones, the same on both sides of a seam.
+import sys
+sys.path.insert(0, os.path.join(ROOT, 'tools', 'people'))
+from rider_body import rider_body
+from mathutils.kdtree import KDTree
+BODY_PIECES = ('trunk', 'head', 'eyes', 'beard1', 'beard2', 'beard3', 'legR', 'legL')
+BODY = rider_body(J, HC, LB, NB, HEADC, head_k=HEAD_FIT, head_pitch=HEAD_PITCH, head_shift=HEAD_SHIFT)
+_kd = KDTree(len(BODY.body.used))
+for _i, _v in enumerate(BODY.body.used): _kd.insert(Vector(BODY.v[_v]), int(_v))
+_kd.balance()
+def body_weights(co):
+    """The skin's own weights at a point of the body: those of the nearest corners (a corner cut into an edge lies between two)."""
+    near = _kd.find_n(co, 2); w = {}
+    k = [1.0, 0.0] if near[0][2] < 1e-6 else [1 / max(q[2], 1e-6) for q in near]
+    for (c, i, d), x in zip(near, k):
+        for b, q in zip(BODY.bone_names, BODY.bone_w[i]):
+            if q > 0.004: w[b] = w.get(b, 0) + q * x
+    t = sum(w.values()); return {b: q / t for b, q in w.items()}
+from mh_body import PARTS as _PARTS
+_nk = BODY.body.w[:, _PARTS.index('neck1')] * .30 + BODY.body.w[:, _PARTS.index('neck2')] + BODY.body.w[:, _PARTS.index('neck3')] + BODY.body.w[:, _PARTS.index('head')]
+from mathutils.geometry import barycentric_transform as _bary
+_bq = np.concatenate([BODY.faces[k] for k in ('trunk', 'head', 'legR', 'legL', 'hands', 'feet')]); BODY_TRIS = np.concatenate([_bq[:, [0, 1, 2]], _bq[:, [0, 2, 3]]])
+BODY_TREE = BVHTree.FromPolygons([Vector(v) for v in BODY.v], [tuple(int(i) for i in t) for t in BODY_TRIS]); _E3 = [Vector((1, 0, 0)), Vector((0, 1, 0)), Vector((0, 0, 1))]
+def on_body(co):
+    """The body's nearest point to co: its triangle's three corners and their shares there."""
+    loc, _, f, _ = BODY_TREE.find_nearest(co); t = BODY_TRIS[f]; return t, _bary(loc, *(Vector(BODY.v[i]) for i in t), *_E3)
+def neck_skin(co):
+    """Above 0 on the neck's bare skin, below on the jersey: from how much of the skin there is the neck's own (MakeHuman's weights), across the triangle it lies on."""
+    t, w = on_body(co); return sum(_nk[i] * x for i, x in zip(t, w)) - 0.5
+def body_bm(faces, keep=None):
+    """Quads of the body as a mesh (keep(quad's corners) → bool leaves some out)."""
+    bm = new_bm(); vm = {}
+    for q in faces:
+        if keep and not keep(BODY.v[q]): continue
+        vs = []
+        for i in q:
+            if i not in vm: vm[i] = bm.verts.new(Vector(BODY.v[i]))
+            vs.append(vm[i])
+        try: bm.faces.new(vs)
+        except ValueError: pass
+    return bm
+P = Piece('trunk', ao='body', classify=classify_trunk, weights=body_weights)
+# (the arms end inside the gloves: what of the hand lies within 3 cm of the wrist stays)
+_wr = [J['WRR'], J['WRL']]
+_tr = body_bm(BODY.faces['trunk'])
+# (the collar: the jersey's print is laid round the trunk's axis, which the neck nearly lies on, so across a large quad it ran in steps: the quads near the neck's base are cut finer, on their own edges)
+_near = [e for e in _tr.edges if not e.is_boundary and ((e.verts[0].co + e.verts[1].co) / 2 - NB).length < 0.125 and all(not f2.is_boundary for v in e.verts for f2 in v.link_edges)]
+bmesh.ops.subdivide_edges(_tr, edges=_near, cuts=1, use_grid_fill=True, smooth=0.0)
+# (and round the seat, where a sweatshirt's hem parts shirt from trousers (js/world/rider-loose.js hemAt): across a large quad the cloth tore)
+def _hem(c): u = (c.z - 1.03) * .54 + (c.y + .165) * .842; d = (c.z - 1.03) * .842 - (c.y + .165) * .54; return u + d * (1.55 if d > 0 else .25)
+_seat = [e for e in _tr.edges if not e.is_boundary and abs(_hem((e.verts[0].co + e.verts[1].co) / 2)) < 0.05 and all(not f2.is_boundary for v in e.verts for f2 in v.link_edges)]
+bmesh.ops.subdivide_edges(_tr, edges=_seat, cuts=1, use_grid_fill=True, smooth=0.0)
+cut_along(_tr, lambda c: _hem(c) if abs(c.x) < 0.26 and c.z < 1.25 else 1.0)      # (and cut along the hem itself: no triangle lies across it)
+P.add(_tr, SKIN); P.add(body_bm(BODY.faces['hands'], lambda q: all(min((Vector(c) - w).length for w in _wr) < 0.032 for c in q)), SKIN)
 for k in (0, 1): cut_along(P.bm, lambda c, k=k: trunk_fields(c)[k])   # the collar, then the armholes
 
 # head (rigid): skull, jaw, cheeks, nose, ears
-HEAD_P = Sph('head', HEADC)
-P = Piece('head', bone='head', ao='body')
-# [rider body, 13 Dec] (owner: "body and face shape") a fuller skull, a brow, cheekbones, a squarer jaw and chin, a mouth
-# area, a proper nose with nostrils and ears; finer metaball resolution and less decimation so the features hold
-# [1.5.1] (owner: the face "clean stylized"; the old one read lumpy — a ball for each cheek and the jaw, a bulbous nose
-# through the glasses) a few broad ellipsoids that melt into one smooth head: the skull, the face's mass from the cheekbones
-# to a rounded jaw and chin, a small straight nose that clears the lenses, ears out from under the helmet; smoothed before
-# decimating
-HEAD_E = [('ell', ((0, 0.392, 1.503), (0.9, 1.08, 1.0)), 0.088),                                      # cranium
-          ('ell', ((0, 0.432, 1.452), (0.78, 0.62, 0.78)), 0.07),                                       # the face: cheeks, jaw
-          ('ell', ((0, 0.462, 1.414), (0.62, 0.5, 0.5)), 0.04),                                         # chin
-          ('ell', ((0, 0.468, 1.49), (0.78, 0.36, 0.3)), 0.036),                                        # brow
-          ('cap', ((0, 0.487, 1.478), (0, 0.503, 1.456)), 0.0085),                                      # nose: a straight bridge
-          ('ell', ((0, 0.501, 1.454), (1.15, 0.8, 0.8)), 0.0105),                                       # its tip
-          ('ell', ((0.088, 0.398, 1.466), (0.35, 0.75, 1.0)), 0.026), ('ell', ((-0.088, 0.398, 1.466), (0.35, 0.75, 1.0)), 0.026)]   # ears (lower: under the helmet's edge)
-HEAD_E = [(kind, tuple(hm(c)) if kind == 'ball' else (tuple(hm(c[0])), tuple(c[1])) if kind == 'ell' else (tuple(hm(c[0])), tuple(hm(c[1]))), r * HEAD_K) for kind, c, r in HEAD_E]   # ([1.5.1] the head's new place and size)
-P.add(meta(HEAD_E, 0.0048, ratio=0.3, smooth=6), HEAD_P)   # ([1.5.1] the bigger head: decimated a little more, the same budget)
+# [riders and fans] the head is painted in its own frame (as it stands before the pose: MakeHuman's upright head), so the hairline and the brows stay where they belong however it is held
+_Mh = Matrix([list(map(float, r)) for r in BODY.moves['head']]); _Mhi = _Mh.inverted()
+_bj = BODY.body.j; HEAD_REST_C = Vector((_bj['skull'] + _bj['top']) / 2 + np.array([0, .018, 0]))
+class HeadP:
+    """Round the head's own upright axis: u = azimuth (0.5 at the back, 0 / 1 at the nose), v = 0 at the crown to 1 under the chin."""
+    wrap = True; base = 'head'
+    def rest(self, co): return _Mhi @ Vector(co)
+    def uv(self, co, n):
+        d = self.rest(co) - HEAD_REST_C; r = max(d.length, 1e-6)
+        return self.base, 0.5 + math.atan2(d.x, -d.y) / (2 * math.pi), math.acos(max(-1, min(1, d.z / r))) / math.pi
+HEAD_P = HeadP()
+def face_at(p):
+    """A point of the standing head → (angle round from the nose, rad, + to the rider's right; v)."""
+    _, u, v = HEAD_P.uv(_Mh @ Vector(p), None); return ((u + .5) % 1 - .5) * 2 * math.pi, v
+_lips = BODY.rest[BODY.mark['lips'] > .35]; _jaw = BODY.rest[BODY.mark['jaw'] > .35]; _red = BODY.rest[BODY.mark['lips'] > .93]      # (the lips themselves: where nothing but the mouth's ring pulls)
+FACE = {'eyeR': face_at(_bj['eyeR']), 'eyeL': face_at(_bj['eyeL']), 'mouth': face_at((0, _lips[:, 1].max(), (_lips[:, 2].min() + _lips[:, 2].max()) / 2)),
+        'mouthW': face_at((_lips[:, 0].max(), _lips[:, 1].max() - .012, _lips[:, 2].mean()))[0], 'lipV': (face_at((0, _red[:, 1].max(), _red[:, 2].max()))[1], face_at((0, _red[:, 1].max(), _red[:, 2].min()))[1])}
+class EyeP:
+    """An eyeball, seen from in front of it: the iris in the tile's middle."""
+    wrap = False; base = 'eye'
+    def __init__(self):
+        f = (_Mh.to_3x3() @ Vector((0, 1, 0))).normalized(); self.f = f; self.r = Vector((1, 0, 0)); self.up = self.r.cross(f) * -1
+        self.c = {s: _Mh @ Vector(_bj['eye' + s]) for s in 'RL'}; ev = BODY.v[np.unique(BODY.faces['eyes'])]; self.R = max((Vector(q) - min(self.c.values(), key=lambda c: (Vector(q) - c).length)).length for q in ev)
+    def uv(self, co, n):
+        c = min(self.c.values(), key=lambda c: (co - c).length); d = co - c; return self.base, .5 + .5 * d.dot(self.r) / self.R, .5 - .5 * d.dot(self.up) / self.R
+P = Piece('head', ao='body', weights=body_weights)
+P.add(body_bm(BODY.faces['head']), HEAD_P)
+P = Piece('eyes', ao='eyes', weights=body_weights); P.add(body_bm(BODY.faces['eyes']), EyeP())      # (a piece of their own: the app's hair colour must not find them)
+
+# [riders and fans] (owner: "Beard and more hair") three beards, each a thin shell over the face's own skin, hidden unless worn (js/world/rider.js uBare): a moustache; a short beard
+# along the jaw and round the mouth; a full one, deeper, up the cheeks. Their colour is the hair's.
+def beard_shell(name, thick, amount):
+    """amount(x, y, z: a point of the standing head, from the mouth's middle) → 0–1: how much beard stands there. The face's skin is cut along the beard's edge (where amount is EDGE), so the
+    edge runs smooth across the quads; what lies inside is lifted off the skin by its thickness."""
+    EDGE = 0.25; m = Vector((0, float(_lips[:, 1].max()), float((_lips[:, 2].min() + _lips[:, 2].max()) / 2)))
+    def f(co): q = HEAD_P.rest(co); return amount(abs(q.x), q.y - m.y, q.z - m.z) - EDGE
+    sk = body_bm(BODY.faces['head'], lambda q: any(f(Vector(c)) > -0.2 for c in q)); cut_along(sk, f); sk.normal_update()
+    bmesh.ops.delete(sk, geom=[fc for fc in sk.faces if f(fc.calc_center_median()) <= 0], context='FACES')
+    inner = [v for v in sk.verts if not v.is_boundary and f(v.co) > 0.08]
+    for v in sk.verts: v.co += v.normal * (0.0009 + thick * S01(0, .5, f(v.co)))
+    for _ in range(int(thick / 0.0011)): bmesh.ops.smooth_vert(sk, verts=inner, factor=0.5, use_axis_x=True, use_axis_y=True, use_axis_z=True)      # (a deep beard is one soft mass, not every fold of the face under it)
+    P = Piece(name, ao=name, weights=body_weights); P.add(sk, Swatch('hairKey')); return P      # (its shade its own: the skin under a beard not worn stays light)
+S01 = lambda a, b, x: max(0.0, min(1.0, (x - a) / (b - a))) ** 2 * (3 - 2 * max(0.0, min(1.0, (x - a) / (b - a))))
+_jz = float(_jaw[:, 2].min() - (_lips[:, 2].min() + _lips[:, 2].max()) / 2)      # (the chin's underside, from the mouth)
+_tash = lambda x, y, z: S01(.044, .024, x) * S01(.002, .009, z) * S01(.028, .018, z) * S01(-.034, -.016, y)
+def _jawline(x, y, z, up):
+    top = -0.010 + (up + 0.010) * S01(.020, .052, x)                       # (under the lower lip in the middle, up the cheeks at the sides)
+    return S01(top + .010, top - .008, z) * S01(-.112, -.078, y) * S01(_jz - .036, _jz - .010, z) * (1 - .6 * S01(-.03, -.07, y) * S01(_jz, _jz - .02, z))
+beard_shell('beard1', 0.0035, _tash)
+beard_shell('beard2', 0.0050, lambda x, y, z: max(_tash(x, y, z), _jawline(x, y, z, 0.006)))
+beard_shell('beard3', 0.0100, lambda x, y, z: max(_tash(x, y, z), _jawline(x, y, z, 0.026)))
 
 # helmet: shell with vents (solidified), straps, rear retention dial
 # [1.5.1] (owner: the rider "alien-like"; picked "a closer-fitting helmet, sunglasses, a face") a road helmet in place of the
@@ -938,6 +999,8 @@ for k in range(VIS_ROWS - 1):
         bm.faces.new((rows[k][c], rows[k + 1][c], rows[k + 1][c + 1], rows[k][c + 1]))
 bmesh.ops.recalc_face_normals(bm, faces=list(bm.faces))
 bmesh.ops.solidify(bm, geom=list(bm.faces), thickness=0.0022)
+# ([riders and fans] a piece of its own: the glasses can come off (js/world/rider.js uBare))
+P = Piece('visor', bone='head', ao='visor')      # (its shade is its own: the face under it is not darkened for when it is off)
 P.add(xform(bm, HEAD_M), Swatch('lens'))
 _top = [visor_pt(c / 24 * 2 - 1, 0.0) for c in range(25)]
 _low = [visor_pt(1, t) for t in (0.0, 0.35, 0.7)] + [visor_pt(1 - c / 24 * 2, 1.0) for c in range(25)] + [visor_pt(-1, t) for t in (0.7, 0.35, 0.0)]
@@ -950,33 +1013,11 @@ for s in (-1, 1):
 # legs (one blob each, skinned to pelvis/thigh/shin/foot)
 for side, s in SIDES.items():
     hip, knee, ank = J['HIP' + side], J['KNEE' + side], J['ANKLE' + side]
-    fwd_t = (knee - hip).normalized(); kneefront = V(0, 1, 0) - fwd_t * fwd_t.y; kneefront.normalize()
-    shin_d = (ank - knee).normalized(); calfback = -(V(0, 1, 0) - shin_d * shin_d.y).normalized()
-    # ([rider body, 13 Dec] owner: the quads "a bit too popeye" — the low thigh, a big kneecap and a round calf stacked into one
-    #  blob at the knee: now long tapering capsules — the quad a long front muscle, a small knee, the calf spread down the shin)
-    # ([1.5.1] fuller: a cyclist's thighs and calves)
-    E = [('ball', tuple(hip + V(0, -0.01, 0)), 0.079),
-         ('cap', (tuple(hip), tuple(hip.lerp(knee, 0.6))), 0.075),
-         # [1.26.1] (owner: "increase the size of the quads") the long muscle down the front deeper, fullest a third of the way
-         # down; the outer one beside it, and a small teardrop inside, low: each ends well above the knee, so it still tapers in
-         ('cap', (tuple(hip.lerp(knee, 0.16) + kneefront * 0.026), tuple(hip.lerp(knee, 0.56) + kneefront * 0.026)), 0.070),
-         ('cap', (tuple(hip.lerp(knee, 0.56) + kneefront * 0.022), tuple(hip.lerp(knee, 0.84) + kneefront * 0.013)), 0.051),   # (easing into the knee)
-         ('cap', (tuple(hip.lerp(knee, 0.24) + kneefront * 0.016 + V(s * 0.022, 0, 0)), tuple(hip.lerp(knee, 0.66) + kneefront * 0.012 + V(s * 0.016, 0, 0))), 0.058),
-         ('ball', tuple(hip.lerp(knee, 0.76) + kneefront * 0.016 - V(s * 0.013, 0, 0)), 0.038),
-         ('cap', (tuple(hip.lerp(knee, 0.55)), tuple(hip.lerp(knee, 0.95))), 0.054),
-         ('ball', tuple(knee), 0.045), ('ball', tuple(knee + kneefront * 0.022), 0.021),    # knee, kneecap
-         ('cap', (tuple(knee), tuple(knee.lerp(ank, 0.4))), 0.042),
-         ('cap', (tuple(knee.lerp(ank, 0.15) + calfback * 0.02), tuple(knee.lerp(ank, 0.5) + calfback * 0.014)), 0.043),   # calf
-         ('cap', (tuple(knee.lerp(ank, 0.4)), tuple(knee.lerp(ank, 0.8))), 0.033),
-         ('cap', (tuple(knee.lerp(ank, 0.72)), tuple(ank)), 0.0235),
-         # [1.26.1] (owner: the feet, 5) a slim ankle, not a ball: its two bones, the Achilles down the back, the foot on into the shoe
-         ('ball', tuple(ank + V(s * 0.017, 0.0, 0.0)), 0.0135), ('ball', tuple(ank + V(-s * 0.017, 0.004, 0.004)), 0.0135),
-         ('cap', (tuple(knee.lerp(ank, 0.7) + calfback * 0.013), tuple(ank + calfback * 0.017)), 0.0135),
-         ('cap', (tuple(ank), tuple(ank + rot_x(ankle_pitch(REST_CRANK + (0 if side == 'R' else math.pi))) @ V(0, 0.008, -0.03))), 0.022)]
     THP, SHP = THIGH_P[side], SHIN_P[side]
-    P = Piece('leg' + side, cands=['pelvis', 'thigh' + side, 'shin' + side, 'foot' + side], ao='body', smooth_weights=3,
+    P = Piece('leg' + side, ao='body', weights=body_weights,
               classify=lambda c, side=side, THP=THP, SHP=SHP: THP if nearest_seg(c, ['thigh' + side, 'shin' + side]) == 'thigh' + side else SHP)
-    P.add(meta(E, 0.0085, ratio=0.38), SKIN)
+    # (the leg ends inside the shoe: what of the foot lies within 4.5 cm of the ankle, on this side, stays)
+    P.add(body_bm(BODY.faces['leg' + side]), SKIN); P.add(body_bm(BODY.faces['feet'], lambda q, ank=ank, s=s: all(c[0] * s > 0 and (Vector(c) - ank).length < 0.045 for c in q)), SKIN)
 
 # hands (rigid): gloved hand wrapped over the hood
 for side, s in SIDES.items():
@@ -1214,12 +1255,25 @@ def paint_shin(U, Vv, k):
 
 
 def paint_head(U, Vv, k):
-    u = U % 1
-    c = fill(U.shape, SWATCH['skin'])
-    # ([1.5.1] the hair under the helmet: the back and the sides down to the ears' tops, short sideburns in front of them)
-    hair = np.maximum(band(np.abs(u - 0.5), -1, 0.33, 0.025) * band(Vv, 0.25, 0.64, 0.02),
-                      band(np.abs(np.abs(u - 0.5) - 0.36), -1, 0.03, 0.01) * band(Vv, 0.3, 0.55, 0.02))
-    return mix(c, hexrgb('#3b2a20'), hair) * noise(U.shape, 0.04, 5)[..., None]
+    """[riders and fans] The head in its own frame: skin; the hair cropped short under the helmet, down to the ears' tops and the nape; brows; lips a shade deeper. Hair and brows in
+    the key colour the app turns into the rider's own."""
+    a = ((U + .5) % 1 - .5) * 2 * math.pi; aa = np.abs(a)
+    c = fill(U.shape, SWATCH['skin']) * noise(U.shape, 0.03, 5)[..., None]
+    line = np.interp(aa, [0, .55, 1.00, 1.30, 1.55, 1.85, 2.30, math.pi], [.235, .25, .37, .455, .47, .56, .66, .70])      # (where the hair ends, by the angle round from the nose)
+    hair = band(Vv, -1, line, 0.012) * (.82 + .18 * noise(U.shape, 0.6, 9))
+    for s in ('eyeR', 'eyeL'):
+        ea, ev = FACE[s]; x = (a - ea) * (1 if ea > 0 else -1); arch = ev - .062 - .010 * np.cos(np.clip(x / .30, -1, 1) * math.pi / 2) + .006 * np.clip(x / .3, 0, 1)
+        hair = np.maximum(hair, band(x, -.20, .33, .03) * band(Vv, arch - .0085 * (1 - .4 * np.clip(x / .33, 0, 1)), arch + .0085 * (1 - .4 * np.clip(x / .33, 0, 1)), .004) * .92)
+    ma, mv = FACE['mouth']; w = abs(FACE['mouthW']) * 1.02; v0, v1 = FACE['lipV']
+    lips = np.clip(1 - (a / w) ** 2, 0, 1) ** .6 * band(Vv, v0, v1, .006)
+    c = mix(c, c * np.array([.88, .70, .68]), lips * .7)
+    return mix(c, hexrgb(HAIR_KEY), np.clip(hair, 0, 1))
+
+
+def paint_eye(U, Vv, k):
+    r = np.hypot(U - .5, Vv - .5) * 2; c = fill(U.shape, '#e9e5dd') * (1 - .25 * np.clip((.5 - Vv) * 2.2, 0, 1))[..., None]      # (the white, shaded under the upper lid)
+    c = mix(c, hexrgb('#5a3b22'), band(r, -1, .50, .03)); c = mix(c, hexrgb('#2b1a10'), band(r, .42, .52, .03) * .8); c = mix(c, hexrgb('#0b0a0a'), band(r, -1, .20, .03))
+    return mix(c, hexrgb('#ffffff'), band(np.hypot(U - .43, Vv - .42) * 2, -1, .06, .03) * .85)
 
 
 def paint_helmet(U, Vv, k):
@@ -1324,7 +1378,7 @@ def screen_decals(img, t, k):
 
 PAINT = {'torso': paint_torso, 'arm': paint_arm, 'thigh': paint_thigh, 'shin': paint_shin, 'head': paint_head,
          'helmet': paint_helmet, 'glove': paint_glove, 'rim': paint_rim, 'rotor': paint_rotor, 'tape': paint_tape,
-         'chain': paint_chain, 'bottle': paint_bottle, 'screen': paint_screen}
+         'chain': paint_chain, 'bottle': paint_bottle, 'screen': paint_screen, 'eye': paint_eye}
 SIDE_PAINT = {'frame': (paint_frame, FRAME_P), 'shoe': (paint_shoe, Side('shoe', *SHOE_YZ))}
 DECALS = {'torso': text_torso, 'rim': rim_decals, 'bottle': bottle_decals, 'screen': screen_decals}
 
@@ -1483,6 +1537,9 @@ def ao_at(tree, co, n, maxd):
     return 1 - 0.8 * occ / len(AO_DIRS)
 
 
+MORPH_SRC = []      # ([riders and fans] the body's corners as exported: their number and where they are, for the other shapes)
+
+
 def mesh_of(pieces, trees):
     """The pieces as one mesh (the model's format) and the triangles per piece, in order."""
     pos, nrm, uvs, sk, sw, shade, idx = [], [], [], [], [], [], []
@@ -1495,7 +1552,7 @@ def mesh_of(pieces, trees):
         if P.bone:
             W = {v.index: {P.bone: 1.0} for v in bm.verts}
         else:
-            W = {v.index: bone_weights(P, v.co) for v in bm.verts}
+            W = {v.index: (P.weights(v.co) if P.weights else bone_weights(P, v.co)) for v in bm.verts}
             for _ in range(P.smooth_weights):
                 W2 = {}
                 for v in bm.verts:
@@ -1534,6 +1591,7 @@ def mesh_of(pieces, trees):
                 key = (v.index, round(uv[0] * 65535), round(uv[1] * 65535), round(n.x * 60), round(n.y * 60), round(n.z * 60))
                 if key not in vmap:
                     vmap[key] = len(pos) // 3
+                    if P.name in BODY_PIECES: MORPH_SRC.append((len(pos) // 3, v.co.copy()))
                     c = v.co; pos += [round(-c.x * 4000), round(c.z * 4000), round(c.y * 4000)]
                     nrm += [round(-n.x * 127), round(n.z * 127), round(n.y * 127)]
                     uvs += [round(uv[0] * 65535), round(uv[1] * 65535)]
@@ -1560,9 +1618,39 @@ def mesh_of(pieces, trees):
     return mesh, tri_by
 
 
+def export_morphs(path):
+    """[riders and fans] The other bodies on the same corners (models/rider-morphs.json): a woman, slim and strong builds for either, faces. Each is the base body's nearest point, and
+    where that point lies on the other body: so a corner cut into a seam, an eyeball or a beard's shell goes with the skin under it. int8 per axis, × its own scale (mm), three.js axes."""
+    from rider_body import MAN, WOMAN, with_build
+    idx = np.array([i for i, _ in MORPH_SRC]); first = int(idx.min()); assert (np.diff(idx) == 1).all(), 'the body\'s corners must be one run'
+    tri = np.zeros((len(idx), 3), int); bary = np.zeros((len(idx), 3)); headw = np.zeros(len(idx)); crown = np.zeros(len(idx))
+    for n, (_, co) in enumerate(MORPH_SRC):
+        t, w = on_body(co); tri[n] = t; bary[n] = w
+        headw[n] = body_weights(co).get('head', 0); crown[n] = HEAD_P.rest(co).z
+    brow = float(_bj['eyeR'][2]) + 0.030
+    def delta(v2, base=None, head=False):
+        b0 = BODY.v if base is None else base; d = ((v2 - b0)[tri] * bary[..., None]).sum(1)
+        if head: d *= (np.clip(headw, 0, 1) * np.clip((brow + 0.025 - crown) / 0.025, 0, 1))[:, None]      # (a face: the head only, and nothing under the helmet)
+        return np.stack([-d[:, 0], d[:, 2], d[:, 1]], 1) * 1000
+    man = BODY.v; woman = BODY.again(WOMAN, narrow=0.90); M = {'woman': delta(woman)}
+    for b in ('slim', 'strong'):
+        M[b] = delta(BODY.again(with_build(MAN, 'male', b))); M[b + 'W'] = delta(BODY.again(with_build(WOMAN, 'female', b), narrow=0.90), woman)
+    for n in (1, 2, 3):
+        M[f'face{n}'] = delta(BODY.again(MAN, face={f'male-{n}': 1}), head=True); M[f'face{n}W'] = delta(BODY.again(WOMAN, face={f'female-{n}': 1}, narrow=0.90), woman, head=True)
+    M['face4'] = delta(BODY.again({**MAN, 'male-old': .7, 'male-young': .3}), head=True); M['face4W'] = delta(BODY.again({**WOMAN, 'female-old': .7, 'female-young': .3}, narrow=0.90), woman, head=True)
+    M['face5'] = delta(BODY.again(MAN, face={'male-1': .6, 'male-3': .6}), head=True); M['face5W'] = delta(BODY.again(WOMAN, face={'female-1': .6, 'female-3': .6}, narrow=0.90), woman, head=True)
+    out = {'format': 'bikefree-rider-morphs-1', 'verts': len(MORPH_SRC) + first, 'units': 'int8 × scale mm, three.js axes; corners first … first + count − 1 of models/rider.json', 'morphs': {}}
+    for k, d in M.items():
+        if os.environ.get('BF_MORPH_WHERE'): w = int(np.abs(d).max(1).argmax()); print('   most at', [round(c, 3) for c in MORPH_SRC[w][1]], [round(float(x), 1) for x in d[w]])
+        used = np.nonzero(np.abs(d).max(1) > 0.05)[0]; a, b = (int(used.min()), int(used.max()) + 1) if len(used) else (0, 1); d = d[a:b]; sc = max(float(np.abs(d).max()) / 127, 1e-6)
+        out['morphs'][k] = {'first': first + a, 'count': b - a, 'scale': round(sc, 5), 'd': base64.b64encode(np.round(d / sc).astype(np.int8).tobytes()).decode()}; print('morph', k, 'corners', b - a, 'most mm', round(float(np.abs(d).max()), 1))
+    with open(path, 'w') as f: json.dump(out, f, separators=(',', ':'))
+
+
 def export():
     pack_tiles()
-    mesh, tri_by = mesh_of(PIECES, build_ao())
+    # ([riders and fans] the body's pieces last: what the app knows by its corners' numbers (js/world/rider.js ROAD_ONLY: bottles, brakes, gears) keeps them when the body changes)
+    mesh, tri_by = mesh_of([p for p in PIECES if p.name not in BODY_PIECES] + [p for p in PIECES if p.name in BODY_PIECES], build_ao())
     nv = mesh['verts']
     t3 = lambda v: [round(x, 4) for x in to3(v)]
     rig = {
@@ -1581,6 +1669,7 @@ def export():
     for kit, path in ATLAS_OUT.items():
         paint_atlas(kit).quantize(256, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).save(path, optimize=True)
     print('wrote', OUT, 'triangles', mesh['tris'], 'verts', nv, tri_by)
+    export_morphs(os.path.join(ROOT, 'models', 'rider-morphs.json'))
     # [1.3.0] the bike's variants: each its own mesh on the same bones and atlas (AO among its pieces and the bike's others)
     os.makedirs(VARIANTS_DIR, exist_ok=True)
     for name, v in VARIANTS.items():

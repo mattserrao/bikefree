@@ -96,13 +96,12 @@ test('[1.26.1] the visor begins at the helmet shell\'s front rim: none of it ove
   const m = JSON.parse(readFileSync(new URL('../models/rider.json', import.meta.url))), M = m.mesh;
   const buf = (k) => { const b = Buffer.from(M[k], 'base64'); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length); };
   const pos = new Int16Array(buf('pos')), shade = new Uint8Array(buf('shade')), idx = M.idx32 ? new Uint32Array(buf('idx')) : new Uint16Array(buf('idx'));
-  let t = 0;
-  for (const [n, c] of Object.entries(m.parts)) { if (n === 'helmet') break; t += c; }
-  const lens = [], shell = [];
-  for (let i = t * 3; i < (t + m.parts.helmet) * 3; i++) {
-    const v = idx[i], g = shade[v * 2 + 1] / 255, p = [0, 1, 2].map((a) => pos[v * 3 + a] / 4000);
-    if (g >= .97) lens.push(p); else if (g > .7 && g < .8) shell.push(p);
-  }
+  const lens = [], shell = [];      // ([riders and fans, 1 Jan 2027] the visor is a part of its own: the glasses can come off)
+  for (const part of ['helmet', 'visor']) { let t = 0; for (const [n, c] of Object.entries(m.parts)) { if (n === part) break; t += c; }
+    for (let i = t * 3; i < (t + m.parts[part]) * 3; i++) {
+      const v = idx[i], g = shade[v * 2 + 1] / 255, p = [0, 1, 2].map((a) => pos[v * 3 + a] / 4000);
+      if (g >= .97) lens.push(p); else if (g > .7 && g < .8) shell.push(p);
+    } }
   const mid = (l) => l.filter((p) => Math.abs(p[0]) < .02), front = mid(shell).filter((p) => p[2] > .5);
   const rim = Math.min(...front.map((p) => p[1])), top = Math.max(...mid(lens).map((p) => p[1]));
   assert.ok(lens.length > 500 && front.length > 5);
