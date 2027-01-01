@@ -2,37 +2,12 @@
 """Falls Creek's own models, in numpy: a cattlemen's hut, mossy fallen giants, granite tors with lichen, a lyrebird, a wombat.
 Three levels each, in the placed models' format (models/southern/falls.json).
   python3 tools/falls/kit.py      → models/falls/bush.json"""
-import base64, json, math, os, sys
+import json, math, os, sys
 import numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); sys.path.insert(0, os.path.join(ROOT, 'tools'))
 from pittsburgh_kit import M, rgb
-b64 = lambda a: base64.b64encode(a.tobytes()).decode(); SCALE = 50
-mix = lambda a, b, k: rgb(a) * (1 - k) + rgb(b) * k
-hexed = lambda c: '#%02x%02x%02x' % tuple(int(v) for v in np.clip(c, 0, 255))
-GREY, GREYD, IRON, RUST, STONE, MOSS, MOSSL, BARK, PALE, GRAN, LICH = '#9b9488', '#6f695f', '#a7adac', '#8d6a55', '#8b867b', '#4d6a2c', '#7a9440', '#6b5a49', '#c9bfae', '#615e57', '#767b62'
-
-
-def noise(p, seed):      # smooth and cheap: a few sines in three directions
-    r = np.random.default_rng(seed); o = 0
-    for k in range(7): d = r.normal(size=3); d /= np.linalg.norm(d); o = o + np.sin(p @ d * (1.1 + k * .75) + r.uniform(0, 6)) / (1 + k * .55)
-    return o / 2.6
-
-
-def lump(m, at, size, seed, seg, base, top=None, rough=.16, flat=0, topfrom=.45):
-    """A boulder or a clod: a ball pushed in and out, what faces up in another colour."""
-    n, k = max(4, seg // 2), seg; V, I = [], []
-    for j in range(n + 1):
-        t = math.pi * j / n
-        for i in range(k): a = 2 * math.pi * i / k; V.append((math.sin(t) * math.cos(a), -math.cos(t), math.sin(t) * math.sin(a)))
-    V = np.array(V); q = 1 + rough * noise(V * 1.6, seed); P = np.sign(V) * np.abs(V) ** (.72 if seed < 20 and top == LICH else .86) * q[:, None]; P = P * size
-    for j in range(n):
-        for i in range(k): a, b, c, d = j * k + i, j * k + (i + 1) % k, (j + 1) * k + i, (j + 1) * k + (i + 1) % k; I += [(a, c, b), (b, c, d)]
-    N = np.zeros_like(P)
-    for a, b, c in I: f = np.cross(P[b] - P[a], P[c] - P[a]); N[[a, b, c]] += f
-    N /= np.linalg.norm(N, axis=1, keepdims=True) + 1e-9
-    C = np.tile(rgb(base), (len(P), 1)) * (.86 + .16 * noise(V * 3.1, seed + 5))[:, None] * (.66 + .34 * np.clip((V[:, 1:2] + 1) / 1.1, 0, 1))
-    if top is not None: w = np.clip((N[:, 1] - topfrom) * 3 + .8 * noise(V * 2.7, seed + 9), 0, 1)[:, None]; C = C * (1 - w) + rgb(top) * w
-    m.add(P + np.array(at, float), N, C, [x for t in I for x in t])
+from kitlib.mesh import LICH, SCALE, b64, hexed, lump, mix, noise, pack
+GREY, GREYD, IRON, RUST, STONE, MOSS, MOSSL, BARK, PALE, GRAN = '#9b9488', '#6f695f', '#a7adac', '#8d6a55', '#8b867b', '#4d6a2c', '#7a9440', '#6b5a49', '#c9bfae', '#615e57'
 
 
 def cards(m, pts, half, col, normal=(0, 1, 0)):      # a strip along pts, half wide
@@ -130,10 +105,6 @@ def wombat(far):
     for x in (-.15, .15):
         for z in (-.25, .33): m.rod((x, 0, z), (x, .24, z), .085, .10, s // 2 + 1, D)
     return m
-
-
-def pack(m):
-    V, N, C = np.array(m.V), np.array(m.N, float), np.array(m.C); N /= np.linalg.norm(N, axis=1, keepdims=True) + 1e-9; I = np.array(m.I); return {'position': b64(np.round(V[I] * SCALE).astype('<i2')), 'normal': b64(np.round(N[I] * 127).astype('i1')), 'color': b64(np.clip(C[I], 0, 255).astype('u1')), 'triangles': len(I) // 3}
 
 
 KIT = {'fc_falls': falls, 'fc_hut': hut, 'fc_log': log, 'fc_tor': tor, 'fc_mossrock': mossrock, 'fc_lyrebird': lyrebird, 'fc_wombat': wombat}

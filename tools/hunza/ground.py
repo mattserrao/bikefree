@@ -8,6 +8,7 @@ import numpy as np
 from scipy import ndimage
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from citylib.grid_edit import Grid
+from kitlib.ground import noise
 from hunza import Road, cones, rivers
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); PATH = os.path.join(ROOT, 'routes/scenes/hunza-terrain.grid.bin.gz'); FAR = os.path.join(ROOT, 'routes/scenes/hunza-far.json'); NOTE = 'tools/hunza/ground.py'
 S = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1))
@@ -21,12 +22,6 @@ FALLS = [dict(a=40, b=3440, side=-1, r0=7.5, drop=.7, fall=.46, floor=2415.5, re
 BENCHES = [(8004, 8985, sd, 4.4, 27, .12, 15) for sd in (-1, 1)] + [(12442, 12460, 1, 4.6, 20, -.1, 6), (26668, 26742, 1, 6.5, 31, -.25, 14)]      # Gulmit's street; the place before the rope bridge
 MORAINE = [(14700, 21300, 1.), (23300, 24700, .5)]
 FLATS = [(26850, 29470, 1, 8, 640, 1.2, .25), (27400, 29470, -1, 8, 260, .8, .012)]      # (from, to, side, from, reach, how far under the road, and by the metre out): never below the river's gravel
-
-
-def noise(x, y, cell, seed):
-    i, j = np.floor(x / cell), np.floor(y / cell); u, v = x / cell - i, y / cell - j; u, v = u * u * (3 - 2 * u), v * v * (3 - 2 * v)
-    def h(a, b): n = (a.astype(np.int64) * 374761393 + b.astype(np.int64) * 668265263 + seed * 1442695041) & 0x7fffffff; n = ((n ^ (n >> 13)) * 1274126177) & 0x7fffffff; return ((n ^ (n >> 16)) & 0xffff) / 32767.5 - 1
-    return (h(i, j) * (1 - u) + h(i + 1, j) * u) * (1 - v) + (h(i, j + 1) * (1 - u) + h(i + 1, j + 1) * u) * v
 
 
 def ceiling(x, y):
