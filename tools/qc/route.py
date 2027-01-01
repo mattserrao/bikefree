@@ -4,6 +4,7 @@
 Runs, in this order, and writes out/qc/<id>/ (summary.md, one file a check, strip.jpg):
   lint+course   tools/qc.mjs --fast            scene fields, breaks / kinks / spurs in the course
   placed        tools/polish/place_check.py    models in the road, in the air, buried, in one another, in a map house
+  lane          tools/polish/lane_check.py     a street's or a road kit's things in the ridden lane (--full; routes with "street" or "roadKit")
   ride          tools/polish/ride_check.mjs    sights, air at 3 km, sun, empty or unchanging stretches, bare paving, lone houses
   built-in      tools/polish/built_in.py       crude people or trees built into models near the road
   houses        tools/polish/house_check.mjs   houses borrowed from another region, one model again and again
@@ -46,6 +47,7 @@ def one(rid, a):
     lines = lambda pat: (lambda out, code: (len(re.findall(pat, out, re.M)), [l for l in out.splitlines() if re.search(pat, l)][:12]))
     add('lint+course', ['node', 'tools/qc.mjs', rid, '--fast', '--json', os.path.join(D, 'qc.json')], lines(r'^\s+(fail|warn) '))
     add('placed', ['python3', 'tools/polish/place_check.py', rid], lambda o, c: ((int(m.group(1)) if (m := re.search(r'(\d+) to look at', o)) else 0), [l for l in o.splitlines() if l.startswith('km')][:15]))
+    if any(json.load(open(os.path.join(ROOT, f'routes/scenes/{rid}.json'))).get(k) for k in ('street', 'roadKit')): add('lane', ['python3', 'tools/polish/lane_check.py', rid, '--full'], lambda o, c: ((int(m.group(1)) if (m := re.search(r'(\d+) in the lane', o)) else 0), [l for l in o.splitlines() if l.startswith('km')][:15]))
     add('ride', ['node', 'tools/polish/ride_check.mjs', rid], lambda o, c: ((int(m.group(1)) if (m := re.search(r'(\d+) fault', o)) else 0), o.strip().splitlines()[-14:]))
     add('built-in', ['python3', 'tools/polish/built_in.py', rid], lambda o, c: (int(c != 0), o.strip().splitlines()[:10]))
     add('houses', ['node', 'tools/polish/house_check.mjs', rid], lambda o, c: (sum(1 for l in o.splitlines()[1:] if l.strip() and not l.rstrip().endswith(' -')), o.strip().splitlines()[:8]))
