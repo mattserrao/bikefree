@@ -1,8 +1,7 @@
 # Route QC (20 Dec 2026)
 
 One route, every check, in one command: `npm run qc:route -- <id> [<id> …] [--no-photos] [--clip] [--phone]`.
-It writes `out/qc/<id>/summary.md`, one text file per check, and `strip.jpg` (a picture every kilometre). The plan and the
-log of what each route needed are in the bikefree Project: `claude/route-qc-plan-2026-12-20.md`, `claude/route-qc-log.md`.
+It writes `out/qc/<id>/summary.md`, one text file per check, and `strip.jpg` (a picture every kilometre).
 
 | Tool | What it does |
 |---|---|

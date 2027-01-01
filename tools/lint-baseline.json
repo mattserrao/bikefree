@@ -1,0 +1,29 @@
+{
+  "note": "Old scenes with an unknown key inside a block. They were not changed, because correcting a key could change how the route looks. Nothing may be added to this list: correct the key in the scene, or add it to scene-schema.js if the code reads it. Take an entry out when its scene is corrected.",
+  "scenes": {
+    "buttevalley": ["palette.soil"],
+    "cartagena": ["palette.beach"],
+    "castillo": ["relief.hold"],
+    "centralpark": ["skein.highM"],
+    "chapmans": ["relief.hold"],
+    "dynjandi": ["veilWall.name"],
+    "eriecanal": ["terrainBuild.mapLakesSkip"],
+    "furka": ["veilWall.name"],
+    "kigali": ["paving.side"],
+    "lasvegas": ["fireworks.more"],
+    "machupicchu": ["relief.hold"],
+    "merzouga": ["sandWall.foot"],
+    "meteora": ["relief.hold", "treeRows.side"],
+    "nuwaraeliya": ["veilWall.name"],
+    "pghoakland": ["festive.note"],
+    "rio": ["paving.side"],
+    "shimanami": ["bridges.paint"],
+    "siena": ["palette.soil"],
+    "skaneateles": ["terrainBuild.mapLakesSkip"],
+    "sleepyhollow": ["pursuer.lampK", "pursuer.poolK"],
+    "stelvio": ["homes.dressed", "treeRows.side"],
+    "trecime": ["relief.hold"],
+    "trollstigen": ["relief.hold"],
+    "vallesagrado": ["relief.hold"]
+  }
+}

@@ -15,7 +15,7 @@ feature goes into the toolbox behind a scene field, so the next route can use it
 - **Look something up:** [ASSETS.md](ASSETS.md), generated: every model, texture, toolbox module, scene field, model helper and route tool. `npm test` fails when it is stale
 - **A route of another kind:** `npm run new-route -- <id> --preset <biome>`, starting from `routes/presets/`
 - **Refactor safety:** `npm run guard`, which checks that every route still builds identically
-- **Step by step:** "A new region" below (the Project doc `claude/new_route.md` says the same in short), then `ROUTES.md` for single topics
+- **Step by step:** "A new region" below, then `ROUTES.md` for single topics
 
 ---
 
@@ -178,6 +178,8 @@ afternoon, late) brings sun, shade, sky and colour; `no=('light',)` leaves what 
 
 ## The standard for new routes
 
+**Newer routes go by other rules** (1 Jan 2027). Their light changes along the ride (`rideLight`), and their limits on High are 200 draw calls and 1.75 M triangles on average, 300 and 2.7 M at the worst place, and 2 MB of new download. The table below is kept for the six older routes.
+
 Decided 16 Nov 2026. Every biome preset already has it:
 
 | | Standard |
@@ -231,6 +233,8 @@ Look at it with `node tools/snap_endless.mjs farm@800 alpine@13500:0.45 …` (`t
 ---
 
 ## Start a route
+
+Newer routes start with `python3 tools/new_region.py start` (see "A new region"). `npm run new-route`, below, is the older way and still works.
 
 ```sh
 npm run new-route -- --list                       # the presets
@@ -336,12 +340,15 @@ js/world/toolbox/
 | `materials/road-surface.js` | `road` | Road kind by stretch: fresh, worn, patched, chip seal, alpine, frost-heaved, tunnel, brick (running bond across the road), wet. Costs no draw calls. `markings: "fr"` draws the paint in metres by the French rules (T1 centre 3/10 m, T2 edges 3/3.5 m, short dashes and no edges in villages, solid centre on blind bends with T3 warning dashes, no paint on narrow roads) and adds aggregate, mottling, the paving seam and edge repair strips. A city route's trail stretches take their own `road.trail: { surface, zones }`. |
 | `js/engine/one-road.js` `onePars` | `road.colour: [[from, to, "#hex"], …]` | Asphalt of another colour from kerb to kerb there (a ceremonial avenue's red); needs `road.one` (London, 23 Dec) |
 | `materials/stonework.js` | (used by structures) | `makeMasonryMaterial({ stones })`: rubble masonry in world space for walls, parapets and portals. |
+| `materials/snowfield.js` | `snowfield` | [visual review, 21 Dec 2026] Snowfields near the road: wind ripples, sun cups, melt streaks, dirty rims and rock showing through (`amount`, `dirt`). Off unless set. |
+| `materials/trim-sheet.js` | `trimSheet` | [osnabrück, 4 Dec 2026] One picture sheet of brick, sandstone, plaster, tile, slate, setts and more, read by kit pieces, the building kit and the city's pavements. Light draws none; Ultra adds relief. |
 | `materials/glsl-noise.js` | (used by shaders) | `NOISE_GLSL` (the sky's h21 / vn / fbm) and `HASH_GLSL` (hw21, hw31, hw22, vn2, vn3): the one copy of GLSL hashes and value noise. |
 | `materials/night-glow.js` | (used by kits) | `withNightGlow` / `nightGlowShader`: the after-dark emissive glow on a lit material. |
 | `effects/swell-bursts.js` | `swellBursts` | [Twelve Apostles, 23 Dec 2026] White water thrown up where a heavy swell meets sea stacks, a reef or a blowhole; small, a whale's breath. One draw for all, moved on the graphics card. Leave out `y` and it starts from the ground there. Each needs `everyS` longer than 2·√(2·highM / 7.5) + 0.6 s, so that it is down before the next. |
 | `effects/swell-bursts.js` `form: "shatter"` | `swellBursts` | [Atlantic Road, 23 Dec 2026] The same bursts as water torn by a gale: threads with holes in them and flung beads, not soft puffs. On one of the list it holds for all. Twice the puffs at half the size; phases a little apart make one sea run along a bridge |
 | `effects/breach.js` | `breach` | [Chapman's Peak, 24 Dec 2026] A whale that leaps out of the sea beside the road as the ride comes by, and comes down in its own white water. Its clock starts at `fromM`, so every rider sees the first leap; nothing is drawn outside `fromM`–`toM`. Make it two or three times life size and keep the low plants away from the view |
 | `effects/phantom-ship.js` | `phantomShip` | [Cape Point, 26 Dec 2026] A ghost ship by day: banks of fog lie on the sea, a torn three-master slides out of one as the ride goes by, half see-through, and into the next. Its place hangs on the rider's metre (`path`), how much of it is there on `keys`; `glow` 2 or so makes it pale in full sun. Banks work best 500 to 600 m wide and 100 m high, 700 to 900 m off. Give the view a `glances` turn with `liftM`. |
+| `effects/stack-fall.js` | `stackFall` | [apostles treatment, 28 Dec 2026] A sea stack that comes down as the ride goes by: it shivers, lets go from below, falls into its own white water and leaves a heap of rubble. The pieces are cut by `tools/apostles/fall.py`. |
 | `life/stampede.js` `onM`, `smooth`, `dust: false` | `stampede` | [Cape Point, 26 Dec 2026] `onM`: a file of animals runs on top of a wall beside the road, that high over it, and jumps down where it turns off (`wideM` .25, `fileM` 2.7). `smooth`: near ones get their smooth bodies; without it a stampede keeps the plain blocky ones. |
 | `effects/afloat.js` | `afloat` | [Atlantic Road, 23 Dec 2026] What lives on a rough sea: boats that climb the swell (`kind: "boat"`), backs and fins that surface and go under (`"surface"`), a wind turbine's blades (`"rotor"`, `rpm`), a lighthouse's turning lamp (`"lamp"`). One draw a thing, only near the rider. Models come from the scene's own `kits` |
 | `effects/lamp-rise.js` | `lampRise` | [Marrakech, 25 Dec 2026] The moment a square lights up: a landmark floodlit from its foot to its top, then lamps that come on one after the other ahead of the rider, in the order the scene names them, with a pool of warm light on the ground; all stay on for later laps |
@@ -419,6 +426,7 @@ js/world/toolbox/
 | `sierra` | – | Sierra Nevada and Big Sur (21 Dec) | giant sequoia, coast redwood, sugar pine, incense cedar, black oak, coast live oak; manzanita, deerbrush, chamise, mountain misery; wild oats, bunchgrass; poppy, lupine, clarkia; Sierra granite |
 | Blender `coastal.json` | `"assets"` | Big Sur first | cypress, pine, shrubs, rocks, outcrops, grass, flowers, succulent, poppy, lupine, bench, bridge |
 | Blender `regional.json` | `"extraAssets"` | all early routes | broadleaf, fir, palm, yucca, sage, fern, alpine flowers, viaduct |
+| `packs/blender-kits.js` | – | any | No pack of its own: it loads the Blender kits that a scene names in `assets` and `extraAssets`, once a scene, and all their copies share them. |
 
 **Putting a region's pack on a route** (21 Dec 2026): `python3 tools/region_swap.py` (`--list` shows each route's swap). It adds the pack, renames the borrowed models to the pack's own (trees, shrubs, grass, flowers, rocks in vegetation, treeRows, streetTrees), takes the zones' flowers from the pack and points `suite.trees` at each new tree's grown species (`GROWN`). The rows' scene scripts call it last (`italy_scenes.main`), so a script run keeps it; the hand-kept scenes (Pittsburgh, Big Sur, Hetch Hetchy, Going-to-the-Sun) are written in place. A new route of these regions: one line in `SWAPS`. The new grown kinds: `upstate-trees.js` `REGION_SPECIES` (`regional: true`: carballo, alcornoque, prinari, paltin, knotwilg, peuplier, tuliptree, sycamoreA, blackwalnut, blackoak, liveoak) and `endless-trees.js` `EXTRA` (greekfir, aleppo, uncinata, sequoia, redwood, sugarpine, incense).
 
@@ -434,6 +442,8 @@ js/world/toolbox/
 | Module | What it does |
 | --- | --- |
 | `vegetation/forest.js` | The `forest-edge` layout: a continuous canopy past a mown verge, in nested near ⊃ mid ⊃ far tiers so trees never jump. View windows (`windows`), clearings for sites and villages. It has two species planners: northeast lake forest (`species` weights) and mountain zones (`treelineM`, `divide`, `rich`). Mountain species come from data, `vegetation.zones`: bands by elevation with shady, sunny and wet mixes, alpine and broadleaf lists, and roles mapping the planner's needs (snag, log, krummholz…) to the pack's models. Without `zones` the Glacier defaults apply. |
+| `vegetation/route-woods.js` | `routeWoods`: [osnabrück, 3 Dec 2026] broadleaf woods along a route's park and forest paths, planted from the map's own land use: dense in the wood, light in the park, alder and willow by the water with windows onto it, and stretches whose crowns meet overhead. |
+| `vegetation/tree-rows.js` | `treeRows`: [france, 15 Dec 2026] planted rows beside the road: an avenue's planes, a northern road's poplars, limes round a square (`fromM`, `toM`, `everyM`, `lateralM`, `sides`, `species`). `at` sets every tree by its own place; `treeTileM` is how much ground one tile of the woods covers. |
 | `vegetation/impostor-material.js` | The tree engine's far impostor cards (27 Nov, out of tree-engine.js): `impostorMaterial(atlas, rows, W, H, engine)`, `ANGLES` photos per tree. |
 | `vegetation/tree-cards.js` | Far tree cards: camera-facing silhouettes that carry the forest past the real trees (Balanced and High). |
 | `vegetation/old-growth.js` | An old-growth hero area on a road-graph map (first: CNY's Camillus Forest Unique Area). It's driven by a data file from `tools/cny_forest.py` (boundary, trail edges, green tunnel, apple trees) and land codes 30–33 (old growth, woods, tall meadow, blowdown). It does placement for the tree engine: dominants on a jittered grid by stand, intermediates only where no dominant is near, saplings in the shade and a thicket in the blowdown, ~6 % snags, thick tree walls at meadow edges, and nothing leafy within ~9–10 m of the singletrack. It also draws a fine floor skirt along the trails (2 m cells, pit-and-mound relief), 3D fallen logs, nurse logs and tip-ups, a leaf layer overhead with gaps, god rays and sun pools, and tall swaying hay grass in the meadows with a mown slit. |
@@ -512,6 +522,7 @@ js/world/toolbox/
 | `structures/mountain-road.js` `guardwalls.joined` | `mountainRoad` | [Atlantic Road, 23 Dec 2026] Every length of rail as long as its place, so they meet at the posts (without it: long and short, with gaps). Also `bridges[].joined`, now for the thin rails of `haunch` bridges too [hetch hetchy treatment]. |
 | `structures/mountain-road.js` `guardwalls.style: "wbeam"`, `tidy: true` | `mountainRoad` | [letras treatment, 23 Dec 2026] The steel rail in whole runs: short gaps closed, stumps left out, each end turned down into the ground and never begun in a sharp bend. `gaps: [{ fromM, toM, side }]` leaves it open at yards and look-outs |
 | `structures/arch-bridges.js` | (real terrain) | A deck and parapets over every gorge, and open-spandrel concrete arches on the deep ones. `bridgeColors` restyles them, for example as masonry. |
+| `structures/stadium.js` | `stadiumKit` | A ballpark or football stadium at its real size and place, ridden through: an escalator up, the upper deck with the field in view, a spiral ramp down. Game on: crowds, players, light towers (`tools/build_stadiums.py`). |
 | `structures/box-girder.js` | `bridges[].girder`, `mainPiers` | [Atlantic Road, 23 Dec 2026] A concrete bridge cast in one long curve, for a bridge of `style: "haunch"`: a box girder that swells down to its main piers and thins to the middle of each span, tapered piers, steel rails one sees the water through. `midM`, `pierM`, `sidePierM`, `wideM`, `footM` |
 
 ### roadside
@@ -521,6 +532,11 @@ js/world/toolbox/
 | `roadside/details.js` | `signs`, `lookouts`, `bridges` | Guide, warning, DEC and diamond signs; turnouts; bridge decks bent to the GPX. Also `roadFrame()`, the outbound-road frame every kit uses to place things by distance and side. |
 | `roadside/round-rocks.js` | `shoreRocks` | [Atlantic Road, 23 Dec 2026] The rocks along a real shore worn round by the ice, in a colour of their own, in place of the kit's broken blocks: `color`, `wet`, `share`, `low` |
 | `roadside/verge.js` | `verge` | Mile or km markers, snow poles, delineator posts, rockfall on the shoulder, by stretch. `markers.style: "fr"` draws French *bornes* with coloured caps by stretch. |
+| `roadside/road-walls.js` | `roadWalls` | [km18 feel, 13 Dec 2026] Retaining walls that follow the road between two distances on one side, with graffiti from 0 to 1. |
+| `roadside/front-row.js` | `frontRow` | [route polish 4, 17 Dec 2026] The region's own Blender houses (`models/fronts`) in place of the map's buildings nearest the road. On by itself on country routes; `sets` picks other sets, `skip` keeps the map's buildings on a stretch. |
+| `roadside/street-furniture.js` | `streetFurniture` | [route polish, 18 Dec 2026] Benches, bins, post boxes, bus shelters and café tables by region, on the sidewalks of country routes (`andenes`). On by itself; `false`: none. |
+| `roadside/road-link.js` | `avenue.link` | [paris treatment, 23 Dec 2026] The street between a lap's end and its start, where the two lie apart on the same avenue: `{ left, right, walkL, walkR }`, in the avenue's own surface. |
+| `landscape/park-grounds.js` | `parkGrounds` | [central park, 19 Dec 2026] A city park's own trees, one by one from the map, its paths over the lawns, fallen leaves, and the wall and avenue at its edge. The file comes from `tools/centralpark_park.py`. |
 | `roadside/dry-creek.js` | `dryCreeks` | [silverton treatment, 23 Dec 2026] A dry creek's bed of pale sand winding across the road, or (`turn`, `sides`, `stepM`, `liftM`) a dry river far off over a plain. Its bed is cut in the ground beforehand (`citylib/grid_edit.py`; example `tools/silverton/ground.py`). One draw |
 | `landscape/veil-wall.js` | `veilWall` | `phone` [iten treatment]: its rock's share of brightness on the phone renderer. [dynjandi treatment, 25 Dec 2026] (`fine`: 5 and the like: a brook ten metres wide with the same strands and ledges, made small) A waterfall as wide as it is high, down a mountain wall: narrow at the lip, broad at the foot, broken on many ledges into strands with dark rock between them. Two draws; reads from 2 km and from 100 m. The wall under it is cut beforehand (`tools/dynjandi/land.py`); spray, a bow and the river below it: `stepFalls` |
 | `landscape/step-falls.js` | `stepFalls` | [trollstigen treatment, 24 Dec 2026] (`flood` 0–1 on the first fall: spring flood, whiter and denser water, ledges that run white; `foamM`: how far foam lies under a leap, above 16 for rapids; `tuck`: its rock goes cleanly into the hill; `bow.footY` [hetch hetchy treatment]) A great waterfall in leaps beside a road: a bowl of bedded rock, two sheets of water that jump clear of the ledges, pools, spray, a rainbow where the sun allows it. The ground under it is lowered beforehand (`tools/trollstigen/ground.py`, `foss.py` for the shape both share). |
@@ -569,6 +585,12 @@ js/world/toolbox/
 | `landmarks/far-city.js` | `farCity` | [ascenso polish] A distant city below a climb: one instanced box per WorldCover built-up cell (`tools/build_far_city.py`, ≤ 6,000 blocks, 10 triangles each, one draw call), taller toward `cores`; landmarks on its hills (`cristo`, `cruces`). Balanced and High; `lowBlocks`: an even sample on Light. |
 | `atmosphere/post.js` | `post` | HDR pipeline, bloom, grade, vignette and the ink pass. |
 | `atmosphere/canopy-shade.js` | (effect `canopyShade`) | Dappled sun under the crowns: a canopy-plane map of every crown near the camera along the sun ray; `bfCanopy()` in every baked-lit material (sun flecks through the leaves). |
+| `atmosphere/city-haze.js` | `cityHaze` | [pittsburgh showcase, 23 Dec 2026] What hangs in a cold evening's air over a lit city: soft glows about great lamps, their beams, steam lit from below (`glows`, `beams`, `steam`, in the ride's own metres). |
+| `effects/aurora.js` | `aurora` | [norway, 17 Dec 2026] The northern lights, only at night: tall curtains behind the mountains, green fading to violet, that sway and brighten in waves (`curtains`, `colors`, `strength`). |
+| `effects/petals.js` | `petals` | [japan, 16 Dec 2026] Cherry petals on the wind round the rider, by stretch (`zones`); `snow` makes them falling flakes. One draw, off on Light. |
+| `effects/boat-night.js` | `boatNight` | [kotor treatment, 24 Dec 2026] Rings of boats strung with lamps on far water, the shore's windows and rockets from a raft. The lamps go out one after the other between two metres of the ride (`offM`). |
+| `effects/ride-boats.js` | `rideBoats` | [kotor treatment, 24 Dec 2026] Ships and sails on far water whose place is told by the ride's metre, not the clock, so a view higher up finds them further out (`list`). |
+| `effects/flypast.js` | `flypast` | [paris treatment, 23 Dec 2026] Once a lap nine jets go over in a V and trail three colours that hang in the sky and drift apart. Two draws while it is there. |
 | `effects/water-lanterns.js` | `waterLanterns` | [hanoi] Paper lanterns afloat on a lake beside the road, each with its reflection: one draw for all. `zones: [{ fromM, toM, side, lat: [near, far], per100, y }]`, `size`, `colors` |
 | `effects/leaf-storm.js` | `leafStorm` | [ghisallo] A storm of leaves round the rider, in gusts: some whirl past, some run along the road, those that came down lie at its edges. `zones: [{ fromM, toM, k }]`, `carpet: [{ fromM, toM, perM }]`, `colors`, `windDeg`. One draw in the air, one per 120 m on the ground (none on Light) |
 | `js/engine/far-crowns.js` | `ground.crowns` in `js/engine/routes.js` | [ghisallo] Woods too far off for trees: crown beside crown in the season's four colours, also over the rock of steep slopes. Needs the land cover out there: `python3 tools/far_cover.py <id>` |
@@ -759,6 +781,8 @@ js/world/toolbox/
 | `life/scene-people.js` | (a placed model's `people`) | The people at stalls, picnics, carriages: never model them into a kit. `tools/people/lift_people.py` takes a builder's `person()` pegs out and writes their places into the model; the game's own figures stand there. |
 | `life/visitors.js` | `visitors` | People at overlooks and sites: looking, taking photos, on the phone or strolling, some with a dog or a stroller (`kids`, `dogs`, `strollers` shares). |
 | `life/race-day.js` | `raceDay` | Race day: crowds by stretch (cheering people near, crowd cards far, an orange corner), fan flags, camper vans, tents and cars, crowd barriers, painted words on the road, polka-dot summit banners, km-to-go banners, the red flame, the finish gantry and a TV helicopter. Generic colours and words, no brands. |
+| `life/event-day.js` | `eventDay` | [osnabrück, 2 Dec 2026] Event day in a city: barriers across every side street the route meets, closed signs and marshals at the big junctions, crowds, banners, flags and km boards. |
+| `life/marching-column.js` | `marchingColumn` | [hardknott, second round, 28 Dec 2026] A Roman cohort on the march beside the road, ranks in step, with shields, javelins, a standard bearer and a centurion at its head. It sets off as the rider comes near (`path`, `count`, `files`, `fromM`). |
 
 ### city (`authored-city`)
 
@@ -770,6 +794,11 @@ js/world/toolbox/
 | `city/street-kit.js` | Facades and furniture (`streetKit.zones`; a zone with `"sidewalks": false` is a park drive: no sidewalks or sidewalk grading along the route) |
 | `city/junctions.js`, `junction-mesh.js`, `road-meets.js` | Junctions and where roads meet |
 | `city/street-grade.js` | Curbs and sidewalks |
+| `city/kit-loader.js` | `kits`: loads a city scene's Blender kits (`models/<id>/*.json`, up to three levels of detail) before its landmarks are built. |
+| `city/festive.js` | `festive`: [pittsburgh, 21 Dec 2026] where a town's strings of lights hang: eaves, gables, trees, lamps, stalls, over the streets and along bridge rails, by how each stretch is dressed (`zones`). The bulbs themselves: `atmosphere/festive-lights.js`. |
+| `city/live-light.js` | `cityBlocks.live`: [paris treatment, 23 Dec 2026] a city whose lamps come on during the ride. One value from 0 to 1 that windows, signs, lanterns and the lamps' light on the street all follow. |
+| `landmarks/osnabrueck/extras-station.js` | `extrasFile`: Osnabrück's station front from the map: the parking garage, canopies, bus stops, taxi rank and bikes. The file also serves the Schlossgarten and Schoeller-east landmarks (`tools/osnabrueck/extras_osm.py`). |
+| `landmarks/osnabrueck/relief.js` | `heroReliefs`: baked masonry relief on the west front and south-west tower of Osnabrück's Dom and on the Rathaus front (`tools/blender/osnabrueck/relief_bake.py`). None on Light. |
 | `city/riverfront.js` | Walls, steps and trails along the rivers |
 | `city/bridges.js` | Bridges, stadiums and landmarks |
 | `city/drawbridge.js` | `drawbridge`: two leaves of a bridge lift while the rider is between `fromM` and `toM`; a `ship` waits, goes through, and only then they come down. Models from any street kit (London, 23 Dec) |
@@ -876,7 +905,7 @@ Styles can be picked by map kind (`kinds`) instead of by stretch. **Added for ci
    - Use instanced or merged draws, grouped by stretch of road and hidden past a reach.
    - Fade fine shader detail to its average under about 2 px.
    - Static meshes cast into the bake; moving ones set `userData.dynamic`.
-5. **Every new kind of object gets a QC check:** course QC and clipping QC (see `claude/course-qc.md` and `claude/clipping-qc.md`).
+5. **Every new kind of object gets a QC check:** course QC and clipping QC (see `ROUTES.md`, "Course QC" and "Clipping & overlap QC").
 6. **Models show in the gallery.** Put them in a pack, or list them in `meta.js`.
 7. **Old names keep working.** If you rename a field, add it to `FIELD_ALIASES` and `normalizeScene`.
 
@@ -892,13 +921,17 @@ Styles can be picked by map kind (`kinds`) instead of by stretch. **Added for ci
 | `python3 tools/polish/lane_check.py <id>` | Does anything of a street kit stand in the ridden lane, on any pass? Reads every model's own triangles; `place_check.py` cannot see `street.items` (London, 23 Dec) |
 | `python3 tools/pack_kit.py <kit.json> …` | Makes a street kit a third to a fifth of its download (London, 23 Dec) |
 | `npm run lint:scenes` | Checks every scene against the schema: unknown or misspelled fields (with "did you mean"), wrong types, unknown packs, fields on the wrong terrain, old names, and routes missing the standard look. Errors fail `npm test` |
+| `npm run lint:engine` | Checks every route's entry in `js/engine/routes.js` against `tools/engine-fields.mjs`: unknown switches (with "did you mean"), wrong types, a route listed twice |
+| `python3 tools/new_region.py check <ids>` or `--all` | What is still missing anywhere in the app for these routes, one line each: flag, country, globe, tour, pictures, segments, kit. `--all`: every route that is out |
+| `python3 tools/route_line.py <id> [step]`; in a script `from route_line import Line` | The road of any route as the app draws it, in metres as ridden, for scripts that stand things beside it: `Line('<id>').right(1200, -6)` is a place 6 m left of the road at metre 1200. The command takes the line again after the road has changed. Hand places on as `ll()`, not as x and z |
+| `npm run qc:route -- <id>` | One route, every check, in one command: scene fields, course, placement, sights, houses, roofs and a photo strip. Writes `out/qc/<id>/summary.md` (`tools/qc/README.md`) |
 | `npm run gallery` | Renders `tools/toolbox-gallery.html` to `tools/snapshots/toolbox-gallery.png`. The page shows every model with triangles, size and a 1.8 m person for scale, plus surfaces, every palette and every scene field with the routes that use it. Open it live at `localhost:8000/tools/toolbox-gallery.html` after `npm start` |
 | `npm run presets` | Rebuilds `routes/presets/` from the source routes |
 | `npm run figures` | Bakes the figures' motion clips (`life/figures/rig.js`) into `life/figures/clips.js`. `npm test` fails if they're stale |
 | `npm run snap:figures` | Renders the figures gallery (every clip, outfits, dogs, strollers, cyclists, every vehicle) to `tools/snapshots/figures-<view>.png` |
 | `npm run guard -- record <dir>` then `npm run guard -- compare <a> <b>` | The refactor guard: renders fixed shots on every route with a frozen clock and seeded random, then compares PNGs pixel for pixel and every object's geometry, transforms and material. Run it before and after moving shared code |
 | `python3 tools/fetch_osm_corridor.py <id>` then `python3 tools/build_places.py <id>` and `python3 tools/place_boards.py <id>` | Real places: fetches the map in a corridor along the route (OSM API tiles, cached), bakes land cover, buildings, lifts, power lines and dams into `routes/scenes/<id>-places.bin.gz`, and places town and col boards |
-| `npm run snap`, `npm run qc`, `npm run qc:clipping` | As before (see `claude/scene-snapshots.md` and `claude/course-qc.md`) |
+| `npm run snap`, `npm run qc`, `npm run qc:clipping` | As before (see `ROUTES.md`, "Scene snapshots" and "Course QC") |
 
 `npm run snap` also takes:
 - `--png` and `--fingerprint`
@@ -953,8 +986,7 @@ The full review, with duplicates and follow-ups, is in `docs/toolbox/INVENTORY.m
 - City config: `landWater: "pools"` (cover water only under the pools, small waters paved), `landWaterInsetM`, `landWaterLines: false`, `allees: [{ way | name, offsetsM, everyM }]` (written to the city data as `allee`); `treeMix.osm` for mapped trees, which may stand 1.5 m off a way and in a landmark's margin. Landmarks' `views` (two way points each) keep trees `viewM` off the sight line.
 
 ## Zwift look (25 Nov 2026, branch `zwift-look-test`) — portable keys
-Built on NYC first, every piece switched on by data so any graph map can take it (plan and findings: the Project doc
-`claude/zwift-look-gap.md`):
+Built on NYC first, every piece switched on by data so any graph map can take it:
 - Profile: `trees: { nearM }` (the near band of grown trees), `avenue`, `understory` (park-planting.js), `sun: { elev, az }`
   (a map's own sun for its fixed time of day).
 - Effects (`effects` block): `canopyShade`, `roadLook`, `grade`, `parkFence`, `leafLitter` — see

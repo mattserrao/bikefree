@@ -4,8 +4,9 @@
 //   node tools/lint_scene.mjs routes/scenes/route28.json
 //   node tools/lint_scene.mjs --strict …       # warnings fail too
 //
-// Errors: an unknown top-level field (with a "did you mean"), a missing required field, a wrong type, an
-// unknown pack, a field that only works on another terrain. Warnings: an unknown field inside a block,
+// Errors: an unknown field, at the top or inside a block (with a "did you mean"), a missing required field, a
+// wrong type, an unknown pack, a field that only works on another terrain. Warnings: an unknown field inside a
+// block that an old scene already had (tools/lint-baseline.json, marked "(known)"; nothing is added to that list),
 // an old field name (still works; the toolbox name is suggested), a stylized scene missing the standard
 // look (gentle cartoon + baked light) — informational for scenes made before the toolbox.
 import { readFileSync, readdirSync } from 'node:fs';
@@ -15,6 +16,9 @@ import { SCENE_FIELDS, FIELD_ALIASES } from '../js/world/toolbox/scene-schema.js
 import { PACK_META, packId } from '../js/world/toolbox/packs/meta.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+
+/** What old scenes still get wrong inside a block: { scene id: ["block.key", …] }. */
+export const BASELINE = JSON.parse(readFileSync(join(ROOT, 'tools/lint-baseline.json'), 'utf8')).scenes;
 
 const distance = (a, b) => {
   const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]);
@@ -36,8 +40,9 @@ const NEEDS = {
   junctions: ['authored-city'], riverfront: ['authored-city'], coastline: [undefined, 'authored-coast', 'authored-region'],
 };
 
-/** Lint one scene object. Returns { errors: [], warnings: [] }. */
-export function lintScene(scene, name = 'scene') {
+/** Lint one scene object. `name`: its id or file name, which also finds its old faults in the baseline. Returns { errors: [], warnings: [] }. */
+export function lintScene(scene, name = 'scene', baseline = BASELINE) {
+  const id = name.replace(/\.json$/, ''), old = Object.hasOwn(baseline, id) ? baseline[id] : [];
   const errors = [], warnings = [];
   const known = Object.keys(SCENE_FIELDS);
   if (typeOf(scene) !== 'object') return { errors: [`${name}: not a JSON object`], warnings };
@@ -56,7 +61,9 @@ export function lintScene(scene, name = 'scene') {
     if (spec.keys) {
       const items = Array.isArray(value) ? value.filter((v) => typeOf(v) === 'object') : typeOf(value) === 'object' ? [value] : [];
       for (const item of items) for (const k of Object.keys(item)) {
-        if (!spec.keys.includes(k)) warnings.push(`${name}: unknown field "${key}.${k}"${suggest(k, spec.keys)}`);
+        if (spec.keys.includes(k)) continue;
+        const text = `${name}: unknown field "${key}.${k}"${suggest(k, spec.keys)}`;
+        if (old.includes(`${key}.${k}`)) warnings.push(`${text} (known)`); else errors.push(text);
       }
     }
   }

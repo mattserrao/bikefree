@@ -56,7 +56,7 @@ test('the linter catches typos, unknown packs and wrong terrain', () => {
   assert.ok(errors.some((e) => e.includes('missing required field "palette"')));
   assert.ok(errors.some((e) => e.includes('unknown pack "adirondak"')));
   assert.ok(errors.some((e) => e.includes('"mountainRoad" only works')));
-  assert.ok(warnings.some((w) => w.includes('vegetation.layot')));
+  assert.ok(errors.some((e) => e.includes('vegetation.layot')));
 });
 
 test('presets are up to date, lint clean and carry the toolbox standard look', () => {
