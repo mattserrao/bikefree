@@ -10,7 +10,7 @@
 import { EMOTE_ITEMS, KIT_ITEMS, KIT_BY_ID, KIT_SLOTS, DEFAULT_KIT, EARNABLE, kitFacts, unlockedKit, cleanChoice, resolveKit, newlyUnlocked } from '../kit/catalog.js';
 import { sound } from '../sound.js';
 import { setPlayerKit, playerKit } from '../kit/current.js';
-import { bodyOf, HAIR_STYLES, HAIR_COLORS } from '../kit/body.js';
+import { bodyOf, HAIR_STYLES, HAIR_COLORS, BUILDS, FACES, BEARDS } from '../kit/body.js';
 import { levelFor } from '../xp.js';
 import { dataStore } from '../data/index.js';
 import { inUnits, $, log, profiles, escapeHtml } from './core.js';
@@ -236,12 +236,21 @@ function renderHair(g) {
   $('kitDetail').classList.add('idle'); $('kitDetail').innerHTML = '<p>On the velodrome long hair goes up under the aero helmet.</p>';
 }
 function setHair(patch) { profiles.update(profiles.active.id, patch); const kit = myKit(); setPlayerKit(kit); view?.setKit(kit); view?.turnBack(); renderGrid(); }
+// [riders and fans, 1 Jan 2027] (owner: "Visible face", "Build", "Beard and more hair", "3D preview") the Face tab: build, face and beard, kept with the profile like the hair; the rider
+// turns to face you and the view comes up to his head, so what you choose is seen at once. (Glasses off: the first of the Glasses tab.)
+function renderFace(g) {
+  const p = bodyOf(profiles.active), row = (lab, list, key, on) => `<div class="team-row"><span class="lab">${lab}</span><div class="team-jerseys">${list.map(([k, name]) => `<button type="button" class="kit-item plain${k === on ? ' on' : ''}" data-${key}="${k}" aria-pressed="${k === on}"><span>${name}</span></button>`).join('')}</div></div>`;
+  g.innerHTML = `<div class="team-form hair-form">${row('Build', BUILDS, 'build', p.build)}${row('Face', Array.from({ length: FACES }, (_, i) => [String(i), `Face ${i + 1}`]), 'face', String(p.face))}${row('Beard', BEARDS, 'beard', BEARDS[p.beard][0])}</div>`;
+  $('kitDetail').classList.add('idle'); $('kitDetail').innerHTML = '<p>Looks only: your build changes nothing about how you ride. To take the glasses off, pick No glasses under Glasses.</p>';
+}
+function setFace(patch) { profiles.update(profiles.active.id, patch); const kit = myKit(); setPlayerKit(kit); view?.setKit(kit); view?.turnFace(); renderGrid(); }
 let lastFlags = [];
 countriesRidden().then((s) => { lastFlags = [...s]; }).catch(() => {});
 
 function renderGrid() {
   const g = $('kitGrid'); if (!g) return;
-  $('kitShow').hidden = slot === 'team' || slot === 'hair';
+  $('kitShow').hidden = slot === 'team' || slot === 'hair' || slot === 'face'; if (slot !== 'face') view?.turnFace?.(false);
+  if (slot === 'face') { for (const t of $('kitTabs').querySelectorAll('button')) t.classList.toggle('on', t.dataset.slot === slot); view?.turnFace?.(); renderFace(g); return; }
   if (slot === 'hair') { for (const t of $('kitTabs').querySelectorAll('button')) t.classList.toggle('on', t.dataset.slot === slot); view?.turnBack?.(); renderHair(g); return; }
   if (slot === 'team') {
     for (const t of $('kitTabs').querySelectorAll('button')) t.classList.toggle('on', t.dataset.slot === slot);
@@ -279,7 +288,7 @@ function pick(id) {
 }
 
 /** The picker's camera: how far off, which way round (unit x, z) and the height it looks at. */
-const VIEW = { r: 3.85, x: .763, z: .646, y: .78, pitch: .166 };
+const VIEW = { r: 3.85, x: .763, z: .646, y: .78, pitch: .166 }, FACE_VIEW = { r: 1.55, y: 1.40, z0: .36 };      // (FACE_VIEW: up to his head, for the Face tab)
 /** [1.29.0] The turntable: { yaw, pitch, step(dt), dispose() }; `held` is called once, when the rider's first taken hold of. */
 export function makeSpin(canvas, held = () => {}) {
   const S = { yaw: 0, pitch: VIEW.pitch, v: .5, auto: true };
@@ -323,7 +332,7 @@ async function openView(canvas) {
   const [THREE, { loadRider }] = await Promise.all([import('../../vendor/three.js'), import('../world/rider.js')]);
   // ([1.5.2] no real WebGL (a test page, an old browser): no preview, and no renderer error)
   const probe = canvas.getContext('webgl2', { antialias: true, alpha: true }) || canvas.getContext('webgl', { antialias: true, alpha: true });
-  if (!(probe?.getShaderPrecisionFormat?.(probe.VERTEX_SHADER, probe.HIGH_FLOAT)?.precision > 0)) return { setKit() {}, emote() {}, turnBack() {}, dispose() {} };
+  if (!(probe?.getShaderPrecisionFormat?.(probe.VERTEX_SHADER, probe.HIGH_FLOAT)?.precision > 0)) return { setKit() {}, emote() {}, turnBack() {}, turnFace() {}, dispose() {} };
   const renderer = new THREE.WebGLRenderer({ canvas, context: probe, antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
   renderer.setSize(canvas.clientWidth || 340, canvas.clientHeight || 340, false);
@@ -344,21 +353,24 @@ async function openView(canvas) {
     emote(n) { rider?.emote?.(n); },
     /** From behind, and still: his hair. */
     turnBack() { if (V.backed) return; V.backed = true; spin.yaw = -1.75; spin.v = 0; spin.auto = false; },
+    /** [riders and fans] To his face, close (and back out again with false): the Face tab. */
+    turnFace(on = true) { if (on === V.faced) return; V.faced = on; if (on) { spin.yaw = .62; spin.pitch = .04; spin.v = 0; spin.auto = false; } else spin.pitch = VIEW.pitch; },
     dispose() { dead = true; cancelAnimationFrame(raf); spin.dispose(); if (rider) rider.dispose(); renderer.dispose(); },
   };
   view = V;
   try { rider = await loadRider(); } catch (err) { log('app', `Kit preview: ${err?.message || err}`, 'debug'); }
   if (dead) { rider?.dispose(); return V; }
-  if (rider) { scene.add(rider.group); rider.setKit(playerKit() || myKit()); } if (slot === 'hair') V.turnBack();
+  if (rider) { scene.add(rider.group); rider.setKit(playerKit() || myKit()); } if (slot === 'hair') V.turnBack(); if (slot === 'face') V.turnFace();
   const fwd = new THREE.Vector3(0, 0, 1), pos = new THREE.Vector3();   // (it rides straight ahead: turning the model itself would lean it into a bend)
-  let was = t0;
+  let was = t0, was0 = t0; const at = { r: VIEW.r, y: VIEW.y, z: 0 };
   const frame = (now) => {
     if (dead) return;
     raf = requestAnimationFrame(frame);
     const t = (now - t0) / 1000;
     spin.step(Math.min(.1, Math.max(0, now - was) / 1000)); was = now;
     round.rotation.y = -spin.yaw;
-    cam.position.set(Math.cos(spin.pitch) * VIEW.r * VIEW.x, VIEW.y + Math.sin(spin.pitch) * VIEW.r, Math.cos(spin.pitch) * VIEW.r * VIEW.z); cam.lookAt(0, VIEW.y, 0);
+    const k = 1 - Math.exp(-Math.min(.1, Math.max(0, now - was0) / 1000) * 6), F = V.faced ? FACE_VIEW : VIEW; was0 = now; at.r += (F.r - at.r) * k; at.y += (F.y - at.y) * k; at.z += ((F.z0 || 0) - at.z) * k; round.position.z = at.z;
+    cam.position.set(Math.cos(spin.pitch) * at.r * VIEW.x, at.y + Math.sin(spin.pitch) * at.r, Math.cos(spin.pitch) * at.r * VIEW.z); cam.lookAt(0, at.y, at.z);
     if (rider) rider.update(pos, fwd, t * 4, 6, 1 / 60);   // (pedalling)
     renderer.render(scene, cam);
   };
@@ -414,6 +426,7 @@ export function openKit(at = 'jersey') {
 $('pdKit')?.addEventListener('click', () => openKit());
 $('kitTabs')?.addEventListener('click', (e) => { const b = e.target.closest('button[data-slot]'); if (b) { if (view) view.backed = false; slot = b.dataset.slot; looked = null; renderGrid(); } });
 $('kitGrid')?.addEventListener('click', (e) => {
+  const fb = e.target.closest('[data-build]'), ff = e.target.closest('[data-face]'), fd = e.target.closest('[data-beard]'); if (fb || ff || fd) { setFace(fb ? { build: fb.dataset.build } : ff ? { face: Number(ff.dataset.face) } : { beard: fd.dataset.beard }); return; }
   const hs = e.target.closest('[data-hair]'), hc = e.target.closest('[data-hair-color]'); if (hs || hc) { setHair(hs ? { hair: hs.dataset.hair } : { hairColor: hc.dataset.hairColor }); return; }
   const tj = e.target.closest('[data-team-jersey]'), tf = e.target.closest('[data-team-flag]');   // ([1.3.2] the Team tab)
   if (tj) { setTeam({ jersey: tj.dataset.teamJersey || null }); renderGrid(); return; }

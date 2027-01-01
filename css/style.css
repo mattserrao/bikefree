@@ -974,6 +974,7 @@ canvas.pm-trace { width: 100%; aspect-ratio: 1.22; display: block; border-radius
 .kit-item .kit-sw { width: 52px; height: 52px; }
 .kit-item.on { border-color: var(--accent, #ff7a1a); }
 .kit-item.locked { opacity: .72; }
+.kit-item.plain { padding: 10px 12px; min-width: 76px; font-size: 13px; }   /* [riders and fans] a choice by name alone: build, face, beard */
 .kit-item.locked .kit-sw { filter: grayscale(.3) brightness(.85); }   /* (still shows what it is: something to earn) */
 .kit-item .lock { font-size: 11px; opacity: .8; }
 .kit-detail { min-height: 2.6em; margin-top: 8px; }

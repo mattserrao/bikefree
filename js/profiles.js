@@ -15,7 +15,7 @@ export const GENDERS = [
 const newId = () => `p${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 
 export function blankProfile(fields = {}) {
-  return { id: newId(), name: '', heightCm: null, weightKg: 80, gender: '', hair: '', hairColor: 'dark', ftp: 200, createdAt: Date.now(), ...fields };
+  return { id: newId(), name: '', heightCm: null, weightKg: 80, gender: '', hair: '', hairColor: 'dark', build: 'medium', face: 0, beard: '', ftp: 200, createdAt: Date.now(), ...fields };
 }
 
 export class Profiles {
