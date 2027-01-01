@@ -116,6 +116,10 @@ const { SCENE_FIELDS } = await import('../js/world/toolbox/scene-schema.js'), es
 const sceneText = readdirSync(join(ROOT, 'routes/scenes')).filter((f) => f.endsWith('.json')).map((f) => read(`routes/scenes/${f}`));
 md += `\n## Scene fields\n\nEvery field a route's scene may have (\`js/world/toolbox/scene-schema.js\` has the whole text).\n\n| field | keys | what it does | scenes |\n|---|---|---|---|\n`;
 for (const [k, f] of Object.entries(SCENE_FIELDS)) md += `| \`${k}\` | ${(f.keys || []).join(', ')} | ${esc(cut(String(f.doc || ''), 260))} | ${sceneText.filter((t) => new RegExp(`^\\s{0,4}"${k}":`, 'm').test(t)).length} |\n`;
+// the engine's switches: one entry a route in js/engine/routes.js, described in route-fields.js
+const { ENGINE_FIELDS } = await import('../js/engine/route-fields.js'), { ENGINE_ROUTES } = await import('../js/engine/routes.js');
+md += `\n## Engine switches\n\nEvery key a route's entry in \`js/engine/routes.js\` may have (\`js/engine/route-fields.js\` has the whole text; \`npm run lint:engine\` checks them).\n\n| switch | keys | read by | what it does | routes |\n|---|---|---|---|---|\n`;
+for (const [k, f] of Object.entries(ENGINE_FIELDS)) md += `| \`${k}\` | ${f.open ? '(names of trees)' : (f.keys || []).join(', ')} | ${f.reads ? `\`${f.reads}\`` : ''} | ${esc(cut(f.doc, 260))} | ${Object.values(ENGINE_ROUTES).filter((r) => k in r).length} |\n`;
 md += `\n## Model helpers (Blender kits)\n\nFunctions another kit can import instead of drawing the thing again (\`tools/blender/austral/austral.py\` shows how): \`f(lod)\` returns a mesh; a function with more arguments draws into one.\n\n| kit script | functions |\n|---|---|\n`;
 for (const d of readdirSync(join(ROOT, 'tools/blender'), { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name).sort()) for (const f of readdirSync(join(ROOT, 'tools/blender', d)).filter((x) => x.endsWith('.py')).sort()) {
   const fn = [...read(`tools/blender/${d}/${f}`).matchAll(/^def (\w+)\(([^)]*)\)/gm)].filter((m) => m[1] !== 'main');
