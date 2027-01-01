@@ -73,7 +73,7 @@ export const ENGINE_FIELDS = {
   nameless: { type: 'boolean', reads: 'js/engine/adopt.js', doc: 'the route\'s own title does not choose the surface of all that stands in it ("… Viaduct" laid masonry on every fence)' },
   castWalls: { type: 'array', reads: 'js/engine/adopt.js', doc: 'its "Terrace walls" are poured concrete, not laid stone (cast-wall.js): [their lean in metres a metre, a height near the middle of them]' },
   herdM: { type: 'number', reads: 'js/engine/props.js', doc: 'flocks and herds farther off than so many metres are not drawn' },
-  settle: { type: 'boolean', reads: 'js/engine/route-race.js', doc: 'spectators stand on the ground as it is drawn (a default: defaults.js)' },
+  settle: { type: 'boolean', reads: 'js/engine/route-race.js', unused: true, doc: 'spectators stand on the ground as it is drawn (a default in defaults.js, so no route needs to ask; false switches it off)' },
 
   // speed
   shade: { type: 'object', keys: ['smallM', 'far', 'near', 'none', 'treesM', 'every', 'dusk', 'duskFrom', 'rest'], reads: 'js/engine/world.js', doc: 'fewer things in the shadow maps (sun-shadow.js lessShade): names in none, in the near map only, in the far one only; smallM: nor what is smaller; treesM: how far trees throw; every, rest, dusk, duskFrom: how seldom a new map is drawn' },

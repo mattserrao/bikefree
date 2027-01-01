@@ -13118,6 +13118,70 @@ Every field a route's scene may have (`js/world/toolbox/scene-schema.js` has the
 | `stadiumKit` |  | [7.8] stadiums ridden through (tools/build_stadiums.py): footprint, field, the ride's escalator, concourse and ramp; game on | 7 |
 | `fountain` | lat, lon, radiusM | fountain | 10 |
 
+## Engine switches
+
+Every key a route's entry in `js/engine/routes.js` may have (`tools/engine-fields.mjs` has the whole text; `npm run lint:engine` checks them).
+
+| switch | keys | read by | what it does | routes |
+|---|---|---|---|---|
+| `look` | label, cleared, amber, sun, sky, exp, key, sat, con, haze, mist, clean, fill, shade, veg, lo, hi, mistH, wet, dusk, deck, glow, lamps, sunK, storm, mirror, aurora, night, lamp, skyK, cloudK, halo | `js/engine/place.js` | the route's own light, on top of what its scene says: label, sun [height, compass], sky, exp (exposure), haze, mist, sat, con, lo/hi (tint of the darks and the brights), veg (tint of the green), dusk, lamps … | 107 |
+| `rainLook` | label, cleared, amber, sun, sky, exp, key, sat, con, haze, mist, clean, fill, shade, veg, lo, hi, mistH, wet, dusk, deck, glow, lamps, sunK, storm, mirror, aurora, night, lamp, skyK, cloudK, halo | `js/engine/place.js` | what the route's own hour makes of the rain: the same keys as look, on top of the usual rain light | 33 |
+| `rideLook` | fromM, toM, look | `js/engine/world.js` | light that changes on stretches of the ride: [{ fromM, toM, look }], eased in steps; not used where rideLight is | 7 |
+| `rideLight` | turnAz, keys, laps, tracks, linger, round, drift | `js/engine/place.js` | light that runs on through the ride (ride-light.js): keys [{ atM, look }], each going on from the one before; turnAz: where the clouds' bright side is held; drift: how far they have moved round by every kilometre (degrees); laps: the keys count on over so man… | 82 |
+| `only` |  | `js/engine/place.js` | a scene made for one light: no other time of day or weather to choose | 1 |
+| `fogSky` | heightM, reachM, bank, thick, gaps, leaveK, easeM | `js/engine/world.js` | the fog bank closes over the sky as well as the land (fog-sky.js): heightM above the rider, reachM toward the horizon, bank and thick: how many times as thick, gaps: where it opens for a view | 24 |
+| `deck` | looks | `js/engine/world.js` | a gale's low torn cloud deck (storm-deck.js); looks: [cover, gap, dark, rain] for the other lights; the route's own stands in its look | 8 |
+| `moon` | fromM, toM, az, el, size, glow, sun, bright | `js/engine/world.js` | a full moon rising over a stretch of the ride (moon.js): fromM, toM, az: compass bearing, el: [from, to] degrees, size: degrees, glow, bright, sun: true: it stands where the night's light comes from | 3 |
+| `earth` |  | `js/engine/world.js` | what the ground gives back of the light, [r, g, b]: white salt lights things from below (sky.js makeSky) | 1 |
+| `airM` |  | `js/engine/world.js` | the height, metres above the sea, from which the low haze of the air is counted (lit.js uAirM; the sea's level if that is higher) | 2 |
+| `flatMist` |  | `js/engine/world.js` | mist that lies flat by the road wherever it runs, high or low: its floor is so many metres under the rider, not at the foot of the valley | 1 |
+| `flecks` |  | `js/engine/world.js` | sun flecks through the crowns onto the road and its verges, 0–1 (lit.js); for routes whose shade is all trees' | 2 |
+| `nightGlow` |  | `js/engine/world.js` | at dusk and at night what is truly bright (lamps, signs, lit windows) spreads a halo of its own, this strong (post.js) | 6 |
+| `streak` |  | `js/engine/world.js` | what stands still streaks past at speed, from 20 km/h, in full at 55: High quality only, with the rider's "Motion blur" switch | 6 |
+| `sharp` |  | `js/engine/world.js` | so many times the usual pixels on a route that draws fast, never more than the screen's own; High only, let go when frames come too slowly (sharp.js) | 3 |
+| `bore` | fromM, toM, dark, inM, outM, flare, flareM, rim, halfM, bowed, second, both, night, lamp, lit, lift | `js/engine/world.js` | dark inside a tunnel and the light at its end (bore-light.js): fromM, toM, dark: what is left of the day, night: the same after dark, inM and outM: how far it takes, flare: how much too bright the day is at first, lamp, rim, halfM, bowed: a cave on a bend, se… | 13 |
+| `ground` | turf, dry, wood, soil, steep0, steep1, rock, rock2, wall, gravel, sand, ledge, gully, town, high, stain, slab, kind, talus, noPush, crowns, jungle, laneK, bare, wear, scree, cloudRun, fell, heatherBare, pave, snowy, litter, strata, snow, screeM, rugged, krag, scrub, windWaves, wallRock, rockM, yushania, dujuan, moor, fields, pale, mosaic, pan, scrubC, tundra, loam | `js/engine/place.js` | the land's own colours (turf, dry, wood, soil, rock, sand, gravel, wall …) and kinds: steep0/steep1: where a slope turns to rock, ledge, gully, town, high: what grows high up, kind and rugged (land-kinds.js), slab, jungle, litter, snow … | 113 |
+| `green` |  | `js/engine/place.js` | how green the land is, 0–1; without it the biome's own | 102 |
+| `rockKind` |  | `js/engine/place.js` | which rock the land is made of: granite \| bedded \| karst \| schist \| gneiss \| volcanic | 65 |
+| `fallow` |  | `js/engine/world.js` | the map's farmland lies as meadow, with its grass (land.js) | 1 |
+| `towers` | atM, side, h, w, y, wood | `js/engine/land-kinds.js` | limestone towers by the road: [{ atM, side, h, w, y, wood }] | 1 |
+| `saltPan` | shore, water, tracks | `js/engine/world.js` | a salt flat (salt-pan.js): shore: metre of the road where the salt begins, water: { fromM, fullM }, tracks: wheel tracks beside the ridden one | 1 |
+| `seat` |  | `js/engine/world.js` | land that lies higher than the road's shoulder begins beyond it, so its 2 m cells cut no steps into the edge (a default: defaults.js) | 4 |
+| `under` | grass, tall, shrub, sage, fern, flower, stones, agave, shrubC, sageC, flowerC, byM, more, matte, grazed, noShade, stonesTo, woodyTopM, stoneSl | `js/engine/place.js` | what grows along the road and how thick: grass, tall, shrub, sage, fern, flower, stones, agave; colours (shrubC, sageC, flowerC); byM: other amounts by stretch; more: kinds of their own | 99 |
+| `trees` | (names of trees) | `js/engine/world.js` | a planted name → the engine's kind of tree that grows for it (species.js, more-trees.js and the regions' own …-trees.js) | 64 |
+| `swap` | (names of trees) | `js/engine/world.js` | a planted name → another kind of tree, as trees, but only in the engine's own table (trees wins where both name one) | 3 |
+| `treeTopM` |  | `js/engine/world.js` | where trees stop, metres above the sea: no tree stands higher | 17 |
+| `treeTops` | (names of trees) | `js/engine/world.js` | where trees stop, kind by kind: planted name → metres above the sea | 5 |
+| `treesNear` |  | `js/engine/world.js` | how far off the grown trees stand before they are cards: 1 = 120 m | 14 |
+| `oneShape` |  | `js/engine/world.js` | a single shape for each kind of tree: half the draws where a wood has many kinds | 2 |
+| `cardsM` |  | `js/engine/world.js` | the far trees' cards in one draw a square of so many metres (trees.js _gather) | 79 |
+| `road` | tone, mossy, grassy, fine, tight, vergeSoil, dusty, patched, poured, centre, seam, wide, grassyTo, puddles, even, kerbM, ruts, tarEnd, hard, skip, loose, snowy, edges, crisp, hues | `js/engine/world.js` | the ridden road's surface and edges (ground.js makeRoad): tone, mossy, grassy, fine, dusty, ruts, patched, poured, puddles, kerbM (metres to its edge on a one-surface road), centre, seam, loose … | 92 |
+| `softVerge` |  | `js/engine/world.js` | the gravel's edge is soft; 'fine': it ends in loose stones, fewer and fewer, not in a line (a default: defaults.js) | 18 |
+| `roadPast` |  | `js/engine/world.js` | the way goes on past a one-way route's finish in the ridden road's own surface (a default: defaults.js) | 6 |
+| `roadOn` |  | `js/engine/world.js` | past the finish the scene's own road-on ribbon stays drawn, and roadPast is not put on by itself | 11 |
+| `pastOver` |  | `js/engine/world.js` | roadPast begins so many metres under the ridden road's end, so that no wedge opens where the end lies in a bend | 1 |
+| `stubM` |  | `js/engine/world.js` | how long the scene's stub of road beyond its ends is, metres, in place of the scene's own | 1 |
+| `gravelPads` |  | `js/engine/world.js` | the overlooks' pads are laid in gravel (shingle), and nothing grows up through them | 5 |
+| `tarPads` |  | `js/engine/adopt.js` | the scene's car park in the road's own asphalt, its painted bays kept; 'even': new asphalt, laid in one go | 3 |
+| `lake` | water, shallow, gain, mirror, trees, glitter, sky | `js/engine/world.js` | the scene's lakes: water and shallow (colours), gain: how bright, mirror 0–1, trees: colour of the mirrored shore, glitter, sky: [horizon, top] in the water | 20 |
+| `sea` | water, shoal, swell, calm, mirror, surf | `js/engine/world.js` | the sea (ocean.js): water and shoal (colours), swell: waves so many times as high, surf: the surf alone, calm 0–1: a landlocked bay, mirror: still water between houses mirrors them (sea-mirror.js) | 17 |
+| `seaToM` |  | `js/engine/world.js` | beyond this metre of the ride no sea is in sight, and none is drawn | 1 |
+| `clearLakes` |  | `js/engine/world.js` | no boulders or grass stand up through a shallow lagoon | 9 |
+| `falls` | kind, atM, side, y, scale, spray, faceM | `js/engine/land-kinds.js` | waterfalls by the road (falls.js): [{ kind, atM, side, y, scale, spray }]; faceM: the metre of the road it looks at | 9 |
+| `wallFalls` | widthK, wet | `js/engine/world.js` | the scene's mountainRoad.waterfalls drawn as white water down a valley's walls (wall-falls.js): widthK: how much wider, wet: how dark the rock beside them | 6 |
+| `steam` | atM, side, h, w | `js/engine/land-kinds.js` | steam rising by the road (falls.js): [{ atM, side, h, w }] | 1 |
+| `keep` |  | `js/engine/world.js` | names of scene fields the engine would drop (world.js "drop": rocks, coastRocks, scrub …) that this route keeps | 11 |
+| `noPlace` |  | `js/engine/world.js` | a test on each of the scene's placed models: true leaves it out | 14 |
+| `plain` |  | `js/engine/adopt.js` | meshes with these names keep their own plain surface, as painted vehicles do: no stone, wood or other texture is laid on them | 15 |
+| `quiet` |  | `js/engine/adopt.js` | meshes with these names throw no shadow | 5 |
+| `nameless` |  | `js/engine/adopt.js` | the route's own title does not choose the surface of all that stands in it ("… Viaduct" laid masonry on every fence) | 2 |
+| `castWalls` |  | `js/engine/adopt.js` | its "Terrace walls" are poured concrete, not laid stone (cast-wall.js): [their lean in metres a metre, a height near the middle of them] | 1 |
+| `herdM` |  | `js/engine/props.js` | flocks and herds farther off than so many metres are not drawn | 2 |
+| `settle` |  | `js/engine/route-race.js` | spectators stand on the ground as it is drawn (a default in defaults.js, so no route needs to ask; false switches it off) | 0 |
+| `shade` | smallM, far, near, none, treesM, every, dusk, duskFrom, rest | `js/engine/world.js` | fewer things in the shadow maps (sun-shadow.js lessShade): names in none, in the near map only, in the far one only; smallM: nor what is smaller; treesM: how far trees throw; every, rest, dusk, duskFrom: how seldom a new map is drawn | 115 |
+| `pieces` |  | `js/engine/world.js` | long merged models are cut into pieces of at least so many triangles, for fewer draws (thin.js gather) | 72 |
+| `wallRock` |  |  | read nowhere at this level: the switch the engine reads is ground.wallRock (the walls holding up the road are the mountain's own cut rock) | 1 |
+
 ## Model helpers (Blender kits)
 
 Functions another kit can import instead of drawing the thing again (`tools/blender/austral/austral.py` shows how): `f(lod)` returns a mesh; a function with more arguments draws into one.

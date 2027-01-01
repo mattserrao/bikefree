@@ -1,4 +1,4 @@
-// Engine switch linter: checks every route's entry in js/engine/routes.js (ENGINE_ROUTES) against js/engine/route-fields.js.
+// Engine switch linter: checks every route's entry in js/engine/routes.js (ENGINE_ROUTES) against tools/engine-fields.mjs.
 //
 //   npm run lint:engine                        # or: node tools/lint_engine_routes.mjs
 //
@@ -6,7 +6,7 @@
 // that stands twice in the table: JavaScript then silently takes the later entry (it happened to Central Park).
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { ENGINE_FIELDS } from '../js/engine/route-fields.js';
+import { ENGINE_FIELDS } from './engine-fields.mjs';
 
 const distance = (a, b) => {
   const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]);

@@ -1,10 +1,10 @@
-// The engine's switches (js/engine/routes.js) and the table that describes them (js/engine/route-fields.js) agree, the linter
+// The engine's switches (js/engine/routes.js) and the table that describes them (tools/engine-fields.mjs) agree, the linter
 // finds the mistakes it is there for, and the game never loads the table.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { ENGINE_ROUTES } from '../js/engine/routes.js';
-import { ENGINE_FIELDS } from '../js/engine/route-fields.js';
+import { ENGINE_FIELDS } from '../tools/engine-fields.mjs';
 import { lintEngineRoutes, literalKeys } from '../tools/lint_engine_routes.mjs';
 
 const ROOT = new URL('..', import.meta.url), read = (p) => readFileSync(new URL(p, ROOT), 'utf8');
@@ -36,7 +36,7 @@ test('the linter finds a misspelt switch, a misspelt key, a wrong type and a rou
 });
 
 test('no file of the game names the table', () => {
-  const files = readdirSync(new URL('js/', ROOT), { recursive: true }).filter((f) => /\.m?js$/.test(f) && !/(^|[\\/])route-fields\.js$/.test(f));
+  const files = readdirSync(new URL('js/', ROOT), { recursive: true }).filter((f) => /\.m?js$/.test(f) && !/(^|[\\/])engine-fields\.mjs$/.test(f));
   assert.ok(files.length > 100);
-  assert.deepEqual(files.filter((f) => read(`js/${f.replaceAll('\\', '/')}`).includes('route-fields')), []);
+  assert.deepEqual(files.filter((f) => read(`js/${f.replaceAll('\\', '/')}`).includes('engine-fields')), []);
 });
