@@ -112,16 +112,27 @@ STEP, RISE_, ROWS = .85, .46, 9
 def _front(m, far):      # the race's name along the foot of the stand, two old riders beside it
     from . import art
     if not far: board(m, [(art.box(0, 0, 11, .92), '#f7f5f0'), (art.box(0, 0, 11, .06), RED_), (art.affinity.translate(art.words('CRITERIUM DU ROCHER', .50, 'poster', .07)[0], 2.6, .21), RED_), *art.rider(.75, .06, .52, RED_, '#24282c'), *art.rider(1.70, .06, .52, '#1e3354', '#24282c'), *art.rider(9.8, .06, .52, '#e2a63c', '#24282c')], 11, .92, 5.5, 1.22, -.11, step=20)
-@thing('gr_stand', 12, 9, 1400)
-def stand(far):
+def stand(back):
+  def f(far):
+    from . import art
     m = V(400); W = 12
     for i in range(ROWS): y, z = 1.3 + RISE_ * i, STEP * i; m.box(0, y - .1, z + STEP / 2, W, .1, STEP, '#b9c0c4'); m.F(-W / 2, W / 2, y - RISE_, y, z, '#8d969b'); m.box(0, y, z + STEP * .7, W, .30, .3, [WHITE_, WHITE_, RED_][i % 3]) if not far or i % 3 == 2 else None
     y, z = 1.3 + RISE_ * (ROWS - 1), STEP * ROWS; m.quad((-W / 2, 0, z), (W / 2, 0, z), (W / 2, y + 1.1, z), (-W / 2, y + 1.1, z), '#59656b', both=True)
-    for i in range(4): x0 = -W / 2 + 3 * i; m.quad((x0 + .2, 2.9, z + .12), (x0 + 2.8, 2.9, z + .12), (x0 + 2.8, y + 1.1, z + .12), (x0 + .2, y + 1.1, z + .12), [WHITE_, RED_][i % 2]); m.box(x0 + .1, (y + 1.1) / 2 - (y + 1.1) / 2, z + .2, .14, y + 1.2, .14, '#dfe5e8')
+    for i in range(4): x0 = -W / 2 + 3 * i; m.box(x0 + .1, (y + 1.1) / 2 - (y + 1.1) / 2, z + .2, .14, y + 1.2, .14, '#dfe5e8')
+    S_ = art.POSTERS[back](3); k = W / 3      # its back, seen from the other street: a great old poster on cloth
+    for _, c, ar, t in art.cells(art.flatten(3, art.H, S_, .02 if far else .006), 3, 30):
+        if far and ar < .01: continue
+        q = [(-W / 2 + u * k, 2.9 + v * 3.55, z + .12) for u, v in t]; a = (q[1][0] - q[0][0]) * (q[2][1] - q[0][1]) - (q[1][1] - q[0][1]) * (q[2][0] - q[0][0]); m.add(q if a > 0 else [q[0], q[2], q[1]], [(0, 0, 1)] * 3, rgb(c), [0, 1, 2])
     m.box(0, 2.75, z + .2, W, .12, .12, '#dfe5e8')
     m.F(-W / 2, W / 2, 0, 1.25, -.06, RED_); m.box(0, 1.25, -.05, W, .9, .06, '#dfe5e8'); m.F(-W / 2 + .4, W / 2 - .4, .35, .9, -.09, WHITE_); _front(m, far)
     for s in (-1, 1): a, b, c = (s * W / 2, 0, 0), (s * W / 2, 0, z), (s * W / 2, y + .8, z); m.quad(a, b, c, (s * W / 2, 1.4, 0), '#aab4b9', both=True)
     return m
+  return f
+for _n, _b in (('gr_stand', 0), ('gr_standb', 6), ('gr_standc', 2)): thing(_n, 12, 9, 1400)(stand(_b))
+@thing('rc_mural', 9, .3, 900)
+def mural(far):
+    from . import art
+    m = V(465); m.box(0, -1.3, .15, 9.4, 6.9, .2, WHITE_); board(m, art.wheel(3.2), 3.2, art.H, 4.3, .5, -.02, k=2.69, step=40); return m
 def seats(R, n=20):      # places on one stand: x, y, z in its own metres, which row
     return [(-5.6 + 11.2 * (i + .5) / n + R.uniform(-.08, .08), 1.3 + RISE_ * r, STEP * r + .42, r) for r in range(ROWS) for i in range(n) if R.random() < .93]
 

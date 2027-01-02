@@ -41,9 +41,9 @@ def cliff(F, step=3.0, piece=46):
     X = P[:, 0][:, None] + N[:, 0][:, None] * d; Z = P[:, 1][:, None] + N[:, 1][:, None] * d
     a, b, c = noise(U, Y * 2.2, 70, 51), noise(U, Y * 3, 14, 52), noise(U, Y * .12, 11, 53); C = mix(PALE, SAND, np.clip(.45 + .8 * a, 0, 1)); C = mix(C, GREY, np.clip(.25 + .9 * b, 0, 1) * .55); C = np.where(hard[None, :, None], C, mix(C, SHADE, np.full(C.shape[:2], .40))); C = mix(C, RUST, ST(.16, .40, c) * .22); C = mix(C, SHADE, np.clip(gully / 3.4, 0, 1) * .5)
     g = ST(.08, .30, noise(U, Y * 1.4, 33, 54) + .02) * np.where(hard & (fr >= .99), 1., np.where(hard, .0, .5))[None]; g = np.maximum(g, ST(.12, .02, k) * ST(-.1, .2, a) * .9); C = mix(C, mix(GREEN, GREEN2, np.clip(.5 + b, 0, 1)), np.clip(g, 0, 1) * .9)
-    C = np.minimum(C * 1.12, 252)
+    C = np.minimum(C * 1.22, 252)
     for i0 in range(0, n - 1, piece):
-        i1 = min(n - 1, i0 + piece); mid = (i0 + i1) // 2; ox, oy = P[mid]; r = F.rock(f'rocher{i0 // piece}_vrachoskarst', ox, oy); I = range(i0, i1 + 1); W = np.stack([X[i0:i1 + 1] - ox, Y[i0:i1 + 1], -(Z[i0:i1 + 1] - oy)], -1)
+        i1 = min(n - 1, i0 + piece); mid = (i0 + i1) // 2; ox, oy = P[mid]; r = F.rock(f'rocher{i0 // piece}_vrachos', ox, oy); I = range(i0, i1 + 1); W = np.stack([X[i0:i1 + 1] - ox, Y[i0:i1 + 1], -(Z[i0:i1 + 1] - oy)], -1)
         r1, r2 = (W[:, -1] + np.stack([N[i0:i1 + 1, 0] * e, np.full(len(W), h), -N[i0:i1 + 1, 1] * e], -1) for e, h in ((6, .2), (20, -2.6))); W = np.concatenate([W, r1[:, None], r2[:, None]], 1); c = np.concatenate([C[i0:i1 + 1], np.repeat(GREEN2[None, None], len(W), 0), np.repeat(GREEN2[None, None], len(W), 0)], 1)
         W, c = W[::-1], c[::-1]      # (so that its faces look out)
         F.level(r, W.reshape(-1, 3), c.reshape(-1, 3), grid=W.shape[:2]); r['levels'] += [{'thin': [2, 1]}, {'thin': [4, 2]}]

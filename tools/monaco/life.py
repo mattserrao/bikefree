@@ -54,7 +54,7 @@ def stand(api):
     # ---- lamps on alternate sides, masts over the stands, palms along the water
     TERR = rd.strip(HAIRPIN + 8, HAIRPIN + 116, *sorted((ways._side(HAIRPIN + 63, 1180) * 5.9, ways._side(HAIRPIN + 63, 1180) * 13)))      # (the planted terrace between the Hairpin's legs)
     VIEW = LineString([at(745), land.CASINO[0]]).buffer(15).difference(ROAD.buffer(9))      # (the first look at the Casino)
-    free = lambda p, r=.8, road=6.0: not VIEW.contains(Point(*p)) and not G.hit(Point(*p).buffer(r), .05) and ROAD.distance(Point(*p)) > road and not TERR.contains(Point(*p)) and not land.SEA.buffer(.4).contains(Point(*p))
+    free = lambda p, r=.8, road=6.0: land.ROCK.distance(Point(*p)) > r and not VIEW.contains(Point(*p)) and not G.hit(Point(*p).buffer(r), .05) and ROAD.distance(Point(*p)) > road and not TERR.contains(Point(*p)) and not land.SEA.buffer(.4).contains(Point(*p))
     for i, m in enumerate(np.arange(10, END - 8, 25)):
         if TUN0 - 6 < m < TUN1 + 6: continue
         for sd in ((-1, 1) if i % 2 else (1, -1)):
@@ -101,6 +101,7 @@ def stand(api):
     for i, m in enumerate(np.arange(2652, 2700, 5.4)): p = off(m, -9.6); (free(p, 1.6, 7.6) and (put(f'gd_stall{i % 3}', p, rd.right(m), y=height(m) + .12, foot=True), G.add(Point(*p).buffer(1.9))))
     for m in np.arange(104, 250, 6.5):      # pines and palms on the slope behind the chapel, before the blocks' bare feet
         for d in (38, 47, 57): p = off(m + R.uniform(-2, 2), -d); free(p, 2.6, 20) and (put(R.choice(['tr_pine', 'tr_pine', 'tr_palm2']), p, (1, 0), y=land.ground(*p), scale=R.uniform(1.0, 1.35)), G.add(Point(*p).buffer(3)))
+    m0 = END - 262 - 8.1; put('rc_mural', off(m0, 18.9), -way(m0), y=height(m0) + 1.3)      # a painted wall where the pits begin
     # ---- the forecourts [monaco 3]: something to look at every fifteen metres, people round it in twos to fives
     SC = [('cafe', 'st_cafe', 'st_cafe'), ('stall', 'gd_stall0', 'st_pots'), ('cars', 'fi_tour1', 'fi_tour4'), ('bed', 'gd_bed', 'st_bench'), ('cafe', 'st_cafe', 'st_oleander'), ('stall', 'gd_stall2', 'gd_bed'), ('cars', 'fi_tour3', 'fi_tour0')]; q = 0
     for a, b, sd, D_ in ((6, 128, 1, (12.5, 19.5)), (2496, 2560, -1, (10.5, 17)), (2600, 2650, -1, (11, 18.5)), (2712, 2850, -1, (11.5, 19)), (2872, 3026, -1, (11.5, 20)), (2986, 3040, 1, (12, 19)), (2104, 2112, 1, (10, 16))):

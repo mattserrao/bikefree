@@ -44,7 +44,7 @@ def stands(a, b, d, y=None):
     while m < b - 5:
         p, f = off(m, d), -rd.right(m) * np.sign(d); g = foot(p, f, 12, 8.4)
         if G.hit(g) or ROAD.distance(g) < 6.4 or g.intersects(land.SEA): m += 3; continue
-        h = height(m) if y is None else y; put('gr_stand', p, f, h); G.add(g); n += 1; t = np.array((-f[1], f[0])); ang = math.atan2(-f[1], f[0])
+        h = height(m) if y is None else y; put(('gr_stand', 'gr_standb', 'gr_standc')[n % 3], p, f, h); G.add(g); n += 1; t = np.array((-f[1], f[0])); ang = math.atan2(-f[1], f[0])
         for x, yy, z, r in things.seats(R): q = p - t * x - f * z; SEATS.append((q[0], q[1], h + yy, f, r / 9))
         m += 12.15
     return n

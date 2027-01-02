@@ -21,7 +21,7 @@ def shell(m, W, D, H, foot=-5, base=STONE, baseh=.5, back=True):
         for s in (-1, 1): x = s * W / 2; a, b = (0, D) if s > 0 else (D, 0); m.quad((x, 0, b), (x, 0, a), (x, H, a), (x, H, b), '#f1ece4')
         if back: m.quad((-W / 2, 0, D), (W / 2, 0, D), (W / 2, H, D), (-W / 2, H, D), '#f1ece4')
     m.paint(f); w, d = W / 2 + .08, .08
-    for a, b, c, e in (((w, -d), (-w, -d), 0, 0), ((-w, -d), (-w, D + d), 0, 0), ((-w, D + d), (w, D + d), 0, 0), ((w, D + d), (w, -d), 0, 0)): m.quad((a[0], foot, a[1]), (b[0], foot, b[1]), (b[0], baseh, b[1]), (a[0], baseh, a[1]), base)
+    for a, b, c, e in (((w, -d), (-w, -d), 0, 0), ((-w, -d), (-w, D + d), 0, 0), ((-w, D + d), (w, D + d), 0, 0), ((w, D + d), (w, -d), 0, 0)): m.quad((a[0], foot, a[1]), (b[0], foot, b[1]), (b[0], baseh, b[1]), (a[0], baseh, a[1]), base, 0, .05)      # (cut stone, kit-stone.js: many a foot stands bare on the slope)
 def iron(m, x0, x1, y, far, deep=.9, h=1.0, col='#3a4046', slab=STONE, step=.32, belly=False):
     """a balcony with an iron railing"""
     m.box((x0 + x1) / 2, y - .16, -deep / 2, x1 - x0, .16, deep, slab)
