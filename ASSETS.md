@@ -12182,7 +12182,7 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 | models/logos/smurfit-westrock.png | 80 | js/kit/catalog.js |
 | models/longvalley/desert-relief.png | 543 | longvalley |
 | models/look/choices.webp | 102 | js/app/kit-ui.js, js/app/passport-ui.js, js/app/pause-graphics.js, js/app/preview.js, js/app/route-options.js, js/physics.js |
-| models/look/folk.webp | 329 | alpedhuez, apostles, bealach, bigsur, chapmans, dalsnibba |
+| models/look/folk.webp | 120 | alpedhuez, apostles, bealach, bigsur, chapmans, dalsnibba |
 | models/look/rider-f1-color.webp | 270 | — |
 | models/look/rider-f1-mask.webp | 75 | — |
 | models/look/rider-f1-normal.webp | 97 | — |

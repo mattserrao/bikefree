@@ -7,7 +7,7 @@ import { between } from '../js/world/toolbox/life/race-riders.js';
 import { habitFor, glide, finishAct } from '../js/world/toolbox/life/rider-manners.js';
 import { stepPosture, postureState } from '../js/world/rider.js';
 import { readFileSync } from 'node:fs'; import { folk } from '../js/engine/folk.js'; import { parse } from '../js/world/rider-look.js';
-import { crowdOf, folkGeo, suit, thing, KINDS, SUITS, THINGS, ALONE, DO, pickDo, loud, answerTo, LOCALS, SUIT_NAMES } from '../js/engine/fans.js';
+import { crowdOf, folkGeo, suit, thing, KINDS, SUITS, THINGS, ALONE, DO, pickDo, loud, answerTo, LOCALS, SUIT_NAMES, OVER, moodAt, pickQuiet } from '../js/engine/fans.js';
 import { fanSpots } from '../js/engine/fan-spots.js';
 import { wearOf, localOf } from '../js/engine/fan-dress.js';
 
@@ -112,4 +112,14 @@ test('the fans cheer whoever comes past: up as the others come, down when they h
     const run = (s, z) => { for (let i = 0; i < s * fps; i++) { t += 1 / fps; G.uTime.value = t; G.uRider.value.set(-1.5, 0, 0); rider.pack = z == null ? null : [{ x: -1.5, y: 0, z }]; F.update({ x: -1.5, y: 2, z: -5 }, { x: 0, y: 0, z: 1 }, 1); } };
     run(2, null); out.push(at(100)); run(2, 100); out.push(at(100), at(200)); run(6, null); out.push(at(100)); rider.pack = null; return out; };
   const a = go(60), b = go(25); assert.equal(a[0], 0); assert.ok(a[1] > .9, `beside them: ${a[1]}`); assert.equal(a[2], 0); assert.ok(a[3] < .02, `gone: ${a[3]}`); a.forEach((v, i) => assert.ok(Math.abs(v - b[i]) < .03));
+});
+
+test('far off: cards made from the people themselves, and nobody changes all at once', async () => {
+  const { bakeCell, poseAt, CW, CH } = await import('../js/engine/fan-cards.js'), g = folkGeo(3, 2), sum = (c, k) => c.reduce((a, v, i) => a + (i % 4 === k ? v : 0), 0);
+  for (const pose of [0, 1, 2]) for (const view of [0, 2, 4]) { const c = bakeCell(g, pose, view); assert.equal(c.length, CW * CH * 4); assert.ok(sum(c, 3) > 120 && sum(c, 3) < CW * CH * .5, `cover ${pose} ${view}: ${sum(c, 3)}`); for (const k of [0, 1, 2]) assert.ok(sum(c, k) > 4, `${pose} ${view} ${k}`); assert.ok(c.every((v) => v >= 0 && v <= 1)); }
+  const high = (pose) => { const c = bakeCell(g, pose, 0); let y = 0; for (let i = 0; i < CW * CH; i++) if (c[i * 4 + 3] > .3) y = Math.max(y, Math.floor(i / CW)); return y; }; assert.ok(high(2) > high(0), 'his arms are up'); assert.deepEqual(poseAt([.1, 1, 0], 0, 2), [.1, 1, 0]);
+  for (const [a, b] of OVER) assert.ok(b > a + 2); assert.ok(OVER[2][0] >= 120, 'no cards nearer than 120 m (owner, 2 Jan 2027)');
+});
+test('how loud a place is: the finish, a climb, a corner; quiet elsewhere', () => {
+  assert.equal(moodAt({ toFinish: 400 }), 1); assert.equal(moodAt({ grade: .08 }), 1); assert.equal(moodAt({ corner: true }), 1); assert.equal(moodAt({ toFinish: 5000, grade: .01 }), 0); let calm = 0; for (let i = 0; i < 1000; i++) if ([DO.clap, DO.calm, DO.wave, DO.film].includes(pickQuiet(i / 1000))) calm++; assert.ok(calm > 700);
 });

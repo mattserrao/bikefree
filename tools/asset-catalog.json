@@ -170688,7 +170688,7 @@
   },
   {
    "file": "models/look/folk.webp",
-   "kb": 329,
+   "kb": 120,
    "users": [
     "alpedhuez",
     "apostles",
@@ -170700,6 +170700,7 @@
     "eriecanal",
     "falls",
     "jokulsarlon",
+    "js/engine/fan-cards.js",
     "js/engine/fans.js",
     "js/engine/folk.js",
     "js/engine/props.js",
