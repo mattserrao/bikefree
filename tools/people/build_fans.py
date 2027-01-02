@@ -27,7 +27,7 @@ HEM = {'sleeve': 1.215, 'wrist': .856, 'waist': .885, 'knee': .53, 'ankle': .105
 ZONES = ['head', 'neck', 'torso', 'armUp', 'armLow', 'hand', 'hip', 'legLow', 'foot', 'eyeW', 'eyeD', 'hairTop', 'hairSide']
 # (nobody gaunt: an easy weight on each, so that a shirt has something to hang from)
 SHAPES = {'man': {'male-young': 1, 'male-avg-max': .34, 'male-max-avg': .18}, 'woman': {'female-young': 1, 'female-avg-max': .22}, 'stout': {'male-young': .55, 'male-old': .45, 'male-avg-max': 1.0, 'male-min-avg': .3}}
-LEVELS = {'near': {'trunk': 1300, 'head': 1900, 'arm': 600, 'leg': 420}, 'light': {'trunk': 110, 'head': 170, 'arm': 48, 'leg': 44}}
+LEVELS = {'near': {'trunk': 1300, 'head': 1900, 'arm': 600, 'leg': 420}, 'light': {'trunk': 96, 'head': 150, 'arm': 36, 'leg': 34}}
 X = np.array([1., 0, 0])
 S01 = lambda a, b, x: np.clip((x - a) / (b - a), 0, 1) ** 2 * (3 - 2 * np.clip((x - a) / (b - a), 0, 1))
 
