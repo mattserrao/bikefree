@@ -4,7 +4,7 @@
  "counts": {
   "models": 12156,
   "textures": 83,
-  "kits": 506
+  "kits": 507
  },
  "models": [
   {
@@ -170359,6 +170359,7 @@
     "js/world/toolbox/roadside/boards.js",
     "js/world/toolbox/roadside/details.js",
     "js/world/toolbox/roadside/paving.js",
+    "js/world/toolbox/roadside/side-road.js",
     "js/world/toolbox/roadside/snow-walls.js",
     "js/world/toolbox/scene-schema.js",
     "js/world/toolbox/structures/buildings/facade-material.js",
@@ -170445,6 +170446,7 @@
     "js/world/toolbox/roadside/boards.js",
     "js/world/toolbox/roadside/details.js",
     "js/world/toolbox/roadside/paving.js",
+    "js/world/toolbox/roadside/side-road.js",
     "js/world/toolbox/roadside/snow-walls.js",
     "js/world/toolbox/scene-schema.js",
     "js/world/toolbox/structures/buildings/facade-material.js",
@@ -170635,6 +170637,7 @@
     "js/app/terrain-map.js",
     "js/compiler/places.js",
     "js/compiler/region.js",
+    "js/compiler/scene.js",
     "js/engine/adopt.js",
     "js/engine/braid.js",
     "js/engine/column-skin.js",
@@ -170920,6 +170923,7 @@
     "js/app/terrain-map.js",
     "js/compiler/places.js",
     "js/compiler/region.js",
+    "js/compiler/scene.js",
     "js/engine/adopt.js",
     "js/engine/braid.js",
     "js/engine/column-skin.js",
@@ -177165,6 +177169,15 @@
     "SceneSegmentArches"
    ],
    "desc": "Timed segments' gantries (11 Dec 2026, owner: \"KOMs and sprints\" — js/segments.js, routes/cities/<map>-segments.json):",
+   "mapOwned": false
+  },
+  {
+   "module": "roadside/side-road.js",
+   "folder": "roadside",
+   "exports": [
+    "SideRoads"
+   ],
+   "desc": "Side-road mouths: where another road joins the ridden one, its first metres: a strip of its own surface leaving at its true angle, flared where it meets",
    "mapOwned": false
   },
   {

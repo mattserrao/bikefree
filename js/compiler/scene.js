@@ -3,6 +3,7 @@
 // Everything placed comes from the toolbox; nothing here knows a route id.
 import { hv } from './geo.js';
 import { roadKind } from './survey.js';
+import { mouths } from './osm.js';
 
 export const WORLD_V = 1;
 const LINES = { FR: 'france', MC: 'france', IT: 'italy', SM: 'italy', ES: 'spain', PT: 'spain', AD: 'spain', GR: 'greece', CY: 'greece', TR: 'greece', CH: 'switzerland', LI: 'switzerland', AT: 'austria', DE: 'austria', CZ: 'austria', PL: 'austria', SK: 'austria', HU: 'austria', SI: 'austria', HR: 'montenegro', ME: 'montenegro', BA: 'montenegro', AL: 'montenegro', RS: 'romania', BG: 'romania', RO: 'romania', UA: 'romania',
@@ -133,7 +134,14 @@ export function makeScene(base, ctx) {
   }
   // the edge of a town: works, depots and shops of the map take the everyday kit's halls
   if (parts.edge && S.km.some((k) => k.settlement === 'edge' || k.settlement === 'industrial')) sc.homes = { ...sc.homes, halls: true };
-  sc.compiled.parts = Object.fromEntries(['median', 'underpasses', 'levelCrossings', 'bridges'].map((k) => [k, (sc[k] || []).length]).concat([['bikePath', sc.bikePath?.spans.length || 0], ['wetland', sc.wetland?.spans.length || 0], ['halls', sc.homes?.halls ? 1 : 0]]));
+  // side-road mouths: the junctions the map has on our road (not on decks, medians or paths, not at the start and finish, and not a field track every few metres: 40 a route at most, the larger roads first)
+  if (parts.sideRoads && F.roads) {
+    const rank = (t) => ['primary', 'secondary', 'tertiary', 'unclassified', 'residential', 'living_street', 'service', 'track'].indexOf((t.highway || '').replace('_link', '')), busy = (a) => (sc.median || []).some((m) => a > m.fromM - 20 && a < m.toM + 20) || (sc.bikePath?.spans || []).some((m) => a > m.fromM - 10 && a < m.toM + 10) || (sc.underpasses || []).some((u) => Math.abs(u.atM - a) < 40) || (sc.levelCrossings || []).some((u) => Math.abs(u.atM - a) < 40);
+    const all = mouths(line, F.roads).filter((m) => m.s > 180 && m.s < END - 260 && free(m.s, 25) && !onDeck(S.tags[Math.round(m.s / 10)]) && !busy(m.s)).sort((x, y) => rank(x.tags) - rank(y.tags)).slice(0, 40).sort((x, y) => x.s - y.s);
+    sc.sideRoads = all.map((m) => { const hw = (m.tags.highway || '').replace('_link', ''), sf = m.tags.surface || '', surface = hw === 'track' || /gravel|unpaved|compacted|fine_gravel|pebble/.test(sf) ? 'gravel' : /dirt|earth|ground|sand|grass|mud/.test(sf) ? 'earth' : 'asphalt';
+      return { atM: Math.round(m.s), side: m.side, angleDeg: m.deg, widthM: /primary|secondary/.test(hw) ? 6.5 : hw === 'tertiary' ? 5.6 : /service|track/.test(hw) ? 3.4 : 4.6, reachM: /service|track/.test(hw) ? 26 : 40, edgeM: +(widthAt(m.s) / 2 + .05).toFixed(2), surface }; });
+  }
+  sc.compiled.parts = Object.fromEntries(['median', 'underpasses', 'levelCrossings', 'bridges', 'sideRoads'].map((k) => [k, (sc[k] || []).length]).concat([['bikePath', sc.bikePath?.spans.length || 0], ['wetland', sc.wetland?.spans.length || 0], ['halls', sc.homes?.halls ? 1 : 0]]));
 
   sc.life = { kit: 'wildlife', ravens: 2, eagles: 1, ...(sc.life || {}) };
   if (!dress) return sc;
@@ -168,6 +176,30 @@ export function makeScene(base, ctx) {
   for (const t of idxTown) { if (t.kind === 'suburb' || t.kind === 'neighbourhood' || t.d > 500 || nearCount(t.s, 400) >= 8) continue; const half = t.kind === 'hamlet' ? 110 : t.kind === 'village' ? 190 : 260, a = Math.max(200, t.s - half), b = Math.min(END - 320, t.s + half); if (b - a < 150 || villages.some((v) => a < v.toM + 200 && b > v.fromM - 200)) continue; villages.push({ fromM: Math.round(a), toM: Math.round(b), setbackM: 12, ...(t.kind !== 'hamlet' && base.centre?.length ? { centre: base.centre.slice(0, 2) } : {}) }); }
   if (villages.length && sc.homes) sc.homes = { ...sc.homes, villages };
   sc.compiled.villages = villages.length;
+  // An old street: where the map's houses stand thick at the road itself (four and more within 25 m, in each 50 m, for 150 m and more), the row's own street kit closes
+  // the road on both sides, as a built-in route's town does. Only for a region with a street kit of its own country (base.street); at most three streets and 1.2 km
+  // a route (a street is the dearest thing a scene holds). The map's houses in the street give way to it.
+  if (parts.streets && base.street?.kit && ctx.dress !== false) {
+    const bins = new Uint16Array(Math.ceil(END / 50) + 1); for (const b of P.buildings || []) if (b[8] <= 25) bins[Math.min(bins.length - 1, Math.floor(b[7] / 50))]++;
+    const cand = []; for (let i = 0; i < bins.length; i++) { if (bins[i] < 4) continue; let j = i; while (j + 1 < bins.length && bins[j + 1] >= 4) j++; cand.push([i * 50, (j + 1) * 50, bins.slice(i, j + 1).reduce((x, y) => x + y, 0)]); i = j; }
+    const blocked = (a, b) => a < 200 || b > END - 280 || tunnels.some((t) => a < t.toM + 30 && b > t.fromM - 30) || (sc.bridges || []).some((t) => a < t.toM + 30 && b > t.fromM - 30) || (sc.median || []).some((t) => a < t.toM && b > t.fromM) || (sc.bikePath?.spans || []).some((t) => a < t.toM && b > t.fromM) || (sc.levelCrossings || []).some((u) => u.atM > a - 30 && u.atM < b + 30) || (sc.underpasses || []).some((u) => u.atM > a - 40 && u.atM < b + 40);
+    const streets = []; let total = 0;
+    for (const [a0, b0] of cand.filter(([a, b]) => b - a >= 150).sort((x, y) => y[2] - x[2])) { const a = Math.max(200, a0), b = Math.min(a + 450, b0, END - 280); if (b - a < 150 || blocked(a, b) || streets.length >= 3 || total + b - a > 1200 || streets.some((q) => a < q.toM + 60 && b > q.fromM - 60)) continue; streets.push({ fromM: a, toM: b, ...base.street.stretch }); total += b - a; }
+    if (streets.length) {
+      streets.sort((x, y) => x.fromM - y.fromM); sc.oldTown = { ...pick_(base.street, ['kit', 'trims', 'wear', 'walls']), seed: seed % 997, stretches: streets, thinShadow: true };
+      if (P.buildings) P.buildings = P.buildings.filter((b) => !(b[8] <= 34 && streets.some((q) => b[7] > q.fromM - 12 && b[7] < q.toM + 12)));
+      if (sc.sideRoads) sc.sideRoads = sc.sideRoads.filter((m) => !streets.some((q) => m.atM > q.fromM - 15 && m.atM < q.toM + 15));
+    }
+    sc.compiled.streets = streets.length;
+  }
+  // A farm on a long empty road: where the map has no building within 400 m for 3 km and more, and the land is open (not forest, bare rock or desert), a house and a barn
+  // of the row's set stand back from the road about every 4 km. Not the rider's real farm: something to ride past where the map is blank. Off with dress: false.
+  if (sc.homes && ctx.dress !== false && pick.biome !== 'desert') {
+    const farms = [], woody = (q) => (q.cover.broadleaf || 0) + (q.cover.conifer || 0) + (q.cover.mixed || 0) + (q.cover.rock || 0) + (q.cover.water || 0), taken = (a) => (sc.homes.villages || []).some((v) => a > v.fromM - 400 && a < v.toM + 400) || tunnels.some((t) => a > t.fromM - 80 && a < t.toM + 80) || (sc.bridges || []).some((t) => a > t.fromM - 80 && a < t.toM + 80) || (sc.wetland?.spans || []).some((t) => a > t.fromM - 40 && a < t.toM + 40) || (sc.median || []).some((t) => a > t.fromM && a < t.toM);
+    let run = 0; for (let k = 1; k < S.km.length - 1; k++) { const q = S.km[k]; if (q.buildings > 0 || woody(q) > .45 || q.roadKind === 'dual' || q.roadKind === 'cyclepath') { run = 0; continue; } run++; if (run >= 2 && (run - 2) % 4 === 0) { const a = q.fromM + 420; if (a < END - 500 && !taken(a) && nearCount(a, 400) === 0) farms.push({ fromM: a, toM: a + 70, setbackM: 26, sheds: 1 }); } }
+    if (farms.length) { sc.homes = { ...sc.homes, villages: [...(sc.homes.villages || []), ...farms.slice(0, 8)].sort((x, y) => x.fromM - y.fromM) }; }
+    sc.compiled.farms = Math.min(8, farms.length);
+  }
   // an avenue of the region's trees for 180 m before each town's board, and on open stretches every 3 km or so: something to ride toward where little stands
   if (base.avenue?.length) {
     const rows = [], clear = (a, b) => a > 250 && b < END - 300 && !tunnels.some((t) => a < t.toM + 40 && b > t.fromM - 40) && !(sc.bridges || []).some((t) => a < t.toM + 40 && b > t.fromM - 40) && !(sc.median || []).some((t) => a < t.toM + 20 && b > t.fromM - 20) && !(sc.wetland?.spans || []).some((t) => a < t.toM && b > t.fromM) && !(sc.homes?.fields || []).some((t) => a < t.toM + 20 && b > t.fromM - 20) && !rows.some((r) => a < r.toM + 400 && b > r.fromM - 400);

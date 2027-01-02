@@ -104,3 +104,28 @@ export function crossings(line, lines) {
   }
   return out.sort((a, b) => a.s - b.s);
 }
+
+/**
+ * Side-road mouths: where another mapped road leaves the ridden line. → [{ s, side: 'left'|'right', deg (from square to our road; + leans the way we ride), tags }]
+ * A way that runs along ours (the road itself, its other carriageway) is not one; two mouths on one side are at least 30 m apart.
+ */
+export function mouths(line, roads, { nearM = 7, awayM = 18 } = {}) {
+  const kx = mlonAt(line[0][0]), ky = MLAT, idx = lineIndex(line), out = [];
+  for (const r of roads) {
+    const hw = r.tags.highway || ''; if (!/^(primary|secondary|tertiary|unclassified|residential|living_street|service|track|road)(_link)?$/.test(hw) || /driveway|parking_aisle|alley/.test(r.tags.service || '') || (r.tags.tunnel && r.tags.tunnel !== 'no') || (r.tags.bridge && r.tags.bridge !== 'no')) continue;
+    const P = r.pts, hits = P.map((p) => idx.near(p[0], p[1], 1));
+    for (let i = 0; i < P.length; i++) {
+      const h = hits[i]; if (!h || h.d > nearM) continue;
+      for (const dir of [-1, 1]) {                       // walk away along the way until awayM from our line; if it gets there, it is a side road on that side
+        let j = i + dir, far = null; while (j >= 0 && j < P.length) { const g = hits[j]; if (!g || g.d >= awayM) { far = P[j]; break; } if (hv(P[i], P[j]) > 120) break; j += dir; }
+        if (!far) continue;
+        const a = line[Math.max(0, h.i - 1)], b = line[Math.min(line.length - 1, h.i + 1)], hx = (b[1] - a[1]) * kx, hy = (b[0] - a[0]) * ky, hl = Math.hypot(hx, hy) || 1;
+        const ux = (far[1] - P[i][1]) * kx, uy = (far[0] - P[i][0]) * ky, ul = Math.hypot(ux, uy) || 1, fwd = (ux * hx + uy * hy) / (ul * hl), right = (ux * hy - uy * hx) / (ul * hl);
+        if (Math.abs(fwd) > .82) continue;               // (leaves at under 35 degrees: it runs beside us)
+        const side = right > 0 ? 'right' : 'left', s = h.s ?? h.i * 10;
+        if (!out.some((m) => m.side === side && Math.abs(m.s - s) < 30)) out.push({ s, side, deg: Math.round(Math.atan2(fwd, Math.abs(right)) * 180 / Math.PI), tags: r.tags });
+      }
+    }
+  }
+  return out.sort((a, b) => a.s - b.s);
+}

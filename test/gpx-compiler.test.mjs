@@ -189,3 +189,20 @@ test('places: a house the map draws in the verge is moved straight back, and onl
   assert.ok(Math.abs(north(on[0]) - north(off[0]) - 5.5) < .3, `the near house moves back 5.5 m (moved ${(north(on[0]) - north(off[0])).toFixed(2)})`);
   assert.ok(Math.abs(north(on[1]) - north(off[1])) < .01, 'the far house stays'); assert.deepEqual(on[0][2], off[0][2], 'its plan keeps its shape');
 });
+
+// ---- the second round (2 Jan 2027): side roads, old streets, farms on empty roads ----
+test('side roads: a road that leaves ours is a mouth on its side; one that runs along ours is not', async () => {
+  const { mouths } = await import('../js/compiler/osm.js'), { SCENE_FIELDS } = await import('../js/world/toolbox/scene-schema.js');
+  const line = Array.from({ length: 80 }, (_, i) => [50, 7 + i * 1.4e-4]), at = (i, northM) => [50 + northM / 110540, 7 + i * 1.4e-4];   // (we ride east)
+  const roads = [{ pts: [at(20, 0), at(20, 60)], tags: { highway: 'residential' } }, { pts: [at(40, -80), at(40, 0)], tags: { highway: 'track' } }, { pts: [at(0, 3), at(79, 3)], tags: { highway: 'secondary' } }, { pts: [at(60, 0), at(60, 50)], tags: { highway: 'service', service: 'driveway' } }];
+  const m = mouths(line, roads); assert.equal(m.length, 2, JSON.stringify(m));
+  assert.deepEqual(m.map((x) => [Math.round(x.s / 10), x.side]), [[20, 'left'], [40, 'right']]); assert.ok(Math.abs(m[0].deg) < 8);
+  assert.ok(SCENE_FIELDS.sideRoads && SCENE_FIELDS.homes.keys.includes('villages'));
+});
+test('old streets: only a region with a street kit of its own gets one, and within the budget', async () => {
+  const fs = await import('node:fs'), R = new URL('../js/compiler/regions/', import.meta.url), table = JSON.parse(fs.readFileSync(new URL('table.json', R), 'utf8'));
+  for (const r of table.rows) { const b = JSON.parse(fs.readFileSync(new URL(`${r.id}.json`, R), 'utf8')); if (r.builtFor || r.floor) assert.ok(!b.street, `${r.id}: a family or floor row carries no donor's street`); if (b.street) { assert.ok(Array.isArray(b.street.kit) && b.street.kit.every((k) => fs.existsSync(new URL('../' + k, import.meta.url))), `${r.id}: its kit is in the repo`); assert.ok(b.street.stretch.roadM > 1, r.id); } }
+  const dir = new URL('../tools/.cache/compiler/worlds/', import.meta.url); if (!fs.existsSync(new URL('amalfi.json', dir))) return;
+  const w = JSON.parse(fs.readFileSync(new URL('amalfi.json', dir), 'utf8')), st = w.scene.oldTown.stretches;
+  assert.ok(st.length >= 1 && st.length <= 3 && st.reduce((x, q) => x + q.toM - q.fromM, 0) <= 1200);
+});

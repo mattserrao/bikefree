@@ -6,5 +6,7 @@
  "levelCrossing": true,
  "suburb": true,
  "edge": true,
- "wetland": true
+ "wetland": true,
+ "sideRoads": true,
+ "streets": true
 }
