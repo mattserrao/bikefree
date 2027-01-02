@@ -1,0 +1,18 @@
+// The other cyclists' pedalling, worked out once by the rider's own limbs: node tools/people-look/cyclists.mjs /tmp/out     then python3 tools/people-look/cyclists.py /tmp/out → models/look/cyclists.bin
+// Two people (a man, a woman; the light model), two ways of riding (seated, out of the saddle), FRAMES moments in a turn of the pedals: every corner's place, its part, its place on the small sheet or the bike's.
+import fs from 'node:fs'; import { serve, findChrome } from '../lib/harness.mjs'; import { chromium } from 'playwright-core'; import { fileURLToPath } from 'node:url';
+const out = process.argv[2], { server } = await serve(fileURLToPath(new URL('../..', import.meta.url))), b = await chromium.launch({ executablePath: findChrome(), args: ['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), p = await b.newPage({ viewport: { width: 300, height: 300 } });
+p.on('pageerror', (e) => console.log('!', e.stack?.slice(0, 600))); await p.goto(`http://127.0.0.1:${server.address().port}/tools/people-look/look.html?w=300&h=300`); await p.waitForFunction('window.labReady', null, { timeout: 60000 }); fs.mkdirSync(out, { recursive: true });
+for (const [name, face, hair] of [['m', 'm2', 'short'], ['f', 'f2', 'ponytail']]) {
+  const r = await p.evaluate(async ([face, hair]) => {
+    const FRAMES = 16, { loadRider } = await import('/js/world/rider.js'), { resolveKit } = await import('/js/kit/catalog.js'), get = async (headwear, hair) => { const r = await loadRider({ lod: true }); await r.setKit({ ...resolveKit({}), body: { scale: 1, shape: 'man', face, hair, headwear, noGlasses: headwear === 'bare', build: 0 } }); return r; };
+    const on = await get('', ''), off = await get('bare', hair), zero = new THREE.Vector3(), ahead = new THREE.Vector3(0, 0, 1), v = new THREE.Vector3(), P = [], U = [], part = [], I = [], frames = []; let wheel = null;
+    const meshes = (r) => { const L = []; r.group.traverse((m) => { if (m.isMesh && m.visible && (m.name === 'rider-body' || m.name === 'rider-look' || m.name === 'rider hair')) L.push(m); }); return L; }, set = [];
+    for (const m of meshes(on)) set.push([on, m, 0]); for (const m of meshes(off)) if (m.name !== 'rider-body') set.push([off, m, 1]);
+    for (const [, m, only] of set) { const g = m.geometry, o = part.length, used = new Map(), q = g.attributes.aPart, uv = g.attributes.uv, S = []; for (const i of g.index.array) { const k = q ? q.array[i] : 200; if (only && k !== 43 && k !== 44 && k !== 52 && k !== 200) continue; if (k >= 64 && k < 200) continue; if (!used.has(i)) { used.set(i, o + S.length); S.push(i); part.push(k + (only ? 100 : 0)); U.push(uv ? uv.getX(i) : 0, uv ? uv.getY(i) : 0); } I.push(used.get(i)); } m.userData.take = S; }
+    for (const posture of ['seated', 'standing']) for (let f = 0; f < FRAMES; f++) { for (const r of [on, off]) { r.setPosture(posture); for (let i = 0; i < (f ? 2 : 60); i++) r.update(zero, ahead, f / FRAMES * Math.PI * 2, 0, .05, {}); r.group.updateMatrixWorld(true); }
+      const A = []; for (const [, m] of set) for (const i of m.userData.take) { if (m.isSkinnedMesh) { m.skeleton.update(); m.getVertexPosition(i, v); v.applyMatrix4(m.matrixWorld); } else v.fromBufferAttribute(m.geometry.attributes.position, i).applyMatrix4(m.matrixWorld); A.push(Math.round(v.x * 1e4) / 1e4, Math.round(v.y * 1e4) / 1e4, Math.round(v.z * 1e4) / 1e4); } frames.push(A); }
+    on.dispose(); off.dispose(); return { part, uv: U, idx: I, frames };
+  }, [face, hair]); fs.writeFileSync(`${out}/${name}.json`, JSON.stringify(r)); console.log(name, r.part.length, r.idx.length / 3, r.frames.length);
+}
+await b.close(); server.close();

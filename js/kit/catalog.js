@@ -12,6 +12,7 @@
 // (that place or better, in a field of at least minField; [1.3.0] difficulty: at that one) | [1.3.0] { type: 'season', from: [m, d],
 // to: [m, d] } (a saved ride between those dates, any year; the window may cross the new year) — a list of rules: any one earns it.
 
+import { helmetShape, glassesShape } from './shapes.js';
 export const KIT_SLOTS = ['jersey', 'shorts', 'frame', 'wheels', 'helmet', 'glasses', 'socks', 'skin', 'bike', 'wheelset', 'tyres', 'tape', 'gloves'];   // ([1.3.0] the bike's shape, wheel depth, tyres, bar tape; gloves)   // ([rider body, 13 Dec] skin tone: every one free; [home, 14 Dec] helmet and socks)
 
 export const KIT_ITEMS = [
@@ -771,7 +772,8 @@ export function resolveKit(choice) {
   const c = cleanChoice(choice), J = KIT_BY_ID[c.jersey], F = KIT_BY_ID[c.frame];
   const T = KIT_BY_ID[c.tape];
   const S = KIT_BY_ID[c.shorts], W = KIT_BY_ID[c.wheels], H = KIT_BY_ID[c.helmet], storm = S.bolts || W.sparks || H?.wings || H?.woolly || J.hood ? { storm: { shorts: !!S.bolts, sparks: !!W.sparks, wings: !!H?.wings, ...(H?.woolly ? { hat: H.color } : {}), ...(J.hood ? { hood: J.a } : {}) } } : {}, long = J.long || S.long ? { long: { arms: J.long ? J.a : null, legs: S.long ? S.color : null } } : {};   // ([olympus treatment] what is more than paint: js/world/rider-storm.js)
-  return { ...storm, ...long, jersey: { a: J.a, b: J.b, p: J.p || J.a, q: J.q || J.b, pattern: J.pattern || 'plain', ...(J.logo ? { logo: J.logo } : {}) }, shorts: KIT_BY_ID[c.shorts].color, frame: { a: F.a, b: F.b, design: F.design || 'plain' }, wheels: KIT_BY_ID[c.wheels].color, skin: KIT_BY_ID[c.skin].color,
+  return { ...storm, ...long, jersey: { a: J.a, b: J.b, p: J.p || J.a, q: J.q || J.b, pattern: J.pattern || 'plain', ...(J.logo ? { logo: J.logo } : {}) }, shorts: KIT_BY_ID[c.shorts].color, frame: { a: F.a, b: F.b, design: F.design || 'plain' }, wheels: KIT_BY_ID[c.wheels].color, skin: c.skin === DEFAULT_KIT.skin ? null : KIT_BY_ID[c.skin].color,
+    helmetShape: helmetShape(c.helmet), glassesShape: glassesShape(c.glasses),
     helmet: KIT_BY_ID[c.helmet]?.color ?? null, glasses: KIT_BY_ID[c.glasses]?.color ?? null, socks: KIT_BY_ID[c.socks]?.color ?? null,
     // ([1.3.0] the bike's shape and wheelset (js/world/rider.js: its variants), the tyres' walls, the tape, the gloves)
     bike: KIT_BY_ID[c.bike]?.shape || 'road', wheelset: KIT_BY_ID[c.wheelset]?.depth || 'mid', tyres: KIT_BY_ID[c.tyres]?.color ?? null,

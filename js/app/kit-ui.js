@@ -10,7 +10,7 @@
 import { EMOTE_ITEMS, KIT_ITEMS, KIT_BY_ID, KIT_SLOTS, DEFAULT_KIT, EARNABLE, kitFacts, unlockedKit, cleanChoice, resolveKit, newlyUnlocked } from '../kit/catalog.js';
 import { sound } from '../sound.js';
 import { setPlayerKit, playerKit } from '../kit/current.js';
-import { bodyOf, HAIR_STYLES, HAIR_COLORS } from '../kit/body.js';
+import { bodyOf, faceOf, HAIR_STYLES, HAIR_COLORS, FACES, BUILDS, BEARD_STYLES, HEADWEAR, SOCK_HEIGHTS } from '../kit/body.js';
 import { levelFor } from '../xp.js';
 import { dataStore } from '../data/index.js';
 import { inUnits, $, log, profiles, escapeHtml } from './core.js';
@@ -226,23 +226,32 @@ function renderTeam(g) {
   $('teamCode').addEventListener('change', () => { const c = cleanCode($('teamCode').value); setTeam(c.length === 3 ? { code: c, codeSet: true } : { codeSet: false }); done(); });
   $('kitDetail').textContent = `${myTeam().code} · ${myTeam().name}`;
 }
-// [rider body, 30 Dec 2026] the Hair tab: style and colour, kept with the profile, seen at once on the rider, who turns his back
-const HAIR_SHAPE = { '': '', short: '<path d="M21 24h22v4c0 4-22 4-22 0z"/>', shoulder: '<path d="M19 23h26l2 13q-15 5-30 0z"/>', ponytail: '<path d="M28 24h8l1 5q3 6-5 11-8-5-5-11z"/>', braid: '<path d="M29 24h6v3l2 2-2 2 2 2-2 2 1 2-4 3-4-3 1-2-2-2 2-2-2-2 2-2z"/>' };
-const hairPic = (style, css) => `url('data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 44"><rect x="27" y="22" width="10" height="9" fill="#d6a07c"/><path d="M8 44q2-13 24-13t24 13z" fill="#ff7a1a"/><g fill="${css}">${HAIR_SHAPE[style]}</g><path d="M18 24q0-19 14-19t14 19q-14 5-28 0z" fill="#e9ecef"/></svg>`).replace(/'/g, '%27')}') center / cover no-repeat #8fa6bd`;
+// [rider body, 30 Dec 2026; new riders, 2 Jan 2027] the Person and Hair tabs: who you ride as, kept with the profile, seen at once on the rider. The pictures are the rider's own (tools/people-look/pictures.mjs).
+const PICS = { face: FACES.map(([k]) => k), hair: HAIR_STYLES.map(([k]) => k), beard: BEARD_STYLES.map(([k]) => k), build: BUILDS.map(([k]) => k), headwear: HEADWEAR.map(([k]) => k), noGlasses: ['', '1'], socks: SOCK_HEIGHTS.map(([k]) => k) };
+const PIC_ROWS = Object.keys(PICS), picCss = (row, k) => `#c9d3dc url('models/look/choices.webp') ${PICS[row].indexOf(k) / 9 * 100}% ${PIC_ROWS.indexOf(row) / (PIC_ROWS.length - 1) * 100}% / 1000% ${PIC_ROWS.length * 100}% no-repeat`;
+const choices = (label, row, list, on) => `<div class="team-row"><span class="lab">${label}</span><div class="team-jerseys">${list.map(([k, name]) => `<button type="button" class="kit-item${k === on ? ' on' : ''}" data-body="${row}" data-value="${k}" aria-pressed="${k === on}"><span class="kit-sw pic" style="background:${picCss(row, k)}"></span><span>${escapeHtml(name)}</span></button>`).join('')}</div></div>`;
+function renderPerson(g) {
+  const p = profiles.active;
+  g.innerHTML = `<div class="team-form hair-form">${choices('Rider', 'face', FACES, faceOf(p))}${choices('Build', 'build', BUILDS, p.build || '')}${choices('On your head', 'headwear', HEADWEAR, p.headwear || '')}${choices('Glasses', 'noGlasses', [['', 'On'], ['1', 'Off']], p.noGlasses ? '1' : '')}${choices('Socks', 'socks', SOCK_HEIGHTS, p.socks || '')}</div>`;
+  $('kitDetail').classList.add('idle'); $('kitDetail').innerHTML = '<p>Your height is in your profile. The cap and the bare head are for looks; on the velodrome everyone wears the aero helmet.</p>';
+}
 function renderHair(g) {
-  const p = profiles.active, style = p.hair || '', color = p.hairColor || 'dark', css = HAIR_COLORS.find(([k]) => k === color)?.[2];
-  g.innerHTML = `<div class="team-form hair-form"><div class="team-row"><span class="lab">Style</span><div class="team-jerseys">${HAIR_STYLES.map(([k, name]) => `<button type="button" class="kit-item${k === style ? ' on' : ''}" data-hair="${k}" aria-pressed="${k === style}"><span class="kit-sw drawn" style="background:${escapeHtml(hairPic(k, css))}"></span><span>${name}</span></button>`).join('')}</div></div>
-    ${style ? `<div class="team-row"><span class="lab">Color</span><div class="team-jerseys">${HAIR_COLORS.map(([k, name, c]) => `<button type="button" class="kit-item skin${k === color ? ' on' : ''}" data-hair-color="${k}" aria-pressed="${k === color}"><span class="kit-sw" style="background:${c}"></span><span>${name}</span></button>`).join('')}</div></div>` : ''}</div>`;
+  const p = profiles.active, style = p.hair || '', color = bodyOf(p).color ? p.hairColor || 'dark' : '';
+  g.innerHTML = `<div class="team-form hair-form">${choices('Style', 'hair', HAIR_STYLES, style).replaceAll('data-body="hair" data-value=', 'data-hair=')}
+    <div class="team-row"><span class="lab">Color</span><div class="team-jerseys">${HAIR_COLORS.map(([k, name, c]) => `<button type="button" class="kit-item skin${k === color ? ' on' : ''}" data-hair-color="${k}" aria-pressed="${k === color}"><span class="kit-sw" style="background:${c}"></span><span>${name}</span></button>`).join('')}</div></div>
+    ${faceOf(p)[0] === 'm' ? choices('Beard', 'beard', BEARD_STYLES, p.beard || '') : ''}</div>`;
   $('kitDetail').classList.add('idle'); $('kitDetail').innerHTML = '<p>On the velodrome long hair goes up under the aero helmet.</p>';
 }
-function setHair(patch) { profiles.update(profiles.active.id, patch); const kit = myKit(); setPlayerKit(kit); view?.setKit(kit); view?.turnBack(); renderGrid(); }
+function setBodyChoice(patch, focus) { profiles.update(profiles.active.id, patch); const kit = myKit(); setPlayerKit(kit); view?.setKit(kit); view?.focus?.(focus); renderGrid(); }
+const FOCUS = { face: 'face', beard: 'face', noGlasses: 'face', headwear: 'face', build: 'whole', socks: 'socks', hair: 'back' };
 let lastFlags = [];
 countriesRidden().then((s) => { lastFlags = [...s]; }).catch(() => {});
 
 function renderGrid() {
   const g = $('kitGrid'); if (!g) return;
-  $('kitShow').hidden = slot === 'team' || slot === 'hair';
-  if (slot === 'hair') { for (const t of $('kitTabs').querySelectorAll('button')) t.classList.toggle('on', t.dataset.slot === slot); view?.turnBack?.(); renderHair(g); return; }
+  $('kitShow').hidden = slot === 'team' || slot === 'hair' || slot === 'person';
+  if (slot === 'hair') { for (const t of $('kitTabs').querySelectorAll('button')) t.classList.toggle('on', t.dataset.slot === slot); renderHair(g); return; }
+  if (slot === 'person') { for (const t of $('kitTabs').querySelectorAll('button')) t.classList.toggle('on', t.dataset.slot === slot); renderPerson(g); return; }
   if (slot === 'team') {
     for (const t of $('kitTabs').querySelectorAll('button')) t.classList.toggle('on', t.dataset.slot === slot);
     countriesRidden().then((s) => { lastFlags = [...s]; if (slot === 'team') renderTeam(g); }).catch(() => renderTeam(g));
@@ -323,7 +332,7 @@ async function openView(canvas) {
   const [THREE, { loadRider }] = await Promise.all([import('../../vendor/three.js'), import('../world/rider.js')]);
   // ([1.5.2] no real WebGL (a test page, an old browser): no preview, and no renderer error)
   const probe = canvas.getContext('webgl2', { antialias: true, alpha: true }) || canvas.getContext('webgl', { antialias: true, alpha: true });
-  if (!(probe?.getShaderPrecisionFormat?.(probe.VERTEX_SHADER, probe.HIGH_FLOAT)?.precision > 0)) return { setKit() {}, emote() {}, turnBack() {}, dispose() {} };
+  if (!(probe?.getShaderPrecisionFormat?.(probe.VERTEX_SHADER, probe.HIGH_FLOAT)?.precision > 0)) return { setKit() {}, emote() {}, focus() {}, dispose() {} };
   const renderer = new THREE.WebGLRenderer({ canvas, context: probe, antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
   renderer.setSize(canvas.clientWidth || 340, canvas.clientHeight || 340, false);
@@ -339,17 +348,18 @@ async function openView(canvas) {
   const round = new THREE.Group(); round.add(cam, sun, back); scene.add(round);
   const spin = makeSpin(canvas, () => { $('kitSpin').hidden = true; });
   $('kitSpin').hidden = false;
+  const SIGHT = { whole: [VIEW.y, 0, 1], face: [1.33, .36, .40], back: [1.27, .24, .55], socks: [.42, -.05, .55] }; let aim = SIGHT.whole; const now3 = [...SIGHT.whole];      // (height, how far ahead, how near)
   const V = {
     setKit(k) { rider?.setKit(k); },
     emote(n) { rider?.emote?.(n); },
-    /** From behind, and still: his hair. */
-    turnBack() { if (V.backed) return; V.backed = true; spin.yaw = -1.75; spin.v = 0; spin.auto = false; },
+    /** Closer, and still, on what is being chosen: 'face' | 'back' | 'socks' | 'whole'; null: the whole rider, turning. */
+    focus(k) { if (V.at === k) return; V.at = k; aim = SIGHT[k] || SIGHT.whole; if (k) { spin.yaw = k === 'back' ? -1.75 : k === 'face' ? .35 : .25; spin.v = 0; spin.auto = false; } },
     dispose() { dead = true; cancelAnimationFrame(raf); spin.dispose(); if (rider) rider.dispose(); renderer.dispose(); },
   };
   view = V;
   try { rider = await loadRider(); } catch (err) { log('app', `Kit preview: ${err?.message || err}`, 'debug'); }
   if (dead) { rider?.dispose(); return V; }
-  if (rider) { scene.add(rider.group); rider.setKit(playerKit() || myKit()); } if (slot === 'hair') V.turnBack();
+  if (rider) { scene.add(rider.group); rider.setKit(playerKit() || myKit()); } V.focus({ hair: 'back', person: 'face' }[slot] || null);
   const fwd = new THREE.Vector3(0, 0, 1), pos = new THREE.Vector3();   // (it rides straight ahead: turning the model itself would lean it into a bend)
   let was = t0;
   const frame = (now) => {
@@ -357,8 +367,8 @@ async function openView(canvas) {
     raf = requestAnimationFrame(frame);
     const t = (now - t0) / 1000;
     spin.step(Math.min(.1, Math.max(0, now - was) / 1000)); was = now;
-    round.rotation.y = -spin.yaw;
-    cam.position.set(Math.cos(spin.pitch) * VIEW.r * VIEW.x, VIEW.y + Math.sin(spin.pitch) * VIEW.r, Math.cos(spin.pitch) * VIEW.r * VIEW.z); cam.lookAt(0, VIEW.y, 0);
+    round.rotation.y = -spin.yaw; for (let i = 0; i < 3; i++) now3[i] += (aim[i] - now3[i]) * .12; round.position.z = now3[1]; const near = VIEW.r * now3[2];
+    cam.position.set(Math.cos(spin.pitch) * near * VIEW.x, now3[0] + Math.sin(spin.pitch) * near, Math.cos(spin.pitch) * near * VIEW.z); cam.lookAt(0, now3[0], now3[1]);
     if (rider) rider.update(pos, fwd, t * 4, 6, 1 / 60);   // (pedalling)
     renderer.render(scene, cam);
   };
@@ -412,9 +422,10 @@ export function openKit(at = 'jersey') {
   settled($('kitDlg')).then(() => { if (!view && $('kitDlg').open) return openView($('kitView')); }).catch((err) => log('app', `Kit preview: ${err?.message || err}`, 'debug'));
 }
 $('pdKit')?.addEventListener('click', () => openKit());
-$('kitTabs')?.addEventListener('click', (e) => { const b = e.target.closest('button[data-slot]'); if (b) { if (view) view.backed = false; slot = b.dataset.slot; looked = null; renderGrid(); } });
+$('kitTabs')?.addEventListener('click', (e) => { const b = e.target.closest('button[data-slot]'); if (b) { slot = b.dataset.slot; looked = null; view?.focus?.({ hair: 'back', person: 'face' }[slot] || null); renderGrid(); } });
 $('kitGrid')?.addEventListener('click', (e) => {
-  const hs = e.target.closest('[data-hair]'), hc = e.target.closest('[data-hair-color]'); if (hs || hc) { setHair(hs ? { hair: hs.dataset.hair } : { hairColor: hc.dataset.hairColor }); return; }
+  const hs = e.target.closest('[data-hair]'), hc = e.target.closest('[data-hair-color]'); if (hs || hc) { setBodyChoice(hs ? { hair: hs.dataset.hair } : { hairColor: hc.dataset.hairColor, hairSet: true }, 'back'); return; }
+  const bc = e.target.closest('[data-body]'); if (bc) { const k = bc.dataset.body, v = bc.dataset.value; setBodyChoice({ [k]: k === 'noGlasses' ? !!v : v }, FOCUS[k]); return; }
   const tj = e.target.closest('[data-team-jersey]'), tf = e.target.closest('[data-team-flag]');   // ([1.3.2] the Team tab)
   if (tj) { setTeam({ jersey: tj.dataset.teamJersey || null }); renderGrid(); return; }
   if (tf) { if (!tf.disabled) { setTeam({ flag: tf.dataset.teamFlag || null }); renderGrid(); } return; }

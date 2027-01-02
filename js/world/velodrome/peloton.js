@@ -29,7 +29,7 @@ const pick = (index, parts, names) => { const out = []; let t = 0; for (const [k
 
 export class Peloton {
   static async load(group, loadRider, looks, { quality = 'high' } = {}) {
-    const url = (f) => new URL(`../../../models/${f}`, import.meta.url), [r, light, parts] = await Promise.all([loadRider(), loadRider({ lod: true }).catch(() => null), fetch(url('rider.json')).then((q) => q.json()).then((d) => ({ full: d.parts, hubs: [d.rig.frontHub, d.rig.rearHub] }))]);
+    const url = (f) => new URL(`../../../models/${f}`, import.meta.url), [r, light, parts] = await Promise.all([loadRider({ look: false }), loadRider({ look: false, lod: true }).catch(() => null), fetch(url('rider.json')).then((q) => q.json()).then((d) => ({ full: d.parts, hubs: [d.rig.frontHub, d.rig.rearHub] }))]);
     const lp = await fetch(url('rider-lod.json')).then((q) => q.json()).then((d) => d.parts); await r.setKit({ jersey: { a: '#ff7a1a', b: '#ffffff', pattern: 'bands3' }, shorts: '#121418', frame: { a: '#ff7a1a', b: '#ffffff' }, helmet: '#ffffff', skin: '#e0b08f', socks: '#ffffff' });
     return new Peloton(group, r, light, { ...parts, light: lp }, looks, quality);
   }

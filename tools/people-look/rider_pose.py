@@ -11,6 +11,10 @@ SH1 = {s: RJ['SH' + s] + HUNCH * [1 if s == 'L' else -1, 1, 1] for s in 'LR'}
 def elbow(s):
     a, t, p = SH1[s], RJ['WR' + s], np.array(RIG['elbowPole'][s], float); d = t - a; L = min(np.linalg.norm(d), RIG['upperArm'] + RIG['forearm'] - 1e-4); d = unit(d); k = np.arccos(np.clip((RIG['upperArm'] ** 2 + L ** 2 - RIG['forearm'] ** 2) / (2 * RIG['upperArm'] * L), -1, 1)); return a + d * np.cos(k) * RIG['upperArm'] + unit(p - d * np.dot(p, d)) * np.sin(k) * RIG['upperArm']
 EL1 = {s: elbow(s) for s in 'LR'}
+def shoulders(k):
+    """How wide the shoulders are of the rig's own (a woman's are narrower)."""
+    for s in 'LR': SH1[s] = (RJ['SH' + s] * [k, 1, 1]) + HUNCH * [1 if s == 'L' else -1, 1, 1]
+    for s in 'LR': EL1[s] = elbow(s)
 
 def neck(b):
     """A neck of its own: the base at the collar, a joint half way, and the skull turning at its own base (behind the ear lobe), in place of one hinge. Call it before proportion()."""
