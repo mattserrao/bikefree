@@ -180,9 +180,27 @@ function hidingDepthMaterial(uHide, uTrack, uOffBar) {
   return d;
 }
 
+// [people look test, 1 Jan 2027] a body with a sheet of kit areas (js/world/rider-look.js): red the jersey, green its second colour, blue the shorts; red and blue the socks, green and blue the mitts; the rest skin. No colour is told by eye.
+const MASK_GLSL = `
+        #ifdef BF_MASK
+        uniform sampler2D uMask; float bfCloth = 0.;
+        vec3 bfMasked(vec3 lin, vec2 uv) {
+          vec3 k = texture2D(uMask, uv).rgb; float p = floor(vPart + .5), on = step(.5, uKS.x); vec3 o = lin;
+          vec3 A = mix(vec3(.93, .17, .013), uJA, on), B = mix(vec3(.014, .022, .060), uJB, on), Sh = mix(vec3(.012, .013, .015), uSh, on);
+          if (p == 6.) { vec3 H = uHm.w > .5 ? uHm.rgb : vec3(.82); return mix(mix(lin, H * lin * 1.12, k.r), (uHm.w > .5 ? H * .45 : A) * 1., k.g); }
+          if (p == 5.) { if (vShade.y > .97 && uGl.w > .5) o = uGl.rgb * .8; return o; }
+          float sock = smoothstep(.6, .9, min(k.r, k.b)), mitt = smoothstep(.6, .9, min(k.g, k.b)), jer = k.r * (1. - sock), pan = k.g * (1. - mitt), sh = k.b * (1. - max(sock, mitt)), sum = max(jer + pan + sh + sock + mitt, 1e-3), c = smoothstep(.35, .65, sum);
+          vec3 J = on > .5 ? bfPattern() : A; if (on > .5 && uLogoOn > .5 && jer > .5) { vec4 L = bfLogo(); if (L.a >= 2.) J = mix(uJA, L.rgb, L.a - 2.); }
+          vec3 G = uGv.w > .5 ? uGv.rgb : vec3(.02, .021, .024), T = uSo.w > .5 ? uSo.rgb : vec3(.80);
+          vec3 cloth = (J * jer + B * pan + Sh * sh + T * sock + G * mitt) / sum; float shade = bfLum(lin) / .506; if (p == 4. && on > .5 && c < .99) { cloth = mix(J, cloth, c); shade = mix(1., shade, c); c = 1.; }      // (the sheet's cloth is a plain grey, .74 in sRGB: its folds and seams are what is left)
+          bfCloth = c; bfShorts = clamp(sh / sum, 0., 1.) * c; bfKitGlow *= jer;
+          vec3 skin = uSk.w > .5 && p > 8.5 ? lin * uSk.rgb / vec3(.60, .34, .215) : lin;
+          return mix(skin, cloth * shade, c);
+        }
+        #endif`;
 function riderMaterial(map, kit = null, share = null) {
   const m = new THREE.MeshPhysicalMaterial({ map, roughness: .7, metalness: 0, clearcoat: 1, clearcoatRoughness: .12 });
-  m.userData.keepShading = true;
+  m.userData.keepShading = true; if (share?.mask) { m.defines.BF_MASK = ''; m.normalMap = share.normal; }
   // ([1.3.0] a bike variant's mesh shares the rider's kit uniforms (share), with parts hidden of its own: uHide)
   const KU = m.userData.kitU = share?.kitU || kitUniforms();
   const uHide = m.userData.uHide = { value: new THREE.Vector4(0, 0, 0, 0) };
@@ -192,7 +210,7 @@ function riderMaterial(map, kit = null, share = null) {
   m.userData.uKit = uKit;
   const uGone = m.userData.uGone = share?.uGone || { value: 0 };   // ([central park, third round] how far this rider has faded out, 0–1: another rider between the camera and one's own, race-riders.js)
   m.onBeforeCompile = (sh) => {
-    sh.uniforms.uRim = RIDER_RIM;
+    sh.uniforms.uRim = RIDER_RIM; if (share?.mask) sh.uniforms.uMask = { value: share.mask };
     sh.uniforms.uKit = uKit;
     sh.uniforms.uHide = uHide;
     sh.uniforms.uGone = uGone;
@@ -438,26 +456,37 @@ function riderMaterial(map, kit = null, share = null) {
             { float w = wD * smoothstep(.25, .4, vShade.y); o = mix(o, bfTo(lin, D, uWh), w); if (uZs.z > .5) bfKitGlow = uZc * w * .30; }
           }
           return o;
-        }`)
+        }
+        ${MASK_GLSL}`)
       .replace('#include <map_fragment>', `#include <map_fragment>
         bfHemW = fwidth(vRest.x);
+        #ifndef BF_MASK
         ${SEAT_GLSL.mask}
+        #endif
+        #ifndef BF_MASK
         if (uKit.z > .5) diffuseColor.rgb = bfKit(diffuseColor.rgb);
+        #endif
         #ifndef FLAT_SHADED
           bfFres = 1. - abs(dot(normalize(vNormal), normalize(vViewPosition)));
         #endif
+        #ifdef BF_MASK
+        diffuseColor.rgb = bfMasked(diffuseColor.rgb, vMapUv);
+        #else
         if (uKS.x > .5) diffuseColor.rgb = bfSlots(diffuseColor.rgb);
         ${SEAT_GLSL.seams}
+        #endif
         diffuseColor.rgb *= mix(vShade.x, 1., step(.5, bfLoose));
         // (user, 24 Nov — Zwift parity: "higher-resolution kit"): the atlas is 256 colours; fabric (low specular)
         // gets a fine knit and a soft dither that hides the palette's banding, close up only
+        #ifndef BF_MASK
         if (vShade.y < .25) {
           vec2 kq = vMapUv * vec2(2048., 1536.) * .9;
           float knit = sin(kq.x * 3.1) * sin(kq.y * 2.3 + sin(kq.x * 1.7)) * .5 + .5;
           float dith = fract(sin(dot(floor(kq * 1.7), vec2(12.9898, 78.233))) * 43758.5);
           float near = 1. - smoothstep(4., 14., length(vViewPosition));
           diffuseColor.rgb *= 1. + ((knit - .5) * .07 + (dith - .5) * .035) * near;
-        }`)
+        }
+        #endif`)
       .replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\nif (uGone > 0. && uGone > fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715))))) discard;')
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
 { float rim = pow(1. - clamp(dot(normal, normalize(vViewPosition)), 0., 1.), 3.); float rimB = .38;
@@ -465,7 +494,7 @@ function riderMaterial(map, kit = null, share = null) {
             rimB += 1.1 * pow(max(dot(normalize(-vViewPosition), directionalLights[0].direction), 0.), 2.);   // ([vivid] the sun behind the rider: a bright outline)
           #endif
           totalEmissiveRadiance += uRim * rim * rimB * vShade.x * (bfLoose > .5 ? .35 : 1.) + bfKitGlow * uZs.x; }`)
-      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(.6, .28, smoothstep(.1, .6, vShade.y));' + SEAT_GLSL.rough)   // ([vivid] the fabric satin, not matte: Zwift kit catches the light)
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(.6, .28, smoothstep(.1, .6, vShade.y));' + SEAT_GLSL.rough + '\n#ifdef BF_MASK\nroughnessFactor = mix(roughnessFactor, mix(.56, .74, bfCloth), 1. - smoothstep(.1, .5, vShade.y));\n#endif')   // ([vivid] the fabric satin, not matte: Zwift kit catches the light)
       .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n' + SEAT_GLSL.dull + '\n#ifdef USE_CLEARCOAT\nmaterial.clearcoat *= smoothstep(.55, .8, vShade.y);\n#endif');
   };
   m.customProgramCacheKey = () => 'bf-rider-18';
@@ -620,7 +649,8 @@ export async function loadRider(opts = {}) {
   if (!geometry) { geometry = buildGeometry(data.mesh); tagParts(geometry, data.parts, 'rider'); fitSeat(geometry, PART_IDS); }
   const light = opts.lod || (opts.lod == null && kit && MOBILE) ? await loadLod() : null, geo = light || geometry;
 
-  const R = data.rig;
+  const own = opts.look ? await (await import('./rider-look.js')).header(opts.look) : null;      // [people look test] his own shoulders and neck
+  const R = own ? { ...data.rig, joints: { ...data.rig.joints, SHL: own.shoulder.L, SHR: own.shoulder.R, ELBL: own.elbow.L, ELBR: own.elbow.R }, bones: data.rig.bones.map((b) => { const q = b.name.slice(0, -1), d = b.name.slice(-1); return q === 'upperArm' ? { ...b, pivot: own.shoulder[d] } : q === 'forearm' ? { ...b, pivot: own.elbow[d] } : b; }) } : data.rig;
   const v = (a) => new THREE.Vector3().fromArray(a);
   const J = Object.fromEntries(Object.entries(R.joints).map(([k, a]) => [k, v(a)]));
   const bones = R.bones.map((b) => {
@@ -674,7 +704,7 @@ export async function loadRider(opts = {}) {
   const P = { pelvis: [0, 0, 0], pelvisPitch: 0, chestPitch: 0, headPitch: 0, grip: 0, handPitch: 0, kneeIn: 0, elbowDown: 0 };
 
   const st = { ...postureState(), w: { seated: 1, standing: 0, sprint: 0, tuck: 0 }, crankOffset: 0, lastCrank: null, spinF: 0, spinR: 0, t: 0, emote: null, emoteQ: null, idle: 0, look: 0, tire: 0 };
-  let hands = null, slope = 0, size = 1, hair = null, shape = 'neutral', long = null; const dressed = () => loosened(shaped(geo, shape), shape, data.rig.joints, long); const _hair = {}; const offBar = mesh.material.userData.kitU.uOffBar.value, _w1 = new THREE.Vector3(), _w2 = new THREE.Vector3(), _w3 = new THREE.Vector3(), side3 = (a, sign, out) => out.set(a[0] * sign, a[1], a[2]);
+  let hands = null, slope = 0, size = 1, hair = null, shape = 'neutral', long = null, look = null; const dressed = () => look ? look.bike : loosened(shaped(geo, shape), shape, data.rig.joints, long); const _hair = {}; const offBar = mesh.material.userData.kitU.uOffBar.value, _w1 = new THREE.Vector3(), _w2 = new THREE.Vector3(), _w3 = new THREE.Vector3(), side3 = (a, sign, out) => out.set(a[0] * sign, a[1], a[2]);
 
   const setBone = (bone, m) => { bone.matrix.copy(m); bone.matrixWorldNeedsUpdate = true; };
   const place = (bone, at, rot) => { mTmp.copy(rot).setPosition(at); setBone(bone, mTmp); };
@@ -694,6 +724,8 @@ export async function loadRider(opts = {}) {
       P[f] = KEYS.reduce((acc, key) => acc + POSTURES[key][f] * W[key], 0);
     }
     for (let i = 0; i < 3; i++) P.pelvis[i] = KEYS.reduce((acc, key) => acc + POSTURES[key].pelvis[i] * W[key], 0);
+    // [people look test] a neck of his own (the owner's photo): level in the saddle, on down in line with the back in the tuck, rising when he stands; the face tips less, at the skull
+    if (look) { const q = look.pose; P.neck = q.neck.standing * W.standing + q.neck.sprint * W.sprint + q.neck.tuck * wt; P.headPitch = q.head.standing * W.standing + q.head.sprint * W.sprint + q.head.tuck * wt; P.chestPitch += q.chest.tuck * wt + q.chest.sprint * W.sprint; P.pelvisPitch += q.pelvis.tuck * wt; }
     // [1.3.1] an emote: start one waiting once it's safe; its weight eased in and out; the rider sits up (or bows)
     if (st.emoteQ) {
       const Dq = EMOTES[st.emoteQ.name] || HABITS[st.emoteQ.name], bare = !Object.keys(Dq.arms || {}).length;      // (both hands stay on the bars: on any road)
@@ -709,7 +741,7 @@ export async function loadRider(opts = {}) {
         ew = Math.min(1, e.t / EMOTE_RULES.inS, (D.dur - e.t) / EMOTE_RULES.outS);
         ew = ew * ew * (3 - 2 * ew);
         const up = D.sitUp * ew, U = EMOTE_RULES.up; eb = D.body?.(et); eh = D.head?.(et); turned = D.turn ? D.turn(et) * ew : 0;
-        P.pelvisPitch += (U.pelvis - P.pelvisPitch) * up; P.chestPitch += (U.chest - P.chestPitch) * up; P.headPitch += (U.head - P.headPitch) * up;
+        P.pelvisPitch += (U.pelvis - P.pelvisPitch) * up; P.chestPitch += (U.chest - P.chestPitch) * up; P.headPitch += ((look ? look.pose.head.up : U.head) - P.headPitch) * up; if (look) P.neck += (look.pose.neck.up - P.neck) * up;
         if (eb) { P.chestPitch += eb[0] * ew; P.pelvisPitch += eb[0] * .3 * ew; }
         if (eh) P.headPitch += eh[0] * ew;
         st.up = up;
@@ -718,7 +750,7 @@ export async function loadRider(opts = {}) {
     if (!st.emote) st.up = 0;
     if (tt) {   // ([1.3.0] the TT bike: flat on the extensions, elbows on the pads; on the horns out of the saddle)
       const k = (1 - ws) * (1 - ew);   // (up from the extensions for an emote)
-      P.pelvisPitch += (0.27 - P.pelvisPitch) * k; P.chestPitch += (0.52 - P.chestPitch) * k; P.headPitch += (-0.16 - P.headPitch) * k;
+      P.pelvisPitch += (0.27 - P.pelvisPitch) * k; P.chestPitch += (0.52 - P.chestPitch) * k; P.headPitch += ((look ? look.pose.head.tuck : -0.16) - P.headPitch) * k; if (look) P.neck += (look.pose.neck.tuck - P.neck) * k;
       P.elbowDown += (0.75 - P.elbowDown) * k; P.handPitch += (0.2 - P.handPitch) * k;
     }
 
@@ -786,8 +818,9 @@ export async function loadRider(opts = {}) {
     rotC.makeRotationFromEuler(_e.set(P.chestPitch + breathe * (1 + st.tire), (eb ? (eb[2] || 0) * ew : 0) + turned + 0.018 * Math.sin(a) * st.tire, -0.035 * Math.sin(a) * ws + (eb ? (eb[1] || 0) * ew : 0) + 0.028 * Math.sin(a) * st.tire, 'YXZ'));
     place(B.chest, lb, rotC);
     nb.copy(NB).sub(LB).applyMatrix4(rotC).add(lb);
-    if (st.up) nb.add(_w1.fromArray(EMOTE_RULES.up.headUp).multiplyScalar(st.up));
+    if (st.up && !look) nb.add(_w1.fromArray(EMOTE_RULES.up.headUp).multiplyScalar(st.up));
     rotH.makeRotationFromEuler(_e.set(P.headPitch + 0.02 * Math.sin(2 * a) * st.tire, st.look + (eh ? eh[1] * ew : 0) + turned * 1.25, 0.01 * Math.sin(a) * ws - lean * 0.35 + (eh ? eh[2] * ew : 0), 'YXZ'));
+    if (look) look.neck({ rotC, lb, LB, NB, nb, rotH, chest: P.chestPitch, neck: P.neck, yaw: _e.y, roll: _e.z, place });
     place(B.head, nb, rotH); if (hair) { _hair.rotH = rotH; _hair.nb = nb; _hair.chest = P.chestPitch; _hair.yaw = st.look + (eh ? eh[1] * ew : 0) + turned; _hair.crank = a; _hair.up = ws; _hair.speed = speed; _hair.t = st.t; _hair.gone = mesh.material.userData.uGone.value; hair.tick(_hair); }
 
     // hands on the hoods (or the drops); arms reach from the shoulders
@@ -859,6 +892,7 @@ export async function loadRider(opts = {}) {
     }).catch((err) => { console.warn?.(`bike variant ${name}: ${err?.message || err}`); });
   }
 
+  if (opts.look) look = await import('./rider-look.js').then((x) => x.wear({ name: opts.look, mesh, rider: geometry, parts: data.parts, material: (q) => riderMaterial(q.map, null, { kitU: mesh.material.userData.kitU, uKit: mesh.material.userData.uKit, uGone: mesh.material.userData.uGone, ...q }) }));      // [people look test] another body on the same bones
   let track = null;   // [velodrome broadcast] the track bike and its helmet (rider-track.js)
   update(new THREE.Vector3(), new THREE.Vector3(0, 0, 1), 0, 0, 0);
   const shadow = group.children[1];
