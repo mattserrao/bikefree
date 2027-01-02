@@ -5,6 +5,8 @@
 //   Corners are int16 x (east), y (up), z (south), each less the one before it; colours three bytes, likewise. A name that ends in _crag wears the engine's own stone (js/engine/adopt.js), with turf where it lies level.
 //   const R = await sculptedRock(parent, cfg, { toLocal, low, gain: how much brighter it is painted (a renderer without a stone skin of its own) })      R.tick(dt, camera) · R.dispose()
 import * as THREE from '../../../../vendor/three.js';
+import { anchor } from '../core/shader-patch.js';
+import { HASH_GLSL } from '../materials/glsl-noise.js';
 
 /** one level's corners, colours and triangles out of the packed bytes        pure */
 export function unpackLevel(q, bytes, scale) {
@@ -24,14 +26,13 @@ export function thinGrid([w, h], [a, b]) {
 /** [monaco 3] Beds, joints and weather stains for a renderer without a stone skin of its own (phones): worked out from the place alone, no picture and no corners more, gone where they would be finer than a pixel. k: how strongly */
 export function bedded(m, k = 1) {
   m.onBeforeCompile = (s) => {
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vRkP; varying vec3 vRkN;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvRkP = (modelMatrix * vec4(position, 1.)).xyz; vRkN = normal;');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
+    s.vertexShader = s.vertexShader.replace(anchor('#include <common>'), '#include <common>\nvarying vec3 vRkP; varying vec3 vRkN;').replace(anchor('#include <begin_vertex>'), '#include <begin_vertex>\nvRkP = (modelMatrix * vec4(position, 1.)).xyz; vRkN = normal;');
+    s.fragmentShader = s.fragmentShader.replace(anchor('#include <common>'), `#include <common>
 varying vec3 vRkP; varying vec3 vRkN;
-float rkH(vec2 p) { p = fract(p * vec2(.1031, .1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }
-float rkV(vec2 p) { vec2 i = floor(p), f = fract(p); f *= f * (3. - 2. * f); return mix(mix(rkH(i), rkH(i + vec2(1., 0.)), f.x), mix(rkH(i + vec2(0., 1.)), rkH(i + 1.), f.x), f.y); }`).replace('#include <color_fragment>', `#include <color_fragment>
-{ vec3 n = normalize(vRkN); float u = abs(n.x) > abs(n.z) ? vRkP.z : vRkP.x, wall = 1. - smoothstep(.45, .75, n.y), px = length(fwidth(vRkP)); float y = vRkP.y + 1.6 * rkV(vec2(u * .045, 3.)) + .35 * rkV(vec2(u * .5, vRkP.y * .3)), b = y / 2.3, i = floor(b), f = fract(b); float fine = 1. - smoothstep(.25, .9, px), mid = 1. - smoothstep(.9, 3.2, px);
-  float line = smoothstep(.16, .03, min(f, 1. - f)) * (.15 + .85 * rkH(vec2(i, 7.))) * (.55 + .6 * rkV(vec2(u * .22, i))), v = u / (2.6 + 3.4 * rkH(vec2(i, 1.))) + rkH(vec2(i, 2.)) * 9. + .20 * rkV(vec2(u * .5, y * 1.1)), g = abs(fract(v) - .5), crack = smoothstep(.45, .49, g) * step(.58, rkH(vec2(floor(v), i))), stain = smoothstep(.52, .82, rkV(vec2(u * .55, y * .045))), tone = rkH(vec2(floor(v), i + 11.));
-  diffuseColor.rgb *= mix(1., (1. - .42 * line * mid) * (1. - .36 * crack * fine) * (.92 + .15 * mix(.5, tone, mid)) * (1. - .22 * stain) * (.90 + .20 * rkV(vec2(u, y) * 1.7)), ${k.toFixed(2)} * wall); }`);
+${HASH_GLSL}`).replace(anchor('#include <color_fragment>'), `#include <color_fragment>
+{ vec3 n = normalize(vRkN); float u = abs(n.x) > abs(n.z) ? vRkP.z : vRkP.x, wall = 1. - smoothstep(.45, .75, n.y), px = length(fwidth(vRkP)); float y = vRkP.y + 1.6 * vn2(vec2(u * .045, 3.)) + .35 * vn2(vec2(u * .5, vRkP.y * .3)), b = y / 2.3, i = floor(b), f = fract(b); float fine = 1. - smoothstep(.25, .9, px), mid = 1. - smoothstep(.9, 3.2, px);
+  float line = smoothstep(.16, .03, min(f, 1. - f)) * (.15 + .85 * hw21(vec2(i, 7.))) * (.55 + .6 * vn2(vec2(u * .22, i))), v = u / (2.6 + 3.4 * hw21(vec2(i, 1.))) + hw21(vec2(i, 2.)) * 9. + .20 * vn2(vec2(u * .5, y * 1.1)), g = abs(fract(v) - .5), crack = smoothstep(.45, .49, g) * step(.58, hw21(vec2(floor(v), i))), stain = smoothstep(.52, .82, vn2(vec2(u * .55, y * .045))), tone = hw21(vec2(floor(v), i + 11.));
+  diffuseColor.rgb *= mix(1., (1. - .42 * line * mid) * (1. - .36 * crack * fine) * (.92 + .15 * mix(.5, tone, mid)) * (1. - .22 * stain) * (.90 + .20 * vn2(vec2(u, y) * 1.7)), ${k.toFixed(2)} * wall); }`);
   }; m.customProgramCacheKey = () => `rock-beds-${k}`; return m;
 }
 
