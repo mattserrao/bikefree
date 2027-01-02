@@ -54,7 +54,7 @@ export async function makeGround(line, dem, F, cfg = {}) {
   const roadEle = Float32Array.from(line, (p) => MF.at(p[0], p[1]));
 
   // lakes from the map, each laid flat at its own height (the tiles often hold a lake as a rough field)
-  const ls = 2, lnx = Math.ceil(fnx / ls), lny = Math.ceil(fny / ls), ids = new Uint8Array(lnx * lny), list = [], cell = fm * ls;
+  const ls = 2, lnx = Math.ceil(fnx / ls), lny = Math.ceil(fny / ls), ids = new Uint8Array(lnx * lny), list = [], cell = fm * ls; let seaId = 0, seaHa = 0, dyke = null, dykeCells = 0;
   const rawAt = (lat, lon) => { const u = (lon - west) * mlon / fm, v = (north - lat) * mlat / fm, s = u >= 0 && v >= 0 ? slot[Math.min(bny - 1, Math.floor(v / B)) * bnx + Math.min(bnx - 1, Math.floor(u / B))] : -1; return s >= 0 ? MF.at(lat, lon) : MC.at(lat, lon); };
   if (F) {
     const roadCells = new Uint8Array(lnx * lny); for (let i = 0; i < line.length; i++) { const p = line[i]; if (onBridge?.[i]) continue;   // (a bridge of ours: the water runs on under it)
@@ -88,13 +88,43 @@ export async function makeGround(line, dem, F, cfg = {}) {
       const id = list.length + 1; for (const q of cells) ids[q] = id;
       list.push({ id, level, ...(RIVER.test(a.tags.water || '') || a.tags.waterway === 'riverbank' ? { river: true } : {}), areaHa: +(cells.length * cell * cell / 1e4).toFixed(1), lat: +(north - (sy / cells.length) * cell / mlat).toFixed(5), lon: +(west + (sx / cells.length) * cell / mlon).toFixed(5), ...(a.tags.name ? { name: a.tags.name } : {}) });
     }
+    // The sea, from the map's coastline (a way with the land on its left and the water on its right): the coastline is drawn on the grid as a wall, each piece seeds
+    // the cell a cell and a half to its right, and the water spreads from the seeds over every cell it can reach without crossing the wall, as long as the ground there
+    // is no higher than 1.5 m (the height tiles give a shore a metre or so of land that is not there; the limit also stops a leak round the end of a coastline the
+    // map answer cut off). Those cells become one flat water at −1.2 m, under the engine's sea. Land behind the coastline, however low, is never sea.
+    const coastWays = (F.lines || []).filter((l) => l.tags.natural === 'coastline' && l.pts.length > 1);
+    if (coastWays.length && list.length < 254) {
+      const wall = new Uint8Array(lnx * lny), seeds = [], at = (x, y) => (x < 0 || y < 0 || x >= lnx || y >= lny ? -1 : y * lnx + x);
+      for (const l of coastWays) for (let i = 0; i + 1 < l.pts.length; i++) {
+        const a = px(l.pts[i]), b = px(l.pts[i + 1]), n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) * 3)), dx = (b[0] - a[0]) / n, dy = (b[1] - a[1]) / n, len = Math.hypot(dx, dy) || 1;
+        for (let t = 0; t <= n; t++) { const x = a[0] + dx * t, y = a[1] + dy * t, q = at(Math.floor(x), Math.floor(y)); if (q >= 0) wall[q] = 1; if (t % 3 === 1) seeds.push([x - dy / len * 1.6, y + dx / len * 1.6]); }   // (right of the way we walk: the grid's y runs south)
+      }
+      // (what the map draws as land is land: every mapped area that is not open water, and every road, is wall too. A coastline the map answer cut off at the
+      // corridor's edge would otherwise let the sea round its end and over any low land behind it: the Camargue, a polder.)
+      for (const ar of F.areas || []) { const t = ar.tags; if (t.natural === 'water' || t.natural === 'bay' || t.natural === 'strait' || t.natural === 'beach' || t.natural === 'shoal' || t.natural === 'reef' || t.place === 'sea' || t.waterway || t.water) continue; fillPolygon(wall, lnx, lny, ar.ring.map(px), 1, (ar.inner || []).map((r) => r.map(px))); }
+      for (const rd of F.roads || []) for (let i = 0; i + 1 < rd.pts.length; i++) { const p = px(rd.pts[i]), q = px(rd.pts[i + 1]), n = Math.max(1, Math.ceil(Math.hypot(q[0] - p[0], q[1] - p[1]) * 2)); for (let t = 0; t <= n; t++) { const c = at(Math.floor(p[0] + (q[0] - p[0]) * t / n), Math.floor(p[1] + (q[1] - p[1]) * t / n)); if (c >= 0) wall[c] = 1; } }
+      const sea = new Uint8Array(lnx * lny), stack = [], low = (q) => rawAt(north - ((q / lnx) | 0) * cell / mlat, west + (q % lnx) * cell / mlon) <= 1.5;
+      for (const [x, y] of seeds) { const q = at(Math.floor(x), Math.floor(y)); if (q >= 0 && !wall[q] && !sea[q] && !ids[q] && low(q)) { sea[q] = 1; stack.push(q); } }
+      let count = 0; while (stack.length) { const q = stack.pop(), x = q % lnx, y = (q / lnx) | 0; count++; for (const [ex, ey] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const r = at(x + ex, y + ey); if (r < 0 || sea[r] || wall[r] || ids[r] || !low(r)) continue; sea[r] = 1; stack.push(r); } }
+      if (count * cell * cell / 1e4 >= 4) { seaId = list.length + 1; for (let q = 0; q < sea.length; q++) if (sea[q] && offRoad[q] * cell >= lakeClearM) ids[q] = seaId; list.push({ id: seaId, level: -1.2, sea: true, areaHa: +(count * cell * cell / 1e4).toFixed(1), lat: +line[0][0].toFixed(5), lon: +line[0][1].toFixed(5) }); seaHa = count * cell * cell / 1e4; }
+    }
+    // Levees: a dyke or embankment the map draws as a line (a river's flood bank, a polder's ring) is raised on the ground where it runs: 2.4 m for a dyke, 1.6 m for
+    // an embankment, a bank some 20 m across with eased flanks; not on water and not within 16 m of our own road (which may itself ride the dyke: then the road is the crest).
+    for (const l of F.lines || []) {
+      const rise = l.tags.man_made === 'dyke' ? 2.4 : l.tags.man_made === 'embankment' ? 1.6 : 0; if (!rise || l.pts.length < 2) continue;
+      for (let i = 0; i + 1 < l.pts.length; i++) { const a = px(l.pts[i]), b = px(l.pts[i + 1]), n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) * 2)); for (let t = 0; t <= n; t++) { const x = Math.floor(a[0] + (b[0] - a[0]) * t / n), y = Math.floor(a[1] + (b[1] - a[1]) * t / n); if (x < 0 || y < 0 || x >= lnx || y >= lny) continue; const q = y * lnx + x; if (ids[q] || offRoad[q] * cell < 16) continue; if (!dyke) dyke = new Float32Array(lnx * lny); if (dyke[q] < rise) { dyke[q] = rise; dykeCells++; } } }
+    }
     // the water no higher than a road beside it: the lowest road sample within 120 m of each lake, less 1.5 m
     const low = new Float32Array(list.length + 1).fill(Infinity);
     line.forEach((p, i) => { const x = Math.floor((p[1] - west) * mlon / cell + .5), y = Math.floor((north - p[0]) * mlat / cell + .5); for (let dy = -6; dy <= 6; dy += 3) for (let dx = -6; dx <= 6; dx += 3) { const xx = x + dx, yy = y + dy; if (xx < 0 || yy < 0 || xx >= lnx || yy >= lny) continue; const id = ids[yy * lnx + xx]; if (id && roadEle[i] < low[id]) low[id] = roadEle[i]; } });
-    for (const l of list) { if (low[l.id] - 1.5 < l.level) l.level = low[l.id] - 1.5; l.level = Math.round(l.level * 100) / 100; }
+    for (const l of list) { if (l.sea) continue; if (low[l.id] - 1.5 < l.level) l.level = low[l.id] - 1.5; l.level = Math.round(l.level * 100) / 100; }
   }
+  const seaAt = (lat, lon) => !!seaId && lakeAt(lat, lon) === seaId;
   const lakeAt = (lat, lon) => { const x = Math.round((lon - west) * mlon / cell), y = Math.round((north - lat) * mlat / cell); return x < 0 || y < 0 || x >= lnx || y >= lny ? 0 : ids[y * lnx + x]; };
-  const withLake = (h, lat, lon) => {
+  // (the levee's rise at a place: between the grid's cells, so its flanks slope)
+  const dykeAt = (lat, lon) => { if (!dyke) return 0; const u = (lon - west) * mlon / cell, v = (north - lat) * mlat / cell, x = Math.floor(u), y = Math.floor(v); if (x < 0 || y < 0 || x + 1 >= lnx || y + 1 >= lny) return 0; const fx = u - x, fy = v - y, q = y * lnx + x; return (dyke[q] * (1 - fx) + dyke[q + 1] * fx) * (1 - fy) + (dyke[q + lnx] * (1 - fx) + dyke[q + lnx + 1] * fx) * fy; };
+  const withLake = (h0, lat, lon) => {
+    const h = h0 + dykeAt(lat, lon);
     if (!list.length) return h;
     const id = lakeAt(lat, lon); if (id) return list[id - 1].level;
     const dy = 2 * fm / mlat, dx = 2 * fm / mlon, near = lakeAt(lat + dy, lon) || lakeAt(lat - dy, lon) || lakeAt(lat, lon + dx) || lakeAt(lat, lon - dx);
@@ -125,7 +155,7 @@ export async function makeGround(line, dem, F, cfg = {}) {
   const grid = { format: 'bikefree-terrain-grid-1', rowDelta: true, attribution: 'Elevation: AWS Terrain Tiles (USGS 3DEP, NOAA and others)', north, west, south, east, base: BASE, scale: SCALE, floorM,
     coarse: { nx: cnx, ny: cny, step: k, h: pack(coarse, cnx, floorM) }, fine: { cellM: fm, block: B, bnx, bny, nx: fnx, ny: fny, blocks, h: pack(fine, R, floorM) } };
   { const rle = []; let v = ids[0], run = 0; for (let q = 0; q < ids.length; q++) { if (ids[q] === v) run++; else { rle.push(v, run); v = ids[q]; run = 1; } } rle.push(v, run); grid.lakes = { cellM: cell, nx: lnx, ny: lny, rle, list }; }
-  return { grid, heightAt, lakeAt, roadEle, raw: { coarse, fine, cnx, cny, R }, stats: { box: [north, west, south, east], coarse: [cnx, cny], fineBlocks: blocks.length, coarseTiles: MC.count(), fineTiles: MF.count(), lakes: list.length } };
+  return { grid, heightAt, lakeAt, seaAt, seaHa, roadEle, raw: { coarse, fine, cnx, cny, R }, stats: { box: [north, west, south, east], coarse: [cnx, cny], fineBlocks: blocks.length, coarseTiles: MC.count(), fineTiles: MF.count(), lakes: list.length, seaHa: Math.round(seaHa), leveeM: dykeCells * cell } };
 }
 
 /** The land beyond the ground: a 400 m grid out to radiusM round the line's middle, from zoom-10 tiles. → { format: 'bikefree-far-terrain-1', center, n, cellM, base, h } */

@@ -128,7 +128,7 @@ export function makePlaces(line, F, { corridorM = 1200, buildingsM = 250, powerM
  * Cells the map leaves empty get a class by rule (the owner's choice: no WorldCover): steep ground is rock, ground above the tree line meadow then rock,
  * else what the nearest mapped land within reachM is (never built or water), else the biome's own. Returns the share of corridor cells that were empty.
  */
-export function fillEmpty(P, { heightAt, biome = 'temperate', treelineM = 9000, seed = 1, reachM = 400, sea = false }) {
+export function fillEmpty(P, { heightAt, biome = 'temperate', treelineM = 9000, seed = 1, reachM = 400, sea = false, seaAt = null }) {
   const L = P.landcover, { nx, ny, cellM } = L, lc = L.h, off = P.extra.offCells, reach = L.nx && (L.east - L.west) ? 1e9 : 0, natural = new Uint8Array(nx * ny);
   let empty = 0, inside = 0;
   for (let k = 0; k < lc.length; k++) natural[k] = lc[k] && lc[k] !== 10 && lc[k] !== 11 ? 1 : 0;
@@ -145,8 +145,8 @@ export function fillEmpty(P, { heightAt, biome = 'temperate', treelineM = 9000, 
     inside++; if (lc[k]) continue; empty++;
     const la = L.north - (y + .5) * cellM / L.mlat, lo = L.west + (x + .5) * cellM / L.mlon, h = heightAt(la, lo), d = 1.5 * cellM;
     const sx = (heightAt(la, lo + d / L.mlon) - heightAt(la, lo - d / L.mlon)) / (2 * d), sy = (heightAt(la + d / L.mlat, lo) - heightAt(la - d / L.mlat, lo)) / (2 * d), slope = Math.hypot(sx, sy);
-    // (a coast: where the map has a coastline, empty cells at or under the sea's level are sea, not meadow with trees on the sea bed)
-    if (sea && h <= 0) { lc[k] = 11; P.extra.seaCells = (P.extra.seaCells || 0) + 1; continue; }
+    // (a coast: where the map has a coastline, empty cells the ground builder found to be sea (from the coastline; or, without it, at or under the sea's level) are sea, not meadow with trees on the sea bed)
+    if (sea && (seaAt ? seaAt(la, lo) : h <= 0)) { lc[k] = 11; P.extra.seaCells = (P.extra.seaCells || 0) + 1; continue; }
     if (slope > .85) lc[k] = 7;
     else if (h > treelineM + 250) lc[k] = slope > .5 ? 8 : 7;
     else if (h > treelineM) lc[k] = 4;

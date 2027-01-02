@@ -696,6 +696,49 @@
   ],
   "wear": 0.1
  },
+ "eb": {
+  "farm": [
+   "fm_rotoballe",
+   "fm_staccionata",
+   "fm_meli",
+   "fm_mais"
+  ],
+  "name": "lowland-britain",
+  "native": [
+   "England, Wales and Ireland below the hills: general"
+  ],
+  "trims": [
+   [
+    "#2f4a3c",
+    "#a4553c"
+   ],
+   [
+    "#34506a",
+    "#4f545a"
+   ],
+   [
+    "#6a2f28",
+    "#a4553c"
+   ],
+   [
+    "#ece8dd",
+    "#4f545a"
+   ],
+   [
+    "#1f2a33",
+    "#a4553c"
+   ]
+  ],
+  "walls": [
+   "#f1ecdf",
+   "#e9dfc8",
+   "#f4efe2",
+   "#e6d9c2",
+   "#dcd6c6",
+   "#efe4cf"
+  ],
+  "wear": 0.1
+ },
  "fj": {
   "farm": [
    "fm_hesje",

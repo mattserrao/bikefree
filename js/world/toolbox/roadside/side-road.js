@@ -25,7 +25,7 @@ export class SideRoads {
       const P = (u, v, h = 0) => [ox + ax * u + bx * v, yAt(u, v) + h, oz + az * u + bz * v];
       for (let u = 0, i = 0; u < reach; u += step, i++) {
         const u1 = Math.min(reach, u + step), h0 = half(u), h1 = half(u1);
-        G.quad(P(u, -h0, .02), P(u1, -h1, .02), P(u1, h1, .02), P(u, h0, .02), tone[i % 2]);
+        G.quad(P(u, -h0, .02), P(u1, -h1, .02), P(u1, h1, .02), P(u, h0, .02), tone[0]);
         for (const s of [-1, 1]) { const a = P(u, s * h0, .02), b = P(u1, s * h1, .02), c = P(u1, s * (h1 + .7)), d = P(u, s * (h0 + .7)); c[1] = heightAt(c[0], c[2]) - .12; d[1] = heightAt(d[0], d[2]) - .12; s > 0 ? G.quad(a, b, c, d, '#7f7a6c') : G.quad(d, c, b, a, '#7f7a6c'); }
       }
       // the give-way line: short white bars across the mouth, half a metre back from our edge

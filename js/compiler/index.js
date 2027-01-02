@@ -54,10 +54,11 @@ export async function compile(input, env) {
   const mid = line[line.length >> 1], meanEle = G.roadEle.reduce((s, v) => s + v, 0) / G.roadEle.length;
   const pick = chooseRegion(table, { ...F.admin, eleM: meanEle, lat: mid[0], lon: mid[1] }), biome = pick.biome || biomeOf({ ...F.admin, lat: mid[0], eleM: meanEle });
   const S = survey(line, F, P, { eleAt: (i) => G.roadEle[i], table, parts });
-  // A coast: the map has a coastline, and the road itself keeps above the water (a road across land that lies at the sea's own level, the Camargue or a polder,
-  // gets no sea: it would stand in it). Then empty cells at or under 0 m are sea, and the few metres of road the height tiles put lower are lifted to 1.2 m.
-  const coast = F.lines.some((l) => l.tags.natural === 'coastline') && G.roadEle.filter((v) => v < 1).length < G.roadEle.length * .05;   // (under a twentieth of it below 1 m: a quay, a beach front)
-  const emptyShare = fillEmpty(P, { heightAt: G.heightAt, biome, treelineM: treelineAt(mid[0]), seed, sea: coast }), seaCells = coast ? P.extra.seaCells || 0 : 0;
+  // A coast: the ground builder has drawn the sea from the map's coastline (G.seaHa), and the road itself keeps above the water. The engine's sea is one level plane
+  // over the whole world, so a road across land that lies at the sea's own level (the Camargue, a polder) gets none: it would stand in it. The few metres of road
+  // the height tiles put lower (a quay) are lifted to 1.2 m.
+  const coast = G.seaHa > 0 && G.roadEle.filter((v) => v < 1).length < G.roadEle.length * .05;
+  const emptyShare = fillEmpty(P, { heightAt: G.heightAt, biome, treelineM: treelineAt(mid[0]), seed, sea: coast, seaAt: G.seaAt }), seaCells = coast ? Math.max(P.extra.seaCells || 0, Math.round(G.seaHa * 25)) : 0;
   if (seaCells > 150 && !fixedEle) for (let i = 0; i < G.roadEle.length; i++) if (G.roadEle[i] < 1.2) G.roadEle[i] = 1.2;
   lap('places');
   // ---- the road's heights, now that bridges and tunnels are known

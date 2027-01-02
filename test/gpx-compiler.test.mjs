@@ -211,3 +211,10 @@ test('world version: the menu\'s number is the compiler\'s, and an older build i
   const { WORLD_V } = await import('../js/compiler/scene.js'), src = (await import('node:fs')).readFileSync(new URL('../js/compiler/store.js', import.meta.url), 'utf8');
   assert.equal(+src.match(/export const WORLD_NOW = (\d+)/)[1], WORLD_V); assert.match(src, /\(b\.worldV \|\| 1\) < WORLD_NOW/);
 });
+
+test('round 3: lowland Britain and dry Iberia have rows of their own; the hills keep theirs', async () => {
+  const { chooseRegion } = await import('../js/compiler/region.js'), fs = await import('node:fs'), table = JSON.parse(fs.readFileSync(new URL('../js/compiler/regions/table.json', import.meta.url), 'utf8'));
+  const at = (country, state, lat, lon, eleM) => chooseRegion(table, { country, state, lat, lon, eleM }).row.id;
+  assert.equal(at('GB', 'GB-ENG', 52.15, .2, 40), 'britain-low'); assert.equal(at('IE', 'IE-CE', 52.9, -8.4, 45), 'britain-low'); assert.equal(at('GB', 'GB-ENG', 54.4, -3.2, 250), 'lakeland');
+  assert.equal(at('PT', 'PT-11', 38.75, -9.45, 60), 'iberia-dry'); assert.equal(at('ES', 'ES-AS', 43.2, -5.9, 600), 'asturias');
+});

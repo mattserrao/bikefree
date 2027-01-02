@@ -7,6 +7,7 @@
                                                             homes-se.json  Thailand, Indonesia and their neighbours
                                                             homes-mx.json  Mexico and Central America
                                                             homes-hd.json  India
+                                                            homes-eb.json  lowland Britain and Ireland
 Each set: three houses, a house that stands wall to wall, a shop, a garage or store, a barn, and the place of worship or hall of that country. A family's look in broad strokes and clean
 shapes (steep red roofs; low wide ranch houses; flat roofs and a dome), not one town's: the region table (tools/compiler/regions.json) reaches them by country. From general knowledge, not a survey."""
 import os, sys
@@ -162,6 +163,20 @@ def _(m):
     z, r = 4.6, 3.2
     for i in range(7 if m.l < 2 else 4): h = 1.15 if m.l < 2 else 2.0; m.box(-r, r, -11 - r, -11 + r, z, z + h, SAND if i % 2 == 0 else '#dcc7a0', IR, skip='b'); m.l == 0 and m.box(-r - .08, r + .08, -11 - r - .08, -11 + r + .08, z + h - .14, z + h, '#d9c49c', IR); z += h; r *= .8 if m.l < 2 else .66
     m.ball((0, -11, z + .35), .75, GOLD, .55, 10, 4, gloss=.5); m.bar((0, -11, z + .6), (0, -11, z + 1.8), .09, GOLD, 5, .01, gloss=.5)
+
+# ---------------------------------------------------------------- lowland Britain and Ireland: brick and pale render, tiled and slate roofs, chimneys at the gables, a church with a square tower
+BR, SL, CLAY = '#a35a44', '#4f545a', '#a4553c'
+Bt = dict(wall='brick', rk='tile', rc=CLAY, pitch=.9, out=.25, gab=.15, ws='sash', sur='#e8e2d4', trim=WH, door='panel', dc=W_, base=.3, bk='#8a867c')
+Rn = also(Bt, wall=CLEAN, rk='slate', rc=SL)
+family_set('eb', 'lowland-britain', ['England, Wales and Ireland below the hills: general'], ['#f1ecdf', '#e9dfc8', '#f4efe2', '#e6d9c2', '#dcd6c6', '#efe4cf'],
+           [['#2f4a3c', CLAY], ['#34506a', SL], ['#6a2f28', CLAY], [WH, SL], ['#1f2a33', CLAY]], ['fm_rotoballe', 'fm_staccionata', 'fm_meli', 'fm_mais'],
+           {'cottage': ('house', 10, 7.5, dict(floors=2, win_=[2, 3], dx=0, side_win=1, back_win=2, chim=((-4.4, -3.7), (4.4, -3.7)), extras=('flowers',), _d=Rn)),
+            'villa': ('house', 9.5, 9, dict(floors=2, win_=[2, 2], dx=-2.3, side_win=2, back_win=2, chim=((4.1, -4.5),), rare=.15, _d=Bt)),
+            'bungalow': ('house', 12, 8.5, dict(win_=3, dx=1.6, side_win=1, back_win=2, chim=((-4.5, -4.2),), _d=also(Rn, rk='tile', rc=CLAY, pitch=.6, hip=2.2))),
+            'terrace': ('row', 5.6, 9, dict(floors=2, win_=[1, 2], dx=-1.5, side_win=0, back_win=2, chim=((2.2, -4.5),), _d=Bt)),
+            'shop': ('centre', 10.5, 9, dict(floors=2, win_=[0, 3], dx=0, side_win=1, back_win=2, extras=('shop', 'band'), _d=Bt)),
+            'garage': ('out', 5.6, 6, dict(H=2.6, win_=0, side_win=0, back_win=0, dw=3.0, door='board', role='garage', _d=less(also(Bt, pitch=.5), 'door', 'ws')))},
+           dict(W=10, D=15, H=4.4, kind='dark', rk='tile', rc=CLAY, pitch=.8, base=.5, bk='#8a867c'), dict(wall='stone', rk='slate', tower='front', th=13, spire=0, sur='#d8d2c2', pitch=.95))
 
 if __name__ == '__main__':
     keys = [k for k in sys.argv[1:] if k in INFO] or [*INFO]
