@@ -30,7 +30,9 @@ def apply(S, api):
     h = (W.head(20) + 180) % 360; k = W.kx; import math; a = math.radians(h); la, lo = W.at(0)
     spot = lambda f, r: (round(la + (math.cos(a) * f - math.sin(a) * r) / 111319.49, 6), round(lo + (math.sin(a) * f + math.cos(a) * r) / k, 6))
     TOREN = api['toren'] = spot(132, -53)      # ([second round] the tower stands where the finish's picture holds all of it, between the town hall and the Markt's west side)
-    S['place'] += [pinned('vl_stadhuis', *spot(54, 1), (h + 180) % 360, clearM=30, scale=1.12), pinned('vl_walburga', *TOREN, (h + 200) % 360, clearM=40, scale=1.4)]
+    S['place'] += [pinned('vl_stadhuis', *spot(54, 1), (h + 180) % 360, clearM=30, scale=1.12), pinned('vl_walburga', *TOREN, (h + 200) % 360, clearM=40, scale=1.4, rideM=[31650, 1e6]), pinned('vl_walburga', *TOREN, (h + 200) % 360, clearM=40, scale=1.4, rideM=[-1, 1500])]
+    # ([second round] from the fields the town is seen 2–3 km off: there tower and town hall stand larger than life, and change for their true selves where the road turns away from them at km 31.65)
+    S['place'] += [pinned('vl_walburga', *TOREN, 186, clearM=0, scale=3.2, rideM=[1500, 31650]), pinned('vl_stadhuis', *spot(40, -30), 200, clearM=0, scale=2.7, rideM=[1500, 31650])]
     S['place'].append(pinned('vl_podium', *spot(1.2, 0), (h + 180) % 360, y=.64, clearM=0))      # (where the road ends)
     api['spot'] = spot; api['markt'] = h
     S['places']['none'] = [[*spot(66, 0), 46], [*TOREN, 44], [*spot(150, -66), 40], *[[*W.at(m, r), 28] for m in (4, 40, 76, 106) for r in (-32, 32)], [*spot(14, -34), 30], [*spot(14, 34), 30], *[[*spot(f, r), q] for f, r, q in ((66, -80, 42), (66, 80, 46), (120, 20, 60), (120, 100, 50), (150, -110, 50), (20, -72, 34), (20, 74, 34))], [*W.at(11385, 14), 34], [*W.at(11440, -34), 40], [*W.at(11610, -30), 30], [*W.at(18668, 14), 13], [*W.at(11802, 12), 10], [*W.at(10452, -24), 20], [*W.at(5520, -24), 18], [*W.at(5709, 9), 9]]
