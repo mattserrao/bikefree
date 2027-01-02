@@ -11,22 +11,22 @@ def grid(fn, nu, nv, closed=True):
 def helmet(head, gap=.007, thick=.019):
     """head: the head's corners (hair included). → {shell, liner, straps}: (v, f, colour zone)"""
     top, half, back, front = head[:, 1].max(), np.percentile(np.abs(head[head[:, 1] > .03][:, 0]), 98), -np.percentile(head[head[:, 1] > .02][:, 2], 1), np.percentile(head[head[:, 1] > .055][:, 2], 99)
-    rx, ry, zf, zb = half + gap + thick, top + gap + thick * 1.05, front + gap + thick * 1.1, back + gap + thick * 1.35
+    rx, ry, zf, zb = half + gap + thick * .92, top + gap + thick * .80, front + gap + thick * 1.15, back + gap + thick * 2.0
     def outer(a, t, k=1.):      # a: round (0 ahead), t: 0 crown … 1 rim
         al = a * 2 * np.pi; c, s = np.cos(al), np.sin(al); low = .008 + np.where(c > 0, .026 * np.abs(c) ** 1.5, -.040 * np.abs(c) ** 1.3) - .004 * np.abs(s) ** 4       # the rim: up over the brow, down at the nape
         ph = t * np.pi / 2; sn, cs = np.sin(ph) ** .88, np.cos(ph) ** .92; z = np.where(c > 0, zf, zb) * np.sign(c) * np.abs(c) ** .94 * sn; x = rx * np.sign(s) * np.abs(s) ** .94 * sn; y = low + (ry - low) * cs
-        y = y + .010 * np.exp(-((z + zb * .62) / .035) ** 2) * np.exp(-(x / .05) ** 2) * 0; y -= .006 * S(.2, 1, z / zf) * cs
+        r = np.clip(-z / zb, 0, 1); y += .006 * S(.15, .9, r) * (1 - cs) * (r < 1) + .012 * S(.55, 1, r) * (1 - cs); y -= .010 * S(.35, .95, r) * cs; x *= 1 - .16 * S(.45, 1., r)      # (longer than round: it falls away to a lifted, narrower tail)
         return np.stack([x * k, y * k + (1 - k) * .02, z * k], 1)
     v, f, q = grid(lambda a, t: outer(a, t * .985 + .015), 112, 40); n = normals(v, f); f = f if (n * v).sum() > 0 else f[:, ::-1]; n = normals(v, f)
     # the vents: three rows of long slots each side of a spine, tapered, and a pair at the brow; a raised lip round each
     def vents(p):
         """Metres from the nearest slot's edge (below 0: inside). The slots run front to back like lines of longitude, closer at both ends."""
         fi = np.degrees(np.arctan2(np.abs(p[:, 0]) / rx, np.maximum(p[:, 1], .0) / ry)); z = p[:, 2]; zn = np.where(z > 0, z / zf, z / zb); L = []
-        for c, w, z0, z1 in ((13, 7, .04, .86), (13, 7, -.84, -.12), (38, 7.5, -.04, .80), (37, 7, -.86, -.22), (62, 6, .02, .62), (61, 6, -.76, -.16)):
-            m, h = (z0 + z1) / 2, (z1 - z0) / 2; t = (zn - m) / h; r = np.sqrt(np.clip(1 - zn ** 2, .05, 1)); wd = np.radians(w) * rx * r; d = np.radians(np.abs(fi - c)) * rx * r; e = np.maximum(np.abs(t) - .72, 0) / .28; L.append(np.hypot(d / wd, e) * wd - wd)
+        for c, w, z0, z1 in ((13, 6.8, -.02, .90), (13, 6.8, -.88, -.16), (38, 7.4, -.10, .84), (37, 7, -.90, -.26), (63, 6.5, -.06, .68), (62, 6.5, -.82, -.20)):
+            m, h = (z0 + z1) / 2, (z1 - z0) / 2; t = (zn - m) / h; r = np.sqrt(np.clip(1 - zn ** 2, .05, 1)); wd = np.radians(w) * rx * r; d = np.radians(np.abs(fi - c)) * rx * r; e = np.maximum(np.abs(t) - .55, 0) / .45; L.append(np.hypot(d / wd, e) * wd - wd)
         return np.min(L, 0)
     v, f, q = grid(lambda a, t: outer(a, t * .985 + .015), 168, 58); n = normals(v, f); f = f if (n * v).sum() > 0 else f[:, ::-1]; n = normals(v, f)
-    d = vents(v); v = v + n * (.0014 * np.exp(-((d - .003) / .004) ** 2))[:, None]; M = dict(v=v, f=f, c_uv=q[f]); M = cut(M, vents(v)); M['v'] = rim(M, 5); M = hem(M, lambda p: np.ones(len(p), bool), depth=.015)
+    d = vents(v); fi = np.degrees(np.arctan2(np.abs(v[:, 0]) / rx, np.maximum(v[:, 1], 0) / ry)); rib = sum(np.exp(-((fi - c) / 4.) ** 2) for c in (0, 25.5, 50)) * S(.96, .80, np.abs(np.where(v[:, 2] > 0, v[:, 2] / zf, v[:, 2] / zb))); v = v + n * (.0012 * np.exp(-((d - .003) / .004) ** 2) + .0034 * rib)[:, None]; M = dict(v=v, f=f, c_uv=q[f]); M = cut(M, vents(v)); M['v'] = rim(M, 5); M = hem(M, lambda p: np.ones(len(p), bool), depth=.015)
     lv, lf, lq = grid(lambda a, t: outer(a, t * .985 + .015), 48, 16); ln = normals(lv, lf); lf = lf if (ln * lv).sum() > 0 else lf[:, ::-1]; liner = lv - normals(lv, lf) * .0150
     x = np.abs(M['v'][:, 0]) / rx
     # straps: from the rim at the temple and behind the ear to a buckle under the ear, and on under the chin

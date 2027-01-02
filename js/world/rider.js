@@ -650,7 +650,7 @@ export async function loadRider(opts = {}) {
   const light = opts.lod || (opts.lod == null && kit && MOBILE) ? await loadLod() : null, geo = light || geometry;
 
   const own = opts.look ? await (await import('./rider-look.js')).header(opts.look) : null;      // [people look test] his own shoulders and neck
-  const R = own ? { ...data.rig, joints: { ...data.rig.joints, SHL: own.shoulder.L, SHR: own.shoulder.R, ELBL: own.elbow.L, ELBR: own.elbow.R }, bones: data.rig.bones.map((b) => { const q = b.name.slice(0, -1), d = b.name.slice(-1); return q === 'upperArm' ? { ...b, pivot: own.shoulder[d] } : q === 'forearm' ? { ...b, pivot: own.elbow[d] } : b; }) } : data.rig;
+  const R = own ? { ...data.rig, joints: { ...data.rig.joints, SHL: own.shoulder.L, SHR: own.shoulder.R, ELBL: own.elbow.L, ELBR: own.elbow.R, DL: own.drop, DR: [-own.drop[0], own.drop[1], own.drop[2]] }, bones: data.rig.bones.map((b) => { const q = b.name.slice(0, -1), d = b.name.slice(-1); return q === 'upperArm' ? { ...b, pivot: own.shoulder[d] } : q === 'forearm' ? { ...b, pivot: own.elbow[d] } : b; }) } : data.rig;
   const v = (a) => new THREE.Vector3().fromArray(a);
   const J = Object.fromEntries(Object.entries(R.joints).map(([k, a]) => [k, v(a)]));
   const bones = R.bones.map((b) => {

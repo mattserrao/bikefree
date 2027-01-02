@@ -55,8 +55,8 @@ def build(kind, src, skinTex, out, W=4096, house=1):
     tilt = rotAxis([1, 0, 0], .05); put = lambda v: ((v @ tilt.T + C) - J) @ Rh.T + Ph; I = {k: i for i, k in enumerate(BONES)}
     def flat(m, zone, part, vv=None):
         v = put(m['v']) if vv is None else vv; u = np.array(SW[zone]) * [.5, 1]; w = np.zeros((len(v), len(BONES))); w[:, I['head']] = 1; return dict(v=v, f=m['f'], c_uv=np.tile(u, (len(m['f']), 3, 1)), a_p=np.full_like(v, -9.), a_w=w, a_part=np.full((len(v), 1), part))
-    sh = K['shell']; x = np.abs(sh['v'][:, 0]) / K['rx']; s0 = flat(sh, 'shell', 6.)
-    hel = [s0, flat(dict(v=K['liner']['v'], f=K['liner']['f']), 'liner', 6.)]; far = K['liner']['f'][:, ::-1]; hel.append(flat(dict(v=K['liner']['v'] - normals(K['liner']['v'], K['liner']['f']) * .002, f=far), 'liner', 6.))
+    sh = K['shell']; x = np.abs(sh['v'][:, 0]) / K['rx']; two = lambda v: np.maximum(.012 + .30 * v[:, 2] / K['zb'] * .2 - v[:, 1] + .030, (-(v[:, 2] + .012 + .5 * (v[:, 1] - .04))) * np.where(np.abs(v[:, 0]) > K['rx'] * .62, 1, -1)) * 0 + np.minimum(-(v[:, 2] + .020 + .6 * (v[:, 1] - .05)), np.abs(v[:, 0]) - K['rx'] * .60); sA, sB = cut(dict(sh), -two(sh['v']) + 1e-5), cut(dict(sh), two(sh['v'])); s0 = simpler(flat(sA, 'shell', 6.), 7000); s1 = simpler(flat(sB, 'accent', 6.), 2000)
+    hel = [s0, s1, flat(dict(v=K['liner']['v'], f=K['liner']['f']), 'liner', 6.)]; far = K['liner']['f'][:, ::-1]; hel.append(flat(dict(v=K['liner']['v'] - normals(K['liner']['v'], K['liner']['f']) * .002, f=far), 'liner', 6.))
     jaw = hp - C; 
     for s in (-1, 1):      # the straps lie on his cheek: each point is brought to the skin
         def on(y, z): q = jaw[(np.sign(jaw[:, 0]) == s)]; d = (q[:, 1] - y) ** 2 + (q[:, 2] - z) ** 2; k = np.argsort(d)[:3]; return [s * (np.abs(q[k, 0]).max() + .0035), y, z]
@@ -66,10 +66,9 @@ def build(kind, src, skinTex, out, W=4096, house=1):
     for zone, m in H.glasses(np.array([0, e[1], max(nose - .004, e[2] + .018)]), tm, None): gl.append(flat(m, zone, 5., (m['v'] - J) @ Rh.T + Ph))
     hv = ((head['v'] - Ph) @ Rh + J - C) @ tilt; r0 = np.hypot(np.hypot(hv[:, 0] / (K['rx'] - .018), hv[:, 2] / np.where(hv[:, 2] > 0, K['zf'] - .018, K['zb'] - .018)), hv[:, 1] / (K['ry'] - .018)); hide = (hv[:, 1] > .045 + .02 * (hv[:, 2] > 0)) & (head['a_w'][:, I['head']] > .9); body[1] = cut(head, np.where(hide, -1., 1.))
     body[1] = decimate(body[1], 7600); arms = decimate(arms, 5600); wr = lambda m: 1.985 - pl.arm(m['a_p']); fore, hand = cut(arms, wr(arms)), cut(arms, wr(arms) - .02, -1); hand['a_part'] = np.where(hand['a_p'][:, :1] < 0, 9., 10.); body[2] = join([fore, hand])      # (the hands by themselves: 9 the right, 10 the left, left out while an emote draws its own)
-    hel[0] = simpler(hel[0], 9000)
     # ---- the sheet
     R0 = raster(uv, W, Hh); tid = R0[0]; on = tid >= 0; pos = texels(R0, p0.astype(np.float32), b.f); print('painting', pos.shape); q = pos[on]; col, nrm = skinTex(W, Hh, dict(pos=pos, on=on, mat=np.where(on, b.mat[np.maximum(tid, 0)], 0), body=b, place=pl))
-    arm, leg, cf = pl.arm(q), pl.leg(q), pl.collar(q); isCloth = (arm < SL + .01) & (leg < LG + .01) & (cf > -.002); top = pl.hemline(q); jersey = isCloth & (q[:, 1] > top); shorts = isCloth & ~jersey; h, line = folds(q, pl); m3 = np.zeros((*on.shape, 3), np.float32); k = np.zeros((len(q), 3), np.float32)
+    arm, leg, cf = pl.arm(q), pl.leg(q), pl.collar(q); c0 = col[on]; A0, L0 = np.median(c0[(arm > .9) & (arm < 1.9)], 0), np.median(c0[(leg > .7) & (leg < 1.9)], 0); lw = S(.05, .3, leg)[:, None]; col[on] = c0 * (1 - lw) + np.clip(c0 * (A0 / L0) * .97, 0, 1) * lw; isCloth = (arm < SL + .01) & (leg < LG + .01) & (cf > -.002); top = pl.hemline(q); jersey = isCloth & (q[:, 1] > top); shorts = isCloth & ~jersey; h, line = folds(q, pl); m3 = np.zeros((*on.shape, 3), np.float32); k = np.zeros((len(q), 3), np.float32)
     ax = np.abs(q[:, 0]); back = S(.03, -.03, q[:, 2]); side = (np.abs(np.arctan2(q[:, 2] - .012, ax - .035)) < .50 - .22 * S(pl.P[1] + .05, pl.N[1] - .16, q[:, 1])) & (arm < .05) & (q[:, 1] < pl.N[1] - .15); panel = jersey & (side | (arm > .69) | (cf < .017)); k[jersey, 0] = 1; k[panel] = [0, 1, 0]; k[shorts] = [0, 0, 1]
     sock = leg > 1.40; k[sock] = [1, 0, 1]; fing = np.zeros(len(q)); hj = [b.j[f'{B}{s} Hand'] for s in 'LR']; hd = [unit(b.j[f'{B}{s} Finger2'] - j) for s, j in zip('LR', hj)]
     for s, j, d in zip((1, -1), hj, hd): fing = np.where((q[:, 0] * s > .4), (q - j) @ d, fing)

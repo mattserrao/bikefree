@@ -13,11 +13,13 @@ export function sheet(file, srgb) { return new Promise((ok, no) => new THREE.Tex
 export const header = (name) => load(name).then((l) => l.head);
 /** How far each posture turns him from the saddle's (radians, + down). up: sat up for a win. */
 export const POSE = { neck: { standing: -.26, sprint: .17, tuck: .38, up: -1.15 }, head: { standing: -.04, sprint: .04, tuck: .10, up: -.34 }, chest: { tuck: -.24, sprint: 0 }, pelvis: { tuck: -.08 } };
+/** Where his fists close on the drops' bend (the left; x mirrored). */
+export const DROP = [.245, .865, .689];
 const BODY = ['trunk', 'head', 'helmet', 'legR', 'legL', 'handR', 'handL'], cache = {};
 function load(name) {
   return cache[name] ||= Promise.all([unpack(`${name}.bin`), sheet(`${name}-color.webp`, true), sheet(`${name}-normal.webp`), sheet(`${name}-mask.webp`)]).then(([d, map, normal, mask]) => {
     const a = d.arrays, g = new THREE.BufferGeometry(), P = new Float32Array(a.pos.length); for (let i = 0; i < P.length; i++) P[i] = a.pos[i] / 8000;
-    g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(a.nrm, 4, true)); g.setAttribute('uv', new THREE.BufferAttribute(a.uv, 2, true)); g.setAttribute('skinIndex', new THREE.BufferAttribute(a.si, 4)); g.setAttribute('skinWeight', new THREE.BufferAttribute(a.sw, 4, true)); g.setAttribute('aShade', new THREE.BufferAttribute(a.shade, 2, true)); g.setAttribute('aPart', new THREE.BufferAttribute(a.part, 1)); g.setIndex(new THREE.BufferAttribute(a.idx, 1)); return { g, map, normal, mask, head: { neck: d.neck, skull: d.skull, shoulder: d.shoulder, elbow: d.elbow } };
+    g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(a.nrm, 4, true)); g.setAttribute('uv', new THREE.BufferAttribute(a.uv, 2, true)); g.setAttribute('skinIndex', new THREE.BufferAttribute(a.si, 4)); g.setAttribute('skinWeight', new THREE.BufferAttribute(a.sw, 4, true)); g.setAttribute('aShade', new THREE.BufferAttribute(a.shade, 2, true)); g.setAttribute('aPart', new THREE.BufferAttribute(a.part, 1)); g.setIndex(new THREE.BufferAttribute(a.idx, 1)); return { g, map, normal, mask, head: { neck: d.neck, skull: d.skull, shoulder: d.shoulder, elbow: d.elbow, drop: DROP } };
   });
 }
 /** Puts the body on a loaded rider: its mesh is the old one's child, skinned by the same skeleton. */
