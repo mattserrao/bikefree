@@ -98,6 +98,7 @@ async function previewSelectedRoute() {
   const item = routeItems.find((r) => r.id === selectedRouteId);
   $('routeDelete').hidden = !item || item.id.startsWith('builtin');
   $('routeOffline').hidden = !item?.park;
+  document.dispatchEvent(new (document.defaultView?.CustomEvent || CustomEvent)('bf:route-picked', { detail: { item } }));   // ([gpx upload] js/app/gpx-world.js shows "Build the world" for an uploaded route)
   if (!item) return;
   try {
     const r = await loadRouteItem(item);

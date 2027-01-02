@@ -7,7 +7,7 @@ import { lineIndex, hv, hash, MLAT, mlonAt } from './geo.js';
  * "within so many metres of this line"; measured once on Ventoux, 14 s against 42 s). What lies in a box but far from the road is dropped when it is read.
  * buildingsM, landM: how far out houses and land are fetched.
  */
-export function corridorQuery(line, { buildingsM = 400, landM = 1200, roadsM = 60, peaksM = 9000, chunk = 250 } = {}) {
+export function corridorQuery(line, { buildingsM = 270, landM = 1200, roadsM = 60, peaksM = 9000, chunk = 250 } = {}) {
   const mid = line[line.length >> 1], boxes = (padM) => { const out = []; for (let i = 0; i < line.length - 1; i += chunk) { let s = 90, n = -90, w = 180, e = -180; for (let k = i; k <= Math.min(line.length - 1, i + chunk); k++) { const p = line[k]; if (p[0] < s) s = p[0]; if (p[0] > n) n = p[0]; if (p[1] < w) w = p[1]; if (p[1] > e) e = p[1]; } const py = padM / MLAT, px = padM / mlonAt(mid[0]); out.push(`(${(s - py).toFixed(4)},${(w - px).toFixed(4)},${(n + py).toFixed(4)},${(e + px).toFixed(4)})`); } return out; };
   const each = (what, padM) => boxes(padM).map((b) => what + b + ';').join('');
   return `[out:json][timeout:120][maxsize:400000000];(

@@ -12128,8 +12128,8 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 | textures/ktx2/asphalt-worn-nra.ktx2 | 317 | js/world/toolbox/materials/pbr-sets.js |
 | textures/ktx2/cobble-albedo.ktx2 | 138 | cairo, cartagena, centralpark, eriecanal, flanders, glockner |
 | textures/ktx2/cobble-nra.ktx2 | 109 | cairo, cartagena, centralpark, eriecanal, flanders, glockner |
-| textures/ktx2/concrete-albedo.ktx2 | 265 | chapmans, cny, glockner, js/engine/adopt.js, js/engine/cast-wall.js, js/engine/ground.js |
-| textures/ktx2/concrete-nra.ktx2 | 185 | chapmans, cny, glockner, js/engine/adopt.js, js/engine/cast-wall.js, js/engine/ground.js |
+| textures/ktx2/concrete-albedo.ktx2 | 265 | chapmans, cny, glockner, js/compiler/survey.js, js/engine/adopt.js, js/engine/cast-wall.js |
+| textures/ktx2/concrete-nra.ktx2 | 185 | chapmans, cny, glockner, js/compiler/survey.js, js/engine/adopt.js, js/engine/cast-wall.js |
 | textures/ktx2/dirt-path-albedo.ktx2 | 216 | — |
 | textures/ktx2/dirt-path-nra.ktx2 | 219 | — |
 | textures/ktx2/gravel-albedo.ktx2 | 352 | alpedhuez, angliru, aoraki, buttevalley, cartagena, castillo |
@@ -12834,7 +12834,7 @@ Every field a route's scene may have (`js/world/toolbox/scene-schema.js` has the
 | `placesFile` |  | real places from OpenStreetMap: land cover, buildings, lifts, power (tools/build_places.py) | 115 |
 | `places` | none, extra, buildingsM, liftsM, powerM, landcoverCellM, footprints, landcover, splitLots, streets, trimM, lawn, recast, reachCells, lanes | settings for tools/build_places.py (lanes: false: tools/drop_houses.py takes the map's side lanes out) ([italy] trimM: houses reaching into the road are trimmed back to this many metres from its centre line, not dropped — old towns with lanes narrower than th… | 115 |
 | `osm` | corridorM, tileDeg, buildingRelations | OpenStreetMap corridor for the real-place tools (tools/fetch_osm_corridor.py; [italy] buildingRelations: the buildings with courtyards too) | 104 |
-| `farLand` | file, nearM, holeM, visibilityM, desert, tone, why | (tone: "#…" — bare rock of that colour, in beds, on phones [jebeljais treatment]) (desert: true — bare red-gold land instead of green on phones [lemmon treatment]) [km18 open items] the land out to ~45 km beyond a route scene's ground (tools/far_terrain_route… | 100 |
+| `farLand` | file, data, nearM, holeM, visibilityM, desert, tone, why | (data: the grid itself, in memory, for a route built in the browser [gpx upload]) (tone: "#…" — bare rock of that colour, in beds, on phones [jebeljais treatment]) (desert: true — bare red-gold land instead of green on phones [lemmon treatment]) [km18 open it… | 100 |
 | `realHorizon` |  | false: the stylized ground reaches the horizon (no streamed real terrain) | 127 |
 | `reliefM` |  | authored relief height | 1 |
 | `baseElevationM` |  | authored base elevation | 0 |
@@ -12901,7 +12901,7 @@ Every field a route's scene may have (`js/world/toolbox/scene-schema.js` has the
 | `roadDust` | fromM, toM, color, amount, highM, wideM | [roubaix treatment] dust that hangs over a road where a race has gone through; mist or spray in another colour | 2 |
 | `terraceDance` | file, sets, beat, sizeK, nearM, reachM | [vallesagrado treatment] a festival on a hillside: hundreds of dancers in rows on terraces and in rings on a square, moving to one beat; everyone’s place comes from a file | 1 |
 | `bowlCrowd` | file, lat, lon, yM, shirts, paints, roar, nearM, reachM, thinM, confetti, floodK, more | ([lasvegas] more: stands far apart, each with its own file and middle) [roubaix treatment] a packed stadium: thousands on its steps who are up with their arms in the air as the rider comes by, flags on its rim and in the crowd, confetti at the line; everyone’… | 4 |
-| `road` | inlay, rubber, floorM, pave, middle, narrow, soaked, surface, zones, markings, oneFromM, oneToM, trail, centre, edges, pavedM, stretches, shoulder, coPassing, tint, soil, lines, one, damp, summer, sett, settRough, arch, wear, colour, earth, marble, ashlar | ([chicago polish] inlay: { spans: [{ fromM, toM, tint, slabM, rails, both, band, bandM, bandW, dapple, covers }], words: [{ atM, text, w, h, color }] }: streetcar rails, concrete slabs, bands of colour along the kerbs and great words in the road itself, js/en… | 126 |
+| `road` | inlay, rubber, floorM, pave, middle, narrow, soaked, surface, zones, markings, oneFromM, oneToM, trail, centre, edges, pavedM, stretches, shoulder, coPassing, tint, soil, lines, one, damp, summer, sett, settRough, arch, wear, colour, earth, marble, ashlar, country | ([gpx upload] country: a key of toolbox/region.js REGIONS ("austria"): the road lines and tint of that country, whatever the scene's region is called; for routes built in the browser) ([chicago polish] inlay: { spans: [{ fromM, toM, tint, slabM, rails, both, … | 126 |
 | `brickStreets` | osm, minGrade, classes, minLengthM, style, pedestrian | city: brick-paved streets — the ones OSM tags brick, sett or paving stones, and steep residential streets (minGrade); style "sett": light grey small setts instead of red brick; pedestrian: true — every pedestrian street too | 11 |
 | `roadAlign` | curve, streets, bankM, turns, loop | smooth the route (loop: the lap's last piece runs on into its first; curve: Catmull-Rom centre line; turns: { minRadiusM, maxShiftM, marginM, stepDeg } eases too-tight turns and cuts the road finer there) and, in a city, street profiles | 125 |
 | `roadside` | fromM, toM, side | post-and-rail guardrail stretches | 0 |
@@ -13117,6 +13117,8 @@ Every field a route's scene may have (`js/world/toolbox/scene-schema.js` has the
 | `stadiumShapes` |  | stadium footprints | 3 |
 | `stadiumKit` |  | [7.8] stadiums ridden through (tools/build_stadiums.py): footprint, field, the ride's escalator, concourse and ramp; game on | 7 |
 | `fountain` | lat, lon, radiusM | fountain | 10 |
+| `engine` |  | [gpx upload] the new engine's settings for a route that has no entry in js/engine/routes.js ENGINE_ROUTES (a route built in the browser: js/compiler/): the same keys as an entry there, as plain data (green, rockKind, trees, ground, under, look, road, cardsM).… | 1 |
+| `compiled` | worldV, region, level, family, biome, credit, towns, parts | [gpx upload] what the route compiler chose for a route built in the browser: the region row, how it was reached (own, family, floor), the map's credit line | 0 |
 
 ## Engine switches
 

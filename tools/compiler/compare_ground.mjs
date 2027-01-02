@@ -20,7 +20,7 @@ function sampler(g) {
     return { fine: false, h: g.base + g.scale * ((c[q] * (1 - a) + c[q + 1] * a) * (1 - b) + (c[q + C.nx] * (1 - a) + c[q + C.nx + 1] * a) * b) }; } };
 }
 const baked = parseTerrainGrid(new Uint8Array(zlib.gunzipSync(fs.readFileSync(process.env.BAKED || `${ROOT}/routes/scenes/${id}-terrain.grid.bin.gz`)))), Bk = sampler(baked);
-const t0 = Date.now(), G = await makeGround(raw.length > line.length ? line : line, dem, null, { padM: opt('padM', 9000), coarseZ: opt('coarseZ', 12) }), ms = Date.now() - t0, Mine = sampler(G.grid);
+const t0 = Date.now(), G = await makeGround(raw.length > line.length ? line : line, dem, null, { padM: opt('padM', 9000), coarseZ: opt('coarseZ', 12), fadeCells: opt('fadeCells', 16) }), ms = Date.now() - t0, Mine = sampler(G.grid);
 const stat = (d) => { d.sort((a, b) => a - b); const n = d.length; return { cells: n, within05: +(d.filter((x) => x <= .5).length / n * 100).toFixed(2), median: +d[n >> 1].toFixed(2), p99: +d[Math.floor(n * .99)].toFixed(2), max: +d[n - 1].toFixed(1) }; };
 const fine = [], faded = [], coarse = [], g = G.grid, Fi = g.fine;
 for (let j = 0; j < Fi.ny; j += 3) for (let i = 0; i < Fi.nx; i += 3) {
@@ -31,7 +31,8 @@ for (let j = 0; j < Fi.ny; j += 3) for (let i = 0; i < Fi.nx; i += 3) {
 const near = []; for (let k = 0; k < line.length; k += 5) for (const off of [-600, -300, -100, -30, 0, 30, 100, 300, 600]) { const lat = line[k][0] + off / 111320, lon = line[k][1] + off * .7 / (111320 * Math.cos(line[k][0] * Math.PI / 180)); near.push(Math.abs(Mine.at(lat, lon).h - Bk.at(lat, lon).h)); }
 console.log(JSON.stringify({ id, ms, stats: G.stats, downloadMB: +(io.stats.bytes / 1e6).toFixed(2), requests: io.stats.requests, fineCells: stat(fine), coarseCells: stat(coarse), nearRoad: stat(near), bakedBlocks: baked.fine.blocks.length, myBlocks: Fi.blocks.length, bakedLakes: baked.lakes?.list?.length ?? null }, null, 1));
 if (process.argv.includes('--places')) {
-  const F = parseOsm(await io.overpass(corridorQuery(line), corridorKey(line))), sc = JSON.parse(fs.readFileSync(`${ROOT}/routes/scenes/${id}.json`)), P = makePlaces(line, F, { buildingsM: sc.places?.buildingsM ?? 250, corridorM: sc.osm?.corridorM ?? 1200 });
+  const bl = `${ROOT}/tools/compiler/benchmark/${id}.json`, pl = fs.existsSync(bl) ? JSON.parse(fs.readFileSync(bl)).line : line;   // (the benchmark's own line, whose map answer is in the cache)
+  const F = parseOsm(await io.overpass(corridorQuery(pl), corridorKey(pl))), sc = JSON.parse(fs.readFileSync(`${ROOT}/routes/scenes/${id}.json`)), P = makePlaces(pl, F, { buildingsM: sc.places?.buildingsM ?? 250, corridorM: sc.osm?.corridorM ?? 1200 });
   const bp = parseTerrainGrid(new Uint8Array(zlib.gunzipSync(fs.readFileSync(`${ROOT}/routes/scenes/${id}-places.bin.gz`))));
   console.log(JSON.stringify({ buildings: { mine: P.buildings.length, baked: bp.buildings.length, diffPct: +((P.buildings.length - bp.buildings.length) / bp.buildings.length * 100).toFixed(1) }, landcover: { mine: [P.landcover.nx, P.landcover.ny], baked: [bp.landcover.nx, bp.landcover.ny] }, bakedCfg: { buildingsM: sc.places?.buildingsM, corridorM: sc.osm?.corridorM, landcover: sc.places?.landcover, none: (sc.places?.none || []).length } }));
 }
