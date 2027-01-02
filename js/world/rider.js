@@ -180,9 +180,31 @@ function hidingDepthMaterial(uHide, uTrack, uOffBar) {
   return d;
 }
 
+// [new riders, 2 Jan 2027] the body's sheet of kit areas (js/world/rider-look.js). On the cloth: red the jersey, green its second colour, blue the shorts, none a print; on the legs: red how far down the calf;
+// on the head: red the hair, green where a beard grows, blue eyes and mouth; on the hands: green and blue the mitts. Skin is painted in one tone (REF) and takes the rider's, or his kit's.
+const MASK_GLSL = `
+        #ifdef BF_MASK
+        uniform sampler2D uMask; uniform vec3 uTone, uHair; uniform float uBd, uSock; float bfCloth = 0.;
+        vec3 bfMasked(vec3 lin, vec2 uv) {
+          const vec3 REF = vec3(.60, .34, .215); vec3 k = texture2D(uMask, uv).rgb; float p = floor(vPart + .5), on = step(.5, uKS.x);
+          vec3 A = mix(vec3(.93, .17, .013), uJA, on), B = mix(vec3(.014, .022, .060), uJB, on), Sh = mix(vec3(.012, .013, .015), uSh, on), skin = lin * (uSk.w > .5 ? uSk.rgb : uTone) / REF;
+          if (p == 6. || p == 48.) { bool own = uHm.w > .5; vec3 H = own ? uHm.rgb : vec3(.82); float d = bfLum(H); return p == 6. ? H : own ? mix(H * .42, H * .7 + .10, step(d, .10)) : A; }
+          if (p == 53.) { bfCloth = 1.; return uHm.w > .5 ? uHm.rgb : vec3(.1, .2, .5); } if (p == 54.) return (uHm.w > .5 ? uHm.rgb : vec3(.82)) * .55; if (p == 49. || p == 47.) return vec3(.014); if (p == 51.) return vec3(.018, .019, .022); if (p == 50.) return uGl.w > .5 ? uGl.rgb * .85 : vec3(.016, .018, .024);
+          if (p == 45. || p == 46.) { bfCloth = 1.; return p == 45. ? A : B; }
+          if (p == 44. || p == 52.) { bfCloth = .6; float l = mix(1.25, bfLum(lin) / .30, step(.3, k.r)); return uHair * l + .010 * l * l; }
+          if (p == 42. || p == 43.) { vec3 o = mix(skin, uHair * bfLum(lin) / .30, k.r); float n = fract(sin(dot(floor(vRest * 900.), vec3(12.9898, 78.233, 37.719))) * 43758.5453), g = smoothstep(.10, .55, k.g) * uBd * (1. - k.r); o = mix(o, uHair * (.95 + .35 * n) + skin * .06, g * (uBd < .5 ? .75 + .5 * n : 1.)); bfCloth = .7 * max(k.r, g); return mix(o, lin * .70, k.b); }
+          float gy = smoothstep(.55, .75, lin.b / max(lin.r, 1e-3));      // (the sheet's cloth is grey, its skin never: what of it shows past a hem is cloth)
+          if (p == 41. && gy > .5) return Sh * bfLum(lin) / .45; if (p == 41.) { float d = 1. + k.r * .96, w = max(fwidth(d), .004), s = smoothstep(-w, w, d - uSock), sh = bfLum(lin) / .386; vec3 T = uSo.w > .5 ? uSo.rgb : vec3(.80); float cuff = smoothstep(0., w, d - uSock) * (1. - smoothstep(.045, .045 + w, d - uSock)); vec3 o = mix(skin, T * mix(1., sh, .55) * (1. - .16 * cuff), s); bfCloth = s; if (uLg.w > .5) { float l = 1. - smoothstep(1.86, 1.87, d); o = mix(o, uLg.rgb * mix(1., sh, .4), l); bfCloth = max(s, l); } return o; }
+          if (p == 40.) { if (uSv.w > .5) { bfCloth = 1.; return uSv.rgb * mix(1., bfLum(lin) / .386, .4); } return mix(skin, B * bfLum(lin) / .506, gy); }
+          float mitt = p > 8.5 && p < 10.5 ? max(gy, smoothstep(.3, .6, min(k.g, k.b))) : smoothstep(.6, .9, min(k.g, k.b)), jer = k.r, pan = k.g * (1. - mitt), sh = k.b * (1. - mitt); if (p > 8.5 && p < 10.5) { vec3 G = uGv.w > .5 ? uGv.rgb : vec3(.02, .021, .024); bfCloth = mitt; return mix(skin, G * bfLum(lin) / .506, mitt); }
+          float sum = max(jer + pan + sh, 1e-3), c = vRest.y > 1.20 && vRest.z < .30 && abs(vRest.x) < .19 ? smoothstep(.35, .65, sum) : 1.; if (sum < .2) jer = sum = 1.; vec3 J = on > .5 ? bfPattern() : A; if (on > .5 && uLogoOn > .5 && jer > .5) { vec4 L = bfLogo(); if (L.a >= 2.) J = mix(uJA, L.rgb, L.a - 2.); }
+          float shade = bfLum(lin) / .506; vec3 cloth = (J * jer + B * pan + Sh * sh) / sum; if (on > .5) { cloth = mix(J, cloth, c); shade = mix(1., shade, c); c = 1.; }      // (the sheet's cloth is a plain grey, .74 in sRGB: its folds and seams are what is left)
+          if (uSv.w > .5 && sh < .5) cloth = uSv.rgb; if (uLg.w > .5 && sh >= .5) cloth = uLg.rgb; bfCloth = c; bfShorts = clamp(sh / sum, 0., 1.) * c; bfKitGlow *= jer; return mix(lin, cloth * shade, c);
+        }
+        #endif`;
 function riderMaterial(map, kit = null, share = null) {
   const m = new THREE.MeshPhysicalMaterial({ map, roughness: .7, metalness: 0, clearcoat: 1, clearcoatRoughness: .12 });
-  m.userData.keepShading = true;
+  m.userData.keepShading = true; if (share?.mask) { m.defines.BF_MASK = ''; m.normalMap = share.normal; m.userData.look = { uMask: { value: share.mask }, uTone: { value: new THREE.Vector3(.60, .34, .215) }, uHair: { value: new THREE.Vector3(.04, .02, .01) }, uBd: { value: 0 }, uSock: { value: 1.6 } }; }
   // ([1.3.0] a bike variant's mesh shares the rider's kit uniforms (share), with parts hidden of its own: uHide)
   const KU = m.userData.kitU = share?.kitU || kitUniforms();
   const uHide = m.userData.uHide = { value: new THREE.Vector4(0, 0, 0, 0) };
@@ -192,14 +214,14 @@ function riderMaterial(map, kit = null, share = null) {
   m.userData.uKit = uKit;
   const uGone = m.userData.uGone = share?.uGone || { value: 0 };   // ([central park, third round] how far this rider has faded out, 0–1: another rider between the camera and one's own, race-riders.js)
   m.onBeforeCompile = (sh) => {
-    sh.uniforms.uRim = RIDER_RIM;
+    sh.uniforms.uRim = RIDER_RIM; Object.assign(sh.uniforms, m.userData.look);
     sh.uniforms.uKit = uKit;
     sh.uniforms.uHide = uHide;
     sh.uniforms.uGone = uGone;
     Object.assign(sh.uniforms, KU);
     sh.vertexShader = sh.vertexShader
-      .replace('#include <common>', '#include <common>\nattribute vec2 aShade;\nvarying vec2 vShade;\nattribute float aPart;\nvarying float vPart;\nvarying vec3 vRest;\nuniform vec4 uHide, uSv, uLg;\n' + HIDE_GLSL)
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvShade = aShade; vPart = bfPartOf(aPart); vRest = position;')
+      .replace('#include <common>', '#include <common>\nattribute vec2 aShade;\nvarying vec2 vShade;\nattribute float aPart;\nvarying float vPart;\nvarying vec3 vRest;\n#ifdef BF_MASK\nattribute vec3 aCloth; varying vec3 vCloth;\n#endif\nuniform vec4 uHide, uSv, uLg;\n' + HIDE_GLSL)
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvShade = aShade; vPart = bfPartOf(aPart); vRest = position;\n#ifdef BF_MASK\nvCloth = aCloth / 8000.;\n#endif')
       .replace('#include <project_vertex>', '#include <project_vertex>\nif (bfHidden(aPart)) gl_Position = vec4(0., 0., 2., 1.);');   // ([1.3.0] a part a variant replaces: clipped away
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', `#include <common>\nvarying vec2 vShade;\nvarying float vPart;\nuniform vec3 uRim;\nuniform vec3 uKit;\nuniform float uGone; ${SEAT_GLSL.pars} float bfHemW = 0.;
@@ -225,6 +247,9 @@ function riderMaterial(map, kit = null, share = null) {
         // [rider kit, 13 Dec] the kit's slots: the atlas's orange, navy and black texels, told apart by colour, recoloured by
         // part (aPart: js/world/rider.js PART_IDS) — the shading inside each (folds, letters' edges) kept as a lightness ratio
         varying vec3 vRest;
+        #ifdef BF_MASK
+        varying vec3 vCloth;
+        #endif
         uniform vec4 uKS; uniform vec3 uJA, uJB, uJP, uJQ, uSh, uFA, uFB, uWh; uniform vec4 uSk, uSv, uLg, uHm, uSo, uGl; uniform float uSoY;
         uniform sampler2D uLogo; uniform float uLogoOn;
         uniform vec4 uTp, uTp2, uTy, uGv, uZs; uniform vec3 uZc; uniform float uFD;
@@ -266,14 +291,26 @@ function riderMaterial(map, kit = null, share = null) {
         }
         float bfLum(vec3 l) { return dot(l, vec3(.2126, .7152, .0722)); }
         vec3 bfTo(vec3 lin, vec3 refLin, vec3 target) { return target * clamp(bfLum(lin) / max(bfLum(refLin), 1e-4), .55, 1.45); }
+        vec3 vCl;      // (where on the cloth: as he sits, or [new riders] as the jersey lies on him standing, so that no pattern is drawn out along a level back)
         vec3 bfPattern() {
-          float t = clamp((vRest.y - uKS.z) / max(uKS.w - uKS.z, 1e-3), 0., 1.), id = uKS.y;
+          #ifdef BF_MASK
+          vCl = uKS.y > 20.5 ? vRest : vCloth + vec3(0., (uKS.z + uKS.w) * .5, 0.);
+          #else
+          vCl = vRest;
+          #endif
+          float t = clamp((vCl.y - uKS.z) / max(uKS.w - uKS.z, 1e-3), 0., 1.), id = uKS.y;
           if (id < .5) return uJA;
           if (id < 1.5) return t > .5 ? uJA : t > .25 ? uJP : uJQ;                       // bands3: half, quarter, quarter (a tricolour)
-          if (id < 2.5) return mod(floor(vRest.y / .075), 2.) < .5 ? uJA : uJP;            // hoops
-          if (id < 3.5) { vec3 q = vRest / .065; vec3 f = fract(q) - .5; return length(f) < .3 ? uJP : uJA; }   // polka dots
-          if (id < 4.5) return abs(vRest.y * .8 - vRest.x * .9 - (uKS.z + uKS.w) * .4) < .06 ? uJP : uJA;      // sash
-          if (id < 5.5) return abs(vRest.x) < .055 ? uJP : uJA;                            // a centre panel
+          if (id < 2.5) return mod(floor(vCl.y / .075), 2.) < .5 ? uJA : uJP;            // hoops
+          if (id < 3.5) {   // polka dots, each row between those of the last
+            #ifdef BF_MASK
+            vec2 q = vec2(vCl.x, vCl.y) / vec2(.064, .050); q.x += .5 * mod(floor(q.y), 2.); return length((fract(q) - .5) * vec2(.064, .050)) < .0150 ? uJP : uJA;
+            #else
+            vec3 q = vCl / .065; vec3 f = fract(q) - .5; return length(f) < .3 ? uJP : uJA;
+            #endif
+          }
+          if (id < 4.5) return abs(vCl.y * .8 - vCl.x * .9 - (uKS.z + uKS.w) * .4) < .06 ? uJP : uJA;      // sash
+          if (id < 5.5) return abs(vCl.x) < .055 ? uJP : uJA;                            // a centre panel
           if (id < 6.5) {                                                                // the chest's rainbow bands
             float b = (t - .55) / .2; if (b < 0. || b >= 1.) return uJA;
             float k = floor(b * 5.); return k < 1. ? vec3(.0, .2, .6) : k < 2. ? vec3(.7, .02, .02) : k < 3. ? vec3(.01) : k < 4. ? vec3(.95, .7, .0) : vec3(.0, .4, .1);
@@ -281,35 +318,35 @@ function riderMaterial(map, kit = null, share = null) {
           if (id < 7.5) return mix(uJP, uJA, smoothstep(.2, .8, t));                          // fade
           // [peru-bolivia] an aguayo: woven bands of unequal width, thin lines between, a row of diamonds in the wide one
           if (id > 21.5) {   // [circuits] chequer: black and white squares round the whole jersey that shrink towards one gold band across the chest
-            vec3 r0 = vRest - vec3(0., .955, -.255); float al = dot(r0, vec3(0., .640, .768)), a = atan(vRest.x, dot(r0, vec3(0., .768, -.640)) + .01) / 6.28318 * 16., d = abs(al - .30), k = smoothstep(.03, .17, d); vec2 g = vec2(a, al / .058), f = abs(fract(g) - .5); float on = mod(floor(g.x) + floor(g.y), 2.), in1 = step(max(f.x, f.y), .5 * k);
+            vec3 r0 = vCl - vec3(0., .955, -.255); float al = dot(r0, vec3(0., .640, .768)), a = atan(vCl.x, dot(r0, vec3(0., .768, -.640)) + .01) / 6.28318 * 16., d = abs(al - .30), k = smoothstep(.03, .17, d); vec2 g = vec2(a, al / .058), f = abs(fract(g) - .5); float on = mod(floor(g.x) + floor(g.y), 2.), in1 = step(max(f.x, f.y), .5 * k);
             vec3 c = mix(uJA, uJP, on * in1); return d < .036 ? uJQ : d < .044 ? uJP : c;
           }
           if (id > 20.5) {   // [olympus treatment] storm: one great bolt from the shoulder to the hip, front and back, two lesser ones beside it, on cloud that darkens to the hem; they glow
-            vec3 r0 = vRest - vec3(0., .955, -.255); float al = dot(r0, vec3(0., .640, .768)); vec2 q = vec2(vRest.x, al);
+            vec3 r0 = vCl - vec3(0., .955, -.255); float al = dot(r0, vec3(0., .640, .768)); vec2 q = vec2(vCl.x, al);
             float cl = .5 + .25 * sin(q.x * 21. + 3. * sin(q.y * 13.)) + .25 * sin(q.y * 27. + 2.6 * sin(q.x * 17. + 1.)); vec3 base = mix(uJB, uJA, clamp(.18 + al * 1.25 + .30 * (cl - .5), 0., 1.)) * (.86 + .28 * cl);
-            vec2 A = bfKitBolt(q - vec2(-.005, .02), .60, .30, .030, .15), B = bfKitBolt(q - vec2(.095, .20), .26, -.42, .0085, .55), C = bfKitBolt(q - vec2(-.105, .10), .27, .50, .0085, .8), D = abs(vRest.x) > .19 ? bfKitBolt(vec2(vRest.z - .16, vRest.y - .98), .34, .4, .010, .4) : vec2(0.);
+            vec2 A = bfKitBolt(q - vec2(-.005, .02), .60, .30, .030, .15), B = bfKitBolt(q - vec2(.095, .20), .26, -.42, .0085, .55), C = bfKitBolt(q - vec2(-.105, .10), .27, .50, .0085, .8), D = abs(vCl.x) > .19 ? bfKitBolt(vec2(vCl.z - .16, vCl.y - .98), .34, .4, .010, .4) : vec2(0.);
             float k = max(max(A.x, B.x), max(C.x, D.x)), g = max(max(A.y, B.y * .6), max(C.y, D.y) * .6); bfKitGlow = uZc * (k + .20 * g * (1. - k)); return mix(mix(base, uJP, .16 * g), uJP, k);
           }
           if (id > 19.5) {   // [iconic] hairpins: one road folded up the mountain, a line of the second colour running up beside it, the peaks' snow at the shoulders
-            vec2 q = vRest.xy; float h = .052, r = q.y / h, k = floor(r), f = fract(r), s = mod(k, 2.) < .5 ? 1. : -1., w = .105, x = q.x * s, y = (x / w * .5 + .5);
+            vec2 q = vCl.xy; float h = .052, r = q.y / h, k = floor(r), f = fract(r), s = mod(k, 2.) < .5 ? 1. : -1., w = .105, x = q.x * s, y = (x / w * .5 + .5);
             float road = abs(f - clamp(y, 0., 1.)), bend = smoothstep(w * 1.02, w * .9, abs(q.x));
             if (road < .16 && bend > .5) return uJP; if (road > .24 && road < .31 && bend > .5) return uJQ; return uJA;
           }
           if (id > 18.5) {   // [colombia 2] cardon: a canyon's beds of rock across the hem and the shoulders, candelabra cacti standing on the chest between them
-            float y = vRest.y - uKS.z, H = uKS.w - uKS.z, v = y / H; float wob = .012 * sin(vRest.x * 23.) + .006 * sin(vRest.x * 61.);
+            float y = vCl.y - uKS.z, H = uKS.w - uKS.z, v = y / H; float wob = .012 * sin(vCl.x * 23.) + .006 * sin(vCl.x * 61.);
             if (v < .2 || v > .84) { float k = floor((y + wob) / .022); return mod(k, 3.) < .5 ? uJQ : mod(k, 3.) < 1.5 ? uJA : mix(uJA, uJB, .55); }
-            float c = floor(vRest.x / .085 + .5), x = abs(vRest.x - c * .085), h = .5 + .12 * mod(abs(c) * 1.7, 1.), t = (v - .2) * H, T = (h - .2) * H * 1.2;
+            float c = floor(vCl.x / .085 + .5), x = abs(vCl.x - c * .085), h = .5 + .12 * mod(abs(c) * 1.7, 1.), t = (v - .2) * H, T = (h - .2) * H * 1.2;
             float arm = .024, w = .0065; bool trunk = x < w && t < T; bool elbow = abs(t - T * .42) < w && x < arm; bool up = abs(x - arm) < w * .85 && t > T * .42 - w && t < T * .82;
             return trunk || elbow || up ? uJP : uJA;
           }
           if (id > 17.5) {   // [colombia 2] palma: wax palms, thin trunks of different heights with a small round head, over bands of mist that deepen to the hem
-            float H = uKS.w - uKS.z, v = (vRest.y - uKS.z) / H; float c = floor(vRest.x / .052 + .5), r = fract(sin(c * 12.99 + 4.1) * 43758.5), x = vRest.x - c * .052 - (r - .5) * .02, top = .46 + .4 * r;
+            float H = uKS.w - uKS.z, v = (vCl.y - uKS.z) / H; float c = floor(vCl.x / .052 + .5), r = fract(sin(c * 12.99 + 4.1) * 43758.5), x = vCl.x - c * .052 - (r - .5) * .02, top = .46 + .4 * r;
             vec2 q = vec2(x, (v - top) * H); float a = atan(q.y, q.x), R = .019 * (.72 + .28 * abs(cos(a * 4.5)));
             if (length(q) < R && (q.y > -.006 || abs(a) < .6 || abs(a) > 2.5)) return uJP; if (abs(x) < .0022 && v < top) return uJP;
-            float m = v + .02 * sin(vRest.x * 19.) + .01 * sin(vRest.x * 47. + 1.); return m < .16 ? uJB : m < .27 ? mix(uJB, uJQ, .6) : m < .39 ? uJQ : uJA;
+            float m = v + .02 * sin(vCl.x * 19.) + .01 * sin(vCl.x * 47. + 1.); return m < .16 ? uJB : m < .27 ? mix(uJB, uJQ, .6) : m < .39 ? uJQ : uJA;
           }
           if (id > 16.5) {   // [morocco] zellige: eight-pointed stars set corner to corner, crosses of green between them, a saffron heart in each (an invented tiling)
-            vec2 q = vRest.xy; q.x = abs(q.x); vec2 u = (fract(q / .058 + .5) - .5) * 2.; vec2 w = abs(u), d = abs(vec2(u.x + u.y, u.x - u.y)) * .7071;
+            vec2 q = vCl.xy; q.x = abs(q.x); vec2 u = (fract(q / .058 + .5) - .5) * 2.; vec2 w = abs(u), d = abs(vec2(u.x + u.y, u.x - u.y)) * .7071;
             float s = min(max(w.x, w.y), max(d.x, d.y)) / .7, g = .07;   // (the star: a square and the same square turned an eighth, joined)
             float t = min(max(w.x, w.y), max(d.x, d.y)), o = max(max(w.x, w.y), max(d.x, d.y));
             if (o < .26) return uJQ; if (o < .34) return uJA;
@@ -317,14 +354,14 @@ function riderMaterial(map, kit = null, share = null) {
             return mix(vec3(.028, .19, .084), uJP * .7, step(uJA.r, .2));
           }
           if (id > 15.5) {   // [australia] wattle: slanting sprays of round golden blossom between slim grey-green leaves
-            vec2 q = vRest.xy; q.x = abs(q.x); q = mat2(.866, .5, -.5, .866) * q; vec2 g = vec2(.062, .05), c = floor(q / g); q.y += mod(c.x, 2.) * .025; c = floor(q / g); vec2 u = (fract(q / g) - .5) * g;
+            vec2 q = vCl.xy; q.x = abs(q.x); q = mat2(.866, .5, -.5, .866) * q; vec2 g = vec2(.062, .05), c = floor(q / g); q.y += mod(c.x, 2.) * .025; c = floor(q / g); vec2 u = (fract(q / g) - .5) * g;
             float stem = abs(u.x); vec2 l = vec2(abs(u.x) - .016, u.y - .6 * (abs(u.x) - .016)); float leaf = length(l * vec2(1., 3.4));
             for (int k = 0; k < 3; k++) { float f = float(k), a = f * 2.094 + c.x + c.y; vec2 p = vec2(cos(a), sin(a)) * .0085 + vec2(0., .008); float d = length(u - p); if (d < .0082) return mix(uJP, vec3(1.), .16 * step(d, .0035)); }
             if (leaf < .0135) return uJQ; if (stem < .0011) return mix(uJA, uJQ, .7);
             return uJA;
           }
           if (id > 14.5) {   // [south africa] protea: one king protea on the chest and the back, three rings of pointed bracts round a pale dome; buds scattered over the rest
-            vec2 q = vec2(vRest.x, vRest.y - (uKS.z + uKS.w) * .5 - .03); float s = .09;
+            vec2 q = vec2(vCl.x, vCl.y - (uKS.z + uKS.w) * .5 - .03); float s = .09;
             if (length(q) > .1) { vec2 c = floor(q / .07); if (mod(c.x + c.y, 2.) > .5) return uJA; q = (fract(q / .07) - .5) * .07; q.y *= .8; s = .02; }
             float r = length(q) / s, a = atan(q.y, q.x);
             if (r < .34) return mix(uJQ, uJP, .18 * step(.5, fract(r * 9.)) * step(.05, s));
@@ -332,34 +369,34 @@ function riderMaterial(map, kit = null, share = null) {
             return uJA;
           }
           if (id > 13.5) {   // [alps] edelweiss: one large flower on the chest (and the back), small ones scattered over the rest: eight woolly petals round a gold heart
-            vec2 q = vec2(abs(vRest.x) < .2 ? vRest.x : vRest.x, vRest.y - (uKS.z + uKS.w) * .5 - .03); float s = .085, z = 0.;
+            vec2 q = vec2(abs(vCl.x) < .2 ? vCl.x : vCl.x, vCl.y - (uKS.z + uKS.w) * .5 - .03); float s = .085, z = 0.;
             if (length(q) > .1) { vec2 c = floor(q / .062); q = (fract(q / .062) - .5) * .062 + vec2(.008 * sin(c.y * 5. + c.x), .006 * cos(c.x * 3.)); s = .016; z = mod(c.x + c.y, 2.); if (z > .5) return uJA; }
             float r = length(q) / s, a = atan(q.y, q.x), p = abs(cos(a * 4.)), l = abs(cos(a * 4. + 1.5708));
             if (r < .26) return uJQ; if (r < .5 + .5 * pow(p, .7)) return (s > .05 && l < .1 && r > .4) ? uJP * .84 : uJP; return uJA;
           }
           if (id > 12.5) {   // [norway] knit: a Norwegian cardigan: flecks in rows, and across the chest a yoke of diamonds between two borders
-            float h = vRest.y - (uKS.z + uKS.w) * .5 - .03, x = vRest.x, u = abs(fract(x / .07) - .5) * 2., v = abs(h);
+            float h = vCl.y - (uKS.z + uKS.w) * .5 - .03, x = vCl.x, u = abs(fract(x / .07) - .5) * 2., v = abs(h);
             x = floor(x / .008) * .008; h = floor(h / .008) * .008; u = abs(fract(x / .07) - .5) * 2.; v = abs(h);
             if (v < .058) { float d = u * .9 + v / .058; return d < .5 ? uJP : d < .72 ? uJQ : d < .95 ? uJP : d > 1.45 ? uJP : uJQ; }
             if (v < .068) return uJP;
             if (v < .082) return fract(x / .016) < .5 ? uJP : uJQ;
-            vec2 c = floor(vec2(vRest.x, vRest.y) / .009); return mod(c.y, 3.) < .5 && mod(c.x + 2. * mod(c.y / 3., 2.), 4.) < .5 ? uJP : uJA;
+            vec2 c = floor(vec2(vCl.x, vCl.y) / .009); return mod(c.y, 3.) < .5 && mod(c.x + 2. * mod(c.y / 3., 2.), 4.) < .5 ? uJP : uJA;
           }
           if (id > 11.5) {   // [new zealand] fern: one silver frond laid across the jersey from the hip to the shoulder, its leaflets lit and shaded by side
-            vec2 q = vec2(vRest.x, vRest.y - (uKS.z + uKS.w) * .5), d = vec2(.57, .82); float s = dot(q, d) + .25, w = dot(q, vec2(-d.y, d.x)) + .05 * sin(s * 6.), a = abs(w);
+            vec2 q = vec2(vCl.x, vCl.y - (uKS.z + uKS.w) * .5), d = vec2(.57, .82); float s = dot(q, d) + .25, w = dot(q, vec2(-d.y, d.x)) + .05 * sin(s * 6.), a = abs(w);
             if (s < 0. || s > .54) return uJA; if (a < .0055 * (1.4 - s)) return uJP;
             float L = .15 * pow(max(0., 1. - s / .54), .7) * smoothstep(0., .08, s), k = fract((s - a * .75) / .034);
             return a < L && k < .62 * (1. - .6 * a / max(L, 1e-3)) + .12 ? (w > 0. ? uJP : uJQ) : uJA;
           }
           if (id > 10.5) {   // [greece] meandros: two bands of the Greek key round the chest and the hem, a thin line above and below each
-            float y = vRest.y - (uKS.z + uKS.w) * .5, h = .11, a = abs(fract(y / .3 + .5) - .5) * .3;
+            float y = vCl.y - (uKS.z + uKS.w) * .5, h = .11, a = abs(fract(y / .3 + .5) - .5) * .3;
             if (a > h * .5 + .022) return uJA; if (a > h * .5 + .010) return uJQ; if (a > h * .5) return uJA;
-            vec2 g = floor(vec2(fract((vRest.x + vRest.z) / h) * 8., clamp(((fract(y / .3 + .5) - .5) * .3 / h + .5) * 7., 0., 6.99)));
+            vec2 g = floor(vec2(fract((vCl.x + vCl.z) / h) * 8., clamp(((fract(y / .3 + .5) - .5) * .3 / h + .5) * 7., 0., 6.99)));
             float x = g.x, r = g.y; bool on = r > 5.5 || (x < .5) || (r < .5 && x < 6.5) || (x > 5.5 && x < 6.5 && r < 4.5) || (r > 3.5 && r < 4.5 && x > 1.5 && x < 6.5) || (x > 1.5 && x < 2.5 && r > 1.5 && r < 4.5) || (r > 1.5 && r < 2.5 && x > 1.5 && x < 4.5);
             return on ? uJP : uJA;
           }
           if (id > 9.5) {   // [japan] seigaiha: the blue sea's waves — rows of overlapping fans, three arcs in each
-            vec2 g = vec2(vRest.x + vRest.z, vRest.y) / vec2(.1, .05); float row = floor(g.y); vec3 col = uJA;
+            vec2 g = vec2(vCl.x + vCl.z, vCl.y) / vec2(.1, .05); float row = floor(g.y); vec3 col = uJA;
             for (int k = 1; k >= 0; k--) {
               float r = row - float(k); vec2 q = vec2(fract(g.x + .5 * mod(r, 2.)) - .5, (g.y - r) * .5); float d = length(q) * 2.;
               if (d < 1.) col = d > .86 ? uJP : d > .66 ? uJA : d > .54 ? uJP : d > .34 ? uJA : d > .24 ? uJP : uJQ;
@@ -367,11 +404,11 @@ function riderMaterial(map, kit = null, share = null) {
             return col;
           }
           if (id > 8.5) {   // [spain] azulejo: painted tiles on the diagonal — a lattice, a star in each, a dot at the crossings
-            vec2 g = vec2(vRest.x + vRest.z, vRest.y) / .105, c = abs(fract(g) - .5); float d = c.x + c.y, m = max(c.x, c.y);
+            vec2 g = vec2(vCl.x + vCl.z, vCl.y) / .105, c = abs(fract(g) - .5); float d = c.x + c.y, m = max(c.x, c.y);
             return abs(d - .5) < .045 ? uJP : d > .88 ? uJQ : m < .085 ? uJQ : (d < .3 && min(c.x, c.y) < .04 + .25 * (.3 - d)) ? uJP : uJA;
           }
-          float b = fract(vRest.y / .172);
-          if (b < .3) { float d = abs(fract((vRest.x + vRest.z) / .052) - .5) * .052 + abs(b - .15) * .172; return d < .02 ? (d < .009 ? uJP : uJA) : uJQ; }
+          float b = fract(vCl.y / .172);
+          if (b < .3) { float d = abs(fract((vCl.x + vCl.z) / .052) - .5) * .052 + abs(b - .15) * .172; return d < .02 ? (d < .009 ? uJP : uJA) : uJQ; }
           return b < .36 ? uJA : b < .42 ? uJP : b < .48 ? uJA : b < .72 ? uJP : b < .78 ? uJA : b < .84 ? uJQ : uJA;
         }
         // the shorts' bolts, down the outside of each thigh (the rest pose's hip to knee)
@@ -438,26 +475,37 @@ function riderMaterial(map, kit = null, share = null) {
             { float w = wD * smoothstep(.25, .4, vShade.y); o = mix(o, bfTo(lin, D, uWh), w); if (uZs.z > .5) bfKitGlow = uZc * w * .30; }
           }
           return o;
-        }`)
+        }
+        ${MASK_GLSL}`)
       .replace('#include <map_fragment>', `#include <map_fragment>
         bfHemW = fwidth(vRest.x);
+        #ifndef BF_MASK
         ${SEAT_GLSL.mask}
+        #endif
+        #ifndef BF_MASK
         if (uKit.z > .5) diffuseColor.rgb = bfKit(diffuseColor.rgb);
+        #endif
         #ifndef FLAT_SHADED
           bfFres = 1. - abs(dot(normalize(vNormal), normalize(vViewPosition)));
         #endif
+        #ifdef BF_MASK
+        diffuseColor.rgb = bfMasked(diffuseColor.rgb, vMapUv);
+        #else
         if (uKS.x > .5) diffuseColor.rgb = bfSlots(diffuseColor.rgb);
         ${SEAT_GLSL.seams}
+        #endif
         diffuseColor.rgb *= mix(vShade.x, 1., step(.5, bfLoose));
         // (user, 24 Nov — Zwift parity: "higher-resolution kit"): the atlas is 256 colours; fabric (low specular)
         // gets a fine knit and a soft dither that hides the palette's banding, close up only
+        #ifndef BF_MASK
         if (vShade.y < .25) {
           vec2 kq = vMapUv * vec2(2048., 1536.) * .9;
           float knit = sin(kq.x * 3.1) * sin(kq.y * 2.3 + sin(kq.x * 1.7)) * .5 + .5;
           float dith = fract(sin(dot(floor(kq * 1.7), vec2(12.9898, 78.233))) * 43758.5);
           float near = 1. - smoothstep(4., 14., length(vViewPosition));
           diffuseColor.rgb *= 1. + ((knit - .5) * .07 + (dith - .5) * .035) * near;
-        }`)
+        }
+        #endif`)
       .replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\nif (uGone > 0. && uGone > fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715))))) discard;')
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
 { float rim = pow(1. - clamp(dot(normal, normalize(vViewPosition)), 0., 1.), 3.); float rimB = .38;
@@ -465,7 +513,7 @@ function riderMaterial(map, kit = null, share = null) {
             rimB += 1.1 * pow(max(dot(normalize(-vViewPosition), directionalLights[0].direction), 0.), 2.);   // ([vivid] the sun behind the rider: a bright outline)
           #endif
           totalEmissiveRadiance += uRim * rim * rimB * vShade.x * (bfLoose > .5 ? .35 : 1.) + bfKitGlow * uZs.x; }`)
-      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(.6, .28, smoothstep(.1, .6, vShade.y));' + SEAT_GLSL.rough)   // ([vivid] the fabric satin, not matte: Zwift kit catches the light)
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(.6, .28, smoothstep(.1, .6, vShade.y));' + SEAT_GLSL.rough + '\n#ifdef BF_MASK\nroughnessFactor = mix(roughnessFactor, mix(.56, .74, bfCloth), 1. - smoothstep(.1, .5, vShade.y));\n#endif')   // ([vivid] the fabric satin, not matte: Zwift kit catches the light)
       .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n' + SEAT_GLSL.dull + '\n#ifdef USE_CLEARCOAT\nmaterial.clearcoat *= smoothstep(.55, .8, vShade.y);\n#endif');
   };
   m.customProgramCacheKey = () => 'bf-rider-18';
@@ -553,7 +601,7 @@ const LOADED = new Set();      // the atlases' textures, as they load (disposeRi
 /** [review 27 Nov] The model's shared parts (the skinned geometry, the kit atlases) off the GPU: a world's teardown
  *  (render-core.js teardownWorld). The CPU copies stay — the next world uploads them to its own renderer. */
 export function disposeRiderAssets() {
-  geometry?.dispose(); lodGeometry?.dispose(); disposeHands(); disposeHair(); for (const q of [...Object.values(SHAPED), ...Object.values(LOOSE)]) { q.full?.dispose(); q.lod?.dispose(); }
+  geometry?.dispose(); lodGeometry?.dispose(); disposeHands(); disposeHair(); import('./rider-look.js').then((x) => x.disposeLooks(), () => {}); for (const q of [...Object.values(SHAPED), ...Object.values(LOOSE)]) { q.full?.dispose(); q.lod?.dispose(); }
   for (const t of LOADED) t.dispose();
 }
 
@@ -609,7 +657,12 @@ function limbRotation(restFrameT, dir, n, out) {
  * opts.lod: the light model (~15 k triangles, not 68 k); on a phone or tablet the other riders always get it.
  * effort = {grade (%), power (W), ftp (W), cadence (rpm)} picks the posture; omit it to stay seated.
  */
-export async function loadRider(opts = {}) {
+/** ?people=old in the address: the rider as he was, to compare. */
+const OLD_RIDER = typeof location !== 'undefined' && /[?&]people=old\b/.test(location.search);
+/** The pacer's: a yellow and black chequer. */
+const PACER_KIT = { jersey: { a: '#f2c21e', b: '#15161a', p: '#f2c21e', q: '#15161a', pattern: 'chequer' }, shorts: '#121418', frame: { a: '#15161a', b: '#f2c21e' }, wheels: '#16171a', helmet: '#f2c21e', helmetShape: 'aero', glassesShape: 'shield', socks: '#15161a' };
+export async function loadRider(opts = {}) { const r = await loadOne(opts); if (opts.jersey === 'checker' && r.look) await r.setKit(PACER_KIT); return r; }
+async function loadOne(opts) {
   modelData = modelData || fetch(MODEL_URL).then((r) => r.json());
   let data;
   try { data = await modelData; } catch (err) { modelData = null; throw err; }
@@ -655,7 +708,7 @@ export async function loadRider(opts = {}) {
       s, sign, phase: s === 'R' ? 0 : Math.PI, restAngle: R.restCrank + (s === 'R' ? 0 : Math.PI),
       thighT: restT(J['HIP' + s], J['KNEE' + s], legN), shinT: restT(J['KNEE' + s], J['ANKLE' + s], legN),
       upperT: restT(J['SH' + s], J['ELB' + s], armN), foreT: restT(J['ELB' + s], J['WR' + s], armN),
-      armPole, ankleFromPedal: new THREE.Vector3().subVectors(J['ANKLE' + s], J['PEDAL' + s]),
+      restT, armPole, ankleFromPedal: new THREE.Vector3().subVectors(J['ANKLE' + s], J['PEDAL' + s]),
       wristFromGrip: new THREE.Vector3().subVectors(J['WR' + s], J['G' + s]),
       bones: { thigh: B['thigh' + s], shin: B['shin' + s], foot: B['foot' + s], upper: B['upperArm' + s], fore: B['forearm' + s], hand: B['hand' + s] },
       hip: new THREE.Vector3(), knee: new THREE.Vector3(), ankle: new THREE.Vector3(), pedal: new THREE.Vector3(),
@@ -674,7 +727,7 @@ export async function loadRider(opts = {}) {
   const P = { pelvis: [0, 0, 0], pelvisPitch: 0, chestPitch: 0, headPitch: 0, grip: 0, handPitch: 0, kneeIn: 0, elbowDown: 0 };
 
   const st = { ...postureState(), w: { seated: 1, standing: 0, sprint: 0, tuck: 0 }, crankOffset: 0, lastCrank: null, spinF: 0, spinR: 0, t: 0, emote: null, emoteQ: null, idle: 0, look: 0, tire: 0 };
-  let hands = null, slope = 0, size = 1, hair = null, shape = 'neutral', long = null; const dressed = () => loosened(shaped(geo, shape), shape, data.rig.joints, long); const _hair = {}; const offBar = mesh.material.userData.kitU.uOffBar.value, _w1 = new THREE.Vector3(), _w2 = new THREE.Vector3(), _w3 = new THREE.Vector3(), side3 = (a, sign, out) => out.set(a[0] * sign, a[1], a[2]);
+  let hands = null, slope = 0, size = 1, hair = null, shape = 'neutral', long = null, look = null; const dressed = () => look ? look.bike : loosened(shaped(geo, shape), shape, data.rig.joints, long); const _hair = {}; const offBar = mesh.material.userData.kitU.uOffBar.value, _w1 = new THREE.Vector3(), _w2 = new THREE.Vector3(), _w3 = new THREE.Vector3(), side3 = (a, sign, out) => out.set(a[0] * sign, a[1], a[2]);
 
   const setBone = (bone, m) => { bone.matrix.copy(m); bone.matrixWorldNeedsUpdate = true; };
   const place = (bone, at, rot) => { mTmp.copy(rot).setPosition(at); setBone(bone, mTmp); };
@@ -694,6 +747,8 @@ export async function loadRider(opts = {}) {
       P[f] = KEYS.reduce((acc, key) => acc + POSTURES[key][f] * W[key], 0);
     }
     for (let i = 0; i < 3; i++) P.pelvis[i] = KEYS.reduce((acc, key) => acc + POSTURES[key].pelvis[i] * W[key], 0);
+    // [new riders] a neck of his own (the owner's photo): level in the saddle, on down in line with the back in the tuck, rising when he stands; the face tips less, at the skull
+    if (look) { const q = look.pose; P.neck = q.neck.standing * W.standing + q.neck.sprint * W.sprint + q.neck.tuck * wt; P.headPitch = q.head.standing * W.standing + q.head.sprint * W.sprint + q.head.tuck * wt; P.chestPitch += q.chest.tuck * wt + q.chest.sprint * W.sprint; P.pelvisPitch += q.pelvis.tuck * wt; }
     // [1.3.1] an emote: start one waiting once it's safe; its weight eased in and out; the rider sits up (or bows)
     if (st.emoteQ) {
       const Dq = EMOTES[st.emoteQ.name] || HABITS[st.emoteQ.name], bare = !Object.keys(Dq.arms || {}).length;      // (both hands stay on the bars: on any road)
@@ -709,7 +764,7 @@ export async function loadRider(opts = {}) {
         ew = Math.min(1, e.t / EMOTE_RULES.inS, (D.dur - e.t) / EMOTE_RULES.outS);
         ew = ew * ew * (3 - 2 * ew);
         const up = D.sitUp * ew, U = EMOTE_RULES.up; eb = D.body?.(et); eh = D.head?.(et); turned = D.turn ? D.turn(et) * ew : 0;
-        P.pelvisPitch += (U.pelvis - P.pelvisPitch) * up; P.chestPitch += (U.chest - P.chestPitch) * up; P.headPitch += (U.head - P.headPitch) * up;
+        P.pelvisPitch += (U.pelvis - P.pelvisPitch) * up; P.chestPitch += (U.chest - P.chestPitch) * up; P.headPitch += ((look ? look.pose.head.up : U.head) - P.headPitch) * up; if (look) P.neck += (look.pose.neck.up - P.neck) * up;
         if (eb) { P.chestPitch += eb[0] * ew; P.pelvisPitch += eb[0] * .3 * ew; }
         if (eh) P.headPitch += eh[0] * ew;
         st.up = up;
@@ -718,7 +773,7 @@ export async function loadRider(opts = {}) {
     if (!st.emote) st.up = 0;
     if (tt) {   // ([1.3.0] the TT bike: flat on the extensions, elbows on the pads; on the horns out of the saddle)
       const k = (1 - ws) * (1 - ew);   // (up from the extensions for an emote)
-      P.pelvisPitch += (0.27 - P.pelvisPitch) * k; P.chestPitch += (0.52 - P.chestPitch) * k; P.headPitch += (-0.16 - P.headPitch) * k;
+      P.pelvisPitch += (0.27 - P.pelvisPitch) * k; P.chestPitch += (0.52 - P.chestPitch) * k; P.headPitch += ((look ? look.pose.head.tuck : -0.16) - P.headPitch) * k; if (look) P.neck += (look.pose.neck.tuck - P.neck) * k;
       P.elbowDown += (0.75 - P.elbowDown) * k; P.handPitch += (0.2 - P.handPitch) * k;
     }
 
@@ -786,8 +841,9 @@ export async function loadRider(opts = {}) {
     rotC.makeRotationFromEuler(_e.set(P.chestPitch + breathe * (1 + st.tire), (eb ? (eb[2] || 0) * ew : 0) + turned + 0.018 * Math.sin(a) * st.tire, -0.035 * Math.sin(a) * ws + (eb ? (eb[1] || 0) * ew : 0) + 0.028 * Math.sin(a) * st.tire, 'YXZ'));
     place(B.chest, lb, rotC);
     nb.copy(NB).sub(LB).applyMatrix4(rotC).add(lb);
-    if (st.up) nb.add(_w1.fromArray(EMOTE_RULES.up.headUp).multiplyScalar(st.up));
+    if (st.up && !look) nb.add(_w1.fromArray(EMOTE_RULES.up.headUp).multiplyScalar(st.up));
     rotH.makeRotationFromEuler(_e.set(P.headPitch + 0.02 * Math.sin(2 * a) * st.tire, st.look + (eh ? eh[1] * ew : 0) + turned * 1.25, 0.01 * Math.sin(a) * ws - lean * 0.35 + (eh ? eh[2] * ew : 0), 'YXZ'));
+    if (look) look.neck({ rotC, lb, LB, NB, nb, rotH, chest: P.chestPitch, neck: P.neck, yaw: _e.y, roll: _e.z, place });
     place(B.head, nb, rotH); if (hair) { _hair.rotH = rotH; _hair.nb = nb; _hair.chest = P.chestPitch; _hair.yaw = st.look + (eh ? eh[1] * ew : 0) + turned; _hair.crank = a; _hair.up = ws; _hair.speed = speed; _hair.t = st.t; _hair.gone = mesh.material.userData.uGone.value; hair.tick(_hair); }
 
     // hands on the hoods (or the drops); arms reach from the shoulders
@@ -860,6 +916,13 @@ export async function loadRider(opts = {}) {
   }
 
   let track = null;   // [velodrome broadcast] the track bike and its helmet (rider-track.js)
+  // [new riders, 2 Jan 2027] the people of js/world/rider-look.js on this bike; what he wears and who he is: redress()
+  let worn = null; const redress = () => (look ? look.set(st.body, worn, !!track).then(() => { mesh.geometry = look.bike; const h = look.hangs; if (h || hair) { hair ||= new RiderHair({ mesh, headPivot: NB, shadow: mesh.castShadow }); hair.wear(h, look.hairColor); hair.shift = look.hangAt; } }).catch((err) => console.warn?.(`rider: ${err?.message || err}`)) : Promise.resolve());
+  if (opts.look !== false && !OLD_RIDER) {
+    const KU = mesh.material.userData; look = await import('./rider-look.js').then((x) => { if (MOBILE) x.phoneSheets(); return x.makeLook({ mesh, geometry: geo, shadow: group.children[1], light: !!light, first: opts.body?.face || 'm1', material: (q) => riderMaterial(q.map, null, { kitU: KU.kitU, uKit: KU.uKit, uGone: KU.uGone, ...q }) }); }).catch((err) => { console.warn?.(`rider: ${err?.message || err}`); return null; });
+    look?.joints((h) => { for (const L of sides) { const s = L.s; J[`SH${s}`].fromArray(h.shoulder[s]); J[`ELB${s}`].fromArray(h.elbow[s]); J[`D${s}`].set(h.drop[0] * L.sign, h.drop[1], h.drop[2]); const n = new THREE.Vector3().subVectors(J[`WR${s}`], J[`SH${s}`]).cross(L.armPole).normalize(); L.upperT = L.restT(J[`SH${s}`], J[`ELB${s}`], n); L.foreT = L.restT(J[`ELB${s}`], J[`WR${s}`], n); } });
+    st.body = opts.body || null; await redress();
+  }
   update(new THREE.Vector3(), new THREE.Vector3(0, 0, 1), 0, 0, 0);
   const shadow = group.children[1];
   return {
@@ -867,17 +930,17 @@ export async function loadRider(opts = {}) {
     /** [mobile quality] the shape that casts this rider's shadow on a phone (phone-looks.js): the light model, null until it's in. */
     castGeometry: () => (lodGeometry ? shaped(lodGeometry, shape) : MOBILE ? void loadLod() : null),
     /** [rider body, 30 Dec 2026] His size, shape and hair (js/kit/body.js): { scale, shape: 'man' | 'woman' | 'neutral', hair, color }. The bike is sized with him, so the fit stays right. */
-    setBody(b) { size = b?.scale || 1; shape = b?.shape || 'neutral'; group.scale.setScalar(size); mesh.geometry = dressed(); if (b?.hair || hair) { hair ||= new RiderHair({ mesh, headPivot: NB, shadow: mesh.castShadow }); hair.wear(b?.hair, b?.color, !!track); st.body = b; } },
+    setBody(b) { size = b?.scale || 1; shape = b?.shape || 'neutral'; group.scale.setScalar(size); if (look) { st.body = b; return redress(); } mesh.geometry = dressed(); if (b?.hair || hair) { hair ||= new RiderHair({ mesh, headPivot: NB, shadow: mesh.castShadow }); hair.wear(b?.hair, b?.color, !!track); st.body = b; } },
     get body() { return { scale: size, shape, hair: hair?.style || '' }; },
     /** [review 27 Nov] This rider's own GPU parts: its material, bone texture and ground shadow (the geometry and the
      *  atlases are shared by every rider: disposeRiderAssets). */
     dispose() {
-      group.removeFromParent(); hands?.dispose(); hair?.dispose(); storm?.dispose(); track?.dispose();
+      group.removeFromParent(); hands?.dispose(); hair?.dispose(); look?.dispose(); storm?.dispose(); track?.dispose();
       gone = true; for (const v of Object.values(shown)) v.mesh.material.dispose(); depthMat?.dispose();
       mesh.material.dispose(); mesh.skeleton?.dispose();
       shadow.geometry.dispose(); shadow.material.map?.dispose(); shadow.material.dispose();
     },
-    triangles: geo.index.count / 3,
+    get triangles() { return look ? look.triangles : geo.index.count / 3; }, get look() { return look?.state || null; },
     /**
      * [7.5] Lean the bike and rider into a turn: radians, + to the rider's right. The whole model (bike, rider, the
      * pedalling) rolls about the tyres' contact line (the model's ground line along its length), so the wheels stay
@@ -887,16 +950,17 @@ export async function loadRider(opts = {}) {
     /** [monza, 28 Dec 2026] The road itself leans (core/road-bank.js): the soft shadow lies on it. */
     setSlope(rad) { slope = rad || 0; shadow.rotation.y = -(rad || 0); },
     /** [velodrome broadcast, 28 Dec 2026] Put him on a track bike in an aero helmet, whatever bike his kit has (the velodrome only). K: a TrackKit's class (rider-track.js). */
-    setTrackBike(K) { if (track || light) return; track = new K({ bike: B.bike, head: B.head, headPivot: R.bones.find((b) => b.name === 'head').pivot }); mesh.material.userData.kitU.uTrack.value = 1; if (!Object.keys(want).length) this.setKit(null); if (st.body) this.setBody(st.body); },
+    setTrackBike(K) { if (track || light) return; track = new K({ bike: B.bike, head: B.head, headPivot: R.bones.find((b) => b.name === 'head').pivot }); mesh.material.userData.kitU.uTrack.value = 1; if (look) { const h = track.all[2]; h.rotation.x = -.20; h.position.y = -.026; h.position.z = -.006; }      // (its tail along his back, on a head carried lower)
+      if (!Object.keys(want).length) this.setKit(null); if (st.body || look) this.setBody(st.body); },
     /**
      * [rider kit, 13 Dec] Dress the rider in a kit (js/kit/catalog.js resolveKit): { jersey: { a, b, p, q, pattern },
      * shorts, frame: { a, b }, wheels } as CSS colours; null: the atlas as painted (or the hue turn, kitHue). The hue turn
      * is switched off while a kit is on.
      */
     setKit(kit) {
-      const U = mesh.material.userData.kitU, uk = mesh.material.userData.uKit.value; if (kit?.body) this.setBody(kit.body);      // ([rider body] who wears it)
+      const U = mesh.material.userData.kitU, uk = mesh.material.userData.uKit.value; worn = kit; const bodyP = kit?.body ? this.setBody(kit.body) : redress();      // ([rider body] who wears it)
       st.glove = kit?.gloves || null; hands?.colour(st.glove);
-      if (!kit) { U.uKS.value.x = 0; U.uLogoOn.value = 0; uk.z = turned; track?.paint(null); return Promise.all([setVariant('frame', track ? 'frame-tt' : null), setVariant('wheels', track ? 'wheels-disc' : null)]).then(() => {}); }
+      if (!kit) { U.uKS.value.x = 0; U.uSv.value.w = U.uLg.value.w = U.uSk.value.w = U.uHm.value.w = U.uGl.value.w = U.uSo.value.w = U.uGv.value.w = 0; U.uLogoOn.value = 0; uk.z = turned; track?.paint(null); storm?.wear({}); st.glow = 0; return Promise.all([setVariant('frame', track ? 'frame-tt' : null), setVariant('wheels', track ? 'wheels-disc' : null)]).then(() => {}); }
       if (track) { kit = { ...kit, bike: 'tt', wheelset: 'disc' }; track.paint(kit); }
       uk.z = 0;   // (a kit has its own colours: the hue turn on top of it turned the skin and spoiled them)
       const tb = geometry.userData.partBox?.trunk;
@@ -920,13 +984,13 @@ export async function loadRider(opts = {}) {
       U.uFD.value = FRAME_DESIGNS[kit.frame?.design] ?? 0;
       // ([olympus treatment] a kit that glows, and the parts that are more than paint: rider-storm.js, loaded when first asked for)
       const Zk = kit.storm || {}; st.glow = kit.jersey?.pattern === 'storm' || kit.frame?.design === 'storm' || Zk.shorts || Zk.sparks ? 1 : 0; U.uZs.value.set(st.glow * .55, Zk.shorts ? 1 : 0, Zk.sparks ? 1 : 0, 0); if (st.glow) U.uZc.value.set(Zk.color || '#ffc83a');
-      const stormP = Zk.wings || Zk.sparks || Zk.hat || Zk.hood || storm ? stormKit().then((z) => { z?.wear({ wings: Zk.wings, sparks: Zk.sparks, hat: Zk.hat, hood: Zk.hood }); offBar.z = z && Zk.hat ? 1 : 0; }) : null;
+      const stormP = Zk.wings || Zk.sparks || Zk.hat || Zk.hood || storm ? stormKit().then((z) => { z?.wear({ wings: Zk.wings && !(look && ['cap', 'bare'].includes(look.state?.head)), sparks: Zk.sparks, hat: look ? null : Zk.hat, hood: Zk.hood }); offBar.z = z && Zk.hat && !look ? 1 : 0; }) : null;
       const bikeP = Promise.all([stormP, setVariant('frame', kit.bike && kit.bike !== 'road' ? `frame-${kit.bike}` : null),
         setVariant('wheels', kit.wheelset && kit.wheelset !== 'mid' ? `wheels-${kit.wheelset}` : null)]);
       const logo = kit.jersey?.logo;
       U.uLogoOn.value = 0; U.uLogo.value = BLANK_LOGO; this._logo = logo || null;
       // (returns when the logo is on: a still that renders once — tools/rider-preview.html — waits for it)
-      return Promise.all([bikeP, logo ? logoTexture(logo).then((t) => { if (this._logo === logo) { U.uLogo.value = t; U.uLogoOn.value = 1; } }).catch(() => {}) : null]).then(() => {});
+      return Promise.all([bodyP, bikeP, logo ? logoTexture(logo).then((t) => { if (this._logo === logo) { U.uLogo.value = t; U.uLogoOn.value = 1; } }).catch(() => {}) : null]).then(() => {});
     },
     get lean() { return mesh.rotation.z; },
     /** Force a posture ('seated' | 'standing' | 'sprint' | 'tuck'), or null to let grade + effort decide. */

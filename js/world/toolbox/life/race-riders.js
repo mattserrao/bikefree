@@ -58,7 +58,8 @@ export class RaceRiders {
     }
     this.state = new Map();  // rider id → { ps, crank, phase, look, pos, fwd, sf, near }
     for (let i = 0; i < (loadRider ? Math.min(near, capacity) : 0); i++) {   // ([1.4.0] no more models than riders)
-      loadRider({ kitHue: 0, kitLight: 1, ...(world.qualityKey === 'low' ? { lod: true } : {}) }).then((m) => {
+      loadRider({ lod: true })      // ([new riders, 2 Jan 2027] the light model of the same people, about 14 k triangles: js/world/rider-look.js)
+      .then((m) => {
         if (this.disposed) { m.dispose(); return; }
         m.group.name = `Race rider ${i + 1}`; m.group.visible = false; world.scene.add(m.group);
         if (!shadows) m.mesh.castShadow = false;   // (its contact shadow stays: rider.js makeShadow)
@@ -73,7 +74,9 @@ export class RaceRiders {
       const look = randomLook(this.rand, { helmet: true, sporty: true, kids: 0 });
       look.shirt = r.kit ? new THREE.Color(r.kit.jersey.a) : new THREE.Color('#f07a1e').offsetHSL((r.hue || 0) / 360, 0, 0).multiplyScalar(r.light ?? 1); look.pants = new THREE.Color(r.kit?.shorts || '#1b1b1b');
       st = { ps: r.pos, crank: this.rand() * 6, phase: this.rand(), look, body: bodyFor(r.name || r.id, !!r.name), pos: new THREE.Vector3(), fwd: new THREE.Vector3(0, 0, 1), sf: null, near: false, d: Infinity };
-      look.h = st.body.scale; this.state.set(r.id, st);
+      // (each his own skin; who has no kit of his own rides in his colour)
+      const css = `#${look.shirt.getHexString()}`; st.kit = { ...(r.kit || { jersey: { a: css, b: '#1b1d22', p: '#ffffff', q: '#1b1d22', pattern: ['plain', 'panel', 'hoops', 'sash'][Math.floor(this.rand() * 4)] }, shorts: '#1b1b1b', frame: { a: css, b: '#1b1d22' }, wheels: '#16171a' }), skin: null, body: st.body };
+      look.woman = st.body.shape === 'woman'; look.helmet = new THREE.Color(st.kit.helmet || '#e9e9e4'); look.second = new THREE.Color(st.kit.jersey.p || st.kit.jersey.b); look.h = st.body.scale; this.state.set(r.id, st);
     }
     return st;
   }
@@ -111,9 +114,7 @@ export class RaceRiders {
       if (!slot) continue;
       if (slot.id !== st.r.id) {
         slot.id = st.r.id;
-        const u = slot.model.mesh.material.userData.uKit?.value;
-        if (u) u.set((((st.r.hue || 0) / 360) % 1 + 1) % 1, st.r.light ?? 1, st.r.kit ? 0 : 1);
-        slot.model.setKit?.(st.r.kit || null); slot.model.setBody?.(st.body);   // ([rider kit, 13 Dec] a free-for-all bot's own outfit; a team's: the hue turn)
+        slot.model.setKit?.(st.kit);   // ([rider kit, 13 Dec] a free-for-all bot's own outfit; a team's: the hue turn)
       }
       st.near = true;
       slot.model.group.visible = true;

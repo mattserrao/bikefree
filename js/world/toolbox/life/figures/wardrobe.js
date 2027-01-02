@@ -11,6 +11,9 @@
 //   bodyGeometry(level) · wardrobeUniforms() · WARD_GLSL …      for people.js; posedBody(look, …) the same on the CPU
 import * as THREE from '../../../../../vendor/three.js';
 import { WARDROBE, CORNERS } from './wardrobe-data.js';
+import { FACE_GLSL } from './face.js';
+/** Where the head's middle is and its size against the spectators' (tools/people/wardrobe.py HO, HS): the face is painted by it. [spectators, second round, 2 Jan 2027] */
+const HEAD_AT = 'vec3(0., 1.652, -.002)', HEAD_K = '.90', WHO = { woman: .32, woman_b: .32, elder: .62, elder_w: .82, teen: .92, child: .92 };
 
 export const LEVEL = { hi: 0, mid: 1, lo: 2, far: 3 };
 export const PIECE = Object.fromEntries(WARDROBE.pieces.map((n, i) => [n, i]));
@@ -129,7 +132,7 @@ const lin = (hex) => { const c = new THREE.Color(hex); return `vec3(${c.r.toFixe
 // ---------------------------------------------------------------------------------------------------------------- the shader's side
 const LOOSE = ['tee', 'teef', 'knit', 'hoodie', 'puffer', 'suit', 'blazer', 'coat', 'rain', 'vest', 'tank'], OWN_TAIL = ['skirt', 'pleats', 'pencil', 'long', 'dress', 'pollera'];
 export const WARD_V = `
-  uniform highp usampler2D uWard; attribute vec4 iWear; varying vec2 vWuv; varying vec3 vWat; varying float vWao; flat varying vec3 vWp; flat varying vec3 vWs; flat varying vec3 vWk; flat varying vec2 vWf;
+  uniform highp usampler2D uWard; attribute vec4 iWear; varying vec2 vWuv; varying vec3 vWat; varying float vWao; flat varying vec3 vWp; flat varying vec3 vWs; flat varying vec3 vWk; flat varying vec2 vWf; flat varying vec4 vWh;
   const vec3 WARD_SHOES[7] = vec3[7](${SHOECOL.map(lin).join(', ')});
   vec3 wardUnpack(float f) { return vec3(floor(f / 65536.), mod(floor(f / 256.), 256.), mod(f, 256.)) / 255.; }
   int wardPiece, wardCut; vec3 wardP, wardN; float wardAO; ivec2 wardB; float wardW;
@@ -151,13 +154,13 @@ export const WARD_V = `
     return true;
   }
   void wardColours(vec3 hair) {
-    vec3 ac = wardUnpack(iWear.w); int z = int(iWear.z + .5); vWao = wardAO; vWat = wardP; vWk = iC; vWs = ac; vWp = iA;
-    if (wardPiece == ${PIECE.LEGS}) vWp = iB; else if (wardPiece == ${PIECE.HEAD}) { vWp = iC * vec3(.92, .50, .46); vWs = hair * .8; } else if (wardPiece == ${PIECE.HAIR}) vWp = hair; else if (wardPiece == ${PIECE.HAT}) { vWp = ac; vWs = iA; }
+    vec3 ac = wardUnpack(iWear.w); int z = int(iWear.z + .5); vWao = wardAO; vWat = wardP; vWk = iC; vWh = vec4(fract(iLook.x * 91.7 + iLook.y * 37.1 + iC.r * 53.3 + iA.g * 17.9), 0., int(iAnim.x + .5) == 5 ? .9 : int(iAnim.x + .5) == 7 ? .4 : 0., fract(iLook.y * 71.3 + iC.g * 29.7)); vWs = ac; vWp = iA;
+    if (wardPiece == ${PIECE.LEGS}) vWp = iB; else if (wardPiece == ${PIECE.HEAD}) { vWp = iC * vec3(.92, .50, .46); vWs = hair * .8; vWh.y = ${WARDROBE.cuts.HEAD.map((n, i, a) => (i < a.length - 1 ? `wardCut == ${i} ? ` : '') + (WHO[n] ?? .02).toFixed(2)).join(' : ')}; } else if (wardPiece == ${PIECE.HAIR}) vWp = hair; else if (wardPiece == ${PIECE.HAT}) { vWp = ac; vWs = iA; }
     else if (wardPiece == ${PIECE.SHOE}) vWp = WARD_SHOES[min(z >> 7, 6)]; else if (wardPiece == ${PIECE.BAG}) vWp = ac * .6; else if (wardPiece == ${PIECE.TAIL}) { if (${WARDROBE.tailOf.map((o, i) => (o === 'pants' ? `wardCut == ${i}` : '')).filter(Boolean).join(' || ')}) vWp = iB; vWs = vWp; }
     vWf = vec2((z & 64) != 0 && wardPiece == ${PIECE.TOP} ? fract(iAnim.y * 3.17 + iLook.y * 11.3 + iLook.x * 5.1) : -1., float(wardPiece));
   }`;
 export const WARD_F = `
-  uniform sampler2D uWardN; uniform sampler2D uWardM; varying vec2 vWuv; varying vec3 vWat; varying float vWao; flat varying vec3 vWp; flat varying vec3 vWs; flat varying vec3 vWk; flat varying vec2 vWf; vec3 wardBend; float wardGone;`;
+  uniform sampler2D uWardN; uniform sampler2D uWardM; varying vec2 vWuv; varying vec3 vWat; varying float vWao; flat varying vec3 vWp; flat varying vec3 vWs; flat varying vec3 vWk; flat varying vec2 vWf; flat varying vec4 vWh; uniform float uTime; vec3 wardBend; float wardGone; ${FACE_GLSL}`;
 /** In place of the colour: the cloths by the sheet, a shirt's stripes, the shade. `wardRaw` is the same without any shade (what the person's card is painted with). */
 export const WARD_COLOR = `
   vec3 wardRaw; {
@@ -170,7 +173,8 @@ export const WARD_COLOR = `
       if (sn < .2) Q = mix(P, other, smoothstep(.5 - aa, .5 + aa, abs(fract(y * 14.) * 2. - 1.)) * .84); else if (sn < .32) Q = mix(P, other, smoothstep(.012, .0, abs(y - 1.27) - .045) * .88);
       else if (sn > .44 && sn < .56) { vec2 q = abs(fract(vec2(x * 16., y * 13.)) - .5); Q = mix(P, P * .58, step(.34, max(q.x, q.y)) * .55); } }
     wardRaw = (fr >= 0. ? bfShirtFar(vWp, fr) : P) * wm.r + vWs * wm.g + vWk * wm.b + vec3(rest * min(sh, 1.));
-    diffuseColor.rgb = ((Q * wm.r + vWs * wm.g + vWk * wm.b) * sh + vec3(rest * sh)) * vWao; }`;
+    diffuseColor.rgb = ((Q * wm.r + vWs * wm.g + vWk * wm.b) * sh + vec3(rest * sh)) * vWao;
+    if (vWf.y == ${PIECE.HEAD}.) { vec3 hp = (vWat - ${HEAD_AT}) / ${HEAD_K}; if (hp.z > .025) { vec3 sk = vWk * wm.b + vWs * wm.g, al = sk; float rr = 1.; bfFace(al, rr, hp, vWh.y, vWh.x, vWh.w, vWk, vWs, vWh.z, uTime); diffuseColor.rgb = al * sh * mix(1., vWao, .8); } } }`;
 /** The folds bend the light. (After the normal is known; \`k\`: how much, as GLSL.) */
 export const wardNormal = (k) => `
   { vec3 q0 = dFdx(-vViewPosition), q1 = dFdy(-vViewPosition); vec2 s0 = dFdx(vWuv), s1 = dFdy(vWuv); vec3 a = cross(q1, normal), b = cross(normal, q0), T = a * s0.x + b * s1.x, U = a * s0.y + b * s1.y; float lt = dot(T, T), lu = dot(U, U);
