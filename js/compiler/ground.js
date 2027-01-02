@@ -1,0 +1,128 @@
+// Ground for the route compiler: the real heights round a line as the engine's own grid ("bikefree-terrain-grid-1": a coarse grid over the whole box, fine 10 m blocks near the road,
+// lakes from the map laid flat), and the far land beyond it ("bikefree-far-terrain-1"). What tools/build_terrain_grid.py and tools/far_terrain_route.py bake, made in memory.
+// Unlike the bake it never holds the whole box at 10 m: fine heights come from zoom-14 tiles near the road only, the coarse grid from zoom 12, and each fine block's outer
+// edge is eased onto the coarse grid so no step shows where they meet.
+import { MLAT, mlonAt } from './geo.js';
+import { fillPolygon, distanceTo } from './raster.js';
+
+const BASE = -100, SCALE = 0.1, B = 64;
+const bytesOf = (a) => { let s = ''; const u = new Uint8Array(a.buffer, a.byteOffset, a.byteLength); for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); };
+
+/** Heights → the grid's bytes: 0.1 m steps above −100 m, each row stored as wrapping differences along it (uint16, little-endian). */
+function pack(h, rowLength, floorM) {
+  const out = new Uint8Array(h.length * 2);
+  for (let k = 0, prev = 0; k < h.length; k++) {
+    if (k % rowLength === 0) prev = 0;
+    const q = Math.max(0, Math.min(65535, Math.round((Math.max(h[k], floorM) - BASE) / SCALE))), d = (q - prev) & 0xffff; prev = q;
+    out[2 * k] = d & 255; out[2 * k + 1] = d >> 8;
+  }
+  return out;
+}
+
+/**
+ * makeGround(line, dem, F, cfg) → { grid (scene.terrainGrid), heightAt(lat, lon), roadEle (Float32Array, raw heights under the line), stats }
+ * line: [[lat, lon]] every 10 m · dem: makeDem(io) · F: parseOsm (for lakes; may be null)
+ * cfg: padM 6000 · coarseM 40 · fineM 900 · coarseZ 12 · floorM −45 · minLakeHa 2 · lakeClearM 12 · fadeCells 16 · onStep(text)
+ */
+export async function makeGround(line, dem, F, cfg = {}) {
+  const { padM = 6000, coarseM = 40, fineM = 900, fm = 10, coarseZ = 12, floorM = -45, minLakeHa = 2, lakeClearM = 12, fadeCells = 16, onStep = () => {} } = cfg;
+  const la = line.map((p) => p[0]), lo = line.map((p) => p[1]), lat0 = la.reduce((s, v) => s + v, 0) / la.length, mlat = MLAT, mlon = mlonAt(lat0);
+  let north = Math.max(...la) + padM / mlat, south = Math.min(...la) - padM / mlat; const west = Math.min(...lo) - padM / mlon; let east = Math.max(...lo) + padM / mlon;
+  const fnx = Math.floor((east - west) * mlon / fm) + 1, fny = Math.floor((north - south) * mlat / fm) + 1; east = west + (fnx - 1) * fm / mlon; south = north - (fny - 1) * fm / mlat;
+  const latOf = (j) => north - j * fm / mlat, lonOf = (i) => west + i * fm / mlon, k = Math.max(1, Math.round(coarseM / fm)), cnx = Math.floor((fnx - 1) / k) + 1, cny = Math.floor((fny - 1) / k) + 1;
+
+  // which fine blocks lie within fineM of the road
+  const bnx = Math.floor((fnx - 2) / B) + 1, bny = Math.floor((fny - 2) / B) + 1, slot = new Int32Array(bnx * bny).fill(-1), blocks = [], half = B * fm / 2;
+  const rx = [], rz = []; for (let i = 0; i < line.length; i += 3) { rx.push((line[i][1] - west) * mlon); rz.push((north - line[i][0]) * mlat); }
+  for (let bj = 0; bj < bny; bj++) for (let bi = 0; bi < bnx; bi++) {
+    const cx = (bi + .5) * B * fm, cz = (bj + .5) * B * fm; let best = Infinity;
+    for (let q = 0; q < rx.length; q++) { const dx = Math.max(Math.abs(rx[q] - cx) - half, 0), dz = Math.max(Math.abs(rz[q] - cz) - half, 0), d = dx * dx + dz * dz; if (d < best) best = d; }
+    if (Math.sqrt(best) <= fineM) { slot[bj * bnx + bi] = blocks.length; blocks.push(bj * bnx + bi); }
+  }
+  // the tiles: zoom 12 over the box, zoom 14 over the fine blocks and under the road
+  const MC = dem.mosaic(coarseZ), MF = dem.mosaic(14); MC.needBox(north, west, south, east);
+  for (const b of blocks) { const bi = b % bnx, bj = (b / bnx) | 0; MF.needBox(latOf(bj * B), lonOf(bi * B), latOf(Math.min(fny - 1, bj * B + B)), lonOf(Math.min(fnx - 1, bi * B + B))); }
+  for (const p of line) MF.need(p[0], p[1]);
+  onStep(`Fetching heights: ${MC.count()} coarse and ${MF.count()} fine tiles`);
+  await Promise.all([MC.load(), MF.load()]);
+  onStep('Shaping the ground');
+
+  const coarse = new Float32Array(cnx * cny);
+  for (let j = 0; j < cny; j++) { const lat = latOf(j * k); for (let i = 0; i < cnx; i++) coarse[j * cnx + i] = MC.at(lat, lonOf(i * k)); }
+  const R = B + 1, fine = new Float32Array(blocks.length * R * R);
+  blocks.forEach((b, s) => { const bi = b % bnx, bj = (b / bnx) | 0; for (let j = 0; j < R; j++) { const lat = latOf(Math.min(fny - 1, bj * B + j)); for (let i = 0; i < R; i++) fine[s * R * R + j * R + i] = MF.at(lat, lonOf(Math.min(fnx - 1, bi * B + i))); } });
+  const roadEle = Float32Array.from(line, (p) => MF.at(p[0], p[1]));
+
+  // lakes from the map, each laid flat at its own height (the tiles often hold a lake as a rough field)
+  const ls = 2, lnx = Math.ceil(fnx / ls), lny = Math.ceil(fny / ls), ids = new Uint8Array(lnx * lny), list = [], cell = fm * ls;
+  const rawAt = (lat, lon) => { const u = (lon - west) * mlon / fm, v = (north - lat) * mlat / fm, s = u >= 0 && v >= 0 ? slot[Math.min(bny - 1, Math.floor(v / B)) * bnx + Math.min(bnx - 1, Math.floor(u / B))] : -1; return s >= 0 ? MF.at(lat, lon) : MC.at(lat, lon); };
+  if (F) {
+    const roadCells = new Uint8Array(lnx * lny); for (const p of line) { const x = Math.floor((p[1] - west) * mlon / cell + .5), y = Math.floor((north - p[0]) * mlat / cell + .5); if (x >= 0 && y >= 0 && x < lnx && y < lny) roadCells[y * lnx + x] = 1; }
+    const offRoad = distanceTo(roadCells, lnx, lny), px = (p) => [(p[1] - west) * mlon / cell + .5, (north - p[0]) * mlat / cell + .5], tmp = new Uint8Array(lnx * lny);
+    const waters = F.areas.filter((a) => (a.tags.natural === 'water' || /^(lake|reservoir|pond|basin)$/.test(a.tags.water || '')) && !/^(river|stream|canal|ditch)$/.test(a.tags.water || ''));
+    for (const a of waters) {
+      if (list.length >= 250) break;
+      const ring = a.ring.map(px); let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity; for (const p of ring) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); }
+      x0 = Math.max(0, Math.floor(x0)); y0 = Math.max(0, Math.floor(y0)); x1 = Math.min(lnx - 1, Math.ceil(x1)); y1 = Math.min(lny - 1, Math.ceil(y1)); if (x1 < x0 || y1 < y0) continue;
+      fillPolygon(tmp, lnx, lny, ring, 1, (a.inner || []).map((r) => r.map(px)));
+      const hs = [], cells = []; let sx = 0, sy = 0;
+      for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const q = y * lnx + x; if (!tmp[q]) continue; tmp[q] = 0; if (ids[q] || offRoad[q] * cell < lakeClearM) continue; cells.push(q); sx += x; sy += y; }
+      if (cells.length * cell * cell / 1e4 < minLakeHa) continue;
+      const stepN = Math.max(1, (cells.length / 600) | 0); for (let c = 0; c < cells.length; c += stepN) { const q = cells[c]; hs.push(rawAt(north - ((q / lnx) | 0) * cell / mlat, west + (q % lnx) * cell / mlon)); }
+      hs.sort((p, q) => p - q); let level = hs[Math.floor(hs.length * .3)];
+      const id = list.length + 1; for (const q of cells) ids[q] = id;
+      list.push({ id, level, areaHa: +(cells.length * cell * cell / 1e4).toFixed(1), lat: +(north - (sy / cells.length) * cell / mlat).toFixed(5), lon: +(west + (sx / cells.length) * cell / mlon).toFixed(5), ...(a.tags.name ? { name: a.tags.name } : {}) });
+    }
+    // the water no higher than a road beside it: the lowest road sample within 120 m of each lake, less 1.5 m
+    const low = new Float32Array(list.length + 1).fill(Infinity);
+    line.forEach((p, i) => { const x = Math.floor((p[1] - west) * mlon / cell + .5), y = Math.floor((north - p[0]) * mlat / cell + .5); for (let dy = -6; dy <= 6; dy += 3) for (let dx = -6; dx <= 6; dx += 3) { const xx = x + dx, yy = y + dy; if (xx < 0 || yy < 0 || xx >= lnx || yy >= lny) continue; const id = ids[yy * lnx + xx]; if (id && roadEle[i] < low[id]) low[id] = roadEle[i]; } });
+    for (const l of list) { if (low[l.id] - 1.5 < l.level) l.level = low[l.id] - 1.5; l.level = Math.round(l.level * 100) / 100; }
+  }
+  const lakeAt = (lat, lon) => { const x = Math.round((lon - west) * mlon / cell), y = Math.round((north - lat) * mlat / cell); return x < 0 || y < 0 || x >= lnx || y >= lny ? 0 : ids[y * lnx + x]; };
+  const withLake = (h, lat, lon) => {
+    if (!list.length) return h;
+    const id = lakeAt(lat, lon); if (id) return list[id - 1].level;
+    const dy = 2 * fm / mlat, dx = 2 * fm / mlon, near = lakeAt(lat + dy, lon) || lakeAt(lat - dy, lon) || lakeAt(lat, lon + dx) || lakeAt(lat, lon - dx);
+    return near ? Math.max(h, list[near - 1].level + .4) : h;
+  };
+  for (let j = 0; j < cny; j++) { const lat = latOf(j * k); for (let i = 0; i < cnx; i++) coarse[j * cnx + i] = withLake(coarse[j * cnx + i], lat, lonOf(i * k)); }
+
+  // the coarse grid as the engine reads it, and each fine block eased onto it where no fine block lies beside it
+  const coarseAt = (u, v) => { u = Math.max(0, Math.min(cnx - 1.001, u / k)); v = Math.max(0, Math.min(cny - 1.001, v / k)); const i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j, q = j * cnx + i; return (coarse[q] * (1 - a) + coarse[q + 1] * a) * (1 - b) + (coarse[q + cnx] * (1 - a) + coarse[q + cnx + 1] * a) * b; };
+  const open = (bi, bj) => bi < 0 || bj < 0 || bi >= bnx || bj >= bny || slot[bj * bnx + bi] < 0;
+  blocks.forEach((b, s) => {
+    const bi = b % bnx, bj = (b / bnx) | 0, W = open(bi - 1, bj), E = open(bi + 1, bj), N = open(bi, bj - 1), S = open(bi, bj + 1), NW = open(bi - 1, bj - 1), NE = open(bi + 1, bj - 1), SW = open(bi - 1, bj + 1), SE = open(bi + 1, bj + 1), any = W || E || N || S || NW || NE || SW || SE;
+    for (let j = 0; j < R; j++) for (let i = 0; i < R; i++) {
+      const q = s * R * R + j * R + i, gi = Math.min(fnx - 1, bi * B + i), gj = Math.min(fny - 1, bj * B + j); let h = withLake(fine[q], latOf(gj), lonOf(gi));
+      if (any) {
+        let d = Infinity; if (W) d = Math.min(d, i); if (E) d = Math.min(d, B - i); if (N) d = Math.min(d, j); if (S) d = Math.min(d, B - j);
+        if (NW) d = Math.min(d, Math.hypot(i, j)); if (NE) d = Math.min(d, Math.hypot(B - i, j)); if (SW) d = Math.min(d, Math.hypot(i, B - j)); if (SE) d = Math.min(d, Math.hypot(B - i, B - j));
+        if (d < fadeCells) { const w = d / fadeCells, t = w * w * (3 - 2 * w); h = coarseAt(gi, gj) * (1 - t) + h * t; }
+      }
+      fine[q] = h;
+    }
+  });
+  const heightAt = (lat, lon) => {
+    const u = (lon - west) * mlon / fm, v = (north - lat) * mlat / fm;
+    if (u >= 0 && v >= 0) { const bi = Math.floor(u / B), bj = Math.floor(v / B); if (bi < bnx && bj < bny) { const s = slot[bj * bnx + bi]; if (s >= 0) { const lu = u - bi * B, lv = v - bj * B, i = Math.min(B - 1, Math.floor(lu)), j = Math.min(B - 1, Math.floor(lv)), a = lu - i, b = lv - j, q = s * R * R + j * R + i; return (fine[q] * (1 - a) + fine[q + 1] * a) * (1 - b) + (fine[q + R] * (1 - a) + fine[q + R + 1] * a) * b; } } }
+    return coarseAt(u, v);
+  };
+  const grid = { format: 'bikefree-terrain-grid-1', rowDelta: true, attribution: 'Elevation: AWS Terrain Tiles (USGS 3DEP, NOAA and others)', north, west, south, east, base: BASE, scale: SCALE, floorM,
+    coarse: { nx: cnx, ny: cny, step: k, h: pack(coarse, cnx, floorM) }, fine: { cellM: fm, block: B, bnx, bny, nx: fnx, ny: fny, blocks, h: pack(fine, R, floorM) } };
+  { const rle = []; let v = ids[0], run = 0; for (let q = 0; q < ids.length; q++) { if (ids[q] === v) run++; else { rle.push(v, run); v = ids[q]; run = 1; } } rle.push(v, run); grid.lakes = { cellM: cell, nx: lnx, ny: lny, rle, list }; }
+  return { grid, heightAt, lakeAt, roadEle, raw: { coarse, fine, cnx, cny, R }, stats: { box: [north, west, south, east], coarse: [cnx, cny], fineBlocks: blocks.length, coarseTiles: MC.count(), fineTiles: MF.count(), lakes: list.length } };
+}
+
+/** The land beyond the ground: a 400 m grid out to radiusM round the line's middle, from zoom-10 tiles. → { format: 'bikefree-far-terrain-1', center, n, cellM, base, h } */
+export async function makeFar(line, dem, { radiusM = 45000, cellM = 400, z = 10, needleM = 700 } = {}) {
+  const la = line.map((p) => p[0]), lo = line.map((p) => p[1]), clat = (Math.min(...la) + Math.max(...la)) / 2, clon = (Math.min(...lo) + Math.max(...lo)) / 2, ky = 110540, kx = mlonAt(clat);
+  const n = Math.round(2 * radiusM / cellM) + 1, M = dem.mosaic(z), r = (n - 1) / 2 * cellM; M.needBox(clat + r / ky, clon - r / kx, clat - r / ky, clon + r / kx); await M.load();
+  const H = new Float32Array(n * n);
+  for (let j = 0; j < n; j++) { const lat = clat + ((n - 1) / 2 - j) * cellM / ky; for (let i = 0; i < n; i++) H[j * n + i] = Math.max(0, M.at(lat, clon + (i - (n - 1) / 2) * cellM / kx)); }
+  for (let j = 2; j < n - 2; j++) for (let i = 2; i < n - 2; i++) {   // a bad pixel stands as a needle on the horizon: take it to its neighbours' middle
+    const q = j * n + i, nb = [H[q - 1], H[q + 1], H[q - n], H[q + n], H[q - n - 1], H[q + n + 1], H[q - n + 1], H[q + n - 1]].sort((a, b) => a - b), med = (nb[3] + nb[4]) / 2; if (Math.abs(H[q] - med) > needleM) H[q] = med;
+  }
+  let base = Infinity; for (const v of H) if (v < base) base = v; base = Math.floor(base);
+  const q = new Int16Array(n * n); for (let i = 0; i < q.length; i++) q[i] = Math.max(0, Math.min(32767, Math.round(H[i] - base)));
+  return { format: 'bikefree-far-terrain-1', note: 'Made by the route compiler (js/compiler/ground.js) from AWS Terrain Tiles', attribution: 'Elevation: AWS Terrain Tiles (SRTM, NASA and others)', center: [+clat.toFixed(6), +clon.toFixed(6)], n, cellM, base, h: bytesOf(q) };
+}
