@@ -1,0 +1,1 @@
+rider-b.* and fan-b.* are made from Blender Studio's Human Base Meshes v1.4.1 (Realistic Male Body), CC0: https://download.blender.org/demo/asset-bundles/human-base-meshes/

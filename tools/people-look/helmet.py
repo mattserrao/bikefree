@@ -26,7 +26,7 @@ def helmet(head, gap=.007, thick=.019):
             m, h = (z0 + z1) / 2, (z1 - z0) / 2; t = (zn - m) / h; r = np.sqrt(np.clip(1 - zn ** 2, .05, 1)); wd = np.radians(w) * rx * r; d = np.radians(np.abs(fi - c)) * rx * r; e = np.maximum(np.abs(t) - .55, 0) / .45; L.append(np.hypot(d / wd, e) * wd - wd)
         return np.min(L, 0)
     v, f, q = grid(lambda a, t: outer(a, t * .985 + .015), 168, 58); n = normals(v, f); f = f if (n * v).sum() > 0 else f[:, ::-1]; n = normals(v, f)
-    d = vents(v); fi = np.degrees(np.arctan2(np.abs(v[:, 0]) / rx, np.maximum(v[:, 1], 0) / ry)); rib = sum(np.exp(-((fi - c) / 4.) ** 2) for c in (0, 25.5, 50)) * S(.96, .80, np.abs(np.where(v[:, 2] > 0, v[:, 2] / zf, v[:, 2] / zb))); v = v + n * (.0012 * np.exp(-((d - .003) / .004) ** 2) + .0034 * rib)[:, None]; M = dict(v=v, f=f, c_uv=q[f]); M = cut(M, vents(v)); M['v'] = rim(M, 5); M = hem(M, lambda p: np.ones(len(p), bool), depth=.015)
+    d = vents(v); fi = np.degrees(np.arctan2(np.abs(v[:, 0]) / rx, np.maximum(v[:, 1], 0) / ry)); rib = sum(np.exp(-((fi - c) / 4.) ** 2) for c in (0, 25.5, 50)) * S(.96, .80, np.abs(np.where(v[:, 2] > 0, v[:, 2] / zf, v[:, 2] / zb))); v = v + n * (.0012 * np.exp(-((d - .003) / .004) ** 2) + .0034 * rib)[:, None]; M = dict(v=v, f=f, c_uv=q[f]); M = cut(M, vents(v)); M['v'] = rim(M, 12); M = hem(M, lambda p: np.ones(len(p), bool), depth=.015)
     lv, lf, lq = grid(lambda a, t: outer(a, t * .985 + .015), 48, 16); ln = normals(lv, lf); lf = lf if (ln * lv).sum() > 0 else lf[:, ::-1]; liner = lv - normals(lv, lf) * .0150
     x = np.abs(M['v'][:, 0]) / rx
     # straps: from the rim at the temple and behind the ear to a buckle under the ear, and on under the chin

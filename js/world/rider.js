@@ -639,6 +639,7 @@ function limbRotation(restFrameT, dir, n, out) {
  * effort = {grade (%), power (W), ftp (W), cadence (rpm)} picks the posture; omit it to stay seated.
  */
 export async function loadRider(opts = {}) {
+  if (opts.look === undefined && opts.kitHue == null && opts.jersey !== 'checker' && typeof location !== 'undefined' && /[?&]people=[ab]/.test(location.search)) opts = { ...opts, look: (await import('./rider-look.js')).WANT };      // [people look test] ?people=a, ?people=b
   modelData = modelData || fetch(MODEL_URL).then((r) => r.json());
   let data;
   try { data = await modelData; } catch (err) { modelData = null; throw err; }
@@ -892,7 +893,7 @@ export async function loadRider(opts = {}) {
     }).catch((err) => { console.warn?.(`bike variant ${name}: ${err?.message || err}`); });
   }
 
-  if (opts.look) look = await import('./rider-look.js').then((x) => x.wear({ name: opts.look, mesh, rider: geometry, parts: data.parts, material: (q) => riderMaterial(q.map, null, { kitU: mesh.material.userData.kitU, uKit: mesh.material.userData.uKit, uGone: mesh.material.userData.uGone, ...q }) }));      // [people look test] another body on the same bones
+  if (opts.look) look = await import('./rider-look.js').then((x) => x.wear({ name: opts.look, shadow: group.children[1], mesh, rider: geometry, parts: data.parts, material: (q) => riderMaterial(q.map, null, { kitU: mesh.material.userData.kitU, uKit: mesh.material.userData.uKit, uGone: mesh.material.userData.uGone, ...q }) }));      // [people look test] another body on the same bones
   let track = null;   // [velodrome broadcast] the track bike and its helmet (rider-track.js)
   update(new THREE.Vector3(), new THREE.Vector3(0, 0, 1), 0, 0, 0);
   const shadow = group.children[1];

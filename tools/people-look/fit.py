@@ -40,9 +40,9 @@ for n in J:
 bpy.ops.object.mode_set(mode='OBJECT'); o.select_set(True); A.select_set(True); bpy.context.view_layer.objects.active = A; print('weights', bpy.ops.object.parent_set(type='ARMATURE_AUTO')); names = [g.name for g in o.vertex_groups] ; W = np.zeros((len(v), len(names)))
 for q in me.vertices:
     for gr in q.groups: W[q.index, gr.group] = gr.weight
-iH = names.index(B + 'Head'); yb = H * (.866 + .024 * np.clip((.09 - v[:, 2]) / .12, 0, 1)); hw = S(yb - .026 - .040 * S(.06, -.02, v[:, 2]), yb + .004 + .022 * S(.06, -.02, v[:, 2]), v[:, 1]) * (abs(v[:, 0]) < .12); W *= (1 - hw)[:, None]; W[:, iH] += hw; W[nb:] = 0; W[nb:, iH] = 1;      # (the jaw belongs to the skull)
-empty = W.sum(1) < 1e-4; print('corners without a bone', empty.sum())
-names = [str(n) for n in names] + [B + 'MJaw', B + 'LEye', B + 'REye']; W = np.concatenate([W, np.zeros((len(v), 3))], 1); jn = [n for n in J if not n.startswith('tip')]
+iH = names.index(B + 'Head'); yb = H * (.866 + .024 * np.clip((.09 - v[:, 2]) / .12, 0, 1)); hw = S(yb - .026 - .040 * S(.06, -.02, v[:, 2]), yb + .004 + .022 * S(.06, -.02, v[:, 2]), v[:, 1]) * (abs(v[:, 0]) < .12); W *= (1 - hw)[:, None]; W[:, iH] += hw; W[nb:] = 0;      # (the jaw belongs to the skull)
+empty = W[:nb].sum(1) < 1e-4; print('corners without a bone', empty.sum())
+names = [str(n) for n in names] + [B + 'MJaw', B + 'LEye', B + 'REye']; W = np.concatenate([W, np.zeros((len(v), 3))], 1); W[nb:, -2] = v[nb:, 0] > 0; W[nb:, -1] = v[nb:, 0] <= 0; jn = [n for n in J if not n.startswith('tip')]
 # one sheet: the body's islands on the left 94 %, a strip on the right for the eyes and the flat patches
 uv = d['uv'].copy(); uv[..., 0] *= .94; c = {s: J[f'{B}{s}Eye'] for s in 'LR'}; et = f[eyeT]; ev = v[et]; cc = np.where(ev[:, :1, :1] > 0, c['L'], c['R']); rel = (ev - cc) / .0135; uv[eyeT] = np.stack([.971 + rel[..., 0] * .020, .90 + rel[..., 1] * .040 * (rel[..., 2] > -2)], -1)
 np.savez_compressed(sys.argv[2], v=v, f=f, uv=uv, mat=np.zeros(len(f), int), w=W.astype(np.float32), names=np.array(names), jn=np.array(jn), j=np.array([J[n] for n in jn]), jp=np.array([par[n] for n in jn]), eye=eyeT)

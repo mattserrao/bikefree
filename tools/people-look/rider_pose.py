@@ -82,7 +82,7 @@ def seat(b, pitch=PITCH, curl=((.55, .75, .5), (.85, .95, .6), (.95, 1.0, .6), (
         x1 = np.array([1., 0, 0]); R[t] = rotTo(b.j[c] - b.j[t], x1, P[c] - P[t], x1); R[c] = rotTo(b.j[f] - b.j[c], x1, P[f] - P[c], x1); fd = RJ['TOE' + s] - RJ['ANKLE' + s]; R[f] = rotTo([0, -.33, .94], x1, fd, x1); R[o] = R[f]; P[o] = P[f] + R[f] @ (b.j[o] - b.j[f])
     for k in b.j:
         if k in R: continue
-        r = B + 'Head'; R[k] = R[r]; P[k] = P[r] + R[r] @ (b.j[k] - b.j[r])      # (the face)
+        r = B + 'Head'; R[k] = R[r] @ (rotAxis([1, 0, 0], -.24) if k.endswith('Eye') else np.eye(3)); P[k] = P[r] + R[r] @ (b.j[k] - b.j[r])      # (the face)
     # the forearm turns along its length, not at the wrist
     v = b.v; n = b.normals(); V, N = skin(v, n, b.w, b.names, R, b.j, P, mix)
     for s in 'LR':

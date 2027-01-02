@@ -43,7 +43,7 @@ def build(kind, src, tex, out, W=2048, levels=(None, 1700, 620)):
     names, mats = bake(ps); A = {}; tris = []; Hd = dict(kind='fan', tex=out, bones=len(ps.bones), frames=FR, clips=names, levels=[])
     for L, n in enumerate(levels):
         m = M if n is None else decimate({k: M[k] for k in ('v', 'f', 'c_uv', 'a_w', 'a_acc')}, n); a2 = acc if L < 2 else [a for a in acc if a['a_acc'][0, 0] == 1]; a2 = [a if L == 0 else decimate(a, max(24, int(len(a['f']) * (.45 if L == 1 else .2)))) for a in a2]; m = join([{k: m[k] for k in ('v', 'f', 'c_uv', 'a_w', 'a_acc')}] + a2); nn = normals(m['v'], m['f'])
-        occ = occlusion(m['v'], nn, m['f'], 28, .4); vi, tu, f = weld(m, None); si, sw = top4(m['a_w'][vi]); tris.append(len(f)); Hd['levels'].append(len(f))
+        bare = m['f'][(np.round(m['a_acc'][m['f'], 0]) == 0).all(1)]; occ = occlusion(m['v'], nn, bare, 28, .4); vi, tu, f = weld(m, None); si, sw = top4(m['a_w'][vi]); tris.append(len(f)); Hd['levels'].append(len(f))
         A.update({f'pos{L}': np.round(m['v'][vi] * 8000).astype(np.int16), f'nrm{L}': np.concatenate([np.round(nn[vi] * 127).astype(np.int8), np.zeros((len(vi), 1), np.int8)], 1), f'uv{L}': np.round(tu * 65535).astype(np.uint16), f'si{L}': si, f'sw{L}': sw, f'misc{L}': np.stack([np.round((.4 + .6 * occ[vi]) * 255).astype(np.uint8), np.round(m['a_acc'][vi, 0]).astype(np.uint8)], 1), f'idx{L}': f.astype(np.uint16)})
     A['anim'] = np.concatenate([mats.reshape(len(mats), -1)]).astype(np.float32); pack(f'{d}/{out}.bin', Hd, A); print('fan levels', tris, 'bones', len(ps.bones)); return M, ps, mats
 
