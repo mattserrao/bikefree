@@ -86,3 +86,14 @@ async function openShared() {
   } catch (err) { toast(`Could not open the shared route: ${err.message}`); log('app', `Shared route ${id}: ${err.message}`, 'error'); }
 }
 if (linkId() && shareOn()) setTimeout(openShared, 1500);
+
+// ---- the map's credit on the ride screen: a built route opens with it for its first seconds (and the pause screen carries the full credits, js/app/hud.js) ----
+document.addEventListener('bf:ride-open', () => {
+  const r = session.mode === 'route' ? session.route : null; document.getElementById('rideCredit')?.remove();
+  if (!String(r?.sceneUrl || '').startsWith('compiled:')) return;
+  const el = document.createElement('div'); el.id = 'rideCredit'; el.textContent = CREDIT;
+  el.style.cssText = 'position:absolute;left:12px;bottom:10px;z-index:5;font-size:11px;color:#fff;opacity:.85;text-shadow:0 1px 2px #000;pointer-events:none;transition:opacity 1.5s';
+  $('rideScreen').appendChild(el);
+  // (its twelve seconds start when the world is on screen, not while it loads)
+  const t = setInterval(() => { if (!el.isConnected) { clearInterval(t); return; } if (!$('loadScreen').hidden) return; clearInterval(t); setTimeout(() => { el.style.opacity = '0'; }, 12000); setTimeout(() => el.remove(), 14000); }, 500);
+});
