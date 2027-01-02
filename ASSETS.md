@@ -12186,10 +12186,10 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 | models/nippon/sakura-bloom.webp | 161 | js/world/toolbox/vegetation/sakura-grove.js |
 | models/nippon/tokyo-street.webp | 104 | js/engine/world.js, js/world/stylized-terrain.js, js/world/toolbox/city/tokyo-street.js, js/world/toolbox/effects/lamp-rise.js, js/world/toolbox/landscape/park-grounds.js, js/world/toolbox/life/street-people.js |
 | models/nyc/skyline.webp | 617 | centralpark, chicago, js/ride-photo.js, js/world/graph-world.js, js/world/rider-emotes.js, js/world/stylized-terrain.js |
-| models/pacer-atlas.png | 550 | — |
+| models/pacer-atlas.png | 1020 | — |
 | models/people/wardrobe-m.webp | 22 | js/world/toolbox/life/figures/wardrobe.js |
 | models/people/wardrobe-n.webp | 1341 | js/app/route-ahead.js, js/world/toolbox/life/figures/wardrobe.js |
-| models/rider-atlas.png | 606 | — |
+| models/rider-atlas.png | 1149 | — |
 | models/rocks/rock-bedded.webp | 56 | — |
 | models/rocks/rock-gneiss.webp | 55 | — |
 | models/rocks/rock-granite.webp | 82 | — |

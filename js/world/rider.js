@@ -389,9 +389,10 @@ function riderMaterial(map, kit = null, share = null) {
           float wD = (1. - smoothstep(.1, .16, mx)) * (1. - smoothstep(.05, .1, ch));        // the black
           float p = floor(vPart + .5);
           // ([rider body, 13 Dec] owner: skin tone — the atlas's skin (#d6a07c: chroma ≈ .35, warm) on the arms, head and legs)
-          float wK = smoothstep(.18, .24, ch) * (1. - smoothstep(.44, .5, ch)) * smoothstep(.42, .5, mx) * step(c.b, c.g) * step(c.g, c.r), wS = uSk.w * wK
+          float wK = smoothstep(.18, .24, ch) * (1. - smoothstep(.52, .58, ch)) * smoothstep(.36, .44, mx) * step(c.b, c.g) * step(c.g, c.r), wS = uSk.w * wK
                    * (p == 4. || p == 5. || p == 7. || p == 8. ? 1. : 0.);
-          if (wS > 0.) lin = mix(lin, bfTo(lin, bfToLin(vec3(.84, .627, .486)), uSk.rgb), wS);
+          // ([riders and fans, second round] each channel by its own share of the atlas's skin, not by lightness alone: the face is painted now (lips, cheeks, the shade round the eyes), and a lip stays a lip on any skin)
+          if (wS > 0.) lin = mix(lin, uSk.rgb * clamp(lin / max(bfToLin(vec3(.84, .627, .486)), vec3(1e-4)), vec3(.40), vec3(1.6)), wS);
           if (bfLoose > .5) return bfCotton(p);      // ([philadelphia] cloth down to the wrists and the ankles)
           vec3 O = bfToLin(vec3(.98, .47, .11)), N = bfToLin(vec3(.12, .16, .27)), D = bfToLin(vec3(.07, .075, .08));
           vec3 o = lin;
@@ -475,7 +476,7 @@ function riderMaterial(map, kit = null, share = null) {
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(.6, .28, smoothstep(.1, .6, vShade.y));' + SEAT_GLSL.rough)   // ([vivid] the fabric satin, not matte: Zwift kit catches the light)
       .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n' + SEAT_GLSL.dull + '\n#ifdef USE_CLEARCOAT\nmaterial.clearcoat *= smoothstep(.55, .8, vShade.y);\n#endif');
   };
-  m.customProgramCacheKey = () => 'bf-rider-19';
+  m.customProgramCacheKey = () => 'bf-rider-20';
   return m;
 }
 

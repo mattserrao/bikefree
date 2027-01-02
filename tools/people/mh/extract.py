@@ -35,6 +35,20 @@ for s in ('male', 'female'):
     # build: more or less muscle, more or less weight, on the young ones
     for m in ('maxmuscle-averageweight', 'minmuscle-averageweight', 'averagemuscle-minweight', 'averagemuscle-maxweight'):
         i, x = target(f'universal-{s}-young-{m}'); k = m.replace('muscle', '').replace('weight', '').replace('average', 'avg'); out[f't_{s}-{k}_i'] = i; out[f't_{s}-{k}_d'] = x.astype(np.float16)
+# [second round] the face made friendlier and clearer to read from a saddle away (owner's reference, 1 Jan 2027: large clear eyes, full lips, soft cheeks): MakeHuman's own
+# detail targets (CC0 with the rest), kept as 't_x-<name>'. git -C makehuman sparse-checkout add makehuman/data/targets/{eyes,mouth,head,cheek,chin,nose,eyebrows,expression}
+def detail(paths):
+    d = np.zeros_like(V)
+    for q in paths:
+        for l in open(f'{MH}/targets/{q}.target'):
+            if l.startswith('#') or not l.strip(): continue
+            t = l.split(); d[int(t[0])] += [float(x) for x in t[1:4]]
+    i = np.nonzero(np.abs(d).max(1) > 1e-5)[0].astype(np.int32); return i, d[i].astype(np.float16)
+LR = lambda f: [f.format(s) for s in 'lr']
+for name, paths in {'eye-big': LR('eyes/{}-eye-scale-incr'), 'eye-open': LR('eyes/{}-eye-height2-incr'), 'eye-nobag': LR('eyes/{}-eye-bag-decr'), 'lips-full': ['mouth/mouth-lowerlip-volume-incr', 'mouth/mouth-upperlip-volume-incr'], 'mouth-up': ['mouth/mouth-angles-up'],
+                    'smile': ['expression/units/caucasian/mouth-corner-puller'], 'cheek-full': LR('cheek/{}-cheek-volume-incr'), 'young': ['head/head-age-decr'], 'oval': ['head/head-oval'], 'round': ['head/head-round'], 'jaw-soft': ['chin/chin-bones-decr'], 'brow-up': ['expression/units/caucasian/eyebrows-left-up', 'expression/units/caucasian/eyebrows-right-up']}.items():
+    if all(os.path.exists(f'{MH}/targets/{q}.target') for q in paths): out[f't_x-{name}_i'], out[f't_x-{name}_d'] = detail(paths)
+    else: print('missing', name, [q for q in paths if not os.path.exists(f'{MH}/targets/{q}.target')])
 sk = json.load(open(f'{MH}/rigs/default.mhskel')); W = json.load(open(f'{MH}/rigs/default_weights.mhw'))['weights']; B = sk['bones']
 # the joints we steer by: name → the corners whose middle it is
 JOINTS = {'hipC': B['spine05']['head'], 's1': B['spine04']['head'], 's2': B['spine03']['head'], 's3': B['spine02']['head'], 's4': B['spine01']['head'], 'neck': B['neck01']['head'], 'n2': B['neck02']['head'], 'n3': B['neck03']['head'], 'skull': B['head']['head'], 'top': B['head']['tail']}

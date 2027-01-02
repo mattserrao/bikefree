@@ -12,8 +12,11 @@ import numpy as np
 from mh_body import Body, aim, blend, at, pinned, unit, PARTS
 
 X = np.array([1., 0, 0])
-MAN = {'male-young': 1, 'male-max-avg': .30, 'male-avg-min': .30}          # a racing cyclist: lean, some muscle
-WOMAN = {'female-young': .85, 'male-young': .15, 'female-max-avg': .30, 'female-avg-min': .40}      # (a racing cyclist too: leaner than MakeHuman's young woman)
+# [second round] (owner's reference for the cyclists, 1 Jan 2027) every face a little stylised, so it reads from a saddle away: larger, more open eyes, fuller lips with the
+# corners up, soft cheeks and jaw, a touch younger. MakeHuman's own detail targets (tools/people/mh/extract.py 'x-…').
+STYLE = {'x-eye-big': .85, 'x-eye-open': .45, 'x-eye-nobag': .6, 'x-lips-full': .45, 'x-mouth-up': .55, 'x-smile': .18, 'x-cheek-full': .30, 'x-young': .40, 'x-jaw-soft': .25}
+MAN = {'male-young': 1, 'male-max-avg': .30, 'male-avg-min': .30, **STYLE}          # a racing cyclist: lean, some muscle
+WOMAN = {'female-young': .85, 'male-young': .15, 'female-max-avg': .30, 'female-avg-min': .40, **STYLE, 'x-lips-full': .65}      # (a racing cyclist too: leaner than MakeHuman's young woman)
 # builds, on top of either: slim (less muscle, less weight), strong (more muscle, a little more weight)
 BUILD = {'slim': {'{s}-min-avg': .45, '{s}-avg-min': .40}, 'strong': {'{s}-max-avg': .60, '{s}-avg-max': .12}}
 def with_build(shape, sex, build):

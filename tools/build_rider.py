@@ -1255,25 +1255,45 @@ def paint_shin(U, Vv, k):
 
 
 def paint_head(U, Vv, k):
-    """[riders and fans] The head in its own frame: skin; the hair cropped short under the helmet, down to the ears' tops and the nape; brows; lips a shade deeper. Hair and brows in
-    the key colour the app turns into the rider's own."""
-    a = ((U + .5) % 1 - .5) * 2 * math.pi; aa = np.abs(a)
-    c = fill(U.shape, SWATCH['skin']) * noise(U.shape, 0.03, 5)[..., None]
+    """[riders and fans] The head in its own frame: skin; the hair cropped short under the helmet, down to the ears' tops and the nape; brows; lips. Hair and brows in the key colour
+    the app turns into the rider's own.
+    [second round, 1 Jan 2027] (owner's reference for the cyclists: a painted face, not one flat tone) colour in the cheeks, the nose and the ears, shade round the eyes and under
+    the lower lip, a lash line on the upper lid, fuller brows with a taper, lips in two tones. Every tone stays a skin tone (red over green over blue), so the app's skin slot
+    still recolours all of it and keeps the shading."""
+    a = ((U + .5) % 1 - .5) * 2 * math.pi; aa = np.abs(a); g = lambda x, y, sx, sy: np.exp(-(x / sx) ** 2 - (y / sy) ** 2)
+    c = fill(U.shape, SWATCH['skin']) * noise(U.shape, 0.02, 5)[..., None]
+    ev = FACE['eyeR'][1]; ea = abs(FACE['eyeR'][0]); ma, mv = FACE['mouth']; w = abs(FACE['mouthW']) * 1.02; mid = mv + .011; v0, v1 = mid - .014, mid + .019      # (the lips by where the mouth is seen to lie, measured with painted lines (BF_CAL=1): 'lipV' lay on the upper lip, and no lip was ever tinted)
+    warm = np.array([1.06, .90, .86]); cool = np.array([.80, .72, .70])
+    c = mix(c, c * warm, .55 * g(aa - ea * 1.55, Vv - (ev + .075), .30, .050))                       # the cheeks
+    c = mix(c, c * warm, .45 * g(a, Vv - (ev + .066), .10, .022))                                     # the nose's tip
+    c = mix(c, c * warm, .50 * band(aa, 1.25, 1.95, .12) * band(Vv, ev - .03, ev + .09, .03))          # the ears
+    c = mix(c, c * cool, .34 * g(aa - ea, Vv - (ev - .012), .17, .030))                               # the sockets: the eyes sit in a little shade
+    c = mix(c, c * cool, .30 * g(a, Vv - (mv + .045), w * .7, .010))                                   # under the lower lip
+    c = mix(c, c * np.array([1.05, 1.03, 1.0]), .5 * g(a, Vv - (ev - .075), .45, .030))                # the brow's light
     line = np.interp(aa, [0, .55, 1.00, 1.30, 1.55, 1.85, 2.30, math.pi], [.235, .25, .37, .455, .47, .56, .66, .70])      # (where the hair ends, by the angle round from the nose)
     hair = band(Vv, -1, line, 0.012) * (.82 + .18 * noise(U.shape, 0.6, 9))
-    for s in ('eyeR', 'eyeL'):
-        ea, ev = FACE[s]; x = (a - ea) * (1 if ea > 0 else -1); arch = ev - .062 - .010 * np.cos(np.clip(x / .30, -1, 1) * math.pi / 2) + .006 * np.clip(x / .3, 0, 1)
-        hair = np.maximum(hair, band(x, -.20, .33, .03) * band(Vv, arch - .0085 * (1 - .4 * np.clip(x / .33, 0, 1)), arch + .0085 * (1 - .4 * np.clip(x / .33, 0, 1)), .004) * .92)
-    ma, mv = FACE['mouth']; w = abs(FACE['mouthW']) * 1.02; v0, v1 = FACE['lipV']
-    lips = np.clip(1 - (a / w) ** 2, 0, 1) ** .6 * band(Vv, v0, v1, .006)
-    c = mix(c, c * np.array([.88, .70, .68]), lips * .7)
+    dark = np.zeros(U.shape)
+    for s_ in ('eyeR', 'eyeL'):
+        e0, e1 = FACE[s_]; x = (a - e0) * (1 if e0 > 0 else -1); t = np.clip(x / .33, -1, 1)
+        arch = e1 - .058 - .012 * np.cos(t * math.pi / 2) + .008 * np.clip(t, 0, 1); th = .0125 * (1 - .55 * np.clip(t, 0, 1) ** 2) * (1 - .25 * np.clip(-t, 0, 1))      # (thick over the eye, tapering out)
+        hair = np.maximum(hair, band(x, -.22, .36, .012) * band(Vv, arch - th, arch + th, .0016))      # (a hard edge: where the key colour is half mixed with skin the app leaves a violet rim)
+        lid = e1 - .0165 * np.cos(np.clip(x / .175, -1, 1) * math.pi / 2) - .002
+        dark = np.maximum(dark, band(x, -.17, .19, .02) * band(Vv, lid - .0040, lid + .0030, .003) * .85)      # the lash line
+    lips = np.clip(1 - (a / (w * .80)) ** 2, 0, 1) ** .8 * band(Vv, v0 + .004 * (a / (w * .8)) ** 2, v1 - .010 * (a / (w * .8)) ** 2, .004)      # (narrowing to the corners)
+    c = mix(c, c * np.array([.86, .60, .60]), lips * .95); c = mix(c, c * np.array([.86, .80, .80]), lips * band(Vv, v0, mid, .004) * .55)      # (the upper lip a shade deeper)
+    c = mix(c, c * .55, np.clip(1 - (a / (w * .92)) ** 2, 0, 1) ** .5 * band(Vv, mid - .0022, mid + .0022, .002) * .8)      # (the line between them)
+    c = mix(c, c * np.array([.34, .26, .24]), dark)
+    if os.environ.get('BF_CAL'):
+        for vv, col in ((.70, '#ff0000'), (.75, '#00ff00'), (.80, '#0000ff'), (.85, '#ffff00'), (.90, '#ff00ff')): c = mix(c, hexrgb(col), band(Vv, vv - .002, vv + .002, .001) * band(aa, -1, .5, .01))
     return mix(c, hexrgb(HAIR_KEY), np.clip(hair, 0, 1))
 
 
 def paint_eye(U, Vv, k):
-    r = np.hypot(U - .5, Vv - .5) * 2; c = fill(U.shape, '#e9e5dd') * (1 - .25 * np.clip((.5 - Vv) * 2.2, 0, 1))[..., None]      # (the white, shaded under the upper lid)
-    c = mix(c, hexrgb('#5a3b22'), band(r, -1, .50, .03)); c = mix(c, hexrgb('#2b1a10'), band(r, .42, .52, .03) * .8); c = mix(c, hexrgb('#0b0a0a'), band(r, -1, .20, .03))
-    return mix(c, hexrgb('#ffffff'), band(np.hypot(U - .43, Vv - .42) * 2, -1, .06, .03) * .85)
+    """[second round] the eye: a clear white, a warm iris that is lighter toward the pupil's lower edge, a dark ring round it, a pupil and a light in it."""
+    r = np.hypot(U - .5, Vv - .5) * 2; c = fill(U.shape, '#f1eee8') * (1 - .22 * np.clip((.5 - Vv) * 2.2, 0, 1))[..., None]      # (the white, shaded under the upper lid)
+    iris = mix(fill(U.shape, '#6b4424'), hexrgb('#a9743a'), np.clip((Vv - .42) * 4, 0, 1) * band(r, .16, .36, .06))
+    c = mix(c, iris, band(r, -1, .40, .03)); c = mix(c, hexrgb('#24150c'), band(r, .34, .42, .03) * .85); c = mix(c, hexrgb('#0b0a0a'), band(r, -1, .17, .03))
+    return mix(c, hexrgb('#ffffff'), band(np.hypot(U - .42, Vv - .40) * 2, -1, .075, .03) * .9)
 
 
 def paint_helmet(U, Vv, k):
@@ -1667,7 +1687,7 @@ def export():
     with open(OUT, 'w') as f:
         json.dump(out, f, separators=(',', ':'))
     for kit, path in ATLAS_OUT.items():
-        paint_atlas(kit).quantize(256, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).save(path, optimize=True)
+        paint_atlas(kit).convert('RGB').save(path, optimize=True)      # ([second round] in full colour: at 256 colours the skin and the cloth could carry no shading)
     print('wrote', OUT, 'triangles', mesh['tris'], 'verts', nv, tri_by)
     export_morphs(os.path.join(ROOT, 'models', 'rider-morphs.json'))
     # [1.3.0] the bike's variants: each its own mesh on the same bones and atlas (AO among its pieces and the bike's others)
