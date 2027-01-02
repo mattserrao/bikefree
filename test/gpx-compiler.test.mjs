@@ -170,3 +170,12 @@ test('families: every family set exists, and a row for one kind of country serve
   assert.equal(at('KR', 'KR-47', 35.8, 129.2).row.id, 'chinakorea'); assert.equal(at('ID', 'ID-BA', -8.5, 115.3).row.id, 'seasia'); assert.equal(at('TR', 'TR-50', 38.6, 34.8, 1100).row.id, 'anatolia');
   assert.equal(at('FR', 'FR-PAC', 44.1, 5.2).level, 'own', 'a region with its own set is not moved');
 });
+
+test('race words: a neighbour\'s or a plain set speaks the country\'s language, never the donor\'s', async () => {
+  const { wordsOf } = await import('../js/compiler/scene.js');
+  assert.equal(wordsOf('DE').labels.finish, 'ZIEL'); assert.equal(wordsOf('MX').labels.start, 'SALIDA'); assert.equal(wordsOf('IN').labels.finish, 'FINISH'); assert.deepEqual(wordsOf('ID').flags, [['h', '#ce1126', '#f4f5f0']]);
+  assert.equal(wordsOf('US').tongue, 'en'); assert.equal(wordsOf('ZZ'), null);
+  for (const c of ['DE', 'PL', 'MX', 'TR', 'KR', 'ID', 'IN', 'US', 'NL', 'SE']) { const w = wordsOf(c); assert.match(w.labels.km, /\{n\}/, c); assert.ok(w.paintWords.length >= 4 && w.paintWords.every((x) => x.length <= 16), c); }
+  const fs = await import('node:fs'), dir = new URL('../tools/.cache/compiler/worlds/', import.meta.url);
+  if (fs.existsSync(new URL('udaipur.json', dir))) { const w = JSON.parse(fs.readFileSync(new URL('udaipur.json', dir), 'utf8')); assert.equal(w.scene.raceDay.labels.finish, 'FINISH', 'Rajasthan does not finish under the Moroccan donor\'s ARRIVÉE'); }
+});

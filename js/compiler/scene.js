@@ -31,6 +31,37 @@ export function findClimbs(ele) {
  * makeScene(base, ctx) → the scene (JSON; ground, places and far land are attached when it is handed to the engine)
  * base: a region row's file (js/compiler/regions/<row>.json) · ctx: { name, line, ele, survey, F, P, ground, pick: chooseRegion's answer, seed, dress: true, parts }
  */
+// Race-day words and flags by country, for a place whose houses come from a neighbour's set or the floor: the donor route's words are its own country's
+// (a Moroccan donor must not write ARRIVÉE over a finish in Rajasthan). A region with its own set keeps its donor's words, which are richer.
+const L = (finish, flamme, km, start, ...words) => ({ labels: { finish, flamme, km, start }, paintWords: words });
+const WORDS = {
+  en: L('FINISH', 'LAST KM', '{n} KM TO GO', 'START', 'GO GO GO!', 'YOU GOT THIS', 'DIG DEEP', 'ALMOST THERE', 'KEEP GOING', 'NICE ONE', 'UP UP UP'),
+  de: L('ZIEL', 'LETZTER KM', 'NOCH {n} KM', 'START', 'HOPP HOPP!', 'AUF GEHT’S', 'WEITER SO', 'GLEICH DA', 'SUPER!', 'QUÄL DICH', 'KETTE RECHTS'),
+  pl: L('META', 'OSTATNI KM', 'DO METY {n} KM', 'START', 'DAWAJ!', 'DALEJ DALEJ', 'BRAWO', 'JESZCZE TROCHĘ', 'DASZ RADĘ', 'GAZU!'),
+  es: L('META', 'ÚLTIMO KM', '{n} KM A META', 'SALIDA', '¡VAMOS!', '¡DALE!', 'FUERZA', '¡ARRIBA!', 'SÍ SE PUEDE', '¡ÓRALE!', 'YA FALTA POCO'),
+  tr: L('FİNİŞ', 'SON KM', 'SON {n} KM', 'START', 'HAYDİ!', 'BASTIR', 'HADİ HADİ', 'AZ KALDI', 'BRAVO', 'DEVAM'),
+  ko: L('FINISH', 'LAST KM', '{n} KM', 'START', '화이팅!', '힘내라', '가자 가자', '조금만 더', '파이팅', '달려라'),
+  zh: L('终点', '最后一公里', '还有 {n} 公里', '起点', '加油!', '加油加油', '坚持住', '快到了', '冲啊'),
+  ja: L('FINISH', 'LAST KM', 'あと {n} KM', 'START', 'がんばれ!', 'ファイト', 'もう少し', 'いけいけ'),
+  id: L('FINIS', 'KM TERAKHIR', '{n} KM LAGI', 'START', 'AYO AYO!', 'SEMANGAT', 'TERUS!', 'SEDIKIT LAGI', 'HEBAT', 'GAS!'),
+  th: L('FINISH', 'LAST KM', '{n} KM', 'START', 'สู้ ๆ!', 'ไปเลย', 'อีกนิดเดียว', 'GO GO GO'),
+  hi: L('FINISH', 'LAST KM', '{n} KM TO GO', 'START', 'CHALO CHALO!', 'SHABASH', 'AUR TEZ', 'BAS THODA AUR', 'GO GO GO', 'JEETEGA'),
+  fr: L('ARRIVÉE', 'FLAMME ROUGE', 'ARRIVÉE {n} KM', 'DÉPART', 'ALLEZ !', 'ALLEZ ALLEZ', 'COURAGE', 'HOP HOP HOP', 'VAS-Y !', 'À FOND'),
+  it: L('ARRIVO', 'ULTIMO KM', '{n} KM', 'PARTENZA', 'FORZA!', 'DAI DAI DAI', 'VAI VAI', 'GRINTA', 'BRAVO', 'TIENI DURO'),
+  pt: L('META', 'ÚLTIMO KM', 'FALTAM {n} KM', 'PARTIDA', 'FORÇA!', 'VAI VAI', 'BORA!', 'FALTA POUCO', 'BOA!'),
+  nl: L('FINISH', 'LAATSTE KM', 'NOG {n} KM', 'START', 'HUP HUP!', 'KOM OP', 'ZET ’M OP', 'BIJNA', 'DOORGAAN', 'KOPPIE ERBIJ'),
+  sv: L('MÅL', 'SISTA KM', '{n} KM KVAR', 'START', 'HEJA HEJA!', 'KOM IGEN', 'KÄMPA', 'SNART FRAMME', 'BRA JOBBAT'),
+};
+const TONGUE = { de: 'DE AT CH LI', pl: 'PL', es: 'ES MX GT HN SV NI CR PA CO PE BO EC VE AR CL UY PY CU DO', tr: 'TR', ko: 'KR', zh: 'CN TW HK', ja: 'JP', id: 'ID MY', th: 'TH', hi: 'IN', fr: 'FR BE MC MA DZ TN', it: 'IT SM', pt: 'PT BR', nl: 'NL', sv: 'SE NO DK FI' };
+const STRIPES = { DE: ['h', '#000000', '#dd0000', '#ffce00'], PL: ['h', '#f4f5f0', '#dc143c'], ID: ['h', '#ce1126', '#f4f5f0'], IN: ['h', '#ff9933', '#f4f5f0', '#138808'], MX: ['v', '#006847', '#f4f5f0', '#ce1126'], NL: ['h', '#ae1c28', '#f4f5f0', '#21468b'], AT: ['h', '#ed2939', '#f4f5f0', '#ed2939'],
+  TH: ['h', '#a51931', '#f4f5f0', '#2d2a4a', '#f4f5f0', '#a51931'], TR: ['h', '#e30a17'], CN: ['h', '#de2910'], IE: ['v', '#169b62', '#f4f5f0', '#ff883e'], IT: ['v', '#009246', '#f4f5f0', '#ce2b37'], FR: ['v', '#22408c', '#f4f5f0', '#c8283a'], ES: ['h', '#aa151b', '#f1bf00', '#aa151b'], CO: ['h', '#fcd116', '#fcd116', '#003893', '#ce1126'], HU: ['h', '#ce2939', '#f4f5f0', '#477050'], CZ: ['h', '#f4f5f0', '#d7141a'], RO: ['v', '#002b7f', '#fcd116', '#ce1126'], US: ['us'] };
+const pick_ = (o, keys) => Object.fromEntries(keys.filter((k) => o[k] !== undefined).map((k) => [k, o[k]]));
+/** race words and flags for a country, or null where the table has neither (the donor's stand) */
+export function wordsOf(country) {
+  const t = Object.entries(TONGUE).find(([, c]) => c.split(' ').includes(country))?.[0] || (/^(US|GB|IE|AU|NZ|CA|ZA|KE|SG|PH)$/.test(country) ? 'en' : null);
+  return t || STRIPES[country] ? { ...(WORDS[t] || WORDS.en), flags: STRIPES[country] ? [STRIPES[country]] : [], tongue: t || 'en' } : null;
+}
+
 export function makeScene(base, ctx) {
   const { name, line, ele, survey: S, F, P, ground, pick, seed = 1, dress = true } = ctx, n = line.length, END = (n - 1) * 10, country = F.admin.country || '', km = END / 1000;
   const names = F.admin.names || [], countryName = names.find((x) => x[0] === 2)?.[1] || '', stateName = names.find((x) => x[0] === 4)?.[1] || names.find((x) => x[0] === 3)?.[1] || '';
@@ -72,7 +103,8 @@ export function makeScene(base, ctx) {
     engine: { ...base.engine, cardsM: base.engine.cardsM ?? 800 },
     compiled: { worldV: WORLD_V, region: pick.row?.id || null, level: pick.level, family: pick.family || null, biome: pick.biome, credit: 'Map data © OpenStreetMap contributors (ODbL). Heights: AWS Terrain Tiles.' },
   });
-  if (sc.homes) sc.homes = { ...sc.homes, map: true, seed: seed % 1000 };
+  // (dropM: a building of the map that no model of the set fits is left out near the road, where its plain block would show; far off it stays and fills the town)
+  if (sc.homes) sc.homes = { ...sc.homes, map: true, dropM: 55, seed: seed % 1000 };
   // ---- the everyday parts, each from the map's own tags (and only where the toolbox has the part: ctx.parts)
   const parts = ctx.parts || {}, LEFT = /^(GB|IE|IM|JP|AU|NZ|IN|PK|LK|BD|NP|ZA|KE|TZ|UG|NA|BW|TH|ID|MY|SG|HK|CY|MT|JM)$/.test(country), widthAt = (s) => (zones.find((z) => s >= z.fromM && s <= z.toM)?.pavedM ?? 6);
   const runs = (test, minM, joinM = 0) => { const out = []; for (let i = 0; i < n; i++) { if (!test(S.tags[i], i)) continue; let j = i; while (j + 1 < n && test(S.tags[j + 1], j + 1)) j++; const last = out[out.length - 1]; if (last && i * 10 - last[1] <= joinM) last[1] = j * 10 + 10; else out.push([i * 10, Math.min(END, j * 10 + 10)]); i = j; } return out.filter(([a, b]) => b - a >= minM); };
@@ -123,7 +155,8 @@ export function makeScene(base, ctx) {
   for (const p of F.points.filter((q) => q.tags.mountain_pass === 'yes' && q.tags.name)) { let best = Infinity, at = 0; for (let i = 0; i < n; i += 3) { const d = hv([p.lat, p.lon], line[i]); if (d < best) { best = d; at = i; } } if (best > 200) continue; const c = climbs.find((q) => Math.abs(q.toM - at * 10) < 800); if (c) c.name = p.tags.name; sc.boards.push({ atM: Math.max(60, Math.min(END - 40, at * 10)), kind: 'col', ...style, title: p.tags.name, alt: Math.round(parseFloat(p.tags.ele) || ele[at]), lines: [], side: 'left', front: true }); }
   sc.verge.markers.climbs = climbs.map((c, i) => ({ name: c.name || (sc.compiled.towns.find((t) => Math.abs(t.atM - c.toM) < 1500)?.name) || `Climb ${i + 1}`, fromM: c.fromM, toM: c.toM }));
   // race day: small crowds at the start, the finish and the tops of climbs; barriers, arches and km-to-go boards
-  const FIN = END - 60, R = base.race || {}, crowd = [[0, 164, .5, 2, .85, 'Start'], ...climbs.filter((c) => c.toM > 600 && c.toM < END - 900).map((c, i) => [c.toM - 130, c.toM + 34, .4, 2, .88, sc.verge.markers.climbs[climbs.indexOf(c)]?.name || `Top ${i + 1}`]), [Math.max(170, END - 280), END, 1.1, 3, .96, 'Finish']];
+  // (a neighbour's or a plain set: the country's own words and flag, or plain English with no flag, never the donor country's)
+  const FIN = END - 60, R = pick.level === 'own' ? base.race || {} : { ...pick_(base.race || {}, ['fanShirts', 'hats', 'trousers']), ...(wordsOf(country) || { ...WORDS.en, flags: [] }) }, crowd = [[0, 164, .5, 2, .85, 'Start'], ...climbs.filter((c) => c.toM > 600 && c.toM < END - 900).map((c, i) => [c.toM - 130, c.toM + 34, .4, 2, .88, sc.verge.markers.climbs[climbs.indexOf(c)]?.name || `Top ${i + 1}`]), [Math.max(170, END - 280), END, 1.1, 3, .96, 'Finish']];
   sc.raceDay = { crowd: crowd.map(([a, b, perM, rows, cheer, nm]) => ({ fromM: Math.round(a), toM: Math.round(b), perM, rows, flags: .1, orange: .12, cheer, name: nm, bankM: 1 })), noCrowd: [], barriers: [{ fromM: 0, toM: Math.min(260, END / 4) }, { fromM: Math.max(END / 2, FIN - 500), toM: END }],
     kom: climbs.filter((c) => c.toM < END - 500).map((c) => ({ atM: c.toM, title: sc.verge.markers.climbs[climbs.indexOf(c)].name })), startM: 30, kmToGo: [10, 5, 4, 3, 2].filter((k) => k * 1000 < END - 500), flammeRouge: END > 2500, finishM: FIN, helicopter: false,
     labels: R.labels || { finish: 'FINISH', flamme: 'LAST KM', km: '{n} KM TO GO', start: 'START' }, flags: R.flags || [], spray: true, paintSeed: seed, paintInks: ['#f4f2ea', '#f4f2ea', '#f2c418', '#f4f2ea'], paintLogos: ['heart', 'star', 'bike', 'hearts'], paintClean: true,
