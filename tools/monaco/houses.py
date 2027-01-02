@@ -32,7 +32,13 @@ def belle(W, D, seed, floors=4, cols=5, hs=(4.6, 3.6), roof='mansard', bal=(1, 4
             if not far: m.box(0, y - .1, -.05, W + .06, .14, .14, STONE)
         if bay:      # a rounded corner tower of windows in the middle
             r = W / cols * .52
-            for k in range(1, floors): y = hs[0] + hs[1] * k; m.lathe(0, y, .25, [(r, 0), (r, hs[1])], 8, CREAM); [m.F(q - .3, q + .3, y + .5, y + hs[1] * .8, -r + .16, GLOWW if g else '#46565f', g, 0 if g else .4) for q, g in ((-.4, lit(m)), (.4, lit(m)))]
+            for k in range(1, floors):      # [monaco 3] the wall's own colour, three tall windows round it on every floor, a band of stone between the floors
+                y = hs[0] + hs[1] * k; m.paint(lambda y=y: m.lathe(0, y, .25, [(r, 0), (r, hs[1])], 6 if far else 14, '#ffffff')); m.lathe(0, y - .1, .25, [(r, 0), (r + .12, .05), (r + .12, .22), (r, .28)], 6 if far else 14, STONE)
+                for a in (-52, 0, 52):
+                    g = lit(m); t = math.radians(a); u = np.array((math.cos(t), 0, math.sin(t))); o = np.array((math.sin(t) * r, 0, .25 - math.cos(t) * r)); e = np.array((math.sin(t), 0, -math.cos(t))); q = lambda w, h0, h1, d, c, gl=0, sh=0: m.quad(*[tuple(o + u * (s * w) + e * d + np.array((0, y + h, 0))) for s, h in ((-1, h0), (1, h0), (1, h1), (-1, h1))], c, gl, sh, both=True)
+                    q(.46, .35, hs[1] * .84, .05, STONE); q(.36, .45, hs[1] * .8, .08, GLOWW if g else '#46565f', g, 0 if g else .4)
+                    if not far: q(.03, .45, hs[1] * .8, .10, STONE)
+            m.lathe(0, hs[0] + hs[1] - 1.1, .25, [(.1, 0), (r * .55, .35), (r * .9, .8), (r, 1.1)], 6 if far else 14, STONE)
             m.lathe(0, hs[0] + hs[1] * floors, .25, [(r + .2, 0), (r + .2, .3), (r * .9, r * .8), (r * .4, r * 1.4), (.05, r * 1.75)], 6 if far else 12, SLATE if roof == 'mansard' else COPPER, 0, .2)
         cornice_(m, W, D, H - .1)
         n = max(2, round(D / 4)); bn = max(2, round(W / 4.2))

@@ -50,7 +50,7 @@ def panels(W):
         while k < K:
             r = k
             while r < K and r not in used[sd] and not W.in_tunnel(r * 3 - 3) and not W.in_tunnel(r * 3 + 6): r += 1
-            if r - k >= 5: L = 9 if r - k >= 7 else 6; hang((k + 1) * 3, L, sd, art.sponsor(k, 9) if L == 9 else art.POSTERS[k % 6](6)); n += 1; k += 1 + L // 3
+            if r - k >= 5: L = 9 if r - k >= 7 else 6; hang((k + 1) * 3, L, sd, art.sponsor(k, 9) if L == 9 else art.POSTERS[k % len(art.POSTERS)](6)); n += 1; k += 1 + L // 3
             else: k = max(r, k) + 1
     print('  named panels', n)
 
@@ -61,7 +61,7 @@ def box(W, m, sd, seed): plant(f'gd_trough{seed % 3}', off(m, sd * (W.BAR + .16)
 def paint(W):
     """lines at both edges, the grid, crossings, black marks where the wheels brake"""
     H = W.HALF; white = '#dcd8cc'; y = .022; w = lambda a, b, d0, d1, col, **k: W.band('rd', a, b, d0, d1, k.pop('h', y), k.pop('h1', y), col, **k)
-    for sd in (-1, 1): w(2, END - 2, sd * (H - .42), sd * (H - .30), white, step=3.0)
+    # (the lines along both edges: road.py "inlay", in the asphalt itself [monaco 3])
     for i, m in enumerate(np.arange(END - 8, END - 96, -8.0)):      # the grid, two by two
         s = -1 if i % 2 else 1; a, b = (.7, 2.9) if s > 0 else (-2.9, -.7); w(m - .18, m, a, b, white, step=.18); [w(m - 1.7, m - .18, q, q + .14, white, step=1.52) for q in (a, b - .14)]
     for k in range(3):
@@ -97,6 +97,18 @@ def slopes(W):
         for i in range(6): t = i / 6 * 2 * math.pi; plant(f'gd_ribbon{(i + int(m)) % 4}', o + (r * .55) * np.array((math.cos(t), math.sin(t))), (math.cos(t + math.pi / 2), math.sin(t + math.pi / 2)), y + .12)
         n += 40
     print('  slopes and rounds', n)
+
+
+def courts(W):
+    """pale slabs over the dark ground before the chapel and under the Rock"""
+    n = 0; s = 2.5
+    for A in (rd.strip(DEVOTE - 40, DEVOTE + 34, -46, -6.9), rd.strip(2868, 3030, -48, -6.9).difference(land.ROCK.buffer(-2)), rd.strip(TUN1 + 2, 2086, -26, -6.9), rd.strip(1372, 1426, -26, -6.9)):
+        A = A.difference(ROAD.buffer(6.9)).difference(land.SEA.buffer(1)); x0, y0, x1, y1 = A.bounds
+        for x in np.arange(x0, x1, s):
+            for y in np.arange(y0, y1, s):
+                if not A.contains(Point(x + s / 2, y + s / 2)): continue
+                P = [(x, y), (x + s, y), (x + s, y + s), (x, y + s)]; h = [max(land.ground(*p) + .16, 3.43 if land.ground(*p) < 3.3 else 0) for p in P]; c = W.cell('gn', (x, y)); n += 1; c.look(W.UP, *[c.P(p, v) for p, v in zip(P, h)], '#cdbfa4', 0, .16)
+    print('  courts', n)
 
 
 def casino_gardens(W):
@@ -137,7 +149,7 @@ LAWN = ('#6d9446', '#77a04e')
 def frieze(W):
     """the tunnel's long wall: the sea by day, a race along the coast, the town, the sun going down; a line of light over it that turns from blue to coral to gold"""
     from . import art
-    a = 3 * math.ceil(TUN0 / 3) + 3; n = int((TUN1 - 4 - a) // 12); L = 6.0; k = 2.0; d = 5.96; G = lambda t: art.box(0, 0, L, 1.15); m = a
+    a = 3 * math.ceil(TUN0 / 3) + 6; n = int((TUN1 - 4 - a) // 12); L = 6.0; k = 2.0; d = 5.96; G = lambda t: art.box(0, 0, L, 1.15); m = a
     sea = lambda i: [(G(0), '#17405e'), *[(art.wave(L, .9 - .24 * j, .05, 5), c) for j, c in enumerate(('#1f5878', '#2a7492', '#3a93a8'))], *[s for q in range(3) for s in fish(.9 + 2 * q + .4 * (i % 2), .30 + .22 * ((q + i) % 3), .42, ('#f0b83a', '#f7f5f0', '#e0705a')[(q + i) % 3])], *(art.boat(4.6, .80, .30, '#f3e6c8', '#c8202c') if i % 3 == 1 else [])]
     race = lambda i: [(G(0), '#8fc4cf'), (art.disc(L * .5, .74, .26, 8), '#f7f5f0'), (art.Polygon([(0, 0), (0, .60), (1.1, .84), (2.2, .52), (3.4, .70), (4.7, .44), (6, .60), (6, 0)]), '#5f8f86'), (art.wave(L, .26, .02, 6), '#2f8fa8'), (art.box(0, 0, L, .12), '#24282c'), *[s for q in range(3) for s in art.rider(1.0 + 2 * q, .12, .58, ('#c8202c', '#f0b83a', '#f07a24', '#1e3354')[(q + i) % 4], '#24282c')]]
     town = lambda i: [(G(0), '#f2c9a0'), *[(art.box(.14 + .48 * j, .10, .14 + .48 * j + .40, .46 + .13 * ((j * 5 + i) % 4)), ('#e0705a', '#f3e6c8', '#e2a63c', '#d98a70', '#8fb8a8')[(j + i) % 5]) for j in range(12)], *[(art.Polygon([(.10 + .48 * j, y1), (.58 + .48 * j, y1), (.34 + .48 * j, y1 + .10)]), '#b85a3c') for j in range(12) for y1 in (.46 + .13 * ((j * 5 + i) % 4),) if (j + i) % 3], *[(art.box(.20 + .48 * j + .12 * q, y1, .20 + .48 * j + .12 * q + .055, y1 + .075), '#5a4a44' if (j + q) % 4 else '#f7e08a') for j in range(12) for q in range(3) for y1 in np.arange(.21, .40 + .13 * ((j * 5 + i) % 4), .13)], (art.wave(L, .13, .02, 6), '#2f8fa8'), *art.palm(1.5, .06, .70, '#7a4a30', '#1f4a3c'), *art.palm(4.6, .06, .62, '#7a4a30', '#1f4a3c')]
@@ -163,4 +175,4 @@ def _mix(K, t):
     return K[-1][1]
 
 
-def dress(W): panels(W); paint(W); garden(W); casino_gardens(W); slopes(W); frieze(W)
+def dress(W): panels(W); paint(W); garden(W); casino_gardens(W); slopes(W); courts(W); frieze(W)

@@ -4913,6 +4913,16 @@ Second route of the list. One session, no subagents. Scripts: `tools/london/` (g
 - **M4 Air, High, 1920 × 1080, before → after:** velodrome alone 6.1–6.8 → 6.1–6.7 ms, race of 14 9.6 → 7.7 ms; Paris at the crowd (km 3.8) standing 21.9 → 10.4 ms, ridden 12.5 → 13.1 ms (middle frame).
 - **Left:** people built into route scenery (market sellers, workers, boat crews) are still the old figures. Not checked: a real phone, motion by eye.
 
+## v1.200.0 — Monaco, third round *(branch `treat-monaco-3-test`, PR #449, 2 Jan 2027)*
+
+- Accepted by the owner on 2 Jan 2027, in two steps: the 17 actions of the audit of 1 Jan, then its weak points and the shared mirror fault. One session, no subagents. Own score 28/30 (the audit gave 23), from stills, before the second step.
+- **The place:** the Rock is a sculpted, floodlit cliff with ramparts and a much larger palace, and the Tabac camera turn looks at it; a speedboat races through the tunnel; divers at a raised pool; jets by day, searchlights by night; an open sea wall at Portier; a grand hotel at the Hairpin; a larger chapel without an arch before it; plaster, stone and evening sun on the fronts; furnished forecourts and moles.
+- **Yachts** made new (`tools/monaco/yachts.py`). **Road:** each quarter has its own asphalt tone, coloured line and painted name.
+- **Changed for every route:** the sea mirror's distance cut now works when `keep` names the group that holds the batch (`js/engine/sea-mirror.js`). Only Venice, Chicago and Monaco have a sea mirror. Venice also got a cut: 0.15–0.36 M triangles less at five places. No difference from main seen at three places each.
+- **New, off unless asked:** `bowlCrowd` keys `cellM`, `simpleM`, `fadeM`; `street.skin.brick: false`; `summitLight` keys `ground: false`, `laps`; `flypast.untilM`; `sculptedRock.phoneBeds`; `avenue.lines[].phone`. `road.rubber` and `road.inlay` together share one picture, to stay within a Mac's 16 textures a shader.
+- **Weight on High, with shadows:** km 2.45 fell from 2.99 to 1.78 M triangles; the heaviest place measured is 2.37 at 2.60 M, at most 156 draws. Models 4.2 MB zipped (3.8 before, limit 5).
+- **Left:** the boards stay triangles, no picture sheet; phones show white edge lines without the colours and names; the coloured line runs further from the kerb at the Rascasse. **Not checked:** motion by eye, frame rate and textures on a real Mac, a full race, a real phone, sound.
+
 ## v1.199.0 — toolbox simplification: cheaper new routes, nothing in a ride changed *(branch `toolbox-simplify-test`, PR #448, 1 Jan 2027)*
 
 - Accepted by the owner on 1 Jan 2027. From the review in the Project doc `claude/toolbox-review-2027-01.md`; built by one session with three helpers at a time.
