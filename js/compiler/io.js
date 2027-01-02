@@ -28,7 +28,7 @@ export function makeIo({ fetch = globalThis.fetch, cache = null, log = () => {},
       }
     }),
     /** key: a name for the answer that outlives the question's wording (osm.js corridorKey) */
-    overpass: async (query, key = query) => JSON.parse(new TextDecoder().decode(await get('overpass:' + key, async () => {
+    overpass: async (query, key = query, size = null) => { const b = await get('overpass:' + key, async () => {
       let last = 'no map server answered';
       for (const ep of servers) {
         const r = await fetch(ep, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'data=' + encodeURIComponent(query) }).catch((e) => ({ ok: false, status: 0, statusText: e.message }));
@@ -37,5 +37,5 @@ export function makeIo({ fetch = globalThis.fetch, cache = null, log = () => {},
         log(`${ep}: ${last}`); await sleep(1500);
       }
       throw new Error(`Map data could not be fetched: ${last}. Try again in a few minutes.`);
-    }))) };
+    }); size?.(b); return JSON.parse(new TextDecoder().decode(b)); } };
 }

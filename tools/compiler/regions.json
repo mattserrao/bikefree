@@ -93,5 +93,6 @@
     "seasia": { "name": "Thailand, Indonesia, the Philippines", "countries": ["TH", "ID", "PH", "MY", "MM", "SG", "TL"], "order": [] },
     "oceania": { "name": "Australia, New Zealand, the Pacific", "countries": ["AU", "NZ", "FJ", "PF", "NC"], "order": ["victoria", "southisland"] }
   },
-  "floor": {}
+  "floor": {"temperate": "eastflanders", "mediterranean": "provence", "alpine": "salzburg", "boreal": "fjords", "desert": "tucson", "tropical": "vietnam", "steppe": "naryn"},
+  "floorNote": "Stand-ins: an existing region's set as each biome's floor until a plain set is made for it (stage 4)."
 }

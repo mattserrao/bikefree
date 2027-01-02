@@ -5,13 +5,13 @@ const fits = (row, eleM) => !row.ele || (eleM >= row.ele[0] && eleM < row.ele[1]
 const nearM = (row, lat, lon) => row.near ? Math.hypot((lat - row.near[0]) * 111320, (lon - row.near[1]) * 111320 * Math.cos(lat * Math.PI / 180)) : Infinity;
 
 /** A rough biome from what a browser knows without any land-cover service: latitude, height, country, and (if given) the map's own cover shares. */
-export function biomeOf({ lat, eleM = 0, country = '', state = '', cover = {} }) {
+export function biomeOf({ lat, lon = 0, eleM = 0, country = '', state = '', cover = {} }) {
   const a = Math.abs(lat), dry = (cover.desert || 0) + (cover.sand || 0) + (cover.rock || 0) * .5;
   const DESERT = /^(EG|LY|SA|AE|OM|QA|KW|BH|YE|JO|IQ|NE|TD|ML|MR|EH|DZ|US-AZ|US-NV|US-NM|US-UT|AU-NT|CL-AN|CL-AT|NA|BW|PK-BA|IR|TM|UZ)$/, STEPPE = /^(KZ|MN|KG|US-KS|US-NE|US-SD|US-ND|US-OK|US-WY|US-MT|CA-SK|CA-MB|UA|AR-Z|AR-U|AR-LP)$/, MED = /^(ES|PT|IT|GR|HR|ME|AL|MT|CY|TR|LB|IL|PS|SY|MA|TN|MC|US-CA|CL|ZA-WC|AU-WA|AU-SA|FR-PAC|FR-OCC|FR-20R)$/;
   const treeline = Math.max(600, 4100 - a * 47);   // (about 2,000 m at 45°, 3,600 m near the equator, 1,000 m at 66°)
   if (eleM > treeline - 500 && eleM > 900) return 'alpine';
-  if (DESERT.test(state) || DESERT.test(country) || dry > .45) return 'desert';
-  if (a < 23.5) return 'tropical';
+  if (DESERT.test(state) || DESERT.test(country) || dry > .45 || (state === 'US-TX' && lon < -100.5) || state === 'IN-RJ' || state === 'IN-GJ') return 'desert';
+  if (a < 23.5) return eleM > 1200 ? 'temperate' : 'tropical';   // (a tropical highland: Oaxaca, Bogotá, the Kenyan highlands are not jungle)
   if (a > 60 || (a > 55 && /^(CA|RU|FI|SE|NO|US)$/.test(country))) return 'boreal';
   if (STEPPE.test(state) || STEPPE.test(country)) return 'steppe';
   if ((MED.test(state) || MED.test(country)) && a < 46) return 'mediterranean';

@@ -38,10 +38,10 @@ export async function compile(input, env) {
   // ---- map data and heights, asked for together
   onStep('Fetching the map and the heights', .06);
   const dem = makeDem(io, unzip), b0 = io.stats.bytes;
-  const [answer, G0] = await Promise.all([io.overpass(corridorQuery(line), corridorKey(line)).catch((e) => { throw fail(e.message); }), null]);
-  const F = parseOsm(answer); T.mapBytes = io.stats.bytes - b0; lap('map');
+  const answerBytes = { n: 0 }, answer = await io.overpass(corridorQuery(line), corridorKey(line), (b) => { answerBytes.n = b.length; }).catch((e) => { throw fail(e.message); });
+  const F = parseOsm(answer); T.mapBytes = answerBytes.n; lap('map');
   onStep('Fetching the heights', .3);
-  const G = await makeGround(line, dem, F, { onStep: (t) => onStep(t, .35), ...(input.ground || {}) }).catch((e) => { throw fail(e.message); }); void G0;
+  const G = await makeGround(line, dem, F, { onStep: (t) => onStep(t, .35), ...(input.ground || {}) }).catch((e) => { throw fail(e.message); });
   lap('ground');
   onStep('Far land', .6);
   const far = await makeFar(line, dem); lap('far');
@@ -68,7 +68,9 @@ export async function compile(input, env) {
   const extra = P.extra; delete P.extra;
   const check = checkWorld({ line, ele, scene, places: P, grid: G.grid, heightAt: G.heightAt, lakeAt: G.lakeAt }); lap('checks');
   const recipe = { v: 1, roadV: ROAD_V, worldV: WORLD_V, name, line: packed, seed, choices, revision: roadRevision(packed) };
-  const report = { ms: { ...T, total: Math.round(now() - t0) }, download: { bytes: io.stats.bytes - b0, requests: io.stats.requests, mapBytes: T.mapBytes }, km: (line.length - 1) / 100, region: pick.row.id, level: pick.level, family: pick.family, biome, emptyShare: +emptyShare.toFixed(3),
+  // memory, reckoned (a worker cannot ask the browser): decoded tiles at 262 KB each, the map's answer as objects (about six times its text), the world itself
+  const MB = 1 / 1048576, memory = { tilesMB: +(dem.count() * 262144 * MB).toFixed(1), mapMB: +(T.mapBytes * 6 * MB).toFixed(1), worldMB: +((G.grid.coarse.h.length + G.grid.fine.h.length) * 3 * MB + P.landcover.h.length * 4 * MB).toFixed(1) }; memory.peakMB = +(memory.tilesMB + memory.mapMB + memory.worldMB + 25).toFixed(0);
+  const report = { memory, ms: { ...T, total: Math.round(now() - t0) }, download: { bytes: io.stats.bytes - b0, requests: io.stats.requests, mapBytes: T.mapBytes }, km: (line.length - 1) / 100, region: pick.row.id, level: pick.level, family: pick.family, biome, emptyShare: +emptyShare.toFixed(3),
     ground: G.stats, buildings: P.buildings.length, survey: S.totals, perKm: S.km, check, admin: F.admin };
   void extra;
   if (!check.ok) { const e = fail(check.fails[0]); e.report = report; throw e; }

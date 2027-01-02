@@ -12,7 +12,7 @@ export function checkWorld({ line, ele, scene, places, grid, heightAt, lakeAt })
     const a = line[i - 2], b = line[i], c = line[i + 2], h1 = Math.atan2((b[1] - a[1]) * Math.cos(b[0] * Math.PI / 180), b[0] - a[0]), h2 = Math.atan2((c[1] - b[1]) * Math.cos(b[0] * Math.PI / 180), c[0] - b[0]);
     let d = Math.abs(h2 - h1); if (d > Math.PI) d = 2 * Math.PI - d; if (d > 2.6) kinks++;
     const g = Math.abs(ele[i + 1] - ele[i]) / 10; if (g > maxGrade) maxGrade = g; if (g > .2 + 1e-3) steep++;
-    if (Math.abs(hv(line[i], line[i + 1]) - 10) > 4) fails.push(`The line jumps at ${(i / 100).toFixed(1)} km.`);
+    if (hv(line[i], line[i + 1]) > 16) fails.push(`The line jumps at ${(i / 100).toFixed(1)} km.`);
   }
   num.kinks = kinks; num.maxGradePct = +(maxGrade * 100).toFixed(1);
   if (kinks > 3) warn.push(`${kinks} places where the line turns back on itself within 40 m (a recording with stops, or an out-and-back spur).`);

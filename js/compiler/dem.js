@@ -35,5 +35,5 @@ export function makeDem(io, unzip) {
       } };
     return M;
   };
-  return { tile, mosaic };
+  return { tile, mosaic, count: () => tiles.size };
 }
