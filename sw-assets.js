@@ -1403,7 +1403,7 @@ self.BIKEFREE_DATA_FILES = {
  "models/meteora/street.json": "d44cdbb7df",
  "models/milford/road.json": "90ed525803",
  "models/monaco/boats.json": "ef70858ee6",
- "models/monaco/city.json": "0d2ba9bb91",
+ "models/monaco/city.json": "36acccb88d",
  "models/monaco/crowd.json": "6394a366bb",
  "models/monaco/harbour.json": "736db23621",
  "models/monaco/rock.bin.gz": "ad3cc09122",
