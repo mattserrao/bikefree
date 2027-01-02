@@ -1,6 +1,6 @@
 // First light on high ground while the road still lies in the shade: a red glow that touches the summits, comes down the rock and is gone when the sun itself is up. A scene asks:
 // "summitLight": { azDeg (the compass way the light comes from), upDeg (how high, 6), color ('#ff6a3c'), softM (how soft its lower edge is), assets (RegExp source: the placed models that take it, besides the ground), rock (RegExp source: rocks of the scene's sculptedRock that take it too [aoraki treatment]),
-// keys: [[metre, height of its lower edge above the sea, strength], …] }. once: a lap's second round and all after it stay as the last key says, as rideLight does [meteora treatment]. Added to each material's own light, so nothing is drawn twice; the engine only. ground: false [monaco 3]: the land stays out of it, for floodlights on a cliff. [chalten treatment, 24 Dec 2026]
+// keys: [[metre, height of its lower edge above the sea, strength], …] }. once: a lap's second round and all after it stay as the last key says, as rideLight does [meteora treatment]. Added to each material's own light, so nothing is drawn twice; the engine only. ground: false [monaco 3]: the land stays out of it, for floodlights on a cliff. laps: true: its keys count on over all laps, in any weather. [chalten treatment, 24 Dec 2026]
 import * as THREE from '../../vendor/three.js';
 
 /** Where the edge lies and how strong it is at s metres: between the keys, eased        pure */

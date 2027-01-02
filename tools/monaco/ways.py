@@ -158,11 +158,11 @@ def tunnel():
     """the road under the hotel: a lined wall on the land side, columns and a parapet to the sea, two rows of lamps"""
     a, b, H = TUN0, TUN1, 5.6; R, Lf = 6.0, -6.0; roof = lambda m: height(m) + H; DEEP = 15
     band('tu', a, b, R, R, 0, 1.1, '#5f6468', want=side(-1)); band('tu', a, b, R, R, 1.1, 3.4, '#d9d3c4', want=side(-1), glow=.07); band('tu', a, b, R, R, 3.4, H, '#b5aa94', want=side(-1), glow=.06); band('tu', a, b, R - .03, R - .03, 1.05, 1.25, RED_, want=side(-1))
-    band('tu', a, b, Lf - .9, R, H, H, '#a0957f', want=(0, -1, 0), glow=.05); band('tu', a, b, Lf, Lf, 0, 1.0, '#cfc7b6', want=side(1)); band('tu', a, b, Lf - .4, Lf - .4, -1.8, 1.0, '#c4b698', want=side(-1)); band('tu', a, b, Lf - .4, Lf, 1.0, 1.0, '#e6dcc6')
+    band('tu', a, b, Lf - .9, R, H, H, '#a0957f', want=(0, -1, 0), glow=.05); band('tu', a, b, Lf, Lf, 0, .5, '#cfc7b6', want=side(1)); band('tu', a, b, Lf - .4, Lf - .4, -1.8, .5, '#c4b698', want=side(-1)); band('tu', a, b, Lf - .4, Lf, .5, .5, '#e6dcc6'); [band('tu', a, b, Lf - .2, Lf - .2, y, y + .06, '#c9d2d6', want=side(1), gloss=.4) for y in (.72, .98)]      # (a low wall under two rails: the sea shows over it)
     band('tu', a, b, Lf - .9, Lf - .9, H, H + 1.3, '#efe9dc', want=side(-1)); band('tu', a, b, Lf - .9, R + DEEP, H + 1.0, H + 1.0, '#c9bba0')
     for m in np.arange(a + 3, b - 1, 6.0):
         c = cell('tu', at(m)); u = way(m); yaw = math.atan2(u[1], u[0])
-        for M_ in c.m.values(): x, y, z = c.P(off(m, Lf - .2), height(m) + 1.0); M_.box(x, y, z, .75, H - 1.0, .6, '#e2dac8', yaw=yaw)
+        for M_ in c.m.values(): x, y, z = c.P(off(m, Lf - .2), height(m) + .5); M_.box(x, y, z, .75, H - .5, .6, '#e2dac8', yaw=yaw)
         for d in (-2.4, 2.4): x, y, z = c.P(off(m, d), height(m) + H - .16); c.m[False].box(x, y, z, 2.4, .14, .34, '#ffe2b0', yaw=yaw, glow=1); c.m[True].box(x, y, z, 2.4, .14, .34, '#ffe2b0', yaw=yaw, glow=1)
     for m, sg in ((a, -1), (b, 1)):      # the mouths: a stone face over and beside the road
         c = cell('tu', at(m)); u = way(m) * sg; w = E3(u); h = height(m); Q = lambda d0, d1, y0, y1, col, g=0: c.look(w, c.P(off(m, d0), h + y0), c.P(off(m, d1), h + y0), c.P(off(m, d1), h + y1), c.P(off(m, d0), h + y1), col, 0, g)
@@ -174,7 +174,7 @@ def tunnel():
         for _, col, _, t in art.cells(art.flatten(L, art.H, art.sunset(L), f / 3), L, 20):
             P = [c.P(off(a, R + .8 + u_ * k) - u * .06, height(a) + .55 + v * k) for u_, v in t]; n = np.cross(np.subtract(P[1], P[0]), np.subtract(P[2], P[0])); B_.setdefault(col, []).append(P if float(np.dot(n, w)) >= 0 else [P[0], P[2], P[1]])
         for col, T in B_.items(): [weld(m_, T, w, col, .10) for m_ in ms]
-    top = lambda m: height(m) + 10.5; wall('wl', b + 1, b + 40, 22.5, top, lambda m: height(m) - .6, -1); arches('wl', b + 1, b + 40, 22.5, -1, top, lambda m: height(m), 7.6, True)      # before the rock at the way out: cut stone with niches, bougainvillea over it
+    top = lambda m: height(m) + 13.5; wall('wl', b - 9, b + 40, 22.5, top, lambda m: height(m) - .6, -1); arches('wl', b - 5, b + 40, 22.5, -1, top, lambda m: height(m), 7.6, True)      # before the rock at the way out: cut stone with niches, bougainvillea over it
     band('tu', a, b, R + DEEP, R + DEEP, H - 4, H + 1.0, '#c4b698', want=side(1), near=False)
 
 

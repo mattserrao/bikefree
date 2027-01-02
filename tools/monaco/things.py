@@ -287,11 +287,12 @@ def pool(far):
     """the swimming pool on its raised deck beside the road: a tiled wall, water with lanes, diving towers on its far side, deck chairs and parasols"""
     from . import art
     m = V(463); L_, B_ = 50, 21; D_, W_ = POOL_DECK, POOL_W; X, Z = L_ / 2 + 7, B_ / 2
-    for a, b, w, d in ((0, -Z - 3, 2 * X, 6), (0, Z + 4, 2 * X, 8), (L_ / 2 + 3.5, 0, 7, B_), (-L_ / 2 - 3.5, 0, 7, B_)): m.box(a, -.6, b, w, D_ + .6, d, '#ece2cc')
+    for a, b, w, d in ((0, -Z - 3, 2 * X, 6), (0, Z + 4, 2 * X, 8), (L_ / 2 + 3.5, 0, 7, B_), (-L_ / 2 - 3.5, 0, 7, B_)): m.box(a, -.6, b, w, D_ + .6, d, '#ddd0b6')
     m.quad((L_ / 2, W_, -Z), (-L_ / 2, W_, -Z), (-L_ / 2, W_, Z), (L_ / 2, W_, Z), '#2fb4d8', .30, .8)
     for i in range(1, 8): m.box(0, W_ + .01, -Z + B_ * i / 8, L_, .07, .18, ['#f7f5f0', '#c8202c'][i % 2])
     for a, b, w, d in ((0, -Z - .35, L_ + 1.4, .7), (0, Z + .35, L_ + 1.4, .7), (L_ / 2 + .35, 0, .7, B_), (-L_ / 2 - .35, 0, .7, B_)): m.box(a, D_, b, w, .07, d, WHITE_)
     z = -Z - 6.03; S_ = [(art.box(0, 0, 2 * X, 1.5), '#1f7f9c'), *[(art.wave(2 * X, 1.05 - .28 * j, .07, 20), c) for j, c in enumerate(('#2c9fb4', '#55bcc4', '#d9eef0'))], *[s for q in range(14) for s in art.boat(2.4 + 4.5 * q, 1.0, .42, '#f7f5f0', '#c8202c')[:3] if q % 3 == 0]]; board(m, S_, 2 * X, 1.5, X, .08, z, step=20); m.box(0, D_ - .05, z + .1, 2 * X + .3, .14, .5, WHITE_)
+    for s in (-1, 1): [m.quad(*((s * (X + .03), y0, -Z - 6), (s * (X + .03), y0, Z + 8), (s * (X + .03), y1, Z + 8), (s * (X + .03), y1, -Z - 6))[::s], c, both=True) for y0, y1, c in ((0, .42, '#d9eef0'), (.42, .74, '#55bcc4'), (.74, 1.06, '#2c9fb4'), (1.06, 1.56, '#1f7f9c'))]
     for x, h in TOWERS:      # a slim white tower with a stair, its platform out over the water
         zz = Z + 2.6
         for s in (-1, 1): m.box(x + s * 1.1, D_, zz + 1.2, .5, h - D_, .5, WHITE_)

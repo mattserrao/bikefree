@@ -8,7 +8,7 @@ from .land import foot
 from .rd import CHICANE, DEVOTE, END, HAIRPIN, LAST, MASSENET, MIRABEAU, POOL, PORTIER, RASCASSE, ROAD, SQUARE, TABAC, TUN0, TUN1, at, find, height, off, way
 T_ = ways.QTOP; BOATS = {'yb_1': (14, 4.4), 'yb_7': (18, 5), 'yb_2': (24, 6.2), 'yb_3': (38, 8.2), 'yb_4': (38, 8.2), 'yb_party': (38, 8.2), 'yb_5': (58, 11), 'yb_6': (78, 13.5), 'yb_s1': (12, 3.8), 'yb_s2': (20, 5.2), 'yb_tender': (7, 2.4)}
 AFLOAT = []
-LANE = rd.strip(TUN0 + 4, TUN1 - 2, -26, -14)      # the speedboat's own water along the tunnel
+LANE = rd.strip(TUN0 + 4, TUN1 - 2, -82, -60)      # the speedboat's own water along the tunnel
 POOL_E = 1
 KNOTS = []      # people in little groups on the forecourts: (place, how many, height)
 
@@ -99,6 +99,8 @@ def stand(api):
     api['wheel'] = (-172.0, -200.0); put('hb_wheelfoot', api['wheel'], (-.88, .47), y=3.42); G.add(Point(*api['wheel']).buffer(12)); api['ring'] = off(2748, -25); G.add(Point(*api['ring']).buffer(7.5))
     p = off(2992, 30); G.add(Point(*p).buffer(7)); put('gd_band', p, N8(at(2992) - p), y=land.stand(*p) + .05)
     for i, m in enumerate(np.arange(2652, 2700, 5.4)): p = off(m, -9.6); (free(p, 1.6, 7.6) and (put(f'gd_stall{i % 3}', p, rd.right(m), y=height(m) + .12, foot=True), G.add(Point(*p).buffer(1.9))))
+    for m in np.arange(104, 250, 6.5):      # pines and palms on the slope behind the chapel, before the blocks' bare feet
+        for d in (38, 47, 57): p = off(m + R.uniform(-2, 2), -d); free(p, 2.6, 20) and (put(R.choice(['tr_pine', 'tr_pine', 'tr_palm2']), p, (1, 0), y=land.ground(*p), scale=R.uniform(1.0, 1.35)), G.add(Point(*p).buffer(3)))
     # ---- the forecourts [monaco 3]: something to look at every fifteen metres, people round it in twos to fives
     SC = [('cafe', 'st_cafe', 'st_cafe'), ('stall', 'gd_stall0', 'st_pots'), ('cars', 'fi_tour1', 'fi_tour4'), ('bed', 'gd_bed', 'st_bench'), ('cafe', 'st_cafe', 'st_oleander'), ('stall', 'gd_stall2', 'gd_bed'), ('cars', 'fi_tour3', 'fi_tour0')]; q = 0
     for a, b, sd, D_ in ((6, 128, 1, (12.5, 19.5)), (2496, 2560, -1, (10.5, 17)), (2600, 2650, -1, (11, 18.5)), (2712, 2850, -1, (11.5, 19)), (2872, 3026, -1, (11.5, 20)), (2986, 3040, 1, (12, 19)), (2104, 2112, 1, (10, 16))):
@@ -164,9 +166,9 @@ def apply(S, api):
     S['cityBlocks']['dayGlass'] = True
     # ---- [monaco 3] the speedboat along the tunnel; a contest at the pool; jets by day and searchlights by night over the climb; water that rises on the square
     S['kits'] = ['models/monaco/boats.json']; mo = plan.ll(513, 520); S['place'] = [{'asset': 'rb_moored', 'lat': round(mo[0], 7), 'lon': round(mo[1], 7), 'rot': 4, 'pinned': True, 'overRoad': True, 'yAbs': .05, 'clearM': 1, 'scale': 1.2}]
-    S['lakeFleet'] = {'waterM': .05, 'pace': [{'asset': 'rb_speedboat', 'fromM': TUN0 + 8, 'toM': TUN1 - 8, 'side': 'left', 'lat': 19.5, 'leadM': 15, 'scale': 1.35}]}
+    S['lakeFleet'] = {'waterM': .05, 'pace': [{'asset': 'rb_speedboat', 'fromM': TUN0 + 8, 'toM': TUN1 - 8, 'side': 'left', 'lat': 71, 'leadM': 104, 'scale': 3}]}
     hd = lambda v: round(math.degrees(math.atan2(v[0], v[1])) % 360, 1)
-    S['cliffDivers'] = [{'atM': 2600 + e * x, 'right': round(27.5 + 10.5 + 2.6 - 1.9 - 3.1, 2), 'upM': h + .05, 'headDeg': hd(-rd.right(2600)), 'waterY': round(ph + things.POOL_W, 2), 'everyS': 7.5, 'phase': round(.33 * i, 2), 'outM': 2.6 + .3 * i, 'scale': 1.3, 'colors': ['#c8202c', '#f7f5f0', '#e2b04a', '#2f5a8a']} for i, (x, h) in enumerate(things.TOWERS) for e in (POOL_E,)]
+    S['cliffDivers'] = [{'atM': 2600 + e * x, 'right': round(27.5 + 10.5 + 2.6 - 1.9 - 3.1, 2), 'upM': h + .05, 'headDeg': hd(-rd.right(2600)), 'waterY': round(ph + things.POOL_W, 2), 'everyS': 7.5, 'phase': round(.33 * i, 2), 'outM': 2.6 + .3 * i, 'scale': 2.0, 'colors': ['#c8202c', '#f7f5f0', '#e2b04a', '#2f5a8a']} for i, (x, h) in enumerate(things.TOWERS) for e in (POOL_E,)]
     S['flypast'] = {'fromM': 318, 'atM': 420, 'path': [[-900, 150, 190], [-250, 46, 104], [200, 12, 92], [800, -60, 130], [1900, -160, 260], [3300, -300, 540]], 'mps': 88, 'lingerS': 60, 'scale': 1.7, 'gapM': 13, 'colors': ['#d8202c', '#f7f5f0', '#d8202c']}
     c0 = np.array(land.CASINO[0]); fc = N8(land.CASINO[1]); tc = np.array((-fc[1], fc[0])); S['searchLights'] = {'power': .9, 'items': [{'lat': LL(p)[0], 'lon': LL(p)[1], 'y': 74, 'color': c, 'azDeg': az, 'tiltDeg': t, 'swingDeg': 12, 'seconds': s, 'highM': 460, 'wideDeg': 1.7, 'onM': round(3 * E + 200)} for p, c, az, t, s in ((c0 + tc * 21 - fc * 6, '#ffe9c4', 215, 20, 24), (c0 - tc * 21 - fc * 6, '#fff4e0', 120, 24, 29), (c0 - fc * 40 + tc * 9, '#ffdcae', 300, 26, 33), (c0 - fc * 40 - tc * 9, '#fff4e0', 30, 22, 21))]}
     S['fountainJets'] = [{'lat': LLf((150, 356))[0], 'lon': LLf((150, 356))[1], 'yM': 44.22, 'rings': [{'n': 26, 'r': 5.3, 'to': 2.3, 'high': 2.4, 'thick': .15}, {'n': 10, 'r': 1.7, 'to': 3.6, 'high': 1.2, 'thick': .12, 'up': 1.7}, {'n': 3, 'r': .5, 'to': .5, 'high': 4.6, 'thick': .28, 'up': 1.6}], 'color': '#ffe0b0', 'show': {'fromM': 770, 'toM': 905, 'high': 2.1}}]

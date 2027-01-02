@@ -4,7 +4,7 @@ import numpy as np
 from . import land, plan, rd
 from .rd import SQUARE, TUN1
 CAS = np.array(land.CASINO[0]) - 8 * np.array(land.CASINO[1]); PAL = np.array((-318, -524)); DIVE = rd.off(2600, 36)
-LIST = [('The Casino', SQUARE - 150, SQUARE - 4, CAS, 70, 40, 5, 2.2), ('The harbour from the tunnel', TUN1 + 10, TUN1 + 128, (-60, -230), 12, 20, 7, 6.2), ('The harbour at Tabac', 2236, 2330, (-230, -260), 10, 34, 9, 6.2), ('The palace on the Rock', 2385, 2492, PAL, 112, 12, 7, 4.2, {'wideDeg': -9}), ('The divers', 2536, 2612, DIVE, 15, 34, 6, 3.4, {'downDeg': 3})]
+LIST = [('The Casino', SQUARE - 150, SQUARE - 4, CAS, 70, 40, 5, 2.2), ('The harbour from the tunnel', TUN1 + 10, TUN1 + 128, (-60, -230), 12, 20, 7, 6.2), ('The harbour at Tabac', 2236, 2330, (-230, -260), 10, 34, 9, 6.2), ('The palace on the Rock', 2385, 2492, PAL, 112, 12, 7, 3.6, {'wideDeg': -4}), ('The divers', 2536, 2612, DIVE, 15, 34, 6, 3.4, {'downDeg': 3})]
 def bearing(m, p): a = rd.way(m); v = np.array(p) - rd.at(m); return (math.degrees(math.atan2(v[0], v[1]) - math.atan2(a[0], a[1])) + 180) % 360 - 180
 if __name__ == '__main__':
     G = [{'name': n, 'fromM': round(a), 'toM': round(b), 'lat': round(plan.ll(*p)[0], 6), 'lon': round(plan.ll(*p)[1], 6), 'topM': t, 'maxDeg': d, **({'backM': k} if k else {}), **({'liftM': l} if l else {}), 'wideDeg': 4, 'easeM': 42, **(x[0] if x else {})} for n, a, b, p, t, d, k, l, *x in LIST]
