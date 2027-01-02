@@ -93,7 +93,20 @@ def bodySheet(rb, base, W=2048):
     L = toLin(c.astype(np.float32) / 255); big = np.stack([gf(L[..., i], W / 14) for i in range(3)], -1); f = np.clip(L / np.maximum(big, 1e-3), .35, 1.5); P = REF * f.mean(-1, keepdims=True) ** .9 * (f / f.mean(-1, keepdims=True)) ** .5
     n = np.stack([gf(n[..., i], W / 600) for i in range(3)], -1) * [1.15, 1.15, 1]; return toS(np.clip(P, 0, 1)), unit(n).astype(np.float32)
 
+def close(b):
+    """The round place on the back of her head where the bun stood: closed with the hair beside it."""
+    E = {}; n0 = len(b.v); back = b.j[B + 'Head'][1]
+    for t in np.where(b.mat == 1)[0]:
+        for i in range(3): E[(b.f[t, i], b.f[t, (i + 1) % 3])] = (t, i)
+    edge = {a: (c, t, i) for (a, c), (t, i) in E.items() if (c, a) not in E and b.v[a, 1] > back + .06 and b.v[a, 2] < -.06}; seen = set()
+    for a0 in list(edge):
+        if a0 in seen: continue
+        loop = []; a = a0
+        while a in edge and a not in seen: seen.add(a); loop.append(a); a = edge[a][0]
+        if a != a0 or len(loop) < 5: continue
+        mid = b.v[loop].mean(0); out = unit(mid - np.array([0, back + .09, -.0])); mid = mid + out * .006; k = len(b.v); b.v = np.r_[b.v, mid[None]]; b.w = np.r_[b.w, b.w[loop].mean(0)[None]]; t, i = edge[a0][1:]; u = b.uv[t, i]; F = [[edge[q][0], q, k] for q in loop]; U = [[b.uv[edge[q][1], (edge[q][2] + 1) % 3], b.uv[edge[q][1], edge[q][2]], b.uv[edge[q][1], edge[q][2]]] for q in loop]; b.f = np.r_[b.f, np.array(F)]; b.uv = np.r_[b.uv, np.array(U)]; b.mat = np.r_[b.mat, np.ones(len(F), b.mat.dtype)]; print('closed a hole of', len(loop))
+
 def person(rb, npz, name):
     c = CAST[name]; b = Body(f'{npz}/{BASE[c["sex"]]}.npz'); o = Body(f'{npz}/{c["face"]}.npz'); b = graft(b, o)
-    if c['sex'] == 'f': u = sheetUV(b)[..., 0].mean(1); ok = np.ones(len(b.f), bool); ok[b.mat == 1] = island(b, 1024)[2]; keep = ok | (u < .40); b.f, b.uv, b.mat = b.f[keep], b.uv[keep], b.mat[keep]      # (her own bun: hair is a choice)
+    if c['sex'] == 'f': u = sheetUV(b)[..., 0].mean(1); ok = np.ones(len(b.f), bool); ok[b.mat == 1] = island(b, 1024)[2]; keep = ok | (u < .40) | (b.v[b.f].mean(1)[:, 1] < b.j[B + "Head"][1]); b.f, b.uv, b.mat = b.f[keep], b.uv[keep], b.mat[keep]; close(b)      # (her own bun: hair is a choice)
     return soften(b, c['sex']), c

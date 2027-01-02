@@ -10,6 +10,7 @@
 import { EMOTE_ITEMS, KIT_ITEMS, KIT_BY_ID, KIT_SLOTS, DEFAULT_KIT, EARNABLE, kitFacts, unlockedKit, cleanChoice, resolveKit, newlyUnlocked } from '../kit/catalog.js';
 import { sound } from '../sound.js';
 import { setPlayerKit, playerKit } from '../kit/current.js';
+import { HELMET_SHAPES, GLASSES_SHAPES, helmetShape, glassesShape } from '../kit/shapes.js';
 import { bodyOf, faceOf, HAIR_STYLES, HAIR_COLORS, FACES, BUILDS, BEARD_STYLES, HEADWEAR, SOCK_HEIGHTS } from '../kit/body.js';
 import { levelFor } from '../xp.js';
 import { dataStore } from '../data/index.js';
@@ -247,6 +248,8 @@ const FOCUS = { face: 'face', beard: 'face', noGlasses: 'face', headwear: 'face'
 let lastFlags = [];
 countriesRidden().then((s) => { lastFlags = [...s]; }).catch(() => {});
 
+/** Which of the three shapes a helmet or a pair of glasses has. */
+const shapeOf = (i) => { const k = i.slot === 'helmet' ? (i.woolly ? '' : HELMET_SHAPES[helmetShape(i.id)]) : i.slot === 'glasses' ? GLASSES_SHAPES[glassesShape(i.id)] : ''; return k ? `<span class="shape">${k}</span>` : ''; };
 function renderGrid() {
   const g = $('kitGrid'); if (!g) return;
   $('kitShow').hidden = slot === 'team' || slot === 'hair' || slot === 'person';
@@ -267,7 +270,7 @@ function renderGrid() {
   g.innerHTML = (show === 'all' ? all : mine).map((i) => {
     const got = unlocked.has(i.id), on = choice[slot] === i.id;
     return `<button type="button" class="kit-item${on ? ' on' : ''}${got ? '' : ' locked'}${i.slot === 'skin' ? ' skin' : ''}" data-id="${i.id}" title="${escapeHtml(got ? i.name : `${i.name} — ${inUnits(i.how)}`)}">` +
-      `<span class="kit-sw${i.slot === 'bike' || i.slot === 'wheelset' || i.slot === 'emote' ? ' drawn' : ''}" style="background:${swatchCss(i)}"></span><span>${escapeHtml(i.name)}</span>${got ? '' : `<span class="lock">🔒 ${escapeHtml(inUnits(i.how))}</span>`}</button>`;
+      `<span class="kit-sw${i.slot === 'bike' || i.slot === 'wheelset' || i.slot === 'emote' ? ' drawn' : ''}" style="background:${swatchCss(i)}"></span><span>${escapeHtml(i.name)}</span>${shapeOf(i)}${got ? '' : `<span class="lock">🔒 ${escapeHtml(inUnits(i.how))}</span>`}</button>`;
   }).join('') || '<p class="muted small kit-none">None unlocked yet. Tap All to see how to earn them.</p>';
   for (const t of $('kitTabs').querySelectorAll('button')) t.classList.toggle('on', t.dataset.slot === slot);
   for (const b of g.querySelectorAll('.kit-item')) b.classList.toggle('look', b.dataset.id === looked);

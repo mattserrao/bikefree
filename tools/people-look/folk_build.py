@@ -70,6 +70,7 @@ def build(rb, npz):
             def f(a, t): al = a * 2 * np.pi; cc, ss = np.cos(al), np.sin(al); i = np.round(t * (len(pr) - 1)).astype(int); k, y = np.array(pr)[i].T; low = -.026 * S(.3, -1, cc) * (i < 4); return np.stack([rx * ss * k, y + low, np.where(cc > 0, zf, zb) * cc * k], 1)
             va, fa, _ = HM.grid(f, sg, len(pr) - 1); return dict(v=va, f=Q.outward(va, fa))
         extra += [(13, [wool(20, 5), wool(11, 3), wool(6, 2)], (9999,) * 3)]
+        lp = g('MouthCorner'); my = float((v[:, 1] * lp).sum() / lp.sum())
         slv, hem = 1.215, .50; tot = []; five = M['a_w']; M0 = dict(v=raw.v, f=raw.f, c_uv=uv + np.stack([2. * b.mat, 0 * b.mat], 1)[:, None], a_s=v, a_W=raw.w, a_w=five, a_o=occlusion(v, M['a_n'], raw.f, 24, .35)[:, None])      # (made simpler as the avatar stands, arms clear of the body, then stood up like the whole)
         nape = lambda q: np.minimum(q['a_s'][:, 1] - 1.49, .09 - np.abs(q['a_s'][:, 0])); top, low_ = cut(M0, nape(M0) + .010), cut(M0, nape(M0) - .010, -1)      # (head and body each by itself, a little over each other in the neck)
         for Lv, (nh, nb) in enumerate(((1200, 1500), (230, 340), (46, 72))):
@@ -88,7 +89,8 @@ def build(rb, npz):
                     sel = reg == r
                     if not sel.any(): continue
                     m = tidy(dict(v=v, f=f[sel], c_uv=U[sel], a_n=M['a_n'], a_o=M['a_o'], a_w=M['a_w'])); vi, tu, t = weld(m, None); w = m['v'][vi]; nn = unit(m['a_n'][vi]); k = len(vi)
-                    q = np.zeros(k) if r == 10 else np.where(np.isin(r, (8, 9)), 3, joint(w, m['a_w'][vi])); along = np.where(np.abs(q) == 1, np.clip((SHY - w[:, 1]) / (SHY - WRY), 0, 1), .5); A['pos'].append(np.round(w * 8000).astype(np.int16)); A['nrm'].append(np.concatenate([np.round(nn * 127), np.zeros((k, 1))], 1).astype(np.int8)); A['uv'].append(np.round(tu * 65535).astype(np.uint16)); A['kind'].append(np.stack([np.full(k, r), q + 8, np.round(along * 255), np.round((.42 + .58 * m['a_o'][vi, 0]) * 255)], 1).astype(np.uint8)); I.append((t + nv - a0).astype(np.uint16)); nv += k; ni += t.size; n += len(t)
+                    q = np.zeros(k) if r == 10 else np.where(np.isin(r, (8, 9)), 3, joint(w, m['a_w'][vi])); along = np.where(np.abs(q) == 1, np.clip((SHY - w[:, 1]) / (SHY - WRY), 0, 1), np.where(q == 3, (my - 1.5) / .2, .5))      # (on the head: how high the mouth is)
+                    A['pos'].append(np.round(w * 8000).astype(np.int16)); A['nrm'].append(np.concatenate([np.round(nn * 127), np.zeros((k, 1))], 1).astype(np.int8)); A['uv'].append(np.round(tu * 65535).astype(np.uint16)); A['kind'].append(np.stack([np.full(k, r), q + 8, np.round(along * 255), np.round((.42 + .58 * m['a_o'][vi, 0]) * 255)], 1).astype(np.uint8)); I.append((t + nv - a0).astype(np.uint16)); nv += k; ni += t.size; n += len(t)
             for r, p, q in extra:
                 if not q[Lv]: continue
                 p = p[Lv] if isinstance(p, list) else p; m = decimate(dict(v=p['v'] + C, f=p['f'], c_uv=np.zeros((len(p['f']), 3, 2))), q[Lv]); nn = normals(m['v'], m['f']); k = len(m['v']); A['pos'].append(np.round(m['v'] * 8000).astype(np.int16)); A['nrm'].append(np.concatenate([np.round(nn * 127), np.zeros((k, 1))], 1).astype(np.int8)); A['uv'].append(np.full((k, 2), 65535, np.uint16)); A['kind'].append(np.tile(np.array([r, 11, 128, 245], np.uint8), (k, 1))); I.append((m['f'] + nv - a0).astype(np.uint16)); nv += k; ni += m['f'].size; n += len(m['f']) if r != 13 else 0

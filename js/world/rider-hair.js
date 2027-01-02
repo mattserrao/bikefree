@@ -37,7 +37,7 @@ export class RiderHair {
   }
   /** rotH: the head's turn, nb: where it sits on the neck; chest: how far his back is bent from the hoods' (rad, + lower); yaw: the head's turn to the side; up 0–1: out of the saddle. */
   tick({ rotH, nb, chest = 0, yaw = 0, crank = 0, up = 0, speed = 0, t = 0, gone = 0 }) {
-    const o = this.o; if (!o || !this.style) return; o.visible = gone < .5; this.at.copy(this.off).applyMatrix4(rotH).add(nb);
+    const o = this.o; if (!o || !this.style) return; o.visible = gone < .5; this.at.copy(this.off); if (this.shift) { this.at.x += this.shift[0]; this.at.y += this.shift[1]; this.at.z += this.shift[2]; } this.at.applyMatrix4(rotH).add(nb);
     if (this.style === 'short') { o.matrix.copy(rotH).setPosition(this.at); o.matrixWorldNeedsUpdate = true; return; }
     const long = this.style === 'shoulder' ? .5 : 1, wind = Math.min(1, speed / 12); this.sway = (.20 * up + .035) * Math.sin(crank) * long + .03 * wind * Math.sin(t * 7.3) * long;
     o.matrix.makeRotationFromEuler(this.e.set(Math.max(-1.25, Math.min(.35, chest * .96)) + (.02 * wind + .025 * wind * Math.sin(t * 11.1) - .10 * up + .03 * up * Math.sin(crank * 2)) * long, yaw * .45 + this.sway, 0, 'YXZ')).setPosition(this.at); o.matrixWorldNeedsUpdate = true;

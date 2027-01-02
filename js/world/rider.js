@@ -917,9 +917,9 @@ async function loadOne(opts) {
 
   let track = null;   // [velodrome broadcast] the track bike and its helmet (rider-track.js)
   // [new riders, 2 Jan 2027] the people of js/world/rider-look.js on this bike; what he wears and who he is: redress()
-  let worn = null; const redress = () => (look ? look.set(st.body, worn, !!track).then(() => { mesh.geometry = look.bike; const h = look.hangs; if (h || hair) { hair ||= new RiderHair({ mesh, headPivot: NB, shadow: mesh.castShadow }); hair.wear(h, look.hairColor); } }).catch((err) => console.warn?.(`rider: ${err?.message || err}`)) : Promise.resolve());
+  let worn = null; const redress = () => (look ? look.set(st.body, worn, !!track).then(() => { mesh.geometry = look.bike; const h = look.hangs; if (h || hair) { hair ||= new RiderHair({ mesh, headPivot: NB, shadow: mesh.castShadow }); hair.wear(h, look.hairColor); hair.shift = look.hangAt; } }).catch((err) => console.warn?.(`rider: ${err?.message || err}`)) : Promise.resolve());
   if (opts.look !== false && !OLD_RIDER) {
-    const KU = mesh.material.userData; look = await import('./rider-look.js').then((x) => x.makeLook({ mesh, geometry: geo, shadow: group.children[1], light: !!light, first: opts.body?.face || 'm1', material: (q) => riderMaterial(q.map, null, { kitU: KU.kitU, uKit: KU.uKit, uGone: KU.uGone, ...q }) })).catch((err) => { console.warn?.(`rider: ${err?.message || err}`); return null; });
+    const KU = mesh.material.userData; look = await import('./rider-look.js').then((x) => { if (MOBILE) x.phoneSheets(); return x.makeLook({ mesh, geometry: geo, shadow: group.children[1], light: !!light, first: opts.body?.face || 'm1', material: (q) => riderMaterial(q.map, null, { kitU: KU.kitU, uKit: KU.uKit, uGone: KU.uGone, ...q }) }); }).catch((err) => { console.warn?.(`rider: ${err?.message || err}`); return null; });
     look?.joints((h) => { for (const L of sides) { const s = L.s; J[`SH${s}`].fromArray(h.shoulder[s]); J[`ELB${s}`].fromArray(h.elbow[s]); J[`D${s}`].set(h.drop[0] * L.sign, h.drop[1], h.drop[2]); const n = new THREE.Vector3().subVectors(J[`WR${s}`], J[`SH${s}`]).cross(L.armPole).normalize(); L.upperT = L.restT(J[`SH${s}`], J[`ELB${s}`], n); L.foreT = L.restT(J[`ELB${s}`], J[`WR${s}`], n); } });
     st.body = opts.body || null; await redress();
   }
@@ -950,7 +950,8 @@ async function loadOne(opts) {
     /** [monza, 28 Dec 2026] The road itself leans (core/road-bank.js): the soft shadow lies on it. */
     setSlope(rad) { slope = rad || 0; shadow.rotation.y = -(rad || 0); },
     /** [velodrome broadcast, 28 Dec 2026] Put him on a track bike in an aero helmet, whatever bike his kit has (the velodrome only). K: a TrackKit's class (rider-track.js). */
-    setTrackBike(K) { if (track || light) return; track = new K({ bike: B.bike, head: B.head, headPivot: R.bones.find((b) => b.name === 'head').pivot }); mesh.material.userData.kitU.uTrack.value = 1; if (!Object.keys(want).length) this.setKit(null); if (st.body || look) this.setBody(st.body); },
+    setTrackBike(K) { if (track || light) return; track = new K({ bike: B.bike, head: B.head, headPivot: R.bones.find((b) => b.name === 'head').pivot }); mesh.material.userData.kitU.uTrack.value = 1; if (look) { const h = track.all[2]; h.rotation.x = -.20; h.position.y = -.026; h.position.z = -.006; }      // (its tail along his back, on a head carried lower)
+      if (!Object.keys(want).length) this.setKit(null); if (st.body || look) this.setBody(st.body); },
     /**
      * [rider kit, 13 Dec] Dress the rider in a kit (js/kit/catalog.js resolveKit): { jersey: { a, b, p, q, pattern },
      * shorts, frame: { a, b }, wheels } as CSS colours; null: the atlas as painted (or the hue turn, kitHue). The hue turn

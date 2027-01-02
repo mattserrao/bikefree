@@ -11,7 +11,7 @@ SW = {'shell': (.445, .88), 'accent': (.475, .88), 'liner': (.505, .88), 'strap'
 
 class Place:
     """Where on the body a point lies (standing): the lines the clothes end on."""
-    def __init__(s, b): s.j = b.j; s.P, s.N = b.j[B + 'Pelvis'], b.j[B + 'Neck'] + np.array([0, .028, .030]); s.H = s.N[1] - s.P[1]
+    def __init__(s, b): s.j = b.j; s.P, s.N = b.j[B + 'Pelvis'], b.j[B + 'Neck'] + np.array([0, .028, .030]); s.H = s.N[1] - s.P[1]; s.wide = .30 * abs(b.j[B + 'L UpperArm'][0])      # (the collar's half width)
     def limb(s, p, a, c, side): A, C = s.j[f'{B}{side} {a}'], s.j[f'{B}{side} {c}']; d = C - A; L = np.linalg.norm(d); d = d / L; t = (p - A) @ d / L; r = np.linalg.norm(p - A - np.outer(t * L, d), axis=-1); return t, r, L
     def arm(s, p):      # how far down the upper arm (0 shoulder, 1 elbow, on to 2 at the wrist); −1 off it
         o = np.full(len(p), -1.)
@@ -22,7 +22,7 @@ class Place:
         o = np.full(len(p), -1.)
         for q, sg in (('L', 1), ('R', -1)): t, r, _ = s.limb(p, 'Thigh', 'Calf', q); t2, _, _ = s.limb(p, 'Calf', 'Foot', q); m = (p[:, 0] * sg >= 0) & (p[:, 1] < s.P[1] + .05) & (r < .22); o = np.where(m, np.where(t > 1, 1 + t2, t), o)
         return o
-    def collar(s, p): return (s.N[1] + .024 - .36 * (p[:, 2] - s.N[2]) + .9 * np.maximum(0, np.abs(p[:, 0]) - .078)) - p[:, 1]
+    def collar(s, p): return (s.N[1] + .024 - .36 * (p[:, 2] - s.N[2]) + 1.7 * np.maximum(0, np.abs(p[:, 0]) - s.wide)) - p[:, 1]
     def hemline(s, p): return s.P[1] + .045 - .030 * S(.03, -.03, p[:, 2])
 
 def folds(p, pl):
@@ -60,7 +60,7 @@ def build(name, rb, npz, W=4096, lod=None, gear=None):
     SL, LG = .74, .80; fs = lambda m: SL - pl.arm(m['a_p']); fl = lambda m: LG - pl.leg(m['a_p']); fc = lambda m: pl.collar(m['a_p'])
     c = cut(M, fs(M)); c = cut(c, fl(c)); c = cut(c, fc(c))
     isB = np.zeros(len(c['v'])); isB[np.unique([[a, e] for a, e, _, _ in border(c)])] = 1; jer = S(-.004, .004, c['a_p'][:, 1] - pl.hemline(c['a_p'])); n = normals(c['v'], c['f'])
-    cleft = .9 * np.exp(-(c['a_p'][:, 0] / .075) ** 2) * S(.02, -.03, c['a_p'][:, 2]) * np.exp(-((c['a_p'][:, 1] - pl.P[1] - .05) / .10) ** 2); bust = S(-.01, .03, c['a_p'][:, 2]) * S(pl.N[1] - .33, pl.N[1] - .25, c['a_p'][:, 1]) * S(pl.N[1] - .04, pl.N[1] - .09, c['a_p'][:, 1]) * S(.19, .14, np.abs(c['a_p'][:, 0])) * (.80 + .20 * np.exp(-(c['a_p'][:, 0] / .05) ** 2)) if sex == 'f' else 0; cleft = np.maximum(cleft, bust)
+    cleft = .9 * np.exp(-(c['a_p'][:, 0] / .075) ** 2) * S(.02, -.03, c['a_p'][:, 2]) * np.exp(-((c['a_p'][:, 1] - pl.P[1] - .05) / .10) ** 2); bust = S(pl.N[1] - .33, pl.N[1] - .25, c['a_p'][:, 1]) * S(pl.N[1] - .04, pl.N[1] - .09, c['a_p'][:, 1]) * S(.19, .14, np.abs(c['a_p'][:, 0])) * (.80 + .20 * np.exp(-(c['a_p'][:, 0] / .05) ** 2)) if sex == 'f' else 0; cleft = np.maximum(cleft, bust)
     pit = np.stack([np.sign(c['a_p'][:, 0]) * (.160 if sex == 'm' else .135), np.full(len(c['v']), pl.N[1] - (.17 if sex == 'm' else .18)), np.full(len(c['v']), -.01)], 1); cleft = np.maximum(cleft, .95 * np.exp(-(np.linalg.norm(c['a_p'] - pit, axis=1) / .075) ** 4))      # (a jersey spans her chest, it does not follow it)
     fore = np.stack([np.sign(c['a_p'][:, 0]) * (.135 if sex == 'm' else .110), np.full(len(c['v']), pl.N[1] - .095), np.full(len(c['v']), .055)], 1); cleft = np.maximum(cleft, np.exp(-(np.linalg.norm(c['a_p'] - fore, axis=1) / .095) ** 4))      # (where arm and chest fold on each other as he leans: smooth, or it shows when he sits up)
     away = S(.012, .045, np.abs(c['a_p'][:, 1] - pl.hemline(c['a_p']))); c['v'] = rim(c); sv = smooth(c['v'], c['f'], (1 - isB) * cleft, 70) - c['v']; c['v'] = smooth(c['v'] + n * (sv * n).sum(1)[:, None], c['f'], (1 - isB) * np.clip(cleft * 1.3, 0, 1) * away, 5); n = normals(c['v'], c['f']); sv = smooth(c['v'], c['f'], (1 - isB) * np.clip(.35 + (.60 if sex == 'f' else .45) * jer + cleft, 0, 1), 18 if sex == 'm' else 70) - c['v']; c['v'] = smooth(c['v'] + n * (.002 + (sv * n).sum(1))[:, None], c['f'], (1 - isB) * np.clip(cleft * 1.3, 0, 1) * away, 4); c['v'] = smooth(c['v'], c['f'], (1 - isB) * np.clip(bust * 1.1, 0, 1), 60) if sex == 'f' else c['v']; c['v'] = smooth(c['v'], c['f'], (1 - isB) * np.clip(np.exp(-(np.linalg.norm(c['a_p'] - fore, axis=1) / .095) ** 4) + np.exp(-(np.linalg.norm(c['a_p'] - pit, axis=1) / .075) ** 4), 0, 1), 25); n = normals(c['v'], c['f']); c['v'] += n * (.0016 + .0030 * jer + .006 * (bust if sex == 'f' else 0))[:, None]; c = hem(c, lambda p: np.ones(len(p), bool), depth=.005)
@@ -69,7 +69,7 @@ def build(name, rb, npz, W=4096, lod=None, gear=None):
     hb = b.w[:, [i for i, k in enumerate(b.names) if k == B + 'Head']].sum(1) + sum(b.w[:, i] for i, k in enumerate(b.names) if root_is(b, k, B + 'Head') and k != B + 'Head'); hp = p0[hb > .95]; e = (b.j[B + 'LEye'] + b.j[B + 'REye']) / 2; C = np.array([0, e[1] + .012, (hp[:, 2].max() + hp[:, 2].min()) / 2 - .006]); Rh, Ph = R[B + 'Head'], P[B + 'Head']; J = b.j[B + 'Head']; put = lambda v: (v + C - J) @ Rh.T + Ph
     import gear as Q; own = Q.headOf(hp - C, e - C); K = gear or own; I = {k: i for i, k in enumerate(BONES)}
     hv = (head['v'] - Ph) @ Rh + J - C; hide = (hv[:, 1] - .030 - .040 * S(.02, .10, hv[:, 2]) + .022 * S(-.02, -.08, hv[:, 2])); hide = np.where(head['a_w'][:, I['head']] > .9, hide, -1.); crown = cut(head, hide); head = cut(head, -hide); crown['a_part'][:] = PART['crown']; body = [c, head, crown, arms, legs]
-    size = lod or dict(cloth=10500, head=7600, crown=1200, arms=5600, legs=5600); body = [decimate(m, size[k]) for m, k in zip(body, ('cloth', 'head', 'crown', 'arms', 'legs'))]; c, head, crown, arms, legs = body
+    size = lod or dict(cloth=9400, head=6800, crown=1000, arms=5000, legs=5200); body = [decimate(m, size[k]) for m, k in zip(body, ('cloth', 'head', 'crown', 'arms', 'legs'))]; c, head, crown, arms, legs = body
     wr = lambda m: 1.985 - pl.arm(m['a_p']); fore, hand = cut(arms, wr(arms)), cut(arms, wr(arms) - .02, -1); hand['a_part'] = np.where(hand['a_p'][:, :1] < 0, 9., 10.); arms = join([fore, hand]); body = [c, head, crown, arms, legs]
     jaw = hp - C      # the straps lie on his own cheeks
     for s in (() if lod else (-1, 1)):
@@ -91,7 +91,7 @@ def build(name, rb, npz, W=4096, lod=None, gear=None):
         nf = bump(H2, pos, on); cav = H2 - gf(H2, W / 340); cavs = np.clip(cav / .0011, -1, 1)[on]; cl = (jersey | shorts | glove); base = np.where(shorts, .70, .74)[:, None] * (1 + .17 * cavs)[:, None] * (1 - .34 * np.clip(line, 0, 1) * jersey)[:, None] * (1 + .03 * noise3(q * 160))[:, None]; C3 = col[on]; C3[cl] = np.repeat(base, 3, 1)[cl]; col[on] = C3
         keep = np.where(jersey, 0. if sex == 'f' else .05 + .30 * S(pl.P[1] + .17, pl.P[1] + .30, q[:, 1]), np.where(shorts, .55, np.where(glove, .55, 1.)))[:, None]; N3 = nrm[on] * np.concatenate([keep, keep, np.ones_like(keep)], 1); N3[:, :2] += nf[on][:, :2] * cl[:, None]; nrm[on] = unit(N3)
         from PIL import ImageDraw, ImageFont      # the house's name across the shoulder blades
-        tw, th = 1024, 192; im0 = Image.new('L', (tw, th)); dr = ImageDraw.Draw(im0); ft = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-BoldOblique.ttf', 150); bb = dr.textbbox((0, 0), 'bikefree', font=ft); dr.text(((tw - bb[2] - bb[0]) / 2, (th - bb[3] - bb[1]) / 2), 'bikefree', 255, font=ft); T = np.asarray(im0, np.float32) / 255; wd = .27 if sex == 'm' else .235; cy = pl.N[1] - .215
+        tw, th = 1024, 192; im0 = Image.new('L', (tw, th)); dr = ImageDraw.Draw(im0); ft = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-BoldOblique.ttf', 150); bb = dr.textbbox((0, 0), 'bikefree', font=ft); dr.text(((tw - bb[2] - bb[0]) / 2, (th - bb[3] - bb[1]) / 2), 'bikefree', 255, font=ft); T = np.asarray(im0, np.float32) / 255; wd = .27 if sex == 'm' else .235; cy = pl.N[1] - (.215 if sex == 'm' else .165)
         tx = ((-q[:, 0] / wd + .5) * tw); ty = ((cy - q[:, 1]) / (wd * th / tw) + .5) * th; okk = jersey & (q[:, 2] < -.02) & (tx > 1) & (tx < tw - 2) & (ty > 1) & (ty < th - 2); a = np.zeros(len(q), np.float32); a[okk] = T[ty[okk].astype(int), tx[okk].astype(int)]; C3 = col[on]; col[on] = C3 * (1 - a[:, None]) + .93 * a[:, None] * (C3 / .74); k = m3[on]; m3[on] = k * (1 - a[:, None])
         col = bleed(col, on, 14); m3 = bleed(m3, on, 14); nrm = bleed(nrm, on, 14)
         for i, (zone, (u, v)) in enumerate(SW.items()): r = int(.0125 * W * .5); y, x = int(v * Hh), int(u * W / 2); col[y - r:y + r, x - r:x + r] = .74; m3[y - r:y + r, x - r:x + r] = 0; nrm[y - r:y + r, x - r:x + r] = [0, 0, 1]      # (flat patches: gear's colours are the game's)

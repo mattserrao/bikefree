@@ -8,7 +8,10 @@ export const FACES = ['m1', 'm2', 'm3', 'm4', 'f1', 'f2', 'f3', 'f4'];
 /** A .bin of tools/people-look/lib.py pack(): { ...header, arrays: { name: typed array } } */
 export function parse(b) { const n = new DataView(b).getUint32(4, true), h = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 8, n))), A = {}; for (const [k, [t, shape, o]] of Object.entries(h.arrays)) A[k] = new TYPES[t](b, 8 + n + o, shape.reduce((x, y) => x * y, 1)); return { ...h, bytes: b.byteLength, arrays: A }; }
 export async function unpack(file) { const q = await fetch(at(file)); if (!q.ok) throw new Error(`${file}: ${q.status}`); return parse(await q.arrayBuffer()); }
-export function sheet(file, srgb) { return new Promise((ok, no) => new THREE.TextureLoader().load(at(file).href, (t) => { t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.flipY = false; t.anisotropy = 8; ok(t); }, undefined, () => no(new Error(`${file} failed to load`)))); }
+/** On a phone a sheet is halved as it comes in: a quarter of the memory. */
+let most = 1e9; export const phoneSheets = () => { most = 2048; };
+const halved = (t) => { const m = t.image; if (!(m?.width > most)) return t; const c = document.createElement('canvas'); c.width = m.width / 2; c.height = m.height / 2; c.getContext('2d').drawImage(m, 0, 0, c.width, c.height); t.image = c; return t; };
+export function sheet(file, srgb) { return new Promise((ok, no) => new THREE.TextureLoader().load(at(file).href, (t) => { t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.flipY = false; t.anisotropy = 8; ok(halved(t)); }, undefined, () => no(new Error(`${file} failed to load`)))); }
 /** How far each posture turns him from the saddle's (radians, + down). up: sat up for a win. */
 export const POSE = { neck: { standing: -.26, sprint: .17, tuck: .38, up: -1.15 }, head: { standing: -.04, sprint: .04, tuck: .10, up: -.34 }, chest: { tuck: -.24, sprint: 0 }, pelvis: { tuck: -.08 } };
 /** Where his fists close on the drops' bend (the left; x mirrored). */
@@ -36,7 +39,7 @@ export function dress(s, B, G, light) {
   const P = pieces.map((k) => G.pieces[k + tail] || G.pieces[k]).filter(Boolean), nv = n0 + P.reduce((x, p) => x + p[1], 0), pos = new Float32Array(nv * 3), nrm = new Int8Array(nv * 4), uv = new Uint16Array(nv * 2), si = new Uint8Array(nv * 4), sw = new Uint8Array(nv * 4), sh = new Uint8Array(nv * 2), part = new Uint8Array(nv), cloth = new Int16Array(nv * 3), idx = [];
   nrm.set(a.nrm); uv.set(a.uv); si.set(a.si); sw.set(a.sw); sh.set(a.shade); part.set(a.part); cloth.set(a.cloth); const bd = BEARDS[s.beard]?.[1] || 0, full = s.beard === 'full';
   for (let i = 0; i < n0; i++) {
-    const q = part[i]; let x = a.pos[i * 3] / 8000, y = a.pos[i * 3 + 1] / 8000, z = a.pos[i * 3 + 2] / 8000; const nx = a.nrm[i * 4] / 127, ny = a.nrm[i * 4 + 1] / 127, nz = a.nrm[i * 4 + 2] / 127, k = s.build / 8000; x += a.girth[i * 3] * k; y += a.girth[i * 3 + 1] * k; z += a.girth[i * 3 + 2] * k;
+    const q = part[i]; let x = a.pos[i * 3] / 8000, y = a.pos[i * 3 + 1] / 8000, z = a.pos[i * 3 + 2] / 8000; const nx = a.nrm[i * 4] / 127, ny = a.nrm[i * 4 + 1] / 127, nz = a.nrm[i * 4 + 2] / 127, k = s.build * 1.35 / 8000; x += a.girth[i * 3] * k; y += a.girth[i * 3 + 1] * k; z += a.girth[i * 3 + 2] * k;
     let o = 0; if (bd && q === HEAD) { const w = a.beard[i] / 255; const t = w * w * (3 - 2 * w); o = bd * t; if (full) y -= .004 * t; }
     if (s.arms && q === ARMS) o = .0075 + .0022 * Math.sin(y * 74 + x * 31) * Math.sin(z * 41); else if (s.arms && q === CLOTH && y > 1.02) o = .0035;
     if (s.legs && (q === LEGS || (q === CLOTH && y < .98))) { const foot = y < .30 ? 1 - Math.max(0, (.30 - y) / .10) : 1; o = q === LEGS ? .003 + .016 * Math.max(0, foot) + .0035 * Math.sin(y * 58 + z * 23) * Math.sin(x * 60) : .010 + .002 * Math.sin(y * 40 + z * 30); }
@@ -96,6 +99,8 @@ export async function makeLook({ mesh, geometry, shadow, material, light = false
       U.uTone.value.set(...(nb.tone)); K.hairColor = b.color || ({ blond: '#cfa35c', brown: '#6f4526', dark: '#3a2417', black: '#17120f' })[nb.hair]; const c = new THREE.Color(K.hairColor); U.uHair.value.set(c.r, c.g, c.b); U.uBd.value = BEARDS[s.beard]?.[0] || 0; U.uSock.value = SOCKS[b.socks] || SOCKS.mid;
     },
     get hangs() { return K.state && K.state.head !== 'track' ? HAIR[K.state.hair]?.[1] || '' : ''; },
+    /** How far the hanging hair moves in to a head without a helmet. */
+    get hangAt() { return ['bare', 'cap', 'hat'].includes(K.state?.head) ? [0, .010, .052] : [0, .002, .016]; },
     get triangles() { return (m.geometry.index?.count || 0) / 3 + K.bike.index.count / 3; },
     dispose() { gone = true; if (m.geometry.userData.worn) m.geometry.userData.worn--; m.removeFromParent(); mat.dispose(); m.skeleton.dispose(); } };
   return K;
