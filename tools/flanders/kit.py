@@ -242,8 +242,128 @@ def podium(lod):
     for x in (-3.6, 3.6): lathe(M, x, 3.0, [(.42, .05), (.5, .6), (.46, .62), (.0, .62)], (10, 8, 6)[lod], rgb('#a5614a')); [ball(M, (x + R.uniform(-.3, .3), .8 + R.uniform(0, .2), 3.0 + R.uniform(-.3, .3)), (.2, .18, .2), rgb(('#e8c02a', '#c23a30', '#f2ede2')[j % 3])) for j in range((7, 4, 2)[lod])]
     return M
 
+def venster(M, x, y, w, h, z, lod, frame=WHITE):
+    """a plain upright window in the plane z, looking out along −z: a frame, the glass, a cross"""
+    M.box((x, y + h / 2, z - .03), (w + .3, h + .3, .1), frame); M.box((x, y + h / 2, z - .06), (w, h, .1), PANE)
+    if lod == 0: M.box((x, y + h / 2, z - .09), (.07, h, .08), frame); M.box((x, y + h * .62, z - .09), (w, .07, .08), frame)
+def gildehuizen(lod):
+    """[flanders, second round] one side of the Markt: four guild houses in a row, stepped, bell and pointed gables over brick, stone and render, shops and awnings below. Fronts face −z; 33 m long, 10.5 m deep"""
+    M = Mesh(); D = 10.5; g = 3.7; H = [(8.6, 12.4, 3, '#9c4f3c', 'trap', '#d8ccb0', '#c23a30'), (7.4, 11.0, 3, '#d9cfb8', 'klok', '#a89c84', None), (9.2, 13.2, 3, '#b2623f', 'trap', '#e6dcc4', '#e8b52e'), (7.8, 10.4, 2, '#ece4d2', 'tuit', '#8f8470', '#3a6fa8')]; x = -sum(h[0] for h in H) / 2
+    for i, (w, h, fl, wall, kind, trim, awn) in enumerate(H):
+        xc = x + w / 2; wall, trim = rgb(wall), rgb(trim); fh = (h - g) / fl; rise = w * (.66 if kind != 'tuit' else .58); yr = h + rise * .9
+        M.box((xc, h / 2, D / 2), (w - .04, h, D), wall); M.box((xc, .35, -.06), (w, .7, .14), SAND2 * .8); M.box((xc, g, -.08), (w, .24, .22), trim)
+        dx = xc - w * .30; M.box((dx, 1.3, -.04), (1.3, 2.6, .1), trim); M.box((dx, 1.22, -.08), (1.02, 2.44, .1), rgb(('#2f4a38', '#5a2f24', '#27384f', '#3a2a20')[i])); sx, sw = xc + w * .14, w * .48
+        M.box((sx, 1.75, -.04), (sw, 2.3, .1), WHITE); M.box((sx, 1.8, -.08), (sw - .3, 1.9, .1), PANE); lod == 0 and [M.box((sx + q * sw / 3, 1.8, -.11), (.08, 1.9, .08), WHITE) for q in (-.5, .5)]
+        if awn:
+            n = 7 if lod == 0 else 1; a0, a1 = sx - sw / 2 - .3, sx + sw / 2 + .3
+            for k in range(n): u, v = a0 + (a1 - a0) * k / n, a0 + (a1 - a0) * (k + 1) / n; c = rgb(awn) if k % 2 == 0 else WHITE; quad(M, (u, 3.25, -.1), (u, 2.6, -2.0), (v, 2.6, -2.0), (v, 3.25, -.1), c); quad(M, (u, 3.22, -.1), (v, 3.22, -.1), (v, 2.57, -2.0), (u, 2.57, -2.0), c * .7)
+            M.box((sx, 2.45, -2.0), (a1 - a0, .3, .04), rgb(awn))
+        for f in range(fl):
+            y0 = g + fh * f; [venster(M, xc + (j - 1) * w * .29, y0 + fh * .24, w * .16, fh * .56, 0, lod, WHITE if kind != 'klok' else trim * 1.15) for j in range(3)]; M.box((xc, y0 + fh, -.06), (w, .16, .18), trim)
+            if lod == 0 and kind == 'trap': [M.box((xc + (j - 1) * w * .29, y0 + fh * .24 + fh * .56 + .28, -.05), (w * .16 + .5, .22, .14), trim) for j in range(3)]
+        if kind == 'trap':
+            n = 6
+            for k in range(n): wk = w * (1 - k / n); M.box((xc, h + rise * (k + .5) / n, .2), (wk, rise / n + .02, .5), wall); lod < 2 and [M.box((xc + sg * (wk / 2 - w / n / 4), h + rise * (k + 1) / n + .06, .2), (w / n / 2 + .14, .14, .62), trim) for sg in (-1, 1)]
+            M.box((xc, h + rise + .45, .2), (.46, .9, .46), trim)
+        elif kind == 'klok':
+            n = (9, 6, 4)[lod]
+            for k in range(n): t0, t1 = k / n, (k + 1) / n; hw = lambda t: w / 2 * (.30 + .70 * (1 - t) ** 1.7) * (1 if t < .86 else .8); wk = hw((t0 + t1) / 2) * 2; M.box((xc, h + rise * (t0 + t1) / 2, .2), (wk, rise / n + .02, .5), wall); lod < 2 and [M.box((xc + sg * wk / 2, h + rise * (t0 + t1) / 2, .2), (.18, rise / n + .02, .6), trim) for sg in (-1, 1)]
+            M.box((xc, h + rise + .12, .2), (w * .34, .24, .66), trim); lathe(M, xc, .2, [(w * .13, h + rise + .24), (w * .10, h + rise + .7), (.02, h + rise + 1.0)], 6, trim)
+        else:
+            poly(M, [(x + .02, h, -.02), (xc, h + rise, -.02), (x + w - .02, h, -.02)], (0, 0, -1), wall); [M.rod((x + (w if sg > 0 else 0), h, -.06), (xc, h + rise + .1, -.06), .13, trim, 4) for sg in (-1, 1)]; M.box((xc, h + rise + .5, .2), (.5, 1.1, .5), trim); [M.box((x + (w - .3 if sg > 0 else .3), h + .3, .1), (.6, .6, .5), trim) for sg in (-1, 1)]
+        venster(M, xc, h + rise * .12, w * .13, rise * .30, -.05 if kind != 'tuit' else -.02, lod, WHITE)
+        quad(M, (x + .03, h, .45), (x + .03, h, D), (xc, yr, D), (xc, yr, .45), SLATE if i % 2 else RED * .92); quad(M, (x + w - .03, h, D), (x + w - .03, h, .45), (xc, yr, .45), (xc, yr, D), (SLATE if i % 2 else RED * .92) * .9); poly(M, [(x, h, D), (xc, yr, D), (x + w, h, D)], (0, 0, 1), wall * .9); poly(M, [(x, h, .45), (x + w, h, .45), (xc, yr, .45)], (0, 0, -1), wall * .9)
+        lod < 2 and M.box((xc + w * .3, yr - .4, D * .62), (.8, 2.6, .8), BRICK)
+        x += w
+    W = sum(h[0] for h in H) / 2
+    for sg, h in ((-1, H[0][1]), (1, H[-1][1])):
+        if lod < 2: [(M.box((sg * (W + .0), y, zc), (.12, 1.9, 1.3), WHITE), M.box((sg * (W + .04), y, zc), (.12, 1.6, 1.0), PANE)) for y in (5.4, 8.6) for zc in (3.2, 7.4)]
+    return M
+def terras(lod):
+    """a café's terrace: three parasols in the town's colours, round tables, wicker chairs, tubs of flowers at its ends. 13 m long, its back (+z) to the café"""
+    M = Mesh(); R = np.random.default_rng(8); n = (10, 8, 6)[lod]; K = ('#f4d01e', '#1e1e1e'), ('#f2ede2', '#c23a30'), ('#f4d01e', '#1e1e1e'); CH = rgb('#b98a4a')
+    for (c1, c2), x in zip(K, (-4.3, 0, 4.3)):
+        M.rod((x, 0, 0), (x, 2.75, 0), .04, WHITE, 5); k = 8; P = [(x + math.cos(math.tau * i / k) * 2.0, 2.25, math.sin(math.tau * i / k) * 2.0) for i in range(k)]
+        for i in range(k): c = rgb(c1) if i % 2 else rgb(c2); M.tri([(x, 2.85, 0), P[i], P[(i + 1) % k]], [(0, 1, 0)] * 3, [c] * 3); M.tri([(x, 2.83, 0), P[(i + 1) % k], P[i]], [(0, -1, 0)] * 3, [c * .7] * 3)
+        for tx, tz in ((x - 1.0, -.7), (x + 1.0, .6)):
+            lathe(M, tx, tz, [(.05, 0), (.05, .72), (.45, .72), (.45, .77), (0, .77)], n, WHITE * .92)
+            if lod == 0: [lathe(M, tx + a, tz + b, [(.04, .77, rgb('#d9962a')), (.05, .9, rgb('#e6aa3a')), (.05, .93, WHITE), (.01, .94, WHITE)], 6) for a, b in ((-.15, .05), (.12, -.1))]
+            for a in (.6, 2.7, 4.6) if lod < 2 else ():
+                cx, cz = tx + math.cos(a) * .85, tz + math.sin(a) * .85; M.box((cx, .24, cz), (.4, .46, .4), CH * .85, -a); M.box((cx + math.cos(a) * .2, .72, cz + math.sin(a) * .2), (.06, .52, .4), CH, -a)
+    for x in (-6.4, 6.4): M.box((x, .3, 0), (.6, .6, 1.8), rgb('#6a5846')); [ball(M, (x + R.uniform(-.15, .15), .72 + R.uniform(0, .12), R.uniform(-.75, .75)), (.24, .2, .24), rgb(('#c23a30', '#e8c02a', '#f2ede2', '#4f8a3a')[j % 4]), 6) for j in range((8, 5, 3)[lod])]
+    return M
+def steenbakkerij(lod):
+    """a brick works by the river: the long kiln under its tiled roof, a chimney of forty metres, an open drying shed, stacks of bricks and a heap of clay in the yard, the office. Its front (−z) to the road; 64 m long, 40 m deep"""
+    M = Mesh(); R = np.random.default_rng(31); TILE, B2, DARK = rgb('#8f4a38'), rgb('#b86a4c'), rgb('#3a2c26')
+    M.box((-6, 3, 18), (44, 6, 13), BRICK); quad(M, (-28.6, 5.9, 11.1), (-28.6, 10.2, 18), (16.6, 10.2, 18), (16.6, 5.9, 11.1), TILE); quad(M, (16.6, 5.9, 24.9), (16.6, 10.2, 18), (-28.6, 10.2, 18), (-28.6, 5.9, 24.9), TILE * .9)
+    for sg in (-1, 1): xe = -6 + sg * 22; poly(M, [(xe, 6, 11.5), (xe, 10.1, 18), (xe, 6, 24.5)][::sg], (sg, 0, 0), BRICK * .95)
+    for k in range(9):
+        x = -25 + k * 4.75; M.box((x, 1.7, 11.46), (2.3, 3.4, .12), DARK); lod < 2 and M.box((x, 3.55, 11.42), (2.9, .4, .16), SAND2); lod == 0 and [M.box((x + sg * 1.3, 1.7, 11.42), (.3, 3.4, .16), BRICK * .85) for sg in (-1, 1)]
+    lod < 2 and M.box((-6, 7.4, 11.0), (12, 1.3, .14), WHITE) and None; lod < 2 and M.box((-6, 7.4, 10.95), (11.5, .9, .14), rgb('#27384f'))
+    cx, cz, n = 23, 19, (14, 10, 7)[lod]; lathe(M, cx, cz, [(2.7, 0), (2.6, 3.2, BRICK * .9), (2.15, 3.5), (1.25, 40), (1.5, 40.3, DARK), (1.5, 41.6, DARK), (1.2, 42, DARK), (.02, 42, DARK)], n, BRICK)
+    if lod < 2: [lathe(M, cx, cz, [(r + .08, y), (r + .08, y + .5)], n, SAND2) for y, r in ((12, 1.95), (24, 1.66), (35, 1.38))]
+    # the drying shed: a long roof on posts, racks of raw bricks under it
+    for sg in (-1, 1): quad(M, *[(x, y, z) for x, y, z in ((-30, 3.3, 33 + sg * 4.2), (-30, 4.8, 33), (8, 4.8, 33), (8, 3.3, 33 + sg * 4.2))][::sg], TILE * (1 if sg < 0 else .88)); [M.box((x, 1.65, 33 + sg * 3.6), (.26, 3.3, .26), WOOD2) for x in np.arange(-29.5, 8.1, (4.7, 9.4, 18.8)[lod])]
+    [M.box((x, .9, 33), (7.2, 1.8, 4.6), B2 * R.uniform(.9, 1.05)) for x in (-25.5, -16, -6.5, 3)]
+    # the yard
+    for x, z, w, h in ((-22, 4, 3.2, 1.5), (-17.5, 5.5, 3.2, 1.9), (-9, 3.5, 4.4, 1.3), (2, 5, 3.2, 1.7), (6.4, 4, 3.2, 1.1), (12, 6.5, 2.2, 1.5)):
+        M.box((x, h / 2, z), (w, h, 2.1), B2 * R.uniform(.86, 1.06), R.uniform(-.12, .12)); lod == 0 and [M.box((x, h * q, z - 1.07), (w, .04, .04), DARK) for q in (.33, .66)]
+    ball(M, (-29, .3, 5), (4.4, 1.9, 3.2), rgb('#8a7358'), (10, 7, 5)[lod]); lod < 2 and [M.rod((-24.5 + d, 0, 7.5), (-24.5 + d, 1.0, 7.5), .5, DARK, 8) or M.box((-24.5, .85, 8.6), (1.3, .5, 1.9), WOOD) for d in (0,)]
+    M.box((27, 2.3, 6), (7, 4.6, 6), B2); quad(M, (23.3, 4.5, 2.8), (23.3, 7.2, 6), (30.7, 7.2, 6), (30.7, 4.5, 2.8), TILE); quad(M, (30.7, 4.5, 9.2), (30.7, 7.2, 6), (23.3, 7.2, 6), (23.3, 4.5, 9.2), TILE * .9); [poly(M, [(27 + sg * 3.5, 4.6, 3), (27 + sg * 3.5, 7.1, 6), (27 + sg * 3.5, 4.6, 9)][::sg], (sg, 0, 0), B2 * .95) for sg in (-1, 1)]
+    M.box((25.3, 1.15, 2.96), (1.1, 2.3, .1), rgb('#2f4a38')); [venster(M, x, 1.2, 1.1, 1.5, 3.0, lod) for x in (27.4, 29.4)]
+    return M
+def roeiboot(lod):
+    """a rowing boat of four and a half metres, green with a white strake, its oars shipped; y 0 the water, its length along z"""
+    M = Mesh(); m = (10, 7, 5)[lod]; t = np.linspace(-2.25, 2.25, m); w = .82 * np.sqrt(np.clip(1 - (t / 2.4) ** 4, 0, 1)); G, W1 = rgb('#2f5a42'), rgb('#b39d78')
+    for sg in (-1, 1): V = np.stack([np.stack([sg * w * k, np.full(m, y), t], 1) for k, y in ((.5, -.25), (.9, .0), (1., .34), (1.02, .44))]); C = np.stack([np.tile(e, (m, 1)) for e in (G * .7, G, G, WHITE)]); M.grid(V, C, flip=sg < 0); M.grid(V, C * .55, flip=sg > 0)
+    M.grid(np.stack([np.stack([sg * w * .6, np.full(m, -.12), t], 1) for sg in (-1, 0, 1)]), np.tile(W1 * .7, (3, m, 1))); [M.box((0, .28, d), (1.5, .06, .3), W1) for d in (-.9, .5, 1.7)]
+    if lod < 2: [(M.rod((sg * .8, .46, .3), (sg * .55, .42, -2.3), .03, W1, 4), M.box((sg * .5, .43, -2.6), (.16, .03, .7), W1)) for sg in (-1, 1)]
+    return M
+def reiger(lod):
+    """a grey heron standing at the water's edge, looking towards −x"""
+    M = Mesh(); G, L, D, Y = rgb('#98a2ad'), rgb('#dfe3e6'), rgb('#3a4048'), rgb('#d9a836'); n = (9, 7, 5)[lod]
+    [M.rod((.02, 0, sg * .05), (0, .58, sg * .05), .016, rgb('#8a7a4a'), 4) for sg in (-1, 1)]; ball(M, (.04, .8, 0), (.30, .17, .14), G, n); ball(M, (.14, .82, 0), (.24, .11, .15), rgb('#6f7a86'), n); M.rod((.3, .76, 0), (.48, .62, 0), .06, D, 4, .02)
+    M.rod((-.2, .86, 0), (-.30, 1.12, 0), .05, L, 5, .04); M.rod((-.30, 1.12, 0), (-.22, 1.3, 0), .04, L, 5, .035); ball(M, (-.27, 1.34, 0), (.085, .055, .05), L, 6); M.rod((-.24, 1.37, 0), (-.08, 1.40, 0), .016, D, 3, .004); M.rod((-.33, 1.33, 0), (-.58, 1.29, 0), .024, Y, 4, .004)
+    return M
+def steiger(lod):
+    """a landing stage of boards on piles, eight metres out over the water from the bank (z 0 the bank, +z the water; y 0 the bank's top)"""
+    M = Mesh(); R = np.random.default_rng(5); n = (16, 8, 2)[lod]
+    for i in range(n): M.box((0, .1, 8.6 * (i + .5) / n - .6), (1.8, .08, 8.6 / n - (.04 if lod < 2 else 0)), mix(WOOD, WOOD2, R.uniform(0, .7)))
+    [M.rod((sg * .85, -3, z), (sg * .85, .75 if z > 7 else .1, z), .09, WOOD2, 5) for sg in (-1, 1) for z in (.2, 2.8, 5.4, 7.8)]; return M
+def scherm(lod):
+    """the fans' big screen on its truss, the race on it, a low stage before it and speakers at its sides. Its front (−z) to the road; 14 m wide, 9 m high"""
+    M = Mesh(); K, Y = rgb('#232427'), rgb('#f2c81e')
+    [M.box((sg * 5.0, 4.6, .3), (.5, 9.2, .5), K) for sg in (-1, 1)]; M.box((0, 9.0, .3), (10.5, .5, .5), K); M.box((0, 5.9, .3), (9.6, 5.4, .3), K); M.box((0, 2.75, .2), (9.6, .8, .12), Y); lod < 2 and [M.box((x, 2.75, .12), (.5, .8, .06), K) for x in np.arange(-4.2, 4.3, 1.4)]
+    z = .12; poly(M, [(-4.6, 5.3, z), (-4.6, 8.4, z), (4.6, 8.4, z), (4.6, 5.3, z)], (0, 0, -1), rgb('#86b8de')); poly(M, [(-4.6, 3.4, z), (-4.6, 5.3, z), (4.6, 5.3, z), (4.6, 3.4, z)], (0, 0, -1), rgb('#5f8f3c')); poly(M, [(-2.6, 3.4, z - .02), (-.5, 5.3, z - .02), (.7, 5.3, z - .02), (3.4, 3.4, z - .02)], (0, 0, -1), rgb('#8a8378'))
+    if lod < 2:      # (a rider in yellow on the stones, the crowd a band of colour)
+        [M.box((-4.3 + .46 * i, 5.42, z - .04), (.36, .34, .04), rgb(('#f2c81e', '#c23a30', '#f2ede2', '#2f5a9a', '#1e1e1e')[i % 5])) for i in range(20) if abs(-4.3 + .46 * i - .1) > .9]
+        for x, s in ((.5, 1.0), (-1.1, .7)): [M.box((x + a * s, 3.75 + b * s, z - .06), (c * s, d * s, .04), e) for a, b, c, d, e in ((0, .75, .42, .5, Y), (.05, 1.18, .24, .24, rgb('#e2b893')), (0, .28, .3, .5, K), (-.28, 0, .3, .3, K * 1.6), (.3, 0, .3, .3, K * 1.6))]
+    M.box((0, .5, -2.6), (11, 1.0, 4.2), K * 1.5); M.box((0, 1.03, -2.6), (11.1, .06, 4.3), rgb('#7a624a')); [M.box((sg * 6.5, 1.6, -.6), (1.2, 3.2, 1.1), K) for sg in (-1, 1)]; lod == 0 and [ball(M, (sg * 6.5, y, -1.16), (.36, .36, .05), K * 2.2, 8) for sg in (-1, 1) for y in (.9, 2.3)]
+    return M
+def tulpen(lod):
+    """a strip of a bulb field in April, 12 m along the road and 18 m deep: rows of tulips in bands of one colour"""
+    M = Mesh(); C = [rgb(c) for c in ('#d12f2a', '#f2c81e', '#e8709a', '#f2ede2', '#ef7d1e', '#7a3a9a')]; G = rgb('#3f7a34'); n = 24
+    if lod == 2: [M.box((0, .3, -9 + 3 * (b + .5)), (12, .5, 2.7), C[b]) for b in range(6)]; return M
+    for i in range(n): z = -9 + 18 * (i + .5) / n; M.box((0, .44, z), (12, .18, .36), C[i // 4]); lod == 0 and M.box((0, .17, z), (12, .36, .26), G)
+    lod == 1 and [M.box((0, .16, -9 + 3 * (b + .5)), (12, .3, 2.9), G * .9) for b in range(6)]
+    return M
+def duivenwagen(lod):
+    """the pigeon fanciers' lorry: an old flatbed stacked with wicker baskets, some lids thrown open; it looks towards −x"""
+    M = Mesh(); R = np.random.default_rng(9); G, K, W_ = rgb('#3f6a50'), rgb('#232427'), rgb('#c9a35e')
+    M.box((-2.5, 1.45, 0), (1.5, 1.7, 2.0), G); M.box((-2.5, 1.85, 0), (1.54, .6, 1.8), PANE); M.box((-3.65, 1.05, 0), (1.0, .9, 1.7), G); M.box((-2.5, 2.34, 0), (1.6, .1, 2.1), G * .8); M.box((.9, .78, 0), (5.2, .16, 2.3), WOOD); M.box((-.2, .55, 0), (7.4, .2, 1.1), K)
+    [M.rod((x, .42, sg * 1.0), (x, .42, sg * 1.25), .42, K, (12, 8, 6)[lod]) for x in (-3.3, 2.1) for sg in (-1, 1)]
+    for i in range(4):
+        for j in range(2):
+            for k in range(3 - (i + j) % 2):
+                c = (-.9 + i * 1.22, 1.06 + k * .42, -.55 + j * 1.1); M.box(c, (1.14, .38, 1.0), W_ * R.uniform(.82, 1.05)); lod == 0 and M.box((c[0], c[1], c[2]), (1.16, .05, 1.02), rgb('#8a6a3a'))
+    lod < 2 and [M.box((x, 2.25, z), (1.1, .04, .9), W_ * .9, 0, .9) for x, z in ((.3, .55), (2.8, -.55))]; return M
+def herbergbord(lod):
+    """an inn's sign on its post by the road: a board with a golden sun, hung from an iron arm"""
+    M = Mesh(); M.rod((0, -.4, 0), (0, 3.5, 0), .09, WOOD2, 6); ball(M, (0, 3.56, 0), (.12,) * 3, GOLD, 6); M.rod((0, 3.2, 0), (1.25, 3.2, 0), .03, IRON, 4); M.rod((0, 2.6, 0), (.8, 3.2, 0), .02, IRON, 3)
+    M.box((.72, 2.62, 0), (.95, .8, .06), rgb('#2f4a38')); M.box((.72, 2.62, 0), (1.03, .88, .03), GOLD * .9); [ball(M, (.72, 2.62, sg * .04), (.24, .24, .02), GOLD, 8) for sg in (-1, 1)]; [M.rod((x, 3.2, 0), (x, 3.02, 0), .012, IRON, 3) for x in (.38, 1.06)]; return M
 
-KIT = {'vl_stadhuis': stadhuis, 'vl_walburga': walburga, 'vl_molen': molen, 'vl_watermolen': watermolen, 'vl_aakboat': aak, 'vl_vlaggenlijn': vlaggen, 'vl_reuzenfiets': reuzenfiets, 'vl_trekpaard': trekpaard, 'vl_vaten': vaten, 'vl_wortel': wortel, 'vl_hop': hop, 'vl_podium': podium}
+
+KIT = {'vl_stadhuis': stadhuis, 'vl_walburga': walburga, 'vl_molen': molen, 'vl_watermolen': watermolen, 'vl_aakboat': aak, 'vl_vlaggenlijn': vlaggen, 'vl_reuzenfiets': reuzenfiets, 'vl_trekpaard': trekpaard, 'vl_vaten': vaten, 'vl_wortel': wortel, 'vl_hop': hop, 'vl_podium': podium, 'vl_gildehuizen': gildehuizen, 'vl_terras': terras, 'vl_steenbakkerij': steenbakkerij, 'vl_roeiboot': roeiboot, 'vl_reiger': reiger, 'vl_steiger': steiger, 'vl_scherm': scherm, 'vl_tulpen': tulpen, 'vl_duivenwagen': duivenwagen, 'vl_herbergbord': herbergbord}
 if __name__ == '__main__':
     A = {}
     for k, f in KIT.items():
