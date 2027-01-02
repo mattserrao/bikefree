@@ -20,7 +20,7 @@ import { HASH_GLSL } from '../../materials/glsl-noise.js';
 import { anchor } from '../../core/shader-patch.js';   // [review 27 Nov] T8: a missing shader anchor throws
 import { LEVEL, PIECE, bodyGeometry, bodyTriangles, wardrobeUniforms, wearOf, dress, walkBody, tailOfShirt, WARD_V, WARD_F, WARD_COLOR, wardNormal } from './wardrobe.js';
 export { dress, setClimate, climate, season, setSheets } from './wardrobe.js';
-import { inView } from '../../core/in-view.js';   // [cull] the shared on-screen test
+import { CyclistCrowd } from './cyclists.js'; import { inView } from '../../core/in-view.js';   // [cull] the shared on-screen test
 
 export const CLIP = Object.fromEntries(CLIP_META.map((c, i) => [c.name, i]));
 export { CLIP_META };
@@ -693,7 +693,8 @@ export const CLOSE_UP = { n: 6, m: 6, midM: 18 };
  * clip push). opts: capacity, nearM (detail radius), nearCapacity, dogs, strollers, geometry ('person' | 'cyclist').
  */
 export class Crowd {
-  constructor(parent, { uTime, name = 'People', capacity = 64, nearM = 40, farM = Infinity, nearCapacity = null, dogs = 0, strollers = 0, kind = 'person', shadows = true, cloth = false, card = null, close = CLOSE_UP } = {}) {
+  constructor(parent, { uTime, name = 'People', capacity = 64, nearM = 40, farM = Infinity, nearCapacity = null, dogs = 0, strollers = 0, kind = 'person', shadows = true, cloth = false, card = null, close = CLOSE_UP, old = false } = {}) {
+    if (kind === 'cyclist' && !old) return new CyclistCrowd(parent, { uTime, name, capacity, nearM, shadows }, { stand: CLIP['cycle-stand'], bits: FIT });      // [new riders, 2 Jan 2027] the same people as the riders near you, not a figure of another make (old: the one of before, for the velodrome's own light)
     this.name = name; this.kind = kind; this.nearM = nearM; this.farM = farM; const body = kind !== 'cyclist', nc = nearCapacity ?? capacity;
     this.mat = body ? figureMaterial(uTime, { card }) : kitMaterial(uTime, { cloth, card }); this.kit = body && (dogs || strollers) ? kitMaterial(uTime) : this.mat;
     // [people v2] four levels by how near: the few within arm's length in full, then the mid one out to nearM, the light one beyond, the far one past farM. Each is at most one draw.

@@ -44,10 +44,10 @@ export class RoadRiders {
         pose: { pos: new THREE.Vector3(), fwd: new THREE.Vector3() } };
       this.riders.push(r);
       const kit = botKit(this.rand);   // ([rider kit, 13 Dec] the riders on the road wear the catalog's kits, earned or not)
-      look.shirt = new THREE.Color(kit.jersey.a); look.pants = new THREE.Color(kit.shorts);
-      loadRider({ kitHue: hue, kitLight: light }).then((m) => {
+      look.shirt = new THREE.Color(kit.jersey.a); look.pants = new THREE.Color(kit.shorts); look.helmet = new THREE.Color(kit.helmet || '#e9e9e4'); look.second = new THREE.Color(kit.jersey.p); { const b = bodyFor(`road-${i}`, false); look.woman = b.shape === 'woman'; look.h = b.scale; }
+      loadRider({ lod: true }).then((m) => {
         if (this.disposed) return;
-        m.setKit?.(kit); m.setBody?.(bodyFor(`road-${i}`, false));
+        m.setKit?.({ ...kit, skin: null, body: bodyFor(`road-${i}`, false) });
         m.group.name = `Road rider ${i + 1}`; m.group.visible = false; r.model = m; world.scene.add(m.group);
       }).catch((err) => world.log?.('3d', `Road rider model: ${err.message}`, 'debug'));
     }
