@@ -551,7 +551,7 @@ const BODY_V = `${GLSL_COMMON.slice(0, GLSL_COMMON.indexOf('void figSkin')).repl
       float hw = mix(.95, 1.08, bHi); if (wardB.x == 1 || wardB.x == 8 || wardB.x == 11) p.x *= mix(1., hw, exp(-pow((p.y - .9) / .12, 2.)));
     }
     vec4 q; vec3 t; figBone(wardB.x, r0, r1, a, q, t); vec3 P = figRot(q, p) + t, N = figRot(q, n), neck = figRot(q, vec3(0., ${PERSON.pivot[3][1].toFixed(3)}, 0.)) + t;
-    float h = iLook.x, g = iLook.y, kid = clamp((.93 - h) / .33, 0., 1.); if (wardB.x == 3) P = neck + (P - neck) * mix(.9, 1.5, kid);   // [vehicles and people plan, step 4] a grown-up's head a tenth smaller (the reference: about 7½ heads tall); a child's bigger
+    float h = iLook.x, g = iLook.y, kid = clamp((.93 - h) / .33, 0., 1.); if (wardB.x == 3) P = neck + (P - neck) * mix(1., 1.5, kid);   // [vehicles and people plan, step 4] a grown-up's head a tenth smaller (the reference: about 7½ heads tall); a child's bigger
     if (wardW < .996) { vec4 q2; vec3 t2; figBone(wardB.y, r0, r1, a, q2, t2); P = mix(figRot(q2, p) + t2, P, wardW); N = mix(figRot(q2, n), N, wardW); }
     if (bSt > 0. && bw > .5) { float up = smoothstep(1.0, 1.62, P.y); P.z += bSt * .085 * up * up; P.y -= bSt * .035 * smoothstep(1.35, 1.65, P.y); }   // a stoop: the shoulders and head forward and down
     { float L = 1. + .05 * (1. - kid), Hh = .93; P.y = (P.y < Hh ? P.y * L : P.y + Hh * (L - 1.)) / (1. + Hh * (L - 1.) / 1.72); }   // [step 4] longer legs, the same height: the hips a little higher, the trunk a little shorter
@@ -783,7 +783,7 @@ export const hairColor = (look) => (look.hair >= 7 ? look.skin.clone().multiplyS
  * (shoes, eyes, props) weighs nothing: it draws dark.)
  */
 // [vehicles and people plan, step 4] the shader's proportions (figSkin), for the figures baked on the CPU (a motorbike's rider, the stand-ins)
-const headScale = (kid) => .9 + .6 * kid;
+const headScale = (kid) => 1 + .5 * kid;
 const legsY = (y, kid) => { const L = 1 + .05 * (1 - kid), Hh = .93; return (y < Hh ? y * L : y + Hh * (L - 1)) / (1 + Hh * (L - 1) / 1.72); };
 export function posedFigure(look, clip, { frame = 0, lod = 'lo', geometry = null, channels = false, plain = false } = {}) {
   if (!geometry && !plain) return posedBody(look, clip, frame, lod === 'lo' ? 'mid' : lod, channels);

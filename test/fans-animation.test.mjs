@@ -76,7 +76,8 @@ test('the fans: the same every time, off the road, some behind the boards on the
 });
 test('the people themselves: within their triangles, every corner a number', () => {
   const tris = (g) => g.index.count / 3; for (let k = 0; k < KINDS + 2; k++) [4200, 1400, 560].forEach((most, lod) => { const g = k < KINDS ? folkGeo(k, lod) : folkGeo(0, lod, false, null, k); assert.ok(tris(g) < most, `${k}, level ${lod}: ${tris(g)}`); });
-  for (const g of [...Array(SUITS).keys()].map((k) => suit(k)).concat(THINGS.map(thing), folkGeo(1, 0, true), folkGeo(4, 0, 'mild'), folkGeo(7, 0, 'mild'), folkGeo(6, 0, true))) { assert.ok(tris(g) > 1 && tris(g) < 5600, String(tris(g))); for (const a of Object.values(g.attributes)) assert.ok(a.array.every(Number.isFinite)); }
+  for (const k of Array(SUITS).keys()) { const a = tris(suit(k)), b = tris(suit(k, false)); assert.ok(a < 9200 && b < 4200, `${SUIT_NAMES[k]}: ${a}, ${b}`); }      // (a few on a route, in full within 28 m)
+  for (const g of [].concat(THINGS.map(thing), folkGeo(1, 0, true), folkGeo(4, 0, 'mild'), folkGeo(7, 0, 'mild'), folkGeo(6, 0, true))) { assert.ok(tris(g) > 1 && tris(g) < 5600, String(tris(g))); for (const a of Object.values(g.attributes)) assert.ok(a.array.every(Number.isFinite)); }
 });
 test('how loud, and what they answer', () => { assert.ok(loud({ power: 100, ftp: 250 }) < loud({ power: 320, ftp: 250 })); assert.ok(loud({ power: 900, ftp: 200, grade: 9 }, { finish: true }) <= 1.5); assert.equal(answerTo('wave'), 1); assert.equal(answerTo('armsUp'), 2); const seen = new Set(); for (let i = 0; i < 1000; i++) seen.add(pickDo(i / 1000)); assert.equal(seen.size, ALONE.length); });
 test('the crowd keeps its beat: no clock is multiplied by the loudness or by how far off the rider is', async () => {

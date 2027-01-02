@@ -6,6 +6,7 @@
 // Everything is built here: no download. A figure looks along +z, its feet at y 0. The walk (legs, arms, a sway of the skirt), the giants' slow swing and the light of the candle in its hands are the shader's.
 import * as THREE from '../../../../../vendor/three.js';
 import { anchor } from '../../core/shader-patch.js';
+import { NEAR, FAR, headOf } from './head-data.js';
 
 const BONE = '#f1eadb', INK = '#15100f', HAIR = '#17110f', MARI = ['#f28a12', '#f9ad20', '#e96a10'], PETAL = ['#d8246e', '#f28a12', '#8a3fb0', '#1f9aa0', '#f0c420'], BRASS = '#d9a23a', SILVER = '#c9c6bd', WAX = '#f3dcae', SKIN = '#a8704a';
 /** a body of faces: every corner has its place, its way, a colour and four numbers: which cloth colour it takes (0 none, 1, 2), how it swings, about which height, how much it glows */
@@ -29,13 +30,21 @@ class Body {
   disc(x, y, z, r, col, seg = 6, ry = r, rot = 0) { const at = (i) => { const a = i / seg * 6.28319 + rot; return [x + Math.cos(a) * r, y + Math.sin(a) * ry, z]; }; for (let i = 0; i < seg; i++) this.tri([x, y, z], at(i), at(i + 1), [0, 0, 1], [0, 0, 1], [0, 0, 1], col); return this; }
   bloom(x, y, z, r, col) { return this.ball(x, y, z, r, r * .8, r, col, this.far ? 4 : 6); }
 }
-/** the painted skull: white, great dark eyes in a ring of petals, a row of teeth */
+const HEADS = [NEAR, FAR].map(headOf);
+/** [spectators, second round, 2 Jan 2027] a real head, its face painted as a skull by the shader (CALAVERA): the corners carry their place on the head where others have a colour; t 3 says so. */
 function skull(b, y, z = 0, k = 1) {
-  b.as(); b.ball(0, y, z, .092 * k, .118 * k, .102 * k, BONE, 12); b.ball(0, y - .066 * k, z + .018 * k, .062 * k, .050 * k, .066 * k, BONE, 8);
-  const f = z + .098 * k; if (b.far) { for (const e of [-1, 1]) b.disc(e * .036 * k, y + .012 * k, f + .012, .028 * k, INK, 4); return; }
-  for (const e of [-1, 1]) { for (let i = 0; i < 7; i++) { const a = i / 7 * 6.283; b.disc(e * .037 * k + Math.cos(a) * .026 * k, y + .012 * k + Math.sin(a) * .026 * k, f + .001 * k, .0105 * k, PETAL[(i % 2) ? 0 : 3], 5); } b.disc(e * .037 * k, y + .012 * k, f + .005 * k, .0245 * k, INK, 8); }
-  b.disc(0, y - .030 * k, f + .006 * k, .011 * k, INK, 3, .016 * k, 1.571); b.disc(0, y - .068 * k, f - .003 * k, .040 * k, INK, 8, .0055 * k); for (let i = -3; i <= 3; i++) b.disc(i * .0105 * k, y - .068 * k, f, .0016 * k, INK, 4, .015 * k); b.disc(0, y + .062 * k, f - .010 * k, .015 * k, PETAL[0], 5);
+  const { p: V, n: W, i: I } = HEADS[b.far ? 1 : 0], at = (i) => [V[i * 3], V[i * 3 + 1], V[i * 3 + 2]], way = (i) => [W[i * 3], W[i * 3 + 1], W[i * 3 + 2]];
+  for (const i of I) { const p = at(i), n = way(i); let P = [p[0] * k, y + .004 + p[1] * k, z + p[2] * k], N = n; if (b.M) { P = b.M.p(P); N = b.M.n(N); } b.p.push(...P); b.n.push(...N); b.c.push(...p.map((q) => q * 2 + .5)); b.k.push(3, 0, 0, 0); }
 }
+const CALAVERA = /* glsl */`
+  vec3 calavera(vec3 p, vec3 a, vec3 b) {
+    vec3 c = vec3(.86, .81, .70), ink = vec3(.008, .006, .007); float ax = abs(p.x), aa = fwidth(p.y) + .0004; if (p.z < .02) return c;
+    vec2 e = vec2(ax - .0365, p.y - .004); float t = atan(e.y, e.x), r = length(e * vec2(1., .94)), pet = .0285 + .0042 * abs(cos(t * 4.5)); c = mix(c, mix(a, vec3(.02, .36, .38), step(.5, fract(t * 1.4324 + .25))), smoothstep(pet + aa, pet - aa, r)); c = mix(c, ink, smoothstep(.0222 + aa, .0222 - aa, r)); c = mix(c, vec3(.75), smoothstep(.0030 + aa, .0024, length(e - vec2(-.005, .007))));
+    vec2 n = vec2(ax - .0052, p.y + .034); c = mix(c, ink, smoothstep(aa, -aa, max(length(n * vec2(1., .72)) - .0078, -n.y - .012)));
+    float y = p.y + .070 - 3.2 * ax * ax, w = smoothstep(.050 + aa, .050, ax); c = mix(c, ink, w * smoothstep(.0011 + aa, .0011, abs(y))); c = mix(c, ink, w * smoothstep(.0008 + aa, .0008, abs(fract(ax / .0105 + .5) - .5) * .0105) * smoothstep(.0105, .0090, abs(y)));
+    vec2 f = vec2(p.x, p.y - .066); float q = atan(f.y, f.x), fr = length(f); c = mix(c, b, smoothstep(aa, -aa, fr - .0125 - .0045 * cos(q * 5.))); c = mix(c, vec3(.85, .55, .04), smoothstep(.0045 + aa, .0045 - aa, fr));
+    vec2 k = vec2(ax - .056, p.y + .040); float s = length(k); c = mix(c, a, smoothstep(.0018 + aa, .0018 - aa, abs(s - .0075)) * step(-.6, atan(k.y, k.x))); c = mix(c, b, smoothstep(.0030 + aa, .0024, length(vec2(ax - .010, p.y + .104)))); c = mix(c, b, smoothstep(.0030 + aa, .0024, length(vec2(ax, p.y + .112))));
+    return c; }`;
 function candle(b, x, y, z, h = .20, k = 1) { b.as({ g: .22 }).rod([x, y, z], [x, y + h, z], .020 * k, .018 * k, WAX, 6); b.as({ g: 2.4 }).turn(x, y + h, z, [[.004, 0], [.015 * k, .018 * k], [.009 * k, .05 * k], [.0005, .085 * k]], 6, '#ffb44a'); b.as(); }
 /** two arms that hold something before the chest; tint: the sleeve's */
 function held(b, t, sy = 1.36, w = .17, hy = 1.12, hz = .27, hand = BONE) { for (const e of [-1, 1]) { b.as({ t }).rod([e * w, sy, 0], [e * (w + .07), 1.13, .06], .052, .044, '#ffffff', 7).rod([e * (w + .07), 1.13, .06], [e * .035, hy, hz - .03], .042, .032, '#ffffff', 7).ball(e * (w + .07), 1.13, .06, .049, .049, .049, '#ffffff', 6); b.as().ball(e * .025, hy, hz, .032, .036, .034, hand, 6); } }
@@ -96,15 +105,15 @@ export class Feast {
     const m = this.m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .84, metalness: 0 }); m.name = 'Procession costumes';
     m.onBeforeCompile = (s) => { Object.assign(s.uniforms, this.u);
       s.vertexShader = s.vertexShader.replace(anchor('#include <common>'), `#include <common>
-attribute vec4 aP; attribute vec3 aT1, aT2; attribute vec4 aMv; uniform float uTime; varying vec3 vTint; varying float vGl; varying float vCan;
+attribute vec4 aP; attribute vec3 aT1, aT2; attribute vec4 aMv; uniform float uTime; varying vec3 vTint, vTa, vTb; varying vec4 vHeadP; varying float vGl; varying float vCan;
 vec3 fsMove(vec3 p, bool dir) { float ph = aMv.x * 6.283 + uTime * 3.1, w = aMv.y, a = sin(ph) * aP.y * .42 * mix(.10, 1., w), c = cos(a), s = sin(a), y = dir ? p.y : p.y - aP.z; vec3 q = vec3(p.x, c * y - s * p.z, s * y + c * p.z); if (!dir) q.y += aP.z; return q; }`)
         .replace(anchor('#include <beginnormal_vertex>'), '#include <beginnormal_vertex>\nif (abs(aP.y) > .01) objectNormal = fsMove(objectNormal, true);')
         .replace(anchor('#include <begin_vertex>'), `#include <begin_vertex>
 { if (abs(aP.y) > .01) transformed = fsMove(transformed, false); float ph = aMv.x * 6.283 + uTime * 3.1, w = aMv.y, slow = aMv.x * 6.283 + uTime * .9, h = transformed.y; float rock = mix(sin(slow) * .010, sin(ph) * .022, w) + aMv.z * sin(slow * 1.3) * .055; transformed.x += rock * h; transformed.y += abs(sin(ph)) * .022 * w; transformed.z += aMv.z * cos(slow) * .02 * h; }
-vTint = aP.x < .5 ? vec3(1.) : aP.x < 1.5 ? aT1 : aT2; vGl = aP.w; { vec3 l = vec3(0., 1.36, .34) - position; float d2 = dot(l, l); vCan = aMv.w * max(0., dot(normalize(objectNormal), l) / sqrt(d2) * .8 + .2) * .085 / (d2 + .035); }`);
-      s.fragmentShader = s.fragmentShader.replace(anchor('#include <common>'), '#include <common>\nuniform float uFGlow; varying vec3 vTint; varying float vGl; varying float vCan;')
-        .replace(anchor('#include <color_fragment>'), '#include <color_fragment>\ndiffuseColor.rgb *= vTint;').replace(anchor('#include <emissivemap_fragment>'), '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * (vGl * (.35 + .65 * uFGlow) + vec3(1., .66, .34) * vCan * uFGlow);'); };
-    m.customProgramCacheKey = () => 'feast-1';
+vHeadP = vec4((color - .5) * .5, step(2.5, aP.x)); vTa = aT1; vTb = aT2; vTint = aP.x < .5 || aP.x > 2.5 ? vec3(1.) : aP.x < 1.5 ? aT1 : aT2; vGl = aP.w; { vec3 l = vec3(0., 1.36, .34) - position; float d2 = dot(l, l); vCan = aMv.w * max(0., dot(normalize(objectNormal), l) / sqrt(d2) * .8 + .2) * .085 / (d2 + .035); }`);
+      s.fragmentShader = s.fragmentShader.replace(anchor('#include <common>'), '#include <common>\nuniform float uFGlow; varying vec3 vTint, vTa, vTb; varying vec4 vHeadP; varying float vGl; varying float vCan;' + CALAVERA)
+        .replace(anchor('#include <color_fragment>'), '#include <color_fragment>\ndiffuseColor.rgb *= vTint; if (vHeadP.w > .5) diffuseColor.rgb = calavera(vHeadP.xyz, mix(vTa, vec3(.66, .02, .16), .45), mix(vTb, vec3(.75, .16, .01), .45));').replace(anchor('#include <emissivemap_fragment>'), '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * (vGl * (.35 + .65 * uFGlow) + vec3(1., .66, .34) * vCan * uFGlow);'); };
+    m.customProgramCacheKey = () => 'feast-2';
     for (const k of KINDS) { const n = count[k] || 0; if (!n) continue; this.sets[k] = (GIANT.has(k) || /tuba|drum|trumpet/.test(k) ? [false, true] : [false, true, 'speck']).map((far) => { const q = feastShape(k, far), g = new THREE.BufferGeometry(); for (const [a, s] of [['position', 3], ['normal', 3], ['color', 3], ['aP', 4]]) g.setAttribute(a, new THREE.BufferAttribute(q[a], s)); const cap = far ? n : Math.min(n, 90), A = ['aT1', 'aT2'].map((a) => { const t = new THREE.InstancedBufferAttribute(new Float32Array(cap * 3), 3); t.setUsage(THREE.DynamicDrawUsage); g.setAttribute(a, t); return t; }), mv = new THREE.InstancedBufferAttribute(new Float32Array(cap * 4), 4); mv.setUsage(THREE.DynamicDrawUsage); g.setAttribute('aMv', mv); const o = new THREE.InstancedMesh(g, m, cap); o.instanceMatrix.setUsage(THREE.DynamicDrawUsage); o.name = `Procession ${k}${far ? ', far' : ''}${far === 'speck' ? ' off' : ''}`; o.frustumCulled = false; o.castShadow = shadows && !far; o.receiveShadow = true; o.count = 0; this.group.add(o); return { o, A, mv, cap, n: 0 }; }); }
   }
   glow(k) { this.u.uFGlow.value = k; if (this.cast !== k < .75) { this.cast = k < .75; for (const L of Object.values(this.sets)) L[0].o.castShadow = this.cast && this.shade; } }      // (after dark there is no sun to throw a shadow)
