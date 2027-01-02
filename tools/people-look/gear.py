@@ -123,8 +123,15 @@ def hair(h, scalp):
         for o in (1, 0):
             p, f, q = H.grid(lambda a, t: at(a, t, o), seg, lev, False); f = outward(p, f, np.array([0, -.02, 0])); P0.append((p, f if o else f[:, ::-1], q))
         p, f = np.concatenate([P0[0][0], P0[1][0]]), np.concatenate([P0[0][1], P0[1][1] + len(P0[0][0])]); q = np.concatenate([P0[0][2], P0[1][2]]); al = q[:, 0] * 2 * np.pi; tone = (1 + .20 * np.cos(al * 21 + 3 * q[:, 1]) + .10 * np.sin(al * 60 + 5 * q[:, 1])) * (1 - .25 * q[:, 1] * 0) * np.r_[np.ones(len(P0[0][0])), np.full(len(P0[1][0]), .55)]; return piece(p, f, 'hair', np.clip(tone, .4, 1.4), .16)
-    out['hair-bob'] = shell(.004 + .009 * up, .0008) + [curtain(-.098, 1.42, .004)]
-    out['hair-long'] = shell(.004 + .008 * up, .0008) + [curtain(-.175, 1.36, .012, lev=18)]
+    def crownOf(a0, top=.045, seg=64, lev=14):
+        """The same hair from the parting down to where the curtain starts (no helmet on): its front edge lies into the hair on the brow."""
+        T = h['top'] + .0135
+        def at(a, t):
+            a1 = a0 * (1 - .80 * S(0, .8, t)); al = (a * 2 - 1) * (np.pi - a1) + np.pi; c, s = np.cos(al), np.sin(al); yy = top + (T - top) * np.sin(t * np.pi / 2); R = np.sqrt(np.clip(1 - ((yy - .02) / (T - .02 + .0)) ** 2, 0, 1)); R0 = np.sqrt(1 - ((top - .02) / (h['top'] + .012)) ** 2) / np.sqrt(1 - ((top - .02) / (T - .02)) ** 2); R = R * (R0 + (1 - R0) * S(0, .5, t))
+            sink = 1 - .10 * (1 - S(0, .16, np.minimum(a, 1 - a))) * S(0, .4, t); part = 1 - .035 * np.exp(-(R * s / .10) ** 2) * S(.55, .9, t); wave = 1 + .010 * np.cos(al * 21) * S(0, .25, t) * (1 - t); rx, rz = h['half'] + .005, np.where(c > 0, h['front'] - .007, h['back'] + .007); return np.stack([rx * R * wave * sink * -s, .01 + (yy - .01) * sink * part, rz * R * wave * sink * c], 1)
+        p, f, q = H.grid(at, seg, lev, False); f = outward(p, f, np.array([0, -.02, 0])); al = q[:, 0] * 2 * np.pi; return piece(p, f, 'top', np.clip(1 + .20 * np.cos(al * 21) * (1 - .6 * q[:, 1]) + .10 * np.sin(al * 60), .4, 1.4), .16)
+    out['hair-bob'] = shell(.004 + .009 * up, .0008) + [curtain(-.098, 1.42, .004), crownOf(1.42)]
+    out['hair-long'] = shell(.004 + .008 * up, .0008) + [curtain(-.175, 1.36, .012, lev=18), crownOf(1.36)]
     # a bun low at the back: a coil
     c0 = np.array([0, -.022, -h['back'] - .004]); u, w = np.meshgrid(np.linspace(0, 2 * np.pi, 40, endpoint=False), np.linspace(0, np.pi, 18), indexing='ij'); g = 1 + .07 * np.cos(3 * w * 2.2 + u) + .025 * np.cos(u * 5 + w * 9); r = .031 * g; p = np.stack([np.sin(w) * np.cos(u) * r * 1.06, np.sin(w) * np.sin(u) * r, -np.cos(w) * r * .82 - .008], -1).reshape(-1, 3) + c0; f = []
     for i in range(40):

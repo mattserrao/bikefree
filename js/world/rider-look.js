@@ -100,7 +100,7 @@ export async function makeLook({ mesh, geometry, shadow, material, light = false
     },
     get hangs() { return K.state && K.state.head !== 'track' ? HAIR[K.state.hair]?.[1] || '' : ''; },
     /** How far the hanging hair moves in to a head without a helmet. */
-    get hangAt() { return ['bare', 'cap', 'hat'].includes(K.state?.head) ? [0, .010, .052] : [0, .002, .016]; },
+    get hangAt() { return ['bare', 'cap', 'hat'].includes(K.state?.head) ? K.state.head === 'bare' ? [0, .008, this.hangs === 'plaits' ? .046 : this.hangs === 'braid' ? .078 : .094] : [0, .010, .052] : [0, .002, .016]; },
     get triangles() { return (m.geometry.index?.count || 0) / 3 + K.bike.index.count / 3; },
     dispose() { gone = true; if (m.geometry.userData.worn) m.geometry.userData.worn--; m.removeFromParent(); mat.dispose(); m.skeleton.dispose(); } };
   return K;

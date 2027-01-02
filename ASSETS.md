@@ -12195,13 +12195,13 @@ A route scene, or a graph map's heroes JSON, lists the kit files it needs in `"k
 | models/look/rider-f4-color.webp | 406 | — |
 | models/look/rider-f4-mask.webp | 76 | — |
 | models/look/rider-f4-normal.webp | 140 | — |
-| models/look/rider-m1-color.webp | 292 | — |
+| models/look/rider-m1-color.webp | 293 | — |
 | models/look/rider-m1-mask.webp | 66 | — |
 | models/look/rider-m1-normal.webp | 130 | — |
 | models/look/rider-m2-color.webp | 252 | — |
 | models/look/rider-m2-mask.webp | 64 | — |
 | models/look/rider-m2-normal.webp | 97 | — |
-| models/look/rider-m3-color.webp | 211 | — |
+| models/look/rider-m3-color.webp | 212 | — |
 | models/look/rider-m3-mask.webp | 65 | — |
 | models/look/rider-m3-normal.webp | 109 | — |
 | models/look/rider-m4-color.webp | 272 | — |
