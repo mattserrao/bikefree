@@ -214,7 +214,7 @@ export class World {
       this.farLand = new FarTerrain(j, this.proj, { nearM: FL.nearM ?? 8000, holeM: FL.holeM, compress: false, visibilityM: FL.visibilityM ?? 40000, desert: !!FL.desert, tone: FL.tone || null });
       this.scene.add(this.farLand.mesh);
       // [iconic, 17 Dec] scene.cloudSea: the sea of cloud below a high road (toolbox/effects/cloud-sea.js), its shores thinned by this grid's ground
-      if (route.scene.cloudSea) { const q = this.index.sample?.(this.index.length / 2) || { x: 0, z: 0 }; this.cloudSea = new CloudSea(route.scene.cloudSea, q, (x, z) => this.farLand?.heightAt(x, z), this.qualityKey); this.scene.add(this.cloudSea.mesh); }
+      if (route.scene.cloudSea) { const q = this.index.sample?.(route.scene.cloudSea.centreM ?? this.index.length / 2) || { x: 0, z: 0 }; this.cloudSea = new CloudSea(route.scene.cloudSea, q, (x, z) => this.farLand?.heightAt(x, z), this.qualityKey); this.scene.add(this.cloudSea.mesh); }
     }).catch(() => {});
 
     const city = route.scene?.terrain === 'authored-city';
