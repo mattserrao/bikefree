@@ -30,10 +30,12 @@ await page.waitForFunction(() => /Built for this route|Not built/.test(document.
 const status = await page.evaluate(() => document.getElementById('buildStatus').textContent); console.log(`${id}: ${((Date.now() - t0) / 1000).toFixed(0)} s · ${status.slice(0, 200)}`);
 if (!/Built for this route/.test(status)) fail.push('the build failed: ' + status);
 else {
+  const race = process.argv.includes('--race'); if (race) await page.evaluate(async () => { const m = await import('/js/app/race-ui.js'); m.setRaceSetup({ ...m.raceSetup(), on: true }); });   // (a bot race on the uploaded route)
   await page.locator('#demoBtn').evaluate((b) => b.click()); await page.locator('#startBtn').evaluate((b) => b.click());
   await page.waitForFunction(() => window.bikefree?.session?.running && document.getElementById('loadScreen').hidden, null, { polling: 500 });
   await page.waitForTimeout(25000);
   const w = await page.evaluate(() => { const w = window.bikefree.world, r = window.bikefree.session.route; return { world: w.constructor.name, engine: !!w.engine, ownKeys: Object.keys(w.own || {}).join(','), scene: !!r.scene?.compiled, region: r.scene?.compiled?.region, credit: document.body.innerText.includes('OpenStreetMap') }; });
+  if (race) { const r = await page.evaluate(async () => { const m = await import('/js/app/race-ui.js'), R = m.currentRace(); return { on: !!R, riders: R?.riders?.length ?? R?.field?.riders?.length ?? null, raceable: m.raceable(window.bikefree.session.route) }; }); console.log('race', JSON.stringify(r)); if (!r.on || !r.raceable) fail.push('no race on the uploaded route'); }
   console.log(JSON.stringify(w));
   if (w.world !== 'EngineWorld') fail.push(`drawn by ${w.world}, not the new engine`); if (!w.scene) fail.push('the ride has no compiled scene');
   await page.screenshot({ path: `${OUT}/app-${id}.jpg`, type: 'jpeg', quality: 85 });

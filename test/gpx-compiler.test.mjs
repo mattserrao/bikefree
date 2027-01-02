@@ -110,3 +110,49 @@ test('the floor: a plain house set for every biome, and the everyday kit', async
   assert.ok(homeModels('ev').filter((m) => m.role === 'hall').length >= 4); assert.ok(!Object.values(HOME_SETS).some((S) => S.key === 'ev'), 'a shared kit, not a region');
   const S = HOME_SETS.plain; assert.ok(!setKits(S).some((k) => /homes-ev/.test(k)), 'not loaded unless a scene asks'); assert.ok(setKits(S, { halls: true }).some((k) => /homes-ev/.test(k))); assert.deepEqual(setKeys(S, { halls: true }).slice(-1), ['ev']);
 });
+
+// ---- stage 7: sharing (the switch is off; nothing is applied to the live project) ----
+test('sharing: off by default, and makes no request while off', async () => {
+  const { shareOn, createShare } = await import('../js/compiler/share.js');
+  assert.equal(shareOn(), false);
+  let calls = 0; const svc = createShare({ url: 'https://x.supabase.co', anonKey: 'k', getAccessToken: async () => 't', fetch: async () => { calls++; return { ok: true, text: async () => '[]' }; } });
+  await assert.rejects(() => svc.mine(), /not switched on/); assert.equal(calls, 0);
+});
+test('sharing: the privacy trim cuts both ends, keeps nothing but the road, and gives the road a new number', async () => {
+  const { privacyTrim } = await import('../js/compiler/share.js'), { packLine, unpackLine, roadRevision } = await import('../js/compiler/road.js');
+  const line = Array.from({ length: 500 }, (_, i) => [+(44 + i * 9e-5).toFixed(6), 5.1]), ele = Float32Array.from(line, (_, i) => 100 + i * .2), packed = packLine(line, ele);
+  const recipe = { v: 1, roadV: 1, worldV: 1, name: 'Home loop', line: packed, seed: 7, choices: { dress: true, trimStartM: 0 }, revision: roadRevision(packed), device: 'x', email: 'a@b.c' };
+  const t = privacyTrim(recipe, { startM: 300, endM: 200 }), u = unpackLine(t.recipe.line);
+  assert.equal(u.line.length, 450); assert.deepEqual(t.trimmedM, [300, 200]);
+  assert.deepEqual(u.line[0], line[30]); assert.deepEqual(u.line[449], line[479]);
+  assert.deepEqual(Object.keys(t.recipe).sort(), ['choices', 'line', 'name', 'revision', 'roadV', 'seed', 'v', 'worldV']);
+  assert.notEqual(t.recipe.revision, recipe.revision); assert.equal(t.recipe.revision, roadRevision(t.recipe.line));
+  assert.throws(() => privacyTrim(recipe, { startM: 3000, endM: 3000 }), /too short/);
+});
+test('sharing: on → owner writes one row, a friend reads by link through the one door, a damaged row is refused', async () => {
+  const { createShare, linkId, shareLink, itemOf, roomRevision } = await import('../js/compiler/share.js'), { packLine, roadRevision, toGpx } = await import('../js/compiler/road.js');
+  globalThis.BIKEFREE_GPX_SHARE = true;
+  try {
+    const line = Array.from({ length: 400 }, (_, i) => [+(50 + i * 9e-5).toFixed(6), 7]), packed = packLine(line, Float32Array.from(line, () => 90));
+    const recipe = { v: 1, roadV: 1, worldV: 1, name: 'Mosel', line: packed, seed: 3, choices: {}, revision: roadRevision(packed) };
+    const id = '0b8f2c1e-5a44-4c1d-9b1a-3f6f0d2e7a90', seen = []; let row = null;
+    const fetch = async (url, o) => { seen.push({ url, o }); if (o.method === 'POST' && url.endsWith('/shared_routes')) { row = { id, ...JSON.parse(o.body) }; return { ok: true, text: async () => JSON.stringify([row]) }; } return { ok: true, text: async () => JSON.stringify([{ id, name: row.name, recipe: row.recipe, road_rev: row.road_rev, km: row.km, place: null }]) }; };
+    const svc = createShare({ url: 'https://x.supabase.co/', anonKey: 'anon', getAccessToken: async () => 'jwt', fetch });
+    const s = await svc.share(recipe, { trim: { startM: 100, endM: 100 } });
+    assert.equal(s.id, id); assert.equal(linkId(new URL(shareLink(id, 'https://bike.free/')).search), id); assert.equal(linkId('?route=1 or 1=1'), null);
+    assert.equal(seen[0].o.headers.Authorization, 'Bearer jwt'); assert.ok(!('owner' in row), 'the owner is the database\'s to set');
+    assert.match(row.road_rev, /^r[0-9]+-[0-9a-f]{8}$/); assert.equal(row.km, 3.79);
+    const got = await svc.open(id); assert.ok(seen[1].url.endsWith('/rest/v1/rpc/shared_route')); assert.equal(got.road_rev, row.road_rev);
+    const it = itemOf(got, toGpx); assert.match(it.id, /^route-s[0-9a-f]{12}$/); assert.ok(it.text.includes('<trkpt')); assert.equal(it.sharedFrom, id);
+    assert.equal(roomRevision({ scene: { compiled: { revision: got.road_rev } } }), row.road_rev); assert.equal(roomRevision({ scene: {} }), null);
+    row.road_rev = 'r1-00000000'; await assert.rejects(() => svc.open(id), /damaged/);
+    await assert.rejects(() => createShare({ url: 'u', anonKey: 'a', getAccessToken: async () => null, fetch }).mine(), /Sign in/);
+  } finally { delete globalThis.BIKEFREE_GPX_SHARE; }
+});
+test('sharing: the SQL keeps a rider to their own rows and gives nothing to anon', async () => {
+  const sql = (await import('node:fs')).readFileSync(new URL('../supabase/gpx-routes.sql', import.meta.url), 'utf8');
+  assert.match(sql, /enable row level security/); assert.match(sql, /using \(owner = \(select auth\.uid\(\)\)\) with check \(owner = \(select auth\.uid\(\)\)\)/);
+  assert.match(sql, /revoke all on public\.shared_routes from anon/); assert.match(sql, /revoke all on function public\.shared_route\(uuid\) from public, anon/);
+  assert.ok(!/to anon|to public/.test(sql.replace(/--.*/g, '').replace(/revoke[^;]*;/g, '')), 'no grant to anon or public');
+  assert.equal((sql.match(/security definer/g) || []).length, (sql.match(/security definer set search_path = ''/g) || []).length, 'every definer function pins its search path');
+});

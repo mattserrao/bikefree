@@ -13191,7 +13191,7 @@ Every field a route's scene may have (`js/world/toolbox/scene-schema.js` has the
 | `levelCrossings` | atM, angleDeg, tracks, reachM, gates, ballast, edgeM | [gpx upload] a railway across the ridden road on the level: rails, sleepers, planks, crosses and raised gates | 0 |
 | `wetland` | spans, pools, reeds, seed, water, reed, straw | [gpx upload] marsh beside the road: still pools among reed beds, by stretch and side | 0 |
 | `engine` |  | [gpx upload] the new engine's settings for a route that has no entry in js/engine/routes.js ENGINE_ROUTES (a route built in the browser: js/compiler/): the same keys as an entry there, as plain data (green, rockKind, trees, ground, under, look, road, cardsM).… | 1 |
-| `compiled` | worldV, region, level, family, biome, credit, towns, parts | [gpx upload] what the route compiler chose for a route built in the browser: the region row, how it was reached (own, family, floor), the map's credit line | 0 |
+| `compiled` | worldV, region, level, family, biome, credit, towns, parts, revision | [gpx upload] what the route compiler chose for a route built in the browser: the region row, how it was reached (own, family, floor), the map's credit line | 0 |
 
 ## Engine switches
 
