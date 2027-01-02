@@ -117,7 +117,7 @@ export function makeScene(base, ctx) {
   }
   sc.boards.unshift({ atM: 60, kind: 'info', ...style, title: name.slice(0, 28), lines: [`${units === 'mi' ? (km * .621).toFixed(1) + ' mi' : km.toFixed(1) + ' km'}`], side: 'right', front: true });
   // sights: the map's named peaks that stand well above the road, the highest first
-  const top = Math.max(...ele), peaks = F.points.filter((p) => /^(peak|volcano)$/.test(p.tags.natural || '') && p.tags.name && parseFloat(p.tags.ele) > 0).map((p) => ({ name: p.tags['name:en'] || p.tags.name, lat: p.lat, lon: p.lon, topM: parseFloat(p.tags.ele) })).filter((p) => p.topM > top - 150 || p.topM > ele[0] + 500).sort((a, b) => b.topM - a.topM).slice(0, 4);
+  const top = Math.max(...ele), peaks = F.points.filter((p) => /^(peak|volcano)$/.test(p.tags.natural || '') && p.tags.name && !/^[\d\s.,m]+$/.test(p.tags.name) && parseFloat(p.tags.ele) > 0).map((p) => ({ name: p.tags['name:en'] || p.tags.name, lat: p.lat, lon: p.lon, topM: parseFloat(p.tags.ele) })).filter((p) => p.topM > top - 150 || p.topM > ele[0] + 500).sort((a, b) => b.topM - a.topM).slice(0, 4);
   sc.sights = peaks.map((p) => ({ ...p, wideM: 900 }));
   // a pass or summit on the road itself gets a col board; a climb takes its name
   for (const p of F.points.filter((q) => q.tags.mountain_pass === 'yes' && q.tags.name)) { let best = Infinity, at = 0; for (let i = 0; i < n; i += 3) { const d = hv([p.lat, p.lon], line[i]); if (d < best) { best = d; at = i; } } if (best > 200) continue; const c = climbs.find((q) => Math.abs(q.toM - at * 10) < 800); if (c) c.name = p.tags.name; sc.boards.push({ atM: Math.max(60, Math.min(END - 40, at * 10)), kind: 'col', ...style, title: p.tags.name, alt: Math.round(parseFloat(p.tags.ele) || ele[at]), lines: [], side: 'left', front: true }); }
@@ -129,6 +129,21 @@ export function makeScene(base, ctx) {
     labels: R.labels || { finish: 'FINISH', flamme: 'LAST KM', km: '{n} KM TO GO', start: 'START' }, flags: R.flags || [], spray: true, paintSeed: seed, paintInks: ['#f4f2ea', '#f4f2ea', '#f2c418', '#f4f2ea'], paintLogos: ['heart', 'star', 'bike', 'hearts'], paintClean: true,
     fanShirts: R.fanShirts || ['#1f5fa8', '#c8102e', '#f2efe6', '#f7d417'], paintWords: (R.paintWords || ['ALLEZ!', 'GO GO GO', 'VAMOS']).filter((w) => !/FORZA ITALIA/i.test(w)).slice(0, 12),
     paint: crowd.map(([a, b]) => ({ fromM: Math.round(a), toM: Math.round(b), perKm: 28, words: .85 })), bankM: 1 };
+  // a village the map names but hardly draws (fewer than eight footprints near its name): the set's own houses along the road, its church or hall and a shop in the middle
+  const nearCount = (s, r) => (P.buildings || []).reduce((c, b) => c + (Math.abs(b[7] - s) < r ? 1 : 0), 0), villages = [];
+  for (const t of idxTown) { if (t.kind === 'suburb' || t.kind === 'neighbourhood' || t.d > 500 || nearCount(t.s, 400) >= 8) continue; const half = t.kind === 'hamlet' ? 110 : t.kind === 'village' ? 190 : 260, a = Math.max(200, t.s - half), b = Math.min(END - 320, t.s + half); if (b - a < 150 || villages.some((v) => a < v.toM + 200 && b > v.fromM - 200)) continue; villages.push({ fromM: Math.round(a), toM: Math.round(b), setbackM: 12, ...(t.kind !== 'hamlet' && base.centre?.length ? { centre: base.centre.slice(0, 2) } : {}) }); }
+  if (villages.length && sc.homes) sc.homes = { ...sc.homes, villages };
+  sc.compiled.villages = villages.length;
+  // an avenue of the region's trees for 180 m before each town's board, and on open stretches every 3 km or so: something to ride toward where little stands
+  if (base.avenue?.length) {
+    const rows = [], clear = (a, b) => a > 250 && b < END - 300 && !tunnels.some((t) => a < t.toM + 40 && b > t.fromM - 40) && !(sc.bridges || []).some((t) => a < t.toM + 40 && b > t.fromM - 40) && !(sc.median || []).some((t) => a < t.toM + 20 && b > t.fromM - 20) && !(sc.wetland?.spans || []).some((t) => a < t.toM && b > t.fromM) && !(sc.homes?.fields || []).some((t) => a < t.toM + 20 && b > t.fromM - 20) && !rows.some((r) => a < r.toM + 400 && b > r.fromM - 400);
+    const add = (a, b) => { a = Math.round(a); b = Math.round(b); if (clear(a, b) && nearCount((a + b) / 2, (b - a) / 2 + 30) < 6) rows.push({ fromM: a, toM: b, lateralM: +(widthAt((a + b) / 2) / 2 + 3.6).toFixed(1), everyM: 13, species: base.avenue, gap: .06 }); };
+    for (const t of sc.compiled.towns) add(t.atM - 230, t.atM - 40);
+    for (let k = 1; k < S.km.length - 1; k += 3) { const q = S.km[k]; if (q.buildings < 4 && (q.cover.broadleaf || 0) + (q.cover.conifer || 0) + (q.cover.mixed || 0) < .35 && q.roadKind !== 'dual') add(q.fromM + 300, q.fromM + 620); }
+    if (rows.length) sc.treeRows = rows;
+  }
+  // a minor road is a lane and a half wide, not seven metres: the toolbox's narrow road, where the map's own road is a small one (houses then stand back from it as they do in life)
+  if (!sc.road.narrow) { const minor = runs((t) => !!t && /^(unclassified|residential|living_street|track|service|tertiary)$/.test(t.highway) && !(+t.lanes >= 2 && t.highway === 'tertiary'), 300, 100); if (minor.length) { const keep = []; let at = 0; for (const [a, b] of minor) { if (a > at) keep.push([at, a]); at = b; } if (at < END) keep.push([at, END]); sc.road.narrow = { k: .8, keep, easeM: 60 }; } }
   sc.paving = [{ fromM: 0, toM: 120, reachM: 11, color: '#a8a090', pattern: 'slab' }, { fromM: END - 140, toM: END, reachM: 13, color: '#a8a090', pattern: 'slab' }];
   void ground;
   return sc;

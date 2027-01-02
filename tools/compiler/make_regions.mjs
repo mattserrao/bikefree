@@ -6,6 +6,7 @@
 import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
 import { ENGINE_ROUTES } from '../../js/engine/routes.js';
 import { PACK_META } from '../../js/world/toolbox/packs/meta.js';
+import { HOME_SETS, homeModels } from '../../js/world/toolbox/city/homes.js';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..'), OUT = ROOT + '/js/compiler/regions/';
 const table = JSON.parse(fs.readFileSync(ROOT + '/tools/compiler/regions.json'));
 const KEEP = ['assets', 'extraAssets', 'packs', 'atmosphere', 'biome', 'bridgeColors', 'buildingKit', 'buildings', 'palette', 'placeLodM', 'post', 'rocks', 'scrub', 'snowLineM', 'treelineM', 'style', 'suite', 'trees', 'vegetation', 'vista', 'water', 'frontRow', 'life', 'region'];
@@ -26,9 +27,12 @@ for (const row of table.rows) {
   if (scene.vegetation?.zones) for (const k of ['stands', 'clearings']) delete scene.vegetation.zones[k];
   scene.life = pick(scene.life || {}, ['kit', 'ravens', 'eagles', 'gulls']);
   const z0 = (S.road?.zones || [])[0] || {}, board = (S.boards || []).find((b) => b.style)?.style ?? null, R = S.raceDay || {};
+  // what the dressing needs to know of the row's set and trees without loading either: the middle of a village (a church or hall first, then a shop), and two trees for an avenue
+  const HS = HOME_SETS[scene.homes?.set], centre = HS ? homeModels(HS.key, 'centre').sort((p, q) => q.h - p.h).map((m) => m.name) : [], packTrees = treesOf(scene.packs || []);
+  const townTrees = Object.entries(scene.vegetation?.zones?.town || scene.vegetation?.zones?.broadleaf || {}).sort((p, q) => q[1] - p[1]).map(([n]) => n).filter((n) => packTrees.has(n + '0')).slice(0, 2).flatMap((n) => [n + '0', ...(packTrees.has(n + '1') ? [n + '1'] : [])]);
   const base = { scene,
     road: { ...pick(S.road || {}, ['markings', 'surface', 'soil', 'tint', 'lines']), zone: pick(z0, ['surface', 'tone', 'warm', 'pavedM', 'centre', 'patches', 'edges']) },
-    board, race: pick(R, ['labels', 'paintWords', 'fanShirts', 'flags', 'hats', 'trousers']), units: S.verge?.markers?.units || 'km', town: row.town || null,
+    centre: centre.slice(0, 3), avenue: townTrees, board, race: pick(R, ['labels', 'paintWords', 'fanShirts', 'flags', 'hats', 'trousers']), units: S.verge?.markers?.units || 'km', town: row.town || null,
     engine: { ...pick(E, ENGINE_KEEP), ...(E.ground ? { ground: pick(E.ground, GROUND_KEEP) } : {}), ...(E.under ? { under: pick(E.under, UNDER_KEEP) } : {}), ...(E.look?.veg ? { look: { veg: E.look.veg } } : {}), ...(E.road ? { road: pick(E.road, ['fine', 'mossy', 'grassy', 'tone', 'tight']) } : {}) } };
   // a check that sees the row: every tree the row plants is one its packs hold (so phones, which draw the packs' own trees, lose none), and every engine kind hangs on such a name
   const have = treesOf(scene.packs || []), zones = scene.vegetation?.zones || {}, named = new Set();
