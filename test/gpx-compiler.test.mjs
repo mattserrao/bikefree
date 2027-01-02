@@ -156,3 +156,17 @@ test('sharing: the SQL keeps a rider to their own rows and gives nothing to anon
   assert.ok(!/to anon|to public/.test(sql.replace(/--.*/g, '').replace(/revoke[^;]*;/g, '')), 'no grant to anon or public');
   assert.equal((sql.match(/security definer/g) || []).length, (sql.match(/security definer set search_path = ''/g) || []).length, 'every definer function pins its search path');
 });
+
+// ---- stage 5: family sets ----
+test('families: every family set exists, and a row for one kind of country serves only that', async () => {
+  const { chooseRegion } = await import('../js/compiler/region.js'), { HOME_SETS } = await import('../js/world/toolbox/city/homes.js'), fs = await import('node:fs');
+  const table = JSON.parse(fs.readFileSync(new URL('../js/compiler/regions/table.json', import.meta.url), 'utf8'));
+  for (const r of table.rows.filter((x) => x.since === 'stage 5')) { assert.ok(HOME_SETS[r.set], `${r.id}: set ${r.set}`); assert.ok(fs.existsSync(new URL(`../js/compiler/regions/${r.id}.json`, import.meta.url)), r.id); assert.ok(table.families[r.family].order.includes(r.id), `${r.id} is in its family's order`); }
+  const at = (country, state, lat, lon, eleM = 200) => chooseRegion(table, { country, state, lat, lon, eleM });
+  assert.deepEqual([at('DE', 'DE-RP', 49.9, 7).row.id, at('DE', 'DE-RP', 49.9, 7).level], ['centraleurope', 'family']);
+  assert.equal(at('US', 'US-IA', 42, -93.6).row.id, 'usinterior'); assert.equal(at('US', 'US-KS', 38.4, -96.5).row.id, 'usinterior-prairie'); assert.equal(at('US', 'US-TX', 29.3, -103.6, 800).row.id, 'usinterior-dry');
+  assert.equal(at('MX', 'MX-OAX', 17, -96.5, 1550).row.id, 'mexico'); assert.equal(at('MX', 'MX-YUC', 20.9, -89.6, 10).row.id, 'mexico-tropic');
+  assert.equal(at('IN', 'IN-RJ', 24.6, 73.7, 600).row.id, 'india-dry'); assert.equal(at('IN', 'IN-KL', 10, 76.3, 20).row.id, 'india');
+  assert.equal(at('KR', 'KR-47', 35.8, 129.2).row.id, 'chinakorea'); assert.equal(at('ID', 'ID-BA', -8.5, 115.3).row.id, 'seasia'); assert.equal(at('TR', 'TR-50', 38.6, 34.8, 1100).row.id, 'anatolia');
+  assert.equal(at('FR', 'FR-PAC', 44.1, 5.2).level, 'own', 'a region with its own set is not moved');
+});

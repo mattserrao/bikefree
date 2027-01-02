@@ -39,7 +39,8 @@ export function chooseRegion(table, at) {
   if (best) return { row: best, level: best.builtFor === 'family' ? 'family' : 'own', family, biome };
   // 2. its family: a neighbour's set of the same way of building
   const order = (family && table.families[family]?.order || []).map((id) => byId.get(id)).filter(Boolean);
-  const kin = order.find((r) => fits(r, eleM)) || order[0];
+  // (a row for one kind of country, 'biomes', serves only that; the family's general rows the rest)
+  const open_ = order.filter((r) => !r.biomes || r.biomes.includes(biome)), kin = open_.find((r) => fits(r, eleM)) || open_[0] || order[0];
   if (kin) return { row: kin, level: 'family', family, biome };
   // 3. the floor: the biome's plain set
   const floor = byId.get(table.floor?.[biome]) || byId.get(table.floor?.temperate);
