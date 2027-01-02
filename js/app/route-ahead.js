@@ -34,7 +34,7 @@ export function lookAhead(route, riding = () => null) {
       if (light()) { if (!navigator.connection?.saveData) await worldClassFor(base); return; }   // (a phone: the code alone; its memory is the ride's)
       if (held && held !== base) { if (held !== riding()) { held.scene = null; } held = null; }
       const had = !!base.scene, code = worldClassFor(base).catch(() => null); await loadRouteScene(base); if (!had && base.sceneUrl) held = base; const S = base.scene;
-      if (S && !base.graph && !base.endless) { for (const f of [...EVERY, ...filesIn(S)]) early(f); if (S.homes) { const m = await import('../world/toolbox/city/homes.js'); for (const f of [m.setKits(m.homeSet(S.homes)), S.homes.kit || []].flat()) early(f); early('models/town/town-surfaces.webp'); } const W = await code; for (const f of W?.filesFor?.(S, base.id) || []) early(f); }
+      if (S && !base.graph && !base.endless) { for (const f of [...EVERY, ...filesIn(S)]) early(f); if (S.homes) { const m = await import('../world/toolbox/city/homes.js'); for (const f of [m.setKits(m.homeSet(S.homes), S.homes), S.homes.kit || []].flat()) early(f); early('models/town/town-surfaces.webp'); } const W = await code; for (const f of W?.filesFor?.(S, base.id) || []) early(f); }
     } catch { /* it loads when the ride starts, as it always did */ }
   }, WAIT);
 }

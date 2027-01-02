@@ -43,12 +43,15 @@ export function survey(line, F, P, { eleAt = () => 0, table, parts = {} } = {}) 
   // what crosses the ride: water and rails under a bridge of ours, rails on the level, roads and rails passing over us
   const over = F.roads.filter((r) => r.tags.bridge && r.tags.bridge !== 'no').concat(F.lines.filter((l) => l.tags.railway && l.tags.bridge && l.tags.bridge !== 'no'));
   const lvl = F.points.filter((p) => p.tags.railway === 'level_crossing');
+  const marks = [], mark = (c, kind) => { at(c.s).crossings.push(kind); marks.push({ s: Math.round(c.s), kind, deg: c.deg || 0, tags: c.tags }); };
   for (const c of crossings(line, F.lines.filter((l) => /^(river|canal|stream)$/.test(l.tags.waterway || '') || l.tags.railway))) {
-    const i = Math.round(c.s / 10), mine = tags[i];
-    if (c.tags.railway) { if (c.tags.bridge && c.tags.bridge !== 'no') continue; at(c.s).crossings.push(mine?.bridge || mine?.tunnel ? 'railBridge' : lvl.some((p) => Math.hypot((p.lat - line[i][0]) * 111320, (p.lon - line[i][1]) * 111320 * Math.cos(p.lat * Math.PI / 180)) < 40) ? 'levelCrossing' : mine?.bridge ? 'railBridge' : 'levelCrossing'); }
-    else if (c.tags.waterway !== 'stream' || mine?.bridge) at(c.s).crossings.push('waterBridge');
+    const i = Math.min(n - 1, Math.round(c.s / 10)), mine = tags[i], onBridge = !!(mine?.bridge && mine.bridge !== 'no') || !!(mine?.tunnel && mine.tunnel !== 'no');
+    if (c.tags.railway) { if ((c.tags.bridge && c.tags.bridge !== 'no') || (c.tags.tunnel && c.tags.tunnel !== 'no')) continue; mark(c, onBridge ? 'railBridge' : 'levelCrossing'); }
+    else if (c.tags.waterway !== 'stream' || onBridge) mark(c, 'waterBridge');
   }
-  for (const c of crossings(line, over)) { const mine = tags[Math.round(c.s / 10)]; if (!(mine?.bridge && mine.bridge !== 'no')) at(c.s).crossings.push('underpass'); }
+  for (const c of crossings(line, over)) { const mine = tags[Math.min(n - 1, Math.round(c.s / 10))]; if (!(mine?.bridge && mine.bridge !== 'no') && !marks.some((m) => m.kind === 'underpass' && Math.abs(m.s - c.s) < 40)) mark(c, 'underpass'); }
+  // roads that meet a path we ride (a bike path's gates)
+  const gates = crossings(line, F.roads.filter((r) => /^(motorway|trunk|primary|secondary|tertiary|unclassified|residential)/.test(r.tags.highway) && !(r.tags.bridge && r.tags.bridge !== 'no') && !(r.tags.tunnel && r.tags.tunnel !== 'no'))).filter((c) => roadKind(tags[Math.min(n - 1, Math.round(c.s / 10))]) === 'cyclepath').map((c) => Math.round(c.s));
   for (const b of P.buildings) { const k = at(b[7]); k.buildings++; const kind = KINDS[b[4]]; k.kinds[kind] = (k.kinds[kind] || 0) + 1; }
   // land: the cells within 300 m of the road (cover) and within 150 m (what kind of built land), by the nearest kilometre
   const idxOf = new Int32Array(L.nx * L.ny).fill(-1);
@@ -88,5 +91,5 @@ export function survey(line, F, P, { eleAt = () => 0, table, parts = {} } = {}) 
     delete k.ele; delete k.samples; delete k.cells; delete k.emptyCells; delete k.near;
   }
   totals.emptyShare = +(totals.empty / (totals.cells || 1)).toFixed(3); delete totals.empty; delete totals.cells;
-  return { km: K, totals, tags };
+  return { km: K, totals, tags, marks, gates };
 }

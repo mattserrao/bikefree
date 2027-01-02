@@ -2,7 +2,7 @@
 // height tiles. One module with no route id and no repo paths; a worker runs it in the app (js/compiler/worker.js) and Node runs it for the benchmark (tools/compiler/).
 //   compile({ name, points | recipe, choices }, { io, unzip, regions, onStep }) → { recipe, gpx, scene, grid, places, far, report }
 import { makeDem } from './dem.js';
-import { corridorQuery, corridorKey, parseOsm } from './osm.js';
+import { corridorQuery, corridorKey, parseOsm, matchRoad } from './osm.js';
 import { cleanLine, roadHeights, packLine, unpackLine, roadRevision, toGpx, ROAD_V } from './road.js';
 import { makeGround, makeFar } from './ground.js';
 import { makePlaces, fillEmpty } from './places.js';
@@ -41,7 +41,8 @@ export async function compile(input, env) {
   const answerBytes = { n: 0 }, answer = await io.overpass(corridorQuery(line), corridorKey(line), (b) => { answerBytes.n = b.length; }).catch((e) => { throw fail(e.message); });
   const F = parseOsm(answer); T.mapBytes = answerBytes.n; lap('map');
   onStep('Fetching the heights', .3);
-  const G = await makeGround(line, dem, F, { onStep: (t) => onStep(t, .35), ...(input.ground || {}) }).catch((e) => { throw fail(e.message); });
+  const onBridge = Uint8Array.from(matchRoad(line, F.roads), (t) => (t && ((t.bridge && t.bridge !== 'no') || (t.tunnel && t.tunnel !== 'no')) ? 1 : 0));
+  const G = await makeGround(line, dem, F, { onStep: (t) => onStep(t, .35), onBridge, ...(input.ground || {}) }).catch((e) => { throw fail(e.message); });
   lap('ground');
   onStep('Far land', .6);
   const far = await makeFar(line, dem); lap('far');
@@ -66,7 +67,7 @@ export async function compile(input, env) {
   // ---- checks
   onStep('Checking', .94);
   const extra = P.extra; delete P.extra;
-  const check = checkWorld({ line, ele, scene, places: P, grid: G.grid, heightAt: G.heightAt, lakeAt: G.lakeAt }); lap('checks');
+  const check = checkWorld({ line, ele, scene, places: P, grid: G.grid, heightAt: G.heightAt, lakeAt: G.lakeAt, onBridge }); lap('checks');
   const recipe = { v: 1, roadV: ROAD_V, worldV: WORLD_V, name, line: packed, seed, choices, revision: roadRevision(packed) };
   // memory, reckoned (a worker cannot ask the browser): decoded tiles at 262 KB each, the map's answer as objects (about six times its text), the world itself
   const MB = 1 / 1048576, memory = { tilesMB: +(dem.count() * 262144 * MB).toFixed(1), mapMB: +(T.mapBytes * 6 * MB).toFixed(1), worldMB: +((G.grid.coarse.h.length + G.grid.fine.h.length) * 3 * MB + P.landcover.h.length * 4 * MB).toFixed(1) }; memory.peakMB = +(memory.tilesMB + memory.mapMB + memory.worldMB + 25).toFixed(0);

@@ -88,7 +88,7 @@ export function matchRoad(line, roads, reachM = 28) {
   });
 }
 
-/** Lines that cross the ride: [{ s: metres along, tags }] for waterways, railways and roads met at an angle (bridges, underpasses, level crossings). */
+/** Lines that cross the ride: [{ s: metres along, tags, deg }] for waterways, railways and roads met at an angle (bridges, underpasses, level crossings). */
 export function crossings(line, lines) {
   const kx = mlonAt(line[0][0]), ky = MLAT, idx = lineIndex(line), out = [];
   for (const l of lines) for (let i = 0; i + 1 < l.pts.length; i++) {
@@ -97,7 +97,8 @@ export function crossings(line, lines) {
       const la = a[0] + (b[0] - a[0]) * s / n, lo = a[1] + (b[1] - a[1]) * s / n, hit = idx.near(la, lo, 1); if (!hit || hit.d > 9) continue;
       const p = line[Math.max(0, hit.i - 1)], q = line[Math.min(line.length - 1, hit.i + 1)], hx = (q[1] - p[1]) * kx, hy = (q[0] - p[0]) * ky, ux = (b[1] - a[1]) * kx, uy = (b[0] - a[0]) * ky;
       if (Math.abs(hx * ux + hy * uy) / ((Math.hypot(hx, hy) || 1) * (Math.hypot(ux, uy) || 1)) > .8) continue;   // (runs beside us: not a crossing)
-      if (!out.some((c) => c.tags === l.tags && Math.abs(c.s - hit.s) < 60)) out.push({ s: hit.s, tags: l.tags });
+      const hl = Math.hypot(hx, hy) || 1, ul = Math.hypot(ux, uy) || 1, fwd = (ux * hx + uy * hy) / (ul * hl), right = (ux * hy - uy * hx) / (ul * hl), k = right < 0 ? -1 : 1;   // deg: how far the crossing way is turned from square across ours (toolbox parts' angleDeg)
+      if (!out.some((c) => c.tags === l.tags && Math.abs(c.s - hit.s) < 60)) out.push({ s: hit.s, tags: l.tags, deg: Math.round(Math.atan2(-fwd * k, right * k) * 180 / Math.PI) });
       break;
     }
   }

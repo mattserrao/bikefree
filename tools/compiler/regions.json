@@ -1,5 +1,5 @@
 {
-  "note": "Where am I → what the toolbox builds there. The route compiler's region table (plan: claude/gpx-upload-plan-2027-01-01.md). A row is one regional house set with the built-in route it was made for (donor): the compiler takes that route's plants, ground colours, road lines and board words as the row's base scene (tools/compiler/make_regions.mjs → js/compiler/regions/). Ladder: a row whose 'where' holds the place's ISO 3166 code (state before country; 'ele': metres above the sea it serves) → the first row of the country's family that fits the height → the biome's floor row → nothing. 'floor': true marks a plain set made to stand anywhere in its biome.",
+  "note": "Where am I → what the toolbox builds there. The route compiler's region table (plan: claude/gpx-upload-plan-2027-01-01.md). A row is one regional house set with the built-in route it was made for (donor): the compiler takes that route's plants, ground colours, road lines and board words as the row's base scene (tools/compiler/make_regions.mjs → js/compiler/regions/). Ladder: a row whose 'where' holds the place's ISO 3166 code (state before country; 'ele': metres above the sea it serves) → the first row of the country's family that fits the height → the biome's floor row → nothing. 'floor': the biome a plain set is made to stand anywhere in. 'since': a row added after the benchmark's first run (left out by benchmark.mjs --before).",
   "rows": [
     { "id": "provence", "donor": "ventoux", "family": "mediterranean", "where": ["FR-PAC", "FR-OCC", "FR-20R"], "ele": [0, 2000] },
     { "id": "dauphine", "donor": "alpedhuez", "family": "alpine", "where": ["FR-ARA", "FR-PAC", "FR-BFC"], "ele": [700, 9000], "near": [45.1, 6.4, 120000] },
@@ -60,7 +60,14 @@
     { "id": "hagiang", "donor": "mapileng", "family": "indochina", "where": ["VN"], "ele": [700, 9000] },
     { "id": "victoria", "donor": "falls", "family": "oceania", "where": ["AU"] },
     { "id": "outback", "donor": "silverton", "family": "oceania", "where": ["AU-NT", "AU-SA", "AU-WA"], "near": [-31.9, 141.2, 400000] },
-    { "id": "southisland", "donor": "crownrange", "family": "oceania", "where": ["NZ"] }
+    { "id": "southisland", "donor": "crownrange", "family": "oceania", "where": ["NZ"] },
+    { "id": "plain", "set": "plain", "donor": "flanders", "floor": "temperate", "since": "stage 4", "where": [] },
+    { "id": "plain-south", "set": "plain-south", "donor": "ventoux", "floor": "mediterranean", "since": "stage 4", "where": [] },
+    { "id": "plain-mountain", "set": "plain-mountain", "donor": "glockner", "floor": "alpine", "since": "stage 4", "where": [] },
+    { "id": "plain-north", "set": "plain-north", "donor": "trollstigen", "floor": "boreal", "since": "stage 4", "where": [] },
+    { "id": "plain-dry", "set": "plain-dry", "donor": "dades", "floor": "desert", "since": "stage 4", "where": [] },
+    { "id": "plain-tropic", "set": "plain-tropic", "donor": "haivan", "floor": "tropical", "since": "stage 4", "where": [] },
+    { "id": "plain-prairie", "set": "plain-prairie", "donor": "chalten", "floor": "steppe", "since": "stage 4", "where": [] }
   ],
   "families": {
     "alpine": { "name": "Alps and Pyrenees", "countries": ["AT", "CH", "LI", "SI"], "order": ["salzburg", "swissalps", "dolomites", "dauphine"] },
@@ -93,6 +100,6 @@
     "seasia": { "name": "Thailand, Indonesia, the Philippines", "countries": ["TH", "ID", "PH", "MY", "MM", "SG", "TL"], "order": [] },
     "oceania": { "name": "Australia, New Zealand, the Pacific", "countries": ["AU", "NZ", "FJ", "PF", "NC"], "order": ["victoria", "southisland"] }
   },
-  "floor": {"temperate": "eastflanders", "mediterranean": "provence", "alpine": "salzburg", "boreal": "fjords", "desert": "tucson", "tropical": "vietnam", "steppe": "naryn"},
-  "floorNote": "Stand-ins: an existing region's set as each biome's floor until a plain set is made for it (stage 4)."
+  "floor": { "temperate": "plain", "mediterranean": "plain-south", "alpine": "plain-mountain", "boreal": "plain-north", "desert": "plain-dry", "tropical": "plain-tropic", "steppe": "plain-prairie" },
+  "floorNote": "The floor: plain sets made to stand anywhere in their biome (tools/blender/homes/homes_plain.py), each with the plants and ground of one built-in route of that biome."
 }

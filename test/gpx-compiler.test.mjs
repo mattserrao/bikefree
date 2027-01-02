@@ -75,3 +75,38 @@ test('road kinds from the map\'s tags, and climbs from the heights', () => {
   const ele = Float32Array.from({ length: 600 }, (_, i) => (i < 100 ? 300 : i < 400 ? 300 + (i - 100) * .6 : 480)), c = findClimbs(ele);
   assert.equal(c.length, 1); assert.ok(Math.abs(c[0].fromM - 1000) < 300 && Math.abs(c[0].toM - 4000) < 300 && c[0].gainM > 150);
 });
+
+// ---- stage 4: the everyday parts
+test('everyday parts: a median, a bike path, an underpass, a level crossing and a marsh build, stay off the road and are in the schema', async () => {
+  const THREE = await import('../vendor/three.js'), T = '../js/world/toolbox/';
+  const { Median, medianPlan } = await import(T + 'roadside/median.js'), { BikePath, bikePathPlan } = await import(T + 'roadside/bike-path.js'), { Underpasses, underpassBox } = await import(T + 'structures/underpass.js'), { LevelCrossings } = await import(T + 'structures/level-crossing.js'), { Wetland, wetlandPlan } = await import(T + 'landscape/wetland.js');
+  const frameAt = (s) => ({ x: s, z: Math.sin(s / 200) * 30, y: 100 + s * .01, fx: 1, fz: 0 }), heightAt = (x, z) => 99 + x * .01 - Math.abs(z) * .02, o = { frameAt, heightAt }, g = new THREE.Group();
+  const finite = (m) => { for (const v of m.geometry.attributes.position.array) if (!Number.isFinite(v)) return false; return m.geometry.index.count > 0; };
+  for (const k of ['median', 'bikePath', 'underpasses', 'levelCrossings', 'wetland']) assert.ok(SCENE_FIELDS[k], k); assert.ok(SCENE_FIELDS.homes.keys.includes('halls'));
+  const rows = medianPlan({ fromM: 100, toM: 700, side: 'left', edgeM: 3.5 }, frameAt); assert.equal(rows[0].k, 0, 'it grows from nothing'); assert.ok(rows.every((r) => Math.abs(r.a0) >= 3.5 && Math.abs(r.a1) >= Math.abs(r.a0) && Math.abs(r.a2) >= Math.abs(r.a1)), 'never nearer than the road\'s edge');
+  const M = new Median(g, [{ fromM: 100, toM: 700, side: 'right', kind: 'barrier' }], o); assert.ok(finite(M.ground) && finite(M.kerbs)); assert.deepEqual(M.laid, [M.ground]); M.dispose();
+  const plan = bikePathPlan({ spans: [{ fromM: 0, toM: 3000, widthM: 3 }], gatesAt: [800, 5000], benchM: 900 }); assert.equal(plan.filter((q) => q.kind === 'bollard').length, 2, 'a gate off the path gets none'); assert.ok(plan.filter((q) => q.kind !== 'bollard').every((q) => Math.abs(q.lat) >= 2.8), 'signs, stones and benches stand clear of the path');
+  const B = new BikePath(g, { spans: [{ fromM: 0, toM: 3000 }], gatesAt: [800] }, o); assert.ok(finite(B.mesh)); B.dispose();
+  assert.deepEqual(underpassBox({ kind: 'rail' }), { openM: 11, clearM: 4.9, widthM: 6 }); const U = new Underpasses(g, [{ atM: 500, kind: 'rail', angleDeg: 20 }, { atM: 900 }], o); assert.ok(finite(U.mesh));
+  { const P = U.mesh.geometry.attributes.position, f = frameAt(900); let low = Infinity; for (let i = 0; i < P.count; i++) if (Math.abs(P.getX(i) - f.x) < 4 && Math.abs(P.getZ(i) - f.z) < 3.4 && P.getY(i) > f.y + .5) low = Math.min(low, P.getY(i) - f.y); assert.ok(low >= 4.8, `nothing hangs lower than the headroom over the road (${low})`); } U.dispose();
+  const L = new LevelCrossings(g, [{ atM: 700, tracks: 2 }], o); assert.ok(finite(L.bed) && finite(L.mesh));
+  { const P = L.mesh.geometry.attributes.position, f = frameAt(700); for (let i = 0; i < P.count; i++) if (Math.abs(P.getZ(i) - f.z) < 3.3 && Math.abs(P.getX(i) - f.x) < 4) assert.ok(P.getY(i) - frameAt(P.getX(i)).y < .09, 'nothing stands up within the road'); } L.dispose();
+  const wp = wetlandPlan({ spans: [{ fromM: 0, toM: 1000, side: 'both', offM: [9, 90] }] }); assert.ok(wp.pools.length > 50 && wp.clumps.length > 1000); assert.ok([...wp.pools, ...wp.clumps].every((q) => Math.abs(q.lat) >= 9), 'all of it beyond the verge'); assert.deepEqual(wetlandPlan({ spans: [{ fromM: 0, toM: 1000 }], seed: 3 }), wetlandPlan({ spans: [{ fromM: 0, toM: 1000 }], seed: 3 }), 'the same marsh each time');
+  const W = new Wetland(g, { spans: [{ fromM: 0, toM: 300, side: 'left' }] }, o); assert.ok(finite(W.water) && finite(W.reeds)); W.dispose();
+});
+test('the compiler\'s checks see the everyday parts', async () => {
+  const { checkWorld } = await import('../js/compiler/checks.js');
+  const line = Array.from({ length: 300 }, (_, i) => [45 + i * 9e-5, 7]), ele = new Float32Array(300).fill(100), base = { road: { zones: [{ fromM: 0, toM: 2990, pavedM: 7 }] }, place: [], boards: [] };
+  const run = (more) => checkWorld({ line, ele, scene: { ...base, ...more }, places: { buildings: [], landcover: { h: new Uint8Array(4) } }, grid: { coarse: { h: new Uint8Array(4) }, fine: { h: new Uint8Array(4) } }, heightAt: () => 100, lakeAt: () => 0 });
+  assert.equal(run({}).ok, true);
+  assert.match(run({ median: [{ fromM: 500, toM: 900, edgeM: 2.5 }] }).fails.join(), /median/); assert.equal(run({ median: [{ fromM: 500, toM: 900, edgeM: 3.65 }] }).ok, true);
+  assert.match(run({ underpasses: [{ atM: 700, clearM: 3 }] }).fails.join(), /too low/); assert.match(run({ underpasses: [{ atM: 700, openM: 6 }] }).fails.join(), /narrower/);
+  assert.match(run({ levelCrossings: [{ atM: 5 }] }).fails.join(), /level crossing/); assert.match(run({ bikePath: { spans: [{ fromM: 100, toM: 9000 }] } }).fails.join(), /bike path/); assert.match(run({ wetland: { spans: [{ fromM: 0, toM: 500, offM: [3, 60] }] } }).fails.join(), /wetland/);
+  assert.equal(run({ median: [{ fromM: 500, toM: 900 }], underpasses: [{ atM: 700 }] }).numbers.parts.median, 1);
+});
+test('the floor: a plain house set for every biome, and the everyday kit', async () => {
+  const { HOME_SETS, homeModels, setKits, setKeys } = await import('../js/world/toolbox/city/homes.js');
+  for (const [biome, id] of Object.entries(table.floor)) { const row = table.rows.find((r) => r.id === id); assert.ok(row && row.floor === biome, `${biome}: ${id}`); const S = HOME_SETS[row.set]; assert.ok(S, row.set); for (const c of ['house', 'row', 'out', 'centre']) assert.ok(homeModels(S.key, c).length, `${row.set}: ${c}`); assert.ok(homeModels(S.key, 'out').some((m) => m.role === 'garage')); }
+  assert.ok(homeModels('ev').filter((m) => m.role === 'hall').length >= 4); assert.ok(!Object.values(HOME_SETS).some((S) => S.key === 'ev'), 'a shared kit, not a region');
+  const S = HOME_SETS.plain; assert.ok(!setKits(S).some((k) => /homes-ev/.test(k)), 'not loaded unless a scene asks'); assert.ok(setKits(S, { halls: true }).some((k) => /homes-ev/.test(k))); assert.deepEqual(setKeys(S, { halls: true }).slice(-1), ['ev']);
+});

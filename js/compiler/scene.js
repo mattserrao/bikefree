@@ -2,6 +2,7 @@
 // bridges, lakes, the light, and the dressing (town boards from the map's names, sights from its peaks, climbs, race day at start, finish and tops).
 // Everything placed comes from the toolbox; nothing here knows a route id.
 import { hv } from './geo.js';
+import { roadKind } from './survey.js';
 
 export const WORLD_V = 1;
 const LINES = { FR: 'france', MC: 'france', IT: 'italy', SM: 'italy', ES: 'spain', PT: 'spain', AD: 'spain', GR: 'greece', CY: 'greece', TR: 'greece', CH: 'switzerland', LI: 'switzerland', AT: 'austria', DE: 'austria', CZ: 'austria', PL: 'austria', SK: 'austria', HU: 'austria', SI: 'austria', HR: 'montenegro', ME: 'montenegro', BA: 'montenegro', AL: 'montenegro', RS: 'romania', BG: 'romania', RO: 'romania', UA: 'romania',
@@ -72,6 +73,35 @@ export function makeScene(base, ctx) {
     compiled: { worldV: WORLD_V, region: pick.row?.id || null, level: pick.level, family: pick.family || null, biome: pick.biome, credit: 'Map data © OpenStreetMap contributors (ODbL). Heights: AWS Terrain Tiles.' },
   });
   if (sc.homes) sc.homes = { ...sc.homes, map: true, seed: seed % 1000 };
+  // ---- the everyday parts, each from the map's own tags (and only where the toolbox has the part: ctx.parts)
+  const parts = ctx.parts || {}, LEFT = /^(GB|IE|IM|JP|AU|NZ|IN|PK|LK|BD|NP|ZA|KE|TZ|UG|NA|BW|TH|ID|MY|SG|HK|CY|MT|JM)$/.test(country), widthAt = (s) => (zones.find((z) => s >= z.fromM && s <= z.toM)?.pavedM ?? 6);
+  const runs = (test, minM, joinM = 0) => { const out = []; for (let i = 0; i < n; i++) { if (!test(S.tags[i], i)) continue; let j = i; while (j + 1 < n && test(S.tags[j + 1], j + 1)) j++; const last = out[out.length - 1]; if (last && i * 10 - last[1] <= joinM) last[1] = j * 10 + 10; else out.push([i * 10, Math.min(END, j * 10 + 10)]); i = j; } return out.filter(([a, b]) => b - a >= minM); };
+  const onDeck = (t) => !!t && ((t.bridge && t.bridge !== 'no') || (t.tunnel && t.tunnel !== 'no'));
+  // our road on a bridge (20 m and more): the toolbox's own span
+  sc.bridges = runs((t) => !!t?.bridge && t.bridge !== 'no', 20, 10).map(([a, b]) => ({ fromM: Math.max(10, a - 4), toM: Math.min(END - 10, b + 4), ...(S.tags[Math.round((a + b) / 20)]?.name ? { name: S.tags[Math.round((a + b) / 20)].name } : {}), joined: true }));
+  if (parts.median) sc.median = runs((t) => roadKind(t) === 'dual' && !onDeck(t), 200, 80).map(([a, b]) => { const t = S.tags[Math.round((a + b) / 20)] || {}; return { fromM: a, toM: b, side: LEFT ? 'right' : 'left', edgeM: +(Math.max(widthAt(a), widthAt((a + b) / 2), widthAt(b)) / 2 + .15).toFixed(2), kind: /^(motorway|trunk)/.test(t.highway) ? 'barrier' : 'grass', widthM: /^(motorway|trunk)/.test(t.highway) ? 3 : 2.4 }; });
+  if (parts.bikePath) { const spans = runs((t) => roadKind(t) === 'cyclepath', 200, 60).map(([a, b]) => ({ fromM: a, toM: b, widthM: 3.2 })); if (spans.length) { sc.bikePath = { spans, gatesAt: (S.gates || []).filter((g) => g > 30 && g < END - 30), everyM: 1000, benchM: 1400 }; const keep = []; let at = 0; for (const p of spans) { if (p.fromM > at) keep.push([at, p.fromM]); at = p.toM; } if (at < END) keep.push([at, END]); sc.road.narrow = { k: .52, keep, easeM: 40 }; } }   // (a path is one lane wide: the toolbox's own narrow road)
+  const free = (s, m) => s > m && s < END - m && !sc.bridges.some((b) => s > b.fromM - 30 && s < b.toM + 30) && !tunnels.some((t) => s > t.fromM - 30 && s < t.toM + 30);
+  if (parts.underpass) sc.underpasses = (S.marks || []).filter((m) => m.kind === 'underpass' && free(m.s, 40)).map((m) => ({ atM: m.s, angleDeg: Math.max(-40, Math.min(40, m.deg)), kind: m.tags.railway ? 'rail' : 'road', openM: +(widthAt(m.s) + 4.5).toFixed(1), ...(m.tags.railway ? {} : { widthM: /^(motorway|trunk)/.test(m.tags.highway || '') ? 14 : 9 }) }));
+  if (parts.levelCrossing) sc.levelCrossings = (S.marks || []).filter((m) => m.kind === 'levelCrossing' && free(m.s, 40)).map((m) => ({ atM: m.s, angleDeg: Math.max(-50, Math.min(50, m.deg)), tracks: Math.min(2, parseInt(m.tags.tracks) || 1), edgeM: +(widthAt(m.s) / 2).toFixed(2), gates: m.tags.railway !== 'tram' }));
+  // marsh the map names, by 100 m of road and side: where two thirds of the ground 20 to 80 m out is wetland
+  if (parts.wetland && P.extra) {
+    const L = P.landcover, wet = P.extra.otherNames.indexOf('wetland'), spans = [];
+    if (wet > 0) for (const sd of [-1, 1]) { let open = null; for (let i = 0; i + 10 <= n; i += 10) { let hit = 0, all = 0; for (let k = i; k < i + 10; k += 2) { const a = line[Math.max(0, k - 1)], b = line[Math.min(n - 1, k + 1)], hx = (b[1] - a[1]) * L.mlon, hy = (b[0] - a[0]) * L.mlat, hl = Math.hypot(hx, hy) || 1; for (const off of [20, 40, 60, 80]) { const x = Math.floor((line[k][1] - L.west) * L.mlon / L.cellM + sd * (hy / hl) * off / L.cellM), y = Math.floor((L.north - line[k][0]) * L.mlat / L.cellM + sd * (hx / hl) * off / L.cellM); all++; if (x >= 0 && y >= 0 && x < L.nx && y < L.ny && P.extra.other[y * L.nx + x] === wet) hit++; } } const on = hit / all > .6; if (on && !open) open = { fromM: i * 10, toM: i * 10 + 100, side: sd < 0 ? 'left' : 'right', offM: [+(widthAt(i * 10) / 2 + 5).toFixed(1), 85] }; else if (on) open.toM = i * 10 + 100; else if (open) { spans.push(open); open = null; } } if (open) { open.toM = Math.min(END, open.toM); spans.push(open); } }
+    if (spans.length) sc.wetland = { spans, pools: .3, reeds: 3, seed: seed % 997 };
+  }
+  // farmland beside the road, where the map has it: the set's own fields, by 100 m and side, on the longest few stretches (fields are many pieces: at most 5 km of them)
+  if (P.extra && sc.homes) {
+    const L = P.landcover, spans = [];
+    for (const sd of [-1, 1]) { let open = null; for (let i = 0; i + 10 <= n; i += 10) { let hit = 0, all = 0; for (let k = i; k < i + 10; k += 3) { const a = line[Math.max(0, k - 1)], b = line[Math.min(n - 1, k + 1)], hx = (b[1] - a[1]) * L.mlon, hy = (b[0] - a[0]) * L.mlat, hl = Math.hypot(hx, hy) || 1; for (const off of [20, 40, 60]) { const x = Math.floor((line[k][1] - L.west) * L.mlon / L.cellM + sd * (hy / hl) * off / L.cellM), y = Math.floor((L.north - line[k][0]) * L.mlat / L.cellM + sd * (hx / hl) * off / L.cellM); all++; const c = x >= 0 && y >= 0 && x < L.nx && y < L.ny ? L.h[y * L.nx + x] : 0; if ((c === 5 || c === 12) && !P.extra.other[y * L.nx + x]) hit++; } } const on = hit / all > .75 && Math.abs(ele[Math.min(n - 1, i + 10)] - ele[i]) < 6; if (on && !open) open = { fromM: i * 10 + 10, toM: i * 10 + 100, side: sd < 0 ? 'left' : 'right' }; else if (on) open.toM = i * 10 + 100; else if (open) { spans.push(open); open = null; } } if (open) spans.push(open); }
+    let budget = 5000; const fields = [];
+    for (const f of spans.filter((f) => f.toM - f.fromM >= 200 && f.fromM > 300 && f.toM < END - 300).sort((a, b) => (b.toM - b.fromM) - (a.toM - a.fromM))) { const len = Math.min(f.toM - f.fromM, 600, budget); if (len < 200) break; budget -= len; fields.push({ fromM: f.fromM, toM: f.fromM + len, side: f.side, offM: [+(widthAt(f.fromM) / 2 + 6).toFixed(1), 46] }); }
+    if (fields.length) sc.homes = { ...sc.homes, fields: fields.sort((a, b) => a.fromM - b.fromM) };
+  }
+  // the edge of a town: works, depots and shops of the map take the everyday kit's halls
+  if (parts.edge && S.km.some((k) => k.settlement === 'edge' || k.settlement === 'industrial')) sc.homes = { ...sc.homes, halls: true };
+  sc.compiled.parts = Object.fromEntries(['median', 'underpasses', 'levelCrossings', 'bridges'].map((k) => [k, (sc[k] || []).length]).concat([['bikePath', sc.bikePath?.spans.length || 0], ['wetland', sc.wetland?.spans.length || 0], ['halls', sc.homes?.halls ? 1 : 0]]));
+
   sc.life = { kit: 'wildlife', ravens: 2, eagles: 1, ...(sc.life || {}) };
   if (!dress) return sc;
 

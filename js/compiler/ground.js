@@ -22,10 +22,10 @@ function pack(h, rowLength, floorM) {
 /**
  * makeGround(line, dem, F, cfg) → { grid (scene.terrainGrid), heightAt(lat, lon), roadEle (Float32Array, raw heights under the line), stats }
  * line: [[lat, lon]] every 10 m · dem: makeDem(io) · F: parseOsm (for lakes; may be null)
- * cfg: padM 6000 · coarseM 40 · fineM 900 · coarseZ 12 · floorM −45 · minLakeHa 2 · lakeClearM 12 · fadeCells 16 · onStep(text)
+ * cfg: padM 6000 · coarseM 40 · fineM 900 · coarseZ 12 · floorM −45 · minLakeHa 2 · lakeClearM 12 · fadeCells 16 · onStep(text) · onBridge: per sample, 1 where the map has our road on a bridge
  */
 export async function makeGround(line, dem, F, cfg = {}) {
-  const { padM = 6000, coarseM = 40, fineM = 900, fm = 10, coarseZ = 12, floorM = -45, minLakeHa = 2, lakeClearM = 12, fadeCells = 16, onStep = () => {} } = cfg;
+  const { padM = 6000, coarseM = 40, fineM = 900, fm = 10, coarseZ = 12, floorM = -45, minLakeHa = 2, lakeClearM = 12, fadeCells = 16, onStep = () => {}, onBridge = null } = cfg;
   const la = line.map((p) => p[0]), lo = line.map((p) => p[1]), lat0 = la.reduce((s, v) => s + v, 0) / la.length, mlat = MLAT, mlon = mlonAt(lat0);
   let north = Math.max(...la) + padM / mlat, south = Math.min(...la) - padM / mlat; const west = Math.min(...lo) - padM / mlon; let east = Math.max(...lo) + padM / mlon;
   const fnx = Math.floor((east - west) * mlon / fm) + 1, fny = Math.floor((north - south) * mlat / fm) + 1; east = west + (fnx - 1) * fm / mlon; south = north - (fny - 1) * fm / mlat;
@@ -57,9 +57,10 @@ export async function makeGround(line, dem, F, cfg = {}) {
   const ls = 2, lnx = Math.ceil(fnx / ls), lny = Math.ceil(fny / ls), ids = new Uint8Array(lnx * lny), list = [], cell = fm * ls;
   const rawAt = (lat, lon) => { const u = (lon - west) * mlon / fm, v = (north - lat) * mlat / fm, s = u >= 0 && v >= 0 ? slot[Math.min(bny - 1, Math.floor(v / B)) * bnx + Math.min(bnx - 1, Math.floor(u / B))] : -1; return s >= 0 ? MF.at(lat, lon) : MC.at(lat, lon); };
   if (F) {
-    const roadCells = new Uint8Array(lnx * lny); for (const p of line) { const x = Math.floor((p[1] - west) * mlon / cell + .5), y = Math.floor((north - p[0]) * mlat / cell + .5); if (x >= 0 && y >= 0 && x < lnx && y < lny) roadCells[y * lnx + x] = 1; }
+    const roadCells = new Uint8Array(lnx * lny); for (let i = 0; i < line.length; i++) { const p = line[i]; if (onBridge?.[i]) continue;   // (a bridge of ours: the water runs on under it)
+      const x = Math.floor((p[1] - west) * mlon / cell + .5), y = Math.floor((north - p[0]) * mlat / cell + .5); if (x >= 0 && y >= 0 && x < lnx && y < lny) roadCells[y * lnx + x] = 1; }
     const offRoad = distanceTo(roadCells, lnx, lny), px = (p) => [(p[1] - west) * mlon / cell + .5, (north - p[0]) * mlat / cell + .5], tmp = new Uint8Array(lnx * lny);
-    const waters = F.areas.filter((a) => (a.tags.natural === 'water' || /^(lake|reservoir|pond|basin)$/.test(a.tags.water || '')) && !/^(river|stream|canal|ditch)$/.test(a.tags.water || ''));
+    const RIVER = /^(river|canal|oxbow)$/, waters = F.areas.filter((a) => (a.tags.natural === 'water' || /^(lake|reservoir|pond|basin)$/.test(a.tags.water || '') || a.tags.waterway === 'riverbank') && !/^(stream|ditch|wastewater)$/.test(a.tags.water || ''));
     for (const a of waters) {
       if (list.length >= 250) break;
       const ring = a.ring.map(px); let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity; for (const p of ring) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); }
@@ -70,8 +71,9 @@ export async function makeGround(line, dem, F, cfg = {}) {
       if (cells.length * cell * cell / 1e4 < minLakeHa) continue;
       const stepN = Math.max(1, (cells.length / 600) | 0); for (let c = 0; c < cells.length; c += stepN) { const q = cells[c]; hs.push(rawAt(north - ((q / lnx) | 0) * cell / mlat, west + (q % lnx) * cell / mlon)); }
       hs.sort((p, q) => p - q); let level = hs[Math.floor(hs.length * .3)];
+      if ((RIVER.test(a.tags.water || '') || a.tags.waterway === 'riverbank') && hs[Math.floor(hs.length * .85)] - hs[Math.floor(hs.length * .1)] > 3.5) continue;   // (a river that falls along this reach is no flat water: left as ground)
       const id = list.length + 1; for (const q of cells) ids[q] = id;
-      list.push({ id, level, areaHa: +(cells.length * cell * cell / 1e4).toFixed(1), lat: +(north - (sy / cells.length) * cell / mlat).toFixed(5), lon: +(west + (sx / cells.length) * cell / mlon).toFixed(5), ...(a.tags.name ? { name: a.tags.name } : {}) });
+      list.push({ id, level, ...(RIVER.test(a.tags.water || '') || a.tags.waterway === 'riverbank' ? { river: true } : {}), areaHa: +(cells.length * cell * cell / 1e4).toFixed(1), lat: +(north - (sy / cells.length) * cell / mlat).toFixed(5), lon: +(west + (sx / cells.length) * cell / mlon).toFixed(5), ...(a.tags.name ? { name: a.tags.name } : {}) });
     }
     // the water no higher than a road beside it: the lowest road sample within 120 m of each lake, less 1.5 m
     const low = new Float32Array(list.length + 1).fill(Infinity);

@@ -82,6 +82,7 @@ export function makePlaces(line, F, { corridorM = 1200, buildingsM = 250, powerM
   }
   for (const c of ORDER) for (const a of by.get(c) || []) fillPolygon(lc, nx, ny, a.ring.map(px), c, (a.inner || []).map((r) => r.map(px)));
   for (const b of F.buildings) fillPolygon(lc, nx, ny, b.ring.map(px), 10);
+  { const wet = OTHER.indexOf('wetland'), swamp = OTHER.indexOf('swamp'), sand = OTHER.indexOf('sand'), desert = OTHER.indexOf('desert'); for (let k = 0; k < lc.length; k++) if (!lc[k] && other[k]) lc[k] = other[k] === wet ? 4 : other[k] === swamp ? 1 : other[k] === sand || other[k] === desert ? 7 : 0; }   // (land the bake has no class for: marsh is open ground, swamp is wood, sand and desert are bare)
   const road = new Uint8Array(nx * ny); for (const p of line) { const [x, y] = px(p); if (x >= 0 && y >= 0 && x < nx && y < ny) road[Math.floor(y) * nx + Math.floor(x)] = 1; }
   const off = distanceTo(road, nx, ny), reach = corridorM / cellM;   // cells from the road: the corridor's own shape, and how far off a cell lies
   for (let k = 0; k < lc.length; k++) if (off[k] > reach) { lc[k] = 0; other[k] = 0; }

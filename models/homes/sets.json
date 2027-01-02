@@ -1595,6 +1595,280 @@
   ],
   "wear": 0.6
  },
+ "pa": {
+  "farm": [
+   "fm_rotoballe",
+   "fm_staccionata",
+   "fm_mais",
+   "fm_meli"
+  ],
+  "floor": "temperate",
+  "name": "plain",
+  "native": [
+   "anywhere: temperate"
+  ],
+  "trims": [
+   [
+    "#3f5a48",
+    "#9c5a40"
+   ],
+   [
+    "#5a3a2a",
+    "#7a5240"
+   ],
+   [
+    "#ece8dd",
+    "#5a5e62"
+   ],
+   [
+    "#34506a",
+    "#9c5a40"
+   ],
+   [
+    "#6a2f28",
+    "#7a5240"
+   ]
+  ],
+  "walls": [
+   "#efe9dc",
+   "#e4dccb",
+   "#d9cfba",
+   "#f3efe6",
+   "#cfc7b6",
+   "#e8dcc4"
+  ],
+  "wear": 0.1
+ },
+ "pb": {
+  "farm": [
+   "fm_rotoballe",
+   "fm_staccionata",
+   "fm_hesje"
+  ],
+  "floor": "boreal",
+  "name": "plain-north",
+  "native": [
+   "anywhere: boreal"
+  ],
+  "trims": [
+   [
+    "#ece8dd",
+    "#3a3d40"
+   ],
+   [
+    "#ece8dd",
+    "#5a2f26"
+   ],
+   [
+    "#2f4a3c",
+    "#3a3d40"
+   ]
+  ],
+  "walls": [
+   "#9a3a30",
+   "#e2c060",
+   "#ece8dd",
+   "#5a7a8a",
+   "#8a2f28",
+   "#c9b183",
+   "#6f8a7a"
+  ],
+  "wear": 0.1
+ },
+ "pd": {
+  "farm": [
+   "fm_corral",
+   "fm_muro",
+   "fm_tuna"
+  ],
+  "floor": "desert",
+  "name": "plain-dry",
+  "native": [
+   "anywhere: desert"
+  ],
+  "trims": [
+   [
+    "#6a4a30",
+    "#a89c88"
+   ],
+   [
+    "#3f6a68",
+    "#a89c88"
+   ],
+   [
+    "#8a5a3a",
+    "#a89c88"
+   ],
+   [
+    "#34506a",
+    "#a89c88"
+   ]
+  ],
+  "under": {
+   "color": "#a89a84",
+   "surface": 8
+  },
+  "walls": [
+   "#d9c3a0",
+   "#c9a87e",
+   "#e6d8bc",
+   "#b89670",
+   "#efe4cf",
+   "#c2a486"
+  ],
+  "wear": 0.1
+ },
+ "ph": {
+  "farm": [
+   "fm_staccionata",
+   "fm_rotoballe",
+   "fm_hesje",
+   "fm_muro"
+  ],
+  "floor": "alpine",
+  "name": "plain-mountain",
+  "native": [
+   "anywhere: alpine"
+  ],
+  "trims": [
+   [
+    "#3f5a48",
+    "#5f5348"
+   ],
+   [
+    "#6a2f28",
+    "#5f5348"
+   ],
+   [
+    "#5a3a2a",
+    "#55595f"
+   ]
+  ],
+  "walls": [
+   "#efe9dc",
+   "#e6dfd0",
+   "#f3efe6",
+   "#ddd5c4"
+  ],
+  "wear": 0.1
+ },
+ "pm": {
+  "farm": [
+   "fm_ulivi",
+   "fm_vigna",
+   "fm_muro",
+   "fm_alberello"
+  ],
+  "floor": "mediterranean",
+  "name": "plain-south",
+  "native": [
+   "anywhere: mediterranean"
+  ],
+  "trims": [
+   [
+    "#3f6a58",
+    "#b5704a"
+   ],
+   [
+    "#6a4a30",
+    "#a8684a"
+   ],
+   [
+    "#34506a",
+    "#b5704a"
+   ],
+   [
+    "#7a3a2a",
+    "#a8684a"
+   ]
+  ],
+  "walls": [
+   "#f2ece0",
+   "#ead9b8",
+   "#e8c9a0",
+   "#f4f0e8",
+   "#d9b994",
+   "#efe2c8"
+  ],
+  "wear": 0.1
+ },
+ "pp": {
+  "farm": [
+   "fm_mais",
+   "fm_silo",
+   "fm_rotoballe",
+   "fm_staccionata"
+  ],
+  "floor": "steppe",
+  "name": "plain-prairie",
+  "native": [
+   "anywhere: steppe"
+  ],
+  "trims": [
+   [
+    "#ece8dd",
+    "#5c5a56"
+   ],
+   [
+    "#2f4a3c",
+    "#5c5a56"
+   ],
+   [
+    "#5a2f26",
+    "#4a4d50"
+   ]
+  ],
+  "walls": [
+   "#ece8dd",
+   "#e6dcc0",
+   "#c9d2d6",
+   "#d9c9a8",
+   "#b9c4b0",
+   "#f3efe6"
+  ],
+  "wear": 0.1
+ },
+ "pr": {
+  "farm": [
+   "fm_platanos",
+   "fm_mais",
+   "fm_bambu",
+   "fm_staccionata"
+  ],
+  "floor": "tropical",
+  "name": "plain-tropic",
+  "native": [
+   "anywhere: tropical"
+  ],
+  "trims": [
+   [
+    "#2f5a4a",
+    "#8a3a2e"
+   ],
+   [
+    "#34506a",
+    "#6f777a"
+   ],
+   [
+    "#7a3a2a",
+    "#8a3a2e"
+   ],
+   [
+    "#ece8dd",
+    "#4a6a52"
+   ]
+  ],
+  "walls": [
+   "#e8e2d0",
+   "#b9d2c4",
+   "#e6c99a",
+   "#a9c4d6",
+   "#f0ead8",
+   "#d9a98a",
+   "#c4d6a8"
+  ],
+  "wear": 0.1
+ },
  "pv": {
   "farm": [
    "fm_lavanda",
