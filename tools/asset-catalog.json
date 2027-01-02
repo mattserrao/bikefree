@@ -53228,9 +53228,9 @@
    "kit": "models/homes/homes-an.json",
    "kind": "building",
    "lods": [
-    4108,
-    2268,
-    676
+    3414,
+    2008,
+    572
    ],
    "format": "bikefree-town-1",
    "users": [],
@@ -56023,9 +56023,9 @@
    "kit": "models/homes/homes-hd.json",
    "kind": "building",
    "lods": [
-    2728,
-    1574,
-    392
+    1194,
+    626,
+    280
    ],
    "format": "bikefree-town-1",
    "users": [],

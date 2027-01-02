@@ -23,7 +23,24 @@ def family_set(key, name, native, walls, trims, farm, houses, barn_, hall_, wear
     region(key, name, native=native, walls=walls, trims=trims, farm=farm, wear=wear, **({'under': under} if under else {}))
     for n, (cls, W, D, kw) in houses.items(): reg(key, n, cls, W, D, **less(kw, '_d'), _d=kw.get('_d', {}))
     if barn_: model(key, 'barn', 'out', barn_.get('W', 11), barn_.get('D', 14), barn_.get('Hm', 8), role='shed')(lambda m: barn(m, barn_.get('W', 11), barn_.get('D', 14), **less(barn_, 'W', 'D', 'Hm')))
-    model(key, 'hall', 'centre', hall_.get('W', 9), hall_.get('D', 17), hall_.get('Hm', 14))(lambda m: church(m, hall_.get('W', 9), hall_.get('D', 17), **less(hall_, 'W', 'D', 'Hm')))
+    if hall_: model(key, 'hall', 'centre', hall_.get('W', 9), hall_.get('D', 17), hall_.get('Hm', 14))(lambda m: church(m, hall_.get('W', 9), hall_.get('D', 17), **less(hall_, 'W', 'D', 'Hm')))
+
+
+def openings_(m, B, P, sur, dc):
+    """the doors and arched windows of a plain hall (as church() draws them)"""
+    for k, L in P.items():
+        with side(m, B, k):
+            for o in L:
+                if o.k.get('door'): T.surround(m, o, 0, .22, .06, sur, sill=False, key=True); T.door(m, o, 0, dc, True)
+                elif m.l == 2: m.face([(o.x0, -.02, o.z), (o.x1, -.02, o.z), (o.x1, -.02, o.z1 - o.rise * .3), (o.x0, -.02, o.z1 - o.rise * .3)], (0, 1, 0), GLASS, IR, 0, 1)
+                else: T.surround(m, o, 0, .13, .04, sur); glazing(m, o, 0, '#4d3626', 2, 2, .0, False)
+def dome_(m, cx, cy, z, r, col, mat=ZN, drum=.8, squash=1.0):
+    """a dome on a low drum, nothing on top but what the caller puts there"""
+    n = 16 if m.l == 0 else 9; k = 5 if m.l == 0 else 3; m.bar((cx, cy, z - .2), (cx, cy, z + drum), r, '#efe9dc', n, mat=IR)
+    for j in range(k):
+        a, b = math.pi / 2 * j / k, math.pi / 2 * (j + 1) / k
+        for i in range(n): t, u = math.tau * i / n, math.tau * (i + 1) / n; Q = lambda t, a: (cx + math.cos(t) * r * math.cos(a), cy + math.sin(t) * r * math.cos(a), z + drum + r * squash * math.sin(a)); m.face([Q(t, a), Q(u, a), Q(u, b), Q(t, b)], (math.cos((t + u) / 2) * math.cos(a), math.sin((t + u) / 2) * math.cos(a), math.sin(a) + .2), col, mat)
+    return z + drum + r * squash
 
 # ---------------------------------------------------------------- Central Europe: rendered walls, steep red tile roofs clipped at the gable, two floors
 RED, DKRED, ANTH = '#a4553c', '#8a4a38', '#4a4d52'
@@ -52,7 +69,7 @@ family_set('ua', 'us-interior', ['United States: Midwest, South, Texas: general'
             'garage': ('out', 7, 7, dict(H=2.7, win_=0, side_win=0, back_win=0, dw=4.6, door='board', role='garage', _d=less(R, 'door', 'ws')))},
            dict(W=12, D=16, H=5.0, kind='redboard', rk='tin', gam=True, base=.5), dict(wall=('#ece8dd', IR, 0, .2), rk='shingle', rc=SHIN, tower='front', th=12, spire=7, sur=WH, pitch=.9, arch=False))
 
-# ---------------------------------------------------------------- Turkey and the Middle East: pale stone and render, low hipped tile roofs and flat ones, balconies, a domed mosque
+# ---------------------------------------------------------------- Turkey and the Middle East: pale stone and render, low hipped tile roofs and flat ones, balconies, a domed mosque with its minaret
 TT, STN = '#b0684a', '#cfc2a6'
 A = dict(wall=CLEAN, rk='tile', rc=TT, pitch=.36, out=.55, gab=.2, hip=3.0, ws='frame', sur='#ddd3bf', trim='#e6e0d2', door='panel', dc=W_, base=.4, bk='#a89c88')
 AF = less(also(A, roof_='flat', par=.5, wall='stone'), 'hip')
@@ -64,7 +81,22 @@ family_set('an', 'anatolia', ['Turkey and the Middle East: general'], ['#efe8d8'
             'sira': ('row', 7.5, 9, dict(floors=2, win_=[1, 2], dx=-1.9, side_win=0, back_win=2, _d=also(AF, wall=CLEAN))),
             'dukkan': ('centre', 11, 9, dict(floors=2, win_=[0, 3], dx=0, side_win=1, back_win=2, extras=('shop', 'awning'), _d=also(AF, wall=CLEAN))),
             'depo': ('out', 6, 6, dict(H=2.8, win_=0, side_win=0, back_win=0, dw=3.0, door='board', role='garage', _d=less(AF, 'door', 'ws')))},
-           dict(W=9, D=11, H=3.6, kind='rubble', rk='tile', rc='#a8684a', pitch=.32, base=0, loft=False), dict(W=11, D=12, Hm=19, wall='lime', rk='tile', rc=TT, tower='side', th=18, spire=5, dome=True, sur=STN, pitch=.3), under={'color': '#a89a84', 'surface': 8})
+           dict(W=9, D=11, H=3.6, kind='rubble', rk='tile', rc='#a8684a', pitch=.32, base=0, loft=False), None, under={'color': '#a89a84', 'surface': 8})
+LEAD, PALE = '#8f989b', '#efe9dc'   # (clean paint, not the weathered plaster: the owner's "clean")
+@model('an', 'hall', 'centre', 14, 12, 19)
+def _(m):
+    """a village mosque: a square prayer hall under one dome, a porch of three arches, a slender minaret with its balcony and a pointed cap"""
+    W, D, H = 11, 11, 6.2; B = (-W / 2, W / 2, -D - 2.2, -2.2); S = [O(x, 1.6, 1.0, 2.6, .5, d=.3) for x in (-3, 0, 3)]
+    P = {'l': S, 'r': S, 'b': S, 'f': [O(0, .3, 1.6, 3.0, .8, d=.4, door=1), O(-3.4, 1.6, 1.0, 2.4, .5, d=.3), O(3.4, 1.6, 1.0, 2.4, .5, d=.3)]}
+    vol(m, B, H, (PALE, IR, 0, None), P, base=.5, bk=STN); [m.box(a, b, q, r, H, H + .5, PALE, IR, skip='u') for a, b, q, r in ((B[0], B[1], B[3] - .22, B[3]), (B[0], B[1], B[2], B[2] + .22), (B[0], B[0] + .22, B[2], B[3]), (B[1] - .22, B[1], B[2], B[3]))]; m.face([(B[0], B[2], H + .05), (B[1], B[2], H + .05), (B[1], B[3], H + .05), (B[0], B[3], H + .05)], (0, 0, 1), '#8d8a82', GR); openings_(m, B, P, STN, '#5a3a26')
+    top = dome_(m, 0, -2.2 - D / 2, H + .3, 4.1, LEAD); m.bar((0, -2.2 - D / 2, top), (0, -2.2 - D / 2, top + 1.1), .07, '#b89a3a', 5, .01, gloss=.5)
+    # the porch: a flat roof on four piers across the front
+    m.box(-W / 2, W / 2, -2.2, .1, 3.7, 4.0, PALE, IR); [m.box(x - .22, x + .22, -.25, .1, -.3, 3.7, PALE, IR, skip='u') for x in (-W / 2 + .22, -1.9, 1.9, W / 2 - .22)]
+    # the minaret, at the right of the front
+    x, y, n = W / 2 + 1.1, -3.2, 12 if m.l == 0 else 7
+    m.box(x - 1.0, x + 1.0, y - 1.0, y + 1.0, -.6, 3.2, PALE, IR, skip='b'); m.bar((x, y, 3.2), (x, y, 13.0), .72, PALE, n, mat=IR)
+    m.bar((x, y, 11.6), (x, y, 11.95), 1.18, '#e2dccd', n, mat=IR, caps=True); m.l < 2 and m.bar((x, y, 11.95), (x, y, 12.8), 1.12, '#cfc8b8', n, 1.12, mat=IR)
+    m.bar((x, y, 13.0), (x, y, 14.1), .6, PALE, n, mat=IR); m.bar((x, y, 14.1), (x, y, 17.4), .78, LEAD, n, .03, mat=ZN); m.bar((x, y, 17.4), (x, y, 18.3), .05, '#b89a3a', 5, .01, gloss=.5)
 
 # ---------------------------------------------------------------- Korea and China: grey tiled roofs with wide eaves, white walls on a dark frame, low and broad
 KW, FRAME = '#565b60', '#4a3a2c'
@@ -106,7 +138,7 @@ family_set('mx', 'mexico', ['Mexico and Central America: general'], ['#e8a24a', 
             'bodega': ('out', 6, 6, dict(H=2.8, win_=0, side_win=0, back_win=0, dw=3.0, door='board', role='garage', _d=less(M, 'door', 'ws')))},
            dict(W=9, D=10, H=3.4, kind='adobe', rk='tin', rc='#9aa0a1', pitch=.18, base=0, loft=False), dict(W=10, D=18, wall='white', rk='tile', rc='#b5704a', tower='bell', sur='#e6dccb', pitch=.4), under={'color': '#a89a84', 'surface': 8})
 
-# ---------------------------------------------------------------- India: flat-roofed houses of two floors in pale washes, a stair to the roof, balconies, a temple with a tower
+# ---------------------------------------------------------------- India: flat-roofed houses of two floors in pale washes, a stair to the roof, balconies, a temple with a stepped tower
 I = dict(wall=CLEAN, roof_='flat', par=.7, ws='frame', sur='#e4dccb', trim=WH, door='panel', dc=W_, base=.35, bk='#a89c88')
 family_set('hd', 'india', ['India: general'], ['#f1ead8', '#e8d0a0', '#b9d2d6', '#e6b8a0', '#d6dcb4', '#f4efe2', '#c9b8d6', '#e9c98a'],
            [['#34506a', '#a89c88'], ['#6a3a2a', '#a89c88'], ['#2f5a4a', '#a89c88'], [WH, '#a89c88']], ['fm_risaia', 'fm_cana', 'fm_muro', 'fm_palmeral'],
@@ -116,7 +148,20 @@ family_set('hd', 'india', ['India: general'], ['#f1ead8', '#e8d0a0', '#b9d2d6', 
             'gali': ('row', 6.5, 10, dict(floors=2, win_=[1, 2], dx=-1.7, side_win=0, back_win=2, extras=('wbalcony',), _d=I)),
             'dukan': ('centre', 10.5, 9, dict(floors=2, win_=[0, 3], dx=0, side_win=0, back_win=2, extras=('shop', 'awning'), _d=I)),
             'godam': ('out', 6, 6, dict(H=2.8, win_=0, side_win=0, back_win=0, dw=3.0, door='board', role='garage', _d=less(I, 'door', 'ws')))},
-           dict(W=8, D=9, H=3.2, kind='block', rk='tin', rc='#9aa0a1', pitch=.2, base=0, loft=False), dict(W=8, D=10, Hm=17, wall='lime', rk='flat', tower='front', th=12, spire=7, sur='#e4dccb', pitch=.12, arch=True, belfry=False))
+           dict(W=8, D=9, H=3.2, kind='block', rk='tin', rc='#9aa0a1', pitch=.2, base=0, loft=False), None)
+SAND, GOLD = '#e6d3b0', '#c9a23a'
+@model('hd', 'hall', 'centre', 9, 15, 15)
+def _(m):
+    """a village temple: an open pillared hall in front, the shrine behind it under a tower that steps in as it rises, a gilt finial; all on a plinth"""
+    m.box(-4.5, 4.5, -15, 0, -.8, .7, '#cdbb9a', GR, skip='b'); [m.box(-1.6, 1.6, .0 + i * .35, .35 + i * .35, -.8, .7 - (i + 1) * .23, '#cdbb9a', GR, skip='b') for i in range(3)]
+    # the hall: a flat roof with a low parapet on eight square pillars
+    m.box(-3.9, 3.9, -7.2, -.5, 3.9, 4.3, SAND, IR); m.box(-4.1, 4.1, -7.4, -.3, 4.3, 4.5, '#d9c49c', IR)
+    [m.box(x - .24, x + .24, y - .24, y + .24, .7, 3.9, SAND, IR, skip='bu') for x in (-3.5, -1.2, 1.2, 3.5) for y in (-.9, -6.8)]; m.l < 2 and [m.box(x - .3, x + .3, y - .3, y + .3, z, z + .18, '#d9c49c', IR) for x in (-3.5, -1.2, 1.2, 3.5) for y in (-.9, -6.8) for z in (.7, 3.72)]
+    # the shrine and its tower
+    B = (-3.2, 3.2, -14.2, -7.8); P = {'f': [O(0, .7, 1.3, 2.4, .65, d=.4, door=1)]}; vol(m, B, 4.6, (SAND, IR, 0, None), P, base=0, z0=.7); openings_(m, B, P, '#d9c49c', '#6a3a22')
+    z, r = 4.6, 3.2
+    for i in range(7 if m.l < 2 else 4): h = 1.15 if m.l < 2 else 2.0; m.box(-r, r, -11 - r, -11 + r, z, z + h, SAND if i % 2 == 0 else '#dcc7a0', IR, skip='b'); m.l == 0 and m.box(-r - .08, r + .08, -11 - r - .08, -11 + r + .08, z + h - .14, z + h, '#d9c49c', IR); z += h; r *= .8 if m.l < 2 else .66
+    m.ball((0, -11, z + .35), .75, GOLD, .55, 10, 4, gloss=.5); m.bar((0, -11, z + .6), (0, -11, z + 1.8), .09, GOLD, 5, .01, gloss=.5)
 
 if __name__ == '__main__':
     keys = [k for k in sys.argv[1:] if k in INFO] or [*INFO]
