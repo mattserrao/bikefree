@@ -18,6 +18,8 @@ const ALLOWED = {
   'js/world/toolbox/effects/park-props.js -> js/world/graph/curves.js': 'curvePoint, deckSpans: the props stand along the drive as drawn (the same functions as park-road-detail.js)',
   'js/world/toolbox/city/life.js -> js/physics.js': 'powerRequired: the rider physics the city\'s cyclists pedal by (a pure leaf module); injecting it needs the world to hand it to CityScene',
   'js/world/toolbox/life/road-riders.js -> js/world/rider.js': 'loadRider: the app\'s rider model (loads a GLTF, caches it); injecting it needs js/world/graph-world.js to pass it in RoadRiders\' options',
+  'js/world/toolbox/life/road-riders.js -> js/world/rider-far.js': 'FarRiders: the far riders are the app\'s rider model itself, light ([riders and fans, 1 Jan 2027]: they were the figures kit\'s cyclist); it sits beside rider.js, whose rig poses it',
+  'js/world/toolbox/life/race-riders.js -> js/world/rider-far.js': 'FarRiders: the same for a race\'s field',
   'js/world/toolbox/life/race-riders.js -> js/kit/body.js': 'bodyFor: the other riders\' size, shape and hair from their names (pure data and functions, as the kit catalog)',
   'js/world/toolbox/life/road-riders.js -> js/kit/body.js': 'bodyFor: the same for the riders on the road',
   'js/world/toolbox/life/road-riders.js -> js/kit/catalog.js': 'botKit: the riders on the road wear the rider-kit catalog\'s kits (pure data and functions); injecting it needs js/world/graph-world.js to pass it in RoadRiders\' options',

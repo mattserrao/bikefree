@@ -160,3 +160,17 @@ test('[1.26.1] the shoes are a pair: the same size, mirrored, the ankle the same
   const d = ['R', 'L'].map((s) => Math.hypot(...J[`ANKLE${s}`].map((x, k) => x - J[`PEDAL${s}`][k])));
   assert.ok(Math.abs(d[0] - d[1]) < 1e-3);
 });
+
+// [riders and fans, 1 Jan 2027] the field's far riders: the rider's own model, light (js/world/rider-far.js)
+test('the far riders: two light index lists over the model\'s own corners, numbered anew; a corner moved by its bones as the GPU moves it', async () => {
+  const { farCorners, skinned, FAR_FRAMES } = await import('../js/world/rider-far.js');
+  const far = JSON.parse(readFileSync(new URL('../models/rider-far.json', import.meta.url), 'utf8')), model = JSON.parse(readFileSync(new URL('../models/rider.json', import.meta.url), 'utf8'));
+  assert.equal(far.format, 'bikefree-rider-far-1'); assert.equal(far.verts, model.mesh.verts, 'made from this rider.json: node tools/build_rider_lod.mjs');
+  assert.ok(far.hiTris > 2600 && far.hiTris < 3300, `${far.hiTris}`); assert.ok(far.loTris > 800 && far.loTris < 1200, `${far.loTris}`); assert.ok(FAR_FRAMES >= 12);
+  const C = farCorners(far); assert.equal(C.hi.length, far.hiTris * 3); assert.equal(C.lo.length, far.loTris * 3); assert.ok(C.used.length < 4096 && C.used.every((v) => v < far.verts)); assert.equal(new Set(C.used).size, C.used.length);
+  assert.ok(C.hi.every((v) => v < C.used.length) && C.lo.every((v) => v < C.used.length));
+  // one corner, half on a bone that stays and half on one moved 2 m up: it goes 1 m up, its normal unchanged
+  const I = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1], up = [...I]; up[13] = 2; const P = new Float32Array(4), N = new Float32Array(4);
+  skinned(new Float32Array([.5, 1, 0]), new Float32Array([0, 0, 1]), new Uint16Array([0, 1, 0, 0]), new Float32Array([.5, .5, 0, 0]), new Float32Array([...I, ...up]), new Uint32Array([0]), P, N, 0);
+  assert.deepEqual([...P].map((v) => +v.toFixed(5)), [.5, 2, 0, 1]); assert.deepEqual([...N].map((v) => +v.toFixed(5)), [0, 0, 1, 0]);
+});

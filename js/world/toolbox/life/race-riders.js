@@ -12,7 +12,7 @@
 //     follow(cur, target, speed, dt) → the shown metre, eased toward the race's (the world's own wrap rule)
 //   R.dispose()
 import * as THREE from '../../../../vendor/three.js';
-import { Crowd, CLIP, randomLook } from './figures/people.js';
+import { randomLook } from './figures/people.js'; import { FarRiders } from '../../rider-far.js';      // ([riders and fans, 1 Jan 2027] the far ones are the rider's own model now, not the figures kit's cyclist)
 import { ROAD_WIDTH, leanAlong, stepLean } from '../core/road-frame.js';
 import { styleOf } from '../core/pedal.js';
 import { bodyFor } from '../../../kit/body.js';   // [rider body]
@@ -47,7 +47,7 @@ export class RaceRiders {
     let s = seed;
     this.rand = () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);
     this.uTime = { value: 0 };
-    this.far = new Crowd(world.scene, { uTime: this.uTime, name: 'Race riders (far)', kind: 'cyclist', capacity, nearM: 60, shadows });
+    this.far = new FarRiders(world.scene, { name: 'Race riders (far)', capacity, nearM: 60, shadows, light: world.qualityKey === 'low' });
     this.pool = [];          // [{ model, id }] the full models
     this.plates = [];        // [1.3.2] [{ sprite, id }] the name plates (their textures per rider: this.plateTex)
     this.plateTex = new Map();
@@ -71,7 +71,7 @@ export class RaceRiders {
     let st = this.state.get(r.id);
     if (!st) {
       const look = randomLook(this.rand, { helmet: true, sporty: true, kids: 0 });
-      look.shirt = r.kit ? new THREE.Color(r.kit.jersey.a) : new THREE.Color('#f07a1e').offsetHSL((r.hue || 0) / 360, 0, 0).multiplyScalar(r.light ?? 1); look.pants = new THREE.Color(r.kit?.shorts || '#1b1b1b');
+      look.shirt = r.kit ? new THREE.Color(r.kit.jersey.a) : new THREE.Color('#f07a1e').offsetHSL((r.hue || 0) / 360, 0, 0).multiplyScalar(r.light ?? 1); look.pants = new THREE.Color(r.kit?.shorts || '#1b1b1b'); look.skin = new THREE.Color(r.kit?.skin || '#d6a07c'); if (r.kit?.jersey?.b) look.trim = new THREE.Color(r.kit.jersey.b);      // ([riders and fans] the skin the near model will have: the kit's, or the atlas's own)
       st = { ps: r.pos, crank: this.rand() * 6, phase: this.rand(), look, body: bodyFor(r.name || r.id, !!r.name), pos: new THREE.Vector3(), fwd: new THREE.Vector3(0, 0, 1), sf: null, near: false, d: Infinity };
       look.h = st.body.scale; this.state.set(r.id, st);
     }
@@ -127,7 +127,7 @@ const behind = cam && back ? back - Math.hypot(st.pos.x - cam.x, st.pos.z - cam.
     for (const r of riders) {
       const st = this.state.get(r.id);
       if (st.near) continue;
-      this.far.add(st.look, st.pos.x, st.pos.y, st.pos.z, Math.atan2(st.fwd.x, st.fwd.z), (r.grade >= 7 && r.power >= .9 * (r.ftp || 250) && (this.uTime.value * .017 + st.phase) % 1 < .3) || (r.push && r.power >= 1.3 * (r.ftp || 250)) || st.rise > 0 ? CLIP['cycle-stand'] : CLIP.cycle, (((st.crank / (Math.PI * 2)) % 1) + 1) % 1, 0, -((st.lean || 0) + st.glide.lean));   // (his own legs, not the road's speed: clip rate 0, the place in the loop from his pedals)
+      this.far.add(st.look, st.pos.x, st.pos.y, st.pos.z, Math.atan2(st.fwd.x, st.fwd.z), (r.grade >= 7 && r.power >= .9 * (r.ftp || 250) && (this.uTime.value * .017 + st.phase) % 1 < .3) || (r.push && r.power >= 1.3 * (r.ftp || 250)) || st.rise > 0, (((st.crank / (Math.PI * 2)) % 1) + 1) % 1, (st.lean || 0) + st.glide.lean);   // (his own legs, not the road's speed: clip rate 0, the place in the loop from his pedals)
     }
     this.far.end();
     this._plates(riders);

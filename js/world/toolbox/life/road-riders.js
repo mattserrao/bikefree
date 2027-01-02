@@ -11,7 +11,7 @@ import * as THREE from '../../../../vendor/three.js';
 import { loadRider } from '../../rider.js';
 import { leanAlong, stepLean } from '../core/road-frame.js';
 import { turnCadence, cadenceFor, styleOf } from '../core/pedal.js';
-import { Crowd, CLIP, randomLook } from './figures/people.js';   // [triangle audit, 27 Nov] the far stand-in
+import { randomLook } from './figures/people.js'; import { FarRiders } from '../../rider-far.js';      // ([riders and fans, 1 Jan 2027] the far ones: the rider's own model, light)   // [triangle audit, 27 Nov] the far stand-in
 
 // past NEAR_M from the camera a rider is the figures kit's cyclist in its kit colour (1,352 / 685 tris in one draw)
 // instead of the full rider model (~65k tris, skinned, casting shadows)
@@ -34,7 +34,7 @@ export class RoadRiders {
     let s = seed;
     this.rand = () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);
     this.uTime = { value: 0 };
-    this.far = count ? new Crowd(world.scene, { uTime: this.uTime, name: 'Road riders (far)', kind: 'cyclist', capacity: count, nearM: 120 }) : null;
+    this.far = count ? new FarRiders(world.scene, { name: 'Road riders (far)', capacity: count, nearM: 120, light: world.qualityKey === 'low' }) : null;
     for (let i = 0; i < count; i++) {
       const [hue, light] = KITS[i % KITS.length];
       // the far figure's kit: the rider atlas's orange turned as the model's is
@@ -44,7 +44,7 @@ export class RoadRiders {
         pose: { pos: new THREE.Vector3(), fwd: new THREE.Vector3() } };
       this.riders.push(r);
       const kit = botKit(this.rand);   // ([rider kit, 13 Dec] the riders on the road wear the catalog's kits, earned or not)
-      look.shirt = new THREE.Color(kit.jersey.a); look.pants = new THREE.Color(kit.shorts);
+      look.shirt = new THREE.Color(kit.jersey.a); look.pants = new THREE.Color(kit.shorts); look.skin = new THREE.Color(kit.skin || '#d6a07c'); if (kit.jersey.b) look.trim = new THREE.Color(kit.jersey.b);
       loadRider({ kitHue: hue, kitLight: light }).then((m) => {
         if (this.disposed) return;
         m.setKit?.(kit); m.setBody?.(bodyFor(`road-${i}`, false));
@@ -98,7 +98,7 @@ export class RoadRiders {
       r.model.group.visible = shown && near;
       if (shown && near) r.model.setLean?.(r.lean);
       if (shown && near) r.model.update(r.pose.pos, r.pose.fwd, r.crank, r.speed, step, { grade: slope * 100, power: slope < -.035 ? 0 : 180 + slope * 1200, ftp: 250, cadence: r.cadence });
-      else if (shown) this.far.add(r.look, r.pose.pos.x, r.pose.pos.y, r.pose.pos.z, Math.atan2(r.pose.fwd.x, r.pose.fwd.z), CLIP.cycle, (((r.crank / (Math.PI * 2)) % 1) + 1) % 1, 0, -r.lean);
+      else if (shown) this.far.add(r.look, r.pose.pos.x, r.pose.pos.y, r.pose.pos.z, Math.atan2(r.pose.fwd.x, r.pose.fwd.z), false, (((r.crank / (Math.PI * 2)) % 1) + 1) % 1, r.lean);
     });
     this.far?.end();
   }
