@@ -22,7 +22,7 @@ def dress(S):
     S['noGantryM'] = [2330, 880]
     S['placeLodM'] = [105, 600]
     S['keepClear'] = True; S['viewLanes'] = [{'lat': round(plan.ll(*p)[0], 7), 'lon': round(plan.ll(*p)[1], 7), 'widthM': 44} for p in ((180, 330), (160, 352), (142, 368), (190, 372), (200, 300), (215, 270), (236, 330), (165, 395))] + [{'fromM': 0, 'toM': E, 'widthM': 24}, {'fromM': 0, 'toM': 700, 'widthM': 76}, {'fromM': 2960, 'toM': E, 'widthM': 76}]
-    S['sculptedRock'] = {'file': 'models/monaco/rock.bin.gz', 'nearM': 260, 'farM': 800, 'reachM': 5000, 'overLand': True}      # the Rock (rock.py)
+    S['sculptedRock'] = {'file': 'models/monaco/rock.bin.gz', 'nearM': 260, 'farM': 800, 'reachM': 5000, 'overLand': True, 'phone': {'_vrachos': .1}}      # the Rock (rock.py)
     S['summitLight'] = {'azDeg': 12, 'upDeg': -22, 'color': '#ffcf9c', 'softM': 30, 'assets': 'none', 'rock': 'rocher.*', 'ground': False, 'laps': True, 'keys': [[0, 0, .16], [round(3 * E + 200), 0, .16], [round(3 * E + 2000), 0, .5], [round(4 * E), 0, .75], [round(5 * E), 0, .8]]}      # floodlit from lap 4 on; by day a breath of light thrown back by the harbour, for the face looks north
     S['qcAccept'] = [{'check': c, 'fromM': 0, 'toM': E, 'why': 'a street circuit between barriers: quays, retaining walls and stands beside the road are models (tools/monaco/ways.py, city.py), looked at from the saddle and from above'} for c in ('verge-step', 'verge-wall', 'mesh-coarse', 'road-floating', 'road-in-lake')]
     S['place'] = []; S['boards'] = []; S['streetFurniture'] = False
