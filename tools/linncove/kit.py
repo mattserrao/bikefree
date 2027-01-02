@@ -6,13 +6,13 @@ import json, math, os, sys
 import numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); sys.path[:0] = [os.path.join(ROOT, 'tools'), os.path.join(ROOT, 'tools', 'falls'), os.path.join(ROOT, 'tools', 'pghoakland')]
 from pittsburgh_kit import M, rgb
-from kit import lump, cards, pack, hexed, mix, SCALE      # Falls Creek's helpers (tools/falls/kit.py)
+from kit import cards      # Falls Creek's helper (tools/falls/kit.py)
+from kitlib.mesh import lump, person, pack, hue, hexed, mix, SCALE
 
 WHITE, CREAM, SHADE, SLATE, SLATED, GLASS, GLASSL = '#f3f1ea', '#e6e2d6', '#cfcabc', '#59625f', '#434b49', '#2e3c46', '#55707e'
 LOG, LOGD, CHINK, SHAKE, SHAKED, STONE, STONED = '#8a6f55', '#5f4a38', '#d8cfbd', '#8f8475', '#6a6156', '#8f8b84', '#6b6862'
 GREENS = '#2f4a3c'
 RAIL, RAILD, GRAN, GRAND, LICH, HEATH = '#a59b8c', '#7b7164', '#9a978f', '#77746d', '#a9ab8f', '#8c3f26'
-hue = lambda a, b, k: hexed(mix(a, b, k))
 R01 = lambda k: (k * .6180339 + .137) % 1
 
 
@@ -148,17 +148,6 @@ def barn(far):      # front −z (its gable): red boards on a stone foot, a gamb
         for q in (-5, -1.7, 1.7, 5): window(m, sx * (W / 2 + .02), 2.0, q, .8, .9, far, sx, 1)
     n = (20, 12, 8)[far]; m.rod((W / 2 + 2.6, -1.5, D / 2 - 2.6), (W / 2 + 2.6, 10.6, D / 2 - 2.6), 2.1, 2.1, n, '#b9b5aa'); m.rod((W / 2 + 2.6, 10.6, D / 2 - 2.6), (W / 2 + 2.6, 12.4, D / 2 - 2.6), 2.2, .3, n, '#8c9496')
     return m
-
-
-def person(m, x, z, yaw, far, coat, legs, hat, sit=0, y=0., arms=()):      # a plain clean figure facing −z before the turn; arms: where each hand is
-    c, s = math.cos(yaw), math.sin(yaw); T = lambda p: (x + p[0] * c - p[2] * s, y + p[1], z + p[0] * s + p[2] * c); n = (10, 7, 5)[far]; h = .52 if sit else .92; skin = '#d9a07a'
-    for q in (-.11, .11):
-        if sit: m.rod(T((q, h, 0)), T((q * 1.3, h, -.46)), .095, .08, n, legs); m.rod(T((q * 1.3, h, -.46)), T((q * 1.3, .06, -.50)), .08, .06, n, legs); m.ball(*T((q * 1.3, .07, -.58)), .085, '#3a2a20', n, sy=.7)
-        else: m.rod(T((q, h, 0)), T((q * 1.25, .06, .02 * q)), .10, .07, n, legs); m.ball(*T((q * 1.25, .07, -.06)), .09, '#3a2a20', n, sy=.7)
-    m.rod(T((0, h - .08, 0)), T((0, h + .34, 0)), .175, .20, n, coat); m.rod(T((0, h + .34, 0)), T((0, h + .55, 0)), .20, .10, n, coat); m.ball(*T((0, h + .76, -.01)), .145, skin, n + 2)
-    m.lathe(*T((0, h + .82, 0)), [(.25, 0), (.25, .025), (.14, .03), (.125, .15), (.001, .16)], n + 2, hat)
-    for q, hand in zip((-1, 1), arms): e = ((q * .30 + hand[0]) / 2 + q * .06, h + .28, hand[2] * .4); m.rod(T((q * .20, h + .46, 0)), T(e), .062, .055, n, coat); m.rod(T(e), T(hand), .055, .042, n, coat); m.ball(*T(hand), .055, skin, 6)
-    return T
 
 
 def band(far):      # a string band on a plank stage beside the road: double bass, banjo, fiddle, guitar; bales to sit on, a string of lamps

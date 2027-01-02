@@ -20,6 +20,7 @@
     "snap:cam": "node tools/snap_cam.mjs",
     "snap:rider": "node tools/snap_rider.mjs",
     "lint:scenes": "node tools/lint_scene.mjs",
+    "lint:engine": "node tools/lint_engine_routes.mjs",
     "new-route": "node tools/new_route.mjs",
     "presets": "node tools/build_presets.mjs",
     "guard": "node tools/toolbox_guard.mjs",
@@ -72,5 +73,5 @@
     "us-atlas": "^3.0.1",
     "world-atlas": "^2.0.2"
   },
-  "version": "1.198.0"
+  "version": "1.199.0"
 }

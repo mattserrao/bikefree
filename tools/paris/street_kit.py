@@ -5,41 +5,12 @@ fountains, a metro entrance, flower stalls, box hedges, and wooden shopfronts wi
   python3 tools/paris/street_kit.py [-v]      → models/paris/street.json"""
 import json, math, os, sys
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); sys.path.insert(0, os.path.join(ROOT, 'tools'))
 from pittsburgh_kit import M, two, rgb
+from kitlib.forms import tint, runs, write, face, tbox, turned
 P = lambda *a: os.path.join(ROOT, *a)
 EXTRA, STRINGS, GLOW, REACH, FOOT = {}, {}, {}, {}, {}
 IRON, GREEN, DEEP, WARM, AMBER, STONE, GILT = '#27332e', '#24513b', '#173a2a', '#ffe0a8', '#ffb45a', '#c9bfa9', '#c9a24e'
-def tint(c, k): return '#%02x%02x%02x' % tuple(int(max(0, min(255, v * k))) for v in rgb(c))
-
-
-# ---------------------------------------------------------------------------------------------------------------- letters
-FONT = '/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf'
-_T = {}
-def runs(t, px=11):
-    """a word as few rectangles: [(x0, x1, y0, y1)] in units of its height, and its width"""
-    if (t, px) in _T: return _T[t, px]
-    f = ImageFont.truetype(FONT, px * 4); w = int(f.getlength(t)) + 8; im = Image.new('L', (w, px * 6), 0); ImageDraw.Draw(im).text((4, 0), t, fill=255, font=f); a = np.array(im); rows = np.nonzero(a.max(1) > 90)[0]; a = a[rows[0]:rows[-1] + 1]; H = max(px, round(a.shape[0] / 4)); a = np.array(Image.fromarray(a).resize((max(1, round(w / 4)), H), Image.BOX)) > 105; out, used = [], np.zeros_like(a)
-    for x in range(a.shape[1]):
-        for y in range(H):
-            if not a[y, x] or used[y, x]: continue
-            y1 = y
-            while y1 + 1 < H and a[y1 + 1, x] and not used[y1 + 1, x]: y1 += 1
-            x1 = x
-            while x1 + 1 < a.shape[1] and a[y:y1 + 1, x1 + 1].all() and not used[y:y1 + 1, x1 + 1].any(): x1 += 1
-            used[y:y1 + 1, x:x1 + 1] = 1; out.append((x / H, (x1 + 1) / H, 1 - (y1 + 1) / H, 1 - y / H))
-    _T[t, px] = out, a.shape[1] / H; return _T[t, px]
-def write(m, t, x, y, z, h, col, glow=0, most=9, px=11):
-    """letters on a face looking along −z, their middle at x (seen from the front, left is +x)"""
-    B, w = runs(t, px); k = min(1, most / (w * h)); o = x + w * h * k / 2; c = rgb(col)
-    for a, b, lo, hi in B: m.add([(o - a * h * k, y + lo * h, z), (o - b * h * k, y + lo * h, z), (o - b * h * k, y + hi * h, z), (o - a * h * k, y + hi * h, z)], [(0, 0, -1)] * 4, c, [0, 1, 2, 0, 2, 3], glow)
-def face(m, x0, x1, y0, y1, z, col, glow=0, gloss=0):      # a plane looking along −z
-    m.add([(x1, y0, z), (x0, y0, z), (x0, y1, z), (x1, y1, z)], [(0, 0, -1)] * 4, rgb(col) if isinstance(col, str) else col, [0, 1, 2, 0, 2, 3], glow, gloss)
-def tbox(m, x, y, z, w, h, d, col, glow=0, gloss=0):      # a box without its back and foot
-    X0, X1, Z0, Z1 = x - w / 2, x + w / 2, z - d / 2, z + d / 2; face(m, X0, X1, y, y + h, Z0, col, glow, gloss); c = rgb(col)
-    m.add([(X0, y, Z0), (X0, y, Z1), (X0, y + h, Z1), (X0, y + h, Z0)], [(-1, 0, 0)] * 4, c * .9, [0, 1, 2, 0, 2, 3], glow, gloss); m.add([(X1, y, Z1), (X1, y, Z0), (X1, y + h, Z0), (X1, y + h, Z1)], [(1, 0, 0)] * 4, c * .9, [0, 1, 2, 0, 2, 3], glow, gloss)
-    m.add([(X0, y + h, Z0), (X0, y + h, Z1), (X1, y + h, Z1), (X1, y + h, Z0)], [(0, 1, 0)] * 4, c, [0, 1, 2, 0, 2, 3], glow, gloss)
 
 
 # ---------------------------------------------------------------------------------------------------------------- lamps
@@ -76,10 +47,6 @@ def poster(m, i, x0, x1, y0, y1, z):
     A, B, C = [('#d8452e', '#f3d9a2', '#2b2f45'), ('#1f4e6b', '#f0b84a', '#f4ead2'), ('#e9c04c', '#b3322c', '#24344a'), ('#2e6b56', '#f4e6c8', '#d8452e'), ('#f1e4c8', '#2b4a78', '#d8452e')][i % 5]; g = .30; face(m, x0, x1, y0, y1, z, A, g); w, h, cx = x1 - x0, y1 - y0, (x0 + x1) / 2
     r = w * .30; n = 12; cy = y0 + h * .58; a = np.linspace(0, 6.283, n + 1)[:-1]; m.add([(cx, cy, z - .006)] + [(cx + math.cos(t) * r, cy + math.sin(t) * r, z - .006) for t in a], [(0, 0, -1)] * (n + 1), rgb(B), [k for j in range(n) for k in (0, 1 + (j + 1) % n, 1 + j)], g)
     for u, v, q in ((.10, .16, .12), (.20, .24, .22), (.86, .93, .10)): face(m, x0 + w * q, x1 - w * q, y0 + h * u, y0 + h * v, z - .006, C, g)
-def turned(m, f, yaw):      # what f draws, turned about the middle
-    k = len(m.V); f(); c, s = math.cos(yaw), math.sin(yaw)
-    for L in (m.V, m.N):
-        for i in range(k, len(L)): x, y, z = L[i]; L[i] = np.array([x * c + z * s, y, z * c - x * s])
 def colonne(far):      # the advertising column
     m = M(4); s = 16 if not far else 8; m.lathe(0, 0, 0, [(.80, 0), (.80, .14), (.74, .2), (.74, .42), (.80, .48), (.68, .56), (.68, 3.0), (.80, 3.08), (.84, 3.3), (.90, 3.36)], s, GREEN); dome(m, 3.36, .84, .62, s, DEEP)
     for i in range(6): turned(m, (lambda: poster(m, (0, 1, 2, 3, 4, 1)[i], -.33, .33, .78, 2.86, -.685)) if not far else (lambda: face(m, -.34, .34, .78, 2.86, -.70, ('#d8452e', '#d9b45a', '#1f4e6b')[i % 3], .3)), i * math.pi / 3)

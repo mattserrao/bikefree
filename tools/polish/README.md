@@ -1,5 +1,8 @@
 # Route polish tools
 
+One route, every check, in one command: `npm run qc:route -- <id>` (`tools/qc/route.py`).
+The order of checks for a route session is in the Project's `claude/route-enhancement-playbook.md`, section 8; the table below says what each tool does.
+
 **Start here (18 Dec 2026): numbers first, photos last.** For one route, in this order, seconds each:
 
 | Command | What it says or does |
