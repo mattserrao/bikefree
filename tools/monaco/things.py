@@ -17,20 +17,9 @@ def pots(far):
     if far: [(m.box(x, 0, 0, .34, .34, .34, '#b8623a'), m.box(x, .34, 0, .44, .32, .44, c)) for x, c in zip((-.75, -.25, .25, .75), C)]; return m
     for i, (x, c) in enumerate(zip((-.75, -.25, .25, .75), C)): z = .12 * (i % 2); m.lathe(x, 0, z, [(.13, 0), (.19, .30), (.21, .31), (.21, .37), (.02, .34)], 9, ['#b8623a', '#a85a36'][i % 2]); mound(m, x, .55, z, .26, 14); flowers(m, x, .55, z, .26, 8, [c, c, tint(c, .9)], .085, low=0)
     return m
-TEAK, HULL, NAVY, GLASSY = '#c79a62', '#fbfaf6', '#22304a', '#26333d'
+from .yachts import hull, motor, TEAK, HULL, NAVY, GLASSY
 
 
-def hull(m, L, B, h, col, z0=0, bow=.34, seg=14, flare=.18, y=0, deck=TEAK, stripe=None):
-    """a boat's body along x (bow at +x), its waterline at y; the deck's outline comes back"""
-    far = seg < 10; T = np.linspace(-1, 1, seg + 1); half = lambda t: B / 2 * (1 - max(0, (t - (1 - 2 * bow)) / (2 * bow)) ** 2.2) * (.94 if t < -.9 else 1); P = [(t * L / 2, half(t)) for t in T]
-    lift = lambda t: h * (1 + .30 * max(0, t) ** 2)
-    for (x0, b0), (x1, b1), t0, t1 in zip(P, P[1:], T, T[1:]):
-        for s in (-1, 1):
-            a, b, c, d = (x0 - (0 if t0 < .9 else L * .03), y - .5, s * b0 * (1 - flare)), (x1 - (0 if t1 < .9 else L * .05), y - .5, s * b1 * (1 - flare)), (x1, y + lift(t1), s * b1), (x0, y + lift(t0), s * b0)
-            m.quad(*((b, a, d, c) if s < 0 else (a, b, c, d)), col, 0, .35)
-            if stripe and not far: k = .30; e = lambda p, q: tuple(np.array(p) * (1 - k) + np.array(q) * k); f = [e(a, d), e(b, c), tuple(np.array(b) * .55 + np.array(c) * .45), tuple(np.array(a) * .55 + np.array(d) * .45)]; f = [(q[0], q[1], q[2] + s * .03) for q in f]; m.quad(*((f[1], f[0], f[3], f[2]) if s < 0 else f), stripe, 0, .35)
-        m.quad((x1, y + lift(t1) - .25, b1 * .97), (x0, y + lift(t0) - .25, b0 * .97), (x0, y + lift(t0) - .25, -b0 * .97), (x1, y + lift(t1) - .25, -b1 * .97), deck) if False else m.quad((x0, y + lift(t0) - .25, b0 * .97), (x1, y + lift(t1) - .25, b1 * .97), (x1, y + lift(t1) - .25, -b1 * .97), (x0, y + lift(t0) - .25, -b0 * .97), deck)
-    b = P[0][1]; m.quad((-L / 2, y - .5, -b * .82), (-L / 2, y - .5, b * .82), (-L / 2, y + h, b), (-L / 2, y + h, -b), col, 0, .3); return P
 def house(m, x0, x1, B, y, h, col, far, slope=1.1, band=(.28, .82), g=.7, z=0):
     """a deck house with raked ends and a dark band of windows"""
     a, b = x0, x1; w = B / 2; lo = [(a, y, -w), (b, y, -w), (b, y, w), (a, y, w)]; hi = [(a + slope * .4, y + h, -w * .94), (b - slope, y + h, -w * .94), (b - slope, y + h, w * .94), (a + slope * .4, y + h, w * .94)]
@@ -40,44 +29,6 @@ def house(m, x0, x1, B, y, h, col, far, slope=1.1, band=(.28, .82), g=.7, z=0):
     m.quad(hi[1], hi[0], hi[3], hi[2], tint(col, .98)); m.box((a + b) / 2 - slope * .2, y + h, 0, b - a, .14, B * 1.06, col)
 
 
-def deckhouse(m, a, b, B, y, h, col, far, aft=.12, rake=.55, p=.68):
-    """one deck of a yacht: round towards the bow, raked glass in separate panes, some lit, a roof that flies out aft over the open deck"""
-    w, L = B / 2, b - a; r = min(L * .42, w * 1.5); n = 3 if far else 6; half = [(a, w), (b - r, w)] + [(b - r + r * math.sin(t), w * math.cos(t) ** .8) for t in np.linspace(0, math.pi / 2, n + 1)[1:]]
-    lo = half + [(x, -z) for x, z in half[-2::-1]]; k = rake * h; hi = [(x - k * max(0, (x - a) / L) ** 2, z * .94) for x, z in lo]; roof = [(x + (0 if x > a + .1 else -L * aft), z * 1.10) for x, z in lo]; at_ = lambda i, u, t: tuple((np.array((lo[i][0], y, lo[i][1])) * (1 - u) + np.array((lo[i + 1][0], y, lo[i + 1][1])) * u) * (1 - t) + (np.array((hi[i][0], y + h, hi[i][1])) * (1 - u) + np.array((hi[i + 1][0], y + h, hi[i + 1][1])) * u) * t)
-    for i in range(len(lo) - 1):
-        q = [at_(i, 0, 0), at_(i, 1, 0), at_(i, 1, 1), at_(i, 0, 1)]; nn = np.cross(np.subtract(q[1], q[0]), np.subtract(q[3], q[0])); nn /= np.linalg.norm(nn) + 1e-9; m.quad(*q, col, 0, .35); long = math.dist(q[0], q[1]); c = max(1, round(long / 2.3)) if not far else max(1, round(long / 6)); e = nn * .05
-        for j in range(c):
-            g = m.R.uniform(.45, .8) if m.R.random() < p else 0; u0, u1 = (j + .05) / c, (j + .95) / c; m.quad(*[tuple(np.array(at_(i, u, t)) + e) for u, t in ((u0, .30), (u1, .30), (u1, .84), (u0, .84))], tint(GLOWW, m.R.uniform(.8, 1.1)) if g else GLASSY, g, .8)
-    m.quad((a, y, -w), (a, y, w), (a, y + h, w * .94), (a, y + h, -w * .94), col, 0, .3); [m.quad((a - .04, y + .1, w * (-.72 + .48 * j + .03)), (a - .04, y + .1, w * (-.24 + .48 * j - .03)), (a - .04, y + h * (.86 if j == 1 else .70), w * (-.24 + .48 * j - .03)), (a - .04, y + h * (.86 if j == 1 else .70), w * (-.72 + .48 * j + .03)), tint(GLOWW, .85) if j != (int(y * 7) % 3) else GLASSY, .42 if j != (int(y * 7) % 3) else 0, .7) for j in range(3)]
-    for j in range(len(roof) - 1):
-        (x0, z0), (x1, z1) = roof[j], roof[j + 1]; m.quad((x0, y + h, z0), (x1, y + h, z1), (x1, y + h + .20, z1), (x0, y + h + .20, z0), HULL, 0, .3)
-    x0, z0 = roof[0]; m.quad((x0, y + h, -z0), (x0, y + h, z0), (x0, y + h + .20, z0), (x0, y + h + .20, -z0), HULL); N_ = len(roof); up = [(x, y + h + .20, z) for x, z in roof]; m.add(up, [(0, 1, 0)] * N_, rgb(HULL), [v for i in range(1, N_ - 1) for v in (0, i, i + 1)] + [v for i in range(1, N_ - 1) for v in (0, i + 1, i)]); dn = [(x, y + h, z) for x, z in roof]; far or m.add(dn, [(0, -1, 0)] * N_, rgb('#e8dcc4'), [v for i in range(1, N_ - 1) for v in (0, i, i + 1)] + [v for i in range(1, N_ - 1) for v in (0, i + 1, i)], .12)
-
-
-def motor(L, B, decks, col=HULL, stripe=None, mast=True, lights=True, line='#2f5f8a'):
-    def f(far):
-        m = V(200 + int(L)); h = L * .062 + .6; P = hull(m, L, B, h, col, seg=6 if far else 16, stripe=stripe); y = h - .2; a, b = -L * .27, L * .22; dh = 2.1 + L * .006
-        for (x0, b0), (x1, b1) in zip(P, P[1:]):      # the painted line at the water, the teak rail over the side
-            for s in (-1, 1):
-                q = [(x0, .08, s * (b0 * .845 + .05)), (x1, .08, s * (b1 * .845 + .05)), (x1, .46, s * (b1 * .895 + .05)), (x0, .46, s * (b0 * .895 + .05))]; m.quad(*(q if s > 0 else (q[1], q[0], q[3], q[2])), line, 0, .3)
-        for k in range(decks): deckhouse(m, a, b, B * (.82 - .075 * k), y, dh, HULL, far, aft=.16 if k < decks - 1 else .06); y += dh + .20; a += L * .045; b -= L * .095
-        if mast:      # the arch with its radar domes, a dark sun deck, loungers
-            x = (a + b) / 2 - L * .02; [m.quad((x - L * .03, y, s * B * .24), (x + L * .012, y, s * B * .24), (x - L * .012, y + 1.7, s * B * .16), (x - L * .04, y + 1.7, s * B * .16), HULL, both=True) for s in (-1, 1)]; m.box(x - L * .026, y + 1.7, 0, L * .032, .22, B * .36, HULL); m.lathe(x - L * .026, y + 1.9, 0, [(.10, 0), (.05, L * .05)], 5, HULL)
-            for s in (-1, 1): m.lathe(x - L * .026, y + 1.9, s * B * .13, [(.18, 0), (.34, .16), (.42, .42), (.34, .72), (.05, .86)], 6 if far else 10, HULL, 0, .3)
-        if not far:
-            for s in (-1, 1):
-                for x in np.linspace(-L * .46, L * .30, max(5, int(L / 3))): m.box(x, h * (1 + .3 * max(0, x / L * 2) ** 2), s * B * .47, .05, .85, .05, STEEL)
-                m.box(-L * .08, h + .82, s * B * .47, L * .76, .05, .05, STEEL)
-            for x in np.linspace(-L * .44, -L * .32, max(2, int(L / 14))): [(m.box(x, h - .2, s * B * .24, 1.7, .30, .7, '#f0e6d2'), m.box(x - .6, h + .05, s * B * .24, .5, .35, .7, '#2f5f8a')) for s in (-1, 1)]
-            m.box(L * .30, h, 0, L * .09, .30, B * .40, '#e8e2d4'); m.box(L * .30, h + .30, 0, L * .07, .10, B * .34, '#2f5f8a'); m.box(-L * .5 - .5, .35, 0, 1.2, .18, B * .72, TEAK); m.box(-L * .5 - .9, .20, 0, .1, .10, B * .6, '#9fe0ff', glow=.8)
-            m.lathe(-L * .49, h, 0, [(.05, 0), (.03, 2.6)], 4, '#d8d8d8'); m.quad((-L * .49, h + 1.5, 0), (-L * .49 - 1.5, h + 1.3, .2), (-L * .49 - 1.5, h + 2.2, .2), (-L * .49, h + 2.4, 0), RED_, both=True); m.quad((-L * .49, h + 1.95, .01), (-L * .49 - 1.5, h + 1.75, .21), (-L * .49 - 1.5, h + 1.3, .21), (-L * .49, h + 1.5, .01), WHITE_, both=True)
-        if lights:      # a string of lamps from bow to mast to stern, for the night
-            top = np.array(((a + b) / 2, y + 1.9 + L * .05, 0)); n = 7 if far else 14
-            for e in (np.array((L * .47, h * 1.3 + .4, 0)), np.array((-L * .48, h + 1.0, 0))):
-                for i in range(1, n): p = e + (top - e) * i / n; p[1] -= math.sin(i / n * math.pi) * L * .02; m.box(p[0], p[1], p[2], .11 if not far else .3, .11 if not far else .3, .11 if not far else .3, '#ffe9bf', glow=1)
-                if not far: W_ = [e + (top - e) * i / 7 - np.array((0, math.sin(i / 7 * math.pi) * L * .02 - .05, 0)) for i in range(8)]; [m.rod(tuple(p), tuple(q), .018, .018, 3, '#5a5f62') for p, q in zip(W_, W_[1:])]
-        return m
-    return f
 for n, L, B, a in (('yb_1', 14, 4.4, dict(decks=1, mast=False, line=RED_)), ('yb_2', 24, 6.2, dict(decks=2)), ('yb_3', 38, 8.2, dict(decks=3, stripe='#c9a45c')), ('yb_4', 38, 8.2, dict(decks=2, col=NAVY, line=RED_)), ('yb_5', 58, 11, dict(decks=4, stripe='#2f5f8a')), ('yb_6', 78, 13.5, dict(decks=4, col='#1f4a44', line='#c9a45c')), ('yb_7', 18, 5, dict(decks=1, stripe=NAVY))):
     thing(n, L, B, 1500 if L < 30 else 3000, glow=[L * .5, '#ffd9a0', .7, 5])(motor(L, B, **a))
 

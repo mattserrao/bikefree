@@ -61,7 +61,7 @@ def box(W, m, sd, seed): plant(f'gd_trough{seed % 3}', off(m, sd * (W.BAR + .16)
 def paint(W):
     """lines at both edges, the grid, crossings, black marks where the wheels brake"""
     H = W.HALF; white = '#dcd8cc'; y = .022; w = lambda a, b, d0, d1, col, **k: W.band('rd', a, b, d0, d1, k.pop('h', y), k.pop('h1', y), col, **k)
-    for sd in (-1, 1): w(2, END - 2, sd * (H - .42), sd * (H - .30), white, step=3.0)
+    # (the lines along both edges: road.py "inlay", in the asphalt itself [monaco 3])
     for i, m in enumerate(np.arange(END - 8, END - 96, -8.0)):      # the grid, two by two
         s = -1 if i % 2 else 1; a, b = (.7, 2.9) if s > 0 else (-2.9, -.7); w(m - .18, m, a, b, white, step=.18); [w(m - 1.7, m - .18, q, q + .14, white, step=1.52) for q in (a, b - .14)]
     for k in range(3):
