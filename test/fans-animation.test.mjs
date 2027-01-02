@@ -124,3 +124,7 @@ test('far off: cards made from the people themselves, and nobody changes all at 
 test('how loud a place is: the finish, a climb, a corner; quiet elsewhere', () => {
   assert.equal(moodAt({ toFinish: 400 }), 1); assert.equal(moodAt({ grade: .08 }), 1); assert.equal(moodAt({ corner: true }), 1); assert.equal(moodAt({ toFinish: 5000, grade: .01 }), 0); let calm = 0; for (let i = 0; i < 1000; i++) if ([DO.clap, DO.calm, DO.wave, DO.film].includes(pickQuiet(i / 1000))) calm++; assert.ok(calm > 700);
 });
+test('the far figures of every kind and country fit their table (fans.js FAR_T)', async () => {
+  const T = +/FAR_T = (\d+)/.exec(readFileSync(new URL('../js/engine/fans.js', import.meta.url), 'utf8'))[1], most = (g) => g.index.count / 3; for (const c of [false, 'mild', true]) for (let k = 0; k < KINDS; k++) assert.ok(most(folkGeo(k, 2, c)) <= T, `${k} ${c}: ${most(folkGeo(k, 2, c))}`);
+  for (const c of ['Vietnam', 'Peru', 'Morocco', 'Austria', 'Pakistan', 'Mexico', 'Spain', 'Belgium', 'Kenya', 'Norway', 'United States', 'Kyrgyzstan', 'Japan', 'France', 'Italy', 'Brazil']) for (const o of localOf(c)?.list || []) for (const w of [false, 'mild']) { const n = most(folkGeo(LOCALS, 2, w, o)); assert.ok(n <= T, `${c} ${JSON.stringify(o)}: ${n}`); }
+});

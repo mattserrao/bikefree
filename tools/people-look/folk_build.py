@@ -65,7 +65,7 @@ def slim(v, arm):
     """Sleeves kept near the arm: a wide cuff or a flap does not stand off it when he lifts it."""
     s = np.where(v[:, 0] < 0, -1, 1); q = np.stack([v[:, 0] - s * AXM, v[:, 2]], 1); r = np.linalg.norm(q, axis=1); m = np.interp(v[:, 1], [.80, .88, 1.0, 1.10, 1.20, 1.30, 1.36], [.05, .044, .052, .058, .064, .074, .2]); k = np.where(arm & (r > m * .85), (m * .85 + .15 * m * np.tanh((r - m * .85) / (.15 * m + 1e-9))) / np.maximum(r, 1e-6), 1); o = v.copy(); o[:, 0] = s * AXM + q[:, 0] * k; o[:, 2] = q[:, 1] * k; return o
 
-NEAR, MID, FAR = dict(skin=620, hair=460, beard=130, specs=150, body=1500), dict(skin=170, hair=120, beard=34, specs=0, body=360), dict(skin=26, hair=20, beard=6, specs=0, body=70)
+NEAR, MID, FAR = dict(skin=620, hair=460, beard=130, specs=150, body=1500), dict(skin=170, hair=120, beard=34, specs=0, body=360), dict(skin=26, hair=20, beard=6, specs=0, body=64)
 def build(rb, npz):
     import copy, folk_head as FH, gear as Q, helmet as HM
     rows = -(-len(FOLK) // COLS); sheet = np.full((rows * CELL, COLS * CELL), 128, np.uint8); H = {}; A = {k: [] for k in ('pos', 'nrm', 'uv', 'kind')}; I = []; nv = ni = 0; views = []; C = FH.O
@@ -73,13 +73,14 @@ def build(rb, npz):
     def put(pos, nrm, uv, r, q, along, shade, f, a0):
         nonlocal nv, ni
         k = len(pos); g = lambda x: np.full(k, x) if np.isscalar(x) else x; A['pos'].append(np.round(pos * 8000).astype(np.int16)); A['nrm'].append(np.concatenate([np.round(nrm * 127), np.zeros((k, 1))], 1).astype(np.int8)); A['uv'].append(np.full((k, 2), 65535, np.uint16) if uv is None else np.round(uv * 65535).astype(np.uint16)); A['kind'].append(np.stack([g(r), g(q) + 8, np.round(g(along) * 255), np.round(g(shade) * 255)], 1).astype(np.uint8)); I.append((f + nv - a0).astype(np.uint16)); nv += k; ni += f.size; return len(f)
-    def sunhat():
+    def sunhat(n1=(28, 7), n2=(28, 2)):
         rx, tp, zf, zb = hh['half'] + .006, hh['top'] + .012, hh['front'] + .008, hh['back'] + .006
         def f1(a, t): al = a * 2 * np.pi; cc, ss = np.cos(al), np.sin(al); ph = t * np.pi / 2; sn, cs = np.sin(ph) ** .7, np.cos(ph) ** .9; zz = np.where(cc > 0, zf, zb); return np.stack([rx * ss * sn, .042 + (tp - .042) * cs, zz * cc * sn], 1)
         def f2(a, t): al = a * 2 * np.pi; cc, ss = np.cos(al), np.sin(al); zz = np.where(cc > 0, zf, zb); r = t * .066; return np.stack([(rx + r) * ss, .044 - .020 * t ** 1.5 + .010 * ss ** 2 * t, (zz + r) * cc], 1)
-        va, fa, _ = HM.grid(f1, 28, 7); vb, fb, _ = HM.grid(f2, 28, 2); fb = fb if normals(vb, fb)[:, 1].mean() > 0 else fb[:, ::-1]; vb, fb = Q.both(vb, fb, .004); return [dict(v=va, f=Q.outward(va, fa)), dict(v=vb, f=fb)]
+        va, fa, _ = HM.grid(f1, *n1); vb, fb, _ = HM.grid(f2, *n2); fb = fb if normals(vb, fb)[:, 1].mean() > 0 else fb[:, ::-1]; vb, fb = Q.both(vb, fb, .004); return [dict(v=va, f=Q.outward(va, fa)), dict(v=vb, f=fb)]
     def wool(sg, rn):
         rx, tp, zf, zb = hh['half'] + .007, hh['top'] + .020, hh['front'] + .008, hh['back'] + .005; pr = [(.86, .036), (1.05, .030), (1.08, .046), (1.02, .060)] + [(np.cos(t) ** .62, .060 + (tp - .060) * np.sin(t)) for t in np.linspace(.12, 1.5, rn)] + [(.20, tp + .001), (.29, tp + .010), (.29, tp + .026), (.16, tp + .038), (.01, tp + .041)]
+        if rn < 3: pr = [(1.04, .032), (1.02, .060), (.72, .110), (.01, tp + .01)]
         def f(a, t): al = a * 2 * np.pi; cc, ss = np.cos(al), np.sin(al); i = np.round(t * (len(pr) - 1)).astype(int); k, y = np.array(pr)[i].T; low = -.030 * S(.3, -1, cc) * (i < 4); return np.stack([rx * ss * k, y + low, np.where(cc > 0, zf, zb) * cc * k], 1)
         va, fa, _ = HM.grid(f, sg, len(pr) - 1); return dict(v=va, f=Q.outward(va, fa))
     for i, (key, name, o) in enumerate(FOLK):
@@ -95,8 +96,8 @@ def build(rb, npz):
         P = {k: tidy(dict(v=x[0], f=x[1], c_uv=np.zeros((len(x[1]), 3, 2)))) for k, x in FH.head(HEADS[key]).items()}
         if o.get('specs'): q = specs(); P['specs'] = dict(v=q[0], f=q[1], c_uv=np.zeros((len(q[1]), 3, 2)))
         extra = []
-        if key == 'cap': G = Q.cap(hh)['cap']; extra = [(11, p, (260, 54, 22)) for p in G[:1]] + [(11, G[2], (60, 16, 8)), (11, G[1], (60, 10, 4))] + [(12, p, (90, 20, 8) if n == 0 else (60, 0, 0)) for n, p in enumerate(Q.glasses(hh)['glasses-shield'][:2])]
-        if key == 'hat': extra = [(11, p, q) for p, q in zip(sunhat(), ((230, 80, 20), (200, 70, 22)))]
+        if key == 'cap': G = Q.cap(hh)['cap']; far1 = sunhat((9, 3), (9, 1))[0]; extra = [(11, G[0], (260, 54, 0)), (11, [None, None, far1], (0, 0, 9999)), (11, G[2], (60, 16, 0)), (11, G[1], (60, 10, 0))] + [(12, p, (90, 20, 0) if n == 0 else (60, 0, 0)) for n, p in enumerate(Q.glasses(hh)['glasses-shield'][:2])]
+        if key == 'hat': extra = [(11, [a, a, b], (q[0], q[1], 9999)) for a, b, q in zip(sunhat(), sunhat((9, 3), (9, 1)), ((230, 80), (200, 70)))]
         extra += [(13, [wool(20, 5), wool(11, 3), wool(6, 2)], (9999,) * 3)]
         slv, hem = 1.215, .50; tot = []; M0 = dict(v=raw.v, f=raw.f, c_uv=uv + np.stack([2. * b.mat, 0 * b.mat], 1)[:, None], a_s=v, a_W=raw.w, a_w=five, a_o=occlusion(v, b.normals(v), raw.f, 24, .35)[:, None])
         for Lv, num in enumerate((NEAR, MID, FAR)):
