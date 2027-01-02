@@ -43,7 +43,7 @@ def helmet(head, gap=.007, thick=.019):
 def glasses(eye, half, nose):
     """One wrapped lens with a frame along its top, and arms back to the ears. eye: between the eyes, at the front of the face; half: the head's half width at the temples."""
     def lens(u, t):      # u −1 … 1 across, t 0 top … 1 foot
-        x = u * (half + .004); z = eye[2] + .017 - .060 * np.abs(u) ** 2.3; h = .0235 * (1 - .42 * np.abs(u) ** 3.5); notch = .0135 * np.exp(-(u / .15) ** 2); y = eye[1] + .0200 - .004 * np.abs(u) ** 2 - t * (h * 1.62 - notch); return np.stack([x, y, z - .004 * (t - .4) ** 2 * 4 - .003 * t], 1)
+        x = u * (half + .004); z = eye[2] + .017 - .060 * np.abs(u) ** 2.3; h = .0235 * (nose or 1) * (1 - .42 * np.abs(u) ** 3.5); notch = .0135 * np.exp(-(u / .15) ** 2); y = eye[1] + .0200 * (nose or 1) - .004 * np.abs(u) ** 2 - t * (h * 1.62 - notch); return np.stack([x, y, z - .004 * (t - .4) ** 2 * 4 - .003 * t], 1)
     p, f, q = grid(lambda a, t: lens(a * 2 - 1, t), 40, 8, False); L = dict(v=p, f=f[:, ::-1] if normals(p, f)[len(p) // 2][2] < 0 else f); parts = [('lens', L)]
     def tube(c, rx, ry, seg=8):
         c = np.array(c); tg = unit(np.gradient(c, axis=0)); up = np.array([0, 1., 0]); sd = unit(np.cross(tg, up)); u2 = np.cross(sd, tg); a = np.linspace(0, 2 * np.pi, seg, endpoint=False); v = (c[:, None] + sd[:, None] * (np.cos(a) * rx)[None, :, None] + u2[:, None] * (np.sin(a) * ry)[None, :, None]).reshape(-1, 3); ff = []

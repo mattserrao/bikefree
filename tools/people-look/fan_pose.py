@@ -28,7 +28,7 @@ class Poser:
         for i, n in enumerate(('Spine', 'Spine1', 'Spine2')): P[B + n] = P[par] + R[par] @ (J[B + n] - J[par]); R[B + n] = R[par] @ Ry(q.get('yaw', 0) / 3) @ Rz(q.get('roll', 0) / 3) @ Rx(q.get('pitch', 0) / 3); par = B + n
         hp, hyw, hr = q.get('head', (0, 0, 0))
         for n, f in (('Neck', .4), ('Head', .6)): P[B + n] = P[par] + R[par] @ (J[B + n] - J[par]); R[B + n] = R[par] @ Ry(hyw * f) @ Rz(hr * f) @ Rx(hp * f); par = B + n
-        j = B + 'MJaw'; P[j] = P[B + 'Head'] + R[B + 'Head'] @ (J[j] - J[B + 'Head']); R[j] = R[B + 'Head'] @ Rx(q.get('jaw', .05)); T2 = B + 'Spine2'; body = R[T2]
+        j = B + 'MJaw'; P[j] = P[B + 'Head'] + R[B + 'Head'] @ (J[j] - J[B + 'Head']); R[j] = R[B + 'Head'] @ Rx(q.get('jaw', .05) * .62); T2 = B + 'Spine2'; body = R[T2]
         for sd, sg in (('L', 1), ('R', -1)):
             a = q[sd]; c, u, e, w = (f'{B}{sd} {n}' for n in ('Clavicle', 'UpperArm', 'Forearm', 'Hand')); frm = Ry(hy + q.get('yaw', 0) * .7); base = np.array([0, 0, 0]) if a.get('world') else P[B + 'Pelvis'] * [1, 0, 1]; tgt = base + (frm @ (np.array(a['at']) * k))
             P[c] = P[T2] + body @ (J[c] - J[T2]); sh0 = P[c] + body @ (J[u] - J[c]); up = S(-.15, .75, (tgt[1] - sh0[1]) / (.55 * k)); fw = S(.1, .5, np.dot(tgt - sh0, frm[:, 2]) / k); R[c] = body @ Rz(sg * .55 * up) @ Ry(-sg * .28 * fw); P[u] = P[c] + R[c] @ (J[u] - J[c]); l1, l2 = np.linalg.norm(J[e] - J[u]), np.linalg.norm(J[w] - J[e]); el, wr = ik(P[u], tgt, l1, l2, frm @ np.array(a['pole'], float)); P[e], P[w] = el, wr

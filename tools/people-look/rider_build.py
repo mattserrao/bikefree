@@ -8,6 +8,8 @@ import helmet as H, quick
 Image.MAX_IMAGE_PIXELS = None
 SW = {'shell': (.445, .88), 'accent': (.475, .88), 'liner': (.505, .88), 'strap': (.535, .88), 'lens': (.445, .93), 'frame': (.475, .93)}      # flat patches, in the body sheet's own 0–1 (an empty corner of it)
 
+SWB = {k: (1.95, .04 + .055 * i) for i, k in enumerate(SW)}      # (method B's sheet keeps a strip on its right for them)
+
 class Place:
     """Where on the body a point lies (standing): the lines the clothes end on."""
     def __init__(s, b): s.j = b.j; s.P, s.N = b.j[B + 'Pelvis'], b.j[B + 'Neck'] + np.array([0, .028, .030]); s.H = s.N[1] - s.P[1]
@@ -15,7 +17,7 @@ class Place:
     def arm(s, p):      # how far down the upper arm (0 shoulder, 1 elbow, on to 2 at the wrist); −1 off it
         o = np.full(len(p), -1.)
         for q, sg in (('L', 1), ('R', -1)):
-            t, r, _ = s.limb(p, 'UpperArm', 'Forearm', q); m = (p[:, 0] * sg > 0) & (r < .14) & (t > -.3); o = np.where(m, np.minimum(t, 1), o); t2, r2, _ = s.limb(p, 'Forearm', 'Hand', q); m = (p[:, 0] * sg > 0) & (t2 > .0) & (r2 < .16) & (t > .8); o = np.where(m, 1 + t2, o)
+            t, r, _ = s.limb(p, 'UpperArm', 'Forearm', q); m = (p[:, 0] * sg > 0) & (r < .14 - .060 * S(.15, .45, t)) & (t > -.3); o = np.where(m, np.minimum(t, 1), o); t2, r2, _ = s.limb(p, 'Forearm', 'Hand', q); m = (p[:, 0] * sg > 0) & (t2 > .0) & (r2 < .075 + .07 * (t2 > .9)) & (t > .8); o = np.where(m, 1 + t2, o)
         return o
     def leg(s, p):
         o = np.full(len(p), -1.)
@@ -40,8 +42,10 @@ def folds(p, pl):
     line += (np.abs(arm - .69) < .012) * seam(arm - .69, .004); return h, line
 
 def build(kind, src, skinTex, out, W=4096, house=1):
+    global SW
+    if kind == 'b': SW = SWB
     Hh = W // 2; b = Body(src); neck(b); proportion(b, (RIG['thigh'], RIG['shin']), (RIG['upperArm'], RIG['forearm']), spine=.95); V, _, R, P = seat(b); V = throat(b, V, R); weights = rig_weights(b); pl = Place(b); p0 = b.v
-    uv = b.uv.copy(); uv[..., 1] = 1 - uv[..., 1]; uv = np.clip(uv, .0005, .9995); uv[..., 0] = uv[..., 0] * .5 + .5 * b.mat[:, None]
+    uv = b.uv.copy(); uv[..., 1] = 1 - uv[..., 1]; uv = np.clip(uv, .0005, .9995); uv[..., 0] = uv[..., 0] * .5 + .5 * b.mat[:, None] if kind == 'a' else uv[..., 0]
     M = dict(v=V, f=b.f, c_uv=uv, a_p=p0, a_w=weights, a_part=np.full((len(V), 1), 4.))
     SL, LG = .74, .80; fs = lambda m: SL - pl.arm(m['a_p']); fl = lambda m: LG - pl.leg(m['a_p']); fc = lambda m: pl.collar(m['a_p'])
     c = cut(M, fs(M)); c = cut(c, fl(c)); c = cut(c, fc(c))
@@ -67,7 +71,7 @@ def build(kind, src, skinTex, out, W=4096, house=1):
     hv = ((head['v'] - Ph) @ Rh + J - C) @ tilt; r0 = np.hypot(np.hypot(hv[:, 0] / (K['rx'] - .018), hv[:, 2] / np.where(hv[:, 2] > 0, K['zf'] - .018, K['zb'] - .018)), hv[:, 1] / (K['ry'] - .018)); hide = (hv[:, 1] > .045 + .02 * (hv[:, 2] > 0)) & (head['a_w'][:, I['head']] > .9); body[1] = cut(head, np.where(hide, -1., 1.))
     body[1] = decimate(body[1], 7600); arms = decimate(arms, 5600); wr = lambda m: 1.985 - pl.arm(m['a_p']); fore, hand = cut(arms, wr(arms)), cut(arms, wr(arms) - .02, -1); hand['a_part'] = np.where(hand['a_p'][:, :1] < 0, 9., 10.); body[2] = join([fore, hand])      # (the hands by themselves: 9 the right, 10 the left, left out while an emote draws its own)
     # ---- the sheet
-    R0 = raster(uv, W, Hh); tid = R0[0]; on = tid >= 0; pos = texels(R0, p0.astype(np.float32), b.f); print('painting', pos.shape); q = pos[on]; col, nrm = skinTex(W, Hh, dict(pos=pos, on=on, mat=np.where(on, b.mat[np.maximum(tid, 0)], 0), body=b, place=pl))
+    R0 = raster(uv, W, Hh); tid = R0[0]; on = tid >= 0; pos = texels(R0, p0.astype(np.float32), b.f); print('painting', pos.shape); q = pos[on]; col, nrm = skinTex(W, Hh, dict(pos=pos, on=on, mat=np.where(on, b.mat[np.maximum(tid, 0)], 0), body=b, place=pl, raster=R0))
     arm, leg, cf = pl.arm(q), pl.leg(q), pl.collar(q); c0 = col[on]; A0, L0 = np.median(c0[(arm > .9) & (arm < 1.9)], 0), np.median(c0[(leg > .7) & (leg < 1.9)], 0); lw = S(.05, .3, leg)[:, None]; col[on] = c0 * (1 - lw) + np.clip(c0 * (A0 / L0) * .97, 0, 1) * lw; isCloth = (arm < SL + .01) & (leg < LG + .01) & (cf > -.002); top = pl.hemline(q); jersey = isCloth & (q[:, 1] > top); shorts = isCloth & ~jersey; h, line = folds(q, pl); m3 = np.zeros((*on.shape, 3), np.float32); k = np.zeros((len(q), 3), np.float32)
     ax = np.abs(q[:, 0]); back = S(.03, -.03, q[:, 2]); side = (np.abs(np.arctan2(q[:, 2] - .012, ax - .035)) < .50 - .22 * S(pl.P[1] + .05, pl.N[1] - .16, q[:, 1])) & (arm < .05) & (q[:, 1] < pl.N[1] - .15); panel = jersey & (side | (arm > .69) | (cf < .017)); k[jersey, 0] = 1; k[panel] = [0, 1, 0]; k[shorts] = [0, 0, 1]
     sock = leg > 1.40; k[sock] = [1, 0, 1]; fing = np.zeros(len(q)); hj = [b.j[f'{B}{s} Hand'] for s in 'LR']; hd = [unit(b.j[f'{B}{s} Finger2'] - j) for s, j in zip('LR', hj)]
@@ -82,7 +86,7 @@ def build(kind, src, skinTex, out, W=4096, house=1):
     tx = ((-q[:, 0] / wd + .5) * tw); ty = ((cy - q[:, 1]) / (wd * th / tw) + .5) * th; okk = jersey & (q[:, 2] < -.02) & (tx > 1) & (tx < tw - 2) & (ty > 1) & (ty < th - 2); a = np.zeros(len(q), np.float32); a[okk] = T[ty[okk].astype(int), tx[okk].astype(int)]; a *= house; C3 = col[on]; col[on] = C3 * (1 - a[:, None]) + .93 * a[:, None] * (C3 / .74); k = m3[on]; m3[on] = k * (1 - a[:, None])
     col = bleed(col, on, 14); m3 = bleed(m3, on, 14); nrm = bleed(nrm, on, 14)
     for zone, c3, mk in (('shell', (.93,) * 3, (1, 0, 0)), ('accent', (.93,) * 3, (0, 1, 0)), ('liner', (.035, .037, .042), (0, 0, 0)), ('strap', (.05, .05, .055), (0, 0, 0)), ('lens', (.05, .06, .08), (0, 0, 0)), ('frame', (.06, .06, .065), (0, 0, 0))):
-        u, v = SW[zone]; r = int(.0125 * W * .5); y, x = int(v * Hh), int(u * W / 2); col[y - r:y + r, x - r:x + r] = c3; m3[y - r:y + r, x - r:x + r] = mk; nrm[y - r:y + r, x - r:x + r] = [0, 0, 1]
+        u, v = SW[zone]; r = int((.0125 if kind == 'a' else .0100) * W * .5); y, x = int(v * Hh), int(u * W / 2); col[y - r:y + r, x - r:x + r] = c3; m3[y - r:y + r, x - r:x + r] = mk; nrm[y - r:y + r, x - r:x + r] = [0, 0, 1]
     d = os.path.join(ROOT, 'models', 'look'); os.makedirs(d, exist_ok=True); im = lambda a: Image.fromarray((np.clip(a, 0, 1) * 255 + .5).astype(np.uint8)); im(col).save(f'{d}/{out}-color.webp', quality=86, method=6); im(nrm * .5 + .5).save(f'{d}/{out}-normal.webp', quality=82, method=6); im(m3).resize((W // 2, Hh // 2), Image.BILINEAR).save(f'{d}/{out}-mask.webp', quality=92, method=6)
     # ---- the mesh
     A = join(body + hel + gl); nb = join(body); nn = normals(A['v'], A['f']); occ = occlusion(A['v'], nn, A['f'], 32, .45); part = A['a_part'][:, 0]
