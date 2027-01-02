@@ -206,9 +206,7 @@ for i in range(3): thing(f'gd_fall{i}', reach=700)(fall(480 + i))
 @thing('gd_fountain', reach=700, glow=[14, '#cfe6ff', .6, 1.4])
 def fountain(far):
     m = V(425); n = 14 if far else 32; m.lathe(0, 0, 0, [(6.4, 0), (6.4, .7), (5.8, .7), (5.8, .5)], n, STONE); m.lathe(0, .52, 0, [(5.8, 0), (.05, .02)], n, '#7fb6c4', .12, .8); m.lathe(0, .4, 0, [(.9, 0), (.6, .8), (.4, 1.6), (1.9, 2.1), (1.9, 2.3), (.05, 2.2)], n // 2, STONE)
-    for k, (r, h, q) in enumerate(((.2, 3.4, 1), (3.6, 1.7, 10))):
-        for i in range(q): a = i / q * 6.283; x, z = (math.cos(a) * r, math.sin(a) * r) if q > 1 else (0, 0); m.lathe(x, .5 + (1.7 if q == 1 else 0), z, [(.10, 0), (.16, h * .5), (.10, h * .85), (.22, h), (.02, h + .1)], 5, '#eef6fa', .22, .3)
-    return m
+    return m      # (its water moves: life.py fountainJets)
 
 
 # ---- race week
@@ -282,14 +280,34 @@ def light(far): m = V(460); m.lathe(0, 0, 0, [(2.0, 0), (1.5, 1), (1.15, 8.6), (
 def buoy(far): m = V(461); m.lathe(0, -.3, 0, [(.7, 0), (.9, .4), (.5, .9), (.1, 2.4)], 8, '#e2702a'); m.ball(0, 2.2, 0, .14, '#ffe0a0', 5, 1); return m
 @thing('hb_pontoon', reach=900)
 def pontoon(far): m = V(462); m.box(0, .15, 0, 12, .45, 2.2, '#b7a284'); m.box(0, .6, 0, 12, .04, 2.1, '#c4b092'); [m.lathe(x, -2, 1.2, [(.13, 0), (.13, 4.2)], 5, '#d9dcdd') for x in (-4, 4)]; far or [m.box(x, .6, .9, .25, .9, .25, WHITE_, glow=.2) for x in (-5, 0, 5)]; return m
-@thing('hb_pool', reach=900, glow=[20, '#9fe0ff', .5, .5])
+POOL_DECK, POOL_W = 1.62, 1.46      # how high the pool's deck and its water stand over the road: over the barrier the rider sees the water
+TOWERS = ((-15, 10.0), (-5, 7.0), (14, 8.5))      # the diving towers: along the pool, how high their platforms over the road
+@thing('hb_pool', reach=1300, glow=[24, '#9fe0ff', .7, 2.2])
 def pool(far):
-    """the swimming pool beside the road, its lanes and diving tower"""
-    m = V(463); L_, B_ = 50, 21; m.box(0, 0, 0, L_ + 16, .22, B_ + 12, '#e9e3d6'); m.quad((L_ / 2, .26, -B_ / 2), (-L_ / 2, .26, -B_ / 2), (-L_ / 2, .26, B_ / 2), (L_ / 2, .26, B_ / 2), '#35b2d6', .22, .8)
-    for i in range(1, 8): m.box(0, .27, -B_ / 2 + B_ * i / 8, L_, .05, .14, ['#f7f5f0', '#c8202c'][i % 2])
-    for a, b, w, d in ((0, -B_ / 2 - .3, L_ + 1.2, .6), (0, B_ / 2 + .3, L_ + 1.2, .6), (L_ / 2 + .3, 0, .6, B_), (-L_ / 2 - .3, 0, .6, B_)): m.box(a, .22, b, w, .14, d, WHITE_)
-    m.box(-L_ / 2 - 3.4, 0, 0, 1.2, 7.6, 2.4, WHITE_); [m.box(-L_ / 2 - 1.6, y, z, 5, .25, 1.6, WHITE_) for y, z in ((3, -1.4), (5, 1.4), (7.5, 0))]
-    if not far: [(m.box(x, .22, z, .7, .35, 1.8, '#f7f5f0'), m.lathe(x + 1.1, .22, z, [(.03, 0), (.03, 2.1)], 4, '#d8d8d8'), m.lathe(x + 1.1, 2.1, z, [(1.2, 0), (.05, .5)], 8, [RED_, WHITE_][i % 2])) for i, x in enumerate(np.linspace(-20, 24, 12)) for z in (B_ / 2 + 3.4,)]
+    """the swimming pool on its raised deck beside the road: a tiled wall, water with lanes, diving towers on its far side, deck chairs and parasols"""
+    from . import art
+    m = V(463); L_, B_ = 50, 21; D_, W_ = POOL_DECK, POOL_W; X, Z = L_ / 2 + 7, B_ / 2
+    for a, b, w, d in ((0, -Z - 3, 2 * X, 6), (0, Z + 4, 2 * X, 8), (L_ / 2 + 3.5, 0, 7, B_), (-L_ / 2 - 3.5, 0, 7, B_)): m.box(a, -.6, b, w, D_ + .6, d, '#ece2cc')
+    m.quad((L_ / 2, W_, -Z), (-L_ / 2, W_, -Z), (-L_ / 2, W_, Z), (L_ / 2, W_, Z), '#2fb4d8', .30, .8)
+    for i in range(1, 8): m.box(0, W_ + .01, -Z + B_ * i / 8, L_, .07, .18, ['#f7f5f0', '#c8202c'][i % 2])
+    for a, b, w, d in ((0, -Z - .35, L_ + 1.4, .7), (0, Z + .35, L_ + 1.4, .7), (L_ / 2 + .35, 0, .7, B_), (-L_ / 2 - .35, 0, .7, B_)): m.box(a, D_, b, w, .07, d, WHITE_)
+    z = -Z - 6.03; S_ = [(art.box(0, 0, 2 * X, 1.5), '#1f7f9c'), *[(art.wave(2 * X, 1.05 - .28 * j, .07, 20), c) for j, c in enumerate(('#2c9fb4', '#55bcc4', '#d9eef0'))], *[s for q in range(14) for s in art.boat(2.4 + 4.5 * q, 1.0, .42, '#f7f5f0', '#c8202c')[:3] if q % 3 == 0]]; board(m, S_, 2 * X, 1.5, X, .08, z, step=20); m.box(0, D_ - .05, z + .1, 2 * X + .3, .14, .5, WHITE_)
+    for x, h in TOWERS:      # a slim white tower with a stair, its platform out over the water
+        zz = Z + 2.6
+        for s in (-1, 1): m.box(x + s * 1.1, D_, zz + 1.2, .5, h - D_, .5, WHITE_)
+        m.box(x, h - .3, zz - 1.9, 2.5, .3, 6.8, WHITE_); m.box(x, h, zz - 1.9, 2.1, .05, 6.7, '#2fa6b8'); [m.box(x + s * 1.2, h + .5 * k, zz - .6, .07, .07, 4.2, RED_) for s in (-1, 1) for k in (1, 2)]
+        for i in range(0 if far else int((h - D_) / .42)): m.box(x, D_ + .42 * i, zz + 1.7 + (.55 if i % 2 else 0), 1.7, .07, .5, '#c9d2d6')
+        m.box(x, h - 1.4, zz + 1.5, 2.4, .9, .12, RED_)
+    if not far:
+        for i, x in enumerate(np.linspace(-26, 26, 14)): m.box(x, D_, -Z - 3.6, .75, .35, 1.9, '#f7f5f0'); m.box(x, D_ + .3, -Z - 2.9, .75, .5, .2, ['#2fa6b8', RED_][i % 2]); i % 2 or (m.lathe(x + 1.2, D_, -Z - 3.2, [(.04, 0), (.04, 2.3)], 4, '#d8d8d8'), m.lathe(x + 1.2, D_ + 2.2, -Z - 3.2, [(1.35, 0), (.05, .55)], 10, [RED_, WHITE_][i // 2 % 2]))
+    else: [m.lathe(x + 1.2, D_ + 2.2, -Z - 3.2, [(1.35, 0), (.05, .55)], 6, [RED_, WHITE_][i % 2]) for i, x in enumerate(np.linspace(-26, 26, 14)[::2])]
+    return m
+@thing('hb_mole', reach=1500, glow=[16, '#ffd9a0', .7, 3])
+def mole(far):
+    """a stone mole that runs out along -z from the quay, 66 m, steps and lamps on it"""
+    m = V(464); m.quad((-3.4, -2, 0), (-3.4, -2, -66), (-2.8, 1.9, -66), (-2.8, 1.9, 0), '#c4b698', 0, .05); m.quad((3.4, -2, -66), (3.4, -2, 0), (2.8, 1.9, 0), (2.8, 1.9, -66), '#c4b698', 0, .05); m.quad((2.8, 1.9, 0), (-2.8, 1.9, 0), (-2.8, 1.9, -66), (2.8, 1.9, -66), '#ddd0b4', 0, .16); m.lathe(0, -2, -66, [(5.6, 0), (5.0, 3.9), (4.9, 4.1), (.1, 4.1)], 9 if far else 18, '#d3c5a4')
+    for s in (-1, 1): m.box(s * 2.75, 1.9, -33, .45, .34, 66, '#eadfc6')
+    for i, z in enumerate(np.arange(-5, -62, -9.5)): m.lathe((-1) ** i * 2.2, 1.9, z, [(.08, 0), (.05, 3.0)], 5, '#2f4a42'); m.lathe((-1) ** i * 2.2, 4.9, z, [(.10, 0), (.24, .15), (.24, .55), (.04, .7)], 6, '#ffe0a8', .95)
     return m
 
 

@@ -9277,73 +9277,6 @@
    "easeM": 36
   }
  ],
-"monaco": [
- {
-  "name": "The Casino",
-  "fromM": 728,
-  "toM": 874,
-  "lat": 43.739963,
-  "lon": 7.426495,
-  "topM": 70,
-  "maxDeg": 40,
-  "backM": 5,
-  "liftM": 2.2,
-  "wideDeg": 4,
-  "easeM": 42
- },
- {
-  "name": "The harbour from the tunnel",
-  "fromM": 1936,
-  "toM": 2054,
-  "lat": 43.734434,
-  "lon": 7.424254,
-  "topM": 12,
-  "maxDeg": 20,
-  "backM": 7,
-  "liftM": 6.2,
-  "wideDeg": 4,
-  "easeM": 42
- },
- {
-  "name": "The harbour at Tabac",
-  "fromM": 2236,
-  "toM": 2330,
-  "lat": 43.734164,
-  "lon": 7.42214,
-  "topM": 10,
-  "maxDeg": 34,
-  "backM": 9,
-  "liftM": 6.2,
-  "wideDeg": 4,
-  "easeM": 42
- },
- {
-  "name": "The palace on the Rock",
-  "fromM": 2385,
-  "toM": 2490,
-  "lat": 43.731739,
-  "lon": 7.420698,
-  "topM": 82,
-  "maxDeg": 24,
-  "backM": 6,
-  "liftM": 4.5,
-  "wideDeg": 4,
-  "easeM": 42
- },
- {
-  "name": "The harbour",
-  "fromM": 2790,
-  "toM": 2860,
-  "lat": 43.734164,
-  "lon": 7.425746,
-  "topM": 14,
-  "maxDeg": 40,
-  "backM": 5,
-  "liftM": 2.6,
-  "wideDeg": 4,
-  "easeM": 42
- }
-],
 "lasvegas": [
  {
   "name": "The lantern from Backstage",
@@ -9626,6 +9559,74 @@
   "backM": 1.6,
   "wideDeg": -15,
   "easeM": 120
+ }
+],
+"monaco": [
+ {
+  "name": "The Casino",
+  "fromM": 728,
+  "toM": 874,
+  "lat": 43.739963,
+  "lon": 7.426495,
+  "topM": 70,
+  "maxDeg": 40,
+  "backM": 5,
+  "liftM": 2.2,
+  "wideDeg": 4,
+  "easeM": 42
+ },
+ {
+  "name": "The harbour from the tunnel",
+  "fromM": 1936,
+  "toM": 2054,
+  "lat": 43.734434,
+  "lon": 7.424254,
+  "topM": 12,
+  "maxDeg": 20,
+  "backM": 7,
+  "liftM": 6.2,
+  "wideDeg": 4,
+  "easeM": 42
+ },
+ {
+  "name": "The harbour at Tabac",
+  "fromM": 2236,
+  "toM": 2330,
+  "lat": 43.734164,
+  "lon": 7.42214,
+  "topM": 10,
+  "maxDeg": 34,
+  "backM": 9,
+  "liftM": 6.2,
+  "wideDeg": 4,
+  "easeM": 42
+ },
+ {
+  "name": "The palace on the Rock",
+  "fromM": 2385,
+  "toM": 2492,
+  "lat": 43.731793,
+  "lon": 7.421046,
+  "topM": 112,
+  "maxDeg": 12,
+  "backM": 7,
+  "liftM": 4.2,
+  "wideDeg": -9,
+  "easeM": 42
+ },
+ {
+  "name": "The divers",
+  "fromM": 2536,
+  "toM": 2612,
+  "lat": 43.734623,
+  "lon": 7.421794,
+  "topM": 15,
+  "maxDeg": 34,
+  "backM": 6,
+  "liftM": 3.4,
+  "wideDeg": 4,
+  "easeM": 42,
+  "downDeg": 3
  }
 ]
 }

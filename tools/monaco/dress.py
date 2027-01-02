@@ -99,6 +99,18 @@ def slopes(W):
     print('  slopes and rounds', n)
 
 
+def courts(W):
+    """pale slabs over the dark ground before the chapel and under the Rock"""
+    n = 0; s = 2.5
+    for A in (rd.strip(DEVOTE - 40, DEVOTE + 34, -46, -6.9), rd.strip(2868, 3030, -48, -6.9).difference(land.ROCK.buffer(-2))):
+        A = A.difference(ROAD.buffer(6.9)).difference(land.SEA.buffer(1)); x0, y0, x1, y1 = A.bounds
+        for x in np.arange(x0, x1, s):
+            for y in np.arange(y0, y1, s):
+                if not A.contains(Point(x + s / 2, y + s / 2)): continue
+                P = [(x, y), (x + s, y), (x + s, y + s), (x, y + s)]; h = [max(land.ground(*p) + .16, 3.43 if land.ground(*p) < 3.3 else 0) for p in P]; c = W.cell('gn', (x, y)); n += 1; c.look(W.UP, *[c.P(p, v) for p, v in zip(P, h)], '#cdbfa4', 0, .16)
+    print('  courts', n)
+
+
 def casino_gardens(W):
     """the long bed of lawns, gravel walks, clipped hedges and flower ribbons on the climb's last bend, laid out along the road, so that the first look at the Casino runs over gardens; lawns round the fountain on the square"""
     keep = land.SQ.buffer(1.2).union(land.foot(*land.CASINO, 66, 74, 4)); n = 0; hd = {}
@@ -163,4 +175,4 @@ def _mix(K, t):
     return K[-1][1]
 
 
-def dress(W): panels(W); paint(W); garden(W); casino_gardens(W); slopes(W); frieze(W)
+def dress(W): panels(W); paint(W); garden(W); casino_gardens(W); slopes(W); courts(W); frieze(W)

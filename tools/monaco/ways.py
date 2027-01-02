@@ -102,6 +102,20 @@ def walls():
         if np.hypot(*(P[0] - at(up(m)))) > 5.6: c.look(UP, c.P(P[0], top(m)), c.P(P[1], top(m + 2)), c.P(Q[1], height(up(m + 2)) + .1), c.P(Q[0], height(up(m)) + .1), '#7d8a4e')
 
 
+def ramparts():
+    """the old wall along the Rock's rim: cut stone with a coping and battlements, a round watch turret at every corner, lamps behind it"""
+    from . import rock
+    P, N, u = rock.rim(); B = rock.back(u); top = rock.crest(u); n = len(P); q = lambda i, e: P[i] + N[i] * (B[i] + e)
+    for i in range(0, n - 1):
+        c = cell('wl', P[i]); w = E3(-N[i]); h0, h1 = top[i], top[i + 1]; a, b, a2, b2 = q(i, .9), q(i + 1, .9), q(i, 2.0), q(i + 1, 2.0); F = lambda p0, p1, y0, y1, z0, z1, col, want: c.look(want, c.P(p0, y0), c.P(p1, y1), c.P(p1, z1), c.P(p0, z0), col)
+        F(a, b, h0 - 5, h1 - 5, h0 + 3.4, h1 + 3.4, '#d9c6a0', w); F(a2, b2, h0 - 1, h1 - 1, h0 + 3.4, h1 + 3.4, '#cbb891', tuple(-np.array(w))); c.look(UP, c.P(a, h0 + 3.4), c.P(b, h1 + 3.4), c.P(b2, h1 + 3.4), c.P(a2, h0 + 3.4), '#eadfc6'); e, e1 = q(i, .78), q(i + 1, .78); F(e, e1, h0 + 2.2, h1 + 2.2, h0 + 2.7, h1 + 2.7, '#eadfc6', w)
+        t = b - a; yaw = math.atan2(t[1], t[0])
+        for k in (.25, .75): X, Y, Z = c.P(q(i, 1.45) + t * k, h0 + (h1 - h0) * k + 3.4); [M_.box(X, Y, Z, 1.35, 1.25, 1.1, '#e0cfa8', yaw=yaw) for M_ in c.m.values()]
+    for i in range(6, n - 4, 21):
+        c = cell('wl', P[i]); X, Y, Z = c.P(q(i, .4), top[i])
+        for f, M_ in c.m.items(): M_.lathe(X, Y - 2.2, Z, [(.2, -2.2), (1.9, 0), (1.9, 6.6), (2.3, 6.9), (2.3, 7.5), (.1, 10.4)], 7 if f else 12, '#e0cfa8'); M_.lathe(X, Y + 2.9, Z, [(1.95, 0), (1.95, 1.1)], 7 if f else 12, '#f0c070', .8)
+
+
 def floors():
     """pale paving over every quay and mole a rider looks at"""
     from shapely import constrained_delaunay_triangles as cdt
@@ -153,10 +167,18 @@ def tunnel():
     for m, sg in ((a, -1), (b, 1)):      # the mouths: a stone face over and beside the road
         c = cell('tu', at(m)); u = way(m) * sg; w = E3(u); h = height(m); Q = lambda d0, d1, y0, y1, col, g=0: c.look(w, c.P(off(m, d0), h + y0), c.P(off(m, d1), h + y0), c.P(off(m, d1), h + y1), c.P(off(m, d0), h + y1), col, 0, g)
         Q(Lf - .9, R + DEEP, H, H + 1.9, '#e9dfca'); Q(R, R + DEEP, -.5, H, '#d3c6aa', .05); Q(Lf - .9, Lf, 0, H, '#d3c6aa', .05); Q(Lf - .9, R + .6, H - .02, H + .35, RED_)
+    from . import art; from .forms import weld      # over the way in, on the land side: a painted wall, the sun going down behind the sails
+    u = way(a); w = E3(-u); c = cell('tu', at(a)); k = 4.2; L = 3.2; B_ = {}
+    for f, ms in ((.02, [c.m[False]]), (.05, [c.m[True]])):
+        B_ = {}
+        for _, col, _, t in art.cells(art.flatten(L, art.H, art.sunset(L), f / 3), L, 20):
+            P = [c.P(off(a, R + .8 + u_ * k) - u * .06, height(a) + .55 + v * k) for u_, v in t]; n = np.cross(np.subtract(P[1], P[0]), np.subtract(P[2], P[0])); B_.setdefault(col, []).append(P if float(np.dot(n, w)) >= 0 else [P[0], P[2], P[1]])
+        for col, T in B_.items(): [weld(m_, T, w, col, .10) for m_ in ms]
+    top = lambda m: height(m) + 10.5; wall('wl', b + 1, b + 40, 22.5, top, lambda m: height(m) - .6, -1); arches('wl', b + 1, b + 40, 22.5, -1, top, lambda m: height(m), 7.6, True)      # before the rock at the way out: cut stone with niches, bougainvillea over it
     band('tu', a, b, R + DEEP, R + DEEP, H - 4, H + 1.0, '#c4b698', want=side(1), near=False)
 
 
 def build():
-    kerbs(); barriers(); walls(); floors(); n = quays(); tunnel(); from . import dress; dress.dress(__import__('sys').modules[__name__]); A = {}
+    kerbs(); barriers(); walls(); ramparts(); floors(); n = quays(); tunnel(); from . import dress; dress.dress(__import__('sys').modules[__name__]); A = {}
     for k, p in pieces.items(): name = f'{k[0]}{k[1]}_{k[2]}'.replace('-', 'n'); A[name] = (p.m[False], p.m[True])
     print('  pieces', len(A), 'quay walls', n, 'corners', sum(len(a.V) for a, _ in A.values()), 'far', sum(len(b.V) for _, b in A.values())); return A

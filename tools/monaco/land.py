@@ -16,6 +16,7 @@ SEA0 = unary_union([Polygon(p, h).buffer(0) for p, h in O['sea']])
 EDGE = 7.6
 QUAYS = [(PORTIER + 20, CHICANE - 30), (CHICANE + 34, TABAC - 14), (TABAC + 18, POOL - 24), (2650, 2715), (2735, RASCASSE - 30)]      # where the water (or the sea) lies on the left
 SEA = SEA0.buffer(3).buffer(-6).buffer(3).difference(ROAD.buffer(EDGE)); SEA = unary_union([g for g in getattr(SEA, 'geoms', [SEA]) if g.area > 4000])
+SEA = SEA.union(box(453, 380, 700, 556).difference(ROAD.buffer(EDGE)))      # (open sea off Portier, up to a promenade along the north of the bay)
 SEA = SEA.union(strip(TUN0 + 6, TUN1 - 6, -130, -9.2).buffer(-4).buffer(4)).buffer(.3).simplify(.4)      # (the sea comes right under the tunnel's open side)
 MOLES = [box(100, -100, 210, 80).difference(SEA0), box(170, -330, 640, 60).difference(SEA0)]
 LANDS = box(-2600, -2400, 2600, 2600)      # (the survey says where the coast runs beyond the map's edge)
@@ -28,8 +29,9 @@ def _dem():
     import build_terrain_grid as B      # (once: the survey's heights every 20 m, houses and all)
     n, w = plan.ll(X0, Y1); s, e = plan.ll(X1, Y0); M = B.Mosaic(n, w, s, e); g, h = np.arange(X0, X1 + 1, 20.), np.arange(Y1, Y0 - 1, -20.); X, Y = np.meshgrid(g, h); H = np.round(M.sample(plan.LAT0 + Y / plan.KY, plan.LON0 + X / plan.KX)).astype('i2'); np.savez_compressed(f, h=H); return H.astype(float)
 def smooth(a, b, v): k = np.clip((v - a) / (b - a), 0, 1); return k * k * (3 - 2 * k)
-ROCK = Polygon([(-470, -540), (-395, -500), (-300, -492), (-200, -500), (-60, -478), (60, -452), (150, -440), (215, -470), (235, -560), (150, -660), (-40, -720), (-300, -700), (-480, -640)])      # the Rock, the palace at its west end
+ROCK = Polygon([(-488, -560), (-462, -507), (-395, -497), (-300, -492), (-200, -500), (-60, -478), (60, -452), (150, -440), (215, -470), (235, -560), (150, -660), (-40, -720), (-300, -700), (-480, -640)])      # the Rock, the palace at its west end
 ROCKTOP = 54.0
+PALACE = ((-322, -519), (.06, 1))      # its front along the rim, looking at the harbour
 # the climb's falling side: down to the harbour street's own level behind a wall WALL m right of the road
 WALL = 7.4
 LOWER = [(DEVOTE + 22, 655)]
@@ -58,8 +60,8 @@ def field():
     # between the legs: every metre of road pulls the ground to its own height, the nearer the harder
     M = np.arange(0, END, 12); Q = np.array([at(m) for m in M]); hq = np.array([height(m) for m in M]); R_ = np.full(X.shape, np.nan); k = (d < 330).ravel(); Pk = P[k]; w = 1 / (((Pk[:, None, 0] - Q[None, :, 0]) ** 2 + (Pk[:, None, 1] - Q[None, :, 1]) ** 2) + 9) ** 1.7; R_.ravel()[k] = (w * hq).sum(1) / w.sum(1)
     H = np.maximum(bare - 4, 4.0); t = smooth(18, 210, d); H = np.where(d < 330, np.nan_to_num(R_) * (1 - t) + np.maximum(H, np.nan_to_num(R_) * .5) * t, H)
-    # the Rock: a cliff and a level town
-    r = ndimage.distance_transform_edt(ras(ROCK)) * CELL; up = smooth(0, 26, r); H = np.where(r > 0, 6 + (ROCKTOP - 6) * up, H); o = ndimage.distance_transform_edt(~ras(ROCK)) * CELL; H = np.where((r <= 0) & (o < 60) & (Y < -380) & (X > -330), np.minimum(H, 5.0), H)
+    # the Rock: a level town; its cliff is sculpted before this slope (rock.py)
+    r = ndimage.distance_transform_edt(ras(ROCK)) * CELL; up = smooth(11, 27, r); H = np.where(r > 0, 6 + (ROCKTOP - 6) * up, H); o = ndimage.distance_transform_edt(~ras(ROCK)) * CELL; H = np.where((r <= 0) & (o < 60) & (Y < -380) & (X > -330), np.minimum(H, 5.0), H)
     # flat quays: the harbour side of everything
     flat = ras(unary_union([strip(CHICANE - 40, TABAC, -60, 7.5), strip(TABAC, END + DEVOTE - 40, -80, 60).intersection(box(-330, -480, 40, 40)), *MOLES])); H = np.where(flat, np.minimum(H, np.where(X < -330, 6, 3.0)), H)
     legs = lambda a, b, l, r: ras(strip(a, b, l, r))
@@ -73,6 +75,7 @@ def field():
     for a, b in ((0, END),):
         for m in np.arange(a, b, 2.5): _set(H, X, Y, *off(m), 9.5, height(m) - .55, d)
     for m in np.arange(HAIRPIN + 18, HAIRPIN + 104, 2.0): i, j = int(round((Y1 - off(m)[1]) / CELL)), int(round((off(m)[0] - X0) / CELL)); q = np.hypot(X[i - 3:i + 4, j - 3:j + 4] - off(m)[0], Y[i - 3:i + 4, j - 3:j + 4] - off(m)[1]); w = H[i - 3:i + 4, j - 3:j + 4]; w[q < 13] = np.minimum(w[q < 13], height(m) - .75)      # (by the hairpin the lower leg wins: the upper one stands on its wall)
+    prom = ras(box(446, 552, 704, 594)); H = np.where(prom & (d > 11), np.minimum(H, 3.0), H)      # Portier's promenade: level, its houses' backs to the slope (city.py)
     hl = ndimage.gaussian_filter(H, .7); H = np.where(d > 11, hl, H)
     # the sea's bed, and the beach nobody sees
     e = ndimage.distance_transform_edt(sea) * CELL; sea = sea & (d > 7.2); H = np.where(sea, np.minimum(-1.6, -1.2 - np.minimum(e * .09, 24)), np.maximum(H, 1.2)); H = np.where(flat & (d > 9) & (X > -258), np.minimum(H, 2.9), H); _g.update(H=H, d=d, x=x, y=y, sea=sea); return H, d
