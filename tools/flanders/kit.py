@@ -362,8 +362,37 @@ def herbergbord(lod):
     M = Mesh(); M.rod((0, -.4, 0), (0, 3.5, 0), .09, WOOD2, 6); ball(M, (0, 3.56, 0), (.12,) * 3, GOLD, 6); M.rod((0, 3.2, 0), (1.25, 3.2, 0), .03, IRON, 4); M.rod((0, 2.6, 0), (.8, 3.2, 0), .02, IRON, 3)
     M.box((.72, 2.62, 0), (.95, .8, .06), rgb('#2f4a38')); M.box((.72, 2.62, 0), (1.03, .88, .03), GOLD * .9); [ball(M, (.72, 2.62, sg * .04), (.24, .24, .02), GOLD, 8) for sg in (-1, 1)]; [M.rod((x, 3.2, 0), (x, 3.02, 0), .012, IRON, 3) for x in (.38, 1.06)]; return M
 
+def spoor(lod):
+    """twelve metres of the vicinal tramway's metre-gauge track beside the road: sleepers in a bed of cinders, two rails; its length along x"""
+    M = Mesh(); M.box((0, .03, 0), (12, .14, 2.3), rgb('#6a6158'))
+    if lod < 2: [M.box((0, .16, sg * .5), (12, .12, .07), rgb('#4a4744')) for sg in (-1, 1)]
+    if lod == 0: [M.box((-6 + 12 * (i + .5) / 16, .105, 0), (.22, .05, 1.8), WOOD2) for i in range(16)]
+    return M
+def stoomtram(lod):
+    """the steam tram at its halt: a boxed-in engine in dark green and two cream carriages with open platforms; it looks towards −x, 22 m long, y 0 the rails' bed"""
+    M = Mesh(); G, C, K, RD = rgb('#2f4a38'), rgb('#e6dcc0'), rgb('#232427'), rgb('#7a2f26'); y0 = .34
+    M.box((-8, y0 + 1.25, 0), (4.6, 2.1, 2.15), G); M.box((-8, y0 + .18, 0), (4.8, .5, 2.25), RD); M.box((-8, y0 + 2.42, 0), (5.1, .12, 2.5), K * 1.4); M.rod((-9.3, y0 + 2.4, 0), (-9.3, y0 + 3.5, 0), .2, K, 8, .26); M.rod((-7.6, y0 + 2.4, 0), (-7.6, y0 + 2.8, 0), .24, rgb('#b08a3a'), 8)
+    [M.box((-8 + q, y0 + 1.7, sg * 1.08), (.8, .7, .06), PANE) for q in (-1.4, 0, 1.4) for sg in (-1, 1)]; M.box((-10.32, y0 + 1.7, 0), (.06, .7, 1.5), PANE); lod < 2 and ball(M, (-10.4, y0 + .95, 0), (.12, .16, .16), rgb('#f2e6a8'), 6)
+    for x in (-1.6, 6.2):
+        M.box((x, y0 + 1.3, 0), (6.0, 1.9, 2.1), C); M.box((x, y0 + .62, 0), (6.04, .56, 2.14), G); M.box((x, y0 + 2.36, 0), (7.4, .12, 2.4), K * 1.4); M.box((x, y0 + .22, 0), (7.2, .2, 2.0), K); M.box((x, y0 + 2.5, 0), (5.2, .2, 1.2), C * .9)
+        n = 5 if lod < 2 else 1; [M.box((x - 2.4 + 4.8 * (i + .5) / n, y0 + 1.62, sg * 1.06), (4.8 / n - .16, .74, .06), PANE) for i in range(n) for sg in (-1, 1)]
+        if lod < 2: [M.box((x + e * 3.45, y0 + .8, sg * .95), (.06, 1.0, .06), K) for e in (-1, 1) for sg in (-1, 1)]; [M.box((x + e * 3.5, y0 + 1.28, 0), (.05, .05, 1.9), K) for e in (-1, 1)]
+    [M.rod((x, .36, sg * .52), (x, .36, sg * .6), .36, K, (10, 8, 6)[lod]) for x in (-9.2, -6.8, -3.6, .4, 4.2, 8.2) for sg in (-1, 1)] if lod < 2 else None
+    # the halt: a shelter of boards and a sign, behind the tram (+z)
+    M.box((-1, 1.2, 3.4), (4.2, 2.4, .1), WOOD); [M.box((-1 + sg * 2.05, 1.2, 2.8), (.1, 2.4, 1.3), WOOD) for sg in (-1, 1)]; M.box((-1, 2.5, 2.7), (4.6, .1, 1.9), RD, 0, 0); M.box((-1, .45, 3.1), (3.6, .08, .4), WOOD2); M.rod((2.6, 0, 2.4), (2.6, 2.6, 2.4), .05, K, 5); M.box((2.6, 2.75, 2.4), (.9, .36, .05), rgb('#27384f')); M.box((2.6, 2.75, 2.4), (.98, .44, .03), WHITE)
+    return M
 
-KIT = {'vl_stadhuis': stadhuis, 'vl_walburga': walburga, 'vl_molen': molen, 'vl_watermolen': watermolen, 'vl_aakboat': aak, 'vl_vlaggenlijn': vlaggen, 'vl_reuzenfiets': reuzenfiets, 'vl_trekpaard': trekpaard, 'vl_vaten': vaten, 'vl_wortel': wortel, 'vl_hop': hop, 'vl_podium': podium, 'vl_gildehuizen': gildehuizen, 'vl_terras': terras, 'vl_steenbakkerij': steenbakkerij, 'vl_roeiboot': roeiboot, 'vl_reiger': reiger, 'vl_steiger': steiger, 'vl_scherm': scherm, 'vl_tulpen': tulpen, 'vl_duivenwagen': duivenwagen, 'vl_herbergbord': herbergbord}
+def botenhuis(lod):
+    """a tarred boathouse on piles at the river's bank, a red tiled roof, a deck of boards before its doors (−z, the water's side), a rowing boat turned over beside it"""
+    M = Mesh(); T_, TILE = rgb('#3d3530'), rgb('#8f4a38'); R = np.random.default_rng(6)
+    M.box((0, 1.5, 0), (7.4, 3.4, 5.4), T_); [M.box((x, -1.6, z), (.3, 3.6, .3), WOOD2) for x in (-3.4, 0, 3.4) for z in (-4.6, -2.4, 2.4)]; M.box((0, -.25, 0), (7.6, .3, 5.6), WOOD2)
+    quad(M, (-3.95, 3.1, -3.0), (-3.95, 5.3, 0), (3.95, 5.3, 0), (3.95, 3.1, -3.0), TILE); quad(M, (3.95, 3.1, 3.0), (3.95, 5.3, 0), (-3.95, 5.3, 0), (-3.95, 3.1, 3.0), TILE * .9); [poly(M, [(sg * 3.7, 3.2, -2.7), (sg * 3.7, 5.2, 0), (sg * 3.7, 3.2, 2.7)][::sg], (sg, 0, 0), T_ * 1.1) for sg in (-1, 1)]
+    M.box((-.9, 1.25, -2.72), (2.6, 2.5, .08), WHITE); M.box((-.9, 1.2, -2.76), (2.3, 2.3, .08), rgb('#2f5a42')); lod < 2 and M.box((-.9, 1.2, -2.8), (.08, 2.3, .06), WHITE); lod < 2 and venster(M, 2.3, 1.2, .9, 1.1, -2.7, lod)
+    n = (10, 5, 1)[lod]; [M.box((-3.7 + 7.4 * (i + .5) / n, .0, -4.0), (7.4 / n - (.04 if lod < 2 else 0), .1, 2.6), mix(WOOD, WOOD2, R.uniform(0, .7))) for i in range(n)]
+    B = roeiboot(max(lod, 1)); U = Mesh(); [U.P.append(p * np.array((1, -1, 1)) + np.array((0, .5, 0))) or U.N.append(q * np.array((1, -1, 1))) or U.C.append(c) for p, q, c in zip(B.P, B.N, B.C)]; put(M, U, .5, (5.6, 0, -1.2)); return M
+
+
+KIT = {'vl_stadhuis': stadhuis, 'vl_walburga': walburga, 'vl_molen': molen, 'vl_watermolen': watermolen, 'vl_aakboat': aak, 'vl_vlaggenlijn': vlaggen, 'vl_reuzenfiets': reuzenfiets, 'vl_trekpaard': trekpaard, 'vl_vaten': vaten, 'vl_wortel': wortel, 'vl_hop': hop, 'vl_podium': podium, 'vl_gildehuizen': gildehuizen, 'vl_terras': terras, 'vl_steenbakkerij': steenbakkerij, 'vl_roeiboot': roeiboot, 'vl_reiger': reiger, 'vl_steiger': steiger, 'vl_scherm': scherm, 'vl_tulpen': tulpen, 'vl_duivenwagen': duivenwagen, 'vl_herbergbord': herbergbord, 'vl_spoor': spoor, 'vl_stoomtram': stoomtram, 'vl_botenhuis': botenhuis}
 if __name__ == '__main__':
     A = {}
     for k, f in KIT.items():
