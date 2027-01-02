@@ -3,6 +3,7 @@
 // kind 'cyclist' stood (the same begin · add · end · dispose), which it makes of itself: race riders far up the road, cyclists in the traffic, in the cities and the parks.
 import * as THREE from '../../../../../vendor/three.js';
 import { inView } from '../../core/in-view.js';
+import { anchor } from '../../core/shader-patch.js';
 
 let data = null, tex = {};
 const load = () => (data ||= fetch(new URL('../../../../../models/look/cyclists.bin', import.meta.url)).then((r) => r.arrayBuffer()).then((b) => {
@@ -17,9 +18,9 @@ const PARS = (F) => /* glsl */`attribute float aV; attribute vec4 aMat, cA, cB, 
     float code = floor(aMat.w * 255. + .5), z = floor(code / 4.), w = code - z * 4.; bool hel = cC.w > 1.5; float fl = mod(cC.w, 2.); if ((w > .5 && w < 1.5 && !hel) || (w > 1.5 && hel)) cyP = vec3(0.);
     bool arm = cE.w > .5 && cE.w < 1.5 || cE.w > 2.5, leg = cE.w > 1.5; vec3 s = aMat.rgb * aMat.rgb, c = z < .5 ? s : (z < 1.5 ? cA.rgb : z < 2.5 ? cB.rgb : z < 3.5 ? cD.rgb : z < 4.5 ? cC.rgb : z < 5.5 ? cE.rgb : z < 6.5 ? mix(cE.rgb, vec3(.03, .04, .06), .55) : z < 7.5 ? (arm ? cA.rgb : cC.rgb) : z < 8.5 ? (leg ? cD.rgb : cC.rgb) : z < 9.5 ? (leg ? cD.rgb : vec3(.75)) : cE.rgb * (hel ? .0 : 1.) + (hel ? vec3(.05, .03, .02) : vec3(0.))) * s * 2.; vCy = vec4(c, z > 4.5 && z < 6.5 ? .32 : .78); }`;
 function patch(s, u, depth, F) {
-  Object.assign(s.uniforms, u); s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\n${PARS(F)}`); if (depth) { s.vertexShader = s.vertexShader.replace('#include <begin_vertex>', 'cyRide(); vec3 transformed = cyP;'); return; }
-  s.vertexShader = s.vertexShader.replace('#include <beginnormal_vertex>', 'cyRide(); vec3 objectNormal = cyN;').replace('#include <begin_vertex>', 'vec3 transformed = cyP;');
-  s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vCy;').replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb = vCy.rgb;').replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = vCy.a;');
+  Object.assign(s.uniforms, u); s.vertexShader = s.vertexShader.replace(anchor('#include <common>'), `#include <common>\n${PARS(F)}`); if (depth) { s.vertexShader = s.vertexShader.replace(anchor('#include <begin_vertex>'), 'cyRide(); vec3 transformed = cyP;'); return; }
+  s.vertexShader = s.vertexShader.replace(anchor('#include <beginnormal_vertex>'), 'cyRide(); vec3 objectNormal = cyN;').replace(anchor('#include <begin_vertex>'), 'vec3 transformed = cyP;');
+  s.fragmentShader = s.fragmentShader.replace(anchor('#include <common>'), '#include <common>\nvarying vec4 vCy;').replace(anchor('#include <color_fragment>'), '#include <color_fragment>\ndiffuseColor.rgb = vCy.rgb;').replace(anchor('#include <roughnessmap_fragment>'), '#include <roughnessmap_fragment>\nroughnessFactor = vCy.a;');
 }
 const _q = new THREE.Quaternion(), _r = new THREE.Quaternion(), _m = new THREE.Matrix4(), _p = new THREE.Vector3(), _s = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0), FZ = new THREE.Vector3(0, 0, 1), HAIR = ['#2a1c14', '#17120f', '#4a2c18', '#6f4526', '#b98d4c', '#8a3a1c', '#8f8c86', '#3a2417'].map((c) => new THREE.Color(c)), HELMETS = ['#e9e9e4', '#1b1c20', '#c8302a', '#2460b8', '#e9e9e4', '#d8a92c'].map((c) => new THREE.Color(c));
 

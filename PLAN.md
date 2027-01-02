@@ -4905,6 +4905,14 @@ Second route of the list. One session, no subagents. Scripts: `tools/london/` (g
 - **New, off unless a scene asks:** `iceBreaks`, `groundMesh.abreast` (no land through the walls of steep stacked legs), `iceTongues[].fineM`, `crackK`, `bandK`, `raceDay.kom[].arch: false`. Black-nosed sheep, marmots, broken granite and a cattle grid in `tools/furka/street_kit.py`.
 - Review 22/30 before its fixes, own score 27/30 after them. **Left:** the falling ice stands out little from the wall behind it, the brook at km 4.9 looks a bit flat, 1.2 km without anything large in the ride check (it does not count the walls).
 
+## v1.201.0 — new riders, kit, other cyclists and spectators *(branch `people-look-test`, 2 Jan 2027)*
+
+- Look accepted by the owner on 2 Jan 2027, with the merge tied to the velodrome running as well as before on the M4.
+- **Riders:** modelled man and woman, 8 faces, builds, beards and hair; neck roughly level when seated; helmets, glasses, hats, socks, long wear and all 191 jerseys on the new bodies. Saved profiles and unlocked kit keep working. Other cyclists are in the same style, near and far.
+- **Spectators:** 14 people with modelled heads on clothed bodies (Rocketbox, MIT), children with their own proportions, costumes, mood by place, four steps of detail faded into each other, flat cards only beyond 120 m. Pavement people, the velodrome crowd and the Guanajuato procession wear the new heads.
+- **M4 Air, High, 1920 × 1080, before → after:** velodrome alone 6.1–6.8 → 6.1–6.7 ms, race of 14 9.6 → 7.7 ms; Paris at the crowd (km 3.8) standing 21.9 → 10.4 ms, ridden 12.5 → 13.1 ms (middle frame).
+- **Left:** people built into route scenery (market sellers, workers, boat crews) are still the old figures. Not checked: a real phone, motion by eye.
+
 ## v1.199.0 — toolbox simplification: cheaper new routes, nothing in a ride changed *(branch `toolbox-simplify-test`, PR #448, 1 Jan 2027)*
 
 - Accepted by the owner on 1 Jan 2027. From the review in the Project doc `claude/toolbox-review-2027-01.md`; built by one session with three helpers at a time.
