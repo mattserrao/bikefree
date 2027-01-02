@@ -50,7 +50,7 @@ def panels(W):
         while k < K:
             r = k
             while r < K and r not in used[sd] and not W.in_tunnel(r * 3 - 3) and not W.in_tunnel(r * 3 + 6): r += 1
-            if r - k >= 5: L = 9 if r - k >= 7 else 6; hang((k + 1) * 3, L, sd, art.sponsor(k, 9) if L == 9 else art.POSTERS[k % 6](6)); n += 1; k += 1 + L // 3
+            if r - k >= 5: L = 9 if r - k >= 7 else 6; hang((k + 1) * 3, L, sd, art.sponsor(k, 9) if L == 9 else art.POSTERS[k % len(art.POSTERS)](6)); n += 1; k += 1 + L // 3
             else: k = max(r, k) + 1
     print('  named panels', n)
 
