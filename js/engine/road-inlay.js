@@ -23,7 +23,15 @@ export function inlayMap(I, lap) {
   (I.words || []).forEach((q, n) => { for (let i = Math.max(0, Math.floor((q.atM - q.h / 2) / cell) - 1); i <= Math.min(COLS - 1, Math.ceil((q.atM + q.h / 2) / cell) + 1); i++) { put(0, i, [q.atM, n, q.w, q.h]); put(4, i, lin(q.color || '#f4efe0')); } });
   return a;
 }
-const LINE = 160, WIDE = 2048, FOLD = COLS / WIDE, GAP = 48, kept = new WeakMap(), topOf = (n) => LINE * n + GAP, tall = (n) => topOf(n) + ROWS * FOLD + 4;
+const LINE = 160, WIDE = 2048, FOLD = COLS / WIDE, GAP = 48, kept = new WeakMap(), topOf = (n) => LINE * n + GAP, tall = (n, rows = ROWS) => topOf(n) + rows * FOLD + 4;
+/** [monaco 3] how many rows of numbers a road's sheet holds: a race course's rubber (one-road.js "rubber") lies in three more, for a second picture would be the 17th on a Mac */
+export const rowsOf = (scene) => ROWS + (scene?.road?.rubber ? 3 : 0);
+/** rubberMap's numbers (COLS wide) as bytes: a place in two of them, 0.25 mm a step, a strength in one        pure */
+export function rubberBytes(m) {
+  const d = new Uint8Array(COLS * 3 * 4), b = (v) => Math.max(0, Math.min(255, Math.round(v * 255))), two = (v) => { const q = Math.max(0, Math.min(65535, Math.round((v + 8) / 16 * 65535))); return [q >> 8, q & 255]; };
+  for (let i = 0; i < COLS; i++) { const [d1, k1, d2, k2] = m.subarray(i * 4, i * 4 + 4), [d3, k3, dl, kl] = m.subarray((COLS + i) * 4, (COLS + i) * 4 + 4); d.set([...two(d1), b(k1), b(k2)], i * 4); d.set([...two(d2), ...two(d3)], (COLS + i) * 4); d.set([b(k3), ...two(dl), b(kl)], (COLS * 2 + i) * 4); }
+  return d;
+}
 /** The numbers as bytes, each row folded to the sheet's width: colours by their square root, a rail's place in steps of 5 cm        pure */
 export function inlayBytes(m) {
   const d = new Uint8Array(COLS * ROWS * 4), b = (v) => Math.max(0, Math.min(255, Math.round(v * 255))), q = (v) => b(Math.sqrt(Math.max(0, v)));
@@ -32,21 +40,24 @@ export function inlayBytes(m) {
   return d;
 }
 function sheet(W, bytes) {
-  const H = tall(W.length), d = new Uint8Array(WIDE * H * 4);
+  const rows = bytes.length / COLS / 4, H = tall(W.length, rows), d = new Uint8Array(WIDE * H * 4);
   if (W.length && typeof document !== 'undefined') {
     const c = document.createElement('canvas'); c.width = WIDE; c.height = LINE * W.length; const x = c.getContext('2d', { willReadFrequently: true }); x.fillStyle = '#000'; x.fillRect(0, 0, WIDE, c.height); x.textAlign = 'center'; x.textBaseline = 'alphabetic';
     W.forEach((q, i) => { x.save(); x.beginPath(); x.rect(0, i * LINE, WIDE, LINE); x.clip(); x.font = '900 150px "Arial Black","Helvetica Neue",Impact,Arial,sans-serif'; const m = x.measureText(q.text).width || 1; x.translate(WIDE / 2, i * LINE + 133); x.scale(Math.min(3, (WIDE - 80) / m), 1.06); x.lineJoin = 'round'; x.lineWidth = 13; x.strokeStyle = 'rgb(0,255,0)'; x.strokeText(q.text, 0, 0); x.fillStyle = 'rgb(255,255,0)'; x.fillText(q.text, 0, 0); x.restore(); });
     d.set(x.getImageData(0, 0, WIDE, c.height).data);
   }
-  for (let r = 0; r < ROWS; r++) d.set(bytes.subarray(r * COLS * 4, (r + 1) * COLS * 4), (topOf(W.length) + r * FOLD) * WIDE * 4);
+  for (let r = 0; r < rows; r++) d.set(bytes.subarray(r * COLS * 4, (r + 1) * COLS * 4), (topOf(W.length) + r * FOLD) * WIDE * 4);
   const t = new THREE.DataTexture(d, WIDE, H, THREE.RGBAFormat); t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 8; t.colorSpace = THREE.NoColorSpace; t.needsUpdate = true; return t;
 }
-export function inlayUniforms(scene, lap) {
+export function inlayUniforms(scene, lap, rubber = null) {
   const I = scene.road.inlay; let u = kept.get(I); if (u) return u; const W = I.words || [], at = Array.from({ length: Math.max(1, W.length) }, (_, i) => new THREE.Vector3(W[i]?.atM ?? -999, W[i]?.w ?? 1, W[i]?.h ?? 1));
-  u = { uInl: { value: sheet(W, inlayBytes(inlayMap(I, lap))) }, uInlAt: { value: at } }; kept.set(I, u); return u;
+  u = { uInl: { value: sheet(W, rubber ? Uint8Array.from([...inlayBytes(inlayMap(I, lap)), ...rubberBytes(rubber)]) : inlayBytes(inlayMap(I, lap))) }, uInlAt: { value: at } }; kept.set(I, u); return u;
 }
 export const inlayKey = (scene) => (scene?.road?.inlay ? `-inlayb${(scene.road.inlay.words || []).length}` : '');
-export const inlayPars = (scene) => { const n = (scene.road.inlay.words || []).length; return `uniform highp sampler2D uInl; uniform vec3 uInlAt[${Math.max(1, n)}]; vec4 inlT(int i, int r) { return texelFetch(uInl, ivec2(i % ${WIDE}, ${topOf(n)} + r * ${FOLD} + i / ${WIDE}), 0); }\n`; };
+export const inlayPars = (scene) => { const n = (scene.road.inlay.words || []).length; return `uniform highp sampler2D uInl; uniform vec3 uInlAt[${Math.max(1, n)}]; vec4 inlT(int i, int r) { return texelFetch(uInl, ivec2(i % ${WIDE}, ${topOf(n)} + r * ${FOLD} + i / ${WIDE}), 0); }\n${scene.road.rubber ? RUBT : ''}`; };
+const RUBT = `float two(vec2 v) { return (v.x * 65280. + v.y * 255.) / 65535. * 16. - 8.; }
+void rubT(float s, out vec4 ra, out vec4 rb) { float f = s / uLap * ${COLS}. - .5; int i = int(floor(f)); f = fract(f); ra = rb = vec4(0.); for (int j = 0; j < 2; j++) { int q = (i + j + ${COLS}) % ${COLS}; float w = j == 0 ? 1. - f : f; vec4 a = inlT(q, ${ROWS}), b = inlT(q, ${ROWS + 1}), c = inlT(q, ${ROWS + 2}); ra += w * vec4(two(a.xy), a.z, two(b.xy), a.w); rb += w * vec4(two(b.zw), c.x, two(c.yz), c.w); } }
+`;
 /** Into oneRoadAt, once the road's surface is known: s, d, e, px, nz, nf, ns, nl, damp; it changes c, n, r. */
 export const inlayGLSL = (scene) => /* glsl */`{ int ii = clamp(int(s / uLap * ${COLS}.), 0, ${COLS - 1}); vec4 i1 = inlT(ii, 1), i2 = inlT(ii, 2), i3 = inlT(ii, 3); i1 = vec4(i1.rgb * i1.rgb, i1.a * 4.); i2 = vec4(i2.rgb * i2.rgb * 2., i2.a * 8.); i3.x = i3.x > .999 ? 99. : (i3.x * 255. - 120.) / 20.; if (s < 110. && abs(abs(d) + e - ${(scene.road.inlay.wideM ?? 5.8).toFixed(2)}) > .12) { i1 = vec4(0.); i2 = vec4(1., 1., 1., 0.); i3 = vec4(99., 0., 0., 0.); } float dry = mix(1., .66, damp), aa = max(px * .7, .002);
     c *= i2.rgb;
@@ -63,6 +74,6 @@ export const inlayGLSL = (scene) => /* glsl */`{ int ii = clamp(int(s / uLap * $
     if (i1.a > .01) { // a band of colour along the kerb between two thin white lines
       float w = inlT(ii, 4).a * .5, b = abs(e - i1.a), worn = .93 * smoothstep(.16, .40, nf.r * .62 + ns.g * .38 + .05), kb = 1. - smoothstep(w, w + aa, b), kw = 1. - smoothstep(.030, .030 + aa, abs(b - w - .075)); c = mix(c, i1.rgb * dry, kb * worn); c = mix(c, vec3(.60, .585, .54) * dry, kw * worn * min(1., .06 / max(px, .06))); r = mix(r, mix(.62, .34, damp), max(kb, kw) * worn); n *= 1. - .5 * kb; }
     int k = int(inlT(ii, 0).r * 255. + .5) - 1; if (k >= 0 && s > 60.) { // a word from kerb to kerb, tall, to be read from the saddle
-      vec3 wa = uInlAt[k]; vec2 u = vec2(d / wa.y + .5, .5 - (s - wa.x) / wa.z), gx = dFdx(u), gy = dFdy(u); if (all(greaterThan(u, vec2(0.))) && all(lessThan(u, vec2(1.)))) { vec2 sc = vec2(1., ${(LINE / tall((scene.road.inlay.words || []).length)).toFixed(8)}); vec4 t = textureGrad(uInl, vec2(u.x, (float(k) + u.y) * sc.y), gx * sc, gy * sc); vec3 wc = inlT(ii, 4).rgb; float worn = .94 * smoothstep(.14, .40, nf.g * .6 + ns.r * .4 + .06); c = mix(c, vec3(.015), t.g * (1. - t.r) * worn * .7); c = mix(c, wc * wc * .95 * dry, t.r * worn); r = mix(r, mix(.6, .32, damp), t.g * worn); } }
+      vec3 wa = uInlAt[k]; vec2 u = vec2(d / wa.y + .5, .5 - (s - wa.x) / wa.z), gx = dFdx(u), gy = dFdy(u); if (all(greaterThan(u, vec2(0.))) && all(lessThan(u, vec2(1.)))) { vec2 sc = vec2(1., ${(LINE / tall((scene.road.inlay.words || []).length, rowsOf(scene))).toFixed(8)}); vec4 t = textureGrad(uInl, vec2(u.x, (float(k) + u.y) * sc.y), gx * sc, gy * sc); vec3 wc = inlT(ii, 4).rgb; float worn = .94 * smoothstep(.14, .40, nf.g * .6 + ns.r * .4 + .06); c = mix(c, vec3(.015), t.g * (1. - t.r) * worn * .7); c = mix(c, wc * wc * .95 * dry, t.r * worn); r = mix(r, mix(.6, .32, damp), t.g * worn); } }
     if (i3.y > .01) { float lt = texture2D(uNoise, vec2(d * .55, s) / 7.3).r * .55 + texture2D(uNoise, vec2(d * .4, s * 1.7) / 3.1 + .3).g * .45; c *= mix(1., mix(.55, 1.45, smoothstep(.40, .62, lt)), i3.y); } }
   `;

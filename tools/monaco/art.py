@@ -73,7 +73,18 @@ def riviera(L): return [(box(0, 0, L, H), SKY), (disc(L * .5, .62, .24), WHITE),
 def lemons(L): return [(box(0, 0, L, H), '#2f6a86'), *[s for i in range(round(L * 1.3)) for s in lemon(.45 + i / 1.3, .30 + .44 * (i % 2), .78, 24 if i % 2 else -18)]]
 def speed(L, a=NAVY, b=RED, c=WHITE): return [(box(0, 0, L, H), a), *[(Polygon([(u, 0), (u + w, 0), (u + w + .55, H), (u + .55, H)]), k) for u, w, k in ((L * .12, .22, b), (L * .12 + .34, .10, c), (L * .55, .34, b), (L * .55 + .46, .14, c), (L * .55 + .70, .06, c))]]
 def chequer(L, a=INK, b=WHITE): s = H / 4; return [(box(0, 0, L, H), b), (unary_union([box(i * s, j * s, i * s + s, j * s + s) for i in range(math.ceil(L / s)) for j in range(4) if (i + j) % 2]), a)]
-POSTERS = [sunset, racers, riviera, lemons, lambda L: racers(L, GOLD, NAVY), speed]
+def regatta(L): return [(box(0, 0, L, H), '#f0b8a0'), (disc(L * .82, .78, .17, 8), CREAM), (wave(L, .30, .03, round(L * 1.3)), SEA), *[s for i in range(round(L * .8)) for s in boat(.62 + 1.25 * i, .32 + .05 * (i % 2), .60 + .12 * (i % 2), [RED, WHITE, GOLD, NAVY][i % 4], INK)], (wave(L, .13, .025, round(L * 1.3)), NAVY)]
+def cards(L):
+    o = [(box(0, 0, L, H), PINE)]; heart = lambda x, y, k: unary_union([disc(x - .13 * k, y + .08 * k, .16 * k), disc(x + .13 * k, y + .08 * k, .16 * k), Polygon([(x - .275 * k, y + .02 * k), (x + .275 * k, y + .02 * k), (x, y - .34 * k)])]); dia = lambda x, y, k: Polygon([(x, y + .32 * k), (x + .23 * k, y), (x, y - .32 * k), (x - .23 * k, y)])
+    for i in range(round(L * 1.15)): x = .48 + i / 1.15; a = (-12, 8, -5, 14)[i % 4]; T = lambda g: affinity.rotate(g, a, origin=(x, H / 2)); o += [(T(box(x - .30, .10, x + .30, H - .10)), WHITE), (T([heart(x, .54, .8), dia(x, .52, .9)][i % 2]), RED if i % 3 else INK)]
+    return o
+def dive(L):
+    o = [(box(0, 0, L, H), LEMON), (disc(L * .5, .62, .30, 9), '#f7dc7a')]
+    for i in range(round(L / 1.5)):
+        x = .18 + 1.5 * i; P = lambda *q: [(x + a, b) for a, b in q]; o += [(stroke(P((0, .86), (.30, .84), (.52, .76)), .085), '#b86a3c'), (stroke(P((.50, .77), (.62, .69), (.74, .58)), .17), [RED, NAVY, PINE, CORAL][i % 4]), (stroke(P((.76, .58), (.88, .44), (1.02, .27)), .06), '#b86a3c'), (disc(x + .89, .49, .085, 5), '#b86a3c'), (disc(x + .905, .505, .08, 5), WHITE)]
+    return o + [(wave(L, .22, .035, round(L * 1.2)), SEA), (wave(L, .10, .03, round(L * 1.2)), NAVY)]
+def wheel(L): return [(box(0, 0, L, H), NAVY), *[q for i in range(round(L / 1.5)) for x in (.75 + 1.5 * i,) for q in ((disc(x, .54, .44, 8).difference(disc(x, .54, .39, 8)), CREAM), (unary_union([stroke([(x, .54), (x + .41 * math.cos(a), .54 + .41 * math.sin(a))], .025) for a in [j * math.pi / 4 for j in range(8)]]), CREAM), *[(disc(x + .415 * math.cos(a), .54 + .415 * math.sin(a), .075, 4), [RED, GOLD, CORAL, SKY][j % 4]) for j, a in enumerate([j * math.pi / 4 for j in range(8)])])], (box(0, 0, L, .07), GOLD)]
+POSTERS = [sunset, racers, riviera, lemons, lambda L: racers(L, GOLD, NAVY), speed, regatta, cards, dive, wheel]
 
 
 # ---- sponsors: names made up for this race
@@ -83,10 +94,13 @@ def _mark(kind, x, y, r, a, b):
     if kind == 'cone': return [(Polygon([(x - r * .55, y + .1 * r), (x + r * .55, y + .1 * r), (x, y - r)]), b), (disc(x - r * .28, y + r * .28, r * .36), PINK), (disc(x + r * .30, y + r * .28, r * .36), CREAM), (disc(x, y + r * .62, r * .36), a)]
     if kind == 'sail': return boat(x, y - r * .6, r * 1.7, a, b)
     if kind == 'sun': return [(unary_union([stroke([(x + r * .62 * math.cos(q), y + r * .62 * math.sin(q)), (x + r * math.cos(q), y + r * math.sin(q))], r * .15) for q in [i * math.pi / 5 for i in range(10)]]), a), (disc(x, y, r * .48), a)]
+    if kind == 'fish': return [(affinity.scale(disc(x - r * .1, y, r * .55, 7), 1.35, .8), a), (Polygon([(x + r * .45, y), (x + r * 1.0, y + r * .5), (x + r * .85, y), (x + r * 1.0, y - r * .5)]), a), (disc(x - r * .5, y + r * .12, r * .10, 4), b)]
+    if kind == 'plane': return [(Polygon([(x - r, y - r * .1), (x + r * .9, y + r * .12), (x + r, y), (x + r * .9, y - r * .14), (x - r * .9, y - r * .28)]), a), (Polygon([(x - r * .1, y), (x - r * .45, y + r * .85), (x - r * .15, y + r * .85), (x + r * .4, y)]), b), (Polygon([(x - r * .1, y - r * .1), (x - r * .45, y - r * .8), (x - r * .15, y - r * .8), (x + r * .4, y - r * .1)]), b)]
     if kind == 'lemon': return lemon(x, y, r * 1.6, 20)
     if kind == 'watch': return [(disc(x, y, r * .86), a), (disc(x, y, r * .68), b), (stroke([(x, y + r * .45), (x, y), (x + r * .3, y - r * .1)], r * .12), a), (box(x - r * .1, y + r * .84, x + r * .1, y + r * 1.05), a)]
     return []
-SPONSORS = [("CAFÉ MISTRELLO", 'swing', '#5a2f22', CREAM, 'cup', GOLD), ("VÉLOS GARRIVANE", 'black', LEMON, INK, 'wheel', RED), ("GELATI ORSOLLO", 'round', '#f2b8c0', RED, 'cone', GOLD), ("YACHTS VELMARO", 'poster', WHITE, NAVY, 'sail', RED), ("LIMONADE CITRELUNE", 'swing', '#3f8f5a', WHITE, 'lemon', LEMON), ("HOTEL MIRELUNA", 'poster', NAVY, GOLD, 'sun', GOLD), ("MONTRES TIQUELLE", 'black', INK, WHITE, 'watch', RED)]
+SPONSORS = [("CAFÉ MISTRELLO", 'swing', '#5a2f22', CREAM, 'cup', GOLD), ("VÉLOS GARRIVANE", 'black', LEMON, INK, 'wheel', RED), ("GELATI ORSOLLO", 'round', '#f2b8c0', RED, 'cone', GOLD), ("YACHTS VELMARO", 'poster', WHITE, NAVY, 'sail', RED), ("LIMONADE CITRELUNE", 'swing', '#3f8f5a', WHITE, 'lemon', LEMON), ("HOTEL MIRELUNA", 'poster', NAVY, GOLD, 'sun', GOLD), ("MONTRES TIQUELLE", 'black', INK, WHITE, 'watch', RED),
+            ("SARDINES PICOLETTE", 'round', '#8fc4cf', NAVY, 'fish', CORAL), ("AÉRO VALDERIS", 'black', '#e0705a', WHITE, 'plane', NAVY), ("THÉ MARIVELLE", 'poster', PINE, CREAM, 'cup', GOLD), ("BISCUITS FANTOLET", 'swing', CREAM, '#8a4a2a', 'sun', CORAL), ("SAVON LUMORINE", 'swing', '#b8a4d0', '#3a2a5a', 'sun', WHITE)]
 def sponsor(i, L):
     t, font, ground, ink, mark, second = SPONSORS[i % len(SPONSORS)]; r = .33; g, w = words(t, H * .50, font); k = min(1, (L - 1.35) / w); g = affinity.scale(g, k, k, origin=(0, 0)); w *= k; h = H * .50 * k; x0 = (L - (w + .95)) / 2
     return [(box(0, 0, L, H), ground), (box(0, 0, L, .07), second), (box(0, H - .07, L, H), second), *_mark(mark, x0 + r, H / 2, r, ink, second), (affinity.translate(g, x0 + .95, (H - h) / 2), ink)]
@@ -97,7 +111,7 @@ def name(t, L, ground, ink): return [(box(0, 0, L, H), ground), (box(0, 0, L, .0
 if __name__ == '__main__':      # every board on one sheet, to look at: python3 -m monaco.art out.png (in tools/)
     import sys
     from PIL import Image, ImageDraw
-    S = [(9, name('LA RASCASSE', 9, '#e8c33c', '#a8202a')), (12, name('CRITERIUM DU ROCHER', 12, RED, WHITE)), *[(9, sponsor(i, 9)) for i in range(7)], (6, bikefree(6)), *[(L, p(L)) for p in POSTERS for L in (3, 6)], (3, chequer(3))]; k = 110; im = Image.new('RGB', (1960, 1500), '#888'); d = ImageDraw.Draw(im); x = y = 12; n = 0
+    S = [(9, name('LA RASCASSE', 9, '#e8c33c', '#a8202a')), (12, name('CRITERIUM DU ROCHER', 12, RED, WHITE)), *[(9, sponsor(i, 9)) for i in range(len(SPONSORS))], (6, bikefree(6)), *[(L, p(L)) for p in POSTERS for L in (3, 6)], (3, chequer(3))]; k = 110; im = Image.new('RGB', (1960, 1500), '#888'); d = ImageDraw.Draw(im); x = y = 12; n = 0
     for L, s in S:
         if x + L * k > 1950: x = 12; y += 130
         for i, c, a, t in cells(flatten(L, H, s), L): d.polygon([(x + u * k, y + (H - v) * k) for u, v in t], fill=c); n += 1

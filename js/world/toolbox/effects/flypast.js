@@ -1,6 +1,6 @@
 // Once a lap: a display team's nine jets go over in a V, trailing the flag's three colours, which hang in the last light and drift apart. No nation's or team's own markings. [paris treatment, 23 Dec 2026]
 //
-//   scene "flypast": { "fromM": the rider's place when it sets off, "atM": the place its path is measured from, "path": [[m ahead, m right, m up], …], "mps": 95, "lingerS": 60, "scale": 1.5, "gapM": 13, "colors": [left, middle, right] }
+//   scene "flypast": { "fromM": the rider's place when it sets off, "atM": the place its path is measured from, "path": [[m ahead, m right, m up], …], "mps": 95, "lingerS": 60, "scale": 1.5, "gapM": 13, "colors": [left, middle, right], "untilM": no more after this metre of the whole ride, over all laps }
 //   const F = new Flypast(parent, cfg, { frameAt, low })      F.tick(dt, camera, heightPx, s) · F.go(t) · F.light(sky, glow) · F.dispose()
 // Two draws while it is there (the jets, their trails), none else. A trail is a strip laid along the whole path at the start: the shader shows as much of it as has been flown, wider and thinner with age.
 import * as THREE from '../../../../vendor/three.js';

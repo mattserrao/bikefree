@@ -48,10 +48,10 @@ def casino(far):
 
 
 @thing('ms_hotel', 46, 24, 4000)
-def hotel(far):
+def hotel(far, seed=102, wall=CREAM, cloth='#f2ede0', guests=False, deep=5):
     """the grand hotel on the square: six floors of balconies, a round corner under a dome, statuesque but nobody's"""
-    m = V(102); W, D, h0, h, fl = 46, 24, 6.2, 4.0, 5; H = h0 + h * fl; m.box(0, -5, D / 2, W, H + 5, D, CREAM); X = np.linspace(-W / 2 + 2.2, W / 2 - 2.2, 13); m.box(0, h0 - .4, -.2, W + .6, .5, .8, STONE)
-    for x in X: window(m, x, .9, 3.6, 2.3, far, 'r', .75, frame=STONE, o=.22, sill=False); far or awning(m, x, 5.1, 2.8, far, '#f2ede0', None, 1.6, .5)
+    m = V(seed); W, D, h0, h, fl = 46, 24, 6.2, 4.0, 5; H = h0 + h * fl; m.box(0, -deep, D / 2, W, H + deep, D, wall); X = np.linspace(-W / 2 + 2.2, W / 2 - 2.2, 13); m.box(0, h0 - .4, -.2, W + .6, .5, .8, STONE)
+    for x in X: window(m, x, .9, 3.6, 2.3, far, 'r', .75, frame=STONE, o=.22, sill=False); far or awning(m, x, 5.1, 2.8, far, cloth, None, 1.6, .5)
     for k in range(fl):
         y = h0 + h * k
         for x in X: win(m, x, y + .15, 1.5, 2.8, far, lit(m, .6))
@@ -63,6 +63,30 @@ def hotel(far):
     dome(m, 0, H + 4.6, 5.2, 5.4, far, h=5.2, col='#7c878d', ribs=12, cross_=False); m.box(0, H + .4, 3.6, 12.4, 5.2, 7.4, CREAM); m.box(0, H + 5.4, 3.6, 13.2, .5, 8.2, STONE); window(m, 0, H + 1.4, H + 3.4, 3.4, far, 'r', .8, z=-.1, frame=STONE, sill=False)
     m.box(0, 5.4, -3, 12, .3, 6, '#3a4046'); [m.box(x, 0, -5.7, .22, 5.4, .22, '#3a4046') for x in (-5.6, 5.6)]; far or [m.ball(x, 5.3, -5.95, .12, '#ffe6b0', 5, .95) for x in np.linspace(-5.8, 5.8, 17)]; m.lathe(0, H + 14.6, 5.2, [(.08, 0), (.05, 5)], 4, '#d8d8d8'); m.quad((0, H + 17.4, 5.2), (3.2, H + 17.2, 5.4), (3.2, H + 18.3, 5.4), (0, H + 18.4, 5.2), RED_, both=True); m.quad((0, H + 16.3, 5.2), (3.2, H + 16.1, 5.4), (3.2, H + 17.2, 5.4), (0, H + 17.4, 5.2), WHITE_, both=True)
     m.flood(.07, 12); return m
+
+
+@thing('ms_grand', 46, 24, 4000)
+def grand(far):
+    """the hotel over the Hairpin: warm walls, red awnings, guests on every balcony, its invented name in lights along the roof"""
+    from . import art
+    from .things import person
+    m = hotel(far, 107, '#f3cfa4', RED_, deep=16)
+    if not far:
+        for k in range(5):
+            for i in range(5 - k // 2): x = m.R.uniform(-20, 20); [person(m, x + .62 * j, 6.2 + 4.0 * k + .04, -.42, m.R, arms=m.R.random() < .5) for j in range(int(m.R.integers(1, 4)))]
+    g, w = art.words('HOTEL MIRELUNA', 2.3, 'poster', .09); m.box(-13.5, 31.0, -.1, 17.5, .12, .1, '#5a6266'); board(m, [(art.affinity.translate(g, .1, .1), '#ffe2a0')], w + .2, 2.6, 7.0 + w / 2 - .0 if False else -13.5 + w / 2, 31.1, -.16, glow=.95, step=90)
+    return m
+
+
+@thing('ms_parvis', 30, 20, 1100)
+def parvis(far):
+    """the chapel's terrace: a balustrade, seven broad steps, two stone urns with flowers, lanterns"""
+    m = V(108); m.box(0, -3, 11.0, 27, 3.0, 36, '#e6d8ba')
+    for i in range(7): m.box(0, -3, -7.2 - .42 * i, 13 + .5 * i, 2.86 - .28 * (i + 1) + .14, .9, '#efe4ca')
+    for s in (-1, 1):
+        m.box(s * 10.2, 0, -6.7, 6.6, .9, .35, STONE); m.box(s * 13.3, 0, 8, .35, .9, 29, STONE); m.lathe(s * 7.0, 0, -6.7, [(.55, 0), (.55, 1.2), (.35, 1.3), (.8, 1.9), (.85, 2.0), (.1, 1.9)], 7 if far else 12, '#d9c9a6'); mound(m, s * 7.0, 2.3, -6.7, .75, 10 if far else 26); far or flowers(m, s * 7.0, 2.3, -6.7, .75, 12, ['#ef8fa8', '#f7d8de'], .14)
+        m.lathe(s * 12.4, 0, -6.2, [(.12, 0), (.07, 4.2)], 6, '#2f4a42'); m.lathe(s * 12.4, 4.2, -6.2, [(.16, 0), (.30, .2), (.30, .75), (.05, .95)], 7, '#ffe0a8', .95)
+    return m
 
 
 @thing('ms_cafe', 34, 16, 2600)
@@ -84,23 +108,44 @@ def chapel(far):
     m.flood(.14, 7); return m
 
 
-@thing('ms_palace', 110, 60, 7000)
+@thing('ms_palace', 232, 84, 7000)
 def palace(far):
-    """the palace on the Rock: a long pale front between medieval towers with swallow-tailed battlements, a clock, the red and white flag"""
-    m = V(105); P_ = '#f0d9b8'
-    def crown(x, z, y, w, d, col):
-        m.box(x, y, z, w + 1.2, 1.0, d + 1.2, tint(col, .95))
-        for i in range(max(3, round(w / 2.4))): a = x - w / 2 + (i + .5) * w / max(3, round(w / 2.4)); [m.box(a, y + 1.0, z + s * (d / 2 + .3), 1.2, 1.7, .6, col) for s in (-1, 1)]
-        for i in range(max(2, round(d / 2.6))): a = z - d / 2 + (i + .5) * d / max(2, round(d / 2.6)); [m.box(x + s * (w / 2 + .3), y + 1.0, a, .6, 1.7, 1.2, col) for s in (-1, 1)]
-    m.box(-4, -14, 18, 74, 14 + 15, 26, P_); m.box(-4, 15, 18, 75, .7, 27, STONE); crown(-4, 18, 15.4, 74, 26, P_); m.box(-4, -10, 44, 90, 22, 30, tint(P_, .97)); crown(-4, 44, 12, 90, 30, tint(P_, .97))
-    for x, z, w, h, c in ((-46, 16, 11, 25, '#d9c4a0'), (38, 14, 12, 29, '#d9c4a0'), (50, 26, 10, 22, '#cdb893'), (8, 34, 9, 27, '#e6d2ae'), (-30, 40, 9, 22, '#d9c4a0')):
-        m.box(x, -14, z, w, h + 14, w, c); crown(x, z, h, w, w, c); [m.F(x - .7 + e, x + .7 + e, h - 6, h - 3.4, z - w / 2 - .05, GLOWW, .6) for e in (-2, 2)]
-    m.poly([(8 + 1.7 * math.cos(a), 23 + 1.7 * math.sin(a)) for a in np.linspace(0, 6.283, 13)[:-1]], 29.4, '#fff6e0', .7)
-    for x in np.linspace(-37, 29, 16):
-        for y, h in ((1.4, 2.8), (6.4, 3.4), (11.4, 2.0)): g = lit(m, .7); m.F(x - .8, x + .8, y, y + h, 4.93, GLOWW if g else '#5a676c', g); far or m.box(x, y + h + .1, 4.8, 2.1, .25, .4, STONE)
-    window(m, -4, 0, 4.4, 4.0, far, 'r', .5, z=4.9, frame=STONE, o=.6, sill=False); [m.box(-4 + s * 3.4, 0, 4.4, 1, 8, 1, STONE) for s in (-1, 1)]; m.box(-4, 8, 4.2, 9, .6, 1.8, STONE)
-    m.lathe(38, 31, 14, [(.12, 0), (.07, 12)], 5, '#e0e0e0'); m.quad((38, 40, 14), (44.5, 39.5, 14.6), (44.5, 41.6, 14.6), (38, 42.4, 14), RED_, both=True); m.quad((38, 37.8, 14), (44.5, 37.4, 14.6), (44.5, 39.5, 14.6), (38, 40, 14), WHITE_, both=True)
-    m.flood(.16, 16); return m
+    """the palace on the Rock, larger than life so that it crowns the harbour from Tabac: a long pale front of three storeys over a sloping foot and a gallery, medieval towers with swallow-tailed battlements, a clock, the red and white flag"""
+    m = V(105); P_, T1, T2 = '#f3dcb6', '#e4cda4', '#d6bd92'
+    def crown(x, z, y, w, d, col):      # a gallery on brackets, then battlements
+        m.box(x, y, z, w + 2.4, 1.8, d + 2.4, tint(col, .95)); m.box(x, y - 1.1, z, w + 1.2, 1.1, d + 1.2, tint(col, .72))
+        for n, L, put in ((max(4, round(w / 4.2)), w, lambda a, s: (x + a, z + s * (d / 2 + .85), 2.3, .8)), (max(3, round(d / 4.6)), d, lambda a, s: (x + s * (w / 2 + .85), z + a, .8, 2.3))):
+            for i in range(n):
+                a = -L / 2 + (i + .5) * L / n
+                for s in (-1, 1):
+                    X, Z, ww, dd = put(a, s); m.box(X, y + 1.8, Z, ww, 2.2, dd, col)
+                    if not far: [m.box(X + (e * .72 if ww > dd else 0), y + 4.0, Z + (e * .72 if dd > ww else 0), .8 if ww > dd else ww, .9, .8 if dd > ww else dd, col) for e in (-1, 1)]
+    def lights(x0, x1, n, y, h, w, z, p=.72, arch=True):
+        for x in np.linspace(x0, x1, n):
+            g = lit(m, p); c = tint(GLOWW, m.R.uniform(.92, 1.08)) if g else '#5f6f78'
+            if arch: m.F(x - w / 2 - .45, x + w / 2 + .45, y - .3, y + h + .7, z - .05, STONE); m.poly([(x + w / 2 * math.cos(a), y + h - w / 2 + w / 2 * math.sin(a)) for a in np.linspace(0, math.pi, 5 if far else 9)] + [(x - w / 2, y), (x + w / 2, y)], z - .12, c, g)
+            else: m.F(x - w / 2 - .4, x + w / 2 + .4, y - .3, y + h + .5, z - .05, STONE); m.F(x - w / 2, x + w / 2, y, y + h, z - .10, c, g)
+            far or m.box(x, y + h + 1.0, z - .25, w + 1.6, .35, .7, STONE)
+    def mass(x0, x1, z0, z1, h, col, k=1): m.box((x0 + x1) / 2, -10, (z0 + z1) / 2, x1 - x0, h + 10, z1 - z0, col); crown((x0 + x1) / 2, (z0 + z1) / 2, h, x1 - x0, z1 - z0, col) if k else None
+    mass(-86, 62, 8, 46, 34, P_); mass(-112, -60, 14, 60, 26, tint(P_, .95)); mass(56, 104, 16, 62, 27, tint(P_, .96)); mass(-70, 80, 46, 82, 39, tint(P_, .93))
+    m.quad((62, 0, 3.5), (-86, 0, 3.5), (-86, 8.4, 7.9), (62, 8.4, 7.9), tint(T1, .96)); m.quad((62, -10, 3.5), (-86, -10, 3.5), (-86, 0, 3.5), (62, 0, 3.5), T2)
+    for x, z, w, h, c in ((-98, 12, 19, 43, T1), (70, 9, 23, 52, T1), (102, 30, 16, 36, T2), (-4, 52, 19, 58, '#ead6b0'), (-56, 62, 16, 47, T1), (44, 66, 17, 50, T2)):
+        m.box(x, -10, z, w, h + 10, w, c); crown(x, z, h, w, w, c)
+        for y in ((h - 12, h - 25, h - 38) if h > 42 else (h - 11, h - 23)): y > 4 and lights(x - w * .22, x + w * .22, 2, y, 4.4, 2.0, z - w / 2, .7)
+        for s in (-1, 1):
+            X = x + s * (w / 2 + .1)
+            for zz in (z - w * .2, z + w * .2): a, b = (zz - .9, zz + .9)[::s]; m.quad((X, h - 12, b), (X, h - 12, a), (X, h - 7.6, a), (X, h - 7.6, b), GLOWW, .6)
+    lights(-79, 54, 15, 11.5, 5.6, 2.9, 7.95); lights(-79, 54, 15, 20.4, 5.0, 2.5, 7.95, .6); lights(-79, 54, 15, 28.3, 2.8, 1.9, 7.95, .5, False); lights(-86.5, -64, 3, 15, 4.6, 2.4, 13.9); m.box(-12, 18.4, 7.6, 148, .8, 1.2, STONE); m.box(-12, 27.0, 7.6, 148, .7, 1.1, STONE)
+    lights(84, 99, 3, 15, 4.6, 2.4, 15.9)
+    for x in np.linspace(-74.3, 49.3, 14): m.box(x, 8.4, 7.7, 1.2, 25, .6, tint(STONE, 1.02))      # flat piers between the windows
+    # the gate under its loggia, two flights of steps
+    m.box(-12, 0, 3.6, 30, 9.6, 5.4, STONE); m.box(-12, 9.6, 3.4, 32, .8, 6.4, tint(STONE, .96)); far or rail(m, -28, 4, 10.4, .4, False, col=STONE, step=.9)
+    for x in (-22, -12, -2): m.poly([(x + 3 * math.cos(a), 5 + 3 * math.sin(a)) for a in np.linspace(0, math.pi, 9)] + [(x - 3, .2), (x + 3, .2)], .82, GLOWW if x != -12 else '#7a3a2a', .8 if x != -12 else .25)
+    m.poly([(-4 + 4.6 * math.cos(a), 49 + 4.6 * math.sin(a)) for a in np.linspace(0, 6.283, 25)[:-1]], 42.3, GOLDEN, .3); m.poly([(-4 + 3.9 * math.cos(a), 49 + 3.9 * math.sin(a)) for a in np.linspace(0, 6.283, 25)[:-1]], 42.2, '#fff6e0', .85); m.box(-4, 49, 42.0, .5, 3.1, .1, '#2c2f31'); m.box(-3.0, 48.8, 42.0, 2.2, .45, .1, '#2c2f31')
+    m.lathe(70, 54, 9, [(.34, 0), (.16, 24)], 6, '#e6e6e6')
+    for h0, h1, c in ((68, 72.5, WHITE_), (72.5, 77, RED_)):
+        for i in range(4): x0, x1 = 70.2 + 3.6 * i, 73.8 + 3.6 * i; w0, w1 = (.9 * math.sin(i * 1.4), .9 * math.sin(i * 1.4 + 1.4)); m.quad((x0, h0 - .25 * i, 9 + w0), (x1, h0 - .25 * i - .25, 9 + w1), (x1, h1 - .25 * i - .25, 9 + w1), (x0, h1 - .25 * i, 9 + w0), c, .12, both=True)
+    m.flood(.20, 34); return m
 
 
 @thing('ms_cathedral', 26, 40, 6000)
@@ -146,7 +191,7 @@ def pits(col, second, seed, title):
             [m.lathe(x + 2.5, .1 + .28 * j, D - 1.6, [(.36, 0), (.4, .06), (.4, .22), (.36, .28)], 10, '#24272a') for j in range(4)]; [m.lathe(x - 2.5, .1 + .28 * j, 2.2, [(.36, 0), (.4, .06), (.4, .22), (.36, .28)], 10, '#24272a') for j in range(3)]
             m.box(x - 2.0, .1, D - 1.5, 1.7, 1.0, .7, second); [m.box(x - 2.0, .28 + .26 * j, D - 1.87, 1.5, .03, .03, '#dfe3e6') for j in range(3)]; m.box(x - 2.0, 1.1, D - 1.5, 1.8, .06, .8, '#c9ced1'); [m.box(x - 1.9 + .5 * j, 2.0, D - .55, .10, .6, .06, '#c9ced1') for j in range(4)]
             for px, pz in ((x + 1.35, 2.2), (x - 1.4, 4.6), (x + 1.2, 5.4)): person(m, px, .1, pz, m.R, col=col if px > x else WHITE_, trousers='#2c3446', arms=px > x + 1.3, k=1.05)
-        for i in range(7): x = -5.8 + 1.95 * i + m.R.uniform(-.4, .4); person(m, x, 4.35, -.02, m.R, arms=i % 3 == 0)
+        for c, k in ((m.R.uniform(-5.6, -3.4), int(m.R.integers(2, 5))), (m.R.uniform(1.2, 4.6), int(m.R.integers(2, 4)))): [person(m, c + .58 * i + m.R.uniform(-.1, .1), 4.35, -.02 + .5 * (i % 2), m.R, arms=m.R.random() < .4, k=m.R.uniform(.94, 1.06)) for i in range(k)]      # (guests in twos to fours)
         m.box(0, 4.3, -.42, W, .06, .06, STEEL); m.box(0, 5.35, -.42, W, .07, .07, STEEL); [m.box(x, 4.3, -.42, .06, 1.05, .06, STEEL) for x in np.linspace(-W / 2 + .1, W / 2 - .1, 9)]; m.box(0, 4.18, -.1, W, .12, .95, WHITE_)
         return m
     return f
