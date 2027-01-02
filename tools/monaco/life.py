@@ -69,7 +69,7 @@ def stand(api):
     cf = np.array(land.CAFE[0]); f = N8(land.CAFE[1]); t = np.array((-f[1], f[0]))
     for i in range(7):
         for r in (5.6, 9.4): p = cf + t * (-15 + 5 * i) + f * r; ROAD.distance(Point(*p)) > 7.6 and put('st_cafe', p, f, y=43.7, foot=True, paint=['#c8202c', '#f7f5f0'][(i + int(r)) % 2])
-    m = SQUARE - 34; p = off(m, -7.0); put('fi_waiter', p, rd.right(m), y=height(m) + T_, scale=1.45, foot=True)
+    m = SQUARE - 34; p = off(m, -7.0); put('fi_waiter', p, rd.right(m), y=height(m) + T_, scale=1.12, foot=True)
     cs = np.array(land.CASINO[0]); f = N8(land.CASINO[1]); t = np.array((-f[1], f[0]))
     for s in (-1, 1):
         for i in range(4): p = cs + t * s * (13 + 6.6 * i) + f * (7 + (i % 2) * 5); ROAD.distance(Point(*p)) > 8 and put('gd_bed' if i % 2 else 'tr_palm1', p, f, y=43.7)
@@ -102,6 +102,17 @@ def stand(api):
     for m in np.arange(104, 250, 6.5):      # pines and palms on the slope behind the chapel, before the blocks' bare feet
         for d in (38, 47, 57): p = off(m + R.uniform(-2, 2), -d); free(p, 2.6, 20) and (put(R.choice(['tr_pine', 'tr_pine', 'tr_palm2']), p, (1, 0), y=land.ground(*p), scale=R.uniform(1.0, 1.35)), G.add(Point(*p).buffer(3)))
     m0 = END - 262 - 8.1; put('rc_mural', off(m0, 18.9), -way(m0), y=height(m0) + 1.3)      # a painted wall where the pits begin
+    from .city import ITEMS      # a painted wall on the lone house at Tabac, the side a rider comes upon
+    q0 = min((q for q in ITEMS if q['asset'][:2] == 'mv'), key=lambda q: math.dist(q['p'], off(2366, 18))); W_, D_0 = SIZE[q0['asset']]; a = math.radians(q0['yaw']); f0 = np.array((-math.sin(a), math.cos(a))); t0 = np.array((-f0[1], f0[0])); c0 = np.array(q0['p']) - f0 * D_0 / 2
+    n0, h0 = max(((f0, D_0 / 2), (-f0, D_0 / 2), (t0, W_ / 2), (-t0, W_ / 2)), key=lambda e: float(e[0] @ N8(off(2338, 0) - c0))); put('rc_mural', c0 + n0 * (h0 + .22), n0, y=q0['y'] + 2.6, scale=.95)
+    from shapely.ops import unary_union      # the moles: palms, lamps, tables, so that they are quays and not slabs
+    M_ = unary_union(land.MOLES).difference(land.SEA.buffer(3.2)); x0, y0, x1, y1 = M_.bounds; i = 0
+    for y in np.arange(y0 + 5, y1, 13):
+        for x in np.arange(x0 + 5, x1, 13):
+            p = np.array((x + R.uniform(-2, 2), y + R.uniform(-2, 2))); k = ('tr_palm1', 'st_lamp', 'tr_pine', 'st_cafe', 'tr_palm2', 'tr_palm3', 'st_lamp')[i % 7]
+            if not M_.contains(Point(*p)) or not free(p, 2.2, 9): continue
+            i += 1; put(k, p, (0, 1), y=3.42, foot=k[:2] != 'tr', **({'paint': R.choice(['#c8202c', '#f7f5f0', '#2fa6b8'])} if k == 'st_cafe' else {})); G.add(Point(*p).buffer(2.4))
+    print('  on the moles', i)
     # ---- the forecourts [monaco 3]: something to look at every fifteen metres, people round it in twos to fives
     SC = [('cafe', 'st_cafe', 'st_cafe'), ('stall', 'gd_stall0', 'st_pots'), ('cars', 'fi_tour1', 'fi_tour4'), ('bed', 'gd_bed', 'st_bench'), ('cafe', 'st_cafe', 'st_oleander'), ('stall', 'gd_stall2', 'gd_bed'), ('cars', 'fi_tour3', 'fi_tour0')]; q = 0
     for a, b, sd, D_ in ((6, 128, 1, (12.5, 19.5)), (2496, 2560, -1, (10.5, 17)), (2600, 2650, -1, (11, 18.5)), (2712, 2850, -1, (11.5, 19)), (2872, 3026, -1, (11.5, 20)), (2986, 3040, 1, (12, 19)), (2104, 2112, 1, (10, 16))):
@@ -170,6 +181,6 @@ def apply(S, api):
     S['lakeFleet'] = {'waterM': .05, 'pace': [{'asset': 'rb_speedboat', 'fromM': TUN0 + 8, 'toM': TUN1 - 8, 'side': 'left', 'lat': 71, 'leadM': 104, 'scale': 3}]}
     hd = lambda v: round(math.degrees(math.atan2(v[0], v[1])) % 360, 1)
     S['cliffDivers'] = [{'atM': 2600 + e * x, 'right': round(27.5 + 10.5 + 2.6 - 1.9 - 3.1, 2), 'upM': h + .05, 'headDeg': hd(-rd.right(2600)), 'waterY': round(ph + things.POOL_W, 2), 'everyS': 7.5, 'phase': round(.33 * i, 2), 'outM': 2.6 + .3 * i, 'scale': 2.0, 'colors': ['#c8202c', '#f7f5f0', '#e2b04a', '#2f5a8a']} for i, (x, h) in enumerate(things.TOWERS) for e in (POOL_E,)]
-    S['flypast'] = {'fromM': 318, 'atM': 420, 'path': [[-900, 150, 190], [-250, 46, 104], [200, 12, 92], [800, -60, 130], [1900, -160, 260], [3300, -300, 540]], 'mps': 88, 'lingerS': 60, 'scale': 1.7, 'gapM': 13, 'colors': ['#d8202c', '#f7f5f0', '#d8202c']}
+    S['flypast'] = {'fromM': 318, 'atM': 420, 'path': [[-900, 150, 190], [-250, 46, 104], [200, 12, 92], [800, -60, 130], [1900, -160, 260], [3300, -300, 540]], 'mps': 88, 'lingerS': 60, 'scale': 1.7, 'gapM': 13, 'colors': ['#d8202c', '#f7f5f0', '#d8202c'], 'untilM': round(3 * E + 10)}
     c0 = np.array(land.CASINO[0]); fc = N8(land.CASINO[1]); tc = np.array((-fc[1], fc[0])); S['searchLights'] = {'power': .9, 'items': [{'lat': LL(p)[0], 'lon': LL(p)[1], 'y': 74, 'color': c, 'azDeg': az, 'tiltDeg': t, 'swingDeg': 12, 'seconds': s, 'highM': 460, 'wideDeg': 1.7, 'onM': round(3 * E + 200)} for p, c, az, t, s in ((c0 + tc * 21 - fc * 6, '#ffe9c4', 215, 20, 24), (c0 - tc * 21 - fc * 6, '#fff4e0', 120, 24, 29), (c0 - fc * 40 + tc * 9, '#ffdcae', 300, 26, 33), (c0 - fc * 40 - tc * 9, '#fff4e0', 30, 22, 21))]}
     S['fountainJets'] = [{'lat': LLf((150, 356))[0], 'lon': LLf((150, 356))[1], 'yM': 44.22, 'rings': [{'n': 26, 'r': 5.3, 'to': 2.3, 'high': 2.4, 'thick': .15}, {'n': 10, 'r': 1.7, 'to': 3.6, 'high': 1.2, 'thick': .12, 'up': 1.7}, {'n': 3, 'r': .5, 'to': .5, 'high': 4.6, 'thick': .28, 'up': 1.6}], 'color': '#ffe0b0', 'show': {'fromM': 770, 'toM': 905, 'high': 2.1}}]

@@ -132,7 +132,7 @@ for _n, _b in (('gr_stand', 0), ('gr_standb', 6), ('gr_standc', 2)): thing(_n, 1
 @thing('rc_mural', 9, .3, 900)
 def mural(far):
     from . import art
-    m = V(465); m.box(0, -1.3, .15, 9.4, 6.9, .2, WHITE_); board(m, art.wheel(3.2), 3.2, art.H, 4.3, .5, -.02, k=2.69, step=40); return m
+    m = V(465); m.box(0, .3, .15, 9.0, 3.2, .2, WHITE_); board(m, art.wheel(3.2), 3.2, art.H, 4.3, .5, -.02, k=2.69, step=40); return m
 def seats(R, n=20):      # places on one stand: x, y, z in its own metres, which row
     return [(-5.6 + 11.2 * (i + .5) / n + R.uniform(-.08, .08), 1.3 + RISE_ * r, STEP * r + .42, r) for r in range(ROWS) for i in range(n) if R.random() < .93]
 
