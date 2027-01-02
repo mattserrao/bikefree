@@ -104,6 +104,7 @@ export function makeScene(base, ctx) {
     compiled: { worldV: WORLD_V, region: pick.row?.id || null, level: pick.level, family: pick.family || null, biome: pick.biome, credit: 'Map data © OpenStreetMap contributors (ODbL). Heights: AWS Terrain Tiles.' },
   });
   // (dropM: a building of the map that no model of the set fits is left out near the road, where its plain block would show; far off it stays and fills the town)
+  if (ctx.seaCells > 150) sc.sea = true;   // (a coast road: the sea is drawn, whatever the donor route had; 150 cells are 6 hectares of it)
   if (sc.homes) sc.homes = { ...sc.homes, map: true, dropM: 55, seed: seed % 1000 };
   // ---- the everyday parts, each from the map's own tags (and only where the toolbox has the part: ctx.parts)
   const parts = ctx.parts || {}, LEFT = /^(GB|IE|IM|JP|AU|NZ|IN|PK|LK|BD|NP|ZA|KE|TZ|UG|NA|BW|TH|ID|MY|SG|HK|CY|MT|JM)$/.test(country), widthAt = (s) => (zones.find((z) => s >= z.fromM && s <= z.toM)?.pavedM ?? 6);
