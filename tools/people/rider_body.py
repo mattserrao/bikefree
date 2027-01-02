@@ -16,7 +16,7 @@ X = np.array([1., 0, 0])
 # corners up, soft cheeks and jaw, a touch younger. MakeHuman's own detail targets (tools/people/mh/extract.py 'x-…').
 STYLE = {'x-eye-big': .85, 'x-eye-open': .45, 'x-eye-nobag': .6, 'x-lips-full': .45, 'x-mouth-up': .55, 'x-smile': .18, 'x-cheek-full': .30, 'x-young': .40, 'x-jaw-soft': .25}
 MAN = {'male-young': 1, 'male-max-avg': .30, 'male-avg-min': .30, **STYLE}          # a racing cyclist: lean, some muscle
-WOMAN = {'female-young': .85, 'male-young': .15, 'female-max-avg': .30, 'female-avg-min': .40, **STYLE, 'x-lips-full': .65}      # (a racing cyclist too: leaner than MakeHuman's young woman)
+WOMAN = {'female-young': .85, 'male-young': .15, 'female-max-avg': .30, 'female-avg-min': .40, **STYLE, 'x-lips-full': .85, 'x-eye-big': 1.1, 'x-eye-open': .6, 'x-jaw-soft': .75, 'x-oval': .5, 'x-young': .6, 'x-cheek-full': .45}      # (her face her own: a narrower jaw, larger eyes, fuller lips)      # (a racing cyclist too: leaner than MakeHuman's young woman)
 # builds, on top of either: slim (less muscle, less weight), strong (more muscle, a little more weight)
 BUILD = {'slim': {'{s}-min-avg': .45, '{s}-avg-min': .40}, 'strong': {'{s}-max-avg': .60, '{s}-avg-max': .12}}
 def with_build(shape, sex, build):

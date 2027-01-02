@@ -454,7 +454,8 @@ function riderMaterial(map, kit = null, share = null) {
         #endif
         if (uKS.x > .5) diffuseColor.rgb = bfSlots(diffuseColor.rgb);
         // [riders and fans, 1 Jan 2027] what the atlas paints as hair (under the helmet, the brows, a beard: one violet no kit has, tools/build_rider.py HAIR_KEY) in his own hair's colour
-        { float ph = floor(vPart + .5); if (ph == 5. || (ph > 18.5 && ph < 21.5)) { float wH = smoothstep(.22, .78, (bfAtlas.b - bfAtlas.r + .47) / .905); diffuseColor.rgb = mix(diffuseColor.rgb, uHr * (.55 + .5 * clamp(bfLum(bfAtlas) / .104, 0., 1.)), wH); } }
+        { float ph = floor(vPart + .5); if (ph == 5. || (ph > 18.5 && ph < 21.5)) { float wH = clamp((bfAtlas.b - bfAtlas.r + .47) / .905, 0., 1.);      // ([second round] how much of this texel is the key: exactly, for the atlas is filtered in linear light. What is left of it is skin: taken as his skin's own tone, not from the texel, which is part violet there (it left a violet rim round the brows and along the hairline))
+          if (wH > .02) { vec3 bfSkinNow = uSk.w > .5 ? uSk.rgb : bfToLin(vec3(.84, .627, .486)); diffuseColor.rgb = mix(mix(diffuseColor.rgb, bfSkinNow * .92, smoothstep(.02, .25, wH)), uHr * (.55 + .5 * clamp(bfLum(bfAtlas) / .104, 0., 1.)), smoothstep(.0, .85, wH)); } } }
         ${SEAT_GLSL.seams}
         diffuseColor.rgb *= mix(vShade.x, 1., step(.5, bfLoose));
         // (user, 24 Nov — Zwift parity: "higher-resolution kit"): the atlas is 256 colours; fabric (low specular)
@@ -476,7 +477,7 @@ function riderMaterial(map, kit = null, share = null) {
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(.6, .28, smoothstep(.1, .6, vShade.y));' + SEAT_GLSL.rough)   // ([vivid] the fabric satin, not matte: Zwift kit catches the light)
       .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n' + SEAT_GLSL.dull + '\n#ifdef USE_CLEARCOAT\nmaterial.clearcoat *= smoothstep(.55, .8, vShade.y);\n#endif');
   };
-  m.customProgramCacheKey = () => 'bf-rider-20';
+  m.customProgramCacheKey = () => 'bf-rider-21';
   return m;
 }
 

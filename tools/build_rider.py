@@ -1213,6 +1213,13 @@ def paint_torso(U, Vv, k):
     c = mix(c, hexrgb('#2a2d33'), band(u, -1, 0.004, 0.002) + band(u, 0.996, 2, 0.002))   # zip
     c = mix(c, hexrgb(k['panel']), band(t, 0.94, 2, 0.006))                               # collar
     c = mix(c, hexrgb(k['accent']), band(t, 0.928, 0.94, 0.003))
+    # [second round] cloth has folds (owner's reference): creases across the belly where he bends, pulled lines from the armpits, a soft light along the spine and the chest.
+    # Lightness only, and within what the app's kit colours keep (rider.js: a shade's ratio to its colour, .55 – 1.45).
+    front = np.cos((u - 0.0) * 2 * math.pi) * .5 + .5; rng = np.random.default_rng(4); f = np.zeros(U.shape)
+    for k_ in range(7): f += rng.uniform(.5, 1) * np.sin((t * rng.uniform(38, 70) + rng.uniform(0, 6) + .9 * np.sin(u * 2 * math.pi * rng.integers(1, 4) + rng.uniform(0, 6)))) * band(t, .30, .56, .06)
+    f = f / 7 * (.35 + .65 * front)
+    for sgn in (1, -1): d = (u - (.25 if sgn > 0 else .75)); f += .5 * np.sin((d * 26 * sgn + (t - .78) * 34)) * np.exp(-(d / .10) ** 2 - ((t - .74) / .12) ** 2)      # (from the armpits)
+    c = c * (1 + .16 * f)[..., None] * (1 + .05 * np.cos((u - .5) * 2 * math.pi) * band(t, .45, .95, .1))[..., None]
     return c * noise(U.shape, 0.035, 1)[..., None]
 
 
@@ -1270,13 +1277,15 @@ def paint_head(U, Vv, k):
     c = mix(c, c * cool, .34 * g(aa - ea, Vv - (ev - .012), .17, .030))                               # the sockets: the eyes sit in a little shade
     c = mix(c, c * cool, .30 * g(a, Vv - (mv + .045), w * .7, .010))                                   # under the lower lip
     c = mix(c, c * np.array([1.05, 1.03, 1.0]), .5 * g(a, Vv - (ev - .075), .45, .030))                # the brow's light
-    line = np.interp(aa, [0, .55, 1.00, 1.30, 1.55, 1.85, 2.30, math.pi], [.235, .25, .37, .455, .47, .56, .66, .70])      # (where the hair ends, by the angle round from the nose)
-    hair = band(Vv, -1, line, 0.012) * (.82 + .18 * noise(U.shape, 0.6, 9))
+    # where the hair ends, by the angle round from the nose. [second round] It showed nowhere in front (the line lay under the helmet, whose rim is at about .52 here: measured
+    # with painted lines, BF_CAL): now a fringe under the rim, down the temple to a sideburn before the ear, round above the ear, and down to the nape; its edge in strands
+    line = np.interp(aa, [0, .45, .80, 1.05, 1.25, 1.40, 1.60, 1.85, 2.30, math.pi], [.540, .548, .565, .600, .648, .600, .560, .580, .660, .700]) + .005 * np.sin(a * 23) + .003 * np.sin(a * 57 + 1.3)
+    hair = band(Vv, -1, line, 0.010) * (.80 + .20 * (.5 + .5 * np.sin(a * 150 + 9 * Vv)) * noise(U.shape, 0.5, 9))
     dark = np.zeros(U.shape)
     for s_ in ('eyeR', 'eyeL'):
         e0, e1 = FACE[s_]; x = (a - e0) * (1 if e0 > 0 else -1); t = np.clip(x / .33, -1, 1)
         arch = e1 - .058 - .012 * np.cos(t * math.pi / 2) + .008 * np.clip(t, 0, 1); th = .0125 * (1 - .55 * np.clip(t, 0, 1) ** 2) * (1 - .25 * np.clip(-t, 0, 1))      # (thick over the eye, tapering out)
-        hair = np.maximum(hair, band(x, -.22, .36, .012) * band(Vv, arch - th, arch + th, .0016))      # (a hard edge: where the key colour is half mixed with skin the app leaves a violet rim)
+        hair = np.maximum(hair, band(x, -.22, .36, .03) * band(Vv, arch - th, arch + th, .005))
         lid = e1 - .0165 * np.cos(np.clip(x / .175, -1, 1) * math.pi / 2) - .002
         dark = np.maximum(dark, band(x, -.17, .19, .02) * band(Vv, lid - .0040, lid + .0030, .003) * .85)      # the lash line
     lips = np.clip(1 - (a / (w * .80)) ** 2, 0, 1) ** .8 * band(Vv, v0 + .004 * (a / (w * .8)) ** 2, v1 - .010 * (a / (w * .8)) ** 2, .004)      # (narrowing to the corners)
@@ -1284,7 +1293,7 @@ def paint_head(U, Vv, k):
     c = mix(c, c * .55, np.clip(1 - (a / (w * .92)) ** 2, 0, 1) ** .5 * band(Vv, mid - .0022, mid + .0022, .002) * .8)      # (the line between them)
     c = mix(c, c * np.array([.34, .26, .24]), dark)
     if os.environ.get('BF_CAL'):
-        for vv, col in ((.70, '#ff0000'), (.75, '#00ff00'), (.80, '#0000ff'), (.85, '#ffff00'), (.90, '#ff00ff')): c = mix(c, hexrgb(col), band(Vv, vv - .002, vv + .002, .001) * band(aa, -1, .5, .01))
+        for vv, col in zip([float(x) for x in os.environ['BF_CAL'].split(',')], ('#ff0000', '#00ff00', '#0000ff', '#ffff00', '#ff00ff', '#00ffff')): c = mix(c, hexrgb(col), band(Vv, vv - .002, vv + .002, .001) * band(aa, -1, 2.2, .01))
     return mix(c, hexrgb(HAIR_KEY), np.clip(hair, 0, 1))
 
 
