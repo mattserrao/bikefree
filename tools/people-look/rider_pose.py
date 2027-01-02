@@ -52,7 +52,7 @@ def root_is(b, k, r):
     return False
 
 # the line of the owner's photo (a racer, side on): the upper back rounded and nearly level, the neck on in line with it, the face tipped down and only the eyes up the road
-PITCH = dict(Pelvis=.60, Spine=.78, Spine1=1.08, Spine2=1.36, Neck=1.34, NeckB=1.26, Head=.40)
+PITCH = dict(Pelvis=.47, Spine=.68, Spine1=1.13, Spine2=1.47, Neck=1.42, NeckB=1.34, Head=.35)
 def seat(b, pitch=PITCH, curl=((.55, .75, .5), (.85, .95, .6), (.95, 1.0, .6), (1.0, 1.0, .6)), mix=.55):
     """→ posed corners, normals, {bone: rotation}, {joint: place}"""
     mid = (RJ['SHR'] + RJ['SHL']) / 2; spine0 = dict(b.j); chain = ['Pelvis', 'Spine', 'Spine1', 'Spine2']
