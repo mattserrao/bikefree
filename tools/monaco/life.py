@@ -123,6 +123,16 @@ def stand(api):
                 y = land.stand(*p) + .03; u = way(m); r = rd.right(m) * sd
                 for i, k in enumerate((k0, k1)): z = p + u * (-1.9 + 3.8 * i); free(z, 1.6, 7.6) and put(k, z, -r if kind != 'cars' else N8(-r + .55 * u), y=land.stand(*z) + .03, foot=True, **({'paint': R.choice(['#c8202c', '#f7f5f0', '#e2b04a', '#2fa6b8'])} if k == 'st_cafe' else {}), **({'scale': 1.15} if kind == 'cars' else {}))
                 G.add(Point(*p).buffer(3.4)); KNOTS.append((p - r * 2.6, R.randint(2, 5), y))
+    for m0, m1, sd, K in ((2528, 2584, 1, ('gd_bed', 'st_bench', 'st_pots', 'gd_bed', 'st_oleander')), (1925, 2075, -1, ('st_cafe', 'gd_bed', 'st_bench', 'tr_palm3', 'gd_stall1', 'st_cafe', 'st_oleander'))):      # in front of the pool, and the quay past the tunnel: low things and little groups of people
+        i = 0; DONE = []
+        for m in np.arange(m0, m1, 5.5):
+            for d in (9.5, 13, 17) if sd < 0 else (9.5, 14, 19, 24, 29):
+                p = off(m + (d * 1.3) % 4, sd * d); k = K[i % len(K)]
+                u_, r_ = way(2600), rd.right(2600); q = p - off(2600, 27.5); by_pool = sd > 0 and abs(q @ u_) < 35 and abs(q @ r_) < 18.5      # (the pool itself and its steps)
+                if sd > 0 and (by_pool or ROAD.distance(Point(*p)) < 7.8 or any(math.dist(p, z) < 4.6 for z in DONE)) or sd < 0 and not free(p, 1.9, 7.6) or land.SEA.buffer(1.5).contains(Point(*p)): continue
+                DONE.append(p); y = height(m) + T_ if d < 9 else land.stand(*p) + .03; i += 1; put(k, p, -rd.right(m) * sd, y=y, foot=True, **({'paint': R.choice(['#c8202c', '#f7f5f0', '#2fa6b8'])} if k == 'st_cafe' else {})); G.add(Point(*p).buffer(2.3))
+                if i % 3 == 0: KNOTS.append((off(m + 2.7, sd * (d + .5)), R.randint(2, 4), y))
+        print('  forecourt', m0, i)
     # ---- the open corners: oleanders, benches, tables, pines, wherever a rider sees bare paving
     n = 0
     for m in np.arange(4, END, 7):
