@@ -179,3 +179,13 @@ test('race words: a neighbour\'s or a plain set speaks the country\'s language, 
   const fs = await import('node:fs'), dir = new URL('../tools/.cache/compiler/worlds/', import.meta.url);
   if (fs.existsSync(new URL('udaipur.json', dir))) { const w = JSON.parse(fs.readFileSync(new URL('udaipur.json', dir), 'utf8')); assert.equal(w.scene.raceDay.labels.finish, 'FINISH', 'Rajasthan does not finish under the Moroccan donor\'s ARRIVÉE'); }
 });
+
+test('places: a house the map draws in the verge is moved straight back, and only then', async () => {
+  const { makePlaces } = await import('../js/compiler/places.js');
+  const line = Array.from({ length: 60 }, (_, i) => [50, 7 + i * 1.4e-4]), mlon = 111320 * Math.cos(50 * Math.PI / 180), box = (lat0, lon0, w, d) => [[lat0, lon0], [lat0, lon0 + w / mlon], [lat0 + d / 110540, lon0 + w / mlon], [lat0 + d / 110540, lon0], [lat0, lon0]];
+  const F = { buildings: [{ ring: box(50 + 2 / 110540, 7.002, 10, 8), tags: { building: 'house' } }, { ring: box(50 + 20 / 110540, 7.004, 10, 8), tags: { building: 'house' } }], areas: [], ways: [], points: [], lines: [], power: [], admin: {} };
+  const off = makePlaces(line, F).buildings, on = makePlaces(line, F, { clearM: 7.5 }).buildings;
+  const north = (b) => (b[0] - 50) * 110540;
+  assert.ok(Math.abs(north(on[0]) - north(off[0]) - 5.5) < .3, `the near house moves back 5.5 m (moved ${(north(on[0]) - north(off[0])).toFixed(2)})`);
+  assert.ok(Math.abs(north(on[1]) - north(off[1])) < .01, 'the far house stays'); assert.deepEqual(on[0][2], off[0][2], 'its plan keeps its shape');
+});

@@ -48,7 +48,7 @@ export async function compile(input, env) {
   const far = await makeFar(line, dem); lap('far');
   // ---- cover and places
   onStep('Land cover and buildings', .68);
-  const P = makePlaces(line, F);
+  const P = makePlaces(line, F, { clearM: 7.5 });   // (no house of the map nearer than 7.5 m to the middle of the road: 3.5 m of road, its verge, and a step back)
   const tags0 = null; void tags0;
   const table = await regions.table(), parts = await (regions.parts?.() ?? {});
   const mid = line[line.length >> 1], meanEle = G.roadEle.reduce((s, v) => s + v, 0) / G.roadEle.length;

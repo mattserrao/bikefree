@@ -71,7 +71,7 @@ function simplifyRing(ring, tol) {   // Douglas–Peucker on a closed ring of [x
  * makePlaces(line [[lat, lon] every 10 m], F (parseOsm), cfg) → the places object the engine reads as scene.places.
  * cfg: corridorM (1200), buildingsM (250), powerM (300), liftsM (3000), cellM (20)
  */
-export function makePlaces(line, F, { corridorM = 1200, buildingsM = 250, powerM = 300, liftsM = 3000, cellM = 20 } = {}) {
+export function makePlaces(line, F, { corridorM = 1200, buildingsM = 250, powerM = 300, liftsM = 3000, cellM = 20, clearM = 0 } = {}) {
   const lat0 = line.reduce((s, p) => s + p[0], 0) / line.length, mlat = 110540, mlon = mlonAt(lat0), la = line.map((p) => p[0]), lo = line.map((p) => p[1]);
   const north = Math.max(...la) + corridorM / mlat, south = Math.min(...la) - corridorM / mlat, west = Math.min(...lo) - corridorM / mlon, east = Math.max(...lo) + corridorM / mlon;
   const nx = Math.floor((east - west) * mlon / cellM) + 1, ny = Math.floor((north - south) * mlat / cellM) + 1, lc = new Uint8Array(nx * ny), other = new Uint8Array(nx * ny), OTHER = [null];
@@ -88,6 +88,9 @@ export function makePlaces(line, F, { corridorM = 1200, buildingsM = 250, powerM
   for (let k = 0; k < lc.length; k++) if (off[k] > reach) { lc[k] = 0; other[k] = 0; }
 
   const idx = lineIndex(line), buildings = [];
+  // metres from a point to the road near sample i (its two segments); with `dir`, also the way from the road's nearest point to it, in metres east (dx) and north (dy)
+  const toRoad = (la, lo, i, dir = false) => { let best = null; for (const j of [i - 1, i]) { if (j < 0 || j + 1 >= line.length) continue; const ax = (line[j][1] - lo) * mlon, ay = (line[j][0] - la) * mlat, bx = (line[j + 1][1] - lo) * mlon, by = (line[j + 1][0] - la) * mlat, ux = bx - ax, uy = by - ay, t = Math.max(0, Math.min(1, -(ax * ux + ay * uy) / (ux * ux + uy * uy || 1))), qx = ax + ux * t, qy = ay + uy * t, d = Math.hypot(qx, qy); if (!best || d < best.d) best = { d, dx: -qx, dy: -qy }; } return dir ? best || { d: 0, dx: 0, dy: 0 } : best ? best.d : Infinity; };
+  let moved = 0;
   for (const b of F.buildings) {
     const ring = b.ring, n = Math.max(1, ring.length - 1); let bla = 0, blo = 0; for (let i = 0; i < n; i++) { bla += ring[i][0]; blo += ring[i][1]; } bla /= n; blo /= n;
     const hit = idx.near(bla, blo, 3); if (!hit || hit.d > buildingsM) continue;
@@ -96,6 +99,13 @@ export function makePlaces(line, F, { corridorM = 1200, buildingsM = 250, powerM
     const poly = simplifyRing(xy, area < 400 ? .6 : 1.2), t = b.tags, kind = kindOf(t);
     let lv = parseFloat(t['building:levels']); lv = Number.isFinite(lv) ? Math.max(1, Math.min(20, Math.trunc(lv))) : 0;
     let h = parseFloat(String(t.height || '').replace('m', '')); h = Number.isFinite(h) ? Math.round(h * 10) / 10 : 0;
+    // A house the map draws at the very edge of a lane stands in our verge: the road here is drawn wider than a village street is. It is moved straight back from
+    // the road until its nearest wall is clearM from the middle (at most 6 m; the plan keeps its shape). Its neighbours behind may then touch it: unseen from the road.
+    if (clearM > 0 && hit.d < 60) {
+      let m = Infinity; for (let i = 0; i < n; i++) { const d = toRoad(ring[i][0], ring[i][1], hit.i); if (d < m) m = d; }
+      const c = toRoad(bla, blo, hit.i, true);
+      if (m < clearM && c.d > 1.5) { const k = Math.min(6, clearM - m) / c.d; bla += c.dy * k / mlat; blo += c.dx * k / mlon; moved++; }
+    }
     const e = [+bla.toFixed(6), +blo.toFixed(6), poly.flatMap((p) => [Math.round(p[0] * 10), Math.round(p[1] * 10)]), lv, KINDS.indexOf(kind), ROOFS.indexOf(t['roof:shape']), h, Math.round(hit.s), Math.round(hit.d)];
     if (t.name && has(kind, 'church', 'chapel', 'hotel', 'public')) e.push(t.name);
     buildings.push(e);
