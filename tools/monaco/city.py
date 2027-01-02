@@ -116,11 +116,12 @@ def crowd():
 
 
 def apply(S_, api):
-    m_ = api['m']; T = S_['street'] = {'name': 'City houses', 'shadow': {}, 'kit': 'models/monaco/city.json', 'kits': ['models/monaco/harbour.json', 'models/monaco/ways.json'], 'fade': .35, 'signals': False, 'roofs': False, 'zones': [], 'lamps': [], 'every': [], 'fences': [], 'cars': [], 'movers': [], 'items': []}; lay(); api['put'], api['beside'] = put, beside
+    """(while houses change: NOSEEN=1 python3 tools/riviera_scenes.py monaco; then node tools/seen.mjs monaco models/monaco/seen.json; then build without it)"""
+    m_ = api['m']; T = S_['street'] = {'name': 'City houses', 'shadow': {}, **({} if os.environ.get('NOSEEN') else {'seen': 'models/monaco/seen.json'}), 'kit': 'models/monaco/city.json', 'kits': ['models/monaco/harbour.json', 'models/monaco/ways.json'], 'fade': .35, 'signals': False, 'roofs': False, 'zones': [], 'lamps': [], 'every': [], 'fences': [], 'cars': [], 'movers': [], 'items': []}; lay(); api['put'], api['beside'] = put, beside
     for n, p in json.load(open(os.path.join(plan.ROOT, 'tools/monaco/pieces.json'))).items(): put(n, p, (0, 1), y=0)
     for n, x, z, fx, fy, h in json.load(open(os.path.join(plan.ROOT, 'tools/monaco/plants.json'))): put(n, (x, z), (fx, fy), y=h, foot=n[:6] == 'gd_rib')
     from . import life
     life.stand(api)
-    c = crowd(); la, lo = plan.ll(*c); S_['bowlCrowd'] = {'floodK': .62, 'file': 'models/monaco/crowd.json', 'lat': round(la, 7), 'lon': round(lo, 7), 'yM': 0, 'shirts': ['#f7f5f0', '#c8202c', '#f2efe6', '#e2b04a', '#2f6fa8', '#d8343a', '#f4f1ea', '#8fb8a8', '#f0a0a8'], 'paints': [['#c8202c', '#c8202c', '#f7f5f0']], 'roar': [[0, .5], [180, .12], [800, .3], [960, .12], [1220, .4], [1300, .1], [2250, .3], [2900, .35], [3100, .6], [3337, .7]], 'nearM': 58, 'reachM': 700, 'thinM': 170}
+    c = crowd(); la, lo = plan.ll(*c); S_['bowlCrowd'] = {'floodK': .62, 'file': 'models/monaco/crowd.json', 'lat': round(la, 7), 'lon': round(lo, 7), 'yM': 0, 'shirts': ['#f7f5f0', '#c8202c', '#f2efe6', '#e2b04a', '#2f6fa8', '#d8343a', '#f4f1ea', '#8fb8a8', '#f0a0a8'], 'paints': [['#c8202c', '#c8202c', '#f7f5f0']], 'roar': [[0, .5], [180, .12], [800, .3], [960, .12], [1220, .4], [1300, .1], [2250, .3], [2900, .35], [3100, .6], [3337, .7]], 'nearM': 58, 'reachM': 900, 'cellM': 70, 'simpleM': 70, 'thinM': 190, 'fadeM': 120}
     for q in ITEMS: x, z = rd.xz(*q['p']); T['items'].append({'asset': q['asset'], 'atM': round(q['m'], 1), 'side': 'right', 'lat': 30, 'r': .3, 'xz': [round(x, 2), round(z, 2)], 'yaw': q['yaw'], 'y': q['y'], 'foot': bool(q.get('foot', False)), **({'paint': q['paint']} if q.get('paint') else {}), **({'scale': q['scale']} if q.get('scale') else {})})
     print('  things', len(T['items']))
