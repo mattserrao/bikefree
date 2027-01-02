@@ -7,6 +7,10 @@ import { sceneOf, toStore } from './world.js';
 const BUILT = 'bikefree.compiled.v1', world = (id) => `world:${id}`, road = (id) => `road:${id}`;
 const notes = () => { try { return JSON.parse(localStorage.getItem(BUILT) || '{}'); } catch { return {}; } };
 const setNotes = (n) => { try { localStorage.setItem(BUILT, JSON.stringify(n)); } catch { /* full: the route shows as not built and can be built again */ } };
+/** The world version this app builds (js/compiler/scene.js WORLD_V; a test keeps the two the same). Kept here so the menu need not load the compiler to ask. */
+export const WORLD_NOW = 2;
+/** Was the world of `id` built by an older compiler? (then "Build the world" makes the newer one, on the same road) */
+export const stale = (id) => { const b = builtHere(id); return !!b && (b.worldV || 1) < WORLD_NOW; };
 /** Is library route `id` built on this device? → { roadV, worldV, revision, region, level, at } | null (no store read) */
 export const builtHere = (id) => notes()[id] || null;
 

@@ -5,7 +5,7 @@ import * as store from '../store.js';
 import { parseGpx } from '../gpx.js';
 import { $, log, toast, session } from './core.js';
 import { routeCache, selectedRouteId, refreshRouteList } from './routes-menu.js';
-import { builtHere } from '../compiler/store.js';
+import { builtHere, stale } from '../compiler/store.js';
 import { shareOn, linkId } from '../compiler/share.js';
 import { account } from './account-ui.js';
 
@@ -20,6 +20,7 @@ function render(item) {
   $('routeShare').hidden = !shareOn() || !own || !item?.recipe || !!item.sharedFrom;   // (sharing: off until the owner turns it on; a friend's route is not yours to pass on)
   if (!own) { if (!busy) setStatus(''); return; }
   $('routeBuild').disabled = !!busy; $('routeBuild').textContent = busy === item.id ? 'Building…' : b ? 'Build the world again' : 'Build the world';
+  if (busy !== item.id && b && stale(item.id)) { $('routeBuild').textContent = 'Build the newer world'; setStatus(`<span>This route was built by an older version. “Build the newer world” makes it again on the same road, with what the app has learnt since (about a minute). The world you have stays until the new one passes its checks. ${CREDIT}</span>`); return; }
   if (busy !== item.id) setStatus(b ? `<span>Built for this route: houses, trees and road from the “${b.region}” set${b.level === 'own' ? '' : b.level === 'family' ? ' (a neighbouring region)' : ' (a plain set)'}. ${CREDIT}</span>`
     : item.recipe ? '<span>Built on another device. “Build the world” makes the same road here, in about a minute.</span>' : '<span>Rides in the plain world. “Build the world” adds houses, trees and the real road, in about a minute, on this device.</span>');
 }
@@ -36,7 +37,7 @@ $('routeBuild').addEventListener('click', async () => {
   try {
     const { buildWorld } = await import('../compiler/build.js'), again = !!builtHere(id);   // (built elsewhere: the recipe's own road, so every device rides the same metres; built here already: from the upload afresh)
     store.persistStorage();
-    const built = await buildWorld({ id, name: item.name, ...(item.recipe && !again ? { recipe: item.recipe } : { points: parseGpx(item.text).points }) }, (text, f) => { const p = $('buildStatus').querySelector('progress'); if (p) { p.value = f; $('buildStatus').querySelector('span').textContent = text; } });
+    const built = await buildWorld({ id, name: item.name, ...(item.recipe && (!again || stale(id)) ? { recipe: item.recipe } : { points: parseGpx(item.text).points }) }, (text, f) => { const p = $('buildStatus').querySelector('progress'); if (p) { p.value = f; $('buildStatus').querySelector('span').textContent = text; } });
     log('app', `Built the world for ${item.name}: ${built.report.region} (${built.report.level}), ${(built.report.download.bytes / 1e6).toFixed(0)} MB fetched, ${((performance.now() - t0) / 1000).toFixed(0)} s`, 'ok');
     busy = null; routeCache.delete(id); await refreshRouteList(id);
     const w = built.report.check.warnings; if (w.length) setStatus(`${$('buildStatus').innerHTML}<br><span>${w.join(' ')}</span>`);
@@ -58,19 +59,49 @@ async function shareService() {
   const { supabaseConfig } = await import('../data/config.js'), { createShare } = await import('../compiler/share.js'), c = supabaseConfig(), { getToken } = await import('./account-ui.js');
   return createShare({ url: c.url, anonKey: c.anonKey, getAccessToken: getToken });
 }
+// The share panel: what goes up, how much is cut from each end, the link, and the routes already shared (each with its own Stop sharing).
+function shareDialog() {
+  let d = document.getElementById('shareDlg'); if (d) return d;
+  d = document.createElement('dialog'); d.id = 'shareDlg'; d.className = 'card-dlg'; d.setAttribute('aria-label', 'Share a route');
+  d.innerHTML = `<form method="dialog" style="padding:20px;max-width:440px;display:grid;gap:12px">
+    <h3 style="margin:0" id="shareTitle">Share this route</h3>
+    <p class="muted small" style="margin:0">Anyone signed in who has the link can build and ride this road. Only the road goes up: no times, no heart rate, nothing about you.</p>
+    <label style="display:grid;gap:4px"><span>Cut from the start <b id="shareCutAV">300 m</b></span><input type="range" id="shareCutA" min="0" max="2000" step="50" value="300"></label>
+    <label style="display:grid;gap:4px"><span>Cut from the end <b id="shareCutBV">300 m</b></span><input type="range" id="shareCutB" min="0" max="2000" step="50" value="300"></label>
+    <p class="muted small" style="margin:0">So the link does not show where you live. Set to 0 for none.</p>
+    <div id="shareOut" class="small" role="status" aria-live="polite"></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end"><button type="submit" class="link" value="close">Close</button><button type="button" id="shareGo">Create the link</button></div>
+    <div id="shareMine" class="small" style="display:grid;gap:6px;border-top:1px solid var(--line, #8884);padding-top:10px"></div>
+  </form>`;
+  document.body.appendChild(d);
+  for (const k of ['A', 'B']) d.querySelector(`#shareCut${k}`).addEventListener('input', (e) => { d.querySelector(`#shareCut${k}V`).textContent = `${e.target.value} m`; });
+  return d;
+}
+const esc = (t) => String(t).replace(/[<>&"]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c]));
+async function listMine(d, svc) {
+  const box = d.querySelector('#shareMine'); box.textContent = 'Your shared routes…';
+  try {
+    const rows = (await svc.mine()).filter((r) => !r.revoked);
+    box.innerHTML = rows.length ? '<b>Your shared routes</b>' + rows.map((r) => `<div style="display:flex;gap:8px;align-items:center;justify-content:space-between"><span>${esc(r.name)} · ${(+r.km).toFixed(1)} km · opened ${r.opened}×</span><button type="button" class="link" data-revoke="${esc(r.id)}">Stop sharing</button></div>`).join('') : '<span class="muted">You have shared no route yet.</span>';
+    box.querySelectorAll('[data-revoke]').forEach((b) => b.addEventListener('click', async () => { b.disabled = true; try { await svc.revoke(b.dataset.revoke); await listMine(d, svc); } catch (err) { b.disabled = false; toast(`Not stopped: ${err.message}`); } }));
+  } catch (err) { box.textContent = `Your shared routes could not be read: ${err.message}`; }
+}
 $('routeShare').addEventListener('click', async () => {
   if (!shareOn()) return;
   const id = selectedRouteId, item = (await store.listLibrary('route')).find((x) => x.id === id); if (!item?.recipe) return;
-  // the cut at each end is the rider's to choose (their front door); 300 m unless they say otherwise
-  const ans = prompt('Share this route by link. Metres to cut off the start and the end, so the link does not show where you live (for example 300, or 0 for none):', '300'); if (ans == null) return;
-  const cut = Math.max(0, Math.min(5000, Math.round(+ans) || 0));
-  try {
-    const svc = await shareService(); if (!svc) return;
-    const r = await svc.share(item.recipe, { trim: { startM: cut, endM: cut } });
-    try { await navigator.clipboard.writeText(r.link); } catch { /* no clipboard: the link is on the card */ }
-    setStatus(`<span>Shared: <a href="${r.link}">${r.link}</a> (copied). ${r.km.toFixed(1)} km${cut ? `, ${cut} m cut from each end` : ''}. Anyone signed in who has the link can build and ride it.</span>`);
-    log('app', `Shared ${item.name} as ${r.id}`, 'ok');
-  } catch (err) { setStatus(`<span>Not shared: ${String(err.message).replace(/[<>&]/g, '')}</span>`); }
+  const svc = await shareService(); if (!svc) return;
+  const d = shareDialog(), out = d.querySelector('#shareOut'), go = d.querySelector('#shareGo');
+  d.querySelector('#shareTitle').textContent = `Share “${item.name}”`; out.textContent = ''; go.disabled = false; go.textContent = 'Create the link';
+  go.onclick = async () => {
+    go.disabled = true; out.textContent = 'Sharing…';
+    try {
+      const r = await svc.share(item.recipe, { trim: { startM: +d.querySelector('#shareCutA').value, endM: +d.querySelector('#shareCutB').value } });
+      let copied = false; try { await navigator.clipboard.writeText(r.link); copied = true; } catch { /* no clipboard: the link is shown */ }
+      out.innerHTML = `<a href="${esc(r.link)}">${esc(r.link)}</a><br>${r.km.toFixed(1)} km${r.trimmedM[0] || r.trimmedM[1] ? `, ${r.trimmedM[0]} m cut from the start and ${r.trimmedM[1]} m from the end` : ', nothing cut'}.${copied ? ' Copied.' : ''}`;
+      go.textContent = 'Create another link'; go.disabled = false; log('app', `Shared ${item.name} as ${r.id}`, 'ok'); listMine(d, svc);
+    } catch (err) { out.textContent = `Not shared: ${err.message}`; go.disabled = false; }
+  };
+  d.showModal(); listMine(d, svc);
 });
 /** A friend's link (?route=<id>): fetch the recipe, keep it as a library route, show it ready to build. Waits for the sign-in if there is none yet. */
 async function openShared() {

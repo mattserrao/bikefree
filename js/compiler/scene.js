@@ -5,7 +5,7 @@ import { hv } from './geo.js';
 import { roadKind } from './survey.js';
 import { mouths } from './osm.js';
 
-export const WORLD_V = 1;
+export const WORLD_V = 2;
 const LINES = { FR: 'france', MC: 'france', IT: 'italy', SM: 'italy', ES: 'spain', PT: 'spain', AD: 'spain', GR: 'greece', CY: 'greece', TR: 'greece', CH: 'switzerland', LI: 'switzerland', AT: 'austria', DE: 'austria', CZ: 'austria', PL: 'austria', SK: 'austria', HU: 'austria', SI: 'austria', HR: 'montenegro', ME: 'montenegro', BA: 'montenegro', AL: 'montenegro', RS: 'romania', BG: 'romania', RO: 'romania', UA: 'romania',
   NO: 'norway', SE: 'iceland', DK: 'iceland', FI: 'iceland', IS: 'iceland', BE: 'belgium', NL: 'belgium', LU: 'belgium', GB: 'britain', IE: 'britain', IM: 'isleofman', US: 'usa', CA: 'canada', MX: 'mexico', GT: 'mexico', CR: 'mexico', CO: 'colombia', VE: 'colombia', EC: 'colombia', PE: 'peru', BO: 'bolivia', CL: 'chile', AR: 'argentina', BR: 'brazil', UY: 'argentina',
   MA: 'morocco', DZ: 'morocco', TN: 'morocco', EG: 'egypt', AE: 'emirates', OM: 'emirates', SA: 'emirates', KE: 'kenya', TZ: 'kenya', UG: 'kenya', RW: 'rwanda', ZA: 'southafrica', NA: 'southafrica', JP: 'japan', KR: 'japan', TW: 'taiwan', CN: 'taiwan', VN: 'vietnam', TH: 'vietnam', PH: 'vietnam', LK: 'srilanka', IN: 'pakistan', PK: 'pakistan', ID: 'srilanka', MY: 'srilanka', KG: 'kyrgyzstan', KZ: 'kyrgyzstan', AU: 'australia', NZ: 'newzealand' };

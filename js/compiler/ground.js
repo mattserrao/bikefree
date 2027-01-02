@@ -61,6 +61,19 @@ export async function makeGround(line, dem, F, cfg = {}) {
       const x = Math.floor((p[1] - west) * mlon / cell + .5), y = Math.floor((north - p[0]) * mlat / cell + .5); if (x >= 0 && y >= 0 && x < lnx && y < lny) roadCells[y * lnx + x] = 1; }
     const offRoad = distanceTo(roadCells, lnx, lny), px = (p) => [(p[1] - west) * mlon / cell + .5, (north - p[0]) * mlat / cell + .5], tmp = new Uint8Array(lnx * lny);
     const RIVER = /^(river|canal|oxbow)$/, waters = F.areas.filter((a) => (a.tags.natural === 'water' || /^(lake|reservoir|pond|basin)$/.test(a.tags.water || '') || a.tags.waterway === 'riverbank') && !/^(stream|ditch|wastewater)$/.test(a.tags.water || ''));
+    // Canals, drains and broad ditches the map draws as a line (a polder's whole look): each becomes a strip of flat water as wide as its tag says (canal 14 m,
+    // drain 8 m, ditch 6 m unless `width` says more), in pieces of about 300 m so each lies level on its own ground. At most 160 pieces, the widest first.
+    {
+      const strips = [], W = { canal: 14, drain: 8, ditch: 6 };
+      for (const l of F.lines || []) {
+        const kind = l.tags.waterway; if (!W[kind] || (l.tags.tunnel && l.tags.tunnel !== 'no') || l.tags.intermittent === 'yes' || l.pts.length < 2) continue;
+        const wide = Math.max(W[kind], Math.min(40, parseFloat(l.tags.width) || 0)), half = Math.max(wide / 2, cell * .75); let piece = [l.pts[0]], len = 0;
+        const flush = () => { if (piece.length < 2) return; const L = [], R = []; for (let i = 0; i < piece.length; i++) { const p = piece[Math.max(0, i - 1)], q = piece[Math.min(piece.length - 1, i + 1)], dx = (q[1] - p[1]) * mlon, dy = (q[0] - p[0]) * mlat, n = Math.hypot(dx, dy) || 1, ox = -dy / n * half, oy = dx / n * half; L.push([piece[i][0] + oy / mlat, piece[i][1] + ox / mlon]); R.push([piece[i][0] - oy / mlat, piece[i][1] - ox / mlon]); } strips.push({ ring: [...L, ...R.reverse(), L[0]], inner: [], tags: { natural: 'water', water: 'canal', strip: kind }, wide }); };
+        for (let i = 1; i < l.pts.length; i++) { const d = Math.hypot((l.pts[i][1] - l.pts[i - 1][1]) * mlon, (l.pts[i][0] - l.pts[i - 1][0]) * mlat); piece.push(l.pts[i]); len += d; if (len > 300) { flush(); piece = [l.pts[i]]; len = 0; } }
+        flush();
+      }
+      strips.sort((x, y) => y.wide - x.wide); waters.push(...strips.slice(0, 160));
+    }
     for (const a of waters) {
       if (list.length >= 250) break;
       const ring = a.ring.map(px); let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity; for (const p of ring) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); }
@@ -68,7 +81,7 @@ export async function makeGround(line, dem, F, cfg = {}) {
       fillPolygon(tmp, lnx, lny, ring, 1, (a.inner || []).map((r) => r.map(px)));
       const hs = [], cells = []; let sx = 0, sy = 0;
       for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const q = y * lnx + x; if (!tmp[q]) continue; tmp[q] = 0; if (ids[q] || offRoad[q] * cell < lakeClearM) continue; cells.push(q); sx += x; sy += y; }
-      if (cells.length * cell * cell / 1e4 < minLakeHa) continue;
+      if (cells.length * cell * cell / 1e4 < (a.tags.strip ? .12 : minLakeHa)) continue;   // (a canal's piece is small by nature)
       const stepN = Math.max(1, (cells.length / 600) | 0); for (let c = 0; c < cells.length; c += stepN) { const q = cells[c]; hs.push(rawAt(north - ((q / lnx) | 0) * cell / mlat, west + (q % lnx) * cell / mlon)); }
       hs.sort((p, q) => p - q); let level = hs[Math.floor(hs.length * .3)];
       if ((RIVER.test(a.tags.water || '') || a.tags.waterway === 'riverbank') && hs[Math.floor(hs.length * .85)] - hs[Math.floor(hs.length * .1)] > 3.5) continue;   // (a river that falls along this reach is no flat water: left as ground)

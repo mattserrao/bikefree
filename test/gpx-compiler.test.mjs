@@ -206,3 +206,8 @@ test('old streets: only a region with a street kit of its own gets one, and with
   const w = JSON.parse(fs.readFileSync(new URL('amalfi.json', dir), 'utf8')), st = w.scene.oldTown.stretches;
   assert.ok(st.length >= 1 && st.length <= 3 && st.reduce((x, q) => x + q.toM - q.fromM, 0) <= 1200);
 });
+
+test('world version: the menu\'s number is the compiler\'s, and an older build is told apart', async () => {
+  const { WORLD_V } = await import('../js/compiler/scene.js'), src = (await import('node:fs')).readFileSync(new URL('../js/compiler/store.js', import.meta.url), 'utf8');
+  assert.equal(+src.match(/export const WORLD_NOW = (\d+)/)[1], WORLD_V); assert.match(src, /\(b\.worldV \|\| 1\) < WORLD_NOW/);
+});
