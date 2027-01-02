@@ -61,6 +61,7 @@ const BY_NAME = [[/france$|french alps$|^monaco$/i, 'france'], [/italy$/i, 'ital
 /** A route scene's country (a key of REGIONS), or null: the free-ride maps and Osnabrück keep their own roads. */
 export function countryKey(scene) {
   if (!scene || scene.road?.markings === 'de') return null;
+  if (scene.road?.country && REGIONS[scene.road.country]) return scene.road.country;   // [gpx upload] ("road": { "country": "austria" }: a compiled route names its lines; its region is the map's own name)
   return BY_NAME.find(([re]) => re.test(scene.region || ''))?.[1] || null;
 }
 const hexRGB = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));

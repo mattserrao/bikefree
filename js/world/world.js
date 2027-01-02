@@ -209,7 +209,7 @@ export class World {
     // valley below") the land out to ~45 km beyond the scene's own ground grid (tools/far_terrain_route.py): one mesh, one
     // draw call, sunk under the ground inside nearM, at its true distance beyond (the camera's far plane is 150 km)
     const FL = this.stylized && route.scene?.farLand;
-    if (FL?.file) fetch(new URL(`../../${FL.file}`, import.meta.url)).then((r) => (r.ok ? r.json() : null)).then((j) => {
+    if (FL?.file || FL?.data) (FL.data ? Promise.resolve(FL.data) : fetch(new URL(`../../${FL.file}`, import.meta.url)).then((r) => (r.ok ? r.json() : null))).then((j) => {   // (data: a compiled route's far land, in memory [gpx upload])
       if (!j || this.disposed) return;
       this.farLand = new FarTerrain(j, this.proj, { nearM: FL.nearM ?? 8000, holeM: FL.holeM, compress: false, visibilityM: FL.visibilityM ?? 40000, desert: !!FL.desert, tone: FL.tone || null });
       this.scene.add(this.farLand.mesh);

@@ -6,7 +6,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
  * io.bytes(url) → Uint8Array · io.overpass(query) → the parsed answer · io.stats: { bytes, requests, ms, cached }
  * cache: { get(key) → Uint8Array | null, put(key, bytes) } (async), or none. A map server is asked once per query and mirror: never in a loop.
  */
-export function makeIo({ fetch = globalThis.fetch, cache = null, log = () => {}, offline = false, servers = OVERPASS, parallel = 6 } = {}) {
+export function makeIo({ fetch = globalThis.fetch, cache = null, log = () => {}, offline = false, offlineMap = false, servers = OVERPASS, parallel = 6 } = {}) {
   const stats = { bytes: 0, requests: 0, ms: 0, cached: 0 };
   let busy = 0; const queue = [];
   const slot = async () => { if (busy >= parallel) await new Promise((r) => queue.push(r)); busy++; };
@@ -14,7 +14,7 @@ export function makeIo({ fetch = globalThis.fetch, cache = null, log = () => {},
   async function get(key, ask) {
     const had = cache && await cache.get(key);
     if (had) { stats.cached++; return had; }
-    if (offline) throw new Error(`Offline, and not in the cache: ${key.slice(0, 90)}`);
+    if (offline || (offlineMap && key.startsWith('overpass:'))) throw new Error(`Offline, and not in the cache: ${key.slice(0, 90)}`);
     await slot();
     try { const t = Date.now(), b = await ask(); stats.ms += Date.now() - t; stats.bytes += b.length; stats.requests++; if (cache) await cache.put(key, b); return b; } finally { free(); }
   }

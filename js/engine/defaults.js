@@ -8,9 +8,11 @@
 import { ENGINE_ROUTES } from './routes.js';
 
 const made = new Map();
+/** [gpx upload] A route's own entry: the table's for a built-in route, else what its scene carries ("engine": a compiled route's, js/compiler/). The table always wins. */
+export const ownOf = (id, scene = null) => ENGINE_ROUTES[id] || scene?.engine || {};
 /** the engine's settings for a route        pure: the same object each time */
 export function settingsOf(id, scene = null) {
-  const own = ENGINE_ROUTES[id] || {}, had = made.get(id); if (had && had.own === own && had.scene === scene) return had.all;
+  const own = ownOf(id, scene), had = made.get(id); if (had && had.own === own && had.scene === scene) return had.all;
   const street = !!scene?.road?.one, all = { settle: true, ...(street ? {} : { seat: true, softVerge: 'fine', ...(own.roadOn || (scene?.roadStub?.lengthM ?? 4) < 4 ? {} : { roadPast: true }) }), ...own };
   made.set(id, { own, scene, all }); return all;
 }
