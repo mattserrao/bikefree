@@ -87,7 +87,8 @@ export function renderCarousels(places, homeKey, groups, selectedId, selectedKey
   const box = $('routeCarousels');
   if (!box) return;
   const only = view?.only, all = carouselRows(places, homeKey, groups).filter((r) => !only || only.includes(r.key)), rows = view ? rowsByContinent(all, view.conts) : all;
-  const html = rows.filter((r) => r.cards.length || (r.key === 'mine' && !filtering(routesFilter))).map((r) => rowSection(REGION_NAMES[r.key] ? regionLabel(r.key) : r.name, r.key === 'mine' ? 'GPX files you add' : `${r.cards.length} ${r.cards.some((c) => c.badge) ? 'place' : 'route'}${r.cards.length === 1 ? '' : 's'}`,
+  const html = rows.filter((r) => r.key !== 'mine' && r.cards.length)   // ([custom, 2 Jan 2027] your own routes and "Add a GPX route" live in the Routes screen's Custom view: js/app/route-list.js)
+    .map((r) => rowSection(REGION_NAMES[r.key] ? regionLabel(r.key) : r.name, r.key === 'mine' ? 'GPX files you add' : `${r.cards.length} ${r.cards.some((c) => c.badge) ? 'place' : 'route'}${r.cards.length === 1 ? '' : 's'}`,
     r.cards.map(cardHtml).join('') + (r.key === 'mine' ? ADD : ''), `data-region="${r.key}"`, flagRow(r.codes || regionCodes(r.key)))).join('')
     + (only ? '<p class="gl-all"><button type="button" class="hbtn" data-globe-all>Show every region</button></p>' : '');
   if (html !== last) {

@@ -11,11 +11,19 @@ import { routeFacts, newFilters, filterBarHtml, bindFilterBar, applyFilters, min
 import { routeItems, selectedRouteId, renderRouteCards } from './routes-menu.js';
 import { routePicked, setRoutePicked, previewRoute, previewSelectedRoute, loadRouteItem } from './route-loading.js';
 import { places, globeOn } from './place-map.js';
+import * as store from '../store.js';
+import { builtHere, stale } from '../compiler/store.js';
+import { shareOn } from '../compiler/share.js';
+import { toast } from './core.js';
+import { routeCache, refreshRouteList } from './routes-menu.js';
 import { fmtPlanTime } from './route-options.js';
 
 const SORTS = [['az', 'Route'], ['length', 'Length'], ['climb', 'Climbing', 'Climb'], ['diff', 'Difficulty'], ['time', 'Est. time', 'Time']];   // (the short word: a phone's, so all five fit)
 /** Whether the Routes screen shows the list (not the globe). */
-export const listView = () => settings.routesView === 'list';
+/** [custom, 2 Jan 2027] The third view: your own routes (GPX files you added, each with its world, sharing, rename and delete) and the routes shared with you. */
+export const customView = () => settings.routesView === 'custom';
+/** Whether the Routes screen shows a list (every route, or Custom), not the globe. */
+export const listView = () => settings.routesView === 'list' || customView();
 const filter = newFilters();   // (the list's own: a region picked here can't narrow the globe out of sight)
 const sort = () => ({ sort: SORTS.some(([k]) => k === settings.routesSort) ? settings.routesSort : 'az', desc: !!settings.routesDesc });
 
@@ -25,6 +33,38 @@ function rowHtml(f, on) {
   return `<li><button type="button" class="rl-row ${on ? 'on' : ''}" data-id="${escapeHtml(f.id)}" aria-expanded="${on}">${pic}
     <span class="rb-txt"><b>${escapeHtml(f.name)}</b><small>${escapeHtml(f.where || f.group)}</small></span>
     <span class="rl-nums"><span>${n(f.km == null ? null : `${fmtDist(f.km * 1000, 1)} ${distUnit()}`)}</span><span${hilly}>${n(f.climb == null ? null : `${Math.round(fmtElev(f.climb)).toLocaleString()} ${elevUnit()}`)}</span><span>${dots(f.diff) || '–'}</span><span class="rl-time">${n(min == null ? null : fmtPlanTime(min * 60))}</span></span><svg class="rl-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></li>`;
+}
+
+// ---------- Custom: your routes and the ones shared with you ----------
+const ownFile = (f) => /^route-/.test(f.id);   // (a GPX of the library: it can be built, shared, renamed, removed; a loop drawn on a city's map is listed, no more)
+function customRow(f) {
+  const it = f.item, b = ownFile(f) ? builtHere(f.id) : null, chip = !ownFile(f) ? 'Drawn on a map' : b ? (stale(f.id) ? 'Built · a newer world is ready to build' : 'Built') : it.recipe ? 'Built on another device' : 'Plain world';
+  const acts = !ownFile(f) ? '' : `<button type="button" class="link" data-act="build">${b ? (stale(f.id) ? 'Build the newer world' : 'Build again') : 'Build the world'}</button>${shareOn() && it.recipe && !it.sharedFrom ? '<button type="button" class="link" data-act="share">Share</button>' : ''}<button type="button" class="link" data-act="rename">Rename</button><button type="button" class="link rc-del" data-act="delete">Delete</button>`;
+  const row = rowHtml(f, false), at = row.lastIndexOf('</li>');
+  return `${row.slice(0, at)}<div class="rc-acts" data-id="${escapeHtml(f.id)}"><span class="rc-chip${b ? ' on' : ''}">${chip}</span>${acts}</div></li>`;
+}
+function customHtml(all) {
+  const mine = all.filter((f) => f.region === 'mine'), own = mine.filter((f) => !f.item.sharedFrom), got = mine.filter((f) => f.item.sharedFrom);
+  return `<li class="rc-head" role="presentation"><b>Your routes</b><button type="button" class="rc-add" data-act="add">+ Add a GPX file</button></li>`
+    + (own.map(customRow).join('') || '<li class="rb-none">No route of your own yet. Add a GPX file from Strava, Komoot, Garmin or any ride recorder: it rides at once, and its world (houses, trees, the real road) is built for you.</li>')
+    + `<li class="rc-head" role="presentation"><b>Shared with you</b></li>`
+    + (got.map(customRow).join('') || `<li class="rb-none">${shareOn() ? 'Nothing yet. When a friend sends you a route link, it lands here, ready to build.' : 'Routes that friends share with you by link will land here. Sharing is not switched on yet.'}</li>`);
+}
+function nameDialog(was) {
+  return new Promise((done) => {
+    let d = document.getElementById('rcName'); if (!d) { d = document.createElement('dialog'); d.id = 'rcName'; d.className = 'card-dlg'; d.innerHTML = '<form method="dialog" style="padding:20px;display:grid;gap:12px;min-width:min(360px,80vw)"><label style="display:grid;gap:6px"><b>Name of the route</b><input type="text" maxlength="80" required></label><div style="display:flex;gap:8px;justify-content:flex-end"><button type="submit" class="link" value="">Cancel</button><button type="submit" value="ok">Save</button></div></form>'; document.body.appendChild(d); }
+    const i = d.querySelector('input'); i.value = was; d.returnValue = ''; d.onclose = () => done(d.returnValue === 'ok' ? i.value.trim() : null); d.showModal(); i.select();
+  });
+}
+async function customAct(act, id) {
+  if (act === 'add') { $('gpxFile').click(); return; }
+  const item = (await store.listLibrary('route')).find((x) => x.id === id); if (!item) return;
+  if (act === 'build' || act === 'share') { await refreshRouteList(id); requestAnimationFrame(() => $(act === 'build' ? 'routeBuild' : 'routeShare').click()); return; }
+  if (act === 'rename') { const name = await nameDialog(item.name); if (!name || name === item.name) return; await store.saveLibraryItem({ ...item, name, ...(item.recipe ? { recipe: { ...item.recipe, name } } : {}) }); routeCache.delete(id); await refreshRouteList(id); return; }
+  if (act === 'delete') {
+    if (!confirm(`Remove “${item.name}” from your routes? Its built world goes with it.${item.sharedFrom ? '' : ' A link you shared for it keeps working until you stop sharing it.'}`)) return;
+    await (await import('../compiler/store.js')).dropCompiled(id).catch(() => {}); await store.deleteLibraryItem(id); routeCache.delete(id); await refreshRouteList(); toast(`Removed “${item.name}”`);
+  }
 }
 
 const tell = (type, detail) => document.dispatchEvent(new (document.defaultView?.CustomEvent || CustomEvent)(type, { detail }));
@@ -58,9 +98,18 @@ export function renderRouteList({ keepFocus = false } = {}) {
   document.querySelector('.setup-grid').classList.toggle('as-list', on);
   $('routeList').hidden = !on;
   $('rvGlobe').textContent = globeOn() ? 'Globe' : 'Map';
-  for (const b of $('routesView').children) { const is = (b.dataset.rview === 'list') === on; b.classList.toggle('on', is); b.setAttribute('aria-pressed', String(is)); }
+  const custom = customView(), view = custom ? 'custom' : on ? 'list' : 'globe';
+  for (const b of $('routesView').children) { const is = b.dataset.rview === view; b.classList.toggle('on', is); b.setAttribute('aria-pressed', String(is)); }
+  $('routeList').classList.toggle('rc', custom); $('rlFilter').hidden = $('rlHead').hidden = custom; $('routeList').setAttribute('aria-label', custom ? 'Your routes and routes shared with you' : 'All routes');
   if (!on) { placePreview(true); return; }
-  const s = sort(), all = routeFacts(), shown = applyFilters(all, { ...filter, ...s });
+  if (custom) {   // (your routes: no filters, no sorting; newest first as the library has them)
+    const mineAll = routeFacts().filter((f) => f.region === 'mine'), n = mineAll.filter((f) => !f.item.sharedFrom).length, g = mineAll.length - n;
+    $('rlCount').textContent = `${n} of your own${g ? ` · ${g} shared with you` : ''}`;
+    const html = customHtml(mineAll); if (html !== last) { placePreview(true); $('rlRows').innerHTML = last = html; drawRowTraces($('rlRows')); }
+    for (const b of $('rlRows').querySelectorAll('.rl-row')) { const is = isOpen(b.dataset.id); b.classList.toggle('on', is); b.setAttribute('aria-expanded', String(is)); }
+    placePreview(); return;
+  }
+  const s = sort(), all = routeFacts().filter((f) => f.region !== 'mine'), shown = applyFilters(all, { ...filter, ...s });   // (your own routes: the Custom view)
   const maps = [...new Map(all.filter((f) => f.item.graph).map((f) => [f.item.baseId, { id: f.item.baseId, name: f.item.name.split(' · ')[0] }])).values()];
   const barKey = JSON.stringify([{ ...filter, q: '' }, maps]);
   if (!keepFocus && (barKey !== bar || $('rlFilter').querySelector('.rb-q')?.value !== filter.q)) {
@@ -95,6 +144,7 @@ $('rlHead').addEventListener('click', (e) => {
 });
 $('rlRows').addEventListener('click', (e) => {
   if (e.target.closest('[data-rb-clear]')) { Object.assign(filter, newFilters()); renderRouteList(); return; }
+  const act = e.target.closest('[data-act]'); if (act) { customAct(act.dataset.act, act.closest('[data-id]')?.dataset.id).catch((err) => toast(err.message)); return; }
   const id = e.target.closest('.rl-row')?.dataset.id, it = id && routeItems.find((r) => r.id === id);
   if (!it) return;
   if (isOpen(id)) {   // (open: closed again, back to browsing)

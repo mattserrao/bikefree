@@ -93,6 +93,7 @@ $('gpxFile').addEventListener('change', async (e) => {
     const id = `route-${Date.now()}`;
     await store.saveLibraryItem({ id, kind: 'route', name, text });
     log('app', `Loaded route ${name}`, 'ok');
+    if (settings.routesView !== 'custom') { settings.routesView = 'custom'; saveSettings(settings); document.dispatchEvent(new (document.defaultView?.CustomEvent || CustomEvent)('bf:routes-view')); }   // ([custom] a new route shows where your routes are)
     await refreshRouteList(id);
   } catch (err) {
     log('app', `Could not load GPX: ${err.message}`, 'error');

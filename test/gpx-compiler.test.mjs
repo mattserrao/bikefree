@@ -223,3 +223,14 @@ test('the plain world: the classic world reads a missing scene without failing (
   const src = (await import('node:fs')).readFileSync(new URL('../js/world/world.js', import.meta.url), 'utf8');
   assert.equal((src.match(/\broute\.scene\.[a-zA-Z]/g) || []).length, 0, 'every read of route.scene in js/world/world.js is route.scene?.');
 });
+
+test('Custom: the Routes switch has its third view, and your own routes live there and nowhere else', async () => {
+  const fs = await import('node:fs'), read = (f) => fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8');
+  assert.match(read('index.html'), /data-rview="globe"[^]*?data-rview="list"[^]*?data-rview="custom">Custom</);
+  const list = read('js/app/route-list.js');
+  assert.match(list, /routeFacts\(\)\.filter\(\(f\) => f\.region !== 'mine'\)/, 'the List leaves your routes out'); assert.match(list, /export const listView = \(\) => settings\.routesView === 'list' \|\| customView\(\)/, 'the globe is put away in Custom too');
+  for (const act of ['add', 'build', 'share', 'rename', 'delete']) assert.ok(list.includes(`data-act="${act}"`), act);
+  assert.match(list, /sharedFrom/); assert.match(list, /dropCompiled/, 'a deleted route takes its built world with it');
+  assert.match(read('js/app/route-carousels.js'), /rows\.filter\(\(r\) => r\.key !== 'mine'/, 'no "Your routes" row under the globe');
+  assert.match(read('js/app/offline-ui.js'), /routesView = 'custom'/, 'a new GPX shows in Custom');
+});

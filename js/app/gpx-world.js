@@ -113,6 +113,7 @@ async function openShared() {
     const { itemOf } = await import('../compiler/share.js'), { toGpx } = await import('../compiler/road.js'), it = itemOf(row, toGpx);
     if (!(await store.listLibrary('route')).some((x) => x.id === it.id)) await store.saveLibraryItem(it);
     history.replaceState(null, '', location.pathname);
+    const { settings } = await import('./core.js'); if (settings.routesView !== 'custom') { settings.routesView = 'custom'; (await import('../settings.js')).saveSettings(settings); }   // ([custom] it lands under "Shared with you")
     await refreshRouteList(it.id); toast(`“${row.name}” is in your routes. Press “Build the world”.`);
   } catch (err) { toast(`Could not open the shared route: ${err.message}`); log('app', `Shared route ${id}: ${err.message}`, 'error'); }
 }

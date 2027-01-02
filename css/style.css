@@ -2148,3 +2148,15 @@ dialog.dev-dlg { width: min(430px, calc(100vw - 28px)); border-radius: 22px; } .
 }
 @media (min-width: 601px) and (max-width: 1239px) and (min-height: 501px) { .hud-top { top: calc(var(--hud-tl-bottom, 96px) + var(--hud-gap)); } .hud-top > .kom-banner { max-width: 420px; } }   /* (a tablet upright, a narrow window: no room between them, so under them) */
 @media (max-height: 500px) and (orientation: landscape) and (min-width: 601px) { .hud-top > .kom-banner { order: 0; max-width: none; } }   /* (a phone on its side: in its turn, as before) */
+
+/* [custom, 2 Jan 2027] the Routes screen's Custom view: your routes and the ones shared with you (js/app/route-list.js) */
+.route-list.rc .rl-rows > li { border-bottom: 1px solid var(--line, rgba(128,128,128,.25)); }
+.rc-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 4px 8px; border-bottom: 0 !important; }
+.rc-head b { font-size: 1.05rem; }
+.rc-add { font: inherit; font-weight: 600; padding: 8px 14px; border-radius: 999px; border: 1.5px dashed currentColor; background: none; color: inherit; cursor: pointer; }
+.rc-add:hover, .rc-add:focus-visible { background: rgba(128,128,128,.14); }
+.rc-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; padding: 0 8px 12px; font-size: .88rem; }
+.rc-chip { padding: 2px 9px; border-radius: 999px; background: rgba(128,128,128,.18); font-size: .8rem; white-space: nowrap; }
+.rc-chip.on { background: rgba(46,160,90,.22); }
+.rc-acts .rc-del { margin-left: auto; opacity: .75; }
+.route-list.rc .rb-none { padding: 14px 8px 20px; opacity: .8; max-width: 60ch; }
