@@ -20,13 +20,15 @@ export function putBody(F, shape, level, outfit, { sleeve = D.hem.sleeve } = {})
   for (const [z, [w, c]] of Object.entries(outfit)) { wearOf[ZONE[z]] = w; clothed[ZONE[z]] = c ? 1 : 0; } wearOf[ZONE.eyeW] = 6; wearOf[ZONE.eyeD] = 5;
   for (const [name, q] of Object.entries(B)) for (const s of name === 'armR' || name === 'legR' ? [-1, 1] : [0]) {
     const o = F.p.length / 3, m = s > 0 ? -1 : 1;      // (the pieces are the right side's: mirrored for the left)
-    for (let i = 0; i < q.n; i++) { const z = q.zone[i], P = clothed[z] ? q.cloth : q.pos, y = P[i * 3 + 1]; F.p.push(P[i * 3] * m, y, P[i * 3 + 2]); F.n.push(q.nrm[i * 3] * m, q.nrm[i * 3 + 1], q.nrm[i * 3 + 2]);
+    // [third round] cloth comes down to the skin at its hem over three centimetres (a sleeve's end, a short leg's), so nothing stands off in a step: the step's band came out ragged
+    const H = D.hem, S = (x) => { const t = Math.max(0, Math.min(1, x)); return t * t * (3 - 2 * t); }, Z = ZONE;
+    for (let i = 0; i < q.n; i++) { const z = q.zone[i], y0 = q.pos[i * 3 + 1]; let w = clothed[z] ? 1 : 0;
+      if (w) { if (z === Z.armUp && !clothed[Z.armLow]) w = S((y0 - H.sleeve) / .030); else if (z === Z.armLow && !clothed[Z.hand]) w = S((y0 - H.wrist) / .022); else if (z === Z.hip && !clothed[Z.legLow] && name === 'legR') w = S((y0 - H.knee) / .030); }
+      const x = q.pos[i * 3] + (q.cloth[i * 3] - q.pos[i * 3]) * w, y = y0 + (q.cloth[i * 3 + 1] - y0) * w, zz = q.pos[i * 3 + 2] + (q.cloth[i * 3 + 2] - q.pos[i * 3 + 2]) * w; F.p.push(x * m, y, zz);
+      F.n.push(q.nrm[i * 3] * m, q.nrm[i * 3 + 1], q.nrm[i * 3 + 2]);
       F.b.push(wearOf[z], jointOf(name, z, y, s), name === 'armR' ? Math.max(0, Math.min(1, (1.45 - y) / (1.45 - sleeve))) : .5); F.u.push(0, 0); }
     const tri = (a, b, c) => (m < 0 ? F.i.push(o + a, o + c, o + b) : F.i.push(o + a, o + b, o + c));
     for (let t = 0; t < q.idx.length; t += 3) tri(q.idx[t], q.idx[t + 1], q.idx[t + 2]);
-    // the hems: a band only where cloth meets skin (where both sides are alike it would have no width)
-    // (only on the whole figure: from 14 m on a hem's edge is under a pixel)
-    if (level === 'near') for (let t = 0; t < q.bands.length; t += 3) { const a = q.bands[t], b = q.bands[t + 1], c = q.bands[t + 2], k = clothed[q.zone[a]] + clothed[q.zone[b]] + clothed[q.zone[c]]; if (k > 0 && k < 3) tri(a, b, c); }
   }
   return F;
 }

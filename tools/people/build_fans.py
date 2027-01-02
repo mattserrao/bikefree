@@ -22,11 +22,12 @@ OUT = os.path.join(ROOT, 'js', 'engine', 'fan-bodies-data.js')
 # the pose the shader expects (js/engine/fans.js POSE), y up there = Z here
 AX, SH_Z, EL_Z, WR_Z, LEG_X, HIP_Z, KNEE_Z, ANK_Z = .190, 1.405, 1.105, .843, .098, .90, .485, .075
 HEAD_K = 1.17                      # the head a little larger than life, as the figures' always were (they were a third larger)
-ARM_TOP, LEG_TOP, HEAD_LOW = 1.318, 0.905, 1.470      # (the head's: under the chin. At 1.575 it went through the jaw, and every face was a mask on a neck)      # where the arm's, the leg's and the head's piece are cut off
+ARM_TOP, LEG_TOP, HEAD_LOW = 1.318, 0.884, 1.470      # (the head's: under the chin. At 1.575 it went through the jaw, and every face was a mask on a neck)      # where the arm's, the leg's and the head's piece are cut off
 HEM = {'sleeve': 1.215, 'wrist': .856, 'waist': .885, 'knee': .53, 'ankle': .105}
 ZONES = ['head', 'neck', 'torso', 'armUp', 'armLow', 'hand', 'hip', 'legLow', 'foot', 'eyeW', 'eyeD', 'hairTop', 'hairSide']
 # (nobody gaunt: an easy weight on each, so that a shirt has something to hang from)
-SHAPES = {'man': {'male-young': 1, 'male-avg-max': .34, 'male-max-avg': .18}, 'woman': {'female-young': 1, 'female-avg-max': .22}, 'stout': {'male-young': .55, 'male-old': .45, 'male-avg-max': 1.0, 'male-min-avg': .3}}
+SOFT = {'x-cheek-full': .4, 'x-young': .4, 'x-jaw-soft': .4, 'x-lips-full': .3}      # (MakeHuman's detail targets, as the rider has them: tools/people/mh/extract.py)
+SHAPES = {'man': {'male-young': 1, 'male-avg-max': .34, 'male-max-avg': .18, **SOFT}, 'woman': {'female-young': 1, 'female-avg-max': .22, **SOFT, 'x-oval': .4}, 'stout': {'male-young': .55, 'male-old': .45, 'male-avg-max': 1.0, 'male-min-avg': .3, **SOFT}}
 LEVELS = {'near': {'trunk': 1300, 'head': 1900, 'arm': 600, 'leg': 420}, 'light': {'trunk': 96, 'head': 150, 'arm': 36, 'leg': 34}}
 X = np.array([1., 0, 0])
 S01 = lambda a, b, x: np.clip((x - a) / (b - a), 0, 1) ** 2 * (3 - 2 * np.clip((x - a) / (b - a), 0, 1))
@@ -113,7 +114,7 @@ def pieces_of(B, P):
     """The six pieces' quads, by how much of each is a limb's or the head's (MakeHuman's weights)."""
     w = B.w; I = {p: i for i, p in enumerate(PARTS)}; q = B.quads; mean = lambda names: sum(w[:, I[n]] for n in names)[q].mean(1)
     arm = {s: mean([f'upperArm{s}', f'forearm{s}', f'hand{s}']) + .6 * mean([f'shoulder{s}']) for s in 'LR'}; leg = {s: mean([f'thigh{s}', f'shin{s}', f'foot{s}']) for s in 'LR'}; head = mean(['head', 'neck3']) + .5 * mean(['neck2'])
-    return {'trunk': q[(arm['L'] < .42) & (arm['R'] < .42) & (leg['L'] < .55) & (leg['R'] < .55) & (head < .80)], 'head': q[head > .40], 'armR': q[arm['R'] > .16], 'legR': q[leg['R'] > .06]}, {'arm': arm, 'leg': leg, 'head': head}
+    return {'trunk': q[(arm['L'] < .85) & (arm['R'] < .85) & (leg['L'] < .55) & (leg['R'] < .55) & (head < .80)], 'head': q[head > .40], 'armR': q[arm['R'] > .16], 'legR': q[leg['R'] > .06]}, {'arm': arm, 'leg': leg, 'head': head}
 
 
 def body(shape_name, level):
@@ -125,10 +126,10 @@ def body(shape_name, level):
     limb = sum(w[:, I[p]] for p in ('upperArmL', 'upperArmR', 'forearmL', 'forearmR', 'thighL', 'thighR', 'shinL', 'shinR')) + .6 * (w[:, I['shoulderL']] + w[:, I['shoulderR']]); headw = w[:, I['head']] + w[:, I['neck3']] + .5 * w[:, I['neck2']]
     neckw = w[:, I['neck1']] * .25 + w[:, I['neck2']] + w[:, I['neck3']] + w[:, I['head']]
     near = lambda co, arr: (lambda r: sum(arr[i] / max(d, 1e-5) for _, i, d in r) / sum(1 / max(d, 1e-5) for _, i, d in r))(kd.find_n(co, 8))
-    out = {}; BALL = set()
+    out = {}; BALL = set(); TIP = set()
     # the trunk: its holes closed, drawn in under the limbs and the head
     bm = mesh_of(P, Q['trunk']); bmesh.ops.holes_fill(bm, edges=[e for e in bm.edges if e.is_boundary], sides=0); bm = thinned(bm, T['trunk'], sym=True); bm.normal_update()
-    for v in bm.verts: v.co -= v.normal * .0045 * float(S01(.12, .45, near(v.co, limb))) * (float(S01(LEG_TOP, LEG_TOP - .06, v.co.z)) if v.co.z < 1.2 else 1.0)      # (the shoulder's stub well inside the sleeve: at the same depth the two flickered through each other; the neck is not drawn in: the head's own neck tucks into it)      # (no step where the leg's piece ends on the belly)
+    for v in bm.verts: v.co -= v.normal * ((.011 + .030 * float(S01(.84, .78, v.co.z))) if v.co.z < HEM['waist'] - .02 else .0045) * float(S01(.12, .45, near(v.co, limb))) * (float(S01(LEG_TOP, LEG_TOP - .06, v.co.z)) if v.co.z < 1.2 else 1.0)      # (the shoulder's stub well inside the sleeve: at the same depth the two flickered through each other; the neck is not drawn in: the head's own neck tucks into it)      # (no step where the leg's piece ends on the belly)
     out['trunk'] = bm
     # the head: a simple, soft face for the shader to paint on (eyes, brows and a mouth are drawn, as on the figures before: at 2,000 triangles a modelled eye is a dark slit and a
     # modelled cheek a set of planes). The sockets closed to a lid's gentle swell, everything eased, the nose and ears less so
@@ -137,7 +138,7 @@ def body(shape_name, level):
     for v in bm.verts:
         for c in eyes:
             d = math.hypot(v.co.x - c.x, v.co.z - c.z)
-            if d < R_E and v.co.y > c.y - .02: v.co.y += (c.y + .0085 * HEAD_K * (1 - .10 * (d / R_E) ** 2) - v.co.y) * float(S01(R_E, R_E * .55, d))
+            if d < R_E and v.co.y > c.y - .02: v.co.y += (c.y + .0070 * HEAD_K - v.co.y) * float(S01(R_E, R_E * .55, d))
     nose = lambda v: float(S01(.030, .012, math.hypot(v.co.x, v.co.z - (eyes[0].z - .030 * HEAD_K)))) * (v.co.y > eyes[0].y)      # (the nose keeps its shape)
     bm = thinned(bm, T['head'], sym=True); bm.verts.ensure_lookup_table(); bm.normal_update()
     for v in bm.verts: v.co -= v.normal * .007 * float(S01(1.535, 1.485, v.co.z))      # (under the chin the head's piece narrows into the trunk's neck, so its lower edge is never seen)      # (eased after the thinning: on the full mesh a turn of easing moves nothing)
@@ -152,11 +153,10 @@ def body(shape_name, level):
     # the arm: cut off level under the armpit and closed to a point inside the shoulder (the shader keeps what lies above 1.35 m with the body, so the sleeve bends out of the shoulder).
     # (Tried and dropped, second round: the old sleeve's four rings, which stretched across the chest with the arm raised, and a ball joint, which stood apart from the raised arm.)
     lop(out['armR'], lambda c: c.z - ARM_TOP); a = out['armR']; ring = [e for e in a.edges if e.is_boundary and abs((e.verts[0].co.z + e.verts[1].co.z) / 2 - ARM_TOP) < .004]
-    mid = sum((v.co for e in ring for v in e.verts), Vector()) / (2 * len(ring)); up = {}; tip = a.verts.new(Vector((AX - .040, mid.y, 1.452)))
-    for e in ring:
-        for v in e.verts:
-            if v not in up: up[v] = a.verts.new(Vector((AX - .018, mid.y, 1.395)) + (v.co - mid) * Vector((.80, .80, 0)))
-        a.faces.new((e.verts[0], e.verts[1], up[e.verts[1]], up[e.verts[0]])); a.faces.new((up[e.verts[0]], up[e.verts[1]], tip))
+    # ([third round] closed to the shoulder's pivot itself: the one point the arm's turning leaves where it is, so the cone turns with the arm whole. Closed to a point above
+    # it, as before, the cone was pulled out into a fin over the shoulder whenever the arm went up.)
+    tip = a.verts.new(Vector((AX, 0, SH_Z))); TIP.add(tip)
+    for e in ring: a.faces.new((e.verts[0], e.verts[1], tip))
     bmesh.ops.recalc_face_normals(a, faces=a.faces); bmesh.ops.triangulate(a, faces=a.faces)
     lop(out['legR'], lambda c: c.z - LEG_TOP); lop(out['legR'], lambda c: .003 - c.x); lop(out['head'], lambda c: HEAD_LOW - c.z)
     # the hair: the scalp itself, stood off (a ball round the head was tried first: the skull came through at its corners). Two zones, so that a hat, or a bald crown, has its own
@@ -173,7 +173,7 @@ def body(shape_name, level):
     def zone(piece, c):
         if piece == 'head': return 'head' if hair(c) < 0 else 'hairTop' if c.z > ztop else 'hairSide'
         if piece == 'armR': return 'armUp' if c.z > HEM['sleeve'] else 'armLow' if c.z > HEM['wrist'] else 'hand'
-        if piece == 'legR': return 'torso' if c.z > HEM['waist'] else 'hip' if c.z > HEM['knee'] else 'legLow' if c.z > HEM['ankle'] else 'foot'
+        if piece == 'legR': return 'hip' if c.z > HEM['knee'] else 'legLow' if c.z > HEM['ankle'] else 'foot'
         return 'hip' if c.z < HEM['waist'] else 'neck' if c.z > 1.25 and collar(c) > 0 else 'torso'
     # cloth: the skin eased, and stood off by a little more towards the ankle (a trouser leg) and the wrist
     # cloth hangs: a shirt stands well off the waist and the small of the back and lies on the shoulders; trousers fall straight from the thigh; a sleeve has room in it
@@ -183,7 +183,7 @@ def body(shape_name, level):
         return .010 + .016 * float(S01(.70, .38, c.z)) * float(S01(.03, .14, c.z)) + .004 * float(S01(.60, .80, c.z))
     data = {}
     for name, bm in out.items():
-        bm.normal_update(); bm.verts.ensure_lookup_table(); soft = eased(bm, (6 if name != 'head' else 3) if level == 'near' else 1, pin=lambda v: any(abs(v.co.z - h) < 2e-4 for h in HEM.values()) or (name == 'trunk' and v.co.z > 1.25 and abs(collar(v.co)) < 2e-4)); nrm = {v: v.normal.copy() for v in bm.verts}
+        bm.normal_update(); bm.verts.ensure_lookup_table(); soft = eased(bm, (4 if name != 'head' else 3) if level == 'near' else 1, pin=lambda v: any(abs(v.co.z - h) < 2e-4 for h in HEM.values()) or (name == 'trunk' and v.co.z > 1.25 and abs(collar(v.co)) < 2e-4)); nrm = {v: v.normal.copy() for v in bm.verts}
         cnrm = {}
         if name == 'legR':      # a shoe: each slice of the foot a rounded box, from the heel to a round toe (easing the foot left the toes standing)
             ft = [v for v in bm.verts if v.co.z < HEM['ankle'] + 1e-4]; ys = np.array([v.co.y for v in ft]); xs = np.array([v.co.x for v in ft]); y0, y1 = ys.min() - .006, ys.max() + .008
@@ -199,8 +199,11 @@ def body(shape_name, level):
         if name == 'head':      # hair has body: it rises from the hairline to a good two centimetres over the crown, one soft mass
             mass = eased(bm, 10 if level == 'near' else 2, pin=lambda v: hair(v.co) < 1e-4)
             for v in bm.verts: soft[v] = mass[v] if hair(v.co) > 1e-4 else v.co.copy()      # (the hairline itself stays where it was cut: eased, it came out in teeth)
-        off = (lambda v: (.002 + .022 * float(S01(0, .045, hair(v.co))) + .006 * float(S01(ztop, ztop + .05, v.co.z))) if hair(v.co) > -1e-4 else 0) if name == 'head' else (lambda v: stand_off(v.co) * (float(S01(HEM['ankle'] - .022, HEM['ankle'], v.co.z)) if v in cnrm else 1))      # (the arm's cap, inside the shoulder, takes no cloth: it stood out of the shirt in teeth)
-        cloth = {v: soft[v] + nrm[v] * off(v) for v in bm.verts}
+        off = (lambda v: (.024 * float(S01(0, .045, hair(v.co))) + .006 * float(S01(ztop, ztop + .05, v.co.z))) if hair(v.co) > -1e-4 else 0) if name == 'head' else (lambda v: stand_off(v.co) * (float(S01(HEM['ankle'] - .022, HEM['ankle'], v.co.z)) if v in cnrm else 1))      # (the arm's cap, inside the shoulder, takes no cloth: it stood out of the shirt in teeth)
+        cloth = {v: (v.co.copy() if v in TIP else soft[v] + nrm[v] * off(v)) for v in bm.verts}
+        if name == 'trunk':      # (at the collar the shirt lies on the neck)
+            for v in bm.verts:
+                if v.co.z > 1.25: k = float(S01(0, .035, -collar(v.co))); cloth[v] = v.co.lerp(cloth[v], k)
         corners = {}; pos = []; posc = []; nr = []; zn = []; idx = []; border = {}
         def corner(v, z):
             k = (v.index, z)
@@ -214,7 +217,7 @@ def body(shape_name, level):
             if len(e.link_faces) != 2: continue
             za, zb = fz[e.link_faces[0]], fz[e.link_faces[1]]
             if za == zb: continue
-            a1, b1, a2, b2 = corner(e.verts[0], za), corner(e.verts[1], za), corner(e.verts[0], zb), corner(e.verts[1], zb); bands += [a1, b1, b2, a1, b2, a2, a1, b2, b1, a1, a2, b2]
+            corner(e.verts[0], za), corner(e.verts[1], za), corner(e.verts[0], zb), corner(e.verts[1], zb)      # ([third round] no band between cloth and skin any more: cloth comes down to the skin at every hem (here at the collar and the hairline, in fan-bodies.js at the sleeves and the knees), so there is no step to close, and no ragged edge)
         data[name] = {'pos': np.array(pos), 'cloth': np.array(posc), 'nrm': np.array(nr), 'zone': np.array(zn, np.uint8), 'idx': np.array(idx, np.uint16), 'bands': np.array(bands, np.uint16)}; bm.free()
     hz = lambda k: float(at(B.moves['head'], B.j[k])[2]) - B.drop
     lips = P[B.mark['lips'] > .6]; face = {'pivot': [0, hz('skull'), float(at(B.moves['head'], B.j['skull'])[1])], 'back': float(P[B.part('head') > .9, 1].min()), 'brow': float(P[(B.part('head') > .9) & (P[:, 2] > hz('eyeR') + .035 * HEAD_K), 1].max()), 'halfW': float(np.abs(P[(B.part('head') > .9) & (P[:, 2] > hz('eyeR') + .05 * HEAD_K), 0]).max()), 'eyeZ': float(at(B.moves['head'], B.j['eyeR'])[1]), 'eyeY': hz('eyeR'), 'eyeX': float(abs(at(B.moves['head'], B.j['eyeR'])[0])), 'mouthY': float((lips[:, 2].min() + lips[:, 2].max()) / 2), 'mouthW': float(lips[:, 0].max()), 'mouthZ': float(lips[:, 1].max()),

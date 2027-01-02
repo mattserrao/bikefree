@@ -333,9 +333,9 @@ export function makeFans(land, course, R, { place, sheet }) {
         // figures' always was, on a head kept simple for it (fan-bodies.js): open eyes with a white, an iris, a pupil and a light in it, a lash line, brows, and a mouth that smiles
         // shut and laughs open. Drawn by the rest position, so it is as sharp on the light figure as on the whole one.
         float op = vHot, aa = min(fwidth(vR.y), .0012) + .0004, sx = vR.x < 0. ? -1. : 1.; vec2 ey = vec2(abs(vR.x) - ${EYE_X}, vR.y - ${EYE_Y}); float eh = .0096 * (1. - .28 * op), ed = length(ey / vec2(.0172, eh)), ea = aa / eh;
-        float white = 1. - smoothstep(1. - ea, 1. + ea, ed), ir = length(ey - vec2(-.0008, -.0004)), lash = smoothstep(.72, .98, ed) * (1. - smoothstep(1.16, 1.30 + ea, ed)) * smoothstep(-.001, .002, ey.y);
-        vec3 iris = s3 > .82 && s2 < .55 ? vec3(.16, .26, .36) : s3 > .70 && s2 < .55 ? vec3(.17, .24, .12) : vec3(.075, .045, .028), eyeC = vec3(.78, .77, .75) * mix(1., .80, smoothstep(.2, 1., ey.y / eh));
-        eyeC = mix(eyeC, iris * (.75 + .6 * smoothstep(.0070, .002, ir)), smoothstep(.0074 + aa, .0074 - aa, ir)); eyeC = mix(eyeC, vec3(.012), smoothstep(.0031 + aa, .0031 - aa, ir)); eyeC = mix(eyeC, vec3(.95), smoothstep(.0016 + aa, .0016 - aa, length(vec2(vR.x - sx * ${EYE_X} - .0030, ey.y - .0030))));
+        float white = 1. - smoothstep(1. - ea, 1. + ea, ed), ir = length(ey - vec2(-.0006, .0006)), lash = smoothstep(.72, .98, ed) * (1. - smoothstep(1.16, 1.30 + ea, ed)) * smoothstep(-.001, .002, ey.y);
+        vec3 iris = s3 > .82 && s2 < .55 ? vec3(.16, .26, .36) : s3 > .70 && s2 < .55 ? vec3(.17, .24, .12) : vec3(.10, .055, .03), eyeC = vec3(.78, .77, .75) * mix(1., .80, smoothstep(.2, 1., ey.y / eh));
+        eyeC = mix(eyeC, iris * (.75 + .6 * smoothstep(.0086, .003, ir)), smoothstep(.0092 + aa, .0092 - aa, ir)); eyeC = mix(eyeC, vec3(.012), smoothstep(.0040 + aa, .0040 - aa, ir)); eyeC = mix(eyeC, vec3(.95), smoothstep(.0016 + aa, .0016 - aa, length(vec2(vR.x - sx * ${EYE_X} - .0030, ey.y - .0030))));
         alb = mix(alb, eyeC, white); alb = mix(alb, vec3(.03, .022, .02), lash * .9);
         float ax2 = ey.x, br = smoothstep(.0042, .0022, abs(vR.y - (${EYE_Y} + .0255 + .004 * op - 5. * ax2 * ax2))) * smoothstep(-.022, -.016, ax2) * smoothstep(.024, .016, ax2); alb = mix(alb, hair * .75, br * .9);
         float lx = abs(vR.x) / ${MOUTH_W}, yy = vR.y - (${MOUTH_Y} - .0020 + .0085 * lx * lx), g = (.0013 + .016 * op) * sqrt(max(0., 1. - lx * lx)), inW = 1. - smoothstep(1. - aa / ${MOUTH_W}, 1., lx);
