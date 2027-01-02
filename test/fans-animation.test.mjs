@@ -6,10 +6,12 @@ import { swingAt, swingS, overRoad } from '../js/world/toolbox/core/win-swing.js
 import { between } from '../js/world/toolbox/life/race-riders.js';
 import { habitFor, glide, finishAct } from '../js/world/toolbox/life/rider-manners.js';
 import { stepPosture, postureState } from '../js/world/rider.js';
-import { crowdOf, person, suit, thing, KINDS, SUITS, THINGS, ALONE, DO, pickDo, loud, answerTo, LOCALS, SUIT_NAMES } from '../js/engine/fans.js';
+import { readFileSync } from 'node:fs'; import { folk } from '../js/engine/folk.js'; import { parse } from '../js/world/rider-look.js';
+import { crowdOf, folkGeo, suit, thing, KINDS, SUITS, THINGS, ALONE, DO, pickDo, loud, answerTo, LOCALS, SUIT_NAMES } from '../js/engine/fans.js';
 import { fanSpots } from '../js/engine/fan-spots.js';
 import { wearOf, localOf } from '../js/engine/fan-dress.js';
 
+{ const b = readFileSync(new URL('../models/look/folk.bin', import.meta.url)); folk.use(parse(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength))); }
 test('the legs follow the trainer without a jump, and stop', () => {
   let c = 80; for (let i = 0; i < 60; i++) { const n = turnCadence(c, 95, 1 / 60); assert.ok(n >= c && n - c < 1.5); c = n; } assert.ok(Math.abs(c - 95) < .5);
   for (let i = 0; i < 90; i++) c = turnCadence(c, 0, 1 / 60); assert.equal(c, 0); assert.equal(turnCadence(undefined, undefined, .016), 0);
@@ -73,8 +75,8 @@ test('the fans: the same every time, off the road, some behind the boards on the
   assert.equal(crowdOf(land, course, { ...R, noRun: true, plain: true }, place).runners.length, 0);
 });
 test('the people themselves: within their triangles, every corner a number', () => {
-  const tris = (g) => g.index.count / 3; for (let k = 0; k < KINDS; k++) { assert.ok(tris(person(k, true)) < 4900, `near ${k}: ${tris(person(k, true))}`); assert.ok(tris(person(k, false)) < 1180, `mid ${k}: ${tris(person(k, false))}`); assert.ok(tris(person(k, false, false, true)) < 470, `far ${k}: ${tris(person(k, false, false, true))}`); }
-  for (const g of [...Array(SUITS).keys()].map((k) => suit(k)).concat(THINGS.map(thing), person(1, true, true), person(4, true, 'mild'), person(7, true, 'mild'), person(6, true, true))) { assert.ok(tris(g) > 1 && tris(g) < 5600, String(tris(g))); for (const a of Object.values(g.attributes)) assert.ok(a.array.every(Number.isFinite)); }
+  const tris = (g) => g.index.count / 3; for (let k = 0; k < KINDS + 2; k++) [4200, 1400, 560].forEach((most, lod) => { const g = k < KINDS ? folkGeo(k, lod) : folkGeo(0, lod, false, null, k); assert.ok(tris(g) < most, `${k}, level ${lod}: ${tris(g)}`); });
+  for (const g of [...Array(SUITS).keys()].map((k) => suit(k)).concat(THINGS.map(thing), folkGeo(1, 0, true), folkGeo(4, 0, 'mild'), folkGeo(7, 0, 'mild'), folkGeo(6, 0, true))) { assert.ok(tris(g) > 1 && tris(g) < 5600, String(tris(g))); for (const a of Object.values(g.attributes)) assert.ok(a.array.every(Number.isFinite)); }
 });
 test('how loud, and what they answer', () => { assert.ok(loud({ power: 100, ftp: 250 }) < loud({ power: 320, ftp: 250 })); assert.ok(loud({ power: 900, ftp: 200, grade: 9 }, { finish: true }) <= 1.5); assert.equal(answerTo('wave'), 1); assert.equal(answerTo('armsUp'), 2); const seen = new Set(); for (let i = 0; i < 1000; i++) seen.add(pickDo(i / 1000)); assert.equal(seen.size, ALONE.length); });
 test('the crowd keeps its beat: no clock is multiplied by the loudness or by how far off the rider is', async () => {
@@ -85,7 +87,7 @@ test('dressed for where they stand: snow clothes at the top of the Stelvio, T-sh
   const w = wearOf({ snowLineM: 2150, place: 'Italy' }, 'Italy', {}), share = (y, k, f = w) => { let n = 0; for (let i = 0; i < 400; i++) n += f(y, i / 400) === k; return n / 400; };
   assert.ok(share(2700, 2) > .9, `snow at 2700: ${share(2700, 2)}`); assert.ok(share(300, 0) > .9); assert.equal(share(100, 2, wearOf({}, 'Italy', { winter: true })), 1); assert.equal(share(3000, 1, wearOf({}, 'Italy', { mild: true })), 1);
   assert.equal(localOf('Vietnam').list[0].hat, 'cone'); assert.ok(!localOf('Italy').list.some((q) => q.long === 'robe')); assert.equal(localOf('Nowhere').list.length, 0); assert.ok(localOf('Monaco').list.length && localOf('sierra-nevada').list.length);
-  const n = (g) => g.index.count / 3; for (const c of ['Vietnam', 'Peru', 'Morocco', 'Austria', 'Pakistan', 'Mexico', 'Spain', 'Belgium', 'Kenya', 'Norway', 'United States', 'Kyrgyzstan', 'Monaco', 'Romania', 'Egypt']) { const L = localOf(c); assert.ok(L.suits.every((n) => SUIT_NAMES.includes(n)), c); assert.ok(L.list.length >= 2, c); L.list.forEach((o, i) => { for (const [q, far, most] of [[true, false, 6200], [false, false, 1800], [false, true, 900]]) { const g = person(LOCALS + i, q, false, far, o); assert.ok(n(g) < most, `${c} ${o.hat}: ${n(g)}`); for (const a of Object.values(g.attributes)) assert.ok(a.array.every(Number.isFinite)); } }); }
+  const n = (g) => g.index.count / 3; for (const c of ['Vietnam', 'Peru', 'Morocco', 'Austria', 'Pakistan', 'Mexico', 'Spain', 'Belgium', 'Kenya', 'Norway', 'United States', 'Kyrgyzstan', 'Monaco', 'Romania', 'Egypt']) { const L = localOf(c); assert.ok(L.suits.every((n) => SUIT_NAMES.includes(n)), c); assert.ok(L.list.length >= 2, c); L.list.forEach((o, i) => { for (const [lod, most] of [[0, 6200], [1, 2400], [2, 900]]) { const g = folkGeo(LOCALS + i, lod, false, o); assert.ok(n(g) < most, `${c} ${o.hat}: ${n(g)}`); for (const a of Object.values(g.attributes)) assert.ok(a.array.every(Number.isFinite)); } }); }
   const R = { zones: [zone(10, 700, 1, true, 1.2, 3)], local: localOf('Vietnam'), wear: () => 0 }, all = crowdOf(land, { total: 2000 }, R, place).all, k = all.filter((q) => q.kind >= LOCALS).length / all.length; assert.ok(k > .10 && k < .25, `${k}`); assert.ok(new Set(all.map((q) => q.kind)).size === KINDS + 3);
 });
 test('fans between the crowds: along the whole way, clear of the crowds and of what is closed, a wild corner every few kilometres', () => {
