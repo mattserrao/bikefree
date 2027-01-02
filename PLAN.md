@@ -4910,7 +4910,7 @@ Second route of the list. One session, no subagents. Scripts: `tools/london/` (g
 - Look accepted by the owner on 2 Jan 2027, with the merge tied to the velodrome running as well as before on the M4.
 - **Riders:** modelled man and woman, 8 faces, builds, beards and hair; neck roughly level when seated; helmets, glasses, hats, socks, long wear and all 191 jerseys on the new bodies. Saved profiles and unlocked kit keep working. Other cyclists are in the same style, near and far.
 - **Spectators:** 14 people with modelled heads on clothed bodies (Rocketbox, MIT), children with their own proportions, costumes, mood by place, four steps of detail faded into each other, flat cards only beyond 120 m. Pavement people, the velodrome crowd and the Guanajuato procession wear the new heads.
-- **M4 Air, High, 1920 × 1080, before → after:** velodrome alone 6.1–6.8 → 6.1–6.7 ms, race of 14 9.6 → 7.7 ms; Paris at the crowd (km 3.8) standing 21.9 → 10.4 ms, ridden 12.5 → 13.1 ms (middle frame).
+- **M4 Air, High, 1920 × 1080, before → after:** velodrome alone 6.1–6.8 → 6.1–6.7 ms, race of 14 9.6 → 7.7 ms; Paris and Alpe d'Huez level, within the noise. (First given here as Paris 21.9 → 10.4 ms standing and 12.5 → 13.1 ridden: both false, one page was timed before it had settled; `tools/perf/ab.html` now waits for that.)
 - **Left:** people built into route scenery (market sellers, workers, boat crews) are still the old figures. Not checked: a real phone, motion by eye.
 
 ## v1.200.0 — Monaco, third round *(branch `treat-monaco-3-test`, PR #449, 2 Jan 2027)*

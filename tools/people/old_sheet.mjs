@@ -1,0 +1,5 @@
+// node tools/people/old_sheet.mjs <list.json: [[kit file, model, label], …]> <out folder> [tiles a sheet]
+import fs from 'node:fs'; import { serve, findChrome } from '../lib/harness.mjs'; import { chromium } from 'playwright-core';
+const [list, out, per = 36] = process.argv.slice(2), L = JSON.parse(fs.readFileSync(list)), { server } = await serve(process.cwd()), b = await chromium.launch({ executablePath: findChrome(), args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--no-sandbox'] }), p = await b.newPage(); p.setDefaultTimeout(300000); p.on('pageerror', (e) => console.log(String(e)));
+await p.goto(`http://127.0.0.1:${server.address().port}/tools/people/old_sheet.html`); await p.waitForFunction('window.ok'); fs.mkdirSync(out, { recursive: true });
+for (let i = 0; i < L.length; i += +per) { const u = await p.evaluate((n) => draw(null, n), L.slice(i, i + +per)); fs.writeFileSync(`${out}/${i / per}.jpg`, Buffer.from(u.split(',')[1], 'base64')); } await b.close(); server.close(); console.log(L.length, 'models');
