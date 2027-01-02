@@ -128,3 +128,33 @@ document.addEventListener('bf:ride-open', () => {
   // (its twelve seconds start when the world is on screen, not while it loads)
   const t = setInterval(() => { if (!el.isConnected) { clearInterval(t); return; } if (!$('loadScreen').hidden) return; clearInterval(t); setTimeout(() => { el.style.opacity = '0'; }, 12000); setTimeout(() => el.remove(), 14000); }, 500);
 });
+
+// ---- the world built as you ride ----
+// An uploaded route with no world on this device: the build starts by itself when the ride does, in the worker, and the ride goes on in the plain world meanwhile.
+// When the world is ready (and has passed its checks) it is kept, and if the rider is still on that route, with more than a kilometre to go and not in a race or
+// a workout, the ride moves onto it where they are (js/app/ride-screen.js swapRoute): the loading screen for a few seconds, then the same ride in the built world.
+// Otherwise it is there for the next ride. Off with the box under "Build the world" (kept in this browser), and never on a connection the browser calls metered.
+const AHEAD = 'bikefree.buildAhead', aheadOn = () => { try { return localStorage.getItem(AHEAD) !== '0' && !navigator.connection?.saveData; } catch { return true; } };
+{ const box = document.createElement('label'); box.id = 'routeAhead'; box.className = 'check small'; box.hidden = true; box.innerHTML = '<input type="checkbox"> Build the world while I ride'; $('buildStatus').parentNode.insertBefore(box, $('buildStatus')); const i = box.querySelector('input'); i.checked = aheadOn(); i.addEventListener('change', () => { try { localStorage.setItem(AHEAD, i.checked ? '1' : '0'); } catch { /* private window */ } }); }
+document.addEventListener('bf:route-picked', (e) => { const it = e.detail?.item; $('routeAhead').hidden = !uploaded(it) || !!builtHere(it?.id); });
+let aheadFor = null;
+document.addEventListener('bf:ride-open', async () => {
+  const r = session.mode === 'route' ? session.route : null, id = r?.id; if (!id || !/^route-/.test(id) || builtHere(id) || busy || aheadFor === id || !aheadOn() || !('Worker' in window)) return;
+  const item = (await store.listLibrary('route')).find((x) => x.id === id); if (!item) return;
+  aheadFor = id; busy = id; const t0 = performance.now(); log('app', `Building the world for ${item.name} while it is ridden`, 'info');
+  try {
+    const { buildWorld } = await import('../compiler/build.js'); store.persistStorage();
+    await buildWorld({ id, name: item.name, ...(item.recipe ? { recipe: item.recipe } : { points: parseGpx(item.text).points }) }, () => {});
+    busy = null; routeCache.delete(id);
+    const { currentRace } = await import('./race-ui.js'), { loadRouteItem } = await import('./route-loading.js'), { swapRoute, onRideScreen } = await import('./ride-screen.js');
+    const fresh = (await store.listLibrary('route')).find((x) => x.id === id), still = onRideScreen && session.mode === 'route' && session.route === r && !currentRace();
+    log('app', `World for ${item.name} built in ${((performance.now() - t0) / 1000).toFixed(0)} s${still ? '' : ' (kept for the next ride)'}`, 'ok');
+    if (!still) { toast(`The world for “${item.name}” is ready for your next ride`); return; }
+    const next = await loadRouteItem(fresh);
+    for (let i = 0; i < 180 && !$('loadScreen').hidden; i++) await new Promise((ok) => setTimeout(ok, 500));   // (built before the plain world had even loaded: wait for the ride to be under way)
+    await new Promise((ok) => setTimeout(ok, 1500)); if (session.route !== r) return;
+    toast('Your world is ready: loading it in');
+    if (!(await swapRoute(next))) toast(`The world for “${item.name}” is ready for your next ride`);
+  } catch (err) { busy = null; log('app', `The world for ${item.name} was not built while riding: ${err.message}`, 'warn'); }
+  finally { aheadFor = null; }
+});

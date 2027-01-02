@@ -210,7 +210,18 @@ export function makeScene(base, ctx) {
   }
   // a minor road is a lane and a half wide, not seven metres: the toolbox's narrow road, where the map's own road is a small one (houses then stand back from it as they do in life)
   if (!sc.road.narrow) { const minor = runs((t) => !!t && /^(unclassified|residential|living_street|track|service|tertiary)$/.test(t.highway) && !(+t.lanes >= 2 && t.highway === 'tertiary'), 300, 100); if (minor.length) { const keep = []; let at = 0; for (const [a, b] of minor) { if (a > at) keep.push([at, a]); at = b; } if (at < END) keep.push([at, END]); sc.road.narrow = { k: .8, keep, easeM: 60 }; } }
-  sc.paving = [{ fromM: 0, toM: 120, reachM: 11, color: '#a8a090', pattern: 'slab' }, { fromM: END - 140, toM: END, reachM: 13, color: '#a8a090', pattern: 'slab' }];
+  // City streets, the simple kind: where the map's houses stand thick at the road and no old street was laid (a town of a region without a street kit, or beyond
+  // a route's three streets), the ground beside the road is a pavement out to the house fronts, with a town's kerbs and edge lines: the houses of the set then
+  // stand on a street, not in a meadow. At most 4 km a route, the thickest stretches first.
+  const walks = [];
+  if (ctx.dress !== false) {
+    const bins = new Uint16Array(Math.ceil(END / 50) + 1); for (const b of P.buildings || []) if (b[8] <= 25) bins[Math.min(bins.length - 1, Math.floor(b[7] / 50))]++;
+    const cand = []; for (let i = 0; i < bins.length; i++) { if (bins[i] < 4) continue; let j = i; while (j + 1 < bins.length && bins[j + 1] >= 3) j++; cand.push([i * 50, (j + 1) * 50, bins.slice(i, j + 1).reduce((x, y) => x + y, 0) / (j + 1 - i)]); i = j; }
+    const off = (a, b) => (sc.oldTown?.stretches || []).some((q) => a < q.toM + 20 && b > q.fromM - 20) || tunnels.some((t) => a < t.toM + 20 && b > t.fromM - 20) || (sc.bridges || []).some((t) => a < t.toM + 20 && b > t.fromM - 20) || (sc.median || []).some((t) => a < t.toM && b > t.fromM) || (sc.bikePath?.spans || []).some((t) => a < t.toM && b > t.fromM) || (sc.wetland?.spans || []).some((t) => a < t.toM && b > t.fromM);
+    let total = 0; for (const [a0, b0] of cand.filter(([a, b]) => b - a >= 150).sort((x, y) => y[2] - x[2])) { const a = Math.max(130, a0), b = Math.min(END - 150, b0); if (b - a < 150 || off(a, b) || total + b - a > 4000) continue; walks.push({ fromM: a, toM: b, reachM: 9, color: '#9c968a', pattern: 'slab' }); total += b - a; }
+    walks.sort((x, y) => x.fromM - y.fromM); sc.compiled.cityM = total;
+  }
+  sc.paving = [{ fromM: 0, toM: 120, reachM: 11, color: '#a8a090', pattern: 'slab' }, { fromM: END - 140, toM: END, reachM: 13, color: '#a8a090', pattern: 'slab' }, ...walks].sort((x, y) => x.fromM - y.fromM);
   void ground;
   return sc;
 }

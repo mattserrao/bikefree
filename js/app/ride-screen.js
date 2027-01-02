@@ -588,4 +588,23 @@ document.addEventListener('visibilitychange', () => {
 
 /** The route the 3D view is built round. */
 const builtRoute = () => worldBase;
+/**
+ * [gpx upload: the world built as you ride] The same ride on another build of its route: an uploaded route that was being ridden in the plain world, now that
+ * its world has been built. The ride goes on (time, distance, power untouched): the rider is put at the same share of the new road, the old world is taken down and
+ * the new one loaded behind the loading screen, which holds the clock as at a ride's start. Not in a race, a workout or the last kilometre. → true if it swapped
+ */
+async function swapRoute(next) {
+  const old = session.route; if (!onRideScreen || loadRun || session.mode !== 'route' || !old || old === next || session.workoutOnRoute || session.routeDone) return false;
+  const done = session.distanceM - session.routeOffset, share = Math.max(0, Math.min(1, session.routePos / (old.total || 1))), at = share * next.total;
+  if (next.total - at < 1000) return false;
+  const left = (m) => (m != null ? Math.max(100, (m - done) * next.total / (old.total || next.total)) : null);
+  session.setRoute(next, at, left(session.routeFinishM), left(session.routeGoalM));
+  const run = beginLoad(null); setLoadInfo(run, next);
+  await openWorld(next); if (run !== loadRun) return true;
+  run.worldOpen = true; world?.setCourseMarks(inWorld(courseMarks())); renderHudStatic(); renderHud();
+  const how = await run.done; if (how === 'cancel' || run !== loadRun) return true;
+  endLoad(); redrawMinimap?.();
+  return true;
+}
+export { swapRoute };
 export { builtRoute, courseMarks, onRideScreen, startRide, loadRun, holdForWorld, showSetup, redrawMinimap, renderMinimap, applyHudPrefs, world };

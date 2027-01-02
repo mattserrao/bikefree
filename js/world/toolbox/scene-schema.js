@@ -350,7 +350,7 @@ export const SCENE_FIELDS = {
   levelCrossings: { type: 'array', tool: T + 'structures/level-crossing.js', keys: ['atM', 'angleDeg', 'tracks', 'reachM', 'gates', 'ballast', 'edgeM'], doc: '[gpx upload] a railway across the ridden road on the level: rails, sleepers, planks, crosses and raised gates' },
   wetland: { type: 'object', tool: T + 'landscape/wetland.js', keys: ['spans', 'pools', 'reeds', 'seed', 'water', 'reed', 'straw'], doc: '[gpx upload] marsh beside the road: still pools among reed beds, by stretch and side' },
   engine: { type: 'object', tool: 'js/engine/defaults.js', doc: '[gpx upload] the new engine\'s settings for a route that has no entry in js/engine/routes.js ENGINE_ROUTES (a route built in the browser: js/compiler/): the same keys as an entry there, as plain data (green, rockKind, trees, ground, under, look, road, cardsM). A built-in route\'s table entry always wins; no built-in scene has this field' },
-  compiled: { type: 'object', tool: 'js/compiler/scene.js', keys: ['worldV', 'region', 'level', 'family', 'biome', 'credit', 'towns', 'parts', 'revision', 'villages', 'streets', 'farms'], doc: '[gpx upload] what the route compiler chose for a route built in the browser: the region row, how it was reached (own, family, floor), the map\'s credit line' },
+  compiled: { type: 'object', tool: 'js/compiler/scene.js', keys: ['worldV', 'region', 'level', 'family', 'biome', 'credit', 'towns', 'parts', 'revision', 'villages', 'streets', 'farms', 'cityM'], doc: '[gpx upload] what the route compiler chose for a route built in the browser: the region row, how it was reached (own, family, floor), the map\'s credit line' },
 };
 
 // old names → toolbox names

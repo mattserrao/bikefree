@@ -218,3 +218,8 @@ test('round 3: lowland Britain and dry Iberia have rows of their own; the hills 
   assert.equal(at('GB', 'GB-ENG', 52.15, .2, 40), 'britain-low'); assert.equal(at('IE', 'IE-CE', 52.9, -8.4, 45), 'britain-low'); assert.equal(at('GB', 'GB-ENG', 54.4, -3.2, 250), 'lakeland');
   assert.equal(at('PT', 'PT-11', 38.75, -9.45, 60), 'iberia-dry'); assert.equal(at('ES', 'ES-AS', 43.2, -5.9, 600), 'asturias');
 });
+
+test('the plain world: the classic world reads a missing scene without failing (an uploaded route before its world is built)', async () => {
+  const src = (await import('node:fs')).readFileSync(new URL('../js/world/world.js', import.meta.url), 'utf8');
+  assert.equal((src.match(/\broute\.scene\.[a-zA-Z]/g) || []).length, 0, 'every read of route.scene in js/world/world.js is route.scene?.');
+});

@@ -19,12 +19,28 @@ await ctx.route(/\/api\/interpreter/, async (route) => {
   try { const r = await route.fetch({ timeout: 170000 }); const body = await r.body(); if (r.ok() && body[0] === 0x7b) fs.writeFileSync(f, body); return route.fulfill({ response: r, body }); } catch (e) { return route.abort(); }
 });
 const errors = [], fail = []; page.on('pageerror', (e) => errors.push((e.stack || e.message).split('\n').slice(0, 3).join(' | '))); page.on('console', (m) => { if (m.type() === 'error' && !/404|Failed to load resource/.test(m.text())) errors.push(m.text().slice(0, 300)); });
+if (process.env.NOAHEAD) await ctx.addInitScript(() => { try { localStorage.setItem('bikefree.buildAhead', '0'); } catch { /* */ } });
+page.on('console', (m) => { if (process.env.VERBOSE && /3d\]|\[app\]/.test(m.text())) console.log('  app:', m.text().slice(0, 260)); });
 await page.goto(`${base}/index.html`); await page.locator('.ride-tab[data-mode="route"]').evaluate((b) => b.click());
 await page.setInputFiles('#gpxFile', gpx); console.log('uploaded');
 await page.waitForFunction(async () => /^route-/.test((await import('/js/app/routes-menu.js')).selectedRouteId), null, { polling: 300 });
 await page.waitForFunction(() => !document.getElementById('routeBuild').hidden, null, { polling: 300, timeout: 20000 }).catch(() => {});
 const shown = await page.evaluate(() => ({ build: !document.getElementById('routeBuild').hidden, text: document.getElementById('buildStatus').textContent }));
 console.log('picked', JSON.stringify(shown)); if (!shown.build) fail.push('no "Build the world" button for the uploaded route');
+// --ahead: the build is not asked for: the ride starts in the plain world and the world must arrive by itself, the same ride going on in it
+if (process.argv.includes('--ahead')) {
+  await page.locator('#demoBtn').evaluate((b) => b.click()); await page.locator('#startBtn').evaluate((b) => b.click());
+  for (let i = 0; i < 10 && !(await page.evaluate(() => !document.getElementById('rideScreen').hidden)); i++) { await page.waitForTimeout(3000); await page.locator('#startBtn').evaluate((b) => b.click()); }   // (the route's preview may still be loading at the first press)
+  console.log('start', JSON.stringify(await page.evaluate(() => ({ ride: !document.getElementById('rideScreen').hidden, setup: !document.getElementById('setup').hidden, startDisabled: document.getElementById('startBtn').disabled, startText: document.getElementById('startBtn').textContent.trim(), bf: Object.keys(window.bikefree || {}).length }))), errors.slice(0, 3).join(' || '));
+  for (let i = 0; i < (process.env.NOAHEAD ? 6 : 24); i++) { const st = await page.evaluate(() => ({ running: window.bikefree?.session?.running, held: window.bikefree?.session?.held, load: !document.getElementById('loadScreen').hidden, loadText: document.getElementById('loadScreen').innerText.slice(0, 90).replace(/\n/g, ' '), world: window.bikefree?.world?.constructor?.name, compiled: !!window.bikefree?.session?.route?.scene?.compiled })); console.log(i * 10, JSON.stringify(st)); if (st.running && !st.load) break; await page.waitForTimeout(10000); }
+  const before = await page.evaluate(() => ({ world: window.bikefree.world.constructor.name, scene: !!window.bikefree.session.route.scene?.compiled, total: Math.round(window.bikefree.session.route.total) })); console.log('riding', JSON.stringify(before));
+  const t1 = Date.now(); await page.waitForFunction(() => !!window.bikefree.session.route.scene?.compiled && document.getElementById('loadScreen').hidden && window.bikefree.world?.engine, null, { polling: 1000, timeout: 400000 });
+  await page.waitForTimeout(8000);
+  const after = await page.evaluate(() => { const s = window.bikefree.session; return { world: window.bikefree.world.constructor.name, scene: !!s.route.scene?.compiled, total: Math.round(s.route.total), pos: Math.round(s.routePos), ridden: Math.round(s.distanceM), running: s.running, held: s.held }; });
+  console.log(`the world arrived after ${((Date.now() - t1) / 1000).toFixed(0)} s of riding`, JSON.stringify(after)); if (process.env.SHOT) await page.screenshot({ path: process.env.SHOT, type: 'jpeg', quality: 80 });
+  if (!after.scene || after.world !== 'EngineWorld') fail.push('the world did not arrive'); if (before.scene) console.log('(the world was ready before the first look: the plain world showed only while loading)'); if (after.ridden < 50 || Math.abs(after.pos / after.total - after.ridden / before.total) > .02) fail.push('the ride did not go on at the same place');
+  if (errors.length) console.log('errors:', errors.slice(0, 5).join(' || ')); console.log(fail.length ? 'FAIL ' + fail.join('; ') : 'ok'); await browser.close(); process.exit(fail.length ? 1 : 0);
+}
 const t0 = Date.now(); await page.evaluate(() => document.getElementById('routeBuild').click());
 await page.waitForFunction(() => /Built for this route|Not built/.test(document.getElementById('buildStatus').textContent), null, { polling: 500 });
 const status = await page.evaluate(() => document.getElementById('buildStatus').textContent); console.log(`${id}: ${((Date.now() - t0) / 1000).toFixed(0)} s · ${status.slice(0, 200)}`);
