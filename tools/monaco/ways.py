@@ -13,10 +13,11 @@ QTOP = .16
 
 
 class Piece:
-    def __init__(s, name, x, y): s.o = np.array((x, y)); s.m = {False: V(1), True: V(1)}; PIECES[name] = (x, y)
+    def __init__(s, name, x, y): s.o = np.array((x, y)); s.m = {False: V(1), True: V(1)}; PIECES[name] = (x, y); s.stone = .05 if name[:2] in ('wl', 'qu') else 0      # (upright faces of these are cut stone: js/world/toolbox/materials/kit-stone.js)
     def P(s, p, h): return (p[0] - s.o[0], h, -(p[1] - s.o[1]))
     def look(s, want, a, b, c, d, col, glow=0, gloss=0, near=True, far=True):      # a face that looks the way it should, however its corners were named
         n = np.cross(np.subtract(b, a), np.subtract(d, a)); q = (a, b, c, d) if float(np.dot(n, want)) >= 0 else (b, a, d, c)
+        gloss = gloss or (0 if glow else s.stone if abs(want[1]) < .5 else 0)
         for f, m in s.m.items():
             if (far if f else near): m.quad(*q, col, glow, gloss)
 def cell(kind, p, size=90):
@@ -71,12 +72,6 @@ def wall(kind, a, b, d, top, foot, sd, col='#c9b796', cope=.55, step=3.0, parape
 def arches(kind, a, b, d, sd, top, foot, gap=7.0, rich=False):
     """blind arches along a tall wall: deep shade behind a ring of dressed stones, bougainvillea over the coping; rich: laid stone between them, pilasters, lamps and potted trees in the niches"""
     m, i = a + 3, 0; R = np.random.default_rng(int(a)); out = lambda m0: rd.right(m0) * sd
-    if rich:
-        for m0 in np.arange(a, b - 1.4, 1.5):      # big blocks, no two alike
-            y, k = foot(m0) + .05, 0
-            while y + .55 < top(m0) + .02:
-                e = m0 + (.75 if k % 2 else 0); w3 = out(e); w = (w3[0], 0, -w3[1]); P = lambda q, h: _p(c, off(q, d) + out(q) * .025, h); c = cell(kind, at(m0)); t = .80 + .30 * R.random(); k += 1
-                c.look(w, P(e + .03, y + .03), P(e + 1.47, y + .03), P(e + 1.47, y + .56), P(e + .03, y + .56), tint('#cdb58c', t), far=False); y += .60
     while m < b - 3:
         h = top(m) - foot(m) - 1.0; i += 1; r = 1.9; u = way(m); m0 = m; m += gap
         if h < 4.6: continue
@@ -121,7 +116,7 @@ def floors():
                 g = g.simplify(.3); c = cell('fl', g.representative_point().coords[0])
                 for t in cdt(g).geoms:
                     p = [np.array(v) for v in t.exterior.coords[:3]]; h = [3.41 if v[0] > -262 else max(3.41, land.ground(*v) + .12) for v in p]; cr = (p[1] - p[0])[0] * (p[2] - p[0])[1] - (p[1] - p[0])[1] * (p[2] - p[0])[0]; o = (0, 1, 2) if cr > 0 else (0, 2, 1); k += 1
-                    for m in c.m.values(): m.add([c.P(p[n], h[n]) for n in o], [(0, 1, 0)] * 3, rgb('#c3b8a2'), [0, 1, 2])
+                    for m in c.m.values(): m.add([c.P(p[n], h[n]) for n in o], [(0, 1, 0)] * 3, rgb('#cdbfa4'), [0, 1, 2], 0, .16)      # (.16: laid in slabs, kit-stone.js)
     print('  floor pieces', k)
 
 
@@ -156,8 +151,8 @@ def tunnel():
         for M_ in c.m.values(): x, y, z = c.P(off(m, Lf - .2), height(m) + 1.0); M_.box(x, y, z, .75, H - 1.0, .6, '#e2dac8', yaw=yaw)
         for d in (-2.4, 2.4): x, y, z = c.P(off(m, d), height(m) + H - .16); c.m[False].box(x, y, z, 2.4, .14, .34, '#ffe2b0', yaw=yaw, glow=1); c.m[True].box(x, y, z, 2.4, .14, .34, '#ffe2b0', yaw=yaw, glow=1)
     for m, sg in ((a, -1), (b, 1)):      # the mouths: a stone face over and beside the road
-        c = cell('tu', at(m)); u = way(m) * sg; w = E3(u); h = height(m); Q = lambda d0, d1, y0, y1, col: c.look(w, c.P(off(m, d0), h + y0), c.P(off(m, d1), h + y0), c.P(off(m, d1), h + y1), c.P(off(m, d0), h + y1), col)
-        Q(Lf - .9, R + DEEP, H, H + 1.9, '#e9dfca'); Q(R, R + DEEP, -.5, H, '#d3c6aa'); Q(Lf - .9, Lf, 0, H, '#d3c6aa'); Q(Lf - .9, R + .6, H - .02, H + .35, RED_)
+        c = cell('tu', at(m)); u = way(m) * sg; w = E3(u); h = height(m); Q = lambda d0, d1, y0, y1, col, g=0: c.look(w, c.P(off(m, d0), h + y0), c.P(off(m, d1), h + y0), c.P(off(m, d1), h + y1), c.P(off(m, d0), h + y1), col, 0, g)
+        Q(Lf - .9, R + DEEP, H, H + 1.9, '#e9dfca'); Q(R, R + DEEP, -.5, H, '#d3c6aa', .05); Q(Lf - .9, Lf, 0, H, '#d3c6aa', .05); Q(Lf - .9, R + .6, H - .02, H + .35, RED_)
     band('tu', a, b, R + DEEP, R + DEEP, H - 4, H + 1.0, '#c4b698', want=side(1), near=False)
 
 

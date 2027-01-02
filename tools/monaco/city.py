@@ -117,7 +117,7 @@ def crowd():
 
 def apply(S_, api):
     """(while houses change: NOSEEN=1 python3 tools/riviera_scenes.py monaco; then node tools/seen.mjs monaco models/monaco/seen.json; then build without it)"""
-    m_ = api['m']; T = S_['street'] = {'name': 'City houses', 'shadow': {}, **({} if os.environ.get('NOSEEN') else {'seen': 'models/monaco/seen.json'}), 'kit': 'models/monaco/city.json', 'kits': ['models/monaco/harbour.json', 'models/monaco/ways.json'], 'fade': .35, 'signals': False, 'roofs': False, 'zones': [], 'lamps': [], 'every': [], 'fences': [], 'cars': [], 'movers': [], 'items': []}; lay(); api['put'], api['beside'] = put, beside
+    m_ = api['m']; T = S_['street'] = {'name': 'City houses', 'shadow': {}, 'stone': True, 'skin': {'k': .6, 'brick': False, 'y0': 7, 'y1': 16, 'gold': 1}, **({} if os.environ.get('NOSEEN') else {'seen': 'models/monaco/seen.json'}), 'kit': 'models/monaco/city.json', 'kits': ['models/monaco/harbour.json', 'models/monaco/ways.json'], 'fade': .35, 'signals': False, 'roofs': False, 'zones': [], 'lamps': [], 'every': [], 'fences': [], 'cars': [], 'movers': [], 'items': []}; lay(); api['put'], api['beside'] = put, beside
     for n, p in json.load(open(os.path.join(plan.ROOT, 'tools/monaco/pieces.json'))).items(): put(n, p, (0, 1), y=0)
     for n, x, z, fx, fy, h in json.load(open(os.path.join(plan.ROOT, 'tools/monaco/plants.json'))): put(n, (x, z), (fx, fy), y=h, foot=n[:6] == 'gd_rib')
     from . import life
