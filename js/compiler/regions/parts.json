@@ -1,0 +1,12 @@
+{
+ "note": "What stage 4 added to the toolbox for routes built from the map (js/compiler/survey.js toolboxHas): each true once its part is in the toolbox.",
+ "bikePath": true,
+ "median": true,
+ "underpass": true,
+ "levelCrossing": true,
+ "suburb": true,
+ "edge": true,
+ "wetland": true,
+ "sideRoads": true,
+ "streets": true
+}

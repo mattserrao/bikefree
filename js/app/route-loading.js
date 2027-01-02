@@ -86,6 +86,8 @@ async function loadRouteItemNow(item) {
     routeCache.set(item.id, route);
     return route;
   }
+  // [gpx upload] an uploaded route built into a full world on this device: its compiled road, its world from the browser's store (js/compiler/store.js)
+  if (item.kind === 'route' && /^route-/.test(item.id) && localStorage.getItem('bikefree.compiled.v1')?.includes(`"${item.id}"`)) item = await (await import('../compiler/store.js')).builtItem(item);
   const text = item.text ?? await (await fetch(item.url)).text();
   const route = buildCatalogRoute(text, item);
   route.sourceFile = item.file;
@@ -98,6 +100,7 @@ async function previewSelectedRoute() {
   const item = routeItems.find((r) => r.id === selectedRouteId);
   $('routeDelete').hidden = !item || item.id.startsWith('builtin');
   $('routeOffline').hidden = !item?.park;
+  document.dispatchEvent(new (document.defaultView?.CustomEvent || CustomEvent)('bf:route-picked', { detail: { item } }));   // ([gpx upload] js/app/gpx-world.js shows "Build the world" for an uploaded route)
   if (!item) return;
   try {
     const r = await loadRouteItem(item);

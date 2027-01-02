@@ -1,0 +1,29 @@
+{
+  "note": "The fixed set of real road lines the route compiler is measured on (plan: claude/gpx-upload-plan-2027-01-01.md, stage 1). 'gpx': an existing route's own line, a known answer. 'via': [lat, lon] points the line is traced through on OpenStreetMap's ways (tools/compiler/trace.mjs). 'mode': road (default) | cycle | any.",
+  "lines": [
+    { "id": "ventoux", "name": "Mont Ventoux", "types": ["mountain", "known answer"], "gpx": "routes/parks/ventoux.gpx" },
+    { "id": "hardknott", "name": "Hardknott Pass", "types": ["hill lane", "known answer"], "gpx": "routes/parks/hardknott.gpx" },
+    { "id": "amalfi", "name": "Amalfi Coast", "types": ["coast road", "known answer"], "gpx": "routes/parks/amalfi.gpx" },
+    { "id": "vrsic", "name": "Vršič Pass, Slovenia", "types": ["alpine pass"], "family": "Central Europe", "via": [[46.4845, 13.7857], [46.4327, 13.7436], [46.38, 13.753]] },
+    { "id": "kazimierz", "name": "Kazimierz Dolny to Nałęczów, Poland", "types": ["rolling hills"], "family": "Central Europe", "via": [[51.322, 21.948], [51.293, 22.145], [51.286, 22.215]] },
+    { "id": "mosel", "name": "Mosel: Bernkastel to Traben-Trarbach, Germany", "types": ["river valley", "village chain"], "family": "Central Europe", "via": [[49.916, 7.075], [49.953, 7.013], [49.979, 7.005], [49.982, 7.087], [49.951, 7.117]] },
+    { "id": "iowa", "name": "Ames to Roland, Iowa", "types": ["flat farmland"], "family": "US Midwest", "via": [[42.06, -93.62], [42.107, -93.65], [42.187, -93.596], [42.166, -93.502]] },
+    { "id": "flinthills", "name": "Flint Hills gravel, Kansas", "types": ["gravel road", "prairie"], "family": "US Midwest", "via": [[38.506, -96.262], [38.58, -96.26], [38.58, -96.38]], "mode": "any" },
+    { "id": "groenehart", "name": "Gouda to Woerden, Netherlands", "types": ["flat farmland", "polder"], "family": "Low Countries", "via": [[52.011, 4.711], [52.001, 4.776], [52.025, 4.868], [52.085, 4.883]] },
+    { "id": "smaland", "name": "Växjö to Braås, Sweden", "types": ["forest road"], "family": "Nordic lowland", "via": [[56.9, 14.8], [57.02, 14.89], [57.066, 15.05]] },
+    { "id": "cascais", "name": "Cascais to Cabo da Roca, Portugal", "types": ["coast road"], "family": "Portugal and inland Spain", "via": [[38.697, -9.421], [38.73, -9.472], [38.756, -9.448], [38.77, -9.477]] },
+    { "id": "rioja", "name": "Haro to Laguardia, La Rioja", "types": ["village chain", "vineyards"], "family": "Portugal and inland Spain", "via": [[42.577, -2.846], [42.544, -2.785], [42.563, -2.76], [42.553, -2.585]] },
+    { "id": "loughderg", "name": "Lough Derg: Killaloe to Mountshannon, Ireland", "types": ["lake shore"], "family": "Lowland England and Ireland", "via": [[52.806, -8.44], [52.87, -8.48], [52.91, -8.53], [52.931, -8.428]] },
+    { "id": "cambridge", "name": "Cambridge to Balsham, England", "types": ["edge of town", "flat farmland"], "family": "Lowland England and Ireland", "via": [[52.194, 0.137], [52.187, 0.176], [52.183, 0.221], [52.133, 0.317]] },
+    { "id": "bigbend", "name": "Study Butte to Lajitas, Texas", "types": ["desert"], "family": "Texas", "via": [[29.328, -103.555], [29.32, -103.615], [29.262, -103.776]] },
+    { "id": "roswell", "name": "Roswell to Alpharetta, Georgia", "types": ["suburb"], "family": "US South", "via": [[34.023, -84.361], [34.075, -84.294], [34.05, -84.23]] },
+    { "id": "ptittrain", "name": "P'tit Train du Nord, Québec", "types": ["rail trail"], "family": "Eastern Canada", "via": [[45.869, -74.083], [45.95, -74.13], [46.031, -74.207]], "mode": "cycle" },
+    { "id": "oaxaca", "name": "Valle de Tlacolula, Oaxaca", "types": ["village chain", "dry valley"], "family": "Mexico and Central America", "via": [[17.046, -96.636], [17.007, -96.61], [17.03, -96.52], [16.954, -96.476]] },
+    { "id": "cappadocia", "name": "Göreme, Ürgüp and Ortahisar, Turkey", "types": ["dry hills", "village chain"], "family": "Turkey and the Middle East", "via": [[38.643, 34.83], [38.631, 34.912], [38.585, 34.898], [38.623, 34.864]] },
+    { "id": "udaipur", "name": "Udaipur to Delwara, Rajasthan", "types": ["dry hills", "edge of town"], "family": "India", "via": [[24.595, 73.69], [24.746, 73.722], [24.775, 73.745]] },
+    { "id": "gyeongju", "name": "Gyeongju to Bulguksa, Korea", "types": ["lake shore", "edge of town"], "family": "China and Korea", "via": [[35.835, 129.213], [35.842, 129.285], [35.789, 129.331]] },
+    { "id": "ubud", "name": "Ubud to Tampaksiring, Bali", "types": ["tropical lowland"], "family": "Thailand, Indonesia, the Philippines", "via": [[-8.507, 115.263], [-8.432, 115.279], [-8.42, 115.311]] },
+    { "id": "hoodriver", "name": "Hood River to Parkdale, Oregon", "types": ["orchards", "forest road"], "family": "Pacific Northwest", "via": [[45.705, -121.52], [45.627, -121.543], [45.519, -121.595]] },
+    { "id": "camargue", "name": "Saintes-Maries-de-la-Mer to Albaron, Camargue", "types": ["wetland"], "family": "(France: has sets)", "via": [[43.453, 4.429], [43.608, 4.478]] }
+  ]
+}

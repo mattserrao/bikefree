@@ -77,6 +77,8 @@ if (config) {
 }
 
 // ---------- [menu clean-up, 29 Dec 2026] for the landing page (js/app/landing.js) ----------
+/** [gpx upload] the signed-in rider's token for a request of their own (js/compiler/share.js), or null */
+export const getToken = async () => (A.auth?.signedIn ? A.auth.getAccessToken() : null);
 export const signIn = (email, pw) => A.auth.signIn(email, pw);
 export const signUp = (email, pw) => A.auth.signUp(email, pw);
 export const forgotPassword = (email) => A.auth.resetPassword(email);

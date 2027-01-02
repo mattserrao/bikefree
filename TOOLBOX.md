@@ -896,6 +896,33 @@ Styles can be picked by map kind (`kinds`) instead of by stretch. **Added for ci
 
 ---
 
+## Routes built from the map (the route compiler, 2 Jan 2027; test branch, not accepted)
+
+A rider's own GPX becomes a full route in the browser: `js/compiler/` reads OpenStreetMap and the height tiles, picks a row of the region table (`tools/compiler/regions.json`: the place's own house set → its family → the biome's plain set) and writes a scene from toolbox parts only. Plan and results: Project doc `claude/gpx-upload-plan-2027-01-01.md`. Regression run: `node tools/compiler/build_line.mjs` (24 benchmark lines), coverage: `node tools/compiler/benchmark.mjs`, pictures: `node tools/compiler/shoot.mjs <line> out.jpg:s=3000`, the app itself: `node tools/compiler/app_check.mjs`.
+
+What it added to the toolbox, for everyday country that the famous climbs never needed. Each is off unless the scene has its field; no built-in route has one.
+
+| Scene field | Module | What it draws | Chosen from the map's |
+|---|---|---|---|
+| `median` | `roadside/median.js` | a kerbed strip (grass, paved, or with a steel barrier) and the other carriageway beyond it; the engine keeps its land under both | main roads held as two one-way carriageways, or with four lanes |
+| `bikePath` | `roadside/bike-path.js` | bollards where a road crosses the path, its round sign at both ends, kilometre stones, benches. With `road.narrow` and a road zone without lines it makes a bike path or rail trail a road type | `highway=cycleway`, `path` |
+| `underpasses` | `structures/underpass.js` | a road or railway over the ridden road: deck, parapets, abutments, embankments that ease to the ground | ways with `bridge` that cross ours |
+| `levelCrossings` | `structures/level-crossing.js` | rails and sleepers across the road, planks flush with it, a cross on a post at each approach, raised gates | railways that cross ours on the level |
+| `sideRoads` | `roadside/side-road.js` | the first 26–40 m of a road that joins ours: a strip of its own surface (asphalt, gravel, earth) at its true angle, flared at the mouth, a give-way line | junctions of the map on our road (`js/compiler/osm.js` `mouths`), at most 40 a route |
+| `wetland` | `landscape/wetland.js` | still pools among reed beds, by stretch and side | `natural=wetland` |
+| `homes.halls` | `city/homes.js` | works, depots, shops and offices of the map take a hall of the everyday kit (`models/homes/homes-ev.json`: workshop, hall, depot, supermarket, filling station, offices), stretched to their plan; the kit is loaded only then | `building=industrial`, `commercial`, `retail`, `warehouse` |
+| `road.country` | `region.js` | the road lines and tint of a named country, whatever the scene's region is called | the country the line lies in |
+| `engine` | `js/engine/defaults.js` (`ownOf`) | the new engine's settings for a route with no `ENGINE_ROUTES` entry; a table entry always wins | the region row's donor route |
+| `farLand.data` | `landscape/far-terrain.js` | the far land handed over in memory | the height tiles |
+
+**The floor** (`tools/blender/homes/homes_plain.py`): seven plain house sets, one for each kind of country, so no route is without houses: `plain` (temperate), `plain-south`, `plain-mountain`, `plain-north`, `plain-dry`, `plain-tropic`, `plain-prairie`. Each has three houses, a house that also stands wall to wall, a shop, a garage, a barn and a church or hall; yards and fields come from the shared kits as for every set. Gravel and dirt roads (`road.zones[].surface: "tierra"`), plain bridges (`bridges`) and tunnels (`mountainRoad.tunnels`) were in the toolbox already: the compiler chooses them from the map's `surface`, `bridge` and `tunnel` tags.
+
+**Old streets, farms, the sea (second round).** A compiled scene now also asks for `oldTown` where the map's houses stand thick at the road (four and more within 25 m in each 50 m, for 150 m and more): the region row's own street kit (`base.street`, taken from its donor by `make_regions.mjs`; not for family or floor rows), at most three streets and 1.2 km a route. Where the map is blank for 3 km of open land, a house and a barn of the set stand back from the road every 4 km (`homes.villages` with `sheds: 1`). A coast road gets `sea: true`.
+
+**Family sets** (`tools/blender/homes/homes_family.py`, stage 5): houses for whole families of country that had no set, reached by country through the region table's family rows, never by a built-in route: `central-europe` (Germany, Poland, Czechia: rendered walls, steep red roofs clipped at the gable), `us-interior` (lapped-board and brick ranch houses, a porch farmhouse, a gambrel barn, a boarded church), `anatolia` (pale stone, low hipped tile roofs, a domed mosque with its minaret), `east-asia` (Korea and China: grey tiled roofs with wide eaves on a dark frame, a hall without a tower), `southeast-asia` (orange tiled hips, verandas, a house on posts, shophouses), `mexico` (flat roofs in strong colours, grilles, a white church with a bell gable), `india` (flat-roofed houses of two floors, roof stairs, a temple tower). Eight buildings a set, 1.0–2.7 MB. A family row may name `biomes` (the US inland has a prairie and a desert row on the same houses; Mexico a tropical one; India and Anatolia a dry one).
+
+**A check that sees them:** `js/compiler/checks.js` (run on every build: a median on the ridden road, an underpass lower than 4.2 m or narrower than the road, a crossing, path or marsh off the route all stop the build) and `test/gpx-compiler.test.mjs`.
+
 ## Rules for a new kit
 
 1. **Opt-in by a scene field.** Add the field to `SCENE_FIELDS` in `scene-schema.js`, with its module, the keys inside it and a doc line. The linter and the gallery's field table pick it up from there.

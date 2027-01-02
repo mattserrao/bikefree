@@ -27,14 +27,15 @@ export const HOME_SETS = {
   // …and every other region, from the scripts (tools/blender/homes/homes_*.py, region()): keyed by name
   ...Object.fromEntries(Object.entries(HOME_SET_INFO).map(([key, { name, ...i }]) => [name, { key, ...i }])),
 };
-export const setKits = (S) => [S.kit || `models/homes/homes-${S.key}.json`, ...(S.shared || SHARED)];
-export const setKeys = (S) => [S.key, ...(S.sharedKeys || ['yd', 'fm'])];
+const EVERYDAY = 'models/homes/homes-ev.json';   // [gpx upload] halls, a supermarket, a filling station, offices: what stands at the edge of any town ("halls": true)
+export const setKits = (S, cfg = null) => [S.kit || `models/homes/homes-${S.key}.json`, ...(S.shared || SHARED), ...(cfg?.halls ? [EVERYDAY] : [])];
+export const setKeys = (S, cfg = null) => [S.key, ...(S.sharedKeys || ['yd', 'fm']), ...(cfg?.halls ? ['ev'] : [])];
 const h01 = (a, b = 0) => { const s = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453; return s - Math.floor(s); };
 const ROAD = 3.5, CLEAR = 1.4, DIG = 1.0;   // (the walls reach 1.2 m into the ground)
 export const homeSet = (cfg) => { const s = HOME_SETS[cfg.set || 'patagonia']; if (!s) throw new Error(`homes: no set "${cfg.set}"`); return s; };
 export const homeModels = (key, cls) => Object.entries(HOME_MODELS).filter(([, m]) => [key].flat().includes(m.set) && (!cls || [cls].flat().includes(m.cls))).map(([name, m]) => ({ name, ...m }));
 
-export const loadHomes = (cfg) => loadTown(cfg.kit || setKits(homeSet(cfg)), { snow: cfg.snow || 0 });
+export const loadHomes = (cfg) => loadTown(cfg.kit || setKits(homeSet(cfg), cfg), { snow: cfg.snow || 0 });
 
 /** Do two turned rectangles { x, z, ux, uz, w, d } (u: the way of w) touch? */
 export function touch(a, b, gap = 0) {
@@ -74,7 +75,7 @@ export function planHomes(cfg, { frameAt, index, dist, heightAt = () => 0, build
     const g = ground(r); if (flat && g.hi - g.lo > .35) return null; if (cfg.yardFlat && (g.hi - g.lo > cfg.yardFlat || Math.abs(heightAt(x, z) - h.y) > cfg.yardFlat)) return null;      // [km18 treatment, 24 Dec 2026] (no gate, wall or shed of a yard on the bank below its house)
     const t = { asset, x, z, y: (flat ? g.hi : heightAt(x, z)) + .01, rot: Math.atan2(-fx, -fz), scale: 1, s: h.s }; if (['fence', 'wall'].includes(a.role)) Object.assign(t, along(x, z, t.rot, a.w)); things.push(t); taken.push(r); return t;
   };
-  const K = S.key, KEYS = setKeys(S), byRole = new Map();
+  const K = S.key, KEYS = setKeys(S, cfg), byRole = new Map();
   for (const [n, m] of Object.entries(M)) if (m.role && KEYS.includes(m.set) && !cfg.without?.includes(n)) (byRole.get(m.role) || byRole.set(m.role, []).get(m.role)).push(n);
   /** a model for a role: the set's own first, then the shared ones; the same house gets the same */
   const pick = (role, a = 0, b = 0) => { const L = byRole.get(role); if (!L) return null; const own = KEYS.map((k) => L.filter((n) => M[n].set === k)).find((q) => q.length); return own[Math.floor(h01(a + seed, b) * own.length) % own.length]; };
@@ -132,9 +133,10 @@ export function planHomes(cfg, { frameAt, index, dist, heightAt = () => 0, build
     for (const p of fr.place) { const x = p.x + p.fx * p.d / 2, z = p.z + p.fz * p.d / 2; stand(p.asset, x, z, p.fx, p.fz, { sx: p.sx, sz: p.sz, sy: p.sy, s: p.s, force: true }); }
     const outs = homeModels(KEYS, 'out'), ells = homeModels(K).filter((m) => m.ell), left = [];
     for (const b of fr.keep) {      // sheds too small for a house, and plans with a wing
-      const why = reasons.get(b), o = boxOf(b.pts), near = o && index.nearest(b.x, b.z, 45); if (!near || why === 'kind' && !['shed', 'garage', 'garages', 'barn', 'farm', 'industrial', 'greenhouse'].includes(b.kind)) { left.push(b); continue; }
+      const why = reasons.get(b), o = boxOf(b.pts), near = o && index.nearest(b.x, b.z, 45); const hall = !!cfg.halls && ['industrial', 'commercial', 'retail', 'warehouse', 'supermarket', 'office', 'public'].includes(b.kind);   // ([gpx upload] "halls": a works, a shop or a depot of the map takes a hall of the everyday kit, stretched to its plan)
+      if (!near || why === 'kind' && !hall && !['shed', 'garage', 'garages', 'barn', 'farm', 'industrial', 'greenhouse'].includes(b.kind)) { left.push(b); continue; }
       const tx = index.xs[near.i] - o.x, tz = index.zs[near.i] - o.z, [fx, fz, W, D] = [[o.ux, o.uz, o.d, o.w], [-o.ux, -o.uz, o.d, o.w], [-o.uz, o.ux, o.w, o.d], [o.uz, -o.ux, o.w, o.d]].reduce((p, q) => (q[0] * tx + q[1] * tz > p[0] * tx + p[1] * tz ? q : p));
-      let best = null; for (const m of why === 'ragged' ? ells : outs) { const sx = W / m.w, sz = D / m.d, e = Math.abs(Math.log(sx)) + Math.abs(Math.log(sz)) + m.rare * .3 + .25 * h01(b.x, m.w); if (sx > .6 && sx < 1.5 && sz > .6 && sz < 1.5 && (!best || e < best.e)) best = { m, sx, sz, e }; }
+      let best = null; for (const m of why === 'ragged' && !hall ? ells : hall ? outs.filter((q) => q.role === 'hall') : outs.filter((q) => q.role !== 'hall' || b.kind === 'industrial')) { const sx = W / m.w, sz = D / m.d, lim = m.role === 'hall' ? [.45, 2.3] : [.6, 1.5], e = Math.abs(Math.log(sx)) + Math.abs(Math.log(sz)) + m.rare * .3 + .25 * h01(b.x, m.w); if (sx > lim[0] && sx < lim[1] && sz > lim[0] && sz < lim[1] && (!best || e < best.e)) best = { m, sx, sz, e }; }
       const r = best && rect(o.x + fx * D / 2, o.z + fz * D / 2, fx, fz, W, D); if (!best || onRoad(r, 1)) { left.push(b); continue; }
       stand(best.m.name, o.x + fx * D / 2, o.z + fz * D / 2, fx, fz, { sx: best.sx, sz: best.sz, sy: Math.max(.9, Math.min(1.1, Math.sqrt(best.sx * best.sz))), s: b.s, force: true });
     }

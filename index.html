@@ -28,6 +28,7 @@
   <link rel="modulepreload" href="js/app/general-ui.js">
   <link rel="modulepreload" href="js/app/ghost-ui.js">
   <link rel="modulepreload" href="js/app/globe-menu.js">
+  <link rel="modulepreload" href="js/app/gpx-world.js">
   <link rel="modulepreload" href="js/app/hall-sound-ui.js">
   <link rel="modulepreload" href="js/app/hero-pics.js">
   <link rel="modulepreload" href="js/app/home-rows.js">
@@ -83,6 +84,11 @@
   <link rel="modulepreload" href="js/ble.js">
   <link rel="modulepreload" href="js/city-routes.js">
   <link rel="modulepreload" href="js/city-thumbs.js">
+  <link rel="modulepreload" href="js/compiler/geo.js">
+  <link rel="modulepreload" href="js/compiler/road.js">
+  <link rel="modulepreload" href="js/compiler/share.js">
+  <link rel="modulepreload" href="js/compiler/store.js">
+  <link rel="modulepreload" href="js/compiler/world.js">
   <link rel="modulepreload" href="js/data/auth.js">
   <link rel="modulepreload" href="js/data/config.js">
   <link rel="modulepreload" href="js/data/contract.js">
@@ -413,7 +419,8 @@
         </details>
         <p class="pv-desc" id="pvDesc"></p>
         <button type="button" class="link plan-open" id="planOpen" hidden>Plan your own route on the map…</button>
-        <div class="pv-links"><button type="button" class="link" id="routeOffline" hidden>Save for offline</button><button type="button" class="link danger" id="routeDelete" hidden>Remove this route</button></div>
+        <div class="pv-links"><button type="button" class="link" id="routeBuild" hidden>Build the world</button><button type="button" class="link" id="routePlain" hidden>Back to the plain world</button><button type="button" class="link" id="routeShare" hidden>Share</button><button type="button" class="link" id="routeOffline" hidden>Save for offline</button><button type="button" class="link danger" id="routeDelete" hidden>Remove this route</button></div>
+        <div class="offline-status" id="buildStatus"></div>   <!-- [gpx upload] an uploaded route built into a full world in this browser (js/app/gpx-world.js) -->
         <div class="offline-status" id="offlineStatus"></div>
       </aside>
 

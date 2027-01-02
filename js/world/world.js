@@ -152,7 +152,7 @@ export class World {
     // d'huez to the new, common scenery suite" — the blocks CNY, SKAN and Endless are drawn with): a scene's
     // "suite": { "kit": "common", … } — no cartoon look, the shared sky dome, the surface detail on the ground and the
     // road, the common tree kit's species, soft grass cards along the verge (stylized-terrain.js)
-    this.suite = this.stylized && route.scene?.suite?.kit === 'common' ? route.scene.suite : null;
+    this.suite = this.stylized && route.scene?.suite?.kit === 'common' ? route.scene?.suite : null;
     const lookKey = opts.look ?? (this.suite ? null : route.scene?.look);
     this.look = this.stylized && Object.hasOwn(LOOKS, lookKey) ? new Look(this, lookKey) : null;
 
@@ -177,7 +177,7 @@ export class World {
     this.sky = makeSky();
     this.scene.add(this.sky);
     // per-scene atmosphere (e.g. humid Adirondack air separates the ridges much sooner)
-    this.atmosphere = { fogNearM: 2300, fogFarM: 16500, fogFarRealM: 30000, ...(this.stylized || this.wireframe ? route.scene.atmosphere : {}) };
+    this.atmosphere = { fogNearM: 2300, fogFarM: 16500, fogFarRealM: 30000, ...(this.stylized || this.wireframe ? route.scene?.atmosphere : {}) };
     const sceneFog = this.stylized || this.wireframe;
     this.scene.fog = new THREE.Fog(0xc6dbef, sceneFog ? this.atmosphere.fogNearM : 4000, sceneFog ? this.atmosphere.fogFarM : 70000);
 
@@ -185,7 +185,7 @@ export class World {
     this.terrain = new TerrainClass(this.scene, this.proj, this.index, {
       route,
       quality: this.qualityKey,
-      wire: this.wireframe ? (route.scene.wire || {}) : null,
+      wire: this.wireframe ? (route.scene?.wire || {}) : null,
       bbox: { minLat, maxLat, minLon, maxLon },
       renderer: this.renderer,
       farInner: FAR_INNER, farBand: FAR_BAND,
@@ -195,11 +195,11 @@ export class World {
     // v0.11.2 blend: real terrain and aerial photos beyond ~1.5 km behind the stylized foreground,
     // colour-matched to the route's palette. Needs internet; until its base tiles arrive (or offline)
     // the stylized scenery simply carries on to the horizon.
-    if (this.stylized && route.scene.realHorizon !== false) {
+    if (this.stylized && route.scene?.realHorizon !== false) {
       this.farTerrain = new Terrain(this.scene, this.proj, this.index, {
         bbox: { minLat, maxLat, minLon, maxLon },
         renderer: this.renderer,
-        far: { inner: FAR_INNER, band: FAR_BAND, tint: route.scene.palette?.farTint || route.scene.palette?.grass, rock: route.scene.palette?.cliff || route.scene.palette?.rock, amount: route.scene.palette?.farTintAmount ?? 0.38, maxZ: 14 },
+        far: { inner: FAR_INNER, band: FAR_BAND, tint: route.scene?.palette?.farTint || route.scene?.palette?.grass, rock: route.scene?.palette?.cliff || route.scene?.palette?.rock, amount: route.scene?.palette?.farTintAmount ?? 0.38, maxZ: 14 },
         onError: (err) => this.log('3d', `Far terrain: ${err.message}`, 'debug'),
       });
       this.farTerrain.group.visible = false;   // shown once it covers the whole area
@@ -209,19 +209,19 @@ export class World {
     // valley below") the land out to ~45 km beyond the scene's own ground grid (tools/far_terrain_route.py): one mesh, one
     // draw call, sunk under the ground inside nearM, at its true distance beyond (the camera's far plane is 150 km)
     const FL = this.stylized && route.scene?.farLand;
-    if (FL?.file) fetch(new URL(`../../${FL.file}`, import.meta.url)).then((r) => (r.ok ? r.json() : null)).then((j) => {
+    if (FL?.file || FL?.data) (FL.data ? Promise.resolve(FL.data) : fetch(new URL(`../../${FL.file}`, import.meta.url)).then((r) => (r.ok ? r.json() : null))).then((j) => {   // (data: a compiled route's far land, in memory [gpx upload])
       if (!j || this.disposed) return;
       this.farLand = new FarTerrain(j, this.proj, { nearM: FL.nearM ?? 8000, holeM: FL.holeM, compress: false, visibilityM: FL.visibilityM ?? 40000, desert: !!FL.desert, tone: FL.tone || null });
       this.scene.add(this.farLand.mesh);
       // [iconic, 17 Dec] scene.cloudSea: the sea of cloud below a high road (toolbox/effects/cloud-sea.js), its shores thinned by this grid's ground
-      if (route.scene.cloudSea) { const q = this.index.sample?.(this.index.length / 2) || { x: 0, z: 0 }; this.cloudSea = new CloudSea(route.scene.cloudSea, q, (x, z) => this.farLand?.heightAt(x, z), this.qualityKey); this.scene.add(this.cloudSea.mesh); }
+      if (route.scene?.cloudSea) { const q = this.index.sample?.(this.index.length / 2) || { x: 0, z: 0 }; this.cloudSea = new CloudSea(route.scene?.cloudSea, q, (x, z) => this.farLand?.heightAt(x, z), this.qualityKey); this.scene.add(this.cloudSea.mesh); }
     }).catch(() => {});
 
     const city = route.scene?.terrain === 'authored-city';
     const widthAt = city ? streetWidthAt(this.terrain.landscape) : null;   // [F133]
     // [route polish 3] a country route: its road's colour and lines, the ground at its edge, and where it runs through a town or over a bridge
     const region = this.stylized ? roadRegion(route.scene) : null;
-    const roadside = region && { region, towns: townStretches(route, this.index, { buildings: this.terrain.homePlace?.length ? [...(this.terrain.footprintPlan?.buildings || []), ...this.terrain.homePlace] : this.terrain.footprintPlan?.buildings, boards: route.scene.boards || [], zones: route.scene.andenes?.zones || [], city: cityCourse(route.scene) }), clean: (route.scene.bridges || []).filter((b) => b.toM > b.fromM).map((b) => [b.fromM, b.toM]) };
+    const roadside = region && { region, towns: townStretches(route, this.index, { buildings: this.terrain.homePlace?.length ? [...(this.terrain.footprintPlan?.buildings || []), ...this.terrain.homePlace] : this.terrain.footprintPlan?.buildings, boards: route.scene?.boards || [], zones: route.scene?.andenes?.zones || [], city: cityCourse(route.scene) }), clean: (route.scene?.bridges || []).filter((b) => b.toM > b.fromM).map((b) => [b.fromM, b.toM]) };
     this.roadside = roadside;
     this.shoulder = makeRibbon(route, this.index, ROAD_WIDTH + (city ? 4 : region ? 3.2 : this.stylized ? 1.6 : 3.4), city ? .09 : 0.05, region ? null : makeGravelTexture(this.stylized, city), 3, { polygonOffsetFactor: city ? -1.8 : -1, polygonOffsetUnits: city ? -1.8 : -1 }, widthAt, roadside);
     this.shoulder.visible = !this.wireframe;   // no gravel verge on a wireframe placeholder
@@ -242,8 +242,8 @@ export class World {
     // [baked-light] fixed sun, baked shadows and AO for the static scenery (scene "lighting": {"baked": "golden"})
     // ([osnabrueck] "lighting": { "tune": { elev, az, top, horizon, sun, … } }: the baked time's preset retuned for the
     //  scene — its sun where the bake puts it, its sky, haze and light colours)
-    const tune = route.scene?.lighting?.tune, bakedKey = typeof route.scene?.lighting?.baked === 'string' ? route.scene.lighting.baked : 'golden';
-    if (this.stylized) this.baked = BakedLighting.create(this, countryKey(route.scene) ? { shade: [.86, .55], ...route.scene.lighting } : route.scene.lighting, tune ? { ...TIME_PRESETS, [bakedKey]: { ...TIME_PRESETS[bakedKey], ...tune } } : TIME_PRESETS);
+    const tune = route.scene?.lighting?.tune, bakedKey = typeof route.scene?.lighting?.baked === 'string' ? route.scene?.lighting.baked : 'golden';
+    if (this.stylized) this.baked = BakedLighting.create(this, countryKey(route.scene) ? { shade: [.86, .55], ...route.scene?.lighting } : route.scene?.lighting, tune ? { ...TIME_PRESETS, [bakedKey]: { ...TIME_PRESETS[bakedKey], ...tune } } : TIME_PRESETS);
     // hero scenery: HDR render with soft bloom, a gentle grade and vignette (off on Light detail)
     // every stylized scene goes through it; only hero scenes (scene.post) get the bloom, grade and vignette
     // [visual rework] every stylized scene draws through the shared pipeline (pipeline.js drawFrame): the same post stack
@@ -251,7 +251,7 @@ export class World {
     this.heroPost = !!this.stylized;
     // [blocks] the shared graphics effects (toolbox/effects, the same registry the free-ride maps use): a scene's
     // "effects" field; none when absent, so a scene without it draws exactly as before
-    const fx = this.suite ? { sky: { clouds: this.suite.clouds ?? 0.4 }, ...(route.scene.effects || {}) } : this.stylized ? { ...(route.scene.effects || {}) } : route.scene.effects;
+    const fx = this.suite ? { sky: { clouds: this.suite.clouds ?? 0.4 }, ...(route.scene?.effects || {}) } : this.stylized ? { ...(route.scene?.effects || {}) } : route.scene?.effects;
     // [vivid routes, 29 Nov] the Zwift look on every route, not only the maps: a scene with no grade of its own gets a
     // neutral one (no saturation, contrast, warmth or light change of its own) so the vivid layer still applies
     const VIVID_ONLY = { saturation: 1, contrast: 0, lift: 0, warm: 0, sun: 1, sky: 1, neutral: { exposure: 1, saturation: 1 } };
@@ -674,7 +674,7 @@ export class World {
     if (q?.crest) { const w = q.crest * (.16 + .84 * Math.min(1, Math.abs(bankShift(S, s)) / 9)); k = w * .95; const L = q.high === 'right' ? -1 : 1; x = flat.z * L * .8; z = -flat.x * L * .8; y = .62; } if (q?.hung > k) { k = q.hung * .8; x = flat.x * .25; z = flat.z * .25; y = 1; } G.set(k, x, y, z, dt);
   }
   /** [monza, second round] Low round the bankings on the first lap, high on the wall from the second on (bankedTrack[].line): decided while the ride is well away from them, so nobody is seen to jump. */
-  _bankLine() { const L = this.route.scene.bankedTrack, T = this.route.total, s = this.s || 0, up = (this.terrain?.rideM ?? this.rideM ?? s) >= T - 1 ? 1 : 0, far = !(Math.abs(s - this._bankS) < 200); this._bankS = s; this._bankN = far || (this.rideM ?? this.terrain?.rideM) == null ? 0 : (this._bankN || 0) + 1; if (this._bankUp === up) return; if (this._bankN > 30 && L.some((z) => s > z.fromM - 420 && s < z.toM + 260)) return; this._bankUp = up; for (const z of L) if (z.line) z.high01 = up; }
+  _bankLine() { const L = this.route.scene?.bankedTrack, T = this.route.total, s = this.s || 0, up = (this.terrain?.rideM ?? this.rideM ?? s) >= T - 1 ? 1 : 0, far = !(Math.abs(s - this._bankS) < 200); this._bankS = s; this._bankN = far || (this.rideM ?? this.terrain?.rideM) == null ? 0 : (this._bankN || 0) + 1; if (this._bankUp === up) return; if (this._bankN > 30 && L.some((z) => s > z.fromM - 420 && s < z.toM + 260)) return; this._bankUp = up; for (const z of L) if (z.line) z.high01 = up; }
   /** Ease a displayed path position toward the ride's (no wrapping: a path runs on). */
   _followPath(cur, target, speed, dt) {
     let x = cur + speed * dt;
@@ -783,7 +783,7 @@ export class World {
     // [finish pilot, 19 Dec 2026] the scene's own sun ("lighting.sun") lights the scene and stands in the sky too, not only in the baked shadows (47 routes had the two apart, some by half a turn)
     const own = this.stylized && this.baked && key === this.baked.time && this.route.scene?.lighting?.sun; if (own) t = { ...t, elev: own.elev ?? t.elev, az: own.az ?? t.az };
     const tune = this.route.scene?.lighting?.tune;   // [osnabrueck] the scene's own take on its baked time
-    if (tune && this.stylized && (this.baked ? key === this.baked.time : this.route.scene.rideLight && key === (this.route.scene.timeOfDay || 'midday'))) t = { ...t, ...tune };
+    if (tune && this.stylized && (this.baked ? key === this.baked.time : this.route.scene?.rideLight && key === (this.route.scene?.timeOfDay || 'midday'))) t = { ...t, ...tune };
     // [zwift-look] a scene's key light (the grade effect: sun ×, sky light ×)
     if (this.lightTune && !t.night) t = { ...t, sunI: t.sunI * this.lightTune.sun, hemiI: t.hemiI * this.lightTune.sky, exposure: t.exposure * this.lightTune.exposure };
     this.timeKey = key;
@@ -833,7 +833,7 @@ export class World {
       hemiSky: grey(t.hemiSky, '#e8c9a4', sm * .6), hemiGround: grey(t.hemiGround, '#8a6c52', sm * .4) };
     // wireframe: a dark sky fading into the fog, whatever the time of day (no sun disc)
     if (this.wireframe) {
-      const bg = this.route.scene.wire?.background || '#0c1424';
+      const bg = this.route.scene?.wire?.background || '#0c1424';
       t = { ...t, top: bg, horizon: '#' + new THREE.Color(bg).lerp(new THREE.Color('#3d5a80'), 0.35).getHexString(), sun: bg, exposure: 1 };
     }
     const el = THREE.MathUtils.degToRad(t.elev), az = THREE.MathUtils.degToRad(t.az);
@@ -1185,7 +1185,7 @@ export class World {
    *  draws back (its view wideDeg wider), swings slowly round the rider towards a landmark and looks up to its top (topM over its foot), then comes back behind. The rider is held above the foot of the frame, clear of the
    *  app's panels: that sets how far it may look up. → the metres it draws back (lockedChase holds the camera that far). */
   _glance(rider, pos, look, step, fov) {
-    const G = this._gl ||= { a: 0, up: 0, back: 0, wide: 0, lift: 0, down: 0, rise: 0, list: this.route.scene.glances.map((g) => { if (g.upDeg) return g; const at = this.proj.toLocal(g.lat, g.lon); return { ...g, at, y: (this.terrain.heightAt(at.x, at.z) ?? rider.y) + (g.topM ?? 30) }; }) }, s = this.s || 0, T = this.route.total; let a = 0, up = 0, back = 0, wide = 0, lift = 0, down = 0, rise = 0;
+    const G = this._gl ||= { a: 0, up: 0, back: 0, wide: 0, lift: 0, down: 0, rise: 0, list: this.route.scene?.glances.map((g) => { if (g.upDeg) return g; const at = this.proj.toLocal(g.lat, g.lon); return { ...g, at, y: (this.terrain.heightAt(at.x, at.z) ?? rider.y) + (g.topM ?? 30) }; }) }, s = this.s || 0, T = this.route.total; let a = 0, up = 0, back = 0, wide = 0, lift = 0, down = 0, rise = 0;
     const hd = Math.hypot(look.x - pos.x, look.z - pos.z), p0 = Math.atan2(look.y - pos.y, hd), D0 = Math.hypot(pos.x - rider.x, pos.z - rider.z), tan = Math.tan(fov * Math.PI / 360);
     for (const g of G.list) {
       const L = ((g.toM - g.fromM) % T + T) % T, d = ((s - g.fromM) % T + T) % T; if (d >= L) continue; const t = Math.min(1, d / (g.easeM ?? 60), (L - d) / (g.outM ?? g.easeM ?? 60)), w = t * t * t * (t * (t * 6 - 15) + 10), max = (g.maxDeg ?? 30) * Math.PI / 180;
@@ -1265,7 +1265,7 @@ export class World {
     }
     prevRider.copy(riderPos);
     if (F?.t > 0 && (this._fv || this.route.scene?.finishView)?.pushM && this._camInit) {
-      const fv = this._fv || this.route.scene.finishView, cam = this.camera;
+      const fv = this._fv || this.route.scene?.finishView, cam = this.camera;
       const u = F.u ?? 1, e = u * u * u * (u * (u * 6 - 15) + 10), ea = Math.min(1, u * 1.2), ee = ea * ea * ea * (ea * (ea * 6 - 15) + 10);
       const out = fv.pushDeg != null ? (90 - fv.pushDeg) * Math.PI / 180 : F.view, vx = Math.cos(out), vz = -Math.sin(out), R = fv.pushM, H = K.up + (fv.liftM ?? 2);
       const p0 = F.p0, p1x = vx * R, p1z = vz * R;
@@ -1622,10 +1622,10 @@ function makeRoad(route, index, opts = {}) {
   const roadOptions = { map: tex, polygonOffset: true, polygonOffsetFactor: deOffset, polygonOffsetUnits: deOffset };
   const mat = stylized ? new THREE.MeshStandardMaterial({ ...roadOptions, roughness: .94, metalness: .015 }) : new THREE.MeshLambertMaterial(roadOptions);
   // road surface by area and condition (js/world/toolbox/materials/road-surface.js): the scene's "road" block
-  const de = stylized && route.scene.road?.markings === 'de';   // [osnabrueck] German markings and surfaces by stretch
-  const mk = route.scene.road?.markings, rs = opts.roadside, sceneRoad = route.scene?.road || (rs ? { surface: 'worn' } : null);
-  const marks = rs ? frenchMarkings(sceneRoad, route, index, { widthM: ROAD_WIDTH, boards: route.scene.boards || [], co: mk === 'co', ...rs }) : stylized && (mk === 'fr' || mk === 'co') ? frenchMarkings(route.scene.road, route, index, { widthM: ROAD_WIDTH, boards: route.scene.boards || [], co: mk === 'co' })
-    : de ? germanMarkings(route.scene.road, route, { widthM: ROAD_WIDTH }) : null;
+  const de = stylized && route.scene?.road?.markings === 'de';   // [osnabrueck] German markings and surfaces by stretch
+  const mk = route.scene?.road?.markings, rs = opts.roadside, sceneRoad = route.scene?.road || (rs ? { surface: 'worn' } : null);
+  const marks = rs ? frenchMarkings(sceneRoad, route, index, { widthM: ROAD_WIDTH, boards: route.scene?.boards || [], co: mk === 'co', ...rs }) : stylized && (mk === 'fr' || mk === 'co') ? frenchMarkings(route.scene?.road, route, index, { widthM: ROAD_WIDTH, boards: route.scene?.boards || [], co: mk === 'co' })
+    : de ? germanMarkings(route.scene?.road, route, { widthM: ROAD_WIDTH }) : null;
   if (stylized && sceneRoad) decorateRoad(mat, sceneRoad, { widthM: ROAD_WIDTH, repeatM: 24, marks });
   if (stylized && route.scene?.suite?.kit === 'common') addSurfaceDetail(mat, 0, 3.2);   // [suite] the asphalt's aggregate, lit by the sun (the free-ride maps' road detail)
   if (stylized) {
@@ -1663,7 +1663,7 @@ function makeRoad(route, index, opts = {}) {
   tgeo.setIndex(trailIdx);
   const tmat = new THREE.MeshStandardMaterial({ map: ttex, roughness: .95, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
   // [finish] the trails' own surface by stretch (road-surface.js): the scene's "road": { "trail": { surface, zones } }
-  if (stylized && route.scene.road?.trail) decorateRoad(tmat, route.scene.road.trail, { widthM: ROAD_WIDTH, repeatM: 24 });
+  if (stylized && route.scene?.road?.trail) decorateRoad(tmat, route.scene?.road.trail, { widthM: ROAD_WIDTH, repeatM: 24 });
   const tmesh = new THREE.Mesh(tgeo, tmat);
   tmesh.frustumCulled = false; tmesh.renderOrder = 2; tmesh.receiveShadow = true;
   const group = new THREE.Group(); group.add(mesh, tmesh);
@@ -1683,8 +1683,8 @@ function makeRoad(route, index, opts = {}) {
       fm.userData.fadeOf = src.name || (src === mesh ? 'road' : 'trail');
       group.add(fm);
     };
-    fadeMesh(mesh, fadeRoadIdx, stylized && route.scene.road ? (m) => decorateRoad(m, route.scene.road, { widthM: ROAD_WIDTH, repeatM: 24, marks }) : null, 'Route road fade');
-    fadeMesh(tmesh, fadeTrailIdx, stylized && route.scene.road?.trail ? (m) => decorateRoad(m, route.scene.road.trail, { widthM: ROAD_WIDTH, repeatM: 24 }) : null, 'Route trail fade');
+    fadeMesh(mesh, fadeRoadIdx, stylized && route.scene?.road ? (m) => decorateRoad(m, route.scene?.road, { widthM: ROAD_WIDTH, repeatM: 24, marks }) : null, 'Route road fade');
+    fadeMesh(tmesh, fadeTrailIdx, stylized && route.scene?.road?.trail ? (m) => decorateRoad(m, route.scene?.road.trail, { widthM: ROAD_WIDTH, repeatM: 24 }) : null, 'Route trail fade');
     group.userData.fades = fade.ends;
   }
   chunkAlong(mesh); chunkAlong(tmesh);   // [cull] the road and the trail in ~3 km pieces, each culled (core/chunk-mesh.js)
@@ -1762,7 +1762,7 @@ function makeRibbon(route, index, width, lift, tex, repeatM, offset, widthAt = n
   geo.computeVertexNormals();
   if (fade) geo.setAttribute('color', new THREE.BufferAttribute(fadeColors(fade.alpha, n), 4));
   if (roadside) {   // (none on a bridge's deck, nor in a tunnel)
-    const bare = [...roadside.clean, ...(route.scene.mountainRoad?.tunnels || []).map((t) => [t.fromM, t.toM])], c = new Float32Array(n * 8).fill(1);
+    const bare = [...roadside.clean, ...(route.scene?.mountainRoad?.tunnels || []).map((t) => [t.fromM, t.toM])], c = new Float32Array(n * 8).fill(1);
     for (let i = 0; i < n; i++) if (bare.some(([a, b]) => route.dist[i] >= a - 4 && route.dist[i] <= b + 4)) c[i * 8 + 3] = c[i * 8 + 7] = 0;
       else if (roadside.towns.some(([a, b]) => route.dist[i] >= a && route.dist[i] <= b)) c[i * 8 + 3] = c[i * 8 + 7] = .5;   // (a town's: a narrow strip of grit)
     geo.setAttribute('color', new THREE.BufferAttribute(c, 4));

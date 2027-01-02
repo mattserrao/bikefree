@@ -98,6 +98,8 @@ export function loadRouteScene(route, fetcher = fetch) {
   return P;
 }
 async function loadScene(route, fetch0) {
+  // [gpx upload] a route built in this browser (js/compiler/): its world comes from the store, not from the server
+  if (route.sceneUrl.startsWith('compiled:')) { route.scene = await (await import('./compiler/store.js')).loadCompiledScene(route.sceneUrl.slice(9)); return route; }
   const early = new Map(), fetcher = (u) => { const p = early.get(u.href); early.delete(u.href); return p || fetch0(u); };
   const response = await fetcher(new URL(`../${route.sceneUrl}`, import.meta.url));
   if (!response.ok) throw new Error(`Scenery could not load (${response.status})`);
