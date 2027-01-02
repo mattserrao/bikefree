@@ -1,11 +1,12 @@
 """The riders: each of the cast (faces.py) seated on the game's bones and dressed (jersey and bib shorts with hems, mitts), with one sheet of colour, folds and kit areas. Helmets, glasses, caps and hair: gear.py.
   python3 rider_build.py <rocketbox folder> <npz folder> [m1,f1,…]     → models/look/rider-<name>.bin, -color, -normal, -mask.webp"""
-import sys, os, numpy as np
+import sys, os, tempfile, numpy as np
 from PIL import Image
 from lib import *
 from rider_pose import *
 import helmet as H, quick
 Image.MAX_IMAGE_PIXELS = None
+SHEETS = os.path.join(tempfile.gettempdir(), 'look')      # each rider's sheet between the two steps
 SW = {'shell': (.445, .88), 'accent': (.475, .88), 'liner': (.505, .88), 'strap': (.535, .88), 'lens': (.445, .93), 'frame': (.475, .93)}      # flat patches, in the body sheet's own 0–1 (an empty corner of it)
 
 
@@ -95,7 +96,7 @@ def build(name, rb, npz, W=4096, lod=None, gear=None):
         tx = ((-q[:, 0] / wd + .5) * tw); ty = ((cy - q[:, 1]) / (wd * th / tw) + .5) * th; okk = jersey & (q[:, 2] < -.02) & (tx > 1) & (tx < tw - 2) & (ty > 1) & (ty < th - 2); a = np.zeros(len(q), np.float32); a[okk] = T[ty[okk].astype(int), tx[okk].astype(int)]; C3 = col[on]; col[on] = C3 * (1 - a[:, None]) + .93 * a[:, None] * (C3 / .74); k = m3[on]; m3[on] = k * (1 - a[:, None])
         col = bleed(col, on, 14); m3 = bleed(m3, on, 14); nrm = bleed(nrm, on, 14)
         for i, (zone, (u, v)) in enumerate(SW.items()): r = int(.0125 * W * .5); y, x = int(v * Hh), int(u * W / 2); col[y - r:y + r, x - r:x + r] = .74; m3[y - r:y + r, x - r:x + r] = 0; nrm[y - r:y + r, x - r:x + r] = [0, 0, 1]      # (flat patches: gear's colours are the game's)
-        im = lambda a: Image.fromarray((np.clip(a, 0, 1) * 255 + .5).astype(np.uint8)); im(col).save(f'{d}/{out}-color.webp', quality=85, method=6); im(nrm * .5 + .5).resize((W // 2, Hh // 2), Image.LANCZOS).save(f'{d}/{out}-normal.webp', quality=86, method=6); im(m3).resize((W // 2, Hh // 2), Image.BILINEAR).save(f'{d}/{out}-mask.webp', quality=92, method=6); np.savez_compressed(f'/tmp/look/sheet-{name}.npz', col=(np.clip(col, 0, 1) * 255).astype(np.uint8)[::2, ::2], m3=(np.clip(m3, 0, 1) * 255).astype(np.uint8)[::2, ::2])
+        im = lambda a: Image.fromarray((np.clip(a, 0, 1) * 255 + .5).astype(np.uint8)); im(col).save(f'{d}/{out}-color.webp', quality=85, method=6); im(nrm * .5 + .5).resize((W // 2, Hh // 2), Image.LANCZOS).save(f'{d}/{out}-normal.webp', quality=86, method=6); im(m3).resize((W // 2, Hh // 2), Image.BILINEAR).save(f'{d}/{out}-mask.webp', quality=92, method=6); np.savez_compressed(f'{SHEETS}/sheet-{name}.npz', col=(np.clip(col, 0, 1) * 255).astype(np.uint8)[::2, ::2], m3=(np.clip(m3, 0, 1) * 255).astype(np.uint8)[::2, ::2])
     # ---- the mesh
     A = join(body); nn = normals(A['v'], A['f']); occ = occlusion(A['v'], nn, A['f'], 32, .45); beard = np.zeros(len(A['v'])); isH = A['a_part'][:, 0] == PART['head']; cu = A['c_uv'] if not cell else (A['c_uv'] - cell[:2]) / cell[2:]; fb = isH[A['f']].all(1); bx, by = cu[fb][..., 0] * 2 - 1, cu[fb][..., 1]; bu = F.beardField(bx, by) * S(.055, .115, np.hypot(bx - .5, (by - .400) * 1.5));      # (how far it stands out: not at the lips)
     np.maximum.at(beard, A['f'][fb].ravel(), bu.ravel())
@@ -106,7 +107,7 @@ LOD = dict(cloth=1750, head=1350, crown=200, arms=900, legs=760)
 def atlas():
     """One small sheet for all eight, the other riders' (each a cell of 1024 × 512)."""
     import faces as F; col, mask = np.zeros((2048, 2048, 3), np.uint8), np.zeros((1024, 1024, 3), np.uint8)
-    for i, n in enumerate(F.CAST): z = np.load(f'/tmp/look/sheet-{n}.npz'); y, x = i // 2, i % 2; col[y * 512:y * 512 + 512, x * 1024:x * 1024 + 1024] = np.asarray(Image.fromarray(z['col']).resize((1024, 512), Image.LANCZOS)); mask[y * 256:y * 256 + 256, x * 512:x * 512 + 512] = np.asarray(Image.fromarray(z['m3']).resize((512, 256), Image.BILINEAR))
+    for i, n in enumerate(F.CAST): z = np.load(f'{SHEETS}/sheet-{n}.npz'); y, x = i // 2, i % 2; col[y * 512:y * 512 + 512, x * 1024:x * 1024 + 1024] = np.asarray(Image.fromarray(z['col']).resize((1024, 512), Image.LANCZOS)); mask[y * 256:y * 256 + 256, x * 512:x * 512 + 512] = np.asarray(Image.fromarray(z['m3']).resize((512, 256), Image.BILINEAR))
     d = os.path.join(ROOT, 'models', 'look'); Image.fromarray(col).save(f'{d}/riders-color.webp', quality=84, method=6); Image.fromarray(mask).save(f'{d}/riders-mask.webp', quality=92, method=6)
 
 if __name__ == '__main__':
