@@ -128,3 +128,14 @@ export async function listLibrary(kind) {
 export async function deleteLibraryItem(id) {
   return tx('library', 'readwrite', (s) => s.delete(id));
 }
+
+// [gpx upload] Large values kept by key in the 'state' store (a compiled route's world: js/compiler/store.js), beside the in-progress ride ('current').
+export async function setState(key, value) {
+  return tx('state', 'readwrite', (s) => s.put(value, key));
+}
+export async function getState(key) {
+  return tx('state', 'readonly', (s) => req2p(s.get(key)));
+}
+export async function deleteState(key) {
+  return tx('state', 'readwrite', (s) => s.delete(key));
+}

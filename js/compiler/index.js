@@ -2,7 +2,7 @@
 // height tiles. One module with no route id and no repo paths; a worker runs it in the app (js/compiler/worker.js) and Node runs it for the benchmark (tools/compiler/).
 //   compile({ name, points | recipe, choices }, { io, unzip, regions, onStep }) → { recipe, gpx, scene, grid, places, far, report }
 import { makeDem } from './dem.js';
-import { corridorQuery, parseOsm } from './osm.js';
+import { corridorQuery, corridorKey, parseOsm } from './osm.js';
 import { cleanLine, roadHeights, packLine, unpackLine, roadRevision, toGpx, ROAD_V } from './road.js';
 import { makeGround, makeFar } from './ground.js';
 import { makePlaces, fillEmpty } from './places.js';
@@ -38,7 +38,7 @@ export async function compile(input, env) {
   // ---- map data and heights, asked for together
   onStep('Fetching the map and the heights', .06);
   const dem = makeDem(io, unzip), b0 = io.stats.bytes;
-  const [answer, G0] = await Promise.all([io.overpass(corridorQuery(line)).catch((e) => { throw fail(e.message); }), null]);
+  const [answer, G0] = await Promise.all([io.overpass(corridorQuery(line), corridorKey(line)).catch((e) => { throw fail(e.message); }), null]);
   const F = parseOsm(answer); T.mapBytes = io.stats.bytes - b0; lap('map');
   onStep('Fetching the heights', .3);
   const G = await makeGround(line, dem, F, { onStep: (t) => onStep(t, .35), ...(input.ground || {}) }).catch((e) => { throw fail(e.message); }); void G0;

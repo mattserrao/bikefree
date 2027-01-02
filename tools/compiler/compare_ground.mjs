@@ -5,7 +5,7 @@ import fs from 'node:fs'; import zlib from 'node:zlib';
 import { nodeIo, unzip, ROOT } from './node_io.mjs';
 import { makeDem } from '../../js/compiler/dem.js'; import { makeGround } from '../../js/compiler/ground.js'; import { resample } from '../../js/compiler/geo.js';
 import { parseTerrainGrid } from '../../js/terrain-grid.js';
-import { corridorQuery, parseOsm } from '../../js/compiler/osm.js'; import { makePlaces } from '../../js/compiler/places.js'; import { OVERPASS } from '../../js/compiler/io.js';
+import { corridorQuery, corridorKey, parseOsm } from '../../js/compiler/osm.js'; import { makePlaces } from '../../js/compiler/places.js'; import { OVERPASS } from '../../js/compiler/io.js';
 
 const id = process.argv[2] || 'ventoux', opt = (k, d) => { const i = process.argv.indexOf('--' + k); return i > 0 ? +process.argv[i + 1] : d; };
 const gpx = fs.readFileSync(`${ROOT}/routes/parks/${id}.gpx`, 'utf8'), raw = [...gpx.matchAll(/lat="([\d.-]+)" lon="([\d.-]+)"/g)].map((m) => [+m[1], +m[2]]), line = resample(raw, 10);
@@ -31,7 +31,7 @@ for (let j = 0; j < Fi.ny; j += 3) for (let i = 0; i < Fi.nx; i += 3) {
 const near = []; for (let k = 0; k < line.length; k += 5) for (const off of [-600, -300, -100, -30, 0, 30, 100, 300, 600]) { const lat = line[k][0] + off / 111320, lon = line[k][1] + off * .7 / (111320 * Math.cos(line[k][0] * Math.PI / 180)); near.push(Math.abs(Mine.at(lat, lon).h - Bk.at(lat, lon).h)); }
 console.log(JSON.stringify({ id, ms, stats: G.stats, downloadMB: +(io.stats.bytes / 1e6).toFixed(2), requests: io.stats.requests, fineCells: stat(fine), coarseCells: stat(coarse), nearRoad: stat(near), bakedBlocks: baked.fine.blocks.length, myBlocks: Fi.blocks.length, bakedLakes: baked.lakes?.list?.length ?? null }, null, 1));
 if (process.argv.includes('--places')) {
-  const F = parseOsm(await io.overpass(corridorQuery(line))), sc = JSON.parse(fs.readFileSync(`${ROOT}/routes/scenes/${id}.json`)), P = makePlaces(line, F, { buildingsM: sc.places?.buildingsM ?? 250, corridorM: sc.osm?.corridorM ?? 1200 });
+  const F = parseOsm(await io.overpass(corridorQuery(line), corridorKey(line))), sc = JSON.parse(fs.readFileSync(`${ROOT}/routes/scenes/${id}.json`)), P = makePlaces(line, F, { buildingsM: sc.places?.buildingsM ?? 250, corridorM: sc.osm?.corridorM ?? 1200 });
   const bp = parseTerrainGrid(new Uint8Array(zlib.gunzipSync(fs.readFileSync(`${ROOT}/routes/scenes/${id}-places.bin.gz`))));
   console.log(JSON.stringify({ buildings: { mine: P.buildings.length, baked: bp.buildings.length, diffPct: +((P.buildings.length - bp.buildings.length) / bp.buildings.length * 100).toFixed(1) }, landcover: { mine: [P.landcover.nx, P.landcover.ny], baked: [bp.landcover.nx, bp.landcover.ny] }, bakedCfg: { buildingsM: sc.places?.buildingsM, corridorM: sc.osm?.corridorM, landcover: sc.places?.landcover, none: (sc.places?.none || []).length } }));
 }

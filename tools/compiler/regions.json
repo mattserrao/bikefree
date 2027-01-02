@@ -22,7 +22,7 @@
     { "id": "cyclades", "donor": "santorini", "family": "mediterranean", "where": ["GR-L", "GR-M"] },
     { "id": "boka", "donor": "kotor", "family": "mediterranean", "where": ["ME", "HR", "AL", "BA"] },
     { "id": "carpathia", "donor": "transfagarasan", "family": "carpathian", "where": ["RO"] },
-    { "id": "dales", "donor": "buttertubs", "family": "britain", "where": ["GB-ENG"], "ele": [0, 9000] },
+    { "id": "dales", "donor": "buttertubs", "family": "britain", "where": ["GB-ENG"], "near": [54.3, -2.1, 90000] },
     { "id": "lakeland", "donor": "hardknott", "family": "britain", "where": ["GB-ENG"], "ele": [150, 9000], "near": [54.45, -3.1, 60000] },
     { "id": "highland", "donor": "bealach", "family": "britain", "where": ["GB-SCT"] },
     { "id": "manx", "donor": "snaefell", "family": "britain", "where": ["IM"] },

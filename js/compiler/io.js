@@ -27,7 +27,8 @@ export function makeIo({ fetch = globalThis.fetch, cache = null, log = () => {},
         await sleep(800 * (n + 1));
       }
     }),
-    overpass: async (query) => JSON.parse(new TextDecoder().decode(await get('overpass:' + query, async () => {
+    /** key: a name for the answer that outlives the question's wording (osm.js corridorKey) */
+    overpass: async (query, key = query) => JSON.parse(new TextDecoder().decode(await get('overpass:' + key, async () => {
       let last = 'no map server answered';
       for (const ep of servers) {
         const r = await fetch(ep, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'data=' + encodeURIComponent(query) }).catch((e) => ({ ok: false, status: 0, statusText: e.message }));

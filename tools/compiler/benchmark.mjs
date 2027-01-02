@@ -6,7 +6,7 @@
 import fs from 'node:fs';
 import { nodeIo, unzip, ROOT } from './node_io.mjs';
 import { OVERPASS } from '../../js/compiler/io.js';
-import { corridorQuery, parseOsm } from '../../js/compiler/osm.js';
+import { corridorQuery, corridorKey, parseOsm } from '../../js/compiler/osm.js';
 import { makePlaces } from '../../js/compiler/places.js';
 import { makeDem } from '../../js/compiler/dem.js';
 import { survey } from '../../js/compiler/survey.js';
@@ -19,7 +19,7 @@ if (before) { table.floor = {}; table.rows = table.rows.filter((r) => !r.floor &
 const io = nodeIo({ servers: [OVERPASS[1], OVERPASS[2], OVERPASS[0]] }), dem = makeDem(io, unzip), out = {};
 export async function surveyLine(l) {
   const line = JSON.parse(fs.readFileSync(B + l.id + '.json')).line, had = io.stats.requests;
-  const F = parseOsm(await io.overpass(corridorQuery(line)));
+  const F = parseOsm(await io.overpass(corridorQuery(line), corridorKey(line)));
   if (io.stats.requests > had) await new Promise((r) => setTimeout(r, 8000));   // (a public server: one question per line, then a pause)
   const M = dem.mosaic(12); for (const p of line) M.need(p[0], p[1]); await M.load();
   const P = makePlaces(line, F), S = survey(line, F, P, { eleAt: (i) => M.at(line[i][0], line[i][1]), table, parts: PARTS });

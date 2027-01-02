@@ -1,25 +1,27 @@
 // Map data for the route compiler: one OpenStreetMap (Overpass) question for the corridor of a line, and its answer sorted into buildings, areas, lines, points and roads.
 // Data © OpenStreetMap contributors, ODbL.
-import { simplify, lineIndex, hv, MLAT, mlonAt } from './geo.js';
+import { lineIndex, hv, hash, MLAT, mlonAt } from './geo.js';
 
-const list = (line) => line.map((p) => `${p[0].toFixed(5)},${p[1].toFixed(5)}`).join(',');
-
-/** The question: everything the compiler reads within reach of the line. buildingsM, landM: how far out houses and land are fetched. */
-export function corridorQuery(line, { buildingsM = 400, landM = 1200, roadsM = 45, peaksM = 9000 } = {}) {
-  const L = list(simplify(line, 35)), mid = line[line.length >> 1], la = line.map((p) => p[0]), lo = line.map((p) => p[1]), pad = (landM + 300) / MLAT, padx = (landM + 300) / mlonAt(mid[0]);
-  const box = `${(Math.min(...la) - pad).toFixed(4)},${(Math.min(...lo) - padx).toFixed(4)},${(Math.max(...la) + pad).toFixed(4)},${(Math.max(...lo) + padx).toFixed(4)}`;
+/**
+ * The question: everything the compiler reads near the line, asked box by box along it (2.5 km of road a box: a server answers boxes several times faster than
+ * "within so many metres of this line"; measured once on Ventoux, 14 s against 42 s). What lies in a box but far from the road is dropped when it is read.
+ * buildingsM, landM: how far out houses and land are fetched.
+ */
+export function corridorQuery(line, { buildingsM = 400, landM = 1200, roadsM = 60, peaksM = 9000, chunk = 250 } = {}) {
+  const mid = line[line.length >> 1], boxes = (padM) => { const out = []; for (let i = 0; i < line.length - 1; i += chunk) { let s = 90, n = -90, w = 180, e = -180; for (let k = i; k <= Math.min(line.length - 1, i + chunk); k++) { const p = line[k]; if (p[0] < s) s = p[0]; if (p[0] > n) n = p[0]; if (p[1] < w) w = p[1]; if (p[1] > e) e = p[1]; } const py = padM / MLAT, px = padM / mlonAt(mid[0]); out.push(`(${(s - py).toFixed(4)},${(w - px).toFixed(4)},${(n + py).toFixed(4)},${(e + px).toFixed(4)})`); } return out; };
+  const each = (what, padM) => boxes(padM).map((b) => what + b + ';').join('');
   return `[out:json][timeout:120][maxsize:400000000];(
-way["building"](around:${buildingsM},${L});
-way["highway"](around:${roadsM},${L});
-way["landuse"](around:${landM},${L});way["natural"](around:${landM},${L});way["leisure"~"^(park|golf_course|pitch|nature_reserve|garden)$"](around:${landM},${L});way["amenity"="parking"](around:${landM},${L});
-way["waterway"](around:${landM},${L});way["railway"~"^(rail|light_rail|narrow_gauge|tram)$"](around:300,${L});way["power"~"^(line|minor_line)$"](around:300,${L});way["aerialway"](around:3000,${L});
-way["man_made"~"^(dam|embankment|dyke)$"](around:${landM},${L});way["barrier"~"^(hedge|wall)$"](around:120,${L});
-node["place"~"^(city|town|village|hamlet|suburb|neighbourhood)$"](around:1500,${L});node["natural"~"^(peak|volcano)$"](around:${peaksM},${L});node["mountain_pass"="yes"](around:300,${L});
-node["railway"="level_crossing"](around:30,${L});node["amenity"~"^(fuel|place_of_worship|cafe|restaurant|pub|school)$"](around:300,${L});node["shop"~"^(supermarket|convenience|bakery)$"](around:300,${L});
-);out tags geom(${box});
-(relation["landuse"](around:${landM},${L});relation["natural"](around:${landM},${L}););out body geom(${box});
+${each('way["building"]', buildingsM)}
+${each('way["highway"]', roadsM)}
+${each('way["landuse"]', landM)}${each('way["natural"]', landM)}${each('way["leisure"~"^(park|golf_course|pitch|nature_reserve|garden)$"]', landM)}${each('way["amenity"="parking"]', 300)}
+${each('way["waterway"]', landM)}${each('way["railway"~"^(rail|light_rail|narrow_gauge|tram)$"]', 300)}${each('way["power"~"^(line|minor_line)$"]', 300)}${each('way["aerialway"]', 3000)}${each('way["man_made"~"^(dam|embankment|dyke)$"]', landM)}
+${each('node["place"~"^(city|town|village|hamlet|suburb|neighbourhood)$"]', 1500)}${each('node["natural"~"^(peak|volcano)$"]', peaksM)}${each('node["mountain_pass"="yes"]', 300)}${each('node["railway"="level_crossing"]', 40)}
+);out tags geom;
+(${each('relation["landuse"]', landM)}${each('relation["natural"]', landM)});out body geom;
 is_in(${mid[0].toFixed(5)},${mid[1].toFixed(5)});area._["admin_level"~"^(2|3|4)$"];out tags;`;
 }
+/** One name for a line's map answer, whatever words asked for it (the cache's key). */
+export const corridorKey = (line) => `corridor:${line.length}:${hash(line.filter((_, i) => i % 10 === 0).map((p) => p[0].toFixed(5) + ',' + p[1].toFixed(5)).join(';'))}`;
 
 /** The closed rings that ways joined end to end make (a multipolygon's outer or inner members). */
 function rings(parts) {

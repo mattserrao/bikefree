@@ -1,0 +1,35 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>bikefree: measure a route build</title>
+<style>body{font:16px/1.45 system-ui,sans-serif;margin:1.2rem;max-width:46rem;color:#1c2126;background:#f6f5f1}h1{font-size:1.25rem}table{border-collapse:collapse;width:100%;margin:.6rem 0}td,th{border-bottom:1px solid #d8d5cc;padding:.3rem .5rem;text-align:left}td:last-child,th:last-child{text-align:right;font-variant-numeric:tabular-nums}button,select{font:inherit;padding:.45rem .9rem;margin:.2rem .3rem .2rem 0}#bar{height:.5rem;background:#d8d5cc;border-radius:.25rem;overflow:hidden}#bar i{display:block;height:100%;width:0;background:#e2661a}#step{min-height:1.5em}.warn{color:#9a4a00}.small{font-size:.85rem;color:#5c6168}pre{white-space:pre-wrap;font-size:.8rem;background:#fff;padding:.6rem;border:1px solid #d8d5cc}</style>
+<h1>Measure a route build on this device</h1>
+<p class="small">Builds one benchmark line with the route compiler, in this browser, from the live map and height servers, and prints what it took. Test branch; nothing is saved unless you press “Ride it”. Run it twice: the second run shows the time with the downloads already in the browser’s cache.</p>
+<p><select id="line"></select> <button id="go">Build</button> <button id="ride" disabled>Ride it</button></p>
+<div id="bar"><i></i></div><p id="step"></p>
+<table id="out"></table><p id="notes" class="small"></p><pre id="copy" hidden></pre>
+<script type="module">
+// ?line=ventoux[&auto=1][&mirrors=url,url]   the line is tools/compiler/benchmark/<id>.json; mirrors: the map servers to ask, in that order
+import { buildWorld } from '../../js/compiler/build.js';
+import { saveCompiled } from '../../js/compiler/store.js';
+const $ = (id) => document.getElementById(id), P = new URLSearchParams(location.search), lines = (await (await fetch('benchmark/lines.json')).json()).lines;
+$('line').innerHTML = lines.map((l) => `<option value="${l.id}">${l.name}</option>`).join(''); $('line').value = P.get('line') || 'ventoux';
+const mb = (b) => (b / 1e6).toFixed(1) + ' MB', s = (ms) => (ms / 1000).toFixed(1) + ' s'; let last = null;
+async function run() {
+  const id = $('line').value, L = await (await fetch(`benchmark/${id}.json`)).json(), t0 = performance.now(); $('go').disabled = true; $('ride').disabled = true; $('out').innerHTML = ''; $('notes').textContent = '';
+  const before = performance.getEntriesByType('resource').length;
+  try {
+    const built = await buildWorld({ name: L.name, points: L.line.map((p) => ({ lat: p[0], lon: p[1] })), mirrors: P.get('mirrors')?.split(',') }, (text, f) => { $('step').textContent = text; $('bar').firstChild.style.width = Math.round(f * 100) + '%'; });
+    const wall = performance.now() - t0, r = built.report, m = r.ms, down = m.map + m.ground + m.far, grid = (built.grid.coarse.h.length + built.grid.fine.h.length + built.places.landcover.h.length + built.far.h.length * .75);
+    const rows = [['Line', `${L.name} (${r.km.toFixed(1)} km)`], ['Region row', `${r.region} (${r.level})`], ['Download', `${mb(r.download.bytes)} in ${r.download.requests} requests`], ['… map data', mb(r.download.mapBytes)], ['… height tiles', mb(r.download.bytes - r.download.mapBytes)],
+      ['Time: map data (download and reading)', s(m.map)], ['Time: heights and ground', s(m.ground)], ['Time: far land', s(m.far)], ['Time: land cover, buildings, survey', s(m.places)], ['Time: scene and checks', s(m.scene + m.checks)],
+      ['Compute alone (all but the three fetching steps)', s(m.total - down)], ['Total in the worker', s(m.total)], ['Total on the clock', s(wall)],
+      ['Peak memory of the worker', r.peakHeapBytes ? mb(r.peakHeapBytes) : 'not told by this browser'], ['World kept in the browser', mb(grid)], ['Buildings', r.buildings], ['Checks', r.check.warnings.length ? r.check.warnings.join(' ') : 'passed']];
+    $('out').innerHTML = rows.map(([a, b]) => `<tr><td>${a}</td><td>${b}</td></tr>`).join('');
+    $('notes').textContent = `The slowest step here: ${[['the map data', m.map], ['heights and ground', m.ground], ['far land', m.far], ['cover and buildings', m.places]].sort((a, b) => b[1] - a[1])[0][0]}. ${navigator.userAgent}`;
+    $('copy').hidden = false; $('copy').textContent = JSON.stringify({ line: id, km: r.km, ms: m, wallMs: Math.round(wall), downloadBytes: r.download.bytes, mapBytes: r.download.mapBytes, requests: r.download.requests, peakHeapBytes: r.peakHeapBytes, worldBytes: Math.round(grid), ua: navigator.userAgent });
+    last = { id, built }; $('ride').disabled = false; window.measured = JSON.parse($('copy').textContent);
+  } catch (e) { $('step').innerHTML = `<span class="warn">Not built: ${e.message}</span>`; window.measured = { error: e.message }; }
+  $('go').disabled = false; void before;
+}
+$('go').onclick = run;
+$('ride').onclick = async () => { const id = `route-bench-${last.id}`; await saveCompiled(id, last.built, { id, kind: 'route', name: last.built.recipe.name + ' (built)', text: last.built.gpx }); location.href = '../../index.html'; };
+if (P.has('auto')) run();
+</script>
